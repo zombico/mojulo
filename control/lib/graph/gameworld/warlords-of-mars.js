@@ -9,10 +9,16 @@
  *   WARLORDS_LOOK               the game's interface's theme card
  *   OPERATIONS                  the starter's operations, in order: { id, name, brief, map, groups, tasks }
  *   operationLevel(op)          → the gameworld level: its airspace (the field, Mars's ground, the frame) and its goal
- *   warlordsOfMarsStart(world, { operations? }) → { world }: the operations under what the creator wrote
+ *   warlordsOfMarsStart(world, { levels? }) → { world }: the rail's starter, its campaign (terraformers.js: Terraformers:
+ *                               Warlords of Mars, the Survey then the Escort, on the rocks of the belt) under what the
+ *                               creator wrote; what a pitch for the rail lays
+ *   warlordsOperationsStart(world, { operations? }) → { world }: the operations on Mars (OPERATIONS) under what the
+ *                               creator wrote, the rail's first starter
  *
  * Pure: the same pitch, the same starter.
  */
+
+import { terraformersCampaign, TERRAFORMERS_LEVELS } from './terraformers.js';
 
 export const WARLORDS_OF_MARS = Object.freeze({ frame: 'vanguard', palette: 'federation', field: 1400, geocube: 'mars', sky: 'mars', foePalette: 'ash' });
 export const WARLORDS_LOOK = 'squadron';
@@ -226,8 +232,15 @@ export function operationLevel(op) {
   };
 }
 
-/** The rail's starter: its operations, under what the creator wrote (every key they wrote wins). */
-export function warlordsOfMarsStart(world, { operations = OPERATIONS.length } = {}) {
+/** The rail's starter: the campaign, Terraformers: Warlords of Mars (terraformers.js), its first `levels` (or `operations`,
+ *  the older word) under what the creator wrote. */
+export function warlordsOfMarsStart(world, { levels, operations } = {}) {
+  return terraformersCampaign(world, { levels: levels ?? operations ?? TERRAFORMERS_LEVELS.length });
+}
+
+/** The operations on Mars (OPERATIONS: Landfall at Tharsis, the Hellas road, up to the warlord), each a field with its
+ *  garage and its rewards, under what the creator wrote: the rail's first starter, kept for its operations. */
+export function warlordsOperationsStart(world, { operations = OPERATIONS.length } = {}) {
   const levels = Object.fromEntries(OPERATIONS.slice(0, operations).map((op) => [op.id, operationLevel(op)]));
   return {
     world: {
