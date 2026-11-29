@@ -24,6 +24,9 @@ export const FAR = Object.freeze({ k: 4, trees: { f: 7, g: 3 }, place: { h: 8, g
   // (the wild far off: the most trees an unsketched tile stands, a ridden one's, its rocks; a way's width; the ground's
   // tone moved by up to `tone` toward the crowns' or the light)
   wild: Object.freeze({ trees: 5, ridden: 1, rocks: 2, way: 3.2, tone: 0.12 }),
+  // (what people built far off: a town tile's houses, how often a ridden tile is a farmstead, a ruin's wall stubs, a
+  // keep's curtain wall's height and its thickness)
+  built: Object.freeze({ houses: 3, farm: 0.16, stubs: 3, curtain: Object.freeze({ h: 7, t: 1.6 }) }),
   // (each kind of block's silhouette, in metres: a spire's shaft and its roof, a ruin's columns, a keep's tower, its smoke)
   landmark: Object.freeze({ spire: Object.freeze({ w: 4, h: 26, roof: 10 }), ruin: Object.freeze([9, 15, 6]), keep: Object.freeze({ w: 10, h: 40, smoke: 5 }) }) });
 /** A planned map's block as the far view reads it: 'keep' (it holds the walk's goal), 'spire' (a town), 'ruin' (a block
@@ -56,6 +59,17 @@ function cone(x, y, z0, r, h, fill) {
 }
 
 /** The tiles the page does not build, laid far off. */
+// a house far off: its walls, and a gable roof along its length (`along`: its ridge east-west, else north-south)
+function house(x, y, z0, w, d, h, wall, roof, along = true) {
+  const W2 = (along ? w : d) / 2, D2 = (along ? d : w) / 2, rise = Math.min(w, d) * 0.45, z1 = z0 + h, top = z1 + rise, o = 0.4;
+  const P = (u, v, z) => (along ? [x + u, y + v, z] : [x + v, y + u, z]);
+  const out = block(x, y, z0, along ? w : d, along ? d : w, h, wall, 'map:far:house');
+  // (the two slopes, their eaves out past the walls, and the two gables)
+  out.push(quad(P(-W2 - o, -D2 - o, z1), P(W2 + o, -D2 - o, z1), P(W2 + o, 0, top), P(-W2 - o, 0, top), roof, 'map:far:house'));
+  out.push(quad(P(W2 + o, D2 + o, z1), P(-W2 - o, D2 + o, z1), P(-W2 - o, 0, top), P(W2 + o, 0, top), roof, 'map:far:house'));
+  out.push(quad(P(-W2, -D2, z1), P(-W2, D2, z1), P(-W2, 0, top), P(-W2, 0, top), wall, 'map:far:house'), quad(P(W2, D2, z1), P(W2, -D2, z1), P(W2, 0, top), P(W2, 0, top), wall, 'map:far:house'));
+  return out;
+}
 // a tree far off as the page's own are: a trunk, and a crown of eight faces (a diamond), its foot on the land
 function tree(x, y, z0, r, h, crown, wood) {
   // (a spreading crown, wide and low over a short trunk, as the near tiles' trees stand)
@@ -65,7 +79,10 @@ function tree(x, y, z0, r, h, crown, wood) {
   return out;
 }
 export function farFaces(G, Z, { seed = 1, ground = '#7aa04a', palette = null } = {}) {
-  const P = { crown: '#3f6b3a', wood: '#4a3b2e', rock: '#8d887c', trail: mix(ground, '#cdb98f', 0.55), roof: '#8a4b3a', ...(palette ?? {}) }, WD = FAR.wild;
+  const P = { crown: '#3f6b3a', wood: '#4a3b2e', rock: '#8d887c', trail: mix(ground, '#cdb98f', 0.55), roof: '#8a4b3a', wall: '#ddd4c4', ...(palette ?? {}) }, WD = FAR.wild, BT = FAR.built;
+  // (each block's kind, once: a town's, a ruin's, the keep's; and the keep's block's square, for its curtain wall)
+  const kindOf = {}; for (const S of Object.keys(G.plan?.segments ?? {})) kindOf[S] = landmarkOf(G, S);
+  const nS = G.plan?.size, onEdge = (x) => { const seg = G.plan?.segments?.[x.region]; if (!seg) return []; const [r0, c0] = seg.at; return [x.r === r0 && 'n', x.r === r0 + nS - 1 && 's', x.c === c0 && 'w', x.c === c0 + nS - 1 && 'e'].filter(Boolean); };
   // (a low tone across the map: where the groves stand and the clearings lie, never a tree on every tile alike)
   const grove = (r, c) => (hash(r >> 1, c >> 1, 501) * 0.6 + hash(r, c, 502) * 0.4);
   const T = G.tile, k = FAR.k, step = T / k, L = { seed, ...(G.rise ? { rise: G.rise } : {}) }, land = (x, y) => levelHeight(x, y, L), out = [];
@@ -100,14 +117,33 @@ export function farFaces(G, Z, { seed = 1, ground = '#7aa04a', palette = null } 
     if (g === 'w') { const z = Math.min(land(X0 + 3, Y1 - 3), land(X0 + T - 3, Y1 - T + 3)) + 0.3; out.push(quad([X0 + 3, Y1 - T + 3, z], [X0 + T - 3, Y1 - T + 3, z], [X0 + T - 3, Y1 - 3, z], [X0 + 3, Y1 - 3, z], '#4f7fa6', 'map:far:water')); }
     if (x.kind === 'place') {
       const goal = !!x.place?.goal, cx = X0 + T / 2, cy = Y1 - T / 2, w = T * 0.45, h = goal ? FAR.place.goal : FAR.place.h, z0 = land(cx, cy) - 0.5;
-      out.push(...block(cx, cy, z0, w, w, h, goal ? '#8a7ba0' : '#a08a74', 'map:far:place'));
-      // (roofed as the page's own houses are: a pyramid in their roofs' colour)
-      if (!goal) out.push(...cone(cx, cy, z0 + h, w * 0.72, w * 0.5, P.roof).map((f) => ({ ...f, group: 'map:far:place' })));
+      // (roofed as the page's own houses are: a gable in their roofs' colour, over walls in theirs)
+      if (goal) out.push(...block(cx, cy, z0, w, w, h, '#8a7ba0', 'map:far:place'));
+      else out.push(...house(cx, cy, z0, w, w * 0.8, h * 0.8, P.wall, P.roof, hash(x.r, x.c, 77) < 0.5).map((f) => ({ ...f, group: 'map:far:place' })));
     }
     // THE WILD: an unsketched tile of land its trees (a grove's or a clearing's few; a ridden block's open country fewer)
     // and its rocks, each where a hash of its place puts it, off the ways
+    const kind = kindOf[x.region] ?? null, ride = !!G.regions?.[x.region]?.ride;
+    // WHAT PEOPLE BUILT: a town's tiles their houses, a ridden tile now and then a farmstead, a ruin's its wall stubs, the
+    // keep's block its curtain wall round its edge (open where a way crosses it)
+    if (!g && !x.water && x.kind !== 'place') {
+      if (kind === 'spire' && x.kind !== 'path') for (let q = 0; q < 1 + Math.round((BT.houses - 1) * hash(x.r, x.c, 700)); q++) {
+        const [px, py] = at(710 + q), w = 6 + 3 * hash(x.r, x.c, 720 + q), d = 4.5 + 2 * hash(x.r, x.c, 730 + q);
+        out.push(...house(px, py, land(px, py) - 0.4, w, d, 3.6 + 1.6 * hash(x.r, x.c, 740 + q), mix(P.wall, '#000000', 0.12 * hash(x.r, x.c, 750 + q)), mix(P.roof, '#000000', 0.2 * hash(x.r, x.c, 760 + q)), hash(x.r, x.c, 770 + q) < 0.5));
+      }
+      if (ride && x.kind !== 'path' && hash(x.r, x.c, 800) < BT.farm) {
+        const [px, py] = at(810), along = hash(x.r, x.c, 820) < 0.5;
+        out.push(...house(px, py, land(px, py) - 0.4, 7, 5, 3.8, P.wall, P.roof, along), ...house(px + (along ? 0 : 9), py + (along ? 9 : 0), land(px, py) - 0.4, 11, 6, 4.5, '#8a6a4a', mix(P.roof, '#000000', 0.3), along));
+      }
+      if (kind === 'ruin' && x.kind !== 'path') for (let q = 0; q < Math.round(BT.stubs * hash(x.r, x.c, 900)); q++) { const [px, py] = at(910 + q), along = hash(x.r, x.c, 920 + q) < 0.5; out.push(...block(px, py, land(px, py) - 0.4, along ? 6 : 1.2, along ? 1.2 : 6, 1.5 + 3 * hash(x.r, x.c, 930 + q), '#a39d90', 'map:far:ruin')); }
+      if (kind === 'keep') for (const sd of onEdge(x)) {
+        if ((x.open ?? []).includes(sd)) continue;
+        const { h, t } = BT.curtain, mx = X0 + T / 2, my = Y1 - T / 2, at2 = { n: [mx, Y1 - t / 2], s: [mx, Y1 - T + t / 2], w: [X0 + t / 2, my], e: [X0 + T - t / 2, my] }[sd];
+        out.push(...block(at2[0], at2[1], land(at2[0], at2[1]) - 0.6, sd === 'n' || sd === 's' ? T : t, sd === 'n' || sd === 's' ? t : T, h, '#8f8478', 'map:far:wall'));
+      }
+    }
     if (!g && x.kind !== 'path' && x.kind !== 'place' && !x.water) {
-      const ride = !!G.regions?.[x.region]?.ride, most = x.region === undefined ? WD.trees + 1 : ride ? WD.ridden : WD.trees, n = Math.round(most * grove(x.r, x.c) ** 1.5 * 1.4);
+      const most = x.region === undefined ? WD.trees + 1 : kind === 'spire' ? 1 : ride ? WD.ridden : WD.trees, n = Math.round(most * grove(x.r, x.c) ** 1.5 * 1.4);
       for (let q = 0; q < Math.min(most, n); q++) { const [px, py] = at(200 + q), h = 6 + 4 * hash(x.r, x.c, 300 + q); out.push(...tree(px, py, land(px, py) - 0.3, 3.2 + 2 * hash(x.r, x.c, 310 + q), h, mix(P.crown, '#000000', 0.25 * hash(x.r, x.c, 320 + q)), P.wood)); }
       for (let q = 0; q < Math.round(WD.rocks * hash(x.r, x.c, 400)); q++) { const [px, py] = at(410 + q), s2 = 1 + 1.6 * hash(x.r, x.c, 420 + q); out.push(...block(px, py, land(px, py) - 0.3, s2 * 1.3, s2, s2 * 0.8, P.rock, 'map:far:rock')); }
     }

@@ -152,6 +152,12 @@ describe('a zone of the world map', () => {
     expect(F.some((f) => f.group === 'map:far:rock')).toBe(true);
     expect(new Set(F.filter((f) => f.group === 'map:far:ground').map((f) => f.fill)).size).toBeGreaterThan(1);
     expect(farFaces(G, Zb, { seed: 5, ground: '#55aa44' })).toEqual(farFaces(G, Zb, { seed: 5, ground: '#55aa44' }));
+    // (WHAT PEOPLE BUILT: the town's houses in the walls and roofs handed in, the ruin's stubs, the keep's curtain wall)
+    const B2 = farFaces(G, Zb, { seed: 5, ground: '#55aa44', palette: { wall: '#eeeeee', roof: '#aa3311' } });
+    const roofs = (F2) => F2.filter((f) => f.group === 'map:far:house').map((f) => f.fill);
+    expect(roofs(B2).length).toBeGreaterThan(0);
+    expect(roofs(B2)).not.toEqual(roofs(farFaces(G, Zb, { seed: 5, ground: '#55aa44', palette: { wall: '#eeeeee', roof: '#1133aa' } })));
+    for (const grp of ['map:far:ruin', 'map:far:wall']) expect(B2.some((f) => f.group === grp)).toBe(true);
     // (a block the page builds is its own: the town's page shows no spire of its own town)
     const A = await assembleGridScene({ level: level('A', { far: true, grid: { tile: T, plan: town } }) }, {}, { buildStage: tileStage });
     expect(A.faces.filter((f) => f.group === 'map:far:landmark').length).toBe(5 + 4 * 5 + 3 * 5);

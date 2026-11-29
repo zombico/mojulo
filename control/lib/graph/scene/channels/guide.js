@@ -87,7 +87,12 @@ export function guideScript(guide, { host = false } = {}) {
     // (a place held to be read, a scan's, \`ring\`: a disc laid on the ground, following it, under the frames' feet; its rim
     // and a faint light at rest, the whole surface glowing while it is stood in: GUIDE_RING)
     if (s.ring) ringDue = s;` : ''}
-    pillar = new T3.Mesh(new T3.CylinderGeometry(0.5, 0.5, 60, 12, 1, true), new T3.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.28, depthWrite: false, side: T3.DoubleSide }));
+    // (a BEAM of light, never a painted tube: added to what is behind it, brightest at its foot and fading up its height,
+    // soft where its sides turn from the eye, narrowing as it rises; the page's depth is logarithmic, as the ring's)
+    pillar = new T3.Mesh(new T3.CylinderGeometry(0.35, 1.1, 60, 20, 1, true), new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.AdditiveBlending,
+      uniforms: { uColor: { value: new T3.Color(0xffd36b) } },
+      vertexShader: '#include <common>\\n#include <logdepthbuf_pars_vertex>\\nvarying float vH; varying vec3 vN; varying vec3 vP; void main() { vH = (position.y + 30.0) / 60.0; vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv;\\n#include <logdepthbuf_vertex>\\n}',
+      fragmentShader: '#include <logdepthbuf_pars_fragment>\\nuniform vec3 uColor; varying float vH; varying vec3 vN; varying vec3 vP; void main() {\\n#include <logdepthbuf_fragment>\\nfloat face = abs(dot(normalize(vN), normalize(-vP))); float rise = pow(1.0 - vH, 2.2); float foot = exp(-vH * 40.0); float a = (rise * 0.6 + foot * 0.5) * pow(face, 1.4); gl_FragColor = vec4(uColor * a, a); }' }));
     pillar.rotation.x = Math.PI / 2; pillar.position.set(s.at[0], s.at[1], s.at[2] + 30); pillar.raycast = function () {};
     S3.add(pillar);
   }

@@ -150,3 +150,10 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Ceres's townsfolk and sidequests:** every region's village and town are peopled. Lagoona's harbour village's
     elder asks for lamp oil from the inn for the dark beacon; the lagoon town's smith sends her to the trader for
     salt-iron and to the priest about the blade. Each sidequest stands in the first town that holds its people.
+- **What people built, far off** (`level/far-view.js` `FAR.built`): a town's blocks far off are a town (two or three
+  gabled houses a tile in the page's own walls and roofs, few trees between); the far buildings gabled; a ridden
+  block now and then a farmstead (a house and a long barn); a ruin's block its wall stubs; the keep's block walled
+  round its edge, open where the ways cross it.
+- **The guide's beam** (`scene/channels/guide.js`): the way on's column was a flat, half-clear yellow tube that read
+  as a painted band. It is a beam of light now: added to what is behind it, brightest at its foot and fading up its
+  height, soft at its sides, narrowing as it rises.
