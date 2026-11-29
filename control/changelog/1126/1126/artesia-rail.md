@@ -172,3 +172,13 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     the beast it is: the hydra), the shard it gives, the key its way in waits on, its plan drawn, and a link to the
     atlas. A Regions tab beside the World map; a world with no chain has none.
   - **Ceres's brief** carries each region's words, the coast road's with them.
+- **Every region's sidequests** (`gameworld/artesia.js` `CERES_FOLK`, `folk/sidequests.js` `where`,
+  `gameworld/folk-cast.js`).
+  - **Where an errand stands:** a sidequest may say `where`, the level whose towns it stands in, so a world of many
+    towns alike gives each region its own errands; left out, the first town that holds its people, as before.
+  - **Ceres's errands, two a region:** Athlan's bitter well (fen-mint from the inn) and lamps for the pilgrims' road to
+    the old ruins (the trader's wicks, the smith's hooks); Letzo's pass bell (its rope from the inn) and crampons for
+    the high pass (the trader's straps, the priest's word on the road); Khabar's water for the caravan (the inn's
+    skins) and the trader's lost ledger (the inn, then the priest who kept it); Imperial City's word at the gate (to
+    the faithful at the inn) and the true prince's seal (the trader's hidden mould, cast by the smith). Lagoona's two
+    now say where they stand.

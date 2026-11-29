@@ -9,7 +9,8 @@
  *   folkMintKey(plan, mint)        the run's step key for a body: the town and the mint, so a town met on two stages
  *                                  (the same kit, recipe and seed) is minted once and is the same people; one met in
  *                                  every town (folk.js RECURRING), by their look, so towns that dress them alike share it
- *   placeSidequests(plans)         each of `folk.sidequests` to the first stage whose town holds it (→ the ids none holds)
+ *   placeSidequests(plans)         each of `folk.sidequests` to the first stage whose town holds it, of its `where` level's
+ *                                  when it names one (→ the ids none holds)
  *   folkExtra(plan, refOf, { shops?, talk?: menu | box }) → (ends) → a stage extra (stage-figures.js): figures, entities, their talk and the
  *                                  stage's sidequests (folk/sidequests.js: the journal's quests, their menus, the cues);
  *                                  `shops`: { merchant?, inn?: { id, prompt } } the world's shops kept by the town's own
@@ -79,7 +80,7 @@ export function stageFolk(G, stage) {
   const setting = settingOfGame({ ...G, style: { ...(G.style ?? {}), kit } });
   const folk = folkOfTown({ seed: street.seed, heartbeat: street.town.heartbeat, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 });
   const bodies = folkBodies(folk, { kit, setting, pool: ask.pool });
-  return { town: fingerprint({ kit, town, seed: stage.manifest.seed ?? null }), kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
+  return { level: stage.level, town: fingerprint({ kit, town, seed: stage.manifest.seed ?? null }), kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
 }
 
 /** A geotown's people: grown from its houses as they stand (its ends' lots, each a door `town-<use>-<n>`), in the game's
@@ -91,7 +92,7 @@ function geotownFolk(G, stage, ask) {
   const setting = settingOfGame(G), seed = stage.manifest.seed ?? 1;
   const folk = folkOfTown({ seed, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 });
   const bodies = folkBodies(folk, { kit: G.style?.kit, setting, pool: ask.pool });
-  return { town: fingerprint({ geotown: stage.manifest.geotown ?? null, cube: stage.manifest.cube ?? null, seed }), kit: G.style?.kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
+  return { level: stage.level, town: fingerprint({ geotown: stage.manifest.geotown ?? null, cube: stage.manifest.cube ?? null, seed }), kit: G.style?.kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
 }
 
 /** A MAP'S TOWNSFOLK (a world map's page, gameworld/world-map.js): grown from the places its page stands (its ends'
@@ -106,7 +107,7 @@ function mapFolk(G, stage, ask) {
   const setting = settingOfGame(G), seed = stage.manifest.level.seed ?? 1;
   const folk = folkOfTown({ seed, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 });
   const bodies = folkBodies(folk, { kit: G.style?.kit, setting, pool: ask.pool });
-  return { town: fingerprint({ map: stage.level, zone: stage.zone ?? null, seed }), kit: G.style?.kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
+  return { level: stage.level, town: fingerprint({ map: stage.level, zone: stage.zone ?? null, seed }), kit: G.style?.kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
 }
 
 // (one met in every town is keyed by their look: towns that dress them alike mint them once)
@@ -123,7 +124,8 @@ export function placeSidequests(plans) {
   let left = all;
   for (const P of plans) {
     if (!P) continue;
-    const here = sidequestsOn(left, P.folk, new Set(Object.values(P.houseOf)));
+    // (one that says `where` stands only in that level's towns)
+    const here = sidequestsOn(left.filter((q) => q.where === undefined || q.where === P.level), P.folk, new Set(Object.values(P.houseOf)));
     P.sidequests = here.length ? here : null;
     left = left.filter((q) => !here.includes(q));
   }

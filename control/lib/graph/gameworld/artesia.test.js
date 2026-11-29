@@ -11,6 +11,7 @@ import { gameworldBibleHtml } from './bible-html.js';
 import { lairStage } from './lair.js';
 import { stageLevelOrder, gameStore, gameStages, stageEnds, stageSpots, stageLane } from './levels.js';
 import { bindStory, readGameQuests } from './story.js';
+import { stageFolk, placeSidequests } from './folk-cast.js';
 import { runSteps } from './runner.js';
 import { gridEnds } from '../level/grid-ends.js';
 import { guideOf } from '../level/guide.js';
@@ -200,6 +201,14 @@ describe('the approach', () => {
     expect(gameStore(W).slices).toContainEqual({ name: 'pins', kind: 'flags' });
     // (the townsfolk: the harbour village's and the lagoon town's people at their doors, each with its sidequest)
     expect(W.characters.folk).toEqual(CERES_FOLK);
+    // (each region's errands in its own village and town, never all in the first towns alike: their `where`)
+    const G2 = readGameworld(W), st2 = gameStages(G2), plans = st2.map((s) => stageFolk(G2, s));
+    expect(placeSidequests(plans)).toEqual([]);
+    for (const R of REGIONS) {
+      const mine = CERES_FOLK.sidequests.filter((x) => x.where === R.id).map((x) => x.id).sort();
+      expect(mine.length, R.id).toBe(2);
+      expect(st2.flatMap((s, i) => (s.level === R.id && plans[i]?.sidequests ? plans[i].sidequests.map((x) => x.id) : [])).sort()).toEqual(mine);
+    }
     for (const [k, quest] of [[`level-${REGIONS[0].id}-0`, 'The harbour beacon'], [`level-${REGIONS[0].id}-4`, 'A blade for the temple']]) {
       const tm = steps.find((x) => x.key === k).order.manifest;
       expect(tm.entities.filter((e) => /^folk-/.test(e.id)).length).toBeGreaterThan(3);

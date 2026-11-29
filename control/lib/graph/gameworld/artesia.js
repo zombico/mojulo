@@ -118,19 +118,71 @@ export const CERES_QUESTS = f([
 // THE TOWNSFOLK (characters.folk, gameworld/folk-cast.js): every region's village and town peopled by their trades (an
 // inn, a temple, a smithy, a shop: world-map.js), each keeper at their door; and a sidequest a town, its giver and its
 // helpers named by their trade (folk/sidequests.js), each placed in the first town that holds them
-const LAGOON_TOWN = REGIONS[0].blocks[5];
+// (a region's village is its first block, its town its sixth: world-map.js lays their trades)
+const VILLAGE_OF = (id) => REGIONS.find((R) => R.id === id).blocks[0], TOWN_OF = (id) => REGIONS.find((R) => R.id === id).blocks[5];
+const LAGOON_TOWN = TOWN_OF('lagoona');
+const q = (o) => f({ ...o, steps: f(o.steps.map((x) => f(x))) });
 export const CERES_FOLK = f({ sidequests: f([
-  f({ id: 'harbour-beacon', giver: 'elder', name: 'The harbour beacon',
+  // LAGOONA: the storm drake's coast
+  q({ id: 'harbour-beacon', where: 'lagoona', giver: 'elder', name: 'The harbour beacon',
     ask: 'The beacon on the point has been dark since the storm drake turned. The inn keeps the lamp oil. Would you fetch a cask?',
-    steps: f([f({ talk: 'innkeeper', say: 'Oil for the beacon? Take this cask, and mind the reef road.', log: 'Fetch lamp oil from the inn' })]),
+    steps: [{ talk: 'innkeeper', say: 'Oil for the beacon? Take this cask, and mind the reef road.', log: 'Fetch lamp oil from the inn' }],
     thanks: 'The beacon burns again. The boats will find the harbour tonight.' }),
-  f({ id: 'blade-for-the-temple', giver: 'master', name: 'A blade for the temple',
+  q({ id: 'blade-for-the-temple', where: 'lagoona', giver: 'master', name: 'A blade for the temple',
     ask: `The priest ordered a blade blessed against the storm, and I have no salt-iron left. The trader in ${LAGOON_TOWN} sells it.`,
-    steps: f([
-      f({ talk: 'keeper', say: 'Salt-iron? The last of it. Tell the smith it is on credit.', log: 'Buy salt-iron from the trader' }),
-      f({ talk: 'priest', say: 'Bring me the blade when it is done. I will bless it myself.', log: 'Tell the priest the blade is coming' }),
-    ]),
+    steps: [
+      { talk: 'keeper', say: 'Salt-iron? The last of it. Tell the smith it is on credit.', log: 'Buy salt-iron from the trader' },
+      { talk: 'priest', say: 'Bring me the blade when it is done. I will bless it myself.', log: 'Tell the priest the blade is coming' },
+    ],
     thanks: 'Salt-iron, and the priest waiting. The forge will be hot tonight.' }),
+  // ATHLAN: the venom drake's fens under the terraces
+  q({ id: 'bitter-well', where: 'athlan', giver: 'elder', name: 'The bitter well',
+    ask: `The well in ${VILLAGE_OF('athlan')} has run bitter since the venom drake fouled the fens. The inn boils its water with fen-mint. Ask them for a bundle.`,
+    steps: [{ talk: 'innkeeper', say: 'Fen-mint, the last bundle I have. Boil it twice, and the water will keep.', log: 'Ask the inn for fen-mint' }],
+    thanks: 'Sweet water again, for a while. The terraces will not forget it.' }),
+  q({ id: 'lamps-for-the-ruins', where: 'athlan', giver: 'priest', name: 'Lamps for the old ruins',
+    ask: 'Pilgrims still climb to the old ruins to pray, and the road there is dark. I need lamps: wicks from the trader, hooks from the smith.',
+    steps: [
+      { talk: 'keeper', say: 'Wicks, a full box. The fen damp has been bad for trade; I am glad of the custom.', log: 'Buy wicks from the trader' },
+      { talk: 'master', say: 'Lamp hooks? I have a dozen cooling. Take them to the priest.', log: 'Fetch lamp hooks from the smith' },
+    ],
+    thanks: 'Light on the pilgrims\' road. Let them see the way, and see the drake coming.' }),
+  // LETZO: the rime drake's frozen pass
+  q({ id: 'pass-bell', where: 'letzo', giver: 'elder', name: 'The pass bell',
+    ask: 'The bell on the frozen road rang when the pass was safe. Its rope froze and snapped in the rime drake\'s first storm. The inn dries a new one by its fire.',
+    steps: [{ talk: 'innkeeper', say: 'The bell-rope, dry at last. Mind your fingers on the frozen road.', log: 'Fetch the bell-rope from the inn' }],
+    thanks: 'The bell will ring again. Travellers will know when to climb.' }),
+  q({ id: 'crampons', where: 'letzo', giver: 'master', name: 'Crampons for the high pass',
+    ask: 'No one crosses the high pass without iron underfoot. I have the iron; I need leather for the straps, and the priest\'s word that the road is open.',
+    steps: [
+      { talk: 'keeper', say: 'Straps of good hide, waxed against the snow. Tell the smith they are paid.', log: 'Get straps from the trader' },
+      { talk: 'priest', say: 'The pass is open while the bell rings. Go with care.', log: 'Ask the priest about the pass' },
+    ],
+    thanks: 'Iron and leather, and the road open. Climb safe.' }),
+  // KHABAR: the ember drake's desert
+  q({ id: 'water-skins', where: 'khabar', giver: 'elder', name: 'Water for the caravan',
+    ask: `A caravan is due at ${VILLAGE_OF('khabar')}, and the ember drake has dried the outer wells. The inn keeps spare water-skins. Would you bring them?`,
+    steps: [{ talk: 'innkeeper', say: 'Six skins, filled from the deep cistern. Do not let them sit in the sun.', log: 'Fetch water-skins from the inn' }],
+    thanks: 'The caravan will drink. In the desert that is everything.' }),
+  q({ id: 'lost-ledger', where: 'khabar', giver: 'keeper', name: 'The lost ledger',
+    ask: `My ledger went missing in ${TOWN_OF('khabar')}, and every debt in it with it. Someone at the inn saw it last, and the priest keeps what is found.`,
+    steps: [
+      { talk: 'innkeeper', say: 'A ledger? Left on my counter. I gave it to the priest for safe keeping.', log: 'Ask at the inn' },
+      { talk: 'priest', say: 'Here it is, every page. Tell the trader the temple asks no fee.', log: 'Collect the ledger from the priest' },
+    ],
+    thanks: 'Every page, every debt. You have saved my trade.' }),
+  // IMPERIAL CITY: under Olric's veil, the false prince on the throne
+  q({ id: 'word-at-the-gate', where: 'imperial-city', giver: 'elder', name: 'Word at the gate',
+    ask: 'The guards at the gate serve the false prince. Those of us who remember the true one meet at the inn. Tell the innkeeper the guard has returned.',
+    steps: [{ talk: 'innkeeper', say: 'Back, are you? Then it begins. The faithful will be ready.', log: 'Bring word to the inn' }],
+    thanks: 'The city remembers its true prince. Go carefully under the veil.' }),
+  q({ id: 'princes-seal', where: 'imperial-city', giver: 'priest', name: 'The prince\'s seal',
+    ask: 'Olric\'s orders go out under a forged seal. The true seal\'s mould is hidden in the city. The trader knows where, and the smith can cast it.',
+    steps: [
+      { talk: 'keeper', say: 'The mould, wrapped in sackcloth under my counter. Take it, and do not be seen with it.', log: 'Get the seal\'s mould from the trader' },
+      { talk: 'master', say: 'The true seal, cast in one pour. His orders will not pass for the prince\'s now.', log: 'Have the smith cast the seal' },
+    ],
+    thanks: 'With this, the false prince\'s word can be proved false.' }),
 ]) });
 
 /** The approach as a gameworld level: one block, ridden onto, its ambush and the road on; Lagoona's light and cube. */
