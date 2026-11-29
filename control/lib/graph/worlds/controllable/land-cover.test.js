@@ -27,6 +27,22 @@ describe('the land is cover', () => {
     expect(E.landT([0, 0, 8], [200, 0, 8])).toBeNull();
   });
 
+  it('a storey over the line is not land: under a deck with a floor beneath, the line is in air; a hill on one layer is not', () => {
+    // (a page's ground: the highest surface at or below the point. A floor at 0 everywhere, a deck at 3 m over 40 < x < 60:
+    // the line at 2 m passes under it. A solid rise on one layer, nothing under its top: the line at 2 m goes into it.)
+    const deck = ([x, , z]) => (Math.abs(x - 50) < 10 && z >= 3 ? 3 : 0);
+    const hill = ([x]) => (Math.abs(x - 50) < 10 ? 3 : 0);
+    const mesh = ([x, , z]) => { const g = Math.abs(x - 50) < 10 ? 3 : 0; return g <= z + 0.05 ? g : null; };
+    const st = E.createWorld({ entities: [] });
+    E.stepWorld(st, {}, DT, { ground: deck });
+    expect(E.landT([0, 0, 2], [100, 0, 2.6])).toBeNull();
+    expect(E.sightBlocked([0, 0, 2], [100, 0, 2.6], null)).toBe(false);
+    E.stepWorld(st, {}, DT, { ground: hill });
+    expect(E.landT([0, 0, 2], [100, 0, 2.6])).toBeGreaterThan(0.39);
+    E.stepWorld(st, {}, DT, { ground: mesh });
+    expect(E.landT([0, 0, 2], [100, 0, 2.6])).toBeGreaterThan(0.39);
+  });
+
   it("a frame's rounds stop on a ridge between it and its mark; with no ridge they reach it", () => {
     const fight = (ground) => {
       const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, 0, 0], heading: 0, pilot: true }), frameEntity('citadel', { id: 'f', at: [200, 0, 0], team: 'foes', mind: {} })], pilot: 'p', ai: 'off' });

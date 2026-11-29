@@ -11,3 +11,7 @@
   a body's own feet on a slope never hides it.
 - Every game on the engine, not a game's own rule: the frame fields, the flown levels' ground stages, the shooters, the
   side maps. A world with no ground hook is as it was.
+- A storey is not land: a surface over the line counts as land only where nothing stands under the line at its own
+  height (a heightfield, the inside of a hill on one layer). A line under a deck, an upper floor, a bridge or a lintel,
+  with a floor beneath it, is in air, and the colliders keep that cover as they did; a mission's gunner on a map or in a
+  building fires up its stairs and across its storeys again.

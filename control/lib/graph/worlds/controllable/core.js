@@ -173,8 +173,10 @@ export function buildCore(E) {
   }
   // THE LAND under a line (the step's ground, `hooks.ground`: a world's terrain, its heightfield or its decks): the first
   // t along a→b where the line goes under it, found every `step` m and closed on by halving, or null. The ground is
-  // probed from over the line's higher end, so a deck it passes under is not taken for the land. A world with no ground
-  // has none. What makes the land cover: a round meets it (combat-ranged.js), a sight line is cut by it (sightBlocked).
+  // probed from over the line's higher end; a surface found there over the line is land only when nothing stands under
+  // the line at its own height: a heightfield, or the inside of a hill. Where a floor lies under the line and something
+  // over it (a storey, a deck, a bridge, a lintel), the line is in air the colliders keep. A world with no ground has
+  // none. What makes the land cover: a round meets it (combat-ranged.js), a sight line is cut by it (sightBlocked).
   let LAND = null;
   const LAND_SIGHT = Object.freeze({ ends: 3, margin: 0.5 });
   function landT(a, b, { ends = 0, margin = 0.05, step = 2 } = {}) {
@@ -182,7 +184,12 @@ export function buildCore(E) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
     if (!(L > 1e-6)) return null;
     const top = Math.max(a[2], b[2]) + 0.5, n = Math.min(64, Math.max(1, Math.ceil(L / step)));
-    const under = (t) => { const z = a[2] + dz * t, g = LAND([a[0] + dx * t, a[1] + dy * t, top]); return g != null && Number.isFinite(g) && z < g - margin; };
+    const under = (t) => {
+      const x = a[0] + dx * t, y = a[1] + dy * t, z = a[2] + dz * t, g = LAND([x, y, top]);
+      if (!(g != null && Number.isFinite(g) && z < g - margin)) return false;
+      const f = LAND([x, y, z]);   // (what lies under the line here: a floor below the surface over it is air between)
+      return !(f != null && Number.isFinite(f) && f < g - margin && f <= z);
+    };
     let lo = 0;
     for (let k = 1; k <= n; k++) {
       const t = k / n;
