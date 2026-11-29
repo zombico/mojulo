@@ -144,6 +144,14 @@ describe('a zone of the world map', () => {
     // (taller than anything else far off: seen over it)
     const top = (fs) => Math.max(...fs.flatMap((f) => f.corners.map((c) => c[2])));
     expect(top(smoke)).toBeGreaterThan(top(P.faces.filter((f) => f.group === 'map:far:place')));
+    // (and THE WILD: trees and rocks on the unsketched land, its ways a trail; in the colours handed in, else its own)
+    const { farFaces } = await import('./far-view.js');
+    const Zb = zoneOf(G, 'B', { seed: 5 }), F = farFaces(G, Zb, { seed: 5, ground: '#55aa44', palette: { crown: '#123456', trail: '#abcdef' } });
+    expect(F.some((f) => f.group === 'map:far:tree' && f.fill === '#123456')).toBe(true);
+    expect(F.some((f) => f.group === 'map:far:way' && f.fill === '#abcdef')).toBe(true);
+    expect(F.some((f) => f.group === 'map:far:rock')).toBe(true);
+    expect(new Set(F.filter((f) => f.group === 'map:far:ground').map((f) => f.fill)).size).toBeGreaterThan(1);
+    expect(farFaces(G, Zb, { seed: 5, ground: '#55aa44' })).toEqual(farFaces(G, Zb, { seed: 5, ground: '#55aa44' }));
     // (a block the page builds is its own: the town's page shows no spire of its own town)
     const A = await assembleGridScene({ level: level('A', { far: true, grid: { tile: T, plan: town } }) }, {}, { buildStage: tileStage });
     expect(A.faces.filter((f) => f.group === 'map:far:landmark').length).toBe(5 + 4 * 5 + 3 * 5);

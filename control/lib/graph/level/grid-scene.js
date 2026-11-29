@@ -633,7 +633,10 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     // round the whole map, so the land runs on to its edge and what stands far off reads on the horizon
     const ground0 = (first.payload.faces || []).find((f) => f.group && /:ground$/.test(f.group))?.fill ?? '#7aa04a';
     const ringBox = lv.far ? [0, -H, W, 0] : box;
-    if (lv.far) out.faces.push(...farFaces(G, Z, { seed, ground: ground0 }));
+    // (and the near tiles' own colours, so the far land's trees, rocks, trail and roofs are theirs)
+    const own = (re) => (first.payload.faces || []).find((f) => f.group && re.test(f.group))?.fill ?? (out.faces.find((f) => f.group && re.test(f.group))?.fill);
+    const palette = Object.fromEntries([['crown', /:crown$/], ['wood', /:wood$/], ['rock', /:rock$/], ['trail', /:trail$/], ['roof', /roof$/]].map(([k, re]) => [k, own(re)]).filter(([, v]) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)));
+    if (lv.far) out.faces.push(...farFaces(G, Z, { seed, ground: ground0, palette }));
     const rim = rimFaces(ringBox[2] - ringBox[0], ringBox[3] - ringBox[1], out.faces, first.payload, ringBox);
     if (range) out.faces.push(...farRange({ box: ringBox, at: borderHeight(out.faces), seed, fill: ground0, rim: RIM }));
     // (under the range, the rim is its foot: drawn as the same far land, never a painted band between them)

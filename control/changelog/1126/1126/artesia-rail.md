@@ -135,3 +135,8 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Named when looked at:** in play, the place she looks at (a block's name, inside a narrow cone of the camera's
     line, 40 m off at least, never the block she stands in) is named under the reticle with its distance; P pins it
     there, or lifts its pin.
+- **The far land filled in** (`level/far-view.js` `FAR.wild`, `level/grid-scene.js`): a world map's far land, which
+  was bare ground in one colour, wears the page's own colours (its trees' crowns and trunks, its rocks, its trail, its
+  roofs, read off its near tiles). Every unsketched tile stands its trees, spreading crowns low over short trunks as
+  the near ones are, in groves and clearings (a ridden block's open country a tree at most), and its rocks; the
+  ground's tone moves cell by cell; its ways are a trail along each side they are open on; its houses are roofed.
