@@ -99,14 +99,17 @@ export function farFaces(G, Z, { seed = 1, ground = '#7aa04a', palette = null } 
     }
     // (a WAY: a trail from the tile's middle to each side it is open on, on the land, a little over it)
     if (x.kind === 'path') {
-      const mx = X0 + T / 2, my = Y1 - T / 2, w = WD.way / 2, end = { n: [mx, Y1], s: [mx, Y1 - T], e: [X0 + T, my], w: [X0, my] };
+      // (a town's ways stone, wider, a square at each crossing: level/town-works.js far off)
+      const town = kindOf[x.region] === 'spire', fillW = town ? '#b6b0a4' : P.trail;
+      const mx = X0 + T / 2, my = Y1 - T / 2, w = town ? 2.8 : WD.way / 2, end = { n: [mx, Y1], s: [mx, Y1 - T], e: [X0 + T, my], w: [X0, my] };
+      if (town && (x.open ?? []).length >= 3) { const h2 = 6, z = (px, py) => land(px, py) + 0.14; out.push(quad([mx - h2, my - h2, z(mx - h2, my - h2)], [mx + h2, my - h2, z(mx + h2, my - h2)], [mx + h2, my + h2, z(mx + h2, my + h2)], [mx - h2, my + h2, z(mx - h2, my + h2)], fillW, 'map:far:way')); }
       for (const sd of x.open ?? []) {
         const [ex, ey] = end[sd], n = 3;
         for (let q = 0; q < n; q++) {
           const p0 = [mx + (ex - mx) * q / n, my + (ey - my) * q / n], p1 = [mx + (ex - mx) * (q + 1) / n, my + (ey - my) * (q + 1) / n];
           const nx = ey === my ? 0 : w, ny = ey === my ? w : 0, z = (px, py) => land(px, py) + 0.12;
           const cs = [[p0[0] - nx, p0[1] - ny], [p1[0] - nx, p1[1] - ny], [p1[0] + nx, p1[1] + ny], [p0[0] + nx, p0[1] + ny]].map(([px, py]) => [px, py, z(px, py)]);
-          out.push(quad(cs[0], cs[1], cs[2], cs[3], P.trail, 'map:far:way'));
+          out.push(quad(cs[0], cs[1], cs[2], cs[3], fillW, 'map:far:way'));
         }
       }
     }
@@ -136,10 +139,13 @@ export function farFaces(G, Z, { seed = 1, ground = '#7aa04a', palette = null } 
         out.push(...house(px, py, land(px, py) - 0.4, 7, 5, 3.8, P.wall, P.roof, along), ...house(px + (along ? 0 : 9), py + (along ? 9 : 0), land(px, py) - 0.4, 11, 6, 4.5, '#8a6a4a', mix(P.roof, '#000000', 0.3), along));
       }
       if (kind === 'ruin' && x.kind !== 'path') for (let q = 0; q < Math.round(BT.stubs * hash(x.r, x.c, 900)); q++) { const [px, py] = at(910 + q), along = hash(x.r, x.c, 920 + q) < 0.5; out.push(...block(px, py, land(px, py) - 0.4, along ? 6 : 1.2, along ? 1.2 : 6, 1.5 + 3 * hash(x.r, x.c, 930 + q), '#a39d90', 'map:far:ruin')); }
-      if (kind === 'keep') for (const sd of onEdge(x)) {
+      // (the keep's curtain wall; a town's own wall, lower, in its stone: level/town-works.js far off)
+      if (kind === 'keep' || kind === 'spire') for (const sd of onEdge(x)) {
         if ((x.open ?? []).includes(sd)) continue;
-        const { h, t } = BT.curtain, mx = X0 + T / 2, my = Y1 - T / 2, at2 = { n: [mx, Y1 - t / 2], s: [mx, Y1 - T + t / 2], w: [X0 + t / 2, my], e: [X0 + T - t / 2, my] }[sd];
-        out.push(...block(at2[0], at2[1], land(at2[0], at2[1]) - 0.6, sd === 'n' || sd === 's' ? T : t, sd === 'n' || sd === 's' ? t : T, h, '#8f8478', 'map:far:wall'));
+        const { h: h0, t } = BT.curtain, h = kind === 'spire' ? 4.6 : h0, mx = X0 + T / 2, my = Y1 - T / 2, i2 = t / 2 + (kind === 'spire' ? 3.6 : 0), at2 = { n: [mx, Y1 - i2], s: [mx, Y1 - T + i2], w: [X0 + i2, my], e: [X0 + T - i2, my] }[sd];
+        // (in four pieces, each on the land under it: never a run floating off a slope)
+        const hz = sd === 'n' || sd === 's';
+        for (let j = 0; j < 4; j++) { const off = -T / 2 + T * (j + 0.5) / 4, px = hz ? at2[0] + off : at2[0], py = hz ? at2[1] : at2[1] + off; out.push(...block(px, py, land(px, py) - 0.8, hz ? T / 4 : t, hz ? t : T / 4, h + 0.2, kind === 'spire' ? '#a29b8e' : '#8f8478', 'map:far:wall')); }
       }
     }
     if (!g && x.kind !== 'path' && x.kind !== 'place' && !x.water) {

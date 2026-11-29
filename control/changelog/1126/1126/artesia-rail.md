@@ -157,3 +157,11 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
 - **The guide's beam** (`scene/channels/guide.js`): the way on's column was a flat, half-clear yellow tube that read
   as a painted band. It is a beam of light now: added to what is behind it, brightest at its foot and fading up its
   height, soft at its sides, narrowing as it rises.
+- **A town's works: stone underfoot and walls round it** (`level/town-works.js`, `level/grid-scene.js`,
+  `level/far-view.js`).
+  - **Paved:** a town's built tiles are laid in setts of stone, each its own tone: a square at every crossing of its
+    ways, a lane along each way, a forecourt before each building's door. The grass, the bushes, the boulders and any
+    tree whose trunk stands on it are kept off the stone (the live grass's own field cleared there).
+  - **Walled:** a battlemented stone wall round the town's block, broken by a gateway wherever a way leaves it, a
+    tower at each corner; each run and tower solid.
+  - **Far off:** a town's far blocks have their stone ways and squares and a wall of their own, lower than the keep's.

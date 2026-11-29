@@ -50,6 +50,7 @@ import { mapItems } from './map-items.js';
 import { frameOf, placed, ringTheMap, pageOf } from './map-scene.js';
 import { readZone, zoneOf, ZONE } from './zones.js';
 import { levelGrid, SKETCH_BIOCUBE, SKETCH_BOULDERS } from './map-sketch.js';
+import { townWorks } from './town-works.js';
 import { farFaces } from './far-view.js';
 import { guideOf } from './guide.js';
 import { readPlay, playBuild, playLaws, authorityLaws, settlePieces } from './play-layer.js';
@@ -245,7 +246,7 @@ function oneTrunks(list) {
 // ONE GRASS FIELD over the map: each tile's grid (heights and its cells' mask) written into its place in a map-wide
 // grid on the same spacing; the trunks and the petals' crowns every tile's, on the level's frame; the rest of the
 // field's words the first tile's
-function oneGrass(list) {
+function oneGrass(list, bare = null) {
   if (!list.length) return null;
   // (on the finest spacing among them: a coarser tile's heights and cells written into it, each of its cells k × k)
   const first = list.reduce((a, b) => (b.lg.grid.cell < a.lg.grid.cell ? b : a)).lg, cell = first.grid.cell;
@@ -267,6 +268,8 @@ function oneGrass(list) {
     }
     for (let j = 0; j + 1 < g.ny; j++) for (let i = 0; i + 1 < g.nx; i++) if (m[j * (g.nx - 1) + i]) for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) M[(oj + j * k + b) * (nx - 1) + oi + i * k + a] = m[j * (g.nx - 1) + i];
   }
+  // (no grass where the ground is bare: a town's stone, `bare(x, y)`, level/town-works.js)
+  if (bare) for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) if (M[j * (nx - 1) + i] && bare(x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell)) M[j * (nx - 1) + i] = 0;
   let lo = Infinity, hi = -Infinity; for (const z of Z) if (!Number.isNaN(z)) { lo = Math.min(lo, z); hi = Math.max(hi, z); }
   const zsc = Math.max(1e-6, (hi - lo) / 65535), zq = Int16Array.from(Z, (z) => (Number.isNaN(z) ? -32768 : Math.round((z - lo) / zsc) - 32768));
   const trunks = oneTrunks(list);
@@ -622,6 +625,24 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   const W = G.cols * T, H = G.rows * T;
   // (a page a player pilots: no designer's marks, the rim's foot the land's own)
   const played = (m.entities || []).some((e) => e && e.pilotable);
+  // A TOWN'S WORKS (town-works.js): the stone underfoot of a town's built tiles (its squares, its lanes, its forecourts)
+  // and the walls round its block, solid; a page with no town's tile, nothing
+  const works = townWorks(G, cells, { seed });
+  if (works.faces.length) {
+    // (the tiles' grass tufts and bushes kept off the stone: a face whose middle stands on a sett is dropped)
+    const tuft = /:(grass|hat)$|^flora:bush$/, mid = (f) => { const c = f.corners, k = c.length; let x = 0, y = 0; for (const q of c) { x += q[0]; y += q[1]; } return [x / k, y / k]; };
+    // (and a tree whose trunk stands on it, its whole crown with it, and a boulder: the square, the lanes kept open)
+    const trunks = out.faces.filter((f) => f.group && /:wood$/.test(f.group)).map(mid).filter(([x, y]) => works.paved(x, y));
+    const nearTrunk = ([x, y]) => trunks.some((t) => Math.hypot(t[0] - x, t[1] - y) < 5.5);
+    out.faces = out.faces.filter((f) => {
+      if (!f.group) return true;
+      if (tuft.test(f.group) || /:rock$/.test(f.group)) return !works.paved(...mid(f));
+      if (trunks.length && /:(wood|crown)$/.test(f.group)) return !nearTrunk(mid(f));
+      return true;
+    });
+    if (trunks.length) out.colliders = out.colliders.filter((b) => !(b && /^flora:/.test(b.of ?? '') && works.paved((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2)));
+    out.faces.push(...works.faces); out.colliders.push(...works.colliders);
+  }
   // THE EDGES: walls along the border, and a rim of hills rising beyond it from the land's height there (a zone's: its
   // square's walls open at its gates, the rim round its apron)
   let box = null;
@@ -663,7 +684,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // (THE PLANTS, a form read's, gen-7: every tile's on the level's frame, where the form grows its own trees, bushes and
   // shrubs in the painted ones' place, worlds/world-scene.js; none on a painted read)
   const PLT = onePlants(plants);
-  const LG = oneGrass(grass), FA = Z ? oneFauna(fauna, box[2] - box[0], box[3] - box[1], box) : oneFauna(fauna, W, H), HD = oneHerds(fauna);
+  const LG = oneGrass(grass, works.faces.length ? works.paved : null), FA = Z ? oneFauna(fauna, box[2] - box[0], box[3] - box[1], box) : oneFauna(fauna, W, H), HD = oneHerds(fauna);
   return {
     ...page,
     title: ctx.title || 'mojulo map',
