@@ -76,12 +76,14 @@ export function readInfiltration(v, at = 'infiltration') {
   const named = (id, w) => { if (typeof id !== 'string' || !ID.test(id) || ids.has(id)) fail(`${w}.id is its own short name, lower-case`); ids.add(id); return id; };
   const cover = (v.cover ?? []).map((c, i) => {
     const w = `.cover[${i}]`;
-    if (!isObj(c)) fail(`${w} is { id, at, size: [w, d, h], z?, colour? }`);
+    if (!isObj(c)) fail(`${w} is { id, at, size: [w, d, h], z?, colour?, piece? }`);
     if (!(Array.isArray(c.size) && c.size.length === 3 && c.size.every((s) => Number.isFinite(s) && s > 0 && s <= 30))) fail(`${w}.size is [w, d, h] in metres`);
     // (raised off the floor, `z`: a pipe run a body crawls under, a gantry walked beneath)
     if (c.z !== undefined && !(Number.isFinite(c.z) && c.z >= 0 && c.z <= 10)) fail(`${w}.z is how high its underside stands, 0 to 10 m`);
     if (c.colour !== undefined && !HEX.test(c.colour)) fail(`${w}.colour is #rrggbb`);
-    return { id: named(c.id, w), at: place(c.at, `${w}.at`), size: c.size.map(r2), ...(c.z ? { z: r2(c.z) } : {}), ...(c.colour ? { colour: c.colour } : {}) };
+    // (what the box stands as: a facility piece, laid in it, stealth-dress.js COVER_PIECES; read where the level is laid)
+    if (c.piece !== undefined && (typeof c.piece !== 'string' || !ID.test(c.piece))) fail(`${w}.piece is a piece's name ('container', 'crate', 'drum')`);
+    return { id: named(c.id, w), at: place(c.at, `${w}.at`), size: c.size.map(r2), ...(c.z ? { z: r2(c.z) } : {}), ...(c.colour ? { colour: c.colour } : {}), ...(c.piece ? { piece: c.piece } : {}) };
   });
   if (!Array.isArray(v.cover ?? [])) fail('.cover is a list of boxes');
   if (!Array.isArray(v.guards ?? [])) fail('.guards is a list of guards');

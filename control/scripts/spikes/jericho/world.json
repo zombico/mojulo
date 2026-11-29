@@ -469,7 +469,8 @@
               6,
               2.6
             ],
-            "colour": "#3d5a63"
+            "colour": "#3d5a63",
+            "piece": "container"
           },
           {
             "id": "box-2",
@@ -482,7 +483,8 @@
               6,
               2.6
             ],
-            "colour": "#6b3a2e"
+            "colour": "#6b3a2e",
+            "piece": "container"
           },
           {
             "id": "box-3",
@@ -495,7 +497,8 @@
               2.4,
               2.6
             ],
-            "colour": "#5a5a3a"
+            "colour": "#5a5a3a",
+            "piece": "container"
           },
           {
             "id": "crates-1",
@@ -508,7 +511,7 @@
               2.4,
               1.0
             ],
-            "colour": "#5f6b4a"
+            "piece": "crate"
           },
           {
             "id": "box-4",
@@ -521,7 +524,8 @@
               6,
               2.6
             ],
-            "colour": "#2f4a5a"
+            "colour": "#2f4a5a",
+            "piece": "container"
           },
           {
             "id": "crates-2",
@@ -534,7 +538,7 @@
               1.2,
               1.0
             ],
-            "colour": "#5f6b4a"
+            "piece": "crate"
           },
           {
             "id": "box-5",
@@ -547,7 +551,8 @@
               5,
               2.6
             ],
-            "colour": "#6b5a2f"
+            "colour": "#6b5a2f",
+            "piece": "container"
           },
           {
             "id": "crates-3",
@@ -560,7 +565,7 @@
               1.2,
               1.0
             ],
-            "colour": "#5f6b4a"
+            "piece": "crate"
           },
           {
             "id": "drums",
@@ -573,7 +578,7 @@
               1.2,
               1.2
             ],
-            "colour": "#4a3a2a"
+            "piece": "drum"
           },
           {
             "id": "box-6",
@@ -586,7 +591,8 @@
               2.4,
               2.6
             ],
-            "colour": "#3d5a63"
+            "colour": "#3d5a63",
+            "piece": "container"
           }
         ],
         "guards": [

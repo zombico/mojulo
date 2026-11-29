@@ -37,6 +37,8 @@ import { infiltrationRoom, INFILTRATION_LEGEND } from './infiltration-room.js';
 import { floorOf } from './practice-room.js';
 import { shipDeck } from './ship-deck.js';
 import { seaPen } from './sea-pen.js';
+import { pieceFaces } from './stealth-dress.js';
+import { bakeStageLight } from '../era/stage.js';
 import { INFILTRATION, readInfiltration } from './infiltration-words.js';
 
 export const INFILTRATION_TASK = 'obj';
@@ -46,7 +48,9 @@ export { INFILTRATION, readInfiltration };
 // the deck's and the night's values: a ship's grey steel in two tones, its hull darker, its rail lighter; a night's
 // floor the same greys dimmed
 const DECK = Object.freeze({ steel: ['#5d6266', '#565b5f'], hull: '#30363b', rail: '#7a8086', side: 3.2, sea: -3, cell: 2 });
-const NIGHT = Object.freeze({ bg: '#05080d', sky: Object.freeze({ zenith: [6, 10, 18], horizon: [24, 32, 44], day: 0, stars: 0.6, seed: 7 }), dim: 0.55 });
+const NIGHT = Object.freeze({ bg: '#05080d', sky: Object.freeze({ zenith: [6, 10, 18], horizon: [24, 32, 44], day: 0, stars: 0.6, seed: 7 }), dim: 0.55, ambient: Object.freeze([0.42, 0.46, 0.56]) });
+// (a textured face's light by day where nothing lights it: the open air)
+const DAY_AMBIENT = Object.freeze([0.9, 0.9, 0.9]);
 const quad = (a, b, c, d, fill, group, two = false) => ({ corners: [a, b, c, d], fill, group, ...(two ? { doubleSided: true } : {}) });
 const dimmed = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 // a box's faces (its top and four sides) from z0 to z1, and (where it is walked against) its collider
@@ -129,7 +133,9 @@ export function infiltrationStage(G, P) {
   // (the cover: a box on the floor, or raised off it, a pipe run a body crawls under)
   for (const c of P.cover) {
     const [x, y] = c.at, [w, d, h] = c.size, z0 = c.z ?? 0, x0 = r2(x - w / 2), x1 = r2(x + w / 2), y0 = r2(y - d / 2), y1 = r2(y + d / 2);
-    faces.push(...boxOf(x0, x1, y0, y1, z0, r2(z0 + h), dimmed(c.colour ?? '#6d6f74', k), `cover:${c.id}`));
+    // (a box that stands as a piece, stealth-dress.js: a container, crates, drums, textured and lit as the stage is)
+    if (c.piece) faces.push(...pieceFaces(c.piece, { x0, x1, y0, y1, z0, h }, { colour: c.colour ?? null, group: `cover:${c.id}` }));
+    else faces.push(...boxOf(x0, x1, y0, y1, z0, r2(z0 + h), dimmed(c.colour ?? '#6d6f74', k), `cover:${c.id}`));
     colliders.push({ min: [x0, y0, z0], max: [x1, y1, r2(z0 + h)], ...(z0 > 0 ? { hold: false } : {}) });
   }
   // (the sea: one plane to the horizon under the deck's edge)
@@ -141,6 +147,9 @@ export function infiltrationStage(G, P) {
     const [x, y, z] = b.at, [w, d, h] = b.size;
     faces.push(...boxOf(r2(x - w / 2), r2(x + w / 2), r2(y - d / 2), r2(y + d / 2), z, r2(z + h), b.lit ?? dimmed(b.colour, k), `scenery:${b.id}`));
   }
+  // (the LIGHT on what is textured, era/stage.js bakeStageLight: a sea pen's lamps over its night, else the level's own
+  // ambient alone; a flat face keeps its fill)
+  if (faces.some((f) => f.tint)) { const lit = bakeStageLight(faces, Pn ? Pn.lamps : [], Pn ? Pn.ambient : P.night ? NIGHT.ambient : DAY_AMBIENT); faces.length = 0; faces.push(...lit); }
   return { kind: 'controllable', title: 'infiltration', bg: P.night ? NIGHT.bg : '#1b1d22', faces, colliders, ...(P.night ? { sky: { ...NIGHT.sky } } : {}),
     ...(S ? { shipSea: { at: [0, 0], heading: S.heading, speed: S.speed, z: S.seaZ, sea: S.sea } } : Pn ? { shipSea: Pn.shipSea } : {}),
     // (what no body stands on and no scene's camera is lifted onto: the pen's roof, the scenery seen beyond the play)

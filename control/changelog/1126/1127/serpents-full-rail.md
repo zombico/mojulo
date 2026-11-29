@@ -118,3 +118,16 @@
   pack's private military in urban grey under the night's look: a rifleman, a sentry and a breacher, one of each made
   through the character door (`scripts/spikes/jericho/build.mjs --garrison name=<ref>,…`); on the dock the patrols are
   riflemen, the posts sentries, the stair's guard the breacher, the backup riflemen.
+- **The sea pen built, not boxed** (gameworld/sea-pen.js, gameworld/stealth-dress.js): the dock in the facilities'
+  military construction, every surface a textured face of the bay kit's tiles. The quays are poured concrete with a
+  hazard stripe along the water's edge, mooring bollards on them and rubber fenders on their faces, a rail of posts and
+  two rails in the signal paint. The walls are lined to the crown (a plate kick band, board-formed concrete, a corrugated
+  crown with its lip, cable trays under it) and raw granite above it to a rock roof, steel I-beams across the span. The
+  control room is plated with its booth's glass lit, the gantry steel legs under a grated deck, the stair's door a blast
+  frame in the signal paint with its threshold striped. Sodium lamps hang from every other beam and stand on the walls,
+  and their light is baked into every corner over the night (era/stage.js bakeStageLight): pools on the quays, the dark
+  between them. The beams and the lamps are footless with the roof.
+- **Cover stood as facility pieces** (infiltration-words.js, `cover[].piece`; stealth-dress.js `pieceFaces`): a stealth
+  level's cover box may stand as a piece of the facilities (`container`, `crate`, `drum`, `barrier`, `ammo-crate`), laid
+  along its long side, as many as fill it, its colour the paint of its body; textured and lit as the stage is. A box
+  with no piece is the flat box it was. The dock's boxes are shipping containers, its low ones crates, its drums drums.

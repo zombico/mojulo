@@ -52,7 +52,7 @@ describe('the sea pen', () => {
     expect(St.shipSea).toMatchObject({ speed: 0, z: S.shipSea.z, heading: S.shipSea.heading });
     expect(St.colliders.some((c) => c.of === 'pen:rail')).toBe(true);
     // (its roof never footing: a camera under it stays on the quay's side of it)
-    expect(St.footless).toEqual(['pen:roof', 'pen:lintel']);
+    expect(St.footless).toEqual(['pen:roof', 'pen:lintel', 'pen:beam', 'pen:lamp']);
     for (const g of St.footless) expect(St.faces.some((f) => f.group === g)).toBe(true);
     const C = infiltrationCast({ id: 's', feel: 'steel-serpents' }, P);
     expect(C.entities.find((e) => e.id === 'ship').body).toEqual({ type: 'figure-rig', figure: 'ship' });
@@ -74,5 +74,23 @@ describe('the sea pen', () => {
     for (const x of C.entities.find((e) => e.id === 'a').rule.loadout ?? []) if (x.figure) expect(x.figure).toBe('guard-rifleman');
     expect(fig('b')).toBe(fig('c'));                                    // (no breacher made: the yard's guard)
     expect(() => readInfiltration({ ...v, guards: [{ ...v.guards[0], wears: 'Rifle Man' }] })).toThrow(/wears/);
+  });
+  it('is built, not boxed: textured in the military kit, the lamps baked into its corners, its cover stood as pieces', () => {
+    const v = { ground: { pen: { ship: 'supply ship' } }, night: true, start: [-15, -38], tasks: [{ reach: [-15, 46], r: 4 }],
+      cover: [{ id: 'box-1', at: [-19.6, -24], size: [2.4, 6, 2.6], colour: '#6b3a2e', piece: 'container' }, { id: 'crates-1', at: [-13, 4], size: [1.2, 2.4, 1.0], piece: 'crate' }, { id: 'plain', at: [-13, 10], size: [1, 1, 1] }] };
+    const St = infiltrationStage({}, readInfiltration(v));
+    const quays = St.faces.filter((f) => f.group === 'pen:quay');
+    for (const f of quays) { expect(f.texture).toMatch(/^gen:/); expect(f.cornerFills).toHaveLength(4); expect(f.tint).toBeUndefined(); }
+    // (under a lamp its pool, between them the dark: the brightest quay corner well over the darkest)
+    const lum = (h) => [1, 3, 5].reduce((t, i) => t + parseInt(h.slice(i, i + 2), 16), 0);
+    const all = quays.flatMap((f) => f.cornerFills.map(lum));
+    expect(Math.max(...all)).toBeGreaterThan(2 * Math.min(...all));
+    // (a lamp's lens lit by its own light, never baked)
+    expect(St.faces.some((f) => f.group === 'pen:lamp' && !f.texture && f.fill)).toBe(true);
+    // (the container a piece of the kit, its paint the box's colour; the crates abreast; a box with no piece as it was)
+    expect(St.faces.filter((f) => f.group === 'cover:box-1').every((f) => f.texture)).toBe(true);
+    expect(St.faces.filter((f) => f.group === 'cover:crates-1').length).toBeGreaterThan(30);
+    expect(St.faces.filter((f) => f.group === 'cover:plain').every((f) => !f.texture && f.fill)).toBe(true);
+    expect(() => infiltrationStage({}, readInfiltration({ ...v, cover: [{ id: 'x', at: [-13, 10], size: [1, 1, 1], piece: 'piano' }] }))).toThrow(/piece 'piano'/);
   });
 });
