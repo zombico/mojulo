@@ -172,17 +172,29 @@ export function infiltrationCast(G, P, { refs = {}, stunt = false } = {}) {
   const backupIds = Array.from({ length: P.backup?.count ?? 0 }, (_, k) => `backup-${k + 1}`);
   const from = P.backup ? [P.backup.from[0], P.backup.from[1], INFILTRATION.eye] : null;
   const alarm = { ...(guard0.rule.alarm ?? {}), ...(P.alarm ?? {}), ...(backupIds.length ? { backup: backupIds, from } : {}) };
+  // (the GARRISON, `refs.guards`: a made guard by the name a guard `wears`, each its own figure, the yard guard's take on
+  // a made body; a name with no made guard, and a guard that wears none, the yard's guard)
+  const made = refs.guards && typeof refs.guards === 'object' ? refs.guards : {}, worn = {};
+  const wearing = (name) => {
+    if (!name || typeof made[name] !== 'string') return {};
+    const key = `guard-${name}`;
+    if (!worn[key]) worn[key] = { ...M.figures[guard0.body.figure], hero: undefined, heroRef: made[name] };
+    return { body: { ...guard0.body, figure: key } };
+  };
   const guards = P.guards.map((w) => {
     const to = w.kind === 'patrol' ? w.to : w.facing, heading = r2(Math.atan2(to[1] - w.at[1], to[0] - w.at[0]));
     const stretch = w.kind === 'patrol' ? r2(Math.hypot(to[0] - w.at[0], to[1] - w.at[1])) : 10;
     // (a guard stood on a raised place, `z`: a gantry's deck, a control room's block)
-    return { ...guard0, id: w.id, transform: { pos: [w.at[0], w.at[1], r2((w.z ?? 0) + INFILTRATION.eye)], heading },
+    return { ...guard0, id: w.id, ...wearing(w.wears), transform: { pos: [w.at[0], w.at[1], r2((w.z ?? 0) + INFILTRATION.eye)], heading },
       rule: { ...guard0.rule, alarm, speed: w.kind === 'patrol' ? (w.speed ?? INFILTRATION.speed) : 0, sightCone: w.cone ?? INFILTRATION.cone, sightRange: w.range ?? INFILTRATION.range,
         foe: { ...guard0.rule.foe, stretch, ...(w.kind === 'patrol' ? { ends: [[w.at[0], w.at[1], INFILTRATION.eye], [to[0], to[1], INFILTRATION.eye]] } : {}), ...(w.look ? { patrol: { ...(guard0.rule.foe?.patrol ?? {}), look: w.look } } : {}) } } };
   });
-  const backup = backupIds.map((id) => ({ ...guard0, id, dormant: true, transform: { pos: from.slice(), heading: -Math.PI / 2 }, rule: { ...guard0.rule, alarm } }));
+  const backup = backupIds.map((id) => ({ ...guard0, id, ...wearing(P.backup?.wears), dormant: true, transform: { pos: from.slice(), heading: -Math.PI / 2 }, rule: { ...guard0.rule, alarm } }));
   // (the guards' figure is the yard's guard's, one figure every guard shares; the yard's targets left out)
-  const figures = Object.fromEntries(Object.entries(M.figures).filter(([k]) => !/^target/.test(k)));
+  // (a weapon in a worn guard's hands drawn on its own figure: a loadout's slot names the figure that holds it, so drawn
+  // on the yard guard's it would put the yard guard back)
+  for (const e of [...guards, ...backup]) if (e.body.figure !== guard0.body.figure && Array.isArray(e.rule.loadout)) e.rule = { ...e.rule, loadout: e.rule.loadout.map((x) => (x && x.figure === guard0.body.figure ? { ...x, figure: e.body.figure } : x)) };
+  const figures = { ...Object.fromEntries(Object.entries(M.figures).filter(([k]) => !/^target/.test(k))), ...Object.fromEntries(Object.entries(worn).map(([k, f]) => [k, Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined))])) };
   // (a SHIP under the level: its figure as the shelf draws it, a body that stands still with its deck at the floor)
   const S = P.ship ? shipOf(P) : P.pen ? penOf(P).ship : null;
   if (S) figures.ship = S.figure;

@@ -61,4 +61,18 @@ describe('the sea pen', () => {
     expect(() => infiltrationStage({}, readInfiltration({ ...v, start: [0, 0] }))).toThrow(/off the sea pen's quays/);
     expect(() => readInfiltration({ ...v, ground: { pen: { boat: 'x' } } })).toThrow(/ground\.pen/);
   });
+  it('dresses each guard as the garrison\'s made guard it wears, the yard\'s guard where none is made', () => {
+    const v = { ground: { pen: { ship: 'supply ship' } }, start: [-15, -38], tasks: [{ reach: [-15, 46], r: 4 }], backup: { count: 1, from: [-15, 50], wears: 'rifleman' },
+      guards: [{ id: 'a', kind: 'post', at: [-15, 0], facing: [-15, 10], wears: 'rifleman' }, { id: 'b', kind: 'post', at: [-15, 10], facing: [-15, 20], wears: 'breacher' }, { id: 'c', kind: 'post', at: [-15, 20], facing: [-15, 30] }] };
+    const C = infiltrationCast({ id: 's', feel: 'steel-serpents' }, readInfiltration(v), { refs: { guards: { rifleman: 'sk_rifle' } } });
+    const fig = (id) => C.entities.find((e) => e.id === id).body.figure;
+    expect(fig('a')).toBe('guard-rifleman');
+    expect(fig('backup-1')).toBe('guard-rifleman');
+    expect(C.figures['guard-rifleman'].heroRef).toBe('sk_rifle');
+    expect(C.figures['guard-rifleman'].hero).toBeUndefined();
+    // (its weapon drawn on its own figure, never the yard guard's)
+    for (const x of C.entities.find((e) => e.id === 'a').rule.loadout ?? []) if (x.figure) expect(x.figure).toBe('guard-rifleman');
+    expect(fig('b')).toBe(fig('c'));                                    // (no breacher made: the yard's guard)
+    expect(() => readInfiltration({ ...v, guards: [{ ...v.guards[0], wears: 'Rifle Man' }] })).toThrow(/wears/);
+  });
 });

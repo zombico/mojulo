@@ -5,7 +5,7 @@
  * the world is read and laid through the real doors; only the writing of the pages is this script's.
  *
  *   cd control
- *   node scripts/spikes/jericho/build.mjs --out /abs/dir [--hero <ref>] [--level <id>] [--world <file>]
+ *   node scripts/spikes/jericho/build.mjs --out /abs/dir [--hero <ref>] [--garrison name=<ref>,…] [--level <id>] [--world <file>]
  *
  * `--hero`: Coral, a hero made through the character door in the database the process reads (MOJULO_DATA_DIR); absent,
  * the stand-in person.
@@ -26,10 +26,12 @@ const { emitThreeWorld } = await import('../../../lib/graph/scene/scene-three.js
 
 const W = JSON.parse(fs.readFileSync(opt('--world') ? path.resolve(opt('--world')) : path.join(here, 'world.json'), 'utf8')), out = path.resolve(opt('--out', 'jericho'));
 const G = readGameworld(W), heroRef = opt('--hero'), only = opt('--level');
+// (the garrison: made guards by the names a level's guards wear, `--garrison rifleman=<ref>,sentry=<ref>`)
+const guardRefs = opt('--garrison') ? Object.fromEntries(opt('--garrison').split(',').map((p) => p.split('='))) : null;
 fs.mkdirSync(out, { recursive: true });
 for (const st of gameStages(W)) {
   if (only && st.level !== only) continue;
-  const ref = `${W.id}-level-${st.level}-0`, L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}) });
+  const ref = `${W.id}-level-${st.level}-0`, L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}), ...(guardRefs ? { guardRefs } : {}) });
   const { payload } = await resolveWorldScene({ ref, title: L.args.title, manifest: L.args.manifest }, { live: true });
   const html = emitThreeWorld({ ...payload, wireframe: false, walk: true, spin: false, decollide: true, hud: false, inline: true });
   const file = path.join(out, `${st.level}.html`);

@@ -96,6 +96,8 @@ export function readInfiltration(v, at = 'infiltration') {
       out[k] = g[k];
     }
     if (g.look !== undefined) { if (!(isObj(g.look) && Number.isFinite(g.look.secs) && g.look.secs > 0)) fail(`${w}.look is { secs }: a look all the way round at each end`); out.look = { secs: g.look.secs }; }
+    // (who of the garrison stands here: a name the level's maker gives a made guard by, its figure the one made under it)
+    if (g.wears !== undefined) { if (typeof g.wears !== 'string' || !ID.test(g.wears)) fail(`${w}.wears is a lowercase name of the garrison ('rifleman'): the made guard who stands here`); out.wears = g.wears; }
     return out;
   });
   let alarm = null;
@@ -105,8 +107,9 @@ export function readInfiltration(v, at = 'infiltration') {
   }
   let backup = null;
   if (v.backup !== undefined) {
-    if (!isObj(v.backup) || !(Number.isInteger(v.backup.count) && v.backup.count >= 1 && v.backup.count <= 6)) fail('.backup is { count: 1 to 6, from: [x, y] }');
-    backup = { count: v.backup.count, from: place(v.backup.from, '.backup.from') };
+    if (!isObj(v.backup) || !(Number.isInteger(v.backup.count) && v.backup.count >= 1 && v.backup.count <= 6)) fail('.backup is { count: 1 to 6, from: [x, y], wears? }');
+    if (v.backup.wears !== undefined && (typeof v.backup.wears !== 'string' || !ID.test(v.backup.wears))) fail('.backup.wears is a lowercase name of the garrison: the made guard the backup are');
+    backup = { count: v.backup.count, from: place(v.backup.from, '.backup.from'), ...(v.backup.wears ? { wears: v.backup.wears } : {}) };
   }
   if (!Array.isArray(v.tasks ?? [])) fail('.tasks is a list');
   const tasks = (v.tasks ?? []).map((t, i) => {

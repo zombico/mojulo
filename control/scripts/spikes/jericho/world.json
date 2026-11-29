@@ -600,7 +600,8 @@
             "to": [
               -14.5,
               12
-            ]
+            ],
+            "wears": "rifleman"
           },
           {
             "id": "slow-sentry",
@@ -613,7 +614,8 @@
               -11,
               21
             ],
-            "speed": 1.1
+            "speed": 1.1,
+            "wears": "sentry"
           },
           {
             "id": "gantry-lookout",
@@ -628,7 +630,8 @@
               -12
             ],
             "cone": 0.55,
-            "range": 18
+            "range": 18,
+            "wears": "sentry"
           },
           {
             "id": "control-post",
@@ -643,7 +646,8 @@
               30
             ],
             "cone": 0.7,
-            "range": 15
+            "range": 15,
+            "wears": "sentry"
           },
           {
             "id": "head-patrol",
@@ -655,7 +659,8 @@
             "to": [
               12,
               50
-            ]
+            ],
+            "wears": "rifleman"
           },
           {
             "id": "door-sentry",
@@ -667,7 +672,8 @@
             "facing": [
               0,
               53.5
-            ]
+            ],
+            "wears": "breacher"
           }
         ],
         "alarm": {
@@ -679,7 +685,8 @@
           "from": [
             -17.9,
             54
-          ]
+          ],
+          "wears": "rifleman"
         },
         "tasks": [
           {

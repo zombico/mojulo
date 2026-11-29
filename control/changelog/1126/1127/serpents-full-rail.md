@@ -111,3 +111,10 @@
   names the groups no body stands on and no scene's camera is lifted onto (the sea pen's roof and its gate's lintel, the
   scenery seen beyond the play), and the page is given them as its `footless`. A shot under the pen's roof stood its
   camera on top of the roof before, framing nothing. Absent, a page as it was.
+- **A garrison of made guards** (infiltration-words.js, infiltration-level.js; levels.js `guardRefs`): a stealth level's
+  guard says who of the garrison stands there (`wears: 'rifleman'`, and the backup's `wears`), and the level is given the
+  made guards by those names (`refs.guards`); each name is a figure of its own, the yard guard's on a made body. A name
+  with no made guard, and a guard that wears none, is the yard's guard as before. The prologue's garrison is the comic
+  pack's private military in urban grey under the night's look: a rifleman, a sentry and a breacher, one of each made
+  through the character door (`scripts/spikes/jericho/build.mjs --garrison name=<ref>,…`); on the dock the patrols are
+  riflemen, the posts sentries, the stair's guard the breacher, the backup riflemen.
