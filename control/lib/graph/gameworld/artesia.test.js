@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, ceresApproach } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws } from './megaworld.js';
@@ -182,6 +182,13 @@ describe('the approach', () => {
       expect(pm.game.mechanics).toContainEqual({ kind: 'pins', slice: 'pins' });
     }
     expect(gameStore(W).slices).toContainEqual({ name: 'pins', kind: 'flags' });
+    // (the townsfolk: the harbour village's and the lagoon town's people at their doors, each with its sidequest)
+    expect(W.characters.folk).toEqual(CERES_FOLK);
+    for (const [k, quest] of [[`level-${REGIONS[0].id}-0`, 'The harbour beacon'], [`level-${REGIONS[0].id}-4`, 'A blade for the temple']]) {
+      const tm = steps.find((x) => x.key === k).order.manifest;
+      expect(tm.entities.filter((e) => /^folk-/.test(e.id)).length).toBeGreaterThan(3);
+      expect(tm.play.quests.map((q) => q.name)).toContain(quest);
+    }
     expect(L0.entities.some((e) => e.id === 'rhayu')).toBe(true);
   }, 120_000);
 });

@@ -313,3 +313,13 @@ describe('an approach', () => {
     expect(() => readSketch(level.glyphs.sketch, readGrid({ tile: level.glyphs.tile, plan: level.glyphs.plan }).plan)).not.toThrow();
   });
 });
+
+// A TOWN OF TRADES (`town`, a region's look): its village lets beds beside its hall; its town keeps an inn, a temple, a
+// smithy and a shop (gameworld/folk-cast.js peoples them); a map with no look, as it was
+describe('a world map\'s towns, with their look', () => {
+  it('lays the village\'s inn and the town\'s trades; without a look, as it was', () => {
+    const uses = (L) => Object.values(L.glyphs.segments).flatMap((v) => Object.values(v.key).map((k) => k.use)).sort();
+    expect(uses(worldMapLevel({ n: 3, town: 'storybook' }).level)).toEqual(['dwelling', 'hall', 'shop', 'tavern', 'tavern', 'temple', 'workshop']);
+    expect(uses(worldMapLevel({ n: 3 }).level)).toEqual(['dwelling', 'dwelling', 'hall', 'tavern']);
+  });
+});

@@ -224,9 +224,12 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
     return key2;
   };
   // (the village: its street from the map's west edge through its middle, its hall north of it, a house south)
-  if (P.sides[A].out === 'e') { for (let c = 0; c < m; c++) G[A][m][c] = '#'; G[A][m - 1][m] = 'l'; G[A][m + 1][m] = 'h'; segments[A] = { rows: rowsOf(G[A]), key: { l: { use: 'hall' }, h: { use: 'dwelling' } } }; }
+  // (a village a region gives its town's look, `town`, lets beds too: its inn beside the street, a step west of its hall)
+  if (P.sides[A].out === 'e') { for (let c = 0; c < m; c++) G[A][m][c] = '#'; G[A][m - 1][m] = 'l'; G[A][m + 1][m] = 'h'; if (town) G[A][m - 1][m - 1] = 'i'; segments[A] = { rows: rowsOf(G[A]), key: { l: { use: 'hall' }, h: { use: 'dwelling' }, ...(town ? { i: { use: 'tavern' } } : {}) } }; }
   // (the first zone past the ruins is a town: its tavern and a house)
-  if (middles.length) { const S = middles[0], kk = besideWay(S, [['t', 'tavern'], ['h', 'dwelling']]); segments[S] = { rows: rowsOf(G[S]), key: kk }; }
+  // (with its look, `town`, a town of the trades a journey stops for, era/town-trades.js: its inn, its temple, its smithy, a
+  // shop and a house; the folk keep them, gameworld/folk-cast.js)
+  if (middles.length) { const S = middles[0], kk = besideWay(S, town ? [['t', 'tavern'], ['p', 'temple'], ['w', 'workshop'], ['s', 'shop'], ['h', 'dwelling']] : [['t', 'tavern'], ['h', 'dwelling']]); segments[S] = { rows: rowsOf(G[S]), key: kk }; }
   // (THE SETTLEMENTS' LOOK, `town` (era/village-look.js): the village's block and the town's a region that says it, their
   // land laid level, their buildings in a palette of their own and dressed, their ground cleared; absent, as laid)
   if (town) for (const S of Object.keys(segments)) key[S] = { ...key[S], town };

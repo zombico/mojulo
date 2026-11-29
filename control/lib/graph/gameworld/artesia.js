@@ -22,6 +22,7 @@
  *   CERES_OPENING         the premise in six slides: the game's opening, played over it before the coast road
  *   RHAYU, CERES_STORY, CERES_QUESTS   the merchant (a cast member in words), the opening and his moments, the quest
  *                           they make
+ *   CERES_FOLK            the townsfolk every region's village and town are peopled with, and a sidequest a town
  *   ceresApproach(geocube?) → the approach's gameworld level, in Lagoona's light and on its cube
  *   ceresWorld(world)     → the world laid as Ceres: the approach then its regions for its levels, the chain for its
  *                           links, Rhayu in its cast and his story, under every key the creator wrote but its levels and
@@ -114,6 +115,24 @@ export const CERES_STORY = f([
 export const CERES_QUESTS = f([
   f({ id: 'the-road-in', name: 'The road in', starts: 'met-rhayu', steps: f([f({ log: `Follow Rhayu to ${HARBOUR}`, done: 'reached-harbour', moments: ['rhayu-harbour'] })]) }),
 ]);
+// THE TOWNSFOLK (characters.folk, gameworld/folk-cast.js): every region's village and town peopled by their trades (an
+// inn, a temple, a smithy, a shop: world-map.js), each keeper at their door; and a sidequest a town, its giver and its
+// helpers named by their trade (folk/sidequests.js), each placed in the first town that holds them
+const LAGOON_TOWN = REGIONS[0].blocks[5];
+export const CERES_FOLK = f({ sidequests: f([
+  f({ id: 'harbour-beacon', giver: 'elder', name: 'The harbour beacon',
+    ask: 'The beacon on the point has been dark since the storm drake turned. The inn keeps the lamp oil. Would you fetch a cask?',
+    steps: f([f({ talk: 'innkeeper', say: 'Oil for the beacon? Take this cask, and mind the reef road.', log: 'Fetch lamp oil from the inn' })]),
+    thanks: 'The beacon burns again. The boats will find the harbour tonight.' }),
+  f({ id: 'blade-for-the-temple', giver: 'master', name: 'A blade for the temple',
+    ask: `The priest ordered a blade blessed against the storm, and I have no salt-iron left. The trader in ${LAGOON_TOWN} sells it.`,
+    steps: f([
+      f({ talk: 'keeper', say: 'Salt-iron? The last of it. Tell the smith it is on credit.', log: 'Buy salt-iron from the trader' }),
+      f({ talk: 'priest', say: 'Bring me the blade when it is done. I will bless it myself.', log: 'Tell the priest the blade is coming' }),
+    ]),
+    thanks: 'Salt-iron, and the priest waiting. The forge will be hot tonight.' }),
+]) });
+
 /** The approach as a gameworld level: one block, ridden onto, its ambush and the road on; Lagoona's light and cube. */
 export function ceresApproach({ geocube } = {}) {
   const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: true, on: `Follow Rhayu to ${HARBOUR}` });
@@ -139,7 +158,7 @@ export function ceresWorld(world = {}) {
   return stampMegaworld({
     ...kept, ...(geocube !== world.style?.geocube ? { style: { ...world.style, geocube } } : {}), levels,
     // (Rhayu in the cast, his moments and the quest they make, where the world has its people: the creator's own win)
-    ...(world.characters ? { characters: { ...world.characters, cast: { rhayu: RHAYU, ...(world.characters.cast ?? {}) } }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
+    ...(world.characters ? { characters: { ...world.characters, cast: { rhayu: RHAYU, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
     // (Seimos, on every ridden page: a region's plains)
     mounts: world.mounts ?? [{ coat: CERES.steed.coat, name: CERES.steed.name, call: true }],
     // (the approach first, its way on open: the road into Lagoona)

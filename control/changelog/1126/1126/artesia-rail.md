@@ -140,3 +140,13 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   roofs, read off its near tiles). Every unsketched tile stands its trees, spreading crowns low over short trunks as
   the near ones are, in groves and clearings (a ridden block's open country a tree at most), and its rocks; the
   ground's tone moves cell by cell; its ways are a trail along each side they are open on; its houses are roofed.
+- **Side content: a world map's towns, their trades and their folk** (`gameworld/world-map.js`,
+  `gameworld/folk-cast.js` `MAP_TRADES`, `gameworld/artesia.js` `CERES_FOLK`).
+  - **Towns of trades:** a region that gives its towns a look (`town`) lays its village an inn beside its hall and
+    house, and its town an inn, a temple, a smithy and a shop round its crossroads. A map with no look is as it was.
+  - **Townsfolk on a map's page:** a world asking for folk (`characters.folk`) peoples each world map's page from the
+    places it stands, each read as its trade (a tavern the inn, a temple the temple, a workshop the smithy, a hall the
+    elder's): its innkeeper, priest, smith, trader, elder and households at their doors, talking their trade.
+  - **Ceres's townsfolk and sidequests:** every region's village and town are peopled. Lagoona's harbour village's
+    elder asks for lamp oil from the inn for the dark beacon; the lagoon town's smith sends her to the trader for
+    salt-iron and to the priest about the blade. Each sidequest stands in the first town that holds its people.
