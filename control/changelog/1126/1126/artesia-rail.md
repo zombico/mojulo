@@ -127,3 +127,11 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Kept:** each setting and lifting is a flag of its name in the store's `pins` slice (the closed vocabulary's
     flags, a pin standing while its latest setting outnumbers its latest lifting), written as the page is left and
     carried into the region's next page. A world with world maps and an interface declares the slice.
+- **Spotting: spot it, pin it, go** (`level/far-view.js` `landmarkOf`, `scene/channels/map-channel.js`,
+  `gameworld/city-map.js`).
+  - **Landmarks far off:** a world map's page sees each block it does not build by what it is: a town a spire over its
+    roofs, a block named for ruins its broken columns, the walk's goal a keep with its smoke rising. Each stands at its
+    block's heart, over everything else far off; a block whose middle the page builds is its own and has none.
+  - **Named when looked at:** in play, the place she looks at (a block's name, inside a narrow cone of the camera's
+    line, 40 m off at least, never the block she stands in) is named under the reticle with its distance; P pins it
+    there, or lifts its pin.

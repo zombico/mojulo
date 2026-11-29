@@ -119,7 +119,7 @@ export function planMap(level, ui = undefined) {
   });
   const radius = U.radius ?? CITY_MAP.radius;
   return {
-    box: [r4(ox), r4(oy)], side: r4(side), shapes, markers, names: true, foes: true, ...(typeof U.pins === 'string' ? { pins: U.pins } : {}),
+    box: [r4(ox), r4(oy)], side: r4(side), block: n * T, shapes, markers, names: true, foes: true, ...(typeof U.pins === 'string' ? { pins: U.pins } : {}),
     corner: U.corner === undefined ? CITY_MAP.corner : U.corner, views: [...(U.views ?? CITY_MAP.views)],
     zoom: r4(Math.max(1, Math.min(16, side / (2 * radius)))), icons, cars: false,
     key: [{ icon: icons.goal, name: 'Where to go' }, { icon: 'home', name: 'A town' }, { icon: 'star', name: 'The keep' }, { icon: 'pin', name: 'A place' }, { icon: 'skull', name: 'A foe' }, ...(typeof U.pins === 'string' ? [{ icon: 'pin', name: 'Your pin' }] : [])],

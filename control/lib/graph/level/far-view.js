@@ -4,6 +4,9 @@
  * lowered: map-sketch.js levelGrid), so the ground runs on past the apron to the map's edge and what stands far off reads
  * on the horizon: its ground tinted by the sketch (a forest darker, rocks grey, scrub dry), a wood's trees as cones, a
  * cliff's slabs, water, and its places as blocks (the walk's goal taller). Never walked: the zone's walls stand inside it.
+ * SPOTTED FROM AFAR (a planned map's blocks the page does not build, each read by what it is: LANDMARKS): a town's spire
+ * over its roofs, a ruin's broken columns, the walk's goal a keep with its smoke rising, so a place can be seen and gone
+ * to (the map channel names what is looked at: scene/channels/map-channel.js).
  *
  *   farFaces(G, Z, { seed, ground }) → [face]   G levelGrid's read, Z zoneOf's, `ground` the land's own fill
  *
@@ -12,7 +15,17 @@
  */
 import { levelHeight } from '../era/out-tile.js';
 
-export const FAR = Object.freeze({ k: 4, trees: { f: 7, g: 3 }, place: { h: 8, goal: 22 } });
+export const FAR = Object.freeze({ k: 4, trees: { f: 7, g: 3 }, place: { h: 8, goal: 22 },
+  // (each kind of block's silhouette, in metres: a spire's shaft and its roof, a ruin's columns, a keep's tower, its smoke)
+  landmark: Object.freeze({ spire: Object.freeze({ w: 4, h: 26, roof: 10 }), ruin: Object.freeze([9, 15, 6]), keep: Object.freeze({ w: 10, h: 40, smoke: 5 }) }) });
+/** A planned map's block as the far view reads it: 'keep' (it holds the walk's goal), 'spire' (a town), 'ruin' (a block
+ * named for ruins), else null (it has no silhouette of its own). */
+export function landmarkOf(G, S) {
+  const seg = G.plan?.segments?.[S];
+  if (!seg) return null;
+  const [r0, c0] = seg.at, n = G.plan.size, mine = (x) => x.r >= r0 && x.r < r0 + n && x.c >= c0 && x.c < c0 + n, R = G.regions?.[S] ?? {};
+  return G.cells.some((x) => mine(x) && x.kind === 'place' && x.place?.goal) ? 'keep' : R.town !== undefined ? 'spire' : /\bruin/i.test(R.name ?? '') ? 'ruin' : null;
+}
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const mix = (a, b, t) => '#' + [0, 2, 4].map((k) => Math.round(parseInt(a.slice(1 + k, 3 + k), 16) * (1 - t) + parseInt(b.slice(1 + k, 3 + k), 16) * t).toString(16).padStart(2, '0')).join('');
 const TINT = Object.freeze({ f: ['#3f5f37', 0.55], g: ['#557a44', 0.4], m: ['#9cbf68', 0.25], r: ['#9a958a', 0.55], s: ['#b9a874', 0.5], c: ['#7d7366', 0.7], w: ['#4f7fa6', 0.85] });
@@ -54,6 +67,25 @@ export function farFaces(G, Z, { seed = 1, ground = '#7aa04a' } = {}) {
     if (x.kind === 'place') {
       const goal = !!x.place?.goal, cx = X0 + T / 2, cy = Y1 - T / 2, w = T * 0.45;
       out.push(...block(cx, cy, land(cx, cy) - 0.5, w, w, goal ? FAR.place.goal : FAR.place.h, goal ? '#8a7ba0' : '#a08a74', 'map:far:place'));
+    }
+  }
+  // THE LANDMARKS: each block the page does not build, its silhouette at its heart (a hash of its place off the middle)
+  const n = G.plan?.size, LM = FAR.landmark;
+  for (const [S, seg] of Object.entries(G.plan?.segments ?? {})) {
+    const [r0, c0] = seg.at, kind = landmarkOf(G, S);
+    // (a block whose middle the page builds is its own: an apron's tiles at its corner leave it far off still)
+    if (!kind || Z.built.has(`${r0 + Math.floor(n / 2)},${c0 + Math.floor(n / 2)}`)) continue;
+    const cx = (c0 + n / 2 + (hash(r0, c0, 7) - 0.5)) * T, cy = -(r0 + n / 2 + (hash(r0, c0, 9) - 0.5)) * T, z0 = land(cx, cy) - 0.5;
+    if (kind === 'spire') {
+      const { w, h, roof } = LM.spire;
+      out.push(...block(cx, cy, z0, w, w, h, '#b8a48a', 'map:far:landmark'), ...cone(cx, cy, z0 + h, w * 0.75, roof, '#7a4a3a').map((f) => ({ ...f, group: 'map:far:landmark' })));
+    } else if (kind === 'ruin') LM.ruin.forEach((h, i) => out.push(...block(cx + (i - 1) * 5, cy + (i % 2 ? 2 : -1), z0, 2.2, 2.2, h, '#a39d90', 'map:far:landmark')));
+    else {
+      const { w, h, smoke } = LM.keep;
+      out.push(...block(cx, cy, z0, w, w, h, '#8f8478', 'map:far:landmark'));
+      for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(...block(cx + dx * w * 0.38, cy + dy * w * 0.38, z0 + h, w * 0.22, w * 0.22, 2.4, '#8f8478', 'map:far:landmark'));
+      // (its smoke: a plume rising and widening, leaning with the wind)
+      for (let k = 0; k < smoke; k++) { const s2 = 3 + k * 2.2; out.push(...block(cx + k * 1.6, cy, z0 + h + 4 + k * 7, s2, s2, 6, mix('#5a5552', '#c9c6c0', k / smoke), 'map:far:smoke')); }
     }
   }
   return out;

@@ -131,6 +131,24 @@ describe('a zone of the world map', () => {
     expect((await assembleGridScene({ level: level('B') }, {}, { buildStage: tileStage })).faces.some((f) => /^map:far:/.test(f.group))).toBe(false);
   });
 
+  it('spots each block it does not build by what it is: the keep a tower with its smoke, a town a spire, plain land none', async () => {
+    const { landmarkOf } = await import('./far-view.js');
+    const town = { ...plan, key: { ...plan.key, A: { name: 'the town', town: 'storybook' }, C: { name: 'the old ruins' } } };
+    const G = readGrid({ tile: T, plan: town });
+    expect(['A', 'B', 'C', 'D'].map((S) => landmarkOf(G, S))).toEqual(['spire', null, 'ruin', 'keep']);
+    const P = await assembleGridScene({ level: level('B', { far: true, grid: { tile: T, plan: town } }) }, {}, { buildStage: tileStage });
+    const mark = P.faces.filter((f) => f.group === 'map:far:landmark'), smoke = P.faces.filter((f) => f.group === 'map:far:smoke');
+    // (the keep's tower and its four merlons, the spire's shaft and roof, the ruin's three columns: from the fields, all far)
+    expect(mark).toHaveLength(5 + 4 * 5 + 5 + 4 + 3 * 5);
+    expect(smoke.length).toBeGreaterThan(0);
+    // (taller than anything else far off: seen over it)
+    const top = (fs) => Math.max(...fs.flatMap((f) => f.corners.map((c) => c[2])));
+    expect(top(smoke)).toBeGreaterThan(top(P.faces.filter((f) => f.group === 'map:far:place')));
+    // (a block the page builds is its own: the town's page shows no spire of its own town)
+    const A = await assembleGridScene({ level: level('A', { far: true, grid: { tile: T, plan: town } }) }, {}, { buildStage: tileStage });
+    expect(A.faces.filter((f) => f.group === 'map:far:landmark').length).toBe(5 + 4 * 5 + 3 * 5);
+  });
+
   it('leaves a map with no zone as it was: the whole map on one page', async () => {
     const P = await assembleGridScene({ level: level(null) }, {}, { buildStage: tileStage });
     expect(P.map.cells).toHaveLength(36);

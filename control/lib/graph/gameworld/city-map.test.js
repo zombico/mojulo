@@ -172,8 +172,32 @@ describe('the player\'s pins', () => {
     key('KeyP'); expect(page.pins()).toEqual([]);
     key('KeyP');
     expect(queue.map((e) => e.type)).toEqual([`pin:|vale|${x}|${y}|1`, `unpin:|vale|${x}|${y}|1`, `pin:|vale|${x}|${y}|2`]);
-    // (closed, the arrows and P are the game's again)
-    key('KeyM'); key('KeyP'); expect(queue).toHaveLength(3);
+    // (closed, the arrows and P are the game's again: looking at nothing, P pins nothing)
+    w.__mojCtrl.world.byId.hero.transform.heading = Math.PI;
+    key('KeyM'); await new Promise((r) => w.setTimeout(r, 200)); key('KeyP'); expect(queue).toHaveLength(3);
+  });
+  it('spotting: the block she looks at named with its distance, never her own; P pins it there, again lifts it; none while the map is open', async () => {
+    const { w, page, queue, key, M } = await stub();
+    const me = w.__mojCtrl.world.byId.hero, far = M.markers.map((m) => ({ label: m.label, at: [m.x * M.side + M.box[0], M.box[1] + (1 - m.y) * M.side] }))
+      .filter((q) => Math.abs(q.at[0] - 30) >= M.block / 2 || Math.abs(q.at[1] + 60) >= M.block / 2);
+    const q = far[0];
+    me.transform.heading = Math.atan2(q.at[1] - me.transform.pos[1], q.at[0] - me.transform.pos[0]);
+    await new Promise((r) => w.setTimeout(r, 200));
+    const seen = page.spotted();
+    expect(seen.say).toBe(`${q.label} · ${Math.round(Math.hypot(q.at[0] - 30, q.at[1] + 60))} m`);
+    expect(page.state.map).toMatchObject({ spotOn: true, spotHint: 'P  pin it' });
+    key('KeyP');
+    expect(queue).toHaveLength(1);
+    expect(page.pins()).toHaveLength(1);
+    await new Promise((r) => w.setTimeout(r, 200));
+    expect(page.state.map.spotHint).toBe('P  lift the pin');
+    key('KeyP'); expect(page.pins()).toEqual([]);
+    // (her own block, looked across, is never spotted)
+    me.transform.heading = 0;
+    const own = M.markers.find((m) => Math.abs(m.x * M.side - 30) < M.block / 2 && Math.abs(M.box[1] + (1 - m.y) * M.side + 60) < M.block / 2);
+    if (own) { await new Promise((r) => w.setTimeout(r, 200)); expect(page.spotted()?.say ?? '').not.toContain(own.label); }
+    key('KeyM'); await new Promise((r) => w.setTimeout(r, 200));
+    expect(page.spotted()).toBeNull();
   });
   it('carried back in: a pin whose latest setting outnumbers its latest lifting stands, another region\'s is not this map\'s', async () => {
     const { page } = await stub(['pin:|vale|10|-20|1', 'unpin:|vale|10|-20|1', 'pin:|vale|10|-20|2', 'pin:|vale|50|-50|1', 'unpin:|vale|50|-50|1', 'pin:|hill|0|0|1']);

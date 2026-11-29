@@ -9,7 +9,9 @@
  * A map with PINS (`pins`: its region's id, gameworld/city-map.js planMap): on the opened map a cursor the arrows move
  * and P (or Enter) setting a pin there, or lifting the one under it; each raised on the bus for the pins mechanic to
  * keep (game/mechanics.js), carried back in as the next page opens (window.__mojPinsIn), and handed to the compass
- * (window.__mojPins).
+ * (window.__mojPins). And SPOTTING (`names`): in play, the place she looks at (a block's name where it stands, inside
+ * a narrow cone of the camera's line and 40 m off at least) named under the reticle with its distance; P pins it, or
+ * lifts its pin.
  */
 import { manaUi, manaUiSource } from '../../../mana-ui/kernel.js';
 import { manaCss } from '../../../mana-ui/css.js';
@@ -31,7 +33,9 @@ export function mapSpec(M) {
   ] };
   return withIdioms({
     screens: { map: screen },
-    hud: { use: 'hud', children: M.corner ? [{ use: 'radar-corner', props: { shapes: B('shapes'), markers: B('near'), focus: B('you'), heading: B(M.corner === 'follow' ? 'heading' : 'north'), zoom: M.zoom } }] : [] },
+    hud: { use: 'hud', children: [...(M.corner ? [{ use: 'radar-corner', props: { shapes: B('shapes'), markers: B('near'), focus: B('you'), heading: B(M.corner === 'follow' ? 'heading' : 'north'), zoom: M.zoom } }] : []),
+      // (a planned map's SPOTTING, `names`: the place looked at named under the reticle, its distance, and what P does)
+      ...(M.names ? [{ use: 'region', props: { at: 'center', variant: 'bare' }, when: B('spotOn'), children: [{ use: 'stack', props: { align: 'center', gap: 'tight' }, children: [{ use: 'text', props: { value: B('spot'), role: 'label' } }, ...(M.pins ? [{ use: 'text', props: { value: B('spotHint'), role: 'caption' } }] : [])] }] }] : [])] },
   });
 }
 const MAP_CSS = '.moj-map{position:absolute;inset:0;pointer-events:none;z-index:8}.moj-map .mana-root{background:none}.moj-map.open{z-index:34;pointer-events:auto}'
@@ -48,7 +52,9 @@ const MAP_CSS = '.moj-map{position:absolute;inset:0;pointer-events:none;z-index:
   + '.moj-map .mana-map-mark:not([data-kind=goal]):not([data-you=yes])>.mana-caption{display:none}';
 
 // (a planned map's places named on the opened map, `names`: its blocks are few and their names are the map)
-const NAMES_CSS = '.moj-map.open .mana-map-mark[data-kind=poi]>.mana-caption{display:block}';
+const NAMES_CSS = '.moj-map.open .mana-map-mark[data-kind=poi]>.mana-caption{display:block}'
+  // (what is spotted: under the reticle, never on it, its words haloed on the world as the compass's are)
+  + '.moj-map .mana-place[data-at=center]{transform:translateY(72px)}.moj-map .mana-place[data-at=center] .mana-text{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.8)!important}';
 // (and its corner the page's one radar: the HUD grammar's scope, scene/channels/hud-grammar.js, put away beside it)
 const ONE_RADAR_CSS = '.moj-hg .mana-place[data-at=bottom-right]{display:none!important}';
 
@@ -66,7 +72,10 @@ export function mapPage(M, ui, spec, css) {
   // THE PINS (`M.pins`: the region's id; the pins mechanic carries them, game/mechanics.js): set and lifted at the
   // cursor on the opened map (the arrows move it, P sets one there or lifts the one under it), drawn on the map and its
   // corner, their bearings on the compass (window.__mojPins, scene/channels/hud-grammar.js)
-  const PN = { list: [], k: {}, read: false, cursor: null, step: M.side / 48, near: M.side / 60 };
+  const PN = { list: [], k: {}, read: false, cursor: null, step: M.side / 48, near: M.side / 60, spot: null };
+  // SPOTTING (`M.names`): the places to be seen from afar, each block's name where it stands, in the world's metres
+  const SP = M.names ? M.markers.map((m) => ({ label: m.label, at: [M.box[0] + m.x * M.side, M.box[1] + (1 - m.y) * M.side] })) : [];
+  let viewV = null;
   const snap = (v) => Math.round(v / 2) * 2;
   function pinsIn() {
     if (!M.pins || PN.read || !Array.isArray(window.__mojPinsIn)) return;
@@ -101,11 +110,30 @@ export function mapPage(M, ui, spec, css) {
     if (M.pins) { PN.list.forEach((q, i) => moving.push({ x: r4(X(q[0])), y: r4(Y(q[1])), kind: 'item', icon: 'pin', label: 'Pin ' + (i + 1) })); if (open && PN.cursor) moving.push({ x: r4(X(PN.cursor[0])), y: r4(Y(PN.cursor[1])), kind: 'goal', icon: 'plus', label: 'P: pin here' }); }
     const all = M.markers.concat(moving.slice(1), [moving[0]]);
     const near = all.filter((m) => m.you || m.kind === 'goal' || (Math.abs(m.x - you.x) < reach && Math.abs(m.y - you.y) < reach));
+    // (what she looks at: the place whose bearing is nearest the camera's line, inside a narrow cone, never one at her feet)
+    let spot = '', hint = '';
+    PN.spot = null;
+    if (SP.length && !open) {
+      let yaw = me.transform.heading;
+      if (typeof camera !== 'undefined' && typeof THREE !== 'undefined') { viewV = viewV || new THREE.Vector3(); camera.getWorldDirection(viewV); yaw = Math.atan2(viewV.y, viewV.x); }
+      let best = null, bd = Infinity;
+      for (const q of SP) {
+        const dx = q.at[0] - p[0], dy = q.at[1] - p[1], d = Math.hypot(dx, dy);
+        // (never the block she stands in, nor one at her feet)
+        if (d < 40 || (M.block && Math.abs(dx) < M.block / 2 && Math.abs(dy) < M.block / 2)) continue;
+        const a = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - yaw), Math.cos(Math.atan2(dy, dx) - yaw)));
+        if (a < Math.max(0.05, Math.atan2(12, d)) && a < bd) { bd = a; best = { q, d }; }
+      }
+      if (best) {
+        PN.spot = best.q.at; spot = best.q.label + ' · ' + Math.round(best.d) + ' m';
+        hint = PN.list.some((q) => Math.hypot(q[0] - best.q.at[0], q[1] - best.q.at[1]) <= PN.near) ? 'P  lift the pin' : 'P  pin it';
+      }
+    }
     const view = M.views[vi], cur = M.pins && open && PN.cursor ? { x: r4(X(PN.cursor[0])), y: r4(Y(PN.cursor[1])) } : null, focus = view === 'follow' || zoom > 1 ? cur || you : { x: 0.5, y: 0.5 };
-    const next = JSON.stringify([you, heading, near.length, all.length, view, zoom, goal && goal.at, cur, M.pins ? PN.list.length : 0, M.foes ? moving.filter((m) => m.kind === 'foe').map((m) => [Math.round(m.x * 400), Math.round(m.y * 400)]) : 0]);
+    const next = JSON.stringify([you, heading, near.length, all.length, view, zoom, goal && goal.at, cur, M.pins ? PN.list.length : 0, spot, hint, M.foes ? moving.filter((m) => m.kind === 'foe').map((m) => [Math.round(m.x * 400), Math.round(m.y * 400)]) : 0]);
     if (next === sig) return;
     sig = next;
-    S.map = { shapes: M.shapes, all, near, you, focus, heading, north: 0, zoom: view === 'follow' ? Math.max(zoom, M.zoom / 2) : zoom, view, key: M.key };
+    S.map = { shapes: M.shapes, all, near, you, focus, heading, north: 0, zoom: view === 'follow' ? Math.max(zoom, M.zoom / 2) : zoom, view, key: M.key, ...(M.names ? { spot, spotHint: hint, spotOn: !!spot } : {}) };
   }
   function show(on) {
     if (on === open) return;
@@ -119,6 +147,8 @@ export function mapPage(M, ui, spec, css) {
   }
   window.addEventListener('keydown', (ev) => {
     if (ev.code === 'KeyM' && !ev.repeat) { ev.preventDefault(); show(!open); return; }
+    // (in play, P pins the place she looks at, or lifts its pin)
+    if (!open && M.pins && PN.spot && ev.code === 'KeyP' && !ev.repeat && !window.__mojMenuOpen) { ev.preventDefault(); ev.stopImmediatePropagation(); pinAt(PN.spot[0], PN.spot[1]); return; }
     if (!open) return;
     if (ev.code === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); show(false); }
     else if (ev.code === 'KeyV' && !ev.repeat) { ev.preventDefault(); ev.stopImmediatePropagation(); vi = (vi + 1) % M.views.length; sig = ''; read(); }
@@ -131,7 +161,7 @@ export function mapPage(M, ui, spec, css) {
     } else if (M.pins && PN.cursor && (ev.code === 'KeyP' || ev.code === 'Enter') && !ev.repeat) { ev.preventDefault(); ev.stopImmediatePropagation(); pinAt(PN.cursor[0], PN.cursor[1]); }
   }, true);
   (function tick() { requestAnimationFrame(tick); const now = performance.now(); if (now - last < 110) return; last = now; read(); })();
-  return { state: S, rt, open: () => show(true), close: () => show(false), isOpen: () => open, view: () => M.views[vi], turn: () => { vi = (vi + 1) % M.views.length; sig = ''; read(); }, pins: () => PN.list.map((q) => q.slice()), pin: (x, y) => pinAt(x, y) };
+  return { state: S, rt, open: () => show(true), close: () => show(false), isOpen: () => open, view: () => M.views[vi], turn: () => { vi = (vi + 1) % M.views.length; sig = ''; read(); }, pins: () => PN.list.map((q) => q.slice()), pin: (x, y) => pinAt(x, y), spotted: () => (PN.spot ? { at: PN.spot.slice(), say: S.map.spot } : null) };
 }
 
 /** The page's script ('' for none). `theme`: the look the level's HUD wears. */
