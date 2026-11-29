@@ -36,7 +36,7 @@
 import { infiltrationRoom, INFILTRATION_LEGEND } from './infiltration-room.js';
 import { floorOf } from './practice-room.js';
 import { shipDeck } from './ship-deck.js';
-import { seaPen } from './sea-pen.js';
+import { seaPen, SEA_PEN } from './sea-pen.js';
 import { pieceFaces } from './stealth-dress.js';
 import { bakeStageLight } from '../era/stage.js';
 import { INFILTRATION, readInfiltration } from './infiltration-words.js';
@@ -171,6 +171,18 @@ export function infiltrationMechanics(P) {
   return [{ kind: 'objectives', id: INFILTRATION_TASK, tasks }];
 }
 
+// THE CAST'S LIGHT at night (the cast rig, color-theorist/cast-rig-core.js: a body under the world's light, its rim and
+// its lift the night's): the practice room's studio rig lifts a dark suit near six times and rims it near white, so in
+// a dark level every body reads as picked out. At night a body takes the night's light instead: in a sea pen its key the
+// lamps' sodium from overhead, on a deck at sea the moon's; a faint rim, a dark suit lifted three times at most. By day,
+// the room's own
+const NIGHT_CAST = Object.freeze({ elevation: 55, azimuth: 200, gain: 0.7, rim: Object.freeze({ strength: 0.12, power: 4 }), moon: '#b4bce0' });
+function castLightOf(P, room) {
+  if (!P.night) return room;
+  const color = P.pen ? SEA_PEN.light.color : NIGHT_CAST.moon;
+  return { cube: { from: 'city-night', light: { reference: 'city-night', moon: { color, elevation: NIGHT_CAST.elevation, azimuth: NIGHT_CAST.azimuth, gain: NIGHT_CAST.gain }, rim: { ...NIGHT_CAST.rim } } } };
+}
+
 /** The cast: the yard's operative at the level's start, each guard the yard's guard on its own round, the backup
  *  asleep where it comes from (see the header). */
 export function infiltrationCast(G, P, { refs = {}, stunt = false } = {}) {
@@ -208,5 +220,5 @@ export function infiltrationCast(G, P, { refs = {}, stunt = false } = {}) {
   const S = P.ship ? shipOf(P) : P.pen ? penOf(P).ship : null;
   if (S) figures.ship = S.figure;
   const ship = S ? [{ id: 'ship', rule: { type: 'static' }, body: { type: 'figure-rig', figure: 'ship' }, transform: { pos: S.at.slice(), heading: S.heading } }] : [];
-  return { figures, entities: [hero, ...guards, ...backup, ...ship], camera: M.camera, events: M.events, fxStyle: M.fxStyle, figureGrade: M.figureGrade, castLight: M.castLight, legend: INFILTRATION_LEGEND, guards: [...guards.map((g) => g.id), ...backupIds] };
+  return { figures, entities: [hero, ...guards, ...backup, ...ship], camera: M.camera, events: M.events, fxStyle: M.fxStyle, figureGrade: M.figureGrade, castLight: castLightOf(P, M.castLight), legend: INFILTRATION_LEGEND, guards: [...guards.map((g) => g.id), ...backupIds] };
 }

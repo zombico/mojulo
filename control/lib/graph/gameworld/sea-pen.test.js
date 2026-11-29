@@ -93,4 +93,14 @@ describe('the sea pen', () => {
     expect(St.faces.filter((f) => f.group === 'cover:plain').every((f) => !f.texture && f.fill)).toBe(true);
     expect(() => infiltrationStage({}, readInfiltration({ ...v, cover: [{ id: 'x', at: [-13, 10], size: [1, 1, 1], piece: 'piano' }] }))).toThrow(/piece 'piano'/);
   });
+  it('lights its cast as the night lights it: the sodium of its lamps overhead, a faint rim, never the glow of a studio', () => {
+    const v = { ground: { pen: { ship: 'supply ship' } }, night: true, start: [-15, -38], tasks: [{ reach: [-15, 46], r: 4 }] };
+    const C = infiltrationCast({ id: 's', feel: 'steel-serpents' }, readInfiltration(v));
+    expect(C.castLight.cube.light.moon.color).toBe(SEA_PEN.light.color);
+    expect(C.castLight.cube.light.rim.strength).toBeLessThan(0.2);
+    expect(C.castLight.hour).toBeUndefined();   // (a night cube is lit by its moon; an hour on it is the day's solve)
+    // (by day, the room's own)
+    const D = infiltrationCast({ id: 's', feel: 'steel-serpents' }, readInfiltration({ ...v, night: undefined }));
+    expect(D.castLight).toEqual({ cube: { from: 'theatre-grey' } });
+  });
 });

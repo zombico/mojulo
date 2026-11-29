@@ -131,3 +131,9 @@
   level's cover box may stand as a piece of the facilities (`container`, `crate`, `drum`, `barrier`, `ammo-crate`), laid
   along its long side, as many as fill it, its colour the paint of its body; textured and lit as the stage is. A box
   with no piece is the flat box it was. The dock's boxes are shipping containers, its low ones crates, its drums drums.
+- **A stealth level's cast lit by its night** (infiltration-level.js `castLightOf`): the cast rig a stealth level's bodies
+  took was the practice room's studio light (`theatre-grey`, a day's), which lifts a dark suit near six times to read
+  and rims it near white, so in a dark level every body looked picked out. A night level now lights its cast as its
+  night does (a night cube, its moon the key): in a sea pen the lamps' sodium from overhead, on a deck at sea the moon's;
+  a faint rim (0.12), a dark suit lifted three times at most. By day, the room's light as it was. (Seen on the way: a
+  night cube asked for an hour solves no key, NaN; the night cube here is lit by its moon, no hour asked.)
