@@ -165,3 +165,10 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Walled:** a battlemented stone wall round the town's block, broken by a gateway wherever a way leaves it, a
     tower at each corner; each run and tower solid.
   - **Far off:** a town's far blocks have their stone ways and squares and a wall of their own, lower than the keep's.
+- **The bible's story and regions** (`gameworld/bible-html.js` `regionsHtml`, `gameworld/artesia.js` brief).
+  - **A section of its own:** a world chained region to region (a megaworld `chain`) opens its bible on "What happens,
+    and where": the premise its brief carries, then a card a region in the order played, its own words, its light,
+    its land (and its snow), its towns, its places along its walk, its dragon by the boss shelf's name (or its boss, by
+    the beast it is: the hydra), the shard it gives, the key its way in waits on, its plan drawn, and a link to the
+    atlas. A Regions tab beside the World map; a world with no chain has none.
+  - **Ceres's brief** carries each region's words, the coast road's with them.

@@ -7,6 +7,7 @@ import { readGameworld } from './world.js';
 import { megaworldLaws } from './megaworld.js';
 import { pitchStart } from './pitch-start.js';
 import { castingCall } from './foe-casting.js';
+import { gameworldBibleHtml } from './bible-html.js';
 import { lairStage } from './lair.js';
 import { stageLevelOrder, gameStore, gameStages, stageEnds, stageSpots, stageLane } from './levels.js';
 import { bindStory, readGameQuests } from './story.js';
@@ -67,6 +68,21 @@ describe('the land of Ceres', () => {
     }
     // (the capital's climax the family's own boss: the hydra)
     expect(C.foes.boss.vehicle).toBe('hydra');
+    // THE BIBLE'S STORY AND REGIONS: the premise, then a card a region in the order played, each its light, its land, its
+    // dragon by name, its shard, the key its way in waits on, its plan; the atlas a link away
+    const W = P.world, set = (o, path, v) => { const k = path.split('/').slice(1); let x = o; for (const q of k.slice(0, -1)) x = x[q] ??= {}; x[k.at(-1)] = v; };
+    for (const op of C.patch) set(W, op.path, op.value);
+    const html = gameworldBibleHtml(W), part = html.slice(html.indexOf('id="regions"'), html.indexOf('id="civilizations"'));
+    expect(html).toContain('<a href="#regions">Regions</a>');
+    expect(part).toContain(CERES.premise.slice(0, 40));
+    expect(part.match(/<article class="card">/g)).toHaveLength(REGIONS.length + 1);
+    for (const R of REGIONS) expect(part).toContain(R.name);
+    expect(part).toContain(DRAGONS[REGIONS[0].dragon].name);
+    expect(part).toContain(`shut until the ${REGIONS[0].shard.replace(/-/g, ' ')} is held`);
+    expect(part).toContain('the hydra');
+    expect(part).toContain('href="?book=atlas"');
+    // (a world with no chain has no such section)
+    expect(gameworldBibleHtml({ ...W, megaworld: undefined, links: [] })).not.toContain('id="regions"');
   }, 60_000);
   it('a lair grants the keys its ways keep there as its boss is brought down; one that keeps none, as it was', () => {
     const G = readGameworld({ id: 'l', foes: { grunt: { class: 'brute' }, boss: { class: 'brute', rank: 'boss', dragon: REGIONS[0].dragon } }, levels: { a: { name: 'a', walk: { nodes: { a: { trail: true } } } } } });

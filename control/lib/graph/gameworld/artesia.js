@@ -164,6 +164,6 @@ export function ceresWorld(world = {}) {
     // (the approach first, its way on open: the road into Lagoona)
     megaworld: { shape: 'chain', rings: [[APPROACH.id], ...REGIONS.map((R) => [R.id])], gates },
     // (the world map the readout walks is the first region's: its opening block, its first zone)
-    brief: { ...(world.brief ?? {}), ...(world.brief?.worldMap ? { worldMap: { level: REGIONS[0].id, blocks: levels[REGIONS[0].id].glyphs.plan.route.length, opening: levels[REGIONS[0].id].glyphs.plan.route.slice(0, 1), firstZone: levels[REGIONS[0].id].glyphs.zoned[0] } } : {}), ceres: { premise: CERES.premise, regions: REGIONS.map((R) => ({ id: R.id, name: R.name, hour: R.hour, ...(R.dragon ? { dragon: R.dragon } : { boss: R.boss }) })) } },
+    brief: { ...(world.brief ?? {}), ...(world.brief?.worldMap ? { worldMap: { level: REGIONS[0].id, blocks: levels[REGIONS[0].id].glyphs.plan.route.length, opening: levels[REGIONS[0].id].glyphs.plan.route.slice(0, 1), firstZone: levels[REGIONS[0].id].glyphs.zoned[0] } } : {}), ceres: { premise: CERES.premise, regions: [{ id: APPROACH.id, name: 'The coast road', says: APPROACH.says }, ...REGIONS.map((R) => ({ id: R.id, name: R.name, hour: R.hour, says: R.says, ...(R.dragon ? { dragon: R.dragon } : { boss: R.boss }) }))] } },
   });
 }

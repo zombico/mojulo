@@ -81,6 +81,7 @@ import { feelReport } from './feel/lower.js';
 import { feelSuggestion } from './feel/suggest.js';
 import { POLES } from './feel/cards.js';
 import { planCourse } from '../skyscape/course.js';
+import { DRAGONS } from '../boss/dragons.js';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const plate = (name, svg) => `<!--plate:${name}-->${svg}<!--/plate-->`;
@@ -167,6 +168,43 @@ function mapPlanSvg(glyphs, width = 300) {
   const joins = (P.joins ?? []).filter(([a, b]) => at[a] && at[b]).map(([a, b]) => `<path d="M${at[a][0] + C / 2 + 14} ${at[a][1] + C / 2 + 12}L${at[b][0] + C / 2 + 14} ${at[b][1] + C / 2 + 12}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1 3" stroke-opacity="0.6"/>`).join('');
   const route = (P.route ?? []).filter((S) => at[S]).map((S, i) => `${i ? 'L' : 'M'}${at[S][0] + C / 2} ${at[S][1] + C / 2 + 12}`).join(' ');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pad * 2 + cols * C} ${pad * 2 + rows.length * C}" width="${width}">${Object.keys(at).map(cell).join('')}<path d="${route}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.6"/>${joins}</svg>`;
+}
+
+/** THE STORY AND ITS REGIONS: a megaworld chained region to region (megaworld.js `shape: 'chain'`), each a card in
+ * the order played, from the world as written: its light (its hour), its land (its cube's flora, its snow), its towns
+ * (its blocks a town's look is given), its dragon (its climax's foe, the boss shelf's name), the shard its dragon gives
+ * and the key its way in waits on (the chain's gates), its plan (mapPlanSvg); the premise the brief carries over them
+ * (`brief.premise`, or a land's own: `brief.ceres.premise`). A world with no chain, none. */
+function regionsHtml(world, G, stamp) {
+  const M = world.megaworld;
+  if (!M || M.shape !== 'chain' || !Array.isArray(M.rings)) return '';
+  const ids = M.rings.flat().filter((id) => G.levels[id]), gates = M.gates ?? {};
+  if (ids.length < 2) return '';
+  const premise = world.brief?.premise ?? Object.values(world.brief ?? {}).find((v) => v && typeof v === 'object' && typeof v.premise === 'string')?.premise ?? null;
+  const row = (k, v) => (v ? `<div class="kv"><span class="eyebrow">${esc(k)}</span><span>${v}</span></div>` : '');
+  const cards = ids.map((id, i) => {
+    const L = G.levels[id], gl = L.glyphs, P = gl?.grid?.plan ?? gl?.plan, key = P?.key ?? {}, cube = L.style?.geocube && typeof L.style.geocube === 'object' ? L.style.geocube : null;
+    const route = P?.route ?? Object.keys(key), towns = route.filter((S) => key[S]?.town !== undefined).map((S) => key[S].name ?? S);
+    const climax = (gl?.sketch?.scenario?.beats ?? []).filter((b) => b.kind === 'climax').flatMap((b) => Object.keys(b.foes ?? {}));
+    const dragonOf = (f) => DRAGONS[G.foes?.[f]?.dragon ?? (/^dragon-(.+)$/.exec(f)?.[1])] ?? null;
+    // (a boss that is no dragon: its family's own, by the beast it rides, else its id)
+    const dragon = climax.map(dragonOf).find(Boolean), boss = !dragon && climax[0] ? (G.foes?.[climax[0]]?.vehicle ? `the ${G.foes[climax[0]].vehicle}` : climax[0]) : null;
+    const says = (Object.values(world.brief ?? {}).find((v) => v && Array.isArray(v.regions))?.regions ?? []).find((r) => r?.id === id)?.says ?? null;
+    const gives = Object.entries(gates).filter(([, g]) => g?.keyAt === id).map(([, g]) => g.key), needs = gates[id]?.key ?? null;
+    const words = (v) => esc(String(v).replace(/-/g, ' '));
+    return `<article class="card"><div class="card-h"><span class="eyebrow">Region ${i + 1} of ${ids.length}${i === 0 ? ' · where the story begins' : ''}</span><h3>${esc(L.name ?? id)}</h3></div>${says ? `<p>${esc(says[0].toUpperCase() + says.slice(1))}.</p>` : ''}`
+      + row('Light', L.style?.hour ? words(L.style.hour) : '')
+      + row('Land', cube ? [cube.biocube ? words(cube.biocube) : '', cube.snow ? `under snow (${words(cube.snow)})` : ''].filter(Boolean).join(', ') : '')
+      + row('Towns', towns.map(esc).join(', '))
+      + row('Places', route.map((S) => esc(key[S]?.name ?? S)).join(' → '))
+      + row(dragon ? 'Dragon' : 'Its boss', dragon ? `${esc(dragon.name)}, ${esc(dragon.title)}` : boss ? words(boss) : '')
+      + row('Gives', gives.map(words).join(', '))
+      + row('Its way in', needs ? `shut until the ${words(needs)} is held` : i === 0 ? 'open: the journey sets out here' : 'open')
+      // (drawn at its own scale: a block a hundred pixels, so a lone block is no bigger than one of a region's)
+      + (P ? `<figure class="plate">${mapPlanSvg({ ...gl, grid: { ...(gl.grid ?? {}), plan: P } }, Math.min(300, 100 * Math.max(...P.rows.map((r) => r.trim().split(/\s+/).length))))}</figure>` : '')
+      + `<p class="muted"><a href="?book=atlas">See it in the atlas</a></p></article>`;
+  }).join('');
+  return `<section class="part" id="regions"><div class="part-h"><span class="eyebrow">The story and its regions ${stamp('world')}</span><h2>${premise ? 'What happens, and where' : 'The regions, in the order they are played'}</h2></div>${premise ? `<p class="lede">${esc(premise)}</p>` : ''}<div class="cards">${cards}</div></section>\n`;
 }
 
 // the plates a world's parts are drawn as
@@ -476,6 +514,10 @@ ${briefText(world.brief) ? `<details class="brief" open><summary>${Array.isArray
     const loose = told?.unset?.some((u) => u.quest === q.id && u.step === j + 1);
     return `<li>${esc(st.log ?? `step ${j + 1}`)} · done on ${esc(st.done)}${st.moments?.length ? ` · ${esc(st.moments.join(', '))}` : ''}${loose ? ' · nothing in the story sets it' : ''}</li>`;
   }).join('')}</ol></article>`).join('');
+  // THE STORY AND ITS REGIONS (a megaworld's chain: Ceres's, gameworld/artesia.js): the premise the brief carries, then a
+  // card a region in the order they are played: its light, its land, its towns, its dragon, the shard it gives and the
+  // key its way in waits on, its plan drawn, the atlas a link away
+  const regionsPart = regionsHtml(world, G, stamp);
   const storyPart = cast || told ? `<section class="part" id="story"><div class="part-h"><span class="eyebrow">The cast ${cast ? stamp('cast') : ''} · The story ${G.story ? stamp('story') : ''}${G.quests ? ` · The quests ${stamp('quests')}` : ''}</span><h2>Who else, and what happens where</h2></div><div class="cards">${castHtml}${momentHtml}${questHtml}</div></section>\n` : '';
   // a slot the recipe leaves out, said as the run left it: a hero (or a foe, a guard) the run made without a character
   // book is on the ground, its book not written; only what nothing made is open
@@ -488,7 +530,7 @@ ${briefText(world.brief) ? `<details class="brief" open><summary>${Array.isArray
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">${skin.link}
 <style>${CSS}${G.wcd || G.errands || G.ids.some((id) => G.levels[id].goal?.escape || G.levels[id].goal?.gauntlet) ? `\n${WCD_CSS}` : ''}${G.errands ? `\n${ERRAND_CSS}` : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? `\n${BOX_CSS}` : ''}${G.ids.some((id) => G.levels[id].sidemap) ? `\n${SIDE_MAP_CSS}` : ''}${!(G.wcd || G.errands || G.ids.some((id) => G.levels[id].goal?.escape || G.levels[id].goal?.gauntlet)) && G.ids.some((id) => G.levels[id].metroidvania || G.levels[id].sidemap) ? `\n${WCD_CSS}` : ''}${fin.length ? `\n${finishesCss(fin)}` : ''}${FX ? FX.css : ''}${BX ? BX.css : ''}${skin.css ? `\n${skin.css}` : ''}</style></head><body><div class="wrap">
 <div class="mast"><div class="t">Gameworld bible</div><div class="eyebrow">${esc(G.id)} · seed ${G.seed}</div></div>
-<nav class="tabs" aria-label="Sections"><a href="?book=atlas">Atlas</a><a href="#cover">World</a><a href="#gate">Gate</a><a href="#map">World map</a>${G.wcd ? '<a href="#wcd">To the core</a>' : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? '<a href="#boxes">The box</a>' : ''}${G.ids.some((id) => G.levels[id].sidemap) ? '<a href="#sidemaps">The side map</a>' : ''}<a href="#nature">Natural world</a><a href="#civilizations">Civilizations</a><a href="#key">Color key</a>${order.map((id) => `<a href="#level-${esc(id)}">${esc(built[id].R.name)}</a>`).join('')}${BX ? BX.tab : ''}${FX ? '<a href="#foes">Foes</a>' : ''}${storyPart ? '<a href="#story">Story</a>' : ''}<a href="#open">Open</a></nav>
+<nav class="tabs" aria-label="Sections"><a href="?book=atlas">Atlas</a><a href="#cover">World</a><a href="#gate">Gate</a><a href="#map">World map</a>${regionsPart ? '<a href="#regions">Regions</a>' : ''}${G.wcd ? '<a href="#wcd">To the core</a>' : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? '<a href="#boxes">The box</a>' : ''}${G.ids.some((id) => G.levels[id].sidemap) ? '<a href="#sidemaps">The side map</a>' : ''}<a href="#nature">Natural world</a><a href="#civilizations">Civilizations</a><a href="#key">Color key</a>${order.map((id) => `<a href="#level-${esc(id)}">${esc(built[id].R.name)}</a>`).join('')}${BX ? BX.tab : ''}${FX ? '<a href="#foes">Foes</a>' : ''}${storyPart ? '<a href="#story">Story</a>' : ''}<a href="#open">Open</a></nav>
 <section class="part" id="cover"><div class="cover"><div><h1>${esc(G.name)}</h1><p class="lede">${order.length} level${order.length === 1 ? '' : 's'} · ${esc(G.style.kit)} · ${G.civIds.length} civilization${G.civIds.length === 1 ? '' : 's'}</p></div><figure class="hero">${cover}</figure></div>
 ${gateHtml}<div class="eyebrow">The levels, in the order they are played</div><div class="strip">${strip}</div></section>
 <section class="part" id="map"><div class="part-h"><span class="eyebrow">World map ${stamp('world')}</span><h2>The world, drawn from its graph</h2></div><div class="canvas">${worldMapSvg(graph, order)}</div>
@@ -496,7 +538,7 @@ ${gateHtml}<div class="eyebrow">The levels, in the order they are played</div><d
 <details><summary>The graph as a flowchart (Mermaid)</summary><pre>${esc(graphMermaid(graph))}</pre></details>
 <script type="application/json" id="gameworld-graph">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script></section>
 ${wcdPage(G, esc, Object.fromEntries(order.filter((id) => built[id].finishes).map((id) => [id, built[id].finishes])), new Set(Object.keys(world.made ?? {}).filter((k) => k.startsWith('level-')).map((k) => k.replace(/^level-|-\d+$/g, ''))))}${boxPage(G, esc)}${sideMapPage(G, esc)}${escapePage(G, esc)}${errandPage(G, esc)}${gauntletPage(G, esc)}<section class="part" id="nature"><div class="part-h"><span class="eyebrow">Natural world ${stamp('nature')}</span><h2>The land, before anyone builds on it</h2></div>${natureHtml}<div class="cards">${groundHtml}${G.style.weather ? weatherCardHtml(G.style.weather, G.seed, airOfKit(G.style.kit, G.style.weather.air)) : ''}</div></section>
-<section class="part" id="civilizations"><div class="part-h"><span class="eyebrow">Civilizations ${stamp('civilizations')}</span><h2>Who builds on it</h2></div>${civCards}</section>
+${regionsPart}<section class="part" id="civilizations"><div class="part-h"><span class="eyebrow">Civilizations ${stamp('civilizations')}</span><h2>Who builds on it</h2></div>${civCards}</section>
 <section class="part" id="key"><div class="part-h"><span class="eyebrow">Style and color key ${stamp('key')}</span><h2>Every ramp, and what it paints</h2></div><div class="cards">${keyHtml}</div></section>
 ${levels}
 ${BX ? `${BX.section}
@@ -542,6 +584,9 @@ pre{font:12px/1.5 var(--mono);white-space:pre;overflow-x:auto;margin:10px 0 0}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .card{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
 .card.wide{grid-column:1/-1}.card-h{display:grid;gap:4px}.card-h h3{font-size:28px}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--rule);padding-top:8px}.kv>span:last-child{overflow-wrap:anywhere}
+#regions>.lede{max-width:70ch;margin:0 0 20px;font-size:17px;line-height:1.55}.card .plate{margin:0;color:var(--ink)}.card .plate svg{max-width:100%;height:auto}
+@media (max-width:640px){.kv{grid-template-columns:1fr;gap:2px}}
 .read{font-size:14.5px;max-width:80ch}
 .ramps{display:flex;gap:8px;flex-wrap:wrap}.ramp{display:flex;height:26px;border-radius:3px;overflow:hidden;border:1px solid var(--rule)}.ramp i{width:16px}
 .ramp-l{font:9.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
