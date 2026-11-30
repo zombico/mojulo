@@ -63,10 +63,15 @@
   Rampage (a charge, spiked shoulder first). His figure is made from the drawing: a black hood with amber eyes in its
   shadow, pale plate banded across the chest, spiked pauldrons, a gold crescent and a gold toothed belt, a violet cloak
   torn to the floor over black rags, and a flail in his left hand.
-- Volgoth, the Second Praetor: a lither knight of a serpent cult, with a beast-hide hood, a spear and a shield, fought in
-  the barrow's tomb. He teaches the approach: his spear outreaches the knight's sword, so close in after its thrust or
+- Volgoth, the Second Praetor: a tall, lean knight of a serpent cult, with a bear's head worn for a hood, dark arms under
+  silver plate, a spear and a tall shield, fought in the barrow's tomb. He teaches the approach: his spear outreaches the knight's sword, so close in after its thrust or
   come round the shield. His moves are Adder Thrust (a coiled lunge), Hide Sweep (the spear at chest height), Shield
   Drive (a rush behind the shield), and below half his health Serpent's Spit (venom where the knight stood).
+- Caillus, the Third Praetor, closes the first three: a knight in full plate and no cloak, a spiked helm streaming a white
+  mane, a toothed greatsword in both hands, fought at the deep hall's throne. He teaches patience. Hew (the overhead
+  blow) has a twin, Held Hew, whose wind-up is the same but whose blow lands six tenths of a second late, punishing a
+  roll pressed too early. His other moves are Reaping Arc (a flat sweep) and Run Through (a lunging thrust), and below
+  40% of his health Ground Splitter (the blade driven into the floor, a shockwave out). He fights in three phases.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.

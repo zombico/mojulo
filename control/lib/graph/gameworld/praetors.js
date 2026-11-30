@@ -272,6 +272,34 @@ export const PRAETORS = f({
         tones: f({ OutfitSecond: '#121012', OutfitAccent: '#3a3428', OutfitTrim: '#9c6f35' }) }) }),
       palette: f({ Skin: '#1c1a1c', Top: '#1c1a1c', Bottom: '#1c1a1c', Shoes: '#141012', Kilt: '#0c0a0a', Hide: '#2c1d12', Crease: '#0e0906', Ember: '#5a1408', Fang: '#ddd2b4', Plate: '#c4c9d0', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Accent: '#c4c9d0', Leather: '#141012', Glow: '#f0b030' }),
       gear: f({ right: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'pole', end: 'blade', blade: 'leaf', endLength: 42, shaft: f(['matte', '#b4bca6']) }) }), left: f({ item: 'shield', style: 'grave', parts: f({ outline: 'scutum', device: 'vine', board: f(['matte', '#7a5a30']) }) }) }) }) }),
+  // THE THIRD: Caillus, the last of the three that teach, a knight in full plate and no cloak: a helm crowned with a spike
+  // and a white mane streaming from it, a grilled faceplate with amber eyes behind it, great pale pauldrons, his arms
+  // and breast in a violet-black plate; a greatsword with a toothed edge held across him in both hands. Heavy, and his
+  // swings will not be hurried: some of them hang a breath longer than the eye expects. He teaches PATIENCE (Eir's, who
+  // punishes the one who cannot wait): hold the roll until the blade falls, or take it on the guard
+  caillus: f({ order: 3, name: 'Caillus', title: 'the Third Praetor', arena: 'deep-hall', class: 'brute', tier: 1.3,
+    reads: 'a knight in full plate and no cloak: a spiked helm streaming a white mane, a grilled faceplate and amber eyes, great pale pauldrons, violet-black plate, a toothed greatsword in both hands',
+    habit: 'patience: hold the roll until the blade falls; his held swing punishes the early one',
+    look: f({ tell: '#e0d6c0', hazard: '#b04a3a' }),
+    moves: f({
+      hew: f({ pattern: 'cleave', says: 'lifts the greatsword over his helm in both hands', tune: f({ reach: 3.2 }) }),
+      // (the same wind-up held: its blow lands six tenths of a second after the eye expects it, and its opening with it)
+      'held-hew': f({ pattern: 'cleave', says: 'lifts the greatsword over his helm, and holds it there', tune: f({ reach: 3.2, at: 0.6 }) }),
+      'reaping-arc': f({ pattern: 'sweep', says: 'draws the blade back low behind his hip; the arc it will reap is marked', tune: f({ reach: 6 }) }),
+      'run-through': f({ pattern: 'lunge', says: 'sets the point at your chest and drops his weight back' }),
+      'ground-splitter': f({ pattern: 'ring', says: 'reverses the greatsword and raises it point down over the floor' }),
+    }),
+    phases: f([
+      f({ moves: f({ hew: 3, 'held-hew': 1, 'reaping-arc': 2 }), tempo: 2.4 }),
+      f({ below: 0.66, moves: f({ hew: 2, 'held-hew': 2, 'reaping-arc': 2, 'run-through': 2 }), tempo: 2 }),
+      f({ below: 0.4, moves: f({ hew: 2, 'held-hew': 3, 'reaping-arc': 2, 'run-through': 2, 'ground-splitter': 2 }), tempo: 1.7, temper: 'relentless' }),
+    ]),
+    lines: f({ enter: 'Caillus, the Third Praetor', phases: f(['The blade will not be hurried', 'The hall splits']) }),
+    // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
+    figure: f({ name: 'Caillus', cast: f({ pole: 'male', build: 'heroic' }), head: 'landmark',
+      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell' }), dials: f({ stylize: 0.45, mass: 1.1, ornament: 1 }) }),
+      palette: f({ Skin: '#1a1618', Plate: '#2a2230', Iron: '#3a3240', Trim: '#c9c4b8', Rivet: '#d8d2c4', Accent: '#c9c4b8', Leather: '#1a1414' }),
+      gear: f({ right: f({ item: 'greatsword', style: 'brutal' }) }) }) }),
 });
 export const PRAETOR_IDS = f(Object.keys(PRAETORS));
 
