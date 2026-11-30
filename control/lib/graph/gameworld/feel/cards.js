@@ -113,6 +113,8 @@ export const copy = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v === Infinit
  *            step) | stomp { low, high (m: the bounce, the jump held for high), stun (frames squashed) } | bounce { min (m:
  *            the least rebound), restitution, floor (the body's ricochet, as hit.force) }
  *   look     squash (the volume-kept squash and stretch at take-off and landing), smear (m a hand jumps a frame)
+ *   flask    the heal that commits, or absent: charges, heal (the share of the body's most), drink (frames the body is held
+ *            in it), at (the frame its heal lands; a blow before it spills it), walk (the stick's share while drinking)
  */
 export const FEELS = Object.freeze({
   realistic: {
@@ -390,8 +392,12 @@ export const POLES = Object.freeze({
         { take: 'cross', startup: 30, snap: 14, active: 4, recovery: 30, wings: { wind: 1.5, after: 1.4 }, lunge: 0.35, force: { gain: 2.2 }, tags: ['heavy'], armor: { by: [] } },
       ] },
       hit: { hitstop: { base: 3, perMs: 1.5, max: 9 } },
+      // (THE FLASK, the heal that commits: three, each four tenths of the body's most, the drink 66 frames, its heal at the
+      // 40th, the walk slowed to three tenths through it; a blow before the 40th spills it. The Souls games' Estus: three
+      // at the start, refilled at a rest. Its timing is ours, the games' own not published)
+      flask: { charges: 3, heal: 0.4, drink: 66, at: 40, walk: 0.3 },
     },
-    needs: ['heals that commit', 'a riposte that deals more on a staggered foe', 'hyperarmor on the hero\'s heavies in the runtime'] },
+    needs: ['a riposte that deals more on a staggered foe', 'hyperarmor on the hero\'s heavies in the runtime'] },
   'cogs-of-combat': { demo: ['move', 'sprint', 'dodge', 'shoot', 'switch'], name: 'Cogs of Combat', after: 'Gears of War', base: 'realistic', view: { camera: 'shoulder', D: 3.2, h: 2.1, off: 0.75, pitch: 0.14 }, stage: 'cover',
     says: 'Ebon Spirits as a hard shooter: heavy bodies, a roadie run, an evade roll, landings that weigh, the guns',
     set: { ground: { walk: 1.6, run: 3.8, sprint: 7, accel: 9, decel: 12, turn: 540 }, jump: { commit: 10, height: 0.4 }, dodge: { kind: 'roll', frames: 22, speed: 6, iframes: null, back: { speed: 0.7, frames: 0.8 }, cancel: false }, landing: { per: 2, max: 10 } },

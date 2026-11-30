@@ -21,5 +21,12 @@
   game keeps the rule that a melee connect always staggers.
 - A hit freezes both bodies longer the harder it lands: a short freeze on a light cut, a held one on a heavy, God of War's
   beat.
+- The knight carries a flask, a heal you commit to (the Souls games' Estus):
+  - Three charges, each giving back four tenths of the body's health.
+  - The drink takes 66 frames, and the heal lands at the 40th. The walk is slowed and no blow, guard, roll or sprint is
+    taken through it.
+  - A blow taken before the heal lands spills it: the flask is gone and nothing is healed.
+  - It is drunk on H, or the D-pad's left on a pad. Only a game whose hero carries a flask has the key or the code: every
+    other page keeps every byte.
 - Every exported game page carries the new runtime code, so their recipes change, but the new rules are opt-in: a game
   without the knight's feel or kit plays exactly as before.

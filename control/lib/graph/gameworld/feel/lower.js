@@ -220,6 +220,8 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
   // the hitstop: both bodies frozen on a melee connect for the card's frames (base + perMs a unit of the blow's shove, at
   // most max: combat-melee.js stepMelee), the runtime's melee only (a stomp's and a pound's are the lab's)
   if (C.hit?.hitstop && C.hit.hitstop.max > 0) { const H = C.hit.hitstop; put('hit.hitstop', 'hitstop', { base: H.base, perMs: H.perMs, max: H.max }); }
+  // THE FLASK (worlds/controllable/flask.js): the heal that commits, its frames as seconds; drunk on H, the D-pad's left
+  if (C.flask && C.flask.charges > 0) { const K = C.flask; put('flask', 'flask', { charges: Math.round(K.charges), heal: K.heal, drink: r4(K.drink / FPS), at: r4(K.at / FPS), walk: K.walk ?? 0.3 }); }
   // the lane: the level's own line (a side camera lays one); facing the foe is the fighter's
   const lane = !!C.lane;
   if (lane) half('lane', 'the hero held to the level\'s own lane (a side camera lays one)' + (C.lane.face ? '; facing the foe is the fighter\'s, not carried' : ''));

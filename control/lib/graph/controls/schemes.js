@@ -609,5 +609,10 @@ const FRAME = {
     xr: [], sim: [],
   },
 };
+// THE FLASK'S DRINK (worlds/controllable/flask.js, the knight's heal): its own action, laid on the pilot's scheme only on a
+// page whose hero carries a flask (withDrink), so every other page's scheme keeps its bytes. H on the keyboard, the D-pad's
+// left on a pad: the Souls games' item on the pad's cross, free in the pilot's melee layout.
+export const DRINK = Object.freeze({ id: 'drink', label: 'drink a flask', group: 'combat', in: ['melee'], bind: { keyboard: ['KeyH'], gamepad: ['left'] } });
+export const withDrink = (scheme) => ({ ...scheme, actions: [...scheme.actions, DRINK] });
 export const SCHEMES = { pilot: PILOT, operative: OPERATIVE, cockpit: COCKPIT, frame: FRAME, 'falling-block': FALLING_BLOCK, grid: GRID, board: BOARD, point: POINT, menu: MENU, shell: SHELL, versus: VERSUS, brawl: BRAWL, action: ACTION };
 export const SCHEME_IDS = Object.keys(SCHEMES);
