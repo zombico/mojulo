@@ -314,3 +314,8 @@
   ship's figure was the shelf's craft drawn clean, one flat paint, a toy's. A ship may be worn as the shelf's vehicles are
   (car-designer/mil-wear.js: grime, streaks and chips on its paint), its panels and fasteners drawn as the form render
   draws a made craft. The prologue's supply ship: used, in ash.
+- **A bay at night** (era/bay.js, era/bay-glass.js, era/stage.js): a bay kit had no night, so a hall stood in daylight
+  whatever its level's hour: its windows a bright day's sky, the day thrown in through them. A stage on a bay kit may be
+  laid at `time: 'night'`: the dark beyond its glass, a night's sky up it lit a little, no daylight let in through its
+  windows or its north lights, its own lamps its only light. A stealth level's building at night is laid so: the
+  prologue's sea pen.

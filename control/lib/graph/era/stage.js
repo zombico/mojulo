@@ -785,9 +785,11 @@ export function planStage(m = {}) {
   const time = m.time ?? 'day';
   if (time !== 'day' && time !== 'night') throw new Error(`stage: time must be 'day' or 'night', got ${JSON.stringify(time)}`);
   const N = time === 'night' ? kit.dress && kit.dress.night : null;
-  if (time === 'night' && !(N && kit.sun)) throw new Error(`stage: kit '${kitId}' has no night (its style card carries none)`);
+  // (a BAY at night, era/bay.js: no night card and no sun, an interior lit by its own lamps; its windows dark, no day let in)
+  const bayNight = time === 'night' && !N && !!kit.B;
+  if (time === 'night' && !(N && kit.sun) && !bayNight) throw new Error(`stage: kit '${kitId}' has no night (its style card carries none)`);
   const nightRef = N ? { ...ref, light: { ...ref.light, ambient: N.light.ambient, key: { color: N.moon.color, elevation: N.moon.elevation, azimuth: N.moon.azimuth } }, air: { ...ref.air, ...N.air } } : ref;
-  const nightKit = N ? { ...kit, sky: { ...kit.sky, ...N.sky, sunGain: N.moon.gain } } : kit;
+  const nightKit = N ? { ...kit, sky: { ...kit.sky, ...N.sky, sunGain: N.moon.gain } } : bayNight ? { ...kit, B: { ...kit.B, night: true } } : kit;
   // `decay` (decay.js): how hard each event hit and where; a blackout takes the ambient down and thickens the air
   const Dk = readDecay(m.decay);
   if (Dk && !(kit.dress && kit.dress.decay)) throw new Error(`stage: kit '${kitId}' can't decay (its style card carries no decay)`);

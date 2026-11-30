@@ -61,6 +61,8 @@ import { outsideSpans, glazeOpening, sunPatches, booth, reveal } from './bay-gla
 
 const Z = [0, 0, 1], DOWN = [0, 0, -1];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// a bay at night (a stage's `time: 'night'`): the dark beyond its windows, a night's sky up them, lit a little
+const BAY_NIGHT = Object.freeze({ sky: Object.freeze({ zenith: '#0c1422', horizon: '#1c2532' }), glow: 0.35 });
 // how far a high-bay lamp reaches, in its heights over the floor: its pool laid on the floor under it however high it hangs
 const HIGHBAY_REACH = 2;
 // a decal's lift off the floor (a painted line, an inset lamp): over the floor, never fighting it
@@ -142,7 +144,8 @@ export function bayRoom(out, r, ri, kit, surf, rooms = []) {
     const framed = cuts.map(([c0, c1, top, sill]) => [c0 - Dr.frame, c1 + Dr.frame, top + Dr.frame, ...(sill ? [sill - Dr.frame] : [])]);
     // the windows, where the wall faces out (bay-glass.js): a tall room's ribbon a bay at a time under its crown, a low
     // room's punched windows or a slot, each clear of the doorways; the field laid round them
-    const G = B.glass, outside = G && rooms.length ? outsideSpans(r, rooms, F, s) : [], wins = [];
+    // (at NIGHT, the kit's `night`: the dark beyond its glass, dim, and no day let in through it)
+    const G = B.glass && B.night ? { ...B.glass, sky: BAY_NIGHT.sky, skyGlow: BAY_NIGHT.glow } : B.glass, outside = G && rooms.length ? outsideSpans(r, rooms, F, s) : [], wins = [];
     let wz = null;
     if (outside.length) {
       const Gr = G.ribbon, Gp = G.punched, Gs = G.slot;
@@ -186,8 +189,10 @@ export function bayRoom(out, r, ri, kit, surf, rooms = []) {
       for (const [a, b] of wins) {
         const panes = glazeOpening(out, F, a, b, wz[0], wz[1], { ...G, reveal: kit.wall / 2 }, S);
         structure.glass.windows++; structure.glass.panes += panes.length;
-        structure.glass.patches += sunPatches(out, F, panes, G.sun, inside);
-        seats.push({ at: P(onWall(F, (a + b) / 2, 0.8, (wz[0] + wz[1]) / 2)), n: F.N, color: Dl.color, intensity: Dl.intensity * (tall ? 1 : 0.6), radius: Dl.radius * (tall ? 1 : 0.5), fixture: 'daylight' });
+        if (!B.night) {
+          structure.glass.patches += sunPatches(out, F, panes, G.sun, inside);
+          seats.push({ at: P(onWall(F, (a + b) / 2, 0.8, (wz[0] + wz[1]) / 2)), n: F.N, color: Dl.color, intensity: Dl.intensity * (tall ? 1 : 0.6), radius: Dl.radius * (tall ? 1 : 0.5), fixture: 'daylight' });
+        }
       }
     }
     for (const [a, b, top] of framed) if (top < zc0) panel(out, onWall(F, a, 0, top), F.U, b - a, Z, zc0 - top, F.N, field, field.cell);
@@ -426,7 +431,7 @@ export function bayRoom(out, r, ri, kit, surf, rooms = []) {
         // the north light: glazing falling from the crest to the next tooth's foot, the daylight coming in through it
         const g = [at(s0, lb, h - 0.02), at(s1, lb, h - 0.02), at(s1, lb, lo + 0.02), at(s0, lb, lo + 0.02)], gn = alongY ? [0, 1, 0] : [1, 0, 0];
         out.push(lit(g, gn, Dl.fill, 'stage:glass', null, 1.2));
-        seats.push({ at: P(at((s0 + s1) / 2, lb + 0.8, lo + tooth / 2)), n: gn, color: Dl.color, intensity: Dl.intensity, radius: Dl.radius, fixture: 'daylight' });
+        if (!B.night) seats.push({ at: P(at((s0 + s1) / 2, lb + 0.8, lo + tooth / 2)), n: gn, color: Dl.color, intensity: Dl.intensity, radius: Dl.radius, fixture: 'daylight' });
         bbox(at(s0, lb - 0.2, lo - B.sawtooth.beam), at(s1, lb + 0.2, lo), beamS, alongY ? ['-x', '+x'] : ['-y', '+y']);
       }
     }

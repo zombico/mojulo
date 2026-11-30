@@ -34,7 +34,8 @@ export function buildingOf(P) {
     const role = PROGRAMS[B.use]?.annex?.role;
     if (!role) throw new Error(`infiltration.ground.building.use: '${B.use}' has no hall of its own to play in (a use with an annex: ${Object.keys(PROGRAMS).filter((u) => PROGRAMS[u].annex).join(', ')})`);
     const m0 = buildingStage({ use: B.use, seed: B.seed ?? 1, ...(B.look ? { look: B.look } : {}) });
-    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}) } };
+    // (at night its windows dark and no day let in: a bay's night, era/bay.js)
+    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}) }, ...(P.night ? { time: 'night' } : {}) };
     const dry = assembleStageScene(recipe), hall = dry.rooms.find((r) => r.id.replace(/@\d+$/, '') === role);
     if (!hall) throw new Error(`infiltration.ground.building: the ${B.use} laid no ${role}`);
     const lift = (dry.anchors ?? []).find((a) => a.kind === 'lift' && String(a.id).endsWith(`-${role}`));

@@ -97,7 +97,7 @@ export function glazeOpening(out, F, u0, u1, z0, z1, G, S) {
   }
   // the daylight beyond: the sky at the wall's outer face, brighter and bluer up it (a self-lit face: the bake leaves it)
   const sky = { corners: [at(u0, -t - 0.002, z0), at(u1, -t - 0.002, z0), at(u1, -t - 0.002, z1), at(u0, -t - 0.002, z1)].map(P), normal: N.map(r5), outNormal: N.map(r5),
-    fill: G.sky.zenith, cornerFills: [G.sky.horizon, G.sky.horizon, G.sky.zenith, G.sky.zenith], group: 'stage:sky', emissive: hexRgb(G.sky.zenith), emissiveStrength: 1.4 };
+    fill: G.sky.zenith, cornerFills: [G.sky.horizon, G.sky.horizon, G.sky.zenith, G.sky.zenith], group: 'stage:sky', emissive: hexRgb(G.sky.zenith), emissiveStrength: G.skyGlow ?? 1.4 };
   out.push(sky);
   return panes;
 }
