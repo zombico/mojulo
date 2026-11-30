@@ -2550,6 +2550,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   if (payload && sketch.manifest.calls && sketch.manifest.calls.calls && !payload.calls) payload.calls = sketch.manifest.calls;
   // (and the sea under a ship a level holds still, as if it made way: channels/controllable/boat-water.js)
   if (payload && sketch.manifest.shipSea && sketch.manifest.shipSea.sea && !payload.shipSea) payload.shipSea = sketch.manifest.shipSea;
+  // (and a level's own distance haze, its sea's air: an open night's, gameworld/infiltration-level.js)
+  if (payload && sketch.manifest.haze && typeof sketch.manifest.haze === 'object' && Number.isFinite(sketch.manifest.haze.density) && typeof sketch.manifest.haze.color === 'string' && !payload.haze) payload.haze = { color: sketch.manifest.haze.color, density: sketch.manifest.haze.density };
   // (and the groups of its stage no body stands on and no camera is lifted onto: a roof over the play, gameworld/sea-pen.js)
   if (payload && Array.isArray(sketch.manifest.footless) && sketch.manifest.footless.length && !payload.footless) payload.footless = sketch.manifest.footless.slice();
   // a flying lesson's brief over its level (gameworld/lesson-brief.js: the instructor's words, the sky, the tasks, the

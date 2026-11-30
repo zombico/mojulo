@@ -40,6 +40,16 @@ export const CLIFF_YARD = fz({
   light: fz({ flood: fz({ color: '#e6ecf8', intensity: 2.2, radius: 24 }), door: fz({ color: '#ffb066', intensity: 1.4, radius: 9 }), ambient: fz([0.17, 0.19, 0.25]) }),
   glow: fz({ lamp: '#ffe9c4', flood: '#f4f7ff', window: '#c9a45a' }),
   sea: '#08131c',
+  // THE BACKDROP: what stands round the yard, seen and never walked. The island's granite rising inland to the plateau the
+  // fortress stands on; its headlands east and west, pines in their hollows; the fortress's great block, its tower, its
+  // radar dome and its comms mast with the red lights a mast wears at night
+  far: fz({
+    x: 170, ridge: fz([fz([62, 0]), fz([95, 9]), fz([140, 27]), fz([240, 31])]), headland: fz([fz([36, 1.5]), fz([90, 7]), fz([170, 12])]),
+    block: fz({ box: fz([-55, 150, 40, 192]), z: 27, h: 26 }), tower: fz({ box: fz([50, 158, 64, 172]), z: 27, h: 52 }),
+    dome: fz({ at: fz([-88, 172]), z: 29, r: 8 }), mast: fz({ at: fz([18, 205]), z: 30, h: 74, lights: fz([0.45, 0.72, 1]) }),
+    pines: 150, seed: 11, pine: '#0c1714', red: '#ff3a2a', windows: '#d8b06a',
+    flood: fz({ color: '#dde6f6', intensity: 2.4, radius: 40 }),
+  }),
 });
 const r2 = (v) => Math.round(v * 100) / 100 + 0;
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
@@ -54,9 +64,7 @@ export function cliffYard({ night = true } = {}) {
   panel(faces, [K.x0 + 3, K.y0 + 3, 0], X, K.x1 - K.x0 - 6, Y, K.y1 - K.y0 - 3, [0, 0, 1], asphalt, cell);
   for (const [x0, y0, x1, y1] of [[K.x0, K.y0, K.x1, K.y0 + 3], [K.x0, K.y0 + 3, K.x0 + 3, K.y1], [K.x1 - 3, K.y0 + 3, K.x1, K.y1]]) panel(faces, [x0, y0, 0], X, x1 - x0, Y, y1 - y0, [0, 0, 1], verge, cell);
   const rock = surf('rock', 'yard:cliff', { tint: [0.7, 0.72, 0.76] });
-  panel(faces, [K.x0 - 40, K.y0, -K.drop], X, K.x1 - K.x0 + 80, Z, K.drop, [0, -1, 0], rock, 6);
-  for (const [x, n] of [[K.x0 - 40, [-1, 0, 0]], [K.x1 + 40, [1, 0, 0]]]) panel(faces, [x, K.y0, -K.drop], Y, 60, Z, K.drop, n, rock, 6);
-  panel(faces, [K.x0 - 40, K.y0, 0], X, 40, Y, 60, [0, 0, 1], rock, 6); panel(faces, [K.x1, K.y0, 0], X, 40, Y, 60, [0, 0, 1], rock, 6);
+  panel(faces, [-K.far.x, K.y0, -K.drop], X, 2 * K.far.x, Z, K.drop, [0, -1, 0], rock, 8);
   faces.push({ corners: [[-1500, -1500, -K.drop], [1500, -1500, -K.drop], [1500, K.y0 - 0.5, -K.drop], [-1500, K.y0 - 0.5, -K.drop]], fill: K.sea, group: 'yard:sea', doubleSided: true });
   const paint = surf('paint', 'yard:rail');
   for (let x = K.x0; x <= K.x1 + 1e-6; x += 2) box(faces, [x - 0.04, K.y0 + 0.1, 0], [x + 0.04, K.y0 + 0.18, K.rail], paint, 2, ['-z']);
@@ -120,13 +128,90 @@ export function cliffYard({ night = true } = {}) {
     lamps.push({ at: [mx, my, M.h - 0.5], color: L.flood.color, intensity: L.flood.intensity, radius: L.flood.radius });
     colliders.push({ min: [mx - 0.2, my - 0.2, 0], max: [mx + 0.2, my + 0.2, M.h], of: `yard:mast-${i}` });
   }
+  backdrop(faces, lamps, K);
   // WHERE A BODY WALKS: inside the fence and the rail, off every building's footprint
   const solid = colliders.filter((c) => !/fence|rail/.test(c.of));
   const inside = (x, y) => x > K.x0 + 0.6 && x < K.x1 - 0.6 && y > K.y0 + 0.4 && y < K.y1 - 0.6 && !solid.some((c) => x > c.min[0] - 0.3 && x < c.max[0] + 0.3 && y > c.min[1] - 0.3 && y < c.max[1] + 0.3);
   const B = K.buildings;
   return {
-    faces, colliders, inside, lamps, ambient: L.ambient.slice(), footless: ['yard:floodhead', 'yard:sea'],
+    faces, colliders, inside, lamps, ambient: L.ambient.slice(), footless: ['yard:floodhead', 'yard:sea', 'yard:far:'],
     marks: { 'stair-head': [-28.5, 8.6, 1.4], apron: [0, 28, 1.5], barracks: [doors.barracks[0], doors.barracks[1], 1.6], 'motor-shed': [doors.shed[0], doors.shed[1], 1.6], tower: [tx, ty, r2(T.h + 1.6)], 'wing-door': [doors.wing[0], doors.wing[1], 1.4], 'cliff-edge': [0, 1.5, 1.2] },
     doors, raised: { tower: T.h }, bounds: { x0: K.x0, x1: K.x1, y0: K.y0, y1: K.y1, wing: B.wing.box },
   };
+}
+
+// a pine: a dark cone of a few sides on a short trunk, seen from afar (flat, unbaked: a silhouette against the sky)
+function pine(faces, x, y, z, h, r, fill) {
+  const n = 6, top = [x, y, z + h];
+  for (let i = 0; i < n; i++) {
+    const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n, b = z + h * 0.18;
+    faces.push({ corners: [[x + r * Math.cos(a0), y + r * Math.sin(a0), b], [x + r * Math.cos(a1), y + r * Math.sin(a1), b], top, top].map((p) => p.map(r5)), fill, group: 'yard:far:pines' });
+  }
+}
+// a seeded die (mulberry32): the pines' places, the same every read
+const dice = (seed) => { let t = seed >>> 0; return () => { t += 0x6d2b79f5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
+const lerpH = (pts, v) => { if (v <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (v <= pts[i][0]) { const [a, ha] = pts[i - 1], [b, hb] = pts[i]; return ha + ((hb - ha) * (v - a)) / (b - a); } return pts[pts.length - 1][1]; };
+
+/** THE BACKDROP round the yard (see CLIFF_YARD.far): the ridge, the headlands, the fortress, the pines. */
+function backdrop(faces, lamps, K) {
+  const F = K.far, rock = surf('rock', 'yard:far:land', { tint: [0.6, 0.62, 0.66] }), rockDim = surf('rock', 'yard:far:land', { tint: [0.45, 0.47, 0.5], variant: 1 });
+  // (the ridge: strips rising inland behind the wing, across the island)
+  for (let i = 1; i < F.ridge.length; i++) {
+    const [ya, za] = F.ridge[i - 1], [yb, zb] = F.ridge[i], len = Math.hypot(yb - ya, zb - za), B = [0, (yb - ya) / len, (zb - za) / len], n = [0, -B[2], B[1]];
+    panel(faces, [-F.x, ya, za], X, 2 * F.x, B, len, n, i === F.ridge.length - 1 ? rockDim : rock, 10);
+  }
+  // (the headlands east and west of the fence: rising away from the yard, their cliffs down to the sea)
+  for (const sd of [-1, 1]) {
+    for (let i = 1; i < F.headland.length; i++) {
+      const [xa, za] = F.headland[i - 1], [xb, zb] = F.headland[i], len = Math.hypot(xb - xa, zb - za), A = [sd * (xb - xa) / len, 0, (zb - za) / len], n = [-A[2] * sd, 0, Math.abs(A[0])];
+      panel(faces, [sd * xa, K.y0, za], A, len, Y, F.ridge[1][0] - K.y0, n, rock, 10);
+      panel(faces, [sd * xa, K.y0, -K.drop], A, len, Z, 0.001, [0, -1, 0], rock, 10);
+    }
+    panel(faces, [sd * K.x1, K.y0, -K.drop], [sd, 0, 0], F.x - K.x1, Z, K.drop, [0, -1, 0], rock, 10);
+    // (the headland's top edge to the sea: its face from its height down)
+    for (let i = 1; i < F.headland.length; i++) {
+      const [xa, za] = F.headland[i - 1], [xb, zb] = F.headland[i];
+      faces.push({ corners: [[sd * xa, K.y0, -K.drop], [sd * xb, K.y0, -K.drop], [sd * xb, K.y0, zb], [sd * xa, K.y0, za]].map((p) => p.map(r5)), normal: [0, -1, 0], outNormal: [0, -1, 0], texture: rock.key, textureLit: true, uv: [[sd * xa / 4, -K.drop / 4], [sd * xb / 4, -K.drop / 4], [sd * xb / 4, zb / 4], [sd * xa / 4, za / 4]].map((q) => q.map(r5)), tint: rock.tint, group: 'yard:far:land' });
+    }
+  }
+  // THE FORTRESS on the plateau: its great block, plated and crowned, rows of lit windows on its face; floods on its wall
+  const wall = surf('wall', 'yard:far:fort', { tint: [0.7, 0.72, 0.76] }), crown = surf('crown', 'yard:far:fort'), roof = surf('ceiling', 'yard:far:fort', { tint: [0.6, 0.6, 0.62] });
+  for (const Bk of [F.block, F.tower]) {
+    const [x0, y0, x1, y1] = Bk.box;
+    box(faces, [x0, y0, Bk.z - 2], [x1, y1, Bk.z + Bk.h - 1], wall, 8, ['-z', '+z']);
+    box(faces, [x0, y0, Bk.z + Bk.h - 1], [x1, y1, Bk.z + Bk.h], crown, 8, ['-z']);
+    box(faces, [x0 - 0.4, y0 - 0.4, Bk.z + Bk.h], [x1 + 0.4, y1 + 0.4, Bk.z + Bk.h + 0.4], roof, 8, ['-z']);
+    // (its windows: a few rows on the face to the yard, lit here and there, the dice's)
+    const d = dice(F.seed + x0), rows = Math.floor((Bk.h - 4) / 3.5);
+    for (let r = 0; r < rows; r++) for (let x = x0 + 2; x < x1 - 2; x += 3) {
+      if (d() > 0.38) continue;
+      const z = Bk.z + 2 + r * 3.5;
+      faces.push(glowQuad([[x, y0 - 0.05, z], [x + 1.4, y0 - 0.05, z], [x + 1.4, y0 - 0.05, z + 1.2], [x, y0 - 0.05, z + 1.2]], F.windows, 'yard:far:windows'));
+    }
+  }
+  for (const x of [F.block.box[0] + 12, (F.block.box[0] + F.block.box[2]) / 2, F.block.box[2] - 12]) {
+    const at = [x, F.block.box[1] - 1, F.block.z + 14];
+    faces.push(glowQuad([[x - 0.6, at[1] - 0.02, at[2]], [x + 0.6, at[1] - 0.02, at[2]], [x + 0.6, at[1] - 0.02, at[2] + 0.5], [x - 0.6, at[1] - 0.02, at[2] + 0.5]], K.glow.flood, 'yard:far:windows'));
+    lamps.push({ at, color: F.flood.color, intensity: F.flood.intensity, radius: F.flood.radius });
+  }
+  // (its radar dome: a drum of rings narrowing to its crown, on a plinth)
+  const D = F.dome, dome = surf('services', 'yard:far:fort', { tint: [0.9, 0.9, 0.92] });
+  box(faces, [D.at[0] - D.r - 1, D.at[1] - D.r - 1, D.z - 4], [D.at[0] + D.r + 1, D.at[1] + D.r + 1, D.z], wall, 8, ['-z']);
+  for (let i = 0; i < 6; i++) { const a0 = (i / 6) * (Math.PI / 2), a1 = ((i + 1) / 6) * (Math.PI / 2); post(faces, D.at[0], D.at[1], D.r * Math.cos((a0 + a1) / 2), D.z + D.r * Math.sin(a0), D.z + D.r * Math.sin(a1), dome, 16); }
+  // (its comms mast: a lattice drawn as a thin pole and its stays, the red lights up it, steady)
+  const M = F.mast, steel = surf('column', 'yard:far:mast');
+  post(faces, M.at[0], M.at[1], 0.6, M.z, M.z + M.h, steel, 4);
+  for (const k of M.lights) {
+    const z = M.z + M.h * k;
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) faces.push(glowQuad([[M.at[0] + dx * 0.65 - (dy ? 0.35 : 0), M.at[1] + dy * 0.65 - (dx ? 0.35 : 0), z], [M.at[0] + dx * 0.65 + (dy ? 0.35 : 0), M.at[1] + dy * 0.65 + (dx ? 0.35 : 0), z], [M.at[0] + dx * 0.65 + (dy ? 0.35 : 0), M.at[1] + dy * 0.65 + (dx ? 0.35 : 0), z + 0.7], [M.at[0] + dx * 0.65 - (dy ? 0.35 : 0), M.at[1] + dy * 0.65 - (dx ? 0.35 : 0), z + 0.7]], F.red, 'yard:far:mast'));
+  }
+  // THE PINES: in the headlands' hollows and up the ridge's flanks, never on the yard, the fortress or its road
+  const d = dice(F.seed);
+  for (let i = 0, n = 0; n < F.pines && i < F.pines * 6; i++) {
+    const x = (d() * 2 - 1) * F.x, y = K.y0 + 4 + d() * 200;
+    if (Math.abs(x) < K.x1 + 25 && y < K.y1 + 25) continue;                        // the yard and its fence, a clear ring round them
+    if (Math.abs(x) < 70 && y > 140) continue;                                     // the fortress's plateau
+    const z = Math.abs(x) > K.x1 && y < F.ridge[1][0] ? lerpH(F.headland, Math.abs(x)) : lerpH(F.ridge, y);
+    pine(faces, x, y, z, 5 + d() * 5, 1.3 + d() * 0.9, F.pine); n++;
+  }
 }

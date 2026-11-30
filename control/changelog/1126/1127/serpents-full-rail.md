@@ -160,3 +160,13 @@
   the west side; a post watching the cliff path. The garrison in urban grey (riflemen on patrol, sentries posted, the
   breacher at the door, two riflemen as backup); containers, crates, drums and concrete barriers for cover. The lines
   are placeholders in brackets.
+- **The island round the cliff yard** (gameworld/cliff-yard.js `CLIFF_YARD.far`): what stands round the yard, seen and
+  never walked (footless). The island's granite rising inland behind the research wing to a plateau; on it the
+  fortress's great block, plated and crowned, rows of its windows lit here and there and floods on its face, its tower,
+  a radar dome on its plinth, and a comms mast with the red lights a mast wears at night. The headlands rise east and
+  west of the fence, their cliffs down to the sea; dark pines in their hollows and up the ridge's flanks, kept a ring
+  clear of the yard, placed by seeded dice.
+- **An open night's sky** (infiltration-level.js): a night level not under a roof has a low moon over the sea and thin
+  cloud painted round the dome (matte-paint/sky.js `cloudBand`, its tops lit by the moon), and a sea haze that softens
+  the far land and the fortress into the horizon. A level's own `haze` now reaches the page (worlds/world-scene.js); a
+  sea pen's sky as it was.

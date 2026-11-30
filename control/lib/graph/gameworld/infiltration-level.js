@@ -38,6 +38,7 @@ import { floorOf } from './practice-room.js';
 import { shipDeck } from './ship-deck.js';
 import { seaPen, SEA_PEN } from './sea-pen.js';
 import { cliffYard } from './cliff-yard.js';
+import { cloudBand } from '../matte-paint/sky.js';
 import { pieceFaces } from './stealth-dress.js';
 import { bakeStageLight } from '../era/stage.js';
 import { INFILTRATION, readInfiltration } from './infiltration-words.js';
@@ -49,7 +50,10 @@ export { INFILTRATION, readInfiltration };
 // the deck's and the night's values: a ship's grey steel in two tones, its hull darker, its rail lighter; a night's
 // floor the same greys dimmed
 const DECK = Object.freeze({ steel: ['#5d6266', '#565b5f'], hull: '#30363b', rail: '#7a8086', side: 3.2, sea: -3, cell: 2 });
-const NIGHT = Object.freeze({ bg: '#05080d', sky: Object.freeze({ zenith: [6, 10, 18], horizon: [24, 32, 44], day: 0, stars: 0.6, seed: 7 }), dim: 0.55, ambient: Object.freeze([0.42, 0.46, 0.56]) });
+const NIGHT = Object.freeze({ bg: '#05080d', sky: Object.freeze({ zenith: [6, 10, 18], horizon: [24, 32, 44], day: 0, stars: 0.6, seed: 7 }), dim: 0.55, ambient: Object.freeze([0.42, 0.46, 0.56]),
+  // (an open night: a low moon over the sea behind thin cloud, the cloud band painted round the dome, matte-paint/sky.js;
+  // the sea's haze. `moon` the dome's: u across the front sky, h its height)
+  moon: Object.freeze({ u: 0.64, h: 0.32, phase: 0.82 }), clouds: Object.freeze({ kind: 'fair', cover: 0.45, seed: 7 }), haze: Object.freeze({ color: '#18202c', density: 0.0055 }) });
 // (a textured face's light by day where nothing lights it: the open air)
 const DAY_AMBIENT = Object.freeze([0.9, 0.9, 0.9]);
 const quad = (a, b, c, d, fill, group, two = false) => ({ corners: [a, b, c, d], fill, group, ...(two ? { doubleSided: true } : {}) });
@@ -162,7 +166,9 @@ export function infiltrationStage(G, P) {
   // (the LIGHT on what is textured, era/stage.js bakeStageLight: a sea pen's lamps over its night, else the level's own
   // ambient alone; a flat face keeps its fill)
   if (faces.some((f) => f.tint)) { const lit = bakeStageLight(faces, Bt ? Bt.lamps : [], Bt ? Bt.ambient : P.night ? NIGHT.ambient : DAY_AMBIENT); faces.length = 0; faces.push(...lit); }
-  return { kind: 'controllable', title: 'infiltration', bg: P.night ? NIGHT.bg : '#1b1d22', faces, colliders, ...(P.night ? { sky: { ...NIGHT.sky } } : {}),
+  return { kind: 'controllable', title: 'infiltration', bg: P.night ? NIGHT.bg : '#1b1d22', faces, colliders, ...(P.night ? { sky: nightSky(P) } : {}),
+    // (an open night's sea haze: the far land, the fortress and the sea softened into the horizon; none under a roof)
+    ...(P.night && !P.pen ? { haze: { ...NIGHT.haze } } : {}),
     ...(S ? { shipSea: { at: [0, 0], heading: S.heading, speed: S.speed, z: S.seaZ, sea: S.sea } } : Pn ? { shipSea: Pn.shipSea } : {}),
     // (what no body stands on and no scene's camera is lifted onto: the pen's roof, the scenery seen beyond the play)
     ...(Bt || P.scenery ? { footless: [...(Bt ? Bt.footless : []), ...(P.scenery ? ['scenery:'] : [])] } : {}) };
@@ -203,6 +209,16 @@ function targetRimIn(P, rim) {
   const k = P.night ? TARGET_RIM.night : TARGET_RIM.day;
   const c = P.night ? [1, 3, 5].map((i) => parseInt((P.pen ? SEA_PEN.light.color : NIGHT_CAST.moon).slice(i, i + 2), 16) / 255) : rim;
   return c.map((v) => Math.round(v * k * 1000) / 1000);
+}
+
+// THE NIGHT'S SKY: the dome's colours and stars; out in the open (not under a sea pen's roof) a low moon and thin cloud
+// painted round it, the moon's light on the clouds' tops (cloudBand, cached by its spec)
+function nightSky(P) {
+  if (P.pen) return { ...NIGHT.sky };
+  const M = NIGHT.moon, el = Math.max(0.25, Math.min(0.95, M.h)) * (Math.PI / 2), az = -Math.PI / 2 + (M.u - 0.5) * Math.PI;
+  const toMoon = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)].map((v) => Math.round(v * 1e4) / 1e4);
+  const band = cloudBand({ clouds: { ...NIGHT.clouds }, sun: toMoon, key: NIGHT_CAST.moon, zenith: NIGHT.sky.zenith, horizon: NIGHT.sky.horizon, night: 1 });
+  return { ...NIGHT.sky, moon: { ...M }, clouds: { src: band.src, top: band.top } };
 }
 
 /** The cast: the yard's operative at the level's start, each guard the yard's guard on its own round, the backup
