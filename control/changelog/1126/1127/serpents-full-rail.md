@@ -293,3 +293,9 @@
   it lies: the supply ship brings its pipe run, its crates, its container and its stacks into the pen. The game's
   interface is the field brief's (dark steel plates, an amber line, upper case, cut corners) in its own colours, the old
   rail's HUD, where it had fallen back on its intent's brighter register.
+- **The sea pen stocked as a working dock, its vehicles parked** (era/stocking.js `pen`; infiltration-building.js
+  `parked`): the pen's quays held a handful of pieces in a hall of 52 by 112 m. Its stock is a dock's: containers,
+  crates, racks and drums along its walls, barriers, carts and sandbagged posts on its quays (some forty pieces, none
+  over the basin). A building's level may park vehicles in its hall (`parked`, vehicle-registry/parked.js: a truck and
+  a carrier by default), laid on the wider end past the opening, in the half away from its doorway. The dock parks
+  them on its head quay.

@@ -45,6 +45,16 @@ describe('a stealth level in a building', () => {
     expect(() => readInfiltration({ ...v, ground: { building: { ...v.ground.building, ship: { ...v.ground.building.ship, cargo: [{ id: 'x' }] } } } })).toThrow(/cargo is a list/);
   });
 
+  it('parks its vehicles on the wider end past the opening, away from its doorway, never in the basin', () => {
+    const Pp = readInfiltration({ ...v, ground: { building: { ...v.ground.building, parked: true } } }), Tp = buildingOf(Pp);
+    const [x0, y0, x1, y1] = Tp.opening, mid = (Tp.hall.min[0] + Tp.hall.max[0]) / 2;
+    expect(Tp.recipe.parked.length).toBeGreaterThan(0);
+    for (const p of Tp.recipe.parked) {
+      expect(p.at[0] > x0 && p.at[0] < x1 && p.at[1] > y0 && p.at[1] < y1).toBe(false);
+      expect(p.at[0]).toBeGreaterThan(mid);                                          // (the doorway is on the west wall)
+    }
+  });
+
   it('refuses a box of our own and a use with no hall to play in', () => {
     expect(() => readInfiltration({ ...v, cover: [{ id: 'c', at: [0, 0], size: [1, 1, 1] }] })).toThrow(/stock/);
     expect(() => buildingOf(readInfiltration({ ...v, ground: { building: { use: 'barracks' } } }))).toThrow(/no hall of its own/);

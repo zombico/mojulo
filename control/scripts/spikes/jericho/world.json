@@ -484,11 +484,11 @@
             "id": "head-sentry",
             "kind": "patrol",
             "at": [
-              -14,
+              -16,
               44
             ],
             "to": [
-              14,
+              2,
               44
             ],
             "speed": 1.1
@@ -678,7 +678,8 @@
                   "colour": "#6b5a2f"
                 }
               ]
-            }
+            },
+            "parked": true
           }
         },
         "marks": {

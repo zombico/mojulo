@@ -29,7 +29,7 @@ export const STOCK = Object.freeze({
   'flight-ops': [['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   hangar: [['container', [1, 2], 'wall'], ['barrier', [2, 4], 'centre'], ['drum', [3, 5], 'wall'], ['tool-chest', [2, 3], 'wall']],
   // sea pen: its quays' freight along its walls, barriers on the quays, its fuel; harbour ops its radios
-  pen: [['container', [6, 9], 'wall'], ['crate', [3, 5], 'wall'], ['barrier', [3, 5], 'centre'], ['drum', [3, 5], 'wall']],
+  pen: [['container', [10, 14], 'wall'], ['crate', [6, 10], 'wall'], ['rack', [3, 5], 'wall'], ['drum', [6, 9], 'wall'], ['barrier', [6, 9], 'centre'], ['cart', [3, 5], 'centre'], ['sandbags', [2, 3], 'centre']],
   'port-ops': [['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   // barracks
   bunks: [['bunk', [2, 4], 'wall'], ['footlocker', [2, 4], 'wall'], ['locker', [2, 4], 'wall']],

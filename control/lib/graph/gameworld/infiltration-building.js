@@ -5,9 +5,12 @@
  * crates and drums), lit by its own lamps. Nothing here draws a face: it writes the stage's recipe and carries the
  * level's places into it.
  *
- *   { use, seed?, look?, basement? }   the building (a use with a hall of its own, its `annex`: a hangar's, a sea pen's)
- *                                      and its program's basement (`{ hall, lift? }`: the undercroft under its hall and
- *                                      the opening through its floor, a sea pen's basin)
+ *   { use, seed?, look?, basement?, parked? }   the building (a use with a hall of its own, its `annex`: a hangar's, a
+ *                                      sea pen's), its program's basement (`{ hall, lift? }`: the undercroft under its
+ *                                      hall and the opening through its floor, a sea pen's basin), and the vehicles parked
+ *                                      in its hall (vehicle-registry/parked.js: `true`, a truck and a carrier, or a list),
+ *                                      side by side on the wider of the floor's two ends past the opening, in the half
+ *                                      away from its doorway into the building (the way in kept clear)
  *
  * Every place the level names (its start, its guards, its tasks, its marks, a moored ship) is said from the middle of
  * the building's HALL on its floor: x across the plan, y along it, metres. `buildingOf(P)` carries them onto the plan.
@@ -19,6 +22,7 @@
 import { buildingStage } from './levels.js';
 import { assembleStageScene } from '../era/stage.js';
 import { PROGRAMS } from '../era/programs.js';
+import { readBuildingParked, parkIn } from '../vehicle-registry/parked.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const HALLS = new Map();
@@ -34,7 +38,18 @@ export function buildingOf(P) {
     const dry = assembleStageScene(recipe), hall = dry.rooms.find((r) => r.id.replace(/@\d+$/, '') === role);
     if (!hall) throw new Error(`infiltration.ground.building: the ${B.use} laid no ${role}`);
     const lift = (dry.anchors ?? []).find((a) => a.kind === 'lift' && String(a.id).endsWith(`-${role}`));
-    HALLS.set(key, { recipe, hall: hall.box, ...(lift ? { opening: lift.rect } : {}) });
+    // (its vehicles parked: on the wider of the hall's two ends past the opening, a stride off the walls, in the half away
+    // from its doorway into the building; parkIn lays them noses across, as many as fit)
+    let parked = [];
+    if (B.parked !== undefined) {
+      const W = readBuildingParked(B.parked, 'infiltration.ground.building.parked'), mid = (hall.box.min[0] + hall.box.max[0]) / 2;
+      const door = (dry.anchors ?? []).find((a) => a.kind === 'doorway' && String(a.id).includes(`-${role}@`) && Math.abs(a.at[2] - hall.box.min[2]) < 1.5);
+      const [x0, x1] = !door ? [hall.box.min[0], hall.box.max[0]] : door.at[0] < mid ? [mid, hall.box.max[0]] : [hall.box.min[0], mid];
+      const o = lift?.rect, lo = o ? o[1] - hall.box.min[1] : 0, hi = o ? hall.box.max[1] - o[3] : 0, M = 3;
+      const strip = !o ? { y0: hall.box.min[1] + M, y1: hall.box.max[1] - M } : lo >= hi ? { y0: hall.box.min[1] + M, y1: o[1] - 1.5 } : { y0: o[3] + 1.5, y1: hall.box.max[1] - M };
+      parked = parkIn({ x: x0 + M, y: strip.y0, w: x1 - x0 - 2 * M, d: strip.y1 - strip.y0, z: hall.box.min[2] }, W.vehicles, { seed: B.seed ?? 1, wear: W.wear, ...(W.livery ? { livery: W.livery } : {}) });
+    }
+    HALLS.set(key, { recipe: parked.length ? { ...recipe, parked } : recipe, hall: hall.box, ...(lift ? { opening: lift.rect } : {}) });
     if (HALLS.size > 4) HALLS.delete(HALLS.keys().next().value);
   }
   const H = HALLS.get(key), c = [(H.hall.min[0] + H.hall.max[0]) / 2, (H.hall.min[1] + H.hall.max[1]) / 2], floor = r3(H.hall.min[2]);

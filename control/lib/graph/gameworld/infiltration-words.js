@@ -79,7 +79,7 @@ export function readInfiltration(v, at = 'infiltration') {
   // moored in it; its places said from the middle of its hall on its floor, its cover its rooms' stock)
   let building = null;
   if (v.ground?.building !== undefined) {
-    const B = v.ground.building, BK = ['use', 'seed', 'look', 'basement', 'ship'];
+    const B = v.ground.building, BK = ['use', 'seed', 'look', 'basement', 'ship', 'parked'];
     if (!isObj(B) || Object.keys(B).some((k) => !BK.includes(k)) || typeof B.use !== 'string') fail(`.ground.building is { ${BK.join(', ')} }: a building its program builds, played in its hall`);
     if (B.ship !== undefined) mooredWords(B.ship, '.ground.building.ship', 'from the middle of its hall', fail);
     if (Array.isArray(v.cover) && v.cover.length) fail('.cover is a box of our own; in a building the cover is its rooms\' stock (era/stocking.js)');
