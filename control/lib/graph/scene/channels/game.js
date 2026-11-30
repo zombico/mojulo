@@ -363,7 +363,9 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
   function __aloneSeed() { try { const n = Number(new URLSearchParams(location.search).get('seed')); return Number.isInteger(n) && n > 0 ? n : 1; } catch (e) { return 1; } }` : ''}
   if (hosted && !capture) {
     // hosted: the level's scenes wait for the shell's params (a scene on the level's start, a stage the shell asks for)
-    window.__mojWaitInit = true;
+    window.__mojWaitInit = true;${game && game.opening ? `
+    // (its opening is the shell's, its title and its loading; its chapter's card laid over the level as it begins)
+    if (__GAME.opening && __GAME.opening.chapter) st.onStart.push(function () { __mojChapterCard(); });` : ''}
     window.addEventListener('message', (e) => {
       const d = e.data;
       if (!d || d.moj !== '${GAME_MSG_INIT}') return;
