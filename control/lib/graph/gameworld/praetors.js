@@ -153,7 +153,10 @@ export const PRAETORS = f({
     // V of broad silver pauldrons; a bear's head worn over his own (its skull, snout, ears and the upper jaw's fangs over
     // his brow, laid as kit on the head: hand-placed, re-placed if the head's tune changes), the hood its pelt down the
     // back, his black face with amber eyes looking out of the maw; dark arms under silver plate; the chest banded in
-    // bronze; a black kilt of strips; the spear in his right hand, a tall rectangular shield on his left arm: a tower of planks, banded and rimmed in bronze)
+    // bronze; a black kilt of strips; under it his shins in slim silver greaves, hand-placed (the suit's own leg pieces
+    // stay off: they read bulky), a knee cop with a bronze boss over each knee, a bronze band chased with a serpent's
+    // diamond scales at the top of each greave and two bronze straps binding it; the spear in his right hand, a tall
+    // rectangular shield on his left arm: a tower of planks, banded and rimmed in bronze)
     figure: f({ name: 'Volgoth', cast: f({ pole: 'male', build: 'lithe' }), head: 'landmark',
       tune: f({ stature: 1.1, legs: 1.1, armLength: 1.08, shoulders: 1.18, waist: 0.88, depth: 0.95, upperArm: 1.1, forearm: 1.05, neck: 1.05 }),
       gesture: f(['relaxed', f({ spine: f({ curl: 0, arch: 0.12 }), hinge: 0, stance: 1.6 })]),
@@ -293,6 +296,30 @@ export const PRAETORS = f({
             signature: f({ kind: 'tabard', len: 0.81, thick: 0.005, tilt: 0.12, stand: 0.015, taper: 0.75, group: 'Kilt' }) }),
           f({ id: 'torso-kiltbelt', mode: 'strap', part: 'torso', path: f([f([0.32, 3.9, 'L']), f([0.32, 2, 'L']), f([0.32, 0, 'R']), f([0.32, 2, 'R']), f([0.32, 3.9, 'R'])]), width: 0.06, thick: 0.01, mugen: 0.002, rad: 0.05, group: 'Leather',
             signature: f({ kind: 'studs', count: 7, r: 0.012, h: 0.008, m: 6, group: 'Trim' }) }),
+          f({ id: 'shankR-greave', mode: 'shell', part: 'shankR', s: f([0.03, 1.8]), t: 'wrap', nt: 12, ns: 8, mugen: 0.006, thick: 0.008, rad: 0.03, support: 1.8, ramp: 0.6, group: 'Plate', rigid: true,
+            signature: f({ kind: 'studs', j: -1, count: 2, r: 0.006, h: 0.0042, m: 4, group: 'Rivet' }) }),
+          f({ id: 'shankR-serpent', mode: 'shell', part: 'shankR', s: f([0.05, 0.25]), t: 'wrap', nt: 12, ns: 2, mugen: 0.002, thick: 0.006, rad: 0.03, group: 'Trim', rigid: true,
+            signature: f({ kind: 'motif', name: 'diamond', w: 0.003, group: 'Iron' }) }),
+          f({ id: 'kneeBridgeR-cop', mode: 'shell', part: 'kneeBridgeR', over: f(['thighR', 'shankR']), side: 'R', s: f([0, 4]), t: f([0, 2.4]), nt: 6, ns: 4, mugen: 0.008, thick: 0.008, rad: 0.03, group: 'Plate', rigid: true,
+            signature: f({ kind: 'facing', dir: f([0, 1, 0]), side: 'R', r: 0.02, h: 0.01, m: 10, rim: 0.5, group: 'Rivet' }) }),
+          f({ id: 'kneeBridgeR-copM', mode: 'shell', part: 'kneeBridgeR', over: f(['thighR', 'shankR']), side: 'L', s: f([0, 4]), t: f([0, 1.6]), nt: 4, ns: 4, mugen: 0.008, thick: 0.008, rad: 0.03, group: 'Plate', rigid: true,
+            signature: f({ kind: 'studs', j: -1, count: 1, r: 0.006, h: 0.0042, m: 4, group: 'Rivet' }) }),
+          f({ id: 'shankR-strapHi', mode: 'shell', part: 'shankR', s: f([0.8, 0.92]), t: 'wrap', nt: 12, ns: 1, mugen: 0.002, thick: 0.005, rad: 0.03, group: 'Trim', rigid: true,
+            signature: f({ kind: 'studs', count: 3, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
+          f({ id: 'shankR-strapLo', mode: 'shell', part: 'shankR', s: f([1.45, 1.51]), t: 'wrap', nt: 12, ns: 1, mugen: 0.002, thick: 0.005, rad: 0.03, group: 'Trim', rigid: true,
+            signature: f({ kind: 'studs', count: 3, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
+          f({ id: 'shankL-greave', mode: 'shell', part: 'shankL', s: f([0.03, 1.8]), t: 'wrap', nt: 12, ns: 8, mugen: 0.006, thick: 0.008, rad: 0.03, support: 1.8, ramp: 0.6, group: 'Plate', rigid: true,
+            signature: f({ kind: 'studs', j: -1, count: 2, r: 0.006, h: 0.0042, m: 4, group: 'Rivet' }) }),
+          f({ id: 'shankL-serpent', mode: 'shell', part: 'shankL', s: f([0.05, 0.25]), t: 'wrap', nt: 12, ns: 2, mugen: 0.002, thick: 0.006, rad: 0.03, group: 'Trim', rigid: true,
+            signature: f({ kind: 'motif', name: 'diamond', w: 0.003, group: 'Iron' }) }),
+          f({ id: 'kneeBridgeL-cop', mode: 'shell', part: 'kneeBridgeL', over: f(['thighL', 'shankL']), side: 'L', s: f([0, 4]), t: f([0, 2.4]), nt: 6, ns: 4, mugen: 0.008, thick: 0.008, rad: 0.03, group: 'Plate', rigid: true,
+            signature: f({ kind: 'facing', dir: f([0, 1, 0]), side: 'L', r: 0.02, h: 0.01, m: 10, rim: 0.5, group: 'Rivet' }) }),
+          f({ id: 'kneeBridgeL-copM', mode: 'shell', part: 'kneeBridgeL', over: f(['thighL', 'shankL']), side: 'R', s: f([0, 4]), t: f([0, 1.6]), nt: 4, ns: 4, mugen: 0.008, thick: 0.008, rad: 0.03, group: 'Plate', rigid: true,
+            signature: f({ kind: 'studs', j: -1, count: 1, r: 0.006, h: 0.0042, m: 4, group: 'Rivet' }) }),
+          f({ id: 'shankL-strapHi', mode: 'shell', part: 'shankL', s: f([0.8, 0.92]), t: 'wrap', nt: 12, ns: 1, mugen: 0.002, thick: 0.005, rad: 0.03, group: 'Trim', rigid: true,
+            signature: f({ kind: 'studs', count: 3, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
+          f({ id: 'shankL-strapLo', mode: 'shell', part: 'shankL', s: f([1.45, 1.51]), t: 'wrap', nt: 12, ns: 1, mugen: 0.002, thick: 0.005, rad: 0.03, group: 'Trim', rigid: true,
+            signature: f({ kind: 'studs', count: 3, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
         ]) }),
       outfit: f({ type: 'outfit', style: f({ id: 'volgoth-hide', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }),
         pieces: f([
