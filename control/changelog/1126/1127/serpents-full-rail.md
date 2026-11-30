@@ -267,3 +267,10 @@
   so they light a night palette's rock as they light a day's; the floor, drawn as a tile at its own colour that no hour
   darkens, took the same lift, so at night every cave's floor (eight times lit) went past white, flat and glaring
   against its dark rock. The floor is lit by its lamps at their own strength: the same at night as at noon.
+- **The dock lit as a place under rock, the prologue in its own interface** (the prologue's levels; era/geocube.js
+  `manaHud`): the dock's cave was lit as the island's night outside, a sun and a sky's fill through the rock, so its
+  quays, ship and guards read bright and flat. Its site names the cube's interior light (`light.interior`,
+  form/interior-light.js): a void behind, a haze, cool fluorescent rows under its roof the only light, the sun an
+  overhead key a third as strong. The Jericho game names its interface as the old rail's did (`ui.radar`: the square
+  radar that draws the floor plan, in the game's own theme), and a geocube level carries its HUD (`manaHud`), as every
+  designed level's.

@@ -1,6 +1,13 @@
 {
   "id": "hidden-jericho",
   "name": "Hidden Jericho",
+  "ui": {
+    "radar": {
+      "shape": "square",
+      "size": "large",
+      "floor": true
+    }
+  },
   "seed": 1127,
   "style": {
     "kit": "trail-valley"
@@ -573,6 +580,21 @@
           "site": {
             "cube": "upland-morning",
             "hour": "night",
+            "light": {
+              "interior": {
+                "void": "#05070a",
+                "haze": {
+                  "colour": "#0c1014",
+                  "density": 0.006
+                },
+                "lamps": {
+                  "colour": "#dce6ff",
+                  "power": 1,
+                  "spacing": 22,
+                  "height": 9
+                }
+              }
+            },
             "run": 20,
             "at": {
               "x": 47,

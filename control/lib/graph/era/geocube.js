@@ -512,8 +512,9 @@ const no = (msg) => { throw new Error(`geocube: ${msg}`); };
 // (and a designed level's script and scenes: its radio calls and its comms, gameworld/script.js, scene/channels/calls.js
 // and comms.js; its scenes, `play`, playscape/ui/scenes.js: a stealth level stood on a site, gameworld/infiltration-site.js;
 // a ship moored on it, `shipSea`, the boat water under its deck, scene/channels/controllable/boat-water.js, and
-// `moored`, its deck walked: its walk's faces and its rails', house's and gangway's colliders, gameworld/ship-deck.js)
-const LEVEL_KEYS = Object.freeze(['events', 'audio', 'mission', 'game', 'parked', 'figureGrade', 'screen', 'radar', 'farFigures', 'calls', 'comms', 'play', 'shipSea', 'moored']);
+// `moored`, its deck walked: its walk's faces and its rails', house's and gangway's colliders, gameworld/ship-deck.js;
+// and its HUD, `manaHud`, the game's interface in its theme, game/hud-mana.js levelHud, as every designed level's)
+const LEVEL_KEYS = Object.freeze(['events', 'audio', 'mission', 'game', 'parked', 'figureGrade', 'screen', 'radar', 'farFigures', 'calls', 'comms', 'play', 'shipSea', 'moored', 'manaHud']);
 /** The geocube kind's own words (its specimens' and a level's on them); a played land (world-kinds.js) is handed only these. */
 export const GEOCUBE_KEYS = Object.freeze(['kind', 'cube', 'show', 'title', 'walk', 'hour', 'clouds', 'weather', 'seed', 'domain', 'style', 'biocube', 'path', 'trail', 'camera', 'cone', 'air', 'sea', 'words', 'brief', 'shadows', 'occlusion', 'light', 'solid', 'hall', 'buildings', 'wet', 'figures', 'entities', 'skandart', 'fxStyle', 'tallGrass', 'parallax', 'density', 'farGrass', 'floods', 'grade', 'crowns', 'grass', 'hats', ...LEVEL_KEYS]);
 const pageCamera = (c) => !!c && typeof c === 'object' && typeof c.rule === 'string';
