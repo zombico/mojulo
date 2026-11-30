@@ -1079,7 +1079,7 @@
                 },
                 "at": [
                   48,
-                  -47
+                  -52
                 ],
                 "facing": "-x"
               }
@@ -1088,7 +1088,7 @@
               {
                 "vehicle": "cargo-truck",
                 "at": [
-                  33,
+                  40,
                   -42
                 ],
                 "heading": 1.5708
@@ -1096,7 +1096,7 @@
               {
                 "vehicle": "cargo-truck",
                 "at": [
-                  33,
+                  40,
                   -31
                 ],
                 "heading": 1.5708
@@ -1104,7 +1104,7 @@
               {
                 "vehicle": "cargo-truck",
                 "at": [
-                  33,
+                  40,
                   -19
                 ],
                 "heading": 1.5708
