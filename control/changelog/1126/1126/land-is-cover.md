@@ -24,3 +24,7 @@
   laid once, drawn as the block of a few dozen facets, never the chipped shape (ten times the triangles: a rugged field's
   stones were near eight million triangles a frame, again in the shadow). Seen from a frame's height a stone is a few
   pixels. Every other page's stones as they were.
+- A still field's stones are no ground to a ray (`form-land.js`): the page's ground index took their instanced meshes
+  for footing, so every probe of a frame field's ground (a walker's feet, a sight line, a round) tested its stones one
+  by one, near a millisecond each: most of a frame's time, and more with every mind on the field. A frame never stands
+  on a stone; a walk page's stones as they were.
