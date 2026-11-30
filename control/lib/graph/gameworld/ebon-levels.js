@@ -32,11 +32,12 @@
  *   ebonLevelPlan(id, { mood? }) → { level, fights, grade, mood }: the level (`building`, `goal.tasks`, a shrine a rest
  *                     task), its fights by room, the screen's grade
  *   ebonPlanOfWords(text) → the id of the first plan whose words the text says, else null
+ *   praetorLook(id)   → { spec, door }: a Praetor's figure words baked in its arena's light, and its finish's door words
  *
  * Pure: words in, a recipe out.
  */
 import { moodOf } from './action-first-level.js';
-import { PRAETORS, PRAETOR_IDS, praetorEntry } from './praetors.js';
+import { PRAETORS, PRAETOR_IDS, praetorEntry, praetorFigure, praetorDoor } from './praetors.js';
 
 const f = Object.freeze;
 export const EBON_CAST = f({
@@ -114,4 +115,14 @@ export function ebonLevelPlan(id, { mood = null } = {}) {
 export function ebonPlanOfWords(text) {
   const t = ` ${String(text ?? '').toLowerCase().replace(/[^a-z]+/g, ' ')} `;
   return EBON_LEVEL_IDS.find((id) => EBON_LEVELS[id].words.some((w) => t.includes(` ${w} `))) ?? null;
+}
+/** a Praetor's LOOK as the run mints it: its figure's words baked in its arena's light (the plan's cube and shade, its
+ *  finish's `materials` the cube's: the metals it wears, worn to the cube's age), and its finish's door words (bake, rim);
+ *  a figure that names its own cube keeps it */
+export function praetorLook(id) {
+  const P = PRAETORS[id];
+  if (!P) throw new Error(`gameworld: no Ebon Praetor '${id}' (${PRAETOR_IDS.join(', ')})`);
+  const F = praetorFigure(id), M = P.finish?.materials;
+  const cube = F.geocube ? null : { ...ebonLevelPlan(P.arena).level.building.geocube, ...(M ? { materials: copy(M) } : {}) };
+  return { spec: cube ? { ...F, geocube: cube } : F, door: praetorDoor(id) };
 }

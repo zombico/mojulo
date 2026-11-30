@@ -9,7 +9,7 @@
  * its phase's tempo; and between them its class's own blows (mind.js), the swings the knight's guard blocks and its parry
  * meets. Its moves are held to the knight's body (KNIGHT_BODY: the knight's run and its roll, no jump) by the boss laws.
  *
- *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure, summons? } }
+ *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure, summons?, finish?, states?, vanish? } }
  *                       habit   what its duel teaches the player out of (Gunnr's timing, Eir's waiting…)
  *                       arena   the Ebon level its duel is fought in (ebon-levels.js), its boss's room
  *                       tier    how much taller than the hero it stands
@@ -18,6 +18,12 @@
  *                       look    its tells' and hazards' colours
  *                       figure  the character door's words its figure is minted from (the person's drawing, read)
  *                       summons a summoner's call (gameworld/foes.js): the cast's foe it calls, how many, bound to it
+ *                       finish  its surfaces and its light: { materials? (its cube's: { age, <Group>: … }, the metals
+ *                               worn; dress-materials.js), bake? (the door's painted finish per group, surface-bake.js),
+ *                               rim? ([r, g, b, strength, power], the figure's rim light) }; its figure is baked in its
+ *                               arena's light (ebon-levels.js praetorLook)
+ *                       states  its body's states (foes/states.js: a flaming body, in its colour), its entry's
+ *                       vanish  how it goes when it falls (worlds/controllable/vanish.js), its entry's
  *   PRAETOR_IDS
  *   KNIGHT_BODY       the body a Praetor's moves are measured for: the knight's run and its roll (feel/cards.js)
  *   praetorBoss(id)   → the director's boss words (boss/bosses.js readBoss reads it): name, title, reads, look, moves,
@@ -25,6 +31,7 @@
  *   praetorEntry(id)  → its bestiary entry: its class at the boss's rank, its skin (a stand-in until its figure is minted)
  *   praetorFigure(id) → its figure's words for the hero door (the runner's `foes-<id>` step mints it), its hands sized
  *                       to its arms (handsOf: the forearm's tune, a vambrace over it)
+ *   praetorDoor(id)   → its finish's door words (bake, rim) for the hero door, beside its figure's
  *   praetorLaws(id)   → boss/bosses.js bossLaws on the knight's body
  *
  * Pure: words in, a fight out.
@@ -614,7 +621,10 @@ export function praetorBoss(id) {
 }
 /** its bestiary entry (gameworld/foes.js): its class at the boss's rank; a stand-in's skin (a knight of the dead) until
  *  its figure is minted from its words; a summoner's `summons` (what it calls, another entry of the cast) */
-export const praetorEntry = (id) => { const P = rowOf(id); return { class: P.class, rank: 'boss', skin: { people: 'revenant' }, ...(P.summons ? { summons: copy(P.summons) } : {}) }; };
+export const praetorEntry = (id) => { const P = rowOf(id); return { class: P.class, rank: 'boss', skin: { people: 'revenant' }, ...(P.summons ? { summons: copy(P.summons) } : {}), ...(P.states ? { states: copy(P.states) } : {}), ...(P.vanish ? { vanish: copy(P.vanish) } : {}) }; };
+/** its FINISH's door words (its row's `finish`: the hero door's `bake`, painted light per group, and `rim`, its rim
+ *  light), passed beside its figure's words where the run mints it; none, nothing */
+export const praetorDoor = (id) => { const F = rowOf(id).finish ?? {}; return { ...(F.bake !== undefined ? { bake: copy(F.bake) } : {}), ...(Array.isArray(F.rim) ? { rim: F.rim.slice() } : {}) }; };
 /** a Praetor's HANDS sized to its arms: the hand grows with the forearm its tune thickened (a brute's, a warlord's),
  *  a little more under a vambrace (the plate the hand comes out of), never below the cast's own, at most the tune's
  *  limit (hero-form.js `hands`); a row that says its own `tune.hands` keeps it */

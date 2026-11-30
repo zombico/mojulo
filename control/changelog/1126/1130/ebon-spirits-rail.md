@@ -122,6 +122,10 @@
 - The hero's body takes a `hands` word in its `tune`: the hand's size, palm and fingers together, about the wrist, for a
   body whose arms are tuned thicker. At 1 it changes nothing and is not stored, so every hero already made keeps every
   byte.
+- A Praetor's figure is baked in its own arena's light (the plan's cube and shade), so it is made to be seen where it is
+  fought. Its row may name a finish: the metals it wears and their wear (`materials`, the cube's: `{ age, <group>: … }`),
+  the painted finish of its parts (`bake`) and its rim light (`rim`); and its body's effects: a flaming body in its
+  colour (`states`) and how it goes when it falls (`vanish`).
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.
