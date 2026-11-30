@@ -107,7 +107,7 @@ export function ebonLevelPlan(id, { mood = null } = {}) {
   const geocube = { ...copy(P.cube), light: { shade: M.shade } };
   return {
     mood: mood ?? P.mood, fights, grade: M.grade,
-    level: { name: `The ${id.replace(/-/g, ' ')}`, building: { use: P.use, ...(Object.keys(P.rooms).length ? { rooms: copy(P.rooms) } : {}), plot: M.plot, geocube },
+    level: { name: `The ${id.replace(/-/g, ' ')}`, building: { use: P.use, ...(Object.keys(P.rooms).length ? { rooms: copy(P.rooms) } : {}), plot: M.plot, geocube, ...(M.air ? M.air : {}), grade: copy(M.grade) },
       goal: { tasks: P.tasks.map(([r, k]) => (k === 'rest' ? { rest: true, at: r } : { fight: r, at: r })) } },
   };
 }

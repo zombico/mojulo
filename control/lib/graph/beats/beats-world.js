@@ -209,6 +209,13 @@ export function resolveWorldAudio(audioSpec, ctx = {}) {
     if (!out.combat) throw new Error('audio.boss is the piece a boss\'s room changes to: add audio.combat (the fights\' score) first');
     out.boss = resolveTrack(audioSpec.boss, { ...ctx, game: identity }, 'audio.boss').recipe;
   }
+  // (and the bus var that changes to it, `bossVar`: a building level's boss arena sealed, game/wave-gauntlet.js
+  // arenaSealVar; unsaid, a side map's shutter as before)
+  if (audioSpec.bossVar !== undefined) {
+    if (!out.boss) throw new Error('audio.bossVar is the bus var that changes to the boss\'s piece: add audio.boss first');
+    if (typeof audioSpec.bossVar !== 'string' || !audioSpec.bossVar) throw new Error('audio.bossVar is a bus var\'s name');
+    out.bossVar = audioSpec.bossVar;
+  }
 
   // THE MUSIC AN EVENT CHANGES TO (a cue's `music`, playscape/ui/cues.js: `music:<word>` on the bus): each mood the
   // level's play names a piece of its own, in the soundtrack's identity (the game's key), played crossfaded in place of
@@ -597,12 +604,13 @@ export function resolveWorldAudio(audioSpec, ctx = {}) {
   // roar, hurt and fall, a form shed and a boss felled, every one a gesture list; checked
   if (audioSpec.director !== undefined) {
     const D = audioSpec.director, cueAt = (g, at) => { const c = validateBeatsManifest({ kind: 'beats-sfx', title: at, cues: { c: g } }); if (!c.ok) throw new Error(`${at}: invalid cue:\n - ${c.errors.join('\n - ')}`); return g; };
-    if (!D || typeof D !== 'object' || Array.isArray(D)) throw new Error('audio.director is { moves?: { <pattern>: { tell?, strike? } }, voices?: { <class>: { roar?, hurt?, fall? } }, shed?, fall? }');
+    if (!D || typeof D !== 'object' || Array.isArray(D)) throw new Error('audio.director is { moves?: { <pattern>: { tell?, strike? } }, voices?: { <class>: { roar?, hurt?, fall? } }, shed?, fall?, wake? }');
     const dOut = { moves: {}, voices: {} };
     for (const [p, M] of Object.entries(D.moves ?? {})) { dOut.moves[p] = {}; for (const [k, g] of Object.entries(M ?? {})) { if (!['tell', 'strike'].includes(k)) throw new Error(`audio.director.moves.${p}.${k}: a move is its tell and its strike`); dOut.moves[p][k] = cueAt(g, `audio.director.moves.${p}.${k}`); } }
     for (const [v, M] of Object.entries(D.voices ?? {})) { dOut.voices[v] = {}; for (const [k, g] of Object.entries(M ?? {})) { if (!['roar', 'hurt', 'fall'].includes(k)) throw new Error(`audio.director.voices.${v}.${k}: a boss's voice roars, is hurt and falls`); dOut.voices[v][k] = cueAt(g, `audio.director.voices.${v}.${k}`); } }
-    for (const k of ['shed', 'fall']) if (D[k] !== undefined) dOut[k] = cueAt(D[k], `audio.director.${k}`);
-    for (const k of Object.keys(D)) if (!['moves', 'voices', 'shed', 'fall'].includes(k)) throw new Error(`audio.director.${k} is not a boss fight's (moves, voices, shed, fall)`);
+    // (`wake`: a duel's boss's sting as it wakes, its first move: boss-audio.js)
+    for (const k of ['shed', 'fall', 'wake']) if (D[k] !== undefined) dOut[k] = cueAt(D[k], `audio.director.${k}`);
+    for (const k of Object.keys(D)) if (!['moves', 'voices', 'shed', 'fall', 'wake'].includes(k)) throw new Error(`audio.director.${k} is not a boss fight's (moves, voices, shed, fall, wake)`);
     out.director = dOut;
   }
   // a metroidvania's held gates (`gates`, scene/channels/boss-audio.js): a boss's room shut and opened, a gate broken by its

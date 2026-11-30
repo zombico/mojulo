@@ -6,7 +6,8 @@
  *   bossAudio(payload, { own?, style?, flavor? }) → { director?, gates? }: a world's audio spec rows (beats-world.js
  *                         resolveWorldAudio checks them), each its gestures by the shelf's words (`own`: the game's
  *                         `sound.bosses`, boss-sounds.js bossSounds), or null: no boss on the director and no held gates
- *   bossAudioScript({ director, gates }) the page's block, each half only where its row is set
+ *   bossAudioScript({ director, gates, wake }) the page's block, each half only where its row is set (`wake`: a duel's
+ *                         boss stings as it wakes, its director row's `wake`)
  *
  * THE DIRECTOR (`audio.director`: { moves: { <pattern>: { tell?, strike? } }, voices: { <class>: { roar?, hurt?, fall? } },
  * shed?, fall? }), read off each boss every frame (worlds/controllable/boss.js `bossS`): a move laid (`cur`, new) its
@@ -45,7 +46,10 @@ export function bossAudio(payload, { own = null, style = 'realistic', flavor = n
       const V = kept(Object.fromEntries(Object.entries(BOSS_VOICE_EVENTS).map(([ev, call]) => [ev, cue(A[call])])));
       if (Object.keys(V).length) voices[v] = V;
     }
-    const D = kept({ shed: cue(K.shared.shed), fall: cue(K.shared.fall) });
+    // (a DUEL's boss, an Ebon Praetor (gameworld/praetors.js, its rule's `praetor`): the shared sting as it wakes, its first
+    // move; any other boss as it was)
+    const duel = rules.some((b) => typeof b.praetor === 'string');
+    const D = kept({ shed: cue(K.shared.shed), fall: cue(K.shared.fall), ...(duel ? { wake: cue(K.shared.wake) } : {}) });
     if (Object.keys(moves).length || Object.keys(voices).length || Object.keys(D).length) out.director = { moves, voices, ...D };
   }
   if (payload && payload.heldGates) {
@@ -61,7 +65,7 @@ export function bossAudio(payload, { own = null, style = 'realistic', flavor = n
   return Object.keys(out).length ? out : null;
 }
 
-export function bossAudioScript({ director = false, gates = false } = {}) {
+export function bossAudioScript({ director = false, gates = false, wake = false } = {}) {
   return `${director ? `
 // A BOSS FIGHT HEARD (boss-audio.js): each move's wind-up and its strike, the boss's voice, its second form, its fall. Read-only.
 (function () {
@@ -83,7 +87,8 @@ export function bossAudioScript({ director = false, gates = false } = {}) {
         l.t0 = cur.t0; l.struck = false;
         const M = cur.pattern && D.moves[cur.pattern];
         play(M && M.tell, at);
-        if ((S.count || 0) === 1 && V) play(V.roar, at);
+        if ((S.count || 0) === 1 && V) play(V.roar, at);${wake ? `
+        if ((S.count || 0) === 1) play(D.wake, at);   // (a duel's boss awake: the sting)` : ''}
       }
       if (cur && !l.struck && now >= cur.land) { l.struck = true; const M = cur.pattern && D.moves[cur.pattern]; play(M && M.strike, at); }
       if (S && (S.phase || 0) > l.phase && V) play(V.roar, at);

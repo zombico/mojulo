@@ -58,8 +58,13 @@ function doorway(a, b) {
   return null;
 }
 
+/** the id of the wave gauntlet a building's tasks are fought as (its bus vars named by it: wave-gauntlet.js) */
+export const TASKS_GAUNTLET = 'tasks';
+
 export function layTasks(G, level, stage) {
   const tasks = G.levels[level]?.goal?.tasks ?? [], plan = withProgram(stage.manifest), needs = roomNeeds(G);
+  // (the building's fog gate, `gate`: the colour of every fight's seals across its doorways; unsaid, the gauntlet's own)
+  const gate = G.levels[level]?.building?.gate;
   // (each room on its own floor: a room a storey up stands on the floor its storey's rooms are raised to, era/storeys.js;
   // the plan's rooms say their storey and the stage sets the floors as it assembles, so a fight or a shrine up the stair
   // is laid at that floor, not under it)
@@ -108,6 +113,7 @@ export function layTasks(G, level, stage) {
       enter: { at: fight.anchors.ring.at.slice(), radius: fight.anchors.ring.r },
       seals: fight.anchors.ways.map((w) => ({ at: w.at.slice(), radius: 1.4, back: w.back.slice() })),
       start: fight.anchors.spawn.slice(),
+      ...(gate ? { gate: { color: gate } } : {}),
       // (a summoner's summons, put away with its fight at a death so its duel begins clean: never woken by it, its own call's)
       ...((kin) => (kin.length ? { kin } : {}))(placed.flat().flatMap((f) => (bestiary[f.eid]?.summons ? summonIds(f.id, bestiary[f.eid].summons) : []))),
     });
@@ -119,7 +125,7 @@ export function layTasks(G, level, stage) {
   });
   // (the hero's FLASK, where its feel carries one (feel/lower.js): its heal on the gauntlet's own hp, and its count)
   const FL = (() => { try { return G.feel ? feelRule(G.feel).flask ?? null : null; } catch { return null; } })();
-  const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: 'tasks', arenas, hits: FIGHT_HIT, checkpoint: 1, ...(rests.length ? { rests } : {}), ...(FL ? { flask: { heal: FL.heal, charges: FL.charges } } : {}) } : null;
+  const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: TASKS_GAUNTLET, arenas, hits: FIGHT_HIT, checkpoint: 1, ...(rests.length ? { rests } : {}), ...(FL ? { flask: { heal: FL.heal, charges: FL.charges } } : {}) } : null;
   const last = via.length ? via[via.length - 1] : null;
   const audits = last ? [{ kind: 'walkto', via: via.slice(0, -1).map((p) => p.map(r3)), target: last.map(r3) }] : [];
   return { laid, props, mechanic, audits, findings, ...(rests.length ? { rests } : {}) };

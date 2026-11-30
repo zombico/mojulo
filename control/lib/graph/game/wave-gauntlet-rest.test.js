@@ -4,6 +4,7 @@
 // gauntlet lowers as it always has.
 import { describe, it, expect } from 'vitest';
 import { composeMechanics } from './mechanics.js';
+import { arenaSealVar } from './wave-gauntlet.js';
 import { buildBus } from '../worlds/event-bus.js';
 
 const B = buildBus();
@@ -77,6 +78,15 @@ describe('the knight\'s rest', () => {
     expect(r.vanished).toEqual(['g2', 'g2-s1', 'g2-s2']);
     expect(r.spawned).not.toContain('g2-s1');
     expect(() => composeMechanics([{ ...KEEP, arenas: [{ ...KEEP.arenas[0], kin: [3] }] }], ctx)).toThrow(/kin is/);
+  });
+  it('an arena\'s gate colours its seals (the fog gate); unsaid, the seal keeps its red; the sealed arena\'s var is named', () => {
+    const K = { ...KEEP, arenas: KEEP.arenas.map((A, a) => (a === 1 ? { ...A, gate: { color: '#5d8f52', h: 4 } } : A)) };
+    const seal = composeMechanics([K], ctx).events.entities.find((e) => e.type === 'seal');
+    expect(seal).toMatchObject({ color: '#5d8f52', h: 4 });
+    expect(composeMechanics([KEEP], ctx).events.entities.find((e) => e.type === 'seal').color).toBe('#7a1f1a');
+    expect(() => composeMechanics([{ ...KEEP, arenas: [{ ...KEEP.arenas[0], gate: { color: 'green' } }] }], ctx)).toThrow(/gate is/);
+    const r = run([KEEP], [{ secs: 1.5 }, { down: ['g1'] }, { at: [12, 0, 0] }, { secs: 1 }]);
+    expect(r.s.vars[arenaSealVar('keep', 1)]).toBe(1);
   });
   it('a flask drunk gives back its share of the hp, the hp its cap', () => {
     const r = run([KEEP], [{ secs: 1.5 }, { hit: 3 }, { drink: 1 }]);

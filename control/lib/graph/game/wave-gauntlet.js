@@ -41,6 +41,8 @@
  *   flask        { heal, charges? }: a flask drunk (`flask:drunk`, flask.js) gives back `heal` of the hp, the hp its
  *                cap; with `charges`, the flasks left counted on the HUD (down at each drink begun, `flask:drink`; full
  *                again at a rest and at a death)
+ *   an arena's `gate` { color?, w?, h? }: how its seals look, the veil across its doorways (the fog gate): its colour (a
+ *                dark red unsaid) and its size in metres
  *   an arena's `kin`  ['<entity id>']: the foes it puts away with its own at a death and never wakes or counts (a
  *                summoner's summons, called by it: worlds/controllable/summon.js), so a duel begun again begins clean
  *   shortcuts    [{ at, open, back?, radius? }]: the ONE-WAY DOORS, a seal at `at` shut from the start, a walker turned
@@ -55,6 +57,7 @@
  *   a foe `{ id, at }`: where it is spawned (a reset stands it there again); a bare id spawns where it stands
  *
  *   gauntletNames(id)           → { seal, exit }   the names it gives its things
+ *   arenaSealVar(id, a)         → the bus var set (1) while arena `a` stands sealed, its seals up
  *   gauntletWaves(p)            → [{ arena, wave, foes }] the waves in order, flat
  *   lowerWaveGauntlet(p, ctx)   → { world, on, emits, audit? }   (game/mechanics.js registers it)
  *
@@ -68,6 +71,8 @@ const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const isVec = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 
 export const gauntletNames = (id) => ({ seal: `${id}-seal`, exit: `${id}-exit` });
+/** the bus var set (1) while arena `a`'s seals stand, from its beginning to its last wave's clear (`${pre}_s${a}` below) */
+export const arenaSealVar = (id, a) => `__wg_${id}_s${a}`;
 
 /** The waves in order, flat: each its arena's index, its own within the arena, and its foes ({ id, at? }). */
 export function gauntletWaves(p) {
@@ -108,6 +113,7 @@ export function lowerWaveGauntlet(p, ctx) {
     if (A.seals !== undefined && !sealsOk(A.seals)) fail(`arenas[${a}].seals is [{ at: [x, y, z], radius?, back? }]: the ways held while it stands`);
     if (A.start !== undefined && !isVec(A.start)) fail(`arenas[${a}].start is [x, y, z]: where a death in it puts the player`);
     if (A.kin !== undefined && !(Array.isArray(A.kin) && A.kin.every((k) => typeof k === 'string' && k))) fail(`arenas[${a}].kin is ['<entity id>']: the foes it puts away at a death and never wakes (a summoner's)`);
+    if (A.gate !== undefined && !(A.gate && typeof A.gate === 'object' && (A.gate.color === undefined || /^#[0-9a-fA-F]{6}$/.test(A.gate.color)) && ['w', 'h'].every((k) => A.gate[k] === undefined || (Number.isFinite(A.gate[k]) && A.gate[k] > 0 && A.gate[k] <= 12)))) fail(`arenas[${a}].gate is { color?: '#rrggbb', w?, h? }: how its seals look, the fog gate across its doorways`);
   });
   const seals = p.seals === undefined ? [] : p.seals;
   if (!Array.isArray(seals) || seals.some((q) => !(q && isVec(q.at) && (q.back === undefined || isVec(q.back)) && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0))))) fail('seals is [{ at: [x, y, z], radius?, back? }]: the other ways held while it stands');
@@ -300,7 +306,7 @@ export function lowerWaveGauntlet(p, ctx) {
     world.reactions.push({ on: begin, do: 'set', var: on, to: 1 }, { on: clearedE(lastK), do: 'set', var: on, to: 0 });
     A.seals.forEach((q, j) => {
       const sid = `${id}-seal-${a + 1}-${j + 1}`, zone = `${id}-way-${a + 1}-${j + 1}`;
-      world.entities.push({ id: sid, type: 'seal', on: false, position: q.at.slice(), radius: 0.9, color: '#7a1f1a', ...(q.back ? { facing: [q.back[0] - q.at[0], q.back[1] - q.at[1]] } : {}) });
+      world.entities.push({ id: sid, type: 'seal', on: false, position: q.at.slice(), radius: 0.9, color: A.gate && A.gate.color ? A.gate.color : '#7a1f1a', ...(A.gate && Number.isFinite(A.gate.w) ? { w: A.gate.w } : {}), ...(A.gate && Number.isFinite(A.gate.h) ? { h: A.gate.h } : {}), ...(q.back ? { facing: [q.back[0] - q.at[0], q.back[1] - q.at[1]] } : {}) });
       world.sources.push({ type: 'zone', zone, at: q.at.slice(), radius: Number.isFinite(q.radius) ? q.radius : 2, planar: true, watch: ctx.player });
       world.reactions.push({ on: begin, do: 'toggle', target: sid, to: true }, { on: clearedE(lastK), do: 'toggle', target: sid, to: false },
         { on: 'enter', match: { zone }, if: { var: on, gte: 1 }, do: 'emit', type: heldE, arena: a + 1, way: j + 1 },

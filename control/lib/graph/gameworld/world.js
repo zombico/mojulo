@@ -368,7 +368,7 @@ const ROADWAY_LEVEL_KEYS = ['form', 'course', 'dress', 'kit', 'scape', 'mood', '
 // a city level (city/plan/): the plan's own settings, who builds it, and the segments it is entered at and left from
 const CITY_LEVEL_KEYS = ['grammar', 'seed', 'board', 'spine', 'districts', 'sites', 'transit', 'lots', 'segments', 'cars', 'play', 'look', 'paint', 'civilization', 'from', 'to', 'stalker'];
 // (a building use's plan, era/programs.js: storeys, wings, loading and bays for an office, a lab building, a warehouse)
-const BUILDING_KEYS = ['use', 'facility', 'seed', 'rooms', 'add', 'kit', 'geocube', 'goal', 'from', 'civilization', 'ref', 'storeys', 'wings', 'loading', 'bays', 'parked', 'complex', 'plot', 'fight', 'layouts', 'scale', 'vents', 'windows'];
+const BUILDING_KEYS = ['use', 'facility', 'seed', 'rooms', 'add', 'kit', 'geocube', 'goal', 'from', 'civilization', 'ref', 'storeys', 'wings', 'loading', 'bays', 'parked', 'complex', 'plot', 'fight', 'layouts', 'scale', 'vents', 'windows', 'atmosphere', 'grade', 'gate'];
 // a building level that is several buildings (network/complex.js): its own, or its dungeon's spaces on it
 const COMPLEX_LEVEL_KEYS = ['buildings', 'campus', 'network', 'yard', 'from', 'to'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -994,6 +994,19 @@ export function readGameworld(W) {
       if (B.kit !== undefined && !(STAGE_KITS[resolveKitId(B.kit)]?.grid)) throw new Error(`gameworld: ${at}.building.kit '${B.kit}' is not a room kit (${Object.keys(STAGE_KITS).filter((x) => STAGE_KITS[x].grid).join(', ')})`);
       if (B.civilization !== undefined) civ(B.civilization, `${at}.building.civilization`);
       if (B.parked !== undefined) readBuildingParked(B.parked, `${at}.building.parked`);
+      // its AIR (era/stage.js `atmosphere`: the look's haze thickened or thinned, dust hung in the light, the flicker's
+      // pace)
+      if (B.atmosphere !== undefined) {
+        const A = B.atmosphere;
+        if (!isObj(A)) throw new Error(`gameworld: ${at}.building.atmosphere is { fog?: 0.3–3, dust?: 0–1, flicker?: 0.2–2 }`);
+        for (const [k, lo, hi] of [['fog', 0.3, 3], ['dust', 0, 1], ['flicker', 0.2, 2]]) if (A[k] !== undefined && !(typeof A[k] === 'number' && A[k] >= lo && A[k] <= hi)) throw new Error(`gameworld: ${at}.building.atmosphere.${k} is a number from ${lo} to ${hi}`);
+        const odd = Object.keys(A).filter((k) => !['fog', 'dust', 'flicker'].includes(k));
+        if (odd.length) throw new Error(`gameworld: ${at}.building.atmosphere.${odd[0]} is not an air setting (fog, dust, flicker)`);
+      }
+      // its FOG GATE (`gate`, '#rrggbb'): the colour of the seals its fights raise across their doorways (tasks.js)
+      if (B.gate !== undefined && !(typeof B.gate === 'string' && /^#[0-9a-fA-F]{6}$/.test(B.gate))) throw new Error(`gameworld: ${at}.building.gate is '#rrggbb': the colour of the veil its fights seal their doorways with`);
+      // its own GRADE (gameworld/grade.js words: a preset, dials, or { from, …dials }), over the world's on this level only
+      if (B.grade !== undefined) { try { readGameGrade(B.grade); } catch (e) { throw new Error(`gameworld: ${at}.building.grade: ${e.message}`); } }
       if (L.mission !== undefined) {
         // A MISSION IN THE BUILDING (gameworld/mission-building.js): the firing range's rules, the building's rooms the
         // ground; its foes and its tasks the mission's, placed from the building's plan read as a fighting map

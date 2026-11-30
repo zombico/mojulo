@@ -141,6 +141,17 @@
 - Horthval's, Volgoth's and Hokkori's plate keep their drawings' colours, painted with a metal finish where a real metal
   read white in their arenas' light; Caillus's violet-black plate is lifted a step and edge-lit, his pale helm and
   pauldrons brightened, so he reads in the deep hall's dark.
+- The knight's arenas have air. Each light mood names it, the building's own words (`atmosphere`, `gate`, `grade`):
+  - the haze thicker or thinner than the look's (the fen's thickest, the starlit garden's thinnest), and dust hung in the
+    light;
+  - the fog gate, the veil each fight seals its doorways with, in the mood's colour (ash grey, ember, dusk violet,
+    wight-green, starlight, snow, fen-green) where every gauntlet's was the same dark red;
+  - its own grade, so each arena keeps its mood's colour where one game holds several.
+- A building level may say its own `atmosphere`, `grade` and `gate`; a wave gauntlet's arena its own `gate`
+  (`{ color, w, h }`). Unsaid, every level and gauntlet is as it was.
+- The duel's music: a building fought room by room with a boss's fight asks the score for its fights and its boss, and
+  the boss's piece comes in once the boss's arena is sealed (the score's `audio.bossVar`), as a side map's does when its
+  room shuts. A Praetor's waking is tolled by the great bell, its first move.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.
@@ -149,5 +160,9 @@
 - Fixed: a fight or a shrine up a stair (the keep's solar and treasury, the tower's guard room and lookout) is now laid
   on its own floor. It was laid on the ground floor under it, in Fallen Angel's keep and tower too. A death in a fight
   before the shrine last rested at now begins that fight again; it used to leave the hero fallen.
+- Fixed: a fight in a room up a stair stands its foes on that room's floor. Its spots were read against the ground, so
+  every spot a storey up counted as a perch, and a foe with no perch to take was stood on the floor under the room: the
+  fallen keep's Svothrir fought from the gatehouse under his treasury, the watchtower's Horthval from under his lookout,
+  their blows still landing through the floor.
 - Every exported game page carries the new runtime code, so their recipes change, but the new rules are opt-in: a game
   without the knight's feel or kit plays exactly as before.
