@@ -141,13 +141,15 @@
 - Horthval's, Volgoth's and Hokkori's plate keep their drawings' colours, painted with a metal finish where a real metal
   read white in their arenas' light; Caillus's violet-black plate is lifted a step and edge-lit, his pale helm and
   pauldrons brightened, so he reads in the deep hall's dark.
-- The knight's arenas have air. Each light mood names it, the building's own words (`atmosphere`, `gate`, `grade`):
+- The knight's arenas have air. Each light mood names it, the building's own words (`atmosphere`, `fire`, `gate`, `grade`):
   - the haze thicker or thinner than the look's (the fen's thickest, the starlit garden's thinnest), and dust hung in the
     light;
+  - the torches burning live: real flames that sway, flicker their light, throw embers and smoke; the barrow's and the
+    dead temple's in a pale corpse-blue, the drowned abbey's corpse-candles green;
   - the fog gate, the veil each fight seals its doorways with, in the mood's colour (ash grey, ember, dusk violet,
     wight-green, starlight, snow, fen-green) where every gauntlet's was the same dark red;
   - its own grade, so each arena keeps its mood's colour where one game holds several.
-- A building level may say its own `atmosphere`, `grade` and `gate`; a wave gauntlet's arena its own `gate`
+- A building level may say its own `atmosphere`, `fire`, `grade` and `gate`; a wave gauntlet's arena its own `gate`
   (`{ color, w, h }`). Unsaid, every level and gauntlet is as it was.
 - The duel's music: a building fought room by room with a boss's fight asks the score for its fights and its boss, and
   the boss's piece comes in once the boss's arena is sealed (the score's `audio.bossVar`), as a side map's does when its
@@ -163,6 +165,15 @@
 - The fallen keep's treasury at a Praetor's scale (the arena vertical slice): about 24 by 34 metres under a 14-metre vault,
   a great window on its far wall behind Svothrir, its cold light the room's backdrop, so he stands as a silhouette
   against it; a beam of that light falls through the air across the floor where he fights.
+- The treasury's floor is designed, not one field of tile: a dark course of the trim's stone along its walls, a worn
+  processional walk from its way in to the great window, a duel medallion inlaid where the fight stands (pale and dark
+  spokes between two pale bands round a dark heart), and ledger stones, the room's dead, set in rows either side of it.
+  A plot room may name its floor (`floor: true | { border?, walk?, medallion?: { r, spokes? }, ledgers? }`): laid flat
+  over the floor, so the floor stays one plane to fight on.
+- The treasury's walls are hung with Svothrir's banners where a crypt's burial niches stood: a dark violet cloth in every
+  other bay, hung from an iron bar under the string course, its hem cut in a swallowtail, edged in gold and bearing his
+  gold crescent, the gold catching what light there is; the great window's bay left bare. A plot room may say its walls
+  (`walls: { banners: true | { cloth?, trim?, gold?, device?: 'crescent' | 'none' } }`): banners in place of niches.
 - A plot room may name a great window (`window: { w, h, strength?, color? }`): large on its far wall, its light the
   room's backdrop, and its shaft, the light falling through the room's air from the window to its floor (a page
   channel, `shafts`, only on a page whose stage has one; every other page keeps every byte).
@@ -170,5 +181,7 @@
   every spot a storey up counted as a perch, and a foe with no perch to take was stood on the floor under the room: the
   fallen keep's Svothrir fought from the gatehouse under his treasury, the watchtower's Horthval from under his lookout,
   their blows still landing through the floor.
+- Fixed: live fire in a room drawn as form (the gen-7 rooms) left its walls black: the fire's light and the room's shader
+  each declared a variable of the same name, and the room's shader no longer compiled.
 - Every exported game page carries the new runtime code, so their recipes change, but the new rules are opt-in: a game
   without the knight's feel or kit plays exactly as before.

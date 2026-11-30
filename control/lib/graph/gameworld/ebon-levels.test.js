@@ -51,16 +51,16 @@ const BLADE = { id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['
 const worldOf = (P) => { const H = MEADOWMARK_HERO.characters.hero; return readGameworld(Object.fromEntries(Object.entries({ ...MEADOWMARK_HERO, id: 'ebon-air', feel: 'ebon-spirits', arsenal: 'auto', foes: { ...EBON_CAST }, fights: P.fights,
   levels: { lv: P.level }, start: undefined, links: undefined, characters: { ...MEADOWMARK_HERO.characters, hero: { ...H, adornment: { items: [BLADE] } } } }).filter(([, v]) => v !== undefined))); };
 describe('a knight\'s arena', () => {
-  it('hangs in its mood\'s air: its haze, its dust, its fog gate\'s colour, its own grade', () => {
+  it('hangs in its mood\'s air: its haze, its dust, its torches burning live, its fog gate\'s colour, its own grade', () => {
     const P = ebonLevelPlan(id), M = LIGHT_MOODS[EBON_LEVELS[id].mood], B = P.level.building;
-    expect(B).toMatchObject({ atmosphere: M.air.atmosphere, gate: M.air.gate, grade: M.grade });
+    expect(B).toMatchObject({ atmosphere: M.air.atmosphere, fire: M.air.fire, gate: M.air.gate, grade: M.grade });
     const S = buildingStage(B);
-    expect(S).toMatchObject({ atmosphere: M.air.atmosphere, grade: expect.any(Object) });
+    expect(S).toMatchObject({ atmosphere: M.air.atmosphere, fire: M.air.fire, grade: expect.any(Object) });
     expect(S).not.toHaveProperty('gate');
     const G = worldOf(P), L = layTasks(G, 'lv', gameStages(G).find((s) => s.level === 'lv'));
     expect(L.mechanic.arenas.every((A) => A.gate?.color === M.air.gate)).toBe(true);
     // (a building that says none of it lays none of it)
-    const { atmosphere: _a, gate: _g, grade: _r, ...plain } = B;
+    const { atmosphere: _a, fire: _f, gate: _g, grade: _r, ...plain } = B;
     expect(Object.keys(buildingStage(plain))).not.toEqual(expect.arrayContaining(['atmosphere']));
   });
   it('stands a fight up a stair on its own floor: its foes on it or its perches, never under it, its boss on it', () => {

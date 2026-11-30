@@ -221,6 +221,7 @@ import { readStyleMeter } from './style-meter.js';
 import { readSound } from './sound-sheet.js';
 import { readMusic } from './audio-direction.js';
 import { readGameGrade } from './grade.js';
+import { validateFire } from '../fire/fire.js';
 import { levelFrame, GROUND_CELL } from '../level/ground.js';
 import { sequentialOrder } from '../level/sequential.js';
 import { CAMERAS } from './cameras.js';
@@ -368,7 +369,7 @@ const ROADWAY_LEVEL_KEYS = ['form', 'course', 'dress', 'kit', 'scape', 'mood', '
 // a city level (city/plan/): the plan's own settings, who builds it, and the segments it is entered at and left from
 const CITY_LEVEL_KEYS = ['grammar', 'seed', 'board', 'spine', 'districts', 'sites', 'transit', 'lots', 'segments', 'cars', 'play', 'look', 'paint', 'civilization', 'from', 'to', 'stalker'];
 // (a building use's plan, era/programs.js: storeys, wings, loading and bays for an office, a lab building, a warehouse)
-const BUILDING_KEYS = ['use', 'facility', 'seed', 'rooms', 'add', 'kit', 'geocube', 'goal', 'from', 'civilization', 'ref', 'storeys', 'wings', 'loading', 'bays', 'parked', 'complex', 'plot', 'fight', 'layouts', 'scale', 'vents', 'windows', 'atmosphere', 'grade', 'gate'];
+const BUILDING_KEYS = ['use', 'facility', 'seed', 'rooms', 'add', 'kit', 'geocube', 'goal', 'from', 'civilization', 'ref', 'storeys', 'wings', 'loading', 'bays', 'parked', 'complex', 'plot', 'fight', 'layouts', 'scale', 'vents', 'windows', 'atmosphere', 'fire', 'grade', 'gate'];
 // a building level that is several buildings (network/complex.js): its own, or its dungeon's spaces on it
 const COMPLEX_LEVEL_KEYS = ['buildings', 'campus', 'network', 'yard', 'from', 'to'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -1002,6 +1003,13 @@ export function readGameworld(W) {
         for (const [k, lo, hi] of [['fog', 0.3, 3], ['dust', 0, 1], ['flicker', 0.2, 2]]) if (A[k] !== undefined && !(typeof A[k] === 'number' && A[k] >= lo && A[k] <= hi)) throw new Error(`gameworld: ${at}.building.atmosphere.${k} is a number from ${lo} to ${hi}`);
         const odd = Object.keys(A).filter((k) => !['fog', 'dust', 'flicker'].includes(k));
         if (odd.length) throw new Error(`gameworld: ${at}.building.atmosphere.${odd[0]} is not an air setting (fog, dust, flicker)`);
+      }
+      // its LIVE FIRE (fire/fire.js): its torches burning as fires, their flames, embers and smoke, their light flickering
+      // (the rooms' own torches: no sources of its own)
+      if (B.fire !== undefined && B.fire !== true) {
+        if (!isObj(B.fire) || B.fire.sources !== undefined || B.fire.spread !== undefined) throw new Error(`gameworld: ${at}.building.fire is true or { embers?, smoke?, light?, color? }: its torches burning live (the rooms' own fires, none placed)`);
+        const errs = validateFire(B.fire);
+        if (errs.length) throw new Error(`gameworld: ${at}.building.${errs[0]}`);
       }
       // its FOG GATE (`gate`, '#rrggbb'): the colour of the seals its fights raise across their doorways (tasks.js)
       if (B.gate !== undefined && !(typeof B.gate === 'string' && /^#[0-9a-fA-F]{6}$/.test(B.gate))) throw new Error(`gameworld: ${at}.building.gate is '#rrggbb': the colour of the veil its fights seal their doorways with`);

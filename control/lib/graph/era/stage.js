@@ -906,6 +906,60 @@ export function buildStageGeometry(plan) {
       panel(out, o, alongY ? A : B, alongY ? la : lb, alongY ? B : A, alongY ? lb : la, [0, 0, 1], { ...sf, uvOf: (p) => [p[0] / sf.scale, p[1] / sf.scale] }, base.cell);
     }
   };
+  // A FLOOR'S INLAYS (a room's designed floor, its plot's `floor`): laid a few millimetres over the floor, flat, so the
+  // floor stays one clear plane to fight on. A MEDALLION at the room's middle (where its fight stands): an outer band of
+  // the darker course, spokes of the floor's own stone alternating worn and dark between it and an inner band, a dark
+  // heart; LEDGER STONES set in the fields either side of the walk, dark slabs in a lighter frame, the room's dead
+  const floorDesign = (r, ri, RF) => {
+    const F = RF === true ? {} : RF, base = surf('floor'), trimS = surf('trim'), sc = ft.scale ?? 2, N = [0, 0, 1];
+    const tile = (v) => (ft.family ? `${ft.family}-${VARIANTS[((v % 4) + 4) % 4]}` : base.key);
+    // (each layer a little over the one under it: the courses, then the walk, then the medallion, then the stones)
+    const put = (corners, key, tint, z = 0.006, scale = sc) => out.push({ corners: corners.map((c) => P([c[0], c[1], z])), normal: N, outNormal: N, texture: key, textureLit: true, uv: corners.map((c) => [r5(c[0] / scale), r5(c[1] / scale)]), tint, group: 'stage:floor' });
+    const rect = (x0, y0, x1, y1, key, tint, z, scale) => { if (x1 - x0 > 1e-6 && y1 - y0 > 1e-6) put([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], key, tint, z, scale); };
+    const tone = (tint, k) => tint.map((v) => Math.round(Math.min(1, v * k) * 1e5) / 1e5);
+    const ftint = base.tint, ttint = trimS.tint || base.tint;
+    // (its walk runs from its way in to the wall facing it, where a great window stands: across the room when the way in
+    // is in a long wall; with no way in, down its long axis)
+    const inn = plan.links.find((Lk) => Lk.to === r.id), fx0 = r.x0 + B, fx1 = r.x1 - B, fy0 = r.y0 + B, fy1 = r.y1 - B;
+    const alongY = inn ? inn.wall === '-y' || inn.wall === '+y' : r.y1 - r.y0 >= r.x1 - r.x0;
+    // (the COURSE round its walls: a dark band of the trim's stone, laid along each wall; nobody walks there)
+    const bw = Math.min(F.border ?? 1.6, (fx1 - fx0) / 4, (fy1 - fy0) / 4), course = tone(ttint, 0.62);
+    rect(fx0, fy0, fx1, fy0 + bw, trimS.key, course, 0.004); rect(fx0, fy1 - bw, fx1, fy1, trimS.key, course, 0.004);
+    rect(fx0, fy0 + bw, fx0 + bw, fy1 - bw, trimS.key, course, 0.004); rect(fx1 - bw, fy0 + bw, fx1, fy1 - bw, trimS.key, course, 0.004);
+    // (the WALK: a runner of the trim's stone down the room's long axis, from its way in to its far wall, worn pale, edged
+    // either side with a dark line)
+    // (the walk laid in the floor's own stone in larger slabs, worn paler; its edging the trim's, dark)
+    const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, ww = (F.walk ?? 4) / 2, edge = 0.16, walkT = tone(ftint, 1.06), line = tone(ttint, 0.45), wk = tile(ri + 7);
+    if (alongY) { rect(cx - ww, fy0, cx + ww, fy1, wk, walkT, 0.005, sc * 1.3); rect(cx - ww - edge, fy0, cx - ww, fy1, trimS.key, line, 0.005); rect(cx + ww, fy0, cx + ww + edge, fy1, trimS.key, line, 0.005); }
+    else { rect(fx0, cy - ww, fx1, cy + ww, wk, walkT, 0.005, sc * 1.3); rect(fx0, cy - ww - edge, fx1, cy - ww, trimS.key, line, 0.005); rect(fx0, cy + ww, fx1, cy + ww + edge, trimS.key, line, 0.005); }
+    const M = F.medallion === undefined ? { r: Math.min(6, (Math.min(r.x1 - r.x0, r.y1 - r.y0) - 4) / 2) } : F.medallion;
+    if (M && M.r >= 2) {
+      const R = M.r, n = 48, sp = M.spokes ?? 12, at = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)], zm = 0.007;
+      const ring = (r0, r1, tint) => { for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([at(r0, a0), at(r1, a0), at(r1, a1), at(r0, a1)], trimS.key, tint, zm); } };
+      const rIn = R * 0.4, band = Math.max(0.35, R * 0.085), pale = tone(ttint, 1.25), darkS = tone(ftint, 0.55), paleS = tone(ttint, 1.05);
+      // (an outer band pale, a dark line inside it; the spokes alternate the trim's pale stone and the floor's dark; an
+      // inner band pale; a dark heart)
+      ring(R - band, R, pale); ring(R - band - edge, R - band, line);
+      for (let k = 0; k < sp; k++) {
+        const a0 = (2 * Math.PI * k) / sp, a1 = (2 * Math.PI * (k + 1)) / sp, m = Math.max(2, Math.round(n / sp));
+        for (let j = 0; j < m; j++) { const b0 = a0 + ((a1 - a0) * j) / m, b1 = a0 + ((a1 - a0) * (j + 1)) / m; put([at(rIn, b0), at(R - band - edge, b0), at(R - band - edge, b1), at(rIn, b1)], k % 2 ? tile(ri + k) : trimS.key, k % 2 ? darkS : paleS, zm); }
+      }
+      ring(rIn - band, rIn, pale);
+      for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([[cx, cy], at(rIn - band, a0), at(rIn - band, a1), [cx, cy]], tile(ri + 5), tone(ftint, 0.4), zm); }
+    }
+    // (the LEDGER STONES: the room's dead, set in the fields either side of the walk, beyond the medallion, in two rows
+    // across the walk's line; as many as fit before the course, at most its count)
+    const L = F.ledgers ?? 4, Rm = M && M.r ? M.r : 0, sw = 1.3, sl = 2.5, fw = 0.14;
+    // (P across the walk, W along it; the stones lie along the walk, their long side with it)
+    const Pmax = (alongY ? fx1 - fx0 : fy1 - fy0) / 2 - bw - sw / 2 - 0.5, Wrow = Math.min(3.6, (alongY ? fy1 - fy0 : fx1 - fx0) / 2 - bw - sl / 2 - 0.5);
+    const slots = [];
+    for (let j = 0; slots.length < L; j++) { const P0 = Math.max(Rm, ww) + 1.6 + sw / 2 + j * (sw + 1.4); if (P0 > Pmax) break; for (const sp of [-1, 1]) for (const sw2 of [-1, 1]) if (slots.length < L) slots.push([sp * P0, sw2 * Wrow]); }
+    slots.forEach(([Pq, Wq], k) => {
+      const c = alongY ? [cx + Pq, cy + Wq] : [cx + Wq, cy + Pq], hx = (alongY ? sw : sl) / 2, hy = (alongY ? sl : sw) / 2;
+      rect(c[0] - hx, c[1] - hy, c[0] + hx, c[1] + hy, trimS.key, tone(ttint, 1.15), 0.008);
+      rect(c[0] - hx + fw, c[1] - hy + fw, c[0] + hx - fw, c[1] + hy - fw, tile(ri + k), tone(ftint, 0.42), 0.009);
+    });
+  };
   // A FLOOR LAID BY A PLAN (a kit's `floorPlan`, era/laws.js 'floor-is-laid'): a room's floor is not one field of tile
   // but parts, each laid for what it is. A BORDER course runs round the room along its walls (its slabs' long side
   // along the wall, a tone darker: nobody walks there); the WALK runs down the room's long axis (larger slabs laid
@@ -913,9 +967,9 @@ export function buildStageGeometry(plan) {
   // lines, and along the room they keep a wall's rhythm (era/wall-rhythm.js): the second kind of bay is the first
   // with its slabs turned a quarter, the same stone laid the other way. A recipe's `rhythm: 'same'` lays every bay
   // alike. Every part's shade has a cause (era/floor-shades.js)
-  const planRect = (r, ri, X0, Y0, X1, Y1) => {
-    const FP = kit.floorPlan, base = surf('floor'), sc = ft.scale ?? 2, alongY = r.y1 - r.y0 >= r.x1 - r.x0;
-    const shaded = (cause, v) => ({ ...base, key: `${ft.family}-${VARIANTS[((v % 4) + 4) % 4]}`, tint: shadeTint(base.tint, cause) });
+  const planRect = (r, ri, X0, Y0, X1, Y1, FP = kit.floorPlan) => {
+    const base = surf('floor'), sc = ft.scale ?? 2, alongY = r.y1 - r.y0 >= r.x1 - r.x0;
+    const shaded = (cause, v) => ({ ...base, key: ft.family ? `${ft.family}-${VARIANTS[((v % 4) + 4) % 4]}` : base.key, tint: shadeTint(base.tint, cause) });
     // (the floor's own edge is the junction band's, off the wall: the border is measured from there)
     const fx0 = r.x0 + B, fx1 = r.x1 - B, fy0 = r.y0 + B, fy1 = r.y1 - B;
     // THE PARTS LAID OVER THE REST, each a rectangle the rest is cut round: a THRESHOLD inside each doorway (the feet
@@ -960,7 +1014,12 @@ export function buildStageGeometry(plan) {
       if (alongY) put(side ? c + ww : ix0, l0, side ? ix1 : c - ww, l1, S, sc, turned); else put(l0, side ? c + ww : iy0, l1, side ? iy1 : c - ww, S, sc, turned);
     }
   };
+  // A ROOM'S FLOOR DESIGNED (its plot's `floor`, floorDesign below): laid by the floor plan's parts whatever its kit says,
+  // a course round its walls, its walk from its way in to its far wall, a threshold at each doorway
+  const roomFloor = (r) => (plan.plot && plan.plot[r.id] && plan.plot[r.id].floor) || null;
+  const designPlan = (RF) => { const F = RF === true ? {} : RF; return { border: { w: F.border ?? 1.6, shade: 'unwalked' }, walk: { w: F.walk ?? 4, scale: 1.5, shade: 'worn' }, threshold: { margin: 0.6, depth: 1.8, scale: 1.4, shade: 'worn' }, fields: { relaid: 0.12, damp: 0.12 } }; };
   const floorRect = (r, ri, X0, Y0, X1, Y1) => {
+    if (roomFloor(r) && !Fd?.runner) return planRect(r, ri, X0, Y0, X1, Y1, designPlan(roomFloor(r)));
     if (kit.floorPlan && !Fd?.runner) return planRect(r, ri, X0, Y0, X1, Y1);
     if (Fd && Fd.runner) return zonedRect(r, X0, Y0, X1, Y1);
     if (Fd) { const base = surf('floor'), sf = { ...base, key: Fd.field.key, scale: Fd.field.scale }; return panel(out, [X0, Y0, 0], [1, 0, 0], X1 - X0, [0, 1, 0], Y1 - Y0, [0, 0, 1], { ...sf, uvOf: (p) => [p[0] / sf.scale, p[1] / sf.scale] }, base.cell); }
@@ -1040,6 +1099,7 @@ export function buildStageGeometry(plan) {
     // the floor field stops at the junction band (or runs to the edge on an open side)
     const inset = (side) => (r.open.includes(side) ? 0 : B);
     floorRect(r, ri, r.x0 + inset('-x'), r.y0 + inset('-y'), r.x1 - inset('+x'), r.y1 - inset('+y'));
+    if (roomFloor(r)) floorDesign(r, ri, roomFloor(r));
     const nave = kit.shell === 'nave';
     if (plaza) {
       // open to the sky: no ceiling; each closed side is a row of house fronts over a raised pavement step
@@ -1275,10 +1335,26 @@ function nearestWallNormal(plan, [x, y]) {
 /** Resolve the recipe's lights: 'auto' seats a torch on the kit's seats; an array is taken as authored. */
 export const PLOT_KEYS = { torches: [0, 12, true], fill: [0, 3], key: [0, 6], lead: [0, 4], vary: [0, 1], cold: [0, 4] };
 function readPlot(v) {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('stage: plot is { <room id>: { torches?, fill?, key?, lead?, vary?, cold?, window? } }');
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('stage: plot is { <room id>: { torches?, fill?, key?, lead?, vary?, cold?, window?, floor?, walls? } }');
   for (const [id, R] of Object.entries(v)) {
     if (!R || typeof R !== 'object' || Array.isArray(R)) throw new Error(`stage: plot.${id} is { torches?, fill?, key?, lead?, vary?, cold? }`);
     for (const [k, x] of Object.entries(R)) {
+      // (its WALLS dressed, `walls: { banners: { cloth?, trim?, gold?, device?: 'crescent' | 'none' } }`: banners hung in its
+      // bays in place of a crypt's niches: era/crypt.js wallBanner)
+      if (k === 'walls') {
+        const hex = (v) => v === undefined || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)), Bn = x && x.banners;
+        if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((q) => q !== 'banners') || !(Bn === true || (Bn && typeof Bn === 'object' && hex(Bn.cloth) && hex(Bn.trim) && hex(Bn.gold) && (Bn.device === undefined || ['crescent', 'none'].includes(Bn.device)) && Object.keys(Bn).every((q) => ['cloth', 'trim', 'gold', 'device'].includes(q)))))
+          throw new Error(`stage: plot.${id}.walls is { banners: true | { cloth?, trim?, gold?: '#rrggbb', device?: 'crescent' | 'none' } }: banners hung in its bays in place of niches`);
+        continue;
+      }
+      // (a FLOOR DESIGNED, `floor`: the room's floor laid in parts, a medallion inlaid and ledger stones set: floorDesign)
+      if (k === 'floor') {
+        const F = x === true ? {} : x, num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
+        const M = F && F.medallion;
+        if (!F || typeof F !== 'object' || Array.isArray(F) || !num(F.border, 0.6, 4) || !num(F.walk, 1, 8) || !(F.ledgers === undefined || (Number.isInteger(F.ledgers) && F.ledgers >= 0 && F.ledgers <= 12)) || (M !== undefined && !(M && typeof M === 'object' && num(M.r, 2, 10) && (M.spokes === undefined || (Number.isInteger(M.spokes) && M.spokes >= 4 && M.spokes <= 24))))
+          || Object.keys(F).some((q) => !['border', 'walk', 'medallion', 'ledgers'].includes(q))) throw new Error(`stage: plot.${id}.floor is true or { border?: 0.6–4, walk?: 1–8 (metres), medallion?: { r: 2–10, spokes?: 4–24 }, ledgers?: 0–12 }: its floor laid as designed`);
+        continue;
+      }
       // (a GREAT WINDOW, `window`: the far wall's window made large, its light the room's backdrop: plotWindows)
       if (k === 'window') {
         const W = x, num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;

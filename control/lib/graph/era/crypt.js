@@ -192,6 +192,46 @@ export function accentWall(plan, pilasters, tombAt) {
 
 /** The repeating element: a burial niche (a loculus) centred in every bare bay, the same on every wall, in tiers where
  *  the wall is tall; a niche holds an urn now and then. The accent wall carries none: it breaks the repeat. */
+/** A WALL HUNG WITH BANNERS (a room's plot `walls: { banners }`, in place of its niches): in a bay, a cloth hung from a
+ *  crossbar under the string course, its hem cut in a swallowtail, a pale trim down its sides, a device on it (the
+ *  crescent, a Praetor's sign; or none). Flat cloth stood a hand off the wall, seen from both sides. */
+export function wallBanner(out, F, um, span, zTop, zFloor, Bn, cloth0 = null) {
+  const bw = Math.min(1.7, span * 0.5), zT = zTop, bl = Math.min(6.5, Math.max(2, zT - zFloor - 1.6)), tail = Math.min(1, bl * 0.16), zB = zT - bl;
+  const off = 0.14, cloth = hexRgb(Bn.cloth ?? '#3a2248').map(r5), trim = hexRgb(Bn.trim ?? '#c9a64a').map(r5), dev = hexRgb(Bn.device === 'none' ? '#000000' : Bn.gold ?? '#d9b44a').map(r5);
+  // (drawn as the room's other surfaces are, a tile under a tint: the form page lights a textured face as it lights its
+  // walls; the cloth a fine weave, the trim's stone at a small scale, tinted the banner's colours)
+  const tex = cloth0 && cloth0.key, sc = 0.5;
+  // (the gold, the device and the trim, catching what light there is: a faint glow of their own, as gilt thread does
+  // in a dark hall; the cloth lit as the wall it hangs on)
+  const N = F.N.map(r5), face = (pts, tint, group, d = off) => out.push({ corners: pts.map(([u, z]) => P(at(F, u, d, z))), normal: N, outNormal: N, tint, group, doubleSided: true,
+    ...(tex ? { texture: tex, textureLit: true, uv: pts.map(([u, z]) => [r5(u / sc), r5(z / sc)]) } : {}),
+    ...(group !== 'stage:banner' ? { emissive: tint, emissiveStrength: group === 'stage:banner-device' ? 0.4 : 0.16 } : {}) });
+  const u0 = um - bw / 2, u1 = um + bw / 2;
+  // (the crossbar, dark iron, a little wider than the cloth, its finials knobbed)
+  const iron = { key: null, scale: 1, tint: [0.12, 0.11, 0.1], group: 'stage:motif' };
+  wallBox(out, F, u0 - 0.22, u1 + 0.22, zT, zT + 0.07, off + 0.06, iron, 0.5);
+  wallBox(out, F, u0 - 0.3, u0 - 0.2, zT - 0.04, zT + 0.11, off + 0.08, iron, 0.5); wallBox(out, F, u1 + 0.2, u1 + 0.3, zT - 0.04, zT + 0.11, off + 0.08, iron, 0.5);
+  // (the cloth to the hem, the swallowtail's two points below it)
+  face([[u0, zB + tail], [u1, zB + tail], [u1, zT], [u0, zT]], cloth, 'stage:banner');
+  face([[u0, zB], [um, zB + tail], [u0, zB + tail]], cloth, 'stage:banner'); face([[um, zB + tail], [u1, zB], [u1, zB + tail]], cloth, 'stage:banner');
+  // (its trim: down its sides and under the bar)
+  const t = Math.min(0.1, bw * 0.07);
+  face([[u0, zB + 0.02], [u0 + t, zB + 0.06], [u0 + t, zT], [u0, zT]], trim, 'stage:banner-trim', off + 0.008);
+  face([[u1 - t, zB + 0.06], [u1, zB + 0.02], [u1, zT], [u1 - t, zT]], trim, 'stage:banner-trim', off + 0.008);
+  face([[u0, zT - 0.22], [u1, zT - 0.22], [u1, zT - 0.12], [u0, zT - 0.12]], trim, 'stage:banner-trim', off + 0.008);
+  // (the device: a crescent, its horns to one side, and its dot; or none)
+  if (Bn.device !== 'none') {
+    const R = bw * 0.27, th = R * 0.36, cz = zT - Math.min(bl * 0.38, 2.2), n = 18, a0 = 0.65, a1 = 2 * Math.PI - 0.65;
+    for (let k = 0; k < n; k++) {
+      const b0 = a0 + ((a1 - a0) * k) / n, b1 = a0 + ((a1 - a0) * (k + 1)) / n, w = (b) => th * (0.35 + 0.65 * Math.sin(((b - a0) / (a1 - a0)) * Math.PI));
+      const pt = (b, rr) => [um - Math.cos(b) * rr, cz + Math.sin(b) * rr];
+      face([pt(b0, R - w(b0) / 2), pt(b0, R + w(b0) / 2), pt(b1, R + w(b1) / 2), pt(b1, R - w(b1) / 2)], dev, 'stage:banner-device', off + 0.016);
+    }
+    const dr = R * 0.22, m = 10;
+    for (let k = 0; k < m; k++) { const b0 = (2 * Math.PI * k) / m, b1 = (2 * Math.PI * (k + 1)) / m; face([[um, cz], [um + dr * Math.cos(b0), cz + dr * Math.sin(b0)], [um + dr * Math.cos(b1), cz + dr * Math.sin(b1)]], dev, 'stage:banner-device', off + 0.016); }
+  }
+}
+
 export function cryptNiches(plan, pilasters, accent, anchors = null, holes = null) {
   const N = plan.kit.dress.niches, pw = plan.kit.pilaster.w, out = [];
   const trimT = plan.kit.tiles.trim, trim = { key: trimT.family ? `${trimT.family}-a` : trimT.key, scale: trimT.scale, tint: plan.kit.tint.trim, group: 'stage:motif' };
@@ -232,6 +272,17 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
           wallBox(out, w.F, au1, au1 + Ar.frame, zj, zt, Ar.out, trim, 0.5, true);
           if (!lesser) wallBox(out, w.F, au0 - Ar.frame - 0.06, au1 + Ar.frame + 0.06, zj - 0.1, zj, Ar.out + 0.03, trim, 0.5, true);   // the impost it springs from
         }
+      }
+      // (a room hung with BANNERS, its plot's `walls`: a banner in each full bay of its rhythm, a lesser bay bare; no
+      // niche, no sealed slot: a room that is not a crypt)
+      const RP = plan.plot && plan.plot[w.room], RW = RP && RP.walls;
+      if (RW) {
+        // (a great window's bay kept bare: the window is the room's backdrop, nothing hangs before it)
+        const GW = RP.window, inn = GW && plan.links.find((Lk) => Lk.to === w.room), Nw = inn && { '+x': [-1, 0], '-x': [1, 0], '+y': [0, -1], '-y': [0, 1] }[inn.wall];
+        const rr = GW && plan.rooms.find((q) => q.id === w.room), onFar = Nw && Math.abs(w.F.N[0] - Nw[0]) < 1e-6 && Math.abs(w.F.N[1] - Nw[1]) < 1e-6;
+        const p0 = at(w.F, um, 0, 0), before = onFar && rr && Math.abs((Nw[1] !== 0 ? p0[0] - (rr.x0 + rr.x1) / 2 : p0[1] - (rr.y0 + rr.y1) / 2)) < GW.w / 2 + (u1 - u0) / 2;
+        if (RW.banners && !lesser && !before) wallBanner(out, w.F, um, u1 - u0, Math.min(zs - 0.3, a.top - 1.2), plan.kit.plinth.h, RW.banners, trim);
+        continue;
       }
       // (an upper register of SEALED slots, a kit's `storeys.loculi`: the lower wall's own slot, closed with a slab and
       // out of reach; a lesser bay has fewer)

@@ -2781,8 +2781,9 @@ export function buildingStage(B0) {
     ...(B.headroom !== undefined ? { headroom: B.headroom } : {}),
     // (its rooms' light designed, `plot`: era/stage.js)
     ...(B.plot !== undefined ? { plot: B.plot } : {}),
-    // (its air, `atmosphere`: era/stage.js)
+    // (its air, `atmosphere`, and its torches burning live, `fire`: era/stage.js, fire/fire.js)
     ...(B.atmosphere !== undefined ? { atmosphere: B.atmosphere } : {}),
+    ...(B.fire !== undefined ? { fire: B.fire } : {}),
     // (its own grade, over the world's on this level: gradeOf)
     ...(B.grade !== undefined ? { grade: readGrade(B.grade) } : {}),
   };

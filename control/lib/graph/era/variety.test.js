@@ -104,6 +104,27 @@ describe('variety: height and atmosphere', () => {
     expect(emitThreeWorld({ ...slit, inline: true })).not.toContain('shafts: a great window');
     expect(() => planStage({ ...CRYPT, plot: { [room]: { window: { w: 30, h: 4 } } } })).toThrow(/window is/);
   });
+  it('a plot room\'s designed floor: a course, a walk to the far wall, a medallion and ledger stones laid flat over it; absent, the floor as it was', () => {
+    const room = CRYPT.rooms.at(-1).id;
+    const plain = assembleStageScene(CRYPT), D = assembleStageScene({ ...CRYPT, plot: { [room]: { floor: { medallion: { r: 2.5, spokes: 8 }, ledgers: 4 } } } });
+    const inlay = (X) => X.faces.filter((f) => f.group === 'stage:floor' && f.corners.every((c) => c[2] > 0.003 && c[2] < 0.02));
+    expect(inlay(plain)).toHaveLength(0);
+    expect(inlay(D).length).toBeGreaterThan(8 * 2);
+    // (flat: every inlay a few millimetres over the floor, its normal up)
+    expect(inlay(D).every((f) => f.normal[2] === 1)).toBe(true);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { floor: { medallion: { r: 20 } } } } })).toThrow(/floor is/);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { floor: { tiles: 1 } } } })).toThrow(/floor is/);
+  });
+  it('a plot room\'s walls hung with banners in place of a crypt\'s niches; other rooms keep theirs; a bad word refused', () => {
+    const room = CRYPT.rooms.at(-1).id, plain = assembleStageScene(CRYPT), B = assembleStageScene({ ...CRYPT, plot: { [room]: { walls: { banners: { cloth: '#6e3f94', device: 'crescent' } } } } });
+    const of = (X, g) => X.faces.filter((f) => f.group === g);
+    expect(of(plain, 'stage:banner')).toHaveLength(0);
+    expect(of(B, 'stage:banner').length).toBeGreaterThan(0);
+    expect(of(B, 'stage:banner-device').length).toBeGreaterThan(0);
+    // (the room's niches gone, every other room's kept)
+    expect(of(B, 'stage:niche').length).toBeLessThan(of(plain, 'stage:niche').length);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { walls: { banners: { device: 'skull' } } } } })).toThrow(/walls is/);
+  });
   it('a fire source takes a pace: its puff slows with it', () => {
     const F = resolveFire({ sources: [{ kind: 'torch', at: [0, 0, 0], pace: 0.4 }] });
     expect(F.sources[0].pace).toBe(0.4);
