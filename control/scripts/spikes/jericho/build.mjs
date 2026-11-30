@@ -32,8 +32,10 @@ fs.mkdirSync(out, { recursive: true });
 for (const st of gameStages(W)) {
   if (only && st.level !== only) continue;
   const ref = `${W.id}-level-${st.level}-0`, L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}), ...(guardRefs ? { guardRefs } : {}) });
-  // (a level the geocube builds, a stealth level's site: in the seventh generation, its form render)
-  const { payload } = await resolveWorldScene({ ref, title: L.args.title, manifest: L.args.manifest }, { live: true, ...(L.args.manifest.kind === 'geocube' ? { era: 'gen-7' } : {}) });
+  // (a level the geocube builds, a stealth level's site, or a building its program builds: in the seventh generation, its
+  // form render, its rooms lit by their own lamps and its craft drawn as the shelf draws them)
+  const formEra = L.args.manifest.kind === 'geocube' || (L.args.manifest.kind === 'stage' && L.args.manifest.program);
+  const { payload } = await resolveWorldScene({ ref, title: L.args.title, manifest: L.args.manifest }, { live: true, ...(formEra ? { era: 'gen-7' } : {}) });
   const html = emitThreeWorld({ ...payload, wireframe: false, walk: true, spin: false, decollide: true, hud: false, inline: true });
   const file = path.join(out, `${st.level}.html`);
   fs.writeFileSync(file, html);
