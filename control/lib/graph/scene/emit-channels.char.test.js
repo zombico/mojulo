@@ -1,3 +1,7 @@
+// Re-pinned 2026-11-30 (the land remembered): every fixture that embeds the controllable runtime. landT probes the
+// ground at a metre grid's points and keeps each answer for half a second of the world (core.js). Checked: the pins were
+// green on the commit before, and core.js is the one runtime file the change touches (form-land.js's still stones move
+// no fixture: a page that is not still emits as it did).
 // Re-pinned 2026-11-29 (a storey is not land): every fixture that embeds the controllable runtime. A surface over a line
 // is land only where nothing stands under the line at its own height (core.js landT). Checked: the pins were green on
 // the merged tree before it, and core.js is the one file the change touches.
