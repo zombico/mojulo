@@ -69,13 +69,15 @@ td.ok{color:var(--ok)}td.bad{color:var(--bad)}
     <div class="ctl"><label>Drawing</label><div class="seg" id="mode"><button data-v="today">Today: a mesh a part</button><button data-v="instanced">Instanced</button></div></div>
     <div class="ctl"><label>Triangle budget</label><div class="seg" id="tier"><button data-v="today">Today</button><button data-v="proposed">Proposed</button><button data-v="rich">Rich ×2</button><button data-v="extreme">Extreme ×4</button></div>
       <div class="scroll"><table id="budget"></table></div></div>
+    <div class="ctl"><label>Scene</label><div class="seg" id="scene"><button data-v="battle">The battle</button><button data-v="parade">Parade: one of each, walking</button></div></div>
+    <div class="ctl"><label>Animation</label><div class="seg" id="anim"><button data-v="on">Walking</button><button data-v="off">Still</button></div><p class="note">Legs, knees, arms, wheels and hover, turned on the GPU: no draw calls added.</p></div>
     <div class="ctl"><label>Health bars</label><div class="seg" id="bars"><button data-v="all">All</button><button data-v="hurt">Hurt only</button><button data-v="off">Off</button></div></div>
     <div class="ctl"><label>Shots and hits</label><div class="seg" id="shots"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
     <div class="ctl"><label>Nearest-foe search</label><div class="seg" id="grid"><button data-v="grid">Spatial grid</button><button data-v="brute">Every unit (today)</button></div></div>
     <div class="ctl"><label>Resolution</label><div class="seg" id="dpr"><button data-v="1">1×</button><button data-v="device">Screen's own</button></div></div>
     <div class="ctl"><label>Camera</label><div class="seg" id="cam"><button data-v="sc2">StarCraft 2 view</button><button data-v="far">Zoomed out</button><button data-v="close">Close</button><button data-v="wide">Whole map</button></div><p class="note">Scroll to zoom, arrows or WASD to pan, drag the battle to move, click the minimap to jump.</p></div>
     <h2>Benchmark</h2>
-    <p class="note">Both drawing modes at 25, 50, 100 and 150 a side, 4 s each, at the budget chosen above. About 45 s.</p>
+    <p class="note">Both drawing modes at 25, 50, 100 and 150 a side, 4 s each, at the budget chosen above, the whole map in view (every unit on screen: the worst case). About 50 s.</p>
     <button class="go" id="bench">Run the benchmark</button>
     <div class="scroll"><table id="results"><thead><tr><th>Drawing</th><th>A side</th><th>fps</th><th>1% low</th><th>calls</th><th>tris</th></tr></thead><tbody><tr><td colspan="6" style="text-align:left;color:var(--dim)">Not run yet on this machine.</td></tr></tbody></table></div>
   </aside>
@@ -92,64 +94,144 @@ const TIERS = {
   rich: { infantry: 300, light: 600, heavy: 1000, flyer: 1000, show: 1600, building: 2000 },
   extreme: { infantry: 600, light: 1200, heavy: 2000, flyer: 2000, show: 3200, building: 4000 },
 };
-// the kinds: how many of an army (share), pace, reach, hp, blow, cooldown, size (m), height flown
+// the kinds: how many of an army (share), pace, reach, hp, blow, cooldown, size (m), height flown, stride (m a gait
+// cycle; a wheel's turn for a wheeled one), how much its body rises with each step, how it hovers
 const KINDS = {
-  infantry: { name: 'Infantry', share: 50, speed: 3.2, range: 9, hp: 40, dmg: 7, cd: 0.9, size: 1.0 },
-  light: { name: 'Light vehicle', share: 20, speed: 6.0, range: 11, hp: 90, dmg: 10, cd: 0.8, size: 1.7 },
-  heavy: { name: 'Heavy', share: 15, speed: 2.4, range: 15, hp: 260, dmg: 28, cd: 2.0, size: 2.4 },
-  flyer: { name: 'Flyer', share: 10, speed: 7.5, range: 11, hp: 80, dmg: 9, cd: 0.6, size: 2.0, alt: 7 },
-  show: { name: 'Showpiece', share: 5, speed: 1.8, range: 19, hp: 700, dmg: 45, cd: 2.5, size: 3.8 },
+  infantry: { name: 'Infantry', share: 50, speed: 3.2, range: 9, hp: 40, dmg: 7, cd: 0.9, size: 1.0, stride: 1.4, bob: 0.05 },
+  light: { name: 'Light vehicle', share: 20, speed: 6.0, range: 11, hp: 90, dmg: 10, cd: 0.8, size: 1.7, stride: 1.7, bob: 0.02 },
+  heavy: { name: 'Assault mech', share: 15, speed: 2.6, range: 15, hp: 260, dmg: 28, cd: 2.0, size: 2.6, stride: 3.2, bob: 0.14 },
+  flyer: { name: 'Flyer', share: 10, speed: 7.5, range: 11, hp: 80, dmg: 9, cd: 0.6, size: 2.0, alt: 7, stride: 6, hover: 0.35 },
+  show: { name: 'Quad walker', share: 5, speed: 1.8, range: 19, hp: 700, dmg: 45, cd: 2.5, size: 3.8, stride: 4.6, bob: 0.1 },
 };
 const KIND_IDS = Object.keys(KINDS), SIDES = ['earth', 'mars'], TEAM = { earth: 0x4ea3ff, mars: 0xff6a3d };
 const MAPX = 80, MAPZ = 46, STEP = 0.1, CELL = 8, SIGHT = 30;
-const S = { n: 100, mode: 'instanced', tier: 'proposed', bars: 'hurt', shots: 'on', grid: 'grid', dpr: '1', cam: 'sc2' };
+const S = { n: 100, mode: 'instanced', tier: 'proposed', bars: 'hurt', shots: 'on', grid: 'grid', dpr: '1', cam: 'sc2', anim: 'on', scene: 'battle' };
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-// ── shapes: each kind built of parts, the budget shared across them by weight ─────────────────────────────────────
-// part: [primitive, weight, size [x, y, z], position, rotation, shade]
+// ── shapes: each kind built of parts, the budget shared across them by weight; a part may hang on JOINTS ──────────
+// part: { p: primitive, w: weight, s: size, at: position, rot: rotation, c: shade, A?: joint, B?: joint, bob?: 1 }
+// a joint: [pivot, amp, offset, mode]: mode 1 swings (amp × sin(phase + offset)), 2 flexes one way (a knee), 3 spins
+// (a wheel: amp × phase); A is the hip or the axle, B a knee under it (B turns first, then A carries it); bob: the
+// part rises and falls with each step (a body; never a foot). Every joint turns about z: forward is +x, up +y.
+const PI = Math.PI;
+const leg = (x, z, hipY, kneeY, footY, r, off, amps, tri) => [
+  { p: 'cyl', w: tri, s: [r, hipY - kneeY, r], at: [x, (hipY + kneeY) / 2, z], c: 0.55, A: [[x, hipY, z], amps[0], off, 1] },
+  { p: 'cyl', w: tri, s: [r * 0.85, kneeY - footY, r * 0.85], at: [x, (kneeY + footY) / 2, z], c: 0.45, A: [[x, hipY, z], amps[0], off, 1], B: [[x, kneeY, z], amps[1], off - 1.3, 2] },
+];
 const FORMS = {
-  infantry: [['cyl', 2, [0.18, 0.8, 0.18], [0, 0.4, 0], [0, 0, 0], 0.7], ['box', 1, [0.42, 0.55, 0.3], [0, 1.05, 0], [0, 0, 0], 1], ['sph', 3, [0.17, 0.17, 0.17], [0, 1.5, 0], [0, 0, 0], 0.9], ['cyl', 1, [0.05, 0.8, 0.05], [0.28, 1.05, 0], [0, 0, 1.57], 0.35]],
-  light: [['box', 2, [1.6, 0.45, 0.9], [0, 0.55, 0], [0, 0, 0], 1], ['cyl', 2, [0.3, 0.2, 0.3], [0.55, 0.3, 0.5], [1.57, 0, 0], 0.3], ['cyl', 2, [0.3, 0.2, 0.3], [-0.55, 0.3, 0.5], [1.57, 0, 0], 0.3], ['cyl', 2, [0.3, 0.2, 0.3], [0.55, 0.3, -0.5], [1.57, 0, 0], 0.3], ['cyl', 2, [0.3, 0.2, 0.3], [-0.55, 0.3, -0.5], [1.57, 0, 0], 0.3], ['box', 1, [0.5, 0.3, 0.5], [-0.1, 0.95, 0], [0, 0, 0], 0.8], ['cyl', 1, [0.05, 0.7, 0.05], [0.4, 0.95, 0], [0, 0, 1.57], 0.4]],
-  heavy: [['box', 3, [2.2, 0.6, 1.3], [0, 0.65, 0], [0, 0, 0], 1], ['box', 2, [2.4, 0.5, 0.35], [0, 0.3, 0.72], [0, 0, 0], 0.35], ['box', 2, [2.4, 0.5, 0.35], [0, 0.3, -0.72], [0, 0, 0], 0.35], ['cyl', 3, [0.55, 0.45, 0.55], [-0.15, 1.2, 0], [0, 0, 0], 0.85], ['cyl', 1, [0.09, 1.6, 0.09], [0.85, 1.25, 0], [0, 0, 1.57], 0.45]],
-  flyer: [['cone', 3, [0.35, 2.2, 0.35], [0, 0, 0], [0, 0, -1.57], 1], ['box', 2, [0.7, 0.06, 2.4], [-0.2, 0, 0], [0, 0, 0], 0.8], ['box', 1, [0.4, 0.5, 0.05], [-0.9, 0.25, 0], [0, 0, 0], 0.7], ['cyl', 2, [0.14, 0.6, 0.14], [-0.6, -0.1, 0.5], [0, 0, 1.57], 0.4], ['cyl', 2, [0.14, 0.6, 0.14], [-0.6, -0.1, -0.5], [0, 0, 1.57], 0.4]],
-  show: [['sph', 4, [1.2, 0.8, 1.0], [0, 2.4, 0], [0, 0, 0], 1], ['cyl', 1, [0.16, 2.2, 0.16], [0.7, 1.1, 0.7], [0.3, 0, -0.3], 0.45], ['cyl', 1, [0.16, 2.2, 0.16], [-0.7, 1.1, 0.7], [0.3, 0, 0.3], 0.45], ['cyl', 1, [0.16, 2.2, 0.16], [0.7, 1.1, -0.7], [-0.3, 0, -0.3], 0.45], ['cyl', 1, [0.16, 2.2, 0.16], [-0.7, 1.1, -0.7], [-0.3, 0, 0.3], 0.45], ['cyl', 2, [0.14, 1.8, 0.14], [1.0, 2.5, 0.45], [0, 0, 1.57], 0.6], ['cyl', 2, [0.14, 1.8, 0.14], [1.0, 2.5, -0.45], [0, 0, 1.57], 0.6], ['box', 1, [0.6, 0.4, 0.6], [0.6, 3.1, 0], [0, 0, 0], 0.8]],
-  building: [['box', 3, [5, 2, 5], [0, 1, 0], [0, 0, 0], 0.75], ['cyl', 3, [1.4, 4, 1.4], [0.8, 4, 0.8], [0, 0, 0], 1], ['sph', 3, [1.3, 0.6, 1.3], [-1.2, 2.4, -1.2], [0, 0, 0], 0.9], ['cone', 1, [1.4, 1.6, 1.4], [0.8, 6.8, 0.8], [0, 0, 0], 0.6]],
+  infantry: [
+    ...leg(0, 0.11, 0.92, 0.48, 0.04, 0.085, 0, [0.55, -0.9], 1), ...leg(0, -0.11, 0.92, 0.48, 0.04, 0.085, PI, [0.55, -0.9], 1),
+    { p: 'box', w: 2, s: [0.26, 0.5, 0.38], at: [0, 1.18, 0], c: 1, bob: 1 },
+    { p: 'sph', w: 3, s: [0.13, 0.15, 0.13], at: [0, 1.57, 0], c: 0.9, bob: 1 },
+    { p: 'cyl', w: 1, s: [0.055, 0.5, 0.055], at: [0, 1.15, 0.25], c: 0.8, bob: 1, A: [[0, 1.4, 0.25], 0.45, PI, 1] },
+    { p: 'cyl', w: 1, s: [0.055, 0.5, 0.055], at: [0, 1.15, -0.25], c: 0.8, bob: 1, A: [[0, 1.4, -0.25], 0.45, 0, 1] },
+    { p: 'cyl', w: 1, s: [0.035, 0.75, 0.035], at: [0.3, 1.15, 0.13], rot: [0, 0, PI / 2], c: 0.3, bob: 1 },
+  ],
+  light: [
+    { p: 'box', w: 2, s: [1.5, 0.4, 0.85], at: [0, 0.5, 0], c: 1, bob: 1 },
+    ...[[0.5, 0.48], [-0.5, 0.48], [0.5, -0.48], [-0.5, -0.48]].map(([x, z]) => ({ p: 'cyl', w: 2, s: [0.27, 0.18, 0.27], at: [x, 0.27, z], rot: [PI / 2, 0, 0], c: 0.25, A: [[x, 0.27, z], -1, 0, 3] })),
+    { p: 'box', w: 1, s: [0.45, 0.28, 0.45], at: [-0.1, 0.85, 0], c: 0.8, bob: 1 },
+    { p: 'cyl', w: 1, s: [0.05, 0.65, 0.05], at: [0.35, 0.85, 0], rot: [0, 0, PI / 2], c: 0.4, bob: 1 },
+  ],
+  heavy: [
+    ...leg(0, 0.5, 2.25, 1.25, 0.12, 0.2, 0, [0.42, -0.85], 2), ...leg(0, -0.5, 2.25, 1.25, 0.12, 0.2, PI, [0.42, -0.85], 2),
+    { p: 'box', w: 1, s: [0.75, 0.16, 0.42], at: [0.12, 0.08, 0.5], c: 0.4, A: [[0, 2.25, 0.5], 0.42, 0, 1], B: [[0, 1.25, 0.5], -0.85, -1.3, 2] },
+    { p: 'box', w: 1, s: [0.75, 0.16, 0.42], at: [0.12, 0.08, -0.5], c: 0.4, A: [[0, 2.25, -0.5], 0.42, PI, 1], B: [[0, 1.25, -0.5], -0.85, PI - 1.3, 2] },
+    { p: 'box', w: 3, s: [1.3, 0.9, 1.4], at: [0, 2.65, 0], c: 1, bob: 1 },
+    { p: 'box', w: 1, s: [0.55, 0.38, 0.6], at: [0.5, 3.25, 0], c: 0.85, bob: 1 },
+    { p: 'cyl', w: 2, s: [0.15, 1.5, 0.15], at: [0.55, 2.5, 0.9], rot: [0, 0, PI / 2], c: 0.45, bob: 1 },
+    { p: 'cyl', w: 2, s: [0.15, 1.5, 0.15], at: [0.55, 2.5, -0.9], rot: [0, 0, PI / 2], c: 0.45, bob: 1 },
+    { p: 'box', w: 1, s: [0.55, 0.42, 0.4], at: [-0.15, 3.25, 0.6], c: 0.7, bob: 1 },
+    { p: 'box', w: 1, s: [0.55, 0.42, 0.4], at: [-0.15, 3.25, -0.6], c: 0.7, bob: 1 },
+  ],
+  flyer: [
+    { p: 'cone', w: 3, s: [0.32, 2.0, 0.32], at: [0, 0, 0], rot: [0, 0, -PI / 2], c: 1, bob: 1 },
+    { p: 'box', w: 2, s: [0.65, 0.06, 2.2], at: [-0.2, 0, 0], c: 0.8, bob: 1 },
+    { p: 'box', w: 1, s: [0.36, 0.45, 0.05], at: [-0.8, 0.22, 0], c: 0.7, bob: 1 },
+    { p: 'cyl', w: 2, s: [0.13, 0.55, 0.13], at: [-0.55, -0.1, 0.45], rot: [0, 0, PI / 2], c: 0.4, bob: 1 },
+    { p: 'cyl', w: 2, s: [0.13, 0.55, 0.13], at: [-0.55, -0.1, -0.45], rot: [0, 0, PI / 2], c: 0.4, bob: 1 },
+  ],
+  show: [
+    ...[[1, 1, 0], [-1, -1, 0], [1, -1, PI], [-1, 1, PI]].flatMap(([sx, sz, off]) => leg(sx * 0.85, sz * 1.05, 2.4, 1.45, 0.05, 0.17, off, [0.32, -0.6], 1)),
+    { p: 'sph', w: 4, s: [1.3, 0.75, 1.05], at: [0, 2.75, 0], c: 1, bob: 1 },
+    { p: 'cyl', w: 2, s: [0.14, 1.8, 0.14], at: [1.1, 2.85, 0.45], rot: [0, 0, PI / 2], c: 0.6, bob: 1 },
+    { p: 'cyl', w: 2, s: [0.14, 1.8, 0.14], at: [1.1, 2.85, -0.45], rot: [0, 0, PI / 2], c: 0.6, bob: 1 },
+    { p: 'box', w: 1, s: [0.6, 0.4, 0.6], at: [0.65, 3.45, 0], c: 0.8, bob: 1 },
+  ],
+  building: [
+    { p: 'box', w: 3, s: [5, 2, 5], at: [0, 1, 0], c: 0.75 }, { p: 'cyl', w: 3, s: [1.4, 4, 1.4], at: [0.8, 4, 0.8], c: 1 },
+    { p: 'sph', w: 3, s: [1.3, 0.6, 1.3], at: [-1.2, 2.4, -1.2], c: 0.9 }, { p: 'cone', w: 1, s: [1.4, 1.6, 1.4], at: [0.8, 6.8, 0.8], c: 0.6 },
+  ],
 };
-function part(p, budget) {
-  const [kind, , s] = p;
+const RIG = [['aPA', 3], ['aJA', 4], ['aPB', 3], ['aJB', 4], ['aBob', 1]];
+function part(P, budget) {
+  const s = P.s;
   let g;
-  if (kind === 'box') { const k = Math.max(1, Math.round(Math.sqrt(budget / 12))); g = new THREE.BoxGeometry(s[0], s[1], s[2], k, k, k); }
-  else if (kind === 'cyl') g = new THREE.CylinderGeometry(s[0], s[0], s[1], Math.max(3, Math.round(budget / 4)), 1);
-  else if (kind === 'cone') g = new THREE.ConeGeometry(s[0], s[1], Math.max(3, Math.round(budget / 2)), 1);
+  if (P.p === 'box') { const k = Math.max(1, Math.round(Math.sqrt(budget / 12))); g = new THREE.BoxGeometry(s[0], s[1], s[2], k, k, k); }
+  else if (P.p === 'cyl') g = new THREE.CylinderGeometry(s[0], s[0], s[1], Math.max(3, Math.round(budget / 4)), 1);
+  else if (P.p === 'cone') g = new THREE.ConeGeometry(s[0], s[1], Math.max(3, Math.round(budget / 2)), 1);
   else { const h = Math.max(3, Math.round(Math.sqrt(budget / 4))), w = Math.max(4, Math.round(budget / (2 * (h - 1)))); g = new THREE.SphereGeometry(1, w, h); g.scale(s[0], s[1], s[2]); }
   g = g.index ? g.toNonIndexed() : g;
-  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p[3]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...p[4])), new THREE.Vector3(1, 1, 1)));
-  const n = g.attributes.position.count, col = new Float32Array(n * 3).fill(p[5]);
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...P.at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(P.rot || [0, 0, 0]))), new THREE.Vector3(1, 1, 1)));
+  const n = g.attributes.position.count, fill = (len, v) => { const a = new Float32Array(n * len); for (let i = 0; i < n; i++) a.set(v, i * len); return a; };
+  g.setAttribute('color', new THREE.BufferAttribute(fill(3, [P.c, P.c, P.c]), 3));
+  const J = (j) => (j ? [j[0], [j[1], j[2], j[3], 0]] : [[0, 0, 0], [0, 0, 0, 0]]), [pa, ja] = J(P.A), [pb, jb] = J(P.B);
+  for (const [name, len, v] of [['aPA', 3, pa], ['aJA', 4, ja], ['aPB', 3, pb], ['aJB', 4, jb], ['aBob', 1, [P.bob ? 1 : 0]]]) g.setAttribute(name, new THREE.BufferAttribute(fill(len, v), len));
   g.deleteAttribute('uv');
   return g;
 }
 function merge(gs) {
   const n = gs.reduce((t, g) => t + g.attributes.position.count, 0), out = new THREE.BufferGeometry();
-  for (const a of ['position', 'normal', 'color']) { const arr = new Float32Array(n * 3); let o = 0; for (const g of gs) { arr.set(g.attributes[a].array, o); o += g.attributes[a].array.length; } out.setAttribute(a, new THREE.BufferAttribute(arr, 3)); }
+  for (const [a, len] of [['position', 3], ['normal', 3], ['color', 3], ...RIG]) { const arr = new Float32Array(n * len); let o = 0; for (const g of gs) { arr.set(g.attributes[a].array, o); o += g.attributes[a].array.length; } out.setAttribute(a, new THREE.BufferAttribute(arr, len)); }
   out.computeBoundingSphere();
   return out;
 }
 // a kind at a budget: its parts (the "today" mode draws them one mesh each) and their merge (the instanced mode)
 const SHAPES = {};
 function shapesFor(tier) {
-  const key = tier;
-  if (SHAPES[key]) return SHAPES[key];
+  if (SHAPES[tier]) return SHAPES[tier];
   const out = {};
   for (const k of [...KIND_IDS, 'building']) {
-    const F = FORMS[k], W = F.reduce((t, p) => t + p[1], 0), T = TIERS[tier][k];
-    const parts = F.map((p) => part(p, (T * p[1]) / W)), merged = merge(parts);
-    if (k !== 'building') { const sc = KINDS[k].size / (k === 'infantry' ? 1 : k === 'flyer' ? 2.2 : k === 'show' ? 3.2 : 2.2); for (const g of [...parts, merged]) g.scale(sc, sc, sc); }
-    out[k] = { parts, merged, tris: merged.attributes.position.count / 3 };
+    const F = FORMS[k], W = F.reduce((t, p) => t + p.w, 0), T = TIERS[tier][k];
+    const parts = F.map((p) => part(p, (T * p.w) / W));
+    out[k] = { parts, merged: merge(parts), tris: parts.reduce((t, g) => t + g.attributes.position.count / 3, 0) };
   }
-  return (SHAPES[key] = out);
+  return (SHAPES[tier] = out);
 }
+// ── the rig on the GPU: each vertex turned about its joints by the unit's gait (phase, how much it moves, its own
+// offset), so a walking army is still one draw a kind a side ───────────────────────────────────────────────────────
+const TIME = { value: 0 }, ANIM = { value: 1 };
+function rigMat(kind, opts = {}, gait = { value: new THREE.Vector3() }) {
+  const K = KINDS[kind] || {}, m = new THREE.MeshLambertMaterial({ vertexColors: true, ...opts });
+  m.userData.gait = gait;
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uTime: TIME, uAnim: ANIM, uGait: gait, uBob: { value: K.bob || 0 }, uHover: { value: K.hover || 0 } });
+    sh.vertexShader = `attribute vec3 aPA; attribute vec4 aJA; attribute vec3 aPB; attribute vec4 aJB; attribute float aBob;
+#ifdef USE_INSTANCING
+attribute vec3 aGait;
+#endif
+uniform vec3 uGait; uniform float uTime, uAnim, uBob, uHover;
+mat3 rZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0., -s, c, 0., 0., 0., 1.); }
+float jAng(vec4 j, vec3 g) { float m = j.z; if (m < 0.5) return 0.; if (m < 1.5) return j.x * g.y * sin(g.x + j.y); if (m < 2.5) return j.x * g.y * max(0., sin(g.x + j.y)); return j.x * g.x; }
+` + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+#ifdef USE_INSTANCING
+vec3 gG = aGait;
+#else
+vec3 gG = uGait;
+#endif
+float rA = jAng(aJA, gG) * uAnim, rB = jAng(aJB, gG) * uAnim;
+objectNormal = rZ(rA) * (rZ(rB) * objectNormal);`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+transformed = aPB + rZ(rB) * (transformed - aPB);
+transformed = aPA + rZ(rA) * (transformed - aPA);
+transformed.y += aBob * uAnim * (uBob * gG.y * abs(sin(gG.x)) + uHover * sin(uTime * 2.2 + gG.z * 6.283));`);
+  };
+  m.customProgramCacheKey = () => 'rig:' + kind;
+  return m;
+}
+const KMAT = Object.fromEntries([...KIND_IDS, 'building'].map((k) => [k, rigMat(k)]));
 
 // ── the scene: a rust plain, craters, two bases ──────────────────────────────────────────────────────────────────
 const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -181,6 +263,11 @@ function spawn(u, first) {
 }
 function buildArmies() {
   seed = 7; units = [];
+  // the parade: one of each kind a side, in two files walking east past the camera, nobody fighting
+  if (S.scene === 'parade') {
+    for (const side of SIDES) KIND_IDS.forEach((kind, i) => { const u = { side, kind, id: units.length, hp: KINDS[kind].hp, cd: 9, alive: true }; u.x = u.px = -20 + i * 9 + (side === 'mars' ? 4 : 0); u.z = u.pz = side === 'mars' ? -6 : 0; u.face = u.pface = 0; units.push(u); });
+    shots = []; hits = []; return;
+  }
   for (const side of SIDES) for (let i = 0; i < S.n; i++) {
     // the mix: each kind its share, laid round the list so every count keeps the proportions
     let k = 0, acc = 0; const r = ((i * 0.618034) % 1) * 100;
@@ -202,6 +289,10 @@ function nearest(u, R) {
 }
 function step() {
   const t0 = performance.now();
+  if (S.scene === 'parade') {
+    for (const u of units) { u.px = u.x; u.pz = u.z; u.pface = u.face; u.x += KINDS[u.kind].speed * 0.45 * STEP; if (u.x > 26) u.x = u.px = -26; }
+    view.fx = 0; view.fz = 0; simMs = 0; return;
+  }
   if (S.grid === 'grid') { buckets = new Map(); for (const u of units) if (u.alive) { const c = cellOf(u.x, u.z); let L = buckets.get(c); if (!L) buckets.set(c, (L = [])); L.push(u); } }
   for (const u of units) {
     const K = KINDS[u.kind];
@@ -234,7 +325,6 @@ function land(s) {
 // ── drawing ─────────────────────────────────────────────────────────────────────────────────────────────────────
 let layer = new THREE.Group(); scene.add(layer);
 let inst = null, naive = null, barsI = null;
-const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const tracer = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: 0xfff1a8 }), 4000);
 const flash = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.7, depthWrite: false }), 2000);
 for (const m of [tracer, flash]) { m.frustumCulled = false; m.count = 0; scene.add(m); }
@@ -242,7 +332,7 @@ const bgMat = new THREE.MeshBasicMaterial({ color: 0x111111, depthTest: false, t
 const fgMat = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 1 });
 const barGeo = new THREE.PlaneGeometry(0.8, 0.1);
 function rebuild() {
-  scene.remove(layer); layer.traverse((o) => { if (o.material && o.material !== mat && o.material !== bgMat && o.material !== fgMat) o.material.dispose(); });
+  scene.remove(layer); layer.traverse((o) => { if (o.material && !Object.values(KMAT).includes(o.material) && o.material !== bgMat && o.material !== fgMat) o.material.dispose(); if (o.isInstancedMesh && o.geometry.attributes.aGait) o.geometry.dispose(); });
   layer = new THREE.Group(); scene.add(layer); inst = null; naive = null; barsI = null;
   buildArmies();
   const SH = shapesFor(S.tier);
@@ -252,11 +342,14 @@ function rebuild() {
   if (S.mode === 'instanced') {
     inst = {};
     for (const side of SIDES) for (const k of KIND_IDS) {
-      const cap = Math.max(1, units.filter((u) => u.side === side && u.kind === k).length), m = new THREE.InstancedMesh(SH[k].merged, mat, cap);
+      // (each batch its own copy of the shape, for its own gait buffer: phase, how much it moves, its offset)
+      const cap = Math.max(1, units.filter((u) => u.side === side && u.kind === k).length), geo = SH[k].merged.clone();
+      geo.setAttribute('aGait', new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3));
+      const m = new THREE.InstancedMesh(geo, KMAT[k], cap);
       m.frustumCulled = false; for (let i = 0; i < cap; i++) m.setColorAt(i, new THREE.Color(TEAM[side])); inst[side + k] = m; layer.add(m);
     }
     for (const side of SIDES) {
-      const B = buildings.filter((b) => b.side === side), m = new THREE.InstancedMesh(SH.building.merged, mat, B.length), o = new THREE.Object3D();
+      const B = buildings.filter((b) => b.side === side), m = new THREE.InstancedMesh(SH.building.merged, KMAT.building, B.length), o = new THREE.Object3D();
       B.forEach((b, i) => { o.position.set(b.x, 0, b.z); o.rotation.y = side === 'earth' ? 0 : Math.PI; o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, new THREE.Color(TEAM[side]).lerp(new THREE.Color(0xdddddd), 0.5)); });
       layer.add(m);
     }
@@ -267,43 +360,50 @@ function rebuild() {
   } else {
     // today: each part its own mesh and its own material, two sprites for the health bar (the RTS page's way)
     naive = units.map((u) => {
-      const g = new THREE.Group(), body = new THREE.Group();
-      for (const p of SH[u.kind].parts) body.add(new THREE.Mesh(p, new THREE.MeshLambertMaterial({ vertexColors: true, color: TEAM[u.side] })));
+      const g = new THREE.Group(), body = new THREE.Group(), gait = { value: new THREE.Vector3() };
+      for (const p of SH[u.kind].parts) body.add(new THREE.Mesh(p, rigMat(u.kind, { color: TEAM[u.side] }, gait)));
       const bg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x111111, transparent: true, opacity: 0.8, depthTest: false })), fg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x6bff8a, depthTest: false }));
       for (const s of [bg, fg]) { s.scale.set(KINDS[u.kind].size * 0.8, 0.1, 1); s.renderOrder = s === bg ? 5 : 6; g.add(s); }
       g.add(body); layer.add(g);
-      return { g, body, bg, fg };
+      return { g, body, bg, fg, gait };
     });
-    for (const b of buildings) { const g = new THREE.Group(); for (const p of SH.building.parts) g.add(new THREE.Mesh(p, new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(TEAM[b.side]).lerp(new THREE.Color(0xdddddd), 0.5) }))); g.position.set(b.x, 0, b.z); layer.add(g); }
+    for (const b of buildings) { const g = new THREE.Group(); for (const p of SH.building.parts) g.add(new THREE.Mesh(p, rigMat('building', { color: new THREE.Color(TEAM[b.side]).lerp(new THREE.Color(0xdddddd), 0.5) }))); g.position.set(b.x, 0, b.z); layer.add(g); }
   }
   drawBudget();
 }
-const o3 = new THREE.Object3D(), tmpC = new THREE.Color(), M4 = new THREE.Matrix4(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), RIGHT = new THREE.Vector3();
+const FR = new THREE.Frustum(), SPH = new THREE.Sphere(), o3 = new THREE.Object3D(), tmpC = new THREE.Color(), M4 = new THREE.Matrix4(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), RIGHT = new THREE.Vector3();
 const hpColour = (k) => (k > 0.5 ? 0x6bff8a : k > 0.25 ? 0xffd23d : 0xff6b5a);
 function draw(a, dt) {
   const counts = {};
   RIGHT.set(1, 0, 0).applyQuaternion(camera.quaternion);
+  camera.updateMatrixWorld(); FR.setFromProjectionMatrix(M4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   for (const u of units) {
     const K = KINDS[u.kind], x = u.px + (u.x - u.px) * a, z = u.pz + (u.z - u.pz) * a, f = u.pface + (((u.face - u.pface + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * a, y = K.alt || 0;
+    // the gait: how far it has walked (its phase), whether it is walking (eased, so it settles when it stops to shoot)
+    const moving = u.alive && (u.x !== u.px || u.z !== u.pz);
+    u.mv = (u.mv || 0) + ((moving ? 1 : 0) - (u.mv || 0)) * Math.min(1, dt * 6);
+    if (moving) u.walk = (u.walk || 0) + K.speed * dt;
+    const ph = ((u.walk || 0) * 2 * PI) / K.stride, sd = (u.id * 0.6180339) % 1;
     const k = u.hp / K.hp, showBar = u.alive && (S.bars === 'all' || (S.bars === 'hurt' && k < 0.999)), top = y + K.size * 1.25 + 0.4;
     if (inst) {
       const m = inst[u.side + u.kind], i = counts[u.side + u.kind] || 0;
-      if (u.alive) { o3.position.set(x, y, z); o3.rotation.set(0, -f, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); counts[u.side + u.kind] = i + 1; }
+      const seen = u.alive && FR.intersectsSphere(SPH.set(V.set(x, y + K.size * 0.6, z), K.size * 1.6));
+      if (seen) { o3.position.set(x, y, z); o3.rotation.set(0, -f, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); m.geometry.attributes.aGait.setXYZ(i, ph, u.mv, sd); counts[u.side + u.kind] = i + 1; }
       const b = counts.bar || 0;
-      if (showBar) {
+      if (showBar && seen) {
         V.set(x, top, z); Sc.set(K.size, 1, 1); barsI.bg.setMatrixAt(b, M4.compose(V, camera.quaternion, Sc));
         Sc.set(K.size * Math.max(0.02, k), 1, 1); V.addScaledVector(RIGHT, -(K.size * (1 - k)) / 2); barsI.fg.setMatrixAt(b, M4.compose(V, camera.quaternion, Sc));
         barsI.fg.setColorAt(b, tmpC.setHex(hpColour(k))); counts.bar = b + 1;
       }
     } else {
       const N = naive[u.id];
-      N.g.visible = u.alive; N.g.position.set(x, y, z); N.body.rotation.y = -f;
+      N.g.visible = u.alive; N.g.position.set(x, y, z); N.body.rotation.y = -f; N.gait.value.set(ph, u.mv, sd);
       N.bg.visible = N.fg.visible = showBar; N.bg.position.y = N.fg.position.y = top - y;
       N.fg.scale.x = K.size * Math.max(0.02, k); N.fg.position.x = -(K.size * (1 - k)) / 2; N.fg.material.color.setHex(hpColour(k));
     }
   }
   if (inst) {
-    for (const key in inst) { inst[key].count = counts[key] || 0; inst[key].instanceMatrix.needsUpdate = true; }
+    for (const key in inst) { inst[key].count = counts[key] || 0; inst[key].instanceMatrix.needsUpdate = true; inst[key].geometry.attributes.aGait.needsUpdate = true; }
     barsI.bg.count = barsI.fg.count = counts.bar || 0;
     for (const m of [barsI.bg, barsI.fg]) m.instanceMatrix.needsUpdate = true;
     if (barsI.fg.instanceColor) barsI.fg.instanceColor.needsUpdate = true;
@@ -332,6 +432,8 @@ function aimCamera() { view.want = CAMS[S.cam] || view.want; if (S.cam === 'wide
 function placeCamera(dt) {
   view.d += (view.want - view.d) * Math.min(1, dt * 8);
   view.fx = Math.max(-MAPX, Math.min(MAPX, view.fx)); view.fz = Math.max(-MAPZ, Math.min(MAPZ, view.fz));
+  // (the parade is seen from the side, low, a showroom's view: the stride, the knees, the wheels)
+  if (S.scene === 'parade') { const d = Math.max(14, view.d * 0.8); camera.position.set(0, 2.5 + d * 0.15, d); camera.lookAt(0, 2, -3); return; }
   camera.position.set(view.fx, Math.sin(PITCH) * view.d, view.fz + Math.cos(PITCH) * view.d); camera.lookAt(view.fx, 0, view.fz);
 }
 {
@@ -361,7 +463,7 @@ function frame(t) {
   const c0 = performance.now();
   acc += dt;
   while (acc >= STEP) { step(); acc -= STEP; }
-  panKeys(dt); placeCamera(dt || 0.016);
+  panKeys(dt); placeCamera(dt || 0.016); TIME.value = t / 1000; ANIM.value = S.anim === 'on' ? 1 : 0;
   draw(acc / STEP, dt);
   renderer.render(scene, camera);
   cpu = cpu * 0.9 + (performance.now() - c0) * 0.1;
@@ -398,12 +500,12 @@ function drawBudget() {
   const SH = shapesFor(S.tier);
   $('budget').innerHTML = '<thead><tr><th>Kind</th><th>Budget</th><th>Built</th><th>Share</th></tr></thead><tbody>' + [...KIND_IDS, 'building'].map((k) => `<tr><td>${k === 'building' ? 'Building' : KINDS[k].name}</td><td>${TIERS[S.tier][k]}</td><td>${SH[k].tris}</td><td>${k === 'building' ? '8 a side' : KINDS[k].share + '%'}</td></tr>`).join('') + '</tbody>';
 }
-function sync() { for (const id of ['mode', 'tier', 'bars', 'shots', 'grid', 'dpr', 'cam']) for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === S[id])); $('nOut').textContent = S.n; $('n').value = S.n; }
+function sync() { for (const id of ['mode', 'tier', 'bars', 'shots', 'grid', 'dpr', 'cam', 'anim', 'scene']) for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === S[id])); $('nOut').textContent = S.n; $('n').value = S.n; }
 function apply(cfg) {
-  const re = ['n', 'mode', 'tier'].some((k) => cfg[k] !== undefined && cfg[k] !== S[k]);
+  const re = ['n', 'mode', 'tier', 'scene'].some((k) => cfg[k] !== undefined && cfg[k] !== S[k]);
   Object.assign(S, cfg); sync(); aimCamera(); resize(); if (re) rebuild();
 }
-for (const id of ['mode', 'tier', 'bars', 'shots', 'grid', 'dpr', 'cam']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) apply({ [id]: b.dataset.v }); });
+for (const id of ['mode', 'tier', 'bars', 'shots', 'grid', 'dpr', 'cam', 'anim', 'scene']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) apply({ [id]: b.dataset.v }); });
 $('n').addEventListener('input', (e) => { $('nOut').textContent = e.target.value; });
 $('n').addEventListener('change', (e) => apply({ n: Number(e.target.value) }));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -413,13 +515,13 @@ $('bench').addEventListener('click', async () => {
   btn.disabled = true;
   for (const mode of ['today', 'instanced']) for (const n of [25, 50, 100, 150]) {
     btn.textContent = `Running: ${mode}, ${n} a side`;
-    apply({ mode, n }); await wait(1200);
+    apply({ mode, n, cam: 'wide' }); await wait(1800);
     const r = await measure(4000); rows.push({ mode, n, ...r });
     $('results').tBodies[0].innerHTML = rows.map((x) => `<tr><td>${x.mode === 'today' ? 'Today' : 'Instanced'}</td><td>${x.n}</td><td class="${x.fps >= 55 ? 'ok' : 'bad'}">${x.fps.toFixed(0)}</td><td class="${x.low >= 40 ? 'ok' : 'bad'}">${x.low.toFixed(0)}</td><td>${fmt(x.calls)}</td><td>${fmt(x.tris)}</td></tr>`).join('');
   }
   apply(keep); btn.disabled = false; btn.textContent = 'Run the benchmark again';
 });
-window.__lab = { apply, measure, view: () => ({ ...view, cam: camera.position.toArray().map((v) => +v.toFixed(1)) }), state: () => ({ ...S }), budgets: () => Object.fromEntries(Object.entries(shapesFor(S.tier)).map(([k, v]) => [k, v.tris])) };
+window.__lab = { apply, measure, debug: () => ({ layer: layer.children.length, visible: layer.children.filter((c) => c.visible).length, programs: renderer.info.programs.length, calls: renderer.info.render.calls, naive: !!naive, inst: !!inst, first: naive ? { vis: naive[0].g.visible, pos: naive[0].g.position.toArray().map((v) => +v.toFixed(1)), kids: naive[0].body.children.length } : null }), view: () => ({ ...view, cam: camera.position.toArray().map((v) => +v.toFixed(1)) }), state: () => ({ ...S }), budgets: () => Object.fromEntries(Object.entries(shapesFor(S.tier)).map(([k, v]) => [k, v.tris])) };
 sync(); aimCamera(); resize(); rebuild(); requestAnimationFrame(frame);
 }
 </script>

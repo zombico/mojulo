@@ -10,7 +10,13 @@ walk at each other, fire tracers, take hits, fall and come back at their base, s
   `instanced`: one draw a kind a side), the triangle budget, the bars, the shots, the nearest-foe search and the
   resolution; its meter reads fps, the 1% low, CPU a frame, draw calls, triangles and the sim step. Its Benchmark runs
   both drawings at 25, 50, 100 and 150 a side. `window.__lab` drives it (apply, measure, budgets).
-- `bench.mjs` the same, headless: `node scripts/spikes/rts-perf/bench.mjs [--tier proposed] [--n 25,50,100,150]
+- The units WALK: each vertex carries its joints (a hip or an axle, a knee under it) and whether it rises with the
+  step; each unit hands the GPU its gait (phase, how much it moves, its own offset), so legs, knees, arms, wheels and a
+  flyer's hover turn in the vertex shader and the army stays one draw a kind a side. Infantry and a two-legged assault
+  mech walk on hip and knee, a quad walker steps in diagonal pairs, a buggy's wheels turn with the ground covered. The
+  Parade scene walks one of each past a low side camera; Animation still or walking measures what it costs (nothing
+  measurable). Instanced units off screen are not drawn; the Benchmark looks at the whole map, every unit on screen.
+- `bench.mjs` the same, headless (`--strip out.png --frames 6` takes the parade frame by frame): `node scripts/spikes/rts-perf/bench.mjs [--tier proposed] [--n 25,50,100,150]
   [--modes today,instanced] [--ms 3000] [--set '{"bars":"all"}'] [--shot out.png --shotset '{"cam":"battle"}']`.
   Headless Chromium draws in software: its draw calls, triangles, CPU and sim times are exact, its frame rate is not a
   GPU's.
