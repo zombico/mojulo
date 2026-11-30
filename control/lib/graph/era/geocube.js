@@ -509,7 +509,9 @@ const no = (msg) => { throw new Error(`geocube: ${msg}`); };
 // and a camera that is the page's (an entity's, with a `rule`) is not a still. Absent, the kind is as it was.
 // (and `figureGrade`: the grade its bodies are baked at, figures/figure-grades.js: a level played on the place asks for
 // the play grade, as every other level does; and `farFigures`: its bodies drawn coarse far off, worlds/world-scene.js)
-const LEVEL_KEYS = Object.freeze(['events', 'audio', 'mission', 'game', 'parked', 'figureGrade', 'screen', 'radar', 'farFigures']);
+// (and a designed level's script and scenes: its radio calls and its comms, gameworld/script.js, scene/channels/calls.js
+// and comms.js; its scenes, `play`, playscape/ui/scenes.js: a stealth level stood on a site, gameworld/infiltration-site.js)
+const LEVEL_KEYS = Object.freeze(['events', 'audio', 'mission', 'game', 'parked', 'figureGrade', 'screen', 'radar', 'farFigures', 'calls', 'comms', 'play']);
 /** The geocube kind's own words (its specimens' and a level's on them); a played land (world-kinds.js) is handed only these. */
 export const GEOCUBE_KEYS = Object.freeze(['kind', 'cube', 'show', 'title', 'walk', 'hour', 'clouds', 'weather', 'seed', 'domain', 'style', 'biocube', 'path', 'trail', 'camera', 'cone', 'air', 'sea', 'words', 'brief', 'shadows', 'occlusion', 'light', 'solid', 'hall', 'buildings', 'wet', 'figures', 'entities', 'skandart', 'fxStyle', 'tallGrass', 'parallax', 'density', 'farGrass', 'floods', 'grade', 'crowns', 'grass', 'hats', ...LEVEL_KEYS]);
 const pageCamera = (c) => !!c && typeof c === 'object' && typeof c.rule === 'string';

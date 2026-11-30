@@ -191,3 +191,14 @@
   in line part of the edge, and a crate stack 0.4 m from a container read as one 2.6 m block. The cliff is now a strip
   under the edge, and the roof's steps stand side by side (the crates beside the container's end, the container along
   the barracks' wall), each a climb within reach, nothing between them to fall into.
+- **A stealth level stood on a site the geocube builds** (gameworld/infiltration-site.js; an infiltration level's
+  `ground: { site }`): the level's ground said in the geocube's own words and built by it, as an industrial level is
+  (mission-industrial.js), nothing of ours drawn. Its land, sky, clouds and night the cube's, in the seventh generation's
+  form render; its buildings from their programs on their aprons (era/stage-buildings.js), the main one's yard its own
+  pieces (stacked containers, concrete barriers, floodlights on masts, a tower's deck on its stairs, chain-link round
+  it); vehicles parked from the registry; tall grass where a body hides. Every place the level names (its start, its
+  guards, its tasks, its marks, the yard's pieces, the other buildings, the trucks, the grass) is said from the main
+  building's door and carried onto the land at the apron's floor (`buildingSeat`); its cover is the yard's, a box of
+  our own refused there; the cube lights its cast. The geocube kind carries a designed level's radio calls, its comms
+  and its scenes (era/geocube.js LEVEL_KEYS: `calls`, `comms`, `play`). The prologue's cliff yard stands on it: played
+  headless from its arrival to its results, no page error.

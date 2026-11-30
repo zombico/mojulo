@@ -23,7 +23,7 @@ export function readInfiltration(v, at = 'infiltration') {
   for (const k of Object.keys(v)) if (!KEYS.includes(k)) fail(`.${k} is not part of an infiltration level (${KEYS.join(', ')})`);
   // THE GROUND: a walled square floor (`half`), or a ship's DECK (`deck: { length, beam, rail? }`: its length along y,
   // the bow at +y, its beam across x, a rail round it `rail` metres high)
-  if (v.ground !== undefined && !(isObj(v.ground) && Object.keys(v.ground).every((k) => ['half', 'deck', 'ship', 'speed', 'pen', 'yard'].includes(k)) && ['half', 'deck', 'ship', 'pen', 'yard'].filter((k) => v.ground[k] !== undefined).length <= 1)) fail('.ground is { yard: true } (a fenced clifftop compound), { half } (a walled square floor), { deck: { length, beam, rail? } } (a deck of boxes) or { ship, speed? } (a ship of the craft shelf by its word, held still as it makes speed knots) or { pen: { ship? } } (a covered sea pen, a ship moored in it)');
+  if (v.ground !== undefined && !(isObj(v.ground) && Object.keys(v.ground).every((k) => ['half', 'deck', 'ship', 'speed', 'pen', 'yard', 'site'].includes(k)) && ['half', 'deck', 'ship', 'pen', 'yard', 'site'].filter((k) => v.ground[k] !== undefined).length <= 1)) fail('.ground is { site: { cube?, hour?, buildings, parked?, tallGrass? } } (a site the geocube builds, infiltration-site.js), { yard: true } (a fenced clifftop compound), { half } (a walled square floor), { deck: { length, beam, rail? } } (a deck of boxes) or { ship, speed? } (a ship of the craft shelf by its word, held still as it makes speed knots) or { pen: { ship? } } (a covered sea pen, a ship moored in it)');
   // (a SHIP by its word, gameworld/ship-deck.js: its deck and its outline read when the level is laid; its places checked
   // there, against its hull)
   let ship = null;
@@ -45,6 +45,18 @@ export function readInfiltration(v, at = 'infiltration') {
     if (v.ground.yard !== true && !(isObj(v.ground.yard) && !Object.keys(v.ground.yard).length)) fail('.ground.yard is true: a fenced compound on a clifftop');
     yard = {};
   }
+  // (a SITE the geocube builds, gameworld/infiltration-site.js: its words the geocube's own, read by its builder when the
+  // level is laid; here only their shape. Its places said from the main building's door, its cover the yard's pieces)
+  let site = null;
+  if (v.ground?.site !== undefined) {
+    const S = v.ground.site, SITE_KEYS = ['cube', 'hour', 'light', 'weather', 'wet', 'at', 'buildings', 'parked', 'tallGrass'];
+    if (!isObj(S) || Object.keys(S).some((k) => !SITE_KEYS.includes(k))) fail(`.ground.site is { ${SITE_KEYS.join(', ')} }: a site the geocube builds`);
+    if (!Array.isArray(S.buildings) || !S.buildings.length || !S.buildings.every((b) => isObj(b) && typeof b.use === 'string')) fail('.ground.site.buildings is a list of { use, … } (a building from its program), the first the main one, its yard the site\'s');
+    S.buildings.slice(1).forEach((b, i) => { if (!(Array.isArray(b.at) && b.at.length === 2 && b.at.every(Number.isFinite))) fail(`.ground.site.buildings[${i + 1}].at is [x, y] from the main building's door`); });
+    for (const k of ['parked', 'tallGrass']) if (S[k] !== undefined && !(Array.isArray(S[k]) && S[k].every((p) => isObj(p) && Array.isArray(p.at)))) fail(`.ground.site.${k} is a list of { at: [x, y], … } from the main building's door`);
+    if (Array.isArray(v.cover) && v.cover.length) fail('.cover is a box of our own; on a site the cover is its yard\'s (ground.site.buildings[0].yard: stacks, barriers, towers) and its parked vehicles');
+    site = JSON.parse(JSON.stringify(S));
+  }
   let deck = null, hx, hy;
   if (v.ground?.deck !== undefined) {
     const D = v.ground.deck;
@@ -56,9 +68,9 @@ export function readInfiltration(v, at = 'infiltration') {
     hx = deck.beam / 2; hy = deck.length / 2;
   }
   const half = v.ground?.half ?? INFILTRATION.half;
-  if (!deck && !ship && !pen && !yard && !(Number.isFinite(half) && half >= 6 && half <= 60)) fail('.ground.half is 6 to 60 m');
+  if (!deck && !ship && !pen && !yard && !site && !(Number.isFinite(half) && half >= 6 && half <= 60)) fail('.ground.half is 6 to 60 m');
   // (a ship's reach is its own, checked when it is laid: here only that a place is within a ship's size)
-  if (ship || pen || yard) { hx = 60; hy = 200; } else if (!deck) { hx = half; hy = half; }
+  if (ship || pen || yard || site) { hx = 60; hy = 200; } else if (!deck) { hx = half; hy = half; }
   const place = (p, w) => {
     if (!(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) fail(`${w} is [x, y] in metres from the floor's middle`);
     if (Math.abs(p[0]) > hx || Math.abs(p[1]) > hy) fail(`${w} is off the ${deck ? 'deck' : 'floor'} (it reaches ${hx} m across and ${hy} m along)`);
@@ -152,6 +164,6 @@ export function readInfiltration(v, at = 'infiltration') {
   // place of the world's own; none said, the world's
   if (v.kit !== undefined && !(Array.isArray(v.kit) && v.kit.length >= 1 && v.kit.length <= 6 && v.kit.every((k) => typeof k === 'string' && /^[a-z][a-z0-9-]{0,30}$/.test(k)))) fail('.kit is 1 to 6 arms words (the sleep dart: dart; a pistol: handgun)');
   const heading = ((v.heading ?? 90) * Math.PI) / 180;
-  return { half, ...(deck ? { deck } : {}), ...(ship ? { ship } : {}), ...(pen ? { pen } : {}), ...(yard ? { yard } : {}), start, heading: r2(heading), exit, cover, guards, alarm, backup, tasks, ...(sea ? { sea } : {}), ...(scenery.length ? { scenery } : {}), ...(marks.length ? { marks } : {}), ...(v.night ? { night: true } : {}), ...(v.kit ? { kit: v.kit.slice() } : {}) };
+  return { half, ...(deck ? { deck } : {}), ...(ship ? { ship } : {}), ...(pen ? { pen } : {}), ...(yard ? { yard } : {}), ...(site ? { site } : {}), start, heading: r2(heading), exit, cover, guards, alarm, backup, tasks, ...(sea ? { sea } : {}), ...(scenery.length ? { scenery } : {}), ...(marks.length ? { marks } : {}), ...(v.night ? { night: true } : {}), ...(v.kit ? { kit: v.kit.slice() } : {}) };
 }
 

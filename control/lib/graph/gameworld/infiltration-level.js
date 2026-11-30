@@ -38,6 +38,7 @@ import { floorOf } from './practice-room.js';
 import { shipDeck } from './ship-deck.js';
 import { seaPen, SEA_PEN } from './sea-pen.js';
 import { cliffYard } from './cliff-yard.js';
+import { siteOf } from './infiltration-site.js';
 import { cloudBand } from '../matte-paint/sky.js';
 import { pieceFaces } from './stealth-dress.js';
 import { bakeStageLight } from '../era/stage.js';
@@ -113,7 +114,27 @@ function yardOf(P) {
 // (a BUILT ground, the sea pen's or the yard's: its own faces, colliders, lamps, night and marks)
 const builtOf = (P) => (P.pen ? penOf(P) : P.yard ? yardOf(P) : null);
 
-export function infiltrationStage(G, P) {
+// (a SITE's words carried onto its land once, infiltration-site.js: every place from the main building's door to the
+// world, the heading turned as the land turns it, and the apron's floor the height the level stands at; any other
+// ground's words as they are, its floor 0)
+const LANDED = new WeakMap();
+function onLand(P) {
+  if (!P.site) return P;
+  if (LANDED.has(P)) return LANDED.get(P);
+  const T = siteOf(P), w = (p) => (p ? T.world(p) : p);
+  const L = { ...P, floor: T.floor, heading: T.heading(P.heading), start: w(P.start), _site: T,
+    tasks: P.tasks.map((t) => (t.at ? { ...t, at: w(t.at) } : t)), ...(P.exit ? { exit: { ...P.exit, at: w(P.exit.at) } } : {}),
+    guards: P.guards.map((g) => ({ ...g, at: w(g.at), ...(g.to ? { to: w(g.to) } : {}), ...(g.facing ? { facing: w(g.facing) } : {}) })),
+    ...(P.backup ? { backup: { ...P.backup, from: w(P.backup.from) } } : {}),
+    ...(P.marks ? { marks: P.marks.map((m) => ({ ...m, at: [...w(m.at.slice(0, 2)), (m.at[2] ?? 0) + T.floor] })) } : {}) };
+  LANDED.set(P, L);
+  return L;
+}
+
+export function infiltrationStage(G, P0) {
+  const P = onLand(P0);
+  // (A SITE: the geocube's own recipe, built by it; nothing of ours drawn)
+  if (P.site) return { ...P._site.recipe, title: 'infiltration' };
   const k = P.night ? NIGHT.dim : 1, faces = [], colliders = [];
   const Pn = P.pen ? penOf(P) : null, Bt = builtOf(P);
   const S = P.ship ? shipOf(P) : null;
@@ -175,17 +196,19 @@ export function infiltrationStage(G, P) {
 }
 
 /** Where the level starts and ends (levels.js reads a stage's ends). */
-export function infiltrationEnds(P) {
-  const at3 = (p) => [p[0], p[1], 0];
+export function infiltrationEnds(P0) {
+  const P = onLand(P0), fl = P.floor ?? 0;
+  const at3 = (p) => [p[0], p[1], fl];
   // (a level with no exit ends where its last placed task is, else where it starts)
   const last = P.exit?.at ?? [...P.tasks].reverse().find((t) => t.at)?.at ?? P.start;
   return { spawn: at3(P.start), heading: P.heading, exit: at3(last), exitFrom: 'the way on', beats: [{ beat: 'trailhead', at: at3(P.start) }, ...P.tasks.filter((t) => t.at).map((t, k) => ({ beat: `task-${k + 1}`, at: at3(t.at) })), { beat: 'exit', at: at3(last) }], planar: true, ...(P.marks || P.pen || P.yard ? { marks: [...(P.pen || P.yard ? Object.entries(builtOf(P).marks).filter(([id]) => !(P.marks ?? []).some((m) => m.id === id)).map(([id, at]) => ({ id, at: at.slice() })) : []), ...(P.marks ?? []).map((m) => ({ id: m.id, at: m.at.slice() }))] } : {}) };
 }
 
 /** The level's mechanics: its tasks in order, the way on the last (objectives.js); being seen loses nothing. */
-export function infiltrationMechanics(P) {
-  const tasks = [...P.tasks.map((t, k) => ({ id: `t${k + 1}`, kind: t.kind, text: t.text, ...(t.at ? { at: [t.at[0], t.at[1], 0], radius: t.radius, planar: true } : { on: t.on }) })),
-    ...(P.exit ? [{ id: `t${P.tasks.length + 1}`, kind: 'reach', text: P.exit.text, at: [P.exit.at[0], P.exit.at[1], 0], radius: P.exit.radius, planar: true }] : [])];
+export function infiltrationMechanics(P0) {
+  const P = onLand(P0), fl = P.floor ?? 0;
+  const tasks = [...P.tasks.map((t, k) => ({ id: `t${k + 1}`, kind: t.kind, text: t.text, ...(t.at ? { at: [t.at[0], t.at[1], fl], radius: t.radius, planar: true } : { on: t.on }) })),
+    ...(P.exit ? [{ id: `t${P.tasks.length + 1}`, kind: 'reach', text: P.exit.text, at: [P.exit.at[0], P.exit.at[1], fl], radius: P.exit.radius, planar: true }] : [])];
   return [{ kind: 'objectives', id: INFILTRATION_TASK, tasks }];
 }
 
@@ -196,6 +219,8 @@ export function infiltrationMechanics(P) {
 // the room's own
 const NIGHT_CAST = Object.freeze({ elevation: 55, azimuth: 200, gain: 0.7, rim: Object.freeze({ strength: 0.12, power: 4 }), moon: '#b4bce0' });
 function castLightOf(P, room) {
+  // (on a site the cube lights its cast as it lights its land: the form page's own rig, worlds/world-scene.js)
+  if (P.site) return undefined;
   if (!P.night) return room;
   const color = P.pen ? SEA_PEN.light.color : NIGHT_CAST.moon;
   return { cube: { from: 'city-night', light: { reference: 'city-night', moon: { color, elevation: NIGHT_CAST.elevation, azimuth: NIGHT_CAST.azimuth, gain: NIGHT_CAST.gain }, rim: { ...NIGHT_CAST.rim } } } };
@@ -223,13 +248,14 @@ function nightSky(P) {
 
 /** The cast: the yard's operative at the level's start, each guard the yard's guard on its own round, the backup
  *  asleep where it comes from (see the header). */
-export function infiltrationCast(G, P, { refs = {}, stunt = false } = {}) {
+export function infiltrationCast(G, P0, { refs = {}, stunt = false } = {}) {
+  const P = onLand(P0), fl = P.floor ?? 0;
   // (its kit, where the level names one: carried as a quick kit is, loadout.js, in place of the world's)
   const room = infiltrationRoom(P.kit ? { ...G, quick: { ...(G.quick ?? {}), arms: P.kit } } : G, { refs, stunt });
   const M = room.manifest, hero0 = M.entities.find((e) => e.id === 'hero'), guard0 = M.entities.find((e) => e.id === room.guards[0]);
-  const hero = { ...hero0, transform: { pos: [P.start[0], P.start[1], INFILTRATION.eye], heading: P.heading } };
+  const hero = { ...hero0, transform: { pos: [P.start[0], P.start[1], r2(fl + INFILTRATION.eye)], heading: P.heading } };
   const backupIds = Array.from({ length: P.backup?.count ?? 0 }, (_, k) => `backup-${k + 1}`);
-  const from = P.backup ? [P.backup.from[0], P.backup.from[1], INFILTRATION.eye] : null;
+  const from = P.backup ? [P.backup.from[0], P.backup.from[1], r2(fl + INFILTRATION.eye)] : null;
   const alarm = { ...(guard0.rule.alarm ?? {}), ...(P.alarm ?? {}), ...(backupIds.length ? { backup: backupIds, from } : {}) };
   // (the GARRISON, `refs.guards`: a made guard by the name a guard `wears`, each its own figure, the yard guard's take on
   // a made body; a name with no made guard, and a guard that wears none, the yard's guard)
@@ -244,9 +270,9 @@ export function infiltrationCast(G, P, { refs = {}, stunt = false } = {}) {
     const to = w.kind === 'patrol' ? w.to : w.facing, heading = r2(Math.atan2(to[1] - w.at[1], to[0] - w.at[0]));
     const stretch = w.kind === 'patrol' ? r2(Math.hypot(to[0] - w.at[0], to[1] - w.at[1])) : 10;
     // (a guard stood on a raised place, `z`: a gantry's deck, a control room's block)
-    return { ...guard0, id: w.id, ...wearing(w.wears), transform: { pos: [w.at[0], w.at[1], r2((w.z ?? 0) + INFILTRATION.eye)], heading },
+    return { ...guard0, id: w.id, ...wearing(w.wears), transform: { pos: [w.at[0], w.at[1], r2(fl + (w.z ?? 0) + INFILTRATION.eye)], heading },
       rule: { ...guard0.rule, alarm, speed: w.kind === 'patrol' ? (w.speed ?? INFILTRATION.speed) : 0, sightCone: w.cone ?? INFILTRATION.cone, sightRange: w.range ?? INFILTRATION.range,
-        foe: { ...guard0.rule.foe, stretch, ...(w.kind === 'patrol' ? { ends: [[w.at[0], w.at[1], INFILTRATION.eye], [to[0], to[1], INFILTRATION.eye]] } : {}), ...(w.look ? { patrol: { ...(guard0.rule.foe?.patrol ?? {}), look: w.look } } : {}) } } };
+        foe: { ...guard0.rule.foe, stretch, ...(w.kind === 'patrol' ? { ends: [[w.at[0], w.at[1], r2(fl + INFILTRATION.eye)], [to[0], to[1], r2(fl + INFILTRATION.eye)]] } : {}), ...(w.look ? { patrol: { ...(guard0.rule.foe?.patrol ?? {}), look: w.look } } : {}) } } };
   });
   const backup = backupIds.map((id) => ({ ...guard0, id, ...wearing(P.backup?.wears), dormant: true, transform: { pos: from.slice(), heading: -Math.PI / 2 }, rule: { ...guard0.rule, alarm } }));
   // (the guards' figure is the yard's guard's, one figure every guard shares; the yard's targets left out)

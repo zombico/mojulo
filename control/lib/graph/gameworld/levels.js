@@ -1102,8 +1102,11 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     // each guard on its round under the garrison's alarm, the backup asleep; the chase the player turns, the aim held
     const C = infiltrationCast(G, stage.infiltration, { refs: { ...(heroRef ? { hero: heroRef } : {}), ...(gunnerRef ? { guard: gunnerRef } : {}), ...(guardRefs ? { guards: guardRefs } : {}) } });
     // (its keys the yard's legend, the operative's: carried by the yard's events)
-    pilotPart = { figures: C.figures, entities: C.entities, camera: C.camera, events: C.events ?? {},
-      fxStyle: C.fxStyle, figureGrade: C.figureGrade, castLight: C.castLight };
+    // (on a SITE, a geocube's recipe, infiltration-site.js: the cube lights the cast and draws its effects, so only the
+    // keys the geocube kind takes ride with it)
+    const onSite = stage.manifest?.kind === 'geocube';
+    pilotPart = { figures: C.figures, entities: C.entities, camera: C.camera, events: C.events ?? {}, figureGrade: C.figureGrade,
+      ...(onSite ? {} : { fxStyle: C.fxStyle }), ...(C.castLight ? { castLight: C.castLight } : {}) };
   } else if (stage.section === 'airspace' && !ends.airMap && ends.frame) {
     // AN ASSAULT FRAME (airspace.frame, assault-frame/, the frame rule) on its field (a geocube's land,
     // assault-frame/field.js): not a craft at all but a mech stood on the ground: the mouse turns and aims it, it walks,
