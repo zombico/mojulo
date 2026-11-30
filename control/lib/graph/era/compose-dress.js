@@ -274,14 +274,21 @@ export function layProps(plan) {
     let placed = 0;
     const edges = holes.flatMap((L) => { const [x0, y0, x1, y1] = L.rect; return [['-x', x0, y0, y1], ['+x', x1, y0, y1], ['-y', y0, x0, x1], ['+y', y1, x0, x1]]; });
     for (let i = edges.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [edges[i], edges[j]] = [edges[j], edges[i]]; }
-    for (const [side, at, a, b] of edges) {
-      const X = side.endsWith('x'), out = side.startsWith('-') ? -1 : 1, v = at + out * (RIM.walk + P.d / 2), facing = `${out > 0 ? '+' : '-'}${side[1]}`;
-      for (let u = a + P.w / 2; placed < n && u <= b - P.w / 2; u += 0.25) {
-        const it = { id: `${r.id}/rim/${kind}`, kind, room: r.id, at: X ? [r5(v), r5(u)] : [r5(u), r5(v)], facing }, f = footprintOf(it);
-        if (!free(r, f.min, f.max)) continue;
-        add(it, P, dice); placed++; u += P.w + RIM.lane - 0.25;
+    // (the edges taken in turn, a piece to each a round, so every side of the opening has its share; each edge's run
+    // from its start, the next piece a lane past the last)
+    const runs = edges.map(([side, at, a, b]) => ({ side, X: side.endsWith('x'), out: side.startsWith('-') ? -1 : 1, at, u: a + P.w / 2, end: b - P.w / 2 }));
+    let moved = true;
+    while (placed < n && moved) {
+      moved = false;
+      for (const R of runs) {
+        if (placed >= n) break;
+        const v = R.at + R.out * (RIM.walk + P.d / 2), facing = `${R.out > 0 ? '+' : '-'}${R.side[1]}`;
+        for (; R.u <= R.end; R.u += 0.25) {
+          const it = { id: `${r.id}/rim/${kind}`, kind, room: r.id, at: R.X ? [r5(v), r5(R.u)] : [r5(R.u), r5(v)], facing }, f = footprintOf(it);
+          if (!free(r, f.min, f.max)) continue;
+          add(it, P, dice); placed++; moved = true; R.u += P.w + RIM.lane; break;
+        }
       }
-      if (placed >= n) break;
     }
     return placed;
   };
