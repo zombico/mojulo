@@ -97,13 +97,13 @@ export const PRAETORS = f({
         tones: f({ OutfitSecond: '#1c1226', OutfitAccent: '#2e1a40', OutfitTrim: '#c9a64a' }) }) }),
       palette: f({ Skin: '#0a0808', Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Accent: '#4a5248', Leather: '#1a1414', Glow: '#f0b030' }),
       gear: f({ left: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'arm', end: 'flail' }) }) }) }) }),
-  // THE SECOND: Volgoth, lither than the First, a serpent cult's knight (Thulsa Doom's, Serpentor's): a hood of a beast's
-  // hide over a face of shadow and amber eyes, bare arms, a cuirass banded in bronze like a snake's belly, a black kilt
-  // of strips; a long spear in his right hand and a shield on his left arm. His spear outreaches the knight's sword and
+  // THE SECOND: Volgoth, lither than the First but as imposing, a serpent cult's knight (Thulsa Doom's, Serpentor's): a
+  // bear's head worn for a hood over a face of shadow and amber eyes, dark arms under silver plate, a chest banded in
+  // bronze like a snake's belly, a black kilt of strips; a long spear in his right hand and a tall shield on his left arm. His spear outreaches the knight's sword and
   // his shield takes the blows at his front: he teaches the approach (Geirdriful's): never stand at the spear's length,
   // roll IN through the thrust and strike while it is drawn back, or come round the shield
   volgoth: f({ order: 2, name: 'Volgoth', title: 'the Second Praetor', arena: 'barrow', class: 'stalker', tier: 1.2,
-    reads: 'a lithe hooded knight of a serpent cult: a beast\'s hide for a hood, amber eyes, bare arms, a cuirass banded in bronze, a black kilt of strips, a long spear and a shield',
+    reads: 'a tall lean knight of a serpent cult: a bear\'s head for a hood, amber eyes in its maw, dark arms under silver plate, a chest banded in bronze, a black kilt of strips, a long spear and a tall shield',
     habit: 'the approach: close inside the spear after its thrust, or come round the shield',
     look: f({ tell: '#c9a64a', hazard: '#5aa05a' }),
     moves: f({
@@ -120,26 +120,62 @@ export const PRAETORS = f({
     // (his SHIELD: a blow at his front is blocked while he stands between his moves, three blocked break it open; struck
     // in a move's opening, from his side or from behind, it lands. tasks.js praetorFoe lays it as the guard rule)
     shield: true,
-    // (the character door's words, read off the drawing: a lithe frame, a hide hood over a black face with amber eyes,
-    // bare grey-green arms, a cuirass banded in bronze, a black kilt of strips; the spear in his right hand, the shield on
-    // his left arm)
+    // (the character door's words, read off the drawing and the operator's notes: a lean frame drawn tall and upright, a
+    // V of broad silver pauldrons; a bear's head worn over his own (its skull, snout, ears and the upper jaw's fangs over
+    // his brow, laid as kit on the head: hand-placed, re-placed if the head's tune changes), the hood its pelt down the
+    // back, his black face with amber eyes looking out of the maw; dark arms under silver plate; the chest banded in
+    // bronze; a black kilt of strips; the spear in his right hand, a tall rectangular shield (a scutum) on his left arm)
     figure: f({ name: 'Volgoth', cast: f({ pole: 'male', build: 'lithe' }), head: 'landmark',
-      tune: f({ stature: 1.06, legs: 1.08, armLength: 1.08, shoulders: 1.08, waist: 0.9, depth: 0.95, upperArm: 1.05, forearm: 1.05, neck: 1.05 }),
-      gesture: f(['relaxed', f({ spine: f({ curl: 0.12 }), hinge: 4 })]),
-      adorn: f({ type: 'armor', style: 'knight', without: f(['cuirass', 'pauldron', 'rerebrace', 'vambrace', 'couter', 'gauntlet', 'gorget', 'fauld', 'tasset', 'cuisse', 'poleyn', 'greave', 'sabaton']), dials: f({ stylize: 0.35, mass: 0.85, ornament: 1 }),
-        theme: f({ dials: f({ stylize: 0.35, mass: 0.85, ornament: 1 }),
+      tune: f({ stature: 1.1, legs: 1.1, armLength: 1.08, shoulders: 1.18, waist: 0.88, depth: 0.95, upperArm: 1.1, forearm: 1.05, neck: 1.05 }),
+      gesture: f(['relaxed', f({ spine: f({ curl: 0, arch: 0.12 }), hinge: 0, stance: 1.6 })]),
+      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'R' }), without: f(['cuirass', 'gauntlet', 'gorget', 'fauld', 'tasset', 'cuisse', 'poleyn', 'greave', 'sabaton']), dials: f({ stylize: 0.45, mass: 1.25, ornament: 0 }),
+        theme: f({ dials: f({ stylize: 0.45, mass: 1.1, ornament: 1 }),
           secondary: f({ motif: 'ribs', group: 'Trim', count: 6 }),
-          tones: f({ Plate: '#a3b09c', Iron: '#3e463c', Trim: '#9c6f35', Rivet: '#c9a64a', Leather: '#141012', Socket: '#050404', Glow: '#f0b030', Kilt: '#0c0a0a', Hide: '#3e3a2a' }),
+          tones: f({ Plate: '#c4c9d0', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Leather: '#141012', Socket: '#050404', Glow: '#f0b030', Kilt: '#0c0a0a', Hide: '#3a2a1c', Fang: '#ddd2b4' }),
           emissive: f(['Glow']) }),
         with: f([
           f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Socket', rigid: true, stack: false,
             signature: f({ kind: 'helm', n: 2.8, pad: 0.011, crown: 0.75, visor: 'lenses', visorGroup: 'Glow', group: 'Socket' }) }),
-          f({ id: 'cranium-ridge', mode: 'strap', part: 'cranium', path: f([f([5.6, 0, 'R']), f([6.0, 0, 'R']), f([6.4, 0, 'R']), f([6.8, 0, 'R'])]), width: 0.02, thick: 0.004, mugen: 0.03, rad: 0.02, group: 'Hide',
-            signature: f({ kind: 'spikes', count: 7, len: 0.085, r: 0.018, rise: 0.2, profile: 'fan', group: 'Hide' }) }),
-          f({ id: 'cranium-tuftR', mode: 'strap', part: 'cranium', path: f([f([5.4, 1.6, 'R']), f([6.0, 1.6, 'R']), f([6.6, 1.6, 'R'])]), width: 0.02, thick: 0.004, mugen: 0.03, rad: 0.02, group: 'Hide',
-            signature: f({ kind: 'spikes', count: 4, len: 0.075, r: 0.016, rise: 0.15, profile: 'crown', group: 'Hide' }) }),
-          f({ id: 'cranium-tuftL', mode: 'strap', part: 'cranium', path: f([f([5.4, 1.6, 'L']), f([6.0, 1.6, 'L']), f([6.6, 1.6, 'L'])]), width: 0.02, thick: 0.004, mugen: 0.03, rad: 0.02, group: 'Hide',
-            signature: f({ kind: 'spikes', count: 4, len: 0.075, r: 0.016, rise: 0.15, profile: 'crown', group: 'Hide' }) }),
+          f({ id: 'cranium-beastSkull', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0, -0.11, 2.11], [0, -0.03, 2.15], [0, 0.07, 2.155], [0, 0.16, 2.125], [0, 0.2, 2.11]]), r: f([0.07, 0.1, 0.095, 0.075]), sides: 9, group: 'Hide' }) }),
+          f({ id: 'cranium-beastSnout', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0, 0.15, 2.1], [0, 0.24, 2.085], [0, 0.3, 2.072], [0, 0.322, 2.068]]), r: f([0.058, 0.05, 0.04]), sides: 8, group: 'Hide' }) }),
+          f({ id: 'cranium-beastNose', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Socket', ghost: true, stack: false,
+            signature: f({ kind: 'disc', c: f([0, 0.31, 2.088]), n: f([0, 1, 0.6]), r: 0.022, h: 0.012, m: 12, rim: 0.6, group: 'Socket' }) }),
+          f({ id: 'cranium-beastLip', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0.155, 0.05, 1.86], [0.152, 0.13, 1.92], [0.12, 0.2, 1.98], [0.065, 0.265, 2.025], [0, 0.29, 2.038], [-0.065, 0.265, 2.025], [-0.12, 0.2, 1.98], [-0.152, 0.13, 1.92], [-0.155, 0.05, 1.86]]), r: f([0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02]), sides: 6, group: 'Hide' }) }),
+          f({ id: 'cranium-fangCanineR', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Fang', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0.09, 0.235, 2.012], [0.0876, 0.2398, 1.9715], [0.084, 0.247, 1.922]]), r: f([0.012, 0.0084]), sides: 6, group: 'Fang' }) }),
+          f({ id: 'cranium-fangIncR0', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Fang', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0.02, 0.282, 2.03], [0.02, 0.286, 2.0183], [0.02, 0.292, 2.004]]), r: f([0.006, 0.0042]), sides: 6, group: 'Fang' }) }),
+          f({ id: 'cranium-fangIncR1', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Fang', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0.045, 0.272, 2.026], [0.045, 0.276, 2.0125], [0.045, 0.282, 1.996]]), r: f([0.0065, 0.0045]), sides: 6, group: 'Fang' }) }),
+          f({ id: 'cranium-fangSideR', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Fang', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0.128, 0.175, 1.955], [0.128, 0.1766, 1.9393], [0.128, 0.179, 1.92]]), r: f([0.0075, 0.0052]), sides: 6, group: 'Fang' }) }),
+          f({ id: 'cranium-beastEarR', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'disc', c: f([0.078, -0.05, 2.228]), n: f([0.4, 1, 0.3]), r: 0.04, h: 0.018, m: 12, rim: 0.7, group: 'Hide' }) }),
+          f({ id: 'cranium-beastCheekR', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0.05, -0.02, 2.13], [0.075, 0.07, 2.12], [0.06, 0.16, 2.105], [0.035, 0.2, 2.1]]), r: f([0.06, 0.06, 0.045]), sides: 8, group: 'Hide' }) }),
+          f({ id: 'cranium-beastBrowR', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[0.025, 0.09, 2.2], [0.06, 0.13, 2.19], [0.085, 0.145, 2.17]]), r: f([0.022, 0.016]), sides: 6, group: 'Hide' }) }),
+          f({ id: 'cranium-beastEyeR', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Socket', ghost: true, stack: false,
+            signature: f({ kind: 'disc', c: f([0.072, 0.158, 2.155]), n: f([0.6, 1, 0.25]), r: 0.013, h: 0.006, m: 8, rim: 0.5, group: 'Socket' }) }),
+          f({ id: 'cranium-fangCanineL', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Fang', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[-0.09, 0.235, 2.012], [-0.0876, 0.2398, 1.9715], [-0.084, 0.247, 1.922]]), r: f([0.012, 0.0084]), sides: 6, group: 'Fang' }) }),
+          f({ id: 'cranium-fangIncL0', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Fang', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[-0.02, 0.282, 2.03], [-0.02, 0.286, 2.0183], [-0.02, 0.292, 2.004]]), r: f([0.006, 0.0042]), sides: 6, group: 'Fang' }) }),
+          f({ id: 'cranium-fangIncL1', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Fang', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[-0.045, 0.272, 2.026], [-0.045, 0.276, 2.0125], [-0.045, 0.282, 1.996]]), r: f([0.0065, 0.0045]), sides: 6, group: 'Fang' }) }),
+          f({ id: 'cranium-fangSideL', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Fang', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[-0.128, 0.175, 1.955], [-0.128, 0.1766, 1.9393], [-0.128, 0.179, 1.92]]), r: f([0.0075, 0.0052]), sides: 6, group: 'Fang' }) }),
+          f({ id: 'cranium-beastEarL', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'disc', c: f([-0.078, -0.05, 2.228]), n: f([-0.4, 1, 0.3]), r: 0.04, h: 0.018, m: 12, rim: 0.7, group: 'Hide' }) }),
+          f({ id: 'cranium-beastCheekL', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[-0.05, -0.02, 2.13], [-0.075, 0.07, 2.12], [-0.06, 0.16, 2.105], [-0.035, 0.2, 2.1]]), r: f([0.06, 0.06, 0.045]), sides: 8, group: 'Hide' }) }),
+          f({ id: 'cranium-beastBrowL', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
+            signature: f({ kind: 'polyline', pts: f([[-0.025, 0.09, 2.2], [-0.06, 0.13, 2.19], [-0.085, 0.145, 2.17]]), r: f([0.022, 0.016]), sides: 6, group: 'Hide' }) }),
+          f({ id: 'cranium-beastEyeL', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Socket', ghost: true, stack: false,
+            signature: f({ kind: 'disc', c: f([-0.072, 0.158, 2.155]), n: f([-0.6, 1, 0.25]), r: 0.013, h: 0.006, m: 8, rim: 0.5, group: 'Socket' }) }),
           f({ id: 'torso-band0R', mode: 'strap', part: 'torso', path: f([f([0.45, 0.07, 'R']), f([0.45, 0.6, 'R']), f([0.45, 1.15, 'R'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
             signature: f({ kind: 'studs', count: 1, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
           f({ id: 'torso-band0L', mode: 'strap', part: 'torso', path: f([f([0.45, 0.07, 'L']), f([0.45, 0.6, 'L']), f([0.45, 1.15, 'L'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
@@ -156,13 +192,13 @@ export const PRAETORS = f({
             signature: f({ kind: 'studs', count: 1, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
           f({ id: 'torso-band3L', mode: 'strap', part: 'torso', path: f([f([1.8, 0.07, 'L']), f([1.8, 0.6, 'L']), f([1.8, 1.15, 'L'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
             signature: f({ kind: 'studs', count: 1, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
-          f({ id: 'torso-band4R', mode: 'strap', part: 'torso', path: f([f([2.25, 0.07, 'R']), f([2.25, 0.6, 'R']), f([2.25, 1.15, 'R'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
+          f({ id: 'torso-band4R', mode: 'strap', part: 'torso', path: f([f([2.25, 0.07, 'R']), f([2.25, 0.5, 'R']), f([2.25, 0.95, 'R'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
             signature: f({ kind: 'studs', count: 1, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
-          f({ id: 'torso-band4L', mode: 'strap', part: 'torso', path: f([f([2.25, 0.07, 'L']), f([2.25, 0.6, 'L']), f([2.25, 1.15, 'L'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
+          f({ id: 'torso-band4L', mode: 'strap', part: 'torso', path: f([f([2.25, 0.07, 'L']), f([2.25, 0.5, 'L']), f([2.25, 0.95, 'L'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
             signature: f({ kind: 'studs', count: 1, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
-          f({ id: 'torso-band5R', mode: 'strap', part: 'torso', path: f([f([2.7, 0.07, 'R']), f([2.7, 0.6, 'R']), f([2.7, 1.15, 'R'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
+          f({ id: 'torso-band5R', mode: 'strap', part: 'torso', path: f([f([2.7, 0.07, 'R']), f([2.7, 0.5, 'R']), f([2.7, 0.95, 'R'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
             signature: f({ kind: 'studs', count: 1, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
-          f({ id: 'torso-band5L', mode: 'strap', part: 'torso', path: f([f([2.7, 0.07, 'L']), f([2.7, 0.6, 'L']), f([2.7, 1.15, 'L'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
+          f({ id: 'torso-band5L', mode: 'strap', part: 'torso', path: f([f([2.7, 0.07, 'L']), f([2.7, 0.5, 'L']), f([2.7, 0.95, 'L'])]), width: 0.05, thick: 0.008, mugen: 0.001, rad: 0.03, group: 'Trim',
             signature: f({ kind: 'studs', count: 1, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) }),
           f({ id: 'kiltR0', mode: 'strap', stack: false, part: 'torso', path: f([f([0.3, 0, 'R']), f([0.3, 0.51, 'R'])]), width: 0.02, thick: 0.004, mugen: 0.001, rad: 0.04, group: 'Kilt',
             signature: f({ kind: 'tabard', len: 0.77, thick: 0.005, tilt: 0.12, stand: 0.015, taper: 0.75, group: 'Kilt' }) }),
@@ -201,11 +237,11 @@ export const PRAETORS = f({
         ]) }),
       outfit: f({ type: 'outfit', style: f({ id: 'volgoth-hide', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }),
         pieces: f([
-          f({ kind: 'cloak', hem: 'hip', wrap: 0.35, material: 'fur', colour: '#3e3a2a', torn: 0.3, tongues: 9, hood: f({ worn: 'up', point: 'long', depth: 'deep' }) }),
+          f({ kind: 'cloak', hem: 'hip', wrap: 0.35, material: 'fur', colour: '#3a2a1c', torn: 0.3, tongues: 9, hood: f({ worn: 'up', point: 'short', depth: 'deep' }) }),
         ]),
         tones: f({ OutfitSecond: '#121012', OutfitAccent: '#3a3428', OutfitTrim: '#9c6f35' }) }) }),
-      palette: f({ Skin: '#a3b09c', Top: '#a3b09c', Bottom: '#a3b09c', Shoes: '#1a1614', Kilt: '#0c0a0a', Hide: '#3e3a2a', Plate: '#a3b09c', Iron: '#3e463c', Trim: '#9c6f35', Rivet: '#c9a64a', Accent: '#9c6f35', Leather: '#141012', Glow: '#f0b030' }),
-      gear: f({ right: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'pole', end: 'blade', blade: 'leaf', endLength: 42, shaft: f(['matte', '#b4bca6']) }) }), left: f({ item: 'shield', style: 'grave', parts: f({ outline: 'round', device: 'vine', board: f(['matte', '#7a5a30']) }) }) }) }) }),
+      palette: f({ Skin: '#1c1a1c', Top: '#1c1a1c', Bottom: '#1c1a1c', Shoes: '#141012', Kilt: '#0c0a0a', Hide: '#3a2a1c', Fang: '#ddd2b4', Plate: '#c4c9d0', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Accent: '#c4c9d0', Leather: '#141012', Glow: '#f0b030' }),
+      gear: f({ right: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'pole', end: 'blade', blade: 'leaf', endLength: 42, shaft: f(['matte', '#b4bca6']) }) }), left: f({ item: 'shield', style: 'grave', parts: f({ outline: 'scutum', device: 'vine', board: f(['matte', '#7a5a30']) }) }) }) }) }),
 });
 export const PRAETOR_IDS = f(Object.keys(PRAETORS));
 
