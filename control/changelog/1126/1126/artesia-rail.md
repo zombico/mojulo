@@ -258,7 +258,7 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     ice-blue.
   - **On the field:** he is a light at Artesia's shoulder, which is still to be built.
 - **A gait at the figure's own size** (`hero-motion.js` `stampHeroMotion` `scale`, `motion-stamp.js`): a hero written
-  now takes its gait's lengths at its own size, its cast's and its stature (`GAIT_LENGTHS`: the stride, the step's width,
+  now takes its gait's lengths at its own size against its cast's (its stature) (`GAIT_LENGTHS`: the stride, the step's width,
   the swing's clearance, the cross, the flight's lift).
   - **Why:** the tables give these for a full-size figure. On a chibi a fifth of a man's height, the full stride carried
     the hip past the leg's reach, and the walk could not be baked.

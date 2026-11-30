@@ -514,7 +514,7 @@ function easeInto(pose, R) {
 export const GAIT_LENGTHS = Object.freeze(['strideLength', 'stepWidth', 'swingClear', 'cross', 'flightLift']);
 export function stampHeroMotion(motion, { pole = null, scale = 1 } = {}) {
   if (!isObj(motion)) return motion;
-  // (`scale`: the figure's own size against the canonical (hero-form.js planScale: its cast's and its stature): the
+  // (`scale`: the figure's own size against its cast's (its tune's stature, motion-stamp.js; the tables are tuned on the casts): the
   // lengths the tables give, set for a full-size figure, are taken at its size, so a fairy a fifth of a man's height
   // strides a fifth of his stride, where his would carry its hip past its reach. The creator's own dials are as given)
   const sized = (o) => (Number.isFinite(scale) && scale > 0 && scale !== 1 ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, GAIT_LENGTHS.includes(k) && Number.isFinite(v) ? Math.round(v * scale * 1e6) / 1e6 : v])) : o);
