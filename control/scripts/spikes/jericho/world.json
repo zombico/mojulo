@@ -1116,7 +1116,39 @@
                 "r": 3,
                 "h": 1.2
               }
-            ]
+            ],
+            "weather": "rain",
+            "clouds": {
+              "kind": "overcast",
+              "cover": 0.95,
+              "seed": 7
+            },
+            "wet": "wet",
+            "ground": {
+              "cliff": {
+                "height": 28,
+                "face": 80
+              },
+              "edits": [
+                {
+                  "op": "cliff",
+                  "path": [
+                    [
+                      -28,
+                      78
+                    ],
+                    [
+                      48,
+                      78
+                    ]
+                  ],
+                  "height": 18,
+                  "side": "left",
+                  "face": 80,
+                  "reach": 14
+                }
+              ]
+            }
           }
         },
         "night": true,
@@ -1261,6 +1293,11 @@
             -18,
             -9,
             4.8
+          ],
+          "flank-cliff": [
+            -36,
+            -24,
+            9
           ]
         }
       },
@@ -1393,12 +1430,12 @@
           "beats": [
             {
               "shot": {
-                "frame": "corner",
+                "frame": "wide",
                 "on": [
                   "hero",
-                  "apron"
+                  "flank-cliff"
                 ],
-                "side": 1
+                "side": -1
               },
               "for": 4
             },

@@ -202,3 +202,9 @@
   our own refused there; the cube lights its cast. The geocube kind carries a designed level's radio calls, its comms
   and its scenes (era/geocube.js LEVEL_KEYS: `calls`, `comms`, `play`). The prologue's cliff yard stands on it: played
   headless from its arrival to its results, no page error.
+- **A site's ground, weather and sky** (infiltration-site.js): a stealth level's site may say its trail's ground (the
+  far cliff at the base's back, `cliff`; cliffs laid by hand along a side, `edits`; era/out-ground.js), its `weather`
+  (the live state: rain's streaks on the camera and rings at every step), its `clouds` and its `wet` ground. The
+  prologue's cliff yard: rain under a heavy overcast at night, the ground wet, a cliff rising behind the research wing
+  and another along the yard's west flank, the yard walled in by rock on two sides. (A coast on the open side takes no
+  room for a base's ground, era/out-ground.js: the sea waits on another way of laying it.)
