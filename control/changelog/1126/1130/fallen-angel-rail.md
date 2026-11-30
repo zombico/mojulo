@@ -73,6 +73,13 @@
     light what they hang over (`pendant.pool`): hung just over the bar top, a table or the booth's table, tight and strong,
     each laying a pool on that surface; the shade dark enamel kept out of the bake, its mouth burning seen from under it.
     The bar top is laid in finer cells, so a pool has corners to land on.
+  - Its people are lit by the bar, not shown in their paint's own light: a room kit can name its `shade` (`era/stage.js`,
+    a stage's own over it), the share of the light a surface turned from every lamp keeps, and a room that names one
+    lights its bodies by its lamps where they stand, with a rim and a shadow on the floor. The dive bar's is low, black
+    between its lamps.
+  - A room-lit body's floor-shadow copies go with their meshes (`scene/channels/controllable/index.js`): a copy whose
+    source mesh has left the body (a part swapped, a cut to the close grade) is taken down, and each is seen only while
+    its source is. Before, one left behind was drawn every frame for the rest of the level.
 - The bar is drawn in the seventh generation's form render, as the citadel after it is: its surfaces material, lit by
   its own lamps and signs with each lamp's shadow, the neon and the jukebox burning past white, the people casting as
   they move. A room kit can name the era it is read in by default (`era/stage.js` a kit's `era`, `stageKitEraOf`, read
@@ -89,7 +96,8 @@
 - Lucien is the rail's hero where the creator names none, as the Fallen Angel worked example made him
   (`fallen-angel.js` `LUCIEN`): a man on the realistic body, light-brown hair in a ponytail, a long pale coat open over
   dark clothes, leather pauldrons, cavalier boots and gloves, under a moon-and-iron direction with a feather motif, and
-  a cocky swagger in his walk. The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of
+  a cocky swagger in his walk. His coat is cut without the example's epaulettes, stocking and storm flap: on an open
+  coat over the pauldrons they tore its front into shards at the chest and the collar, plain in the bar's close shots. The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of
   it), not the setting's tunics.
 - A game can have its people speak as subtitles (`ui.talk: 'line'`, read by `playscape/ui/interface-look.js`, carried
   to each level's play by `gameworld/levels.js`): the line alone over the picture, the speaker's name small above it,

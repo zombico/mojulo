@@ -345,9 +345,10 @@ STAGE_KITS['research-lab'] = Object.freeze({
 // plaster, old brick on the back wall, a pressed-tin ceiling on dark beams; dressed (bar-dress.js) with the bar along the
 // back wall, the back-bar's bottles under a mirror, the neon devil over it, stools, booths and tables, lit by pendants.
 // (read in the form render by default, `era`, the seventh generation's: its materials lit by its own lamps, each lamp's
-// shadow, its actors casting; a cube's era or the read's over it)
+// shadow, its actors casting; a cube's era or the read's over it. Its `shade` low: black between the lamps, and its people
+// lit by the lamps where they stand, not shown in their paint's own light)
 STAGE_KITS['dive-bar'] = Object.freeze({
-  shell: 'bar', era: 'gen-7', grid: 1, bay: 4, wall: 0.4, reference: 'gothic-night', ambient: '#4a3026',
+  shell: 'bar', era: 'gen-7', shade: 0.16, grid: 1, bay: 4, wall: 0.4, reference: 'gothic-night', ambient: '#4a3026',
   door: { width: 1.5, height: 2.4, frame: 0.1, out: 0.04 },
   torch: { color: '#ffb066', intensity: 0.95, radius: 3.6 },
   rubble: null,
@@ -668,7 +669,8 @@ export function planStage(m = {}) {
   // lamp-lit pools, its figures lit by its lamps where they stand (scene/channels/form.js lightAt); the paint render
   // keeps its own bake
   if (m.shade !== undefined && !(typeof m.shade === 'number' && m.shade >= 0.02 && m.shade <= 0.6)) throw new Error('stage: shade is the share of the light a surface turned from every lamp keeps, 0.02 (black shade) to 0.6');
-  const shade = m.shade ?? null;
+  // (a kit may name its own, the room it is: the dive bar's black shade between its lamps, its people lit by them)
+  const shade = m.shade ?? (typeof kitG.shade === 'number' ? kitG.shade : null);
   // PLOT (`plot: { <room>: { torches?, fill?, key?, lead? } }`, opt-in): a room's light DESIGNED, not laid by the kit's
   // rhythm (era/laws.js 'value-by-light': a place's contrast is its light's). `torches` how many of its wall torches it
   // keeps, spread round it (the rest taken down, fixture and all); `fill` what each kept one gives (× its own: the form

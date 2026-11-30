@@ -60,7 +60,7 @@ export const BAR_CAST = f({
 });
 // LUCIEN, the hero (the rail's own, where the creator names none): the Fallen Angel worked example's
 // (docs/examples/fallen-angel): a man on the realistic body, light-brown hair drawn back in a ponytail, a long pale coat
-// open over dark clothes, plain leather pauldrons, cavalier boots and gloves, under a moon-and-iron direction with a
+// open over dark clothes (cut clean: below), plain leather pauldrons, cavalier boots and gloves, under a moon-and-iron direction with a
 // feather motif; cocky, a swagger in his walk. The starter's sword and actions kept
 export const LUCIEN = f(JSON.parse(JSON.stringify({
   direction: { tradition: 'western', primary: 'moon', secondary: 'iron', motif: ['feather'] },
@@ -73,7 +73,9 @@ export const LUCIEN = f(JSON.parse(JSON.stringify({
       language: {
         top: { family: 'knit', sleeve: 'short', fit: 'skin' },
         bottom: { family: 'woven', leg: 'long', cut: 'tapered', into: 'boots' },
-        outer: { family: 'woven', sleeve: 'elbow', hem: 'midi', open: true, cuff: 'rolled', epaulettes: true, stocking: true, cut: 'aline', stormFlap: true, posed: true },
+        // (the coat without the worked example's epaulettes, stocking and storm flap: on an open coat over the pauldrons
+        // they tore its front into shards at the chest and the collar, seen in the bar's close shots)
+        outer: { family: 'woven', sleeve: 'elbow', hem: 'midi', open: true, cuff: 'rolled', cut: 'aline', posed: true },
         feet: 'cavalierBoots', hands: 'cavalierGloves',
       },
       pieces: [{ kind: 'pauldron', plain: true, pair: true, size: 0.7, colour: 'leather' }],

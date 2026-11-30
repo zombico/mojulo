@@ -6452,6 +6452,10 @@ function __mojBackdrop(from, look, shift) {
     for (const id in __bodies) {
       const g = __bodies[id], e = __world.byId[id]; if (!g || !e || !e.transform) continue;
       const B = scan || !bodies[id] ? own(id, g) : bodies[id], P = e.transform.pos, live = g.visible !== false && !e.gone;
+      // (a copy goes with its source: one whose mesh has left the body (a part swapped, a cut to the close grade) is taken
+      // down, else it is drawn every frame on with nothing to show for it; and each is seen only while its source is)
+      if (scan) for (const S of B.slots) S.twins = S.twins.filter(({ o, t }) => { if (o.parent && o.parent === t.parent) return true; if (t.parent) t.parent.remove(t); return false; });
+      for (const S of B.slots) for (const { o, t } of S.twins) t.visible = o.visible;
       // (the floor under it: where it last stood, held through a jump)
       if (B.z === null || e.grounded !== false) B.z = P[2] || 0;
       // the lamps that light it most, by what each gives at its chest

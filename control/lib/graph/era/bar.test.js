@@ -106,6 +106,10 @@ describe('the dive bar', () => {
     expect(stageKitEraOf(BAR)).toBe('gen-7');
     expect(stageKitEraOf({ ...BAR, geocube: 'gothic-night' })).toBe(null);
     expect(stageKitEraOf({ kind: 'stage', kit: 'gothic-stone' })).toBe(null);
+    // (and its own shade, black between the lamps: its people lit by the lamps where they stand; a stage's own over it)
+    expect(plan.shade).toBe(STAGE_KITS['dive-bar'].shade);
+    expect(planStage(withProgram({ kind: 'stage', kit: 'dive-bar', shade: 0.4, program: { use: 'tavern', seed: 157, rooms: { taproom: { w: 13, d: 10, h: 4.2 } } } })).shade).toBe(0.4);
+    expect(planStage(withProgram({ kind: 'stage', kit: 'gothic-stone', program: { use: 'tavern', seed: 1 } })).shade ?? null).toBe(null);
   });
 
   it('deterministic: the same recipe, the same bar', () => {
