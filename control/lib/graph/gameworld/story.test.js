@@ -337,6 +337,16 @@ describe('a companion light: a fairy that follows as a light, never a party', ()
     expect(readGameworld(W({ cast: { ...GLOW, sprite: { ...GLOW.sprite, leaves: 'sprite-falls' } } })).characters.cast.sprite.leaves).toBe('sprite-falls');
     expect(() => readGameworld(W({ cast: { sprite: { joins: 'x', leaves: 'x' } } }))).toThrow(/cast\.sprite\.leaves is the flag/);
   }, 120_000);
+  it('design_game: every level carries the lights, the party none of them', () => {
+    const S = runSteps(W({ cast: { ...GLOW, sprite: { ...GLOW.sprite, leaves: 'sprite-falls' } } }), { ref: 'gw' });
+    const levels = S.filter((s) => /^level-/.test(s.key)).map((s) => (s.order.args ?? s.order).manifest).filter((m) => m && Array.isArray(m.entities));
+    expect(levels.length, JSON.stringify(S.filter((s) => /^level-/.test(s.key)).map((s) => Object.keys(s.order)))).toBeGreaterThan(0);
+    for (const m of levels) {
+      expect(m.play.lights).toEqual(expect.arrayContaining([{ who: 'sprite', leaves: 'sprite-falls' }, { who: 'guard', joins: 'joined-guard' }]));
+      expect((m.play.party ?? []).some((p) => p.who === 'sprite' || p.who === 'guard')).toBe(false);
+      expect(m.entities.find((e) => e.id === 'sprite').body.orb).toBe(true);
+    }
+  }, 240_000);
 });
 
 describe('the story in a building level (structure rails merged in)', () => {
