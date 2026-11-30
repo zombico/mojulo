@@ -1,0 +1,25 @@
+### Ebon Spirits: the knight's combat, slower and more deliberate than Fallen Angel's
+
+- The Ebon Spirits template (the God of War and Dark Souls rail) is retuned so every blow is committed and paid for, and
+  it is slower than Fallen Angel on every dial, with Fable of Artesia's sword between them. Its numbers come from the
+  Souls games' frame data, doubled to 60 fps:
+  - The roll is 40 frames, invincible for 24 of them (Dark Souls 3's 433 ms), and its tail is open to a blow.
+  - The parry is open 12 frames after the guard goes up.
+  - The lock-on reaches 15 m, and the camera sits 4 m back over the shoulder.
+- The knight has no jump. A feel blended toward a template that jumps still jumps.
+- One stamina pool, as in the Souls games. The sprint, the roll, every blow and every block spend it. Its refill waits
+  half a second after a spend, runs at a fifth of the speed behind the guard, and runs dry into being winded. A blow is
+  taken at any stamina above none.
+- The knight's kit, a sword and shield:
+  - Three cuts, each 44 frames or more, the blow 18 frames in.
+  - The overhead heavy, 31 frames to the blow.
+  - The lunging thrust on back + heavy.
+  - No launcher, no juggle, no sidearm.
+  - A world on the Ebon Spirits feel now finds this kit, where it used to borrow Fallen Angel's.
+- Poise is a threshold in the knight's games. A blow chips a foe's poise (a grunt 30, an elite 60, a boss 110), and only
+  a break, or the killing blow, staggers it. A chipped poise waits before it refills (Elden Ring's stance). Every other
+  game keeps the rule that a melee connect always staggers.
+- A hit freezes both bodies longer the harder it lands: a short freeze on a light cut, a held one on a heavy, God of War's
+  beat.
+- Every exported game page carries the new runtime code, so their recipes change, but the new rules are opt-in: a game
+  without the knight's feel or kit plays exactly as before.

@@ -232,6 +232,15 @@ export function buildCombatMelee(E) {
       // opener — the combo's payoff. A killing blow floors it either way
       // (armReaction's kill override).
       const topples = (P.topple != null ? !!P.topple : e.swingClip === 'swing_back') && (P.combo ? !!e.swingCombo : true);
+      // (POISE AS A THRESHOLD, opt-in: a moveset that numbers its blows' poise, `moveset.poise` (an arsenal's, combos.js),
+      // chips the body's poise by the blow's `poise` as ranged fire does; only a break, or the killing blow, reacts: a
+      // grunt shrugs off a light cut and keeps swinging, a heavy breaks it, a toppling blow floors it. The poise waits
+      // its `poiseDelay` after a chip before it refills, combat-hit.js. Absent, every connect breaks it, as it always has)
+      if (P.poise != null) {
+        const dead = tg.body && Number.isFinite(tg.body.hp) && tg.body.hp <= 0;
+        if (Number.isFinite(tg.poise) && tg.staggerT == null) { tg.poise -= P.poise; if (Number.isFinite(tg.poiseDelay)) tg.poiseWait = tg.poiseDelay; }
+        if (dead || (Number.isFinite(tg.poise) && tg.poise <= 0) || !Number.isFinite(tg.poise)) { if (tg.poise <= 0) tg.poiseBreaks = (tg.poiseBreaks || 0) + 1; armReaction(tg, topples ? 'topple' : 'stagger', topples, { launch: P.launch }); }
+      } else
       armReaction(tg, topples ? 'topple' : 'stagger', topples, { launch: P.launch });
       // (a launch that threw its target up: the launcher's rise may follow, combat-melee.js stepMoveset; a SLAM drives a
       // juggled target down into the ground, the landing its knockdown)
@@ -510,9 +519,12 @@ export function buildCombatMelee(E) {
       e.blockT = Math.max(0, e.blockT - dt);
       if (e.guardPush) { const k = G.stun > 0 ? e.blockT / G.stun : 0; e.transform.pos[0] += e.guardPush[0] * k * dt; e.transform.pos[1] += e.guardPush[1] * k * dt; }
     } else e.guardPush = null;
-    const St = G.stamina;
-    if (St) { if (e.guardSt == null) e.guardSt = St.max; if (!e.guarding) e.guardSt = Math.min(St.max, e.guardSt + St.regen * dt); }
-    const can = e.swingT == null && !ctx.dodging && e.staggerT == null && e.grounded !== false && !(e.weapon && e.weapon.charging) && !(St && e.guardSt <= 0 && !e.guarding);
+    // (`stamina.shared`: the guard spends the hero's one pool, the sprint's gauge (`e.boost`, rules-platform.js), never
+    // a pool of its own; an empty gauge raises no guard)
+    const St = G.stamina, shared = !!(St && St.shared);
+    if (St && !shared) { if (e.guardSt == null) e.guardSt = St.max; if (!e.guarding) e.guardSt = Math.min(St.max, e.guardSt + St.regen * dt); }
+    const dry = St && (shared ? !((e.boost ?? 0) > 1e-6) : e.guardSt <= 0);
+    const can = e.swingT == null && !ctx.dodging && e.staggerT == null && e.grounded !== false && !(e.weapon && e.weapon.charging) && !(dry && !e.guarding);
     const want = !!input.guard;
     if (want && !e.guarding && can) { e.guarding = true; e.guardAt = now; }
     // (`blockT` is unset until the guard first blocks: a guard never struck still comes down when let go)
@@ -542,7 +554,8 @@ export function buildCombatMelee(E) {
     // BLOCKED: blockstun, pushed back along the blow, the stamina spent (run dry: the guard broken, a stagger)
     tg.blockT = G.stun; tg.guardPush = [-ux * G.push, -uy * G.push]; tg.blocks = (tg.blocks || 0) + 1;
     let broke = false;
-    if (G.stamina) { tg.guardSt = (tg.guardSt ?? G.stamina.max) - G.stamina.cost; if (tg.guardSt <= 0) { tg.guardSt = 0; broke = true; } }
+    if (G.stamina && G.stamina.shared) { tg.boost = (tg.boost ?? 0) - G.stamina.cost; if (tg.boost <= 1e-6) { tg.boost = 0; tg.boostLock = true; broke = true; } }
+    else if (G.stamina) { tg.guardSt = (tg.guardSt ?? G.stamina.max) - G.stamina.cost; if (tg.guardSt <= 0) { tg.guardSt = 0; broke = true; } }
     tg.lastGuard = { seq: tg.guardSeq, kind: broke ? 'break' : 'block', by: A.id, t: state.time, at: Math.round((state.time - (tg.guardAt ?? state.time)) * 1e4) / 1e4 };
     state.clashes.push({ seq: state.clashSeq++, pos: at, dir: [ux, uy], t: state.time, fxColor: 0xcfe8ff, fxScale: 2.5, n: 16 });
     if (broke) { tg.guarding = false; tg.blockT = 0; tg.guardPush = null; armReaction(tg, 'stagger', true); if (tg.staggerT != null && G.stamina.break > 0) tg.reactDur = G.stamina.break; }
@@ -716,9 +729,14 @@ export function buildCombatMelee(E) {
       }
       // (a move that costs MP, the pool short: refused, said)
       if (next && M.moves[next.move].mp > 0 && (e.mp ?? 0) < M.moves[next.move].mp - 1e-9) { say(b, 'dropped', `not enough MP (${Math.floor(e.mp ?? 0)} of ${M.moves[next.move].mp})`); S.buf = null; next = null; }
+      // (THE ONE POOL, opt-in, the moveset's `stamina`: a blow spends the hero's stamina (the sprint's gauge, `e.boost`), a
+      // move's `stamina` of a pool of 100; taken at any stamina above none, as the Souls games take it, the pool run dry
+      // by it and winded; none left: refused, said)
+      if (next && M.stamina && M.moves[next.move].stamina > 0 && r.boostMax > 0 && !((e.boost ?? r.boostMax) > 1e-6)) { say(b, 'dropped', 'out of stamina'); S.buf = null; next = null; }
       if (next) {
         const mv = M.moves[next.move];
         if (mv.mp > 0) e.mp -= mv.mp;
+        if (M.stamina && mv.stamina > 0 && r.boostMax > 0) e.boost = Math.max(0, (e.boost ?? r.boostMax) - (mv.stamina * r.boostMax) / 100);
         if (boosting) { e.boostCut = true; boosting = false; }   // a strike out of the sprint cuts it
         // (a launcher, taken on back + heavy, turns to the foe it was pulled back from, never along the stick)
         const aimA = airborne && e.mvThrown != null && world && world.byId ? world.byId[e.mvThrown] : null;
@@ -735,7 +753,7 @@ export function buildCombatMelee(E) {
         const was = M.moves[S.move], c1 = was ? (was.contact ?? r.strikeContact ?? [0, 0.6])[1] : 0;
         const onPlant = !!(mv.plant && was && was.plant && e.swingT != null && e.swingT <= (c1 + Math.max(c1 + 0.05, 0.94)) / 2);
         e.swingT = 0; e.swingClip = r.moveClips && mv.clip ? (mv.travel && !travels ? `${mv.clip}_still` : onPlant ? `${mv.clip}_on` : mv.clip) : spec.clip;
-        e.strikeParams = { ...spec.params, ...(Wc && Wc.reach != null ? { reach: Wc.reach } : {}), ...(mv.reach ? { reach: mv.reach } : {}), damage: (r.strikeDamage ?? 0) * (Wc && Wc.damage != null ? Wc.damage : 1) * (mv.damage ?? 1), ...(mv.impact != null ? { impact: mv.impact } : {}), topple: !!mv.topple, launch: mv.launch ?? 0, ...(mv.slam ? { slam: mv.slam } : {}), ...(mv.knock ? { knock: mv.knock } : {}) };
+        e.strikeParams = { ...spec.params, ...(Wc && Wc.reach != null ? { reach: Wc.reach } : {}), ...(mv.reach ? { reach: mv.reach } : {}), damage: (r.strikeDamage ?? 0) * (Wc && Wc.damage != null ? Wc.damage : 1) * (mv.damage ?? 1), ...(mv.impact != null ? { impact: mv.impact } : {}), topple: !!mv.topple, launch: mv.launch ?? 0, ...(mv.slam ? { slam: mv.slam } : {}), ...(mv.knock ? { knock: mv.knock } : {}), ...(M.poise ? { poise: mv.poise ?? 0 } : {}) };
         // (an air move's KICK, the air's stickiness: the climb or the fall stopped, the hero lifted a little as it begins, the
         // hang holding it there beside the foe it struck)
         if (mv.air && M.air && !e.grounded) e.vel[2] = M.air.kick;

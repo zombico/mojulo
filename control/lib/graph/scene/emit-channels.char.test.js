@@ -1278,3 +1278,9 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-11-28 (1127-split-screen merged with 1116-rc after #156): the candidate's pins, then this branch's
 // emission over them: every fixture that embeds the controllable runtime (the seat cameras, the group frame's gate,
 // turns) and `seat-lobby` (the same runtime). Every other page is the candidate's, byte for byte.
+// Re-pinned 2026-11-30 (1130-ebon-spirits-rail: the knight's seams): every fixture that embeds the controllable runtime.
+// Each seam is opt-in and no fixture carries one: `noJump` (rules-platform.js), the stamina refill's `boostDelay` and
+// `boostGuardRegen` (rules-platform.js), the roll's `dodgeIframes` window (maneuvers.js), a guard on the one pool
+// (`guard.stamina.shared`) and blows that spend it (`moveset.stamina`), poise as a threshold (`moveset.poise`) and its
+// `poiseDelay` (combat-melee.js, combat-hit.js). The source the page inlines changed; no fixture's play did (the trace pins
+// hold).

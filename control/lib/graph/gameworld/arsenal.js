@@ -5,7 +5,8 @@
  *   gameworld.arsenal: 'auto' | false | a template's id | { from: <template>, …edits } | a whole arsenal
  *     'auto'       the kit of the world's feel template (combos.js arsenalFor: the nearer template that has one); none
  *                  when its template has no kit
- *     a template   combos.js TEMPLATE_ARSENALS: fallen-angel (the stylish game), fable-of-artesia (the action-adventure)
+ *     a template   combos.js TEMPLATE_ARSENALS: fallen-angel (the stylish game), fable-of-artesia (the action-adventure),
+ *                  ebon-spirits (the knight: every blow on the one stamina pool, poise a threshold)
  *     { from }     that template's kit with edits over it: `art`, `ranged` replaced; `timing`, `mp`, `juggle` merged;
  *                  `weapons` by id (a known id's `moves` merged move by move, a move `null` dropped; its `combos` by id,
  *                  `{ id, drop: true }` dropped; any other field replaced; `{ id, drop: true }` drops the weapon; a new
@@ -54,6 +55,15 @@ export function stringDamage(A) {
   const c = W.combos.find((x) => !x.air && x.beats[0] === 'L') ?? W.combos.find((x) => !x.air) ?? W.combos[0];
   const per = c.moves.reduce((s, id) => s + (W.moves[id]?.damage ?? 1), 0);
   return per * (W.damage ?? 1) * HELD_STRIKE.normal.damage;
+}
+/** A FOE'S POISE in a world whose kit numbers it (combos.js `poise`): its rank's, refilled at the table's `regen` a second
+ * once its `delay` has passed since the last chip (absent: the poise over 13 s, Elden Ring's stance): one scale, the
+ * kit's, as its health is. No table: nothing (zero bytes). */
+export function foePoise(e, A) {
+  const P = A?.poise;
+  if (!P || !e?.body) return {};
+  const rank = e.rule?.mind?.rank ?? 'minion', poise = P[rank] ?? P.minion;
+  return { poise, poiseRegen: P.regen ?? 13, poiseDelay: P.delay ?? Math.round((poise / 13) * 100) / 100 };
 }
 export const foeHealth = (rank, A) => Math.max(1, Math.round((STRINGS_BY_RANK[rank] ?? STRINGS_BY_RANK.minion) * stringDamage(A)));
 
@@ -109,10 +119,10 @@ function editedKit(raw) {
   const { from, ...E } = raw;
   if (!TEMPLATE_ARSENALS[from]) no(`.from is a template with a kit (${TEMPLATES.join(', ')}), not '${from}'`);
   const K = structuredClone(TEMPLATE_ARSENALS[from]);
-  for (const k of Object.keys(E)) if (!['timing', 'weapons', 'ranged', 'juggle', 'art', 'mp', 'switch', 'clang'].includes(k)) no(`edit '${k}' is not part of an arsenal (timing, weapons, ranged, juggle, art, mp, switch, clang)`);
-  const out = { ...K, ...(E.art !== undefined ? { art: E.art } : {}), ...(E.ranged !== undefined ? { ranged: E.ranged } : {}), ...(E.switch !== undefined ? { switch: E.switch } : {}), ...(E.clang !== undefined ? { clang: E.clang } : {}) };
-  // (timing, mp and the juggle merged over the kit's; null drops the kit's)
-  for (const k of ['timing', 'mp', 'juggle']) {
+  for (const k of Object.keys(E)) if (!['timing', 'weapons', 'ranged', 'juggle', 'art', 'mp', 'switch', 'clang', 'stamina', 'poise'].includes(k)) no(`edit '${k}' is not part of an arsenal (timing, weapons, ranged, juggle, art, mp, switch, clang, stamina, poise)`);
+  const out = { ...K, ...(E.art !== undefined ? { art: E.art } : {}), ...(E.ranged !== undefined ? { ranged: E.ranged } : {}), ...(E.switch !== undefined ? { switch: E.switch } : {}), ...(E.clang !== undefined ? { clang: E.clang } : {}), ...(E.stamina !== undefined ? { stamina: E.stamina } : {}) };
+  // (timing, mp, the juggle and the poise table merged over the kit's; null drops the kit's)
+  for (const k of ['timing', 'mp', 'juggle', 'poise']) {
     if (E[k] === undefined) continue;
     if (E[k] === null) { delete out[k]; continue; }
     if (!isObj(E[k])) no(`.${k} is an object merged over the kit's, or null to drop it`);
@@ -209,7 +219,7 @@ export function armLevel(G, manifest) {
   const foe = (e) => {
     if (!(e && e.team === 'foes' && e.body && Number.isFinite(e.body.hp))) return e;
     // (times its genre row's share, where its game's foes are made harder: hero-rows.js `foes.hp`)
-    const body = { ...e.body, hp: Math.round(foeHealth(e.rule?.mind?.rank ?? 'minion', R.arsenal) * (genreHero(G)?.foes?.hp ?? 1)), ...(combo && e.body.combo === undefined ? { combo } : {}) };
+    const body = { ...e.body, hp: Math.round(foeHealth(e.rule?.mind?.rank ?? 'minion', R.arsenal) * (genreHero(G)?.foes?.hp ?? 1)), ...(combo && e.body.combo === undefined ? { combo } : {}), ...foePoise(e, R.arsenal) };
     // (a boss's phases never step into the counter a string cannot answer: bossPhases)
     const phases = bossPhases(e.rule?.mind);
     return { ...e, body, ...(phases ? { rule: { ...e.rule, mind: { ...e.rule.mind, phases } } } : {}) };

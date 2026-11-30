@@ -1,0 +1,100 @@
+import { describe, it, expect } from 'vitest';
+import { composeLive } from './compose.js';
+import { EBON_ARSENAL, lowerArsenal } from '../../gameworld/combos.js';
+import { foePoise } from '../../gameworld/arsenal.js';
+import { feelRule } from '../../gameworld/feel/lower.js';
+
+// THE KNIGHT'S SEAMS (the Ebon Spirits rail, 1130), each opt-in: the one stamina pool its blows, its roll and its guard
+// spend (combat-melee.js, rules-platform.js), the refill's wait after a spend, poise a threshold (combat-hit.js), the
+// roll's invincible window (maneuvers.js), and no jump. One case a law, on the knight's card and kit.
+const CW = composeLive();
+const DT = 1 / 60, R = feelRule('ebon-spirits'), W = lowerArsenal(EBON_ARSENAL);
+const world = ({ foe = {} } = {}) => {
+  const knight = { ...R, type: 'platform', eye: 0, strike: 'melee', strikeReach: 1.6, strikeDamage: 2, weapons: W, moveset: W[0].moveset };
+  const foeE = { id: 'foe', team: 'foes', rule: { type: 'static' }, transform: { pos: [1.3, 0, 0], heading: Math.PI } };
+  const w = CW.createWorld({ entities: [
+    { id: 'p', pilotable: true, rule: knight, body: { type: 'box', size: [0.6, 0.6, 1.8], hittable: true, hp: 100, poise: 10, radius: 0.35 }, transform: { pos: [0, 0, 0], heading: 0 } },
+    { ...foeE, body: { type: 'box', size: [0.6, 0.6, 1.8], hittable: true, hp: 500, radius: 0.35, ...foePoise({ ...foeE, body: {} }, EBON_ARSENAL), ...foe } },
+  ] });
+  const p = w.byId.p, f = w.byId.foe, hooks = { ground: () => 0 };
+  const step = (inp = {}, n = 1) => { for (let i = 0; i < n; i++) CW.stepWorld(w, inp, DT, hooks); };
+  step({}, 4);
+  return { w, p, f, step };
+};
+const cut = (A) => { A.step({ fire: 1 }); A.step({}, 40); };
+
+describe('the knight\'s card, lowered', () => {
+  it('carries its pool\'s wait and its guard\'s share, the roll\'s window, no jump, and a guard on the one pool', () => {
+    expect(R).toMatchObject({ stamina: true, boostMax: 8, boostDelay: 0.5, boostGuardRegen: 0.2, boostUnlockFrac: 0.3, noJump: true, dodgeIframes: [0.05, 0.65] });
+    expect(R.guard.stamina).toEqual({ shared: true, cost: 2, break: 0.8333 });
+    expect(W[0].moveset).toMatchObject({ stamina: true, poise: true });
+  });
+});
+
+describe('the one stamina pool', () => {
+  it('a cut spends its share of the pool, and the refill waits half a second after it', () => {
+    const A = world();
+    expect(A.p.boost).toBe(8);
+    A.step({ fire: 1 });
+    const after = A.p.boost;
+    expect(after).toBeCloseTo(8 - (18 * 8) / 100, 4);
+    A.step({}, 20);   // (inside the wait: nothing back)
+    expect(A.p.boost).toBeCloseTo(after, 4);
+    A.step({}, 60);
+    expect(A.p.boost).toBeGreaterThan(after + 1);
+  });
+  it('taken at any stamina above none; at none it is refused and said', () => {
+    const A = world();
+    A.p.boost = 0.1; A.p.boostSeen = 0.1;
+    A.step({ fire: 1 });
+    expect(A.p.mvPress).toMatchObject({ beat: 'L', verdict: 'taken' });
+    expect(A.p.boost).toBe(0);
+    A.step({}, 50);
+    A.p.boost = 0; A.p.boostSeen = 0; A.p.boostWait = 1;
+    A.step({ fire: 1 });
+    expect(A.p.mvPress).toMatchObject({ beat: 'L', verdict: 'dropped', why: 'out of stamina' });
+  });
+});
+
+describe('poise a threshold', () => {
+  it('a light cut chips a grunt\'s poise and it keeps its feet; enough cuts break it', () => {
+    const A = world();
+    expect(A.f.poise).toBe(30);
+    cut(A);
+    expect(A.f.poise).toBe(16);
+    expect(A.f.staggerT ?? null).toBe(null);
+    cut(A); cut(A);
+    expect(A.f.poiseBreaks).toBe(1);
+  });
+  it('the chipped poise waits its delay before it refills', () => {
+    const A = world();
+    cut(A);
+    const p0 = A.f.poise;
+    A.step({}, 60);   // (a second: inside a grunt's 30 / 13 s)
+    expect(A.f.poise).toBe(p0);
+    A.step({}, 120);
+    expect(A.f.poise).toBeGreaterThan(p0);
+  });
+  it('a foe of a kit with no poise table: no delay field, every connect reacts as it always has', () => {
+    expect(foePoise({ body: { hp: 1 } }, { weapons: [] })).toEqual({});
+  });
+});
+
+describe('the roll and the jump', () => {
+  it('the roll is invincible in its window and open in its tail', () => {
+    const A = world();
+    A.step({ forward: 1 }, 2);
+    A.step({ forward: 1, boost: 1 }); A.step({ forward: 1 }); A.step({ forward: 1, boost: 1 });
+    expect(A.p.dodgeT).not.toBe(null);
+    const seen = [];
+    for (let i = 0; i < 40 && A.p.dodgeT != null; i++) { seen.push(!!A.p.invincible); A.step({ forward: 1 }); }
+    expect(seen.some((x) => x)).toBe(true);
+    expect(seen[seen.length - 1]).toBe(false);
+  });
+  it('the jump pressed does nothing: the knight fights on foot', () => {
+    const A = world();
+    A.step({ jump: 1 }); A.step({}, 10);
+    expect(A.p.transform.pos[2]).toBe(0);
+    expect(A.p.grounded).not.toBe(false);
+  });
+});

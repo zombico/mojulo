@@ -24,6 +24,9 @@
  *            to the stance after; the body never moves (hero-swing-body.js plantAt). A plant move chained into from
  *            another, taken before its feet were drawn back, starts in the split (its `_on` clip)
  *   mp       the MP it costs (a special's: the arsenal's `mp` pool; refused, said, when the pool is short)
+ *   stamina  the stamina it spends, of a pool of 100 (an arsenal that says `stamina: true`: the hero's one pool, the
+ *            sprint's gauge; taken at any stamina above none, refused at none)
+ *   poise    the poise it chips off what it strikes (an arsenal that numbers its foes' `poise`: only a break reacts)
  *   reach    the metres its blow reaches, in place of the weapon's (a burst's, a shockwave's)
  *   damage   × the held weapon's; impact (the blow's shove: its hitstop grows with it), topple (knocks down), launch
  *   knock    its knockback (worlds/controllable/knock.js): tap, light, heavy, massive, or joules: what it strikes thrown
@@ -115,7 +118,9 @@ export function readCombos(C) {
   for (const [id, m] of Object.entries(C.moves)) {
     const at = `moves.${id}`;
     if (!isObj(m)) no(`${at} is { swing | strike, role, frames, cancel?, contact?, travel?, damage?, impact?, topple?, launch?, cooldown? }`);
-    for (const k of Object.keys(m)) if (!['swing', 'strike', 'role', 'frames', 'cancel', 'contact', 'travel', 'damage', 'impact', 'topple', 'launch', 'cooldown', 'air', 'slam', 'rise', 'arc', 'spin', 'mp', 'reach', 'knock', 'plant'].includes(k)) no(`${at}.${k} is not part of a move`);
+    for (const k of Object.keys(m)) if (!['swing', 'strike', 'role', 'frames', 'cancel', 'contact', 'travel', 'damage', 'impact', 'topple', 'launch', 'cooldown', 'air', 'slam', 'rise', 'arc', 'spin', 'mp', 'reach', 'knock', 'plant', 'stamina', 'poise'].includes(k)) no(`${at}.${k} is not part of a move`);
+    if (m.stamina !== undefined && !num(m.stamina, 0, 100)) no(`${at}.stamina is the stamina it spends, of a pool of 100 (0 to 100)`);
+    if (m.poise !== undefined && !num(m.poise, 0, 500)) no(`${at}.poise is the poise it chips off what it strikes, 0 to 500`);
     if (m.mp !== undefined && !num(m.mp, 0, 200)) no(`${at}.mp is the MP it costs, 0 to 200 (a move with none costs nothing)`);
     if (m.reach !== undefined && !num(m.reach, 0.5, 8)) no(`${at}.reach is the metres its blow reaches, over the weapon's, 0.5 to 8`);
     if (m.arc !== undefined && !num(m.arc, 30, 360)) no(`${at}.arc is the degrees round the hero its blow reaches, 30 to 360 (360: all round, a spin attack's)`);
@@ -197,7 +202,7 @@ export function lowerCombos(C0, { prefix = '' } = {}) {
     ...(m.cooldown > 0 ? { cooldown: r4(m.cooldown / FPS) } : {}),
     ...(m.air ? { air: true } : {}), ...(m.slam > 0 ? { slam: m.slam } : {}), ...(m.rise ? { rise: true } : {}),
     ...(m.arc ? { arc: m.arc } : {}), ...(m.spin ? { spin: m.spin } : {}), ...(m.mp > 0 ? { mp: m.mp } : {}), ...(m.reach ? { reach: m.reach } : {}), ...(m.knock !== undefined ? { knock: { kinetic: m.knock } } : {}),
-    ...(m.plant ? { plant: m.plant } : {}),
+    ...(m.plant ? { plant: m.plant } : {}), ...(m.stamina > 0 ? { stamina: m.stamina } : {}), ...(m.poise !== undefined ? { poise: m.poise } : {}),
   }]));
   // (the ground's tree and the air's: a string made in the air opens from a jump or a launch, the ground's from the feet)
   const tree = {}, airTree = {};
@@ -268,6 +273,7 @@ export const BASIC_ARSENAL = Object.freeze({
  *   fallen-angel       the stylish game (Devil May Cry): the basic arsenal as it stands, the sword and the fist, their
  *                      strings, the launcher on back + heavy, the juggle and the air strings ending in a slam; its
  *                      sidearm the two pistols; swung freestyle (the anime sword)
+ *   ebon-spirits       the knight (God of War, Dark Souls): EBON_ARSENAL, below
  *   fable-of-artesia   the action-adventure (Zelda): the sword and shield, deliberate (a press remembered longer, a string
  *                      that must play further before it chains, a longer rest after the finisher), no launcher, no juggle,
  *                      no air strings; back + heavy is the SPIN ATTACK, the blade swept all round the hero, the body turned
@@ -330,7 +336,42 @@ export const FALLEN_ANGEL_ARSENAL = Object.freeze({ ...BASIC_ARSENAL, art: 'free
   // (its sword parries, the shield's pose with no shield: a stylish hero carries none)
   weapons: BASIC_ARSENAL.weapons.map((W) => (W.id === 'sword' ? { ...W, guard: 'parry', moves: { ...W.moves, ...FA_SPECIALS.moves }, combos: [...W.combos, ...FA_SPECIALS.combos] } : W)),
   ranged: [{ id: 'pistols', name: 'Pistols', mode: 'auto', rof: 9, damage: 0.4, impact: 3, range: 30, infinite: true, hand: 'right', dual: true }] });
-export const TEMPLATE_ARSENALS = Object.freeze({ 'fallen-angel': FALLEN_ANGEL_ARSENAL, 'fable-of-artesia': ARTESIA_ARSENAL });
+/**
+ * THE KNIGHT'S KIT (ebon-spirits, the God of War and Dark Souls rail, 1130): a sword and a shield, every blow committed and
+ * paid for. Slower than Fable of Artesia's and Fallen Angel's at every move (its first cut 44 frames, theirs 27 and 24),
+ * the blow late in the swing (18 frames to it, live about 4, the Souls games' 2 to 4), the chain open only once most of
+ * the recovery has played. Every move spends the hero's ONE POOL (`stamina: true`, a Souls pool of 100: a cut 18, the
+ * heavy 32) and chips its foes' POISE as a threshold (`poise`, Elden Ring's stance: a grunt 30, a boss 110, back 13 a
+ * second after the poise over 13 s; a cut 14 and the heavy 32, Dark Souls 3's straight sword and its heavy): a light cut
+ * never staggers a knight on its own, a heavy may. No launcher, no juggle, no air string, no sidearm, no meter.
+ *   L L L     three cuts, each its own commitment (the third the hardest)
+ *   H         the overhead: two hands, 31 frames to the blow, the foe floored if its poise breaks
+ *   bH        the lunging thrust, back + heavy: reach
+ */
+export const EBON_ARSENAL = Object.freeze({
+  art: 'realistic',
+  // (a press remembered 16 frames, chained up to 12 late, a pause from 20 to 60, a 6-frame blend, 40 of rest after a
+  // finisher: Artesia's 14, 18, 18 to 54, 5, 36)
+  timing: { buffer: 16, late: 12, pause: [20, 60], blend: 6, rest: 40 },
+  stamina: true,
+  poise: { minion: 30, elite: 60, miniboss: 85, boss: 110, regen: 13 },
+  weapons: [
+    { id: 'sword', name: 'Sword and shield', figure: 'drawn', guard: 'shield',
+      moves: {
+        'cut-1': { swing: 'neutral', role: 'opener', frames: 44, cancel: 34, contact: [0.41, 0.5], travel: { kind: 'step', m: 0.3 }, damage: 1, stamina: 18, poise: 14 },
+        'cut-2': { swing: 'left', role: 'filler', frames: 46, cancel: 36, contact: [0.41, 0.5], travel: { kind: 'step', m: 0.3 }, damage: 1.1, stamina: 18, poise: 14 },
+        'cut-3': { swing: 'right', role: 'finisher', frames: 52, contact: [0.42, 0.5], travel: { kind: 'lunge', m: 0.4 }, damage: 1.3, impact: 2, stamina: 20, poise: 18 },
+        overhead: { swing: 'back', role: 'opener', frames: 78, contact: [0.4, 0.46], travel: { kind: 'lunge', m: 0.5 }, damage: 2.4, impact: 3.5, topple: true, stamina: 32, poise: 32, cooldown: 20 },
+        thrust: { swing: 'forward', role: 'opener', frames: 56, contact: [0.43, 0.5], travel: { kind: 'lunge', m: 0.6 }, damage: 1.6, impact: 1.5, stamina: 24, poise: 20, cooldown: 30 },
+      },
+      combos: [
+        { id: 'three-cuts', name: 'Three cuts', beats: ['L', 'L', 'L'], moves: ['cut-1', 'cut-2', 'cut-3'] },
+        { id: 'overhead', name: 'Overhead', beats: ['H'], moves: ['overhead'] },
+        { id: 'thrust', name: 'Lunging thrust', beats: ['bH'], moves: ['thrust'] },
+      ] },
+  ],
+});
+export const TEMPLATE_ARSENALS = Object.freeze({ 'fallen-angel': FALLEN_ANGEL_ARSENAL, 'fable-of-artesia': ARTESIA_ARSENAL, 'ebon-spirits': EBON_ARSENAL });
 export function arsenalFor(feel) {
   const of = (id) => (typeof id === 'string' && TEMPLATE_ARSENALS[id] ? { template: id, arsenal: TEMPLATE_ARSENALS[id] } : null);
   if (typeof feel === 'string') return of(feel);
@@ -405,9 +446,25 @@ export function lowerJuggle(J0) {
   };
 }
 export const SWITCHES = Object.freeze(['between', 'cancel']);
+/** THE POISE TABLE (an arsenal's `poise`): a foe's poise by its rank (mind/vocab.js RANKS), its refill a second and the
+ * wait after a chip before it refills (absent: its poise over 13 s, Elden Ring's stance) */
+export const POISE_RANKS = Object.freeze(['minion', 'elite', 'miniboss', 'boss']);
+export function readPoise(P) {
+  if (!isObj(P)) no(`poise is { ${POISE_RANKS.join(', ')}, regen?, delay? }: its foes' poise by rank`);
+  for (const k of Object.keys(P)) if (![...POISE_RANKS, 'regen', 'delay'].includes(k)) no(`poise.${k} is not part of the poise table (${POISE_RANKS.join(', ')}, regen, delay)`);
+  for (const k of POISE_RANKS) if (!num(P[k], 1, 1000)) no(`poise.${k} is the poise a ${k} carries, 1 to 1000`);
+  if (P.regen !== undefined && !num(P.regen, 0, 1000)) no('poise.regen is the poise back a second, 0 to 1000');
+  if (P.delay !== undefined && !num(P.delay, 0, 60)) no('poise.delay is the seconds after a chip before the poise refills, 0 to 60');
+  return P;
+}
 export function readArsenal(A) {
   if (!isObj(A)) no('an arsenal is { timing?, weapons: [{ id, name?, figure?, sidearm?, reach?, damage?, moves, combos }], ranged?: [one sidearm] }');
-  for (const k of Object.keys(A)) if (!['timing', 'weapons', 'ranged', 'juggle', 'art', 'mp', 'switch', 'clang'].includes(k)) no(`'${k}' is not part of an arsenal (timing, weapons, ranged, juggle, art, mp, switch, clang)`);
+  for (const k of Object.keys(A)) if (!['timing', 'weapons', 'ranged', 'juggle', 'art', 'mp', 'switch', 'clang', 'stamina', 'poise'].includes(k)) no(`'${k}' is not part of an arsenal (timing, weapons, ranged, juggle, art, mp, switch, clang, stamina, poise)`);
+  // (`stamina: true`: its blows spend the hero's one pool, each move's `stamina`, worlds/controllable/combat-melee.js)
+  if (A.stamina !== undefined && typeof A.stamina !== 'boolean') no('stamina is true (its blows spend the hero\'s one pool, each move\'s `stamina`) or false');
+  // (`poise`: its foes' poise by rank, a blow's poise a threshold, not a guaranteed break; `regen` back a second after
+  // `delay` s (absent: the poise over 13, Elden Ring's stance))
+  if (A.poise !== undefined) readPoise(A.poise);
   // (`clang: true`: a blow that meets a foe's blade or its guard only rings, the hero's string never broken: no lock, no
   // parry; worlds/controllable/combat-melee.js `rule.clang`)
   if (A.clang !== undefined && typeof A.clang !== 'boolean') no('clang is true (a met blade or a guard only rings: the string goes on) or false');
@@ -465,6 +522,6 @@ export function lowerArsenal(A0) {
     ...(guardOf(W) ? { guard: { clip: `mv_guard_${W.id}`, pose: guardOf(W) === 'parry' ? 'shield' : guardOf(W), ...(guardOf(W) === 'shield' ? { prop: 'shield' } : {}) } } : {}),
     ...(sidOf(W) ? { sidearm: sideOf(sidOf(W)) } : {}),
     // (each weapon's clips its own: mv_<weapon>_<move>, its stance mv_<weapon>_ready)
-    moveset: { ...lowerCombos({ ...(A.timing ? { timing: A.timing } : {}), moves: W.moves, combos: W.combos }, { prefix: `${W.id}_` }), ...(A.juggle ? { air: lowerJuggle(A.juggle).air } : {}), ...(A.art && A.art !== 'realistic' ? { art: A.art } : {}), ...(A.mp ? { mp: { max: A.mp.max, regen: A.mp.regen ?? 0, onHit: A.mp.onHit ?? 0 } } : {}), ...(A.switch === 'cancel' ? { swap: true } : {}) } }));
+    moveset: { ...lowerCombos({ ...(A.timing ? { timing: A.timing } : {}), moves: W.moves, combos: W.combos }, { prefix: `${W.id}_` }), ...(A.juggle ? { air: lowerJuggle(A.juggle).air } : {}), ...(A.art && A.art !== 'realistic' ? { art: A.art } : {}), ...(A.mp ? { mp: { max: A.mp.max, regen: A.mp.regen ?? 0, onHit: A.mp.onHit ?? 0 } } : {}), ...(A.switch === 'cancel' ? { swap: true } : {}), ...(A.stamina ? { stamina: true } : {}), ...(A.poise ? { poise: true } : {}) } }));
 }
 export const strikesOf = (A) => [...new Set(readArsenal(A).weapons.flatMap((W) => Object.values(W.moves).filter((m) => m.strike).map((m) => m.strike)))];

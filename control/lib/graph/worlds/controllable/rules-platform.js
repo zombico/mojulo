@@ -322,6 +322,10 @@ export function buildRulesPlatform(E) {
     let chargeFrac = 0;   // 0..1 while gathering — the renderer reads it for the charge-up sound
     if (space) {
       // no jump / charge / jump-cut in space — Space is ASCEND, handled by the 6DoF integrate below.
+    } else if (r.noJump === true) {
+      // NO JUMP (opt-in `noJump`, a feel card's `jump.none`: a knight that fights on foot): the press is nothing, and
+      // never kept for the touchdown's buffered jump either.
+      e.jumpBuf = 0;
     } else if (chargeMax > 0) {
       const active = e.jumpCharge >= 0;
       if (!active && input.jumpHeld && e.grounded && !input.boost) e.jumpCharge = 0;
@@ -842,6 +846,8 @@ export function buildRulesPlatform(E) {
     // cold, and latch/clear the empty-lock. `e.boost` is the live seconds-of-thrust remaining;
     // the renderer reads it for the HUD gauge. Deterministic (pure functions of input + dt).
     if (hasGauge) {
+      // (a spend since the last frame, anywhere (a roll, a blow, a block): the refill waits `boostDelay`, opt-in)
+      if (r.boostDelay > 0 && e.boost < (e.boostSeen ?? e.boost) - 1e-9) e.boostWait = r.boostDelay;
       if (jumped) payBoost(jumpCost);   // every launch bites the jump cost (legs still jump at empty)
       if (boosting) {
         payBoost(dt);   // continuous thrust drains 1 unit / sec — boostMax seconds of boost
@@ -860,8 +866,12 @@ export function buildRulesPlatform(E) {
         // OVERHEAT recovery (the bar was drained and locked — a dodge dump, or thrusting it dry)
         // climbs at `overheatRegen` (default boostMax/7.5 — the ~7.5s outage, rev3).
         const rr = e.boostLock ? (r.overheatRegen ?? boostMax / 7.5) : (r.boostRegen ?? boostMax / 5);
-        e.boost = Math.min(boostMax, e.boost + rr * dt);
+        // (a Souls pool, opt-in: `boostDelay` s after a spend before it refills (a spend anywhere: the sprint, a roll, a
+        // blow, a block, read as the gauge falling), and `boostGuardRegen` of its rate behind the guard)
+        if (r.boostDelay > 0 && e.boostWait > 0) e.boostWait = Math.max(0, e.boostWait - dt);
+        else e.boost = Math.min(boostMax, e.boost + rr * (e.guarding && r.boostGuardRegen != null ? r.boostGuardRegen : 1) * dt);
       }
+      if (r.boostDelay > 0) { if (boosting) e.boostWait = r.boostDelay; e.boostSeen = e.boost; }
       // empty-lock: latch spent when drained; the OVERHEAT holds until the bar recovers FULL
       // (rev3 — `boostUnlockFrac` default 1; a world may pin the old 0.15 hysteresis).
       if (e.boost <= 1e-6) e.boostLock = true;
@@ -887,7 +897,10 @@ export function buildRulesPlatform(E) {
     const boostMax = r.boostMax;
     if (!(boostMax > 0)) return;
     const rr = e.boostLock ? (r.overheatRegen ?? boostMax / 7.5) : (r.boostRegen ?? boostMax / 5);
+    // (a Souls pool's wait after a spend runs out here too, opt-in `boostDelay`)
+    if (r.boostDelay > 0 && e.boostWait > 0) { e.boostWait = Math.max(0, e.boostWait - dt); e.boostSeen = e.boost; return; }
     e.boost = Math.min(boostMax, (e.boost ?? boostMax) + rr * dt);
+    if (r.boostDelay > 0) e.boostSeen = e.boost;
     if (e.boost <= 1e-6) e.boostLock = true;
     else if (e.boostLock && e.boost >= boostMax * (r.boostUnlockFrac ?? 1)) e.boostLock = false;
   }
