@@ -10,3 +10,7 @@
   words.
 - Captain Quattro's portrait travels with the campaign (`gameworld/terraformers-portraits.js`): a still, a few
   kilobytes.
+- The Escort shuts its candles down for the fight: as the first wave drops, Captain Quattro has them doused for their
+  safety (a plume's `douse:<who>`, `scene/channels/plume.js`: drawn back into its bell, its light and burn going with
+  it; `ignite` lights it again), and the outro relights them. Its candle shots frame the candles from high in a corner,
+  pulling out, where a level wide on their pads showed only their legs.

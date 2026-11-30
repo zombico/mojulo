@@ -177,7 +177,7 @@ const ESCORT = {
       { id: 'rose', unit: 'iron-rose', at: [-0.8, 0.95], raise: 900, face: 0 },
     ],
     briefing: { steps: [
-      { title: 'The candles', say: 'Two Roman Candles burning in the middle of the rock, pushing it toward the processing point. Lose either and the push fails.', show: ['drop'] },
+      { title: 'The candles', say: 'Two Roman Candles burning in the middle of the rock, pushing it toward the processing point. They shut down for their safety while the field is hot. Lose either and the push fails.', show: ['drop'] },
       { title: 'Drones first', say: 'Sensors read several waves. Drones and larger drones first, landing north of the candles.', show: ['wave1', 'kites', 'wave2', 'wasps'] },
       { title: 'Ground units', say: 'Then spider bots on the ground, crawling in from east and west for the candles\' feet.', show: ['crawl-w', 'crawl-e'] },
       { title: 'Their patrol ship', say: 'Last, the patrol ship itself. Its lift pods first; with them out it settles low and its guns are in reach. Use the spurs for cover.', show: ['patrol-pods', 'patrol-guns'] },
@@ -187,8 +187,9 @@ const ESCORT = {
       { id: 'l2-q1', who: 'quattro', on: { begin: 1 }, after: 10, text: "We're halfway to the resource processing point. But I'm picking up fast-approaching units on our six." },
       { id: 'l2-q2', who: 'quattro', on: { begin: 1 }, after: 11, text: "We'll keep their main forces engaged. Stop them from blowing out the candles." },
       { id: 'l2-q3', who: 'quattro', on: { begin: 11 }, after: 4, text: 'Good work down there. The rock stays on course. Bring them home, Cole.' },
-      { id: 'l2-w1', who: 'cole', on: { begin: 2 }, after: 1, text: 'First wave dropping on the candles. Drones, and a pair of kites up high. Keep them off.' },
-      { id: 'l2-w1b', who: 'cole', on: { begin: 2 }, after: 9, text: 'Ballistics build up their stagger. Keep your rounds on one till it breaks.' },
+      { id: 'l2-off', who: 'quattro', on: { begin: 2 }, after: 0.5, text: 'Shutting the candles down till the field is clear. A hit on a lit bell and we lose the push.' },
+      { id: 'l2-w1', who: 'cole', on: { begin: 2 }, after: 5, text: 'First wave dropping on the candles. Drones, and a pair of kites up high. Keep them off.' },
+      { id: 'l2-w1b', who: 'cole', on: { begin: 2 }, after: 13, text: 'Ballistics build up their stagger. Keep your rounds on one till it breaks.' },
       { id: 'l2-w2', who: 'cole', on: { begin: 3 }, after: 1, text: "I've thinned the second landing. The rest is coming your way." },
       { id: 'l2-cr', who: 'cole', on: { begin: 4 }, after: 1, text: "Ground contacts. Spider bots, crawling for the candles' feet. Cut them off before they get there." },
       { id: 'l2-ship', who: 'quattro', on: { begin: 5 }, after: 1, text: "Patrol ship on your scope. We can't break off to help. Hold the candles." },
@@ -207,12 +208,20 @@ const ESCORT = {
       { shot: { frame: 'wide', on: ['rose'], move: 'track' }, for: 1 },
       { do: { glide: { who: 'rose', to: sky([0.5, 0.95]), seconds: 40 } } },
       { wait: 4 },
-      { shot: { frame: 'wide', on: ['pad1', 'pad2'], move: 'pull' }, for: 4 },
+      // (the candles burning, from high and far: the whole of each and its plume, not their legs)
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], move: 'pull' }, for: 4 },
       { wait: 3.5 },
       // (close on the Iron Rose's bridge; its captain over the comms, his portrait in the box: script l2-q1, l2-q2)
       { shot: { frame: 'close', on: ['rose'], move: 'push' } },
       { wait: 15.5 },
       { line: { who: 'cole', say: "Copy, Captain. Rookie, the candles are yours. I'll take the perimeter and thin them as they land." } },
+    ] },
+    // (the engagement: the candles shut down for their safety as the first wave drops, drawn back into their bells)
+    { id: 'shutdown', when: { on: 'objective:begin', match: { task: 't2' } }, beats: [
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull' }, for: 4 },
+      { wait: 0.6 },
+      { do: [{ emit: 'douse:candle' }, { emit: 'douse:candle2' }] },
+      { wait: 2.6 },
     ] },
     // (its guns all down at once: the patrol ship breaks up and goes down)
     { id: 'shipfall', when: { on: 'objective:begin', match: { task: 't7' } }, beats: [
@@ -230,10 +239,15 @@ const ESCORT = {
       { shot: { frame: 'corner', on: ['player', 'cole'], move: 'track' } },
       { line: { who: 'cole', say: "They'll split us and cover each other. We don't let them. One at a time, together." } },
     ] },
-    // (the prologue's end: the field clear, the candles still burning, the rock on its way)
+    // (the prologue's end: the field clear, the candles lit again, the rock on its way)
     { id: 'outro', when: { on: 'objective:begin', match: { task: 't11' } }, names: { cole: 'Cole' }, beats: [
-      { shot: { frame: 'wide', on: ['pad1', 'pad2'], away: 'player', move: 'pull' }, for: 6 },
-      { line: { who: 'cole', say: 'Field clear. Both candles burning.' } },
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull' }, for: 6 },
+      { wait: 0.8 },
+      { do: [{ emit: 'ignite:candle' }, { shake: { k: 0.5, for: 1.8 } }] },
+      { wait: 0.7 },
+      { do: [{ emit: 'ignite:candle2' }, { shake: { k: 0.45, for: 1.8 } }] },
+      { wait: 1.5 },
+      { line: { who: 'cole', say: 'Field clear. Candles relit, both burning.' } },
       { shot: { frame: 'close', on: ['rose'], move: 'push' } },
       { wait: 7 },
     ] },
