@@ -109,10 +109,18 @@ function penOf(P) {
 const MOORED = Object.freeze({ swell: 0.35 });
 function siteShipOf(P) {
   const W = P.site?.ship; if (!W) return null;
-  const T = P._site ?? siteOf(P), D = shipDeck(W.vehicle, { speed: 0, night: !!P.night, ...(P.night ? { sky: NIGHT.sky } : {}) }), at = T.world(W.at);
+  const gangway = W.gangway ? { side: W.gangway.side === 'port' ? -1 : 1, at: W.gangway.at, reach: W.gangway.reach } : null;
+  const T = P._site ?? siteOf(P), D = shipDeck(W.vehicle, { speed: 0, night: !!P.night, ...(P.night ? { sky: NIGHT.sky } : {}), ...(gangway ? { gangway } : {}) }), at = T.world(W.at);
   const heading = T.heading(W.heading ?? Math.PI / 2);
+  // (its deck walked: the shelf's walk, rails, house and gangway carried from the ship's frame onto the land, a quarter turn
+  // at a time, as its boxes stay boxes; its deck at the floor)
+  const q = Math.round((heading - Math.PI / 2) / (Math.PI / 2));
+  if (Math.abs(heading - Math.PI / 2 - q * Math.PI / 2) > 1e-3) throw new Error('infiltration.ground.site.ship.heading: a moored ship lies along one of its frame\'s axes (a quarter turn)');
+  const c = Math.round(Math.cos(q * Math.PI / 2)), s = Math.round(Math.sin(q * Math.PI / 2)), on = (p) => [r2(at[0] + p[0] * c - p[1] * s), r2(at[1] + p[0] * s + p[1] * c), r2(T.floor + p[2])];
+  const box = (b) => { const a = on(b.min), z = on(b.max); return { ...b, min: [Math.min(a[0], z[0]), Math.min(a[1], z[1]), a[2]], max: [Math.max(a[0], z[0]), Math.max(a[1], z[1]), z[2]] }; };
+  const deck = { faces: D.faces.map((f) => ({ ...f, corners: f.corners.map(on) })), colliders: D.colliders.map(box) };
   // (the figure stood from its keel: its deck `deckZ` over it, so the keel that far under the floor; ship-deck.js `at`)
-  return { figure: D.figure, at: [at[0], at[1], r2(T.floor + D.at[2])], heading,
+  return { figure: D.figure, at: [at[0], at[1], r2(T.floor + D.at[2])], heading, deck,
     shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
 }
 const SITE_SHIPS = new WeakMap();
@@ -148,7 +156,7 @@ function onLand(P) {
 export function infiltrationStage(G, P0) {
   const P = onLand(P0);
   // (A SITE: the geocube's own recipe, built by it; nothing of ours drawn)
-  if (P.site) { const Sh = siteShip(P); return { ...P._site.recipe, title: 'infiltration', ...(Sh ? { shipSea: Sh.shipSea } : {}) }; }
+  if (P.site) { const Sh = siteShip(P); return { ...P._site.recipe, title: 'infiltration', ...(Sh ? { shipSea: Sh.shipSea, moored: Sh.deck } : {}) }; }
   const k = P.night ? NIGHT.dim : 1, faces = [], colliders = [];
   const Pn = P.pen ? penOf(P) : null, Bt = builtOf(P);
   const S = P.ship ? shipOf(P) : null;

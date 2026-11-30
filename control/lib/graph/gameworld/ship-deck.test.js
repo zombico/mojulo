@@ -27,6 +27,23 @@ describe('a ship\'s deck', () => {
     expect(house.max[0] - house.min[0]).toBeLessThan(2 * S.halfAt((house.min[1] + house.max[1]) / 2) - 2);   // (side decks round it)
   });
 
+  it('moored alongside, opens its rail for a gangway: a plank out over the water level with the deck, railed each side', () => {
+    const G = shipDeck('supply ship', { speed: 0, gangway: { side: -1, at: -12, reach: 3 } });
+    const plank = G.faces.find((f) => f.group === 'ship:gangway');
+    expect(plank.corners.every((c) => c[2] === 0)).toBe(true);
+    const xs = plank.corners.map((c) => c[0]);
+    expect(Math.min(...xs)).toBeLessThan(-G.halfAt(-12) - 2.9);                       // (out past the hull by its reach)
+    expect(Math.max(...xs)).toBeGreaterThan(-G.halfAt(-12));                           // (in over the deck's edge)
+    // (the port rail open the plank's width, the starboard rail whole; a rail along each side of the plank)
+    const portRail = (y) => G.colliders.some((c) => c.of === 'ship:rail' && c.max[0] < 0 && c.min[1] < y && c.max[1] > y);
+    expect(portRail(-12)).toBe(false);
+    expect(portRail(-14)).toBe(true);
+    expect(G.colliders.some((c) => c.of === 'ship:rail' && c.min[0] > 0 && c.min[1] < -12 && c.max[1] > -12)).toBe(true);
+    expect(G.colliders.filter((c) => c.of === 'ship:gangway')).toHaveLength(2);
+    // (absent, the rail as it was)
+    expect(S.colliders.filter((c) => c.of === 'ship:rail').length).toBeLessThan(G.colliders.filter((c) => c.of === 'ship:rail').length);
+  });
+
   it('lays its sea as a ship making way, the water reflecting the night', () => {
     expect(S.speed).toBeCloseTo(10 * 0.514444, 2);
     expect(S.sea.kind).toBe('ocean');

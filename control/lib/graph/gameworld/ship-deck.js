@@ -7,9 +7,12 @@
  * davit cover. Drawn as the shelf draws it (craft-rig.js, the form render's light), in the naval look of the shelf's
  * other military boats.
  *
- *   shipDeck(word, { speed?, night?, sky? }) → { archetype, label, figure, at: [x, y, z], heading, length, beam, deckZ,
- *                                          seaZ, halfAt(y), colliders, faces, sea, inside(x, y) }
+ *   shipDeck(word, { speed?, night?, sky?, gangway? }) → { archetype, label, figure, at: [x, y, z], heading, length, beam,
+ *                                          deckZ, seaZ, halfAt(y), colliders, faces, sea, inside(x, y) }
  *     speed     knots it is shown making (10)
+ *     gangway   moored alongside: { side: -1 (port) | 1 (starboard), at (metres along, its middle), reach (metres out from
+ *               the hull), width? } a plank out from the deck's edge, its rail opened for it, a rail along each side of
+ *               it: the way off a ship at a quay, level with the deck
  *     night     the sea's colour at night
  *     sky       the level's sky ({ zenith, horizon }, 0 to 255), the water reflecting it (materials/aqua-look.js)
  *   SHIP_DECK   the numbers: the rail's collider reach outboard, its step along the bow's taper, the walk's sheet under
@@ -26,6 +29,8 @@ import { boatDrive, BOAT_DRIVE } from '../craft-shelf/boat-drive.js';
 import { SEAWAY_WATERS } from '../worlds/seaway-scene.js';
 import { resolveAquaLook } from '../materials/aqua-look.js';
 
+// a gangway's plank: its width, and its rails' thickness and height (the deck rail's)
+export const GANGWAY = Object.freeze({ width: 1.4, rail: 0.12, fill: '#5d6266' });
 export const SHIP_DECK = Object.freeze({ out: 2, step: 2, sheet: -0.03, rail: 1.1, speed: 10, nightSea: '#0a1822', fill: '#4f555a' });
 const KN = 0.514444;
 const r2 = (v) => Math.round(v * 100) / 100 + 0;
@@ -33,7 +38,7 @@ const lerpLine = (L, s) => { if (s <= L[0][0]) return L[0][1]; for (let i = 1; i
 const extent = (p) => { const pos = p.soup.pos, mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], pos[i + k]); mx[k] = Math.max(mx[k], pos[i + k]); } return { mn, mx }; };
 
 /** The ship a word names, laid as a deck to play on (see the header); throws, teaching, for a word that is no ship. */
-export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = null } = {}) {
+export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = null, gangway = null } = {}) {
   const hit = typeof word === 'string' ? resolveVehicle(word) : null;
   if (!hit) throw new Error(`ship: '${word}' is not a vehicle of the library`);
   const a = (handlesOf(hit.id).craft ?? [])[0], A = a && CRAFT_ARCHETYPES[a];
@@ -57,7 +62,20 @@ export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = n
     faces.push({ corners: [[-h0, y, z], [h0, y, z], [h1, y1, z], [-h1, y1, z]], fill: SHIP_DECK.fill, group: 'ship:walk', doubleSided: true });
     // (each side's rail over this step: its inner face at the narrower of the step's two breadths, so the taper is never
     // walked off; its collider deeper than a vault crosses, out over the water)
-    for (const sd of [-1, 1]) { const xi = sd * w, xo = sd * (w + SHIP_DECK.out); colliders.push({ min: [r2(Math.min(xi, xo)), r2(y), 0], max: [r2(Math.max(xi, xo)), r2(y1), SHIP_DECK.rail], hold: false, of: 'ship:rail' }); }
+    // (and where a gangway goes over the side, its rail opened the plank's width: the rail run either side of the gap)
+    for (const sd of [-1, 1]) {
+      const xi = sd * w, xo = sd * (w + SHIP_DECK.out), G = gangway && gangway.side === sd ? [gangway.at - (gangway.width ?? GANGWAY.width) / 2, gangway.at + (gangway.width ?? GANGWAY.width) / 2] : null;
+      const runs = G && G[1] > y && G[0] < y1 ? [[y, Math.max(y, G[0])], [Math.min(y1, G[1]), y1]].filter(([a, b]) => b - a > 1e-6) : [[y, y1]];
+      for (const [a, b] of runs) colliders.push({ min: [r2(Math.min(xi, xo)), r2(a), 0], max: [r2(Math.max(xi, xo)), r2(b), SHIP_DECK.rail], hold: false, of: 'ship:rail' });
+    }
+  }
+  // THE GANGWAY: a plank from inside the rail's line out over the water `reach` metres, level with the deck, a rail along
+  // each side of it (deeper than a vault crosses is not asked: it is walked, not run at), its rail opened for it above
+  if (gangway) {
+    const sd = gangway.side, gw = gangway.width ?? GANGWAY.width, ya = gangway.at - gw / 2, yb = gangway.at + gw / 2, h = Math.min(half(ya), half(yb));
+    const x0 = sd * (h - 0.6), x1 = sd * (h + gangway.reach), lo = Math.min(x0, x1), hi = Math.max(x0, x1);
+    faces.push({ corners: [[r2(lo), r2(ya), 0], [r2(hi), r2(ya), 0], [r2(hi), r2(yb), 0], [r2(lo), r2(yb), 0]], fill: GANGWAY.fill, group: 'ship:gangway', doubleSided: true });
+    for (const [a, b] of [[ya - GANGWAY.rail, ya], [yb, yb + GANGWAY.rail]]) colliders.push({ min: [r2(sd > 0 ? h : lo), r2(a), 0], max: [r2(sd > 0 ? hi : -h), r2(b), SHIP_DECK.rail], hold: false, of: 'ship:gangway' });
   }
   // (the stern's rail across the transom, and the bow closed where the walk ends)
   colliders.push({ min: [r2(-half(y0) - SHIP_DECK.out), r2(y0 - SHIP_DECK.out), 0], max: [r2(half(y0) + SHIP_DECK.out), r2(y0 + 0.12), SHIP_DECK.rail], hold: false, of: 'ship:rail' });

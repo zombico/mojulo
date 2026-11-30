@@ -55,8 +55,12 @@ export function readInfiltration(v, at = 'infiltration') {
     S.buildings.slice(1).forEach((b, i) => { if (b.at !== undefined && !(Array.isArray(b.at) && b.at.length === 2 && b.at.every(Number.isFinite))) fail(`.ground.site.buildings[${i + 1}].at is [x, y] from the main building's door, or left out (the builder seats it beside the trail)`); });
     for (const k of ['parked', 'tallGrass']) if (S[k] !== undefined && !(Array.isArray(S[k]) && S[k].every((p) => isObj(p) && Array.isArray(p.at)))) fail(`.ground.site.${k} is a list of { at: [x, y], … } from the main building's door`);
     // (a ship moored on it, its deck at the apron's floor: ship-deck.js, the boat water under it on a calm swell)
-    if (S.ship !== undefined && !(isObj(S.ship) && Object.keys(S.ship).every((k) => ['vehicle', 'at', 'heading'].includes(k)) && typeof S.ship.vehicle === 'string'
-      && Array.isArray(S.ship.at) && S.ship.at.length === 2 && S.ship.at.every(Number.isFinite) && (S.ship.heading === undefined || Number.isFinite(S.ship.heading)))) fail('.ground.site.ship is { vehicle, at: [x, y] from the main building\'s door, heading? (radians in its frame, along its y by default) }: a ship moored with its deck at the floor');
+    if (S.ship !== undefined && !(isObj(S.ship) && Object.keys(S.ship).every((k) => ['vehicle', 'at', 'heading', 'gangway'].includes(k)) && typeof S.ship.vehicle === 'string'
+      && Array.isArray(S.ship.at) && S.ship.at.length === 2 && S.ship.at.every(Number.isFinite) && (S.ship.heading === undefined || Number.isFinite(S.ship.heading)))) fail('.ground.site.ship is { vehicle, at: [x, y] from the main building\'s door, heading? (radians in its frame, along its y by default), gangway? }: a ship moored with its deck at the floor');
+    // (its gangway: over its port or starboard side, its middle `at` metres along it from its middle, `reach` metres out)
+    const Gw = S.ship?.gangway;
+    if (Gw !== undefined && !(isObj(Gw) && Object.keys(Gw).every((k) => ['side', 'at', 'reach'].includes(k)) && ['port', 'starboard'].includes(Gw.side) && Number.isFinite(Gw.at) && Number.isFinite(Gw.reach) && Gw.reach > 0.5 && Gw.reach <= 12))
+      fail('.ground.site.ship.gangway is { side: \'port\' | \'starboard\', at (metres along the ship from its middle, + to its bow), reach (metres out from its hull to the quay, 0.5 to 12) }');
     if (Array.isArray(v.cover) && v.cover.length) fail('.cover is a box of our own; on a site the cover is its yard\'s (ground.site.buildings[0].yard: stacks, barriers, towers) and its parked vehicles');
     site = JSON.parse(JSON.stringify(S));
   }

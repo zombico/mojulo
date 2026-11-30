@@ -56,6 +56,14 @@ describe('a stealth level on a site', () => {
     expect(St.shipSea.z).toBeGreaterThan(ship.transform.pos[2]);                      // (and over its keel)
     expect(Math.max(...St.shipSea.sea.swell.map((w) => w.amp))).toBeLessThan(0.15);   // (a third of the open sea's 0.3 m)
     expect(() => readInfiltration({ ...v, ground: { site: { ...v.ground.site, ship: { vehicle: 'supply ship' } } } })).toThrow(/ship is \{ vehicle, at/);
+    // (its deck walked: the shelf's walk at the floor where the ship lies, its rails and house colliders, on the land)
+    expect(St.moored.faces.some((f) => f.group === 'ship:walk')).toBe(true);
+    const walk = St.moored.faces.filter((f) => f.group === 'ship:walk').flatMap((f) => f.corners);
+    expect(Math.max(...walk.map((c) => Math.abs(c[2] - Tm.floor)))).toBeLessThan(0.1);
+    expect(St.moored.colliders.some((c) => c.of === 'ship:house')).toBe(true);
+    const Pg = readInfiltration({ ...v, ground: { site: { ...v.ground.site, ship: { vehicle: 'supply ship', at: [-4, -50], gangway: { side: 'port', at: -12, reach: 3 } } } } });
+    expect(infiltrationStage({}, Pg).moored.faces.some((f) => f.group === 'ship:gangway')).toBe(true);
+    expect(() => readInfiltration({ ...v, ground: { site: { ...v.ground.site, ship: { vehicle: 'supply ship', at: [0, 0], gangway: { side: 'left', at: 0, reach: 3 } } } } })).toThrow(/gangway is \{ side/);
   });
 
   it('refuses a box of our own on a site: its cover is the yard\'s', () => {

@@ -257,3 +257,9 @@
 - **A moored ship at its waterline** (infiltration-site.js `ship`): the ship's figure stands from its keel, its deck
   that far over it (ship-deck.js `at`); the site stood the keel on the quay, so the ship rode ten metres high, its screws
   in the air. It is stood with its deck at the floor.
+- **A ship's gangway, and a moored ship walked** (gameworld/ship-deck.js `gangway`; infiltration-site.js; the geocube's
+  `moored`): a ship at a quay could not be stepped off. `gangway: { side, at, reach }` opens its rail the plank's width
+  and lays a plank out over the water level with its deck, railed each side. A site's moored ship is walked: its deck's
+  walk, rails, house and gangway carried onto the land (a quarter turn at a time), the page taking them as ground and
+  colliders (`moored`, worlds/world-scene.js). The prologue's dock: Coral starts aboard on the stern deck, the quays at
+  the deck's height, and goes ashore by the gangway onto the west quay while the quay patrol's back is turned.
