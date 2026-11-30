@@ -6,7 +6,8 @@
  *   goal: { tasks: [{ fight: '<a kept fight's name>', at: '<a room of the building>', after?: '<scene id>' }, …] }
  *     in the order they are fought. `after`: the fight a scene opens, begun as that scene ends (scene-end:<id>) where its
  *     ring would wait for the hero, its first wave woken where it stands (a scene that transfigures the room's people
- *     into its foes places them). Each is sealed at its room's doorways from the moment the hero steps into its ring
+ *     into its foes places them). `teach: [<control>]`: the fight teaches the kit as it is fought, its lessons on the
+ *     guide one at a time from the moment it begins (combat-lessons.js); `holding: '<weapon id>'` the one in hand then. Each is sealed at its room's doorways from the moment the hero steps into its ring
  *     until its last wave is down; the last one down ends the level. The hero's hp is the tasks' (a hit FIGHT_HIT of a
  *     hundred); a death begins the fight it fell in again, at the doorway it came in by.
  *
@@ -18,8 +19,10 @@
  *                                ways), its pieces as the stage's props (era/compose-dress.js PIECES), its foes placed,
  *                                the wave gauntlet over them all (an arena a task: entered at its ring, its doorways
  *                                sealed while it stands), and the way a scripted player walks them
- *   tasksCast(G, level, stage, { refs, hero }) → { figures, entities, pilot, props } the foes stood asleep, the pilot
- *                                made hittable, the props (a stage's extra, as a gauntlet's cast is)
+ *   tasksCast(G, level, stage, { refs, hero }) → { figures, entities, pilot, props, lessons? } the foes stood asleep, the
+ *                                pilot made hittable, the props (a stage's extra, as a gauntlet's cast is), and the lessons
+ *                                of the fights that teach (`teach`, combat-lessons.js), each fight's first waiting on its
+ *                                arena's `begun` (lessonsVar)
  *   PROP_OF                    a room primitive's piece on a stage
  *
  * Pure.
@@ -33,6 +36,9 @@ import { fightOf, fightCast, fightWaves, fightPlacements, FIGHT_HIT, taskFoeIds 
 export { taskFoeIds };
 import { standFoe, bestiaryOf, stompOf, targetRimOf } from './foes.js';
 import { PERSON } from './quick.js';
+import { combatLessons } from './combat-lessons.js';
+import { arsenalOfGame } from './arsenal.js';
+import { lowerArsenal } from './combos.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -40,6 +46,8 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 export const PROP_OF = Object.freeze({ 'cover-low': 'barrier', 'cover-tall': 'shelves', pillar: 'pillar', perch: 'perch', urn: 'urn', font: 'font', dais: 'dais', crate: 'crate' });
 
 export { TASK_KINDS, readTasks } from './task-read.js';
+/** the bus var a teaching task's arena sets as it begins (its lessons wait on it) */
+export const lessonsVar = (n) => `task-${n}-begun`;
 
 // where two joined rooms' doorway stands: the middle of the wall they share
 function doorway(a, b) {
@@ -79,7 +87,9 @@ export function layTasks(G, level, stage) {
       props.push({ id: `${T.at}/fight/${p.id}`, kind, room: R.id, at: [p.at[0], p.at[1]], facing: p.rot === 90 ? '+x' : '+y' });
     }
     // (a fight a scene opens, `after`: begun as the scene ends, its first wave woken where it stands, the scene's to place)
+    // (a fight that teaches, `teach`: its arena says on the bus as it begins, so its lessons wait for the fight under way)
     arenas.push({
+      ...(T.teach ? { begun: lessonsVar(k + 1) } : {}),
       waves: placed.map((wave, w) => ({ foes: wave.map((f) => (T.after && !w ? { id: f.id } : { id: f.id, at: f.at })) })),
       enter: T.after ? { on: `scene-end:${T.after}` } : { at: fight.anchors.ring.at.slice(), radius: fight.anchors.ring.r },
       seals: fight.anchors.ways.map((w) => ({ at: w.at.slice(), radius: 1.4, back: w.back.slice() })),
@@ -103,5 +113,12 @@ export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
   const B = bestiaryOf(G), figures = {}, entities = [], part = { figures, entities }, ctx = { rim: targetRimOf(G), sheets: {} };
   for (const t of L.laid) for (const p of t.placed.flat()) standFoe(G, part, { id: p.id, eid: p.eid, entry: p.rank ? { ...B[p.eid], rank: p.rank } : B[p.eid], at: p.at.slice(), heading: p.heading }, { ref: refs[p.eid] ?? null, more: { dormant: true, modeRefs: refs }, ctx });
   const pilot = { ...(hero ? { rule: { stomp: stompOf(G) } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 } } };
-  return { figures, entities, pilot, props: L.props };
+  // (its fights' LESSONS, combat-lessons.js: each teaching fight's controls, the first waiting for that fight under way, the
+  // specials named as the hero's kit names them)
+  const teaching = hero ? (G.levels[level]?.goal?.tasks ?? []).map((T, k) => (T.teach ? { T, k } : null)).filter(Boolean) : [];
+  const lessons = teaching.length ? (() => {
+    const A = arsenalOfGame(G)?.arsenal ?? null, weapons = A ? lowerArsenal(A) : null, sidearm = A?.ranged?.[0]?.name ?? null;
+    return teaching.flatMap(({ T, k }) => combatLessons(T.teach, { weapons, sidearm, holding: T.holding ?? null, when: { var: lessonsVar(k + 1), gte: 1 } }));
+  })() : null;
+  return { figures, entities, pilot, props: L.props, ...(lessons ? { lessons } : {}) };
 }

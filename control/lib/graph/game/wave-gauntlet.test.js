@@ -67,6 +67,19 @@ describe('a wave gauntlet on the bus', () => {
     expect(() => composeMechanics([{ ...SCENED, arenas: [{ enter: { on: '' }, waves: [{ foes: ['p1'] }] }] }], ctx)).toThrow(/enter is/);
   });
 
+  it('an arena that names `begun` says on the bus as it begins: entered, or at its first wave', () => {
+    const T = { kind: 'wave-gauntlet', id: 'bar', arenas: [{ begun: 'task-1-begun', enter: { on: 'scene-end:walk-in' }, waves: [{ foes: ['p1'] }] }] };
+    const r = run([T], [{ secs: 2 }]);
+    expect(r.s.vars['task-1-begun']).toBe(0);
+    B.processEvents(r.s, [{ type: 'scene-end:walk-in' }]);
+    let w = B.watchEvents(r.s); while (w.length) { B.processEvents(r.s, w); w = B.watchEvents(r.s); }
+    expect(r.s.vars['task-1-begun']).toBe(1);
+    const clock = run([{ ...LIFT, arenas: [{ ...LIFT.arenas[0], begun: 'lift-on' }, LIFT.arenas[1]] }], [{ secs: 0.5 }]);
+    expect(clock.s.vars['lift-on']).toBe(0);
+    expect(run([{ ...LIFT, arenas: [{ ...LIFT.arenas[0], begun: 'lift-on' }, LIFT.arenas[1]] }], [{ secs: 1.5 }]).s.vars['lift-on']).toBe(1);
+    expect(() => composeMechanics([{ ...T, arenas: [{ ...T.arenas[0], begun: 'Bad Var' }] }], ctx)).toThrow(/begun is/);
+  });
+
   it('without a way out (the elevator), the last wave down wins at once', () => {
     const { at: _a, back: _b, ...lift } = LIFT;
     const c = composeMechanics([lift], ctx);

@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { pitchStart } from './pitch-start.js';
 import { runSteps, storyReport } from './runner.js';
 import { readGameworld } from './world.js';
-import { BAR_CAST, BAR_FORMS, BAR_FIGHT, barFoeId, barStory } from './fallen-angel.js';
+import { BAR_CAST, BAR_FORMS, BAR_FIGHT, BAR_TEACH, barFoeId, barStory } from './fallen-angel.js';
 
 const { world: W0, laid } = pitchStart({ rail: { from: 'fallen-angel', locked: true } }, { title: 'Fallen Angel' });
 const W = { ...W0, id: 'fallen-angel' };
@@ -14,7 +14,7 @@ describe('Fallen Angel\'s campaign', () => {
   it('lays the bar before the citadel, linked, the game started in the bar; the creator\'s keys win', () => {
     expect(laid).toMatchObject({ by: 'action', levels: ['devils-neon', 'citadel'] });
     expect(W).toMatchObject({ start: 'devils-neon', links: [{ from: 'devils-neon', to: 'citadel' }], fights: { brawl: BAR_FIGHT } });
-    expect(W.levels['devils-neon'].goal.tasks).toEqual([{ fight: 'brawl', at: 'taproom', after: 'walk-in' }]);
+    expect(W.levels['devils-neon'].goal.tasks).toEqual([{ fight: 'brawl', at: 'taproom', after: 'walk-in', teach: [...BAR_TEACH.teach], holding: 'fist' }]);
     expect(Object.keys(W.characters.cast)).toEqual(Object.keys(BAR_CAST));
     expect(() => readGameworld(W)).not.toThrow();
     const own = pitchStart({ story: [], foes: { fiend: { class: 'walker' } }, rail: { from: 'fallen-angel', locked: true } }).world;
@@ -46,6 +46,14 @@ describe('Fallen Angel\'s campaign', () => {
     expect(A.enter).toEqual({ on: 'scene-end:walk-in' });
     expect(A.waves[0].foes.every((f) => f.at === undefined)).toBe(true);
     expect(A.waves[1].foes.every((f) => Array.isArray(f.at))).toBe(true);
+    // (the brawl teaches as it is fought: its lessons on the guide, the first waiting for the brawl under way, which its
+    // arena says as it begins; the kick named as the fist names it)
+    expect(M.guide).toMatchObject({ steps: [], strict: true, mana: true });
+    expect(M.guide.lessons.map((l) => l.fact)).toEqual(['light', 'string', 'heavy', 'mH', 'switch', 'launch', 'air']);
+    expect(M.guide.lessons[0].when).toEqual({ var: A.begun, gte: 1 });
+    expect(M.guide.lessons[3].keys).toMatch(/Push kick$/);
+    // (the citadel's first fight teaches what the bar did not)
+    expect(W.levels.citadel.goal.tasks[0].teach).toEqual(['guns', 'dodge', 'lock']);
     // (the kick is the pilot's own: the scene names the page's pilot, whose kit holds the move it names)
     const pilot = M.entities[0], strike = JSON.stringify(M.play.scenes[0]).match(/"strike":\{[^}]*\}/)[0];
     expect(strike).toContain(`"who":"${pilot.id}"`);

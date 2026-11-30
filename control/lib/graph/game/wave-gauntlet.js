@@ -32,6 +32,8 @@
  *   an arena's `seals`   the same, held only while THAT arena stands: from its beginning (its `enter`, or its first
  *                        wave) to its last wave down. Fights along a level, each sealing its own room's doorways
  *   an arena's `start`   where a death in it puts the player (the gauntlet's `start` unsaid)
+ *   an arena's `begun`   '<bus var>': set to 1 as the arena begins (its enter, else its first wave): what waits on the
+ *                        fight under way (its lessons on the guide) reads it
  *
  * Params:
  *   { id?: 'gauntlet', arenas: [{ waves: [{ foes: ['<entity id>' | { id, at }], after? }], after?, enter? }],
@@ -67,7 +69,7 @@ export function lowerWaveGauntlet(p, ctx) {
   const id = p.id === undefined ? 'gauntlet' : p.id;
   if (typeof id !== 'string' || !ID.test(id)) fail('id is the gauntlet\'s name, lower-case');
   if (!Array.isArray(p.arenas) || !p.arenas.length) fail('needs arenas: [{ waves: [{ foes: [\'<id>\', …] }] }], at least one');
-  p.arenas.forEach((A, a) => { if (!A || !Array.isArray(A.waves) || !A.waves.length) fail(`arenas[${a}] needs waves: [{ foes: [...] }], at least one`); });
+  p.arenas.forEach((A, a) => { if (!A || !Array.isArray(A.waves) || !A.waves.length) fail(`arenas[${a}] needs waves: [{ foes: [...] }], at least one`); if (A.begun !== undefined && !(typeof A.begun === 'string' && /^[a-z][a-z0-9_-]*$/.test(A.begun))) fail(`arenas[${a}].begun is the bus var it sets as it begins, lower-case`); });
   const W = gauntletWaves(p);
   W.forEach((x) => {
     if (!x.foes.length || x.foes.some((f) => !f || typeof f.id !== 'string' || !f.id || (f.at !== undefined && !isVec(f.at)))) fail(`arenas[${x.arena}].waves[${x.wave}].foes is ['<entity id>' | { id, at: [x, y, z] }], at least one`);
@@ -208,6 +210,13 @@ export function lowerWaveGauntlet(p, ctx) {
     world.reactions.push({ on: endE, do: 'toggle', target: sid, to: false }, { on: 'enter', match: { zone }, if: { var: open, lt: 1 }, do: 'emit', type: sealedE, way: j + 1 },
       ...(q.back ? [{ on: 'enter', match: { zone }, if: { var: open, lt: 1 }, do: 'move', target: ctx.player, to: q.back.slice() }] : []));
     if (!j) { if (!p.at) world.reactions.push({ on: endE, do: 'set', var: open, to: 1 }); world.hud.push({ on: sealedE, text: 'sealed: clear the arena', as: 'toast', ttl: 1.4 }); }
+  });
+  // an ARENA's `begun`: a bus var of its own set as it begins (its enter, or its first wave), for what waits on the fight
+  // under way (a fight's lessons, the guide's)
+  p.arenas.forEach((A, a) => {
+    if (typeof A.begun !== 'string' || !A.begun) return;
+    world.vars[A.begun] = 0;
+    world.reactions.push({ on: enters[a] ? inE(a) : waveE(W.findIndex((x) => x.arena === a)), do: 'set', var: A.begun, to: 1 });
   });
   // an ARENA's own ways, sealed while it stands: up at its beginning, down at its last wave's clear
   let heldSaid = seals.length > 0;

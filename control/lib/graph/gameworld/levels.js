@@ -2917,5 +2917,8 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   // (the world's interface on a building's page too, as a walk's (stageLevelOrder): its HUD on mana-ui, and with it the
   // talk box its scenes are said in)
   if (G.ui !== undefined && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null }), ...(G.ui.map !== undefined ? { map: G.ui.map } : {}), ...(G.ui.inventory !== undefined ? { inventory: G.ui.inventory } : {}), ...(G.ui.phone !== undefined ? { phone: G.ui.phone } : {}) } };
+  // (a fight that teaches, tasks.js `teach`: its lessons on the guide, one at a time, each kept up until the hero does it
+  // (strict), the first from the fight under way; drawn on the level's mana HUD where it has one)
+  if (X?.lessons?.length) manifest = { ...manifest, guide: { steps: [], lessons: X.lessons, strict: true, done: '', ...(manifest.manaHud && !manifest.events?.grammar ? { mana: true } : {}) } };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends };
 }

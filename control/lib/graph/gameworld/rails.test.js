@@ -461,12 +461,16 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     expect(P.world).toMatchObject({ start: 'devils-neon', links: [{ from: 'devils-neon', to: 'citadel' }] });
     expect(P.world).toMatchObject({ camera: 'orbit', styleMeter: 'auto', arsenal: { from: RAILS[stylish].handles.pole }, feel: RAILS[stylish].handles.pole, fights: A.fights, foes: A.foes, grade: A.grade });
     expect(Object.keys(P.world.fights)).toEqual(['brawl', ...Object.keys(A.fights)]);
-    expect(P.world.levels.citadel).toEqual(A.level);
+    // (its first fight teaching what the bar did not, fallen-angel.js DUEL_TEACH)
+    const { teach, ...gate } = P.world.levels.citadel.goal.tasks[0];
+    expect(teach).toEqual(['guns', 'dodge', 'lock']);
+    expect({ ...P.world.levels.citadel, goal: { tasks: [gate, ...P.world.levels.citadel.goal.tasks.slice(1)] } }).toEqual(A.level);
     expect(P.world.characters.hero.looks.underlayer).toEqual({ type: 'outfit', style: 'duelist' });
     // (its level a plan its pitch's words name: a cathedral said, the cathedral laid; the same plan's fights and its light)
     const nave = pitchStart({ ...base, name: 'Their Cathedral', rail: { from: stylish, locked: true } }), C = levelPlan('cathedral');
     expect(Object.keys(nave.world.levels)).toEqual(['devils-neon', 'cathedral']);
-    expect(nave.world.levels.cathedral).toEqual(C.level); expect(nave.world.fights).toMatchObject(C.fights);
+    const untaught = (L) => ({ ...L, goal: { tasks: L.goal.tasks.map(({ teach: _t, ...T }) => T) } });
+    expect(untaught(nave.world.levels.cathedral)).toEqual(C.level); expect(nave.world.fights).toMatchObject(C.fights);
     expect(() => readGameworld(nave.world)).not.toThrow();
     expect(P.world.characters.hero.looks.body.form).toBe('realistic');
     // (and the hero its pages compose is one the hero door takes, as design_game asks before it stores the world)

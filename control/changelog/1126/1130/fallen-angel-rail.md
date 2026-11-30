@@ -32,3 +32,14 @@
   kit's push kick, played on the patron who comes up behind Lucien, in place of the staged hurt-and-glide.
 - The mirror of a clip's keys (`polygonizer/hero-jump.js` `mirrored`) swaps a leg's `seat<S>`, which carries a hip past
   its cone; nothing mirrored one before.
+- A fight teaches as it is fought (`gameworld/combat-lessons.js`, a level task's `teach: [...]`, `holding?`). Its lessons
+  sit on the guide one at a time, each kept up until the hero does it (`scene/channels/guide.js`, strict), and the first
+  waits for the fight under way, which its arena now says on the bus (`game/wave-gauntlet.js` an arena's `begun`). The
+  keys are the input map's, and a special is named as the weapon in hand names it, following each `switch`. Fight
+  lessons never give way to a foe close by, as a walk's do, and the guide reads them off the fighting hero: a press the
+  moveset took and its beat, the string's count, a press in the air, the sidearm's rounds, a dodge, the weapon changed,
+  the lock held. A guide without fight lessons is byte for byte as it was. A building level's page carries the guide
+  (`levels.js`, `worlds/world-scene.js`), drawn on its mana HUD.
+- The bar's brawl teaches the fists Lucien kicked with, the string, the heavy, the push kick, the switch to the sword,
+  the launcher and an air string, with a third wave for room to learn in. The citadel's first fight teaches the
+  pistols, the dodge and the lock on.

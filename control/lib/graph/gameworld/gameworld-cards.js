@@ -30,6 +30,7 @@ import { POLES, POLE_IDS, variantsOf } from './feel/cards.js';
 import { WIN_OF_CLASS } from '../egocube/moves.js';
 import { feelCard as feelCardOf, lowerFeel } from './feel/lower.js';
 import { TEMPLATE_ARSENALS, KNOCK_WORDS } from './combos.js';
+import { TEACH_WORDS } from './combat-lessons.js';
 import { STYLISH, VITALS_LOOKS } from './style-meter.js';
 import { SHELF_IDS } from './weapon-shelf.js';
 import { ACTION_OUTFITS } from '../outfit/styles.js';
@@ -536,6 +537,8 @@ function stylishCard() {
     '  and foes, goal.tasks one per room; grade (the screen\'s look).',
     `  Fallen Angel's opens on its bar first (fallen-angel.js): a tavern under a neon devil, its people a story moment`,
     '  whose screenplay walks the hero in and turns them into the brawl\'s foes (transfigure), the brawl { after: <scene> }.',
+    `  A fight TEACHES as it is fought: a task's teach: [${TEACH_WORDS.join(', ')}] (holding?: the weapon in hand), one on`,
+    '  the guide at a time until the hero does it.',
     '',
     'THE KIT (gameworld-feel): arsenal { from, art?, weapons: [{ id, name?, reach, damage, held?, moves, combos }] }; a',
     'weapon of the same id replaces the template\'s, a new id joins it. A move: { swing | strike, role: opener | filler |',

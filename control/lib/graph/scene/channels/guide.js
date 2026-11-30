@@ -2,6 +2,9 @@ import { safeJson } from '../emit-util.js';
 
 // the facts a frame's lesson is done by (its state: rules-frame.js), beside the walk's move, look, jump and sprint
 const FRAME_FACTS = new Set(['boost', 'quick-boost', 'climb', 'assault-boost', 'lock']);
+// the facts a fight's lesson is done by (gameworld/combat-lessons.js COMBAT_FACTS, read off the fighting hero: the
+// moveset's press taken, combat-melee.js; its string's count; the sidearm's rounds; a dodge; the lock; the weapon changed)
+export const FIGHT_FACTS = new Set(['light', 'string', 'heavy', 'launch', 'air', 'mL', 'mH', 'mS', 'guns', 'dodge', 'switch', 'lock-on']);
 
 // In-page script: THE GUIDE (level/guide.js, a sketched map's page): the level's INTRO and THE WAY ON, a beat at a time.
 // ONE THING AT A TIME, in one place at the top of the screen, by what the moment asks:
@@ -39,6 +42,8 @@ export function guideScript(guide, { host = false } = {}) {
   // that waits for its task, `when`; a guide with neither is as it was, byte for byte)
   const L0 = Array.isArray(guide.lessons) ? guide.lessons : [];
   const frameFacts = L0.some((l) => FRAME_FACTS.has(l.fact) || /^fire-/.test(l.fact || '')), waits = L0.some((l) => l.when);
+  // (a FIGHT's lessons: taught in the fight, so they never give way to it; a guide with none is as it was, byte for byte)
+  const fightFacts = L0.some((l) => FIGHT_FACTS.has(l.fact));
   // (STRICT: a lesson waits for the pilot to do it, however long, and no count of them is shown: a level that teaches
   // its controls as it is played, the player getting each right before the next; absent, a lesson is let go after its
   // patience and numbered, as it was)
@@ -148,7 +153,16 @@ ${frameFacts ? `    // (a frame's: its boost held a moment, a quick boost or a c
     const fired = (k) => { const w = p.rule && p.rule.slots && p.rule.slots[k]; return !!(w && w.st && (w.st.shots || 0) > (ls.shots[k] || 0)); };
     const frameDone = L.fact === 'boost' ? (ls.boost || 0) >= 0.6 : L.fact === 'quick-boost' ? (p.qbT || 0) > 0 : L.fact === 'climb' ? (ls.climb || 0) >= 0.5
       : L.fact === 'assault-boost' ? !!p.ab : L.fact === 'lock' ? !!p.locked : /^fire-/.test(L.fact || '') ? fired(L.fact.slice(5)) : null;
-` : ''}    const done = ${frameFacts ? 'frameDone !== null ? frameDone : ' : ''}L.fact === 'move' ? ls.moved >= LESSON.move : L.fact === 'look' ? ls.turned >= LESSON.look : L.fact === 'jump' ? ls.air : L.fact === 'sprint' ? ls.fast >= LESSON.sprint : age >= LESSON.plain;
+` : ''}${fightFacts ? `    // (a fight's: the presses the moveset took since the lesson came up (each its beat, and whether it was taken in the
+    // air), the string's count, the sidearm's rounds, the dodges, the lock held, the weapon in hand)
+    if (ls.seq === undefined) { ls.seq = p.mvPress ? p.mvPress.seq : 0; ls.took = {}; ls.shots = p.weapon ? p.weapon.shots || 0 : 0; ls.dodges = p.dodgeCount || 0; ls.wi = p.weaponIdx || 0; }
+    const mp = p.mvPress;
+    if (mp && mp.seq !== ls.seq) { ls.seq = mp.seq; if (mp.verdict === 'taken') { ls.took[mp.beat] = 1; if (p.grounded === false) ls.took.air = 1; } }
+    const WL = window.__mojCtrl && window.__mojCtrl.world && window.__mojCtrl.world.lock;
+    const fightDone = L.fact === 'light' ? !!ls.took.L : L.fact === 'string' ? !!ls.took.L && (p.mvHit || 0) >= 3 : L.fact === 'heavy' ? !!ls.took.H : L.fact === 'launch' ? !!ls.took.bH
+      : L.fact === 'air' ? !!ls.took.air : /^m[LHS]$/.test(L.fact || '') ? !!ls.took[L.fact] : L.fact === 'guns' ? !!(p.weapon && (p.weapon.shots || 0) > ls.shots)
+      : L.fact === 'dodge' ? (p.dodgeCount || 0) > ls.dodges : L.fact === 'switch' ? (p.weaponIdx || 0) !== ls.wi : L.fact === 'lock-on' ? !!(WL && WL.pilot === p.id && WL.target != null) : null;
+` : ''}    const done = ${frameFacts ? 'frameDone !== null ? frameDone : ' : ''}${fightFacts ? 'fightDone !== null ? fightDone : ' : ''}L.fact === 'move' ? ls.moved >= LESSON.move : L.fact === 'look' ? ls.turned >= LESSON.look : L.fact === 'jump' ? ls.air : L.fact === 'sprint' ? ls.fast >= LESSON.sprint : age >= LESSON.plain;
     // (strict: the lesson done is said on the level's bus, \`lesson:<fact>\`, so an objective can wait for it: game/objectives.js \`act\`)
     if ((done && age >= LESSON.read)${strict ? '' : ' || age >= LESSON.patience'}) { ${strict ? "if (done && L.fact) { try { __inputQueue.push({ type: 'lesson:' + L.fact }); } catch (err) { /* (no bus on the page) */ } } " : ''}li++; ls = null; if (li >= LS.length) phase = 'play'; }
   }
@@ -187,9 +201,9 @@ ${guide.steps.some((x) => x && x.near) ? `      // (a step of many places, its '
         ringOn.mat.uniforms.uLit.value = inside ? GR.rest + (GR.glow - GR.rest) * (0.35 + 0.65 * b) : GR.rest;
         ringOn.inside = inside;
       }` : ''}
-      // (the lessons give way to a fight: a foe come within a few strides is the trail begun, its own keys the ones to show)
+${fightFacts ? '' : `      // (the lessons give way to a fight: a foe come within a few strides is the trail begun, its own keys the ones to show)
       if (phase === 'lessons' && p && W.entities.some((e) => standing(e) && Math.hypot(e.transform.pos[0] - p.transform.pos[0], e.transform.pos[1] - p.transform.pos[1]) < 10)) { li = LS.length; ls = null; phase = 'play'; }
-${waits ? `      // (a lesson that waits for its task, \`when\`: the objectives' task in hand; until then nothing of it shows)
+`}${waits ? `      // (a lesson that waits for its task, \`when\`: the objectives' task in hand; until then nothing of it shows)
       const waitsNow = () => phase === 'lessons' && !!LS[li] && !!LS[li].when && !(window.__mojBus && window.__mojBus.state.vars[LS[li].when.var] >= LS[li].when.gte);
       if (phase === 'lessons' && p && !waitsNow()) lesson(p, now);
       // (read again once a lesson may have passed: the next may wait; while one waits the way on is shown, not hidden)

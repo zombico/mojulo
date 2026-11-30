@@ -7,14 +7,16 @@
  *                 cube, its rooms on the everyday bay). Lucien walks in and the room turns on him, a patron at each step;
  *                 he asks the bartender after a missing girl; a patron gets in his face while another comes up behind,
  *                 changing as he comes, and is kicked into the wall (the kit's push kick, played: the cast's `strike`); the rest stand and change; Lucien answers them, and
- *                 the brawl that teaches the kit begins where they stand (its task `after` the scene)
+ *                 the brawl that teaches the kit begins where they stand (its task `after` the scene, its `teach`)
  *   citadel       Level 1, the citadel: the stylish starter's (action-first-level.js actionStarter), room by room to the
  *                 knight in its sanctum
  *
  *   FALLEN_ANGEL_LOOK       the bar's look: the cube it is drawn on, its bones, its grade
  *   BAR_CAST                the people in the bar (characters.cast) and the bestiary each turns into (`becomes`)
  *   BAR_FOES                the bestiary the bar adds: the infernal people (foes/people.js), each a foe class
- *   BAR_FIGHT               the brawl: its first wave the patrons the scene changed, its second through the back
+ *   BAR_FIGHT               the brawl: its first wave the patrons the scene changed, two more through the back
+ *   BAR_TEACH, DUEL_TEACH   what the brawl teaches as it is fought (the fists, the kick, the sword, the launcher, the
+ *                           air), and the citadel's first fight after it (the pistols, the dodge, the lock on)
  *   barFoeId(eid, n)        the id the brawl's n-th foe of a bestiary entry is minted under (fights.js), what a scene
  *                           transfigures a patron into
  *   barLevel()              → the Devil's Neon as a gameworld level
@@ -49,7 +51,12 @@ export const BAR_CAST = f({
 
 // the brawl in the taproom: its first wave the four patrons changed (woken where the scene left them), its second two
 // more through the back once they are down
-export const BAR_FIGHT = f({ kind: 'melee', waves: f([f({ hulk: 1, stalker: 1, fiend: 2 }), f({ fiend: 2 })]) });
+export const BAR_FIGHT = f({ kind: 'melee', waves: f([f({ hulk: 1, stalker: 1, fiend: 2 }), f({ fiend: 2 }), f({ fiend: 2 })]) });
+// THE LESSONS (combat-lessons.js): what the brawl teaches as it is fought, from the fists Lucien kicked with (the scene's
+// strike took them up) to the sword he draws; and what the citadel's first duel teaches after it, one skeleton to learn
+// the pistols, the dodge and the lock on
+export const BAR_TEACH = f({ holding: 'fist', teach: f(['light', 'string', 'heavy', 'special-heavy', 'switch', 'launch', 'air']) });
+export const DUEL_TEACH = f(['guns', 'dodge', 'lock']);
 export const BAR_TASK = 1;
 
 /** the n-th (from 1) foe of bestiary entry `eid` in the brawl, as fights.js mints it (`foe-<eid>-t<task>f<n>`) */
@@ -68,7 +75,7 @@ export function barLevel() {
   return {
     name: "The Devil's Neon",
     building: { use: 'tavern', geocube: clone(FALLEN_ANGEL_LOOK.geocube) },
-    goal: { tasks: [{ fight: 'brawl', at: 'taproom', after: 'walk-in' }] },
+    goal: { tasks: [{ fight: 'brawl', at: 'taproom', after: 'walk-in', teach: [...BAR_TEACH.teach], holding: BAR_TEACH.holding }] },
   };
 }
 
@@ -149,6 +156,9 @@ export function barStory() {
 /** The campaign: the Devil's Neon, then the starter's citadel, linked, under what the creator wrote. */
 export function fallenAngelCampaign(starter, world = {}) {
   const S = clone(starter), [cid] = Object.keys(S.levels);
+  // (the citadel's first fight teaches what the bar did not: the starter's first task, where it has one)
+  const t0 = S.levels[cid]?.goal?.tasks?.[0];
+  if (t0 && t0.teach === undefined) t0.teach = [...DUEL_TEACH];
   const cast = Object.fromEntries(Object.entries(BAR_CAST).map(([id, { name }]) => [id, { name }]));
   const W = {
     ...S,
