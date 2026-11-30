@@ -336,10 +336,21 @@ export const PRAETORS = f({
     ]),
     lines: f({ enter: 'Horthval, the Fourth Praetor', phases: f(['The stone answers the hammer', 'The tower breaks']) }),
     // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
-    figure: f({ name: 'Horthval', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark',
-      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell' }), dials: f({ stylize: 0.45, mass: 1.1, ornament: 1 }) }),
-      palette: f({ Skin: '#1a1618', Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#1a1414' }),
-      gear: f({ right: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'long', end: 'maul' }) }) }) }) }),
+    figure: f({ name: 'Horthval', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark', hair: 'none',
+      tune: f({ stature: 1.08, shoulders: 1.2, depth: 1.12, waist: 1.12, upperArm: 1.3, forearm: 1.25, thigh: 1.2, calf: 1.15, neck: 1 }),
+      gesture: f(['relaxed', f({ spine: f({ curl: 0 }), hinge: 0, stance: 1.7, shR: f({ yaw: 0, pitch: 20, roll: 40 }), elbowR: 100, wristR: f({ flex: -70, deviation: -20 }) })]),
+      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'R' }), without: f(['tasset', 'cuisse']), dials: f({ stylize: 0.45, mass: 1.15, ornament: 1 }),
+        theme: f({ tones: f({ Plate: '#a9b5a4', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658' }), emissive: f(['Glow']) }),
+        with: f([
+          f({ id: 'cranium-face', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, rigid: true, stack: false, group: 'Socket', signature: f({ kind: 'helm', n: 2.8, pad: 0.011, crown: 0.75, visor: 'lenses', visorGroup: 'Glow', lens: 0.015, group: 'Socket' }) }),
+          f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, rigid: true, stack: false, group: 'Plate', signature: f({ kind: 'helm', n: 2.4, pad: 0.028, scale: 1.08, crown: 0.9, flare: 0.2, group: 'Plate', window: f({ w: 0.8, brow: 0.13, bottom: 0.12, thick: 0.006, nape: 0.12, jaw: f({ drop: 0.2, curl: 0.25, wrap: 0.45 }), back: f({ tuck: 0.2 }), rim: f({ group: 'Iron', w: 0.013, t: 0.004 }) }), horns: f({ u: 0.66, a: 1.5, len: 0.32, r: 0.045, out: 1.6, up: 0.25, back: 0.1, bend: 1, squash: f([1, 0.8]), group: 'Trim' }) }) }),
+          f({ id: 'torso-belt', mode: 'strap', part: 'torso', path: f([f([0.95, 1.4, 'L']), f([0.95, 0.7, 'L']), f([0.95, 0, 'R']), f([0.95, 0.7, 'R']), f([0.95, 1.4, 'R'])]), width: 0.075, thick: 0.012, mugen: 0.002, rad: 0.05, group: 'Leather', signature: f({ kind: 'buckle', w: 0.045, h: 0.04, bar: 0.01, standoff: 0.012, group: 'Trim' }) }),
+          f({ id: 'thighR-fur', mode: 'strap', part: 'thighR', path: f([f([3.1, 0, 'R']), f([3.1, 1, 'R']), f([3.1, 2, 'R']), f([3.1, 3, 'R']), f([3.1, 4, 'R']), f([3.1, 3, 'L']), f([3.1, 2, 'L']), f([3.1, 1, 'L']), f([3.1, 0, 'L'])]), width: 0.03, thick: 0.006, mugen: 0.05, rad: 0.04, group: 'Fur', signature: f({ kind: 'fur', r: 0.03, tufts: 16, group: 'Fur' }) }),
+          f({ id: 'thighL-fur', mode: 'strap', part: 'thighL', path: f([f([3.1, 0, 'R']), f([3.1, 1, 'R']), f([3.1, 2, 'R']), f([3.1, 3, 'R']), f([3.1, 4, 'R']), f([3.1, 3, 'L']), f([3.1, 2, 'L']), f([3.1, 1, 'L']), f([3.1, 0, 'L'])]), width: 0.03, thick: 0.006, mugen: 0.05, rad: 0.04, group: 'Fur', signature: f({ kind: 'fur', r: 0.03, tufts: 16, group: 'Fur' }) }),
+        ]) }),
+      outfit: f({ type: 'outfit', style: f({ id: 'horthval-fur', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }), pieces: f([f({ kind: 'tunic', material: 'fur', sleeve: 'none', hem: 'knee', colour: '#5e564a' }), f({ kind: 'cloak', hem: 'calf', wrap: 0.45, material: 'wool', colour: '#141214', torn: 0.25, tongues: 7 })]), tones: f({ OutfitSecond: '#141214', OutfitAccent: '#6a5e4e', OutfitTrim: '#b07a3a' }) }) }),
+      palette: f({ Skin: '#1a1618', Top: '#1a1618', Bottom: '#1a1618', Shoes: '#141012', Plate: '#a9b5a4', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658' }),
+      gear: f({ right: f({ item: 'staff', style: f({ id: 'horthval', dials: f({ stylize: 0.15, mass: 1.5, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#c4c8bc']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f(['matte', '#8f9a8a']), accent: f(['matte', '#b07a3a']), wrap: f(['matte', '#2a2420']) }) }), parts: f({ hilt: 'long', end: 'maul', shaft: f(['matte', '#c4c8bc']) }) }) }) }) }),
 });
 export const PRAETOR_IDS = f(Object.keys(PRAETORS));
 
