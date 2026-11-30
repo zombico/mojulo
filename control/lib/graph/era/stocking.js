@@ -28,6 +28,9 @@ export const STOCK = Object.freeze({
   parts: [['rack', [2, 4], 'wall'], ['crate', [2, 4], 'wall']],
   'flight-ops': [['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   hangar: [['container', [1, 2], 'wall'], ['barrier', [2, 4], 'centre'], ['drum', [3, 5], 'wall'], ['tool-chest', [2, 3], 'wall']],
+  // sea pen: its quays' freight along its walls, barriers on the quays, its fuel; harbour ops its radios
+  pen: [['container', [6, 9], 'wall'], ['crate', [3, 5], 'wall'], ['barrier', [3, 5], 'centre'], ['drum', [3, 5], 'wall']],
+  'port-ops': [['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   // barracks
   bunks: [['bunk', [2, 4], 'wall'], ['footlocker', [2, 4], 'wall'], ['locker', [2, 4], 'wall']],
   'day-room': [['mess-table', [1, 2], 'centre'], ['locker', [1, 2], 'wall']],
@@ -114,6 +117,8 @@ export const HALL_COVER = Object.freeze({
   shed: [['rack', 'store'], ['crate', 'store']],
   // a hangar: its containers, its barriers
   hangar: [['container', 'hangar'], ['barrier', 'hangar']],
+  // a sea pen: its quays' containers and barriers
+  pen: [['container', 'pen'], ['barrier', 'pen']],
   // a generator hall: the plant's switchgear, its own barriers
   'generator-hall': [['switchgear', 'switchgear'], ['barrier', 'generator-hall']],
   // a lab's instrument bay: its racks (a server room's)

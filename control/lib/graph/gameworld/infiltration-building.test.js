@@ -1,0 +1,41 @@
+import { describe, it, expect } from 'vitest';
+import { readInfiltration } from './infiltration-words.js';
+import { infiltrationStage, infiltrationCast, infiltrationEnds } from './infiltration-level.js';
+import { buildingOf } from './infiltration-building.js';
+
+// A STEALTH LEVEL IN A BUILDING: a sea pen its program builds, played in its hall; nothing of ours drawn, the places
+// carried from the hall's middle onto its floor, a ship moored in the basin its floor's opening is
+describe('a stealth level in a building', () => {
+  const v = { night: true, start: [0, -37.6], tasks: [{ act: 'x' }, { reach: [0, 45], r: 4 }],
+    ground: { building: { use: 'sea-pen', look: { construction: 'bunker', palette: 'military' }, basement: { hall: 9, lift: { w: 20, d: 82, at: [0.5, 0.45] } },
+      ship: { vehicle: 'supply ship', at: [0, -5.6], gangway: { side: 'starboard', at: -12, reach: 3.2 } } } },
+    guards: [{ id: 'g', kind: 'patrol', at: [16, -30], to: [16, 25] }] };
+  const P = readInfiltration(v), T = buildingOf(P);
+
+  it('is the building\'s own recipe: its program, its look, its basement; its hall the frame its places are said in', () => {
+    const St = infiltrationStage({}, P);
+    expect(St.kind).toBe('stage');
+    expect(St.program).toMatchObject({ use: 'sea-pen', basement: { hall: 9 } });
+    expect(St.compose).toMatchObject({ construction: 'bunker' });
+    // (the hall's middle, on its floor; the opening through it the basin, under the ship)
+    expect(T.world([0, 0])).toEqual([(T.hall.min[0] + T.hall.max[0]) / 2, (T.hall.min[1] + T.hall.max[1]) / 2]);
+    expect(T.floor).toBe(T.hall.min[2]);
+    const [x0, y0, x1, y1] = T.opening, at = T.world([0, -5.6]);
+    expect(at[0]).toBeGreaterThan(x0); expect(at[0]).toBeLessThan(x1);
+    expect(at[1]).toBeGreaterThan(y0); expect(at[1]).toBeLessThan(y1);
+  });
+
+  it('carries every place onto the hall\'s floor, and moors its ship with its deck at that floor, its gangway walked', () => {
+    const C = infiltrationCast({ id: 's', feel: 'steel-serpents' }, P), St = infiltrationStage({}, P);
+    expect(C.entities.find((e) => e.id === 'hero').transform.pos.slice(0, 2)).toEqual(T.world(v.start));
+    expect(infiltrationEnds(P).spawn).toEqual([...T.world(v.start), T.floor]);
+    expect(C.entities.find((e) => e.id === 'ship').transform.pos[2]).toBeLessThan(T.floor - 5);       // (its keel)
+    expect(St.shipSea.z).toBeLessThan(T.floor);
+    expect(St.moored.faces.some((f) => f.group === 'ship:gangway')).toBe(true);
+  });
+
+  it('refuses a box of our own and a use with no hall to play in', () => {
+    expect(() => readInfiltration({ ...v, cover: [{ id: 'c', at: [0, 0], size: [1, 1, 1] }] })).toThrow(/stock/);
+    expect(() => buildingOf(readInfiltration({ ...v, ground: { building: { use: 'barracks' } } }))).toThrow(/no hall of its own/);
+  });
+});

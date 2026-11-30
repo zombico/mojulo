@@ -27,6 +27,15 @@ describe('a base building stocked', () => {
     for (const lines of Object.values(STOCK)) for (const [k] of lines) expect(PIECES[k], k).toBeDefined();
   });
 
+  it('a sea pen\'s quays: its freight along its walls, and nothing over the basin its floor is opened for', () => {
+    const pen = resolveProps(resolveCompose({ kind: 'stage', program: { use: 'sea-pen', seed: 1, basement: { hall: 9, lift: { w: 20, d: 82 } } }, compose: 'military greys' }));
+    const P2 = planStage(withProgram(pen)), lift = P2.lifts[0], on = pen.props.filter((it) => roleOf(it.room) === 'pen');
+    expect(on.filter((it) => it.kind === 'container').length).toBeGreaterThanOrEqual(STOCK.pen[0][1][0]);
+    // (no piece's middle over the opening: the dressing keeps off a lift's hole as off a stair's)
+    const [x0, y0, x1, y1] = lift.rect;
+    expect(on.filter((it) => it.at && it.at[0] > x0 && it.at[0] < x1 && it.at[1] > y0 && it.at[1] < y1)).toEqual([]);
+  });
+
   it('laid the same twice', () => {
     expect(JSON.stringify(composed('armoury').props)).toBe(JSON.stringify(m.props));
   });

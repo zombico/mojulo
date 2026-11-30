@@ -274,3 +274,16 @@
   overhead key a third as strong. The Jericho game names its interface as the old rail's did (`ui.radar`: the square
   radar that draws the floor plan, in the game's own theme), and a geocube level carries its HUD (`manaHud`), as every
   designed level's.
+- **A sea pen** (era/programs.js `sea-pen`, a base building; era/stocking.js): the hangar bay's plan, its tall room a
+  covered dock (`pen`, 52 by 112 m, 18 m up, its doors on the sea), its quays stocked with containers along its walls,
+  crates, drums and barriers; harbour ops at the top. Its basin is the level's: `basement: { hall, lift }`, the
+  undercroft its water and the floor's opening the basin a ship lies in.
+- **Nothing stands over a lift's opening** (era/compose-dress.js keepOuts): the dressing kept off doorways, stairs and
+  vents but stood a room's centre pieces over a hole cut in its floor for a lift. It keeps off a lift's opening as off a
+  stair's well.
+- **A stealth level in a building** (gameworld/infiltration-building.js; an infiltration level's `ground: { building }`):
+  a building its program builds, played in its hall, its places said from the hall's middle on its floor, its cover its
+  rooms' stock, a ship moored in it as on a site (`ship`, its deck and gangway walked). The prologue's hangar dock is now
+  a facility: the sea pen in the bunker look, the supply ship moored bow to the head in its basin, Coral ashore by the
+  gangway onto the east quay, round the head quay and down the west quay to the doorway into the building, its card
+  reader; a patrol on each quay, a sentry and a post on the head, a breacher at the door.

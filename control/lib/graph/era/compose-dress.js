@@ -200,6 +200,8 @@ export function keepOuts(plan) {
     for (const id of [s.lower, s.upper]) out.push({ room: id, kind: 'stair', min: [x0 - 1, y0 - 1], max: [x1 + 1, y1 + 1] });
     for (const p of [s.approach, s.arrival]) if (p) for (const id of [s.lower, s.upper]) out.push({ room: id, kind: 'stair', min: [p[0] - 1.2, p[1] - 1.2], max: [p[0] + 1.2, p[1] + 1.2] });
   }
+  // (a lift's opening, storeys.js placeLifts: nothing stands over the hole in the floor of the room above it)
+  for (const L of plan.lifts || []) { const [x0, y0, x1, y1] = L.rect; out.push({ room: L.upper, kind: 'stair', min: [x0 - 1, y0 - 1], max: [x1 + 1, y1 + 1] }); }
   return out;
 }
 
