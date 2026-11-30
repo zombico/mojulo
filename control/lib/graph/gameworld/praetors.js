@@ -141,12 +141,13 @@ export const PRAETORS = f({
     // (his SHIELD: a blow at his front is blocked while he stands between his moves, three blocked break it open; struck
     // in a move's opening, from his side or from behind, it lands. tasks.js praetorFoe lays it as the guard rule)
     shield: true,
-    // (his FINISH: the plate brushed silver, worn; the chest's bands and studs bare bronze under the thinnest film, gold-brown
-    // as the drawing's; the bear's hide and its pelt painted as fur (dark in the fold, its tips caught), the kilt's strips
-    // leather; a cold green-blue rim off the barrow's wight-light. He FALLS where he is struck and the barrow takes him
-    // back: he sinks into its floor)
-    finish: f({ materials: f({ age: 'worn', Plate: f({ metal: 'silver', finish: 'brushed' }), Accent: f({ metal: 'silver', finish: 'brushed' }), Trim: f({ metal: 'bronze', finish: 'turned', film: f({ nm: 8 }) }), Rivet: f({ metal: 'bronze', finish: 'polished', film: f({ nm: 8 }) }) }),
-      bake: f({ finish: f({ Hide: f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#2c1d12': f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), Kilt: 'leather' }), strength: 1 }),
+    // (his FINISH: the plate and its fittings painted a cool silver-grey with the drawing's touch of green, baked as metal
+    // (measured silver read white in the barrow's light), the greaves and knee cops with them; the chest's bands and studs
+    // bare bronze under the thinnest film, gold-brown as the drawing's; the bear's hide and its pelt painted as fur (dark in
+    // the fold, its tips caught), the kilt's strips leather; a cold green-blue rim off the barrow's wight-light. He FALLS
+    // where he is struck and the barrow takes him back: he sinks into its floor)
+    finish: f({ materials: f({ age: 'worn', Plate: false, Accent: false, Trim: f({ metal: 'bronze', finish: 'turned', film: f({ nm: 8 }) }), Rivet: f({ metal: 'bronze', finish: 'polished', film: f({ nm: 8 }) }) }),
+      bake: f({ finish: f({ Plate: 'metal', Accent: 'metal', Hide: f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#2c1d12': f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), Kilt: 'leather' }), strength: 1 }),
       rim: f([0.35, 0.8, 0.75, 0.6, 3]) }),
     vanish: f({ die: 'fall', is: 'sink', linger: 2 }),
     // (the character door's words, read off the drawing and the operator's notes: a lean frame drawn tall and upright, a
@@ -163,7 +164,7 @@ export const PRAETORS = f({
       adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'R' }), without: f(['cuirass', 'gauntlet', 'gorget', 'fauld', 'tasset', 'cuisse', 'poleyn', 'greave', 'sabaton']), dials: f({ stylize: 0.45, mass: 1.4, ornament: 0 }),
         theme: f({ dials: f({ stylize: 0.45, mass: 1.1, ornament: 1 }),
           secondary: f({ motif: 'ribs', group: 'Trim', count: 6 }),
-          tones: f({ Plate: '#c4c9d0', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Leather: '#141012', Socket: '#050404', Glow: '#f0b030', Kilt: '#0c0a0a', Hide: '#2c1d12', Crease: '#0e0906', Ember: '#5a1408', Fang: '#ddd2b4' }),
+          tones: f({ Plate: '#b4c2a2', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Leather: '#141012', Socket: '#050404', Glow: '#f0b030', Kilt: '#0c0a0a', Hide: '#2c1d12', Crease: '#0e0906', Ember: '#5a1408', Fang: '#ddd2b4' }),
           emissive: f(['Glow']) }),
         with: f([
           f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Socket', rigid: true, stack: false,
@@ -326,7 +327,7 @@ export const PRAETORS = f({
           f({ kind: 'cloak', hem: 'hip', wrap: 0.35, material: 'fur', colour: '#2c1d12', torn: 0.3, tongues: 9, hood: f({ worn: 'up', point: 'short', depth: 'deep' }) }),
         ]),
         tones: f({ OutfitSecond: '#121012', OutfitAccent: '#3a3428', OutfitTrim: '#9c6f35' }) }) }),
-      palette: f({ Skin: '#1c1a1c', Top: '#1c1a1c', Bottom: '#1c1a1c', Shoes: '#141012', Kilt: '#0c0a0a', Hide: '#2c1d12', Crease: '#0e0906', Ember: '#5a1408', Fang: '#ddd2b4', Plate: '#c4c9d0', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Accent: '#c4c9d0', Leather: '#141012', Glow: '#f0b030' }),
+      palette: f({ Skin: '#1c1a1c', Top: '#1c1a1c', Bottom: '#1c1a1c', Shoes: '#141012', Kilt: '#0c0a0a', Hide: '#2c1d12', Crease: '#0e0906', Ember: '#5a1408', Fang: '#ddd2b4', Plate: '#b4c2a2', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Accent: '#b4c2a2', Leather: '#141012', Glow: '#f0b030' }),
       gear: f({ right: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'pole', end: 'blade', blade: 'leaf', endLength: 42, shaft: f(['matte', '#b4bca6']) }) }), left: f({ item: 'shield', style: f({ id: 'volgoth', dials: f({ stylize: 0.15, mass: 1.05, focus: 'boss', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', shield: f({ outline: 'round', device: 'vine', focus: 'boss', board: f(['wood', '#4a3220']) }) }), edge: f({ fuller: 0.2, bevel: 0.6 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'bronze', finish: 'turned', film: f({ nm: 8 }) }), accent: f({ metal: 'silver', finish: 'brushed' }), wrap: f(['leather', '#2a1e16']) }) }), parts: f({ outline: 'tower', construction: 'planks', board: f(['wood', '#4a3220']) }) }) }) }) }),
   // THE THIRD: Caillus, the last of the three that teach, a knight in full plate and no cloak: a helm crowned with a spike
   // and a white mane streaming from it, a grilled faceplate with amber eyes behind it, great pale pauldrons, his arms
@@ -396,11 +397,12 @@ export const PRAETORS = f({
       f({ below: 0.3, moves: f({ 'thunder-blow': 2, 'skull-splitter': 2, 'mountain-fall': 2, 'earth-breaker': 2 }), tempo: 1.8, temper: 'relentless' }),
     ]),
     lines: f({ enter: 'Horthval, the Fourth Praetor', phases: f(['The stone answers the hammer', 'The tower breaks']) }),
-    // (his FINISH: old steel plate, blasted pale and dull; the horns and the trim bronze, warm under a thin film; the belt's
-    // buckle gold; the fur skirt and its hem painted as fur, the cloak as wool; a low dusk-orange rim off the gloaming
-    // through the lookout's openings. He FALLS like the tower he keeps, lies a long beat, and fades)
-    finish: f({ materials: f({ age: 'old', Plate: f({ metal: 'steel', finish: 'blasted' }), Trim: f({ metal: 'bronze', finish: 'polished', film: f({ nm: 10 }) }), Accent: f({ metal: 'bronze', finish: 'polished', film: f({ nm: 10 }) }), Rivet: f({ metal: 'bronze', finish: 'turned', film: f({ nm: 10 }) }), Buckle: f({ metal: 'gold', finish: 'polished' }) }),
-      bake: f({ finish: f({ Fur: f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#6a5f50': f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#141214': f({ sky: f([f([-1, 0.8]), f([0, 0.95]), f([1, 1.04])]), occlusion: 0.85, edge: 0.02, height: 0.25, rise: 0.2, tint: f([1, 1, 1]) }) }), strength: 1 }),
+    // (his FINISH: the plate painted the drawing's pale grey-green and baked as metal (measured steel read white in the
+    // lookout's light); the horns and the trim bronze, warm under a thin film; the belt's buckle gold; the fur skirt and its
+    // hem painted as fur, the cloak as wool; a low dusk-orange rim off the gloaming through the lookout's openings. He FALLS
+    // like the tower he keeps, lies a long beat, and fades)
+    finish: f({ materials: f({ age: 'old', Plate: false, Trim: f({ metal: 'bronze', finish: 'polished', film: f({ nm: 10 }) }), Accent: f({ metal: 'bronze', finish: 'polished', film: f({ nm: 10 }) }), Rivet: f({ metal: 'bronze', finish: 'turned', film: f({ nm: 10 }) }), Buckle: f({ metal: 'gold', finish: 'polished' }) }),
+      bake: f({ finish: f({ Plate: 'metal', Fur: f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#6a5f50': f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#141214': f({ sky: f([f([-1, 0.8]), f([0, 0.95]), f([1, 1.04])]), occlusion: 0.85, edge: 0.02, height: 0.25, rise: 0.2, tint: f([1, 1, 1]) }) }), strength: 1 }),
       rim: f([1, 0.55, 0.25, 0.55, 3]) }),
     vanish: f({ die: 'fall', is: 'fade', linger: 2.5 }),
     // (the character door's words, read off the drawing: stout bronze horns off a pale helm, the face a dark mask and two
@@ -410,7 +412,7 @@ export const PRAETORS = f({
       tune: f({ stature: 1.08, shoulders: 1.2, depth: 1.12, waist: 1.12, upperArm: 1.3, forearm: 1.25, thigh: 1.2, calf: 1.15, neck: 1 }),
       gesture: f(['relaxed', f({ spine: f({ curl: 0 }), hinge: 0, stance: 1.7, shR: f({ yaw: 0, pitch: 20, roll: 40 }), elbowR: 100, wristR: f({ flex: -70, deviation: -20 }) })]),
       adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'R' }), without: f(['tasset', 'cuisse']), dials: f({ stylize: 0.45, mass: 1.15, ornament: 1 }),
-        theme: f({ tones: f({ Plate: '#a9b5a4', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658', Buckle: '#d8b25a' }), emissive: f(['Glow']) }),
+        theme: f({ tones: f({ Plate: '#bed596', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658', Buckle: '#d8b25a' }), emissive: f(['Glow']) }),
         with: f([
           f({ id: 'cranium-face', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, rigid: true, stack: false, group: 'Socket', signature: f({ kind: 'helm', n: 2.8, pad: 0.011, crown: 0.75, visor: 'lenses', visorGroup: 'Glow', lens: 0.019, group: 'Socket' }) }),
           f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, rigid: true, stack: false, group: 'Plate', signature: f({ kind: 'helm', n: 2.4, pad: 0.028, scale: 1.08, crown: 0.9, flare: 0.2, group: 'Plate', window: f({ w: 0.8, brow: 0.13, bottom: 0.12, thick: 0.006, nape: 0.12, jaw: f({ drop: 0.2, curl: 0.25, wrap: 0.45 }), back: f({ tuck: 0.2 }), rim: f({ group: 'Iron', w: 0.013, t: 0.004 }) }), horns: f({ u: 0.66, a: 1.5, len: 0.25, r: 0.06, out: 1.6, up: 0.25, back: 0.1, bend: 1, squash: f([1, 0.8]), group: 'Trim' }) }) }),
@@ -419,7 +421,7 @@ export const PRAETORS = f({
           f({ id: 'thighL-fur', mode: 'strap', part: 'thighL', path: f([f([3.1, 0, 'R']), f([3.1, 1, 'R']), f([3.1, 2, 'R']), f([3.1, 3, 'R']), f([3.1, 4, 'R']), f([3.1, 3, 'L']), f([3.1, 2, 'L']), f([3.1, 1, 'L']), f([3.1, 0, 'L'])]), width: 0.03, thick: 0.006, mugen: 0.05, rad: 0.04, group: 'Fur', signature: f({ kind: 'fur', r: 0.038, tufts: 26, group: 'Fur' }) }),
         ]) }),
       outfit: f({ type: 'outfit', style: f({ id: 'horthval-fur', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }), pieces: f([f({ kind: 'tunic', material: 'fur', sleeve: 'none', hem: 'knee', colour: '#6a5f50' }), f({ kind: 'cloak', hem: 'calf', wrap: 0.45, material: 'wool', colour: '#141214', torn: 0.25, tongues: 7 })]), tones: f({ OutfitSecond: '#141214', OutfitAccent: '#6a5e4e', OutfitTrim: '#b07a3a' }) }) }),
-      palette: f({ Skin: '#1a1618', Top: '#1a1618', Bottom: '#1a1618', Shoes: '#141012', Plate: '#a9b5a4', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658', Buckle: '#d8b25a' }),
+      palette: f({ Skin: '#1a1618', Top: '#1a1618', Bottom: '#1a1618', Shoes: '#141012', Plate: '#bed596', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658', Buckle: '#d8b25a' }),
       gear: f({ right: f({ item: 'staff', style: f({ id: 'horthval', dials: f({ stylize: 0.75, mass: 2, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#c4c8bc']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f(['matte', '#8f9a8a']), accent: f(['matte', '#b07a3a']), wrap: f(['matte', '#2a2420']) }) }), parts: f({ hilt: 'long', end: 'maul', shaft: f(['matte', '#c4c8bc']) }) }) }) }) }),
   // THE FIFTH: Hokkori, the mage among the knights, wiry and pale: a tall domed helm of metal drawn down over his eyes
   // so his face is a mouth, a grin of gold teeth; a black hood and robe rising high round his throat. He keeps his
