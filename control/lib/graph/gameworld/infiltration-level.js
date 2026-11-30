@@ -111,7 +111,8 @@ function siteShipOf(P) {
   const W = P.site?.ship; if (!W) return null;
   const T = P._site ?? siteOf(P), D = shipDeck(W.vehicle, { speed: 0, night: !!P.night, ...(P.night ? { sky: NIGHT.sky } : {}) }), at = T.world(W.at);
   const heading = T.heading(W.heading ?? Math.PI / 2);
-  return { figure: D.figure, at: [at[0], at[1], T.floor], heading,
+  // (the figure stood from its keel: its deck `deckZ` over it, so the keel that far under the floor; ship-deck.js `at`)
+  return { figure: D.figure, at: [at[0], at[1], r2(T.floor + D.at[2])], heading,
     shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
 }
 const SITE_SHIPS = new WeakMap();

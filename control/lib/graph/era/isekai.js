@@ -665,7 +665,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (and the CAVERN's formations: stalagmites, stalactites and columns, the land's rock, no hat)
   if (site.cavern) for (const it of formations(site, site.cavern, seed)) boulders.push({ it, sides: formationFaces(it, seed, st.tiles.rock.scale).map((f) => ({ ...f, formation: true })), cap: [], rim: [], s: it.r, cave: true });
   // (and its WALL ROCKS: small rocks heaped along every wall's foot, the land's boulders, no hat: era/cavern.js wallRocks)
-  if (site.cavern) for (const w of wallRocks(site, site.cavern, seed)) { const it = { x: w.x, y: w.y, z0: w.z0, size: w.s / st.rubble.unit, v: w.v }; boulders.push({ it, ...boulderFaces(st, it, seed, broken), cave: true }); }
+  if (site.cavern && !site.cavern.swept) for (const w of wallRocks(site, site.cavern, seed)) { const it = { x: w.x, y: w.y, z0: w.z0, size: w.s / st.rubble.unit, v: w.v }; boulders.push({ it, ...boulderFaces(st, it, seed, broken), cave: true }); }
   // (and its DEBRIS, when asked for: talus at its walls' feet and breakdown on its floor, off what already stands there,
   // each heap one of its boulders, era/skandart-land.js)
   const SK = site.cavern ? caveDebris(manifest, site, st, seed, boulders.map((b) => ({ x: b.it.x, y: b.it.y, r: b.it.kind ? b.it.r : (b.it.size ?? 1) * st.rubble.unit * 0.5 }))) : null;
@@ -741,7 +741,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (a cavern's walk strewn with stones, its edges most: era/cavern.js; a gritty land's are strewn below)
   // (the cave's, every one: no grass hat on a stone underground)
   // (and on a gritty cube too: underground the land's rims are the cave's walls, never broken as an island's are)
-  if (site.cavern) strewn.push(...[...strewStones(st, { faces: ribbon, rocks: [], heightAt: site.ground, seed, grit: CAVE_GRIT }),
+  if (site.cavern && !site.cavern.swept) strewn.push(...[...strewStones(st, { faces: ribbon, rocks: [], heightAt: site.ground, seed, grit: CAVE_GRIT }),
     // (and its edge heaped as a dirt trail's is, more and bigger, the walk run into the floor under them: CAVERN_EDGE)
     ...strewEdge(st, { site, heightAt: site.ground, seed, grit: 1, keep, inShare: 0.3, edge: CAVERN_EDGE })].map((b) => ({ ...b, cave: true })));
   if (broken && !site.cavern) {

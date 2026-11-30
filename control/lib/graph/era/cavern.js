@@ -15,6 +15,8 @@
  *                 needs no torch (its register 'daylight')
  *     ends        'closed' (the default: the walk ends at the rock both ways) or 'open' (a passage out under a lintel where
  *                 the walk runs out of each end, the day beyond it)
+ *     swept       true: a made floor kept clear (a dock's quays, a hangar's): no loose stones strewn on its walk, no rocks
+ *                 heaped at its walls' feet
  *     span        metres the open side's wall stands further out past the walk's edge (0 to 40, none by default): a
  *                 hall in the rock wider than the walk's own passage (a sea pen, a hangar cut into the cliff), its floor
  *                 the land's, shaped by the trail's edits
@@ -58,7 +60,7 @@ export function readCavern(v, at = 'trail.ground.cavern') {
   if (v === undefined || v === false) return null;
   if (v === true) v = {};
   if (!isObj(v)) throw new Error(`stage: ${at} is true or { height?, skylight?, formations?, light? }`);
-  for (const k of Object.keys(v)) if (!['height', 'skylight', 'formations', 'light', 'ends', 'cracks', 'set', 'span'].includes(k)) throw new Error(`stage: ${at}.${k} is not a cavern setting (height, skylight, formations, light, ends, cracks, set)`);
+  for (const k of Object.keys(v)) if (!['height', 'skylight', 'formations', 'light', 'ends', 'cracks', 'set', 'span', 'swept'].includes(k)) throw new Error(`stage: ${at}.${k} is not a cavern setting (height, skylight, formations, light, ends, cracks, set)`);
   if (v.ends !== undefined && !['closed', 'open'].includes(v.ends)) throw new Error(`stage: ${at}.ends is 'closed' (the walk ends at the rock) or 'open' (a passage out at each end)`);
   const num = (o, k, lo, hi, d, w, words) => { if (o[k] === undefined) return d; if (typeof o[k] !== 'number' || !(o[k] >= lo && o[k] <= hi)) throw new Error(`stage: ${w}.${k} is ${words}`); return o[k]; };
   let skylight = null;
@@ -72,6 +74,7 @@ export function readCavern(v, at = 'trail.ground.cavern') {
   if (!CAVE_LIGHT_IDS.includes(light)) throw new Error(`stage: ${at}.light is one of ${CAVE_LIGHT_IDS.join(', ')}`);
   const set = readSet(v.set, light, `${at}.set`);
   return { height: num(v, 'height', 4, 60, CAVERN.height, at, 'metres the crown stands over its rim, 4 to 60'), skylight, formations: num(v, 'formations', 0, 1, CAVERN.formations, at, 'how thick its formations stand, 0 to 1'), light, ends: v.ends ?? 'closed', cracks: num(v, 'cracks', 0, 1, CAVERN.cracks, at, 'how many cracks let the day in, 0 to 1'), ...(set ? { set } : {}),
+    ...(v.swept !== undefined ? { swept: (() => { if (typeof v.swept !== 'boolean') throw new Error(`stage: ${at}.swept is true (a made floor kept clear of loose rock) or false`); return v.swept; })() } : {}),
     ...(v.span !== undefined ? { span: num(v, 'span', 0, 40, 0, at, 'metres its open side\'s wall stands further out past the walk\'s edge, 0 to 40') } : {}) };
 }
 

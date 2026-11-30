@@ -23,6 +23,8 @@ describe('the cavern', () => {
     expect(() => readCavern({ light: 'neon' })).toThrow(/light is one of/);
     expect(() => readCavern({ ends: 'ajar' })).toThrow(/ends is 'closed'/);
     expect(readCavern({ span: 12 }).span).toBe(12);
+    expect(readCavern({ swept: true }).swept).toBe(true);
+    expect(() => readCavern({ swept: 'yes' })).toThrow(/swept is true/);
     expect(() => readCavern({ span: 60 })).toThrow(/span is metres its open side's wall stands/);
     // (its set: the register's use by default, a use named, refused by name)
     expect(readCavern({ set: true }).set).toEqual({ use: 'temple', mood: 'drama' });
@@ -122,6 +124,13 @@ describe('a cavern in a trail', () => {
     const G = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', shading: { grit: 0.7 }, trail: { ground: { cavern: true } } });
     expect(G.anchors.some((a) => a.kind === 'cavern')).toBe(true);
     expect(G.faces.filter((f) => GROWS.test(f.group))).toHaveLength(0);
+  });
+
+  it('keeps a swept floor clear: no stones strewn on its walk, no rocks heaped at its walls\' feet', () => {
+    const Sw = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', trail: { ground: { cavern: { swept: true } } } });
+    const stones = (Q) => Q.faces.filter((f) => /rock|stone|rubble|boulder/.test(String(f.group)) && !/^isekai:(cliff|ridge)$/.test(f.group)).length;
+    expect(stones(P)).toBeGreaterThan(0);
+    expect(stones(Sw)).toBeLessThan(stones(P) * 0.2);
   });
 
   it('spans a hall wider than its walk: its open side\'s wall stood further out, the floor under its ceiling', () => {

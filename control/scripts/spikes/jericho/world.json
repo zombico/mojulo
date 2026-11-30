@@ -594,7 +594,8 @@
                 "span": 38,
                 "height": 14,
                 "formations": 0.15,
-                "cracks": 0.2
+                "cracks": 0.2,
+                "swept": true
               },
               "edits": [
                 {
@@ -625,6 +626,9 @@
                   "shape": "mesa"
                 }
               ]
+            },
+            "rocks": {
+              "boulders": 0
             },
             "buildings": [
               {

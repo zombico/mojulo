@@ -46,11 +46,14 @@ describe('a stealth level on a site', () => {
     const Pm = readInfiltration({ ...v, ground: { site: { ...v.ground.site, ship: { vehicle: 'supply ship', at: [-4, -50] } } } }), Tm = siteOf(Pm);
     const St = infiltrationStage({}, Pm), C = infiltrationCast({ id: 's', feel: 'steel-serpents' }, Pm), ship = C.entities.find((e) => e.id === 'ship');
     expect(ship.body).toEqual({ type: 'figure-rig', figure: 'ship' });
-    expect(ship.transform.pos).toEqual([...Tm.world([-4, -50]), Tm.floor]);
+    // (stood from its keel, its deck at the floor: the keel well under it, under its own waterline)
+    expect(ship.transform.pos.slice(0, 2)).toEqual(Tm.world([-4, -50]));
+    expect(ship.transform.pos[2]).toBeLessThan(Tm.floor - 5);
     expect(C.figures.ship).toBeTruthy();
     expect(St.shipSea.at).toEqual(Tm.world([-4, -50]));
     expect(St.shipSea.speed).toBe(0);
     expect(St.shipSea.z).toBeLessThan(Tm.floor - 1);                                // (its water under its deck)
+    expect(St.shipSea.z).toBeGreaterThan(ship.transform.pos[2]);                      // (and over its keel)
     expect(Math.max(...St.shipSea.sea.swell.map((w) => w.amp))).toBeLessThan(0.15);   // (a third of the open sea's 0.3 m)
     expect(() => readInfiltration({ ...v, ground: { site: { ...v.ground.site, ship: { vehicle: 'supply ship' } } } })).toThrow(/ship is \{ vehicle, at/);
   });
