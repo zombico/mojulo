@@ -589,7 +589,7 @@
                 },
                 "lamps": {
                   "colour": "#dce6ff",
-                  "power": 1,
+                  "power": 0.2,
                   "spacing": 22,
                   "height": 9
                 }
