@@ -223,12 +223,14 @@ describe('the approach', () => {
     // Amber Sister in every town, a named person's words their own, turning once the region's shard is held)
     const at = (level, node) => plans[st2.findIndex((s) => s.level === level && s.node === node)];
     const person = (P, role) => P.folk.people.find((x) => x.role === role);
-    expect(person(at('lagoona', 'A'), 'elder').name).toBe('Old Gwenna');
-    const lt = at('lagoona', 'F'), nessa = person(lt, 'keeper');
-    expect(nessa.name).toBe('Nessa');
+    // (a name by the pole the person was rolled: he or she)
+    const named = (P, role, he, she) => { const x = person(P, role); expect(x.name).toBe(x.sheet.facets.pole === 'female' ? she : he); return x; };
+    named(at('lagoona', 'A'), 'elder', 'Old Gwil', 'Old Gwenna');
+    const lt = at('lagoona', 'F'), nessa = named(lt, 'keeper', 'Nevin', 'Nessa');
     expect(lt.say[nessa.path]).toEqual([{ if: { has: 'storm-shard' }, say: expect.any(String) }, { say: expect.any(String) }]);
-    expect(person(lt, 'priest')).toMatchObject({ name: 'Sister Amberine', recurring: 'amber-sister' });
-    expect(person(at('khabar', 'F'), 'keeper').name).toBe('Zarah');
+    const keeper = person(lt, 'priest');
+    expect(keeper).toMatchObject({ recurring: 'amber-keeper', name: keeper.sheet.facets.pole === 'female' ? 'Sister Amberine' : 'Brother Amberin' });
+    named(at('khabar', 'F'), 'keeper', 'Zahir', 'Zarah');
     for (const [k, quest] of [[`level-${REGIONS[0].id}-0`, 'The harbour beacon'], [`level-${REGIONS[0].id}-4`, 'A blade for the temple']]) {
       const tm = steps.find((x) => x.key === k).order.manifest;
       expect(tm.entities.filter((e) => /^folk-/.test(e.id)).length).toBeGreaterThan(3);

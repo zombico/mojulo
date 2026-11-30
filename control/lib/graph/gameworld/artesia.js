@@ -154,78 +154,81 @@ const q = (o) => f({ ...o, steps: f(o.steps.map((x) => f(x))) });
 // names drifting west to east as the road does: Lagoona's a western coast's (Celtic, Breton), Athlan's a southern
 // shrine's (Latin, Italianate), Letzo's the turn east (Balkan, Byzantine, Armenian), Khabar's the desert's (the Middle
 // East's sound), the capital's a court of every region's. Each says one thing before the region's dragon is freed and
-// another once its shard is held (`has`); the capital's, under the veil, as they are.
+// another once its shard is held (`has`); the capital's, under the veil, as they are. Every town's priest is the Amber's
+// keeper, one face in every town, a brother or a sister as the game's dice have them.
 const told = (shard, before, after) => (shard ? f([f({ if: f({ has: shard }), say: after }), f({ say: before })]) : before);
-const who = (name, shard, before, after) => f({ name, say: told(shard, before, after) });
+const who = (name, shard, before, after) => f({ ...(Array.isArray(name) ? { he: name[0], she: name[1] } : { name }), say: told(shard, before, after) });
 const SH = Object.fromEntries(REGIONS.filter((R) => R.shard).map((R) => [R.id, R.shard]));
 const CERES_NAMED = f({
   // LAGOONA: the harbour village and the lagoon town, the storm drake's coast
   'lagoona/A': f({
-    elder: who('Old Gwenna', SH.lagoona, 'The storm has kept the boats in for a season. My grandmother never saw the like.', 'Clear skies over the point. I had forgotten the sea could be that blue.'),
-    innkeeper: who('Tobin', SH.lagoona, 'The Salt Gull has rooms to spare while the boats are idle. Cheap, too.', 'Full house tonight! Every boat came in heavy. Mind the fish smell.'),
-    townie: who('Corlan', SH.lagoona, 'Nets need mending even when no one fishes. Keeps the hands honest.', 'Out at first light tomorrow. First time since the drake turned.'),
+    elder: who(['Old Gwil', 'Old Gwenna'], SH.lagoona, 'The storm has kept the boats in for a season. My grandmother never saw the like.', 'Clear skies over the point. I had forgotten the sea could be that blue.'),
+    innkeeper: who(['Tobin', 'Tamsin'], SH.lagoona, 'The Salt Gull has rooms to spare while the boats are idle. Cheap, too.', 'Full house tonight! Every boat came in heavy. Mind the fish smell.'),
+    townie: who(['Corlan', 'Carys'], SH.lagoona, 'Nets need mending even when no one fishes. Keeps the hands honest.', 'Out at first light tomorrow. First time since the drake turned.'),
   }),
   'lagoona/F': f({
-    innkeeper: who('Meri', SH.lagoona, 'The Tidewater, at your service. Nothing comes up the road from inland any more.', 'Wagons from inland again! I nearly wept at the sight of fresh bread.'),
-    keeper: who('Nessa', SH.lagoona, 'Net and tackle, rope and lamp oil. Anything from inland, I am out of.', 'Stock coming in by the cartload. Ask me for anything; I may even have it.'),
-    master: who('Corwen', SH.lagoona, 'I mend hulls that have nowhere to sail. Still, a hull is a hull.', 'Three boats on the slip and more waiting. Good to be busy.'),
-    apprentice: who('Davyth', SH.lagoona, 'Master Corwen says a blade and a keel want the same patience.', 'We are building a new boat! Well, he is. I am holding things.'),
-    townie: who('Kerra', SH.lagoona, 'My boy wants to see the storm drake. I tell him he must not.', 'He saw it go, did you know? Out over the reef, and the clouds went with it.'),
+    innkeeper: who(['Merrick', 'Meri'], SH.lagoona, 'The Tidewater, at your service. Nothing comes up the road from inland any more.', 'Wagons from inland again! I nearly wept at the sight of fresh bread.'),
+    keeper: who(['Nevin', 'Nessa'], SH.lagoona, 'Net and tackle, rope and lamp oil. Anything from inland, I am out of.', 'Stock coming in by the cartload. Ask me for anything; I may even have it.'),
+    master: who(['Corwen', 'Morwen'], SH.lagoona, 'I mend hulls that have nowhere to sail. Still, a hull is a hull.', 'Three boats on the slip and more waiting. Good to be busy.'),
+    apprentice: who(['Davyth', 'Delyth'], SH.lagoona, 'The shipwright says a blade and a keel want the same patience.', 'We are building a new boat! Well, he is. I am holding things.'),
+    townie: who(['Kerran', 'Kerra'], SH.lagoona, 'My boy wants to see the storm drake. I tell him he must not.', 'He saw it go, did you know? Out over the reef, and the clouds went with it.'),
   }),
   // ATHLAN: the terrace village and Athlan town, the venom drake's fens
   'athlan/A': f({
-    elder: who('Mother Orsola', SH.athlan, 'The fens were sweet when I was a girl. Now the frogs will not sing.', 'The frogs are back. Noisy little things. I have never been so glad.'),
-    innkeeper: who('Brother Aldo', SH.athlan, 'Welcome, pilgrim! The Pilgrim\'s Rest has a bed and a bowl, if not much water.', 'Water from the well, clean and cold! Drink, pilgrim, drink.'),
-    townie: who('Pietro', SH.athlan, 'My sheep will not drink from the fen. Clever beasts, cleverer than me.', 'The flock is fat again. I may sell one. I will not.'),
+    elder: who(['Father Orso', 'Mother Orsola'], SH.athlan, 'The fens were sweet when I was a girl. Now the frogs will not sing.', 'The frogs are back. Noisy little things. I have never been so glad.'),
+    innkeeper: who(['Brother Aldo', 'Sister Alda'], SH.athlan, 'Welcome, pilgrim! The Pilgrim\'s Rest has a bed and a bowl, if not much water.', 'Water from the well, clean and cold! Drink, pilgrim, drink.'),
+    townie: who(['Pietro', 'Pia'], SH.athlan, 'My sheep will not drink from the fen. Clever beasts, cleverer than me.', 'The flock is fat again. I may sell one. I will not.'),
   }),
   'athlan/F': f({
-    innkeeper: who('Sabina', SH.athlan, 'Pilgrims and fever, that is all the road brings now. Rest while you can.', 'The road is full of pilgrims again, and none of them coughing.'),
-    keeper: who('Mirela', SH.athlan, 'Herbs, salves, antidotes. You will want the antidotes, if you go near the fens.', 'I have more fen-mint than I can sell. The fens are giving again.'),
-    master: who('Ottavio', SH.athlan, 'Lamps, not swords. The ruins are dark, and the pilgrims will go anyway.', 'Lamps for the festival now, not for the dark. A better use of brass.'),
-    apprentice: who('Livio', SH.athlan, 'I am learning to draw a wick so it burns a whole night. It is harder than it looks.', 'Master Ottavio let me make a lamp all on my own. It only smoked a little.'),
-    townie: who('Tamsa', SH.athlan, 'I dig in the old ruins for maps. Half of them are wrong. The other half, I have not tried.', 'Something woke in the ruins when the drake fell. I heard it. Want a map?'),
+    innkeeper: who(['Sabino', 'Sabina'], SH.athlan, 'Pilgrims and fever, that is all the road brings now. Rest while you can.', 'The road is full of pilgrims again, and none of them coughing.'),
+    keeper: who(['Mirel', 'Mirela'], SH.athlan, 'Herbs, salves, antidotes. You will want the antidotes, if you go near the fens.', 'I have more fen-mint than I can sell. The fens are giving again.'),
+    master: who(['Ottavio', 'Ottavia'], SH.athlan, 'Lamps, not swords. The ruins are dark, and the pilgrims will go anyway.', 'Lamps for the festival now, not for the dark. A better use of brass.'),
+    apprentice: who(['Livio', 'Livia'], SH.athlan, 'I am learning to draw a wick so it burns a whole night. It is harder than it looks.', 'The lampwright let me make a lamp all on my own. It only smoked a little.'),
+    townie: who(['Tammaso', 'Tamsa'], SH.athlan, 'I dig in the old ruins for maps. Half of them are wrong. The other half, I have not tried.', 'Something woke in the ruins when the drake fell. I heard it. Want a map?'),
   }),
   // LETZO: the pine hamlet and Letzo town, the rime drake's pass
   'letzo/A': f({
-    elder: who('Elder Vahram', SH.letzo, 'The bell has not rung since the cold came. We count the days by the frost now.', 'You hear it? The bell. My old heart nearly stopped.'),
-    innkeeper: who('Vesna', SH.letzo, 'Broth, hot, and a place by the fire. Eat; the cold takes what you do not.', 'The snow is soft for the first time in a year. The children are out in it.'),
-    townie: who('Dragan', SH.letzo, 'I cut wood until my arms give out. The fires eat it faster.', 'Less wood to cut, now the cold is breaking. I may take up a hobby.'),
+    elder: who(['Elder Vahram', 'Elder Varduhi'], SH.letzo, 'The bell has not rung since the cold came. We count the days by the frost now.', 'You hear it? The bell. My old heart nearly stopped.'),
+    innkeeper: who(['Vesnik', 'Vesna'], SH.letzo, 'Broth, hot, and a place by the fire. Eat; the cold takes what you do not.', 'The snow is soft for the first time in a year. The children are out in it.'),
+    townie: who(['Dragan', 'Dragana'], SH.letzo, 'I cut wood until my arms give out. The fires eat it faster.', 'Less wood to cut, now the cold is breaking. I may take up a hobby.'),
   }),
   'letzo/F': f({
-    innkeeper: who('Zorana', SH.letzo, 'The Ember Hearth. Mind the ice on the step; it does not melt any more.', 'The ice on the step melted! I fell over in the puddle, I was so surprised.'),
-    keeper: who('Ostrav', SH.letzo, 'Furs, spikes for your boots, firewood. And ice-fishing gear, which no one buys.', 'Someone bought the ice-fishing gear! The lake is opening.'),
-    master: who('Anahit', SH.letzo, 'I could cast a new bell, if anyone could climb the pass to hang it.', 'The bell rings true. I will cast another, for the town square.'),
-    apprentice: who('Mila', SH.letzo, 'The girl next door says the ice sings. She is strange. I listen anyway.', 'The ice stopped singing. The girl next door cried. I think it was happy crying.'),
-    townie: who('Sevan', SH.letzo, 'Hunting is poor. Even the wolves have gone south.', 'Tracks in the snow again: deer, and wolves behind them. Life comes back hungry.'),
+    innkeeper: who(['Zoran', 'Zorana'], SH.letzo, 'The Ember Hearth. Mind the ice on the step; it does not melt any more.', 'The ice on the step melted! I fell over in the puddle, I was so surprised.'),
+    keeper: who(['Ostrav', 'Ostrava'], SH.letzo, 'Furs, spikes for your boots, firewood. And ice-fishing gear, which no one buys.', 'Someone bought the ice-fishing gear! The lake is opening.'),
+    master: who(['Arshak', 'Anahit'], SH.letzo, 'I could cast a new bell, if anyone could climb the pass to hang it.', 'The bell rings true. I will cast another, for the town square.'),
+    apprentice: who(['Milan', 'Mila'], SH.letzo, 'The girl next door says the ice sings. She is strange. I listen anyway.', 'The ice stopped singing. The girl next door cried. I think it was happy crying.'),
+    townie: who(['Sevan', 'Seda'], SH.letzo, 'Hunting is poor. Even the wolves have gone south.', 'Tracks in the snow again: deer, and wolves behind them. Life comes back hungry.'),
   }),
   // KHABAR: the oasis and the Khabar bazaar, the ember drake's desert
   'khabar/A': f({
-    elder: who('Elder Yazid', SH.khabar, 'The outer wells are dry, and the caravans turn back at the salt flats.', 'The outer wells are filling. Slowly. In the desert, slowly is a gift.'),
-    innkeeper: who('Hamid', SH.khabar, 'Welcome to the Last Well. I ration the water, friend. Forgive me.', 'Drink as you like tonight. The Last Well is not the last any more.'),
-    townie: who('Nadira', SH.khabar, 'I carry water from the deep cistern twice a day. My shoulders remember it.', 'Once a day now! I have nothing to do with the afternoon.'),
+    elder: who(['Elder Yazid', 'Elder Zubeida'], SH.khabar, 'The outer wells are dry, and the caravans turn back at the salt flats.', 'The outer wells are filling. Slowly. In the desert, slowly is a gift.'),
+    innkeeper: who(['Hamid', 'Hamida'], SH.khabar, 'Welcome to the Last Well. I ration the water, friend. Forgive me.', 'Drink as you like tonight. The Last Well is not the last any more.'),
+    townie: who(['Nadir', 'Nadira'], SH.khabar, 'I carry water from the deep cistern twice a day. My shoulders remember it.', 'Once a day now! I have nothing to do with the afternoon.'),
   }),
   'khabar/F': f({
-    innkeeper: who('Rashida', SH.khabar, 'The caravanserai is half empty. The road is too hot even for camels.', 'Caravans on every road! I have had to hire my cousins.'),
-    keeper: who('Zarah', SH.khabar, 'Waterskins, spices, brass charms for luck. The charms are lucky. Mostly.', 'Spices from the coast again, and silk from the east. Haggle with me; I like it.'),
-    master: who('Faruj', SH.khabar, 'Copper and brass. I can temper a blade against fire, if you can stand my forge.', 'A coppersmith\'s forge in a cool season. I could weep. I will work instead.'),
-    apprentice: who('Qasim', SH.khabar, 'Master Faruj says fire is a guest: welcome it, never trust it.', 'I sold my first kettle today. Master Faruj says it was a bad kettle. It sold.'),
-    townie: who('Idris', SH.khabar, 'I trade camels. Make me an offer. Make me two.', 'Prices are up now the roads are open. For you, prices are down. Do not tell anyone.'),
+    innkeeper: who(['Rashid', 'Rashida'], SH.khabar, 'The caravanserai is half empty. The road is too hot even for camels.', 'Caravans on every road! I have had to hire my cousins.'),
+    keeper: who(['Zahir', 'Zarah'], SH.khabar, 'Waterskins, spices, brass charms for luck. The charms are lucky. Mostly.', 'Spices from the coast again, and silk from the east. Haggle with me; I like it.'),
+    master: who(['Faruj', 'Farida'], SH.khabar, 'Copper and brass. I can temper a blade against fire, if you can stand my forge.', 'A coppersmith\'s forge in a cool season. I could weep. I will work instead.'),
+    apprentice: who(['Qasim', 'Qamar'], SH.khabar, 'The coppersmith says fire is a guest: welcome it, never trust it.', 'I sold my first kettle today. My master says it was a bad kettle. It sold.'),
+    townie: who(['Idris', 'Ilham'], SH.khabar, 'I trade camels. Make me an offer. Make me two.', 'Prices are up now the roads are open. For you, prices are down. Do not tell anyone.'),
   }),
   // IMPERIAL CITY: the outer gate and the imperial square, under Olric's veil (a court of every region's names)
   'imperial-city/A': f({
-    elder: who('Warden Albrecht', null, 'The gate is watched day and night now. By order of the Prince, they say. Which prince, I do not ask.'),
-    innkeeper: who('Mistress Vell', null, 'The Crown and Candle hears everything. Tonight, it heard your name.'),
-    townie: who('Pip', null, 'Lose something? I may have found it. Catch me and it is yours.'),
+    elder: who(['Warden Albrecht', 'Warden Adelheid'], null, 'The gate is watched day and night now. By order of the Prince, they say. Which prince, I do not ask.'),
+    innkeeper: who(['Master Vell', 'Mistress Vell'], null, 'The Crown and Candle hears everything. Tonight, it heard your name.'),
+    townie: who(['Pip', 'Pippa'], null, 'Lose something? I may have found it. Catch me and it is yours.'),
   }),
   'imperial-city/F': f({
-    innkeeper: who('Cassian', null, 'Rooms for loyal subjects of the Prince. You are loyal, yes? Good. Do not tell me otherwise.'),
-    keeper: who('Fenwick', null, 'Fenwick and Sons, purveyors to the crown. The new seal on the sign? A requirement, madam.'),
-    master: who('Armourer Ilse', null, 'The Royal Armoury is shut by order of the Prince. I shut it. I did not want to.'),
-    apprentice: who('Teodor', null, 'The Armourer says the Prince ordered a thousand swords, and no one to carry them.'),
-    townie: who('Yasmin', null, 'My little one asks why the Prince never smiles now. I tell her princes are tired.'),
+    innkeeper: who(['Cassian', 'Cassia'], null, 'Rooms for loyal subjects of the Prince. You are loyal, yes? Good. Do not tell me otherwise.'),
+    keeper: who(['Master Fenwick', 'Mistress Fenwick'], null, 'Fenwick and Sons, purveyors to the crown. The new seal on the sign? A requirement, madam.'),
+    master: who(['Armourer Brandt', 'Armourer Ilse'], null, 'The Royal Armoury is shut by order of the Prince. I shut it. I did not want to.'),
+    apprentice: who(['Teodor', 'Teodora'], null, 'The Armourer says the Prince ordered a thousand swords, and no one to carry them.'),
+    townie: who(['Yusuf', 'Yasmin'], null, 'My little one asks why the Prince never smiles now. I tell her princes are tired.'),
   }),
 });
-export const CERES_FOLK = f({ named: CERES_NAMED, recurring: f({ 'amber-sister': f({ role: 'priest', name: 'Sister Amberine' }) }), sidequests: f([
+// (each region dresses its own way, the harbour's to the capital's, folk/garb.js WARDROBES; and no two stand alike: each
+// one's figure their build's and their own, `vary`)
+export const CERES_FOLK = f({ named: CERES_NAMED, dress: f({ lagoona: 'coastal', athlan: 'pilgrim', letzo: 'northern', khabar: 'desert', 'imperial-city': 'courtly' }), vary: true, recurring: f({ 'amber-keeper': f({ role: 'priest', he: 'Brother Amberin', she: 'Sister Amberine' }) }), sidequests: f([
   // LAGOONA: the storm drake's coast
   q({ id: 'harbour-beacon', where: 'lagoona', giver: 'elder', name: 'The harbour beacon',
     ask: 'The beacon on the point has been dark since the storm drake turned. The inn keeps the lamp oil. Would you fetch a cask?',

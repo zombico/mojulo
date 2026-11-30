@@ -339,4 +339,17 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     Balkan, Byzantine and Armenian in Letzo, the Middle East's sound in Khabar, a court of every region's in the
     capital.
   - **Their lines:** each says one thing before the region's dragon is freed and another once its shard is held.
-  - **Every town's priest** is Sister Amberine, the Amber Sister.
+  - **Every town's priest** is the Amber's keeper, Brother Amberin or Sister Amberine as the game's dice roll them
+    (`recurring` takes `he` + `she`, as a named person does).
+- **A place's wardrobe and each one's figure** (`folk/garb.js` `WARDROBES`, `figureOf`; folk `dress`, `vary`):
+  - **`dress`:** names how a place dresses over each person's role cut, for every town or by place (a level, or a level
+    and its node). The wardrobes are coastal, pilgrim, northern, desert and courtly. Each sets the sleeves, hems and legs,
+    the coats, robes, aprons and waistcoats, and gives the coats and aprons its own colours.
+  - **`vary: true`:** a person's build reads as their body. A stout one is short and full, a lithe one tall and slight.
+    Their own dice add up to 4% of height and 7% of girth. It stays within the tune's ranges and is the same on every
+    read.
+  - **Absent, both add nothing:** the bodies are byte for byte as before.
+  - **Ceres:**
+    - each region dresses its own way: Lagoona coastal, Athlan pilgrim, Letzo northern, Khabar desert, the capital
+      courtly;
+    - its folk vary.
