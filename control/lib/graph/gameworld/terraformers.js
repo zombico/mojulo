@@ -208,8 +208,9 @@ const ESCORT = {
       { shot: { frame: 'wide', on: ['rose'], move: 'track' }, for: 1 },
       { do: { glide: { who: 'rose', to: sky([0.5, 0.95]), seconds: 40 } } },
       { wait: 4 },
-      // (the candles burning, from high and far: the whole of each and its plume, not their legs)
-      { shot: { frame: 'corner', on: ['candle', 'candle2'], move: 'pull' }, for: 4 },
+      // (the candles burning, from high and far, looked at halfway up (a candle stands near 40 m): the whole of each and
+      // its plume, not their legs)
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], move: 'pull', lookH: 20 }, for: 4 },
       { wait: 3.5 },
       // (close on the Iron Rose's bridge; its captain over the comms, his portrait in the box: script l2-q1, l2-q2)
       { shot: { frame: 'close', on: ['rose'], move: 'push' } },
@@ -218,7 +219,7 @@ const ESCORT = {
     ] },
     // (the engagement: the candles shut down for their safety as the first wave drops, drawn back into their bells)
     { id: 'shutdown', when: { on: 'objective:begin', match: { task: 't2' } }, beats: [
-      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull' }, for: 4 },
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull', lookH: 20 }, for: 4 },
       { wait: 0.6 },
       { do: [{ emit: 'douse:candle' }, { emit: 'douse:candle2' }] },
       { wait: 2.6 },
@@ -241,7 +242,7 @@ const ESCORT = {
     ] },
     // (the prologue's end: the field clear, the candles lit again, the rock on its way)
     { id: 'outro', when: { on: 'objective:begin', match: { task: 't11' } }, names: { cole: 'Cole' }, beats: [
-      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull' }, for: 6 },
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull', lookH: 20 }, for: 6 },
       { wait: 0.8 },
       { do: [{ emit: 'ignite:candle' }, { shake: { k: 0.5, for: 1.8 } }] },
       { wait: 0.7 },
