@@ -275,3 +275,8 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   sets (`GAIT_LENGTHS`) are now taken at the figure's stature, as the hero door now takes the tables'.
   - **Wiring:** the hero's orders pass the looks' `tune.stature` (`hero-looks.js`).
   - **Unchanged:** at full size every dial is as before.
+- **Amara in Ceres's cast** (`gameworld/artesia.js` `AMARA`): Artesia's own fairy, the figure a close-up shows.
+  - **Her size:** a girl of the chibi fairy folk on the light register. She is a little larger than Ramba, because the
+    girl's chibi legs are shorter and this is the least her walk reaches.
+  - **Her look:** rose-pink hair in a side tail, big eyes and a smile, a cream top over an amber skirt and tights, gold
+    bracers and sash, and pale gold wings.

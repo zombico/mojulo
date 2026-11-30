@@ -20,7 +20,7 @@
  *                           have the merchant Rhayu at the road's far end (the first fight taught), and he leads her on
  *                           to Lagoona's harbour village (the story and its quest, below)
  *   CERES_OPENING         the premise in six slides: the game's opening, played over it before the coast road
- *   RHAYU, CASVAL, OLRIC, RAMBA   the merchant, the prince, the court mage and the fairy, cast members in words (the hero door's pages)
+ *   RHAYU, CASVAL, OLRIC, RAMBA, AMARA   the merchant, the prince, the court mage and the two fairies, cast members in words (the hero door's pages)
  *   CERES_STORY, CERES_QUESTS   the opening and Rhayu's moments, the quest
  *                           they make
  *   CERES_FOLK            the townsfolk every region's village and town are peopled with, and a sidequest a town
@@ -109,6 +109,13 @@ export const OLRIC = f({ name: 'Olric', motion: f({ vibe: f(['calm']) }), looks:
 // blue tunic over ice-white sleeves, silver pauldrons and bracers, a belt painted at the hips, pale ice-blue
 // wings. In words, the hero door's pages
 export const RAMBA = f({ name: 'Ramba', motion: f({ vibe: f(['alert']) }), looks: {body: {cast: {pole: 'male', build: 'chibi'}, register: 'lowpoly', tune: {stature: 0.4, waist: 1.2, depth: 1.2, legs: 1.15}}, head: {sculpt: {browAngle: 0.2}, expression: {blink: 0.1, smile: 0, open: 0, brow: -0.25}, face: {chin: 1.05, chinProjection: 1.06, eyeHeight: 0.86, jawAngle: 0.92}}, hair: {hair: ['short', {spikes: 1, volume: 1.06, moustache: {length: 0.55, width: 0.21, droop: 0.22, curl: 0.6, lift: 0.04}}]}, colour: {palette: {Skin: '#f3e6d6', Hair: '#e4f0ff', Top: '#e8f1fa', Bottom: '#3d5a80'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.4, fit: 0.6, coverage: 1, ornament: 2}, language: {top: {family: 'knit', sleeve: 'long', hem: 'hip', fit: 'fitted'}, bottom: {family: 'woven', leg: 'long', cut: 'tapered', into: 'boots', fit: 'fitted'}, outer: {family: 'woven', sleeve: 'none', hem: 'tunic', open: false, collar: true, shoulder: 'natural', waist: 'suppressed', fit: 'fitted'}, feet: 'boots', tuck: true, focal: 'belt'}, tones: {Top: '#e8f1fa', Bottom: '#3d5a80', Outer: '#3d5a80', Trim: '#c5ccd6', Button: '#c5ccd6', Buckle: '#c5ccd6', Leather: '#2b3a52', Shoes: '#2b3a52'}}, pieces: [{kind: 'pauldron', plain: true, colour: 'trim', size: 0.55, pair: true}, {kind: 'bracers', colour: 'trim'}, {kind: 'belt', painted: true, window: [1.3, 2]}, {kind: 'wings', colour: 'accent', spar: 'trim', span: 0.55, rise: 0.45, sweep: 0.2}], intent: {palette: {base: '#3d5a80', secondary: '#e8f1fa', trim: '#c5ccd6', accent: '#cfe6ff', leather: '#2b3a52', metal: '#c5ccd6'}, symmetry: 'symmetric'}}} });
+// AMARA, Artesia's own fairy, bonded to her since childhood: quick and warm, she teases her, and she fights. Sealed in
+// Letzo's ice by Olric when Artesia was cast out; freed, she brings back Artesia's magic. On the field she is an amber-gold
+// light at her shoulder; this is the figure a close-up shows, a chibi of the fairy folk on the light register (a little
+// larger than Ramba: the girl's chibi legs are shorter, and this is the least her walk reaches). Rose-pink hair in a side
+// tail, big eyes and a smile, a cream top over an amber skirt and tights, gold bracers and sash, pale gold wings. In words,
+// the hero door's pages
+export const AMARA = f({ name: 'Amara', motion: f({ vibe: f(['light']) }), looks: {body: {cast: {pole: 'female', build: 'chibi'}, register: 'lowpoly', tune: {stature: 0.45}}, head: {expression: {blink: 0.08, smile: 0.55, open: 0.1, brow: -0.15}, face: {eyeWidth: 1.05, eyeHeight: 1.08, iris: 1.04}}, hair: {hair: ['side-tail']}, colour: {palette: {Skin: '#f6e2cc', Hair: '#e98aa3', Top: '#fff3dc', Bottom: '#e3972f'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.45, fit: 0.6, coverage: 0.9, ornament: 2}, language: {top: {family: 'knit', sleeve: 'short', hem: 'hip', fit: 'fitted'}, bottom: {kind: 'skirt', family: 'woven', leg: 'mini', cut: 'aline'}, feet: 'boots', tuck: true, focal: 'belt'}, tones: {Top: '#fff3dc', Bottom: '#e3972f', Trim: '#d9a441', Button: '#d9a441', Buckle: '#d9a441', Leather: '#8a5a2b', Shoes: '#8a5a2b'}}, pieces: [{kind: 'sash', colour: 'trim'}, {kind: 'bracers', colour: 'trim'}, {kind: 'wings', colour: 'accent', spar: 'trim', span: 0.55, rise: 0.45, sweep: 0.2}], intent: {palette: {base: '#fff3dc', secondary: '#e3972f', trim: '#d9a441', accent: '#f8e6b0', leather: '#8a5a2b', metal: '#d9a441'}, symmetry: 'symmetric'}}} });
 const HARBOUR = REGIONS[0].blocks[0];
 /** His moments: he stands among the goblins at the ambush; won, he thanks her (she is silent) and walks on to the road's
  * end; at the harbour village he says where they are. Each finds its place as the world is bound (story.js). */
@@ -231,7 +238,7 @@ export function ceresWorld(world = {}) {
   return stampMegaworld({
     ...kept, ...(geocube !== world.style?.geocube ? { style: { ...world.style, geocube } } : {}), levels,
     // (Rhayu in the cast, his moments and the quest they make, where the world has its people: the creator's own win)
-    ...(world.characters ? { characters: { ...world.characters, cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
+    ...(world.characters ? { characters: { ...world.characters, cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
     // (Seimos, on every ridden page: a region's plains)
     mounts: world.mounts ?? [{ coat: CERES.steed.coat, name: CERES.steed.name, call: true }],
     // (the approach first, its way on open: the road into Lagoona)

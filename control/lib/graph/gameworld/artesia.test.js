@@ -228,7 +228,7 @@ describe('the approach', () => {
   }, 120_000);
 });
 
-import { CASVAL, OLRIC, RAMBA } from './artesia.js';
+import { CASVAL, OLRIC, RAMBA, AMARA } from './artesia.js';
 describe('Casval in Ceres\'s cast', () => {
   it('the prince is a cast member in the hero door\'s pages, read with the world; his sister\'s skin and the house\'s gold', () => {
     const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
@@ -264,5 +264,16 @@ describe('Ramba in Ceres\'s cast', () => {
     expect(RAMBA.looks.hair.hair[1].moustache).toBeTruthy();
     expect(RAMBA.looks.underlayer.pieces.map((p) => p.kind)).toEqual(expect.arrayContaining(['wings', 'belt']));
     expect(RAMBA.looks.underlayer.pieces.find((p) => p.kind === 'belt')).toMatchObject({ painted: true });   // painted at the hips
+  });
+});
+describe('Amara in Ceres\'s cast', () => {
+  it('Artesia\'s own fairy beside Ramba: a girl of the chibi fairy folk on the light register, winged, her hair her own', () => {
+    const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
+    expect(W.characters.cast.amara).toBe(AMARA);
+    expect(() => readGameworld(W)).not.toThrow();
+    expect(AMARA.looks.body.cast).toEqual({ pole: 'female', build: 'chibi' });
+    expect(AMARA.looks.body.register).toBe(RAMBA.looks.body.register);
+    expect(AMARA.looks.underlayer.pieces.map((p) => p.kind)).toContain('wings');
+    expect(AMARA.looks.colour.palette.Hair).not.toBe(AMARA.looks.underlayer.style.tones.Bottom);   // her hair stands apart from her amber
   });
 });
