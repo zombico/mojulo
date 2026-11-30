@@ -1125,7 +1125,7 @@ function withBookUi(G, play) {
   return { ...play, ui: { seed: h % 2147483647 } };
 }
 
-function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, castleBossRefs = null } = {}) {
+function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
   // a side map (side-map/level.js): its hero on the lane, its camera on the zones, its falls out of the frame
@@ -1519,7 +1519,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   if (ways?.quests?.length) extraPlay = mergePlay(extraPlay, { quests: ways.quests });
   if (ways?.savePoint) extraPlay = mergePlay(extraPlay, ways.savePoint.play);
   let play;
-  ({ pilotPart, play } = storyPart(G, stage, ends, lane, pilotPart, extraPlay ? mergePlay(mechanics?.play ?? {}, extraPlay) : mechanics?.play ?? null, { story, carryFrom, party, castFigures }));
+  ({ pilotPart, play } = storyPart(G, stage, ends, lane, pilotPart, extraPlay ? mergePlay(mechanics?.play ?? {}, extraPlay) : mechanics?.play ?? null, { story, carryFrom, party, lights, castFigures }));
   // (a level on lives shows them, not the hp bar, and no level badge: the lives and coins counters say the run; and the
   // hero's body takes no hp from the stats, so no health bar stands for it either)
   if (G.mechanics?.lives && play) {
@@ -1694,7 +1694,7 @@ function mergePlay(base, extra) {
  * off to one shoulder, at `eye` over the ground, turning at `turn` rad/s), and its body, an orb of its colour */
 export const GLOW_FOLLOW = Object.freeze({ back: 0.7, side: 0.45, eye: 1.35, turn: 6 });
 export const glowBody = (glow) => ({ type: 'mesh', orb: true, color: glow.colour, radius: glow.size, marker: false });
-function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, carryFrom = null, party = null, castFigures = null } = {}) {
+function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, carryFrom = null, party = null, lights = null, castFigures = null } = {}) {
   // SCENES (the level's, playscape/ui/scenes.js): the ones this stage plays, its places as spots to frame and walk to,
   // and the story slice carried when the world's scenes use flags
   const scenes = [...(G.scenes?.[stage.level] ?? []).filter((s) => (s.stage ?? (stage.index === 0 ? stage.node : null)) === stage.node).map(({ stage: _, ...s }) => s), ...(story?.scenes ?? [])];
@@ -1729,23 +1729,7 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     const figures = { ...(pilotPart.figures ?? {}) }, entities = [...pilotPart.entities], pilot = entities[0], h = ends.heading;
     // (on the pilot's own side when it has one: a team game's; else a side of their own)
     const side = pilot.team ?? 'party', fights = laidBattles(G).battles, partyBattles = !!(fights && fights.on !== 'board');
-    let lights = 0;
     joiners.forEach((p, i) => {
-      // (a GLOW member, a fairy, follows as its light: an orb at the hero's shoulder, close behind and to one side (the
-      // next light at the other), passing through what it meets, never fighting; no figure is stood for it)
-      if (p.glow) {
-        const side_ = lights++ % 2 ? -1 : 1, rule = { type: 'ai', mind: { motivation: 'escort', aggressiveness: 'passive' }, trail: true, escort: pilot.id, followDist: GLOW_FOLLOW.back, flank: side_ * GLOW_FOLLOW.side, eye: GLOW_FOLLOW.eye, stride: 1, collideRadius: 0.02, collideHeight: 0.02, step: 0.3, turn: GLOW_FOLLOW.turn, ...(Number.isFinite(pilot.rule?.speed) ? { speed: pilot.rule.speed } : {}) };
-        const k = entities.findIndex((e) => e.id === p.id);
-        if (k >= 0) {
-          entities[k] = { ...entities[k], rule, team: side };
-          if (p.joins) { stands.push({ id: `stand-${p.id}`, at: entities[k].transform.pos.slice(0, 2) }); members.push({ who: p.id, joins: p.joins, at: `stand-${p.id}`, ...(p.leaves ? { leaves: p.leaves } : {}) }); } else members.push({ who: p.id, ...(p.leaves ? { leaves: p.leaves } : {}) });
-        } else {
-          const s = ends.spawn, at = [r3(s[0] - Math.cos(h) * GLOW_FOLLOW.back - Math.sin(h) * side_ * GLOW_FOLLOW.side), r3(s[1] - Math.sin(h) * GLOW_FOLLOW.back + Math.cos(h) * side_ * GLOW_FOLLOW.side), r3(s[2] + GLOW_FOLLOW.eye)];
-          entities.push({ id: p.id, rule, team: side, dormant: true, body: glowBody(p.glow), transform: { pos: at, heading: h } });
-          members.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}), ...(p.leaves ? { leaves: p.leaves } : {}) });
-        }
-        return;
-      }
       figures[p.id] ??= fieldFigure(p.ref, castFigures?.[p.id]);
       // (a PARTY RPG's party, its fights the arena's: each member walks the map in the hero's footsteps and never fights
       // on it, at its slot of the party's formation, PARTY_FORMATION; the bodies pass through each other, none holding
@@ -1771,7 +1755,29 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     });
     pilotPart = { ...pilotPart, figures, entities };
   }
+  // THE COMPANION LIGHTS (playscape/ui/lights.js, characters.js `glow`): a solo hero's fairies, never a party. Each follows
+  // as its light, an orb at the hero's shoulder, close behind and to one side (the next at the other), passing through what
+  // it meets, never fighting, never a target, no figure stood for it; one the story stands here waits there until it comes,
+  // elsewhere it is minted asleep behind the start and wakes on its flag (or at the start), and goes out on its leave flag
+  const shining = [], lightStands = [];
+  if (lights?.length) {
+    const entities = [...pilotPart.entities], pilot = entities[0], h = ends.heading, s = ends.spawn, side = pilot.team ?? 'party';
+    lights.forEach((p, i) => {
+      const lr = i % 2 ? -1 : 1, rule = { type: 'ai', mind: { motivation: 'escort', aggressiveness: 'passive' }, trail: true, escort: pilot.id, followDist: GLOW_FOLLOW.back, flank: lr * GLOW_FOLLOW.side, eye: GLOW_FOLLOW.eye, stride: 1, collideRadius: 0.02, collideHeight: 0.02, step: 0.3, turn: GLOW_FOLLOW.turn, ...(Number.isFinite(pilot.rule?.speed) ? { speed: pilot.rule.speed } : {}) };
+      const leaves = p.leaves ? { leaves: p.leaves } : {}, k = entities.findIndex((e) => e.id === p.id);
+      if (k >= 0) {
+        entities[k] = { ...entities[k], rule, team: side };
+        if (p.joins) { lightStands.push({ id: `stand-${p.id}`, at: entities[k].transform.pos.slice(0, 2) }); shining.push({ who: p.id, joins: p.joins, at: `stand-${p.id}`, ...leaves }); } else shining.push({ who: p.id, ...leaves });
+      } else {
+        const at = [r3(s[0] - Math.cos(h) * GLOW_FOLLOW.back - Math.sin(h) * lr * GLOW_FOLLOW.side), r3(s[1] - Math.sin(h) * GLOW_FOLLOW.back + Math.cos(h) * lr * GLOW_FOLLOW.side), r3(s[2] + GLOW_FOLLOW.eye)];
+        entities.push({ id: p.id, rule, team: side, dormant: true, body: glowBody(p.glow), transform: { pos: at, heading: h } });
+        shining.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}), ...leaves });
+      }
+    });
+    pilotPart = { ...pilotPart, entities };
+  }
   let play = basePlay;
+  if (shining.length) play = { ...(play ?? {}), lights: shining, ...(lightStands.length ? { spots: [...(play?.spots ?? []), ...lightStands] } : {}), ...(shining.some((m) => m.joins || m.leaves) ? { carry: STORY_SLICE } : {}) };
   if (arrivals.length) play = { ...(play ?? {}), cues: [...(play?.cues ?? []), ...arrivals] };
   // A FIGHT WON (a moment's `when: { won }`, story.js): each fall of that beat's foes counted, its event raised at the last
   const wins = [...new Set((story?.scenes ?? []).map((sc) => sc.when?.on).filter((on) => typeof on === 'string' && on.startsWith(wonEvent(''))))];
@@ -1843,7 +1849,7 @@ export const storyCarried = (G) => Object.values(G.scenes ?? {}).some((list) => 
   || !!G.megaworld
   // (a townsperson's pages read the story's flags, folk/pages.js)
   || Object.values((G.characters?.folk && typeof G.characters.folk === 'object' && G.characters.folk.say) || {}).some(isPaged)
-  || Object.values(G.characters?.cast ?? {}).some((m) => m.joins);
+  || Object.values(G.characters?.cast ?? {}).some((m) => m.joins || m.leaves);
 
 /**
  * A side-scroller's lane on a stage: the trail's own spine, one point a metre on the ground plane, the way the trail

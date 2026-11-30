@@ -306,7 +306,7 @@ describe('companions: a cast member who joins', () => {
   }, 240_000);
 });
 
-describe('a glow member: a fairy that follows as a light', () => {
+describe('a companion light: a fairy that follows as a light, never a party', () => {
   const stages = gameStages(W());
   const castRefs = { mayor: 'gw-cast-mayor', guard: 'gw-cast-guard', sprite: 'gw-cast-sprite' };
   const GLOW = { ...CAST, sprite: { name: 'Sprite', glow: '#cfe8ff' }, guard: { ...CAST.guard, glow: { colour: '#FFC45A', size: 0.1 }, joins: 'joined-guard' } };
@@ -317,21 +317,22 @@ describe('a glow member: a fairy that follows as a light', () => {
     expect(() => readGameworld(W({ cast: { sprite: { glow: 'blue' } } }))).toThrow(/cast\.sprite\.glow is the light/);
     expect(() => readGameworld(W({ cast: { sprite: { glow: { colour: '#ffffff', size: 2 } } } }))).toThrow(/cast\.sprite\.glow\.size/);
   });
-  it('follows as an orb at the shoulder, passive, no figure stood; one with a flag sleeps until it joins, one without is there from the start', () => {
+  it('follows as an orb at the shoulder, passive, no figure stood, in play.lights and no party; one with a flag sleeps until it comes, one without is there from the start', () => {
     const G = readGameworld(W({ cast: GLOW }));
-    const party = [{ id: 'sprite', ref: 'gw-cast-sprite', joins: null, glow: G.characters.cast.sprite.glow }, { id: 'guard', ref: 'gw-cast-guard', joins: 'joined-guard', glow: G.characters.cast.guard.glow }];
-    const m = stageLevelOrder(G, stages[0], { ref: 'gw-level-0', heroRef: 'gw-hero', party }).args.manifest, pilot = m.entities[0];
+    const lights = [{ id: 'sprite', ref: 'gw-cast-sprite', glow: G.characters.cast.sprite.glow }, { id: 'guard', ref: 'gw-cast-guard', joins: 'joined-guard', glow: G.characters.cast.guard.glow }];
+    const m = stageLevelOrder(G, stages[0], { ref: 'gw-level-0', heroRef: 'gw-hero', lights }).args.manifest, pilot = m.entities[0];
     const sprite = m.entities.find((e) => e.id === 'sprite'), guard = m.entities.find((e) => e.id === 'guard');
     expect(sprite.body).toEqual({ type: 'mesh', orb: true, color: '#cfe8ff', radius: 0.09, marker: false });
     expect(sprite.rule).toMatchObject({ mind: { motivation: 'escort', aggressiveness: 'passive' }, trail: true, escort: pilot.id });
     expect(sprite.rule.eye).toBeGreaterThan(1);                              // at a shoulder's height
     expect(Math.sign(sprite.rule.flank)).toBe(-Math.sign(guard.rule.flank)); // the two lights at either shoulder
     expect(m.figures?.sprite).toBeUndefined(); expect(m.figures?.guard).toBeUndefined();
-    expect(m.play.party).toEqual(expect.arrayContaining([{ who: 'sprite' }, { who: 'guard', joins: 'joined-guard' }]));
+    expect(m.play.lights).toEqual([{ who: 'sprite' }, { who: 'guard', joins: 'joined-guard' }]);
+    expect(m.play.party).toBeUndefined();                                    // never a party
     expect(guard.dormant).toBe(true);
     // (one who leaves, a fairy whose light goes out: its flag on its party member, the story slice carried)
-    const L = stageLevelOrder(G, stages[0], { ref: 'gw-level-0', heroRef: 'gw-hero', party: [{ ...party[0], leaves: 'sprite-falls' }] }).args.manifest;
-    expect(L.play.party).toEqual([{ who: 'sprite', leaves: 'sprite-falls' }]);
+    const L = stageLevelOrder(G, stages[0], { ref: 'gw-level-0', heroRef: 'gw-hero', lights: [{ ...lights[0], leaves: 'sprite-falls' }] }).args.manifest;
+    expect(L.play.lights).toEqual([{ who: 'sprite', leaves: 'sprite-falls' }]);
     expect(L.play.carry).toBe('story');
     expect(readGameworld(W({ cast: { ...GLOW, sprite: { ...GLOW.sprite, leaves: 'sprite-falls' } } })).characters.cast.sprite.leaves).toBe('sprite-falls');
     expect(() => readGameworld(W({ cast: { sprite: { joins: 'x', leaves: 'x' } } }))).toThrow(/cast\.sprite\.leaves is the flag/);

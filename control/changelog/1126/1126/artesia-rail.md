@@ -311,3 +311,12 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Never back:** once it has left it never joins again; its joins are held on the leave flag and looked at once more
     when every carried flag is in.
   - **In Ceres:** Ramba's light goes out on `ramba-falls`, the flag his last scene in Athlan's ruins will set.
+- **Companion lights, never a party** (`playscape/ui/lights.js`, `play.lights`): a glow member, a solo hero's fairy, is a
+  companion light, not a party member. The runner hands the level its `lights` apart from its `party`, and the level
+  writes them as `play.lights`.
+  - **What stays the same:** the same follow, join and leave as a party member's (`party.js` `readMembers`,
+    `memberCues`), its cues `light-<who>-…`, its flags carried in the story slice.
+  - **Never a party:** it is in no battle (`battles.js` `battleParty` passes it by), in no party list, and it is announced
+    by nothing.
+  - **Never a target:** its orb is no foe's target.
+  - **Ramba:** he has only a leave flag, so a cast member's `leaves` now carries the story's flags as `joins` does.

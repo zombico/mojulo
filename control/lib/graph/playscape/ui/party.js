@@ -22,15 +22,19 @@
 const ID = /^[a-z][a-z0-9_-]*$/i;
 const FLAG = /^[a-z][a-z0-9-]{0,47}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const err = (m) => new Error(`play.party${m}`);
+const errOf = (label) => (m) => new Error(`${label}${m}`);
 // (the scenes' own names, scenes.js flagVar and FLAGS_READY: spelled here, as scenes.js reads this module; party.test.js
 // holds them equal)
 export const PARTY_FLAG_VAR = (name) => `flag-${name}`, PARTY_FLAGS_READY = 'flags-ready';
 
-export function readParty(play) {
-  const P = play && play.party;
+export const readParty = (play) => readMembers(play && play.party, 'play.party', 'the characters who join the pilot');
+
+/** A list of followers read (the party's; companion lights', lights.js): [{ who, joins?, at?, leaves? }], or throws under
+ * `label`, teaching */
+export function readMembers(P, label, what) {
+  const err = errOf(label);
   if (P === undefined) return [];
-  if (!Array.isArray(P)) throw err(' is a list of { who, joins?, at?, leaves? }: the characters who join the pilot');
+  if (!Array.isArray(P)) throw err(` is a list of { who, joins?, at?, leaves? }: ${what}`);
   const seen = new Set();
   return P.map((p, i) => {
     const at = `[${i}]`;
@@ -50,26 +54,29 @@ export function readParty(play) {
 
 export const partyFlags = (play) => [...new Set(readParty(play).flatMap((p) => [p.joins, p.leaves].filter(Boolean)))].sort();
 
-export function partyCues(play) {
+export const partyCues = (play) => memberCues(readParty(play), 'party');
+
+/** The cues that hold, wake and take away a list of followers (readMembers'), each id `<tag>-<who>-…` */
+export function memberCues(members, tag) {
   const cues = [];
-  for (const p of readParty(play)) {
+  for (const p of members) {
     // (one who leaves: never joined again once it has left; its leaving set here or carried in, and, as the carried flags
     // come in any order, looked at once more when they are all in)
     const stay = p.leaves ? { if: [{ var: PARTY_FLAG_VAR(p.leaves), eq: 0 }] } : {};
     // with the pilot from the start: woken as the level starts
-    if (!p.joins) cues.push({ id: `party-${p.who}-start`, when: { start: true }, ...stay, then: { spawn: p.who } });
+    if (!p.joins) cues.push({ id: `${tag}-${p.who}-start`, when: { start: true }, ...stay, then: { spawn: p.who } });
     else {
-      if (p.at) cues.push({ id: `party-${p.who}-wait`, when: { start: true }, ...stay, then: { walk: { who: p.who, to: p.at, then: 'stay' } } });
+      if (p.at) cues.push({ id: `${tag}-${p.who}-wait`, when: { start: true }, ...stay, then: { walk: { who: p.who, to: p.at, then: 'stay' } } });
       const join = p.at ? { stop: p.who } : { spawn: p.who };
       // set here, or carried in: either joins, and joining twice is harmless (a stop or a spawn of one already there)
-      cues.push({ id: `party-${p.who}-joins`, when: { on: `flag:${p.joins}` }, ...stay, then: join });
-      cues.push({ id: `party-${p.who}-joined`, when: { on: `flag-carried:${p.joins}` }, ...stay, then: join });
+      cues.push({ id: `${tag}-${p.who}-joins`, when: { on: `flag:${p.joins}` }, ...stay, then: join });
+      cues.push({ id: `${tag}-${p.who}-joined`, when: { on: `flag-carried:${p.joins}` }, ...stay, then: join });
     }
     if (p.leaves) {
       const go = { vanish: p.who };
-      cues.push({ id: `party-${p.who}-leaves`, when: { on: `flag:${p.leaves}` }, then: go });
-      cues.push({ id: `party-${p.who}-left`, when: { on: `flag-carried:${p.leaves}` }, then: go });
-      cues.push({ id: `party-${p.who}-gone`, when: { on: PARTY_FLAGS_READY }, if: [{ var: PARTY_FLAG_VAR(p.leaves), eq: 1 }], then: go });
+      cues.push({ id: `${tag}-${p.who}-leaves`, when: { on: `flag:${p.leaves}` }, then: go });
+      cues.push({ id: `${tag}-${p.who}-left`, when: { on: `flag-carried:${p.leaves}` }, then: go });
+      cues.push({ id: `${tag}-${p.who}-gone`, when: { on: PARTY_FLAGS_READY }, if: [{ var: PARTY_FLAG_VAR(p.leaves), eq: 1 }], then: go });
     }
   }
   return cues;
