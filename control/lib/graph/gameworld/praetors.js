@@ -72,7 +72,7 @@ export const PRAETORS = f({
     lines: f({ enter: 'Svothrir, the First Praetor', phases: f(['The chain runs out']) }),
     finish: f({
       materials: f({ age: 'worn', Plate: f({ preset: 'steel', base: '#a6b4a0' }), Iron: f({ preset: 'gunmetal', base: '#4a5248' }), Trim: f({ metal: 'gold', finish: 'polished' }), Rivet: f({ metal: 'gold', finish: 'polished' }) }),
-      bake: f({ finish: f({ OutfitAccent: f({ sky: f([f([-1, 0.78]), f([0, 0.95]), f([1, 1.1])]), occlusion: 0.85, edge: 0.35, height: 0.3, rise: 0.2 }), OutfitSecond: 'cloth', Cloth: 'cloth', Socket: 'matte' }), strength: 0.9 }),
+      bake: f({ finish: f({ OutfitAccent: f({ sky: f([f([-1, 0.78]), f([0, 0.95]), f([1, 1.1])]), occlusion: 0.85, edge: 0.35, height: 0.3, rise: 0.2 }), OutfitSecond: 'cloth', Cloth: 'cloth', Socket: 'matte', Edge: 'cloth' }), strength: 0.9 }),
       rim: f([0.74, 0.8, 0.88, 0.6, 2.2]) }),
     vanish: f({ die: 'dismantle', sever: 'all', linger: 3 }),
     // (the character door's words, read off the drawing: a brute's frame tuned broad and stooped, pale grey-green plate
@@ -81,7 +81,10 @@ export const PRAETORS = f({
     // operator's: the hood and the face inside it two colours); a gold crescent and its dot laid on
     // the breast and a gold belt set with square teeth (kit worn over the suit, `with`); a black tabard and torn strips
     // below it; a dark violet cloak torn to the floor, the tabard a violet-black to match it, the plate drawn close (a lower stylize and
-    // mass, no tassets) so nothing hovers off him; the flail in his left hand)
+    // mass, no tassets) so nothing hovers off him; the flail in his left hand. The gold belt runs across the front only, its
+    // ends tucked at the torso's sides inside the arms (past them the fauld's flare lifted it over the arm plates); the hood's
+    // face opening rimmed in a band of the plate's pale grey-green (Morguis's way: a with piece on the cranium, so the helm
+    // and its lenses are said in `with` too, the theme's helm giving way to it))
     figure: f({ name: 'Svothrir', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark',
       tune: f({ shoulders: 1.22, depth: 1.15, waist: 1.15, upperArm: 1.35, forearm: 1.3, thigh: 1.25, calf: 1.2, neck: 0.85 }),
       gesture: f(['relaxed', f({ spine: f({ curl: 0.22 }), hinge: 6, crouch: 0.08 })]),
@@ -92,15 +95,19 @@ export const PRAETORS = f({
           crest: f({ motif: 'spikes', group: 'Plate', profile: 'even', count: 2 }),
           cloth: f({ tabard: f({ group: 'Cloth', len: 0.55, w: 0.3 }) }),
           helm: f({ n: 2.8, pad: 0.016, crown: 0.9, visor: 'lenses', visorGroup: 'Glow', group: 'Socket' }),
-          tones: f({ Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Leather: '#1a1414', Socket: '#050404', Glow: '#f0b030', Cloth: '#1c1226' }),
+          tones: f({ Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Leather: '#1a1414', Socket: '#050404', Glow: '#f0b030', Cloth: '#1c1226', Edge: '#a9b5a4' }),
           emissive: f(['Glow']) }),
         with: f([
+          f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.009, rad: 0.01, group: 'Socket', rigid: true, stack: false,
+            signature: f({ kind: 'helm', n: 2.8, pad: 0.0164, crown: 0.9, visor: 'lenses', visorGroup: 'Glow', group: 'Socket', muzzle: 0, flare: 0 }) }),
           f({ id: 'torso-crescent', mode: 'shell', part: 'torso', share: true, s: f([0.4, 0.5]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Trim', ghost: true, stack: false,
             signature: f({ kind: 'polyline', pts: f([[-0.155, 0.285, 1.261], [-0.132, 0.285, 1.239], [-0.102, 0.285, 1.227], [-0.07, 0.285, 1.226], [-0.04, 0.285, 1.238], [-0.017, 0.285, 1.259], [-0.003, 0.285, 1.288], [-0.001, 0.285, 1.32], [-0.01, 0.285, 1.35], [-0.03, 0.285, 1.375], [-0.058, 0.285, 1.391], [-0.09, 0.285, 1.395], [-0.121, 0.285, 1.387]]), r: f([0.008, 0.012, 0.016, 0.019, 0.021, 0.022, 0.022, 0.021, 0.019, 0.016, 0.012, 0.008]), sides: 6, group: 'Trim' }) }),
           f({ id: 'torso-crescentDot', mode: 'shell', part: 'torso', share: true, s: f([0.4, 0.5]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Trim', ghost: true, stack: false,
             signature: f({ kind: 'disc', c: f([-0.1, 0.285, 1.315]), n: f([0, 1, 0.1]), r: 0.03, h: 0.014, m: 12, rim: 0.6, group: 'Trim' }) }),
-          f({ id: 'torso-goldbelt', mode: 'strap', part: 'torso', path: f([f([0.88, 1.4, 'L']), f([0.88, 0.7, 'L']), f([0.88, 0, 'R']), f([0.88, 0.7, 'R']), f([0.88, 1.4, 'R'])]), width: 0.08, thick: 0.012, mugen: 0.001, rad: 0.05, group: 'Trim',
+          f({ id: 'torso-goldbelt', mode: 'strap', part: 'torso', path: f([f([0.88, 1.2, 'L']), f([0.88, 0.6, 'L']), f([0.88, 0, 'R']), f([0.88, 0.6, 'R']), f([0.88, 1.2, 'R'])]), width: 0.08, thick: 0.012, mugen: 0.001, rad: 0.05, group: 'Trim',
             signature: f({ kind: 'studs', count: 9, r: 0.03, h: 0.026, m: 4, rim: 0.9, group: 'Rivet' }) }),
+          f({ id: 'cranium-edge', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Edge',
+            signature: f({ kind: 'polyline', pts: f([f([0.092, 0.142, 1.42]), f([0.097, 0.147, 1.46]), f([0.097, 0.143, 1.5]), f([0.088, 0.145, 1.525]), f([0.066, 0.16, 1.541]), f([0.036, 0.174, 1.556]), f([0, 0.18, 1.564]), f([-0.036, 0.174, 1.556]), f([-0.066, 0.16, 1.541]), f([-0.088, 0.145, 1.525]), f([-0.097, 0.143, 1.5]), f([-0.097, 0.147, 1.46]), f([-0.092, 0.142, 1.42])]), r: f([0.013, 0.013, 0.013, 0.013, 0.013, 0.013, 0.013, 0.013, 0.013, 0.013, 0.013, 0.013]), sides: 5, group: 'Edge' }) }),
         ]),
       }),
       outfit: f({ type: 'outfit', style: f({ id: 'praetor-shroud', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }),
@@ -109,7 +116,7 @@ export const PRAETORS = f({
           f({ kind: 'rags', count: 7, len: 0.5, colour: '#1c1226' }),
         ]),
         tones: f({ OutfitSecond: '#1c1226', OutfitAccent: '#2e1a40', OutfitTrim: '#c9a64a' }) }) }),
-      palette: f({ Skin: '#0a0808', Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Accent: '#4a5248', Leather: '#1a1414', Glow: '#f0b030' }),
+      palette: f({ Skin: '#0a0808', Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Accent: '#4a5248', Leather: '#1a1414', Glow: '#f0b030', Edge: '#a9b5a4' }),
       gear: f({ left: f({ item: 'staff', style: f({ id: 'svothrir', dials: f({ stylize: 0.15, mass: 1.05, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#1e1a1c']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'steel', finish: 'mill' }), accent: f(['matte', '#c9a64a']), wrap: f(['matte', '#1a1414']) }) }), parts: f({ hilt: 'arm', end: 'flail', shaft: f(['matte', '#1e1a1c']) }) }) }) }) }),
   // THE SECOND: Volgoth, lither than the First but as imposing, a serpent cult's knight (Thulsa Doom's, Serpentor's): a
   // bear's head worn for a hood over a face of shadow and amber eyes, dark arms under silver plate, a chest banded in
@@ -370,7 +377,8 @@ export const PRAETORS = f({
       rim: f([1, 0.55, 0.25, 0.55, 3]) }),
     vanish: f({ die: 'fall', is: 'fade', linger: 2.5 }),
     // (the character door's words, read off the drawing: stout bronze horns off a pale helm, the face a dark mask and two
-    // amber lenses; the belt's buckle its own gold group; the fur skirt's hem a dense ring of tufts; the warhammer as drawn)
+    // amber lenses; the belt's buckle its own gold group; the fur skirt's hem a dense ring of tufts; the warhammer as drawn,
+    // a massive two-hander: its maul head swelled by its mass and stylize, the haft thickened with it)
     figure: f({ name: 'Horthval', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.08, shoulders: 1.2, depth: 1.12, waist: 1.12, upperArm: 1.3, forearm: 1.25, thigh: 1.2, calf: 1.15, neck: 1 }),
       gesture: f(['relaxed', f({ spine: f({ curl: 0 }), hinge: 0, stance: 1.7, shR: f({ yaw: 0, pitch: 20, roll: 40 }), elbowR: 100, wristR: f({ flex: -70, deviation: -20 }) })]),
@@ -385,7 +393,7 @@ export const PRAETORS = f({
         ]) }),
       outfit: f({ type: 'outfit', style: f({ id: 'horthval-fur', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }), pieces: f([f({ kind: 'tunic', material: 'fur', sleeve: 'none', hem: 'knee', colour: '#6a5f50' }), f({ kind: 'cloak', hem: 'calf', wrap: 0.45, material: 'wool', colour: '#141214', torn: 0.25, tongues: 7 })]), tones: f({ OutfitSecond: '#141214', OutfitAccent: '#6a5e4e', OutfitTrim: '#b07a3a' }) }) }),
       palette: f({ Skin: '#1a1618', Top: '#1a1618', Bottom: '#1a1618', Shoes: '#141012', Plate: '#a9b5a4', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658', Buckle: '#d8b25a' }),
-      gear: f({ right: f({ item: 'staff', style: f({ id: 'horthval', dials: f({ stylize: 0.15, mass: 1.5, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#c4c8bc']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f(['matte', '#8f9a8a']), accent: f(['matte', '#b07a3a']), wrap: f(['matte', '#2a2420']) }) }), parts: f({ hilt: 'long', end: 'maul', shaft: f(['matte', '#c4c8bc']) }) }) }) }) }),
+      gear: f({ right: f({ item: 'staff', style: f({ id: 'horthval', dials: f({ stylize: 0.75, mass: 2, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#c4c8bc']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f(['matte', '#8f9a8a']), accent: f(['matte', '#b07a3a']), wrap: f(['matte', '#2a2420']) }) }), parts: f({ hilt: 'long', end: 'maul', shaft: f(['matte', '#c4c8bc']) }) }) }) }) }),
   // THE FIFTH: Hokkori, the mage among the knights, wiry and pale: a tall domed helm of metal drawn down over his eyes
   // so his face is a mouth, a grin of gold teeth; a black hood and robe rising high round his throat. He keeps his
   // distance and his spells land where the knight stands: a lock that follows and holds before it fires, a fan of gold
