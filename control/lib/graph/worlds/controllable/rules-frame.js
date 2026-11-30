@@ -43,6 +43,10 @@
  *   • THE LUNGE (the boost KICK on its key, `rule.kick`, and a BLADE, an arm weapon of fire 'melee'): onto the locked foe
  *     within its reach (straight ahead when none), at its speed for as long as its reach takes; meeting it, the blow lands
  *     (`frame-weapons`: its damage, its impact on the foe's bar). A kick out of an assault boost is the classic opener.
+ *   • THE EDGE (`rule.edge`, every frame's: a retractable titanium composite blade folded along the right forearm, on its
+ *     own key, `slash`): it springs out, the frame closes on the locked foe within its reach (straight ahead when none)
+ *     and cuts once, a melee blow on the foe's bar, and folds away again; `edgeOut` 0 to 1 how far out it stands (the
+ *     page draws it), `edgeSwing` the cut's sweep. A mind cuts with it in close, the more the more it presses.
  *   • AN ACE (`mind.phases`, assault-frame/aces.js): the mind fights in the phase its armour's share is in: its reach,
  *     press and dodge; a duel keeps its reach, a rush assault-boosts in and lunges after a TELL (`tell` s, its optics
  *     flared: `tell` the fact) and rests after, a desperate one charges and looses its braced cannon. Crossing into a phase
@@ -154,7 +158,7 @@ export function buildRulesFrame(E) {
   // ── a mind's keys: an enemy frame's own input, read off the pilot ──
   function mindInput(e, dt, world) {
     const M = e.rule.mind, P0 = world.pilotId && world.byId[world.pilotId];
-    const out = { forward: 0, strafe: 0, boost: 0, qb: 0, jump: 0, jumpHeld: 0, fire: 0, alt: 0, backR: 0, backL: 0, ab: 0, kick: 0, lookDX: 0, lookDY: 0 };
+    const out = { forward: 0, strafe: 0, boost: 0, qb: 0, jump: 0, jumpHeld: 0, fire: 0, alt: 0, backR: 0, backL: 0, ab: 0, kick: 0, slash: 0, lookDX: 0, lookDY: 0 };
     if (!P0 || P0.gone || P0.downed || world.aiEnabled === false || e.dormant || P0.frHeld) return out;
     // (an ALLY, a wingman on the pilot's side: it fights the nearest foe awake near it; with none, it leads the pilot)
     let P = P0;
@@ -198,6 +202,10 @@ export function buildRulesFrame(E) {
     }
     // (the pilot reeling: the moment to punish it, everything it has, in close)
     if (e.locked && P.stagger > 0) { out.fire = out.alt = 1; out.backR = out.backL = 1; out.forward = d > range * 0.6 ? 1 : 0; out.qb = 0; out.kick = d < ((e.rule.kick && e.rule.kick.range) ?? 80) ? 1 : 0; }
+    // (its edge in close: a cut now and then while the foe is in its reach, the more the more it presses; on a reeling foe
+    // at once. An ace in a phase cuts by its phase's own keys, its rush told first: never this)
+    const EG = e.rule.edge;
+    if (EG && !PH && e.locked && d < EG.reach * 0.85 && !e.lunge && !((e.slashCd || 0) > 0) && (P.stagger > 0 || dice(e) < dt * 2 * (M.aggression ?? 0.6))) out.slash = 1;
     return out;
   }
 
@@ -359,6 +367,23 @@ export function buildRulesFrame(E) {
       lungeFrom(e, world, { by: 'kick', damage: r.kick.damage, impact: r.kick.impact, range: r.kick.range, speed: r.kick.speed });
       e.kickCd = r.kick.cool ?? 2.2;
     }
+    // ── the edge: out of the forearm, onto the locked foe within its reach, one cut, folded away (EDGE, pilot.js) ──
+    const EG = r.edge;
+    if (EG) {
+      e.slashCd = Math.max(0, (e.slashCd || 0) - dt);
+      const slashEdge = !!inp.slash && !e.slashPrev;
+      e.slashPrev = !!inp.slash;
+      if (slashEdge && e.slashCd <= 0 && !reeling && !(e.landT > 0) && !e.lunge && enOk && draw(EG.en ?? 220)) {
+        lungeFrom(e, world, { by: 'edge', damage: EG.damage, impact: EG.impact, range: EG.reach, speed: EG.speed });
+        e.slashCd = EG.cool ?? 1.4; e.slashAt = e.frTime;
+      }
+      // (how far out it stands: springing out, held through the cut and a breath after, folding away)
+      const u = e.slashAt == null ? Infinity : e.frTime - e.slashAt, held = (e.lunge && e.lunge.by === 'edge' ? e.lunge.T : 0) + (EG.hold ?? 0.25);
+      e.edgeOut = u < (EG.out ?? 0.1) ? u / (EG.out ?? 0.1) : u < (EG.out ?? 0.1) + held ? 1 : Math.max(0, 1 - (u - (EG.out ?? 0.1) - held) / (EG.in ?? 0.3));
+      if (e.edgeOut <= 0 && u !== Infinity && !(e.lunge && e.lunge.by === 'edge')) { e.edgeOut = 0; e.slashAt = null; }
+      // (the cut's sweep: across the last of the lunge and a little after, 0 to 1)
+      e.edgeSwing = e.slashAt == null ? 0 : Math.max(0, Math.min(1, (u - (EG.out ?? 0.1)) / Math.max(0.12, held)));
+    }
     if (e.lunge && (reeling || e.lunge.T <= 0)) e.lunge = null;
     const lunging = !!e.lunge;
     if (lunging) e.ab = false;
@@ -514,7 +539,7 @@ export function buildRulesFrame(E) {
   // checked at 8 a second; assault-frame/assemble.js gives a built frame its own)
   const STAB = Object.freeze({ stagger: 2, bonus: 1.5, hold: 1, brake: 8 });
   // (what a reeling frame's keys are: none)
-  const REEL = Object.freeze({ forward: 0, strafe: 0, boost: 0, qb: 0, jump: 0, jumpHeld: 0, fire: 0, alt: 0, backR: 0, backL: 0, ab: 0, kick: 0, lookDX: 0, lookDY: 0 });
+  const REEL = Object.freeze({ forward: 0, strafe: 0, boost: 0, qb: 0, jump: 0, jumpHeld: 0, fire: 0, alt: 0, backR: 0, backL: 0, ab: 0, kick: 0, slash: 0, lookDX: 0, lookDY: 0 });
 
   // ── an ace's name, carried onto the body (the HUD's bar reads it): the world keeps only the fields it is told of ──
   E.registerNormalize((ent, raw) => { if (raw.ace && typeof raw.ace === 'object') ent.ace = { id: String(raw.ace.id), name: String(raw.ace.name) }; });
@@ -669,7 +694,7 @@ export function buildRulesFrame(E) {
     if ((Number.isFinite(tg.poise) && tg.poise <= 0) || (Number.isFinite(tg.body.hp) && tg.body.hp <= 0)) E.armReaction(tg, 'stagger');
     // (and the blow's spark: the world's burst at the point it struck, the frame carried back off it)
     if (!state.bursts) { state.bursts = []; state.burstSeq = 0; }
-    state.bursts.push({ seq: state.burstSeq++, pos: [(at[0] + me[0]) / 2, (at[1] + me[1]) / 2, (at[2] + me[2]) / 2], t: state.time, radius: 3, fxColor: L.by === 'kick' ? 0xffd9a0 : 0xfff0d0, fxScale: 0.8 });
+    state.bursts.push({ seq: state.burstSeq++, pos: [(at[0] + me[0]) / 2, (at[1] + me[1]) / 2, (at[2] + me[2]) / 2], t: state.time, radius: 3, fxColor: L.by === 'kick' ? 0xffd9a0 : L.by === 'edge' ? 0xe4f2ff : 0xfff0d0, fxScale: L.by === 'edge' ? 1.1 : 0.8 });
     if (e.v) { e.v[0] *= -0.15; e.v[1] *= -0.15; e.v[2] = Math.max(e.v[2] * 0.2, 2); }
     e.lastHit = { by: L.by, to: tg.id, t: state.time };
   }
@@ -800,9 +825,20 @@ export function buildRulesFrame(E) {
     for (const e of state.entities) {
       const S = e.overfield;
       if (!S || e.gone || e.dormant) continue;
-      const p = e.transform.pos, g = world.ground([p[0], p[1], p[2] + 400]) ?? 0, by = (ids) => (ids || []).map((id) => state.byId[id]).filter(Boolean);
+      const p = e.transform.pos, by = (ids) => (ids || []).map((id) => state.byId[id]).filter(Boolean);
       const pods = by(S.pods), guns = by(S.guns);
       if (!e.crippled && pods.length && pods.every((q) => q.downed || q.gone)) { e.crippled = true; e.crippledAt = state.time || 0; }
+      // (ROAMING, `roam` m: a slow wide loop round where it came, half as deep as it is wide, turned to face along it at
+      // `roamSpeed` m/s; its pods down, it slows over its fall and settles where it sinks, its guns in reach)
+      if (S.roam > 0) {
+        if (!e.roamHome) { e.roamHome = [p[0], p[1]]; e.roamPhase = 0; }
+        const slow = e.crippled ? Math.max(0, 1 - ((state.time || 0) - e.crippledAt) / (S.fall ?? 4)) : 1, R = S.roam, w = (S.roamSpeed ?? 14) / R;
+        e.roamPhase += w * dt * slow;
+        const a = e.roamPhase, x = e.roamHome[0] + R * Math.sin(a), y = e.roamHome[1] + R * 0.5 * Math.sin(2 * a);
+        if (slow > 0) { const dx = x - p[0], dy = y - p[1]; if (Math.hypot(dx, dy) > 1e-3) { const want = Math.atan2(dy, dx), h = e.transform.heading || 0; e.transform.heading = h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * Math.min(1, dt * 0.8); } }
+        p[0] = x; p[1] = y;
+      }
+      const g = world.ground([p[0], p[1], p[2] + 400]) ?? 0;
       const k = e.crippled ? 1 - (1 - (S.sink ?? 0.4)) * Math.min(1, ((state.time || 0) - e.crippledAt) / (S.fall ?? 4)) : 1;
       p[2] = g + (S.alt ?? 60) * k + (S.bob ?? 1.5) * Math.sin((state.time || 0) * 0.6);
       e.transform.roll = e.crippled ? -0.09 * Math.min(1, ((state.time || 0) - e.crippledAt) / (S.fall ?? 4)) : 0;

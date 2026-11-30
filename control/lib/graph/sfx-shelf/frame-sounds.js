@@ -41,6 +41,8 @@ export const FRAME_ARMS = freeze({
   gatling: { shot: ['gatling-burst'], every: 0.32, hit: ['ricochet'] },
   bazooka: { shot: ['bazooka-shot'], hit: ['bazooka-hit'] },
   blade: { shot: ['saber-swing'], hit: ['saber-hit'] },
+  // (every frame's edge, its forearm's titanium blade: the cut's rush of air, and steel struck)
+  edge: { shot: ['fire-whoosh'], hit: ['metal-impact'] },
   laser: { shot: ['beam-rifle-shot'], charge: ['beam-charge'], charged: ['beam-charged-shot'], hit: ['beam-rifle-hit'] },
   missiles: { shot: ['missile-salvo'], hit: ['bazooka-hit'] },
   grenade: { shot: ['mortar-shot'], hit: ['grenade-blast'] },

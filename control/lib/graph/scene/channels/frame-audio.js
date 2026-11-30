@@ -100,7 +100,9 @@ export function frameAudioScript() {
           // (struck: on its shield while it stands, on its plates; its shield broken)
           if ((e.hits || 0) > l.hits && Wd.time - l.hitT > 0.1) {
             // (a frame's round by its weapon's kind: the one its hitter last fired, a beam's sear, a blade's cut)
-            const by = Wd.byId && Wd.byId[e.lastHitBy], bs = by && by.rule && by.rule.type === 'frame' && by.lastShot && by.rule.slots ? by.rule.slots[by.lastShot.slot] : null, A = bs && F.arms ? F.arms[bs.kind] : null;
+            const by = Wd.byId && Wd.byId[e.lastHitBy], bs = by && by.rule && by.rule.type === 'frame' && by.lastShot && by.rule.slots ? by.rule.slots[by.lastShot.slot] : null;
+            // (its edge's cut, the hitter's last blow landed on it just now, steel on steel; else its gun's kind)
+            const cut = by && by.lastHit && by.lastHit.by === 'edge' && by.lastHit.to === e.id && Wd.time - by.lastHit.t < 0.3, A = F.arms ? (cut ? F.arms.edge : bs ? F.arms[bs.kind] : null) : null;
             l.hitT = Wd.time; play(e.shieldHp > 0 && !e.shieldBroken ? W0.shield : (A && A.hit) || W0.struck, g == null ? 0.7 : g * 0.7);
           }
           if (e.shieldBroken && !l.shield) play(W0.shieldBreak, g);
@@ -112,6 +114,9 @@ export function frameAudioScript() {
             if (e.landed != null && e.landed !== l.landed) play(Wt.land, g);
             else if (l.air && !e.airborne) play(Wt.land, (g == null ? 1 : g) * 0.4);
             if (e.boosting && !l.boost) play(D.boost, g == null ? 0.8 : g * 0.8);
+            // (its edge out for a cut: the blade's rush of air as it swings)
+            if (e.slashAt != null && e.slashAt !== l.slashAt && F.arms && F.arms.edge) play(F.arms.edge.shot, g);
+            l.slashAt = e.slashAt;
             if ((e.qbT || 0) > 0 && !l.qb) play(D.quick, g);
             if (e === P) {
               if (e.ascending && !l.asc && !e.boosting) play(CK.jump, 0.7);

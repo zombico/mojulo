@@ -154,7 +154,7 @@ const ESCORT = {
       { id: 'hound', kind: 'frame', build: 'raptor', palette: 'ash', at: [0.3, 0.45], comes: 8, squad: { id: 'duo', way: 'team-aware' }, intro: { title: 'Rock Hydra frames' } },
       { id: 'anvil', kind: 'frame', build: 'citadel', palette: 'ash', at: [0.45, 0.4], comes: 8, squad: { id: 'duo', way: 'team-aware' } },
     ],
-    ship: { id: 'patrol', name: 'Rock Hydra patrol ship', at: [0.05, 0.55], alt: 80, guns: 6, regen: 14, comes: 5 },
+    ship: { id: 'patrol', name: 'Rock Hydra patrol ship', at: [0.05, 0.55], alt: 80, guns: 3, regen: 14, comes: 5, roam: 140 },
     marks: { pad1: [0.0, 0.12], pad2: [0.14, 0.06], 'cole-far': [0.95, 0.95], 'cole-in': [-0.05, -0.1] },
     tasks: [
       { act: 'scene-end:opening', text: 'Stand by' },
@@ -198,6 +198,8 @@ const ESCORT = {
       { id: 'l2-focus', who: 'cole', on: { begin: 9 }, after: 1, text: "Focus the light one with me. It staggers fast: keep your rounds on it and don't switch." },
       { id: 'l2-focus2', who: 'cole', on: { begin: 9 }, after: 10, text: 'When it reels, everything you have. Two seconds: make them count.' },
       { id: 'l2-heavy', who: 'cole', on: { begin: 10 }, after: 1, text: "One down. The heavy one soaks it up. Stay out of its reach, break its bar, and we both hit it when it reels." },
+      { id: 'l2-edge', who: 'cole', on: { begin: 9 }, after: 5, text: 'In close, use your edge. One cut breaks a bar faster than a magazine.' },
+      { id: 'l2-edge2', who: 'cole', on: { begin: 10 }, after: 8, text: "That one's a brawler: it cuts if you let it in. Keep your distance, or get your edge in first." },
     ] },
   } },
   scenes: [
@@ -205,12 +207,12 @@ const ESCORT = {
     // the captain; Cole takes the perimeter)
     { id: 'opening', when: { start: true }, names: { cole: 'Cole' }, beats: [
       { do: [{ emit: 'ignite:candle' }, { emit: 'ignite:candle2' }, { spawn: { who: 'cole', at: 'cole-far' } }] },
-      { shot: { frame: 'wide', on: ['rose'], move: 'track' }, for: 1 },
+      { shot: { frame: 'wide', on: ['rose'], move: 'track', far: 2.5 }, for: 1 },
       { do: { glide: { who: 'rose', to: sky([0.5, 0.95]), seconds: 40 } } },
       { wait: 4 },
       // (the candles burning, from high and far, looked at halfway up (a candle stands near 40 m): the whole of each and
       // its plume, not their legs)
-      { shot: { frame: 'corner', on: ['candle', 'candle2'], move: 'pull', lookH: 20 }, for: 4 },
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], move: 'pull', lookH: 20, far: 1.8 }, for: 4 },
       { wait: 3.5 },
       // (close on the Iron Rose's bridge; its captain over the comms, his portrait in the box: script l2-q1, l2-q2)
       { shot: { frame: 'close', on: ['rose'], move: 'push' } },
@@ -219,7 +221,7 @@ const ESCORT = {
     ] },
     // (the engagement: the candles shut down for their safety as the first wave drops, drawn back into their bells)
     { id: 'shutdown', when: { on: 'objective:begin', match: { task: 't2' } }, beats: [
-      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull', lookH: 20 }, for: 4 },
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull', lookH: 20, far: 1.8 }, for: 4 },
       { wait: 0.6 },
       { do: [{ emit: 'douse:candle' }, { emit: 'douse:candle2' }] },
       { wait: 2.6 },
@@ -242,7 +244,7 @@ const ESCORT = {
     ] },
     // (the prologue's end: the field clear, the candles lit again, the rock on its way)
     { id: 'outro', when: { on: 'objective:begin', match: { task: 't11' } }, names: { cole: 'Cole' }, beats: [
-      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull', lookH: 20 }, for: 6 },
+      { shot: { frame: 'corner', on: ['candle', 'candle2'], away: 'player', move: 'pull', lookH: 20, far: 1.8 }, for: 6 },
       { wait: 0.8 },
       { do: [{ emit: 'ignite:candle' }, { shake: { k: 0.5, for: 1.8 } }] },
       { wait: 0.7 },

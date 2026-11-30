@@ -14,3 +14,9 @@
   safety (a plume's `douse:<who>`, `scene/channels/plume.js`: drawn back into its bell, its light and burn going with
   it; `ignite` lights it again), and the outro relights them. Its candle shots frame the candles from high in a corner,
   pulling out, where a level wide on their pads showed only their legs.
+- A shot stands further off on its `far` (`playscape/ui/scenes.js`, `rules-basic.js` shot), and a corner stands high by
+  an angle at any distance, where its few metres over a look point a hundred off were level. The Escort's opening pulls
+  back: the Iron Rose framed from two and a half times as far, the candles from high and further out.
+- The patrol ship roams (`frame-goal.js` a ship's `roam`, `rules-frame.js` frame-ship): a slow loop of that many metres
+  round where it came, turned along it, its parts riding with it; its pods down, it settles where it sinks. The Escort's
+  carries three guns.
