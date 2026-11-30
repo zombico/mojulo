@@ -57,6 +57,17 @@ const PINS = {
     'outer': { laws: '3299d678ad816abd', rings: '8f4d4ce6c555f2f5' },
     'panels': { laws: '25431240e03093d5', rings: 'b1b985a1eea41afa' },
   },
+  // (2026-11-30: outfit laws 3 take the waist in under cloth hung from it, body-garment.js `waistEase`: the skirt, the
+  // coat's skirt and the drape panels start on what they are worn over and widen to their ease by the hips, so the
+  // dress, the outer layer and the panels move their rings; the trousers' cases keep version 2's rings byte for byte,
+  // and every expansion moves by its trace's `laws: 3` and the new field)
+  3: {
+    'out': { laws: '84913a7127193c67', rings: '60bedc5fd6405b56' },
+    'tucked': { laws: 'a01a67e42f6153b8', rings: '4441eb37826397f3' },
+    'dress': { laws: '43aec0b1892356df', rings: '0aadf137092351e3' },
+    'outer': { laws: 'e2904762d48afc71', rings: 'd44c81eabf2e76a1' },
+    'panels': { laws: 'ddbf046b2de90e08', rings: 'c5d15f154dfb1b67' },
+  },
 };
 
 const L = (id) => SEEDED_OUTFITS[id].language;
@@ -74,8 +85,8 @@ describe('outfit laws: the update law pin', () => {
   it(`version ${OUTFIT_LAWS_VERSION} carries a pin for every procedure`, () => {
     expect(Object.keys(PINS[OUTFIT_LAWS_VERSION] || {}).sort()).toEqual(Object.keys(PROCEDURES).sort());
   });
-  // (the current version, and version 1 for the rows stamped with it: its pins kept, its bytes held)
-  for (const version of [...new Set([OUTFIT_LAWS_VERSION, 1])]) for (const [name, test] of Object.entries(PROCEDURES)) {
+  // (the current version, and versions 2 and 1 for the rows stamped with them: their pins kept, their bytes held)
+  for (const version of [...new Set([OUTFIT_LAWS_VERSION, 2, 1])]) for (const [name, test] of Object.entries(PROCEDURES)) {
     it(`${name}: the laws and the rings are as pinned (laws ${version})`, { timeout: 60000 }, () => {
       const style = Object.keys(SEEDED_OUTFITS).find(test); expect(style, `a seeded card for '${name}'`).toBeTruthy();
       const build = { type: 'outfit', style, ...(version === OUTFIT_LAWS_VERSION ? {} : { laws: version }) };

@@ -87,7 +87,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'insideGroup', 'arms', 'torn'];
+const GARMENT_FIELDS = ['id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -131,6 +131,7 @@ export function validateGarments(G) {
     if (P.insideGroup !== undefined && !(P.fit === 'cape' && typeof P.insideGroup === 'string' && P.insideGroup)) errs.push(`${at}.insideGroup: the group of a cape's inner face (a cape's alone)`);
     if (P.torn !== undefined && !(P.fit === 'cape' && P.torn && Number.isFinite(P.torn.depth) && P.torn.depth > 0 && Number.isInteger(P.torn.count) && P.torn.count >= 2 && P.torn.count <= 12)) errs.push(`${at}.torn: { depth, count } (a cape's hem torn into count tongues, its gaps torn up by depth metres: a cape's alone)`);
         if (P.arms !== undefined && !(P.fit === 'cape' && P.arms === false)) errs.push(`${at}.arms: false (a cape that hangs from the trunk alone, never carried by an arm)`);
+    if (P.waistEase !== undefined && !((P.fit === 'skirt' || P.fit === 'panel') && Number.isFinite(P.waistEase) && P.waistEase >= 0)) errs.push(`${at}.waistEase: the ease at the waist's ring (m, ≥ 0), growing to \`ease\` by the hips (a skirt's or a panel's)`);
     if (P.drape !== undefined && !(Number.isFinite(P.drape) && P.drape >= 0)) errs.push(`${at}.drape: how far the cloth may fall in per metre it falls below what holds it out (≥ 0; 0 falls straight)`);
     if (P.toe !== undefined && !(Number.isFinite(P.toe) && P.toe > 0)) errs.push(`${at}.toe: the toe box's height as a share of the foot's (> 0)`);
     if (P.heel !== undefined && !(Number.isFinite(P.heel) && P.heel >= 0)) errs.push(`${at}.heel: metres added over the heel cup (≥ 0)`);
@@ -1087,6 +1088,16 @@ function legHull(parts, names, P, worn) {
     const top = ent.sort((a2, b2) => b2[1] - a2[1])[0][0]; out[top] = r6(out[top] + 1 - Object.values(out).reduce((t, x) => t + x, 0)); return out; };
   return { n, N, zw, zh, zs, R, dirs, cy, hip, pelvisBone, blendAt };
 }
+/** THE WAIST TAKEN IN (`waistEase`, a skirt's or a panel's; outfit laws 3): the ease at the waist's ring, growing to the
+ * piece's `ease` along a smoothstep by the hips' widest ring (two rings down at least), so cloth hung from the waist
+ * starts on what it is worn over and widens as the hips do, never standing off the waistband as a shelf. Absent, the
+ * ease is the same at every ring (as before). */
+const WAIST_TAPER_MIN = 2;
+function waistEaseOf(P, e, hip) {
+  if (!Number.isFinite(P.waistEase)) return () => e;
+  const w = Math.min(P.waistEase, e), T = Math.max(hip, WAIST_TAPER_MIN);
+  return (i) => { const t = Math.min(1, i / T); return w + (e - w) * t * t * (3 - 2 * t); };
+}
 /** A SKIRT round `names` (the hips and both legs, a list of L1 parts) from the waist (`from`) to the hem (`to`): each
  * ring at its height is the leg hull's (legHull), carried out by the ease; each point skins as the pelvis at the waist,
  * blending down to the leg on its own side by the crotch. */
@@ -1094,11 +1105,11 @@ function skirtPart(parts, names, P, worn) {
   const slots = SLOT_FAMILIES.ring20, e = P.ease, { N, zw, zs, R, dirs, cy, hip, pelvisBone, blendAt } = legHull(parts, names, P, worn);
   // the cloth's two faces: down the outside to the hem, folded there, and back up a wall `thick` inside it to the hips,
   // closed within the body; so the hem is an edge and the skirt is open beneath, never a disc across the legs
-  const thick = P.thick ?? 0.004, ring = (i, inner) => ({ i, inner, z: inner ? zs[i] + (i === N - 1 ? thick : 0) : zs[i] });
+  const thick = P.thick ?? 0.004, ring = (i, inner) => ({ i, inner, z: inner ? zs[i] + (i === N - 1 ? thick : 0) : zs[i] }), easeAt = waistEaseOf(P, e, hip);
   const walk = [...zs.map((_, i) => ring(i, false)), ...zs.map((_, i) => N - 1 - i).filter((i) => i >= hip).map((i) => ring(i, true))];
   const stations = [], blend = {};
   walk.forEach(({ i, inner, z }, j) => { const id = `st${j}`, points = {};
-    slots.forEach((sl, k) => { const [dx, dy] = dirs[k], r = R[i][k] + e - (inner ? thick : 0); const p = [dx * r, cy + dy * r, z]; points[sl] = p.map(r6); blend[`${id}.${sl}`] = blendAt(p, z); });
+    slots.forEach((sl, k) => { const [dx, dy] = dirs[k], r = R[i][k] + easeAt(i) - (inner ? thick : 0); const p = [dx * r, cy + dy * r, z]; points[sl] = p.map(r6); blend[`${id}.${sl}`] = blendAt(p, z); });
     stations.push({ id, u: j, points }); });
   const zTop = zs[hip];
   const piece = { layer: 1, closure: 'closed', garment: true, slots, stations, caps: { back: [0, r6(cy), r6(zw + 0.02)], tip: [0, r6(cy), r6(zTop - 0.02)] }, group: P.group,
@@ -1119,7 +1130,7 @@ const PETAL = Object.freeze({ from: 0.45, rise: 0.42 });
 // the back keeping its back), along a curve of this power (the fall's share)
 const CUTAWAY = Object.freeze({ sweep: 0.9, most: 70, bend: 1.7 });
 function panelPart(parts, names, P, worn) {
-  const { N, zs, R, cy, pelvisBone, blendAt } = legHull(parts, names, P, worn), e = P.ease, thick = P.thick ?? 0.005;
+  const { N, zs, R, cy, hip, pelvisBone, blendAt } = legHull(parts, names, P, worn), e = P.ease, thick = P.thick ?? 0.005, easeAt = waistEaseOf(P, e, hip);
   const [a0, a1] = P.around, m = PANEL_SLOTS, n = SLOT_FAMILIES.ring20.length;
   // the loop (outer face o0 … o8, then the inner back i8 … i0) named as a ring family is (station-loft.js: a midline slot,
   // the right half, a midline slot, the left half mirrored by name), so the mesher's faces close round it
@@ -1136,7 +1147,7 @@ function panelPart(parts, names, P, worn) {
   const arcAt = P.hemCut === 'cutaway' ? (i) => { const t = (i / (N - 1)) ** CUTAWAY.bend * Math.min(CUTAWAY.most, CUTAWAY.sweep * (a1 - a0)); return front0 ? [a0 + t, a1] : [a0, a1 - t]; } : () => [a0, a1];
   zs.forEach((z0, i) => { const id = `st${i}`, points = {}, [b0, b1] = arcAt(i);
     slots.forEach((sl, k) => { const inner = k >= m, j = inner ? 2 * m - 1 - k : k, deg = b0 + (b1 - b0) * j / (m - 1), th = deg * Math.PI / 180, z = z0 + petal(i, j);
-      const r = rAt(i, deg) + e - (inner ? thick : 0), p = [Math.sin(th) * r, cy + Math.cos(th) * r, z]; points[sl] = p.map(r6); blend[`${id}.${sl}`] = blendAt(p, z); });
+      const r = rAt(i, deg) + easeAt(i) - (inner ? thick : 0), p = [Math.sin(th) * r, cy + Math.cos(th) * r, z]; points[sl] = p.map(r6); blend[`${id}.${sl}`] = blendAt(p, z); });
     stations.push({ id, u: i, points }); });
   const mid = (i) => mean(Object.values(stations[i].points)), top = mid(0), bot = mid(N - 1);
   return { layer: 1, closure: 'closed', garment: true, slots, stations, caps: { back: [top[0], top[1], top[2] + 0.004].map(r6), tip: [bot[0], bot[1], bot[2] - 0.004].map(r6) }, group: P.group, root: top.map(r6),

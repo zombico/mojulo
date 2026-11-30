@@ -218,3 +218,11 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     fleur a half and a blue placket through them, gold epaulettes, and ivory coattails.
 
   He is seen only as a dragon is freed and in the ending.
+- **The waist taken in, outfit laws 3:** cloth hung from the waist now starts on what it is worn over and widens as the
+  hips do (`outfit/principles.js` `OUTFIT_LAWS_VERSION` 3, `body-garment.js` `waistEase`). That covers a skirt, a coat's
+  skirt and a drape panel.
+  - **What it fixes:** under version 2, each of those stood off by its whole ease at the waistband. A long robe over a
+    skirt, with panels over both, stepped out at the belt as a shelf.
+  - **Minted rows keep their bytes:** they keep the laws they were stamped with (version 2, and version 1's pins). The
+    designed pieces' cut on a creature now reads its own laws and never newer ones (`outfit-plan.js`).
+  - **Pins:** the outfit-laws pin carries version 3. A statue minted now is re-pinned for its drapery.
