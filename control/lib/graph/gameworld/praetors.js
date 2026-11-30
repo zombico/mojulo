@@ -481,13 +481,14 @@ export const PRAETORS = f({
       outfit: f({ type: 'outfit', style: f({ id: 'hokkori-robe', dials: f({ stylize: 0.45, fit: 0.4, coverage: 1, ornament: 1 }), language: f({ top: f({ family: 'woven', sleeve: 'long', hem: 'hip' }), bottom: f({ family: 'woven', leg: 'long', cut: 'straight' }), feet: 'shoes', tuck: true, focal: 'belt' }), pieces: f([f({ kind: 'wizardRobe', material: 'silk', hood: f({ worn: 'up', point: 'short', depth: 'shallow' }), trim: f({ hem: 'embroidery', cuffs: 'binding', chest: 'emblem', motif: 'star' }) }), f({ kind: 'belt', id: 'girdle', at: 'waist' })]), tones: f({ Top: '#1a181e', Bottom: '#1a181e', Shoes: '#100e10', OutfitBase: '#1a181e', OutfitSecond: '#24222a', OutfitTrim: '#b8963e', OutfitAccent: '#2a2032', Leather: '#1a1418', Buckle: '#b8963e' }) }) }),
       palette: f({ Skin: '#d8d6cc', Steel: '#b4bfb8', Band: '#18161a', Gold: '#d4a93a', Socket: '#0a0808', Crease: '#a8a398' }),
       gear: f({ right: f({ item: 'staff', style: f({ id: 'hokkori', dials: f({ stylize: 0.15, mass: 1, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'ringed', focus: 'head', shaft: f(['matte', '#1e1a20']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'gold', finish: 'polished' }), accent: f({ metal: 'gold', finish: 'polished' }), wrap: f(['matte', '#1a1418']) }) }), parts: f({ head: 'ringed', shaft: f(['matte', '#1e1a20']) }) }) }) }) }),
-  // THE SIXTH: Nekros, the shadow mage, Hokkori's dark: a skull for a face under a black cowl with points rising off it,
-  // a mass of shadow below the jaw, robes torn into black blades round him, gold smoke coiling up his side, a taloned
+  // THE SIXTH: Nekros, the shadow mage, Hokkori's dark: a flat-topped skull bare of any hood, bone spikes arching up off
+  // it and his shoulders, a mass of shadow below the jaw, a gorget of bone plates and ribs of bone over his breast, robes
+  // torn into black blades round him, gold smoke coiling up his side, a taloned
   // hand. Where Hokkori's spells come at the knight, Nekros's come from where the knight is not looking: he melts into
   // smoke and falls from above, and the dark rises out of the floor under the knight. He teaches SIGHT (Olrun's, the camera
   // and the quick turn): read where his shadow gathers, roll as the floor darkens, find him where he rises
   nekros: f({ order: 6, name: 'Nekros', title: 'the Sixth Praetor', arena: 'dead-temple', class: 'stalker', tier: 1.25,
-    reads: 'a shadow mage: a skull for a face under a pointed black cowl, a mass of shadow under the jaw, robes torn into black blades, gold smoke coiling up his side, a taloned hand',
+    reads: 'a shadow mage: a bare flat-topped skull crowned with bone spikes arching up, a mass of shadow under the jaw, a gorget of bone plates and ribs of bone on his breast, robes torn into black blades, gold smoke coiling up his side, a taloned hand',
     habit: 'sight: read where his shadow gathers, roll as the floor darkens, find him where he rises',
     look: f({ tell: '#c9a64a', hazard: '#3a2a5a' }),
     moves: f({

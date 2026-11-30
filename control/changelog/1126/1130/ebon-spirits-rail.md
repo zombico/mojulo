@@ -83,11 +83,13 @@
   Gilded Bolts (a fan), Hex Lance (a line that follows, holds and fires), Grinning Nova (a burst round him when the
   knight closes), Sigil Field below 60% (a checker of burning tiles), and Falling Stars below 30%. He fights in three
   phases.
-- Nekros, the Sixth Praetor: a shadow mage, a skull of layered bone (ivory brow, ashen cheekbones, a stained jaw, each stepped out from the next) under a pointed black cowl, his robes torn into black blades, gold
-  smoke coiling up his side, fought at the black altar of a new place, the dead temple. He teaches sight: he melts into
-  smoke and falls from above, and the dark rises out of the floor under the knight. His moves are Shadow Fall (a
-  plunge onto where the knight stood), Grasping Dark (spikes out of the floor, one after another) and Night Tide (a
-  wave rolling out), then Soul Tether below 60% (a line that follows, holds and strikes) and Umbral Rain below 30%.
+- Nekros, the Sixth Praetor: a shadow mage, a bare flat-topped skull of layered bone (ivory brow, ashen cheekbones, a
+  stained jaw, each stepped out from the next) crowned with bone spikes arching up, a gorget of bone plates and ribs
+  of bone on his breast, his robes torn into black blades, gold smoke coiling up his side, fought at the black altar
+  of a new place, the dead temple. He teaches sight: he melts into smoke and falls from above, and the dark rises out
+  of the floor under the knight. His moves are Shadow Fall (a plunge onto where the knight stood), Grasping Dark
+  (spikes out of the floor, one after another) and Night Tide (a wave rolling out), then Soul Tether below 60% (a line
+  that follows, holds and strikes) and Umbral Rain below 30%.
 - A sixth place, the dead temple: a temple of the dead in corpse-light, with a porch, a long nave, a cloister, a shrine
   and the black altar. It is a new building (`era/programs.js` `dead-temple`), lit in wight-light, its altar keyed for
   the duel.
@@ -133,6 +135,9 @@
   his front.
 - Fixed: a figure remade from its words (design_game's make over a figure already made) keeps its painted finish and its
   rim light; they went into the remade hero's words, where the door does not read them.
+- Svothrir's gold belt crosses only his breast, and his hood's opening is banded pale; Horthval's warhammer is heavier, its
+  head half again as large; Volgoth's legs are armoured, slim silver greaves and knee cops bound in bronze, a band chased
+  with serpent scales at each knee.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.
