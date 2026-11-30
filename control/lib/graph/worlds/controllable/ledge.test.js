@@ -35,6 +35,13 @@ describe('the ledge', () => {
     expect(h.moving).toBe(true);                               // (held still, the hang is played, never the idle)
   });
 
+  it('never takes a lip while the free run carries the body (a climb going up it)', () => {
+    const w = world(), h = w.byId.h;
+    h.fr = { kind: 'climb', t: 0, dur: 2 };                                        // (free-run.js: a climb under way)
+    run(w, 60);
+    expect(h.ledge).toBeFalsy();
+  });
+
   it('shimmies along it with the stick, as the camera reads it', () => {
     const w = run(world(), 60), x0 = w.byId.h.transform.pos[0];
     run(w, 60, { strafe: 1 });

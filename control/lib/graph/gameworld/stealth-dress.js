@@ -41,10 +41,34 @@ export function post(out, cx, cy, r, z0, z1, sf, sides = 8) {
 }
 
 // the pieces a cover box stands as, and the surface its colour paints (a container's body; a crate's, a drum's)
-export const COVER_PIECES = Object.freeze({ container: 'services', crate: 'cabinet', drum: 'services', barrier: 'paint', 'ammo-crate': 'paint' });
+export const COVER_PIECES = Object.freeze({ container: 'services', crate: 'cabinet', drum: 'services', barrier: 'paint', 'ammo-crate': 'paint', pipes: 'services' });
+
+// a PIPE RACK (a cover box raised off the floor, `z`: a body crawls under it): pipes along its long side filling its
+// height, stood on a support every few metres at each side; its colour the pipes' paint
+function pipeRack(B, { colour, group }) {
+  const out = [], lx = B.x1 - B.x0, ly = B.y1 - B.y0, alongX = lx >= ly, long = alongX ? lx : ly, short = alongX ? ly : lx;
+  const c = colour ? hexRgb(colour) : null, m = c ? Math.max(...c, 1e-3) : 1, tint = c ? c.map((v) => r5(Math.min(1, (v / m) * 0.95))) : [1, 1, 1];
+  const pipe = surf('services', group, { tint }), steel = surf('column', group);
+  const n = Math.max(1, Math.round(short / 0.42)), r = Math.min(B.h / 2, short / (2 * n)) * 0.9, zc = B.z0 + B.h / 2;
+  for (let i = 0; i < n; i++) {
+    const v = (short * (i + 0.5)) / n, sides = 8;
+    for (let k = 0; k < sides; k++) {
+      const a0 = (2 * Math.PI * k) / sides, a1 = (2 * Math.PI * (k + 1)) / sides, P0 = [Math.cos(a0) * r, Math.sin(a0) * r], P1 = [Math.cos(a1) * r, Math.sin(a1) * r];
+      const at = (u, p) => (alongX ? [B.x0 + u, B.y0 + v + p[0], zc + p[1]] : [B.x0 + v + p[0], B.y0 + u, zc + p[1]]);
+      const nm = [Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2)], n3 = alongX ? [0, nm[0], nm[1]] : [nm[0], 0, nm[1]];
+      out.push({ corners: [at(0, P0), at(long, P0), at(long, P1), at(0, P1)].map((p) => p.map(r5)), normal: n3.map(r5), outNormal: n3.map(r5), texture: pipe.key, textureLit: true, uv: [[0, k * 0.2], [long / pipe.scale, k * 0.2], [long / pipe.scale, (k + 1) * 0.2], [0, (k + 1) * 0.2]].map((q) => q.map(r5)), tint: pipe.tint, group });
+    }
+  }
+  for (let u = 0.3; u < long; u += 3) for (const v of [0.08, short - 0.08]) {
+    const a = alongX ? [B.x0 + u - 0.06, B.y0 + v - 0.06] : [B.x0 + v - 0.06, B.y0 + u - 0.06];
+    box(out, [r5(a[0]), r5(a[1]), 0], [r5(a[0] + 0.12), r5(a[1] + 0.12), r5(B.z0 + B.h)], steel, 2, ['-z']);
+  }
+  return out;
+}
 
 /** A cover box stood as a facility piece (see the header): `box` { x0, x1, y0, y1, z0, h }. */
 export function pieceFaces(piece, B, { colour = null, group }) {
+  if (piece === 'pipes') return pipeRack(B, { colour, group });
   const P = PIECES[piece];
   if (!P || !COVER_PIECES[piece]) throw new Error(`cover: piece '${piece}' is not one (${Object.keys(COVER_PIECES).join(', ')})`);
   const out = [], lx = B.x1 - B.x0, ly = B.y1 - B.y0, alongX = lx >= ly, long = alongX ? lx : ly, short = alongX ? ly : lx;

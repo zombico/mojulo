@@ -170,3 +170,24 @@
   cloud painted round the dome (matte-paint/sky.js `cloudBand`, its tops lit by the moon), and a sea haze that softens
   the far land and the fortress into the horizon. A level's own `haze` now reaches the page (worlds/world-scene.js); a
   sea pen's sky as it was.
+- **More than one way across the cliff yard** (gameworld/cliff-yard.js, stealth-dress.js, the prologue's level), each
+  laid to the operative's own reach (free-run.js: a vault 1.15 m, a climb 2.2 m; stance.js: a crawl under 0.45 m):
+  - **under the edge**: a shelf of rock the length of the yard 2 m below the apron, reached through a gap in the cliff
+    rail by the stair's kiosk and left by another behind the generator shed (the edge within a climb), its outer lip a
+    collider deeper than a vault crosses so the sea is never a way down; the rail's collider runs out over the shelf, so
+    a run never vaults the rail onto it and only the gaps lead down. Then the lane behind the barracks to the wing.
+  - **over the roofs**: a crate, a container stood against the barracks, the barracks' roof, run along and dropped off
+    (or hung from) at its north end behind a container by the wing.
+  - **under the pipes**: a pipe rack (`cover[].piece: 'pipes'`, a raised cover box drawn as pipes along it on their
+    supports) from the motor shed to the wing, crawled under lying down, out of the tower's sight, to come at the wing
+    door's guard from the side.
+  - **through the middle**: more concrete barriers to vault and duck behind between the floods.
+  Chandler names the ways (a placeholder call). New marks: `cliff-shelf`, `shelf-climb`, `east-lane`.
+- **No ledge taken in the middle of a climb** (worlds/controllable/ledge.js): a climb's arc leaves the body in the air
+  with its hands on the very edge it is going up, and the ledge caught it there, so a body climbing a crate stack hung
+  from its face. The ledge now takes no hold while the free run carries the body (a vault or a climb, `e.fr`).
+- **Found laying the yard's routes**: the free run reads what stands on and against a thing, in the body's way, as one
+  thing with it (free-run.js `ahead`, the body's width included): a solid cliff under the whole yard made every building
+  in line part of the edge, and a crate stack 0.4 m from a container read as one 2.6 m block. The cliff is now a strip
+  under the edge, and the roof's steps stand side by side (the crates beside the container's end, the container along
+  the barracks' wall), each a climb within reach, nothing between them to fall into.

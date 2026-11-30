@@ -1090,6 +1090,87 @@
               0.85
             ],
             "piece": "barrier"
+          },
+          {
+            "id": "roof-crate",
+            "at": [
+              27.6,
+              23.0
+            ],
+            "size": [
+              1.2,
+              2.4,
+              1.8
+            ],
+            "piece": "crate"
+          },
+          {
+            "id": "roof-step",
+            "at": [
+              25.8,
+              24.8
+            ],
+            "size": [
+              2.4,
+              6,
+              2.6
+            ],
+            "colour": "#4a5a3a",
+            "piece": "container"
+          },
+          {
+            "id": "pipes",
+            "at": [
+              -24,
+              43
+            ],
+            "size": [
+              1.2,
+              16,
+              0.5
+            ],
+            "z": 0.55,
+            "colour": "#7a6a4a",
+            "piece": "pipes"
+          },
+          {
+            "id": "barrier-3",
+            "at": [
+              -10,
+              27
+            ],
+            "size": [
+              2,
+              0.6,
+              0.85
+            ],
+            "piece": "barrier"
+          },
+          {
+            "id": "barrier-4",
+            "at": [
+              -5,
+              37
+            ],
+            "size": [
+              2,
+              0.6,
+              0.85
+            ],
+            "piece": "barrier"
+          },
+          {
+            "id": "barrier-5",
+            "at": [
+              3,
+              39
+            ],
+            "size": [
+              2,
+              0.6,
+              0.85
+            ],
+            "piece": "barrier"
           }
         ],
         "guards": [
@@ -1254,6 +1335,31 @@
                 "id": "ll-1",
                 "who": "chandler",
                 "text": "[Chandler: Out here the floods do their seeing for them. In the light you're a target; in the dark between them, you're nobody.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-ways",
+            "on": {
+              "begin": 1
+            },
+            "after": 16,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "lw-1",
+                "who": "chandler",
+                "text": "[Chandler: There's more than one way across. Up on the roofs: a crate, a container, then the barracks.]"
+              },
+              {
+                "id": "lw-2",
+                "who": "chandler",
+                "text": "[Chandler: On the west side the pipe rack runs to the wing. Get down and crawl under it.]"
+              },
+              {
+                "id": "lw-3",
+                "who": "chandler",
+                "text": "[Chandler: Or go under the edge. There's a shelf below the cliff rail, and gaps in the rail to get down and back up.]"
               }
             ]
           },

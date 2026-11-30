@@ -35,6 +35,9 @@ export const CLIFF_YARD = fz({
     generator: fz({ box: [22, 6, 30, 12], h: 3, door: fz({ side: '-x', at: 9, w: 1.2 }), label: 'generator shed' }),
   }),
   kiosk: fz({ box: [-31, 2, -26, 7], h: 3 }),
+  // the shelf under the cliff's edge, its top `z` under the apron and `w` out from the edge; the rail's GAPS [x0, x1] a
+  // body drops through to it or climbs back up at
+  shelf: fz({ z: -2, w: 1.6, edge: 1.5, gaps: fz([fz([-24, -22]), fz([26, 28])]) }),
   tower: fz({ at: fz([-30, 48]), w: 3, h: 4.5, cabin: 2.2 }),
   masts: fz([fz({ at: [-6, 24], h: 9 }), fz({ at: [10, 44], h: 9 }), fz({ at: [14, 16], h: 9 })]),
   light: fz({ flood: fz({ color: '#e6ecf8', intensity: 2.2, radius: 24 }), door: fz({ color: '#ffb066', intensity: 1.4, radius: 9 }), ambient: fz([0.17, 0.19, 0.25]) }),
@@ -67,10 +70,32 @@ export function cliffYard({ night = true } = {}) {
   panel(faces, [-K.far.x, K.y0, -K.drop], X, 2 * K.far.x, Z, K.drop, [0, -1, 0], rock, 8);
   faces.push({ corners: [[-1500, -1500, -K.drop], [1500, -1500, -K.drop], [1500, K.y0 - 0.5, -K.drop], [-1500, K.y0 - 0.5, -K.drop]], fill: K.sea, group: 'yard:sea', doubleSided: true });
   const paint = surf('paint', 'yard:rail');
-  for (let x = K.x0; x <= K.x1 + 1e-6; x += 2) box(faces, [x - 0.04, K.y0 + 0.1, 0], [x + 0.04, K.y0 + 0.18, K.rail], paint, 2, ['-z']);
-  for (const z of [0.55, K.rail - 0.05]) box(faces, [K.x0, K.y0 + 0.08, z], [K.x1, K.y0 + 0.2, z + 0.05], paint, 4);
-  // (its collider out over the drop, deeper than a vault crosses: the free run never carries a body over the edge)
-  colliders.push({ min: [K.x0, K.y0 - 2.5, 0], max: [K.x1, K.y0 + 0.2, K.rail], hold: false, of: 'yard:rail' });
+  // (the rail in runs between its GAPS, where a body drops to the shelf below the edge or climbs back up from it; each
+  // run's collider out over the drop, deeper than a vault crosses: the free run never carries a body over the edge)
+  const SH = K.shelf, runsX = [];
+  let rx = K.x0;
+  for (const [g0, g1] of SH.gaps) { runsX.push([rx, g0]); rx = g1; }
+  runsX.push([rx, K.x1]);
+  for (const [a, b] of runsX) {
+    for (let x = a; x <= b + 1e-6; x += 2) box(faces, [x - 0.04, K.y0 + 0.1, 0], [x + 0.04, K.y0 + 0.18, K.rail], paint, 2, ['-z']);
+    for (const z of [0.55, K.rail - 0.05]) box(faces, [a, K.y0 + 0.08, z], [b, K.y0 + 0.2, z + 0.05], paint, 4);
+    // (out over the shelf, its floor at the apron's: a body on the shelf walks under it; a run never vaults it)
+    colliders.push({ min: [a, r2(K.y0 - SH.w - 0.2), 0], max: [b, K.y0 + 0.2, K.rail], hold: false, of: 'yard:rail' });
+  }
+  // THE SHELF under the edge: a ledge of rock a body walks unseen beneath the apron, the length of the yard; its outer
+  // lip a collider deeper than a vault crosses, so the sea is never a way down; a body climbs back up at a gap (the edge
+  // within its reach, free-run.js climb 2.2)
+  const shelf = surf('rock', 'yard:shelf', { tint: [0.72, 0.74, 0.78], variant: 1 });
+  panel(faces, [K.x0, K.y0 - SH.w, SH.z], X, K.x1 - K.x0, Y, SH.w, [0, 0, 1], shelf, 2);
+  panel(faces, [K.x0, K.y0 - SH.w, SH.z - 0.8], X, K.x1 - K.x0, Z, 0.8, [0, -1, 0], shelf, 2);
+  box(faces, [K.x0, K.y0 - SH.w - 0.35, SH.z], [K.x1, K.y0 - SH.w, SH.z + 0.45], { ...shelf, group: 'yard:shelf-lip' }, 2);
+  colliders.push({ min: [K.x0, K.y0 - SH.w - 2.5, SH.z], max: [K.x1, K.y0 - SH.w, SH.z + 1.1], hold: false, of: 'yard:shelf-lip' });
+  // (THE CLIFF ITSELF, solid under the edge: a body on the shelf walks into rock, never under the yard, and climbs its
+  // edge where the rail leaves a gap. A strip, not the yard's whole footprint: the free run reads what stands on and
+  // against a thing as one with it (free-run.js ahead), so a block under the yard would make every building in line
+  // part of the edge, and the edge too tall to climb)
+  colliders.push({ min: [K.x0, K.y0, -K.drop], max: [K.x1, r2(K.y0 + SH.edge), 0], of: 'yard:cliff' });
+  for (const x of [K.x0, K.x1]) colliders.push({ min: [x - (x < 0 ? 1 : 0), K.y0 - SH.w - 0.5, SH.z], max: [x + (x > 0 ? 1 : 0), K.y0, 0], hold: false, of: 'yard:shelf-end' });
   // THE FENCE: chain-link on posts round the west, the north (either side of the wing) and the east
   const mesh = surf('infill', 'yard:fence', { tint: [0.7, 0.72, 0.74] }), fpost = surf('column', 'yard:fence');
   const W = K.buildings.wing.box;
@@ -88,8 +113,10 @@ export function cliffYard({ night = true } = {}) {
   for (const [id, Bd] of Object.entries({ ...K.buildings, kiosk: { ...K.kiosk, door: { side: '+y', at: -28.5, w: 1.2 } } })) {
     const [x0, y0, x1, y1] = Bd.box, h = Bd.h, g = `yard:${id}`;
     for (const [z0, z1, sf] of [[0, 0.9, base], [0.9, h - 0.6, wall], [h - 0.6, h, crown]]) box(faces, [x0, y0, z0], [x1, y1, z1], { ...sf, group: g }, cell, ['-z', '+z']);
-    box(faces, [x0 - 0.2, y0 - 0.2, h], [x1 + 0.2, y1 + 0.2, h + 0.25], { ...roof, group: g }, cell, ['-z']);
-    colliders.push({ min: [x0, y0, 0], max: [x1, y1, h], of: g });
+    // (its roof flush with its walls, the collider's top the slab's: a body climbing its face comes up over the edge, no
+    // eave over its head to stop it; it stands on the slab it climbed to)
+    box(faces, [x0, y0, h], [x1, y1, h + 0.2], { ...roof, group: g }, cell, ['-z']);
+    colliders.push({ min: [x0, y0, 0], max: [x1, y1, r2(h + 0.2)], of: g });
     // (its door: on its side, at its place along it; the frame proud of the wall, the leaf dark, a lamp over it)
     const D = Bd.door, out = D.side === '-y' ? [0, -1] : D.side === '+y' ? [0, 1] : D.side === '-x' ? [-1, 0] : [1, 0];
     const wx = D.side === '-x' ? x0 : D.side === '+x' ? x1 : D.at, wy = D.side === '-y' ? y0 : D.side === '+y' ? y1 : D.at, along = out[0] === 0 ? [1, 0] : [0, 1], dh = Math.min(h - 0.8, D.w > 3 ? 4 : 2.4);
@@ -130,12 +157,13 @@ export function cliffYard({ night = true } = {}) {
   }
   backdrop(faces, lamps, K);
   // WHERE A BODY WALKS: inside the fence and the rail, off every building's footprint
-  const solid = colliders.filter((c) => !/fence|rail/.test(c.of));
-  const inside = (x, y) => x > K.x0 + 0.6 && x < K.x1 - 0.6 && y > K.y0 + 0.4 && y < K.y1 - 0.6 && !solid.some((c) => x > c.min[0] - 0.3 && x < c.max[0] + 0.3 && y > c.min[1] - 0.3 && y < c.max[1] + 0.3);
+  const solid = colliders.filter((c) => !/fence|rail|cliff|shelf/.test(c.of));
+  const onShelf = (x, y) => x > K.x0 + 0.6 && x < K.x1 - 0.6 && y < K.y0 - 0.3 && y > K.y0 - K.shelf.w + 0.3;
+  const inside = (x, y) => onShelf(x, y) || (x > K.x0 + 0.6 && x < K.x1 - 0.6 && y > K.y0 + 0.4 && y < K.y1 - 0.6 && !solid.some((c) => x > c.min[0] - 0.3 && x < c.max[0] + 0.3 && y > c.min[1] - 0.3 && y < c.max[1] + 0.3));
   const B = K.buildings;
   return {
     faces, colliders, inside, lamps, ambient: L.ambient.slice(), footless: ['yard:floodhead', 'yard:sea', 'yard:far:'],
-    marks: { 'stair-head': [-28.5, 8.6, 1.4], apron: [0, 28, 1.5], barracks: [doors.barracks[0], doors.barracks[1], 1.6], 'motor-shed': [doors.shed[0], doors.shed[1], 1.6], tower: [tx, ty, r2(T.h + 1.6)], 'wing-door': [doors.wing[0], doors.wing[1], 1.4], 'cliff-edge': [0, 1.5, 1.2] },
+    marks: { 'stair-head': [-28.5, 8.6, 1.4], apron: [0, 28, 1.5], barracks: [doors.barracks[0], doors.barracks[1], 1.6], 'motor-shed': [doors.shed[0], doors.shed[1], 1.6], tower: [tx, ty, r2(T.h + 1.6)], 'wing-door': [doors.wing[0], doors.wing[1], 1.4], 'cliff-edge': [0, 1.5, 1.2], 'cliff-shelf': [-23, r2(K.y0 - K.shelf.w / 2), r2(K.shelf.z + 1.4)], 'shelf-climb': [27, r2(K.y0 - K.shelf.w / 2), r2(K.shelf.z + 1.4)], 'east-lane': [34.2, 35, 1.4] },
     doors, raised: { tower: T.h }, bounds: { x0: K.x0, x1: K.x1, y0: K.y0, y1: K.y1, wing: B.wing.box },
   };
 }

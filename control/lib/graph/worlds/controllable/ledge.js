@@ -114,7 +114,9 @@ export function buildLedge(E) {
     e._ledgeCool = Math.max(0, (e._ledgeCool || 0) - dt);
     const still = () => { e.vel = [0, 0, 0]; e.dashVel = null; e.grounded = false; e.coyote = 1; e.jumpBuf = 0; };
     if (!e.ledge) {
-      if (e._ledgeCool > 0 || !edges.length) return false;
+      // (never while the free run moves the body, free-run.js `e.fr`: a vault or a climb is in the air by its own arc, its
+      // hands on the very edge it is going up, not falling past it)
+      if (e._ledgeCool > 0 || !edges.length || e.fr) return false;
       const c = caught(e, D, edges);
       if (!c) return false;
       e.ledge = { i: c.i, u: c.u, away: 0, was: !!(inp.jump || inp.jumpHeld) };
