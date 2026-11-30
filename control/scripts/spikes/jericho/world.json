@@ -2,7 +2,11 @@
   "id": "hidden-jericho",
   "name": "Hidden Jericho",
   "ui": {
-    "theme": "field-brief",
+    "theme": {
+      "from": "field-brief",
+      "slant": "none",
+      "scale": "compact"
+    },
     "colour": "theme",
     "radar": {
       "shape": "square",
