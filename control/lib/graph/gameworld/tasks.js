@@ -34,6 +34,7 @@ import { withProgram } from '../era/programs.js';
 import { readStoreys } from '../era/storeys.js';
 import { feelRule } from './feel/lower.js';
 import { PRAETORS, praetorBoss } from './praetors.js';
+import { libraryFigure } from './stage-figures.js';
 import { bossRule, bossMind } from '../boss/stand.js';
 import { fightOf, fightCast, fightWaves, fightPlacements, FIGHT_HIT, taskFoeIds } from './fights.js';
 export { taskFoeIds };
@@ -137,7 +138,9 @@ export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
   const B = bestiaryOf(G), figures = {}, entities = [], part = { figures, entities }, ctx = { rim: targetRimOf(G), sheets: {} };
   let k = 0;
   for (const t of L.laid) for (const p of t.placed.flat()) {
-    const e = standFoe(G, part, { id: p.id, eid: p.eid, entry: p.rank ? { ...B[p.eid], rank: p.rank } : B[p.eid], at: p.at.slice(), heading: p.heading }, { ref: refs[p.eid] ?? null, more: { dormant: true, modeRefs: refs }, ctx });
+    // (a Praetor stands on the figure the hero door made from its words, where the run made one)
+    const own = PRAETORS[p.eid] && refs[p.eid] ? { figure: libraryFigure(refs[p.eid]) } : {};
+    const e = standFoe(G, part, { id: p.id, eid: p.eid, entry: p.rank ? { ...B[p.eid], rank: p.rank } : B[p.eid], at: p.at.slice(), heading: p.heading }, { ref: refs[p.eid] ?? null, more: { dormant: true, modeRefs: refs }, ctx, ...own });
     // (an EBON PRAETOR, its bestiary id a Praetor's (praetors.js): its duel the boss director's (its named moves at its
     // phases' tempo, each told and opened after; its class's own blows between them), its mind a boss's crossing its
     // phases, its height its tier's, its bar across the top)
