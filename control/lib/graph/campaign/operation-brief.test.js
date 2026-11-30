@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { operationBriefingData, readOperationBriefing, OPERATION_BRIEF } from './operation-brief.js';
-import { warlordsOfMarsStart, OPERATIONS } from '../gameworld/warlords-of-mars.js';
+import { warlordsOperationsStart, OPERATIONS } from '../gameworld/warlords-of-mars.js';
 import { readGameworld } from '../gameworld/world.js';
 
 // THE OPERATION'S BRIEFING (operation-brief.js): a frame level told on the holo table. One case per concept: a design
 // is read, teaching; the table is the field's own ground with every group and beacon on it; a works' field stands its
 // masses; an operation with no design is told a step a task. Each case is chosen by what it has, never by its name.
-const G = readGameworld({ id: 'wom', name: 'Warlords of Mars', ...warlordsOfMarsStart({}).world });
+const G = readGameworld({ id: 'wom', name: 'Warlords of Mars', ...warlordsOperationsStart({}).world });
 const designed = OPERATIONS.find((o) => o.briefing), plain = OPERATIONS.find((o) => !o.briefing), works = OPERATIONS.find((o) => o.briefing && ['smelter', 'refinery'].includes(o.map));
 
 describe('the operation\'s briefing', () => {

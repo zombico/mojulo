@@ -15,10 +15,12 @@
 export function buildCombatRanged(E) {
   const {
     sub, clamp, lerp3, fwdXY, rightXY, fwd3,
-    sightBlocked, nearestWallT, hitEgg, pointInEgg, latR,
+    sightBlocked, nearestWallT, landT, hitEgg, pointInEgg, latR,
     armReaction, comboDamage, absorbShield, boostStunFactor, breakGuards, matchStat,
     registerEntityAssert, registerWorldPass,
   } = E;
+  // (what cuts a line, a shot's or a round's: the nearer of a wall (a collider) and the land (core.js landT), its t or null)
+  const cutT = (a, b, colliders) => { const w = colliders ? nearestWallT(a, b, colliders) : null, l = landT(a, b); return w == null ? l : l == null ? w : Math.min(w, l); };
 
   // ── the WEAPON subsystem: fire, ammo, cooldown/ROF, auto-reload, hit resolution ──
   // A controlled entity can carry a `weapon`; each frame stepWeapon reads input.fire
@@ -84,7 +86,7 @@ export function buildCombatRanged(E) {
     const q = e.transform.pos, t0 = Math.max(0, (q[0] - C[0]) * d[0] + (q[1] - C[1]) * d[1] + (q[2] - C[2]) * d[2]);
     const S = [C[0] + d[0] * t0, C[1] + d[1] * t0, C[2] + d[2] * t0];
     let best = reach;
-    const wt = nearestWallT(S, far, state.colliders);
+    const wt = cutT(S, far, state.colliders);
     if (wt != null) best = t0 + wt * (reach - t0);
     // (and the ground under it, the plane a travelling round bursts on: a crosshair on open ground is on the ground, not
     // under it at the range, so a lobbed round aimed there comes down there)
@@ -113,7 +115,7 @@ export function buildCombatRanged(E) {
     if (!(L > 0.05)) return null;
     // (a hair short of the point: a wall the crosshair is on is what it is on, not cover in front of it)
     const k = 1 - 0.02 / L, Pn = [M[0] + (P[0] - M[0]) * k, M[1] + (P[1] - M[1]) * k, M[2] + (P[2] - M[2]) * k];
-    const t = nearestWallT(M, Pn, state.colliders);
+    const t = cutT(M, Pn, state.colliders);
     return t != null ? lerp3(M, Pn, t) : null;
   }
   // jammedAt(state, pos) → whether a chaff cloud jams `pos` now (state.jams: its place, its reach, its seconds)
@@ -154,7 +156,7 @@ export function buildCombatRanged(E) {
           if (tg === e || !(tg.body && tg.body.hittable && tg.body.egg) || tg.downed || tg.gone) continue;
           if (pointInEgg(pos, tg, w.projRadius || 0)) { hit = tg.id; break; }
         }
-        const wt = state.colliders ? nearestWallT(prev, pos, state.colliders) : null;
+        const wt = cutT(prev, pos, state.colliders);
         if (wt != null) pos = lerp3(prev, pos, wt);
         if (hit || wt != null || pos[2] <= 0) { if (pos[2] < 0) pos[2] = 0; pts.push(pos.slice()); break; }
       }
@@ -600,10 +602,10 @@ export function buildCombatRanged(E) {
           if (conv) {
             // (converged: where the crosshair's ray meets a wall, else its range; and short of it where the muzzle's line
             // to that point meets cover first)
-            const wc = nearestWallT(origin, far, state.colliders), P = wc != null ? lerp3(origin, far, wc) : far, L = Math.hypot(P[0] - from[0], P[1] - from[1], P[2] - from[2]) || 1;
-            const Pn = [P[0] - (P[0] - from[0]) * 0.02 / L, P[1] - (P[1] - from[1]) * 0.02 / L, P[2] - (P[2] - from[2]) * 0.02 / L], wm = nearestWallT(from, Pn, state.colliders);
+            const wc = cutT(origin, far, state.colliders), P = wc != null ? lerp3(origin, far, wc) : far, L = Math.hypot(P[0] - from[0], P[1] - from[1], P[2] - from[2]) || 1;
+            const Pn = [P[0] - (P[0] - from[0]) * 0.02 / L, P[1] - (P[1] - from[1]) * 0.02 / L, P[2] - (P[2] - from[2]) * 0.02 / L], wm = cutT(from, Pn, state.colliders);
             to = wm != null ? lerp3(from, Pn, wm) : P;
-          } else { const wt = nearestWallT(from, far, state.colliders); to = wt != null ? lerp3(from, far, wt) : far; }
+          } else { const wt = cutT(from, far, state.colliders); to = wt != null ? lerp3(from, far, wt) : far; }
           e.lastShot = { mode: 'miss', t: state.time, from, to, charged: chargedShot, ...(w.blow ? { blow: w.blow } : {}), ...(w.pellets ? { pellets: w.pellets } : {}) };
         }
       }
@@ -665,10 +667,12 @@ export function buildCombatRanged(E) {
           }
         }
         // COVER: the round bursts where its travel segment first crosses a solid box (a shell into a
-        // wall detonates on the wall — its splash still catches anything hugging the far side within range).
+        // wall detonates on the wall — its splash still catches anything hugging the far side within range),
+        // or goes under the land (a rise between the gun and its mark: the world's ground, core.js landT; every
+        // round, a `noGround` one too, which flies on over and under the flat plane z = 0 alone).
         let wall = false;
-        if (p.age >= (p.armTime || 0) && state.colliders) {
-          const wt = nearestWallT(prev, p.pos, state.colliders);
+        if (p.age >= (p.armTime || 0)) {
+          const wt = cutT(prev, p.pos, state.colliders);
           if (wt != null) { const hp = lerp3(prev, p.pos, wt); p.pos[0] = hp[0]; p.pos[1] = hp[1]; p.pos[2] = hp[2]; wall = true; }
         }
         const ground = !p.noGround && p.pos[2] <= 0;   // a missile (noGround) flies on over and under z = 0

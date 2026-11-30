@@ -348,7 +348,7 @@ const RAIL_STARTS = Object.freeze({
   'pilot-school': (w, n) => pilotSchoolStart(w, n ? { lessons: n } : {}),
   'wolf-squadron': (w, n) => wolfSquadronStart(w, n ? { stages: n } : {}),
   'rebel-storm': (w, n) => rebelStormStart(w, n ? { missions: n } : {}),
-  'warlords-of-mars': (w, n) => warlordsOfMarsStart(w, n ? { operations: n } : {}),
+  'warlords-of-mars': (w, n) => warlordsOfMarsStart(w, n ? { levels: n } : {}),
   'blaze-gunner': (w, n) => blazeGunnerStart(w, n ? { stages: n } : {}),
 });
 const RAIL_WEAK = new Set(['cockpit', 'starfighter', 'barrel roll', 'realistic flight']);

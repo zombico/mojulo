@@ -14,6 +14,8 @@ describe('a level\'s screens', () => {
   it('its results say the game, the level and, for a frame\'s operation, a Mission, in the world\'s look', () => {
     const { w, id } = W();
     w.ui = { theme: 'terminal' };
+    // (a level with no opening of its own: the starter's first, the Survey, has one)
+    const { opening: _o, ...bare } = w.levels[id]; w.levels = { ...w.levels, [id]: bare };
     const g = gameOf(w, id);
     expect(g.title).toBe('Terraformers: Warlords of Mars');
     expect(g.noun).toBe('Mission');

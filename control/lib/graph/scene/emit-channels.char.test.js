@@ -1,3 +1,9 @@
+// Re-pinned 2026-11-29 (a storey is not land): every fixture that embeds the controllable runtime. A surface over a line
+// is land only where nothing stands under the line at its own height (core.js landT). Checked: the pins were green on
+// the merged tree before it, and core.js is the one file the change touches.
+// Re-pinned 2026-11-29 (the land is cover): every fixture that embeds the controllable runtime. A round, a shot and a
+// sight line are cut by the world's ground (core.js landT, sightBlocked; combat-ranged.js cutT), in every world with a
+// ground hook. Checked: with core.js and combat-ranged.js as they were, every moved hash is back to its pin.
 // Re-pinned 2026-11-28 (an asset defended): every fixture that embeds the controllable runtime. A round or a blast of the
 // pilot's side passes through a ward (combat-ranged.js `body.ward`, an asset defended) and a mind can be sent at ids
 // (mind.js pickTarget's id policy), each taken only by a body or a rule that names it (no fixture's does). Checked: with

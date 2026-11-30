@@ -161,12 +161,43 @@ export function buildCore(E) {
   }
   // is the a→b sightline blocked by a solid box STRICTLY between the endpoints? (cover eats the shot)
   function sightBlocked(a, b, colliders) {
+    // (THE LAND is cover too: a rise between the two blocks the line, its last few metres each end let be, so a body
+    // standing on a slope is not hidden by the ground at its own feet)
+    if (LAND && landT(a, b, { ends: LAND_SIGHT.ends, margin: LAND_SIGHT.margin }) != null) return true;
     if (!colliders) return false;
     for (let k = 0; k < colliders.length; k++) {
       const t = segAabbT(a, b, colliders[k].min, colliders[k].max);
       if (t != null && t > 1e-3 && t < 1 - 1e-3) return true;
     }
     return false;
+  }
+  // THE LAND under a line (the step's ground, `hooks.ground`: a world's terrain, its heightfield or its decks): the first
+  // t along a→b where the line goes under it, found every `step` m and closed on by halving, or null. The ground is
+  // probed from over the line's higher end; a surface found there over the line is land only when nothing stands under
+  // the line at its own height: a heightfield, or the inside of a hill. Where a floor lies under the line and something
+  // over it (a storey, a deck, a bridge, a lintel), the line is in air the colliders keep. A world with no ground has
+  // none. What makes the land cover: a round meets it (combat-ranged.js), a sight line is cut by it (sightBlocked).
+  let LAND = null;
+  const LAND_SIGHT = Object.freeze({ ends: 3, margin: 0.5 });
+  function landT(a, b, { ends = 0, margin = 0.05, step = 2 } = {}) {
+    if (!LAND) return null;
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
+    if (!(L > 1e-6)) return null;
+    const top = Math.max(a[2], b[2]) + 0.5, n = Math.min(64, Math.max(1, Math.ceil(L / step)));
+    const under = (t) => {
+      const x = a[0] + dx * t, y = a[1] + dy * t, z = a[2] + dz * t, g = LAND([x, y, top]);
+      if (!(g != null && Number.isFinite(g) && z < g - margin)) return false;
+      const f = LAND([x, y, z]);   // (what lies under the line here: a floor below the surface over it is air between)
+      return !(f != null && Number.isFinite(f) && f < g - margin && f <= z);
+    };
+    let lo = 0;
+    for (let k = 1; k <= n; k++) {
+      const t = k / n;
+      if (t * L < ends || (1 - t) * L < ends) { lo = t; continue; }
+      if (under(t)) { let a0 = lo, a1 = t; for (let i = 0; i < 8; i++) { const m = (a0 + a1) / 2; if (under(m)) a1 = m; else a0 = m; } return a1; }
+      lo = t;
+    }
+    return null;
   }
   // nearest box entry t along a→b (stop a tracer / burst a round AT the wall), or null.
   function nearestWallT(a, b, colliders) {
@@ -499,6 +530,7 @@ export function buildCore(E) {
     dt = dt || 1 / 60;
     input = readInput(input);
     hooks = hooks || {};
+    LAND = typeof hooks.ground === 'function' ? hooks.ground : null;   // (the step's land, for the line tests: landT)
     if (hooks.physics) hooks.physics(dt);
     for (const p of PRE_STEPS) { const ov = p.fn(state, input, dt, hooks); if (ov) input = ov; }
     const world = { byId: state.byId, ground: hooks.ground || null, ...(hooks.surface ? { surface: hooks.surface } : {}), ...(hooks.padAt ? { padAt: hooks.padAt } : {}), colliders: state.colliders || null, ...(state.veils ? { veils: state.veils } : {}), ...(state.seatOf ? { seatOf: state.seatOf } : {}), ...(state.splitView ? { splitView: true } : {}), pilotId: state.pilotId || null, aiEnabled: state.aiEnabled !== false && !(state.match && state.match.over), aiTuning: state.aiTuning || null, get time() { return state.time; }, get cameraYaw() { return state.camera && state.camera.camYaw != null ? state.camera.camYaw : null; }, get cinematic() { return state.cinematic; }, get lock() { return state.lock || null; } };
@@ -602,7 +634,7 @@ export function buildCore(E) {
   Object.assign(E, {
     RULES,
     add, sub, scl, clamp, vcopy, smooth, lerp3, fwdXY, rightXY, fwd3, laneNear, TAU, HALF_PI,
-    resolveBlocking, resolveBlocking3D, segAabbT, sightBlocked, nearestWallT, normalizeColliders, eggRadius,
+    resolveBlocking, resolveBlocking3D, segAabbT, sightBlocked, nearestWallT, landT, normalizeColliders, eggRadius,
     stepBodyCollisions, stepCarry,
     registerNormalize, registerStateInit, runNormalizers, runStateInits,
     ZERO_INPUT, readInput, stepWorld, pipelineOrder, normalizeEntity, createWorld, seated, seatInput, pilotsOf,
