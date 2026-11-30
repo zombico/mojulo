@@ -74,3 +74,44 @@ describe('a Praetor\'s look', () => {
     expect(e.body.scale).toBe(P.tier);
   });
 });
+
+// ITS SHIELD (a row's `shield`: PRAETOR_SHIELD, raised by the boss director between its moves): a blow at its front blocked,
+// three in a row break it open; in a move it is down and the blow lands
+import { PRAETOR_SHIELD } from './praetors.js';
+import { EBON_ARSENAL, lowerArsenal } from './combos.js';
+import { feelRule } from './feel/lower.js';
+
+describe('a Praetor\'s shield', () => {
+  const shielded = PRAETOR_IDS.find((k) => PRAETORS[k].shield);
+  const duel = ({ first }) => {
+    const CW = composeLive(), W = lowerArsenal(EBON_ARSENAL), R = feelRule('ebon-spirits');
+    const w = CW.createWorld({ entities: [
+      { id: 'p', pilotable: true, rule: { ...R, type: 'platform', eye: 0, strike: 'melee', strikeReach: 1.6, strikeDamage: 2, weapons: W, moveset: W[0].moveset }, body: { type: 'box', size: [0.6, 0.6, 1.8], hittable: true, hp: 100, radius: 0.35 }, transform: { pos: [0, 0, 0], heading: 0 } },
+      { id: 'b', team: 'foes', rule: { type: 'static', boss: { ...bossRule(praetorBoss(shielded), { seed: 1, first }), shield: true }, guard: { ...PRAETOR_SHIELD } }, body: { type: 'box', size: [0.6, 0.6, 1.8], hittable: true, hp: 500, radius: 0.35 }, transform: { pos: [1.3, 0, 0], heading: Math.PI } },
+    ] });
+    const step = (inp = {}, n = 1) => { for (let i = 0; i < n; i++) CW.stepWorld(w, inp, 1 / 60, { ground: () => 0 }); };
+    step({}, 4);
+    return { w, p: w.byId.p, b: w.byId.b, step, cut: () => { step({ fire: 1 }); step({}, 45); } };
+  };
+  it('blocks a blow at its front between its moves; three in a row break it open', () => {
+    const D = duel({ first: 60 });
+    expect(D.b.guarding).toBe(true);
+    D.cut();
+    expect(D.b.body.hp).toBe(500);
+    expect(D.b.lastGuard).toMatchObject({ kind: 'block', by: 'p' });
+    D.cut(); D.cut();
+    expect(D.b.lastGuard.kind).toBe('break');
+    expect(D.b.guarding).toBe(false);
+    D.step({}, 50);   // (the knight's rest after its finisher: the three cuts were one string)
+    D.cut();
+    expect(D.b.body.hp).toBeLessThan(500);
+  });
+  it('is down through a move: the blow lands', () => {
+    const D = duel({ first: 0.1 });
+    D.step({}, 20);
+    expect(D.b.bossS.cur).toBeTruthy();
+    expect(D.b.guarding).toBe(false);
+    D.cut();
+    expect(D.b.body.hp).toBeLessThan(500);
+  });
+});

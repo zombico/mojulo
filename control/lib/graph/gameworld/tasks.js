@@ -33,7 +33,7 @@ import { PRIMITIVES } from '../gameroom/primitives.js';
 import { withProgram } from '../era/programs.js';
 import { readStoreys } from '../era/storeys.js';
 import { feelRule } from './feel/lower.js';
-import { PRAETORS, praetorBoss } from './praetors.js';
+import { PRAETORS, PRAETOR_SHIELD, praetorBoss } from './praetors.js';
 import { libraryFigure } from './stage-figures.js';
 import { bossRule, bossMind } from '../boss/stand.js';
 import { fightOf, fightCast, fightWaves, fightPlacements, FIGHT_HIT, taskFoeIds } from './fights.js';
@@ -128,7 +128,10 @@ function praetorFoe(e, id, k) {
   const P = PRAETORS[id], H = r3(2 * PERSON.c * P.tier), R = r3(0.3 * P.tier);
   const { scale: _s, ...body } = e.body;
   return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
-    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id },
+    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, ...(P.shield ? { shield: true } : {}) },
+      // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
+      // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
+      ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),
       mind: { ...(e.rule.mind ?? {}), ...bossMind(praetorBoss(id)), rank: 'boss' } } };
 }
 

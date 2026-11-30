@@ -561,6 +561,21 @@ export function buildBoss(E) {
         const ph = Math.min((B.phases || []).length - 1, e.mindPhase == null ? 0 : e.mindPhase + 1);
         if (ph !== S.phase) { S.phase = ph; const P2 = B.phases[ph] || {}; if (P2.event) event(state, e, P2.event); if (P2.figure) e.body.figure = P2.figure; }
         if (B.counters) counters(state, e, S, t0, t);
+        // THE SHIELD (opt-in `shield`, an Ebon Praetor's: gameworld/praetors.js): its guard up while it stands between its
+        // moves (the guard rule's block, combat-melee.js guardMeets: a blow at its front blocked, its pool spent, and run dry
+        // it breaks into a stagger), never a parry (its rule's `parry` below none); down through a move's tell, hazards and opening (the punish) and while
+        // it reels. Its pool back while nothing lands on it; its blockstun run out here, its mind owning its body
+        if (B.shield && e.rule.guard) {
+          const G = e.rule.guard;
+          // (broken, it stays down the break's length whether or not a stagger took it: a body with no poise reels none)
+          const broke = e.lastGuard && e.lastGuard.kind === 'break' && G.stamina && t - e.lastGuard.t < G.stamina.break;
+          const up = !S.cur && !broke && e.staggerT == null && !(S.reel != null && t < S.reel);
+          if (up && !e.guarding) e.guardAt = t;
+          e.guarding = up;
+          if (e.blockT > 0) e.blockT = Math.max(0, e.blockT - dt);
+          // (its pool mends a second after the last blow it took: a string of blows breaks it, a pause lets it mend)
+          else if (G.stamina && t - (e.lastGuard ? e.lastGuard.t : -1e9) > 1) e.guardSt = Math.min(G.stamina.max, (e.guardSt ?? G.stamina.max) + G.stamina.regen * dt);
+        }
         // (blinded, it takes `mult` times what lands on it)
         if (S.blind != null && t0 < S.blind && e.body.hp < H0 && S.blindMult > 1) e.body.hp = Math.max(0, e.body.hp - (H0 - e.body.hp) * (S.blindMult - 1));
         // (in its opening it stands winded and takes half again)

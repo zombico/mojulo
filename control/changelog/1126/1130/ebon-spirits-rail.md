@@ -63,6 +63,13 @@
   Rampage (a charge, spiked shoulder first). His figure is made from the drawing: a black hood with amber eyes in its
   shadow, pale plate banded across the chest, spiked pauldrons, a gold crescent and a gold toothed belt, a violet cloak
   torn to the floor over black rags, and a flail in his left hand.
+- Volgoth, the Second Praetor: a lither knight of a serpent cult, with a beast-hide hood, a spear and a shield, fought in
+  the barrow's tomb. He teaches the approach: his spear outreaches the knight's sword, so close in after its thrust or
+  come round the shield. His moves are Adder Thrust (a coiled lunge), Hide Sweep (the spear at chest height), Shield
+  Drive (a rush behind the shield), and below half his health Serpent's Spit (venom where the knight stood).
+- A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
+  Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
+  its opening, which is the time to strike.
 - A flail on the equipment shelf: an iron eye on the haft, a chain arcing out and down, a spiked ball at its end
   (`{ item: 'staff', parts: { hilt: 'arm', end: 'flail' } }`).
 - Fixed: a fight or a shrine up a stair (the keep's solar and treasury, the tower's guard room and lookout) is now laid
