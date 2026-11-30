@@ -91,7 +91,7 @@
   and the black altar. It is a new building (`era/programs.js` `dead-temple`), lit in wight-light, its altar keyed for
   the duel.
 - Steelhead, the Seventh Praetor, the most capable duelist of the nine: a man of segmented steel, his head a tall dome of
-  banded plates with a slit to see by, a black fur cloak whose beast still glares amber out of the pelt, a katana, fought
+  banded plates with a slit to see by, a black fur cloak whose beast still glares amber out of the pelt, pale fur on his shoulders, a katana, fought
   in the high court of a new place, the frost hold. He teaches the read: watch the hand on the hilt, hold the roll for the
   draw, close in when the blade is out. Cold Draw (the blade drawn across the chest) has a twin, Still Draw, the same
   stance held half a second longer. His other moves are Frost Step (he is past the knight down a lit lane), then below
