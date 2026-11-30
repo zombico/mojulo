@@ -125,5 +125,7 @@ describe('a braid across the chest worked with fleurs', () => {
     const sigs = (pieces) => Object.keys(partsOf('male', 'adventurer', pieces)).filter((n) => /^adorn\.band1R\.sig\d+$/.test(n)).length;
     expect(sigs([{ kind: 'bands' }])).toBe(1);
     expect(sigs([{ kind: 'bands', motif: 'fleur' }])).toBeGreaterThan(MOTIFS.fleur.length);
+    // (one of it a half, its own strokes once, where `motifMode: 'emblem'`: a large fleur, not a border's small row)
+    expect(sigs([{ kind: 'bands', motif: 'fleur', motifMode: 'emblem', motifSize: 0.08 }])).toBe(MOTIFS.fleur.length);
   });
 });

@@ -286,6 +286,8 @@ const GLYPHS = [[[[0, -1], [0, 1]], [[0, 0.2], [0.6, 0.8]]], [[[0, -1], [0, 1]],
 /** THE MOTIFS: embroidery's library, each a set of strokes (polylines) in a unit cell, x across [−1, 1] and y up [−1, 1].
  * A border repeats the cell edge to edge, so the strokes that leave a cell's side meet the next one's (a vine's stem, a
  * key's run, a wave's line); a field places one, centred, as an emblem */
+/** how far past the piece it is laid on a motif's emblem may reach, a share of its half (an emblem beyond it is drawn smaller) */
+const EMBLEM_OVER = 2.5;
 export const MOTIFS = Object.freeze({
   vine: [[[-1, 0], [-0.5, 0.35], [0, 0], [0.5, -0.35], [1, 0]], [[-0.5, 0.35], [-0.35, 0.8]], [[0.5, -0.35], [0.35, -0.8]], [[0, 0], [0.2, 0.45]]],
   knot: [[[-1, 0], [-0.6, 0.5], [0, 0.6], [0.6, 0], [0, -0.6], [-0.6, -0.5], [-1, 0]], [[1, 0], [0.6, 0.5], [0, 0.6], [-0.6, 0], [0, -0.6], [0.6, -0.5], [1, 0]]],
@@ -1386,7 +1388,10 @@ export const SIGNATURES = {
     const stroke = (cellAt) => { for (const line of cell) { const P = line.map(([x, y]) => cellAt(x, y)); if (P.length > 1) out.push(sweep(P, P.slice(0, -1).map(() => w), 3, { squash: [1, 0.4] })); } };
     if ((S.mode ?? 'border') === 'emblem') {   // one cell, `size` tall: centred, or on a closed ring's front (k 0) or back (k K/2)
       const kc = S.at === 'front' && g.closed ? 0 : S.at === 'back' && g.closed ? K / 2 : (K - 1) / 2, jc = (J - 1) / 2, along = len(Array.from({ length: J }, (_, j) => O[Math.round(kc)][j])) / Math.max(1, J - 1), across = len(Array.from({ length: K }, (_, k) => O[k][Math.round(jc)])) / Math.max(1, K - 1);
-      const hj = (S.size ?? 0.08) / 2 / Math.max(1e-6, along), hk = (S.size ?? 0.08) / 2 / Math.max(1e-6, across);
+      const hj0 = (S.size ?? 0.08) / 2 / Math.max(1e-6, along), hk0 = (S.size ?? 0.08) / 2 / Math.max(1e-6, across);
+      // (no more than EMBLEM_OVER past the piece it is laid on, its proportions kept: an emblem far past its edges is
+      // pressed flat there and its strokes come to nothing, so it is drawn smaller; a little past, as it always was)
+      const fit = Math.min(1, EMBLEM_OVER * (J - 1) / 2 / Math.max(1e-6, hj0), (g.closed ? Infinity : EMBLEM_OVER * (K - 1) / 2 / Math.max(1e-6, hk0))), hj = hj0 * fit, hk = hk0 * fit;
       stroke((x, y) => pt(kc + (S.at === 'back' ? -x : x) * hk, jc + y * hj)); return out; }
     // a border: along k (round the part) when the grid wraps or is wider round than long, else along j (down an opening)
     const roundK = g.closed || K >= J, n = roundK ? K : J, m = roundK ? J : K, mid = (m - 1) / 2;

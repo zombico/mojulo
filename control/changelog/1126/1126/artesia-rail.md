@@ -202,4 +202,6 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
 - **A braid of fleurs** (`polygonizer/station-loft-adorn.js` `MOTIFS.fleur`, `polygonizer/outfit-plan.js` `bands`): a
   fleur-de-lis joins the motifs (a tall middle petal, a petal curling out to each side, the tie and three feet). A
   chest's `bands` may name a `motif` (and its `motifColour`), worked as a border along each band in place of its
-  stud: Casval's ivory coat wears two braids of gold fleurs. A band that names none keeps its stud, as before.
+  stud, its strokes as bold as the band is broad. `motifMode: 'emblem'` lays one of it at `motifSize` (m) on each half
+  instead, its own proportions kept: Casval's coat wears two blue braids, a large gold fleur on each half. A band that
+  names none keeps its stud, as before.
