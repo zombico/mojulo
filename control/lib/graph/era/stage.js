@@ -68,6 +68,9 @@ import { assembleComplexScene } from '../network/complex.js';
 import { assembleStationScene } from '../network/station.js';
 import { assembleSubwayScene } from '../network/subway.js';
 import { labDress } from './lab-dress.js';
+import { barRoom } from './bar.js';
+import { barDress } from './bar-dress.js';
+import { DIVE_BAR } from './style/dive-bar.js';
 import { readDecay, pickDecay } from './decay.js';
 import { cardMask } from './leaf-cards.js';
 import { plazaWall } from './plaza.js';
@@ -338,6 +341,28 @@ STAGE_KITS['research-lab'] = Object.freeze({
   },
   dress: RESEARCH_LAB,
 });
+// The DIVE-BAR kit (bar.js, style/dive-bar.js): a city bar's room: a dark plank floor, a mahogany wainscot under oxblood
+// plaster, old brick on the back wall, a pressed-tin ceiling on dark beams; dressed (bar-dress.js) with the bar along the
+// back wall, the back-bar's bottles under a mirror, the neon devil over it, stools, booths and tables, lit by pendants.
+STAGE_KITS['dive-bar'] = Object.freeze({
+  shell: 'bar', grid: 1, bay: 4, wall: 0.4, reference: 'gothic-night', ambient: '#4a3026',
+  door: { width: 1.5, height: 2.4, frame: 0.1, out: 0.04 },
+  torch: { color: '#ffb066', intensity: 0.95, radius: 3.6 },
+  rubble: null,
+  cells: { floor: 0.8, wall: 0.5, upper: 0.6, brick: 0.6, trim: 0.5, ceiling: 1, beam: 1 },
+  tiles: {
+    floor: { key: 'bar:planks', scale: 1.6 },
+    wall: { key: 'bar:wainscot', scale: 1.05 },
+    upper: { key: 'bar:plaster', scale: 2 },
+    brick: { key: 'bar:brick', scale: 1.1 },
+    trim: { key: 'bar:top', scale: 1 },
+    ceiling: { key: 'bar:tin', scale: 1.2 },
+    beam: { key: 'bar:top', scale: 1.5 },
+  },
+  tint: { floor: [0.78, 0.74, 0.7], wall: [0.86, 0.82, 0.8], upper: [0.92, 0.88, 0.88], brick: [0.9, 0.86, 0.84], trim: [0.62, 0.56, 0.52], ceiling: [0.74, 0.7, 0.66], beam: [0.46, 0.42, 0.4] },
+  bar: DIVE_BAR,
+  dress: DIVE_BAR,
+});
 // The BAY kits (era/bay.js, style/bay-kits.js): a modern room whose structure is its ornament, in three registers
 // (military, utility, science): the layered wall, the zoned floor, strips on the pilasters, lamps between the beams, a
 // crane and a catwalk in a tall room.
@@ -532,7 +557,7 @@ function withRecipeTiles(kit, kitId, tiles) {
     const n = normalizeTileSpec(spec, `stage: tiles.${part}`), { key, ...was } = kit.tiles[part];
     // (dressed stone with no scale of its own is painted at the metres the kit lays this surface at: a floor laid a tile a
     // bay, at the bay's)
-    const bayFloor = part === 'floor' && kit.bay && kit.shell !== 'lab' && kit.shell !== 'bay';
+    const bayFloor = part === 'floor' && kit.bay && kit.shell !== 'lab' && kit.shell !== 'bay' && kit.shell !== 'bar';
     const laid = n.gen === 'dressed' && n.scale === undefined ? { ...spec, scale: bayFloor ? kit.bay : was.scale ?? 2 } : spec;
     // (a dressed family's every block is its own stone already: two variants, half the bytes, read as varied as four)
     out[part] = { ...was, family: tileFamilyOf(laid, `stage: tiles.${part}`), scale: laid.scale ?? was.scale ?? 1, ...(n.gen === 'dressed' ? { variants: 2 } : {}) };
@@ -973,7 +998,7 @@ export function buildStageGeometry(plan) {
     }
   };
   const plaza = kit.shell === 'plaza';
-  const B = plaza ? kit.step.width : kit.shell === 'lab' || kit.shell === 'bay' ? 0 : kit.plinth.out + kit.gutter.width;   // the junction band's depth off the wall
+  const B = plaza ? kit.step.width : kit.shell === 'lab' || kit.shell === 'bay' || kit.shell === 'bar' ? 0 : kit.plinth.out + kit.gutter.width;   // the junction band's depth off the wall
   // A NAVE wall, bay by bay: an engaged column at each bay line; between them a blind pointed arcade arch, a string
   // course, and a lancet window whose glass glows cool and lights the bay; a bay holding a doorway stays flat.
   const naveWall = (F, cuts, flatWall, sf, h, side) => {
@@ -1029,6 +1054,12 @@ export function buildStageGeometry(plan) {
       // a bay is its own floor, walls and roof too (bay.js): its structure goes to the laws and the dressing
       const L = bayRoom(out, r, ri, kit, surf, plan.rooms);
       seats.push(...L.seats); dressBays.push(...L.bays); bayRooms.push({ r, ...L.structure });
+      return;
+    }
+    if (kit.shell === 'bar') {
+      // a bar is its own floor, walls and ceiling (bar.js); its light is its dressing's (bar-dress.js)
+      const L = barRoom(out, r, ri, kit, surf);
+      seats.push(...L.seats);
       return;
     }
     if (kit.shell === 'lab') {
@@ -1803,7 +1834,7 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
   // the ends by which this map links to others, and the things a walker can take (doors.js): resolved first, since a
   // dressing reads the way in from them
   const ends = manifest.doors ? stageDoors(plan, geom, manifest.doors) : [], taken = manifest.items ? stageItems(plan, manifest.items) : null;
-  const dress = !plan.kit.dress ? null : plan.kit.dress.id === 'delfino-plaza' ? plazaDress(plan, { ...geom, ends, water: !!manifest.water, works: waterWorks(manifest.water) }) : plan.kit.dress.id === 'research-lab' ? labDress(plan, { ...geom, ends, water: !!manifest.water }) : plan.kit.dress.id === 'crypt' || plan.kit.dress.id === 'catacomb' ? cryptDress(plan, geom) : plan.kit.dress.dressing === 'dungeon' ? dungeonDress(plan, geom) : naveDress(plan, geom);
+  const dress = !plan.kit.dress ? null : plan.kit.dress.id === 'delfino-plaza' ? plazaDress(plan, { ...geom, ends, water: !!manifest.water, works: waterWorks(manifest.water) }) : plan.kit.dress.id === 'research-lab' ? labDress(plan, { ...geom, ends, water: !!manifest.water }) : plan.kit.dress.id === 'dive-bar' ? barDress(plan, geom) : plan.kit.dress.id === 'crypt' || plan.kit.dress.id === 'catacomb' ? cryptDress(plan, geom) : plan.kit.dress.dressing === 'dungeon' ? dungeonDress(plan, geom) : naveDress(plan, geom);
   // live wind (`manifest.wind`): the dressing's hung cloth swings in the gust field on the page; its cards are cut into
   // a grid first, so they bend down their length and the bake lights each cell
   const Sw = manifest.wind && plan.kit.dress && plan.kit.dress.sway, windSpec = Sw ? resolveTerrainWind(manifest.wind) : null;

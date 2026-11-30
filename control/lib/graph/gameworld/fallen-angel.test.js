@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { pitchStart } from './pitch-start.js';
 import { runSteps, storyReport } from './runner.js';
 import { readGameworld } from './world.js';
-import { BAR_CAST, BAR_FORMS, BAR_FIGHT, BAR_TEACH, barFoeId, barStory } from './fallen-angel.js';
+import { BAR_CAST, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
 
 const { world: W0, laid } = pitchStart({ rail: { from: 'fallen-angel', locked: true } }, { title: 'Fallen Angel' });
 const W = { ...W0, id: 'fallen-angel' };
@@ -14,6 +14,8 @@ describe('Fallen Angel\'s campaign', () => {
   it('lays the bar before the citadel, linked, the game started in the bar; the creator\'s keys win', () => {
     expect(laid).toMatchObject({ by: 'action', levels: ['devils-neon', 'citadel'] });
     expect(W).toMatchObject({ start: 'devils-neon', links: [{ from: 'devils-neon', to: 'citadel' }], fights: { brawl: BAR_FIGHT } });
+    // (the bar its own kit, the dive bar, era/style/dive-bar.js; its taproom sized for the brawl)
+    expect(W.levels['devils-neon'].building).toEqual({ use: 'tavern', kit: 'dive-bar', rooms: { taproom: { ...BAR_ROOM } } });
     expect(W.levels['devils-neon'].goal.tasks).toEqual([{ fight: 'brawl', at: 'taproom', after: 'walk-in', teach: [...BAR_TEACH.teach], holding: 'fist' }]);
     expect(Object.keys(W.characters.cast)).toEqual(Object.keys(BAR_CAST));
     expect(() => readGameworld(W)).not.toThrow();

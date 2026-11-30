@@ -43,3 +43,20 @@
 - The bar's brawl teaches the fists Lucien kicked with, the string, the heavy, the push kick, the switch to the sword,
   the launcher and an air string, with a third wave for room to learn in. The citadel's first fight teaches the
   pistols, the dodge and the lock on.
+- The bar is built from its own materials: a new room kit, `dive-bar`, made for it.
+  - **Materials** (`era/bar-tiles.js`, the `bar:` textures): dark oak floorboards, a raised-panel mahogany wainscot,
+    oxblood plaster, old sooty brick, a pressed-tin ceiling, a polished walnut bar top, tufted oxblood leather, and a
+    smoky back-bar mirror.
+  - **The room** (`era/bar.js`): the wainscot under a chair rail, plaster above it with old brick on the back wall,
+    and on a tall wall a picture rail under a darker frieze. A crown moulding, dark beams under the tin, the doorways
+    cased in dark wood.
+  - **The fittings** (`era/bar-dress.js`, `era/style/dive-bar.js`): the counter runs the back wall with a brass foot
+    rail and a lane behind it. The back-bar stands round the doorway to the back, with shelves of bottles and the
+    mirror. The neon devil hangs on the brick, an amber beer mug and a blue cocktail glass on the side walls. Stools
+    line the counter. Leather booths take the front corners either side of the bar's own street door. Tables and
+    chairs stand clear of the room's middle, framed pictures and mirrors hang between brass sconces, and pendants hang
+    over the bar and the tables.
+  - The room is lit by those lamps and signs alone, warm and low with the neon as its one hot colour. The counter,
+    back-bar, booths and tables are solid.
+  - The bar's level uses the kit, not the city-night cube, which had laid its own tiles and dropped any kit's
+    fittings. Its taproom is 18 × 16 m and 6 m high, the size the brawl's laws ask for.

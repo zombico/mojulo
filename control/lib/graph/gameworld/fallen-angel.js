@@ -3,15 +3,15 @@
  * levels in order, each a composition of the shelves, the next linked from the last. Lucien is a disgraced angel living
  * on Earth as a freelancer for hire: soft-spoken, English in his manner, never short of an answer.
  *
- *   devils-neon   Level 0, the Devil's Neon: a bar under a neon devil, at night in the city (a tavern on the city-night
- *                 cube, its rooms on the everyday bay). Lucien walks in and the room turns on him, a patron at each step;
+ *   devils-neon   Level 0, the Devil's Neon: a bar under a neon devil, at night in the city (a tavern in the dive-bar
+ *                 kit, era/style/dive-bar.js: its wood and brick, the bar along its back wall, the neon, its lamps). Lucien walks in and the room turns on him, a patron at each step;
  *                 he asks the bartender after a missing girl; a patron gets in his face while another comes up behind,
  *                 changing as he comes, and is kicked into the wall (the kit's push kick, played: the cast's `strike`); the rest stand and change; Lucien answers them, and
  *                 the brawl that teaches the kit begins where they stand (its task `after` the scene, its `teach`)
  *   citadel       Level 1, the citadel: the stylish starter's (action-first-level.js actionStarter), room by room to the
  *                 knight in its sanctum
  *
- *   FALLEN_ANGEL_LOOK       the bar's look: the cube it is drawn on, its bones, its grade
+ *   FALLEN_ANGEL_LOOK       the bar's look: its kit
  *   BAR_CAST                the people in the bar (characters.cast) and the bestiary each turns into (`becomes`)
  *   BAR_FOES                the bestiary the bar adds: the infernal people (foes/people.js), each a foe class
  *   BAR_FIGHT               the brawl: its first wave the patrons the scene changed, two more through the back
@@ -29,9 +29,12 @@
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const f = Object.freeze;
 
-export const FALLEN_ANGEL_LOOK = f({
-  geocube: f({ from: 'city-night', era: 'gen-7', inside: f({ bones: 'bay-everyday' }) }),
-});
+// (the bar is its own kit, era/style/dive-bar.js: its wood, brick and tin, its fittings and its neon, lit by its own
+// lamps; no cube paints it)
+export const FALLEN_ANGEL_LOOK = f({ kit: 'dive-bar' });
+// the taproom: a big old bar under a high tin ceiling, as wide as its brawl asks (a melee's ring and the way round it),
+// as high as a launch asks
+export const BAR_ROOM = f({ w: 18, d: 16, h: 6 });
 
 // the bestiary the bar adds: the patrons' true forms, the infernal people
 export const BAR_FOES = f({
@@ -74,7 +77,8 @@ export const BAR_FORMS = becomes;
 export function barLevel() {
   return {
     name: "The Devil's Neon",
-    building: { use: 'tavern', geocube: clone(FALLEN_ANGEL_LOOK.geocube) },
+    // (its taproom sized for its brawl: a melee's ring and the way round it, and a launch's headroom, gameroom/laws.js)
+    building: { use: 'tavern', kit: FALLEN_ANGEL_LOOK.kit, rooms: { taproom: { ...BAR_ROOM } } },
     goal: { tasks: [{ fight: 'brawl', at: 'taproom', after: 'walk-in', teach: [...BAR_TEACH.teach], holding: BAR_TEACH.holding }] },
   };
 }
