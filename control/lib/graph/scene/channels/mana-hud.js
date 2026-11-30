@@ -38,7 +38,8 @@
  * stand down, and the HUD steps aside while a scene plays (as the page's own HUD does). The input stays the scene
  * channel's: a press goes on, holding or Esc skips, and a choice's row pressed is that answer. `window.__mojTalk = { rt,
  * state, face? }` for a headless driver.
- *   talk: true, or { faces?, speakers? }: `faces` the speakers' own figures are drawn live in the box's face
+ *   talk: true, or { faces?, speakers?, look? }: `look` 'line' the line over the picture (talk-box.js talkSpec: no
+ *   window, no face), else the box; `faces` the speakers' own figures are drawn live in the box's face
  *   (scene/channels/talk-face.js: the page's renderer, its bodies and the frame's pre-pass hook `window.__mojTalkFace`,
  *   which scene-three.js calls before each render on such a page); `speakers` the level's sheet (talk-box.js
  *   readSpeakers), a speaker whose portrait is `none` shown by the box alone. A speaker with no body on the page, or one
@@ -164,6 +165,10 @@ const TALK_CSS = '#moj-mana-talk{position:fixed;inset:0;pointer-events:none;z-in
   + '#moj-mana-talk .mana-each>*{pointer-events:auto;cursor:pointer}'
   + '.moj-scene-box,.moj-scene-hint{display:none!important}.moj-scene-on #moj-mana-hud{visibility:hidden}';
 
+// (the LINE over the picture, a game's \`ui.talk: 'line'\`: centred under the action, its name a little apart from its words)
+const TALK_LINE_CSS = '#moj-mana-talk .mana-place[data-at=bottom]>.mana-region[data-variant=scrim]{text-align:center;align-items:center}'
+  + '#moj-mana-talk .mana-region[data-variant=scrim] .mana-stack{align-items:center}'
+  + '#moj-mana-talk .mana-region[data-variant=scrim] .mana-text:not([data-role]){font-size:1.12em;letter-spacing:.01em}';
 export function manaHudScript(hud, { game = false, rows = null, register = null, touch = false, radarMap = null, talk = false, boss = false, shared = null } = {}) {
   // (a level whose HUD is its own rows, `rows: 'events'`: lowered here, where the page emits them, game/hud-mana.js)
   if (hud && hud.rows === 'events' && !hud.spec) { const L = hudToMana(rows, { register, hero: hud.hero !== false, ...(hud.heroBar === false ? { heroBar: false } : {}), touch, ...(hud.radar ? { radar: hud.radar } : {}), ...(boss ? { boss: true } : {}), style: hud.style === true, vitals: hud.vitals ?? null }); hud = { ...hud, spec: L.spec, feed: { ...L.feed, ...(hud.feed ?? {}) } }; }
@@ -203,11 +208,11 @@ export function manaHudScript(hud, { game = false, rows = null, register = null,
     // (money in a corner: the coin and a figure that leads, large, the way an open world shows the cash in hand)
     + '#moj-mana-hud .mana-place:is([data-at=top-right],[data-at=top-left])>.mana-region>.mana-counter:has(>[data-icon=coin]) .mana-num{font:800 38px/1 var(--mana-display);letter-spacing:-.5px}'
     + '#moj-mana-hud .mana-place>.mana-region>.mana-counter:has(>[data-icon=coin]){gap:10px;align-items:center}'
-    + (talk ? TALK_CSS : '')
+    + (talk ? TALK_CSS + (talk.look === 'line' ? TALK_LINE_CSS : '') : '')
     + `${hud.feed && hud.feed.immersive ? immersiveCss('#moj-mana-hud') : ''}${hud.feed && hud.feed.style ? styleMeterCss() : ''}${ways ? wayCss() : ''}${vit ? vitalsCss(vit.look) : ''}`;
   const styled = !!(hud.feed && hud.feed.style);
   const H = !!(hud.feed && hud.feed.hero);
-  const faces = !!(talk && talk.faces), speakers = (talk && talk.speakers) || {};
+  const faces = !!(talk && talk.faces && talk.look !== 'line'), speakers = (talk && talk.speakers) || {};
   // (a HUD of the level's own making may bring its parts' look over the theme: a side map's, gameworld/side-map/hud.js)
   const sheetCss = hud.css ? `${css}\n${hud.css}` : css, SM = hud.feed && hud.feed.sidemap ? hud.feed.sidemap : null, SG = hud.feed && hud.feed.scroll ? hud.feed.scroll : null;
   // (a BOX's vitals, moments, boss and pause, gameworld/metroidvania/hud.js; and the HUD's SOUNDS where its look is heard,
@@ -424,7 +429,7 @@ ${styled ? '  let sTier = 0;\n' : ''}${vit ? `  // THE VITALS (game/hud-mana.js 
   const __talkOf = (${talkState.toString()});
   const talkRoot = document.createElement('div'); talkRoot.id = 'moj-mana-talk'; (document.getElementById('wrap') || document.body).appendChild(talkRoot);
   const tst = { talk: __talkOf(null) }; let talkKey = '';
-  const trt = manaUi.runtime(${json(talkSpec())}, { read: function (p) { return manaUi.readPath(tst, p); }, act: function () {}, now: function () { return clock; } });
+  const trt = manaUi.runtime(${json(talkSpec(talk && talk.look === 'line' ? 'line' : 'box'))}, { read: function (p) { return manaUi.readPath(tst, p); }, act: function () {}, now: function () { return clock; } });
   trt.glyphs(${json(TALK_GLYPHS)});
   trt.input(__tq === '1' || (__tq !== '0' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'touch' : 'keys');
   manaUi.mount(talkRoot, trt, { auto: true });

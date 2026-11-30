@@ -59,6 +59,11 @@ describe('the dive bar', () => {
     expect(pend.length).toBeGreaterThan(3);
     for (const l of pend) expect(l.at[2]).toBeLessThanOrEqual(D.pendant.hang);
     expect(scon.length).toBeGreaterThan(1);
+    // (darker toward the door: a front sconce weaker than one of the same kind further back)
+    const ys = scon.map((l) => l.at[1]), byY = [...scon].sort((a, b) => a.at[1] - b.at[1]);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(1);
+    expect(byY[0].intensity).toBeLessThan(byY.at(-1).intensity);
+    expect(byY[0].intensity).toBeLessThan(D.sconce.intensity * 0.6);
     // (warm, all of them)
     for (const l of [...pend, ...scon]) expect(parseInt(l.color.slice(1, 3), 16)).toBeGreaterThan(parseInt(l.color.slice(5, 7), 16));
   });

@@ -58,12 +58,31 @@ export const BAR_CAST = f({
   crowder: f({ name: 'Big Man', becomes: 'hulk', looks: dressed('male', 'casual', '#2b2a29', '#3a3e48', ['short', 'hip'], { shoulders: 1.12, torso: 1.06 }) }),
   creeper: f({ name: 'Patron', becomes: 'stalker', looks: dressed('male', 'casual', '#4a4038', '#25231f') }),
 });
-// LUCIEN, the hero (the rail's own, where the creator names none): a man in the duelist's long coat, dark, his hair swept
-// back; soft-spoken, the screenplay's
-export const LUCIEN = f({
-  looks: f({ body: f({ cast: 'male', form: 'realistic' }), hair: f({ hair: f({ style: 'swept', volume: 1 }) }),
-    colour: f({ palette: f({ Skin: '#ecd3b6', Hair: '#17130f', Top: '#1d1c22', Bottom: '#2a2724' }) }) }),
-});
+// LUCIEN, the hero (the rail's own, where the creator names none): the Fallen Angel worked example's
+// (docs/examples/fallen-angel): a man on the realistic body, light-brown hair drawn back in a ponytail, a long pale coat
+// open over dark clothes, plain leather pauldrons, cavalier boots and gloves, under a moon-and-iron direction with a
+// feather motif; cocky, a swagger in his walk. The starter's sword and actions kept
+export const LUCIEN = f(JSON.parse(JSON.stringify({
+  direction: { tradition: 'western', primary: 'moon', secondary: 'iron', motif: ['feather'] },
+  looks: {
+    body: { cast: 'male', form: 'realistic', physique: 'athletic' },
+    hair: { hair: 'ponytail' },
+    colour: { palette: { Hair: '#8b6a48', Top: '#2a2a30', Bottom: '#202026', Trim: '#8c2a30', Shoes: '#6a4428', Outer: '#d9d0bf', Panel: '#d9d0bf', Gloves: '#2b1d16', Cuff: '#3a2a20', Gilt: '#9aa0a6' } },
+    underlayer: {
+      type: 'outfit', style: 'casual', dials: { fit: 0.32 },
+      language: {
+        top: { family: 'knit', sleeve: 'short', fit: 'skin' },
+        bottom: { family: 'woven', leg: 'long', cut: 'tapered', into: 'boots' },
+        outer: { family: 'woven', sleeve: 'elbow', hem: 'midi', open: true, cuff: 'rolled', epaulettes: true, stocking: true, cut: 'aline', stormFlap: true, posed: true },
+        feet: 'cavalierBoots', hands: 'cavalierGloves',
+      },
+      pieces: [{ kind: 'pauldron', plain: true, pair: true, size: 0.7, colour: 'leather' }],
+      intent: { palette: { base: '#d9d0bf', secondary: '#2a2a30', trim: '#9aa0a6', accent: '#8c2a30', leather: '#2b1d16' }, symmetry: 'symmetric' },
+    },
+    head: { face: { seed: 1, ethnicity: 'western' }, skin: { beard: 0, hairColour: '#8b6a48' } },
+  },
+  motion: { vibe: ['cocky', 'swagger', 'spirited', 'loose'] },
+})));
 
 // the brawl in the taproom: its first wave the four patrons changed (woken where the scene left them), its second two
 // more through the back once they are down
@@ -147,6 +166,7 @@ export function barStory() {
     // behind by the door)
     id: 'walk-in', who, where: { level: 'devils-neon', place: 'taproom' }, when: { start: true }, once: true,
     stand: { barkeep: 'taproom-back', regular: 'taproom-left', drinker: 'taproom-left', crowder: 'taproom-right', creeper: 'taproom-front' },
+    names: { hero: 'Lucien' },
     beats: [
       // (the door: the room as he comes in, the music gone tense)
       { do: { music: 'tension' } },
@@ -187,13 +207,15 @@ export function fallenAngelCampaign(starter, world = {}) {
   if (t0 && t0.teach === undefined) t0.teach = [...DUEL_TEACH];
   const cast = Object.fromEntries(Object.entries(BAR_CAST).map(([id, { name, looks }]) => [id, { name, looks: clone(looks) }]));
   // (Lucien in the starter's hero's place, its kit and its duelist's coat kept: the creator's own hero wins)
-  const H = S.characters?.hero ?? {}, hero = world.characters?.hero !== undefined ? H
-    : { ...H, looks: { ...H.looks, body: clone(LUCIEN.looks.body), hair: clone(LUCIEN.looks.hair), colour: clone(LUCIEN.looks.colour) } };
+  const H = S.characters?.hero ?? {}, own = world.characters?.hero !== undefined, hero = own ? H : { ...H, looks: clone(LUCIEN.looks), motion: clone(LUCIEN.motion) };
+  const direction = own || world.characters?.direction !== undefined ? S.characters?.direction : { ...(S.characters?.direction ?? {}), ...clone(LUCIEN.direction) };
   const W = {
     ...S,
     foes: { ...clone(BAR_FOES), ...S.foes },
     fights: { brawl: clone(BAR_FIGHT), ...S.fights },
-    characters: { ...S.characters, hero, cast: { ...cast, ...(S.characters?.cast ?? {}) } },
+    characters: { ...S.characters, ...(direction ? { direction } : {}), hero, cast: { ...cast, ...(S.characters?.cast ?? {}) } },
+    // (its people speak as subtitles over the room, not in a box: the game is played up close; the creator's own wins)
+    ui: { talk: 'line', ...(S.ui ?? {}) },
     levels: { 'devils-neon': barLevel(), ...S.levels },
     links: [{ from: 'devils-neon', to: cid }],
     start: 'devils-neon',

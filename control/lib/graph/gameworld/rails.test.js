@@ -1,6 +1,7 @@
 // The rails: a row a game type, naming into the tables that measure it. The guard: every table a handle names is held
 // to the roster (a pole, a quick goal and a pixelizer game each belong to a row), and what a row says of itself (its
 // sizes, how it is seen) is what the tables say, so the producer's shape cannot drift from what is built.
+import { LUCIEN } from './fallen-angel.js';
 import { describe, it, expect } from 'vitest';
 import {
   RAILS, RAIL_IDS, SIZES, SIZE_IDS, NOT_YET, GENERIC_GOALS, SEEN_WORDS,
@@ -465,7 +466,8 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     const { teach, ...gate } = P.world.levels.citadel.goal.tasks[0];
     expect(teach).toEqual(['guns', 'dodge', 'lock']);
     expect({ ...P.world.levels.citadel, goal: { tasks: [gate, ...P.world.levels.citadel.goal.tasks.slice(1)] } }).toEqual(A.level);
-    expect(P.world.characters.hero.looks.underlayer).toEqual({ type: 'outfit', style: 'duelist' });
+    // (a stylish hero in the duelist's coat; Fallen Angel's its own Lucien, fallen-angel.js LUCIEN)
+    expect(P.world.characters.hero.looks.underlayer).toEqual(stylish === 'fallen-angel' ? LUCIEN.looks.underlayer : { type: 'outfit', style: 'duelist' });
     // (its level a plan its pitch's words name: a cathedral said, the cathedral laid; the same plan's fights and its light)
     const nave = pitchStart({ ...base, name: 'Their Cathedral', rail: { from: stylish, locked: true } }), C = levelPlan('cathedral');
     expect(Object.keys(nave.world.levels)).toEqual(['devils-neon', 'cathedral']);

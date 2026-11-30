@@ -5,7 +5,9 @@
  * choice in hand and the answer; the page's scene channel keeps the input (the keys, the pointer); the presenter only
  * draws. The host is the level's HUD host (scene/channels/mana-hud.js), on the kernel and the sheet it already carries.
  *
- *   talkSpec()                 → the mana-ui spec the host runs: the talk box bound to `talk.*`
+ *   talkSpec(look?)            → the mana-ui spec the host runs: the talk box bound to `talk.*` (`look` 'line': the
+ *                                line over the picture instead, mana-ui's talk-line: no window, no face, no legend)
+ *   TALK_LOOKS, readTalkLook(v) → how a game's people speak (its `ui.talk`): 'box' (the default) | 'line', or throws
  *   talkState(view, { noSkip?, face? }) → the talk box's state: { show, who, face, text, more, choices: [{ n, say,
  *                                mark }], legend: [{ action | actions, label }] }; `view` the runner's (null: nothing
  *                                said); noSkip: the scene cannot be skipped (a flow's stage that says so), so no skip is
@@ -26,13 +28,22 @@
  */
 import { TALK_IDIOMS } from '../../../mana-ui/idioms-talk.js';
 
-/** The spec the host runs: the talk box alone, bound to the state talkState writes under `talk`. */
-export function talkSpec() {
-  const I = TALK_IDIOMS['talk-box'], b = (k) => ({ bind: `talk.${k}` });
+/** How a game's people speak: in the box at the foot of the screen, or as a line over the picture. */
+export const TALK_LOOKS = Object.freeze(['box', 'line']);
+/** A game's `ui.talk` → 'box' | 'line', or throws a message that teaches. */
+export function readTalkLook(v) {
+  if (!TALK_LOOKS.includes(v)) throw new Error(`ui.talk is ${TALK_LOOKS.map((x) => `'${x}'`).join(' or ')}: the box at the foot of the screen (a name, a face, the line), or the line alone over the picture, as subtitles`);
+  return v;
+}
+
+/** The spec the host runs: the talk box alone (or its line, `look` 'line'), bound to the state talkState writes under
+ *  `talk`. The box's spec is as it was. */
+export function talkSpec(look = 'box') {
+  const id = look === 'line' ? 'talk-line' : 'talk-box', I = TALK_IDIOMS[id], b = (k) => ({ bind: `talk.${k}` });
   return {
     screens: {},
-    defs: { 'talk-box': { params: I.params, node: I.node } },
-    hud: { use: 'hud', children: [{ use: 'talk-box', props: Object.fromEntries(I.params.map((k) => [k, b(k)])) }] },
+    defs: { [id]: { params: I.params, node: I.node } },
+    hud: { use: 'hud', children: [{ use: id, props: Object.fromEntries(I.params.map((k) => [k, b(k)])) }] },
   };
 }
 

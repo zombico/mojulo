@@ -19,8 +19,11 @@ describe('Fallen Angel\'s campaign', () => {
     expect(W.levels['devils-neon'].building).toEqual({ use: 'tavern', kit: 'dive-bar', rooms: { taproom: { ...BAR_ROOM } } });
     expect(W.levels['devils-neon'].goal.tasks).toEqual([{ fight: 'brawl', at: 'taproom', after: 'walk-in', teach: [...BAR_TEACH.teach], holding: 'fist' }]);
     expect(Object.keys(W.characters.cast)).toEqual(Object.keys(BAR_CAST));
-    // (Lucien the rail's hero: a man, the starter's duelist's coat kept; the bar's people in a city bar's clothes)
-    expect(W.characters.hero.looks).toMatchObject({ ...LUCIEN.looks, underlayer: { style: 'duelist' } });
+    // (Lucien the rail's hero, the worked example's; the bar's people in a city bar's clothes; the game's people speaking
+    // as subtitles over the room)
+    expect(W.characters.hero.looks).toEqual(LUCIEN.looks);
+    expect(W.characters.direction).toMatchObject(LUCIEN.direction);
+    expect(W.ui.talk).toBe('line');
     expect(W.characters.cast.barkeep.looks.underlayer.style).toBe('office');
     expect(pitchStart({ characters: { hero: { looks: { body: { cast: 'female' } } } }, rail: { from: 'fallen-angel', locked: true } }).world.characters.hero.looks.body.cast).toBe('female');
     expect(() => readGameworld(W)).not.toThrow();
@@ -51,6 +54,9 @@ describe('Fallen Angel\'s campaign', () => {
     // (lowered as its page lowers it, on the page's places: the building's own, the bartender's way to the kitchen among them)
     expect(M.play.spots.map((s) => s.id)).toEqual(expect.arrayContaining(['taproom', 'taproom-back', 'kitchen']));
     expect(() => withScripts(M.play, scriptStage(M, M.play, [], M.entities[0].id))).not.toThrow();
+    expect(M.play.talk).toBe('line');
+    // (his lines named his own)
+    expect(M.play.scenes[0].names).toMatchObject({ hero: 'Lucien', barkeep: 'Bartender' });
     const ids = M.entities.map((e) => e.id);
     for (const c of Object.keys(BAR_CAST)) expect(ids).toContain(c);
     for (const f of Object.values(BAR_FORMS)) expect(M.entities.find((e) => e.id === f)).toMatchObject({ dormant: true });

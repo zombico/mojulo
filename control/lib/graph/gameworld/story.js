@@ -9,6 +9,8 @@
  *     where:  { level, stage?, place? }          the level, its stage (its first by default), the place it is about
  *     stand?: { <who>: place },                  where each of them stands (else the moment's place, else beside the
  *                                                start), placed in that stage for the level's whole run
+ *     names?: { <who>: 'name' },                 the name its lines show for one of them, over the cast's own: the
+ *                                                hero's (`hero`), whom the cast does not name
  *     when, if?, sets?, once?, beats             a scene's (playscape/ui/scenes.js): what starts it, its conditions,
  *                                                the flags it sets, its beats. `when: { reach: m? }` starts it as the hero
  *                                                comes within m (4) of its place, or of its first person's stand;
@@ -56,7 +58,7 @@ import { coverScene } from '../actor/coverage.js';
 const ID = /^[a-z][a-z0-9-]*$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const err = (m) => new Error(`gameworld: story${m}`);
-const MOMENT_KEYS = ['id', 'who', 'where', 'stand', 'when', 'if', 'sets', 'once', 'beats'];
+const MOMENT_KEYS = ['id', 'who', 'where', 'stand', 'names', 'when', 'if', 'sets', 'once', 'beats'];
 const SCENE_KEYS = ['id', 'when', 'if', 'sets', 'once', 'beats'];
 
 /** A moment's scene: the scene keys, with the cast's names for the box. */
@@ -69,7 +71,7 @@ export const EPOCH_SLOTS = Object.freeze(['begin', 'end']);
 export const GAME_SLOTS = Object.freeze(['opening', 'prologue', 'ending']);
 export const seenFlag = (id) => `seen-${id}`;
 export function storyScene(m, cast = {}) {
-  const names = Object.fromEntries((m.who ?? []).filter((w) => cast[w]?.name).map((w) => [w, cast[w].name]));
+  const names = { ...Object.fromEntries((m.who ?? []).filter((w) => cast[w]?.name).map((w) => [w, cast[w].name])), ...(m.names ?? {}) };
   const scene = { ...Object.fromEntries(SCENE_KEYS.filter((k) => m[k] !== undefined).map((k) => [k, m[k]])), ...(Object.keys(names).length ? { names } : {}) };
   const slot = m.when?.slot;
   if (slot === undefined) return scene;
@@ -91,6 +93,7 @@ export function readStory(S) {
     if (seen.has(m.id)) throw err(`${at}.id '${m.id}' appears twice`);
     seen.add(m.id);
     if (m.who !== undefined && !(Array.isArray(m.who) && m.who.every((w) => typeof w === 'string' && ID.test(w)))) throw err(`${at}.who is a list of cast ids (['mayor'])`);
+    if (m.names !== undefined && !(isObj(m.names) && Object.entries(m.names).every(([w, n]) => ID.test(w) && typeof n === 'string' && n.trim() && n.length <= 40))) throw err(`${at}.names is { <who>: 'the name its lines show' } (the hero's: { hero: 'Lucien' })`);
     const slot = m.when?.slot, epoch = m.where?.epoch;
     if (slot !== undefined && (Object.keys(m.when).length !== 1 || ![...LEVEL_SLOTS, ...EPOCH_SLOTS, ...GAME_SLOTS].includes(slot))) throw err(`${at}.when.slot is ${[...LEVEL_SLOTS, ...EPOCH_SLOTS, ...GAME_SLOTS].map((x) => `'${x}'`).join(', ')}, alone in when: the story slot it plays in`);
     if (GAME_SLOTS.includes(slot) && gameSlot[slot]) throw err(`${at}.when.slot '${slot}': the game has one ${slot}, and '${gameSlot[slot]}' is it`);

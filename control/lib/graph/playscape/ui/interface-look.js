@@ -27,6 +27,7 @@
  *   interfaceLook(G)                   → { theme, from: { look, colour }, advice }: the theme mana-ui draws the game in,
  *                                        where its words and colours came from, and what its colours read like
  */
+import { readTalkLook } from './talk-box.js';
 import { readTheme, themeAdvice, THEMES } from '../../../mana-ui/theme.js';
 import { manaUi } from '../../../mana-ui/kernel.js';
 import { THEME_CARDS, THEME_CARD_IDS, cardTheme } from './theme-cards/loader.js';
@@ -38,7 +39,7 @@ import { readBagUi } from '../../gameworld/bag-ui.js';
 import { readPhoneUi } from '../../gameworld/phone-ui.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const KEYS = ['theme', 'colour', 'languages', 'language', 'radar', 'map', 'inventory', 'phone'];
+const KEYS = ['theme', 'colour', 'languages', 'language', 'radar', 'map', 'inventory', 'phone', 'talk'];
 
 // the art director's register by the game's intent (gameworld/intent.js GENRES): where its look starts
 export const INTENT_LOOKS = Object.freeze({
@@ -118,6 +119,8 @@ export function readUi(ui, where = 'ui') {
   if (ui.languages !== undefined || ui.language !== undefined) {
     try { manaUi.readSpec({ screens: {}, languages: ui.languages, language: ui.language }); } catch (e) { errors.push(`${where}: ${e.message}`); }
   }
+  // (how its people speak, playscape/ui/talk-box.js: the box, or the line over the picture)
+  if (ui.talk !== undefined) { try { readTalkLook(ui.talk); } catch (e) { errors.push(`${where}.${e.message.replace(/^ui\./, '')}`); } }
   // (its radar's look, game/hud-mana.js RADAR_LOOK: square, large, of the pilot's floor alone)
   if (ui.radar !== undefined) { try { readRadarLook(ui.radar); } catch (e) { errors.push(`${where}.${e.message}`); } }
   // (the map: what a played city's shows and how it is seen, gameworld/city-map.js)

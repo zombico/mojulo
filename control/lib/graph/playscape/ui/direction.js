@@ -37,7 +37,7 @@ import { STAT_OPS } from '../stats/kernel.js';
 import { readSpots, spotAnchors, withStands, CAST_WHEN } from './cast.js';
 import { withChapterCues, chapterBus } from './chapters.js';
 import { withSceneCues, sceneProgram, sceneBus } from './scenes.js';
-import { readSpeakers } from './talk-box.js';
+import { readSpeakers, readTalkLook } from './talk-box.js';
 import { talkLines, withTalkTakes } from './talk-lines.js';
 import { hasScripts, withScripts, scriptStage } from './scene-script.js';
 import { questProgram } from './quests.js';
@@ -260,6 +260,8 @@ export function lowerPlay(manifest, { anchors = [], player = null } = {}) {
   if (play.scenes !== undefined) { const scenes = sceneProgram(play); if (scenes.length) out.scenes = withTalkTakes(scenes, talkLines(manifest, scenes).takes); }
   // the speakers sheet (talk-box.js): how each is shown as they speak in the talk box; only a sheet that says something
   if (play.speakers !== undefined) { const speakers = readSpeakers(play); if (Object.keys(speakers).length) out.speakers = speakers; }
+  // how the level's people speak (talk-box.js): the box, or the line over the picture; only said when it is the line
+  if (play.talk !== undefined && readTalkLook(play.talk) !== 'box') out.talk = play.talk;
   // the quests' journal (quests.js): the page keeps it over the flags
   if (play.quests !== undefined) { const quests = questProgram(play); if (quests.length) out.quests = quests; }
   // the library's shelf (library.js): the page keeps it over the flags and opens a book as its reader

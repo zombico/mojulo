@@ -10,7 +10,7 @@ export const DIVE_BAR = f({
   principles: f([
     'Three materials and three values: a dark wood floor, walls of wood below and oxblood plaster above, a dark tin ceiling; the back wall behind the bar old brick.',
     'The bar is the set piece: the counter runs along the back wall, the back-bar behind it lined with bottles under a mirror, and everything in the room faces it.',
-    'Lit low and warm, in pools: a pendant over each table and down the bar, the dark between them kept; no daylight.',
+    'Lit low and warm, in pools: a pendant over each table and down the bar, the dark between them kept, darker toward the door; no daylight.',
     'A dive is small and close: a short bar, few seats, a booth, a couple of tables, a jukebox and a dartboard; the floor between them for whoever is standing.',
     'One hot colour: the neon over the back-bar, a red devil, lights the brick and the bottles red; everything else is wood and brass.',
     'Worn where people are: the floor pale down the bar and between the tables, the bar top ringed, the brass rail rubbed bright.',
@@ -27,7 +27,10 @@ export const DIVE_BAR = f({
   // the PENDANTS: a cord from the ceiling, a green enamel shade, a warm bulb; `drop` under the ceiling, never higher than
   // `hang` over the floor (a tall room's on longer cords); their light warm and short; over each table and every `along`
   // metres down the bar
-  pendant: f({ drop: 1.05, hang: 2.45, shade: f({ r: 0.2, h: 0.18 }), shadeFill: '#1f3a2c', bulb: '#ffcf8a', color: '#ffb066', intensity: 2.3, radius: 5.6, along: 1.8 }),
+  // (`mouth` how bright the shade's mouth burns seen from under it; over the bar, a table or a booth's table, a POOL light: hung `pool.over` above it, its light tight and strong, the
+  // surface under it bright and the floor between them left dark)
+  pendant: f({ drop: 1.05, hang: 2.45, shade: f({ r: 0.2, h: 0.18 }), shadeFill: '#1f3a2c', bulb: '#ffcf8a', color: '#ffb066', intensity: 2.3, radius: 5.6, along: 1.8,
+    mouth: 1.6, pool: f({ over: 0.95, intensity: 4.6, radius: 3.4, lay: f({ lift: 0.45, intensity: 3.5, radius: 2.6 }) }) }),
   // the COUNTER: along the back wall from its left, `share` of the wall long (a dive's bar is short), `lane` metres out
   // from it (the bartender's walk), `depth` deep, `h` high, its top
   // `top` thick overhanging `over`; a brass foot rail `rail.z` over the floor; a flap left open `flap` metres at one end;
@@ -45,7 +48,7 @@ export const DIVE_BAR = f({
     ]) }),
     glass: f(['#4a2a0c', '#1d3318', '#2a2522', '#5c3a12', '#3a0f10', '#16222e', '#6b5a3a', '#241a14']) }),
   // the STREET DOOR: `w` × `h`, its upper half a frosted pane lit faintly from the street (`pane`)
-  street: f({ w: 1.1, h: 2.3, pane: '#2a3440' }),
+  street: f({ w: 1.1, h: 2.3, pane: '#121820' }),
   // the STOOLS: down the front of the counter, every `every`, a leather seat on a chrome post
   stool: f({ every: 1.15, h: 0.76, r: 0.19, post: 0.03, base: 0.2, ring: 0.32 }),
   // the BOOTHS: `n` of them, in the front wall's corners from the left, each two high-backed benches facing over a table
@@ -68,6 +71,8 @@ export const DIVE_BAR = f({
   // the SCONCES: a brass arm, a small shade, a warm bulb, `z` up the side and front walls every `every`, clear of doorways
   // and booths; their light warm and short
   sconce: f({ z: 2.3, every: 3.6, out: 0.28, color: '#ffa860', intensity: 1.7, radius: 5 }),
+  // the light FALLING toward the door: a lamp at the front wall at `front` of its strength, rising to its whole at the back
+  fall: f({ front: 0.4 }),
   // what the room's dark is: the fill the stage leaves where no lamp reaches
   ambient: 0.18,
 });

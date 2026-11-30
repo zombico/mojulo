@@ -67,7 +67,12 @@
   - The room is lit by those lamps and signs alone, warm and low with the neon as its one hot colour. The counter,
     back-bar, booths and tables are solid.
   - The bar's level uses the kit, not the city-night cube, which had laid its own tiles and dropped any kit's
-    fittings. Its taproom is a dive's, 13 × 10 m under a 4.2 m tin ceiling: a short bar, a handful of stools, one booth, two small tables, a jukebox and a dartboard. The brawl's laws ask a bigger, taller room for a melee and its launches, and say so as advice.
+    fittings. Its taproom is a dive's, 13 × 10 m under a 4.2 m tin ceiling: a short bar, a handful of stools, one booth, two small tables, a jukebox and a dartboard. The brawl's laws ask a bigger, taller room for a melee and its launches, and say so as advice. Its light
+    falls away toward the door (the style card's `fall`): each lamp dimmer the nearer the front wall it hangs, the bar and
+    its neon at the back the brightest; the street door's pane is night glass. Its pendants
+    light what they hang over (`pendant.pool`): hung just over the bar top, a table or the booth's table, tight and strong,
+    each laying a pool on that surface; the shade dark enamel kept out of the bake, its mouth burning seen from under it.
+    The bar top is laid in finer cells, so a pool has corners to land on.
 - The bar is drawn in the seventh generation's form render, as the citadel after it is: its surfaces material, lit by
   its own lamps and signs with each lamp's shadow, the neon and the jukebox burning past white, the people casting as
   they move. A room kit can name the era it is read in by default (`era/stage.js` a kit's `era`, `stageKitEraOf`, read
@@ -81,9 +86,19 @@
   its eye is tested against the world, past the furniture round the actors, and the eye drawn in short of the first wall,
   as a follow camera's is. Played in the bar, a wide on Lucien stood its camera outside the building, looking at its
   outer wall. Every page without scenes, or without walls, keeps every byte.
-- Lucien is the rail's hero where the creator names none: a man, his hair swept back, in the duelist's long coat in dark
-  colours. The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of it), not the
-  setting's tunics.
+- Lucien is the rail's hero where the creator names none, as the Fallen Angel worked example made him
+  (`fallen-angel.js` `LUCIEN`): a man on the realistic body, light-brown hair in a ponytail, a long pale coat open over
+  dark clothes, leather pauldrons, cavalier boots and gloves, under a moon-and-iron direction with a feather motif, and
+  a cocky swagger in his walk. The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of
+  it), not the setting's tunics.
+- A game can have its people speak as subtitles (`ui.talk: 'line'`, read by `playscape/ui/interface-look.js`, carried
+  to each level's play by `gameworld/levels.js`): the line alone over the picture, the speaker's name small above it,
+  on a soft dark backdrop that fades at its edges, with no window, no face and no legend (mana-ui's new `talk-line`
+  presenter, `lib/mana-ui/idioms-talk.js`, on its `scrim` region; `playscape/ui/talk-box.js` `talkSpec(look)`,
+  `scene/channels/mana-hud.js`). The box stays the default, its spec as it was. Fallen Angel's people speak this way:
+  the game is played up close, its scenes in the room.
+- A story moment can name who speaks in it (`story.js` a moment's `names: { <who>: 'name' }`, over the cast's own): the
+  hero's above all, whom the cast does not name. The bar's opening names Lucien, so his lines say so, not "Hero".
 - A fight laid in a room smaller than its kind asks (`gameworld/tasks.js`): a wave its layout had no ground for comes in
   by the room's doorways, each foe just inside one and the next a step along the wall, instead of standing outside the
   walls. A fight in a room big enough is laid as it was.

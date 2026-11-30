@@ -1753,7 +1753,9 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     const asks = sceneNeeds({ scenes: [...scenes, ...(play?.scenes ?? [])] }), from = carryFrom && (asks.items.length || asks.done.length) ? carryFrom : null;
     // (and how each acts a script: the cast's and the hero's `actor`, playscape/ui/scene-script.js; none said, none carried)
     const actors = storyActors(G);
-    play = { ...(play ?? {}), spots: [...(play?.spots ?? []), ...spots], scenes: [...(play?.scenes ?? []), ...scenes], ...(storyCarried(G) ? { carry: STORY_SLICE } : {}), ...(from ? { carryFrom: from } : {}), ...(actors ? { actors } : {}) };
+    play = { ...(play ?? {}), spots: [...(play?.spots ?? []), ...spots], scenes: [...(play?.scenes ?? []), ...scenes], ...(storyCarried(G) ? { carry: STORY_SLICE } : {}), ...(from ? { carryFrom: from } : {}), ...(actors ? { actors } : {}),
+      // (and how its people speak, the game's interface's `ui.talk`: the line over the picture; the box unsaid)
+      ...(G.ui?.talk && G.ui.talk !== 'box' ? { talk: G.ui.talk } : {}) };
   }
   // (the play's own scenes that read the store, a townsperson's pages, folk/pages.js: carried and read as the story's are)
   else if (play?.scenes?.length) {

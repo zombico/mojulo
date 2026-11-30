@@ -6,6 +6,10 @@
  *   talk-box   the box at the foot of the screen: the speaker's nameplate (the window's title: a heading, or a tab across
  *              its edge under a `breakout: tab` theme), a face's place beside the words when there is a face, the line
  *              as typed so far, ▼ once it is whole, the choices numbered with the one in hand marked, and the legend
+ *   talk-line  the line said over the picture, as a film's subtitles: no window and no face, the speaker's name small
+ *              over the words, both on a soft dark backdrop that fades out at its edges (the `scrim` region), ▼ once the
+ *              line is whole and the choices numbered under it; for a game played up close, where a box would stand
+ *              between the player and the room
  *
  * The state it reads: show, who, face (a face's name: its place is drawn only when given), text, more (the line is whole
  * and waits for a press), choices: [{ n, say, mark }] (mark: ▶ on the one in hand, ▷ on the others), legend: [{ action |
@@ -36,5 +40,17 @@ export const TALK_IDIOMS = {
       ], 'normal')] },
     ] },
     example: { show: { bind: 'speech.show' }, who: { bind: 'speech.who' }, face: { bind: 'speech.face' }, text: { bind: 'speech.text' }, more: { bind: 'speech.more' }, choices: { bind: 'speech.choices' }, legend: { bind: 'speech.legend' } },
+  },
+  'talk-line': {
+    kind: 'hud', about: 'someone speaks over the picture, as subtitles: their name small over the line typed on, on a soft dark backdrop with no window and no face, ▼ once it is whole, the answers numbered under it (bottom)',
+    reads: 'show, who, text, more, choices: [{ n, say, mark }]', emits: '—',
+    params: ['show', 'who', 'text', 'more', 'choices'],
+    node: { use: 'region', props: { at: 'bottom', variant: 'scrim' }, when: P('show'), children: [col([
+      txt(P('who'), 'label'),
+      txt(P('text')),
+      { use: 'each', props: { rows: P('choices'), row: row([txt(I('mark'), 'label'), txt(I('n'), 'label'), txt(I('say'))]) } },
+      { ...txt('▼', 'label'), when: P('more') },
+    ], 'tight')] },
+    example: { show: { bind: 'speech.show' }, who: { bind: 'speech.who' }, text: { bind: 'speech.text' }, more: { bind: 'speech.more' }, choices: { bind: 'speech.choices' } },
   },
 };

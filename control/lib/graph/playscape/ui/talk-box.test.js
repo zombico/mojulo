@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { manaUi } from '../../../mana-ui/index.js';
-import { talkSpec, talkState, TALK_GLYPHS, readSpeakers } from './talk-box.js';
+import { talkSpec, talkState, TALK_GLYPHS, readSpeakers, readTalkLook } from './talk-box.js';
 import { faceFrame, buildTalkFace, FACE_FOV } from '../../scene/channels/talk-face.js';
 import { buildSceneRunner } from './scene-runner.js';
 import { manaHudScript } from '../../scene/channels/mana-hud.js';
@@ -101,5 +101,26 @@ describe('the talk box: the scene runner said through mana-ui', () => {
     expect(faced).toContain('window.__mojTalkFace = function');
     expect(faced).toContain('const SPK = {"hero":{"portrait":"none"}}');
     expect(() => new Function('THREE', 'renderer', 'scene', faced)).not.toThrow();
+  });
+
+  it('a game whose people speak as a line over the picture (ui.talk: line): the words and the name on a soft backdrop, no window, no face, no legend', () => {
+    const R = buildSceneRunner(), S = R.create([line]);
+    R.hear(S, ['scene:gate']); R.step(S, 0, {}); R.step(S, 5, {});
+    const rt = manaUi.runtime(talkSpec('line'), { read: (p) => manaUi.readPath({ talk: talkState(R.view(S), { face: true }) }, p), act: () => {} });
+    rt.glyphs(TALK_GLYPHS);
+    const html = rt.view();
+    expect(() => manaUi.readSpec(talkSpec('line'))).not.toThrow();
+    expect(html).toContain('The road is shut.');
+    expect(html).toContain('Mayor');
+    expect(html).toContain('data-variant="scrim"');
+    for (const no of ['mana-window', 'mana-portrait', 'mana-legend']) expect(html).not.toContain(no);
+    // (the box is the default, its spec as it was; any other word is refused, teaching)
+    expect(talkSpec('box')).toEqual(talkSpec());
+    expect(() => readTalkLook('bubble')).toThrow(/ui\.talk is 'box' or 'line'/);
+    // (the host runs it, and draws no face whatever the sheet says)
+    const hud = { spec: { hud: { use: 'hud', children: [] } } };
+    const lined = manaHudScript(hud, { talk: { look: 'line' } });
+    expect(lined).toContain('"talk-line"');
+    expect(lined).not.toContain('window.__mojTalkFace');
   });
 });

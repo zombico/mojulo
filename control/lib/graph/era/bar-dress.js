@@ -40,16 +40,29 @@ function runsOf(r, s, pad) {
   return { F, runs: out };
 }
 
-/** A pendant hung from the ceiling at (x, y): its faces into `out`, its light → { at, n, color, intensity, radius, fixture } */
-function pendant(out, x, y, h, D) {
-  const Pd = D.pendant, z = Math.min(h - Pd.drop, Pd.hang ?? Infinity);
+/** A pendant hung from the ceiling at (x, y): its faces into `out`, its light → { at, n, color, intensity, radius, fixture }.
+ *  Over a surface `top` high (the bar, a table) it is a POOL light (`pool`): hung `over` it, tight and strong, so what it
+ *  hangs over is lit and the floor round it kept dark; with none, hung `drop` under the ceiling, as a room's one lamp. */
+function pendant(out, x, y, h, D, top, pools = null) {
+  const Pd = D.pendant, pool = top !== undefined && Pd.pool ? Pd.pool : null;
+  // (and its POOL on what it hangs over: a light baked just above that surface, unshadowed, as a nave's shafts lay
+  // theirs, so the bar top or the table under the shade is the brightest thing round it)
+  if (pool && pools && pool.lay) pools.push({ at: P([x, y, top + pool.lay.lift]), n: [0, 0, 1], color: Pd.color, intensity: pool.lay.intensity, radius: pool.lay.radius, fixture: 'pool' });
+  const z = pool ? Math.min(top + pool.over, h - 0.4) : Math.min(h - Pd.drop, Pd.hang ?? Infinity);
   box(out, [x - 0.006, y - 0.006, z + Pd.shade.h], [x + 0.006, y + 0.006, h], plain([0.06, 0.06, 0.06], 'stage:fixture'), 1, ['+z']);
-  const shadeS = plain(hexRgb(Pd.shadeFill), 'stage:fixture');
-  lathed(out, [x, y], z, [[Pd.shade.r, 0], [Pd.shade.r * 0.35, Pd.shade.h * 0.8], [0.03, Pd.shade.h]], 12, shadeS);
-  // (the bulb, hung in the shade's mouth: seen from under it)
+  // (the shade dark enamel, its own colour: kept out of the bake, whose light its own bulb would flood it with)
+  const shade = []; lathed(shade, [x, y], z, [[Pd.shade.r, 0], [Pd.shade.r * 0.35, Pd.shade.h * 0.8], [0.03, Pd.shade.h]], 12, plain(hexRgb(Pd.shadeFill), 'stage:fixture'));
+  out.push(...glowing(shade, Pd.shadeFill, 0, 'stage:fixture'));
+  // (the bulb, hung in the shade's mouth, and the mouth itself burning: what is seen of a lit pendant from under it)
   const bulb = []; lathed(bulb, [x, y], z, [[0.001, 0.02], [0.045, 0.05], [0.04, 0.1], [0.001, 0.12]], 8, plain([1, 1, 1], 'stage:fixture'));
   out.push(...glowing(bulb, Pd.bulb, 4, 'stage:fixture'));
-  return { at: P([x, y, z - 0.05]), n: [0, 0, -1], color: Pd.color, intensity: Pd.intensity, radius: Pd.radius, fixture: 'pendant' };
+  const mouth = [], m = Pd.shade.r * 0.94, zm = z + 0.012;
+  for (let k = 0; k < 12; k++) {
+    const a0 = (k * Math.PI) / 6, a1 = ((k + 1) * Math.PI) / 6;
+    mouth.push({ corners: [[x, y, zm], [x + m * Math.cos(a1), y + m * Math.sin(a1), zm], [x + m * Math.cos(a0), y + m * Math.sin(a0), zm]].map(P), normal: [0, 0, -1], outNormal: [0, 0, -1] });
+  }
+  out.push(...glowing(mouth, Pd.bulb, Pd.mouth ?? 1.6, 'stage:fixture'));
+  return { at: P([x, y, z - 0.05]), n: [0, 0, -1], color: Pd.color, intensity: pool ? pool.intensity : Pd.intensity, radius: pool ? pool.radius : Pd.radius, fixture: 'pendant' };
 }
 
 /** A bottle of its kind standing at (x, y, z): its body to its shoulder, the shoulder, a neck, a lip. */
@@ -226,7 +239,7 @@ function streetDoor(out, r, x, D, wood, front) {
   box(out, [x - w, y, 0], [x + w, y + 0.035, S.h * 0.5], front, 0.5);
   box(out, [x - w, y, S.h * 0.5], [x + w, y + 0.035, S.h], wood, 0.5, ['-y']);
   const g = 0.12, z0 = S.h * 0.55, z1 = S.h - 0.12, n = [0, 1, 0];
-  out.push({ corners: [[x - w + g, y + 0.04, z0], [x + w - g, y + 0.04, z0], [x + w - g, y + 0.04, z1], [x - w + g, y + 0.04, z1]].map(P), normal: n, outNormal: n, fill: S.pane, emissive: hexRgb(S.pane), emissiveStrength: 0.35, group: 'stage:glass' });
+  out.push({ corners: [[x - w + g, y + 0.04, z0], [x + w - g, y + 0.04, z0], [x + w - g, y + 0.04, z1], [x - w + g, y + 0.04, z1]].map(P), normal: n, outNormal: n, fill: S.pane, emissive: hexRgb(S.pane), emissiveStrength: 0.2, group: 'stage:glass' });
   box(out, [x + w - 0.16, y + 0.035, 1.0], [x + w - 0.1, y + 0.09, 1.12], plain(hexRgb(D.counter.brass), 'stage:brass'), 1);
 }
 // the sconces round the side and front walls, at even steps along each free run (the booths' and the signs' places kept)
@@ -250,7 +263,7 @@ function sconces(out, r, D, h) {
 }
 
 export function barDress(plan, geom) {
-  const D = plan.kit.dress, faces = [], lights = [], anchors = [];
+  const D = plan.kit.dress, faces = [], lights = [], pools = [], anchors = [];
   // (what is SOLID, stageColliders: the counter, the back-bar, each booth, each table; the stools and chairs are walked round)
   const solid = (id, kind, room, min, max) => anchors.push({ id, kind, room, at: P([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, 0]), solid: true, box: { min: P(min), max: P(max) } });
   const wood = tex('bar:top', 1.2, [1, 1, 1], 'stage:wood'), dark = plain([0.12, 0.07, 0.05], 'stage:wood'), front = tex('bar:wainscot', 1.05, [1, 1, 1], 'stage:wood');
@@ -273,8 +286,9 @@ export function barDress(plan, geom) {
   { let at = x0; for (const [g0, g1] of gaps) { if (g0 > at + 0.8) pieces.push([at, Math.min(g0, x1)]); at = Math.max(at, g1); } if (x1 > at + 0.8) pieces.push([at, x1]); }
   const yR = yF - Cn.rail.out;
   pieces.forEach(([c0, c1], ci) => {
-    box(faces, [c0, yF, 0], [c1, yB, Cn.h - Cn.top], front, 0.5, ['-z', '+z']);
-    box(faces, [c0 - Cn.over, yF - Cn.over, Cn.h - Cn.top], [c1 + Cn.over, yB + 0.03, Cn.h], wood, 0.5);
+    // (in cells a pendant's pool has corners to land on: the light is laid at the corners)
+    box(faces, [c0, yF, 0], [c1, yB, Cn.h - Cn.top], front, 0.3, ['-z', '+z']);
+    box(faces, [c0 - Cn.over, yF - Cn.over, Cn.h - Cn.top], [c1 + Cn.over, yB + 0.03, Cn.h], wood, 0.2);
     solid(ci ? `bar-counter-${ci + 1}` : 'bar-counter', 'set-piece', r.id, [c0 - Cn.over, yF - Cn.over, 0], [c1 + Cn.over, yB, Cn.h]);
     tubeAB(faces, [c0 + 0.1, yR, Cn.rail.z], [c1 - 0.1, yR, Cn.rail.z], Cn.rail.r, 8, brass);
     for (let x = c0 + 0.3; x < c1 - 0.1; x += Cn.rail.every) box(faces, [x - 0.015, yR, Cn.rail.z - 0.015], [x + 0.015, yF, Cn.rail.z + 0.015], brass, 1);
@@ -315,7 +329,7 @@ export function barDress(plan, geom) {
   lights.push(...sconces(faces, r, D, h));
   // ── stools down the counter's front, pendants over the counter ──
   for (let x = x0 + 0.45; x < x1 - 0.2; x += D.stool.every) if (onCounter(x)) stool(faces, x, yF - 0.42, D);
-  for (let x = x0 + D.pendant.along / 2; x < x1; x += D.pendant.along) if (onCounter(x)) lights.push(pendant(faces, x, (yF + yB) / 2, h, D));
+  for (let x = x0 + D.pendant.along / 2; x < x1; x += D.pendant.along) if (onCounter(x)) lights.push(pendant(faces, x, (yF + yB) / 2, h, D, Cn.h, pools));
   // ── booths along the front wall, either side of the way in; tables in the middle, clear of the walk to the bar ──
   // (the street door: the front wall's opening where it has one, else the bar's own drawn at its middle, closed behind
   // whoever came in by it)
@@ -327,7 +341,7 @@ export function barDress(plan, geom) {
   // (`n` booths, in the corners from the left; the jukebox in the next free corner)
   const corners = front0.runs.filter(([a, b]) => b - a >= need).map(([a, b]) => (a < 0.01 ? a + need / 2 : b - need / 2));
   for (const u of corners.slice(0, D.booth.n ?? corners.length)) boothAt.push(booth(faces, r, '-y', u, D, wood, dark, leather));
-  boothAt.forEach((B0, k) => { solid(`booth-${k + 1}`, 'prop', r.id, B0.box.min, B0.box.max); lights.push(pendant(faces, B0.at[0], B0.at[1], h, D)); });
+  boothAt.forEach((B0, k) => { solid(`booth-${k + 1}`, 'prop', r.id, B0.box.min, B0.box.max); lights.push(pendant(faces, B0.at[0], B0.at[1], h, D, D.booth.table.h, pools)); });
   const jr = front0.runs[front0.runs.length - 1];
   if (D.jukebox && corners.length > boothAt.length && jr) {
     const J = jukebox(faces, r.x0 + jr[1] - D.jukebox.w / 2 - 0.15, r.y0 + W0 + D.jukebox.d / 2 + 0.02, D);
@@ -350,8 +364,15 @@ export function barDress(plan, geom) {
     if (y === undefined) continue;
     roundTable(faces, x, y, D, wood, dark);
     solid(`table-${++k}`, 'prop', r.id, [x - D.table.r, y - D.table.r, 0], [x + D.table.r, y + D.table.r, D.table.h]);
-    lights.push(pendant(faces, x, y, h, D));
+    lights.push(pendant(faces, x, y, h, D, D.table.h, pools));
   }
-  return dressOf(faces, lights, { anchors, bar: { x0, x1, front: yF, back: yB, lane: [yB, yC] } });
+  // (the light FALLS toward the door: each lamp in the bar room dimmed by how near the front wall it hangs, to `fall.front`
+  // of its strength there; the bar and its neon at the back keep theirs)
+  const fall = (L) => {
+    if (!D.fall || !(L.at[0] > r.x0 && L.at[0] < r.x1 && L.at[1] > r.y0 && L.at[1] < r.y1)) return L;
+    const t = Math.min(1, Math.max(0, (L.at[1] - r.y0) / (r.y1 - r.y0)));
+    return { ...L, intensity: L.intensity * (D.fall.front + (1 - D.fall.front) * t) };
+  };
+  return dressOf(faces, lights.map(fall), { anchors, pools: pools.map(fall), bar: { x0, x1, front: yF, back: yB, lane: [yB, yC] } });
 }
 const dressOf = (faces, lights, extra = {}) => ({ faces, blends: () => [], after: [], pools: [], cut: () => false, shadowSkip: () => false, clouds: null, jets: [], things: [], lights, ...extra });
