@@ -137,3 +137,8 @@
   night does (a night cube, its moon the key): in a sea pen the lamps' sodium from overhead, on a deck at sea the moon's;
   a faint rim (0.12), a dark suit lifted three times at most. By day, the room's light as it was. (Seen on the way: a
   night cube asked for an hour solves no key, NaN; the night cube here is lit by its moon, no hour asked.)
+- **The target's highlight quieter in a stealth level** (infiltration-level.js): the rim round the guard the aim is on
+  is an additive shell (a wash over the whole body and a bright edge), drawn in the world's warm near-white, so the one
+  targeted lit up as if picked out. A stealth level's guards now ask for it dimmer: at night in the night's own light
+  (the lamps' sodium in a sea pen, the moon's on a deck) at a third of its strength, by day the world's at 0.6. The
+  page draws it as before; every other game's guards as they were.

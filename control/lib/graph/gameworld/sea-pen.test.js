@@ -103,4 +103,12 @@ describe('the sea pen', () => {
     const D = infiltrationCast({ id: 's', feel: 'steel-serpents' }, readInfiltration({ ...v, night: undefined }));
     expect(D.castLight).toEqual({ cube: { from: 'theatre-grey' } });
   });
+  it('marks the guard the aim is on quietly: the target highlight in the night light, a third as strong', () => {
+    const v = { ground: { pen: { ship: 'supply ship' } }, night: true, start: [-15, -38], tasks: [{ reach: [-15, 46], r: 4 }], backup: { count: 1, from: [-15, 50] },
+      guards: [{ id: 'g', kind: 'post', at: [-15, 0], facing: [-15, 10] }] };
+    const C = infiltrationCast({ id: 's', feel: 'steel-serpents' }, readInfiltration(v));
+    for (const id of ['g', 'backup-1']) { const r = C.entities.find((e) => e.id === id).body.targetRim; expect(Math.max(...r)).toBeLessThanOrEqual(0.35); expect(r[0]).toBeGreaterThan(r[2]); }
+    const D = infiltrationCast({ id: 's', feel: 'steel-serpents' }, readInfiltration({ ...v, night: undefined }));
+    expect(Math.max(...D.entities.find((e) => e.id === 'g').body.targetRim)).toBeLessThanOrEqual(0.6);
+  });
 });

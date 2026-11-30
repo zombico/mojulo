@@ -183,6 +183,16 @@ function castLightOf(P, room) {
   return { cube: { from: 'city-night', light: { reference: 'city-night', moon: { color, elevation: NIGHT_CAST.elevation, azimuth: NIGHT_CAST.azimuth, gain: NIGHT_CAST.gain }, rim: { ...NIGHT_CAST.rim } } } };
 }
 
+// THE TARGET'S HIGHLIGHT (gameworld/foes.js targetRimOf, drawn additive: channels/controllable/index.js the TARGET
+// RIM): a stealth level's quieter than a fight's, so the guard the aim is on is marked, never lit up
+const TARGET_RIM = Object.freeze({ night: 0.35, day: 0.6 });
+function targetRimIn(P, rim) {
+  if (!Array.isArray(rim)) return null;
+  const k = P.night ? TARGET_RIM.night : TARGET_RIM.day;
+  const c = P.night ? [1, 3, 5].map((i) => parseInt((P.pen ? SEA_PEN.light.color : NIGHT_CAST.moon).slice(i, i + 2), 16) / 255) : rim;
+  return c.map((v) => Math.round(v * k * 1000) / 1000);
+}
+
 /** The cast: the yard's operative at the level's start, each guard the yard's guard on its own round, the backup
  *  asleep where it comes from (see the header). */
 export function infiltrationCast(G, P, { refs = {}, stunt = false } = {}) {
@@ -212,6 +222,10 @@ export function infiltrationCast(G, P, { refs = {}, stunt = false } = {}) {
   });
   const backup = backupIds.map((id) => ({ ...guard0, id, ...wearing(P.backup?.wears), dormant: true, transform: { pos: from.slice(), heading: -Math.PI / 2 }, rule: { ...guard0.rule, alarm } }));
   // (the guards' figure is the yard's guard's, one figure every guard shares; the yard's targets left out)
+  // (the TARGET's highlight, the page's rim round the guard the aim is on: an additive shell, so a dimmer colour is a
+  // quieter wash and a thinner edge; at night in the night's own light at a third, by day the world's at 0.6)
+  const tr = targetRimIn(P, guard0.body.targetRim);
+  if (tr) for (const e of [...guards, ...backup]) e.body = { ...e.body, targetRim: tr };
   // (a weapon in a worn guard's hands drawn on its own figure: a loadout's slot names the figure that holds it, so drawn
   // on the yard guard's it would put the yard guard back)
   for (const e of [...guards, ...backup]) if (e.body.figure !== guard0.body.figure && Array.isArray(e.rule.loadout)) e.rule = { ...e.rule, loadout: e.rule.loadout.map((x) => (x && x.figure === guard0.body.figure ? { ...x, figure: e.body.figure } : x)) };
