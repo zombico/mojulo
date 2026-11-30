@@ -45,7 +45,8 @@ export function siteOf(P) {
     ...(Y.towers ? { towers: Y.towers.map((t) => ({ ...t, at: plan(t.at) })) } : {}),
   };
   // (the other buildings, each seated where the door's frame puts it, facing as that frame turns its word)
-  const others = S.buildings.slice(1).map(({ facing: f, at: p, ...b }) => { const w = world(p); return { ...b, at: { x: w[0], y: w[1], facing: faceOf(f), floor } }; });
+  // (one with no place of its own is seated by the builder beside the trail, where the land takes it)
+  const others = S.buildings.slice(1).map(({ facing: f, at: p, ...b }) => { if (!p) return b; const w = world(p); return { ...b, at: { x: w[0], y: w[1], facing: faceOf(f), floor } }; });
   const recipe = {
     kind: 'geocube', cube: { from: S.cube ?? SITE.cube, era: 'gen-7', ...(S.light ? { light: S.light } : {}) }, show: 'path', trail: { ground: { room: SITE.room, ...(S.ground ?? {}) } },
     hour: S.hour ?? SITE.hour, ...(S.weather ? { weather: S.weather } : {}), ...(S.clouds ? { clouds: S.clouds } : {}), ...(S.wet ? { wet: S.wet } : {}), shadows: { actors: true, hour: true }, solid: true,

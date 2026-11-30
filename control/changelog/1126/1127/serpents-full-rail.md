@@ -212,3 +212,9 @@
   tenths of their spread, growing to over a third of their landing's scale at half the light; they read as painted rings
   on every wet page. A ring is now a thin line (a tenth of its spread), spreads to a fifth, at under a third of the light:
   a drop's ripple. Every page that rains (the live weather's `rings`; a downpour's crowns share the line).
+- **The cliff yard's barracks and motor shed** (the prologue's level; infiltration-site.js): two more buildings from their
+  programs on the site, each on its own apron beside the yard, its front to it: the barracks single-storey on an I plan
+  (22.5 by 18.5 m), the motor shed a workshop in the utility construction. A site's other building may be left unplaced
+  for the builder to seat beside the trail. The yard's chain-link taken down: the compound is closed by its cliffs and
+  its buildings. Found laying them: the trail's own ground and the main apron take no building, so a place is read off
+  the land first (the old rail's `groundOf`).

@@ -931,7 +931,7 @@
                 },
                 "yard": {
                   "depth": 50,
-                  "fence": true,
+                  "fence": false,
                   "stacks": [
                     {
                       "at": [
@@ -1055,6 +1055,33 @@
                     }
                   ]
                 }
+              },
+              {
+                "use": "barracks",
+                "look": {
+                  "construction": "military",
+                  "palette": "military"
+                },
+                "storeys": 1,
+                "wings": "I",
+                "bays": 1,
+                "at": [
+                  48,
+                  -25
+                ],
+                "facing": "-x"
+              },
+              {
+                "use": "workshop",
+                "look": {
+                  "construction": "utility",
+                  "palette": "utility"
+                },
+                "at": [
+                  48,
+                  -47
+                ],
+                "facing": "-x"
               }
             ],
             "parked": [
@@ -1173,12 +1200,12 @@
             "id": "barracks-patrol",
             "kind": "patrol",
             "at": [
-              18,
-              -26
+              34,
+              -40
             ],
             "to": [
-              18,
-              -8
+              34,
+              -10
             ],
             "wears": "rifleman",
             "look": {
