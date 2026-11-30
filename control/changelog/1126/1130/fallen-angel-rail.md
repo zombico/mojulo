@@ -97,7 +97,9 @@
   (`fallen-angel.js` `LUCIEN`): a man on the realistic body, light-brown hair in a ponytail, a long pale coat open over
   dark clothes, leather pauldrons, cavalier boots and gloves, under a moon-and-iron direction with a feather motif, and
   a cocky swagger in his walk. His coat is cut without the example's epaulettes, stocking and storm flap: on an open
-  coat over the pauldrons they tore its front into shards at the chest and the collar, plain in the bar's close shots. The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of
+  coat over the pauldrons they tore its front into shards at the chest and the collar, plain in the bar's close shots.
+  His face is evened: its features drawn toward the mean and aimed (a heart's chin, sculpted cheeks, a fine nose, an
+  oval outline), at twenty-seven, and his skin clear (little mottle or flush, no sheen, no moles, shaved clean). The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of
   it), not the setting's tunics.
 - A game can have its people speak as subtitles (`ui.talk: 'line'`, read by `playscape/ui/interface-look.js`, carried
   to each level's play by `gameworld/levels.js`): the line alone over the picture, the speaker's name small above it,

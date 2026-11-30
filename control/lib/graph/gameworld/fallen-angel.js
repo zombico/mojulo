@@ -81,7 +81,12 @@ export const LUCIEN = f(JSON.parse(JSON.stringify({
       pieces: [{ kind: 'pauldron', plain: true, pair: true, size: 0.7, colour: 'leather' }],
       intent: { palette: { base: '#d9d0bf', secondary: '#2a2a30', trim: '#9aa0a6', accent: '#8c2a30', leather: '#2b1d16' }, symmetry: 'symmetric' },
     },
-    head: { face: { seed: 1, ethnicity: 'western' }, skin: { beard: 0, hairColour: '#8b6a48' } },
+    // (his face even: its features toward the mean and aimed (a heart's chin, sculpted cheeks, a fine nose, an oval), a
+    // man of twenty-seven; his skin clear: little mottle or flush, no sheen, no moles, shaved clean)
+    head: {
+      face: { seed: 1, ethnicity: 'western', beauty: 0.9, age: 27, want: { chin: 'heart', cheeks: 'sculpted', nose: 'fine', outline: 'oval' } },
+      skin: { beard: 0, stubble: 0, hairColour: '#8b6a48', age: 0.12, zones: 0.55, flush: 0.6, oil: 0.25, marks: [] },
+    },
   },
   motion: { vibe: ['cocky', 'swagger', 'spirited', 'loose'] },
 })));
