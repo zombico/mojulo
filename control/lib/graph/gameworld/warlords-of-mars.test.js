@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { warlordsOfMarsStart, warlordsOperationsStart, OPERATIONS, WARLORDS_OF_MARS } from './warlords-of-mars.js';
 import { TERRAFORMERS_LEVELS, TERRAFORMERS_FRONT } from './terraformers.js';
 import { defaultFlow } from '../game/flow.js';
+import { FRAME_TRACKS } from './frame-score.js';
 import { readOperation, operationMechanics, OPERATION } from './frame-goal.js';
 import { readGameworld } from './world.js';
 import { runSteps } from './runner.js';
@@ -175,5 +176,14 @@ describe('Warlords of Mars', () => {
     expect(F.steps.title.on.play).toBe('$first');
     expect(F.steps.title.on.levels).toBe('levels');                               // (a chapter picked alone)
     expect(F.steps.result.on.next).toBe('$next');
+  });
+
+  it('its screens play the hangar: a run mints the frames\' Bay Nine as the game\'s menu music; its levels their own loops', () => {
+    const W = warlordsOfMarsStart({}).world, steps = runSteps({ id: 'wom', ...W }, { ref: 'wom' });
+    const cue = steps.find((s) => s.key === 'cue-menu');
+    expect(cue.order.composition.parts).toEqual(FRAME_TRACKS.hangar.parts);
+    // (the game names it: its screens' score)
+    expect(JSON.stringify(steps.find((s) => s.key === 'game').order)).toContain(`"menu":"${cue.ref}"`);
+    expect(W.levels.escort.goal.operation.score).toEqual({ explore: 'basalt', combat: 'overdrive' });
   });
 });

@@ -147,6 +147,8 @@ const ESCORT = {
   opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 2', name: 'The Escort' } },
   airspace: { map: { form: 'crag', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', briefing: true } },
   goal: { operation: {
+    // (its own pair of the field's loops: Basalt in the quiet, Overdrive in the fight, frame-score.js)
+    score: { explore: 'basalt', combat: 'overdrive' },
     groups: [
       { id: 'wave1', kind: 'gnat', count: 6, at: [0.0, 0.85], spread: 120, target: CANDLES },
       { id: 'kites', kind: 'kite', count: 2, at: [0.45, 0.8], spread: 60, target: CANDLES },

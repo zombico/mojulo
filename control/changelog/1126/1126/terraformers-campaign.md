@@ -35,3 +35,9 @@
   chapter's card as it begins (`game-screens.js` `__mojChapterCard`, `game.js`), its opening being the shell's.
 - A display entering letter by letter keeps each word whole (`mana-ui/kernel.js`, `css.js` `.mana-word`): a title
   that wraps breaks between its words, never inside one.
+- The frames' score gains four tracks (`gameworld/frame-score.js` FRAME_TRACKS): Basalt and Overdrive, the field's
+  second pair (Regolith's and Hardpoint's siblings), the Holo Table for the briefing and Bay Nine for the hangar. An
+  operation names its loops (`score: { explore?, combat? }`, frame-goal.js), the Escort Basalt and Overdrive; a frame
+  level with a briefing carries the Holo Table as a piece, played while its table is up and given back at the launch
+  (`briefing-page.js`, the page's music by name, `scene/channels/audio.js`); a frame game's screens play Bay Nine
+  (`runner.js`, its menu cue minted from the composition, `design-game.js`).
