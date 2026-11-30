@@ -90,7 +90,9 @@ export const EBON_LEVELS = f({
   'fallen-keep': f({ says: 'a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury',
     words: ['keep', 'castle', 'fortress', 'stronghold', 'hold', 'lord'], use: 'keep', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'ashen',
     // (action-levels.js's keep: the solar over the armoury and the treasury over the gatehouse, a storey up)
-    rooms: { gatehouse: { w: 24, d: 24, h: 9 }, hall: { w: 22, d: 20, h: 16 }, chapel: { drop: true }, armoury: { w: 16, d: 22, h: 9 }, stair: { w: 8, d: 16 }, solar: { h: 7 }, treasury: { h: 8 } },
+    // (the treasury the gatehouse's twin a storey up, its footprint the gatehouse's: long, and vaulted high, the duel's
+    // hall at a Praetor's scale, about 24 by 34 metres under a 14-metre vault; the arena vertical slice, 1130)
+    rooms: { gatehouse: { w: 24, d: 34, h: 9 }, hall: { w: 22, d: 20, h: 16 }, chapel: { drop: true }, armoury: { w: 16, d: 22, h: 9 }, stair: { w: 8, d: 16 }, solar: { h: 7 }, treasury: { h: 14 } },
     tasks: [['gatehouse', 'duel'], ['hall', 'melee'], ['armoury', 'gallery'], ['solar', 'rest'], ['treasury', 'boss']] }),
 });
 export const EBON_LEVEL_IDS = f(Object.keys(EBON_LEVELS));

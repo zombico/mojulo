@@ -86,6 +86,24 @@ describe('variety: height and atmosphere', () => {
     expect(emitThreeWorld({ ...plain, inline: true })).not.toContain('motes: dust hanging in the air');
     expect(() => planStage({ ...CRYPT, atmosphere: { dust: 4 } })).toThrow(/atmosphere.dust/);
   });
+  it('a plot room\'s great window: large on its far wall, its light the room\'s backdrop, its shaft through the air to the floor; absent, the moonlit slit and no shaft', () => {
+    const room = CRYPT.rooms.at(-1).id, base = { ...CRYPT, plot: { [room]: { cold: 1 } } };
+    const W = { ...CRYPT, plot: { [room]: { window: { w: 3, h: 4, strength: 2, color: '#dfe6ef' } } } };
+    const slit = assembleStageScene(base), great = assembleStageScene(W);
+    const win = (X) => X.faces.filter((f) => f.group === 'stage:window');
+    // (its width along the wall: the great window's, not the slit's)
+    const span = (X) => { const c = win(X).flatMap((f) => f.corners); return Math.max(...[0, 1].map((k) => Math.max(...c.map((p) => p[k])) - Math.min(...c.map((p) => p[k])))); };
+    expect(span(great)).toBeGreaterThan(span(slit) * 3);
+    expect(slit.shafts).toBeUndefined();
+    expect(great.shafts).toHaveLength(1);
+    const [S] = great.shafts;
+    // (from the opening down to the floor, the upper corners landing farther in)
+    expect(S.a.every((p) => p[2] > 0.5)).toBe(true);
+    expect(S.b.every((p) => p[2] < 0.1)).toBe(true);
+    expect(emitThreeWorld({ ...great, inline: true })).toContain("shafts: a great window's light through the air");
+    expect(emitThreeWorld({ ...slit, inline: true })).not.toContain('shafts: a great window');
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { window: { w: 30, h: 4 } } } })).toThrow(/window is/);
+  });
   it('a fire source takes a pace: its puff slows with it', () => {
     const F = resolveFire({ sources: [{ kind: 'torch', at: [0, 0, 0], pace: 0.4 }] });
     expect(F.sources[0].pace).toBe(0.4);

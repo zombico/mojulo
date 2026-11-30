@@ -1275,10 +1275,16 @@ function nearestWallNormal(plan, [x, y]) {
 /** Resolve the recipe's lights: 'auto' seats a torch on the kit's seats; an array is taken as authored. */
 export const PLOT_KEYS = { torches: [0, 12, true], fill: [0, 3], key: [0, 6], lead: [0, 4], vary: [0, 1], cold: [0, 4] };
 function readPlot(v) {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('stage: plot is { <room id>: { torches?, fill?, key?, lead?, vary?, cold? } }');
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('stage: plot is { <room id>: { torches?, fill?, key?, lead?, vary?, cold?, window? } }');
   for (const [id, R] of Object.entries(v)) {
     if (!R || typeof R !== 'object' || Array.isArray(R)) throw new Error(`stage: plot.${id} is { torches?, fill?, key?, lead?, vary?, cold? }`);
     for (const [k, x] of Object.entries(R)) {
+      // (a GREAT WINDOW, `window`: the far wall's window made large, its light the room's backdrop: plotWindows)
+      if (k === 'window') {
+        const W = x, num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
+        if (!W || typeof W !== 'object' || Array.isArray(W) || !num(W.w, 0.5, 8) || !num(W.h, 1, 16) || (W.strength !== undefined && !num(W.strength, 0, 6)) || (W.color !== undefined && !(typeof W.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(W.color))) || Object.keys(W).some((q) => !['w', 'h', 'strength', 'color'].includes(q))) throw new Error(`stage: plot.${id}.window is { w: 0.5–8, h: 1–16 (metres), strength?: 0–6, color?: '#rrggbb' }: a great window on its far wall, the room's backdrop`);
+        continue;
+      }
       const L = PLOT_KEYS[k];
       if (!L) throw new Error(`stage: plot.${id}.${k} is not a setting (torches: how many wall torches it keeps; fill: what each gives; key: the gain on what hangs over its floor; lead: its way on lit; vary: how far its flames differ; cold: a moonlit window high on its far wall)`);
       if (!(typeof x === 'number' && x >= L[0] && x <= L[1] && (!L[2] || Number.isInteger(x)))) throw new Error(`stage: plot.${id}.${k} is ${L[2] ? 'a whole number' : 'a number'} from ${L[0]} to ${L[1]}`);
@@ -1352,24 +1358,37 @@ function plotLit(plan, lights) {
 const PLOT_EMBER = '#ff5a1e', PLOT_BRIGHT = '#ffc46a', PLOT_MOON = '#8ea9ef';
 const mixHex = (a, b, t) => rgbHex(hexRgb(a).map((v, k) => v + (hexRgb(b)[k] - v) * t));
 /** A plot's moonlit windows (`cold`): a lancet high on the wall facing each such room's way in (its far wall), its slit
- *  aglow and its cold light falling into the room. → [{ faces, light }] */
+ *  aglow and its cold light falling into the room; a great window (`window`) the same, large, and its shaft.
+ *  → [{ faces, light, shaft? }] */
 export function plotWindows(plan) {
   if (!plan.plot) return [];
   const out = [], t = plan.kit.torch;
   for (const [id, R] of Object.entries(plan.plot)) {
-    if (!R.cold) continue;
+    if (!R.cold && !R.window) continue;
     const r = plan.rooms.find((q) => q.id === id), inn = plan.links.find((L) => L.to === id);
     // (the far wall: the one facing the way in; a room with no way in, the one facing its way on)
     const away = inn ? inn.wall : (() => { const L = plan.links.find((k) => k.from === id); return L ? { '+x': '-x', '-x': '+x', '+y': '-y', '-y': '+y' }[L.wall] : '+y'; })();
     const N = { '+x': [-1, 0, 0], '-x': [1, 0, 0], '+y': [0, -1, 0], '-y': [0, 1, 0] }[away], along = away === '+y' || away === '-y';
     const wallAt = { '+x': r.x1, '-x': r.x0, '+y': r.y1, '-y': r.y0 }[away], mid = along ? (r.x0 + r.x1) / 2 : (r.y0 + r.y1) / 2;
-    const h = 2.6, w = 0.7, z1 = Math.min(r.h - 1.2, (r.z0 ?? 0) + r.h * 0.78), z0 = z1 - h, f = wallAt + (along ? N[1] : N[0]) * 0.02;
+    // (a great window, `window`: its own size, from a little over the floor up toward the vault, its light the room's
+    // backdrop at its strength and colour; else the moonlit lancet high on the wall)
+    const GW = R.window || null, base = r.z0 ?? 0;
+    const h = GW ? Math.min(GW.h, r.h - 2) : 2.6, w = GW ? GW.w : 0.7;
+    const z1 = GW ? Math.min(base + r.h - 1, base + 1.6 + h) : Math.min(r.h - 1.2, base + r.h * 0.78), z0 = z1 - h, f = wallAt + (along ? N[1] : N[0]) * 0.02;
+    const col = GW && GW.color ? GW.color : PLOT_MOON, power = GW ? (GW.strength ?? 2) * (R.cold || 1) : R.cold;
     const q = (u, z) => (along ? [u, f, z] : [f, u, z]);
     // the slit: a lancet, its head a point
     const corners = [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - w * 0.6), q(mid, z1), q(mid - w / 2, z1 - w * 0.6)].map(P);
-    const faces = [{ corners, normal: N, outNormal: N, fill: '#cfdcff', group: 'stage:window', emissive: hexRgb(PLOT_MOON), emissiveStrength: 2.2, glow: `0 0 12px 4px ${PLOT_MOON}` }];
-    const at = q(mid, (z0 + z1) / 2).map((v, k) => v + N[k] * 1.2);
-    out.push({ faces, light: { at: P(at), n: N, color: PLOT_MOON, intensity: r5(t.intensity * R.cold), radius: r5(Math.max(t.radius, ((z0 + z1) / 2) * 1.5)), fixture: 'window', room: id } });
+    const faces = [{ corners, normal: N, outNormal: N, fill: GW ? mixHex(col, '#ffffff', 0.55) : '#cfdcff', group: 'stage:window', emissive: hexRgb(col), emissiveStrength: 2.2, glow: `0 0 12px 4px ${col}` }];
+    const at = q(mid, (z0 + z1) / 2).map((v, k) => v + N[k] * (GW ? 2.5 : 1.2));
+    // (and a great window's SHAFT, channels/shafts.js: its opening's corners carried down the light's fall, into the room
+    // and to its floor, so the upper corners land farther in and the patch lengthens as a high window's does)
+    const shaft = GW ? (() => {
+      const D = [N[0] * 1.6, N[1] * 1.6, -1], a = [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - w * 0.6), q(mid - w / 2, z1 - w * 0.6)].map((c) => c.map((v, k) => v + N[k] * 0.05));
+      const b = a.map((c) => { const k = (c[2] - base) / -D[2]; return [c[0] + D[0] * k, c[1] + D[1] * k, base + 0.02]; });
+      return { a: a.map(P), b: b.map(P), color: hexRgb(col).map((v) => r5(v)), alpha: r5(Math.min(0.6, 0.3 * (GW.strength ?? 2))) };
+    })() : null;
+    out.push({ faces, light: { at: P(at), n: N, color: col, intensity: r5(t.intensity * power), radius: r5(Math.max(t.radius, ((z0 + z1) / 2) * 1.5, GW ? Math.max(r.x1 - r.x0, r.y1 - r.y0) * 0.55 : 0)), fixture: 'window', room: id }, ...(shaft ? { shaft } : {}) });
   }
   return out;
 }
@@ -1931,7 +1950,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
   const lookAt = !look ? [(r0.x0 + r0.x1) / 2, r0.y1, 1.8]
     : plan.links[0].wall.endsWith('y') ? [look[0], look[1], 1.8] : [look[1], look[0], 1.8];
   const air = plan.ref.air;
-  const faces = [...(dress && dress.night ? lit.map(dress.night.relight) : lit), ...fixtures, ...(dress ? dress.after : []), ...plotWindows(plan).flatMap((w) => w.faces)];
+  const windows = plotWindows(plan), shafts = windows.filter((w) => w.shaft).map((w) => w.shaft);
+  const faces = [...(dress && dress.night ? lit.map(dress.night.relight) : lit), ...fixtures, ...(dress ? dress.after : []), ...windows.flatMap((w) => w.faces)];
   const Fk2 = plan.kit.dress && plan.kit.dress.decay && plan.kit.dress.decay.flicker;
   const flickerLamps = !plan.decay || !Fk2 ? [] : [
     ...geom.seats.filter((l) => l.flicker).map((l) => ({ at: l.at, radius: l.radius, share: Fk2.of, base: 1, mode: l.flicker.mode, seed: l.flicker.seed })),
@@ -1990,6 +2010,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     title: ctx.title || manifest.title || `mojulo stage · ${lookOfReference(plan.refId).replace('-', ' ')}`,
     bg: daylight ? rgbHex(air.dome.horizon.map((v) => v / 255)) : airDim(air.fog.color),
     haze: { color: airDim(air.fog.color), density: plan.atmosphere && plan.atmosphere.fog ? +(air.fog.density * plan.atmosphere.fog).toFixed(5) : air.fog.density },
+    // a great window's light through the air (channels/shafts.js); none ⇒ no key
+    ...(shafts.length ? { shafts } : {}),
     // dust hanging in the air (channels/motes.js), lit by the lights near it; about one mote per two cubic metres at full
     // a biocube's fauna under a roof (era/biocube-fauna.js placeIndoorFauna): the kinds that live indoors, along the
     // rooms' walls (channels/fauna.js); nothing grows under a roof, so its flora is not laid. None ⇒ no key

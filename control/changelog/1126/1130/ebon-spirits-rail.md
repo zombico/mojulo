@@ -160,6 +160,12 @@
 - Fixed: a fight or a shrine up a stair (the keep's solar and treasury, the tower's guard room and lookout) is now laid
   on its own floor. It was laid on the ground floor under it, in Fallen Angel's keep and tower too. A death in a fight
   before the shrine last rested at now begins that fight again; it used to leave the hero fallen.
+- The fallen keep's treasury at a Praetor's scale (the arena vertical slice): about 24 by 34 metres under a 14-metre vault,
+  a great window on its far wall behind Svothrir, its cold light the room's backdrop, so he stands as a silhouette
+  against it; a beam of that light falls through the air across the floor where he fights.
+- A plot room may name a great window (`window: { w, h, strength?, color? }`): large on its far wall, its light the
+  room's backdrop, and its shaft, the light falling through the room's air from the window to its floor (a page
+  channel, `shafts`, only on a page whose stage has one; every other page keeps every byte).
 - Fixed: a fight in a room up a stair stands its foes on that room's floor. Its spots were read against the ground, so
   every spot a storey up counted as a perch, and a foe with no perch to take was stood on the floor under the room: the
   fallen keep's Svothrir fought from the gatehouse under his treasury, the watchtower's Horthval from under his lookout,
