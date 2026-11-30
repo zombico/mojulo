@@ -64,6 +64,13 @@ describe('the knight\'s rest', () => {
     expect(rested.s.vars.__wg_keep_flasks).toBe(3);
     expect(composeMechanics([KEEP], ctx).events.hud).toContainEqual({ var: '__wg_keep_flasks', label: 'Flasks', as: 'counter', icon: 'potion' });
   });
+  it('a death in an arena before the shrine last rested at goes back to its own arena, never left fallen', () => {
+    const r = run([KEEP], [{ secs: 1.5 }, { at: [5, 0, 0] }, { hit: 5 }, { secs: 2.5 }]);
+    expect(r.s.vars.__wg_keep_rest).toBe(0);
+    expect(r.s.vars.hp).toBe(100);
+    expect(r.warps).toEqual([[0, 0, 0]]);
+    expect(r.spawned).toEqual(['g1', 'g1']);
+  });
   it('a flask drunk gives back its share of the hp, the hp its cap', () => {
     const r = run([KEEP], [{ secs: 1.5 }, { hit: 3 }, { drink: 1 }]);
     expect(r.s.vars.hp).toBe(80);

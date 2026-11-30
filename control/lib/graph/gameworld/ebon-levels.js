@@ -1,0 +1,94 @@
+/**
+ * THE KNIGHT'S LEVELS — the Ebon Spirits rail's places (the God of War and Dark Souls game, Tolkien's world: a land the
+ * Ebon Praetors corrupt), each a building fought room by room as Fallen Angel's are (action-levels.js), with a SHRINE
+ * (a rest, tasks.js: the health full, the flasks refilled, where a death goes back to) in the room before the boss's, so
+ * a death in the duel is a short walk back and a Praetor once felled is never fought again. Fewer foes than the stylish
+ * game's rooms, and committed ones: the knight fights one or two at a time (God of War's two aggressors, the attack
+ * tokens).
+ *
+ *   barrow        the barrow under its mound: the mouth, the long passage, the burial hall, a shrine, the king's tomb
+ *                 (low, cold: wight-light)
+ *   deep-hall     a dwarf hold cut in the rock: the gate, the hall of pillars, the bridge over the deep, a shrine, the
+ *                 throne (the forge's cut stone: ember)
+ *   watchtower    a ruined tower climbed a fight a floor: the base, the guard room, the shrine at the top of the stair,
+ *                 the lookout (gloaming)
+ *   elven-ruin    an elven city fallen to ruin: the porch, the colonnade, the court, a shrine, the sunken garden (the
+ *                 arcane vault's worked stone, slender piers and gold: starlit)
+ *   fallen-keep   a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury
+ *                 (ashen)
+ *
+ *   EBON_CAST         its bestiary: orcs that come on, orc archers, the barrow-wight that takes several blows, a
+ *                     Praetor standing in (phase four's duellists replace it: a knight of the foe shelf at boss rank)
+ *   EBON_FIGHTS       each kind's waves, by ROLE (fights.js castRoles: grunt, shooter, elite, boss), so a plan is the
+ *                     cast's to fill
+ *   EBON_LEVELS       id → the row: says, words, use (era/programs.js), rooms (sizes over the program's), cube, mood
+ *                     (action-first-level.js LIGHT_MOODS), tasks ([room, kind] | [room, 'rest'] in the order walked)
+ *   ebonLevelPlan(id, { mood? }) → { level, fights, grade, mood }: the level (`building`, `goal.tasks`, a shrine a rest
+ *                     task), its fights by room, the screen's grade
+ *   ebonPlanOfWords(text) → the id of the first plan whose words the text says, else null
+ *
+ * Pure: words in, a recipe out.
+ */
+import { moodOf } from './action-first-level.js';
+
+const f = Object.freeze;
+export const EBON_CAST = f({
+  orc: f({ class: 'pursuer', skin: f({ people: 'orc' }) }),
+  'orc-archer': f({ class: 'hunter', skin: f({ people: 'orc' }) }),
+  wight: f({ class: 'brute', rank: 'elite', skin: f({ people: 'revenant' }) }),
+  praetor: f({ class: 'pursuer', rank: 'boss', skin: f({ people: 'revenant' }) }),
+});
+
+// (by role: a duel one grunt, learnt on; a melee two at a time, then a grunt beside the elite; a gallery an archer
+// covering a grunt, then two archers; the boss alone)
+export const EBON_FIGHTS = f({
+  duel: f([f({ grunt: 1 })]),
+  melee: f([f({ grunt: 2 }), f({ grunt: 1, elite: 1 })]),
+  gallery: f([f({ grunt: 1, shooter: 1 }), f({ shooter: 2 })]),
+  boss: f([f({ boss: 1 })]),
+});
+
+const GEN7 = (from, bones) => f({ from, era: 'gen-7', inside: f({ bones }) });
+
+export const EBON_LEVELS = f({
+  barrow: f({ says: 'the barrow under its mound: the mouth, the long passage, the burial hall, a shrine, the king\'s tomb',
+    words: ['barrow', 'barrows', 'mound', 'cairn', 'grave', 'wight', 'wights'], use: 'barrow', cube: GEN7('gothic-night', 'catacomb'), mood: 'wight-light',
+    rooms: {}, tasks: [['mouth', 'duel'], ['passage', 'gallery'], ['hall', 'melee'], ['shrine', 'rest'], ['tomb', 'boss']] }),
+  'deep-hall': f({ says: 'a dwarf hold cut in the rock: the gate, the hall of pillars, the bridge over the deep, a shrine, the throne',
+    words: ['dwarf', 'dwarves', 'dwarven', 'hold', 'mine', 'mines', 'deep', 'delving', 'forge', 'underhall'], use: 'deep-hall', cube: GEN7('gothic-night', 'deep-forge'), mood: 'ember',
+    rooms: {}, tasks: [['gate', 'duel'], ['hall', 'melee'], ['bridge', 'gallery'], ['shrine', 'rest'], ['throne', 'boss']] }),
+  watchtower: f({ says: 'a ruined tower climbed a fight a floor: the base, the guard room, the shrine at the top of the stair, the lookout',
+    words: ['watchtower', 'tower', 'spire', 'beacon', 'hill', 'ascent', 'summit'], use: 'tower', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'gloaming',
+    // (every floor over the base, its floor the base's; the stair long enough to climb a fight's storey: action-levels.js's tower)
+    rooms: { base: { w: 22, d: 22, h: 9 }, stair: { w: 8, d: 16 }, guard: { h: 7 }, lookout: { h: 8 } },
+    tasks: [['base', 'melee'], ['guard', 'gallery'], ['top', 'rest'], ['lookout', 'boss']] }),
+  'elven-ruin': f({ says: 'an elven city fallen to ruin: the porch, the colonnade, the court, a shrine, the sunken garden',
+    words: ['elf', 'elves', 'elven', 'elvish', 'ruin', 'ruins', 'fallen city', 'garden'], use: 'elven-ruin', cube: GEN7('gothic-night', 'arcane-vault'), mood: 'starlit',
+    rooms: {}, tasks: [['porch', 'duel'], ['colonnade', 'melee'], ['court', 'gallery'], ['shrine', 'rest'], ['garden', 'boss']] }),
+  'fallen-keep': f({ says: 'a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury',
+    words: ['keep', 'castle', 'fortress', 'stronghold', 'hold', 'lord'], use: 'keep', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'ashen',
+    // (action-levels.js's keep: the solar over the armoury and the treasury over the gatehouse, a storey up)
+    rooms: { gatehouse: { w: 24, d: 24, h: 9 }, hall: { w: 22, d: 20, h: 16 }, chapel: { drop: true }, armoury: { w: 16, d: 22, h: 9 }, stair: { w: 8, d: 16 }, solar: { h: 7 }, treasury: { h: 8 } },
+    tasks: [['gatehouse', 'duel'], ['hall', 'melee'], ['armoury', 'gallery'], ['solar', 'rest'], ['treasury', 'boss']] }),
+});
+export const EBON_LEVEL_IDS = f(Object.keys(EBON_LEVELS));
+
+const copy = (v) => JSON.parse(JSON.stringify(v));
+/** a plan's level, its fights and its light: the creator's to change by name */
+export function ebonLevelPlan(id, { mood = null } = {}) {
+  const P = EBON_LEVELS[id];
+  if (!P) throw new Error(`gameworld: no Ebon Spirits level plan '${id}' (${EBON_LEVEL_IDS.join(', ')})`);
+  const rooms = P.tasks.map(([r]) => r), M = moodOf(mood ?? P.mood, rooms);
+  const fights = Object.fromEntries(P.tasks.filter(([, k]) => k !== 'rest').map(([r, kind]) => [r, { kind, waves: copy(EBON_FIGHTS[kind]) }]));
+  const geocube = { ...copy(P.cube), light: { shade: M.shade } };
+  return {
+    mood: mood ?? P.mood, fights, grade: M.grade,
+    level: { name: `The ${id.replace(/-/g, ' ')}`, building: { use: P.use, ...(Object.keys(P.rooms).length ? { rooms: copy(P.rooms) } : {}), plot: M.plot, geocube },
+      goal: { tasks: P.tasks.map(([r, k]) => (k === 'rest' ? { rest: true, at: r } : { fight: r, at: r })) } },
+  };
+}
+/** the plan a pitch's words name, by its own words; null when none */
+export function ebonPlanOfWords(text) {
+  const t = ` ${String(text ?? '').toLowerCase().replace(/[^a-z]+/g, ' ')} `;
+  return EBON_LEVEL_IDS.find((id) => EBON_LEVELS[id].words.some((w) => t.includes(` ${w} `))) ?? null;
+}

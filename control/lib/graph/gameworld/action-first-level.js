@@ -19,7 +19,8 @@
  *   CITADEL_LOOK       the starter's look, each a default the creator changes by name: its rooms raised to the heights
  *                      the ashlar kit was drawn for (`rooms: { <room>: { h } }`) and the gothic night read in the
  *                      seventh generation (`geocube`); its light a mood's (below)
- *   LIGHT_MOODS        a building level's light as one word (tenebrae, moonlit, hellfire, cathedral): its rooms' `plot`,
+ *   LIGHT_MOODS        a building level's light as one word (tenebrae, moonlit, hellfire, cathedral; the knight's ashen,
+ *                      ember, gloaming, wight-light, starlit): its rooms' `plot`,
  *                      its cube's `light.shade` and the world's `grade`; moodOf(mood, rooms) → { plot, shade, grade }
  *   actionStarter({ kit?, boss?, mood? ('tenebrae') }) → { foes, fights, level, grade }: the first level dressed in that
  *                      look (pitch-start.js)
@@ -67,6 +68,24 @@ export const LIGHT_MOODS = Object.freeze({
   cathedral: Object.freeze({ says: 'high light: the hung lights strong, the fill up, the flames few and steady',
     shade: 0.55, grade: { from: 'film', exposure: 0.3 }, room: { torches: 2, key: 5, fill: 1.5, vary: 0.3 },
     rooms: {} }),
+  // THE KNIGHT'S LIGHT (the Ebon Spirits rail, 1130): a world withering under its Praetors, read in five lights. Dark
+  // Souls 3's muted ground ("a withering beauty"), the torch for the way on, the boss's room keyed brighter than the way
+  // to it so the duel reads; the shrine's flame always lit (`shrine`, the rest's room in every plan)
+  ashen: Object.freeze({ says: 'an ashen grey: a thin cold fill, few flames and steady, the colour drained, a pale key over the duel',
+    shade: 0.4, grade: { from: 'bleach', vignette: 0.35, exposure: 0.25 }, room: { torches: 2, fill: 1.2, cold: 1.4, vary: 0.3, key: 2 },
+    rooms: { shrine: { torches: 4, key: 3, fill: 1.5, vary: 0.6, lead: 1.2 }, solar: { torches: 4, key: 3, fill: 1.5, vary: 0.6, lead: 1.2 }, top: { torches: 4, key: 3, fill: 1.5, vary: 0.6, lead: 1.2 }, tomb: { torches: 3, key: 4, fill: 1.2, cold: 1.8, vary: 0.3 }, throne: { torches: 3, key: 4, fill: 1.2, cold: 1.8, vary: 0.3 }, garden: { torches: 3, key: 4, fill: 1.2, cold: 1.8, vary: 0.3 }, lookout: { torches: 3, key: 4, fill: 1.2, cold: 2, vary: 0.3 }, treasury: { torches: 3, key: 4, fill: 1.2, cold: 1.8, vary: 0.3 } } }),
+  ember: Object.freeze({ says: 'forge-light from below: many low flames that move, the shade near black, the hall hot, the way on lit',
+    shade: 0.26, grade: { from: 'warm', vignette: 0.5, exposure: 0.15 }, room: { torches: 5, key: 2.5, vary: 0.9, lead: 1.6 },
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.5, lead: 1.2 }, bridge: { torches: 3, key: 1.5, vary: 1, lead: 2 }, throne: { torches: 7, key: 4, vary: 0.8, lead: 2 } } }),
+  gloaming: Object.freeze({ says: 'dusk through the openings: a long low key, a cold fill from the sky, two flames to a room',
+    shade: 0.42, grade: { from: 'film', vignette: 0.35 }, room: { torches: 2, key: 3, fill: 0.8, cold: 1.8, vary: 0.4 },
+    rooms: { shrine: { torches: 2, key: 2, vary: 0.6, lead: 1.2 }, garden: { torches: 1, key: 4, fill: 0.9, cold: 2.4, vary: 0.3 }, lookout: { torches: 1, key: 4, cold: 2.6, vary: 0.3 } } }),
+  'wight-light': Object.freeze({ says: 'the barrow-wights\' pale light: no flame but the shrine\'s, a cold green-blue from the stone, black between',
+    shade: 0.22, grade: { from: 'cold', vignette: 0.5 }, room: { torches: 0, fill: 0.5, cold: 2.8, vary: 0.2 },
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.4 }, tomb: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 } } }),
+  starlit: Object.freeze({ says: 'starlight on white stone: a silver fill, the key soft and high, a single flame for the way',
+    shade: 0.4, grade: { from: 'night', vignette: 0.3, exposure: 0.2 }, room: { torches: 1, fill: 1.2, cold: 3, vary: 0.2, key: 2 },
+    rooms: { shrine: { torches: 2, key: 2, vary: 0.5, lead: 1.2 }, garden: { torches: 1, key: 3.5, cold: 3.4, vary: 0.2 } } }),
 });
 export const MOOD_IDS = Object.freeze(Object.keys(LIGHT_MOODS));
 /** a mood on a building's rooms → { plot, shade, grade } */

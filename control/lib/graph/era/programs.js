@@ -70,6 +70,14 @@ export const PROGRAMS = Object.freeze({
   // the great hall (a melee's), the long gallery (a gallery's, its run-up down the spine), the sanctum (a boss's)
   citadel: { reads: 'a gate court, the great hall, the long gallery, the sanctum at its head: each a room to fight in, one after another', shape: 'chain', tall: 'hall', goal: 'sanctum',
     rooms: [R('gate', [14, 14], [14, 14], null, { h: 1.7 }), R('hall', [20, 22], [20, 22], 'gate', { h: 'tall' }), R('gallery', [20, 22], [24, 26], 'hall', { h: 'tall' }), R('sanctum', [24, 26], [24, 26], 'gallery', { h: 'tall' })] },
+  // THE KNIGHT'S PLACES (the Ebon Spirits rail, 1130): rooms fought in one after another as the citadel's are, a SHRINE
+  // (a rest, gameworld/tasks.js) before the boss's: the barrow under its mound, the dwarves' deep hall, the elven ruin
+  barrow: { reads: 'a barrow under its mound: the mouth, the long passage, the burial hall, a shrine, the king\'s tomb', shape: 'chain', goal: 'tomb',
+    rooms: [R('mouth', [14, 14], [14, 14]), R('passage', [16, 16], [24, 26], 'mouth'), R('hall', [20, 22], [20, 22], 'passage'), R('shrine', [8, 9], [8, 9], 'hall'), R('tomb', [24, 26], [24, 26], 'shrine', { h: 1.4 })] },
+  'deep-hall': { reads: 'a dwarf hold cut in the rock: the gate, the hall of pillars, the bridge over the deep, a shrine, the throne', shape: 'chain', tall: 'hall', goal: 'throne',
+    rooms: [R('gate', [14, 14], [14, 14], null, { h: 1.7 }), R('hall', [22, 24], [22, 24], 'gate', { h: 'tall' }), R('bridge', [16, 16], [26, 28], 'hall', { h: 'tall' }), R('shrine', [8, 9], [8, 9], 'bridge'), R('throne', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
+  'elven-ruin': { reads: 'an elven city fallen to ruin: the porch, the colonnade, the court, a shrine, the sunken garden', shape: 'chain', tall: 'hall', goal: 'garden',
+    rooms: [R('porch', [14, 14], [14, 14]), R('colonnade', [20, 22], [24, 26], 'porch', { h: 'tall' }), R('court', [20, 22], [20, 22], 'colonnade', { h: 'tall' }), R('shrine', [8, 9], [8, 9], 'court'), R('garden', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
   crypt: { reads: 'a stair down, a long gallery, chambers off it, the tomb at the end', shape: 'chain', goal: 'tomb',
     rooms: [R('stair', [5, 6], [5, 6]), R('gallery', [4, 4], [10, 14], 'stair'), R('chamber', [6, 8], [6, 7], 'gallery', { n: 2 }), R('tomb', [8, 10], [8, 10], 'chamber', { h: 1.2 })] },
   guardhouse: { reads: 'the guard room on the gate, bunks and the cells off it, the armoury behind', shape: 'hub', goal: 'armoury',

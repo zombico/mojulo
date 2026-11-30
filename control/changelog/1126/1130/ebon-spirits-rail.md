@@ -38,5 +38,21 @@
   - A shrine after the last fight is left out, and the readout says so.
 - Shortcuts: a door shut from this side that the far side opens for good (the wave gauntlet's `shortcuts`), so the way
   back to a shrine gets shorter.
+- Five places for the knight's levels (`gameworld/ebon-levels.js`), each a building fought room by room, a shrine in
+  the room before the boss's so a death in the duel is a short walk back:
+  - the barrow (its mouth, the long passage, the burial hall, the king's tomb), in wight-light;
+  - the dwarves' deep hall (the gate, the hall of pillars, the bridge over the deep, the throne), in ember;
+  - the watchtower climbed a fight a floor, in gloaming;
+  - the elven ruin (the porch, the colonnade, the court, the sunken garden), in starlight;
+  - the fallen keep, in ashen grey.
+  A pitch's words pick one (a barrow, the dwarves, an elven city…). The barrow, the deep hall and the elven ruin are new
+  buildings (`era/programs.js`); the tower and the keep are the ones Fallen Angel uses.
+- Five new light moods, rows any building level can name: ashen, ember, gloaming, wight-light and starlit. Each keeps its
+  shrine's flame lit and keys its boss's room brighter than the way to it.
+- The knight's foes are orcs that come on, orc archers and the barrow-wight that takes several blows, fought one or two
+  at a time. A knight of the foe shelf stands in for the Ebon Praetors until they are designed.
+- Fixed: a fight or a shrine up a stair (the keep's solar and treasury, the tower's guard room and lookout) is now laid
+  on its own floor. It was laid on the ground floor under it, in Fallen Angel's keep and tower too. A death in a fight
+  before the shrine last rested at now begins that fight again; it used to leave the hero fallen.
 - Every exported game page carries the new runtime code, so their recipes change, but the new rules are opt-in: a game
   without the knight's feel or kit plays exactly as before.

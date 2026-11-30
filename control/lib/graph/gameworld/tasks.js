@@ -31,6 +31,7 @@ import { roomNeeds } from '../gameroom/needs.js';
 import { fightLaws, fitsLaw } from '../gameroom/laws.js';
 import { PRIMITIVES } from '../gameroom/primitives.js';
 import { withProgram } from '../era/programs.js';
+import { readStoreys } from '../era/storeys.js';
 import { feelRule } from './feel/lower.js';
 import { fightOf, fightCast, fightWaves, fightPlacements, FIGHT_HIT, taskFoeIds } from './fights.js';
 export { taskFoeIds };
@@ -56,7 +57,12 @@ function doorway(a, b) {
 
 export function layTasks(G, level, stage) {
   const tasks = G.levels[level]?.goal?.tasks ?? [], plan = withProgram(stage.manifest), needs = roomNeeds(G);
-  const rooms = new Map(plan.rooms.map((r) => [r.id, r])), findings = [];
+  // (each room on its own floor: a room a storey up stands on the floor its storey's rooms are raised to, era/storeys.js;
+  // the plan's rooms say their storey and the stage sets the floors as it assembles, so a fight or a shrine up the stair
+  // is laid at that floor, not under it)
+  const storeyed = plan.rooms.some((r) => r.storey > 0) ? plan.rooms.map((r) => ({ ...r, storey: r.storey ?? 0, box: [r.x, r.y, r.x + r.w, r.y + r.d] })) : plan.rooms;
+  if (storeyed !== plan.rooms) readStoreys(storeyed);
+  const rooms = new Map(storeyed.map((r) => [r.id, r])), findings = [];
   // each room's doorways, and the one it is come into by (the link that leads to it from the way in)
   const doors = new Map(plan.rooms.map((r) => [r.id, []]));
   for (const L of plan.links) {
@@ -74,7 +80,8 @@ export function layTasks(G, level, stage) {
       if (!R) { findings.push(`task ${k + 1}: the building has no room '${T.at}' (${plan.rooms.map((r) => r.id).join(', ')})`); return; }
       if (!tasks.slice(k + 1).some((x) => x.fight !== undefined)) { findings.push(`task ${k + 1} (the shrine in the ${T.at}): no fight after it to go back to: left out`); return; }
       const at = [r3(R.x + R.w / 2), r3(R.y + R.d / 2), r3(R.z0 ?? 0)];
-      rests.push({ at, arena: arenas.length });
+      // (a shrine up the stair rests only on its own floor: its zone is not planar there, era/storeys.js)
+      rests.push({ at, arena: arenas.length, ...(at[2] > 0 ? { planar: false } : {}) });
       props.push({ id: `${T.at}/rest`, kind: 'font', room: R.id, at: [at[0], at[1]], facing: '+y' });
       via.push(at.slice());
       return;

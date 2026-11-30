@@ -114,7 +114,7 @@ export function lowerWaveGauntlet(p, ctx) {
   if (pace === 'timed' && death === 'arena') fail("a timed gauntlet's waves keep coming: its death fails the level (death: 'fail')");
   const hp0 = Number.isFinite(p.hp) && p.hp > 0 ? p.hp : 100, hits = Number.isFinite(p.hits) && p.hits > 0 ? p.hits : 20;
   const rests = p.rests === undefined ? [] : p.rests;
-  if (!Array.isArray(rests) || rests.some((q) => !(q && isVec(q.at) && Number.isInteger(q.arena) && q.arena >= 0 && q.arena < p.arenas.length && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0))))) fail(`rests is [{ at: [x, y, z], arena: 0..${p.arenas.length - 1}, radius? }]: the shrines, each before the arena it names`);
+  if (!Array.isArray(rests) || rests.some((q) => !(q && isVec(q.at) && Number.isInteger(q.arena) && q.arena >= 0 && q.arena < p.arenas.length && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0)) && (q.planar === undefined || typeof q.planar === 'boolean')))) fail(`rests is [{ at: [x, y, z], arena: 0..${p.arenas.length - 1}, radius?, planar? }]: the shrines, each before the arena it names`);
   if (rests.length && death === 'fail') fail("rests are where a death goes back to: a gauntlet whose death fails the level has none (death: 'arena')");
   const FL = p.flask;
   if (FL !== undefined && !(FL && Number.isFinite(FL.heal) && FL.heal > 0 && FL.heal <= 1 && (FL.charges === undefined || (Number.isInteger(FL.charges) && FL.charges > 0)) && Object.keys(FL).every((k) => ['heal', 'charges'].includes(k)))) fail('flask is { heal (the share of the hp a flask drunk gives back, above 0 and at most 1), charges? (the flasks, counted on the HUD) }');
@@ -197,7 +197,7 @@ export function lowerWaveGauntlet(p, ctx) {
     world.vars[restV] = -1;
     rests.forEach((q, j) => {
       const zone = `${id}-rest-${j + 1}`;
-      world.sources.push({ type: 'zone', zone, at: q.at.slice(), radius: Number.isFinite(q.radius) ? q.radius : 1.6, planar: true, watch: ctx.player });
+      world.sources.push({ type: 'zone', zone, at: q.at.slice(), radius: Number.isFinite(q.radius) ? q.radius : 1.6, planar: q.planar !== false, watch: ctx.player });
       world.reactions.push({ on: 'enter', match: { zone }, do: 'set', var: restV, to: j }, { on: 'enter', match: { zone }, do: 'set', var: 'hp', to: hp0 },
         { on: 'enter', match: { zone }, do: 'ctrl', op: 'rest', who: ctx.player }, { on: 'enter', match: { zone }, do: 'emit', type: 'gauntlet:rest', rest: j + 1 });
     });
@@ -206,11 +206,14 @@ export function lowerWaveGauntlet(p, ctx) {
     for (let a = 0; a < A; a++) {
       const fellIn = `${pre}:fell:${a}`;
       world.reactions.push({ on: `${pre}:fell`, if: { var: at, eq: a }, do: 'emit', type: fellIn });
-      const ways = [[-1, cp ? Math.floor(a / cp) * cp : a, p.arenas[cp ? Math.floor(a / cp) * cp : a].start ?? p.start]]
-        .concat(rests.map((q, j) => [j, q.arena, q.at]).filter(([, from]) => from <= a));
-      for (const [j, from, startAt] of ways) {
-        const back = `${pre}:back:${a}:${j + 1}`, first = W.findIndex((x) => x.arena === from);
-        world.reactions.push({ on: fellIn, if: { var: restV, eq: j }, do: 'emit', type: back });
+      const own = cp ? Math.floor(a / cp) * cp : a, ownStart = p.arenas[own].start ?? p.start;
+      // (a death in an arena before the shrine last rested at (a shrine reached out of order, or past a way back): the
+      // arena's own way, as before any rest)
+      const ways = [[[-1, ...rests.map((q, j) => j).filter((j) => rests[j].arena > a)], own, ownStart]]
+        .concat(rests.map((q, j) => [[j], q.arena, q.at]).filter(([, from]) => from <= a));
+      for (const [js, from, startAt] of ways) {
+        const back = `${pre}:back:${a}:${js[0] + 1}`, first = W.findIndex((x) => x.arena === from);
+        for (const j of js) world.reactions.push({ on: fellIn, if: { var: restV, eq: j }, do: 'emit', type: back });
         W.forEach((x, k) => {
           if (x.arena < from || x.arena > a) return;
           for (const f of x.foes) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who: f.id });
@@ -226,7 +229,7 @@ export function lowerWaveGauntlet(p, ctx) {
         // (an arena entered waits to be walked into again, its seals up only then: the player is at the shrine, outside
         // it; any other begins after a breath)
         if (enters[from]) world.reactions.push({ on: back, do: 'set', var: arm, to: from });
-        else world.sequences.push({ id: `${pre}:again:${a}:${j + 1}`, trigger: { on: back }, steps: [{ await: { timer: 2 } }, { do: 'emit', type: waveE(first) }] });
+        else world.sequences.push({ id: `${pre}:again:${a}:${js[0] + 1}`, trigger: { on: back }, steps: [{ await: { timer: 2 } }, { do: 'emit', type: waveE(first) }] });
       }
     }
   } else {
