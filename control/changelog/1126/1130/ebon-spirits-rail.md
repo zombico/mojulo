@@ -82,7 +82,7 @@
   Gilded Bolts (a fan), Hex Lance (a line that follows, holds and fires), Grinning Nova (a burst round him when the
   knight closes), Sigil Field below 60% (a checker of burning tiles), and Falling Stars below 30%. He fights in three
   phases.
-- Nekros, the Sixth Praetor: a shadow mage, a skull under a pointed black cowl, his robes torn into black blades, gold
+- Nekros, the Sixth Praetor: a shadow mage, a skull of layered bone (ivory brow, ashen cheekbones, a stained jaw, each stepped out from the next) under a pointed black cowl, his robes torn into black blades, gold
   smoke coiling up his side, fought at the black altar of a new place, the dead temple. He teaches sight: he melts into
   smoke and falls from above, and the dark rises out of the floor under the knight. His moves are Shadow Fall (a
   plunge onto where the knight stood), Grasping Dark (spikes out of the floor, one after another) and Night Tide (a
