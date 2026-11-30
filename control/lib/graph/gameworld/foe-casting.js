@@ -278,7 +278,9 @@ export function castingCall(world) {
     // (a routed rail's cast throws its family's cards, foe-families.js: the rank and file's or the leaders' for its body,
     // where its class's blow takes one; else its class's own)
     const card = cardOfFamily(family, rank === 'minion' ? 'file' : 'lead', entry0);
-    const entry = card ? { ...entry0, attack: card } : entry0;
+    // (and how it walks, a people's: its family's word for the role, foe-families.js FOE_WALKS)
+    const walk = skin && family?.walks?.[role] ? { walk: family.walks[role] } : {};
+    const entry = card ? { ...entry0, attack: card, ...walk } : { ...entry0, ...walk };
     // (a summoner calls the grunt; a grunt that is itself a summoner never stands, so it always has one to call)
     if (x.c.id === 'summoner') entry.summons = { foe: 'grunt' };
     foes[role] = entry;
@@ -319,10 +321,13 @@ export function castingCall(world) {
   const extras = [];
   for (const X of family?.extras ?? []) {
     // (a people among them carries the arm it names, the armory's: equipment/armory.js; a skeleton's rusted sword)
-    const e0 = { class: X.class, skin: { ...X.skin, ...(X.arm && ARMORY_ARMS[X.arm] ? { gear: { right: { ...ARMORY_ARMS[X.arm], laws: 2 } } } : {}) }, ...(X.also ? { also: X.also } : {}) };
-    try { resolveFoe(e0); } catch { continue; }
-    const card = cardOfFamily(family, 'file', e0);
-    foes[X.id] = card ? { ...e0, attack: card } : e0;
+    // (and the arm of its off hand, a shieldbearer's shield; its own blow and its walk, where it names them: a variant of
+    // the band's)
+    const gear = { ...(X.arm && ARMORY_ARMS[X.arm] ? { right: { ...ARMORY_ARMS[X.arm], laws: 2 } } : {}), ...(X.off && ARMORY_ARMS[X.off] ? { left: { ...ARMORY_ARMS[X.off], laws: 2 } } : {}) };
+    const e0 = { class: X.class, skin: { ...X.skin, ...(Object.keys(gear).length ? { gear } : {}) }, ...(X.also ? { also: X.also } : {}) };
+    const card = X.attack ?? cardOfFamily(family, 'file', e0);
+    try { resolveFoe(card ? { ...e0, attack: card } : e0); } catch { continue; }
+    foes[X.id] = { ...e0, ...(card ? { attack: card } : {}), ...(X.walk ? { walk: X.walk } : {}) };
     extras.push(X.id);
   }
 
@@ -334,16 +339,18 @@ export function castingCall(world) {
   // (a WORLD MAP, gameworld/world-map.js: one planned map whose scenario stands each fight's foes by role, every role
   // fielded from it; its beats say where and how many)
   const scenarios = {};
+  let met = 0;
   for (const id of mapped.filter((x) => G.levels[x].foes === undefined)) {
     levels[id] = { from: [...Object.keys(ROLES).filter((r) => foes[r]).flatMap((r) => [r, ...(r !== 'boss' ? variantsOf(r) : [])]), ...extras] };
     // (the family's own foes on the map's fights, one kind to each fight past the opening, in order; its climax and its
     // shortcuts as they were)
     if (extras.length) {
+      // (the count runs on from map to map and round again, so a world of several maps meets its whole roster in turn,
+      // each map its own kinds, never every map the same first few)
       const beats = G.levels[id].glyphs.sketch.scenario.beats, first = beats[0]?.at;
-      let k = 0;
       scenarios[id] = beats.map((b) => {
-        if (b.kind !== 'fight' || !b.foes || b.at === first || /shortcut/.test(b.id) || k >= extras.length) return b;
-        const xid = extras[k++], X = family.extras.find((x) => x.id === xid);
+        if (b.kind !== 'fight' || !b.foes || b.at === first || /shortcut/.test(b.id)) return b;
+        const xid = extras[met++ % extras.length], X = family.extras.find((x) => x.id === xid);
         return { ...b, foes: { ...b.foes, [X.id]: X.count ?? 1 } };
       });
     }

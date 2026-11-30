@@ -84,12 +84,13 @@ import { statureOf } from '../egocube/cast.js';
 import { fieldOf } from './casting.js';
 import { settingOfGame } from './cast-setting.js';
 import { rowFoe } from './hero-rows.js';
+import { FOE_WALKS } from './foe-families.js';
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
-const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon'];
+const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon'];
 // the entry as the foe resolver takes it (its disposal is the gameworld's: vanish.js; what it calls, the bestiary's; a
 // boss of the boss shelf it stands as, its own)
-const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, ...spec }) => spec;
+const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, walk, ...spec }) => spec;
 /** A foe that stands as a BOSS OF THE BOSS SHELF (`vehicle`: a row of boss/vehicles.js drawn as a beast, the hydra; or
  * `dragon`: one of boss/dragons.js, its fight on four legs and then risen): the director fights it
  * (worlds/controllable/boss.js), its figure built by the page (gameworld/beast-boss.js), its own class and skin only what
@@ -180,7 +181,9 @@ export function readBestiary(F) {
     if (e.vehicle !== undefined && !(VEHICLES[e.vehicle] && VEHICLES[e.vehicle].figure)) throw new Error(`${at}.vehicle is a boss of the boss shelf drawn as a beast (${Object.keys(VEHICLES).filter((k) => VEHICLES[k].figure).join(', ')})`);
     if (e.dragon !== undefined && !DRAGONS[e.dragon]) throw new Error(`${at}.dragon is one of the dragons (${Object.keys(DRAGONS).join(', ')})`);
     if (e.dragon !== undefined && e.vehicle !== undefined) throw new Error(`${at}: a boss of the shelf is a vehicle or a dragon, not both`);
-    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) };
+    // (how it walks, a person's or a kin's: one of the walk styles, gameworld/foe-families.js FOE_WALKS)
+    if (e.walk !== undefined && !FOE_WALKS[e.walk]) throw new Error(`${at}.walk is how it walks: ${Object.keys(FOE_WALKS).join(', ')}`);
+    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.walk !== undefined ? { walk: e.walk } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) };
   }
   // (what a summoner calls: read once every entry is known)
   for (const [id, e] of Object.entries(F)) {

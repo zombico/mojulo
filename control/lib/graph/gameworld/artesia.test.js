@@ -69,6 +69,16 @@ describe('the land of Ceres', () => {
     }
     // (the capital's climax the family's own boss: the hydra)
     expect(C.foes.boss.vehicle).toBe('hydra');
+    // (THE BAND'S VARIATIONS: its own blow and its own walk each, its roles walking their own way)
+    expect(C.foes['goblin-spear']).toMatchObject({ class: 'pursuer', attack: 'thrust', walk: 'march' });
+    expect(C.foes['goblin-shield']).toMatchObject({ class: 'guard', attack: 'bash', walk: 'march' });
+    expect(C.foes['goblin-shield'].skin.gear.left.item).toBe('shield');
+    expect(C.foes['orc-stomper']).toMatchObject({ attack: 'maul', also: 'stomp', walk: 'lumber' });
+    expect([C.foes.grunt.walk, C.foes.elite.walk]).toEqual(['skitter', 'march']);
+    // (each region meets its own kinds: the roster's count runs on from map to map)
+    const met = (id) => new Set((C.levels[id]?.from ? Object.values(C.patch.filter((o) => o.path.startsWith(`/levels/${id}/glyphs/sketch/scenario`)).map((o) => o.value)) : []).flatMap((v) => (Array.isArray(v) ? v : [v])).flatMap((b) => Object.keys(b?.foes ?? {})));
+    const [a, b] = [met(REGIONS[0].id), met(REGIONS[1].id)];
+    expect([...a].some((k) => !b.has(k) && !['grunt', 'harrier', 'elite'].includes(k))).toBe(true);
     // THE BIBLE'S STORY AND REGIONS: the premise, then a card a region in the order played, each its light, its land, its
     // dragon by name, its shard, the key its way in waits on, its plan; the atlas a link away
     const W = P.world, set = (o, path, v) => { const k = path.split('/').slice(1); let x = o; for (const q of k.slice(0, -1)) x = x[q] ??= {}; x[k.at(-1)] = v; };

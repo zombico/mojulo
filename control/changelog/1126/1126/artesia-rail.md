@@ -182,3 +182,20 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     skins) and the trader's lost ledger (the inn, then the priest who kept it); Imperial City's word at the gate (to
     the faithful at the inn) and the true prince's seal (the trader's hidden mould, cast by the smith). Lagoona's two
     now say where they stand.
+- **The band's variations: new blows and new walks** (`gameworld/foe-families.js` `FOE_WALKS`, `foeWalkOf`,
+  `gameworld/foe-casting.js`, `gameworld/foes.js` `walk`, `gameworld/runner.js`).
+  - **Walk styles:** a person's or a kin's foe may name how it walks (its entry's `walk`): prowl (low and wary, knees
+    bent, short creeping steps), swagger (shoulders and arms rolling wide), lumber (heavy and slow, swaying, head
+    down), skitter (quick short steps, elbows tucked), march (upright and brisk, arms swung straight). Each is a walk
+    and a jog in the hero door's own dials, made on the foe's own rig; one that names none walks as it always did.
+  - **The band's roles walk their own way:** the goblin rank and file skitter, the slinger prowls, the orc captain
+    marches, the boss lumbers (a family's `walks`).
+  - **Six variants of the band** among the wilds monsters, each its class's mind, its own blow and its walk: the
+    goblin spearman (marches in and thrusts), the brawler (swaggers up and punches), the shieldbearer (holds its post
+    behind a shield and bashes), the skulker (prowls round cover with a dagger and thrusts), the slinger (skitters at
+    its distance and lobs underhand), the orc stomper (lumbers in to maul and stamps the ground round it). A family's
+    extra may name its own `attack`, its `walk` and its off hand's arm (`off`). The skeletons march; the minotaur
+    lumbers.
+  - **The roster across the world:** a world map's own foes are handed out one kind to a fight past the opening with
+    the count running on from map to map and round again, so each region meets its own kinds, never every region the
+    same first few.

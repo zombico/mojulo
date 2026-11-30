@@ -87,7 +87,7 @@ import { REACT_MOTION, reactStatesOf, beastMovesOf, battleMovesOf, foeBattleMove
 import { beastLook } from './stage-figures.js';
 import { kinWords, kinBare, isKin } from '../foes/packs.js';
 import { brawlCast, brawlBodies, withBodies, brawlStreet, withStreetBodies } from './brawl-cast.js';
-import { gaitRouted, foeGaitOf, FOE_GAITS, familyOf } from './foe-families.js';
+import { gaitRouted, foeGaitOf, foeWalkOf, familyOf } from './foe-families.js';
 import { fieldedIds, bestiaryOf, foeLook, foeThrowOf, foePlacements, hostileCast, withFoeHits, withFoeWin, onBody, peopleRollOf, isPeople, isModel, isDirected, isDressed, dressOf } from './foes.js';
 import { rideBuild, rideRule } from './ride.js';
 import { carsExtra } from './cars.js';
@@ -811,7 +811,7 @@ const foeSteps = (G, ref, ready, ids = null) => {
     // made (guardStep)
     if (isDressed(entry)) {
       const thrownD = foeThrowOf(entry), spec0 = withReact(true, dressOf(G, id, entry).mint.spec);
-      const { mint: M } = dressOf(G, id, entry), spec = gaits || thrownD ? { ...spec0, motion: { ...(spec0.motion ?? {}), ...(gaits ? FOE_GAITS : {}), ...(thrownD ? { [thrownD]: true } : {}) } } : spec0, mint = { ...M, spec };
+      const { mint: M } = dressOf(G, id, entry), spec = gaits || thrownD ? { ...spec0, motion: { ...(spec0.motion ?? {}), ...(gaits ? foeWalkOf(entry) : {}), ...(thrownD ? { [thrownD]: true } : {}) } } : spec0, mint = { ...M, spec };
       return [{ key: `foes-${id}`, ref: childRef(ref, `foes-${id}`), ...ready, order: { spec, mint, motion: null }, print: fingerprint({ spec, dress: entry.skin.dress }) }];
     }
     // a person or a people (foes/people.js): its sheet rolled in the game's setting, then the character the loop makes
@@ -831,7 +831,7 @@ const foeSteps = (G, ref, ready, ids = null) => {
     const onTiered = !!kinSheet && beastOnTiered(kinSheet);
     const body = hench && !onTiered ? henchOverSheet(manifest, hench, setting, G) : null, gear = entry.skin && entry.skin.gear, kin = kinWords(entry.skin, { rank: entry.rank, sheet: kinSheet });
     // (and a thrower's throw, its card's: the hero door's throw on its own rig, foes/attacks.js)
-    const thrown = foeThrowOf(entry), motion = gaits || thrown ? { ...(gaits ? FOE_GAITS : {}), ...(thrown ? { [thrown]: true } : {}) } : null;
+    const thrown = foeThrowOf(entry), motion = gaits || thrown ? { ...(gaits ? foeWalkOf(entry) : {}), ...(thrown ? { [thrown]: true } : {}) } : null;
     const words = body || gear || kin || motion ? { ...(body ?? {}), ...(kin ?? {}), ...(gear ? { gear: structuredClone(gear) } : {}), ...(motion ? { motion } : {}) } : null;
     const bare = kinBare(entry.skin, kinSheet) ? { dress: 'kit' } : {}, adorned = entry.skin && entry.skin.adorned ? { adorned: true } : {};
     // (a TAUR's beast, its skin's `taur`: the body its torso stands on, made as a routed beast is, beside it: figures/taur.js)
