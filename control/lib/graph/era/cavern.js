@@ -418,7 +418,10 @@ function nearRock(site, rocks) {
 // what a floor face lit by the whole day would carry: its tile at its own colour (the page draws tile × fill)
 const FLOOR_WHITE = 0.85;
 export function floorDress(faces, site, st, C, { open = 1, seed = 1, rocks = [] } = {}) {
-  const T = floorTiles(st), gain = 1 / Math.max(0.12, open), near = nearRock(site, rocks), fields = floorFields(site, seed, near), hex = (c) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
+  // (the lamps at their own strength: a tile is drawn at its own colour, which no hour darkens, so the hour's gain that
+  // lifts the lamps over a night palette's rock would lift the floor past white: underground the hour changes nothing)
+  void open;
+  const T = floorTiles(st), gain = 1, near = nearRock(site, rocks), fields = floorFields(site, seed, near), hex = (c) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
   return faces.flatMap((f) => {
     // (the hall's floor only, between the far cliff and the wall raised on its open side, inside its ends: up on the walls'
     // tops and the plateau, under the ceiling, the land is the rock's)

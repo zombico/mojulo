@@ -263,3 +263,7 @@
   walk, rails, house and gangway carried onto the land (a quarter turn at a time), the page taking them as ground and
   colliders (`moored`, worlds/world-scene.js). The prologue's dock: Coral starts aboard on the stern deck, the quays at
   the deck's height, and goes ashore by the gangway onto the west quay while the quay patrol's back is turned.
+- **A cave's floor no brighter at night** (era/cavern.js floorDress): underground the lamps are lifted by the hour's dim
+  so they light a night palette's rock as they light a day's; the floor, drawn as a tile at its own colour that no hour
+  darkens, took the same lift, so at night every cave's floor (eight times lit) went past white, flat and glaring
+  against its dark rock. The floor is lit by its lamps at their own strength: the same at night as at noon.
