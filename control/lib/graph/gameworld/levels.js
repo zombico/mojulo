@@ -1679,7 +1679,7 @@ function mergePlay(base, extra) {
 // (a cast member's figure on the field: stage-figures.js fieldFigure, its own moves over the library's, or a body the
 // library does not fit on its own clips)
 
-function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, carryFrom = null, party = null, castFigures = null } = {}) {
+function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, carryFrom = null, party = null, castFigures = null, spotsOf = null } = {}) {
   // SCENES (the level's, playscape/ui/scenes.js): the ones this stage plays, its places as spots to frame and walk to,
   // and the story slice carried when the world's scenes use flags
   const scenes = [...(G.scenes?.[stage.level] ?? []).filter((s) => (s.stage ?? (stage.index === 0 ? stage.node : null)) === stage.node).map(({ stage: _, ...s }) => s), ...(story?.scenes ?? [])];
@@ -1746,7 +1746,8 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
   // (and a step raised by what happens on this stage's level: its cue, story.js questRaises)
   if (G.quests?.length) { const raise = questRaises(G.quests, stage.level); play = { ...(play ?? {}), quests: [...(play?.quests ?? []), ...levelQuests(G.quests)], carry: STORY_SLICE, ...(raise.length ? { cues: [...(play?.cues ?? []), ...raise] } : {}) }; }
   if (scenes.length) {
-    const spots = stageSpots(ends, lane);
+    // (a building's places are its own, buildingSpots: its rooms and their sides, what its story was bound on and walks to)
+    const spots = spotsOf ? spotsOf(ends) : stageSpots(ends, lane);
     // where a scene's has and done read: the game's inventories and its campaign (only when its scenes ask)
     // (the story's scenes and the play's own, a townsperson's pages that read the bag: what either asks is carried in)
     const asks = sceneNeeds({ scenes: [...scenes, ...(play?.scenes ?? [])] }), from = carryFrom && (asks.items.length || asks.done.length) ? carryFrom : null;
@@ -2906,7 +2907,7 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null, figs0 = fighter ? fighter.figures : P.figures;
   const pilot0 = { figures: X?.figures ? { ...figs0, ...X.figures } : figs0, entities: [piloted(fighter ? fighter.entity : A.entity), ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}) };
   // the story's share (its quests, its party; its moments bind to a building's start and goal), as a stage's
-  const play0 = base.play ?? null, { pilotPart, play } = storyPart(G, stage, ends, null, pilot0, play0, { story, carryFrom, party, castFigures });
+  const play0 = base.play ?? null, { pilotPart, play } = storyPart(G, stage, ends, null, pilot0, play0, { story, carryFrom, party, castFigures, spotsOf: buildingSpots });
   let manifest = armLevel(G, { ...base, ...pilotPart, ...(play !== play0 ? { play: withBookUi(G, play) } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf() });
   // (and is ranked on its results, game/rank.js: its par counted from its tasks; a building's game is made from its
   // `level` as the page is resolved, so the rank is said there)

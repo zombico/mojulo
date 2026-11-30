@@ -52,11 +52,12 @@ function pendant(out, x, y, h, D) {
   return { at: P([x, y, z - 0.05]), n: [0, 0, -1], color: Pd.color, intensity: Pd.intensity, radius: Pd.radius, fixture: 'pendant' };
 }
 
-/** A bottle standing at (x, y, z): its glass, a shoulder, a neck. */
-function bottle(out, x, y, z, hgt, r, color) {
-  const prof = [[0.001, 0], [r, 0.002], [r, hgt * 0.62], [r * 0.45, hgt * 0.78], [r * 0.3, hgt * 0.82], [r * 0.3, hgt], [0.001, hgt]];
-  const faces = []; lathed(faces, [x, y], z, prof, 7, plain(hexRgb(color), 'stage:bottle'));
-  out.push(...glowing(faces, color, 0.08, 'stage:bottle'));
+/** A bottle of its kind standing at (x, y, z): its body to its shoulder, the shoulder, a neck, a lip. */
+function bottle(out, x, y, z, K, color, glow) {
+  const { h: hgt, r, shoulder: sh, neck } = K, rn = r * neck;
+  const prof = [[0.001, 0], [r, 0.002], [r, hgt * sh], [r * (0.4 + neck), hgt * (sh + 0.1)], [rn, hgt * (sh + 0.18)], [rn, hgt * 0.95], [rn * 1.25, hgt * 0.96], [rn * 1.25, hgt], [0.001, hgt]];
+  const faces = []; lathed(faces, [x, y], z, prof, 8, plain(hexRgb(color), 'stage:bottle'));
+  out.push(...glowing(faces, color, glow, 'stage:bottle'));
 }
 
 // THE NEON DEVIL, in its own frame (u across, v up, metres per unit `size`): its strokes as polylines
@@ -295,11 +296,14 @@ export function barDress(plan, geom) {
   for (const [ri, z] of rows.entries()) {
     if (ri > 0) box(faces, [bx0, yW - Bb.shelfDepth, z - 0.03], [bx1, yW, z], wood, 0.5, ['+y']);
     const yb = yW - (ri ? Bb.shelfDepth / 2 : Bb.depth * 0.7);
-    for (let k = 0, x = bx0 + 0.12; x < bx1 - 0.08; k++, x += B.every) {
-      // (each bottle its own: its glass and height from its place, a gap now and then where one was taken down)
-      const q = (k * 7 + ri * 13) % 11;
-      if (q === 4) continue;
-      bottle(faces, x, yb, z, B.h[0] + ((B.h[1] - B.h[0]) * ((k * 5 + ri * 3) % 7)) / 6, B.r, Bb.glass[(k + ri * 2) % Bb.glass.length]);
+    // (each bottle its own: its kind and its glass from its place, stood its width apart, a gap now and then where one
+    // was taken down)
+    for (let k = 0, x = bx0 + 0.1; ; k++) {
+      const K = B.kinds[(k * 5 + ri * 3 + (k >> 2)) % B.kinds.length];
+      if (x + 2 * K.r > bx1 - 0.06) break;
+      x += K.r;
+      if ((k * 7 + ri * 13) % 11 !== 4) bottle(faces, x, yb, z, K, Bb.glass[(k * 3 + ri * 2) % Bb.glass.length], B.glow);
+      x += K.r + B.gap;
     }
   }
   }
@@ -333,10 +337,17 @@ export function barDress(plan, geom) {
   // (the tables at their shares of the room, each clear of the booths, the stools and the room's middle, where its
   // fights are fought)
   const w = r.x1 - r.x0, d = r.y1 - r.y0, mid = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], keep = D.table.clear * Math.min(w, d) + D.table.chairOff;
+  // (and clear of each doorway's way in, `door` metres from its middle: the walk through it into the room)
+  const doors = Object.entries(r.openings ?? {}).flatMap(([s, ops]) => (ops ?? []).map((op) => {
+    const m = (op.lo + op.hi) / 2;
+    return s === '-x' ? [r.x0, m] : s === '+x' ? [r.x1, m] : s === '-y' ? [m, r.y0] : [m, r.y1];
+  }));
   let k = 0;
+  const ok = (x, y) => !(Math.hypot(x - mid[0], y - mid[1]) < keep || y > yF - 1.5 || y < r.y0 + D.booth.len + 0.9) && !doors.some((q) => Math.hypot(x - q[0], y - q[1]) < D.table.door);
   for (const [fx, fy] of D.table.at) {
-    const x = r.x0 + w * fx, y = r.y0 + d * fy;
-    if (Math.hypot(x - mid[0], y - mid[1]) < keep || y > yF - 1.5 || y < r.y0 + D.booth.len + 0.9) continue;
+    // (where its share falls on a way in, the nearest place along the room's depth that is clear; none, no table)
+    const x = r.x0 + w * fx, y = [0, -0.15, 0.15, -0.3, 0.3].map((dy) => r.y0 + d * (fy + dy)).find((v) => ok(x, v));
+    if (y === undefined) continue;
     roundTable(faces, x, y, D, wood, dark);
     solid(`table-${++k}`, 'prop', r.id, [x - D.table.r, y - D.table.r, 0], [x + D.table.r, y + D.table.r, D.table.h]);
     lights.push(pendant(faces, x, y, h, D));

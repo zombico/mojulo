@@ -14,7 +14,8 @@
  *                           when? }] in order: `weapons` the hero's lowered weapons (combos.js lowerArsenal), `holding` the
  *                           one in hand as the fight begins (its id; the first by default), each `switch` the next as the
  *                           cycle steps, so a special is named as the weapon in hand names it (the fist's push kick);
- *                           `sidearm` the sidearm's name; `when` the bus condition the first waits on (the fight begun)
+ *                           `sidearm` the sidearm's name; `when` the bus condition the first waits on (the fight begun); `until` the
+ *                           one each is let go on (the fight won: one left untaught then has nothing to be done on)
  *
  * Pure.
  */
@@ -56,7 +57,7 @@ const keyOf = (id) => {
   const w = MAPPED[id] ?? (() => { const c = (B.bind.keyboard?.[id] ?? [])[0]; return c ? K.label(DEVICES, 'keyboard', c) : null; })();
   return w ? String(w).split(' ').map((p) => p[0].toUpperCase() + p.slice(1)).join('-') : '?';
 };
-export function combatLessons(teach, { weapons = null, holding = null, sidearm = null, when = null } = {}) {
+export function combatLessons(teach, { weapons = null, holding = null, sidearm = null, when = null, until = null } = {}) {
   // (the weapon in hand as the lessons go: the one the fight begins with, the next at each switch, as the cycle steps)
   const Ws = Array.isArray(weapons) ? weapons : [];
   let wi = Math.max(0, Ws.findIndex((W) => W?.id === holding));
@@ -64,6 +65,6 @@ export function combatLessons(teach, { weapons = null, holding = null, sidearm =
     const L = COMBAT_LESSONS[w], special = /^m[LHS]$/.test(L.fact) ? Ws[wi]?.moveset?.specials?.[L.fact]?.name ?? null : null;
     const says = special ?? (w === 'guns' && sidearm ? `${sidearm}: hold` : w === 'switch' && Ws.length > 1 ? `Switch to the ${String(Ws[(wi + 1) % Ws.length].name ?? Ws[(wi + 1) % Ws.length].id).toLowerCase()}` : L.says);
     if (w === 'switch' && Ws.length) wi = (wi + 1) % Ws.length;
-    return { keys: `${L.keys.map(keyOf).join(' ')}  ${says}`, fact: L.fact, ...(when && i === 0 ? { when: { ...when } } : {}) };
+    return { keys: `${L.keys.map(keyOf).join(' ')}  ${says}`, fact: L.fact, ...(when && i === 0 ? { when: { ...when } } : {}), ...(until ? { until: { ...until } } : {}) };
   });
 }

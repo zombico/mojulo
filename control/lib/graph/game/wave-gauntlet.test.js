@@ -74,6 +74,10 @@ describe('a wave gauntlet on the bus', () => {
     B.processEvents(r.s, [{ type: 'scene-end:walk-in' }]);
     let w = B.watchEvents(r.s); while (w.length) { B.processEvents(r.s, w); w = B.watchEvents(r.s); }
     expect(r.s.vars['task-1-begun']).toBe(1);
+    // (and 2 once its last wave is cleared: the fight won)
+    B.processEvents(r.s, [{ type: '__wg_bar:cleared:0' }]);
+    w = B.watchEvents(r.s); while (w.length) { B.processEvents(r.s, w); w = B.watchEvents(r.s); }
+    expect(r.s.vars['task-1-begun']).toBe(2);
     const clock = run([{ ...LIFT, arenas: [{ ...LIFT.arenas[0], begun: 'lift-on' }, LIFT.arenas[1]] }], [{ secs: 0.5 }]);
     expect(clock.s.vars['lift-on']).toBe(0);
     expect(run([{ ...LIFT, arenas: [{ ...LIFT.arenas[0], begun: 'lift-on' }, LIFT.arenas[1]] }], [{ secs: 1.5 }]).s.vars['lift-on']).toBe(1);

@@ -32,8 +32,8 @@
  *   an arena's `seals`   the same, held only while THAT arena stands: from its beginning (its `enter`, or its first
  *                        wave) to its last wave down. Fights along a level, each sealing its own room's doorways
  *   an arena's `start`   where a death in it puts the player (the gauntlet's `start` unsaid)
- *   an arena's `begun`   '<bus var>': set to 1 as the arena begins (its enter, else its first wave): what waits on the
- *                        fight under way (its lessons on the guide) reads it
+ *   an arena's `begun`   '<bus var>': set to 1 as the arena begins (its enter, else its first wave), 2 at its last wave's
+ *                        clear: what waits on the fight under way (its lessons on the guide) reads it, and lets go on it won
  *
  * Params:
  *   { id?: 'gauntlet', arenas: [{ waves: [{ foes: ['<entity id>' | { id, at }], after? }], after?, enter? }],
@@ -217,6 +217,9 @@ export function lowerWaveGauntlet(p, ctx) {
     if (typeof A.begun !== 'string' || !A.begun) return;
     world.vars[A.begun] = 0;
     world.reactions.push({ on: enters[a] ? inE(a) : waveE(W.findIndex((x) => x.arena === a)), do: 'set', var: A.begun, to: 1 });
+    // (and 2 at its last wave's clear: the fight won, what was waiting on it let go)
+    const lastK = W.reduce((m, x, k) => (x.arena === a ? k : m), -1);
+    if (lastK >= 0) world.reactions.push({ on: clearedE(lastK), do: 'set', var: A.begun, to: 2 });
   });
   // an ARENA's own ways, sealed while it stands: up at its beginning, down at its last wave's clear
   let heldSaid = seals.length > 0;

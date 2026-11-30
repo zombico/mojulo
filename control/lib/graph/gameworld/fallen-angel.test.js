@@ -5,7 +5,8 @@ import { describe, it, expect } from 'vitest';
 import { pitchStart } from './pitch-start.js';
 import { runSteps, storyReport } from './runner.js';
 import { readGameworld } from './world.js';
-import { BAR_CAST, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
+import { withScripts, scriptStage } from '../playscape/ui/scene-script.js';
+import { BAR_CAST, LUCIEN, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
 
 const { world: W0, laid } = pitchStart({ rail: { from: 'fallen-angel', locked: true } }, { title: 'Fallen Angel' });
 const W = { ...W0, id: 'fallen-angel' };
@@ -18,6 +19,10 @@ describe('Fallen Angel\'s campaign', () => {
     expect(W.levels['devils-neon'].building).toEqual({ use: 'tavern', kit: 'dive-bar', rooms: { taproom: { ...BAR_ROOM } } });
     expect(W.levels['devils-neon'].goal.tasks).toEqual([{ fight: 'brawl', at: 'taproom', after: 'walk-in', teach: [...BAR_TEACH.teach], holding: 'fist' }]);
     expect(Object.keys(W.characters.cast)).toEqual(Object.keys(BAR_CAST));
+    // (Lucien the rail's hero: a man, the starter's duelist's coat kept; the bar's people in a city bar's clothes)
+    expect(W.characters.hero.looks).toMatchObject({ ...LUCIEN.looks, underlayer: { style: 'duelist' } });
+    expect(W.characters.cast.barkeep.looks.underlayer.style).toBe('office');
+    expect(pitchStart({ characters: { hero: { looks: { body: { cast: 'female' } } } }, rail: { from: 'fallen-angel', locked: true } }).world.characters.hero.looks.body.cast).toBe('female');
     expect(() => readGameworld(W)).not.toThrow();
     const own = pitchStart({ story: [], foes: { fiend: { class: 'walker' } }, rail: { from: 'fallen-angel', locked: true } }).world;
     expect(own.story).toEqual([]);
@@ -36,11 +41,16 @@ describe('Fallen Angel\'s campaign', () => {
     const R = storyReport(W);
     expect(R.unplaced).toEqual([]);
     expect(R.bound).toEqual([{ id: 'walk-in', level: 'devils-neon', node: 'building', place: 'taproom' }]);
+    // (blocked as written, the director has no notes: each line said to whom it faces, a conversation apart, no take held)
+    expect(R.notes).toBeUndefined();
   });
 
   it('the bar\'s page: the scene, the patrons standing, the brawl begun as the scene ends with its first wave woken where it stands', () => {
     const S = runSteps(W, { ref: 'fa' }), M = S.find((s) => s.key === 'level-devils-neon-0').order.manifest;
     expect(M.play.scenes.map((s) => s.id)).toEqual(['walk-in']);
+    // (lowered as its page lowers it, on the page's places: the building's own, the bartender's way to the kitchen among them)
+    expect(M.play.spots.map((s) => s.id)).toEqual(expect.arrayContaining(['taproom', 'taproom-back', 'kitchen']));
+    expect(() => withScripts(M.play, scriptStage(M, M.play, [], M.entities[0].id))).not.toThrow();
     const ids = M.entities.map((e) => e.id);
     for (const c of Object.keys(BAR_CAST)) expect(ids).toContain(c);
     for (const f of Object.values(BAR_FORMS)) expect(M.entities.find((e) => e.id === f)).toMatchObject({ dormant: true });
@@ -53,6 +63,7 @@ describe('Fallen Angel\'s campaign', () => {
     expect(M.guide).toMatchObject({ steps: [], strict: true, mana: true });
     expect(M.guide.lessons.map((l) => l.fact)).toEqual(['light', 'string', 'heavy', 'mH', 'switch', 'launch', 'air']);
     expect(M.guide.lessons[0].when).toEqual({ var: A.begun, gte: 1 });
+    expect(M.guide.lessons.every((l) => l.until.var === A.begun && l.until.gte === 2)).toBe(true);   // (let go with the brawl won)
     expect(M.guide.lessons[3].keys).toMatch(/Push kick$/);
     // (the citadel's first fight teaches what the bar did not)
     expect(W.levels.citadel.goal.tasks[0].teach).toEqual(['guns', 'dodge', 'lock']);

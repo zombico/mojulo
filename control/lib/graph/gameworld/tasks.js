@@ -136,7 +136,7 @@ export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
   const teaching = hero ? (G.levels[level]?.goal?.tasks ?? []).map((T, k) => (T.teach ? { T, k } : null)).filter(Boolean) : [];
   const lessons = teaching.length ? (() => {
     const A = arsenalOfGame(G)?.arsenal ?? null, weapons = A ? lowerArsenal(A) : null, sidearm = A?.ranged?.[0]?.name ?? null;
-    return teaching.flatMap(({ T, k }) => combatLessons(T.teach, { weapons, sidearm, holding: T.holding ?? null, when: { var: lessonsVar(k + 1), gte: 1 } }));
+    return teaching.flatMap(({ T, k }) => combatLessons(T.teach, { weapons, sidearm, holding: T.holding ?? null, when: { var: lessonsVar(k + 1), gte: 1 }, until: { var: lessonsVar(k + 1), gte: 2 } }));
   })() : null;
   return { figures, entities, pilot, props: L.props, ...(lessons ? { lessons } : {}) };
 }

@@ -41,7 +41,7 @@ export function guideScript(guide, { host = false } = {}) {
   // (a frame's lessons, gameworld/frame-goal.js FRAME_LESSONS: their facts read off the frame's own state, and a lesson
   // that waits for its task, `when`; a guide with neither is as it was, byte for byte)
   const L0 = Array.isArray(guide.lessons) ? guide.lessons : [];
-  const frameFacts = L0.some((l) => FRAME_FACTS.has(l.fact) || /^fire-/.test(l.fact || '')), waits = L0.some((l) => l.when);
+  const frameFacts = L0.some((l) => FRAME_FACTS.has(l.fact) || /^fire-/.test(l.fact || '')), waits = L0.some((l) => l.when), lets = L0.some((l) => l.until);
   // (a FIGHT's lessons: taught in the fight, so they never give way to it; a guide with none is as it was, byte for byte)
   const fightFacts = L0.some((l) => FIGHT_FACTS.has(l.fact));
   // (STRICT: a lesson waits for the pilot to do it, however long, and no count of them is shown: a level that teaches
@@ -203,7 +203,9 @@ ${guide.steps.some((x) => x && x.near) ? `      // (a step of many places, its '
       }` : ''}
 ${fightFacts ? '' : `      // (the lessons give way to a fight: a foe come within a few strides is the trail begun, its own keys the ones to show)
       if (phase === 'lessons' && p && W.entities.some((e) => standing(e) && Math.hypot(e.transform.pos[0] - p.transform.pos[0], e.transform.pos[1] - p.transform.pos[1]) < 10)) { li = LS.length; ls = null; phase = 'play'; }
-`}${waits ? `      // (a lesson that waits for its task, \`when\`: the objectives' task in hand; until then nothing of it shows)
+`}${lets ? `      // (a lesson let go on its \`until\`: the fight it is taught in won, nothing left to do it on; the next read in turn)
+      while (phase === 'lessons' && LS[li] && LS[li].until && window.__mojBus && window.__mojBus.state.vars[LS[li].until.var] >= LS[li].until.gte) { li++; ls = null; if (li >= LS.length) phase = 'play'; }
+` : ''}${waits ? `      // (a lesson that waits for its task, \`when\`: the objectives' task in hand; until then nothing of it shows)
       const waitsNow = () => phase === 'lessons' && !!LS[li] && !!LS[li].when && !(window.__mojBus && window.__mojBus.state.vars[LS[li].when.var] >= LS[li].when.gte);
       if (phase === 'lessons' && p && !waitsNow()) lesson(p, now);
       // (read again once a lesson may have passed: the next may wait; while one waits the way on is shown, not hidden)

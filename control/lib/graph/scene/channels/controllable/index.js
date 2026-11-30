@@ -875,7 +875,7 @@ function __updateSmoke() {
 `;
 }
 
-export function controllableChannelScript(entities, camera, figures0, { exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, staged = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false } = {}) {
+export function controllableChannelScript(entities, camera, figures0, { exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, staged = false, shotWalls = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false } = {}) {
   // the bank as the page reads it (pageFigures): every flag below reads it, so the branches it needs are emitted
   const PAGE = pageFigures(figures0 || {}), figures = PAGE.figs;
   // distortion (rupa): drawn only when a block's matter has a yield, so every other page keeps its bytes
@@ -3362,7 +3362,25 @@ ${camSkips}        let o = ho, isOwn = false; while (o) { if (own.includes(o)) {
           // eye risen over the body or swung beside it, aimed there, drops the body out of the frame)
           if (q) { const w = Math.min(1, Math.max(0, __stEl) / 0.7 + Math.abs(__stYw) / 0.9); look = [look[0] + (q[0] - look[0]) * w, look[1] + (q[1] - look[1]) * w, look[2]]; } } }` : ''}
     }
-  }
+  }${shotWalls ? `
+  // (A SCENE'S SHOT INDOORS, \`shotWalls\`: its eye never through a wall. The line from what it frames back to the eye is
+  // tested against the world, past what stands within SHOT_KEEP of the subjects (the furniture they stand among), and the
+  // eye drawn in to just short of the first surface it meets; a framing that is clear stands where its rule put it)
+  else if (c.rule && c.rule.type === 'shot') {
+    const dx = p[0] - look[0], dy = p[1] - look[1], dz = p[2] - look[2], full = Math.hypot(dx, dy, dz);
+    if (full > 1.5) {
+      const ux = dx / full, uy = dy / full, uz = dz / full, own = __bodySet();
+      __camRay.set(new THREE.Vector3(look[0], look[1], look[2]), new THREE.Vector3(ux, uy, uz)); __camRay.near = 1.5; __camRay.far = full; __camRay.camera = camera;
+      for (const hit of __camRay.intersectObjects(__rayRoots(own), true)) {
+        const ho = hit.object;
+        if (!ho.isMesh || (ho.material && (ho.material.depthTest === false || ho.material.transparent))) continue;
+        let o = ho, isOwn = false; while (o) { if (own.includes(o)) { isOwn = true; break; } o = o.parent; }
+        if (isOwn) continue;
+        const d = Math.max(1.2, hit.distance - 0.3 - camera.near); px = look[0] + ux * d; py = look[1] + uy * d; pz = look[2] + uz * d; break;
+      }
+      __camRay.near = 0;
+    }
+  }` : ''}
   camera.position.set(px, py, pz);
   ${sfPilot || scrollOn ? `// (a cockpit carries its craft's up: the camera rolled and looped with it, exact at any attitude)
   if (c.up) { camera.up.set(c.up[0], c.up[1], c.up[2]); camera.lookAt(look[0], look[1], look[2]); camera.up.set(0, 0, 1); } else ` : ''}camera.lookAt(look[0], look[1], look[2]);

@@ -44,12 +44,25 @@ export const BAR_FOES = f({
 });
 
 // the people in the bar, by the box's name, and what each turns into (none: the bartender stays as they are)
+// (what a city bar's people wear at night: a shirt behind the bar, knits and jackets in front of it, on the realistic
+// body the hero wears; the colours the bar's own, dark and worn)
+const dressed = (cast, style, top, bottom, [sleeve, hem] = ['long', 'hip'], tune = null) => f({
+  body: f({ cast, form: 'realistic', ...(tune ? { tune: f(tune) } : {}) }),
+  underlayer: f({ type: 'outfit', style, language: f({ top: f({ family: style === 'office' ? 'woven' : 'knit', sleeve, hem }), bottom: f({ family: 'woven', leg: 'long' }), feet: style === 'office' ? 'shoes' : 'boots' }) }),
+  colour: f({ palette: f({ Top: top, Bottom: bottom }) }),
+});
 export const BAR_CAST = f({
-  barkeep: f({ name: 'Bartender' }),
-  regular: f({ name: 'Regular', becomes: 'fiend' }),
-  drinker: f({ name: 'Drinker', becomes: 'fiend' }),
-  crowder: f({ name: 'Big Man', becomes: 'hulk' }),
-  creeper: f({ name: 'Patron', becomes: 'stalker' }),
+  barkeep: f({ name: 'Bartender', looks: dressed('male', 'office', '#d9d1c1', '#26221f', ['elbow', 'hip']) }),
+  regular: f({ name: 'Regular', becomes: 'fiend', looks: dressed('female', 'casual', '#5c2a2c', '#272b35') }),
+  drinker: f({ name: 'Drinker', becomes: 'fiend', looks: dressed('male', 'casual', '#3c4a3a', '#38332e') }),
+  crowder: f({ name: 'Big Man', becomes: 'hulk', looks: dressed('male', 'casual', '#2b2a29', '#3a3e48', ['short', 'hip'], { shoulders: 1.12, torso: 1.06 }) }),
+  creeper: f({ name: 'Patron', becomes: 'stalker', looks: dressed('male', 'casual', '#4a4038', '#25231f') }),
+});
+// LUCIEN, the hero (the rail's own, where the creator names none): a man in the duelist's long coat, dark, his hair swept
+// back; soft-spoken, the screenplay's
+export const LUCIEN = f({
+  looks: f({ body: f({ cast: 'male', form: 'realistic' }), hair: f({ hair: f({ style: 'swept', volume: 1 }) }),
+    colour: f({ palette: f({ Skin: '#ecd3b6', Hair: '#17130f', Top: '#1d1c22', Bottom: '#2a2724' }) }) }),
 });
 
 // the brawl in the taproom: its first wave the four patrons changed (woken where the scene left them), its second two
@@ -99,14 +112,16 @@ const WALK_IN = [
   'BARKEEP: Sign\'s been broken thirty years.',
   'HERO (wry): Then he\'s the only honest thing in here.',
   'Barkeep looks at hero.',
-  'HERO: I\'m looking for someone. Her name is Grace. Nineteen, dark hair.',
-  'HERO: She came in here a week ago and didn\'t come home.',
+  'HERO: I\'m looking for someone.',
+  'BARKEEP: Aren\'t we all.',
+  'HERO: Her name is Grace. Nineteen, dark hair. In here a week ago.',
   'Crowder looks at hero.',
   'BARKEEP (afraid): Lot of girls come in here.',
   'HERO: I don\'t doubt it. I\'m asking how many leave.',
   'BARKEEP: Never seen her.',
   'HERO (determined): You haven\'t looked at the photograph.',
   'Crowder crosses to hero.',
+  'BARKEEP: Don\'t need to.',
   'CROWDER (angry): What\'s she to you, pretty boy?',
   'Hero turns to crowder.',
   'HERO (wry): A job. I\'d step back, if I were you.',
@@ -117,11 +132,12 @@ const WALK_IN = [
 // the bartender ducks into the back
 const DUCKS = ['BARKEEP: Not in here. Please.', 'Barkeep crosses to kitchen.'].join('\n');
 // the others changed round him, Lucien answers them
+// (three lines, the room answering each with its silence: a script a line, the forms between them)
 const THE_TURN = [
   'HERO (wry): Ah. You\'ve all dressed for the occasion.',
   'HERO: Right, then. One more time: Grace, nineteen, dark hair. Anyone?',
   'HERO: No? We\'ll do it the old way.',
-].join('\n');
+];
 
 /** The opening: one moment, every patron stood in the taproom for the level's run. */
 export function barStory() {
@@ -151,7 +167,13 @@ export function barStory() {
       { shot: { frame: 'wide', on: ['hero', F.crowder, F.regular, F.drinker], move: 'pull' }, for: 2 },
       { do: [{ transfigure: { who: 'crowder', into: F.crowder } }, { transfigure: { who: 'regular', into: F.regular } }, { transfigure: { who: 'drinker', into: F.drinker } }] },
       { wait: 2.5 },
-      { script: THE_TURN },
+      { script: THE_TURN[0] },
+      { shot: { frame: 'wide', on: [F.crowder, F.regular, F.drinker], move: 'push' }, for: 1.4 },
+      { wait: 1.2 },
+      { script: THE_TURN[1] },
+      { shot: { frame: 'over', on: ['hero', F.crowder], move: 'push' }, for: 1.2 },
+      { wait: 1 },
+      { script: THE_TURN[2] },
       { do: { music: 'battle' } },
     ],
   }];
@@ -163,12 +185,15 @@ export function fallenAngelCampaign(starter, world = {}) {
   // (the citadel's first fight teaches what the bar did not: the starter's first task, where it has one)
   const t0 = S.levels[cid]?.goal?.tasks?.[0];
   if (t0 && t0.teach === undefined) t0.teach = [...DUEL_TEACH];
-  const cast = Object.fromEntries(Object.entries(BAR_CAST).map(([id, { name }]) => [id, { name }]));
+  const cast = Object.fromEntries(Object.entries(BAR_CAST).map(([id, { name, looks }]) => [id, { name, looks: clone(looks) }]));
+  // (Lucien in the starter's hero's place, its kit and its duelist's coat kept: the creator's own hero wins)
+  const H = S.characters?.hero ?? {}, hero = world.characters?.hero !== undefined ? H
+    : { ...H, looks: { ...H.looks, body: clone(LUCIEN.looks.body), hair: clone(LUCIEN.looks.hair), colour: clone(LUCIEN.looks.colour) } };
   const W = {
     ...S,
     foes: { ...clone(BAR_FOES), ...S.foes },
     fights: { brawl: clone(BAR_FIGHT), ...S.fights },
-    characters: { ...S.characters, cast: { ...cast, ...(S.characters?.cast ?? {}) } },
+    characters: { ...S.characters, hero, cast: { ...cast, ...(S.characters?.cast ?? {}) } },
     levels: { 'devils-neon': barLevel(), ...S.levels },
     links: [{ from: 'devils-neon', to: cid }],
     start: 'devils-neon',

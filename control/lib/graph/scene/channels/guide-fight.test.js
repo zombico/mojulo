@@ -62,6 +62,21 @@ describe('a fight\'s lessons', () => {
     expect(G.queue.map((e) => e.type)).toEqual(lessons.map((l) => `lesson:${l.fact}`));
   });
 
+  it('let go with the fight won: a lesson left untaught has nothing to be done on', () => {
+    const L = combatLessons(['light', 'string', 'heavy'], { when: { var: 'task-1-begun', gte: 1 }, until: { var: 'task-1-begun', gte: 2 } });
+    expect(L.every((l) => l.until.gte === 2)).toBe(true);
+    const G = page({ steps: [], lessons: L, strict: true, done: '' });
+    G.win.__mojBus.state.vars['task-1-begun'] = 1;
+    G.step(0.05, 30);
+    G.press('L'); expect(G.at()).toBe(1);
+    G.win.__mojBus.state.vars['task-1-begun'] = 2;
+    G.step(0.05, 2);
+    expect(G.showing()).not.toBe('keys');
+    // (only the lesson done is said on the bus: those let go were not)
+    expect(G.queue.map((e) => e.type)).toEqual(['lesson:light']);
+    expect(guideScript(guide)).not.toContain('let go on its');
+  });
+
   it('a guide with no fight lesson is as it was: its lessons still give way to a fight', () => {
     const walk = guideScript({ steps: [], lessons: [{ keys: 'W A S D  move', fact: 'move' }], done: '' });
     expect(walk).toContain('the lessons give way to a fight');

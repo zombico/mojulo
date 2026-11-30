@@ -66,6 +66,7 @@ import { readWeather } from '@/lib/graph/weather/weather';
 const SEASON_CLIMATES = ['spring-blossom', 'temperate', 'autumn', 'alpine'];
 import { airCard } from '@/lib/graph/era/air';
 import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, readGeocube } from '@/lib/graph/era/geocube';
+import { stageKitEraOf } from '@/lib/graph/era/stage';
 import { lowerWaterworks } from '@/lib/graph/era/water-live';
 import { readBiocube } from '@/lib/graph/era/biocube';
 import { readHour } from '@/lib/graph/era/geocube-hours';
@@ -546,7 +547,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // gen-7 nor an ask: the recipe's own values, and every byte as it was
   // THE ERA IS THE READ'S (era/eras.js: an era is a render of the same recipe, as the engine is): `era` on the read or
   // the export, the cube's own by default, the recipe never written by it. Absent ⇒ the cube's, every byte as it was
-  const era = viewOpts.era !== undefined ? readEra(viewOpts.era) : geocubeEraOf(sketch.manifest);
+  // (and a room kit's own where no cube names one, era/stage.js stageKitEraOf: the dive bar's the form render's)
+  const era = viewOpts.era !== undefined ? readEra(viewOpts.era) : geocubeEraOf(sketch.manifest) ?? stageKitEraOf(sketch.manifest);
   // NO FLAT BUILDING POLYGONS (era/solid.js): the recipe's `solid` (stamped at mint on a world that builds), or every
   // world read in the form render; the builders read it from the ctx. Absent and gen-6: the skin as it was
   const solidAsked = sketch.manifest.solid;

@@ -34,8 +34,16 @@ export const DIVE_BAR = f({
   // a pass-through in front of a doorway in the wall behind it, `pass` wider than the doorway each side
   counter: f({ lane: 1.35, depth: 0.62, h: 1.08, top: 0.06, over: 0.08, inset: 0.6, flap: 1.0, pass: 0.35, share: 0.66, rail: f({ z: 0.22, r: 0.025, out: 0.22, every: 1.2 }), brass: '#b08a3e' }),
   // the BACK-BAR: a cabinet against the back wall, two shelves of bottles over it, a mirror behind them
-  backbar: f({ depth: 0.45, h: 0.95, shelves: f([1.35, 1.75]), shelfDepth: 0.22, mirror: f({ z0: 1.05, z1: 2.15 }), bottle: f({ every: 0.13, r: 0.035, h: [0.24, 0.34] }),
-    glass: f(['#3c6b2e', '#7a4a18', '#d8c27a', '#2c4a6e', '#8a1c1c', '#c9d6d0']) }),
+  // (the bottles each a KIND, picked by its place: a tall whisky, a squat bourbon, a long-necked wine, a fat rum, a slim
+  // gin, a little liqueur; `h` its height, `r` its body's radius, `shoulder` where the body ends, `neck` the neck's
+  // radius as a share of the body's; stood `gap` apart. Their GLASS dark: amber, bottle green, smoke, oxblood, the
+  // odd clear one, each lit only by the room, `glow` the least of their own)
+  backbar: f({ depth: 0.45, h: 0.95, shelves: f([1.35, 1.75]), shelfDepth: 0.22, mirror: f({ z0: 1.05, z1: 2.15 }),
+    bottle: f({ gap: 0.025, glow: 0.015, kinds: f([
+      f({ h: 0.3, r: 0.037, shoulder: 0.62, neck: 0.32 }), f({ h: 0.22, r: 0.045, shoulder: 0.7, neck: 0.3 }), f({ h: 0.34, r: 0.034, shoulder: 0.55, neck: 0.26 }),
+      f({ h: 0.26, r: 0.05, shoulder: 0.66, neck: 0.28 }), f({ h: 0.32, r: 0.031, shoulder: 0.72, neck: 0.36 }), f({ h: 0.17, r: 0.033, shoulder: 0.6, neck: 0.34 }),
+    ]) }),
+    glass: f(['#4a2a0c', '#1d3318', '#2a2522', '#5c3a12', '#3a0f10', '#16222e', '#6b5a3a', '#241a14']) }),
   // the STREET DOOR: `w` × `h`, its upper half a frosted pane lit faintly from the street (`pane`)
   street: f({ w: 1.1, h: 2.3, pane: '#2a3440' }),
   // the STOOLS: down the front of the counter, every `every`, a leather seat on a chrome post
@@ -45,7 +53,8 @@ export const DIVE_BAR = f({
   booth: f({ n: 1, len: 1.6, depth: 0.55, seat: 0.46, back: 1.25, table: f({ w: 0.75, h: 0.76 }), gap: 1.5 }),
   // the TABLES: round, a pedestal under each, chairs round them; set at `at` (shares of the room's width and depth from its
   // front left), each kept `clear` of the room's middle (what its fights are fought in: a share of its smaller side)
-  table: f({ r: 0.36, h: 0.76, chairs: 2, chairOff: 0.58, at: f([f([0.18, 0.52]), f([0.82, 0.52])]), clear: 0.3 }),
+  // (and `door` metres from a doorway's middle: the way in through it kept clear)
+  table: f({ r: 0.36, h: 0.76, chairs: 2, chairOff: 0.58, at: f([f([0.18, 0.52]), f([0.82, 0.52])]), clear: 0.3, door: 2.4 }),
   // the JUKEBOX: in the front corner the booth leaves, its arched front lit; the DARTBOARD on the side wall by the door
   jukebox: f({ w: 0.85, d: 0.6, h: 1.55, glow: '#ffb347', panel: '#36c2c0', light: f({ color: '#ffb060', intensity: 0.9, radius: 3 }) }),
   dartboard: f({ r: 0.23, z: 1.73, at: 0.28 }),

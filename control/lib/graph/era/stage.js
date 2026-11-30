@@ -344,8 +344,10 @@ STAGE_KITS['research-lab'] = Object.freeze({
 // The DIVE-BAR kit (bar.js, style/dive-bar.js): a city bar's room: a dark plank floor, a mahogany wainscot under oxblood
 // plaster, old brick on the back wall, a pressed-tin ceiling on dark beams; dressed (bar-dress.js) with the bar along the
 // back wall, the back-bar's bottles under a mirror, the neon devil over it, stools, booths and tables, lit by pendants.
+// (read in the form render by default, `era`, the seventh generation's: its materials lit by its own lamps, each lamp's
+// shadow, its actors casting; a cube's era or the read's over it)
 STAGE_KITS['dive-bar'] = Object.freeze({
-  shell: 'bar', grid: 1, bay: 4, wall: 0.4, reference: 'gothic-night', ambient: '#4a3026',
+  shell: 'bar', era: 'gen-7', grid: 1, bay: 4, wall: 0.4, reference: 'gothic-night', ambient: '#4a3026',
   door: { width: 1.5, height: 2.4, frame: 0.1, out: 0.04 },
   torch: { color: '#ffb066', intensity: 0.95, radius: 3.6 },
   rubble: null,
@@ -519,6 +521,9 @@ export const STAGE_KIT_PROPORTIONS = Object.freeze({
 export const STAGE_KIT_ALIASES = Object.freeze({ 'delfino-plaza': 'island-plaza' });
 /** A kit id (or an alias) → the kit's id; the id as given when it names neither, so the refusal can quote it. */
 export const resolveKitId = (id) => STAGE_KIT_ALIASES[id] || id;
+/** A stage's own era where no cube names one (a kit's `era`, the render it is read in by default: the dive bar's the
+ *  seventh generation) → an era id | null. A kit that names none: null, the read as it was. */
+export const stageKitEraOf = (m) => (m && m.kind === 'stage' && m.geocube === undefined && typeof m.kit === 'string' ? STAGE_KITS[resolveKitId(m.kit)]?.era ?? null : null);
 /** A kit by id: a written kit, or a composed look (era/style/looks.js), which is open ground in the isekai shell. */
 export const stageKit = (id) => STAGE_KITS[id] ?? (lookOf(id) ? { shell: 'isekai', style: id } : undefined);
 /** The shells whose kits are OPEN GROUND: a trail, a climb, a level's land and its natural world are drawn from their

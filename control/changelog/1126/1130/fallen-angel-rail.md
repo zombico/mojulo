@@ -6,7 +6,9 @@
   screenplay. Lucien walks in and a patron turns to him at each step. He asks the bartender after a missing girl, Grace,
   and they trade a few lines. A big man gets in his face while another comes up behind, changes into a monster and is
   thrown into the front wall. The others change around him, and Lucien answers them. The brawl, the first fight, begins
-  where they stand. The rail row's first level says so, and so does the stylish card.
+  where they stand. The rail row's first level says so, and so does the stylish card. Blocked as it is written, the
+  director has no notes on it: each line said to the one it faces, a conversation apart, the barkeep answering between
+  Lucien's, and his three lines to the changed room split by the forms closing in.
 - A fight a scene opens (`goal.tasks[].after: '<scene id>'`, `tasks.js`): the fight begins when that scene ends, not when
   the hero walks into its ring, and its first wave is woken where it stands, so foes a scene turned people into are not
   moved. The wave gauntlet's arena takes `enter: { on: '<bus event>' }` for it (`game/wave-gauntlet.js`).
@@ -40,6 +42,10 @@
   moveset took and its beat, the string's count, a press in the air, the sidearm's rounds, a dodge, the weapon changed,
   the lock held. A guide without fight lessons is byte for byte as it was. A building level's page carries the guide
   (`levels.js`, `worlds/world-scene.js`), drawn on its mana HUD.
+- A fight's lessons leave with it (`combat-lessons.js` `until`, `scene/channels/guide.js`): a lesson can name the bus
+  condition it is let go on, and a fight's name its arena's `begun` at 2, which the arena now sets at its last wave's
+  clear. A brawl won before its last lesson leaves nothing on the guide that could no longer be done; only the lessons
+  done are said on the bus. A guide whose lessons name none is byte for byte as it was.
 - The bar's brawl teaches the fists Lucien kicked with, the string, the heavy, the push kick, the switch to the sword,
   the launcher and an air string, with a third wave for room to learn in. The citadel's first fight teaches the
   pistols, the dodge and the lock on.
@@ -52,7 +58,9 @@
     cased in dark wood.
   - **The fittings** (`era/bar-dress.js`, `era/style/dive-bar.js`): the counter runs the back wall with a brass foot
     rail and a lane behind it. The back-bar stands round the doorway to the back, with shelves of bottles and the
-    mirror. The neon devil hangs on the brick, an amber beer mug and a blue cocktail glass on the side walls. Stools
+    mirror. Each bottle is one of six kinds by its place (a tall whisky, a squat bourbon, a long-necked wine, a fat rum, a
+    slim gin, a little liqueur), stood its own width apart, in dark glass lit by the room. Its tables keep clear of each doorway's way in,
+    stepping along the room to the nearest clear place, so a walker coming through a side door never meets one. The neon devil hangs on the brick, an amber beer mug and a blue cocktail glass on the side walls. Stools
     line the counter. Leather booths take the front corners either side of the bar's own street door. Tables and
     chairs stand clear of the room's middle, framed pictures and mirrors hang between brass sconces, and pendants hang
     over the bar and the tables.
@@ -60,6 +68,22 @@
     back-bar, booths and tables are solid.
   - The bar's level uses the kit, not the city-night cube, which had laid its own tiles and dropped any kit's
     fittings. Its taproom is a dive's, 13 × 10 m under a 4.2 m tin ceiling: a short bar, a handful of stools, one booth, two small tables, a jukebox and a dartboard. The brawl's laws ask a bigger, taller room for a melee and its launches, and say so as advice.
+- The bar is drawn in the seventh generation's form render, as the citadel after it is: its surfaces material, lit by
+  its own lamps and signs with each lamp's shadow, the neon and the jukebox burning past white, the people casting as
+  they move. A room kit can name the era it is read in by default (`era/stage.js` a kit's `era`, `stageKitEraOf`, read
+  by `worlds/world-scene.js` where no cube names one; a read's or an export's own era over it); the dive bar names the
+  seventh generation. Every other kit names none and reads as it did.
+- A building level's page carries the building's places (`gameworld/levels.js`): its rooms by name and their sides, the
+  ones its story was bound on, so a scene that walks someone to the kitchen plays on the page. Before, the page had only
+  its start and exit, and refused such a scene.
+- A scene's shot indoors keeps its eye inside the room (`scene/channels/controllable/index.js` `shotWalls`, asked by
+  `scene/scene-three.js` of a page whose world plays scenes and has walls): the line from what the shot frames back to
+  its eye is tested against the world, past the furniture round the actors, and the eye drawn in short of the first wall,
+  as a follow camera's is. Played in the bar, a wide on Lucien stood its camera outside the building, looking at its
+  outer wall. Every page without scenes, or without walls, keeps every byte.
+- Lucien is the rail's hero where the creator names none: a man, his hair swept back, in the duelist's long coat in dark
+  colours. The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of it), not the
+  setting's tunics.
 - A fight laid in a room smaller than its kind asks (`gameworld/tasks.js`): a wave its layout had no ground for comes in
   by the room's doorways, each foe just inside one and the next a step along the wall, instead of standing outside the
   walls. A fight in a room big enough is laid as it was.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { assembleStageScene, planStage, buildStageGeometry, STAGE_KITS } from './stage.js';
+import { assembleStageScene, planStage, buildStageGeometry, STAGE_KITS, stageKitEraOf } from './stage.js';
 import { withProgram } from './programs.js';
 import { barDress, DEVIL_STROKES } from './bar-dress.js';
 import { barTexture, BAR_KEYS } from './bar-tiles.js';
@@ -95,6 +95,12 @@ describe('the dive bar', () => {
     expect(anchor('jukebox')).toMatchObject({ solid: true });
     expect(anchor('jukebox').box.min[1] - r.y0).toBeLessThan(0.3);
     expect(scene.faces.some((f) => f.group === 'stage:dartboard')).toBe(true);
+  });
+
+  it('read in the form render by default (the seventh generation: its lamps light its materials and cast); a cube\'s era over it, and a kit that names none as it was', () => {
+    expect(stageKitEraOf(BAR)).toBe('gen-7');
+    expect(stageKitEraOf({ ...BAR, geocube: 'gothic-night' })).toBe(null);
+    expect(stageKitEraOf({ kind: 'stage', kit: 'gothic-stone' })).toBe(null);
   });
 
   it('deterministic: the same recipe, the same bar', () => {
