@@ -32,9 +32,9 @@ const f = Object.freeze;
 // (the bar is its own kit, era/style/dive-bar.js: its wood, brick and tin, its fittings and its neon, lit by its own
 // lamps; no cube paints it)
 export const FALLEN_ANGEL_LOOK = f({ kit: 'dive-bar' });
-// the taproom: a big old bar under a high tin ceiling, as wide as its brawl asks (a melee's ring and the way round it),
-// as high as a launch asks
-export const BAR_ROOM = f({ w: 18, d: 16, h: 6 });
+// the taproom: a dive, small and close under its tin ceiling (its brawl's laws ask a bigger room: said as advice, and
+// its later waves come in by its doorways where the room has no ground for them, tasks.js)
+export const BAR_ROOM = f({ w: 13, d: 10, h: 4.2 });
 
 // the bestiary the bar adds: the patrons' true forms, the infernal people
 export const BAR_FOES = f({
@@ -77,7 +77,7 @@ export const BAR_FORMS = becomes;
 export function barLevel() {
   return {
     name: "The Devil's Neon",
-    // (its taproom sized for its brawl: a melee's ring and the way round it, and a launch's headroom, gameroom/laws.js)
+    // (its taproom a dive's, BAR_ROOM)
     building: { use: 'tavern', kit: FALLEN_ANGEL_LOOK.kit, rooms: { taproom: { ...BAR_ROOM } } },
     goal: { tasks: [{ fight: 'brawl', at: 'taproom', after: 'walk-in', teach: [...BAR_TEACH.teach], holding: BAR_TEACH.holding }] },
   };

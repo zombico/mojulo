@@ -60,6 +60,12 @@ describe('Fallen Angel\'s campaign', () => {
     const pilot = M.entities[0], strike = JSON.stringify(M.play.scenes[0]).match(/"strike":\{[^}]*\}/)[0];
     expect(strike).toContain(`"who":"${pilot.id}"`);
     expect(pilot.rule.weapons.some((W) => W.moveset.moves.kick)).toBe(true);
+    // (a dive smaller than a melee asks: every wave of the brawl stands in the taproom, those its layout had no ground
+    // for come in by its doorways, tasks.js)
+    for (const e of M.entities.filter((x) => /^foe-/.test(x.id) && /-t1f/.test(x.id))) {
+      const [x, y] = e.transform.pos;
+      expect(x > 0 && x < BAR_ROOM.w && y > 0 && y < BAR_ROOM.d, e.id).toBe(true);
+    }
     // (the bartender behind the bar, at the back; the one who comes up behind him by the door)
     const at = (id) => M.entities.find((e) => e.id === id).transform.pos;
     expect(at('barkeep')[1]).toBeGreaterThan(at('creeper')[1]);

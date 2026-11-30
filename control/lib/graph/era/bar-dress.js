@@ -10,7 +10,8 @@
  *                 curling beside it, in red tube standing off the brick; its light red over the bar
  *   the door      the street door on the front wall, the bar's own where the wall has no opening: a dark frame, a
  *                 panelled leaf, a frosted pane lit faintly from the street
- *   the room      stools down the counter's front; a booth in each free run of the front wall either side of the way in
+ *   the room      stools down the counter's front (a dive's bar short: `share` of the wall); `n` booths in the front
+ *                 wall's corners, a jukebox in the next free corner, a dartboard on the side wall by the door
  *                 (a table against the wall, a high-backed leather bench either side of it); round tables toward the
  *                 corners, clear of the room's middle (where its fights are fought), chairs round them
  *   the signs     neon on the side walls: an amber beer mug, a blue cocktail glass, each its own colour's light
@@ -179,6 +180,42 @@ function frame(out, F, u, D, kind) {
   if (kind) face(-w + r, w - r, z0 + r, z1 - r, 0.02, null);
   else { face(-w + r, w - r, z0 + r, z1 - r, 0.02, '#1e1612'); face(-0.12, 0.14, z0 + r + 0.08, z1 - r - 0.1, 0.025, '#5a3a24'); face(-w + r + 0.06, w - r - 0.06, z0 + r + 0.04, z0 + r + 0.14, 0.025, '#3a2a1c'); }
 }
+/** A jukebox standing at (x, y), its back to the front wall: a wood cabinet, an arched front lit amber, a panel of
+ *  title cards lit teal, a grille under them. → { box, light } */
+function jukebox(out, x, y, D) {
+  const J = D.jukebox, w = J.w / 2, d = J.d / 2, wood = plain([0.3, 0.14, 0.08], 'stage:jukebox'), yf = y + d, n = [0, 1, 0];
+  box(out, [x - w, y - d, 0], [x + w, y + d, J.h * 0.72], wood, 0.5);
+  // (the arch: its top a half lathe over the cabinet, lit)
+  const arch = []; for (let k = 0; k < 8; k++) {
+    const a0 = (Math.PI * k) / 8, a1 = (Math.PI * (k + 1)) / 8, z0 = J.h * 0.72, R = w;
+    arch.push({ corners: [[x + R * Math.cos(a0), yf, z0 + R * Math.sin(a0) * 0.75], [x + R * Math.cos(a1), yf, z0 + R * Math.sin(a1) * 0.75], [x + R * Math.cos(a1), y - d, z0 + R * Math.sin(a1) * 0.75], [x + R * Math.cos(a0), y - d, z0 + R * Math.sin(a0) * 0.75]].map(P), normal: [Math.cos((a0 + a1) / 2), 0, Math.sin((a0 + a1) / 2)].map(r5), outNormal: [Math.cos((a0 + a1) / 2), 0, Math.sin((a0 + a1) / 2)].map(r5), fill: J.glow, emissive: hexRgb(J.glow), emissiveStrength: 2, group: 'stage:jukebox' });
+    arch.push({ corners: [[x, yf + 0.001, J.h * 0.72], [x + R * Math.cos(a1), yf + 0.001, J.h * 0.72 + R * Math.sin(a1) * 0.75], [x + R * Math.cos(a0), yf + 0.001, J.h * 0.72 + R * Math.sin(a0) * 0.75], [x, yf + 0.001, J.h * 0.72]].map(P), normal: n, outNormal: n, fill: J.glow, emissive: hexRgb(J.glow), emissiveStrength: 1.4, group: 'stage:jukebox' });
+  }
+  out.push(...arch);
+  const lit = (x0, x1, z0, z1, fill, k) => out.push({ corners: [[x0, yf + 0.002, z0], [x1, yf + 0.002, z0], [x1, yf + 0.002, z1], [x0, yf + 0.002, z1]].map(P), normal: n, outNormal: n, fill, emissive: hexRgb(fill), emissiveStrength: k, group: 'stage:jukebox' });
+  lit(x - w * 0.75, x + w * 0.75, J.h * 0.45, J.h * 0.66, J.panel, 1.6);
+  lit(x - w * 0.9, x - w * 0.8, 0.15, J.h * 0.7, J.glow, 2);
+  lit(x + w * 0.8, x + w * 0.9, 0.15, J.h * 0.7, J.glow, 2);
+  for (let z = 0.18; z < J.h * 0.38; z += 0.05) lit(x - w * 0.6, x + w * 0.6, z, z + 0.015, '#2a1a10', 0.1);
+  return { box: { min: P([x - w, y - d, 0]), max: P([x + w, y + d, J.h]) }, light: { at: P([x, yf + 0.4, J.h * 0.6]), n, color: J.light.color, intensity: J.light.intensity, radius: J.light.radius, fixture: 'jukebox' } };
+}
+/** A dartboard on the side wall by the street door: its rings in the old colours, a dark surround. */
+function dartboard(out, r, D) {
+  const Db = D.dartboard, { F, runs } = runsOf(r, '+x', 0.6), run = runs[0];
+  if (!run) return;
+  const u = run[0] + (run[1] - run[0]) * Db.at, c = [F.o[0] + F.U[0] * u + F.N[0] * 0.04, F.o[1] + F.U[1] * u + F.N[1] * 0.04, Db.z];
+  // (concentric rings, each a lathe of a flat annulus facing out of the wall: turned to face along F.N)
+  const rings = [[Db.r * 1.25, '#1a1410'], [Db.r, '#141210'], [Db.r * 0.95, '#c8302a'], [Db.r * 0.88, '#e6dcc0'], [Db.r * 0.55, '#2f7a3a'], [Db.r * 0.49, '#e6dcc0'], [Db.r * 0.1, '#2f7a3a'], [Db.r * 0.04, '#c8302a']];
+  const N = F.N, A = F.U, B = [0, 0, 1];
+  rings.forEach(([R, fill], i) => {
+    const off = 0.005 * (i + 1);
+    for (let k = 0; k < 20; k++) {
+      const a0 = (2 * Math.PI * k) / 20, a1 = (2 * Math.PI * (k + 1)) / 20, at = (a, rr) => [c[0] + N[0] * off + A[0] * Math.cos(a) * rr, c[1] + N[1] * off + A[1] * Math.cos(a) * rr, c[2] + Math.sin(a) * rr];
+      out.push({ corners: [at(a0, 0), at(a0, R), at(a1, R), at(a1, 0)].map(P), normal: N, outNormal: N, fill: (i === 3 || i === 5) && k % 2 ? '#1a1410' : fill, group: 'stage:dartboard' });
+    }
+    void B;
+  });
+}
 /** The bar's street door on the front wall at x: a dark frame, a panelled leaf, a frosted pane lit faintly from the street. */
 function streetDoor(out, r, x, D, wood, front) {
   const S = D.street, y = r.y0, w = S.w / 2, rim = plain([0.12, 0.07, 0.05], 'stage:trim');
@@ -188,7 +225,7 @@ function streetDoor(out, r, x, D, wood, front) {
   box(out, [x - w, y, 0], [x + w, y + 0.035, S.h * 0.5], front, 0.5);
   box(out, [x - w, y, S.h * 0.5], [x + w, y + 0.035, S.h], wood, 0.5, ['-y']);
   const g = 0.12, z0 = S.h * 0.55, z1 = S.h - 0.12, n = [0, 1, 0];
-  out.push({ corners: [[x - w + g, y + 0.04, z0], [x + w - g, y + 0.04, z0], [x + w - g, y + 0.04, z1], [x - w + g, y + 0.04, z1]].map(P), normal: n, outNormal: n, fill: S.pane, emissive: hexRgb(S.pane), emissiveStrength: 0.7, group: 'stage:glass' });
+  out.push({ corners: [[x - w + g, y + 0.04, z0], [x + w - g, y + 0.04, z0], [x + w - g, y + 0.04, z1], [x - w + g, y + 0.04, z1]].map(P), normal: n, outNormal: n, fill: S.pane, emissive: hexRgb(S.pane), emissiveStrength: 0.35, group: 'stage:glass' });
   box(out, [x + w - 0.16, y + 0.035, 1.0], [x + w - 0.1, y + 0.09, 1.12], plain(hexRgb(D.counter.brass), 'stage:brass'), 1);
 }
 // the sconces round the side and front walls, at even steps along each free run (the booths' and the signs' places kept)
@@ -225,7 +262,8 @@ export function barDress(plan, geom) {
   // ── the bar along the back wall (+y), its length, a flap left at one end; a doorway in the wall behind it is the
   // bartender's way to the back ──
   const back = runsOf(r, '+y', 0.25);
-  const x0 = r.x0 + Cn.inset, x1 = r.x1 - Cn.inset - Cn.flap, yW = r.y1 - W0;
+  // (from the wall's left, `share` of it long: a dive's bar is short)
+  const x0 = r.x0 + Cn.inset, x1 = Math.min(r.x1 - Cn.inset - Cn.flap, x0 + (r.x1 - r.x0 - 2 * Cn.inset) * (Cn.share ?? 1)), yW = r.y1 - W0;
   const yB = r.y1 - Cn.lane, yF = yB - Cn.depth;
   // the counter: its front panelled, its top overhanging the front and the ends, the brass rail on brackets; broken
   // in front of each doorway in the back wall (the pass-through to the back: the way through kept clear)
@@ -282,8 +320,16 @@ export function barDress(plan, geom) {
   const front0 = street === null ? runsOf(r, '-y', 0.5) : { runs: [[0, street - r.x0 - D.street.w / 2 - 0.6], [street - r.x0 + D.street.w / 2 + 0.6, r.x1 - r.x0]] }, need = 2 * D.booth.depth + D.booth.table.w + 0.2;
   const boothAt = [];
   // (a booth in each free run's corner end: the run against the room's corner, else its far end)
-  for (const [a, b] of front0.runs) if (b - a >= need) { const u = a < 0.01 ? a + need / 2 : b - need / 2; boothAt.push(booth(faces, r, '-y', u, D, wood, dark, leather)); }
+  // (`n` booths, in the corners from the left; the jukebox in the next free corner)
+  const corners = front0.runs.filter(([a, b]) => b - a >= need).map(([a, b]) => (a < 0.01 ? a + need / 2 : b - need / 2));
+  for (const u of corners.slice(0, D.booth.n ?? corners.length)) boothAt.push(booth(faces, r, '-y', u, D, wood, dark, leather));
   boothAt.forEach((B0, k) => { solid(`booth-${k + 1}`, 'prop', r.id, B0.box.min, B0.box.max); lights.push(pendant(faces, B0.at[0], B0.at[1], h, D)); });
+  const jr = front0.runs[front0.runs.length - 1];
+  if (D.jukebox && corners.length > boothAt.length && jr) {
+    const J = jukebox(faces, r.x0 + jr[1] - D.jukebox.w / 2 - 0.15, r.y0 + W0 + D.jukebox.d / 2 + 0.02, D);
+    solid('jukebox', 'prop', r.id, J.box.min, J.box.max); lights.push(J.light);
+  }
+  if (D.dartboard) dartboard(faces, r, D);
   // (the tables at their shares of the room, each clear of the booths, the stools and the room's middle, where its
   // fights are fought)
   const w = r.x1 - r.x0, d = r.y1 - r.y0, mid = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], keep = D.table.clear * Math.min(w, d) + D.table.chairOff;

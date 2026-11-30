@@ -6,8 +6,8 @@ import { barTexture, BAR_KEYS } from './bar-tiles.js';
 import { DIVE_BAR } from './style/dive-bar.js';
 
 // the dive bar (kit `dive-bar`): machine checks for the style card's principles, on a tavern's rooms (its taproom the
-// bar room, sized for a brawl), its back wall carrying the doorway to the kitchen behind the bar
-const BAR = withProgram({ kind: 'stage', kit: 'dive-bar', program: { use: 'tavern', seed: 157, rooms: { taproom: { w: 18, d: 16, h: 6 } } } });
+// bar room, a dive's size), its back wall carrying the doorway to the kitchen behind the bar
+const BAR = withProgram({ kind: 'stage', kit: 'dive-bar', program: { use: 'tavern', seed: 157, rooms: { taproom: { w: 13, d: 10, h: 4.2 } } } });
 const scene = assembleStageScene(BAR), plan = planStage(BAR), geom = buildStageGeometry(plan), dress = barDress(plan, geom);
 const r = plan.rooms.find((x) => x.id === 'taproom');
 const P = DIVE_BAR.principles, D = DIVE_BAR;
@@ -42,23 +42,23 @@ describe('the dive bar', () => {
     expect(C.solid).toBe(true);
     // (broken in front of the doorway to the back: the way through kept clear)
     const counters = dress.anchors.filter((a) => a.id.startsWith('bar-counter'));
-    expect(counters.reduce((s, a) => s + a.box.max[0] - a.box.min[0], 0)).toBeGreaterThan((r.x1 - r.x0) * 0.6);
+    expect(counters.reduce((s, a) => s + a.box.max[0] - a.box.min[0], 0)).toBeGreaterThan((r.x1 - r.x0) * D.counter.share * 0.6);
     for (const op of r.openings['+y']) for (const a of counters) expect(a.box.max[0] <= op.lo || a.box.min[0] >= op.hi).toBe(true);
     expect(r.y1 - C.box.max[1]).toBeCloseTo(D.counter.lane, 2);
     const backs = dress.anchors.filter((a) => a.id.startsWith('back-bar'));
-    expect(backs.length).toBe(2);
+    expect(backs.length).toBeGreaterThan(0);
     const door = r.openings['+y'][0];
     for (const b of backs) expect(b.box.max[0] <= door.lo + 1e-6 || b.box.min[0] >= door.hi - 1e-6).toBe(true);
-    expect(scene.faces.filter((f) => f.group === 'stage:bottle').length).toBeGreaterThan(500);
+    expect(scene.faces.filter((f) => f.group === 'stage:bottle').length).toBeGreaterThan(300);
     expect(scene.faces.some((f) => f.group === 'stage:mirror')).toBe(true);
   });
 
   it(P[2], () => {
     const pend = dress.lights.filter((l) => l.fixture === 'pendant'), scon = dress.lights.filter((l) => l.fixture === 'sconce');
     // (a pendant down the bar every `along`, one over each table and booth; none higher than `hang` in a tall room)
-    expect(pend.length).toBeGreaterThan(8);
+    expect(pend.length).toBeGreaterThan(3);
     for (const l of pend) expect(l.at[2]).toBeLessThanOrEqual(D.pendant.hang);
-    expect(scon.length).toBeGreaterThan(4);
+    expect(scon.length).toBeGreaterThan(1);
     // (warm, all of them)
     for (const l of [...pend, ...scon]) expect(parseInt(l.color.slice(1, 3), 16)).toBeGreaterThan(parseInt(l.color.slice(5, 7), 16));
   });
@@ -78,12 +78,23 @@ describe('the dive bar', () => {
     const mid = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], keep = D.table.clear * Math.min(r.x1 - r.x0, r.y1 - r.y0);
     const solids = dress.anchors.filter((a) => a.solid);
     expect(solids.filter((a) => a.id.startsWith('table-')).length).toBeGreaterThan(1);
-    expect(solids.filter((a) => a.id.startsWith('booth-')).length).toBe(2);
+    expect(solids.filter((a) => a.id.startsWith('booth-')).length).toBe(D.booth.n);
     for (const a of solids.filter((x) => /^(table|booth)-/.test(x.id))) expect(Math.hypot(a.at[0] - mid[0], a.at[1] - mid[1]), a.id).toBeGreaterThan(keep);
     // (a booth never in front of the street door: the bar's own, drawn at the front wall's middle, its pane lit)
     const mx = (r.x0 + r.x1) / 2;
     for (const a of solids.filter((x) => x.id.startsWith('booth-'))) expect(a.box.max[0] <= mx - D.street.w / 2 || a.box.min[0] >= mx + D.street.w / 2).toBe(true);
     expect(scene.faces.some((f) => f.group === 'stage:glass' && Math.abs(centroid(f)[0] - mx) < 0.1)).toBe(true);
+  });
+
+  it(P[4], () => {
+    // (a short bar, few seats: a handful of stools, the card's booths, two tables; the jukebox in a front corner, the
+    // dartboard on the side wall)
+    const stools = new Set(scene.faces.filter((f) => f.group === 'stage:leather' && centroid(f)[2] > 0.6 && centroid(f)[2] < 0.9).map((f) => centroid(f)[0].toFixed(0)));
+    expect(stools.size).toBeLessThanOrEqual(8);
+    expect(dress.anchors.filter((a) => a.id.startsWith('table-')).length).toBeLessThanOrEqual(2);
+    expect(anchor('jukebox')).toMatchObject({ solid: true });
+    expect(anchor('jukebox').box.min[1] - r.y0).toBeLessThan(0.3);
+    expect(scene.faces.some((f) => f.group === 'stage:dartboard')).toBe(true);
   });
 
   it('deterministic: the same recipe, the same bar', () => {

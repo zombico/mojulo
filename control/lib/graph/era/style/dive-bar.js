@@ -11,6 +11,7 @@ export const DIVE_BAR = f({
     'Three materials and three values: a dark wood floor, walls of wood below and oxblood plaster above, a dark tin ceiling; the back wall behind the bar old brick.',
     'The bar is the set piece: the counter runs along the back wall, the back-bar behind it lined with bottles under a mirror, and everything in the room faces it.',
     'Lit low and warm, in pools: a pendant over each table and down the bar, the dark between them kept; no daylight.',
+    'A dive is small and close: a short bar, few seats, a booth, a couple of tables, a jukebox and a dartboard; the floor between them for whoever is standing.',
     'One hot colour: the neon over the back-bar, a red devil, lights the brick and the bottles red; everything else is wood and brass.',
     'Worn where people are: the floor pale down the bar and between the tables, the bar top ringed, the brass rail rubbed bright.',
   ]),
@@ -27,23 +28,27 @@ export const DIVE_BAR = f({
   // `hang` over the floor (a tall room's on longer cords); their light warm and short; over each table and every `along`
   // metres down the bar
   pendant: f({ drop: 1.05, hang: 2.45, shade: f({ r: 0.2, h: 0.18 }), shadeFill: '#1f3a2c', bulb: '#ffcf8a', color: '#ffb066', intensity: 2.3, radius: 5.6, along: 1.8 }),
-  // the COUNTER: along the back wall, `lane` metres out from it (the bartender's walk), `depth` deep, `h` high, its top
+  // the COUNTER: along the back wall from its left, `share` of the wall long (a dive's bar is short), `lane` metres out
+  // from it (the bartender's walk), `depth` deep, `h` high, its top
   // `top` thick overhanging `over`; a brass foot rail `rail.z` over the floor; a flap left open `flap` metres at one end;
   // a pass-through in front of a doorway in the wall behind it, `pass` wider than the doorway each side
-  counter: f({ lane: 1.35, depth: 0.62, h: 1.08, top: 0.06, over: 0.08, inset: 1.0, flap: 1.2, pass: 0.35, rail: f({ z: 0.22, r: 0.025, out: 0.22, every: 1.2 }), brass: '#b08a3e' }),
+  counter: f({ lane: 1.35, depth: 0.62, h: 1.08, top: 0.06, over: 0.08, inset: 0.6, flap: 1.0, pass: 0.35, share: 0.66, rail: f({ z: 0.22, r: 0.025, out: 0.22, every: 1.2 }), brass: '#b08a3e' }),
   // the BACK-BAR: a cabinet against the back wall, two shelves of bottles over it, a mirror behind them
   backbar: f({ depth: 0.45, h: 0.95, shelves: f([1.35, 1.75]), shelfDepth: 0.22, mirror: f({ z0: 1.05, z1: 2.15 }), bottle: f({ every: 0.13, r: 0.035, h: [0.24, 0.34] }),
     glass: f(['#3c6b2e', '#7a4a18', '#d8c27a', '#2c4a6e', '#8a1c1c', '#c9d6d0']) }),
   // the STREET DOOR: `w` × `h`, its upper half a frosted pane lit faintly from the street (`pane`)
-  street: f({ w: 1.1, h: 2.3, pane: '#46586a' }),
+  street: f({ w: 1.1, h: 2.3, pane: '#2a3440' }),
   // the STOOLS: down the front of the counter, every `every`, a leather seat on a chrome post
-  stool: f({ every: 0.75, h: 0.76, r: 0.19, post: 0.03, base: 0.2, ring: 0.32 }),
-  // the BOOTHS: in the free runs of the front wall either side of the way in, each two high-backed benches facing over a
-  // table against the wall
-  booth: f({ n: 2, len: 1.6, depth: 0.55, seat: 0.46, back: 1.25, table: f({ w: 0.75, h: 0.76 }), gap: 1.5 }),
+  stool: f({ every: 1.15, h: 0.76, r: 0.19, post: 0.03, base: 0.2, ring: 0.32 }),
+  // the BOOTHS: `n` of them, in the front wall's corners from the left, each two high-backed benches facing over a table
+  // against the wall
+  booth: f({ n: 1, len: 1.6, depth: 0.55, seat: 0.46, back: 1.25, table: f({ w: 0.75, h: 0.76 }), gap: 1.5 }),
   // the TABLES: round, a pedestal under each, chairs round them; set at `at` (shares of the room's width and depth from its
   // front left), each kept `clear` of the room's middle (what its fights are fought in: a share of its smaller side)
-  table: f({ r: 0.4, h: 0.76, chairs: 3, chairOff: 0.62, at: f([f([0.17, 0.36]), f([0.83, 0.36]), f([0.17, 0.62]), f([0.83, 0.62])]), clear: 0.3 }),
+  table: f({ r: 0.36, h: 0.76, chairs: 2, chairOff: 0.58, at: f([f([0.18, 0.52]), f([0.82, 0.52])]), clear: 0.3 }),
+  // the JUKEBOX: in the front corner the booth leaves, its arched front lit; the DARTBOARD on the side wall by the door
+  jukebox: f({ w: 0.85, d: 0.6, h: 1.55, glow: '#ffb347', panel: '#36c2c0', light: f({ color: '#ffb060', intensity: 0.9, radius: 3 }) }),
+  dartboard: f({ r: 0.23, z: 1.73, at: 0.28 }),
   // the NEON: a devil on the brick over the back-bar: a head with horns, two eyes, a grin and a pointed beard, its tail
   // curling up beside it, drawn in red tube standing off the brick; its light red over the bar. A taller wall than `z`
   // and `size` were drawn for (3 m) takes a bigger sign, higher: `grow` of the wall over 3 m each

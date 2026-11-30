@@ -59,4 +59,7 @@
   - The room is lit by those lamps and signs alone, warm and low with the neon as its one hot colour. The counter,
     back-bar, booths and tables are solid.
   - The bar's level uses the kit, not the city-night cube, which had laid its own tiles and dropped any kit's
-    fittings. Its taproom is 18 × 16 m and 6 m high, the size the brawl's laws ask for.
+    fittings. Its taproom is a dive's, 13 × 10 m under a 4.2 m tin ceiling: a short bar, a handful of stools, one booth, two small tables, a jukebox and a dartboard. The brawl's laws ask a bigger, taller room for a melee and its launches, and say so as advice.
+- A fight laid in a room smaller than its kind asks (`gameworld/tasks.js`): a wave its layout had no ground for comes in
+  by the room's doorways, each foe just inside one and the next a step along the wall, instead of standing outside the
+  walls. A fight in a room big enough is laid as it was.

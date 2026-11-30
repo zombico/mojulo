@@ -59,6 +59,24 @@ function doorway(a, b) {
   return null;
 }
 
+// A WAVE WITH NO GROUND: a foe the fight's layout stands outside its room (a room smaller than its kind asks: the laws say
+// so) comes in by the room's doorways instead, each at a doorway's inside point, the next a step along the wall from it.
+// One the room holds stands as laid: a fight laid in a room big enough is as it was.
+const INSET = 0.4, STEP = 0.8;
+function inRoom(placed, box, ways) {
+  const inside = (p) => p[0] > box.x + INSET && p[0] < box.x + box.w - INSET && p[1] > box.y + INSET && p[1] < box.y + box.d - INSET;
+  if (!ways.length || placed.every((wave) => wave.every((f) => inside(f.at)))) return placed;
+  let n = 0;
+  return placed.map((wave) => wave.map((f) => {
+    if (inside(f.at)) return f;
+    const W = ways[n % ways.length], along = Math.floor(n / ways.length), side = along % 2 ? -1 : 1, off = Math.ceil(along / 2) * STEP * side;
+    // (the doorway's inside point, `back`, stepped along the wall it is in)
+    const wall = Math.abs(W.back[0] - W.at[0]) > Math.abs(W.back[1] - W.at[1]) ? [0, 1] : [1, 0];
+    n++;
+    return { ...f, at: [r3(W.back[0] + wall[0] * off), r3(W.back[1] + wall[1] * off), W.back[2] ?? 0], heading: r3(Math.atan2(box.y + box.d / 2 - W.back[1], box.x + box.w / 2 - W.back[0])), through: W.id };
+  }));
+}
+
 export function layTasks(G, level, stage) {
   const tasks = G.levels[level]?.goal?.tasks ?? [], plan = withProgram(stage.manifest), needs = roomNeeds(G);
   const rooms = new Map(plan.rooms.map((r) => [r.id, r])), findings = [];
@@ -80,7 +98,7 @@ export function layTasks(G, level, stage) {
     const box = { x: R.x, y: R.y, w: R.w, d: R.d, h: R.h, z: R.z0 ?? 0 };
     const fight = layFight(needs, { kind: F.kind, seed: F.seed, box, ways: ways.map((w) => ({ id: w.id, at: w.at })), entry, from });
     const laws = [...fightLaws(fight.local, needs), fitsLaw(box, needs, F.kind)];
-    const placed = fightPlacements(G, fight, fightCast(G, F.kind, F.waves ?? null), { tag: `t${k + 1}` });
+    const placed = inRoom(fightPlacements(G, fight, fightCast(G, F.kind, F.waves ?? null), { tag: `t${k + 1}` }), box, fight.anchors.ways);
     for (const p of fight.primitives) {
       const kind = PROP_OF[p.kind];
       if (!kind || PRIMITIVES[p.kind].mark) continue;
