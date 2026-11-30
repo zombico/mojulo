@@ -2,7 +2,7 @@
 // level (a shrine the rest before the boss), its fights by role, its light. One plan picked in code (one on a program of
 // its own): the concept. Every plan laid and assembled: ebon-levels.deep.test.js.
 import { describe, it, expect } from 'vitest';
-import { EBON_LEVELS, EBON_LEVEL_IDS, EBON_FIGHTS, ebonLevelPlan, ebonPlanOfWords } from './ebon-levels.js';
+import { EBON_LEVELS, EBON_LEVEL_IDS, EBON_FIGHTS, ebonLevelPlan, ebonPlanOfWords, praetorOfLevel } from './ebon-levels.js';
 import { LIGHT_MOODS } from './action-first-level.js';
 import { ACTION_LEVELS } from './action-levels.js';
 import { PROGRAMS } from '../era/programs.js';
@@ -17,8 +17,11 @@ describe('a knight\'s level plan', () => {
     const T = P.level.goal.tasks;
     expect(T.at(-2)).toEqual({ rest: true, at: expect.any(String) });
     expect(P.fights[T.at(-1).fight].kind).toBe('boss');
-    // (its fights by role, the cast's to fill)
-    for (const t of T.filter((x) => x.fight)) expect(P.fights[t.fight].waves).toEqual(EBON_FIGHTS[P.fights[t.fight].kind]);
+    // (its fights by role, the cast's to fill; its boss the Praetor whose arena it is, where one is)
+    for (const t of T.filter((x) => x.fight)) {
+      const F = P.fights[t.fight], own = F.kind === 'boss' ? praetorOfLevel(id) : null;
+      expect(F.waves).toEqual(own ? [{ [own]: 1 }] : EBON_FIGHTS[F.kind]);
+    }
     expect(Object.keys(P.level.building.plot)).toEqual(T.map((t) => t.at));
     expect(P.level.building.geocube.light.shade).toBe(LIGHT_MOODS[R.mood].shade);
     // (the shrine's flame lit in its mood, the way on from it lit)
