@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { composeLive } from './compose.js';
-import { frameEntity } from '../../assault-frame/pilot.js';
+import { frameEntity, PILOT_STEADY, FOE_CLIP } from '../../assault-frame/pilot.js';
+import { MTS } from '../../assault-frame/mts.js';
 import { assembleFrame } from '../../assault-frame/assemble.js';
 import { ACES } from '../../assault-frame/aces.js';
 
@@ -401,11 +402,57 @@ describe('the assault frame', () => {
     expect(F.boosting).toBe(false);
     const hp0 = F.body.hp; F.body.hp -= 100; run(st, {}, 1);
     expect(hp0 - F.body.hp).toBeCloseTo(100 * S.bonus, 0);
-    // (the reel runs out, and the bar comes back from nothing)
+    // (the reel runs out, and the frame stands with its bar full: built up again from the top)
     run(st, {}, Math.round(S.stagger / DT) + 2);
     expect(F.stagger).toBe(0);
-    expect(F.stab).toBeGreaterThan(0);
+    expect(F.poise).toBeGreaterThan(F.poiseMax * 0.99);
     expect(F.staggers).toBe(1);
+  });
+
+  // NO CHAIN STAGGER (assault-frame/pilot.js PILOT_STEADY, FOE_CLIP; the mind's MIND_BURST): the pilot's bar the deeper,
+  // a foe's guns on short magazines fired in bursts, and a reel that ends with the bar full
+  it('the pilot\'s frame is the steadier; a foe\'s guns hold short magazines and reload, an ally\'s as built', () => {
+    const P = frameEntity(MTS.rhino.build, { id: 'p', at: [0, 0, 0], pilot: true }), F = frameEntity(MTS.rhino.build, { id: 'f', at: [0, 0, 0], mind: {} });
+    const W = frameEntity(MTS.rhino.build, { id: 'w', at: [0, 0, 0], mind: { ally: true } }), S = assembleFrame(MTS.rhino.build);
+    expect(P.body.poise).toBeCloseTo(F.body.poise * PILOT_STEADY, 1);
+    expect(P.body.poiseRegen).toBeCloseTo(F.body.poiseRegen * PILOT_STEADY, 1);
+    const g = F.rule.slots.armR, m = F.rule.slots.backR;
+    expect(g.fire).toBe('auto');
+    expect(g.mag).toBe(Math.round(g.rof * FOE_CLIP.auto));
+    expect(g.reload).toBe(S.weapons.armR.reload);
+    // (a gun with no reload of its own reloads for the floor; an ally's guns as built)
+    expect(S.weapons.backR.reload ?? 0).toBeLessThan(FOE_CLIP.reload);
+    expect(m.mag).toBe(FOE_CLIP.shots);
+    expect(m.reload).toBe(FOE_CLIP.reload);
+    expect(W.rule.slots.armR.mag).toBe(S.weapons.armR.mag);
+  });
+
+  it('a foe fires in bursts and runs its clip dry: its gatling is never a stream', () => {
+    const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, 0, 0], pilot: true }), frameEntity(MTS.rhino.build, { id: 'f', at: [120, 0, 0], team: 'foes', mind: { range: 120, aggression: 0.4, dodge: 0 } })], pilot: 'p' });
+    const F = st.byId.f, G = F.rule.slots.armR;
+    let shots = 0, gap = 0, longest = 0, reloaded = false;
+    for (let i = 0; i < Math.round(14 / DT); i++) {
+      st.byId.p.body.hp = st.byId.p.body.hpMax; st.byId.p.poise = st.byId.p.poiseMax;
+      const n0 = (G.st && G.st.shots) || 0;
+      run(st, {}, 1);
+      const n1 = (G.st && G.st.shots) || 0;
+      if (n1 > n0) { shots += n1 - n0; gap = 0; } else longest = Math.max(longest, (gap += DT));
+      if (G.st && G.st.rl > 0) reloaded = true;
+    }
+    expect(shots).toBeGreaterThan(G.mag);
+    expect(reloaded).toBe(true);
+    // (it lets go between its bursts: never more than its clip's seconds of fire without a break)
+    expect(longest).toBeGreaterThan(0.5);
+    expect(shots).toBeLessThan(14 * G.rof * 0.6);
+  });
+
+  it('a frame out of its reel stands with its bar full: the next round of the fire that broke it chips it, never breaks it', () => {
+    const st = world(), P = st.byId.p;
+    run(st, {}, 2);
+    P.stagger = 0.05; P.poise = 0;
+    run(st, {}, 6);
+    expect(P.stagger).toBe(0);
+    expect(P.poise).toBeGreaterThan(P.poiseMax * 0.99);
   });
 
   it('the bar builds under fire: it comes back only once the frame has gone its hold unhit', () => {

@@ -206,6 +206,12 @@ export function buildRulesFrame(E) {
     // at once. An ace in a phase cuts by its phase's own keys, its rush told first: never this)
     const EG = e.rule.edge;
     if (EG && !PH && e.locked && d < EG.reach * 0.85 && !e.lunge && !((e.slashCd || 0) > 0) && (P.stagger > 0 || dice(e) < dt * 2 * (M.aggression ?? 0.6))) out.slash = 1;
+    // (a foe fires in BURSTS: its guns' triggers held a breath and let go, MIND_BURST, whatever else said to fire; its
+    // blade and its kick its own. An ally's fire as it was)
+    if (!M.ally) {
+      if ((e.mindFireT = (e.mindFireT ?? 0) - dt) <= 0) { e.mindFiring = !e.mindFiring; const B = e.mindFiring ? MIND_BURST.on : MIND_BURST.off; e.mindFireT = B[0] + B[1] * dice(e); }
+      if (!e.mindFiring) { out.fire = out.backR = out.backL = 0; if (!blade) out.alt = 0; }
+    }
     return out;
   }
 
@@ -523,8 +529,9 @@ export function buildRulesFrame(E) {
       }
       e.frHp = e.body.hp;
     }
-    // (the bar held empty while it reels: it comes back from nothing once the reel is over)
-    if (reeling) { e.stagger = Math.max(0, e.stagger - dt); e.locomotion = e.airborne ? 'fall' : 'land'; e.thrust = 0; e.moving = false; if (Number.isFinite(e.poise)) e.poise = 0; }
+    // (the bar held empty while it reels, and full as the reel is over: a frame out of its reel is built up again from the
+    // top, never broken again by the next round of the fire that broke it)
+    if (reeling) { e.stagger = Math.max(0, e.stagger - dt); e.locomotion = e.airborne ? 'fall' : 'land'; e.thrust = 0; e.moving = false; if (Number.isFinite(e.poise)) e.poise = e.stagger > 0 ? 0 : (e.poiseMax ?? e.poise); }
     // (the build-up: the bar comes back only once its frame has gone `hold` s unhit; a hit is the bar gone down since
     // the last frame. Its own rate kept aside, an ace's phase setting it, phaseOf)
     if (Number.isFinite(e.poise) && Number.isFinite(e.poiseRegen)) {
@@ -538,6 +545,9 @@ export function buildRulesFrame(E) {
   // (a frame's stability by default: a reel of 2 s, a hit on it 1.5 times as hard, the bar back after 1 s unhit, its way
   // checked at 8 a second; assault-frame/assemble.js gives a built frame its own)
   const STAB = Object.freeze({ stagger: 2, bonus: 1.5, hold: 1, brake: 8 });
+  // (a foe's bursts: its triggers held for the first's seconds and some of the second's, then let go as long; its guns'
+  // magazines their own, short for a foe: assault-frame/pilot.js FOE_CLIP)
+  const MIND_BURST = Object.freeze({ on: [0.9, 0.6], off: [0.7, 0.6] });
   // (what a reeling frame's keys are: none)
   const REEL = Object.freeze({ forward: 0, strafe: 0, boost: 0, qb: 0, jump: 0, jumpHeld: 0, fire: 0, alt: 0, backR: 0, backL: 0, ab: 0, kick: 0, slash: 0, lookDX: 0, lookDY: 0 });
 
