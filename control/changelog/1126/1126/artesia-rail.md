@@ -245,3 +245,15 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Its words:** `length` (a share of the face's half width), `width`, `droop`, `curl` (the tips turned up, a
     handlebar's) and `lift`.
   - **Absent:** no part, and every head's bytes stay as they were.
+- **A hero's designed pieces sized by the figure** (outfit laws 3, `outfit-plan.js` `compileOutfit` `scale`): a hero's
+  wings, belt, pauldrons and the rest of its pieces are now drawn at the figure's own scale, its cast's and its stature.
+  - **Why:** a hero's plan has no creature neck to read its size off, so under version 2 every hero wore them at the
+    canonical size.
+  - **Unchanged:** a full-size hero and every row stamped laws 1 or 2 keep their bytes.
+- **Ramba in Ceres's cast** (`gameworld/artesia.js` `RAMBA`): Casval's own fairy, the figure a close-up shows.
+  - **His size:** a fairy's, a fifth of a man's height, on the light register: about 41,000 faces, from 110,000 at full
+    size.
+  - **His look:** a portly old soldier with a barrel body on short legs, an ice-white crop and a curled handlebar
+    moustache. He wears a steel-blue tunic over ice-white sleeves, silver pauldrons and bracers, and a belt slung at the
+    hips under the belly. His wings are pale ice-blue.
+  - **On the field:** he is a light at Artesia's shoulder, which is still to be built.

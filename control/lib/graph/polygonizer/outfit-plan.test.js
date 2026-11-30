@@ -140,3 +140,19 @@ describe('a placket down the middle of the front', () => {
     expect(studs([{ kind: 'placket', buttons: 4 }])).toBeGreaterThan(studs([{ kind: 'placket', buttons: 0 }]));
   });
 });
+
+describe('a hero\'s designed pieces sized by the figure (outfit laws 3)', () => {
+  // (a piece's own reach: its wing's span, read off the wing's spar from root to tip)
+  const span = (stature, laws) => {
+    const hero = heroRecord({ cast: 'male', head: 'anime', tune: { stature }, outfit: { type: 'outfit', style: 'adventurer', pieces: [{ kind: 'wings' }], ...(laws ? { laws } : {}) } });
+    const parts = expandLayeredManifest({ kind: 'layered', title: 't', hero }).recipe.parts, xs = [];
+    for (const [n, P] of Object.entries(parts)) if (/^wing/.test(n)) for (const st of P.stations ?? []) for (const q of Object.values(st.points ?? {})) xs.push(q[0]);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+  it('under laws 3 a smaller figure wears smaller pieces, in proportion; under laws 2 they keep the canonical size', () => {
+    const full = span(1), half = span(0.5);
+    expect(half / full).toBeCloseTo(0.5, 1);
+    expect(span(0.5, 2)).toBeCloseTo(span(1, 2), 6);     // a row stamped laws 2 keeps its bytes
+    expect(span(1, 2)).toBeCloseTo(full, 6);             // and a full-size figure is the same under either
+  });
+});

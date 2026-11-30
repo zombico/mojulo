@@ -1650,7 +1650,8 @@ function designedPieces(plan, hero) {
   if (!O) return plan;
   const { worn } = sortPieces(plan, O, { once: true });
   // (under the outfit laws the build was stamped with: outfit/principles.js, the pieces' own laws)
-  return worn.length ? compileOutfit({ ...plan, outfit: { intent: O.intent ?? {}, pieces: worn, ...(O.laws !== undefined ? { laws: O.laws } : {}) } }, { rounds: bodyRoundsOf(hero) }) : plan;
+  // (sized by the figure's own scale, the cast's and its stature: outfit-plan.js compileOutfit `scale`, outfit laws 3)
+  return worn.length ? compileOutfit({ ...plan, outfit: { intent: O.intent ?? {}, pieces: worn, ...(O.laws !== undefined ? { laws: O.laws } : {}) } }, { rounds: bodyRoundsOf(hero), scale: planScale({ cast: hero.cast, scale: hero.scale, tune: hero.tune, proportions: hero.proportions ?? 'hero' }) }) : plan;
 }
 /** Which designed pieces sit on this body: each compiled alone, kept when every place it reads is a number on its part
  * (a piece built for a creature's landmarks may find none on a person's: a necklace's pin on a layered chest); the

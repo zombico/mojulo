@@ -228,7 +228,7 @@ describe('the approach', () => {
   }, 120_000);
 });
 
-import { CASVAL, OLRIC } from './artesia.js';
+import { CASVAL, OLRIC, RAMBA } from './artesia.js';
 describe('Casval in Ceres\'s cast', () => {
   it('the prince is a cast member in the hero door\'s pages, read with the world; his sister\'s skin and the house\'s gold', () => {
     const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
@@ -251,5 +251,17 @@ describe('Olric in Ceres\'s cast', () => {
     expect(U.detail).toContainEqual({ prim: 'binding', role: 'panelEdge', group: 'Piping' });
     // (his bun tied in a ring of the house's gold: a hair piece coated in the trim's colour)
     expect(OLRIC.looks.hair.hair[1].shapes.carrots.map((c) => c.coat?.color)).toContain(U.style.tones.Trim);
+  });
+});
+describe('Ramba in Ceres\'s cast', () => {
+  it('the fairy is a cast member at a fairy\'s size on the light register: portly, moustached, winged', () => {
+    const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
+    expect(W.characters.cast.ramba).toBe(RAMBA);
+    expect(() => readGameworld(W)).not.toThrow();
+    expect(RAMBA.looks.body.tune.stature).toBeLessThan(0.3);
+    expect(RAMBA.looks.body.register).toBe('lowpoly');
+    expect(RAMBA.looks.hair.hair[1].moustache).toBeTruthy();
+    expect(RAMBA.looks.underlayer.pieces.map((p) => p.kind)).toEqual(expect.arrayContaining(['wings', 'belt']));
+    expect(RAMBA.looks.underlayer.pieces.find((p) => p.kind === 'belt').at).toBeUndefined();   // at the hips
   });
 });

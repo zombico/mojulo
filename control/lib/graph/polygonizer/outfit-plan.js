@@ -784,13 +784,19 @@ function armourMotif(p, B, G) {
 /** the hood's budget by the hero's register (hero-form.js REGISTERS, a plan's `style`): the box's few planes, the low-poly's
  * facets, else smooth */
 const budgetOf = (style) => (style?.e >= 12 ? 'planes' : style?.slots === 'ring6' ? 'facets' : 'smooth');
-export function compileOutfit(plan, { rounds = 0 } = {}) {
+const z0 = (plan, name) => { const j = plan.joints?.[name]; return Array.isArray(j) ? j[2] : null; };
+export function compileOutfit(plan, { rounds = 0, scale = null } = {}) {
   const O = plan.outfit; if (!O) return plan;
+  // (`scale`: the figure's uniform scale, a hero's (its cast's and its tune's stature: hero-form.js planScale). A hero's
+  // plan carries no creature neck to read the size off (bodyMap's `k`, which would stand at 1 whatever the figure's
+  // height), so under outfit laws 3 its pieces are sized by it: a fairy's wings and belt a fairy's. Under laws 1 and 2, or
+  // with no scale, `k` is the body map's, as before)
   // (`rounds`: the body rounded after it is built, body-smooth.js; its skin and the close cloth over it bulge out between
   // their rings, so the loose layers over them take ROUND_EASE more ease a round)
   // (`laws`: the outfit laws the pieces are compiled under, outfit/principles.js; absent ⇒ 1, a creature's and a row's from
   // before the stamp)
-  const B = { ...bodyMap(plan), round: rounds ? r3(ROUND_EASE * rounds) : 0, laws: O.laws ?? 1, budget: budgetOf(plan.style) }, I = { symmetry: 'symmetric', side: 'R', ...(O.intent || {}) }, pal = I.palette || {};
+  const B0 = bodyMap(plan), heroSized = Number.isFinite(scale) && (O.laws ?? 1) >= 3 && z0(plan, 'neckTop') === null;
+  const B = { ...B0, ...(heroSized ? { k: scale } : {}), round: rounds ? r3(ROUND_EASE * rounds) : 0, laws: O.laws ?? 1, budget: budgetOf(plan.style) }, I = { symmetry: 'symmetric', side: 'R', ...(O.intent || {}) }, pal = I.palette || {};
   const G = (p) => { const role = p.colour ?? OUTFIT_KINDS[p.kind]?.colour ?? 'base'; return /^#/.test(role) ? role : COLOUR_GROUPS[role] ?? COLOUR_GROUPS.base; };
   const pieces = [...O.pieces].map((p, i) => ({ p, i, layer: OUTFIT_KINDS[p.kind]?.layer ?? 9 })).sort((a, b) => a.layer - b.layer || a.i - b.i);
   const garments = [...(plan.garments || [])], adorn = [...(plan.adorn || [])], segments = [...plan.segments], piecePaint = [];
