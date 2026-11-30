@@ -70,6 +70,11 @@ export const PRAETORS = f({
       f({ below: 0.5, moves: f({ gravefall: 2, 'iron-crescent': 2, 'chain-wheel': 2, rampage: 1 }), tempo: 2.5 }),
     ]),
     lines: f({ enter: 'Svothrir, the First Praetor', phases: f(['The chain runs out']) }),
+    finish: f({
+      materials: f({ age: 'worn', Plate: f({ preset: 'steel', base: '#a6b4a0' }), Iron: f({ preset: 'gunmetal', base: '#4a5248' }), Trim: f({ metal: 'gold', finish: 'polished' }), Rivet: f({ metal: 'gold', finish: 'polished' }) }),
+      bake: f({ finish: f({ OutfitAccent: f({ sky: f([f([-1, 0.78]), f([0, 0.95]), f([1, 1.1])]), occlusion: 0.85, edge: 0.35, height: 0.3, rise: 0.2 }), OutfitSecond: 'cloth', Cloth: 'cloth', Socket: 'matte' }), strength: 0.9 }),
+      rim: f([0.74, 0.8, 0.88, 0.6, 2.2]) }),
+    vanish: f({ die: 'dismantle', sever: 'all', linger: 3 }),
     // (the character door's words, read off the drawing: a brute's frame tuned broad and stooped, pale grey-green plate
     // banded across the breast (the theme's ribs) under bell pauldrons crested with upright spikes; the cloak's violet hood worn up
     // over a black helm whose two lenses glow amber, so the face is shadow and eyes (the hood the cloak's own violet, the
@@ -86,7 +91,7 @@ export const PRAETORS = f({
           edge: f([f({ motif: 'rim', group: 'Iron', on: f(['plates']) })]),
           crest: f({ motif: 'spikes', group: 'Plate', profile: 'even', count: 2 }),
           cloth: f({ tabard: f({ group: 'Cloth', len: 0.55, w: 0.3 }) }),
-          helm: f({ n: 2.8, pad: 0.016, crown: 0.75, visor: 'lenses', visorGroup: 'Glow', group: 'Socket' }),
+          helm: f({ n: 2.8, pad: 0.016, crown: 0.9, visor: 'lenses', visorGroup: 'Glow', group: 'Socket' }),
           tones: f({ Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Leather: '#1a1414', Socket: '#050404', Glow: '#f0b030', Cloth: '#1c1226' }),
           emissive: f(['Glow']) }),
         with: f([
@@ -105,7 +110,7 @@ export const PRAETORS = f({
         ]),
         tones: f({ OutfitSecond: '#1c1226', OutfitAccent: '#2e1a40', OutfitTrim: '#c9a64a' }) }) }),
       palette: f({ Skin: '#0a0808', Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Accent: '#4a5248', Leather: '#1a1414', Glow: '#f0b030' }),
-      gear: f({ left: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'arm', end: 'flail' }) }) }) }) }),
+      gear: f({ left: f({ item: 'staff', style: f({ id: 'svothrir', dials: f({ stylize: 0.15, mass: 1.05, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#1e1a1c']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'steel', finish: 'mill' }), accent: f(['matte', '#c9a64a']), wrap: f(['matte', '#1a1414']) }) }), parts: f({ hilt: 'arm', end: 'flail', shaft: f(['matte', '#1e1a1c']) }) }) }) }) }),
   // THE SECOND: Volgoth, lither than the First but as imposing, a serpent cult's knight (Thulsa Doom's, Serpentor's): a
   // bear's head worn for a hood over a face of shadow and amber eyes, dark arms under silver plate, a chest banded in
   // bronze like a snake's belly, a black kilt of strips; a long spear in his right hand and a tall shield on his left arm. His spear outreaches the knight's sword and
@@ -304,6 +309,11 @@ export const PRAETORS = f({
       f({ below: 0.4, moves: f({ hew: 2, 'held-hew': 3, 'reaping-arc': 2, 'run-through': 2, 'ground-splitter': 2 }), tempo: 1.7, temper: 'relentless' }),
     ]),
     lines: f({ enter: 'Caillus, the Third Praetor', phases: f(['The blade will not be hurried', 'The hall splits']) }),
+    finish: f({
+      materials: f({ age: 'worn', Plate: f({ preset: 'steel', base: '#382e46', specular: 0.42, shininess: 30 }), Iron: f({ preset: 'gunmetal', base: '#3a3240' }), Pale: f({ preset: 'steel', base: '#c9c8c6' }), Trim: f({ metal: 'steel', finish: 'polished' }), Accent: f({ metal: 'steel', finish: 'polished' }) }),
+      bake: f({ finish: f({ Mane: f({ sky: f([f([-1, 0.72]), f([0, 0.96]), f([1, 1.15])]), occlusion: 0.6, edge: 0.3, height: 0, rise: 0.45 }), Socket: 'matte' }), strength: 0.9 }),
+      rim: f([0.95, 0.56, 0.3, 0.55, 2.4]) }),
+    vanish: f({ die: 'fall', is: 'sink', linger: 2.5 }),
     // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
     figure: f({ name: 'Caillus', cast: f({ pole: 'male', build: 'heroic' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.08, shoulders: 1.18, waist: 1.06, depth: 1.12, upperArm: 1.12, forearm: 1.1, thigh: 1.1, calf: 1.05, neck: 1.1 }),
@@ -312,7 +322,7 @@ export const PRAETORS = f({
         theme: f({ tones: f({ Plate: '#30283a', Iron: '#3a3240', Trim: '#bdbbc0', Rivet: '#d8d6d2', Accent: '#bdbbc0', Leather: '#1a1418', Pale: '#c9c8c6', Mane: '#efebe2', Socket: '#0c0a10', Glow: '#f0b030' }), emissive: f(['Glow']) }),
         with: f([
           f({ id: 'cranium-face', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Socket', rigid: true, stack: false, signature: f({ kind: 'helm', n: 2.8, pad: 0.011, crown: 0.75, visor: 'lenses', visorGroup: 'Glow', lens: 0.014, group: 'Socket' }) }),
-          f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Pale', rigid: true, stack: false, signature: f({ kind: 'helm', n: 2.4, pad: 0.026, crown: 0.85, flare: 0.5, group: 'Pale', window: f({ w: 0.85, brow: 0.1, bottom: 0.12, thick: 0.006, nape: 0.2, jaw: f({ drop: 0.25, curl: 0.25, wrap: 0.5 }), back: f({ tuck: 0.2 }), rim: f({ group: 'Iron', w: 0.013, t: 0.004 }) }), brow: f({ group: 'Pale', t: 0.012 }), coronet: f({ count: 1, len: 0.22, r: 0.022, u: 0.96, arc: 0.01, lean: 0, profile: 'even', group: 'Pale' }), ponytail: f({ u: 0.86, len: 0.6, r: 0.028, n: 17, spread: 0.5, back: 0.85, wild: 0.9, flick: 0.3, group: 'Mane', tie: f({ group: 'Pale', r: 0.03 }) }) }) }),
+          f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Pale', rigid: true, stack: false, signature: f({ kind: 'helm', n: 2.4, pad: 0.026, crown: 0.85, flare: 0.5, group: 'Pale', window: f({ w: 0.85, brow: 0.1, bottom: 0.12, thick: 0.006, nape: 0.2, jaw: f({ drop: 0.25, curl: 0.25, wrap: 0.5 }), back: f({ tuck: 0.2 }), rim: f({ group: 'Iron', w: 0.013, t: 0.004 }) }), brow: f({ group: 'Pale', t: 0.012 }), coronet: f({ count: 1, len: 0.22, r: 0.022, u: 0.96, arc: 0.01, lean: 0, profile: 'even', group: 'Pale' }), ponytail: f({ u: 0.86, len: 0.6, r: 0.036, n: 22, spread: 0.5, back: 0.85, wild: 0.9, flick: 0.3, group: 'Mane', tie: f({ group: 'Pale', r: 0.03 }) }) }) }),
           f({ id: 'cranium-crest', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Mane', signature: f({ kind: 'polyline', pts: f([f([0, 0.095, 1.967]), f([0, 0.06, 1.997]), f([0, 0, 2.012]), f([0, -0.06, 2.002]), f([0, -0.1, 1.972]), f([0, -0.122, 1.932])]), r: f([0.024, 0.03, 0.03, 0.028, 0.022]), sides: 4, group: 'Mane' }) }),
           f({ id: 'upperArmL-skirt', mode: 'shell', part: 'upperArmL', side: 'L', s: f([0.02, 0.9646]), t: f([0.24, 2.76]), nt: 5, ns: 2, mugen: 0.009, thick: 0.0097, rad: 0.0324, support: 0.02, ramp: 1.316, group: 'Pale', rigid: true, pin: f([3.5, 2, 'L', 'torso']), signature: f({ kind: 'studs', j: -1, count: 3, r: 0.0066, h: 0.0044, m: 4, group: 'Rivet' }) }),
           f({ id: 'torso-pauldronL', mode: 'shell', part: 'torso', over: f(['upperArmL']), side: 'L', s: f([2.6717, 3.45]), t: f([0.8624, 3.1376]), nt: 5, ns: 3, mugen: 0.0108, thick: 0.0097, rad: 0.054, support: 3.45, ramp: 0.929, group: 'Pale', rigid: true, signature: f({ kind: 'studs', j: 0, count: 2, r: 0.0066, h: 0.0044, m: 4, group: 'Rivet' }) }),
@@ -321,7 +331,7 @@ export const PRAETORS = f({
           f({ id: 'torso-pauldronR-trim', mode: 'strap', part: 'torso', path: f([f([2.639, 0.8444, 'R']), f([2.639, 1.2296, 'R']), f([2.639, 1.6148, 'R']), f([2.639, 2, 'R']), f([2.639, 2.3852, 'R']), f([2.639, 2.7704, 'R']), f([2.639, 3.1556, 'R'])]), width: 0.0235, thick: 0.0214, mugen: 0.0005, rad: 0.0097, group: 'Trim', signature: f({ kind: 'studs', count: 1, r: 0.0049, h: 0.0029, m: 4, group: 'Trim' }), over: f([]) }),
         ]) }),
       palette: f({ Skin: '#1a1618', Plate: '#30283a', Iron: '#3a3240', Trim: '#bdbbc0', Rivet: '#d8d6d2', Accent: '#bdbbc0', Leather: '#1a1418', Pale: '#c9c8c6', Mane: '#efebe2', Socket: '#0c0a10', Glow: '#f0b030' }),
-      gear: f({ right: f({ item: 'greatsword', style: f({ id: 'caillus', dials: f({ stylize: 0.5, mass: 1.35, focus: 'blade', ornament: 0 }), lean: f({ W: 1.2, L: 0.92, span: 0.9 }), language: f({ blade: 'cleaver', guard: 'spiked', pommel: 'spike', grip: 'cord' }), edge: f({ fuller: 0, bevel: 0.8, barbs: 6 }), roles: f({ blade: f(['matte', '#d2d1cc']), fittings: f(['matte', '#30283a']), accent: f(['matte', '#c9c8c6']), wrap: f(['matte', '#1a1418']) }) }) }) }) }) }),
+      gear: f({ right: f({ item: 'greatsword', style: f({ id: 'caillus', dials: f({ stylize: 0.5, mass: 1.35, focus: 'blade', ornament: 0 }), lean: f({ W: 1.2, L: 0.92, span: 0.9 }), language: f({ blade: 'cleaver', guard: 'spiked', pommel: 'spike', grip: 'cord' }), edge: f({ fuller: 0, bevel: 0.8, barbs: 6 }), roles: f({ blade: f(['steel', '#cfcec8']), fittings: f(['matte', '#30283a']), accent: f(['matte', '#c9c8c6']), wrap: f(['matte', '#1a1418']) }) }) }) }) }) }),
   // THE FOURTH (the first of the five fought in any order): Horthval, a warlord of the north on the watchtower's lookout:
   // a horned helm, its horns bronze, a dark mask with amber eyes; heavy pale plate under broad pauldrons, a fur skirt, a
   // black belt and its gold buckle; a great warhammer over his shoulder. His hammer breaks the floor: fronts rolling out
