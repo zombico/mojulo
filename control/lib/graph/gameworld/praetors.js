@@ -23,7 +23,8 @@
  *   praetorBoss(id)   → the director's boss words (boss/bosses.js readBoss reads it): name, title, reads, look, moves,
  *                       phases
  *   praetorEntry(id)  → its bestiary entry: its class at the boss's rank, its skin (a stand-in until its figure is minted)
- *   praetorFigure(id) → its figure's words for the hero door (the runner's `foes-<id>` step mints it)
+ *   praetorFigure(id) → its figure's words for the hero door (the runner's `foes-<id>` step mints it), its hands sized
+ *                       to its arms (handsOf: the forearm's tune, a vambrace over it)
  *   praetorLaws(id)   → boss/bosses.js bossLaws on the knight's body
  *
  * Pure: words in, a fight out.
@@ -614,7 +615,22 @@ export function praetorBoss(id) {
 /** its bestiary entry (gameworld/foes.js): its class at the boss's rank; a stand-in's skin (a knight of the dead) until
  *  its figure is minted from its words; a summoner's `summons` (what it calls, another entry of the cast) */
 export const praetorEntry = (id) => { const P = rowOf(id); return { class: P.class, rank: 'boss', skin: { people: 'revenant' }, ...(P.summons ? { summons: copy(P.summons) } : {}) }; };
-/** its figure's words for the hero door (the runner mints it as the Praetor's foe figure, gameworld/runner.js) */
-export const praetorFigure = (id) => copy(rowOf(id).figure);
+/** a Praetor's HANDS sized to its arms: the hand grows with the forearm its tune thickened (a brute's, a warlord's),
+ *  a little more under a vambrace (the plate the hand comes out of), never below the cast's own, at most the tune's
+ *  limit (hero-form.js `hands`); a row that says its own `tune.hands` keeps it */
+export const PRAETOR_HANDS = f({ vambrace: 1.12, min: 1, max: 1.4 });
+export function handsOf(figure) {
+  const T = figure.tune ?? {}, A = figure.adorn;
+  if (T.hands !== undefined) return T.hands;
+  const plated = !!A && A.type === 'armor' && !(A.without ?? []).includes('vambrace');
+  const h = (T.forearm ?? 1) * (plated ? PRAETOR_HANDS.vambrace : 1);
+  return Math.round(Math.min(PRAETOR_HANDS.max, Math.max(PRAETOR_HANDS.min, h)) * 100) / 100;
+}
+/** its figure's words for the hero door (the runner mints it as the Praetor's foe figure, gameworld/runner.js), its
+ *  hands sized to its arms (handsOf) */
+export const praetorFigure = (id) => {
+  const F = copy(rowOf(id).figure), h = handsOf(F);
+  return h === 1 ? F : { ...F, tune: { ...(F.tune ?? {}), hands: h } };
+};
 /** its fight held to the boss laws on the knight's body */
 export const praetorLaws = (id) => bossLaws(praetorBoss(id), KNIGHT_BODY);

@@ -139,3 +139,24 @@ describe('a Praetor that calls the dead', () => {
     expect(L.mechanic.arenas.slice(0, -1).some((A) => A.kin)).toBe(false);
   });
 });
+
+// ITS HANDS SIZED TO ITS ARMS (praetors.js handsOf): the hand grows with the forearm a tune thickened, more under a
+// vambrace, never below the cast's own. Picked in code: the Praetor with the thickest forearm and the one with the thinnest
+import { handsOf, PRAETOR_HANDS } from './praetors.js';
+describe('a Praetor\'s hands', () => {
+  const by = PRAETOR_IDS.slice().sort((a, b) => (PRAETORS[a].figure.tune?.forearm ?? 1) - (PRAETORS[b].figure.tune?.forearm ?? 1));
+  it('grow with the arm they hang from, the vambrace over it counted, within the tune\'s limit', () => {
+    const thick = PRAETORS[by.at(-1)].figure, h = praetorFigure(by.at(-1)).tune.hands;
+    expect(h).toBeGreaterThan(1);
+    expect(h).toBeLessThanOrEqual(PRAETOR_HANDS.max);
+    expect(h).toBeGreaterThanOrEqual(Math.min(PRAETOR_HANDS.max, thick.tune.forearm));
+    expect(handsOf({ tune: { forearm: 1.2 }, adorn: { type: 'armor' } })).toBeCloseTo(1.2 * PRAETOR_HANDS.vambrace, 2);
+    expect(handsOf({ tune: { forearm: 1.2 }, adorn: { type: 'armor', without: ['vambrace'] } })).toBe(1.2);
+    expect(handsOf({ tune: { forearm: 1.2, hands: 1.05 } })).toBe(1.05);
+  });
+  it('a thin arm keeps the cast\'s own hand, its words untouched', () => {
+    const thin = by[0];
+    expect(handsOf(PRAETORS[thin].figure)).toBe(1);
+    expect(praetorFigure(thin)).toEqual(JSON.parse(JSON.stringify(PRAETORS[thin].figure)));
+  });
+});

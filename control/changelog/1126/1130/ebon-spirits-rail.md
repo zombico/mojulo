@@ -116,6 +116,12 @@
   and a death puts them away with its fight (the wave gauntlet's arena `kin`), so the duel begins clean.
 - Fixed: a summoner still asleep (a fight not yet begun, or one that comes after another) no longer calls its summons
   when the hero comes near; it calls once it is woken.
+- A Praetor's hands are sized to its arms. A Praetor whose arms are thickened past the body's own (a brute's, a warlord's
+  plated forearms) has its hands grown with them, a little more under a vambrace, so a hand no longer hangs small out of
+  a heavy arm; a thin-armed mage keeps the body's own hand.
+- The hero's body takes a `hands` word in its `tune`: the hand's size, palm and fingers together, about the wrist, for a
+  body whose arms are tuned thicker. At 1 it changes nothing and is not stored, so every hero already made keeps every
+  byte.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.
