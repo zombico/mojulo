@@ -15,8 +15,8 @@
  *                 needs no torch (its register 'daylight')
  *     ends        'closed' (the default: the walk ends at the rock both ways) or 'open' (a passage out under a lintel where
  *                 the walk runs out of each end, the day beyond it)
- *     swept       true: a made floor kept clear (a dock's quays, a hangar's): no loose stones strewn on its walk, no rocks
- *                 heaped at its walls' feet
+ *     swept       true: a made floor kept clear (a dock's quays, a hangar's): none of the land's rocks on it (its talus,
+ *                 boulders, pebbles, landmark), no loose stones strewn on its walk, no rocks heaped at its walls' feet
  *     span        metres the open side's wall stands further out past the walk's edge (0 to 40, none by default): a
  *                 hall in the rock wider than the walk's own passage (a sea pen, a hangar cut into the cliff), its floor
  *                 the land's, shaped by the trail's edits

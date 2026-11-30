@@ -593,7 +593,7 @@
                 "ends": "open",
                 "span": 38,
                 "height": 14,
-                "formations": 0.15,
+                "formations": 0,
                 "cracks": 0.2,
                 "swept": true
               },

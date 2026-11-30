@@ -251,8 +251,9 @@
   control room's raised post are the head-quay workshop's yard (stacks, barriers, towers). A site may moor a ship
   (`ship: { vehicle, at, heading? }`); the geocube carries a level's `shipSea`. Every place the pen's, carried.
 - **A cavern's floor swept** (era/cavern.js `swept`): a cave strews loose stones along its walk and heaps rocks at its
-  walls' feet, as a wild cave's floor is; a made floor (a dock's quays, a hangar's) is kept clear. `swept: true` lays
-  neither. The prologue's dock: its quays swept and no boulders strewn.
+  walls' feet, as a wild cave's floor is, and lays the land's own rocks on it (the talus, boulders, pebbles, the
+  landmark stone); a made floor (a dock's quays, a hangar's) is kept clear. `swept: true` lays none of them. The
+  prologue's dock: its quays swept, no stalagmites standing on them.
 - **A moored ship at its waterline** (infiltration-site.js `ship`): the ship's figure stands from its keel, its deck
   that far over it (ship-deck.js `at`); the site stood the keel on the quay, so the ship rode ten metres high, its screws
   in the air. It is stood with its deck at the floor.

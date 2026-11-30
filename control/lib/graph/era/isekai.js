@@ -659,7 +659,8 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   if (WF && WF.fans.some((F) => F.on === 'trail')) ribbon.splice(0, ribbon.length, ...ribbon.flatMap((f) => (f.cls !== 'trail' ? [f] : cutFace(f, f.corners.map((c) => WF.lobe(c[0], c[1])), 'isekai:sand').map((q) => (q.group === 'isekai:sand' ? { ...q, cls: f.cls, tint: st.tint.trail } : q)))));
   // a named stone (the trail's landmark) carries its node on every face
   const named = (fs, it) => (it.node ? fs.map((f) => ({ ...f, node: it.node })) : fs);
-  const rocks = keep ? rockItems(st, site, seed).filter((r) => kept(keep, r.x, r.y, 1.5)) : rockItems(st, site, seed), boulders = rocks.map((it) => { const b = boulderFaces(st, it, seed, broken); return { it, ...b, sides: named(b.sides, it), cap: named(b.cap, it) }; });
+  // (a cavern's swept floor, era/cavern.js `swept`: none of the land's rocks on it, its talus, boulders, pebbles or stones)
+  const rocks = site.cavern?.swept ? [] : keep ? rockItems(st, site, seed).filter((r) => kept(keep, r.x, r.y, 1.5)) : rockItems(st, site, seed), boulders = rocks.map((it) => { const b = boulderFaces(st, it, seed, broken); return { it, ...b, sides: named(b.sides, it), cap: named(b.cap, it) }; });
   // (the CAVES' rocks, era/cave.js caveRocks: the land's own boulders lining their walls and hung from their ceilings, no
   // hat on any; not among the land's rocks, so nothing else stands by them)
   // (and the CAVERN's formations: stalagmites, stalactites and columns, the land's rock, no hat)
