@@ -829,8 +829,8 @@ const foeSteps = (G, ref, ready, ids = null) => {
     if (isModel(entry)) return [];
     // an EBON PRAETOR (praetors.js): its figure the hero door's, made from its row's words (the person's drawing, read),
     // its reactions on it, as a castle's boss is made (castleBossStep)
-    // (baked in its arena's light, its finish's door words beside it: ebon-levels.js praetorLook)
-    if (PRAETORS[id]) { const L = praetorLook(id), door = Object.keys(L.door).length ? L.door : null, spec = withReact(true, L.spec), mint = { kind: 'layered', via: 'hero', title, spec, ...(door ?? {}) }; return [{ key: `foes-${id}`, ref: childRef(ref, `foes-${id}`), ...ready, order: { spec, mint, motion: null }, print: fingerprint(door ? { spec, door } : { spec }) }]; }
+    // (baked in its arena's light, its finish's door words in its spec: ebon-levels.js praetorLook)
+    if (PRAETORS[id]) { const spec = withReact(true, praetorLook(id).spec), mint = { kind: 'layered', via: 'hero', title, spec }; return [{ key: `foes-${id}`, ref: childRef(ref, `foes-${id}`), ...ready, order: { spec, mint, motion: null }, print: fingerprint({ spec }) }]; }
     if (!isPeople(entry)) return [{ ...beastStep(`foes-${id}`, childRef(ref, `foes-${id}`), { ...foeLook(entry), setting, ...coat }, title), ...ready }];
     // a person dressed as a crew's (foes/dress.js): the hero door's grunt, its reactions on it, as a quick game's guard is
     // made (guardStep)

@@ -67,9 +67,9 @@ describe('a Praetor\'s look', () => {
     // (its row's words, baked in its arena's light: its cube the arena plan's, its finish's door words on the mint)
     expect(words).toEqual(praetorLook(id).spec);
     expect(words.geocube).toMatchObject(ebonLevelPlan(P.arena).level.building.geocube);
-    const { geocube: _g, ...own } = words;
+    const { geocube: _g, bake: _b, rim: _r, ...own } = words;
     expect(own).toEqual(praetorFigure(id));
-    expect(S.order.mint).toMatchObject(praetorLook(id).door);
+    expect(words).toMatchObject(praetorLook(id).door);
     expect(S.order.spec.motion).toBeTruthy();
   });
   it('is worn by the Praetor in its duel, on the figure the run made', () => {

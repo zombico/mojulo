@@ -117,12 +117,13 @@ export function ebonPlanOfWords(text) {
   return EBON_LEVEL_IDS.find((id) => EBON_LEVELS[id].words.some((w) => t.includes(` ${w} `))) ?? null;
 }
 /** a Praetor's LOOK as the run mints it: its figure's words baked in its arena's light (the plan's cube and shade, its
- *  finish's `materials` the cube's: the metals it wears, worn to the cube's age), and its finish's door words (bake, rim);
- *  a figure that names its own cube keeps it */
+ *  finish's `materials` the cube's: the metals it wears, worn to the cube's age), and its finish's door words (bake, rim)
+ *  in its spec, where the hero door reads them (beside it, a mint drops them); a figure that names its own cube keeps it.
+ *  `door` names the door words it carries */
 export function praetorLook(id) {
   const P = PRAETORS[id];
   if (!P) throw new Error(`gameworld: no Ebon Praetor '${id}' (${PRAETOR_IDS.join(', ')})`);
-  const F = praetorFigure(id), M = P.finish?.materials;
+  const F = praetorFigure(id), M = P.finish?.materials, door = praetorDoor(id);
   const cube = F.geocube ? null : { ...ebonLevelPlan(P.arena).level.building.geocube, ...(M ? { materials: copy(M) } : {}) };
-  return { spec: cube ? { ...F, geocube: cube } : F, door: praetorDoor(id) };
+  return { spec: { ...F, ...(cube ? { geocube: cube } : {}), ...door }, door };
 }
