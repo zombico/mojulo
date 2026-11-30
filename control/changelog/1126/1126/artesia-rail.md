@@ -251,9 +251,16 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     canonical size.
   - **Unchanged:** a full-size hero and every row stamped laws 1 or 2 keep their bytes.
 - **Ramba in Ceres's cast** (`gameworld/artesia.js` `RAMBA`): Casval's own fairy, the figure a close-up shows.
-  - **His size:** a fairy's, a fifth of a man's height, on the light register: about 41,000 faces, from 110,000 at full
-    size.
-  - **His look:** a portly old soldier with a barrel body on short legs, an ice-white crop and a curled handlebar
-    moustache. He wears a steel-blue tunic over ice-white sleeves, silver pauldrons and bracers, and a belt slung at the
-    hips under the belly. His wings are pale ice-blue.
+  - **His size:** the fairy folk are chibi. He is a chibi at a fairy's size on the light register: about 41,000
+    faces, from 110,000 for a full-size figure.
+  - **His look:** a stout old soldier with an ice-white crop and a curled handlebar moustache. He wears a steel-blue
+    tunic over ice-white sleeves, silver pauldrons and bracers, and a belt painted at the hips. His wings are pale
+    ice-blue.
   - **On the field:** he is a light at Artesia's shoulder, which is still to be built.
+- **A gait at the figure's own size** (`hero-motion.js` `stampHeroMotion` `scale`, `motion-stamp.js`): a hero written
+  now takes its gait's lengths at its own size, its cast's and its stature (`GAIT_LENGTHS`: the stride, the step's width,
+  the swing's clearance, the cross, the flight's lift).
+  - **Why:** the tables give these for a full-size figure. On a chibi a fifth of a man's height, the full stride carried
+    the hip past the leg's reach, and the walk could not be baked.
+  - **Unchanged:** the creator's own dials are as given, and a full-size hero strides as before. A hero stored before
+    keeps the walk it stored.

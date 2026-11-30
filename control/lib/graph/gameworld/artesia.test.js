@@ -258,10 +258,11 @@ describe('Ramba in Ceres\'s cast', () => {
     const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
     expect(W.characters.cast.ramba).toBe(RAMBA);
     expect(() => readGameworld(W)).not.toThrow();
-    expect(RAMBA.looks.body.tune.stature).toBeLessThan(0.3);
+    expect(RAMBA.looks.body.cast.build).toBe('chibi');
+    expect(RAMBA.looks.body.tune.stature).toBeLessThan(0.5);
     expect(RAMBA.looks.body.register).toBe('lowpoly');
     expect(RAMBA.looks.hair.hair[1].moustache).toBeTruthy();
     expect(RAMBA.looks.underlayer.pieces.map((p) => p.kind)).toEqual(expect.arrayContaining(['wings', 'belt']));
-    expect(RAMBA.looks.underlayer.pieces.find((p) => p.kind === 'belt').at).toBeUndefined();   // at the hips
+    expect(RAMBA.looks.underlayer.pieces.find((p) => p.kind === 'belt')).toMatchObject({ painted: true });   // painted at the hips
   });
 });
