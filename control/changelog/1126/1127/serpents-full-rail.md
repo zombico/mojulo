@@ -218,3 +218,8 @@
   for the builder to seat beside the trail. The yard's chain-link taken down: the compound is closed by its cliffs and
   its buildings. Found laying them: the trail's own ground and the main apron take no building, so a place is read off
   the land first (the old rail's `groundOf`).
+- **Rain falls from cloud** (skyscape/sky.js `GROUND_SKY.kinds`): a land's heaped cumulus (the flight sky's, laid over a
+  walker's world) grew only on a clear, fair or hazy day; under an overcast or a storm the sky was a painted lid and no
+  more, so rain fell from a sky with no cloud in it. An overcast now heaps the fair layer's cumulus thick (more than a
+  fair day's), and a storm (the rain's, the downpour's, a thunderstorm's: CLOUDS_OF_WEATHER) its towering cumulonimbus.
+  A high sky still has none. Every rainy land page gains its cloud.
