@@ -49,7 +49,7 @@ export function readInfiltration(v, at = 'infiltration') {
   // level is laid; here only their shape. Its places said from the main building's door, its cover the yard's pieces)
   let site = null;
   if (v.ground?.site !== undefined) {
-    const S = v.ground.site, SITE_KEYS = ['cube', 'hour', 'light', 'weather', 'clouds', 'wet', 'ground', 'rocks', 'at', 'buildings', 'parked', 'tallGrass'];
+    const S = v.ground.site, SITE_KEYS = ['cube', 'hour', 'light', 'weather', 'clouds', 'wet', 'ground', 'rocks', 'run', 'at', 'buildings', 'parked', 'tallGrass'];
     if (!isObj(S) || Object.keys(S).some((k) => !SITE_KEYS.includes(k))) fail(`.ground.site is { ${SITE_KEYS.join(', ')} }: a site the geocube builds`);
     if (!Array.isArray(S.buildings) || !S.buildings.length || !S.buildings.every((b) => isObj(b) && typeof b.use === 'string')) fail('.ground.site.buildings is a list of { use, … } (a building from its program), the first the main one, its yard the site\'s');
     S.buildings.slice(1).forEach((b, i) => { if (b.at !== undefined && !(Array.isArray(b.at) && b.at.length === 2 && b.at.every(Number.isFinite))) fail(`.ground.site.buildings[${i + 1}].at is [x, y] from the main building's door, or left out (the builder seats it beside the trail)`); });

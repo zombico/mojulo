@@ -228,3 +228,12 @@
   more, so rain fell from a sky with no cloud in it. An overcast now heaps the fair layer's cumulus thick (more than a
   fair day's), and a storm (the rain's, the downpour's, a thunderstorm's: CLOUDS_OF_WEATHER) its towering cumulonimbus.
   A high sky still has none. Every rainy land page gains its cloud.
+- **A trail's ends fall to the sea** (era/out-water.js `water.ends`; era/isekai.js): a trail's land could meet the sea
+  only on its open side, by a beach (`coast`). `ends: true | { drop?, depth? }` breaks both ends of the site off in a
+  cliff: a little in from each end the land, the far cliff's rock and the open side alike fall `drop` metres (14) to a
+  sea that runs on to the horizon past them, the edge wandering, nothing growing at its lip, the water a hazard at its
+  foot. The far layers sink under the sea toward the ends, as they do toward a coast. Not laid with a coast (their seas
+  would stand at different levels). A trail without it is built as before, to the byte. A stealth level's site may
+  name it, and its `run` (how long the land is). The prologue's cliff yard: an island headland, the far cliff behind
+  the research wing, a rock wall past the shed, and its two ends falling 16 m to the sea, the run lengthened to 23 s so
+  the base stands clear of both lips.

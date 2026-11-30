@@ -6,8 +6,9 @@
  * stairs, chain-link round it); vehicles parked from the registry; tall grass where it hides a body (form/tall-grass.js).
  * Nothing here draws a face: it writes the recipe and carries the level's places onto the land. Its `ground` is the
  * trail's ground (era/out-ground.js: the far cliff at its back, `cliff`; the coast its open side falls to, `water.coast`;
- * the land shaped by hand, `edits`), its `rocks` the trail's boulders (era/out-trail-board.js), its `weather`, `clouds`
- * and `wet` the cube's sky and its ground's. The buildings grade their aprons level and ease the land back over a bank
+ * the land shaped by hand, `edits`; its ends broken off to the sea, `water.ends`), its `run` how long the land is (the
+ * trail's seconds at a runner's six metres a second, era/out-trail.js), its `rocks` the trail's boulders
+ * (era/out-trail-board.js), its `weather`, `clouds` and `wet` the cube's sky and its ground's. The buildings grade their aprons level and ease the land back over a bank
  * (era/stage-buildings.js): a cliff or a rise said too near one is levelled into it.
  *
  * Every place the level names (its start, its guards, its tasks, its marks, the yard's pieces, the other buildings, the
@@ -50,7 +51,7 @@ export function siteOf(P) {
   // (one with no place of its own is seated by the builder beside the trail, where the land takes it)
   const others = S.buildings.slice(1).map(({ facing: f, at: p, ...b }) => { if (!p) return b; const w = world(p); return { ...b, at: { x: w[0], y: w[1], facing: faceOf(f), floor } }; });
   const recipe = {
-    kind: 'geocube', cube: { from: S.cube ?? SITE.cube, era: 'gen-7', ...(S.light ? { light: S.light } : {}) }, show: 'path', trail: { ground: { room: SITE.room, ...(S.ground ?? {}) }, ...(S.rocks ? { rocks: S.rocks } : {}) },
+    kind: 'geocube', cube: { from: S.cube ?? SITE.cube, era: 'gen-7', ...(S.light ? { light: S.light } : {}) }, show: 'path', trail: { ...(S.run ? { run: S.run } : {}), ground: { room: SITE.room, ...(S.ground ?? {}) }, ...(S.rocks ? { rocks: S.rocks } : {}) },
     hour: S.hour ?? SITE.hour, ...(S.weather ? { weather: S.weather } : {}), ...(S.clouds ? { clouds: S.clouds } : {}), ...(S.wet ? { wet: S.wet } : {}), shadows: { actors: true, hour: true }, solid: true,
     buildings: [{ use: main.use, at, ...(main.look ? { look: main.look } : {}), apron: 'slab', ...(Object.keys(yard).length ? { yard } : {}) }, ...others],
     ...(S.parked ? { parked: S.parked.map((v) => { const w = world(v.at); return { vehicle: v.vehicle, at: [w[0], w[1], floor], heading: heading(v.heading ?? 0) }; }) } : {}),

@@ -23,9 +23,11 @@ describe('a stealth level on a site', () => {
     expect(St.parked[0].at).toEqual([...T.world([33, -42]), T.floor]);
     expect(St.tallGrass.patches[0].at).toEqual(T.world([-23, -40]));
     // (its ground and its boulders the trail's own, in the land's metres)
-    const R = siteOf(readInfiltration({ ...v, ground: { site: { ...v.ground.site, ground: { cliff: { height: 34, pattern: 'blocky' } }, rocks: { boulders: 12 } } } })).recipe;
+    const R = siteOf(readInfiltration({ ...v, ground: { site: { ...v.ground.site, ground: { cliff: { height: 34, pattern: 'blocky' }, water: { ends: true } }, rocks: { boulders: 12 }, run: 21 } } })).recipe;
     expect(R.trail.ground.cliff).toEqual({ height: 34, pattern: 'blocky' });
     expect(R.trail.rocks).toEqual({ boulders: 12 });
+    expect(R.trail.run).toBe(21);
+    expect(R.trail.ground.water).toEqual({ ends: true });
     expect(St.trail.rocks).toBeUndefined();
   });
 

@@ -1001,7 +1001,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (nor a glyph map's tile its map does not ring with it, `tile.backdrop: false`: the map has one horizon)
   // (the skirt's clumps' trees, as data, for the form render to grow them, plantItems `skirt`)
   const skirtTrees = [];
-  const ridges = site.cavern || manifest.tile?.backdrop === false ? [] : layerFaces(st, site, dir, SN ? { line: SN.line, base: zLow, seed } : null, WS?.coast ? SEAWARD : null, skirtTrees);
+  const ridges = site.cavern || manifest.tile?.backdrop === false ? [] : layerFaces(st, site, dir, SN ? { line: SN.line, base: zLow, seed } : null, WS?.coast ? SEAWARD : WS?.ends ? ENDWARD : null, skirtTrees);
   if (st.cumulus && !site.cavern) for (const f of cumulusFaces(st, site, dir, !!broken)) cel.push(f);
   // (a gritty polygon land's ground in detail: the path, the turf, the verge across the trail's fringe lanes; the land is
   // the bare ground, then the ribbon's lanes in order, then the rock. A paved trail, era/trail-dress.js `surface`, leans
@@ -1253,6 +1253,8 @@ function glowFaces(faces, Gl, trees, st) {
 // a coast's sea side: the far layers sink into the sea toward it (1 inland, 0 seaward), so the sea runs on to the
 // horizon (out-water.js)
 const SEAWARD = (a) => 1 - smooth(0.02, 0.32, Math.cos(a));
+// the trail's ends falling to the sea (out-water.js `ends`): the far layers sink toward both ends of the walk
+const ENDWARD = (a) => 1 - smooth(0.55, 0.8, Math.abs(Math.sin(a)));
 export function layerFaces(st, site, dir = [0, 0, 1], snow = null, seaward = null, skirt = null) {
   const out = [], c = [site.W / 2, site.D / 2], base = Math.hypot(site.W, site.D) / 2, far = st.palette.far;
   const hexOf = (stop) => rgbHex(stop.map((v) => v / 255));
