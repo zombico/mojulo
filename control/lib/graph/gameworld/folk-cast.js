@@ -38,7 +38,7 @@
  */
 import { streetLots } from '../era/stage-buildings.js';
 import { withGeocube } from '../era/geocube.js';
-import { folkOfTown, lotKey } from '../folk/folk.js';
+import { folkOfTown, lotKey, nameFolk } from '../folk/folk.js';
 import { folkBodies } from '../folk/bodies.js';
 import { linesFor, speakerOf } from '../folk/lines.js';
 import { pageConds } from '../folk/pages.js';
@@ -78,9 +78,10 @@ export function stageFolk(G, stage) {
   const lots = street.lots.map(({ l }) => l), houseOf = {};
   street.lots.forEach(({ l }, n) => { houseOf[lotKey(l)] = `town-${l.trade ?? l.use}-${n + 1}`; });
   const setting = settingOfGame({ ...G, style: { ...(G.style ?? {}), kit } });
-  const folk = folkOfTown({ seed: street.seed, heartbeat: street.town.heartbeat, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 });
+  // (the place's own people by name, folk `named`: their names, and their words over the folk's own)
+  const { folk, say: namedSay } = nameFolk(folkOfTown({ seed: street.seed, heartbeat: street.town.heartbeat, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 }), ask.named, { level: stage.level, node: stage.node ?? null }), say = ask.say || namedSay ? { ...(ask.say ?? {}), ...(namedSay ?? {}) } : null;
   const bodies = folkBodies(folk, { kit, setting, pool: ask.pool });
-  return { level: stage.level, town: fingerprint({ kit, town, seed: stage.manifest.seed ?? null }), kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
+  return { level: stage.level, town: fingerprint({ kit, town, seed: stage.manifest.seed ?? null }), kit, setting, folk, bodies, houseOf, ...(say ? { say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
 }
 
 /** A geotown's people: grown from its houses as they stand (its ends' lots, each a door `town-<use>-<n>`), in the game's
@@ -90,9 +91,10 @@ function geotownFolk(G, stage, ask) {
   if (!lots.length) return null;
   lots.forEach((l, n) => { houseOf[lotKey(l)] = E.townDoors[n].id; });
   const setting = settingOfGame(G), seed = stage.manifest.seed ?? 1;
-  const folk = folkOfTown({ seed, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 });
+  // (the place's own people by name, folk `named`: their names, and their words over the folk's own)
+  const { folk, say: namedSay } = nameFolk(folkOfTown({ seed, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 }), ask.named, { level: stage.level, node: stage.node ?? null }), say = ask.say || namedSay ? { ...(ask.say ?? {}), ...(namedSay ?? {}) } : null;
   const bodies = folkBodies(folk, { kit: G.style?.kit, setting, pool: ask.pool });
-  return { level: stage.level, town: fingerprint({ geotown: stage.manifest.geotown ?? null, cube: stage.manifest.cube ?? null, seed }), kit: G.style?.kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
+  return { level: stage.level, town: fingerprint({ geotown: stage.manifest.geotown ?? null, cube: stage.manifest.cube ?? null, seed }), kit: G.style?.kit, setting, folk, bodies, houseOf, ...(say ? { say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
 }
 
 /** A MAP'S TOWNSFOLK (a world map's page, gameworld/world-map.js): grown from the places its page stands (its ends'
@@ -105,9 +107,10 @@ function mapFolk(G, stage, ask) {
   const lots = doors.map((d, n) => ({ route: 'map', side: stage.level, s: n, ...MAP_TRADES[d.use] }));
   lots.forEach((l, n) => { houseOf[lotKey(l)] = doors[n].id; });
   const setting = settingOfGame(G), seed = stage.manifest.level.seed ?? 1;
-  const folk = folkOfTown({ seed, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 });
+  // (the place's own people by name, folk `named`: their names, and their words over the folk's own)
+  const { folk, say: namedSay } = nameFolk(folkOfTown({ seed, lots }, { setting, folk: ask, gameSeed: Number.isInteger(G.seed) ? G.seed : 1 }), ask.named, { level: stage.level, node: stage.node ?? null }), say = ask.say || namedSay ? { ...(ask.say ?? {}), ...(namedSay ?? {}) } : null;
   const bodies = folkBodies(folk, { kit: G.style?.kit, setting, pool: ask.pool });
-  return { level: stage.level, town: fingerprint({ map: stage.level, zone: stage.zone ?? null, seed }), kit: G.style?.kit, setting, folk, bodies, houseOf, ...(ask.say ? { say: ask.say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
+  return { level: stage.level, town: fingerprint({ map: stage.level, zone: stage.zone ?? null, seed }), kit: G.style?.kit, setting, folk, bodies, houseOf, ...(say ? { say } : {}), ...(ask.sidequests ? { sidequests0: ask.sidequests } : {}), ...(ask.day ? { day: ask.day } : {}), ...(ask.life === false ? { still: true } : {}) };
 }
 
 // (one met in every town is keyed by their look: towns that dress them alike mint them once)

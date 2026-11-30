@@ -219,6 +219,16 @@ describe('the approach', () => {
       expect(mine.length, R.id).toBe(2);
       expect(st2.flatMap((s, i) => (s.level === R.id && plans[i]?.sidequests ? plans[i].sidequests.map((x) => x.id) : [])).sort()).toEqual(mine);
     }
+    // (each region's people by name, its village (A) and its town (F): the names drifting west to east, the priest the
+    // Amber Sister in every town, a named person's words their own, turning once the region's shard is held)
+    const at = (level, node) => plans[st2.findIndex((s) => s.level === level && s.node === node)];
+    const person = (P, role) => P.folk.people.find((x) => x.role === role);
+    expect(person(at('lagoona', 'A'), 'elder').name).toBe('Old Gwenna');
+    const lt = at('lagoona', 'F'), nessa = person(lt, 'keeper');
+    expect(nessa.name).toBe('Nessa');
+    expect(lt.say[nessa.path]).toEqual([{ if: { has: 'storm-shard' }, say: expect.any(String) }, { say: expect.any(String) }]);
+    expect(person(lt, 'priest')).toMatchObject({ name: 'Sister Amberine', recurring: 'amber-sister' });
+    expect(person(at('khabar', 'F'), 'keeper').name).toBe('Zarah');
     for (const [k, quest] of [[`level-${REGIONS[0].id}-0`, 'The harbour beacon'], [`level-${REGIONS[0].id}-4`, 'A blade for the temple']]) {
       const tm = steps.find((x) => x.key === k).order.manifest;
       expect(tm.entities.filter((e) => /^folk-/.test(e.id)).length).toBeGreaterThan(3);

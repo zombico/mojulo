@@ -326,3 +326,17 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Defaults:** `OUTLINE`, a near-black a little warm (`#241a22`) at 6 mm.
   - **Unchanged:** a level that carries its own ink keeps it; a direction with none is as before.
   - **In Ceres:** the outline is on unless its creator says `outline: false`.
+- **Townsfolk by name** (`folk/folk.js` folk word `named`, `readNamed`, `nameFolk`; `gameworld/folk-cast.js`): a game
+  names the people of a place.
+  - **Its shape:** `{ <level> | <level>/<node>: { <role>: name | [name, …] | { name, say? } } }`. The first of a role is
+    the name (a list names the second too), and with `say` their own words: a text, a list or pages keyed by their
+    path.
+  - **A stage's names:** a level's region village and town are its stages, and a stage's names lay over the level's.
+  - **Recurring people** keep their own names, and a place with no table is as before.
+- **Ceres's townsfolk** (`artesia.js` `CERES_FOLK.named`, `recurring`): every region's village and town peopled by name
+  (elder, innkeepers, keeper, smith, apprentice, townsfolk).
+  - **The names:** drift west to east as the road does: Celtic and Breton on Lagoona's coast, Latin at Athlan's shrine,
+    Balkan, Byzantine and Armenian in Letzo, the Middle East's sound in Khabar, a court of every region's in the
+    capital.
+  - **Their lines:** each says one thing before the region's dragon is freed and another once its shard is held.
+  - **Every town's priest** is Sister Amberine, the Amber Sister.

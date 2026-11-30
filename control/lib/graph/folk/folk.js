@@ -49,7 +49,7 @@ import { isPaged, readPages } from './pages.js';
 import { readDay } from './routines.js';
 import { readDomicile, rollDomicile, notationOf, SHAPES, DWELLER, partnerLean, childLean } from './domicile.js';
 
-export const FOLK_KEYS = Object.freeze(['seed', 'cap', 'domicile', 'domiciles', 'pool', 'say', 'sidequests', 'recurring', 'day', 'life']);
+export const FOLK_KEYS = Object.freeze(['seed', 'cap', 'domicile', 'domiciles', 'pool', 'say', 'sidequests', 'recurring', 'day', 'life', 'named']);
 const RECURRING_ID = /^[a-z][a-z0-9-]{0,23}$/;
 export const FOLK_CAP = Object.freeze({ default: 60, max: 400 });
 // how many people a body pool mints as themselves (bodies.js): a quick game's crowd is three faces (CAST_POOL)
@@ -79,9 +79,10 @@ export function readFolk(spec) {
   // (pages read whole here, so a page's slip is named at once)
   if (spec.say !== undefined) for (const [who, v] of Object.entries(spec.say)) if (isPaged(v)) readPages(v, `.${who}`);
   const recurring = spec.recurring !== undefined ? readRecurring(spec.recurring) : undefined;
+  const named = spec.named !== undefined ? readNamed(spec.named) : undefined;
   // (life: false, the people keep still where they stand; by default each one not looked for potters about its door)
   if (spec.life !== undefined && typeof spec.life !== 'boolean') throw new Error('folk: life is false for people who keep still where they stand (by default they potter about their doors)');
-  return { ...(spec.seed !== undefined ? { seed: spec.seed } : {}), cap, pool, ...(domicile ? { domicile } : {}), ...(domiciles ? { domiciles } : {}), ...(spec.say ? { say: spec.say } : {}), ...(spec.sidequests ? { sidequests: readSidequests(spec.sidequests) } : {}), ...(recurring ? { recurring } : {}), ...(spec.day !== undefined && spec.day !== false ? { day: readDay(spec.day) } : {}), ...(spec.life === false ? { life: false } : {}) };
+  return { ...(spec.seed !== undefined ? { seed: spec.seed } : {}), cap, pool, ...(domicile ? { domicile } : {}), ...(domiciles ? { domiciles } : {}), ...(spec.say ? { say: spec.say } : {}), ...(spec.sidequests ? { sidequests: readSidequests(spec.sidequests) } : {}), ...(recurring ? { recurring } : {}), ...(spec.day !== undefined && spec.day !== false ? { day: readDay(spec.day) } : {}), ...(spec.life === false ? { life: false } : {}) , ...(named ? { named } : {}) };
 }
 
 /**
@@ -101,6 +102,53 @@ export function readRecurring(R) {
     if (r.name !== undefined && !(typeof r.name === 'string' && r.name.trim() && r.name.length <= 40)) throw new Error(`folk: recurring.${id}.name is what the talk box calls them, up to 40 letters`);
     return [id, { role: r.role, ...(r.name ? { name: r.name.trim() } : {}) }];
   }));
+}
+
+/**
+ * NAMED: the people of a place by name, a game's own (its witnesses' neighbours, its innkeepers, its smiths). `{ <place>:
+ * { <role>: name | [name, …] | { name, say? } } }`: in a town of that place, the first person of the role is the name
+ * (a list: the first of the role the first name, the second the second …), and with `say` their own words, a text, a
+ * list or pages (pages.js), in place of the line book's. A place is a level's id, or the level and one of its stages
+ * (`<level>/<node>`: a region's village and its town are stages of one level), the stage's over the level's. A
+ * recurring person keeps their own name; a role a town has none of names no one. Pure: names and words, no dice.
+ */
+const NAMED_PLACE = /^[a-z][a-z0-9-]{0,47}(\/[A-Za-z0-9+]{1,16})?$/;
+export function readNamed(N) {
+  const roles = Object.keys(ROLES), err = (m) => new Error(`folk: named${m}`);
+  if (!isObj(N) || !Object.keys(N).length) throw err(' is { <place>: { <role>: name | [name, …] | { name, say? } } }: the people of a place by name');
+  return Object.fromEntries(Object.entries(N).map(([place, R]) => {
+    if (!NAMED_PLACE.test(place)) throw err(`: '${place}' is a level's id, or a level and its stage's node ('lagoona', 'lagoona/A')`);
+    if (!isObj(R)) throw err(`.${place} is { <role>: name | [name, …] | { name, say? } }`);
+    return [place, Object.fromEntries(Object.entries(R).map(([role, v]) => {
+      const at = `.${place}.${role}`;
+      if (!roles.includes(role)) throw err(`${at}: '${role}' is not a role (${roles.join(', ')})`);
+      const one = (x, a) => {
+        const o = typeof x === 'string' ? { name: x } : x;
+        if (!isObj(o) || typeof o.name !== 'string' || !o.name.trim() || o.name.length > 40) throw err(`${a} is a name (what the talk box calls them, up to 40 letters), or { name, say? }`);
+        for (const k of Object.keys(o)) if (k !== 'name' && k !== 'say') throw err(`${a}.${k} is not part of a named person (name, say)`);
+        if (o.say !== undefined) { const ok = (typeof o.say === 'string' && o.say) || isPaged(o.say) || (Array.isArray(o.say) && o.say.length && o.say.every((t) => typeof t === 'string' && t)); if (!ok) throw err(`${a}.say is text | [text, …] | pages: their own words`); if (isPaged(o.say)) readPages(o.say, `${a}.say`); }
+        return { name: o.name.trim(), ...(o.say !== undefined ? { say: o.say } : {}) };
+      };
+      return [role, Array.isArray(v) ? (v.length ? v.map((x, k) => one(x, `${at}[${k}]`)) : (() => { throw err(`${at} is a list of at least one name`); })()) : [one(v, at)]];
+    }))];
+  }));
+}
+
+/** A town's people named for its place (readNamed's, `level` and `node` the stage's): → { folk, say } — the folk with
+ * each named person's `name`, and the words keyed by their paths, over the folk's own `say`. Recurring people as they
+ * were. No table for the place: the folk as it was. */
+export function nameFolk(folk, named, { level, node = null } = {}) {
+  const T = named ? { ...(named[level] ?? {}), ...(node ? named[`${level}/${node}`] ?? {} : {}) } : {};
+  if (!Object.keys(T).length) return { folk, say: null };
+  const seen = {}, say = {};
+  const people = folk.people.map((p) => {
+    if (p.recurring) return p;
+    const k = seen[p.role] = (seen[p.role] ?? -1) + 1, n = T[p.role]?.[k];
+    if (!n) return p;
+    if (n.say !== undefined) say[p.path] = n.say;
+    return { ...p, name: n.name };
+  });
+  return { folk: { ...folk, people }, say: Object.keys(say).length ? say : null };
 }
 
 /** A lot's key: its frontage and where along it (the farm's and the square's, where they stand). */
