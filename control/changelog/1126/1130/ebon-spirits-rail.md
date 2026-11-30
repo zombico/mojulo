@@ -47,7 +47,7 @@
   - the fallen keep, in ashen grey.
   A pitch's words pick one (a barrow, the dwarves, an elven city…). The barrow, the deep hall and the elven ruin are new
   buildings (`era/programs.js`); the tower and the keep are the ones Fallen Angel uses.
-- Five new light moods, rows any building level can name: ashen, ember, gloaming, wight-light and starlit. Each keeps its
+- Six new light moods, rows any building level can name: ashen, ember, gloaming, wight-light, starlit and snowlight. Each keeps its
   shrine's flame lit and keys its boss's room brighter than the way to it.
 - The knight's foes are orcs that come on, orc archers and the barrow-wight that takes several blows, fought one or two
   at a time. A knight of the foe shelf stands in for the Ebon Praetors until they are designed.
@@ -90,6 +90,17 @@
 - A sixth place, the dead temple: a temple of the dead in corpse-light, with a porch, a long nave, a cloister, a shrine
   and the black altar. It is a new building (`era/programs.js` `dead-temple`), lit in wight-light, its altar keyed for
   the duel.
+- Steelhead, the Seventh Praetor, the most capable duelist of the nine: a man of segmented steel, his head a tall dome of
+  banded plates with a slit to see by, a black fur cloak whose beast still glares amber out of the pelt, a katana, fought
+  in the high court of a new place, the frost hold. He teaches the read: watch the hand on the hilt, hold the roll for the
+  draw, close in when the blade is out. Cold Draw (the blade drawn across the chest) has a twin, Still Draw, the same
+  stance held half a second longer. His other moves are Frost Step (he is past the knight down a lit lane), then below
+  two thirds of his health Riven Air (the air cut open where the knight stands, cut after cut) and Steel Sleet (a fan of
+  steel shards), and below a third White Silence (the whole court marked with cuts to come). He fights in three phases,
+  the quickest of the Praetors so far.
+- A seventh place, the frost hold: a hold on the high pass under snow, with a gate, the barracks, the wall-walk, a shrine
+  and the high court. It is a new building (`era/programs.js` `frost-hold`), lit in a new mood, snowlight (a white cold
+  fill off the snow, one flame for the way, the court in a hard white key).
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.

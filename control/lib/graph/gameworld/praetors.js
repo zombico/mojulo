@@ -505,6 +505,45 @@ export const PRAETORS = f({
         ]) }),
       outfit: f({ type: 'outfit', style: f({ id: 'nekros-shadow', dials: f({ stylize: 0.6, fit: 0.4, coverage: 1, ornament: 1 }), language: f({ top: f({ family: 'woven', sleeve: 'long', hem: 'hip' }), bottom: f({ family: 'woven', leg: 'long', cut: 'straight' }), feet: 'shoes', tuck: true, focal: 'belt' }), pieces: f([f({ kind: 'wizardRobe', material: 'silk', hood: f({ worn: 'up', point: 'long', depth: 'deep' }) })]), tones: f({ Top: '#1e1824', Bottom: '#1e1824', Shoes: '#0a080a', OutfitBase: '#1e1824', OutfitSecond: '#09080b', OutfitTrim: '#2a2232', OutfitAccent: '#2a2232', Leather: '#0e0c10', Buckle: '#c9a64a' }) }) }),
       palette: f({ Skin: '#08070a', Bone: '#d6cfbc', BoneBrow: '#d8d0bc', BoneCheek: '#a49e90', BoneNose: '#c2b58e', BoneJaw: '#8f8674', BoneTeeth: '#b4aa92', Seam: '#0a0806', Socket: '#050406', Shadow: '#030203', Blade: '#070609', Gold: '#d9a83a', Ember: '#c88a1e', Plate: '#cdc4ae', Iron: '#4a4438', Rivet: '#8a8070', Trim: '#b8ad94', Accent: '#b8ad94' }) }) }),
+  // THE SEVENTH: Steelhead, the most capable duelist of the nine, at the frost hold's high court: a man of segmented steel,
+  // his head a tall dome of banded plates with a slit to see by, his body the same bands; a black fur cloak heavy on his
+  // shoulders, the beast it was skinned from still glaring amber out of the pelt; a katana. He fights as the swordsman
+  // does: still, then gone. His draw is the same stance whether the blade comes at once or a beat later, the air opens
+  // where the knight stands, and he is past the knight before the knight has moved. He teaches THE READ (Hildr's, the
+  // duel's): watch the hand on the hilt and not the blade, hold the roll for the draw, close in when the blade is out
+  steelhead: f({ order: 7, name: 'Steelhead', title: 'the Seventh Praetor', arena: 'frost-hold', class: 'stalker', tier: 1.15,
+    reads: 'a duelist of segmented steel: a tall dome of banded plates for a head with a slit to see by, a body of the same bands, a black fur cloak with the beast\'s amber eyes still in the pelt, a katana',
+    habit: 'the read: watch the hand on the hilt, hold the roll for the draw, close in when the blade is out',
+    look: f({ tell: '#dfe8ec', hazard: '#7ab4d8' }),
+    moves: f({
+      'cold-draw': f({ pattern: 'scythe', says: 'sets his hand on the hilt and sinks into his stance', tune: f({ reach: 3.2 }) }),
+      // (the same stance held: the blade leaves the scabbard half a second after the eye expects it, Caillus's held hew drawn faster)
+      'still-draw': f({ pattern: 'scythe', says: 'sets his hand on the hilt and sinks into his stance, and is still', tune: f({ reach: 3.2, at: 0.5 }) }),
+      'frost-step': f({ pattern: 'charge', says: 'sheathes the blade and leans; the lane he will cut through you lights' }),
+      'riven-air': f({ pattern: 'lances', says: 'draws and sheathes too fast to see; the air opens where you stand, cut after cut' }),
+      'steel-sleet': f({ pattern: 'fan', says: 'flicks the blade out level; a fan of steel shards leaves its edge' }),
+      'white-silence': f({ pattern: 'rain', says: 'sheathes the blade slowly; the whole court is marked with the cuts to come' }),
+    }),
+    phases: f([
+      f({ moves: f({ 'cold-draw': 3, 'still-draw': 1, 'frost-step': 2 }), tempo: 2 }),
+      f({ below: 0.66, moves: f({ 'cold-draw': 2, 'still-draw': 2, 'frost-step': 2, 'riven-air': 2, 'steel-sleet': 1 }), tempo: 1.7 }),
+      f({ below: 0.33, moves: f({ 'cold-draw': 2, 'still-draw': 2, 'frost-step': 2, 'riven-air': 2, 'steel-sleet': 2, 'white-silence': 1 }), tempo: 1.4, temper: 'relentless' }),
+    ]),
+    lines: f({ enter: 'Steelhead, the Seventh Praetor', phases: f(['The blade is already drawn', 'Silence']) }),
+    // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
+    figure: f({ name: 'Steelhead', cast: f({ pole: 'male', build: 'heroic' }), head: 'landmark', hair: 'none',
+      tune: f({ stature: 1.05, shoulders: 1.08, waist: 0.95, depth: 1, upperArm: 1, forearm: 1, thigh: 1, calf: 1, neck: 1 }),
+      gesture: f(['relaxed', f({ spine: f({ curl: 0.04 }), hinge: 0 })]),
+      adorn: f({ type: 'armor', style: 'knight', without: f(['pauldron', 'tasset']), dials: f({ stylize: 0.35, mass: 0.95, ornament: 0 }),
+        theme: f({ dials: f({ stylize: 0.35, mass: 0.95, ornament: 0 }),
+          secondary: f({ motif: 'ribs', group: 'Iron', count: 7 }),
+          edge: f([f({ motif: 'rim', group: 'Iron', on: f(['plates']) })]),
+          helm: f({ n: 2.4, pad: 0.02, crown: 1, visor: 'slit', group: 'Plate' }) }) }),
+      outfit: f({ type: 'outfit', style: f({ id: 'steelhead-pelt', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 0 }), language: f({ top: false, bottom: false, focal: 'collar' }),
+        pieces: f([f({ kind: 'cloak', hem: 'knee', wrap: 0.45, material: 'fur', colour: '#1a1816', torn: 0.35, tongues: 11 })]),
+        tones: f({ OutfitSecond: '#121110', OutfitAccent: '#1a1816', OutfitTrim: '#3a3632' }) }) }),
+      palette: f({ Skin: '#14161a', Plate: '#a9b4a2', Iron: '#4c5450', Trim: '#c8cfc6', Rivet: '#d8ddd6', Accent: '#4c5450', Leather: '#161414', Glow: '#e8a030' }),
+      gear: f({ right: f({ item: 'sword', style: 'eastern' }) }) }) }),
 });
 export const PRAETOR_IDS = f(Object.keys(PRAETORS));
 

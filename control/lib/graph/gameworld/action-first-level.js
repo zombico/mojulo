@@ -86,6 +86,9 @@ export const LIGHT_MOODS = Object.freeze({
   starlit: Object.freeze({ says: 'starlight on white stone: a silver fill, the key soft and high, a single flame for the way',
     shade: 0.4, grade: { from: 'night', vignette: 0.3, exposure: 0.2 }, room: { torches: 1, fill: 1.2, cold: 3, vary: 0.2, key: 2 },
     rooms: { shrine: { torches: 2, key: 2, vary: 0.5, lead: 1.2 }, garden: { torches: 1, key: 3.5, cold: 3.4, vary: 0.2 } } }),
+  snowlight: Object.freeze({ says: 'snow-light on the high pass: a white cold fill off the snow, the shade a pale blue, one flame for the way, the duel in a hard white key',
+    shade: 0.48, grade: { from: 'cold', vignette: 0.3, exposure: 0.3 }, room: { torches: 1, fill: 1.4, cold: 3.2, vary: 0.2, key: 2.5 },
+    rooms: { shrine: { torches: 2, key: 2, vary: 0.6, lead: 1.2 }, court: { torches: 0, key: 4.5, fill: 1.4, cold: 3.6, vary: 0.2 } } }),
 });
 export const MOOD_IDS = Object.freeze(Object.keys(LIGHT_MOODS));
 /** a mood on a building's rooms → { plot, shade, grade } */

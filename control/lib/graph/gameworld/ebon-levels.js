@@ -16,6 +16,8 @@
  *                 arcane vault's worked stone, slender piers and gold: starlit)
  *   dead-temple   a temple of the dead in corpse-light: the porch, the long nave, the cloister, a shrine, the black
  *                 altar (wight-light)
+ *   frost-hold    a hold on the high pass under snow: the gate, the barracks, the wall-walk, a shrine, the high court
+ *                 (snowlight)
  *   fallen-keep   a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury
  *                 (ashen)
  *
@@ -76,6 +78,9 @@ export const EBON_LEVELS = f({
   'dead-temple': f({ says: 'a temple of the dead in corpse-light: the porch, the long nave, the cloister, a shrine, the black altar',
     words: ['temple', 'shadow', 'shadows', 'dead', 'necromancer', 'necropolis', 'corpse', 'wraith', 'wraiths', 'altar'], use: 'dead-temple', cube: GEN7('gothic-night', 'gothic-nave'), mood: 'wight-light',
     rooms: {}, tasks: [['porch', 'duel'], ['nave', 'melee'], ['cloister', 'gallery'], ['shrine', 'rest'], ['altar', 'boss']] }),
+  'frost-hold': f({ says: 'a hold on the high pass under snow: the gate, the barracks, the wall-walk, a shrine, the high court',
+    words: ['snow', 'snowy', 'winter', 'frost', 'frozen', 'ice', 'pass', 'mountain', 'mountains', 'peak', 'peaks'], use: 'frost-hold', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'snowlight',
+    rooms: {}, tasks: [['gate', 'duel'], ['barracks', 'melee'], ['wall', 'gallery'], ['shrine', 'rest'], ['court', 'boss']] }),
   'fallen-keep': f({ says: 'a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury',
     words: ['keep', 'castle', 'fortress', 'stronghold', 'hold', 'lord'], use: 'keep', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'ashen',
     // (action-levels.js's keep: the solar over the armoury and the treasury over the gatehouse, a storey up)
