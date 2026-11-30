@@ -60,7 +60,11 @@
 - Svothrir, the First Praetor: a hulking hooded knight with a flail, fought in the fallen keep's treasury. He is slow and
   readable, and teaches the roll's timing: Gravefall (the ball hauled over his hood and brought down), Iron Crescent (the
   flail swept at chest height), and below half his health Chain Wheel (the chain let out and wheeled round him) and
-  Rampage (a charge, spiked shoulder first). He stands as an undead knight until his figure is made from the drawing.
+  Rampage (a charge, spiked shoulder first). His figure is made from the drawing: a black hood with amber eyes in its
+  shadow, pale plate banded across the chest, spiked pauldrons, a gold crescent and a gold toothed belt, a violet cloak
+  torn to the floor over black rags, and a flail in his left hand.
+- A flail on the equipment shelf: an iron eye on the haft, a chain arcing out and down, a spiked ball at its end
+  (`{ item: 'staff', parts: { hilt: 'arm', end: 'flail' } }`).
 - Fixed: a fight or a shrine up a stair (the keep's solar and treasury, the tower's guard room and lookout) is now laid
   on its own floor. It was laid on the ground floor under it, in Fallen Angel's keep and tower too. A death in a fight
   before the shrine last rested at now begins that fight again; it used to leave the hero fallen.
