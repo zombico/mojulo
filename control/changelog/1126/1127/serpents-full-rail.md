@@ -204,10 +204,15 @@
   headless from its arrival to its results, no page error.
 - **A site's ground, weather and sky** (infiltration-site.js): a stealth level's site may say its trail's ground (the
   far cliff at the base's back, `cliff`; cliffs laid by hand along a side, `edits`; era/out-ground.js), its `weather`
-  (the live state: rain's streaks on the camera and rings at every step), its `clouds` and its `wet` ground. The
-  prologue's cliff yard: rain under a heavy overcast at night, the ground wet, a cliff rising behind the research wing
-  and another along the yard's west flank, the yard walled in by rock on two sides. (A coast on the open side takes no
-  room for a base's ground, era/out-ground.js: the sea waits on another way of laying it.)
+  (the live state: rain's streaks on the camera and rings at every step), its `clouds`, its `wet` ground and the
+  trail's boulders (`rocks`). The prologue's cliff yard: rain under a heavy overcast at night, the ground wet, the island
+  rock on two sides. The research wing turned to back onto the trail's own far cliff (39 m of beds and blocky joints,
+  its scree at the wing's back wall), the yard opening the other way into the room, and a 30 m wall laid by hand past
+  the shed. Found sampling the built land: the base first faced the far cliff and its yard, the barracks and the shed
+  were graded level across it, so no cliff stood; and a building's bank eases the land back over up to 18 m, so a
+  cliff or a rise said nearer one than that is levelled into it (the east wall stands past it, in the widest room the
+  trail takes). (A coast on the open side takes no room for a base's ground, era/out-ground.js, and lays a beach, not a
+  drop: the sea waits on another way of laying it.)
 - **Rain's rings quieter** (scene/channels/weather.js): the rings a drop leaves on the ground were hoops, a band four
   tenths of their spread, growing to over a third of their landing's scale at half the light; they read as painted rings
   on every wet page. A ring is now a thin line (a tenth of its spread), spreads to a fifth, at under a third of the light:

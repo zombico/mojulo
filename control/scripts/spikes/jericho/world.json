@@ -12,7 +12,7 @@
       "name": "The supply boat",
       "opening": {
         "title": "Hidden Jericho",
-        "kicker": "US Atlantic seaboard \u00b7 300 km off the coast of Maine",
+        "kicker": "US Atlantic seaboard · 300 km off the coast of Maine",
         "chapter": {
           "label": "Prologue"
         }
@@ -509,7 +509,7 @@
             "size": [
               1.2,
               2.4,
-              1.0
+              1
             ],
             "piece": "crate"
           },
@@ -536,7 +536,7 @@
             "size": [
               3,
               1.2,
-              1.0
+              1
             ],
             "piece": "crate"
           },
@@ -563,7 +563,7 @@
             "size": [
               2.4,
               1.2,
-              1.0
+              1
             ],
             "piece": "crate"
           },
@@ -1148,30 +1148,44 @@
             "wet": "wet",
             "ground": {
               "cliff": {
-                "height": 28,
-                "face": 80
+                "height": 34,
+                "face": 82,
+                "bed": 2.4,
+                "joint": 3,
+                "pattern": "blocky"
               },
+              "behind": 20,
               "edits": [
                 {
                   "op": "cliff",
                   "path": [
                     [
-                      -28,
-                      78
+                      106,
+                      -40
                     ],
                     [
-                      48,
-                      78
+                      106,
+                      112
                     ]
                   ],
-                  "height": 30,
-                  "side": "left",
-                  "face": 85,
-                  "reach": 30
+                  "height": 24,
+                  "side": "right",
+                  "face": 80,
+                  "reach": 40
                 }
-              ]
+              ],
+              "room": 80
             },
-            "clouds": "weather"
+            "clouds": "weather",
+            "at": {
+              "x": 32.5,
+              "y": 30,
+              "facing": "+x"
+            },
+            "rocks": {
+              "boulders": 16,
+              "landmark": 9
+            }
           }
         },
         "night": true,
@@ -1493,8 +1507,8 @@
           "when": {
             "use": {
               "at": [
-                28.8,
-                46
+                33.7,
+                30
               ],
               "r": 2,
               "prompt": "Use the reader"
