@@ -382,6 +382,10 @@ export const PRAETORS = f({
       f({ below: 0.3, moves: f({ 'gilded-bolts': 2, 'hex-lance': 2, 'sigil-field': 2, 'falling-stars': 2, 'grinning-nova': 1 }), tempo: 1.7, temper: 'relentless' }),
     ]),
     lines: f({ enter: 'Hokkori, the Fifth Praetor', phases: f(['The sigils wake', 'The stars come down']) }),
+    finish: f({
+      materials: f({ age: 'new', Steel: f({ metal: 'steel', finish: 'polished' }), Gold: f({ metal: 'gold', finish: 'polished' }) }),
+      bake: f({ finish: f({ OutfitBase: 'cloth', OutfitSecond: 'cloth', OutfitAccent: 'cloth', Socket: 'matte', Crease: 'skin' }), strength: 1 }),
+      rim: f([0.78, 0.84, 0.95, 0.55, 2.4]) }),
     // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
     figure: f({ name: 'Hokkori', cast: f({ pole: 'male', build: 'lithe' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.12, neck: 1.3, shoulders: 1, waist: 0.84, depth: 0.9, upperArm: 0.82, forearm: 0.82, thigh: 0.88, calf: 0.85, neckGirth: 0.85 }),
@@ -413,9 +417,9 @@ export const PRAETORS = f({
           f({ id: 'neck-cordL0', mode: 'shell', part: 'neck', s: f([0, 0.6]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Crease', signature: f({ kind: 'polyline', pts: f([f([-0.048, 0.012, 1.789]), f([-0.031, 0.03, 1.724]), f([-0.014, 0.036, 1.659])]), r: f([0.0045, 0.004]), sides: 4, group: 'Crease' }) }),
           f({ id: 'neck-cordL1', mode: 'shell', part: 'neck', s: f([0, 0.6]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Crease', signature: f({ kind: 'polyline', pts: f([f([-0.022, 0.03, 1.789]), f([-0.013, 0.042, 1.739]), f([-0.004, 0.042, 1.689])]), r: f([0.0045, 0.004]), sides: 4, group: 'Crease' }) }),
         ]) }),
-      outfit: f({ type: 'outfit', style: f({ id: 'hokkori-robe', dials: f({ stylize: 0.45, fit: 0.4, coverage: 1, ornament: 1 }), language: f({ top: f({ family: 'woven', sleeve: 'long', hem: 'hip' }), bottom: f({ family: 'woven', leg: 'long', cut: 'straight' }), feet: 'shoes', tuck: true, focal: 'belt' }), pieces: f([f({ kind: 'wizardRobe', material: 'silk', hood: f({ worn: 'up', point: 'short', depth: 'shallow' }), trim: f({ hem: 'embroidery', cuffs: 'binding', chest: 'emblem', motif: 'star' }) }), f({ kind: 'belt', id: 'girdle', at: 'waist' })]), tones: f({ Top: '#141216', Bottom: '#141216', Shoes: '#100e10', OutfitBase: '#121012', OutfitSecond: '#1c1a1e', OutfitTrim: '#b8963e', OutfitAccent: '#2a2032', Leather: '#1a1418', Buckle: '#b8963e' }) }) }),
+      outfit: f({ type: 'outfit', style: f({ id: 'hokkori-robe', dials: f({ stylize: 0.45, fit: 0.4, coverage: 1, ornament: 1 }), language: f({ top: f({ family: 'woven', sleeve: 'long', hem: 'hip' }), bottom: f({ family: 'woven', leg: 'long', cut: 'straight' }), feet: 'shoes', tuck: true, focal: 'belt' }), pieces: f([f({ kind: 'wizardRobe', material: 'silk', hood: f({ worn: 'up', point: 'short', depth: 'shallow' }), trim: f({ hem: 'embroidery', cuffs: 'binding', chest: 'emblem', motif: 'star' }) }), f({ kind: 'belt', id: 'girdle', at: 'waist' })]), tones: f({ Top: '#1a181e', Bottom: '#1a181e', Shoes: '#100e10', OutfitBase: '#1a181e', OutfitSecond: '#24222a', OutfitTrim: '#b8963e', OutfitAccent: '#2a2032', Leather: '#1a1418', Buckle: '#b8963e' }) }) }),
       palette: f({ Skin: '#d8d6cc', Steel: '#b4bfb8', Band: '#18161a', Gold: '#d4a93a', Socket: '#0a0808', Crease: '#a8a398' }),
-      gear: f({ right: f({ item: 'staff', style: f({ id: 'hokkori', dials: f({ stylize: 0.15, mass: 1, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'ringed', focus: 'head', shaft: f(['matte', '#1e1a20']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f(['matte', '#b8963e']), accent: f(['matte', '#d4a93a']), wrap: f(['matte', '#1a1418']) }) }), parts: f({ head: 'ringed', shaft: f(['matte', '#1e1a20']) }) }) }) }) }),
+      gear: f({ right: f({ item: 'staff', style: f({ id: 'hokkori', dials: f({ stylize: 0.15, mass: 1, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'ringed', focus: 'head', shaft: f(['matte', '#1e1a20']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'gold', finish: 'polished' }), accent: f({ metal: 'gold', finish: 'polished' }), wrap: f(['matte', '#1a1418']) }) }), parts: f({ head: 'ringed', shaft: f(['matte', '#1e1a20']) }) }) }) }) }),
   // THE SIXTH: Nekros, the shadow mage, Hokkori's dark: a skull for a face under a black cowl with points rising off it,
   // a mass of shadow below the jaw, robes torn into black blades round him, gold smoke coiling up his side, a taloned
   // hand. Where Hokkori's spells come at the knight, Nekros's come from where the knight is not looking: he melts into
@@ -438,6 +442,18 @@ export const PRAETORS = f({
       f({ below: 0.3, moves: f({ 'shadow-fall': 3, 'grasping-dark': 2, 'soul-tether': 2, 'umbral-rain': 2, 'night-tide': 1 }), tempo: 1.7, temper: 'relentless' }),
     ]),
     lines: f({ enter: 'Nekros, the Sixth Praetor', phases: f(['The dark is his', 'There is no light left']) }),
+    finish: f({
+      bake: f({ finish: f({
+        Bone: f({ sky: f([f([-1, 0.7]), f([-0.2, 0.95]), f([0.4, 1.18]), f([1, 1.28])]), occlusion: 0.7, edge: 0.5, height: 0, rise: 0.25, tint: f([1, 0.88, 0.7]) }),
+        BoneBrow: f({ sky: f([f([-1, 0.7]), f([-0.2, 0.95]), f([0.4, 1.18]), f([1, 1.28])]), occlusion: 0.7, edge: 0.5, height: 0, rise: 0.25, tint: f([1, 0.88, 0.7]) }),
+        BoneCheek: f({ sky: f([f([-1, 0.7]), f([-0.2, 0.95]), f([0.4, 1.18]), f([1, 1.28])]), occlusion: 0.7, edge: 0.5, height: 0, rise: 0.25, tint: f([1, 0.88, 0.7]) }),
+        BoneNose: f({ sky: f([f([-1, 0.7]), f([-0.2, 0.95]), f([0.4, 1.18]), f([1, 1.28])]), occlusion: 0.7, edge: 0.5, height: 0, rise: 0.25, tint: f([1, 0.88, 0.7]) }),
+        BoneJaw: f({ sky: f([f([-1, 0.7]), f([-0.2, 0.95]), f([0.4, 1.18]), f([1, 1.28])]), occlusion: 0.7, edge: 0.5, height: 0, rise: 0.25, tint: f([1, 0.88, 0.7]) }),
+        BoneTeeth: f({ sky: f([f([-1, 0.7]), f([-0.2, 0.95]), f([0.4, 1.18]), f([1, 1.28])]), occlusion: 0.7, edge: 0.5, height: 0, rise: 0.25, tint: f([1, 0.88, 0.7]) }),
+        Blade: f({ sky: f([f([-1, 0.8]), f([1, 1.1])]), occlusion: 0.5, edge: 0.6, height: 0.1, tint: f([0.8, 0.7, 1]) }),
+        OutfitBase: 'cloth', OutfitSecond: 'cloth', OutfitTrim: 'cloth', OutfitAccent: 'cloth', Shadow: 'matte', Socket: 'matte' }), strength: 1 }),
+      rim: f([0.62, 0.5, 0.92, 0.6, 2.2]) }),
+    vanish: f({ is: 'motes', die: 'fall', linger: 1.2 }),
     // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
     figure: f({ name: 'Nekros', cast: f({ pole: 'male', build: 'lithe' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.1, neck: 1.05, shoulders: 1.05, waist: 0.85, depth: 0.9, upperArm: 0.85, forearm: 0.85, thigh: 0.9, calf: 0.85 }),
