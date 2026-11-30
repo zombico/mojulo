@@ -112,13 +112,19 @@ export const OUTFIT_KINDS = Object.freeze({
   wings: { layer: 3, cls: 'stiff', colour: 'secondary', compile: (p, B, G) => {
     const k = B.k, span = (p.span ?? 1) * k, rise = (p.rise ?? 0.9) * k, sw = Math.max(0, Math.min(1, p.sweep ?? 0));
     // (rooted on the back's own line at the shoulder blades, every body's: bodyMap `back`)
-    const z0 = B.top.z - 0.28 * k, z1 = B.top.z + rise, th = 0.012 * k, y0 = B.back(z0, B.top.z) - 0.05 * k;
+    // (outfit laws 3: rooted ON the trunk, read off its own measure, so a body of any build wears them on its back, a
+    // chibi's short narrow trunk as a man's: at the shoulder blades, WING_BLADE of the way from the shoulders to the
+    // waist; WING_ROOT of the trunk's half width there out from the spine; on the back's surface, set a little into it.
+    // Laws 1 and 2: the canonical offsets, 28 cm under the trunk's top, 12 cm out, 5 cm behind the back, as before)
+    const L3 = B.laws >= 3, zs = B.shoulder ?? B.top.z, z0 = L3 && B.waist != null ? zs - WING_BLADE * (zs - B.waist) : B.top.z - 0.28 * k;
+    const ringR = L3 ? B.ringAt(B.torso, z0).r : null, x0 = L3 ? WING_ROOT * (Array.isArray(ringR) ? ringR[0] : ringR) : 0.12 * k;
+    const z1 = B.top.z + rise, th = 0.012 * k, y0 = L3 ? B.back(z0, B.top.z) + 0.004 * k : B.back(z0, B.top.z) - 0.05 * k;
     // (the slices: t up the wing, its centre out from the spine and its half width, each a share of the span; SWEPT back
     // (`sweep` toward 1) the centre goes back along the body instead of out from it and the slice lies along it, so a
     // side view sees the wing whole)
     const T = [0, 0.2, 0.45, 0.7, 0.88, 1], CX = [0.15, 0.35, 0.6, 0.8, 0.9, 0.95], W = [0.06, 0.22, 0.35, 0.3, 0.15, 0.02];
     const along = sw >= 0.5, spar = G({ colour: p.spar ?? 'bone' }), out = [], rig = { joints: {}, bones: [], chains: {} };
-    const ctr = (sx, i, t) => [r3(sx * (0.12 * k + CX[i] * span * (1 - 0.75 * sw))), r3(y0 - 0.04 * k * t - CX[i] * span * sw), r3(z0 + (z1 - z0) * t)];
+    const ctr = (sx, i, t) => [r3(sx * (x0 + CX[i] * span * (1 - 0.75 * sw))), r3(y0 - 0.04 * k * t - CX[i] * span * sw), r3(z0 + (z1 - z0) * t)];
     // (a point on the wing's edge: `e` +1 the leading edge (out, or forward when swept), −1 the trailing)
     const edge = (sx, i, t, e) => { const c = ctr(sx, i, t), d = W[i] * span * e; return along ? [c[0], r3(c[1] + d), c[2]] : [r3(c[0] + sx * d), c[1], c[2]]; };
     const bone = (name, pts, r0, r1, bind) => { const st = pts.map((q, i) => ({ at: q, r: [r3(r0 + (r1 - r0) * (i / Math.max(1, pts.length - 1))), r3(r0 + (r1 - r0) * (i / Math.max(1, pts.length - 1)))] }));
@@ -784,6 +790,9 @@ function armourMotif(p, B, G) {
 /** the hood's budget by the hero's register (hero-form.js REGISTERS, a plan's `style`): the box's few planes, the low-poly's
  * facets, else smooth */
 const budgetOf = (style) => (style?.e >= 12 ? 'planes' : style?.slots === 'ring6' ? 'facets' : 'smooth');
+/** the wings' root under outfit laws 3: down from the shoulders this share of the way to the waist (the shoulder blades),
+ * and out from the spine this share of the trunk's half width there */
+const WING_BLADE = 0.3, WING_ROOT = 0.3;
 const z0 = (plan, name) => { const j = plan.joints?.[name]; return Array.isArray(j) ? j[2] : null; };
 export function compileOutfit(plan, { rounds = 0, scale = null } = {}) {
   const O = plan.outfit; if (!O) return plan;

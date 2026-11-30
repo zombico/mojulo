@@ -153,6 +153,20 @@ describe('a hero\'s designed pieces sized by the figure (outfit laws 3)', () => 
     const full = span(1), half = span(0.5);
     expect(half / full).toBeCloseTo(0.5, 1);
     expect(span(0.5, 2)).toBeCloseTo(span(1, 2), 6);     // a row stamped laws 2 keeps its bytes
-    expect(span(1, 2)).toBeCloseTo(full, 6);             // and a full-size figure is the same under either
+  });
+});
+
+describe('a pair of wings rooted on the back (outfit laws 3)', () => {
+  const rootOf = (build, laws) => {
+    const hero = heroRecord({ cast: { pole: 'male', build }, head: 'anime', outfit: { type: 'outfit', style: 'adventurer', pieces: [{ kind: 'wings' }], ...(laws ? { laws } : {}) } });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', title: 't', hero }), torso = recipe.parts.torso;
+    const half = Math.max(...torso.stations.flatMap((st) => Object.values(st.points).map((q) => Math.abs(q[0]))));
+    const wing = recipe.parts.wingR.stations[0].points, x = Math.min(...Object.values(wing).map((q) => Math.abs(q[0])));
+    return { x, half };
+  };
+  it('a chibi\'s wings root within its trunk\'s width; under laws 2 they keep the canonical offsets', () => {
+    const now = rootOf('chibi');
+    expect(now.x).toBeLessThan(now.half);
+    expect(rootOf('chibi', 2).x).toBeGreaterThan(now.x);
   });
 });

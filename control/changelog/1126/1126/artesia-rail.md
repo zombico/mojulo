@@ -264,3 +264,14 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     the hip past the leg's reach, and the walk could not be baked.
   - **Unchanged:** the creator's own dials are as given, and a full-size hero strides as before. A hero stored before
     keeps the walk it stored.
+- **Wings rooted on the back** (outfit laws 3, `outfit-plan.js` `wings`): a pair of wings is rooted on the trunk's own
+  back.
+  - **Where:** at the shoulder blades (`WING_BLADE` of the way from the shoulders to the waist), `WING_ROOT` of the
+    trunk's half width out from the spine, on the back's surface.
+  - **Why:** under version 2 they stood at canonical offsets (28 cm under the trunk's top, 12 cm out, 5 cm behind the
+    back), which left a chibi's or any small or narrow trunk's wings beside it.
+  - **Unchanged:** rows stamped laws 1 or 2 keep them where they were.
+- **A vibe's gait at the figure's own size** (`hero-vibe.js` `resolveMotion` `scale`): the lengths a motion page's vibe
+  sets (`GAIT_LENGTHS`) are now taken at the figure's stature, as the hero door now takes the tables'.
+  - **Wiring:** the hero's orders pass the looks' `tune.stature` (`hero-looks.js`).
+  - **Unchanged:** at full size every dial is as before.
