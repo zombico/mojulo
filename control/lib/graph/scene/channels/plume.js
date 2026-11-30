@@ -4,8 +4,10 @@
  * a white-hot core inside layers of its plasma's colour, flickering, out of the bell along its axis; pulse beads running
  * up it; at the moment of ignition a ring of plasma bits thrown out across the ground from the bell and drifting back,
  * and a flash; a light of its colour on the ground round it. It burns on. Heard: the ignition's roar (a noise swept down
- * over a deep rumble) and the burn held under it. Read off the world each frame (where the body stands); emitted only
- * on a page whose level names plumes: every other page byte-identical.
+ * over a deep rumble) and the burn held under it. As the bus says `douse:<who>` it is shut down: the plume drawn back
+ * into its bell over DOUSE s, its light going with it, and the burn's sound let go once none burns; an `ignite` lights
+ * it again. Read off the world each frame (where the body stands); emitted only on a page whose level names plumes: every
+ * other page byte-identical.
  *
  *   PLUME                  the look and the sound: { length (m a metre of bell), core, layers, flicker, beads, burst: {
  *                          bits, ring: [m, m], life, size }, light, gain }
@@ -20,6 +22,8 @@ export const PLUME = Object.freeze({
   // shares of the bell's]: a white core tapering inside two of the plasma's colour, widening as it leaves, as in vacuum)
   length: 22, layers: Object.freeze([[0.4, 1, '#ffffff', 0.6, 0.25], [0.75, 0.8, null, 0.9, 1.8], [1, 0.45, null, 1, 3.2]]), flicker: 0.08,
   beads: 22, burst: Object.freeze({ bits: 1400, ring: Object.freeze([3, 18]), life: 3.2, size: 1.4 }), light: 6, gain: 0.22,
+  // (shut down: seconds the plume takes to draw back into its bell)
+  douse: 1.2,
 });
 
 export function plumeScript(plumes) {
@@ -78,10 +82,13 @@ export function plumeScript(plumes) {
     const W = window.__mojCtrl && window.__mojCtrl.world, now = performance.now() / 1000;
     for (const L of lit.values()) {
       const e = W && W.byId[L.P.who]; if (!e) continue;
+      // (shut down: drawn back into its bell, its light with it; gone, it is taken out of the scene)
+      const k = L.out == null ? 1 : 1 - (now - L.out) / K.douse;
+      if (k <= 0) { off(L); continue; }
       const p = e.transform.pos, at = [p[0] + L.P.at[0], p[1] + L.P.at[1], p[2] + L.P.at[2]], u = now - L.t0, R = L.P.r, Ln = R * K.length;
       L.grp.position.set(at[0], at[1], at[2]); L.grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(L.P.dir[0], L.P.dir[1], L.P.dir[2]));
       // (lit over its first moment, then flickering at its length)
-      const up = Math.min(1, u / 0.5);
+      const up = Math.min(1, u / 0.5) * k;
       L.cones.forEach((C, i) => { const f = 1 + K.flicker * Math.sin(now * (23 + i * 7)) * Math.sin(now * (9.7 + i)); C.m.scale.set(1, up * f, 1); });
       for (let i = 0; i < K.beads; i++) { const s = ((now * 0.9 + i / K.beads) % 1) * up, w = R * 0.25 * Math.sin(i * 4.1 + now * 6); L.bp[i * 3] = w; L.bp[i * 3 + 1] = s * Ln * 0.8; L.bp[i * 3 + 2] = w * 0.6; }
       L.beads.geometry.attributes.position.needsUpdate = true;
@@ -89,16 +96,23 @@ export function plumeScript(plumes) {
       const b = Math.min(1, u / K.burst.life), go = 1 - Math.pow(1 - b, 3), back = Math.max(0, b - 0.6) * 0.25;
       if (b < 1) { for (let i = 0; i < L.sv.length; i++) { const v = L.sv[i]; L.sp[i * 3] = p[0] + v[0] * (go - back); L.sp[i * 3 + 1] = p[1] + v[1] * (go - back); L.sp[i * 3 + 2] = p[2] + R * 0.6 + v[2] * go; } L.burst.geometry.attributes.position.needsUpdate = true; L.burst.material.opacity = 1 - b; }
       else if (L.burst.visible) L.burst.visible = false;
-      L.glow.position.set(at[0], at[1], at[2] + R * 3); L.glow.intensity = K.light * (u < 0.25 ? 3 - u * 8 : 1) * (0.85 + 0.15 * Math.sin(now * 31));
+      L.glow.position.set(at[0], at[1], at[2] + R * 3); L.glow.intensity = K.light * (u < 0.25 ? 3 - u * 8 : 1) * (0.85 + 0.15 * Math.sin(now * 31)) * k;
     }
     requestAnimationFrame(frame);
+  }
+  // (a plume shut down and gone: its parts out of the scene; the burn's sound let go once none burns)
+  function off(L) {
+    for (const o of [L.grp, L.burst, L.glow]) scene.remove(o);
+    lit.delete(L.P.who); window.__mojPlume.lit = window.__mojPlume.lit.filter((w) => w !== L.P.who);
+    if (!lit.size && held) { try { const t = held.hs.context.currentTime; held.hg.gain.setTargetAtTime(0.0001, t, 0.3); held.hs.stop(t + 1.5); } catch (e) { /* (no audio) */ } held = null; }
   }
   let seen = 0;
   (function watch() {
     const B = window.__mojBus, log = B && B.state && B.state.log;
     if (log) {
       if (log.length < seen) seen = 0;
-      for (; seen < log.length; seen++) { const ty = log[seen] && log[seen].type; if (typeof ty === 'string' && ty.indexOf('ignite:') === 0) { const who = ty.slice(7), P = PL.find((x) => x.who === who); if (P && !lit.has(who)) { lit.set(who, light(P)); window.__mojPlume.lit.push(who); roar(); } } }
+      for (; seen < log.length; seen++) { const ty = log[seen] && log[seen].type; if (typeof ty === 'string' && ty.indexOf('ignite:') === 0) { const who = ty.slice(7), P = PL.find((x) => x.who === who); if (P && !lit.has(who)) { lit.set(who, light(P)); window.__mojPlume.lit.push(who); roar(); } }
+        else if (typeof ty === 'string' && ty.indexOf('douse:') === 0) { const L = lit.get(ty.slice(6)); if (L && L.out == null) L.out = performance.now() / 1000; } }
     }
     requestAnimationFrame(watch);
   })();

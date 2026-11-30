@@ -13,7 +13,9 @@
  *                                                                              its height there; vertical faces have none
  *   gridRayCast(G, pos, idx, o, d, near, far, side) → [{ t, x, y, z, f }]  every triangle the ray meets in [near, far],
  *                                                                              nearest first, through the cells it crosses
- *   groundGridScript()                   → the page's `__gridRaycast(mesh)`: the mesh's raycast by grid
+ *   groundGridScript()                   → the page's `__gridRaycast(mesh)`: the mesh's raycast by grid; and the slow
+ *                                          rays named (`__mojCost.slow`): a big mesh tested triangle by triangle, an
+ *                                          instanced one of GRID_SLOW_INSTANCES or more tested instance by instance
  *
  * Pure (the page emits these by their source). Positions in the mesh's own frame, which is the world's for a static group.
  */
@@ -141,6 +143,10 @@ export function gridRayCast(G, pos, idx, o, d, near, far, side) {
 }
 
 /** The page's grid raycast for a big static mesh (THREE in scope). */
+/** An instanced mesh of this many instances or more, reached by a ray, is named in the frame's cost (`__mojCost.slow`):
+ *  three tests it instance by instance, and a scatter of thousands met by every ground probe was most of a frame. */
+export const GRID_SLOW_INSTANCES = 1000;
+
 export function groundGridScript() {
   return `
 // THE GROUND BY GRID (ground-grid.js): a ray on a big static mesh tests the triangles of the cells it crosses only
@@ -163,6 +169,19 @@ function __gridSlowNoted(rc, out) {
   return __gridSlow.call(this, rc, out);
 }
 THREE.Mesh.prototype.raycast = __gridSlowNoted;
+// (and an INSTANCED mesh of GRID_SLOW_INSTANCES or more that a ray reaches: three tests it instance by instance, a
+// scatter of stones or grass every probe of the ground met whole. Named in the frame's cost the same way: a scatter
+// that is no footing says so, its raycast a no-op, and the ground's index never takes it)
+const __gridSlowI = THREE.InstancedMesh.prototype.raycast;
+let __slowIS = null;
+THREE.InstancedMesh.prototype.raycast = function (rc, out) {
+  if (this.count >= ${GRID_SLOW_INSTANCES} && typeof window !== 'undefined' && window.__mojCost) {
+    if (this.boundingSphere === null) this.computeBoundingSphere();
+    (__slowIS || (__slowIS = new THREE.Sphere())).copy(this.boundingSphere).applyMatrix4(this.matrixWorld);
+    if (rc.ray.intersectsSphere(__slowIS)) { const k = 'instanced ' + (this.name || (this.userData && this.userData.g) || (this.material && this.material.type)) + ' x' + this.count; window.__mojCost.slow[k] = (window.__mojCost.slow[k] || 0) + 1; }
+  }
+  return __gridSlowI.call(this, rc, out);
+};
 // (first, as three's own raycast does: a ray that misses the mesh's bounding sphere, or meets it past its far, tests
 // nothing, and its grid is never built: a flight's land is hundreds of chunks, and each ray was gridding every one)
 const __gridS = new THREE.Sphere(), __gridR = new THREE.Ray(), __gridH = new THREE.Vector3();

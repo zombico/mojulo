@@ -13,6 +13,10 @@
  *     mind      { range?, aggression?, dodge? }: an enemy frame's own keys (no pilot)
  *     figure    the figures map's name its body is drawn by (absent: none, a box)
  *   frameSlots(weapons)         → the rule's slots: each weapon row as its trigger reads it
+ *   EDGE                        every frame's own blade, on its own key (the rule's `edge`): a retractable titanium
+ *                               composite blade folded along the right forearm, one cut onto the locked foe within its
+ *                               reach (m), its lunge's speed, its damage, its blow on the bar (a melee impact), its
+ *                               cooldown, its draw on EN, and how long it takes out, holds and folds (s)
  *   FRAME_CAMERA                the chase: behind and over the shoulder, pitched with the aim
  *   frameMounts(build)          → its guns' muzzles off its body (body.js), frame space; null where the body says none
  *
@@ -40,6 +44,7 @@ export const FRAME_CAMERA = Object.freeze({ dist: 22, height: 9, lead: 12, lookH
 
 // (a stock muzzle where the body has not said: frame space, +y forward, +x right, +z up; the hands at the chest's height
 // ahead of the shoulders, the shoulders' weapons over them)
+export const EDGE = Object.freeze({ name: 'Titan edge', about: 'a retractable titanium composite blade, folded along the right forearm', reach: 60, speed: 130, damage: 1500, impact: 0.6, cool: 1.4, en: 220, out: 0.1, hold: 0.25, in: 0.3 });
 const STOCK_MOUNTS = Object.freeze({ armR: [2.6, 3.4, 6.1], armL: [-2.6, 3.4, 6.1], backR: [2.1, 1.2, 9.3], backL: [-2.1, 1.2, 9.3] });
 // a weapon's tracer and burst colours, by kind
 const COLOR = Object.freeze({ rifle: 0xffd38a, shotgun: 0xffc070, gatling: 0xffe0a0, bazooka: 0xff9050, laser: 0x7fd8ff, blade: 0xfff0d0, missiles: 0xffb060, grenade: 0xff8040, plasma: 0x9fe8ff });
@@ -65,7 +70,7 @@ export function frameEntity(build, { id, at, heading = 0, team = null, pilot = f
   return {
     id, ...(team ? { team } : {}), ...(pilot ? { pilotable: true } : {}),
     rule: {
-      type: 'frame', move: mv, en: A.en, fcs: A.fcs, gravity, ...(q === 1 ? {} : { hardLand: r2(18 * q) }), slots: frameSlots(A.weapons), stab: { stagger: A.stab.stagger, bonus: A.stab.bonus, hold: A.stab.hold }, kick: A.kick, steady: A.parts.legs.steady ?? 1,
+      type: 'frame', move: mv, en: A.en, fcs: A.fcs, gravity, ...(q === 1 ? {} : { hardLand: r2(18 * q) }), slots: frameSlots(A.weapons), edge: EDGE, stab: { stagger: A.stab.stagger, bonus: A.stab.bonus, hold: A.stab.hold }, kick: A.kick, steady: A.parts.legs.steady ?? 1,
       // (the ground its walk's cycle covers, from its own legs: clips.js frameStride, so a foot holds where it landed)
       stride: r2(strideOf(build) * k),
       mounts: Object.fromEntries(Object.keys(A.weapons).map((s) => [s, M[s]])), eyeH: r2((A0.move.height + 2) * k),

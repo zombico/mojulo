@@ -68,4 +68,44 @@ describe('the patrol ship', () => {
     E.castOps(st, [{ op: 'expose', who: G.id }]);
     expect(G.invincible).toBe(false);
   });
+
+  it('roams: a slow loop round where it came, its parts riding with it; its pods down, it settles where it sinks', () => {
+    const op = readOperation({ ...OP, ship: { ...OP.ship, roam: 120 } }), cast = operationCast(op, ends);
+    expect(() => readOperation({ ...OP, ship: { ...OP.ship, roam: 5 } })).toThrow(/roam is the metres/);
+    for (const e of cast.entities) if (e.dormant) delete e.dormant;
+    const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, -300, 0], pilot: true }), ...cast.entities], pilot: 'p', ai: 'off' });
+    const H = st.byId.patrol, pod = st.byId['patrol-pod-1'], home = H.transform.pos.slice(0, 2);
+    let far = 0, h0 = H.transform.heading;
+    for (let i = 0; i < 30 * 20; i++) { E.stepWorld(st, {}, DT, flat); far = Math.max(far, Math.hypot(H.transform.pos[0] - home[0], H.transform.pos[1] - home[1])); }
+    expect(far).toBeGreaterThan(60);                                              // (it moves round)
+    expect(far).toBeLessThan(120 * 1.15);                                         // (within its loop)
+    expect(H.transform.heading).not.toBeCloseTo(h0, 1);                           // (turned along its way)
+    expect(Math.hypot(pod.transform.pos[0] - H.transform.pos[0], pod.transform.pos[1] - H.transform.pos[1])).toBeLessThan(60);
+    // (its pods down: it slows and settles)
+    for (const id of H.overfield.pods) { const q = st.byId[id]; q.body.hp = 0; q.downed = true; }
+    for (let i = 0; i < 30 * (SHIP.fall + 1); i++) E.stepWorld(st, {}, DT, flat);
+    const at = H.transform.pos.slice(0, 2);
+    for (let i = 0; i < 30 * 3; i++) E.stepWorld(st, {}, DT, flat);
+    expect(Math.hypot(H.transform.pos[0] - at[0], H.transform.pos[1] - at[1])).toBeLessThan(0.01);
+  });
+
+  it('with no task for its guns, its pods are the fight: the last down, it is beaten whole, its guns with it', () => {
+    const OP2 = { ...OP, tasks: [{ down: ['w'] }, { down: ['patrol-pods'] }] };
+    const op = readOperation(OP2), cast = operationCast(op, ends);
+    expect(cast.entities.find((e) => e.id === 'patrol').overfield.whole).toBe(true);
+    expect(operationCast(readOperation(OP), ends).entities.find((e) => e.id === 'patrol').overfield.whole).toBeUndefined();
+    for (const e of cast.entities) if (e.dormant) delete e.dormant;
+    const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, -300, 0], pilot: true }), ...cast.entities], pilot: 'p', ai: 'off' });
+    const H = st.byId.patrol;
+    for (let i = 0; i < 5; i++) E.stepWorld(st, {}, DT, flat);
+    // (its bar its pods' alone: its guns armoured till then)
+    expect(H.body.hpMax).toBe(PATROL_PODS.length * st.byId['patrol-pod-1'].body.hpMax);
+    for (const id of H.overfield.pods.slice(0, -1)) { const q = st.byId[id]; q.body.hp = 0; q.downed = true; }
+    E.stepWorld(st, {}, DT, flat);
+    expect(H.downed).toBeFalsy();
+    const last = st.byId[H.overfield.pods.at(-1)]; last.body.hp = 0; last.downed = true;
+    E.stepWorld(st, {}, DT, flat);
+    expect(H.downed).toBe(true);
+    expect(H.overfield.guns.every((id) => st.byId[id].downed)).toBe(true);
+  });
 });

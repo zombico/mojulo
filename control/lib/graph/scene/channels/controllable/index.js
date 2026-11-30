@@ -52,6 +52,7 @@ import { frameKernelSource } from '../../../assault-frame/kernel.js';
 import { frameGarageScript } from './frame-garage.js';
 import { frameFlameScript } from './frame-flame.js';
 import { frameWakeScript } from './frame-wake.js';
+import { frameEdgeScript } from './frame-edge.js';
 import { keyClock } from '../../../worlds/controllable/keying.js';
 
 // In-page script: the CONTROLLABLE channel — the unified "control a thing in a world" primitive
@@ -1034,6 +1035,8 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const figDrives = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'drive'));
   // (an assault frame's thrust, assault-frame/figure.js: thrusters of kind `flame`, layered fire, frame-flame.js)
   const figFlames = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'flame'));
+  // (an assault frame's edge, its forearm's titanium blade: assault-frame/figure.js `edge`, frame-edge.js)
+  const figEdges = Object.values(figures || {}).some((f) => f && f.edge && f.edge.bone);
   // a rig body drawn at a scale of its own (`body.scale`: a hero in a world authored in other units, a city level's 3.66 m
   // to the unit): the group scales once at build. No body carries one → the emitted channel is byte-identical
   const bodyScaled = (entities || []).some((e) => e && e.body && Number.isFinite(e.body.scale) && e.body.scale > 0 && e.body.scale !== 1);
@@ -1812,7 +1815,7 @@ function __castMR(fig, c, n) {
   m.userData.cast = true;
   return m;
 }
-` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figFlames ? frameFlameScript() : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
+` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figEdges ? frameEdgeScript() : ''}${figFlames ? frameFlameScript() : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
 // over the nozzle that swells and brightens as the craft is driven harder, and its plume, a cone of its glow trailing a
 // few mouths aft with a white-hot core, long at full throttle and short at idle; flattened to a slit's mouth
 let __driveTex = null;
@@ -1972,7 +1975,9 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
       jets.push({ holder, core, inner, shards, kind: th.kind, baseQ: holder.quaternion.clone() });
     }
     if (jets.length) group.userData.rigFig.jets = jets;
-  }${figHasJuice ? `
+  }${figEdges ? `
+  // (its edge: the forearm's blade, hung off its bone, folded till it cuts: frame-edge.js)
+  if (fig.edge && group.userData.rigFig) { const bi = fig.bones.findIndex((bn) => bn.id === fig.edge.bone); if (bi >= 0 && boneMeshes[bi]) group.userData.rigFig.edge = __edgeBuild(fig.edge, boneMeshes[bi], group, fig.figH || 7); }` : ''}${figHasJuice ? `
   if (fig.juice) __rjBuild(fig, group, boneMeshes);` : ''}
   return group;
 }
@@ -3823,7 +3828,7 @@ function __readInput() {
 ${framePilot ? `    // the frame's own (rules-frame.js; controls/schemes.js FRAME): the quick boost, the left hand on the right mouse, the
     // shoulders' weapons on their keys, the assault boost and the kick
     qb: __k('quickBoost') ? 1 : 0, alt: window.__mojFrameAlt || __k('fireLeft') ? 1 : 0, backR: __k('fireBackRight') ? 1 : 0, backL: __k('fireBackLeft') ? 1 : 0,
-    ab: __k('assaultBoost') ? 1 : 0, kick: __k('frameKick') ? 1 : 0,
+    ab: __k('assaultBoost') ? 1 : 0, kick: __k('frameKick') ? 1 : 0, slash: __k('frameSlash') ? 1 : 0,
     aim: __frameSight(),             // the reticle's ray (the camera through the screen's middle): the guns meet where it looks
 ` : ''}${sfPilot ? `    // the cockpit's own (rules-starfighter.js; controls/schemes.js COCKPIT): the keys fly the nose and roll, set the
     // throttle, pick the target, link the cannons and move the power; the mouse, captured, flies right and nose-up
@@ -5649,7 +5654,8 @@ const __jetZ = new THREE.Vector3(0, 0, 1);
 const __jetQ = new THREE.Quaternion();
 function __updateThrusters(dt) {
   for (const e of __world.entities) {
-    const body = __bodies[e.id], rf = body && body.userData && body.userData.rigFig;
+    const body = __bodies[e.id], rf = body && body.userData && body.userData.rigFig;${figEdges ? `
+    if (rf && rf.edge) __edgeStep(rf.edge, e);` : ''}
     if (!rf || !rf.jets) continue;
     const want = Math.max(0, Math.min(1, e.thrust || 0));
     rf.thrustAmt = (rf.thrustAmt || 0) + (want - (rf.thrustAmt || 0)) * Math.min(1, (dt || 0) * 16);

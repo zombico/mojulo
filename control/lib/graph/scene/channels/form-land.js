@@ -43,8 +43,11 @@ export const GROUND_PARALLAX = Object.freeze({ pebbles: Object.freeze({ cell: 0.
 export const STONE_LADDER = Object.freeze({ px: 1, step: 0.5 });
 /** STILL STONES (a page whose land is a bare field fought over, a frame level's: `still`): the stones laid once as the
  *  page opens and never swapped as the eye moves (the ladder's coming and going reads as stones popping in and out), the
- *  `most` biggest of them, the rest the ground's own scree and pebbles; each its chipped shape where it casts, its
- *  block where it is small. */
+ *  `most` biggest of them, the rest the ground's own scree and pebbles; each its BLOCK, a few dozen facets, casting
+ *  where it is big enough to: seen from a frame's height a stone is a few pixels, and its chipped shape (ten times the
+ *  triangles, every stone of the field every frame and again in the shadow) was what the page could not draw. On every
+ *  page the stones are no ground to a ray: an instanced mesh is tested stone by stone, every probe of the land met all
+ *  of them, and that was most of a frame's time. */
 export const STONE_STILL = Object.freeze({ most: 24000 });
 /** The far land: the stage's far ring (form/land-read.js FAR_GROUPS) drawn in facets as the land is lit, the grass's base
  *  low on it rising into the stone's between `rise` of its skyline's height, each facet ± `tone` its own, under `air`
@@ -570,7 +573,10 @@ ${form.rain ? `    // (in rain the land's film takes the sky, as the sea does)
       const near = formGeo(D.stones.forms.near[v]), far = formGeo(D.stones.forms.far[v]), idx = [];
       for (let i = 0; i < D.stones.n; i++) if (SP[i * per + 8] === v) idx.push(i);
       if (!idx.length) continue;
-      const mk = (g, cast) => { const im = new THREE.InstancedMesh(g, mat, idx.length); im.count = 0; im.castShadow = cast; im.receiveShadow = true; scene.add(im); return im; };
+      // (the stones are no ground, on any page: a ray down tests an instanced mesh stone by stone, and every probe of the
+      // land, a walker's feet, a sight line, a round, met all of them, a millisecond each; a walker steps round them, the
+      // land under them its footing; ground-grid.js names any such scatter a ray still meets, __mojCost.slow)
+      const mk = (g, cast) => { const im = new THREE.InstancedMesh(g, mat, idx.length); im.count = 0; im.castShadow = cast; im.receiveShadow = true; im.raycast = function () {}; scene.add(im); return im; };
       parts.push({ idx, chipped: mk(near, true), block: mk(far, true), pebble: mk(far, false) });
     }
     let at = null;
@@ -580,7 +586,7 @@ ${form.rain ? `    // (in rain the land's film takes the sky, as the sea does)
         for (const i of P.idx) {${still ? `
           if (!KEEP[i]) continue;` : ''}
           const o = i * per, r = SP[o + 3], big = r >= CAST_R, d = Math.hypot(SP[o] - eye.x, SP[o + 1] - eye.y, SP[o + 2] - eye.z);
-          const k = !pov ? (big ? 'chipped' : 'pebble') : big && d < reach ? 'chipped' : (2 * r) / (pxm * Math.max(d, 0.1)) < SL.px ? null : big ? 'block' : 'pebble';
+          const k = !pov ? (big ? ${still ? "'block'" : "'chipped'"} : 'pebble') : big && d < reach ? 'chipped' : (2 * r) / (pxm * Math.max(d, 0.1)) < SL.px ? null : big ? 'block' : 'pebble';
           if (!k) continue;
           P[k].setMatrixAt(c[k], M4[i]); P[k].setColorAt(c[k], col.setRGB(SP[o + 7], SP[o + 7], SP[o + 7])); c[k]++;
         }

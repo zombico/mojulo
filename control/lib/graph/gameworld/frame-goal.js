@@ -34,7 +34,7 @@
  *     SQUAD_WAYS; rules-frame.js squadPlan), a mate that reels covered
  *     crew   [{ id, name?, hero, at, raise?, face?, set? }] people off the field for its scenes (CREW: a captain on a bridge,
  *            drawn live in the talk box as they speak)
- *     ship   { id, name?, at, alt?, heading?, guns?, regen?, comes? } a patrol ship over the field (SHIP), fought in two
+ *     ship   { id, name?, at, alt?, heading?, guns?, regen?, comes?, roam? } a patrol ship over the field (SHIP), fought in two
  *            steps by its two groups, `<id>-pods` then `<id>-guns` (shielded till then, each rebuilt unless all are down
  *            together), its bar the sum of its parts'
  *     allies[].hold   true: it stands its ground, an instructor on the range; <task number>: till that task begins,
@@ -301,13 +301,16 @@ function readMarks(v, at) {
  *  `frame-perch`, a part's `perch`). Fought in two steps, each a task's: its PODS (`<id>-pods`), and with them all down it sinks, listing
  *  (crippled: `frame-ship`); then its GUNS (`<id>-guns`), shielded until the task that downs them begins, each rebuilt
  *  `regen` s after it falls unless every one is down together (game/objectives.js a clear's `regen`). Its bar on the HUD
- *  under its `name`, its armour the sum of its parts'. It comes with task `comes` (asleep till then).
+ *  under its `name`, its armour the sum of its parts'. Where no task downs its guns, its pods are the fight: their last
+ *  down, the ship is beaten whole, its guns (armoured turrets till then) going down with it (`whole`, frame-ship).
+ *  It comes with task `comes` (asleep till then). With `roam` it is
+ *  a moving target: a slow loop of that many metres round where it came, turned along it, settling where it sinks.
  *    { id, name?, at: [x, y], alt? (m over the land), heading? (deg), guns? (1 to PATROL_GUNS.length), regen? (s),
- *      comes?: <task number> } */
-export const SHIP = Object.freeze({ alt: 70, sink: 0.4, fall: 5, bob: 1.6, regen: 14, pod: 9000, gun: 4200 });
+ *      comes?: <task number>, roam?: <m> } */
+export const SHIP = Object.freeze({ alt: 70, sink: 0.4, fall: 5, bob: 1.6, regen: 14, pod: 9000, gun: 4200, roamSpeed: 14 });
 function readShip(v, taken, at) {
-  if (!isObj(v)) throw new Error(`${at} is { id, name?, at: [x, y], alt?, heading?, guns?, regen?, comes? }`);
-  for (const k of Object.keys(v)) if (!['id', 'name', 'at', 'alt', 'heading', 'guns', 'regen', 'comes'].includes(k)) throw new Error(`${at}.${k} is not part of a ship (id, name, at, alt, heading, guns, regen, comes)`);
+  if (!isObj(v)) throw new Error(`${at} is { id, name?, at: [x, y], alt?, heading?, guns?, regen?, comes?, roam? }`);
+  for (const k of Object.keys(v)) if (!['id', 'name', 'at', 'alt', 'heading', 'guns', 'regen', 'comes', 'roam'].includes(k)) throw new Error(`${at}.${k} is not part of a ship (id, name, at, alt, heading, guns, regen, comes, roam)`);
   if (typeof v.id !== 'string' || !/^[a-z][a-z0-9-]{0,17}$/.test(v.id) || taken.has(v.id)) throw new Error(`${at}.id is its own short lower-case name, not a group's`);
   if (!(Array.isArray(v.at) && v.at.length === 2 && v.at.every((x) => Number.isFinite(x) && Math.abs(x) <= 1))) throw new Error(`${at}.at is [x, y], each −1..1: a share of the field`);
   if (v.alt !== undefined && !(Number.isFinite(v.alt) && v.alt >= 20 && v.alt <= 300)) throw new Error(`${at}.alt is the metres it hangs over the land, 20 to 300`);
@@ -315,8 +318,10 @@ function readShip(v, taken, at) {
   if (v.guns !== undefined && !(Number.isInteger(v.guns) && v.guns >= 1 && v.guns <= PATROL_GUNS.length)) throw new Error(`${at}.guns is 1 to ${PATROL_GUNS.length}`);
   if (v.regen !== undefined && !(Number.isFinite(v.regen) && v.regen > 0 && v.regen <= 120)) throw new Error(`${at}.regen is the seconds a gun takes to be rebuilt, up to 120`);
   if (v.comes !== undefined && !(Number.isInteger(v.comes) && v.comes >= 2)) throw new Error(`${at}.comes is the number of the task it comes with (2 or later)`);
+  // (roam: the metres of the slow loop it flies round where it came, a moving target to fight under; none, it holds)
+  if (v.roam !== undefined && !(Number.isFinite(v.roam) && v.roam >= 20 && v.roam <= 600)) throw new Error(`${at}.roam is the metres of the loop it flies round where it came, 20 to 600`);
   if (v.name !== undefined && !(typeof v.name === 'string' && v.name && v.name.length <= 32)) throw new Error(`${at}.name is what its bar says, up to 32 letters`);
-  return { id: v.id, name: v.name ?? 'Patrol ship', at: v.at.slice(), alt: v.alt ?? SHIP.alt, ...(v.heading !== undefined ? { heading: v.heading } : {}), guns: v.guns ?? PATROL_GUNS.length, regen: v.regen ?? SHIP.regen, ...(v.comes ? { comes: v.comes } : {}) };
+  return { id: v.id, name: v.name ?? 'Patrol ship', at: v.at.slice(), alt: v.alt ?? SHIP.alt, ...(v.heading !== undefined ? { heading: v.heading } : {}), guns: v.guns ?? PATROL_GUNS.length, regen: v.regen ?? SHIP.regen, ...(v.comes ? { comes: v.comes } : {}), ...(v.roam ? { roam: v.roam } : {}) };
 }
 // (a ship's part's place on its hull, drawn metres in its frame [right, front, up], and the way it faces)
 const partPlace = (role, k) => {
@@ -577,7 +582,7 @@ export function operationCast(op, ends) {
     const S = op.ship, [x, y] = placeOf(ends, S.at), R = unitRadius('patrol');
     figures['unit-patrol'] = { unit: { kind: 'patrol', form: true } };
     entities.push({ id: S.id, team: 'foes', ...(S.comes ? { dormant: true } : {}), ace: { id: 'patrol', name: S.name },
-      overfield: { alt: S.alt, sink: SHIP.sink, fall: SHIP.fall, bob: SHIP.bob, pods: PATROL_PODS.map((_, k) => `${S.id}-pod-${k + 1}`), guns: Array.from({ length: S.guns }, (_, k) => `${S.id}-gun-${k + 1}`) },
+      overfield: { alt: S.alt, sink: SHIP.sink, fall: SHIP.fall, bob: SHIP.bob, ...(S.roam ? { roam: S.roam, roamSpeed: SHIP.roamSpeed } : {}), ...(op.tasks.some((t) => t.down?.includes(`${S.id}-guns`)) ? {} : { whole: true }), pods: PATROL_PODS.map((_, k) => `${S.id}-pod-${k + 1}`), guns: Array.from({ length: S.guns }, (_, k) => `${S.id}-gun-${k + 1}`) },
       body: { type: 'figure-rig', figure: 'unit-patrol', hittable: true, noLock: true, hp: 1, hpMax: 1, poise: 99, radius: R, egg: { a: R, c: r2(R * 0.35), cz: r2(R * 0.3) }, aimH: r2(R * 0.3) },
       transform: { pos: [x, y, r2(ends.ground(x, y) + S.alt)], heading: S.heading !== undefined ? (S.heading * Math.PI) / 180 : toward([x, y]), pitch: 0 } });
   }

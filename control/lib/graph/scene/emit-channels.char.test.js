@@ -1,3 +1,15 @@
+// Re-pinned 2026-11-30 (what is ground): every fixture that embeds the controllable runtime, whose ground grid now names
+// an instanced mesh a ray tests instance by instance (ground-grid.js, __mojCost.slow), and the crystal-light fixture,
+// whose pools and glows are no ground. Checked: only those fixtures moved; every other pin held.
+// Re-pinned 2026-11-30 (every frame's edge; a shot's far; a ship's roam): every fixture that embeds the controllable
+// runtime. Its input reads the blade's key (`slash`, index.js), the frame rule cuts with it (rules-frame.js edge), a
+// ship roams (frame-ship), and a shot stands off by its `far` and a corner high by an angle (rules-basic.js shot); the
+// edge's own channel (frame-edge.js) is emitted only where a figure carries an edge, which no fixture's does. Checked:
+// only the runtime files this change touches moved, and every other fixture's pin held.
+// Re-pinned 2026-11-30 (the land remembered): every fixture that embeds the controllable runtime. landT probes the
+// ground at a metre grid's points and keeps each answer for half a second of the world (core.js). Checked: the pins were
+// green on the commit before, and core.js is the one runtime file the change touches (form-land.js's still stones move
+// no fixture: a page that is not still emits as it did).
 // Re-pinned 2026-11-29 (a storey is not land): every fixture that embeds the controllable runtime. A surface over a line
 // is land only where nothing stands under the line at its own height (core.js landT). Checked: the pins were green on
 // the merged tree before it, and core.js is the one file the change touches.
