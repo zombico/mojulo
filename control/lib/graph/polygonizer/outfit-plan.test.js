@@ -114,3 +114,16 @@ describe('gloves', () => {
     expect(bare.adorn.some((A) => /^glove/.test(A.id))).toBe(false);
   });
 });
+
+// A BAND WORKED WITH A MOTIF (`bands` `motif`, station-loft-adorn.js MOTIFS: a fleur's a royal house's braid): the band's
+// border drawn in the motif's strokes, edge to edge; a band that names none keeps its one stud
+import { MOTIFS } from './station-loft-adorn.js';
+describe('a braid across the chest worked with fleurs', () => {
+  it('a band with a motif is bordered in its strokes; one with none keeps its stud', () => {
+    expect(MOTIFS.fleur.length).toBeGreaterThanOrEqual(5);
+    for (const stroke of MOTIFS.fleur) for (const [x, y] of stroke) { expect(Math.abs(x)).toBeLessThanOrEqual(1); expect(Math.abs(y)).toBeLessThanOrEqual(1); }
+    const sigs = (pieces) => Object.keys(partsOf('male', 'adventurer', pieces)).filter((n) => /^adorn\.band1R\.sig\d+$/.test(n)).length;
+    expect(sigs([{ kind: 'bands' }])).toBe(1);
+    expect(sigs([{ kind: 'bands', motif: 'fleur' }])).toBeGreaterThan(MOTIFS.fleur.length);
+  });
+});

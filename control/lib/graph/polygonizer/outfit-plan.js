@@ -237,7 +237,8 @@ export const OUTFIT_KINDS = Object.freeze({
     // (`standoff`, `thick` (m): how far it stands off what it lies on and how deep it is, a braid sewn flat or a bar proud)
     const arc = p.arc ?? 1.2;
     return { adorn: Array.from({ length: n }, (_, i) => ['R', 'L'].map((S) => ({ ...shell(`${p.id ?? 'band'}${i + 1}${S}`, 'torso', [at + i * gap - w, at + i * gap + w], { ns: 1, nt: 8, mugen: r3((p.standoff ?? 0.008) * B.k), thick: r3((p.thick ?? 0.006) * B.k), group: G(p) }), side: S, t: [0, arc],
-      signature: { kind: 'studs', r: r3(0.007 * B.k), h: r3(0.004 * B.k), count: 1, m: 8, group: G(p) } }))).flat() }; } },
+      // (`motif`: the band worked with a border of it, MOTIFS' name, a fleur's a royal house's braid; else its stud)
+      signature: p.motif ? { kind: 'motif', name: p.motif, mode: 'border', w: r3(0.0025 * B.k), lift: r3(0.0006 * B.k), group: G({ colour: p.motifColour ?? 'trim' }) } : { kind: 'studs', r: r3(0.007 * B.k), h: r3(0.004 * B.k), count: 1, m: 8, group: G(p) } }))).flat() }; } },
   // a MIDRIFF: the close top's cloth on the belly repainted in another colour (`colour`), from the hips up to `to`
   // (a share of the way from the waist to the shoulder line): a bodice in two colours on one garment; `group`: a
   // cloth of the cut by name (`Bottom`: the legs' own), so the two are one colour whatever it is

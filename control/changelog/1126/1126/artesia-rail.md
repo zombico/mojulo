@@ -199,3 +199,7 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **The roster across the world:** a world map's own foes are handed out one kind to a fight past the opening with
     the count running on from map to map and round again, so each region meets its own kinds, never every region the
     same first few.
+- **A braid of fleurs** (`polygonizer/station-loft-adorn.js` `MOTIFS.fleur`, `polygonizer/outfit-plan.js` `bands`): a
+  fleur-de-lis joins the motifs (a tall middle petal, a petal curling out to each side, the tie and three feet). A
+  chest's `bands` may name a `motif` (and its `motifColour`), worked as a border along each band in place of its
+  stud: Casval's ivory coat wears two braids of gold fleurs. A band that names none keeps its stud, as before.

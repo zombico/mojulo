@@ -295,6 +295,10 @@ export const MOTIFS = Object.freeze({
   diamond: [[[0, 0.9], [0.9, 0], [0, -0.9], [-0.9, 0], [0, 0.9]], [[0, 0.3], [0.3, 0], [0, -0.3], [-0.3, 0], [0, 0.3]]],
   dots: [[[-0.5, -0.1], [-0.5, 0.1]], [[0.5, -0.1], [0.5, 0.1]], [[0, 0.5], [0, 0.7]], [[0, -0.7], [0, -0.5]]],
   star: [[[0, 1], [0, -1]], [[-0.85, 0.5], [0.85, -0.5]], [[-0.85, -0.5], [0.85, 0.5]]],
+  // (a FLEUR: the lily of a royal house, its tall middle petal, a petal curling out to each side, the band that ties
+  // them, and three short feet under it)
+  fleur: [[[0, -0.2], [-0.16, 0.3], [0, 0.95], [0.16, 0.3], [0, -0.2]], [[-0.1, 0.05], [-0.5, 0.2], [-0.78, 0.55], [-0.58, 0.78], [-0.4, 0.52]],
+    [[0.1, 0.05], [0.5, 0.2], [0.78, 0.55], [0.58, 0.78], [0.4, 0.52]], [[-0.45, -0.18], [0.45, -0.18]], [[0, -0.18], [0, -0.62]], [[0, -0.32], [-0.36, -0.76]], [[0, -0.32], [0.36, -0.76]]],
 });
 const PROFILES = { even: () => 1, crown: (q) => 0.55 + 0.45 * dmath.sin(Math.PI * q), rake: (q) => 0.45 + 0.55 * q, fan: (q) => 1 - 0.5 * Math.abs(2 * q - 1) };
 /** a low-poly SKULL facing out of the surface at `c` along `n` (its up the world's up off `n`), `r` its half-width:
