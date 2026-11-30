@@ -12,7 +12,8 @@
  *              'action' (a stylish rail, style-meter.js STYLISH: the genre's first reading with its level the plan its
  *              pitch's words name (action-levels.js: a cathedral, catacombs, a tower…; else the citadel) fought room by room, action-first-level.js actionStarter, its hero on the realistic body in the duelist's coat, the rail's
  *              template kit, `arsenal: { from }`,
- *              and its style meter, `styleMeter: 'auto'`, the orbit camera and the starter's look) or
+ *              and its style meter, `styleMeter: 'auto'`, the orbit camera and the starter's look; Fallen
+ *              Angel's own the Devil's Neon before it, its bar and its first fight, fallen-angel.js) or
  *              'hijack-city' (Hijack City's: its district, story, law and shops, hijack-city.js) or
  *              'box' (a box variant of Galaxy Boy's rail: its template's box on its geocube, `cube` said: Vampire
  *              Sonata's castle on the gothic night, XenoJager's planet on its own, metroidvania/) or
@@ -39,6 +40,7 @@ import { warlordsOfMarsStart } from './warlords-of-mars.js';
 import { composeGameworld } from './compose.js';
 import { GENRES, readGenre } from './intent.js';
 import { actionStarter } from './action-first-level.js';
+import { fallenAngelCampaign } from './fallen-angel.js';
 import { vampireSonataStart } from './metroidvania/vampire-sonata.js';
 import { xenoJagerStart } from './metroidvania/xeno-jager.js';
 import { levelPlan, planOfWords } from './action-levels.js';
@@ -135,7 +137,9 @@ export function pitchStart(world, { title } = {}) {
       ground.characters = { ...ground.characters, direction: { ...(ground.characters.direction ?? {}), tradition: 'western' },
         hero: { ...H, looks: { ...looks, body: { ...(H.looks.body ?? {}), form: 'realistic' }, hair: { ...(hair ?? {}), hair: { ...kept, style } }, underlayer: { type: 'outfit', style: ACTION_OUTFITS[0] } } } };
     }
-    const W = { ...ground, camera: 'orbit', foes: A.foes, fights: A.fights, levels: { [planId]: A.level }, grade: A.grade, ...(TEMPLATE_ARSENALS[R.handles.pole] ? { arsenal: { from: R.handles.pole } } : {}), styleMeter: 'auto', ...withFeel, ...named, ...intent };
+    const W0 = { ...ground, camera: 'orbit', foes: A.foes, fights: A.fights, levels: { [planId]: A.level }, grade: A.grade, ...(TEMPLATE_ARSENALS[R.handles.pole] ? { arsenal: { from: R.handles.pole } } : {}), styleMeter: 'auto', ...withFeel, ...named, ...intent };
+    // (Fallen Angel's own: the Devil's Neon before it, the bar its opening and its first fight, fallen-angel.js)
+    const W = R.id === 'fallen-angel' ? fallenAngelCampaign(W0, world).world : W0;
     return { world: W, laid: { by: 'action', from: S.starts, levels: Object.keys(W.levels), says: SAYS } };
   }
   const W0 = { ...starter, ...withFeel, ...named, ...intent };

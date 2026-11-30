@@ -196,8 +196,9 @@ const tempoOf = (G) => { const T = tempoOfGame(G); return T ? { tempo: T.tempo }
 const keyingOf = (G) => { const K = keyingOfGame(G); return K ? { keying: K.keying } : {}; };
 // the style meter (style-meter.js): how well the hero fights, on every level it strikes on; none written, nothing laid
 // the way on (game/hud-mana.js `ways`): a gauntlet whose arenas are walked into (a level's tasks, tasks.js) names the
-// one waiting in its arm var (game/wave-gauntlet.js); the arrow points to its ring
-const waysOf = (mechanics) => { const g = (mechanics ?? []).find((m) => m && m.kind === 'wave-gauntlet' && Array.isArray(m.arenas) && m.arenas.some((a) => a.enter)); return g ? { var: `__wg_${g.id ?? 'gauntlet'}_arm`, at: g.arenas.map((a) => (a.enter ? a.enter.at.slice() : null)) } : null; };
+// one waiting in its arm var (game/wave-gauntlet.js); the arrow points to its ring (none for one a scene opens: it is
+// begun where the hero already stands)
+const waysOf = (mechanics) => { const g = (mechanics ?? []).find((m) => m && m.kind === 'wave-gauntlet' && Array.isArray(m.arenas) && m.arenas.some((a) => a.enter)); return g ? { var: `__wg_${g.id ?? 'gauntlet'}_arm`, at: g.arenas.map((a) => (a.enter?.at ? a.enter.at.slice() : null)) } : null; };
 // (the vitals are the HUD's, not the runtime's: kept off the page's meter)
 const meterOf = (G) => { const M = styleMeterOfGame(G); if (!M) return {}; const { vitals: _v, ...styleMeter } = M.styleMeter; return { styleMeter }; };
 // the world's grade (grade.js): the look over every frame of its levels; none written, nothing laid
@@ -1765,8 +1766,10 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
  * pocket-2…), each on the lane when the stage is run side on. */
 /**
  * A BUILDING's places, as a story binds to them (story.js bindStory): its way in (start), its goal room (exit and goal,
- * at its floor), where its boss stands (boss), and each room on the way: by its order (room, room-2 …) and by its own
- * name (the program's: hall, cell-1 …). Each at its floor. → [{ id, at }]
+ * at its floor), where its boss stands (boss), each room on the way: by its order (room, room-2 …) and by its own
+ * name (the program's: hall, cell-1 …), the way-in room by its own name (a tavern's taproom), and each named room's
+ * sides as its front faces (`taproom-back` its far wall, `-front`, `-left`, `-right`, SIDE_IN off the wall, each with
+ * its wall's run `along` and the way in `face`). Each at its floor. → [{ id, at, along?, face? }]
  */
 export function buildingSpots(ends) {
   const floor = ends.bossAt ?? [ends.exit[0], ends.exit[1], ends.spawn[2] ?? 0], seen = new Set(['start', 'exit', 'goal', 'boss']);
@@ -1775,8 +1778,22 @@ export function buildingSpots(ends) {
     if (/^[a-z][a-z0-9-]*$/.test(own) && !seen.has(own)) { seen.add(own); out.push({ id: own, at: b.at }); }
     return out;
   });
-  return [{ id: 'start', at: ends.spawn }, { id: 'exit', at: floor }, { id: 'goal', at: floor }, { id: 'boss', at: floor }, ...rooms];
+  // (the way-in room by its own name, the program's: a tavern's taproom; it is no room on the way, so no `room-n`)
+  const entry = ends.entry && /^[a-z][a-z0-9-]*$/.test(ends.entry.id) && !seen.has(ends.entry.id) ? [{ id: ends.entry.id, at: ends.entry.at }] : [];
+  // (each named room's sides, as the building's front faces (its way in on -y): `<room>-back` its far wall, `-front`
+  // the near, `-left`, `-right`, each SIDE_IN off its wall at its floor, with the wall's run (`along`) and the way into
+  // the room (`face`, degrees): its people stood along the wall facing in, where a bar puts its counter and its regulars)
+  const sides = [...rooms, ...entry].filter((s) => !/^room(-\d+)?$/.test(s.id)).flatMap((s) => {
+    const R = (ends.rooms ?? []).find((r) => r.id === s.id);
+    if (!R) return [];
+    const c = [R.x + R.w / 2, R.y + R.d / 2], z = R.z ?? 0;
+    const side = (id, u, along, face) => { const m = Math.max(0, (u[0] ? R.w : R.d) / 2 - SIDE_IN); return { id: `${s.id}-${id}`, at: [r3(c[0] + u[0] * m), r3(c[1] + u[1] * m), z], along, face }; };
+    return [side('back', [0, 1], [1, 0], 270), side('front', [0, -1], [1, 0], 90), side('left', [-1, 0], [0, 1], 0), side('right', [1, 0], [0, 1], 180)];
+  });
+  return [{ id: 'start', at: ends.spawn }, { id: 'exit', at: floor }, { id: 'goal', at: floor }, { id: 'boss', at: floor }, ...rooms, ...entry, ...sides];
 }
+/** how far off its wall a room's side stands (m): a counter's depth and a step */
+export const SIDE_IN = 1.2;
 export function stageSpots(ends, lane = null) {
   const at = (p) => (lane ? onLane({ at: p }, lane).at : p);
   const named = (kind) => ends.beats.filter((b) => b.beat === kind).map((b, i) => ({ id: i ? `${kind}-${i + 1}` : kind, at: at(b.at) }));
@@ -2819,6 +2836,9 @@ export function buildingEnds(stage, lowered = withBuildingLevel({ ...stage.manif
   // its rooms (each its box and floor) and its use, for a stage's extra to stand things in (a minigame's stall)
   Object.defineProperty(ends, 'rooms', { value: rooms0, enumerable: false });
   Object.defineProperty(ends, 'use', { value: stage.building.use, enumerable: false });
+  // (its way-in room, by its own name and at its middle: a story stands people in the room the hero walks into)
+  const in0 = cx ? null : rooms0.find((r) => r.id === plan._program.entry);
+  if (in0) Object.defineProperty(ends, 'entry', { value: { id: in0.id, at: [in0.x + in0.w / 2, in0.y + in0.d / 2, in0.z] }, enumerable: false });
   // (its route to the goal room, through the doorways and up the flights: an escape room's keys lie on it, escape.js)
   Object.defineProperty(ends, 'via', { value: lowered.game.mechanics.at(-1).via ?? null, enumerable: false });
   return ends;

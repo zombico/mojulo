@@ -13,6 +13,20 @@ describe('a story in a building', () => {
     Object.defineProperty(ends, 'bossAt', { value: [9, 8, 0], enumerable: false });
     expect(buildingSpots(ends)).toEqual([{ id: 'start', at: [0, 0, 0] }, { id: 'exit', at: [9, 8, 0] }, { id: 'goal', at: [9, 8, 0] }, { id: 'boss', at: [9, 8, 0] },
       { id: 'room', at: [3, 3, 0] }, { id: 'hall', at: [3, 3, 0] }, { id: 'room-2', at: [6, 6, 0] }, { id: 'cell-1', at: [6, 6, 0] }]);
+    // (the way-in room, by its own name: the room the hero walks into, no room on the way)
+    Object.defineProperty(ends, 'entry', { value: { id: 'taproom', at: [1, 1, 0] }, enumerable: false });
+    expect(buildingSpots(ends).at(-1)).toEqual({ id: 'taproom', at: [1, 1, 0] });
+  });
+
+  it('each named room\'s sides, as its front faces: off each wall, its run along it and the way in; a row stood along it', () => {
+    const ends = { spawn: [5, 0.5, 0], heading: 1, exit: [5, 9, 1.7], beats: [] };
+    Object.defineProperty(ends, 'rooms', { value: [{ id: 'taproom', x: 0, y: 0, w: 10, d: 8, z: 0 }], enumerable: false });
+    Object.defineProperty(ends, 'entry', { value: { id: 'taproom', at: [5, 4, 0] }, enumerable: false });
+    const S = Object.fromEntries(buildingSpots(ends).map((s) => [s.id, s]));
+    expect(S['taproom-back']).toEqual({ id: 'taproom-back', at: [5, 6.8, 0], along: [1, 0], face: 270 });
+    expect(S['taproom-front'].at).toEqual([5, 1.2, 0]);
+    expect(S['taproom-left']).toMatchObject({ at: [1.2, 4, 0], face: 0 });
+    expect(S['taproom-right']).toMatchObject({ at: [8.8, 4, 0], face: 180 });
   });
 
   it('a citadel keeps its ending and a moment in a room; the flow stages the ending on its page', () => {

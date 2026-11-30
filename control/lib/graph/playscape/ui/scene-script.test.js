@@ -94,6 +94,19 @@ describe('a script, lowered', () => {
     expect(L.beats[3].do[0].walk).toMatchObject({ who: 'mayor', to: [6, 0], face: expect.closeTo(90 - S.actors.mayor.root[0].yaw, 2) });
   });
 
+  it('a cross up to another actor stops a pair short of them, as the actor walks it, and not at all from nearer', () => {
+    const people = { ...PEOPLE, clerk: { at: [12, 0, 0], heading: Math.PI } };
+    const L = lowerScript('MAYOR: Ask her.\nHero crosses to clerk.\nCLERK: Yes?', { people, places: PLACES, player: 'hero' });
+    const walks = L.beats.filter((b) => b.do?.walk?.who === 'hero').map((b) => b.do.walk.to);
+    expect(Math.hypot(walks.at(-1)[0] - 12, walks.at(-1)[1])).toBeCloseTo(1.4, 2);
+    // (the actor's own walk ends where the page's does)
+    const A = L.scene.actors.hero.walks.at(-1).to;
+    expect([A[0], A[1]]).toEqual(walks.at(-1));
+    // (already within a pair of them: no walk)
+    const twice = lowerScript('MAYOR: Ask her.\nHero crosses to clerk.\nHero crosses to clerk.\nCLERK: Yes?', { people, places: PLACES, player: 'hero' });
+    expect(twice.beats.filter((b) => b.do?.walk?.who === 'hero' && b.do.walk.speed)).toHaveLength(1);
+  });
+
   it('is the cinematics department\'s own coverage: the cuts are coverScene\'s shots', () => {
     const L = lowerScript(SCRIPT, { people: PEOPLE, places: PLACES, player: 'hero' });
     const C = coverScene(L.scene);

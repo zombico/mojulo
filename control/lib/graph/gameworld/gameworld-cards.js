@@ -534,6 +534,8 @@ function stylishCard() {
     `  feel '<pole>'; camera 'orbit' (locks on; pulls back in a tall room); arsenal { from: '<pole>' }; styleMeter 'auto';`,
     '  a level plan (THE PLACE): its building { use, rooms, plot, geocube }, its fights (a duel, a melee, a gallery, a boss)',
     '  and foes, goal.tasks one per room; grade (the screen\'s look).',
+    `  Fallen Angel's opens on its bar first (fallen-angel.js): a tavern under a neon devil, its people a story moment`,
+    '  whose screenplay walks the hero in and turns them into the brawl\'s foes (transfigure), the brawl { after: <scene> }.',
     '',
     'THE KIT (gameworld-feel): arsenal { from, art?, weapons: [{ id, name?, reach, damage, held?, moves, combos }] }; a',
     'weapon of the same id replaces the template\'s, a new id joins it. A move: { swing | strike, role: opener | filler |',

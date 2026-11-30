@@ -225,6 +225,13 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
       const p = name ? placeIn(spots, name) : place;
       if (name && !p) { lost = `the stage ${stage.level}/${stage.node} has no place '${name}' for ${w} (places: ${names})`; return; }
       const base = p ? p.at : ends.spawn, h = ends.heading, ahead = p ? 1.6 : 3.2, aside = (i - ((m.who.length - 1) / 2)) * 1.4;
+      // (a place along a wall, a building room's side: its people in a row along it, facing the way it faces; only the
+      // ones sharing that place counted in the row)
+      if (p?.along) {
+        const row = (m.who ?? []).filter((o) => (m.stand?.[o] ? placeIn(spots, m.stand[o]) : place) === p), k = row.indexOf(w), off = (k - (row.length - 1) / 2) * 1.4;
+        stands.push({ id: w, at: [r3(base[0] + p.along[0] * off), r3(base[1] + p.along[1] * off), base[2]], heading: r3((p.face * Math.PI) / 180) });
+        return;
+      }
       const at = [r3(base[0] + Math.cos(h) * ahead - Math.sin(h) * aside), r3(base[1] + Math.sin(h) * ahead + Math.cos(h) * aside), base[2]];
       stands.push({ id: w, at, heading: r3(h + Math.PI) });
     });

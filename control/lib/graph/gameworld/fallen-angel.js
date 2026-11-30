@@ -1,0 +1,164 @@
+/**
+ * FALLEN ANGEL — the rail's starter as a campaign, the way Warlords of Mars lays Terraformers (terraformers.js): its
+ * levels in order, each a composition of the shelves, the next linked from the last. Lucien is a disgraced angel living
+ * on Earth as a freelancer for hire: soft-spoken, English in his manner, never short of an answer.
+ *
+ *   devils-neon   Level 0, the Devil's Neon: a bar under a neon devil, at night in the city (a tavern on the city-night
+ *                 cube, its rooms on the everyday bay). Lucien walks in and the room turns on him, a patron at each step;
+ *                 he asks the bartender after a missing girl; a patron gets in his face while another comes up behind,
+ *                 changing as he comes, and is kicked into the wall; the rest stand and change; Lucien answers them, and
+ *                 the brawl that teaches the kit begins where they stand (its task `after` the scene)
+ *   citadel       Level 1, the citadel: the stylish starter's (action-first-level.js actionStarter), room by room to the
+ *                 knight in its sanctum
+ *
+ *   FALLEN_ANGEL_LOOK       the bar's look: the cube it is drawn on, its bones, its grade
+ *   BAR_CAST                the people in the bar (characters.cast) and the bestiary each turns into (`becomes`)
+ *   BAR_FOES                the bestiary the bar adds: the infernal people (foes/people.js), each a foe class
+ *   BAR_FIGHT               the brawl: its first wave the patrons the scene changed, its second through the back
+ *   barFoeId(eid, n)        the id the brawl's n-th foe of a bestiary entry is minted under (fights.js), what a scene
+ *                           transfigures a patron into
+ *   barLevel()              → the Devil's Neon as a gameworld level
+ *   barStory()              → its story moment: the walk in, the photo, the kick, the change
+ *   fallenAngelCampaign(starter, world) → { world }: the bar before the starter's citadel, linked, under what the creator
+ *                           wrote (every key they wrote wins); `starter` the stylish starter pitch-start.js composed
+ *
+ * Pure: the same pitch, the same campaign.
+ */
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const f = Object.freeze;
+
+export const FALLEN_ANGEL_LOOK = f({
+  geocube: f({ from: 'city-night', era: 'gen-7', inside: f({ bones: 'bay-everyday' }) }),
+});
+
+// the bestiary the bar adds: the patrons' true forms, the infernal people
+export const BAR_FOES = f({
+  hulk: f({ class: 'brute', rank: 'elite', skin: f({ people: 'infernal' }) }),
+  stalker: f({ class: 'stalker', skin: f({ people: 'infernal' }) }),
+  fiend: f({ class: 'pursuer', skin: f({ people: 'infernal' }) }),
+});
+
+// the people in the bar, by the box's name, and what each turns into (none: the bartender stays as they are)
+export const BAR_CAST = f({
+  barkeep: f({ name: 'Bartender' }),
+  regular: f({ name: 'Regular', becomes: 'fiend' }),
+  drinker: f({ name: 'Drinker', becomes: 'fiend' }),
+  crowder: f({ name: 'Big Man', becomes: 'hulk' }),
+  creeper: f({ name: 'Patron', becomes: 'stalker' }),
+});
+
+// the brawl in the taproom: its first wave the four patrons changed (woken where the scene left them), its second two
+// more through the back once they are down
+export const BAR_FIGHT = f({ kind: 'melee', waves: f([f({ hulk: 1, stalker: 1, fiend: 2 }), f({ fiend: 2 })]) });
+export const BAR_TASK = 1;
+
+/** the n-th (from 1) foe of bestiary entry `eid` in the brawl, as fights.js mints it (`foe-<eid>-t<task>f<n>`) */
+export const barFoeId = (eid, n = 1) => `foe-${eid}-t${BAR_TASK}f${n}`;
+
+// each changing patron's foe id: the fiends counted in the cast's order
+const becomes = (() => {
+  const n = {}, out = {};
+  for (const [id, c] of Object.entries(BAR_CAST)) if (c.becomes) { n[c.becomes] = (n[c.becomes] ?? 0) + 1; out[id] = barFoeId(c.becomes, n[c.becomes]); }
+  return f(out);
+})();
+export const BAR_FORMS = becomes;
+
+/** The Devil's Neon: a tavern on the city-night cube, its taproom the brawl the opening scene opens. */
+export function barLevel() {
+  return {
+    name: "The Devil's Neon",
+    building: { use: 'tavern', geocube: clone(FALLEN_ANGEL_LOOK.geocube) },
+    goal: { tasks: [{ fight: 'brawl', at: 'taproom', after: 'walk-in' }] },
+  };
+}
+
+// the walk in, a patron at each step; the bartender, the photo and the banter; the patron in his face, the one behind
+// (a script opens with the hero walked up to the first one it names: the regular, nearest the door)
+const WALK_IN = [
+  'Regular turns to hero.',
+  'Hero crosses to drinker.',
+  'Drinker turns to hero.',
+  'Regular looks at hero.',
+  'Hero crosses to crowder.',
+  'Crowder turns to hero.',
+  'Hero crosses to barkeep.',
+  'Barkeep turns to hero.',
+  'BARKEEP: We\'re closed.',
+  'HERO (wry): Your door disagrees. So does the gentleman on your sign.',
+  'BARKEEP: Sign\'s been broken thirty years.',
+  'HERO (wry): Then he\'s the only honest thing in here.',
+  'Barkeep looks at hero.',
+  'HERO: I\'m looking for someone. Her name is Grace. Nineteen, dark hair.',
+  'HERO: She came in here a week ago and didn\'t come home.',
+  'Crowder looks at hero.',
+  'BARKEEP (afraid): Lot of girls come in here.',
+  'HERO: I don\'t doubt it. I\'m asking how many leave.',
+  'BARKEEP: Never seen her.',
+  'HERO (determined): You haven\'t looked at the photograph.',
+  'Crowder crosses to hero.',
+  'CROWDER (angry): What\'s she to you, pretty boy?',
+  'Hero turns to crowder.',
+  'HERO (wry): A job. I\'d step back, if I were you.',
+  'HERO: There\'s a smell coming off you, and it isn\'t the beer.',
+  'Creeper crosses to hero.',
+].join('\n');
+
+// the bartender ducks into the back
+const DUCKS = ['BARKEEP: Not in here. Please.', 'Barkeep crosses to kitchen.'].join('\n');
+// the others changed round him, Lucien answers them
+const THE_TURN = [
+  'HERO (wry): Ah. You\'ve all dressed for the occasion.',
+  'HERO: Right, then. One more time: Grace, nineteen, dark hair. Anyone?',
+  'HERO: No? We\'ll do it the old way.',
+].join('\n');
+
+/** The opening: one moment, every patron stood in the taproom for the level's run. */
+export function barStory() {
+  const who = ['regular', 'drinker', 'crowder', 'barkeep', 'creeper'], F = BAR_FORMS;
+  return [{
+    // (the bartender behind the bar on the far wall; two at the left wall, the big man at the right, the one who comes up
+    // behind by the door)
+    id: 'walk-in', who, where: { level: 'devils-neon', place: 'taproom' }, when: { start: true }, once: true,
+    stand: { barkeep: 'taproom-back', regular: 'taproom-left', drinker: 'taproom-left', crowder: 'taproom-right', creeper: 'taproom-front' },
+    beats: [
+      // (the door: the room as he comes in, the music gone tense)
+      { do: { music: 'tension' } },
+      { shot: { frame: 'wide', on: ['player'], move: 'push' }, for: 2.5 },
+      { script: WALK_IN },
+      // (the one behind him changes as he comes: the form morphs over him, a hiss of smoke)
+      { do: { transfigure: { who: 'creeper', into: F.creeper } } },
+      { shot: { frame: 'over', on: ['player', F.creeper], move: 'push' }, for: 1.2 },
+      // (the swipe, slowed; the kick that answers it, the stalker carried into the front wall)
+      { tempo: { on: 'the-kick', scale: 0.3, hold: 1.4, ramp: 0.2 } },
+      { wait: 0.5 },
+      { do: [{ hurt: { who: F.creeper, by: 30 } }, { glide: { who: F.creeper, to: 'start', seconds: 0.4 } }, { shake: { k: 0.8, for: 0.5 } }, { puff: { who: F.creeper, is: 'dust', shake: 0.4 } }] },
+      { wait: 1 },
+      { script: DUCKS },
+      // (the room stands: each of them changes)
+      { shot: { frame: 'wide', on: ['player', F.crowder, F.regular, F.drinker], move: 'pull' }, for: 2 },
+      { do: [{ transfigure: { who: 'crowder', into: F.crowder } }, { transfigure: { who: 'regular', into: F.regular } }, { transfigure: { who: 'drinker', into: F.drinker } }] },
+      { wait: 2.5 },
+      { script: THE_TURN },
+      { do: { music: 'battle' } },
+    ],
+  }];
+}
+
+/** The campaign: the Devil's Neon, then the starter's citadel, linked, under what the creator wrote. */
+export function fallenAngelCampaign(starter, world = {}) {
+  const S = clone(starter), [cid] = Object.keys(S.levels);
+  const cast = Object.fromEntries(Object.entries(BAR_CAST).map(([id, { name }]) => [id, { name }]));
+  const W = {
+    ...S,
+    foes: { ...clone(BAR_FOES), ...S.foes },
+    fights: { brawl: clone(BAR_FIGHT), ...S.fights },
+    characters: { ...S.characters, cast: { ...cast, ...(S.characters?.cast ?? {}) } },
+    levels: { 'devils-neon': barLevel(), ...S.levels },
+    links: [{ from: 'devils-neon', to: cid }],
+    start: 'devils-neon',
+    story: barStory(),
+  };
+  // (every key the creator wrote wins: their story, their levels, their links)
+  for (const k of ['story', 'levels', 'links', 'start']) if (world[k] !== undefined) W[k] = clone(world[k]);
+  return { world: W };
+}

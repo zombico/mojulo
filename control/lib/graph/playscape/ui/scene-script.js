@@ -51,7 +51,7 @@
  *
  * Pure and deterministic.
  */
-import { actScene, WALK, TURN } from '../../actor/scene.js';
+import { actScene, WALK, TURN, PAIR } from '../../actor/scene.js';
 import { sceneCuts, CLOSE_LOOK } from '../../actor/coverage.js';
 import { parseScreenplay } from '../../actor/screenplay.js';
 import { readSpots, withStands } from './cast.js';
@@ -111,11 +111,18 @@ export function lowerScript(text, { people = {}, places = {}, player = null, see
 
   // when each beat starts on the scene's clock (a line's words, a cross's turn before its walk; the rest untimed)
   const pos = Object.fromEntries(named.map((w) => [w, [...at[w]]])), walked = Object.fromEntries(named.map((w) => [w, 0]));
+  // where a cross ends: its mark, or up to another actor, PAIR short of where they stand and not at all from nearer
+  // (the actor's own rule, actor/scene.js, so its walks and these agree)
+  const crossTo = (b) => {
+    if (!b.to.actor) return marks[b.to.mark];
+    const from = pos[b.who], them = pos[b.to.actor], gap = Math.hypot(them[0] - from[0], them[1] - from[1]);
+    return gap > PAIR + 1e-3 ? [r3(them[0] + ((from[0] - them[0]) * PAIR) / gap), r3(them[1] + ((from[1] - them[1]) * PAIR) / gap)] : [...from];
+  };
   let line = 0;
   const timed = scene.beats.map((b) => {
     if (b.kind === 'line') return scene.turns[line++].at;
     if (b.kind !== 'cross') return null;
-    const to = marks[b.to.mark], d = Math.hypot(to[0] - pos[b.who][0], to[1] - pos[b.who][1]);
+    const to = crossTo(b), d = Math.hypot(to[0] - pos[b.who][0], to[1] - pos[b.who][1]);
     pos[b.who] = [...to];
     return d > 1e-3 ? r3(scene.actors[b.who].walks[walked[b.who]++].start - TURN) : null;
   });
@@ -153,7 +160,7 @@ export function lowerScript(text, { people = {}, places = {}, player = null, see
       const take = takes[said++];
       beats.push({ line: { who: b.who, ...(say ? { say } : {}), ...(b.face ? { expression: b.face } : {}), ...(take.end > take.at ? { take } : {}) } });
     } else if (b.kind === 'cross') {
-      const to = marks[b.to.mark];
+      const to = crossTo(b);
       if (Math.hypot(to[0] - pos[b.who][0], to[1] - pos[b.who][1]) <= 1e-3) return;
       pos[b.who] = [...to];
       // (a place by its name, so the walk's arrive says it; someone's own mark as a point)

@@ -54,6 +54,19 @@ describe('a wave gauntlet on the bus', () => {
     expect(won.c.on).toEqual({ 'gauntlet:out:lift': { end: 'success' } });
   });
 
+  it('an arena begun by a bus event (a scene\'s end) waits for it, not for the clock or a ring, and is armed as one', () => {
+    const SCENED = { kind: 'wave-gauntlet', id: 'bar', arenas: [{ enter: { on: 'scene-end:walk-in' }, waves: [{ foes: ['p1', 'p2'] }] }] };
+    const c = composeMechanics([SCENED], ctx);
+    expect((c.events.sources ?? []).some((z) => z.zone === 'bar-enter-0')).toBe(false);
+    expect(run([SCENED], [{ secs: 5 }]).spawned).toEqual([]);
+    const B2 = run([SCENED], [{ secs: 0.1 }]);
+    B.processEvents(B2.s, [{ type: 'scene-end:walk-in' }]);
+    let w = B.watchEvents(B2.s); while (w.length) { B.processEvents(B2.s, w); w = B.watchEvents(B2.s); }
+    for (let k = 0; k < 20; k++) { B.processEvents(B2.s, B.tickTimers(B2.s, 0.1)); B.processEvents(B2.s, B.stepTime(B2.s, 0.1)); }
+    expect(B2.s._ctrlOps.filter((o) => o.op === 'spawn').map((o) => o.who)).toEqual(['p1', 'p2']);
+    expect(() => composeMechanics([{ ...SCENED, arenas: [{ enter: { on: '' }, waves: [{ foes: ['p1'] }] }] }], ctx)).toThrow(/enter is/);
+  });
+
   it('without a way out (the elevator), the last wave down wins at once', () => {
     const { at: _a, back: _b, ...lift } = LIFT;
     const c = composeMechanics([lift], ctx);

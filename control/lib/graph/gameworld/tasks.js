@@ -3,8 +3,10 @@
  * practice door's game room) laid in a place the level gives, by the room's own rules (gameroom/fight.js layFight). The
  * level is the geocube's (a building's rooms); the fight is the room's; this lays one in the other.
  *
- *   goal: { tasks: [{ fight: '<a kept fight's name>', at: '<a room of the building>' }, …] }
- *     in the order they are fought. Each is sealed at its room's doorways from the moment the hero steps into its ring
+ *   goal: { tasks: [{ fight: '<a kept fight's name>', at: '<a room of the building>', after?: '<scene id>' }, …] }
+ *     in the order they are fought. `after`: the fight a scene opens, begun as that scene ends (scene-end:<id>) where its
+ *     ring would wait for the hero, its first wave woken where it stands (a scene that transfigures the room's people
+ *     into its foes places them). Each is sealed at its room's doorways from the moment the hero steps into its ring
  *     until its last wave is down; the last one down ends the level. The hero's hp is the tasks' (a hit FIGHT_HIT of a
  *     hundred); a death begins the fight it fell in again, at the doorway it came in by.
  *
@@ -76,9 +78,10 @@ export function layTasks(G, level, stage) {
       if (!kind || PRIMITIVES[p.kind].mark) continue;
       props.push({ id: `${T.at}/fight/${p.id}`, kind, room: R.id, at: [p.at[0], p.at[1]], facing: p.rot === 90 ? '+x' : '+y' });
     }
+    // (a fight a scene opens, `after`: begun as the scene ends, its first wave woken where it stands, the scene's to place)
     arenas.push({
-      waves: placed.map((wave) => ({ foes: wave.map((f) => ({ id: f.id, at: f.at })) })),
-      enter: { at: fight.anchors.ring.at.slice(), radius: fight.anchors.ring.r },
+      waves: placed.map((wave, w) => ({ foes: wave.map((f) => (T.after && !w ? { id: f.id } : { id: f.id, at: f.at })) })),
+      enter: T.after ? { on: `scene-end:${T.after}` } : { at: fight.anchors.ring.at.slice(), radius: fight.anchors.ring.r },
       seals: fight.anchors.ways.map((w) => ({ at: w.at.slice(), radius: 1.4, back: w.back.slice() })),
       start: fight.anchors.spawn.slice(),
     });

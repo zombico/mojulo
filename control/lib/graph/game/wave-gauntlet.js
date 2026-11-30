@@ -24,7 +24,9 @@
  *
  * A FIGHT LAID IN A PLACE (gameroom/fight.js): two more settings, each absent adding nothing.
  *   an arena's `enter`   { at, radius? }: its first wave waits for the player to walk in (the fight's ring), not for a
- *                        clock; the first arena's waits from the start, a later one's from the clear before it
+ *                        clock; the first arena's waits from the start, a later one's from the clear before it. Or
+ *                        { on: '<bus event>' }: it waits for that event (a scene's end, `scene-end:<id>`: the fight a
+ *                        scene opens), armed as a ring is
  *   seals                [{ at, radius?, back? }]: the other ways held while the gauntlet stands (the way back), each a
  *                        seal and a zone that turns a walker away (`gauntlet:held:<id>`, put `back`); they lift with the way out's
  *   an arena's `seals`   the same, held only while THAT arena stands: from its beginning (its `enter`, or its first
@@ -85,7 +87,7 @@ export function lowerWaveGauntlet(p, ctx) {
   if (p.hold !== undefined && !(typeof p.hold === 'string' && p.hold)) fail("hold is the id of what must not fall (a generator, a payload)");
   // a fight laid in a place: an arena entered, the other ways sealed
   const enters = p.arenas.map((A) => A.enter ?? null), entered = enters.some(Boolean);
-  enters.forEach((e, a) => { if (e !== null && !(e && isVec(e.at) && (e.radius === undefined || (Number.isFinite(e.radius) && e.radius > 0)))) fail(`arenas[${a}].enter is { at: [x, y, z], radius? }: where the player walks in to begin it`); });
+  enters.forEach((e, a) => { if (e !== null && !(e && ((typeof e.on === 'string' && e.on.length > 0 && Object.keys(e).length === 1) || (isVec(e.at) && (e.radius === undefined || (Number.isFinite(e.radius) && e.radius > 0)))))) fail(`arenas[${a}].enter is { at: [x, y, z], radius? }: where the player walks in to begin it, or { on: '<bus event>' }: what begins it (a scene's end)`); });
   if (entered && pace === 'timed') fail('a timed gauntlet\'s waves come on the clock: no arena waits to be entered');
   const sealsOk = (L) => Array.isArray(L) && !L.some((q) => !(q && isVec(q.at) && (q.back === undefined || isVec(q.back)) && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0))));
   p.arenas.forEach((A, a) => {
@@ -110,8 +112,13 @@ export function lowerWaveGauntlet(p, ctx) {
     enters.forEach((e, a) => {
       if (!e) return;
       const zone = `${id}-enter-${a}`;
-      world.sources.push({ type: 'zone', zone, at: e.at.slice(), radius: Number.isFinite(e.radius) ? e.radius : 3, planar: true, watch: ctx.player });
-      world.reactions.push({ on: 'enter', match: { zone }, if: { var: arm, eq: a }, do: 'emit', type: inE(a) }, { on: inE(a), do: 'set', var: arm, to: -1 },
+      // (begun by a bus event, `on`: a scene's end, the fight it opens; else walked into at its ring)
+      if (e.on) world.reactions.push({ on: e.on, if: { var: arm, eq: a }, do: 'emit', type: inE(a) });
+      else {
+        world.sources.push({ type: 'zone', zone, at: e.at.slice(), radius: Number.isFinite(e.radius) ? e.radius : 3, planar: true, watch: ctx.player });
+        world.reactions.push({ on: 'enter', match: { zone }, if: { var: arm, eq: a }, do: 'emit', type: inE(a) });
+      }
+      world.reactions.push({ on: inE(a), do: 'set', var: arm, to: -1 },
         { on: inE(a), do: 'emit', type: a ? waveE(firstOf(a)) : `${pre}:go` });
     });
     if (enters[0]) delete world.initial;

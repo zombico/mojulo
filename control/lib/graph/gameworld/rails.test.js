@@ -456,21 +456,24 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
 
   it('a stylish rail lays its genre\'s reading with the citadel fought room by room, its kit, its meter and its look, the creator\'s keys winning', () => {
     const P = pitchStart({ ...base, rail: { from: stylish, locked: true } }), A = actionStarter();
-    expect(P.laid).toMatchObject({ by: 'action', levels: ['citadel'] });
+    // (Fallen Angel's with its bar before the citadel, fallen-angel.js: linked, started there)
+    expect(P.laid).toMatchObject({ by: 'action', levels: ['devils-neon', 'citadel'] });
+    expect(P.world).toMatchObject({ start: 'devils-neon', links: [{ from: 'devils-neon', to: 'citadel' }] });
     expect(P.world).toMatchObject({ camera: 'orbit', styleMeter: 'auto', arsenal: { from: RAILS[stylish].handles.pole }, feel: RAILS[stylish].handles.pole, fights: A.fights, foes: A.foes, grade: A.grade });
+    expect(Object.keys(P.world.fights)).toEqual(['brawl', ...Object.keys(A.fights)]);
     expect(P.world.levels.citadel).toEqual(A.level);
     expect(P.world.characters.hero.looks.underlayer).toEqual({ type: 'outfit', style: 'duelist' });
     // (its level a plan its pitch's words name: a cathedral said, the cathedral laid; the same plan's fights and its light)
     const nave = pitchStart({ ...base, name: 'Their Cathedral', rail: { from: stylish, locked: true } }), C = levelPlan('cathedral');
-    expect(Object.keys(nave.world.levels)).toEqual(['cathedral']);
-    expect(nave.world.levels.cathedral).toEqual(C.level); expect(nave.world.fights).toEqual(C.fights);
+    expect(Object.keys(nave.world.levels)).toEqual(['devils-neon', 'cathedral']);
+    expect(nave.world.levels.cathedral).toEqual(C.level); expect(nave.world.fights).toMatchObject(C.fights);
     expect(() => readGameworld(nave.world)).not.toThrow();
     expect(P.world.characters.hero.looks.body.form).toBe('realistic');
     // (and the hero its pages compose is one the hero door takes, as design_game asks before it stores the world)
     const O = heroOrders(readGameworld(P.world)), spec = O.motion ? applyManifestPatch({ hero: O.mint.args.spec }, O.motion.args.patch).manifest.hero : O.mint.args.spec;
     expect(validateHeroSpec(spec)).toEqual([]);
-    // (the composed level and what played it gone: no links, no flow naming a level that is not there)
-    for (const k of ['links', 'flow', 'mode', 'review', 'brief', 'made']) expect(P.world[k]).toBeUndefined();
+    // (the composed level and what played it gone: no flow naming a level that is not there; the links the campaign's)
+    for (const k of ['flow', 'mode', 'review', 'brief', 'made']) expect(P.world[k]).toBeUndefined();
     expect(() => readGameworld(P.world)).not.toThrow();
     // what the creator wrote wins: a kit of their own, no meter, another look on the screen
     const own = pitchStart({ ...base, arsenal: { from: 'fable-of-artesia' }, styleMeter: false, grade: null, rail: { from: stylish, locked: true } }).world;

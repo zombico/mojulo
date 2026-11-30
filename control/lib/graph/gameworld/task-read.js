@@ -4,14 +4,16 @@
  * Pure.
  */
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-export const TASK_KINDS = Object.freeze({ fight: 'one of the game\'s kept fights, laid in a room: sealed until its waves are down' });
+export const TASK_KINDS = Object.freeze({ fight: 'one of the game\'s kept fights, laid in a room: sealed until its waves are down; `after: <scene>` opens it as that scene ends, not at its ring' });
 export function readTasks(v, { fights = null, at = 'goal.tasks' } = {}) {
   const no = (m) => { throw new Error(`${at}${m}`); };
   if (!Array.isArray(v) || !v.length) no(' is the level\'s fights in order: [{ fight: \'<a kept fight>\', at: \'<a room>\' }, …]');
   const names = Object.keys(fights ?? {});
   v.forEach((T, k) => {
     if (!isObj(T) || typeof T.fight !== 'string' || typeof T.at !== 'string' || !T.at) no(`[${k}] is { fight: '<a kept fight>', at: '<a room of the building>' }`);
-    for (const key of Object.keys(T)) if (!['fight', 'at'].includes(key)) no(`[${k}] has no '${key}' (fight, at)`);
+    for (const key of Object.keys(T)) if (!['fight', 'at', 'after'].includes(key)) no(`[${k}] has no '${key}' (fight, at, after)`);
+    // (after: the scene whose end opens it, its first wave woken where it stands: patrons a scene turned into its foes)
+    if (T.after !== undefined && !(typeof T.after === 'string' && /^[a-z][a-z0-9-]*$/.test(T.after))) no(`[${k}].after is the id of the scene whose end opens the fight (a story moment's or the level's scene)`);
     if (fights !== null && !names.includes(T.fight)) no(`[${k}].fight '${T.fight}' is not a fight the world keeps (${names.join(', ') || 'it keeps none: fights: { <name>: { kind } }'})`);
   });
   if (new Set(v.map((T) => T.at)).size !== v.length) no(': a room holds one fight');

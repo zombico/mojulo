@@ -1,0 +1,53 @@
+// FALLEN ANGEL'S CAMPAIGN (fallen-angel.js): the rail lays the Devil's Neon before its citadel, linked, the game started in
+// the bar; the bar's opening binds on the building's places, its people stood along the taproom's walls, and turns the
+// patrons into the brawl's first wave, the brawl begun as the scene ends, its foes woken where the scene left them
+import { describe, it, expect } from 'vitest';
+import { pitchStart } from './pitch-start.js';
+import { runSteps, storyReport } from './runner.js';
+import { readGameworld } from './world.js';
+import { BAR_CAST, BAR_FORMS, BAR_FIGHT, barFoeId, barStory } from './fallen-angel.js';
+
+const { world: W0, laid } = pitchStart({ rail: { from: 'fallen-angel', locked: true } }, { title: 'Fallen Angel' });
+const W = { ...W0, id: 'fallen-angel' };
+
+describe('Fallen Angel\'s campaign', () => {
+  it('lays the bar before the citadel, linked, the game started in the bar; the creator\'s keys win', () => {
+    expect(laid).toMatchObject({ by: 'action', levels: ['devils-neon', 'citadel'] });
+    expect(W).toMatchObject({ start: 'devils-neon', links: [{ from: 'devils-neon', to: 'citadel' }], fights: { brawl: BAR_FIGHT } });
+    expect(W.levels['devils-neon'].goal.tasks).toEqual([{ fight: 'brawl', at: 'taproom', after: 'walk-in' }]);
+    expect(Object.keys(W.characters.cast)).toEqual(Object.keys(BAR_CAST));
+    expect(() => readGameworld(W)).not.toThrow();
+    const own = pitchStart({ story: [], foes: { fiend: { class: 'walker' } }, rail: { from: 'fallen-angel', locked: true } }).world;
+    expect(own.story).toEqual([]);
+    expect(own.foes.fiend).toEqual({ class: 'walker' });
+    expect(JSON.stringify(pitchStart({ rail: { from: 'fallen-angel', locked: true } }, { title: 'Fallen Angel' }).world)).toBe(JSON.stringify(W0));
+  });
+
+  it('each changing patron becomes one of the brawl\'s first wave', () => {
+    const first = Object.entries(BAR_FIGHT.waves[0]).flatMap(([eid, n]) => Array.from({ length: n }, (_, k) => barFoeId(eid, k + 1)));
+    expect(Object.values(BAR_FORMS).sort()).toEqual(first.sort());
+    const into = JSON.stringify(barStory()).match(/"into":"[^"]+"/g).map((s) => s.slice(8, -1));
+    expect(into.sort()).toEqual(first.sort());
+  });
+
+  it('its opening binds in the taproom, its people stood along its walls', () => {
+    const R = storyReport(W);
+    expect(R.unplaced).toEqual([]);
+    expect(R.bound).toEqual([{ id: 'walk-in', level: 'devils-neon', node: 'building', place: 'taproom' }]);
+  });
+
+  it('the bar\'s page: the scene, the patrons standing, the brawl begun as the scene ends with its first wave woken where it stands', () => {
+    const S = runSteps(W, { ref: 'fa' }), M = S.find((s) => s.key === 'level-devils-neon-0').order.manifest;
+    expect(M.play.scenes.map((s) => s.id)).toEqual(['walk-in']);
+    const ids = M.entities.map((e) => e.id);
+    for (const c of Object.keys(BAR_CAST)) expect(ids).toContain(c);
+    for (const f of Object.values(BAR_FORMS)) expect(M.entities.find((e) => e.id === f)).toMatchObject({ dormant: true });
+    const G = M.level.mechanics.find((m) => m.kind === 'wave-gauntlet'), [A] = G.arenas;
+    expect(A.enter).toEqual({ on: 'scene-end:walk-in' });
+    expect(A.waves[0].foes.every((f) => f.at === undefined)).toBe(true);
+    expect(A.waves[1].foes.every((f) => Array.isArray(f.at))).toBe(true);
+    // (the bartender behind the bar, at the back; the one who comes up behind him by the door)
+    const at = (id) => M.entities.find((e) => e.id === id).transform.pos;
+    expect(at('barkeep')[1]).toBeGreaterThan(at('creeper')[1]);
+  }, 120_000);
+});
