@@ -21,7 +21,7 @@ import { isMascotPlan } from '../../egocube/mascot-pilot.js';
 
 export const BODY_TYPES = Object.freeze({
   none: 'invisible (a first-person camera, a rule with no look)',
-  mesh: "a box or a sphere: { shape: 'box'|'sphere', size|radius, color }",
+  mesh: "a box or a sphere: { shape: 'box'|'sphere', size|radius, color }; orb: true a glowing light (a glow member's)",
   'figure-rig': 'a rigged figure from figures{}: a made character (heroRef / hero), a unitRef suit, a vehicleRef car, a racer, a supercar, or delivery: \'rig\'',
   'figure-frames': 'a baked human figure from figures{} ({ motion, proto })',
   polygomer: 'a dreamed manji-tree hero from figures{} (polygomerRef)',

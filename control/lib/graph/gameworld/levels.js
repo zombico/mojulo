@@ -1690,6 +1690,10 @@ function mergePlay(base, extra) {
 // (a cast member's figure on the field: stage-figures.js fieldFigure, its own moves over the library's, or a body the
 // library does not fit on its own clips)
 
+/** A GLOW member on the field (characters.js `glow`, a fairy): how it follows the hero (`back` behind on the trail, `side`
+ * off to one shoulder, at `eye` over the ground, turning at `turn` rad/s), and its body, an orb of its colour */
+export const GLOW_FOLLOW = Object.freeze({ back: 0.7, side: 0.45, eye: 1.35, turn: 6 });
+export const glowBody = (glow) => ({ type: 'mesh', orb: true, color: glow.colour, radius: glow.size, marker: false });
 function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, carryFrom = null, party = null, castFigures = null } = {}) {
   // SCENES (the level's, playscape/ui/scenes.js): the ones this stage plays, its places as spots to frame and walk to,
   // and the story slice carried when the world's scenes use flags
@@ -1701,6 +1705,9 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     for (const c of story.cast) {
       // (a rolled body that does not walk the field yet, a beast or a mascot, is not stood in it)
       if (!c.ref || castFigures?.[c.id] === null) continue;
+      // (a GLOW member, a fairy, stands as its light: an orb at a shoulder's height over its place, no figure)
+      const glow = G.characters?.cast?.[c.id]?.glow;
+      if (glow) { const q = c.at; entities.push({ id: c.id, rule: { type: 'static' }, body: glowBody(glow), transform: { pos: [q[0], q[1], r3((q[2] ?? 0) + GLOW_FOLLOW.eye)], heading: c.heading ?? 0 } }); continue; }
       stand({ figures, entities }, c.id, fieldFigure(c.ref, castFigures?.[c.id]), c.at, c.heading);
     }
     pilotPart = { ...pilotPart, figures, entities };
@@ -1722,7 +1729,23 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     const figures = { ...(pilotPart.figures ?? {}) }, entities = [...pilotPart.entities], pilot = entities[0], h = ends.heading;
     // (on the pilot's own side when it has one: a team game's; else a side of their own)
     const side = pilot.team ?? 'party', fights = laidBattles(G).battles, partyBattles = !!(fights && fights.on !== 'board');
+    let lights = 0;
     joiners.forEach((p, i) => {
+      // (a GLOW member, a fairy, follows as its light: an orb at the hero's shoulder, close behind and to one side (the
+      // next light at the other), passing through what it meets, never fighting; no figure is stood for it)
+      if (p.glow) {
+        const side_ = lights++ % 2 ? -1 : 1, rule = { type: 'ai', mind: { motivation: 'escort', aggressiveness: 'passive' }, trail: true, escort: pilot.id, followDist: GLOW_FOLLOW.back, flank: side_ * GLOW_FOLLOW.side, eye: GLOW_FOLLOW.eye, stride: 1, collideRadius: 0.02, collideHeight: 0.02, step: 0.3, turn: GLOW_FOLLOW.turn, ...(Number.isFinite(pilot.rule?.speed) ? { speed: pilot.rule.speed } : {}) };
+        const k = entities.findIndex((e) => e.id === p.id);
+        if (k >= 0) {
+          entities[k] = { ...entities[k], rule, team: side };
+          if (p.joins) { stands.push({ id: `stand-${p.id}`, at: entities[k].transform.pos.slice(0, 2) }); members.push({ who: p.id, joins: p.joins, at: `stand-${p.id}` }); } else members.push({ who: p.id });
+        } else {
+          const s = ends.spawn, at = [r3(s[0] - Math.cos(h) * GLOW_FOLLOW.back - Math.sin(h) * side_ * GLOW_FOLLOW.side), r3(s[1] - Math.sin(h) * GLOW_FOLLOW.back + Math.cos(h) * side_ * GLOW_FOLLOW.side), r3(s[2] + GLOW_FOLLOW.eye)];
+          entities.push({ id: p.id, rule, team: side, dormant: true, body: glowBody(p.glow), transform: { pos: at, heading: h } });
+          members.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}) });
+        }
+        return;
+      }
       figures[p.id] ??= fieldFigure(p.ref, castFigures?.[p.id]);
       // (a PARTY RPG's party, its fights the arena's: each member walks the map in the hero's footsteps and never fights
       // on it, at its slot of the party's formation, PARTY_FORMATION; the bodies pass through each other, none holding

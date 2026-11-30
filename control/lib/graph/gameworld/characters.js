@@ -200,9 +200,19 @@ function readLooks(L) {
   return out;
 }
 
+/** A glow member's light read: `#rrggbb` or { colour, size? } → { colour, size } */
+function glowOf(g, at) {
+  const o = typeof g === 'string' ? { colour: g } : isObj(g) ? g : null;
+  if (!o || !/^#[0-9a-f]{6}$/i.test(o.colour ?? '')) throw err(`${at} is the light the member goes as on the field: '#rrggbb' or { colour: '#rrggbb', size? }`);
+  for (const k of Object.keys(o)) if (!['colour', 'size'].includes(k)) throw err(`${at}.${k} is not part of a glow (colour, size)`);
+  if (o.size !== undefined && !(Number.isFinite(o.size) && o.size >= GLOW_SIZE.min && o.size <= GLOW_SIZE.max)) throw err(`${at}.size is the orb's radius on the field, ${GLOW_SIZE.min}–${GLOW_SIZE.max} m`);
+  return { colour: o.colour.toLowerCase(), size: o.size ?? GLOW_SIZE.default };
+}
 const actorOf = (A, at) => { try { return readActorDials(A, at); } catch (e) { throw err(e.message); } };
 const CAST_ID = /^[a-z][a-z0-9-]{0,23}$/;
-const CAST_KEYS = ['name', 'looks', 'motion', 'joins', 'actor'];
+const CAST_KEYS = ['name', 'looks', 'motion', 'joins', 'actor', 'glow'];
+/** a GLOW member's light: its colour, and the orb's radius on the field (m) */
+export const GLOW_SIZE = Object.freeze({ min: 0.03, max: 0.3, default: 0.09 });
 /** The cast: the other people, each { name?, looks?, motion? }. Their looks take the hero's pages but no pinned base. */
 function readCast(c) {
   if (!isObj(c)) throw err('cast is { <id>: { name?, looks?, motion?, joins? } }: the other people, by a short id (mayor, guard)');
@@ -217,10 +227,13 @@ function readCast(c) {
     if (isObj(m.looks) && m.looks.base !== undefined) throw err(`${at}.looks.base: a cast member has no pinned base (the hero's alone)`);
     // joins: the flag that makes them a companion (playscape/ui/party.js): from then on they follow the hero
     if (m.joins !== undefined && !(typeof m.joins === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(m.joins))) throw err(`${at}.joins is the flag that makes them join the hero (a lowercase name: joined-${id})`);
+    // glow: a member that goes on the field as a LIGHT, not a body (a fairy): a small glowing orb at the hero's shoulder
+    // once it joins, drawn for almost nothing; its looks are the figure a close-up shows. '#rrggbb' or { colour, size? }
+    const glow = m.glow === undefined ? undefined : glowOf(m.glow, `${at}.glow`);
     const looks = m.looks === undefined ? undefined : readLooks(m.looks);
     // actor: how they act a script (playscape/ui/scene-script.js: style, role, register), carried to the page
     const actor = m.actor === undefined ? undefined : actorOf(m.actor, `${at}.actor`);
-    out[id] = { ...(m.name !== undefined ? { name: m.name.trim() } : {}), ...(looks ? { looks } : {}), ...(m.motion !== undefined ? { motion: readMotion(m.motion) } : {}), ...(m.joins ? { joins: m.joins } : {}), ...(actor ? { actor } : {}) };
+    out[id] = { ...(m.name !== undefined ? { name: m.name.trim() } : {}), ...(looks ? { looks } : {}), ...(m.motion !== undefined ? { motion: readMotion(m.motion) } : {}), ...(m.joins ? { joins: m.joins } : {}), ...(actor ? { actor } : {}), ...(glow ? { glow } : {}) };
   }
   return out;
 }

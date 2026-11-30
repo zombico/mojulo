@@ -280,3 +280,13 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     girl's chibi legs are shorter and this is the least her walk reaches.
   - **Her look:** rose-pink hair in a side tail, big eyes and a smile, a cream top over an amber skirt and tights, gold
     bracers and sash, and pale gold wings.
+- **A glow member: a fairy that follows as a light** (`characters.js` cast `glow`, `levels.js` `GLOW_FOLLOW` and
+  `glowBody`, `runner.js`, the page's `mesh` body `orb`): a cast member with a `glow` goes on the field as a small
+  glowing orb at the hero's shoulder, not as a figure. Its glow is `'#rrggbb'` or `{ colour, size }`.
+  - **The orb:** an unlit additive core in two soft halos of its colour, bobbing on the air. It is drawn for almost
+    nothing, and no figure is stood for it.
+  - **How it follows:** the escort's trail, close behind and to one side (the next light at the other shoulder), at
+    shoulder height. It is passive and passes through what it meets.
+  - **Joining:** with no `joins` flag it is there from the start; with one it sleeps until the flag.
+  - **The close-up:** its looks are still minted, as the figure a close-up shows.
+  - **In Ceres:** Ramba glows a cool blue-white from the first scene, and Amara an amber-gold on `freed-amara`.

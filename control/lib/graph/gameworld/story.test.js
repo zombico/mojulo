@@ -306,6 +306,32 @@ describe('companions: a cast member who joins', () => {
   }, 240_000);
 });
 
+describe('a glow member: a fairy that follows as a light', () => {
+  const stages = gameStages(W());
+  const castRefs = { mayor: 'gw-cast-mayor', guard: 'gw-cast-guard', sprite: 'gw-cast-sprite' };
+  const GLOW = { ...CAST, sprite: { name: 'Sprite', glow: '#cfe8ff' }, guard: { ...CAST.guard, glow: { colour: '#FFC45A', size: 0.1 }, joins: 'joined-guard' } };
+  it('is read and taught', () => {
+    const c = readGameworld(W({ cast: GLOW })).characters.cast;
+    expect(c.sprite.glow).toEqual({ colour: '#cfe8ff', size: 0.09 });
+    expect(c.guard.glow).toEqual({ colour: '#ffc45a', size: 0.1 });
+    expect(() => readGameworld(W({ cast: { sprite: { glow: 'blue' } } }))).toThrow(/cast\.sprite\.glow is the light/);
+    expect(() => readGameworld(W({ cast: { sprite: { glow: { colour: '#ffffff', size: 2 } } } }))).toThrow(/cast\.sprite\.glow\.size/);
+  });
+  it('follows as an orb at the shoulder, passive, no figure stood; one with a flag sleeps until it joins, one without is there from the start', () => {
+    const G = readGameworld(W({ cast: GLOW }));
+    const party = [{ id: 'sprite', ref: 'gw-cast-sprite', joins: null, glow: G.characters.cast.sprite.glow }, { id: 'guard', ref: 'gw-cast-guard', joins: 'joined-guard', glow: G.characters.cast.guard.glow }];
+    const m = stageLevelOrder(G, stages[0], { ref: 'gw-level-0', heroRef: 'gw-hero', party }).args.manifest, pilot = m.entities[0];
+    const sprite = m.entities.find((e) => e.id === 'sprite'), guard = m.entities.find((e) => e.id === 'guard');
+    expect(sprite.body).toEqual({ type: 'mesh', orb: true, color: '#cfe8ff', radius: 0.09, marker: false });
+    expect(sprite.rule).toMatchObject({ mind: { motivation: 'escort', aggressiveness: 'passive' }, trail: true, escort: pilot.id });
+    expect(sprite.rule.eye).toBeGreaterThan(1);                              // at a shoulder's height
+    expect(Math.sign(sprite.rule.flank)).toBe(-Math.sign(guard.rule.flank)); // the two lights at either shoulder
+    expect(m.figures?.sprite).toBeUndefined(); expect(m.figures?.guard).toBeUndefined();
+    expect(m.play.party).toEqual(expect.arrayContaining([{ who: 'sprite' }, { who: 'guard', joins: 'joined-guard' }]));
+    expect(guard.dormant).toBe(true);
+  }, 120_000);
+});
+
 describe('the story in a building level (structure rails merged in)', () => {
   const WB = (extra = {}) => ({
     ...base, characters: { ...base.characters, cast: { mayor: CAST.mayor, guard: { ...CAST.guard, joins: 'joined-guard' } } },
