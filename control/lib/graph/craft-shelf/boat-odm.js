@@ -463,6 +463,8 @@ export const BOAT_ODM = {
         cleats: 0.04,
         rails: { from: 0.02, to: 0.9, step: 0.015, height: 1.1 },
         bowRail: { from: 0.9, to: 0.98, posts: 4, height: 1.1 },
+        // (its brow: the rail opened each side forward of the house, where a gangway is put over to a quay)
+        brows: [{ at: 0.33, width: 1.6 }],
         rafts: [[0.36, 6.6], [0.36, -6.6], [0.375, 6.6], [0.375, -6.6]],
       },
     },

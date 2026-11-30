@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { shipDeck, SHIP_DECK } from './ship-deck.js';
+import { BOAT_ODM } from '../craft-shelf/boat-odm.js';
 import { readInfiltration } from './infiltration-words.js';
 import { infiltrationStage, infiltrationCast } from './infiltration-level.js';
 
@@ -29,16 +30,21 @@ describe('a ship\'s deck', () => {
 
   it('moored alongside, opens its rail for a gangway: a plank out over the water level with the deck, railed each side', () => {
     const G = shipDeck('supply ship', { speed: 0, gangway: { side: -1, at: -12, reach: 3 } });
-    const plank = G.faces.find((f) => f.group === 'ship:gangway');
-    expect(plank.corners.every((c) => c[2] === 0)).toBe(true);
-    const xs = plank.corners.map((c) => c[0]);
-    expect(Math.min(...xs)).toBeLessThan(-G.halfAt(-12) - 2.9);                       // (out past the hull by its reach)
-    expect(Math.max(...xs)).toBeGreaterThan(-G.halfAt(-12));                           // (in over the deck's edge)
-    // (the port rail open the plank's width, the starboard rail whole; a rail along each side of the plank)
+    // (put over at the hull's own brow nearest where it was asked: its rail opened there, the brow's width)
+    const B = BOAT_ODM['hull-supply-70'].build.fittings.brows[0], by = -BOAT_ODM['hull-supply-70'].dims.length / 2 + B.at * BOAT_ODM['hull-supply-70'].dims.length;
+    const gw = G.faces.filter((f) => f.group === 'ship:gangway'), xs = gw.flatMap((f) => f.corners.map((c) => c[0])), ys = gw.flatMap((f) => f.corners.map((c) => c[1]));
+    expect((Math.min(...ys) + Math.max(...ys)) / 2).toBeCloseTo(by, 0);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(B.width, 1);
+    // (its plank's top level with the deck; stanchions and rails up to the deck rail's height along each side)
+    expect(Math.max(...gw.flatMap((f) => f.corners.map((c) => c[2])))).toBeCloseTo(SHIP_DECK.rail + 0.01, 2);
+    expect(gw.length).toBeGreaterThan(60);
+    expect(Math.min(...xs)).toBeLessThan(-G.halfAt(by) - 2.9);                         // (out past the hull by its reach)
+    expect(Math.max(...xs)).toBeGreaterThan(-G.halfAt(by));                            // (in over the deck's edge)
+    // (the port rail open the brow's width, the starboard rail whole; a rail along each side of the plank)
     const portRail = (y) => G.colliders.some((c) => c.of === 'ship:rail' && c.max[0] < 0 && c.min[1] < y && c.max[1] > y);
-    expect(portRail(-12)).toBe(false);
-    expect(portRail(-14)).toBe(true);
-    expect(G.colliders.some((c) => c.of === 'ship:rail' && c.min[0] > 0 && c.min[1] < -12 && c.max[1] > -12)).toBe(true);
+    expect(portRail(by)).toBe(false);
+    expect(portRail(by - 2)).toBe(true);
+    expect(G.colliders.some((c) => c.of === 'ship:rail' && c.min[0] > 0 && c.min[1] < by && c.max[1] > by)).toBe(true);
     expect(G.colliders.filter((c) => c.of === 'ship:gangway')).toHaveLength(2);
     // (absent, the rail as it was)
     expect(S.colliders.filter((c) => c.of === 'ship:rail').length).toBeLessThan(G.colliders.filter((c) => c.of === 'ship:rail').length);

@@ -319,3 +319,9 @@
   laid at `time: 'night'`: the dark beyond its glass, a night's sky up it lit a little, no daylight let in through its
   windows or its north lights, its own lamps its only light. A stealth level's building at night is laid so: the
   prologue's sea pen.
+- **A ship's brow, and a gangway modelled** (craft-shelf/boat-parts.js `fittings.brows`; gameworld/ship-deck.js): a
+  ship's guard rail ran unbroken where its gangway went over the side, and its gangway was a flat plank. A hull's
+  fittings may name its brows (`brows: [{ at, width }]`): its rail opened each side there, a stanchion each side of the
+  opening, its lifelines in a run either side. The supply ship has one forward of its house. A ship's gangway is put
+  over at its hull's brow nearest where it is asked, its width the brow's, and is modelled as a steel brow: its plank
+  treaded across, a stanchion every 0.8 m along each side, a top rail and a mid rail.

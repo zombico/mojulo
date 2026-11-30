@@ -13,8 +13,10 @@
  *     wear      its figure worn as the shelf's vehicles are (car-designer/mil-wear.js: pristine | used | battered, or
  *               { level, soil? }): grime, streaks and chips on its paint; absent, as the shelf draws it, clean
  *     gangway   moored alongside: { side: -1 (port) | 1 (starboard), at (metres along, its middle), reach (metres out from
- *               the hull), width? } a plank out from the deck's edge, its rail opened for it, a rail along each side of
- *               it: the way off a ship at a quay, level with the deck
+ *               the hull), width? } a steel brow out from the deck's edge (its plank treaded, stanchions and two rails
+ *               along each side), its rail opened for it: the way off a ship at a quay, level with the deck. Put over at
+ *               the hull's own brow nearest `at` when the hull has one (its fittings' `brows`: the drawn rail opened there
+ *               too), its width the brow's
  *     night     the sea's colour at night
  *     sky       the level's sky ({ zenith, horizon }, 0 to 255), the water reflecting it (materials/aqua-look.js)
  *   SHIP_DECK   the numbers: the rail's collider reach outboard, its step along the bow's taper, the walk's sheet under
@@ -31,8 +33,16 @@ import { boatDrive, BOAT_DRIVE } from '../craft-shelf/boat-drive.js';
 import { SEAWAY_WATERS } from '../worlds/seaway-scene.js';
 import { resolveAquaLook } from '../materials/aqua-look.js';
 
-// a gangway's plank: its width, and its rails' thickness and height (the deck rail's)
-export const GANGWAY = Object.freeze({ width: 1.4, rail: 0.12, fill: '#5d6266' });
+// a gangway (a brow): its width where the hull has no brow of its own, its rails' colliders' thickness, its plank's
+// depth, its treads' spacing, its stanchions' spacing, and its steel's and its rails' paint
+export const GANGWAY = Object.freeze({ width: 1.4, side: 0.12, plank: 0.12, tread: 0.4, post: 0.8, fill: '#5d6266', rail: '#8a9096' });
+// a box's six faces in the ship's frame, one paint (a gangway's members)
+const boxFaces = ([x0, y0, z0], [x1, y1, z1], fill, group) => {
+  const q = (cs, n) => ({ corners: cs.map((c) => c.map(r2)), normal: n, outNormal: n, fill, group, doubleSided: true });
+  return [q([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1]), q([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0]),
+    q([[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], [0, 1, 0]), q([[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], [-1, 0, 0]),
+    q([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [1, 0, 0]), q([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], [0, 0, -1])];
+};
 export const SHIP_DECK = Object.freeze({ out: 2, step: 2, sheet: -0.03, rail: 1.1, speed: 10, nightSea: '#0a1822', fill: '#4f555a' });
 const KN = 0.514444;
 const r2 = (v) => Math.round(v * 100) / 100 + 0;
@@ -55,6 +65,11 @@ export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = n
   const deckZ = feet.length ? Math.min(...feet) : hullE.mx[2];
   const length = H.dims.length, beam = hullE.mx[0] - hullE.mn[0], y0 = hullE.mn[1], D = boatDrive(a), wl = D.waterline;
   const half = (y) => lerpLine(H.build.lines.sheerHalf, (y - y0) / length);
+  // (the gangway put over at the hull's own brow nearest where it is asked, its width the brow's: the drawn rail is
+  // opened there; else where it is asked, at its own width)
+  const brows = (H.build.fittings?.brows ?? []).map((b) => ({ y: y0 + b.at * length, width: b.width }));
+  const brow = gangway && brows.length ? brows.reduce((m, b) => (Math.abs(b.y - gangway.at) < Math.abs(m.y - gangway.at) ? b : m)) : null;
+  const G = gangway ? { side: gangway.side, reach: gangway.reach, at: r2(brow ? brow.y : gangway.at), width: brow ? brow.width : gangway.width ?? GANGWAY.width } : null;
   // THE WALK: under the ship's own deck, a sheet the page stands a body on, its outline the hull's at each step
   const S = SHIP_DECK.step, faces = [], colliders = [], z = SHIP_DECK.sheet;
   // (the rail's run: where the bow rail ends, the walk ends with it)
@@ -66,18 +81,25 @@ export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = n
     // walked off; its collider deeper than a vault crosses, out over the water)
     // (and where a gangway goes over the side, its rail opened the plank's width: the rail run either side of the gap)
     for (const sd of [-1, 1]) {
-      const xi = sd * w, xo = sd * (w + SHIP_DECK.out), G = gangway && gangway.side === sd ? [gangway.at - (gangway.width ?? GANGWAY.width) / 2, gangway.at + (gangway.width ?? GANGWAY.width) / 2] : null;
-      const runs = G && G[1] > y && G[0] < y1 ? [[y, Math.max(y, G[0])], [Math.min(y1, G[1]), y1]].filter(([a, b]) => b - a > 1e-6) : [[y, y1]];
+      const xi = sd * w, xo = sd * (w + SHIP_DECK.out), O = G && G.side === sd ? [G.at - G.width / 2, G.at + G.width / 2] : null;
+      const runs = O && O[1] > y && O[0] < y1 ? [[y, Math.max(y, O[0])], [Math.min(y1, O[1]), y1]].filter(([a, b]) => b - a > 1e-6) : [[y, y1]];
       for (const [a, b] of runs) colliders.push({ min: [r2(Math.min(xi, xo)), r2(a), 0], max: [r2(Math.max(xi, xo)), r2(b), SHIP_DECK.rail], hold: false, of: 'ship:rail' });
     }
   }
-  // THE GANGWAY: a plank from inside the rail's line out over the water `reach` metres, level with the deck, a rail along
-  // each side of it (deeper than a vault crosses is not asked: it is walked, not run at), its rail opened for it above
-  if (gangway) {
-    const sd = gangway.side, gw = gangway.width ?? GANGWAY.width, ya = gangway.at - gw / 2, yb = gangway.at + gw / 2, h = Math.min(half(ya), half(yb));
-    const x0 = sd * (h - 0.6), x1 = sd * (h + gangway.reach), lo = Math.min(x0, x1), hi = Math.max(x0, x1);
-    faces.push({ corners: [[r2(lo), r2(ya), 0], [r2(hi), r2(ya), 0], [r2(hi), r2(yb), 0], [r2(lo), r2(yb), 0]], fill: GANGWAY.fill, group: 'ship:gangway', doubleSided: true });
-    for (const [a, b] of [[ya - GANGWAY.rail, ya], [yb, yb + GANGWAY.rail]]) colliders.push({ min: [r2(sd > 0 ? h : lo), r2(a), 0], max: [r2(sd > 0 ? hi : -h), r2(b), SHIP_DECK.rail], hold: false, of: 'ship:gangway' });
+  // THE GANGWAY: a steel brow from inside the rail's line out over the water `reach` metres, level with the deck: its
+  // plank treaded across, a stanchion every GANGWAY.post metres along each side, a top rail and a mid rail between them;
+  // a rail's collider along each side (it is walked, not run at), its rail opened for it above
+  if (G) {
+    const sd = G.side, gw = G.width, ya = G.at - gw / 2, yb = G.at + gw / 2, h = Math.min(half(ya), half(yb));
+    const x0 = sd * (h - 0.6), x1 = sd * (h + G.reach), lo = Math.min(x0, x1), hi = Math.max(x0, x1), K = GANGWAY, z0 = -K.plank;
+    faces.push(...boxFaces([lo, ya, z0], [hi, yb, 0], K.fill, 'ship:gangway'));
+    for (let x = lo + K.tread / 2; x < hi; x += K.tread) faces.push(...boxFaces([x - 0.025, ya + 0.05, 0], [x + 0.025, yb - 0.05, 0.03], K.rail, 'ship:gangway'));
+    for (const y of [ya + 0.03, yb - 0.03]) {
+      const n = Math.max(2, Math.round((hi - lo) / K.post) + 1);
+      for (let i = 0; i < n; i++) { const x = lo + ((hi - lo) * i) / (n - 1); faces.push(...boxFaces([x - 0.025, y - 0.025, 0], [x + 0.025, y + 0.025, SHIP_DECK.rail], K.rail, 'ship:gangway')); }
+      for (const z of [SHIP_DECK.rail, SHIP_DECK.rail / 2]) faces.push(...boxFaces([lo, y - 0.02, z - 0.03], [hi, y + 0.02, z + 0.01], K.rail, 'ship:gangway'));
+    }
+    for (const [a, b] of [[ya - K.side, ya], [yb, yb + K.side]]) colliders.push({ min: [r2(sd > 0 ? h : lo), r2(a), 0], max: [r2(sd > 0 ? hi : -h), r2(b), SHIP_DECK.rail], hold: false, of: 'ship:gangway' });
   }
   // (the stern's rail across the transom, and the bow closed where the walk ends)
   colliders.push({ min: [r2(-half(y0) - SHIP_DECK.out), r2(y0 - SHIP_DECK.out), 0], max: [r2(half(y0) + SHIP_DECK.out), r2(y0 + 0.12), SHIP_DECK.rail], hold: false, of: 'ship:rail' });
