@@ -1118,11 +1118,6 @@
               }
             ],
             "weather": "rain",
-            "clouds": {
-              "kind": "overcast",
-              "cover": 0.95,
-              "seed": 7
-            },
             "wet": "wet",
             "ground": {
               "cliff": {
@@ -1430,14 +1425,23 @@
           "beats": [
             {
               "shot": {
-                "frame": "wide",
+                "frame": "corner",
                 "on": [
                   "hero",
-                  "flank-cliff"
+                  "apron"
                 ],
-                "side": -1
+                "side": 1
               },
               "for": 4
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "flank-cliff"
+                ]
+              },
+              "for": 3
             },
             {
               "shot": {
