@@ -138,6 +138,9 @@
 - Svothrir's gold belt crosses only his breast, and his hood's opening is banded pale; Horthval's warhammer is heavier, its
   head half again as large; Volgoth's legs are armoured, slim silver greaves and knee cops bound in bronze, a band chased
   with serpent scales at each knee.
+- Horthval's, Volgoth's and Hokkori's plate keep their drawings' colours, painted with a metal finish where a real metal
+  read white in their arenas' light; Caillus's violet-black plate is lifted a step and edge-lit, his pale helm and
+  pauldrons brightened, so he reads in the deep hall's dark.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.
