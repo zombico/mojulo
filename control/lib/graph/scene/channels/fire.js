@@ -82,19 +82,19 @@ const __fireU = { uFireP: { value: Array.from({ length: 8 }, () => new THREE.Vec
 const __fireVS = 'varying vec3 vFireW;\\n';
 const __fireFS = 'uniform vec4 uFireP[8]; uniform vec4 uFireC[8]; uniform float uFireR[8]; uniform float uFireAmb; uniform float uFireDay; uniform vec4 uBurnA[4]; uniform vec4 uBurnB[4]; varying vec3 vFireW;\\n';
 const __fireLight = \`
-  float fS = uFireAmb, fN = uFireAmb; vec3 fAdd = vec3(0.0);
+  float fireS = uFireAmb, fireN = uFireAmb; vec3 fireAdd = vec3(0.0);
   for (int i = 0; i < 8; i++) {
     vec4 P = uFireP[i]; vec4 C = uFireC[i]; if (P.w == 0.0) continue;
     vec3 d = vFireW - P.xyz; float e = abs(P.w) / (dot(d, d) + uFireR[i]);
     #ifdef FIRE_PROP
-    fAdd += C.rgb * e * C.w;
+    fireAdd += C.rgb * e * C.w;
     #else
-    if (P.w < 0.0) { fS += e; fN += e * C.w; } else fAdd += C.rgb * e * C.w;
+    if (P.w < 0.0) { fireS += e; fireN += e * C.w; } else fireAdd += C.rgb * e * C.w;
     #endif
   }
   #ifdef FIRE_PROP
   // a prop by its fire: lit, not burnt out; by day the sun lights it and the fire barely adds
-  outgoingLight = outgoingLight * (mix(0.06, 0.85, uFireDay) + mix(1.8, 0.2, uFireDay) * (1.0 - exp(-0.5 * fAdd)));
+  outgoingLight = outgoingLight * (mix(0.06, 0.85, uFireDay) + mix(1.8, 0.2, uFireDay) * (1.0 - exp(-0.5 * fireAdd)));
   #else
   // a grass fire's ground: black and ashen behind its front, a band of embers glowing where it has just passed
   for (int i = 0; i < 4; i++) {
@@ -107,9 +107,9 @@ const __fireLight = \`
       outgoingLight += vec3(1.0, 0.28, 0.04) * glow * smoothstep(0.55, 1.0, sp) * 1.4;
     }
   }
-  float fLum = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+  float fireLum = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
   // the surface's hue at a plausible albedo, lit by the fire; a fire is a thousandth of the sun, so by day it adds little
-  outgoingLight = outgoingLight * (fN / fS) + outgoingLight * min(3.0, 0.32 / max(fLum, 0.03)) * min(fAdd, 3.0) * mix(1.0, 0.04, uFireDay);
+  outgoingLight = outgoingLight * (fireN / fireS) + outgoingLight * min(3.0, 0.32 / max(fireLum, 0.03)) * min(fireAdd, 3.0) * mix(1.0, 0.04, uFireDay);
   #endif
 \`;
 function __firePatch(m) {
