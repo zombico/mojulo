@@ -299,3 +299,9 @@
   over the basin). A building's level may park vehicles in its hall (`parked`, vehicle-registry/parked.js: a truck and
   a carrier by default), laid on the wider end past the opening, in the half away from its doorway. The dock parks
   them on its head quay.
+- **A room's stock along an opening's rim** (era/compose-dress.js, era/stocking.js `rim`): a stock line laid along the
+  edge of an opening in a room's floor (a lift's: a sea pen's basin), a walkway kept at the edge and a lane left
+  between each piece. The pen's freight lines its basin, containers and crates down both quays and across the head.
+- **A tall hall's lamps light its floor** (era/bay.js): a high-bay's reach was its card's fifteen metres however high
+  it hung, so in a hall a lamp hangs fifteen metres up in its light died at the floor and the floor read dark. A
+  high-bay now reaches at least twice its height over the floor; a hall under seven and a half metres is as it was.

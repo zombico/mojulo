@@ -5,8 +5,10 @@
  * magazine its ammunition; a plant's pump room its pumps and fuel. Every other stage is dressed as it was.
  *
  *   STOCK       { <room role>: [[piece, [least, most], where]] }   a room's role is its id without its number
- *               (`bunks-103` → `bunks`); `where` is `wall` (abreast along its walls, backs to them) or `centre` (in rows
- *               in its middle); how many of each by the room's dice, inside the range, as many as the room holds clear
+ *               (`bunks-103` → `bunks`); `where` is `wall` (abreast along its walls, backs to them), `centre` (in rows
+ *               in its middle) or `rim` (along the edge of an opening in its floor, a walkway kept at the edge and a lane
+ *               between each: a sea pen's basin); how many of each by the room's dice, inside the range, as many as the
+ *               room holds clear
  *   GREAT       { <use>: piece }   the great object a use stands at its landmark's focus, in place of its register's
  *   FUEL, AMMO, WEAPONS, EXTINGUISHER   the pieces the laws read
  *   roleOf(id)  → the room's role
@@ -29,7 +31,7 @@ export const STOCK = Object.freeze({
   'flight-ops': [['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   hangar: [['container', [1, 2], 'wall'], ['barrier', [2, 4], 'centre'], ['drum', [3, 5], 'wall'], ['tool-chest', [2, 3], 'wall']],
   // sea pen: its quays' freight along its walls, barriers on the quays, its fuel; harbour ops its radios
-  pen: [['container', [10, 14], 'wall'], ['crate', [6, 10], 'wall'], ['rack', [3, 5], 'wall'], ['drum', [6, 9], 'wall'], ['barrier', [6, 9], 'centre'], ['cart', [3, 5], 'centre'], ['sandbags', [2, 3], 'centre']],
+  pen: [['container', [6, 8], 'wall'], ['container', [8, 10], 'rim'], ['crate', [8, 12], 'rim'], ['rack', [3, 5], 'wall'], ['drum', [6, 9], 'wall'], ['barrier', [6, 9], 'centre'], ['cart', [3, 5], 'centre'], ['sandbags', [2, 3], 'centre']],
   'port-ops': [['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   // barracks
   bunks: [['bunk', [2, 4], 'wall'], ['footlocker', [2, 4], 'wall'], ['locker', [2, 4], 'wall']],

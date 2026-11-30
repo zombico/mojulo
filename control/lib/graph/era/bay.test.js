@@ -56,6 +56,13 @@ describe('the bay shell', () => {
     expect(low.pad).toBeUndefined();
   });
 
+  it('hangs its high-bays to light its floor: each lamp reaching twice its height over the floor, however tall the hall', () => {
+    const hb = geom.seats.filter((q) => q.fixture === 'highbay');
+    expect(hb.length).toBeGreaterThan(0);
+    // (each seat 0.3 m under its lamp; the floor at 0)
+    for (const q of hb) expect(q.radius).toBeGreaterThanOrEqual(2 * (q.at[2] + 0.3) - 1e-3);
+  });
+
   it('the roof systems: each its members on the bay lines, lamps hung from it, a vault its gables, a sawtooth its daylight', () => {
     const beams = bare('beams'), truss = bare('truss'), vault = bare('vault'), saw = bare('sawtooth'), coffer = bare('coffer');
     const n = Math.round(30 / KIT.bay);

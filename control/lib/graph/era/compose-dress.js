@@ -143,6 +143,8 @@ const CLUSTERS = Object.freeze({ arrival: 1, passage: 0, landmark: 2, pocket: 2,
 const CLUTTER = Object.freeze({ even: 0, drama: 0, noir: 1 });
 // a room's clear edge (off its walls' faces, its corners), a sightline's half width, the gap between pieces abreast
 const EDGE = 0.5, SIGHT = 0.8, GAP = 0.08;
+// a stock line along an opening's rim: the walkway kept along the edge, and the lane left between one piece and the next
+const RIM = Object.freeze({ walk: 2.4, lane: 3 });
 // a doorway's way through for a body: as deep into the room as a step and a turn (a layout keeps this clear, not the
 // dressing's whole approach: room-layouts.js)
 const BODY_DOOR = 1.4;
@@ -240,12 +242,15 @@ export function layProps(plan) {
     for (let lv = 1; lv < high && (lv + 1) * P.h <= plan.rooms.find((x) => x.id === it.room).h - 0.6; lv++) items.push({ ...it, id: `${it.id}@${lv}`, level: lv });
   };
   // a room's stock line: `n` of a piece along its walls (backs to them, the walls in the dice's order, each filled
-  // from its start), or in rows about its middle (aisles between them), as many as stand clear
+  // from its start), or in rows about its middle (aisles between them), or along the RIM of an opening in its floor (a
+  // lift's: a sea pen's basin), a walkway kept at the edge and a lane between each piece; as many as stand clear
   const layStock = (r, kind, n, where, dice) => {
     const P = PIECES[kind];
     let placed = 0;
-    // (a centre line its middle cannot hold, a doorway's sightline across it, lays the rest along the walls)
+    // (a centre line its middle cannot hold, a doorway's sightline across it, lays the rest along the walls; a rim line
+    // with no opening to stand along, or more than its rim holds, the same)
     if (where === 'centre') { placed = layCentre(r, kind, n, dice); if (placed >= n) return; n -= placed; placed = 0; }
+    if (where === 'rim') { placed = layRim(r, kind, n, dice); if (placed >= n) return; n -= placed; placed = 0; }
     {
       // (the walls in the dice's order: a seeded shuffle, never a sort by a random comparator)
       const sides = [...SIDES];
@@ -261,6 +266,24 @@ export function layProps(plan) {
         if (placed >= n) break;
       }
     }
+  };
+  // (the rim: each edge of an opening in the room's floor, in the dice's order, the piece's back to the walkway along
+  // the edge (RIM.walk metres wide) and its face to the room, RIM.lane metres between one and the next)
+  const layRim = (r, kind, n, dice) => {
+    const P = PIECES[kind], holes = (plan.lifts ?? []).filter((L) => L.upper === r.id);
+    let placed = 0;
+    const edges = holes.flatMap((L) => { const [x0, y0, x1, y1] = L.rect; return [['-x', x0, y0, y1], ['+x', x1, y0, y1], ['-y', y0, x0, x1], ['+y', y1, x0, x1]]; });
+    for (let i = edges.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [edges[i], edges[j]] = [edges[j], edges[i]]; }
+    for (const [side, at, a, b] of edges) {
+      const X = side.endsWith('x'), out = side.startsWith('-') ? -1 : 1, v = at + out * (RIM.walk + P.d / 2), facing = `${out > 0 ? '+' : '-'}${side[1]}`;
+      for (let u = a + P.w / 2; placed < n && u <= b - P.w / 2; u += 0.25) {
+        const it = { id: `${r.id}/rim/${kind}`, kind, room: r.id, at: X ? [r5(v), r5(u)] : [r5(u), r5(v)], facing }, f = footprintOf(it);
+        if (!free(r, f.min, f.max)) continue;
+        add(it, P, dice); placed++; u += P.w + RIM.lane - 0.25;
+      }
+      if (placed >= n) break;
+    }
+    return placed;
   };
   const layCentre = (r, kind, n, dice) => {
     const P = PIECES[kind];

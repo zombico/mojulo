@@ -61,6 +61,8 @@ import { outsideSpans, glazeOpening, sunPatches, booth, reveal } from './bay-gla
 
 const Z = [0, 0, 1], DOWN = [0, 0, -1];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// how far a high-bay lamp reaches, in its heights over the floor: its pool laid on the floor under it however high it hangs
+const HIGHBAY_REACH = 2;
 // a decal's lift off the floor (a painted line, an inset lamp): over the floor, never fighting it
 const LIFT = 0.004;
 
@@ -94,7 +96,9 @@ export function bayRoom(out, r, ri, kit, surf, rooms = []) {
     bbox([c[0] - 0.02, c[1] - 0.02, zL + Hb.h], [c[0] + 0.02, c[1] + 0.02, zTop], steel, ['-z', '+z']);
     tubeAB(out, [c[0], c[1], zL], [c[0], c[1], zL + Hb.h], R, 8, surf('duct'));
     out.push(lit([[c[0] - R * 0.7, c[1] - R * 0.7, zL - 0.005], [c[0] - R * 0.7, c[1] + R * 0.7, zL - 0.005], [c[0] + R * 0.7, c[1] + R * 0.7, zL - 0.005], [c[0] + R * 0.7, c[1] - R * 0.7, zL - 0.005]], DOWN, Hb.fill, 'stage:lamp', `0 0 16px 6px ${Hb.color}`, 3));
-    seats.push({ at: P([c[0], c[1], zL - 0.3]), n: DOWN, color: Hb.color, intensity: Hb.intensity, radius: Hb.radius, fixture: 'highbay' });
+    // (a high-bay lights the floor under it: its reach at least HIGHBAY_REACH times its height over the floor, so a tall
+    // hall's lamps lay their pools on its floor, where the card's reach would die out on the way down)
+    seats.push({ at: P([c[0], c[1], zL - 0.3]), n: DOWN, color: Hb.color, intensity: Hb.intensity, radius: r5(Math.max(Hb.radius, HIGHBAY_REACH * zL)), fixture: 'highbay' });
     structure.lamps.push(P(c));
   };
 
