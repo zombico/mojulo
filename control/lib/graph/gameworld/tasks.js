@@ -33,6 +33,8 @@ import { PRIMITIVES } from '../gameroom/primitives.js';
 import { withProgram } from '../era/programs.js';
 import { readStoreys } from '../era/storeys.js';
 import { feelRule } from './feel/lower.js';
+import { PRAETORS, praetorBoss } from './praetors.js';
+import { bossRule, bossMind } from '../boss/stand.js';
 import { fightOf, fightCast, fightWaves, fightPlacements, FIGHT_HIT, taskFoeIds } from './fights.js';
 export { taskFoeIds };
 import { standFoe, bestiaryOf, stompOf, targetRimOf } from './foes.js';
@@ -120,11 +122,27 @@ export function layTasks(G, level, stage) {
   return { laid, props, mechanic, audits, findings, ...(rests.length ? { rests } : {}) };
 }
 
+/** A Praetor stood as its duel (above): the director's rule over its moves and phases, its boss's mind, its size */
+function praetorFoe(e, id, k) {
+  const P = PRAETORS[id], H = r3(2 * PERSON.c * P.tier), R = r3(0.3 * P.tier);
+  const { scale: _s, ...body } = e.body;
+  return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
+    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id },
+      mind: { ...(e.rule.mind ?? {}), ...bossMind(praetorBoss(id)), rank: 'boss' } } };
+}
+
 export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
   const L = layTasks(G, level, stage);
   if (!L.mechanic) return null;
   const B = bestiaryOf(G), figures = {}, entities = [], part = { figures, entities }, ctx = { rim: targetRimOf(G), sheets: {} };
-  for (const t of L.laid) for (const p of t.placed.flat()) standFoe(G, part, { id: p.id, eid: p.eid, entry: p.rank ? { ...B[p.eid], rank: p.rank } : B[p.eid], at: p.at.slice(), heading: p.heading }, { ref: refs[p.eid] ?? null, more: { dormant: true, modeRefs: refs }, ctx });
+  let k = 0;
+  for (const t of L.laid) for (const p of t.placed.flat()) {
+    const e = standFoe(G, part, { id: p.id, eid: p.eid, entry: p.rank ? { ...B[p.eid], rank: p.rank } : B[p.eid], at: p.at.slice(), heading: p.heading }, { ref: refs[p.eid] ?? null, more: { dormant: true, modeRefs: refs }, ctx });
+    // (an EBON PRAETOR, its bestiary id a Praetor's (praetors.js): its duel the boss director's (its named moves at its
+    // phases' tempo, each told and opened after; its class's own blows between them), its mind a boss's crossing its
+    // phases, its height its tier's, its bar across the top)
+    if (PRAETORS[p.eid] && e) part.entities[part.entities.indexOf(e)] = praetorFoe(e, p.eid, ++k);
+  }
   const pilot = { ...(hero ? { rule: { stomp: stompOf(G) } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 } } };
   return { figures, entities, pilot, props: L.props };
 }

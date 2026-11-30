@@ -17,8 +17,8 @@
  *   fallen-keep   a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury
  *                 (ashen)
  *
- *   EBON_CAST         its bestiary: orcs that come on, orc archers, the barrow-wight that takes several blows, a
- *                     Praetor standing in (phase four's duellists replace it: a knight of the foe shelf at boss rank)
+ *   EBON_CAST         its bestiary: orcs that come on, orc archers, the barrow-wight that takes several blows, and the
+ *                     Ebon Praetors (praetors.js), each fought in the plan its row names (`arena`; praetorOfLevel)
  *   EBON_FIGHTS       each kind's waves, by ROLE (fights.js castRoles: grunt, shooter, elite, boss), so a plan is the
  *                     cast's to fill
  *   EBON_LEVELS       id → the row: says, words, use (era/programs.js), rooms (sizes over the program's), cube, mood
@@ -30,14 +30,20 @@
  * Pure: words in, a recipe out.
  */
 import { moodOf } from './action-first-level.js';
+import { PRAETORS, PRAETOR_IDS, praetorEntry } from './praetors.js';
 
 const f = Object.freeze;
 export const EBON_CAST = f({
   orc: f({ class: 'pursuer', skin: f({ people: 'orc' }) }),
   'orc-archer': f({ class: 'hunter', skin: f({ people: 'orc' }) }),
   wight: f({ class: 'brute', rank: 'elite', skin: f({ people: 'revenant' }) }),
-  praetor: f({ class: 'pursuer', rank: 'boss', skin: f({ people: 'revenant' }) }),
+  // (a dark knight, the boss of a plan whose Praetor is not designed yet: before the Praetors, so the boss's role is his)
+  'dark-knight': f({ class: 'pursuer', rank: 'boss', skin: f({ people: 'revenant' }) }),
+  // (and the Ebon Praetors (praetors.js), each its own entry: a level's boss is the one whose arena it is)
+  ...Object.fromEntries(PRAETOR_IDS.map((id) => [id, f(praetorEntry(id))])),
 });
+/** the Praetor whose duel a plan holds (its row's `arena`), or null: its boss then the cast's */
+export const praetorOfLevel = (id) => PRAETOR_IDS.find((p) => PRAETORS[p].arena === id) ?? null;
 
 // (by role: a duel one grunt, learnt on; a melee two at a time, then a grunt beside the elite; a gallery an archer
 // covering a grunt, then two archers; the boss alone)
@@ -79,7 +85,9 @@ export function ebonLevelPlan(id, { mood = null } = {}) {
   const P = EBON_LEVELS[id];
   if (!P) throw new Error(`gameworld: no Ebon Spirits level plan '${id}' (${EBON_LEVEL_IDS.join(', ')})`);
   const rooms = P.tasks.map(([r]) => r), M = moodOf(mood ?? P.mood, rooms);
-  const fights = Object.fromEntries(P.tasks.filter(([, k]) => k !== 'rest').map(([r, kind]) => [r, { kind, waves: copy(EBON_FIGHTS[kind]) }]));
+  // (its boss the Praetor whose arena it is, by its own id; else the cast's boss)
+  const praetor = praetorOfLevel(id);
+  const fights = Object.fromEntries(P.tasks.filter(([, k]) => k !== 'rest').map(([r, kind]) => [r, { kind, waves: kind === 'boss' && praetor ? [{ [praetor]: 1 }] : copy(EBON_FIGHTS[kind]) }]));
   const geocube = { ...copy(P.cube), light: { shade: M.shade } };
   return {
     mood: mood ?? P.mood, fights, grade: M.grade,

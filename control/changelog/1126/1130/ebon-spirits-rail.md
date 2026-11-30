@@ -51,6 +51,16 @@
   shrine's flame lit and keys its boss's room brighter than the way to it.
 - The knight's foes are orcs that come on, orc archers and the barrow-wight that takes several blows, fought one or two
   at a time. A knight of the foe shelf stands in for the Ebon Praetors until they are designed.
+- The Ebon Praetors (`gameworld/praetors.js`): the knights who corrupt the world, the rail's duels, a row each. There
+  are nine, then a tenth as the final boss. 1 to 3 escalate, 4 to 8 come in any order, 9 is the hardest. Each Praetor's
+  fight is played by the boss runtime. Its named moves are told and have an opening after, and come faster as its
+  health falls. Between them it fights as its foe class does, blows the guard blocks and the parry meets. Its moves are
+  held to the boss laws measured on the knight's own body: its run and its roll, no jump. It stands in the boss room of
+  the level its row names, at its own size; a level whose Praetor isn't designed yet keeps a dark knight.
+- Svothrir, the First Praetor: a hulking hooded knight with a flail, fought in the fallen keep's treasury. He is slow and
+  readable, and teaches the roll's timing: Gravefall (the ball hauled over his hood and brought down), Iron Crescent (the
+  flail swept at chest height), and below half his health Chain Wheel (the chain let out and wheeled round him) and
+  Rampage (a charge, spiked shoulder first). He stands as an undead knight until his figure is made from the drawing.
 - Fixed: a fight or a shrine up a stair (the keep's solar and treasury, the tower's guard room and lookout) is now laid
   on its own floor. It was laid on the ground floor under it, in Fallen Angel's keep and tower too. A death in a fight
   before the shrine last rested at now begins that fight again; it used to leave the hero fallen.
