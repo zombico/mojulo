@@ -142,3 +142,21 @@
   targeted lit up as if picked out. A stealth level's guards now ask for it dimmer: at night in the night's own light
   (the lamps' sodium in a sea pen, the moon's on a deck) at a third of its strength, by day the world's at 0.6. The
   page draws it as before; every other game's guards as they were.
+- **A cliff yard to play in** (gameworld/cliff-yard.js; an infiltration level's `ground: { yard: true }`): a fenced
+  compound on a clifftop at night, built as the sea pen is in the military kit and lit by its floods. An asphalt apron
+  inside a concrete verge, the cliff's edge railed along the south (its collider out over the drop, deeper than a vault
+  crosses), the granite face down to the sea below. Chain-link fence on posts round the west, the north and the east;
+  the barracks, the motor shed, a generator shed and the stair's kiosk plated over a kick band under a corrugated crown
+  and roof, each door framed in the signal paint with a lamp over it, lit windows on the long sides; the research wing
+  closing the north side, its door the way on. A watchtower's steel legs under a railed deck and a cabin, a lookout's
+  raised post; floodlight masts whose light is baked into the apron as pools, the lanes between the buildings left dark.
+  Its places named (`stair-head`, `apron`, `barracks`, `motor-shed`, `tower`, `wing-door`, `cliff-edge`) and every
+  place a level names held to its apron, off its buildings (a raised guard on its own). A built ground's hooks in the
+  level (its faces, colliders, lamps, night, footless groups and marks) are shared by the pen and the yard.
+- **The prologue's third level, the cliff yard** (`scripts/spikes/jericho/world.json`): Coral up the cliff stair into the
+  yard, Chandler's call, and the research wing's door at the far end (a card reader's scene). Tuned as the old rail's
+  perimeter: the straight way up the middle under the floods, the apron patrol and the door's post; a way unseen along
+  the motor shed and another behind the barracks; the breacher at the wing door the takedown; the tower's lookout over
+  the west side; a post watching the cliff path. The garrison in urban grey (riflemen on patrol, sentries posted, the
+  breacher at the door, two riflemen as backup); containers, crates, drums and concrete barriers for cover. The lines
+  are placeholders in brackets.

@@ -37,6 +37,7 @@ import { infiltrationRoom, INFILTRATION_LEGEND } from './infiltration-room.js';
 import { floorOf } from './practice-room.js';
 import { shipDeck } from './ship-deck.js';
 import { seaPen, SEA_PEN } from './sea-pen.js';
+import { cliffYard } from './cliff-yard.js';
 import { pieceFaces } from './stealth-dress.js';
 import { bakeStageLight } from '../era/stage.js';
 import { INFILTRATION, readInfiltration } from './infiltration-words.js';
@@ -70,7 +71,7 @@ function placesOn(P, inside, off, guards = false) {
   P.tasks.forEach((t, i) => t.at && on(t.at, `.tasks[${i}]`));
   if (P.exit) on(P.exit.at, '.exit.at');
   P.cover.forEach((c, i) => on(c.at, `.cover[${i}].at`));
-  if (guards) P.guards.forEach((g, i) => on(g.at, `.guards[${i}].at`));
+  if (guards) P.guards.forEach((g, i) => { if (!(g.z > 0)) on(g.at, `.guards[${i}].at`); });
 }
 // (a ship's deck, built once a ship and a speed: its build is the slow part)
 const SHIPS = new Map();
@@ -98,13 +99,24 @@ function penOf(P) {
   return S;
 }
 
+// (a cliff yard, built once: every place the level names on its apron, off its buildings; a raised guard on its own)
+let YARD = null;
+function yardOf(P) {
+  if (!YARD) YARD = cliffYard({ night: !!P.night });
+  placesOn(P, YARD.inside, `the cliff yard's apron (inside its fence, off its buildings: ${YARD.bounds.x0} to ${YARD.bounds.x1} m across, ${YARD.bounds.y0} to ${YARD.bounds.y1} m in from the cliff)`, true);
+  return YARD;
+}
+// (a BUILT ground, the sea pen's or the yard's: its own faces, colliders, lamps, night and marks)
+const builtOf = (P) => (P.pen ? penOf(P) : P.yard ? yardOf(P) : null);
+
 export function infiltrationStage(G, P) {
   const k = P.night ? NIGHT.dim : 1, faces = [], colliders = [];
-  const Pn = P.pen ? penOf(P) : null;
+  const Pn = P.pen ? penOf(P) : null, Bt = builtOf(P);
   const S = P.ship ? shipOf(P) : null;
-  if (Pn) {
-    // (A SEA PEN: its quays, rails, rock, control room, gantry and door; its ship moored in it, a body of the cast)
-    faces.push(...Pn.faces); colliders.push(...Pn.colliders);
+  if (Bt) {
+    // (A SEA PEN: its quays, rails, rock, control room, gantry and door; its ship moored in it, a body of the cast. A CLIFF
+    // YARD: its apron, fence, buildings, tower and masts, the cliff and the sea below)
+    faces.push(...Bt.faces); colliders.push(...Bt.colliders);
   } else if (S) {
     // (A SHIP: its walk under its own deck, its rail, its house and what stands on it, from the shelf's build; the ship
     // drawn as a body of the cast, infiltrationCast)
@@ -141,7 +153,7 @@ export function infiltrationStage(G, P) {
   // (the sea: one plane to the horizon under the deck's edge)
   // (lower than a vault lands, free-run.js: the deck's edge is never a way down to it)
   // (a ship's sea is the boat water, live: shipSea below)
-  if (P.sea && !S && !Pn) { const W = 2400, z = DECK.sea; faces.push(quad([-W, -W, z], [W, -W, z], [W, W, z], [-W, W, z], P.sea.colour, 'sea', true)); }
+  if (P.sea && !S && !Bt) { const W = 2400, z = DECK.sea; faces.push(quad([-W, -W, z], [W, -W, z], [W, W, z], [-W, W, z], P.sea.colour, 'sea', true)); }
   // (the scenery: seen, never walked; at night its lit faces (a window, a lamp) keep their colour)
   for (const b of P.scenery ?? []) {
     const [x, y, z] = b.at, [w, d, h] = b.size;
@@ -149,11 +161,11 @@ export function infiltrationStage(G, P) {
   }
   // (the LIGHT on what is textured, era/stage.js bakeStageLight: a sea pen's lamps over its night, else the level's own
   // ambient alone; a flat face keeps its fill)
-  if (faces.some((f) => f.tint)) { const lit = bakeStageLight(faces, Pn ? Pn.lamps : [], Pn ? Pn.ambient : P.night ? NIGHT.ambient : DAY_AMBIENT); faces.length = 0; faces.push(...lit); }
+  if (faces.some((f) => f.tint)) { const lit = bakeStageLight(faces, Bt ? Bt.lamps : [], Bt ? Bt.ambient : P.night ? NIGHT.ambient : DAY_AMBIENT); faces.length = 0; faces.push(...lit); }
   return { kind: 'controllable', title: 'infiltration', bg: P.night ? NIGHT.bg : '#1b1d22', faces, colliders, ...(P.night ? { sky: { ...NIGHT.sky } } : {}),
     ...(S ? { shipSea: { at: [0, 0], heading: S.heading, speed: S.speed, z: S.seaZ, sea: S.sea } } : Pn ? { shipSea: Pn.shipSea } : {}),
     // (what no body stands on and no scene's camera is lifted onto: the pen's roof, the scenery seen beyond the play)
-    ...(Pn || P.scenery ? { footless: [...(Pn ? Pn.footless : []), ...(P.scenery ? ['scenery:'] : [])] } : {}) };
+    ...(Bt || P.scenery ? { footless: [...(Bt ? Bt.footless : []), ...(P.scenery ? ['scenery:'] : [])] } : {}) };
 }
 
 /** Where the level starts and ends (levels.js reads a stage's ends). */
@@ -161,7 +173,7 @@ export function infiltrationEnds(P) {
   const at3 = (p) => [p[0], p[1], 0];
   // (a level with no exit ends where its last placed task is, else where it starts)
   const last = P.exit?.at ?? [...P.tasks].reverse().find((t) => t.at)?.at ?? P.start;
-  return { spawn: at3(P.start), heading: P.heading, exit: at3(last), exitFrom: 'the way on', beats: [{ beat: 'trailhead', at: at3(P.start) }, ...P.tasks.filter((t) => t.at).map((t, k) => ({ beat: `task-${k + 1}`, at: at3(t.at) })), { beat: 'exit', at: at3(last) }], planar: true, ...(P.marks || P.pen ? { marks: [...(P.pen ? Object.entries(penOf(P).marks).filter(([id]) => !(P.marks ?? []).some((m) => m.id === id)).map(([id, at]) => ({ id, at: at.slice() })) : []), ...(P.marks ?? []).map((m) => ({ id: m.id, at: m.at.slice() }))] } : {}) };
+  return { spawn: at3(P.start), heading: P.heading, exit: at3(last), exitFrom: 'the way on', beats: [{ beat: 'trailhead', at: at3(P.start) }, ...P.tasks.filter((t) => t.at).map((t, k) => ({ beat: `task-${k + 1}`, at: at3(t.at) })), { beat: 'exit', at: at3(last) }], planar: true, ...(P.marks || P.pen || P.yard ? { marks: [...(P.pen || P.yard ? Object.entries(builtOf(P).marks).filter(([id]) => !(P.marks ?? []).some((m) => m.id === id)).map(([id, at]) => ({ id, at: at.slice() })) : []), ...(P.marks ?? []).map((m) => ({ id: m.id, at: m.at.slice() }))] } : {}) };
 }
 
 /** The level's mechanics: its tasks in order, the way on the last (objectives.js); being seen loses nothing. */

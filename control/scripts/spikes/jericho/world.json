@@ -907,6 +907,467 @@
           ]
         }
       ]
+    },
+    "cliff-yard": {
+      "name": "The cliff yard",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The cliff yard"
+        }
+      },
+      "infiltration": {
+        "ground": {
+          "yard": true
+        },
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          -28.5,
+          9.4
+        ],
+        "heading": 90,
+        "cover": [
+          {
+            "id": "box-1",
+            "at": [
+              -8,
+              12
+            ],
+            "size": [
+              6,
+              2.4,
+              2.6
+            ],
+            "colour": "#3d5a63",
+            "piece": "container"
+          },
+          {
+            "id": "box-2",
+            "at": [
+              6,
+              34
+            ],
+            "size": [
+              2.4,
+              6,
+              2.6
+            ],
+            "colour": "#6b3a2e",
+            "piece": "container"
+          },
+          {
+            "id": "box-3",
+            "at": [
+              -12,
+              40
+            ],
+            "size": [
+              6,
+              2.4,
+              2.6
+            ],
+            "colour": "#5a5a3a",
+            "piece": "container"
+          },
+          {
+            "id": "box-4",
+            "at": [
+              26,
+              47
+            ],
+            "size": [
+              6,
+              2.4,
+              2.6
+            ],
+            "colour": "#2f4a5a",
+            "piece": "container"
+          },
+          {
+            "id": "crates-1",
+            "at": [
+              -20,
+              14
+            ],
+            "size": [
+              2.4,
+              1.2,
+              1.0
+            ],
+            "piece": "crate"
+          },
+          {
+            "id": "crates-2",
+            "at": [
+              3,
+              21
+            ],
+            "size": [
+              1.2,
+              2.4,
+              1.0
+            ],
+            "piece": "crate"
+          },
+          {
+            "id": "crates-3",
+            "at": [
+              -4,
+              46
+            ],
+            "size": [
+              2.4,
+              1.2,
+              1.0
+            ],
+            "piece": "crate"
+          },
+          {
+            "id": "crates-4",
+            "at": [
+              30,
+              22
+            ],
+            "size": [
+              1.2,
+              2.4,
+              1.0
+            ],
+            "piece": "crate"
+          },
+          {
+            "id": "drums-1",
+            "at": [
+              20,
+              14.5
+            ],
+            "size": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "piece": "drum"
+          },
+          {
+            "id": "drums-2",
+            "at": [
+              -15,
+              35.5
+            ],
+            "size": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "piece": "drum"
+          },
+          {
+            "id": "barrier-1",
+            "at": [
+              -2,
+              30
+            ],
+            "size": [
+              2,
+              0.6,
+              0.85
+            ],
+            "piece": "barrier"
+          },
+          {
+            "id": "barrier-2",
+            "at": [
+              8,
+              26
+            ],
+            "size": [
+              2,
+              0.6,
+              0.85
+            ],
+            "piece": "barrier"
+          }
+        ],
+        "guards": [
+          {
+            "id": "apron-patrol",
+            "kind": "patrol",
+            "at": [
+              -16,
+              17.5
+            ],
+            "to": [
+              11,
+              17.5
+            ],
+            "wears": "rifleman"
+          },
+          {
+            "id": "barracks-patrol",
+            "kind": "patrol",
+            "at": [
+              15,
+              26
+            ],
+            "to": [
+              15,
+              46
+            ],
+            "wears": "rifleman",
+            "look": {
+              "secs": 3
+            }
+          },
+          {
+            "id": "tower-lookout",
+            "kind": "post",
+            "at": [
+              -30,
+              48
+            ],
+            "facing": [
+              0,
+              28
+            ],
+            "z": 4.5,
+            "cone": 0.55,
+            "range": 20,
+            "wears": "sentry"
+          },
+          {
+            "id": "wing-door",
+            "kind": "post",
+            "at": [
+              3,
+              49.4
+            ],
+            "facing": [
+              0,
+              30
+            ],
+            "cone": 0.7,
+            "range": 14,
+            "wears": "breacher"
+          },
+          {
+            "id": "fence-patrol",
+            "kind": "patrol",
+            "at": [
+              -21,
+              36.5
+            ],
+            "to": [
+              -21,
+              57
+            ],
+            "speed": 1.1,
+            "wears": "sentry"
+          },
+          {
+            "id": "cliff-post",
+            "kind": "post",
+            "at": [
+              18,
+              5
+            ],
+            "facing": [
+              0,
+              5
+            ],
+            "cone": 0.6,
+            "range": 14,
+            "wears": "sentry"
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            0,
+            50.4
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:yard-arrival:end",
+            "text": "Take Chandler's call"
+          },
+          {
+            "act": "scene-end:wing-door",
+            "text": "Get into the research wing"
+          }
+        ]
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "yard-arrival",
+            "on": {
+              "event": "scene-end:yard-arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "yd-1",
+                "who": "chandler",
+                "text": "[Chandler: You're on the clifftop. That's the yard: barracks to the east, the motor shed to the west.]"
+              },
+              {
+                "id": "yd-2",
+                "who": "coral",
+                "text": "[Coral: Floodlights on the apron. A tower in the north corner.]"
+              },
+              {
+                "id": "yd-3",
+                "who": "chandler",
+                "text": "[Chandler: The research wing is the long building at the far end. Stay out of the light and get to its door.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-light",
+            "on": {
+              "begin": 1
+            },
+            "after": 4,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ll-1",
+                "who": "chandler",
+                "text": "[Chandler: Out here the floods do their seeing for them. In the light you're a target; in the dark between them, you're nobody.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "yard-arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "corner",
+                "on": [
+                  "hero",
+                  "apron"
+                ],
+                "side": 1
+              },
+              "for": 4
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 3
+            }
+          ]
+        },
+        {
+          "id": "wing-door",
+          "when": {
+            "use": {
+              "at": [
+                0,
+                50.6
+              ],
+              "r": 2,
+              "prompt": "Use the reader"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Clearance one. The wing's open.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
     }
   }
 }

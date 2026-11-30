@@ -23,7 +23,7 @@ export function readInfiltration(v, at = 'infiltration') {
   for (const k of Object.keys(v)) if (!KEYS.includes(k)) fail(`.${k} is not part of an infiltration level (${KEYS.join(', ')})`);
   // THE GROUND: a walled square floor (`half`), or a ship's DECK (`deck: { length, beam, rail? }`: its length along y,
   // the bow at +y, its beam across x, a rail round it `rail` metres high)
-  if (v.ground !== undefined && !(isObj(v.ground) && Object.keys(v.ground).every((k) => ['half', 'deck', 'ship', 'speed', 'pen'].includes(k)) && ['half', 'deck', 'ship', 'pen'].filter((k) => v.ground[k] !== undefined).length <= 1)) fail('.ground is { half } (a walled square floor), { deck: { length, beam, rail? } } (a deck of boxes) or { ship, speed? } (a ship of the craft shelf by its word, held still as it makes speed knots) or { pen: { ship? } } (a covered sea pen, a ship moored in it)');
+  if (v.ground !== undefined && !(isObj(v.ground) && Object.keys(v.ground).every((k) => ['half', 'deck', 'ship', 'speed', 'pen', 'yard'].includes(k)) && ['half', 'deck', 'ship', 'pen', 'yard'].filter((k) => v.ground[k] !== undefined).length <= 1)) fail('.ground is { yard: true } (a fenced clifftop compound), { half } (a walled square floor), { deck: { length, beam, rail? } } (a deck of boxes) or { ship, speed? } (a ship of the craft shelf by its word, held still as it makes speed knots) or { pen: { ship? } } (a covered sea pen, a ship moored in it)');
   // (a SHIP by its word, gameworld/ship-deck.js: its deck and its outline read when the level is laid; its places checked
   // there, against its hull)
   let ship = null;
@@ -39,6 +39,12 @@ export function readInfiltration(v, at = 'infiltration') {
     if (!isObj(Pn) || Object.keys(Pn).some((k) => k !== 'ship') || (Pn.ship !== undefined && (typeof Pn.ship !== 'string' || !Pn.ship))) fail('.ground.pen is true or { ship?: a boat\'s word }: a covered sea pen, the ship moored in it');
     pen = { ship: Pn.ship ?? 'supply ship' };
   }
+  // (a CLIFF YARD, gameworld/cliff-yard.js: a fenced compound on a clifftop; its places read when the level is laid)
+  let yard = null;
+  if (v.ground?.yard !== undefined) {
+    if (v.ground.yard !== true && !(isObj(v.ground.yard) && !Object.keys(v.ground.yard).length)) fail('.ground.yard is true: a fenced compound on a clifftop');
+    yard = {};
+  }
   let deck = null, hx, hy;
   if (v.ground?.deck !== undefined) {
     const D = v.ground.deck;
@@ -50,9 +56,9 @@ export function readInfiltration(v, at = 'infiltration') {
     hx = deck.beam / 2; hy = deck.length / 2;
   }
   const half = v.ground?.half ?? INFILTRATION.half;
-  if (!deck && !ship && !pen && !(Number.isFinite(half) && half >= 6 && half <= 60)) fail('.ground.half is 6 to 60 m');
+  if (!deck && !ship && !pen && !yard && !(Number.isFinite(half) && half >= 6 && half <= 60)) fail('.ground.half is 6 to 60 m');
   // (a ship's reach is its own, checked when it is laid: here only that a place is within a ship's size)
-  if (ship || pen) { hx = 60; hy = 200; } else if (!deck) { hx = half; hy = half; }
+  if (ship || pen || yard) { hx = 60; hy = 200; } else if (!deck) { hx = half; hy = half; }
   const place = (p, w) => {
     if (!(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) fail(`${w} is [x, y] in metres from the floor's middle`);
     if (Math.abs(p[0]) > hx || Math.abs(p[1]) > hy) fail(`${w} is off the ${deck ? 'deck' : 'floor'} (it reaches ${hx} m across and ${hy} m along)`);
@@ -146,6 +152,6 @@ export function readInfiltration(v, at = 'infiltration') {
   // place of the world's own; none said, the world's
   if (v.kit !== undefined && !(Array.isArray(v.kit) && v.kit.length >= 1 && v.kit.length <= 6 && v.kit.every((k) => typeof k === 'string' && /^[a-z][a-z0-9-]{0,30}$/.test(k)))) fail('.kit is 1 to 6 arms words (the sleep dart: dart; a pistol: handgun)');
   const heading = ((v.heading ?? 90) * Math.PI) / 180;
-  return { half, ...(deck ? { deck } : {}), ...(ship ? { ship } : {}), ...(pen ? { pen } : {}), start, heading: r2(heading), exit, cover, guards, alarm, backup, tasks, ...(sea ? { sea } : {}), ...(scenery.length ? { scenery } : {}), ...(marks.length ? { marks } : {}), ...(v.night ? { night: true } : {}), ...(v.kit ? { kit: v.kit.slice() } : {}) };
+  return { half, ...(deck ? { deck } : {}), ...(ship ? { ship } : {}), ...(pen ? { pen } : {}), ...(yard ? { yard } : {}), start, heading: r2(heading), exit, cover, guards, alarm, backup, tasks, ...(sea ? { sea } : {}), ...(scenery.length ? { scenery } : {}), ...(marks.length ? { marks } : {}), ...(v.night ? { night: true } : {}), ...(v.kit ? { kit: v.kit.slice() } : {}) };
 }
 

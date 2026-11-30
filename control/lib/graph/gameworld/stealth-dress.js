@@ -6,7 +6,7 @@
  * bakeStageLight, the level's).
  *
  *   surf(role, group, { tint?, variant? }) → { key, scale, tint, group }   a kit surface ('concrete', 'wall', 'paint', …;
- *                                     'rock' the granite a sea pen's cliff is)
+ *                                     'rock' the granite a sea pen's cliff is, 'asphalt' a yard's apron)
  *   post(out, cx, cy, r, z0, z1, surf, sides?)   a prism stood on the floor (a bollard), its sides and its top
  *   COVER_PIECES                      the pieces a cover box may stand as
  *   pieceFaces(piece, box, { colour?, group }) → faces   the piece laid in the box: turned along its long side, as many
@@ -21,11 +21,12 @@ import { PIECES } from '../era/compose-dress.js';
 import { box, r5, hexRgb } from '../era/geom.js';
 
 // THE KIT: the military register's tiles (bay-kits.js), a surface by its role; the granite a rock tile of its own
-let KIT = null, ROCK = null;
-const kit = () => { if (!KIT) { KIT = bayKit('military'); ROCK = tileFamilyOf({ gen: 'rock', style: 'granite', base: [92, 95, 100], seed: 17, scale: 4 }, 'sea-pen'); } return KIT; };
+let KIT = null, ROCK = null, ASPHALT = null;
+const kit = () => { if (!KIT) { KIT = bayKit('military'); ROCK = tileFamilyOf({ gen: 'rock', style: 'granite', base: [92, 95, 100], seed: 17, scale: 4 }, 'sea-pen'); ASPHALT = tileFamilyOf({ gen: 'dressed', cut: 'asphalt', stone: [58, 60, 64], mortar: [40, 42, 46], scale: 4 }, 'yard'); } return KIT; };
 const VAR = ['a', 'b', 'c', 'd'];
 export function surf(role, group, { tint = [1, 1, 1], variant = 0 } = {}) {
   if (role === 'rock') { kit(); return { key: `${ROCK}-${VAR[variant % 4]}`, scale: 4, tint, group }; }
+  if (role === 'asphalt') { kit(); return { key: `${ASPHALT}-${VAR[variant % 2]}`, scale: 4, tint, group }; }
   const t = kit().tiles[role];
   return { key: t.family ? `${t.family}-${VAR[variant % (t.variants ?? 4)]}` : t.key, scale: t.scale, tint, group };
 }
