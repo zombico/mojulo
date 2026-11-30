@@ -208,3 +208,7 @@
   prologue's cliff yard: rain under a heavy overcast at night, the ground wet, a cliff rising behind the research wing
   and another along the yard's west flank, the yard walled in by rock on two sides. (A coast on the open side takes no
   room for a base's ground, era/out-ground.js: the sea waits on another way of laying it.)
+- **Rain's rings quieter** (scene/channels/weather.js): the rings a drop leaves on the ground were hoops, a band four
+  tenths of their spread, growing to over a third of their landing's scale at half the light; they read as painted rings
+  on every wet page. A ring is now a thin line (a tenth of its spread), spreads to a fifth, at under a third of the light:
+  a drop's ripple. Every page that rains (the live weather's `rings`; a downpour's crowns share the line).
