@@ -87,6 +87,10 @@
  *     doctrine?: 'economy' | 'aggression' | 'fortress' | 'science'   // conquer: how the player chose to play
  *     match?: true                          // conquer: a whole match (board-rts.js rts.match): a lobby first, the
  *                                           // fog, the melee rule, a field a side, results, rematch
+ *     economy?: true | { exchanges? }       // conquer: one resource (ore), battery depots that hold the cap and fill
+ *                                           // the side's charge, exchanges (0 to 4) where goods are bought
+ *     commander?: 'earth' | 'venus' | 'mars' | { player?, enemy? }   // conquer: what each side spends its charge
+ *                                           // on (RTS_COMMANDERS; one word: the player's); the economy with it
  *     board?: true | { cols?, rows?, gold? }   // defend: a TOWER DEFENCE on the stage's spots (board/board-td.js):
  *                                           // towers on any free spot that keeps the road open, the waves the
  *                                           // ladder's (waves: 1 to 5), no hero; without it, the trail's defence
@@ -243,7 +247,7 @@ import { CPU_LEVELS } from '../versus/versus-cpu.js';
 import { readRangeWaves, RANGE_WAVES } from '../brawl/brawl-waves.js';
 import { readStreet as readStreetDesign } from './brawl-cast.js';
 import { settingOfGame } from './cast-setting.js';
-import { RTS_DOCTRINES } from '../board/board-rts.js';
+import { RTS_DOCTRINES, RTS_COMMANDERS } from '../board/board-rts.js';
 import { SCENARIOS } from '../worksim/scenarios.js';
 import { readCard } from '../worksim/card.js';
 import { solve as solveWork, targetOf } from '../worksim/solve.js';
@@ -315,7 +319,7 @@ export const FARM = Object.freeze({ cost: 2, price: 6, gold: 6, rate: 4, start: 
 export const DEFEND = Object.freeze({ cost: 5, gold: 10, bounty: 2, perWave: [3, 5, 7, 9, 11, 13], hp: 3 });
 // the field scores a rhythm game runs to (each a steady tempo, beats-world's audio.beat)
 export const RHYTHM_MOODS = Object.freeze(['wayfarer', 'expedition', 'tavern', 'village', 'plains', 'forest', 'highlands', 'desert']);
-const KEYS = ['mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes'];
+const KEYS = ['mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'economy', 'commander', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fail = (m) => new Error(`gameworld: quick${m}`);
 
@@ -580,6 +584,15 @@ export function readQuick(Q) {
   if (Q.goal === 'conquer' && (Q.building !== undefined || Q.climb || Q.ride || Q.hero !== undefined || Q.run !== undefined)) throw fail('.conquer is a skirmish on the stage\'s spots, commanded from above: no hero, climb, building, ride or run');
   if (Q.doctrine !== undefined && (Q.goal !== 'conquer' || !RTS_DOCTRINES[Q.doctrine])) throw fail(Q.goal !== 'conquer' ? '.doctrine belongs to the conquer goal: how the player chose to play' : `.doctrine '${Q.doctrine}' is not a doctrine (${Object.entries(RTS_DOCTRINES).map(([k, v]) => `${k}: ${v.read}`).join('; ')})`);
   if (Q.match !== undefined && (Q.goal !== 'conquer' || typeof Q.match !== 'boolean')) throw fail(Q.goal !== 'conquer' ? '.match belongs to the conquer goal: a whole match, a lobby first and results after' : '.match is true (a whole match: a lobby first, results after) or false');
+  if (Q.economy !== undefined) {
+    if (Q.goal !== 'conquer') throw fail('.economy belongs to the conquer goal: ore, battery depots and their charge, exchanges');
+    if (Q.economy !== true && !(isObj(Q.economy) && Object.keys(Q.economy).every((k) => k === 'exchanges') && (Q.economy.exchanges === undefined || (Number.isInteger(Q.economy.exchanges) && Q.economy.exchanges >= 0 && Q.economy.exchanges <= 4)))) throw fail('.economy is true, or { exchanges?: 0 to 4 }');
+  }
+  if (Q.commander !== undefined) {
+    const ids = Object.keys(RTS_COMMANDERS), C = typeof Q.commander === 'string' ? { player: Q.commander } : Q.commander;
+    if (Q.goal !== 'conquer') throw fail('.commander belongs to the conquer goal: what a side spends its batteries\' charge on');
+    if (!isObj(C) || !Object.entries(C).every(([k, v]) => (k === 'player' || k === 'enemy') && ids.includes(v))) throw fail(`.commander is one of ${ids.join(', ')} (the player's), or { player?, enemy? }: ${Object.entries(RTS_COMMANDERS).map(([k, v]) => `${k}: ${v.read}`).join('; ')}`);
+  }
   if (Q.sides !== undefined) {
     if (Q.goal !== 'conquer') throw fail('.sides belongs to the conquer goal: the skirmish\'s two sides');
     if (!Array.isArray(Q.sides) || !Q.sides.length || Q.sides.length > 2 || !Q.sides.every((v) => typeof v === 'string' && v.trim())) throw fail('.sides is [player, enemy?]: each a civilization of the world (its id) or one in words (\'armoured walkers, laser carbines\')');

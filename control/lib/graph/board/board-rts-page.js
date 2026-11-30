@@ -39,7 +39,7 @@
  *   match went)
  *
  * `boardRtsPage(api)` runs on the page only, inside the board channel's block (api: { THREE, scene, camera, renderer,
- * D, B, root, tops, panel, banner, FX, RTK, spotAt, worldAt, push, focus }); emitted only when a board has `rts`. It returns
+ * D, B, root, tops, panel, banner, FX, RTK, spotAt, worldAt, push, focus, grid? }); emitted only when a board has `rts`. It returns
  * { step(dt), readout(spot), probe }.
  */
 
@@ -73,6 +73,9 @@ export function boardRtsPage(api) {
   sidesOf();
   const UN = (side, k) => S[side].units[k], BU = (side, k) => S[side].buildings[k], lookOf = (side, k) => (S[side].looks && S[side].looks[k]) || null;
   const role = (u) => UN(u.side, u.kind).role, isWorker = (u) => role(u) === 'worker';
+  // the economy (cfg.economy): the resource's word, the player's commander and its powers, the exchange selected
+  const word = () => RTK.resName(cfg), cmdr = () => (cfg.commanders && cfg.commanders.player) || null;
+  let selEx = null;
   // a look as a mesh: its triangles in its palette, the main mass leaning to the side's colour
   const geoms = {};
   function lookMesh(side, k, L) {
@@ -234,7 +237,16 @@ export function boardRtsPage(api) {
     }
     for (const id in ghosts) if (!live[id]) { root.remove(ghosts[id]); delete ghosts[id]; }
   }
-  const meshes = {}, nodes = {};
+  const meshes = {}, nodes = {}, exMeshes = {};
+  // an exchange: a neutral trader's pylon, white with a turning ring, never anyone's colour
+  function exMesh() {
+    const g = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 1.6, 8), lambert(0xe8ecf2));
+    post.rotation.x = Math.PI / 2; post.position.z = 0.8;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.05, 6, 24), basic(0x5ad1ff)); ring.position.z = 1.3;
+    const sel = new THREE.Mesh(new THREE.RingGeometry(cell * 0.62, cell * 0.7, 32), basic(0x7dffb0, 0.9)); sel.position.z = 0.06; sel.visible = false;
+    g.add(post, ring, sel); g.userData = { ring, sel };
+    return g;
+  }
   let rangeRing = null, lastDt = 0;
   function sync() {
     const live = {};
@@ -284,6 +296,11 @@ export function boardRtsPage(api) {
       nodes[n.at].scale.set(k, k, k);
       nodes[n.at].visible = n.left > 0;
     }
+    for (const at of R.ex || []) {
+      if (!exMeshes[at]) { exMeshes[at] = exMesh(); const p = tops[at]; exMeshes[at].position.set(p[0], p[1], p[2]); root.add(exMeshes[at]); }
+      exMeshes[at].userData.ring.rotation.z += lastDt;
+      exMeshes[at].userData.sel.visible = selEx === at;
+    }
     sel = sel.filter((id) => live[id]);
     if (selB && !live[selB]) selB = null;
   }
@@ -311,15 +328,19 @@ export function boardRtsPage(api) {
     const k = raisable[buildK % raisable.length], K = P.buildings[k], need = K && needsOf(K);
     const sup = RTK.supplyOf(cfg, R, 'player'), ore = P.res2 ? `   ${RTK.res2Name(cfg, 'player')} ${(R.ore && R.ore.player) || 0}` : '';
     const top = `${clock(R.t)}${paused ? '  paused' : ''}${SPEEDS[speedK] !== 1 ? `  ×${SPEEDS[speedK]}` : ''}   apm ${RTK.apmOf(R, 'player')} · them ${RTK.apmOf(R, 'enemy')}\n`;
-    const hint = armed === 'build' ? `build a ${K.name} (${K.cost})${need ? `, needs ${need}` : ''}: click a spot · ${keyName(keys.build)} again: the next` : armed ? HINT[armed] : sel.length || selB || look ? '' : 'click or drag to select';
-    const text = top + `gold ${R.gold.player}${ore}${sup.cap ? `   supply ${sup.used} / ${sup.cap}` : ''}   workers ${workers}   army ${mine.length - workers}   tier ${tier()}${cfg.doctrine && cfg.doctrine.player ? `   ${RTK.DOCTRINES[cfg.doctrine.player].name.toLowerCase()}` : ''}   enemy ${fogged ? `${V.units.filter((u) => u.side === 'enemy').length} in sight` : R.units.filter((u) => u.side === 'enemy').length}${hint ? `\n${hint}` : ''}`;
+    const pw = armed && armed.indexOf('power:') === 0 && cmdr() && cmdr().powers[armed.slice(6)];
+    const hint = armed === 'build' ? `build a ${K.name} (${K.cost})${need ? `, needs ${need}` : ''}: click a spot · ${keyName(keys.build)} again: the next` : pw ? `${pw.name}: click where (${pw.read})` : armed ? HINT[armed] : sel.length || selB || look || selEx != null ? '' : 'click or drag to select';
+    const charge = R.charge ? `   charge ${Math.floor(R.charge.player + 1e-9)} / ${(cfg.economy && cfg.economy.cap) || RTK.CHARGE}` : '';
+    const text = top + `${word()} ${R.gold.player}${ore}${charge}${sup.cap ? `   supply ${sup.used} / ${sup.cap}` : ''}   workers ${workers}   army ${mine.length - workers}   tier ${tier()}${cfg.doctrine && cfg.doctrine.player ? `   ${RTK.DOCTRINES[cfg.doctrine.player].name.toLowerCase()}` : ''}   enemy ${fogged ? `${V.units.filter((u) => u.side === 'enemy').length} in sight` : R.units.filter((u) => u.side === 'enemy').length}${hint ? `\n${hint}` : ''}`;
     if (text !== said) { pan.textContent = text; said = text; }
+    // the grid on the ground only while a building is being placed
+    if (api.grid) api.grid(armed === 'build');
     drawInfo(); drawCard();
     // what the board's UI reads (board-ui.js), made again whenever the panel is: the same figures, as data
     if (api.ui) {
-      const lobby = phase === 'lobby', said2 = (o, k) => (k === 'player' || k === 'enemy' ? nameOf(o) : k === 'fog' ? (o ? 'on' : 'off') : String(o));
+      const lobby = phase === 'lobby', said2 = (o, k) => (k === 'player' || k === 'enemy' ? nameOf(o) : k === 'fog' ? (o ? 'on' : 'off') : (k === 'commander' || k === 'theirs') ? CHOOSE[o].name : String(o));
       seen = { phase, clock: clock(R.t), paused, speed: SPEEDS[speedK], hint,
-        purse: [{ label: 'gold', value: R.gold.player }].concat(P.res2 ? [{ label: RTK.res2Name(cfg, 'player'), value: (R.ore && R.ore.player) || 0 }] : [], sup.cap ? [{ label: 'supply', value: sup.used + ' / ' + sup.cap }] : [],
+        purse: [{ label: word(), value: R.gold.player }].concat(P.res2 ? [{ label: RTK.res2Name(cfg, 'player'), value: (R.ore && R.ore.player) || 0 }] : [], R.charge ? [{ label: 'charge', value: Math.floor(R.charge.player + 1e-9) + ' / ' + ((cfg.economy && cfg.economy.cap) || RTK.CHARGE) }] : [], sup.cap ? [{ label: 'supply', value: sup.used + ' / ' + sup.cap }] : [],
           [{ label: 'workers', value: workers }, { label: 'army', value: mine.length - workers }, { label: 'tier', value: tier() }]),
         info: phase === 'play' ? infoData() : null,
         commands: phase === 'play' && !result ? commands().map((c) => ({ a: c.a, label: c.label, key: keyName(c.key), why: c.why, armed: armed === c.a })) : [],
@@ -343,7 +364,7 @@ export function boardRtsPage(api) {
   loadKeys(true);
   const saveKeys = () => { try { window.localStorage.setItem(KEYS_AT, JSON.stringify(keys)); } catch (e) { /* no storage here */ } };
   const keyName = (c) => String(c || '').replace(/^Key/, '').replace('BracketLeft', '[').replace('BracketRight', ']').replace('Period', '.').replace('Comma', ',').replace('Semicolon', ';').replace('Quote', "'").replace('Slash', '/').replace('Backslash', '\\').replace('Backquote', '`');
-  const where = () => (selB ? 'building' : sel.length ? 'unit' : null);
+  const where = () => (selB || selEx != null ? 'building' : sel.length ? 'unit' : null);
   const clash = (a, b) => HK[a][0] === HK[b][0] || HK[a][0] === 'global' || HK[b][0] === 'global';
   function actionFor(code) { const w = where(); return Object.keys(keys).find((a) => keys[a] === code && (HK[a][0] === 'global' || HK[a][0] === w)) || null; }
   // a key given to an action: one that held it where they meet takes the action's old key
@@ -401,7 +422,13 @@ export function boardRtsPage(api) {
       if (K.upgrades) add('upgrade', `Grow into ${BU('player', K.upgrades.to).name} ${K.upgrades.cost}`, () => upgradeSel(), tryOn(() => RTK.upgrade(B, cfg, R, selB)));
       if (K.trains && K.trains.length) add('repeat', `Repeat: ${b.repeat ? UN('player', b.repeat).name : 'off'}`, () => repeatSel());
       add('rally', 'Rally', () => arm('rally'));
+    } else if (selEx != null) {
+      // an exchange: its goods on the train keys, each with why it cannot be bought now
+      Object.keys(RTK.STOCK).slice(0, 4).forEach((item, n) => { const X = RTK.STOCK[item]; add('train' + (n + 1), `${X.name} ${X.cost}`, () => act({ k: 'buy', at: selEx, item }), RTK.buyWhy(B, cfg, R, 'player', selEx, item) || null); });
     }
+    // the commander's powers, whatever is selected: armed, then the click says where
+    const C = cmdr();
+    if (C) Object.keys(C.powers).slice(0, 3).forEach((id, n) => { const Pw = C.powers[id], why = RTK.powerWhy(B, cfg, R, 'player', id, cfg.bases.player); add('power' + (n + 1), `${Pw.name} ${Pw.cost}`, () => arm('power:' + id), why && why.indexOf('where you can see') < 0 ? why : null); });
     return out;
   }
   // an action by its id, as its key or its button does it
@@ -534,7 +561,8 @@ export function boardRtsPage(api) {
   // commanded), else nothing
   function selectAt(i, add) {
     const p = spotP(i), u = near(R.units.filter((x) => x.side === 'player' && !x.inside), p, 0.8), b = !u && R.buildings.find((x) => x.side === 'player' && x.at === i);
-    look = null;
+    look = null; selEx = null;
+    if (!u && R.ex && R.ex.indexOf(i) >= 0) { sel = []; selB = null; selEx = i; drawPanel(); return; }
     if (u) { selB = null; sel = add ? (sel.indexOf(u.id) >= 0 ? sel.filter((x) => x !== u.id) : sel.concat([u.id])) : [u.id]; }
     else if (b) { sel = []; selB = b.id; }
     else if (!add) { sel = []; selB = null; const f = foeAt(i); if (f) look = f.id; }
@@ -586,6 +614,7 @@ export function boardRtsPage(api) {
       return 'repair';
     }
     if (was === 'rally' && selB) { act({ k: 'rally', id: selB, at: i }); return 'rally'; }
+    if (was && was.indexOf('power:') === 0) { const r = act({ k: 'power', id: was.slice(6), at: i }); return r === true ? 'power' : r; }
     // laid where clicked, built by the selected workers (else the nearest)
     if (was === 'build') { const r = act({ k: 'build', kind: raisable[buildK % raisable.length], at: i, ...(ws.length ? { ids: ws } : {}) }); return r === true ? 'built' : r; }
     return null;
@@ -708,7 +737,7 @@ export function boardRtsPage(api) {
       if (binding) { e.preventDefault(); if (e.code !== 'Escape') rebind(binding, e.code); binding = null; drawPanel(); return; }
       if (result || phase !== 'play') return;
       if (e.code === 'KeyA' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sel = R.units.filter((u) => u.side === 'player' && !isWorker(u)).map((u) => u.id); selB = null; look = null; }
-      else if (e.code === 'Escape') { armed = null; sel = []; selB = null; look = null; }
+      else if (e.code === 'Escape') { armed = null; sel = []; selB = null; look = null; selEx = null; }
       else if (/^Digit[1-9]$/.test(e.code)) { e.preventDefault(); group(Number(e.code.slice(5)), e.ctrlKey || e.metaKey ? 'set' : e.shiftKey ? 'add' : 'take'); }
       else if (!(e.ctrlKey || e.metaKey || e.altKey)) { const a = actionFor(e.code); if (a) { e.preventDefault(); run(a); } }
       if (!/^Digit/.test(e.code)) lastGroup = null;
@@ -726,7 +755,7 @@ export function boardRtsPage(api) {
       return sx >= lo[0] && sx <= hi[0] && sy >= lo[1] && sy <= hi[1];
     }).map((u) => u.id);
     sel = add ? sel.concat(inside.filter((id) => sel.indexOf(id) < 0)) : inside;
-    selB = null;
+    selB = null; selEx = null;
     drawPanel();
   }
 
@@ -743,6 +772,7 @@ export function boardRtsPage(api) {
         FX.play(fx, { from: [from[0], from[1], from[2] + (r === 'flyer' ? 1.8 : r === 'defence' ? 1.4 : 0.6)], at: to, targets: [to], seed: 'rts:' + R.t.toFixed(1) + ':' + e.from });
       } else if (e.kind === 'down' && FX) { const w = api.worldAt(e.at); FX.play(!UN(e.side, e.kind2) ? 'strike' : 'hit', { at: w, targets: [w], seed: 'down:' + e.id }); }
       else if (e.kind === 'status' && FX) { const t = R.units.find((u) => u.id === e.id); if (t) { const w = api.worldAt([t.x, t.y]); FX.play(e.status === 'stun' ? 'bolt' : e.status === 'poison' ? 'venom' : 'chill', { at: w, targets: [w], seed: 'st:' + R.t.toFixed(1) + ':' + e.id }); } }
+      else if (e.kind === 'power' && FX) { const w = tops[e.at], P2 = ((cfg.commanders && cfg.commanders[e.side]) || { powers: {} }).powers[e.id] || {}; FX.play(P2.kind === 'strike' || P2.kind === 'meteor' ? 'strike' : P2.status === 'stun' ? 'bolt' : P2.kind === 'status' ? (P2.who === 'foe' ? 'chill' : 'mend') : 'mend', { at: w, targets: [w], seed: 'pw:' + R.t.toFixed(1) + ':' + e.id }); }
       else if (e.kind === 'healed' && FX) { const t = R.units.find((u) => u.id === e.to); if (t) { const w = api.worldAt([t.x, t.y]); FX.play('mend', { at: w, targets: [w], seed: 'heal:' + R.t.toFixed(1) + ':' + e.to }); } }
       else if (e.kind === 'won' || e.kind === 'lost' || e.kind === 'draw') end(e.kind === 'won', e.kind === 'draw');
     }
@@ -752,7 +782,7 @@ export function boardRtsPage(api) {
     // a match: its results, and the player's choice of what next; a skirmish: the level ends
     if (cfg0.match) { phase = 'results'; said = ''; drawPanel(); showResults(); return; }
     banner.style.display = 'block';
-    banner.textContent = won ? 'Victory\ntheir base has fallen' : draw ? 'Stalemate\nthe gold is gone and nobody stands' : 'Defeat\nyour base has fallen';
+    banner.textContent = won ? 'Victory\ntheir base has fallen' : draw ? `Stalemate\nthe ${word()} is gone and nobody stands` : 'Defeat\nyour base has fallen';
     api.push(won ? 'board-won' : draw ? 'board-draw' : 'board-lost');
   }
 
@@ -763,6 +793,14 @@ export function boardRtsPage(api) {
   const choice = { player: 'player', enemy: FROM.enemy ? 'enemy' : 'plain', level: 'normal', gold: RTK.MATCH.gold.indexOf(cfg0.gold) >= 0 ? cfg0.gold : 100, workers: RTK.MATCH.workers.indexOf(cfg0.workers) >= 0 ? cfg0.workers : 3, victory: cfg0.victory || 'base', fog: !!cfg0.fog, seed: 1 };
   if (!FROM.player) choice.player = 'plain';
   const ROWS = [['player', 'you', SIDE_KEYS], ['enemy', 'opponent', SIDE_KEYS], ['level', 'their level', RTK.MATCH.level], ['gold', 'purse', RTK.MATCH.gold], ['workers', 'workers', RTK.MATCH.workers], ['victory', 'victory', RTK.MATCH.victory], ['fog', 'fog', RTK.MATCH.fog]];
+  // (the economy's commanders, each side's own row: as minted unless chosen)
+  const CHOOSE = cfg0.economy && cfg0.economy.choose;
+  if (CHOOSE) {
+    const ids = Object.keys(CHOOSE);
+    choice.commander = (cfg0.commanders && cfg0.commanders.player && cfg0.commanders.player.id) || ids[0];
+    choice.theirs = (cfg0.commanders && cfg0.commanders.enemy && cfg0.commanders.enemy.id) || ids[ids.length - 1];
+    ROWS.splice(2, 0, ['commander', 'your commander', ids], ['theirs', 'theirs', ids]);
+  }
   const menu = cfg0.match ? api.panel('left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;padding:16px 20px;min-width:360px;display:none') : null;
   const btn = (label, on, go) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = `margin:2px 4px 2px 0;padding:3px 9px;font:inherit;cursor:pointer;border-radius:4px;border:1px solid ${on ? '#7dffb0' : '#556'};background:${on ? '#24543a' : '#1c2028'};color:#eef`; b.onclick = go; return b; };
   function showLobby() {
@@ -773,7 +811,7 @@ export function boardRtsPage(api) {
     for (const [k, label, opts] of ROWS) {
       const row = document.createElement('div'), l = document.createElement('span');
       l.textContent = label; l.style.cssText = 'display:inline-block;width:90px;opacity:0.8'; row.appendChild(l);
-      for (const o of opts) row.appendChild(btn(k === 'player' || k === 'enemy' ? nameOf(o) : k === 'fog' ? (o ? 'on' : 'off') : String(o), choice[k] === o, () => { choice[k] = o; showLobby(); }));
+      for (const o of opts) row.appendChild(btn(k === 'player' || k === 'enemy' ? nameOf(o) : k === 'fog' ? (o ? 'on' : 'off') : (k === 'commander' || k === 'theirs') ? CHOOSE[o].name : String(o), choice[k] === o, () => { choice[k] = o; showLobby(); }));
       menu.appendChild(row);
     }
     const go = btn('Start', true, () => start()); go.style.marginTop = '10px'; go.style.fontSize = '16px'; menu.appendChild(go);
@@ -783,6 +821,8 @@ export function boardRtsPage(api) {
     for (const k in geoms) delete geoms[k];
     for (const id in meshes) { root.remove(meshes[id]); delete meshes[id]; }
     for (const at in nodes) { root.remove(nodes[at]); delete nodes[at]; }
+    for (const at in exMeshes) { root.remove(exMeshes[at]); delete exMeshes[at]; }
+    selEx = null;
     for (const m of veils) if (m) root.remove(m);
     veils.length = 0;
     for (const id in ghosts) { root.remove(ghosts[id]); delete ghosts[id]; }
@@ -875,13 +915,14 @@ export function boardRtsPage(api) {
       if (fogged && !V.seen[i]) { const id = Object.keys(R.mem.player).find((k) => R.mem.player[k].at === i); return id ? `their ${BU('enemy', R.mem.player[id].kind).name.toLowerCase()} (last seen)` : V.explored[i] ? '' : 'unexplored'; }
       const b = R.buildings.find((x) => x.at === i), n = R.nodes.find((x) => x.at === i && x.left > 0);
       if (b) return `${b.side === 'player' ? 'your' : 'their'} ${BU(b.side, b.kind).name.toLowerCase()} (${Math.max(0, Math.round(b.hp))} / ${b.hpMax})`;
-      if (n) return `gold to mine: ${n.left}`;
+      if (n) return `${word()} to mine: ${n.left}`;
+      if (R.ex && R.ex.indexOf(i) >= 0) return 'an exchange: a unit of yours beside it to trade';
       return armed === 'build' ? (RTK.open(B, R, i) ? 'build here' : 'nothing can stand here') : '';
     },
     probe: {
       state: () => R, get selected() { return { units: sel.slice(), building: selB }; }, get result() { return result; },
       select(ids) { sel = ids.slice(); selB = null; drawPanel(); }, selectBuilding(id) { sel = []; selB = id; drawPanel(); },
-      selectAt, command, armedClick, deploy, upgradeSel, castSel,
+      selectAt, command, armedClick, get exchange() { return selEx; }, deploy, upgradeSel, castSel,
       marks(id) { const g = meshes[id]; if (!g) return null; const m = g.userData.marks || {}; return { marks: Object.keys(m).filter((k) => m[k].visible), visible: g.visible, flash: g.userData.flash > 0 }; }, arm(what, k) { armed = what; if (k != null) buildK = Math.max(0, raisable.indexOf(k)); }, trainAt, researchNext, boxSelect,
       looks() { const out = {}; for (const id in meshes) { let n = 0; meshes[id].traverse((o) => { if (o.isMesh && o.geometry && o.geometry.attributes.color) n++; }); out[id] = n; } return out; },
       order(o) { act({ k: 'order', ids: sel, o }); }, run(dt) { advance(dt); sync(); },

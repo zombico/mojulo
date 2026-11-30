@@ -310,6 +310,36 @@ describe('the board on the World page', () => {
     await p2.close();
   }, 180000);
 
+  it('plays the economy: ore in the purse, the batteries\' charge, the commander\'s powers on the card and an exchange on the field', async () => {
+    if (!browser) return;
+    const { payload } = await resolveWorldScene({ ref: 'econ', title: null, manifest: { kind: 'board', board: { seed: 'econ', relief: 0.1, cols: 11, rows: 14 },
+      rts: { gold: 300, ai: { wave: 30 }, economy: { exchanges: 1 }, commander: { player: 'mars', enemy: 'earth' } }, ui: {}, game: { levelRef: 'econ', mechanics: [{ kind: 'board' }] } } });
+    const page = await browser.newPage();
+    await page.setContent(emitThreeWorld({ ...payload, inline: true, hud: false }), { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__mojBoard && window.__mojBoard.rts, { timeout: 20000 });
+    const out = await page.evaluate(() => {
+      const p = window.__mojBoard.rts, S = p.state(), home = S.buildings.find((b) => b.side === 'player').at, cols = 11;
+      // a battery depot raised by the first worker, then time for it to stand and fill
+      p.select([S.units.find((u) => u.side === 'player').id]);
+      let built = null;
+      for (const at of [home + 2, home - 2, home + 2 * cols, home + 2 * cols + 2]) { p.arm('build', 'battery'); if (p.armedClick(at) === 'built') { built = at; break; } }
+      for (let k = 0; k < 200; k++) p.run(0.4);
+      const charged = p.state().charge.player, card = p.card().filter((c) => /^power/.test(c.a)).map((c) => [c.label, c.why]);
+      // the meteor on the enemy's base: charge paid, and its crater left
+      const n = p.state().nodes.length;
+      p.select([]); p.arm('power:meteor'); const fired = p.armedClick(S.buildings.find((b) => b.side === 'enemy').at);
+      for (let k = 0; k < 12; k++) p.run(0.4);
+      p.selectAt(S.ex[0]);
+      return { built: built !== null, charged, card, fired, paid: p.state().charge.player < charged, crater: p.state().nodes.length - n, exchange: p.exchange === S.ex[0], goods: p.card().filter((c) => /^train/.test(c.a)).length,
+        purse: window.__mojBoardUi ? window.__mojBoardUi.state.t.rts : null };
+    });
+    expect(out.built).toBe(true);
+    expect(out.charged).toBeGreaterThan(60);
+    expect(out.card.map((c) => c[0])).toEqual(['Meteor 60', 'Rally 35', 'Entrench 50']);
+    expect([out.fired, out.paid, out.crater, out.exchange, out.goods]).toEqual(['power', true, 1, true, 4]);
+    await page.close();
+  }, 120000);
+
   it('plays a skirmish: units boxed and ordered by the mouse, workers mining, a barracks trained from, the enemy base taken', async () => {
     if (!browser) return;
     const { payload } = await resolveWorldScene({ ref: 'rts', title: null, manifest: { kind: 'board', board: { seed: 'rts', relief: 0.1, cols: 9, rows: 12 },

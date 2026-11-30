@@ -28,7 +28,7 @@
  *     (two at least), so a later epoch's skirmish meets harder foes
  *   rtsLevelOrder(G, stage, { ref, title?, quick }) → { tool: 'create_sketch', args: { title, manifest } }   a quick
  *     skirmish (goal conquer): the stage laid as ever, a skirmish over its spots (board-rts.js; the player's base its
- *     near side, the enemy's its far), the level ending on the board
+ *     near side, the enemy's its far), the level ending on the board; its economy and commanders where the quick says
  *   tdLevelOrder(G, stage, { ref, title?, quick }) → { tool: 'create_sketch', args: { title, manifest } }   a quick
  *     defence on a board (quick.board): the stage laid as ever, a tower defence over its spots (board-td.js; the
  *     spawns its far row, the base its near), its waves and lives the quick's; the level ends on the board
@@ -84,7 +84,10 @@ function rtsSide(G, W, v, at) {
 export function rtsLevelOrder(G, stage, { ref, title, quick: Q, world: W } = {}) {
   const name = title ?? `${G.name ?? G.id} · ${stage.level} · ${stage.node}`, own = Q.board === undefined || Q.board === true ? {} : Q.board;
   const sides = Q.sides ? Object.fromEntries(Q.sides.map((v, i) => [i ? 'enemy' : 'player', rtsSide(G, W, v, i)])) : null;
-  const rts = { ...(own.gold !== undefined ? { gold: own.gold } : {}), ...(sides ? { sides } : {}), ...(Q.doctrine ? { doctrine: { player: Q.doctrine } } : {}), ...(Q.match ? { match: true } : {}) };
+  const rts = { ...(own.gold !== undefined ? { gold: own.gold } : {}), ...(sides ? { sides } : {}), ...(Q.doctrine ? { doctrine: { player: Q.doctrine } } : {}), ...(Q.match ? { match: true } : {}),
+    // the economy (a commander brings it): one resource, battery depots and their charge, exchanges
+    ...(Q.economy || Q.commander ? { economy: Q.economy && Q.economy !== true ? { ...Q.economy } : true } : {}),
+    ...(Q.commander ? { commander: typeof Q.commander === 'string' ? { player: Q.commander } : { ...Q.commander } } : {}) };
   const board = { ...(own.cols !== undefined ? { cols: own.cols } : {}), ...(own.rows !== undefined ? { rows: own.rows } : {}), rts };
   return { tool: 'create_sketch', args: { title: name, manifest: { ...stage.manifest, title: name, board, game: { levelRef: ref, mechanics: [{ kind: 'board' }] } } } };
 }

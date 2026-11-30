@@ -556,6 +556,12 @@ describe('design_game quick', () => {
     const M = (await resolveWorldScene(SketchRepository.getByRef('rtm-level-run-0'))).payload.board.rts;
     expect([M.match.expansions >= 0, M.fog, M.victory]).toEqual([true, true, 'melee']);
     await expect(designGameHandler({ quick: { goal: 'reach', match: true, world: { id: 'field4' } }, ref: 'rty' })).rejects.toThrow(/match belongs to the conquer goal/);
+    // chess mode: the economy (ore, battery depots and their charge, an exchange) and a commander a side, read on the board
+    await designGameHandler({ quick: { goal: 'conquer', match: true, economy: { exchanges: 1 }, commander: { player: 'mars', enemy: 'venus' }, world: { id: 'field5', style: { kit: 'trail-valley' } } }, ref: 'rte' });
+    expect(stored('rte-level-run-0').board).toEqual({ rts: { match: true, economy: { exchanges: 1 }, commander: { player: 'mars', enemy: 'venus' } } });
+    const E = (await resolveWorldScene(SketchRepository.getByRef('rte-level-run-0'))).payload.board.rts;
+    expect([E.economy.word, E.exchanges.length, E.commanders.player.id, E.commanders.enemy.id]).toEqual(['ore', 1, 'mars', 'venus']);
+    await expect(designGameHandler({ quick: { goal: 'conquer', commander: 'pluto', world: { id: 'field6' } }, ref: 'rtp' })).rejects.toThrow(/commander is one of earth, venus, mars/);
   }, 240_000);
 
   it('conquer between two civilizations: the world\'s own by its id, another in words, each fielding what its technology crafts', async () => {

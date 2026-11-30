@@ -1169,7 +1169,9 @@ pages are, so a board without `ui` carries none of it.
   commands with their keys and reasons, the lobby's rows, the results): `resource-bar`, the selection with its tiles,
   the command card as `slot`s, and two screens, `skirmish-lobby` and `skirmish-results`, that follow the match's
   phase. Its orders stay on its own keys and the pointer, so the board scheme is not connected for it; rebinding its
-  keys is not offered under the UI yet.
+  keys is not offered under the UI yet. With its economy (`rts.economy`), the purse names its one resource
+  by its word and carries the batteries' `charge`; the commander's powers are commands on the card whatever is
+  selected, and an exchange selected offers its goods there, so neither needs an idiom of its own.
 
 ### The holo arena
 

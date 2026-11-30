@@ -74,6 +74,8 @@ export function buildBoardRts() {
     ability2: ['unit', 'KeyV', 'second ability'], unload: ['unit', 'KeyU', 'unload'], deploy: ['unit', 'KeyD', 'deploy'],
     build: ['unit', 'KeyB', 'build'], gather: ['unit', 'KeyG', 'gather'], repair: ['unit', 'KeyR', 'repair'],
     idleRule: ['unit', 'KeyI', 'idle rule'], autocast: ['unit', 'KeyC', 'auto-cast'],
+    // (a commander's powers, where the side has one: rts.commander)
+    power1: ['global', 'KeyJ', 'first power'], power2: ['global', 'KeyK', 'second power'], power3: ['global', 'KeyN', 'third power'],
     train1: ['building', 'KeyQ', 'train the first'], train2: ['building', 'KeyW', 'train the second'], train3: ['building', 'KeyE', 'train the third'],
     train4: ['building', 'KeyR', 'train the fourth'], research: ['building', 'KeyT', 'research'], upgrade: ['building', 'KeyG', 'upgrade'],
     repeat: ['building', 'KeyY', 'repeat'], rally: ['building', 'KeyL', 'rally'],
@@ -86,7 +88,32 @@ export function buildBoardRts() {
   // a side's roster: its units and buildings by id, which is its worker, its base, its starting army (in turn) and
   // what its mind builds (in order); a side with none plays the tables above
   const PLAIN = { units: UNITS, buildings: BUILDINGS, worker: 'worker', base: 'base', army: ['soldier', 'archer'], builds: ['barracks'] };
-  const roster = (cfg, side) => (cfg.sides && cfg.sides[side]) || PLAIN;
+  // ── the economy (cfg.economy): one mined resource under its own word, battery depots that hold the unit cap and
+  // feed the side's CHARGE (made by what stands, never mined), a commander's powers bought with it, third-party
+  // exchanges no one can strike where a side buys with its purse. A side with no roster of its own plays ECON there:
+  // the plain tables with a supply cost on each unit, the base smelting and holding ten, a Smelter (an expansion's
+  // and a forward drop-off) and a Battery depot
+  const ECON = { units: { worker: Object.assign({}, UNITS.worker, { supply: 1 }), soldier: Object.assign({}, UNITS.soldier, { supply: 2 }), archer: Object.assign({}, UNITS.archer, { supply: 2 }) },
+    buildings: { base: Object.assign({}, BUILDINGS.base, { supplies: 10 }), barracks: BUILDINGS.barracks,
+      smelter: { name: 'Smelter', role: 'hall', hp: 500, cost: 150, time: 30, depot: true },
+      battery: { name: 'Battery depot', role: 'supply', hp: 300, cost: 100, time: 15, supplies: 8, charges: 1 } },
+    worker: 'worker', base: 'base', army: ['soldier', 'archer'], builds: ['barracks'] };
+  // the charge a side holds at most, how near a unit stands to an exchange to trade there, what exchanges sell
+  const CHARGE = 100, EX_REACH = 2.5;
+  const STOCK = {
+    cells: { name: 'Battery cells', cost: 100, cooldown: 30, gives: { charge: 40 }, read: '40 charge' },
+    survey: { name: 'Survey', cost: 75, cooldown: 45, gives: { reveal: { r: 5, time: 20 } }, read: 'the foe\'s base seen for 20 s' },
+    mercs: { name: 'Mercenaries', cost: 200, cooldown: 60, gives: { drop: 3 }, read: 'three of your army, hired on the spot' },
+    stims: { name: 'Stim shipment', cost: 150, cooldown: 60, gives: { status: 'stim', time: 8 }, read: 'every fighter faster for 8 s' },
+  };
+  // what a commander's power does (cfg.commanders[side].powers: { <id>: { name, kind, cost, cooldown, ... } }):
+  //   strike { r, dmg, delay? }   a blow on every foe within r of the spot (a building too), after its delay
+  //   meteor { r, dmg, ore, delay? }   a strike that leaves a crater patch: a node of `ore` on the spot or beside it
+  //   status { r, status, time, who: 'own' | 'foe', shield? }   a status on each of who within r
+  //   reveal { r, time }   the ground within r seen for its time (through the fog)
+  //   drop { n }   n of the side's army set down round the spot (where the side sees, in the fog)
+  const POWER_KINDS = ['strike', 'meteor', 'status', 'reveal', 'drop'];
+  const roster = (cfg, side) => (cfg.sides && cfg.sides[side]) || (cfg.economy ? ECON : PLAIN);
   const UN = (cfg, side, kind) => roster(cfg, side).units[kind];
   const BU = (cfg, side, kind) => roster(cfg, side).buildings[kind];
   const isWorker = (cfg, u) => UN(cfg, u.side, u.kind).role === 'worker';
@@ -135,6 +162,7 @@ export function buildBoardRts() {
     };
     for (const u of R.units) if (!u.inside && u.hp > 0) { const U = UN(cfg, u.side, u.kind); mark(u.side, [u.x, u.y], (U.sight || SIGHT) + (U.fly ? 1 : 0)); }
     for (const b of R.buildings) if (b.hp > 0) { const K = BU(cfg, b.side, b.kind); mark(b.side, mid(B, b.at), b.raising > 0 ? 2 : K.sight || (isDepot(K) ? 5 : 4)); }
+    if (R.rev) for (const x of R.rev) mark(x.side, mid(B, x.at), x.r);
     VC = { R, t: R.t, v };
     return v;
   }
@@ -199,7 +227,9 @@ export function buildBoardRts() {
   const costOf = (cfg, side, K) => Math.round(K.cost * (K.atk && doc(cfg, side).defence ? doc(cfg, side).defence : 1));
   // the purse: gold, and a second resource (ore: what a roster names its own, `res2`) where its things cost it too
   const res2Name = (cfg, side) => (roster(cfg, side).res2 || 'ore').toLowerCase();
-  const price = (cfg, side, gold, ore) => gold + ' gold' + (ore ? ' and ' + ore + ' ' + res2Name(cfg, side) : '');
+  // (the first resource's word: the economy's, else gold)
+  const resName = (cfg) => (cfg.economy && cfg.economy.word) || 'gold';
+  const price = (cfg, side, gold, ore) => gold + ' ' + resName(cfg) + (ore ? ' and ' + ore + ' ' + res2Name(cfg, side) : '');
   const can2 = (R, side, gold, ore) => R.gold[side] >= gold && ((R.ore && R.ore[side]) || 0) >= (ore || 0);
   const pay = (R, side, gold, ore) => { R.gold[side] -= gold; if (ore) R.ore = Object.assign({}, R.ore, { [side]: R.ore[side] - ore }); };
   // supply: what a side's units take of what its buildings hold (a roster without supply has no cap)
@@ -234,7 +264,7 @@ export function buildBoardRts() {
   const mid = (B, i) => [colOf(B, i) + 0.5, rowOf(B, i) + 0.5];
   const spotAt = (B, x, y) => Math.min(B.rows - 1, Math.max(0, Math.floor(y))) * B.cols + Math.min(B.cols - 1, Math.max(0, Math.floor(x)));
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const taken = (R, i) => R.buildings.some((b) => b.at === i) || R.nodes.some((n) => n.at === i);
+  const taken = (R, i) => R.buildings.some((b) => b.at === i) || R.nodes.some((n) => n.at === i) || (!!R.ex && R.ex.indexOf(i) >= 0);
   function open(B, R, i) { const s = B.spots[i]; return !!s && s.walk && !taken(R, i); }
   function steps(B, cfg, i) {
     const c = colOf(B, i), r = rowOf(B, i), s = B.spots[i], out = [];
@@ -303,6 +333,7 @@ export function buildBoardRts() {
     // the enemy's start may be its own (cfg.enemy: a handicap either way)
     const of = (side, k) => (side === 'enemy' && cfg.enemy && cfg.enemy[k] != null ? cfg.enemy[k] : cfg[k]);
     const R = { t: 0, acc: 0, gold: { player: cfg.gold, enemy: of('enemy', 'gold') }, units: [], buildings: [], nodes: cfg.nodes.map((n) => Object.assign({ at: n.at, left: n.amount }, n.res ? { res: n.res } : {})), n: 0, mindT: 0, wave: { player: aiOf(cfg, 'player').wave, enemy: aiOf(cfg, 'enemy').wave }, over: null, known: { player: {}, enemy: {} }, ore: { player: cfg.ore || 0, enemy: of('enemy', 'ore') || 0 } };
+    if (cfg.economy && cfg.exchanges && cfg.exchanges.length) R.ex = cfg.exchanges.slice();
     for (const side of ['player', 'enemy']) {
       const base = roster(cfg, side).base, hp = bhp(cfg, side, BU(cfg, side, base));
       R.buildings.push({ id: 'b' + (++R.n), side, kind: base, at: cfg.bases[side], hp, hpMax: hp, raising: 0, queue: [], rally: null });
@@ -315,6 +346,7 @@ export function buildBoardRts() {
     }
     if (path(B, cfg, R, cfg.bases.player, cfg.bases.enemy) === null) throw new Error('rts: the bases have no way to each other');
     R.stats = { player: tally(cfg, R, 'player'), enemy: tally(cfg, R, 'enemy') };
+    if (cfg.economy) { R.charge = { player: 0, enemy: 0 }; R.pc = { player: {}, enemy: {} }; R.pend = []; R.rev = []; }
     if (cfg.fog) { R.exp = { player: B.spots.map(() => 0), enemy: B.spots.map(() => 0) }; R.mem = { player: {}, enemy: {} }; remember(B, cfg, R); }
     return R;
   }
@@ -428,6 +460,82 @@ export function buildBoardRts() {
     u.cool = Object.assign({}, u.cool, { [id]: A.cooldown || 10 });
     return true;
   }
+  // ── a commander's powers and the exchanges (cfg.economy) ─────────────────────────────────────────────────────────
+  const foeOf = (side) => (side === 'player' ? 'enemy' : 'player');
+  const powerOf = (cfg, side, id) => { const C = cfg.commanders && cfg.commanders[side]; return (C && C.powers && C.powers[id]) || null; };
+  // why a side may not use a power now ('' when it may)
+  function powerWhy(B, cfg, R, side, id, at) {
+    const C = cfg.commanders && cfg.commanders[side], P = powerOf(cfg, side, id);
+    if (!cfg.economy || !C) return 'this side has no commander';
+    if (!P) return C.name + ' has no power called ' + id;
+    const cool = R.pc[side][id] || 0;
+    if (cool > 1e-9) return P.name + ' is ready in ' + Math.ceil(cool - 1e-9) + ' s';
+    if (R.charge[side] < P.cost - 1e-9) return P.name + ' takes ' + P.cost + ' charge, ' + Math.floor(R.charge[side] + 1e-9) + ' in the batteries';
+    if (!(at >= 0 && B.spots[at])) return P.name + ' needs a spot on the board';
+    if (P.kind === 'drop' && cfg.fog && !sight(B, cfg, R)[side][at]) return 'a drop goes where you can see';
+    return '';
+  }
+  // a power used: its charge paid and its cooldown begun now, what it does landing after its delay (in tick)
+  function power(B, cfg, R0, side, id, at) {
+    const why = powerWhy(B, cfg, R0, side, id, at);
+    if (why) throw new Error('rts: ' + why);
+    const P = powerOf(cfg, side, id), R = Object.assign({}, R0);
+    R.charge = Object.assign({}, R0.charge, { [side]: R0.charge[side] - P.cost });
+    R.pc = Object.assign({}, R0.pc, { [side]: Object.assign({}, R0.pc[side], { [id]: P.cooldown || 0 }) });
+    R.pend = R0.pend.concat([{ side, id, at, left: P.delay || 0 }]);
+    return R;
+  }
+  // what a power or an exchange's goods do where they land (R a step's own copy: changed in place)
+  function land(B, cfg, R, side, P, at, events) {
+    const p = mid(B, at), foe = foeOf(side);
+    if (P.kind === 'strike' || P.kind === 'meteor') {
+      for (const x of R.units) if (x.side === foe && !x.inside && x.hp > 0 && dist([x.x, x.y], p) <= P.r + 1e-9) { let k = P.dmg * (ST(cfg, x).ward || 1); if (x.shield > 0) { const take = Math.min(x.shield, k); x.shield -= take; k -= take; } x.hp -= k; }
+      for (const b of R.buildings) if (b.side === foe && b.hp > 0 && dist(mid(B, b.at), p) <= P.r + 0.5 + 1e-9) b.hp -= P.dmg;
+      if (P.kind === 'meteor') {
+        // the crater patch: on the spot if it is open ground nobody stands on, else the nearest such beside it
+        const free = (i) => open(B, R, i) && !R.units.some((u) => u.at === i);
+        const i = free(at) ? at : around(B, cfg, R, at, 2).filter(free)[0];
+        if (i !== undefined) { R.nodes = R.nodes.concat([{ at: i, left: P.ore || 300 }]); events.push({ kind: 'crater', at: i }); }
+      }
+    } else if (P.kind === 'status') {
+      const who = P.who === 'foe' ? foe : side;
+      for (const u of R.units) if (u.side === who && !u.inside && u.hp > 0 && (P.r == null || dist([u.x, u.y], p) <= P.r + 1e-9) && (P.who === 'foe' || !isWorker(cfg, u))) {
+        addStatus(u, P.status, P.time);
+        if (P.status === 'shield') u.shield = P.shield || 40;
+      }
+    } else if (P.kind === 'reveal') R.rev = R.rev.concat([{ side, at, r: P.r, left: P.time }]);
+    else if (P.kind === 'drop') {
+      const S = roster(cfg, side), spots = around(B, cfg, R, at, 3);
+      for (let i = 0; i < P.n && i < spots.length; i++) { const u = unit(R, side, S.army[i % S.army.length], spots[i], B, cfg); events.push({ kind: 'trained', id: u.id }); }
+    }
+  }
+  // an exchange a side trades at: one of its units within reach of it
+  const atExchange = (B, R, side, at) => R.units.some((u) => u.side === side && !u.inside && u.hp > 0 && dist([u.x, u.y], mid(B, at)) <= EX_REACH + 1e-9);
+  function buyWhy(B, cfg, R, side, at, item) {
+    const X = STOCK[item];
+    if (!R.ex || R.ex.indexOf(at) < 0) return 'there is no exchange there';
+    if (!X) return 'the exchange sells ' + Object.keys(STOCK).join(', ');
+    const cool = (R.xc && R.xc[side] && R.xc[side][item]) || 0;
+    if (cool > 1e-9) return X.name + ' is back in stock in ' + Math.ceil(cool - 1e-9) + ' s';
+    if (!atExchange(B, R, side, at)) return 'a unit of yours must stand at the exchange';
+    if (R.gold[side] < X.cost) return X.cost + ' ' + resName(cfg) + ' for ' + X.name + ', ' + R.gold[side] + ' in the purse';
+    return '';
+  }
+  // goods bought: paid now and landed now (cells into the batteries, a survey over the foe's base, mercenaries at the
+  // exchange, stims on every fighter)
+  function buy(B, cfg, R0, side, at, item) {
+    const why = buyWhy(B, cfg, R0, side, at, item);
+    if (why) throw new Error('rts: ' + why);
+    const X = STOCK[item], g = X.gives, R = copy(R0), events = [];
+    R.gold[side] -= X.cost;
+    R.xc = Object.assign({}, R0.xc, { [side]: Object.assign({}, R0.xc && R0.xc[side], { [item]: X.cooldown }) });
+    if (g.charge) R.charge = Object.assign({}, R.charge, { [side]: Math.min(capOf(cfg), R.charge[side] + g.charge) });
+    if (g.reveal) land(B, cfg, R, side, { kind: 'reveal', r: g.reveal.r, time: g.reveal.time }, cfg.bases[foeOf(side)], events);
+    if (g.drop) land(B, cfg, R, side, { kind: 'drop', n: g.drop }, at, events);
+    if (g.status) land(B, cfg, R, side, { kind: 'status', status: g.status, time: g.time, who: 'own' }, at, events);
+    return R;
+  }
+  const capOf = (cfg) => (cfg.economy && cfg.economy.cap) || CHARGE;
   // a building upgraded in place into another (its `upgrades`: { to, cost, time }): paid now, the other when done
   function upgrade(B, cfg, R0, bid) {
     const b = R0.buildings.find((x) => x.id === bid);
@@ -572,13 +680,21 @@ export function buildBoardRts() {
     const v = c.victory || cfg.victory || 'base';
     if (v === 'base') delete out.victory; else out.victory = v;
     if (c.fog != null) { if (c.fog) out.fog = true; else delete out.fog; }
+    // the economy's commanders, chosen in the lobby from what it offers (cfg.economy.choose)
+    const ch = cfg.economy && cfg.economy.choose;
+    for (const [k, side] of [['commander', 'player'], ['theirs', 'enemy']]) {
+      if (c[k] == null) continue;
+      if (!ch || !ch[c[k]]) throw new Error('rts: ' + k + ' is one of ' + (ch ? Object.keys(ch).join(', ') : 'nothing: the match has no commanders'));
+      out.commanders = Object.assign({}, out.commanders, { [side]: Object.assign({ id: c[k] }, ch[c[k]]) });
+    }
     return out;
   }
 
   // ── every action of a hand, one way in: what the page does, what a replay does again ─────────────────────────────
   // a: { k: 'order', ids, o } | { k: 'train', id, kind } | { k: 'build', kind, at, ids?, side? } | { k: 'research', id, step }
   //    | { k: 'upgrade', id } | { k: 'rally', id, at } | { k: 'idle', kind, rule, side? } | { k: 'repeat', id, kind }
-  //    | { k: 'auto', kind, on, side? } | { k: 'surrender', side? }   (side: the player's unless said); each counts
+  //    | { k: 'auto', kind, on, side? } | { k: 'power', id, at, side? } | { k: 'buy', at, item, side? }
+  //    | { k: 'surrender', side? }   (side: the player's unless said); each counts
   //    once in the side's actions
   function act(B, cfg, R0, a) {
     const side = a.side || 'player';
@@ -595,6 +711,8 @@ export function buildBoardRts() {
     else if (a.k === 'idle') R = idle(B, cfg, R0, side, a.kind, a.rule);
     else if (a.k === 'repeat') R = repeat(B, cfg, R0, a.id, a.kind);
     else if (a.k === 'auto') R = auto(B, cfg, R0, side, a.kind, a.on);
+    else if (a.k === 'power') R = power(B, cfg, R0, side, a.id, a.at);
+    else if (a.k === 'buy') R = buy(B, cfg, R0, side, a.at, a.item);
     else throw new Error('rts: no action called ' + a.k);
     return Object.assign({}, R, { acts: Object.assign({}, R.acts, { [side]: ((R.acts && R.acts[side]) || 0) + 1 }) });
   }
@@ -732,11 +850,47 @@ export function buildBoardRts() {
       if (R.gold[side] - keep >= T.cost && ((R.ore && R.ore[side]) || 0) >= (T.cost2 || 0)) { if (go()) { R = train(B, cfg, R, b.id, kind); did(); } }
       else if (top >= 2 && earns) keep += UN(cfg, side, kind).cost;
     }
+    // the economy: its commander's powers, each once ready and paid for where it is worth it (a blow or a hex where three
+    // foes or more stand within its reach, a boon where three of its fighters are fighting, a reveal on where its waves
+    // go, a drop where its base is pressed); a trader posted at an exchange, and goods bought there from what is spare
+    if (cfg.economy) {
+      const C = cfg.commanders && cfg.commanders[side], seen = view(B, cfg, R, side);
+      const crowd = (list, r) => {
+        let best = null;
+        for (const u of list) { const n = list.filter((v) => dist([u.x, u.y], [v.x, v.y]) <= r + 1e-9).length; if (!best || n > best.n || (n === best.n && u.id < best.id)) best = { n, at: spotAt(B, u.x, u.y) }; }
+        return best;
+      };
+      if (C) for (const id of Object.keys(C.powers)) {
+        if (!go()) break;
+        const P = C.powers[id], foes = seen.units.filter((u) => u.side === foe && !u.inside);
+        let at = null;
+        if (P.kind === 'strike' || P.kind === 'meteor' || (P.kind === 'status' && P.who === 'foe')) { const c = crowd(foes, P.r); if (c && c.n >= 3) at = c.at; }
+        else if (P.kind === 'status') { const c = crowd(R.units.filter((u) => u.side === side && !u.inside && !isWorker(cfg, u) && nearestFoe(B, cfg, R, u, SIGHT, ST(cfg, u).range)), P.r == null ? 99 : P.r); if (c && c.n >= 3) at = c.at; }
+        else if (P.kind === 'reveal') at = cfg.fog && sent ? aim(B, cfg, R, side) : null;
+        else if (P.kind === 'drop') at = foes.some((u) => dist([u.x, u.y], mid(B, base.at)) <= 6) ? base.at : null;
+        if (at !== null && at !== undefined && !powerWhy(B, cfg, R, side, id, at)) { R = power(B, cfg, R, side, id, at); did(); }
+      }
+      if (R.ex && sent) {
+        const post = R.ex.find((at) => atExchange(B, R, side, at));
+        if (post !== undefined) {
+          for (const item of Object.keys(STOCK)) {
+            if (!go()) break;
+            if ((item === 'cells' && (!C || R.charge[side] > capOf(cfg) - STOCK.cells.gives.charge)) || (item === 'survey' && !cfg.fog)) continue;
+            if (R.gold[side] - keep >= STOCK[item].cost + 50 && !buyWhy(B, cfg, R, side, post, item)) { R = buy(B, cfg, R, side, post, item); did(); break; }
+          }
+        } else if (go()) {
+          const ex = R.ex.slice().sort((a, b) => dist(mid(B, a), mid(B, base.at)) - dist(mid(B, b), mid(B, base.at)) || a - b)[0];
+          const u = mine().filter((x) => !isWorker(cfg, x) && x.order.kind === 'stop' && !x.inside).sort((a, b) => dist([a.x, a.y], mid(B, ex)) - dist([b.x, b.y], mid(B, ex)) || (a.id < b.id ? -1 : 1))[0];
+          const to = u && around(B, cfg, R, ex, 1)[0];
+          if (u && to !== undefined) { R = order(B, cfg, R, [u.id], { kind: 'move', to }); R.units.find((x) => x.id === u.id).post = true; did(); }
+        }
+      }
+    }
     // a wave: every idle fighter, attack-moving on the other base once there are enough of them
     // (once nothing more is coming, whatever it has goes, its workers too)
     // (a board with no nodes at all has no economy to run out of: nothing is ever spent there)
     const spent = R.nodes.length > 0 && stuck(cfg, R, side);
-    const ready = mine().filter((u) => (spent || !isWorker(cfg, u)) && u.order.kind === 'stop');
+    const ready = mine().filter((u) => (spent || !isWorker(cfg, u)) && u.order.kind === 'stop' && !u.post);
     const target = aim(B, cfg, R, side);
     if (go() && target !== null && ready.length && (ready.length >= R.wave[side] || spent)) {
       R = order(B, cfg, R, ready.map((u) => u.id), { kind: 'amove', to: target });
@@ -935,6 +1089,27 @@ export function buildBoardRts() {
       if (R.stats && Math.floor(R.t / 10 + 1e-9) >= R.stats.player.army.length) for (const side of ['player', 'enemy']) R.stats[side].army.push(worth(cfg, R, side));
       // the upgrades and auras on every unit, this step
       effects(B, cfg, R);
+      // the economy: each standing building that `charges` (a supply house: 1) fills its side's batteries; cooldowns and reveals run down;
+      // a power whose delay is up lands
+      if (cfg.economy) {
+        const ch = {}, cap = capOf(cfg), down = (m) => { const o = {}; for (const k in m) { const l = m[k] - STEP; if (l > 1e-9) o[k] = l; } return o; };
+        for (const side of ['player', 'enemy']) {
+          let per = 0;
+          // (a side's supply house is its battery depot: a unit a second unless its roster says otherwise)
+          for (const b of R.buildings) if (b.side === side && b.raising <= 0) { const K = BU(cfg, side, b.kind); per += K.charges != null ? K.charges : K.role === 'supply' ? 1 : 0; }
+          ch[side] = Math.min(cap, Math.round((R.charge[side] + per * STEP) * 1e6) / 1e6);
+        }
+        R.charge = ch;
+        R.pc = { player: down(R.pc.player), enemy: down(R.pc.enemy) };
+        if (R.xc) R.xc = { player: down(R.xc.player || {}), enemy: down(R.xc.enemy || {}) };
+        if (R.rev.length) R.rev = R.rev.map((x) => Object.assign({}, x, { left: x.left - STEP })).filter((x) => x.left > 1e-9);
+        if (R.pend.length) {
+          const due = [], wait = [];
+          for (const x of R.pend) { const l = x.left - STEP; if (l > 1e-9) wait.push(Object.assign({}, x, { left: l })); else due.push(x); }
+          R.pend = wait;
+          for (const x of due) { const P = powerOf(cfg, x.side, x.id); land(B, cfg, R, x.side, P, x.at, events); events.push({ kind: 'power', side: x.side, id: x.id, at: x.at, r: P.r || 0 }); }
+        }
+      }
       if (cfg.fog) remember(B, cfg, R);
       // the enemy's mind, once a second
       R.mindT -= STEP;
@@ -1054,7 +1229,7 @@ export function buildBoardRts() {
     return { R, events };
   }
 
-  return { STEP, SIGHT, CARRY, REACH_UP, UNITS, BUILDINGS, AI, HOTKEYS, LEVELS, IDLE, PLAIN, STATUS, DOCTRINES, costOf, stepCost, supplyOf, res2Name, roster, tierOf, incomeOf, lockOf, statsOf: ST, hidden, classOf, start, order, train, build, research, upgrade, rally, idle, repeat, auto, act, view, setup, layFields, MATCH, apmOf, stepOf, replay, mind, tick, open, path, spotAt };
+  return { STEP, SIGHT, CARRY, REACH_UP, UNITS, BUILDINGS, AI, HOTKEYS, LEVELS, IDLE, PLAIN, ECON, STOCK, CHARGE, EX_REACH, POWER_KINDS, STATUS, DOCTRINES, powerWhy, buyWhy, resName, costOf, stepCost, supplyOf, res2Name, roster, tierOf, incomeOf, lockOf, statsOf: ST, hidden, classOf, start, order, train, build, research, upgrade, rally, idle, repeat, auto, act, view, setup, layFields, MATCH, apmOf, stepOf, replay, mind, tick, open, path, spotAt };
 }
 
 const _rts = buildBoardRts();
@@ -1084,9 +1259,38 @@ export const rtsStepOf = _rts.stepOf;
 export const rtsTick = _rts.tick;
 export const rtsPath = _rts.path;
 export const rtsOpen = _rts.open;
+export const RTS_ECON = _rts.ECON;
+export const RTS_STOCK = _rts.STOCK;
+export const RTS_POWER_KINDS = _rts.POWER_KINDS;
+export const rtsPowerWhy = _rts.powerWhy;
+export const rtsBuyWhy = _rts.buyWhy;
+
+const f = Object.freeze;
+/**
+ * The commanders of Sol: one a faction, told apart by what they spend their batteries' charge on (rts.commander). A
+ * power: { name, kind (RTS_POWER_KINDS), cost (charge), cooldown (s), ...its kind's }, `read` what it does in words.
+ */
+export const RTS_COMMANDERS = f({
+  earth: f({ name: 'Earth Sphere Command', read: 'fire support and intelligence: a strike from orbit, a drop of fresh troops, a scan', powers: f({
+    strike: f({ name: 'Orbital strike', kind: 'strike', cost: 60, cooldown: 45, r: 1.5, dmg: 60, delay: 2, read: 'after 2 s, 60 on every foe within 1.5' }),
+    airdrop: f({ name: 'Airdrop', kind: 'drop', cost: 50, cooldown: 60, n: 3, read: 'three of your army set down where you see' }),
+    scan: f({ name: 'Scan', kind: 'reveal', cost: 20, cooldown: 20, r: 4, time: 12, read: 'the ground within 4 seen for 12 s' }),
+  }) }),
+  venus: f({ name: 'Vulcan Command', read: 'the storm as a weapon: foes slowed and struck still, its own overcharged', powers: f({
+    storm: f({ name: 'Storm cell', kind: 'status', who: 'foe', status: 'slow', cost: 40, cooldown: 30, r: 2.5, time: 6, read: 'every foe within 2.5 slowed for 6 s' }),
+    lightning: f({ name: 'Lightning', kind: 'status', who: 'foe', status: 'stun', cost: 50, cooldown: 40, r: 1.5, time: 2, read: 'every foe within 1.5 struck still for 2 s' }),
+    overcharge: f({ name: 'Overcharge', kind: 'status', who: 'own', status: 'stim', cost: 40, cooldown: 40, r: 3, time: 8, read: 'your fighters within 3 faster for 8 s' }),
+  }) }),
+  mars: f({ name: 'Free Mars Command', read: 'the forges\' way: a meteor slammed in, its crater mined after; troops that dig in', powers: f({
+    meteor: f({ name: 'Meteor', kind: 'meteor', cost: 60, cooldown: 60, r: 1.5, dmg: 50, ore: 300, delay: 3, read: 'after 3 s, 50 on every foe within 1.5, and a crater of 300 ore' }),
+    rally: f({ name: 'Rally', kind: 'status', who: 'own', status: 'stim', cost: 35, cooldown: 35, r: 3, time: 6, read: 'your fighters within 3 faster for 6 s' }),
+    entrench: f({ name: 'Entrench', kind: 'status', who: 'own', status: 'shield', shield: 60, cost: 50, cooldown: 45, r: 3, time: 12, read: 'your fighters within 3 shielded 60 for 12 s' }),
+  }) }),
+});
 
 const NODE = 1500, NODE2 = 800;
-const RTS_KEYS = ['bases', 'nodes', 'nodes2', 'expansions', 'gold', 'ore', 'workers', 'army', 'enemy', 'ai', 'level', 'victory', 'fog', 'seed', 'match', 'keys', 'jump', 'doctrine'];
+const RTS_KEYS = ['bases', 'nodes', 'nodes2', 'expansions', 'gold', 'ore', 'workers', 'army', 'enemy', 'ai', 'level', 'victory', 'fog', 'seed', 'match', 'keys', 'jump', 'doctrine', 'economy', 'commander'];
+const ECONOMY_KEYS = ['word', 'cap', 'exchanges'];
 export const RTS_VICTORY = Object.freeze({ base: 'its base falls', melee: 'every building it has falls' });
 const rtsNo = (m) => { throw new Error(`board rts: ${m}`); };
 /**
@@ -1104,7 +1308,11 @@ const rtsNo = (m) => { throw new Error(`board rts: ${m}`); };
  *          buildings see, the ground it explored, the foe's buildings as it last saw them; its mind too), match?: true
  *          (a whole match on the page: a lobby first, then results, rematch and a new match; the fog, the melee rule
  *          and a field a side unless said), keys?: { <action>: '<KeyboardEvent.code>' } (RTS_HOTKEYS: the
- *          commander's keys, one action a key where it acts) }
+ *          commander's keys, one action a key where it acts), economy?: true | { word?, cap?, exchanges? } (one mined
+ *          resource under its word, 'ore' unless said; battery depots holding the unit cap and filling the side's
+ *          charge to its cap, 100 unless said; `exchanges`: 0 to 4, laid as far from one base as the other, or listed
+ *          spots: third-party traders no one strikes, RTS_STOCK), commander?: { player?, enemy? } (RTS_COMMANDERS: what
+ *          each side spends its charge on; the economy's) }
  *   near / far: the near (far) row's walkable spot nearest its middle, a row in from the edge; nodes 1500 each
  */
 export function readBoardRts(B, spec = {}) {
@@ -1225,6 +1433,40 @@ export function readBoardRts(B, spec = {}) {
       if (!RTS_DOCTRINES[id]) rtsNo(`doctrine.${side} '${id}' is not a doctrine (${Object.entries(RTS_DOCTRINES).map(([k, v]) => `${k}: ${v.read}`).join('; ')})`);
     }
     cfg.doctrine = { ...d };
+  }
+  // the economy: one resource, the batteries' charge, the exchanges; the commanders spending it
+  if (spec.economy !== undefined) {
+    const E = spec.economy === true ? {} : spec.economy;
+    if (!E || typeof E !== 'object' || Array.isArray(E)) rtsNo(`economy is true, or { ${ECONOMY_KEYS.join(', ')} } (every one optional)`);
+    for (const k of Object.keys(E)) if (!ECONOMY_KEYS.includes(k)) rtsNo(`economy.${k} is not part of it (${ECONOMY_KEYS.join(', ')})`);
+    if (E.word !== undefined && !(typeof E.word === 'string' && /^[a-z][a-z -]{1,15}$/.test(E.word))) rtsNo('economy.word is the resource\'s word, lower case (2 to 16 letters)');
+    cfg.economy = { word: E.word ?? 'ore', ...(E.cap !== undefined ? { cap: num(E.cap, 100, 20, 500, 'economy.cap') } : {}) };
+    // (a match offers every commander in its lobby)
+    if (spec.match) cfg.economy.choose = RTS_COMMANDERS;
+    const taken = new Set([player, enemy, ...cfg.nodes.map((n) => n.at), ...(cfg.fields ?? []).map((x) => x.at)]);
+    let ex = [];
+    if (Array.isArray(E.exchanges)) ex = E.exchanges.map((n, k) => { const i = parse(n, `economy.exchanges[${k}]`); if (taken.has(i)) rtsNo(`economy.exchanges[${k}] '${n}' is a base, a node or a field's`); return i; });
+    else {
+      // n of them, each fair (no more than a spot nearer one base than the other), the nearest the middle first, 3 apart
+      const n = num(E.exchanges, 0, 0, 4, 'economy.exchanges'), at = (i) => [(i % B.cols) + 0.5, Math.floor(i / B.cols) + 0.5];
+      const P = at(player), Q = at(enemy), M = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const fair = (i) => Math.abs(d(at(i), P) - d(at(i), Q)) <= 1 + 1e-9;
+      const free = B.spots.map((_, i) => i).filter((i) => walk(i) && !taken.has(i) && fair(i)).sort((a, b) => d(at(a), M) - d(at(b), M) || a - b);
+      for (const i of free) { if (ex.length >= n) break; if (ex.every((j) => d(at(i), at(j)) >= 3)) ex.push(i); }
+    }
+    if (new Set(ex).size !== ex.length) rtsNo('economy.exchanges are each their own spot');
+    if (ex.length) cfg.exchanges = ex;
+  }
+  if (spec.commander !== undefined) {
+    const c = spec.commander, names = Object.keys(RTS_COMMANDERS).join(', ');
+    if (!cfg.economy) rtsNo('commander spends the batteries\' charge: it needs economy');
+    if (!c || typeof c !== 'object' || Array.isArray(c)) rtsNo(`commander is { player?, enemy? }: each one of ${names}`);
+    cfg.commanders = {};
+    for (const [side, id] of Object.entries(c)) {
+      if (side !== 'player' && side !== 'enemy') rtsNo(`commander.${side}: the sides are player and enemy`);
+      if (!Object.prototype.hasOwnProperty.call(RTS_COMMANDERS, id)) rtsNo(`commander.${side} '${id}' is not a commander (${Object.entries(RTS_COMMANDERS).map(([k, v]) => `${k}: ${v.read}`).join('; ')})`);
+      cfg.commanders[side] = { id, ...RTS_COMMANDERS[id] };
+    }
   }
   rtsStart(B, cfg);   // bases the board parts are said here, before a page is made
   return cfg;

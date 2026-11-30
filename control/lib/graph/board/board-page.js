@@ -70,6 +70,8 @@ export function boardPage(D, K, CAM, MIND, RK, CARRY, FXB, TDK, TDP, RTK, RTP, U
   const LIFT = D.drape ? 0.1 : 0.04;
   const RING = [0, 1, 2, 5, 8, 7, 6, 3];   // a spot's edge, its points in order round it
   const inset = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + LIFT];
+  // (a skirmish shows it only while a building is being placed: the ground reads as ground, not a board)
+  let gridLines = null;
   {
     const seg = [];
     for (const P of pts) {
@@ -78,7 +80,9 @@ export function boardPage(D, K, CAM, MIND, RK, CARRY, FXB, TDK, TDP, RTK, RTP, U
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-    root.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false })));
+    gridLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false }));
+    gridLines.visible = !D.rts;
+    root.add(gridLines);
   }
   const LAYERS = { reach: 0x3d8bff, aim: 0xff4a3d, area: 0xffd23d, road: 0xd8c08a };
   // the lit spots, one mesh rebuilt when they change: each spot its 3 × 3 points, a little in from its edge
@@ -858,7 +862,7 @@ export function boardPage(D, K, CAM, MIND, RK, CARRY, FXB, TDK, TDP, RTK, RTP, U
 
   // ── a skirmish (board-rts.js, played by board-rts-page.js): the board hands it what it has made ─────────────────
   if (RTP && D.rts) {
-    rtsp = RTP({ THREE, scene, camera, renderer, D, B, root, tops, panel, banner, FX, RTK, spotAt, worldAt, push, focus: (p) => CAM.focusOn(C, p), ui: !!UIP });
+    rtsp = RTP({ THREE, scene, camera, renderer, D, B, root, tops, panel, banner, FX, RTK, spotAt, worldAt, push, focus: (p) => CAM.focusOn(C, p), ui: !!UIP, grid: (on) => { gridLines.visible = !!on; } });
     mode = 'rts';
     readout();
   }
