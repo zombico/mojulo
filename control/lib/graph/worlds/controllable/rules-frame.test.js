@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { composeLive } from './compose.js';
-import { frameEntity } from '../../assault-frame/pilot.js';
+import { frameEntity, PILOT_STEADY, FOE_CLIP } from '../../assault-frame/pilot.js';
+import { MTS } from '../../assault-frame/mts.js';
 import { assembleFrame } from '../../assault-frame/assemble.js';
 import { ACES } from '../../assault-frame/aces.js';
 
@@ -401,12 +402,95 @@ describe('the assault frame', () => {
     expect(F.boosting).toBe(false);
     const hp0 = F.body.hp; F.body.hp -= 100; run(st, {}, 1);
     expect(hp0 - F.body.hp).toBeCloseTo(100 * S.bonus, 0);
-    // (the reel runs out, and the bar comes back from nothing)
+    // (the reel runs out, and the frame stands with its bar full: built up again from the top)
     run(st, {}, Math.round(S.stagger / DT) + 2);
     expect(F.stagger).toBe(0);
-    expect(F.stab).toBeGreaterThan(0);
+    expect(F.poise).toBeGreaterThan(F.poiseMax * 0.99);
     expect(F.staggers).toBe(1);
   });
+
+  // NO CHAIN STAGGER (assault-frame/pilot.js PILOT_STEADY, FOE_CLIP; the mind's MIND_BURST): the pilot's bar the deeper,
+  // a foe's guns on short magazines fired in bursts, and a reel that ends with the bar full
+  it('the pilot\'s frame is the steadier; a foe\'s guns hold short magazines and reload, an ally\'s as built', () => {
+    const P = frameEntity(MTS.rhino.build, { id: 'p', at: [0, 0, 0], pilot: true }), F = frameEntity(MTS.rhino.build, { id: 'f', at: [0, 0, 0], mind: {} });
+    const W = frameEntity(MTS.rhino.build, { id: 'w', at: [0, 0, 0], mind: { ally: true } }), S = assembleFrame(MTS.rhino.build);
+    expect(P.body.poise).toBeCloseTo(F.body.poise * PILOT_STEADY, 1);
+    expect(P.body.poiseRegen).toBeCloseTo(F.body.poiseRegen * PILOT_STEADY, 1);
+    const g = F.rule.slots.armR, m = F.rule.slots.backR;
+    expect(g.fire).toBe('auto');
+    expect(g.mag).toBe(Math.round(g.rof * FOE_CLIP.auto));
+    expect(g.reload).toBe(S.weapons.armR.reload);
+    // (a gun with no reload of its own reloads for the floor; an ally's guns as built)
+    expect(S.weapons.backR.reload ?? 0).toBeLessThan(FOE_CLIP.reload);
+    expect(m.mag).toBe(FOE_CLIP.shots);
+    expect(m.reload).toBe(FOE_CLIP.reload);
+    expect(W.rule.slots.armR.mag).toBe(S.weapons.armR.mag);
+  });
+
+  it('a foe fires in bursts and runs its clip dry: its gatling is never a stream', () => {
+    const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, 0, 0], pilot: true }), frameEntity(MTS.rhino.build, { id: 'f', at: [120, 0, 0], team: 'foes', mind: { range: 120, aggression: 0.4, dodge: 0 } })], pilot: 'p' });
+    const F = st.byId.f, G = F.rule.slots.armR;
+    let shots = 0, gap = 0, longest = 0, reloaded = false;
+    for (let i = 0; i < Math.round(14 / DT); i++) {
+      st.byId.p.body.hp = st.byId.p.body.hpMax; st.byId.p.poise = st.byId.p.poiseMax;
+      const n0 = (G.st && G.st.shots) || 0;
+      run(st, {}, 1);
+      const n1 = (G.st && G.st.shots) || 0;
+      if (n1 > n0) { shots += n1 - n0; gap = 0; } else longest = Math.max(longest, (gap += DT));
+      if (G.st && G.st.rl > 0) reloaded = true;
+    }
+    expect(shots).toBeGreaterThan(G.mag);
+    expect(reloaded).toBe(true);
+    // (it lets go between its bursts: never more than its clip's seconds of fire without a break)
+    expect(longest).toBeGreaterThan(0.5);
+    expect(shots).toBeLessThan(14 * G.rof * 0.6);
+  });
+
+  it('a frame out of its reel stands with its bar full: the next round of the fire that broke it chips it, never breaks it', () => {
+    const st = world(), P = st.byId.p;
+    run(st, {}, 2);
+    P.stagger = 0.05; P.poise = 0;
+    run(st, {}, 6);
+    expect(P.stagger).toBe(0);
+    expect(P.poise).toBeGreaterThan(P.poiseMax * 0.99);
+  });
+
+  it('the bar builds under fire: it comes back only once the frame has gone its hold unhit', () => {
+    const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, 0, 0], pilot: true }), frameEntity('vanguard', { id: 'f', at: [300, 0, 0], team: 'foes', mind: {} })], pilot: 'p', ai: 'off' }), F = st.byId.f;
+    const S = assembleFrame('vanguard').stab;
+    run(st, {}, 2);
+    // (a hit: the bar taken down; it stays down through the hold, then comes back at its rate. The engine's own regen
+    // may take one frame's worth in the tick the hit lands, before the frame sees it: within a hundredth of a bar)
+    F.poise = S.max * 0.5;
+    run(st, {}, Math.round((S.hold * 0.8) / DT));
+    expect(Math.abs(F.poise - S.max * 0.5)).toBeLessThan(0.01);
+    run(st, {}, Math.round((S.hold * 0.4 + 0.5) / DT));
+    expect(F.poise).toBeGreaterThan(S.max * 0.5 + S.regen * 0.3);
+    // (hit again before its hold is out: the clock starts over)
+    F.poise = S.max * 0.4; run(st, {}, Math.round((S.hold * 0.6) / DT));
+    F.poise -= 0.01; run(st, {}, Math.round((S.hold * 0.6) / DT));
+    expect(Math.abs(F.poise - (S.max * 0.4 - 0.01))).toBeLessThan(0.02);
+  });
+
+  it('broken, a frame stands still for its reel: braked where it broke, its keys and its guns dead, its mind no dodge', () => {
+    const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, 0, 0], pilot: true }), frameEntity('vanguard', { id: 'f', at: [200, 0, 0], team: 'foes', mind: {} })], pilot: 'p' }), F = st.byId.f;
+    const S = assembleFrame('vanguard').stab;
+    expect(S.stagger).toBe(2);
+    run(st, {}, 30);
+    // (broken at a skate: its way checked to nothing within a third of a second, and held there)
+    F.v = [40, 25, 0]; F.stagger = S.stagger;
+    run(st, {}, 20);
+    const at = F.transform.pos.slice(), rounds = (st.projectiles || []).filter((q) => q.from === 'f' || q.owner === 'f').length;
+    expect(Math.hypot(F.v[0], F.v[1])).toBeLessThan(2.5);
+    run(st, {}, Math.round((S.stagger - 0.5) / DT));
+    expect(Math.hypot(F.transform.pos[0] - at[0], F.transform.pos[1] - at[1])).toBeLessThan(3);
+    expect((st.projectiles || []).filter((q) => q.from === 'f' || q.owner === 'f').length).toBe(rounds);
+    expect(F.moving).toBe(false);
+    // (the reel out: it takes its keys up again)
+    run(st, {}, 30);
+    expect(F.stagger).toBe(0);
+  });
+
 
   it('under a roof is stopped by the works\' walls, walks under a deck, and looks for its ground from a step, not the sky', () => {
     const wall = { min: [30, -50, -1], max: [40, 50, 60] }, deck = { min: [-200, -50, 14], max: [-20, 50, 16] };

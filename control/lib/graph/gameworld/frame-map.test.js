@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { frameMapData, frameMapSvg } from './frame-map.js';
-import { warlordsOfMarsStart } from './warlords-of-mars.js';
+import { warlordsOperationsStart } from './warlords-of-mars.js';
 import { readGameworld } from './world.js';
 import { MASSIF_FORMS } from '../assault-frame/field.js';
 
@@ -8,7 +8,7 @@ import { MASSIF_FORMS } from '../assault-frame/field.js';
 // beacons tell it. One case per concept: the map draws the operation where the level lays it (every group's members, each
 // reach task's beacon, the drop inside the field's square); a level on a massif field names its form and is drawn on its
 // own ground; a level that is not a frame's has no operation map.
-const W = () => ({ id: 'wom', name: 'Warlords of Mars', ...warlordsOfMarsStart({}).world });
+const W = () => ({ id: 'wom', name: 'Warlords of Mars', ...warlordsOperationsStart({}).world });
 
 describe('the operation map', () => {
   it('draws the operation where the level lays it: its groups, its beacons, the drop in the field\'s square', () => {

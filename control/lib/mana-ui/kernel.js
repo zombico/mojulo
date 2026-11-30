@@ -740,9 +740,16 @@ export function buildManaUi() {
             // (a display entering letter by letter: each letter its own span, numbered for its delay, the whole read aloud
             // as one word; absent, the words as they were)
             if (p.letters !== 'none' && p.role !== 'numeral' && String(p.value).length) {
-              const chars = Array.from(String(p.value));
-              return ['span', { class: cls, 'data-role': p.role, 'data-tone': tone, 'data-echo': p.role === 'display' ? p.value : null, 'data-letters': p.letters, 'aria-label': String(p.value) },
-                ...chars.map((ch, i) => ['span', { class: 'mana-letter', 'aria-hidden': 'true', style: `--n:${i}` }, ch])];
+              // (each word's letters held together, so a line breaks between words and never inside one; the spaces
+              // between them letters of their own, numbered in turn)
+              const chars = Array.from(String(p.value)), letter = (ch, i) => ['span', { class: 'mana-letter', 'aria-hidden': 'true', style: `--n:${i}` }, ch], kids = [];
+              for (let i = 0; i < chars.length;) {
+                if (chars[i] === ' ') { kids.push(letter(' ', i)); i++; continue; }
+                const w = [];
+                while (i < chars.length && chars[i] !== ' ') { w.push(letter(chars[i], i)); i++; }
+                kids.push(['span', { class: 'mana-word' }, ...w]);
+              }
+              return ['span', { class: cls, 'data-role': p.role, 'data-tone': tone, 'data-echo': p.role === 'display' ? p.value : null, 'data-letters': p.letters, 'aria-label': String(p.value) }, ...kids];
             }
             if (p.role !== 'numeral') return ['span', { class: cls, 'data-role': p.role, 'data-tone': tone, 'data-echo': p.role === 'display' ? p.value : null }, p.value];
             const c = changeOf(key, p.value);

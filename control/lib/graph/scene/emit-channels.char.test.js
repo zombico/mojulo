@@ -1,3 +1,30 @@
+// Re-pinned 2026-11-30 (a briefing's music): the briefing fixture, whose page asks the level's music for its piece as
+// its table comes up and gives it back at the launch (briefing-page.js __bfMusic). Checked: only it moved.
+// Re-pinned 2026-11-30 (a title's words kept whole): the fixtures that carry the mana-ui kernel (brawl, briefing, holo,
+// lesson, mission, seat-lobby), whose letters now hold each word together (kernel.js `.mana-word`). Checked: only those
+// fixtures moved; every other pin held.
+// Re-pinned 2026-11-30 (what is ground): every fixture that embeds the controllable runtime, whose ground grid now names
+// an instanced mesh a ray tests instance by instance (ground-grid.js, __mojCost.slow), and the crystal-light fixture,
+// whose pools and glows are no ground. Checked: only those fixtures moved; every other pin held.
+// Re-pinned 2026-11-30 (every frame's edge; a shot's far; a ship's roam): every fixture that embeds the controllable
+// runtime. Its input reads the blade's key (`slash`, index.js), the frame rule cuts with it (rules-frame.js edge), a
+// ship roams (frame-ship), and a shot stands off by its `far` and a corner high by an angle (rules-basic.js shot); the
+// edge's own channel (frame-edge.js) is emitted only where a figure carries an edge, which no fixture's does. Checked:
+// only the runtime files this change touches moved, and every other fixture's pin held.
+// Re-pinned 2026-11-30 (the land remembered): every fixture that embeds the controllable runtime. landT probes the
+// ground at a metre grid's points and keeps each answer for half a second of the world (core.js). Checked: the pins were
+// green on the commit before, and core.js is the one runtime file the change touches (form-land.js's still stones move
+// no fixture: a page that is not still emits as it did).
+// Re-pinned 2026-11-29 (a storey is not land): every fixture that embeds the controllable runtime. A surface over a line
+// is land only where nothing stands under the line at its own height (core.js landT). Checked: the pins were green on
+// the merged tree before it, and core.js is the one file the change touches.
+// Re-pinned 2026-11-29 (the land is cover): every fixture that embeds the controllable runtime. A round, a shot and a
+// sight line are cut by the world's ground (core.js landT, sightBlocked; combat-ranged.js cutT), in every world with a
+// ground hook. Checked: with core.js and combat-ranged.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-11-28 (an asset defended): every fixture that embeds the controllable runtime. A round or a blast of the
+// pilot's side passes through a ward (combat-ranged.js `body.ward`, an asset defended) and a mind can be sent at ids
+// (mind.js pickTarget's id policy), each taken only by a body or a rule that names it (no fixture's does). Checked: with
+// those two files as they were, every moved hash is back to its pin.
 // Re-pinned 2026-11-27 (1116-rc merged into the frame rail): the fixtures whose emission both lines moved (the
 // controllable runtime and the game channel): the eighteen this line re-pinned below, and the candidate's new seat-lobby
 // fixture, which embeds the controllable runtime this line changed. Each is the two lines' emissions together, each

@@ -11,6 +11,8 @@
 *     sfxLevel?:   0..1, the effects' level under the score (the cue engine's own master, where the scores have engines of
  *                  their own: a level with `combat`)
  *     boss?:       a third score (as `combat`), the piece a boss's room changes to once it has shut (a side map's)
+ *     pieces?:     { <name>: <inline recipe> | { beatsRef } }   the level's own pieces, played by name (`music:<name>`, or
+ *                  the page's window.__mojMusicTo.to): a frame level's briefing
  *     footsteps?:  true | { step?, jump?, land? (gesture lists) },
  *     wind?:       true | { level (dB), freq (Hz) },
  *     surfaces?:   [{ box: [x0, y0, z0, x1, y1, z1], step: <cue id>, land?: <cue id> }]   the ground under a step, by place
@@ -221,6 +223,17 @@ export function resolveWorldAudio(audioSpec, ctx = {}) {
       pieces[w] = resolveTrack({ score: { mood: w, ...(club ? { style: 'club' } : {}), ...(identity !== null ? { game: identity } : {}) } }, ctx, `music '${w}'`).recipe;
     }
     out.pieces = pieces;
+  }
+  // (a level's own pieces, written whole: `pieces: { <name>: <inline recipe> }`, a frame level's briefing, played by name
+  // as a mood's piece is; beside any its cues name)
+  if (audioSpec.pieces !== undefined) {
+    if (!audioSpec.pieces || typeof audioSpec.pieces !== 'object' || Array.isArray(audioSpec.pieces)) throw new Error('audio.pieces is { <name>: <a beats recipe> }: the pieces the level plays by name');
+    const own = {};
+    for (const [w, r] of Object.entries(audioSpec.pieces)) {
+      if (!/^[a-z][a-z0-9-]{0,31}$/.test(w) || w === 'stop' || w === 'place') throw new Error(`audio.pieces.${w}: a piece's name is a short lower-case word (not stop or place)`);
+      own[w] = resolveTrack(r, { ...ctx, game: identity }, `audio.pieces.${w}`).recipe;
+    }
+    out.pieces = { ...(out.pieces || {}), ...own };
   }
 
   // THE BEAT (audio.beat: { lead? }): the soundtrack's pulse said on the bus, `lead` (0.15 s) before each beat. A beat

@@ -911,6 +911,7 @@ export function lensCss(scope = '.mana-lens') {
 export function lettersCss(scope = '.mana-root') {
   const s = scope, L = `${s} [data-letters] .mana-letter`;
   return [
+    `${s} [data-letters] .mana-word{display:inline-block;white-space:nowrap}`,
     `${L}{display:inline-block;white-space:pre;animation-duration:calc(${v('dur')} * 3);animation-timing-function:${v('ease')};animation-fill-mode:both;animation-delay:calc(var(--n) * ${v('stagger')})}`,
     ...['rise', 'slam', 'wipe', 'track'].map((k) => `${s} [data-letters=${k}] .mana-letter{animation-name:mana-letter-${k}}`),
     `@keyframes mana-letter-rise{from{opacity:0;transform:translateY(calc(${v('travel')} * 3))}}`,

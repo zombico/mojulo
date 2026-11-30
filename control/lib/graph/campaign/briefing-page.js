@@ -118,9 +118,13 @@ document.head.appendChild(__bfCss);
 const BRIEF_CANVAS = __bfRoot.querySelector('canvas'), __bfMana = __bfRoot.querySelector('.bf-mana');
 // (the mission held behind the briefing on the pause sidecar the shell's pause uses, until Launch)
 const __bfHold = (on) => { window.__mojMenuOpen = on; try { window.postMessage({ moj: ${json(MSG_PAUSE)}, on }, '*'); } catch (e) { /* no scene */ } };
-__bfHold(true);` : `const BRIEF_CANVAS = document.getElementById('holo'), __bfMana = document.getElementById('mana');`;
+__bfHold(true);
+// (its music: the level's briefing piece while the table is up, where the level has one, its own score back at launch;
+// the audio is laid after this, so it is asked for once it is there)
+const __bfMusic = (w) => { const M = window.__mojMusicTo; if (M && M.to && M.has && (w === 'place' || M.has(w))) { if (w !== 'place' || M.piece) M.to(w); return true; } return false; };
+(function ask(n) { if (window.__mojBriefing && !window.__mojBriefing.up) return; if (!__bfMusic('briefing') && n > 0) setTimeout(() => ask(n - 1), 100); })(50);` : `const BRIEF_CANVAS = document.getElementById('holo'), __bfMana = document.getElementById('mana');`;
   const launch = level
-    ? `{ window.__brief.stop(); rt.close(); __bfRoot.remove(); __bfCss.remove(); __bfHold(false); launched = true; }`
+    ? `{ window.__brief.stop(); rt.close(); __bfRoot.remove(); __bfCss.remove(); __bfHold(false); launched = true; __bfMusic('place'); }`
     : `rt.open('launch');`;
   return `const BRIEF = ${json(D)};
 ${open}

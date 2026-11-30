@@ -206,7 +206,7 @@ export const RAILS = Object.freeze({
   conscription: row({ name: 'Conscription', like: 'a first-person shooter: a soldier\'s run, cover, the guns',
     handles: row({ pole: 'conscription', genres: list(['shooter', 'military-sim']), quick: list(['shoot']) }), sizes: list(['quick', 'designed']), level1: 'a level: armed foes behind cover, shot through to the end' }),
   'infinity-crisis': row({ name: 'Infinity Crisis', like: 'an arena shooter: movement first, a deathmatch against bots',
-    handles: row({ pole: 'infinity-crisis', genres: list(['arena-shooter']), quick: list(['deathmatch']) }), sizes: list(['quick']), level1: 'a match: first to the frag limit' }),
+    handles: row({ pole: 'infinity-crisis', genres: list(['arena-shooter']), quick: list(['deathmatch']) }), sizes: list(['quick', 'designed']), level1: 'a match: first to the frag limit' }),
   'cogs-of-combat': row({ name: 'Cogs of Combat', like: 'a third-person cover shooter: heavy bodies, a roadie run, an evade roll',
     handles: row({ pole: 'cogs-of-combat', genres: list([]) }), sizes: list(['designed']), level1: 'a level: armed foes behind cover, from over the shoulder',
     lacks: list(['no genre cube of its own: a designed game names its feel over the shooter\'s cube']) }),
@@ -233,7 +233,7 @@ export const RAILS = Object.freeze({
     seen: list(['side']) }),
   // ── off their feet: named for their type (they have no house title yet) ──
   racing: row({ name: 'Racing', like: 'a race: a track or a road, checkpoints, rivals, the best time kept',
-    handles: row({ genres: list(['racing', 'kart-racer']), quick: list(['race']) }), sizes: list(['quick']), level1: 'a race: the laps, the podium' }),
+    handles: row({ genres: list(['racing', 'kart-racer']), quick: list(['race']) }), sizes: list(['quick', 'designed']), level1: 'a race: the laps, the podium' }),
   flight: row({ name: 'Flight', like: 'flying: a gate course, a dogfight, a sector of space',
     handles: row({ genres: list(['air-combat']), quick: list(['fly']) }), sizes: list(['quick', 'designed']), level1: 'a course flown gate by gate, and the landing' }),
   // a licence earned lesson by lesson (pilot-school.js: its starter, the lessons on one airfield, each graded)
@@ -257,10 +257,11 @@ export const RAILS = Object.freeze({
     handles: row({ genres: list(['space-sim']) }), sizes: list(['designed']), level1: 'a mission: a patrol of fighters met with Red flight, interceptors jumping in',
     words: list(['rebel storm', 'rise of empire', 'space combat sim', 'space sim', 'cockpit', 'x-wing', 'tie fighter', 'wing commander', 'freespace', 'flight groups', 'space combat campaign']),
     lacks: list(['Rise of Empire, the other side\'s campaign, is laid on the same words to come; debriefs between missions are to come']) }),
-  // an assault frame of parts boosted and fought on Mars (warlords-of-mars.js: its starter, three operations; the frame rule)
-  'warlords-of-mars': row({ name: 'Warlords of Mars', like: 'a mech game: an assault frame built from parts, boosted, quick-boosted and fought in the air as much as on the ground, a gun in each hand and a weapon on each shoulder, operation by operation on Mars',
-    handles: row({ genres: list(['mech-action']) }), sizes: list(['designed']), level1: 'an operation: a landing on the Tharsis plain, its gun line and its tank column',
-    seen: list(['free']), words: list(['warlords of mars', 'armored core', 'armoured core', 'assault frame', 'mech game', 'mech shooter', 'boost and quick boost', 'mech on mars', 'single player mech']),
+  // an assault frame of parts boosted and fought (warlords-of-mars.js: its starter, the campaign Terraformers: Warlords of
+  // Mars, terraformers.js; its operations on Mars kept beside it; the frame rule)
+  'warlords-of-mars': row({ name: 'Terraformers: Warlords of Mars', like: 'a mech game: an assault frame built from parts, boosted, quick-boosted and fought in the air as much as on the ground, a gun in each hand and a weapon on each shoulder; a campaign on the rocks of the belt, chapter by chapter, the rocks surveyed and defended on their way to Mars',
+    handles: row({ genres: list(['mech-action']) }), sizes: list(['designed']), level1: 'the Survey: the frame learnt at a beacon on a belt asteroid with Cole, three rocks scanned and their finds revealed, Rock Hydra\'s drones and its Rhino, the Roman Candles lit',
+    seen: list(['free']), words: list(['terraformers', 'warlords of mars', 'armored core', 'armoured core', 'assault frame', 'mech game', 'mech shooter', 'boost and quick boost', 'mech on mars', 'single player mech']),
     lacks: list(['the garage where a frame is built part by part, the arena and the Gundam tuning (Mech Battle Kai\'s heavy suit) are to come; reverse-joint, tank and quad legs are later rows']) }),
   sports: row({ name: 'Sports', like: 'a sport in an arena: a net game, a turn sport, a team goal game, bat and ball, an athletics meet',
     handles: row({ genres: list(['net-game', 'turn-sport', 'team-goal-game', 'athletics-meet']), quick: list(['contest', 'meet']) }), sizes: list(['quick']), level1: 'a match, or an event of the meet',
@@ -274,6 +275,10 @@ export const RAILS = Object.freeze({
   'work-sim': row({ name: 'Work Sim', like: 'a work shift: a kitchen, a farm stand, a workshop: orders worked station to station before the bell; alone, or two or four cooks sharing a kitchen of its own on one screen (quick.cooks), handing what they make across a pass',
     handles: row({ genres: list(['co-op-kitchen']), quick: list(['work']) }), sizes: list(['quick']), level1: 'a shift: the orders served by the bell (with cooks: in a kitchen of its own, each cook on a side of its counter)',
     words: list(['cooking', 'cooking sim', 'kitchen', 'restaurant', 'shift', 'orders', 'co-op kitchen', 'co-op cooking', 'cooking together', 'cook together', 'overcooked']) }),
+  // (11-27, the couch's: a party round, two to four on one screen, each mashing to out-press the others)
+  'party-round': row({ name: 'Party Round', like: 'a party game for two to four on one screen: each mashes to out-press the others before the horn, or races to a count (quick.players)',
+    handles: row({ genres: list(['party-mash']), quick: list(['mash']) }), sizes: list(['quick', 'designed']), level1: 'a round: the most presses at the horn wins',
+    words: list(['party game', 'party round', 'button mash', 'mash', 'minigame', 'mini-game', 'couch party']) }),
   farming: row({ name: 'Farming', like: 'a farm: plant, let the days ripen it, harvest and sell',
     handles: row({ genres: list(['farming']), quick: list(['farm']) }), sizes: list(['quick']), level1: 'a day: the gold made before it ends' }),
   'tower-defense': row({ name: 'Tower Defense', like: 'tower defense: foes walk the path in waves, towers built beside it hold the base',

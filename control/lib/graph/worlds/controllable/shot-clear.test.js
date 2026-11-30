@@ -76,4 +76,20 @@ describe('a shot on a big subject', () => {
     for (let i = 0; i < 80; i++) E.stepWorld(st, {}, 1 / 60, ground);
     expect(st.camera._shotTry).not.toEqual([0, 0]);                              // (looked again, and moved aside or up)
   });
+
+  it('a corner stands high by an angle at any distance, and far stands it that many times as far off', () => {
+    // (two places 60 m apart, framed from the corner: its height over the look point a share of its distance, never
+    // the few metres that from a hundred off is level)
+    const at = (far) => {
+      const st = E.createWorld({ entities: [{ id: 'p', pilotable: true, rule: { type: 'static' }, body: { type: 'box', size: [2, 2, 4], radius: 1 }, transform: { pos: [0, -200, 0], heading: 0 } }, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'p' }, transform: { pos: [0, -210, 5], heading: 0 } }], pilot: 'p', camera: 'cam' });
+      E.castOps(st, [{ op: 'shot', shot: { frame: 'corner', at: [[-30, 0, 0], [30, 0, 0]], ...(far ? { far } : {}) } }]);
+      E.stepWorld(st, {}, 1 / 60, flat);
+      const C = st.camera.transform.pos, L = st.camera.lookAt, run = Math.hypot(C[0] - L[0], C[1] - L[1]);
+      return { run, up: Math.atan2(C[2] - L[2], run) * 180 / Math.PI };
+    };
+    const near = at(), far = at(2);
+    expect(near.up).toBeGreaterThan(25);                                         // (high, not level)
+    expect(far.run / near.run).toBeGreaterThan(1.9);                             // (twice as far off)
+    expect(far.up).toBeGreaterThan(25);
+  });
 });

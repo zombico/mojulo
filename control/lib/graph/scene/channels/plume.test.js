@@ -38,4 +38,21 @@ describe('a plume', () => {
     expect(burst.visible).toBe(false);
   });
 
+  it('is shut down as the bus says douse: drawn back into its bell, its light with it, then gone; ignite lights it again', async () => {
+    const G = await page([P]);
+    G.at(0); G.log.push({ type: 'ignite:c' });
+    G.at(0.1); G.at(2);
+    const [grp, , light] = G.scene.children, full = grp.children[2].scale.y, bright = light.intensity;
+    G.log.push({ type: 'douse:c' });
+    G.at(2.1); G.at(2.1 + PLUME.douse / 2);
+    expect(grp.children[2].scale.y).toBeLessThan(full * 0.7);                                // (drawing back)
+    expect(light.intensity).toBeLessThan(bright * 0.7);
+    G.at(2.2 + PLUME.douse); G.at(2.3 + PLUME.douse);
+    expect(G.scene.children).toHaveLength(0);                                               // (gone)
+    expect(window.__mojPlume.lit).toEqual([]);
+    G.log.push({ type: 'ignite:c' });
+    G.at(5); G.at(5.1);
+    expect(window.__mojPlume.lit).toEqual(['c']);
+    expect(G.scene.children).toHaveLength(3);
+  });
 });

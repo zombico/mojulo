@@ -161,12 +161,60 @@ export function buildCore(E) {
   }
   // is the a→b sightline blocked by a solid box STRICTLY between the endpoints? (cover eats the shot)
   function sightBlocked(a, b, colliders) {
+    // (THE LAND is cover too: a rise between the two blocks the line, its last few metres each end let be, so a body
+    // standing on a slope is not hidden by the ground at its own feet)
+    if (LAND && landT(a, b, { ends: LAND_SIGHT.ends, margin: LAND_SIGHT.margin }) != null) return true;
     if (!colliders) return false;
     for (let k = 0; k < colliders.length; k++) {
       const t = segAabbT(a, b, colliders[k].min, colliders[k].max);
       if (t != null && t > 1e-3 && t < 1 - 1e-3) return true;
     }
     return false;
+  }
+  // THE LAND under a line (the step's ground, `hooks.ground`: a world's terrain, its heightfield or its decks): the first
+  // t along a→b where the line goes under it, found every `step` m and closed on by halving, or null. The ground is
+  // probed from over the line's higher end; a surface found there over the line is land only when nothing stands under
+  // the line at its own height: a heightfield, or the inside of a hill. Where a floor lies under the line and something
+  // over it (a storey, a deck, a bridge, a lintel), the line is in air the colliders keep. A world with no ground has
+  // none. What makes the land cover: a round meets it (combat-ranged.js), a sight line is cut by it (sightBlocked).
+  // THE LAND REMEMBERED: a page's ground probe is a raycast, and every mind's sight and every round in flight asks it
+  // tens of times a line, every frame. So the land is probed at its grid's points (LAND_GRID m across, LAND_GRID m up:
+  // a probe from over the line rounded up, one at the line rounded down) and each point's answer kept, a pure function
+  // of the point, until the step's ground hook is another one or LAND_KEEP s of the world have passed (what moves, a
+  // deck, a gate, is read again within that); at most LAND_MOST points are held.
+  let LAND = null, LAND_AT = null, LAND_T0 = 0;
+  const LAND_SIGHT = Object.freeze({ ends: 3, margin: 0.5 }), LAND_GRID = 1, LAND_KEEP = 0.5, LAND_MOST = 1 << 16;
+  function landAt(x, y, z, up) {
+    const i = Math.round(x / LAND_GRID), j = Math.round(y / LAND_GRID), k = up ? Math.ceil(z / LAND_GRID) : Math.floor(z / LAND_GRID);
+    const key = i + ',' + j + ',' + k;
+    let g = LAND_AT.get(key);
+    if (g === undefined) {
+      if (LAND_AT.size >= LAND_MOST) LAND_AT.clear();
+      g = LAND([i * LAND_GRID, j * LAND_GRID, k * LAND_GRID]);
+      g = g != null && Number.isFinite(g) ? g : null;
+      LAND_AT.set(key, g);
+    }
+    return g;
+  }
+  function landT(a, b, { ends = 0, margin = 0.05, step = 2 } = {}) {
+    if (!LAND) return null;
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
+    if (!(L > 1e-6)) return null;
+    const top = Math.max(a[2], b[2]) + 0.5, n = Math.min(64, Math.max(1, Math.ceil(L / step)));
+    const under = (t) => {
+      const x = a[0] + dx * t, y = a[1] + dy * t, z = a[2] + dz * t, g = landAt(x, y, top, true);
+      if (!(g != null && z < g - margin)) return false;
+      const f = landAt(x, y, z, false);   // (what lies under the line here: a floor below the surface over it is air between)
+      return !(f != null && f < g - margin && f <= z);
+    };
+    let lo = 0;
+    for (let k = 1; k <= n; k++) {
+      const t = k / n;
+      if (t * L < ends || (1 - t) * L < ends) { lo = t; continue; }
+      if (under(t)) { let a0 = lo, a1 = t; for (let i = 0; i < 8; i++) { const m = (a0 + a1) / 2; if (under(m)) a1 = m; else a0 = m; } return a1; }
+      lo = t;
+    }
+    return null;
   }
   // nearest box entry t along a→b (stop a tracer / burst a round AT the wall), or null.
   function nearestWallT(a, b, colliders) {
@@ -499,6 +547,11 @@ export function buildCore(E) {
     dt = dt || 1 / 60;
     input = readInput(input);
     hooks = hooks || {};
+    {   // (the step's land, for the line tests: landT; what it has said kept while it is the same ground, LAND_KEEP s)
+      const G = typeof hooks.ground === 'function' ? hooks.ground : null, now = state.time || 0;
+      if (G !== LAND || !LAND_AT || !(now >= LAND_T0 && now < LAND_T0 + LAND_KEEP)) { LAND_AT = new Map(); LAND_T0 = now; }
+      LAND = G;
+    }
     if (hooks.physics) hooks.physics(dt);
     for (const p of PRE_STEPS) { const ov = p.fn(state, input, dt, hooks); if (ov) input = ov; }
     const world = { byId: state.byId, ground: hooks.ground || null, ...(hooks.surface ? { surface: hooks.surface } : {}), ...(hooks.padAt ? { padAt: hooks.padAt } : {}), colliders: state.colliders || null, ...(state.veils ? { veils: state.veils } : {}), ...(state.seatOf ? { seatOf: state.seatOf } : {}), ...(state.splitView ? { splitView: true } : {}), pilotId: state.pilotId || null, aiEnabled: state.aiEnabled !== false && !(state.match && state.match.over), aiTuning: state.aiTuning || null, get time() { return state.time; }, get cameraYaw() { return state.camera && state.camera.camYaw != null ? state.camera.camYaw : null; }, get cinematic() { return state.cinematic; }, get lock() { return state.lock || null; } };
@@ -602,7 +655,7 @@ export function buildCore(E) {
   Object.assign(E, {
     RULES,
     add, sub, scl, clamp, vcopy, smooth, lerp3, fwdXY, rightXY, fwd3, laneNear, TAU, HALF_PI,
-    resolveBlocking, resolveBlocking3D, segAabbT, sightBlocked, nearestWallT, normalizeColliders, eggRadius,
+    resolveBlocking, resolveBlocking3D, segAabbT, sightBlocked, nearestWallT, landT, normalizeColliders, eggRadius,
     stepBodyCollisions, stepCarry,
     registerNormalize, registerStateInit, runNormalizers, runStateInits,
     ZERO_INPUT, readInput, stepWorld, pipelineOrder, normalizeEntity, createWorld, seated, seatInput, pilotsOf,

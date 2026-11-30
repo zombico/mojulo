@@ -73,7 +73,7 @@ describe('the ground by grid', () => {
     // (every call the fitter makes is the page's own index, none to a name the page lacks)
     const fit = src.slice(src.indexOf('const __gridFit'), src.indexOf('const __gridSlow'));
     expect(fit).not.toMatch(/[^_]gridIndex\(/);
-    expect(() => new Function('THREE', 'scene', `${src}\nreturn __gridRaycast;`)({ Mesh: { prototype: { raycast() {} } }, Matrix4: function () {}, Sphere: function () {}, Ray: function () {}, Vector3: function () {} }, {})).not.toThrow();
+    expect(() => new Function('THREE', 'scene', `${src}\nreturn __gridRaycast;`)({ Mesh: { prototype: { raycast() {} } }, InstancedMesh: { prototype: { raycast() {} } }, Matrix4: function () {}, Sphere: function () {}, Ray: function () {}, Vector3: function () {} }, {})).not.toThrow();
   });
 });
 

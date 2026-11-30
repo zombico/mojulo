@@ -41,6 +41,8 @@ export const FRAME_ARMS = freeze({
   gatling: { shot: ['gatling-burst'], every: 0.32, hit: ['ricochet'] },
   bazooka: { shot: ['bazooka-shot'], hit: ['bazooka-hit'] },
   blade: { shot: ['saber-swing'], hit: ['saber-hit'] },
+  // (every frame's edge, its forearm's titanium blade: the cut's rush of air, and steel struck)
+  edge: { shot: ['fire-whoosh'], hit: ['metal-impact'] },
   laser: { shot: ['beam-rifle-shot'], charge: ['beam-charge'], charged: ['beam-charged-shot'], hit: ['beam-rifle-hit'] },
   missiles: { shot: ['missile-salvo'], hit: ['bazooka-hit'] },
   grenade: { shot: ['mortar-shot'], hit: ['grenade-blast'] },
@@ -50,6 +52,11 @@ export const FRAME_UNITS = freeze({
   turret: { shot: ['machine-gun-shot'], every: 0.3, down: ['explosion'] },
   tank: { shot: ['bazooka-shot'], hum: ['tank-tracks'], down: ['explosion'] },
   walker: { shot: ['machine-gun-shot'], every: 0.2, down: ['explosion'] },
+  // (a spider bot: its cutter's crackle as it cuts, its legs' servos whining as it comes, a small blast)
+  crawler: { shot: ['electric-crackle'], every: 0.2, hum: ['servo-whine'], down: ['grenade-blast'] },
+  // (the patrol ship's parts: a lift pod's drive held under it, a turret's heavy rounds, each a wreck as it goes)
+  'patrol-pod': { hum: ['ion-drive'], down: ['frame-wreck'] },
+  'patrol-gun': { shot: ['railgun-shot'], down: ['explosion'] },
   hammer: { missile: ['missile-launch'], hum: ['tank-tracks'], down: ['explosion'] },
   bastion: { shot: ['railgun-shot'], down: ['explosion'] },
   gnat: { shot: ['vulcan-burst'], every: 0.5, hum: ['drone-motors'], down: ['grenade-blast'] },

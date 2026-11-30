@@ -436,14 +436,16 @@ export function buildRulesBasic(E) {
     if (A && !A.gone) face = Math.atan2(cy - A.transform.pos[1], cx - A.transform.pos[0]) + 1.2 * side;
     let yaw = (r.yaw ?? face) + off * HALF_PI * side;
     if (r.move === 'orbit') yaw += (r.rate ?? 0.25) * e._shotT;
-    let dist = Math.max(1.2, (spread + room) / Math.tan(((r.fov ?? 50) * Math.PI) / 360));
+    // (far: the camera stood that many times as far off, the place round them in the frame; a corner stands high by an
+    // angle, never a few metres over a look point a hundred off, which from there is level)
+    let dist = Math.max(1.2, (spread + room) / Math.tan(((r.fov ?? 50) * Math.PI) / 360)) * (r.far ?? 1);
     if (r.move === 'push') dist *= 1 + 0.35 * (1 - Math.min(1, e._shotT / (r.for ?? 3)));
     // (pull: opening out from them over `for` seconds, eased, to some two and a half times as far and higher: the place they
     // stand in coming into the frame round them)
     if (r.move === 'pull') { const u = Math.min(1, e._shotT / (r.for ?? 6)), k = u * u * (3 - 2 * u); dist *= 1 + 1.5 * k; }
     const place = (y, lift) => {
       const f = fwdXY(y);
-      const at = r.frame === 'overhead' ? [cx + f[0] * dist * 0.3, cy + f[1] * dist * 0.3, cz + dist] : [cx + f[0] * dist, cy + f[1] * dist, cz + rise + lift];
+      const at = r.frame === 'overhead' ? [cx + f[0] * dist * 0.3, cy + f[1] * dist * 0.3, cz + dist] : [cx + f[0] * dist, cy + f[1] * dist, cz + (r.frame === 'corner' ? Math.max(rise, dist * 0.55) : rise) + lift];
       // never under the ground: a framing that lands in a hillside is lifted onto it
       if (world.ground) { const g = world.ground([at[0], at[1], 1e4]); if (g != null && at[2] < g + 0.8) at[2] = g + 0.8; }
       return at;

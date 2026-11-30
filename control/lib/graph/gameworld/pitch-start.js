@@ -100,7 +100,7 @@ export function pitchStart(world, { title } = {}) {
     const RS = rebelStormStart({ ...withFeel, ...named });
     return { world: RS.world, laid: { by: 'rebel-storm', levels: Object.keys(RS.world.levels), says: SAYS } };
   }
-  // Warlords of Mars's rail: its operations on Mars, each a field fought for in an assault frame (warlords-of-mars.js)
+  // Warlords of Mars's rail: its campaign, Terraformers: Warlords of Mars, the Survey then the Escort (warlords-of-mars.js)
   if (R.id === 'warlords-of-mars') {
     const WM = warlordsOfMarsStart({ ...withFeel, ...named });
     return { world: WM.world, laid: { by: 'warlords-of-mars', levels: Object.keys(WM.world.levels), says: SAYS } };

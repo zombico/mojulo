@@ -4,9 +4,12 @@
  * group of the operation stood up where it stands as a miniature (holo-minis.js), each beacon a ring, and the briefing
  * told a step at a time, each step lighting what it is about and drawing the way to it.
  *
- *   readOperationBriefing(v, ids, at?) → { region?, steps: [{ title, say, show: [ids], routes: [[from, to]] }] } (throws,
- *                                       teaching): an operation's `briefing` (frame-goal.js), its ids the groups', `drop`
- *                                       and `beacon-<n>` (the reach task it lights, counted from 1)
+ *   readOperationBriefing(v, ids, at?) → { region?, known?, goals?, steps: [{ title, say, show: [ids], routes: [[from, to]] }] }
+ *                                       (throws, teaching): an operation's `briefing` (frame-goal.js), its ids the groups',
+ *                                       `drop` and `beacon-<n>` (the reach task it lights, counted from 1). `known`: the
+ *                                       groups the briefing knows of, the only ones stood on the table and in its roster (a
+ *                                       briefing that tells what is known, never the whole fight to come); `goals`: the
+ *                                       objectives as it says them (absent: the tasks whose foes it knows, or every task)
  *   operationBriefingData(G, id)       → the briefing page's data (briefing.js's shape: place, orrery, theatre with its
  *                                       terrain, things, steps, roster, goals); the steps the operation's own design, else
  *                                       a step for the field and one a task
@@ -45,11 +48,15 @@ function groupWords(g) {
 
 export function readOperationBriefing(v, ids, at = 'operation.briefing') {
   const fail = (m) => { throw new Error(`${at}${m}`); };
-  if (!isObj(v)) fail(' is { region?, steps: [{ title, say, show?, routes? }] }: the operation told on the holo table');
-  for (const k of Object.keys(v)) if (!['region', 'steps'].includes(k)) fail(`.${k} is not part of a briefing (region, steps)`);
+  if (!isObj(v)) fail(' is { region?, known?, goals?, steps: [{ title, say, show?, routes? }] }: the operation told on the holo table');
+  for (const k of Object.keys(v)) if (!['region', 'known', 'goals', 'steps'].includes(k)) fail(`.${k} is not part of a briefing (region, known, goals, steps)`);
+  // (known: the groups it knows of, the rest of the fight not shown; goals: the objectives in its own words)
+  const groups = ids.filter((id) => id !== 'drop' && !id.startsWith('beacon-'));
+  if (v.known !== undefined && !(Array.isArray(v.known) && v.known.every((id) => groups.includes(id)))) fail(`.known names the groups the briefing knows of: some of ${groups.join(', ')}`);
+  if (v.goals !== undefined && !(Array.isArray(v.goals) && v.goals.length && v.goals.length <= OPERATION_BRIEF.steps && v.goals.every((g) => typeof g === 'string' && g.length && g.length <= OPERATION_BRIEF.title))) fail(`.goals is 1 to ${OPERATION_BRIEF.steps} objectives, each up to ${OPERATION_BRIEF.title} letters`);
   if (v.region !== undefined && !(typeof v.region === 'string' && /^[A-Z][A-Za-z' -]{1,31}$/.test(v.region))) fail('.region is the place\'s name, capitalised (Tharsis, Valles Marineris)');
   if (!Array.isArray(v.steps) || !v.steps.length || v.steps.length > OPERATION_BRIEF.steps) fail(`.steps is 1 to ${OPERATION_BRIEF.steps} steps, each told on the table`);
-  const known = new Set(ids);
+  const known = new Set(v.known ? ids.filter((id) => !groups.includes(id) || v.known.includes(id)) : ids);
   const steps = v.steps.map((s, i) => {
     const sat = `${at}.steps[${i}]`;
     if (!isObj(s)) throw new Error(`${sat} is { title, say, show?, routes? }`);
@@ -61,7 +68,7 @@ export function readOperationBriefing(v, ids, at = 'operation.briefing') {
     for (const r of routes) if (!(Array.isArray(r) && r.length === 2 && r.every((id) => known.has(id)))) throw new Error(`${sat}.routes are [from, to] pairs of ${[...known].join(', ')}`);
     return { title: s.title, say: s.say, show: [...show], routes: routes.map((r) => [...r]) };
   });
-  return { ...(v.region ? { region: v.region } : {}), steps };
+  return { ...(v.region ? { region: v.region } : {}), ...(v.known ? { known: [...v.known] } : {}), ...(v.goals ? { goals: [...v.goals] } : {}), steps };
 }
 
 // a task's words, as the objectives say it
@@ -99,6 +106,10 @@ export function operationBriefingData(G, id) {
   const ids = things.map((t) => t.id);
   // the steps: the operation's own design, else the field and then a step a task
   const B = raw.briefing ? readOperationBriefing(raw.briefing, ids, `levels.${id}.goal.operation.briefing`) : null;
+  // (what the briefing knows: only those groups stood on the table, in the roster and in the way to them; the drop and
+  // the beacons always)
+  const seen = (t) => !B?.known || t.id === 'drop' || t.kind === 'beacon' || B.known.includes(t.id);
+  for (const list of [things, nav]) for (let k = list.length - 1; k >= 0; k--) if (!seen(list[k].kind ? list[k] : things.find((t) => t.id === list[k].id) ?? list[k])) list.splice(k, 1);
   const steps = (B ? B.steps : [
     { title: L.name ?? nameOfId(id), say: `The field, ${Math.round(D.field.half * 2)} m across. You drop at its south edge.`, show: [], routes: [] },
     ...op.tasks.map((t, i) => {
@@ -119,6 +130,6 @@ export function operationBriefingData(G, id) {
     things,
     steps,
     roster: things.filter((t) => t.kind === 'group').map((t) => ({ id: t.id, name: t.name, craft: t.label.replace(/^\d+ /, '').replace(/^\w/, (c) => c.toUpperCase()), count: t.count, side: t.side })),
-    goals: op.tasks.map((t) => ({ text: taskText(t, op) })),
+    goals: B?.goals ? B.goals.map((text) => ({ text })) : op.tasks.filter((t) => !B?.known || (t.down && t.down.every((g) => B.known.includes(g)))).map((t) => ({ text: taskText(t, op) })),
   };
 }

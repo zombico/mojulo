@@ -14,8 +14,9 @@
  *     once?: false            (a scene plays the first time its happening comes and its conditions hold, unless false)
  *     names?: { <who>: '<name the box shows>' },
  *     beats: [
- *       { shot: { frame, on: [who], move?, side?, lerp?, cut?, away? }, for?: s }   the camera directs (rules-basic `shot`;
- *                                                  away: a character kept out of it, the camera stood off its line):
+ *       { shot: { frame, on: [who], move?, side?, lerp?, cut?, away?, far? }, for?: s }   the camera directs (rules-basic `shot`;
+ *                                                  away: a character kept out of it, the camera stood off its line;
+ *                                                  far: that many times as far off, 0.5 to 6):
  *                                                  frame: SHOT_FRAMES; on: the characters, or spots, it frames (a
  *                                                  lone spot is seen from where the pilot stands); `for` holds it
  *       { do: effect | [effect] }                  the cast and the world, as a cue's then (walk, spawn, say, set…)
@@ -143,7 +144,7 @@ function readCond(c, at) {
 
 function readShot(s, at) {
   if (!isObj(s)) throw err(`${at}.shot is { frame, on: [who], move?, side?, lerp?, cut? }`);
-  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'away'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH)`);
+  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'away', 'far'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, away, far)`);
   const frame = s.frame ?? 'wide';
   if (!SHOT_FRAMES[frame]) throw err(`${at}.shot.frame is one of ${Object.keys(SHOT_FRAMES).join(', ')}`);
   const on = typeof s.on === 'string' ? [s.on] : s.on;
@@ -154,6 +155,8 @@ function readShot(s, at) {
   // (away: a body kept out of the shot, the camera stood well off the line from it to the subjects, past them)
   if (s.away !== undefined && !(typeof s.away === 'string' && s.away)) throw err(`${at}.shot.away is a character kept out of the shot (its id: 'player')`);
   for (const k of ['lerp', 'rate', 'fov', 'lookH']) if (s[k] !== undefined && !Number.isFinite(s[k])) throw err(`${at}.shot.${k} is a number`);
+  // (far: the camera that many times as far off as the frame would stand it, the place round them in the shot)
+  if (s.far !== undefined && !(Number.isFinite(s.far) && s.far >= 0.5 && s.far <= 6)) throw err(`${at}.shot.far is how many times as far off the camera stands (0.5 to 6)`);
   if (s.cut !== undefined && typeof s.cut !== 'boolean') throw err(`${at}.shot.cut is true (a cut, the default) or false (eased in)`);
   return { ...s, frame, on };
 }

@@ -88,6 +88,7 @@ import { patrolCar, depotCabs, issuedCabs } from './cars.js';
 import { shiftOf, SHIFT, YARD_NAMES, JOBSIFIED, issuedOf, issues, operatedOf, sweepRoute, SWEEP, lawnOf, MOW_ROUND } from './jobsified.js';
 import { FORGED, PAPERS } from './shops.js';
 import { MUNICIPAL, REQUEST_KINDS, requestSites } from './municipal.js';
+import { moversMechanics } from './movers.js';
 import { hiddenSpots } from './hidden-stars.js';
 // (how near a hidden star is picked up from, m: a step or two, it is looked for)
 const HIDDEN_PICK = 1.6;
@@ -907,7 +908,17 @@ function policeCast(G, L, refs, hero) {
     const V = fleetOf(LAW.car.fleet)[0];
     for (const id of L.cars.ids) part.entities.push(patrolCar({ id, at: L.at, heading: L.heading, model: V.model, paint: V.paints[0], target: 'hero', roads: L.cars.roads, posts: L.cars.posts }));
   }
-  return { ...part, pilot: { ...(hero ? { rule: { stomp: stompOf(G) } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 } } } };
+  // (A TAKEN CAR'S DRIVERS, law.js `drivers`: people of the city asleep and gone at the start, some to get out with their
+  // hands up and some to fight; worlds/controllable/drivers.js wakes one at a taken car's door)
+  let drivers = null;
+  if (L.drivers) {
+    const D = L.drivers, ids = { flee: Array.from({ length: D.flee }, (_, k) => `driver-flee-${k + 1}`), fight: Array.from({ length: D.fight }, (_, k) => `driver-fight-${k + 1}`) };
+    for (const id of [...ids.flee, ...ids.fight]) standFoe(G, part, { id, eid: D.eid, entry: B[D.eid], at: L.at, heading: L.heading }, { ref: refs?.[D.eid] ?? null, more: { dormant: true, gone: true, modeRefs: refs ?? {} }, ctx });
+    // (those who get out at a gun: their hands up and their heads down, the page's pose layer, POSE_LAYERS.surrender)
+    for (const e of part.entities) if (ids.flee.includes(e.id) && e.body) e.body = { ...e.body, layers: { ...(e.body.layers ?? {}), surrender: POSE_LAYERS.surrender.map((o) => ({ ...o, chain: [...o.chain], axis: [...o.axis] })) } };
+    drivers = ids;
+  }
+  return { ...part, ...(drivers ? { drivers } : {}), pilot: { ...(hero ? { rule: { stomp: stompOf(G) } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 } } } };
 }
 
 // a job's giver: how far from the start it stands at the least (a short drive), how far from another giver, what it
@@ -961,7 +972,9 @@ function walkinDoor(a, ground, seed) {
   const [nx, ny] = a.N, W = WALKINS[a.use], z = (p) => ground(p[0], p[1]) ?? a.floor;
   const zone = [a.at[0] + nx * MUSEUM_IN.zone, a.at[1] + ny * MUSEUM_IN.zone], back = [a.at[0] + nx * (MUSEUM_IN.zone + 3), a.at[1] + ny * (MUSEUM_IN.zone + 3)];
   return { id: a.use, at: [r3(zone[0]), r3(zone[1]), r3(a.floor)], half: Math.abs(nx) > Math.abs(ny) ? [0.8, 1.8, 2] : [1.8, 0.8, 2], spawn: [r3(back[0]), r3(back[1]), r3(z(back))], heading: r3(Math.atan2(ny, nx)),
-    inside: { use: W.program, seed, kit: W.kit, compose: W.compose === false ? false : { ...W.compose }, scale: W.scale ?? MUSEUM_IN.scale, exit: false, name: a.name ?? W.name, ...(W.reference ? { reference: W.reference } : {}), ...(W.tanks ? { tanks: JSON.parse(JSON.stringify(W.tanks)) } : {}), ...(W.pens ? { pens: JSON.parse(JSON.stringify(W.pens)) } : {}) } };
+    inside: { use: W.program, seed, kit: W.kit, compose: W.compose === false ? false : { ...W.compose }, scale: W.scale ?? MUSEUM_IN.scale, exit: false, name: a.name ?? W.name, ...(W.reference ? { reference: W.reference } : {}), ...(W.tanks ? { tanks: JSON.parse(JSON.stringify(W.tanks)) } : {}), ...(W.pens ? { pens: JSON.parse(JSON.stringify(W.pens)) } : {}),
+      // (a mover's house, gameworld/movers.js: its basement, and the move it is emptied by)
+      ...(W.basement ? { basement: true } : {}), ...(W.movers ? { movers: { ...W.movers, reward: W.movers.reward.map((r) => ({ ...r })) } } : {}) } };
 }
 
 // THE TOWN'S DOORS: for each use the level opens (`enter`), the house of that use whose door stands nearest the walk the
@@ -1280,7 +1293,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     if (X0?.lessons?.length && Array.isArray(pilotPart.events?.hud)) pilotPart = { ...pilotPart, events: { ...pilotPart.events, hud: pilotPart.events.hud.filter((h) => !(h.slot === 'bottom' && h.ttl)) } };
     // (heard, gameworld/frame-sound.js: every frame by its parts, every unit by its kind, the objectives' stingers, the
     // field's air, the hangar's and the briefing's menus; a game on the sound sheet keeps its own)
-    if (!audio) pilotPart = { ...pilotPart, audio: { ...frameScore(), ...frameAudio({ units: (X0?.entities ?? []).map((x) => x.body?.figure).filter((f) => typeof f === 'string' && f.startsWith('unit-')).map((f) => f.slice(5)), indoor: !!F.indoor, airless: !!F.airless, flavor: F.flavor ?? null }) } };
+    if (!audio) pilotPart = { ...pilotPart, audio: { ...frameScore({ ...(X0?.score ?? {}), briefing: !!X0?.briefing }), ...frameAudio({ units: (X0?.entities ?? []).map((x) => x.body?.figure).filter((f) => typeof f === 'string' && f.startsWith('unit-')).map((f) => f.slice(5)), indoor: !!F.indoor, airless: !!F.airless, flavor: F.flavor ?? null }) } };
     // (an operation's reward, frame-goal.js: the parts its win grants, the game channel's `wins`)
     if (F.garage && X0?.wins?.length) { game.wins = X0.wins; game.produces = { ...game.produces, events: [...game.produces.events, { type: 'grant', slice: PARTS_SLICE }] }; }
   } else if (stage.section === 'airspace') {
@@ -1563,7 +1576,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   // (the world's arsenal on its hero that strikes and its foes, arsenal.js: none written, the level as it was)
   // THE DAMAGE RING (damage-ring.js): a quick shooter's level on foot and a deathmatch say where each hit came from, round
   // the aim (their HUD is the page's own; a mission draws it in its own HUD). Any other level, as it was
-  const ringed = !MX && stage.section !== 'airspace' && (G.quick?.goal === 'deathmatch' || (G.quick?.goal === 'shoot' && G.quick.craft === undefined)) && !!X0?.pilot?.weapon;
+  const ringed = !MX && stage.section !== 'airspace' && (G.quick?.goal === 'deathmatch' || G.levels?.[stage.level]?.deathmatch !== undefined || (G.quick?.goal === 'shoot' && G.quick.craft === undefined)) && !!X0?.pilot?.weapon;
   let manifest = armLevel(G, { ...stage.manifest, ...(strip ?? {}), title: name, ...pilotPart, ...(play ? { play } : {}), ...(blocks ? { blocks } : {}), ...(roll ? { roll } : {}), ...(ringed ? { damageRing: true, mission: shooterHudUi(G, ends.arena ? { rect: [ends.arena.centre[0] - ends.arena.plan.half, ends.arena.centre[1] - ends.arena.plan.half, ends.arena.centre[0] + ends.arena.plan.half, ends.arena.centre[1] + ends.arena.plan.half] } : {}) } : {}), ...(mechanics?.destruction ? { destruction: mechanics.destruction } : {}), ...(mechanics?.scars ? { scars: mechanics.scars } : {}), ...(audio ? { audio } : {}), ...(G.style?.pixel ? { pixel: G.style.pixel } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf(), ...(seats ? { seats } : {}), ...(stageMounts(G, stage) ? { mounts: stageMounts(G, stage) } : {}), game });
   // A FLEET in it (a sortie's capital ships and stations, fleet/): its blocks the airspace's to draw, the level under
   // destructible physics, weightless (matter.g 0), its blows at a space fight's power (FLEET_POWER: a fighter's bolt
@@ -1609,6 +1622,8 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   // (a course with no hero to follow is run from the eye: said, since its tells and its thirds are laid for a chase)
   const eyed = stage.section === 'obstacles' && !((pilotPart.camera?.dist ?? 6) >= 1) ? [{ concern: 'obstacles', law: 'followed', holds: false, says: 'an obstacle course is read from behind its hero (the far end, the way coming, the figure: thirds of the screen); this world names no hero, so it is run from the eye. Name a hero and the camera follows it' }] : [];
   const allLaws = [...(course ? [...laws, ...course.laws.map((x) => ({ ...x, id: `course:${x.id}` }))] : laws), ...eyed];
+  // (a taken car's drivers, the law's: worlds/controllable/drivers.js reads them off the world)
+  if (lawPart?.drivers) manifest = { ...manifest, drivers: lawPart.drivers };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends, ...(allLaws.length ? { laws: allLaws } : {}), ...(course ? { course: course.plan } : {}) };
 }
 
@@ -1654,7 +1669,8 @@ function seatPart(G, pilotPart, ends, lane) {
  * the gunner's right stick slews it, its trigger fires; the driver's stick drives), a seat with no body of its own. With
  * nobody in seat 2 the driver's hand has the gun. Shared lives where the cube says soul.pool shared. Any other ride, or
  * none said, lays the level as it was. */
-const CREW_TURRET = Object.freeze({ mount: { at: [0, 0, 1.7], look: 0.1, stabilized: true, traverse: { rate: 140, accel: 700 }, elevation: { rate: 60, accel: 300, min: -6, max: 30 } }, gun: { barrel: 1.3 } });
+// (the one screen is the driver's: the chase behind the hull, the gun's aim a pip in the gunner's colour, turret-view.js)
+const CREW_TURRET = Object.freeze({ mount: { at: [0, 0, 1.7], look: 0.1, stabilized: true, traverse: { rate: 140, accel: 700 }, elevation: { rate: 60, accel: 300, min: -6, max: 30 } }, gun: { barrel: 1.3 }, look: { view: 'chase', size: 2 } });
 const CREW_GUN = Object.freeze({ ...SHOOT.gun, auto: true, cooldown: 0.15, magazine: 40, reload: 2.5, range: 40 });
 function crewPart(G, pilotPart) {
   const soul = cubeOfWorld(G).cube.soul ?? {}, n = SEAT_COUNT[soul.seats];
@@ -2094,6 +2110,13 @@ export const POSE_LAYERS = Object.freeze({
     { pivot: 'upperArmL', chain: ARM('L'), axis: [1, 0, 0], deg: 25 }, { pivot: 'foreArmL', chain: [`handL`, ...FINGERS('L')], axis: [1, 0, 0], deg: 30 },
     { pivot: 'thighR', chain: LEG('R'), axis: [0, 1, 0], deg: -9 }, { pivot: 'thighL', chain: LEG('L'), axis: [0, 1, 0], deg: 9 },
   ],
+  // HANDS UP, HEAD DOWN (a taken car's driver at a gun, worlds/controllable/drivers.js `surrender`): each upper arm out to
+  // its side, its forearm up, so the hands stand over the shoulders; the head bowed
+  surrender: [
+    { pivot: 'upperArmR', chain: ARM('R'), axis: [0, 1, 0], deg: -80 }, { pivot: 'foreArmR', chain: [`handR`, ...FINGERS('R')], axis: [0, 1, 0], deg: -85 },
+    { pivot: 'upperArmL', chain: ARM('L'), axis: [0, 1, 0], deg: 80 }, { pivot: 'foreArmL', chain: [`handL`, ...FINGERS('L')], axis: [0, 1, 0], deg: 85 },
+    { pivot: 'neck', chain: ['head', 'jaw'], axis: [1, 0, 0], deg: -28 },
+  ],
 });
 /** The SHEATHED HERO an action hero's world makes beside the equipped one (gameworld/runner.js `hero-sheathed`): its spec
  * with the right hand's blade on its back (polygonizer/hero-gear.js `back`: hilt up over the right shoulder; at the
@@ -2310,12 +2333,15 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
         };
         const base = { kind: 'shift', mode: S.mode, id: L.id, name: L.name ?? S.name, item: L.item, ...(L.reward ? { reward: L.reward } : {}), ...(L.repeat ? { repeat: true } : {}), after: `took-${L.id}`, done: S.done, ...(S.pitch ? { pitch: S.pitch } : {}) };
         // A DESK: on foot, clocked in at the office tower's lobby door (geocity `office`, officeDoor), its shift the tower's
-        // own page (temp-agency.js deskCast)
+        // own page (temp-agency.js deskCast); a row's `door` another's (the movers' house, its truck issued at its yard)
         if (S.mode === 'desk') {
-          const door = (ends.doors ?? []).find((x) => x.id === 'office');
+          const door = (ends.doors ?? []).find((x) => x.id === (S.door ?? 'office'));
           if (!door) { unlaid.add(k); continue; }
           used.push(door.at);
-          legs[k] = { ...base, depot: door.at.slice(), radius: ERRAND_DRIVE.reach, vehicle: S.vehicle, yard: door.inside.name ?? yard };
+          // (its vehicle, where the row issues one: the movers' truck had at its yard and driven to the door)
+          const js = issues(S) ? issue.map((x, j) => (x.id === L.id ? j : -1)).filter((j) => j >= 0) : [], I = js.length ? issue[js[0]] : null;
+          legs[k] = { ...base, depot: door.at.slice(), radius: ERRAND_DRIVE.reach, vehicle: S.vehicle, yard: door.inside.name ?? yard, ...(S.says ? { says: { ...S.says } } : {}),
+            ...(I ? { cabs: js.map((j) => issuedIds[j]), back: I.at.slice(), ...(I.place ? { place: I.place } : {}) } : {}) };
           task();
           continue;
         }
@@ -2469,7 +2495,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
     const ids = Array.from({ length: policeCount(law) }, (_, k) => `police-${k + 1}`);
     // (its cars: one a star while the law has them, kept to the district's streets, set down at their junctions)
     const roads = ends.roads ?? [], nc = roads.length >= 2 ? policeCars(law) : 0, cars = Array.from({ length: nc }, (_, k) => `police-car-${k + 1}`);
-    police = { eid: law.police, ids, at: ends.spawn.slice(), heading: ends.heading, posts: lawPosts(ends), ...(law.armed ? { armed: { from: law.armed, per: law.per, eid: law.armedId } } : {}), ...(nc ? { cars: { ids: cars, roads, posts: roadPosts(roads, ends) } } : {}) };
+    police = { eid: law.police, ids, at: ends.spawn.slice(), heading: ends.heading, posts: lawPosts(ends), ...(law.armed ? { armed: { from: law.armed, per: law.per, eid: law.armedId } } : {}), ...(nc ? { cars: { ids: cars, roads, posts: roadPosts(roads, ends) } } : {}), ...(law.drivers ? { drivers: { eid: law.drivers.id, flee: law.drivers.flee, fight: law.drivers.fight } } : {}) };
     mechanics.push({ kind: 'wanted', police: ids, ...(nc ? { cars } : {}), per: law.per, stars: law.stars, calm: law.calm, busted: law.busted, ...(law.bag && law.fine ? { fine: law.fine } : {}), back: ends.spawn.slice(), ...(encounter ? { mayhem: [`encounter:${encounter.id}`] } : {}) });
   }
   // THE CITY'S SHOPS (shops.js, game/shop-mechanics.js), on a driven city with a bag to pay from: the gun shop at a shop
@@ -2780,15 +2806,19 @@ export function interiorStage(inside) {
     kind: 'stage', kit: inside.kit ?? (PROGRAMS[inside.use]?.look ? PROGRAMS[inside.use].kit : undefined) ?? roomKitFor(anchor),
     // (a look given by the door, a walk-in's own, geocity/walkins.js, over its program's)
     // (`compose: false`: none, a kit not of the bay's, the zoo's open plaza)
-    ...(inside.compose !== false && (inside.compose ?? PROGRAMS[inside.use]?.look) ? { compose: { ...(inside.compose ?? PROGRAMS[inside.use].look) }, ...(inside.exhibits === undefined ? { props: false } : {}) } : {}),
+    // (a home's rooms keep their furniture, a mover's house: stocking.js HOME_STOCK)
+    ...(inside.compose !== false && (inside.compose ?? PROGRAMS[inside.use]?.look) ? { compose: { ...(inside.compose ?? PROGRAMS[inside.use].look) }, ...(inside.exhibits === undefined && !PROGRAMS[inside.use]?.home ? { props: false } : {}) } : {}),
     ...(inside.reference ? { reference: inside.reference } : {}),
-    program: { use: inside.use, seed: inside.seed ?? 1, ...(inside.rooms ? { rooms: inside.rooms } : {}), ...(inside.add ? { add: inside.add } : {}), ...(inside.layouts ? { layouts: inside.layouts } : {}), ...(inside.civilization !== undefined ? { civilization: inside.civilization } : {}), ...(inside.scale !== undefined ? { scale: inside.scale } : {}) },
+    program: { use: inside.use, seed: inside.seed ?? 1, ...(inside.rooms ? { rooms: inside.rooms } : {}), ...(inside.add ? { add: inside.add } : {}), ...(inside.layouts ? { layouts: inside.layouts } : {}), ...(inside.basement ? { basement: true } : {}), ...(inside.civilization !== undefined ? { civilization: inside.civilization } : {}), ...(inside.scale !== undefined ? { scale: inside.scale } : {}) },
     // (its pieces on their plinths, era/exhibits.js; a building looked round and left by its door has no goal room)
     ...(inside.exhibits !== undefined ? { exhibits: inside.exhibits } : {}),
     // (an aquarium's tanks, era/aquarium.js)
     ...(inside.tanks !== undefined ? { tanks: inside.tanks } : {}),
     ...(inside.pens !== undefined ? { pens: inside.pens } : {}),
-    level: { door: 'out', ...(inside.exit === false ? { exit: false, mechanics: [{ ...LOOKED_ROUND }] } : {}) },
+    // (a MOVER'S HOUSE, gameworld/movers.js: every piece of its rooms lifted and carried out, worlds/controllable/heave.js;
+    // the truck filled by the move, game/movers-mechanics.js, its pay into the bag)
+    ...(inside.movers ? { heave: { pieces: 'props' } } : {}),
+    level: { door: 'out', ...(inside.exit === false ? { exit: false, mechanics: [{ ...LOOKED_ROUND }, ...(inside.movers ? moversMechanics(inside.movers) : [])] } : {}) },
   };
 }
 
@@ -2912,6 +2942,8 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   // (its sounds and score, a game on the sound sheet and the cue sheet: runner.js sheetOf, as a trail's are)
   let base = { ...stage.manifest, title: name, ...(mechanics?.play ? { play: mechanics.play } : {}), ...(audio ? { audio } : {}) };
   const lowered = withBuildingLevel(base, ref), walker = lowered.entities[0];
+  // (a mover's house: what it lifts and where it is loaded, at its front door, structure/level.js)
+  if (lowered.heave) base = { ...base, heave: lowered.heave };
   const ends = buildingEnds(stage, lowered), { spawn, heading } = ends;
   const cx = stage.manifest.complex !== undefined ? complexRoute(stage.manifest) : null;
   const plan = cx ? null : withProgram(stage.manifest);
