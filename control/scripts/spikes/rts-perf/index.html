@@ -1,0 +1,387 @@
+<title>RTS Battle Load Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a test bench for game engineers, dense and exact
+   IDEA a war-room plotting table: the live battle is the table, the rail is the engineer's clipboard
+   PICTURE the battle itself, two armies of test shapes firing across a rust plain, drawn large and live
+   COLOUR one visual world: deep slate ground, Earth blue and Mars rust as the two sides, mint for what passes
+   TYPE Chakra Petch (a HUD's lettering) for figures and titles, Inter for text
+   LAYOUT laptop: battle fills the left, a 340px rail on the right; phone: battle 52vh on top, rail below */
+:root{color-scheme:dark;--bg:#0b1016;--panel:#121a23;--line:#243241;--ink:#e6edf3;--dim:#93a4b5;--earth:#4ea3ff;--mars:#ff6a3d;--ok:#6bf0a8;--bad:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}
+.stage{position:relative;background:#06090d}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));display:grid;grid-template-columns:repeat(3,auto);gap:6px 18px;padding:10px 14px;background:rgba(10,15,21,.82);border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
+.hud div{display:flex;flex-direction:column;gap:0}
+.hud b{font:700 22px/1.1 'Chakra Petch',sans-serif;white-space:nowrap}
+.hud span{font-size:12px;color:var(--dim)}
+.hud .ok{color:var(--ok)}.hud .bad{color:var(--bad)}
+.legend{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:14px;font-size:13px;color:var(--dim);background:rgba(10,15,21,.7);padding:6px 10px;border-radius:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rail{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px max(18px,env(safe-area-inset-right,0px)) 28px 18px}
+h1{font:700 30px/1.05 'Chakra Petch',sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--dim);margin:0 0 16px}
+.ctl{margin:0 0 14px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+.ctl label output{font:700 16px 'Chakra Petch',sans-serif;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ok);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{flex:1 1 auto;min-height:36px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:#0e151d;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:#15382a;border-color:var(--ok);color:#dfffee}
+.seg button:hover{border-color:#3b5268}
+.note{font-size:13px;color:var(--dim);margin:4px 0 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:500}
+.scroll{overflow-x:auto}
+.go{width:100%;min-height:44px;margin:4px 0 10px;border:0;border-radius:8px;background:var(--ok);color:#06210f;font:700 16px 'Chakra Petch',sans-serif;cursor:pointer}
+.go:disabled{opacity:.5;cursor:wait}
+h2{font:700 18px 'Chakra Petch',sans-serif;margin:18px 0 8px}
+td.ok{color:var(--ok)}td.bad{color:var(--bad)}
+@media(max-width:760px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:52vh auto;height:auto}.stage{height:52vh}.rail{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.hud b{font-size:18px}}
+</style>
+
+<div class="app">
+  <section class="stage">
+    <canvas id="c"></canvas>
+    <div class="hud" id="hud">
+      <div><b id="fps">–</b><span>fps (avg)</span></div>
+      <div><b id="low">–</b><span>1% low fps</span></div>
+      <div><b id="cpu">–</b><span>ms CPU a frame</span></div>
+      <div><b id="calls">–</b><span>draw calls</span></div>
+      <div><b id="tris">–</b><span>triangles</span></div>
+      <div><b id="sim">–</b><span>ms a sim step</span></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--earth)"></i>Earth Sphere</span><span><i style="background:var(--mars)"></i>Free Mars</span><span id="alive">–</span></div>
+  </section>
+  <aside class="rail">
+    <h1>Battle load lab</h1>
+    <p class="lede">Test shapes at each triangle budget fight a running battle. Change one thing, watch the meter. Pass: 55 fps average and 40 at the 1% low.</p>
+    <div class="ctl"><label for="n">Units a side <output id="nOut">100</output></label><input id="n" type="range" min="10" max="300" step="10" value="100"><p class="note">The game's cap is 100 supply a side: 200 units at most.</p></div>
+    <div class="ctl"><label>Drawing</label><div class="seg" id="mode"><button data-v="today">Today: a mesh a part</button><button data-v="instanced">Instanced</button></div></div>
+    <div class="ctl"><label>Triangle budget</label><div class="seg" id="tier"><button data-v="today">Today</button><button data-v="proposed">Proposed</button><button data-v="rich">Rich ×2</button><button data-v="extreme">Extreme ×4</button></div>
+      <div class="scroll"><table id="budget"></table></div></div>
+    <div class="ctl"><label>Health bars</label><div class="seg" id="bars"><button data-v="all">All</button><button data-v="hurt">Hurt only</button><button data-v="off">Off</button></div></div>
+    <div class="ctl"><label>Shots and hits</label><div class="seg" id="shots"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+    <div class="ctl"><label>Nearest-foe search</label><div class="seg" id="grid"><button data-v="grid">Spatial grid</button><button data-v="brute">Every unit (today)</button></div></div>
+    <div class="ctl"><label>Resolution</label><div class="seg" id="dpr"><button data-v="1">1×</button><button data-v="device">Screen's own</button></div></div>
+    <div class="ctl"><label>Camera</label><div class="seg" id="cam"><button data-v="wide">Whole map</button><button data-v="battle">The battle</button><button data-v="close">Close</button></div></div>
+    <h2>Benchmark</h2>
+    <p class="note">Both drawing modes at 25, 50, 100 and 150 a side, 4 s each, at the budget chosen above. About 45 s.</p>
+    <button class="go" id="bench">Run the benchmark</button>
+    <div class="scroll"><table id="results"><thead><tr><th>Drawing</th><th>A side</th><th>fps</th><th>1% low</th><th>calls</th><th>tris</th></tr></thead><tbody><tr><td colspan="6" style="text-align:left;color:var(--dim)">Not run yet on this machine.</td></tr></tbody></table></div>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from './three.module.min.js';
+{
+const $ = (id) => document.getElementById(id);
+// ── the budgets: triangles a unit, by kind, per tier ──────────────────────────────────────────────────────────────
+const TIERS = {
+  today: { infantry: 120, light: 120, heavy: 120, flyer: 120, show: 120, building: 200 },
+  proposed: { infantry: 150, light: 300, heavy: 500, flyer: 500, show: 800, building: 1000 },
+  rich: { infantry: 300, light: 600, heavy: 1000, flyer: 1000, show: 1600, building: 2000 },
+  extreme: { infantry: 600, light: 1200, heavy: 2000, flyer: 2000, show: 3200, building: 4000 },
+};
+// the kinds: how many of an army (share), pace, reach, hp, blow, cooldown, size (m), height flown
+const KINDS = {
+  infantry: { name: 'Infantry', share: 50, speed: 3.2, range: 9, hp: 40, dmg: 7, cd: 0.9, size: 1.0 },
+  light: { name: 'Light vehicle', share: 20, speed: 6.0, range: 11, hp: 90, dmg: 10, cd: 0.8, size: 1.7 },
+  heavy: { name: 'Heavy', share: 15, speed: 2.4, range: 15, hp: 260, dmg: 28, cd: 2.0, size: 2.4 },
+  flyer: { name: 'Flyer', share: 10, speed: 7.5, range: 11, hp: 80, dmg: 9, cd: 0.6, size: 2.0, alt: 7 },
+  show: { name: 'Showpiece', share: 5, speed: 1.8, range: 19, hp: 700, dmg: 45, cd: 2.5, size: 3.8 },
+};
+const KIND_IDS = Object.keys(KINDS), SIDES = ['earth', 'mars'], TEAM = { earth: 0x4ea3ff, mars: 0xff6a3d };
+const MAPX = 80, MAPZ = 46, STEP = 0.1, CELL = 8, SIGHT = 30;
+const S = { n: 100, mode: 'instanced', tier: 'proposed', bars: 'hurt', shots: 'on', grid: 'grid', dpr: '1', cam: 'wide' };
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ── shapes: each kind built of parts, the budget shared across them by weight ─────────────────────────────────────
+// part: [primitive, weight, size [x, y, z], position, rotation, shade]
+const FORMS = {
+  infantry: [['cyl', 2, [0.18, 0.8, 0.18], [0, 0.4, 0], [0, 0, 0], 0.7], ['box', 1, [0.42, 0.55, 0.3], [0, 1.05, 0], [0, 0, 0], 1], ['sph', 3, [0.17, 0.17, 0.17], [0, 1.5, 0], [0, 0, 0], 0.9], ['cyl', 1, [0.05, 0.8, 0.05], [0.28, 1.05, 0], [0, 0, 1.57], 0.35]],
+  light: [['box', 2, [1.6, 0.45, 0.9], [0, 0.55, 0], [0, 0, 0], 1], ['cyl', 2, [0.3, 0.2, 0.3], [0.55, 0.3, 0.5], [1.57, 0, 0], 0.3], ['cyl', 2, [0.3, 0.2, 0.3], [-0.55, 0.3, 0.5], [1.57, 0, 0], 0.3], ['cyl', 2, [0.3, 0.2, 0.3], [0.55, 0.3, -0.5], [1.57, 0, 0], 0.3], ['cyl', 2, [0.3, 0.2, 0.3], [-0.55, 0.3, -0.5], [1.57, 0, 0], 0.3], ['box', 1, [0.5, 0.3, 0.5], [-0.1, 0.95, 0], [0, 0, 0], 0.8], ['cyl', 1, [0.05, 0.7, 0.05], [0.4, 0.95, 0], [0, 0, 1.57], 0.4]],
+  heavy: [['box', 3, [2.2, 0.6, 1.3], [0, 0.65, 0], [0, 0, 0], 1], ['box', 2, [2.4, 0.5, 0.35], [0, 0.3, 0.72], [0, 0, 0], 0.35], ['box', 2, [2.4, 0.5, 0.35], [0, 0.3, -0.72], [0, 0, 0], 0.35], ['cyl', 3, [0.55, 0.45, 0.55], [-0.15, 1.2, 0], [0, 0, 0], 0.85], ['cyl', 1, [0.09, 1.6, 0.09], [0.85, 1.25, 0], [0, 0, 1.57], 0.45]],
+  flyer: [['cone', 3, [0.35, 2.2, 0.35], [0, 0, 0], [0, 0, -1.57], 1], ['box', 2, [0.7, 0.06, 2.4], [-0.2, 0, 0], [0, 0, 0], 0.8], ['box', 1, [0.4, 0.5, 0.05], [-0.9, 0.25, 0], [0, 0, 0], 0.7], ['cyl', 2, [0.14, 0.6, 0.14], [-0.6, -0.1, 0.5], [0, 0, 1.57], 0.4], ['cyl', 2, [0.14, 0.6, 0.14], [-0.6, -0.1, -0.5], [0, 0, 1.57], 0.4]],
+  show: [['sph', 4, [1.2, 0.8, 1.0], [0, 2.4, 0], [0, 0, 0], 1], ['cyl', 1, [0.16, 2.2, 0.16], [0.7, 1.1, 0.7], [0.3, 0, -0.3], 0.45], ['cyl', 1, [0.16, 2.2, 0.16], [-0.7, 1.1, 0.7], [0.3, 0, 0.3], 0.45], ['cyl', 1, [0.16, 2.2, 0.16], [0.7, 1.1, -0.7], [-0.3, 0, -0.3], 0.45], ['cyl', 1, [0.16, 2.2, 0.16], [-0.7, 1.1, -0.7], [-0.3, 0, 0.3], 0.45], ['cyl', 2, [0.14, 1.8, 0.14], [1.0, 2.5, 0.45], [0, 0, 1.57], 0.6], ['cyl', 2, [0.14, 1.8, 0.14], [1.0, 2.5, -0.45], [0, 0, 1.57], 0.6], ['box', 1, [0.6, 0.4, 0.6], [0.6, 3.1, 0], [0, 0, 0], 0.8]],
+  building: [['box', 3, [5, 2, 5], [0, 1, 0], [0, 0, 0], 0.75], ['cyl', 3, [1.4, 4, 1.4], [0.8, 4, 0.8], [0, 0, 0], 1], ['sph', 3, [1.3, 0.6, 1.3], [-1.2, 2.4, -1.2], [0, 0, 0], 0.9], ['cone', 1, [1.4, 1.6, 1.4], [0.8, 6.8, 0.8], [0, 0, 0], 0.6]],
+};
+function part(p, budget) {
+  const [kind, , s] = p;
+  let g;
+  if (kind === 'box') { const k = Math.max(1, Math.round(Math.sqrt(budget / 12))); g = new THREE.BoxGeometry(s[0], s[1], s[2], k, k, k); }
+  else if (kind === 'cyl') g = new THREE.CylinderGeometry(s[0], s[0], s[1], Math.max(3, Math.round(budget / 4)), 1);
+  else if (kind === 'cone') g = new THREE.ConeGeometry(s[0], s[1], Math.max(3, Math.round(budget / 2)), 1);
+  else { const h = Math.max(3, Math.round(Math.sqrt(budget / 4))), w = Math.max(4, Math.round(budget / (2 * (h - 1)))); g = new THREE.SphereGeometry(1, w, h); g.scale(s[0], s[1], s[2]); }
+  g = g.index ? g.toNonIndexed() : g;
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p[3]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...p[4])), new THREE.Vector3(1, 1, 1)));
+  const n = g.attributes.position.count, col = new Float32Array(n * 3).fill(p[5]);
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.deleteAttribute('uv');
+  return g;
+}
+function merge(gs) {
+  const n = gs.reduce((t, g) => t + g.attributes.position.count, 0), out = new THREE.BufferGeometry();
+  for (const a of ['position', 'normal', 'color']) { const arr = new Float32Array(n * 3); let o = 0; for (const g of gs) { arr.set(g.attributes[a].array, o); o += g.attributes[a].array.length; } out.setAttribute(a, new THREE.BufferAttribute(arr, 3)); }
+  out.computeBoundingSphere();
+  return out;
+}
+// a kind at a budget: its parts (the "today" mode draws them one mesh each) and their merge (the instanced mode)
+const SHAPES = {};
+function shapesFor(tier) {
+  const key = tier;
+  if (SHAPES[key]) return SHAPES[key];
+  const out = {};
+  for (const k of [...KIND_IDS, 'building']) {
+    const F = FORMS[k], W = F.reduce((t, p) => t + p[1], 0), T = TIERS[tier][k];
+    const parts = F.map((p) => part(p, (T * p[1]) / W)), merged = merge(parts);
+    if (k !== 'building') { const sc = KINDS[k].size / (k === 'infantry' ? 1 : k === 'flyer' ? 2.2 : k === 'show' ? 3.2 : 2.2); for (const g of [...parts, merged]) g.scale(sc, sc, sc); }
+    out[k] = { parts, merged, tris: merged.attributes.position.count / 3 };
+  }
+  return (SHAPES[key] = out);
+}
+
+// ── the scene: a rust plain, craters, two bases ──────────────────────────────────────────────────────────────────
+const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 1, 900);
+scene.background = new THREE.Color(0xc98b5e); scene.fog = new THREE.Fog(0xc98b5e, 260, 620);
+scene.add(new THREE.HemisphereLight(0xffe6cc, 0x4a2a1a, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 120, 40); scene.add(sun);
+{
+  const g = new THREE.PlaneGeometry(MAPX * 2 + 80, MAPZ * 2 + 80, 90, 60); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), h = Math.sin(x * 0.05) * Math.cos(z * 0.07) * 0.8 + Math.sin(x * 0.17 + z * 0.11) * 0.3;
+    p.setY(i, h - 0.4); c.setHSL(0.05, 0.55, 0.36 + h * 0.06); col.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })));
+  for (let k = 0; k < 14; k++) {
+    const r = 3 + rnd() * 7, ring = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.07, 4, 28), new THREE.MeshLambertMaterial({ color: 0xa65a35 }));
+    ring.rotation.x = Math.PI / 2; ring.position.set((rnd() - 0.5) * MAPX * 1.6, -0.5, (rnd() - 0.5) * MAPZ * 1.8); ring.scale.z = 0.25; scene.add(ring);
+  }
+}
+// ── the battle's state ──────────────────────────────────────────────────────────────────────────────────────────
+let units = [], shots = [], hits = [], buildings = [];
+const base = { earth: -MAPX + 6, mars: MAPX - 6 };
+function spawn(u, first) {
+  const K = KINDS[u.kind], sx = base[u.side];
+  u.x = u.px = sx + (u.side === 'earth' ? 1 : -1) * (first ? rnd() * 30 : rnd() * 6); u.z = u.pz = (rnd() - 0.5) * MAPZ * 1.6;
+  u.hp = K.hp; u.cd = rnd() * K.cd; u.alive = true; u.face = u.pface = u.side === 'earth' ? 0 : Math.PI;
+}
+function buildArmies() {
+  seed = 7; units = [];
+  for (const side of SIDES) for (let i = 0; i < S.n; i++) {
+    // the mix: each kind its share, laid round the list so every count keeps the proportions
+    let k = 0, acc = 0; const r = ((i * 0.618034) % 1) * 100;
+    for (; k < KIND_IDS.length - 1; k++) { acc += KINDS[KIND_IDS[k]].share; if (r < acc) break; }
+    const u = { side, kind: KIND_IDS[k], id: units.length }; spawn(u, true); units.push(u);
+  }
+  shots = []; hits = [];
+}
+// ── the sim: ten steps a second, the nearest foe found by a spatial grid or by looking at every unit ─────────────
+let buckets = new Map(), simMs = 0;
+const cellOf = (x, z) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
+function nearest(u, R) {
+  let best = null, bd = R * R;
+  const look = (v) => { if (!v.alive || v.side === u.side) return; const dx = v.x - u.x, dz = v.z - u.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = v; } };
+  if (S.grid === 'brute') { for (const v of units) look(v); return best; }
+  const c0 = Math.floor(u.x / CELL), r0 = Math.floor(u.z / CELL), k = Math.ceil(R / CELL);
+  for (let a = c0 - k; a <= c0 + k; a++) for (let b = r0 - k; b <= r0 + k; b++) { const L = buckets.get(a * 4096 + b); if (L) for (const v of L) look(v); }
+  return best;
+}
+function step() {
+  const t0 = performance.now();
+  if (S.grid === 'grid') { buckets = new Map(); for (const u of units) if (u.alive) { const c = cellOf(u.x, u.z); let L = buckets.get(c); if (!L) buckets.set(c, (L = [])); L.push(u); } }
+  for (const u of units) {
+    const K = KINDS[u.kind];
+    u.px = u.x; u.pz = u.z; u.pface = u.face;
+    if (!u.alive) { u.wait -= STEP; if (u.wait <= 0) spawn(u, false); continue; }
+    u.cd -= STEP;
+    const e = nearest(u, SIGHT);
+    if (e && (e.x - u.x) ** 2 + (e.z - u.z) ** 2 <= K.range * K.range) {
+      u.face = Math.atan2(e.z - u.z, e.x - u.x);
+      if (u.cd <= 0) { u.cd = K.cd; fire(u, e); }
+    } else {
+      const gx = e ? e.x : base[u.side === 'earth' ? 'mars' : 'earth'], gz = e ? e.z : u.z, d = Math.hypot(gx - u.x, gz - u.z) || 1;
+      u.face = Math.atan2(gz - u.z, gx - u.x);
+      u.x += ((gx - u.x) / d) * K.speed * STEP; u.z += ((gz - u.z) / d) * K.speed * STEP;
+    }
+  }
+  simMs = simMs * 0.9 + (performance.now() - t0) * 0.1;
+}
+const height = (u) => (KINDS[u.kind].alt || 0) + KINDS[u.kind].size * 0.5;
+function fire(u, e) {
+  const d = Math.hypot(e.x - u.x, e.z - u.z), t = d / 45;
+  shots.push({ x: u.x, y: height(u), z: u.z, tx: e.x, ty: height(e), tz: e.z, t: 0, T: t, to: e, dmg: KINDS[u.kind].dmg, big: KINDS[u.kind].dmg > 20 });
+}
+function land(s) {
+  const e = s.to;
+  if (e.alive) { e.hp -= s.dmg; if (e.hp <= 0) { e.alive = false; e.wait = 4; } }
+  if (S.shots === 'on') hits.push({ x: s.tx, y: s.ty, z: s.tz, t: 0, big: s.big || !e.alive });
+}
+
+// ── drawing ─────────────────────────────────────────────────────────────────────────────────────────────────────
+let layer = new THREE.Group(); scene.add(layer);
+let inst = null, naive = null, barsI = null;
+const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const tracer = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: 0xfff1a8 }), 4000);
+const flash = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.85 }), 2000);
+for (const m of [tracer, flash]) { m.frustumCulled = false; m.count = 0; scene.add(m); }
+const bgMat = new THREE.MeshBasicMaterial({ color: 0x111111, depthTest: false, transparent: true, opacity: 0.8 });
+const fgMat = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false });
+const barGeo = new THREE.PlaneGeometry(1, 0.14);
+function rebuild() {
+  scene.remove(layer); layer.traverse((o) => { if (o.material && o.material !== mat && o.material !== bgMat && o.material !== fgMat) o.material.dispose(); });
+  layer = new THREE.Group(); scene.add(layer); inst = null; naive = null; barsI = null;
+  buildArmies();
+  const SH = shapesFor(S.tier);
+  // the bases: eight buildings a side, at the building budget, drawn the same way as the units
+  buildings = [];
+  for (const side of SIDES) for (let i = 0; i < 8; i++) buildings.push({ side, x: base[side] + (side === 'earth' ? -1 : 1) * (2 + (i % 2) * 7), z: -28 + Math.floor(i / 2) * 18 });
+  if (S.mode === 'instanced') {
+    inst = {};
+    for (const side of SIDES) for (const k of KIND_IDS) {
+      const cap = Math.max(1, units.filter((u) => u.side === side && u.kind === k).length), m = new THREE.InstancedMesh(SH[k].merged, mat, cap);
+      m.frustumCulled = false; for (let i = 0; i < cap; i++) m.setColorAt(i, new THREE.Color(TEAM[side])); inst[side + k] = m; layer.add(m);
+    }
+    for (const side of SIDES) {
+      const B = buildings.filter((b) => b.side === side), m = new THREE.InstancedMesh(SH.building.merged, mat, B.length), o = new THREE.Object3D();
+      B.forEach((b, i) => { o.position.set(b.x, 0, b.z); o.rotation.y = side === 'earth' ? 0 : Math.PI; o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, new THREE.Color(TEAM[side]).lerp(new THREE.Color(0xdddddd), 0.5)); });
+      layer.add(m);
+    }
+    barsI = { bg: new THREE.InstancedMesh(barGeo, bgMat, units.length), fg: new THREE.InstancedMesh(barGeo, fgMat, units.length) };
+    for (const m of [barsI.bg, barsI.fg]) { m.frustumCulled = false; m.renderOrder = 5; layer.add(m); }
+  } else {
+    // today: each part its own mesh and its own material, two sprites for the health bar (the RTS page's way)
+    naive = units.map((u) => {
+      const g = new THREE.Group(), body = new THREE.Group();
+      for (const p of SH[u.kind].parts) body.add(new THREE.Mesh(p, new THREE.MeshLambertMaterial({ vertexColors: true, color: TEAM[u.side] })));
+      const bg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x111111, transparent: true, opacity: 0.8, depthTest: false })), fg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x6bff8a, depthTest: false }));
+      for (const s of [bg, fg]) { s.scale.set(KINDS[u.kind].size, 0.14, 1); s.renderOrder = 5; g.add(s); }
+      g.add(body); layer.add(g);
+      return { g, body, bg, fg };
+    });
+    for (const b of buildings) { const g = new THREE.Group(); for (const p of SH.building.parts) g.add(new THREE.Mesh(p, new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(TEAM[b.side]).lerp(new THREE.Color(0xdddddd), 0.5) }))); g.position.set(b.x, 0, b.z); layer.add(g); }
+  }
+  drawBudget();
+}
+const o3 = new THREE.Object3D(), tmpC = new THREE.Color(), M4 = new THREE.Matrix4(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), RIGHT = new THREE.Vector3();
+const hpColour = (k) => (k > 0.5 ? 0x6bff8a : k > 0.25 ? 0xffd23d : 0xff6b5a);
+function draw(a, dt) {
+  const counts = {};
+  RIGHT.set(1, 0, 0).applyQuaternion(camera.quaternion);
+  for (const u of units) {
+    const K = KINDS[u.kind], x = u.px + (u.x - u.px) * a, z = u.pz + (u.z - u.pz) * a, f = u.pface + (((u.face - u.pface + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * a, y = K.alt || 0;
+    const k = u.hp / K.hp, showBar = u.alive && (S.bars === 'all' || (S.bars === 'hurt' && k < 0.999)), top = y + K.size * 1.25 + 0.4;
+    if (inst) {
+      const m = inst[u.side + u.kind], i = counts[u.side + u.kind] || 0;
+      if (u.alive) { o3.position.set(x, y, z); o3.rotation.set(0, -f, 0); o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); counts[u.side + u.kind] = i + 1; }
+      const b = counts.bar || 0;
+      if (showBar) {
+        V.set(x, top, z); Sc.set(K.size, 1, 1); barsI.bg.setMatrixAt(b, M4.compose(V, camera.quaternion, Sc));
+        Sc.set(K.size * Math.max(0.02, k), 1, 1); V.addScaledVector(RIGHT, -(K.size * (1 - k)) / 2); barsI.fg.setMatrixAt(b, M4.compose(V, camera.quaternion, Sc));
+        barsI.fg.setColorAt(b, tmpC.setHex(hpColour(k))); counts.bar = b + 1;
+      }
+    } else {
+      const N = naive[u.id];
+      N.g.visible = u.alive; N.g.position.set(x, y, z); N.body.rotation.y = -f;
+      N.bg.visible = N.fg.visible = showBar; N.bg.position.y = N.fg.position.y = top - y;
+      N.fg.scale.x = K.size * Math.max(0.02, k); N.fg.position.x = -(K.size * (1 - k)) / 2; N.fg.material.color.setHex(hpColour(k));
+    }
+  }
+  if (inst) {
+    for (const key in inst) { inst[key].count = counts[key] || 0; inst[key].instanceMatrix.needsUpdate = true; }
+    barsI.bg.count = barsI.fg.count = counts.bar || 0;
+    for (const m of [barsI.bg, barsI.fg]) m.instanceMatrix.needsUpdate = true;
+    if (barsI.fg.instanceColor) barsI.fg.instanceColor.needsUpdate = true;
+  }
+  // shots fly, land; hits flare and fade
+  let n = 0;
+  for (const s of shots) {
+    s.t += dt;
+    if (s.t >= s.T) { land(s); s.done = true; continue; }
+    if (S.shots !== 'on' || n >= 4000) continue;
+    const k = s.t / s.T; o3.position.set(s.x + (s.tx - s.x) * k, s.y + (s.ty - s.y) * k + Math.sin(k * Math.PI) * 1.2, s.z + (s.tz - s.z) * k);
+    o3.rotation.set(0, -Math.atan2(s.tz - s.z, s.tx - s.x), 0); o3.scale.setScalar(s.big ? 2 : 1); o3.updateMatrix(); tracer.setMatrixAt(n++, o3.matrix);
+  }
+  shots = shots.filter((s) => !s.done); tracer.count = n; tracer.instanceMatrix.needsUpdate = true;
+  n = 0;
+  for (const h of hits) { h.t += dt; if (h.t > 0.35 || n >= 2000) continue; o3.position.set(h.x, h.y, h.z); o3.rotation.set(0, 0, 0); o3.scale.setScalar((h.big ? 2.2 : 0.8) * (0.4 + h.t * 2)); o3.updateMatrix(); flash.setMatrixAt(n++, o3.matrix); }
+  hits = hits.filter((h) => h.t <= 0.35); flash.count = n; flash.instanceMatrix.needsUpdate = true;
+}
+
+// ── the camera and the frame ────────────────────────────────────────────────────────────────────────────────────
+const CAMS = { wide: [0, 140, 185, 0, 0, 8], battle: [0, 62, 96, 0, 0, 10], close: [4, 24, 40, 0, 2, 6] };
+function aimCamera() { const c = CAMS[S.cam]; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); }
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setPixelRatio(S.dpr === 'device' ? window.devicePixelRatio || 1 : 1);
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement);
+let last = 0, acc = 0, cpu = 0;
+const gaps = [];
+function frame(t) {
+  const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
+  if (last) { gaps.push(t - last); if (gaps.length > 600) gaps.shift(); }
+  last = t;
+  const c0 = performance.now();
+  acc += dt;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  draw(acc / STEP, dt);
+  renderer.render(scene, camera);
+  cpu = cpu * 0.9 + (performance.now() - c0) * 0.1;
+  requestAnimationFrame(frame);
+}
+function readout(win) {
+  const G = gaps.slice(-win), mean = G.reduce((a, b) => a + b, 0) / Math.max(1, G.length), s = G.slice().sort((a, b) => a - b), p99 = s[Math.floor(s.length * 0.99)] || mean;
+  return { fps: 1000 / mean, low: 1000 / p99, cpu, sim: simMs, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, alive: units.filter((u) => u.alive).length };
+}
+const fmt = (v) => (v >= 10000 ? Math.round(v / 1000) + 'k' : String(Math.round(v)));
+setInterval(() => {
+  const r = readout(120);
+  $('fps').textContent = r.fps.toFixed(0); $('fps').className = r.fps >= 55 ? 'ok' : 'bad';
+  $('low').textContent = r.low.toFixed(0); $('low').className = r.low >= 40 ? 'ok' : 'bad';
+  $('cpu').textContent = r.cpu.toFixed(1); $('calls').textContent = fmt(r.calls); $('tris').textContent = fmt(r.tris); $('sim').textContent = r.sim.toFixed(2);
+  $('alive').textContent = `${r.alive} standing · ${shots.length} shots in the air`;
+}, 500);
+
+// ── the rail ────────────────────────────────────────────────────────────────────────────────────────────────────
+function drawBudget() {
+  const SH = shapesFor(S.tier);
+  $('budget').innerHTML = '<thead><tr><th>Kind</th><th>Budget</th><th>Built</th><th>Share</th></tr></thead><tbody>' + [...KIND_IDS, 'building'].map((k) => `<tr><td>${k === 'building' ? 'Building' : KINDS[k].name}</td><td>${TIERS[S.tier][k]}</td><td>${SH[k].tris}</td><td>${k === 'building' ? '8 a side' : KINDS[k].share + '%'}</td></tr>`).join('') + '</tbody>';
+}
+function sync() { for (const id of ['mode', 'tier', 'bars', 'shots', 'grid', 'dpr', 'cam']) for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === S[id])); $('nOut').textContent = S.n; $('n').value = S.n; }
+function apply(cfg) {
+  const re = ['n', 'mode', 'tier'].some((k) => cfg[k] !== undefined && cfg[k] !== S[k]);
+  Object.assign(S, cfg); sync(); aimCamera(); resize(); if (re) rebuild();
+}
+for (const id of ['mode', 'tier', 'bars', 'shots', 'grid', 'dpr', 'cam']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) apply({ [id]: b.dataset.v }); });
+$('n').addEventListener('input', (e) => { $('nOut').textContent = e.target.value; });
+$('n').addEventListener('change', (e) => apply({ n: Number(e.target.value) }));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function measure(ms) { gaps.length = 0; await wait(ms); return readout(gaps.length); }
+$('bench').addEventListener('click', async () => {
+  const btn = $('bench'), keep = { ...S }, rows = [];
+  btn.disabled = true;
+  for (const mode of ['today', 'instanced']) for (const n of [25, 50, 100, 150]) {
+    btn.textContent = `Running: ${mode}, ${n} a side`;
+    apply({ mode, n }); await wait(1200);
+    const r = await measure(4000); rows.push({ mode, n, ...r });
+    $('results').tBodies[0].innerHTML = rows.map((x) => `<tr><td>${x.mode === 'today' ? 'Today' : 'Instanced'}</td><td>${x.n}</td><td class="${x.fps >= 55 ? 'ok' : 'bad'}">${x.fps.toFixed(0)}</td><td class="${x.low >= 40 ? 'ok' : 'bad'}">${x.low.toFixed(0)}</td><td>${fmt(x.calls)}</td><td>${fmt(x.tris)}</td></tr>`).join('');
+  }
+  apply(keep); btn.disabled = false; btn.textContent = 'Run the benchmark again';
+});
+window.__lab = { apply, measure, state: () => ({ ...S }), budgets: () => Object.fromEntries(Object.entries(shapesFor(S.tier)).map(([k, v]) => [k, v.tris])) };
+sync(); aimCamera(); resize(); rebuild(); requestAnimationFrame(frame);
+}
+</script>
