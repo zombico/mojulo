@@ -55,3 +55,15 @@ describe('the run mechanic: scored off the runner\'s bus', () => {
     expect(listensForHits({ reactions: [{ on: 'enter' }] })).toBe(false);
   });
 });
+
+import { levelLit } from './runner.js';
+import { FOE_FAMILIES } from './foe-families.js';
+import { RAILS } from './rails.js';
+describe('a routed level\'s bodies lit at its hour', () => {
+  it('the cast light carries the level\'s hour beside its cube; a level with none as before', () => {
+    const routed = Object.keys(FOE_FAMILIES)[0], G = { feel: RAILS[routed].handles.pole }, cube = { from: 'island-noon' };
+    const at = (hour) => levelLit(G, { manifest: { kind: 'map', level: { geocube: cube, ...(hour !== undefined ? { hour } : {}) } } }).manifest.castLight;
+    expect(at('night')).toEqual({ cube, hour: 'night' });
+    expect(at()).toEqual({ cube });
+  });
+});

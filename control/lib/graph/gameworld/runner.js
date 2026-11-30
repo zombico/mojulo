@@ -846,10 +846,12 @@ const foeSteps = (G, ref, ready, ids = null) => {
 };
 // a routed rail's level LIT BY ITS OWN CUBE (gameworld/foe-families.js): a map page that is no form page asks the cast rig
 // for its bodies all the same (`castLight`, world-scene.js), from the level's own cube, so the hero and its foes stand in
-// the light and the palette of the level they are on, level by level; a form page's land lights them already
-const levelLit = (G, args) => {
+// the light and the palette of the level they are on, level by level; a form page's land lights them already. At the
+// level's HOUR (its style's, `level.hour`), as its land is lit at it: the bodies at dusk or by night as the land is, never
+// at the cube's noon (no hour: as before)
+export const levelLit = (G, args) => {
   const m = args?.manifest;
-  return familyOf(G) && m && m.kind === 'map' && m.level?.geocube !== undefined && m.castLight === undefined ? { ...args, manifest: { ...m, castLight: { cube: m.level.geocube } } } : args;
+  return familyOf(G) && m && m.kind === 'map' && m.level?.geocube !== undefined && m.castLight === undefined ? { ...args, manifest: { ...m, castLight: { cube: m.level.geocube, ...(m.level.hour !== undefined ? { hour: m.level.hour } : {}) } } } : args;
 };
 // a level's print: its args', and where foes stand its bestiary's (the cast is a function the args' JSON leaves out, so an
 // entry's vanish, states or skin changed would leave the level as it was made); a level with none prints as before

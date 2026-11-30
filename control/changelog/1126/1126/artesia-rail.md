@@ -290,3 +290,13 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Joining:** with no `joins` flag it is there from the start; with one it sleeps until the flag.
   - **The close-up:** its looks are still minted, as the figure a close-up shows.
   - **In Ceres:** Ramba glows a cool blue-white from the first scene, and Amara an amber-gold on `freed-amara`.
+- **A routed level's bodies lit at its hour** (`runner.js` `levelLit`): the cast light of a level lit by its own cube
+  now carries the level's hour beside the cube (`castLight: { cube, hour }`, which the page already reads).
+  - **What it fixes:** the hero, the cast and the foes stand at dusk or by night as the land does, where before they
+    stayed at the cube's noon while the land darkened around them.
+  - **Unchanged:** a level with no hour is as before.
+- **The fairies' light** (the page's orb, `index.js` `ORB_LIGHT`): a glow member's orb now lights what is near it a little
+  in its colour, through the shot light's `more` hook, on a page that has an orb and carries no shot light of its own.
+  - **Its core:** an opaque ball of its colour, so the hue holds by day; its halos still add.
+  - **In Ceres:** Ramba's and Amara's colours are a little deeper (`#8cc8ff`, `#ffb43c`), so the two read apart.
+  - **Everywhere else:** a page with no orb carries none of the orb's code.
