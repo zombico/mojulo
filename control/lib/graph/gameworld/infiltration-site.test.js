@@ -42,6 +42,19 @@ describe('a stealth level on a site', () => {
     expect(C.castLight).toBeUndefined();                                            // (the cube lights its cast)
   });
 
+  it('moors a ship on it: its deck at the floor, the boat water under it at its waterline on a calm swell', () => {
+    const Pm = readInfiltration({ ...v, ground: { site: { ...v.ground.site, ship: { vehicle: 'supply ship', at: [-4, -50] } } } }), Tm = siteOf(Pm);
+    const St = infiltrationStage({}, Pm), C = infiltrationCast({ id: 's', feel: 'steel-serpents' }, Pm), ship = C.entities.find((e) => e.id === 'ship');
+    expect(ship.body).toEqual({ type: 'figure-rig', figure: 'ship' });
+    expect(ship.transform.pos).toEqual([...Tm.world([-4, -50]), Tm.floor]);
+    expect(C.figures.ship).toBeTruthy();
+    expect(St.shipSea.at).toEqual(Tm.world([-4, -50]));
+    expect(St.shipSea.speed).toBe(0);
+    expect(St.shipSea.z).toBeLessThan(Tm.floor - 1);                                // (its water under its deck)
+    expect(Math.max(...St.shipSea.sea.swell.map((w) => w.amp))).toBeLessThan(0.05);
+    expect(() => readInfiltration({ ...v, ground: { site: { ...v.ground.site, ship: { vehicle: 'supply ship' } } } })).toThrow(/ship is \{ vehicle, at/);
+  });
+
   it('refuses a box of our own on a site: its cover is the yard\'s', () => {
     expect(() => readInfiltration({ ...v, cover: [{ id: 'c', at: [0, -10], size: [1, 1, 1] }] })).toThrow(/yard/);
     expect(() => readInfiltration({ ...v, ground: { site: { buildings: [] } } })).toThrow(/buildings/);

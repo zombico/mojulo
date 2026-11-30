@@ -443,169 +443,26 @@
         }
       },
       "infiltration": {
-        "ground": {
-          "pen": {
-            "ship": "supply ship"
-          }
-        },
         "night": true,
         "kit": [
           "dart"
         ],
         "start": [
-          -15,
-          -38
+          -19,
+          -88.5
         ],
         "heading": 90,
-        "cover": [
-          {
-            "id": "box-1",
-            "at": [
-              -19.6,
-              -24
-            ],
-            "size": [
-              2.4,
-              6,
-              2.6
-            ],
-            "colour": "#3d5a63",
-            "piece": "container"
-          },
-          {
-            "id": "box-2",
-            "at": [
-              -12.2,
-              -14
-            ],
-            "size": [
-              2.4,
-              6,
-              2.6
-            ],
-            "colour": "#6b3a2e",
-            "piece": "container"
-          },
-          {
-            "id": "box-3",
-            "at": [
-              -17.5,
-              -3
-            ],
-            "size": [
-              6,
-              2.4,
-              2.6
-            ],
-            "colour": "#5a5a3a",
-            "piece": "container"
-          },
-          {
-            "id": "crates-1",
-            "at": [
-              -13,
-              4
-            ],
-            "size": [
-              1.2,
-              2.4,
-              1
-            ],
-            "piece": "crate"
-          },
-          {
-            "id": "box-4",
-            "at": [
-              -19.6,
-              8
-            ],
-            "size": [
-              2.4,
-              6,
-              2.6
-            ],
-            "colour": "#2f4a5a",
-            "piece": "container"
-          },
-          {
-            "id": "crates-2",
-            "at": [
-              -15,
-              26
-            ],
-            "size": [
-              3,
-              1.2,
-              1
-            ],
-            "piece": "crate"
-          },
-          {
-            "id": "box-5",
-            "at": [
-              -12.4,
-              31
-            ],
-            "size": [
-              2.4,
-              5,
-              2.6
-            ],
-            "colour": "#6b5a2f",
-            "piece": "container"
-          },
-          {
-            "id": "crates-3",
-            "at": [
-              -12,
-              46
-            ],
-            "size": [
-              2.4,
-              1.2,
-              1
-            ],
-            "piece": "crate"
-          },
-          {
-            "id": "drums",
-            "at": [
-              -19.5,
-              47
-            ],
-            "size": [
-              1.2,
-              1.2,
-              1.2
-            ],
-            "piece": "drum"
-          },
-          {
-            "id": "box-6",
-            "at": [
-              9,
-              50
-            ],
-            "size": [
-              6,
-              2.4,
-              2.6
-            ],
-            "colour": "#3d5a63",
-            "piece": "container"
-          }
-        ],
         "guards": [
           {
             "id": "quay-patrol",
             "kind": "patrol",
             "at": [
-              -14.5,
-              -28
+              -18.5,
+              -78.5
             ],
             "to": [
-              -14.5,
-              12
+              -18.5,
+              -38.5
             ],
             "wears": "rifleman"
           },
@@ -613,12 +470,12 @@
             "id": "slow-sentry",
             "kind": "patrol",
             "at": [
-              -21,
-              21
+              -25,
+              -29.5
             ],
             "to": [
-              -11,
-              21
+              -15,
+              -29.5
             ],
             "speed": 1.1,
             "wears": "sentry"
@@ -627,13 +484,13 @@
             "id": "gantry-lookout",
             "kind": "post",
             "at": [
-              -19.4,
-              16.5
+              -23.4,
+              -34
             ],
-            "z": 4.2,
+            "z": 3.2,
             "facing": [
-              -15,
-              -12
+              -19,
+              -62.5
             ],
             "cone": 0.55,
             "range": 18,
@@ -643,13 +500,13 @@
             "id": "control-post",
             "kind": "post",
             "at": [
-              -2,
-              41.5
+              -6,
+              -9
             ],
-            "z": 3.4,
+            "z": 3.2,
             "facing": [
-              -15,
-              30
+              -19,
+              -20.5
             ],
             "cone": 0.7,
             "range": 15,
@@ -659,12 +516,12 @@
             "id": "head-patrol",
             "kind": "patrol",
             "at": [
-              -20,
-              50
+              -24,
+              -3.5
             ],
             "to": [
-              12,
-              50
+              8,
+              -3.5
             ],
             "wears": "rifleman"
           },
@@ -672,12 +529,12 @@
             "id": "door-sentry",
             "kind": "post",
             "at": [
-              -14.5,
-              53.5
+              -18.5,
+              3
             ],
             "facing": [
-              0,
-              53.5
+              -4,
+              3
             ],
             "wears": "breacher"
           }
@@ -689,8 +546,8 @@
         "backup": {
           "count": 2,
           "from": [
-            -17.9,
-            54
+            -21.9,
+            3.5
           ],
           "wears": "rifleman"
         },
@@ -701,8 +558,8 @@
           },
           {
             "reach": [
-              -15,
-              46
+              -19,
+              -4.5
             ],
             "radius": 4,
             "text": "Reach the head quay"
@@ -712,10 +569,207 @@
             "text": "Use the stair door's reader"
           }
         ],
+        "ground": {
+          "site": {
+            "cube": "upland-morning",
+            "hour": "night",
+            "run": 20,
+            "at": {
+              "x": 47,
+              "y": 101.5,
+              "facing": "-y",
+              "floor": 1.5
+            },
+            "ground": {
+              "room": 30,
+              "amplitude": 0,
+              "depth": 0,
+              "drift": 0,
+              "bump": {
+                "height": 0
+              },
+              "cavern": {
+                "light": "fluorescent",
+                "ends": "open",
+                "span": 38,
+                "height": 14,
+                "formations": 0.15,
+                "cracks": 0.2
+              },
+              "edits": [
+                {
+                  "op": "flatten",
+                  "at": [
+                    33,
+                    61.5
+                  ],
+                  "size": [
+                    58,
+                    110
+                  ],
+                  "falloff": 3,
+                  "to": 1.4
+                },
+                {
+                  "op": "lower",
+                  "at": [
+                    43,
+                    48.4
+                  ],
+                  "size": [
+                    19.76,
+                    80.8
+                  ],
+                  "falloff": 0.8,
+                  "depth": 9,
+                  "shape": "mesa"
+                }
+              ]
+            },
+            "buildings": [
+              {
+                "use": "workshop",
+                "look": {
+                  "construction": "bunker",
+                  "palette": "military"
+                },
+                "yard": {
+                  "depth": 9,
+                  "stacks": [
+                    {
+                      "at": [
+                        -23.6,
+                        -74.5
+                      ],
+                      "along": "y",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        -16.2,
+                        -64.5
+                      ],
+                      "along": "y",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        -21.5,
+                        -53.5
+                      ],
+                      "along": "x",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        -23.6,
+                        -42.5
+                      ],
+                      "along": "y",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        -16.4,
+                        -19.5
+                      ],
+                      "along": "y",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        5,
+                        -0.5
+                      ],
+                      "along": "x",
+                      "half": true
+                    }
+                  ],
+                  "barriers": [
+                    {
+                      "at": [
+                        -17,
+                        -46.5
+                      ],
+                      "along": "y"
+                    },
+                    {
+                      "at": [
+                        -19,
+                        -24.5
+                      ],
+                      "along": "x"
+                    },
+                    {
+                      "at": [
+                        -16,
+                        -4.5
+                      ],
+                      "along": "x"
+                    },
+                    {
+                      "at": [
+                        -23,
+                        -7.5
+                      ],
+                      "along": "y"
+                    }
+                  ],
+                  "towers": [
+                    {
+                      "at": [
+                        -23.38,
+                        -34.05
+                      ],
+                      "size": [
+                        4,
+                        4
+                      ],
+                      "high": 3,
+                      "stairs": [
+                        {
+                          "way": "+y",
+                          "run": 5,
+                          "wide": 1.6
+                        }
+                      ]
+                    },
+                    {
+                      "at": [
+                        -6,
+                        -9
+                      ],
+                      "size": [
+                        6,
+                        6
+                      ],
+                      "high": 3,
+                      "stairs": [
+                        {
+                          "way": "+x",
+                          "run": 5,
+                          "wide": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "ship": {
+              "vehicle": "supply ship",
+              "at": [
+                -4,
+                -50.5
+              ],
+              "heading": 1.5708
+            }
+          }
+        },
         "marks": {
           "stern-deck": [
-            0,
-            -32,
+            -4,
+            -82.5,
             1
           ]
         }
@@ -875,8 +929,8 @@
           "when": {
             "use": {
               "at": [
-                -17.88,
-                54.55
+                25.12,
+                105.55
               ],
               "r": 2,
               "prompt": "Use the reader"

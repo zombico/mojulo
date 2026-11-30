@@ -104,6 +104,19 @@ function penOf(P) {
   return S;
 }
 
+// (a SHIP MOORED on a site, ground.site.ship: the ship's deck at the apron's floor, the boat water under it at its
+// waterline on a swell a third as tall as the open sea's; built once a ship, as a pen's was)
+const MOORED = Object.freeze({ swell: 0.35 });
+function siteShipOf(P) {
+  const W = P.site?.ship; if (!W) return null;
+  const T = P._site ?? siteOf(P), D = shipDeck(W.vehicle, { speed: 0, night: !!P.night, ...(P.night ? { sky: NIGHT.sky } : {}) }), at = T.world(W.at);
+  const heading = T.heading(W.heading ?? Math.PI / 2);
+  return { figure: D.figure, at: [at[0], at[1], T.floor], heading,
+    shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
+}
+const SITE_SHIPS = new WeakMap();
+const siteShip = (P) => { if (!SITE_SHIPS.has(P)) SITE_SHIPS.set(P, siteShipOf(P)); return SITE_SHIPS.get(P); };
+
 // (a cliff yard, built once: every place the level names on its apron, off its buildings; a raised guard on its own)
 let YARD = null;
 function yardOf(P) {
@@ -134,7 +147,7 @@ function onLand(P) {
 export function infiltrationStage(G, P0) {
   const P = onLand(P0);
   // (A SITE: the geocube's own recipe, built by it; nothing of ours drawn)
-  if (P.site) return { ...P._site.recipe, title: 'infiltration' };
+  if (P.site) { const Sh = siteShip(P); return { ...P._site.recipe, title: 'infiltration', ...(Sh ? { shipSea: Sh.shipSea } : {}) }; }
   const k = P.night ? NIGHT.dim : 1, faces = [], colliders = [];
   const Pn = P.pen ? penOf(P) : null, Bt = builtOf(P);
   const S = P.ship ? shipOf(P) : null;
@@ -285,7 +298,7 @@ export function infiltrationCast(G, P0, { refs = {}, stunt = false } = {}) {
   for (const e of [...guards, ...backup]) if (e.body.figure !== guard0.body.figure && Array.isArray(e.rule.loadout)) e.rule = { ...e.rule, loadout: e.rule.loadout.map((x) => (x && x.figure === guard0.body.figure ? { ...x, figure: e.body.figure } : x)) };
   const figures = { ...Object.fromEntries(Object.entries(M.figures).filter(([k]) => !/^target/.test(k))), ...Object.fromEntries(Object.entries(worn).map(([k, f]) => [k, Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined))])) };
   // (a SHIP under the level: its figure as the shelf draws it, a body that stands still with its deck at the floor)
-  const S = P.ship ? shipOf(P) : P.pen ? penOf(P).ship : null;
+  const S = P.ship ? shipOf(P) : P.pen ? penOf(P).ship : P.site ? siteShip(P) : null;
   if (S) figures.ship = S.figure;
   const ship = S ? [{ id: 'ship', rule: { type: 'static' }, body: { type: 'figure-rig', figure: 'ship' }, transform: { pos: S.at.slice(), heading: S.heading } }] : [];
   return { figures, entities: [hero, ...guards, ...backup, ...ship], camera: M.camera, events: M.events, fxStyle: M.fxStyle, figureGrade: M.figureGrade, castLight: castLightOf(P, M.castLight), legend: INFILTRATION_LEGEND, guards: [...guards.map((g) => g.id), ...backupIds] };

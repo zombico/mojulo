@@ -237,3 +237,16 @@
   name it, and its `run` (how long the land is). The prologue's cliff yard: an island headland, the far cliff behind
   the research wing, a rock wall past the shed, and its two ends falling 16 m to the sea, the run lengthened to 23 s so
   the base stands clear of both lips.
+- **A cavern spans a hall** (era/cavern.js `span`): a cavern's open-side wall stood just past its walk's edge, so a
+  cave was a passage as wide as its walk. `span` (0 to 40 m) stands it further out: a hall in the rock (a sea pen, a
+  hangar cut into a cliff), its floor the land's, shaped by the trail's edits; its floor's dressing, its wall rocks and
+  its walls' feet read the same line. Absent, the cavern is built as before.
+- **A cavern on a gritty land** (era/isekai.js): on a gritty cube (limestone crags) every cavern failed as it was laid,
+  its land's rims broken as an island's are and a face left with no corners for the stones. Underground the rims are
+  the cave's walls: a cavern's stones are strewn the cave's way on any cube.
+- **The hangar dock on the geocube** (the prologue's level; infiltration-site.js `ship`): the sea pen re-said as a cave
+  cut into the cliff's foot, built by the geocube: a cavern with a hall's span, its quays the floor laid level, the basin
+  cut nine metres under them, the supply ship moored in it with its deck at the quays (ship-deck.js, the boat water
+  under it on a calm swell), the stair's passage out at its north end. Its containers, its barriers, the gantry and the
+  control room's raised post are the head-quay workshop's yard (stacks, barriers, towers). A site may moor a ship
+  (`ship: { vehicle, at, heading? }`); the geocube carries a level's `shipSea`. Every place the pen's, carried.

@@ -740,10 +740,11 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   const strewn = [];
   // (a cavern's walk strewn with stones, its edges most: era/cavern.js; a gritty land's are strewn below)
   // (the cave's, every one: no grass hat on a stone underground)
-  if (site.cavern && !broken) strewn.push(...[...strewStones(st, { faces: ribbon, rocks: [], heightAt: site.ground, seed, grit: CAVE_GRIT }),
+  // (and on a gritty cube too: underground the land's rims are the cave's walls, never broken as an island's are)
+  if (site.cavern) strewn.push(...[...strewStones(st, { faces: ribbon, rocks: [], heightAt: site.ground, seed, grit: CAVE_GRIT }),
     // (and its edge heaped as a dirt trail's is, more and bigger, the walk run into the floor under them: CAVERN_EDGE)
     ...strewEdge(st, { site, heightAt: site.ground, seed, grit: 1, keep, inShare: 0.3, edge: CAVERN_EDGE })].map((b) => ({ ...b, cave: true })));
-  if (broken) {
+  if (broken && !site.cavern) {
     breakRims([...ground.faces, ...ribbon], { grit: broken, seed, dx: site.grid.dx });
     // (a made trail takes no pebbles off its corners: it is kept)
     strewn.push(...strewStones(st, { faces: [...ground.faces, ...(inDirt ? ribbon : ribbon.filter((f) => f.cls !== 'trail'))], rocks: [...boulders], heightAt: site.ground, seed, grit: broken }));
