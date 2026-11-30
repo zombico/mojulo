@@ -305,3 +305,8 @@
 - **A tall hall's lamps light its floor** (era/bay.js): a high-bay's reach was its card's fifteen metres however high
   it hung, so in a hall a lamp hangs fifteen metres up in its light died at the floor and the floor read dark. A
   high-bay now reaches at least twice its height over the floor; a hall under seven and a half metres is as it was.
+- **A building's cast lit by its hall** (infiltration-level.js castLightOf; jericho build): a stealth level in a building
+  lit its cast (the operative, the guards, a moored ship) with the night's moon, as if outdoors. Under a roof its cast
+  takes its hall's light: the high-bays' cool white from nearly overhead, at their strength, a faint rim. The prologue's
+  building levels are drawn in the form render, its rooms lit by their own lamps and its craft drawn as the shelf draws
+  them.

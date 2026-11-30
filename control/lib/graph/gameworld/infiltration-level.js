@@ -250,9 +250,14 @@ export function infiltrationMechanics(P0) {
 // lamps' sodium from overhead, on a deck at sea the moon's; a faint rim, a dark suit lifted three times at most. By day,
 // the room's own
 const NIGHT_CAST = Object.freeze({ elevation: 55, azimuth: 200, gain: 0.7, rim: Object.freeze({ strength: 0.12, power: 4 }), moon: '#b4bce0' });
+// (in a building, its hall's light: its high-bays' cool white from nearly overhead, at their strength, a faint rim; the
+// bay kits' lamps, era/style/bay-axes.js `highbay`)
+const HALL_CAST = Object.freeze({ color: '#e6edff', elevation: 78, azimuth: 200, gain: 1.05, rim: Object.freeze({ strength: 0.1, power: 4 }) });
 function castLightOf(P, room) {
   // (on a site the cube lights its cast as it lights its land: the form page's own rig, worlds/world-scene.js)
   if (P.site) return undefined;
+  // (in a building, under its roof: its lamps light its cast, night or day outside)
+  if (P.building) return { cube: { from: 'city-night', light: { reference: 'city-night', moon: { color: HALL_CAST.color, elevation: HALL_CAST.elevation, azimuth: HALL_CAST.azimuth, gain: HALL_CAST.gain }, rim: { ...HALL_CAST.rim } } } };
   if (!P.night) return room;
   const color = P.pen ? SEA_PEN.light.color : NIGHT_CAST.moon;
   return { cube: { from: 'city-night', light: { reference: 'city-night', moon: { color, elevation: NIGHT_CAST.elevation, azimuth: NIGHT_CAST.azimuth, gain: NIGHT_CAST.gain }, rim: { ...NIGHT_CAST.rim } } } };
