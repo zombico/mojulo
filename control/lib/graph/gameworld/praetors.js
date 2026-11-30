@@ -313,6 +313,33 @@ export const PRAETORS = f({
         ]) }),
       palette: f({ Skin: '#1a1618', Plate: '#30283a', Iron: '#3a3240', Trim: '#bdbbc0', Rivet: '#d8d6d2', Accent: '#bdbbc0', Leather: '#1a1418', Pale: '#c9c8c6', Mane: '#efebe2', Socket: '#0c0a10', Glow: '#f0b030' }),
       gear: f({ right: f({ item: 'greatsword', style: f({ id: 'caillus', dials: f({ stylize: 0.5, mass: 1.35, focus: 'blade', ornament: 0 }), lean: f({ W: 1.2, L: 0.92, span: 0.9 }), language: f({ blade: 'cleaver', guard: 'spiked', pommel: 'spike', grip: 'cord' }), edge: f({ fuller: 0, bevel: 0.8, barbs: 6 }), roles: f({ blade: f(['matte', '#d2d1cc']), fittings: f(['matte', '#30283a']), accent: f(['matte', '#c9c8c6']), wrap: f(['matte', '#1a1418']) }) }) }) }) }) }),
+  // THE FOURTH (the first of the five fought in any order): Horthval, a warlord of the north on the watchtower's lookout:
+  // a horned helm, its horns bronze, a dark mask with amber eyes; heavy pale plate under broad pauldrons, a fur skirt, a
+  // black belt and its gold buckle; a great warhammer over his shoulder. His hammer breaks the floor: fronts rolling out
+  // from its blows, stones brought down round the knight. He teaches THE GROUND (Gondul's, the arena's hazards): read
+  // the floor, keep moving, never trade blows standing in one place
+  horthval: f({ order: 4, name: 'Horthval', title: 'the Fourth Praetor', arena: 'watchtower', class: 'brute', tier: 1.4,
+    reads: 'a horned warlord of the north: bronze horns, a dark mask and amber eyes, heavy pale plate and broad pauldrons, a fur skirt, a great warhammer over his shoulder',
+    habit: 'the ground: read the floor, keep moving, never stand and trade',
+    look: f({ tell: '#d9a84a', hazard: '#c8643a' }),
+    moves: f({
+      'thunder-blow': f({ pattern: 'quake', says: 'heaves the hammer off his shoulder and high over his horns; the floor shudders under him' }),
+      'skull-splitter': f({ pattern: 'cleave', says: 'draws the hammer back over his shoulder in both hands', tune: f({ reach: 3.4, harm: 0.22 }) }),
+      'broad-swing': f({ pattern: 'sweep', says: 'lets the hammer hang low and swings it round flat; the arc is marked', tune: f({ reach: 7 }) }),
+      'mountain-fall': f({ pattern: 'rain', says: 'strikes the stone over him; the ceiling cracks, and where it falls is marked' }),
+      'earth-breaker': f({ pattern: 'toll', says: 'raises the hammer in both hands and brings it down on the floor itself; the room rings before it breaks' }),
+    }),
+    phases: f([
+      f({ moves: f({ 'thunder-blow': 2, 'skull-splitter': 3, 'broad-swing': 2 }), tempo: 2.4 }),
+      f({ below: 0.6, moves: f({ 'thunder-blow': 2, 'skull-splitter': 2, 'broad-swing': 2, 'mountain-fall': 2 }), tempo: 2.1 }),
+      f({ below: 0.3, moves: f({ 'thunder-blow': 2, 'skull-splitter': 2, 'mountain-fall': 2, 'earth-breaker': 2 }), tempo: 1.8, temper: 'relentless' }),
+    ]),
+    lines: f({ enter: 'Horthval, the Fourth Praetor', phases: f(['The stone answers the hammer', 'The tower breaks']) }),
+    // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
+    figure: f({ name: 'Horthval', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark',
+      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell' }), dials: f({ stylize: 0.45, mass: 1.1, ornament: 1 }) }),
+      palette: f({ Skin: '#1a1618', Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#1a1414' }),
+      gear: f({ right: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'long', end: 'maul' }) }) }) }) }),
 });
 export const PRAETOR_IDS = f(Object.keys(PRAETORS));
 

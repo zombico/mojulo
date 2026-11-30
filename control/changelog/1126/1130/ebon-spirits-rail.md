@@ -72,6 +72,11 @@
   blow) has a twin, Held Hew, whose wind-up is the same but whose blow lands six tenths of a second late, punishing a
   roll pressed too early. His other moves are Reaping Arc (a flat sweep) and Run Through (a lunging thrust), and below
   40% of his health Ground Splitter (the blade driven into the floor, a shockwave out). He fights in three phases.
+- Horthval, the Fourth Praetor, the first of the five fought in any order: a horned warlord of the north with a great
+  warhammer, fought atop the watchtower. His hammer breaks the floor, and he teaches the ground: read the floor and keep
+  moving. His moves are Thunder Blow (a front rolling out from the blow), Skull Splitter (the overhead), Broad Swing (a
+  flat sweep), Mountain Fall below 60% (stones brought down where they are marked), and Earth Breaker below 30% (a ring
+  across the whole room). He fights in three phases.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.
