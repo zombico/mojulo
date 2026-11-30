@@ -1164,13 +1164,14 @@
                       78
                     ]
                   ],
-                  "height": 18,
+                  "height": 30,
                   "side": "left",
-                  "face": 80,
-                  "reach": 14
+                  "face": 85,
+                  "reach": 30
                 }
               ]
-            }
+            },
+            "clouds": "weather"
           }
         },
         "night": true,
@@ -1320,6 +1321,11 @@
             -36,
             -24,
             9
+          ],
+          "barracks": [
+            44,
+            -25,
+            2.5
           ]
         }
       },
@@ -1465,7 +1471,7 @@
               "shot": {
                 "frame": "wide",
                 "on": [
-                  "flank-cliff"
+                  "barracks"
                 ]
               },
               "for": 3
