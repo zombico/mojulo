@@ -20,3 +20,8 @@
 - The patrol ship roams (`frame-goal.js` a ship's `roam`, `rules-frame.js` frame-ship): a slow loop of that many metres
   round where it came, turned along it, its parts riding with it; its pods down, it settles where it sinks. The Escort's
   carries three guns.
+- A patrol ship whose guns no task downs is beaten by its pods (`frame-goal.js` `whole`, `rules-frame.js` frame-ship):
+  its bar its pods' alone, its guns armoured turrets till then; the last pod down, it is beaten whole, its guns with
+  it, and sinks to be seen going down. The Escort's ship falls with its engines, its guns' task gone.
+- The Escort's candle shots are held where a pull would end, standing off the pilot's line: no shot opens on a frame's
+  legs.

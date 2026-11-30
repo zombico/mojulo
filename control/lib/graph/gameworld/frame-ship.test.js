@@ -88,4 +88,24 @@ describe('the patrol ship', () => {
     for (let i = 0; i < 30 * 3; i++) E.stepWorld(st, {}, DT, flat);
     expect(Math.hypot(H.transform.pos[0] - at[0], H.transform.pos[1] - at[1])).toBeLessThan(0.01);
   });
+
+  it('with no task for its guns, its pods are the fight: the last down, it is beaten whole, its guns with it', () => {
+    const OP2 = { ...OP, tasks: [{ down: ['w'] }, { down: ['patrol-pods'] }] };
+    const op = readOperation(OP2), cast = operationCast(op, ends);
+    expect(cast.entities.find((e) => e.id === 'patrol').overfield.whole).toBe(true);
+    expect(operationCast(readOperation(OP), ends).entities.find((e) => e.id === 'patrol').overfield.whole).toBeUndefined();
+    for (const e of cast.entities) if (e.dormant) delete e.dormant;
+    const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, -300, 0], pilot: true }), ...cast.entities], pilot: 'p', ai: 'off' });
+    const H = st.byId.patrol;
+    for (let i = 0; i < 5; i++) E.stepWorld(st, {}, DT, flat);
+    // (its bar its pods' alone: its guns armoured till then)
+    expect(H.body.hpMax).toBe(PATROL_PODS.length * st.byId['patrol-pod-1'].body.hpMax);
+    for (const id of H.overfield.pods.slice(0, -1)) { const q = st.byId[id]; q.body.hp = 0; q.downed = true; }
+    E.stepWorld(st, {}, DT, flat);
+    expect(H.downed).toBeFalsy();
+    const last = st.byId[H.overfield.pods.at(-1)]; last.body.hp = 0; last.downed = true;
+    E.stepWorld(st, {}, DT, flat);
+    expect(H.downed).toBe(true);
+    expect(H.overfield.guns.every((id) => st.byId[id].downed)).toBe(true);
+  });
 });

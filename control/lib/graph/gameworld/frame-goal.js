@@ -301,7 +301,9 @@ function readMarks(v, at) {
  *  `frame-perch`, a part's `perch`). Fought in two steps, each a task's: its PODS (`<id>-pods`), and with them all down it sinks, listing
  *  (crippled: `frame-ship`); then its GUNS (`<id>-guns`), shielded until the task that downs them begins, each rebuilt
  *  `regen` s after it falls unless every one is down together (game/objectives.js a clear's `regen`). Its bar on the HUD
- *  under its `name`, its armour the sum of its parts'. It comes with task `comes` (asleep till then). With `roam` it is
+ *  under its `name`, its armour the sum of its parts'. Where no task downs its guns, its pods are the fight: their last
+ *  down, the ship is beaten whole, its guns (armoured turrets till then) going down with it (`whole`, frame-ship).
+ *  It comes with task `comes` (asleep till then). With `roam` it is
  *  a moving target: a slow loop of that many metres round where it came, turned along it, settling where it sinks.
  *    { id, name?, at: [x, y], alt? (m over the land), heading? (deg), guns? (1 to PATROL_GUNS.length), regen? (s),
  *      comes?: <task number>, roam?: <m> } */
@@ -580,7 +582,7 @@ export function operationCast(op, ends) {
     const S = op.ship, [x, y] = placeOf(ends, S.at), R = unitRadius('patrol');
     figures['unit-patrol'] = { unit: { kind: 'patrol', form: true } };
     entities.push({ id: S.id, team: 'foes', ...(S.comes ? { dormant: true } : {}), ace: { id: 'patrol', name: S.name },
-      overfield: { alt: S.alt, sink: SHIP.sink, fall: SHIP.fall, bob: SHIP.bob, ...(S.roam ? { roam: S.roam, roamSpeed: SHIP.roamSpeed } : {}), pods: PATROL_PODS.map((_, k) => `${S.id}-pod-${k + 1}`), guns: Array.from({ length: S.guns }, (_, k) => `${S.id}-gun-${k + 1}`) },
+      overfield: { alt: S.alt, sink: SHIP.sink, fall: SHIP.fall, bob: SHIP.bob, ...(S.roam ? { roam: S.roam, roamSpeed: SHIP.roamSpeed } : {}), ...(op.tasks.some((t) => t.down?.includes(`${S.id}-guns`)) ? {} : { whole: true }), pods: PATROL_PODS.map((_, k) => `${S.id}-pod-${k + 1}`), guns: Array.from({ length: S.guns }, (_, k) => `${S.id}-gun-${k + 1}`) },
       body: { type: 'figure-rig', figure: 'unit-patrol', hittable: true, noLock: true, hp: 1, hpMax: 1, poise: 99, radius: R, egg: { a: R, c: r2(R * 0.35), cz: r2(R * 0.3) }, aimH: r2(R * 0.3) },
       transform: { pos: [x, y, r2(ends.ground(x, y) + S.alt)], heading: S.heading !== undefined ? (S.heading * Math.PI) / 180 : toward([x, y]), pitch: 0 } });
   }
