@@ -882,6 +882,26 @@ function __updateSmoke() {
 `;
 }
 
+/** a glow member's orb on the page: made (in __makeBody's mesh branch) and bobbed (in the sync), emitted only where one is */
+const ORB_MAKE = `  // a GLOW member's ORB (gameworld characters.js 'glow': a fairy on the field): a small bright core in two soft halos of
+  // its colour, unlit and additive, never shaded, no rig and no faces worth the name: a light that follows the hero
+  if (b.orb) {
+    const g = new THREE.Group(), r = b.radius || 0.09, col = new THREE.Color(b.color != null ? b.color : 0xdff0ff);
+    const glow = (o) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), glow(1)), new THREE.Mesh(new THREE.SphereGeometry(r * 2.4, 12, 8), glow(0.22)), new THREE.Mesh(new THREE.SphereGeometry(r * 4.5, 12, 8), glow(0.06)));
+    g.userData.orb = { r, phase: (b.radius || 0.09) * 97 % 6.28 };
+    scene.add(g);
+    return g;
+  }
+`;
+const ORB_SYNC = `  // an ORB bobs on the air and its halo breathes (on the world's clock; each orb a phase of its own)
+  if (m.userData && m.userData.orb) {
+    const t = (__world.time || 0) + m.userData.orb.phase, r = m.userData.orb.r, k = m.children, dz = r * 0.8 * Math.sin(t * 2.3);
+    for (const c of k) c.position.z = dz;
+    if (k[1]) k[1].scale.setScalar(1 + 0.18 * Math.sin(t * 3.1));
+    if (k[2]) k[2].scale.setScalar(1 + 0.12 * Math.sin(t * 1.7 + 1));
+  }
+`;
 export function controllableChannelScript(entities, camera, figures0, { exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false } = {}) {
   // the bank as the page reads it (pageFigures): every flag below reads it, so the branches it needs are emitted
   const PAGE = pageFigures(figures0 || {}), figures = PAGE.figs;
@@ -1303,6 +1323,10 @@ function __pilotCasts() {
       ? '\n    if (window.__mojCast) { const __pe = (__world.pilotId && __world.byId[__world.pilotId]) || __world.entities[0]; if (__pe && __pe.transform) window.__mojCast.follow(__pe.transform.pos[0], __pe.transform.pos[1], __pe.transform.pos[2]); }'
       : sh ? '\n    __updateSuitShadows();' : '';
   const castHook = cast ? '\n    mesh.castShadow = true;' : '';
+  // (a GLOW member's ORB, gameworld characters.js 'glow': drawn and bobbed only on a page one of whose entities is one, so
+  // every other page keeps every byte)
+  const orbs = (entities || []).some((e) => e && e.body && e.body.orb);
+  const orbMake = orbs ? ORB_MAKE : '', orbSync = orbs ? ORB_SYNC : '';
   // projectile smoke: `true` or a tuning object over the defaults (max = sprite pool cap ·
   // spacing = trail puff spacing in TRAVEL units · alpha = peak puff opacity · burstCount =
   // puffs per detonation · trailTint/burstTint = light propellant gray / dark detonation gray).
@@ -2073,17 +2097,7 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
     scene.add(g);
     return g;
   }
-  // a GLOW member's ORB (gameworld characters.js 'glow': a fairy on the field): a small bright core in two soft halos of
-  // its colour, unlit and additive, never shaded, no rig and no faces worth the name: a light that follows the hero
-  if (b.orb) {
-    const g = new THREE.Group(), r = b.radius || 0.09, col = new THREE.Color(b.color != null ? b.color : 0xdff0ff);
-    const glow = (o) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), glow(1)), new THREE.Mesh(new THREE.SphereGeometry(r * 2.4, 12, 8), glow(0.22)), new THREE.Mesh(new THREE.SphereGeometry(r * 4.5, 12, 8), glow(0.06)));
-    g.userData.orb = { r, phase: (b.radius || 0.09) * 97 % 6.28 };
-    scene.add(g);
-    return g;
-  }
-  const geo = b.shape === 'box' ? new THREE.BoxGeometry((b.size||[1,1,1])[0], (b.size||[1,1,1])[1], (b.size||[1,1,1])[2]) : new THREE.SphereGeometry(b.radius || 0.5, 24, 16);
+${orbMake}  const geo = b.shape === 'box' ? new THREE.BoxGeometry((b.size||[1,1,1])[0], (b.size||[1,1,1])[1], (b.size||[1,1,1])[2]) : new THREE.SphereGeometry(b.radius || 0.5, 24, 16);
   const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color != null ? b.color : 0xff7a59) }));${castHook}
   if (b.marker !== false) {   // a dark nub on local +X so heading/yaw is visible
     const s = (b.radius || ((b.size||[1])[0]) || 1) * 0.22;
@@ -3211,14 +3225,7 @@ function __syncEntity(e, dt) {
     if (k[2]) k[2].rotation.z = t * 0.9; if (k[3]) k[3].rotation.y = t * 0.7; if (k[4]) k[4].rotation.x = t * 0.5;
     if (k[1]) k[1].scale.setScalar(1 + 0.25 * Math.sin(t * 3));
   }
-  // an ORB bobs on the air and its halo breathes (on the world's clock; each orb a phase of its own)
-  if (m.userData && m.userData.orb) {
-    const t = (__world.time || 0) + m.userData.orb.phase, r = m.userData.orb.r, k = m.children, dz = r * 0.8 * Math.sin(t * 2.3);
-    for (const c of k) c.position.z = dz;
-    if (k[1]) k[1].scale.setScalar(1 + 0.18 * Math.sin(t * 3.1));
-    if (k[2]) k[2].scale.setScalar(1 + 0.12 * Math.sin(t * 1.7 + 1));
-  }
-  // POLYGOMER body (platformer.plan.md P2): a rig-less baked mesh. Face it along heading (its authored
+${orbSync}  // POLYGOMER body (platformer.plan.md P2): a rig-less baked mesh. Face it along heading (its authored
   // front is +y, so yaw −90° maps +y → forward) and give it its only animation — SQUASH & STRETCH,
   // driven off the platform rule's grounded/jump/land edges: stretch tall rising, squash flat on land.
   if (m.userData && m.userData.polygomer) {
