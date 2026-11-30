@@ -300,3 +300,9 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Its core:** an opaque ball of its colour, so the hue holds by day; its halos still add.
   - **In Ceres:** Ramba's and Amara's colours are a little deeper (`#8cc8ff`, `#ffb43c`), so the two read apart.
   - **Everywhere else:** a page with no orb carries none of the orb's code.
+- **A body's own key dimmed after the sun is down** (`color-theorist/cast-rig-core.js` `CAST_RIG_LAWS.night.key`): the
+  night law now also dims a body's own key, to `key` of the world's as the night comes on.
+  - **What it fixes:** a body took the moon's key, or a dusk's or a dawn's low sun, whole, so it stood lit in a dark
+    land.
+  - **What the rim reads:** the light before this dimming, the world's own.
+  - **Unchanged:** the day is as it was.
