@@ -241,6 +241,14 @@ export const OUTFIT_KINDS = Object.freeze({
       // the band is broad, as a belt's are; `motifMode: 'emblem'` one of it at `motifSize` (m) on each half, its own
       // proportions kept, where a border tiles it small; else its stud)
       signature: p.motif ? { kind: 'motif', name: p.motif, ...(p.motifMode === 'emblem' ? { mode: 'emblem', size: r3((p.motifSize ?? 0.07) * B.k) } : { mode: 'border' }), w: r3(0.0025 * B.k * Math.min(3, Math.max(1, w / 0.05))), lift: r3(0.0006 * B.k), group: G({ colour: p.motifColour ?? 'trim' }) } : { kind: 'studs', r: r3(0.007 * B.k), h: r3(0.004 * B.k), count: 1, m: 8, group: G(p) } }))).flat() }; } },
+  // a PLACKET: a strip down the middle of the front from the waist to the collar (`width`, a share of each half from the
+  // centre line, as a band's `arc`), its own colour, buttoned down each side of it (`buttons` a side, the trim's; 0 for
+  // a plain strip): the
+  // line that ties a dress coat's front together
+  placket: { layer: 4, cls: 'stiff', colour: 'secondary', compile: (p, B, G) => {
+    const s0 = B.ringAt(B.torso, B.waist).s, s1 = B.ringAt(B.torso, B.shoulder).s, w = p.width ?? 0.08, n = p.buttons ?? 4;
+    return { adorn: ['R', 'L'].map((S) => ({ ...shell(`${p.id ?? 'placket'}${S}`, 'torso', [s0, s0 + (p.to ?? 1) * (s1 - s0)], { ns: 4, nt: 2, mugen: r3((p.standoff ?? 0.004) * B.k), thick: r3((p.thick ?? 0.003) * B.k), group: G(p) }), side: S, t: [0, w],
+      signature: { kind: 'studs', r: r3((n > 0 ? 0.007 : 0.002) * B.k), h: r3((n > 0 ? 0.004 : 0.001) * B.k), count: Math.max(1, n), m: 10, group: G({ colour: n > 0 ? 'trim' : p.colour ?? 'secondary' }) } })) }; } },
   // a MIDRIFF: the close top's cloth on the belly repainted in another colour (`colour`), from the hips up to `to`
   // (a share of the way from the waist to the shoulder line): a bodice in two colours on one garment; `group`: a
   // cloth of the cut by name (`Bottom`: the legs' own), so the two are one colour whatever it is

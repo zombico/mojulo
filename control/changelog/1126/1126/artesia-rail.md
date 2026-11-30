@@ -205,3 +205,7 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   stud, its strokes as bold as the band is broad. `motifMode: 'emblem'` lays one of it at `motifSize` (m) on each half
   instead, its own proportions kept: Casval's coat wears two blue braids, a large gold fleur on each half. A band that
   names none keeps its stud, as before.
+- **A placket down the front** (`polygonizer/outfit-plan.js` `placket`): a strip each side of the centre line from the
+  waist up the front (`width`, `to`), in its own colour, buttoned down each side in the trim's (`buttons`; 0 a plain
+  strip): the line that ties a dress coat's front together. Casval's coat wears a blue one through his two braids, and
+  gold epaulettes (a plain `pauldron` in the trim's colour) on his shoulders.

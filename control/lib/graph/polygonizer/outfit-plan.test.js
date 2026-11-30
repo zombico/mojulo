@@ -129,3 +129,14 @@ describe('a braid across the chest worked with fleurs', () => {
     expect(sigs([{ kind: 'bands', motif: 'fleur', motifMode: 'emblem', motifSize: 0.08 }])).toBe(MOTIFS.fleur.length);
   });
 });
+
+// A PLACKET (`placket`): a strip each side of the centre line from the waist up the front, its own colour, buttoned down
+// it in the trim's colour unless `buttons: 0`
+describe('a placket down the middle of the front', () => {
+  it('a strip each side of the centre line, above the waist; buttoned, or a plain strip', () => {
+    const P = partsOf('male', 'adventurer', [{ kind: 'placket' }]);
+    for (const S of ['R', 'L']) expect(P[`adorn.placket${S}`]).toBeTruthy();
+    const studs = (pieces) => Object.keys(partsOf('male', 'adventurer', pieces)).filter((n) => /^adorn\.placketR\.sig\d+$/.test(n)).length;
+    expect(studs([{ kind: 'placket', buttons: 4 }])).toBeGreaterThan(studs([{ kind: 'placket', buttons: 0 }]));
+  });
+});
