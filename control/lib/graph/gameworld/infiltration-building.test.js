@@ -34,6 +34,17 @@ describe('a stealth level in a building', () => {
     expect(St.moored.faces.some((f) => f.group === 'ship:gangway')).toBe(true);
   });
 
+  it('carries its ship\'s cargo on its deck, the load it had at sea, in the ship\'s own frame', () => {
+    const cargo = [{ id: 'container', at: [0, 11], size: [14.2, 6, 2.1], colour: '#7a3b2e' }, { id: 'crates', at: [0, 3], size: [6, 1.2, 1], piece: 'crate' }];
+    const Pc = readInfiltration({ ...v, ground: { building: { ...v.ground.building, ship: { ...v.ground.building.ship, cargo } } } }), St = infiltrationStage({}, Pc);
+    const box = St.moored.colliders.find((c) => c.of === 'cargo:container'), at = T.world([0, -5.6 + 11]);
+    expect((box.min[0] + box.max[0]) / 2).toBeCloseTo(at[0], 5);
+    expect((box.min[1] + box.max[1]) / 2).toBeCloseTo(at[1], 5);
+    expect(box.min[2]).toBeCloseTo(T.floor, 5);
+    expect(St.moored.faces.filter((f) => f.group === 'cargo:crates').length).toBeGreaterThan(10);
+    expect(() => readInfiltration({ ...v, ground: { building: { ...v.ground.building, ship: { ...v.ground.building.ship, cargo: [{ id: 'x' }] } } } })).toThrow(/cargo is a list/);
+  });
+
   it('refuses a box of our own and a use with no hall to play in', () => {
     expect(() => readInfiltration({ ...v, cover: [{ id: 'c', at: [0, 0], size: [1, 1, 1] }] })).toThrow(/stock/);
     expect(() => buildingOf(readInfiltration({ ...v, ground: { building: { use: 'barracks' } } }))).toThrow(/no hall of its own/);

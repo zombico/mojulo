@@ -97,7 +97,7 @@ export const PROGRAMS = Object.freeze({
   // a SEA PEN: the hangar bay's plan, its tall room a covered dock (`pen`) a ship is brought into, its floor the quays round
   // a basin the level cuts (`basement: { hall, lift }`: the undercroft its water, the floor's opening the basin), its doors
   // on the sea; harbour ops at the top
-  'sea-pen': { reads: 'a crew lobby and a stair, the ready room and the shops along a wing, the pen off its end: a covered dock its quays round the basin a ship lies in, its doors on the sea; harbour ops at the top', shape: 'core', goal: 'port-ops', kit: 'bay-military', base: true,
+  'sea-pen': { reads: 'the hangar bay\'s plan, its hall a covered dock: quays round a ship\'s basin, its doors on the sea', shape: 'core', goal: 'port-ops', kit: 'bay-military', base: true,
     core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'port-ops' }, annex: { role: 'pen', w: 52, d: 112, h: 18, ways: ['-y'] } },
   barracks: { reads: 'a duty desk and a stair, bunk rooms both sides of the corridors, the latrine and the day room nearest, the first sergeant\'s office at the top', shape: 'core', goal: 'nco-office', kit: 'bay-everyday', base: true,
     core: { storeys: 2, wings: 'L', loading: 'double', bays: 3, h: 3.2 }, lobby: { d: 6, h: 3.5 }, roles: { near: 'latrine', second: 'day-room', room: 'bunks', far: 'laundry', goal: 'nco-office' } },

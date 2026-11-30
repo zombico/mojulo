@@ -119,7 +119,15 @@ function siteShipOf(P) {
   if (Math.abs(heading - Math.PI / 2 - q * Math.PI / 2) > 1e-3) throw new Error('infiltration.ground.site.ship.heading: a moored ship lies along one of its frame\'s axes (a quarter turn)');
   const c = Math.round(Math.cos(q * Math.PI / 2)), s = Math.round(Math.sin(q * Math.PI / 2)), on = (p) => [r2(at[0] + p[0] * c - p[1] * s), r2(at[1] + p[0] * s + p[1] * c), r2(T.floor + p[2])];
   const box = (b) => { const a = on(b.min), z = on(b.max); return { ...b, min: [Math.min(a[0], z[0]), Math.min(a[1], z[1]), a[2]], max: [Math.max(a[0], z[0]), Math.max(a[1], z[1]), z[2]] }; };
-  const deck = { faces: D.faces.map((f) => ({ ...f, corners: f.corners.map(on) })), colliders: D.colliders.map(box) };
+  // (and its cargo on its deck, laid as a deck level's cover is: a piece of the kit where it names one, else a box)
+  const cf = [], cc = [];
+  for (const c of W.cargo ?? []) {
+    const [x, y] = c.at, [w, d, h] = c.size, z0 = c.z ?? 0, x0 = r2(x - w / 2), x1 = r2(x + w / 2), y0 = r2(y - d / 2), y1 = r2(y + d / 2);
+    if (c.piece) cf.push(...pieceFaces(c.piece, { x0, x1, y0, y1, z0, h }, { colour: c.colour ?? null, group: `cargo:${c.id}` }));
+    else cf.push(...boxOf(x0, x1, y0, y1, z0, r2(z0 + h), dimmed(c.colour ?? '#6d6f74', P.night ? NIGHT.dim : 1), `cargo:${c.id}`));
+    cc.push({ min: [x0, y0, z0], max: [x1, y1, r2(z0 + h)], ...(z0 > 0 ? { hold: false } : {}), of: `cargo:${c.id}` });
+  }
+  const deck = { faces: [...D.faces, ...cf].map((f) => ({ ...f, corners: f.corners.map(on) })), colliders: [...D.colliders, ...cc].map(box) };
   // (the figure stood from its keel: its deck `deckZ` over it, so the keel that far under the floor; ship-deck.js `at`)
   return { figure: D.figure, at: [at[0], at[1], r2(T.floor + D.at[2])], heading, deck,
     shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };

@@ -20,8 +20,13 @@ const ALARM_KEYS = ['confirm', 'radio', 'found', 'detected', 'vigilant', 'sweep'
 // A SHIP MOORED on a level's ground (a site's, a building's): { vehicle, at, heading?, gangway? }, its deck at the floor
 // (ship-deck.js), the boat water under it on a calm swell; `from` where its place is said from
 function mooredWords(W, at, from, fail) {
-  if (!(isObj(W) && Object.keys(W).every((k) => ['vehicle', 'at', 'heading', 'gangway'].includes(k)) && typeof W.vehicle === 'string'
+  if (!(isObj(W) && Object.keys(W).every((k) => ['vehicle', 'at', 'heading', 'gangway', 'cargo'].includes(k)) && typeof W.vehicle === 'string'
     && Array.isArray(W.at) && W.at.length === 2 && W.at.every(Number.isFinite) && (W.heading === undefined || Number.isFinite(W.heading)))) fail(`${at} is { vehicle, at: [x, y] ${from}, heading? (radians in its frame, along its y by default), gangway? }: a ship moored with its deck at the floor`);
+  // (its CARGO: what it carries on its deck, as a deck level's cover is said, in the ship's own frame (its middle the
+  // origin, its bow along +y): { id, at, size: [w, d, h], z?, colour?, piece? }, the same load wherever it lies)
+  if (W.cargo !== undefined && !(Array.isArray(W.cargo) && W.cargo.every((c) => isObj(c) && typeof c.id === 'string' && Array.isArray(c.at) && c.at.length === 2 && c.at.every(Number.isFinite)
+    && Array.isArray(c.size) && c.size.length === 3 && c.size.every((v) => Number.isFinite(v) && v > 0) && Object.keys(c).every((k) => ['id', 'at', 'size', 'z', 'colour', 'piece'].includes(k)))))
+    fail(`${at}.cargo is a list of { id, at: [x, y] on its deck from its middle, size: [w, d, h], z?, colour?, piece? }: what it carries`);
   // (its gangway: over its port or starboard side, its middle `at` metres along it from its middle, `reach` metres out)
   const Gw = W.gangway;
   if (Gw !== undefined && !(isObj(Gw) && Object.keys(Gw).every((k) => ['side', 'at', 'reach'].includes(k)) && ['port', 'starboard'].includes(Gw.side) && Number.isFinite(Gw.at) && Number.isFinite(Gw.reach) && Gw.reach > 0.5 && Gw.reach <= 12))

@@ -2,6 +2,8 @@
   "id": "hidden-jericho",
   "name": "Hidden Jericho",
   "ui": {
+    "theme": "field-brief",
+    "colour": "theme",
     "radar": {
       "shape": "square",
       "size": "large",
@@ -603,7 +605,75 @@
                 "side": "starboard",
                 "at": -12,
                 "reach": 3.2
-              }
+              },
+              "cargo": [
+                {
+                  "id": "pipe-run",
+                  "at": [
+                    0,
+                    -8
+                  ],
+                  "size": [
+                    14.6,
+                    0.6,
+                    0.35
+                  ],
+                  "z": 0.55,
+                  "colour": "#7b6a4f"
+                },
+                {
+                  "id": "crate-line",
+                  "at": [
+                    0,
+                    3
+                  ],
+                  "size": [
+                    14.4,
+                    1.2,
+                    1
+                  ],
+                  "colour": "#5f6b4a"
+                },
+                {
+                  "id": "container",
+                  "at": [
+                    0,
+                    11
+                  ],
+                  "size": [
+                    14.2,
+                    6,
+                    2.1
+                  ],
+                  "colour": "#7a3b2e"
+                },
+                {
+                  "id": "stack-port",
+                  "at": [
+                    -4.3,
+                    21
+                  ],
+                  "size": [
+                    3.2,
+                    6,
+                    2.6
+                  ],
+                  "colour": "#2f5a6b"
+                },
+                {
+                  "id": "stack-starboard",
+                  "at": [
+                    4.3,
+                    21
+                  ],
+                  "size": [
+                    3.2,
+                    6,
+                    2.6
+                  ],
+                  "colour": "#6b5a2f"
+                }
+              ]
             }
           }
         },

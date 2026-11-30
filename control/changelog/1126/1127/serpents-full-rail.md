@@ -287,3 +287,9 @@
   a facility: the sea pen in the bunker look, the supply ship moored bow to the head in its basin, Coral ashore by the
   gangway onto the east quay, round the head quay and down the west quay to the doorway into the building, its card
   reader; a patrol on each quay, a sentry and a post on the head, a breacher at the door.
+- **A moored ship's cargo, and the prologue's interface military** (infiltration-site.js `ship.cargo`; the Jericho
+  game's `ui.theme`): a moored ship came into the pen with a bare deck, its load the boat level's own cover, left at sea.
+  A moored ship carries its `cargo`, said as a deck level's cover is in the ship's own frame, laid on its deck wherever
+  it lies: the supply ship brings its pipe run, its crates, its container and its stacks into the pen. The game's
+  interface is the field brief's (dark steel plates, an amber line, upper case, cut corners) in its own colours, the old
+  rail's HUD, where it had fallen back on its intent's brighter register.
