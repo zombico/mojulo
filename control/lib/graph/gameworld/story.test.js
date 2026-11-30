@@ -329,6 +329,12 @@ describe('a glow member: a fairy that follows as a light', () => {
     expect(m.figures?.sprite).toBeUndefined(); expect(m.figures?.guard).toBeUndefined();
     expect(m.play.party).toEqual(expect.arrayContaining([{ who: 'sprite' }, { who: 'guard', joins: 'joined-guard' }]));
     expect(guard.dormant).toBe(true);
+    // (one who leaves, a fairy whose light goes out: its flag on its party member, the story slice carried)
+    const L = stageLevelOrder(G, stages[0], { ref: 'gw-level-0', heroRef: 'gw-hero', party: [{ ...party[0], leaves: 'sprite-falls' }] }).args.manifest;
+    expect(L.play.party).toEqual([{ who: 'sprite', leaves: 'sprite-falls' }]);
+    expect(L.play.carry).toBe('story');
+    expect(readGameworld(W({ cast: { ...GLOW, sprite: { ...GLOW.sprite, leaves: 'sprite-falls' } } })).characters.cast.sprite.leaves).toBe('sprite-falls');
+    expect(() => readGameworld(W({ cast: { sprite: { joins: 'x', leaves: 'x' } } }))).toThrow(/cast\.sprite\.leaves is the flag/);
   }, 120_000);
 });
 

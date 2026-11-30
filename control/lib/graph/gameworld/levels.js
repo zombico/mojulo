@@ -1738,11 +1738,11 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
         const k = entities.findIndex((e) => e.id === p.id);
         if (k >= 0) {
           entities[k] = { ...entities[k], rule, team: side };
-          if (p.joins) { stands.push({ id: `stand-${p.id}`, at: entities[k].transform.pos.slice(0, 2) }); members.push({ who: p.id, joins: p.joins, at: `stand-${p.id}` }); } else members.push({ who: p.id });
+          if (p.joins) { stands.push({ id: `stand-${p.id}`, at: entities[k].transform.pos.slice(0, 2) }); members.push({ who: p.id, joins: p.joins, at: `stand-${p.id}`, ...(p.leaves ? { leaves: p.leaves } : {}) }); } else members.push({ who: p.id, ...(p.leaves ? { leaves: p.leaves } : {}) });
         } else {
           const s = ends.spawn, at = [r3(s[0] - Math.cos(h) * GLOW_FOLLOW.back - Math.sin(h) * side_ * GLOW_FOLLOW.side), r3(s[1] - Math.sin(h) * GLOW_FOLLOW.back + Math.cos(h) * side_ * GLOW_FOLLOW.side), r3(s[2] + GLOW_FOLLOW.eye)];
           entities.push({ id: p.id, rule, team: side, dormant: true, body: glowBody(p.glow), transform: { pos: at, heading: h } });
-          members.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}) });
+          members.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}), ...(p.leaves ? { leaves: p.leaves } : {}) });
         }
         return;
       }
@@ -1760,13 +1760,13 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
         entities[k] = { ...entities[k], rule, team: side };
         if (p.joins) {
           stands.push({ id: `stand-${p.id}`, at: entities[k].transform.pos.slice(0, 2) });
-          members.push({ who: p.id, joins: p.joins, at: `stand-${p.id}` });
-        } else members.push({ who: p.id });
+          members.push({ who: p.id, joins: p.joins, at: `stand-${p.id}`, ...(p.leaves ? { leaves: p.leaves } : {}) });
+        } else members.push({ who: p.id, ...(p.leaves ? { leaves: p.leaves } : {}) });
       } else {
         const back = 2 + i * 1.2, aside = (i % 2 ? -1 : 1) * 1.2, s = ends.spawn;
         const at = [r3(s[0] - Math.cos(h) * back - Math.sin(h) * aside), r3(s[1] - Math.sin(h) * back + Math.cos(h) * aside), s[2]];
         entities.push({ id: p.id, rule, team: side, dormant: true, body: { type: 'figure-rig', figure: p.id }, transform: { pos: at, heading: h } });
-        members.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}) });
+        members.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}), ...(p.leaves ? { leaves: p.leaves } : {}) });
       }
     });
     pilotPart = { ...pilotPart, figures, entities };
@@ -1784,7 +1784,7 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     if (cues.length) play = { ...(play ?? {}), cues: [...(play?.cues ?? []), ...cues] };
   }
   // (a party all with the pilot from the start carries no flag between levels)
-  if (members.length) play = { ...(play ?? {}), party: members, ...(stands.length ? { spots: [...(play?.spots ?? []), ...stands] } : {}), ...(members.some((m) => m.joins) ? { carry: STORY_SLICE } : {}) };
+  if (members.length) play = { ...(play ?? {}), party: members, ...(stands.length ? { spots: [...(play?.spots ?? []), ...stands] } : {}), ...(members.some((m) => m.joins || m.leaves) ? { carry: STORY_SLICE } : {}) };
   // THE QUESTS (story.js, playscape/ui/quests.js): every stage keeps the journal, its flags carried in the story slice
   // (beside a stage's own: a town's sidequests, folk-cast.js)
   // (and a step raised by what happens on this stage's level: its cue, story.js questRaises)

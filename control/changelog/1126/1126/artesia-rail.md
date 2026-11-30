@@ -306,3 +306,8 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     land.
   - **What the rim reads:** the light before this dimming, the world's own.
   - **Unchanged:** the day is as it was.
+- **A companion who leaves** (`playscape/ui/party.js` `leaves`, the cast's `leaves`): a party member with a `leaves` flag
+  is gone from the level (`vanish`) when that flag is set or carried in. The flag is carried between levels.
+  - **Never back:** once it has left it never joins again; its joins are held on the leave flag and looked at once more
+    when every carried flag is in.
+  - **In Ceres:** Ramba's light goes out on `ramba-falls`, the flag his last scene in Athlan's ruins will set.

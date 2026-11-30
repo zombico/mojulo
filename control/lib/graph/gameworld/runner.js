@@ -528,7 +528,7 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
   // says so as it starts: joinsAt)
   const rolled = new Set(GL.characters?.rolled ?? []);
   // (a GLOW member, a fairy, with no joins flag is at the hero's shoulder from the start)
-  const party = Object.entries(GL.characters?.cast ?? {}).filter(([, m]) => m.joins || m.glow).map(([id, m]) => ({ id, ref: castRefs[id], joins: m.joins ?? null, name: m.name ?? id, ...(joinsAt[id] ? { joinsAt: joinsAt[id] } : {}), ...(rolled.has(id) && G.battles?.followers === false ? { walks: false } : {}), ...(m.glow ? { glow: m.glow } : {}) }));
+  const party = Object.entries(GL.characters?.cast ?? {}).filter(([, m]) => m.joins || m.glow).map(([id, m]) => ({ id, ref: castRefs[id], joins: m.joins ?? null, name: m.name ?? id, ...(joinsAt[id] ? { joinsAt: joinsAt[id] } : {}), ...(rolled.has(id) && G.battles?.followers === false ? { walks: false } : {}), ...(m.glow ? { glow: m.glow } : {}), ...(m.leaves ? { leaves: m.leaves } : {}) }));
   // a casting page's people on the field (casting.js): each plays its own moves; its first party and the familiars walk
   // beside the hero from the start (one the page gives a joins flag joins on it, above); a body that does not walk the
   // field yet is left off it

@@ -210,7 +210,7 @@ function glowOf(g, at) {
 }
 const actorOf = (A, at) => { try { return readActorDials(A, at); } catch (e) { throw err(e.message); } };
 const CAST_ID = /^[a-z][a-z0-9-]{0,23}$/;
-const CAST_KEYS = ['name', 'looks', 'motion', 'joins', 'actor', 'glow'];
+const CAST_KEYS = ['name', 'looks', 'motion', 'joins', 'actor', 'glow', 'leaves'];
 /** a GLOW member's light: its colour, and the orb's radius on the field (m) */
 export const GLOW_SIZE = Object.freeze({ min: 0.03, max: 0.3, default: 0.09 });
 /** The cast: the other people, each { name?, looks?, motion? }. Their looks take the hero's pages but no pinned base. */
@@ -227,13 +227,15 @@ function readCast(c) {
     if (isObj(m.looks) && m.looks.base !== undefined) throw err(`${at}.looks.base: a cast member has no pinned base (the hero's alone)`);
     // joins: the flag that makes them a companion (playscape/ui/party.js): from then on they follow the hero
     if (m.joins !== undefined && !(typeof m.joins === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(m.joins))) throw err(`${at}.joins is the flag that makes them join the hero (a lowercase name: joined-${id})`);
+    // leaves: the flag that takes a companion from the party (playscape/ui/party.js): gone from then on, never joining again
+    if (m.leaves !== undefined && !(typeof m.leaves === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(m.leaves) && m.leaves !== m.joins)) throw err(`${at}.leaves is the flag that takes them from the party (a lowercase name, not the one they join on: ${id}-falls)`);
     // glow: a member that goes on the field as a LIGHT, not a body (a fairy): a small glowing orb at the hero's shoulder
     // once it joins, drawn for almost nothing; its looks are the figure a close-up shows. '#rrggbb' or { colour, size? }
     const glow = m.glow === undefined ? undefined : glowOf(m.glow, `${at}.glow`);
     const looks = m.looks === undefined ? undefined : readLooks(m.looks);
     // actor: how they act a script (playscape/ui/scene-script.js: style, role, register), carried to the page
     const actor = m.actor === undefined ? undefined : actorOf(m.actor, `${at}.actor`);
-    out[id] = { ...(m.name !== undefined ? { name: m.name.trim() } : {}), ...(looks ? { looks } : {}), ...(m.motion !== undefined ? { motion: readMotion(m.motion) } : {}), ...(m.joins ? { joins: m.joins } : {}), ...(actor ? { actor } : {}), ...(glow ? { glow } : {}) };
+    out[id] = { ...(m.name !== undefined ? { name: m.name.trim() } : {}), ...(looks ? { looks } : {}), ...(m.motion !== undefined ? { motion: readMotion(m.motion) } : {}), ...(m.joins ? { joins: m.joins } : {}), ...(actor ? { actor } : {}), ...(glow ? { glow } : {}), ...(m.leaves ? { leaves: m.leaves } : {}) };
   }
   return out;
 }
