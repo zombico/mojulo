@@ -239,3 +239,9 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     and violet gloves.
   - **His staff:** a gold staff with a crescent ring cradling a stone. It is gear, and waits for the cast's equipment
     page.
+- **A moustache on the anime head** (`anime-head.js` hair word `moustache`, `anime-form.js`): two locks rooted on the
+  upper lip under the nose, each laid over the face out across the cheek and drawn to a point. They are worn in the
+  hair's colour, as the parts `hairMoustacheR` and `hairMoustacheL`.
+  - **Its words:** `length` (a share of the face's half width), `width`, `droop`, `curl` (the tips turned up, a
+    handlebar's) and `lift`.
+  - **Absent:** no part, and every head's bytes stay as they were.

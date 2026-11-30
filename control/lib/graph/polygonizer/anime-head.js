@@ -399,7 +399,7 @@ export const ANIME_HAIR_MOVES = Object.freeze({
  * shape, its hard limits (a value past them refuses) and, for the numbers, the comfortable range the advice reads. */
 /** the largest lock edit (construction units, either way) the door takes: the sweep fields' own bound */
 export const LOCK_EDIT_MAX = 3;
-export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'veil', 'spine']);
+export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
 const LIFT_KEYS = Object.freeze(['crown', 'temple', 'fringe', 'nape']);
 const SWEEP_BACK_KEYS = Object.freeze(['amount', 'keep', 'rise', 'riseFall', 'controlX', 'controlZ', 'spread', 'tipY', 'tipZ', 'stagger', 'rootY', 'rootZ']);
 const SWEEP_SIDES_KEYS = Object.freeze(['amount', 'from', 'controlY', 'tipX', 'tipY', 'tipZ']);
@@ -408,6 +408,11 @@ const SIDE_TAIL_KEYS = Object.freeze(['amount', 'side', 'length', 'width', 'heig
 const SPIKES_KEYS = Object.freeze(['amount', 'reach', 'width', 'up']);
 /** the sideburns (any style): their fields and limits; `shape` a family (the style's own by default) */
 export const SIDEBURN_FIELDS = Object.freeze({ amount: [0, 1], length: [0, 1.5], width: [0.01, 0.5], forward: [-0.6, 0.6], at: [-30, 30], az: [-30, 40] });
+/** the MOUSTACHE (any style): two locks rooted on the upper lip under the nose, each swept out over the cheek — `length`
+ * its reach across the face (a share of the face's half width), `width` its girth (construction units), `droop` how far its
+ * tip falls below its root (a share of its length; < 0 rises), `curl` its tip turned up and out (a handlebar's), `lift`
+ * how far it stands off the lip */
+export const MOUSTACHE_FIELDS = Object.freeze({ amount: [0, 1], length: [0.1, 1], width: [0.03, 0.35], droop: [-0.6, 1], curl: [0, 1], lift: [0, 0.12] });
 export const HAIR_SHAPE_FAMILIES = Object.freeze(['carrot', 'banana', 'pepper', 'peel']);
 /** a layer's fields (anime-form `layers`): rows of one family over an azimuth and elevation range */
 export const HAIR_LAYER_FIELDS = Object.freeze({ count: [1, 80], rows: [1, 8], length: [0.05, 6], width: [0.01, 0.6], droop: [-1, 2], lift: [-0.5, 1.5], cover: [0, 2], sprout: [0, 1], vary: [0, 0.8], bend: [-0.6, 0.6], curve: [0, 1], sink: [0, 1], flat: [0.05, 1], swirl: [-90, 90], cap: [0, 1], fringe: [0, 3], cup: [0, 1], flick: [-1, 1], hem: [-0.5, 6], fringeHem: [-0.5, 6], blunt: [0, 1] });
@@ -488,6 +493,11 @@ function hairFormErrors(entry, at) {
         });
       }
     }
+    else if (k === 'moustache') {
+      if (finite(v)) num(k, v, 0, 1);
+      else if (!isObj(v)) errs.push(`${at}.moustache: an amount in [0, 1], { ${Object.keys(MOUSTACHE_FIELDS).join(', ')} }, or false`);
+      else for (const [g, y] of Object.entries(v)) { const lim = MOUSTACHE_FIELDS[g]; if (!lim) errs.push(`${at}.moustache.${g}: not a moustache field (have ${Object.keys(MOUSTACHE_FIELDS).join(', ')})`); else num(`moustache.${g}`, y, lim[0], lim[1]); }
+    }
     else if (k === 'sideburns') {
       if (finite(v)) num(k, v, 0, 1);
       else if (!isObj(v)) errs.push(`${at}.sideburns: an amount in [0, 1], { shape?: ${HAIR_SHAPE_FAMILIES.join(' | ')}, ${Object.keys(SIDEBURN_FIELDS).join(', ')} }, or false`);
@@ -512,7 +522,7 @@ function hairFormErrors(entry, at) {
 /** a word composed over what the layers before said: an object word merged key by key (an amount becomes `{ amount }`),
  * anything else last-wins */
 function composeFormWord(k, cur, v) {
-  const obj = (x) => (['sweepBack', 'sweepSides', 'flip', 'spikes', 'sideTail', 'sideburns'].includes(k) && finite(x) ? { amount: x } : x);
+  const obj = (x) => (['sweepBack', 'sweepSides', 'flip', 'spikes', 'sideTail', 'sideburns', 'moustache'].includes(k) && finite(x) ? { amount: x } : x);
   const a = obj(cur), b = obj(v);
   return isObj(a) && isObj(b) ? { ...a, ...b } : b;
 }
@@ -545,6 +555,7 @@ export function animeHairForm(H) {
   if (on('fringeNotch')) out.fringeNotch = H.fringeNotch;
   if (on('shapes')) out.shapes = H.shapes;
   if (on('sideburns')) out.sideburns = finite(H.sideburns) ? { amount: H.sideburns } : H.sideburns;
+  if (on('moustache')) out.moustache = finite(H.moustache) ? { amount: H.moustache } : H.moustache;
   // the spine law (hair-spine.js): the lock's fall true to its length, a still wind bending every lock as a rotated load
   if (on('spine')) out.spine = H.spine === 'elastica' ? { law: 'elastica' } : { law: 'elastica', ...H.spine };
   return Object.keys(out).length ? out : null;
@@ -903,6 +914,7 @@ const LOCK_PART = (name) => {
   m = name.match(/^crown-(-?1)-(\d)$/); if (m) return `hairCrown${m[1] === '-1' ? 'L' : 'R'}${m[2]}`;
   if (name === 'ahoge') return 'hairAhoge';
   if (name === 'tail') return 'hairTail';
+  m = name.match(/^moustache-([RL])$/); if (m) return `hairMoustache${m[1]}`;
   m = name.match(/^(pepper|banana|carrot|peel)-(\d+)$/); if (m) return `hair${m[1][0].toUpperCase()}${m[1].slice(1)}${m[2]}`;   // the shapes: pepper-0 → hairPepper0
   if (/^form[A-Z]/.test(name)) return `hair${name[0].toUpperCase()}${name.slice(1)}`;   // a consolidated section: formBackC → hairFormBackC
   throw new Error(`anime head: unknown clump '${name}'`);
