@@ -55,8 +55,9 @@ export const PRAETORS = f({
     ]),
     lines: f({ enter: 'Svothrir, the First Praetor', phases: f(['The chain runs out']) }),
     // (the character door's words, read off the drawing: a brute's frame tuned broad and stooped, pale grey-green plate
-    // banded across the breast (the theme's ribs) under bell pauldrons crested with upright spikes; a black hood worn up
-    // over a black helm whose two lenses glow amber, so the face is shadow and eyes; a gold crescent and its dot laid on
+    // banded across the breast (the theme's ribs) under bell pauldrons crested with upright spikes; the cloak's violet hood worn up
+    // over a black helm whose two lenses glow amber, so the face is shadow and eyes (the hood the cloak's own violet, the
+    // operator's: the hood and the face inside it two colours); a gold crescent and its dot laid on
     // the breast and a gold belt set with square teeth (kit worn over the suit, `with`); a black tabard and torn strips
     // below it; a violet cloak torn to the floor; the flail in his left hand)
     figure: f({ name: 'Svothrir', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark',
@@ -82,8 +83,7 @@ export const PRAETORS = f({
       }),
       outfit: f({ type: 'outfit', style: f({ id: 'praetor-shroud', dials: f({ stylize: 0.45, fit: 0.4, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }),
         pieces: f([
-          f({ kind: 'cloak', id: 'cowl', hem: 'hip', wrap: 0.35, arms: false, material: 'wool', colour: '#0c0a0c', hood: f({ worn: 'up', point: 'short', depth: 'deep' }) }),
-          f({ kind: 'cloak', hem: 'ankle', wrap: 0.6, material: 'wool', colour: '#4a2a6a', torn: 0.45, tongues: 9 }),
+          f({ kind: 'cloak', hem: 'ankle', wrap: 0.6, material: 'wool', colour: '#4a2a6a', torn: 0.45, tongues: 9, hood: f({ worn: 'up', point: 'short', depth: 'deep' }) }),
           f({ kind: 'rags', count: 12, len: 0.6, colour: '#141014' }),
         ]),
         tones: f({ OutfitSecond: '#0e0c0e', OutfitAccent: '#4a2a6a', OutfitTrim: '#c9a64a' }) }) }),
