@@ -351,6 +351,32 @@ export const PRAETORS = f({
       outfit: f({ type: 'outfit', style: f({ id: 'horthval-fur', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }), pieces: f([f({ kind: 'tunic', material: 'fur', sleeve: 'none', hem: 'knee', colour: '#5e564a' }), f({ kind: 'cloak', hem: 'calf', wrap: 0.45, material: 'wool', colour: '#141214', torn: 0.25, tongues: 7 })]), tones: f({ OutfitSecond: '#141214', OutfitAccent: '#6a5e4e', OutfitTrim: '#b07a3a' }) }) }),
       palette: f({ Skin: '#1a1618', Top: '#1a1618', Bottom: '#1a1618', Shoes: '#141012', Plate: '#a9b5a4', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658' }),
       gear: f({ right: f({ item: 'staff', style: f({ id: 'horthval', dials: f({ stylize: 0.15, mass: 1.5, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#c4c8bc']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f(['matte', '#8f9a8a']), accent: f(['matte', '#b07a3a']), wrap: f(['matte', '#2a2420']) }) }), parts: f({ hilt: 'long', end: 'maul', shaft: f(['matte', '#c4c8bc']) }) }) }) }) }),
+  // THE FIFTH: Hokkori, the mage among the knights, wiry and pale: a tall domed helm of metal drawn down over his eyes
+  // so his face is a mouth, a grin of gold teeth; a black hood and robe rising high round his throat. He keeps his
+  // distance and his spells land where the knight stands: a lock that follows and holds before it fires, a fan of gold
+  // bolts, a checker of burning sigils; close in and a nova bursts from him. He teaches THE CHASE (Rota's, who will not
+  // be pinned): close the gap under fire, roll his bolts, strike before he casts again, and never simply hug him
+  hokkori: f({ order: 5, name: 'Hokkori', title: 'the Fifth Praetor', arena: 'elven-ruin', class: 'hunter', tier: 1.2,
+    reads: 'a wiry pale mage: a tall domed helm of metal drawn down over his eyes, a grin of gold teeth, a black hood and robe high round his throat',
+    habit: 'the chase: close the gap under fire, roll the bolts, strike before he casts again',
+    look: f({ tell: '#e8c24a', hazard: '#9a7ae0' }),
+    moves: f({
+      'gilded-bolts': f({ pattern: 'fan', says: 'spreads his fingers; gold light gathers between his teeth, and the fan of bolts is drawn' }),
+      'hex-lance': f({ pattern: 'lock', says: 'points one long finger; the hex follows you, holds, and fires' }),
+      'sigil-field': f({ pattern: 'grid', says: 'murmurs through his teeth; the sigils on the floor round you hum and light' }),
+      'grinning-nova': f({ pattern: 'ring', says: 'throws his head back, the gold teeth bared; the air round him crackles' }),
+      'falling-stars': f({ pattern: 'rain', says: 'raises both hands to the dark; where the stars fall is marked' }),
+    }),
+    phases: f([
+      f({ moves: f({ 'gilded-bolts': 3, 'hex-lance': 2, 'grinning-nova': 1 }), tempo: 2.3 }),
+      f({ below: 0.6, moves: f({ 'gilded-bolts': 2, 'hex-lance': 2, 'sigil-field': 2, 'grinning-nova': 1 }), tempo: 2 }),
+      f({ below: 0.3, moves: f({ 'gilded-bolts': 2, 'hex-lance': 2, 'sigil-field': 2, 'falling-stars': 2, 'grinning-nova': 1 }), tempo: 1.7, temper: 'relentless' }),
+    ]),
+    lines: f({ enter: 'Hokkori, the Fifth Praetor', phases: f(['The sigils wake', 'The stars come down']) }),
+    // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
+    figure: f({ name: 'Hokkori', cast: f({ pole: 'male', build: 'lithe' }), head: 'landmark',
+      outfit: f({ type: 'outfit', style: 'mage' }),
+      palette: f({ Skin: '#d8d6cc', OutfitBase: '#121012', OutfitSecond: '#1c1a1e', OutfitTrim: '#9aa4a0', OutfitAccent: '#c9a64a' }) }) }),
 });
 export const PRAETOR_IDS = f(Object.keys(PRAETORS));
 

@@ -77,6 +77,11 @@
   moving. His moves are Thunder Blow (a front rolling out from the blow), Skull Splitter (the overhead), Broad Swing (a
   flat sweep), Mountain Fall below 60% (stones brought down where they are marked), and Earth Breaker below 30% (a ring
   across the whole room). He fights in three phases.
+- Hokkori, the Fifth Praetor: a wiry pale mage under a tall domed helm, his face a grin of gold teeth, fought in the
+  elven ruin. He keeps his distance and his spells land where the knight stands, so he teaches the chase. His moves are
+  Gilded Bolts (a fan), Hex Lance (a line that follows, holds and fires), Grinning Nova (a burst round him when the
+  knight closes), Sigil Field below 60% (a checker of burning tiles), and Falling Stars below 30%. He fights in three
+  phases.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.
