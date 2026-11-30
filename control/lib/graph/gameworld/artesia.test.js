@@ -227,3 +227,15 @@ describe('the approach', () => {
     expect(L0.entities.some((e) => e.id === 'rhayu')).toBe(true);
   }, 120_000);
 });
+
+import { CASVAL } from './artesia.js';
+describe('Casval in Ceres\'s cast', () => {
+  it('the prince is a cast member in the hero door\'s pages, read with the world; his sister\'s skin and the house\'s gold', () => {
+    const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
+    expect(W.characters.cast.casval).toBe(CASVAL);
+    expect(() => readGameworld(W)).not.toThrow();
+    expect(CASVAL.looks.body.cast).toBe('male');
+    expect(CASVAL.looks.underlayer.style.tones.Trim).toBe('#c9a24a');
+    expect(CASVAL.looks.underlayer.pieces.map((p) => p.kind)).toEqual(expect.arrayContaining(['bands', 'placket', 'pauldron', 'belt']));
+  });
+});

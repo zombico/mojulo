@@ -209,3 +209,12 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   waist up the front (`width`, `to`), in its own colour, buttoned down each side in the trim's (`buttons`; 0 a plain
   strip): the line that ties a dress coat's front together. Casval's coat wears a blue one through his two braids, and
   gold epaulettes (a plain `pauldron` in the trim's colour) on his shoulders.
+- **Casval in Ceres's cast** (`gameworld/artesia.js` `CASVAL`): Artesia's elder brother, the crown prince, a cast member
+  written in the hero door's pages.
+  - **Her family in him:** her skin, her gold hair, her face's family, the house's gold belt and boot rims.
+  - **His build:** a lean, long-legged statesman.
+  - **His hair:** a 70s-80s anime mop, its tips flipped up.
+  - **His coat:** an ivory dress coat over royal blue, with a blue stand collar, two blue braids each with a large gold
+    fleur a half and a blue placket through them, gold epaulettes, and ivory coattails.
+
+  He is seen only as a dragon is freed and in the ending.

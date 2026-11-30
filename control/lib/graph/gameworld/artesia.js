@@ -20,7 +20,8 @@
  *                           have the merchant Rhayu at the road's far end (the first fight taught), and he leads her on
  *                           to Lagoona's harbour village (the story and its quest, below)
  *   CERES_OPENING         the premise in six slides: the game's opening, played over it before the coast road
- *   RHAYU, CERES_STORY, CERES_QUESTS   the merchant (a cast member in words), the opening and his moments, the quest
+ *   RHAYU, CASVAL         the merchant and the prince, cast members in words (the hero door's pages)
+ *   CERES_STORY, CERES_QUESTS   the opening and Rhayu's moments, the quest
  *                           they make
  *   CERES_FOLK            the townsfolk every region's village and town are peopled with, and a sidequest a town
  *   ceresApproach(geocube?) → the approach's gameworld level, in Lagoona's light and on its cube
@@ -88,6 +89,12 @@ export function regionLevel(R, i = 0, { geocube } = {}) {
 export const APPROACH = f({ id: 'coast-road', name: 'the coast road', says: 'the coast road into Lagoona: Artesia rides home, cast out, and finds goblins on the road', region: 'lagoona' });
 // (the merchant the goblins hold on the road, in words: a stout man in a merchant's russet; the hero's tradition makes him)
 export const RHAYU = f({ name: 'Rhayu', looks: f({ body: f({ cast: 'male', tune: 'stout' }), hair: f({ hair: f({ style: 'crew' }) }), colour: f({ palette: f({ Top: '#9a5b2e' }) }) }) });
+// CASVAL, her elder brother (some three years older), the crown prince: suspended in crystal with the King and Queen, he
+// is seen only as a dragon is freed and in the ending. His sister's family in him (her skin, her gold hair, her face's
+// family, the house's gold belt and boot rims), a lean, long-legged statesman, never a soldier: a 70s-80s anime mop,
+// its tips flipped up; an ivory dress coat over royal blue, a blue stand collar, two blue braids each with a large gold
+// fleur a half and a blue placket through them, gold epaulettes, ivory coattails. In words, the hero door's pages
+export const CASVAL = f({ name: 'Casval', motion: f({ vibe: f(['calm']) }), looks: {body: {cast: 'male', tune: {legs: 1.08, shoulders: 0.94, waist: 0.94, head: 1.04, neck: 0.97, depth: 0.92, upperArm: 0.88, forearm: 0.92}}, head: {sculpt: {browAngle: 0}, expression: {blink: 0.18, smile: 0.15, open: 0, brow: 0}, face: {jaw: 1.06, chin: 1.02, eyeWidth: 0.98, eyeHeight: 0.9}}, hair: {hair: {style: 'long', length: 0.95, volume: 1.15, fringe: 1.05, part: 0.06, sweep: 0.08, clump: 1, thickness: 1.45, taper: 1.15, fringeGroups: [[1, 2], [3, 4, 5], [6, 7]], fringeNotch: 1, backNotch: 1, ridge: 0.6, flute: 0.45, lift: {crown: 0.18, temple: 0.1, fringe: 0.08, nape: 0.08}, flip: {amount: 1, out: 0.45, rise: 0.95, hold: 0.6}}}, colour: {palette: {Skin: '#f7ead0', Hair: '#dcb85e', Top: '#24325c', Bottom: '#24325c'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.35, fit: 0.6, coverage: 1, ornament: 2}, language: {top: {family: 'woven', sleeve: 'long', hem: 'waist', fit: 'fitted', collar: 'turtle'}, bottom: {family: 'woven', leg: 'long', cut: 'straight', into: 'boots', fit: 'fitted'}, outer: {family: 'woven', sleeve: 'long', hem: 'tunic', open: false, collar: true, shoulder: 'natural', waist: 'suppressed', fit: 'fitted'}, feet: 'boots', tuck: true, focal: 'collar', panels: [{at: 'back', length: 'knee', width: 0.4, split: 2}]}, tones: {Top: '#24325c', Bottom: '#24325c', Outer: '#f1eadb', Trim: '#c9a24a', Button: '#c9a24a', Buckle: '#c9a24a', Leather: '#5e4d3e', Shoes: '#1d2238', Panel: '#f1eadb'}}, pieces: [{kind: 'bands', count: 2, at: 0.4, gap: 0.44, width: 0.2, arc: 0.8, standoff: 0.002, thick: 0.003, colour: 'secondary', motif: 'fleur', motifColour: 'trim', motifMode: 'emblem', motifSize: 0.085}, {kind: 'placket', width: 0.07, buttons: 0, to: 1.3}, {kind: 'pauldron', plain: true, colour: 'trim', size: 0.5, pair: true}, {kind: 'belt', at: 'waist', width: 2.2, drop: 0.4, tall: false, buckle: false, motif: 'diamond', clasp: {r: 0.04}}, {kind: 'anklets', id: 'bootRim', window: [0.4, 0.5]}], intent: {palette: {base: '#f1eadb', secondary: '#24325c', trim: '#c9a24a', accent: '#c83a38', leather: '#5e4d3e', metal: '#5d6168'}, symmetry: 'symmetric'}}} });
 const HARBOUR = REGIONS[0].blocks[0];
 /** His moments: he stands among the goblins at the ambush; won, he thanks her (she is silent) and walks on to the road's
  * end; at the harbour village he says where they are. Each finds its place as the world is bound (story.js). */
@@ -210,7 +217,7 @@ export function ceresWorld(world = {}) {
   return stampMegaworld({
     ...kept, ...(geocube !== world.style?.geocube ? { style: { ...world.style, geocube } } : {}), levels,
     // (Rhayu in the cast, his moments and the quest they make, where the world has its people: the creator's own win)
-    ...(world.characters ? { characters: { ...world.characters, cast: { rhayu: RHAYU, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
+    ...(world.characters ? { characters: { ...world.characters, cast: { rhayu: RHAYU, casval: CASVAL, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
     // (Seimos, on every ridden page: a region's plains)
     mounts: world.mounts ?? [{ coat: CERES.steed.coat, name: CERES.steed.name, call: true }],
     // (the approach first, its way on open: the road into Lagoona)
