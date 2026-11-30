@@ -34,6 +34,8 @@ const SURVEY = {
   opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 1' } },
   airspace: { map: { form: 'asteroid', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space' } },
   goal: { operation: {
+    // (the company's pay for the job, into the wallet as it is won: spent at Bloomquarry's yard)
+    pay: 40000,
     groups: [
       { id: 'scout', kind: 'gnat', count: 3, at: [0.4, 0.22], spread: 85, wary: true, intro: { title: 'Rock Hydra survey drones' } },
       { id: 'pair', kind: 'gnat', count: 4, at: [0.2, 0.46], spread: 95, wary: true, intro: { title: 'Rock Hydra drones' } },
@@ -147,6 +149,7 @@ const ESCORT = {
   opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 2', name: 'The Escort' } },
   airspace: { map: { form: 'crag', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', briefing: true } },
   goal: { operation: {
+    pay: 65000,
     // (its own pair of the field's loops: Basalt in the quiet, Overdrive in the fight, frame-score.js)
     score: { explore: 'basalt', combat: 'overdrive' },
     groups: [
@@ -261,7 +264,87 @@ const ESCORT = {
   ],
 };
 
-export const TERRAFORMERS_LEVELS = Object.freeze([['survey', SURVEY], ['escort', ESCORT]].map((r) => Object.freeze(r)));
+// ── CHAPTER 3, BLOOMQUARRY: the dock ──
+// Rock Hydra's main force warded off, the Iron Rose hauls its rock to Bloomquarry, the company's station outside Mars's
+// orbit. Its breakers cut asteroids into chunks the haulers carry to a stationary mass driver, which throws them down to
+// Mars as meteorites: how it is done at scale. The Rose docks; the pilot is paid; the yard sells parts. No fight: the
+// docking, then the hangar with the yard's shop (frame-garage.js), opened once the docking is over; Sortie ends it.
+// (the yard's ground, Bloomquarry's rock: the frame field's middle and half, metres; a place by its share of the field)
+const at3 = (fx, fy, z) => [Math.round(C[0] + fx * H), Math.round(C[1] + fy * H), z];
+// (the driver's breech and its muzzle, as its card lays them (groundforce/index.js mass-driver: its rail along its
+// facing), stood at DRIVER3 facing west, at Mars (the sky's, assault-frame/geocubes.js bloomquarry): the sled 25 m up,
+// the muzzle 274 m on and 145 m up; and a chunk's way on past it, out toward Mars)
+const DRIVER3 = [-0.2, -0.3], DRIVER_Z = 2;
+const MUZZLE = at3(DRIVER3[0] - 274 / H, DRIVER3[1], DRIVER_Z + 145), OUT = at3(DRIVER3[0] - 2600 / H, DRIVER3[1], DRIVER_Z + 1150);
+const BERTH = [0.0, 0.05];
+// (the yard's shelf: what it sells, each at its price, parts.js)
+// (none of the stock frame's own: what the pilot does not have yet)
+const YARD_SHOP = ['sg-scatter', 'gt-gatling', 'lr-lance', 'bl-shear', 'pc-arc', 'bs-falcon', 'gn-quick', 'fc-long', 'hd-lancet', 'lg-light'];
+
+const BLOOMQUARRY = {
+  name: 'Bloomquarry',
+  opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 3', name: 'Bloomquarry' } },
+  airspace: { map: { form: 'quarry', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', garage: true, shop: YARD_SHOP } },
+  goal: { operation: {
+    score: { explore: 'basalt' },
+    groups: [],
+    tasks: [
+      { act: 'scene-end:dock', text: 'Docking at Bloomquarry' },
+      { act: 'garage:sortie', text: 'Fit your frame in the hangar' },
+    ],
+    marks: { berth: BERTH, bay: [0.0, -0.42], railhead: [DRIVER3[0] - 274 / H, DRIVER3[1]] },
+    props: [
+      { id: 'cradle', unit: 'dock-cradle', at: BERTH, face: 0 },
+      { id: 'hub', unit: 'station-hub', at: [-0.4, 0.28], face: 20 },
+      { id: 'driver', unit: 'mass-driver', at: DRIVER3, face: 180 },
+      { id: 'breaker', unit: 'breaker-gantry', at: [-0.32, -0.1], face: 30 },
+      { id: 'rock', unit: 'ore-chunk', at: [-0.32, -0.1], face: 10 },
+      { id: 'breaker2', unit: 'breaker-gantry', at: [0.18, 0.36], face: -15 },
+      { id: 'hauler', unit: 'hauler', at: [-0.26, -0.02], raise: 45, face: -60 },
+      { id: 'hauler2', unit: 'hauler', at: [0.1, 0.42], raise: 70, face: 200 },
+      { id: 'meteor', unit: 'ore-chunk', at: [DRIVER3[0] - 5 / H, DRIVER3[1]], raise: 25, face: 180 },
+      { id: 'rose', unit: 'iron-rose', at: [-0.85, 0.9], raise: 520, face: 0 },
+    ],
+  } },
+  scenes: [
+    // (Bloomquarry, over the yard; the driver throws a chunk down to Mars; the Iron Rose comes in and settles into its
+    // berth; the yard's quartermaster tells the pilot the pay is in and the shelf is open; the hangar after it)
+    { id: 'dock', when: { start: true }, names: { quattro: 'Captain Quattro', traffic: 'Bloomquarry Traffic', okafor: 'Okafor, quartermaster', cole: 'Cole' }, beats: [
+      { do: [{ glide: { who: 'hauler', to: at3(0.3, -0.12, 70), seconds: 26 } }, { glide: { who: 'hauler2', to: at3(-0.2, 0.2, 90), seconds: 30 } }] },
+      // (looked at from the east, west over the yard: Mars over it, the sun behind the eye; near enough to stand on the
+      // rock, never past its edge looking back at its cliff)
+      { shot: { frame: 'wide', on: ['cradle', 'hub'], yaw: 17, move: 'pull', far: 0.6 }, for: 8 },
+      { line: { who: 'traffic', say: 'Iron Rose, Bloomquarry Traffic. We have you on approach. Berth four is clear, and the breakers are waiting on your rock.' } },
+      // (the mass driver throws: the sled runs, a chunk goes up the rail and out, the muzzle flashes)
+      // (the rail from the side, from the south, its foot to its head: the chunk up it and away at Mars)
+      { shot: { frame: 'wide', on: ['driver', 'railhead'], yaw: -80, move: 'hold', lookH: 60, far: 0.85 } },
+      { wait: 1.5 },
+      { do: [{ glide: { who: 'meteor', to: [MUZZLE, OUT], speed: 400 } }, { shake: { k: 0.35, for: 1.2 } }] },
+      { wait: 0.7 },
+      { do: { puff: { at: MUZZLE, is: 'flash', shake: 0.3 } } },
+      { wait: 2.6 },
+      { do: { vanish: 'meteor' } },
+      { line: { who: 'okafor', say: "That one's for Hellas Basin. Rock comes in on a tender, the breakers cut it to size, the driver throws it down. Mars gets a meteorite a minute." } },
+      // (the Iron Rose comes in over the yard and settles into its cradle, the clamps taking it)
+      { shot: { frame: 'wide', on: ['rose'], move: 'track', far: 1.8 } },
+      { do: { glide: { who: 'rose', to: [at3(BERTH[0], BERTH[1], 160), 'berth'], speed: 70 } } },
+      { line: { who: 'quattro', say: "Bloomquarry, Iron Rose. One rock on the cables, two candles spent, and a Hydra patrol ship that won't be needing its pods." } },
+      // (from high over the berth: the Rose in its cradle, the clamps on it, the yard round it)
+      { shot: { frame: 'corner', on: ['cradle'], yaw: 17, move: 'hold', far: 0.8 } },
+      { until: { arrive: 'rose' } },
+      { do: [{ shake: { k: 0.55, for: 1.4 } }, { puff: { at: 'berth', is: 'dust' } }] },
+      { wait: 1.2 },
+      { line: { who: 'traffic', say: 'Clamps on. Welcome home, Iron Rose.' } },
+      // (the pay and the shelf, the quartermaster's: what the hangar opens on)
+      { shot: { frame: 'low', on: ['player'], move: 'push' } },
+      { line: { who: 'okafor', say: "Pilots: the company pays by the job. Your cut for the survey and the escort just cleared. It's in your account." } },
+      { line: { who: 'okafor', say: "My shelf's open. Anything on it, buy it and fit it before you go out. Pick a slot: what you don't own shows its price." } },
+      { line: { who: 'cole', say: 'First pay, rookie. Spend it on something that shoots.' } },
+    ] },
+  ],
+};
+
+export const TERRAFORMERS_LEVELS = Object.freeze([['survey', SURVEY], ['escort', ESCORT], ['bloomquarry', BLOOMQUARRY]].map((r) => Object.freeze(r)));
 
 /** The campaign: its first `levels` levels, each linked to the next, under what the creator wrote (every key they wrote wins). */
 export function terraformersCampaign(world, { levels = TERRAFORMERS_LEVELS.length } = {}) {

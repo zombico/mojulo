@@ -8,16 +8,24 @@
  *
  *   frameGarageSpec()             → the mana-ui spec (its defs only the idioms it uses)
  *   frameGarageScript(garage)     → the block the controllable channel splices beside its refit, in a scope of its own
- *                                   garage { owned: [part ids] }: the parts the player has to fit (the stock's, and
- *                                   what the save's `parts` slice holds, read from the level's params)
+ *                                   garage { owned: [part ids], shop?: { <part id>: price } }: the parts the player has
+ *                                   to fit (the stock's, and what the save's `parts` slice holds, read from the level's
+ *                                   params); a YARD'S SHOP, the parts it sells at their prices: a slot's list shows them
+ *                                   beside the player's own, each not yet owned with its price, and one chosen is bought
+ *                                   from the save's `wallet` (its price consumed, the part granted, said at once on the
+ *                                   level's events) and fitted; one the wallet cannot pay for is said so, not bought;
+ *                                   `after`, a bus event the hangar waits for (a dock's arrival scene's end); SORTIE is
+ *                                   said on the level's bus (garage:sortie), an objective's to wait for
  *
- * The page answers to `window.__mojGarage` { up, open(), fit(slot, id), sortie(), act(effect), build, state } for probes
+ * The page answers to `window.__mojGarage` { up, open(), fit(slot, id), buy(slot, id), sortie(), act(effect), build, state,
+ * funds, said } for probes
  * (act: what a key, a pad or a pointer does through the words).
  */
 import { manaUi, manaUiSource, withIdioms, manaCss, themeCss, readTheme } from '../../../../mana-ui/index.js';
 import { manaControls, manaGlyphs, manaHostSource, padLayoutSource } from '../../../controls/mana-controls.js';
 import { cardTheme } from '../../../playscape/ui/theme-cards/loader.js';
 import { MSG_PAUSE } from '../../../game/level-contract.js';
+import { WALLET_SLICE, MONEY } from '../../../assault-frame/hangar.js';
 
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const B = (p) => ({ bind: `garage.${p}` });
@@ -60,7 +68,8 @@ export function frameGarageScript(garage) {
   return `
 // ── the hangar: the frame fitted before it goes out ──
 {
-const __grOwned = new Set(${json(garage.owned ?? [])});
+const __grOwned = new Set(${json(garage.owned ?? [])}), __grShop = ${json(garage.shop ?? {})}, __grAfter = ${json(garage.after ?? null)};
+let __grFunds = 0, __grSaid = '';
 const __grCss = document.createElement('style'); __grCss.textContent = ${json(sheet)}; document.head.appendChild(__grCss);
 const __grRoot = document.createElement('div'); __grRoot.id = 'mjgarage'; __grRoot.innerHTML = '<div class="gr-mana"></div>';
 const __manaUi = ${manaUiSource()};
@@ -78,15 +87,18 @@ const FIG = [['ap', 'AP', (A) => A.ap], ['wt', 'Weight t', (A) => t1(A.weight)],
 const num = (v) => (Math.round(v * 100) / 100).toLocaleString('en-US');
 const withDelta = (to, from) => { const d = Math.round((to - from) * 100) / 100; return d ? num(to) + (d > 0 ? ' +' : ' −') + num(Math.abs(d)) : num(to); };
 const nameOf = (slot, id) => (id ? (K.tableOf(slot)[id] || {}).name || id : 'None');
+// (the yard's: its parts at their prices, the money as dollars)
+const SHOP = Object.keys(__grShop).length > 0, money = (v) => '$' + Math.round(v).toLocaleString('en-US');
+const forSale = (id) => SHOP && id && __grShop[id] !== undefined && !__grOwned.has(id);
 function words() {
   const A = K.assembleFrame(build), G = STATE.garage;
   G.slots = ORDER.filter((s) => !(s === 'head' && K.PARTS.core[build.core] && K.PARTS.core[build.core].headless)).map((s) => ({ slot: NAMES[s], name: nameOf(s, build[s]), then: { emit: 'garage:slot', slot: s } }));
-  G.sheet = { title: (K.PARTS.core[build.core] || {}).name + ' frame', rows: FIG.map(([, label, f]) => ({ what: label, value: num(f(A)) })).concat([{ what: 'Stability', value: num(A.stab.max) }]),
+  G.sheet = { title: (K.PARTS.core[build.core] || {}).name + ' frame', rows: (SHOP ? [{ what: 'Funds', value: money(__grFunds) }] : []).concat(FIG.map(([, label, f]) => ({ what: label, value: num(f(A)) }))).concat([{ what: 'Stability', value: num(A.stab.max) }]),
     load: t1(A.weight - A.parts.legs.weight), loadMax: t1(A.load), laws: A.laws.map((l) => ({ says: l.says, ok: !!l.ok })) };
 }
 function partsOf(slot) {
   const A = K.assembleFrame(build), T = K.tableOf(slot);
-  const ids = Object.keys(T).filter((id) => __grOwned.has(id) || build[slot] === id);
+  const ids = Object.keys(T).filter((id) => __grOwned.has(id) || build[slot] === id || forSale(id));
   const cands = (K.WEAPON_SLOTS.includes(slot) ? [...ids, null] : ids);
   const G = STATE.garage;
   // (each part's frame, and the table's columns: AP and weight always, the rest only where the parts differ; short heads,
@@ -94,14 +106,27 @@ function partsOf(slot) {
   const As = cands.map((id) => { try { return K.assembleFrame({ ...build, [slot]: id }); } catch (e) { return A; } });
   const SHORT = { ap: 'AP', wt: 'Weight', boost: 'Boost', qb: 'QB', en: 'EN', lock: 'Lock' };
   const cols = FIG.filter(([k, , f]) => k === 'ap' || k === 'wt' || (k !== 'qb' && new Set(As.map((X) => f(X))).size > 1));
-  G.columns = [{ key: 'part', label: 'Part' }, ...cols.map(([key]) => ({ key, label: SHORT[key], align: 'right' }))];
+  const priced = cands.some((id) => forSale(id));
+  G.columns = [{ key: 'part', label: 'Part' }, ...(priced ? [{ key: 'price', label: 'Price', align: 'right' }] : []), ...cols.map(([key]) => ({ key, label: SHORT[key], align: 'right' }))];
   G.rows = [];
   G.parts = cands.map((id, i) => {
     const A2 = As[i], fitted = build[slot] === id;
-    G.rows.push({ part: nameOf(slot, id), ...Object.fromEntries(cols.map(([key, , f]) => [key, fitted ? num(f(A)) : withDelta(f(A2), f(A))])), ...(fitted ? { mark: true } : {}) });
-    return { name: nameOf(slot, id), about: id ? T[id].about || '' : 'the slot left empty', ...(fitted ? { fitted: true } : {}), then: { emit: 'garage:fit', slot, item: id || '-' } };
+    const sale = forSale(id);
+    G.rows.push({ part: nameOf(slot, id), ...(priced ? { price: sale ? money(__grShop[id]) : 'owned' } : {}), ...Object.fromEntries(cols.map(([key, , f]) => [key, fitted ? num(f(A)) : withDelta(f(A2), f(A))])), ...(fitted ? { mark: true } : {}) });
+    return { name: nameOf(slot, id) + (sale ? ' · ' + money(__grShop[id]) : ''), about: id ? (sale ? 'For sale at ' + money(__grShop[id]) + ' (funds ' + money(__grFunds) + '): ' : '') + (T[id].about || '') : 'the slot left empty', ...(fitted ? { fitted: true } : {}), then: { emit: sale ? 'garage:buy' : 'garage:fit', slot, item: id || '-' } };
   });
   return G.parts;
+}
+// (a part bought from the yard: its price out of the wallet and the part into the save's parts, said on the level's
+// events as it is bought; then fitted. One the funds cannot pay for is said, and nothing is spent)
+function buy(slot, id) {
+  const price = __grShop[id];
+  if (!forSale(id)) return fit(slot, id);
+  if (__grFunds < price) { __grSaid = 'Not enough funds: ' + money(price) + ' asked, ' + money(__grFunds) + ' held'; return false; }
+  __grFunds -= price; __grOwned.add(id); __grSaid = 'Bought: ' + nameOf(slot, id) + ' for ' + money(price);
+  if (window.__mojGame && window.__mojGame.emit) { window.__mojGame.emit({ type: 'consume', slice: ${json(WALLET_SLICE)}, item: ${json(MONEY)}, count: price }); window.__mojGame.emit({ type: 'grant', slice: K.PARTS_SLICE, item: id, count: 1 }); }
+  if (window.__mojUiCue) window.__mojUiCue('accept');
+  return fit(slot, id);
 }
 function fit(slot, id) {
   const B2 = { ...build, [slot]: id };
@@ -264,6 +289,8 @@ function open() {
   if (up || !P || !P.rule || P.rule.type !== 'frame') return;
   // (the operation told first: the hangar opens once the briefing's Launch has let it go)
   if (window.__mojBriefing && window.__mojBriefing.up) { setTimeout(open, 120); return; }
+  // (and a level that opens on a scene: once it is over, its end on the level's bus)
+  if (__grAfter) { const B = window.__mojBus, L = B && B.state && B.state.log; if (!(L && L.some((x) => x && x.type === __grAfter))) { setTimeout(open, 150); return; } }
   build = K.readBuild((window.__mojFrameHangar && window.__mojFrameHangar.build) || (__FIG[P.body.figure] && __FIG[P.body.figure].frame && __FIG[P.body.figure].frame.build) || 'vanguard');
   up = true; document.body.classList.add('moj-garage'); document.body.appendChild(__grRoot); hold(true);
   const H = (__FIG[P.body.figure] && __FIG[P.body.figure].figH) || 9;
@@ -285,6 +312,8 @@ function sortie() {
   __grRoot.remove(); document.body.classList.remove('moj-garage');
   stow(false); if (bay) { scene.remove(bay); bay = null; }
   if (window.__mojUiCue) window.__mojUiCue('close');
+  // (gone out: said on the level's bus, so an objective can wait for it, game/objectives.js \`act\` garage:sortie)
+  try { __inputQueue.push({ type: 'garage:sortie' }); } catch (err) { /* (no bus) */ }
   if (cam0) { camera.up.copy(cam0.up); camera.position.copy(cam0.pos); camera.quaternion.copy(cam0.q); cam0 = null; }
   hold(false);
 }
@@ -292,8 +321,9 @@ function act(e) {
   if (!e || !up) return;
   // (the menus' sounds: the cursor's ticks, played by the level's audio, frame-audio.js window.__mojUiCue)
   if (e.sound) { if (window.__mojUiCue) window.__mojUiCue(e.sound); return; }
-  if (e.emit === 'garage:slot') { partsOf(e.slot); STATE.garage.partsTitle = NAMES[e.slot]; rt.open('parts'); }
+  if (e.emit === 'garage:slot') { partsOf(e.slot); STATE.garage.partsTitle = NAMES[e.slot] + (SHOP ? ' · funds ' + money(__grFunds) : ''); rt.open('parts'); }
   else if (e.emit === 'garage:fit') { fit(e.slot, e.item === '-' ? null : e.item); try { rt.back(); } catch (err) { rt.open('slots'); } }
+  else if (e.emit === 'garage:buy') { if (buy(e.slot, e.item)) { try { rt.back(); } catch (err) { rt.open('slots'); } } else { partsOf(e.slot); STATE.garage.partsTitle = NAMES[e.slot] + ' · ' + __grSaid; } }
   else if (e.emit === 'garage:sortie') sortie();
   if (mview) mview.paint();
 }
@@ -314,9 +344,9 @@ function spin(now) {
 // (opened as the level starts, after its params have stood the save's build: the other starts first)
 (function hook(n) {
   // (the parts the save holds, its inventory's, join the stock's)
-  if (window.__mojGame && window.__mojGame.onStart) { window.__mojGame.onStart((params) => { const s = params && params[K.PARTS_SLICE], it = s && s.items; if (it) for (const id in it) if (it[id] > 0) __grOwned.add(id); setTimeout(open, 0); }); return; }
+  if (window.__mojGame && window.__mojGame.onStart) { window.__mojGame.onStart((params) => { const s = params && params[K.PARTS_SLICE], it = s && s.items; if (it) for (const id in it) if (it[id] > 0) __grOwned.add(id); const w = params && params[${json(WALLET_SLICE)}]; __grFunds = (w && w.items && w.items[${json(MONEY)}]) || 0; setTimeout(open, 0); }); return; }
   if (n < 400) setTimeout(() => hook(n + 1), 25);
 })(0);
-window.__mojGarage = { get up() { return up; }, open, fit: (s, id) => fit(s, id), sortie, act: (e) => act(e), get build() { return build; }, get state() { return STATE.garage; } };
+window.__mojGarage = { get up() { return up; }, open, fit: (s, id) => fit(s, id), buy: (s, id) => buy(s, id), sortie, act: (e) => act(e), get build() { return build; }, get state() { return STATE.garage; }, get funds() { return __grFunds; }, get said() { return __grSaid; } };
 }`;
 }

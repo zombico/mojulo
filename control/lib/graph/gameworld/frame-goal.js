@@ -65,7 +65,7 @@ import { frameEntity } from '../assault-frame/pilot.js';
 import { STOCK, PARTS } from '../assault-frame/parts.js';
 import { readBuild } from '../assault-frame/assemble.js';
 import { readScript } from './script.js';
-import { PARTS_SLICE } from '../assault-frame/hangar.js';
+import { PARTS_SLICE, WALLET_SLICE, MONEY } from '../assault-frame/hangar.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -121,7 +121,7 @@ const KINDS = ['turret', 'tank', 'walker', 'crawler', 'gnat', 'wasp', 'kite', 'h
 
 export function readOperation(v, at = 'goal.operation') {
   if (!isObj(v)) throw new Error(`${at} is { groups, tasks, time? }: the enemy on the field and what is done about it`);
-  for (const k of Object.keys(v)) if (!['groups', 'tasks', 'time', 'reward', 'briefing', 'lessons', 'allies', 'script', 'props', 'marks', 'split', 'retry', 'ship', 'crew', 'score'].includes(k)) throw new Error(`${at}.${k} is not part of an operation (score, groups, tasks, time, reward, briefing, lessons, allies, script, props, marks, ship, crew)`);
+  for (const k of Object.keys(v)) if (!['groups', 'tasks', 'time', 'reward', 'briefing', 'lessons', 'allies', 'script', 'props', 'marks', 'split', 'retry', 'ship', 'crew', 'score', 'pay'].includes(k)) throw new Error(`${at}.${k} is not part of an operation (score, groups, tasks, time, reward, briefing, lessons, allies, script, props, marks, ship, crew)`);
   // (its briefing: told on the holo table before the drop, campaign/operation-brief.js reads it whole)
   if (v.briefing !== undefined && !(v.briefing && typeof v.briefing === 'object' && Array.isArray(v.briefing.steps))) throw new Error(`${at}.briefing is { region?, steps: [{ title, say, show?, routes? }] }: the operation told on the holo table`);
   // (its score: the field's loops it plays by name, frame-score.js FRAME_TRACKS; absent, the score's first pair)
@@ -131,7 +131,11 @@ export function readOperation(v, at = 'goal.operation') {
   }
   // (its reward: the parts its win adds to the garage's, assault-frame/parts.js ids)
   if (v.reward !== undefined && !(Array.isArray(v.reward) && v.reward.every((id) => typeof id === 'string' && Object.values(PARTS).some((T) => T[id])))) throw new Error(`${at}.reward is a list of parts (assault-frame/parts.js ids) its win adds to the garage`);
-  if (!Array.isArray(v.groups) || !v.groups.length) throw new Error(`${at}.groups is a list of the enemy's groups`);
+  // (its pay: the company's dollars for the job, into the save's wallet as it is won, assault-frame/hangar.js WALLET_SLICE)
+  if (v.pay !== undefined && !(Number.isInteger(v.pay) && v.pay >= 0 && v.pay <= 10000000)) throw new Error(`${at}.pay is the operation's pay in whole dollars (0 to 10,000,000), into the wallet as it is won`);
+  // (its groups, the enemy's; none at all for an operation with no fight, a dock's or a briefing's: its tasks then only
+  // scenes and what the pilot does, `act`)
+  if (!Array.isArray(v.groups) || (!v.groups.length && !(Array.isArray(v.tasks) && v.tasks.length && v.tasks.every((t) => isObj(t) && t.act !== undefined)))) throw new Error(`${at}.groups is a list of the enemy's groups (none only where every task is an act: an operation with no fight)`);
   const ids = new Set();
   const groups = v.groups.map((g, i) => {
     const gat = `${at}.groups[${i}]`;
@@ -254,7 +258,7 @@ export function readOperation(v, at = 'goal.operation') {
   const assets = new Set((props ?? []).filter((p) => p.hp).map((p) => p.id));
   for (const g of groups) for (const x of g.target ?? []) if (!assets.has(x)) throw new Error(`${at}.groups: '${g.id}' is sent at '${x}', which is not a prop with armour (hp): ${[...assets].join(', ') || 'none'}`);
   tasks.forEach((t, i) => { for (const x of t.guard ?? []) if (!assets.has(x)) throw new Error(`${at}.tasks[${i}].guard: '${x}' is not a prop with armour (hp): ${[...assets].join(', ') || 'none'}`); });
-  return { groups, tasks, ...(v.time ? { time: v.time } : {}), ...(v.reward?.length ? { reward: [...new Set(v.reward)] } : {}), ...(lessons ? { lessons } : {}), ...(allies ? { allies } : {}), ...(script ? { script } : {}), ...(props ? { props } : {}), ...(marks ? { marks } : {}), ...(split ? { split } : {}), ...(v.retry ? { retry: true } : {}), ...(ship ? { ship } : {}), ...(crew ? { crew } : {}), ...(v.score ? { score: { ...v.score } } : {}) };
+  return { groups, tasks, ...(v.time ? { time: v.time } : {}), ...(v.reward?.length ? { reward: [...new Set(v.reward)] } : {}), ...(v.pay ? { pay: v.pay } : {}), ...(lessons ? { lessons } : {}), ...(allies ? { allies } : {}), ...(script ? { script } : {}), ...(props ? { props } : {}), ...(marks ? { marks } : {}), ...(split ? { split } : {}), ...(v.retry ? { retry: true } : {}), ...(ship ? { ship } : {}), ...(crew ? { crew } : {}), ...(v.score ? { score: { ...v.score } } : {}) };
 }
 /** A FOE'S INTRO (a group's `intro: true | { title?, line?, who? }`): the first time the group comes (its down task
  *  begins, or the level starts for a group awake from the start), a short scene: the letterbox, the camera pushed in on
@@ -592,7 +596,8 @@ export function operationCast(op, ends) {
       body: { type: 'figure-rig', figure: 'unit-patrol', hittable: true, noLock: true, hp: 1, hpMax: 1, poise: 99, radius: R, egg: { a: R, c: r2(R * 0.35), cz: r2(R * 0.3) }, aimH: r2(R * 0.3) },
       transform: { pos: [x, y, r2(ends.ground(x, y) + S.alt)], heading: S.heading !== undefined ? (S.heading * Math.PI) / 180 : toward([x, y]), pitch: 0 } });
   }
-  // (its reward: each part granted to the save's parts as the operation is won, the game channel's `wins`)
+  // (its reward: each part granted to the save's parts as the operation is won, the game channel's `wins`; its pay, its
+  // dollars into the save's wallet)
   // (its allies: stood beside the drop, a little behind, facing the way on; a leader's places the operation's reaches' and
   // scans', in order, each with the radius the pilot meets it in)
   const places = op.tasks.map((t) => t.reach ?? t.scan ? (() => { const [x, y] = placeOf(ends, t.reach ?? t.scan); return { at: [x, y, r2(ends.ground(x, y))], r: t.radius }; })() : null).filter(Boolean);
@@ -663,5 +668,5 @@ export function operationCast(op, ends) {
   // (each prop with a plume: its bell's mouth off its foot and its radius as drawn, its axis up, its plasma's colour)
   const plumes = (op.props ?? []).filter((p) => p.plume).map((p) => { const B = GROUND_UNITS[p.unit].bell, k = GROUNDFORCE_SCALE; return { who: p.id, at: B.at.map((v) => r2(v * k)), r: r2(B.r * k), dir: [0, 0, 1], colour: p.plume.colour ?? PLUME_COLOUR }; });
   const finds = op.tasks.map((t, i) => (t.specimen ? (() => { const S = SPECIMENS[t.specimen]; return { task: `t${i + 1}`, name: S.name, grade: S.grade, about: S.about, ...(t.amount ? { amount: { approx: t.amount, unit: t.unit } } : {}), wire: specimenWire(t.specimen) }; })() : null)).filter(Boolean);
-  return { entities, figures, ...(finds.length ? { finds } : {}), ...(plumes.length ? { plumes } : {}), ...(op.props || op.marks || op.crew || scenes.length || alarms.length ? { play: { spots, ...(scenes.length ? { scenes } : {}), ...(alarms.length ? { cues: alarms } : {}) } } : {}), ...(op.reward ? { wins: op.reward.map((item) => ({ type: 'grant', slice: PARTS_SLICE, item, count: 1 })) } : {}), ...(op.lessons || op.tasks.some((t) => t.learn) ? { lessons: lessonsOf(op) } : {}), ...(op.script ? { script: op.script } : {}), ...(op.score ? { score: { ...op.score } } : {}) };
+  return { entities, figures, ...(finds.length ? { finds } : {}), ...(plumes.length ? { plumes } : {}), ...(op.props || op.marks || op.crew || scenes.length || alarms.length ? { play: { spots, ...(scenes.length ? { scenes } : {}), ...(alarms.length ? { cues: alarms } : {}) } } : {}), ...(op.reward || op.pay ? { wins: [...(op.reward ?? []).map((item) => ({ type: 'grant', slice: PARTS_SLICE, item, count: 1 })), ...(op.pay ? [{ type: 'grant', slice: WALLET_SLICE, item: MONEY, count: op.pay }] : [])] } : {}), ...(op.lessons || op.tasks.some((t) => t.learn) ? { lessons: lessonsOf(op) } : {}), ...(op.script ? { script: op.script } : {}), ...(op.score ? { score: { ...op.score } } : {}) };
 }
