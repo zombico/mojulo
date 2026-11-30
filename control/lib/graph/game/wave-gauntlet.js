@@ -41,6 +41,8 @@
  *   flask        { heal, charges? }: a flask drunk (`flask:drunk`, flask.js) gives back `heal` of the hp, the hp its
  *                cap; with `charges`, the flasks left counted on the HUD (down at each drink begun, `flask:drink`; full
  *                again at a rest and at a death)
+ *   an arena's `kin`  ['<entity id>']: the foes it puts away with its own at a death and never wakes or counts (a
+ *                summoner's summons, called by it: worlds/controllable/summon.js), so a duel begun again begins clean
  *   shortcuts    [{ at, open, back?, radius? }]: the ONE-WAY DOORS, a seal at `at` shut from the start, a walker turned
  *                away (put `back`); the far side reached (`open`, its zone), it opens for good (`gauntlet:shortcut`
  *                { shortcut }): the way back to a shrine made short
@@ -105,6 +107,7 @@ export function lowerWaveGauntlet(p, ctx) {
   p.arenas.forEach((A, a) => {
     if (A.seals !== undefined && !sealsOk(A.seals)) fail(`arenas[${a}].seals is [{ at: [x, y, z], radius?, back? }]: the ways held while it stands`);
     if (A.start !== undefined && !isVec(A.start)) fail(`arenas[${a}].start is [x, y, z]: where a death in it puts the player`);
+    if (A.kin !== undefined && !(Array.isArray(A.kin) && A.kin.every((k) => typeof k === 'string' && k))) fail(`arenas[${a}].kin is ['<entity id>']: the foes it puts away at a death and never wakes (a summoner's)`);
   });
   const seals = p.seals === undefined ? [] : p.seals;
   if (!Array.isArray(seals) || seals.some((q) => !(q && isVec(q.at) && (q.back === undefined || isVec(q.back)) && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0))))) fail('seals is [{ at: [x, y, z], radius?, back? }]: the other ways held while it stands');
@@ -219,6 +222,7 @@ export function lowerWaveGauntlet(p, ctx) {
           for (const f of x.foes) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who: f.id });
           world.reactions.push({ on: back, do: 'set', var: waveV(k), to: 0 });
         });
+        for (let b = from; b <= a; b++) for (const who of p.arenas[b].kin ?? []) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who });
         // (every arena from the shrine's on: its seals down, so the way back to it is open)
         for (let b = from; b <= a; b++) if (p.arenas[b].seals && p.arenas[b].seals.length) {
           world.reactions.push({ on: back, do: 'set', var: `${pre}_s${b}`, to: 0 });
@@ -242,6 +246,7 @@ export function lowerWaveGauntlet(p, ctx) {
         for (const f of x.foes) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who: f.id });
         world.reactions.push({ on: back, do: 'set', var: waveV(k), to: 0 });
       });
+      for (let b = from; b <= a; b++) for (const who of p.arenas[b].kin ?? []) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who });
       world.reactions.push({ on: back, do: 'set', var: 'hp', to: hp0 }, { on: back, do: 'emit', type: 'gauntlet:again', arena: from + 1 });
       const startAt = p.arenas[from].start ?? p.start;
       if (startAt) world.reactions.push({ on: back, do: 'move', target: ctx.player, to: startAt.slice() });

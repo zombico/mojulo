@@ -89,6 +89,9 @@ export const LIGHT_MOODS = Object.freeze({
   snowlight: Object.freeze({ says: 'snow-light on the high pass: a white cold fill off the snow, the shade a pale blue, one flame for the way, the duel in a hard white key',
     shade: 0.48, grade: { from: 'cold', vignette: 0.3, exposure: 0.3 }, room: { torches: 1, fill: 1.4, cold: 3.2, vary: 0.2, key: 2.5 },
     rooms: { shrine: { torches: 2, key: 2, vary: 0.6, lead: 1.2 }, court: { torches: 0, key: 4.5, fill: 1.4, cold: 3.6, vary: 0.2 } } }),
+  fenlight: Object.freeze({ says: 'the dead marsh\'s corpse-candles: small flames low and wavering, a green murk off black water, the chapter keyed pale',
+    shade: 0.24, grade: { from: 'cold', vignette: 0.5, exposure: 0.15 }, room: { torches: 3, fill: 0.6, cold: 2.4, vary: 1, lead: 1.2 },
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.2 }, chapter: { torches: 4, key: 3.5, fill: 0.6, cold: 3, vary: 0.9 } } }),
 });
 export const MOOD_IDS = Object.freeze(Object.keys(LIGHT_MOODS));
 /** a mood on a building's rooms → { plot, shade, grade } */

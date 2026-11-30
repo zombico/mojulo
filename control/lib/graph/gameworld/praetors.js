@@ -9,7 +9,7 @@
  * its phase's tempo; and between them its class's own blows (mind.js), the swings the knight's guard blocks and its parry
  * meets. Its moves are held to the knight's body (KNIGHT_BODY: the knight's run and its roll, no jump) by the boss laws.
  *
- *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure } }
+ *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure, summons? } }
  *                       habit   what its duel teaches the player out of (Gunnr's timing, Eir's waiting…)
  *                       arena   the Ebon level its duel is fought in (ebon-levels.js), its boss's room
  *                       tier    how much taller than the hero it stands
@@ -17,6 +17,7 @@
  *                               its name and title; the phase lines are its script's, not said by the page yet)
  *                       look    its tells' and hazards' colours
  *                       figure  the character door's words its figure is minted from (the person's drawing, read)
+ *                       summons a summoner's call (gameworld/foes.js): the cast's foe it calls, how many, bound to it
  *   PRAETOR_IDS
  *   KNIGHT_BODY       the body a Praetor's moves are measured for: the knight's run and its roll (feel/cards.js)
  *   praetorBoss(id)   → the director's boss words (boss/bosses.js readBoss reads it): name, title, reads, look, moves,
@@ -559,6 +560,46 @@ export const PRAETORS = f({
       outfit: f({ type: 'outfit', style: f({ id: 'steelhead-pelt', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 0 }), language: f({ top: false, bottom: false, focal: 'collar' }), pieces: f([f({ kind: 'cloak', hem: 'knee', wrap: 0.45, material: 'fur', colour: '#161412', torn: 0.35, tongues: 11 }), f({ kind: 'mantle', material: 'fur', colour: '#1a1816', drop: 0.3 })]), tones: f({ OutfitSecond: '#121110', OutfitAccent: '#1a1816', OutfitTrim: '#3a3632' }) }) }),
       palette: f({ Skin: '#14161a', Plate: '#a9b4a2', Iron: '#3c423f', Trim: '#c8cfc6', Rivet: '#d8ddd6', Accent: '#4c5450', Leather: '#161414', Glow: '#f0a830', Seam: '#1a1d1c', Visor: '#0a0b0c', Fur: '#161412', FurPale: '#c4bcaa', Helm: '#c9cec6' }),
       gear: f({ right: f({ item: 'sword', style: f({ id: 'steelhead', dials: f({ stylize: 0.1, mass: 0.9, focus: 'guard', ornament: 0 }), lean: f({ W: 0.8, span: 0.5, grip: 1.35, pommel: 0.7 }), language: f({ blade: 'sabre', guard: 'disc', pommel: 'cap', grip: 'cord' }), edge: f({ fuller: 0, bevel: 0.35, single: true }), roles: f({ blade: f({ metal: 'steel', finish: 'polished' }), fittings: f(['matte', '#2a2e2c']), accent: f(['matte', '#a9b4a2']), wrap: f(['matte', '#141414']) }) }) }) }) }) }),
+  // THE EIGHTH: Morguis, the reaper of the dead marsh, in its drowned abbey's chapter house: a towering shape all hood
+  // and black robe, the hood's edge banded grey, nothing in it but two amber eyes; spikes along one shoulder, a grey
+  // breast under the robe; a great scythe. He is slow and lumbering, every swing a long reap, and he calls the dead: the
+  // barrow-wights rise round him two at a time and fall when he falls. He teaches THE CALLER: the dead are his shield and
+  // his clock, so cut a way to him, never stand and fight what he calls
+  morguis: f({ order: 8, name: 'Morguis', title: 'the Eighth Praetor', arena: 'drowned-abbey', class: 'summoner', tier: 1.45,
+    summons: f({ foe: 'wight', count: 4, bound: true }),
+    reads: 'a towering reaper: a deep black hood banded grey at its edge, nothing in it but two amber eyes, a black robe to the floor, spikes along one shoulder, a great scythe',
+    habit: 'the caller: cut a way to him through the dead he calls; they fall when he falls',
+    look: f({ tell: '#d9b44a', hazard: '#5a8a6a' }),
+    moves: f({
+      reap: f({ pattern: 'sweep', says: 'draws the scythe back behind him; the arc it will reap is marked', tune: f({ reach: 6 }) }),
+      harvest: f({ pattern: 'scythe', says: 'lifts the scythe across his body, its blade at your chest' }),
+      'drowned-hands': f({ pattern: 'grid', says: 'plants the scythe\'s heel; the black water round him stirs where the drowned will reach up' }),
+      knell: f({ pattern: 'toll', says: 'swings the scythe back over his hood; the air tolls before it falls' }),
+      'grave-wheel': f({ pattern: 'ring', says: 'turns the scythe round him in both hands; the floor round him cracks' }),
+    }),
+    phases: f([
+      f({ moves: f({ reap: 3, harvest: 2 }), tempo: 3.4 }),
+      f({ below: 0.66, moves: f({ reap: 2, harvest: 2, 'drowned-hands': 2, knell: 1 }), tempo: 3 }),
+      f({ below: 0.33, moves: f({ reap: 2, harvest: 2, 'drowned-hands': 2, knell: 2, 'grave-wheel': 2 }), tempo: 2.5, temper: 'relentless' }),
+    ]),
+    lines: f({ enter: 'Morguis, the Eighth Praetor', phases: f(['The drowned answer', 'All is harvest']) }),
+    // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
+    figure: f({ name: 'Morguis', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark', hair: 'none',
+      tune: f({ stature: 1.1, shoulders: 1.25, depth: 1.15, waist: 1.15, upperArm: 1.2, forearm: 1.15, thigh: 1.15, calf: 1.1, neck: 0.9 }),
+      gesture: f(['relaxed', f({ spine: f({ curl: 0.3 }), hinge: 10, crouch: 0.06, stance: 1.6, head: f({ pitch: 10 }), shR: f({ yaw: 0, pitch: 30, roll: -30 }), elbowR: 60, wristR: f({ deviation: 30, twist: 50 }) })]),
+      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'L' }), without: f(['pauldron', 'rerebrace', 'couter', 'vambrace', 'gauntlet', 'gorget', 'fauld', 'tasset', 'cuisse', 'poleyn', 'greave', 'sabaton']), dials: f({ stylize: 0.45, mass: 1, ornament: 0 }),
+        theme: f({ dials: f({ stylize: 0.45, mass: 1, ornament: 0 }), tones: f({ Plate: '#7e807c', Iron: '#2a2a2a', Trim: '#8a8a86', Rivet: '#a6a6a0', Accent: '#2a2a2a', Leather: '#141214', Socket: '#050505', Glow: '#e0a830', Edge: '#8a8a86', Spike: '#8a8a86', Void: '#030303', Hood: '#121112' }), emissive: f(['Glow']), helm: f({ n: 2.8, pad: 0.016, crown: 0.75, visor: 'lenses', visorGroup: 'Glow', group: 'Socket' }) }),
+        with: f([
+          f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Socket', rigid: true, stack: false, signature: f({ kind: 'helm', n: 2.8, pad: 0.016, crown: 0.75, visor: 'lenses', visorGroup: 'Glow', group: 'Socket' }) }),
+          f({ id: 'cranium-peak', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Hood', signature: f({ kind: 'polyline', pts: f([f([0, -0.02, 1.688]), f([0, -0.05, 1.808]), f([0, -0.09, 1.918]), f([0, -0.13, 1.988]), f([0, -0.16, 2.028])]), r: f([0.15, 0.12, 0.075, 0.035]), sides: 8, group: 'Hood' }) }),
+          f({ id: 'cranium-edge', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Edge', signature: f({ kind: 'polyline', pts: f([f([0.15, 0.2, 1.488]), f([0.155, 0.215, 1.588]), f([0.14, 0.21, 1.678]), f([0.1, 0.19, 1.748]), f([0.05, 0.17, 1.788]), f([0, 0.16, 1.803]), f([-0.05, 0.17, 1.788]), f([-0.1, 0.19, 1.748]), f([-0.14, 0.21, 1.678]), f([-0.155, 0.215, 1.588]), f([-0.15, 0.2, 1.488])]), r: f([0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]), sides: 5, group: 'Edge' }) }),
+          f({ id: 'torso-spike0', mode: 'shell', part: 'torso', s: f([2.5, 3.5]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Edge', signature: f({ kind: 'polyline', pts: f([f([-0.3, 0.02, 1.508]), f([-0.36, 0.03, 1.578]), f([-0.42, 0.04, 1.648])]), r: f([0.028, 0.0126]), sides: 5, group: 'Edge' }) }),
+          f({ id: 'torso-spike1', mode: 'shell', part: 'torso', s: f([2.5, 3.5]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Edge', signature: f({ kind: 'polyline', pts: f([f([-0.36, 0, 1.408]), f([-0.43, 0.01, 1.458]), f([-0.5, 0.02, 1.508])]), r: f([0.026, 0.0117]), sides: 5, group: 'Edge' }) }),
+          f({ id: 'torso-spike2', mode: 'shell', part: 'torso', s: f([2.5, 3.5]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Edge', signature: f({ kind: 'polyline', pts: f([f([-0.4, -0.02, 1.288]), f([-0.47, -0.01, 1.318]), f([-0.54, 0, 1.348])]), r: f([0.024, 0.0108]), sides: 5, group: 'Edge' }) }),
+        ]) }),
+      outfit: f({ type: 'outfit', style: f({ id: 'morguis-shroud', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }), pieces: f([f({ kind: 'wizardRobe', material: 'wool', colour: '#121112', trim: f({ hem: 'binding' }) }), f({ kind: 'cloak', hem: 'ankle', wrap: 0.7, material: 'wool', colour: '#121112', lining: '#8a8a86', torn: 0.25, tongues: 9, hood: f({ worn: 'up', point: 'long', depth: 'deep' }) })]), tones: f({ OutfitBase: '#121112', OutfitSecond: '#0c0b0c', OutfitAccent: '#141214', OutfitTrim: '#8a8a86' }) }) }),
+      palette: f({ Skin: '#0a0a0a', Top: '#121112', Bottom: '#121112', Shoes: '#0c0b0c', Plate: '#7e807c', Iron: '#2a2a2a', Trim: '#8a8a86', Rivet: '#a6a6a0', Accent: '#2a2a2a', Leather: '#141214', Socket: '#050505', Glow: '#e0a830', Edge: '#8a8a86', Spike: '#8a8a86', Void: '#030303', Hood: '#121112' }),
+      gear: f({ right: f({ item: 'staff', style: f({ id: 'morguis', dials: f({ stylize: 0.15, mass: 1.6, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#1a1818']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f(['matte', '#3c3c42']), fittings: f(['matte', '#6e6e6a']), accent: f(['matte', '#8a8a86']), wrap: f(['matte', '#141214']) }) }), parts: f({ hilt: 'long', end: 'scythe', shaft: f(['matte', '#1a1818']) }) }) }) }) }),
 });
 export const PRAETOR_IDS = f(Object.keys(PRAETORS));
 
@@ -571,8 +612,8 @@ export function praetorBoss(id) {
   return { name: P.name, title: P.title, reads: P.reads, look: { ...P.look }, moves: copy(P.moves), phases: copy(P.phases) };
 }
 /** its bestiary entry (gameworld/foes.js): its class at the boss's rank; a stand-in's skin (a knight of the dead) until
- *  its figure is minted from its words */
-export const praetorEntry = (id) => ({ class: rowOf(id).class, rank: 'boss', skin: { people: 'revenant' } });
+ *  its figure is minted from its words; a summoner's `summons` (what it calls, another entry of the cast) */
+export const praetorEntry = (id) => { const P = rowOf(id); return { class: P.class, rank: 'boss', skin: { people: 'revenant' }, ...(P.summons ? { summons: copy(P.summons) } : {}) }; };
 /** its figure's words for the hero door (the runner mints it as the Praetor's foe figure, gameworld/runner.js) */
 export const praetorFigure = (id) => copy(rowOf(id).figure);
 /** its fight held to the boss laws on the knight's body */

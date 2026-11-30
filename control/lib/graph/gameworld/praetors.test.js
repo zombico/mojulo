@@ -115,3 +115,27 @@ describe('a Praetor\'s shield', () => {
     expect(D.b.body.hp).toBeLessThan(500);
   });
 });
+
+// A PRAETOR THAT CALLS (a row's `summons`, its class a summoner's): its summons stood asleep with it in its duel, called by
+// it once it is woken (worlds/controllable/summon.js), and put away with its fight at a death (the gauntlet's `kin`).
+// The Praetor picked in code: the first that calls
+import { layTasks } from './tasks.js';
+describe('a Praetor that calls the dead', () => {
+  const cid = PRAETOR_IDS.find((k) => PRAETORS[k].summons);
+  it('its summons stand asleep with it, bound to it, and are its fight\'s kin', () => {
+    if (!cid) return;
+    expect(EBON_CAST[cid].summons).toEqual(PRAETORS[cid].summons);
+    const plan = ebonLevelPlan(PRAETORS[cid].arena), H = MEADOWMARK_HERO.characters.hero;
+    const W = Object.fromEntries(Object.entries({ ...MEADOWMARK_HERO, id: 'ebon-call', feel: 'ebon-spirits', arsenal: 'auto', foes: EBON_CAST, fights: plan.fights, levels: { lv: plan.level }, start: undefined, links: undefined,
+      characters: { ...MEADOWMARK_HERO.characters, hero: { ...H, adornment: { items: [{ id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['strike'] }] } } } }).filter(([, v]) => v !== undefined));
+    const G = readGameworld(W), st = gameStages(G).find((s) => s.level === 'lv');
+    const C = tasksCast(G, 'lv', st, {}), m = C.entities.find((x) => x.rule?.boss?.praetor === cid);
+    expect(m.rule.summon.ids).toHaveLength(PRAETORS[cid].summons.count);
+    const kin = C.entities.filter((x) => x.rule?.summoned?.by === m.id);
+    expect(kin.map((x) => x.id)).toEqual(m.rule.summon.ids);
+    expect(kin.every((x) => x.dormant && x.rule.summoned.bound)).toBe(true);
+    const L = layTasks(G, 'lv', st);
+    expect(L.mechanic.arenas.at(-1).kin).toEqual(m.rule.summon.ids);
+    expect(L.mechanic.arenas.slice(0, -1).some((A) => A.kin)).toBe(false);
+  });
+});

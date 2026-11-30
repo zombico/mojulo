@@ -47,7 +47,8 @@
   - the fallen keep, in ashen grey.
   A pitch's words pick one (a barrow, the dwarves, an elven city…). The barrow, the deep hall and the elven ruin are new
   buildings (`era/programs.js`); the tower and the keep are the ones Fallen Angel uses.
-- Six new light moods, rows any building level can name: ashen, ember, gloaming, wight-light, starlit and snowlight. Each keeps its
+- Seven new light moods, rows any building level can name: ashen, ember, gloaming, wight-light, starlit, snowlight and
+  fenlight. Each keeps its
   shrine's flame lit and keys its boss's room brighter than the way to it.
 - The knight's foes are orcs that come on, orc archers and the barrow-wight that takes several blows, fought one or two
   at a time. A knight of the foe shelf stands in for the Ebon Praetors until they are designed.
@@ -101,6 +102,20 @@
 - A seventh place, the frost hold: a hold on the high pass under snow, with a gate, the barracks, the wall-walk, a shrine
   and the high court. It is a new building (`era/programs.js` `frost-hold`), lit in a new mood, snowlight (a white cold
   fill off the snow, one flame for the way, the court in a hard white key).
+- Morguis, the Eighth Praetor, the reaper of the dead marsh: a towering shape all hood and black robe, the hood's edge
+  banded grey, nothing in it but two amber eyes, spikes along one shoulder, a great scythe. He is slow and lumbering and
+  he calls the dead: barrow-wights rise round him two at a time, and fall when he falls. He teaches the caller: cut a way
+  to him, never stand and fight what he calls. His moves are Reap (a wide marked arc) and Harvest (the blade at the
+  chest), then below two thirds of his health Drowned Hands (the black water stirring where the drowned will reach up)
+  and Knell (the scythe swung back, the air tolling before it falls), and below a third Grave Wheel (the scythe turned
+  round him, the floor cracking). He fights in three phases, the slowest tempo of the Praetors.
+- An eighth place, the drowned abbey: an abbey sunk in the dead marsh, with a causeway, the flooded hall, the ossuary, a
+  shrine and the chapter house. It is a new building (`era/programs.js` `drowned-abbey`) in the drowned shrine's stone,
+  lit in a new mood, fenlight (the marsh's corpse-candles: small wavering flames, a green murk, the chapter keyed pale).
+- A Praetor may be a summoner (its row's `summons`). In a level fought room by room its summons are laid asleep with it,
+  and a death puts them away with its fight (the wave gauntlet's arena `kin`), so the duel begins clean.
+- Fixed: a summoner still asleep (a fight not yet begun, or one that comes after another) no longer calls its summons
+  when the hero comes near; it calls once it is woken.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.

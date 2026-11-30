@@ -71,6 +71,13 @@ describe('the knight\'s rest', () => {
     expect(r.warps).toEqual([[0, 0, 0]]);
     expect(r.spawned).toEqual(['g1', 'g1']);
   });
+  it('an arena\'s kin (a summoner\'s summons) are put away with it at a death, never woken or counted by it', () => {
+    const K = { ...KEEP, arenas: KEEP.arenas.map((A, a) => (a === 1 ? { ...A, kin: ['g2-s1', 'g2-s2'] } : A)) };
+    const r = run([K], [...RESTED, { hit: 5 }, { secs: 2.5 }]);
+    expect(r.vanished).toEqual(['g2', 'g2-s1', 'g2-s2']);
+    expect(r.spawned).not.toContain('g2-s1');
+    expect(() => composeMechanics([{ ...KEEP, arenas: [{ ...KEEP.arenas[0], kin: [3] }] }], ctx)).toThrow(/kin is/);
+  });
   it('a flask drunk gives back its share of the hp, the hp its cap', () => {
     const r = run([KEEP], [{ secs: 1.5 }, { hit: 3 }, { drink: 1 }]);
     expect(r.s.vars.hp).toBe(80);

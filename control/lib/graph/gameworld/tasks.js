@@ -38,7 +38,7 @@ import { libraryFigure } from './stage-figures.js';
 import { bossRule, bossMind } from '../boss/stand.js';
 import { fightOf, fightCast, fightWaves, fightPlacements, FIGHT_HIT, taskFoeIds } from './fights.js';
 export { taskFoeIds };
-import { standFoe, bestiaryOf, stompOf, targetRimOf } from './foes.js';
+import { standFoe, standSummoner, summonIds, bestiaryOf, stompOf, targetRimOf } from './foes.js';
 import { PERSON } from './quick.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -74,7 +74,7 @@ export function layTasks(G, level, stage) {
     doors.get(a.id).push({ id: `${L.from}>${L.to}`, at, to: L.to });
     doors.get(b.id).push({ id: `${L.from}>${L.to}`, at, to: L.from, into: true });
   }
-  const laid = [], props = [], arenas = [], via = [], rests = [];
+  const laid = [], props = [], arenas = [], via = [], rests = [], bestiary = bestiaryOf(G);
   tasks.forEach((T, k) => {
     // (a REST: the shrine at the room's middle, before the next fight; a font drawn there. After the last fight there is
     // no fight to go back to: it is left out, said)
@@ -108,6 +108,8 @@ export function layTasks(G, level, stage) {
       enter: { at: fight.anchors.ring.at.slice(), radius: fight.anchors.ring.r },
       seals: fight.anchors.ways.map((w) => ({ at: w.at.slice(), radius: 1.4, back: w.back.slice() })),
       start: fight.anchors.spawn.slice(),
+      // (a summoner's summons, put away with its fight at a death so its duel begins clean: never woken by it, its own call's)
+      ...((kin) => (kin.length ? { kin } : {}))(placed.flat().flatMap((f) => (bestiary[f.eid]?.summons ? summonIds(f.id, bestiary[f.eid].summons) : []))),
     });
     // (the way a scripted player takes it: in by its doorway, to its ring)
     via.push(fight.anchors.spawn.slice(), fight.anchors.ring.at.slice());
@@ -143,7 +145,10 @@ export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
   for (const t of L.laid) for (const p of t.placed.flat()) {
     // (a Praetor stands on the figure the hero door made from its words, where the run made one)
     const own = PRAETORS[p.eid] && refs[p.eid] ? { figure: libraryFigure(refs[p.eid]) } : {};
-    const e = standFoe(G, part, { id: p.id, eid: p.eid, entry: p.rank ? { ...B[p.eid], rank: p.rank } : B[p.eid], at: p.at.slice(), heading: p.heading }, { ref: refs[p.eid] ?? null, more: { dormant: true, modeRefs: refs }, ctx, ...own });
+    const one = (q, more = {}) => standFoe(G, part, q, { ref: refs[q.eid] ?? null, more: { dormant: true, modeRefs: refs, ...more }, ctx, ...(q.id === p.id ? own : {}) });
+    const q = { id: p.id, eid: p.eid, entry: p.rank ? { ...B[p.eid], rank: p.rank } : B[p.eid], at: p.at.slice(), heading: p.heading };
+    // (a SUMMONER (a Praetor that calls the dead): its summons stood asleep with it, called by it once it is woken)
+    const e = q.entry?.summons ? standSummoner(q, B, one) : one(q);
     // (an EBON PRAETOR, its bestiary id a Praetor's (praetors.js): its duel the boss director's (its named moves at its
     // phases' tempo, each told and opened after; its class's own blows between them), its mind a boss's crossing its
     // phases, its height its tier's, its bar across the top)

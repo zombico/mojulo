@@ -18,6 +18,8 @@
  *                 altar (wight-light)
  *   frost-hold    a hold on the high pass under snow: the gate, the barracks, the wall-walk, a shrine, the high court
  *                 (snowlight)
+ *   drowned-abbey an abbey sunk in the dead marsh: the causeway, the flooded hall, the ossuary, a shrine, the chapter
+ *                 house (the drowned shrine's stone: fenlight)
  *   fallen-keep   a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury
  *                 (ashen)
  *
@@ -81,6 +83,9 @@ export const EBON_LEVELS = f({
   'frost-hold': f({ says: 'a hold on the high pass under snow: the gate, the barracks, the wall-walk, a shrine, the high court',
     words: ['snow', 'snowy', 'winter', 'frost', 'frozen', 'ice', 'pass', 'mountain', 'mountains', 'peak', 'peaks'], use: 'frost-hold', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'snowlight',
     rooms: {}, tasks: [['gate', 'duel'], ['barracks', 'melee'], ['wall', 'gallery'], ['shrine', 'rest'], ['court', 'boss']] }),
+  'drowned-abbey': f({ says: 'an abbey sunk in the dead marsh: the causeway, the flooded hall, the ossuary, a shrine, the chapter house',
+    words: ['marsh', 'marshes', 'fen', 'fens', 'bog', 'swamp', 'mire', 'drowned', 'abbey', 'reaper', 'scythe'], use: 'drowned-abbey', cube: GEN7('gothic-night', 'drowned-shrine'), mood: 'fenlight',
+    rooms: {}, tasks: [['causeway', 'gallery'], ['hall', 'melee'], ['ossuary', 'duel'], ['shrine', 'rest'], ['chapter', 'boss']] }),
   'fallen-keep': f({ says: 'a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury',
     words: ['keep', 'castle', 'fortress', 'stronghold', 'hold', 'lord'], use: 'keep', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'ashen',
     // (action-levels.js's keep: the solar over the armoury and the treasury over the gatehouse, a storey up)

@@ -52,7 +52,7 @@ export function buildSummon(E) {
     for (const m of masters) {
       const S = m.rule.summon, kin = S.ids.map((id) => state.byId[id]).filter(Boolean), reeling = !m.downed && m.staggerT != null;
       for (const s of kin) s.summonSlack = !!(s.rule.summoned && s.rule.summoned.bound && up(s) && reeling);
-      if (m.downed || m.gone) continue;
+      if (m.downed || m.gone || m.dormant) continue;   // (asleep, a summoner behind its door: no call until it is woken)
       m.summonT = (m.summonT ?? S.every) + dt;   // (its first call on sight, then every `every` s)
       if (m.summonWind != null) {
         const near = nearestPilot(m, state);

@@ -82,6 +82,8 @@ export const PROGRAMS = Object.freeze({
     rooms: [R('porch', [14, 14], [14, 14]), R('nave', [20, 22], [26, 28], 'porch', { h: 'tall' }), R('cloister', [20, 22], [20, 22], 'nave'), R('shrine', [8, 9], [8, 9], 'cloister'), R('altar', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
   'frost-hold': { reads: 'a hold on the high pass under snow: the gate, the barracks, the wall-walk, a shrine, the high court', shape: 'chain', tall: 'hall', goal: 'court',
     rooms: [R('gate', [14, 14], [14, 14], null, { h: 1.7 }), R('barracks', [18, 20], [18, 20], 'gate'), R('wall', [16, 16], [28, 30], 'barracks', { h: 'tall' }), R('shrine', [8, 9], [8, 9], 'wall'), R('court', [26, 28], [26, 28], 'shrine', { h: 'tall' })] },
+  'drowned-abbey': { reads: 'an abbey sunk in the dead marsh: the causeway, the flooded hall, the ossuary, a shrine, the chapter house', shape: 'chain', tall: 'hall', goal: 'chapter',
+    rooms: [R('causeway', [16, 16], [26, 28]), R('hall', [22, 24], [22, 24], 'causeway', { h: 'tall' }), R('ossuary', [18, 20], [18, 20], 'hall'), R('shrine', [8, 9], [8, 9], 'ossuary'), R('chapter', [26, 28], [26, 28], 'shrine', { h: 'tall' })] },
   crypt: { reads: 'a stair down, a long gallery, chambers off it, the tomb at the end', shape: 'chain', goal: 'tomb',
     rooms: [R('stair', [5, 6], [5, 6]), R('gallery', [4, 4], [10, 14], 'stair'), R('chamber', [6, 8], [6, 7], 'gallery', { n: 2 }), R('tomb', [8, 10], [8, 10], 'chamber', { h: 1.2 })] },
   guardhouse: { reads: 'the guard room on the gate, bunks and the cells off it, the armoury behind', shape: 'hub', goal: 'armoury',
