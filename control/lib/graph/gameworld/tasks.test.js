@@ -63,3 +63,28 @@ describe('the action game\'s first level', () => {
     expect(() => readGameworld(clean({ ...WORLD, levels: { citadel: { ...A.level, goal: { ...A.level.goal, boss: true } } } }))).toThrow(/no boss beside them/);
   });
 });
+
+// THE KNIGHT'S SHRINE (a `rest` task, the Ebon Spirits rail): a font at its room's middle, the gauntlet's rest before the
+// next fight; a hero whose feel carries a flask drinks it on the tasks' hp, its flasks counted
+describe('a shrine between the fights', () => {
+  const tasks = [A.level.goal.tasks[0], { rest: true, at: 'hall' }, ...A.level.goal.tasks.slice(2)];
+  const W = clean({ ...WORLD, feel: 'ebon-spirits', levels: { citadel: { ...A.level, goal: { ...A.level.goal, tasks } } } });
+  const G = readGameworld(W), stage = gameStages(G).find((s) => s.level === 'citadel');
+  it('is the gauntlet\'s rest before the next fight, a font at the room\'s middle; the flask on the tasks\' hp', () => {
+    const L = layTasks(G, 'citadel', stage);
+    expect(L.laid.map((t) => t.room)).toEqual(['gate', 'gallery', 'sanctum']);
+    expect(L.rests).toEqual([{ at: expect.any(Array), arena: 1 }]);
+    expect(L.mechanic).toMatchObject({ rests: L.rests, flask: { heal: 0.4, charges: 3 } });
+    expect(L.props).toContainEqual(expect.objectContaining({ id: 'hall/rest', kind: 'font', room: 'hall' }));
+    // (the walk a scripted player takes passes through it)
+    expect(L.audits[0].via).toContainEqual(L.rests[0].at);
+    expect(() => composeMechanics([L.mechanic], { player: 'hero', spawn: [0, 0, 0], fall: 'none' })).not.toThrow();
+  });
+  it('a shrine after the last fight is left out, said; a shrine alone is no level', () => {
+    const late = readGameworld(clean({ ...W, levels: { citadel: { ...A.level, goal: { ...A.level.goal, tasks: [...A.level.goal.tasks.slice(0, 3), { rest: true, at: 'sanctum' }] } } } }));
+    const L = layTasks(late, 'citadel', gameStages(late).find((s) => s.level === 'citadel'));
+    expect(L.findings.join(' ')).toMatch(/no fight after it/);
+    expect(L.mechanic.rests).toBeUndefined();
+    expect(() => readTasks([{ rest: true, at: 'hall' }], { fights: A.fights })).toThrow(/a shrine alone is no level/);
+  });
+});

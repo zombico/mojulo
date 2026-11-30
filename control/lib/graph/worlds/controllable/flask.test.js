@@ -36,10 +36,21 @@ describe('the flask', () => {
     const A = world();
     A.p.body.hp = 50;
     A.step({ drink: 1 }); A.step({}, 10);
-    A.p.body.hp -= 10;
+    A.p.body.hp -= 10; A.p.hits = (A.p.hits || 0) + 1;   // (a blow landed: its count, as combat-melee.js keeps it)
     A.step({}, 40);
     expect(A.p.body.hp).toBe(40);
     expect(A.p.flask).toMatchObject({ left: 2, spilled: 1, drank: 0, t: null });
+  });
+  it('the bus hears the drink land; its `rest` fills the flasks again; a body with no health of its own drinks too', () => {
+    const A = world({ flask: { ...FLASK, charges: 1 } });
+    delete A.p.body.hp;
+    let prev = CW.castFacts(A.w, null).prev;
+    A.step({ drink: 1 }); A.step({}, 45);
+    const F = CW.castFacts(A.w, prev);
+    expect(F.events.filter((x) => x.type.startsWith('flask:'))).toEqual([{ type: 'flask:drink', entity: 'p' }, { type: 'flask:drunk', entity: 'p', heal: 0.4 }]);
+    expect(A.p.flask.left).toBe(0);
+    CW.castOps(A.w, [{ op: 'rest', who: 'p' }]);
+    expect(A.p.flask.left).toBe(1);
   });
   it('none left, nothing; a rest fills them again', () => {
     const A = world({ flask: { ...FLASK, charges: 1 } });

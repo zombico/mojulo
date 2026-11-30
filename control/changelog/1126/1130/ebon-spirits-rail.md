@@ -28,5 +28,15 @@
   - A blow taken before the heal lands spills it: the flask is gone and nothing is healed.
   - It is drunk on H, or the D-pad's left on a pad. Only a game whose hero carries a flask has the key or the code: every
     other page keeps every byte.
+- In a level fought room by room (the citadel's kind), the flask heals the level's own health, and the flasks left show
+  on the HUD as a counter with the potion icon.
+- Shrines, the Souls games' bonfires. A level's tasks may name a shrine between its fights (`{ rest: true, at: '<room>' }`):
+  - A font stands at the room's middle. Walked into, it is a rest: the health full, the flasks refilled, and the place a
+    death goes back to.
+  - A death after it puts the hero back at the shrine. Every fight from the next one on is fought again, its foes stood
+    again and its doors open until the hero walks back in. The fights before the shrine stay won.
+  - A shrine after the last fight is left out, and the readout says so.
+- Shortcuts: a door shut from this side that the far side opens for good (the wave gauntlet's `shortcuts`), so the way
+  back to a shrine gets shorter.
 - Every exported game page carries the new runtime code, so their recipes change, but the new rules are opt-in: a game
   without the knight's feel or kit plays exactly as before.

@@ -94,7 +94,7 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
       else if (w.as === 'clock') bySlot[w.slot].push({ use: 'timer', props: { seconds: value, ...(label ? { label } : {}) }, ...gate(w, i) });
       // (money is a coin and a figure, never the word beside a number: the shape is the label)
       else if (w.as === 'counter' && MONEY.test(String(label || w.var).trim())) bySlot[w.slot].push({ use: 'counter', props: { label: '', value, icon: 'coin' }, ...gate(w, i) });
-      else if (w.as === 'counter') { const icon = iconOf(label) ?? iconOf(w.var); bySlot[w.slot].push({ use: 'counter', props: { label, value, ...(icon ? { icon } : {}) }, ...gate(w, i) }); }
+      else if (w.as === 'counter') { const icon = (w.icon ? iconOf(w.icon) : null) ?? iconOf(label) ?? iconOf(w.var); bySlot[w.slot].push({ use: 'counter', props: { label, value, ...(icon ? { icon } : {}) }, ...gate(w, i) }); }
       else bySlot[w.slot].push({ use: 'stat', props: { label, value }, ...gate(w, i) });
     } else if (immersive && (w.kind === 'banner' || w.kind === 'toast')) return;   // (no passing words either: the play says it)
     else if (w.kind === 'banner') banners.push({ on: w.on, text: w.text, ...(w.sub ? { sub: w.sub } : {}), ...cond(w) });

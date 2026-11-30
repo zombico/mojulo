@@ -7,8 +7,12 @@
  *     in the order they are fought. Each is sealed at its room's doorways from the moment the hero steps into its ring
  *     until its last wave is down; the last one down ends the level. The hero's hp is the tasks' (a hit FIGHT_HIT of a
  *     hundred); a death begins the fight it fell in again, at the doorway it came in by.
+ *   { rest: true, at: '<a room>' } a SHRINE between them (the Ebon Spirits rail's): a font at the room's middle, walked
+ *     into it is the rest (the health full, the flasks refilled) and the place a death goes back to, every fight from the
+ *     next one on begun again (wave-gauntlet.js `rests`). A hero whose feel carries a flask (feel/lower.js) drinks it on
+ *     the tasks' own hp, its flasks counted on the HUD (wave-gauntlet.js `flask`).
  *
- *   TASK_KINDS                 the closed table (a new kind a row): fight
+ *   TASK_KINDS                 the closed table (a new kind a row): fight, rest
  *   readTasks(v, { fights, at }) → v, checked (throws, teaching): each names a kept fight and a room
  *   taskFoeIds(G)              → the bestiary ids the levels' tasks wake (they are fielded, so they are made)
  *   layTasks(G, level, stage)  → { laid: [{ task, fight, room, fight: the laid fight, placed, laws }], props, mechanic,
@@ -27,6 +31,7 @@ import { roomNeeds } from '../gameroom/needs.js';
 import { fightLaws, fitsLaw } from '../gameroom/laws.js';
 import { PRIMITIVES } from '../gameroom/primitives.js';
 import { withProgram } from '../era/programs.js';
+import { feelRule } from './feel/lower.js';
 import { fightOf, fightCast, fightWaves, fightPlacements, FIGHT_HIT, taskFoeIds } from './fights.js';
 export { taskFoeIds };
 import { standFoe, bestiaryOf, stompOf, targetRimOf } from './foes.js';
@@ -60,8 +65,20 @@ export function layTasks(G, level, stage) {
     doors.get(a.id).push({ id: `${L.from}>${L.to}`, at, to: L.to });
     doors.get(b.id).push({ id: `${L.from}>${L.to}`, at, to: L.from, into: true });
   }
-  const laid = [], props = [], arenas = [], via = [];
+  const laid = [], props = [], arenas = [], via = [], rests = [];
   tasks.forEach((T, k) => {
+    // (a REST: the shrine at the room's middle, before the next fight; a font drawn there. After the last fight there is
+    // no fight to go back to: it is left out, said)
+    if (T.rest) {
+      const R = rooms.get(T.at);
+      if (!R) { findings.push(`task ${k + 1}: the building has no room '${T.at}' (${plan.rooms.map((r) => r.id).join(', ')})`); return; }
+      if (!tasks.slice(k + 1).some((x) => x.fight !== undefined)) { findings.push(`task ${k + 1} (the shrine in the ${T.at}): no fight after it to go back to: left out`); return; }
+      const at = [r3(R.x + R.w / 2), r3(R.y + R.d / 2), r3(R.z0 ?? 0)];
+      rests.push({ at, arena: arenas.length });
+      props.push({ id: `${T.at}/rest`, kind: 'font', room: R.id, at: [at[0], at[1]], facing: '+y' });
+      via.push(at.slice());
+      return;
+    }
     const F = fightOf(G, T.fight), R = rooms.get(T.at);
     if (!F) { findings.push(`task ${k + 1}: no kept fight '${T.fight}'`); return; }
     if (!R) { findings.push(`task ${k + 1}: the building has no room '${T.at}' (${plan.rooms.map((r) => r.id).join(', ')})`); return; }
@@ -88,10 +105,12 @@ export function layTasks(G, level, stage) {
     for (const l of laws) if (!l.holds) findings.push(`task ${k + 1} (${T.fight} in the ${T.at}): ${l.law}: ${l.says}`);
     if (fight.left.length) findings.push(`task ${k + 1} (${T.fight} in the ${T.at}): left out before a doorway: ${fight.left.join(', ')}`);
   });
-  const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: 'tasks', arenas, hits: FIGHT_HIT, checkpoint: 1 } : null;
+  // (the hero's FLASK, where its feel carries one (feel/lower.js): its heal on the gauntlet's own hp, and its count)
+  const FL = (() => { try { return G.feel ? feelRule(G.feel).flask ?? null : null; } catch { return null; } })();
+  const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: 'tasks', arenas, hits: FIGHT_HIT, checkpoint: 1, ...(rests.length ? { rests } : {}), ...(FL ? { flask: { heal: FL.heal, charges: FL.charges } } : {}) } : null;
   const last = via.length ? via[via.length - 1] : null;
   const audits = last ? [{ kind: 'walkto', via: via.slice(0, -1).map((p) => p.map(r3)), target: last.map(r3) }] : [];
-  return { laid, props, mechanic, audits, findings };
+  return { laid, props, mechanic, audits, findings, ...(rests.length ? { rests } : {}) };
 }
 
 export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
