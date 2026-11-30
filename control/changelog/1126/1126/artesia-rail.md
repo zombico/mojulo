@@ -232,8 +232,8 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - An outfit that does not name the role moves no bytes.
 - **Olric in Ceres's cast** (`gameworld/artesia.js` `OLRIC`): the court's high official and its mage, a cast member
   written in the hero door's pages.
-  - **His face and hair:** an angular face in his thirties, and light lavender hair swept back and gathered high at the
-    crown.
+  - **His face and hair:** an angular face in his thirties, and light lavender hair swept back and gathered in a bun at
+    the back of the head, tied in a gold ring (a hair piece coated in the trim's gold).
   - **His robes:** he is robed head to foot. A plum-black robe to the floor, with violet drape panels piped in white.
     Over it, a short violet mantle opens on two violet braids with the house's gold fleurs. He wears a fleur-worked belt
     and violet gloves.

@@ -249,5 +249,7 @@ describe('Olric in Ceres\'s cast', () => {
     expect(U.style.tones.Trim).toBe(CASVAL.looks.underlayer.style.tones.Trim);
     expect(U.pieces.filter((p) => p.motif === 'fleur').map((p) => p.kind)).toEqual(expect.arrayContaining(['bands', 'belt']));
     expect(U.detail).toContainEqual({ prim: 'binding', role: 'panelEdge', group: 'Piping' });
+    // (his bun tied in a ring of the house's gold: a hair piece coated in the trim's colour)
+    expect(OLRIC.looks.hair.hair[1].shapes.carrots.map((c) => c.coat?.color)).toContain(U.style.tones.Trim);
   });
 });
