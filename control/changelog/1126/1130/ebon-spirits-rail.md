@@ -126,6 +126,13 @@
   fought. Its row may name a finish: the metals it wears and their wear (`materials`, the cube's: `{ age, <group>: … }`),
   the painted finish of its parts (`bake`) and its rim light (`rim`); and its body's effects: a flaming body in its
   colour (`states`) and how it goes when it falls (`vanish`).
+- Every Praetor is finished in its arena's light: its metals real (worn steel, gilt, bronze, silver, the gold of Hokkori's
+  teeth), its cloth, fur, leather and bone given their finish, its rim light tinted to its arena, and how it goes when it
+  falls (Svothrir's and Steelhead's armour coming apart empty, Nekros dissolving, Volgoth and Morguis sinking into the
+  ground). Volgoth's shield is planks bound in bronze; Morguis's cloak falls to the floor in one mass, his scythe crossing
+  his front.
+- Fixed: a figure remade from its words (design_game's make over a figure already made) keeps its painted finish and its
+  rim light; they went into the remade hero's words, where the door does not read them.
 - A Praetor may carry a shield. Between its moves the shield is up and blocks a blow at its front; it never parries.
   Three blows in a string break it open for two and a half seconds; a pause lets it mend. It is down through a move and
   its opening, which is the time to strike.
