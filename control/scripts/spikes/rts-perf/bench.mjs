@@ -35,5 +35,5 @@ for (const tier of tiers) for (const mode of modes) for (const n of ns) {
   console.log(JSON.stringify(rows.at(-1)));
 }
 console.log(JSON.stringify(await page.evaluate(() => window.__lab.budgets())));
-if (arg('shot')) { await page.evaluate((c) => window.__lab.apply(c), JSON.parse(arg('shotset', '{}'))); await new Promise((r) => setTimeout(r, 2500)); await page.screenshot({ path: arg('shot') }); }
+if (arg('shot')) { await page.evaluate((c) => window.__lab.apply(c), JSON.parse(arg('shotset', '{}'))); await new Promise((r) => setTimeout(r, Number(arg('shotwait', 2500)))); console.log(JSON.stringify(await page.evaluate(() => window.__lab.view()))); await page.screenshot({ path: arg('shot') }); }
 await browser.close(); server.close();

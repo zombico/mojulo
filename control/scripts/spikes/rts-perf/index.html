@@ -21,6 +21,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-se
 .hud b{font:700 22px/1.1 'Chakra Petch',sans-serif;white-space:nowrap}
 .hud span{font-size:12px;color:var(--dim)}
 .hud .ok{color:var(--ok)}.hud .bad{color:var(--bad)}
+.stage #mini{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));top:auto;width:200px;height:116px;inset:auto auto max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));border:1px solid var(--line);border-radius:6px;background:#2a1a12;cursor:crosshair}
 .legend{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:14px;font-size:13px;color:var(--dim);background:rgba(10,15,21,.7);padding:6px 10px;border-radius:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .rail{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px max(18px,env(safe-area-inset-right,0px)) 28px 18px}
@@ -58,6 +59,7 @@ td.ok{color:var(--ok)}td.bad{color:var(--bad)}
       <div><b id="tris">–</b><span>triangles</span></div>
       <div><b id="sim">–</b><span>ms a sim step</span></div>
     </div>
+    <canvas id="mini" width="200" height="116" aria-label="Minimap"></canvas>
     <div class="legend"><span><i style="background:var(--earth)"></i>Earth Sphere</span><span><i style="background:var(--mars)"></i>Free Mars</span><span id="alive">–</span></div>
   </section>
   <aside class="rail">
@@ -71,7 +73,7 @@ td.ok{color:var(--ok)}td.bad{color:var(--bad)}
     <div class="ctl"><label>Shots and hits</label><div class="seg" id="shots"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
     <div class="ctl"><label>Nearest-foe search</label><div class="seg" id="grid"><button data-v="grid">Spatial grid</button><button data-v="brute">Every unit (today)</button></div></div>
     <div class="ctl"><label>Resolution</label><div class="seg" id="dpr"><button data-v="1">1×</button><button data-v="device">Screen's own</button></div></div>
-    <div class="ctl"><label>Camera</label><div class="seg" id="cam"><button data-v="wide">Whole map</button><button data-v="battle">The battle</button><button data-v="close">Close</button></div></div>
+    <div class="ctl"><label>Camera</label><div class="seg" id="cam"><button data-v="sc2">StarCraft 2 view</button><button data-v="far">Zoomed out</button><button data-v="close">Close</button><button data-v="wide">Whole map</button></div><p class="note">Scroll to zoom, arrows or WASD to pan, drag the battle to move, click the minimap to jump.</p></div>
     <h2>Benchmark</h2>
     <p class="note">Both drawing modes at 25, 50, 100 and 150 a side, 4 s each, at the budget chosen above. About 45 s.</p>
     <button class="go" id="bench">Run the benchmark</button>
@@ -100,7 +102,7 @@ const KINDS = {
 };
 const KIND_IDS = Object.keys(KINDS), SIDES = ['earth', 'mars'], TEAM = { earth: 0x4ea3ff, mars: 0xff6a3d };
 const MAPX = 80, MAPZ = 46, STEP = 0.1, CELL = 8, SIGHT = 30;
-const S = { n: 100, mode: 'instanced', tier: 'proposed', bars: 'hurt', shots: 'on', grid: 'grid', dpr: '1', cam: 'wide' };
+const S = { n: 100, mode: 'instanced', tier: 'proposed', bars: 'hurt', shots: 'on', grid: 'grid', dpr: '1', cam: 'sc2' };
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -151,7 +153,7 @@ function shapesFor(tier) {
 
 // ── the scene: a rust plain, craters, two bases ──────────────────────────────────────────────────────────────────
 const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 1, 900);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.5, 900);
 scene.background = new THREE.Color(0xc98b5e); scene.fog = new THREE.Fog(0xc98b5e, 260, 620);
 scene.add(new THREE.HemisphereLight(0xffe6cc, 0x4a2a1a, 1.4));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 120, 40); scene.add(sun);
@@ -234,11 +236,11 @@ let layer = new THREE.Group(); scene.add(layer);
 let inst = null, naive = null, barsI = null;
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const tracer = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: 0xfff1a8 }), 4000);
-const flash = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.85 }), 2000);
+const flash = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.7, depthWrite: false }), 2000);
 for (const m of [tracer, flash]) { m.frustumCulled = false; m.count = 0; scene.add(m); }
 const bgMat = new THREE.MeshBasicMaterial({ color: 0x111111, depthTest: false, transparent: true, opacity: 0.8 });
-const fgMat = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false });
-const barGeo = new THREE.PlaneGeometry(1, 0.14);
+const fgMat = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 1 });
+const barGeo = new THREE.PlaneGeometry(0.8, 0.1);
 function rebuild() {
   scene.remove(layer); layer.traverse((o) => { if (o.material && o.material !== mat && o.material !== bgMat && o.material !== fgMat) o.material.dispose(); });
   layer = new THREE.Group(); scene.add(layer); inst = null; naive = null; barsI = null;
@@ -259,14 +261,16 @@ function rebuild() {
       layer.add(m);
     }
     barsI = { bg: new THREE.InstancedMesh(barGeo, bgMat, units.length), fg: new THREE.InstancedMesh(barGeo, fgMat, units.length) };
-    for (const m of [barsI.bg, barsI.fg]) { m.frustumCulled = false; m.renderOrder = 5; layer.add(m); }
+    barsI.bg.renderOrder = 5; barsI.fg.renderOrder = 6;
+    for (let i = 0; i < units.length; i++) barsI.fg.setColorAt(i, tmpC.setHex(0x6bff8a));
+    for (const m of [barsI.bg, barsI.fg]) { m.frustumCulled = false; layer.add(m); }
   } else {
     // today: each part its own mesh and its own material, two sprites for the health bar (the RTS page's way)
     naive = units.map((u) => {
       const g = new THREE.Group(), body = new THREE.Group();
       for (const p of SH[u.kind].parts) body.add(new THREE.Mesh(p, new THREE.MeshLambertMaterial({ vertexColors: true, color: TEAM[u.side] })));
       const bg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x111111, transparent: true, opacity: 0.8, depthTest: false })), fg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x6bff8a, depthTest: false }));
-      for (const s of [bg, fg]) { s.scale.set(KINDS[u.kind].size, 0.14, 1); s.renderOrder = 5; g.add(s); }
+      for (const s of [bg, fg]) { s.scale.set(KINDS[u.kind].size * 0.8, 0.1, 1); s.renderOrder = s === bg ? 5 : 6; g.add(s); }
       g.add(body); layer.add(g);
       return { g, body, bg, fg };
     });
@@ -284,7 +288,7 @@ function draw(a, dt) {
     const k = u.hp / K.hp, showBar = u.alive && (S.bars === 'all' || (S.bars === 'hurt' && k < 0.999)), top = y + K.size * 1.25 + 0.4;
     if (inst) {
       const m = inst[u.side + u.kind], i = counts[u.side + u.kind] || 0;
-      if (u.alive) { o3.position.set(x, y, z); o3.rotation.set(0, -f, 0); o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); counts[u.side + u.kind] = i + 1; }
+      if (u.alive) { o3.position.set(x, y, z); o3.rotation.set(0, -f, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); counts[u.side + u.kind] = i + 1; }
       const b = counts.bar || 0;
       if (showBar) {
         V.set(x, top, z); Sc.set(K.size, 1, 1); barsI.bg.setMatrixAt(b, M4.compose(V, camera.quaternion, Sc));
@@ -315,13 +319,33 @@ function draw(a, dt) {
   }
   shots = shots.filter((s) => !s.done); tracer.count = n; tracer.instanceMatrix.needsUpdate = true;
   n = 0;
-  for (const h of hits) { h.t += dt; if (h.t > 0.35 || n >= 2000) continue; o3.position.set(h.x, h.y, h.z); o3.rotation.set(0, 0, 0); o3.scale.setScalar((h.big ? 2.2 : 0.8) * (0.4 + h.t * 2)); o3.updateMatrix(); flash.setMatrixAt(n++, o3.matrix); }
+  for (const h of hits) { h.t += dt; if (h.t > 0.35 || n >= 2000) continue; o3.position.set(h.x, h.y, h.z); o3.rotation.set(0, 0, 0); o3.scale.setScalar((h.big ? 1.1 : 0.4) * (0.4 + h.t * 2)); o3.updateMatrix(); flash.setMatrixAt(n++, o3.matrix); }
   hits = hits.filter((h) => h.t <= 0.35); flash.count = n; flash.instanceMatrix.needsUpdate = true;
 }
 
 // ── the camera and the frame ────────────────────────────────────────────────────────────────────────────────────
-const CAMS = { wide: [0, 140, 185, 0, 0, 8], battle: [0, 62, 96, 0, 0, 10], close: [4, 24, 40, 0, 2, 6] };
-function aimCamera() { const c = CAMS[S.cam]; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); }
+// StarCraft 2's camera: a 40° lens pitched 56° down, 34 m from the ground it looks at (about 40 m of it across the
+// screen); the stops are distances, the focus pans, the wheel zooms between 14 and 260 m
+const CAMS = { sc2: 34, far: 60, close: 18, wide: 230 }, PITCH = (56 * Math.PI) / 180;
+const view = { fx: 0, fz: 0, d: 34, want: 34 };
+function aimCamera() { view.want = CAMS[S.cam] || view.want; if (S.cam === 'wide') { view.fx = 0; view.fz = 0; } }
+function placeCamera(dt) {
+  view.d += (view.want - view.d) * Math.min(1, dt * 8);
+  view.fx = Math.max(-MAPX, Math.min(MAPX, view.fx)); view.fz = Math.max(-MAPZ, Math.min(MAPZ, view.fz));
+  camera.position.set(view.fx, Math.sin(PITCH) * view.d, view.fz + Math.cos(PITCH) * view.d); camera.lookAt(view.fx, 0, view.fz);
+}
+{
+  const keys = {}, el = canvas;
+  addEventListener('keydown', (e) => { if (/^(Arrow|Key[WASD])/.test(e.code)) { keys[e.code] = 1; e.preventDefault(); } });
+  addEventListener('keyup', (e) => { delete keys[e.code]; });
+  el.addEventListener('wheel', (e) => { e.preventDefault(); view.want = Math.max(14, Math.min(260, view.want * (e.deltaY > 0 ? 1.15 : 1 / 1.15))); }, { passive: false });
+  let drag = null;
+  el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, fx: view.fx, fz: view.fz }; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', (e) => { if (!drag) return; const k = (view.d * 0.84) / el.clientHeight; view.fx = drag.fx - (e.clientX - drag.x) * k; view.fz = drag.fz - (e.clientY - drag.y) * k / Math.sin(PITCH); });
+  el.addEventListener('pointerup', () => { drag = null; });
+  panKeys = (dt) => { const v = view.d * 0.9 * dt; if (keys.ArrowLeft || keys.KeyA) view.fx -= v; if (keys.ArrowRight || keys.KeyD) view.fx += v; if (keys.ArrowUp || keys.KeyW) view.fz -= v; if (keys.ArrowDown || keys.KeyS) view.fz += v; };
+}
+var panKeys;
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
   renderer.setPixelRatio(S.dpr === 'device' ? window.devicePixelRatio || 1 : 1);
@@ -337,6 +361,7 @@ function frame(t) {
   const c0 = performance.now();
   acc += dt;
   while (acc >= STEP) { step(); acc -= STEP; }
+  panKeys(dt); placeCamera(dt || 0.016);
   draw(acc / STEP, dt);
   renderer.render(scene, camera);
   cpu = cpu * 0.9 + (performance.now() - c0) * 0.1;
@@ -352,8 +377,21 @@ setInterval(() => {
   $('fps').textContent = r.fps.toFixed(0); $('fps').className = r.fps >= 55 ? 'ok' : 'bad';
   $('low').textContent = r.low.toFixed(0); $('low').className = r.low >= 40 ? 'ok' : 'bad';
   $('cpu').textContent = r.cpu.toFixed(1); $('calls').textContent = fmt(r.calls); $('tris').textContent = fmt(r.tris); $('sim').textContent = r.sim.toFixed(2);
+  drawMini();
   $('alive').textContent = `${r.alive} standing · ${shots.length} shots in the air`;
 }, 500);
+
+// the minimap: the field, every unit a dot in its side's colour, the camera's ground as a box; a click jumps there
+function drawMini() {
+  const m = $('mini'), g = m.getContext('2d'), W = m.width, H = m.height, sx = W / (MAPX * 2 + 20), sz = H / (MAPZ * 2 + 20);
+  const px = (x) => (x + MAPX + 10) * sx, pz = (z) => (z + MAPZ + 10) * sz;
+  g.fillStyle = '#7a4128'; g.fillRect(0, 0, W, H);
+  for (const u of units) if (u.alive) { g.fillStyle = u.side === 'earth' ? '#4ea3ff' : '#ff6a3d'; g.fillRect(px(u.x) - 1, pz(u.z) - 1, 2, 2); }
+  for (const b of buildings) { g.fillStyle = b.side === 'earth' ? '#a9d2ff' : '#ffb59a'; g.fillRect(px(b.x) - 2, pz(b.z) - 2, 4, 4); }
+  const hw = view.d * 0.62, hd = view.d * 0.42;
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.strokeRect(px(view.fx - hw), pz(view.fz - hd), hw * 2 * sx, hd * 2 * sz);
+}
+$('mini').addEventListener('pointerdown', (e) => { const m = $('mini'), r = m.getBoundingClientRect(); view.fx = ((e.clientX - r.left) / r.width) * (MAPX * 2 + 20) - MAPX - 10; view.fz = ((e.clientY - r.top) / r.height) * (MAPZ * 2 + 20) - MAPZ - 10; e.stopPropagation(); });
 
 // ── the rail ────────────────────────────────────────────────────────────────────────────────────────────────────
 function drawBudget() {
@@ -381,7 +419,7 @@ $('bench').addEventListener('click', async () => {
   }
   apply(keep); btn.disabled = false; btn.textContent = 'Run the benchmark again';
 });
-window.__lab = { apply, measure, state: () => ({ ...S }), budgets: () => Object.fromEntries(Object.entries(shapesFor(S.tier)).map(([k, v]) => [k, v.tris])) };
+window.__lab = { apply, measure, view: () => ({ ...view, cam: camera.position.toArray().map((v) => +v.toFixed(1)) }), state: () => ({ ...S }), budgets: () => Object.fromEntries(Object.entries(shapesFor(S.tier)).map(([k, v]) => [k, v.tris])) };
 sync(); aimCamera(); resize(); rebuild(); requestAnimationFrame(frame);
 }
 </script>
