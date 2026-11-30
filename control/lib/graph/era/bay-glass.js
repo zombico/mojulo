@@ -92,7 +92,7 @@ export function glazeOpening(out, F, u0, u1, z0, z1, G, S) {
   for (let k = 0; k < n; k++) {
     const pa = u0 + ((u1 - u0) * k) / n + m / 2, pb = u0 + ((u1 - u0) * (k + 1)) / n - m / 2, za = z0 + m, zb = z1 - m;
     out.push(pane([at(pa, -L, za), at(pb, -L, za), at(pb, -L, zb), at(pa, -L, zb)], N, S.look, S.group));
-    if (!G.cames) glints(out, F, pa, pb, za, zb, -L + 0.004, k);
+    if (!G.cames && !G.dark) glints(out, F, pa, pb, za, zb, -L + 0.004, k);
     panes.push([pa, pb, za, zb]);
   }
   // the daylight beyond: the sky at the wall's outer face, brighter and bluer up it (a self-lit face: the bake leaves it)

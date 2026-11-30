@@ -62,7 +62,8 @@ import { outsideSpans, glazeOpening, sunPatches, booth, reveal } from './bay-gla
 const Z = [0, 0, 1], DOWN = [0, 0, -1];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // a bay at night (a stage's `time: 'night'`): the dark beyond its windows, a night's sky up them, lit a little
-const BAY_NIGHT = Object.freeze({ sky: Object.freeze({ zenith: '#0c1422', horizon: '#1c2532' }), glow: 0.35 });
+// (its panes the night beyond them, darker and more of the view, and no glint of a day's sky on them)
+const BAY_NIGHT = Object.freeze({ sky: Object.freeze({ zenith: '#0c1422', horizon: '#1c2532' }), glow: 0.35, pane: '#18212d', paneAlpha: 0.7 });
 // how far a high-bay lamp reaches, in its heights over the floor: its pool laid on the floor under it however high it hangs
 const HIGHBAY_REACH = 2;
 // a decal's lift off the floor (a painted line, an inset lamp): over the floor, never fighting it
@@ -145,7 +146,8 @@ export function bayRoom(out, r, ri, kit, surf, rooms = []) {
     // the windows, where the wall faces out (bay-glass.js): a tall room's ribbon a bay at a time under its crown, a low
     // room's punched windows or a slot, each clear of the doorways; the field laid round them
     // (at NIGHT, the kit's `night`: the dark beyond its glass, dim, and no day let in through it)
-    const G = B.glass && B.night ? { ...B.glass, sky: BAY_NIGHT.sky, skyGlow: BAY_NIGHT.glow } : B.glass, outside = G && rooms.length ? outsideSpans(r, rooms, F, s) : [], wins = [];
+    const night = (look) => (look ? { ...look, fill: BAY_NIGHT.pane, alpha: Math.max(look.alpha, BAY_NIGHT.paneAlpha) } : look);
+    const G = B.glass && B.night ? { ...B.glass, sky: BAY_NIGHT.sky, skyGlow: BAY_NIGHT.glow, look: night(B.glass.look), other: night(B.glass.other), dark: true } : B.glass, outside = G && rooms.length ? outsideSpans(r, rooms, F, s) : [], wins = [];
     let wz = null;
     if (outside.length) {
       const Gr = G.ribbon, Gp = G.punched, Gs = G.slot;
