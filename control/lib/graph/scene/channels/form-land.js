@@ -45,9 +45,9 @@ export const STONE_LADDER = Object.freeze({ px: 1, step: 0.5 });
  *  page opens and never swapped as the eye moves (the ladder's coming and going reads as stones popping in and out), the
  *  `most` biggest of them, the rest the ground's own scree and pebbles; each its BLOCK, a few dozen facets, casting
  *  where it is big enough to: seen from a frame's height a stone is a few pixels, and its chipped shape (ten times the
- *  triangles, every stone of the field every frame and again in the shadow) was what the page could not draw. And they
- *  are no ground to a ray: an instanced mesh is tested stone by stone, every probe of the field's ground met all of
- *  them, and that was most of a frame's time. */
+ *  triangles, every stone of the field every frame and again in the shadow) was what the page could not draw. On every
+ *  page the stones are no ground to a ray: an instanced mesh is tested stone by stone, every probe of the land met all
+ *  of them, and that was most of a frame's time. */
 export const STONE_STILL = Object.freeze({ most: 24000 });
 /** The far land: the stage's far ring (form/land-read.js FAR_GROUPS) drawn in facets as the land is lit, the grass's base
  *  low on it rising into the stone's between `rise` of its skyline's height, each facet ± `tone` its own, under `air`
@@ -573,9 +573,10 @@ ${form.rain ? `    // (in rain the land's film takes the sky, as the sea does)
       const near = formGeo(D.stones.forms.near[v]), far = formGeo(D.stones.forms.far[v]), idx = [];
       for (let i = 0; i < D.stones.n; i++) if (SP[i * per + 8] === v) idx.push(i);
       if (!idx.length) continue;
-      // (a still field's stones are no ground: a ray down tests an instanced mesh stone by stone, and every probe of the
-      // field's ground, a walker's feet, a sight line, a round, met all of them, a millisecond each; no frame stands on one)
-      const mk = (g, cast) => { const im = new THREE.InstancedMesh(g, mat, idx.length); im.count = 0; im.castShadow = cast; im.receiveShadow = true;${still ? ' im.raycast = function () {};' : ''} scene.add(im); return im; };
+      // (the stones are no ground, on any page: a ray down tests an instanced mesh stone by stone, and every probe of the
+      // land, a walker's feet, a sight line, a round, met all of them, a millisecond each; a walker steps round them, the
+      // land under them its footing; ground-grid.js names any such scatter a ray still meets, __mojCost.slow)
+      const mk = (g, cast) => { const im = new THREE.InstancedMesh(g, mat, idx.length); im.count = 0; im.castShadow = cast; im.receiveShadow = true; im.raycast = function () {}; scene.add(im); return im; };
       parts.push({ idx, chipped: mk(near, true), block: mk(far, true), pebble: mk(far, false) });
     }
     let at = null;

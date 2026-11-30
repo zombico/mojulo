@@ -45,9 +45,8 @@ describe('the ground\'s parallax kinds', () => {
     // page keeps its chipped stones as it was)
     expect(still).toContain("!pov ? (big ? 'block' : 'pebble')");
     expect(ladder).toContain("!pov ? (big ? 'chipped' : 'pebble')");
-    // (and no ground to a ray: a probe of a still field's ground never tests its stones one by one)
-    expect(still).toContain('im.receiveShadow = true; im.raycast = function () {}; scene.add(im)');
-    expect(ladder).toContain('im.receiveShadow = true; scene.add(im)');
+    // (and on every page no ground to a ray: a probe of the land never tests its stones one by one)
+    for (const page of [still, ladder]) expect(page).toContain('im.receiveShadow = true; im.raycast = function () {}; scene.add(im)');
   });
 
   it('samples the natural layers stochastically only where the land asks (a cube\'s outside.tiling): absent, as it was', () => {

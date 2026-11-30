@@ -1,3 +1,6 @@
+// Re-pinned 2026-11-30 (what is ground): every fixture that embeds the controllable runtime, whose ground grid now names
+// an instanced mesh a ray tests instance by instance (ground-grid.js, __mojCost.slow), and the crystal-light fixture,
+// whose pools and glows are no ground. Checked: only those fixtures moved; every other pin held.
 // Re-pinned 2026-11-30 (every frame's edge; a shot's far; a ship's roam): every fixture that embeds the controllable
 // runtime. Its input reads the blade's key (`slash`, index.js), the frame rule cuts with it (rules-frame.js edge), a
 // ship roams (frame-ship), and a shot stands off by its `far` and a corner high by an angle (rules-basic.js shot); the

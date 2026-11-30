@@ -78,7 +78,7 @@ ${wind ? "    if (TW.wind && OF[id]) for (const p of parts) p.mat = TW.wind.mate
     if (need <= m.cap) return;
     for (const im of m.im) { scene.remove(im); im.dispose(); }
     const cap = Math.max(need, Math.ceil(m.cap * 1.5), 16);
-    m.im = m.parts.map((p) => { const im = new THREE.InstancedMesh(p.geo, p.mat, cap); im.count = 0; im.frustumCulled = false; im.userData.g = 'plants'; scene.add(im); return im; }); m.cap = cap;
+    m.im = m.parts.map((p) => { const im = new THREE.InstancedMesh(p.geo, p.mat, cap); im.count = 0; im.frustumCulled = false; im.userData.g = 'plants'; im.raycast = function () {}; scene.add(im); return im; }); m.cap = cap;
   }
   function variantOf(sp, h, pick, age, lean, az) {
     const VS = sp.variants;
