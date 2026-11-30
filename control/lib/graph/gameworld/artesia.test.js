@@ -228,7 +228,7 @@ describe('the approach', () => {
   }, 120_000);
 });
 
-import { CASVAL } from './artesia.js';
+import { CASVAL, OLRIC } from './artesia.js';
 describe('Casval in Ceres\'s cast', () => {
   it('the prince is a cast member in the hero door\'s pages, read with the world; his sister\'s skin and the house\'s gold', () => {
     const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
@@ -237,5 +237,17 @@ describe('Casval in Ceres\'s cast', () => {
     expect(CASVAL.looks.body.cast).toBe('male');
     expect(CASVAL.looks.underlayer.style.tones.Trim).toBe('#c9a24a');
     expect(CASVAL.looks.underlayer.pieces.map((p) => p.kind)).toEqual(expect.arrayContaining(['bands', 'placket', 'pauldron', 'belt']));
+  });
+});
+describe('Olric in Ceres\'s cast', () => {
+  it('the court mage is a cast member beside the prince: fully robed, the house\'s fleurs and gold, piped panels', () => {
+    const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
+    expect(W.characters.cast.olric).toBe(OLRIC);
+    expect(() => readGameworld(W)).not.toThrow();
+    const U = OLRIC.looks.underlayer;
+    expect(U.style.language.outer.hem).toBe('maxi');
+    expect(U.style.tones.Trim).toBe(CASVAL.looks.underlayer.style.tones.Trim);
+    expect(U.pieces.filter((p) => p.motif === 'fleur').map((p) => p.kind)).toEqual(expect.arrayContaining(['bands', 'belt']));
+    expect(U.detail).toContainEqual({ prim: 'binding', role: 'panelEdge', group: 'Piping' });
   });
 });

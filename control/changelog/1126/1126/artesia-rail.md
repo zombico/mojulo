@@ -226,3 +226,16 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Minted rows keep their bytes:** they keep the laws they were stamped with (version 2, and version 1's pins). The
     designed pieces' cut on a creature now reads its own laws and never newer ones (`outfit-plan.js`).
   - **Pins:** the outfit-laws pin carries version 3. A statue minted now is re-pinned for its drapery.
+- **Piping down the panels' seams** (`outfit/expand.js` role `panelEdge`): a binding on it lays a stripe down both long
+  edges of every drape panel worn. Each stripe is the panel's outer column, an eighth of its width.
+  - An embroidery has no worked seat there and is skipped with a word.
+  - An outfit that does not name the role moves no bytes.
+- **Olric in Ceres's cast** (`gameworld/artesia.js` `OLRIC`): the court's high official and its mage, a cast member
+  written in the hero door's pages.
+  - **His face and hair:** an angular face in his thirties, and light lavender hair swept back and gathered high at the
+    crown.
+  - **His robes:** he is robed head to foot. A plum-black robe to the floor, with violet drape panels piped in white.
+    Over it, a short violet mantle opens on two violet braids with the house's gold fleurs. He wears a fleur-worked belt
+    and violet gloves.
+  - **His staff:** a gold staff with a crescent ring cradling a stone. It is gear, and waits for the cast's equipment
+    page.

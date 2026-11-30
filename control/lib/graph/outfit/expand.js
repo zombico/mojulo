@@ -35,7 +35,7 @@ import { MOTIFS } from '../polygonizer/station-loft-adorn.js';
 export { OUTFIT_LAWS_VERSION };
 /** THE GARMENT'S ROLES: where a detail sits. EDGE roles are lines (a hem, a cuff, an opening), FIELD roles areas, each
  * seated on the outermost layer that covers that place; a role nothing worn covers is absent */
-export const GARMENT_ROLES = Object.freeze({ collar: 'edge', opening: 'edge', placket: 'edge', hem: 'edge', cuffs: 'edge', waist: 'edge', legHem: 'edge', skirtHem: 'edge',
+export const GARMENT_ROLES = Object.freeze({ collar: 'edge', opening: 'edge', placket: 'edge', hem: 'edge', cuffs: 'edge', waist: 'edge', legHem: 'edge', skirtHem: 'edge', panelEdge: 'edge',
   yoke: 'field', chest: 'field', back: 'field', sleeveBand: 'field', skirtField: 'field' });
 /** THE DETAIL PRIMITIVES (phase 1: binding): each names the kinds of role it can sit on */
 export const DETAIL_PRIMS = Object.freeze({
@@ -51,6 +51,9 @@ const DIALS = ['stylize', 'fit', 'coverage', 'ornament'];
 const STOCKING_YOKE = 2.9;
 /** the ease at the waist's ring of cloth hung from it (outfit laws 3, m at the canonical height): a waistband's clearance */
 const WAIST_EASE = 0.004;
+/** a drape panel's two long edges as shares of its ring half (body-paint.js `t`): its outer face's first column and its
+ * last (the panel's ring runs over its outer face in eight columns, then its far edge, then back under) */
+const PANEL_EDGES = Object.freeze([[0, 0.1], [0.8, 0.88]]);
 /** Validate a build → error strings naming the choices */
 export function validateOutfitBuild(build) {
   if (!isOutfitBuild(build)) return ["outfit: { type: 'outfit', style, dials?, language?, pieces?, intent? }"];
@@ -332,6 +335,9 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
     back: torsoTop ? { part: torsoTop, u: [1.2, 3.3], t: [0.6, 1] } : null,
     sleeveBand: sleeveTop ? { part: sleeveTop, run: [0.18, 0.32] } : null,
     skirtField: worn.has('outerSkirt') ? { part: 'outerSkirt_skirt', u: [4, 9] } : worn.has('skirt') ? { part: 'skirt_skirt', u: [4, 9] } : null,
+    // the drape panels' long edges, each panel's two (its outer face's first and last columns: a stripe its width an
+    // eighth of the panel's, piping down the seam it hangs over); a list of seats, one per edge
+    panelEdge: panels.some((Q) => worn.has(Q.id)) ? panels.filter((Q) => worn.has(Q.id)).flatMap((Q) => [{ part: `${Q.id}_panel`, t: PANEL_EDGES[0] }, { part: `${Q.id}_panel`, t: PANEL_EDGES[1] }]) : null,
   }).filter(([, v]) => v));
   // the WORKED seat of each role (embroidery's): a window as shares of the garment part (the shell's `share` measure,
   // alike on every body), the band an edge's motif runs in and the way it runs, or a field's emblem
@@ -351,7 +357,8 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
   const detailed = Array.isArray(build.detail), seatedDetail = [];
   build.detail?.forEach((D, i) => { const seat = roles[D.role];
     if (!seat) { warnings.push(`detail: no ${D.role} on this outfit for the ${D.prim}`); return; }
-    if (D.prim === 'binding') paint.push({ ...seat, group: D.group ?? DETAIL_PRIMS.binding.group });
+    if (D.prim === 'binding') for (const S of Array.isArray(seat) ? seat : [seat]) paint.push({ ...S, group: D.group ?? DETAIL_PRIMS.binding.group });
+    if (D.prim === 'embroidery' && !worked(D.role)) { warnings.push(`detail: an embroidery has no worked seat on the ${D.role}`); return; }
     if (D.prim === 'embroidery') { const W = worked(D.role);
       // a limb's garment is a part a side (`…_upperArmR`, `…_upperArmL`): the work goes on both
       const parts = /_(upperArm|foreArm|thigh|shank|shin|meta)$/.test(W.part) ? [`${W.part}R`, `${W.part}L`] : [W.part];
