@@ -29,6 +29,7 @@
  *
  * Every run of the same world and the same store decides the same: no dice, no clock.
  */
+import { FRAME_TRACKS } from './frame-score.js';
 import { deskCast } from './temp-agency.js';
 import { CLERK_DESK } from './municipal.js';
 import { readFlightGoal, defaultFlightGoal, flightGoalMechanics, flightGoalCast, flightLegend } from './flight-goal.js';
@@ -268,15 +269,21 @@ const sheetOf = (G, s, score = null) => {
 // → { steps, music } (music: null where the sheet answers none)
 const GAME_CUES = Object.freeze({ victory: ['victory'], defeat: ['defeat'], menu: ['title', 'menu'] });
 function gameCues(runScore, G, ref) {
-  if (!runScore) return { steps: [], music: null };
   const steps = [], music = {};
-  for (const [id, asks] of Object.entries(GAME_CUES)) {
+  if (runScore) for (const [id, asks] of Object.entries(GAME_CUES)) {
     const R = asks.map((a) => runScore.sheet.requests.find((r) => r.id === a)).find((r) => r?.cue);
     if (!R?.cue) continue;
     const order = { kind: 'beats-composition', title: `${G.name ?? G.id} · ${id}`, score: R.cue.score };
     const at = childRef(ref, `cue-${id}`);
     steps.push({ key: `cue-${id}`, ref: at, ready: true, order, print: fingerprint(order) });
     music[id] = at;
+  }
+  // (a frame game, its levels fought on the frame rail, with no title cue of a sheet's: its screens play the hangar, the
+  // frames' own score's room off the field, frame-score.js FRAME_TRACKS.hangar, minted whole as its recipe)
+  if (!music.menu && Object.values(G.levels ?? {}).some((L) => L?.airspace?.frame !== undefined)) {
+    const { kind, title: _t, ...composition } = FRAME_TRACKS.hangar, order = { kind, title: `${G.name ?? G.id} · menu`, composition }, at = childRef(ref, 'cue-menu');
+    steps.push({ key: 'cue-menu', ref: at, ready: true, order, print: fingerprint(order) });
+    music.menu = at;
   }
   return { steps, music: Object.keys(music).length ? music : null };
 }

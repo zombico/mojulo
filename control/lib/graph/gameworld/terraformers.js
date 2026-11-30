@@ -10,6 +10,7 @@
  *            the comms, his portrait a still (terraformers-portraits.js)
  *
  *   TERRAFORMERS_LOOK          the game's interface's theme card (the Field: hairline, square, a cold ink on dark panels)
+ *   TERRAFORMERS_FRONT         its front: the title, a start menu (continue, start, levels, options), the prologue's end
  *   TERRAFORMERS_LEVELS        the campaign's levels, in order: [[id, level]]
  *   terraformersCampaign(world, { levels? }) → { world }: the campaign's first `levels` under what the creator wrote
  *
@@ -22,6 +23,9 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 export const TERRAFORMERS_LOOK = Object.freeze({ from: 'modern', name: 'Field', tokens: { ink: '#e9edee', panel: '#0d1114', line: '#5d6a70', accent: '#9fd2d6', accent2: '#e3c98a', harm: '#e0634f' },
     frame: 'hairline', corner: 'square', plate: 'flat', focus: 'bar', motion: 'ease', fills: 'solid', scale: 'compact', case: 'none', halo: 'shadow', slant: 'none', transition: 'fade',
     backdrop: 'dim', material: 'none', backing: 'none', crest: 'none', breakout: 'none', overlay: 'none', stage: 'none', ornaments: [], hud: 'panel' });
+
+// the game's front (game/play-front.js): its title, a line under it, and the start menu; the prologue's end
+export const TERRAFORMERS_FRONT = Object.freeze({ tagline: 'The belt\'s rocks, pushed home by the company\'s frames', menu: Object.freeze(['continue', 'play', 'levels', 'options']), end: Object.freeze({ text: 'End of the prologue' }) });
 
 // ── CHAPTER 1, THE SURVEY ──
 const SPOTS = [[-0.2, -0.46], [0.66, -0.12], [-0.16, 0.72]];
@@ -143,6 +147,8 @@ const ESCORT = {
   opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 2', name: 'The Escort' } },
   airspace: { map: { form: 'crag', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', briefing: true } },
   goal: { operation: {
+    // (its own pair of the field's loops: Basalt in the quiet, Overdrive in the fight, frame-score.js)
+    score: { explore: 'basalt', combat: 'overdrive' },
     groups: [
       { id: 'wave1', kind: 'gnat', count: 6, at: [0.0, 0.85], spread: 120, target: CANDLES },
       { id: 'kites', kind: 'kite', count: 2, at: [0.45, 0.8], spread: 60, target: CANDLES },
@@ -175,12 +181,12 @@ const ESCORT = {
       { id: 'candle2', unit: 'candle', at: [0.14, 0.06], hp: 90000, name: 'Candle two', plume: true },
       { id: 'rose', unit: 'iron-rose', at: [-0.8, 0.95], raise: 900, face: 0 },
     ],
-    briefing: { steps: [
-      { title: 'The candles', say: 'Two Roman Candles burning in the middle of the rock, pushing it toward the processing point. They shut down for their safety while the field is hot. Lose either and the push fails.', show: ['drop'] },
-      { title: 'Drones first', say: 'Sensors read several waves. Drones and larger drones first, landing north of the candles.', show: ['wave1', 'kites', 'wave2', 'wasps'] },
-      { title: 'Ground units', say: 'Then spider bots on the ground, crawling in from east and west for the candles\' feet.', show: ['crawl-w', 'crawl-e'] },
-      { title: 'Their patrol ship', say: 'Last, the patrol ship itself. Knock out its lift pods and it goes down. Its turrets are armoured: use the spurs for cover.', show: ['patrol-pods', 'patrol-guns'] },
-      { title: 'Your post', say: 'Cole whittles them down as they land and patrols the perimeter for their frames. You guard the candles.', show: ['drop'] },
+    // (the briefing tells what is known: the candles, the patrol ship on the Iron Rose's six, the post; what else comes is
+    // not known yet, and the table stands only the ship)
+    briefing: { known: ['patrol-pods', 'patrol-guns'], goals: ['Keep both candles standing', 'Bring down the patrol ship'], steps: [
+      { title: 'The candles', say: 'Two Roman Candles in the middle of the rock, pushing it toward the processing point. They shut down while the field is hot. Lose either and the push fails.', show: ['drop'] },
+      { title: 'Contacts on our six', say: "Fast-approaching units on the Iron Rose's six. One is a Rock Hydra patrol ship; the rest we can't make out yet. Whatever it brings comes down on the candles.", show: ['patrol-pods'] },
+      { title: 'Your post', say: 'Cole takes the perimeter and thins out whatever lands. You hold the candles.', show: ['drop'] },
     ] },
     script: { speakers: { cole: { name: 'Cole', colour: '#e8c25a' }, quattro: { name: 'Captain Quattro', colour: '#d9a441', portrait: QUATTRO_PORTRAIT } }, lines: [
       { id: 'l2-q1', who: 'quattro', on: { begin: 1 }, after: 10, text: "We're halfway to the resource processing point. But I'm picking up fast-approaching units on our six." },
@@ -263,6 +269,9 @@ export function terraformersCampaign(world, { levels = TERRAFORMERS_LEVELS.lengt
   return {
     world: {
       name: 'Terraformers: Warlords of Mars', mode: 'autonomous', intent: { from: 'mech-action' }, ui: { theme: clone(TERRAFORMERS_LOOK) }, start: L[0][0],
+      // (its front: the title and a start menu, nothing loaded until start is picked; start plays the chapters in order,
+      // each won going on to the next; its levels are there to pick one alone, as each level's own page plays it alone)
+      front: clone(TERRAFORMERS_FRONT),
       ...(L.length > 1 ? { links: L.slice(1).map(([id], i) => ({ from: L[i][0], to: id })) } : {}),
       ...world, levels: Object.fromEntries(L.map(([id, lv]) => [id, clone(lv)])),
     },

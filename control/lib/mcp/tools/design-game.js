@@ -204,6 +204,12 @@ async function realize(step, action) {
   if (key.startsWith('cue-')) {
     // a cue of the game's score (gameworld/cue-sheet.js): a beats-composition from the sheet's answer, minted as
     // create_beats mints a field score; a changed answer writes its recipe whole in place
+    // (a cue that carries its own composition, a frame game's hangar: minted as that recipe, written whole when it changes)
+    if (order.composition) {
+      if (action === 'make') await createBeatsHandler({ kind: 'beats-composition', title: order.title, params: order.composition, ref });
+      else await updateBeatsHandler({ ref, title: order.title, manifest: { kind: 'beats-composition', title: order.title, ...order.composition }, note: 'design_game: the score\'s cue' });
+      return {};
+    }
     if (action === 'make') await createBeatsHandler({ title: order.title, score: order.score, ref });
     else {
       const { kind: _k, title: _t, ...body } = fieldCue(parseFieldSpec({ score: order.score }));

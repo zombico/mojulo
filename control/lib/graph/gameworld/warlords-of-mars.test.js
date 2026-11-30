@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { warlordsOfMarsStart, warlordsOperationsStart, OPERATIONS, WARLORDS_OF_MARS } from './warlords-of-mars.js';
-import { TERRAFORMERS_LEVELS } from './terraformers.js';
+import { TERRAFORMERS_LEVELS, TERRAFORMERS_FRONT } from './terraformers.js';
+import { defaultFlow } from '../game/flow.js';
+import { FRAME_TRACKS } from './frame-score.js';
 import { readOperation, operationMechanics, OPERATION } from './frame-goal.js';
 import { readGameworld } from './world.js';
 import { runSteps } from './runner.js';
@@ -163,5 +165,25 @@ describe('Warlords of Mars', () => {
     // (the captain heard on the comms by his portrait, a still, not a figure on the page)
     expect(W.levels.escort.goal.operation.script.speakers.quattro.portrait).toMatch(/^data:image\/jpeg;base64,/);
     expect(W.levels.escort.goal.operation.crew).toBeUndefined();
+  });
+
+  it('opens on its front: its title and a start menu, start playing the chapters in order and nothing loaded before it', () => {
+    const W = warlordsOfMarsStart({}).world;
+    expect(W.front).toEqual(TERRAFORMERS_FRONT);
+    // (the shell's flow: the title first, its start the first chapter; a level won goes on to the result and its next)
+    const F = defaultFlow({ front: W.front, levels: Object.keys(W.levels), links: W.links });
+    expect(F.start ?? Object.keys(F.steps)[0]).toBe('title');
+    expect(F.steps.title.on.play).toBe('$first');
+    expect(F.steps.title.on.levels).toBe('levels');                               // (a chapter picked alone)
+    expect(F.steps.result.on.next).toBe('$next');
+  });
+
+  it('its screens play the hangar: a run mints the frames\' Bay Nine as the game\'s menu music; its levels their own loops', () => {
+    const W = warlordsOfMarsStart({}).world, steps = runSteps({ id: 'wom', ...W }, { ref: 'wom' });
+    const cue = steps.find((s) => s.key === 'cue-menu');
+    expect(cue.order.composition.parts).toEqual(FRAME_TRACKS.hangar.parts);
+    // (the game names it: its screens' score)
+    expect(JSON.stringify(steps.find((s) => s.key === 'game').order)).toContain(`"menu":"${cue.ref}"`);
+    expect(W.levels.escort.goal.operation.score).toEqual({ explore: 'basalt', combat: 'overdrive' });
   });
 });

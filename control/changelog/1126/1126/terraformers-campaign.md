@@ -25,3 +25,19 @@
   it, and sinks to be seen going down. The Escort's ship falls with its engines, its guns' task gone.
 - The Escort's candle shots are held where a pull would end, standing off the pilot's line: no shot opens on a frame's
   legs.
+- A briefing tells only what is known (`campaign/operation-brief.js` a briefing's `known` and `goals`): the groups it
+  knows of are the only ones stood on the holo table and in its roster, its objectives in its own words; absent, a
+  briefing is as it was. The Escort's is three steps: the candles, the patrol ship on the Iron Rose's six (the rest not
+  made out yet), and the post.
+- The full game opens on its front (`terraformers.js` TERRAFORMERS_FRONT, the light shell's title): its title and a
+  start menu, nothing of a level loaded until start is picked, then the shell's loading screen and the chapters in
+  order; its levels entry plays one alone, as each level's own page does. A level hosted in its game shows its
+  chapter's card as it begins (`game-screens.js` `__mojChapterCard`, `game.js`), its opening being the shell's.
+- A display entering letter by letter keeps each word whole (`mana-ui/kernel.js`, `css.js` `.mana-word`): a title
+  that wraps breaks between its words, never inside one.
+- The frames' score gains four tracks (`gameworld/frame-score.js` FRAME_TRACKS): Basalt and Overdrive, the field's
+  second pair (Regolith's and Hardpoint's siblings), the Holo Table for the briefing and Bay Nine for the hangar. An
+  operation names its loops (`score: { explore?, combat? }`, frame-goal.js), the Escort Basalt and Overdrive; a frame
+  level with a briefing carries the Holo Table as a piece, played while its table is up and given back at the launch
+  (`briefing-page.js`, the page's music by name, `scene/channels/audio.js`); a frame game's screens play Bay Nine
+  (`runner.js`, its menu cue minted from the composition, `design-game.js`).

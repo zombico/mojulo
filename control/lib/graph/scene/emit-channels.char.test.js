@@ -1,3 +1,8 @@
+// Re-pinned 2026-11-30 (a briefing's music): the briefing fixture, whose page asks the level's music for its piece as
+// its table comes up and gives it back at the launch (briefing-page.js __bfMusic). Checked: only it moved.
+// Re-pinned 2026-11-30 (a title's words kept whole): the fixtures that carry the mana-ui kernel (brawl, briefing, holo,
+// lesson, mission, seat-lobby), whose letters now hold each word together (kernel.js `.mana-word`). Checked: only those
+// fixtures moved; every other pin held.
 // Re-pinned 2026-11-30 (what is ground): every fixture that embeds the controllable runtime, whose ground grid now names
 // an instanced mesh a ray tests instance by instance (ground-grid.js, __mojCost.slow), and the crystal-light fixture,
 // whose pools and glows are no ground. Checked: only those fixtures moved; every other pin held.
