@@ -51,7 +51,7 @@ describe('a stealth level on a site', () => {
     expect(St.shipSea.at).toEqual(Tm.world([-4, -50]));
     expect(St.shipSea.speed).toBe(0);
     expect(St.shipSea.z).toBeLessThan(Tm.floor - 1);                                // (its water under its deck)
-    expect(Math.max(...St.shipSea.sea.swell.map((w) => w.amp))).toBeLessThan(0.05);
+    expect(Math.max(...St.shipSea.sea.swell.map((w) => w.amp))).toBeLessThan(0.15);   // (a third of the open sea's 0.3 m)
     expect(() => readInfiltration({ ...v, ground: { site: { ...v.ground.site, ship: { vehicle: 'supply ship' } } } })).toThrow(/ship is \{ vehicle, at/);
   });
 

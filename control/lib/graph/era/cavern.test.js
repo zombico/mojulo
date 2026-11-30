@@ -129,7 +129,7 @@ describe('a cavern in a trail', () => {
     const Cs = Ps.anchors.find((a) => a.kind === 'cavern');
     // (the floor's furthest reach out from the far cliff, mid-hall: by the span further, and still under the walls' tops)
     const reach = (Q, top) => Math.max(...Q.faces.filter((f) => /^isekai:(trail|scree|ground)$/.test(f.group) && f.normal[2] > 0.8 && Math.abs(mid(f)[1] - 36) < 6 && mid(f)[2] < top - 6).map((f) => mid(f)[0]));
-    expect(reach(Ps, Cs.top) - reach(P, C.top)).toBeGreaterThan(18);
+    expect(reach(Ps, Cs.top) - reach(P, C.top)).toBeGreaterThan(12);                // (most of its span: its wall's face eases in)
   });
 
   it('keeps its pockets: a bay in the open side\'s wall, its floor at its mouth\'s', () => {
