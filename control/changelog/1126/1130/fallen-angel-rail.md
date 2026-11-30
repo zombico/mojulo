@@ -17,3 +17,18 @@
 - A screenplay's cross up to another actor ("Hero crosses to Barkeep.") lowered to a page's beats
   (`playscape/ui/scene-script.js` `lowerScript`) stops a pair short of them, as the actor walks it. Before, it threw on
   any cross to a person instead of a place.
+- Lucien kicks for real. `polygonizer/hero-kick.js` solves a front push kick out of the guard, beside the punch and boxing
+  solvers: the weight onto the lead foot, the rear knee chambered to the waist, the sole driven out to an opponent's
+  middle with the trunk leaning back, then pulled back and planted. It has machine checks: the sole's height against its
+  aim and its reach, the knee's extension, the standing foot's slide, and the weight over the standing foot while the
+  other is up. `kick` is a body strike a kit's move may play (`gameworld/combos.js` STRIKES), baked onto the hero like
+  the punches (`worlds/world-kinds.js`). Fallen Angel's fist has a push kick on the modifier and the heavy, a massive
+  knockback that knocks down what it lands on.
+- A scene can make the hero play one of its kit's moves (`playscape/ui/cast.js` `strike: { who, move, at? }`): the
+  weapon that holds the move is taken up, the body turns to `at` (a character or a place), and the move is pressed as its
+  kit opens it (`worlds/controllable/staged.js`), so the moveset takes it as any press, with its own blow, hurt and
+  knockback. It is an opt-in builder, emitted only into a page whose world stages a move: every other page keeps every
+  byte. The pilot's alone, and a move a beat of the kit opens; any other is dropped and said. The bar's kick is the
+  kit's push kick, played on the patron who comes up behind Lucien, in place of the staged hurt-and-glide.
+- The mirror of a clip's keys (`polygonizer/hero-jump.js` `mirrored`) swaps a leg's `seat<S>`, which carries a hip past
+  its cone; nothing mirrored one before.

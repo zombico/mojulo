@@ -67,6 +67,16 @@ describe('reading the cast', () => {
     // no cast, no flag
     expect(lowerPlay({ play: { cues: [{ id: 'hi', when: { start: true }, then: { say: 'hi' } }] } }).cast).toBeUndefined();
   });
+
+  it('a staged move: one of the kit\'s moves by name, turned to a character or to a place, its place resolved', () => {
+    const at = (to) => level([{ id: 'go', when: { start: true }, then: { strike: { who: 'guard', move: 'kick', ...(to ? { at: to } : {}) } } }]).ev.reactions.find((r) => r.op === 'strike');
+    expect(at('child')).toEqual({ on: 'cue:go', do: 'ctrl', op: 'strike', who: 'guard', move: 'kick', at: 'child' });
+    expect(at('post').at).toEqual([4, 2, 0]);
+    expect(at()).not.toHaveProperty('at');
+    const bad = (then) => () => readCues({ cues: [{ id: 'x', when: { start: true }, then }] });
+    expect(bad({ strike: { who: 'guard' } })).toThrow(/move is the name/);
+    expect(bad({ strike: { move: 'kick' } })).toThrow(/who/);
+  });
 });
 
 describe('the cast on the bus (the page loop, in node)', () => {

@@ -6,7 +6,7 @@
  *   devils-neon   Level 0, the Devil's Neon: a bar under a neon devil, at night in the city (a tavern on the city-night
  *                 cube, its rooms on the everyday bay). Lucien walks in and the room turns on him, a patron at each step;
  *                 he asks the bartender after a missing girl; a patron gets in his face while another comes up behind,
- *                 changing as he comes, and is kicked into the wall; the rest stand and change; Lucien answers them, and
+ *                 changing as he comes, and is kicked into the wall (the kit's push kick, played: the cast's `strike`); the rest stand and change; Lucien answers them, and
  *                 the brawl that teaches the kit begins where they stand (its task `after` the scene)
  *   citadel       Level 1, the citadel: the stylish starter's (action-first-level.js actionStarter), room by room to the
  *                 knight in its sanctum
@@ -123,19 +123,21 @@ export function barStory() {
     beats: [
       // (the door: the room as he comes in, the music gone tense)
       { do: { music: 'tension' } },
-      { shot: { frame: 'wide', on: ['player'], move: 'push' }, for: 2.5 },
+      { shot: { frame: 'wide', on: ['hero'], move: 'push' }, for: 2.5 },
       { script: WALK_IN },
       // (the one behind him changes as he comes: the form morphs over him, a hiss of smoke)
       { do: { transfigure: { who: 'creeper', into: F.creeper } } },
-      { shot: { frame: 'over', on: ['player', F.creeper], move: 'push' }, for: 1.2 },
-      // (the swipe, slowed; the kick that answers it, the stalker carried into the front wall)
+      { shot: { frame: 'over', on: ['hero', F.creeper], move: 'push' }, for: 1.2 },
+      // (the swipe, slowed; the kick that answers it, the kit's own push kick (combos.js), turned on him: its blow, its
+      // hurt and its massive knockback throw him into the front wall behind him)
       { tempo: { on: 'the-kick', scale: 0.3, hold: 1.4, ramp: 0.2 } },
-      { wait: 0.5 },
-      { do: [{ hurt: { who: F.creeper, by: 30 } }, { glide: { who: F.creeper, to: 'start', seconds: 0.4 } }, { shake: { k: 0.8, for: 0.5 } }, { puff: { who: F.creeper, is: 'dust', shake: 0.4 } }] },
+      { do: { strike: { who: 'hero', move: 'kick', at: F.creeper } } },
+      { wait: 0.8 },
+      { do: [{ shake: { k: 0.7, for: 0.5 } }, { puff: { who: F.creeper, is: 'dust', shake: 0.3 } }] },
       { wait: 1 },
       { script: DUCKS },
       // (the room stands: each of them changes)
-      { shot: { frame: 'wide', on: ['player', F.crowder, F.regular, F.drinker], move: 'pull' }, for: 2 },
+      { shot: { frame: 'wide', on: ['hero', F.crowder, F.regular, F.drinker], move: 'pull' }, for: 2 },
       { do: [{ transfigure: { who: 'crowder', into: F.crowder } }, { transfigure: { who: 'regular', into: F.regular } }, { transfigure: { who: 'drinker', into: F.drinker } }] },
       { wait: 2.5 },
       { script: THE_TURN },

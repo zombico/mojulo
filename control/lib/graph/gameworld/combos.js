@@ -7,7 +7,8 @@
  *            hero's own cut, forward the thrust, back the two-handed cleave, left and right the rising cuts; up the
  *            upswing, a move's only: straight up in front, a launcher's; around the level sweep a spin attack turns through);
  *            or
- *   strike   a body's strike the hero's motion solves (hero-strike.js jab, cross; hero-box.js hook, uppercut), its clip
+ *   strike   a body's strike the hero's motion solves (hero-strike.js jab, cross; hero-box.js hook, uppercut; hero-kick.js
+ *            kick, a push kick off the rear leg), its clip
  *            baked on the figure by name (world-scene.js `moves`): the fist's
  *   contact  [from, to] the blow's window as shares of its length (absent: the swing's, where the hero was baked to land)
  *   role     opener (starts a string), filler (carries it on), finisher (ends it, the hardest blow), launcher (throws the
@@ -62,8 +63,8 @@ export const ARTS = Object.freeze(['realistic', 'inspired', 'freestyle', 'wild']
 export const SWINGS = Object.freeze(['neutral', 'forward', 'back', 'left', 'right', 'up', 'around']);
 /** a move's knockback in words (worlds/controllable/knock.js WORDS: their joules) */
 export const KNOCK_WORDS = Object.freeze(['tap', 'light', 'heavy', 'massive']);
-/** the body strikes a move may play (hero-strike.js STRIKES, hero-box.js BOX_STRIKES): the fist's */
-export const STRIKES = Object.freeze(['jab', 'cross', 'hook', 'uppercut']);
+/** the body strikes a move may play (hero-strike.js STRIKES, hero-box.js BOX_STRIKES, hero-kick.js KICKS): the fist's */
+export const STRIKES = Object.freeze(['jab', 'cross', 'hook', 'uppercut', 'kick']);
 // (bH: back + heavy, the heavy pressed with the stick pulled away from where the hero faces: the launcher's beat; mL, mH,
 // mS: a face pressed with the MODIFIER held (the right trigger, left Ctrl): the specials, mS the MP ability in the
 // sidearm's place)
@@ -266,7 +267,8 @@ export const BASIC_ARSENAL = Object.freeze({
  * THE TEMPLATES' KITS (a game template's starter arsenal: gameworld/feel/cards.js POLES; docs/sword-arts.md). What the
  * practice room settled on for each, so a game tuned toward the template starts from it:
  *   fallen-angel       the stylish game (Devil May Cry): the basic arsenal as it stands, the sword and the fist, their
- *                      strings, the launcher on back + heavy, the juggle and the air strings ending in a slam; its
+ *                      strings, the fist's push kick on the modifier and the heavy, the launcher on back + heavy, the
+ *                      juggle and the air strings ending in a slam; its
  *                      sidearm the two pistols; swung freestyle (the anime sword)
  *   fable-of-artesia   the action-adventure (Zelda): the sword and shield, deliberate (a press remembered longer, a string
  *                      that must play further before it chains, a longer rest after the finisher), no launcher, no juggle,
@@ -325,10 +327,17 @@ const FA_SPECIALS = {
     { id: 'devil-burst', name: 'Devil burst', beats: ['mS'], moves: ['devil-burst'] },
   ],
 };
+// (the fist's KICK, the modifier held with the heavy: a push kick off the rear leg to the middle, hero-kick.js, that
+// throws what it lands on away (a massive knockback, into the wall behind it) and knocks it down)
+const FA_KICK = {
+  moves: { kick: { strike: 'kick', role: 'finisher', frames: 40, contact: [0.42, 0.54], damage: 2, impact: 3, knock: 'massive', topple: true, cooldown: 30 } },
+  combos: [{ id: 'push-kick', name: 'Push kick', beats: ['mH'], moves: ['kick'] }],
+};
 // (its sidearm the stylish game's pistols: two guns, held they fire at their rate and never run dry, weak; every weapon's)
 export const FALLEN_ANGEL_ARSENAL = Object.freeze({ ...BASIC_ARSENAL, art: 'freestyle', mp: { max: 100, onHit: 4 }, switch: 'cancel', clang: true,
-  // (its sword parries, the shield's pose with no shield: a stylish hero carries none)
-  weapons: BASIC_ARSENAL.weapons.map((W) => (W.id === 'sword' ? { ...W, guard: 'parry', moves: { ...W.moves, ...FA_SPECIALS.moves }, combos: [...W.combos, ...FA_SPECIALS.combos] } : W)),
+  // (its sword parries, the shield's pose with no shield: a stylish hero carries none; its fist kicks)
+  weapons: BASIC_ARSENAL.weapons.map((W) => (W.id === 'sword' ? { ...W, guard: 'parry', moves: { ...W.moves, ...FA_SPECIALS.moves }, combos: [...W.combos, ...FA_SPECIALS.combos] }
+    : W.id === 'fist' ? { ...W, moves: { ...W.moves, ...FA_KICK.moves }, combos: [...W.combos, ...FA_KICK.combos] } : W)),
   ranged: [{ id: 'pistols', name: 'Pistols', mode: 'auto', rof: 9, damage: 0.4, impact: 3, range: 30, infinite: true, hand: 'right', dual: true }] });
 export const TEMPLATE_ARSENALS = Object.freeze({ 'fallen-angel': FALLEN_ANGEL_ARSENAL, 'fable-of-artesia': ARTESIA_ARSENAL });
 export function arsenalFor(feel) {

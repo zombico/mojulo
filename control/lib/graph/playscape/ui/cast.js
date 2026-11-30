@@ -12,6 +12,7 @@
  *       | { walk: { who, to, speed?, then?, face?, pose?, find? } }   a path through places: straight lines (the world's
  *                                                      walls push it out), or with `find` each leg walked round what
  *                                                      stands in the way (worlds/controllable/route-find.js)
+ *       | { strike: { who, move, at? } }               one of its kit's moves by name, turned to at first: its own blow
  *       | { glide: { who, to, seconds? | speed?, face? } }   a body CARRIED along straight lines, its height with it (a
  *                                                      place [x, y, z]): a ship come in, a pod lowered on its cables, a
  *                                                      lift; no ground, walls or gait, each leg eased; it holds at the last
@@ -73,6 +74,7 @@ export const CAST_THEN = Object.freeze({
   status: `{ status: { who, is, look?, for?, color? } } the character carries a status: is is any name you give it; look is how it shows on the body as it moves (a preset: ${LOOK_NAMES.join(', ')}; a name in play.looks; or its layers), defaulting to the look called is; for seconds, until lifted, or until the cue ends`,
   lift: '{ lift: who | { who, is? } } take a status off (no is: all of them)',
   transfigure: '{ transfigure: { who, into, with? } } who becomes into (a character minted asleep): into wakes where who stands and who goes; with: galvatron (default: skin to wire, the form morphs, re-skin) or any transit',
+  strike: '{ strike: { who, move, at? } } the hero (the pilot) plays one of its kit\'s moves by name, one a beat of the kit opens (gameworld/combos.js: a kick; the weapon that holds it taken up), turned to at (a character, or a place) first: the move\'s own blow, its hurt and its knockback on what it reaches (worlds/controllable/staged.js)',
   puff: `{ puff: who | { who? | at: place, is?, color?, shake?: 0..1 } } a moment at a character's feet or a place: is ${PUFFS.join(', ')} (smoke by default); shake shakes the camera too`,
   shake: '{ shake: k | { k, for? } } the camera shakes, k 0..1 (0.5 a thump, 1 a quake), over for seconds (0.4), dying away',
   explode: `{ explode: who | { who? | at: place, is?, color?, scale? } } an explosion at a character's feet or a place: is a preset (${EXPLOSION_NAMES.join(', ')}), a name in play.explosions, or its parts (blast by default); scale sizes it`,
@@ -228,6 +230,12 @@ export function readCastEffect(k, t, where, ctx = {}) {
     out.with = o.with;
   }
   if (k === 'transfigure') { if (!isStr(o.into) || o.into === who) throw new Error(`${w}.into is the character it becomes (minted asleep)`); out.into = o.into; }
+  // (a move of its kit by name, turned first to a character or a place)
+  if (k === 'strike') {
+    if (!(isStr(o.move) && ID.test(o.move))) throw new Error(`${w}.move is the name of one of its kit's moves (a kick, a cleave: gameworld/combos.js)`);
+    out.move = o.move;
+    if (o.at !== undefined) out.at = isStr(o.at) ? o.at : readPlace(o.at, `${w}.at`);
+  }
   if (k === 'puff') Object.assign(out, puffOpts(o, w));
   if (k === 'spawn') {
     if (o.at !== undefined) out.at = readPlace(o.at, `${w}.at`);
@@ -325,6 +333,8 @@ export function lowerCastEffect(t, on, frag, places = []) {
     if (t.knock !== undefined) r.knock = t.knock;
   }
   if (t.op === 'puff') { if (!t.who) delete r.who; if (t.at !== undefined) { const p = placeAt(t.at, places); if (!p) return frag; r.at = p.at.slice(); } }
+  // (turned to a place when one is called so, else to the character of that name)
+  if (t.op === 'strike') { r.move = t.move; if (t.at !== undefined) { const p = placeAt(t.at, places); r.at = p ? p.at.slice() : t.at; } }
   if (t.op === 'spawn') {
     if (t.at !== undefined) { const p = placeAt(t.at, places); if (!p) return frag; r.at = p.at.slice(); if (t.face === undefined && Number.isFinite(p.face)) r.face = p.face; }
     if (t.face !== undefined) r.face = t.face;

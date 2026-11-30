@@ -46,6 +46,10 @@ describe('Fallen Angel\'s campaign', () => {
     expect(A.enter).toEqual({ on: 'scene-end:walk-in' });
     expect(A.waves[0].foes.every((f) => f.at === undefined)).toBe(true);
     expect(A.waves[1].foes.every((f) => Array.isArray(f.at))).toBe(true);
+    // (the kick is the pilot's own: the scene names the page's pilot, whose kit holds the move it names)
+    const pilot = M.entities[0], strike = JSON.stringify(M.play.scenes[0]).match(/"strike":\{[^}]*\}/)[0];
+    expect(strike).toContain(`"who":"${pilot.id}"`);
+    expect(pilot.rule.weapons.some((W) => W.moveset.moves.kick)).toBe(true);
     // (the bartender behind the bar, at the back; the one who comes up behind him by the door)
     const at = (id) => M.entities.find((e) => e.id === id).transform.pos;
     expect(at('barkeep')[1]).toBeGreaterThan(at('creeper')[1]);

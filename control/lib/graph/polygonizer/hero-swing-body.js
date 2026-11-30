@@ -354,12 +354,13 @@ export function readyClip(ctx) {
 
 // ─── the body's strikes: the fist's moves (hero-strike.js, hero-box.js) ─────────────────────────────────────────
 /**
- * A move that plays a body's strike (`strike`: jab, cross from the punch solver; hook, uppercut from the boxing solver),
+ * A move that plays a body's strike (`strike`: jab, cross from the punch solver; hook, uppercut from the boxing solver;
+ * kick from the kick solver, hero-kick.js, its `leg` in the hand's place),
  * on the rig: the solver's own clip (its guard stance, its chain, its pivots and its feet), played over the move's length
  * by the runtime's phase, its footwork over it as a swing's (withFootwork: a planted foot held on the floor while the
- * runtime carries the body). ctx: { R, rigNodesAt, plantedFoot, footwork, solvers: { strike: heroStrike, box: heroBox } }.
+ * runtime carries the body). ctx: { R, rigNodesAt, plantedFoot, footwork, solvers: { strike: heroStrike, box: heroBox, kick: heroKick } }.
  */
-export const STRIKE_FAMILY = Object.freeze({ jab: 'strike', cross: 'strike', hook: 'box', uppercut: 'box' });
+export const STRIKE_FAMILY = Object.freeze({ jab: 'strike', cross: 'strike', hook: 'box', uppercut: 'box', kick: 'kick' });
 export function strikeMoveClip(move, ctx) {
   const K = ctx.solvers[STRIKE_FAMILY[move.strike]](move.strike, ctx.R), arm = (u) => K.clip.fn(Math.max(0, Math.min(1, u)));
   const contact = move.contact ?? [K.contact.t / K.seconds, Math.min(0.95, K.contact.t / K.seconds + 0.1)];
@@ -367,7 +368,7 @@ export function strikeMoveClip(move, ctx) {
   const travel = move.travel && move.travel.kind !== 'none' && move.travel.m > 0 ? { kind: move.travel.kind, m: move.travel.m, from: Math.min(move.travel.wait || 0, tTo * 0.5), to: tTo } : null;
   const fn = move.air ? (u) => airBody(arm(u), u, contact[0]) : travel && ctx.footwork ? withFootwork(arm, travel, ctx) : arm;
   fn.keys = 24;
-  fn.move = { family: 'strike', word: move.strike, hand: K.hand, strike: contact[0], window: [contact[0], contact[1]], ...(travel ? { travel } : {}), ...(move.air ? { air: true } : {}) };
+  fn.move = { family: 'strike', word: move.strike, ...(K.leg ? { leg: K.leg } : { hand: K.hand }), strike: contact[0], window: [contact[0], contact[1]], ...(travel ? { travel } : {}), ...(move.air ? { air: true } : {}) };
   return fn;
 }
 /** The fist's fighting stance: its strikes' guard (the solved strike's first pose), held. */

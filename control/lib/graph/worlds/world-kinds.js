@@ -76,6 +76,7 @@ import { heroStrike } from '@/lib/graph/polygonizer/hero-strike';
 import { heroStance, reachArm } from '@/lib/graph/polygonizer/hero-stance';
 import { elbowsDown } from '@/lib/graph/polygonizer/hero-elbow';
 import { heroBox } from '@/lib/graph/polygonizer/hero-box';
+import { heroKick } from '@/lib/graph/polygonizer/hero-kick';
 import { faunaBones, packFaunaRig } from '@/lib/graph/fauna/rig';
 import { bugBones, packBugRig } from '@/lib/graph/bugs/rig';
 import { heroFaceRig, faceKnots } from '@/lib/graph/polygonizer/anime-face-rig';
@@ -1086,11 +1087,11 @@ export const WORLD_KINDS = {
           const arm = carryArm({ R, rigNodesAt, boneFrames, tip: q ? gearRestPoint(hb, q) : null });
           if (arm) for (const g of RUN_GAITS) if (clipsIn[g]) clipsIn = { ...clipsIn, [g]: carryClip(clipsIn[g], arm, layeredClip, R) };
         }
-        // A MOVESET's body strikes (`swings.moves` with `strike`: the fist's, hero-swing-body.js strikeMoveClip): the punch
-        // and boxing solvers' clips on this rig, its footwork over them, and the fist's fighting stance; whatever the hand
+        // A MOVESET's body strikes (`swings.moves` with `strike`: the fist's, hero-swing-body.js strikeMoveClip): the punch,
+        // boxing and kick solvers' clips on this rig, its footwork over them, and the fist's fighting stance; whatever the hand
         // holds (the fist's hero is the sheathed one)
         if (ctx.swings && Array.isArray(ctx.swings.moves) && ctx.swings.moves.some((mv) => mv.strike)) {
-          const sc = { R, rigNodesAt, plantedFoot, solvers: { strike: heroStrike, box: heroBox } }, strikes = {};
+          const sc = { R, rigNodesAt, plantedFoot, solvers: { strike: heroStrike, box: heroBox, kick: heroKick } }, strikes = {};
           for (const rd of ctx.swings.readies ?? []) if (rd.strike) strikes[rd.clip] = strikeReadyClip(rd.strike, sc);
           for (const mv of ctx.swings.moves) {
             if (!mv.strike) continue;
