@@ -677,7 +677,11 @@
                   ],
                   "colour": "#6b5a2f"
                 }
-              ]
+              ],
+              "wear": {
+                "level": "used",
+                "soil": "ash"
+              }
             },
             "parked": true
           }

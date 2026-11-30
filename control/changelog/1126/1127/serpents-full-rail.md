@@ -310,3 +310,7 @@
   takes its hall's light: the high-bays' cool white from nearly overhead, at their strength, a faint rim. The prologue's
   building levels are drawn in the form render, its rooms lit by their own lamps and its craft drawn as the shelf draws
   them.
+- **A moored ship worn by its working life** (gameworld/ship-deck.js `wear`; a site's or a building's `ship.wear`): a
+  ship's figure was the shelf's craft drawn clean, one flat paint, a toy's. A ship may be worn as the shelf's vehicles are
+  (car-designer/mil-wear.js: grime, streaks and chips on its paint), its panels and fasteners drawn as the form render
+  draws a made craft. The prologue's supply ship: used, in ash.

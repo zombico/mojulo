@@ -10,6 +10,8 @@
  *   shipDeck(word, { speed?, night?, sky?, gangway? }) → { archetype, label, figure, at: [x, y, z], heading, length, beam,
  *                                          deckZ, seaZ, halfAt(y), colliders, faces, sea, inside(x, y) }
  *     speed     knots it is shown making (10)
+ *     wear      its figure worn as the shelf's vehicles are (car-designer/mil-wear.js: pristine | used | battered, or
+ *               { level, soil? }): grime, streaks and chips on its paint; absent, as the shelf draws it, clean
  *     gangway   moored alongside: { side: -1 (port) | 1 (starboard), at (metres along, its middle), reach (metres out from
  *               the hull), width? } a plank out from the deck's edge, its rail opened for it, a rail along each side of
  *               it: the way off a ship at a quay, level with the deck
@@ -38,7 +40,7 @@ const lerpLine = (L, s) => { if (s <= L[0][0]) return L[0][1]; for (let i = 1; i
 const extent = (p) => { const pos = p.soup.pos, mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], pos[i + k]); mx[k] = Math.max(mx[k], pos[i + k]); } return { mn, mx }; };
 
 /** The ship a word names, laid as a deck to play on (see the header); throws, teaching, for a word that is no ship. */
-export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = null, gangway = null } = {}) {
+export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = null, gangway = null, wear = null } = {}) {
   const hit = typeof word === 'string' ? resolveVehicle(word) : null;
   if (!hit) throw new Error(`ship: '${word}' is not a vehicle of the library`);
   const a = (handlesOf(hit.id).craft ?? [])[0], A = a && CRAFT_ARCHETYPES[a];
@@ -105,5 +107,5 @@ export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = n
   const inside = (x, y) => y >= y0 && y <= yEnd && Math.abs(x) <= half(y) - 0.15;
   // (its figure a craft off the shelf as a world resolves one, world-scene.js `craft`: in the form render, lit by the
   // level's own sky, as its parked aircraft and boats are)
-  return { archetype: a, label: A.label, figure: { craft: { archetype: a, ...(A.look ? { look: A.look } : {}) } }, at: [0, 0, r2(-deckZ)], heading: Math.PI / 2, length, beam: r2(beam), deckZ: r2(deckZ), seaZ, halfAt: half, colliders, faces, sea, speed: r2(U), inside, y0: r2(y0), yEnd: r2(yEnd) };
+  return { archetype: a, label: A.label, figure: { craft: { archetype: a, ...(A.look ? { look: A.look } : {}), ...(wear ? { wear } : {}) } }, at: [0, 0, r2(-deckZ)], heading: Math.PI / 2, length, beam: r2(beam), deckZ: r2(deckZ), seaZ, halfAt: half, colliders, faces, sea, speed: r2(U), inside, y0: r2(y0), yEnd: r2(yEnd) };
 }

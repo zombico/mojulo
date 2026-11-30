@@ -111,7 +111,7 @@ const MOORED = Object.freeze({ swell: 0.35 });
 function siteShipOf(P) {
   const W = P.site?.ship ?? P.building?.ship; if (!W) return null;
   const gangway = W.gangway ? { side: W.gangway.side === 'port' ? -1 : 1, at: W.gangway.at, reach: W.gangway.reach } : null;
-  const T = P._site ?? (P.site ? siteOf(P) : buildingOf(P)), D = shipDeck(W.vehicle, { speed: 0, night: !!P.night, ...(P.night ? { sky: NIGHT.sky } : {}), ...(gangway ? { gangway } : {}) }), at = T.world(W.at);
+  const T = P._site ?? (P.site ? siteOf(P) : buildingOf(P)), D = shipDeck(W.vehicle, { speed: 0, night: !!P.night, ...(P.night ? { sky: NIGHT.sky } : {}), ...(gangway ? { gangway } : {}), ...(W.wear ? { wear: W.wear } : {}) }), at = T.world(W.at);
   const heading = T.heading(W.heading ?? Math.PI / 2);
   // (its deck walked: the shelf's walk, rails, house and gangway carried from the ship's frame onto the land, a quarter turn
   // at a time, as its boxes stay boxes; its deck at the floor)
