@@ -82,7 +82,7 @@ export const LIGHT_MOODS = Object.freeze({
     rooms: { shrine: { torches: 2, key: 2, vary: 0.6, lead: 1.2 }, garden: { torches: 1, key: 4, fill: 0.9, cold: 2.4, vary: 0.3 }, lookout: { torches: 1, key: 4, cold: 2.6, vary: 0.3 } } }),
   'wight-light': Object.freeze({ says: 'the barrow-wights\' pale light: no flame but the shrine\'s, a cold green-blue from the stone, black between',
     shade: 0.22, grade: { from: 'cold', vignette: 0.5 }, room: { torches: 0, fill: 0.5, cold: 2.8, vary: 0.2 },
-    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.4 }, tomb: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 } } }),
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.4 }, tomb: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 }, altar: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 } } }),
   starlit: Object.freeze({ says: 'starlight on white stone: a silver fill, the key soft and high, a single flame for the way',
     shade: 0.4, grade: { from: 'night', vignette: 0.3, exposure: 0.2 }, room: { torches: 1, fill: 1.2, cold: 3, vary: 0.2, key: 2 },
     rooms: { shrine: { torches: 2, key: 2, vary: 0.5, lead: 1.2 }, garden: { torches: 1, key: 3.5, cold: 3.4, vary: 0.2 } } }),

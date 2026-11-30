@@ -78,6 +78,8 @@ export const PROGRAMS = Object.freeze({
     rooms: [R('gate', [14, 14], [14, 14], null, { h: 1.7 }), R('hall', [22, 24], [22, 24], 'gate', { h: 'tall' }), R('bridge', [16, 16], [26, 28], 'hall', { h: 'tall' }), R('shrine', [8, 9], [8, 9], 'bridge'), R('throne', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
   'elven-ruin': { reads: 'an elven city fallen to ruin: the porch, the colonnade, the court, a shrine, the sunken garden', shape: 'chain', tall: 'hall', goal: 'garden',
     rooms: [R('porch', [14, 14], [14, 14]), R('colonnade', [20, 22], [24, 26], 'porch', { h: 'tall' }), R('court', [20, 22], [20, 22], 'colonnade', { h: 'tall' }), R('shrine', [8, 9], [8, 9], 'court'), R('garden', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
+  'dead-temple': { reads: 'a temple of the dead in corpse-light: the porch, the long nave, the cloister, a shrine, the black altar', shape: 'chain', tall: 'hall', goal: 'altar',
+    rooms: [R('porch', [14, 14], [14, 14]), R('nave', [20, 22], [26, 28], 'porch', { h: 'tall' }), R('cloister', [20, 22], [20, 22], 'nave'), R('shrine', [8, 9], [8, 9], 'cloister'), R('altar', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
   crypt: { reads: 'a stair down, a long gallery, chambers off it, the tomb at the end', shape: 'chain', goal: 'tomb',
     rooms: [R('stair', [5, 6], [5, 6]), R('gallery', [4, 4], [10, 14], 'stair'), R('chamber', [6, 8], [6, 7], 'gallery', { n: 2 }), R('tomb', [8, 10], [8, 10], 'chamber', { h: 1.2 })] },
   guardhouse: { reads: 'the guard room on the gate, bunks and the cells off it, the armoury behind', shape: 'hub', goal: 'armoury',
