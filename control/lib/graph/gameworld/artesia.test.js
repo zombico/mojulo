@@ -277,3 +277,13 @@ describe('Amara in Ceres\'s cast', () => {
     expect(AMARA.looks.colour.palette.Hair).not.toBe(AMARA.looks.underlayer.style.tones.Bottom);   // her hair stands apart from her amber
   });
 });
+describe('Ceres drawn with a thin outline', () => {
+  it('the characters\' direction carries the outline, the creator\'s own word over it', async () => {
+    const { OUTLINE } = await import('./characters.js');
+    const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
+    expect(readGameworld(W).characters.direction.outline).toEqual({ colour: OUTLINE.colour, width: OUTLINE.width });
+    const off = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game', outline: false } } });
+    expect(readGameworld(off).characters.direction.outline).toBeUndefined();
+    expect(() => readGameworld(ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', outline: { width: 1 } } } }))).toThrow(/direction\.outline\.width/);
+  });
+});

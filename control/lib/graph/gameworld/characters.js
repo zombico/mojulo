@@ -76,7 +76,11 @@ export const FROM = Object.freeze({
   world: 'the world\'s direction: its kit\'s ramps, its pole and its building ornament',
   custom: 'the creator\'s own direction, standing alone',
 });
-const DIRECTION_KEYS = ['tradition', 'from', 'motif', 'primary', 'secondary', 'palette', 'bridge', 'shading', 'body'];
+const DIRECTION_KEYS = ['tradition', 'from', 'motif', 'primary', 'secondary', 'palette', 'bridge', 'shading', 'body', 'outline'];
+/** the OUTLINE the characters are drawn with on the game's levels (`direction.outline`): a thin ink round each body's
+ * silhouette (its parts each their own, as line art), the world's own faces left as painted; its colour, a near-black
+ * a little warm so it sits in a painted world, and its width (m) */
+export const OUTLINE = Object.freeze({ colour: '#241a22', width: 0.006, widths: Object.freeze([0.002, 0.03]) });
 
 /** The hero's looks: each element its own page, each the hero-door fields it decides. */
 export const LOOKS_ELEMENTS = Object.freeze({
@@ -153,6 +157,14 @@ function readDirection(d) {
   if (d.shading !== undefined) {
     if (!SKIN_SHADINGS.hasOwnProperty(d.shading)) throw err(`direction.shading is how the skin's shade is painted in the world's palette: ${Object.keys(SKIN_SHADINGS).map((k) => `'${k}'`).join(', ')}`);
     out.shading = d.shading;
+  }
+  // outline: true | { colour?, width? }: the characters drawn with a thin ink on the game's levels (OUTLINE)
+  if (d.outline !== undefined && d.outline !== false) {
+    const o = d.outline === true ? {} : d.outline;
+    if (!isObj(o) || Object.keys(o).some((k) => !['colour', 'width'].includes(k))) throw err('direction.outline is true, or { colour?, width? }: the characters drawn with a thin ink round their silhouettes on the levels');
+    if (o.colour !== undefined && !isHex(o.colour)) throw err('direction.outline.colour is the ink\'s colour (#rrggbb)');
+    if (o.width !== undefined && !(Number.isFinite(o.width) && o.width >= OUTLINE.widths[0] && o.width <= OUTLINE.widths[1])) throw err(`direction.outline.width is the ink's width, ${OUTLINE.widths[0]}–${OUTLINE.widths[1]} m`);
+    out.outline = { colour: (o.colour ?? OUTLINE.colour).toLowerCase(), width: o.width ?? OUTLINE.width };
   }
   // the body the game puts in it (game-bodies.js): a rail, the game's own ('game'), or { rail, style?, muscle? }
   if (d.body !== undefined) { try { out.body = readBodyWord(d.body, 'direction.body'); } catch (e) { throw err(e.message); } }

@@ -320,3 +320,9 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     by nothing.
   - **Never a target:** its orb is no foe's target.
   - **Ramba:** he has only a leave flag, so a cast member's `leaves` now carries the story's flags as `joins` does.
+- **The characters drawn with a thin outline** (`characters.js` `direction.outline`, `runner.js` `levelInked`):
+  `outline: true | { colour?, width? }` on the characters' direction inks every level's bodies. Each part's silhouette
+  is drawn as line art (the page's toon ink, bodies only, no crease lines), and the world's own faces stay as painted.
+  - **Defaults:** `OUTLINE`, a near-black a little warm (`#241a22`) at 6 mm.
+  - **Unchanged:** a level that carries its own ink keeps it; a direction with none is as before.
+  - **In Ceres:** the outline is on unless its creator says `outline: false`.

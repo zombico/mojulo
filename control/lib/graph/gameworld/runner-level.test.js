@@ -67,3 +67,15 @@ describe('a routed level\'s bodies lit at its hour', () => {
     expect(at()).toEqual({ cube });
   });
 });
+
+import { levelInked } from './runner.js';
+import { OUTLINE } from './characters.js';
+describe('a level inked: the characters drawn with a thin outline', () => {
+  it('a direction with an outline inks each level\'s bodies, their silhouettes alone; a level\'s own ink kept; none, as before', () => {
+    const G = { characters: { direction: { outline: { colour: OUTLINE.colour, width: OUTLINE.width } } } }, args = { manifest: { kind: 'map', entities: [{ id: 'p' }] } };
+    expect(levelInked(G, args).manifest.toon).toEqual({ ink: { only: 'bodies', lines: false, color: OUTLINE.colour, widthAbs: OUTLINE.width } });
+    const own = { manifest: { ...args.manifest, toon: { ink: { color: '#ff0000' } } } };
+    expect(levelInked(G, own)).toBe(own);
+    expect(levelInked({ characters: {} }, args)).toBe(args);
+  });
+});
