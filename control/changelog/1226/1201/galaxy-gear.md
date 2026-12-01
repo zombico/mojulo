@@ -17,8 +17,10 @@
 - The stars are held in the view by default (a window onto space the piece moves over); the piece-anchored field (the
   stars riding on the armor) is one setting away while the look is chosen.
 - The parts as play (`gameworld/galaxy-gear.js` `galaxyGearRule`): without the boots Galaxy Boy has no air dash and the
-  boots give it back; the buster adds a third charge level past the full charge (held 2.5 s, a bigger, harder round in
-  violet); the chest halves the damage he takes (`rule.armor`, read where every blow's damage is counted, at a foe's
+  boots give it back; the buster makes the tap a double shot (two rounds a press), hits harder at the second charge
+  (80 for the card's 50) and adds a third, the GALAXY SHOT (held 2.5 s): a dark starfield orb in a violet halo, bigger
+  and harder than the full charge, that PIERCES every foe in its line (a round's `pierce`: each body it meets struck
+  once, the round flying on at its height till a wall or its life ends it); the chest halves the damage he takes (`rule.armor`, read where every blow's damage is counted, at a foe's
   touch and in a side map's energy) and carries Galaxy Crush; the head marks the ceiling break (its gate is still to
   come). XenoJager and Vampire Sonata, also on the Galaxy Boy feel, are unchanged: only a game that hands out the gear
   reads it.
