@@ -2,7 +2,7 @@
 // to the roster (a pole, a quick goal and a pixelizer game each belong to a row), and what a row says of itself (its
 // sizes, how it is seen) is what the tables say, so the producer's shape cannot drift from what is built.
 import { describe, it, expect } from 'vitest';
-import { EBON_CHARACTERS } from './ebon-levels.js';
+import { EBON_CHARACTERS, EBON_SOUND, EBON_MUSIC } from './ebon-levels.js';
 import {
   RAILS, RAIL_IDS, SIZES, SIZE_IDS, NOT_YET, GENERIC_GOALS, SEEN_WORDS,
   railOf, railOfPole, railOfGenre, railsOfGoal, seenOf, railWords, railLacks, railShape, OWN, sizeCall,
@@ -438,9 +438,12 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     expect(JSON.stringify(pitchStart({ ...base, rail: { from: composed, locked: true }, intake: 'none' }))).toBe(JSON.stringify(P));
   });
 
-  it('a rail with a hero of its own lays it where the pitch wrote none: Ebon Spirits\' Warrior, called so on its screens', () => {
+  it('a rail with a start of its own lays it where the pitch wrote none: Ebon Spirits\' Warrior, called so on its screens, its sound and its score', () => {
     const P = pitchStart({ id: 'knight-game', name: 'Knight Game', rail: { from: 'ebon-spirits', locked: true }, intake: 'none' });
     expect(P.world.characters).toEqual(JSON.parse(JSON.stringify(EBON_CHARACTERS)));
+    // (and its sound, steel and stone, and its score, the orchestra)
+    expect(P.world.sound).toEqual(JSON.parse(JSON.stringify(EBON_SOUND)));
+    expect(P.world.music).toEqual(JSON.parse(JSON.stringify(EBON_MUSIC)));
     const G = readGameworld(P.world);
     expect(G.characters.hero.called).toBe('Warrior');
     expect(G.characters.hero.adornment.wear.headgear).toBe('greatHelm');

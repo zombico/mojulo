@@ -34,7 +34,8 @@
  *   ebonPlanOfWords(text) → the id of the first plan whose words the text says, else null
  *   EBON_HERO         the knight the player is: the Warrior, on the realistic body in plate, a great helm shut over the
  *                     face (no one's face: the player's), a sword and a shield, no powers; EBON_CHARACTERS the book's
- *                     characters with it (the western tradition)
+ *                     characters with it (the western tradition); EBON_SOUND and EBON_MUSIC its sound (realistic) and
+ *                     its score (the orchestra); ebonScoreCues(levels) each level's exploring piece by its plan's light
  *   praetorLook(id)   → { spec, door }: a Praetor's figure words baked in its arena's light, and its finish's door words
  *
  * Pure: words in, a recipe out.
@@ -80,6 +81,20 @@ export const EBON_HERO = f({
   }),
 });
 export const EBON_CHARACTERS = f({ direction: f({ tradition: 'western' }), hero: EBON_HERO });
+// ITS SOUND: steel and stone, never the mouth's foley (sound-sheet.js: the sheet solved from the knight's kit, its
+// foes and its rooms, in the realistic style); ITS MUSIC: the orchestra (audio-direction.js: each level its exploring
+// piece, its fights' and its Praetor's own on the boss's arena sealed, cue-sheet.js), the menus' crypt set, each level
+// heard in its own space
+export const EBON_SOUND = f({ style: 'realistic' });
+export const EBON_MUSIC = f({ direction: f({ style: 'field', sfx: 'realistic', ui: 'crypt' }) });
+// ITS PLACES SCORED: each plan's exploring piece by its light's mood (a level's own words would otherwise be its
+// world's: a meadow's plains under a keep), the orchestra's moods (beats/field-score.js SCORE_MOODS)
+export const EBON_SCORE = f({ ashen: 'tension', 'wight-light': 'sorrow', ember: 'night', gloaming: 'night', starlit: 'chapel', snowlight: 'highlands', fenlight: 'sorrow' });
+/** The cue sheet's words for a game's Ebon levels ({ <level id>: <plan id> }): each level's exploring piece by its plan's
+ * light (EBON_SCORE), as `music.cues` takes them */
+export function ebonScoreCues(levels) {
+  return Object.fromEntries(Object.entries(levels).map(([id, plan]) => [`level:${id}`, EBON_SCORE[EBON_LEVELS[plan].mood] ?? 'tension']));
+}
 
 /** the Praetor whose duel a plan holds (its row's `arena`), or null: its boss then the cast's */
 export const praetorOfLevel = (id) => PRAETOR_IDS.find((p) => PRAETORS[p].arena === id) ?? null;

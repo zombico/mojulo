@@ -73,3 +73,13 @@ describe('a knight\'s arena', () => {
     for (const p of boss.placed.flat()) expect(p.at[2]).toBe(boss.fight.box.z);
   }, 120_000);
 });
+
+describe('the knight\'s places scored', () => {
+  it('each level\'s exploring piece by its plan\'s light, a mood the orchestra plays, every plan\'s light named', async () => {
+    const { EBON_SCORE, ebonScoreCues } = await import('./ebon-levels.js');
+    const { SCORE_MOODS } = await import('../beats/field-score.js');
+    for (const id of Object.keys(EBON_LEVELS)) expect(SCORE_MOODS).toHaveProperty(EBON_SCORE[EBON_LEVELS[id].mood]);
+    const id = Object.keys(EBON_LEVELS)[0];
+    expect(ebonScoreCues({ one: id })).toEqual({ 'level:one': EBON_SCORE[EBON_LEVELS[id].mood] });
+  });
+});

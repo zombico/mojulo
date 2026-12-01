@@ -303,3 +303,8 @@
   stone room lit by one torch swung about a third of its brightness several times a second. A fire may say `steady`
   (0 to 1, how much of the flutter its light leaves out; the flames still dance), and the Ebon levels' torches hold 0.8
   of it.
+- Ebon Spirits has sound and a score of its own, laid by the rail's pitch beside the Warrior where the pitch writes
+  none (`EBON_SOUND`, `EBON_MUSIC`, ebon-levels.js): the sound sheet in the realistic style (steel and stone, never the
+  mouth's foley), solved from the knight's kit (each cut's swing and blow by its weight, the guard's block, parry and
+  break, a blow taken), its foes' shouts, grunts and falls, and each room's floor underfoot; the orchestra's score, each
+  level its exploring piece, its fights' and its Praetor's own once the boss's arena seals; the menus' crypt set.
