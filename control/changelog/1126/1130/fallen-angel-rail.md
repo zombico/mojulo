@@ -233,3 +233,10 @@
   Devil's Neon is seen from high over its street door, looking down the room to the bar, leaning a little toward Lucien;
   the chase, swung round him in a room that small, read as chaos. A hit's white core is held to a sixteenth of its
   distance from the camera, so the room's high camera sees a spark and no ball of light over the fighters.
+
+- **Fallen Angel is scored and voiced.** The campaign carries a `sound` (the sound sheet: steps, the jump and landing,
+  the dodge, each swing and strike, the foes' attacks, hurts and downs) and a `music` in the club's style: the Devil's
+  Neon a shady night under the bar, its brawl's fight piece coming in with the tension (hits raise it) and settling back
+  between waves. Its sounds are the realistic shelf's (layered voices, not mouth foley), mixed for a room (`interior`).
+  The cue sheet now hears a level's task fights as fights (`goal.tasks[].fight`): a level that fights only through its
+  tasks asks for its fight piece as one that fields foes does.

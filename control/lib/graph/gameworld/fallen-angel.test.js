@@ -7,6 +7,7 @@ import { runSteps, storyReport } from './runner.js';
 import { readGameworld } from './world.js';
 import { withScripts, scriptStage } from '../playscape/ui/scene-script.js';
 import { heroCombat } from './levels.js';
+import { cueSheet, levelScore } from './cue-sheet.js';
 import { targetRimOf } from './foes.js';
 import { resolveFoe } from '../foes/resolve.js';
 import { CLOTHED_H } from '../egocube/plan.js';
@@ -151,5 +152,17 @@ describe('Fallen Angel\'s foes', () => {
     expect(foes.length).toBeGreaterThan(0);
     for (const e of foes) expect(e.rule.mind.tune?.tackleGuard, e.id).toBe(false);
     expect(targetRimOf(readGameworld(MEADOWMARK_HERO))).toEqual(expect.any(Array));
+  });
+});
+
+describe('Fallen Angel\'s sound', () => {
+  it('the bar is scored: its shady club night under it, its brawl\'s fight coming in with the tension, realistic sounds in a room', () => {
+    const S = cueSheet(W1);
+    expect(S.requests.some((r) => r.id === 'fight:devils-neon')).toBe(true);
+    const score = levelScore(W1, 'devils-neon');
+    expect(score.soundtrack.score).toMatchObject({ mood: 'shady', style: 'club' });
+    expect(score.combat).toBeTruthy();
+    const G = readGameworld(W1);
+    expect(G.music.direction).toMatchObject({ sfx: 'realistic', space: 'interior' });
   });
 });

@@ -258,9 +258,14 @@ export function fallenAngelCampaign(starter, world = {}) {
     // (a stylish game's rooms come apart as it is fought in: their furniture breaks under a blow, a body thrown into it, a
     // shot, playscape/destruct/breakability.js `cover`)
     mechanics: { ...(S.mechanics ?? {}), destruction: 'cover' },
+    // (heard: its blows, its foes and its moves off the sound sheet; a score on one electronic identity, the stylish
+    // game's, the bar's theme the club's shady night and its brawl's fight cue coming in with the tension;
+    // docs/game-audio.md)
+    sound: { ...(S.sound ?? {}) },
+    music: { direction: { style: 'club', sfx: 'realistic', space: 'interior' }, cues: { 'level:devils-neon': 'shady' }, ...(S.music ?? {}) },
   };
   const O = BAR_OPENING ? withBarOpening(W) : W;
   // (every key the creator wrote wins: their story, their levels, their links)
-  for (const k of ['story', 'levels', 'links', 'start', 'mechanics']) if (world[k] !== undefined) O[k] = clone(world[k]);
+  for (const k of ['story', 'levels', 'links', 'start', 'mechanics', 'sound', 'music']) if (world[k] !== undefined) O[k] = clone(world[k]);
   return { world: O };
 }
