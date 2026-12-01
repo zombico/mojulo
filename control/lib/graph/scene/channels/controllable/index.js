@@ -6404,8 +6404,10 @@ function __mojBackdrop(from, look, shift) {
     m.customProgramCacheKey = () => 'roomshadow';
     return m;
   };
-  const feetMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.7, depthWrite: true, depthFunc: THREE.LessDepth, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  const feetMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.7, depthWrite: false, depthFunc: THREE.LessDepth, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     alphaMap: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#000'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })() });
+  // (the pool at a body's feet writes no depth: written across its whole square, its clear corners too, it kept what is
+  // drawn over the floor after it, a great window's light pool, off a square round every body)
   feetMat.userData.rlTwin = true;
   const bodies = {};
   const twin = (o, mat, list) => {

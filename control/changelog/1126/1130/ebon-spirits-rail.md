@@ -181,6 +181,9 @@
   every spot a storey up counted as a perch, and a foe with no perch to take was stood on the floor under the room: the
   fallen keep's Svothrir fought from the gatehouse under his treasury, the watchtower's Horthval from under his lookout,
   their blows still landing through the floor.
+- Fixed: in a lamp-lit room, a dark square stood round every fighter's feet: the soft pool of shade at a body's feet
+  wrote its depth across its whole square, its clear corners too, so the light a great window lays on the floor was
+  cut off in a square round each body. The pool now shades the floor softly and leaves the light round it.
 - Fixed: live fire in a room drawn as form (the gen-7 rooms) left its walls black: the fire's light and the room's shader
   each declared a variable of the same name, and the room's shader no longer compiled.
 - Svothrir winds up and strikes with his flail: the chain hauled up over his hood and brought down (Gravefall), the flail
