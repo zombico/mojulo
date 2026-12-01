@@ -4728,9 +4728,9 @@ const __beamUpY = new THREE.Vector3(0, 1, 0);   // the cylinder's own axis (+Y),
 const __beamDir = new THREE.Vector3();
 const __impUpZ = new THREE.Vector3(0, 0, 1);    // +Z → shot dir, for orienting the impact ring/star
 function __fxMat(c) { return new THREE.MeshBasicMaterial({ color: new THREE.Color(c), transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false }); }
-// (a hit's white core held to a seventh of its distance from the camera: a camera close on a blow saw a ball of white
-// light wider than the frame, the screen blooming blank for its beat)
-function __fxCap(o) { const d = camera.position.distanceTo(o.position); if (o.scale.x > d * 0.14) o.scale.setScalar(d * 0.14); }
+// (a hit's white core held to a sixteenth of its distance from the camera: a camera close on a blow saw a ball of white
+// light wider than the frame, the screen blooming blank for its beat, and a room's high camera a ball over the fighters)
+function __fxCap(o) { const d = camera.position.distanceTo(o.position); if (o.scale.x > d * 0.06) o.scale.setScalar(d * 0.06); }
 // richer HIT feedback (2026-08-13, operator "add more impact frames so we can see we're hitting"): a
 // landed rifle/vulcan shot pops a CLUSTER at the impact point — a bright core FLASH, an expanding shock
 // RING facing back up the shot, and a radial SPARK STAR in the plane perpendicular to the shot — so a

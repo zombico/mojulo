@@ -228,3 +228,8 @@
   wall behind the hero with the clearest line round it, rising over him or swinging aside, before pulling in. The Devil's
   Neon's camera stands 10 m back and 4.4 m up, looking down on the brawl, and its taproom's ceiling is 6.5 m, over any
   jump and glide the hero has, so he never leaves the building over its walls.
+- **The bar on one fixed angle.** A level's camera may be `fixed: { at, focus, track? }` (world.js, levels.js): one
+  station of the survival-horror camera (worlds/controllable/rules-basic.js `fixed`) in place of its follow camera. The
+  Devil's Neon is seen from high over its street door, looking down the room to the bar, leaning a little toward Lucien;
+  the chase, swung round him in a room that small, read as chaos. A hit's white core is held to a sixteenth of its
+  distance from the camera, so the room's high camera sees a spark and no ball of light over the fighters.

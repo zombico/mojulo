@@ -345,7 +345,8 @@ function readHudLook(v) {
 }
 const LEVEL_KEYS = ['name', 'seed', 'style', 'walk', 'ground', 'places', 'scenes', 'opening', 'camera', 'building', 'city', 'roadway', 'arena', 'deathmatch', 'mash', 'race', 'airspace', 'runner', 'goal', 'foes', 'geotown', 'geocity', 'glyphs', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania', 'segment'];
 /** a level's camera words (its `camera`) and their ranges, metres: how far back, how high, the height looked at (and
- *  `clear`, true: a wall behind the hero met by the clearest line round it, controllable/index.js, before pulling in) */
+ *  `clear`, true: a wall behind the hero met by the clearest line round it, controllable/index.js, before pulling in; and
+ *  `fixed`, { at, focus, track? }: one camera standing still in place of the follow camera, rules-basic.js `fixed`) */
 export const LEVEL_CAMERA = Object.freeze({ dist: Object.freeze([2, 20]), height: Object.freeze([0.5, 12]), lookH: Object.freeze([0, 4]) });
 // a glyph-map level (level/grid.js, level/grid-scene.js): its grid and the stage's own words every tile takes
 // a glyph-map level's grid (level/grid.js): its rows, key and regions, or its plan and segments (level/plan.js)
@@ -692,10 +693,15 @@ export function readGameworld(W) {
     // (its CAMERA, over the page's follow camera: how far back it sits, how high, and the height it looks at; a tight
     // room's fight seen from higher up and further back, levels.js buildingLevelOrder)
     if (L.camera !== undefined) {
-      if (!isObj(L.camera)) throw new Error(`gameworld: ${at}.camera is { dist?, height?, lookH?, clear? } (metres, over its follow camera)`);
+      if (!isObj(L.camera)) throw new Error(`gameworld: ${at}.camera is { dist?, height?, lookH?, clear?, fixed? } (metres, over its follow camera; \`fixed\` in its place)`);
       for (const [k, v] of Object.entries(L.camera)) {
         if (k === 'clear') { if (typeof v !== 'boolean') throw new Error(`gameworld: ${at}.camera.clear is true or false (a wall behind the hero: the clearest line round it, steeper or swung, before pulling in)`); continue; }
-        if (!LEVEL_CAMERA[k]) throw new Error(`gameworld: ${at}.camera.${k} is not a camera setting (${[...Object.keys(LEVEL_CAMERA), 'clear'].join(', ')})`);
+        if (k === 'fixed') {
+          const v3 = (q) => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite);
+          if (!isObj(v) || !v3(v.at) || !v3(v.focus) || Object.keys(v).some((x) => !['at', 'focus', 'track'].includes(x)) || (v.track !== undefined && !(Number.isFinite(v.track) && v.track >= 0 && v.track <= 1))) throw new Error(`gameworld: ${at}.camera.fixed is { at: [x, y, z], focus: [x, y, z], track? (0 … 1) }: one camera standing at \`at\` watching the floor round \`focus\`, leaning toward the hero by \`track\``);
+          continue;
+        }
+        if (!LEVEL_CAMERA[k]) throw new Error(`gameworld: ${at}.camera.${k} is not a camera setting (${[...Object.keys(LEVEL_CAMERA), 'clear', 'fixed'].join(', ')})`);
         const [lo, hi] = LEVEL_CAMERA[k];
         if (!(Number.isFinite(v) && v >= lo && v <= hi)) throw new Error(`gameworld: ${at}.camera.${k} is ${lo} … ${hi} metres`);
       }

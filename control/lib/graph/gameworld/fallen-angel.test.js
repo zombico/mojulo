@@ -27,7 +27,9 @@ describe('Fallen Angel\'s campaign', () => {
     expect(BAR_ROOM.h).toBeGreaterThan(6);
     const S = runSteps(W1, { ref: 'fa' }), M = S.find((s) => s.key === 'level-devils-neon-0').order.manifest;
     expect(M.play?.scenes ?? []).toEqual([]);
-    expect(M.camera).toMatchObject({ rule: 'follow', ...BAR_CAMERA });
+    // (one fixed angle, high over the street door, looking down the room to the bar)
+    expect(M.camera).toMatchObject({ rule: 'fixed', target: 'hero', stations: [{ at: BAR_CAMERA.fixed.at, focus: BAR_CAMERA.fixed.focus }], track: BAR_CAMERA.fixed.track });
+    expect(() => readGameworld({ ...W1, levels: { ...W1.levels, 'devils-neon': { ...W1.levels['devils-neon'], camera: { fixed: { at: [0, 0, 1] } } } } })).toThrow(/camera.fixed is/);
     expect(() => readGameworld({ ...W1, levels: { ...W1.levels, 'devils-neon': { ...W1.levels['devils-neon'], camera: { zoom: 2 } } } })).toThrow(/camera.zoom is not a camera setting/);
     expect(M.entities.some((e) => e.dormant && /^foe-/.test(e.id) && /-t1f/.test(e.id) && M.level.mechanics.find((m) => m.kind === 'wave-gauntlet').arenas[0].waves[0].foes.some((f) => f.id === e.id && f.at === undefined))).toBe(false);
   }, 120_000);

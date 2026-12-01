@@ -2914,7 +2914,11 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   const camera0 = top ? { rule: 'overhead', target: 'hero', ...OVERHEAD } : cam === 'fixed' ? { rule: 'fixed', target: 'hero', stations: fixedStations(ends) } : actionOrbit ? { ...P.camera, steer: 'orbit', ...ACTION_ORBIT, tall: true } : A.camera ?? partyChase(G, P.camera);
   // (the level's own camera words over its follow camera: further back, higher, looking at what height; world.js
   // LEVEL_CAMERA)
-  const ownCam = G.levels?.[stage.level]?.camera, camera = ownCam && camera0 && camera0.rule === 'follow' ? { ...camera0, ...ownCam } : camera0;
+  // (or a FIXED one in its place, `fixed`: one station standing at `at`, watching the floor round `focus`, leaning toward
+  // the hero by `track`; worlds/controllable/rules-basic.js `fixed`)
+  const ownCam = G.levels?.[stage.level]?.camera, { fixed: fx, ...ownFollow } = ownCam ?? {};
+  const camera = fx && camera0 ? { rule: 'fixed', target: camera0.target ?? 'hero', stations: [{ at: fx.at.slice(), focus: fx.focus.slice() }], track: fx.track ?? 0.35, lookH: ownFollow.lookH ?? 0.8 }
+    : ownCam && camera0 && camera0.rule === 'follow' ? { ...camera0, ...ownFollow } : camera0;
   const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, heroCombat(G)) : null, figs0 = fighter ? fighter.figures : P.figures;
   const pilot0 = { figures: X?.figures ? { ...figs0, ...X.figures } : figs0, entities: [piloted(fighter ? fighter.entity : A.entity), ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}) };
   // the story's share (its quests, its party; its moments bind to a building's start and goal), as a stage's
