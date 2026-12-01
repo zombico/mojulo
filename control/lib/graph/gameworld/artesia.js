@@ -88,7 +88,9 @@ export function regionLevel(R, i = 0, { geocube } = {}) {
 // THE APPROACH: the game begins with Artesia's return, up the coast road to Lagoona's harbour village on Seimos
 export const APPROACH = f({ id: 'coast-road', name: 'the coast road', says: 'the coast road into Lagoona: Artesia rides home, cast out, and finds goblins on the road', region: 'lagoona' });
 // (the merchant the goblins hold on the road, in words: a stout man in a merchant's russet; the hero's tradition makes him)
-export const RHAYU = f({ name: 'Rhayu', looks: f({ body: f({ cast: 'male', tune: 'stout' }), hair: f({ hair: f({ style: 'crew' }) }), colour: f({ palette: f({ Top: '#9a5b2e' }) }) }) });
+// (stout and cropped, in the anime head's own words: a stout build, the short family; `tune: 'stout'` and `crew` were
+// the realistic body's and refused on Ceres's anime head, so he was never made)
+export const RHAYU = f({ name: 'Rhayu', looks: f({ body: f({ cast: f({ pole: 'male', build: 'stout' }) }), hair: f({ hair: f({ style: 'short' }) }), colour: f({ palette: f({ Top: '#9a5b2e' }) }) }) });
 // CASVAL, her elder brother (some three years older), the crown prince: suspended in crystal with the King and Queen, he
 // is seen only as a dragon is freed and in the ending. His sister's family in him (her skin, her gold hair, her face's
 // family, the house's gold belt and boot rims), a lean, long-legged statesman, never a soldier: a 70s-80s anime mop,
