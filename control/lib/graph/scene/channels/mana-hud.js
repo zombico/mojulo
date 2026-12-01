@@ -207,7 +207,7 @@ export function manaHudScript(hud, { game = false, rows = null, register = null,
     + `${hud.feed && hud.feed.immersive ? immersiveCss('#moj-mana-hud') : ''}${hud.feed && hud.feed.style ? styleMeterCss() : ''}${ways ? wayCss() : ''}${vit ? vitalsCss(vit.look) : ''}`;
   const styled = !!(hud.feed && hud.feed.style);
   const H = !!(hud.feed && hud.feed.hero);
-  const faces = !!(talk && talk.faces), speakers = (talk && talk.speakers) || {};
+  const faces = !!(talk && talk.faces), speakers = (talk && talk.speakers) || {}, lights = !!(talk && talk.lights);
   // (a HUD of the level's own making may bring its parts' look over the theme: a side map's, gameworld/side-map/hud.js)
   const sheetCss = hud.css ? `${css}\n${hud.css}` : css, SM = hud.feed && hud.feed.sidemap ? hud.feed.sidemap : null, SG = hud.feed && hud.feed.scroll ? hud.feed.scroll : null;
   // (a BOX's vitals, moments, boss and pause, gameworld/metroidvania/hud.js; and the HUD's SOUNDS where its look is heard,
@@ -443,11 +443,17 @@ ${styled ? '  let sTier = 0;\n' : ''}${vit ? `  // THE VITALS (game/hud-mana.js 
   function faceOf(who) {
     const C = window.__mojCtrl, W = C && C.world, B = C && C.bodies;
     if (!W || !B || (SPK[who] && SPK[who].portrait === 'none')) return null;
-    const id = W.byId[who] ? who : who === 'hero' ? W.pilotId : null, E = id && W.byId[id], b = id && B[id];
+    const id = W.byId[who] ? who : who === 'hero' ? W.pilotId : null, E = id && W.byId[id], b = id && B[id];${lights ? `
+    // (a GLOW member speaks as its light: its face its own glow, gameworld characters.js 'glow')
+    if (E && !E.gone && E.body && E.body.orb) return { who: id, light: E.body.color || '#dff0ff' };` : ''}
     return E && b && b.visible && !E.gone ? { who: id, b: b, h: (E.transform && E.transform.heading) || 0 } : null;
   }
   window.__mojTalkFace = function () {
-    const el = talkFace && talkRoot.querySelector('.mana-portrait .mana-ph');
+    const el = talkFace && talkRoot.querySelector('.mana-portrait .mana-ph');${lights ? `
+    // (a light's face: a bright core in its colour's glow, the box's own face put back when another speaks)
+    const ph = talkRoot.querySelector('.mana-portrait .mana-ph');
+    if (ph && ph.dataset.light && !(talkFace && talkFace.light)) { ph.style.background = ''; ph.style.color = ''; delete ph.dataset.light; }
+    if (el && talkFace.light) { __TF.hide(); const c = talkFace.light; el.style.background = 'radial-gradient(circle at 50% 46%, #ffffff 0 7%, ' + c + ' 20%, ' + c + '66 38%, ' + c + '22 56%, transparent 72%), #0d1118'; el.style.color = 'transparent'; el.dataset.light = '1'; return; }` : ''}
     if (el) __TF.draw(talkFace.who, talkFace.b, talkFace.h, el); else __TF.hide();
   };` : ''}
   function talkStep() {

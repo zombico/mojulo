@@ -34,6 +34,7 @@ on a shelf is a row, pointing at primitives that already exist.
 | Shelf | What it says | The word | A new one is |
 | --- | --- | --- | --- |
 | Behaviour | how it moves and attacks | `class` (`foes/classes/`) | a class card |
+| Attack | which blow of its class's kind, and how its body throws it | `attack` (`foes/attacks.js`) | a card |
 | Skin | what it looks like | `skin` (a species, a people: `egocube/ancestry.js` lineages, or a model made elsewhere: `foes/model.js`) | a lineage, a card, or a bound model |
 | Modes | the forms it is defeated through | `body.modes` (`worlds/controllable/vanish.js`) | a mode |
 | States | what it is born under | `states` (`foes/states.js` FOE_STATES) | a row |
@@ -56,6 +57,89 @@ An entry reads as a recipe:
 ```js
 { class: 'charger', skin: { people: 'skeleton' }, states: { flaming: { color: 'blue', elemental: true } } }
 ```
+
+### Attack: the blow apart from the body that throws it
+
+A class says the KIND of harm a foe deals (a blow, a shot, a lob, a charge); an attack card (`foes/attacks.js`) says
+which blow of that kind and how each shape of body throws it. A card keeps its class's verb: it re-skins the blow,
+and the mind that closes to throw it is the class's. So one body takes several cards (a wolf that snaps, the same wolf
+that mauls) and one card is thrown by several bodies (a maul is a bear's rear-and-slam and an orc's overhead cleave).
+
+A card carries its timing (the wind-up the player reads, the blow, the way back), which the runtime's contact window
+and the clip's beats both take, so the hit lands when the body shows it. Its `ways` are keyed by the body's topology
+(`foes/fit.js` TOPOLOGIES: `person`, `kin`, `winged`, `quadruped`, `biped`, `finned`, `limbless`, every fit's body
+carrying its own): a beast's way is one of its strike clips (`fauna/behavior/strike.js`: the lunge, a snap, a maul…),
+a person's or a kin's a held swing or a strike. A body whose topology a card has no way for is refused by name.
+Absent, the class's own attack, every byte as it was.
+
+A body with hands never throws a card's swing with its arm alone. The swing is carried by the whole body
+(`polygonizer/hero-swing-body.js`, the hero's own layer) in the card's `art`: a staggered stance, the hips leading the
+chest, the weight moved back over the rear foot in the wind-up and onto the lead foot through the blow, the rear foot
+pivoting on its ball, the off hand countering. And the hit is the weapon's (`gameworld/foe-blade.js`): the swing's
+weapon tip is read across its contact window (`figures/clip-reach.js`), and the blow's reach and cone are set from that
+path at the body's scale, so it lands where the weapon passes and a player reads the reach off the weapon itself.
+
+### A taur: a people on a beast's body
+
+A people's skin may name a four-legged species it stands on, `taur` (a centaur's: `{ people: 'sylvan', taur: 'horse' }`).
+Its figure is two made into one (`figures/taur.js`): the beast's body without its neck and head, the people's from the
+waist up stood on the beast's withers (`taurFit` reads the cut, the anchor and the size off the two skeletons), one
+skeleton and one skin. Every pose is both: the beast's clip as it is, the people's moving on the withers as on its own
+hips, so a moving state walks on the beast's gait with the people held at its rest over it, and a swing or a throw is
+the people's own over the beast's stand. It fights as its people (its cards, its swings' hit off its weapon) and stands
+taller than its people (`TAUR_STANDS`), so its zone is from above. The beast is made by a step of its own beside the
+people's (`<ref>-taur`).
+
+### A second attack: a spit, a breath
+
+A beast that strikes can carry a second attack beside its blow, an entry's `also` (`foes/attacks.js` SECOND_CARDS):
+a `spit`, a ball that flies slow and flat and bursts where it lands, thrown from a few metres out; or a `breath`, a jet
+of short-lived rounds poured over the ground before it, each bursting in a small splash, at close range; a breath
+lands as one hit however many of its rounds catch you (a weapon's `hitGap`: a body its rounds hurt is spared them). It is a slot
+of its loadout with a `band` (the range it is thrown at) and an `approach` that keeps the beast coming while it throws,
+so the mind (`worlds/controllable/mind.js`) throws it on the way in and bites once in reach. Its round is the body's
+element (`foes/resolve.js` ELEMENT_ROUNDS: the ooze it is grown by, fire, venom, shadow, frost, storm), drawn as a
+foe's round in that colour and leaving at its head; its body fires in the card's way (a snap, a roar), the figure's
+`fire` state. A second card is never a blow, and goes only beside one: a class whose attack is a contact (a charge, a
+dive) or a shot is refused by name.
+
+A body with legs to stamp on may STOMP instead (`also: 'stomp'`): no round is thrown; the ground bursts round its feet
+as its foot lands (the card's `from: 'feet'`, its fuse the time the foot takes to come down), and the burst, a splash,
+staggers whoever it catches. A folk throws it with its legs (`polygonizer/hero-swing.js` FOOT_STRIKES: the weight onto
+one foot, the other thigh raised high, the foot driven down with the body dropped onto it), baked as its `fire` clip.
+Artesia's minotaur stomps.
+
+### Strike zone: thrown at the hero, by height
+
+A routed rail's foe throws its blow AT the hero (`foes/zones.js`): its strike zone is read off how tall it stands
+against the hero. Well under the hero (a goblin, a wolf) it goes for the legs; about its height, the body; well over
+it, from above. A body with hands throws its card's swing at the zone, each swing direction its own verb (low cuts from
+alternate sides at the legs), the arm's pitch searched on the rig until the weapon's tip passes through the zone's
+middle (`worlds/world-kinds.js` aimedKeys), stepping in with the blow and stopping where its weapon connects
+(`strikeLungeStop`). A beast's card is the one its zone calls for (a snap at the legs, a lunge at the body, a maul from
+above), its bite measured off its head. The foe audit's `foe-zone` law reads every zoned foe's weapon path against its
+zone.
+
+### Thrown rounds
+
+A thrower's card (`throw`, `toss`) is a hero-door throw on its own rig (`polygonizer/hero-throw.js`), and its weapon's
+`throw` with `ai` makes its mind wind the throw before the round leaves (`worlds/controllable/mind.js`, as a pilot's
+grenade does, `throw.js`): the round is loosed at the throw's own release, read off the baked clip, so it leaves the
+hand the body shows it leave.
+
+### Gait: walking as its body does
+
+A routed rail's foes (`gameworld/foe-families.js` FOE_FAMILIES: Fable of Artesia first) walk as their bodies do.
+Each is made with gaits of its own: a person or a kin a walk and a jog from the hero door, solved on its own rig as the
+hero's are; a beast its walk, its run, its relax loop as its idle and, where its class flies, its flight. On the page
+each figure's run and walk are measured off the clips it plays them with (`figures/clip-travel.js`: a gait is played
+in place, so a planted foot slides back as far as the body should move, and that slide over the stance is the cycle's
+travel) at the body's scale, and the rule takes them as its `stride`, `walkStride` and `walkPace`. The runtime then
+walks a foe under its walk's pace (a patrol, a wander) and runs it over it (a chase), each at its own stride, so its
+feet plant where the clip plants them. A beast's own move poses its moments (`foe.poses`): a charger's brace in its
+gathering and its stun in its flinch, a flier's brace and dive on its wings, a hopper's crouch between hops. Its target
+rim shows only while the hero is locked on (`targetRimOn: 'lock'`), and each map level lights its bodies by its own
+cube (`castLight`), a model made elsewhere included (`castLit`). A rail not routed, every byte as it was.
 
 ### Modes: defeated, never destroyed, until the last
 
@@ -297,7 +381,12 @@ a blow from the first one on: the grunt, the flanker and the elite are cast from
 that charges down a line or hurts by a touch, and never a mind whose counter a string cannot answer; the elite is such a
 class a rank up. A people's rank and file stands at its lineage's smallest build, its elite and boss at their own
 roll, and a people that swings a blow carries its lineage's arm (`PEOPLE_ARMS`: a cudgel for the rank and file, a
-spiked club for its leaders, from the armory). In a world armed with a kit the book numbers each foe on the kit's
+spiked club for its leaders, from the armory). What a foe holds clears its body as a hero's held gear does
+(`polygonizer/hero-hold.js`): a kin's head girthier than a person's (a bull's skull and muzzle) is measured off its own
+parts, and a long haft beside it leans out past the shoulder rather than across the face. A kin may also wear pieces
+of its own, bare (`wears: [kind | { kind, … }]`, `foes/packs.js` readWears: Artesia's minotaur in bronze bracers and a
+wide belt, a breastplate and gloves), in its sheet's palette; a pack or the adorned are dressed by the principles
+instead. In a world armed with a kit the book numbers each foe on the kit's
 scale (the strings its rank takes and the health that is, `gameworld/arsenal.js`) and writes a boss's phases as its
 levels carry them. `design_game`'s `foes` step carries the proposal and the patch that
 writes it; the agent writes it only once the creator has seen the sheet.

@@ -145,8 +145,11 @@ export const RAILS = Object.freeze({
     handles: row({ pole: 'fallen-angel', genres: list(['stylish-action']) }), sizes: list(['designed']), level1: 'a level: a gate court, a great hall, a long gallery, a sanctum and its boss' }),
   'ebon-spirits': row({ name: 'Ebon Spirits', like: 'deliberate action: committed blows, a roll, the guard, room after room',
     handles: row({ pole: 'ebon-spirits', genres: list(['dungeon-crawler', 'survival-horror']) }), sizes: list(['designed']), level1: 'a level: rooms to the exit, loot and hazards on the way' }),
-  'fable-of-artesia': row({ name: 'Fable of Artesia', like: 'action adventure and action RPG: sword and shield, a land to cross, dungeons in it',
-    handles: row({ pole: 'fable-of-artesia', genres: list(['action-rpg', 'top-down-adventure', 'open-adventure']) }), sizes: list(['designed']), level1: 'a level: a field, a first dungeon, what it gives the hero' }),
+  // its game is CERES (artesia.js): the world of Ceres a chain of regions, each its own light, each opened by the dragon
+  // freed in the one before; a silent heroine cast out of her kingdom
+  'fable-of-artesia': row({ name: 'Fable of Artesia', like: 'action adventure and action RPG in the Link to the Past mould: a silent heroine with sword and shield crosses the world of Ceres region by region, each in its own light, freeing the dragons a wizard rules',
+    handles: row({ pole: 'fable-of-artesia', genres: list(['action-rpg', 'top-down-adventure', 'open-adventure']) }), sizes: list(['designed']), level1: 'a region: Lagoona\'s coast at noon, its harbour village, its shore road, its drowned ruins, its lagoon town, the storm dragon freed in its lair',
+    words: list(['ceres', 'royal amber', 'imperial city', 'olric']) }),
   'jumping-giuseppe': row({ name: 'Jumping Giuseppe', like: 'a platformer: the jump is the game, things to collect, foes to stomp',
     handles: row({ pole: 'jumping-giuseppe', genres: list(['collectathon', 'platformer-3d', 'co-op-platformer']), quick: list(['collect']) }), sizes: list(['quick', 'designed']), level1: 'a level: basics, a first foe, the harder jumps, a gauntlet, a boss if asked' }),
   'galaxy-boy': row({ name: 'Galaxy Boy', like: 'a side-on run and gun: the dash, the wall kick, a charged shot, powers that open the map',

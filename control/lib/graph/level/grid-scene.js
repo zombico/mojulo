@@ -40,6 +40,7 @@
  * into a rim of hills RIM metres deep, from the land's own height at the border, so the world's edge reads as the
  * valley's sides, never as a drop into the sky.
  */
+import { VILLAGE_LANGUAGE, villagePlaces, VILLAGE_WAY } from '../era/village-look.js';
 import { readGrid, tileCentre, REGION_WORDS, MAP_WORDS, placeDoors, mapStart } from './grid.js';
 import { pathRanks } from './path-ranks.js';
 import { mapWater } from './map-water.js';
@@ -49,6 +50,7 @@ import { mapItems } from './map-items.js';
 import { frameOf, placed, ringTheMap, pageOf } from './map-scene.js';
 import { readZone, zoneOf, ZONE } from './zones.js';
 import { levelGrid, SKETCH_BIOCUBE, SKETCH_BOULDERS } from './map-sketch.js';
+import { townWorks } from './town-works.js';
 import { farFaces } from './far-view.js';
 import { guideOf } from './guide.js';
 import { readPlay, playBuild, playLaws, authorityLaws, settlePieces } from './play-layer.js';
@@ -244,7 +246,7 @@ function oneTrunks(list) {
 // ONE GRASS FIELD over the map: each tile's grid (heights and its cells' mask) written into its place in a map-wide
 // grid on the same spacing; the trunks and the petals' crowns every tile's, on the level's frame; the rest of the
 // field's words the first tile's
-function oneGrass(list) {
+function oneGrass(list, bare = null) {
   if (!list.length) return null;
   // (on the finest spacing among them: a coarser tile's heights and cells written into it, each of its cells k × k)
   const first = list.reduce((a, b) => (b.lg.grid.cell < a.lg.grid.cell ? b : a)).lg, cell = first.grid.cell;
@@ -266,6 +268,8 @@ function oneGrass(list) {
     }
     for (let j = 0; j + 1 < g.ny; j++) for (let i = 0; i + 1 < g.nx; i++) if (m[j * (g.nx - 1) + i]) for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) M[(oj + j * k + b) * (nx - 1) + oi + i * k + a] = m[j * (g.nx - 1) + i];
   }
+  // (no grass where the ground is bare: a town's stone, `bare(x, y)`, level/town-works.js)
+  if (bare) for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) if (M[j * (nx - 1) + i] && bare(x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell)) M[j * (nx - 1) + i] = 0;
   let lo = Infinity, hi = -Infinity; for (const z of Z) if (!Number.isNaN(z)) { lo = Math.min(lo, z); hi = Math.max(hi, z); }
   const zsc = Math.max(1e-6, (hi - lo) / 65535), zq = Int16Array.from(Z, (z) => (Number.isNaN(z) ? -32768 : Math.round((z - lo) / zsc) - 32768));
   const trunks = oneTrunks(list);
@@ -529,8 +533,22 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     const own = { ...(heroes.has(`${cell.r},${cell.c}`) ? { hero: true } : {}), ...(cell === ringed || cell.kind === 'place' ? {} : { backdrop: false }) };
     // (its WAY's rank, path-ranks.js: its width and verge at its middle and at each edge, its dress; a map whose ways are
     // all one, `ways: 'one'`, the kit's one width)
-    const R = ranks?.get(`${cell.r},${cell.c}`), way = R ? { way: { width: R.width, fringe: R.fringe, edges: R.edges }, ...(R.surface !== 'earth' ? { dress: { surface: R.surface } } : {}) } : {};
-    const raw = { kind: 'stage', ...(lv.kit !== undefined ? { kit: lv.kit } : cube ? {} : { kit: 'isekai-meadow' }), seed: hashTile(seed, cell.r, cell.c), tile: { size: T, open, origin: at, ...coarse, ...own, ...rocks, ...way, ...(wt ? { water: wt } : {}), solid: true, level: { seed, ...(G.rise ? { rise: G.rise } : {}) } }, ...(building ? { buildings: [building] } : {}), ...words };
+    const R0 = ranks?.get(`${cell.r},${cell.c}`);
+    // (a TOWN's ways paved in brick and wide enough for a street, unless its region names its own surface)
+    const R = R0 && Rg && Rg.town !== undefined ? { ...R0, width: Math.max(R0.width, VILLAGE_WAY.width), edges: Object.fromEntries(Object.entries(R0.edges ?? {}).map(([k, e]) => [k, { ...e, width: Math.max(e.width, VILLAGE_WAY.width) }])), surface: Rg.path?.surface ?? VILLAGE_WAY.surface } : R0;
+    const way = R ? { way: { width: R.width, fringe: R.fringe, edges: R.edges }, ...(R.surface !== 'earth' ? { dress: { surface: R.surface } } : {}) }
+      : cell.kind === 'path' && Rg && Rg.town !== undefined ? { dress: { surface: Rg.path?.surface ?? VILLAGE_WAY.surface } } : {};
+    // (a TOWN's tile, its region's `town` (era/village-look.js): its buildings in the village's own palette, dressed, the
+    // ground round them cleared; its land laid level by the map's rise, level/grid.js)
+    const village = Rg && Rg.town !== undefined ? { _village: { look: Rg.town } } : {};
+    // (and on a town's straight way, its STREET's houses: one each side where the land beside it is open, spoken in the
+    // village's language (a street town laid on its places, era/stage-buildings.js town.places), never against a place)
+    if (village._village && cell.kind === 'path') {
+      const nb = { n: [-1, 0], s: [1, 0], e: [0, 1], w: [0, -1] }, free = Object.fromEntries(Object.entries(nb).map(([k, [dr, dc]]) => { const y = G.at(cell.r + dr, cell.c + dc); return [k, !!y && cell.r + dr >= 0 && cell.c + dc >= 0 && cell.r + dr < G.rows && cell.c + dc < G.cols && y.kind === 'land' && !(MW?.near(y.r, y.c))]; }));
+      const Rw = ranks?.get(`${cell.r},${cell.c}`), places = villagePlaces(T, cell.open, Math.max(VILLAGE_WAY.width, Rw?.width ?? 0), free, { seed: hashTile(seed, cell.r, cell.c) });
+      if (places.length) village.town = { houses: places.length, enter: 0, anchor: VILLAGE_LANGUAGE, places };
+    }
+    const raw = { kind: 'stage', ...village, ...(lv.kit !== undefined ? { kit: lv.kit } : cube ? {} : { kit: 'isekai-meadow' }), seed: hashTile(seed, cell.r, cell.c), tile: { size: T, open, origin: at, ...coarse, ...own, ...rocks, ...way, ...(wt ? { water: wt } : {}), solid: true, level: { seed, ...(G.rise ? { rise: G.rise } : {}) } }, ...(building ? { buildings: [building] } : {}), ...words };
     // (THE GEOCUBE: the map's cube paints every tile as it paints a trail, era/geocube.js withGeocube: its look, its land
     // drawn as the cube's, its flora; lowered here, so the casters handed between tiles read the same tile the build does)
     return cube ? withGeocube({ ...raw, ...(shifted ?? cube) }) : raw;
@@ -607,6 +625,24 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   const W = G.cols * T, H = G.rows * T;
   // (a page a player pilots: no designer's marks, the rim's foot the land's own)
   const played = (m.entities || []).some((e) => e && e.pilotable);
+  // A TOWN'S WORKS (town-works.js): the stone underfoot of a town's built tiles (its squares, its lanes, its forecourts)
+  // and the walls round its block, solid; a page with no town's tile, nothing
+  const works = townWorks(G, cells, { seed });
+  if (works.faces.length) {
+    // (the tiles' grass tufts and bushes kept off the stone: a face whose middle stands on a sett is dropped)
+    const tuft = /:(grass|hat)$|^flora:bush$/, mid = (f) => { const c = f.corners, k = c.length; let x = 0, y = 0; for (const q of c) { x += q[0]; y += q[1]; } return [x / k, y / k]; };
+    // (and a tree whose trunk stands on it, its whole crown with it, and a boulder: the square, the lanes kept open)
+    const trunks = out.faces.filter((f) => f.group && /:wood$/.test(f.group)).map(mid).filter(([x, y]) => works.paved(x, y));
+    const nearTrunk = ([x, y]) => trunks.some((t) => Math.hypot(t[0] - x, t[1] - y) < 5.5);
+    out.faces = out.faces.filter((f) => {
+      if (!f.group) return true;
+      if (tuft.test(f.group) || /:rock$/.test(f.group)) return !works.paved(...mid(f));
+      if (trunks.length && /:(wood|crown)$/.test(f.group)) return !nearTrunk(mid(f));
+      return true;
+    });
+    if (trunks.length) out.colliders = out.colliders.filter((b) => !(b && /^flora:/.test(b.of ?? '') && works.paved((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2)));
+    out.faces.push(...works.faces); out.colliders.push(...works.colliders);
+  }
   // THE EDGES: walls along the border, and a rim of hills rising beyond it from the land's height there (a zone's: its
   // square's walls open at its gates, the rim round its apron)
   let box = null;
@@ -618,7 +654,10 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     // round the whole map, so the land runs on to its edge and what stands far off reads on the horizon
     const ground0 = (first.payload.faces || []).find((f) => f.group && /:ground$/.test(f.group))?.fill ?? '#7aa04a';
     const ringBox = lv.far ? [0, -H, W, 0] : box;
-    if (lv.far) out.faces.push(...farFaces(G, Z, { seed, ground: ground0 }));
+    // (and the near tiles' own colours, so the far land's trees, rocks, trail and roofs are theirs)
+    const own = (re) => (first.payload.faces || []).find((f) => f.group && re.test(f.group))?.fill ?? (out.faces.find((f) => f.group && re.test(f.group))?.fill);
+    const palette = Object.fromEntries([['crown', /:crown$/], ['wood', /:wood$/], ['rock', /:rock$/], ['trail', /:trail$/], ['roof', /roof$/], ['wall', /:surround$/]].map(([k, re]) => [k, own(re)]).filter(([, v]) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)));
+    if (lv.far) out.faces.push(...farFaces(G, Z, { seed, ground: ground0, palette }));
     const rim = rimFaces(ringBox[2] - ringBox[0], ringBox[3] - ringBox[1], out.faces, first.payload, ringBox);
     if (range) out.faces.push(...farRange({ box: ringBox, at: borderHeight(out.faces), seed, fill: ground0, rim: RIM }));
     // (under the range, the rim is its foot: drawn as the same far land, never a painted band between them)
@@ -645,7 +684,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // (THE PLANTS, a form read's, gen-7: every tile's on the level's frame, where the form grows its own trees, bushes and
   // shrubs in the painted ones' place, worlds/world-scene.js; none on a painted read)
   const PLT = onePlants(plants);
-  const LG = oneGrass(grass), FA = Z ? oneFauna(fauna, box[2] - box[0], box[3] - box[1], box) : oneFauna(fauna, W, H), HD = oneHerds(fauna);
+  const LG = oneGrass(grass, works.faces.length ? works.paved : null), FA = Z ? oneFauna(fauna, box[2] - box[0], box[3] - box[1], box) : oneFauna(fauna, W, H), HD = oneHerds(fauna);
   return {
     ...page,
     title: ctx.title || 'mojulo map',

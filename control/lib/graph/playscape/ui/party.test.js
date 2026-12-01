@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { createBusState, processEvents, watchEvents, syncToCtrl } from '../../worlds/event-bus.js';
 import { composeLive } from '../../worlds/controllable/compose.js';
 import { lowerPlay } from './direction.js';
-import { readParty, partyCues, partyFlags } from './party.js';
-import { sceneContract } from './scenes.js';
+import { readParty, partyCues, partyFlags, PARTY_FLAG_VAR, PARTY_FLAGS_READY } from './party.js';
+import { sceneContract, flagVar, FLAGS_READY } from './scenes.js';
 
 const CW = composeLive(), DT = 1 / 30;
 const box = { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.7] };
@@ -71,10 +71,31 @@ describe('the party', () => {
 
   it('teaches a bad member', () => {
     const bad = (party) => () => readParty({ party });
-    expect(bad({})).toThrow(/is a list of \{ who, joins\?, at\? \}/);
+    expect(bad({})).toThrow(/is a list of \{ who, joins\?, at\?, leaves\? \}/);
+    expect(bad([{ who: 'teo', joins: 'x', leaves: 'x' }])).toThrow(/leaves is another flag/);
+    expect(bad([{ who: 'teo', leaves: 'Gone' }])).toThrow(/leaves is the flag that takes them/);
     expect(bad([{ who: 'teo', joins: 'Joined' }])).toThrow(/joins is the flag/);
     expect(bad([{ who: 'teo', at: 'start' }])).toThrow(/with the pilot from the start waits nowhere/);
     expect(bad([{ who: 'teo', joins: 'x', role: 'tank' }])).toThrow(/role is not part of a member/);
     expect(bad([{ who: 'teo', joins: 'x' }, { who: 'teo', joins: 'y' }])).toThrow(/'teo' appears twice/);
+  });
+
+  it('one who leaves is gone when its flag is set, or carried in, and does not come back; the flag is carried', () => {
+    expect(PARTY_FLAG_VAR('x')).toBe(flagVar('x')); expect(PARTY_FLAGS_READY).toBe(FLAGS_READY);   // the scenes' own names
+    const party = [{ who: 'teo', leaves: 'teo-falls' }];
+    expect(partyFlags({ party })).toEqual(['teo-falls']);
+    expect(sceneContract({ levelRef: 'l', produces: { events: [] } }, { carry: 'story', party }).flags.names).toEqual(['teo-falls']);
+    // set here: with the pilot, then gone
+    const L = level(party, TEO({ dormant: true }));
+    L.run(1);
+    expect(L.teo().dormant).toBeFalsy();
+    L.fire('flag:teo-falls');
+    L.run(1);
+    expect(L.teo().gone).toBe(true);
+    // carried in (a later level): gone, however the carried flags come in
+    const M = level(party, TEO({ dormant: true }));
+    M.fire('flag-carried:teo-falls'); M.fire(FLAGS_READY);
+    M.run(2);
+    expect(M.teo().gone).toBe(true);
   });
 });

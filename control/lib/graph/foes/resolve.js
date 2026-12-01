@@ -3,7 +3,7 @@
  * resolves to (mind/resolve.js, on the entity itself, so a class whose attack its body cannot carry out is the mind's to
  * report, not a second check's), its toll in the hero's frame, its attack's timing and what lowers it today.
  *
- *   resolveFoe({ class, rank?, skill?, skin?, group? }, { hero? })
+ *   resolveFoe({ class, rank?, skill?, skin?, group?, attack? }, { hero? })   (`attack`: an attack card, ./attacks.js)
  *     → { class, rank, skill, body, skin, measured, stature, scale, entity, mind, toll: { downs, harm, hp, damage }, attack: { kind,
  *         timing, pattern?, reach?, zone? }, strike, stomp, threat, status, short, advisories }
  *     `strike` the timing its body deals a melee attack's blow by (its clip: fauna/behavior/strike.js), null when its
@@ -19,6 +19,8 @@
  *             Or { meshRef, height? }: a model made elsewhere (./model.js), a rigged humanoid worn as a people is
  *             (`body` null; `skin` the model)
  *     group   the id a swarm's members share (rule.mind.group); absent, the class's id
+ *     also    a SECOND attack beside its blow (./attacks.js SECOND_CARDS: a spit, a breath), on a class that strikes:
+ *             a slot of its loadout thrown from the card's band, its round its body's element (ELEMENT_ROUNDS)
  *     hero    the frame (./vocab.js HERO): its run sets a pace's speed, its blow and its hit price the toll
  *
  * The entity's attack is the Power verb its class's attack holds (a blade slot, a weapon); `contact` and `charge` have
@@ -28,7 +30,11 @@
  */
 import { PACES, MOVES, ATTACKS, FOE_RANKS, HERO } from './vocab.js';
 import { foeClass, classStatus } from './index.js';
-import { checkFit, checkFitPeople, checkFitModel } from './fit.js';
+import { checkFit, checkFitPeople, checkFitModel, bodyOf } from './fit.js';
+import { cardFor, cardAttack, isThrow, alsoFor } from './attacks.js';
+import { OOZES } from '../mutagen/oozes/index.js';
+import { SWING_WORDS } from '../polygonizer/hero-swing.js';
+import { FOOT_WORDS } from '../polygonizer/hero-foot-strike.js';
 import { readPeopleSkin } from './people.js';
 import { readModelSkin, isModelSkin } from './model.js';
 import { RANKS, SKILLS, sightKnobs } from '../mind/vocab.js';
@@ -40,21 +46,30 @@ import { strikesOf, strikeWindow } from '../fauna/behavior/strike.js';
 const FPS = 60;
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const SKIN_KEYS = ['species', 'ooze', 'stylism'];
-const SPEC_KEYS = ['class', 'rank', 'skill', 'skin', 'group'];
+const SPEC_KEYS = ['class', 'rank', 'skill', 'skin', 'group', 'attack', 'also'];
+// a second attack's round in its body's element (the ooze it is grown by, mutagen/oozes: its `element`); none, fire's
+export const ELEMENT_ROUNDS = Object.freeze({ fire: 0xff7a1a, poison: 0x9cff3a, dark: 0xa86bff, ice: 0x9fe8ff, thunder: 0xfff27a, earth: 0xb08a5a });
+/** how long a second attack takes to bring up after its blow (s) */
+const SECOND_READY = 0.2;
+const elementOf = (ooze) => [ooze].flat().filter(Boolean).map((o) => OOZES[typeof o === 'string' ? o : o?.id]?.element).find((e) => ELEMENT_ROUNDS[e]) ?? 'fire';
 
 function check(what, v, table) {
   if (!(v in table)) throw new Error(`foe: unknown ${what} '${v}' (known: ${Object.keys(table).join(', ')})`);
 }
 
 // the attack's Power verb on the rule: a blade slot the mind draws, or a weapon it fires
-function armed(rule, entity, A, damage) {
+function armed(rule, entity, A, damage, swing = null, art = null, thrown = null) {
   const t = A.timing;
   if (A.verb === 'melee') {
     Object.assign(rule, { meleeSeek: true, meleeCombo: false });
     // (the hit lands on the blow's own frames: the window the beast's strike clip shows it in, fauna/behavior/strike.js)
-    rule.loadout = [{ name: 'blow', strike: 'melee', strikeReach: A.reach, strikeDamage: damage, strikeDur: r3(((t.startup ?? 0) + (t.active ?? 0) + (t.recovery ?? 0)) / FPS), strikeContact: strikeWindow(t) }];
+    // (`swing`: a card's held swing for a body with hands, polygonizer/hero-swing.js, baked on its rig at that window)
+    rule.loadout = [{ name: 'blow', strike: 'melee', strikeReach: A.reach, strikeDamage: damage, strikeDur: r3(((t.startup ?? 0) + (t.active ?? 0) + (t.recovery ?? 0)) / FPS), strikeContact: strikeWindow(t), ...(swing ? { swing, art: art ?? 'action' } : {}) }];
   } else if (A.fireClass) {
-    entity.weapon = { fireClass: A.fireClass, damage };
+    // (a THROWN round, a card's throw: `throw` { dur, release, clip, ai }, the body's throw played before it and the round
+    // loosed at its release, a share of the throw, as a pilot's grenade is (worlds/controllable/throw.js); the page fits
+    // the release to the throw's own, world-scene.js)
+    entity.weapon = { fireClass: A.fireClass, damage, ...(thrown ? { throw: { dur: r3(((t.startup ?? 0) + (t.active ?? 0) + (t.recovery ?? 0)) / FPS), release: r3((t.startup ?? 0) / Math.max(1, (t.startup ?? 0) + (t.active ?? 0) + (t.recovery ?? 0))), clip: true, ai: true } } : {}) };
   }
 }
 
@@ -81,14 +96,19 @@ export function resolveFoe(spec, { hero = HERO } = {}) {
   const model = isModelSkin(spec.skin) ? readModelSkin(spec.skin) : null;
   const people = model ?? (spec.skin?.people !== undefined ? readPeopleSkin(spec.skin) : null);
   if (spec.skin !== undefined && !people) for (const k of Object.keys(spec.skin)) if (!SKIN_KEYS.includes(k)) throw new Error(`foe: .skin has no key '${k}' (a beast's: ${SKIN_KEYS.join(', ')}; a people's: people, facets; a model's: meshRef, height)`);
+  // (a taur's body, its skin's `taur`: a species on four legs with a neck its torso stands in place of)
+  if (people?.taur) { let B; try { B = bodyOf(people.taur); } catch { B = null; } if (!B || B.support !== 'four') throw new Error(`foe: .skin.taur: '${people.taur}' is not a four-legged species a torso stands on (a centaur's: 'horse')`); }
   const species = people ? null : spec.skin?.species ?? c.standIn;
   const grown = people ? {} : { ...(spec.skin?.ooze !== undefined ? { ooze: spec.skin.ooze } : {}), ...(spec.skin?.stylism !== undefined ? { stylism: spec.skin.stylism } : {}) };
   const errs = people ? [] : mutagenErrors(grown.ooze, undefined, grown.stylism);
   if (errs.length) throw new Error(`foe: .skin: ${errs.join('; ')}`);
   const { body: measured } = model ? checkFitModel(c.id, model) : people ? checkFitPeople(c.id, people) : checkFit(c.id, species, grown);
 
-  const M = MOVES[c.move], W = ATTACKS[c.attack.kind];
-  const A = { ...W, ...c.attack, timing: { ...(W.timing || {}), ...(c.attack.timing || {}) } };
+  // its ATTACK CARD (./attacks.js), where the entry names one: the class's blow re-skinned, the way its body throws it
+  const K = spec.attack !== undefined ? cardFor(spec.attack, c, measured.topology) : null;
+  const CA = K ? cardAttack(c, K.card) : c.attack;
+  const M = MOVES[c.move], W = ATTACKS[CA.kind];
+  const A = { ...W, ...CA, timing: { ...(W.timing || {}), ...(CA.timing || {}) } };
   if (A.pattern !== undefined) check('shot pattern', A.pattern, RANGED);
   const R = FOE_RANKS[rank];
   const downs = c.toll.downs * R.downs, damage = c.toll.harm * hero.hit;
@@ -100,10 +120,30 @@ export function resolveFoe(spec, { hero = HERO } = {}) {
   };
   const rule = { type: 'ai', dodge: false, mind, ...(c.pace ? { speed: r3(PACES[c.pace] * hero.run) } : {}), ...(M.rule || {}), ...sightKnobs(c.mind) };
   const entity = { rule, body: { hp: downs * hero.blow } };
-  armed(rule, entity, A, damage);
+  armed(rule, entity, A, damage, K && people && SWING_WORDS.includes(K.way) ? K.way : null, K?.card.art ?? null, K && people && isThrow(K.way) ? K.way : null);
   // what the mind does not play (worlds/controllable/foe.js): its own move's numbers, the touch it hurts by, the stomp
   const own = foeRecord(c, M, A);
   if (own) rule.foe = own;
+  // its SECOND attack (`also`, ./attacks.js alsoFor): a travelling round beside its blow, a slot of its loadout the mind
+  // throws from inside the card's band (worlds/controllable/mind.js, the bands), loosed at its head (forward its half
+  // length, up most of its height), in its element's colour; the entity's own weapon too, so the page draws its rounds
+  const K2 = spec.also !== undefined ? alsoFor(spec.also, c, measured.topology) : null;
+  if (K2) {
+    const Rd = K2.card.round, len = people ? 0.35 : (measured.extent ?? 1) * 0.5, tall = people ? measured.height * 0.85 : (measured.height ?? 0.5) * 0.8;
+    const sc = people ? R.presence : (c.presence * R.presence * hero.height) / Math.max(0.01, measured.extent), element = Rd.element ?? (people ? 'fire' : elementOf(grown.ooze));
+    // (a burst at its feet, `from: 'feet'`: loosed where its foot lands, a stride ahead of it, at the ground)
+    const feet = Rd.from === 'feet';
+    const W2 = { fireClass: 'lob', damage: r3(damage * Rd.share), projectileSpeed: Rd.speed, projectileGravity: 0, lobAngle: 0, splashRadius: Rd.splash, fuse: Rd.life, armTime: 0.12, projRadius: 0.25,
+      auto: true, rof: Rd.rof, ...(Rd.gap ? { hitGap: Rd.gap } : {}), smokeTrail: false, foeRound: true, fxColor: ELEMENT_ROUNDS[element], fxScale: 0.22,
+      muzzleOffset: feet ? { f: r3(0.45 * sc), u: 0.05 } : { f: r3(len * sc), u: r3(tall * sc) }, eye: r3(tall * sc) };
+    // (it keeps coming while it throws, pressing in to its blow's reach: a slot's `approach`, mind.js spacing; fires no
+    // further than its band; and brings it up at once, SECOND_READY, where a gun's draw is a second: a fast beast is
+    // through its band before a second is out)
+    W2.range = K2.card.band[1];
+    // (a people's foot strike, `fireFoot`: the clip its body fires it in, baked on its own rig, world-kinds.js)
+    rule.loadout = [...(rule.loadout ?? []), { name: K2.card.id, weapon: W2, band: [...K2.card.band], approach: { standoff: r3(Math.max(0.6, (A.reach ?? 1.2) * 0.8)) }, switchReady: SECOND_READY, ...(people && FOOT_WORDS.includes(K2.way) ? { fireFoot: K2.way } : {}) }];
+    entity.weapon = W2;
+  }
   // a touch closes to the body, not to a gun's standoff
   if (A.verb === 'contact') rule.standoff = r3(Math.max(0.3, (rule.collideRadius ?? 0.3)));
 
@@ -112,7 +152,8 @@ export function resolveFoe(spec, { hero = HERO } = {}) {
   // the blow its body deals it by (a melee attack, on a body that can strike: fauna/behavior/strike.js), at its timing; a
   // people's swing is its role's attack (egocube/moves.js), not a beast's strike
   const strike = !people && A.verb === 'melee' && strikesOf(species).length ? { ...A.timing } : null;
-  const attack = { kind: c.attack.kind, timing: A.timing, ...(A.pattern ? { pattern: A.pattern } : {}), ...(A.reach !== undefined ? { reach: A.reach } : {}), ...(A.zone ? { zone: A.zone } : {}) };
+  const attack = { kind: CA.kind, timing: A.timing, ...(A.pattern ? { pattern: A.pattern } : {}), ...(A.reach !== undefined ? { reach: A.reach } : {}), ...(A.zone ? { zone: A.zone } : {}), ...(K ? { card: K.card.id, way: K.way } : {}),
+    ...(K2 ? { also: { card: K2.card.id, way: K2.way, timing: K2.card.timing } } : {}) };
   // its PRESENCE: the size it reads at in the game (its longest extent, the class's share of the hero's height grown by
   // rank), the body drawn at the scale that takes its grown extent there
   // (a people stands at its own height, grown only by its rank: a class's presence is a beast's word)

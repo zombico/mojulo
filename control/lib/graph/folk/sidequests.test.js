@@ -41,6 +41,15 @@ describe('sidequests: the words', () => {
   });
 });
 
+// WHERE (`where`): a world of many towns alike says which level's towns each errand stands in
+describe('sidequests: where they stand', () => {
+  it('a level\'s id, kept as it reads; anything else taught', () => {
+    expect(readSidequests([{ id: 'oil', giver: 'elder', where: 'athlan', steps: [{ talk: 'innkeeper' }] }])[0].where).toBe('athlan');
+    expect(readSidequests([{ id: 'oil', giver: 'elder', steps: [{ talk: 'innkeeper' }] }])[0].where).toBeUndefined();
+    expect(() => readSidequests([{ id: 'oil', giver: 'elder', where: 'Athlan!', steps: [{ talk: 'innkeeper' }] }])).toThrow(/where is the level whose towns it stands in/);
+  });
+});
+
 describe('sidequests: lowered onto the journal and the talk', () => {
   const Q = readSidequests([{ id: 'parcel', giver: 'keeper', steps: [{ talk: 'master' }] }, { id: 'reply', giver: 'master', after: 'parcel', steps: [{ talk: 'keeper' }] }]);
   const ids = new Map(F.people.map((p, i) => [p.path, `folk-${i}`]));

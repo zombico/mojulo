@@ -23,6 +23,8 @@
  *                          gaits and its flinch, fall and rise: fauna/behavior/react.js) and the field states they play;
  *                          with `strike` (true, or its attack's { startup, active, recovery }) and a body that can deal
  *                          one (fauna/behavior/strike.js), the motion's object form carrying it, played by the swing
+ *   beastMovesOf(species, { strike, way })  → the same with its swing an attack card's way (foes/attacks.js: a snap, a
+ *                          maul), its clip at the strike's timing, where the body has that way
  *   beastMovesOf(species, { battle: true }) → a party battle's beast: its strike and its other ways at a foe (a snap, a
  *                          maul, its roar: fauna/behavior/strike.js) as its acts by name, strike, strike2, strike3, roar
  *   foeBattleMovesOf(role, { archetype?, armed? }) → a party battle's person foe: a member's repertoire and a roar
@@ -36,7 +38,7 @@
  * Pure. First readings, for the eyes gate.
  */
 import { MOTION_GAITS } from '../polygonizer/hero-motion.js';
-import { motionGaits, motionReactions } from '../fauna/rig.js';
+import { motionGaits, motionReactions, motionBehaviors } from '../fauna/rig.js';
 import { strikesOf, strikeWaysOf } from '../fauna/behavior/strike.js';
 
 export const READY_OF_ROLE = Object.freeze({ frontline: 'guard', flanker: 'low', support: 'centre', controller: 'centre', caster: 'centre', ranged: 'athletic' });
@@ -178,20 +180,45 @@ const SWINGS = ['neutral', 'forward', 'back', 'left', 'right'];
 // (a party battle's beast: its strike and its other ways at a foe, fauna/behavior/strike.js, as the acts the page plays
 // them by, strike, strike2, strike3 in turn, its roar and its channel; a body that cannot strike has none of them)
 const BATTLE_WAYS = Object.freeze({ snap: 'strike2', maul: 'strike3', roar: 'roar', channel: 'channel' });
-export function beastMovesOf(species, { strike, battle = false } = {}) {
-  const reacts = motionReactions(species), gaits = beastGaitsOf(species);
+export function beastMovesOf(species, { strike, battle = false, way = null, gait = null, also = null } = {}) {
+  const reacts = motionReactions(species), gaits0 = beastGaitsOf(species);
+  // (a GAIT of its own, a routed foe's, gameworld/foe-families.js: its relax loop as its idle where its body poses one, and
+  // a flier's flight where it has one, beside its two gaits; absent, as always)
+  const fly = gait?.fly && motionGaits(species).includes('fly') ? ['fly', ...(motionGaits(species).includes('glide') ? ['glide'] : [])] : [];
+  const gaits = [...gaits0, ...fly], idle = gait && motionBehaviors(species).includes('relax') ? ['relax'] : [];
+  // (and its BRACE, a routed foe's telegraph: its `channel`, drawn in and hunkered, head down, where its body has one)
+  const brace = gait?.brace && !fly.length && strikeWaysOf(species).includes('channel') ? { channel: true } : {};
   // (a strike at its attack's timing: the motion's object form; without one the words, as always)
   const struck = (strike || battle) && strikesOf(species).length ? strike || true : null;
   const ways = battle && struck ? strikeWaysOf(species).filter((w) => BATTLE_WAYS[w]) : [];
   // (a body with no maul, a snake, varies its two)
   const acts = ways.length ? { strike: 'strike', ...Object.fromEntries(ways.map((w) => [BATTLE_WAYS[w], w])) } : {};
+  // (an attack card's WAY, foes/attacks.js: its swing plays that way's clip, at the attack's own timing, where the body
+  // has it; the lunge, or a way the body has not, plays the strike as always)
+  const own = struck && way && way !== 'strike' && strikeWaysOf(species).includes(way) ? way : null;
+  // (its SECOND attack's way, an entry's `also`: the clip it fires in, at that attack's timing, where its body has it and
+  // its blow does not play it already)
+  const fires = struck && also?.way && strikeWaysOf(species).includes(also.way) && also.way !== own ? { [also.way]: also.timing ?? true } : {};
+  const strikes = { ...Object.fromEntries(ways.map((w) => [w, true])), ...(own ? { [own]: struck } : {}), ...brace, ...fires };
   return {
-    motion: struck ? { gaits, ...(reacts.length ? { reactions: reacts } : {}), strike: struck, ...(ways.length ? { strikes: Object.fromEntries(ways.map((w) => [w, true])) } : {}) } : [...gaits, ...reacts],
-    states: { ...(reacts.length ? { stagger: 'flinch', topple: 'fall', getup: 'rise' } : {}), ...(struck ? Object.fromEntries(SWINGS.map((d) => [`swing_${d}`, 'strike'])) : {}), ...acts },
+    motion: struck || brace.channel ? { gaits, ...(idle.length ? { behaviors: idle } : {}), ...(reacts.length ? { reactions: reacts } : {}), ...(struck ? { strike: struck } : {}), ...(Object.keys(strikes).length ? { strikes } : {}) } : [...gaits, ...idle, ...reacts],
+    states: { ...(reacts.length ? { stagger: 'flinch', topple: 'fall', getup: 'rise' } : {}), ...(struck ? Object.fromEntries(SWINGS.map((d) => [`swing_${d}`, own ?? 'strike'])) : {}), ...acts },
   };
 }
 
-export function beastFieldOf(species, { strike, battle = false } = {}) {
-  const g = beastGaitsOf(species), M = beastMovesOf(species, { strike, battle });
-  return { own: { forward: g.at(-1), turn: g[0], strafe: g.at(-1) }, ...(Object.keys(M.states).length ? { moves: M.states } : {}) };
+export function beastFieldOf(species, { strike, battle = false, way = null, gait = null, also = null } = {}) {
+  const g = beastGaitsOf(species), M = beastMovesOf(species, { strike, battle, way, gait, also });
+  // (a second attack fired in its way's clip, `also`: the page's `fire` state; the blow's own way where the body has not that one)
+  const fire = also?.way && strike ? { fire: strikeWaysOf(species).includes(also.way) ? also.way : way && way !== 'strike' && strikeWaysOf(species).includes(way) ? way : 'strike' } : {};
+  // (a routed foe's gait: it walks at its walk and runs at its run, idles in its relax loop, and a flier flies, hovering
+  // on its wings at rest)
+  if (gait) {
+    const flies = gait.fly && motionGaits(species).includes('fly'), relax = motionBehaviors(species).includes('relax');
+    const glides = flies && motionGaits(species).includes('glide'), channels = !flies && gait.brace && strikeWaysOf(species).includes('channel'), flinches = motionReactions(species).includes('flinch');
+    // (its own move's moments, foe.js `foe.poses`: the brace its gathering or, aloft, its wingbeat; the dive its glide; the
+    // stun its flinch, slowed)
+    const poses = { ...(flies ? { brace: 'fly', dive: glides ? 'glide' : 'fly' } : channels ? { brace: 'channel' } : {}), ...(flinches ? { stun: 'flinch' } : {}) };
+    return { own: { forward: flies ? 'fly' : g.at(-1), walk: flies ? 'fly' : g[0], turn: g[0], strafe: flies ? 'fly' : g.at(-1), ...(flies ? { idle: 'fly' } : relax ? { idle: 'relax' } : {}), ...poses, ...fire }, ...(Object.keys(M.states).length ? { moves: M.states } : {}) };
+  }
+  return { own: { forward: g.at(-1), turn: g[0], strafe: g.at(-1), ...fire }, ...(Object.keys(M.states).length ? { moves: M.states } : {}) };
 }

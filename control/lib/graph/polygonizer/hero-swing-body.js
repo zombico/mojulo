@@ -51,8 +51,9 @@ export const SWING_STYLES = Object.freeze({
   //            held before the recovery (zanshin)
   // INSPIRED (realistic-inspired: kenjutsu's and the long sword's chambers, performed for the camera): the blade chambered
   // high (hasso, jodan: the elbow may rise past the shoulder line), the stance deep and long, the hips committed, the arm
-  // and blade one line at the blow, the off hand flung back as a counterweight, the finish held a beat.
-  inspired: Object.freeze({ stance: 2.05, stagger: 0.42, crouch: 0.1, wind: 1.85, after: 1.7, weight: 1.6, off: 2.0, raise: 140, bend: 22, extend: 0.55, gaze: 0.6,
+  // and blade one line at the blow, the off hand flung back as a counterweight (a give at its elbow, `offElbow`, never a
+  // locked rod), the finish held a beat.
+  inspired: Object.freeze({ stance: 2.05, stagger: 0.42, crouch: 0.1, wind: 1.85, after: 1.7, weight: 1.6, off: 2.0, offElbow: 55, raise: 140, bend: 22, extend: 0.55, gaze: 0.6,
     turn: Object.freeze({
       forehand: { ready: { facing: -16, w: 0 }, coil: { facing: -42, w: -0.05 }, cock: { facing: -36, w: -0.08 }, load: { facing: -40, w: -0.09 }, strike: { facing: 36, w: 0.12, heel: 34, pivot: 30 }, follow: { facing: 58, w: 0.14, heel: 42, pivot: 40 }, recover: { facing: 18, w: 0.05, heel: 14, pivot: 12 } },
       backhand: { ready: { facing: -16, w: 0 }, coil: { facing: 16, w: -0.04 }, cock: { facing: 34, w: -0.07 }, load: { facing: 38, w: -0.08 }, strike: { facing: -34, w: 0.1 }, follow: { facing: -52, w: 0.12 }, recover: { facing: -20, w: 0.04 } },
@@ -150,7 +151,9 @@ export function swingBody(word, cls, keys, R, nodesAt, style = null) {
   return keys.map((k, i) => {
     const ph = phases[i] ?? 'recover', B0 = T[ph] ?? T.recover;
     const B = St ? (St.turn[side][ph] ?? St.turn[side].recover) : B0;
-    const off = !ownOff && OFF_HAND[side][ph] ? (St ? wing(OFF_HAND[side][ph], { shL: keys[0].shL, elbowL: keys[0].elbowL }, St.off) : OFF_HAND[side][ph]) : {};
+    const off0 = !ownOff && OFF_HAND[side][ph] ? (St ? wing(OFF_HAND[side][ph], { shL: keys[0].shL, elbowL: keys[0].elbowL }, St.off) : OFF_HAND[side][ph]) : {};
+    // (an art's off arm never locked straight, `offElbow`: the counterbalance held out with a give at the elbow)
+    const off = St?.offElbow && Number.isFinite(off0.elbowL) ? { ...off0, elbowL: Math.max(off0.elbowL, St.offElbow) } : off0;
     // (an art's GAZE: the head turned back against the body's turn by its share, the eyes held on the target while the body
     // coils away from it and spins through past it)
     const gaze = St && St.gaze ? { glance: Math.round(Math.max(-75, Math.min(75, -B.facing * St.gaze)) * 100) / 100 } : {};
@@ -282,10 +285,11 @@ export function withPlant(arm, P, { R, rigNodesAt, plantedFoot }) {
  * THE ART'S REACH GUARD (a sword art's clips, `ctx.style` an art: SWING_STYLES with a `timing`): an art's keys stand at
  * the edge of what the legs reach (the least sink, the widest stance), so a moment between two keys, or a lunge out of
  * the art's wide stance, can outstretch a leg. Any sample that does sinks on until both reach (`sink`, at most 0.6 m),
- * and a stance with no footwork's feet is drawn in a step at a time. The realistic and the action clips never take it.
+ * and a stance with no footwork's feet is drawn in a step at a time. The realistic and the action clips never take it,
+ * but for a foe's card swing (worlds/world-kinds.js: a kin's short legs under any style).
  */
 const isArt = (style) => !!(style && SWING_STYLES[style] && SWING_STYLES[style].timing);
-function reachGuard(fn, R, nodesAt) {
+export function reachGuard(fn, R, nodesAt) {
   const g = (u) => {
     const p = fn(u);
     if (p.support === 'none' || legsReach(R, p, nodesAt)) return p;
@@ -336,19 +340,83 @@ export function moveClip(move, ctx) {
   // (a PLANT splits the feet in place: no travel with it, the body still)
   const plant = !move.air && !travel && move.plant > 0 ? { m: move.plant, window: [contact[0], contact[1]], ...(move.plantOn ? { on: true } : {}) } : null;
   const fn0 = move.air ? (u) => airBody(arm(u), u, from) : plant ? withPlant(arm, plant, ctx) : travel && ctx.footwork && travel.kind !== 'dash' ? withFootwork(arm, travel, ctx) : arm;
-  const fn = isArt(ctx.style) ? reachGuard(fn0, R, rigNodesAt) : fn0;
+  const fn1 = isArt(ctx.style) ? reachGuard(fn0, R, rigNodesAt) : fn0;
+  // (an art's free arm carried by the body's turn, counterArm: never the verb's own off hand, a two-handed grip's)
+  const ownOff = keys0.some((k) => JSON.stringify([k.shL, k.elbowL]) !== JSON.stringify([keys0[0].shL, keys0[0].elbowL]));
+  const fn = isArt(ctx.style) && body && !ownOff ? counterArm(fn1, { seconds: move.dur > 0 ? move.dur : COUNTER_ARM.seconds, floor: SWING_STYLES[ctx.style].offElbow ?? 0 }) : fn1;
   fn.keys = 24;
   fn.move = { family: 'swing', word, hand: 'R', class: cls, strike: from, window: [from, contact[1]], ...(travel ? { travel } : {}), ...(plant ? { plant } : {}), ...(move.air ? { air: true } : {}) };
   return fn;
 }
 
+/**
+ * THE FREE ARM CARRIED BY THE TURN (an art's one-handed move, moveClip): the off arm is not placed key by key but swung by
+ * the body's rotation, as a fighter's is. Its TARGET at each moment is read off how far the trunk has turned from its
+ * stance (`facing` off the clip's first key): coiled away from the target, the arm reaches forward and across (`forward`,
+ * `across` degrees a degree of coil); turned through it, the arm is pulled back and out, the elbow driven back to the hip
+ * (`back`, `open`, `bend`), the pull that starts the unwinding. It reads the turn `lead` of the move AHEAD (the pull begins
+ * the rotation, never follows it), and the arm is a MASS on it: a damped spring (`omega` rad/s, `zeta`) carries it toward
+ * the target over the move's own seconds, so it trails, overshoots a little on the pull and settles, never snapping from
+ * key to key. Over its last stretch (`settle`) it is eased onto the stance again, so every move ends where it began and a
+ * string chains. It is kept in its RANGE (`range`: never raised past the shoulder line, never drawn back or across past
+ * where a shoulder goes, the elbow between the art's `floor` (offElbow) and a fold no counterweight needs), each bound
+ * reached softly (softRange), so an overshoot eases against it, never stops dead or folds the arm over the face.
+ *
+ *   counterArm(fn, { seconds, floor }) → the clip with its free arm carried; COUNTER_ARM its numbers
+ */
+export const COUNTER_ARM = Object.freeze({ forward: 1.9, across: 0.3, back: 0.95, open: 0.45, bend: 0.68, lead: 0.08, omega: 24, zeta: 0.5, settle: Object.freeze([0.8, 1]), samples: 120, seconds: 0.6,
+  // (its RANGE, degrees: the arm flung forward never past the shoulder line (a counterweight held out, not raised across
+  // the face), drawn back no further than the hand stays by the ribs (past about 48 degrees back the upper arm lifts the
+  // hand over the shoulder behind), across the chest a little, the elbow between the art's floor and a fold no
+  // counterweight needs; reached softly, each bound eased into over its last `knee` degrees)
+  range: Object.freeze({ pitch: Object.freeze([-45, 70]), yaw: Object.freeze([-20, 35]), elbow: Object.freeze([0, 110]), knee: 12 }) });
+/** a value eased into its range: unchanged inside it by `knee`, then bent over toward the bound, never past it */
+export function softRange(v, lo, hi, knee) {
+  const top = hi - knee, bot = lo + knee;
+  if (v > top) return top + knee * (1 - Math.exp(-(v - top) / knee));
+  if (v < bot) return bot - knee * (1 - Math.exp(-(bot - v) / knee));
+  return v;
+}
+export function counterArm(fn, { seconds = COUNTER_ARM.seconds, floor = 0 } = {}) {
+  const C = COUNTER_ARM, k0 = fn(0), f0 = k0.facing ?? 0, base = [k0.shL?.pitch ?? 0, k0.shL?.yaw ?? 0, k0.elbowL ?? 0];
+  // (the arm's target off the trunk's turn: d < 0 coiled away, d > 0 turned through)
+  const target = (u) => {
+    const d = (fn(Math.min(1, u + C.lead)).facing ?? f0) - f0;
+    return d < 0 ? [base[0] - C.forward * d, base[1] + C.across * d, Math.max(floor, base[2])]
+      : [base[0] - C.back * d, base[1] + C.open * d, Math.max(floor, base[2] + C.bend * d)];
+  };
+  // (the spring, integrated over the move's seconds at its samples: deterministic, no clock)
+  const N = C.samples, dt = seconds / N, x = [...base], v = [0, 0, 0], track = [x.map((a) => a)];
+  for (let i = 1; i <= N; i++) {
+    const T = target(i / N);
+    for (let a = 0; a < 3; a++) { v[a] += (C.omega * C.omega * (T[a] - x[a]) - 2 * C.zeta * C.omega * v[a]) * dt; x[a] += v[a] * dt; }
+    track.push([...x]);
+  }
+  const r2 = (n) => Math.round(n * 100) / 100, sm = (a, b, u) => { const t = Math.max(0, Math.min(1, (u - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const out = (u) => {
+    const p = fn(u), q = Math.max(0, Math.min(1, u)) * N, i = Math.min(N - 1, Math.floor(q)), t = q - i, A = track[i], B = track[i + 1];
+    const w = sm(C.settle[0], C.settle[1], u), arm = A.map((a, j) => (a + (B[j] - a) * t) * (1 - w) + base[j] * w);
+    // (kept in its range: the stance's own pose is inside it, so the move still begins and ends there; the elbow's floor
+    // the art's own, held hard, its fold eased)
+    const G = C.range, lo = Math.max(floor, G.elbow[0]);
+    return { ...p, shL: { ...(p.shL ?? {}), pitch: r2(softRange(arm[0], G.pitch[0], G.pitch[1], G.knee)), yaw: r2(softRange(arm[1], G.yaw[0], G.yaw[1], G.knee)) }, elbowL: r2(Math.max(lo, softRange(arm[2], -Infinity, G.elbow[1], G.knee))) };
+  };
+  return Object.assign(out, fn);
+}
+
 /** THE FIGHTING STANCE (`mv_ready`): the stance a moveset's moves start and end in (the hero's own cut's ready key, the
- * whole body over it), held: the hero's idle in combat, so standing and striking share their feet. */
+ * whole body over it), the hero's idle in combat, so standing and striking share their feet. It BREATHES (READY_BREATH):
+ * the stance, a breath drawn in (the chest up, the knees a little straighter), the stance, the weight let down into the
+ * knees; a loop the page plays on its own clock while the hero stands, every key on the stance's feet. */
+export const READY_BREATH = Object.freeze({ arch: 0.04, rise: 0.012, sink: 0.022, keys: 12 });
 export function readyClip(ctx) {
   const { R, cls, base, grip, own, body, layeredClip, rigNodesAt, swingClipKeys } = ctx;
   const keys0 = swingClipKeys(own, cls, { base, grip }), ready = (body ? swingBody(own, cls, keys0, R, rigNodesAt, ctx.style ?? null) : keys0)[0];
-  const play = layeredClip([ready], R), fn = (u) => play(u);
-  fn.keys = 2;
+  const B = READY_BREATH, c = ready.crouch ?? 0, r4 = (v) => Math.round(v * 1e4) / 1e4;
+  const inhale = { ...ready, crouch: r4(Math.max(0, c - B.rise)), spine: { ...(ready.spine ?? {}), arch: r4((ready.spine?.arch ?? 0) + B.arch) } };
+  const settle = { ...ready, crouch: r4(c + B.sink) };
+  const play = layeredClip([ready, inhale, ready, settle], R), fn = (u) => play(u);
+  fn.keys = B.keys;
   return fn;
 }
 
@@ -505,4 +573,23 @@ export function carryClip(gait, arm, layeredClip, R) {
   fn.keys = typeof gait === 'function' ? gait.keys ?? 24 : 24;
   for (const k of ['once', 'move', 'held', 'air', 'stop', 'rest']) if (typeof gait === 'function' && gait[k] !== undefined) fn[k] = gait[k];
   return fn;
+}
+
+// (here, beside the body layer, so a page that carries the swing's source, the contest's, carries none of it)
+/**
+ * A swing AIMED (`aim`: { pitch, sink?, bend? }, a foe's strike zone, foes/zones.js): the same verb thrown at a height,
+ * its striking arm at `pitch` (90 level, less below it) at the blow and through the follow-through, the cock and the
+ * recovery moved half as far, the body sinking `sink` and hinging `bend` more with it, so a short body cuts low at a
+ * tall one's legs and a tall one brings it down. The verb's own shape (its yaw, its roll, its elbow, its twist) is kept;
+ * only how high it goes is moved. Absent, the keys as they were.
+ */
+export function aimSwingKeys(keys, aim) {
+  if (!aim || !Number.isFinite(aim.pitch)) return keys;
+  const n = keys.length, strike = keys[n - 3], d = aim.pitch - (strike?.shR?.pitch ?? 90);
+  const w = (i) => (i === n - 3 || i === n - 2 ? 1 : i === n - 4 || i === n - 1 ? 0.5 : 0);
+  return keys.map((k, i) => {
+    const f = w(i);
+    if (!f) return k;
+    return { ...k, ...(k.shR ? { shR: { ...k.shR, pitch: k.shR.pitch + d * f } } : {}), crouch: Math.min(0.45, (k.crouch ?? 0) + (aim.sink ?? 0) * f), hinge: (k.hinge ?? 0) + (aim.bend ?? 0) * f };
+  });
 }

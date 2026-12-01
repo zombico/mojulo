@@ -38,11 +38,14 @@
  * author's (gameworld/segments.js, a `level:<id>/<segment>` req), and its play layer level design's (level/play-brief.js,
  * the worked example docs/examples/the-old-keep/); the readout's `worldmap` step says so.
  *
- *   worldMapLevel({ n, landscape?, roles? }) → { level, zoned } the map's level recipe (`glyphs` a planned map, its sketch's
+ *   worldMapLevel({ n, landscape?, roles?, town?, names?, climax?, opening? }) → { level, zoned } the map's level recipe (`glyphs` a planned map, its sketch's
  *                                             scenario, its blocks approved as laid; its beats' foes the casting call's
  *                                             roles, which stand them: foe-casting.js) for n levels'
  *                                             worth of world: the opening (one block), the first zone (two) and
  *                                             n − 1 zones more; `zoned` its pages of several blocks
+ *                                             (a REGION of a chain, gameworld/artesia.js: `names` its blocks' names by
+ *                                             their place on the walk, `climax` the foes its climax stands (its dragon),
+ *                                             `opening: false` come into with nothing taught; each absent, as before)
  *   wildsLevel({ landscape?, at? })           → a PARTY RPG's wilds (compose.js, a turn-based round's second ring):
  *                                             the same blocks, a stretch of them walked out from the town, a block a
  *                                             page (zoned), each laid by its template; a pack on each block's way past the first
@@ -64,6 +67,10 @@ export const WORLD_MAP = Object.freeze({ size: 5, tile: 24, opening: 1, first: 3
   // (a shortcut's band: how many hold a side way, against a block's own fight of three)
   shortcut: Object.freeze({ grunt: 5, elite: 2 }),
   fills: Object.freeze({ road: 'loop', ruins: 'crossroads', town: 'crossroads', zones: Object.freeze(['loop', 'round', 'spur']), goal: 'loop' }) });
+/** THE PLAINS (`plains`, a region's open country, gameworld/artesia.js): open blocks between the first zone and the town,
+ * a road straight across each (`fill`), and a band camped beside it, off the road, to fight or to ride past (`band`);
+ * each RIDDEN (`ride`: the world's horses on its pages, gameworld/levels.js). */
+export const PLAINS = Object.freeze({ most: 3, fill: 'through', names: Object.freeze(['the {land} plains', 'the long fields', 'the open downs']), band: Object.freeze({ grunt: 3, harrier: 1 }) });
 // (the blocks' names, by their place on the walk: the first zone's three, the zones between, the goal's)
 const MIDDLE_NAMES = ['the river town', 'the high pass', 'the old outpost', 'the marsh crossing', 'the watchtower'];
 /** EACH PLACE ITS OWN LIGHT, DERIVED: the world's palette is home's (the village and its road, unmoved), and every
@@ -137,6 +144,38 @@ function terraces(G, steps) {
   return Object.fromEntries(Object.entries(P.segments).map(([S, v]) => [S, Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => z[(v.at[0] + r) * G.cols + v.at[1] + c]).join(' '))]));
 }
 
+/**
+ * AN APPROACH (a game's first page before its first region, gameworld/artesia.js): ONE BLOCK, a lone block of the plan
+ * (level/plan.js), its road straight across it from the map's west edge, where the hero arrives, to its east, the way on.
+ * The controls first, explained with the hero in hand: getting down (`ridden`: she arrives on her horse, the `dismount`
+ * lesson first), then moving, looking, the jump and the sprint (the guide's lessons). Then THE AMBUSH up the road, short
+ * of the way on (out of sight of the start, so the lessons have their room): one foe and the blow, then two more with the
+ * lock-on and the dodge (`after` the first), the way on held until both are won. Then the road on (`on`: what the way
+ * on is said to be, a story's follow).
+ *
+ *   approachLevel({ name, town?, ridden?, foe?, on? }) → { level, ambush: <beat id>, tile }   the level recipe, the
+ *                                             ambush's beat id (a story's place: levels.js stageSpots) and its tile
+ */
+export const APPROACH = Object.freeze({ ambush: 'ambush', rest: 'ambush-rest', road: 'road-on' });
+export function approachLevel({ name = 'the road', town = null, ridden = false, foe = 'grunt', on = null } = {}) {
+  const size = WORLD_MAP.size, m = MID(size), S = 'A';
+  const plan = { size, rows: [S], route: [S], key: { [S]: { name, fill: 'through', ...(town ? { town } : {}), ...(ridden ? { ride: 'up' } : {}) } } };
+  const L = PLACE_LIGHT[name];
+  if (L) plan.key[S] = { ...plan.key[S], palette: { shift: { ...L.shift } } };
+  const P = readPlan(plan), out = gateTile(size, P.sides[S].out);
+  // (the ambush a tile short of the way on: the road's far half, beyond a foe's sight of where she arrives)
+  const tile = [m, size - 2], cap = name[0].toUpperCase() + name.slice(1);
+  const beats = [
+    { id: 'controls', at: S, kind: 'arrival', say: cap, teach: [...(ridden ? ['dismount'] : []), 'move', 'look', 'jump', 'sprint'], pace: 'calm' },
+    { id: APPROACH.ambush, at: S, tile, kind: 'fight', say: `An ambush on ${name}`, foes: { [foe]: 1 }, teach: 'strike', pace: 'tension' },
+    { id: APPROACH.rest, at: S, tile, kind: 'fight', say: `More come on ${name}`, foes: { [foe]: 2 }, teach: ['lock', 'dodge'], pace: 'peak', opens: true, after: APPROACH.ambush },
+    { id: APPROACH.road, at: S, tile: out, kind: 'traverse', say: on ?? `On along ${name}`, pace: 'calm' },
+  ];
+  const heights = terraces(readGrid({ tile: WORLD_MAP.tile, plan }, 'glyphs'), { [S]: 0 });
+  const sketch = { scenario: { beats }, cliffs: true, segments: { [S]: { status: 'approved', height: heights[S] } } };
+  return { level: { name: cap, glyphs: { tile: WORLD_MAP.tile, plan, sketch, zoned: [], far: true, shrubs: { count: WORLD_MAP.shrubs } } }, ambush: APPROACH.ambush, tile };
+}
+
 /** A PARTY RPG'S WILDS: the blocks walked out from the town, in turn; the second of a round's wilds on is its own
  * stretch (`at`), the same blocks under other names, so no two stretches read alike. A row a block. */
 export const WILDS = Object.freeze([
@@ -158,15 +197,20 @@ export function wildsLevel({ landscape = 'meadow', at = 0 } = {}) {
 }
 
 /** The world map's level for n levels' worth of world (1 to 6): its plan, its blocks' rows, its scenario. */
-export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', 'harrier', 'elite', 'boss'] } = {}) {
-  const k = WORLD_MAP.first + Math.max(0, Math.min(6, n) - 1), size = WORLD_MAP.size, letters = LETTERS.slice(0, k).split('');
-  const [A, B, C] = letters, last = letters[k - 1], middles = letters.slice(WORLD_MAP.first, -1), F = WORLD_MAP.fills;
+export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', 'harrier', 'elite', 'boss'], town = null, names = null, climax = null, opening = true, plains = 0 } = {}) {
+  // (`plains`: open blocks laid between the first zone and the town, PLAINS: none unless asked)
+  const p = Math.max(0, Math.min(PLAINS.most, plains | 0)), k = WORLD_MAP.first + Math.max(0, Math.min(6, n) - 1) + (n > 1 ? p : 0), size = WORLD_MAP.size, letters = LETTERS.slice(0, k).split('');
+  const [A, B, C] = letters, last = letters[k - 1], middles0 = letters.slice(WORLD_MAP.first, -1), F = WORLD_MAP.fills;
+  const flats = middles0.slice(0, middles0.length > p ? p : 0), middles = middles0.slice(flats.length);
   const has = (r) => roles.includes(r), grunt = has('grunt') ? 'grunt' : roles[0], harrier = has('harrier') ? 'harrier' : grunt;
   const elite = has('elite') ? 'elite' : grunt, boss = has('boss') ? 'boss' : elite;
   // (each block its name and its template of the trail library: the opening the plain way through, its street)
   const key = { [A]: { name: 'the village' }, [B]: { name: `the ${landscape} road`, fill: F.road }, [C]: { name: 'the old ruins', fill: F.ruins } };
   middles.forEach((S, i) => { key[S] = { name: MIDDLE_NAMES[i % MIDDLE_NAMES.length], fill: i === 0 ? F.town : F.zones[(i - 1) % F.zones.length] }; });
+  flats.forEach((S, i) => { key[S] = { name: PLAINS.names[i % PLAINS.names.length].replace('{land}', landscape), fill: PLAINS.fill, ride: true }; });
   key[last] = { ...(key[last] ?? {}), name: last === C ? 'the old ruins' : 'the castle heights', fill: F.goal, goal: { use: 'keep' } };
+  // (a REGION's own names, `names`: a block's name by its place on the walk, each one given over the map's own)
+  if (names) letters.forEach((S, i) => { if (typeof names[i] === 'string' && names[i]) key[S] = { ...key[S], name: names[i] }; });
   // (each place's light: its row's shift on the world's palette, a region's word)
   for (const S of letters) { const L = PLACE_LIGHT[key[S].name]; if (L) key[S] = { ...key[S], palette: { shift: { ...L.shift } } }; }
   const rows = layout(k), joins = joinsOf(rows, letters);
@@ -180,9 +224,15 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
     return key2;
   };
   // (the village: its street from the map's west edge through its middle, its hall north of it, a house south)
-  if (P.sides[A].out === 'e') { for (let c = 0; c < m; c++) G[A][m][c] = '#'; G[A][m - 1][m] = 'l'; G[A][m + 1][m] = 'h'; segments[A] = { rows: rowsOf(G[A]), key: { l: { use: 'hall' }, h: { use: 'dwelling' } } }; }
+  // (a village a region gives its town's look, `town`, lets beds too: its inn beside the street, a step west of its hall)
+  if (P.sides[A].out === 'e') { for (let c = 0; c < m; c++) G[A][m][c] = '#'; G[A][m - 1][m] = 'l'; G[A][m + 1][m] = 'h'; if (town) G[A][m - 1][m - 1] = 'i'; segments[A] = { rows: rowsOf(G[A]), key: { l: { use: 'hall' }, h: { use: 'dwelling' }, ...(town ? { i: { use: 'tavern' } } : {}) } }; }
   // (the first zone past the ruins is a town: its tavern and a house)
-  if (middles.length) { const S = middles[0], kk = besideWay(S, [['t', 'tavern'], ['h', 'dwelling']]); segments[S] = { rows: rowsOf(G[S]), key: kk }; }
+  // (with its look, `town`, a town of the trades a journey stops for, era/town-trades.js: its inn, its temple, its smithy, a
+  // shop and a house; the folk keep them, gameworld/folk-cast.js)
+  if (middles.length) { const S = middles[0], kk = besideWay(S, town ? [['t', 'tavern'], ['p', 'temple'], ['w', 'workshop'], ['s', 'shop'], ['h', 'dwelling']] : [['t', 'tavern'], ['h', 'dwelling']]); segments[S] = { rows: rowsOf(G[S]), key: kk }; }
+  // (THE SETTLEMENTS' LOOK, `town` (era/village-look.js): the village's block and the town's a region that says it, their
+  // land laid level, their buildings in a palette of their own and dressed, their ground cleared; absent, as laid)
+  if (town) for (const S of Object.keys(segments)) key[S] = { ...key[S], town };
   // THE SCENARIO, beat by beat on the blocks' own tiles (map-sketch.js): the first zone's teaching order, then each
   // zone's fight and its breath, the climb and the climax
   const inOf = (S) => gateTile(size, P.sides[S].in), outOf = (S) => gateTile(size, P.sides[S].out), mid = [m, m];
@@ -191,12 +241,18 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
   const finds = {}, findAt = (S) => (finds[S] ??= landBeside(G[S], [], P.sides[S].out ? outOf(S) : null));
   const beats = [
     // THE OPENING (its own page): the controls with the hero in hand, then the enemy trail, each fight on the way and
-    // the way out held until both are won
-    { id: 'controls', at: A, kind: 'arrival', say: `Find your feet in ${key[A].name}`, teach: ['move', 'look', 'jump', 'sprint'], pace: 'calm' },
-    // (the lone foe is posted at the far end of the way, out of its sight of the start: the controls have their room,
-    // and it comes down the trail once the hero heads up it; the pair come from the same way out when it falls)
-    { id: 'lone', at: A, tile: outOf(A), kind: 'fight', say: `A lone foe comes down the way through ${key[A].name}`, foes: { [grunt]: 1 }, teach: 'strike', pace: 'tension' },
-    { id: 'pair', at: A, tile: outOf(A), kind: 'fight', say: `Two more come from the way out of ${key[A].name}`, foes: { [grunt]: 2 }, teach: ['lock', 'dodge'], pace: 'peak', opens: true, after: 'lone' },
+    // the way out held until both are won. A region past the first (`opening: false`) is come into, nothing taught: a
+    // breath, then a pair on its way out
+    ...(opening ? [
+      { id: 'controls', at: A, kind: 'arrival', say: `Find your feet in ${key[A].name}`, teach: ['move', 'look', 'jump', 'sprint'], pace: 'calm' },
+      // (the lone foe is posted at the far end of the way, out of its sight of the start: the controls have their room,
+      // and it comes down the trail once the hero heads up it; the pair come from the same way out when it falls)
+      { id: 'lone', at: A, tile: outOf(A), kind: 'fight', say: `A lone foe comes down the way through ${key[A].name}`, foes: { [grunt]: 1 }, teach: 'strike', pace: 'tension' },
+      { id: 'pair', at: A, tile: outOf(A), kind: 'fight', say: `Two more come from the way out of ${key[A].name}`, foes: { [grunt]: 2 }, teach: ['lock', 'dodge'], pace: 'peak', opens: true, after: 'lone' },
+    ] : [
+      { id: 'arrival', at: A, kind: 'arrival', say: `Into ${key[A].name}`, pace: 'calm' },
+      { id: 'pair', at: A, tile: outOf(A), kind: 'fight', say: `Foes on the way out of ${key[A].name}`, foes: { [grunt]: 2 }, pace: 'peak', opens: true },
+    ]),
     // THE FIRST ZONE: what the opening taught, tested
     { id: 'road', at: B, tile: inOf(B), kind: 'traverse', say: `Run ${key[B].name}`, pace: 'calm' },
     { id: 'pack', at: B, tile: heart(B), kind: 'fight', say: `Foes hold ${key[B].name}`, foes: harrier === grunt ? { [grunt]: 3 } : { [grunt]: 2, [harrier]: 1 }, pace: 'peak' },
@@ -204,17 +260,22 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
   ];
   if (last === C) beats.push(
     { id: 'climb', at: C, tile: inOf(C), kind: 'climb', say: `Climb to ${key[C].name}`, pace: 'tension' },
-    { id: 'gate-fight', at: C, tile: mid, kind: 'climax', say: `What holds ${key[C].name} waits at its heart`, foes: { [boss]: 1 }, pace: 'peak' });
+    { id: 'gate-fight', at: C, tile: mid, kind: 'climax', say: `What holds ${key[C].name} waits at its heart`, foes: climax ?? { [boss]: 1 }, pace: 'peak' });
   else {
     beats.push({ id: 'gate-fight', at: C, tile: heart(C), kind: 'fight', say: `The first zone's captain holds ${key[C].name}`, foes: { [elite]: 1 }, pace: 'peak', opens: true },
       ...(findAt(C) ? [{ id: 'ruins-find', at: C, tile: findAt(C), kind: 'find', say: `The captain's spoils in ${key[C].name}: a healing draught`, item: 'healing draught', pace: 'rest' }] : []));
+    // (THE PLAINS: open land a road runs straight across, ridden; a band beside the road, off it, fought or ridden past:
+    // it holds no way shut)
+    for (const S of flats) beats.push(
+      { id: `${S.toLowerCase()}-ride`, at: S, tile: inOf(S), kind: 'traverse', say: `Across ${key[S].name}`, pace: 'calm' },
+      ...(landBeside(G[S], [], mid) ? [{ id: `${S.toLowerCase()}-band`, at: S, tile: landBeside(G[S], [], mid), kind: 'fight', say: `A band camps beside the road across ${key[S].name}`, foes: { [grunt]: PLAINS.band.grunt, [harrier]: PLAINS.band.harrier }, pace: 'tension' }] : []));
     for (const S of middles) beats.push(
       { id: `${S.toLowerCase()}-vista`, at: S, tile: inOf(S), kind: 'vista', say: `${key[S].name[0].toUpperCase()}${key[S].name.slice(1)} below`, pace: 'calm' },
       { id: `${S.toLowerCase()}-fight`, at: S, tile: heart(S), kind: 'fight', say: `Foes hold ${key[S].name}`, foes: { [grunt]: 2, [elite]: 1 }, pace: 'peak', opens: true },
       ...(findAt(S) ? [{ id: `${S.toLowerCase()}-find`, at: S, tile: findAt(S), kind: 'find', say: `The foes' spoils in ${key[S].name}: a healing draught`, item: 'healing draught', pace: 'rest' }] : []));
     beats.push(
       { id: 'climb', at: last, tile: inOf(last), kind: 'climb', say: `Climb to ${key[last].name}`, pace: 'tension' },
-      { id: 'climax', at: last, tile: mid, kind: 'climax', say: `What holds ${key[last].name} waits before its keep`, foes: { [boss]: 1 }, pace: 'peak' });
+      { id: 'climax', at: last, tile: mid, kind: 'climax', say: `What holds ${key[last].name} waits before its keep`, foes: climax ?? { [boss]: 1 }, pace: 'peak' });
   }
   // A SHORTCUT COSTS MORE: each side way's band at its gate in the later block, after that block's first beat (so the
   // walk's own beats keep their order and their pace), off the walk's way

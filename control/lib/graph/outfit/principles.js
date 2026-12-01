@@ -47,7 +47,15 @@
 // the tiered body's, its cloth runs from the neckline over the shoulder into the sleeve's head or to an armhole on the
 // shoulder point; elsewhere the cut's rings are as in version 1.
 
-export const OUTFIT_LAWS_VERSION = 2;
+// Version 3 (1130) TAKES THE WAIST IN under cloth hung from it, in the cut (expand.js): a skirt, a coat's skirt and a drape
+// panel start at the waist on what they are worn over (body-garment.js `waistEase`) and widen to their ease as the hips
+// do, where version 2 stood each off by its whole ease at the waistband, so a long coat over a skirt and the panels over
+// both stepped out there as a shelf. And a hero's designed pieces (polygonizer/outfit-plan.js) are sized by the figure's
+// own scale, its cast's and its stature's, where version 2 drew them at the canonical size on every hero (a hero's plan
+// has no creature neck to read its size off); and a pair of wings is rooted on the trunk's own back at the shoulder
+// blades, where version 2 set it at canonical offsets that left a small or narrow trunk's wings beside it. Everything else
+// is version 2's.
+export const OUTFIT_LAWS_VERSION = 3;
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

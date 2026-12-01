@@ -69,7 +69,30 @@ import { standPose, showcaseStand, poseLayered, rigidParts, GESTURE_CLIP, heroCl
 import { locomotionClips } from '@/lib/graph/polygonizer/hero-motion';
 import { validateRig, bindLayered, packLayeredRig, rigNodesAt, boneFrames, layeredClip, plantedFoot } from '@/lib/graph/polygonizer/station-loft-rig';
 import { isSwing, SWING_HAND, swingClassOfKeys, swingPhases, swingTiming, swingClass, HELD_SWINGS, MOVE_SWINGS, HELD_STRIKE, swingClipKeys, fitSwing } from '@/lib/graph/polygonizer/hero-swing';
-import { swingBody, moveClip, readyClip, strikeMoveClip, strikeReadyClip, aimClip, carryArm, carryClip, SWING_BODY, artTiming } from '@/lib/graph/polygonizer/hero-swing-body';
+import { footStrikeKeys } from '@/lib/graph/polygonizer/hero-foot-strike';
+import { swingBody, aimSwingKeys, reachGuard, moveClip, readyClip, strikeMoveClip, strikeReadyClip, aimClip, carryArm, carryClip, SWING_BODY, artTiming } from '@/lib/graph/polygonizer/hero-swing-body';
+// A SWING AIMED AT A HEIGHT (a foe's strike zone, foes/zones.js): its strike's arm pitch searched (a bisection, the
+// weapon's tip falling as the pitch falls) until `tipZ` of the keys stands at `aim.height`; at the nearest bound where
+// the height is past what the arm reaches; its own guess where the tip cannot be read
+// (a pitch whose pose the rig cannot stand, a planted foot out of the leg's reach on a tall body, is past what it reaches:
+// the bounds drawn in to the last it can, a middle it cannot taken as too far)
+export function aimedKeys(keysAt, aim, tipZ) {
+  const at = (p) => { const ks = keysAt({ ...aim, pitch: p }); let z = null; try { z = tipZ(ks); } catch { z = null; } return { ks, z }; };
+  let lo = 5, hi = 130, L = at(lo), H = at(hi);
+  while (!Number.isFinite(H.z) && hi - lo > 15) { hi -= 15; H = at(hi); }
+  while (!Number.isFinite(L.z) && hi - lo > 15) { lo += 15; L = at(lo); }
+  if (!Number.isFinite(L.z) || !Number.isFinite(H.z) || H.z <= L.z) return keysAt(aim);
+  if (aim.height <= L.z) return L.ks;
+  if (aim.height >= H.z) return H.ks;
+  let best = L;
+  for (let i = 0; i < 9; i++) {
+    const m = (lo + hi) / 2, M = at(m);
+    if (!Number.isFinite(M.z)) { hi = m; continue; }
+    best = M;
+    if (M.z > aim.height) hi = m; else lo = m;
+  }
+  return best.ks;
+}
 const CARRY_GAITS = ['walk', 'jog', 'sprint', 'run', 'strafe'];   // (the gaits a drawn blade is carried through)
 const RUN_GAITS = ['jog', 'sprint', 'run', 'strafe'];   // (the gaits a pilot's empty hand is carried through: its run)
 import { heroStrike } from '@/lib/graph/polygonizer/hero-strike';
@@ -115,6 +138,7 @@ import { heroFaceTracks } from '@/lib/graph/polygonizer/anime-face-tracks';
 import { westernFaceRig, westernKnots } from '@/lib/graph/polygonizer/western-face-rig';
 import { westernPerformanceTrack } from '@/lib/graph/face-acting/western-read';
 import { gearMounts, gearFaces, gearPackParts, gearRestPoint } from '@/lib/graph/polygonizer/hero-gear';
+import { headGirth } from '@/lib/graph/polygonizer/hero-hold';
 import { xrHands } from '@/lib/graph/polygonizer/hero-xr-hands';
 import { attachMounts } from '@/lib/graph/polygonizer/hero-attach';
 import { statueBaseOf } from '@/lib/graph/statue/expand';
@@ -949,10 +973,11 @@ export const WORLD_KINDS = {
         : layeredFaces(shown, m.recipe, { light: figLight, seat, group: rigged || motioned ? 'body' : null, ...(stand ? { dz: restDz, rest: mesh } : {}), ...(smooth ? { normals: smooth } : {}), ...(tint ? { tint } : {}), ...(baked ? { cornerTint: true } : {}), ...(fields ? { fields } : {}), ...(cellTint ? { cellTint } : {}), ...(pagePaint ? { paint: pagePaint } : {}) });
       // HELD GEAR (hero-gear.js): a hero's `gear` is placed on its bones at rest and carried by the stand's frames, baked
       // by the studio light turned into each item's frame, in the body's group (a clip preview hides it with the body;
-      // the pack carries it). Absent ⇒ nothing here, byte-identical.
+      // the pack carries it). Absent ⇒ nothing here, byte-identical. Held gear clears the head as its skin measures it
+      // (hero-hold.js headGirth: a beast's skull and muzzle, not a person's capsule).
       // and the objects it WEARS of its own (hero-attach.js: a workbench recipe or a solid by ref on a bone), carried the
       // same way. Absent both ⇒ nothing here, byte-identical.
-      const gear = rig && (m.hero?.gear || m.hero?.attach) ? [...(m.hero.gear ? gearMounts(m.hero, rig.R) : []), ...attachMounts(m.hero, rig.R)] : null;
+      const gear = rig && (m.hero?.gear || m.hero?.attach) ? [...(m.hero.gear ? gearMounts(m.hero, rig.R, { head: headGirth(mesh, m.recipe, rig.R) }) : []), ...attachMounts(m.hero, rig.R)] : null;
       const gearShown = gear?.length ? gearFaces(gear, { frames: stand ? boneFrames(rig.R, rig.R.joints, rigNodesAt(rig.R, stand).nodes) : null, light: figLight, dz: restDz, group: 'body' }) : null;
       if (gearShown) faces.push(...gearShown);
       // A STATUE's BASE (statue/base.js): a hero carrying a statue build stands on its base, built under the posed
@@ -1043,10 +1068,23 @@ export const WORLD_KINDS = {
           const own = isSwing(m.hero.gesture) && SWING_HAND[m.hero.gesture] === 'right' ? m.hero.gesture : 'chop';
           const swings = {};
           for (const [dir, verb] of Object.entries(HELD_SWINGS)) {
-            // (an action game's hero, `swings.body`: the swing carried by the whole body, hero-swing.js swingBody)
-            const word = verb ?? own, keys0 = swingClipKeys(word, cls, { base, grip }), keys = ctx.swings.body ? swingBody(word, cls, keys0, R, rigNodesAt) : keys0, T = ctx.swing ? swingTiming(cls, ctx.swing) : null;
+            // (an action game's hero, `swings.body`: the swing carried by the whole body, hero-swing.js swingBody; a foe's
+            // attack card names the style its body throws it in, `swings.style`, foes/attacks.js)
+            // (a foe's strike zone, foes/zones.js: each direction its own verb, `swings.words`, aimed at its zone, `swings.aim`)
+            const word = ctx.swings.words?.[dir] ?? ctx.swings.word ?? verb ?? own, T = ctx.swing ? swingTiming(cls, ctx.swing) : null;
+            const keysAt = (aim) => { const k0 = aimSwingKeys(swingClipKeys(word, cls, { base, grip }), aim); return ctx.swings.body ? swingBody(word, cls, k0, R, rigNodesAt, ctx.swings.style ?? null) : k0; };
+            // (a foe's swing AIMED AT A HEIGHT, `swings.aim.height`, its strike zone's middle, foes/zones.js: the arm's
+            // pitch at the blow searched on the rig until the weapon's tip, posed at the strike key, stands there; its
+            // aim's pitch the first guess; a tip it cannot read, the guess)
+            const A0 = ctx.swings.aim ?? null, tipAt = q ? gearRestPoint(hg, q) : null;
+            const keys = A0 && Number.isFinite(A0.height) && tipAt ? aimedKeys(keysAt, A0, (ks) => {
+              const f = boneFrames(R, R.joints, rigNodesAt(R, ks[ks.length - 3]).nodes)[R.bones.findIndex((b) => b.id === hg.bone)];
+              return f ? f.head[2] + [0, 1, 2].reduce((z, c) => z + f.m[2][c] * (tipAt[c] - f.restHead[c]), 0) + dz : null;
+            }) : keysAt(A0);
             const play = layeredClip(keys, R), fit = fitSwing(T ? T.strike : swingPhases(keys.length).strike, from);
-            const fn = T ? (u) => play(T.warp(fit(u))) : (u) => play(fit(u)); fn.keys = 24;
+            // (a foe's card swing, `swings.word`: its legs held to reach their planted feet at every moment, the body sunk as
+            // little as lets them, hero-swing-body.js reachGuard: a kin's short legs under a whole-body swing)
+            const fn0 = T ? (u) => play(T.warp(fit(u))) : (u) => play(fit(u)), fn = ctx.swings.word ? reachGuard(fn0, R, rigNodesAt) : fn0; fn.keys = 24;
             fn.move = { family: 'swing', word, hand: 'R', class: cls, strike: from, window: [from, ctx.swings.contact[1]], ...(T ? { flavor: ctx.swing } : {}), ...(tip ? { tip: { bone: hg.bone, at: [tip[0], tip[1], tip[2] + dz].map((v) => Math.round(v * 1e4) / 1e4) } } : {}) };
             swings[`swing_${dir}`] = fn;
           }
@@ -1075,6 +1113,16 @@ export const WORLD_KINDS = {
             if (arm) { carried = true; for (const g of CARRY_GAITS) if (clipsIn[g]) clipsIn = { ...clipsIn, [g]: carryClip(clipsIn[g], arm, layeredClip, R) }; }
           }
           held = { item: hg.item, class: cls, reach: Math.round((hg.length + 0.65) * 100) / 100, seconds: HELD_STRIKE[cls].seconds, damage: HELD_STRIKE[cls].damage };
+        }
+        // A FOOT STRIKE fired as a second attack (ctx.swings.fire, a foe's stomp: foes/attacks.js, hero-foot-strike.js
+        // FOOT_STRIKES): its keys as the figure's `fire` clip, one-shot, ready → the leg up → the hoof down, ending down
+        // (the page eases into it as the round leaves and holds its end while it fires). None asked ⇒ as before.
+        if (ctx.swings?.fire && R) {
+          const grip = R.hands ? ['right', 'left'].filter((s) => m.hero.gear?.[s]).map((s) => `fingers${s === 'right' ? 'R' : 'L'}`) : [];
+          const base = (m.hero.core ?? 'structured') === 'structured' ? STRUCTURED_SWING_BASE : null;
+          const play = layeredClip(footStrikeKeys(ctx.swings.fire, { base, grip }), R), fn = (u) => play((2 / 3) * Math.max(0, Math.min(1, u)));
+          fn.keys = 12; fn.once = true; fn.move = { family: 'foot', word: ctx.swings.fire };
+          clipsIn = { ...clipsIn, fire: fn };
         }
         // THE PILOT'S RUN (ctx.pilot: a hero a player pilots, in any game): its run plays the engagement run's body, the
         // right arm carried low at its side as a drawn blade's is (carryArm: the hand's place alone, or with what it holds) and the other arm

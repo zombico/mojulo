@@ -20,7 +20,7 @@
  * apart is cut. `snap` (smooth ↔ snappy: the clips' key timing) is not built; it needs the clip sampling.
  */
 import { WALK_MINT, SPRINT_MINT } from '../polygonizer/figure-posing.js';
-import { validateHeroMotion } from '../polygonizer/hero-motion.js';
+import { validateHeroMotion, GAIT_LENGTHS } from '../polygonizer/hero-motion.js';
 import { GAITS as MOTION_GAITS, HERO_WALK } from '../polygonizer/hero-gaits.js';   // (the gaits alone: the motion library loads after)
 
 /** The scales people say about a walk, each −1 … +1. */
@@ -176,8 +176,10 @@ function standFor(a) {
  * creator has said how it feels; `unread` the words the lexicon does not know (they go to the brief, never an error);
  * `errors` what the hero door would refuse of `motion` (none, by construction). `reasons` says what each word decided.
  */
-export function resolveMotion(M) {
-  const m = readMotion(M ?? {}), reasons = [], unread = [], read = [];
+export function resolveMotion(M, { scale = 1 } = {}) {
+  // (`scale`: the figure's size against its cast's, its stature (the looks' `tune.stature`): the lengths the vibe sets,
+  // GAIT_BASE's for a full-size figure, are taken at it, as the hero door takes the tables' (hero-motion.js GAIT_LENGTHS))
+  const m = readMotion(M ?? {}), reasons = [], unread = [], read = [], k = Number.isFinite(scale) && scale > 0 ? scale : 1;
   const sum = Object.fromEntries(Object.keys(AXES).map((k) => [k, 0]));
   for (const w of m.vibe ?? []) {
     if (!VIBES[w]) { unread.push(w); continue; }
@@ -197,7 +199,7 @@ export function resolveMotion(M) {
       const delta = Object.keys(AXES).reduce((s, k) => s + axes[k] * (AXIS_SPANS[k][g][dial] ?? 0), 0);
       if (!delta) continue;
       const v = r4(clamp(GAIT_BASE[g][dial] + delta, dial === 'seconds' ? SECONDS[g] : RANGE[dial]));
-      if (v !== r4(GAIT_BASE[g][dial])) own[dial] = v;
+      if (v !== r4(GAIT_BASE[g][dial])) own[dial] = k !== 1 && GAIT_LENGTHS.includes(dial) ? r4(v * k) : v;
     }
     if (Object.keys(own).length) motion[g] = own;
   }

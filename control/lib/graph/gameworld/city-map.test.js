@@ -2,8 +2,9 @@
 // stands on it as markers with icons; what it shows is the interface's to say (`ui.map`), checked; its page parses.
 import { execFileSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
-import { cityMap, readMapUi, CITY_MAP } from './city-map.js';
-import { mapScript, mapSpec } from '../scene/channels/map-channel.js';
+import { cityMap, readMapUi, CITY_MAP, planMap } from './city-map.js';
+import { worldMapLevel } from './world-map.js';
+import { mapScript, mapSpec, mapPage } from '../scene/channels/map-channel.js';
 import { manaUi } from '../../mana-ui/kernel.js';
 import { readUi } from '../playscape/ui/interface-look.js';
 
@@ -103,5 +104,104 @@ describe('mana-ui once a page, and legends that say their keys', () => {
     const html = rt.view();
     for (const k of ['>V<', '>+<', '>M<', 'View', 'Zoom']) expect(html).toContain(k);
     for (const k of ['TABNEXT', 'ACCEPT', 'BACK<']) expect(html).not.toContain(k);
+  });
+});
+
+// A PLANNED MAP's map (planMap, a world map's: gameworld/world-map.js): the whole plan on a square, north up; its blocks
+// the land (a ridden one open country), its ways roads, its places buildings; each block named, a town a house and the
+// walk's goal a star; the names written on the opened map, the foes awake on the corner, its corner the page's one radar
+describe('a planned map\'s map', () => {
+  const { level: L } = worldMapLevel({ n: 3, plains: 1, town: 'storybook', names: ['the village', 'the road', 'the ruins', 'the plains', 'the town', 'the keep'] });
+  const level = { grid: { tile: L.glyphs.tile, plan: L.glyphs.plan, ...(L.glyphs.segments ? { segments: L.glyphs.segments } : {}) }, sketch: L.glyphs.sketch };
+  it('lays every block, named where it stands, whichever page it is opened on', () => {
+    const M = planMap(level);
+    expect(M.markers.map((m) => m.label).sort()).toEqual(['the keep', 'the plains', 'the road', 'the ruins', 'the town', 'the village']);
+    expect(M.markers.find((m) => m.label === 'the keep').icon).toBe('star');
+    expect(M.markers.find((m) => m.label === 'the village').icon).toBe('home');
+    expect(M.shapes.filter((q) => q.kind === 'park')).toHaveLength(1);
+    expect(M.shapes.filter((q) => q.kind === 'land').length + 1).toBe(Object.keys(L.glyphs.plan.key).length);
+    for (const k of ['road', 'building']) expect(M.shapes.some((q) => q.kind === k)).toBe(true);
+    for (const q of M.shapes) for (const v of [q.x, q.y, q.x + q.w, q.y + q.h]) { expect(v).toBeGreaterThanOrEqual(-1e-6); expect(v).toBeLessThanOrEqual(1 + 1e-6); }
+    expect(M).toMatchObject({ names: true, foes: true, cars: false, corner: CITY_MAP.corner });
+    // (the same map from a page of it: a zone's word changes nothing)
+    expect(planMap({ ...level, zone: ['B', 'C'] })).toEqual(M);
+    expect(planMap(level, false)).toBeNull();
+    expect(planMap({ grid: { rows: ['#'] } })).toBeNull();
+  });
+  it('its page names its places and puts the grammar\'s scope away beside its corner; a city\'s is as it was', () => {
+    const M = planMap(level), html = mapScript({ ...M, theme: null });
+    expect(html).toContain('data-kind=poi]>.mana-caption{display:block}');
+    expect(html).toContain('.moj-hg .mana-place[data-at=bottom-right]{display:none');
+    expect(mapScript({ ...M, corner: false })).not.toContain('.moj-hg .mana-place[data-at=bottom-right]');
+    const city = mapScript(cityMap(PLAN, LEVEL));
+    expect(city).not.toContain('data-kind=poi]>.mana-caption{display:block}');
+    expect(city).not.toContain('.moj-hg .mana-place');
+  });
+});
+
+// THE PLAYER'S PINS on a planned map (map-channel.js, `pins`: its region's id): set at the cursor on the opened map and
+// lifted there, each raised on the bus for the pins mechanic to keep, carried back in as the next page opens, and handed
+// to the compass. Run on a stub page: the map's own code, mana-ui, a world with its pilot, a bus queue
+describe('the player\'s pins', () => {
+  const { level: L } = worldMapLevel({ n: 3, town: 'storybook' });
+  const level = { grid: { tile: L.glyphs.tile, plan: L.glyphs.plan, ...(L.glyphs.segments ? { segments: L.glyphs.segments } : {}) }, sketch: L.glyphs.sketch };
+  async function stub(carried = null) {
+    const { JSDOM } = await import('jsdom');
+    const dom = new JSDOM('<!doctype html><body></body>', { pretendToBeVisual: true, runScripts: 'outside-only' }), w = dom.window;
+    const me = { id: 'hero', team: 'hero', transform: { pos: [30, -60, 0], heading: 0 } };
+    w.__mojCtrl = { world: { pilotId: 'hero', byId: { hero: me }, entities: [me] } };
+    if (carried) w.__mojPinsIn = carried;
+    const M = planMap(level, { pins: 'vale' }), queue = [];
+    Object.assign(w, { __M: M, __ui: manaUi, __spec: mapSpec(M), __q: queue });
+    const page = w.eval(`(function (__inputQueue) { return (${mapPage.toString()})(window.__M, window.__ui, window.__spec, ''); })(window.__q)`);
+    const key = (code) => w.dispatchEvent(new w.KeyboardEvent('keydown', { code }));
+    return { w, page, queue, key, M };
+  }
+  it('set at the cursor on the opened map, raised on the bus, drawn on the map and on the compass; lifted where it stands', async () => {
+    const { w, page, queue, key, M } = await stub();
+    expect(M.pins).toBe('vale');
+    key('KeyM'); expect(page.isOpen()).toBe(true);
+    key('ArrowRight'); key('ArrowRight'); key('KeyP');
+    expect(page.pins()).toHaveLength(1);
+    const [x, y] = page.pins()[0];
+    expect(x).toBeGreaterThan(30); expect(y).toBe(-60);
+    expect(queue.map((e) => e.type)).toEqual([`pin:|vale|${x}|${y}|1`]);
+    expect(w.__mojPins).toEqual([[x, y]]);
+    expect(page.state.map.all.some((m) => m.icon === 'pin' && m.kind === 'item')).toBe(true);
+    // (P again on it lifts it; set there again, it is its second setting)
+    key('KeyP'); expect(page.pins()).toEqual([]);
+    key('KeyP');
+    expect(queue.map((e) => e.type)).toEqual([`pin:|vale|${x}|${y}|1`, `unpin:|vale|${x}|${y}|1`, `pin:|vale|${x}|${y}|2`]);
+    // (closed, the arrows and P are the game's again: looking at nothing, P pins nothing)
+    w.__mojCtrl.world.byId.hero.transform.heading = Math.PI;
+    key('KeyM'); await new Promise((r) => w.setTimeout(r, 200)); key('KeyP'); expect(queue).toHaveLength(3);
+  });
+  it('spotting: the block she looks at named with its distance, never her own; P pins it there, again lifts it; none while the map is open', async () => {
+    const { w, page, queue, key, M } = await stub();
+    const me = w.__mojCtrl.world.byId.hero, far = M.markers.map((m) => ({ label: m.label, at: [m.x * M.side + M.box[0], M.box[1] + (1 - m.y) * M.side] }))
+      .filter((q) => Math.abs(q.at[0] - 30) >= M.block / 2 || Math.abs(q.at[1] + 60) >= M.block / 2);
+    const q = far[0];
+    me.transform.heading = Math.atan2(q.at[1] - me.transform.pos[1], q.at[0] - me.transform.pos[0]);
+    await new Promise((r) => w.setTimeout(r, 200));
+    const seen = page.spotted();
+    expect(seen.say).toBe(`${q.label} · ${Math.round(Math.hypot(q.at[0] - 30, q.at[1] + 60))} m`);
+    expect(page.state.map).toMatchObject({ spotOn: true, spotHint: 'P  pin it' });
+    key('KeyP');
+    expect(queue).toHaveLength(1);
+    expect(page.pins()).toHaveLength(1);
+    await new Promise((r) => w.setTimeout(r, 200));
+    expect(page.state.map.spotHint).toBe('P  lift the pin');
+    key('KeyP'); expect(page.pins()).toEqual([]);
+    // (her own block, looked across, is never spotted)
+    me.transform.heading = 0;
+    const own = M.markers.find((m) => Math.abs(m.x * M.side - 30) < M.block / 2 && Math.abs(M.box[1] + (1 - m.y) * M.side + 60) < M.block / 2);
+    if (own) { await new Promise((r) => w.setTimeout(r, 200)); expect(page.spotted()?.say ?? '').not.toContain(own.label); }
+    key('KeyM'); await new Promise((r) => w.setTimeout(r, 200));
+    expect(page.spotted()).toBeNull();
+  });
+  it('carried back in: a pin whose latest setting outnumbers its latest lifting stands, another region\'s is not this map\'s', async () => {
+    const { page } = await stub(['pin:|vale|10|-20|1', 'unpin:|vale|10|-20|1', 'pin:|vale|10|-20|2', 'pin:|vale|50|-50|1', 'unpin:|vale|50|-50|1', 'pin:|hill|0|0|1']);
+    page.open();
+    expect(page.pins()).toEqual([[10, -20]]);
   });
 });

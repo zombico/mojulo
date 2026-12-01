@@ -51,11 +51,19 @@
  *
  * Pure and deterministic: no dice (a foe's place is its beat's).
  */
+import { vehicleEntity, bossRule, bossMind } from '../boss/stand.js';
+import { DRAGONS, DRAGON_RISE, dragonBoss } from '../boss/dragons.js';
+import { VEHICLES } from '../boss/vehicles.js';
 import { FOE_CLASSES, foeClass } from '../foes/index.js';
 import { MOVES } from '../foes/vocab.js';
 import { SIGHTS } from '../mind/vocab.js';
 import { resolveFoe } from '../foes/resolve.js';
 import { foeFigure, fieldFigure, modelFigure, libraryFigure, facing } from './stage-figures.js';
+import { LIBRARY_STATES } from '../playscape/player.js';
+import { gaitRouted, foeGaitOf } from './foe-families.js';
+import { STRIKE_ZONES, zoneOf, zoneAim, zoneBand } from '../foes/zones.js';
+import { isThrow } from '../foes/attacks.js';
+import { HERO } from '../foes/vocab.js';
 import { dressOrders } from '../foes/dress.js';
 import { isModelSkin } from '../foes/model.js';
 import { LEVEL_GOAL, PERSON } from './quick.js';
@@ -64,24 +72,34 @@ import { taskFoeIds } from './fights.js';
 import { streetFoeIds } from './brawl-cast.js';
 import { factionFoeIds } from './factions.js';
 import { lawFoeIds } from './law.js';
-import { HERO } from '../foes/vocab.js';
 import { FEELS, FPS } from './feel/cards.js';
 import { feelCard } from './feel/lower.js';
 import { readVanish, vanishOf } from './vanish.js';
 import { readStates, stateBirth } from '../foes/states.js';
 import { trailContext } from './juice.js';
 import { resolveTrailColor } from '../scene/juice-style.js';
-import { peopleRoll, peopleSeed, peopleStands } from '../foes/people.js';
+import { peopleRoll, peopleSeed, peopleStands, TAUR_STANDS } from '../foes/people.js';
 import { rollEgocube } from '../egocube/egocube.js';
 import { statureOf } from '../egocube/cast.js';
 import { fieldOf } from './casting.js';
 import { settingOfGame } from './cast-setting.js';
 import { rowFoe } from './hero-rows.js';
+import { FOE_WALKS } from './foe-families.js';
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
-const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'vanish', 'states', 'summons', 'pair', 'becomes'];
-// the entry as the foe resolver takes it (its disposal is the gameworld's: vanish.js; what it calls, the bestiary's)
-const specOf = ({ vanish, states, summons, pair, becomes, ...spec }) => spec;
+const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon'];
+// the entry as the foe resolver takes it (its disposal is the gameworld's: vanish.js; what it calls, the bestiary's; a
+// boss of the boss shelf it stands as, its own)
+const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, walk, ...spec }) => spec;
+/** A foe that stands as a BOSS OF THE BOSS SHELF (`vehicle`: a row of boss/vehicles.js drawn as a beast, the hydra; or
+ * `dragon`: one of boss/dragons.js, its fight on four legs and then risen): the director fights it
+ * (worlds/controllable/boss.js), its figure built by the page (gameworld/beast-boss.js), its own class and skin only what
+ * the cast says it is. */
+export const isDirected = (entry) => typeof entry?.vehicle === 'string' || typeof entry?.dragon === 'string';
+/** A dragon's body as it stands: its hit egg round its four-legged length and its risen height, its collider, the height
+ * its ground is found from over its feet (a step's: it walks over a rise, never up onto a brazier or what burns on it),
+ * the distance it closes to between its moves (inside its idioms' reach). */
+export const DRAGON_BODY = Object.freeze({ radius: 2.2, height: 1.2, standoff: 5, egg: Object.freeze({ a: 2.6, c: 2.4, cz: 2.4 }) });
 /** A summoner's call (worlds/controllable/summon.js): how many of its summons may be up at once, the seconds between
  * calls, the hero's distance that starts them, how far round it they arrive (m) and the transit they arrive by. */
 export const SUMMON = Object.freeze({ count: 3, at: 2, every: 4, radius: 14, ring: 1.8, with: 'smoke' });
@@ -160,7 +178,12 @@ export function readBestiary(F) {
     try { resolveFoe(specOf(e)); } catch (err) { throw new Error(`${at}: ${err.message.replace(/^foe: /, '')}`); }
     const vanish = e.vanish !== undefined ? readVanish(e.vanish, `${at}.vanish`) : undefined;
     const states = e.states !== undefined ? readStates(e.states, `${at}.states`) : undefined;
-    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) };
+    if (e.vehicle !== undefined && !(VEHICLES[e.vehicle] && VEHICLES[e.vehicle].figure)) throw new Error(`${at}.vehicle is a boss of the boss shelf drawn as a beast (${Object.keys(VEHICLES).filter((k) => VEHICLES[k].figure).join(', ')})`);
+    if (e.dragon !== undefined && !DRAGONS[e.dragon]) throw new Error(`${at}.dragon is one of the dragons (${Object.keys(DRAGONS).join(', ')})`);
+    if (e.dragon !== undefined && e.vehicle !== undefined) throw new Error(`${at}: a boss of the shelf is a vehicle or a dragon, not both`);
+    // (how it walks, a person's or a kin's: one of the walk styles, gameworld/foe-families.js FOE_WALKS)
+    if (e.walk !== undefined && !FOE_WALKS[e.walk]) throw new Error(`${at}.walk is how it walks: ${Object.keys(FOE_WALKS).join(', ')}`);
+    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.walk !== undefined ? { walk: e.walk } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) };
   }
   // (what a summoner calls: read once every entry is known)
   for (const [id, e] of Object.entries(F)) {
@@ -228,7 +251,9 @@ export function fieldedIds(G) {
   return Object.keys(bestiaryOf(G)).filter((id) => used.has(id));
 }
 
-export const foeLook = (entry) => { const f = resolveFoe(specOf(entry)); return { ...f.skin, ...(f.strike ? { strike: f.strike } : {}) }; };
+/** The throw a people foe's card asks it be made with (foes/attacks.js isThrow), or null. */
+export const foeThrowOf = (entry) => { try { const w = resolveFoe(specOf(entry)).attack.way; return isThrow(w) ? w : null; } catch { return null; } };
+export const foeLook = (entry) => { const f = resolveFoe(specOf(entry)); return { ...f.skin, ...(f.strike ? { strike: f.strike } : {}), ...(f.strike && f.attack.way ? { way: f.attack.way } : {}), ...(f.attack.also ? { also: { way: f.attack.also.way, timing: f.attack.also.timing } } : {}) }; };
 
 /** A people's roll (foes/people.js): its class's role, its people and facets, in the game's setting, on the entry's own
  * seed. The run makes its sheet from it, and the field rolls the same sheet to draw it. */
@@ -326,7 +351,23 @@ function peopleBody(height, scale) {
 }
 
 // a foe's figure into the part, by its skin (a game's own, a model, a people, a beast), and the body it stands in
+// (a routed rail's foe WALKS AS ITS BODY DOES, foe-families.js: on the library it runs the library's run and walks its
+// walk, its own door gaits (a jog and a walk, solved on its rig) over them where it was made with them; a body of its
+// own clips walks its walk; the page fits each to the body, gaitFit)
+const walkedOn = (F) => {
+  if (F.library) {
+    const L = LIBRARY_STATES[F.library];
+    return { ...F, clips: { ...F.clips, forward: L.forward, strafe: L.strafe, walk: L.walk }, moves: { ...(F.moves ?? {}), forward: 'jog', strafe: 'jog', walk: 'walk' } };
+  }
+  return F.clips?.turn && !F.clips.walk ? { ...F, clips: { ...F.clips, walk: F.clips.turn } } : F;
+};
+
 function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } = {}) {
+  // (and a thrower's THROW, a card's: its `throw` state the throw it was made with, foes/attacks.js; worlds/controllable/mind.js
+  // plays it before its round leaves)
+  const throwWord = isThrow(f.attack.way) ? f.attack.way : null;
+  const gait = gaitRouted(G) ? foeGaitOf(entry) : null, walked0 = (F) => (gait ? walkedOn(F) : F);
+  const walked = (F) => { const W = walked0(F); return throwWord ? { ...W, moves: { ...(W.moves ?? {}), throw: throwWord } } : W; };
   const had = part.figures[id];
   if (figure) {
     // a game's own person, made by its own door: drawn as it is, at a person's height grown by its rank
@@ -335,12 +376,12 @@ function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } 
   }
   if (isModel(entry)) {
     // a MODEL made elsewhere (foes/model.js): worn as a person on the library, stood at its height grown by its rank
-    part.figures[id] = had ?? modelFigure(ref, f.measured.height);
+    part.figures[id] = had ?? walked(gait ? { ...modelFigure(ref, f.measured.height), castLit: true } : modelFigure(ref, f.measured.height));
     return peopleBody(f.measured.height, f.scale);
   }
   if (isDressed(entry)) {
     // a person dressed as a crew's (foes/dress.js), made through the hero door: on the library as any made person is
-    part.figures[id] = had ?? libraryFigure(ref);
+    part.figures[id] = had ?? walked(libraryFigure(ref));
     return peopleBody(f.measured.height, f.scale);
   }
   if (isPeople(entry)) {
@@ -348,11 +389,25 @@ function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } 
     // body, over the library's; a people of the operator's own below the hero door on its creature clips), drawn from
     // the sheet the run made it from
     const sheet = C.sheets[eid] ?? (C.sheets[eid] = rollEgocube(peopleRollOf(G, eid, entry)));
-    part.figures[id] = had ?? fieldFigure(ref, fieldOf({ body: 'person', sheet }));
-    return peopleBody(statureOf({ body: 'person', sheet }) * peopleStands(entry.skin), f.scale);
+    // (a TAUR, its skin's `taur`: its torso stood on that beast's body, the beast's own sketch beside its own (`<ref>-taur`,
+    // the runner's step), walking on its gaits: figures/taur.js, world-scene.js)
+    const taur = entry.skin?.taur ? { taur: foeFigure(`${ref}-taur`, { species: entry.skin.taur, gait: { fly: false } }) } : {};
+    part.figures[id] = had ?? { ...walked(fieldFigure(ref, fieldOf({ body: 'person', sheet }))), ...taur };
+    return peopleBody(statureOf({ body: 'person', sheet }) * peopleStands(entry.skin) * (entry.skin?.taur ? TAUR_STANDS : 1), f.scale);
   }
-  part.figures[id] = had ?? foeFigure(ref, { species: f.body, ...(f.strike ? { strike: f.strike } : {}) });
+  part.figures[id] = had ?? foeFigure(ref, { species: f.body, ...(f.strike ? { strike: f.strike } : {}), ...(f.strike && f.attack.way ? { way: f.attack.way } : {}), ...(f.attack.also ? { also: { way: f.attack.also.way, timing: f.attack.also.timing } } : {}), ...(gait ? { gait } : {}) });
   return beastBody(f.measured, f.scale);
+}
+
+// a held swing's slot and rule thrown at its strike zone (foes/zones.js), for a body `stature` metres tall
+// (its aim: the zone's middle on the hero, in the figure's own frame (its height over the body's scale), which the bake
+// searches the arm's pitch for on the rig, worlds/world-kinds.js aimedKeys; the pitch from the body's proportions its guess)
+function zonedSlot(stature, scale = 1) {
+  const zone = zoneOf(stature), Z = STRIKE_ZONES[zone], A = Z.words ? zoneAim(stature, HERO, zone) : null, band = zoneBand(zone);
+  return {
+    slot: { zone: { id: zone, band }, ...(Z.words ? { words: { ...Z.words } } : {}), ...(A ? { aim: { pitch: Math.round((90 - A.drop) * 10) / 10, height: Math.round(((band[0] + band[1]) / 2 / (scale > 0 ? scale : 1)) * 1000) / 1000, sink: A.sink, bend: A.bend } } : {}), ...(Z.moves.lunge ? { strikeLunge: Z.moves.lunge, ...(Z.moves.stop ? { strikeLungeStop: Z.moves.stop } : {}) } : {}) },
+    rule: Z.moves.combo ? { meleeCombo: true } : {},
+  };
 }
 
 /**
@@ -372,6 +427,34 @@ function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } 
 export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tune = null, ctx = null } = {}) {
   const C = ctx ?? { rim: targetRimOf(G), sheets: {} };
   const f = resolveFoe({ ...specOf(p.entry), ...(p.group ? { group: p.group } : {}) });
+  // A BOSS OF THE BOSS SHELF (`vehicle`, the hydra): stood as the director stands it (boss/stand.js vehicleEntity), under
+  // this foe's own id (so a page won by its foes down counts it), on the foes' team, its health its rank's, its figure the
+  // beast its row is drawn as, built on the page (`beastBoss`, world-scene.js)
+  // A DRAGON (`dragon`): a human boss of the director's, its fight boss/dragons.js's, its body on four legs its primary
+  // form and its rise the risen form's figure swapped onto it (both built on the page, `dragon`, world-scene.js); its
+  // class's rule moving it between its moves but never its class's weapon (its idioms are all it does: a dragon swings
+  // no sword); `more.arena` ({ center, r }) the ground its rise's event burns
+  if (typeof p.entry.dragon === 'string') {
+    const id = p.entry.dragon, fig = p.eid ? `foe-${p.eid}` : p.id, risen = `${fig}-risen`, row = dragonBoss(id), T = tune ?? {};
+    part.figures[fig] = { dragon: { id, form: 'primary' } };
+    part.figures[risen] = { dragon: { id, form: 'risen' } };
+    const { loadout: _lo, meleeCombo: _mc, meleeSeek: _ms, ...moving } = f.entity.rule;
+    const e = {
+      id: p.id, team: T.team ?? 'foes',
+      rule: { ...moving, standoff: DRAGON_BODY.standoff, collideHeight: DRAGON_BODY.height, collideRadius: DRAGON_BODY.radius, boss: bossRule(row, { seed: 1, first: 2.5, figures: { [DRAGON_RISE.look]: risen }, ...(more.arena ? { arena: { ...more.arena } } : {}) }), mind: { ...(f.entity.rule.mind ?? {}), ...bossMind(row), rank: 'boss' } },
+      body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: DRAGON_BODY.radius, egg: { ...DRAGON_BODY.egg }, hpBar: 'none' },
+      transform: { pos: p.at, heading: p.heading ?? 0 },
+    };
+    part.entities.push(e);
+    return e;
+  }
+  if (isDirected(p.entry)) {
+    const fig = p.eid ? `foe-${p.eid}` : p.id;
+    part.figures[fig] = { beastBoss: p.entry.vehicle };
+    const e = vehicleEntity(p.entry.vehicle, { at: p.at, heading: p.heading ?? 0, hp: f.toll.hp, team: (tune ?? {}).team ?? 'foes', name: p.id, figure: fig, seed: 1 });
+    part.entities.push(e);
+    return e;
+  }
   // (its figure is its ENTRY's, `foe-<entry>`, shared by every body that entry stands, a summons or a mode included: the
   // page builds each body its own rig from one pack; a game's own figure, made per body, keeps the body's name)
   const fig = !figure && p.eid ? `foe-${p.eid}` : p.id;
@@ -389,16 +472,23 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   const last = chain ? B[chain[chain.length - 1]] : p.entry;
   // (a blade's slot names the body's own figure: the World page draws a body with a loadout as its slots' figures, one
   // per weapon, so a slot naming none would leave the body undrawn)
-  const loadout = f.entity.rule.loadout ? { loadout: f.entity.rule.loadout.map((slot) => ({ ...slot, figure: fig })) } : {};
+  // (a routed rail's held swing thrown AT the hero: its STRIKE ZONE by how tall it stands against the hero, foes/zones.js,
+  // each direction's verb, the swing aimed at the zone, the step in with it and, low, the string from side to side)
+  const zoned = gaitRouted(G) && !figure ? zonedSlot(b.rule.collideHeight, f.scale) : null;
+  // (a BEAST's blow at its zone too: its bite measured off its head on the page, gameworld/foe-blade.js; its way its card's)
+  const beastZone = zoned && f.strike && !isPeople(p.entry) && !isModel(p.entry) ? { zone: zoned.slot.zone, bite: 'head' } : null;
+  const loadout = f.entity.rule.loadout ? { loadout: f.entity.rule.loadout.map((slot) => ({ ...slot, figure: fig, ...(zoned && slot.swing ? zoned.slot : {}), ...(beastZone && slot.strike === 'melee' && !slot.swing ? beastZone : {}) })) } : {};
   const T = tune ?? {}, weapon = T.weapon ?? f.entity.weapon;
   const e = {
     id: p.id, team: T.team ?? 'foes',
-    rule: { ...f.entity.rule, ...b.rule, ...loadout, ...(more.rule || {}), ...(T.rule || {}) },
+    rule: { ...f.entity.rule, ...b.rule, ...loadout, ...(zoned && (f.entity.rule.loadout ?? []).some((l) => l.swing) ? zoned.rule : {}), ...(more.rule || {}), ...(T.rule || {}), ...(gaitRouted(G) && !figure ? { gaitFit: true } : {}),
+      // (a routed beast's own move POSED: its brace, its dive and its stun each a state, worlds/controllable/foe.js)
+      ...(gaitRouted(G) && !figure && f.entity.rule.foe && !isPeople(p.entry) && !isModel(p.entry) ? { foe: { ...f.entity.rule.foe, poses: true } } : {}) },
     ...(weapon ? { weapon: { ...weapon } } : {}),
     // (its hp bar over it only while the hero targets it, clear of its body: the World page's foe bars)
     // (and a rim of light round it while it is the one targeted, in the world's accent: the page's target rim)
     // (its base STATES, born in: foes/states.js, carried by layer 0 and so by every mode it wears)
-    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', targetRim: C.rim, ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...(T.body || {}) },
+    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', targetRim: C.rim, ...(gaitRouted(G) ? { targetRimOn: 'lock' } : {}), ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...(T.body || {}) },
     transform: { pos: p.at, heading: p.heading },
     ...(more.dormant ? { dormant: true } : {}),
     // (one kept away until it is brought, and where it may be set down then: the law's police, levels.js policeCast)

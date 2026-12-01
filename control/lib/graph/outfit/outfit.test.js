@@ -218,6 +218,16 @@ describe('the outer layer, fit by zone, and the detail on the garment\'s roles',
     expect(expandOutfit(coat, ctx).paint.filter((P) => P.group === 'Trim').length).toBeGreaterThan(0);
     expect(expandOutfit(coat, ctx).trace.roles).toBeUndefined();
   });
+  it('piping down the drape panels\' seams: a binding on the panel edges lays a stripe on each panel\'s two long edges', () => {
+    const paneled = { ...coat, style: { ...coat.style, language: { ...coat.style.language, panels: [{ at: 'sides', length: 'knee' }] } } };
+    const piped = expandOutfit({ ...paneled, detail: [{ prim: 'binding', role: 'panelEdge', group: 'Piping' }] }, ctx);
+    const stripes = piped.paint.filter((P) => P.group === 'Piping');
+    expect(stripes.length).toBe(2 * piped.trace.panels.length);                               // two edges a panel
+    for (const Q of piped.trace.panels) expect(stripes.filter((P) => P.part === `${Q}_panel`).map((P) => P.t[0] < 0.5)).toEqual([true, false]);
+    // no panels worn: the role is absent and the binding skipped with a word; an embroidery has no worked seat there
+    expect(expandOutfit({ ...coat, detail: [{ prim: 'binding', role: 'panelEdge' }] }, ctx).trace.warnings).toEqual(expect.arrayContaining([expect.stringMatching(/no panelEdge/)]));
+    expect(expandOutfit({ ...paneled, detail: [{ prim: 'embroidery', role: 'panelEdge' }] }, ctx).trace.warnings).toEqual(expect.arrayContaining([expect.stringMatching(/no worked seat on the panelEdge/)]));
+  });
   it('refuses a detail by name: an unknown primitive or role, a binding on a field', () => {
     expect(validateOutfitBuild({ ...coat, detail: [{ prim: 'sequins', role: 'hem' }] })[0]).toMatch(/prim: one of binding/);
     expect(validateOutfitBuild({ ...coat, detail: [{ prim: 'binding', role: 'pocket' }] })[0]).toMatch(/role: one of/);

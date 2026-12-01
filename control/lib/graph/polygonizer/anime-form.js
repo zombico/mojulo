@@ -701,8 +701,8 @@ export function buildAnime(r, options = {}) {
   // `layers` lays rows of one family over an azimuth and elevation range (deterministic length variation, never dice);
   // `scale` grows the whole style against the head; `sideburns` (a hair word of its own, any style) are two pieces in the
   // style's family (a banana on a studio style).
-  const BURNS = HF?.sideburns ?? null;
-  if (SH || BURNS) {
+  const BURNS = HF?.sideburns ?? null, MOU = HF?.moustache ?? null;
+  if (SH || BURNS || MOU) {
     const C = [0, 0.25, 0.07], S = PLAY ? 4 : 12, N = 16, G = SH?.scale ?? 1;
     const anchorOf = (at) => capPoint(at[0] * Math.PI / 180, clamp(1 - at[1] / 90, 0, 1));
     // BODY: hair never cuts through the body. With `options.body` (anime-head: the hero's own neck and torso rings in the
@@ -890,6 +890,21 @@ export function buildAnime(r, options = {}) {
       const family = BURNS.shape ?? (SH ? (SH.carrots?.length ? 'carrot' : SH.bananas?.length ? 'banana' : SH.peppers?.length ? 'pepper' : SH.peels?.length ? 'peel' : SH.layers?.[0]?.shape) : null) ?? 'banana';
       const A = BURNS.amount ?? 1, L = (BURNS.length ?? 0.4) * A;
       if (L > 0) for (const side of [1, -1]) BUILD[family]({ at: [side > 0 ? 90 - (BURNS.az ?? 10) : 270 + (BURNS.az ?? 10), BURNS.at ?? -10], dir: [side * 0.12, -1, 0.1 - (BURNS.forward ?? 0)], length: L / G, [SIZE[family]]: (BURNS.width ?? (family === 'pepper' ? 0.07 : 0.14)) / G, cup: 0.2, bend: 0.08, curve: 0.2, sink: 0.3, flat: 0.5 });
+    }
+    // mojulo: the MOUSTACHE (`moustache`): two locks rooted on the upper lip under the nose (MOUSTACHE_Y), each laid over the
+    // face's own surface out across the cheek to its tip (`length` of the face's half width, falling `droop` of it), the
+    // whole lock standing `lift` off the skin and its tip turned up by `curl`; flat (it lies on the lip), thickest a
+    // little out from its root, drawn to a point. The pieces `moustache-R`, `moustache-L` (hairMoustacheR, …L)
+    if (MOU && (MOU.amount ?? 1) > 0) {
+      COAT_NOW = null;
+      const A = MOU.amount ?? 1, L = (MOU.length ?? 0.45) * A, W = (MOU.width ?? 0.13) * A, dr = MOU.droop ?? 0.3, cu = MOU.curl ?? 0, lift = MOU.lift ?? 0.035;
+      const off = (q, d) => add(q, mul(unit(sub(q, MOUSTACHE_CENTRE)), d)), y0 = MOUSTACHE_Y;
+      const profile = (t) => dmath.pow(Math.max(0, 1 - t), 0.8) * (0.75 + 0.35 * dmath.sin(Math.PI * Math.min(1, t * 1.6)));
+      for (const side of [1, -1]) {
+        const uT = side * Math.min(0.95, MOUSTACHE_U + L), uM = side * (MOUSTACHE_U + L * 0.5), yT = y0 - dr * L + cu * 0.18, yM = y0 - dr * L * 0.45;
+        const root = off(surface(side * MOUSTACHE_U, y0), lift), control = off(surface(uM, yM), lift * 1.9 + W * 0.25), tip = off(surface(uT, yT), lift + cu * 0.06);
+        piece(`moustache-${side > 0 ? 'R' : 'L'}`, root, control, tip, W, 0.55, unit(sub(root, MOUSTACHE_CENTRE)), profile);
+      }
     }
   }
   // mojulo: the consolidated sections, skinned across their members' curves
@@ -1179,7 +1194,10 @@ export const HAIR_FORM_NEUTRAL = Object.freeze({ section: 'round', ridge: 0, flu
 const toSpine = (p) => [p[0], -p[2], p[1]], fromSpine = (q) => [q[0], q[2], -q[1]], mix3 = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 const SPINE_REF = 2.1;   // construction units: the head's height ≈ the spine law's 0.22 m reference length
 /** a lock's region for the spine's words: its clump name when it has one, else where its root sits on the head */
-const HAIR_CENTRE = [0, 0.25, 0.07];   // the head's centre for the hair (the shapes' own `C`)
+const HAIR_CENTRE = [0, 0.25, 0.07];
+/** the moustache's root: under the nose, above the mouth's opening (its box y −0.66 … −0.40), a little off the middle;
+ * and the centre its locks stand off the face from (the head's middle, level with the lip) */
+const MOUSTACHE_Y = -0.43, MOUSTACHE_U = 0.025, MOUSTACHE_CENTRE = [0, -0.45, 0.25];   // the head's centre for the hair (the shapes' own `C`)
 function lockRegion(name, root, centre) {
   if (/^(fringe-|formFringe)/.test(name)) return 'front';
   if (/temple|^formSide|sideburn/i.test(name)) return 'sides';
