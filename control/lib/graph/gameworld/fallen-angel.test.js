@@ -6,6 +6,7 @@ import { pitchStart } from './pitch-start.js';
 import { runSteps, storyReport } from './runner.js';
 import { readGameworld } from './world.js';
 import { withScripts, scriptStage } from '../playscape/ui/scene-script.js';
+import { heroCombat } from './levels.js';
 import { BAR_CAST, LUCIEN, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
 
 const { world: W0, laid } = pitchStart({ rail: { from: 'fallen-angel', locked: true } }, { title: 'Fallen Angel' });
@@ -87,4 +88,13 @@ describe('Fallen Angel\'s campaign', () => {
     const at = (id) => M.entities.find((e) => e.id === id).transform.pos;
     expect(at('barkeep')[1]).toBeGreaterThan(at('creeper')[1]);
   }, 120_000);
+});
+
+describe('Fallen Angel\'s hero in a fight', () => {
+  // (offense first: he runs his fights with the blade low, and his blades never lock with a foe's, combat-melee.js
+  // `clash`: a swing that meets a swing lands. Another game's hero clashes as it did)
+  it('runs and never clashes; a game of another feel, as it was', () => {
+    expect(heroCombat(readGameworld(W))).toEqual({ run: true, clash: false });
+    expect(heroCombat({ feel: 'ebon-spirits' })).toEqual({});
+  });
 });
