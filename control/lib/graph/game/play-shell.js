@@ -624,6 +624,10 @@ export function playShellRuntime(cfg, K) {
   window.__mojAudio = { get ctx() { return audioCtx(); }, bus() { const c = audioCtx(); if (!c) return null; if (!AUD.bus) { AUD.bus = c.createGain(); AUD.bus.connect(c.destination); } return AUD.bus; } };
   function cutLevelSound() { if (AUD.bus) { try { AUD.bus.disconnect(); } catch (e) { /* none */ } AUD.bus = null; } }
   for (const ev of ['keydown', 'pointerdown', 'touchend']) window.addEventListener(ev, () => { if (AUD.ctx || settings.sfxOn) audioCtx(); }, true);
+  // (and kept awake: a host may start it suspended, or suspend it, out of any press; once the page has been pressed, a
+  // resume outside one sticks, so a context asleep is woken on the second, sound on)
+  setInterval(() => { if (AUD.ctx && settings.sfxOn && AUD.ctx.state !== 'running' && AUD.ctx.state !== 'closed') AUD.ctx.resume().catch(() => {}); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && AUD.ctx && settings.sfxOn) audioCtx(); });
   // a sound file as a buffer in it, once (null: none, or no context: the audio element then)
   const bufs = {};
   const bufOf = (src) => { const c = audioCtx(); if (!c) return Promise.resolve(null); if (!bufs[src]) bufs[src] = fetch(src).then((r) => r.arrayBuffer()).then((a) => new Promise((res, rej) => c.decodeAudioData(a, res, rej))).catch(() => null); return bufs[src]; };

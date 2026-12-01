@@ -36,3 +36,5 @@
   stingers play in it as buffers, not audio elements; a level of the shell's own page plays through it too, its engines out
   through its own channel (`__mojAudio.bus()`), cut as the level ends (scene/channels/audio.js `__beatsShared`); a page
   alone keeps a context of its own.
+  The context is kept awake: a host may start it suspended, or suspend it, outside any press; sound on, the shell wakes
+  it on the second (a resume outside a press sticks once the page has been pressed) and as the page is shown again.
