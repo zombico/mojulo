@@ -30,17 +30,23 @@ describe('a heroine\'s toy suit', () => {
 // and a light rim), its trim kept; no other piece changes, and a suit without the word is as it was.
 describe('the toy suit\'s gear', () => {
   const D = { coverage: 1, ornament: 1 };
-  it('names its pieces in the Galaxy group, its lip in the trim; the rest as they were', () => {
+  it('names its pieces in the Galaxy group, of the gear\'s own design, its lip in the trim; the rest as they were', () => {
     const plain = toySuit(D, {}, { cannon: 'R' }).kit, worn = toySuit(D, {}, { cannon: 'R', gear: ['boots'] }).kit;
-    expect(worn.length).toBe(plain.length);
     const gal = worn.filter((k) => k.group === 'Galaxy');
-    expect(gal.map((k) => k.id).sort()).toEqual(['bootL', 'bootR', 'soleL', 'soleR']);
+    expect(gal.map((k) => k.id).sort()).toEqual(['bootFinL', 'bootFinR', 'bootL', 'bootR', 'soleL', 'soleR']);
     for (const k of gal) expect(k.signature.group).toBe('Galaxy');
     expect(worn.find((k) => k.id === 'bootR').signature.lip.group).toBe('Cuff');
-    worn.forEach((k, i) => { if (k.group !== 'Galaxy') expect(k).toEqual(plain[i]); });
-    // (every gear word draws its own pieces: the buster the cannon, the chest the barrel)
+    // (its own design, not the suit's recoloured: the boot a flared bell, boxier; a fin a faceted plate, on its own side)
+    const b0 = plain.find((k) => k.id === 'bootR').signature, b1 = worn.find((k) => k.id === 'bootR').signature;
+    expect(b0.shape).toBe('cone'); expect(b1.shape).toBe('bell'); expect(b1.n).toBeGreaterThan(b0.n);
+    expect(worn.find((k) => k.id === 'bootFinR').signature).toMatchObject({ shape: 'plate', side: 'R' });
+    expect(worn.find((k) => k.id === 'bootFinL').signature).toMatchObject({ shape: 'plate', side: 'L' });
+    // (every other piece as it was)
+    for (const k of worn) if (k.group !== 'Galaxy') expect(k).toEqual(plain.find((q) => q.id === k.id));
+    // (every gear word draws its own pieces: the buster its cannon and vane, the chest its barrel and shoulder plates)
     const all = toySuit(D, {}, { cannon: 'R', gear: [...TOY_GEAR] }).kit.filter((k) => k.group === 'Galaxy').map((k) => k.id);
-    expect(all).toEqual(expect.arrayContaining(['busterR', 'chest']));
+    expect(all).toEqual(expect.arrayContaining(['busterR', 'busterFinR', 'chest', 'shoulderPlateR', 'shoulderPlateL']));
+    expect(all).not.toContain('busterFinL');
   });
   it('a gear word outside the list is refused', () => {
     expect(validateArmorCard({ family: 'toy', language: { gear: ['cape'] } }).join(' ')).toMatch(/language\.gear/);

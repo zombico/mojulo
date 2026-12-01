@@ -32,7 +32,33 @@ export const TOY_WORDS = Object.freeze({ pauldron: ['ball', 'none'], chest: ['ba
 /** the pieces the `gear` word can name: the boots (the boot and its sole), the buster (the arm cannon), the chest */
 export const TOY_GEAR = Object.freeze(['boots', 'buster', 'chest']);
 // (the piece of the kit each gear word draws in the Galaxy group, by the kit's piece ids)
-const GEAR_OF = Object.freeze({ boot: 'boots', sole: 'boots', buster: 'buster', chest: 'chest' });
+const GEAR_OF = Object.freeze({ boot: 'boots', sole: 'boots', bootFin: 'boots', buster: 'buster', busterFin: 'buster', chest: 'chest', shoulderPlate: 'chest' });
+// THE GEAR'S OWN PIECES: the earned armour's design, not the suit's. The suit is round toy volumes; the gear is heavier
+// and ANGULAR: its sections boxier (`n` past 2: a superellipse toward a square), its ends flared, its rims thicker, and
+// faceted PLATES (station-loft-adorn.js `plate`: an arched shell of flat facets) standing off it as vanes and guards.
+//   boots   the boot a BELL flaring hard to the ankle, taller up the shin, a thick rim at its top; the sole longer and
+//           deeper, boxier; a FIN on each boot's outer side, swept back and widening toward the ankle (a thruster vane:
+//           the boots earn the air dash)
+//   buster  the cannon fatter and boxier, run further past the fist, a raised RING round it short of the muzzle, a wider
+//           nozzle; a VANE along the outside of the cannon arm's forearm
+//   chest   the barrel broader and boxier, its lower rim heavier; faceted PLATES arched over both shoulders
+const GEAR = Object.freeze({
+  boot: Object.freeze({ mode: 'shell', part: 'shankR', s: [0.2, 2.0], t: 'wrap', nt: 8, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Armor',
+    signature: { kind: 'volume', group: 'Armor', shape: 'bell', girth: 1.95, mouth: 1.7, n: 3.2, extend: [0, 0.03], m: 28, rings: 14, lip: { group: 'Cuff', at: 'low', w: 0.15, out: 0.1 } } }),
+  sole: Object.freeze({ mode: 'shell', part: 'footR', s: [0.0, 2.0], t: 'wrap', nt: 8, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Armor',
+    signature: { kind: 'volume', group: 'Armor', shape: 'football', girth: 2.3, base: 0.82, peak: 0.34, mouth: 0.16, n: 3.0, squash: [1.0, 1.0], extend: [0.55, 1.25], half: { cut: 0.62 }, bias: [0, -0.02, 0], m: 28, rings: 16 } }),
+  bootFin: Object.freeze({ mode: 'shell', part: 'shankR', s: [0.35, 1.9], t: 'wrap', nt: 8, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Armor',
+    signature: { kind: 'volume', group: 'Armor', shape: 'plate', girth: 1.95, side: 'R', at: 0.55, span: 0.55, facets: 3, thick: 0.12, profile: [[-0.75, 0.95], [-0.25, 1.35], [0.3, 1.75], [0.7, 1.95]] } }),
+  cannon: Object.freeze({ mode: 'shell', part: 'handR', s: [0, 1], t: 'wrap', nt: 8, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Armor',
+    signature: { kind: 'volume', group: 'Armor', shape: 'cone', girth: 1.85, taper: 1.04, n: 2.9, extend: [2.8, 3.0], m: 28, rings: 16,
+      dome: { depth: 0.8 }, nozzle: { r: 0.52, len: 0.7, group: 'Cuff' }, bore: { group: 'Bore', r: 0.72 }, lip: { group: 'Cuff', at: 'high', w: 0.12, out: 0.12 } } }),
+  busterFin: Object.freeze({ mode: 'shell', part: 'foreArmR', s: [0.4, 1.9], t: 'wrap', nt: 8, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Armor',
+    signature: { kind: 'volume', group: 'Armor', shape: 'plate', girth: 2.05, side: 'R', at: 0.5, span: 0.5, facets: 3, thick: 0.1, profile: [[-0.7, 1.0], [-0.2, 1.3], [0.35, 1.45], [0.75, 1.35]] } }),
+  chest: Object.freeze({ mode: 'shell', part: 'torso', s: [1.0, 3.55], t: 'wrap', nt: 10, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Chest',
+    signature: { kind: 'volume', group: 'Chest', shape: 'football', girth: 1.2, n: 3.0, squash: [1.42, 0.94], m: 32, lip: { group: 'Cuff', at: 'low', w: 0.16, out: 0.06 }, base: 0.78, peak: 0.6, mouth: 0.72, rings: 18 } }),
+  shoulderPlate: Object.freeze({ mode: 'shell', part: 'upperArmR', s: [0.0, 0.9], t: 'wrap', nt: 10, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Armor',
+    signature: { kind: 'volume', group: 'Armor', shape: 'plate', girth: 2.3, side: 'R', at: 0.15, span: 1.45, facets: 4, thick: 0.1, profile: [[-1.1, 0.55], [-0.72, 1.15], [0, 1.3], [0.62, 1.38]] } }),
+});
 // a piece drawn in the Galaxy group: its volume's group and its shell's, its lip (the trim) as it was
 const galaxy = (p) => ({ ...p, group: 'Galaxy', ...(p.signature ? { signature: { ...p.signature, group: 'Galaxy' } } : {}) });
 // which language word turns each piece off
@@ -69,7 +95,7 @@ const PIECES = Object.freeze({
 
 // a piece's mirror: the left part, the left side, a plaque's place across the chest turned over
 const mirror = (p) => {
-  const sig = p.signature ? { ...p.signature, ...(p.signature.kind === 'plaque' && Number.isFinite(p.signature.c) ? { c: -p.signature.c } : {}) } : p.signature;
+  const sig = p.signature ? { ...p.signature, ...(p.signature.kind === 'plaque' && Number.isFinite(p.signature.c) ? { c: -p.signature.c } : {}), ...(p.signature.shape === 'plate' && p.signature.side ? { side: 'L' } : {}) } : p.signature;
   return { ...p, part: p.part.replace(/R$/, 'L'), ...(p.side ? { side: 'L' } : {}), signature: sig };
 };
 // mass: how far a volume swells past its limb (girth 1 the limb's own)
@@ -81,6 +107,7 @@ const bare = (p) => (p.signature?.lip ? { ...p, signature: (({ lip, ...rest }) =
 /** a toy suit at `dials.coverage` as one kit. lang: TOY_WORDS */
 export function toySuit(dials, ctx = {}, lang = {}) {
   const c = dials.coverage ?? 1, mass = dials.mass ?? 1, orn = dials.ornament ?? 1, kit = [], trace = { worn: [] };
+  const gear = new Set(Array.isArray(lang.gear) ? lang.gear : []), has = (g) => gear.has(g);
   const lay = (id, p, paired) => {
     let q = massed(p, mass);
     if (orn < 1) q = bare(q);
@@ -88,14 +115,16 @@ export function toySuit(dials, ctx = {}, lang = {}) {
     kit.push({ id: `${id}R`, ...q }, { id: `${id}L`, ...mirror(q) });
   };
   const PIECE = {
-    chest: () => lay('chest', lang.chest === 'bodice' ? PIECES.bodice : PIECES.chest, false),
-    boot: () => { lay('boot', PIECES.boot, true); lay('sole', PIECES.sole, true); },
+    chest: () => { lay('chest', has('chest') ? GEAR.chest : lang.chest === 'bodice' ? PIECES.bodice : PIECES.chest, false); if (has('chest')) lay('shoulderPlate', GEAR.shoulderPlate, true); },
+    boot: () => { lay('boot', has('boots') ? GEAR.boot : PIECES.boot, true); lay('sole', has('boots') ? GEAR.sole : PIECES.sole, true); if (has('boots')) lay('bootFin', GEAR.bootFin, true); },
     forearm: () => {
       const C = lang.cannon === 'R' || lang.cannon === 'L' ? lang.cannon : null;
       if (!C) { lay('forearm', PIECES.forearm, true); return; }
       // (the cannon's arm: its forearm with no cuff at the wrist, the barrel carried on out of it; the other arm as ever)
-      const q = massed(orn < 1 ? bare(PIECES.forearm) : PIECES.forearm, mass), seamless = massed(bare(PIECES.forearm), mass), c = massed(CANNON, mass);
+      const q = massed(orn < 1 ? bare(PIECES.forearm) : PIECES.forearm, mass), seamless = massed(bare(PIECES.forearm), mass), c = massed(has('buster') ? GEAR.cannon : CANNON, mass);
       kit.push({ id: 'forearmR', ...(C === 'R' ? seamless : q) }, { id: 'forearmL', ...mirror(C === 'L' ? seamless : q) }, { id: `buster${C}`, ...(C === 'L' ? mirror(c) : c) });
+      // (the buster's VANE along the outside of the cannon arm's forearm)
+      if (has('buster')) { const v = massed(GEAR.busterFin, mass); kit.push({ id: `busterFin${C}`, ...(C === 'L' ? mirror(v) : v) }); }
     },
     pauldron: () => lay('shoulder', PIECES.pauldron, true),
     brief: () => lay('brief', lang.brief === 'skirt' ? PIECES.skirt : PIECES.brief, false),
@@ -110,7 +139,6 @@ export function toySuit(dials, ctx = {}, lang = {}) {
     if (kit.length > n) trace.worn.push(piece);
   }
   // (the GEAR: each piece the word names drawn in the Galaxy group; none named, the kit as laid)
-  const gear = Array.isArray(lang.gear) ? new Set(lang.gear) : null;
-  const out = gear && gear.size ? kit.map((k) => (gear.has(GEAR_OF[k.id.replace(/[LR]$/, '')]) ? galaxy(k) : k)) : kit;
+  const out = gear.size ? kit.map((k) => (gear.has(GEAR_OF[k.id.replace(/[LR]$/, '')]) ? galaxy(k) : k)) : kit;
   return { kit: out, trace: { ...trace, pieces: trace.worn.length, focal: 'chest' } };
 }

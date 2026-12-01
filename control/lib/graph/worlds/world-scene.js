@@ -286,7 +286,14 @@ async function celBody(manifest, ctx, jumps = null) {
     for (let v = 0; v < m.length; v++) m[v] = a[v * 3] !== b[v * 3] || a[v * 3 + 1] !== b[v * 3 + 1] || a[v * 3 + 2] !== b[v * 3 + 2] ? 255 : 0;
     return m.toString('base64');
   };
-  const parts = A.parts.map((p, i) => { if (!(lines(p, B.parts[i]) && p.col !== B.parts[i].col)) return p; const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null, x = Gb ? faceOf(p, i, Gb) : null; return { ...p, colS: B.parts[i].col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}), ...(x ? { galM: x } : {}) }; });
+  // (a part the gear marks is kept whatever its two bakes: one tone (the Galaxy colour too dark for the light to step), or
+  // split by the light its own way (its shade then its lit tone): the page draws it by its mark, not its tone)
+  const parts = A.parts.map((p, i) => {
+    const x = Gb ? faceOf(p, i, Gb) : null, steps = lines(p, B.parts[i]) && p.col !== B.parts[i].col;
+    if (!steps && !x) return p;
+    const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null;
+    return { ...p, colS: steps ? B.parts[i].col : p.col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}), ...(x ? { galM: x } : {}) };
+  });
   if (!parts.some((p) => p && p.colS)) return null;
   return { ...L, figures: { ...L.figures, body: { ...A, toon: true, parts } } };
 }
