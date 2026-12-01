@@ -30,6 +30,18 @@ describe('a human boss', () => {
     expect(s.bosses.b.name).toBe(BOSSES[id].name);
   });
 
+  it('not on the field yet (dormant, its wave not called), it is not downed and not on the boss bar; called, it stands', () => {
+    const b = human(oneMove(id, charge));
+    const s = world([pilot([8, 0]), { ...b, gone: true, dormant: true }]);
+    run(s, 1);
+    expect(s.byId.b.downed).toBeFalsy();
+    expect(s.bosses.b).toBeUndefined();
+    s.byId.b.gone = false; s.byId.b.dormant = false;
+    run(s, 0.5);
+    expect(s.bosses.b).toMatchObject({ name: BOSSES[id].name });
+    expect(s.bosses.b.down).toBeFalsy();
+  });
+
   it('a body diving through it, or out of its lane, is not hurt', () => {
     const s = world([pilot([8, 0]), human(oneMove(id, charge))]);
     run(s, 4, {}, (w) => { w.byId.p.invincible = true; });

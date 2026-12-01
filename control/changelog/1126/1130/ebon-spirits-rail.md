@@ -284,3 +284,9 @@
   that plays, over its bare base. And a hero may be `called` something (`characters.hero.called`): what the game's
   screens call it, as a co-star's `name` is; the mana-ui HUD says it over the hero's health (`hudToMana`'s `heroName`,
   nothing where none is said) and its mints are titled with it.
+- Fixed: a boss whose fight is not the first of its level (its wave not called yet, dormant and off the field) was read
+  as downed on the first frame, so its fight, and with it the level, was cleared before it started (the boss runtime's
+  alive check took `gone` for felled). A boss not on the field is now neither downed nor on the boss bar until it is
+  called. The single-room duels never met it: their boss's wave is called at once.
+- A building level with a name is titled by it on the game's screens ("The Fallen Keep", not "fallen-keep · building"),
+  and the Ebon plans' names are in title case.

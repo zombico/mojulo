@@ -232,7 +232,8 @@ export function gameStages(world) {
     // (a MISSION in it, mission-building.js: its phases placed in the building's rooms from its plan read as a fighting
     // map; the plan rides the stage for the order that lays its pilot, cast and tasks, the page's `mission` its manifest)
     if (R.building && R.mission) { out.push(missionBuildingStage(G, R, level)); continue; }
-    if (R.building) { out.push({ level, node: 'building', section: 'building', index: 0, building: R.building, manifest: levelBuildingStage(G, R, level) }); continue; }
+    // (a building level its name where it has one: the screens call it that, not '<id> · building')
+    if (R.building) { out.push({ level, node: 'building', section: 'building', index: 0, ...(G.levels[level]?.name ? { label: G.levels[level].name } : {}), building: R.building, manifest: levelBuildingStage(G, R, level) }); continue; }
     // a glyph-map level is one stage: the whole level one world on one page (level/grid-scene.js), walked end to end
     // (a ZONED map, level/zones.js: a stage a segment, each its own page, its walk's first segment first and its last
     // last, the segments off the walk after; each crossed into at the plan's gates, mapPlan)

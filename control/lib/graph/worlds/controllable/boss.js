@@ -550,6 +550,9 @@ export function buildBoss(E) {
     for (const e of state.entities) {
       const B = e.rule && e.rule.boss, S = e.bossS;
       if (!B || !S) continue;
+      // (a boss not on the field yet, or taken off it unbeaten (a wave not yet called, a cast `vanish`): neither downed nor
+      // on the boss bar; a dormant boss read as down would clear its fight before it starts)
+      if (e.gone && !e.downed && !S.down) { delete state.bosses[e.id]; continue; }
       if (!alive(e)) {
         if (!S.down) { S.down = true; e.downed = true; if (state.bursts && B.kind === 'vehicle') state.bursts.push({ seq: state.burstSeq++, pos: e.transform.pos.slice(), t, radius: 6 }); if (S.carrier) for (const d of S.carrier.drones) if (d.drone.out && d.drone.st !== 'fall') shotDown(state, e, S, d); }
         if (S.carrier) carrier(state, e, S, B, dt, input, hooks);
