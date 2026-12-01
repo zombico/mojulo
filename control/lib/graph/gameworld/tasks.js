@@ -151,7 +151,8 @@ export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
   for (const t of L.laid) for (const p of t.placed.flat()) {
     // (a Praetor stands on the figure the hero door made from its words, where the run made one: in its own stance
     // standing and stalking on its own walk, its figure's clips: praetors.js PRAETOR_MOVES)
-    const own = PRAETORS[p.eid] && refs[p.eid] ? { figure: libraryFigure(refs[p.eid], { moves: { ...PRAETOR_MOVES } }) } : {};
+    // (its weapon DRAGGED where its row says so: praetors.js `drag`, the page's chain and ball)
+    const own = PRAETORS[p.eid] && refs[p.eid] ? { figure: { ...libraryFigure(refs[p.eid], { moves: { ...PRAETOR_MOVES } }), ...(PRAETORS[p.eid].drag ? { drag: { ...PRAETORS[p.eid].drag } } : {}) } } : {};
     const one = (q, more = {}) => standFoe(G, part, q, { ref: refs[q.eid] ?? null, more: { dormant: true, modeRefs: refs, ...more }, ctx, ...(q.id === p.id ? own : {}) });
     const q = { id: p.id, eid: p.eid, entry: p.rank ? { ...B[p.eid], rank: p.rank } : B[p.eid], at: p.at.slice(), heading: p.heading };
     // (a SUMMONER (a Praetor that calls the dead): its summons stood asleep with it, called by it once it is woken)

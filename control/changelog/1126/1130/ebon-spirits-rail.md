@@ -195,6 +195,12 @@
   bent, slow and heavy, the weight rolling over each foot, the body hunched forward, the arms held (`PRAETOR_WALK`, the
   hero door's walk dials). A row may say its own (`walk`): Svothrir's the heaviest, Morguis's a slower, lower drag,
   Steelhead's a duelist's, lighter and quicker on a narrower base.
+- Svothrir drags his flail: its chain runs from the haft's eye to the floor and the spiked ball drags behind him as he
+  walks, scraping sparks off the stone, swung up off it when he hauls it and throwing a burst of sparks where it is
+  brought down hard. A figure may say `drag` (`{ hand, ball?, slack?, links?, iron?, spark? }`): the World page hangs
+  the chain and ball from its held haft's end and swings them (a page script only on a page with such a figure; every
+  other page keeps every byte). A Praetor's row may say it. The armoury has a new end for a haft, `eye`: the flail's
+  iron eye alone, its chain and ball left to the page.
 - The boss shelf poses three more patterns for a person's body: `scythe` (a sweep at chest height), `ring` (a weapon
   wheeled over the head and flung round) and `charge` (a shoulder lowered and driven in), and `mirrorPose` turns any pose
   to the body's other side for a left-handed boss. A castle boss's clips are unchanged.

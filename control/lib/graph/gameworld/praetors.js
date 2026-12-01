@@ -9,7 +9,7 @@
  * its phase's tempo; and between them its class's own blows (mind.js), the swings the knight's guard blocks and its parry
  * meets. Its moves are held to the knight's body (KNIGHT_BODY: the knight's run and its roll, no jump) by the boss laws.
  *
- *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure, summons?, finish?, states?, vanish?, stance?, poses?, walk? } }
+ *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure, summons?, finish?, states?, vanish?, stance?, poses?, walk?, drag? } }
  *                       habit   what its duel teaches the player out of (Gunnr's timing, Eir's waiting…)
  *                       arena   the Ebon level its duel is fought in (ebon-levels.js), its boss's room
  *                       tier    how much taller than the hero it stands
@@ -27,6 +27,10 @@
  *                       stance  the guard it stands in between its moves: a clip's keys (the hero door's pose words,
  *                               polygonizer/hero-gesture.js), its figure's `stance` clip, played for its idle; its wind-ups
  *                               start from it. None: PRAETOR_STANCE, in its weapon's hand
+ *                       drag    its weapon's chain and ball DRAGGED (a flail's: its haft ending in an eye, equipment/heads.js
+ *                               `eye`): the World page swings the chain from it, drags the ball on the floor behind it as it
+ *                               walks and throws sparks where it scrapes (scene/channels/controllable/flail-drag.js
+ *                               `figure.drag`: hand, ball, slack, links, iron, spark)
  *                       walk    its walk's dials over PRAETOR_WALK (the hero door's `motion.walk`: figure-posing.js
  *                               WALK_MINT's words, tilt, seconds)
  *                       poses   its own wind-ups and blows by pattern ({ <pattern>: { wound, struck } }, boss/looks.js
@@ -116,6 +120,9 @@ export const PRAETORS = f({
     // left hip, the shoulders turned with it, then swept across at chest height; Chain Wheel's flail raised high to his
     // left and wheeled, then flung round flat; Rampage's right shoulder lowered ahead, its spikes first, the flail
     // trailing, then driven in behind it
+    // HIS FLAIL DRAGGED: the chain run out from the haft's eye to the floor, the spiked ball dragged behind him as he
+    // walks, scraping sparks off the stone; swung up off it when he hauls it
+    drag: f({ hand: 'L', ball: 0.085, slack: 1.35, links: 10, iron: '#4a5248', spark: '#ffc870' }),
     // (his walk the heaviest: slower, wider, lower)
     walk: f({ stepWidth: 0.4, stanceKnee: 34, seconds: 1.7 }),
     poses: f({
@@ -170,7 +177,7 @@ export const PRAETORS = f({
         ]),
         tones: f({ OutfitSecond: '#1c1226', OutfitAccent: '#2e1a40', OutfitTrim: '#c9a64a' }) }) }),
       palette: f({ Skin: '#0a0808', Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Accent: '#4a5248', Leather: '#1a1414', Glow: '#f0b030', Edge: '#a9b5a4' }),
-      gear: f({ left: f({ item: 'staff', style: f({ id: 'svothrir', dials: f({ stylize: 0.15, mass: 1.05, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#1e1a1c']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'steel', finish: 'mill' }), accent: f(['matte', '#c9a64a']), wrap: f(['matte', '#1a1414']) }) }), parts: f({ hilt: 'arm', end: 'flail', shaft: f(['matte', '#1e1a1c']) }) }) }) }) }),
+      gear: f({ left: f({ item: 'staff', style: f({ id: 'svothrir', dials: f({ stylize: 0.15, mass: 1.05, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#1e1a1c']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'steel', finish: 'mill' }), accent: f(['matte', '#c9a64a']), wrap: f(['matte', '#1a1414']) }) }), parts: f({ hilt: 'arm', end: 'eye', shaft: f(['matte', '#1e1a1c']) }) }) }) }) }),
   // THE SECOND: Volgoth, lither than the First but as imposing, a serpent cult's knight (Thulsa Doom's, Serpentor's): a
   // bear's head worn for a hood over a face of shadow and amber eyes, dark arms under silver plate, a chest banded in
   // bronze like a snake's belly, a black kilt of strips; a long spear in his right hand and a tall shield on his left arm. His spear outreaches the knight's sword and

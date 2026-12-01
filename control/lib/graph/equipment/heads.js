@@ -13,6 +13,8 @@
 //   scythe    a long curved blade at right angles to the haft, its edge on the inside of the curve
 //   flail     an iron eye on the haft's top, a chain arcing out and down from it, link turned on link, and a ball ringed
 //             with spikes at its end (the Ebon Spirits rail's Svothrir)
+//   eye       the flail's iron eye alone, capping the haft: its chain and ball are the World page's to swing and drag
+//             (a figure's `drag`, scene/channels/controllable/flail-drag.js)
 //
 // Each is built on a shaft of radius R topped at z0, sized by its haft (law 11: a share of `haftL`, never under its own
 // floor in shaft radii), and carries no stone. The frame is compose's: the shaft along +z at x = y = 0, a head's side
@@ -20,9 +22,9 @@
 import { r3, P, A, push, mat, ribbon } from './shapes.js';
 import * as dmath from '../../util/dmath.js';
 
-export const LAWS2_HEADS = Object.freeze(['club', 'spiked', 'flanged', 'hammer', 'maul', 'bone', 'crook', 'orb', 'cap', 'trident', 'scythe', 'flail']);
+export const LAWS2_HEADS = Object.freeze(['club', 'spiked', 'flanged', 'hammer', 'maul', 'bone', 'crook', 'orb', 'cap', 'trident', 'scythe', 'flail', 'eye']);
 /** each head's share of its haft and its floor in shaft radii (law 11) */
-export const HEAD_SIZE = Object.freeze({ club: [0.32, 14], spiked: [0.32, 14], flanged: [0.22, 9], hammer: [0.18, 8], maul: [0.2, 9], bone: [0.1, 5], crook: [0.12, 11], orb: [0.09, 6], cap: [0, 2], trident: [0.2, 16], scythe: [0.36, 26], flail: [0.07, 6] });
+export const HEAD_SIZE = Object.freeze({ club: [0.32, 14], spiked: [0.32, 14], flanged: [0.22, 9], hammer: [0.18, 8], maul: [0.2, 9], bone: [0.1, 5], crook: [0.12, 11], orb: [0.09, 6], cap: [0, 2], trident: [0.2, 16], scythe: [0.36, 26], flail: [0.07, 6], eye: [0, 2] });
 
 const lathe = (m, { z0, z1, prof, role, group = 'head', samples, harmonics, x = 0, y = 0 }) => push(m, 'lathes', { group, axisFrom: P(x, y, z0), axisTo: P(x, y, z1), profile: prof.map(([t, r]) => ({ t: r3(t), radius: r3(r) })), ...(samples ? { samples } : {}), ...(harmonics ? { harmonics } : {}), ...mat(role) });
 const rod = (m, from, to, r0, r1, role, group = 'head') => push(m, 'lathes', { group, axisFrom: P(...from), axisTo: P(...to), profile: [{ t: 0, radius: r3(r0) }, { t: 1, radius: r3(r1) }], ...mat(role) });
@@ -124,6 +126,12 @@ export function buildHead(m, head, { R, z0, d, law, roles, minF, fg, haftL, rng 
     plate(m, [...spine.map(([x, z]) => [-x, z]), ...edge.slice(0, -1).reverse().map(([x, z]) => [-x, z])], T, roles.blade ?? iron);
     focal = [-(R + bL * 0.45), 0, z0 + top];
     return { HH: top + R * 1.5, focal, reachX: bL };
+  }
+  if (head === 'eye') {
+    // THE FLAIL'S EYE alone (its chain and ball the page's): the flail's own eye, the same lathe
+    const eye = R * 2.2;
+    lathe(m, { z0: z0 - R * 2, z1: z0 + eye, prof: [[0, R * 1.05], [0.45, R * 1.35], [0.8, R * 1.2], [1, R * 0.55]], role: iron });
+    return { HH: eye, focal: [0, 0, z0 + eye] };
   }
   if (head === 'flail') {
     // THE FLAIL: an iron eye capping the haft, the chain out of it arcing away down −x and falling (a hump, then the drop),

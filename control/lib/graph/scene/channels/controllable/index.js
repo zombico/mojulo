@@ -1,3 +1,4 @@
+import { flailDragScript } from './flail-drag.js';
 import { b64, safeJson } from '../../emit-util.js';
 import { packRigMesh } from '../../../figures/rig-bake.js';
 import { emissionSource } from '../../../worlds/controllable/compose.js';
@@ -1139,6 +1140,9 @@ function __updateGearLines() {
   // a racer's JUICE (car-designer/juice.js: flames, puffs, smoke, dust, sparks, a landing ring at its anchors) —
   // emitted only when some figure carries one.
   const figHasJuice = Object.values(figures || {}).some((f) => f && f.rig && f.juice);
+  // a DRAGGED FLAIL (flail-drag.js: a figure's `drag`, its weapon's chain and ball the page's, swung, dragged and
+  // sparking) — emitted only when some figure says one.
+  const figDrag = Object.values(figures || {}).some((f) => f && f.drag);
   // and its FIDELITY (car-designer/juice.js RIG_FIDELITIES: a voxel venue's cubes, a banded one's cel discs, the seventh
   // generation's bloom) — emitted only when some figure's juice names one.
   const figHasJuiceFid = figHasJuice && Object.values(figures || {}).some((f) => f && f.rig && f.juice && f.juice.fidelity);
@@ -3138,7 +3142,7 @@ function __applyWeaponShow(e, rigFig) {
 // (only when the mesh is first hidden), so it fires once per break. Bodies with no shield are untouched.
 // The reverse edge re-shows it: respawnEntity reforges the shield (shieldBroken back to false), so a
 // fresh life spawns in carrying its shield again instead of fighting the rest of the match bare.
-function __applyShieldBreak(e, rigFig) {
+${figDrag ? flailDragScript() : ''}function __applyShieldBreak(e, rigFig) {
   if (rigFig.__shieldMesh === undefined) {   // cache once (null when the body has no shield bone)
     const si = rigFig.fig.bones.findIndex((b) => b.id === 'shield');
     rigFig.__shieldMesh = si >= 0 ? rigFig.boneMeshes[si] : null;
@@ -3208,7 +3212,7 @@ function __syncEntity(e, dt) {
     return;
   }
   const rigFig = m.userData && m.userData.rigFig;
-  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt); __applyShieldBreak(e, rigFig); return; }
+  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt); __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''} return; }
   const fig = m.userData && m.userData.fig;
   if (fig) {
     m.rotation.set(0, 0, e.transform.heading + fig.yaw);

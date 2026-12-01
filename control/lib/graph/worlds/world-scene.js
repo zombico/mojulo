@@ -392,7 +392,8 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   const H = manifest?.hero, skinParts = !!(H && H.form === 'realistic' && ((H.physique && typeof H.physique === 'object' ? H.physique.laws : undefined) ?? 1) >= SKIN_PARTS_LAWS && pack.parts?.some((q) => q && q.jnt !== undefined && q.wgt !== undefined));
   // (marked for the halo: its hair's own colour, so the page tells a head's painted hair from its skin by it)
   const haloHair = marks && typeof manifest?.recipe?.palette?.Hair === 'string' ? manifest.recipe.palette.Hair : null;
-  const out = { ...pack, clips, ...(held ? { held } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
+  // (a DRAGGED weapon, `drag`: its chain and ball the page's to swing and drag, controllable/flail-drag.js; absent, nothing)
+  const out = { ...pack, clips, ...(held ? { held } : {}), ...(spec.drag && typeof spec.drag === 'object' ? { drag: { ...spec.drag } } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
   // (its palette, held for the cast rig's value and separation reads, color-theorist/cast-rig.js; never on the page)
   if (manifest && manifest.recipe && manifest.recipe.palette) Object.defineProperty(out, 'palette', { value: manifest.recipe.palette, enumerable: false });
   return out;

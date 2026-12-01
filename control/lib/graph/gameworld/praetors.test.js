@@ -82,6 +82,8 @@ describe('a Praetor\'s look', () => {
     expect(e.body.scale).toBe(P.tier);
     // (standing in its own stance and stalking on its own walk: its figure's clips, never the library's walk or jog)
     expect(C.figures[e.body.figure].moves).toEqual({ ...PRAETOR_MOVES });
+    // (its weapon dragged where its row says so: the page's chain and ball)
+    expect(C.figures[e.body.figure].drag).toEqual(P.drag ? { ...P.drag } : undefined);
   });
 });
 
