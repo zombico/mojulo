@@ -1724,6 +1724,21 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           const battleSwings = !(wielder || mover) && rawSpec.moves && typeof rawSpec.moves === 'object' && Object.values(rawSpec.moves).some((c) => typeof c === 'string' && c.startsWith('swing_')) ? { swings: { contact: BATTLE_SWING_CONTACT } } : {};
           const heroOpts = { swing, ...(piloted ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(cardSlot ? { swings: { contact: cardSlot.strikeContact, word: cardSlot.swing, ...(fireFoot ? { fire: fireFoot } : {}), body: true, ...(cardSlot.art ? { style: cardSlot.art } : {}), ...(cardSlot.words ? { words: cardSlot.words } : {}), ...(cardSlot.aim ? { aim: cardSlot.aim } : {}) } } : {}), ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) };
           const fig0 = await heroFigure(name, rawSpec, heroOpts);
+          // A SABER DRAWN ONLY TO CUT (the rule's `sheathe`, feel/saber.js: a light saber's hero): what the hero holds marked
+          // corner by corner (`heldM`), the corners the hand's part has past its own with nothing held (the same hero baked
+          // bare: the held piece's are laid after the hand's), so the page shows them only through a cut. A part the bare
+          // bake does not open the same, unmarked: the saber shown as it was
+          if (rawSpec.hero && rawSpec.hero.gear && Array.isArray(fig0?.parts) && (payload.entities || []).some((e) => e && e.body && e.body.figure === name && e.rule && e.rule.sheathe)) {
+            const { gear: _held, ...bare } = rawSpec.hero, figB = await heroFigure(name, { ...rawSpec, hero: bare }, heroOpts);
+            fig0.parts = fig0.parts.map((p, i) => {
+              const q = figB?.parts?.[i];
+              if (!p || !q || typeof p.pos !== 'string' || typeof q.pos !== 'string' || p.pos === q.pos) return p;
+              const a = Buffer.from(p.pos, 'base64'), b = Buffer.from(q.pos, 'base64');
+              if (a.length <= b.length || !a.subarray(0, b.length).equals(b)) return p;
+              const m = Buffer.alloc(a.length / 12); m.fill(255, b.length / 12);
+              return { ...p, heldM: m.toString('base64') };
+            });
+          }
           // A TAUR (`taur`: a lower body's own figure spec, a beast's, figures/taur.js): this hero's torso, arms and head
           // stood on that body's withers, one skeleton and one skin, its swings on the beast's gaits. Absent, as it was
           const fig = rawSpec.taur && typeof rawSpec.taur === 'object' ? await (async () => {

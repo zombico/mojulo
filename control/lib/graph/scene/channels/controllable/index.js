@@ -42,7 +42,7 @@ import { heldGatesScript } from './held-gates-view.js';
 import { exploredViewScript } from './explored-view.js';
 import { steamScript } from './steam-view.js';
 import { rockScript } from './rock-view.js';
-import { roundLooks, roundLook, blastLook, BLAST_LOOK, BLAST_LOOK_MILITARY, SLASH_LOOK, SABER_STRAND } from '../../../gameworld/feel/round-look.js';
+import { roundLooks, roundLook, blastLook, BLAST_LOOK, BLAST_LOOK_MILITARY, SLASH_LOOK, SABER_STRAND, SABER_TRAIL } from '../../../gameworld/feel/round-look.js';
 import { spaceBlastScript } from './space-blast.js';
 import { castKitSource } from '../cast-rig.js';
 import { MORPH_DECODE } from '../../../figures/morph-sparse.js';
@@ -158,7 +158,7 @@ export function galaxyGlsl(G = CEL_GALAXY) {
     + `diffuseColor.rgb = galBase * mix(${f(G.shade)}, 1.0, toonLit) + galField(galQ) + ${v3(G.rim)} * galF * ${f(G.gain)}; }\\n`;
   return { helpers, body };
 }
-const PER_CORNER = ['uv', 'morph', 'corrective', 'nrm', 'tan', 'metal', 'q', 'spec', 'spec8', 'hcolS', 'faceM', 'sigM', 'galM'];
+const PER_CORNER = ['uv', 'morph', 'corrective', 'nrm', 'tan', 'metal', 'q', 'spec', 'spec8', 'hcolS', 'faceM', 'sigM', 'galM', 'heldM'];
 // A PART WITH ITS PAINT, ITS NORMALS AND ITS FACE (a realistic hero's: a corner a triangle, every number a float32), as
 // the page reads it (`full: 1`): the corners that are the same corner are one (its place, its colour, its paint's place,
 // its normal and its face's row all the same), the places on a uint16 grid over the part's own box as a unit rig's are
@@ -1267,6 +1267,9 @@ function __updateGearLines() {
   // stars inside and a light rim, CEL_GALAXY. None marked ⇒ not a byte of it)
   const figHasGalaxy = figHasToon && Object.values(figures || {}).some((f) => f && f.toon && Array.isArray(f.parts) && f.parts.some((p) => p && p.galM));
   const GAL = figHasGalaxy ? galaxyGlsl() : null;
+  // (and a SABER DRAWN ONLY TO CUT, feel/saber.js \`sheathe\`: what the hand holds marked, world-scene.js \`heldM\`; out only
+  // through a cut, its ink with it. None marked ⇒ not a byte of it)
+  const figHasHeld = figHasToon && Object.values(figures || {}).some((f) => f && f.toon && Array.isArray(f.parts) && f.parts.some((p) => p && p.heldM));
   // (a body that carries its relief, a realistic hero's: its normal map and its occlusion, roughness and metal, on its
   // paint's own atlas; the cast material reads them. None carries one: nothing emitted)
   const figHasRelief = figHasCast && Object.values(figures || {}).some((f) => f && f.cast && f.paintTex && (f.normalTex || f.ormTex));
@@ -1299,7 +1302,21 @@ function __inkRigPart(mesh, geo, fig, scale) {
   const pa = geo.getAttribute('position').array, idx = geo.index ? geo.index.array : null;
   let pos = pa;
   if (idx) { pos = new Float32Array(idx.length * 3); for (let i = 0; i < idx.length; i++) { const k = idx[i] * 3; pos[i * 3] = pa[k]; pos[i * 3 + 1] = pa[k + 1]; pos[i * 3 + 2] = pa[k + 2]; } }
-  if (pos.length < 9) return;
+  if (pos.length < 9) return;${figHasHeld ? `
+  // (a part holding a saber drawn only to cut: its held triangles inked in a hull of their own, shown with the saber)
+  const HA = geo.getAttribute('aToonHeld');
+  if (HA) {
+    const held = (i) => HA.getX(idx ? idx[i] : i) > 0.5, a = [], b = [];
+    for (let t = 0; t < pos.length / 9; t++) { const dst = held(t * 3) || held(t * 3 + 1) || held(t * 3 + 2) ? b : a; for (let k = 0; k < 9; k++) dst.push(pos[t * 9 + k]); }
+    if (b.length) {
+      const r = __inkFigRadius(fig), q = Math.max(r * 1.5e-3, 1e-6), width = __INKRIG.widthAbs != null ? __INKRIG.widthAbs / (scale > 0 ? scale : 1) : __INKRIG.width * r;
+      const ink = (P, into) => { if (P.length < 9) return; const F = new Float32Array(P), e = __inkBuild(F, __inkGeoNormals(F, __inkCentroid(F)), width, __INKRIG.crease, q, __INKRIG.color); into.add(e.hull);${toonInk.lines === false ? '' : ' into.add(e.lines);'} };
+      const hold = new THREE.Group(); mesh.add(hold); mesh.userData.heldInk = hold;
+      ink(a, mesh); ink(b, hold);
+      mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = 1; mesh.material.polygonOffsetUnits = 1; mesh.material.needsUpdate = true;
+      return;
+    }
+  }` : ''}
   const r = __inkFigRadius(fig), q = Math.max(r * 1.5e-3, 1e-6);
   const width = __INKRIG.widthAbs != null ? __INKRIG.widthAbs / (scale > 0 ? scale : 1) : __INKRIG.width * r;
   const e = __inkBuild(pos, __inkGeoNormals(pos, __inkCentroid(pos)), width, __INKRIG.crease, q, __INKRIG.color);
@@ -1775,7 +1792,9 @@ function __toonKeyOf(e, g) {
     // along-the-lane and its up taken toward the lamp's)
     if (best) { const ly = best[1] - p[1], lz = best[2] - z, ll = Math.hypot(ly, lz) || 1, k = ${CEL_BODY.lamp}, side = Math.hypot(__toonKey.y, __toonKey.z); __toonV.set(__toonKey.x, (1 - k) * __toonKey.y + k * side * ly / ll, (1 - k) * __toonKey.z + k * side * lz / ll).normalize(); }
   }
-  K.lerp(__toonV, 0.15).normalize();${figHasGalaxy ? `
+  K.lerp(__toonV, 0.15).normalize();${figHasHeld ? `
+  // (the saber out only through a cut: its corners and its ink)
+  if (g.userData.toonHeld) { const out = e.swingT != null && !!e.mvMove ? 1 : 0; g.userData.toonHeld.value = out; if (g.userData.heldInks) for (const h of g.userData.heldInks) h.visible = !!out; }` : ''}${figHasGalaxy ? `
   __galT.value = __world.time || 0;` : ''}
   // (CHARGING: the buster's charge lights its body up on its FRESNEL, in the level reached's colour, as much as it is full,
   // pulsing on the world's clock, faster once a level is reached: the whole body a little, toward its silhouette most)
@@ -1800,19 +1819,19 @@ const __chargePulse = (e) => ${CEL_CHARGE.low} + (1 - ${CEL_CHARGE.low}) * (0.5 
 // the body, the helmet with it, glows)
 function __toonMat(base, g) {
   const m = base.clone();
-  if (g && !g.userData.toonKey) { g.userData.toonKey = __toonKey.clone(); g.userData.toonCharge = new THREE.Vector4(0, 0, 0, 0);${figHasSignal ? ' g.userData.toonSig = { value: 0 };' : ''} }
+  if (g && !g.userData.toonKey) { g.userData.toonKey = __toonKey.clone(); g.userData.toonCharge = new THREE.Vector4(0, 0, 0, 0);${figHasSignal ? ' g.userData.toonSig = { value: 0 };' : ''}${figHasHeld ? ' g.userData.toonHeld = { value: 0 };' : ''} }
   const key = g ? g.userData.toonKey : __toonKey, charge = g ? g.userData.toonCharge : new THREE.Vector4(0, 0, 0, 0);
   m.userData.cel = true;
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
   m.onBeforeCompile = function (sh, r) {
     if (prev) prev.call(this, sh, r);
-    sh.uniforms.uToonKey = { value: key }; sh.uniforms.uToonStep = { value: __TOON_STEP }; sh.uniforms.uToonCharge = { value: charge };${figHasGalaxy ? ' sh.uniforms.uGalT = __galT;' : ''}${figHasSignal ? ' sh.uniforms.uToonSig = g ? g.userData.toonSig : { value: 0 };' : ''}
-    sh.vertexShader = 'attribute vec3 colorShade;\\nattribute float aToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\nvarying float vToonFace;\\n${figHasSignal ? 'attribute float aToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? 'attribute float aToonGal;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n' : ''}' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\\n${figHasSignal ? '  vToonSig = aToonSig;\\n' : ''}${figHasGalaxy ? '  vToonGal = aToonGal;\\n  vGalL = position;\\n' : ''}  vToonShade = colorShade;\\n  vToonN = normalize(mat3(modelMatrix) * normal);\\n  vToonW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n  vToonFace = aToonFace;');
-    sh.fragmentShader = 'uniform vec3 uToonKey;\\nuniform float uToonStep;\\nuniform vec4 uToonCharge;\\n${figHasSignal ? 'uniform float uToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? GAL.helpers : ''}varying float vToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\n' + sh.fragmentShader.replace('#include <color_fragment>',
-      '#if defined( USE_COLOR )\\n  vec3 toonN = normalize(vToonN) * (gl_FrontFacing ? 1.0 : -1.0);\\n  float toonLit = smoothstep(uToonStep - 0.03, uToonStep + 0.03, dot(toonN, uToonKey));\\n  diffuseColor.rgb *= mix(vToonShade, vColor.rgb, toonLit);\\n${figHasGalaxy ? GAL.body : ''}'
+    sh.uniforms.uToonKey = { value: key }; sh.uniforms.uToonStep = { value: __TOON_STEP }; sh.uniforms.uToonCharge = { value: charge };${figHasGalaxy ? ' sh.uniforms.uGalT = __galT;' : ''}${figHasHeld ? ' sh.uniforms.uHeldOn = g && g.userData.toonHeld ? g.userData.toonHeld : { value: 1 };' : ''}${figHasSignal ? ' sh.uniforms.uToonSig = g ? g.userData.toonSig : { value: 0 };' : ''}
+    sh.vertexShader = 'attribute vec3 colorShade;\\nattribute float aToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\nvarying float vToonFace;\\n${figHasSignal ? 'attribute float aToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? 'attribute float aToonGal;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n' : ''}${figHasHeld ? 'attribute float aToonHeld;\\nvarying float vToonHeld;\\n' : ''}' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\\n${figHasSignal ? '  vToonSig = aToonSig;\\n' : ''}${figHasGalaxy ? '  vToonGal = aToonGal;\\n  vGalL = position;\\n' : ''}${figHasHeld ? '  vToonHeld = aToonHeld;\\n' : ''}  vToonShade = colorShade;\\n  vToonN = normalize(mat3(modelMatrix) * normal);\\n  vToonW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n  vToonFace = aToonFace;');
+    sh.fragmentShader = 'uniform vec3 uToonKey;\\nuniform float uToonStep;\\nuniform vec4 uToonCharge;\\n${figHasSignal ? 'uniform float uToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? GAL.helpers : ''}${figHasHeld ? 'uniform float uHeldOn;\\nvarying float vToonHeld;\\n' : ''}varying float vToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\n' + sh.fragmentShader.replace('#include <color_fragment>',
+      '#if defined( USE_COLOR )\\n${figHasHeld ? '  if (vToonHeld > 0.5 && uHeldOn < 0.5) discard;\\n' : ''}  vec3 toonN = normalize(vToonN) * (gl_FrontFacing ? 1.0 : -1.0);\\n  float toonLit = smoothstep(uToonStep - 0.03, uToonStep + 0.03, dot(toonN, uToonKey));\\n  diffuseColor.rgb *= mix(vToonShade, vColor.rgb, toonLit);\\n${figHasGalaxy ? GAL.body : ''}'
       + '  if (uToonCharge.a > 0.0) { float toonF = pow(clamp(1.0 - abs(dot(toonN, normalize(cameraPosition - vToonW))), 0.0, 1.0), ${CEL_CHARGE.power}); diffuseColor.rgb += uToonCharge.rgb * uToonCharge.a * mix(${CEL_CHARGE.body} + ${CEL_CHARGE.rim} * toonF, ${CEL_CHARGE.faceRim} * toonF, step(0.5, vToonFace)); }\\n${figHasSignal ? `  if (vToonSig > 0.5) diffuseColor.rgb = vColor.rgb * (${CEL_SIGNAL.base} + ${CEL_SIGNAL.gain} * uToonSig) + vec3(${CEL_SIGNAL.white} * uToonSig * uToonSig);\\n` : ''}#endif');
   };
-  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|cel-body${figHasSignal ? '-sig' : ''}${figHasGalaxy ? '-gal' : ''}'; };
+  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|cel-body${figHasSignal ? '-sig' : ''}${figHasGalaxy ? '-gal' : ''}${figHasHeld ? '-held' : ''}'; };
   return m;
 }
 // (each corner's normal: the faces round its point that turn within the character light's crease (35°) of its own,
@@ -1949,7 +1968,7 @@ ${figSkinParts ? '  let __skinned = null;\n' : ''}  const boneMeshes = fig.bones
     // read it back as a NORMALIZED uint8 attribute so the GPU dequantizes ÷255 to the same [0,1].
     geo.setAttribute('color', new THREE.BufferAttribute(decodeU8(part.col), 3, true));${figHasToon ? `
     // (a cel body's part: its shade tone a corner, and its normals smoothed within the character light's crease)
-    if (fig.toon && part.colS) { geo.setAttribute('colorShade', new THREE.BufferAttribute(decodeU8(part.colS), 3, true)); geo.setAttribute('aToonFace', part.faceM ? new THREE.BufferAttribute(decodeU8(part.faceM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));${figHasSignal ? " geo.setAttribute('aToonSig', part.sigM ? new THREE.BufferAttribute(decodeU8(part.sigM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''}${figHasGalaxy ? " geo.setAttribute('aToonGal', part.galM ? new THREE.BufferAttribute(decodeU8(part.galM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''} if (!geo.getAttribute('normal')) geo.setAttribute('normal', new THREE.BufferAttribute(__toonNormals(geo.getAttribute('position').array, geo.index ? geo.index.array : null), 3)); }` : ''}${figHasPaint ? `
+    if (fig.toon && part.colS) { geo.setAttribute('colorShade', new THREE.BufferAttribute(decodeU8(part.colS), 3, true)); geo.setAttribute('aToonFace', part.faceM ? new THREE.BufferAttribute(decodeU8(part.faceM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));${figHasSignal ? " geo.setAttribute('aToonSig', part.sigM ? new THREE.BufferAttribute(decodeU8(part.sigM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''}${figHasHeld ? " geo.setAttribute('aToonHeld', part.heldM ? new THREE.BufferAttribute(decodeU8(part.heldM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''}${figHasGalaxy ? " geo.setAttribute('aToonGal', part.galM ? new THREE.BufferAttribute(decodeU8(part.galM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''} if (!geo.getAttribute('normal')) geo.setAttribute('normal', new THREE.BufferAttribute(__toonNormals(geo.getAttribute('position').array, geo.index ? geo.index.array : null), 3)); }` : ''}${figHasPaint ? `
     const map = fig.paintTex && ((part.uv && !part.q) || part.uq) ? __rigTex(fig) : null;
     if (map) { if (part.uq) { const u = __decodeU16(part.uq), f = new Float32Array(u.length); for (let i = 0; i < u.length; i += 2) { f[i] = part.uo[0] + u[i] * part.us[0]; f[i + 1] = part.uo[1] + u[i + 1] * part.us[1]; } geo.setAttribute('uv', new THREE.BufferAttribute(f, 2)); } else geo.setAttribute('uv', new THREE.BufferAttribute(decodeF32(part.uv), 2)); }` : ''}${figHasFace ? `
     if (fig.face && part.morph && (!part.q || part.full)) __rigMorph(fig, part, geo);` : ''}${figHasCast ? `
@@ -1966,7 +1985,8 @@ ${roomLit ? `    // (a body a room lights, the room's light below: its normals, 
 ` : ''}    geo.computeBoundingSphere();
     const mesh = new ${figSkinParts ? '(SK ? THREE.SkinnedMesh : THREE.Mesh)' : 'THREE.Mesh'}(geo, ${figHasCast ? `fig.cast ? __castMat(fig, { vertexColors: true, side: THREE.DoubleSide${figHasPaint ? (figHasMask ? ', ...(map ? { map, ...(fig.paintTex.alphaMask ? { alphaTest: 0.4 } : {}) } : {})' : ', ...(map ? { map } : {})') : ''}${figHasRelief ? ', ...(map ? __castRelief(fig) : {})' : ''} }) : ` : ''}new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide${figHasPaint ? (figHasMask ? ', ...(map ? { map, ...(fig.paintTex.alphaMask ? { alphaTest: 0.4 } : {}) } : {})' : ', ...(map ? { map } : {})') : ''} }));${figHasCast ? `
     if (fig.cast) mesh.receiveShadow = true;` : ''}${figHasFace ? `
-    if (geo.morphAttributes.position) mesh.updateMorphTargets();` : ''}${toonHook}${rigSpecHook}${rigMetalHook}${rigRimHook}${rigInkHook}${castHook}
+    if (geo.morphAttributes.position) mesh.updateMorphTargets();` : ''}${toonHook}${rigSpecHook}${rigMetalHook}${rigRimHook}${rigInkHook}${figHasHeld ? `
+    if (mesh.userData.heldInk) (group.userData.heldInks || (group.userData.heldInks = [])).push(mesh.userData.heldInk);` : ''}${castHook}
 ${haloOn ? `    if (part.hc) __haloMat(mesh.material, fig);
 ` : ''}    mesh.matrixAutoUpdate = false;
     mesh.frustumCulled = false;   // matrices mutate per frame
@@ -5397,10 +5417,12 @@ ${sfFx ? `    // (never drawn smaller than its least size on screen: past the ra
 const __SLASH = ${safeJson(SLASH_LOOK)}, __SLASH_B = ${safeJson(BLAST_LOOK)};
 const __slashRamp = ${blastLook.toString()};
 const __slashes = {};
+// (a CRESCENT, as the saber heroes' cuts are drawn: its outer edge the arc, its inner edge drawn in toward the arc's middle,
+// so it is thickest mid-sweep and tapers to a point at each end; across it, inner to outer, the same light)
 function __slashGeo(arc, R, W) {
   const N = 40, a0 = arc[0] * Math.PI / 180, a1 = arc[1] * Math.PI / 180, pos = new Float32Array((N + 1) * 2 * 3), uv = new Float32Array((N + 1) * 2 * 2), idx = [];
-  for (let i = 0; i <= N; i++) { const t = i / N, a = a0 + (a1 - a0) * t;
-    for (let j = 0; j < 2; j++) { const r = j ? R : R - W, k = i * 2 + j; pos[k * 3] = Math.cos(a) * r; pos[k * 3 + 1] = Math.sin(a) * r; pos[k * 3 + 2] = 0; uv[k * 2] = t; uv[k * 2 + 1] = j; }
+  for (let i = 0; i <= N; i++) { const t = i / N, a = a0 + (a1 - a0) * t, w = W * __SLASH.crescent * Math.pow(Math.sin(Math.PI * t), 0.75);
+    for (let j = 0; j < 2; j++) { const r = j ? R : R - w, k = i * 2 + j; pos[k * 3] = Math.cos(a) * r; pos[k * 3 + 1] = Math.sin(a) * r; pos[k * 3 + 2] = 0; uv[k * 2] = t; uv[k * 2 + 1] = j; }
     if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); return g;
 }
@@ -5411,7 +5433,11 @@ function __slashMat(L) {
     uniforms: { uCore: { value: new THREE.Color(L.ramp[0]) }, uHue: { value: new THREE.Color(L.ramp[1]) }, uDeep: { value: new THREE.Color(L.ramp[2]) }, uHead: { value: 0 }, uFade: { value: 0 }, uCoreW: { value: __SLASH.core } },
     vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 uCore; uniform vec3 uHue; uniform vec3 uDeep; uniform float uHead; uniform float uFade; uniform float uCoreW;\\nvarying vec2 vUv;\\n'
-      + 'void main() {\\n  float a = vUv.x, r = vUv.y;\\n  if (a > uHead) discard;\\n'
+      + 'void main() {\\n  float a = vUv.x, r0 = vUv.y;\\n  if (a > uHead) discard;\\n'
+      // (the part swept so far a CRESCENT of its own: its width tapering to a point at its head as at its tail, the light's
+      // ramp across whatever width shows, so the cut never ends in a straight edge)
+      + '  float gw = pow(max(sin(3.14159 * a), 1e-3), 0.75), ww = pow(sin(3.14159 * clamp(a / max(uHead, 1e-3), 0.0, 1.0)), 0.75), k = clamp(ww / gw, 0.0, 1.0);\\n'
+      + '  if (r0 < 1.0 - k) discard;\\n  float r = (r0 - (1.0 - k)) / max(k, 1e-3);\\n'
       + '  float tail = clamp(1.0 - (uHead - a) / 0.6, 0.0, 1.0);\\n'
       + '  float body = smoothstep(0.0, 0.45, r) * (1.0 - smoothstep(0.94, 1.0, r));\\n'
       + '  float core = smoothstep(1.0 - uCoreW - 0.1, 1.0 - uCoreW * 0.3, r);\\n'
@@ -5462,15 +5488,68 @@ function __strandMake(e) {
     const q = new THREE.Mesh(g, __strandMat(L, halo)); q.frustumCulled = false; q.raycast = function () {}; q.renderOrder = halo ? 6 : 7; scene.add(q); return q; };
   return { m, tip, base, halo: mk(true), blade: mk(false) };
 }
+// THE CUT'S TRAIL (round-look.js SABER_TRAIL): the light saber's slash drawn off its blade, continuous behind it: each frame
+// of a cut the blade's base and tip are kept (and between frames the blade turned about its base, so the tip's path stays
+// an arc), a ribbon through them, its newest end the blade's whole length, each older one drawn in toward the tip as it
+// ages, so the tail thins to a CRESCENT along the tip's arc, fading; across it the slash's light (the white-hot core along
+// the tip's edge, the hue, the hue deep at the blade's root)
+const __TRAIL = ${safeJson(SABER_TRAIL)};
+function __trailMake(e) {
+  const N = __TRAIL.samples, g = new THREE.BufferGeometry(), idx = [];
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2 * 2), 2));
+  for (let i = 0; i < N - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+  g.setIndex(idx); g.setDrawRange(0, 0);
+  const L = __slashRamp(e.rule.strikeFx.color, 'impact', __SLASH_B);
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { uCore: { value: new THREE.Color(L.ramp[0]) }, uHue: { value: new THREE.Color(L.ramp[1]) }, uDeep: { value: new THREE.Color(L.ramp[2]) }, uCoreW: { value: __SLASH.core } },
+    vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 uCore; uniform vec3 uHue; uniform vec3 uDeep; uniform float uCoreW;\\nvarying vec2 vUv;\\n'
+      + 'void main() {\\n  float age = vUv.x, r = vUv.y;\\n'
+      + '  float body = smoothstep(0.0, 0.45, r) * (1.0 - smoothstep(0.96, 1.0, r));\\n'
+      + '  float core = smoothstep(1.0 - uCoreW - 0.1, 1.0 - uCoreW * 0.3, r);\\n'
+      + '  vec3 c = mix(mix(uDeep, uHue, smoothstep(0.0, 0.7, r)), uCore, core);\\n'
+      + '  float al = body * pow(max(0.0, 1.0 - age), 1.4);\\n  gl_FragColor = vec4(c * al, al);\\n}' });
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.raycast = function () {}; m.renderOrder = 6; scene.add(m);
+  return { m, pts: [] };
+}
+const __trA = new THREE.Vector3(), __trB = new THREE.Vector3(), __trD0 = new THREE.Vector3(), __trD1 = new THREE.Vector3();
+// (a frame's blade kept, and between it and the last the blade turned about its base: the tip's path an arc, not chords)
+function __trailKeep(R, A, B, t) {
+  const P = R.pts, last = P[P.length - 1];
+  if (last && t - last.t < 1e-6) return;
+  if (last) {
+    __trD0.subVectors(last.b, last.a); const l0 = __trD0.length(); __trD0.multiplyScalar(1 / Math.max(l0, 1e-6));
+    __trD1.subVectors(B, A); const l1 = __trD1.length(); __trD1.multiplyScalar(1 / Math.max(l1, 1e-6));
+    const ang = Math.acos(Math.max(-1, Math.min(1, __trD0.dot(__trD1)))), n = Math.max(1, Math.min(16, Math.ceil(ang / __TRAIL.step)));
+    for (let i = 1; i < n; i++) { const f = i / n; __trA.lerpVectors(last.a, A, f); __trB.lerpVectors(__trD0, __trD1, f).normalize().multiplyScalar(l0 + (l1 - l0) * f).add(__trA); P.push({ a: __trA.clone(), b: __trB.clone(), t: last.t + (t - last.t) * f }); }
+  }
+  P.push({ a: A.clone(), b: B.clone(), t });
+  while (P.length > __TRAIL.samples) P.shift();
+}
+function __trailDraw(R) {
+  const now = __world.time, P = R.pts;
+  while (P.length && now - P[0].t > __TRAIL.life) P.shift();
+  const g = R.m.geometry, pos = g.attributes.position, uv = g.attributes.uv, n = P.length;
+  if (n < 2) { g.setDrawRange(0, 0); return; }
+  for (let i = 0; i < n; i++) {
+    const S = P[n - 1 - i], u = Math.min(1, (now - S.t) / __TRAIL.life), k = __TRAIL.taper * Math.pow(u, 0.7);
+    __trA.lerpVectors(S.a, S.b, Math.max(__TRAIL.root, k));
+    pos.setXYZ(i * 2, __trA.x, __trA.y, __trA.z); pos.setXYZ(i * 2 + 1, S.b.x, S.b.y, S.b.z);
+    uv.setXY(i * 2, u, 0); uv.setXY(i * 2 + 1, u, 1);
+  }
+  pos.needsUpdate = true; uv.needsUpdate = true; g.setDrawRange(0, (n - 1) * 6);
+}
 const __stA = new THREE.Vector3(), __stB = new THREE.Vector3(), __stD = new THREE.Vector3(), __stS = new THREE.Vector3(), __stC = new THREE.Vector3();
 const __stShown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 function __strandFx(e) {
   let T = __strands[e.id];
   if (T === undefined) { T = __strandMake(e); if (T !== undefined) __strands[e.id] = T; }
   if (!T) return;
-  const on = !e.gone && __stShown(T.m);
+  if (!T.trail) T.trail = __trailMake(e);
+  const on = !e.gone && __stShown(T.m)${figHasHeld ? ' && (!e.rule.sheathe || (e.swingT != null && !!e.mvMove))' : ''};
   T.halo.visible = T.blade.visible = on;
-  if (!on) return;
+  if (!on) { __trailDraw(T.trail); return; }
   T.base.getWorldPosition(__stA); T.tip.getWorldPosition(__stB);
   __stD.subVectors(__stB, __stA); const len = __stD.length(); if (len < 1e-3) return; __stD.multiplyScalar(1 / len);
   __stC.addVectors(__stA, __stB).multiplyScalar(0.5); __stS.subVectors(camera.position, __stC).cross(__stD).normalize();
@@ -5483,9 +5562,14 @@ function __strandFx(e) {
     c.forEach(([p, s], i) => pos.setXYZ(i, p.x + __stS.x * s, p.y + __stS.y * s, p.z + __stS.z * s));
     pos.needsUpdate = true; q.material.uniforms.uK.value = k; q.material.uniforms.uT.value = __world.time;
   }
+  // (its cut's trail: the blade kept through the cut's own window, its light's flare (not the wind-up before it), from the
+  // hilt's top to the light's end)
+  if (live && e.mvMove) { __stD.subVectors(__stB, __stA).normalize(); __trailKeep(T.trail, __stA, __stB.clone().addScaledVector(__stD, __STRAND.body * __STRAND.cap), __world.time); }
+  __trailDraw(T.trail);
 }
 function __slashFx(e) {
   const r = e.rule, P = e.strikeParams, mv = e.mvMove && r.moveset.moves[e.mvMove];
+  if (__strands[e.id]) return;   // (a light saber's cut is its blade's trail, __trailDraw; the arc a steel blade's)
   let S = __slashes[e.id];
   if (!S) { S = __slashes[e.id] = { g: new THREE.Group(), meshes: {}, mat: __slashMat(__slashRamp(r.strikeFx.color, 'impact', __SLASH_B)), end: null, key: null }; S.g.renderOrder = 6; scene.add(S.g); }
   // (the live cut's sweep through its contact window, a little ahead of it; after the window, its fade over the life)
