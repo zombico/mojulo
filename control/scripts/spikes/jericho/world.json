@@ -1881,71 +1881,98 @@
             "kind": "post",
             "at": [
               7,
-              -19
+              -21
             ],
             "facing": [
-              -4,
-              -22
+              0,
+              -21
             ],
             "cone": 0.6,
-            "range": 15
+            "range": 14
           },
           {
             "wears": "rifleman",
             "id": "west-patrol",
             "kind": "patrol",
             "at": [
-              -12,
-              -14
+              -22.5,
+              6
             ],
             "to": [
-              -12,
-              16
+              -22.5,
+              22
             ]
           },
           {
             "wears": "rifleman",
-            "id": "floor-patrol",
+            "id": "south-lane",
             "kind": "patrol",
             "at": [
-              10,
-              -14
+              -18,
+              -7.5
             ],
             "to": [
-              10,
-              18
+              18,
+              -7.5
             ],
             "speed": 1.1
+          },
+          {
+            "wears": "rifleman",
+            "id": "mid-patrol",
+            "kind": "patrol",
+            "at": [
+              11,
+              -6
+            ],
+            "to": [
+              11,
+              6
+            ],
+            "speed": 0.9
+          },
+          {
+            "wears": "sentry",
+            "id": "north-lane",
+            "kind": "patrol",
+            "at": [
+              -1,
+              25
+            ],
+            "to": [
+              18,
+              25
+            ]
           },
           {
             "wears": "sentry",
             "id": "desk-sentry",
             "kind": "post",
             "at": [
-              -14,
-              24
+              -11,
+              25
             ],
             "facing": [
-              -14,
-              10
+              -18,
+              25
             ],
             "cone": 0.55,
-            "range": 14
+            "range": 12
           },
           {
             "wears": "breacher",
             "id": "door-post",
             "kind": "post",
             "at": [
-              20,
-              9
+              22.3,
+              -5
             ],
             "facing": [
-              8,
-              9
+              22.3,
+              5
             ],
-            "cone": 0.6,
-            "range": 15
+            "cone": 0.55,
+            "range": 13
           }
         ],
         "alarm": {
@@ -1988,7 +2015,10 @@
             },
             "parked": [
               "all-terrain walker"
-            ]
+            ],
+            "fight": {
+              "cover": true
+            }
           }
         },
         "marks": {

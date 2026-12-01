@@ -3,7 +3,7 @@
 // shell itself; the walkway's rules on the one tall room a suite holds.
 import { describe, expect, it } from 'vitest';
 import { planStage, buildStageGeometry, STAGE_KITS, assembleStageScene, resolveStageLights } from './stage.js';
-import { bayRoom } from './bay.js';
+import { bayRoom, BAY_NIGHT } from './bay.js';
 import { BAY_REGISTERS } from './style/bay-kits.js';
 import { CONSTRUCTIONS } from './style/bay-axes.js';
 import { readFormLight } from '../form/room-form.js';
@@ -168,5 +168,18 @@ describe('a walkway is entered, and its banisters block', () => {
     const laws = assembleStageScene(SUITE, {}).bay.laws;
     expect(laws.map((l) => l.law)).toEqual(['layers', 'overhead', 'two-scales', 'walkway-entries', 'banisters-block', 'two-ways-in', 'glass-marked', 'accent']);
     expect(laws.filter((l) => !l.ok)).toEqual([]);
+  });
+});
+
+describe('a bay at night', () => {
+  it('its high-bays turned down and reaching less far, pools on the floor; its ambient taken down; its windows no day', () => {
+    const day = planStage(SUITE), night = planStage({ ...SUITE, time: 'night' }), gn = buildStageGeometry(night);
+    const hb = (g) => g.seats.filter((x) => x.fixture === 'highbay');
+    const [d0, n0] = [hb(geom)[0], hb(gn)[0]];
+    expect(n0.intensity).toBeCloseTo(d0.intensity * BAY_NIGHT.lamp, 4);
+    expect(n0.radius).toBeLessThan(d0.radius);
+    const lum = (hex) => parseInt(hex.slice(1, 3), 16) + parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16);
+    expect(lum(night.ref.light.ambient)).toBeLessThan(lum(day.ref.light.ambient) * (BAY_NIGHT.ambient + 0.05));
+    expect(gn.seats.some((x) => x.fixture === 'daylight')).toBe(false);
   });
 });

@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readInfiltration } from './infiltration-words.js';
 import { infiltrationStage, infiltrationCast, infiltrationEnds } from './infiltration-level.js';
 import { buildingOf } from './infiltration-building.js';
+import { parkedSize } from '../vehicle-registry/parked.js';
+import { footprintOf } from '../era/compose-dress.js';
 
 // A STEALTH LEVEL IN A BUILDING: a sea pen its program builds, played in its hall; nothing of ours drawn, the places
 // carried from the hall's middle onto its floor, a ship moored in the basin its floor's opening is
@@ -66,6 +68,20 @@ describe('a stealth level in a building', () => {
     expect(() => readInfiltration({ ...w, start: [-45, 19], tasks: [{ reach: [66, 30] }] })).not.toThrow();
     expect(() => readInfiltration({ night: true, start: [0, 3], tasks: [{ reach: [0, 9] }], guards: [], ground: { building: { use: 'lab-building', in: 'wing' } } })).toThrow(/'hall'.*'building'/);
     expect(() => readInfiltration({ night: true, start: [0, 3], tasks: [{ reach: [0, 9] }], guards: [], ground: { building: { use: 'lab-building', in: 'building', scale: 3 } } })).toThrow(/scale is 1 to 2/);
+  });
+
+  it('lays its halls as a fighting map where asked, its cover kept off a vehicle parked there', () => {
+    const w = { night: true, start: [-10, 0], tasks: [{ reach: [10, 0], r: 3 }], guards: [], ground: { building: { use: 'test-bay', fight: { cover: true }, parked: ['all-terrain walker'] } } };
+    const Tc = buildingOf(readInfiltration(w)), cover = Tc.recipe.props.filter((it) => it.id.includes('/cover/'));
+    expect(Tc.recipe.program.fight).toEqual({ cover: true });
+    expect(cover.length).toBeGreaterThan(4);
+    const [p] = Tc.recipe.parked, v = parkedSize(p.vehicle);
+    for (const it of Tc.recipe.props) {
+      if (it.wall) continue;
+      const f = footprintOf(it), clear = f.max[0] <= p.at[0] - v.L / 2 || f.min[0] >= p.at[0] + v.L / 2 || f.max[1] <= p.at[1] - v.W / 2 || f.min[1] >= p.at[1] + v.W / 2;
+      expect(clear, it.id).toBe(true);
+    }
+    expect(() => readInfiltration({ ...w, ground: { building: { use: 'test-bay', fight: 'yes' } } })).toThrow(/fighting-map dials/);
   });
 
   it('refuses a box of our own and a use with no hall to play in', () => {

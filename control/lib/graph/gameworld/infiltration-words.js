@@ -82,10 +82,11 @@ export function readInfiltration(v, at = 'infiltration') {
   // moored in it; its places said from the middle of its hall on its floor, its cover its rooms' stock)
   let building = null;
   if (v.ground?.building !== undefined) {
-    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'ship', 'parked'];
+    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'ship', 'parked'];
     if (!isObj(B) || Object.keys(B).some((k) => !BK.includes(k)) || typeof B.use !== 'string') fail(`.ground.building is { ${BK.join(', ')} }: a building its program builds, played in its hall`);
     if (B.in !== undefined && !['hall', 'building'].includes(B.in)) fail(`.ground.building.in is 'hall' (played in its hall, places from its middle) or 'building' (the whole of it, places from its way in)`);
     if (B.scale !== undefined && !(Number.isFinite(B.scale) && B.scale >= 1 && B.scale <= 2)) fail('.ground.building.scale is 1 to 2 (laid larger for a third-person camera)');
+    if (B.fight !== undefined && !(B.fight === true || isObj(B.fight))) fail('.ground.building.fight is the program\'s fighting-map dials (era/programs.js FIGHT): true, or { cover?, rings?, … }: its halls broken by their own stock');
     if (B.ship !== undefined) mooredWords(B.ship, '.ground.building.ship', 'from the middle of its hall', fail);
     if (Array.isArray(v.cover) && v.cover.length) fail('.cover is a box of our own; in a building the cover is its rooms\' stock (era/stocking.js)');
     building = JSON.parse(JSON.stringify(B));

@@ -144,6 +144,8 @@ const kitLaws = (kit) => {
 function kitOptions(kit) {
   const S = styleOf(kit) || {}, out = [];
   if (S.night && kit.sun) out.push(`"time": "night" (its style card's moon and air)`);
+  // (a bay at night, stage.js bayNight: no night card, its own lamps its only light)
+  else if (kit.B && !(kit.dress && kit.dress.night)) out.push(`"time": "night" (windows dark, its own lamps in pools)`);
   if (S.decay) out.push(`"decay": { … } (blackout, abandonment: picks are seeded)`);
   if (S.sway) out.push(`"wind": { … } (its hung cloth and leaves swing)`);
   if (S.fire) out.push(`"fire": true (braziers by the portal light the room)`);

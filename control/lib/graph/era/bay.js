@@ -62,8 +62,10 @@ import { outsideSpans, glazeOpening, sunPatches, booth, reveal } from './bay-gla
 const Z = [0, 0, 1], DOWN = [0, 0, -1];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // a bay at night (a stage's `time: 'night'`): the dark beyond its windows, a night's sky up them, lit a little
-// (its panes the night beyond them, darker and more of the view, and no glint of a day's sky on them)
-const BAY_NIGHT = Object.freeze({ sky: Object.freeze({ zenith: '#0c1422', horizon: '#1c2532' }), glow: 0.35, pane: '#18212d', paneAlpha: 0.7 });
+// (its panes the night beyond them, darker and more of the view, and no glint of a day's sky on them); its high-bays
+// turned down (`lamp`, their strength) and reaching less far (`reach`, in their heights), so they lay pools on the floor
+// with the dark between them, not the day's even light (stage.js takes its `ambient` down with them)
+export const BAY_NIGHT = Object.freeze({ sky: Object.freeze({ zenith: '#0c1422', horizon: '#1c2532' }), glow: 0.35, pane: '#18212d', paneAlpha: 0.7, lamp: 0.75, reach: 1.25, ambient: 0.3 });
 // how far a high-bay lamp reaches, in its heights over the floor: its pool laid on the floor under it however high it hangs
 const HIGHBAY_REACH = 2;
 // a decal's lift off the floor (a painted line, an inset lamp): over the floor, never fighting it
@@ -101,7 +103,7 @@ export function bayRoom(out, r, ri, kit, surf, rooms = []) {
     out.push(lit([[c[0] - R * 0.7, c[1] - R * 0.7, zL - 0.005], [c[0] - R * 0.7, c[1] + R * 0.7, zL - 0.005], [c[0] + R * 0.7, c[1] + R * 0.7, zL - 0.005], [c[0] + R * 0.7, c[1] - R * 0.7, zL - 0.005]], DOWN, Hb.fill, 'stage:lamp', `0 0 16px 6px ${Hb.color}`, 3));
     // (a high-bay lights the floor under it: its reach at least HIGHBAY_REACH times its height over the floor, so a tall
     // hall's lamps lay their pools on its floor, where the card's reach would die out on the way down)
-    seats.push({ at: P([c[0], c[1], zL - 0.3]), n: DOWN, color: Hb.color, intensity: Hb.intensity, radius: r5(Math.max(Hb.radius, HIGHBAY_REACH * zL)), fixture: 'highbay' });
+    seats.push({ at: P([c[0], c[1], zL - 0.3]), n: DOWN, color: Hb.color, intensity: B.night ? r5(Hb.intensity * BAY_NIGHT.lamp) : Hb.intensity, radius: r5(Math.max(Hb.radius, (B.night ? BAY_NIGHT.reach : HIGHBAY_REACH) * zL)), fixture: 'highbay' });
     structure.lamps.push(P(c));
   };
 

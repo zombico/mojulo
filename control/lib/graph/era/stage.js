@@ -54,7 +54,7 @@ import { plazaDress } from './plaza-dress.js';
 import { DELFINO_PLAZA } from './style/delfino-plaza.js';
 import { RESEARCH_LAB } from './style/research-lab.js';
 import { labRoom } from './lab.js';
-import { bayRoom, bayLaws, catwalkLayout } from './bay.js';
+import { bayRoom, bayLaws, catwalkLayout, BAY_NIGHT } from './bay.js';
 import { bayKit, bayKitOf, BAY_REGISTERS } from './style/bay-kits.js';
 import { composeForBuild, rolesPinned, beatsPinned } from './compose.js';
 import { roomRoles } from './compose-roles.js';
@@ -788,7 +788,10 @@ export function planStage(m = {}) {
   // (a BAY at night, era/bay.js: no night card and no sun, an interior lit by its own lamps; its windows dark, no day let in)
   const bayNight = time === 'night' && !N && !!kit.B;
   if (time === 'night' && !(N && kit.sun) && !bayNight) throw new Error(`stage: kit '${kitId}' has no night (its style card carries none)`);
-  const nightRef = N ? { ...ref, light: { ...ref.light, ambient: N.light.ambient, key: { color: N.moon.color, elevation: N.moon.elevation, azimuth: N.moon.azimuth } }, air: { ...ref.air, ...N.air } } : ref;
+  // (a bay at night keeps its reference's light but for its ambient, taken down: the day's even fill is what made a
+  // hall at night read as lit through, bay.js BAY_NIGHT)
+  const nightRef = N ? { ...ref, light: { ...ref.light, ambient: N.light.ambient, key: { color: N.moon.color, elevation: N.moon.elevation, azimuth: N.moon.azimuth } }, air: { ...ref.air, ...N.air } }
+    : bayNight ? { ...ref, light: { ...ref.light, ambient: rgbHex(hexRgb(ref.light.ambient).map((v) => v * BAY_NIGHT.ambient)) } } : ref;
   const nightKit = N ? { ...kit, sky: { ...kit.sky, ...N.sky, sunGain: N.moon.gain } } : bayNight ? { ...kit, B: { ...kit.B, night: true } } : kit;
   // `decay` (decay.js): how hard each event hit and where; a blackout takes the ambient down and thickens the air
   const Dk = readDecay(m.decay);

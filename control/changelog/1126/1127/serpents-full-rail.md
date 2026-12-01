@@ -356,3 +356,14 @@
   was lifted onto the roof or into the ceiling (and none passed its clear-view test). Where the ground read from the sky
   stands well over the subjects (a roof, a deck overhead), the camera stands on the floor just under it; inside a hill
   nothing is under it, and the hill's top still lifts it.
+- **A bay's lamps at night** (era/bay.js `BAY_NIGHT`, era/stage.js): a bay at night kept its reference's daytime ambient,
+  only its windows dark, so a hall read lit through, its floor near white. At night its ambient is taken down and its
+  high-bays turned down and reaching less far, so they lay pools on the floor with the dark between them.
+- **A stealth level's building laid as a fighting map** (gameworld/infiltration-building.js `fight`; era/stocking.js; vehicle-registry/parked.js
+  parkedSize): a building's words may ask the program's fighting-map dials (`fight: { cover: true }`: its halls broken by
+  their own stock on a seeded lattice, a baffle off each doorway), and nothing it is dressed with stands over a vehicle
+  parked in it (its stock and cover laid, those over a vehicle's floor and a stride round it left out). A test bay's
+  cover is its parts' containers, two cells long and turned by the dice: walls a body is hidden behind, lanes between
+  them. Prototype bay 1 is laid so: the corridor door baffled, the floor a maze of container walls round the walker's
+  apron, its guards re-plotted along the lanes (a patrol down the west wall, one on the south lane, a short beat in the
+  middle, the north lane, a sentry watching the desk, a post behind the bay doors' baffle).
