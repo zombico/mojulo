@@ -26,6 +26,7 @@
  *
  * Pure.
  */
+import { pitRadius } from '../era/pit.js';
 import { layFight } from '../gameroom/fight.js';
 import { roomNeeds } from '../gameroom/needs.js';
 import { fightLaws, fitsLaw } from '../gameroom/laws.js';
@@ -99,11 +100,15 @@ export function layTasks(G, level, stage) {
     if (!R) { findings.push(`task ${k + 1}: the building has no room '${T.at}' (${plan.rooms.map((r) => r.id).join(', ')})`); return; }
     // (the room it is come into by: a doorway from the way in's side; the building's first room, by its front, -y)
     const ways = doors.get(R.id), entry = ways.find((w) => w.into)?.id ?? null, from = entry ? null : [R.x + R.w / 2, R.y];
-    const box = { x: R.x, y: R.y, w: R.w, d: R.d, h: R.h, z: R.z0 ?? 0 };
+    // (a room made a fighting PIT, its plot's `pit`: the fight laid on the square round its sand, so its ring and its boss
+    // stand on the sand and the tiers bound it, and the sand left bare of the fight's pieces: era/pit.js)
+    const pitW = plan.plot && plan.plot[R.id] && plan.plot[R.id].pit, sandR = pitW ? pitRadius(R.w, R.d, pitW) : 0;
+    const box = pitW ? { x: r3(R.x + R.w / 2 - sandR), y: r3(R.y + R.d / 2 - sandR), w: r3(sandR * 2), d: r3(sandR * 2), h: R.h, z: R.z0 ?? 0 }
+      : { x: R.x, y: R.y, w: R.w, d: R.d, h: R.h, z: R.z0 ?? 0 };
     const fight = layFight(needs, { kind: F.kind, seed: F.seed, box, ways: ways.map((w) => ({ id: w.id, at: w.at })), entry, from });
     const laws = [...fightLaws(fight.local, needs), fitsLaw(box, needs, F.kind)];
     const placed = fightPlacements(G, fight, fightCast(G, F.kind, F.waves ?? null), { tag: `t${k + 1}` });
-    for (const p of fight.primitives) {
+    for (const p of pitW ? [] : fight.primitives) {
       const kind = PROP_OF[p.kind];
       if (!kind || PRIMITIVES[p.kind].mark) continue;
       props.push({ id: `${T.at}/fight/${p.id}`, kind, room: R.id, at: [p.at[0], p.at[1]], facing: p.rot === 90 ? '+x' : '+y' });

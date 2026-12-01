@@ -15,6 +15,7 @@
  *
  *   PIT              the defaults
  *   readPit(v, at)   → the pit's words checked (throws naming the fault)
+ *   pitRadius(w, d, words) → the sand's radius in a room so wide and deep: where a fight laid in it keeps to
  *   pitOf(plan)      → { faces, colliders, braziers, rooms } for every room whose plot asks for a pit: its faces lit with
  *                      the room's (laid before the bake), its colliders (the tiers solid to walk into: each kept riser's
  *                      chord, and each passage's sides), its braziers (lights, fixture 'brazier', and their fire)
@@ -46,6 +47,13 @@ export function readPit(v, at) {
   return O;
 }
 
+/** The sand's radius in a room of width `w` and depth `d` under a pit's words (its own `r`, else the room's least half less
+ *  its tiers): what a fight laid in it keeps to (gameworld/tasks.js) */
+export function pitRadius(w, d, words = {}) {
+  const Pt = { ...PIT, ...(words === true ? {} : words) };
+  return Pt.r ?? Math.max(4, Math.min(w, d) / 2 - Pt.rows * Pt.step - 0.5);
+}
+
 // a face of four (or three) corners, textured as the room's own surfaces are, its uv the plane it lies in
 function quad(out, pts, n, surf, uvOf) {
   out.push({ corners: pts.map((p) => P(p)), normal: n.map(r5), outNormal: n.map(r5), texture: surf.key, textureLit: !!surf.key, uv: pts.map((p) => uvOf(p).map(r5)), tint: surf.tint, group: surf.group });
@@ -55,7 +63,7 @@ function quad(out, pts, n, surf, uvOf) {
 function pitOfRoom(plan, r, O, focusGate) {
   const Pt = { ...PIT, ...O }, faces = [], colliders = [], braziers = [];
   const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, hx = (r.x1 - r.x0) / 2, hy = (r.y1 - r.y0) / 2, z0 = r.z0 ?? 0;
-  const R0 = Pt.r ?? Math.max(4, Math.min(hx, hy) - Pt.rows * Pt.step - 0.5), n = Pt.segments, rows = Pt.rows, rise = Pt.rise, step = Pt.step;
+  const R0 = pitRadius(2 * hx, 2 * hy, O), n = Pt.segments, rows = Pt.rows, rise = Pt.rise, step = Pt.step;
   const lin = (h) => hexRgb(h).map((v) => r5(v));
   const trimT = plan.kit.tiles.trim, floorT = plan.kit.tiles.floor;
   const stone = { key: trimT && (trimT.family ? `${trimT.family}-a` : trimT.key), scale: (trimT && trimT.scale) || 1.6, tint: lin(Pt.stone), group: 'stage:wall' };

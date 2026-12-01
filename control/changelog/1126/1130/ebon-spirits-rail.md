@@ -203,7 +203,8 @@
   champion's gate, its portcullis raised, the dark behind it. The tiers are solid to walk into. The hold takes a warm
   palette of its own (a rust-brown rock, an iron-red accent). New room words: `pit: { r?, rows?, rise?, step?,
   braziers?, colonnade?, sand?, stone? }` (era/pit.js) and `focus: 'gate'`; a dungeon kit's dressing leaves a pit's sand
-  and walls clear.
+  and walls clear. A fight laid in a pit is laid on the square round its sand (its ring and its boss on the sand, the
+  tiers bounding it) and leaves the sand bare of its pieces; the sand is wide enough for a boss fight's ring.
 - Caillus fights in his own guard, the greatsword two-handed and low, its point at the knight's chest, and strikes in his
   own poses: the Hew and the Held Hew lifted over his helm and brought down, the Reaping Arc drawn back low and swept
   across at the knee, the Run-Through set at the chest and driven out level, the Ground-Splitter raised high and driven

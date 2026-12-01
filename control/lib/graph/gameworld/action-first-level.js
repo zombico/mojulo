@@ -82,7 +82,7 @@ export const LIGHT_MOODS = Object.freeze({
     air: Object.freeze({ gate: '#c2642e', atmosphere: Object.freeze({ fog: 0.85, dust: 0.55 }), fire: Object.freeze({ embers: true, smoke: true, light: 1.2 }) }),
     rooms: { shrine: { torches: 2, key: 1.5, vary: 0.5, lead: 1.2 }, bridge: { torches: 3, key: 1.5, vary: 1, lead: 2 }, throne: { torches: 0, key: 4, vary: 0.8, lead: 2,
       // (Caillus's duel: the hold's fighting pit, a ring of braziers its only light, the champion's gate across the sand)
-      pit: { rows: 5, rise: 1.1, step: 1.3, braziers: 10, colonnade: true, sand: '#d2b484', stone: '#8a7c6c' }, focus: 'gate' } } }),
+      pit: { rows: 4, rise: 1.25, step: 1.1, braziers: 10, colonnade: true, sand: '#d2b484', stone: '#8a7c6c' }, focus: 'gate' } } }),
   gloaming: Object.freeze({ says: 'dusk through the openings: a long low key, a cold fill from the sky, two flames to a room',
     shade: 0.42, grade: { from: 'film', vignette: 0.35 }, room: { torches: 2, key: 3, fill: 0.8, cold: 1.8, vary: 0.4 },
     air: Object.freeze({ gate: '#7c6f96', atmosphere: Object.freeze({ fog: 0.8, dust: 0.3 }), fire: Object.freeze({ embers: true, smoke: true }) }),
