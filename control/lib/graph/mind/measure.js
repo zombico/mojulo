@@ -7,8 +7,8 @@
  *   capabilityOf(entity)  → { flier, swimmer, route, sight, memory, navmesh, commanded, speed, hp }   (./vocab.js CAPABILITY)
  *
  * An entity is a controllable world entity spec: `{ rule, body, weapon?, ... }`, read the way the runtime reads it. A
- * mind's rule (`ai`, worlds/controllable/mind.js) rolls unless `dodge: false` and can always charge (the counter is
- * the opportunist's), and draws a blade only when it seeks melee and its loadout holds a `strike: 'melee'` slot.
+ * mind's rule (`ai`, worlds/controllable/mind.js) rolls unless `dodge: false`, and draws a blade only when it seeks
+ * melee and its loadout holds a `strike: 'melee'` slot.
  *
  * Pure and deterministic.
  */
@@ -31,7 +31,7 @@ export function actionsOf(entity) {
     area: weapons.some((w) => w.fireClass === 'area'),
     dash: !!rule.boost,
     dodge: mind ? rule.dodge !== false : !!rule.dodge,
-    tackle: mind ? true : !!rule.tackle,
+    tackle: !mind && !!rule.tackle,
     jump: !!(rule.jumpSpeed || rule.type === 'platform'),
     contact: !!(rule.foe && rule.foe.touch),
   };

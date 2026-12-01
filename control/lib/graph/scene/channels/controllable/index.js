@@ -5663,8 +5663,8 @@ function __updateClashes() {
     const rnd = __clashRng(0x5eed ^ Math.imul(c.seq + 1, 2654435761));
     const baseA = c.dir ? Math.atan2(c.dir[1], c.dir[0]) : rnd() * 6.283;
     // 2026-07-28 impact pump: a denser default shower (26), and the record may pin its own
-    // count (c.n — the CLASH-EVENT lock pushes 40 for the opening burst); no dir field means
-    // the fan is a full seeded ring (the blade-lock case: sparks jet out all around the cross).
+    // count (c.n — a guard's parry pushes 48); no dir field means the fan is a full seeded ring
+    // (sparks jet out all around the contact).
     const n = Math.min(48, Math.max(4, c.n != null ? c.n : 26));
     for (let i = 0; i < n; i++) {
       // azimuth fans ~±135° around the attacker-facing normal (wide enough to clear both

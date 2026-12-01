@@ -29,8 +29,8 @@
  * a dodge: the pilot), and a moment's `cam` (a frame word, or { frame, on?, side?, move?, lerp?, cut? }: the shot rule's,
  * rules-basic.js; `on` names 'a' and 'b', the two it knows) takes the camera with the shot rule on them as it fires, eased
  * in on real time while the world crawls, and hands it back as the moment ends (the follow camera lerps back from where the
- * shot left it). It never takes the camera from a scene's shot (the camera's rule held aside already) or from the tackle
- * cinematic; a moment that takes over without a cam hands the camera back.
+ * shot left it). It never takes the camera from a scene's shot (the camera's rule held aside already); a moment that takes
+ * over without a cam hands the camera back.
  *
  * THE LOOK: a moment's `look` (grade dials, channels/grade.js, and `impact`: frames of the inverted impact frame as it
  * fires) is the page's to lay: `tempoWeight` is the moment's envelope (0 as it fires and ramps, 1 held, back to 0), and
@@ -100,10 +100,10 @@ export function buildWorldClock(E) {
     return true;
   }
 
-  // the impact cam: the shot rule on the two the moment knows, unless a scene or the tackle cinematic holds the camera
+  // the impact cam: the shot rule on the two the moment knows, unless a scene holds the camera
   function takeCam(state, cam, who) {
     const T = state.tempo, C = state.camera;
-    if (!C || state.cinematic || (C.heldRule && !T.cam)) return;
+    if (!C || (C.heldRule && !T.cam)) return;
     const ids = (Array.isArray(cam.on) ? cam.on : ['a', 'b']).map((k) => (k === 'a' || k === 'b' ? who[k] : k)).filter((id, i, all) => id && state.byId[id] && all.indexOf(id) === i);
     if (!ids.length) { giveCam(state); return; }
     const { on: _on, ...rest } = cam;
