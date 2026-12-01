@@ -23,7 +23,9 @@
  * reaching down only late in the fall), `dashPoised` (its ground dash, never off the floor: leaning in, streamlined,
  * the off knee forward with its foot swept back, the gun side's foot back on its toes, the arms on a clock face: the
  * gun's forearm at 4 o'clock, the off arm's at 7) and
- * `flinch` (a run-and-gun hero's blow taken: snapped back, arched, the arms flung up, the knees giving) and
+ * `flinch` (a run-and-gun hero's blow taken: snapped back, arched, the arms flung up, the knees giving),
+ * `wallSlide` (a run-and-gun hero's slide down a wall: the back to it, the off knee drawn up and bent with its sole to
+ * the wall, the gun side's leg hanging, the off hand flat to the wall behind) and
  * `runningJump` (a hurdler's leap out of the sprint and back into it: the lead leg out straight, the trail leg round at
  * the side, the trunk diving over the lead, the opposite arm reaching; its planted feet slide back at the run's `speed`,
  * so it plays between sprint cycles, the engine carrying the body on at that speed), and the ROLLS: `rollForward` (a
@@ -180,6 +182,20 @@ const BASE = {
       STAND,
       { t: 0.1, pose: { hinge: -20, spine: { sagittal: -0.35 }, shL: { pitch: -45, roll: -25 }, shR: { pitch: -30, roll: 25 }, elbowL: 45, elbowR: 50, ...legs(20, 35), head: { pitch: -25 } }, sink: 0.12, heel: 10, ground: 1 },
       { t: 0.7, pose: { hinge: -16, spine: { sagittal: -0.3 }, shL: { pitch: -40, roll: -22 }, shR: { pitch: -26, roll: 22 }, elbowL: 48, elbowR: 54, ...legs(22, 38), head: { pitch: -20 } }, sink: 0.13, heel: 5, ground: 1 },
+      end(),
+    ],
+  },
+  // THE WALL SLIDE, a run-and-gun hero's (a feel card's `jumps.wall`, held at its middle while the body clings,
+  // rules-platform.js): the back to the wall, the knee away from the gun arm (the left) drawn up and bent hard so its
+  // foot tucks back under the hip, the sole flat to the wall behind; the gun side's leg hanging nearly straight below
+  // it; the off hand reaching back, flat to the wall at the hip; the gun arm bent at the chest, free to fire out from
+  // the wall. Into it from the stand and back out to it, as a flight (the runtime plays its held middle alone).
+  wallSlide: {
+    seconds: 1.0,
+    keys: [
+      STAND,
+      { t: 0.2, pose: { hinge: 2, shL: { pitch: -18, roll: -24 }, elbowL: 16, shR: { pitch: 35 }, elbowR: 80, ...legs2(46, 124, 6, 10), head: { pitch: 4 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.8, pose: { hinge: 2, shL: { pitch: -18, roll: -24 }, elbowL: 16, shR: { pitch: 35 }, elbowR: 80, ...legs2(46, 124, 6, 10), head: { pitch: 4 } }, sink: 0, heel: 0, ground: 0 },
       end(),
     ],
   },

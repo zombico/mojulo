@@ -1191,6 +1191,9 @@ function __updateGearLines() {
   // a hero's SQUASH AND STRETCH on its own jumps (rules-platform.js takes: `takes.squash`, a feel card's look): the rig
   // scaled about its feet by the rule's `e.squash`. No rule carries one ⇒ not a byte of it
   const figHasSquash = (entities || []).some((e) => e && e.rule && e.rule.takes && e.rule.takes.squash > 0);
+  // a hero's WALL SLIDE drawn against its wall (rules-platform.js `takes.wall`, its hug measured off the figure,
+  // worlds/world-scene.js): while it clings the body is drawn that much nearer the wall. No rule carries one ⇒ not a byte
+  const figHasHug = (entities || []).some((e) => e && e.rule && e.rule.cling && e.rule.cling.hug > 0);
   // (a body that lies down, stance.js: its whole-body turn says where it pivots and how high that point rests)
   const figLies = (entities || []).some((e) => e && e.rule && e.rule.stance && e.rule.stance.prone);
   const figHasForms = Object.values(figures || {}).some((f) => f && f.rig && f.forms);
@@ -3224,7 +3227,13 @@ function __syncEntity(e, dt) {
   if (__avHides(e)) m.visible = false;   // the aim at the eye (aim-view.js): the camera rides inside this body` : ''}${hideId ? `
   if (e.id === ${JSON.stringify(hideId)}) m.visible = false;   // first person: the eye rides inside this body` : ''}${xr ? `
   if (__xrCtl && __xrCtl.hides(e)) m.visible = false;   // in the headset: the player stands inside this body` : ''}
-  m.position.set(e.transform.pos[0], e.transform.pos[1], e.transform.pos[2]);
+  m.position.set(e.transform.pos[0], e.transform.pos[1], e.transform.pos[2]);${figHasHug ? `
+  // (on a wall, drawn back against it by the hug: eased in as it catches, out as it lets go or kicks)
+  if (e.rule && e.rule.cling && e.rule.cling.hug > 0) {
+    const u = m.userData, k = u.hugK = Math.max(0, Math.min(1, (u.hugK || 0) + (e.cling ? 1 : -1) * (dt || 0) / 0.08));
+    if (e.cling) u.hugN = e.cling;
+    if (k > 0 && u.hugN) { const d = e.rule.cling.hug * k * k * (3 - 2 * k); m.position.x -= u.hugN[0] * d; m.position.y -= u.hugN[1] * d; }
+  }` : ''}
   // hit flash: a hittable target (invincible) whitens for a beat when a shot lands, then restores.
   if (e.body && e.body.hittable && m.material) {
     const lit = e.hitFlash >= 0 && (__world.time - e.hitFlash) < 0.15;

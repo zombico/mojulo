@@ -253,6 +253,8 @@ const CEL_FACE_MARK = '#ff00fe';
 // (and a boss's SIGNAL, its eyes and its glow, gameworld/bosses.js: a fourth bake marks it, `sigM`, so the page lights it
 // by its tell, worlds/controllable/tell.js; a body with no signal group bakes no fourth)
 const CEL_SIGNAL_GROUPS = /^Signal/;
+/** metres of a heel and a sole past the ankle bone (and of a palm past the wrist): what of the wall slide's foot meets the wall */
+const WALL_HEEL = 0.05;
 async function celBody(manifest, ctx, jumps = null) {
   const { expandLayeredManifest } = await import('@/lib/mcp/tools/layered.js');
   const groups = Object.keys(expandLayeredManifest(manifest).recipe?.palette ?? {});
@@ -1805,6 +1807,23 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // its arm raised level along the facing, measured off the rest rig as shares of the figure's height (its side
           // from the middle, its height, its reach ahead; a right arm's side +), so the runtime fires from it at the body's own height:
           // worlds/controllable/buster.js; the page raises that arm as it fires)
+          // THE WALL SLIDE'S HUG (a card's `jumps.wall`, rules-platform.js `takes.wall`): the body is held off a wall at its
+          // collider's radius, its shoulders' half-width, but slides with its back to it, a body far thinner front to back;
+          // measured off the slide's held pose (the furthest back of its feet and hands, and the flesh of a heel past its
+          // ankle), the page draws it that much nearer the wall while it clings, so the sole and the palm meet it. No wall
+          // clip ⇒ as it was
+          const wc = figure.clips && figure.clips.wall;
+          if (wc && wc.b && wc.k > 0 && figure.figH > 0) {
+            const nb = figure.bones.length, i = wc.once ? Math.round(0.5 * (wc.k - 1)) : Math.floor(0.5 * wc.k) % wc.k;
+            let back = 0;
+            figure.bones.forEach((b, j) => { if (/^(foot|toes|hand)[LR]$/.test(b.id) && Number.isFinite(wc.b[(i * nb + j) * 7 + 5])) back = Math.min(back, wc.b[(i * nb + j) * 7 + 5]); });
+            const share = (WALL_HEEL - back) / figure.figH;
+            payload.entities = payload.entities.map((e) => {
+              if (!(e.rule && e.rule.cling && e.rule.takes && e.rule.takes.wall && e.body && e.body.figure === name)) return e;
+              const hug = Math.round(((e.rule.collideRadius ?? 0) - share * (e.rule.collideHeight || 1.7)) * 1e4) / 1e4;
+              return hug > 0 ? { ...e, rule: { ...e.rule, cling: { ...e.rule.cling, hug } } } : e;
+            });
+          }
           const cb = (figure.bones || []).find((b) => /^buster[LR]$/.test(b.id)), H = figure.figH;
           if (cb && H > 0) {
             const S = cb.id.slice(-1), bone = (n) => figure.bones.find((b) => b.id === n), U = bone(`upperArm${S}`), F = bone(`foreArm${S}`);
@@ -1815,14 +1834,16 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
               // (and by what the body plays when it fires: the shoulder where the move's own clip holds it mid-move, a
               // dash's lean and sink, a jump's held pose; the runtime fires from the one its locomotion names)
               const ui = figure.bones.indexOf(U), nb = figure.bones.length, moves = {};
-              for (const st of ['dash', 'jump_up', 'jump_fwd']) {
+              for (const st of ['dash', 'jump_up', 'jump_fwd', 'wall']) {
                 const C = figure.clips && figure.clips[st];
                 if (!C || !C.b || !(C.k > 0)) continue;
                 const i = C.once ? Math.round(0.5 * (C.k - 1)) : Math.floor(0.5 * C.k) % C.k, o = (i * nb + ui) * 7 + 4;
                 if (Number.isFinite(C.b[o + 2])) moves[st] = at([C.b[o], C.b[o + 1], C.b[o + 2]]);
               }
               const muzzle = { ...at(U.head), ...(Object.keys(moves).length ? { moves } : {}) };
-              payload.entities = payload.entities.map((e) => (e.rule && e.rule.buster && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, buster: { ...e.rule.buster, muzzle } } } : e));
+              // (on the wall, the muzzle drawn nearer it by the hug, as the body is)
+              const hugged = (e) => (muzzle.moves && muzzle.moves.wall && e.rule.cling && e.rule.cling.hug > 0 ? { ...muzzle, moves: { ...muzzle.moves, wall: { ...muzzle.moves.wall, ahead: r4(muzzle.moves.wall.ahead - e.rule.cling.hug / (e.rule.collideHeight || 1.7)) } } } : muzzle);
+              payload.entities = payload.entities.map((e) => (e.rule && e.rule.buster && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, buster: { ...e.rule.buster, muzzle: hugged(e) } } } : e));
             }
           }
           // A FOE'S BLADE (a card's held swing baked on this figure, `cardSlot`, gameworld/foe-blade.js): its blow's reach and

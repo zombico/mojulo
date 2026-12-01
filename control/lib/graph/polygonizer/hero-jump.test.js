@@ -62,6 +62,21 @@ describe('hero-jump', () => {
     expect(foot(c, L)).toBeLessThan(foot(a, L) - 0.1);
     expect(Math.abs(foot(c, L) - foot(c, Rg))).toBeLessThan(0.08);
   });
+  it('the wall slide: held through its middle, the knee away from the gun arm drawn up and bent hard with its foot tucked back to the wall behind, the gun side\'s leg hanging, the off hand back at the wall', () => {
+    const R = HEROES.male, J = heroJump('wallSlide', R), at = (t) => rigNodesAt(R, J.fn(t)).nodes;
+    const L = R.legs.L, Rg = R.legs.R, n = at(0.5), m = at(0.35);
+    // (held: the middle is one pose)
+    for (const k of [L.toeBase, Rg.toeBase, 'wristL', 'kneeL']) for (const x of [0, 1, 2]) expect(Math.abs(n[k][x] - m[k][x])).toBeLessThan(0.01);
+    // (+y the rig's forward, the wall behind: the left knee well ahead of its ankle and up, its foot behind the hips and
+    // far above the right's, which hangs nearly under its hip)
+    expect(n.kneeL[1] - n[L.hock][1]).toBeGreaterThan(0.3);
+    expect(n[L.hock][1]).toBeLessThan(n.pelvisHub[1] - 0.05);
+    expect(n[L.toeBase][2] - n[Rg.toeBase][2]).toBeGreaterThan(0.3);
+    expect(Math.abs(n[Rg.hock][1] - n.pelvisHub[1])).toBeLessThan(0.12);
+    // (the off hand back at the wall, no further back than the tucked foot reaches by much: the two meet it together)
+    expect(n.wristL[1]).toBeLessThan(n.pelvisHub[1] - 0.05);
+    expect(n.wristL[1]).toBeGreaterThan(n[L.hock][1] - 0.1);
+  });
   it('the poised dash: never off the floor; leaning in, the off knee forward with its foot swept back, the gun side\'s foot back on its toes, the arms at 4 and 7 o\'clock', () => {
     const R = HEROES.male, J = heroJump('dashPoised', R), n0 = rigNodesAt(R, J.fn(0)).nodes, n = rigNodesAt(R, J.fn(0.5)).nodes;
     expect(J.air).toBeNull();
