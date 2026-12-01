@@ -54,7 +54,7 @@ import { mechanicsOrders } from './mechanics.js';
 import { equipmentOrders, equippedHero } from './equipment.js';
 import { gearOrders } from './world-gear.js';
 import { wardrobeLooks, lookKey, wearLooks } from './wardrobe.js';
-import { SKINNED_STEP, skinSpec, skinStepKey, wearSkins, wardrobeMenu } from './hero-wardrobe.js';
+import { SKINNED_STEP, skinSpec, skinStepKey, wearSkins, wearOpening, wardrobeMenu } from './hero-wardrobe.js';
 import { readRpg } from '../playscape/rpg/rpg.js';
 import { battleBase, battleNaming } from './battles.js';
 import { battlePlan, battleCast as partyCast, roomOf, laidBattles, BATTLE_FOE, foeKindsOf, foeLookOf, foeGearOf, isPeopleLook, battlePeopleRoll, shopsOn, SHOP_KEEPER, hubCast, hubFolkShops } from './battles.js';
@@ -659,6 +659,8 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     if (looks && L.args?.manifest) L.args = { ...L.args, manifest: wearLooks(L.args.manifest, looks) };
     // (and the hero's skins on its figures, the page swapping to the one the shell's wardrobe names: hero-wardrobe.js)
     if (Object.keys(skinRefs).length && L.args?.manifest) L.args = { ...L.args, manifest: wearSkins(L.args.manifest, skinRefs) };
+    // (and the story's outfit, worn on its level from the start and cast off at its moment: hero-wardrobe.js `opening`)
+    for (const [id, S] of Object.entries(G.characters?.hero?.wardrobe ?? {})) if (S.opening?.level === s.level && skinRefs[id] && L.args?.manifest) L.args = { ...L.args, manifest: wearOpening(L.args.manifest, id, S.opening.until) };
     // on an epoch's map, a level won goes back to the map
     if (onBoard) L.args = toMap(L.args);
     steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });

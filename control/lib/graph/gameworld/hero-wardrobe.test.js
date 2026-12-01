@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readHeroWardrobe, skinSpec, wearSkins, wornSkin, skinBakes, wardrobeMenu, SKINNED_STEP, skinStepKey } from './hero-wardrobe.js';
+import { readHeroWardrobe, skinSpec, wearSkins, wornSkin, skinBakes, wardrobeMenu, wearOpening, SKINNED_STEP, skinStepKey } from './hero-wardrobe.js';
 import { ARTESIA_WARDROBE } from './artesia.js';
 import { validateGameManifest } from '../game/game-manifest.js';
 import { MADE_KEY } from './made.js';
@@ -66,6 +66,24 @@ describe('the hero\'s wardrobe: outfits over the hero\'s own body', () => {
     const plain = { figures: { hero: fig('r') }, entities: [{ id: 'hero', pilotable: true, body: { figure: 'hero' } }] };
     expect(wornSkin(plain, 'fur')).toBe(plain);
     expect(skinBakes(plain)).toEqual({ manifest: plain, alts: null });
+  });
+  it('an opening outfit is worn from the level\'s start and cast off, with a puff, on its flag; the gate is taught', () => {
+    expect(() => readHeroWardrobe({ x: { name: 'X', opening: { level: 'l1' }, looks: { underlayer: OUTFIT } } }, err)).toThrow(/opening is \{ level, until \}/);
+    const fig = (heroRef) => ({ heroRef });
+    const M = wearSkins({ figures: { hero: fig('r-eq'), 'hero-sheathed': fig('r-sh') }, entities: [{ id: 'hero', pilotable: true, body: { figure: 'hero-sheathed' }, rule: { combat: { drawn: 'hero', sheathed: 'hero-sheathed' } } }] },
+      { robe: { 'r-eq': 'r-eq-robe', 'r-sh': 'r-sh-robe' } });
+    const O = wearOpening(M, 'robe', 'robe-off'), P = O.entities[0];
+    expect(O.figures['hero-sheathed-in-robe']).toEqual(fig('r-sh-robe'));
+    expect(P.body.figure).toBe('hero-sheathed-in-robe');
+    expect(P.rule.combat).toEqual({ drawn: 'hero-in-robe', sheathed: 'hero-sheathed-in-robe' });
+    expect(P.wears).toEqual(['hero', 'hero-sheathed']);
+    expect(O.events.reactions).toEqual([
+      { on: 'flag:robe-off', do: 'ctrl', op: 'wear', who: 'hero', figures: { 'hero-in-robe': 'hero', 'hero-sheathed-in-robe': 'hero-sheathed' } },
+      { on: 'flag:robe-off', do: 'ctrl', op: 'puff', who: 'hero', is: 'smoke' },
+    ]);
+    // (the worn skin still carries the hero's own names; a skin the pilot lacks leaves the level as it is)
+    expect(wornSkin(O, 'robe').figures['hero-sheathed-in-robe']).toEqual(fig('r-sh-robe'));
+    expect(wearOpening(M, 'nope', 'x')).toBe(M);
   });
   it('is the shell\'s menu: each skin its id, name and gate, which the game manifest reads as a store gate', () => {
     const menu = wardrobeMenu({ characters: { hero: { wardrobe: W } } });

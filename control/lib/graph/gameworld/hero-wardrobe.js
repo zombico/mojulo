@@ -8,6 +8,9 @@
  *     name      what the wardrobe calls it
  *     unlock    the store's gate that opens it (game/store-kernel.js evalGate: { has, slice? } an item carried,
  *               { flag, slice? } a flag set, { completed } a level won); absent, worn from the start
+ *     opening   { level, until }: the story's outfit, worn on that level from its start (whatever the wardrobe holds) and
+ *               cast off as the flag `until` is set (a moment's `sets`): the hero's own clothes on, a puff of cloth, at
+ *               once (the cast's `wear` op), as the first fight begins
  *     looks     what it changes, in the hero door's words, over the hero's own (everything it leaves out is the hero's):
  *               underlayer  an outfit build (its clothes and pieces: the hero's looks.underlayer)
  *               colour      { palette } its colours over the hero's (the skin and the hair kept unless named)
@@ -31,14 +34,21 @@
  *   skinBakes(manifest)           → { manifest, alts } for an export: every skin's figure kept to be baked to its own
  *                                   file, the pilot's map off it, and `alts` { <skin>: { <figure>: <the skin's figure> } }
  *                                   the page's loader reads to fetch the worn skin's file in place of the hero's
- *   wardrobeMenu(G)               → [{ id, name, unlock? }] the game's wardrobe for its shell's pause menu, or null
+ *   wearOpening(manifest, id, until)  → the level with its pilot in skin `id` from its start (that skin's figures copied
+ *                                   under names of their own, `<figure>-in-<id>`, its body and combat on them, the hero's
+ *                                   own built beside them: `wears`) and cast off on `flag:<until>` (the cast's `wear` op,
+ *                                   and a puff); a level whose pilot has no such skin as it is
+ *   wardrobeMenu(G)               → [{ id, name, unlock? }] the game's wardrobe for its shell's level list, or null
  *
  * Pure. A world whose hero has no wardrobe adds nothing.
  */
 import { HEADGEAR_WORDS } from '../headgear/wear.js';
+// (a flag set raises `flag:<name>` on the bus: playscape/ui/scenes.js flagEvent, written here, the reader not importing
+// the play's modules)
+const flagEvent = (name) => `flag:${name}`;
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const SKIN_KEYS = ['name', 'unlock', 'looks'], LOOK_KEYS = ['underlayer', 'colour', 'hair', 'headgear'];
+const SKIN_KEYS = ['name', 'unlock', 'looks', 'opening'], LOOK_KEYS = ['underlayer', 'colour', 'hair', 'headgear'];
 const SKIN_ID = /^[a-z][a-z0-9-]{0,23}$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -60,6 +70,7 @@ export function readHeroWardrobe(W, err = (m) => new Error(`characters: hero.${m
     for (const k of Object.keys(S)) if (!SKIN_KEYS.includes(k)) throw err(`${at}.${k} is not part of a skin (${SKIN_KEYS.join(', ')})`);
     if (typeof S.name !== 'string' || !S.name.trim() || S.name.length > 32) throw err(`${at}.name is what the wardrobe calls it (up to 32 letters)`);
     if (S.unlock !== undefined) readGate(S.unlock, `${at}.unlock`, err);
+    if (S.opening !== undefined && !(isObj(S.opening) && Object.keys(S.opening).every((k) => k === 'level' || k === 'until') && typeof S.opening.level === 'string' && S.opening.level && typeof S.opening.until === 'string' && /^[a-z][a-z0-9-]*$/.test(S.opening.until))) throw err(`${at}.opening is { level, until }: the level it is worn on from its start, and the flag that casts it off`);
     if (!isObj(S.looks) || !Object.keys(S.looks).length) throw err(`${at}.looks is { ${LOOK_KEYS.join(', ')} }: what it changes over the hero's own`);
     for (const k of Object.keys(S.looks)) if (!LOOK_KEYS.includes(k)) throw err(`${at}.looks.${k} is not a skin's (${LOOK_KEYS.join(', ')}): a skin changes the clothes, never the body`);
     const L = S.looks;
@@ -142,7 +153,23 @@ export function skinBakes(manifest) {
   return { manifest: { ...manifest, entities }, alts };
 }
 
-/** The game's wardrobe for its shell's title options. */
+/** The level with its pilot in the story's outfit until the flag (see the header). */
+export function wearOpening(manifest, id, until) {
+  if (!manifest || !Array.isArray(manifest.entities)) return manifest;
+  const k = manifest.entities.findIndex((e) => e && e.pilotable && e.skins && e.skins[id]);
+  if (k < 0) return manifest;
+  const e = manifest.entities[k], M = e.skins[id], figures = { ...manifest.figures }, robe = {};
+  for (const [own, worn] of Object.entries(M)) { if (!figures[worn]) continue; const n = `${own}-in-${id}`; figures[n] = figures[worn]; robe[n] = own; }
+  const to = (f) => (f && M[f] && figures[`${f}-in-${id}`] ? `${f}-in-${id}` : f);
+  const C = e.rule?.combat, combat = C ? { ...C, ...(C.drawn ? { drawn: to(C.drawn) } : {}), ...(C.sheathed ? { sheathed: to(C.sheathed) } : {}), ...(C.held ? { held: Object.fromEntries(Object.entries(C.held).map(([w, f]) => [w, to(f)])) } : {}) } : null;
+  const pilot = { ...e, body: { ...e.body, figure: to(e.body?.figure) }, ...(combat ? { rule: { ...e.rule, combat } } : {}), wears: Object.values(robe) };
+  const entities = manifest.entities.map((x, i) => (i === k ? pilot : x));
+  const on = flagEvent(until), events = manifest.events ?? {};
+  const reactions = [...(events.reactions ?? []), { on, do: 'ctrl', op: 'wear', who: e.id, figures: robe }, { on, do: 'ctrl', op: 'puff', who: e.id, is: 'smoke' }];
+  return { ...manifest, figures, entities, events: { ...events, reactions } };
+}
+
+/** The game's wardrobe for its shell's level list. */
 export function wardrobeMenu(G) {
   const W = G?.characters?.hero?.wardrobe;
   if (!isObj(W)) return null;

@@ -360,6 +360,24 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **An exported skin downloads only when worn** (`scene/channels/controllable/index.js` `poolFigureBuffers`): with
     skins in the bank, a buffer is pooled only where the hero's own figures use it; a skin's clothes stay in its own
     files, never in the pool every page fetches.
+- **Ceres opens on foot, in an exile's cloak** (the first playtest):
+  - **A skin worn as the story's opening** (`hero-wardrobe.js` `opening: { level, until }`, `wearOpening`; `runner.js`):
+    a skin can be the outfit a level starts the hero in, whatever the wardrobe holds. The pilot plays its copies
+    (`<figure>-in-<skin>`), and the hero's own figures are built beside them (`wears`). On the story flag `until`, the
+    level re-dresses the hero in their own outfit with a puff of smoke.
+  - **A cast op that re-dresses** (`worlds/controllable/cast.js` op `wear { figures }`): a character's body and its
+    combat figures follow the map, in place, mid-play. The page builds each figure a character `wears` before play, so
+    the change is instant (`scene/channels/controllable/index.js`).
+  - **The coast road:**
+    - Artesia walks it alone with her sword, wearing the exile skin: no horse and no fairy yet. Ramba joins at the
+      harbour village.
+    - Up the road Rhayu cries for help, a band of goblins on him. As she reaches him she casts off the cloak (the
+      `robe-off` moment), and the combat lesson starts.
+  - **No vignette over play** (`artesia.js` `ceresWorld` `ui.theme`): Ceres's interface keeps the world's look (the
+    storybook preset an action RPG starts from) without its overlay. That vignette is drawn whenever the HUD is up,
+    which in an action game is always, so it darkened the screen's edges throughout play.
+  - **The rail casts its foes** (`pitch-start.js`): the Fable of Artesia rail now applies its casting call when it
+    pitches the world. Its levels had no foes, so the ambush on the coast road stood empty and nothing happened.
 - **The hero's wardrobe: cosmetic skins** (`gameworld/hero-wardrobe.js`; `characters.hero.wardrobe`):
   - **The word:** `{ <id>: { name, unlock?, looks } }`. A skin's looks are an outfit build, colours, hair and a headgear
     word over the hero's own, never the body. So its rig is the hero's, and every clip the hero plays (the library's,
