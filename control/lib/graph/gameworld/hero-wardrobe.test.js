@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readHeroWardrobe, skinSpec, wearSkins, wornSkin, skinBakes, wardrobeMenu, SKINNED_STEP, skinStepKey } from './hero-wardrobe.js';
 import { ARTESIA_WARDROBE } from './artesia.js';
 import { validateGameManifest } from '../game/game-manifest.js';
+import { MADE_KEY } from './made.js';
 
 // the smallest wardrobe: one outfit from the start, one behind a carried item
 const OUTFIT = { type: 'outfit', style: { id: 'designed', dials: { stylize: 0.4 }, language: { top: { family: 'woven', sleeve: 'long', hem: 'hip' }, feet: 'boots' } } };
@@ -29,6 +30,8 @@ describe('the hero\'s wardrobe: outfits over the hero\'s own body', () => {
   it('is made for each hero the levels play, and each skin\'s copy keyed beside it', () => {
     expect(['hero-equipped', 'hero-sheathed', 'hero-held-bow', 'hero', 'cast-rhayu'].filter(SKINNED_STEP)).toEqual(['hero-equipped', 'hero-sheathed', 'hero-held-bow']);
     expect(skinStepKey('hero-sheathed', 'fur')).toBe('hero-sheathed-skin-fur');
+    // (and a run records it as it records the hero it copies: made.js MADE_KEY, design_game's hero steps)
+    for (const k of ['hero-equipped', 'hero-sheathed', 'hero-held-bow']) expect(MADE_KEY.test(skinStepKey(k, 'fur')), k).toBe(true);
   });
   it('lays each skin\'s figures on the level beside the hero\'s, the pilot mapping each of its own to them; nothing else moves', () => {
     const fig = (heroRef) => ({ heroRef, library: 'quaternius-ual', clips: { forward: 'run' } });
