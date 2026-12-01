@@ -95,7 +95,7 @@ export const GROUND_MINIS = Object.freeze({
 });
 // (the ground force's other cards drawn as the nearest of these: a carrier a tank, a shield-bearer a walker, the fliers
 // by their size)
-const GROUND_MINI_OF = Object.freeze({ hammer: 'tank', bastion: 'walker', gnat: 'drone', wasp: 'drone', kite: 'drone', harrow: 'gunship', thunderhead: 'gunship', 'patrol-pod': 'gunship', 'patrol-gun': 'turret' });
+const GROUND_MINI_OF = Object.freeze({ hammer: 'tank', bastion: 'walker', gnat: 'drone', wasp: 'drone', kite: 'drone', harrow: 'gunship', thunderhead: 'gunship', 'patrol-pod': 'gunship', 'patrol-gun': 'turret', 'fortress-gun': 'turret', 'fortress-cell': 'tank' });
 export function groundMini(kind) {
   const M = GROUND_MINIS[GROUND_MINI_OF[kind] ?? kind];
   if (!M) throw new Error(`campaign: '${kind}' is not a ground unit (${Object.keys(GROUND_MINIS).join(', ')})`);

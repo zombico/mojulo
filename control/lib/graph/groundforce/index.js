@@ -256,6 +256,10 @@ const CRAWLER_LEGS = Object.freeze([[0.62, 0.6, 1.45, 1.35, 2.15, 1.95], [0.7, 0
 export const CRAWL = Object.freeze({ keys: 12, swing: 0.34, lift: 0.3 });
 
 // the patrol ship's lift pods under its quarters, life metres [x, y] (their pylons on the hull; the pods hang at z ~0)
+// THE MOBILE REFINERY'S PARTS in fortress mode (card metres in its frame [right, front, up], a gun's facing in degrees):
+// a gun on each bastion of its shell, its power cells on its deck round the smelter tower (refinery, fortress-shell)
+export const FORTRESS_GUNS = Object.freeze([[-11, 17, 14.7, 0], [11, 17, 14.7, 0], [-11, -17, 14.7, 180], [11, -17, 14.7, 180]].map((p) => Object.freeze(p)));
+export const FORTRESS_CELLS = Object.freeze([[-6.8, -6, 9.6], [6.8, -6, 9.6], [0, -12.6, 9.6]].map((p) => Object.freeze(p)));
 export const PATROL_PODS = Object.freeze([[-9.5, 9], [9.5, 9], [-9.5, -12], [9.5, -12]].map((p) => Object.freeze(p)));
 // and its gun turrets, life metres [x, y, z, facing (deg, 0 its own front)]: two on its back, one each flank, two at its chin
 export const PATROL_GUNS = Object.freeze([[0, 9, 9.2, 0], [0, -4, 9.2, 180], [-7.9, 4, 4.4, 90], [7.9, -6, 4.4, -90], [-3.5, 15, 0.1, 0], [3.5, -10, 0.1, 180]].map((p) => Object.freeze(p)));
@@ -772,6 +776,66 @@ export const GROUND_UNITS = Object.freeze({
       ...shift(turnZ(tiltX(P.box([0, 0, 0], [3.4, 3, 2.6], 'hull', { ch: 0.5 }), [0, 0, 0], -0.5), [0, 0, 0], 1.1), [1.2, -0.8, 4.2]),
       ...shift(turnZ(tiltX(P.box([0, 0, 0], [3, 2.6, 2.4], 'dark', { ch: 0.5 }), [0, 0, 0], 0.7), [0, 0, 0], -0.6), [-1.6, 1.4, 1.6]),
       ...shift(turnZ(tiltX(P.box([0, 0, 0], [2.2, 2, 1.8], 'hull2', { ch: 0.4 }), [0, 0, 0], -0.9), [0, 0, 0], 2.2), [1.8, 1.6, 1.4]),
+    ],
+  }),
+  // THE MOBILE REFINERY (Rock Hydra's, Terraformers' chapter four: gameworld/frame-goal.js `fortress`): a refinery on two
+  // long track units working a rock: a deck over them, a smelter tower amidships banded lit, its stack, ore hoppers, a
+  // digging boom out of its front with a cutter head, a control cab over the boom with its windows lit. In FORTRESS
+  // MODE its shell rises round it and its guns and power cells come up (fortress-shell, fortress-gun, fortress-cell)
+  refinery: Object.freeze({
+    label: 'mobile refinery', reads: 'a refinery on two long track units: a deck, a smelter tower banded lit, ore hoppers, a digging boom with a cutter head, a lit control cab',
+    size: 22, hp: 1, rof: 0, range: 0, points: 0, part: true,
+    livery: Object.freeze({ hull: '#8a8f96', hull2: '#4c535c', accent: '#e2632d', dark: '#2a2d31' }),
+    parts: () => [
+      ...[-1, 1].flatMap((sd) => [...P.box([sd * 9, 0, 2.6], [4.6, 36, 5.2], 'dark', { ch: 1.2 }), ...[-12, 0, 12].flatMap((y) => P.box([sd * 11.35, y, 2.6], [0.1, 6, 2.4], 'hull2'))]),
+      ...P.box([0, 0, 7.2], [15, 34, 4.2], 'hull', { ch: 0.8 }),
+      ...P.box([0, 0, 9.4], [13, 30, 0.3], 'hull2'),
+      // (the smelter tower amidships, banded lit, its stack)
+      ...P.prism([0, -6, 0], 4, 4, 9.4, 26, 'hull2', 12), ...[14, 19, 24].flatMap((z) => P.prism([0, -6, 0], 4.1, 4.1, z, z + 0.6, 'drive', 12)),
+      ...P.prism([0, -6, 0], 1.6, 1.6, 26, 33, 'dark', 10), ...P.prism([0, -6, 0], 2, 2, 32.4, 33, 'accent', 10),
+      // (the ore hoppers, the boom out of its front with its cutter, the cab over it)
+      ...[-1, 1].flatMap((sd) => P.box([sd * 4.2, 6, 12], [4, 6, 5], 'hull', { ch: 0.6 })),
+      ...P.pipe([0, 15, 10], [0, 30, 3], 1.2, 'hull2', 8), ...P.ball([0, 31, 2.6], 2.6, 'dark', 8, 4),
+      ...P.box([0, 12.5, 13], [8, 5, 3.6], 'hull', { ch: 0.6 }), ...P.box([0, 15.05, 13.4], [7, 0.1, 1.4], 'drive'),
+      ...[-1, 1].flatMap((sd) => P.box([sd * 7, 16, 10], [0.6, 0.6, 0.6], 'sensor')),
+    ],
+  }),
+  // ITS FORTRESS SHELL: the armour a refinery raises in fortress mode: a sloped skirt down each side over its tracks, a
+  // glacis across its front and its back, a bastion at each corner for a gun, hazard bands
+  'fortress-shell': Object.freeze({
+    label: 'fortress shell', reads: 'heavy armour raised round a refinery: side skirts, front and rear glacis, a bastion at each corner, hazard bands',
+    size: 22, hp: 1, rof: 0, range: 0, points: 0, part: true,
+    livery: Object.freeze({ hull: '#6b727b', hull2: '#3e444b', accent: '#e2632d', dark: '#24272b' }),
+    parts: () => [
+      ...[-1, 1].flatMap((sd) => [...P.box([sd * 12, 0, 6], [2.4, 38, 12], 'hull', { ch: 0.7 }), ...P.box([sd * 13.25, 0, 9.5], [0.1, 34, 0.9], 'accent')]),
+      ...[-1, 1].flatMap((ey) => [...P.box([0, ey * 19.5, 5.5], [24, 2.2, 11], 'hull', { ch: 0.7 }), ...P.box([0, ey * 20.65, 8.5], [20, 0.1, 0.9], 'accent')]),
+      ...[-1, 1].flatMap((sd) => [-1, 1].flatMap((ey) => [...P.box([sd * 11, ey * 17, 13], [6, 6, 3], 'hull2', { ch: 0.6 }), ...P.box([sd * 11, ey * 17, 14.6], [4, 4, 0.2], 'dark')])),
+    ],
+  }),
+  // ITS GUNS: a heavy turret on a bastion: a ring, a squat armoured house, twin long barrels, a red eye
+  'fortress-gun': Object.freeze({
+    label: 'fortress gun', reads: 'a heavy armoured turret on a ring, twin long barrels, a red eye',
+    size: 2.4, hp: 6, rof: 1, range: 900, points: 0, part: true,
+    livery: Object.freeze({ hull: '#5f666e', hull2: '#3e444b', accent: '#e2632d' }),
+    parts: () => [
+      ...P.prism([0, 0, 0], 2, 2, 0, 0.5, 'dark', 12),
+      ...P.box([0, -0.2, 1.3], [3, 3.4, 1.6], 'hull', { ch: 0.5 }),
+      ...P.box([0, -0.7, 2.18], [2.2, 1.8, 0.2], 'accent', { ch: 0.1 }),
+      ...P.box([0, 1.52, 1.4], [1.2, 0.08, 0.3], 'sensor'),
+      ...twin(1.4, 5.6, 1.3, 1, 0.2),
+    ],
+  }),
+  // ITS POWER CELLS: what holds fortress mode up: a squat drum in a cage, banded lit, a vent on top glowing
+  'fortress-cell': Object.freeze({
+    label: 'power cell', reads: 'a squat power drum in a braced cage, banded lit, its vent glowing',
+    size: 2.2, hp: 6, rof: 0, range: 0, points: 0, part: true,
+    livery: Object.freeze({ hull: '#6b727b', hull2: '#3e444b', accent: '#e2632d' }),
+    parts: () => [
+      ...P.prism([0, 0, 0], 2, 2, 0, 0.4, 'dark', 12),
+      ...P.prism([0, 0, 0], 1.5, 1.5, 0.4, 4.6, 'hull2', 12),
+      ...[1.4, 2.6, 3.8].flatMap((z) => P.prism([0, 0, 0], 1.55, 1.55, z, z + 0.25, 'drive', 12)),
+      ...[0, 1, 2, 3].flatMap((i) => { const a = (i * Math.PI) / 2 + Math.PI / 4; return P.pipe([Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0.4], [Math.cos(a) * 1.9, Math.sin(a) * 1.9, 4.8], 0.12, 'hull', 6); }),
+      ...P.prism([0, 0, 0], 0.9, 0.9, 4.6, 5.1, 'drive', 10),
     ],
   }),
 });

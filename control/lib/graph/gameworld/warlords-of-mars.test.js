@@ -14,6 +14,7 @@ import { MTS } from '../assault-frame/mts.js';
 import { assembleFrame } from '../assault-frame/assemble.js';
 import { nearestRails } from './rails.js';
 import { gameStore } from './levels.js';
+import { operationBriefingData } from '../campaign/operation-brief.js';
 import { HANGAR_SLICE, PARTS_SLICE, WALLET_SLICE, garageOwned, partPrice } from '../assault-frame/hangar.js';
 
 // WARLORDS OF MARS (warlords-of-mars.js): an assault frame's operations on Mars, on the level path Wolf Squadron and Rebel
@@ -149,12 +150,12 @@ describe('Warlords of Mars', () => {
     expect(L.laid.levels).toEqual(TERRAFORMERS_LEVELS.map(([id]) => id));
   });
 
-  it("the rail's starter is its campaign, Terraformers: Warlords of Mars: the Survey, the Escort, then Bloomquarry, linked, in the game's own look", () => {
+  it("the rail's starter is its campaign, Terraformers: Warlords of Mars: the Survey, the Escort, Bloomquarry, then X2-A78, linked, in the game's own look", () => {
     const W = warlordsOfMarsStart({}).world, G = readGameworld({ id: 'wom', ...W });
     expect(W.name).toBe('Terraformers: Warlords of Mars');
-    expect(Object.keys(G.levels)).toEqual(['survey', 'escort', 'bloomquarry']);
+    expect(Object.keys(G.levels)).toEqual(['survey', 'escort', 'bloomquarry', 'prospect']);
     expect(W.start).toBe('survey');
-    expect(W.links).toEqual([{ from: 'survey', to: 'escort' }, { from: 'escort', to: 'bloomquarry' }]);
+    expect(W.links).toEqual([{ from: 'survey', to: 'escort' }, { from: 'escort', to: 'bloomquarry' }, { from: 'bloomquarry', to: 'prospect' }]);
     expect(W.ui.theme.name).toBe('Field');
     // (none of the operations on Mars: those are their own starter's)
     expect(OPERATIONS.some((o) => W.levels[o.id])).toBe(false);
@@ -183,6 +184,24 @@ describe('Warlords of Mars', () => {
     expect(m.game.consumes).toEqual(expect.arrayContaining([{ slice: WALLET_SLICE }]));
     // (the yard's machines stood for the scene: the driver, the cradle, the Iron Rose)
     for (const id of ['driver', 'cradle', 'rose']) expect(m.entities.some((e) => e.id === id)).toBe(true);
+  });
+
+  it('X2-A78 opens on a real briefing that knows the refinery and its reported escort, never its guns; the refinery goes into fortress mode', () => {
+    const W = warlordsOfMarsStart({}).world;
+    const one = { id: 'wom', ...W, start: 'prospect', levels: { prospect: W.levels.prospect }, links: [] };
+    const B = operationBriefingData(readGameworld(one), 'prospect'), shown = B.things.map((t) => t.id);
+    expect(shown).toEqual(expect.arrayContaining(['pickets', 'crawlers', 'jackals', 'refinery-cells']));
+    expect(shown).not.toContain('refinery-guns');
+    expect(shown).not.toContain('wasps');
+    expect(B.things.find((t) => t.id === 'refinery-cells').name).toBe('Mobile refinery');
+    const m = runSteps(one, { ref: 'wom' }).find((s) => s.key.startsWith('level-')).order.manifest;
+    expect(m.briefing.data.steps.length).toBe(W.levels.prospect.goal.operation.briefing.steps.length);
+    // (its fortress mode: shell, guns and cells asleep on the hull till the task it wakes with)
+    const asleep = m.entities.filter((e) => /^refinery-/.test(e.id) && e.dormant).map((e) => e.id);
+    expect(asleep).toContain('refinery-shell');
+    expect(asleep.filter((id) => id.includes('-gun-')).length).toBeGreaterThan(0);
+    expect(asleep.filter((id) => id.includes('-cell-')).length).toBeGreaterThan(0);
+    expect(m.entities.find((e) => e.id === 'refinery').overfield.alt).toBe(0);
   });
 
   it('opens on its front: its title and a start menu, start playing the chapters in order and nothing loaded before it', () => {

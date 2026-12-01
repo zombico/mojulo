@@ -335,16 +335,91 @@ const BLOOMQUARRY = {
       { do: [{ shake: { k: 0.55, for: 1.4 } }, { puff: { at: 'berth', is: 'dust' } }] },
       { wait: 1.2 },
       { line: { who: 'traffic', say: 'Clamps on. Welcome home, Iron Rose.' } },
+      // (the crew already on the rock the Rose brought in: the breakers cutting, sparks off their heads)
+      { shot: { frame: 'corner', on: ['breaker', 'rock'], yaw: 40, move: 'hold', far: 1.1 } },
+      { do: [{ puff: { at: 'breaker', is: 'sparks' } }, { puff: { at: 'breaker2', is: 'sparks' } }] },
+      { line: { who: 'okafor', say: "Breakers are on your rock already. She'll be chunks by the end of the shift, and on her way to Mars by the next." } },
+      // (and the clue: the patrol's trajectory, run back, points at Rock Hydra's own prospect)
+      { shot: { frame: 'corner', on: ['cradle'], yaw: 17, move: 'push', far: 0.9 } },
+      { line: { who: 'quattro', say: "Analysis on that Hydra patrol's trajectory is back. It wasn't wandering: it was running a line home, to their own prospect. Asteroid X2-A78." } },
       // (the pay and the shelf, the quartermaster's: what the hangar opens on)
       { shot: { frame: 'low', on: ['player'], move: 'push' } },
       { line: { who: 'okafor', say: "Pilots: the company pays by the job. Your cut for the survey and the escort just cleared. It's in your account." } },
-      { line: { who: 'okafor', say: "My shelf's open. Anything on it, buy it and fit it before you go out. Pick a slot: what you don't own shows its price." } },
+      { line: { who: 'okafor', say: "Your frames are rearmed and topped up. My shelf's open: anything on it, buy it and fit it before you go out. Pick a slot: what you don't own shows its price." } },
       { line: { who: 'cole', say: 'First pay, rookie. Spend it on something that shoots.' } },
+      { line: { who: 'quattro', say: 'Fit out. When you are done, the holo table: we are going to have a look at X2-A78.' } },
     ] },
   ],
 };
 
-export const TERRAFORMERS_LEVELS = Object.freeze([['survey', SURVEY], ['escort', ESCORT], ['bloomquarry', BLOOMQUARRY]].map((r) => Object.freeze(r)));
+// ── CHAPTER 4, X2-A78: the refinery ──
+// The patrol's trajectory pointed home: Rock Hydra's own prospect, asteroid X2-A78. Scouts report a mobile refinery
+// working it, and its escort; the company wants it, intact. A real briefing, the reported formations on the holo table;
+// then the surprise: the refinery is heavily armed, and goes into FORTRESS MODE (frame-goal.js `fortress`).
+const REFINERY = [0.05, 0.45];
+const X2A78 = {
+  name: 'X2-A78',
+  opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 4', name: 'X2-A78' } },
+  airspace: { map: { form: 'prospect', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', briefing: true } },
+  goal: { operation: {
+    pay: 120000,
+    score: { explore: 'regolith', combat: 'overdrive' },
+    groups: [
+      { id: 'pickets', kind: 'gnat', count: 5, at: [-0.2, -0.05], spread: 110, intro: { title: 'Rock Hydra drone picket' } },
+      { id: 'crawlers', kind: 'crawler', count: 6, at: [0.2, 0.28], spread: 90 },
+      { id: 'jackals', kind: 'frame', mt: 'jackal', count: 3, at: [-0.15, 0.32], spread: 60, intro: { title: 'Jackal MTs' } },
+      // (what the scouts did not see: a strafing flight called in as the boarding crew goes over)
+      { id: 'wasps', kind: 'wasp', count: 3, at: [0.7, 0.75], spread: 80, comes: 8 },
+    ],
+    fortress: { id: 'refinery', name: 'Mobile refinery', at: REFINERY, wakes: 5 },
+    tasks: [
+      { act: 'scene-end:opening', text: 'Stand by' },
+      { down: ['pickets'], pause: 1, text: 'Clear the drone picket' },
+      { down: ['jackals', 'crawlers'], pause: 2, text: "Clear the refinery's escort" },
+      { reach: [REFINERY[0], REFINERY[1] - 0.16], radius: 40, text: 'Close on the refinery' },
+      { act: 'scene-end:fortress', text: 'Stand by' },
+      { down: ['refinery-guns'], pause: 1, alarm: 'Fortress mode', text: 'Knock out its guns' },
+      { down: ['refinery-cells'], pause: 2, text: 'Its power cells: shut fortress mode down' },
+      { hold: 25, alarm: 'Hostiles inbound', text: 'Hold the refinery while the boarding crew goes in' },
+      { act: 'scene-end:captured', pause: 1, text: 'Hold position' },
+    ],
+    retry: true,
+    allies: [{ id: 'cole', name: 'Cole', hold: 2, build: { from: 'vanguard', armR: 'lr-lance', armL: 'rf-carbine', backR: 'ms-hornet', backL: 'pc-arc' } }],
+    // (a real briefing: the rock, the refinery the scouts saw, the formations they reported; never its guns)
+    briefing: { known: ['pickets', 'crawlers', 'jackals', 'refinery-cells'], goals: ["Clear the refinery's escort", 'Capture the refinery intact'], steps: [
+      { title: 'X2-A78', say: "Rock Hydra's own prospect: the rock their patrol was running a line to. You drop at its south edge.", show: ['drop'] },
+      { title: 'The refinery', say: 'Scouts put a mobile refinery on the rock, working it. The company wants it intact: it is worth more than the rock.', show: ['refinery-cells'] },
+      { title: 'Reported formations', say: 'A drone picket over the approach. Round the refinery, a spider-bot screen and a pack of Jackal MTs.', show: ['pickets', 'crawlers', 'jackals'] },
+      { title: 'The plan', say: 'Clear the picket, then the escort. Close on the refinery and hold it while the boarding crew goes in. Cole flies with you.', show: ['drop', 'refinery-cells'] },
+    ] },
+  } },
+  scenes: [
+    // (the refinery across the rock, working it as if it owned it; Cole lays it out)
+    { id: 'opening', when: { start: true }, names: { cole: 'Cole' }, beats: [
+      { shot: { frame: 'wide', on: ['refinery'], move: 'pull', far: 1.4 }, for: 6 },
+      { line: { who: 'cole', say: "There it is. Mobile refinery, working the rock like it owns the place." } },
+      { shot: { frame: 'corner', on: ['player', 'cole'], move: 'track' } },
+      { line: { who: 'cole', say: 'Pickets first, then the escort. Then we knock on the door. Gently: the company wants it in one piece.' } },
+    ] },
+    // (FORTRESS MODE: the shell up round it, the guns and the cells come up, the scouts' report wrong)
+    { id: 'fortress', when: { on: 'objective:begin', match: { task: 't5' } }, names: { cole: 'Cole', quattro: 'Captain Quattro' }, beats: [
+      { shot: { frame: 'wide', on: ['refinery'], move: 'push', far: 1.2 } },
+      { do: [{ shake: { k: 0.55, for: 2.2 } }, { puff: { at: 'refinery', is: 'dust' } }] },
+      { line: { who: 'cole', say: "Hold on. It's anchoring. Plates going up... that's no refinery." } },
+      { do: [{ shake: { k: 0.8, for: 1.6 } }, { puff: { at: 'refinery', is: 'flash', shake: 0.4 } }] },
+      { wait: 1.2 },
+      { line: { who: 'quattro', say: 'Scouts missed that. Fortress mode: guns on every corner. Strip its guns, then its power cells, and it is ours.' } },
+    ] },
+    // (captured: the boarding crew aboard, the refinery the company's)
+    { id: 'captured', when: { on: 'objective:begin', match: { task: 't9' } }, names: { cole: 'Cole', quattro: 'Captain Quattro' }, beats: [
+      { shot: { frame: 'corner', on: ['refinery'], move: 'hold', far: 1.1 }, for: 4 },
+      { line: { who: 'quattro', say: 'Boarding crew is aboard. The refinery is ours. Good work, both of you.' } },
+      { line: { who: 'cole', say: "Rock Hydra's going to want that back." } },
+    ] },
+  ],
+};
+
+export const TERRAFORMERS_LEVELS = Object.freeze([['survey', SURVEY], ['escort', ESCORT], ['bloomquarry', BLOOMQUARRY], ['prospect', X2A78]].map((r) => Object.freeze(r)));
 
 /** The campaign: its first `levels` levels, each linked to the next, under what the creator wrote (every key they wrote wins). */
 export function terraformersCampaign(world, { levels = TERRAFORMERS_LEVELS.length } = {}) {
