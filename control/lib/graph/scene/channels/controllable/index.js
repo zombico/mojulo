@@ -6406,15 +6406,17 @@ function __mojBackdrop(from, look, shift) {
   };
   const feetMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.7, depthWrite: false, depthFunc: THREE.LessDepth, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     alphaMap: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#000'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })() });
-  // (the pool at a body's feet writes no depth: written across its whole square, its clear corners too, it kept what is
-  // drawn over the floor after it, a great window's light pool, off a square round every body)
+  // (the shade a body lays, its copies and the pool at its feet, is drawn after a floor's blend layer (blend-layer.js, its
+  // second tile faded in over the floor, drawn at 0.7: the treasury's laid floor), so the floor it lies on is under it and
+  // not painted over it; and the pool writes no depth, so nothing drawn after it is cut off in a square round the body)
+  const __RL_SHADE_ORDER = 0.8;
   feetMat.userData.rlTwin = true;
   const bodies = {};
   const twin = (o, mat, list) => {
     let t;
     if (o.isSkinnedMesh) { t = new THREE.SkinnedMesh(o.geometry, mat); t.bind(o.skeleton, o.bindMatrix); t.bindMode = o.bindMode; }
     else t = new THREE.Mesh(o.geometry, mat);
-    t.userData.rlTwin = true; t.frustumCulled = false; t.castShadow = false; t.raycast = function () {}; t.renderOrder = -1;
+    t.userData.rlTwin = true; t.frustumCulled = false; t.castShadow = false; t.raycast = function () {}; t.renderOrder = __RL_SHADE_ORDER;
     t.matrixAutoUpdate = false; t.matrix = o.matrix; o.parent.add(t); list.push({ o, t });
   };
   const own = (id, g) => {
@@ -6426,7 +6428,7 @@ function __mojBackdrop(from, look, shift) {
       twinned.add(o);
       for (const S of B.slots) twin(o, S.mat, S.twins);
     });
-    if (!B.feet) { const fm = feetMat.clone(); fm.userData.rlTwin = true; B.feet = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), fm); B.feet.userData.rlTwin = true; B.feet.raycast = function () {}; B.feet.renderOrder = -1; scene.add(B.feet); }
+    if (!B.feet) { const fm = feetMat.clone(); fm.userData.rlTwin = true; B.feet = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), fm); B.feet.userData.rlTwin = true; B.feet.raycast = function () {}; B.feet.renderOrder = __RL_SHADE_ORDER; scene.add(B.feet); }
     return B;
   };
   let n = 0;

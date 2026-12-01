@@ -519,12 +519,21 @@ export function assembleStoreys(manifest, ctx, plan, assemble) {
   // (each storey's great windows' shafts, channels/shafts.js: lifted to its storey)
   const up = (pt, z) => [pt[0], pt[1], r5(pt[2] + z)];
   const shafts = parts.flatMap(({ z, P: Q }) => (Q.shafts || []).map((sh) => ({ ...sh, a: sh.a.map((pt) => up(pt, z)), b: sh.b.map((pt) => up(pt, z)) })));
+  // (a form room's lamps, every storey's, each lifted to its storey: the page lights its bodies by them where they stand and
+  // throws their shade from them, scene/channels/form.js and channels/controllable; the ground's alone came through
+  // before, so a body upstairs stood in no lamp's light and cast no shade. The sun, a light at no distance, once)
+  const formRoom = g.form && g.form.room && parts.length > 1 ? {
+    ...g.form.room,
+    lights: [...(g.form.room.lights || []), ...parts.slice(1).flatMap(({ z, P: Q }) => (Q.form?.room?.lights || []).filter((l) => !(l.radius >= 1e8)).map((l) => ({ ...l, at: up(l.at, z) })))],
+    ...(parts.some(({ P: Q }) => Q.form?.room?.figures) ? { figures: true } : {}),
+  } : null;
   // (a biocube's indoor fauna, era/biocube-fauna.js: each storey's critters along its own walls, on its floor)
   const critters = (k) => parts.flatMap(({ z, P: Q }) => (Q.fauna && Q.fauna[k] ? Q.fauna[k].runs.map((r) => [...r.slice(0, 5), r5(r[5] + z)]) : []));
   const fauna = parts.find(({ P: Q }) => Q.fauna)?.P.fauna, kinds = fauna ? ['roaches', 'mice'].filter((k) => critters(k).length) : [];
   return {
     ...g,
     ...(composed ? { compose: composed } : {}),
+    ...(formRoom ? { form: { ...g.form, room: formRoom } } : {}),
     faces, lights, colliders, anchors: [...anchors, ...stairs, ...(plan.lifts ?? []).map((x) => ({ id: `lift-${x.lower}-${x.upper}`, kind: 'lift', room: x.lower, between: [x.lower, x.upper], rect: x.rect.slice(), at: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z0]), to: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z1]), rise: x.rise }))], rooms,
     ...(cutouts.length ? { cutouts } : {}),
     ...(g.doors || parts.some(({ P: Q }) => Q.doors) ? { doors: parts.flatMap(({ z, P: Q }) => (Q.doors || []).map((d) => lift(d, z))) } : {}),
