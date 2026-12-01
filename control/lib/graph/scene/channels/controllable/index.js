@@ -4728,8 +4728,9 @@ const __beamUpY = new THREE.Vector3(0, 1, 0);   // the cylinder's own axis (+Y),
 const __beamDir = new THREE.Vector3();
 const __impUpZ = new THREE.Vector3(0, 0, 1);    // +Z → shot dir, for orienting the impact ring/star
 function __fxMat(c) { return new THREE.MeshBasicMaterial({ color: new THREE.Color(c), transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false }); }
-// (a hit's white core held to a sixteenth of its distance from the camera: a camera close on a blow saw a ball of white
-// light wider than the frame, the screen blooming blank for its beat, and a room's high camera a ball over the fighters)
+// (a hit's white core, its glow, ring and spark star held to a sixteenth of their distance from the camera, and a broken
+// table's flash the same: a camera close on a blow saw a ball of white light wider than the frame, the screen blooming
+// blank for its beat, and a room's high camera a ball over the fighters)
 function __fxCap(o) { const d = camera.position.distanceTo(o.position); if (o.scale.x > d * 0.06) o.scale.setScalar(d * 0.06); }
 // richer HIT feedback (2026-08-13, operator "add more impact frames so we can see we're hitting"): a
 // landed rifle/vulcan shot pops a CLUSTER at the impact point — a bright core FLASH, an expanding shock
@@ -4746,9 +4747,9 @@ function __spawnImpactFx(b, col, sz, dir, at) {${busterOn ? `
   const flash = __fxSprite(__fxSoftTex, 0xffffff); flash.position.set(b[0], b[1], b[2]); flash.scale.setScalar(sz * 0.42);
   __fx.push({ obj: flash, born: at, ttl: 0.13, kind: 'impact', base: sz * 0.85, cap: true });
   const glow = __fxSprite(__fxSoftTex, col); glow.position.set(b[0], b[1], b[2]);
-  __fx.push({ obj: glow, born: at, ttl: 0.22, kind: 'burst', base: sz * 0.7, dim: 0.6 });
+  __fx.push({ obj: glow, born: at, ttl: 0.22, kind: 'burst', base: sz * 0.7, dim: 0.6, cap: true });
   const ring = __fxSprite(__fxRingTex, col); ring.position.set(b[0], b[1], b[2]);
-  __fx.push({ obj: ring, born: at, ttl: 0.2, kind: 'burst', base: sz * 0.9, dim: 0.7 });
+  __fx.push({ obj: ring, born: at, ttl: 0.2, kind: 'burst', base: sz * 0.9, dim: 0.7, cap: true });
 }
 ` : ''}function __spawnImpactFx${flow ? 'Mesh' : ''}(b, col, sz, dir, at) {${busterOn ? `
   __blast(b, col, Math.max(0.2, sz * 0.25), 'impact', at); return;` : ''}
@@ -4759,7 +4760,7 @@ function __spawnImpactFx(b, col, sz, dir, at) {${busterOn ? `
   ring.position.set(b[0], b[1], b[2]);
   ring.quaternion.setFromUnitVectors(__impUpZ, __beamDir.set(-dir[0], -dir[1], -dir[2]));   // face back up the shot
   ring.raycast = function () {}; ring.visible = false; scene.add(ring);
-  __fx.push({ obj: ring, born: at, ttl: 0.2, kind: 'shock', base: sz * 0.32 });
+  __fx.push({ obj: ring, born: at, ttl: 0.2, kind: 'shock', base: sz * 0.32, cap: true });
   const N = 7, pts = [];
   for (let k = 0; k < N; k++) { const ang = k * (Math.PI * 2 / N); pts.push(0, 0, 0, Math.cos(ang), Math.sin(ang), 0); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
@@ -4767,7 +4768,7 @@ function __spawnImpactFx(b, col, sz, dir, at) {${busterOn ? `
   star.position.set(b[0], b[1], b[2]);
   star.quaternion.setFromUnitVectors(__impUpZ, __beamDir.set(dir[0], dir[1], dir[2]));   // star plane ⟂ the shot
   star.raycast = function () {}; star.visible = false; scene.add(star);
-  __fx.push({ obj: star, born: at, ttl: 0.16, kind: 'shard', base: sz * 0.9 });
+  __fx.push({ obj: star, born: at, ttl: 0.16, kind: 'shard', base: sz * 0.9, cap: true });
 }
 function __spawnShotFx(shot, from, col, sz, range) {
   if (!shot || !from || !shot.to) return;
@@ -5042,8 +5043,8 @@ function __updateFx() {
       f.obj.material.opacity = age > 0.9 ? (1 - age) / 0.1 : 1;
     }
     // impact CLUSTER (rifle/vulcan hit): a shock RING expands + fades; a radial SPARK STAR flies out + snaps out.
-    else if (f.kind === 'shock') { f.obj.material.opacity = 0.9 * (1 - age); f.obj.scale.setScalar(f.base * (0.3 + age * 1.7)); }
-    else if (f.kind === 'shard') { f.obj.material.opacity = 0.95 * (1 - age * age); f.obj.scale.setScalar(f.base * (0.25 + age * 1.25)); }
+    else if (f.kind === 'shock') { f.obj.material.opacity = 0.9 * (1 - age); f.obj.scale.setScalar(f.base * (0.3 + age * 1.7)); if (f.cap) __fxCap(f.obj); }
+    else if (f.kind === 'shard') { f.obj.material.opacity = 0.95 * (1 - age * age); f.obj.scale.setScalar(f.base * (0.25 + age * 1.25)); if (f.cap) __fxCap(f.obj); }
     // R14 burst: an expanding shell that carries its OWN base + dim (so it is not coupled to the
     // active hitscan weapon's __fxSz like the shot flash is). dim caps peak opacity — the wide
     // splash shell is translucent (a fireball), the small inner flash near-opaque.
@@ -6180,7 +6181,7 @@ ${busterOn ? `  // (in the shot's light: an explosion where it broke, in the col
   __blast(br.at, __blastTint(br.at, br.t != null ? br.t : __world.time), Math.max(0.4, ext * 0.6), 'blast');
 ` : `  const flash = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), __fxMat(0xffffff));
   flash.position.set(br.at[0], br.at[1], br.at[2]); flash.raycast = function () {}; scene.add(flash);
-  __fx.push({ obj: flash, born: __world.time, ttl: 0.16, kind: 'burst', base: ext * 0.7, dim: 0.9 });
+  __fx.push({ obj: flash, born: __world.time, ttl: 0.16, kind: 'burst', base: ext * 0.7, dim: 0.9, cap: true });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 6, 24), __fxMat(0xffe2b0));
   ring.position.set(br.at[0], br.at[1], floor + 0.05); ring.raycast = function () {}; scene.add(ring);
   __fx.push({ obj: ring, born: __world.time, ttl: 0.3, kind: 'shock', base: ext * 0.8 });

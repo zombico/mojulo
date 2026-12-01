@@ -240,3 +240,7 @@
   between waves. Its sounds are the realistic shelf's (layered voices, not mouth foley), mixed for a room (`interior`).
   The cue sheet now hears a level's task fights as fights (`goal.tasks[].fight`): a level that fights only through its
   tasks asks for its fight piece as one that fields foes does.
+- **A hit's whole burst is held to the camera, not only its core.** The glow, the ring and the spark star around a blow,
+  and the white flash a broken table throws, now take the same cap as the hit's core (a sixteenth of their distance
+  from the camera): under the bar's high fixed camera they had stacked into balls of light and sprays of rays over the
+  fighters. The emit pins move with it (the page's effect code).
