@@ -124,7 +124,40 @@ export const CEL_CHARGE = Object.freeze({ body: 0.45, rim: 1.1, faceRim: 0.5, po
 /** THE SIGNAL on a cel body (a boss's eyes and glow, gameworld/bosses.js; its tell worlds/controllable/tell.js): its corners
  * keep their colour whatever the light (`base`), brightened by the tell (`gain`) and whitened at its peak (`white`). */
 export const CEL_SIGNAL = Object.freeze({ base: 0.9, gain: 1.1, white: 0.3 });
-const PER_CORNER = ['uv', 'morph', 'corrective', 'nrm', 'tan', 'metal', 'q', 'spec', 'spec8', 'hcolS', 'faceM', 'sigM'];
+/** GALAXY GEAR on a cel body (armor/toy.js `gear`, its corners marked by world-scene.js celBody's `galM`): dark, a field of
+ * stars seen INSIDE it, a light rim along its silhouette. `deep` and `nebula` its two darks (the nebula a soft cloud
+ * through the deep, `cloud` its share), the shade's share of them (`shade`: the cel step still reads on it); the stars in
+ * `layers` depths, each a grid of cells (`cell`: pixels a cell where the field is held in the VIEW, `anchor: 'view'`, a
+ * window onto space the piece moves over; metres a cell where it rides on the PIECE, `anchor: 'piece'`), one star a
+ * cell at most (`fill` the share of cells lit), its size a share of the cell (`size`: [least, most]), twinkling on the
+ * world's clock (`twinkle`: the share that dips, its Hz [least, most]), drifting (`drift`: cells a second, the nearest
+ * layer's; deeper slower); the rim `rim` in colour, (1 − |N·V|)^`power` × `gain`. */
+export const CEL_GALAXY = Object.freeze({ deep: Object.freeze([0.02, 0.025, 0.07]), nebula: Object.freeze([0.16, 0.06, 0.26]), cloud: 0.45, shade: 0.7,
+  anchor: 'view', layers: 3, cell: 16, cellPiece: 0.035, fill: 0.42, size: Object.freeze([0.05, 0.13]), twinkle: Object.freeze([0.4, 1.2, 3.5]), drift: 0.12,
+  rim: Object.freeze([0.86, 0.98, 1.0]), power: 2.4, gain: 1.15 });
+// the galaxy's fragment (GLSL), its defines and its helpers; `vToonGal` the mark, `vGalL` the piece's own place
+export function galaxyGlsl(G = CEL_GALAXY) {
+  const f = (x) => (Number.isInteger(x) ? `${x}.0` : String(x)), v3 = (a) => `vec3(${a.map(f).join(', ')})`;
+  const helpers = `uniform float uGalT;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n`
+    + `float galH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\\n`
+    + `float galN(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u); return mix(mix(galH(vec3(i, 0.0)), galH(vec3(i + vec2(1.0, 0.0), 0.0)), u.x), mix(galH(vec3(i + vec2(0.0, 1.0), 0.0)), galH(vec3(i + vec2(1.0, 1.0), 0.0)), u.x), u.y); }\\n`
+    // (one layer's star in a cell, by its cell's dice: lit or not, where in the cell, how big, its twinkle, its tint)
+    + `vec3 galStar(vec3 id, vec3 fr, float k) { float h = galH(id); if (h > ${f(G.fill)}) return vec3(0.0); vec3 at = vec3(galH(id + 3.1), galH(id + 7.7), galH(id + 1.9)) * 0.7 + 0.15; `
+    + `float d = length(fr - at), sz = mix(${f(G.size[0])}, ${f(G.size[1])}, galH(id + 11.3) * galH(id + 4.4)); `
+    + `float tw = 1.0 - ${f(G.twinkle[0])} * (0.5 + 0.5 * sin(uGalT * mix(${f(G.twinkle[1])}, ${f(G.twinkle[2])}, galH(id + 5.5)) * 6.2832 + h * 40.0)); `
+    + `float s = smoothstep(sz, sz * 0.25, d) + 0.35 * exp(-d * d / (sz * sz * 5.0)); `
+    + `return mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.9, 0.72), galH(id + 2.2)) * s * tw * k; }\\n`
+    + `vec3 galField(vec3 q) { vec3 c = vec3(0.0); for (int i = 0; i < ${G.layers}; i++) { float L = float(i), sc = 1.0 + L * 0.85; `
+    + `vec3 p = q * sc + vec3(L * 17.3 + uGalT * ${f(G.drift)} / (1.0 + L), L * 5.1, L * 9.7); `
+    + (G.anchor === 'view' ? `p.z = L; vec3 id = vec3(floor(p.xy), L), fr = vec3(fract(p.xy), 0.5); ` : `vec3 id = floor(p), fr = fract(p); `)
+    + `c += galStar(id, fr, 1.0 - 0.28 * L); } return c; }\\n`;
+  const q = G.anchor === 'view' ? `vec3(gl_FragCoord.xy / ${f(G.cell)}, 0.0)` : `vGalL / ${f(G.cellPiece)}`;
+  const body = `  if (vToonGal > 0.5) { vec3 galQ = ${q}; float galF = pow(clamp(1.0 - abs(dot(toonN, normalize(cameraPosition - vToonW))), 0.0, 1.0), ${f(G.power)}); `
+    + `vec3 galBase = mix(${v3(G.deep)}, ${v3(G.nebula)}, ${f(G.cloud)} * smoothstep(0.35, 0.95, galN(galQ.xy * 0.18 + vec2(uGalT * 0.01, 0.0)))); `
+    + `diffuseColor.rgb = galBase * mix(${f(G.shade)}, 1.0, toonLit) + galField(galQ) + ${v3(G.rim)} * galF * ${f(G.gain)}; }\\n`;
+  return { helpers, body };
+}
+const PER_CORNER = ['uv', 'morph', 'corrective', 'nrm', 'tan', 'metal', 'q', 'spec', 'spec8', 'hcolS', 'faceM', 'sigM', 'galM'];
 // A PART WITH ITS PAINT, ITS NORMALS AND ITS FACE (a realistic hero's: a corner a triangle, every number a float32), as
 // the page reads it (`full: 1`): the corners that are the same corner are one (its place, its colour, its paint's place,
 // its normal and its face's row all the same), the places on a uint16 grid over the part's own box as a unit rig's are
@@ -1224,6 +1257,10 @@ function __updateGearLines() {
   // (and a SIGNAL, a boss's eyes and glow (world-scene.js celBody's \`sigM\`, gameworld/bosses.js): lit by its TELL each
   // frame, worlds/controllable/tell.js. No figure carries one: nothing emitted, the cel body as it was)
   const figHasSignal = figHasToon && Object.values(figures || {}).some((f) => f && f.toon && Array.isArray(f.parts) && f.parts.some((p) => p && p.sigM));
+  // (and GALAXY GEAR, a run and gun hero's earned armour (world-scene.js celBody's \`galM\`, armor/toy.js \`gear\`): dark with
+  // stars inside and a light rim, CEL_GALAXY. None marked ⇒ not a byte of it)
+  const figHasGalaxy = figHasToon && Object.values(figures || {}).some((f) => f && f.toon && Array.isArray(f.parts) && f.parts.some((p) => p && p.galM));
+  const GAL = figHasGalaxy ? galaxyGlsl() : null;
   // (a body that carries its relief, a realistic hero's: its normal map and its occlusion, roughness and metal, on its
   // paint's own atlas; the cast material reads them. None carries one: nothing emitted)
   const figHasRelief = figHasCast && Object.values(figures || {}).some((f) => f && f.cast && f.paintTex && (f.normalTex || f.ormTex));
@@ -1732,7 +1769,8 @@ function __toonKeyOf(e, g) {
     // along-the-lane and its up taken toward the lamp's)
     if (best) { const ly = best[1] - p[1], lz = best[2] - z, ll = Math.hypot(ly, lz) || 1, k = ${CEL_BODY.lamp}, side = Math.hypot(__toonKey.y, __toonKey.z); __toonV.set(__toonKey.x, (1 - k) * __toonKey.y + k * side * ly / ll, (1 - k) * __toonKey.z + k * side * lz / ll).normalize(); }
   }
-  K.lerp(__toonV, 0.15).normalize();
+  K.lerp(__toonV, 0.15).normalize();${figHasGalaxy ? `
+  __galT.value = __world.time || 0;` : ''}
   // (CHARGING: the buster's charge lights its body up on its FRESNEL, in the level reached's colour, as much as it is full,
   // pulsing on the world's clock, faster once a level is reached: the whole body a little, toward its silhouette most)
 ${figHasSignal ? `  if (g.userData.toonSig) e.tellNow = g.userData.toonSig.value = __tellOf(e, __world.time);
@@ -1745,7 +1783,9 @@ ${figHasSignal ? `  if (g.userData.toonSig) e.tellNow = g.userData.toonSig.value
     } else Cg.w = 0;
   }
 }
-const __toonC = new THREE.Color();${figHasSignal ? `
+const __toonC = new THREE.Color();${figHasGalaxy ? `
+// (the galaxy's clock, its stars' twinkle and drift: the world's, one for every gear piece)
+const __galT = { value: 0 };` : ''}${figHasSignal ? `
 // (the SIGNAL's tell: an ember at rest, rising to the next shot while it means to fire, a flash at the shot)
 const __tellOf = ${tellOf.toString()};` : ''}
 // (the charge's pulse, one for its glow, its bloom and its light: slow and deep, faster once a level is reached)
@@ -1760,13 +1800,13 @@ function __toonMat(base, g) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
   m.onBeforeCompile = function (sh, r) {
     if (prev) prev.call(this, sh, r);
-    sh.uniforms.uToonKey = { value: key }; sh.uniforms.uToonStep = { value: __TOON_STEP }; sh.uniforms.uToonCharge = { value: charge };${figHasSignal ? ' sh.uniforms.uToonSig = g ? g.userData.toonSig : { value: 0 };' : ''}
-    sh.vertexShader = 'attribute vec3 colorShade;\\nattribute float aToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\nvarying float vToonFace;\\n${figHasSignal ? 'attribute float aToonSig;\\nvarying float vToonSig;\\n' : ''}' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\\n${figHasSignal ? '  vToonSig = aToonSig;\\n' : ''}  vToonShade = colorShade;\\n  vToonN = normalize(mat3(modelMatrix) * normal);\\n  vToonW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n  vToonFace = aToonFace;');
-    sh.fragmentShader = 'uniform vec3 uToonKey;\\nuniform float uToonStep;\\nuniform vec4 uToonCharge;\\n${figHasSignal ? 'uniform float uToonSig;\\nvarying float vToonSig;\\n' : ''}varying float vToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\n' + sh.fragmentShader.replace('#include <color_fragment>',
-      '#if defined( USE_COLOR )\\n  vec3 toonN = normalize(vToonN) * (gl_FrontFacing ? 1.0 : -1.0);\\n  float toonLit = smoothstep(uToonStep - 0.03, uToonStep + 0.03, dot(toonN, uToonKey));\\n  diffuseColor.rgb *= mix(vToonShade, vColor.rgb, toonLit);\\n'
+    sh.uniforms.uToonKey = { value: key }; sh.uniforms.uToonStep = { value: __TOON_STEP }; sh.uniforms.uToonCharge = { value: charge };${figHasGalaxy ? ' sh.uniforms.uGalT = __galT;' : ''}${figHasSignal ? ' sh.uniforms.uToonSig = g ? g.userData.toonSig : { value: 0 };' : ''}
+    sh.vertexShader = 'attribute vec3 colorShade;\\nattribute float aToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\nvarying float vToonFace;\\n${figHasSignal ? 'attribute float aToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? 'attribute float aToonGal;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n' : ''}' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\\n${figHasSignal ? '  vToonSig = aToonSig;\\n' : ''}${figHasGalaxy ? '  vToonGal = aToonGal;\\n  vGalL = position;\\n' : ''}  vToonShade = colorShade;\\n  vToonN = normalize(mat3(modelMatrix) * normal);\\n  vToonW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n  vToonFace = aToonFace;');
+    sh.fragmentShader = 'uniform vec3 uToonKey;\\nuniform float uToonStep;\\nuniform vec4 uToonCharge;\\n${figHasSignal ? 'uniform float uToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? GAL.helpers : ''}varying float vToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\n' + sh.fragmentShader.replace('#include <color_fragment>',
+      '#if defined( USE_COLOR )\\n  vec3 toonN = normalize(vToonN) * (gl_FrontFacing ? 1.0 : -1.0);\\n  float toonLit = smoothstep(uToonStep - 0.03, uToonStep + 0.03, dot(toonN, uToonKey));\\n  diffuseColor.rgb *= mix(vToonShade, vColor.rgb, toonLit);\\n${figHasGalaxy ? GAL.body : ''}'
       + '  if (uToonCharge.a > 0.0) { float toonF = pow(clamp(1.0 - abs(dot(toonN, normalize(cameraPosition - vToonW))), 0.0, 1.0), ${CEL_CHARGE.power}); diffuseColor.rgb += uToonCharge.rgb * uToonCharge.a * mix(${CEL_CHARGE.body} + ${CEL_CHARGE.rim} * toonF, ${CEL_CHARGE.faceRim} * toonF, step(0.5, vToonFace)); }\\n${figHasSignal ? `  if (vToonSig > 0.5) diffuseColor.rgb = vColor.rgb * (${CEL_SIGNAL.base} + ${CEL_SIGNAL.gain} * uToonSig) + vec3(${CEL_SIGNAL.white} * uToonSig * uToonSig);\\n` : ''}#endif');
   };
-  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|cel-body${figHasSignal ? '-sig' : ''}'; };
+  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|cel-body${figHasSignal ? '-sig' : ''}${figHasGalaxy ? '-gal' : ''}'; };
   return m;
 }
 // (each corner's normal: the faces round its point that turn within the character light's crease (35°) of its own,
@@ -1903,7 +1943,7 @@ ${figSkinParts ? '  let __skinned = null;\n' : ''}  const boneMeshes = fig.bones
     // read it back as a NORMALIZED uint8 attribute so the GPU dequantizes ÷255 to the same [0,1].
     geo.setAttribute('color', new THREE.BufferAttribute(decodeU8(part.col), 3, true));${figHasToon ? `
     // (a cel body's part: its shade tone a corner, and its normals smoothed within the character light's crease)
-    if (fig.toon && part.colS) { geo.setAttribute('colorShade', new THREE.BufferAttribute(decodeU8(part.colS), 3, true)); geo.setAttribute('aToonFace', part.faceM ? new THREE.BufferAttribute(decodeU8(part.faceM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));${figHasSignal ? " geo.setAttribute('aToonSig', part.sigM ? new THREE.BufferAttribute(decodeU8(part.sigM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''} if (!geo.getAttribute('normal')) geo.setAttribute('normal', new THREE.BufferAttribute(__toonNormals(geo.getAttribute('position').array, geo.index ? geo.index.array : null), 3)); }` : ''}${figHasPaint ? `
+    if (fig.toon && part.colS) { geo.setAttribute('colorShade', new THREE.BufferAttribute(decodeU8(part.colS), 3, true)); geo.setAttribute('aToonFace', part.faceM ? new THREE.BufferAttribute(decodeU8(part.faceM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));${figHasSignal ? " geo.setAttribute('aToonSig', part.sigM ? new THREE.BufferAttribute(decodeU8(part.sigM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''}${figHasGalaxy ? " geo.setAttribute('aToonGal', part.galM ? new THREE.BufferAttribute(decodeU8(part.galM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''} if (!geo.getAttribute('normal')) geo.setAttribute('normal', new THREE.BufferAttribute(__toonNormals(geo.getAttribute('position').array, geo.index ? geo.index.array : null), 3)); }` : ''}${figHasPaint ? `
     const map = fig.paintTex && ((part.uv && !part.q) || part.uq) ? __rigTex(fig) : null;
     if (map) { if (part.uq) { const u = __decodeU16(part.uq), f = new Float32Array(u.length); for (let i = 0; i < u.length; i += 2) { f[i] = part.uo[0] + u[i] * part.us[0]; f[i + 1] = part.uo[1] + u[i + 1] * part.us[1]; } geo.setAttribute('uv', new THREE.BufferAttribute(f, 2)); } else geo.setAttribute('uv', new THREE.BufferAttribute(decodeF32(part.uv), 2)); }` : ''}${figHasFace ? `
     if (fig.face && part.morph && (!part.q || part.full)) __rigMorph(fig, part, geo);` : ''}${figHasCast ? `

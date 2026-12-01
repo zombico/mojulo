@@ -61,3 +61,14 @@ describe('the herobots', () => {
     for (const k of Object.keys(HEROBOTS)) { const P = HEROBOTS[k].palette; expect(lum(P.Cuff)).toBeGreaterThan(lum(P.Top)); expect(lum(P.Top)).toBeGreaterThan(lum(P.Armor)); }
   });
 });
+
+describe('Galaxy Gear on a herobot', () => {
+  it('worn, its pieces named in the suit and the Galaxy colour in the palette; not worn, neither', () => {
+    const plain = herobotSpec('galaxy-boy'), worn = herobotSpec('galaxy-boy', { gear: ['boots'] });
+    expect(plain.palette.Galaxy).toBeUndefined();
+    expect(plain.adorn.language.gear).toBeUndefined();
+    expect(worn.adorn.language.gear).toEqual(['boots']);
+    expect(worn.palette.Galaxy).toMatch(/^#/);
+    expect({ ...worn, palette: plain.palette, adorn: { ...worn.adorn, language: plain.adorn.language } }).toEqual(plain);
+  });
+});

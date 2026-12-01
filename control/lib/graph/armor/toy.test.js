@@ -2,7 +2,8 @@
 // in the chest's place a fuller barrel cut higher (so it stands over a chest the barrel would sink into), `skirt` in the
 // brief's place a cone off the hips flaring as it falls; absent, the barrel and the brief as the card has them.
 import { describe, it, expect } from 'vitest';
-import { toySuit, TOY_WORDS } from './toy.js';
+import { toySuit, TOY_WORDS, TOY_GEAR } from './toy.js';
+import { validateArmorCard } from './styles.js';
 
 const piece = (lang, id) => toySuit({ coverage: 1, ornament: 1 }, {}, lang).kit.find((p) => p.id === id);
 
@@ -22,5 +23,27 @@ describe('a heroine\'s toy suit', () => {
     expect(brief.signature.shape).toBe('football');
     expect(skirt.signature.shape).toBe('cone');
     expect(skirt.signature.lip.at).toBe('low');
+  });
+});
+
+// GALAXY GEAR (the `gear` word): each piece it names is drawn in the Galaxy group (the page draws it dark with stars inside
+// and a light rim), its trim kept; no other piece changes, and a suit without the word is as it was.
+describe('the toy suit\'s gear', () => {
+  const D = { coverage: 1, ornament: 1 };
+  it('names its pieces in the Galaxy group, its lip in the trim; the rest as they were', () => {
+    const plain = toySuit(D, {}, { cannon: 'R' }).kit, worn = toySuit(D, {}, { cannon: 'R', gear: ['boots'] }).kit;
+    expect(worn.length).toBe(plain.length);
+    const gal = worn.filter((k) => k.group === 'Galaxy');
+    expect(gal.map((k) => k.id).sort()).toEqual(['bootL', 'bootR', 'soleL', 'soleR']);
+    for (const k of gal) expect(k.signature.group).toBe('Galaxy');
+    expect(worn.find((k) => k.id === 'bootR').signature.lip.group).toBe('Cuff');
+    worn.forEach((k, i) => { if (k.group !== 'Galaxy') expect(k).toEqual(plain[i]); });
+    // (every gear word draws its own pieces: the buster the cannon, the chest the barrel)
+    const all = toySuit(D, {}, { cannon: 'R', gear: [...TOY_GEAR] }).kit.filter((k) => k.group === 'Galaxy').map((k) => k.id);
+    expect(all).toEqual(expect.arrayContaining(['busterR', 'chest']));
+  });
+  it('a gear word outside the list is refused', () => {
+    expect(validateArmorCard({ family: 'toy', language: { gear: ['cape'] } }).join(' ')).toMatch(/language\.gear/);
+    expect(validateArmorCard({ family: 'toy', language: { gear: ['boots', 'chest'] } }).join(' ')).not.toMatch(/gear/);
   });
 });

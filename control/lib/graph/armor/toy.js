@@ -20,12 +20,21 @@
 // arms football | none, legs cone | none, knees cap | none, collar band | none, brief brief | skirt | none (`skirt`: in
 // the brief's place a short flared skirt off the hips, its hem in the trim: a heroine's silhouette), cannon none | R | L
 // (the arm cannon on that arm: never at the card's default, a run and gun's hero names it).
+// gear (a list of TOY_GEAR: the pieces drawn in the GALAXY group, a run and gun hero's earned armour, gameworld/herobots.js:
+// each named piece's volume in `Galaxy` in place of its own group, its trim kept; the page draws it dark with stars inside
+// and a light rim, scene/channels/controllable/index.js CEL_GALAXY).
 import { r4 } from './plate.js';
 
 export const TOY_ORDER = Object.freeze([[0.0, 'chest'], [0.1, 'boot'], [0.2, 'forearm'], [0.3, 'pauldron'], [0.45, 'brief'], [0.55, 'knee'],
   [0.65, 'collar'], [0.8, 'thighRim'], [0.9, 'plaque']]);
 export const TOY_WORDS = Object.freeze({ pauldron: ['ball', 'none'], chest: ['barrel', 'bodice', 'none'], arms: ['football', 'none'], legs: ['cone', 'none'],
   knees: ['cap', 'none'], collar: ['band', 'none'], brief: ['brief', 'skirt', 'none'], cannon: ['none', 'R', 'L'] });
+/** the pieces the `gear` word can name: the boots (the boot and its sole), the buster (the arm cannon), the chest */
+export const TOY_GEAR = Object.freeze(['boots', 'buster', 'chest']);
+// (the piece of the kit each gear word draws in the Galaxy group, by the kit's piece ids)
+const GEAR_OF = Object.freeze({ boot: 'boots', sole: 'boots', buster: 'buster', chest: 'chest' });
+// a piece drawn in the Galaxy group: its volume's group and its shell's, its lip (the trim) as it was
+const galaxy = (p) => ({ ...p, group: 'Galaxy', ...(p.signature ? { signature: { ...p.signature, group: 'Galaxy' } } : {}) });
 // which language word turns each piece off
 const OFF = Object.freeze({ pauldron: 'pauldron', chest: 'chest', forearm: 'arms', boot: 'legs', knee: 'knees', collar: 'collar', brief: 'brief' });
 
@@ -100,5 +109,8 @@ export function toySuit(dials, ctx = {}, lang = {}) {
     const n = kit.length; PIECE[piece]();
     if (kit.length > n) trace.worn.push(piece);
   }
-  return { kit, trace: { ...trace, pieces: trace.worn.length, focal: 'chest' } };
+  // (the GEAR: each piece the word names drawn in the Galaxy group; none named, the kit as laid)
+  const gear = Array.isArray(lang.gear) ? new Set(lang.gear) : null;
+  const out = gear && gear.size ? kit.map((k) => (gear.has(GEAR_OF[k.id.replace(/[LR]$/, '')]) ? galaxy(k) : k)) : kit;
+  return { kit: out, trace: { ...trace, pieces: trace.worn.length, focal: 'chest' } };
 }

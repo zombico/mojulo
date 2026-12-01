@@ -85,9 +85,14 @@ export const HEROBOTS = Object.freeze({
 });
 export const HEROBOT_IDS = Object.freeze(Object.keys(HEROBOTS));
 
+/** GALAXY GEAR's colour (the toy suit's `gear` pieces, armor/toy.js): near-black, a night's blue in it, the stars the page
+ * draws inside it (scene/channels/controllable/index.js CEL_GALAXY); in the palette only where the hero wears gear */
+export const GALAXY_GEAR_COLOUR = '#0b0e1f';
+
 /** A herobot as the hero door makes it: the herobot body, the toy suit (its cannon where the hero has one), the hero
- * robot's helm with what grows from it, its colours, what it holds. */
-export function herobotSpec(id) {
+ * robot's helm with what grows from it, its colours, what it holds. `gear`: the Galaxy Gear pieces it wears (armor/toy.js
+ * TOY_GEAR), drawn in the Galaxy group; none, as it was. */
+export function herobotSpec(id, { gear = null } = {}) {
   const H = HEROBOTS[id];
   if (!H) throw new Error(`herobots: no hero '${id}' (${HEROBOT_IDS.join(', ')})`);
   const helm = { ...structuredClone(HEROBOT_HELM), signature: { ...structuredClone(HEROBOT_HELM.signature), ...structuredClone(H.helm ?? {}) } };
@@ -96,12 +101,13 @@ export function herobotSpec(id) {
   const keep0 = H.animeStyle && H.keepBody ? Object.fromEntries(Object.entries(ANIME_STYLES[H.animeStyle][pole]?.tune ?? {}).map(([k, v]) => [k, Math.round((1 / v) * 1e4) / 1e4])) : null;
   // (the hero's own body ratios over what keepBody keeps: a heroine's line, ratio by ratio)
   const keep = keep0 || H.tune ? Object.fromEntries([...new Set([...Object.keys(keep0 ?? {}), ...Object.keys(H.tune ?? {})])].map((k) => [k, Math.round((keep0?.[k] ?? 1) * (H.tune?.[k] ?? 1) * 1e4) / 1e4])) : null;
-  const language = { ...(H.language ?? {}), ...(H.cannon ? { cannon: H.cannon } : {}) };
+  const worn = Array.isArray(gear) && gear.length ? [...gear] : null;
+  const language = { ...(H.language ?? {}), ...(H.cannon ? { cannon: H.cannon } : {}), ...(worn ? { gear: worn } : {}) };
   return {
     ...gameBody('herobot', 'hero').spec, hair: 'none', ...(H.cast ? { cast: H.cast } : {}),
     ...(H.animeStyle ? { animeStyle: H.animeStyle } : {}), ...(H.face ? { face: { ...H.face } } : {}), ...(H.sculpt ? { sculpt: { ...H.sculpt } } : {}), ...(keep ? { tune: keep } : {}),
     adorn: { type: 'armor', style: 'herobot', ...(H.dials ? { dials: { ...H.dials } } : {}), ...(Object.keys(language).length ? { language } : {}), with: [helm] },
-    palette: { ...H.palette },
+    palette: { ...H.palette, ...(worn ? { Galaxy: GALAXY_GEAR_COLOUR } : {}) },
     ...(H.gear ? { gear: structuredClone(H.gear) } : {}),
   };
 }

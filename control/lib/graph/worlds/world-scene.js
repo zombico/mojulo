@@ -253,6 +253,9 @@ const CEL_FACE_MARK = '#ff00fe';
 // (and a boss's SIGNAL, its eyes and its glow, gameworld/bosses.js: a fourth bake marks it, `sigM`, so the page lights it
 // by its tell, worlds/controllable/tell.js; a body with no signal group bakes no fourth)
 const CEL_SIGNAL_GROUPS = /^Signal/;
+// (and GALAXY GEAR, a run and gun hero's earned armour, armor/toy.js `gear`: a fifth bake marks it, `galM`, so the page
+// draws it dark with stars inside and a light rim, index.js CEL_GALAXY)
+const CEL_GALAXY_GROUPS = /^Galaxy/;
 /** metres of a heel and a sole past the ankle bone (and of a palm past the wrist): what of the wall slide's foot meets the wall */
 const WALL_HEEL = 0.05;
 async function celBody(manifest, ctx, jumps = null) {
@@ -269,9 +272,9 @@ async function celBody(manifest, ctx, jumps = null) {
   // lights the helmet and the body and only edges the face, index.js uToonCharge)
   const faceGroups = groups.filter((g) => CEL_FACE_GROUPS.test(g));
   const markOf = (gs) => () => { const E = stepped(-1); return gs.length ? { ...E, recipe: { ...E.recipe, palette: { ...E.recipe.palette, ...Object.fromEntries(gs.map((g) => [g, CEL_FACE_MARK])) } } } : null; };
-  const marked = markOf(faceGroups), sigGroups = groups.filter((g) => CEL_SIGNAL_GROUPS.test(g));
-  const [L, S, F, Sg] = await Promise.all([stepped(-1), stepped(1), marked(), markOf(sigGroups)()].map((m) => (m ? WORLD_KINDS.layered.resolve(m, ctx) : null)));
-  const A = L?.figures?.body, B = S?.figures?.body, Fb = F?.figures?.body, Sb = Sg?.figures?.body;
+  const marked = markOf(faceGroups), sigGroups = groups.filter((g) => CEL_SIGNAL_GROUPS.test(g)), galGroups = groups.filter((g) => CEL_GALAXY_GROUPS.test(g));
+  const [L, S, F, Sg, Gx] = await Promise.all([stepped(-1), stepped(1), marked(), markOf(sigGroups)(), markOf(galGroups)()].map((m) => (m ? WORLD_KINDS.layered.resolve(m, ctx) : null)));
+  const A = L?.figures?.body, B = S?.figures?.body, Fb = F?.figures?.body, Sb = Sg?.figures?.body, Gb = Gx?.figures?.body;
   if (!A?.parts || !B?.parts || A.parts.length !== B.parts.length) return null;
   // (each part whose two bakes carry the same corners steps between them; one that does not (a piece the light splits
   // its own way) keeps its lit bake; two bakes of one tone are no cel, the light was not stepped)
@@ -283,7 +286,7 @@ async function celBody(manifest, ctx, jumps = null) {
     for (let v = 0; v < m.length; v++) m[v] = a[v * 3] !== b[v * 3] || a[v * 3 + 1] !== b[v * 3 + 1] || a[v * 3 + 2] !== b[v * 3 + 2] ? 255 : 0;
     return m.toString('base64');
   };
-  const parts = A.parts.map((p, i) => { if (!(lines(p, B.parts[i]) && p.col !== B.parts[i].col)) return p; const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null; return { ...p, colS: B.parts[i].col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}) }; });
+  const parts = A.parts.map((p, i) => { if (!(lines(p, B.parts[i]) && p.col !== B.parts[i].col)) return p; const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null, x = Gb ? faceOf(p, i, Gb) : null; return { ...p, colS: B.parts[i].col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}), ...(x ? { galM: x } : {}) }; });
   if (!parts.some((p) => p && p.colS)) return null;
   return { ...L, figures: { ...L.figures, body: { ...A, toon: true, parts } } };
 }
