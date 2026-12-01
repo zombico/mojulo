@@ -18,7 +18,8 @@
  *   pitRadius(w, d, words) → the sand's radius in a room so wide and deep: where a fight laid in it keeps to
  *   pitOf(plan)      → { faces, colliders, braziers, rooms } for every room whose plot asks for a pit: its faces lit with
  *                      the room's (laid before the bake), its colliders (the tiers solid to walk into: each kept riser's
- *                      chord, and each passage's sides), its braziers (lights, fixture 'brazier', and their fire)
+ *                      chord, and each passage's sides), its braziers (lights, fixture 'brazier', and their fire, each
+ *                      keeping its own warm hue in a toned room: form/room-light.js `ownHue`)
  *
  * Its surfaces take the room's own groups (its tiers, kerb and colonnade its walls' stone, its sand the floor, its
  * rakes and stains the floor's marks), so a toned room colours them as it colours its own.
@@ -140,7 +141,7 @@ function pitOfRoom(plan, r, O, focusGate) {
       quad(faces, [[c0[0] - ux * w, c0[1] - uy * w, z0 + zb], [c0[0] + ux * w, c0[1] + uy * w, z0 + zb], [c0[0] + ux * w, c0[1] + uy * w, z0 + zb + ph], [c0[0] - ux * w, c0[1] - uy * w, z0 + zb + ph]], [nx, ny, 0], ped, uvB);
     }
     quad(faces, [[px - w, py - w, z0 + zb + ph], [px + w, py - w, z0 + zb + ph], [px + w, py + w, z0 + zb + ph], [px - w, py + w, z0 + zb + ph]], [0, 0, 1], ped, uvTop);
-    braziers.push({ at: P([px, py, z0 + zb + ph + 0.22]), n: [r5(-Math.cos(a)), r5(-Math.sin(a)), 0], color: '#ff8a3c', intensity: 6, radius: r5(R0 * 1.9), fixture: 'brazier', size: 0.9 });
+    braziers.push({ at: P([px, py, z0 + zb + ph + 0.22]), n: [r5(-Math.cos(a)), r5(-Math.sin(a)), 0], color: '#ff8a3c', intensity: 6, radius: r5(R0 * 1.9), fixture: 'brazier', size: 0.9, ownHue: true });
   }
   // THE COLONNADE: columns round the top tier, a beam on them
   if (Pt.colonnade) {
