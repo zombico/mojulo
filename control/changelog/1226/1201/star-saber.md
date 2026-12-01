@@ -11,7 +11,8 @@
   - LIGHTNING STEP: the air dash with down held, a DASH ACROSS THE SCREEN in ONE STRAIGHT LINE: a short wind-up held in
     the air, coiled and leaning into it, then at 30 m/s along the diagonal of the rectangle from where she is to the
     ground 7 m ahead (its angle her height over that span, held between 8° and 45°), her body pitched along it head
-    first, the saber swept back and trailing, cutting through every foe it passes once each; the ground, a wall or the
+    first, the saber a LUNGING BACKHAND (wound up with its elbow leading and the forearm folded back, the blade behind
+    her; then the forearm whipping out round the elbow, the blade sweeping to ahead and leading the rest of the dash), cutting through every foe it passes once each; the ground, a wall or the
     line's end stops it; then a short recovery righting her to the stand
   - MOONDRAGON: down-forward + special (pad east, K) on the ground, a rising anti-air cut in an uppercut's pose (the
     saber arm sweeping from the hip to straight overhead, the lead knee driven up, the other leg trailing), invincible as

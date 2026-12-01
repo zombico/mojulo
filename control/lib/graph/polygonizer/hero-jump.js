@@ -222,11 +222,19 @@ const BASE = {
     seconds: 1.0,
     keys: [
       STAND,
-      { t: 0.16, pose: { hinge: 12, shL: { pitch: 50 }, elbowL: 40, shR: { pitch: 120 }, elbowR: 80, ...legs(70, 110), head: { pitch: 15 } }, sink: 0, heel: 0, ground: 0 },
-      { t: 0.26, pose: { hinge: 16, shL: { pitch: 55 }, elbowL: 35, shR: { pitch: 128 }, elbowR: 90, ...legs(78, 120), head: { pitch: 18 } }, sink: 0, heel: 0, ground: 0 },
-      { t: 0.42, pose: { hinge: 14, shL: { pitch: 50 }, elbowL: 70, shR: { pitch: 40 }, elbowR: 40, ...legs2(30, 60, 0, 50), head: { pitch: 5 } }, sink: 0, heel: 0, ground: 0 },
-      { t: 0.56, pose: { hinge: 8, shL: { pitch: 35 }, elbowL: 100, shR: { pitch: -35 }, elbowR: 15, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
-      { t: 0.72, pose: { hinge: 8, shL: { pitch: 35 }, elbowL: 100, shR: { pitch: -35 }, elbowR: 15, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
+      // (the wind-up, a BACKHAND's: the saber arm raised along where she will dash so its ELBOW leads, the forearm folded
+      // right back over it, the blade pointing behind her; the knees drawn up)
+      { t: 0.1, pose: { hinge: 6, shL: { pitch: 30 }, elbowL: 30, shR: { pitch: 75, roll: 5 }, elbowR: 70, ...legs(35, 55), head: { pitch: 8 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.2, pose: { hinge: 12, shL: { pitch: 50 }, elbowL: 40, shR: { pitch: 150, roll: 10 }, elbowR: 140, ...legs(70, 110), head: { pitch: 15 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.28, pose: { hinge: 16, shL: { pitch: 55 }, elbowL: 35, shR: { pitch: 160, roll: 10 }, elbowR: 150, ...legs(78, 120), head: { pitch: 18 } }, sink: 0, heel: 0, ground: 0 },
+      // (the lunge: the body streams out along the dash, the elbow still leading it, the blade still back)
+      { t: 0.45, pose: { hinge: 8, shL: { pitch: 30 }, elbowL: 90, shR: { pitch: 165, roll: 8 }, elbowR: 145, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
+      // (the BACKHAND: the forearm whipping out round the leading elbow, the blade sweeping from behind her to ahead,
+      // the free arm pulled back against it)
+      { t: 0.56, pose: { hinge: 8, shL: { pitch: -20 }, elbowL: 60, shR: { pitch: 170, roll: 4 }, elbowR: 85, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.66, pose: { hinge: 8, shL: { pitch: -35 }, elbowL: 45, shR: { pitch: 175, roll: 0 }, elbowR: 5, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
+      // (and led with: the blade out ahead along the dash through the rest of it)
+      { t: 0.72, pose: { hinge: 8, shL: { pitch: -35 }, elbowL: 45, shR: { pitch: 175, roll: 0 }, elbowR: 5, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
       end(),
     ],
   },
