@@ -30,7 +30,7 @@ import { planRailStage, RAIL } from '../skyscape/rail-stage.js';
 import { starfighterPilot, cockpitCamera } from '../skyscape/starfighter.js';
 import { frameEntity, frameMounts, frameGravity, FRAME_CAMERA, FRAME_WORLD } from '../assault-frame/pilot.js';
 import { FRAME_FIELDS, frameField, frameFieldManifest } from '../assault-frame/field.js';
-import { HANGAR_SLICE, PARTS_SLICE, garageOwned } from '../assault-frame/hangar.js';
+import { HANGAR_SLICE, PARTS_SLICE, WALLET_SLICE, garageOwned, partPrice } from '../assault-frame/hangar.js';
 import { OPERATION_LEGEND, FRAME_LESSON_TASK } from './frame-goal.js';
 import { frameScore } from './frame-score.js';
 import { frameAudio } from './frame-sound.js';
@@ -502,7 +502,7 @@ export function frameFieldEnds(stage) {
   const x = cx, y = r3(cy - half * 0.55), ex = cx, ey = r3(cy + half * 0.8);
   // (under a roof, a works' field: its ground looked for a step over a frame's feet, its works' solids stopping it)
   const frame = { half, centre: [cx, cy], spawn: [x, y, g(x, y)], heading: Math.PI / 2, bound: [r3(cx - half), r3(cy - half), r3(cx + half), r3(cy + half)], gravity: stage.frame.gravity === undefined ? FRAME_WORLD.gravity : frameGravity(stage.frame.gravity), build: stage.frame.build ?? 'vanguard', palette: stage.frame.palette ?? 'federation',
-    ...(F.indoor ? { indoor: true, probe: FRAME_INDOOR.probe, collide: FRAME_INDOOR.collide } : {}), ...(stage.frame.garage ? { garage: true } : {}), ...(stage.frame.flavor ? { flavor: stage.frame.flavor } : {}), ...(airless ? { airless: true, dust: parseInt((C.colour.sand ?? C.colour.floor).slice(1), 16) } : {}) };
+    ...(F.indoor ? { indoor: true, probe: FRAME_INDOOR.probe, collide: FRAME_INDOOR.collide } : {}), ...(stage.frame.garage ? { garage: true } : {}), ...(stage.frame.shop ? { shop: stage.frame.shop.slice() } : {}), ...(stage.frame.flavor ? { flavor: stage.frame.flavor } : {}), ...(airless ? { airless: true, dust: parseInt((C.colour.sand ?? C.colour.floor).slice(1), 16) } : {}) };
   const out = { spawn: frame.spawn.slice(), heading: frame.heading, exit: [ex, ey, g(ex, ey)], exitFrom: 'the field\'s far side', planar: false, beats: [], hazards: [] };
   for (const [k, v] of Object.entries({ ground: g, rocks: null, frame, airLaws: [], colliders: F.colliders ?? [] })) Object.defineProperty(out, k, { value: v, enumerable: false });
   FIELD_ENDS.set(key, out);
@@ -1259,7 +1259,9 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     const e0 = frameEntity(F.build, { id: 'player', at: F.spawn, heading: F.heading, pilot: true, figure: fig, gravity: F.gravity, bound: F.bound, mounts: frameMounts(F.build), ...(F.probe ? { probe: F.probe, collide: F.collide } : {}) });
     // (the hangar before the operation, frame-garage.js: the frame fitted from the parts the player has, its stock's
     // and the save's; the build it goes out in kept in the save)
-    if (F.garage) e0.rule.garage = { owned: garageOwned(F.build) };
+    // (and a level that opens on a scene, a dock's arrival: the hangar opens once that scene is over, never under it)
+    const opener = (G.scenes?.[stage.level] ?? []).find((sc) => sc.when?.start);
+    if (F.garage) e0.rule.garage = { owned: garageOwned(F.build), ...(F.shop ? { shop: Object.fromEntries(F.shop.map((id) => [id, partPrice(id)])) } : {}), ...(opener ? { after: `scene-end:${opener.id}` } : {}) };
     pilotPart = {
       figures: { [fig]: { assault: { build: F.build, palette: F.palette } } }, entities: [e0], ...(ends.colliders.length ? { colliders: ends.colliders } : {}),
       camera: { rule: 'follow', target: 'player', ...FRAME_CAMERA },
@@ -1270,8 +1272,10 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     };
     // (the save's build, the hangar's: the page stands it in the frame's place, assault-frame/hangar.js; with a garage,
     // the parts the player has too, and the build it fits is kept)
-    game.consumes = [...(game.consumes ?? []), { slice: HANGAR_SLICE }, ...(F.garage ? [{ slice: PARTS_SLICE }] : [])];
+    game.consumes = [...(game.consumes ?? []), { slice: HANGAR_SLICE }, ...(F.garage ? [{ slice: PARTS_SLICE }] : []), ...(F.shop ? [{ slice: WALLET_SLICE }] : [])];
     if (F.garage) game.produces = { ...(game.produces ?? {}), events: [...(game.produces?.events ?? []), { type: 'setFlag', slice: HANGAR_SLICE }] };
+    // (a yard's shop, frame-garage.js: a part bought is its price out of the wallet and the part into the save's parts)
+    if (F.shop) game.produces = { ...game.produces, events: [...game.produces.events, { type: 'consume', slice: WALLET_SLICE }, { type: 'grant', slice: PARTS_SLICE }] };
     // (told on the holo table before the drop, campaign/operation-brief.js: the briefing channel over the level)
     if (X0?.briefing) pilotPart = { ...pilotPart, briefing: { data: X0.briefing } };
     // (its guide, channels/guide.js: the way to each place a task names (a reach's, a scan's: a scan's with its ring, the
@@ -1295,7 +1299,13 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     // field's air, the hangar's and the briefing's menus; a game on the sound sheet keeps its own)
     if (!audio) pilotPart = { ...pilotPart, audio: { ...frameScore({ ...(X0?.score ?? {}), briefing: !!X0?.briefing }), ...frameAudio({ units: (X0?.entities ?? []).map((x) => x.body?.figure).filter((f) => typeof f === 'string' && f.startsWith('unit-')).map((f) => f.slice(5)), indoor: !!F.indoor, airless: !!F.airless, flavor: F.flavor ?? null }) } };
     // (an operation's reward, frame-goal.js: the parts its win grants, the game channel's `wins`)
-    if (F.garage && X0?.wins?.length) { game.wins = X0.wins; game.produces = { ...game.produces, events: [...game.produces.events, { type: 'grant', slice: PARTS_SLICE }] }; }
+    // (and its pay, frame-goal.js: its dollars into the save's wallet, garage or none; a reward's parts only where a garage fits them)
+    const wins = (X0?.wins ?? []).filter((w) => w.slice === WALLET_SLICE || F.garage);
+    if (wins.length) {
+      game.wins = wins;
+      const into = [...new Set(wins.map((w) => w.slice))].filter((sl) => !(game.produces?.events ?? []).some((e) => e.type === 'grant' && e.slice === sl));
+      game.produces = { ...(game.produces ?? {}), events: [...(game.produces?.events ?? []), ...into.map((sl) => ({ type: 'grant', slice: sl }))] };
+    }
   } else if (stage.section === 'airspace') {
     // THE CRAFT (skyscape/craft.js): an airspace is flown, whoever the hero is: the map's craft on the fly rule its class
     // gives, the map's reach its bound, seated on the departure threshold (a craft with no engine launched aloft, high
@@ -2627,6 +2637,8 @@ export function gameStore(world, book) {
   if (G.ids.some((id) => G.levels[id].airspace?.frame)) slices.push({ name: HANGAR_SLICE, kind: 'flags' });
   // (and, a world whose frame is fitted in a garage, the parts it has won: an inventory)
   if (G.ids.some((id) => G.levels[id].airspace?.frame?.garage)) slices.push({ name: PARTS_SLICE, kind: 'inventory' });
+  // (and a world whose operations pay, or whose garage has a shop, the player's money: an inventory, its dollars a count)
+  if (G.ids.some((id) => G.levels[id].goal?.operation?.pay || G.levels[id].airspace?.frame?.shop)) slices.push({ name: WALLET_SLICE, kind: 'inventory' });
   // a megaworld's current map (game/play-shell.js atlas): where the player is and where they have been
   if (G.megaworld) slices.push({ name: ATLAS_SLICE, kind: 'flags' });
   // the player's pins on a world map's own map (game/mechanics.js `pins`): every region's, carried page to page

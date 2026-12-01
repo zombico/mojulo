@@ -92,4 +92,21 @@ describe('a shot on a big subject', () => {
     expect(far.run / near.run).toBeGreaterThan(1.9);                             // (twice as far off)
     expect(far.up).toBeGreaterThan(25);
   });
+
+  it('a yaw stands the camera on that bearing from its subject: an authored shot in degrees, the rule\'s in radians', async () => {
+    const { readScenes } = await import('../../playscape/ui/scenes.js');
+    const [sc] = readScenes({ scenes: [{ id: 's', when: { start: true }, beats: [{ shot: { frame: 'low', on: ['tower'], yaw: 90 } }] }] });
+    const shot = sc.beats[0].shot;
+    expect(shot.yaw).toBeCloseTo(Math.PI / 2, 6);
+    expect(() => readScenes({ scenes: [{ id: 's', when: { start: true }, beats: [{ shot: { frame: 'low', on: ['tower'], yaw: 'north' } }] }] })).toThrow(/yaw/);
+    // (the camera north of the tower, looking south at it, whichever way the tower faces)
+    const tower = { id: 'tower', rule: { type: 'static' }, body: { type: 'box', size: [4, 4, 40], radius: 5.5 }, transform: { pos: [0, 0, 0], heading: 0 } };
+    const pilot = { id: 'p', pilotable: true, rule: { type: 'static' }, body: { type: 'box', size: [2, 2, 4], radius: 1 }, transform: { pos: [0, -200, 0], heading: 0 } };
+    const st = E.createWorld({ entities: [pilot, tower, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'p' }, transform: { pos: [0, -220, 5], heading: Math.PI / 2 } }], pilot: 'p', camera: 'cam' });
+    E.castOps(st, [{ op: 'shot', shot }]);
+    E.stepWorld(st, {}, 1 / 60, flat);
+    const C = st.camera.transform.pos;
+    expect(C[1]).toBeGreaterThan(10);
+    expect(Math.abs(C[0])).toBeLessThan(Math.abs(C[1]) * 0.2);
+  });
 });

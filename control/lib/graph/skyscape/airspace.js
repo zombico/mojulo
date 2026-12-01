@@ -72,6 +72,7 @@ const COUNTRY_PIN = 16, COUNTRY_SPLIT = 10;
 /** Errors (strings) for an airspace manifest; [] when it builds. */
 // (an assault frame's build, read as its pilot reads it)
 import { readBuild } from '../assault-frame/assemble.js';
+import { PARTS } from '../assault-frame/parts.js';
 
 export function validateAirspace(m) {
   if (!m || typeof m !== 'object') return ['airspace must be an object { kind: \'airspace\', map?, ground?, seed?, spawn? }'];
@@ -106,11 +107,17 @@ export function validateAirspace(m) {
   }
   // an assault frame (assault-frame/, the frame rule): stood on the ground and fought on it, not flown
   if (m.frame !== undefined) {
-    if (!m.frame || typeof m.frame !== 'object' || Array.isArray(m.frame)) e.push('airspace.frame is { build?, palette?, garage?, briefing?, flavor?, gravity? }: an assault frame stood on the ground');
+    if (!m.frame || typeof m.frame !== 'object' || Array.isArray(m.frame)) e.push('airspace.frame is { build?, palette?, garage?, shop?, briefing?, flavor?, gravity? }: an assault frame stood on the ground');
     else {
-      for (const k of Object.keys(m.frame)) if (!['build', 'palette', 'garage', 'briefing', 'flavor', 'gravity'].includes(k)) e.push(`airspace.frame.${k} is not a frame's setting (build, palette, garage, briefing, flavor, gravity)`);
+      for (const k of Object.keys(m.frame)) if (!['build', 'palette', 'garage', 'shop', 'briefing', 'flavor', 'gravity'].includes(k)) e.push(`airspace.frame.${k} is not a frame's setting (build, palette, garage, shop, briefing, flavor, gravity)`);
       // (garage: true, the hangar before the operation: the frame fitted from the parts the player has, scene/channels/controllable/frame-garage.js)
       if (m.frame.garage !== undefined && typeof m.frame.garage !== 'boolean') e.push('airspace.frame.garage is true where the frame is fitted in its hangar before it goes out');
+      // (shop: the parts a yard sells in the hangar, assault-frame/parts.js ids, each at its price, bought from the wallet;
+      // only in a garage)
+      if (m.frame.shop !== undefined) {
+        if (!(Array.isArray(m.frame.shop) && m.frame.shop.length && m.frame.shop.every((id) => typeof id === 'string' && Object.values(PARTS).some((T) => T[id])))) e.push('airspace.frame.shop is a list of the parts a yard sells (assault-frame/parts.js ids), each at its price');
+        if (m.frame.garage !== true) e.push('airspace.frame.shop: a yard sells in a garage (airspace.frame.garage: true)');
+      }
       // (briefing: true, the operation told on the holo table before the drop, campaign/operation-brief.js)
       if (m.frame.briefing !== undefined && typeof m.frame.briefing !== 'boolean') e.push('airspace.frame.briefing is true where the operation is told on the holo table before the drop');
       // (gravity: the game's gravity the frame fights in, assault-frame/pilot.js FRAME_GRAVITY: 'planetary' (a planet's, the

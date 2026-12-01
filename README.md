@@ -126,6 +126,22 @@ Bring an idea, a sketch, a map or a design document. In one session the agent ta
 
 More: [from nothing to a first level](docs/zero-to-level-one.md), [foes](docs/foes.md), [local multiplayer](docs/local-multiplayer-principles.md).
 
+## Made with mojulo
+
+Games made with mojulo, each free to play in the browser.
+
+<table>
+<tr>
+<td width="360"><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/terraformers-warlords-of-mars.jpg" alt="Terraformers: Warlords of Mars: an assault frame on an asteroid crag" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Terraformers: Warlords of Mars</a></b><br>
+A mech game in the asteroid belt. Fly an assault frame with your wingman, guard the company's rocks from Rock Hydra's drones and frames, and spend your pay on new parts between missions.<br><br>
+<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
+</table>
+
 ---
 
 ## Take it with you

@@ -6,6 +6,9 @@
  *
  *   HANGAR_SLICE              the slice's name in a game's store
  *   PARTS_SLICE               the parts the player has won (an inventory: a part's id, one each), the garage's to fit
+ *   WALLET_SLICE, MONEY       the player's money (an inventory: MONEY's count its dollars): an operation's pay goes in,
+ *                             a part bought in a yard's shop comes out (gameworld/frame-goal.js pay, parts.js price)
+ *   partPrice(id)             → what a yard asks for a part, in dollars (parts.js price)
  *   garageOwned(build)        → the parts a garage starts with: its stock frame's own (a build's every part, sorted)
  *   buildOfFlags(flags)       → the build the flags say ({ <slot>: id | null } over every slot they name), or null where
  *                               they name none; a part no table has is left to the stock's (said by readBuild, never here)
@@ -18,6 +21,8 @@ import { readBuild } from './assemble.js';
 
 export const HANGAR_SLICE = 'hangar';
 export const PARTS_SLICE = 'parts';
+export const WALLET_SLICE = 'wallet';
+export const MONEY = 'usd';
 const KEY = 'frame.', NONE = '-';
 const EVERY = Object.freeze([...SLOTS, ...WEAPON_SLOTS]);
 
@@ -36,6 +41,12 @@ export function buildOfFlags(flags) {
 
 export function flagsOfBuild(build) {
   return EVERY.filter((s) => build[s] !== undefined).map((s) => ({ type: 'setFlag', slice: HANGAR_SLICE, key: KEY + s, value: build[s] === null ? NONE : String(build[s]) }));
+}
+
+/** A part's price in a yard (parts.js `price`), in dollars. */
+export function partPrice(id) {
+  for (const s of EVERY) { const r = tableOf(s)[id]; if (r) return r.price ?? 0; }
+  throw new Error(`no part is called ${id}`);
 }
 
 export function garageOwned(build) {
