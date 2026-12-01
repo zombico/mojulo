@@ -10,7 +10,8 @@
  *   stardust   STARDUST CRUSADE: the saber ORANGE; a cut turns back a foe's round it meets in its window (a round that can be
  *              turned: not a blast, not a beam), now hers, at the foes
  *   lightning  LIGHTNING STEP: the air dash with down held a DASH ACROSS THE SCREEN: a short wind-up held in the air, coiled,
- *              then 20° below level and on along the ground, her body pitched along it, then a recovery, the saber cutting through every foe it passes, once each
+ *              then one straight line, the diagonal of the rectangle from her to the ground ahead, her body pitched along it,
+ *              then a recovery, the saber cutting through every foe it passes, once each
  *   moondragon MOONDRAGON: down-forward + special (pad east, K) on the ground a rising cut, an anti-air, invincible as it
  *              rises (beat dS)
  *   mastery    ASTRO MASTERY: the attack held charges the saber; let go full, a heavier, wider cut (beat L+)
@@ -36,7 +37,7 @@ export const STAR_SABER = Object.freeze({
     combos: [{ id: 'crescent-cutter', name: 'Crescent Cutter', air: true, beats: ['J'], moves: ['saber-spin'] }] }),
   moonsault: Object.freeze({ name: 'Moonsault', read: 'a jump after an air dash, a dash after the double jump' }),
   stardust: Object.freeze({ name: 'Stardust Crusade', read: 'the saber orange; a cut turns back a foe\'s round' }),
-  lightning: Object.freeze({ name: 'Lightning Step', read: 'the air dash with down held, a dash across the screen 20° below level, on along the ground, her body along it, cutting through what it passes' }),
+  lightning: Object.freeze({ name: 'Lightning Step', read: 'the air dash with down held, a dash across the screen in one straight line, the diagonal from her to the ground ahead, her body along it, cutting through what it passes' }),
   moondragon: Object.freeze({ name: 'Moondragon', read: 'down-forward + special, a rising anti-air cut, invincible as it rises',
     moves: { 'saber-rise': { swing: 'up', role: 'opener', frames: 30, contact: [0.08, 0.6], arc: 150, damage: 2.5, impact: 2, air: true } },
     combos: [{ id: 'moondragon', name: 'Moondragon', air: true, beats: ['dS'], moves: ['saber-rise'] }] }),
@@ -57,10 +58,10 @@ export const STAR_SABER_TAKES = Object.freeze({ saber_rise: 'saberUppercut', sab
 const POSES = Object.freeze({ moondragon: ['saber-rise', 'saber_rise'], crescent: ['saber-spin', 'saber_tuck'] });
 
 /** the runtime's numbers (worlds/controllable/saber-arts.js): the charge's seconds to full (and the least held before it
- *  shows), the dash's speed (m/s), distance (m), angle (degrees below level), lean on the ground (degrees), wind-up (s
- *  held coiled in the air), recovery (s), reach round her (m), its cut (× her blow) and its pose (a take), the rise's speed up and its invincible seconds, the spin's turns, the
+ *  shows), the dash's speed (m/s), span (m ahead its line reaches the ground), angle (its least and most, degrees below
+ *  level), wind-up (s held coiled in the air), recovery (s), reach round her (m), its cut (× her blow) and its pose (a take), the rise's speed up and its invincible seconds, the spin's turns, the
  *  moonsault's jump (× the jump) and its flip's seconds, the deflect's speed (× the round's) */
-export const STAR_SABER_PLAY = Object.freeze({ charge: Object.freeze({ at: 0.9, show: 0.2 }), dive: Object.freeze({ speed: 30, dist: 13, angle: 20, lean: 55, wind: 0.12, recover: 0.22, reach: 0.9, damage: 2.5, pose: 'saber_dive' }), rise: Object.freeze({ speed: 10, guard: 0.28 }),
+export const STAR_SABER_PLAY = Object.freeze({ charge: Object.freeze({ at: 0.9, show: 0.2 }), dive: Object.freeze({ speed: 30, span: 12, angle: Object.freeze([8, 45]), wind: 0.12, recover: 0.22, reach: 0.9, damage: 2.5, pose: 'saber_dive' }), rise: Object.freeze({ speed: 10, guard: 0.28 }),
   spin: Object.freeze({ turns: 2 }), moonsault: Object.freeze({ jump: 0.85, flip: 0.45 }), deflect: Object.freeze({ speed: 1.3 }) });
 
 /** The rule with the Star Saber's abilities held (a list of STAR_SABER ids). */

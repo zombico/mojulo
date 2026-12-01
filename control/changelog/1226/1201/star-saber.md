@@ -8,10 +8,11 @@
     a pizza cutter's
   - MOONSAULT: a jump after an air dash (her air jumps spent or none), a dash after the double jump, once each an airtime
   - STARDUST CRUSADE: the saber orange; a cut turns back a foe's round it meets (not a blast or a beam), hers now
-  - LIGHTNING STEP: the air dash with down held, a DASH ACROSS THE SCREEN: a short wind-up held in the air, coiled and
-    leaning into it, then 13 m at 30 m/s, 20° below level and on along the ground once she meets it, her body pitched
-    along the dash head first (its line in the air, a hard lean on the ground), the saber swept back and trailing,
-    cutting through every foe it passes once each; a wall stops it; then a short recovery righting her to the stand
+  - LIGHTNING STEP: the air dash with down held, a DASH ACROSS THE SCREEN in ONE STRAIGHT LINE: a short wind-up held in
+    the air, coiled and leaning into it, then at 30 m/s along the diagonal of the rectangle from where she is to the
+    ground 12 m ahead (its angle her height over that span, held between 8° and 45°), her body pitched along it head
+    first, the saber swept back and trailing, cutting through every foe it passes once each; the ground, a wall or the
+    line's end stops it; then a short recovery righting her to the stand
   - MOONDRAGON: down-forward + special (pad east, K) on the ground, a rising anti-air cut in an uppercut's pose (the
     saber arm sweeping from the hip to straight overhead, the lead knee driven up, the other leg trailing), invincible as
     it rises

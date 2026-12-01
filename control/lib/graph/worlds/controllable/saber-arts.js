@@ -11,10 +11,11 @@
  *   spin       CRESCENT CUTTER: the jump taken in the air hands in J (the spinning cut) and turns her end over end
  *              `spin.turns` times through it (`e.tumble`, about her side-to-side axis: the pizza cutter's wheel)
  *   dive       LIGHTNING STEP: an air dash taken with down held is a DASH ACROSS THE SCREEN instead: a short wind-up
- *              (`dive.wind` seconds held still in the air, coiled, leaning into it), then `dive.dist` metres at `dive.speed`,
- *              `dive.angle` degrees below level and, once she meets the ground, on along it, her body pitched along the dash
- *              (head first: its line in the air, `dive.lean` on the ground, `e.tumble`); then a RECOVERY (`dive.recover`
- *              seconds: righted to the stand, the saber still out); every foe she passes within `dive.reach` is cut once for
+ *              (`dive.wind` seconds held still in the air, coiled, leaning into it), then ONE STRAIGHT LINE at `dive.speed`:
+ *              the diagonal of the rectangle from where she is to the ground `dive.span` metres ahead (its angle her height
+ *              over the span, held within `dive.angle` degrees), her body pitched along it head first (`e.tumble`); the
+ *              ground, a wall or the line's end ends it; then a RECOVERY (`dive.recover` seconds: righted to the stand, the
+ *              saber still out); every foe she passes within `dive.reach` is cut once for
  *              `dive.damage` × her blow; the saber out and its trail behind her the whole way (`e.saberOut`, the page's);
  *              a wall stops it. Its pose its own (`dive.pose`, hero-jump.js saberDive: coiled, then the dash's)
  *   moonsault  MOONSAULT: an air dash taken, a jump after it (her air jumps spent or none), at `moonsault.jump` × the jump,
@@ -67,26 +68,32 @@ export function buildSaberArts(E) {
     }
     // an AIR DASH taken: Lightning Step's dive where down is held, else Moonsault's jump made ready
     if (!e.grounded && (e.airDashes ?? 0) < dashes0 && (e.dashT || 0) > dashT0) {
-      if (A.dive && down(input)) { e.dashT = 0; e.carry = 0; e.ssDash = { t: 0, left: A.dive.dist, at: e.transform.pos.slice(), hit: {} }; e.saberOut = true; }
+      if (A.dive && down(input)) { e.dashT = 0; e.carry = 0; e.ssDash = { t: 0, at: e.transform.pos.slice(), hit: {} }; e.saberOut = true; }
       else e.ssAir.dashed = true;
     }
-    // the DASH: its wind-up held still, then across the screen, `dive.angle` below level and on along the ground, her body
-    // pitched along it (leaning into it as she winds up), a wall stops it; then its RECOVERY, righting her to the stand
+    // the DASH: its wind-up held still, then ONE STRAIGHT LINE, the diagonal of the rectangle from where she is to the ground
+    // `dive.span` metres ahead (its angle her height over that span, held within `dive.angle` [least, most] degrees), her
+    // body pitched along it head first; a wall or the ground ends it; then its RECOVERY, righting her to the stand
     if (e.ssDash) {
-      const D = e.ssDash, p = e.transform.pos, H = R.collideHeight || 1.7, a = (A.dive.angle || 20) * Math.PI / 180; D.t += d;
+      const D = e.ssDash, p = e.transform.pos, H = R.collideHeight || 1.7; D.t += d;
       const gz = (q) => { const g = hooks && typeof hooks.ground === 'function' ? hooks.ground([q[0], q[1], q[2] + 0.5]) : 0; return g == null || !Number.isFinite(g) ? 0 : g; };
-      let air = p[2] - gz(p) > 1e-3;
+      // (the line, fixed as it starts: its angle off her height over the span)
+      if (!D.dir) {
+        const h = Math.max(0, D.at[2] - gz(D.at)), lo = A.dive.angle[0] * Math.PI / 180, hi = A.dive.angle[1] * Math.PI / 180;
+        const a = Math.max(lo, Math.min(hi, Math.atan2(h, A.dive.span)));
+        D.angle = a; D.dir = [f[0] * Math.cos(a), f[1] * Math.cos(a), -Math.sin(a)]; D.left = A.dive.span / Math.cos(a);
+      }
       if (D.t <= A.dive.wind) { p[0] = D.at[0]; p[1] = D.at[1]; p[2] = D.at[2]; }
       else {
-        const was = p.slice(), go = Math.min(D.left, A.dive.speed * d);
-        // (down at its angle while there is air under her, along the ground once there is none)
-        const lift = p[2] - gz(p), dn = Math.min(go * Math.sin(a), Math.max(0, lift)), flat = dn > 1e-6 ? go * Math.cos(a) : go;
-        p[0] += f[0] * flat; p[1] += f[1] * flat; p[2] -= dn;
+        // (placed ON the line from where it began, by how far it has run: the engine's own step between, its gravity's
+        // frame, never drifts her off it)
+        const was = (D.was || D.at).slice(), go = Math.min(D.left, A.dive.speed * d); D.run = (D.run || 0) + go;
+        p[0] = D.at[0] + D.dir[0] * D.run; p[1] = D.at[1] + D.dir[1] * D.run; p[2] = D.at[2] + D.dir[2] * D.run;
         if (resolveBlocking && state.colliders) resolveBlocking(p, p[2], H, R.collideRadius || 0.3, state.colliders, R.step || 0.3);
-        const g1 = gz(p); if (p[2] < g1) p[2] = g1;
-        air = p[2] - g1 > 1e-3;
+        const g1 = gz(p), landed = p[2] <= g1 + 1e-4; if (p[2] < g1) p[2] = g1;
         const moved = Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]);
-        D.left -= go;
+        // (a wall pushed her back off the line: the line stops there)
+        if (moved < go * 0.25) D.left = 0; else { D.left -= go; D.was = p.slice(); }
         // (its CUT: every foe it passes, once)
         for (const t of state.entities) {
           if (!t || t === e || t.team !== 'foes' || t.downed || t.gone || t.invincible || !t.body || !t.transform || D.hit[t.id]) continue;
@@ -97,15 +104,15 @@ export function buildSaberArts(E) {
           if (Number.isFinite(t.body.hp)) t.body.hp = Math.max(0, t.body.hp - (E.comboDamage ? E.comboDamage(t, dmg) : dmg));
           if (E.armReaction) E.armReaction(t, 'stagger', true);
         }
-        // (stopped by a wall, or its distance run: into its recovery, her fall her own again)
-        if (D.left <= 1e-6 || moved < go * 0.25) { e.ssDash = null; e.ssRecover = { t: 0, tilt: D.tilt || 0 }; }
+        // (the line run, the ground met, or a wall: into its recovery, her fall her own again)
+        if (D.left <= 1e-6 || landed) { e.ssDash = null; e.ssRecover = { t: 0, tilt: D.tilt || 0 }; }
       }
-      // (its PITCH: the body along the dash, head first: in the air its line's, on the ground the run's lean; eased in)
-      const want = (air ? 90 - (A.dive.angle || 20) : A.dive.lean) * Math.PI / 180, k = D.t <= A.dive.wind ? Math.min(1, D.t / A.dive.wind) * 0.6 : 1;
+      // (its PITCH: the body along the line, head first; eased in through the wind-up)
+      const want = Math.PI / 2 - D.angle, k = D.t <= A.dive.wind ? Math.min(1, D.t / A.dive.wind) * 0.6 : 1;
       D.tilt = (D.tilt || 0) + (want * k - (D.tilt || 0)) * Math.min(1, d * 18);
-      if (e.ssDash) { e.vel[0] = 0; e.vel[1] = 0; e.vel[2] = 0; if (e.drive) { e.drive[0] = 0; e.drive[1] = 0; } e.grounded = !air;
+      if (e.ssDash) { e.vel[0] = 0; e.vel[1] = 0; e.vel[2] = 0; if (e.drive) { e.drive[0] = 0; e.drive[1] = 0; } e.grounded = false;
         // (its pose: coiled through the wind-up, then the dash's, held)
-        const T = A.dive.wind + A.dive.dist / A.dive.speed, q = D.t <= A.dive.wind ? 0.26 * D.t / A.dive.wind : 0.42 + 0.3 * Math.min(1, (D.t - A.dive.wind) / Math.max(1e-3, T - A.dive.wind));
+        const T = A.dive.wind + (D.left0 || (D.left0 = D.left)) / A.dive.speed, q = D.t <= A.dive.wind ? 0.26 * D.t / A.dive.wind : 0.42 + 0.3 * Math.min(1, (D.t - A.dive.wind) / Math.max(1e-3, T - A.dive.wind));
         e.locomotion = A.dive.pose; e.gaitPhase = Math.min(0.999, q); e.moving = true; e.swingT = null; e.tumble = { axis: [f[1], -f[0], 0], angle: -D.tilt }; }
     }
     // the dash's RECOVERY: the pose back to the stand and the body righted over `dive.recover` seconds, the saber still out
