@@ -85,8 +85,12 @@ export const LUCIEN = f(JSON.parse(JSON.stringify({
     // far enough to read (`beauty`), the nose toward the short end of its axis (less projected), a man of twenty-seven;
     // his skin clear: little mottle or flush, no sheen, no moles, shaved clean)
     head: {
-      face: { seed: 1, ethnicity: 'western', beauty: 0.6, age: 27, nose: -0.6, want: { chin: 'heart', cheeks: 'sculpted', nose: 'fine', outline: 'oval', eyes: 'almond' } },
-      skin: { beard: 0, stubble: 0, hairColour: '#8b6a48', age: 0.12, zones: 0.55, flush: 0.6, oil: 0.25, marks: [] },
+      // (and his own relations: the cheek's back fuller over the jaw, so it runs on from the front of the cheek; the lips
+      // further forward and a touch fuller; the nostrils narrower, the mouth's width kept with them)
+      face: { seed: 1, ethnicity: 'western', beauty: 0.6, age: 27, nose: -0.6, want: { chin: 'heart', cheeks: 'sculpted', nose: 'fine', outline: 'oval', eyes: 'almond' },
+        relations: { masseter: 0.5, cheekBack: 0.03, lowerCheek: 0.15, lipProjection: 0.01, lipFullness: 0.15, nasalIndex: -0.12, mouthWidth: 0.25, noseFat: -0.004 } },
+      // (his brows a dark brown of their own, darker than his hair)
+      skin: { beard: 0, stubble: 0, hairColour: '#8b6a48', browColour: '#3b2717', age: 0.12, zones: 0.55, flush: 0.6, oil: 0.25, marks: [] },
     },
   },
   motion: { vibe: ['cocky', 'swagger', 'spirited', 'loose'] },

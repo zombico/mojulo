@@ -766,6 +766,9 @@ function realisticExpand(plan, hero) {
   if (faceTones) R.palette = { ...(R.palette || {}), ...faceTones, ...(hero.palette || {}) };
   // (and the head's clipped hair and seams, which a dressed hero's recipe, rebuilt from its plan, left behind)
   if (faceTones && S.hairClip) R.hairClip = S.hairClip;
+  // (and its painted brows, lash line and beard, `faceHairPaint` (laws 14): left behind, a dressed hero's face wore no brows
+  // at all, the paint not asked for them and no card built in their place)
+  if (S.faceHairPaint) R.faceHairPaint = S.faceHairPaint;
   // (the trousers first, a jacket over them: its belt theirs, their sash left off, its skirt clear of them)
   const topWorn = looseWords.some((w) => LOOSE_TOPS[w]);
   for (const w of [...looseWords.filter((x) => LOOSE_GARMENTS[x]), ...looseWords.filter((x) => LOOSE_TOPS[x])]) {
@@ -1375,7 +1378,15 @@ export const FACE_ETHNICITIES = Object.freeze(Object.keys(FACE_BUCKETS));
 /** the ethnicities a roll draws from when none is named: every base population, and the mixed */
 const BASE_ETHNICITIES = Object.keys(FACE_BUCKETS).filter((k) => FACE_BUCKETS[k].ancestry);
 export const ROLLED_ETHNICITIES = Object.freeze([...BASE_ETHNICITIES, 'mixed']);
-const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 'beauty', 'age', 'fit', 'scalp', 'stylize'];
+const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 'beauty', 'age', 'relations', 'fit', 'scalp', 'stylize'];
+/** THE FACE'S OWN RELATIONS (`face.relations: { <relation>: offset }`): a feature said outright, an offset over the face's
+ *  composed relation (its own, else its pole's, else the canon's, as the even face reads them, head-relational.js), each
+ *  held within its reach, before its fit is solved for them: what the shape words (`want`) and the character keep near
+ *  the population's mean, a face that must read so says here (the cheek's back fuller over the jaw, the lips further
+ *  forward, the nostrils narrower). The mouth's width is a share of the nostrils' (`mouthWidth`), so a face that narrows
+ *  its nostrils and keeps its mouth says both. A face without it is the face as it was. */
+export const FACE_RELATIONS = Object.freeze({ jaw: 0.1, chinWidth: 0.15, chinRound: 0.3, chin: 0.015, faceWidth: 0.06, cheeks: 0.7, cheekBack: 0.04, lowerCheek: 0.6, malarDepth: 0.02, masseter: 0.5, boneEdge: 0.6,
+  lipProjection: 0.015, lipFullness: 0.5, mouthWidth: 0.4, nasalIndex: 0.2, noseFat: 0.012 });
 /** THE FACE'S OWN FIT (head-relational.js solveTune: the skin's masses tuned so it lands on its composed relations, as the
  * studies show it; the pole's tune serves a face near its pole, close but not exact). Solved once at mint (~45 s) and
  * stamped, `fit: { tune, of }`, `of` the fingerprint of the relations it was solved for: a face whose words have changed
@@ -1397,6 +1408,10 @@ function realisticFaceErrors(f) {
     else for (const [k, v] of Object.entries(f.want)) if (!FACE_SHAPES[k]) errs.push(`face.want.${k}: a feature (${FACE_FEATURES.join(', ')})`); else if (!FACE_SHAPES[k][v]) errs.push(`face.want.${k}: one of ${Object.keys(FACE_SHAPES[k]).join(', ')}`);
   }
   if (f.character !== undefined && !(Array.isArray(f.character) && f.character.length === 2 && f.character.every((v) => Number.isFinite(v) && v >= -1 && v <= 1))) errs.push('face.character: [soft −1 … angular 1, delicate −1 … strong 1]');
+  if (f.relations !== undefined) {
+    if (!f.relations || typeof f.relations !== 'object' || Array.isArray(f.relations)) errs.push(`face.relations: { <relation>: offset } (${Object.entries(FACE_RELATIONS).map(([k, r]) => `${k} ±${r}`).join(', ')})`);
+    else for (const [k, v] of Object.entries(f.relations)) if (!(k in FACE_RELATIONS)) errs.push(`face.relations.${k}: not one a face says (${Object.keys(FACE_RELATIONS).join(', ')})`); else if (!(Number.isFinite(v) && Math.abs(v) <= FACE_RELATIONS[k])) errs.push(`face.relations.${k}: an offset within ±${FACE_RELATIONS[k]} over the face's own (head-relational.js RELATIONS names what it measures)`);
+  }
   if (f.accent !== undefined && f.accent !== false && !FACE_SHAPES[f.accent]) errs.push(`face.accent: false or a feature (${FACE_FEATURES.join(', ')})`);
   if (f.nose !== undefined && !(Number.isFinite(f.nose) && f.nose >= -1 && f.nose <= 1)) errs.push('face.nose: −1 (short and flat) … 1 (long and pointed)');
   if (f.beauty !== undefined && !(Number.isFinite(f.beauty) && f.beauty >= 0 && f.beauty <= 1)) errs.push('face.beauty: 0 (every roll at its full reach) … 1 (the population\'s mean)');
@@ -1417,6 +1432,8 @@ export function realisticFaceOf(hero) {
   const e = f.ethnicity ?? 'western';
   const C = composeFace({ sex, seed: f.seed ?? 1, ...(Array.isArray(e) ? { parents: Object.fromEntries(e.map((x) => [x, 1])) } : { bucket: e }), beauty: f.beauty ?? HERO_FACE.beauty,
     ...(f.age !== undefined ? { age: f.age } : {}), ...(f.character ? { character: f.character } : {}), ...(f.accent !== undefined ? { accent: f.accent } : {}), ...(f.nose !== undefined ? { nose: f.nose } : {}), ...(f.want ? { want: f.want } : {}) , ...(laws >= 19 ? { laws } : {}) });
+  // (its own relations said outright, FACE_RELATIONS: offsets over the composed ones, before its fit is read for them)
+  if (f.relations && typeof f.relations === 'object') { const P = RELATION_POLES[sex] ?? {}; C.relations = { ...C.relations, ...Object.fromEntries(Object.entries(f.relations).map(([k, d]) => [k, (C.relations?.[k] ?? P[k] ?? RELATIONS[k]) + d])) }; }
   // (its own fit when the stamp is for these relations)
   if (f.fit?.tune && f.fit.of === relationsPrint(C.relations)) C.tune = f.fit.tune;
   // (a laws-19 face with no fit of its own wears its new pole's tune, face-compose.js POLE_19_TUNE, not the old pole's)

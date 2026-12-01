@@ -152,7 +152,7 @@ export function dermalPages(layout, D) {
   // (the FOLD page only where the face has lines: absent, nothing)
   let fold = null;
   if (D.lines > 0) { fold = new Uint8Array(N * NH * 4); for (let i = 0; i < N * NH; i++) { fold[i * 4] = fold[i * 4 + 1] = 128; fold[i * 4 + 3] = 255; } }
-  return { N, NH, albedo, rough, trans, hair, fuzz, detail, classes, classIndex, hairLin: hairMeanOf(D), ...(fold ? { fold } : {}) };
+  return { N, NH, albedo, rough, trans, hair, fuzz, detail, classes, classIndex, hairLin: hairMeanOf(D), ...(D.browColour !== undefined ? { browLin: hairMeanOf({ ...D, hairColour: D.browColour }) } : {}), ...(fold ? { fold } : {}) };
 }
 
 /**
@@ -161,7 +161,7 @@ export function dermalPages(layout, D) {
  * −1 where the rectangle's u runs against `around` (its hair's flow turned to match). `mpt` the texel's millimetres.
  */
 export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, scalpPaint = 0.8, flowSign = 1, tone = null, softHair = false, clip = null, brows = null, beardStreaks = false, scalpStreaks = false }) {
-  const { N, albedo, rough, trans, hair, fuzz, detail, classIndex, hairLin } = P;
+  const { N, albedo, rough, trans, hair, fuzz, detail, classIndex, hairLin } = P, browLin = P.browLin ?? hairLin;
   const gw = Math.ceil(r.w / STEP) + 1, gh = Math.ceil(r.h / STEP) + 1, grid = new Array(gw * gh);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) grid[j * gw + i] = dermisAt(gridAt(i, j), D, { detail: false });
   for (let py = 0; py < r.h; py++) for (let px = 0; px < r.w; px++) {
@@ -226,7 +226,8 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     // THE BROWS (dermal-brow.js): the band's root shade, then each hair's stroke in the hair's colour, a little darker
     // (a brow's hairs are coarser and read darker than the scalp's mean); and the LASH LINE along the lids' margins
     const bw = brows && A.marks ? browAt(brows, headXY(A).X, headXY(A).Y, mpt) : null;
-    if (bw) { col = mixc(col, hairLin, bw.root); col = mixc(col, hairLin.map((x) => x * BROW_TONE), bw.cover); if (bw.line > 0) col = mixc(col, hairLin.map((x) => x * LASH_TONE), bw.line); }
+    // (in the brows' own colour where the dermis names one, `browColour`; else the hair's)
+    if (bw) { col = mixc(col, browLin, bw.root); col = mixc(col, browLin.map((x) => x * BROW_TONE), bw.cover); if (bw.line > 0) col = mixc(col, hairLin.map((x) => x * LASH_TONE), bw.line); }
     // the creator's sliders, per texel: the face's lines darken it, the dirt's blotches stain it, war paint over all
     const det = A.marks && (D.lines > 0 || D.paint) ? dermalDetail(A, D) : null;
     // (a fold in the skin's own shadow, warmer and redder than grey: the broad smooth shade first, then the thin core

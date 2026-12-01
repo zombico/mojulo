@@ -100,8 +100,19 @@
   coat over the pauldrons they tore its front into shards at the chest and the collar, plain in the bar's close shots.
   His face is evened: aimed at a heart's chin, sculpted cheeks, a fine nose, an oval outline and almond eyes, pushed far
   enough to read, his nose toward the short end of its axis, at twenty-seven; his skin clear (little mottle or flush, no
-  sheen, no moles, shaved clean); his lashes and brows a mid brown of his hair, where the hair's colour darkened left
-  them near black. The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of
+  sheen, no moles, shaved clean); his lashes a mid brown of his hair, where the hair's colour darkened left them near
+  black, and his brows a dark brown of their own. His own relations fill the cheek's back over the jaw so it runs on
+  from the cheek's front, bring the lips forward and a touch fuller, and narrow the nostrils.
+- A realistic face can say its own relations (`mcp/tools/layered.js` `face.relations: { <relation>: offset }`,
+  `FACE_RELATIONS` the ones a face says and each one's reach): an offset over the face's composed relation, before its
+  fit is solved, for what the shape words and the character keep near the population's mean (the cheek's back, the
+  lips' projection, the nostrils' width; the mouth's width is a share of the nostrils', so a face narrowing its
+  nostrils says `mouthWidth` too). A face without it is as it was.
+- A dressed realistic hero keeps its painted brows (`layered.js`): its recipe, rebuilt from its outfit's plan, carried
+  the head's clipped hair back but not `faceHairPaint` (realistic laws 14), so a dressed hero's face wore no brows at
+  all, neither painted nor carded. Every dressed realistic hero under laws 14 and later shows its brows again.
+- The skin can give the brows their own colour (`epidermis/dermal-map.js` dermis `browColour`, painted by
+  `dermal-texture.js`): a hair colour or a hex, the brows' strokes in it; absent, the hair's, as before. The bar's people wear a city bar's clothes (a shirt behind the bar, knits in front of
   it), not the setting's tunics.
 - A game can have its people speak as subtitles (`ui.talk: 'line'`, read by `playscape/ui/interface-look.js`, carried
   to each level's play by `gameworld/levels.js`): the line alone over the picture, the speaker's name small above it,

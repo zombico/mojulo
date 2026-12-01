@@ -70,6 +70,7 @@ export const DERMIS_DIALS = Object.freeze({
   paint: `a war paint: null, or { pattern: eyes | stripes | band | chin | mask, colour: a word (woad, soot, ochre, chalk, blood) or a hex, amount 0 … 1 }`,
   grey: '0 … 1 (the share of the hair gone grey: each strand silver or its own colour, the beard\'s first, the body\'s last; absent 0)',
   hairColour: `an egocube hair colour (${Object.keys(HAIR_COLOURS).join(', ')}) or a hex`,
+  browColour: `the brows' own colour where it is not the hair's: an egocube hair colour or a hex (absent, the hair's)`,
   seed: 'an integer',
 });
 /**
@@ -195,6 +196,7 @@ export function readDermis(spec = 'male') {
   if (!UNDERTONES.includes(D.undertone)) throw new Error(`dermis: undertone '${D.undertone}' (have ${UNDERTONES.join(', ')})`);
   if (D.sex !== 'male' && D.sex !== 'female') throw new Error(`dermis: sex '${D.sex}' (male | female)`);
   if (!(HAIR_COLOURS[D.hairColour] || /^#[0-9a-f]{6}$/i.test(D.hairColour))) throw new Error(`dermis: hairColour '${D.hairColour}' (${DERMIS_DIALS.hairColour})`);
+  if (D.browColour !== undefined && !(HAIR_COLOURS[D.browColour] || /^#[0-9a-f]{6}$/i.test(D.browColour))) throw new Error(`dermis: browColour '${D.browColour}' (${DERMIS_DIALS.browColour})`);
   if (!Number.isInteger(D.seed)) throw new Error('dermis: seed is an integer');
   if (D.paint !== null) {
     const P = D.paint;
