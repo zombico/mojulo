@@ -192,7 +192,7 @@ export const SIDE_MAP_FIRST_FOES = Object.freeze(['hardhat', 'hardhat', 'hopfrog
 
 /** How each way of playing is said on the co-star's pick. */
 /** How each FULL POWER form is said on the pick: every power the game would hand out, from the start. */
-const FULL_ABOUT = Object.freeze({ buster: 'Every Galaxy Gear part: the air dash, the double shot and the Galaxy Shot, half damage and Galaxy Crush.', saber: 'Every Star Saber ability and her red galaxy gear: Crescent Cutter, Moonsault, Stardust Crusade, Lightning Step, Moondragon, Astro Mastery.' });
+const FULL_ABOUT = 'Every power from the start: Galaxy Boy in all his Galaxy Gear (the air dash, the Galaxy Shot, Galaxy Crush); Astro Girl in her red galaxy with every Star Saber ability.';
 const COSTAR_ABOUT = Object.freeze({ buster: 'The arm cannon: tap to shoot, hold to charge.', saber: 'The saber: press to cut, again for the string.' });
 
 /** The rail's game in a dimension: the words to write on a gameworld (see the header). */
@@ -216,7 +216,7 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     mechanics: { lives: 3, coins: true, legend: 'menu' },
     // (the run and gun's first level is a SIDE MAP, side-map/first.js: its zones, climbs and boss's room seen from the
     // side; the mascot platformer's the strip of trails it always was)
-    levels: { [level]: sideMap ? { name: name ?? 'Level 0', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: firstSideMap({ boss: 'bulwark' }), foes: { from: [...SIDE_MAP_FIRST_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
+    levels: { [level]: sideMap ? { name: name ?? 'Demo Level', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: firstSideMap({ boss: 'bulwark' }), foes: { from: [...SIDE_MAP_FIRST_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
     // (a side map's foes: the side scroller's bestiary)
     ...(sideMap ? { foes: structuredClone({ ...SIDE_MAP_FOES }) } : {}),
     // (its SOUND and its MUSIC: the sound sheet solved from what it is, the run and gun's own voices among them, and the
@@ -231,10 +231,11 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     front, flow,
     // (the CHARACTER SELECT: the co-star's pick, asked as a game starts and before each level after: who goes, the hero or
     // the co-star; setup.js, the page's `pilot`)
-    // (and each in its FULL POWER form where it has one, herobots.js FULL_POWER: `<herobot>-full`, every power the game
-    // would hand out from the start; side-map/level.js stands it)
-    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', hint: 'Who goes into the level', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name },
-      ...[[heroId, H], [costarId, C]].filter(([k]) => FULL_POWER[k]).map(([k, X]) => ({ id: `${k}-full`, name: `${X.name} · Full Power`, about: FULL_ABOUT[X.variant] ?? 'Every power from the start.' }))] } }] } } : {}),
+    // (each its picture: the hero left, the co-star right, the runner giving `hero` and `costar` the refs they stand as,
+    // setup.js setupArt); then, where either has a FULL POWER form (herobots.js FULL_POWER), the POWER it goes in: as it
+    // starts, or every power the game would hand out (side-map/level.js stands the form: `<pilot>-full`)
+    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', hint: 'Who goes into the level', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name, art: 'hero' }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name, art: 'costar' }] } },
+      ...(FULL_POWER[heroId] || FULL_POWER[costarId] ? [{ id: 'power', ask: 'Choose your power', hint: 'Regular, or every power from the start', from: { options: [{ id: 'regular', name: 'Regular', about: 'As the hero starts: powers are earned.' }, { id: 'full', name: 'Full Power', about: FULL_ABOUT }] } }] : [])] } } : {}),
   };
   return { dimension, level, words, turn: PLATFORMER_TURN[dimension], says: `${POLES[pole].name} as ${D.after}: ${D.says}${C ? `, ${H.name} and ${C.name} its co-stars` : ''}`,
     ...(C ? { costar: { herobot: costarId, name: C.name, variant: C.variant } } : {}) };

@@ -26,6 +26,7 @@
  */
 import { playerWorld } from '../../playscape/player.js';
 import { feelRule, readFeel, feelCard, takesOfCard } from '../feel/lower.js';
+import { variantsOf } from '../feel/cards.js';
 import { sideMapOf, SIDE_MAP_STATURE } from './scene.js';
 import { sideMapPlay, SIDE_FALL, SIDE_DOWN } from './play.js';
 import { sideMapLamps } from './light.js';
@@ -118,15 +119,19 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     costarE = { ...costarE, seat: 'player', pilotRule: costarE.rule, name: costar.name };
     costarFig = WC.figures;
   }
-  // FULL POWER (the character select's `<herobot>-full` options, platformer-game.js; herobots.js FULL_POWER): a herobot in
-  // its full power form stood beside the others in the player's seat, picked as they are: its look the full form's (the
-  // gear whole, its galaxy's tint) and its play every power the game would hand out (Galaxy Gear's parts it wears;
-  // a saber's every Star Saber ability)
-  const fullIds = (G.setup?.picks ?? []).filter((p) => p && p.id === 'pilot' && Array.isArray(p.from?.options)).flatMap((p) => p.from.options.map((o) => (typeof o === 'string' ? o : o?.id)))
-    .filter((id) => typeof id === 'string' && id.endsWith('-full') && FULL_POWER[id.slice(0, -5)]);
+  // FULL POWER (the character select's POWER pick, `power: 'full'`, platformer-game.js; herobots.js FULL_POWER): the hero
+  // and the co-star each stood again in their full power form (`hero-full`, `costar-full`) beside the others in the
+  // player's seat, the page taking the form the pick names (`<pilot>-<power>`): its look the full form's (the gear whole,
+  // its galaxy's tint) and its play every power the game would hand out (Galaxy Gear's parts it wears; a saber's every
+  // Star Saber ability). Which herobot each is: the co-star by its name, the hero by the way it plays (its feel's variant)
+  const full = (G.setup?.picks ?? []).some((p) => p && p.id === 'power' && Array.isArray(p.from?.options) && p.from.options.some((o) => (typeof o === 'string' ? o : o?.id) === 'full'));
+  const variant0 = (typeof G.feel === 'object' && G.feel?.variant) || variantsOf(typeof G.feel === 'string' ? G.feel : G.feel?.pole)?.[0];
+  const herobotOf = (who) => (who === 'costar' ? Object.keys(HEROBOTS).find((k) => HEROBOTS[k].name === costar?.name) : Object.keys(HEROBOTS).find((k) => HEROBOTS[k].variant === variant0 && FULL_POWER[k]));
   const fullEs = [], fullFigs = {};
-  for (const id of heroRef ? fullIds : []) {
-    const hb = id.slice(0, -5), H = HEROBOTS[hb], FP = FULL_POWER[hb], saber = H.variant === 'saber';
+  for (const who of full && heroRef ? ['hero', ...(costar ? ['costar'] : [])] : []) {
+    const hb = herobotOf(who);
+    if (!hb || !FULL_POWER[hb]) continue;
+    const id = `${who}-full`, H = HEROBOTS[hb], FP = FULL_POWER[hb], saber = H.variant === 'saber';
     const F = { ...(typeof G.feel === 'string' ? { pole: G.feel } : G.feel), ...(H.variant ? { variant: H.variant } : {}) };
     let ruleF = galaxyGearRule({ ...feelRule(F), move: 'lane', lane: rule.lane, collideHeight: stature }, [...FP.gear]);
     if (saber) ruleF = starSaberRule(ruleF, [...STAR_SABER_ORDER]);

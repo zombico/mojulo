@@ -19,7 +19,7 @@ describe('a side map level', () => {
     // (drawn in its own cube, a city by night, never the mascot platformer's orchard)
     expect(galaxy().levels.first.style.geocube).toBe(SIDE_MAP_CUBE);
     expect(galaxy().style.geocube).toBe(PLATFORMER_CUBE);
-    expect(galaxy().levels.first.name).toBe('Level 0');
+    expect(galaxy().levels.first.name).toBe('Demo Level');
     expect(platformerGame({ pole: 'jumping-giuseppe' }).words.levels.first.course).toBeDefined();
   });
   // (docs/mana-ui.md "The side map's HUD") its look re-keyed by its setting, and heard in its sounds
@@ -72,13 +72,15 @@ describe('a side map level', () => {
   it('with a co-star both stand in the player\'s seat, each on its own feel; the rail asks who goes; without one, the hero alone', () => {
     const P = platformerGame({ pole: 'galaxy-boy' });
     expect(P.costar).toMatchObject({ herobot: 'astro-girl', variant: 'saber' });
-    expect(P.words.setup.picks[0]).toMatchObject({ id: 'pilot', ask: 'Choose your hero', from: { options: [{ id: 'hero' }, { id: 'costar' }, { id: 'galaxy-boy-full' }, { id: 'astro-girl-full' }] } });
+    // (the character select: each its picture, the hero left and the co-star right; then the power it goes in)
+    expect(P.words.setup.picks[0]).toMatchObject({ id: 'pilot', ask: 'Choose your hero', from: { options: [{ id: 'hero', art: 'hero' }, { id: 'costar', art: 'costar' }] } });
+    expect(P.words.setup.picks[1]).toMatchObject({ id: 'power', from: { options: [{ id: 'regular' }, { id: 'full' }] } });
     expect(platformerGame({ pole: 'galaxy-boy', hero: 'zero-boy' }).words.setup).toBeUndefined();
     const W = { ...galaxy(), characters: { direction: { tradition: 'anime', body: 'herobot' }, hero: { ref: 'gb-hero' }, costar: { ref: 'gb-costar', name: 'Astro Girl', variant: 'saber' } } };
     const G = readGameworld(W), [stage] = gameStages(W);
     const m = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', costar: G.characters.costar }).args.manifest;
     const seats = m.entities.filter((e) => e.seat === 'player');
-    expect(seats.map((e) => e.id)).toEqual(['hero', 'costar', 'galaxy-boy-full', 'astro-girl-full']);
+    expect(seats.map((e) => e.id)).toEqual(['hero', 'costar', 'hero-full', 'costar-full']);
     expect(seats[0].pilotRule.buster).toBeDefined();
     expect(seats[1].pilotRule.moveset).toBeDefined();
     expect(seats[1].pilotRule.buster).toBeUndefined();
@@ -88,18 +90,18 @@ describe('a side map level', () => {
     expect(alone.entities.some((e) => e.seat)).toBe(false);
     expect(() => readGameworld({ ...W, characters: { ...W.characters, costar: { name: 'x' } } })).toThrow(/costar.ref/);
   });
-  it('full power: the character select\'s full forms stand with every power, Galaxy Boy\'s every gear part, Astro Girl\'s every Star Saber ability in her red galaxy', () => {
+  it('full power: the power pick\'s full forms of the hero and the co-star stand with every power, Galaxy Boy\'s every gear part, Astro Girl\'s every Star Saber ability in her red galaxy', () => {
     const W = { ...galaxy(), characters: { direction: { tradition: 'anime', body: 'herobot' }, hero: { ref: 'gb-hero' }, costar: { ref: 'gb-costar', name: 'Astro Girl', variant: 'saber' } } };
     const G = readGameworld(W), [stage] = gameStages(W);
     const m = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', costar: G.characters.costar }).args.manifest, by = Object.fromEntries(m.entities.map((e) => [e.id, e]));
-    const gb = by['galaxy-boy-full'].pilotRule, ag = by['astro-girl-full'].pilotRule;
+    const gb = by['hero-full'].pilotRule, ag = by['costar-full'].pilotRule;
     expect(gb.buster.levels.at(-1).pierce).toBe(true); expect(gb.crush).toBeDefined(); expect(gb.dash.air).toBeDefined();
     expect(by.hero.pilotRule.crush).toBeUndefined();
     expect(ag.starSaber.abilities.length).toBeGreaterThan(5); expect(ag.buster).toBeUndefined();
-    expect(by['astro-girl-full'].name).toBe('Astro Girl · Full Power');
+    expect(by['costar-full'].name).toBe('Astro Girl · Full Power');
     // (their figures the full forms, inline, in the cel light; hers in her red galaxy)
-    expect(m.figures['astro-girl-full'].hero.palette.Bottom).toBeDefined(); expect(m.figures['astro-girl-full'].galaxy).toBeDefined(); expect(m.figures['astro-girl-full'].light).toBe('cel');
-    expect(m.figures['galaxy-boy-full'].galaxy).toBeUndefined();
+    expect(m.figures['costar-full'].hero.palette.Bottom).toBeDefined(); expect(m.figures['costar-full'].galaxy).toBeDefined(); expect(m.figures['costar-full'].light).toBe('cel');
+    expect(m.figures['hero-full'].galaxy).toBeUndefined();
   });
   it('its foes are never stomped: landing on one or running into one hurts and knocks the hero back, and none is rimmed', () => {
     const W = galaxy(), G = readGameworld(W), [stage] = gameStages(W);

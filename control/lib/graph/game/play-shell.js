@@ -74,7 +74,11 @@ const SCREEN_CSS = `:root{--safe-t:env(safe-area-inset-top,0px);--safe-r:env(saf
 
 const safeColor = (v, fallback) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : fallback);
 
-export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null } = {}) {
+/** A pick option's picture as the page loads it (turn.js `art`): the export's copy where it baked one (`pickArt`, ref → its
+ * file), an image's address as it is, else a sketch's still from the server (game-resolve.js's portrait route). */
+export const pickArtSrc = (art, pickArt = null) => (pickArt && typeof pickArt[art] === 'string' ? pickArt[art] : /[/.:]/.test(art) ? art : `/api/sketches/${encodeURIComponent(art)}/png?inline=1`);
+
+export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null } = {}) {
   if (!manifest || manifest.kind !== 'game') throw new Error("emitPlayShell needs a validated game manifest (kind: 'game')");
   const byRef = new Map(levels.map((l) => [l.ref, l]));
   for (const lv of manifest.levels) {
@@ -120,6 +124,8 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   // carries no key and none of the kernel. Picks are drawn by mana-ui: with no ui said, in the greybox
   const turns = {};
   for (const [id, st] of Object.entries(flow.steps)) if (st.kind === 'level' && TURN_KEYS.some((k) => st[k] !== undefined)) turns[id] = turnOf(st);
+  // (an option's picture, `art`, as the page loads it: pickArtSrc)
+  for (const T of Object.values(turns)) for (const p of T.picks) if (p.from && Array.isArray(p.from.options)) p.from.options = p.from.options.map((o) => (o && o.art ? { ...o, art: pickArtSrc(o.art, pickArt) } : o));
   const hasTurns = Object.keys(turns).length > 0, hasPicks = Object.values(turns).some((t) => t.picks.length);
   if (hasTurns) {
     const errs = readFlow(flow, { levels: levelTable.map((l) => l.ref), consumes: Object.fromEntries(levelTable.map((l) => [l.ref, (l.contract.consumes || []).map((c) => c.slice)])) });
@@ -1197,7 +1203,7 @@ export function playShellRuntime(cfg, K) {
   // members of the slice as the store holds it (a party member's tags, level and figures, each figure against the
   // most anyone in the roster has; a carried thing's count)
   function turnRows(p) {
-    if (p.from.options) return p.from.options.map((o) => Object.assign({ id: o.id, name: o.name, about: o.about || '' }, o.gun ? { gun: o.gun } : {}));
+    if (p.from.options) return p.from.options.map((o) => Object.assign({ id: o.id, name: o.name, about: o.about || '' }, o.gun ? { gun: o.gun } : {}, o.art ? { art: o.art } : {}));
     const sl = state[p.from.slice] || {};
     if (sl.roster) {
       const most = {};
@@ -1210,13 +1216,14 @@ export function playShellRuntime(cfg, K) {
   // untap: the pick being asked, drawn by mana-ui (a pick of several is a draft here until it is confirmed)
   function drawPick() {
     const T = turn.T, s = turn.s, p = T.picks[s.at], many = p.max > 1, draft = turn.draft || (turn.draft = []);
-    const short = draft.length < p.min, fresh = turn.shown !== s.at, rows = turnRows(p);
+    const short = draft.length < p.min, fresh = turn.shown !== s.at, rows = turnRows(p), arts = !!p.from.options && rows.length > 0 && rows.every((r) => r.art);
     turn.shown = s.at;
     // (what was chosen before this pick, by the names the rows had)
     const chosen = T.picks.slice(0, s.at).filter((q) => s.picks[q.id] !== undefined).map((q) => { const rs = turnRows(q), v = [].concat(s.picks[q.id]); return { label: q.id, value: v.map((id) => (rs.find((r) => r.id === id) || { name: id }).name).join(', ') }; });
     MANA.pick({
       title: turn.lv.title, ask: p.ask || p.id, hint: p.hint || (many ? 'up to ' + p.max : ''), step: s.at + 1, steps: T.picks.length > 1 ? T.picks.length : 0, chosen,
-      faces: !p.from.options && !!(state[p.from.slice] || {}).roster, many, short, shortWhy: short ? 'pick at least ' + p.min : '', why: s.why || '',
+      // (a roster's faces, or options that each have a picture: side by side, as many columns as there are, to four)
+      faces: arts || (!p.from.options && !!(state[p.from.slice] || {}).roster), columns: arts ? Math.min(4, rows.length) : 3, many, short, shortWhy: short ? 'pick at least ' + p.min : '', why: s.why || '',
       rows: rows.map((r) => Object.assign({ tag: '', about: '', stats: [], mark: draft.indexOf(r.id) >= 0 ? 'picked' : '', then: { emit: 'turn:pick', id: r.id } }, r)),
     }, fresh);
   }

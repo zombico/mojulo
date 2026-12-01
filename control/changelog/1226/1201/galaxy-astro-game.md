@@ -6,10 +6,17 @@
 - Fixed: a saber drawn only to cut stayed out at rest on a STORED hero (a game's adopted hero or co-star, a figure by
   `heroRef`): its held corners are marked from the stored recipe's bare twin as an inline hero's are (`world-scene.js`
   `heldM`), so Astro Girl's saber shows only through a cut in the game too.
-- FULL POWER at the start: the character select offers each herobot that has one in its full power form as well
-  (`<herobot>-full`: "Galaxy Boy · Full Power", "Astro Girl · Full Power"), stood by the side map level beside the
-  others in the player's seat (`side-map/level.js`): its look the full form's (`herobotSpec(id, { full: true })`, her red
-  galaxy), its play every power the game would hand out (Galaxy Gear's parts it wears; a saber's every Star Saber ability).
+- The CHARACTER SELECT shows the heroes: Galaxy Boy's picture on the left, Astro Girl's on the right (a pick option's
+  `art`, game/turn.js: a sketch's ref drawn as its portrait, or an image's address; `art: 'hero'` and `'costar'` name the
+  world's own, the runner giving them the refs they stand as, setup.js `setupArt`). Options that each have a picture are
+  laid side by side as faces (mana-ui's pick screen; its `portrait` takes a `src`); export_game bakes each sketch's still
+  to `assets/portraits/<ref>.png` (`pickArt`), the served game shows the server's still.
+- Then THE POWER: "Choose your power", Regular or Full Power (where either hero has a full power form). Full Power stands
+  the picked hero in its full power form (`hero-full`, `costar-full`, side-map/level.js): its look the full form's
+  (`herobotSpec(id, { full: true })`, her red galaxy), its play every power the game would hand out (Galaxy Gear's parts
+  it wears; a saber's every Star Saber ability). The page takes the FORM of the pilot another pick names
+  (`<pilot>-<pick>` where the level stands one).
+- The first level is called DEMO LEVEL on its screens (the rail's side map's name).
 - NO STOMP on the side map: its foes are never stomped. Landing on one hurts as running into one does, and every one of
   them hurts to touch (a turret too); the hit KNOCKS the hero back along the lane and lifts it (`SIDE_KNOCK`; a pilot's
   own `stomp.knock` and `stomp.hop`, worlds/controllable/foe.js, else the default's). The metroidvania boxes keep theirs.

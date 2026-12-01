@@ -1,3 +1,7 @@
+// Re-pinned 2026-12-01 (a pilot's form, and a portrait's picture): every fixture that embeds the controllable runtime, its
+// pilot pick now taking the FORM another pick names (`<pilot>-<pick>` where the level stands one: the Galaxy Boy game's
+// power); and the six that carry mana-ui (brawl, mission, briefing, lesson, seat-lobby, holo), a portrait's `src` and its
+// sheet's .mana-art. Checked: with the runtime change reverted only those six moved; nothing else.
 // Re-pinned 2026-12-01 (1129-rc merged into the Star Saber branch): every fixture that embeds the controllable runtime. Each
 // side re-pinned its own emission (the counter tackle and clash gone; Galaxy Gear, the wall slide, the Star Saber); the
 // merged runtime carries both, so neither side's hashes hold. No emission changed beyond the two.

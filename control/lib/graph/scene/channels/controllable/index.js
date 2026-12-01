@@ -6309,9 +6309,11 @@ ${garageCfg ? frameGarageScript(garageCfg) : ''}
   // the game shell passes a picked party slice as { roster: { <id>: {...} } } — the ids are the keys.
   const rosterIds = (v) => (v && typeof v === 'object' && v.roster && typeof v.roster === 'object' ? Object.keys(v.roster) : null);
   // (a light shell's turn pick lands under __picks: a level that stands two heroes, a co-star's, names who goes as its pilot pick)
-  const want = params.pilot != null ? idOf(params.pilot) : params.__picks && params.__picks.pilot != null ? idOf(params.__picks.pilot)
+  let want = params.pilot != null ? idOf(params.pilot) : params.__picks && params.__picks.pilot != null ? idOf(params.__picks.pilot)
     : ((rosterIds(params.suits) || [])[0]
       || (Array.isArray(params.roster) && params.roster.length ? idOf(params.roster[0]) : null));
+  // (a FORM of the pilot another pick names, \`<pilot>-<pick>\` where the level stands one: the hero picked, then its power)
+  if (want && params.__picks) for (const k in params.__picks) { const f = k !== 'pilot' && typeof params.__picks[k] === 'string' ? want + '-' + params.__picks[k] : null; if (f && __world.byId[f] && __world.byId[f].pilotable) want = f; }
   if (want && __world.byId[want] && __world.byId[want].pilotable && __world.pilotId !== want) {
     const cur = __world.byId[__world.pilotId];
     if (cur) { cur.rule = cur.ambientRule; cur.moving = false; }
