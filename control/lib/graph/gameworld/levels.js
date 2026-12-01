@@ -2093,8 +2093,11 @@ export const actionWall = (rule) => (rule && rule.wall ? { wall: { ...(rule.wall
  * runs carrying its blade low (combat.carry 'low': the page holds the weapon arm, controllable/index.js), never pumping it.
  * Its blades never lock (rule.clash false, combat-melee.js): a swing that meets a foe's swing lands, offense the answer */
 const runsInCombat = (G) => { const f = G?.feel, pole = typeof f === 'string' ? f : f?.pole; return STYLISH.includes(pole); };
-export const heroCombat = (G) => (runsInCombat(G) ? { run: true, clash: false } : {});
-function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false, clash = true } = {}) {
+// (and its body solid among its foes', body.collide: it runs into them and stops, never through: foes.js solidOf)
+export const heroCombat = (G) => (runsInCombat(G) ? { run: true, clash: false, solid: true } : {});
+// (a solid hero's volume: its own radius, its height's half, feet-anchored, core.js stepBodyCollisions)
+const heroSolid = (r) => { const h = Number.isFinite(r?.collideHeight) ? r.collideHeight : 1.7; return { a: Number.isFinite(r?.collideRadius) ? r.collideRadius : 0.3, c: h / 2, cz: h / 2 }; };
+function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false, clash = true, solid = false } = {}) {
   const fig = entity.body.figure, sheathed = sheathRef ? `${fig}-sheathed` : null;
   // (each weapon HELD as its own item, its own hero: runner.js `hero-held-<weapon>`, shown in combat while it is up)
   const held = sheathed && heldRefs ? Object.fromEntries(Object.keys(heldRefs).map((w) => [w, `${fig}-${w}`])) : null;
@@ -2103,7 +2106,7 @@ function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false, 
   const clipped = own && own.clips ? { ...own, clips: { ...own.clips, guard: 'walk' } } : own;
   return {
     figures: { ...figures, [fig]: clipped, ...(sheathed ? { [sheathed]: { ...clipped, heroRef: sheathRef } } : {}), ...(held ? Object.fromEntries(Object.entries(held).map(([w, n]) => [n, { ...clipped, heroRef: heldRefs[w] }])) : {}) },
-    entity: { ...entity, body: { ...entity.body, ...(sheathed ? { figure: sheathed } : {}), layers: POSE_LAYERS }, rule: { ...entity.rule, ...actionWall(entity.rule), ...(clash ? {} : { clash: false }), combat: { ...COMBAT, ...(run ? { run: true, carry: 'low' } : {}), ...(sheathed ? { drawn: fig, sheathed } : {}), ...(held && Object.keys(held).length ? { held } : {}) } } },
+    entity: { ...entity, body: { ...entity.body, ...(sheathed ? { figure: sheathed } : {}), layers: POSE_LAYERS, ...(solid ? { collide: heroSolid(entity.rule) } : {}) }, rule: { ...entity.rule, ...actionWall(entity.rule), ...(clash ? {} : { clash: false }), combat: { ...COMBAT, ...(run ? { run: true, carry: 'low' } : {}), ...(sheathed ? { drawn: fig, sheathed } : {}), ...(held && Object.keys(held).length ? { held } : {}) } } },
   };
 }
 

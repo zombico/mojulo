@@ -110,7 +110,7 @@ describe('Fallen Angel\'s hero in a fight', () => {
   // (offense first: he runs his fights with the blade low, and his blades never lock with a foe's, combat-melee.js
   // `clash`: a swing that meets a swing lands. Another game's hero clashes as it did)
   it('runs and never clashes; a game of another feel, as it was', () => {
-    expect(heroCombat(readGameworld(W))).toEqual({ run: true, clash: false });
+    expect(heroCombat(readGameworld(W))).toEqual({ run: true, clash: false, solid: true });
     expect(heroCombat({ feel: 'ebon-spirits' })).toEqual({});
   });
 });
@@ -129,6 +129,10 @@ describe('Fallen Angel\'s foes', () => {
     expect(targetRimOf(G)).toBeNull();
     const S = runSteps(W, { ref: 'fa' }), M = S.find((s) => s.key === 'level-devils-neon-0').order.manifest;
     // (each lumbers on its own hulking walk: minted into it, played over the library's)
+    // (solid, the hero and every foe: he runs into them and stops, never through; core.js stepBodyCollisions)
+    const hero = M.entities.find((e) => e.id === 'hero');
+    expect(hero.body.collide).toEqual({ a: hero.rule.collideRadius, c: hero.rule.collideHeight / 2, cz: hero.rule.collideHeight / 2 });
+    for (const e of M.entities.filter((x) => x.team === 'foes')) expect(e.body.collide && e.body.collide.a, e.id).toBeLessThan(e.body.egg.a);
     // (the bartender a man until struck down; what he becomes, a bear-kin, the brawl's own)
     expect(G.foes.barkeep).toMatchObject({ skin: { people: 'human' }, becomes: 'butcher' });
     expect(G.foes.butcher.skin.people).toBe('ursine');

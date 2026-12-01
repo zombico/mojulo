@@ -219,3 +219,7 @@
   struck down, when he becomes a great bear-kin (`barkeep` → `butcher`, the bestiary's `becomes`). The wolf-kin are held
   below the clothed line with the rest (humanity 0.2, egocube/plan.js CLOTHED_H): every monster bare, none in a folk's
   shirt.
+- **No running through.** In a stylish game the hero and its foes are solid to each other (`body.collide`, worlds/
+  controllable/core.js stepBodyCollisions): the hero's volume its own radius and half its height, a foe's its hitbox's egg
+  a little slimmer (`foes.js` solidOf), so the hero runs into a foe and stops, and a foe walking into him shoves him
+  back. Any other game's bodies as they were (non-solid).

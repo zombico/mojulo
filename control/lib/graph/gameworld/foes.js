@@ -401,7 +401,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     // (its hp bar over it only while the hero targets it, clear of its body: the World page's foe bars)
     // (and a rim of light round it while it is the one targeted, in the world's accent: the page's target rim)
     // (its base STATES, born in: foes/states.js, carried by layer 0 and so by every mode it wears)
-    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', ...(C.rim ? { targetRim: C.rim } : {}), ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...(T.body || {}) },
+    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', ...(C.rim ? { targetRim: C.rim } : {}), ...(stylishOf(G) && b.egg ? { collide: solidOf(b.egg) } : {}), ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...(T.body || {}) },
     transform: { pos: p.at, heading: p.heading },
     ...(more.dormant ? { dormant: true } : {}),
     // (one kept away until it is brought, and where it may be set down then: the law's police, levels.js policeCast)
@@ -517,6 +517,11 @@ const stylishOf = (G) => { const f = G?.feel, pole = typeof f === 'string' ? f :
 /** A foe's rule in a stylish game: its mind never stuffs the hero's swing with a charge (the opportunist's `tackleGuard`,
  * worlds/controllable/mind.js: the counter whose takedown takes the camera); any other game's, as it is. */
 const unCountered = (G, r) => (r && r.mind && stylishOf(G) ? { ...r, mind: { ...r.mind, tune: { ...(r.mind.tune || {}), tackleGuard: false } } } : r);
+
+/** A foe SOLID in a stylish game (its body's `collide`, worlds/controllable/core.js stepBodyCollisions): its hitbox's egg a
+ *  little slimmer, so a body runs into it and stops, never through it, and its blows still reach past it. Any other
+ *  game's foe as it was (non-solid). */
+const solidOf = (egg) => ({ a: Math.round(egg.a * 0.85 * 1000) / 1000, c: egg.c, cz: egg.cz });
 
 /** The TARGET RIM's colour (the World page's rim of light round the foe the hero targets): the world's accent, its
  * juice's trail palette, rounded; a world with none, a warm white. A stylish game's (STYLISH, style-meter.js) none: its
