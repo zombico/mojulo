@@ -80,7 +80,9 @@ export const LIGHT_MOODS = Object.freeze({
   ember: Object.freeze({ says: 'forge-light from below: many low flames that move, the shade near black, the hall hot, the way on lit',
     shade: 0.26, grade: { from: 'warm', vignette: 0.5, exposure: 0.15 }, room: { torches: 5, key: 2.5, vary: 0.9, lead: 1.6 },
     air: Object.freeze({ gate: '#c2642e', atmosphere: Object.freeze({ fog: 0.85, dust: 0.55 }), fire: Object.freeze({ embers: true, smoke: true, light: 1.2 }) }),
-    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.5, lead: 1.2 }, bridge: { torches: 3, key: 1.5, vary: 1, lead: 2 }, throne: { torches: 7, key: 4, vary: 0.8, lead: 2 } } }),
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.5, lead: 1.2 }, bridge: { torches: 3, key: 1.5, vary: 1, lead: 2 }, throne: { torches: 0, key: 4, vary: 0.8, lead: 2,
+      // (Caillus's duel: the hold's fighting pit, a ring of braziers its only light, the champion's gate across the sand)
+      pit: { rows: 5, rise: 1.1, step: 1.3, braziers: 10, colonnade: true, sand: '#d2b484', stone: '#8a7c6c' }, focus: 'gate' } } }),
   gloaming: Object.freeze({ says: 'dusk through the openings: a long low key, a cold fill from the sky, two flames to a room',
     shade: 0.42, grade: { from: 'film', vignette: 0.35 }, room: { torches: 2, key: 3, fill: 0.8, cold: 1.8, vary: 0.4 },
     air: Object.freeze({ gate: '#7c6f96', atmosphere: Object.freeze({ fog: 0.8, dust: 0.3 }), fire: Object.freeze({ embers: true, smoke: true }) }),

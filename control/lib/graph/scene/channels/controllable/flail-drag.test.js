@@ -38,4 +38,22 @@ describe('a dragged flail on the page', () => {
     expect(B[0]).toBeLessThan(m.at[0] - 0.3);           // behind the walking body
     expect(sprites.length).toBeGreaterThan(0);          // sparks thrown
   });
+
+  it('a blade\'s tip alone kicks sand up where it runs near the floor at pace, and hangs no chain', () => {
+    class V { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; } set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } applyMatrix4() { return this; } }
+    const sprites = [];
+    const THREE = { Vector3: V, Sprite: class { constructor(m) { this.material = m; this.position = { set() {} }; this.scale = { setScalar() {} }; sprites.push(this); } },
+      SpriteMaterial: class { constructor() { this.color = { set() {} }; } }, CanvasTexture: class {}, Mesh: class {}, Group: class {} };
+    const document = { createElement: () => ({ getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }) }) };
+    const world = { time: 0 }, added = [], scene = { add(o) { added.push(o); } };
+    const drag = new Function('THREE', 'scene', '__world', 'document', `${flailDragScript()}; return __flailDrag;`)(THREE, scene, world, document);
+    // (the hand a metre up, its blade's point 0.85 under it: 15 cm over the floor, carried along at 1.5 m/s)
+    const geo = { getAttribute: () => ({ count: 2, getX: () => 0, getY: () => 0, getZ: (i) => [0, -0.85][i] }) };
+    const m = { scale: { x: 1 }, visible: true, at: [0, 0, 1], updateMatrixWorld() {}, localToWorld(v) { v.x += this.at[0]; v.y += this.at[1]; v.z += this.at[2]; } };
+    const rig = { fig: { drag: { hand: 'R', tip: true, dust: '#d2b484' }, bones: [{ id: 'handR', head: [0, 0, 0] }] }, boneMeshes: [{ isMesh: true, geometry: geo, matrix: null, parent: null }] };
+    const e = { transform: { pos: [0, 0, 0], heading: 0 }, rule: {} };
+    for (let f = 0; f < 60; f++) { world.time = f / 60; m.at[0] = e.transform.pos[0] = f * (1.5 / 60); drag(e, m, rig, 1 / 60); }
+    expect(sprites.length).toBeGreaterThan(0);
+    expect(rig.__fd.pts).toBeUndefined();               // no chain
+  });
 });

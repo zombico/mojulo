@@ -52,6 +52,7 @@ import { DEEP_FORGE, FUNGAL_GROTTO, DROWNED_SHRINE, ARCANE_VAULT } from './style
 import { carveFaces } from './carve.js';
 import { CRYPT, CRYPT_SOBER } from './style/crypt.js';
 import { CATACOMB } from './style/catacomb.js';
+import { pitOf, readPit } from './pit.js';
 import { kitWithArt, artForBuild } from './art-direction.js';
 import { plazaDress } from './plaza-dress.js';
 import { DELFINO_PLAZA } from './style/delfino-plaza.js';
@@ -1359,10 +1360,12 @@ function readPlot(v) {
           throw new Error(`stage: plot.${id}.walls is { banners: true | { cloth?, trim?: '#rrggbb' | 'none', gold?: '#rrggbb', device?: 'crescent' | 'none' }, piers? }: banners hung in its bays in place of niches`);
         continue;
       }
+      // (a fighting PIT, `pit`: the room a colosseum, its sand ringed by tiers, braziers its key: era/pit.js)
+      if (k === 'pit') { readPit(x, `plot.${id}.pit`); continue; }
       // (its FOCUS, `focus`: the set piece a room holds, where the crypt lays one (its last: era/crypt.js cryptTomb), in
       // place of the kit's)
       if (k === 'focus') {
-        if (!['tomb', 'open-tomb', 'altar', 'well', 'obelisk', 'throne'].includes(x)) throw new Error(`stage: plot.${id}.focus is 'tomb' | 'open-tomb' | 'altar' | 'well' | 'obelisk' | 'throne': the set piece the room holds`);
+        if (!['tomb', 'open-tomb', 'altar', 'well', 'obelisk', 'throne', 'gate'].includes(x)) throw new Error(`stage: plot.${id}.focus is 'tomb' | 'open-tomb' | 'altar' | 'well' | 'obelisk' | 'throne' | 'gate' (a pit's): the set piece the room holds`);
         continue;
       }
       // (a FLOOR DESIGNED, `floor`: the room's floor laid in parts, a medallion inlaid and ledger stones set: floorDesign)
@@ -1951,7 +1954,9 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
   const skV = plan.skandart && plan.skandart.amount > 0 && plan.skandart.card.vessels
     ? skandartVessels(plan, skandartStamps(plan, geom).vessels, { amount: plan.skandart.amount, seed: Number.isFinite(manifest.seed) ? manifest.seed : 1, card: plan.skandart.card.vessels, read: ctx.formLit ? skandartRead(manifest.target !== undefined ? readTarget(manifest.target).screenPx : RESOLUTIONS[DEFAULT_TARGET.resolution]) : skandartRead() })
     : null;
-  const base0 = [...(dress ? carveFaces(shell.filter((f) => !dress.cut(f)), dress.carve) : shell), ...sampleFaces(plan), ...stageRubble(plan, drains), ...dressFaces, ...grown, ...doorFaces(plan, ends), ...(taken ? taken.faces : []), ...(skV ? skV.faces : [])];
+  // (a room made a fighting pit, its plot's `pit`: its tiers, sand and braziers, lit with the room: era/pit.js)
+  const pit = plan.plot && Object.values(plan.plot).some((R) => R && R.pit) ? pitOf(plan) : null;
+  const base0 = [...(pit ? pit.faces : []), ...(dress ? carveFaces(shell.filter((f) => !dress.cut(f)), dress.carve) : shell), ...sampleFaces(plan), ...stageRubble(plan, drains), ...dressFaces, ...grown, ...doorFaces(plan, ends), ...(taken ? taken.faces : []), ...(skV ? skV.faces : [])];
   const base = windSpec ? base0.flatMap((f) => (hung(f) ? splitCard(f, Sw.grid[0], Sw.grid[1]) : [f])) : base0;
   // the night's placed lights (plaza-night.js): lanterns, the basin's glow, lit windows, baked like the torches
   // a composed room's light plot (compose-plot.js): the shell's lamps the fill, a key over each room's focus
@@ -1959,10 +1964,10 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
   const lights = plotLit(plan, [...(plotted ? plotted.lights : placed), ...(dress && dress.night ? dress.night.lights : []), ...(dress && dress.lights ? dress.lights : [])]);
   // live fire (`manifest.fire`): a dressing's braziers stand by its portal and light the room like the torches do
   const live = !!manifest.fire, Fk = live && plan.kit.dress && plan.kit.dress.fire, portalBay = (geom.bays || []).find((b) => b.portal);
-  const braziers = Fk && Fk.braziers && portalBay ? [-1, 1].map((sg) => {
+  const braziers = [...(Fk && Fk.braziers && portalBay ? [-1, 1].map((sg) => {
     const Bz = Fk.braziers, u = (portalBay.u0 + portalBay.u1) / 2 + (sg * Bz.apart) / 2;
     return { at: P(onWall(portalBay.F, u, Bz.out, Bz.z)), n: portalBay.F.N, color: Bz.color, intensity: Bz.intensity, radius: Bz.radius, fixture: 'brazier', size: Bz.size };
-  }) : [];
+  }) : []), ...(pit ? pit.braziers : [])];
   const key = plan.ref.light.key, daylight = plan.kit.sun && key;
   const sun = daylight ? (() => {
     const dir = sunDir(key.elevation, key.azimuth ?? 225), sk = plan.kit.sky;
@@ -2080,6 +2085,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     .map((a) => ({ id: a.id, kind: a.kind, room: a.room ?? roomAt(plan, a.at), ...a, ...(bounds[a.id] ? { box: bounds[a.id], node: a.id } : {}) }));
   // `ceilings: true` (a gameworld hero with the wall or the swinger): each room's ceiling a collider, unless open to the sky
   const colliders = stageColliders(plan, geom, anchors, { ceilings: manifest.ceilings === true && plan.kit.shell !== 'plaza' });
+  // (a pit's tiers solid to walk into, its passages' sides walls: era/pit.js)
+  if (pit) colliders.push(...pit.colliders);
   // (a vent's front walls and lid: its lid over a body lying, under one standing)
   for (const d of plan.vents?.ducts ?? []) for (const s of d.segments) for (const b of s.parts) colliders.push({ min: b.min, max: b.max, of: `vent:${d.id}:${b.part}` });
   // a set's audience (stands.js, opt-in): tiers and people facing the open side, stamped as instanced repeats

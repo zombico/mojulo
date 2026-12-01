@@ -330,13 +330,16 @@ export function dungeonDress(plan, geom) {
   const span = long ? ch.x1 - ch.x0 : ch.y1 - ch.y0, across = long ? ch.y1 - ch.y0 : ch.x1 - ch.x0;
   // the set piece in the chamber's middle, kept clear of what stands by the walls
   const keepClear = [];
-  if (D.centre) {
+  // (a room made a fighting PIT, its plot's `pit`: the sand kept clear, nothing at its middle, on its floor or along its
+  // walls, which its tiers stand over: era/pit.js)
+  const pitRoom = (id) => !!(plan.plot && plan.plot[id] && plan.plot[id].pit), chPit = pitRoom(ch.id);
+  if (D.centre && !chPit) {
     DUNGEON_DOODADS[D.centre.kind](ctx(ch), [cx, cy, 0], [0, 1, 0], A, 0.5, 1, D.centre);
     keepClear.push({ x: cx, y: cy, r: D.centre.clear ?? 2.4 });
     anchors.push({ id: 'set-piece', kind: 'set-piece', form: D.centre.kind, room: ch.id, at: P([cx, cy, 0]), solid: true });
   }
   // what is laid on the chamber's floor: along it (a channel, a flood) or round its middle (a pool, a circle)
-  if (D.lay) {
+  if (D.lay && !chPit) {
     const F = D.lay, alongIt = F.kind === 'molten-channel' || F.kind === 'flood';
     // (a channel runs beside the walk, a third of the way across; a round thing at the middle, or toward the far end, `place: 'end'`)
     const c = alongIt && F.kind === 'molten-channel' ? [cx + (long ? 0 : (across * 0.3)), cy + (long ? (across * 0.3) : 0), 0]
@@ -348,6 +351,7 @@ export function dungeonDress(plan, geom) {
   // the walls' and corners' things, at the corner things' spots (never a door, the walk, the set piece)
   const isHall = (id) => id !== ch.id;
   wallSpots(plan, geom.pilasters || [], keepClear).forEach((sp, si) => {
+    if (pitRoom(sp.room)) return;
     const room = plan.rooms.find((r) => r.id === sp.room), spec = sp.corner ? D.corners : isHall(sp.room) ? D.hall : D.walls;
     if (!spec || !spec.kinds?.length || hash3(si, 0, 9301) > (spec.share ?? 0.6)) return;
     const kind = spec.kinds[Math.floor(hash3(si, 1, 9303) * spec.kinds.length)], it = sp.items[0];

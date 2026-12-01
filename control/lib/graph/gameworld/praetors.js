@@ -441,6 +441,31 @@ export const PRAETORS = f({
       bake: f({ finish: f({ Mane: f({ sky: f([f([-1, 0.72]), f([0, 0.96]), f([1, 1.15])]), occlusion: 0.6, edge: 0.3, height: 0, rise: 0.45 }), Socket: f({ sky: f([f([-1, 0.5]), f([0, 0.9]), f([1, 1.3])]), occlusion: 0.25, edge: 0.7, height: 0, rise: 0.7 }), Plate: f({ sky: f([f([-1, 0.7]), f([0, 1]), f([0.6, 1.35]), f([1, 1.2])]), occlusion: 0.6, edge: 0.8, height: 0.1, rise: 0.5 }) }), strength: 0.9 }),
       rim: f([0.95, 0.56, 0.3, 0.8, 2.2]) }),
     vanish: f({ die: 'fall', is: 'sink', linger: 2.5 }),
+    // HIS GUARD: the greatsword in both hands before him, low, its point raised to the knight's chest, his left foot
+    // forward and the right heel up behind, square and patient
+    stance: f([
+      f({ support: 'both', stance: 2.2, stagger: 0.35, heelR: -16, crouch: 0.25, spine: f({ lean: f(['forward', 0.1]) }), hinge: 6, head: f({ pitch: -4 }),
+        armR: A(0.12, 0.55, -0.83), elbowR: 35, armL: A(-0.04, 0.56, -0.83), elbowL: 46 }),
+    ]),
+    // HIS BLOWS, the greatsword two-handed (the left hand on the hilt below the right): the Hew (and the Held Hew, the
+    // same wind-up held) lifted over his helm, then brought down before him; the Reaping Arc drawn back low behind his
+    // right hip, then swept across at the knee; the Run-Through set at the chest with his weight back, then driven out
+    // level; the Ground-Splitter raised high over his head, then driven down into the floor before him
+    poses: f({
+      cleave: f({ wound: f({ crouch: 0.12, spine: f({ arch: 0.16 }), armR: A(0.15, -0.25, 0.96), elbowR: 70, armL: A(-0.05, -0.25, 0.97), elbowL: 76, head: f({ pitch: -8 }) }),
+        struck: f({ crouch: 0.38, spine: f({ lean: f(['forward', 0.5]) }), armR: A(0.1, 0.75, -0.66), elbowR: 5, armL: A(0, 0.75, -0.66), elbowL: 12, head: f({ pitch: 12 }) }) }),
+      sweep: f({ wound: f({ crouch: 0.3, spine: f({ twist: f(['right', 0.55]) }), armR: A(0.6, -0.7, -0.4), elbowR: 20, armL: A(0.3, -0.4, -0.86), elbowL: 40, head: f({ pitch: -2 }) }),
+        struck: f({ crouch: 0.36, spine: f({ twist: f(['left', 0.55]), lean: f(['forward', 0.2]) }), armR: A(-0.5, 0.6, -0.62), elbowR: 5, armL: A(-0.6, 0.5, -0.62), elbowL: 15, head: f({ pitch: 4 }) }) }),
+      lunge: f({ wound: f({ crouch: 0.3, spine: f({ arch: 0.1 }), armR: A(0.2, 0.2, -0.96), elbowR: 50, armL: A(0.05, 0.2, -0.98), elbowL: 56, head: f({ pitch: -6 }) }),
+        struck: f({ crouch: 0.3, spine: f({ lean: f(['forward', 0.5]) }), armR: A(0.1, 0.72, -0.69), elbowR: 0, armL: A(0, 0.7, -0.71), elbowL: 6, head: f({ pitch: -10 }) }) }),
+      ring: f({ wound: f({ crouch: 0.1, spine: f({ arch: 0.2 }), armR: A(0.1, 0.15, 0.98), elbowR: 20, armL: A(-0.05, 0.15, 0.99), elbowL: 26, head: f({ pitch: -14 }) }),
+        struck: f({ crouch: 0.5, spine: f({ lean: f(['forward', 0.55]) }), armR: A(0.1, 0.35, -0.93), elbowR: 0, armL: A(0, 0.35, -0.94), elbowL: 6, head: f({ pitch: 18 }) }) }),
+    }),
+    // (his walk a champion's: measured, upright, the weight set down on each foot, no hurry and no roll)
+    walk: f({ stepWidth: 0.3, stanceKnee: 26, strideLength: 0.46, swingLift: 32, hipSway: 0.08, pelvisRot: 7, shoulderRot: 10, weightShift: 0.55, lean: 0.12, tilt: 8, seconds: 1.6 }),
+    // (HIS TOUCH: the greatsword's point in the sand, kicking it up where it is dragged and bursting it where it is
+    // driven in: the page's, a figure's `drag` with its tip alone)
+    drag: f({ hand: 'R', tip: true, dust: '#d2b484' }),
     // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
     figure: f({ name: 'Caillus', cast: f({ pole: 'male', build: 'heroic' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.08, shoulders: 1.18, waist: 1.06, depth: 1.12, upperArm: 1.12, forearm: 1.1, thigh: 1.1, calf: 1.05, neck: 1.1 }),

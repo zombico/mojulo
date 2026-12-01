@@ -10,6 +10,8 @@
  *   figure.drag  { hand: 'L' | 'R', ball? (the ball's radius, metres on the figure), slack? (the chain's length over the
  *                eye's height above the floor at the first frame: over 1 the ball lies on the floor), links?, iron?
  *                (the chain's and ball's colour), spark? (the sparks' colour) }
+ *                or { hand, tip: true, dust? }: no chain, the held weapon's own point (a blade's): where it runs near the
+ *                floor at pace it kicks sand (`dust`, its colour) up behind it, and where it is driven down a burst of it
  *
  * The haft's end is found once on the figure's own geometry: of the corners its hand's bone carries alone (the hand and
  * what it holds), the farthest from the hand's joint, in the rest frame; each frame the hand's bone carries it.
@@ -88,6 +90,48 @@ function __fdBuild(D, sc) {
   scene.add(ball);
   return { links, ball, rb };
 }
+// A BLADE'S TIP IN THE SAND (a figure's \`drag: { tip: true, dust? }\`): no chain, the held weapon's own point; where it
+// runs near the floor at pace it kicks the sand up behind it, and where it is driven down onto the floor a burst of it
+const __fdDust = [];
+function __fdPuff(at, v, col, s, life) {
+  let p = __fdDust.find((q) => !q.on);
+  if (!p) {
+    if (__fdDust.length >= 120) return;
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: __fdTex(), transparent: true, depthWrite: false, fog: true }));
+    spr.raycast = function () {}; spr.renderOrder = 5; scene.add(spr); p = { spr }; __fdDust.push(p);
+  }
+  p.on = true; p.age = 0; p.life = life; p.pos = at.slice(); p.vel = v; p.s = s; p.spr.material.color.set(col); p.spr.visible = true;
+}
+function __fdDustTick(dt) {
+  for (const p of __fdDust) {
+    if (!p.on) continue;
+    p.age += dt;
+    if (p.age >= p.life) { p.on = false; p.spr.visible = false; continue; }
+    p.vel[2] -= 0.6 * dt; for (let k = 0; k < 3; k++) { p.pos[k] += p.vel[k] * dt; p.vel[k] *= 1 - Math.min(1, dt * 1.6); }
+    const u = p.age / p.life; p.spr.position.set(p.pos[0], p.pos[1], p.pos[2]); p.spr.scale.setScalar(p.s * (0.6 + 1.4 * u)); p.spr.material.opacity = 0.55 * (1 - u) * Math.min(1, u * 6);
+  }
+}
+function __fdTipSand(e, m, rig, dt, S) {
+  m.updateMatrixWorld(true);
+  __fdV.set(S.tip[0], S.tip[1], S.tip[2]).applyMatrix4(rig.boneMeshes[S.hi].matrix); m.localToWorld(__fdV);
+  const T = [__fdV.x, __fdV.y, __fdV.z], floor = e.transform.pos[2] - ((e.rule && e.rule.eye) || 0), h = T[2] - floor, col = S.D.dust || '#c9b089', sc = m.scale.x || 1;
+  const L = S.last, step = dt || 0;
+  if (L && step > 0 && !(e.gone || m.visible === false)) {
+    const vx = (T[0] - L[0]) / step, vy = (T[1] - L[1]) / step, vz = (T[2] - L[2]) / step, sp = Math.hypot(vx, vy);
+    // (dragged: near the floor at pace, sand kicked up behind the point)
+    if (h < 0.35 && sp > 0.6) {
+      S.acc += (sp - 0.6) * 10 * step;
+      while (S.acc >= 1) { S.acc -= 1; __fdPuff([T[0], T[1], floor + 0.05], [-vx * 0.08 + (__fdRnd() - 0.5) * 0.6, -vy * 0.08 + (__fdRnd() - 0.5) * 0.6, 0.3 + __fdRnd() * 0.5], col, (0.25 + __fdRnd() * 0.2) * sc, 0.8 + __fdRnd() * 0.6); }
+    }
+    // (driven down: a burst where the point meets the floor)
+    if (h < 0.25 && vz < -3 && __world.time - S.hit > 0.4) {
+      S.hit = __world.time;
+      for (let k = 0; k < 18; k++) { const a = __fdRnd() * Math.PI * 2, o = 0.8 + __fdRnd() * 1.6; __fdPuff([T[0], T[1], floor + 0.05], [Math.cos(a) * o, Math.sin(a) * o, 0.6 + __fdRnd() * 1.2], col, (0.35 + __fdRnd() * 0.3) * sc, 1 + __fdRnd() * 0.6); }
+    }
+  }
+  S.last = T;
+  if (__fdDust.t !== __world.time) { __fdDust.t = __world.time; __fdDustTick(step); }
+}
 function __flailDrag(e, m, rig, dt) {
   const D0 = rig.fig.drag;
   if (!D0) return;
@@ -98,8 +142,9 @@ function __flailDrag(e, m, rig, dt) {
     const tip = hi >= 0 ? __fdTip(rig, hi) : null;
     if (!tip) { rig.__fd = null; return; }
     const D = { ...D0, n: Math.max(4, Math.min(16, D0.links || 9)) };
-    S = rig.__fd = { D, hi, tip, pts: null, prev: null, L: 0, seg: 0, ...__fdBuild(D, m.scale.x || 1), hit: 0 };
+    S = rig.__fd = D0.tip ? { D, hi, tip, last: null, hit: 0, acc: 0 } : { D, hi, tip, pts: null, prev: null, L: 0, seg: 0, ...__fdBuild(D, m.scale.x || 1), hit: 0 };
   }
+  if (S.D.tip) { __fdTipSand(e, m, rig, dt, S); return; }
   const D = S.D, n = D.n;
   m.updateMatrixWorld(true);
   const bone = rig.boneMeshes[S.hi];

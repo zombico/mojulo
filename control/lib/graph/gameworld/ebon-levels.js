@@ -66,6 +66,9 @@ const GEN7 = (from, bones) => f({ from, era: 'gen-7', inside: f({ bones }) });
 // the stone's own tone, so its walls read as dressed masonry at a Praetor's scale and not a child's blocks
 // the BARROW'S WALL: the mound's own stone, wet: rubble laid in its earth, green-grey, its joints thin and soft
 const BARROW_WALL = f({ bond: 'rubble', stone: [112, 120, 104], mortar: [86, 92, 80], rows: 7, cols: 4, radius: 0.35, shadow: 0.25, mortarThick: 0.05, bevel: 0.14, vary: 26, grain: 12 });
+// the DEEP HALL'S PALETTE: a hold lit by its own fires, warm where the night's reference is cold: the rock a rust-brown,
+// its accent the iron's red
+const DEEP_PALETTE = f({ intent: 'a hold cut in black rock lit by its own fires', key: 'low', heat: 0.6, weight: 0.65, activity: -0.3, scheme: 'mono-accent', hues: f({ rock: 22, ground: 36, soil: 28, made: 24, sky: 18 }), lock: f({ accent: '#a8401c' }) });
 const KEEP_WALL = f({ mortar: [132, 132, 132], rows: 9, cols: 3, mortarThick: 0.04, shadow: 0.15, radius: 0.06, bevel: 0.08, accent: 0.1 });
 
 export const EBON_LEVELS = f({
@@ -75,8 +78,10 @@ export const EBON_LEVELS = f({
     // formula's second room, docs/praetor-arenas.md)
     rooms: { tomb: { h: 11 } }, tasks: [['mouth', 'duel'], ['passage', 'gallery'], ['hall', 'melee'], ['shrine', 'rest'], ['tomb', 'boss']] }),
   'deep-hall': f({ says: 'a dwarf hold cut in the rock: the gate, the hall of pillars, the bridge over the deep, a shrine, the throne',
-    words: ['dwarf', 'dwarves', 'dwarven', 'hold', 'mine', 'mines', 'deep', 'delving', 'forge', 'underhall'], use: 'deep-hall', cube: GEN7('gothic-night', 'deep-forge'), mood: 'ember',
-    rooms: {}, tasks: [['gate', 'duel'], ['hall', 'melee'], ['bridge', 'gallery'], ['shrine', 'rest'], ['throne', 'boss']] }),
+    words: ['dwarf', 'dwarves', 'dwarven', 'hold', 'mine', 'mines', 'deep', 'delving', 'forge', 'underhall'], use: 'deep-hall', cube: f({ ...GEN7('gothic-night', 'deep-forge'), palette: DEEP_PALETTE }), mood: 'ember',
+    // (the throne room made a fighting pit, Caillus's duel: about 32 metres square and 16 high, the colosseum of the
+    // hold; the arena formula's third room, docs/praetor-arenas.md)
+    rooms: { throne: { w: 32, d: 32, h: 16 } }, tasks: [['gate', 'duel'], ['hall', 'melee'], ['bridge', 'gallery'], ['shrine', 'rest'], ['throne', 'boss']] }),
   watchtower: f({ says: 'a ruined tower climbed a fight a floor: the base, the guard room, the shrine at the top of the stair, the lookout',
     words: ['watchtower', 'tower', 'spire', 'beacon', 'hill', 'ascent', 'summit'], use: 'tower', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'gloaming',
     // (every floor over the base, its floor the base's; the stair long enough to climb a fight's storey: action-levels.js's tower)
