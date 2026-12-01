@@ -709,7 +709,7 @@ export function buildRulesFrame(E) {
     e.lastHit = { by: L.by, to: tg.id, t: state.time };
   }
   E.registerEntityAction('frame-weapons', (e, input, dt, state, world, owns) => {
-    if (!(e.rule && e.rule.type === 'frame') || !e.rule.slots || owns.reaction || owns.drop || owns.cine || e.downed || e.gone) return;
+    if (!(e.rule && e.rule.type === 'frame') || !e.rule.slots || owns.reaction || owns.drop || e.downed || e.gone) return;
     // (reeling: its triggers are dead, but its guns' timers still run, a reload finished in the reel)
     if (e.stagger > 0) { for (const slot of ['armR', 'armL', 'backR', 'backL']) { const W = e.rule.slots[slot]; if (W && W.st) { W.st.cd = Math.max(0, W.st.cd - dt); if (W.st.rl > 0) { W.st.rl = Math.max(0, W.st.rl - dt); if (W.st.rl === 0) W.st.ammo = W.mag ?? 9999; } W.st.prev = false; } } return; }
     if (!state.projectiles) { state.projectiles = []; state.bursts = []; state.projSeq = 0; state.burstSeq = 0; }
