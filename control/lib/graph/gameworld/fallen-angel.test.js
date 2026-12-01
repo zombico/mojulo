@@ -7,7 +7,9 @@ import { runSteps, storyReport } from './runner.js';
 import { readGameworld } from './world.js';
 import { withScripts, scriptStage } from '../playscape/ui/scene-script.js';
 import { heroCombat } from './levels.js';
-import { BAR_CAST, LUCIEN, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
+import { targetRimOf } from './foes.js';
+import { MEADOWMARK_HERO } from './index.js';
+import { BAR_FOES, BAR_CAST, LUCIEN, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
 
 const { world: W0, laid } = pitchStart({ rail: { from: 'fallen-angel', locked: true } }, { title: 'Fallen Angel' });
 const W = { ...W0, id: 'fallen-angel' };
@@ -96,5 +98,16 @@ describe('Fallen Angel\'s hero in a fight', () => {
   it('runs and never clashes; a game of another feel, as it was', () => {
     expect(heroCombat(readGameworld(W))).toEqual({ run: true, clash: false });
     expect(heroCombat({ feel: 'ebon-spirits' })).toEqual({});
+  });
+});
+
+describe('Fallen Angel\'s foes', () => {
+  // (the patrons' true forms are monsters, each a beast grown by its oozes, never a person's body; and none is lit by a
+  // rim as the hero targets it, the target read off its health bar)
+  it('are beasts, not people, and carry no target rim; another game\'s foes keep theirs', () => {
+    const G = readGameworld(W);
+    for (const id of Object.keys(BAR_FOES)) { expect(G.foes[id].skin.species, id).toEqual(expect.any(String)); expect(G.foes[id].skin.people, id).toBeUndefined(); }
+    expect(targetRimOf(G)).toBeNull();
+    expect(targetRimOf(readGameworld(MEADOWMARK_HERO))).toEqual(expect.any(Array));
   });
 });

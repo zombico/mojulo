@@ -166,3 +166,10 @@
   clips do (`coat-poses.js` posedCoatPacked, `world-scene.js`): the retarget alone hung each side hinge on the thigh
   nearest it, so a jump tore the side panel away from its front and back. On Lucien, the coat's folded area over his
   clips falls from about 9.5% to 1.7%, and its stretched spikes from 7.6% to 1.3%.
+- **The bar's foes are monsters.** The patrons' true forms are beasts grown by their oozes, nothing like the people they
+  wore (`fallen-angel.js` BAR_FOES): the big man a burning ape (a gorilla, fire and dire), the patron behind him a shadow
+  leopard, the regulars burning hyenas. Each fits its class (brute, stalker, pursuer) and strikes with its body's own
+  blow.
+- **No target rim in a stylish game.** The foe the hero targets is no longer lit by a pulsing rim (`foes.js`
+  targetRimOf: none for a STYLISH feel); the target is read off its health bar, and the foes are lit as the room lights
+  them. Another game's target rim is as it was.

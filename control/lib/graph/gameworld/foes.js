@@ -77,6 +77,7 @@ import { statureOf } from '../egocube/cast.js';
 import { fieldOf } from './casting.js';
 import { settingOfGame } from './cast-setting.js';
 import { rowFoe } from './hero-rows.js';
+import { STYLISH } from './style-meter.js';
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'vanish', 'states', 'summons', 'pair', 'becomes'];
@@ -398,7 +399,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     // (its hp bar over it only while the hero targets it, clear of its body: the World page's foe bars)
     // (and a rim of light round it while it is the one targeted, in the world's accent: the page's target rim)
     // (its base STATES, born in: foes/states.js, carried by layer 0 and so by every mode it wears)
-    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', targetRim: C.rim, ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...(T.body || {}) },
+    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', ...(C.rim ? { targetRim: C.rim } : {}), ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...(T.body || {}) },
     transform: { pos: p.at, heading: p.heading },
     ...(more.dormant ? { dormant: true } : {}),
     // (one kept away until it is brought, and where it may be set down then: the law's police, levels.js policeCast)
@@ -509,8 +510,11 @@ export function withFoeHits(mechanics, { bar = false } = {}) {
 }
 
 /** The TARGET RIM's colour (the World page's rim of light round the foe the hero targets): the world's accent, its
- * juice's trail palette, rounded; a world with none, a warm white. */
+ * juice's trail palette, rounded; a world with none, a warm white. A stylish game's (STYLISH, style-meter.js) none: its
+ * foes are lit as the room lights them, the target read off its health bar alone. */
 export function targetRimOf(G) {
+  const f = G?.feel, pole = typeof f === 'string' ? f : f?.pole;
+  if (STYLISH.includes(pole)) return null;
   let c = null; try { c = resolveTrailColor('palette', trailContext(G)); } catch { c = null; }
   return Array.isArray(c) && c.length === 3 ? c.map((x) => Math.round(x * 1000) / 1000) : [1, 0.86, 0.6];
 }
