@@ -27,6 +27,7 @@
  * Pure.
  */
 import { gameBody } from './game-bodies.js';
+import { TOY_GEAR } from '../armor/toy.js';
 import { HEROBOT_HELM } from '../headgear/cards.js';
 import { ANIME_STYLES } from '../polygonizer/anime-styles.js';
 
@@ -88,6 +89,11 @@ export const HEROBOT_IDS = Object.freeze(Object.keys(HEROBOTS));
 /** GALAXY GEAR's colour (the toy suit's `gear` pieces, armor/toy.js): near-black, a night's blue in it, the stars the page
  * draws inside it (scene/channels/controllable/index.js CEL_GALAXY); in the palette only where the hero wears gear */
 export const GALAXY_GEAR_COLOUR = '#0b0e1f';
+/** GALAXY GEAR's parts: the boots, the buster and the chest the toy suit's (armor/toy.js TOY_GEAR), the HEAD the helm's: its
+ * shell, ear domes and gem setting in the Galaxy group under a CREST, a blade along its middle line from the brow over
+ * the crown, swept back (station-loft-adorn.js helm `crest`); its window's rims, its V and its gem as they were */
+export const GALAXY_GEAR = Object.freeze([...TOY_GEAR, 'head']);
+export const GALAXY_CREST = Object.freeze({ h: 0.055, w: 0.016, peak: 0.42, sweep: 0.55, group: 'Galaxy', edge: Object.freeze({ group: 'Cuff' }) });
 
 /** A herobot as the hero door makes it: the herobot body, the toy suit (its cannon where the hero has one), the hero
  * robot's helm with what grows from it, its colours, what it holds. `gear`: the Galaxy Gear pieces it wears (armor/toy.js
@@ -95,14 +101,19 @@ export const GALAXY_GEAR_COLOUR = '#0b0e1f';
 export function herobotSpec(id, { gear = null } = {}) {
   const H = HEROBOTS[id];
   if (!H) throw new Error(`herobots: no hero '${id}' (${HEROBOT_IDS.join(', ')})`);
-  const helm = { ...structuredClone(HEROBOT_HELM), signature: { ...structuredClone(HEROBOT_HELM.signature), ...structuredClone(H.helm ?? {}) } };
+  if (gear != null && !(Array.isArray(gear) && gear.every((g) => GALAXY_GEAR.includes(g)))) throw new Error(`herobots: gear is a list of ${GALAXY_GEAR.join(', ')}`);
+  const helm0 = { ...structuredClone(HEROBOT_HELM), signature: { ...structuredClone(HEROBOT_HELM.signature), ...structuredClone(H.helm ?? {}) } };
+  // (the HEAD's gear: the helm's shell, its ear domes and its gem's setting in the Galaxy group, the crest along its top)
+  const head = Array.isArray(gear) && gear.includes('head'), S0 = helm0.signature;
+  const helm = head ? { ...helm0, group: 'Galaxy', signature: { ...S0, group: 'Galaxy', ...(S0.ears ? { ears: { ...S0.ears, group: 'Galaxy' } } : {}),
+    ...(S0.gem?.setting ? { gem: { ...S0.gem, setting: { ...S0.gem.setting, group: 'Galaxy' } } } : {}), crest: structuredClone(GALAXY_CREST) } } : helm0;
   // (a cast's FACE on the hero's own body: the cast's body tune undone, ratio by ratio, so its stature and build stand)
   const pole = H.cast === 'female' ? 'female' : 'male';
   const keep0 = H.animeStyle && H.keepBody ? Object.fromEntries(Object.entries(ANIME_STYLES[H.animeStyle][pole]?.tune ?? {}).map(([k, v]) => [k, Math.round((1 / v) * 1e4) / 1e4])) : null;
   // (the hero's own body ratios over what keepBody keeps: a heroine's line, ratio by ratio)
   const keep = keep0 || H.tune ? Object.fromEntries([...new Set([...Object.keys(keep0 ?? {}), ...Object.keys(H.tune ?? {})])].map((k) => [k, Math.round((keep0?.[k] ?? 1) * (H.tune?.[k] ?? 1) * 1e4) / 1e4])) : null;
-  const worn = Array.isArray(gear) && gear.length ? [...gear] : null;
-  const language = { ...(H.language ?? {}), ...(H.cannon ? { cannon: H.cannon } : {}), ...(worn ? { gear: worn } : {}) };
+  const worn = Array.isArray(gear) && gear.length ? [...gear] : null, suit = worn ? worn.filter((g) => TOY_GEAR.includes(g)) : [];
+  const language = { ...(H.language ?? {}), ...(H.cannon ? { cannon: H.cannon } : {}), ...(suit.length ? { gear: suit } : {}) };
   return {
     ...gameBody('herobot', 'hero').spec, hair: 'none', ...(H.cast ? { cast: H.cast } : {}),
     ...(H.animeStyle ? { animeStyle: H.animeStyle } : {}), ...(H.face ? { face: { ...H.face } } : {}), ...(H.sculpt ? { sculpt: { ...H.sculpt } } : {}), ...(keep ? { tune: keep } : {}),

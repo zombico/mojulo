@@ -3,7 +3,7 @@
 // Zero Boy none but a saber in his right hand and a ponytail out of his helm, in his own colours; the same hero, the same
 // spec.
 import { describe, it, expect } from 'vitest';
-import { HEROBOTS, herobotSpec } from './herobots.js';
+import { HEROBOTS, herobotSpec, GALAXY_GEAR, GALAXY_CREST } from './herobots.js';
 import { ANIME_STYLES } from '../polygonizer/anime-styles.js';
 import { heroRecord } from '@/lib/mcp/tools/layered.js';
 
@@ -70,5 +70,24 @@ describe('Galaxy Gear on a herobot', () => {
     expect(worn.adorn.language.gear).toEqual(['boots']);
     expect(worn.palette.Galaxy).toMatch(/^#/);
     expect({ ...worn, palette: plain.palette, adorn: { ...worn.adorn, language: plain.adorn.language } }).toEqual(plain);
+  });
+});
+
+describe('the head\'s Galaxy Gear', () => {
+  const helm = (spec) => spec.adorn.with[0];
+  it('worn, the helm in the Galaxy group under its crest, its window\'s rims, V and gem as they were; not worn, as it was', () => {
+    const plain = herobotSpec('galaxy-boy'), worn = herobotSpec('galaxy-boy', { gear: ['head'] }), H0 = helm(plain), H1 = helm(worn);
+    expect(H0.signature.crest).toBeUndefined();
+    expect(H1.signature.crest).toEqual(GALAXY_CREST);
+    expect(H1.group).toBe('Galaxy'); expect(H1.signature.group).toBe('Galaxy'); expect(H1.signature.ears.group).toBe('Galaxy');
+    expect(H1.signature.window).toEqual(H0.signature.window);
+    expect(H1.signature.gem.group).toBe(H0.signature.gem.group);
+    // (the head is the helm's, not the suit's: the suit wears no gear for it)
+    expect(worn.adorn.language.gear).toBeUndefined();
+    expect(worn.palette.Galaxy).toMatch(/^#/);
+  });
+  it('the gear is a list of its parts; any other word is refused', () => {
+    expect(GALAXY_GEAR).toEqual(['boots', 'buster', 'chest', 'head']);
+    expect(() => herobotSpec('galaxy-boy', { gear: ['cape'] })).toThrow(/gear/);
   });
 });
