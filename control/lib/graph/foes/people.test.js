@@ -36,6 +36,11 @@ describe('a people\'s body', () => {
     expect(peopleRole(pick('a blade on the bold', (c) => c.attack.kind === 'strike' && c.mind.aggressiveness !== 'opportunist'))).toBe('frontline');
     expect(peopleRoll({ people: 'undead', facets: { build: 'brute' } }, GROUND, { seed: 3 }).facets).toMatchObject({ ancestry: 'undead', build: 'brute' });
     expect(peopleRoll({ people: 'human' }, GROUND).facets.ancestry).toBeUndefined();
+    // (a lineage's humanity asked over its band's roll: a kin held below the door is the beast on two legs; a person's
+    // is no word of its own, and a humanity is 0 … 1)
+    expect(peopleRoll({ people: 'lupine', facets: { humanity: 0.3 } }, GROUND, { seed: 3 }).facets).toMatchObject({ ancestry: 'lupine', humanity: 0.3 });
+    expect(() => readPeopleSkin({ people: 'human', facets: { humanity: 0.3 } })).toThrow(/a person is wholly human/);
+    expect(() => readPeopleSkin({ people: 'lupine', facets: { humanity: 2 } })).toThrow(/humanity is a number 0/);
     expect(peopleSeed(1, 'a')).not.toBe(peopleSeed(1, 'b'));
   });
   it('stands at its own height, grown by its rank; its body is no beast\'s', () => {

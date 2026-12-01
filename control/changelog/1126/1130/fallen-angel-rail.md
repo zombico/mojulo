@@ -166,10 +166,14 @@
   clips do (`coat-poses.js` posedCoatPacked, `world-scene.js`): the retarget alone hung each side hinge on the thigh
   nearest it, so a jump tore the side panel away from its front and back. On Lucien, the coat's folded area over his
   clips falls from about 9.5% to 1.7%, and its stretched spikes from 7.6% to 1.3%.
-- **The bar's foes are monsters.** The patrons' true forms are beasts grown by their oozes, nothing like the people they
-  wore (`fallen-angel.js` BAR_FOES): the big man a burning ape (a gorilla, fire and dire), the patron behind him a shadow
-  leopard, the regulars burning hyenas. Each fits its class (brute, stalker, pursuer) and strikes with its body's own
-  blow.
+- **The bar's foes are monsters on two legs.** The patrons' true forms are kin held below the door, nothing like the
+  people they wore (`fallen-angel.js` BAR_FOES): the big man a crimson dragon-kin, the patron behind him a black
+  insect-kin, the regulars black wolf-kin, each about a man's height (the big man a head over it), the bar being small.
+  A people skin may now pin a lineage's humanity (`foes/people.js` `facets.humanity`, the egocube's own word over its
+  band's roll): a kin asked below the door is always the beast on two legs, never a person with its ears.
+- **No counter in a stylish game.** A stylish game's foes never stuff the hero's swing with a charge (the opportunist's
+  `tackleGuard`, off in `foes.js` for a STYLISH feel): that counter's takedown swung the camera to a side view, which in
+  a room as small as the bar sat inside its walls and blanked the screen for its four and a half seconds.
 - **No target rim in a stylish game.** The foe the hero targets is no longer lit by a pulsing rim (`foes.js`
   targetRimOf: none for a STYLISH feel); the target is read off its health bar, and the foes are lit as the room lights
   them. Another game's target rim is as it was.

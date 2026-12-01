@@ -13,7 +13,7 @@
  *
  *   FALLEN_ANGEL_LOOK       the bar's look: its kit
  *   BAR_CAST                the people in the bar (characters.cast) and the bestiary each turns into (`becomes`)
- *   BAR_FOES                the bestiary the bar adds: monsters, each a beast grown by its oozes, each a foe class
+ *   BAR_FOES                the bestiary the bar adds: monsters on two legs (kin held below the door), each a foe class
  *   BAR_FIGHT               the brawl: its first wave the patrons the scene changed, two more through the back
  *   BAR_TEACH, DUEL_TEACH   what the brawl teaches as it is fought (the fists, the kick, the sword, the launcher, the
  *                           air), and the citadel's first fight after it (the pistols, the dodge, the lock on)
@@ -36,12 +36,14 @@ export const FALLEN_ANGEL_LOOK = f({ kit: 'dive-bar' });
 // its later waves come in by its doorways where the room has no ground for them, tasks.js)
 export const BAR_ROOM = f({ w: 13, d: 10, h: 4.2 });
 
-// the bestiary the bar adds: the patrons' true forms, monsters and nothing like the people they wore (a beast grown by
-// its oozes, mutagen/: the big man a burning ape, the patron behind him a shadow cat, the regulars burning hyenas)
+// the bestiary the bar adds: the patrons' true forms, monsters on two legs and nothing like the people they wore, each a
+// kin held below the door (foes/people.js `humanity`: the beast's body, never a person's with its ears) and about a
+// man's height, the bar being small (the big man a head over it): the big man a crimson dragon-kin, the patron behind
+// him a black insect-kin, the regulars black wolf-kin
 export const BAR_FOES = f({
-  hulk: f({ class: 'brute', rank: 'elite', skin: f({ species: 'gorilla', ooze: f(['fire', 'dire']) }) }),
-  stalker: f({ class: 'stalker', skin: f({ species: 'leopard', ooze: f(['shadow', 'dire']) }) }),
-  fiend: f({ class: 'pursuer', skin: f({ species: 'hyena', ooze: f(['fire', 'dire']) }) }),
+  hulk: f({ class: 'brute', rank: 'elite', skin: f({ people: 'draconic', facets: f({ humanity: 0.2 }), body: f({ coat: 'crimson' }) }) }),
+  stalker: f({ class: 'stalker', skin: f({ people: 'insectoid', facets: f({ humanity: 0.2 }), body: f({ coat: 'chitin' }) }) }),
+  fiend: f({ class: 'pursuer', skin: f({ people: 'lupine', facets: f({ humanity: 0.3 }), body: f({ coat: 'black' }) }) }),
 });
 
 // the people in the bar, by the box's name, and what each turns into (none: the bartender stays as they are)

@@ -385,7 +385,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     const fk = resolveFoe(specOf(B[eid])), id = `foe-${eid}`;
     figureFor(G, C, part, id, eid, B[eid], fk, { ref: more.modeRefs?.[eid] ?? null });
     const lo = fk.entity.rule.loadout ? { loadout: fk.entity.rule.loadout.map((slot) => ({ ...slot, figure: id })) } : {};
-    return { figure: id, hp: fk.toll.hp, rule: { ...fk.entity.rule, ...lo } };
+    return { figure: id, hp: fk.toll.hp, rule: unCountered(G, { ...fk.entity.rule, ...lo }) };
   }) : null;
   const last = chain ? B[chain[chain.length - 1]] : p.entry;
   // (a blade's slot names the body's own figure: the World page draws a body with a loadout as its slots' figures, one
@@ -394,7 +394,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   const T = tune ?? {}, weapon = T.weapon ?? f.entity.weapon;
   const e = {
     id: p.id, team: T.team ?? 'foes',
-    rule: { ...f.entity.rule, ...b.rule, ...loadout, ...(more.rule || {}), ...(T.rule || {}) },
+    rule: unCountered(G, { ...f.entity.rule, ...b.rule, ...loadout, ...(more.rule || {}), ...(T.rule || {}) }),
     ...(weapon ? { weapon: { ...weapon } } : {}),
     // (its hp bar over it only while the hero targets it, clear of its body: the World page's foe bars)
     // (and a rim of light round it while it is the one targeted, in the world's accent: the page's target rim)
@@ -509,12 +509,18 @@ export function withFoeHits(mechanics, { bar = false } = {}) {
   return [...mechanics.slice(0, -1), death, ...mechanics.slice(-1)];
 }
 
+/** A stylish game (its feel one of STYLISH, style-meter.js): offence first, the hero's blows answered by nothing but
+ * the foe's own. */
+const stylishOf = (G) => { const f = G?.feel, pole = typeof f === 'string' ? f : f?.pole; return STYLISH.includes(pole); };
+/** A foe's rule in a stylish game: its mind never stuffs the hero's swing with a charge (the opportunist's `tackleGuard`,
+ * worlds/controllable/mind.js: the counter whose takedown takes the camera); any other game's, as it is. */
+const unCountered = (G, r) => (r && r.mind && stylishOf(G) ? { ...r, mind: { ...r.mind, tune: { ...(r.mind.tune || {}), tackleGuard: false } } } : r);
+
 /** The TARGET RIM's colour (the World page's rim of light round the foe the hero targets): the world's accent, its
  * juice's trail palette, rounded; a world with none, a warm white. A stylish game's (STYLISH, style-meter.js) none: its
  * foes are lit as the room lights them, the target read off its health bar alone. */
 export function targetRimOf(G) {
-  const f = G?.feel, pole = typeof f === 'string' ? f : f?.pole;
-  if (STYLISH.includes(pole)) return null;
+  if (stylishOf(G)) return null;
   let c = null; try { c = resolveTrailColor('palette', trailContext(G)); } catch { c = null; }
   return Array.isArray(c) && c.length === 3 ? c.map((x) => Math.round(x * 1000) / 1000) : [1, 0.86, 0.6];
 }

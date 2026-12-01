@@ -39,8 +39,10 @@ import { readPack, readKinBody, WILD_SIZES, isKin } from './packs.js';
 
 export const PEOPLE = Object.freeze(['human', ...Object.keys(LINEAGES)]);
 const SKIN_KEYS = ['people', 'facets', 'dress', 'gear', 'pack', 'body', 'adorned'];
-// (the facets a skin may name: the egocube's own, its frame's build beside them)
-const FACET_KEYS = [...Object.keys(FACETS).filter((k) => k !== 'frame'), 'build', 'pole'];
+// (the facets a skin may name: the egocube's own, its frame's build beside them, and a lineage's humanity, 0 … 1, the
+// egocube's own word over its band's roll: a kin asked below the door (egocube/ancestry.js DOOR_H) is always the beast
+// on two legs, never a person with its ears)
+const FACET_KEYS = [...Object.keys(FACETS).filter((k) => k !== 'frame'), 'build', 'pole', 'humanity'];
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -52,6 +54,8 @@ export function readPeopleSkin(skin, at = 'foe: .skin') {
     if (!isObj(skin.facets)) throw new Error(`${at}.facets is the egocube's words { ${FACET_KEYS.join(', ')} }`);
     if (skin.facets.ancestry !== undefined) throw new Error(`${at}.facets: the people is its ancestry (say it as people)`);
     for (const k of Object.keys(skin.facets)) if (!FACET_KEYS.includes(k)) throw new Error(`${at}.facets.${k} is not an egocube facet (${FACET_KEYS.join(', ')})`);
+    if (skin.facets.humanity !== undefined && !(typeof skin.facets.humanity === 'number' && skin.facets.humanity >= 0 && skin.facets.humanity <= 1)) throw new Error(`${at}.facets.humanity is a number 0 … 1`);
+    if (skin.facets.humanity !== undefined && skin.people === 'human') throw new Error(`${at}.facets.humanity: a person is wholly human; a lineage's humanity is its own (people: one of the lineages)`);
   }
   // (a person dressed as a crew's (./dress.js): the dress says its build, its age and its clothes; only its pole is its own)
   if (skin.dress !== undefined) {

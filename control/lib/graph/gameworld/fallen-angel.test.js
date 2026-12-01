@@ -8,6 +8,8 @@ import { readGameworld } from './world.js';
 import { withScripts, scriptStage } from '../playscape/ui/scene-script.js';
 import { heroCombat } from './levels.js';
 import { targetRimOf } from './foes.js';
+import { resolveFoe } from '../foes/resolve.js';
+import { DOOR_H } from '../egocube/ancestry.js';
 import { MEADOWMARK_HERO } from './index.js';
 import { BAR_FOES, BAR_CAST, LUCIEN, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
 
@@ -102,12 +104,20 @@ describe('Fallen Angel\'s hero in a fight', () => {
 });
 
 describe('Fallen Angel\'s foes', () => {
-  // (the patrons' true forms are monsters, each a beast grown by its oozes, never a person's body; and none is lit by a
-  // rim as the hero targets it, the target read off its health bar)
-  it('are beasts, not people, and carry no target rim; another game\'s foes keep theirs', () => {
+  // (the patrons' true forms are monsters on two legs, each a kin held below the door, never a person's body; none is
+  // lit by a rim as the hero targets it, the target read off its health bar; and none stuffs his swing with a charge,
+  // the counter whose takedown took the camera)
+  it('are kin below the door, about a man\'s height, never counter his swing, and carry no target rim; another game\'s keep theirs', () => {
     const G = readGameworld(W);
-    for (const id of Object.keys(BAR_FOES)) { expect(G.foes[id].skin.species, id).toEqual(expect.any(String)); expect(G.foes[id].skin.people, id).toBeUndefined(); }
+    for (const id of Object.keys(BAR_FOES)) {
+      const r = resolveFoe(JSON.parse(JSON.stringify(G.foes[id])));
+      expect(G.foes[id].skin.facets.humanity, id).toBeLessThan(DOOR_H); expect(r.stature, id).toBeLessThan(2.3);
+    }
     expect(targetRimOf(G)).toBeNull();
+    const S = runSteps(W, { ref: 'fa' }), M = S.find((s) => s.key === 'level-devils-neon-0').order.manifest;
+    const foes = M.entities.filter((e) => e.team === 'foes' && e.rule?.mind);
+    expect(foes.length).toBeGreaterThan(0);
+    for (const e of foes) expect(e.rule.mind.tune?.tackleGuard, e.id).toBe(false);
     expect(targetRimOf(readGameworld(MEADOWMARK_HERO))).toEqual(expect.any(Array));
   });
 });
