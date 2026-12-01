@@ -4727,6 +4727,9 @@ const __beamUpY = new THREE.Vector3(0, 1, 0);   // the cylinder's own axis (+Y),
 const __beamDir = new THREE.Vector3();
 const __impUpZ = new THREE.Vector3(0, 0, 1);    // +Z → shot dir, for orienting the impact ring/star
 function __fxMat(c) { return new THREE.MeshBasicMaterial({ color: new THREE.Color(c), transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false }); }
+// (a hit's white core held to a seventh of its distance from the camera: a camera close on a blow saw a ball of white
+// light wider than the frame, the screen blooming blank for its beat)
+function __fxCap(o) { const d = camera.position.distanceTo(o.position); if (o.scale.x > d * 0.14) o.scale.setScalar(d * 0.14); }
 // richer HIT feedback (2026-08-13, operator "add more impact frames so we can see we're hitting"): a
 // landed rifle/vulcan shot pops a CLUSTER at the impact point — a bright core FLASH, an expanding shock
 // RING facing back up the shot, and a radial SPARK STAR in the plane perpendicular to the shot — so a
@@ -4740,7 +4743,7 @@ const __fxSprite = (tex, col) => { const s = new THREE.Sprite(new THREE.SpriteMa
 function __spawnImpactFx(b, col, sz, dir, at) {${busterOn ? `
   __blast(b, col, Math.max(0.2, sz * 0.25), 'impact', at); return;` : ''}
   const flash = __fxSprite(__fxSoftTex, 0xffffff); flash.position.set(b[0], b[1], b[2]); flash.scale.setScalar(sz * 0.42);
-  __fx.push({ obj: flash, born: at, ttl: 0.13, kind: 'impact', base: sz * 0.85 });
+  __fx.push({ obj: flash, born: at, ttl: 0.13, kind: 'impact', base: sz * 0.85, cap: true });
   const glow = __fxSprite(__fxSoftTex, col); glow.position.set(b[0], b[1], b[2]);
   __fx.push({ obj: glow, born: at, ttl: 0.22, kind: 'burst', base: sz * 0.7, dim: 0.6 });
   const ring = __fxSprite(__fxRingTex, col); ring.position.set(b[0], b[1], b[2]);
@@ -4750,7 +4753,7 @@ function __spawnImpactFx(b, col, sz, dir, at) {${busterOn ? `
   __blast(b, col, Math.max(0.2, sz * 0.25), 'impact', at); return;` : ''}
   const flash = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), __fxMat(0xffffff));
   flash.position.set(b[0], b[1], b[2]); flash.scale.setScalar(sz * 0.42); flash.raycast = function () {}; flash.visible = false; scene.add(flash);
-  __fx.push({ obj: flash, born: at, ttl: 0.13, kind: 'impact', base: sz * 0.85 });
+  __fx.push({ obj: flash, born: at, ttl: 0.13, kind: 'impact', base: sz * 0.85, cap: true });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.13, 6, 20), __fxMat(col));
   ring.position.set(b[0], b[1], b[2]);
   ring.quaternion.setFromUnitVectors(__impUpZ, __beamDir.set(-dir[0], -dir[1], -dir[2]));   // face back up the shot
@@ -5019,7 +5022,7 @@ function __updateFx() {
       ap.setXYZ(1, f.p0[0] + f.dir[0] * lead, f.p0[1] + f.dir[1] * lead, f.p0[2] + f.dir[2] * lead);
       ap.needsUpdate = true;
     }
-    else if (f.kind === 'impact') { f.obj.material.opacity = 1 - age; f.obj.scale.setScalar(f.base * (0.3 + age * 1.4)); }
+    else if (f.kind === 'impact') { f.obj.material.opacity = 1 - age; f.obj.scale.setScalar(f.base * (0.3 + age * 1.4)); if (f.cap) __fxCap(f.obj); }
     // a launcher's blast (__lookBlast): its dust running out along the ground to the reach, its scorch fading at the end
     else if (f.kind === 'ring') { f.obj.material.opacity = f.dim * (1 - age); f.obj.scale.setScalar(f.base * (0.15 + 0.85 * Math.sqrt(age))); }
     else if (f.kind === 'scorch') { f.obj.material.opacity = f.dim * (1 - Math.pow(age, 4)); }
@@ -5043,7 +5046,7 @@ function __updateFx() {
     // R14 burst: an expanding shell that carries its OWN base + dim (so it is not coupled to the
     // active hitscan weapon's __fxSz like the shot flash is). dim caps peak opacity — the wide
     // splash shell is translucent (a fireball), the small inner flash near-opaque.
-    else if (f.kind === 'burst') { f.obj.material.opacity = (f.dim != null ? f.dim : 1) * (1 - age); f.obj.scale.setScalar(f.base * (0.3 + age * 1.0)); }
+    else if (f.kind === 'burst') { f.obj.material.opacity = (f.dim != null ? f.dim : 1) * (1 - age); f.obj.scale.setScalar(f.base * (0.3 + age * 1.0)); if (f.cap) __fxCap(f.obj); }
     // suit-death fragment shower: each point flies out along its own velocity and arcs down under
     // gravity, resting on the ground (z=0), fading out (quicker at the end).
     else if (f.kind === 'debris') {
@@ -5685,7 +5688,7 @@ function __updateClashes() {
     const sz = c.fxScale != null ? c.fxScale : 3;
     const flash = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), __fxMat(0xffffff));
     flash.position.set(c.pos[0], c.pos[1], c.pos[2]); flash.raycast = function () {}; scene.add(flash);
-    __fx.push({ obj: flash, born: __world.time, ttl: 0.12, kind: 'burst', base: sz * 0.55, dim: 1 });
+    __fx.push({ obj: flash, born: __world.time, ttl: 0.12, kind: 'burst', base: sz * 0.55, dim: 1, cap: true });
     const rnd = __clashRng(0x5eed ^ Math.imul(c.seq + 1, 2654435761));
     const baseA = c.dir ? Math.atan2(c.dir[1], c.dir[0]) : rnd() * 6.283;
     // 2026-07-28 impact pump: a denser default shower (26), and the record may pin its own

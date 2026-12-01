@@ -191,3 +191,6 @@
   dissolves as the halo comes and returns as it goes (`world-scene.js` HALO_MARKS: 3 worn, 4 the outer layer; the page's
   `__haloMat`). The marks are now packed each as its own byte, where every mark had packed as 255 and the hair was told
   from the skin by its colour alone.
+- **A hit's flash never fills the frame.** A blow's white core (a melee contact's burst, a shot's impact) is held to a
+  seventh of its distance from the camera (`__fxCap`, the controllable channel): a camera close on a blow saw a ball of
+  white light wider than the frame, and the screen bloomed blank for its beat.
