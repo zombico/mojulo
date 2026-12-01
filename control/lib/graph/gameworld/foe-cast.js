@@ -43,7 +43,7 @@ import { FOE_STATES } from '../foes/states.js';
 import { MOTIVATIONS, AGGRESSIVENESS, RANKS, SWITCHES, SIGHTS, GAZES, COVER, SITUATIONS } from '../mind/vocab.js';
 import { JUICE_FLAVORS, JUICE_REGISTERS } from '../scene/juice-style.js';
 import { ARMORY_ARMS } from '../equipment/armory.js';
-import { arsenalOfGame, bossPhases, foeHealth, STRINGS_BY_RANK } from './arsenal.js';
+import { arsenalOfGame, foeHealth, STRINGS_BY_RANK } from './arsenal.js';
 
 const FPS = 60;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -230,10 +230,10 @@ export function foeCastOf(world) {
   const levelsOf = (id) => G.ids.filter((lv) => G.levels[lv].foes !== undefined && readLevelFoes(G.levels[lv].foes, G.foes, `levels.${lv}`).from.includes(id));
   const made = world.made ?? {};
   // THE KIT'S SCALE (gameworld/arsenal.js): a world that writes an arsenal numbers its foes by its kit on every level
-  // (armLevel), so the book says them so: the strings each rank takes and the health that is, and a boss's phases as
-  // they are written for a hero that plays strings. A world with no arsenal is said in the foe shelf's own frame.
+  // (armLevel), so the book says them so: the strings each rank takes and the health that is. A world with no arsenal is
+  // said in the foe shelf's own frame.
   const kit = arsenalOfGame(world)?.arsenal ?? null;
-  const kitOf = (f) => (kit ? { strings: STRINGS_BY_RANK[f.rank] ?? STRINGS_BY_RANK.minion, hp: foeHealth(f.rank, kit), ...(bossPhases(f.mind.mind) ? { phases: bossPhases(f.mind.mind).map((p) => ({ below: p.below, aggressiveness: p.aggressiveness })) } : {}) } : null);
+  const kitOf = (f) => (kit ? { strings: STRINGS_BY_RANK[f.rank] ?? STRINGS_BY_RANK.minion, hp: foeHealth(f.rank, kit) } : null);
   // the fielded first, in the bestiary's order; then the rest of the bestiary (kept, never stood)
   const order = [...fielded, ...Object.keys(B).filter((id) => !fielded.includes(id))];
   const foes = order.map((id) => {

@@ -7,8 +7,6 @@
  * BUILDER CONTRACT (compose.js): import-free inside the function; core helpers destructured from
  * E at build time (core is builder #1). Field ownership: these rules write e.transform, e.vel,
  * e.gaitPhase, e.locomotion, e.moving; follow additionally e.lookAt/e.flipMix; mover e._mt.
- * (follow's cinematic branch reads world.cinematic — stamped by the tackle set piece in all.js;
- * it moves out with the S4 pack, the read here is just a nullable world field.)
  */
 
 export function buildRulesBasic(E) {
@@ -85,26 +83,6 @@ export function buildRulesBasic(E) {
   // byte-identical to before — the offset just rotates in the heading-vertical plane about the target.
   function follow(e, input, dt, world) {
     const r = e.rule;
-    // CINEMATIC (tackle-cinematic.plan.md): while a shove-down set piece runs, frame the PAIR from the
-    // side (ease in on the same lerp); clearing world.cinematic eases the chase back.
-    const cine = world.cinematic;
-    if (cine) {
-      const A = world.byId[cine.a], B = world.byId[cine.b];
-      if (A && B) {
-        const pa = A.transform.pos, pb = B.transform.pos;
-        const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2, mz = (pa[2] + pb[2]) / 2;
-        let ux = pb[0] - pa[0], uy = pb[1] - pa[1]; const ul = Math.hypot(ux, uy) || 1e-6; ux /= ul; uy /= ul;
-        const sx = -uy * cine.side, sy = ux * cine.side;   // the chosen perpendicular (side)
-        // FRAME THE FULL BODIES: pulled back + raised (was 16 / 7, too close — heads clipped) and the
-        // look point lifted to BODY CENTER (was mz+1.5, near the feet) so the whole head-to-toe shove
-        // reads. Tunable per camera (cineDist / cineHeight / cineLookH) for a tighter or wider set piece.
-        const cd = r.cineDist ?? 42, chh = r.cineHeight ?? 15;
-        const want = [mx + sx * cd, my + sy * cd, mz + chh];
-        e.transform.pos = add(e.transform.pos, scl(sub(want, e.transform.pos), smooth(r.lerp ?? 8, dt)));
-        e.lookAt = [mx, my, mz + (r.cineLookH ?? 12)];
-        return;
-      }
-    }
     const tgt = world.byId[r.target];
     if (!tgt) return;
     // TARGET LOCK tracking (lock.js, opt-in `lockTrack: true | { mix, dist, rate }`): while the

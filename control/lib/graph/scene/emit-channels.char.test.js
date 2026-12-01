@@ -1,3 +1,8 @@
+// Re-pinned 2026-12-01 (no counter tackle, no clash): every fixture that embeds the controllable runtime. Two swings
+// that meet land as hits (combat-melee.js: no blade lock), a tackle into a swinging body is the plain body-check (no
+// topple, no boost refund, no shove-down cinematic or its follow-camera branch, rules-basic.js), and a mind neither
+// charges a raw swing nor rolls back off a clash (mind.js). Checked: only those eighteen fixtures moved; every other pin
+// held.
 // Re-pinned 2026-11-30 (a briefing's music): the briefing fixture, whose page asks the level's music for its piece as
 // its table comes up and gives it back at the launch (briefing-page.js __bfMusic). Checked: only it moved.
 // Re-pinned 2026-11-30 (a title's words kept whole): the fixtures that carry the mana-ui kernel (brawl, briefing, holo,
