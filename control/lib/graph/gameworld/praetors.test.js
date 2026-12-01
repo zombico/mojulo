@@ -77,6 +77,8 @@ describe('a Praetor\'s look', () => {
     const C = tasksCast(G, 'lv', st, { refs: { [id]: `gw-foes-${id}` } }), e = C.entities.find((x) => x.rule?.boss?.praetor === id);
     expect(C.figures[e.body.figure]).toMatchObject({ heroRef: `gw-foes-${id}` });
     expect(e.body.scale).toBe(P.tier);
+    // (standing, in its own stance where its row says one: its figure's clip for its idle)
+    expect(C.figures[e.body.figure].moves).toEqual(P.stance ? { idle: 'stance' } : undefined);
   });
 });
 
@@ -162,6 +164,37 @@ describe('a Praetor\'s hands', () => {
   it('a thin arm keeps the cast\'s own hand, its words untouched', () => {
     const thin = by[0];
     expect(handsOf(PRAETORS[thin].figure)).toBe(1);
-    expect(praetorFigure(thin)).toEqual(JSON.parse(JSON.stringify(PRAETORS[thin].figure)));
+    const { clips: _c, ...words } = praetorFigure(thin);
+    expect(words).toEqual(JSON.parse(JSON.stringify(PRAETORS[thin].figure)));
+  });
+});
+
+import { praetorClips, weaponHand } from './praetors.js';
+import { ATTACK_POSES, mirrorPose } from '../boss/looks.js';
+import { validateHeroClips } from '../polygonizer/hero-gesture.js';
+describe('a Praetor\'s wind-ups, blows and stance', () => {
+  // (one with a stance and its own poses, one on the shelf's, and the shelf's turned for a left hand)
+  const own = PRAETOR_IDS.find((id) => PRAETORS[id].stance && PRAETORS[id].poses), shelf = PRAETOR_IDS.find((id) => !PRAETORS[id].poses && Object.values(PRAETORS[id].moves).some((m) => ATTACK_POSES[m.pattern]));
+  it('each move\'s pattern wound up and struck, its door\'s words, on its figure', () => {
+    for (const id of [own, shelf]) {
+      const C = praetorClips(id), pats = Object.values(PRAETORS[id].moves).map((m) => m.pattern);
+      expect(validateHeroClips(C)).toEqual([]);
+      for (const p of pats) if (ATTACK_POSES[p] || PRAETORS[id].poses?.[p]) { expect(C[`wind_${p}`]).toHaveLength(2); expect(C[`strike_${p}`][0]).toEqual(C[`wind_${p}`][1]); }
+      expect(praetorFigure(id).clips).toEqual(C);
+    }
+  });
+  it('its own poses over the shelf\'s, wound up from its stance, and the stance its own clip', () => {
+    const P = PRAETORS[own], C = praetorClips(own), p = Object.keys(P.poses)[0];
+    expect(C[`wind_${p}`]).toEqual([JSON.parse(JSON.stringify(P.stance[0])), JSON.parse(JSON.stringify(P.poses[p].wound))]);
+    expect(C.stance).toEqual(JSON.parse(JSON.stringify(P.stance)));
+  });
+  it('a left hand does the shelf\'s blow on its own side', () => {
+    const W = ATTACK_POSES.cleave.wound, M = mirrorPose(W);
+    expect(M.armL).toEqual({ ...W.armR, x: -W.armR.x });
+    expect(M.elbowL).toBe(W.elbowR);
+    expect(M.spine.twist[0]).toBe(W.spine.twist[0] === 'right' ? 'left' : 'right');
+    expect(mirrorPose(M)).toEqual(W);
+    expect(weaponHand({ gear: { left: {} } })).toBe('left');
+    expect(weaponHand({ gear: { right: {}, left: {} } })).toBe('right');
   });
 });

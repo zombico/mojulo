@@ -31,13 +31,17 @@
  *   WING_BEATS              { <pattern>: { wound, struck, reads } }   what a WINGED body's wings do through it, in degrees
  *                           on their channels (outfit-plan.js `wings`: `wingR`, `wingL`, 0 their rest swept back, − raised
  *                           high and forward, + beaten down and back); WING_FLAP the beat's raised and beaten angles
- *   windClips(patterns, { wings? })
+ *   windClips(patterns, { wings?, hand?, own?, rest? })
  *                           → { wind_<p>: [rest, wound], strike_<p>: [wound, struck] } for a figure's door spec (`clips`):
+ *                           the shelf's poses turned to the weapon's `hand` ('left' mirrors them: mirrorPose), a body's
+ *                           `own` poses ({ <p>: { wound, struck } }, as it holds its weapon) over them, wound up from
+ *                           `rest` (its stance) where it says one;
  *                           two-key clips the page plays over their first half (boss-view's wind-up: rest to wound
  *                           through the tell, held; wound to struck through the blow). With `wings` (its channels'
  *                           names) the wind-up FLAPS: rest, then the wound body as the wings beat up, down, up, down and
  *                           settle at the pattern's wound, six keys on the bake's twelve samples, and the strike beats
  *                           them to its struck
+ *   mirrorPose(pose)        → the pose done on the body's other side (a left-handed body's)
  *   flapWind(patterns)      → { <p>: { wind: [clip, 0, 5/6], strike: [clip, 0, 0.5] } } the stretch of those clips the
  *                           page plays (a boss's `rule.boss.wind`)
  *   ATTACK_TELLS, ATTACK_HITS  the kinds
@@ -122,6 +126,20 @@ export const ATTACK_POSES = Object.freeze({
   lunge: Object.freeze({ wound: { crouch: 0.45, spine: { lean: ['forward', 0.5] }, armR: A(0.3, -0.7, -0.64), elbowR: 25, armL: A(-0.3, -0.7, -0.64), elbowL: 25, kneeL: 85, kneeR: 85, head: { pitch: -10 } },
     struck: { crouch: 0.18, spine: { lean: ['forward', 0.65] }, armR: A(0.08, 0.99, 0.05), elbowR: 0, armL: A(-0.4, -0.5, -0.75), elbowL: 20, kneeL: 55, kneeR: 15, head: { pitch: -18 } },
     reads: 'sunk low and leaning in, then sprung out flat along the lane' }),
+  // (the Praetors' patterns: a sweep at chest height, a chain wheeled round the head, a lowered shoulder)
+  // (the weapon drawn back low behind its hip, the body turned after it; then swept across at chest height)
+  scythe: Object.freeze({ wound: { crouch: 0.2, spine: { twist: ['right', 0.55], lean: ['forward', 0.1] }, armR: A(0.55, -0.65, -0.52), elbowR: 15, armL: A(-0.4, 0.88, 0.25), elbowL: 35, kneeL: 25, kneeR: 40, head: { pitch: -4 } },
+    struck: { crouch: 0.24, spine: { twist: ['left', 0.55], lean: ['forward', 0.2] }, armR: A(-0.4, 0.9, 0.17), elbowR: 5, armL: A(-0.5, -0.45, -0.74), elbowL: 25, kneeL: 40, kneeR: 25, head: { pitch: 4 } },
+    reads: 'its weapon drawn back low behind its hip, then swept across at chest height' }),
+  // (the weapon raised high to its side, the chain let run out over its head; then flung round flat, the body turned
+  // after it)
+  ring: Object.freeze({ wound: { crouch: 0.18, spine: { arch: 0.08, twist: ['left', 0.25] }, armR: A(0.5, 0.1, 0.86), elbowR: 20, armL: A(-0.55, 0.45, -0.7), elbowL: 30, kneeL: 35, kneeR: 35, head: { pitch: -12 } },
+    struck: { crouch: 0.3, spine: { twist: ['left', 0.6], lean: ['forward', 0.15] }, armR: A(-0.3, 0.93, 0.2), elbowR: 0, armL: A(-0.7, -0.5, -0.5), elbowL: 20, kneeL: 50, kneeR: 40, head: { pitch: 0 } },
+    reads: 'its weapon raised high and wheeled over its head, then flung round flat' }),
+  // (sunk and turned, the off shoulder lowered ahead and the weapon trailing; then driven in behind that shoulder)
+  charge: Object.freeze({ wound: { crouch: 0.35, spine: { lean: ['forward', 0.45], twist: ['right', 0.35] }, armL: A(-0.2, 0.3, -0.93), elbowL: 70, armR: A(0.4, -0.6, -0.69), elbowR: 20, kneeL: 55, kneeR: 70, head: { pitch: -18 } },
+    struck: { crouch: 0.25, spine: { lean: ['forward', 0.65], twist: ['right', 0.4] }, armL: A(-0.25, 0.5, -0.83), elbowL: 80, armR: A(0.35, -0.75, -0.56), elbowR: 15, kneeL: 80, kneeR: 35, head: { pitch: -24 } },
+    reads: 'sunk with its shoulder lowered ahead and its weapon trailing, then driven in behind the shoulder' }),
 });
 
 // THE WINGS' (degrees on their channels: − raised high and forward, + beaten down and back)
@@ -139,19 +157,43 @@ export const WING_BEATS = Object.freeze({
   coil: Object.freeze({ wound: 30, struck: 35, reads: 'folded close as it draws in, held close through the sweep' }),
   venom: Object.freeze({ wound: -30, struck: 20, reads: 'raised as it rears, then dropped as it spits' }),
   boulder: Object.freeze({ wound: -25, struck: 45, reads: 'raised with the boulder, then beaten down with the throw' }),
+  scythe: Object.freeze({ wound: -20, struck: 30, reads: 'opened behind the drawn weapon, then swept back with it' }),
+  ring: Object.freeze({ wound: -35, struck: 20, reads: 'raised as the weapon wheels, then swept back as it is flung round' }),
+  charge: Object.freeze({ wound: 30, struck: 45, reads: 'folded back along it as it lowers its shoulder, flattened as it drives in' }),
 });
 
 /** The wind-up and strike clips of each pattern given that has a pose; a winged body's wings beating through them (see
  * the header). */
-export function windClips(patterns, { wings = null } = {}) {
-  const out = {}, W = (v) => (wings ? Object.fromEntries(wings.map((c) => [c, v])) : {});
+export function windClips(patterns, { wings = null, hand = 'right', own = null, rest = null } = {}) {
+  const out = {}, W = (v) => (wings ? Object.fromEntries(wings.map((c) => [c, v])) : {}), R = rest ?? POSE_REST;
   for (const p of new Set(patterns)) {
-    const P = ATTACK_POSES[p];
-    if (!P) continue;
+    // (a body's own poses for the pattern, as it holds its weapon; else the shelf's, turned to the weapon's hand)
+    const P0 = own?.[p] ?? ATTACK_POSES[p];
+    if (!P0) continue;
+    const P = own?.[p] || hand !== 'left' ? P0 : { wound: mirrorPose(P0.wound), struck: mirrorPose(P0.struck) };
     const B = WING_BEATS[p] ?? { wound: 0, struck: 0 }, wound = () => structuredClone(P.wound);
-    out[`wind_${p}`] = wings ? [structuredClone(POSE_REST), { ...wound(), ...W(WING_FLAP.up) }, { ...wound(), ...W(WING_FLAP.down) }, { ...wound(), ...W(WING_FLAP.up) }, { ...wound(), ...W(WING_FLAP.down) }, { ...wound(), ...W(B.wound) }]
-      : [structuredClone(POSE_REST), wound()];
+    out[`wind_${p}`] = wings ? [structuredClone(R), { ...wound(), ...W(WING_FLAP.up) }, { ...wound(), ...W(WING_FLAP.down) }, { ...wound(), ...W(WING_FLAP.up) }, { ...wound(), ...W(WING_FLAP.down) }, { ...wound(), ...W(B.wound) }]
+      : [structuredClone(R), wound()];
     out[`strike_${p}`] = [{ ...wound(), ...W(B.wound) }, { ...structuredClone(P.struck), ...W(B.struck) }];
+  }
+  return out;
+}
+// (the words that come in a left and a right, and the sides a spine word names)
+const PAIRS = [['armL', 'armR'], ['elbowL', 'elbowR'], ['kneeL', 'kneeR'], ['shL', 'shR'], ['hipL', 'hipR'], ['legL', 'legR'], ['heelL', 'heelR'], ['wristL', 'wristR'], ['fingersL', 'fingersR']];
+const SWAP = Object.fromEntries(PAIRS.flatMap(([l, r]) => [[l, r], [r, l]])), SIDE = { left: 'right', right: 'left' };
+const flipTurn = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, (k === 'x' || k === 'yaw' || k === 'roll') && typeof x === 'number' ? -x : x])) : v);
+/** A pose turned to the body's other side, as a left-handed body does what the shelf's right-handed one does: each left
+ * word the right's and the right's the left, every direction's x and every swivel's yaw and roll turned over, a spine
+ * word's side the other, the support foot the other, the pelvis's and shoulders' tilt and the neck's and head's turn
+ * the other way. */
+export function mirrorPose(pose) {
+  const out = {};
+  for (const [k, v] of Object.entries(pose)) {
+    const to = SWAP[k] ?? k;
+    if (k === 'spine') out.spine = Object.fromEntries(Object.entries(v).map(([w, x]) => [w, Array.isArray(x) ? [SIDE[x[0]] ?? x[0], x[1]] : x]));
+    else if (k === 'support') out.support = v === 'L' ? 'R' : v === 'R' ? 'L' : v;
+    else if (k === 'pelvis' || k === 'shoulders') out[k] = typeof v === 'number' ? -v : v;
+    else out[to] = flipTurn(structuredClone(v));
   }
   return out;
 }

@@ -183,5 +183,14 @@
   their blows still landing through the floor.
 - Fixed: live fire in a room drawn as form (the gen-7 rooms) left its walls black: the fire's light and the room's shader
   each declared a variable of the same name, and the room's shader no longer compiled.
+- Svothrir winds up and strikes with his flail: the chain hauled up over his hood and brought down (Gravefall), the flail
+  drawn back behind his left hip and swept across at chest height (Iron Crescent), raised and wheeled then flung round
+  (Chain Wheel), his spiked shoulder lowered and driven in (Rampage). Between his moves he stands in his own guard,
+  stooped over a wide stance with the flail hung at his knee. A Praetor's row may say its `stance` (a clip's keys, its
+  idle in the duel) and its own `poses` per pattern ({ wound, struck }); every Praetor now winds up and strikes on its
+  moves' patterns, its own poses or the shelf's, turned to the hand its weapon is in.
+- The boss shelf poses three more patterns for a person's body: `scythe` (a sweep at chest height), `ring` (a weapon
+  wheeled over the head and flung round) and `charge` (a shoulder lowered and driven in), and `mirrorPose` turns any pose
+  to the body's other side for a left-handed boss. A castle boss's clips are unchanged.
 - Every exported game page carries the new runtime code, so their recipes change, but the new rules are opt-in: a game
   without the knight's feel or kit plays exactly as before.
