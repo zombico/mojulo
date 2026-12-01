@@ -42,3 +42,18 @@
   a far land greyed into a blue air at the land's value is land.
 - A cube that names neither word draws as it did.
 
+**The light's turn: each colour's shade its own, turned away from the sun.**
+
+- A cube's `light.turn` (`true`, or `{ shade?, lit?, hold? }`) builds its outside's land ramps turned by the light
+  (`era/look-facets.js` `rampFrom`'s `turn`). A colour's dark stops turn away from the key's hue (a green toward
+  blue-green, a warm earth toward red) and keep their colour. Its light stops turn toward the key (a green toward
+  yellow-green, an earth toward gold) and stay bright rather than pale. Absent, every dark end leans to the one
+  `colour.shade` hue, as it did.
+- The defaults (shade 45°, lit 60°, hold 0.9) were measured on the toy hill through the frame law. Its greens turn +15°
+  to +27° from lit to shade, where the reference frames turn theirs +16° to +31°. A gen-7 page lights its land as
+  material and does not read these ramps.
+- The frame law's `shade-leans` (the darkest tenth's hue) is gone: it read what a frame is made of (the references' darks
+  are their earth), not how it is shaded. `shade-turns` reads it instead. In each material family the frame holds
+  (greens, warm earths), it measures the turn from the family's lit to its shade, away from the sun's yellow, with its
+  colour held.
+

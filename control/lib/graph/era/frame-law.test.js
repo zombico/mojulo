@@ -110,6 +110,16 @@ describe('frame law: the laws', () => {
     expect(lawOf(r, 'sky-share').ok).toBe(false);
   });
 
+  it('reads a shade turned away from the sun as the look\'s, and a shade that only darkens as not', () => {
+    // the frame's greens: lit a yellow-green, shade a blue-green (turned) or the same green darker (only darkened)
+    const two = (lit, shade) => frame((x, y) => (y < H / 2 ? lit : shade));
+    const turned = frameLaw(frameReadings(two('#9bd05a', '#2f8a5a')), { shot: 'close' });
+    expect(lawOf(turned, 'shade-turns').ok).toBe(true);
+    const flat = frameLaw(frameReadings(two('#7cc860', '#3f7a30')), { shot: 'close' });
+    expect(lawOf(flat, 'shade-turns').ok).toBe(false);
+    expect(lawOf(flat, 'shade-turns').says).toMatch(/blue-green/);
+  });
+
   it('teaches the looks and the shots', () => {
     const R = frameReadings(frame(() => '#808080'));
     expect(() => frameLaw(R, { look: 'nope' })).toThrow(/stylised-day/);

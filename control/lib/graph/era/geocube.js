@@ -20,7 +20,10 @@
  *             the light its shade keeps from its lamps, era/stage.js; low, black shade and lamp-lit pools, its figures lit
  *             by its lamps where they stand), and its outside's `air` (true or { radius?, colour?, sun?, kind?, height?,
  *             glow?, blur? }, era/cube-air.js: the air clear inside the play's radius and greying the land past it, at
- *             the land's own value, warmer toward the sun; drawn on its page in either era, a recipe's own `air` over it)
+ *             the land's own value, warmer toward the sun; drawn on its page in either era, a recipe's own `air` over it),
+ *             and its `turn` (true or { shade?, lit?, hold? }: each colour of its outside's land turned by the light, its
+ *             shade away from the sun's hue and its colour held, its lit toward the sun, era/look-facets.js rampFrom;
+ *             absent, every dark end leans to the one `colour.shade` hue)
  *   colour    key colours, each a ramp (look-facets.js rampFrom): stone, floor, trim, accent, grass, foliage, water,
  *             and optionally sand; `shade` is the hue every ramp's dark end leans to (degrees, blue by default)
  *   palette   the color theorist's spec (color-theorist/solve.js) the colours are SOLVED from: with a seed, the colours,
@@ -581,7 +584,16 @@ export function readGeocube(spec) {
   if (eraError(c.era)) no(eraError(c.era));
   try { readTarget(c.target); } catch (e) { no(e.message); }
   // light
-  only(c.light, ['reference', 'moon', 'outsideFog', 'shadows', 'sky', 'sun', 'rim', 'skyShare', 'night', 'shade', 'heavens', 'interior', 'air'], 'light');
+  only(c.light, ['reference', 'moon', 'outsideFog', 'shadows', 'sky', 'sun', 'rim', 'skyShare', 'night', 'shade', 'heavens', 'interior', 'air', 'turn'], 'light');
+  // (the light's turn: each colour's shade turned away from the key's hue, its lit toward it, era/look-facets.js rampFrom)
+  if (c.light.turn !== undefined && c.light.turn !== false && c.light.turn !== true) {
+    if (!isObj(c.light.turn)) no('light.turn is true, false, or { shade?, lit?, hold? }: each colour\'s shade turned away from the sun\'s hue, its lit toward it');
+    only(c.light.turn, ['shade', 'lit', 'hold'], 'light.turn');
+    const T = c.light.turn;
+    if (T.shade !== undefined && !(T.shade >= 0 && T.shade <= 90)) no('light.turn.shade is how far the darkest stop turns from the key\'s hue, 0 to 90 degrees');
+    if (T.lit !== undefined && !(T.lit >= 0 && T.lit <= 90)) no('light.turn.lit is how far the lightest stop turns toward the key\'s hue, 0 to 90 degrees (never past it)');
+    if (T.hold !== undefined && !(T.hold >= 0.5 && T.hold <= 1)) no('light.turn.hold is how much of its colour the darkest stop keeps, 0.5 to 1');
+  }
   // (the cube's own air, era/cube-air.js: drawn on its outside's page in either era)
   if (c.light.air !== undefined) { try { readCubeAir(c.light.air); } catch (e) { no(e.message); } }
   if (c.light.interior !== undefined) { try { readInterior(c.light.interior); } catch (e) { no(e.message); } }
@@ -797,6 +809,20 @@ function solveInto(c, P, ref) {
 const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hexOf = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const shadeHue = (cube) => cube.colour.shade ?? 222;
+// the cube's ramps' options: the dark ends leaning to its shade hue, or, where its light says `turn`, each colour TURNED
+// by the light (era/look-facets.js rampFrom: its shade away from the key's hue, its lit toward it; era/frame-law.js)
+// (measured on the toy hill through the frame law: its greens turn +15° to +27° from lit to shade under these, where the
+// reference frames turn theirs +16° to +31°)
+const TURN = Object.freeze({ shade: 45, lit: 60, hold: 0.9 });
+const hslHue = (hex) => { const [r, g, b] = rgbOf(hex).map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+function rampOptions(cube) {
+  const shadow = shadeHue(cube), T = cube.light.turn;
+  if (T === undefined || T === false) return { shadow };
+  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)];
+  const key = cube.light.sun?.color ?? ref.light.key?.color ?? cube.light.moon?.color ?? '#ffffff';
+  return { shadow, turn: { key: Math.round(hslHue(key) * 10) / 10, ...TURN, ...(T === true ? {} : T) } };
+}
 /** Each key colour as a ramp of `n` stops, dark to light, every dark end leaning to the cube's shade hue. */
 export function geocubeRamps(cube, n = 5) {
   const shadow = shadeHue(cube);
@@ -1067,8 +1093,8 @@ export function expandGeocube(cube, ask, hint) {
 function lowerOutside(cube0, terrain, hour, clouds) {
   const cube = onTerrain(cube0, terrain);
   const base = cube.outside.base, card = ISEKAI_STYLES[base], sw = SWATCHES[base], land0 = sw.land;
-  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)], shadow = shadeHue(cube);
-  const fit = (hex, name) => resample(rampFrom(rgbOf(hex), 7, { shadow }), land0[name].length);
+  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)], shadow = shadeHue(cube), ramp = rampOptions(cube);
+  const fit = (hex, name) => resample(rampFrom(rgbOf(hex), 7, ramp), land0[name].length);
   // at an hour, its light (geocube-hours.js), under clouds (matte-paint/sky.js) at the reference's own hour if it
   // names none; absent both, the cube's own, as it always was
   // (the cube's OWN light, at its reference: what an hour's light is measured against, era/isekai.js hourShift)
@@ -1079,7 +1105,7 @@ function lowerOutside(cube0, terrain, hour, clouds) {
   const S = cube.light.sky, dome = S ? { zenith: rgbOf(S.zenith), horizon: rgbOf(S.horizon) } : ref.air.dome, sky = [dome.zenith, dome.zenith.map((v, k) => (v + dome.horizon[k]) / 2), dome.horizon].map((c) => c.map(Math.round));
   const land = { ...land0, rock: fit(cube.colour.stone, 'rock'), soil: fit(cube.colour.floor, 'soil'), grass: fit(cube.colour.grass, 'grass'),
     foliage: fit(cube.colour.foliage, 'foliage'), far: resample(sky.slice(1).concat([dome.horizon]), land0.far.length), sky: resample(sky, land0.sky.length),
-    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, { shadow }), land0.soil.length) } : {}),
+    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, rampOptions(cube)), land0.soil.length) } : {}),
     // (the painted clouds short of the clip, where the cube's sky says how light: era/cube-sky.js)
     ...(cube.light.sky?.clouds !== undefined && land0.cloud ? { cloud: cloudsUnder(land0.cloud, cube.light.sky.clouds) } : {}) };
   const key = ref.light.key ? { color: ref.light.key.color, elevation: ref.light.key.elevation, azimuth: ref.light.key.azimuth ?? 225 } : { color: cube.light.moon.color, elevation: cube.light.moon.elevation, azimuth: cube.light.moon.azimuth };
@@ -1100,7 +1126,7 @@ function outsideAt(cube, hour, clouds, { base, card, sw, land0, fit, shadow, own
   const sky = [dome.zenith, dome.zenith.map((v, k) => (v + dome.horizon[k]) / 2), dome.horizon].map((c) => c.map(Math.round));
   const land = { ...land0, rock: fit(cube.colour.stone, 'rock'), soil: fit(cube.colour.floor, 'soil'), grass: fit(cube.colour.grass, 'grass'),
     foliage: fit(cube.colour.foliage, 'foliage'), far: resample(sky.slice(1).concat([dome.horizon]), land0.far.length), sky: resample(sky, land0.sky.length),
-    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, { shadow }), land0.soil.length) } : {}),
+    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, rampOptions(cube)), land0.soil.length) } : {}),
     // (the painted clouds short of the clip, where the cube's sky says how light: era/cube-sky.js)
     ...(cube.light.sky?.clouds !== undefined && land0.cloud ? { cloud: cloudsUnder(land0.cloud, cube.light.sky.clouds) } : {}) };
   // the hour's light and air under the clouds (geocube-hours.js hourAir)

@@ -9,7 +9,9 @@
  *
  *   value    the black point (L at the 0.5th percentile), the median, the top (the 99.5th): a high-key look lifts the
  *            first, holds the second in a band and reaches near white with a few hot things without clipping
- *   colour   the mean chroma; the darkest tenth's hue and chroma (the shade: a colour, never a grey)
+ *   colour   the mean chroma; the darkest tenth's hue and chroma (the shade: a colour, never a grey); and in each material
+ *            family (FRAME_LAW.families: the greens, the warm earths), its lit and its shade and the TURN between them: a
+ *            stylised day turns a colour away from the sun's yellow as it falls into shade, and keeps its chroma
  *   sky      its share of the frame, and its colour at the frame's top where the sky fills it. A pixel is sky by colour
  *            (FRAME_LAW.sky: blue and light, or a little darker and well coloured; or a cloud, FRAME_LAW.cloud: near white with almost no colour), not by depth: the page hands out no depth here. A far range painted
  *            in the sky's own blue reads as sky, which is how the eye reads it too
@@ -42,6 +44,14 @@ export const FRAME_LAW = Object.freeze({
   ground: 0.5, far: 0.15, near: 0.25, lowest: 0.8,
   // the sky's colour at the top is read over the top tenth, where at least `topSky` of it is sky
   top: 0.1, topSky: 0.25,
+  // the material families a shade is read in (OKLab hue, the least chroma to belong) and the share of a family's own
+  // pixels read as its lit and its shade (its lightest and its darkest); `away` is the turn a family's shade takes from
+  // the sun's yellow: greens toward blue-green (+), warm earths toward red (−)
+  families: Object.freeze({
+    green: Object.freeze({ hue: Object.freeze([95, 170]), away: 1 }),
+    warm: Object.freeze({ hue: Object.freeze([20, 80]), away: -1 }),
+  }),
+  family: Object.freeze({ minC: 0.04, ends: 0.15 }),
   // detail is read at this width (a frame narrower is read at its own)
   detailWidth: 640,
   // the value histogram's bins (percentiles are read off it)
@@ -64,10 +74,12 @@ export const FRAME_SHOTS = Object.freeze({
  */
 export const FRAME_LOOKS = Object.freeze({
   'stylised-day': Object.freeze({
-    reads: 'a high-key stylised day: lifted, coloured darks; the far held at the land\'s value and greyed by air; a light cyan sky; detail where the play is',
+    reads: 'a high-key stylised day: lifted, coloured darks, each colour turned away from the sun in its shade; the far held at the land\'s value and greyed by air; a light cyan sky; detail where the play is',
     value: Object.freeze({ floor: 0.35, median: Object.freeze([0.66, 0.82]), top: Object.freeze([0.95, 0.99]) }),
     chroma: Object.freeze([0.045, 0.12]),
-    shade: Object.freeze({ minC: 0.025, hue: Object.freeze([320, 60]) }),
+    // (the shade's turn: the frames' greens turn +17° to +31° from lit to shade and their warm earths −24° to −40°, each
+    // family's chroma held at 0.7 of its lit or over; a family read only where it is `share` of the frame or more)
+    shade: Object.freeze({ minC: 0.025, turn: 15, hold: 0.65, share: 0.05 }),
     sky: Object.freeze({
       top: Object.freeze({ L: Object.freeze([0.76, 0.86]), hue: Object.freeze([212, 242]) }),
       share: Object.freeze({ chase: Object.freeze([0, 0.35]), vista: Object.freeze([0.3, 0.55]), low: Object.freeze([0, 0.45]) }),
@@ -118,11 +130,30 @@ export function frameReadings({ width, height, data, channels = 4 }) {
   let tL = 0, tA = 0, tB = 0, tN = 0;
   for (let i = 0; i < topRows * width; i++) if (sky[i]) { tL += L[i]; tA += A[i]; tB += Bv[i]; tN++; }
   const top = tN >= FRAME_LAW.topSky * topRows * width ? { L: r3(tL / tN), C: r3(Math.hypot(tA / tN, tB / tN)), hue: Math.round(hueOf(tA, tB)) } : null;
+  // each material family's lit and shade: its lightest and its darkest share of its own pixels, and the turn between
+  const families = {};
+  for (const [name, F] of Object.entries(FRAME_LAW.families)) {
+    const hb = new Uint32Array(B); let k = 0;
+    for (let i = 0; i < n; i++) { const C = Math.hypot(A[i], Bv[i]); if (C >= FRAME_LAW.family.minC && inHue(hueOf(A[i], Bv[i]), F.hue)) { hb[Math.max(0, Math.min(B - 1, Math.floor(L[i] * B)))]++; k++; } }
+    if (!k) continue;
+    // (the ends by their bins' edges: the shade every pixel up to the top of its bin, the lit from the bottom of its own)
+    const bin = (p) => { const want = p * k; let acc = 0; for (let j = 0; j < B; j++) { acc += hb[j]; if (acc >= want) return j; } return B - 1; };
+    const lo = (bin(FRAME_LAW.family.ends) + 1) / B, hi = bin(1 - FRAME_LAW.family.ends) / B, end = () => ({ a: 0, b: 0, c: 0, l: 0, n: 0 }), D = end(), Li = end();
+    for (let i = 0; i < n; i++) {
+      const C = Math.hypot(A[i], Bv[i]);
+      if (C < FRAME_LAW.family.minC || !inHue(hueOf(A[i], Bv[i]), F.hue)) continue;
+      const e = L[i] <= lo ? D : L[i] >= hi ? Li : null;
+      if (e) { e.a += A[i]; e.b += Bv[i]; e.c += C; e.l += L[i]; e.n++; }
+    }
+    if (!D.n || !Li.n) continue;
+    const read = (e) => ({ L: r3(e.l / e.n), C: r3(e.c / e.n), hue: Math.round(hueOf(e.a, e.b)) }), lit = read(Li), shade = read(D);
+    families[name] = { share: r3(k / n), lit, shade, turn: ((shade.hue - lit.hue + 540) % 360) - 180, hold: r3(shade.C / Math.max(1e-3, lit.C)) };
+  }
   return {
     size: [width, height],
     value: { floor: r3(pct(0.005)), median: r3(pct(0.5)), top: r3(pct(0.995)) },
     chroma: r3(sumC / n),
-    shade: { hue: Math.round(hueOf(dA, dB)), C: r3(dC / Math.max(1, dN)) },
+    shade: { hue: Math.round(hueOf(dA, dB)), C: r3(dC / Math.max(1, dN)), families },
     sky: { share: r3(skyN / n), top },
     depth: depthOf(L, A, Bv, sky, width, height),
     detail: detailOf(L, width, height),
@@ -198,8 +229,16 @@ export function frameLaw(readings, { look = 'stylised-day', shot = 'chase' } = {
   law('chroma', inBand(R.chroma, K.chroma), R.chroma, K.chroma.join('–'), `the frame's mean colour: ${bandSays(R.chroma, K.chroma)}`);
   law('shade-is-colour', R.shade.C >= K.shade.minC, R.shade.C, `≥ ${K.shade.minC}`,
     R.shade.C >= K.shade.minC ? 'the darkest tenth carries colour' : `the darkest tenth is near grey (C ${R.shade.C})`);
-  law('shade-leans', inHue(R.shade.hue, K.shade.hue), R.shade.hue, `hue ${K.shade.hue.join('–')}`,
-    inHue(R.shade.hue, K.shade.hue) ? 'the shade leans warm or red-violet' : `the shade's hue is ${R.shade.hue}: the look leans it toward red-violet or warm (${K.shade.hue.join('–')})`);
+  // (each material family seen enough: its shade turned away from the sun's yellow, its colour held)
+  for (const [name, Fm] of Object.entries(R.shade.families || {})) {
+    if (Fm.share < K.shade.share) continue;
+    const away = FRAME_LAW.families[name].away, turned = Fm.turn * away, ok = turned >= K.shade.turn && Fm.hold >= K.shade.hold;
+    const dir = away > 0 ? 'toward blue-green' : 'toward red';
+    law('shade-turns', ok, { family: name, turn: Fm.turn, hold: Fm.hold }, `${name}: ${away > 0 ? '+' : '−'}${K.shade.turn}° or more, chroma held ${K.shade.hold}`,
+      ok ? `the ${name}s turn ${Fm.turn > 0 ? '+' : ''}${Fm.turn}° ${dir} in shade, their colour held`
+        : turned < K.shade.turn ? `the ${name}s turn ${Fm.turn > 0 ? '+' : ''}${Fm.turn}° from lit to shade: the look turns a ${name} ${dir} by ${K.shade.turn}° or more`
+          : `the ${name}s lose their colour in shade (×${Fm.hold}): the look holds it at ×${K.shade.hold} or more`);
+  }
   const share = K.sky.share[shot];
   if (share) law('sky-share', inBand(R.sky.share, share), R.sky.share, share.join('–'), `the sky's share of a ${shot} frame: ${bandSays(R.sky.share, share)}`);
   if (R.sky.top && shot !== 'close') {
