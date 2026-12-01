@@ -39,13 +39,18 @@ export const FALLEN_ANGEL_LOOK = f({ kit: 'dive-bar' });
 export const BAR_ROOM = f({ w: 13, d: 10, h: 4.2 });
 
 // the bestiary the bar adds: the patrons' true forms, monsters on two legs and nothing like the people they wore, each a
-// kin held below the door (foes/people.js `humanity`: the beast's body, never a person's with its ears) and about a
+// kin held below the door (foes/people.js `humanity`: the beast's body, never a person's with its ears; below the clothed
+// line too, egocube/plan.js CLOTHED_H: bare, monsters and not folk) and about a
 // man's height, the bar being small (the big man a head over it): the big man a crimson dragon-kin, the patron behind
 // him a black insect-kin, the regulars black wolf-kin; each lumbering on its own hulking walk (foes/people.js FOE_WALKS)
 export const BAR_FOES = f({
   hulk: f({ class: 'brute', rank: 'elite', skin: f({ people: 'draconic', facets: f({ humanity: 0.2 }), body: f({ coat: 'crimson' }), walk: 'hulking' }) }),
   stalker: f({ class: 'stalker', skin: f({ people: 'insectoid', facets: f({ humanity: 0.2 }), body: f({ coat: 'chitin' }), walk: 'hulking' }) }),
-  fiend: f({ class: 'pursuer', skin: f({ people: 'lupine', facets: f({ humanity: 0.3 }), body: f({ coat: 'black' }), walk: 'hulking' }) }),
+  fiend: f({ class: 'pursuer', skin: f({ people: 'lupine', facets: f({ humanity: 0.2 }), body: f({ coat: 'black' }), walk: 'hulking' }) }),
+  // (and the bartender: a man behind his bar who turns on the hero with the rest, and struck down, becomes what he is,
+  // a great bear-kin: the entry he `becomes` when defeated, foes.js modes)
+  barkeep: f({ class: 'guard', skin: f({ people: 'human' }), becomes: 'butcher' }),
+  butcher: f({ class: 'brute', rank: 'elite', skin: f({ people: 'ursine', facets: f({ humanity: 0.2 }), body: f({ coat: 'brown' }), walk: 'hulking' }) }),
 });
 
 // the people in the bar, by the box's name, and what each turns into (none: the bartender stays as they are)
@@ -104,7 +109,7 @@ export const LUCIEN = f(JSON.parse(JSON.stringify({
 
 // the brawl in the taproom: its first wave the four patrons changed (woken where the scene left them), its second two
 // more through the back once they are down
-export const BAR_FIGHT = f({ kind: 'melee', waves: f([f({ hulk: 1, stalker: 1, fiend: 2 }), f({ fiend: 2 }), f({ fiend: 2 })]) });
+export const BAR_FIGHT = f({ kind: 'melee', waves: f([f({ hulk: 1, stalker: 1, fiend: 2, barkeep: 1 }), f({ fiend: 2 }), f({ fiend: 2 })]) });
 // THE LESSONS (combat-lessons.js): what the brawl teaches as it is fought, from the fists Lucien kicked with (the scene's
 // strike took them up) to the sword he draws; and what the citadel's first duel teaches after it, one skeleton to learn
 // the pistols, the dodge and the lock on
@@ -244,9 +249,12 @@ export function fallenAngelCampaign(starter, world = {}) {
     levels: { 'devils-neon': barLevel(), ...S.levels },
     links: [{ from: 'devils-neon', to: cid }],
     start: 'devils-neon',
+    // (a stylish game's rooms come apart as it is fought in: their furniture breaks under a blow, a body thrown into it, a
+    // shot, playscape/destruct/breakability.js `cover`)
+    mechanics: { ...(S.mechanics ?? {}), destruction: 'cover' },
   };
   const O = BAR_OPENING ? withBarOpening(W) : W;
   // (every key the creator wrote wins: their story, their levels, their links)
-  for (const k of ['story', 'levels', 'links', 'start']) if (world[k] !== undefined) O[k] = clone(world[k]);
+  for (const k of ['story', 'levels', 'links', 'start', 'mechanics']) if (world[k] !== undefined) O[k] = clone(world[k]);
   return { world: O };
 }

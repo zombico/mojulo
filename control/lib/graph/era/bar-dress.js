@@ -106,16 +106,23 @@ function stool(out, x, y, D) {
   lathed(out, [x, y], S.h - 0.08, [[0.001, 0], [S.r, 0], [S.r + 0.01, 0.05], [S.r * 0.9, 0.1], [0.001, 0.11]], 14, seat);
 }
 
-/** A round table at (x, y) on a pedestal, with chairs round it facing in. */
-function roundTable(out, x, y, D, wood, dark) {
-  const T = D.table;
+/** A round table at (x, y) on a pedestal, with chairs round it facing in: the table's faces its own thing (`id`), each
+ *  chair's its own (`<id>-chair-<k>`), so each breaks on its own (playscape/destruct/breakability.js). → the chairs: [{ id,
+ *  at }] */
+function roundTable(out, x, y, D, wood, dark, id) {
+  const T = D.table, own = (n0, node) => { for (let q = n0; q < out.length; q++) out[q].node = node; };
+  const t0 = out.length;
   lathed(out, [x, y], 0, [[0.001, 0.04], [0.28, 0.04], [0.28, 0]], 12, dark);
   box(out, [x - 0.04, y - 0.04, 0.04], [x + 0.04, y + 0.04, T.h - 0.04], dark, 1, ['-z', '+z']);
   lathed(out, [x, y], T.h - 0.04, [[T.r, 0], [T.r, 0.04], [0.001, 0.04]], 20, wood);
+  own(t0, id);
+  const chairs = [];
   for (let k = 0; k < T.chairs; k++) {
-    const a = (2 * Math.PI * (k + 0.25)) / T.chairs, cx = x + Math.cos(a) * T.chairOff, cy = y + Math.sin(a) * T.chairOff;
+    const a = (2 * Math.PI * (k + 0.25)) / T.chairs, cx = x + Math.cos(a) * T.chairOff, cy = y + Math.sin(a) * T.chairOff, c0 = out.length, cid = `${id}-chair-${k + 1}`;
     chair(out, cx, cy, a + Math.PI, wood, dark);
+    own(c0, cid); chairs.push({ id: cid, at: [cx, cy] });
   }
+  return chairs;
 }
 /** A chair at (x, y) facing `yaw` (radians: the way a sitter looks): four legs, a seat, a back of three slats. */
 function chair(out, x, y, yaw, wood, dark) {
@@ -264,8 +271,8 @@ function sconces(out, r, D, h) {
 
 export function barDress(plan, geom) {
   const D = plan.kit.dress, faces = [], lights = [], pools = [], anchors = [];
-  // (what is SOLID, stageColliders: the counter, the back-bar, each booth, each table; the stools and chairs are walked round)
-  const solid = (id, kind, room, min, max) => anchors.push({ id, kind, room, at: P([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, 0]), solid: true, box: { min: P(min), max: P(max) } });
+  // (what is SOLID, stageColliders: the counter, the back-bar, each booth, each table and the chairs round it; the stools are walked round)
+  const solid = (id, kind, room, min, max, form) => anchors.push({ id, kind, room, ...(form ? { form } : {}), at: P([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, 0]), solid: true, box: { min: P(min), max: P(max) } });
   const wood = tex('bar:top', 1.2, [1, 1, 1], 'stage:wood'), dark = plain([0.12, 0.07, 0.05], 'stage:wood'), front = tex('bar:wainscot', 1.05, [1, 1, 1], 'stage:wood');
   const leather = tex('bar:leather', 0.6, [1, 1, 1], 'stage:leather'), brass = plain(hexRgb(D.counter.brass), 'stage:brass');
   const rooms = plan.rooms, entry = plan._program && plan._program.entry, area = (r) => (r.x1 - r.x0) * (r.y1 - r.y0);
@@ -362,8 +369,10 @@ export function barDress(plan, geom) {
     // (where its share falls on a way in, the nearest place along the room's depth that is clear; none, no table)
     const x = r.x0 + w * fx, y = [0, -0.15, 0.15, -0.3, 0.3].map((dy) => r.y0 + d * (fy + dy)).find((v) => ok(x, v));
     if (y === undefined) continue;
-    roundTable(faces, x, y, D, wood, dark);
-    solid(`table-${++k}`, 'prop', r.id, [x - D.table.r, y - D.table.r, 0], [x + D.table.r, y + D.table.r, D.table.h]);
+    // (each table a thing that breaks, and each chair round it: a game whose destruction takes `cover` breaks them)
+    const tid = `table-${++k}`, chairs = roundTable(faces, x, y, D, wood, dark, tid);
+    solid(tid, 'prop', r.id, [x - D.table.r, y - D.table.r, 0], [x + D.table.r, y + D.table.r, D.table.h], 'table');
+    for (const c of chairs) solid(c.id, 'prop', r.id, [c.at[0] - 0.22, c.at[1] - 0.22, 0], [c.at[0] + 0.22, c.at[1] + 0.22, 0.92], 'chair');
     lights.push(pendant(faces, x, y, h, D, D.table.h, pools));
   }
   // (the light FALLS toward the door: each lamp in the bar room dimmed by how near the front wall it hangs, to `fall.front`

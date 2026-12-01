@@ -210,3 +210,12 @@
   door's walk dials with the undead's among them: hunched and low on bent knees, slow and heavy, the trunk lurching over
   each bearing foot, the shoulders wrenched round, the head lolling, one heavy leg dragged), minted into it and played in
   place of the shared library's walk. The bar's monsters lumber on it.
+- **The bar's furniture breaks.** Each of the dive bar's tables and each chair round it is a thing of its own
+  (`era/bar-dress.js`: its faces by its id, an anchor of its class, `table` or `chair`, solid), so a game whose
+  destruction takes `cover` breaks them one by one (`breakability.js`: `table` among the cover, two blows). A building
+  level now carries its game's destruction degree (`levels.js` buildingLevelOrder), as an open level does; Fallen Angel
+  asks for `cover`.
+- **The bartender turns too, and the monsters are bare.** The brawl's first wave takes the bartender, a man until he is
+  struck down, when he becomes a great bear-kin (`barkeep` → `butcher`, the bestiary's `becomes`). The wolf-kin are held
+  below the clothed line with the rest (humanity 0.2, egocube/plan.js CLOTHED_H): every monster bare, none in a folk's
+  shirt.

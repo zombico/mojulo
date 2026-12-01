@@ -9,7 +9,7 @@ import { withScripts, scriptStage } from '../playscape/ui/scene-script.js';
 import { heroCombat } from './levels.js';
 import { targetRimOf } from './foes.js';
 import { resolveFoe } from '../foes/resolve.js';
-import { DOOR_H } from '../egocube/ancestry.js';
+import { CLOTHED_H } from '../egocube/plan.js';
 import { MEADOWMARK_HERO } from './index.js';
 import { BAR_FOES, BAR_OPENING, withBarOpening, BAR_CAST, LUCIEN, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
 
@@ -50,7 +50,8 @@ describe('Fallen Angel\'s campaign', () => {
   });
 
   it('each changing patron becomes one of the brawl\'s first wave', () => {
-    const first = Object.entries(BAR_FIGHT.waves[0]).flatMap(([eid, n]) => Array.from({ length: n }, (_, k) => barFoeId(eid, k + 1)));
+    // (the bartender the brawl's own, a man who changes as he is struck down, never a patron the scene changes)
+    const first = Object.entries(BAR_FIGHT.waves[0]).filter(([eid]) => eid !== 'barkeep').flatMap(([eid, n]) => Array.from({ length: n }, (_, k) => barFoeId(eid, k + 1)));
     expect(Object.values(BAR_FORMS).sort()).toEqual(first.sort());
     const into = JSON.stringify(barStory()).match(/"into":"[^"]+"/g).map((s) => s.slice(8, -1));
     expect(into.sort()).toEqual(first.sort());
@@ -120,14 +121,18 @@ describe('Fallen Angel\'s foes', () => {
   // the counter whose takedown took the camera)
   it('are kin below the door, about a man\'s height, never counter his swing, and carry no target rim; another game\'s keep theirs', () => {
     const G = readGameworld(W);
-    for (const id of Object.keys(BAR_FOES)) {
-      const r = resolveFoe(JSON.parse(JSON.stringify(G.foes[id])));
-      expect(G.foes[id].skin.facets.humanity, id).toBeLessThan(DOOR_H); expect(r.stature, id).toBeLessThan(2.3);
+    for (const id of Object.keys(BAR_FOES).filter((x) => x !== 'barkeep')) {
+      const { becomes: _b, ...e } = JSON.parse(JSON.stringify(G.foes[id])), r = resolveFoe(e);
+      // (below the door, and below the clothed line: bare, a monster's body and no folk's clothes)
+      expect(G.foes[id].skin.facets.humanity, id).toBeLessThan(CLOTHED_H); expect(r.stature, id).toBeLessThan(2.3);
     }
     expect(targetRimOf(G)).toBeNull();
     const S = runSteps(W, { ref: 'fa' }), M = S.find((s) => s.key === 'level-devils-neon-0').order.manifest;
     // (each lumbers on its own hulking walk: minted into it, played over the library's)
-    for (const id of Object.keys(BAR_FOES)) {
+    // (the bartender a man until struck down; what he becomes, a bear-kin, the brawl's own)
+    expect(G.foes.barkeep).toMatchObject({ skin: { people: 'human' }, becomes: 'butcher' });
+    expect(G.foes.butcher.skin.people).toBe('ursine');
+    for (const id of Object.keys(BAR_FOES).filter((x) => x !== 'barkeep')) {
       expect(G.foes[id].skin.walk, id).toBe('hulking');
       expect(S.find((s) => s.key === `foes-${id}`).order.spec.motion.walk.lurch, id).toBeGreaterThan(0);
       expect(M.figures[`foe-${id}`].clips, id).toMatchObject({ walk: 'walk', forward: 'walk' });

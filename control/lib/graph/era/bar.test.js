@@ -4,6 +4,7 @@ import { withProgram } from './programs.js';
 import { barDress, DEVIL_STROKES } from './bar-dress.js';
 import { barTexture, BAR_KEYS } from './bar-tiles.js';
 import { DIVE_BAR } from './style/dive-bar.js';
+import { breakablesOf } from '../playscape/destruct/breakability.js';
 
 // the dive bar (kit `dive-bar`): machine checks for the style card's principles, on a tavern's rooms (its taproom the
 // bar room, a dive's size), its back wall carrying the doorway to the kitchen behind the bar
@@ -82,13 +83,25 @@ describe('the dive bar', () => {
   it('the room is laid round its middle, where its fights are fought: stools, booths and tables solid at its edges', () => {
     const mid = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], keep = D.table.clear * Math.min(r.x1 - r.x0, r.y1 - r.y0);
     const solids = dress.anchors.filter((a) => a.solid);
-    expect(solids.filter((a) => a.id.startsWith('table-')).length).toBeGreaterThan(1);
+    expect(solids.filter((a) => /^table-\d+$/.test(a.id)).length).toBeGreaterThan(1);
     expect(solids.filter((a) => a.id.startsWith('booth-')).length).toBe(D.booth.n);
-    for (const a of solids.filter((x) => /^(table|booth)-/.test(x.id))) expect(Math.hypot(a.at[0] - mid[0], a.at[1] - mid[1]), a.id).toBeGreaterThan(keep);
+    for (const a of solids.filter((x) => /^(table|booth)-\d+$/.test(x.id))) expect(Math.hypot(a.at[0] - mid[0], a.at[1] - mid[1]), a.id).toBeGreaterThan(keep);
     // (a booth never in front of the street door: the bar's own, drawn at the front wall's middle, its pane lit)
     const mx = (r.x0 + r.x1) / 2;
     for (const a of solids.filter((x) => x.id.startsWith('booth-'))) expect(a.box.max[0] <= mx - D.street.w / 2 || a.box.min[0] >= mx + D.street.w / 2).toBe(true);
     expect(scene.faces.some((f) => f.group === 'stage:glass' && Math.abs(centroid(f)[0] - mx) < 0.1)).toBe(true);
+  });
+
+  it('each table and each chair round it is a thing of its own, so a game whose destruction takes cover breaks them one by one', () => {
+    const tables = dress.anchors.filter((a) => /^table-\d+$/.test(a.id)), chairs = dress.anchors.filter((a) => /^table-\d+-chair-\d+$/.test(a.id));
+    expect(tables.every((a) => a.form === 'table' && a.solid)).toBe(true);
+    expect(chairs.length).toBe(tables.length * D.table.chairs);
+    expect(chairs.every((a) => a.form === 'chair' && a.solid)).toBe(true);
+    // (each its own faces, by its id: the page hides what broke and swaps in its pieces)
+    for (const a of [...tables, ...chairs]) expect(scene.faces.some((f) => f.node === a.id), a.id).toBe(true);
+    const B = breakablesOf({ anchors: dress.anchors, faces: scene.faces, colliders: tables.concat(chairs).map((a) => ({ of: a.id, min: a.box.min, max: a.box.max })) }, 'cover');
+    expect(B.things.map((t) => t.id).sort()).toEqual([...tables, ...chairs].map((a) => a.id).sort());
+    expect(breakablesOf({ anchors: dress.anchors, faces: scene.faces, colliders: [] }, 'objects').breakables).toEqual([]);   // (objects: crates and pots, never the furniture)
   });
 
   it(P[4], () => {
@@ -96,7 +109,7 @@ describe('the dive bar', () => {
     // dartboard on the side wall)
     const stools = new Set(scene.faces.filter((f) => f.group === 'stage:leather' && centroid(f)[2] > 0.6 && centroid(f)[2] < 0.9).map((f) => centroid(f)[0].toFixed(0)));
     expect(stools.size).toBeLessThanOrEqual(8);
-    expect(dress.anchors.filter((a) => a.id.startsWith('table-')).length).toBeLessThanOrEqual(2);
+    expect(dress.anchors.filter((a) => /^table-\d+$/.test(a.id)).length).toBeLessThanOrEqual(2);
     expect(anchor('jukebox')).toMatchObject({ solid: true });
     expect(anchor('jukebox').box.min[1] - r.y0).toBeLessThan(0.3);
     expect(scene.faces.some((f) => f.group === 'stage:dartboard')).toBe(true);

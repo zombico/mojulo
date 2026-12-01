@@ -2926,5 +2926,8 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   // (a fight that teaches, tasks.js `teach`: its lessons on the guide, one at a time, each kept up until the hero does it
   // (strict), the first from the fight under way; drawn on the level's mana HUD where it has one)
   if (X?.lessons?.length) manifest = { ...manifest, guide: { steps: [], lessons: X.lessons, strict: true, done: '', ...(manifest.manaHud && !manifest.events?.grammar ? { mana: true } : {}) } };
+  // (the game's destruction degree, its systems': what of the building breaks, its furniture under `cover`, as an open
+  // level's; none said, none)
+  if (mechanics?.destruction && mechanics.destruction !== 'none' && manifest.destruction === undefined) manifest = { ...manifest, destruction: mechanics.destruction };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends };
 }
