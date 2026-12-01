@@ -24,3 +24,12 @@
 - `mint_building` and `update_sketch` answer with a building's anchors when it is a level or carries a play block, and
   a cue naming one it has not is refused where it is written, listing the anchors it has.
 - A building without a play block is built exactly as before; a stage's cues lower exactly as before.
+- A game that is a walk through a place (a quiet walk through a home, its things opened as they are found) is routed
+  to its door: `forward_context`'s house row names it, and `design_game`'s rail step, when no rail fits the ask's
+  words, says to make it at a door of its own (the building as a level, a play block on its pieces, `create_game`)
+  rather than naming the nearest action rail. The rails card lists it under "not on a rail".
+- A designed game's first call may carry its intake and its rail in the `world` it writes, with no patch after it: the
+  producer and rails cards now say so, and show `rail.departs` with an example. `departs` written as a list is refused
+  saying it is keyed by tuning, with an example; an intake item's `answers` may name one goalpost alone.
+- A main quest beat planned (`built: false`) on a level the world now holds is said by a new law, `planned-ready`,
+  until its `built: false` is dropped: the beat is never made on its own.

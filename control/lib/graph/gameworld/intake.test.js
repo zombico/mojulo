@@ -31,7 +31,11 @@ describe('the intake record', () => {
   it('teaches a malformed record: the shape, the kinds, the goalposts, an id said twice', () => {
     expect(() => readIntake({})).toThrow(/'none' \(asked, nothing brought\) or \{ items/);
     expect(() => readIntake({ items: [item({ kind: 'napkin' })] })).toThrow(new RegExp(INTAKE_KIND_IDS.join(', ')));
-    expect(() => readIntake({ items: [item({ answers: ['fun'] })] })).toThrow(/answers are goalposts/);
+    expect(() => readIntake({ items: [item({ answers: ['fun'] })] })).toThrow(/answers is a list of goalposts \(or one, alone\)/);
+    expect(() => readIntake({ items: [item({ answers: 'fun' })] })).toThrow(/answers is a list of goalposts/);
+    // one goalpost written alone is read as a list of one
+    const one = INTAKE_KINDS[INTAKE_KIND_IDS[0]].answers[0];
+    expect(readIntake({ items: [item({ answers: one })] }).items[0].answers).toEqual([one]);
     expect(() => readIntake({ items: [item(), item()] })).toThrow(/said twice/);
     expect(() => readIntake({ items: [item({ basis: 'guessed' })] })).toThrow(/stated \| inferred/);
     expect(() => readGameworld(world({ intake: { items: [item({ kind: 'napkin' })] } }))).toThrow(/gameworld: intake/);
@@ -71,6 +75,6 @@ describe('the intake step', () => {
     expect(body).toMatch(/1 HEAR \(next: intake\)/);
     expect(body).toMatch(/op: 'set', path: '\/intake'/);
     expect(body).toMatch(/as PRODUCER you ask and shape, as DIRECTOR you build/);
-    expect(Buffer.byteLength(body)).toBeLessThan(4096);
+    expect(Buffer.byteLength(body)).toBeLessThan(4352);   // (gameworld-cards.test.js CEIL: the producer card's, and why)
   });
 });
