@@ -448,7 +448,7 @@ export function playShellRuntime(cfg, K) {
     app.style.display = playing ? 'none' : 'flex';
     if (front && s !== 'title') $('front').style.display = 'none';
     // (a screen of the shell's: the keys its own again, the level's frame gone)
-    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; cutLevelSound(); try { window.focus(); } catch (e) { /* none */ } }
+    if (!playing) { setPaused(false); unloadLevel(); veil.style.display = 'none'; cutLevelSound(); try { window.focus(); } catch (e) { /* none */ } }
     if (STAGE) STAGE.show(!playing);
     renderDebug();
   }
@@ -755,8 +755,28 @@ export function playShellRuntime(cfg, K) {
     clearTimeout(veilHint);
     veilHint = setTimeout(() => { $('veilText').textContent = lv.title + ' · being built for the first time: a big map can take a few minutes'; if (STAGE) STAGE.slow('being built for the first time: a big map can take a few minutes'); if (MANA) MANA.progress(null, 'opening the level: a big one takes a minute or two'); }, 8000);
     veilCap = setTimeout(() => { veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); }, 600000);
-    frame.src = lv.src;
+    loadLevel(lv.src);
   }
+  // THE LEVEL IN THIS PAGE'S OWN ORIGIN: its page fetched and handed to the frame as its document (srcdoc, its address its
+  // <base> so its banks and links resolve as they did), so a host that serves a frame by address from another origin (a
+  // shared claude.ai artifact's) still has the level as this page's own: its sound through this page's context, its keys
+  // given to it. A fetch that fails, or a browser without srcdoc, loads it by address as before
+  let loadTok = 0;
+  function loadLevel(src) {
+    const tok = ++loadTok;
+    let abs = src; try { abs = new URL(src, document.baseURI).href; } catch (e) { /* as given */ }
+    const byAddress = () => { if (tok === loadTok) { frame.removeAttribute('srcdoc'); frame.src = src; } };
+    if (!('srcdoc' in frame) || typeof fetch !== 'function') { byAddress(); return; }
+    try {
+      fetch(abs).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))).then((html) => {
+        if (tok !== loadTok) return;
+        const base = '<base href="' + abs.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">';
+        frame.removeAttribute('src');
+        frame.srcdoc = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + base) : base + html;
+      }).catch(byAddress);
+    } catch (e) { byAddress(); }
+  }
+  function unloadLevel() { loadTok++; frame.removeAttribute('srcdoc'); frame.removeAttribute('src'); }
   function post(msg) { try { if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); } catch (e) { /* opaque frame */ } }
   const pushPrefs = () => {
     if (SCREENS) { if (settings.sfxOn) screensPlay(); else screensStop(); }
@@ -933,7 +953,9 @@ export function playShellRuntime(cfg, K) {
   // frame, and a host that delegates no autoplay (a claude.ai artifact's frame, a phone's browser) lets the level's
   // audio start only within one; the level's page is this page's own, so its unlock is called here (audio.js
   // __mojAudioUnlock). Sound off, or no level up, nothing
-  const levelSound = () => { if (!settings.sfxOn) return; try { const lw = frame.contentWindow; if (lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* another origin's frame: its own presses unlock it */ } };
+  // (and the level given the keys inside that gesture, where a host refuses a focus given outside one: from then on its
+  // own key presses, the gesture a level of another origin starts its own sound by, and its controls)
+  const levelSound = () => { if (screen === 'level' && !paused && document.activeElement !== frame) focusLevel(); if (!settings.sfxOn) return; try { const lw = frame.contentWindow; if (lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* another origin's frame: its own presses unlock it */ } };
   for (const ev of ['keydown', 'pointerdown', 'touchend']) window.addEventListener(ev, levelSound, true);
   // Esc on the shell's own page (the level's frame not in focus) opens the pause over a level; with the pause up, Esc
   // is the menu's own back (mana-ui's, which resumes), or closes the shell's panel

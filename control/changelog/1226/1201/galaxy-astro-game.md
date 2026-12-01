@@ -38,3 +38,9 @@
   alone keeps a context of its own.
   The context is kept awake: a host may start it suspended, or suspend it, outside any press; sound on, the shell wakes
   it on the second (a resume outside a press sticks once the page has been pressed) and as the page is shown again.
+- A LEVEL OF ANOTHER ORIGIN (a host whose page is sandboxed apart from its frames, a shared claude.ai artifact's) has its
+  sound and its keys too: the shell loads the level's page into its frame as its document (srcdoc, its address its
+  `<base>`), the level its own page where the host allows it; and where even that is another origin, the player's first
+  press during the level gives the level the keys inside that gesture (a host refuses a focus given outside one), so its
+  own presses start its own sound. Locally under a sandbox with no same origin: the level's score running after the
+  first key, the hero moving.
