@@ -244,3 +244,6 @@
   and the white flash a broken table throws, now take the same cap as the hit's core (a sixteenth of their distance
   from the camera): under the bar's high fixed camera they had stacked into balls of light and sprays of rays over the
   fighters. The emit pins move with it (the page's effect code).
+- **The Devil's Neon back on its follow camera.** The one fixed angle played worse than it read (the fight watched from
+  a corner rather than followed), so the bar is seen again from the pulled-back, raised follow camera that rises over or
+  swings round a wall behind the hero. A level's `camera.fixed` stays, for a game whose rooms want one.

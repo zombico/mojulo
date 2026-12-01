@@ -38,10 +38,11 @@ export const FALLEN_ANGEL_LOOK = f({ kit: 'dive-bar' });
 // its later waves come in by its doorways where the room has no ground for them, tasks.js)
 // (its ceiling high, 6.5 m: a double jump and a glide never carry the hero up through it and out of the building)
 export const BAR_ROOM = f({ w: 13, d: 10, h: 6.5 });
-// the bar's camera: FIXED, one angle, the follow camera's chase too busy in a room this small: high over the street door
-// just inside the front wall, looking down the room's length to the bar, the whole taproom's floor in the frame; it leans
-// a little toward the hero (`track`), never swinging round him
-export const BAR_CAMERA = f({ fixed: f({ at: f([BAR_ROOM.w / 2, 0.3, 6]), focus: f([BAR_ROOM.w / 2, 7, 0.4]), track: 0.15 }), lookH: 0.6 });
+// the bar's camera: further back and higher than the follow camera's, looking down on the brawl, so the room's fight is
+// seen whole and its walls do not pull the camera in onto the hero's back
+// (and a wall behind him met by rising over him or swinging aside, the clearest line round it, before pulling in onto his
+// back: the camera's `clear`. A fixed angle was tried and played worse: the room's fight is followed, not watched)
+export const BAR_CAMERA = f({ dist: 10, height: 4.4, lookH: 0.9, clear: true });
 
 // the bestiary the bar adds: the patrons' true forms, monsters on two legs and nothing like the people they wore, each a
 // kin held below the door (foes/people.js `humanity`: the beast's body, never a person's with its ears; below the clothed
