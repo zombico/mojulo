@@ -11,7 +11,7 @@
  *            first, holds the second in a band and reaches near white with a few hot things without clipping
  *   colour   the mean chroma; the darkest tenth's hue and chroma (the shade: a colour, never a grey)
  *   sky      its share of the frame, and its colour at the frame's top where the sky fills it. A pixel is sky by colour
- *            (FRAME_LAW.sky: blue, light, coloured), not by depth: the page hands out no depth here. A far range painted
+ *            (FRAME_LAW.sky: blue, light, coloured; or a cloud, FRAME_LAW.cloud: near white with almost no colour), not by depth: the page hands out no depth here. A far range painted
  *            in the sky's own blue reads as sky, which is how the eye reads it too
  *   depth    from the frame's rows, for a camera that looks along the land (a chase, a vista): the land starts at the
  *            first row that is mostly not sky; the FAR band is the land's first rows, the NEAR band the frame's bottom.
@@ -32,6 +32,9 @@
 export const FRAME_LAW = Object.freeze({
   // a pixel is sky when it is blue (hue in this range), light and coloured
   sky: Object.freeze({ hue: Object.freeze([190, 290]), minL: 0.6, minC: 0.02 }),
+  // and a cloud is sky: a near-white with almost no colour, short of the clip (a far land blown out by its haze reaches
+  // the clip, and a painted cloud stops under it: the one is a fault the law must see, the other the sky)
+  cloud: Object.freeze({ minL: 0.93, maxL: 0.985, maxC: 0.025 }),
   // a row is the land's once this share of it is not sky; the far band is this share of the height from there, the near
   // band this share at the bottom; no depth is read when the land starts lower than `lowest` of the height
   ground: 0.5, far: 0.15, near: 0.25, lowest: 0.8,
@@ -89,7 +92,7 @@ export function frameReadings({ width, height, data, channels = 4 }) {
   if (!(Number.isInteger(width) && width > 0 && Number.isInteger(height) && height > 0)) throw new Error('frameReadings: width and height are whole numbers above 0');
   if (channels !== 3 && channels !== 4) throw new Error('frameReadings: channels is 3 (rgb) or 4 (rgba)');
   if (!data || data.length < n * channels) throw new Error(`frameReadings: data holds width × height × ${channels} bytes`);
-  const S = FRAME_LAW.sky, B = FRAME_LAW.bins;
+  const S = FRAME_LAW.sky, CL = FRAME_LAW.cloud, B = FRAME_LAW.bins;
   const L = new Float32Array(n), A = new Float32Array(n), Bv = new Float32Array(n), sky = new Uint8Array(n), hist = new Uint32Array(B);
   let sumC = 0, skyN = 0;
   for (let i = 0; i < n; i++) {
@@ -101,7 +104,7 @@ export function frameReadings({ width, height, data, channels = 4 }) {
     const C = Math.hypot(ap, bp);
     L[i] = Lp; A[i] = ap; Bv[i] = bp; sumC += C;
     hist[Math.max(0, Math.min(B - 1, Math.floor(Lp * B)))]++;
-    if (Lp >= S.minL && C >= S.minC && inHue(hueOf(ap, bp), S.hue)) { sky[i] = 1; skyN++; }
+    if ((Lp >= S.minL && C >= S.minC && inHue(hueOf(ap, bp), S.hue)) || (Lp >= CL.minL && Lp <= CL.maxL && C <= CL.maxC)) { sky[i] = 1; skyN++; }
   }
   const pct = (p) => { const want = p * n; let acc = 0; for (let k = 0; k < B; k++) { acc += hist[k]; if (acc >= want) return (k + 0.5) / B; } return 1; };
   // the darkest tenth: every pixel at or under the 10th percentile's bin

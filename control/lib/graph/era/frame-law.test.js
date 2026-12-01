@@ -29,6 +29,14 @@ describe('frame law: the readings', () => {
     expect(R.depth.land).toBeCloseTo(0.5, 1);
   });
 
+  it('reads a painted cloud as sky, and a far land blown out to the clip as land', () => {
+    const cloud = frameReadings(frame((x, y) => (y < H / 3 ? (x % 12 < 6 ? '#f4f4f2' : SKY) : GRASS)));
+    expect(cloud.sky.share).toBeGreaterThan(0.3);
+    const blown = frameReadings(frame((x, y) => (y < H / 3 ? '#ffffff' : GRASS)));
+    expect(blown.sky.share).toBe(0);
+    expect(blown.depth.dL).toBeGreaterThan(0.2);
+  });
+
   it('reads the far land against the near: paler far is a positive dL, greyer far a high ratio', () => {
     const pale = frameReadings(frame((x, y) => (y < H / 3 ? '#d8e4d4' : GRASS)));
     expect(pale.depth.dL).toBeGreaterThan(0.1);

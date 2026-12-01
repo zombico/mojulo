@@ -16,7 +16,9 @@
              stylized, the night reference's deep blue, unless said; realistic, the colour drained by the dark, a pale
              moon, near-neutral greys: era/geocube-hours.js REALISTIC_NIGHT), and the inside's `shade` (0.02–0.6: the share of
  *             the light its shade keeps from its lamps, era/stage.js; low, black shade and lamp-lit pools, its figures lit
- *             by its lamps where they stand)
+ *             by its lamps where they stand), and its outside's `air` (true or { radius?, colour?, sun?, kind?, height?,
+ *             glow?, blur? }, era/cube-air.js: the air clear inside the play's radius and greying the land past it, at
+ *             the land's own value, warmer toward the sun; drawn on its page in either era, a recipe's own `air` over it)
  *   colour    key colours, each a ramp (look-facets.js rampFrom): stone, floor, trim, accent, grass, foliage, water,
  *             and optionally sand; `shade` is the hue every ramp's dark end leans to (degrees, blue by default)
  *   palette   the color theorist's spec (color-theorist/solve.js) the colours are SOLVED from: with a seed, the colours,
@@ -171,6 +173,7 @@ import { grittyOf } from '../matte-paint/fabric.js';
 import { oklch, lchOf, hexToRgb, rgbToHex } from '../color-theorist/oklab.js';
 import { hourLight, hourAir, readHour, referenceHour, NIGHT_REGISTERS } from './geocube-hours.js';
 import { cubeLight } from './cube-light.js';
+import { readCubeAir, solveCubeAir } from './cube-air.js';
 import { wetOfWeather } from './wetness.js';
 import { townDressOf } from './town-dress.js';
 import { readStyle, styleTownDress, styleReadout } from './arch-style.js';
@@ -575,7 +578,9 @@ export function readGeocube(spec) {
   if (eraError(c.era)) no(eraError(c.era));
   try { readTarget(c.target); } catch (e) { no(e.message); }
   // light
-  only(c.light, ['reference', 'moon', 'outsideFog', 'shadows', 'sky', 'sun', 'rim', 'skyShare', 'night', 'shade', 'heavens', 'interior'], 'light');
+  only(c.light, ['reference', 'moon', 'outsideFog', 'shadows', 'sky', 'sun', 'rim', 'skyShare', 'night', 'shade', 'heavens', 'interior', 'air'], 'light');
+  // (the cube's own air, era/cube-air.js: drawn on its outside's page in either era)
+  if (c.light.air !== undefined) { try { readCubeAir(c.light.air); } catch (e) { no(e.message); } }
   if (c.light.interior !== undefined) { try { readInterior(c.light.interior); } catch (e) { no(e.message); } }
   // (what hangs in its sky, era/heavens.js: no air and the stars by day, the sun's width, a companion world, rings)
   readHeavens(c.light.heavens, no);
@@ -1210,6 +1215,19 @@ export function geocubeRegisterOf(manifest) {
  * geocube kind's `cube`, a city's `paint.geocube`), or null when no cube paints it. A hero's cube lights the hero
  * only: none. The live light reads it (scene/live-light.js liveLightDefaults: gen-7 turns it on).
  */
+/** The air the cube a world manifest is painted by names for its outside (era/cube-air.js solveCubeAir: { air, toward,
+ *  readout }), or null: a cube with no `light.air`, an inside, a layered hero. */
+export function geocubeAirOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered' || m.show === 'room' || m.show === 'hall') return null;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return null;
+  const cube = readGeocube(spec);
+  if (cube.light.air === undefined) return null;
+  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)];
+  return solveCubeAir(cube, { sky: ref.air.dome.horizon, key: ref.light.key?.color ?? cube.light.moon?.color ?? null });
+}
+
 export function geocubeEraOf(manifest) {
   const m = manifest ?? {};
   if (m.kind === 'layered') return null;
