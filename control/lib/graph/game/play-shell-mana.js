@@ -44,7 +44,7 @@ export function readShellUi(ui, where = 'ui') {
 }
 
 /** The shell's screens as mana-ui draws them. */
-export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver = false, naming = null, slides = false } = {}) {
+export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver = false, naming = null, slides = false, wardrobe = false } = {}) {
   const button = (word, emit) => ({ use: 'button', props: { label: { word } }, on: { accept: { emit } } });
   // the name enters letter by letter in its look's way (theme.js titleLetters; a look that says still: at once); on a
   // staged start screen the stage draws the name, and the menu is words with no window behind (front-stage-page.js)
@@ -70,6 +70,9 @@ export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver
     // the pause over a held level: resume, restart, the controls, the sound, the way out (back resumes); where you are
     // under its name, and what the run stands at beside it (the level, which of how many, the time played)
     pause: { use: 'pause-menu', props: { title: B('pause.title'), sub: B('pause.sub'), items: B('pause.items'), aside: B('pause.aside') } },
+    // the hero's wardrobe over the pause (a game's wardrobe, gameworld/hero-wardrobe.js): each outfit, the worn one said,
+    // a locked one with what it needs; back to the pause
+    ...(wardrobe ? { wardrobe: { use: 'pause-menu', props: { title: B('pause.wardrobeTitle'), items: B('pause.wardrobe') } } } : {}),
     // what the level's controls are, as the level says them (its live bindings): each key a cap beside what it does, read,
     // and back
     controls: { use: 'screen', props: { title: B('pause.controlsTitle'), layer: 'modal', place: 'left' }, children: [{ use: 'window', props: { variant: 'ghost' }, children: [{ use: 'stack', children: [
@@ -197,10 +200,12 @@ export function playShellManaRuntime(cfg, api) {
     if (e.emit === 'slot:pick') { api.slot.pick(e.id); return; }
     if (e.emit === 'turn:confirm') { api.turn.confirm(); return; }
     if (e.emit === 'pause:open') { api.pause.open(); return; }
+    if (e.emit === 'pause:locked') return;
     if (e.emit === 'pause:resume') { api.pause.resume(); return; }
     if (e.emit === 'pause:restart') { api.pause.restart(); return; }
     if (e.emit === 'pause:quit') { api.pause.quit(); return; }
     if (e.emit === 'pause:sound') { api.pause.sound(); fillPause(); view.paint(); return; }
+    if (e.emit === 'pause:wear') { if (api.pause.wear) api.pause.wear(e.skin || null); fillPause(); view.paint(); return; }
     if (e.emit === 'loaded') { hush(() => rt.close()); up = null; view.paint(); return; }
     if (e.emit === 'language') { api.settings().language = e.to; api.saveSettings(); return; }
     if (e.emit === 'options:reset') { api.reset(); api.go('back'); return; }
@@ -212,7 +217,10 @@ export function playShellManaRuntime(cfg, api) {
     const P = api.pause, u = UI.ui.pause, owner = P.owner();
     u.title = owner ? 'paused · ' + owner : 'paused';
     u.items = [{ label: 'resume', then: { emit: 'pause:resume' } }, { label: 'restart', then: { emit: 'pause:restart' } }, { label: 'controls', then: { open: 'controls' } },
+      ...(P.wardrobe ? [{ label: 'wardrobe', then: { open: 'wardrobe' } }] : []),
       { label: 'sound: ' + (api.settings().sfxOn ? 'on' : 'off'), then: { emit: 'pause:sound' } }, { label: 'quit to ' + P.homeWord(), then: { emit: 'pause:quit' } }];
+    // (the wardrobe's rows: each outfit a pick, the worn one marked, a locked one saying what it needs and doing nothing)
+    if (P.wardrobe) { u.wardrobeTitle = 'wardrobe'; u.wardrobe = P.wardrobe().map((r) => ({ label: r.name + (r.worn ? ' · worn' : r.open ? '' : ' · ' + r.lock), then: r.open ? { emit: 'pause:wear', skin: r.id } : { emit: 'pause:locked' } })); }
     u.rows = P.rows().map((r) => ({ keys: r[0], does: r[1] }));
     // (where the run stands: the level's name under the pause's, and beside it which of how many and the time played)
     const at = P.where ? P.where() : null, clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');

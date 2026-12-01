@@ -4,7 +4,7 @@ import { emissionSource } from '../../../worlds/controllable/compose.js';
 import { surfaceAt, padAt } from '../../../roads/surface.js';
 import { kartItemsViewScript } from './kart-items-view.js';
 import { commanderSource } from '../../../worlds/controllable/commander.js';
-import { MSG_GAMEPAD as GAME_MSG_GAMEPAD, MSG_AI as GAME_MSG_AI, MSG_SEATS as GAME_MSG_SEATS } from '../../../game/level-contract.js';
+import { MSG_GAMEPAD as GAME_MSG_GAMEPAD, MSG_AI as GAME_MSG_AI, MSG_SEATS as GAME_MSG_SEATS, MSG_SKIN, MSG_INIT as GAME_MSG_INIT } from '../../../game/level-contract.js';
 import { hangarStepperBlock } from './hangar-menu.js';
 import { projectileSmokeBlock } from './projectile-smoke.js';
 import { suitShadowBlock } from './suit-shadows.js';
@@ -1155,6 +1155,10 @@ function __updateGearLines() {
   // a body with LOOKS (gameworld/wardrobe.js: a member's figure in each armour it may wear, \`looks: { base, by }\`): each
   // built up front as a loadout's are, the RPG channel choosing the one its armour shows. None ⇒ not a byte of it
   const hasLooks = (entities || []).some((e) => e && e.looks && e.looks.by);
+  // the hero's SKINS (gameworld/hero-wardrobe.js: each skin's figure for each of the hero's own, \`skins\`): each built up
+  // front as a loadout's are; the shell's wardrobe (MSG_SKIN, or the start's \`skin\`) points the hero's figures at one,
+  // the rule's drawn and sheathed with them, so the sync shows it and the clips go on. None ⇒ not a byte of it
+  const hasSkins = (entities || []).some((e) => e && e.pilotable && e.skins && Object.keys(e.skins).length);
   // (and one whose atlas has edges, the hero's hair cards: its material alpha tested; none ⇒ not a byte of it)
   const figHasMask = figHasPaint && Object.values(figures || {}).some((f) => f?.paintTex?.alphaMask);
   // ONE DRAW A FIGURE (merged-figure.js): a plain rigid rig drawn as one skinned mesh, a draw a pass instead of one a part;
@@ -1558,7 +1562,24 @@ window.__mojCommanderPorts = __mojCmd;   // headless verification: ports + curre
 const __CW = ${emissionSource({ ...(runner ? { runner: true } : {}), ...(heave ? { heave: true } : {}), ...(drivers ? { drivers: true } : {}), ...(roll ? { roll: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.hitstop) ? { hitstop: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.foe) ? { foe: true } : {}), ...(entities.some((e) => e && e.body && e.body.vanish) ? { vanish: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.summon) ? { summon: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.pair) ? { pair: true } : {}), ...(xr ? { sweep: true } : {}), ...(entities.some((e) => e && e.mount) ? { mount: true } : {}), ...(tempo ? { clock: true } : {}), ...(styleMeter ? { style: true } : {}) , ...(gunplay ? { gunplay: true } : {}), ...(throwing ? { throwing: true } : {}), ...(boardOn ? { board: true } : {}), ...(aimView ? { aimView: true } : {}), ...(freeRun ? { freeRun: true } : {}), ...(carry ? { carry: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.dive) ? { dive: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.takedown) ? { takedown: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.startle) ? { startle: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.alert) ? { alert: true } : {}), ...(alarm ? { alarm: true } : {}), ...(knockout ? { knockout: true } : {}), ...(ghost ? { ghost: true } : {}), ...(veilsOn ? { veil: true } : {}), ...(barriersOn ? { barrier: true } : {}), ...(bossOn ? { bossLib: true, boss: true, mines: true } : minesOn ? { mines: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.stance) ? { stance: true } : {}), ...(mission ? { mission: true } : {}), ...(turretOn ? { turret: true } : {}), ...(steerOn ? { steer: true } : {}), ...(hoverOn ? { hover: true } : {}), ...(heldOn ? { heldGates: true } : {}), ...(treesOn ? { trees: true } : {}), ...(exploredOn ? { explore: true } : {}), ...(railOn ? { rail: true } : {}), ...(sfOn ? { starfighter: true } : {}), ...(frameOn ? { frame: true } : {}), ...(boatOn ? { boat: true } : {}), ...(busterOn ? { buster: true } : {}), ...(camera && camera.rule === 'side-map' ? { sidemap: true } : {}), ...(scrollOn ? { scroll: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && e.rule.arsenal) ? { scrollPods: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && (e.rule.type === 'scroll-foe' || e.rule.type === 'scroll-mover')) ? { scrollFoes: true } : {}), ...(rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? { rupa: true } : {}), ...(trigger ? { trigger: true } : {}), ...(gusts ? { vayoAir: true } : {}), ...(vayoOn ? { vayoMove: true } : {}), ...(knock ? { knock: true } : {}), ...(loose ? { loose: true } : {}), ...(routeFind ? { routeFind: true } : {}), ...(glide ? { glide: true } : {}) })};
 const __world = __CW.createWorld({ entities: ${safeJson(entities)}, camera: ${safeJson(camera)}, pilot: ${safeJson(pilot)}${spectate ? ', spectate: true' : ''}${seats ? `, seats: ${safeJson(seats)}` : ''}, ai: ${safeJson(ai)}, colliders: ${safeJson(colliders)}${breakables ? `, breakables: ${safeJson(breakables)}` : ''}${loose ? `, loose: ${safeJson(loose)}` : ''}${heave ? `, heave: ${safeJson(heave)}` : ''}${drivers ? `, drivers: ${safeJson(drivers)}` : ''}${rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? `, rupa: ${safeJson(rupa)}` : ''}, match: ${safeJson(match)}${wreckExplodes ? `, wreckExplodes: ${safeJson(wreckExplodes)}` : ''}${tutorial ? `, tutorial: ${safeJson(tutorial)}` : ''}${aiDifficulty ? `, aiDifficulty: ${safeJson(aiDifficulty)}` : ''}${lock ? `, lock: ${safeJson(lock)}` : ''}${runner ? `, runner: ${safeJson(runner)}` : ''}${tempo ? `, tempo: ${safeJson(tempo)}` : ''}${styleMeter ? `, styleMeter: ${safeJson(styleMeter)}` : ''}${gusts ? ', vayoAir: true' : ''}${knock ? `, knock: ${safeJson(knock)}` : ''}${roll ? `, roll: ${safeJson(roll)}` : ''}${veilsOn ? `, veils: ${safeJson(veils)}` : ''}${barriersOn ? `, barriers: ${safeJson(barriers)}` : ''}${heldOn ? `, heldGates: ${safeJson(heldGates)}` : ''}${treesOn ? `, trees: ${safeJson(trees)}` : ''}${exploredOn ? `, explored: ${safeJson({ ...explored, map: undefined })}` : ''} });${hasLooks ? `
 // (what a member wears, seen: its looks by armour, kept on its entity for its body's variants and the RPG channel's dress)
-for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.looks.by).map((e) => [e.id, e.looks]))}) if (__world.byId[__l[0]]) __world.byId[__l[0]].looks = __l[1];` : ''}
+for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.looks.by).map((e) => [e.id, e.looks]))}) if (__world.byId[__l[0]]) __world.byId[__l[0]].looks = __l[1];` : ''}${hasSkins ? `
+// (the hero's skins, kept on its entity for its body's variants and the wardrobe's swap: gameworld/hero-wardrobe.js)
+for (const __s of ${safeJson((entities || []).filter((e) => e && e.pilotable && e.skins).map((e) => [e.id, e.skins]))}) if (__world.byId[__s[0]]) __world.byId[__s[0]].skins = __s[1];
+// THE WARDROBE'S SWAP: the skin's figure for each of the hero's own, its body's and its rule's (drawn, sheathed, held: the
+// platform rule sets the body from them each tick); null or an unknown skin, the hero's own. The variant swap in the sync
+// shows it, its gait mix carried over, so whatever clip plays goes on in the new clothes
+function __mojSkin(id) {
+  for (const e of __world.entities) {
+    if (!e || !e.skins) continue;
+    const B = e.__skinBase || (e.__skinBase = { rules: [e.rule, e.pilotRule].filter((r) => r && r.combat).map((r) => ({ r, drawn: r.combat.drawn, sheathed: r.combat.sheathed, held: r.combat.held ? Object.assign({}, r.combat.held) : null })) });
+    const M = (id && e.skins[id]) || {}, to = (f) => (f && M[f]) || f;
+    for (const R of B.rules) { R.r.combat.drawn = to(R.drawn); R.r.combat.sheathed = to(R.sheathed); if (R.held) for (const k in R.held) R.r.combat.held[k] = to(R.held[k]); }
+    if (e.body && e.body.figure) e.body.figure = to(String(e.body.figure).split('~')[0]);
+    e.skin = M === e.skins[id] ? id : null;
+  }
+}
+window.__mojSkin = __mojSkin;
+window.addEventListener('message', (ev) => { const d = ev.data; if (d && (d.moj === ${JSON.stringify(MSG_SKIN)} || (d.moj === ${JSON.stringify(GAME_MSG_INIT)} && d.skin !== undefined))) __mojSkin(d.skin || null); });` : ''}
 ${xr ? `// the headset (channels/xr.js): set while a session plays the game, { pad, input, hides }; null, the page's own devices
 let __xrCtl = null;
 ` : ''}${commanderBlock}${flyHudBlock}${sfPilot ? cockpitHudScript({ cockpit: camera && camera.cockpit }) : ''}${framePilot ? frameHudScript() : ''}${(() => {
@@ -2031,7 +2052,8 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
     || (e.pilotRule && Array.isArray(e.pilotRule.loadout) && e.pilotRule.loadout.length ? e.pilotRule.loadout : null)${hasModes ? `
     || (Array.isArray(b.modes) && b.modes.length > 1 ? b.modes : null)` : ''}${hasSheath ? `
     || (e.rule && e.rule.combat && e.rule.combat.sheathed ? [{ figure: e.rule.combat.drawn }, { figure: e.rule.combat.sheathed }, ...Object.values(e.rule.combat.held || {}).map((f) => ({ figure: f }))] : null)` : ''}${hasLooks ? `
-    || (e.looks && e.looks.by ? [{ figure: e.looks.base }] : null)` : ''};
+    || (e.looks && e.looks.by ? [{ figure: e.looks.base }] : null)` : ''}${hasSkins ? `
+    || (e.skins ? [{ figure: b.figure }] : null)` : ''};
   // (a loadout whose slots name no figure, a carried kit's guns: arms-kit.js, has no variant bodies to build; the body is
   // its own figure, below. Without this a hero carrying a kit was never drawn)
   if (lo && lo.some((c) => c && c.figure) && (b.type === 'figure-rig' || b.type === 'figure-frames')) {
@@ -2051,7 +2073,8 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
     // livery pick has a warm mesh to reveal — __applyMatchParams sets body.figure + loadout figures to
     // the chosen livery, the sync's variant-swap shows it, and __applyWeaponShow re-applies the weapon.
     if (Array.isArray(e.liveries)) for (const lv of e.liveries) buildVariant(lv && lv.figure);${hasLooks ? `
-    if (e.looks && e.looks.by) for (const k in e.looks.by) buildVariant(e.looks.by[k]);` : ''}
+    if (e.looks && e.looks.by) for (const k in e.looks.by) buildVariant(e.looks.by[k]);` : ''}${hasSkins ? `
+    if (e.skins) for (const k in e.skins) for (const f in e.skins[k]) buildVariant(e.skins[k][f]);` : ''}
     for (const k in variants) variants[k].userData.loadout.variants = variants;
     return variants[b.figure] || variants[lo[0].figure] || null;
   }

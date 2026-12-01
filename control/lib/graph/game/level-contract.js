@@ -62,6 +62,10 @@ export const MSG_SAVE = 'game-save';
 //                                                          converges via the same input edge the G key uses
 //                                                          (the MSG_CONTROLS reply carries `ai: { on }` when
 //                                                          the level offers the switch)
+//   shell → level  { moj: MSG_SKIN, skin }               — the pause menu's wardrobe dresses the hero (gameworld/
+//                                                          hero-wardrobe.js; null her own); the start's MSG_INIT
+//                                                          carries `skin` too. A level whose hero has no skins ignores it
+export const MSG_SKIN = 'game-skin';
 export const MSG_AUDIO = 'game-audio';
 export const MSG_PAUSE = 'game-pause';
 export const MSG_CONTROLS = 'game-controls';

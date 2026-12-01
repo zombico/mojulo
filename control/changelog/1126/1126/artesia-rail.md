@@ -341,6 +341,22 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Their lines:** each says one thing before the region's dragon is freed and another once its shard is held.
   - **Every town's priest** is the Amber's keeper, Brother Amberin or Sister Amberine as the game's dice roll them
     (`recurring` takes `he` + `she`, as a named person does).
+- **The hero's wardrobe: cosmetic skins** (`gameworld/hero-wardrobe.js`; `characters.hero.wardrobe`):
+  - **The word:** `{ <id>: { name, unlock?, looks } }`. A skin's looks are an outfit build, colours, hair and a headgear
+    word over the hero's own, never the body. So its rig is the hero's, and every clip the hero plays (the library's,
+    retargeted by bone) plays on it.
+  - **The run:** it makes a copy of each hero the levels play (drawn, sheathed, each weapon held) in each skin. Each
+    level carries the skins' figures beside the hero's, and the pilot maps each of its own figures to them (`skins`).
+  - **The page:** it builds them up front. `__mojSkin` (on the shell's `MSG_SKIN`, or the start's `skin`) points the
+    body and the rule's drawn, sheathed and held figures at a skin, and the variant swap carries the gait mix over, so
+    a run or a swing goes on in the new clothes. A page with no skins carries none of it.
+  - **The shell:** the pause menu (plain and mana-ui) gains a wardrobe. Each skin is worn once its `unlock` gate holds
+    in the store (the gate a level takes, checked by the game manifest); the one worn is kept with the settings and
+    sent to each level.
+  - **Ceres (`ARTESIA_WARDROBE`):** six skins for Artesia over her own body, face and golden bob.
+    - Parade Dress, from the start.
+    - Tidewalker, Pilgrim, Frostguard and Sandrunner, each once its region's shard is carried.
+    - Exile, once Ramba falls.
 - **Outfit laws 4: cloth hangs from the body, not from a tail** (`outfit/principles.js`, `outfit/expand.js`,
   `polygonizer/body-garment.js` `legHull` `hangFrom`):
   - **The fault:** a skirt, a coat's skirt or a drape panel took the widest ring it falls from off everything beneath it.

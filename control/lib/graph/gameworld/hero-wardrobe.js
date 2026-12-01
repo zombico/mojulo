@@ -1,0 +1,115 @@
+/**
+ * THE HERO'S WARDROBE — cosmetic outfits (skins) the player dresses the hero in from the pause menu, each a look over the
+ * hero's own body: the same body, face and rig, so every clip the hero plays (the library's, retargeted by bone) plays
+ * on each skin as it does on the hero, and the skin changes nothing of play. Not the armour's looks (wardrobe.js: what a
+ * party member looks like in the armour its slot holds); these are worn by choice.
+ *
+ *   characters.hero.wardrobe: { <id>: { name, unlock?, looks } }
+ *     name      what the wardrobe calls it
+ *     unlock    the store's gate that opens it (game/store-kernel.js evalGate: { has, slice? } an item carried,
+ *               { flag, slice? } a flag set, { completed } a level won); absent, worn from the start
+ *     looks     what it changes, in the hero door's words, over the hero's own (everything it leaves out is the hero's):
+ *               underlayer  an outfit build (its clothes and pieces: the hero's looks.underlayer)
+ *               colour      { palette } its colours over the hero's (the skin and the hair kept unless named)
+ *               hair        the hair under it ('none' under a hood worn up)
+ *               headgear    a headgear word (headgear/wear.js HEADGEAR_WORDS: a fur hat, a hat)
+ *
+ *   readHeroWardrobe(W, err)      → the wardrobe read (throws teaching)
+ *   skinSpec(spec, skin)          → a hero figure's spec in the skin: its outfit, colours, hair and headgear the skin's,
+ *                                   everything else (the body, the face, its gear, its motion) the figure's own
+ *   skinStepKey(key, id)          → a skin's copy of a hero step (`hero-sheathed` → `hero-sheathed-skin-<id>`)
+ *   SKINNED_STEP                  the hero steps a skin is made for: the hero the levels play (drawn, sheathed, each
+ *                                   weapon held)
+ *   wearSkins(manifest, refs)     → the level's manifest with the skins laid on the hero's figures: `refs` { <skin>:
+ *                                   { <hero ref>: <the skin's ref> } }; each figure made from a hero ref copied once a
+ *                                   skin (`<figure>~<skin>`, the clips and library its own), and the pilot entity's
+ *                                   `skins: { <skin>: { <figure>: <the skin's figure> } }`, which the page builds up
+ *                                   front and swaps to on the shell's word (controllable channel `__mojSkin`)
+ *   wardrobeMenu(G)               → [{ id, name, unlock? }] the game's wardrobe for its shell's pause menu, or null
+ *
+ * Pure. A world whose hero has no wardrobe adds nothing.
+ */
+import { HEADGEAR_WORDS } from '../headgear/wear.js';
+
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const SKIN_KEYS = ['name', 'unlock', 'looks'], LOOK_KEYS = ['underlayer', 'colour', 'hair', 'headgear'];
+const SKIN_ID = /^[a-z][a-z0-9-]{0,23}$/;
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+function readGate(g, at, err) {
+  if (!isObj(g)) throw err(`${at}: a gate { has, slice? } (an item carried), { flag, slice? } (a flag set) or { completed } (a level won)`);
+  const kinds = ['has', 'flag', 'completed'].filter((k) => g[k] !== undefined);
+  if (kinds.length !== 1 || typeof g[kinds[0]] !== 'string' || !g[kinds[0]]) throw err(`${at}: one of has, flag or completed, a name`);
+  for (const k of Object.keys(g)) if (![...kinds, 'slice', 'count', 'equals'].includes(k)) throw err(`${at}.${k} is not part of a gate (has, flag, completed, slice, count, equals)`);
+  if (g.slice !== undefined && !(typeof g.slice === 'string' && g.slice)) throw err(`${at}.slice is the store slice it is read in`);
+}
+
+/** The hero's wardrobe read: every fault taught. */
+export function readHeroWardrobe(W, err = (m) => new Error(`characters: hero.${m}`)) {
+  if (!isObj(W) || !Object.keys(W).length) throw err('wardrobe is { <id>: { name, unlock?, looks } }: the outfits the player may dress the hero in');
+  for (const [id, S] of Object.entries(W)) {
+    const at = `wardrobe.${id}`;
+    if (!SKIN_ID.test(id)) throw err(`${at}: an id is lower case letters, digits and dashes`);
+    if (!isObj(S)) throw err(`${at} is { name, unlock?, looks }`);
+    for (const k of Object.keys(S)) if (!SKIN_KEYS.includes(k)) throw err(`${at}.${k} is not part of a skin (${SKIN_KEYS.join(', ')})`);
+    if (typeof S.name !== 'string' || !S.name.trim() || S.name.length > 32) throw err(`${at}.name is what the wardrobe calls it (up to 32 letters)`);
+    if (S.unlock !== undefined) readGate(S.unlock, `${at}.unlock`, err);
+    if (!isObj(S.looks) || !Object.keys(S.looks).length) throw err(`${at}.looks is { ${LOOK_KEYS.join(', ')} }: what it changes over the hero's own`);
+    for (const k of Object.keys(S.looks)) if (!LOOK_KEYS.includes(k)) throw err(`${at}.looks.${k} is not a skin's (${LOOK_KEYS.join(', ')}): a skin changes the clothes, never the body`);
+    const L = S.looks;
+    if (L.underlayer !== undefined && !(isObj(L.underlayer) && L.underlayer.type === 'outfit')) throw err(`${at}.looks.underlayer is an outfit build { type: 'outfit', style, pieces?, intent? }`);
+    if (L.colour !== undefined && !(isObj(L.colour) && isObj(L.colour.palette) && Object.values(L.colour.palette).every((h) => HEX.test(h)))) throw err(`${at}.looks.colour is { palette: { <group>: '#rrggbb' } }`);
+    if (L.headgear !== undefined && !HEADGEAR_WORDS.includes(L.headgear)) throw err(`${at}.looks.headgear: '${L.headgear}' is not a headgear word`);
+    if (L.hair !== undefined && !(L.hair === 'none' || isObj(L.hair) || Array.isArray(L.hair) || typeof L.hair === 'string')) throw err(`${at}.looks.hair is the hair's words ('none' under a hood worn up)`);
+  }
+  return W;
+}
+
+/** A hero figure's spec in the skin. */
+export function skinSpec(spec, skin) {
+  const L = skin.looks;
+  return {
+    ...spec,
+    ...(L.underlayer ? { outfit: structuredClone(L.underlayer) } : {}),
+    ...(L.colour ? { palette: { ...(spec.palette ?? {}), ...L.colour.palette } } : {}),
+    ...(L.hair !== undefined ? { hair: structuredClone(L.hair) } : {}),
+    ...(L.headgear ? { headgear: L.headgear } : {}),
+  };
+}
+
+export const SKINNED_STEP = (key) => key === 'hero-equipped' || key === 'hero-sheathed' || key.startsWith('hero-held-');
+export const skinStepKey = (key, id) => `${key}-skin-${id}`;
+
+/** The level's manifest with the skins laid on the hero's figures (see the header). */
+export function wearSkins(manifest, refs) {
+  if (!manifest || !refs || !Array.isArray(manifest.entities) || !isObj(manifest.figures)) return manifest;
+  const ids = Object.keys(refs);
+  if (!ids.length) return manifest;
+  const figures = { ...manifest.figures };
+  const skinned = {};
+  for (const [name, F] of Object.entries(manifest.figures)) {
+    if (!F || typeof F.heroRef !== 'string') continue;
+    for (const id of ids) {
+      const r = refs[id][F.heroRef];
+      if (!r) continue;
+      const n = `${name}~${id}`;
+      figures[n] = { ...F, heroRef: r };
+      (skinned[id] ??= {})[name] = n;
+    }
+  }
+  if (!Object.keys(skinned).length) return manifest;
+  // (the pilot wears them: each skin's figure for each of its own, its body's, its combat's and its loadout's)
+  const entities = manifest.entities.map((e) => {
+    if (!e?.pilotable || !e.body?.figure || !Object.values(skinned).some((m) => m[e.body.figure])) return e;
+    const skins = Object.fromEntries(Object.entries(skinned).filter(([, m]) => m[e.body.figure]));
+    return { ...e, skins };
+  });
+  return { ...manifest, figures, entities };
+}
+
+/** The game's wardrobe for its shell's pause menu. */
+export function wardrobeMenu(G) {
+  const W = G?.characters?.hero?.wardrobe;
+  if (!isObj(W)) return null;
+  return Object.entries(W).map(([id, S]) => ({ id, name: S.name, ...(S.unlock ? { unlock: S.unlock } : {}) }));
+}
