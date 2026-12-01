@@ -31,3 +31,8 @@
 - Fixed: a level played in the play shell had no keys until it was clicked (a hero picked on the keys walked nowhere, and
   the level heard no key press to start its sound by). The shell gives the level's frame the focus as it is shown and as
   its pause closes, takes it back for the pause's menu, and keeps it for its own screens (`play-shell.js` focusLevel).
+- THE GAME'S SOUND IN ONE CONTEXT, the play shell's: started and resumed inside the player's own presses, which land on the
+  shell's page, where a host's frame (a claude.ai artifact's) lets sound start only in one. The screens' score and the
+  stingers play in it as buffers, not audio elements; a level of the shell's own page plays through it too, its engines out
+  through its own channel (`__mojAudio.bus()`), cut as the level ends (scene/channels/audio.js `__beatsShared`); a page
+  alone keeps a context of its own.

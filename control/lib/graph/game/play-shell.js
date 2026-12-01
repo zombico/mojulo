@@ -448,7 +448,7 @@ export function playShellRuntime(cfg, K) {
     app.style.display = playing ? 'none' : 'flex';
     if (front && s !== 'title') $('front').style.display = 'none';
     // (a screen of the shell's: the keys its own again, the level's frame gone)
-    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; try { window.focus(); } catch (e) { /* none */ } }
+    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; cutLevelSound(); try { window.focus(); } catch (e) { /* none */ } }
     if (STAGE) STAGE.show(!playing);
     renderDebug();
   }
@@ -610,12 +610,41 @@ export function playShellRuntime(cfg, K) {
   // params a door brings in (the session's, and the door it enters by), in place of the level's own
   // outcome STINGERS (music.victory / music.defeat): played once when a level ends, the level's own sound muted under
   // them; fetched once per session (the render is deterministic), cut short by the next launch
+  // THE GAME'S SOUND, ONE CONTEXT (this page's): started and resumed inside the player's own presses, which land here,
+  // where a host's frame (a claude.ai artifact's, a phone's browser) lets sound start only in one. The screens' score and
+  // the stingers play in it as buffers (fetched as the levels' banks are); a level of this page's own plays through it
+  // too (scene/channels/audio.js, `window.parent.__mojAudio`: its engines out through `bus()`, the level's own channel,
+  // cut as the level ends so nothing it scheduled plays on). A browser without one: the audio elements, as before
+  const AUD = { ctx: null, bus: null, failed: false };
+  function audioCtx() {
+    if (!AUD.ctx && !AUD.failed) { try { const AC = window.AudioContext || window.webkitAudioContext; AUD.ctx = AC ? new AC() : null; } catch (e) { AUD.ctx = null; } if (!AUD.ctx) AUD.failed = true; }
+    if (AUD.ctx && AUD.ctx.state === 'suspended') AUD.ctx.resume().catch(() => {});
+    return AUD.ctx;
+  }
+  window.__mojAudio = { get ctx() { return audioCtx(); }, bus() { const c = audioCtx(); if (!c) return null; if (!AUD.bus) { AUD.bus = c.createGain(); AUD.bus.connect(c.destination); } return AUD.bus; } };
+  function cutLevelSound() { if (AUD.bus) { try { AUD.bus.disconnect(); } catch (e) { /* none */ } AUD.bus = null; } }
+  for (const ev of ['keydown', 'pointerdown', 'touchend']) window.addEventListener(ev, () => { if (AUD.ctx || settings.sfxOn) audioCtx(); }, true);
+  // a sound file as a buffer in it, once (null: none, or no context: the audio element then)
+  const bufs = {};
+  const bufOf = (src) => { const c = audioCtx(); if (!c) return Promise.resolve(null); if (!bufs[src]) bufs[src] = fetch(src).then((r) => r.arrayBuffer()).then((a) => new Promise((res, rej) => c.decodeAudioData(a, res, rej))).catch(() => null); return bufs[src]; };
   const STINGERS = cfg.stingers || null, stingerBlob = {};
-  let stingerEl = null;
-  const warmStinger = (src) => { if (src && !stingerBlob[src]) stingerBlob[src] = fetch(src).then((r) => r.blob()).then((b) => URL.createObjectURL(b)).catch(() => null); };
+  let stingerEl = null, stingerSrc = null;
+  const stingerOn = () => !!stingerSrc || !!(stingerEl && !stingerEl.paused && !stingerEl.ended);
+  const warmStinger = (src) => { if (!src) return; if (audioCtx()) { bufOf(src); return; } if (!stingerBlob[src]) stingerBlob[src] = fetch(src).then((r) => r.blob()).then((b) => URL.createObjectURL(b)).catch(() => null); };
   function playStinger(src) {
     if (!src || !settings.sfxOn) return;
     post({ moj: W.audio, on: false, volume: 1 });
+    const c = audioCtx();
+    if (c) {
+      bufOf(src).then((b) => {
+        if (!b) return;
+        screensStop(); if (stingerSrc) { try { stingerSrc.stop(); } catch (e) { /* none */ } }
+        const g = c.createGain(); g.gain.value = 0.6; g.connect(c.destination);
+        const n = c.createBufferSource(); n.buffer = b; n.connect(g); n.onended = () => { if (stingerSrc === n) { stingerSrc = null; if (SCREENS) screensPlay(); } };
+        stingerSrc = n; n.start();
+      });
+      return;
+    }
     warmStinger(src);
     stingerBlob[src].then((url) => { if (!url) return; stingerEl = stingerEl || new Audio(); if (SCREENS && !stingerEl.onended) stingerEl.onended = screensPlay; screensStop(); stingerEl.src = url; stingerEl.volume = 0.6; stingerEl.play().catch(() => {}); });
   }
@@ -652,17 +681,31 @@ export function playShellRuntime(cfg, K) {
   // THE SCREENS' SCORE (music.menu): looped while a screen is up (the title, the menus, the results), stopped as a level
   // launches, held under a stinger; a browser lets it start once the player has pressed something, so a press tries again
   const SCREENS = cfg.screens || null;
-  let screensEl = null, onScreens = false;
+  let screensEl = null, onScreens = false, screensSrc = null, screensWant = 0;
   function screensPlay() {
-    if (!SCREENS || !onScreens || !settings.sfxOn || (stingerEl && !stingerEl.paused && !stingerEl.ended)) return;
+    if (!SCREENS || !onScreens || !settings.sfxOn || stingerOn()) return;
+    const c = audioCtx();
+    if (c) {
+      if (screensSrc) return;
+      const want = ++screensWant;
+      bufOf(SCREENS).then((b) => {
+        if (want !== screensWant || screensSrc || !onScreens || !settings.sfxOn || stingerOn()) return;
+        if (!b) { screensEl = screensEl || Object.assign(new Audio(SCREENS), { loop: true, volume: 0.5 }); screensEl.play().catch(() => {}); return; }
+        const g = c.createGain(); g.gain.value = 0.5; g.connect(c.destination);
+        const n = c.createBufferSource(); n.buffer = b; n.loop = true; n.connect(g); n.start(); screensSrc = n;
+      });
+      return;
+    }
     if (!screensEl) { screensEl = new Audio(SCREENS); screensEl.loop = true; screensEl.volume = 0.5; }
     if (screensEl.paused) screensEl.play().catch(() => {});
   }
-  function screensStop() { if (screensEl) screensEl.pause(); }
+  function screensStop() { screensWant++; if (screensSrc) { try { screensSrc.stop(); } catch (e) { /* none */ } screensSrc = null; } if (screensEl) screensEl.pause(); }
   if (SCREENS) { window.addEventListener('keydown', screensPlay); window.addEventListener('pointerdown', screensPlay); }
   function launch(lv, arrive, carry, stage, picked) {
     onScreens = false; screensStop();
     if (stingerEl) stingerEl.pause();
+    if (stingerSrc) { try { stingerSrc.stop(); } catch (e) { /* none */ } stingerSrc = null; }
+    cutLevelSound();   // (the level before's sound, cut: a new level, a new channel)
     if (STINGERS) { warmStinger(STINGERS.victory); warmStinger(STINGERS.defeat); }
     launches += 1;
     // (a megaworld: the map loaded is the current map; resumed, it is arrived at by the way it was last come in by)
