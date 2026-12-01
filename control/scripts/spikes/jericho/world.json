@@ -2768,11 +2768,12 @@
               24.7
             ],
             "size": [
-              0.3,
-              0.19,
-              0.025
+              0.36,
+              0.22,
+              0.04
             ],
             "colour": "#ffd54a",
+            "z": 0.02,
             "hidden": true
           }
         ]
@@ -3119,13 +3120,12 @@
             },
             {
               "shot": {
-                "frame": "over",
+                "frame": "overhead",
                 "on": [
-                  "card",
-                  "hero"
+                  "card"
                 ]
               },
-              "for": 0.5
+              "for": 2.4
             },
             {
               "do": [
