@@ -1114,6 +1114,8 @@ function __updateGearLines() {
   // the rule's choice shown; and a body's POSE LAYERS (\`body.layers\`): none, not a byte
   const hasSheath = (entities || []).some((e) => e && e.rule && e.rule.combat && e.rule.combat.sheathed);
   const figHasLayers = (entities || []).some((e) => e && e.body && e.body.layers);
+  // (a weapon CARRIED as the body moves in combat, rules-platform.js `combat.carry`: the low carry; none, not a byte)
+  const carryOn = (entities || []).some((e) => e && e.rule && e.rule.combat && e.rule.combat.carry);
   // (hands up, a taken car's driver at a gun: worlds/controllable/drivers.js `surrender`; none, not a byte)
   const surrenderOn = (entities || []).some((e) => e && e.body && e.body.layers && e.body.layers.surrender);
   // a body with LOOKS (gameworld/wardrobe.js: a member's figure in each armour it may wear, \`looks: { base, by }\`): each
@@ -2699,6 +2701,47 @@ function __poseLayers(e, fig, dt) {
   }
   return out.length ? out : null;
 }
+` : ''}${carryOn ? `// THE LOW CARRY (\`combat.carry: 'low'\`, gameworld/levels.js: a hero that runs its fights with the blade out): moving in
+// combat with its weapon drawn, the weapon arm is CARRIED, not pumped or flung back. Its pose on the torso (each bone's turn
+// and place in the torso's own frame) is drawn toward a held one, so the legs, the trunk and the free arm keep the gait,
+// and the arm rides the trunk's lean and twist: from the arm as it hangs at rest, the elbow given a soft bend, the wrist
+// flexed so the blade's point drops down and back, away from the legs, and the upper arm set a little back and out from
+// the shoulder. HOLD of it, the gait's own swing left in for the rest (a carried arm still sways). Eased in and out (8/s);
+// a blow, a dodge or a stagger owns the arm as it owns the body
+const __CARRY = { low: { hold: 0.9, back: 18, out: 10, elbow: 15, wrist: -65 } };
+const __cyQ = new THREE.Quaternion(), __cyQi = new THREE.Quaternion(), __cyR = new THREE.Quaternion(), __cyV = new THREE.Vector3();
+const __CY_ARM = /^(upperArm|foreArm|hand|thumb\\d|index\\d|middle\\d|ring\\d|little\\d|elbowFold|elbowCrease|shoulderFold)R$/, __CY_FORE = /^(foreArm|hand|thumb\\d|index\\d|middle\\d|ring\\d|little\\d|elbowFold|elbowCrease)R$/, __CY_HAND = /^(hand|thumb\\d|index\\d|middle\\d|ring\\d|little\\d)R$/, __CY_HALF = /^(elbowFold|elbowCrease)R$/;
+// the held pose on the torso: per arm bone { q, d } (its turn on the torso's, and its head from the torso's in the torso's
+// frame), from the rest pose (the figure's frame: right +x, forward +y, up +z), each joint turned in its order from the hand up
+function __carryPose(fig, C) {
+  const memo = fig.__cy || (fig.__cy = {}), key = JSON.stringify(C);
+  if (memo[key]) return memo[key];
+  const ti = fig.bones.findIndex((b) => b.id === 'torso'), T = {};
+  if (ti < 0) return (memo[key] = { ti, T });
+  const h0 = fig.bones[ti].head;
+  fig.bones.forEach((b, i) => { if (__CY_ARM.test(b.id)) T[i] = { q: new THREE.Quaternion(), d: new THREE.Vector3(b.head[0] - h0[0], b.head[1] - h0[1], b.head[2] - h0[2]) }; });
+  const at = (re) => fig.bones.findIndex((b) => re.test(b.id)), U = at(/^upperArmR$/), F = at(/^foreArmR$/), H = at(/^handR$/);
+  if (T[U] && T[F] && T[H]) {
+    const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
+    const turn = (set, J, axis, deg) => { for (const bi in T) { const id = fig.bones[bi].id; if (!set.test(id)) continue; const a = deg * (__CY_HALF.test(id) && set === __CY_FORE ? 0.5 : 1) * Math.PI / 180; __cyR.setFromAxisAngle(axis, a); T[bi].q.premultiply(__cyR); T[bi].d.sub(J).applyQuaternion(__cyR).add(J); } };
+    turn(__CY_HAND, T[H].d.clone(), X, C.wrist);     // (the wrist: + lifts the point forward, − drops it back)
+    turn(__CY_FORE, T[F].d.clone(), X, C.elbow);     // (the elbow's soft bend, the forearm forward)
+    turn(__CY_ARM, T[U].d.clone(), X, -C.back);      // (the upper arm back from the shoulder)
+    turn(__CY_ARM, T[U].d.clone(), Y, -C.out);       // (and out from the side)
+  }
+  return (memo[key] = { ti, T });
+}
+function __carryLayer(e, fig, mix, dt) {
+  const R = e.rule && e.rule.combat, C = R && __CARRY[R.carry];
+  if (!C) return null;
+  const busy = e.swingT != null || e.dodgeT != null || e.staggerT != null || !!e.mvPose;
+  const mode = mix && typeof mix.mode === 'string' ? mix.mode : '';
+  const want = e.combat && e.moving && e.grounded !== false && !busy && e.body && e.body.figure === R.drawn && mode && mode !== 'idle' && mode.indexOf('mv_') !== 0 ? 1 : 0;
+  e.__cyw = (e.__cyw || 0) + (want - (e.__cyw || 0)) * Math.min(1, (dt || 0) * 8);
+  if (e.__cyw < 1e-3 || !mode || mode.indexOf('mv_') === 0) return null;
+  const P = __carryPose(fig, C);
+  return P.ti < 0 ? null : { ti: P.ti, T: P.T, w: e.__cyw * C.hold, tq: new THREE.Quaternion(), tp: [0, 0, 0] };
+}
 ` : ''}${moveset ? `// A SIDEARM'S AIM LAYER (gameworld/combos.js a weapon's sidearm, hero-swing-body.js aimClip): its weight eased in and
 // out (a tenth of a second), the bones below the spine (the hips, the legs) left to the walk; the spine's base its root
 const __aimQX = new THREE.Quaternion(), __aimQY = new THREE.Quaternion(), __aimAX = new THREE.Vector3(1, 0, 0), __aimH = new THREE.Vector3();
@@ -2959,6 +3002,7 @@ ${camera && camera.rule === 'side-map' ? `  // (on a side map, a body with nothi
   }
 ${figHasLive ? `  const LV = fig.live ? __rigLive(e, rig, dt) : null;
 ` : ''}${figHasLayers ? `  const PL = e.body && e.body.layers ? __poseLayers(e, fig, dt) : null;
+` : ''}${carryOn ? `  const CY = __carryLayer(e, fig, mix, dt);
 ` : ''}${busterOn ? `  const BS = __busterSwap(e, fig, rig, dt), BA = __busterArm(e, fig, rig, dt);
 ` : ''}${talkJaw ? `  // (a line it says on the landmark head: its jaw's degrees on the line's clock, while the scene channel plays it)
   const TJ = __world.take && fig.face && fig.face.jaws && __world.take.clip.indexOf('talk:') === 0 ? fig.face.jaws[__world.take.clip] : null;
@@ -2986,7 +3030,17 @@ ${figHasLive ? `  const LV = fig.live ? __rigLive(e, rig, dt) : null;
       else if (AL.at) { __aimH.set(__rigPA[0] - AL.at[0], __rigPA[1] - AL.at[1], __rigPA[2] - AL.at[2]).applyQuaternion(AL.q); __rigPA[0] = AL.at[0] + __aimH.x; __rigPA[1] = AL.at[1] + __aimH.y; __rigPA[2] = AL.at[2] + __aimH.z; }
       __rigQA.premultiply(AL.q);
     }` : ''}
-    if (fig.bones[bi].id === 'head' && Math.abs(rig.lookA) > 1e-4) {
+${carryOn ? `    // the low carry: the weapon arm drawn toward its held pose on the torso, the torso as the gait has it now
+    if (CY) {
+      if (bi === CY.ti) { CY.tq.copy(__rigQA); CY.tp[0] = __rigPA[0]; CY.tp[1] = __rigPA[1]; CY.tp[2] = __rigPA[2]; }
+      else if (CY.T[bi]) {
+        const G = CY.T[bi];
+        __cyQi.copy(CY.tq).invert(); __cyQ.copy(__cyQi).multiply(__rigQA).slerp(G.q, CY.w);
+        __cyV.set(__rigPA[0] - CY.tp[0], __rigPA[1] - CY.tp[1], __rigPA[2] - CY.tp[2]).applyQuaternion(__cyQi).lerp(G.d, CY.w).applyQuaternion(CY.tq);
+        __rigQA.copy(CY.tq).multiply(__cyQ); __rigPA[0] = CY.tp[0] + __cyV.x; __rigPA[1] = CY.tp[1] + __cyV.y; __rigPA[2] = CY.tp[2] + __cyV.z;
+      }
+    }
+` : ''}    if (fig.bones[bi].id === 'head' && Math.abs(rig.lookA) > 1e-4) {
       __rigQL.setFromAxisAngle(__RIG_Z, rig.lookA);
       __rigQA.premultiply(__rigQL);
     }${talkJaw ? `

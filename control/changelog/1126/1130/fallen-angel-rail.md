@@ -150,3 +150,9 @@
   world's clock, and the light a feather takes is capped, so they stay black beside the ring's lamp.
 - The Fallen Angel feel moves like a person, not a blur (`feel/cards.js` `fallen-angel`): walk 1.8, run 5.2, sprint
   7.5 m/s (from 2.2, 7 and 9.5); the Halo's ×1.2 makes the run 6.2. The snap stays in the accel and the turn.
+- A hero that runs its fights with the blade out carries it low (`combat.carry: 'low'`, given to a stylish game's action
+  hero by `levels.js`; the page's `__carryLayer`). Moving in combat with the weapon drawn, the weapon arm's pose on the
+  torso is drawn (0.9 of the way) toward a held one built from the arm at rest: a soft elbow, the upper arm a little back
+  and out, the wrist flexed so the point drops down and behind, clear of the legs. The legs, the trunk and the free arm
+  keep the gait, so the arm rides the run's lean and twist instead of pumping the blade or flinging it back; a blow, a
+  dodge or a stagger takes the arm. A page whose hero asks for no carry carries none of it.
