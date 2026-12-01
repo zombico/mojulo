@@ -30,6 +30,9 @@ describe('the Star Saber\'s arts', () => {
     const s3 = world(['moondragon']); step(s3, {}, 10); step(s3, { special: 1, forward: -1, strafe: 1 }); step(s3, {}, 6);
     expect(s3.byId.hero.locomotion).toBe('saber_rise'); expect(s3.byId.hero.gaitPhase).toBeCloseTo(s3.byId.hero.swingT, 6);
     expect(h.invincible).toBeFalsy();
+    // (the keyboard's run comes as the turn (A / D), the pad's as the strafe: either is forward)
+    const s4 = world(['moondragon']); step(s4, {}, 10); step(s4, { special: 1, forward: -1, turn: 1 }); step(s4, {}, 6);
+    expect(s4.byId.hero.mvMove).toBe('saber-rise');
     // (without it, the same press does nothing of the kind)
     const s2 = world(['mastery']); step(s2, {}, 10); step(s2, { special: 1, forward: -1, strafe: 1 }); step(s2, {}, 10);
     expect(s2.byId.hero.transform.pos[2]).toBeLessThan(0.01);

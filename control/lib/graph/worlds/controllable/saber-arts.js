@@ -31,8 +31,9 @@
 export function buildSaberArts(E) {
   const step = E.stepWorld, fwdXY = E.fwdXY, resolveBlocking = E.resolveBlocking;
   const down = (input) => (input && input.forward || 0) < -0.5;
-  // (forward: the stick's lane-wise push toward her facing; the side map's lane runs along +y, its stick the strafe)
-  const forward = (e, input) => { const f = fwdXY(e.transform.heading), s = (input && input.strafe) || 0; return Math.abs(s) > 0.3 && s * f[1] > 0; };
+  // (forward: the stick's lane-wise push toward her facing; the side map's lane runs along +y, its push the strafe and the
+  // turn together, as the platform rule reads them where it moves in the world's frame (the keyboard's A / D are the turn))
+  const forward = (e, input) => { const f = fwdXY(e.transform.heading), s = ((input && input.strafe) || 0) + ((input && input.turn) || 0); return Math.abs(s) > 0.3 && s * f[1] > 0; };
   E.stepWorld = function stepWithSaberArts(state, input, dt, hooks) {
     const d = dt || 1 / 60, e = state.byId && state.pilotId ? state.byId[state.pilotId] : null, A = e && e.rule && e.rule.starSaber;
     if (!A || e.gone || e.downed) return step(state, input, dt, hooks);
