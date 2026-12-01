@@ -6284,50 +6284,66 @@ function __haloMat(m, fig) {
 // read as stripes), the coverts a cold sheen at their tips, the underside a matte black; and a pale rim where a feather
 // turns from the eye, as the statue skin's
 function __haloWing(side) {
-  const P = [], C = [], Q = [], hx = (i, s) => { let h = 2166136261 ^ (i * 374761393 + s * 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-  const nl = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-  // the wing's plane: X out (and swept a little back), Y up, N its upper face (the back, −y)
-  const X = nl([side, -0.22, 0]), Y = nl([0, -0.08, 1]), N0 = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]], N = N0[1] > 0 ? [-N0[0], -N0[1], -N0[2]] : N0;
-  const at3 = (x, y, z) => [side * 0.06 + X[0] * x + Y[0] * y + N[0] * z, X[1] * x + Y[1] * y + N[1] * z, X[2] * x + Y[2] * y + N[2] * z];
-  // the arm (humerus, forearm, hand): rising steeply from the shoulder blade, opening out to the wrist, the hand raised
-  const arm = [[0.26, 62], [0.34, 36], [0.3, 22]], J = [[0, 0]];
-  arm.forEach(([len, deg]) => { const a = deg * Math.PI / 180, q = J[J.length - 1]; J.push([q[0] + Math.cos(a) * len, q[1] + Math.sin(a) * len]); });
-  const on = (b, t) => [J[b][0] + (J[b + 1][0] - J[b][0]) * t, J[b][1] + (J[b + 1][1] - J[b][1]) * t], ang = (b) => Math.atan2(J[b + 1][1] - J[b][1], J[b + 1][0] - J[b][0]);
+  const hx = (i, s) => { let h = 2166136261 ^ (i * 374761393 + s * 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const nl = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, mix = (a, b, f) => a + (b - a) * f;
+  // the arm (humerus, forearm, hand), each bone's angle in the wing's plane spread → folded: rising steeply from the shoulder
+  // blade and opening out to a raised hand; folded in a Z at the shoulder (the humerus down, the forearm back up beside
+  // it, the hand down again), as a bird folds (fauna/wing.js's one FOLD dial), the root never moving
+  const ARM = [[0.26, 62, -70], [0.34, 36, 100], [0.3, 22, -80]], DOWN = -95;
   const TONE = { flight: [[0.05, 0.05, 0.062], [0.068, 0.066, 0.08], [0.04, 0.04, 0.05]], covert: [[0.06, 0.06, 0.075], [0.08, 0.08, 0.098], [0.05, 0.05, 0.062]] }, TIP = [0.16, 0.18, 0.24];
-  const put = (p, c) => { P.push(p[0], p[1], p[2]); C.push(c[0], c[1], c[2]); };
-  const tri = (a, b, c, ca, cb, cc) => { put(a, ca); put(b, cb); put(c, cc); };
-  let n = 0;
-  // one vane: from its anchor on bone b at t, turned \`deg\` from the bone toward the trailing edge; its width narrowing
-  // past \`slot\` (emargination) and to its tip; bowed off the plane, its shaft raised; the upper face's tone, the tip band
-  const vane = (b, t, deg, len, w, layer, kind, slot, tipFrom) => {
-    const i = n++, A = on(b, t), a = ang(b) - deg * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], q = [-d[1], d[0]];
-    const T = TONE[kind === 'flight' ? 'flight' : 'covert'], k = Math.floor(hx(i, 1) * 3), tone = T[k], st = [0, 0.15, 0.35, 0.55, 0.72, 0.86, 0.95];
-    const wid = (s) => w * (s < 0.12 ? 0.45 + 4.6 * s : 1) * (slot && s > 0.45 ? 1 - slot * (s - 0.45) / 0.55 : 1) * (s > 0.85 ? 1 - 1.8 * (s - 0.85) : 1);
-    const ring = st.map((s) => { const c = [A[0] + d[0] * len * s, A[1] + d[1] * len * s], h = wid(s) / 2, z = layer + 0.022 * len * Math.sin(Math.PI * s) + 0.004 * (hx(i, 2) - 0.5);
-      return [at3(c[0] - q[0] * h, c[1] - q[1] * h, z - 0.004), at3(c[0], c[1], z + 0.05 * h + 0.002), at3(c[0] + q[0] * h, c[1] + q[1] * h, z - 0.004)]; });
-    const col = (s) => (tipFrom && s >= tipFrom ? TIP : tone), tip = at3(A[0] + d[0] * len, A[1] + d[1] * len, layer);
-    for (let j = 0; j + 1 < st.length; j++) { const r = ring[j], u = ring[j + 1], c0 = col(st[j]), c1 = col(st[j + 1]);
-      for (let e = 0; e < 2; e++) { tri(r[e], r[e + 1], u[e + 1], c0, c0, c1); tri(r[e], u[e + 1], u[e], c0, c1, c1); } }
-    const r = ring[st.length - 1], ct = col(1); tri(r[0], r[1], tip, ct, ct, ct); tri(r[1], r[2], tip, ct, ct, ct);
-    // its underside a step below, matte (its own mesh: the ring's lamp over the head never lights it gold)
-    for (let j = 0; j + 1 < st.length; j++) { const r0 = ring[j], u0 = ring[j + 1], lo = (p) => [p[0] - N[0] * 0.003, p[1] - N[1] * 0.003, p[2] - N[2] * 0.003]; Q.push(...lo(r0[0]), ...lo(u0[2]), ...lo(r0[2]), ...lo(r0[0]), ...lo(u0[0]), ...lo(u0[2])); }
-  };
+  // the feathers: [bone, at, spread angle off the bone, length, width, layer, slot]; folded, every one hangs down the
+  // back (DOWN, fanned a little: the inner ones nearer the spine)
   const flight = [];
-  for (let k = 0; k < 3; k++) flight.push([0, 0.5 + 0.2 * k, 100, 0.32 + 0.04 * k, 0.11, 0.014 - 0.002 * k, 0]);   // the tertials
-  for (let k = 0; k < 14; k++) { const u = k / 13; flight.push([1, 0.03 + 0.97 * u, 97 - 3 * u, 0.5 + 0.04 * Math.sin(Math.PI * u), 0.1, 0.005 * (1 - u), 0]); }   // the secondaries: one long straight trailing edge
-  for (let k = 0; k < 10; k++) { const t = k / 9; flight.push([2, 0.1 + 0.9 * t, 95 + (8 - 95) * Math.pow(t, 0.9), 0.56 + 0.22 * Math.sin(Math.PI * Math.min(1, t * 1.15)), 0.1 * (1 - 0.18 * t), 0.007 + 0.005 * t, t > 0.4 ? 0.6 : 0]); }   // the primaries, the outer six slotted fingers
-  for (const f of flight) vane(f[0], f[1], f[2], f[3], f[4], f[5], 'flight', f[6], 0);
-  for (const f of flight) vane(f[0], f[1], f[2], f[3] * 0.42, f[4] * 1.05, f[5] + 0.024, 'covert', 0, 0.7);    // the greater coverts
-  for (const f of flight) vane(f[0], f[1], f[2], f[3] * 0.22, f[4] * 1.05, f[5] + 0.036, 'covert', 0, 0.82);   // the lesser coverts
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); geo.computeVertexNormals();
+  for (let k = 0; k < 3; k++) flight.push([0, 0.5 + 0.2 * k, 100, 0.32 + 0.04 * k, 0.11, 0.014 - 0.002 * k, 0, -16 + 2 * k]);   // the tertials
+  for (let k = 0; k < 14; k++) { const u = k / 13; flight.push([1, 0.03 + 0.97 * u, 97 - 3 * u, 0.5 + 0.04 * Math.sin(Math.PI * u), 0.1, 0.005 * (1 - u), 0, -9 + 9 * u]); }   // the secondaries: one long straight trailing edge
+  for (let k = 0; k < 10; k++) { const t = k / 9; flight.push([2, 0.1 + 0.9 * t, 95 + (8 - 95) * Math.pow(t, 0.9), 0.56 + 0.22 * Math.sin(Math.PI * Math.min(1, t * 1.15)), 0.1 * (1 - 0.18 * t), 0.007 + 0.005 * t, t > 0.4 ? 0.6 : 0, 1 + 11 * t]); }   // the primaries, the outer six slotted fingers
+  const rows = [...flight.map((f) => [f, 1, 0, 0, 'flight', 0]), ...flight.map((f) => [f, 0.42, 0.024, 0.7, 'covert', 1]), ...flight.map((f) => [f, 0.22, 0.036, 0.82, 'covert', 1])];
+  // the whole wing at fold f, written into P (the feathers' faces), C (their tones) and Q (their matte undersides), the
+  // same corners in the same order at every f, its root at the pivot's origin
+  function gen(f, P, C, Q) {
+    let ip = 0, ic = 0, iq = 0;
+    // the wing's plane: X out (rolled back as it folds, the closed wings a V standing off the back), Y up, N its upper
+    // face (the back, −y); folded, its down tilted back off the coat, so the closed wings hang clear of it
+    const X = nl([side * mix(1, 0.5, f), mix(-0.22, -0.95, f), 0]), Y = nl([0, mix(-0.08, 0.32, f), 1]), N0 = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]], N = N0[1] > 0 ? [-N0[0], -N0[1], -N0[2]] : N0;
+    const at3 = (x, y, z) => [X[0] * x + Y[0] * y + N[0] * z, X[1] * x + Y[1] * y + N[1] * z, X[2] * x + Y[2] * y + N[2] * z];
+    const J = [[0, 0]], A = [];
+    ARM.forEach(([len, s0, s1]) => { const a = mix(s0, s1, f) * Math.PI / 180, q = J[J.length - 1]; A.push(a); J.push([q[0] + Math.cos(a) * len, q[1] + Math.sin(a) * len]); });
+    const put = (p, c) => { P[ip++] = p[0]; P[ip++] = p[1]; P[ip++] = p[2]; if (C) { C[ic++] = c[0]; C[ic++] = c[1]; C[ic++] = c[2]; } };
+    const tri = (a, b, c, ca, cb, cc) => { put(a, ca); put(b, cb); put(c, cc); };
+    const low = (p) => { Q[iq++] = p[0] - N[0] * 0.003; Q[iq++] = p[1] - N[1] * 0.003; Q[iq++] = p[2] - N[2] * 0.003; };
+    let n = 0;
+    // one vane: from its anchor on its bone, turned off the bone toward the trailing edge (spread) or down the back
+    // (folded); its width narrowing past \`slot\` (emargination) and to its tip; bowed off the plane, its shaft raised
+    for (const [F, lk, lift, tipFrom, kind, wk] of rows) {
+      const [b, t, deg, len0, w0, layer0, slot0, fan] = F, i = n++, len = len0 * lk, w = w0 * (wk ? 1.05 : 1), layer = layer0 + lift, slot = kind === 'flight' ? slot0 : 0;
+      const An = [J[b][0] + (J[b + 1][0] - J[b][0]) * t, J[b][1] + (J[b + 1][1] - J[b][1]) * t], a = mix(A[b] - deg * Math.PI / 180, (DOWN + fan) * Math.PI / 180, f);
+      const d = [Math.cos(a), Math.sin(a)], q = [-d[1], d[0]], T = TONE[kind], tone = T[Math.floor(hx(i, 1) * 3)], st = [0, 0.15, 0.35, 0.55, 0.72, 0.86, 0.95];
+      const wid = (s) => w * (s < 0.12 ? 0.45 + 4.6 * s : 1) * (slot && s > 0.45 ? 1 - slot * (s - 0.45) / 0.55 : 1) * (s > 0.85 ? 1 - 1.8 * (s - 0.85) : 1);
+      const ring = st.map((s) => { const c = [An[0] + d[0] * len * s, An[1] + d[1] * len * s], h = wid(s) / 2, z = layer + 0.022 * len * Math.sin(Math.PI * s) + 0.004 * (hx(i, 2) - 0.5);
+        return [at3(c[0] - q[0] * h, c[1] - q[1] * h, z - 0.004), at3(c[0], c[1], z + 0.05 * h + 0.002), at3(c[0] + q[0] * h, c[1] + q[1] * h, z - 0.004)]; });
+      const col = (s) => (tipFrom && s >= tipFrom ? TIP : tone), tip = at3(An[0] + d[0] * len, An[1] + d[1] * len, layer);
+      for (let j = 0; j + 1 < st.length; j++) { const r = ring[j], u = ring[j + 1], c0 = col(st[j]), c1 = col(st[j + 1]);
+        for (let e = 0; e < 2; e++) { tri(r[e], r[e + 1], u[e + 1], c0, c0, c1); tri(r[e], u[e + 1], u[e], c0, c1, c1); } }
+      const r = ring[st.length - 1], ct = col(1); tri(r[0], r[1], tip, ct, ct, ct); tri(r[1], r[2], tip, ct, ct, ct);
+      // its underside a step below, matte (its own mesh: the ring's lamp over the head never lights it gold)
+      for (let j = 0; j + 1 < st.length; j++) { const r0 = ring[j], u0 = ring[j + 1]; low(r0[0]); low(u0[2]); low(r0[2]); low(r0[0]); low(u0[0]); low(u0[2]); }
+    }
+    return [ip, iq];
+  }
+  const nF = rows.length, P = new Float32Array(nF * 26 * 9), C = new Float32Array(P.length), Q = new Float32Array(nF * 6 * 18);
+  gen(0, P, C, Q);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.1, side: THREE.DoubleSide });
   const R = __haloWing.R || (__haloWing.R = { value: 0.55 });
   mat.onBeforeCompile = (sh) => { sh.uniforms.uWingRim = R; sh.fragmentShader = 'uniform float uWingRim;\\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.74, 0.8, 0.95) * uWingRim * pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 3.0);\\n#include <opaque_fragment>'); };
   mat.customProgramCacheKey = () => 'halowing';
-  const ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Q), 3)); ug.computeVertexNormals();
+  const ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.BufferAttribute(Q, 3)); ug.computeVertexNormals();
   const um = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
-  const pivot = new THREE.Group();
+  // the pivot at the root on the shoulder blade: a beat turns the wing about it, a fold re-poses it from it
+  const pivot = new THREE.Group(); pivot.position.set(side * 0.06, 0, 0);
   for (const m of [new THREE.Mesh(geo, mat), new THREE.Mesh(ug, um)]) { m.raycast = function () {}; m.castShadow = true; m.frustumCulled = false; pivot.add(m); }
+  let at = 0;
+  pivot.userData.fold = (f) => { if (Math.abs(f - at) < 0.004) return; at = f; gen(f, P, null, Q); geo.attributes.position.needsUpdate = true; ug.attributes.position.needsUpdate = true; geo.computeVertexNormals(); ug.computeVertexNormals(); };
   return pivot;
 }
 const __wings = new THREE.Group(), __wingR = __haloWing(1), __wingL = __haloWing(-1);
@@ -6361,13 +6377,13 @@ __wings.add(__wingR, __wingL); __wings.visible = false;
     if (bone && __wings.parent !== bone) { const T = rf.fig.bones[ti].tail; bone.add(__wings); __wings.position.set(T[0], T[1] - 0.13, T[2] - 0.13); }
     __wings.visible = k > 0.02 && !!bone;
     // (spread wide with the burst as it begins, then swept back and folded behind the hero while it fights, edge-on to a
-    // camera behind it: 1.3 s open, eased shut, hung down the back like a statue's closed wings, their rim dimmed;
+    // camera behind it: 1.3 s open, eased shut, folded at their joints from a root that never moves, hung down the back like a statue's closed wings, their rim dimmed;
     // they beat only while open)
     if (__wings.visible) {
       const shut = on && bt > 1.3 ? 1 : 0; fold += (shut - fold) * Math.min(1, dt * 5);
-      const f = 0.12 * Math.sin(now / 420) * k * (1 - fold), sweep = 0.5 * fold, drop = 1.35 * fold;
-      __wings.scale.setScalar((0.05 + 0.95 * k) * (0.82 - 0.1 * fold)); __haloWing.R.value = 0.55 * (1 - 0.75 * fold);
-      __wingR.rotation.set(0, -f + drop, -sweep, 'ZYX'); __wingL.rotation.set(0, f - drop, sweep, 'ZYX');
+      const f = 0.12 * Math.sin(now / 420) * k * (1 - fold);
+      __wings.scale.setScalar((0.05 + 0.95 * k) * 0.82); __haloWing.R.value = 0.55 * (1 - 0.75 * fold);
+      __wingR.userData.fold(fold); __wingL.userData.fold(fold); __wingR.rotation.y = -f; __wingL.rotation.y = f;
     } else fold = 0;
   })();
 })();

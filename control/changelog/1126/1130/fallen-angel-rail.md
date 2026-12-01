@@ -138,5 +138,7 @@
 - The Halo transformation throws back the foes near the hero as it begins (`style.js` halo `burst`, 2400 J by default,
   `reach` 3.5 m, falling off to nothing at its edge; 0 none). It goes through knock.js, which a page with a bursting halo
   now carries; a world without knockback only staggers them. On the page the wings spread with the burst, then after
-  1.3 s fold down the back like a statue's closed wings, their rim dimmed, so they keep out of the fighting camera's
+  1.3 s fold at their joints (the humerus down, the forearm back up beside it, the hand down again, as fauna/wing.js
+  folds a bird's) from a root pinned on the shoulder blade, hung down the back and off the coat like a statue's closed
+  wings, their rim dimmed, so they keep out of the fighting camera's
   view. The ring and the wings are smaller.
