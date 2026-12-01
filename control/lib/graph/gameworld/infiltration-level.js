@@ -236,12 +236,14 @@ export function infiltrationEnds(P0) {
   return { spawn: at3(P.start), heading: P.heading, exit: at3(last), exitFrom: 'the way on', beats: [{ beat: 'trailhead', at: at3(P.start) }, ...P.tasks.filter((t) => t.at).map((t, k) => ({ beat: `task-${k + 1}`, at: at3(t.at) })), { beat: 'exit', at: at3(last) }], planar: true, ...(P.marks || P.pen || P.yard ? { marks: [...(P.pen || P.yard ? Object.entries(builtOf(P).marks).filter(([id]) => !(P.marks ?? []).some((m) => m.id === id)).map(([id, at]) => ({ id, at: at.slice() })) : []), ...(P.marks ?? []).map((m) => ({ id: m.id, at: m.at.slice() }))] } : {}) };
 }
 
-/** The level's mechanics: its tasks in order, the way on the last (objectives.js); being seen loses nothing. */
+/** The level's mechanics: its tasks in order, the way on the last (objectives.js), each said as a location toast (its
+ *  words a place's name, its `where` the line under it); being seen loses nothing. */
 export function infiltrationMechanics(P0) {
   const P = onLand(P0), fl = P.floor ?? 0;
-  const tasks = [...P.tasks.map((t, k) => ({ id: `t${k + 1}`, kind: t.kind, text: t.text, ...(t.at ? { at: [t.at[0], t.at[1], fl], radius: t.radius, planar: true } : { on: t.on }) })),
-    ...(P.exit ? [{ id: `t${P.tasks.length + 1}`, kind: 'reach', text: P.exit.text, at: [P.exit.at[0], P.exit.at[1], fl], radius: P.exit.radius, planar: true }] : [])];
-  return [{ kind: 'objectives', id: INFILTRATION_TASK, tasks }];
+  const tasks = [...P.tasks.map((t, k) => ({ id: `t${k + 1}`, kind: t.kind, text: t.text, ...(t.where ? { where: t.where } : {}), ...(t.at ? { at: [t.at[0], t.at[1], fl], radius: t.radius, planar: true } : { on: t.on }) })),
+    ...(P.exit ? [{ id: `t${P.tasks.length + 1}`, kind: 'reach', text: P.exit.text, ...(P.exit.where ? { where: P.exit.where } : {}), at: [P.exit.at[0], P.exit.at[1], fl], radius: P.exit.radius, planar: true }] : [])];
+  // (said as places, quietly at the side, never an order across the screen: a stealth level is read, not shouted)
+  return [{ kind: 'objectives', id: INFILTRATION_TASK, say: 'place', tasks }];
 }
 
 // THE CAST'S LIGHT at night (the cast rig, color-theorist/cast-rig-core.js: a body under the world's light, its rim and

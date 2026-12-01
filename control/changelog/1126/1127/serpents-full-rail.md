@@ -332,3 +332,11 @@
   prologue's research wing: the lab building at night, its lobby, its stair core, its two corridors of labs and the
   instrument hall at the east end, a patrol down each corridor, a sentry over a lab door, the freight lift down to the
   prototype bays its way on.
+- **A place said quietly: the location toast** (game/hud-widgets.js `as: 'place'`, game/hud-mana.js,
+  scene/channels/mana-hud.js; game/objectives.js `say: 'place'`, a task's `where`): a level's task was said as a banner
+  across the middle of the screen, an order in capitals. A HUD row may be a place (`{ on, text, sub?, as: 'place' }`): a
+  location toast, the place's name and a quiet line under it, at the side, standing its seconds (4), one at a time; a
+  HUD on mana-ui draws it as its toast moments at the left, a page's own HUD its name as a toast; a HUD with none
+  carries not a byte of it. The objectives may say each task so (`say: 'place'`, its words a place's name and its
+  `where` the line under it), and a stealth level's always do: never an order shouted. The prologue's tasks are its
+  places ("The instrument hall", "Research wing, east end").

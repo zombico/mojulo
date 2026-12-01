@@ -120,9 +120,11 @@ export function readInfiltration(v, at = 'infiltration') {
   if (v.heading !== undefined && !Number.isFinite(v.heading)) fail('.heading is degrees, 90 up the floor');
   // (no exit: the level is won as its last task is met, a scene's end or a call's: its tasks must say what that is)
   const X = Array.isArray(v.exit) ? { at: v.exit } : v.exit;
-  if (X !== undefined && !isObj(X)) fail('.exit is [x, y] or { at, radius?, text? }: the way on');
+  if (X !== undefined && !isObj(X)) fail('.exit is [x, y] or { at, radius?, text?, where? }: the way on');
+  // (a task's words are a place's name, said as a location toast, and `where` the line under it: game/objectives.js)
+  const whereOf = (t, w) => { if (t.where === undefined) return {}; if (!(typeof t.where === 'string' && t.where.length > 0 && t.where.length <= 60)) fail(`${w}.where is the line under the place's name, up to 60 letters`); return { where: t.where }; };
   if (X === undefined && !(Array.isArray(v.tasks) && v.tasks.length)) fail(' has an exit (the way on) or tasks (the level won as the last is met)');
-  const exit = X === undefined ? null : { at: place(X.at, '.exit.at'), radius: X.radius ?? INFILTRATION.reach, text: X.text ?? 'Reach the way on' };
+  const exit = X === undefined ? null : { at: place(X.at, '.exit.at'), radius: X.radius ?? INFILTRATION.reach, text: X.text ?? 'The way on', ...whereOf(X, '.exit') };
   const ids = new Set();
   const named = (id, w) => { if (typeof id !== 'string' || !ID.test(id) || ids.has(id)) fail(`${w}.id is its own short name, lower-case`); ids.add(id); return id; };
   const cover = (v.cover ?? []).map((c, i) => {
@@ -171,8 +173,8 @@ export function readInfiltration(v, at = 'infiltration') {
     const k = ['reach', 'take', 'act'].find((x) => t[x] !== undefined);
     if (!k) fail(`${w} names what is done: reach, take or act`);
     if (t.text !== undefined && !(typeof t.text === 'string' && t.text.length > 0 && t.text.length <= 80)) fail(`${w}.text is words, up to 80 letters`);
-    if (k === 'act') { if (typeof t.act !== 'string' || !t.act) fail(`${w}.act is the bus event that meets it (a scene's end: scene-end:<id>)`); return { kind: 'act', on: t.act, text: t.text ?? 'Do what is asked' }; }
-    return { kind: k, at: place(t[k], `${w}.${k}`), radius: t.radius ?? INFILTRATION.reach, text: t.text ?? (k === 'take' ? 'Take it' : 'Reach it') };
+    if (k === 'act') { if (typeof t.act !== 'string' || !t.act) fail(`${w}.act is the bus event that meets it (a scene's end: scene-end:<id>)`); return { kind: 'act', on: t.act, text: t.text ?? 'Do what is asked', ...whereOf(t, w) }; }
+    return { kind: k, at: place(t[k], `${w}.${k}`), radius: t.radius ?? INFILTRATION.reach, text: t.text ?? (k === 'take' ? 'Take it' : 'Reach it'), ...whereOf(t, w) };
   });
   // THE SEA round a deck (`sea: true | { colour? }`): water to the horizon, its surface under the deck's edge
   let sea = null;

@@ -10,6 +10,8 @@
  *   banner   { on: '<busEventPattern>', text, slot?: 'center', ttl?: 2, color? }
  *   toast    { on, text, as: 'toast', slot?: 'center', ttl?: 0.8, color? }   — a banner that STACKS
  *            { var, as: 'toast', text?: '{delta}', slot?, ttl?, color? }     — fires when the var changes
+ *   place    { on, text, sub?, as: 'place', slot?: 'top-left', ttl?: 4, color? }   — a location toast: a place's name and
+ *            a quiet line under it, at the side (a HUD on mana-ui draws it so; a page's own HUD, its name as a toast)
  *   title    { on, text, as: 'title', theme?, slot?: 'center', ttl?, color?, look?, style?, caps?, edge?, material?,
  *              block?, blockColor? }
  *            — a banner CARVED: its words as 3D letters put on the screen (title-carve.js, the glyph carver's
@@ -48,8 +50,9 @@ import { titleMaterialName, titleMaterial } from './title-material.js';
 
 export const HUD_SLOTS = ['top-left', 'top', 'top-right', 'center', 'bottom-left', 'bottom', 'bottom-right'];
 export const HUD_KINDS = ['text', 'counter', 'bar', 'clock', 'stars'];
-export const MOMENT_KINDS = ['banner', 'toast', 'title'];   // what an `on` row may be `as`
+export const MOMENT_KINDS = ['banner', 'toast', 'title', 'place'];   // what an `on` row may be `as` (a place: a location toast, its name and a quiet `sub` line under it)
 export const TOAST_TTL = 0.8;                        // seconds a damage number lives (default)
+export const PLACE_TTL = 4;                          // seconds a location toast stands (default)
 export const TITLE_TTL = 1.8;                        // seconds a title card stands (default), its entrance and exit inside
 // a title's entrance: slam (scaled down onto the screen, a flash and a jolt), rise (the letters rise one after another and
 // settle), stamp (punched in from the viewer, then a bounce), fade (in slowly, drifting, and out), slide (in from the
@@ -354,6 +357,14 @@ export function normalizeHud(rows, ctx = {}) {
         if (r.material !== undefined && !titleMaterialName(r.material)) errors.push(`${where}.material must name a metal (chrome, gold, silver, copper, bronze, brass, steel, titanium …) or a finish (stone, wood, plastic, satin, glass, neon, cel …): what a title's letters are made of`);
         const d = titleDials({ theme: r.theme, look: TITLE_LOOKS.includes(r.look) ? r.look : undefined, style: TITLE_STYLES.includes(r.style) ? r.style : undefined, edge: TITLE_EDGES.includes(r.edge) ? r.edge : undefined, caps: typeof r.caps === 'boolean' ? r.caps : undefined, color: isHudColor(r.color) ? r.color : undefined, ttl: r.ttl, material: r.material, block: r.block, blockColor: r.blockColor }, { register: ctx.register });
         widgets.push({ kind: 'title', on: r.on, text: isStr(r.text) ? r.text : '', slot: slot || 'center', ...d, ...gate });
+        return;
+      }
+      // (A PLACE: a location toast, where the player is or is bound, said quietly at the side: its name, and under it a
+      // line (`sub`); a toast that knows it is a place, so a HUD that draws places draws it so, and one that draws none
+      // shows its name as a toast)
+      if (k === 'place') {
+        if (r.sub !== undefined && !isStr(r.sub)) errors.push(`${where}.sub is the place's quiet line, a string`);
+        widgets.push({ kind: 'toast', place: true, on: r.on, text: isStr(r.text) ? r.text : '', ...(isStr(r.sub) ? { sub: r.sub } : {}), slot: slot || 'top-left', ttl: ttl(PLACE_TTL), color: isHudColor(r.color) ? r.color : undefined, ...gate });
         return;
       }
       widgets.push({ kind: k, on: r.on, text: isStr(r.text) ? r.text : '', slot: slot || 'center', ttl: ttl(k === 'toast' ? TOAST_TTL : 2), color: isHudColor(r.color) ? r.color : undefined, ...gate });

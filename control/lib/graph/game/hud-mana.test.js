@@ -93,6 +93,25 @@ describe('a level\'s HUD as a game draws it', () => {
   });
 });
 
+describe('a place said quietly: a location toast', () => {
+  it('is a toast that knows it is a place; mana-ui draws it at the side, its name and its line, and only where there is one', () => {
+    const { widgets, errors } = normalizeHud([{ on: 'objective:begin', text: '{say}', sub: '{where}', as: 'place' }]);
+    expect(errors).toEqual([]);
+    expect(widgets[0]).toMatchObject({ kind: 'toast', place: true, sub: '{where}', slot: 'top-left' });
+    expect(normalizeHud([{ on: 'x', text: 'a', sub: 3, as: 'place' }]).errors.join()).toMatch(/sub is the place's quiet line/);
+    const M = hudToMana([{ on: 'objective:begin', text: '{say}', sub: '{where}', as: 'place' }], { hero: false });
+    expect(M.feed.rows.places).toEqual([{ on: 'objective:begin', text: '{say}', sub: '{where}', ttl: 4 }]);
+    expect(M.spec.hud.children.find((c) => c.props?.at === 'left').children[0]).toMatchObject({ use: 'moments', props: { rows: { bind: 'places' }, as: 'toast' } });
+    // (no banner: nothing across the middle of the screen)
+    expect(JSON.stringify(M.spec)).not.toContain('"as":"banner"');
+    expect(hudToMana(ROWS).feed.rows.places).toBeUndefined();
+    const js = manaHudScript(levelHud('console'), { game: true, rows: [{ on: 'objective:begin', text: '{say}', sub: '{where}', as: 'place' }] });
+    expect(js).toContain('st.places = st.places.slice(-3)');
+    expect(() => new Function(js)).not.toThrow();
+    expect(manaHudScript(levelHud('console'), { game: true, rows: ROWS })).not.toContain('st.places');
+  });
+});
+
 describe('the host carries a level\'s rows', () => {
   it('lowers `rows: events` at emit and parses', () => {
     const js = manaHudScript(levelHud('console'), { game: true, rows: ROWS });

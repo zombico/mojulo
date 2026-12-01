@@ -225,7 +225,8 @@
         "tasks": [
           {
             "act": "call:signal:end",
-            "text": "Take the Liaison's call"
+            "text": "Chandler",
+            "where": "On the line"
           },
           {
             "reach": [
@@ -233,7 +234,8 @@
               -13
             ],
             "radius": 8,
-            "text": "Head for the bow"
+            "text": "The bow",
+            "where": "Supply boat, forward"
           },
           {
             "reach": [
@@ -241,7 +243,8 @@
               1
             ],
             "radius": 7.6,
-            "text": "Under the pipe run"
+            "text": "The pipe run",
+            "where": "Midships, under the pipes"
           },
           {
             "reach": [
@@ -249,18 +252,21 @@
               18
             ],
             "radius": 3.5,
-            "text": "Over the cargo"
+            "text": "The cargo",
+            "where": "Forward hold, over the top"
           },
           {
             "take": [
               0,
               27
             ],
-            "text": "The package at the bow"
+            "text": "The package",
+            "where": "At the bow"
           },
           {
             "act": "scene-end:keycard",
-            "text": "Open the package"
+            "text": "The package",
+            "where": "Open it"
           }
         ]
       },
@@ -565,7 +571,8 @@
         "tasks": [
           {
             "act": "call:arrival:end",
-            "text": "Take the Liaison's call"
+            "text": "Chandler",
+            "where": "On the line"
           },
           {
             "reach": [
@@ -573,11 +580,13 @@
               45
             ],
             "radius": 4,
-            "text": "Reach the head quay"
+            "text": "The head quay",
+            "where": "Sea pen, north end"
           },
           {
             "act": "scene-end:card-reader",
-            "text": "Use the stair door's reader"
+            "text": "The stair door",
+            "where": "Head quay, card reader"
           }
         ],
         "ground": {
@@ -1283,11 +1292,13 @@
         "tasks": [
           {
             "act": "call:yard-arrival:end",
-            "text": "Take Chandler's call"
+            "text": "Chandler",
+            "where": "On the line"
           },
           {
             "act": "scene-end:wing-door",
-            "text": "Get into the research wing"
+            "text": "The research wing",
+            "where": "Wing door, card reader"
           }
         ],
         "marks": {
@@ -1535,8 +1546,8 @@
           "dart"
         ],
         "start": [
-          -6,
-          2.5
+          -5,
+          6
         ],
         "heading": 90,
         "guards": [
@@ -1652,7 +1663,8 @@
         "tasks": [
           {
             "act": "call:wing:end",
-            "text": "Take the Liaison's call"
+            "text": "Chandler",
+            "where": "On the line"
           },
           {
             "reach": [
@@ -1660,11 +1672,13 @@
               18.8
             ],
             "radius": 3,
-            "text": "Reach the instrument hall"
+            "text": "The instrument hall",
+            "where": "Research wing, east end"
           },
           {
             "act": "scene-end:freight-lift",
-            "text": "Call the freight lift down"
+            "text": "The freight lift",
+            "where": "Down to the prototype bays"
           }
         ],
         "ground": {
@@ -1682,8 +1696,13 @@
         },
         "marks": {
           "lobby-door": [
-            -6,
-            2.5,
+            0,
+            1,
+            1
+          ],
+          "lobby-desk": [
+            5,
+            12,
             1
           ]
         }
@@ -1795,7 +1814,7 @@
                 "frame": "wide",
                 "on": [
                   "hero",
-                  "lobby-door"
+                  "lobby-desk"
                 ],
                 "side": 1
               },
@@ -1818,8 +1837,8 @@
           "when": {
             "use": {
               "at": [
-                112,
-                32.25
+                106,
+                28
               ],
               "r": 2.5,
               "prompt": "Call the lift"
