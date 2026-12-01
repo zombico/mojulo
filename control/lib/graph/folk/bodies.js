@@ -34,7 +34,7 @@ import { UNDERLAYERS } from '../gameworld/hero-looks.js';
 import { wearUnderlayer, wearUniform, QUICK_FIGURES } from '../gameworld/cast-setting.js';
 import { SERVICES } from './services.js';
 import { FOLK_POOL } from './folk.js';
-import { garbOf, stanceOf, dressTones, figureOf, trimOf } from './garb.js';
+import { garbOf, stanceOf, dressTones, figureOf, trimOf, headOf } from './garb.js';
 import { baseOf } from '../era/style/looks.js';
 
 export const TIERS = Object.freeze({
@@ -80,6 +80,9 @@ export function folkBodies(folk, { kit, setting, pool = FOLK_POOL.default, dress
     // (the place's wardrobe colours its layers, the person's figure is their build's and their own: folk/garb.js)
     if (rail && wardrobe) spec = { ...spec, palette: { ...spec.palette, ...dressTones(p, wardrobe) } };
     if (vary) spec = { ...spec, tune: figureOf(p, spec.tune) };
+    // (and their head their own: hair and face, on the anime head; a hood worn up keeps its hair off, below)
+    if (vary && spec.head === 'anime') { const H = headOf(p, { hair: spec.hair, face: spec.face, Hair: spec.palette?.Hair });
+      spec = { ...spec, hair: H.hair, face: H.face, ...(H.Hair ? { palette: { ...spec.palette, Hair: H.Hair } } : {}) }; }
     if (p.service === 'watch' && stageOf(p) === 'grown') spec = { ...spec, gear };
     if (p.uniform && SERVICES[p.uniform]?.uniform) {
       if (uniformSpec[p.uniform]) spec = wearUniform(spec, uniformSpec[p.uniform]);

@@ -21,6 +21,8 @@
  *
  * Pure: a person's dice are their path's, so a town dresses the same on every read and only grows.
  */
+import { ANIME_FACE_MOVES } from '../polygonizer/anime-head.js';
+import { ANIME_FACE_DEFS, ANIME_HAIR_DEFS } from '../polygonizer/anime-form.js';
 const hash = (text) => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; };
 // the n-th die of a person, 0 to 1
 const die = (p, n) => (hash(`${p.path}:${n}`) % 10007) / 10007;
@@ -183,3 +185,43 @@ export function stanceOf(p) {
   if (role === 'keeper' || role === 'elder') return { gesture: pick(p, 8, [['relaxed'], ['hand-on-hip']]), idle: 'own' };
   return { gesture: pick(p, 8, STANDS), idle: die(p, 9) < 0.55 ? 'own' : 'library' };
 }
+
+/**
+ * A PERSON'S HEAD (folk `vary`, the anime head): their hair and their face their own dice's, so a street is many faces.
+ * The hair a style from their sex's wider pool (the anime head's families and its generic moves: ANIME_HAIR_MOVES; never
+ * a named character's) at their own length, volume and fringe, an elder's shorter and grey, a seasoned head greying on
+ * some; a moustache on some older men. The face an eye and a shape from the face moves (ANIME_FACE_MOVES), their age's
+ * cast (a youth's younger, an elder's mature) and a little of their own on the head's width, the jaw, the nose and the
+ * eyes' spacing, every dial within its range. Over the head the sheet gave (`hair`, `face`, the palette's Hair):
+ *   headOf(person, { hair, face, Hair }) → { hair, face, Hair } or null (not the anime head)
+ */
+const HAIR_POOL = Object.freeze({
+  male: ['short', 'short', 'spiky', 'messy', 'swept-back', 'swept-bangs', 'short-bangs', 'sleek', 'side-parted', 'long'],
+  female: ['bob', 'hime', 'long', 'blunt-bob', 'side-tail', 'flipped-long', 'side-parted', 'heavy-bangs', 'swept-bangs', 'voluminous', 'peekaboo', 'sleek'],
+});
+// (an elder's: the short and the tidy)
+const ELDER_POOL = Object.freeze({ male: ['short', 'swept-back', 'sleek', 'short-bangs'], female: ['bob', 'hime', 'sleek', 'blunt-bob'] });
+const EYES = [null, 'tsurime', 'tareme', 'large-eyes', 'narrow-eyes'], SHAPES_OF = { male: [null, 'soft', 'sharp', 'strong-chin', 'mature'], female: [null, 'soft', 'sharp', 'button-nose', 'youthful'] };
+const FACE_RANGE = Object.fromEntries(ANIME_FACE_DEFS.map(([k, , lo, hi]) => [k, [lo, hi]])), HAIR_RANGE = Object.fromEntries(ANIME_HAIR_DEFS.map(([k, , lo, hi]) => [k, [lo, hi]]));
+const within = (R, k, x) => r3(Math.min(R[k][1], Math.max(R[k][0], x)));
+const GREY = [0xd6, 0xd2, 0xca];
+const greyed = (hex, t) => { if (!/^#[0-9a-f]{6}$/i.test(hex ?? '')) return hex; const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+  return `#${c.map((v, i) => Math.round(v + (GREY[i] - v) * t).toString(16).padStart(2, '0')).join('')}`; };
+export function headOf(p, { hair, face = {}, Hair } = {}) {
+  const pole = isWoman(p) ? 'female' : 'male', age = p.sheet?.facets?.age ?? 'adult', old = age === 'elder' || age === 'seasoned';
+  // the hair: its style, its own dials, the texture's volume kept (the sheet's), an elder's shorter
+  const style = pick(p, 50, age === 'elder' ? ELDER_POOL[pole] : HAIR_POOL[pole]), v0 = (hair && typeof hair === 'object' && !Array.isArray(hair) ? hair.volume : null) ?? 1;
+  const dials = { volume: within(HAIR_RANGE, 'volume', v0 * (0.96 + die(p, 51) * 0.12)), length: within(HAIR_RANGE, 'length', (age === 'elder' ? 0.85 : 1) * (0.88 + die(p, 52) * 0.24)),
+    fringe: within(HAIR_RANGE, 'fringe', 0.85 + die(p, 53) * 0.3), part: within(HAIR_RANGE, 'part', (die(p, 54) - 0.5) * 0.24) };
+  const moustache = pole === 'male' && old && die(p, 55) < 0.4 ? { moustache: r3(0.45 + die(p, 56) * 0.4) } : {};
+  // the face: an eye, a shape, the age's cast, their own
+  const moves = [pick(p, 60, EYES), pick(p, 61, SHAPES_OF[pole]), age === 'youth' || age === 'child' ? 'youthful' : old ? 'mature' : null].filter(Boolean);
+  const F = { ...face };
+  for (const m of moves) for (const [k, x] of Object.entries(ANIME_FACE_MOVES[m].face)) F[k] = k === 'tilt' ? (F[k] ?? 0) + x : (F[k] ?? 1) * x;
+  for (const [k, n, amt] of [['width', 62, 0.06], ['jaw', 63, 0.1], ['nose', 64, 0.2], ['spacing', 65, 0.05], ['lower', 66, 0.06]]) F[k] = (F[k] ?? 1) * (1 + (die(p, n) - 0.5) * amt * 2);
+  const out = Object.fromEntries(Object.entries(F).map(([k, x]) => [k, within(FACE_RANGE, k, x)]));
+  // the colour: an elder's grey, a seasoned head greying on some
+  const grey = age === 'elder' ? 0.55 + die(p, 57) * 0.35 : age === 'seasoned' && die(p, 58) < 0.4 ? 0.3 + die(p, 59) * 0.2 : 0;
+  return { hair: [style, { ...dials, ...moustache }], face: out, ...(grey && Hair ? { Hair: greyed(Hair, grey) } : {}) };
+}
+

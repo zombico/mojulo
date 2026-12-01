@@ -368,6 +368,13 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     - a desert's embroidered yoke and headscarves (a hood drawn close over no hair).
 
     A cloth's pattern shows only on the realistic body's lit export, so the game body's detail is all pieces.
+  - **Heads** (`headOf`, under `vary`, on the anime head): each person's hair and face are their own dice's.
+    - **Hair:** a style from their sex's wider pool (the head's families and its generic moves, never a named
+      character's), at their own length, volume, fringe and part. An elder's is shorter and grey, and some seasoned
+      heads are greying. Some older men wear a moustache.
+    - **Face:** an eye and a shape from the face moves, their age's cast (a youth's younger, an elder's mature), and a
+      little of their own on the head's width, the jaw, the nose, the eyes' spacing and the lower face, each dial
+      within its range.
   - **Absent, both add nothing:** the bodies are byte for byte as before.
   - **Ceres:**
     - each region dresses its own way: Lagoona coastal, Athlan pilgrim, Letzo northern, Khabar desert, the capital
