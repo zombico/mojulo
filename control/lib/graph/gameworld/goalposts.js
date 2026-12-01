@@ -45,7 +45,7 @@
  *
  * Pure.
  */
-import { railMoves, railReport, nearestRails, notYetFor } from './rails.js';
+import { railMoves, railReport, nearestRails, notYetFor, doorsFor } from './rails.js';
 import { resolveGmn, LABOURS, MOTIVATIONS } from './gmn.js';
 
 export const GOALPOSTS = Object.freeze([
@@ -195,8 +195,11 @@ export function producerSteps(world = {}, { stored = false } = {}) {
   if (!stored && world.intake === undefined) steps.push({ step: 'intake', ask: INTAKE_ASK, card: 'gameworld-producer' });
   if (!pitch) {
     if (!stored) {
-      const near = nearestRails(wordsOf(world)), notYet = notYetFor(wordsOf(world));
-      steps.push({ step: 'rail', ask: 'what kind of game is it, and how big: one level, or a game of several with a hero and a world of their own?', ...(near.length ? { nearest: near } : {}), ...(notYet.length ? { notYet } : {}), move: 'place it on a rail and call its size (gameworld-rails), then write rail: { from, size }', card: 'gameworld-rails' });
+      const near = nearestRails(wordsOf(world)), notYet = notYetFor(wordsOf(world)), doors = doorsFor(wordsOf(world));
+      // (no rail its words point at, and a door of its own they do: that door is the way, said as one)
+      const door = !near.length && doors.length ? doors[0] : null;
+      steps.push({ step: 'rail', ask: 'what kind of game is it, and how big: one level, or a game of several with a hero and a world of their own?', ...(near.length ? { nearest: near } : {}), ...(notYet.length ? { notYet } : {}), ...(doors.length ? { doors } : {}),
+        move: door ? `no rail fits its words; ${door.name} is made at a door of its own, not on a rail: ${door.door} (cards ${door.cards.join(', ')})` : 'place it on a rail and call its size (gameworld-rails), then write rail: { from, size }', card: door ? door.cards[0] : 'gameworld-rails' });
     }
     return steps;
   }

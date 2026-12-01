@@ -66,9 +66,11 @@ export function readIntake(v) {
     if (typeof it.says !== 'string' || !it.says.trim()) throw fail(`${at}.says is what the attachment says, in a line`);
     const placed = typeof it.placed === 'string' && it.placed.trim(), aside = typeof it.aside === 'string' && it.aside.trim();
     if (!!placed === !!aside) throw fail(`${at} says where it went (placed: a page or a chapter) or why it has no place yet (aside), one of the two: nothing brought is dropped`);
-    if (it.answers !== undefined && (!Array.isArray(it.answers) || it.answers.some((g) => !postIds().includes(g)))) throw fail(`${at}.answers are goalposts: ${postIds().join(', ')}`);
+    // (one goalpost may be written alone, a string: read as a list of one)
+    const answers = typeof it.answers === 'string' ? [it.answers] : it.answers;
+    if (answers !== undefined && (!Array.isArray(answers) || answers.some((g) => !postIds().includes(g)))) throw fail(`${at}.answers is a list of goalposts (or one, alone): ${postIds().join(', ')}`);
     if (it.basis !== undefined && !BASES.includes(it.basis)) throw fail(`${at}.basis is ${BASES.join(' | ')}`);
-    return { id: it.id, kind: it.kind, says: it.says.trim(), ...(placed ? { placed: it.placed.trim() } : { aside: it.aside.trim() }), answers: [...(it.answers ?? INTAKE_KINDS[it.kind].answers)], basis: it.basis ?? 'stated' };
+    return { id: it.id, kind: it.kind, says: it.says.trim(), ...(placed ? { placed: it.placed.trim() } : { aside: it.aside.trim() }), answers: [...(answers ?? INTAKE_KINDS[it.kind].answers)], basis: it.basis ?? 'stated' };
   });
   return { items };
 }

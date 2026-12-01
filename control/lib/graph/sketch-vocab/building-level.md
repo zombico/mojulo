@@ -34,6 +34,27 @@ the door, up the stairs, into the goal room, and the level is promoted.
   each floor (the walkers' own pathfinder), up each stair's flights; on a stage, through each doorway on the way.
 - Box colliders on every wall run, its doors left open (a stage keeps its own: its walls, pilasters and set pieces).
 
+## Cues on its rooms and pieces (a play block)
+
+A building's `play.cues` name its places by anchor (card ui-cues), as a stage's do. A building carries:
+
+- a room by its tag: `'101'` (with no `r`, a cue on it watches the room itself);
+- a doorway by its door's tag: `'101A'`;
+- a piece as `<room>/<type>@<n>`, the nth of that type in that room in placement order: `'101/armchair@2'`,
+  `'201/dresser@1'`; a piece the person placed and named (an item's `name`) by that name.
+
+`mint_building` and `update_sketch` answer with them (`anchors`: its rooms, doorways and pieces) for a building that is a
+level or carries a play block.
+
+```json
+{ "id": "touch-dresser", "when": { "use": { "anchor": "201/dresser@1" }, "prompt": "open" }, "then": { "open": "letters" } }
+```
+
+Distances (`r`) are in feet here; with none, a piece is reached from its side (about five feet, more for a long one).
+A cue's zone holds to its own floor, so an upstairs dresser is not reached from the room below. Ids are scoped to their
+room: furnishing a room again renumbers only that room's pieces. A cue naming an anchor the building has not is refused
+where it is written, with the anchors it has.
+
 ## Laws
 
 - Game depth, not BIM: no frame, trades or IFC is asked of a level; the book, sheets and schedules still read the
