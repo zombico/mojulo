@@ -177,18 +177,35 @@ export function buildCore(E) {
   // the line at its own height: a heightfield, or the inside of a hill. Where a floor lies under the line and something
   // over it (a storey, a deck, a bridge, a lintel), the line is in air the colliders keep. A world with no ground has
   // none. What makes the land cover: a round meets it (combat-ranged.js), a sight line is cut by it (sightBlocked).
-  let LAND = null;
-  const LAND_SIGHT = Object.freeze({ ends: 3, margin: 0.5 });
+  // THE LAND REMEMBERED: a page's ground probe is a raycast, and every mind's sight and every round in flight asks it
+  // tens of times a line, every frame. So the land is probed at its grid's points (LAND_GRID m across, LAND_GRID m up:
+  // a probe from over the line rounded up, one at the line rounded down) and each point's answer kept, a pure function
+  // of the point, until the step's ground hook is another one or LAND_KEEP s of the world have passed (what moves, a
+  // deck, a gate, is read again within that); at most LAND_MOST points are held.
+  let LAND = null, LAND_AT = null, LAND_T0 = 0;
+  const LAND_SIGHT = Object.freeze({ ends: 3, margin: 0.5 }), LAND_GRID = 1, LAND_KEEP = 0.5, LAND_MOST = 1 << 16;
+  function landAt(x, y, z, up) {
+    const i = Math.round(x / LAND_GRID), j = Math.round(y / LAND_GRID), k = up ? Math.ceil(z / LAND_GRID) : Math.floor(z / LAND_GRID);
+    const key = i + ',' + j + ',' + k;
+    let g = LAND_AT.get(key);
+    if (g === undefined) {
+      if (LAND_AT.size >= LAND_MOST) LAND_AT.clear();
+      g = LAND([i * LAND_GRID, j * LAND_GRID, k * LAND_GRID]);
+      g = g != null && Number.isFinite(g) ? g : null;
+      LAND_AT.set(key, g);
+    }
+    return g;
+  }
   function landT(a, b, { ends = 0, margin = 0.05, step = 2 } = {}) {
     if (!LAND) return null;
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
     if (!(L > 1e-6)) return null;
     const top = Math.max(a[2], b[2]) + 0.5, n = Math.min(64, Math.max(1, Math.ceil(L / step)));
     const under = (t) => {
-      const x = a[0] + dx * t, y = a[1] + dy * t, z = a[2] + dz * t, g = LAND([x, y, top]);
-      if (!(g != null && Number.isFinite(g) && z < g - margin)) return false;
-      const f = LAND([x, y, z]);   // (what lies under the line here: a floor below the surface over it is air between)
-      return !(f != null && Number.isFinite(f) && f < g - margin && f <= z);
+      const x = a[0] + dx * t, y = a[1] + dy * t, z = a[2] + dz * t, g = landAt(x, y, top, true);
+      if (!(g != null && z < g - margin)) return false;
+      const f = landAt(x, y, z, false);   // (what lies under the line here: a floor below the surface over it is air between)
+      return !(f != null && f < g - margin && f <= z);
     };
     let lo = 0;
     for (let k = 1; k <= n; k++) {
@@ -265,7 +282,7 @@ export function buildCore(E) {
   }
   function stepBodyCollisions(state) {
     const solids = [];
-    for (const e of state.entities) if (e.collideVol && !e.isCamera && !e.gone && e.cineT == null) solids.push(e);   // cinematic suits stand close — skip solidity
+    for (const e of state.entities) if (e.collideVol && !e.isCamera && !e.gone) solids.push(e);
     for (let i = 0; i < solids.length; i++) {
       for (let j = i + 1; j < solids.length; j++) {
         const A = solids[i], B = solids[j];
@@ -438,7 +455,7 @@ export function buildCore(E) {
     // null on pre-collider worlds → lateral blocking is a no-op.
     // AI-attack switch: `spec.ai:'off'` seats the world PASSIVE (ai-ambient suits stand down
     // until input.aiToggle wakes them); anything else — including absent — leaves authored ai live.
-    const state = { entities, byId, camera, pilotId, spectate, aiEnabled: spec.ai !== 'off', aiTuning: null, colliders: normalizeColliders(spec.colliders), match: null, wreckExplodes: null, time: 0, projectiles: [], bursts: [], projSeq: 0, burstSeq: 0, clashes: [], clashSeq: 0, shieldBreaks: 0, cinematic: null };
+    const state = { entities, byId, camera, pilotId, spectate, aiEnabled: spec.ai !== 'off', aiTuning: null, colliders: normalizeColliders(spec.colliders), match: null, wreckExplodes: null, time: 0, projectiles: [], bursts: [], projSeq: 0, burstSeq: 0, clashes: [], clashSeq: 0, shieldBreaks: 0 };
     // SEATS (opt-in `spec.seats: { bodies, drop?, floor?, lives?, pool? }`): the bodies seats 2, 3 and 4 take, in order,
     // each on its pilot rule and its own input (`input.seats[n]`); seat 1 is the pilot above. A seat with no player this
     // frame leaves its body to its AI (`drop: 'ai'`, the default) or holds it still (`'pause'`); a seated body below
@@ -492,7 +509,7 @@ export function buildCore(E) {
   //                   the entity loop (match-over zeroing, ai toggle, pilot swap, carry snapshot)
   //   entityTimers    (e, dt, state) — always tick (the autoloader doctrine: machinery, not attention)
   //   bodyOwners      (e, input, dt, state, world) → truthy while OWNING the body; any owner
-  //                   suppresses the entity's rule + weapon this frame (reaction / clash / cine / drop)
+  //                   suppresses the entity's rule + weapon this frame (reaction / drop / …)
   //   entityAsserts   (e, dt, owns, state) — per-frame asserts after ownership settles (charge
   //                   cancel, spawn guard)
   //   rule            RULES[e.rule.type] — unless owned; owned/no-rule entities run suppressedTicks
@@ -530,10 +547,14 @@ export function buildCore(E) {
     dt = dt || 1 / 60;
     input = readInput(input);
     hooks = hooks || {};
-    LAND = typeof hooks.ground === 'function' ? hooks.ground : null;   // (the step's land, for the line tests: landT)
+    {   // (the step's land, for the line tests: landT; what it has said kept while it is the same ground, LAND_KEEP s)
+      const G = typeof hooks.ground === 'function' ? hooks.ground : null, now = state.time || 0;
+      if (G !== LAND || !LAND_AT || !(now >= LAND_T0 && now < LAND_T0 + LAND_KEEP)) { LAND_AT = new Map(); LAND_T0 = now; }
+      LAND = G;
+    }
     if (hooks.physics) hooks.physics(dt);
     for (const p of PRE_STEPS) { const ov = p.fn(state, input, dt, hooks); if (ov) input = ov; }
-    const world = { byId: state.byId, ground: hooks.ground || null, ...(hooks.surface ? { surface: hooks.surface } : {}), ...(hooks.padAt ? { padAt: hooks.padAt } : {}), colliders: state.colliders || null, ...(state.veils ? { veils: state.veils } : {}), ...(state.seatOf ? { seatOf: state.seatOf } : {}), ...(state.splitView ? { splitView: true } : {}), pilotId: state.pilotId || null, aiEnabled: state.aiEnabled !== false && !(state.match && state.match.over), aiTuning: state.aiTuning || null, get time() { return state.time; }, get cameraYaw() { return state.camera && state.camera.camYaw != null ? state.camera.camYaw : null; }, get cinematic() { return state.cinematic; }, get lock() { return state.lock || null; } };
+    const world = { byId: state.byId, ground: hooks.ground || null, ...(hooks.surface ? { surface: hooks.surface } : {}), ...(hooks.padAt ? { padAt: hooks.padAt } : {}), colliders: state.colliders || null, ...(state.veils ? { veils: state.veils } : {}), ...(state.seatOf ? { seatOf: state.seatOf } : {}), ...(state.splitView ? { splitView: true } : {}), pilotId: state.pilotId || null, aiEnabled: state.aiEnabled !== false && !(state.match && state.match.over), aiTuning: state.aiTuning || null, get time() { return state.time; }, get cameraYaw() { return state.camera && state.camera.camYaw != null ? state.camera.camYaw : null; }, get lock() { return state.lock || null; } };
     for (const e of state.entities) {
       if (e.isCamera) continue;
       for (const t of ENTITY_TIMERS) t.fn(e, dt, state);
@@ -593,7 +614,7 @@ export function buildCore(E) {
       // a space suit switches freely (still blocked mid-swing / mid-dodge / mid-charge). A boost
       // HOVER is stable footing, not a maneuver — boost allowed the swap before the hover lift
       // existed, so a hovering pilot still switches.
-      const busy = cur && (cur.swingT != null || cur.dodgeT != null || cur.tackleT != null || cur.clashT != null || cur.jumpCharge >= 0 || (!(cur.rule && cur.rule.space) && cur.grounded === false && cur.hovering !== true));
+      const busy = cur && (cur.swingT != null || cur.dodgeT != null || cur.tackleT != null || cur.jumpCharge >= 0 || (!(cur.rule && cur.rule.space) && cur.grounded === false && cur.hovering !== true));
       if (pilotables.length > 1 && !busy) {
         const i = pilotables.findIndex((e) => e.id === state.pilotId);
         const next = pilotables[(i + 1) % pilotables.length];

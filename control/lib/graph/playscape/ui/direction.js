@@ -43,6 +43,7 @@ import { hasScripts, withScripts, scriptStage } from './scene-script.js';
 import { questProgram } from './quests.js';
 import { libraryProgram } from './library.js';
 import { withPartyCues } from './party.js';
+import { withLightCues } from './lights.js';
 import { withRoutineCues } from './routines.js';
 import { withBattle } from './battles.js';
 import { withRpg, lowerRpg } from '../rpg/rpg.js';
@@ -230,7 +231,7 @@ export const uiPending = (ui) => UI_ITEMS.filter((k) => !(isObj(ui) && isObj(ui.
  */
 export function lowerablePlay(manifest, { anchors = [], player = null } = {}) {
   const base = manifest && manifest.play, scripted = hasScripts(base) ? withScripts(base, scriptStage(manifest, base, anchors, player)) : base;
-  return withMinigames(withRpg(withBattle(withRoutineCues(withPartyCues(withSceneCues(withChapterCues(scripted)))))));
+  return withMinigames(withRpg(withBattle(withRoutineCues(withLightCues(withPartyCues(withSceneCues(withChapterCues(scripted))))))));
 }
 
 /**

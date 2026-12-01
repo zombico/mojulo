@@ -208,7 +208,7 @@ It takes three things at once, on one envelope: the clock, the camera and the lo
 - **Frame the two it is about.** A moment knows whom it is about: the striker and the struck, the one who downed a foe
   and the downed. Its `cam` takes the camera with the scenes' own directing shot on those two (`two`, `close`,
   `profile`, `low`, a `push` or an `orbit`), easing in, and hands it back as the moment ends. It never takes the camera
-  from a scene or the tackle cinematic.
+  from a scene.
 - **Cap the beat, and cool it down.** A hold is short; a `cooldown` keeps a run of kills from ping-ponging the clock.
   A slower moment takes over a faster one.
 - **Let the look carry the weight.** A moment's `look` lays the grade over the world's own, by the moment's weight:

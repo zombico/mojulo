@@ -29,6 +29,7 @@
  *
  * Every run of the same world and the same store decides the same: no dice, no clock.
  */
+import { FRAME_TRACKS } from './frame-score.js';
 import { deskCast } from './temp-agency.js';
 import { CLERK_DESK } from './municipal.js';
 import { readFlightGoal, defaultFlightGoal, flightGoalMechanics, flightGoalCast, flightLegend } from './flight-goal.js';
@@ -89,7 +90,8 @@ import { REACT_MOTION, reactStatesOf, beastMovesOf, battleMovesOf, foeBattleMove
 import { beastLook } from './stage-figures.js';
 import { kinWords, kinBare, isKin } from '../foes/packs.js';
 import { brawlCast, brawlBodies, withBodies, brawlStreet, withStreetBodies } from './brawl-cast.js';
-import { fieldedIds, bestiaryOf, foeLook, foePlacements, hostileCast, withFoeHits, withFoeWin, onBody, peopleRollOf, isPeople, isModel, isDressed, dressOf } from './foes.js';
+import { gaitRouted, foeGaitOf, foeWalkOf, familyOf } from './foe-families.js';
+import { fieldedIds, bestiaryOf, foeLook, foeThrowOf, foePlacements, hostileCast, withFoeHits, withFoeWin, onBody, peopleRollOf, isPeople, isModel, isDirected, isDressed, dressOf } from './foes.js';
 import { rideBuild, rideRule } from './ride.js';
 import { carsExtra } from './cars.js';
 import { shiftRoles, issuedOf, operatedOf } from './jobsified.js';
@@ -272,15 +274,21 @@ const sheetOf = (G, s, score = null) => {
 // → { steps, music } (music: null where the sheet answers none)
 const GAME_CUES = Object.freeze({ victory: ['victory'], defeat: ['defeat'], menu: ['title', 'menu'] });
 function gameCues(runScore, G, ref) {
-  if (!runScore) return { steps: [], music: null };
   const steps = [], music = {};
-  for (const [id, asks] of Object.entries(GAME_CUES)) {
+  if (runScore) for (const [id, asks] of Object.entries(GAME_CUES)) {
     const R = asks.map((a) => runScore.sheet.requests.find((r) => r.id === a)).find((r) => r?.cue);
     if (!R?.cue) continue;
     const order = { kind: 'beats-composition', title: `${G.name ?? G.id} · ${id}`, score: R.cue.score };
     const at = childRef(ref, `cue-${id}`);
     steps.push({ key: `cue-${id}`, ref: at, ready: true, order, print: fingerprint(order) });
     music[id] = at;
+  }
+  // (a frame game, its levels fought on the frame rail, with no title cue of a sheet's: its screens play the hangar, the
+  // frames' own score's room off the field, frame-score.js FRAME_TRACKS.hangar, minted whole as its recipe)
+  if (!music.menu && Object.values(G.levels ?? {}).some((L) => L?.airspace?.frame !== undefined)) {
+    const { kind, title: _t, ...composition } = FRAME_TRACKS.hangar, order = { kind, title: `${G.name ?? G.id} · menu`, composition }, at = childRef(ref, 'cue-menu');
+    steps.push({ key: 'cue-menu', ref: at, ready: true, order, print: fingerprint(order) });
+    music.menu = at;
   }
   return { steps, music: Object.keys(music).length ? music : null };
 }
@@ -319,8 +327,8 @@ const REACT_STATES = reactStatesOf(Object.keys(REACT_MOTION));
 // clip its swing plays); a species alone orders as it always did. A party battle's beast (`battle`) is made with its
 // other ways at a foe beside its strike (a snap, a maul, its roar: egocube/moves.js beastMovesOf)
 const beastStep = (key, ref, look, title, { battle = false } = {}) => {
-  const { strike, ...L } = typeof look === 'string' ? { species: look } : look;
-  const animal = { ...L, motion: beastMovesOf(L.species, { strike, ...(battle ? { battle } : {}) }).motion };
+  const { strike, way, gait, also, ...L } = typeof look === 'string' ? { species: look } : look;
+  const animal = { ...L, motion: beastMovesOf(L.species, { strike, ...(way ? { way } : {}), ...(gait ? { gait } : {}), ...(also ? { also } : {}), ...(battle ? { battle } : {}) }).motion };
   return { key, ref, ready: true, order: { animal, title }, print: fingerprint({ animal }) };
 };
 // a mascot's own one-shots (egocube/mascot-form.js `reactions`)
@@ -533,7 +541,10 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
   // (a rolled member joining by the default walks the map only where the party does, battles.followers; its level
   // says so as it starts: joinsAt)
   const rolled = new Set(GL.characters?.rolled ?? []);
-  const party = Object.entries(GL.characters?.cast ?? {}).filter(([, m]) => m.joins).map(([id, m]) => ({ id, ref: castRefs[id], joins: m.joins, name: m.name ?? id, ...(joinsAt[id] ? { joinsAt: joinsAt[id] } : {}), ...(rolled.has(id) && G.battles?.followers === false ? { walks: false } : {}) }));
+  const party = Object.entries(GL.characters?.cast ?? {}).filter(([, m]) => m.joins && !m.glow).map(([id, m]) => ({ id, ref: castRefs[id], joins: m.joins, name: m.name ?? id, ...(joinsAt[id] ? { joinsAt: joinsAt[id] } : {}), ...(rolled.has(id) && G.battles?.followers === false ? { walks: false } : {}), ...(m.leaves ? { leaves: m.leaves } : {}) }));
+  // the COMPANION LIGHTS (characters.cast.<id>.glow, playscape/ui/lights.js): a solo hero's fairies, never a party: each at
+  // the hero's shoulder as a light, from the start or from its joins flag, gone on its leaves flag
+  const lights = Object.entries(GL.characters?.cast ?? {}).filter(([, m]) => m.glow).map(([id, m]) => ({ id, ref: castRefs[id], glow: m.glow, ...(m.joins ? { joins: m.joins } : {}), ...(m.leaves ? { leaves: m.leaves } : {}) }));
   // a casting page's people on the field (casting.js): each plays its own moves; its first party and the familiars walk
   // beside the hero from the start (one the page gives a joins flag joins on it, above); a body that does not walk the
   // field yet is left off it
@@ -634,14 +645,14 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     const fights = extra ? { extra, ...(fight ? { legend: 'P  party' } : cars ? { legend: 'E  car' } : {}) } : {};
     // a walked stage's story slots: its before at its start, its after (and its epoch's end) at its exit
     const sl = walkedSlots(st, endOf[i], s);
-    const L = stageLevelOrder(G, s, { ref: levelRefs[i], heroRef: pilot, ...(BR.ride && drives(s) ? { ride: BR.ride } : {}), ...(costar ? { costar } : {}), ...(s.section === 'street' || G.factions || G.law ? { foeRefs } : {}), ...(steps.some((x) => x.key === 'hero-sheathed') ? { sheathRef: childRef(ref, 'hero-sheathed') } : {}), ...(steps.some((x) => x.key.startsWith('hero-held-')) ? { heldRefs: Object.fromEntries(steps.filter((x) => x.key.startsWith('hero-held-')).map((x) => [x.key.slice(10), x.ref])) } : {}), ...(ownAll ? { moves: ownAll } : {}), ...GA, ...(heroGaits ? { heroGaits } : {}), ...(heroStature ? { heroStature } : {}), mechanics: B.mechanics, carryFrom, ...(map ? { map: map[i] } : {}), ...(sl ? { story: sl } : {}), ...(party.length ? { party } : {}), ...(castFigures ? { castFigures } : {}), ...cityRefsOf(stages, levelRefs, s), ...fights, ...sheetOf(G, s, runScore), ...gunnerRefOf(G, ref), ...(s.section === 'metroidvania' && Object.keys(castleRefs).length ? { castleBossRefs: castleRefs } : {}) });
+    const L = stageLevelOrder(G, s, { ref: levelRefs[i], heroRef: pilot, ...(BR.ride && drives(s) ? { ride: BR.ride } : {}), ...(costar ? { costar } : {}), ...(s.section === 'street' || G.factions || G.law ? { foeRefs } : {}), ...(steps.some((x) => x.key === 'hero-sheathed') ? { sheathRef: childRef(ref, 'hero-sheathed') } : {}), ...(steps.some((x) => x.key.startsWith('hero-held-')) ? { heldRefs: Object.fromEntries(steps.filter((x) => x.key.startsWith('hero-held-')).map((x) => [x.key.slice(10), x.ref])) } : {}), ...(ownAll ? { moves: ownAll } : {}), ...GA, ...(heroGaits ? { heroGaits } : {}), ...(heroStature ? { heroStature } : {}), mechanics: B.mechanics, carryFrom, ...(map ? { map: map[i] } : {}), ...(sl ? { story: sl } : {}), ...(party.length ? { party } : {}), ...(lights.length ? { lights } : {}), ...(castFigures ? { castFigures } : {}), ...cityRefsOf(stages, levelRefs, s), ...fights, ...sheetOf(G, s, runScore), ...gunnerRefOf(G, ref), ...(s.section === 'metroidvania' && Object.keys(castleRefs).length ? { castleBossRefs: castleRefs } : {}) });
     // (a party RPG marks no way out: no flag over its exits, the road or the door itself the way on)
     if (G.battles && G.battles.on !== 'board') L.args = unmarked(L.args);
     // (what each member wears, seen: its looks on its figure, the page showing the one its armour names: wardrobe.js)
     if (looks && L.args?.manifest) L.args = { ...L.args, manifest: wearLooks(L.args.manifest, looks) };
     // on an epoch's map, a level won goes back to the map
     if (onBoard) L.args = toMap(L.args);
-    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: L.args, print: levelPrint(G, L.args, hostile), ...(L.laws ? { laws: L.laws } : {}) });
+    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });
   });
   // (the game made of the accepted levels only, when the ledger names them: composedStages; none accepted, no game yet)
   const C = composedStages(stages, levelRefs, map, onBoard ? undefined : composite);
@@ -667,7 +678,7 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     const S0 = onBoard ? stages : C.stages, R0 = onBoard ? levelRefs : C.refs;
     const boundRef = (id) => { const b = (told?.bound ?? []).find((x) => x.id === id && x.level); const k = b ? S0.findIndex((st) => st.level === b.level && st.node === b.node) : -1; return k >= 0 ? R0[k] : null; };
     const firstRef = (level) => { const k = S0.findIndex((st) => st.level === level); return k >= 0 ? R0[k] : null; };
-    const cinematics = Object.fromEntries(Object.entries(storyCinematics(G)).map(([slot, c]) => [slot, { scene: c.scene, stage: boundRef(c.scene) }]).filter(([, c]) => c.stage));
+    const cinematics = Object.fromEntries(Object.entries(storyCinematics(G)).map(([slot, c]) => [slot, c.slides ? { slides: c.slides } : { scene: c.scene, stage: boundRef(c.scene) }]).filter(([, c]) => c.stage || c.slides));
     let flow = null;
     if (G.flow === FLOW_IN_PLAY) {
       // STARTED IN PLAY (flow.js startInPlay): the flow this game's own front, levels, links and map make, begun at an
@@ -833,11 +844,16 @@ const foeSteps = (G, ref, ready, ids = null) => {
     // its reactions on it, as a castle's boss is made (castleBossStep)
     // (baked in its arena's light, its finish's door words in its spec: ebon-levels.js praetorLook)
     if (PRAETORS[id]) { const spec = withReact(true, praetorLook(id).spec), mint = { kind: 'layered', via: 'hero', title, spec }; return [{ key: `foes-${id}`, ref: childRef(ref, `foes-${id}`), ...ready, order: { spec, mint, motion: null }, print: fingerprint({ spec }) }]; }
-    if (!isPeople(entry)) return [{ ...beastStep(`foes-${id}`, childRef(ref, `foes-${id}`), { ...foeLook(entry), setting, ...coat }, title), ...ready }];
+    // (nor a boss of the boss shelf: its figure is built on the page, gameworld/beast-boss.js)
+    if (isDirected(entry)) return [];
+    // (a routed rail's foe is made with gaits of its own: foe-families.js)
+    const gaits = gaitRouted(G);
+    if (!isPeople(entry)) return [{ ...beastStep(`foes-${id}`, childRef(ref, `foes-${id}`), { ...foeLook(entry), setting, ...coat, ...(gaits ? { gait: foeGaitOf(entry) } : {}) }, title), ...ready }];
     // a person dressed as a crew's (foes/dress.js): the hero door's grunt, its reactions on it, as a quick game's guard is
     // made (guardStep)
     if (isDressed(entry)) {
-      const { mint: M } = dressOf(G, id, entry), spec = withReact(true, M.spec), mint = { ...M, spec };
+      const thrownD = foeThrowOf(entry), spec0 = withReact(true, dressOf(G, id, entry).mint.spec);
+      const { mint: M } = dressOf(G, id, entry), spec = gaits || thrownD ? { ...spec0, motion: { ...(spec0.motion ?? {}), ...(gaits ? foeWalkOf(entry) : {}), ...(thrownD ? { [thrownD]: true } : {}) } } : spec0, mint = { ...M, spec };
       return [{ key: `foes-${id}`, ref: childRef(ref, `foes-${id}`), ...ready, order: { spec, mint, motion: null }, print: fingerprint({ spec, dress: entry.skin.dress }) }];
     }
     // a person or a people (foes/people.js): its sheet rolled in the game's setting, then the character the loop makes
@@ -849,19 +865,40 @@ const foeSteps = (G, ref, ready, ids = null) => {
     // (and a KIN's dress and size, its skin's `pack`, `adorned` and `body`, foes/packs.js: a pack's adornment by the
     // frame-adorned principles at its rank, read off its own sheet, in the pack's cloth and colours; its size as its
     // tune. A kin the cube would adorn stands BARE where its skin names neither, the wild: its order says so, its print
-    // as it was; one `adorned` is dressed as the cube dresses any kin, by its own sheet)
+    // as it was; one `adorned` is dressed as the cube dresses any kin, by its own sheet; one that `wears` pieces of its
+    // own wears them on its bare frame, in its sheet's palette)
     const kinSheet = isKin(entry.skin && entry.skin.people) ? rollEgocube(roll) : null;
     // (a kin drawn on the beast's tiered body, egocube/plan.js beastOnTiered, has a body and a head of its own: the
     // henchman's, a person's, is never laid over it, or the tradition's head would meet the kin's skull and the door refuse)
     const onTiered = !!kinSheet && beastOnTiered(kinSheet);
     const body = hench && !onTiered ? henchOverSheet(manifest, hench, setting, G) : null, gear = entry.skin && entry.skin.gear, kin = kinWords(entry.skin, { rank: entry.rank, sheet: kinSheet });
-    const words = body || gear || kin ? { ...(body ?? {}), ...(kin ?? {}), ...(gear ? { gear: structuredClone(gear) } : {}) } : null;
+    // (and a thrower's throw, its card's: the hero door's throw on its own rig, foes/attacks.js)
+    const thrown = foeThrowOf(entry), motion = gaits || thrown ? { ...(gaits ? foeWalkOf(entry) : {}), ...(thrown ? { [thrown]: true } : {}) } : null;
+    const words = body || gear || kin || motion ? { ...(body ?? {}), ...(kin ?? {}), ...(gear ? { gear: structuredClone(gear) } : {}), ...(motion ? { motion } : {}) } : null;
     const bare = kinBare(entry.skin, kinSheet) ? { dress: 'kit' } : {}, adorned = entry.skin && entry.skin.adorned ? { adorned: true } : {};
+    // (a TAUR's beast, its skin's `taur`: the body its torso stands on, made as a routed beast is, beside it: figures/taur.js)
+    const taur = entry.skin && entry.skin.taur ? [{ ...beastStep(`foes-${id}-taur`, `${childRef(ref, `foes-${id}`)}-taur`, { species: entry.skin.taur, setting, ...coat, gait: { fly: false } }, `${title} (body)`), ...ready }] : [];
     return [
+      ...taur,
       { key: `foes-${id}-sheet`, ref: sheetRef, ...ready, order: { title: `${title} (sheet)`, manifest }, print: fingerprint(manifest) },
       { key: `foes-${id}`, ref: childRef(ref, `foes-${id}`), ...ready, order: { egocube: sheetRef, title, ...(words ? { spec: words } : {}), ...bare }, print: fingerprint({ roll, moves: true, ...(words ? { spec: words } : {}), ...adorned }) },
     ];
   });
+};
+// a routed rail's level LIT BY ITS OWN CUBE (gameworld/foe-families.js): a map page that is no form page asks the cast rig
+// for its bodies all the same (`castLight`, world-scene.js), from the level's own cube, so the hero and its foes stand in
+// the light and the palette of the level they are on, level by level; a form page's land lights them already. At the
+// level's HOUR (its style's, `level.hour`), as its land is lit at it: the bodies at dusk or by night as the land is, never
+// at the cube's noon (no hour: as before)
+// a level INKED (characters.js `direction.outline`): its bodies drawn with a thin ink round their silhouettes (the page's
+// toon ink, bodies only, the silhouette alone), the world's own faces as painted; a level that carries its own ink keeps it
+export const levelInked = (G, args) => {
+  const O = G?.characters?.direction?.outline, m = args?.manifest;
+  return O && m && Array.isArray(m.entities) && !m.toon?.ink ? { ...args, manifest: { ...m, toon: { ...(m.toon ?? {}), ink: { only: 'bodies', lines: false, color: O.colour, widthAbs: O.width } } } } : args;
+};
+export const levelLit = (G, args) => {
+  const m = args?.manifest;
+  return familyOf(G) && m && m.kind === 'map' && m.level?.geocube !== undefined && m.castLight === undefined ? { ...args, manifest: { ...m, castLight: { cube: m.level.geocube, ...(m.level.hour !== undefined ? { hour: m.level.hour } : {}) } } } : args;
 };
 // a level's print: its args', and where foes stand its bestiary's (the cast is a function the args' JSON leaves out, so an
 // entry's vanish, states or skin changed would leave the level as it was made); a level with none prints as before
@@ -976,7 +1013,7 @@ function worldSteps(world, G, ref, composite) {
     // (its foes stand beside its goal's cast; the walker is first person, so it is hit under its eye)
     const GA = goalArgs(G, s, lastOf, ref, { ride: BR.ride }), hostile = hostileOf(G, s, foeRefs, false, lastOf[s.level] === s.index);
     const L = stageLevelOrder(W, s, { ref: levelRefs[i], heroRef: null, ...(BR.ride && drives(s) ? { ride: BR.ride } : {}), ...(s.section === 'street' ? { foeRefs } : {}), ...GA, ...(hostile ? { extra: composeExtras(GA.goalCast, hostile) } : {}), ...(map ? { map: map[i] } : {}), ...cityRefsOf(stages, levelRefs, s), ...sheetOf(G, s, runScore), ...gunnerRefOf(G, ref) });
-    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ...settled([...ground, `level:${s.level}`]), order: L.args, print: levelPrint(G, L.args, hostile), ...(L.laws ? { laws: L.laws } : {}) });
+    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ...settled([...ground, `level:${s.level}`]), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });
   });
   const C = composedStages(stages, levelRefs, map, composite);
   if (C.stages.length) {

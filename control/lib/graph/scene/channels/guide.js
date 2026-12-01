@@ -39,6 +39,9 @@ export function guideScript(guide, { host = false } = {}) {
   // that waits for its task, `when`; a guide with neither is as it was, byte for byte)
   const L0 = Array.isArray(guide.lessons) ? guide.lessons : [];
   const frameFacts = L0.some((l) => FRAME_FACTS.has(l.fact) || /^fire-/.test(l.fact || '')), waits = L0.some((l) => l.when);
+  // (getting down from a horse, \`dismount\`: done once the pilot is no horse with its rider up, worlds/controllable/mount.js;
+  // a guide with no such lesson is as it was, byte for byte)
+  const getsDown = L0.some((l) => l.fact === 'dismount');
   // (STRICT: a lesson waits for the pilot to do it, however long, and no count of them is shown: a level that teaches
   // its controls as it is played, the player getting each right before the next; absent, a lesson is let go after its
   // patience and numbered, as it was)
@@ -84,7 +87,12 @@ export function guideScript(guide, { host = false } = {}) {
     // (a place held to be read, a scan's, \`ring\`: a disc laid on the ground, following it, under the frames' feet; its rim
     // and a faint light at rest, the whole surface glowing while it is stood in: GUIDE_RING)
     if (s.ring) ringDue = s;` : ''}
-    pillar = new T3.Mesh(new T3.CylinderGeometry(0.5, 0.5, 60, 12, 1, true), new T3.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.28, depthWrite: false, side: T3.DoubleSide }));
+    // (a BEAM of light, never a painted tube: added to what is behind it, brightest at its foot and fading up its height,
+    // soft where its sides turn from the eye, narrowing as it rises; the page's depth is logarithmic, as the ring's)
+    pillar = new T3.Mesh(new T3.CylinderGeometry(0.35, 1.1, 60, 20, 1, true), new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.AdditiveBlending,
+      uniforms: { uColor: { value: new T3.Color(0xffd36b) } },
+      vertexShader: '#include <common>\\n#include <logdepthbuf_pars_vertex>\\nvarying float vH; varying vec3 vN; varying vec3 vP; void main() { vH = (position.y + 30.0) / 60.0; vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv;\\n#include <logdepthbuf_vertex>\\n}',
+      fragmentShader: '#include <logdepthbuf_pars_fragment>\\nuniform vec3 uColor; varying float vH; varying vec3 vN; varying vec3 vP; void main() {\\n#include <logdepthbuf_fragment>\\nfloat face = abs(dot(normalize(vN), normalize(-vP))); float rise = pow(1.0 - vH, 2.2); float foot = exp(-vH * 40.0); float a = (rise * 0.6 + foot * 0.5) * pow(face, 1.4); gl_FragColor = vec4(uColor * a, a); }' }));
     pillar.rotation.x = Math.PI / 2; pillar.position.set(s.at[0], s.at[1], s.at[2] + 30); pillar.raycast = function () {};
     S3.add(pillar);
   }
@@ -148,7 +156,7 @@ ${frameFacts ? `    // (a frame's: its boost held a moment, a quick boost or a c
     const fired = (k) => { const w = p.rule && p.rule.slots && p.rule.slots[k]; return !!(w && w.st && (w.st.shots || 0) > (ls.shots[k] || 0)); };
     const frameDone = L.fact === 'boost' ? (ls.boost || 0) >= 0.6 : L.fact === 'quick-boost' ? (p.qbT || 0) > 0 : L.fact === 'climb' ? (ls.climb || 0) >= 0.5
       : L.fact === 'assault-boost' ? !!p.ab : L.fact === 'lock' ? !!p.locked : /^fire-/.test(L.fact || '') ? fired(L.fact.slice(5)) : null;
-` : ''}    const done = ${frameFacts ? 'frameDone !== null ? frameDone : ' : ''}L.fact === 'move' ? ls.moved >= LESSON.move : L.fact === 'look' ? ls.turned >= LESSON.look : L.fact === 'jump' ? ls.air : L.fact === 'sprint' ? ls.fast >= LESSON.sprint : age >= LESSON.plain;
+` : ''}    const done = ${frameFacts ? 'frameDone !== null ? frameDone : ' : ''}${getsDown ? "L.fact === 'dismount' ? !(p.mount && p.riderId) : " : ''}L.fact === 'move' ? ls.moved >= LESSON.move : L.fact === 'look' ? ls.turned >= LESSON.look : L.fact === 'jump' ? ls.air : L.fact === 'sprint' ? ls.fast >= LESSON.sprint : age >= LESSON.plain;
     // (strict: the lesson done is said on the level's bus, \`lesson:<fact>\`, so an objective can wait for it: game/objectives.js \`act\`)
     if ((done && age >= LESSON.read)${strict ? '' : ' || age >= LESSON.patience'}) { ${strict ? "if (done && L.fact) { try { __inputQueue.push({ type: 'lesson:' + L.fact }); } catch (err) { /* (no bus on the page) */ } } " : ''}li++; ls = null; if (li >= LS.length) phase = 'play'; }
   }

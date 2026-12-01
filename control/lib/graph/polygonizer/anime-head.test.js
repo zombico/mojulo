@@ -580,6 +580,17 @@ describe('anime head: the sketch cuts (flipped-long, blunt-bob, side-tail) and t
     }
     expect(Object.keys(animeHead({ preset: 'male', hair: 'none' }).parts).some((k) => /Sideburn/.test(k))).toBe(false);
   });
+  it('the moustache: two locks on the upper lip, either side of the middle, in front of the face and below the eyes', () => {
+    const plain = on('male', 'short'), mo = on('male', ['short', { moustache: { length: 0.5, width: 0.18, curl: 0.5 } }]);
+    expect(Object.keys(plain.h.parts).filter((k) => /Moustache/.test(k))).toEqual([]);   // absent: no part
+    expect(failures(mo.mesh)).toEqual([]);
+    const [r, l] = [box(mo.mesh, /^hairMoustacheR$/), box(mo.mesh, /^hairMoustacheL$/)], face = box(mo.mesh, /^face$/), eye = box(mo.mesh, /^irisR$/);
+    expect(r[0][1]).toBeGreaterThan(0); expect(l[0][0]).toBeLessThan(0);                  // one each side
+    expect(r[1][1]).toBeGreaterThan(face[1][1] - 0.04 * (face[1][1] - face[1][0]));       // standing at the front of the face
+    expect(r[2][1]).toBeLessThan(eye[2][0]); expect(r[2][0]).toBeGreaterThan(face[2][0]); // below the eyes, above the chin
+    expect(on('male', ['short', { moustache: 0 }]).h.parts.hairMoustacheR).toBeUndefined();
+    expect(validateAnimeHair({ moustache: { length: 3, wax: 1 } }).map((e) => e.split(':')[0])).toEqual(['hair.moustache.length', 'hair.moustache.wax']);
+  });
   it('the sideburns: on any style, before the ears, in the family of the style; the shape and amount by word', () => {
     const plain = on('female', 'long'), burns = on('female', ['long', { sideburns: { length: 0.5 } }]);
     expect(Object.keys(plain.h.parts).filter((k) => /^hairBanana/.test(k))).toEqual([]);

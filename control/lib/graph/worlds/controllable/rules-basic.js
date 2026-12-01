@@ -7,8 +7,6 @@
  * BUILDER CONTRACT (compose.js): import-free inside the function; core helpers destructured from
  * E at build time (core is builder #1). Field ownership: these rules write e.transform, e.vel,
  * e.gaitPhase, e.locomotion, e.moving; follow additionally e.lookAt/e.flipMix; mover e._mt.
- * (follow's cinematic branch reads world.cinematic — stamped by the tackle set piece in all.js;
- * it moves out with the S4 pack, the read here is just a nullable world field.)
  */
 
 export function buildRulesBasic(E) {
@@ -85,26 +83,6 @@ export function buildRulesBasic(E) {
   // byte-identical to before — the offset just rotates in the heading-vertical plane about the target.
   function follow(e, input, dt, world) {
     const r = e.rule;
-    // CINEMATIC (tackle-cinematic.plan.md): while a shove-down set piece runs, frame the PAIR from the
-    // side (ease in on the same lerp); clearing world.cinematic eases the chase back.
-    const cine = world.cinematic;
-    if (cine) {
-      const A = world.byId[cine.a], B = world.byId[cine.b];
-      if (A && B) {
-        const pa = A.transform.pos, pb = B.transform.pos;
-        const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2, mz = (pa[2] + pb[2]) / 2;
-        let ux = pb[0] - pa[0], uy = pb[1] - pa[1]; const ul = Math.hypot(ux, uy) || 1e-6; ux /= ul; uy /= ul;
-        const sx = -uy * cine.side, sy = ux * cine.side;   // the chosen perpendicular (side)
-        // FRAME THE FULL BODIES: pulled back + raised (was 16 / 7, too close — heads clipped) and the
-        // look point lifted to BODY CENTER (was mz+1.5, near the feet) so the whole head-to-toe shove
-        // reads. Tunable per camera (cineDist / cineHeight / cineLookH) for a tighter or wider set piece.
-        const cd = r.cineDist ?? 42, chh = r.cineHeight ?? 15;
-        const want = [mx + sx * cd, my + sy * cd, mz + chh];
-        e.transform.pos = add(e.transform.pos, scl(sub(want, e.transform.pos), smooth(r.lerp ?? 8, dt)));
-        e.lookAt = [mx, my, mz + (r.cineLookH ?? 12)];
-        return;
-      }
-    }
     const tgt = world.byId[r.target];
     if (!tgt) return;
     // TARGET LOCK tracking (lock.js, opt-in `lockTrack: true | { mix, dist, rate }`): while the
@@ -174,6 +152,17 @@ export function buildRulesBasic(E) {
       }
       h = e.camYaw;
     } else h = tgt.transform.heading + Math.PI * e.flipMix;
+    // A FACED FOE (opt-in `face`: an entity's id, a boss arena's): while it stands, the chase is held behind the target on
+    // the line from it, its yaw eased to look from the target at it (`faceRate`/s), and its look lifted toward it below
+    // (`faceMix` of the way, `faceH` m over its feet): the foe looms over the target, whichever way the target turns.
+    // Absent, or the foe down: the chase as it was.
+    const fc = r.face ? world.byId[r.face] : null, faced = !!(fc && !fc.gone && !fc.downed);
+    if (faced) {
+      const want = Math.atan2(fc.transform.pos[1] - tgt.transform.pos[1], fc.transform.pos[0] - tgt.transform.pos[0]);
+      if (e.faceYaw == null) e.faceYaw = want;
+      e.faceYaw += Math.atan2(Math.sin(want - e.faceYaw), Math.cos(want - e.faceYaw)) * smooth(r.faceRate ?? 3, dt);
+      h = e.faceYaw;
+    }
     const f = fwdXY(h), rt = rightXY(h);
     // the height followed: the target's, or under a steered chase its ground's through a jump (the deadzone)
     let tz = tgt.transform.pos[2];
@@ -221,6 +210,7 @@ export function buildRulesBasic(E) {
     // ROLL (skyscape, opt-in `rollFollow` 0..1): the chase banks with a target that rolls (the fly rule's tilt.roll),
     // eased on the same lerp, so a turn reads as a bank and the horizon tilts. Absent, `e.roll` is never set.
     if (r.rollFollow) { const want = ((tgt.tilt && tgt.tilt.roll) || 0) * r.rollFollow; e.roll = (e.roll || 0) + (want - (e.roll || 0)) * k; }
+    if (faced) { const m = r.faceMix ?? 0.5, q = fc.transform.pos; e.lookAt = [e.lookAt[0] + (q[0] - e.lookAt[0]) * m, e.lookAt[1] + (q[1] - e.lookAt[1]) * m, e.lookAt[2] + (q[2] + (r.faceH ?? 4) - e.lookAt[2]) * m]; }
     if (lkMix) {   // blend the look point toward the locked target (its own lookH above its pos)
       const m = e._lkLook * lkMix, tp = lkTgt.transform.pos;
       e.lookAt = [e.lookAt[0] + (tp[0] - e.lookAt[0]) * m, e.lookAt[1] + (tp[1] - e.lookAt[1]) * m, e.lookAt[2] + (tp[2] + lookH - e.lookAt[2]) * m];
@@ -424,14 +414,16 @@ export function buildRulesBasic(E) {
     if (A && !A.gone) face = Math.atan2(cy - A.transform.pos[1], cx - A.transform.pos[0]) + 1.2 * side;
     let yaw = (r.yaw ?? face) + off * HALF_PI * side;
     if (r.move === 'orbit') yaw += (r.rate ?? 0.25) * e._shotT;
-    let dist = Math.max(1.2, (spread + room) / Math.tan(((r.fov ?? 50) * Math.PI) / 360));
+    // (far: the camera stood that many times as far off, the place round them in the frame; a corner stands high by an
+    // angle, never a few metres over a look point a hundred off, which from there is level)
+    let dist = Math.max(1.2, (spread + room) / Math.tan(((r.fov ?? 50) * Math.PI) / 360)) * (r.far ?? 1);
     if (r.move === 'push') dist *= 1 + 0.35 * (1 - Math.min(1, e._shotT / (r.for ?? 3)));
     // (pull: opening out from them over `for` seconds, eased, to some two and a half times as far and higher: the place they
     // stand in coming into the frame round them)
     if (r.move === 'pull') { const u = Math.min(1, e._shotT / (r.for ?? 6)), k = u * u * (3 - 2 * u); dist *= 1 + 1.5 * k; }
     const place = (y, lift) => {
       const f = fwdXY(y);
-      const at = r.frame === 'overhead' ? [cx + f[0] * dist * 0.3, cy + f[1] * dist * 0.3, cz + dist] : [cx + f[0] * dist, cy + f[1] * dist, cz + rise + lift];
+      const at = r.frame === 'overhead' ? [cx + f[0] * dist * 0.3, cy + f[1] * dist * 0.3, cz + dist] : [cx + f[0] * dist, cy + f[1] * dist, cz + (r.frame === 'corner' ? Math.max(rise, dist * 0.55) : rise) + lift];
       // never under the ground: a framing that lands in a hillside is lifted onto it
       if (world.ground) { const g = world.ground([at[0], at[1], 1e4]); if (g != null && at[2] < g + 0.8) at[2] = g + 0.8; }
       return at;

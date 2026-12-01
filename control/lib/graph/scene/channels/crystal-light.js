@@ -57,6 +57,7 @@ const __clrBeams = new THREE.Mesh(__clrBeamGeo, new THREE.MeshBasicMaterial({ ve
 __clrBeams.frustumCulled = false; __clrBeams.renderOrder = 3; scene.add(__clrBeams);
 const __clrPools = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24), __clrAdd(__clrRadial, { polygonOffset: true, polygonOffsetFactor: -4 }), __clrCap);
 const __clrGlows = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), __clrAdd(__clrRadial), __clrCap * 4 + __CLR.lamps.length);
+__clrPools.raycast = function () {}; __clrGlows.raycast = function () {};   // (light on the ground, never the ground: no ray meets it)
 for (const im of [__clrPools, __clrGlows]) { im.frustumCulled = false; im.renderOrder = 3; im.count = 0; im.setColorAt(0, new THREE.Color(0, 0, 0)); scene.add(im); }
 for (const l of __CLR.lamps) { const m = new THREE.Mesh(new THREE.SphereGeometry(l.width * 2.2, 14, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(l.color[0], l.color[1], l.color[2]) })); m.position.set(l.o[0], l.o[1], l.o[2]); scene.add(m); }
 const __clrTargets = (__CLR.targets || []).map((g) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * g.r, 2 * g.r), __clrAdd(__clrRing)); m.position.set(g.at[0], g.at[1], g.at[2]); m.renderOrder = 3; scene.add(m); return { g, m, on: false }; });

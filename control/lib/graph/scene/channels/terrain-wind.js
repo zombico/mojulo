@@ -68,7 +68,7 @@ gl_Position = projectionMatrix * mvPosition;
 const debrisPage = `  const DB = (${debrisKernel.toString()})({ ...WIND.debris, seed: WIND.seed }, WF.at, (x, y) => { const g = TW.kernel.groundAt(x, y), w = TW.cfg.water; return w && g < w.z ? w.z : g; });
   DB.place(camera.position.x, camera.position.y);
   const leafGeo = new THREE.PlaneGeometry(0.1, 0.065);
-  const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), Math.max(1, WIND.debris.leaves)); leaves.count = WIND.debris.leaves; leaves.frustumCulled = false; leaves.userData.g = 'debris';
+  const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), Math.max(1, WIND.debris.leaves)); leaves.count = WIND.debris.leaves; leaves.frustumCulled = false; leaves.userData.g = 'debris'; leaves.raycast = function () {};
   // fallen leaves read against the grass: ochre, amber, rust
   const LEAF = [[0.78, 0.45, 0.1], [0.85, 0.66, 0.18], [0.62, 0.28, 0.08], [0.7, 0.62, 0.22], [0.5, 0.36, 0.14]].map((c) => new THREE.Color(c[0], c[1], c[2]));
   for (let i = 0; i < WIND.debris.leaves; i++) leaves.setColorAt(i, LEAF[i % LEAF.length]);
@@ -79,7 +79,7 @@ const debrisPage = `  const DB = (${debrisKernel.toString()})({ ...WIND.debris, 
   if (petals) {
     const PETAL = [[1, 0.86, 0.9], [0.98, 0.78, 0.85], [1, 0.93, 0.95], [0.95, 0.7, 0.8]].map((c) => new THREE.Color(c[0], c[1], c[2]));
     for (let i = 0; i < NP; i++) petals.setColorAt(i, PETAL[i % PETAL.length]);
-    petals.frustumCulled = false; petals.userData.g = 'debris'; scene.add(petals);
+    petals.frustumCulled = false; petals.userData.g = 'debris'; petals.raycast = function () {}; scene.add(petals);
   }
   // the crowns in bloom near the camera, from the plants' own tiles (x, y, z, height, species, …), every half second
   let crownsAt = -1e9;

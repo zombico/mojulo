@@ -2,7 +2,7 @@
 // sparer than the combat one, the explore loop's bass kept under it, recorded where it has twins and the combat loop a
 // techno machine; a frame level plays them, changed by the tension of its fight.
 import { describe, expect, it } from 'vitest';
-import { FRAME_SCORE, frameScore } from './frame-score.js';
+import { FRAME_SCORE, FRAME_TRACKS, frameScore } from './frame-score.js';
 import { validateBeatsManifest } from '../beats/beats-manifest.js';
 import { resolveInstrument } from '../beats/instruments.js';
 import { RECORDED_TWINS } from '../beats/audio-patches.js';
@@ -42,5 +42,29 @@ describe('the frames\' score', () => {
     expect(S.soundtrack).toBe(FRAME_SCORE.explore);
     expect(S.combat).toBe(FRAME_SCORE.combat);
     expect(Object.values(S.tension.on).every((w) => w > 0 && w <= 1)).toBe(true);
+  });
+
+  it("its other tracks: each valid and looping; a field's pair each slower and sparer in its quiet; the rooms quiet", () => {
+    const all = [...Object.values(FRAME_TRACKS.explore), ...Object.values(FRAME_TRACKS.combat), FRAME_TRACKS.briefing, FRAME_TRACKS.hangar];
+    for (const M of all) { expect(validateBeatsManifest(M).errors ?? []).toEqual([]); expect(M.loop).toBe(true); }
+    expect(new Set(all.map((M) => M.title)).size).toBe(all.length);
+    const notes = (M) => M.parts.reduce((n, p) => n + (p.events?.length ?? 0), 0);
+    for (const E of Object.values(FRAME_TRACKS.explore)) for (const C of Object.values(FRAME_TRACKS.combat)) expect(E.bpm).toBeLessThan(C.bpm);
+    expect(notes(FRAME_TRACKS.explore.basalt)).toBeLessThan(notes(FRAME_TRACKS.combat.overdrive));
+    // (the briefing and the hangar sit under what is said and read: no kit, held under full scale more than the field's)
+    for (const M of [FRAME_TRACKS.briefing, FRAME_TRACKS.hangar]) {
+      expect(M.parts.some((p) => p.groove)).toBe(false);
+      expect(M.master.limit).toBeLessThan(FRAME_SCORE.explore.master.limit);
+    }
+    expect(FRAME_TRACKS.hangar.bpm).toBeLessThan(FRAME_TRACKS.briefing.bpm);
+  });
+
+  it('a level names its loops, and one with a briefing carries the holo table as a piece', () => {
+    const S = frameScore({ explore: 'basalt', combat: 'overdrive', briefing: true });
+    expect(S.soundtrack).toBe(FRAME_TRACKS.explore.basalt);
+    expect(S.combat).toBe(FRAME_TRACKS.combat.overdrive);
+    expect(S.pieces).toEqual({ briefing: FRAME_TRACKS.briefing });
+    expect(frameScore().pieces).toBeUndefined();
+    expect(() => frameScore({ explore: 'nope' })).toThrow(/regolith, basalt/);
   });
 });

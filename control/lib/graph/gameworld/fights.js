@@ -53,13 +53,13 @@ export function castRoles(G) {
   const read = ids.map((id) => {
     const c = FOE_CLASSES[B[id].class];
     let ok = !!c; try { resolveFoe(specOf(B[id])); } catch { ok = false; /* an entry the shelf cannot stand plays no role */ }
-    return { id, ok, rank: B[id].rank ?? 'minion', shoots: ['shot', 'lob'].includes(c?.attack?.kind), calls: c?.attack?.kind === 'call', downs: c?.toll?.downs ?? 1, counters: c?.mind?.aggressiveness === 'opportunist' };
+    return { id, ok, rank: B[id].rank ?? 'minion', shoots: ['shot', 'lob'].includes(c?.attack?.kind), calls: c?.attack?.kind === 'call', downs: c?.toll?.downs ?? 1 };
   }).filter((x) => x.ok);
   const melee = read.filter((x) => !x.shoots && !x.calls), low = melee.filter((x) => x.rank === 'minion');
   const grunt = ((low.length ? low : melee).slice().sort((a, b) => a.downs - b.downs)[0] ?? read[0])?.id ?? ids[0];
   const shooter = read.find((x) => x.shoots)?.id ?? grunt;
-  // (the toughest that is cut by a string: the counter that stuffs every swing is left to the casting call)
-  const tough = melee.filter((x) => x.id !== grunt && !x.counters).sort((a, b) => b.downs - a.downs)[0]?.id;
+  // (the toughest that is cut by a string)
+  const tough = melee.filter((x) => x.id !== grunt).sort((a, b) => b.downs - a.downs)[0]?.id;
   const elite = read.find((x) => x.rank === 'elite')?.id ?? tough ?? grunt;
   const boss = read.find((x) => x.rank === 'boss')?.id ?? read.find((x) => x.rank === 'miniboss')?.id ?? elite;
   return { grunt, shooter, elite, boss };

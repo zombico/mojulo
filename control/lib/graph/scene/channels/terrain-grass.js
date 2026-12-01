@@ -42,7 +42,7 @@ const __gKernel = (${kernel});
   }
   function ensure(m, need) {
     if (need <= m.cap) return; if (m.im) { scene.remove(m.im); m.im.dispose(); }
-    m.cap = Math.max(need, Math.ceil(m.cap * 1.5), 32); m.im = new THREE.InstancedMesh(m.geo, ${wind ? 'm.mat' : 'mat'}, m.cap); m.im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * m.cap).fill(1), 3); m.im.count = 0; m.im.frustumCulled = false; m.im.userData.g = 'grass'; scene.add(m.im);
+    m.cap = Math.max(need, Math.ceil(m.cap * 1.5), 32); m.im = new THREE.InstancedMesh(m.geo, ${wind ? 'm.mat' : 'mat'}, m.cap); m.im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * m.cap).fill(1), 3); m.im.count = 0; m.im.frustumCulled = false; m.im.userData.g = 'grass'; m.im.raycast = function () {}; scene.add(m.im);
   }
   const tiles = new Map(), stat = { tiles: 0, live: 0, dropped: 0, levels: { LF: 0, L0: 0, L1: 0, L2: 0 }, buildMs: 0, assignMs: 0 };
   TW.grass = { tiles, meshes: MESH, stat, kernel: GK };

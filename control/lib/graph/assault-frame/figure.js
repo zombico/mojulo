@@ -10,7 +10,8 @@
  *                                    land); `thrusters` [{ bone, local, dir, size, half, len, kind: 'flame', color, role }] (layered fire, scene/channels/controllable/frame-flame.js)
  *                                    (craft-form.js's drives: a bell's mouth, its plume aft in the exhaust's colour);
  *                                    `form` its light (form-light.js: the world's sky, or noon, or a star's in space);
- *                                    `frame` { build, height, hips, mounts, palette, wear, faces }
+ *                                    `frame` { build, height, hips, mounts, palette, wear, faces }; `edge` { bone, local,
+ *                                    dir, len, width }: its forearm blade's root, its way out and its size (the rule's edge)
  *   frameMaterials(palette?)         → the slots' response for a palette (its glow lit in the palette's colour)
  *   FRAME_MATERIALS                  the federation's
  *
@@ -75,10 +76,15 @@ export function frameFigure(spec, { setting = null } = {}) {
     const size = r4(Math.max(...t.half));
     return { bone: t.bone, local: t.at, dir: t.dir, size, half: [size, size], len: r4(size * (PLUME[t.kind] ?? PLUME.vernier)), kind: 'flame', color: exhaust, role: t.kind };
   });
+  // (its EDGE, the rule's `edge`: the retractable titanium composite blade folded along the right forearm, its root
+  // under the gun and its length out past the fist along the arm; the page slides it out as the frame cuts, `edgeOut`)
+  const mR = body.mounts.armR, H = body.height;
+  const edge = mR ? { bone: mR.bone, local: [r4(mR.at[0]), r4(mR.at[1] - H * 0.16), r4(mR.at[2] - H * 0.05)], dir: mR.dir, len: r4(H * 0.42), width: r4(H * 0.045) } : null;
   return {
     ...fig,
     clips: frameClips(body),
     thrusters,
+    ...(edge ? { edge } : {}),
     form: { ...formLight(skyMood(setting?.sky), frameMaterials(body.palette), {}), normalBias: 0.1 },
     figH: body.height,
     wake: { propellant: gas, colour: exhaust },

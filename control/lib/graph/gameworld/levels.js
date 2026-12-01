@@ -30,7 +30,7 @@ import { planRailStage, RAIL } from '../skyscape/rail-stage.js';
 import { starfighterPilot, cockpitCamera } from '../skyscape/starfighter.js';
 import { frameEntity, frameMounts, frameGravity, FRAME_CAMERA, FRAME_WORLD } from '../assault-frame/pilot.js';
 import { FRAME_FIELDS, frameField, frameFieldManifest } from '../assault-frame/field.js';
-import { HANGAR_SLICE, PARTS_SLICE, garageOwned } from '../assault-frame/hangar.js';
+import { HANGAR_SLICE, PARTS_SLICE, WALLET_SLICE, garageOwned, partPrice } from '../assault-frame/hangar.js';
 import { OPERATION_LEGEND, FRAME_LESSON_TASK } from './frame-goal.js';
 import { frameScore } from './frame-score.js';
 import { frameAudio } from './frame-sound.js';
@@ -102,7 +102,7 @@ import { obstacleStage, obstacleEnds } from './roll-course.js';
 import { courseCamera, COURSE_NEAR, COURSE_TALL_FOV } from './course-view.js';
 import { SPACING, beatPosts, coverBlocks, blindBlocks, concernLaws, jumpHeight, raisePickups, loopOn, loopBlocks, arenaOn, arenaLayout } from './lay-concerns.js';
 import { sceneFlags, sceneNeeds, FLAGS_READY, flagVar } from '../playscape/ui/scenes.js';
-import { storyScene, levelQuests, questRaises, storyActors } from './story.js';
+import { storyScene, levelQuests, questRaises, storyActors, wonEvent } from './story.js';
 import { withBuildingLevel, PROBE } from '../structure/level.js';
 import { complexRoute, complexLaws } from '../network/complex.js';
 import { withProgram, PROGRAMS } from '../era/programs.js';
@@ -125,6 +125,7 @@ import { battleRoster, laidBattles, PARTY_SLICE, BAG_SLICE, BAG_START } from './
 import { chestsPer, CHEST_SLICE } from './chests.js';
 import { mergeExtras, libraryFigure, fieldFigure, stand } from './stage-figures.js';
 import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf } from './foes.js';
+import { LAIR, lairBossOf, withoutLairBoss, lairStage, lairArena } from './lair.js';
 import { streetLevel } from './brawl-cast.js';
 import { readTheme } from '../../mana-ui/theme.js';
 import { armLevel, heroStrikes, arsenalOfGame } from './arsenal.js';
@@ -240,13 +241,16 @@ export function gameStages(world) {
     if (R.glyphs?.zoned) {
       // (`zoned` a list of pages, each the segments walked as one, `[['A', 'B']]`: a segment no page names is a page of
       // its own; a page in the order of its first segment's)
-      const { zoned, ...glyphs } = R.glyphs, P = readGrid(glyphs.grid, 'glyphs').plan, order = [...P.route, ...Object.keys(P.segments).filter((S) => !P.route.includes(S))];
+      // (a climax whose boss is fought by the boss director, a beast of the boss shelf: taken off the climax, fought in its
+      // own LAIR, a page more after the last, ./lair.js)
+      const { zoned, ...glyphs0 } = R.glyphs, lairBoss = lairBossOf(G, glyphs0), glyphs = lairBoss ? withoutLairBoss(glyphs0, lairBoss) : glyphs0, P = readGrid(glyphs.grid, 'glyphs').plan, order = [...P.route, ...Object.keys(P.segments).filter((S) => !P.route.includes(S))];
       const groups = Array.isArray(zoned) ? zoned : [], pageOf = (S) => groups.find((g) => g.includes(S)) ?? [S], pages = [];
       for (const S of order) { const g = pageOf(S); if (!pages.includes(g)) pages.push(g); }
       // (a page is titled by its places' names, the plan's key: 'The village', 'The meadow road and the old ruins'; a
       // place the key leaves unnamed, the page's letters as before)
       const named = (g) => { const ns = g.map((S) => (glyphs.grid?.plan?.key ?? P.key)?.[S]?.name); if (!ns.every((x) => typeof x === 'string' && x)) return null; const t = ns.length > 1 ? `${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}` : ns[0]; return t[0].toUpperCase() + t.slice(1); };
       pages.forEach((g, index) => { const zone = g.length > 1 ? g : g[0], label = named(g); out.push({ level, node: g.join('+'), section: 'map', index, zone, ...(label ? { label } : {}), manifest: { kind: 'map', level: { ...glyphs, zone } } }); });
+      if (lairBoss) out.push(lairStage(level, pages.length, lairBoss, G));
       continue;
     }
     if (R.glyphs) { out.push({ level, node: 'map', section: 'map', index: 0, manifest: { kind: 'map', level: R.glyphs } }); continue; }
@@ -501,7 +505,7 @@ export function frameFieldEnds(stage) {
   const x = cx, y = r3(cy - half * 0.55), ex = cx, ey = r3(cy + half * 0.8);
   // (under a roof, a works' field: its ground looked for a step over a frame's feet, its works' solids stopping it)
   const frame = { half, centre: [cx, cy], spawn: [x, y, g(x, y)], heading: Math.PI / 2, bound: [r3(cx - half), r3(cy - half), r3(cx + half), r3(cy + half)], gravity: stage.frame.gravity === undefined ? FRAME_WORLD.gravity : frameGravity(stage.frame.gravity), build: stage.frame.build ?? 'vanguard', palette: stage.frame.palette ?? 'federation',
-    ...(F.indoor ? { indoor: true, probe: FRAME_INDOOR.probe, collide: FRAME_INDOOR.collide } : {}), ...(stage.frame.garage ? { garage: true } : {}), ...(stage.frame.flavor ? { flavor: stage.frame.flavor } : {}), ...(airless ? { airless: true, dust: parseInt((C.colour.sand ?? C.colour.floor).slice(1), 16) } : {}) };
+    ...(F.indoor ? { indoor: true, probe: FRAME_INDOOR.probe, collide: FRAME_INDOOR.collide } : {}), ...(stage.frame.garage ? { garage: true } : {}), ...(stage.frame.shop ? { shop: stage.frame.shop.slice() } : {}), ...(stage.frame.flavor ? { flavor: stage.frame.flavor } : {}), ...(airless ? { airless: true, dust: parseInt((C.colour.sand ?? C.colour.floor).slice(1), 16) } : {}) };
   const out = { spawn: frame.spawn.slice(), heading: frame.heading, exit: [ex, ey, g(ex, ey)], exitFrom: 'the field\'s far side', planar: false, beats: [], hazards: [] };
   for (const [k, v] of Object.entries({ ground: g, rocks: null, frame, airLaws: [], colliders: F.colliders ?? [] })) Object.defineProperty(out, k, { value: v, enumerable: false });
   FIELD_ENDS.set(key, out);
@@ -1052,6 +1056,21 @@ function withClimbs(stage, L) {
   return ladders.length ? { ...L, args: { ...L.args, manifest: { ...m, entities: [...m.entities, ...ladders] } } } : L;
 }
 
+// (the world's HORSES stand on a stage of open ground: on a map, only on a page whose blocks are RIDDEN, `ride: true`,
+// level/grid.js: a region's plains; every other stage as it was)
+// A page whose first block says `ride: 'up'` (an approach, world-map.js approachLevel) is come onto in the saddle: the
+// world's first horse that comes when called (else its first) RIDDEN from the start (worlds/mount-units.js `ridden`)
+function stageMounts(G, stage) {
+  if (!G.mounts) return null;
+  if (stage.section !== 'map') return G.mounts;
+  const L = stage.manifest?.level, P = L?.grid?.plan;
+  if (!P) return G.mounts;
+  const segs = stage.zone !== undefined ? [].concat(stage.zone) : P.route ?? Object.keys(P.key ?? {});
+  if (!segs.some((S) => P.key?.[S]?.ride === true || P.key?.[S]?.ride === 'up')) return null;
+  if (P.key?.[segs[0]]?.ride !== 'up' || !Array.isArray(G.mounts)) return G.mounts;
+  const i = Math.max(0, G.mounts.findIndex((m) => m?.call));
+  return G.mounts.map((m, j) => (j === i ? { ...m, ridden: true } : m));
+}
 export function stageLevelOrder(G, stage, opts = {}) {
   const laid0 = withClimbs(stage, levelOrder(G, stage, opts));
   // a stage the style's hour does not reach (gameStages `unlit`): advice, never a refusal
@@ -1138,7 +1157,7 @@ function withHudLook(G, pilotPart, play) {
     play: bare && Array.isArray(play?.parts) ? { ...play, parts: play.parts.filter((p) => !(p.part === 'readout' && p.id === 'level')) } : play,
   };
 }
-function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, castleBossRefs = null } = {}) {
+function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
   // a side map (side-map/level.js): its hero on the lane, its camera on the zones, its falls out of the frame
@@ -1155,6 +1174,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     return { tool: 'create_sketch', args: { title: manifest.title, manifest: { ...manifest, game: { ...manifest.game, levelRef: ref } } },
       ends: { spawn: M.anchors.spawn.slice(), heading: M.heading, exit: M.anchors.exit.slice(), exitFrom: M.anchors.exit.slice(), beats: M.sections.map((S) => ({ beat: S.id, at: S.entry.slice() })), planar: true }, ...(laws.length ? { laws } : {}) };
   }
+  if (stage.section === 'lair') return lairLevelOrder(G, stage, { ref, heroRef, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, audio, map });
   if (stage.section === 'building' && stage.mission) return buildingMissionOrder(G, stage, { ref, heroRef, heroGaits, pilot, title, gunnerRef });
   if (stage.section === 'building' || stage.section === 'interior') return buildingLevelOrder(G, stage, { ref, heroRef, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, goal: stage.section === 'interior' ? null : goal, goalCast: stage.section === 'interior' ? null : goalCast, extra, legend, story, carryFrom, party, castFigures, audio: stage.section === 'interior' ? null : audio });
   const ends = stage.section === 'roadway' ? roadwayEnds(stage.manifest) : stage.section === 'airspace' ? (stage.frame && stage.manifest.kind === 'geocube' ? frameFieldEnds(stage) : airspaceEnds(stage.manifest)) : stage.section === 'runner' ? runnerEnds() : stage.section === 'obstacles' ? obstacleEnds(stage.manifest) : stage.section === 'mission' ? missionEnds(stage.manifest) : stageEnds(stage.manifest);
@@ -1223,7 +1243,8 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   const ways = map ? stageWays(stage, ends, map, G.ui?.phone?.apps, G.factions, G.law ? { ...G.law, bag: !!G.errands?.length } : null, { bag: !!G.errands?.length || !!G.municipal || !!G.hidden, shops: G.shops ?? null, errands: G.errands ?? null, municipal: G.municipal ?? null, hidden: G.hidden ?? null, seed: G.seed ?? 1 }) : null;
   // (a glyph map with no way on, a megaworld's core: its goal stays its own, reaching it the level's win, no exit taken)
   // (a zone holding the walk's goal keeps it too: reaching it is the game's end, its gates travel)
-  const keepsGoal = ways && stage.section === 'map' && (!map.on.length || !!ends.holdsGoal);
+  // (but a zone that goes on into a boss's lair, ./lair.js, gives its goal up: its goal is the way in)
+  const keepsGoal = ways && stage.section === 'map' && (!map.on.length || (!!ends.holdsGoal && !map.on.some((w) => w.zone === undefined)));
   // (a HELD page, map-sketch.js concept `hold`: its ways out wait on its foes' downs, leaving it its graduation; never the
   // way it was come in by)
   const held = ways ? heldWays(G, stage, ends, map, ways.mechanics) : null;
@@ -1257,7 +1278,9 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     const e0 = frameEntity(F.build, { id: 'player', at: F.spawn, heading: F.heading, pilot: true, figure: fig, gravity: F.gravity, bound: F.bound, mounts: frameMounts(F.build), ...(F.probe ? { probe: F.probe, collide: F.collide } : {}) });
     // (the hangar before the operation, frame-garage.js: the frame fitted from the parts the player has, its stock's
     // and the save's; the build it goes out in kept in the save)
-    if (F.garage) e0.rule.garage = { owned: garageOwned(F.build) };
+    // (and a level that opens on a scene, a dock's arrival: the hangar opens once that scene is over, never under it)
+    const opener = (G.scenes?.[stage.level] ?? []).find((sc) => sc.when?.start);
+    if (F.garage) e0.rule.garage = { owned: garageOwned(F.build), ...(F.shop ? { shop: Object.fromEntries(F.shop.map((id) => [id, partPrice(id)])) } : {}), ...(opener ? { after: `scene-end:${opener.id}` } : {}) };
     pilotPart = {
       figures: { [fig]: { assault: { build: F.build, palette: F.palette } } }, entities: [e0], ...(ends.colliders.length ? { colliders: ends.colliders } : {}),
       camera: { rule: 'follow', target: 'player', ...FRAME_CAMERA },
@@ -1268,8 +1291,10 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     };
     // (the save's build, the hangar's: the page stands it in the frame's place, assault-frame/hangar.js; with a garage,
     // the parts the player has too, and the build it fits is kept)
-    game.consumes = [...(game.consumes ?? []), { slice: HANGAR_SLICE }, ...(F.garage ? [{ slice: PARTS_SLICE }] : [])];
+    game.consumes = [...(game.consumes ?? []), { slice: HANGAR_SLICE }, ...(F.garage ? [{ slice: PARTS_SLICE }] : []), ...(F.shop ? [{ slice: WALLET_SLICE }] : [])];
     if (F.garage) game.produces = { ...(game.produces ?? {}), events: [...(game.produces?.events ?? []), { type: 'setFlag', slice: HANGAR_SLICE }] };
+    // (a yard's shop, frame-garage.js: a part bought is its price out of the wallet and the part into the save's parts)
+    if (F.shop) game.produces = { ...game.produces, events: [...game.produces.events, { type: 'consume', slice: WALLET_SLICE }, { type: 'grant', slice: PARTS_SLICE }] };
     // (told on the holo table before the drop, campaign/operation-brief.js: the briefing channel over the level)
     if (X0?.briefing) pilotPart = { ...pilotPart, briefing: { data: X0.briefing } };
     // (its guide, channels/guide.js: the way to each place a task names (a reach's, a scan's: a scan's with its ring, the
@@ -1291,9 +1316,15 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     if (X0?.lessons?.length && Array.isArray(pilotPart.events?.hud)) pilotPart = { ...pilotPart, events: { ...pilotPart.events, hud: pilotPart.events.hud.filter((h) => !(h.slot === 'bottom' && h.ttl)) } };
     // (heard, gameworld/frame-sound.js: every frame by its parts, every unit by its kind, the objectives' stingers, the
     // field's air, the hangar's and the briefing's menus; a game on the sound sheet keeps its own)
-    if (!audio) pilotPart = { ...pilotPart, audio: { ...frameScore(), ...frameAudio({ units: (X0?.entities ?? []).map((x) => x.body?.figure).filter((f) => typeof f === 'string' && f.startsWith('unit-')).map((f) => f.slice(5)), indoor: !!F.indoor, airless: !!F.airless, flavor: F.flavor ?? null }) } };
+    if (!audio) pilotPart = { ...pilotPart, audio: { ...frameScore({ ...(X0?.score ?? {}), briefing: !!X0?.briefing }), ...frameAudio({ units: (X0?.entities ?? []).map((x) => x.body?.figure).filter((f) => typeof f === 'string' && f.startsWith('unit-')).map((f) => f.slice(5)), indoor: !!F.indoor, airless: !!F.airless, flavor: F.flavor ?? null }) } };
     // (an operation's reward, frame-goal.js: the parts its win grants, the game channel's `wins`)
-    if (F.garage && X0?.wins?.length) { game.wins = X0.wins; game.produces = { ...game.produces, events: [...game.produces.events, { type: 'grant', slice: PARTS_SLICE }] }; }
+    // (and its pay, frame-goal.js: its dollars into the save's wallet, garage or none; a reward's parts only where a garage fits them)
+    const wins = (X0?.wins ?? []).filter((w) => w.slice === WALLET_SLICE || F.garage);
+    if (wins.length) {
+      game.wins = wins;
+      const into = [...new Set(wins.map((w) => w.slice))].filter((sl) => !(game.produces?.events ?? []).some((e) => e.type === 'grant' && e.slice === sl));
+      game.produces = { ...(game.produces ?? {}), events: [...(game.produces?.events ?? []), ...into.map((sl) => ({ type: 'grant', slice: sl }))] };
+    }
   } else if (stage.section === 'airspace') {
     // THE CRAFT (skyscape/craft.js): an airspace is flown, whoever the hero is: the map's craft on the fly rule its class
     // gives, the map's reach its bound, seated on the departure threshold (a craft with no engine launched aloft, high
@@ -1530,7 +1561,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   if (ways?.quests?.length) extraPlay = mergePlay(extraPlay, { quests: ways.quests });
   if (ways?.savePoint) extraPlay = mergePlay(extraPlay, ways.savePoint.play);
   let play;
-  ({ pilotPart, play } = storyPart(G, stage, ends, lane, pilotPart, extraPlay ? mergePlay(mechanics?.play ?? {}, extraPlay) : mechanics?.play ?? null, { story, carryFrom, party, castFigures }));
+  ({ pilotPart, play } = storyPart(G, stage, ends, lane, pilotPart, extraPlay ? mergePlay(mechanics?.play ?? {}, extraPlay) : mechanics?.play ?? null, { story, carryFrom, party, lights, castFigures }));
   // (a level on lives shows them, not the hp bar, and no level badge: the lives and coins counters say the run; and the
   // hero's body takes no hp from the stats, so no health bar stands for it either)
   if (G.mechanics?.lives && play) {
@@ -1572,7 +1603,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   // THE DAMAGE RING (damage-ring.js): a quick shooter's level on foot and a deathmatch say where each hit came from, round
   // the aim (their HUD is the page's own; a mission draws it in its own HUD). Any other level, as it was
   const ringed = !MX && stage.section !== 'airspace' && (G.quick?.goal === 'deathmatch' || G.levels?.[stage.level]?.deathmatch !== undefined || (G.quick?.goal === 'shoot' && G.quick.craft === undefined)) && !!X0?.pilot?.weapon;
-  let manifest = armLevel(G, { ...stage.manifest, ...(strip ?? {}), title: name, ...pilotPart, ...(play ? { play } : {}), ...(blocks ? { blocks } : {}), ...(roll ? { roll } : {}), ...(ringed ? { damageRing: true, mission: shooterHudUi(G, ends.arena ? { rect: [ends.arena.centre[0] - ends.arena.plan.half, ends.arena.centre[1] - ends.arena.plan.half, ends.arena.centre[0] + ends.arena.plan.half, ends.arena.centre[1] + ends.arena.plan.half] } : {}) } : {}), ...(mechanics?.destruction ? { destruction: mechanics.destruction } : {}), ...(mechanics?.scars ? { scars: mechanics.scars } : {}), ...(audio ? { audio } : {}), ...(G.style?.pixel ? { pixel: G.style.pixel } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G, stage.manifest), ...figuresOf(), ...(seats ? { seats } : {}), ...(G.mounts ? { mounts: G.mounts } : {}), game });
+  let manifest = armLevel(G, { ...stage.manifest, ...(strip ?? {}), title: name, ...pilotPart, ...(play ? { play } : {}), ...(blocks ? { blocks } : {}), ...(roll ? { roll } : {}), ...(ringed ? { damageRing: true, mission: shooterHudUi(G, ends.arena ? { rect: [ends.arena.centre[0] - ends.arena.plan.half, ends.arena.centre[1] - ends.arena.plan.half, ends.arena.centre[0] + ends.arena.plan.half, ends.arena.centre[1] + ends.arena.plan.half] } : {}) } : {}), ...(mechanics?.destruction ? { destruction: mechanics.destruction } : {}), ...(mechanics?.scars ? { scars: mechanics.scars } : {}), ...(audio ? { audio } : {}), ...(G.style?.pixel ? { pixel: G.style.pixel } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G, stage.manifest), ...figuresOf(), ...(seats ? { seats } : {}), ...(stageMounts(G, stage) ? { mounts: stageMounts(G, stage) } : {}), game });
   // A FLEET in it (a sortie's capital ships and stations, fleet/): its blocks the airspace's to draw, the level under
   // destructible physics, weightless (matter.g 0), its blows at a space fight's power (FLEET_POWER: a fighter's bolt
   // dents armour and holes a hull's thin plate, a torpedo breaches a reactor's casing)
@@ -1604,6 +1635,13 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     // the mana HUD keeps the pilot, so the page's own default panels stay down, but draws no health strip of its own)
     const frameHero = pilotPart.entities?.[0]?.rule?.type === 'frame';
     manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, ...heroCalled(G), ...(G.ui?.radar ? { radar: G.ui.radar } : {}), ...(manifest.styleMeter ? { style: true, vitals: vitalsOf(G) } : {}), ...((manifest.game?.mechanics ?? []).some((m) => m?.kind === 'shift') ? { count: true } : {}) }), ...(U.map !== undefined ? { map: U.map } : {}), ...(U.inventory !== undefined ? { inventory: U.inventory } : {}), ...(U.phone !== undefined ? { phone: U.phone } : {}), ...(frameHero ? { heroBar: false } : {}) } };
+  }
+  // A PLANNED MAP's own map (gameworld/city-map.js planMap): a world map's page in a game with an interface (`ui`) has
+  // its radar and its map on M, in the game's look, unless its `ui.map` says false; none on a page that already has one
+  // (and the player's PINS on it, its region's: the pins mechanic keeps them in the store's pins slice, game/mechanics.js)
+  if (stage.section === 'map' && manifest.level?.grid?.plan && mapsPinned(G) && !manifest.manaHud?.map) {
+    manifest = { ...manifest, mapUi: { ...(G.ui?.map && typeof G.ui.map === 'object' ? G.ui.map : {}), theme: interfaceLook(G).theme ?? null, pins: stage.level } };
+    if (manifest.game) manifest = { ...manifest, game: { ...manifest.game, mechanics: [...(manifest.game.mechanics ?? []), { kind: 'pins', slice: PINS_SLICE }] } };
   }
   // the concerns' laws over what was laid (lay-concerns.js): advisory, for the run's readout
   // a roadway's laws are its own (its census: roads/track.js trackLaws); a trail's, its concerns'
@@ -1695,7 +1733,11 @@ function mergePlay(base, extra) {
 // (a cast member's figure on the field: stage-figures.js fieldFigure, its own moves over the library's, or a body the
 // library does not fit on its own clips)
 
-function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, carryFrom = null, party = null, castFigures = null } = {}) {
+/** A GLOW member on the field (characters.js `glow`, a fairy): how it follows the hero (`back` behind on the trail, `side`
+ * off to one shoulder, at `eye` over the ground, turning at `turn` rad/s), and its body, an orb of its colour */
+export const GLOW_FOLLOW = Object.freeze({ back: 0.7, side: 0.45, eye: 1.35, turn: 6 });
+export const glowBody = (glow) => ({ type: 'mesh', orb: true, color: glow.colour, radius: glow.size, marker: false });
+function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, carryFrom = null, party = null, lights = null, castFigures = null } = {}) {
   // SCENES (the level's, playscape/ui/scenes.js): the ones this stage plays, its places as spots to frame and walk to,
   // and the story slice carried when the world's scenes use flags
   const scenes = [...(G.scenes?.[stage.level] ?? []).filter((s) => (s.stage ?? (stage.index === 0 ? stage.node : null)) === stage.node).map(({ stage: _, ...s }) => s), ...(story?.scenes ?? [])];
@@ -1706,6 +1748,9 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     for (const c of story.cast) {
       // (a rolled body that does not walk the field yet, a beast or a mascot, is not stood in it)
       if (!c.ref || castFigures?.[c.id] === null) continue;
+      // (a GLOW member, a fairy, stands as its light: an orb at a shoulder's height over its place, no figure)
+      const glow = G.characters?.cast?.[c.id]?.glow;
+      if (glow) { const q = c.at; entities.push({ id: c.id, rule: { type: 'static' }, body: glowBody(glow), transform: { pos: [q[0], q[1], r3((q[2] ?? 0) + GLOW_FOLLOW.eye)], heading: c.heading ?? 0 } }); continue; }
       stand({ figures, entities }, c.id, fieldFigure(c.ref, castFigures?.[c.id]), c.at, c.heading);
     }
     pilotPart = { ...pilotPart, figures, entities };
@@ -1742,21 +1787,53 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
         entities[k] = { ...entities[k], rule, team: side };
         if (p.joins) {
           stands.push({ id: `stand-${p.id}`, at: entities[k].transform.pos.slice(0, 2) });
-          members.push({ who: p.id, joins: p.joins, at: `stand-${p.id}` });
-        } else members.push({ who: p.id });
+          members.push({ who: p.id, joins: p.joins, at: `stand-${p.id}`, ...(p.leaves ? { leaves: p.leaves } : {}) });
+        } else members.push({ who: p.id, ...(p.leaves ? { leaves: p.leaves } : {}) });
       } else {
         const back = 2 + i * 1.2, aside = (i % 2 ? -1 : 1) * 1.2, s = ends.spawn;
         const at = [r3(s[0] - Math.cos(h) * back - Math.sin(h) * aside), r3(s[1] - Math.sin(h) * back + Math.cos(h) * aside), s[2]];
         entities.push({ id: p.id, rule, team: side, dormant: true, body: { type: 'figure-rig', figure: p.id }, transform: { pos: at, heading: h } });
-        members.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}) });
+        members.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}), ...(p.leaves ? { leaves: p.leaves } : {}) });
       }
     });
     pilotPart = { ...pilotPart, figures, entities };
   }
+  // THE COMPANION LIGHTS (playscape/ui/lights.js, characters.js `glow`): a solo hero's fairies, never a party. Each follows
+  // as its light, an orb at the hero's shoulder, close behind and to one side (the next at the other), passing through what
+  // it meets, never fighting, never a target, no figure stood for it; one the story stands here waits there until it comes,
+  // elsewhere it is minted asleep behind the start and wakes on its flag (or at the start), and goes out on its leave flag
+  const shining = [], lightStands = [];
+  if (lights?.length) {
+    const entities = [...pilotPart.entities], pilot = entities[0], h = ends.heading, s = ends.spawn, side = pilot.team ?? 'party';
+    lights.forEach((p, i) => {
+      const lr = i % 2 ? -1 : 1, rule = { type: 'ai', mind: { motivation: 'escort', aggressiveness: 'passive' }, trail: true, escort: pilot.id, followDist: GLOW_FOLLOW.back, flank: lr * GLOW_FOLLOW.side, eye: GLOW_FOLLOW.eye, stride: 1, collideRadius: 0.02, collideHeight: 0.02, step: 0.3, turn: GLOW_FOLLOW.turn, ...(Number.isFinite(pilot.rule?.speed) ? { speed: pilot.rule.speed } : {}) };
+      const leaves = p.leaves ? { leaves: p.leaves } : {}, k = entities.findIndex((e) => e.id === p.id);
+      if (k >= 0) {
+        entities[k] = { ...entities[k], rule, team: side };
+        if (p.joins) { lightStands.push({ id: `stand-${p.id}`, at: entities[k].transform.pos.slice(0, 2) }); shining.push({ who: p.id, joins: p.joins, at: `stand-${p.id}`, ...leaves }); } else shining.push({ who: p.id, ...leaves });
+      } else {
+        const at = [r3(s[0] - Math.cos(h) * GLOW_FOLLOW.back - Math.sin(h) * lr * GLOW_FOLLOW.side), r3(s[1] - Math.sin(h) * GLOW_FOLLOW.back + Math.cos(h) * lr * GLOW_FOLLOW.side), r3(s[2] + GLOW_FOLLOW.eye)];
+        entities.push({ id: p.id, rule, team: side, dormant: true, body: glowBody(p.glow), transform: { pos: at, heading: h } });
+        shining.push({ who: p.id, ...(p.joins ? { joins: p.joins } : {}), ...leaves });
+      }
+    });
+    pilotPart = { ...pilotPart, entities };
+  }
   let play = basePlay;
+  if (shining.length) play = { ...(play ?? {}), lights: shining, ...(lightStands.length ? { spots: [...(play?.spots ?? []), ...lightStands] } : {}), ...(shining.some((m) => m.joins || m.leaves) ? { carry: STORY_SLICE } : {}) };
   if (arrivals.length) play = { ...(play ?? {}), cues: [...(play?.cues ?? []), ...arrivals] };
+  // A FIGHT WON (a moment's `when: { won }`, story.js): each fall of that beat's foes counted, its event raised at the last
+  const wins = [...new Set((story?.scenes ?? []).map((sc) => sc.when?.on).filter((on) => typeof on === 'string' && on.startsWith(wonEvent(''))))];
+  if (wins.length) {
+    const P = foePlacements(G, stage.level, { ...ends, node: stage.node });
+    const cues = wins.flatMap((on) => {
+      const beat = on.slice(wonEvent('').length), mine = P.filter((p) => p.beat === beat), v = `__won_${beat.replace(/[^a-z0-9]+/gi, '_')}`;
+      return mine.length ? [...mine.map((p) => ({ id: `won-${p.id}`, when: { down: p.id }, once: true, then: { add: v, by: 1 } })), { id: `won-${beat}`, when: { var: v, gte: mine.length }, once: true, then: { emit: on } }] : [];
+    });
+    if (cues.length) play = { ...(play ?? {}), cues: [...(play?.cues ?? []), ...cues] };
+  }
   // (a party all with the pilot from the start carries no flag between levels)
-  if (members.length) play = { ...(play ?? {}), party: members, ...(stands.length ? { spots: [...(play?.spots ?? []), ...stands] } : {}), ...(members.some((m) => m.joins) ? { carry: STORY_SLICE } : {}) };
+  if (members.length) play = { ...(play ?? {}), party: members, ...(stands.length ? { spots: [...(play?.spots ?? []), ...stands] } : {}), ...(members.some((m) => m.joins || m.leaves) ? { carry: STORY_SLICE } : {}) };
   // THE QUESTS (story.js, playscape/ui/quests.js): every stage keeps the journal, its flags carried in the story slice
   // (beside a stage's own: a town's sidequests, folk-cast.js)
   // (and a step raised by what happens on this stage's level: its cue, story.js questRaises)
@@ -1779,7 +1856,7 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
 }
 
 /** A stage's places by name: its start (the spawn), its exit, its pockets and landmarks in trail order (pocket,
- * pocket-2…), each on the lane when the stage is run side on. */
+ * pocket-2…), a planned map's scenario beats by their ids, each on the lane when the stage is run side on. */
 /**
  * A BUILDING's places, as a story binds to them (story.js bindStory): its way in (start), its goal room (exit and goal,
  * at its floor), where its boss stands (boss), and each room on the way: by its order (room, room-2 …) and by its own
@@ -1797,18 +1874,25 @@ export function buildingSpots(ends) {
 export function stageSpots(ends, lane = null) {
   const at = (p) => (lane ? onLane({ at: p }, lane).at : p);
   const named = (kind) => ends.beats.filter((b) => b.beat === kind).map((b, i) => ({ id: i ? `${kind}-${i + 1}` : kind, at: at(b.at) }));
-  return [{ id: 'start', at: at(ends.spawn) }, { id: 'exit', at: at(ends.exit) }, ...named('pocket'), ...named('landmark')];
+  // (a planned map's scenario beats, by their ids: where each fight and each find stands, level/grid-ends.js; a story
+  // stands its people at one, an ambush's victim at the ambush)
+  const taken = new Set(['start', 'exit']), byBeat = [...(ends.encounters ?? []), ...(ends.finds ?? [])].filter((x) => x.beat && !taken.has(x.beat) && taken.add(x.beat)).map((x) => ({ id: x.beat, at: at(x.at) }));
+  return [{ id: 'start', at: at(ends.spawn) }, { id: 'exit', at: at(ends.exit) }, ...named('pocket'), ...named('landmark'), ...byBeat];
 }
 
 /** The flags slice a world's scenes ride between levels, when any of them reads or sets a flag. */
 export const STORY_SLICE = 'story';
+/** The flags slice the player's pins on a world map ride in (game/mechanics.js `pins`), and whether a world has them: a
+ * game with an interface whose map is not said off, and a planned map among its levels (city-map.js planMap). */
+export const PINS_SLICE = 'pins';
+export const mapsPinned = (G) => G.ui !== undefined && G.ui?.map !== false && (G.ids ?? Object.keys(G.levels ?? {})).some((id) => !!G.levels?.[id]?.glyphs?.plan);
 export const storyCarried = (G) => Object.values(G.scenes ?? {}).some((list) => sceneFlags({ scenes: list.map(({ stage: _, ...s }) => s) }).length > 0)
-  || sceneFlags({ scenes: (G.story ?? []).map((m) => storyScene(m)) }).length > 0 || !!G.quests?.length
+  || sceneFlags({ scenes: (G.story ?? []).filter((m) => m.slides === undefined).map((m) => storyScene(m)) }).length > 0 || !!G.quests?.length
   // (a megaworld's zones are gone back to: what was won in one stays won, rpg.js wonFlag)
   || !!G.megaworld
   // (a townsperson's pages read the story's flags, folk/pages.js)
   || Object.values((G.characters?.folk && typeof G.characters.folk === 'object' && G.characters.folk.say) || {}).some(isPaged)
-  || Object.values(G.characters?.cast ?? {}).some((m) => m.joins);
+  || Object.values(G.characters?.cast ?? {}).some((m) => m.joins || m.leaves);
 
 /**
  * A side-scroller's lane on a stage: the trail's own spine, one point a metre on the ground plane, the way the trail
@@ -1999,6 +2083,9 @@ export function mapPlan(G, stages, refs) {
         plan[a].on.push({ to: refs[b], zone: g.to, side: g.side, id: name(a, g.from, g.side) });
         plan[b].on.push({ to: refs[a], zone: g.from, side: OPP_SIDE[g.side], id: name(b, g.to, OPP_SIDE[g.side]) });
       }
+      // (a boss's LAIR, ./lair.js: the walk's last page goes on into it, at its goal, and it back)
+      const lair = ix.find((i) => stages[i].section === 'lair');
+      if (lair !== undefined) { const last = at(P.route[P.route.length - 1]); if (last !== undefined) { plan[last].on.push({ to: refs[lair] }); plan[lair].back.push({ to: refs[last] }); } }
       continue;
     }
     for (let k = 0; k + 1 < ix.length; k++) { plan[ix[k]].on.push({ to: refs[ix[k + 1]] }); plan[ix[k + 1]].back.push({ to: refs[ix[k]] }); }
@@ -2567,8 +2654,12 @@ export function gameStore(world, book) {
   if (G.ids.some((id) => G.levels[id].airspace?.frame)) slices.push({ name: HANGAR_SLICE, kind: 'flags' });
   // (and, a world whose frame is fitted in a garage, the parts it has won: an inventory)
   if (G.ids.some((id) => G.levels[id].airspace?.frame?.garage)) slices.push({ name: PARTS_SLICE, kind: 'inventory' });
+  // (and a world whose operations pay, or whose garage has a shop, the player's money: an inventory, its dollars a count)
+  if (G.ids.some((id) => G.levels[id].goal?.operation?.pay || G.levels[id].airspace?.frame?.shop)) slices.push({ name: WALLET_SLICE, kind: 'inventory' });
   // a megaworld's current map (game/play-shell.js atlas): where the player is and where they have been
   if (G.megaworld) slices.push({ name: ATLAS_SLICE, kind: 'flags' });
+  // the player's pins on a world map's own map (game/mechanics.js `pins`): every region's, carried page to page
+  if (mapsPinned(G)) slices.push({ name: PINS_SLICE, kind: 'flags' });
   // the world remembers what broke (a game that lets things break): each level keeps its breaks here
   if (book?.mechanics?.destruction && book.mechanics.destruction !== 'none') slices.push({ name: AFTERMATH_SLICE, kind: 'flags' });
   // a castle cut into segments on a map (metroidvania/castle.js segmentsOf): what the hero gains goes on with her
@@ -2844,6 +2935,40 @@ export function buildingEnds(stage, lowered = withBuildingLevel({ ...stage.manif
   // (its route to the goal room, through the doorways and up the flights: an escape room's keys lie on it, escape.js)
   Object.defineProperty(ends, 'via', { value: lowered.game.mechanics.at(-1).via ?? null, enumerable: false });
   return ends;
+}
+
+/**
+ * A BOSS'S LAIR (./lair.js), its own page: the cave chamber its stage carries, the hero come in at its mouth with the
+ * world's own fighting pilot (its orbit and its blow, sheathed out of combat as on a trail), the boss of the boss shelf
+ * stood toward its back wall (foes.js standFoe: the director's), the chase held behind the hero on the line from it,
+ * low, its look lifted toward it (`face`); won by bringing the boss down.
+ */
+function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, sheathRef = null, heldRefs = null, audio = null, map = null } = {}) {
+  const name = title ?? stage.label ?? `${G.name ?? G.id} · ${stage.level}`, L = LAIR, B = bestiaryOf(G);
+  const spawn = [L.hero[0], L.hero[1], L.drop], heading = Math.atan2(L.boss[1] - L.hero[1], L.boss[0] - L.hero[0]);
+  // the boss, as the director stands it (its figure built on the page from its row)
+  const part = { figures: {}, entities: [] };
+  const boss = standFoe(G, part, { id: 'foe-boss-1', eid: stage.boss, entry: B[stage.boss], at: [...L.boss], heading: Math.atan2(L.hero[1] - L.boss[1], L.hero[0] - L.boss[0]) }, { more: { arena: lairArena() } });
+  // the hero: the world's own pilot, armed as on a trail (an action hero's orbit and blow)
+  const moves = heroMoves(G), cam = G.camera ?? null, actionOrbit = cam === 'orbit' && carriesStrike(G);
+  const controls = `${walkRun(pilot, '')} · A / D  turn · Space  jump${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}`;
+  const brule = { ...(actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, null) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
+  const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}) }), moves, startingGrants(G));
+  const A = armedPilot(G, { ...P.entities[0], transform: { pos: spawn, heading } }, cam);
+  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null;
+  // the chase faced on the boss: behind the hero on the line from it, low, its look lifted toward it
+  const camera = { ...P.camera, ...(actionOrbit ? { steer: 'orbit', ...ACTION_ORBIT } : {}), ...L.camera, face: boss.id };
+  const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
+  const game = { levelRef: ref, mechanics: [{ kind: 'defeat-all', who: 'foe-*', count: 1, label: 'Down' }], fall: { mode: 'respawn' } };
+  // (the keys its world's ways keep here, levels.js mapPlan: GRANTED as the boss is brought down, the game channel's
+  // `wins`, into the bag; a freed dragon's shard, the next region's way in: artesia.js. A lair that keeps none, as before)
+  const keys = map?.keys ?? [];
+  if (keys.length) Object.assign(game, { wins: keys.map((item) => ({ type: 'grant', slice: 'bag', item, count: 1 })), produces: { events: [{ type: 'grant', slice: 'bag' }] } });
+  let manifest = armLevel(G, { ...stage.manifest, title: name, ...(mechanics?.play ? { play: mechanics.play } : {}), ...(audio ? { audio } : {}),
+    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures }, entities: [fighter ? fighter.entity : A.entity, ...part.entities], camera, events, ...(actionOrbit ? { lock: true } : {}),
+    game, ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf() });
+  if (!manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, vitals: vitalsOf(G) }) };
+  return { tool: 'create_sketch', args: { title: name, manifest }, ends: { spawn, heading, exit: spawn.slice() } };
 }
 
 function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, sheathRef = null, heldRefs = null, goal = null, goalCast = null, extra = null, legend = null, story = null, carryFrom = null, party = null, castFigures = null, audio = null } = {}) {

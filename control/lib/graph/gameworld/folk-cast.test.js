@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { runSteps, readGameworld, readMade, MEADOWMARK_HERO } from './index.js';
 import { gameStages, stageEnds } from './levels.js';
-import { stageFolk } from './folk-cast.js';
+import { stageFolk, placeSidequests, MAP_TRADES } from './folk-cast.js';
+import { worldMapLevel } from './world-map.js';
 import { whoOf } from '../folk/sidequests.js';
 import { fingerprint as fingerprintOf } from './review.js';
 import { lowerPlay } from '../playscape/ui/direction.js';
@@ -224,3 +225,30 @@ describe('folk on a stage: a town\'s people stood by their houses', () => {
   });
 });
 
+
+// A MAP'S TOWNSFOLK (a world map's page, mapFolk): its people grown from the places its page stands, each read as its
+// trade (MAP_TRADES): a town that says its look keeps an inn, a temple, a smithy and a shop (world-map.js), so its
+// innkeeper, priest, smith and trader stand at their doors; a page with no places has none
+describe('a world map\'s townsfolk', () => {
+  const world = (folk) => {
+    const { level } = worldMapLevel({ n: 3, plains: 1, town: 'storybook' });
+    return { ...MEADOWMARK_HERO, review: undefined, topology: 'interconnected', ui: {}, characters: { ...MEADOWMARK_HERO.characters, ...(folk ? { folk } : {}) }, levels: { vale: level }, links: [] };
+  };
+  it('each page with a town stands its people by their trades; one with none, none; a world that asks for none, none', () => {
+    const G = readGameworld(world({ sidequests: [{ id: 'oil', giver: 'master', steps: [{ talk: 'priest' }] }] })), st = gameStages(G);
+    const plans = st.map((s) => stageFolk(G, s)), roles = (P) => P.folk.people.filter((p) => !p.parent).map((p) => p.path.split('/').at(-1)).sort();
+    const town = plans.find((P) => P && roles(P).includes('priest'));
+    expect(roles(town)).toEqual(expect.arrayContaining(['innkeeper', 'keeper', 'master', 'priest']));
+    const village = plans.find((P) => P && roles(P).includes('elder'));
+    expect(roles(village)).toEqual(expect.arrayContaining(['elder', 'innkeeper', 'townie']));
+    // (each stood by its own door on the page: its house a place of the page's ends)
+    const k = plans.indexOf(town), doors = new Set(stageEnds(st[k].manifest).townDoors.map((d) => d.id));
+    for (const id of Object.values(town.houseOf)) expect(doors.has(id)).toBe(true);
+    expect(plans.filter((P) => !P).length).toBeGreaterThan(0);
+    // (the sidequest to the town that holds its giver and its helper)
+    expect(placeSidequests(plans)).toEqual([]);
+    expect(town.sidequests.map((q) => q.id)).toEqual(['oil']);
+    expect(gameStages(readGameworld(world(null))).map((s) => stageFolk(readGameworld(world(null)), s)).every((P) => P === null)).toBe(true);
+    expect(Object.keys(MAP_TRADES)).not.toContain('keep');
+  }, 60_000);
+});

@@ -379,7 +379,8 @@ export function battleParty(G) {
   const C = G.characters?.casting ? castingOf(G) : null, laid = new Set(G.characters?.rolled ?? []);
   out.push(at('hero', C ? C.anchor.cls : 'fighter', 'Hero', null));
   let k = 0;
-  for (const [id, c] of Object.entries(G.characters?.cast ?? {})) if (c.joins && !laid.has(id)) out.push(at(id, JOINER_CLASSES[k++ % JOINER_CLASSES.length], c.name ?? words(id), c.joins));
+  // (a companion light, a fairy, characters.js `glow`, is in no battle: never a party's)
+  for (const [id, c] of Object.entries(G.characters?.cast ?? {})) if (c.joins && !c.glow && !laid.has(id)) out.push(at(id, JOINER_CLASSES[k++ % JOINER_CLASSES.length], c.name ?? words(id), c.joins));
   for (const M of C?.members ?? []) if (M.bond === 'party') out.push(at(M.id, M.cls, M.name, M.joins ?? null));
   // a familiar of the hero or of a first-party member fights beside its keeper, picking for itself
   const keeperOf = (M) => (M.of === C.sheet.anchor ? 'hero' : C.members.find((K) => K.path === M.of)?.id);

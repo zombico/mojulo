@@ -111,6 +111,14 @@ const CAT_EAR = { kind: 'sweep', name: 'ear', at: [1.35, 0.85], space: 'local', 
 /** a person's ear, small and close to the head (a dead face keeps its ears; a skull has none) */
 const HUMAN_EAR = { kind: 'sweep', name: 'ear', at: [1.3, 2.7], space: 'local', spine: [[0, 0, -0.008], [0, -0.004, 0.018], [0, -0.008, 0.04]], radii: [0.03, 0.026, 0.012], m: 8, squash: [0.3, 1], group: 'Ears' };
 // a person's skull from the bear's: the face drawn back flat under a tall dome, the eyes brought round to the front
+/** a bull's ear: a broad leaf set sideways, low on the poll under the horn */
+const BULL_EAR = { kind: 'sweep', name: 'ear', at: [1.45, 1.35], space: 'local', spine: [[0, 0, -0.01], [0, -0.008, 0.03], [0, -0.016, 0.062], [0, -0.022, 0.085]], radii: [0.046, 0.036, 0.016], m: 8, squash: [0.32, 1], group: 'Ears' };
+/** a bull's horn: out of the corner of its poll, then forward and up, thick at its root and drawn to a point */
+const BULL_HORN = { kind: 'sweep', name: 'horn', at: [1.15, 0.8], space: 'local', spine: [[0, 0, -0.015], [0, -0.06, 0.04], [0.04, -0.14, 0.075], [0.1, -0.2, 0.12], [0.16, -0.21, 0.19], [0.19, -0.17, 0.25]], radii: [0.052, 0.045, 0.035, 0.024, 0.012], m: 8, group: 'Horns' };
+// (the ring through the septum: a hoop across the muzzle's front, under the nose pad, face-on; its local frame the pad's,
+// x forward along the muzzle, y across it, z up)
+const BULL_RING = { kind: 'sweep', name: 'noseRing', at: [5.75, 0.0001], side: 'R', space: 'local', spine: [[0.068, 0.0, -0.008], [0.068, 0.02, -0.0134], [0.068, 0.0346, -0.028], [0.068, 0.04, -0.048], [0.068, 0.0346, -0.068], [0.068, 0.02, -0.0826], [0.068, 0.0, -0.088], [0.068, -0.02, -0.0826], [0.068, -0.0346, -0.068], [0.068, -0.04, -0.048], [0.068, -0.0346, -0.028], [0.068, -0.02, -0.0134], [0.068, -0.0, -0.008]], radii: [0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007], m: 6, group: 'Ring' };
+
 const HUMAN_SKULL_MOVES = [
   { op: 'length', k: 0.78, about: -0.04 },
   { op: 'skull', pivot: -0.02, width: 0.76, height: 1.0, back: 0.95 },
@@ -119,7 +127,51 @@ const HUMAN_SKULL_MOVES = [
 
 // (the skull and the gaunt face are the SIXTH GENERATION's: drawn for the undead on the creature door, which stand on the
 // tiered body now, lib/graph/undead, with their own skull and the landmark face; kept for the rows minted with them)
+// THE DRAGONS' SNOUTS (boss/dragons.js): five faces of the dragon's skull, each a silhouette read apart at play distance
+// and its element in it. The ornaments sit in a pin's own frame (x along the muzzle, y across it, z out of the skin).
+// (a raised NOSTRIL BOSS on the muzzle's top near its tip, each side: a furnace's vents)
+const NOSTRIL_BOSS = { kind: 'sweep', name: 'nostrilBoss', at: [4.7, 0.75], space: 'local', spine: [[0, 0, -0.012], [0.012, 0, 0.022], [0.03, 0, 0.038]], radii: [0.042, 0.032], m: 8, squash: [1.25, 1], group: 'Snout' };
+// (a BROW CREST swept back off the brow, each side: frost's)
+const BROW_CREST = { kind: 'sweep', name: 'browCrest', at: [2.0, 0.85], space: 'local', spine: [[0, 0, -0.012], [-0.07, 0, 0.05], [-0.18, 0, 0.1], [-0.3, 0, 0.13], [-0.4, 0, 0.13]], radii: [0.05, 0.04, 0.026, 0.01], m: 6, squash: [0.4, 1], group: 'Horns' };
+// (a NASAL FIN down the bridge's midline: storm's; one each of three stations, the front ones smaller)
+const NASAL_FIN = (st, h) => ({ kind: 'sweep', name: `nasalFin${st}`, at: [st, 0.0001], side: 'R', space: 'local', spine: [[0, 0, -0.008], [-0.02, 0, h * 0.6], [-0.05, 0, h]], radii: [0.026, 0.01], m: 6, squash: [0.3, 1], group: 'Crest' });
+// (a CHEEK SPIKE out and back from the jowl, each side: venom's broad face)
+const CHEEK_SPIKE = { kind: 'sweep', name: 'cheekSpike', at: [1.6, 2.0], space: 'local', spine: [[0, 0, -0.01], [-0.04, 0, 0.05], [-0.1, 0, 0.1]], radii: [0.024, 0.01], m: 6, group: 'Horns' };
+// (a TUSK down from the lip near the front, each side: gloom's hooked face)
+const LIP_TUSK = { kind: 'sweep', name: 'tusk', at: [4.4, 3.1], space: 'local', spine: [[0, 0, -0.008], [0.01, 0, 0.03], [0.03, 0, 0.06], [0.06, 0, 0.075]], radii: [0.016, 0.012, 0.005], m: 6, group: 'Teeth' };
+
 export const HEAD_DERIVATIONS = Object.freeze({
+  // THE DRAGONS (boss/dragons.js): each from the dragon's skull
+  'drake-ember': {
+    from: 'dragon', reads: 'a fire dragon: a deep, heavy, square-tipped snout, raised bosses over its nostrils like a furnace\'s vents, a heavy jaw',
+    family: 'reptile', head: 'long snout', serves: ['draconic'],
+    moves: [{ op: 'muzzle', pivot: -0.04, length: 1.12, width: 1.22, height: 1.34 }, { op: 'taper', from: 0.22, x: 1.12, z: 0.96 }, { op: 'skull', pivot: -0.06, width: 1.08, height: 1.04 }],
+    ornaments: { add: [NOSTRIL_BOSS] },
+  },
+  'drake-rime': {
+    from: 'dragon', reads: 'a frost dragon: a short, high, narrow snout drawn to a point, crests swept back off its brows',
+    family: 'reptile', head: 'short snout', serves: ['draconic'],
+    moves: [{ op: 'muzzle', pivot: -0.04, length: 0.82, width: 0.9, height: 0.96 }, { op: 'taper', from: 0.05, x: 0.58, z: 0.72 }, { op: 'skull', pivot: -0.06, width: 1.0, height: 1.04 }],
+    ornaments: { add: [BROW_CREST] },
+  },
+  'drake-storm': {
+    from: 'dragon', reads: 'a storm dragon: a long, narrow blade of a snout, a fin down its bridge',
+    family: 'reptile', head: 'long snout', serves: ['draconic'],
+    moves: [{ op: 'muzzle', pivot: -0.04, length: 1.46, width: 0.74, height: 0.86 }, { op: 'taper', from: 0.2, x: 0.5, z: 0.68 }],
+    ornaments: { add: [NASAL_FIN(2.4, 0.07), NASAL_FIN(3.3, 0.055), NASAL_FIN(4.1, 0.04)] },
+  },
+  'drake-venom': {
+    from: 'dragon', reads: 'a venom dragon: a broad, flat shovel of a snout, wide cheeks with spikes swept back off them',
+    family: 'reptile', head: 'shovel snout', serves: ['draconic'],
+    moves: [{ op: 'muzzle', pivot: -0.04, length: 0.86, width: 1.55, height: 0.72 }, { op: 'taper', from: 0.1, x: 1.32, z: 0.84 }, { op: 'skull', pivot: -0.06, width: 1.26, height: 1 }],
+    ornaments: { add: [CHEEK_SPIKE] },
+  },
+  'drake-gloom': {
+    from: 'dragon', reads: 'a shadow dragon: a long snout hooked down at its tip, tusks at its lip',
+    family: 'reptile', head: 'hooked snout', serves: ['draconic'],
+    moves: [{ op: 'muzzle', pivot: -0.04, length: 1.24, width: 0.94, height: 1.02 }, { op: 'drop', from: 0.14, z: 0.1 }],
+    ornaments: { add: [LIP_TUSK] },
+  },
   skull: {
     from: 'bear', reads: 'a human skull: a tall dome, a flat face, empty sockets, the teeth bared', family: 'mammal', head: 'skull', serves: ['skeleton'],
     units: { scale: 0.66 },
@@ -184,6 +236,20 @@ export const HEAD_DERIVATIONS = Object.freeze({
       tongue: { at: [0.6, 0.02], to: 3.6, slide: 0.06, width: 0.05, thickness: 0.016, lift: 0, seat: 0.003, groove: 0.35, tip: 'fork', forkDepth: 0.3, forkSpread: 0.36, curlMax: 2.2, swayMax: 0.9, droop: 0.9 } },
     ornaments: { drop: ['ear', 'nose', 'teeth'] },
     palette: { Iris: '#c9b03a', Pupil: '#0e0e0c', Tongue: '#3a1a22' },
+  },
+  bovine: {
+    from: 'bear', reads: 'a bull: a broad flat poll, a long deep muzzle with a wide nose and a brass ring through it, eyes set to the sides, ears sideways under great horns that sweep out and up',
+    family: 'mammal', head: 'long muzzle', serves: ['bovine'],
+    units: { scale: 0.84 },
+    moves: [
+      { op: 'skull', pivot: -0.02, width: 1.16, height: 0.86, back: 0.94 },
+      { op: 'muzzle', pivot: 0, length: 1.5, width: 1.14, height: 1.18 },
+      { op: 'drop', from: 0.12, z: 0.03 },
+    ],
+    eye: { shift: [-0.25, 0.35], R: 0.022 },
+    regions: { whiskers: null },
+    ornaments: { drop: ['ear', 'ruff', 'cheekRuff'], add: [BULL_EAR, BULL_HORN, BULL_RING], set: { nose: { spine: [[0, 0, -0.012], [0, 0, 0.012], [0, 0, 0.022]], radii: [0.05, 0.044], squash: [1.7, 1] } }, teeth: 0.3 },
+    palette: { Horns: '#d8ceb8', Iris: '#b8241a', Sclera: '#3a201a', Ring: '#b8923a' },
   },
   mandibled: {
     from: 'bear', reads: 'an insect: a short face pitched down, compound eyes, mandibles where the mouth is, short antennae', family: 'insect', head: 'mandibles', serves: ['insectoid'],

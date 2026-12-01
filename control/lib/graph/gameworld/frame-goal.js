@@ -34,7 +34,7 @@
  *     SQUAD_WAYS; rules-frame.js squadPlan), a mate that reels covered
  *     crew   [{ id, name?, hero, at, raise?, face?, set? }] people off the field for its scenes (CREW: a captain on a bridge,
  *            drawn live in the talk box as they speak)
- *     ship   { id, name?, at, alt?, heading?, guns?, regen?, comes? } a patrol ship over the field (SHIP), fought in two
+ *     ship   { id, name?, at, alt?, heading?, guns?, regen?, comes?, roam? } a patrol ship over the field (SHIP), fought in two
  *            steps by its two groups, `<id>-pods` then `<id>-guns` (shielded till then, each rebuilt unless all are down
  *            together), its bar the sum of its parts'
  *     allies[].hold   true: it stands its ground, an instructor on the range; <task number>: till that task begins,
@@ -54,8 +54,9 @@
  *
  * Pure: the dice are the field's, seeded by the group's id.
  */
+import { FRAME_TRACKS } from './frame-score.js';
 import { SPECIMENS, readSpecimen, specimenWire } from '../prospect/specimens.js';
-import { unitRadius, GROUND_UNITS, GROUNDFORCE_SCALE, PATROL_PODS, PATROL_GUNS } from '../groundforce/index.js';
+import { unitRadius, GROUND_UNITS, GROUNDFORCE_SCALE, PATROL_PODS, PATROL_GUNS, FORTRESS_GUNS, FORTRESS_CELLS } from '../groundforce/index.js';
 import { playerStates } from '../playscape/player.js';
 import { FIGURE_LIBRARY } from './stage-figures.js';
 import { ACES, readAce } from '../assault-frame/aces.js';
@@ -64,7 +65,7 @@ import { frameEntity } from '../assault-frame/pilot.js';
 import { STOCK, PARTS } from '../assault-frame/parts.js';
 import { readBuild } from '../assault-frame/assemble.js';
 import { readScript } from './script.js';
-import { PARTS_SLICE } from '../assault-frame/hangar.js';
+import { PARTS_SLICE, WALLET_SLICE, MONEY } from '../assault-frame/hangar.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -81,6 +82,9 @@ export const OPERATION = Object.freeze({
     // (the patrol ship's parts, SHIP: its lift pods and its gun turrets, never fielded alone)
     'patrol-pod': Object.freeze({ hp: 9000, damage: 0, rof: 0, range: 0, speed: 0 }),
     'patrol-gun': Object.freeze({ hp: 4200, damage: 180, rof: 1.2, range: 900, speed: 420 }),
+    // (a mobile refinery's in fortress mode: its heavy guns on the bastions, its power cells on its deck, FORTRESS)
+    'fortress-gun': Object.freeze({ hp: 6500, damage: 240, rof: 0.9, range: 850, speed: 380 }),
+    'fortress-cell': Object.freeze({ hp: 8000, damage: 0, rof: 0, range: 0, speed: 0 }),
     crawler: Object.freeze({ hp: 1600, damage: 120, rof: 5, range: 45, speed: 240, move: 14, standoff: 14, crawl: 5, fireArc: 55 }),
     // (a flier, one of a swarm: light, quick, close, weaving round the frame; `air` the metres it is stood over the ground,
     // `standoff` the reach it closes to, `turn` how quick it comes round, `floor` the least it flies over the land)
@@ -120,12 +124,21 @@ const KINDS = ['turret', 'tank', 'walker', 'crawler', 'gnat', 'wasp', 'kite', 'h
 
 export function readOperation(v, at = 'goal.operation') {
   if (!isObj(v)) throw new Error(`${at} is { groups, tasks, time? }: the enemy on the field and what is done about it`);
-  for (const k of Object.keys(v)) if (!['groups', 'tasks', 'time', 'reward', 'briefing', 'lessons', 'allies', 'script', 'props', 'marks', 'split', 'retry', 'ship', 'crew'].includes(k)) throw new Error(`${at}.${k} is not part of an operation (groups, tasks, time, reward, briefing, lessons, allies, script, props, marks, ship, crew)`);
+  for (const k of Object.keys(v)) if (!['groups', 'tasks', 'time', 'reward', 'briefing', 'lessons', 'allies', 'script', 'props', 'marks', 'split', 'retry', 'ship', 'crew', 'score', 'pay', 'fortress'].includes(k)) throw new Error(`${at}.${k} is not part of an operation (score, groups, tasks, time, reward, briefing, lessons, allies, script, props, marks, ship, crew)`);
   // (its briefing: told on the holo table before the drop, campaign/operation-brief.js reads it whole)
   if (v.briefing !== undefined && !(v.briefing && typeof v.briefing === 'object' && Array.isArray(v.briefing.steps))) throw new Error(`${at}.briefing is { region?, steps: [{ title, say, show?, routes? }] }: the operation told on the holo table`);
+  // (its score: the field's loops it plays by name, frame-score.js FRAME_TRACKS; absent, the score's first pair)
+  if (v.score !== undefined) {
+    if (!isObj(v.score) || Object.keys(v.score).some((k) => !['explore', 'combat'].includes(k))) throw new Error(`${at}.score is { explore?, combat? }: the field's loops by name`);
+    for (const k of ['explore', 'combat']) if (v.score[k] !== undefined && !FRAME_TRACKS[k][v.score[k]]) throw new Error(`${at}.score.${k} is one of ${Object.keys(FRAME_TRACKS[k]).join(', ')}`);
+  }
   // (its reward: the parts its win adds to the garage's, assault-frame/parts.js ids)
   if (v.reward !== undefined && !(Array.isArray(v.reward) && v.reward.every((id) => typeof id === 'string' && Object.values(PARTS).some((T) => T[id])))) throw new Error(`${at}.reward is a list of parts (assault-frame/parts.js ids) its win adds to the garage`);
-  if (!Array.isArray(v.groups) || !v.groups.length) throw new Error(`${at}.groups is a list of the enemy's groups`);
+  // (its pay: the company's dollars for the job, into the save's wallet as it is won, assault-frame/hangar.js WALLET_SLICE)
+  if (v.pay !== undefined && !(Number.isInteger(v.pay) && v.pay >= 0 && v.pay <= 10000000)) throw new Error(`${at}.pay is the operation's pay in whole dollars (0 to 10,000,000), into the wallet as it is won`);
+  // (its groups, the enemy's; none at all for an operation with no fight, a dock's or a briefing's: its tasks then only
+  // scenes and what the pilot does, `act`)
+  if (!Array.isArray(v.groups) || (!v.groups.length && !(Array.isArray(v.tasks) && v.tasks.length && v.tasks.every((t) => isObj(t) && t.act !== undefined)))) throw new Error(`${at}.groups is a list of the enemy's groups (none only where every task is an act: an operation with no fight)`);
   const ids = new Set();
   const groups = v.groups.map((g, i) => {
     const gat = `${at}.groups[${i}]`;
@@ -165,7 +178,16 @@ export function readOperation(v, at = 'goal.operation') {
   if (ship) for (const [role, kind, count] of [['pods', 'patrol-pod', PATROL_PODS.length], ['guns', 'patrol-gun', ship.guns]]) {
     const gid = `${ship.id}-${role}`;
     ids.add(gid);
-    groups.push({ id: gid, kind, count, at: ship.at.slice(), spread: 0, part: { ship: ship.id, role }, ...(ship.comes ? { comes: ship.comes } : {}) });
+    groups.push({ id: gid, kind, count, at: ship.at.slice(), spread: 0, part: { ship: ship.id, host: ship.id, role, each: role === 'pods' ? 'pod' : 'gun' }, ...(ship.comes ? { comes: ship.comes } : {}) });
+  }
+  // (its fortress: a mobile refinery on the ground, FORTRESS; its guns and its power cells two groups of its own,
+  // `<id>-guns` and `<id>-cells`, asleep till the task it wakes with (fortress mode), each part on its shell or deck)
+  const fortress = v.fortress === undefined ? null : readFortress(v.fortress, ids, `${at}.fortress`);
+  if (fortress && Array.isArray(v.tasks) && fortress.wakes > v.tasks.length) throw new Error(`${at}.fortress.wakes is the number of a task (1 to ${v.tasks.length}): the one fortress mode comes with`);
+  if (fortress) for (const [role, kind, count, each] of [['guns', 'fortress-gun', fortress.guns, 'gun'], ['cells', 'fortress-cell', fortress.cells, 'cell']]) {
+    const gid = `${fortress.id}-${role}`;
+    ids.add(gid);
+    groups.push({ id: gid, kind, count, at: fortress.at.slice(), spread: 0, part: { fortress: fortress.id, host: fortress.id, role, each, name: fortress.name }, comes: fortress.wakes });
   }
   if (!Array.isArray(v.tasks) || !v.tasks.length) throw new Error(`${at}.tasks is a list: { down }, { reach }, { hold }`);
   const tasks = v.tasks.map((t, i) => {
@@ -248,7 +270,7 @@ export function readOperation(v, at = 'goal.operation') {
   const assets = new Set((props ?? []).filter((p) => p.hp).map((p) => p.id));
   for (const g of groups) for (const x of g.target ?? []) if (!assets.has(x)) throw new Error(`${at}.groups: '${g.id}' is sent at '${x}', which is not a prop with armour (hp): ${[...assets].join(', ') || 'none'}`);
   tasks.forEach((t, i) => { for (const x of t.guard ?? []) if (!assets.has(x)) throw new Error(`${at}.tasks[${i}].guard: '${x}' is not a prop with armour (hp): ${[...assets].join(', ') || 'none'}`); });
-  return { groups, tasks, ...(v.time ? { time: v.time } : {}), ...(v.reward?.length ? { reward: [...new Set(v.reward)] } : {}), ...(lessons ? { lessons } : {}), ...(allies ? { allies } : {}), ...(script ? { script } : {}), ...(props ? { props } : {}), ...(marks ? { marks } : {}), ...(split ? { split } : {}), ...(v.retry ? { retry: true } : {}), ...(ship ? { ship } : {}), ...(crew ? { crew } : {}) };
+  return { groups, tasks, ...(v.time ? { time: v.time } : {}), ...(v.reward?.length ? { reward: [...new Set(v.reward)] } : {}), ...(v.pay ? { pay: v.pay } : {}), ...(fortress ? { fortress } : {}), ...(lessons ? { lessons } : {}), ...(allies ? { allies } : {}), ...(script ? { script } : {}), ...(props ? { props } : {}), ...(marks ? { marks } : {}), ...(split ? { split } : {}), ...(v.retry ? { retry: true } : {}), ...(ship ? { ship } : {}), ...(crew ? { crew } : {}), ...(v.score ? { score: { ...v.score } } : {}) };
 }
 /** A FOE'S INTRO (a group's `intro: true | { title?, line?, who? }`): the first time the group comes (its down task
  *  begins, or the level starts for a group awake from the start), a short scene: the letterbox, the camera pushed in on
@@ -301,13 +323,16 @@ function readMarks(v, at) {
  *  `frame-perch`, a part's `perch`). Fought in two steps, each a task's: its PODS (`<id>-pods`), and with them all down it sinks, listing
  *  (crippled: `frame-ship`); then its GUNS (`<id>-guns`), shielded until the task that downs them begins, each rebuilt
  *  `regen` s after it falls unless every one is down together (game/objectives.js a clear's `regen`). Its bar on the HUD
- *  under its `name`, its armour the sum of its parts'. It comes with task `comes` (asleep till then).
+ *  under its `name`, its armour the sum of its parts'. Where no task downs its guns, its pods are the fight: their last
+ *  down, the ship is beaten whole, its guns (armoured turrets till then) going down with it (`whole`, frame-ship).
+ *  It comes with task `comes` (asleep till then). With `roam` it is
+ *  a moving target: a slow loop of that many metres round where it came, turned along it, settling where it sinks.
  *    { id, name?, at: [x, y], alt? (m over the land), heading? (deg), guns? (1 to PATROL_GUNS.length), regen? (s),
- *      comes?: <task number> } */
-export const SHIP = Object.freeze({ alt: 70, sink: 0.4, fall: 5, bob: 1.6, regen: 14, pod: 9000, gun: 4200 });
+ *      comes?: <task number>, roam?: <m> } */
+export const SHIP = Object.freeze({ alt: 70, sink: 0.4, fall: 5, bob: 1.6, regen: 14, pod: 9000, gun: 4200, roamSpeed: 14 });
 function readShip(v, taken, at) {
-  if (!isObj(v)) throw new Error(`${at} is { id, name?, at: [x, y], alt?, heading?, guns?, regen?, comes? }`);
-  for (const k of Object.keys(v)) if (!['id', 'name', 'at', 'alt', 'heading', 'guns', 'regen', 'comes'].includes(k)) throw new Error(`${at}.${k} is not part of a ship (id, name, at, alt, heading, guns, regen, comes)`);
+  if (!isObj(v)) throw new Error(`${at} is { id, name?, at: [x, y], alt?, heading?, guns?, regen?, comes?, roam? }`);
+  for (const k of Object.keys(v)) if (!['id', 'name', 'at', 'alt', 'heading', 'guns', 'regen', 'comes', 'roam'].includes(k)) throw new Error(`${at}.${k} is not part of a ship (id, name, at, alt, heading, guns, regen, comes, roam)`);
   if (typeof v.id !== 'string' || !/^[a-z][a-z0-9-]{0,17}$/.test(v.id) || taken.has(v.id)) throw new Error(`${at}.id is its own short lower-case name, not a group's`);
   if (!(Array.isArray(v.at) && v.at.length === 2 && v.at.every((x) => Number.isFinite(x) && Math.abs(x) <= 1))) throw new Error(`${at}.at is [x, y], each −1..1: a share of the field`);
   if (v.alt !== undefined && !(Number.isFinite(v.alt) && v.alt >= 20 && v.alt <= 300)) throw new Error(`${at}.alt is the metres it hangs over the land, 20 to 300`);
@@ -315,15 +340,40 @@ function readShip(v, taken, at) {
   if (v.guns !== undefined && !(Number.isInteger(v.guns) && v.guns >= 1 && v.guns <= PATROL_GUNS.length)) throw new Error(`${at}.guns is 1 to ${PATROL_GUNS.length}`);
   if (v.regen !== undefined && !(Number.isFinite(v.regen) && v.regen > 0 && v.regen <= 120)) throw new Error(`${at}.regen is the seconds a gun takes to be rebuilt, up to 120`);
   if (v.comes !== undefined && !(Number.isInteger(v.comes) && v.comes >= 2)) throw new Error(`${at}.comes is the number of the task it comes with (2 or later)`);
+  // (roam: the metres of the slow loop it flies round where it came, a moving target to fight under; none, it holds)
+  if (v.roam !== undefined && !(Number.isFinite(v.roam) && v.roam >= 20 && v.roam <= 600)) throw new Error(`${at}.roam is the metres of the loop it flies round where it came, 20 to 600`);
   if (v.name !== undefined && !(typeof v.name === 'string' && v.name && v.name.length <= 32)) throw new Error(`${at}.name is what its bar says, up to 32 letters`);
-  return { id: v.id, name: v.name ?? 'Patrol ship', at: v.at.slice(), alt: v.alt ?? SHIP.alt, ...(v.heading !== undefined ? { heading: v.heading } : {}), guns: v.guns ?? PATROL_GUNS.length, regen: v.regen ?? SHIP.regen, ...(v.comes ? { comes: v.comes } : {}) };
+  return { id: v.id, name: v.name ?? 'Patrol ship', at: v.at.slice(), alt: v.alt ?? SHIP.alt, ...(v.heading !== undefined ? { heading: v.heading } : {}), guns: v.guns ?? PATROL_GUNS.length, regen: v.regen ?? SHIP.regen, ...(v.comes ? { comes: v.comes } : {}), ...(v.roam ? { roam: v.roam } : {}) };
 }
 // (a ship's part's place on its hull, drawn metres in its frame [right, front, up], and the way it faces)
-const partPlace = (role, k) => {
+const partPlace = (role, k, fortress = false) => {
   const S = GROUNDFORCE_SCALE;
+  if (fortress) { const [x, y, z, f] = role === 'guns' ? FORTRESS_GUNS[k] : [...FORTRESS_CELLS[k], 0]; return { at: [r2(x * S), r2(y * S), r2(z * S)], face: ((f ?? 0) * Math.PI) / 180 }; }
   if (role === 'pods') { const [x, y] = PATROL_PODS[k]; return { at: [r2(x * S), r2(y * S), r2(-0.6 * S)], face: 0 }; }
   const [x, y, z, f] = PATROL_GUNS[k]; return { at: [r2(x * S), r2(y * S), r2(z * S)], face: (f * Math.PI) / 180 };
 };
+
+/** THE FORTRESS on a frame's field (an operation's `fortress`): a mobile refinery parked on the ground working its rock
+ *  (groundforce/ `refinery`), harmless to look at. As the task it `wakes` with begins it goes into FORTRESS MODE: its
+ *  armour shell rises round it (`fortress-shell`) and its heavy GUNS and power CELLS come up, each a body of its own
+ *  riding on it (`frame-perch`), two groups a task's to down (`<id>-guns`, `<id>-cells`), shielded till their tasks
+ *  begin. Its bar on the HUD under its `name`, its armour the sum of its parts' (the ship's `overfield` at no height);
+ *  its cells all down, it powers down, listing on its tracks.
+ *    { id, name?, at: [x, y], heading? (deg), guns? (1 to FORTRESS_GUNS.length), cells? (1 to FORTRESS_CELLS.length),
+ *      wakes: <task number> } */
+export const FORTRESS = Object.freeze({ fall: 3 });
+function readFortress(v, taken, at) {
+  if (!isObj(v)) throw new Error(`${at} is { id, name?, at: [x, y], heading?, guns?, cells?, wakes }`);
+  for (const k of Object.keys(v)) if (!['id', 'name', 'at', 'heading', 'guns', 'cells', 'wakes'].includes(k)) throw new Error(`${at}.${k} is not part of a fortress (id, name, at, heading, guns, cells, wakes)`);
+  if (typeof v.id !== 'string' || !/^[a-z][a-z0-9-]{0,17}$/.test(v.id) || taken.has(v.id)) throw new Error(`${at}.id is its own short lower-case name, not a group's`);
+  if (!(Array.isArray(v.at) && v.at.length === 2 && v.at.every((x) => Number.isFinite(x) && Math.abs(x) <= 1))) throw new Error(`${at}.at is [x, y], each −1..1: a share of the field`);
+  if (v.heading !== undefined && !Number.isFinite(v.heading)) throw new Error(`${at}.heading is degrees`);
+  if (v.guns !== undefined && !(Number.isInteger(v.guns) && v.guns >= 1 && v.guns <= FORTRESS_GUNS.length)) throw new Error(`${at}.guns is 1 to ${FORTRESS_GUNS.length}`);
+  if (v.cells !== undefined && !(Number.isInteger(v.cells) && v.cells >= 1 && v.cells <= FORTRESS_CELLS.length)) throw new Error(`${at}.cells is 1 to ${FORTRESS_CELLS.length}`);
+  if (!(Number.isInteger(v.wakes) && v.wakes >= 1)) throw new Error(`${at}.wakes is the number of the task fortress mode comes with`);
+  if (v.name !== undefined && !(typeof v.name === 'string' && v.name && v.name.length <= 32)) throw new Error(`${at}.name is what its bar says, up to 32 letters`);
+  return { id: v.id, name: v.name ?? 'Mobile refinery', at: v.at.slice(), ...(v.heading !== undefined ? { heading: v.heading } : {}), guns: v.guns ?? FORTRESS_GUNS.length, cells: v.cells ?? FORTRESS_CELLS.length, wakes: v.wakes };
+}
 
 /** An operation's CREW (`crew`): people off the field, stood for its scenes (a captain on the bridge of a ship, heard over
  *  the comms): each a character from the hero door's words (`hero`, inline: the world builds it), stood at its place `at`
@@ -472,10 +522,10 @@ const halfOf = (ends) => ends.frame?.half ?? 600;
 const placeOf = (ends, s) => { const h = halfOf(ends), [cx, cy] = ends.frame?.centre ?? [0, 0]; return [r2(cx + s[0] * h), r2(cy + s[1] * h)]; };
 // a group's members: spread round its place by the field's dice, seeded by its id
 function membersOf(g, ends) {
-  // (a ship's part: its own id at its place on the hull, the hull over the ship's place)
+  // (a ship's or a fortress's part: its own id, `<host>-<each>-<n>`, at its place on the hull, the hull over its place)
   if (g.part) {
     const [cx, cy] = placeOf(ends, g.at);
-    return Array.from({ length: g.count }, (_, k) => ({ id: `${g.part.ship}-${g.part.role === 'pods' ? 'pod' : 'gun'}-${k + 1}`, at: [cx, cy, r2(ends.ground(cx, cy))] }));
+    return Array.from({ length: g.count }, (_, k) => ({ id: `${g.part.host}-${g.part.each}-${k + 1}`, at: [cx, cy, r2(ends.ground(cx, cy))] }));
   }
   let seed = 2166136261;
   for (const c of g.id) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
@@ -511,6 +561,13 @@ export function operationMechanics(op, ends) {
   const S = op.ship, gunsOf = S ? `${S.id}-guns` : null;
   if (S?.comes) ops[S.comes - 1].push({ op: 'spawn', who: S.id, fresh: true });
   if (S) op.tasks.forEach((t, i) => { if (t.down?.includes(gunsOf)) for (const m of membersOf(op.groups.find((g) => g.id === gunsOf), ends)) ops[i].push({ op: 'expose', who: m.id }); });
+  // (a fortress: fortress mode with its wake, its shell up with its parts; each task that downs its guns or its cells takes
+  // their shields off as it begins)
+  const F = op.fortress;
+  if (F) {
+    ops[F.wakes - 1].push({ op: 'spawn', who: `${F.id}-shell`, fresh: true });
+    op.tasks.forEach((t, i) => { for (const gid of [`${F.id}-guns`, `${F.id}-cells`]) if (t.down?.includes(gid)) for (const m of membersOf(op.groups.find((g) => g.id === gid), ends)) ops[i].push({ op: 'expose', who: m.id }); });
+  }
   if (op.split?.back) { const S = op.split, [x, y] = placeOf(ends, S.to); ops[S.back - 1].push({ op: 'spawn', who: S.ally, at: [x, y, r2(ends.ground(x, y))] }, { op: 'unhold', who: S.ally }); }
   // (a retry: each fought group put back where it stood as its task is begun again; the pilot down is no loss then)
   const again = op.retry ? op.tasks.map((t) => (t.down ? op.groups.filter((g) => t.down.includes(g.id)).flatMap((g) => membersOf(g, ends).map((m) => ({ op: 'spawn', who: m.id, at: m.at, fresh: true }))) : [])) : null;
@@ -518,19 +575,20 @@ export function operationMechanics(op, ends) {
   return [{ kind: 'objectives', tasks: tasks.map((o, i) => ({ ...o, ...(S && op.tasks[i].down?.includes(gunsOf) ? { regen: S.regen } : {}), ...(op.tasks[i].guard ? { keep: op.tasks[i].guard.slice() } : {}), ...(op.tasks[i].pause ? { pause: op.tasks[i].pause } : {}), ...(ops[i].length ? { ops: ops[i] } : {}), ...(again?.[i].length ? { again: again[i] } : {}) })), say: 'line', quiet: true, ...(op.retry ? { retry: true } : {}) }, ...(op.retry ? [] : [{ kind: 'fail-on-death', of: 'body' }])];
 }
 
-// a ship's pods or guns, each mounted at its place on the hull; its guns shielded till the task that downs them begins
+// a ship's pods or guns, or a fortress's guns or cells, each mounted at its place on the hull; its guns (and every part of
+// a fortress) shielded till the task that downs them begins
 function shipParts(g, op, ends, asleep, entities, figures) {
-  const U = OPERATION.units[g.kind], fig = `unit-${g.kind}`, R = unitRadius(g.kind), dormant = asleep.has(g.id), guns = g.part.role === 'guns';
+  const U = OPERATION.units[g.kind], fig = `unit-${g.kind}`, R = unitRadius(g.kind), dormant = asleep.has(g.id), guns = g.part.role === 'guns', fort = !!g.part.fortress;
   figures[fig] = { unit: { kind: g.kind, form: true } };
   membersOf(g, ends).forEach((m, k) => {
-    const P = partPlace(g.part.role, k);
+    const P = partPlace(g.part.role, k, fort);
     entities.push({
-      id: m.id, team: 'foes', ...(dormant ? { dormant: true } : {}), ...(guns ? { shielded: true } : {}),
-      perch: { on: g.part.ship, at: P.at, face: P.face },
+      id: m.id, team: 'foes', ...(dormant ? { dormant: true } : {}), ...(guns || fort ? { shielded: true } : {}),
+      perch: { on: g.part.host, at: P.at, face: P.face },
       ...(guns ? { rule: { type: 'ai', space: true, speed: 0, turn: 1.1, standoff: 0, fireArc: 10, burst: 0.8, pause: 1.6, sightRange: U.range, eye: R * 0.5 },
         weapon: { foeRound: true, fxColor: 0xff5a3a, fxScale: FOE_ROUND.size * 1.6, fireClass: 'lob', auto: true, rof: U.rof, damage: U.damage, impact: 0.05, range: U.range, coreAngle: 2, assistAngle: 5, eye: R * 0.5, lobAngle: 0, projectileSpeed: U.speed, projectileGravity: 0, projRadius: 1.2, splashRadius: 6, fuse: (U.range / U.speed) * 1.3, noGround: true, passTeam: true, magazine: 9999 } } : {}),
       body: { type: 'figure-rig', figure: fig, hittable: true, hp: U.hp, hpMax: U.hp, poise: 99, radius: R, egg: { a: R, c: r2(R * 0.6), cz: r2(R * 0.3) }, aimH: r2(R * 0.3), blast: 6 },
-      transform: { pos: [m.at[0] + P.at[0], m.at[1] + P.at[1], r2(m.at[2] + op.ship.alt + P.at[2])], heading: P.face, pitch: 0 },
+      transform: { pos: [m.at[0] + P.at[0], m.at[1] + P.at[1], r2(m.at[2] + (fort ? 0 : op.ship.alt) + P.at[2])], heading: P.face, pitch: 0 },
     });
   });
 }
@@ -577,11 +635,28 @@ export function operationCast(op, ends) {
     const S = op.ship, [x, y] = placeOf(ends, S.at), R = unitRadius('patrol');
     figures['unit-patrol'] = { unit: { kind: 'patrol', form: true } };
     entities.push({ id: S.id, team: 'foes', ...(S.comes ? { dormant: true } : {}), ace: { id: 'patrol', name: S.name },
-      overfield: { alt: S.alt, sink: SHIP.sink, fall: SHIP.fall, bob: SHIP.bob, pods: PATROL_PODS.map((_, k) => `${S.id}-pod-${k + 1}`), guns: Array.from({ length: S.guns }, (_, k) => `${S.id}-gun-${k + 1}`) },
+      overfield: { alt: S.alt, sink: SHIP.sink, fall: SHIP.fall, bob: SHIP.bob, ...(S.roam ? { roam: S.roam, roamSpeed: SHIP.roamSpeed } : {}), ...(op.tasks.some((t) => t.down?.includes(`${S.id}-guns`)) ? {} : { whole: true }), pods: PATROL_PODS.map((_, k) => `${S.id}-pod-${k + 1}`), guns: Array.from({ length: S.guns }, (_, k) => `${S.id}-gun-${k + 1}`) },
       body: { type: 'figure-rig', figure: 'unit-patrol', hittable: true, noLock: true, hp: 1, hpMax: 1, poise: 99, radius: R, egg: { a: R, c: r2(R * 0.35), cz: r2(R * 0.3) }, aimH: r2(R * 0.3) },
       transform: { pos: [x, y, r2(ends.ground(x, y) + S.alt)], heading: S.heading !== undefined ? (S.heading * Math.PI) / 180 : toward([x, y]), pitch: 0 } });
   }
-  // (its reward: each part granted to the save's parts as the operation is won, the game channel's `wins`)
+  // (its fortress's hull on the ground at its place, its bar the sum of its parts' (the ship's carriage at no height), never
+  // locked onto; its shell asleep on it till fortress mode)
+  if (op.fortress) {
+    const F = op.fortress, [x, y] = placeOf(ends, F.at), R = unitRadius('refinery'), z = r2(ends.ground(x, y)), h = F.heading !== undefined ? (F.heading * Math.PI) / 180 : toward([x, y]);
+    const ids = (role, each, n) => Array.from({ length: n }, (_, k) => `${F.id}-${each}-${k + 1}`);
+    figures['unit-refinery'] = { unit: { kind: 'refinery', form: true } };
+    figures['unit-fortress-shell'] = { unit: { kind: 'fortress-shell', form: true } };
+    // (never itself destroyed: it is taken, not wrecked, shielded for good (no task exposes it), its bar only its parts')
+    entities.push({ id: F.id, team: 'foes', shielded: true, ace: { id: 'refinery', name: F.name },
+      overfield: { alt: 0, sink: 1, fall: FORTRESS.fall, bob: 0, pods: ids('cells', 'cell', F.cells), guns: ids('guns', 'gun', F.guns) },
+      body: { type: 'figure-rig', figure: 'unit-refinery', hittable: true, noLock: true, hp: 1, hpMax: 1, poise: 99, radius: R, egg: { a: R, c: r2(R * 0.45), cz: r2(R * 0.3) }, aimH: r2(R * 0.3) },
+      transform: { pos: [x, y, z], heading: h, pitch: 0 } });
+    entities.push({ id: `${F.id}-shell`, dormant: true, perch: { on: F.id, at: [0, 0, 0], face: 0 },
+      body: { type: 'figure-rig', figure: 'unit-fortress-shell', hittable: false, radius: R },
+      transform: { pos: [x, y, z], heading: h, pitch: 0 } });
+  }
+  // (its reward: each part granted to the save's parts as the operation is won, the game channel's `wins`; its pay, its
+  // dollars into the save's wallet)
   // (its allies: stood beside the drop, a little behind, facing the way on; a leader's places the operation's reaches' and
   // scans', in order, each with the radius the pilot meets it in)
   const places = op.tasks.map((t) => t.reach ?? t.scan ? (() => { const [x, y] = placeOf(ends, t.reach ?? t.scan); return { at: [x, y, r2(ends.ground(x, y))], r: t.radius }; })() : null).filter(Boolean);
@@ -652,5 +727,5 @@ export function operationCast(op, ends) {
   // (each prop with a plume: its bell's mouth off its foot and its radius as drawn, its axis up, its plasma's colour)
   const plumes = (op.props ?? []).filter((p) => p.plume).map((p) => { const B = GROUND_UNITS[p.unit].bell, k = GROUNDFORCE_SCALE; return { who: p.id, at: B.at.map((v) => r2(v * k)), r: r2(B.r * k), dir: [0, 0, 1], colour: p.plume.colour ?? PLUME_COLOUR }; });
   const finds = op.tasks.map((t, i) => (t.specimen ? (() => { const S = SPECIMENS[t.specimen]; return { task: `t${i + 1}`, name: S.name, grade: S.grade, about: S.about, ...(t.amount ? { amount: { approx: t.amount, unit: t.unit } } : {}), wire: specimenWire(t.specimen) }; })() : null)).filter(Boolean);
-  return { entities, figures, ...(finds.length ? { finds } : {}), ...(plumes.length ? { plumes } : {}), ...(op.props || op.marks || op.crew || scenes.length || alarms.length ? { play: { spots, ...(scenes.length ? { scenes } : {}), ...(alarms.length ? { cues: alarms } : {}) } } : {}), ...(op.reward ? { wins: op.reward.map((item) => ({ type: 'grant', slice: PARTS_SLICE, item, count: 1 })) } : {}), ...(op.lessons || op.tasks.some((t) => t.learn) ? { lessons: lessonsOf(op) } : {}), ...(op.script ? { script: op.script } : {}) };
+  return { entities, figures, ...(finds.length ? { finds } : {}), ...(plumes.length ? { plumes } : {}), ...(op.props || op.marks || op.crew || scenes.length || alarms.length ? { play: { spots, ...(scenes.length ? { scenes } : {}), ...(alarms.length ? { cues: alarms } : {}) } } : {}), ...(op.reward || op.pay ? { wins: [...(op.reward ?? []).map((item) => ({ type: 'grant', slice: PARTS_SLICE, item, count: 1 })), ...(op.pay ? [{ type: 'grant', slice: WALLET_SLICE, item: MONEY, count: op.pay }] : [])] } : {}), ...(op.lessons || op.tasks.some((t) => t.learn) ? { lessons: lessonsOf(op) } : {}), ...(op.script ? { script: op.script } : {}), ...(op.score ? { score: { ...op.score } } : {}) };
 }

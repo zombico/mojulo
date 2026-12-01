@@ -78,7 +78,11 @@ export const FROM = Object.freeze({
   world: 'the world\'s direction: its kit\'s ramps, its pole and its building ornament',
   custom: 'the creator\'s own direction, standing alone',
 });
-const DIRECTION_KEYS = ['tradition', 'from', 'motif', 'primary', 'secondary', 'palette', 'bridge', 'shading', 'body'];
+const DIRECTION_KEYS = ['tradition', 'from', 'motif', 'primary', 'secondary', 'palette', 'bridge', 'shading', 'body', 'outline'];
+/** the OUTLINE the characters are drawn with on the game's levels (`direction.outline`): a thin ink round each body's
+ * silhouette (its parts each their own, as line art), the world's own faces left as painted; its colour, a near-black
+ * a little warm so it sits in a painted world, and its width (m) */
+export const OUTLINE = Object.freeze({ colour: '#241a22', width: 0.006, widths: Object.freeze([0.002, 0.03]) });
 
 /** The hero's looks: each element its own page, each the hero-door fields it decides. */
 export const LOOKS_ELEMENTS = Object.freeze({
@@ -156,6 +160,14 @@ function readDirection(d) {
     if (!SKIN_SHADINGS.hasOwnProperty(d.shading)) throw err(`direction.shading is how the skin's shade is painted in the world's palette: ${Object.keys(SKIN_SHADINGS).map((k) => `'${k}'`).join(', ')}`);
     out.shading = d.shading;
   }
+  // outline: true | { colour?, width? }: the characters drawn with a thin ink on the game's levels (OUTLINE)
+  if (d.outline !== undefined && d.outline !== false) {
+    const o = d.outline === true ? {} : d.outline;
+    if (!isObj(o) || Object.keys(o).some((k) => !['colour', 'width'].includes(k))) throw err('direction.outline is true, or { colour?, width? }: the characters drawn with a thin ink round their silhouettes on the levels');
+    if (o.colour !== undefined && !isHex(o.colour)) throw err('direction.outline.colour is the ink\'s colour (#rrggbb)');
+    if (o.width !== undefined && !(Number.isFinite(o.width) && o.width >= OUTLINE.widths[0] && o.width <= OUTLINE.widths[1])) throw err(`direction.outline.width is the ink's width, ${OUTLINE.widths[0]}–${OUTLINE.widths[1]} m`);
+    out.outline = { colour: (o.colour ?? OUTLINE.colour).toLowerCase(), width: o.width ?? OUTLINE.width };
+  }
   // the body the game puts in it (game-bodies.js): a rail, the game's own ('game'), or { rail, style?, muscle? }
   if (d.body !== undefined) { try { out.body = readBodyWord(d.body, 'direction.body'); } catch (e) { throw err(e.message); } }
   if (d.bridge !== undefined) {
@@ -202,9 +214,19 @@ function readLooks(L) {
   return out;
 }
 
+/** A glow member's light read: `#rrggbb` or { colour, size? } → { colour, size } */
+function glowOf(g, at) {
+  const o = typeof g === 'string' ? { colour: g } : isObj(g) ? g : null;
+  if (!o || !/^#[0-9a-f]{6}$/i.test(o.colour ?? '')) throw err(`${at} is the light the member goes as on the field: '#rrggbb' or { colour: '#rrggbb', size? }`);
+  for (const k of Object.keys(o)) if (!['colour', 'size'].includes(k)) throw err(`${at}.${k} is not part of a glow (colour, size)`);
+  if (o.size !== undefined && !(Number.isFinite(o.size) && o.size >= GLOW_SIZE.min && o.size <= GLOW_SIZE.max)) throw err(`${at}.size is the orb's radius on the field, ${GLOW_SIZE.min}–${GLOW_SIZE.max} m`);
+  return { colour: o.colour.toLowerCase(), size: o.size ?? GLOW_SIZE.default };
+}
 const actorOf = (A, at) => { try { return readActorDials(A, at); } catch (e) { throw err(e.message); } };
 const CAST_ID = /^[a-z][a-z0-9-]{0,23}$/;
-const CAST_KEYS = ['name', 'looks', 'motion', 'joins', 'actor'];
+const CAST_KEYS = ['name', 'looks', 'motion', 'joins', 'actor', 'glow', 'leaves'];
+/** a GLOW member's light: its colour, and the orb's radius on the field (m) */
+export const GLOW_SIZE = Object.freeze({ min: 0.03, max: 0.3, default: 0.09 });
 /** The cast: the other people, each { name?, looks?, motion? }. Their looks take the hero's pages but no pinned base. */
 function readCast(c) {
   if (!isObj(c)) throw err('cast is { <id>: { name?, looks?, motion?, joins? } }: the other people, by a short id (mayor, guard)');
@@ -219,10 +241,15 @@ function readCast(c) {
     if (isObj(m.looks) && m.looks.base !== undefined) throw err(`${at}.looks.base: a cast member has no pinned base (the hero's alone)`);
     // joins: the flag that makes them a companion (playscape/ui/party.js): from then on they follow the hero
     if (m.joins !== undefined && !(typeof m.joins === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(m.joins))) throw err(`${at}.joins is the flag that makes them join the hero (a lowercase name: joined-${id})`);
+    // leaves: the flag that takes a companion from the party (playscape/ui/party.js): gone from then on, never joining again
+    if (m.leaves !== undefined && !(typeof m.leaves === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(m.leaves) && m.leaves !== m.joins)) throw err(`${at}.leaves is the flag that takes them from the party (a lowercase name, not the one they join on: ${id}-falls)`);
+    // glow: a member that goes on the field as a LIGHT, not a body (a fairy): a small glowing orb at the hero's shoulder
+    // once it joins, drawn for almost nothing; its looks are the figure a close-up shows. '#rrggbb' or { colour, size? }
+    const glow = m.glow === undefined ? undefined : glowOf(m.glow, `${at}.glow`);
     const looks = m.looks === undefined ? undefined : readLooks(m.looks);
     // actor: how they act a script (playscape/ui/scene-script.js: style, role, register), carried to the page
     const actor = m.actor === undefined ? undefined : actorOf(m.actor, `${at}.actor`);
-    out[id] = { ...(m.name !== undefined ? { name: m.name.trim() } : {}), ...(looks ? { looks } : {}), ...(m.motion !== undefined ? { motion: readMotion(m.motion) } : {}), ...(m.joins ? { joins: m.joins } : {}), ...(actor ? { actor } : {}) };
+    out[id] = { ...(m.name !== undefined ? { name: m.name.trim() } : {}), ...(looks ? { looks } : {}), ...(m.motion !== undefined ? { motion: readMotion(m.motion) } : {}), ...(m.joins ? { joins: m.joins } : {}), ...(actor ? { actor } : {}), ...(glow ? { glow } : {}), ...(m.leaves ? { leaves: m.leaves } : {}) };
   }
   return out;
 }

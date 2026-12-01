@@ -350,6 +350,12 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
       C.carryIn(keys);
     })(0);
   });
+` : ''}${game.pins ? `  // the PINS carried in (the pins mechanic): the marks the player set on this map on its pages before, handed to its
+  // map (scene/channels/map-channel.js reads window.__mojPinsIn)
+  st.onStart.push(function (params) {
+    const s = params && params[__GAME.pins.slice], fl = (s && s.flags) || {};
+    window.__mojPinsIn = Object.keys(fl).filter((k) => fl[k] && (k.indexOf('pin:') === 0 || k.indexOf('unpin:') === 0));
+  });
 ` : ''}${Array.isArray(game.arrive) && game.arrive.length ? `  // ARRIVAL (a map game): the shell names the level travelled in from; the bus hears arrive:<ref> on its first frame
   // and the level's own events move the pilot to that end (deferred, as chapters are: the events channel may load later).
   st.onStart.push(function (params) {
@@ -363,7 +369,9 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
   function __aloneSeed() { try { const n = Number(new URLSearchParams(location.search).get('seed')); return Number.isInteger(n) && n > 0 ? n : 1; } catch (e) { return 1; } }` : ''}
   if (hosted && !capture) {
     // hosted: the level's scenes wait for the shell's params (a scene on the level's start, a stage the shell asks for)
-    window.__mojWaitInit = true;
+    window.__mojWaitInit = true;${game && game.opening ? `
+    // (its opening is the shell's, its title and its loading; its chapter's card laid over the level as it begins)
+    if (__GAME.opening && __GAME.opening.chapter) st.onStart.push(function () { __mojChapterCard(); });` : ''}
     window.addEventListener('message', (e) => {
       const d = e.data;
       if (!d || d.moj !== '${GAME_MSG_INIT}') return;

@@ -16,7 +16,8 @@ async function page(guide, win = {}) {
   const vars = { __obj: 0 }, W = { pilotId: 'p', byId: { p: P }, entities: [P] };
   new Function('window', 'document', 'performance', 'requestAnimationFrame', 'THREE', 'scene', guideScript(guide))(Object.assign(win, { __mojCtrl: { world: W, groundAt: (x, y, z) => groundAt([x, y, z]) }, __mojBus: { state: { vars } } }), { createElement: el, head: { appendChild() {} }, body: el() }, { now: () => now }, (f) => { frame = f; }, THREE, scene);
   const step = (dt, n) => { for (let i = 0; i < n; i++) { now += dt * 1000; const f = frame; frame = null; f(); } };
-  const disc = () => scene.children.find((c) => c.isMesh && c.material.isShaderMaterial);
+  // (the ring a shader's disc on the ground; the way on's beam, a cylinder, a shader's too)
+  const disc = () => scene.children.find((c) => c.isMesh && c.material.isShaderMaterial && c.geometry.type !== 'CylinderGeometry');
   return { P, vars, step, disc, win };
 }
 const STEP = { id: 't1', say: '', kind: 'reach', at: [100, 0, 7], radius: 40, ring: true, when: { var: '__obj', gte: 1 }, from: { var: '__obj', gte: 0 } };

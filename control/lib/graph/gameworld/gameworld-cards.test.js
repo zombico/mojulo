@@ -61,6 +61,7 @@ describe('the rail\'s cards', () => {
     // (2026-11-16: gameworld-next 5120 → 5504: the `goalpost` move, a draft build, a quick game's `grow` and the start,
     // three lines; 5071 bytes before, 5417 with them)
     // (2026-11-16: gameworld-foes 5760 → 5888: a street level, whose crowd is the bestiary, one line; 5753 bytes before)
+    // (2026-11-26, 1126-beastiary-update: gameworld-foes 5888 → 6016: an entry's attack card, one line; 5977 bytes with it)
     // (2026-11-16: gameworld-guide 4608 → 4864: SIZE THE ASK names the designed game first, the intake question and
     // the start from a name alone, two lines: three fresh agents each invented a level to begin; 4816 bytes)
     // (2026-11-06: gameworld-world 4480 → 4736: a level's new shape, glyphs, a level as one glyph-map world, two lines)
@@ -116,9 +117,11 @@ describe('the rail\'s cards', () => {
     // candidate's side strip `scenery` read together, 6094 bytes)
     // (the same merge: gameworld-battles 6144 → 6272: the candidate's `wins` and the branch's minigames, mowing and deskwork,
     // read together, 6155 bytes)
+    // (2026-11-28, 1126-beastiary-update merged with 1116-rc: gameworld-foes keeps the branch's 6016, the dragons' and
+    // hydra's lines; the candidate's world and battles ceilings beside it)
     // (2026-11-30, 1130-ebon-spirits-rail: gameworld-world 6144 → 6272: the light moods the card names, two more (the
     // knight's snowlight and fenlight), 6179 bytes)
-    const CEIL = { 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6272, 'gameworld-foes': 5888, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    const CEIL = { 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6272, 'gameworld-foes': 6016, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 

@@ -15,6 +15,9 @@ describe('letters', () => {
     expect(html).toContain('aria-label="Go On"');
     expect((html.match(/class="mana-letter"/g) || []).length).toBe(5);
     expect(html).toContain('style="--n:4"');
+    // (each word's letters held together: a title wraps between its words, never inside one)
+    expect((html.match(/class="mana-word"/g) || []).length).toBe(2);
+    expect(lettersCss('.x')).toContain('.x [data-letters] .mana-word{display:inline-block;white-space:nowrap}');
   });
 
   it('a text that says none is drawn as it always was', () => {

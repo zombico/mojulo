@@ -23,9 +23,10 @@ export const CAST_REGISTERS = Object.freeze(['western', 'anime']);
 // night (`from` under, −0.5) its floor falls to `floor`, its lift to `lift`× (the eye's own adapting, never a lamp held on
 // it), its rim to `rim` of its strength, as bright as the world's own light on it (never its lifted key's), and no rim is
 // raised to carry an outline: a silhouette lost in the dark is the night's; a floodlight still lights it, as it lights
-// the land)
+// the land; and its own KEY falls to `key` of the world's: the moon a land sits under is a key the body would otherwise
+// take whole, so a body would stand lit in a dark land, and a dusk's or a dawn's low sun as well)
 export const CAST_RIG_LAWS = Object.freeze({ form: 1.6, depth: 6, keyGain: 3, keyCos: 0.8, separation: 0.12, rimLift: 0.25, floor: 0.27, lift: 6, rim: Object.freeze({ strength: 0.45, power: 3 }),
-  night: Object.freeze({ from: 0.5, floor: 0.17, lift: 3, rim: 0.5 }) });
+  night: Object.freeze({ from: 0.5, floor: 0.17, lift: 3, rim: 0.5, key: 0.55 }) });
 /** The cel's tones (the fight rig's ramp: the shadow side, the turn, the light). */
 export const CAST_BANDS = Object.freeze({ steps: 3, ramp: Object.freeze([0.36, 0.65, 1]) });
 /** A body with no palette is read as a middle grey. */
@@ -123,7 +124,7 @@ export function castRigOf(cube, { hour, register = 'western', palette = null } =
   // (the key side before the value's lift), and a share of its strength
   const litOf = (kg, hg) => wall * hg + LAW.keyCos * yS * kg, lit = litOf(keyGain, hemiGain) + (litOf(keyGain0, hemiGain0) - litOf(keyGain, hemiGain)) * night;
   const rimLin = scaled(horizon, lit / Math.max(1e-9, luminance(horizon)));
-  if (night > 0) { strength *= 1 + (LAW.night.rim - 1) * night; why.push(`Night (${r4(night)}): the body sits in the dark the land sits in, its lift held to ${r4(most)}×, its floor ${r4(floorL)} L, its rim the moon's own and faint (${r4(strength)}).`); }
+  if (night > 0) { strength *= 1 + (LAW.night.rim - 1) * night; keyGain *= 1 + (LAW.night.key - 1) * night; why.push(`Night (${r4(night)}): the body sits in the dark the land sits in, its key ${r4(keyGain)}× the world's, its lift held to ${r4(most)}×, its floor ${r4(floorL)} L, its rim the moon's own and faint (${r4(strength)}).`); }
   if (register === 'anime') why.push('Cel: the same rig, its tones stepped and its rim in bands; the world is lit as any other.');
   return {
     from, register,

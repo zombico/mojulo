@@ -41,6 +41,8 @@ export const FRAME_ARMS = freeze({
   gatling: { shot: ['gatling-burst'], every: 0.32, hit: ['ricochet'] },
   bazooka: { shot: ['bazooka-shot'], hit: ['bazooka-hit'] },
   blade: { shot: ['saber-swing'], hit: ['saber-hit'] },
+  // (every frame's edge, its forearm's titanium blade: the cut's rush of air, and steel struck)
+  edge: { shot: ['fire-whoosh'], hit: ['metal-impact'] },
   laser: { shot: ['beam-rifle-shot'], charge: ['beam-charge'], charged: ['beam-charged-shot'], hit: ['beam-rifle-hit'] },
   missiles: { shot: ['missile-salvo'], hit: ['bazooka-hit'] },
   grenade: { shot: ['mortar-shot'], hit: ['grenade-blast'] },
@@ -55,6 +57,9 @@ export const FRAME_UNITS = freeze({
   // (the patrol ship's parts: a lift pod's drive held under it, a turret's heavy rounds, each a wreck as it goes)
   'patrol-pod': { hum: ['ion-drive'], down: ['frame-wreck'] },
   'patrol-gun': { shot: ['railgun-shot'], down: ['explosion'] },
+  // (a mobile refinery's in fortress mode: its heavy guns, its power cells humming till they blow)
+  'fortress-gun': { shot: ['railgun-shot'], down: ['explosion'] },
+  'fortress-cell': { hum: ['ion-drive'], down: ['frame-wreck'] },
   hammer: { missile: ['missile-launch'], hum: ['tank-tracks'], down: ['explosion'] },
   bastion: { shot: ['railgun-shot'], down: ['explosion'] },
   gnat: { shot: ['vulcan-burst'], every: 0.5, hum: ['drone-motors'], down: ['grenade-blast'] },

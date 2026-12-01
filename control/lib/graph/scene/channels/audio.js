@@ -69,7 +69,8 @@ if (typeof __BUS !== 'undefined') {
     return out;
   };
 }
-window.__mojMusicTo = { get piece() { return __piece; }, get up() { return __scoreUp; } };`;
+// (and by name from the page: a briefing's piece while its table is up, the place's score back at its launch)
+window.__mojMusicTo = { get piece() { return __piece; }, get up() { return __scoreUp; }, has: (w) => !!(__AUDIO.pieces && __AUDIO.pieces[w]), to: (w) => __musicTo(w) };`;
 }
 
 export function audioChannelScript(audio) {

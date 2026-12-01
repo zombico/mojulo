@@ -70,6 +70,7 @@ import { CAMERAS } from './cameras.js';
 import { TEACH, VERTICALITY } from './course.js';
 import { FOE_CLASSES, classStatus } from '../foes/index.js';
 import { MOVES, ATTACKS, STOMPS, FOE_RANKS } from '../foes/vocab.js';
+import { ATTACK_CARD_IDS } from '../foes/attacks.js';
 import { SWARM, MAX_FOES, PAIR_DOWNS, ROOM_FOES } from './foes.js';
 import { VANISHES, SEVERS } from './vanish.js';
 import { PEOPLE } from '../foes/people.js';
@@ -1386,12 +1387,13 @@ function foesCard() {
     '        animal door\'s words (a species, the oozes that grow it: dire, mythical, frost …); absent, the class\'s stand-in.',
     '        A skin that does not fit its class is refused, saying why (a swooper needs wings).',
     '        Or skin: { people, facets?, gear? }: a person (\'human\') or a people (' + PEOPLE.slice(1).join(', ') + '),',
-    '        rolled in the world\'s setting in its class\'s role, made by the character loop with its moves, at its own height;',
-    '        gear: what its hands carry, the hero door\'s words ({ right: { item, … } }: a club, a blade).',
+    '        rolled in the world\'s setting in its class\'s role, made with its moves, at its height;',
+    '        gear: what its hands carry, the hero door\'s words ({ right: { item, … } }).',
     `        A kin (${KIN_PACKED.join(', ')}) is one body, its gear never designed: wild, bare, each its body: { size?: ${WILD_SIZE_IDS.join(' | ')},`,
     `        coat? }; adorned: true, geared by its own role and standing; or a pack, pack: { style: ${PACK_STYLE_IDS.join(' | ')}, colourway?,`,
-    '        motif?, accent? }: the same gear in one cloth, colours and mark, by class and rank, its leaders helmed.',
-    '        Or skin: { meshRef, height? }: a rigged humanoid .glb made elsewhere, bound onto that sketch, worn as a person.',
+    '        motif?, accent? }: the same gear in one cloth, colours and mark, by class and rank, its leaders helmed. Or bare in',
+    '        its own, wears: [kind | { kind }].',
+    '        Or skin: { meshRef, height? }: a rigged humanoid .glb made elsewhere, worn as a person.',
     '        A person dressed as a crew: { people: \'human\', dress: { faction, kind?, colourway?, body? } } (the grunt factions).',
     'levels.<id>.foes   true (the bestiary; each class on its stand-in if the world keeps none) or { from?: [<id>],',
     '        count? | density?, win?: exit | clear }: one foe on each free beat of a stage, cycling through from; clear: won when all fall;',
@@ -1404,6 +1406,7 @@ function foesCard() {
     ...Object.values(FOE_CLASSES).map(row),
     '',
     `MOVES   ${Object.keys(MOVES).join(', ')}; ATTACKS ${Object.keys(ATTACKS).join(', ')}.`,
+    `CARD    an entry's attack: ${ATTACK_CARD_IDS.join(' | ')}: its class's blow re-skinned (one body, several cards), its body's way.`,
     'MODES   becomes: <id>: defeated, it is that entry (skin, class, bar) till the last: a knight\'s armour, a shell.',
     'SUMMONS a summoner\'s: { foe, count?, bound? }: another entry, asleep till called; bound (true), they fall with it.',
     `PAIR    an entry's pair: { foe, cover?, down?: ${PAIR_DOWNS.join(' | ')}, swap? }: its partner stands beside it, each its own bar;`,
@@ -1517,7 +1520,7 @@ function folkCard() {
   return lines(
     'THE TOWN\'S PEOPLE — characters.folk: each town a level lays (places: { town, street }) peopled from its own houses.',
     'A geotown level\'s town is peopled the same way; where its shops are walked into (geotown.shops) a shop\'s keeper stands behind its counter.',
-    'characters.folk: true | { seed?, cap?, pool?, domicile?, domiciles?, say?, sidequests?, recurring?, day? }',
+    'characters.folk: true | { seed?, cap?, pool?, domicile?, domiciles?, say?, sidequests?, recurring?, named?, dress?, vary?, day? }',
     '  A house\'s use roots its first person: a dwelling a townie, a shop its keeper, a workshop its master, a barn a',
     '  farmhand, the hall its elder, the tower its captain; each grows the rest (an apprentice, the watch). Each is rolled',
     '  from the town\'s culture and their role: the role\'s uniform, the seed\'s face. NPCs, not party members.',
@@ -1536,8 +1539,14 @@ function folkCard() {
     '  The giver offers it; taken, the steps are a checklist in the journal (J), in order; done, back to the giver.',
     '  after: \'<id>\' offers it once that one is finished: a chain, giver to giver. Left out, the ask is a slot',
     '  ([Keeper: the errand]) and the rest plain words. It lives in the first town holding all its people.',
-    'RECURRING: recurring: { <id>: { role, name? } } the Officer Jenny of a game: in each town with that role, its first',
-    '  is them, one face and one name everywhere (the game\'s seed), the town\'s clothes and house. Talk names them.',
+    'RECURRING: recurring: { <id>: { role, name? | he + she } } the Officer Jenny of a game: in each town with that role,',
+    '  its first is them, one face and one name everywhere (the game\'s seed; he + she: the name for the pole rolled), the',
+    '  town\'s clothes and house. Talk names them.',
+    'NAMED: named: { \'<level>\' | \'<level>/<node>\': { <role>: [{ name | he + she, say? }] } } names one town\'s people',
+    '  in turn by role (the first keeper the first named); say: their own lines (text, a list, pages), in their talk.',
+    'DRESS: dress: <wardrobe> | { \'<level>\' | \'<level>/<node>\': <wardrobe> } a place\'s way of dressing over each one\'s cut',
+    '  (coastal, pilgrim, northern, desert, courtly: folk/garb.js WARDROBES), its colours on their coats and aprons.',
+    '  vary: true each one\'s figure their build\'s (a stout one short and full, a lithe one tall and slight) and their own.',
     'LIFE: by default each one not looked for potters out before its door and back (life: false: they keep still).',
     'THE DAY: day: true | { start?, rate? } gives the level a clock (its hour on the HUD, its sky dark at night) and the',
     '  households, children and watch walk a day on it; the keeper, the elder, the recurring and anyone in a sidequest',

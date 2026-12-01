@@ -975,7 +975,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // the level's in-play HUD on mana-ui (channels/mana-hud.js): a level that carries one; absent, not a byte
   // (a building's stairs, their footprints and floors, storeys.js anchors: the follow camera's stair rule)
   const stairZones = Array.isArray(anchors) ? (((Z) => (Z.length ? Z : null))(anchors.filter((a) => a && a.kind === 'stair' && Array.isArray(a.rect) && Array.isArray(a.at) && Array.isArray(a.to)).map((a) => ({ rect: a.rect, z0: Math.min(a.at[2], a.to[2]), z1: Math.max(a.at[2], a.to[2]) })))) : null;
-  const manaHudBlock = manaHud && !capture ? manaHudScript(manaHud, { game: !!game, rows: guideMana && Array.isArray(events?.hud) ? events.hud.filter((r) => !(r && typeof r === 'object' && typeof r.text === 'string' && r.var === undefined && r.on === undefined && r.press === undefined && r.as === undefined)) : events?.hud ?? null, register: events?.register ?? null, touch: !!screen && !courseTouch && !runner, ...(radarMap ? { radarMap } : {}), ...(Array.isArray(entities) && entities.some((e) => e && e.rule && e.rule.boss) ? { boss: true } : {}), ...(manaShared ? { shared: manaShared } : {}), talk: hasEvents && Array.isArray(events.scenes) && events.scenes.length > 0 && (talkFaces ? { faces: true, speakers: events.speakers || {} } : true) }) : '';
+  const manaHudBlock = manaHud && !capture ? manaHudScript(manaHud, { game: !!game, rows: guideMana && Array.isArray(events?.hud) ? events.hud.filter((r) => !(r && typeof r === 'object' && typeof r.text === 'string' && r.var === undefined && r.on === undefined && r.press === undefined && r.as === undefined)) : events?.hud ?? null, register: events?.register ?? null, touch: !!screen && !courseTouch && !runner, ...(radarMap ? { radarMap } : {}), ...(Array.isArray(entities) && entities.some((e) => e && e.rule && e.rule.boss) ? { boss: true } : {}), ...(manaShared ? { shared: manaShared } : {}), talk: hasEvents && Array.isArray(events.scenes) && events.scenes.length > 0 && (talkFaces ? { faces: true, speakers: events.speakers || {}, ...(entities.some((e) => e && e.body && e.body.orb) ? { lights: true } : {}) } : true) }) : '';
   const versusBlock = versus && !capture ? versusChannelScript(versus) : '';
   // a brawl on the world (lib/graph/brawl: the practice yard): it owns the camera; never on a capture run
   const brawlBlock = brawl && !capture ? brawlChannelScript(brawl) : '';
@@ -1172,7 +1172,8 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // a metro's traffic (channels/flow.js): its lanes stepped and its vehicles drawn near the camera; none ⇒ ''
   // (a played page with a car to get into: the traffic gives way to it and stands in its way, flow.js `play`)
   // a played city's map (channels/map-channel.js): a radar in the corner and the map on M, on mana-ui in the HUD's look; none ⇒ ''
-  const mapBlock = cityMap && manaHud && !capture ? mapScript(cityMap, manaHud.theme ?? null, manaShared ? { shared: manaShared } : {}) : '';
+  // (a planned map's carries its own look, `theme`: on a page whose HUD is not mana-ui's it mounts mana-ui of its own)
+  const mapBlock = cityMap && (manaHud || cityMap.theme !== undefined) && !capture ? mapScript(cityMap, manaHud ? manaHud.theme ?? null : cityMap.theme, manaShared ? { shared: manaShared } : {}) : '';
   // what the hero carries as a screen (channels/bag-channel.js): the inventory on I, on mana-ui in the HUD's look; none ⇒ ''
   const bagBlock = bagUi && manaHud && !capture ? bagScript(bagUi, manaHud.theme ?? null, manaShared ? { shared: manaShared } : {}) : '';
   // (the hero's trees as a screen on T, mana-ui's skill tree, where the world has them)
@@ -1247,7 +1248,9 @@ scene.add(__eQuad${i});${fxDepth ? ` __fxQuads.push(__eQuad${i});` : ''}
   const faunaPets = Object.fromEntries(entityList.filter((e) => e.pet && typeof e.id === 'string').map((e) => [e.id, e.pet]));
   const faunaPetBlock = hasControllable && Object.keys(faunaPets).length ? faunaPetScript({ pets: faunaPets }) : '';
   // a level's MOUNTS (channels/mount-ride.js: a horse's `mount`), its reach and its getting on and off; none ⇒ no bytes
-  const mountRideBlock = hasControllable && entityList.some((e) => e && e.mount) ? mountRideScript(entityList.some((e) => e && e.mount && e.mount.cab) ? { cab: true } : {}) : '';
+  // (a horse that comes when called, `mount.call`: the whistle and its name, mount-ride.js; else as it was)
+  const callable = entityList.find((e) => e && e.mount && e.mount.call);
+  const mountRideBlock = hasControllable && entityList.some((e) => e && e.mount) ? mountRideScript({ ...(entityList.some((e) => e && e.mount && e.mount.cab) ? { cab: true } : {}), ...(callable ? { call: { name: callable.mount.name ?? null } } : {}) }) : '';
   // a body in the form render (gen-7: a figure's `form`) is lit along the world's sun, the live light's own travel
   const formSun = Object.values(packedFigures || {}).some((f) => f && f.rig && f.form)
     ? shadowToLight(PL, shadows && typeof shadows === 'object' ? shadows : null) : null;

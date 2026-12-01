@@ -1,3 +1,25 @@
+// Re-pinned 2026-12-01 (no counter tackle, no clash): every fixture that embeds the controllable runtime. Two swings
+// that meet land as hits (combat-melee.js: no blade lock), a tackle into a swinging body is the plain body-check (no
+// topple, no boost refund, no shove-down cinematic or its follow-camera branch, rules-basic.js), and a mind neither
+// charges a raw swing nor rolls back off a clash (mind.js). Checked: only those eighteen fixtures moved; every other pin
+// held.
+// Re-pinned 2026-11-30 (a briefing's music): the briefing fixture, whose page asks the level's music for its piece as
+// its table comes up and gives it back at the launch (briefing-page.js __bfMusic). Checked: only it moved.
+// Re-pinned 2026-11-30 (a title's words kept whole): the fixtures that carry the mana-ui kernel (brawl, briefing, holo,
+// lesson, mission, seat-lobby), whose letters now hold each word together (kernel.js `.mana-word`). Checked: only those
+// fixtures moved; every other pin held.
+// Re-pinned 2026-11-30 (what is ground): every fixture that embeds the controllable runtime, whose ground grid now names
+// an instanced mesh a ray tests instance by instance (ground-grid.js, __mojCost.slow), and the crystal-light fixture,
+// whose pools and glows are no ground. Checked: only those fixtures moved; every other pin held.
+// Re-pinned 2026-11-30 (every frame's edge; a shot's far; a ship's roam): every fixture that embeds the controllable
+// runtime. Its input reads the blade's key (`slash`, index.js), the frame rule cuts with it (rules-frame.js edge), a
+// ship roams (frame-ship), and a shot stands off by its `far` and a corner high by an angle (rules-basic.js shot); the
+// edge's own channel (frame-edge.js) is emitted only where a figure carries an edge, which no fixture's does. Checked:
+// only the runtime files this change touches moved, and every other fixture's pin held.
+// Re-pinned 2026-11-30 (the land remembered): every fixture that embeds the controllable runtime. landT probes the
+// ground at a metre grid's points and keeps each answer for half a second of the world (core.js). Checked: the pins were
+// green on the commit before, and core.js is the one runtime file the change touches (form-land.js's still stones move
+// no fixture: a page that is not still emits as it did).
 // Re-pinned 2026-11-29 (a storey is not land): every fixture that embeds the controllable runtime. A surface over a line
 // is land only where nothing stands under the line at its own height (core.js landT). Checked: the pins were green on
 // the merged tree before it, and core.js is the one file the change touches.
@@ -1278,9 +1300,23 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-11-28 (1127-split-screen merged with 1116-rc after #156): the candidate's pins, then this branch's
 // emission over them: every fixture that embeds the controllable runtime (the seat cameras, the group frame's gate,
 // turns) and `seat-lobby` (the same runtime). Every other page is the candidate's, byte for byte.
+// Re-pinned 2026-11-27 (1126-beastiary-update: a faced foe): the pages of the controllable channel carry the follow
+// camera's opt-in `face` (rules-basic.js: the chase held behind its target on the line from a foe, its look lifted toward
+// it: a boss arena's). Absent, the chase as it was; what every page shows is unchanged.
+// Re-pinned 2026-11-27 (1126-beastiary-update: a body standing breathes): the pages of the controllable channel play a
+// standing body's idle (and a moveset hero's fighting stance) on its own clock, the clip's seconds, where it had been
+// sampled at the gait's phase, which stands still on a body that stands: its breath was frozen at whatever the last step
+// left. A moving body, a held idle and a clip of two keys or fewer play as they did.
+// Re-pinned 2026-11-28 (1126-beastiary-update merged with 1116-rc after #157): the candidate's pins, then this branch's
+// emission over them: every fixture that embeds the controllable runtime (the follow camera's `face`, a standing body's
+// own clock). Every other page is the candidate's, byte for byte.
 // Re-pinned 2026-11-30 (1130-ebon-spirits-rail: the knight's seams): every fixture that embeds the controllable runtime.
 // Each seam is opt-in and no fixture carries one: `noJump` (rules-platform.js), the stamina refill's `boostDelay` and
 // `boostGuardRegen` (rules-platform.js), the roll's `dodgeIframes` window (maneuvers.js), a guard on the one pool
 // (`guard.stamina.shared`) and blows that spend it (`moveset.stamina`), poise as a threshold (`moveset.poise`) and its
 // `poiseDelay` (combat-melee.js, combat-hit.js). The source the page inlines changed; no fixture's play did (the trace pins
 // hold).
+// Re-pinned 2026-12-01 (1130-ebon-spirits-rail merged with 1129-rc after #173): the candidate's pins, then this branch's
+// emission over them: every fixture that embeds the controllable runtime (the knight's seams above, the dive's `boost`,
+// the boss not yet on the field), and the pages this branch's channels reach (the shaft's ray, a steady fire, the mana
+// HUD's event fields). Every other page is the candidate's, byte for byte.
