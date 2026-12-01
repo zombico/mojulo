@@ -5668,31 +5668,31 @@ function __dustPuff(e, D) {
 }
 ${wallDustOn ? `// THE WALL'S DUST (the rule's cling, with its dash's dust): sliding down a wall, a puff a beat where the body meets it, at
 // the feet and the hand, left behind as it slides (a trail up the wall), the grit falling; the WALL KICK an IMPACT: a ring
-// of light flat on the wall where the feet left it, swelling and fading, a white flash in it, and a burst of dust and grit
-// thrown out along the wall
+// LIGHT IMPACT where the feet left it: a small flash, a few sparks flicked out off the wall, a little dust
 const __wallOf = {}, __wallRings = [];
 function __wallPuff(e, D, n0, kick) {
   const n = ++__dustN, w = e.wallN || [0, 1], p = e.transform.pos, R = (e.rule.collideRadius || 0.3), H = e.rule.collideHeight || 1.7, grit = __dustRnd(n * 3) < D.grit;
   const along = [-w[1], w[0]], a = (__dustRnd(n * 7) - 0.5) * (kick ? 2 : 0.5), at = kick ? 0.12 + __dustRnd(n * 17) * 0.3 : (n0 % 2 ? 0.1 : 0.62);
   const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: new THREE.Color(grit && D.gritColor ? D.gritColor : D.color), transparent: true, opacity: D.alpha * (kick ? 1 : 0.75), depthWrite: false }));
-  const sz = D.size * (grit ? 0.3 : (kick ? 1.1 : 0.85) + 0.5 * __dustRnd(n * 5));
+  const sz = D.size * (grit ? 0.3 : (kick ? 0.6 : 0.85) + 0.5 * __dustRnd(n * 5));
   const off = -R + 0.1 + sz * 0.45;   // (out off the wall by its own size: a side view sees the wall's face edge on, its near side over the contact)
   m.scale.setScalar(sz); m.position.set(p[0] + w[0] * off + along[0] * a * 0.15, p[1] + w[1] * off + along[1] * a * 0.15, p[2] + H * at); scene.add(m);
-  const out = kick ? 1.6 + 1.6 * __dustRnd(n * 19) : 0.35, up = kick ? (__dustRnd(n * 23) - 0.3) * 2.2 : 0.7 + 0.5 * __dustRnd(n * 11);
+  const out = kick ? 0.9 + 0.9 * __dustRnd(n * 19) : 0.35, up = kick ? (__dustRnd(n * 23) - 0.3) * 2.2 : 0.7 + 0.5 * __dustRnd(n * 11);
   __dust.push({ m, v: [w[0] * out + along[0] * a * (kick ? 2.4 : 0.6), w[1] * out + along[1] * a * (kick ? 2.4 : 0.6), grit ? up * 0.5 : up], t: 0, life: D.life * (kick ? 0.9 : 1.1) * (0.8 + 0.4 * __dustRnd(n * 13)), sz, grit, a: m.material.opacity, grow: D.grow });
 }
 function __wallKick(e, D) {
   const w = e.wallN || [0, 1], p = e.transform.pos, R = (e.rule.collideRadius || 0.3), H = e.rule.collideHeight || 1.7, at = new THREE.Vector3(p[0] - w[0] * (R - 0.12), p[1] - w[1] * (R - 0.12), p[2] + H * 0.22);
-  // (the rings face the eye: a side view sees the wall edge on, a ring flat on it would be a line; over the wall's near edge)
-  const nrm = new THREE.Vector3().subVectors(camera.position, at).normalize();
-  for (const [r0, col, life, grow, op] of [[0.22, 0xffffff, 0.3, 4.6, 1], [0.36, 0xffe6b0, 0.45, 3.6, 0.8]]) {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(r0 * 0.8, r0, 32), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
-    ring.position.copy(at); ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm); ring.raycast = function () {}; ring.renderOrder = 6; scene.add(ring);
-    __wallRings.push({ m: ring, t: 0, life, grow, a: op });
+  // (a LIGHT impact: a small flash where the feet left the wall and a few sparks flicked out off it, over the wall's near
+  // edge (a side view sees the wall edge on))
+  const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+  fl.renderOrder = 6; fl.position.copy(at); fl.scale.setScalar(0.45); scene.add(fl); __wallRings.push({ m: fl, t: 0, life: 0.12, grow: 1.5, a: 1, sz: 0.45 });
+  for (let k = 0; k < 4; k++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: 0xfff2d0, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+    const up = (k - 1.5) * 0.9, sv = 2.2 + 0.6 * __dustRnd(++__dustN);
+    sp.renderOrder = 6; sp.position.copy(at); sp.scale.setScalar(0.11); scene.add(sp);
+    __wallRings.push({ m: sp, t: 0, life: 0.14, grow: 0.5, a: 1, sz: 0.11, v: [w[0] * sv, w[1] * sv, up * 1.4] });
   }
-  const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: 0xffffff, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
-  fl.renderOrder = 6; fl.position.copy(at); fl.scale.setScalar(0.7); scene.add(fl); __wallRings.push({ m: fl, t: 0, life: 0.16, grow: 1.8, a: 1, sprite: true });
-  for (let k = 0; k < D.burst + 4; k++) __wallPuff(e, D, k, true);
+  for (let k = 0; k < Math.ceil(D.burst / 2); k++) __wallPuff(e, D, k, true);
 }
 ` : ''}function __dashDust() {
   const now = __world.time, dt = __dustT == null ? 0 : Math.max(0, Math.min(0.1, now - __dustT)); __dustT = now;
@@ -5715,7 +5715,7 @@ function __wallKick(e, D) {
   for (let i = __wallRings.length - 1; i >= 0; i--) {
     const q = __wallRings[i]; q.t += dt; const u = q.t / q.life;
     if (u >= 1) { scene.remove(q.m); if (q.m.geometry) q.m.geometry.dispose(); q.m.material.dispose(); __wallRings.splice(i, 1); continue; }
-    const g = 1 + (q.grow - 1) * (1 - Math.pow(1 - u, 2.2)); q.sprite ? q.m.scale.setScalar(0.7 * g) : q.m.scale.setScalar(g); q.m.material.opacity = q.a * Math.pow(1 - u, 1.3);
+    const g = 1 + (q.grow - 1) * (1 - Math.pow(1 - u, 2.2)); q.m.scale.setScalar(q.sz * g); if (q.v) { q.m.position.x += q.v[0] * dt; q.m.position.y += q.v[1] * dt; q.m.position.z += q.v[2] * dt; } q.m.material.opacity = q.a * Math.pow(1 - u, 1.3);
   }` : ''}
   for (let i = __dust.length - 1; i >= 0; i--) {
     const q = __dust[i]; q.t += dt; const u = q.t / q.life;
