@@ -367,3 +367,10 @@
   them. Prototype bay 1 is laid so: the corridor door baffled, the floor a maze of container walls round the walker's
   apron, its guards re-plotted along the lanes (a patrol down the west wall, one on the south lane, a short beat in the
   middle, the north lane, a sentry watching the desk, a post behind the bay doors' baffle).
+- **A machine caged, a console of screens before it** (gameworld/infiltration-building.js `cage`; era/compose-dress.js
+  `test-console`, the `glow` part): a stealth level's building may stand its parked vehicles behind a locked cage, the
+  cage layout's own mesh (its panels and roof, no gate), a stride off the machine and stood to its height, a test
+  console before it facing the hall. A piece may have lit parts (`['glow', …, colour, strength]`: a screen, a readout on
+  it), drawn in their own colour and glowing as a booth's screens are; the test console is a desk before a panel of
+  three screens, a status table, a histogram and a trace under its red limit. Prototype bay 1's walker is caged, its
+  terminal the console: Coral reads the gait trials through the mesh, never at the machine.

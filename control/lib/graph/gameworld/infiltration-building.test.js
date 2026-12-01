@@ -3,7 +3,7 @@ import { readInfiltration } from './infiltration-words.js';
 import { infiltrationStage, infiltrationCast, infiltrationEnds } from './infiltration-level.js';
 import { buildingOf } from './infiltration-building.js';
 import { parkedSize } from '../vehicle-registry/parked.js';
-import { footprintOf } from '../era/compose-dress.js';
+import { footprintOf, PIECES } from '../era/compose-dress.js';
 
 // A STEALTH LEVEL IN A BUILDING: a sea pen its program builds, played in its hall; nothing of ours drawn, the places
 // carried from the hall's middle onto its floor, a ship moored in the basin its floor's opening is
@@ -82,6 +82,24 @@ describe('a stealth level in a building', () => {
       expect(clear, it.id).toBe(true);
     }
     expect(() => readInfiltration({ ...w, ground: { building: { use: 'test-bay', fight: 'yes' } } })).toThrow(/fighting-map dials/);
+  });
+
+  it('cages its parked machine where asked: shut mesh round it to its height, a console of lit screens before it', () => {
+    const w = { night: true, start: [-10, 0], tasks: [{ reach: [10, 0], r: 3 }], guards: [], ground: { building: { use: 'test-bay', cage: true, parked: ['all-terrain walker'] } } };
+    const Tc = buildingOf(readInfiltration(w)), [p] = Tc.recipe.parked, v = parkedSize(p.vehicle);
+    const mesh = Tc.recipe.props.filter((it) => it.kind === 'mesh-panel' && it.id.includes('/cage/')), con = Tc.recipe.props.find((it) => it.kind === 'test-console');
+    // (round it on every side, no gate: each side's mesh runs its length)
+    const fs = mesh.map(footprintOf), box = [Math.min(...fs.map((f) => f.min[0])), Math.min(...fs.map((f) => f.min[1])), Math.max(...fs.map((f) => f.max[0])), Math.max(...fs.map((f) => f.max[1]))];
+    expect(box[0]).toBeLessThan(p.at[0] - v.L / 2); expect(box[2]).toBeGreaterThan(p.at[0] + v.L / 2);
+    expect(box[1]).toBeLessThan(p.at[1] - v.W / 2); expect(box[3]).toBeGreaterThan(p.at[1] + v.W / 2);
+    const side = (y) => fs.filter((f) => Math.abs((f.min[1] + f.max[1]) / 2 - y) < 0.1).reduce((t, f) => t + f.max[0] - f.min[0], 0);
+    expect(side((fs[0].min[1] + fs[0].max[1]) / 2)).toBeGreaterThan(box[2] - box[0] - 0.2);   // (its length but the end panels' thickness)
+    // (stood to the machine's height and roofed)
+    expect(PIECES['mesh-panel'].h * mesh[0].scale).toBeGreaterThan(v.H);
+    expect(Tc.recipe.props.some((it) => it.kind === 'mesh-roof' && it.over)).toBe(true);
+    // (its console outside the mesh, its screens to the hall)
+    expect(con.at[1] > box[3] || con.at[1] < box[1]).toBe(true);
+    expect(() => readInfiltration({ ...w, ground: { building: { use: 'test-bay', cage: true } } })).toThrow(/needs `parked`/);
   });
 
   it('refuses a box of our own and a use with no hall to play in', () => {

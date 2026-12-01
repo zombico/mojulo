@@ -8,7 +8,7 @@ import { resolveProps } from './compose-lay.js';
 import { planStage } from './stage.js';
 import { withProgram } from './programs.js';
 import { stockLaws, roleOf, STOCK } from './stocking.js';
-import { PIECES } from './compose-dress.js';
+import { PIECES, propFaces } from './compose-dress.js';
 
 const composed = (use) => resolveProps(resolveCompose({ kind: 'stage', program: { use, seed: 1 }, compose: 'military greys' }));
 const lawOf = (laws, id) => laws.find((l) => l.id === id);
@@ -45,6 +45,16 @@ describe('a base building stocked', () => {
     const on = bay.props.filter((it) => roleOf(it.room) === 'test-bay'), n = (k) => on.filter((it) => it.kind === k && !it.id.includes('@')).length;
     for (const [k, [least]] of STOCK['test-bay']) expect(n(k), k).toBeGreaterThanOrEqual(least);
     expect(bay.props.some((it) => roleOf(it.room) === 'test-control' && it.kind === 'radio-console')).toBe(true);
+  });
+
+  it('a test console\'s screens are lit: its readouts glowing in their own colours, the rest the kit\'s surfaces', () => {
+    const plan = planStage(withProgram(resolveCompose({ kind: 'stage', program: { use: 'test-bay', seed: 1 }, compose: 'military greys' })));
+    const hall = plan.rooms.find((r) => roleOf(r.id) === 'test-bay'), it = { id: 'c', kind: 'test-console', room: hall.id, at: [(hall.x0 + hall.x1) / 2, (hall.y0 + hall.y1) / 2], facing: '+y' };
+    const { faces } = propFaces(plan, [it], (k) => ({ key: k, scale: 1, group: `stage:${k}` }));
+    const lit = faces.filter((f) => f.emissive), fills = new Set(lit.map((f) => f.fill));
+    expect(lit.length).toBe(PIECES['test-console'].parts.filter((p) => p[0] === 'glow').length * 6);
+    expect(fills.size).toBeGreaterThanOrEqual(4);                                 // (the screens and three readouts' colours)
+    expect(faces.some((f) => !f.emissive && f.texture)).toBe(true);
   });
 
   it('laid the same twice', () => {

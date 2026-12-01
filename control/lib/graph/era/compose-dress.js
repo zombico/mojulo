@@ -5,7 +5,7 @@
  * the rest as they were.
  *
  *   PIECES        { kind: { class, w, d, h, stack?, solid?, parts: [[u0, u1, v0, v1, z0, z1, surface] | ['prism', u, v,
- *                 r, z0, z1, sides, surface]] } }: a piece in its own frame (u along the wall it backs on, v out from
+ *                 r, z0, z1, sides, surface] | ['glow', u0, u1, v0, v1, z0, z1, colour, strength] (a screen, lit)] } }: a piece in its own frame (u along the wall it backs on, v out from
  *                 it, z up, metres), each part painted with a surface of the kit (so a piece takes the composed palette);
  *                 `class` what it is to breakability (playscape/destruct/breakability.js), `stack` how many high it
  *                 stands, `solid: false` for a thing that blocks nothing (a sign)
@@ -21,7 +21,7 @@
  *                 'prop', its class the form) so a collider stands for it and breakability can take it
  *   dressLaws(plan, items) → laws: no item in a keep-out, every focus's sightline clear, each room's count
  */
-import { box, r5 } from './geom.js';
+import { box, r5, hexRgb } from './geom.js';
 import { STAIR_PROFILES } from '../construction/circulation.js';
 import { STOCK, HOSPITAL_STOCK, GREAT, EXTINGUISHER, roleOf, stockLaws, TOWN_STOCK, TOWN_GREAT, HALL_COVER } from './stocking.js';
 import { CELL as ARENA_CELL } from '../arena-map/blocks.js';
@@ -30,6 +30,9 @@ import { resolveFurniture } from '../furnishings/forms.js';
 import { lockedFurnitureFaces } from '../construction/facades.js';
 
 const B = (u0, u1, v0, v1, z0, z1, s) => [u0, u1, v0, v1, z0, z1, s];
+// a lit part (a screen, a readout on it): drawn in its own colour and glowing at `strength`, as a booth's screens are
+// (bay-glass.js), not painted with a surface of the kit
+const G = (u0, u1, v0, v1, z0, z1, colour, strength) => ['glow', u0, u1, v0, v1, z0, z1, colour, strength];
 // a furniture-door piece turned from facing +y to face its way: [xx, xy, yx, yy]
 const TURN = Object.freeze({ '+y': [1, 0, 0, 1], '-y': [-1, 0, 0, -1], '+x': [0, 1, -1, 0], '-x': [0, -1, 1, 0] });
 export const PIECES = Object.freeze({
@@ -69,6 +72,9 @@ export const PIECES = Object.freeze({
   container: { class: 'lockers', w: 6.0, d: 2.4, h: 2.6, parts: [B(0, 6, 0, 2.4, 0.15, 2.45, 'services'), B(0, 6, 0, 2.4, 0, 0.15, 'beam'), B(0, 6, 0, 2.4, 2.45, 2.6, 'beam'), B(0, 0.12, 0, 2.4, 0.15, 2.45, 'beam'), B(5.88, 6, 0, 2.4, 0.15, 2.45, 'trim'),
     ...[1, 2, 3, 4, 5].map((i) => B(i - 0.04, i + 0.04, 2.4, 2.43, 0.2, 2.4, 'beam'))] },
   'radio-console': { class: 'bench', w: 1.8, d: 0.8, h: 1.6, parts: [B(0, 1.8, 0, 0.8, 0.7, 0.75, 'cabinet'), B(0, 0.5, 0, 0.75, 0, 0.7, 'cabinet'), B(1.3, 1.8, 0, 0.75, 0, 0.7, 'cabinet'), B(0.1, 1.7, 0, 0.45, 0.75, 1.55, 'services'), B(0.15, 1.65, 0.45, 0.47, 0.85, 1.45, 'trim')] },
+  // a test console: a desk before a panel, three screens on it with their readouts lit (a status table, a histogram, a
+  // trace under its red limit): what reads the machine on a test bay's floor
+  'test-console': { class: 'bench', w: 2.4, d: 0.95, h: 2.02, parts: [B(0, 2.4, 0.15, 0.9, 0, 0.9, 'cabinet'), B(0, 2.4, 0.15, 0.95, 0.9, 0.95, 'trim'), B(0, 2.4, 0, 0.12, 0, 2.0, 'services'), B(0, 2.4, 0, 0.14, 1.98, 2.02, 'trim'), G(0.12, 0.82, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(0.85, 1.55, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(1.58, 2.28, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(0.17, 0.69, 0.14, 0.15, 1.62, 1.655, '#5fd3ff', 1.7), G(0.17, 0.51, 0.14, 0.15, 1.52, 1.555, '#5fd3ff', 1.7), G(0.17, 0.77, 0.14, 0.15, 1.42, 1.455, '#5fd3ff', 1.7), G(0.17, 0.45, 0.14, 0.15, 1.32, 1.355, '#5fd3ff', 1.7), G(0.17, 0.63, 0.14, 0.15, 1.22, 1.255, '#5fd3ff', 1.7), G(0.91, 0.955, 0.14, 0.15, 1.18, 1.36, '#74f08c', 1.7), G(0.985, 1.03, 0.14, 0.15, 1.18, 1.49, '#74f08c', 1.7), G(1.06, 1.105, 0.14, 0.15, 1.18, 1.62, '#74f08c', 1.7), G(1.135, 1.18, 0.14, 0.15, 1.18, 1.44, '#74f08c', 1.7), G(1.21, 1.255, 0.14, 0.15, 1.18, 1.7, '#74f08c', 1.7), G(1.285, 1.33, 0.14, 0.15, 1.18, 1.56, '#74f08c', 1.7), G(1.36, 1.405, 0.14, 0.15, 1.18, 1.4, '#74f08c', 1.7), G(1.435, 1.48, 0.14, 0.15, 1.18, 1.65, '#74f08c', 1.7), G(1.63, 1.697, 0.14, 0.15, 1.36, 1.39, '#ffb347', 1.8), G(1.697, 1.764, 0.14, 0.15, 1.48, 1.51, '#ffb347', 1.8), G(1.764, 1.831, 0.14, 0.15, 1.44, 1.47, '#ffb347', 1.8), G(1.831, 1.898, 0.14, 0.15, 1.61, 1.64, '#ffb347', 1.8), G(1.898, 1.965, 0.14, 0.15, 1.56, 1.59, '#ffb347', 1.8), G(1.965, 2.032, 0.14, 0.15, 1.68, 1.71, '#ffb347', 1.8), G(2.032, 2.099, 0.14, 0.15, 1.52, 1.55, '#ffb347', 1.8), G(2.099, 2.166, 0.14, 0.15, 1.46, 1.49, '#ffb347', 1.8), G(2.166, 2.233, 0.14, 0.15, 1.58, 1.61, '#ffb347', 1.8), G(1.63, 2.23, 0.14, 0.15, 1.69, 1.705, '#ff5a4f', 1.6)] },
   'ops-table': { class: 'set-piece', w: 3.2, d: 1.8, h: 0.95, parts: [B(0.3, 2.9, 0.3, 1.5, 0, 0.85, 'cabinet'), B(0, 3.2, 0, 1.8, 0.85, 0.95, 'paint'), B(0.1, 3.1, 0.1, 1.7, 0.95, 0.97, 'trim')] },
   'mess-table': { class: 'bench', w: 2.4, d: 1.8, h: 0.76, parts: [B(0, 2.4, 0.5, 1.3, 0.72, 0.76, 'cabinet'), B(0.1, 0.18, 0.55, 1.25, 0, 0.72, 'trim'), B(2.22, 2.3, 0.55, 1.25, 0, 0.72, 'trim'),
     B(0, 2.4, 0.05, 0.4, 0.42, 0.46, 'cabinet'), B(0, 2.4, 1.4, 1.75, 0.42, 0.46, 'cabinet'), B(0.1, 0.15, 0.1, 0.35, 0, 0.42, 'trim'), B(2.25, 2.3, 0.1, 0.35, 0, 0.42, 'trim'), B(0.1, 0.15, 1.45, 1.7, 0, 0.42, 'trim'), B(2.25, 2.3, 1.45, 1.7, 0, 0.42, 'trim')] },
@@ -594,7 +600,13 @@ export function propFaces(plan, items, surf) {
       }
     }
     for (const p of P.furniture ? [] : it.load && LOADED[it.kind] ? loadParts(P, LOADED[it.kind], hashOf(`load|${it.id}`)) : P.parts) {
-      if (p[0] === 'prism') {
+      if (p[0] === 'glow') {
+        // (a lit part: its faces in its colour, glowing; the lamp group's, as a booth's screens)
+        const [, u0, u1, v0, v1, pz0, pz1, colour, strength] = p, [mn, mx] = partBox(it, [u0, u1, v0, v1, pz0, pz1], z0), lit = [];
+        box(lit, mn.map(r5), mx.map(r5), { scale: 1, group: 'stage:lamp' }, 2);
+        const e = hexRgb(colour);
+        for (const f of lit) out.push({ corners: f.corners, normal: f.normal, outNormal: f.outNormal, fill: colour, group: 'stage:lamp', emissive: e, emissiveStrength: strength });
+      } else if (p[0] === 'prism') {
         const [, cu, cv, rad, pz0, pz1, sides, s] = p, [mn] = partBox(it, [cu, cu, cv, cv, pz0, pz1], z0);
         prism(out, [mn[0], mn[1]], rad * k, z0 + pz0 * k, z0 + pz1 * k, sides, surf(s));
       } else {

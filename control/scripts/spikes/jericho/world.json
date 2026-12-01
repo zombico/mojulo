@@ -1881,14 +1881,14 @@
             "kind": "post",
             "at": [
               7,
-              -21
+              -20.4
             ],
             "facing": [
-              0,
-              -21
+              -3,
+              -20.4
             ],
             "cone": 0.6,
-            "range": 14
+            "range": 12
           },
           {
             "wears": "rifleman",
@@ -1945,21 +1945,6 @@
             ]
           },
           {
-            "wears": "sentry",
-            "id": "desk-sentry",
-            "kind": "post",
-            "at": [
-              -11,
-              25
-            ],
-            "facing": [
-              -18,
-              25
-            ],
-            "cone": 0.55,
-            "range": 12
-          },
-          {
             "wears": "breacher",
             "id": "door-post",
             "kind": "post",
@@ -1995,8 +1980,8 @@
           },
           {
             "act": "scene-end:terminal-1",
-            "text": "The test control desk",
-            "where": "Prototype bay 1, north wall"
+            "text": "The test console",
+            "where": "Prototype bay 1, at the walker's cage"
           },
           {
             "act": "scene-end:bay-door",
@@ -2018,7 +2003,8 @@
             ],
             "fight": {
               "cover": true
-            }
+            },
+            "cage": true
           }
         },
         "marks": {
@@ -2051,17 +2037,17 @@
               {
                 "id": "b1-1",
                 "who": "chandler",
-                "text": "[Chandler: Prototype bay one. The first terminal's at the test control desk, on the north wall.]"
+                "text": "[Chandler: Prototype bay one. The first terminal's the test console, at the cage in the middle of the floor.]"
               },
               {
                 "id": "b1-2",
                 "who": "coral",
-                "text": "[Coral: There's a machine on the floor. Legs, a frame. No guns.]"
+                "text": "[Coral: There's a machine in the cage. Legs, a frame. No guns.]"
               },
               {
                 "id": "b1-3",
                 "who": "chandler",
-                "text": "[Chandler: Not your concern. The card, then the bay doors.]"
+                "text": "[Chandler: Leave it be. The card in the console, read what you can, then the bay doors.]"
               }
             ]
           },
@@ -2133,10 +2119,10 @@
           "when": {
             "use": {
               "at": [
-                96,
-                56.5
+                116,
+                9.4
               ],
-              "r": 2.5,
+              "r": 2,
               "prompt": "Insert the card"
             }
           },
@@ -2144,6 +2130,22 @@
             "coral": "Coral"
           },
           "beats": [
+            {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "parked-0",
+                  "hero"
+                ]
+              },
+              "for": 2
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Gait trials. Load on each leg, joint heat, a fault log. It's walking already.]"
+              }
+            },
             {
               "shot": {
                 "frame": "close",
