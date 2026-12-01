@@ -41,6 +41,9 @@ describe('a people\'s body', () => {
     expect(peopleRoll({ people: 'lupine', facets: { humanity: 0.3 } }, GROUND, { seed: 3 }).facets).toMatchObject({ ancestry: 'lupine', humanity: 0.3 });
     expect(() => readPeopleSkin({ people: 'human', facets: { humanity: 0.3 } })).toThrow(/a person is wholly human/);
     expect(() => readPeopleSkin({ people: 'lupine', facets: { humanity: 2 } })).toThrow(/humanity is a number 0/);
+    // (a walk of its own by word, the door's walk dials; a word it does not know, refused naming the known)
+    expect(readPeopleSkin({ people: 'lupine', walk: 'hulking' }).walk).toBe('hulking');
+    expect(() => readPeopleSkin({ people: 'lupine', walk: 'skipping' })).toThrow(/walk: one of hulking/);
     expect(peopleSeed(1, 'a')).not.toBe(peopleSeed(1, 'b'));
   });
   it('stands at its own height, grown by its rank; its body is no beast\'s', () => {

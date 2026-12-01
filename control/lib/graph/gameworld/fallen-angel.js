@@ -19,8 +19,10 @@
  *                           air), and the citadel's first fight after it (the pistols, the dodge, the lock on)
  *   barFoeId(eid, n)        the id the brawl's n-th foe of a bestiary entry is minted under (fights.js), what a scene
  *                           transfigures a patron into
- *   barLevel()              → the Devil's Neon as a gameworld level
+ *   barLevel({ opening? })  → the Devil's Neon as a gameworld level (its brawl after the opening, where it has one)
  *   barStory()              → its story moment: the walk in, the photo, the kick, the change
+ *   BAR_OPENING             false for now: the opening held back, the bar the brawl from the first step (a page lighter
+ *                           to load: no patrons, no scene); withBarOpening(world) lays it back on a campaign
  *   fallenAngelCampaign(starter, world) → { world }: the bar before the starter's citadel, linked, under what the creator
  *                           wrote (every key they wrote wins); `starter` the stylish starter pitch-start.js composed
  *
@@ -39,11 +41,11 @@ export const BAR_ROOM = f({ w: 13, d: 10, h: 4.2 });
 // the bestiary the bar adds: the patrons' true forms, monsters on two legs and nothing like the people they wore, each a
 // kin held below the door (foes/people.js `humanity`: the beast's body, never a person's with its ears) and about a
 // man's height, the bar being small (the big man a head over it): the big man a crimson dragon-kin, the patron behind
-// him a black insect-kin, the regulars black wolf-kin
+// him a black insect-kin, the regulars black wolf-kin; each lumbering on its own hulking walk (foes/people.js FOE_WALKS)
 export const BAR_FOES = f({
-  hulk: f({ class: 'brute', rank: 'elite', skin: f({ people: 'draconic', facets: f({ humanity: 0.2 }), body: f({ coat: 'crimson' }) }) }),
-  stalker: f({ class: 'stalker', skin: f({ people: 'insectoid', facets: f({ humanity: 0.2 }), body: f({ coat: 'chitin' }) }) }),
-  fiend: f({ class: 'pursuer', skin: f({ people: 'lupine', facets: f({ humanity: 0.3 }), body: f({ coat: 'black' }) }) }),
+  hulk: f({ class: 'brute', rank: 'elite', skin: f({ people: 'draconic', facets: f({ humanity: 0.2 }), body: f({ coat: 'crimson' }), walk: 'hulking' }) }),
+  stalker: f({ class: 'stalker', skin: f({ people: 'insectoid', facets: f({ humanity: 0.2 }), body: f({ coat: 'chitin' }), walk: 'hulking' }) }),
+  fiend: f({ class: 'pursuer', skin: f({ people: 'lupine', facets: f({ humanity: 0.3 }), body: f({ coat: 'black' }), walk: 'hulking' }) }),
 });
 
 // the people in the bar, by the box's name, and what each turns into (none: the bartender stays as they are)
@@ -122,13 +124,21 @@ const becomes = (() => {
 export const BAR_FORMS = becomes;
 
 /** The Devil's Neon: a tavern on the city-night cube, its taproom the brawl the opening scene opens. */
-export function barLevel() {
+export function barLevel({ opening = BAR_OPENING } = {}) {
   return {
     name: "The Devil's Neon",
     // (its taproom a dive's, BAR_ROOM)
     building: { use: 'tavern', kit: FALLEN_ANGEL_LOOK.kit, rooms: { taproom: { ...BAR_ROOM } } },
-    goal: { tasks: [{ fight: 'brawl', at: 'taproom', after: 'walk-in', teach: [...BAR_TEACH.teach], holding: BAR_TEACH.holding }] },
+    // (the brawl begun as the opening ends; with the opening held back, as the hero walks into it, its foes standing)
+    goal: { tasks: [{ fight: 'brawl', at: 'taproom', ...(opening ? { after: 'walk-in' } : {}), teach: [...BAR_TEACH.teach], holding: BAR_TEACH.holding }] },
   };
+}
+/** THE OPENING HELD BACK (for now): the bar is the brawl from the first step, no patrons and no scene, the page lighter to
+ *  load; `withBarOpening(world)` lays it back on a campaign (the walk in, the bar's people, the brawl begun as it ends) */
+export const BAR_OPENING = false;
+export function withBarOpening(world) {
+  const cast = Object.fromEntries(Object.entries(BAR_CAST).map(([id, { name, looks }]) => [id, { name, looks: clone(looks) }]));
+  return { ...world, characters: { ...world.characters, cast: { ...cast, ...(world.characters?.cast ?? {}) } }, levels: { ...world.levels, 'devils-neon': barLevel({ opening: true }) }, story: barStory() };
 }
 
 // the walk in, a patron at each step; the bartender, the photo and the banter; the patron in his face, the one behind
@@ -221,7 +231,6 @@ export function fallenAngelCampaign(starter, world = {}) {
   // (the citadel's first fight teaches what the bar did not: the starter's first task, where it has one)
   const t0 = S.levels[cid]?.goal?.tasks?.[0];
   if (t0 && t0.teach === undefined) t0.teach = [...DUEL_TEACH];
-  const cast = Object.fromEntries(Object.entries(BAR_CAST).map(([id, { name, looks }]) => [id, { name, looks: clone(looks) }]));
   // (Lucien in the starter's hero's place, its kit and its duelist's coat kept: the creator's own hero wins)
   const H = S.characters?.hero ?? {}, own = world.characters?.hero !== undefined, hero = own ? H : { ...H, looks: clone(LUCIEN.looks), motion: clone(LUCIEN.motion) };
   const direction = own || world.characters?.direction !== undefined ? S.characters?.direction : { ...(S.characters?.direction ?? {}), ...clone(LUCIEN.direction) };
@@ -229,15 +238,15 @@ export function fallenAngelCampaign(starter, world = {}) {
     ...S,
     foes: { ...clone(BAR_FOES), ...S.foes },
     fights: { brawl: clone(BAR_FIGHT), ...S.fights },
-    characters: { ...S.characters, ...(direction ? { direction } : {}), hero, cast: { ...cast, ...(S.characters?.cast ?? {}) } },
+    characters: { ...S.characters, ...(direction ? { direction } : {}), hero },
     // (its people speak as subtitles over the room, not in a box: the game is played up close; the creator's own wins)
     ui: { talk: 'line', ...(S.ui ?? {}) },
     levels: { 'devils-neon': barLevel(), ...S.levels },
     links: [{ from: 'devils-neon', to: cid }],
     start: 'devils-neon',
-    story: barStory(),
   };
+  const O = BAR_OPENING ? withBarOpening(W) : W;
   // (every key the creator wrote wins: their story, their levels, their links)
-  for (const k of ['story', 'levels', 'links', 'start']) if (world[k] !== undefined) W[k] = clone(world[k]);
-  return { world: W };
+  for (const k of ['story', 'levels', 'links', 'start']) if (world[k] !== undefined) O[k] = clone(world[k]);
+  return { world: O };
 }

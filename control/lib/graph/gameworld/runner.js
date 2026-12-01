@@ -86,6 +86,7 @@ import { castingOf, laidCasting, laidJoins } from './casting.js';
 import { REACT_MOTION, reactStatesOf, beastMovesOf, battleMovesOf, foeBattleMovesOf, ROLE_OF_CLASS, weaponOfClass } from '../egocube/moves.js';
 import { beastLook } from './stage-figures.js';
 import { kinWords, kinBare, isKin } from '../foes/packs.js';
+import { FOE_WALKS } from '../foes/people.js';
 import { brawlCast, brawlBodies, withBodies, brawlStreet, withStreetBodies } from './brawl-cast.js';
 import { fieldedIds, bestiaryOf, foeLook, foePlacements, hostileCast, withFoeHits, withFoeWin, onBody, peopleRollOf, isPeople, isModel, isDressed, dressOf } from './foes.js';
 import { rideBuild, rideRule } from './ride.js';
@@ -847,7 +848,9 @@ const foeSteps = (G, ref, ready, ids = null) => {
     // henchman's, a person's, is never laid over it, or the tradition's head would meet the kin's skull and the door refuse)
     const onTiered = !!kinSheet && beastOnTiered(kinSheet);
     const body = hench && !onTiered ? henchOverSheet(manifest, hench, setting, G) : null, gear = entry.skin && entry.skin.gear, kin = kinWords(entry.skin, { rank: entry.rank, sheet: kinSheet });
-    const words = body || gear || kin ? { ...(body ?? {}), ...(kin ?? {}), ...(gear ? { gear: structuredClone(gear) } : {}) } : null;
+    // (and its own walk, its skin's `walk`, foes/people.js FOE_WALKS: the door's walk dials minted into it)
+    const walk = entry.skin && entry.skin.walk && FOE_WALKS[entry.skin.walk] ? { motion: { walk: { ...FOE_WALKS[entry.skin.walk] } } } : null;
+    const words = body || gear || kin || walk ? { ...(body ?? {}), ...(kin ?? {}), ...(gear ? { gear: structuredClone(gear) } : {}), ...(walk ?? {}) } : null;
     const bare = kinBare(entry.skin, kinSheet) ? { dress: 'kit' } : {}, adorned = entry.skin && entry.skin.adorned ? { adorned: true } : {};
     return [
       { key: `foes-${id}-sheet`, ref: sheetRef, ...ready, order: { title: `${title} (sheet)`, manifest }, print: fingerprint(manifest) },

@@ -11,7 +11,8 @@
  *                       `gear` what it carries, the hero door's own words (hero-gear.js: a sword in the right hand, a
  *                       shield on the left: a skeleton's basic arms), laid over its rolled person when it is made; a kin's
  *                       `pack` what its band wears alike and `body` its own colour and size (./packs.js), laid the same way;
- *                       `adorned: true` a kin geared by its own role and standing (the frame-adorned principles)
+ *                       `adorned: true` a kin geared by its own role and standing (the frame-adorned principles);
+ *                       `walk` its own walk by word (FOE_WALKS: `hulking`), minted into it and played over the library's
  *   peopleBody(skin)    → the body ./fit.js measures: { support: 'two', wings: false, swimmer: false, size, extent,
  *                         height, scale: 1, gaits, people }; its height the build's and the age's (egocube/plan.js HEIGHT,
  *                         AGE_SCALE), the facets' when named, else the canonical adult's
@@ -38,7 +39,15 @@ import { validateGear } from '../polygonizer/hero-gear.js';
 import { readPack, readKinBody, WILD_SIZES, isKin } from './packs.js';
 
 export const PEOPLE = Object.freeze(['human', ...Object.keys(LINEAGES)]);
-const SKIN_KEYS = ['people', 'facets', 'dress', 'gear', 'pack', 'body', 'adorned'];
+const SKIN_KEYS = ['people', 'facets', 'dress', 'gear', 'pack', 'body', 'adorned', 'walk'];
+/** A people's own WALK (its skin's `walk`): a word for the door's walk dials (figure-posing.js, the undead's among them),
+ *  minted into its body and played in place of the shared library's walk. `hulking`: a monster's lumber, hunched and low
+ *  on bent knees, slow and heavy, the trunk lurching over each bearing foot and the shoulders wrenched round, the head
+ *  lolling, one heavy leg dragged. */
+export const FOE_WALKS = Object.freeze({
+  hulking: Object.freeze({ tilt: 16, lean: 0.12, headTilt: 12, stanceKnee: 24, strideLength: 0.4, stepWidth: 0.14, swingLift: 30, armSwing: 14, elbowBase: 30,
+    hipSway: 0.12, pelvisRot: 9, shoulderRot: 11, spineTwist: 0.22, weightShift: 0.6, seconds: 1.35, hobble: 0.35, hobbleSide: 1, drag: 0.5, hitch: 0.4, lurch: 0.75, loll: 0.3, swivel: 0.4 }),
+});
 // (the facets a skin may name: the egocube's own, its frame's build beside them, and a lineage's humanity, 0 … 1, the
 // egocube's own word over its band's roll: a kin asked below the door (egocube/ancestry.js DOOR_H) is always the beast
 // on two legs, never a person with its ears)
@@ -64,6 +73,7 @@ export function readPeopleSkin(skin, at = 'foe: .skin') {
     if (stray.length) throw new Error(`${at}.facets: a dressed person's build and age are its dress's; it names only its pole (not ${stray.join(', ')})`);
   }
   if (skin.gear !== undefined) { const errs = validateGear(skin.gear); if (errs.length) throw new Error(`${at}.gear: ${errs.join('; ')}`); }
+  if (skin.walk !== undefined && !FOE_WALKS[skin.walk]) throw new Error(`${at}.walk: one of ${Object.keys(FOE_WALKS).join(', ')} (its own walk, in place of the library's)`);
   // (a kin dressed as its pack and sized as its own: ./packs.js)
   const pack = skin.pack !== undefined ? readPack(skin.pack, skin.people, `${at}.pack`) : undefined, body = skin.body !== undefined ? readKinBody(skin.body, skin.people, `${at}.body`) : undefined;
   // (a kin ADORNED by the frame-adorned principles, each by its own role and standing: ./packs.js; a pack is adorned alike)
@@ -73,7 +83,7 @@ export function readPeopleSkin(skin, at = 'foe: .skin') {
     if (skin.pack !== undefined) throw new Error(`${at}.adorned: a pack is adorned alike already; name one or the other`);
   }
   return { people: skin.people, ...(skin.facets !== undefined ? { facets: { ...skin.facets } } : {}), ...(skin.dress !== undefined ? { dress: readDress(skin.dress, `${at}.dress`) } : {}), ...(skin.gear !== undefined ? { gear: structuredClone(skin.gear) } : {}),
-    ...(pack ? { pack } : {}), ...(body ? { body } : {}), ...(skin.adorned ? { adorned: true } : {}) };
+    ...(pack ? { pack } : {}), ...(body ? { body } : {}), ...(skin.adorned ? { adorned: true } : {}), ...(skin.walk ? { walk: skin.walk } : {}) };
 }
 
 /** How tall a people stands against its sheet's person: a kin's share of it (beast/cards.js `stands`: short legs under a

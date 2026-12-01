@@ -203,3 +203,10 @@
   it had rebuilt every field's normals every frame (a body's every corner, the welds by string) and counted every body's
   nodes each frame, and a skinned body's field stood in its rest pose. On the Devil's Neon it took nearly three quarters
   of the page's script time: half a second of play in fifteen, and the page out of memory.
+- **The opening held back, for now.** Fallen Angel's bar is the brawl from the first step (`fallen-angel.js` BAR_OPENING
+  false): no patrons, no walk in; its foes stand where the fight lays them and the brawl begins as Lucien walks into it.
+  `withBarOpening(world)` lays the opening back on a campaign. The bar's page falls from 66 MB to 20.
+- **A foe's own hulking walk.** A people skin may name its own walk (`foes/people.js` `walk`, FOE_WALKS: `hulking`, the
+  door's walk dials with the undead's among them: hunched and low on bent knees, slow and heavy, the trunk lurching over
+  each bearing foot, the shoulders wrenched round, the head lolling, one heavy leg dragged), minted into it and played in
+  place of the shared library's walk. The bar's monsters lumber on it.

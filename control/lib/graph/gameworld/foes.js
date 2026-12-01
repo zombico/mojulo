@@ -349,7 +349,9 @@ function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } 
     // body, over the library's; a people of the operator's own below the hero door on its creature clips), drawn from
     // the sheet the run made it from
     const sheet = C.sheets[eid] ?? (C.sheets[eid] = rollEgocube(peopleRollOf(G, eid, entry)));
-    part.figures[id] = had ?? fieldFigure(ref, fieldOf({ body: 'person', sheet }));
+    // (one with a walk of its own, its skin's `walk`, walks and runs on it: its own clip over the library's)
+    const fig = fieldFigure(ref, fieldOf({ body: 'person', sheet })), own = entry.skin && entry.skin.walk;
+    part.figures[id] = had ?? (own ? { ...fig, clips: { ...fig.clips, walk: 'walk', forward: 'walk', turn: 'walk', strafe: 'walk' } } : fig);
     return peopleBody(statureOf({ body: 'person', sheet }) * peopleStands(entry.skin), f.scale);
   }
   part.figures[id] = had ?? foeFigure(ref, { species: f.body, ...(f.strike ? { strike: f.strike } : {}) });

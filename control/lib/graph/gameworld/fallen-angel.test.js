@@ -11,12 +11,23 @@ import { targetRimOf } from './foes.js';
 import { resolveFoe } from '../foes/resolve.js';
 import { DOOR_H } from '../egocube/ancestry.js';
 import { MEADOWMARK_HERO } from './index.js';
-import { BAR_FOES, BAR_CAST, LUCIEN, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
+import { BAR_FOES, BAR_OPENING, withBarOpening, BAR_CAST, LUCIEN, BAR_FORMS, BAR_FIGHT, BAR_TEACH, BAR_ROOM, barFoeId, barStory } from './fallen-angel.js';
 
 const { world: W0, laid } = pitchStart({ rail: { from: 'fallen-angel', locked: true } }, { title: 'Fallen Angel' });
-const W = { ...W0, id: 'fallen-angel' };
+// (the opening held back for now, BAR_OPENING: the campaign as it ships, and the opening laid back on it as it will be)
+const W1 = { ...W0, id: 'fallen-angel' }, W = withBarOpening(W1);
 
 describe('Fallen Angel\'s campaign', () => {
+  it('holds its opening back for now: the bar is the brawl from the first step, no patrons, no scene', () => {
+    expect(BAR_OPENING).toBe(false);
+    expect(W1.story).toBeUndefined();
+    expect(W1.characters.cast).toBeUndefined();
+    expect(W1.levels['devils-neon'].goal.tasks).toEqual([{ fight: 'brawl', at: 'taproom', teach: [...BAR_TEACH.teach], holding: 'fist' }]);
+    const S = runSteps(W1, { ref: 'fa' }), M = S.find((s) => s.key === 'level-devils-neon-0').order.manifest;
+    expect(M.play?.scenes ?? []).toEqual([]);
+    expect(M.entities.some((e) => e.dormant && /^foe-/.test(e.id) && /-t1f/.test(e.id) && M.level.mechanics.find((m) => m.kind === 'wave-gauntlet').arenas[0].waves[0].foes.some((f) => f.id === e.id && f.at === undefined))).toBe(false);
+  }, 120_000);
+
   it('lays the bar before the citadel, linked, the game started in the bar; the creator\'s keys win', () => {
     expect(laid).toMatchObject({ by: 'action', levels: ['devils-neon', 'citadel'] });
     expect(W).toMatchObject({ start: 'devils-neon', links: [{ from: 'devils-neon', to: 'citadel' }], fights: { brawl: BAR_FIGHT } });
@@ -115,6 +126,12 @@ describe('Fallen Angel\'s foes', () => {
     }
     expect(targetRimOf(G)).toBeNull();
     const S = runSteps(W, { ref: 'fa' }), M = S.find((s) => s.key === 'level-devils-neon-0').order.manifest;
+    // (each lumbers on its own hulking walk: minted into it, played over the library's)
+    for (const id of Object.keys(BAR_FOES)) {
+      expect(G.foes[id].skin.walk, id).toBe('hulking');
+      expect(S.find((s) => s.key === `foes-${id}`).order.spec.motion.walk.lurch, id).toBeGreaterThan(0);
+      expect(M.figures[`foe-${id}`].clips, id).toMatchObject({ walk: 'walk', forward: 'walk' });
+    }
     const foes = M.entities.filter((e) => e.team === 'foes' && e.rule?.mind);
     expect(foes.length).toBeGreaterThan(0);
     for (const e of foes) expect(e.rule.mind.tune?.tackleGuard, e.id).toBe(false);
