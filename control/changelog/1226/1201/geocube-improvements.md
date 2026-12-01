@@ -57,3 +57,13 @@
   (greens, warm earths), it measures the turn from the family's lit to its shade, away from the sun's yellow, with its
   colour held.
 
+**The light's glow: the sunlit colours lifted toward white, the page bloomed.**
+
+- A cube's `light.glow` (`true`, or `{ top?, lift?, bloom? }`) lifts its outside's land ramps toward white. The lightest
+  stop goes to `top` (0.95 unless said, where a plain ramp's is 0.86), and the lit stops under it are eased up by `lift`
+  (0.55; `rampFrom`'s new `lift`). Its pages take the finish's bloom where the recipe names no finish, in either era, so
+  what is painted past white (the sun's disc, a glint, an emitter) glows. `bloom: false` keeps the lift alone.
+- A painted face's lit colour is its palette colour, so a frame's highlights come from a pale lit material in the palette
+  or from an emitter past white, not from the cube's light. The glow lifts the ramps and lets the bloom catch what is hot.
+- A cube that names no glow draws as it did.
+

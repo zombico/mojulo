@@ -23,7 +23,10 @@
  *             the land's own value, warmer toward the sun; drawn on its page in either era, a recipe's own `air` over it),
  *             and its `turn` (true or { shade?, lit?, hold? }: each colour of its outside's land turned by the light, its
  *             shade away from the sun's hue and its colour held, its lit toward the sun, era/look-facets.js rampFrom;
- *             absent, every dark end leans to the one `colour.shade` hue)
+ *             absent, every dark end leans to the one `colour.shade` hue), and its `glow` (true or { top?, lift?, bloom? }:
+ *             the land's light stops lifted toward white, its lightest to `top` (0.95 unless said) and the lit stops under it
+ *             eased up by `lift` (0.55), and its pages bloomed where a recipe
+ *             names no finish, scene/page-light.js; `bloom: false` the lift alone)
  *   colour    key colours, each a ramp (look-facets.js rampFrom): stone, floor, trim, accent, grass, foliage, water,
  *             and optionally sand; `shade` is the hue every ramp's dark end leans to (degrees, blue by default)
  *   palette   the color theorist's spec (color-theorist/solve.js) the colours are SOLVED from: with a seed, the colours,
@@ -180,6 +183,7 @@ import { hourLight, hourAir, readHour, referenceHour, NIGHT_REGISTERS } from './
 import { cubeLight } from './cube-light.js';
 import { readCubeAir, solveCubeAir } from './cube-air.js';
 import { readCubeSky, cloudsUnder } from './cube-sky.js';
+import { readFinish } from '../scene/page-light.js';
 import { wetOfWeather } from './wetness.js';
 import { townDressOf } from './town-dress.js';
 import { readStyle, styleTownDress, styleReadout } from './arch-style.js';
@@ -584,7 +588,7 @@ export function readGeocube(spec) {
   if (eraError(c.era)) no(eraError(c.era));
   try { readTarget(c.target); } catch (e) { no(e.message); }
   // light
-  only(c.light, ['reference', 'moon', 'outsideFog', 'shadows', 'sky', 'sun', 'rim', 'skyShare', 'night', 'shade', 'heavens', 'interior', 'air', 'turn'], 'light');
+  only(c.light, ['reference', 'moon', 'outsideFog', 'shadows', 'sky', 'sun', 'rim', 'skyShare', 'night', 'shade', 'heavens', 'interior', 'air', 'turn', 'glow'], 'light');
   // (the light's turn: each colour's shade turned away from the key's hue, its lit toward it, era/look-facets.js rampFrom)
   if (c.light.turn !== undefined && c.light.turn !== false && c.light.turn !== true) {
     if (!isObj(c.light.turn)) no('light.turn is true, false, or { shade?, lit?, hold? }: each colour\'s shade turned away from the sun\'s hue, its lit toward it');
@@ -593,6 +597,16 @@ export function readGeocube(spec) {
     if (T.shade !== undefined && !(T.shade >= 0 && T.shade <= 90)) no('light.turn.shade is how far the darkest stop turns from the key\'s hue, 0 to 90 degrees');
     if (T.lit !== undefined && !(T.lit >= 0 && T.lit <= 90)) no('light.turn.lit is how far the lightest stop turns toward the key\'s hue, 0 to 90 degrees (never past it)');
     if (T.hold !== undefined && !(T.hold >= 0.5 && T.hold <= 1)) no('light.turn.hold is how much of its colour the darkest stop keeps, 0.5 to 1');
+  }
+  // (the light's glow: its lit stops lifted toward white, its pages bloomed)
+  if (c.light.glow !== undefined && c.light.glow !== false && c.light.glow !== true) {
+    if (!isObj(c.light.glow)) no('light.glow is true, false, or { top?, lift?, bloom? }: the sunlit colours lifted toward white and the page\'s brightest things bloomed');
+    only(c.light.glow, ['top', 'lift', 'bloom'], 'light.glow');
+    if (c.light.glow.lift !== undefined && !(c.light.glow.lift >= 0.3 && c.light.glow.lift <= 1)) no('light.glow.lift is how far the light half of a colour is eased toward its top, 0.3 (the middle lit stops near white) to 1 (a plain ramp)');
+    const G = c.light.glow;
+    if (G.top !== undefined && !(G.top >= 0.86 && G.top <= 0.98)) no('light.glow.top is how near white the light lifts a colour\'s lightest stop, 0.86 (a plain ramp\'s) to 0.98');
+    if (G.bloom !== undefined && G.bloom !== false && G.bloom !== true && !isObj(G.bloom)) no('light.glow.bloom is true, false, or { strength?, radius? } (scene/page-light.js readFinish)');
+    if (isObj(G.bloom)) { try { readFinish({ finish: { bloom: G.bloom } }); } catch (e) { no(e.message.replace('light.finish: ', 'light.glow.')); } }
   }
   // (the cube's own air, era/cube-air.js: drawn on its outside's page in either era)
   if (c.light.air !== undefined) { try { readCubeAir(c.light.air); } catch (e) { no(e.message); } }
@@ -816,12 +830,16 @@ const shadeHue = (cube) => cube.colour.shade ?? 222;
 const TURN = Object.freeze({ shade: 45, lit: 60, hold: 0.9 });
 const hslHue = (hex) => { const [r, g, b] = rgbOf(hex).map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+// the light's GLOW (`light.glow`): how near white the light lifts a colour's lightest stop (HSL lightness; a plain ramp's
+// is 0.86), and the bloom its pages take where a recipe names no finish
+export const GLOW = Object.freeze({ top: 0.95, lift: 0.55, bloom: Object.freeze({ strength: 0.6, radius: 1 }) });
+const glowOf = (cube) => { const G = cube.light.glow; return G === undefined || G === false ? null : { top: GLOW.top, lift: GLOW.lift, ...(G === true ? {} : G) }; };
 function rampOptions(cube) {
-  const shadow = shadeHue(cube), T = cube.light.turn;
-  if (T === undefined || T === false) return { shadow };
+  const shadow = shadeHue(cube), T = cube.light.turn, G = glowOf(cube), hi = G ? { hi: G.top, lift: G.lift } : {};
+  if (T === undefined || T === false) return { shadow, ...hi };
   const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)];
   const key = cube.light.sun?.color ?? ref.light.key?.color ?? cube.light.moon?.color ?? '#ffffff';
-  return { shadow, turn: { key: Math.round(hslHue(key) * 10) / 10, ...TURN, ...(T === true ? {} : T) } };
+  return { shadow, ...hi, turn: { key: Math.round(hslHue(key) * 10) / 10, ...TURN, ...(T === true ? {} : T) } };
 }
 /** Each key colour as a ramp of `n` stops, dark to light, every dark end leaning to the cube's shade hue. */
 export function geocubeRamps(cube, n = 5) {
@@ -1261,6 +1279,18 @@ export function geocubeAirOf(manifest) {
   if (cube.light.air === undefined) return null;
   const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)];
   return solveCubeAir(cube, { sky: ref.air.dome.horizon, key: ref.light.key?.color ?? cube.light.moon?.color ?? null });
+}
+
+/** The bloom the cube a world manifest is painted by asks its pages for (`light.glow`), as a recipe's `light.finish`
+ *  word, or null: a cube with no glow, or one whose glow says `bloom: false`. */
+export function geocubeGlowFinishOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered') return null;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return null;
+  const G = glowOf(readGeocube(spec));
+  if (!G || G.bloom === false) return null;
+  return { bloom: isObj(G.bloom) ? { ...GLOW.bloom, ...G.bloom } : { ...GLOW.bloom } };
 }
 
 export function geocubeEraOf(manifest) {

@@ -65,7 +65,7 @@ import { readWeather } from '@/lib/graph/weather/weather';
 // a clock's four seasons, by climate (weather/weather.js CLIMATES)
 const SEASON_CLIMATES = ['spring-blossom', 'temperate', 'autumn', 'alpine'];
 import { airCard } from '@/lib/graph/era/air';
-import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, readGeocube } from '@/lib/graph/era/geocube';
+import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, readGeocube } from '@/lib/graph/era/geocube';
 import { lowerWaterworks } from '@/lib/graph/era/water-live';
 import { readBiocube } from '@/lib/graph/era/biocube';
 import { readHour } from '@/lib/graph/era/geocube-hours';
@@ -1085,8 +1085,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // (and the form render's own: a page drawn as form takes the default finish where its recipe says nothing of one, so
   // its lamps, its floods and its lit windows spill their light (the bloom) without being asked; `light.finish: false`
   // says otherwise, and a page that is paint is as it was)
+  // (and a cube's glow, era/geocube.js `light.glow`: its pages bloomed in either era where the recipe names no finish)
   { const L = sketch.manifest.light, said = L && typeof L === 'object' && L.finish !== undefined;
-    const fin = payload && !unshaded ? (said ? readFinish(L) : payload.form && (payload.form.land || payload.form.room) ? readFinish({ finish: true }) : null) : null;
+    const cubeGlow = !said && payload && !unshaded ? geocubeGlowFinishOf(sketch.manifest) : null;
+    const fin = payload && !unshaded ? (said ? readFinish(L) : cubeGlow ? readFinish({ finish: cubeGlow }) : payload.form && (payload.form.land || payload.form.room) ? readFinish({ finish: true }) : null) : null;
     if (fin) payload.finish = fin;
     // (a town's glass, form/town-gloss.js: given back the sky it stands under where its finish asks to reflect; on any
     // other page its gloss is dropped and the glass is the wall it was baked as)
