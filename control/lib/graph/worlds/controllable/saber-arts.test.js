@@ -45,7 +45,7 @@ describe('the Star Saber\'s arts', () => {
     const s2 = world(['mastery']), h2 = s2.byId.hero; step(s2, {}, 10); step(s2, { jump: 1, jumpHeld: 1 }); step(s2, { jumpHeld: 1 }, 12); step(s2, {}, 2); step(s2, { jump: 1, jumpHeld: 1 });
     expect(h2.airJumpsUsed ?? 0).toBe(0);
   });
-  it('Lightning Step: an air dash with down held is a dash across the screen: a wind-up held, then 45° down and forward and on along the ground, cutting through what it passes', () => {
+  it('Lightning Step: an air dash with down held is a dash across the screen: a wind-up held, then at its angle and on along the ground, her body along it, cutting through what it passes, then its recovery', () => {
     const foe = { id: 'f', team: 'foes', transform: { pos: [0, 7, 0], heading: 0 }, rule: { type: 'platform', eye: 0, speed: 0 }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.4], hittable: true, radius: 0.4, hp: 500 } };
     const st = world(['lightning'], [foe]), h = st.byId.hero; step(st, {}, 10);
     step(st, { jump: 1, jumpHeld: 1 }); step(st, { jumpHeld: 1 }, 14);
@@ -54,13 +54,17 @@ describe('the Star Saber\'s arts', () => {
     const w0 = h.transform.pos.slice(); step(st, { forward: -1 }, 4);
     expect(Math.hypot(h.transform.pos[1] - w0[1], h.transform.pos[2] - w0[2])).toBeLessThan(0.02);
     expect(h.locomotion).toBe('saber_dive'); expect(h.saberOut).toBe(true);
-    // (then the dash: 45° while there is air under her)
+    // (then the dash: at its angle while there is air under her, her body pitched along it)
     while (h.ssDash && h.ssDash.t <= P.dive.wind + 1e-9) step(st, { forward: -1 });
     const a = h.transform.pos.slice(); step(st, {}, 2); const b = h.transform.pos.slice();
-    expect(Math.abs(Math.atan2(a[2] - b[2], b[1] - a[1]) * 180 / Math.PI - 45)).toBeLessThan(8);
+    expect(Math.abs(Math.atan2(a[2] - b[2], b[1] - a[1]) * 180 / Math.PI - P.dive.angle)).toBeLessThan(5);
+    expect(Math.abs(h.tumble.angle)).toBeGreaterThan(0.6);
     // (on along the ground once she meets it: the whole distance run, the foe on its line cut once)
-    step(st, {}, 40);
-    expect(h.ssDash).toBeFalsy(); expect(h.saberOut).toBe(false);
+    let k = 0; while (h.ssDash && k++ < 80) step(st, {});
+    // (then its RECOVERY: still in its pose, the saber out, righted to the stand)
+    expect(h.ssRecover).toBeTruthy(); expect(h.saberOut).toBe(true); expect(h.locomotion).toBe('saber_dive');
+    step(st, {}, Math.ceil(P.dive.recover / DT) + 2);
+    expect(h.ssRecover).toBeFalsy(); expect(h.saberOut).toBe(false); expect(h.tumble).toBeFalsy();
     expect(h.transform.pos[1] - w0[1]).toBeGreaterThan(P.dive.dist * 0.7);
     expect(st.byId.f.hits).toBe(1); expect(st.byId.f.body.hp).toBeLessThan(500);
   });

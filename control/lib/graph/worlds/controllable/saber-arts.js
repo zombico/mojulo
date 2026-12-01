@@ -11,8 +11,10 @@
  *   spin       CRESCENT CUTTER: the jump taken in the air hands in J (the spinning cut) and turns her end over end
  *              `spin.turns` times through it (`e.tumble`, about her side-to-side axis: the pizza cutter's wheel)
  *   dive       LIGHTNING STEP: an air dash taken with down held is a DASH ACROSS THE SCREEN instead: a short wind-up
- *              (`dive.wind` seconds held still in the air, coiled), then `dive.dist` metres at `dive.speed`, 45° down and
- *              forward and, once she meets the ground, on along it; every foe she passes within `dive.reach` is cut once for
+ *              (`dive.wind` seconds held still in the air, coiled, leaning into it), then `dive.dist` metres at `dive.speed`,
+ *              `dive.angle` degrees below level and, once she meets the ground, on along it, her body pitched along the dash
+ *              (head first: its line in the air, `dive.lean` on the ground, `e.tumble`); then a RECOVERY (`dive.recover`
+ *              seconds: righted to the stand, the saber still out); every foe she passes within `dive.reach` is cut once for
  *              `dive.damage` × her blow; the saber out and its trail behind her the whole way (`e.saberOut`, the page's);
  *              a wall stops it. Its pose its own (`dive.pose`, hero-jump.js saberDive: coiled, then the dash's)
  *   moonsault  MOONSAULT: an air dash taken, a jump after it (her air jumps spent or none), at `moonsault.jump` × the jump,
@@ -23,7 +25,7 @@
  * "Down" is the stick held down (input.forward < −½ where the world is a side map's lane, its W / S); "forward" the stick
  * toward her facing. Wraps stepWorld (as buster.js does); import-free (the page runs this source, compose.js); emitted only
  * into a page whose world has a body with a Star Saber, so every other page keeps every byte. Field ownership:
- * e.saberCharge, e.saberOut, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssDash, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
+ * e.saberCharge, e.saberOut, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssDash, e.ssRecover, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
  */
 export function buildSaberArts(E) {
   const step = E.stepWorld, fwdXY = E.fwdXY, resolveBlocking = E.resolveBlocking;
@@ -68,19 +70,21 @@ export function buildSaberArts(E) {
       if (A.dive && down(input)) { e.dashT = 0; e.carry = 0; e.ssDash = { t: 0, left: A.dive.dist, at: e.transform.pos.slice(), hit: {} }; e.saberOut = true; }
       else e.ssAir.dashed = true;
     }
-    // the DASH: its wind-up held still, then across the screen, 45° down and forward and on along the ground; a wall stops it
+    // the DASH: its wind-up held still, then across the screen, `dive.angle` below level and on along the ground, her body
+    // pitched along it (leaning into it as she winds up), a wall stops it; then its RECOVERY, righting her to the stand
     if (e.ssDash) {
-      const D = e.ssDash, p = e.transform.pos, H = R.collideHeight || 1.7; D.t += d;
+      const D = e.ssDash, p = e.transform.pos, H = R.collideHeight || 1.7, a = (A.dive.angle || 20) * Math.PI / 180; D.t += d;
       const gz = (q) => { const g = hooks && typeof hooks.ground === 'function' ? hooks.ground([q[0], q[1], q[2] + 0.5]) : 0; return g == null || !Number.isFinite(g) ? 0 : g; };
+      let air = p[2] - gz(p) > 1e-3;
       if (D.t <= A.dive.wind) { p[0] = D.at[0]; p[1] = D.at[1]; p[2] = D.at[2]; }
       else {
-        const was = p.slice(); let go = Math.min(D.left, A.dive.speed * d);
-        // (down and forward while there is air under her, along the ground once there is none)
-        const g0 = gz(p), lift = p[2] - g0, k = Math.SQRT1_2, dn = Math.min(go * k, Math.max(0, lift));
-        const flat = dn > 1e-6 ? go * k : go;
+        const was = p.slice(), go = Math.min(D.left, A.dive.speed * d);
+        // (down at its angle while there is air under her, along the ground once there is none)
+        const lift = p[2] - gz(p), dn = Math.min(go * Math.sin(a), Math.max(0, lift)), flat = dn > 1e-6 ? go * Math.cos(a) : go;
         p[0] += f[0] * flat; p[1] += f[1] * flat; p[2] -= dn;
         if (resolveBlocking && state.colliders) resolveBlocking(p, p[2], H, R.collideRadius || 0.3, state.colliders, R.step || 0.3);
         const g1 = gz(p); if (p[2] < g1) p[2] = g1;
+        air = p[2] - g1 > 1e-3;
         const moved = Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]);
         D.left -= go;
         // (its CUT: every foe it passes, once)
@@ -93,13 +97,22 @@ export function buildSaberArts(E) {
           if (Number.isFinite(t.body.hp)) t.body.hp = Math.max(0, t.body.hp - (E.comboDamage ? E.comboDamage(t, dmg) : dmg));
           if (E.armReaction) E.armReaction(t, 'stagger', true);
         }
-        // (stopped by a wall, or its distance run: done, her fall her own again)
-        if (D.left <= 1e-6 || moved < go * 0.25) { e.ssDash = null; e.saberOut = false; }
+        // (stopped by a wall, or its distance run: into its recovery, her fall her own again)
+        if (D.left <= 1e-6 || moved < go * 0.25) { e.ssDash = null; e.ssRecover = { t: 0, tilt: D.tilt || 0 }; }
       }
-      if (e.ssDash) { e.vel[0] = 0; e.vel[1] = 0; e.vel[2] = 0; if (e.drive) { e.drive[0] = 0; e.drive[1] = 0; } e.grounded = p[2] <= gz(p) + 1e-4;
+      // (its PITCH: the body along the dash, head first: in the air its line's, on the ground the run's lean; eased in)
+      const want = (air ? 90 - (A.dive.angle || 20) : A.dive.lean) * Math.PI / 180, k = D.t <= A.dive.wind ? Math.min(1, D.t / A.dive.wind) * 0.6 : 1;
+      D.tilt = (D.tilt || 0) + (want * k - (D.tilt || 0)) * Math.min(1, d * 18);
+      if (e.ssDash) { e.vel[0] = 0; e.vel[1] = 0; e.vel[2] = 0; if (e.drive) { e.drive[0] = 0; e.drive[1] = 0; } e.grounded = !air;
         // (its pose: coiled through the wind-up, then the dash's, held)
         const T = A.dive.wind + A.dive.dist / A.dive.speed, q = D.t <= A.dive.wind ? 0.26 * D.t / A.dive.wind : 0.42 + 0.3 * Math.min(1, (D.t - A.dive.wind) / Math.max(1e-3, T - A.dive.wind));
-        e.locomotion = A.dive.pose; e.gaitPhase = Math.min(0.999, q); e.moving = true; e.swingT = null; }
+        e.locomotion = A.dive.pose; e.gaitPhase = Math.min(0.999, q); e.moving = true; e.swingT = null; e.tumble = { axis: [f[1], -f[0], 0], angle: -D.tilt }; }
+    }
+    // the dash's RECOVERY: the pose back to the stand and the body righted over `dive.recover` seconds, the saber still out
+    if (e.ssRecover) {
+      const Q = e.ssRecover; Q.t += d; const u = Math.min(1, Q.t / A.dive.recover);
+      if (u >= 1) { e.ssRecover = null; e.saberOut = false; e.tumble = null; }
+      else { e.locomotion = A.dive.pose; e.gaitPhase = Math.min(0.999, 0.72 + 0.28 * u); e.moving = true; e.tumble = { axis: [f[1], -f[0], 0], angle: -Q.tilt * (1 - u * u * (3 - 2 * u)) }; }
     }
     // the RISE's guard: invincible as it rises
     if (e.ssRise > 0) { e.ssRise -= d; e.invincible = e.ssRise > 0; }
