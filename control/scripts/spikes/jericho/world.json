@@ -2775,6 +2775,32 @@
             "colour": "#ffd54a",
             "z": 0.02,
             "hidden": true
+          },
+          {
+            "id": "lift-leaf-a",
+            "at": [
+              -17.345,
+              27.235
+            ],
+            "size": [
+              0.89,
+              0.1,
+              2.6
+            ],
+            "colour": "#5b6570"
+          },
+          {
+            "id": "lift-leaf-b",
+            "at": [
+              -18.255,
+              27.235
+            ],
+            "size": [
+              0.89,
+              0.1,
+              2.6
+            ],
+            "colour": "#5b6570"
           }
         ]
       },
@@ -3249,7 +3275,7 @@
                 ],
                 "side": -1
               },
-              "for": 6
+              "for": 1
             },
             {
               "do": {
@@ -3342,6 +3368,12 @@
               "wait": 0.55
             },
             {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Why did you even bring me here?]"
+              }
+            },
+            {
               "do": [
                 {
                   "walk": {
@@ -3407,6 +3439,12 @@
             },
             {
               "wait": 0.55
+            },
+            {
+              "line": {
+                "who": "krait",
+                "say": "[Krait: The encryption wipes the keycard data if it isn't assembled in time.]"
+              }
             },
             {
               "do": {
@@ -3574,7 +3612,7 @@
                       100.0,
                       52.2
                     ],
-                    "face": 0,
+                    "face": 160,
                     "speed": 5
                   }
                 },
@@ -3582,10 +3620,10 @@
                   "walk": {
                     "who": "krait",
                     "to": [
-                      94.4,
-                      53.4
+                      94.2,
+                      53.9
                     ],
-                    "face": -20,
+                    "face": -60,
                     "speed": 5
                   }
                 },
@@ -3593,8 +3631,8 @@
                   "glide": {
                     "who": "keycard",
                     "to": [
-                      94.6,
-                      53.2,
+                      94.4,
+                      53.75,
                       1.0
                     ],
                     "speed": 5
@@ -3618,7 +3656,7 @@
                 ],
                 "side": -1
               },
-              "for": 2.5
+              "for": 2.2
             },
             {
               "shot": {
@@ -3628,28 +3666,162 @@
                   "hero"
                 ]
               },
-              "for": 1
-            },
-            {
-              "line": {
-                "who": "coral",
-                "say": "[Coral: Why did you even bring me here?]"
-              }
+              "for": 1.2
             },
             {
               "shot": {
-                "frame": "close",
+                "frame": "over",
                 "on": [
-                  "krait"
+                  "lift",
+                  "hero"
                 ]
               },
-              "for": 1
+              "for": 0.2
             },
             {
-              "line": {
-                "who": "krait",
-                "say": "[Krait: The encryption wipes the keycard data if it isn't assembled in time.]"
-              }
+              "do": [
+                {
+                  "glide": {
+                    "who": "lift-leaf-a",
+                    "to": [
+                      95.55,
+                      55.235
+                    ],
+                    "seconds": 0.9
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "lift-leaf-b",
+                    "to": [
+                      92.85,
+                      55.235
+                    ],
+                    "seconds": 0.9
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "walk": {
+                    "who": "krait",
+                    "to": [
+                      94.2,
+                      55.05
+                    ],
+                    "speed": 3
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "keycard",
+                    "to": [
+                      94.25,
+                      54.9,
+                      1.0
+                    ],
+                    "speed": 3
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "lift-leaf-a",
+                    "to": [
+                      94.655,
+                      55.235
+                    ],
+                    "seconds": 1.4
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "lift-leaf-b",
+                    "to": [
+                      93.745,
+                      55.235
+                    ],
+                    "seconds": 1.4
+                  }
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "puff": {
+                    "at": [
+                      100.0,
+                      52.2,
+                      1.3
+                    ],
+                    "is": "flash"
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      95.0,
+                      55.155,
+                      1.5
+                    ],
+                    "is": "sparks"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.25
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.4
+            },
+            {
+              "do": [
+                {
+                  "puff": {
+                    "at": [
+                      100.0,
+                      52.2,
+                      1.3
+                    ],
+                    "is": "flash"
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      93.4,
+                      55.155,
+                      1.1
+                    ],
+                    "is": "sparks"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.25
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.4
             },
             {
               "do": [
@@ -3660,16 +3832,6 @@
                   "vanish": "keycard"
                 }
               ]
-            },
-            {
-              "shot": {
-                "frame": "over",
-                "on": [
-                  "lift",
-                  "hero"
-                ]
-              },
-              "for": 1.2
             },
             {
               "do": [
@@ -3687,73 +3849,7 @@
                   "puff": {
                     "at": [
                       94.4,
-                      54.85,
-                      1.5
-                    ],
-                    "is": "sparks"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.25
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.35
-            },
-            {
-              "do": [
-                {
-                  "puff": {
-                    "at": [
-                      100.0,
-                      52.2,
-                      1.3
-                    ],
-                    "is": "flash"
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      93.6,
-                      54.85,
-                      1.1
-                    ],
-                    "is": "sparks"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.25
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.35
-            },
-            {
-              "do": [
-                {
-                  "puff": {
-                    "at": [
-                      100.0,
-                      52.2,
-                      1.3
-                    ],
-                    "is": "flash"
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      94.8,
-                      54.85,
+                      55.155,
                       1.8
                     ],
                     "is": "sparks"
@@ -3768,10 +3864,10 @@
               ]
             },
             {
-              "wait": 0.35
+              "wait": 0.4
             },
             {
-              "wait": 1.5
+              "wait": 1.8
             }
           ]
         }

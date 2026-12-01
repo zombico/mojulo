@@ -412,10 +412,13 @@
   shows and moves (`{ id, at, size, colour, z?, hidden? }`: a box of their size and colour, unlit, hidden till spawned):
   the keycard slid across the floor.
 - **Krait's hold-up** (scripts/spikes/jericho/world.json; era/compose-dress.js `lift-door`): the engineering lab's service
-  lift (its doors, their call panel lit) on the north wall, the console and the boards beside it; Krait and two of the
+  lift on the north wall (its frame, the dark of its car behind, its call panel lit; its two leaves the level's things, a
+  scene opens and shuts them), the console and the boards beside it; Krait and two of the
   lab's soldiers lying by the boards from the start. The third card in, the hold-up: the lab's soldiers gone from it, Coral
   to the boards with his gun put away, Krait up in the lane behind him and four metres off it, his gun raised at Coral
   ("Freeze. Hand over the key."), a low shot on him, the exchange, the keycard slid along the floor halfway between them
   (seen over Coral's shoulder), Krait lowering his gun to bend for it and Coral's dive, the fight held in one two-shot
-  (blows traded, each a strike and a flinch, knocked back, dust and shakes) then in close cuts, the roll past each other (Coral up with the pistol in hand, Krait backed to the lift with the card), the encryption
-  line, and Krait gone, Coral's rounds sparking off the doors.
+  (blows traded, each a strike and a flinch, knocked back, dust and shakes, the explanation said between them:
+  "Why did you even bring me here?", the encryption) then in close cuts, the roll past each other (Coral up with the
+  pistol in hand, Krait backed to the lift with the card), and the lift: its doors open behind Krait, he is through them
+  into its car, and they close as Coral fires, his rounds sparking off them.
