@@ -65,49 +65,59 @@ const __rimMat = (() => {
   };
   return m;
 })();
-// a body mesh's field: its corners welded where they meet (once: they move together as the rig moves them), its faces'
-// normals averaged over each weld each frame, the shell pushed out along them by the gap
+// a body mesh's field, made once: its corners welded where they meet (a numeric key a corner), its faces' normals averaged
+// over each weld, the shell pushed out along them by the gap. A body's geometry never changes between frames (its bones
+// move it), so the field is the body's own and rides as it rides: a skinned body's field skinned on the same skeleton and
+// bind, a rigid part's a child of it. (Made every frame and rigid, it cost a body's every corner each frame and stood a
+// skinned body's field in its rest pose)
 function __rimField(o) {
-  const src = o.geometry, P = src.attributes.position, n = P.count, idx = src.index ? src.index.array : null, weld = new Int32Array(n), keys = new Map();
-  for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) * 2000) + ',' + Math.round(P.getY(i) * 2000) + ',' + Math.round(P.getZ(i) * 2000); let w = keys.get(k); if (w === undefined) { w = keys.size; keys.set(k, w); } weld[i] = w; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); if (idx) g.setIndex(src.index);
-  const f = new THREE.Mesh(g, __rimMat); f.userData.rim = true; f.raycast = function () {}; f.frustumCulled = false; f.renderOrder = 5; f.visible = false; o.add(f);
-  return { o, f, weld, acc: new Float32Array(keys.size * 3), tri: idx ? idx.length / 3 : n / 3, idx };
-}
-function __rimFollow(F) {
-  const p = F.o.geometry.attributes.position.array, A = F.acc, W = F.weld, idx = F.idx; A.fill(0);
-  for (let t = 0; t < F.tri; t++) {
+  const src = o.geometry, P = src.attributes.position.array, n = src.attributes.position.count, idx = src.index ? src.index.array : null;
+  const weld = new Int32Array(n), keys = new Map();
+  for (let i = 0; i < n; i++) { const x = Math.round(P[i * 3] * 2000), y = Math.round(P[i * 3 + 1] * 2000), z = Math.round(P[i * 3 + 2] * 2000), k = ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) + ':' + x; let w = keys.get(k); if (w === undefined) { w = keys.size; keys.set(k, w); } weld[i] = w; }
+  const A = new Float32Array(keys.size * 3), tri = idx ? idx.length / 3 : n / 3;
+  for (let t = 0; t < tri; t++) {
     const a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
-    const ux = p[b * 3] - p[a * 3], uy = p[b * 3 + 1] - p[a * 3 + 1], uz = p[b * 3 + 2] - p[a * 3 + 2], vx = p[c * 3] - p[a * 3], vy = p[c * 3 + 1] - p[a * 3 + 1], vz = p[c * 3 + 2] - p[a * 3 + 2];
+    const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;   // area-weighted
-    for (const v of [a, b, c]) { const w = W[v] * 3; A[w] += nx; A[w + 1] += ny; A[w + 2] += nz; }
+    for (const v of [a, b, c]) { const w = weld[v] * 3; A[w] += nx; A[w + 1] += ny; A[w + 2] += nz; }
   }
-  const pos = F.f.geometry.attributes.position.array, nor = F.f.geometry.attributes.normal.array;
-  for (let i = 0; i < W.length; i++) {
-    const w = W[i] * 3, l = Math.hypot(A[w], A[w + 1], A[w + 2]) || 1, x = A[w] / l, y = A[w + 1] / l, z = A[w + 2] / l;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const w = weld[i] * 3, l = Math.hypot(A[w], A[w + 1], A[w + 2]) || 1, x = A[w] / l, y = A[w + 1] / l, z = A[w + 2] / l;
     nor[i * 3] = x; nor[i * 3 + 1] = y; nor[i * 3 + 2] = z;
-    pos[i * 3] = p[i * 3] + x * __RIM_GAP; pos[i * 3 + 1] = p[i * 3 + 1] + y * __RIM_GAP; pos[i * 3 + 2] = p[i * 3 + 2] + z * __RIM_GAP;
+    pos[i * 3] = P[i * 3] + x * __RIM_GAP; pos[i * 3 + 1] = P[i * 3 + 1] + y * __RIM_GAP; pos[i * 3 + 2] = P[i * 3 + 2] + z * __RIM_GAP;
   }
-  F.f.geometry.attributes.position.needsUpdate = true; F.f.geometry.attributes.normal.needsUpdate = true;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (src.index) g.setIndex(src.index);
+  const skinned = o.isSkinnedMesh && o.skeleton && src.attributes.skinIndex && src.attributes.skinWeight;
+  if (skinned) { g.setAttribute('skinIndex', src.attributes.skinIndex); g.setAttribute('skinWeight', src.attributes.skinWeight); }
+  const f = skinned ? new THREE.SkinnedMesh(g, __rimMat) : new THREE.Mesh(g, __rimMat);
+  f.userData.rim = true; f.raycast = function () {}; f.frustumCulled = false; f.renderOrder = 5; f.visible = false;
+  if (skinned) { o.parent.add(f); f.bind(o.skeleton, o.bindMatrix); } else o.add(f);
+  return { o, f };
 }
 const __rimFields = [], __rimDone = new WeakSet();
-let __rimSeen = -1;
+let __rimSeen = -1, __rimT = 0;
 function __stepRim() {
   const B = window.__mojCtrl && window.__mojCtrl.bodies; if (!B) return;
-  let n = 0; for (const id in B) if (B[id]) B[id].traverse(() => { n++; });
-  if (n !== __rimSeen) {
-    __rimSeen = n;
-    // every character's meshes as they come (not its ink, its status coats or its own field)
-    for (const id in B) if (B[id]) B[id].traverse((o) => {
-      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || __rimDone.has(o) || (o.userData && (o.userData.ink || o.userData.coat || o.userData.rim))) return;
-      __rimDone.add(o); const F = __rimField(o); __rimDone.add(F.f); __rimFields.push(F);
-      // the body marks where it is drawn (the stencil the fields keep out of); its colour is untouched
-      for (const bm of Array.isArray(o.material) ? o.material : [o.material]) if (bm && !bm.stencilWrite) Object.assign(bm, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
-    });
+  // (the bodies looked over again only now and then, and only for what is new: a body come, a figure swapped)
+  if (++__rimT >= 30 || __rimSeen < 0) {
+    __rimT = 0;
+    let n = 0; for (const id in B) if (B[id]) n += B[id].children.length;
+    if (n !== __rimSeen) {
+      __rimSeen = n;
+      // every character's drawn meshes as they come (not its ink, its status coats, its own field, nor a part hidden for
+      // the one draw it was merged into)
+      for (const id in B) if (B[id]) B[id].traverse((o) => {
+        if (!o.isMesh || !o.visible || !o.geometry || !o.geometry.attributes.position || __rimDone.has(o) || (o.userData && (o.userData.ink || o.userData.coat || o.userData.rim))) return;
+        __rimDone.add(o); const F = __rimField(o); __rimDone.add(F.f); __rimFields.push(F);
+        // the body marks where it is drawn (the stencil the fields keep out of); its colour is untouched
+        for (const bm of Array.isArray(o.material) ? o.material : [o.material]) if (bm && !bm.stencilWrite) Object.assign(bm, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+      });
+    }
   }
-  // the fields follow their bodies only while an effect light is live (none: nothing to draw, nothing to do)
+  // the fields shown only while an effect light is live (none: nothing to draw)
   const lit = __fxlU.uFxP.value.some((v) => v.w > 0);
-  for (const F of __rimFields) { const show = lit && F.o.visible && !!F.o.parent; F.f.visible = show; if (show) __rimFollow(F); }
+  for (const F of __rimFields) F.f.visible = lit && F.o.visible && !!F.o.parent;
 }
 window.__mojRim = { fields: () => __rimFields.length };`;
 }

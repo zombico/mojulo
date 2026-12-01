@@ -194,3 +194,12 @@
 - **A hit's flash never fills the frame.** A blow's white core (a melee contact's burst, a shot's impact) is held to a
   seventh of its distance from the camera (`__fxCap`, the controllable channel): a camera close on a blow saw a ball of
   white light wider than the frame, and the screen bloomed blank for its beat.
+- **A one-skin figure drawn in one call a material.** The play grade's one draw (`merged-figure.js` `__oneDrawSkins`) now
+  merges a realistic hero's skinned parts (drawn as one skin, `skinParts`) into one skinned mesh a material on the same
+  skeleton and bind, a morphing part left its own; it merged rigid parts only, so a realistic figure stayed one draw a
+  part. The Devil's Neon's page drew 1,730 meshes a frame; now about 145.
+- **The effect rim made once.** A character's rim field (`effect-rim.js`) is made once as it comes, a skinned body's
+  skinned on its own skeleton, a part hidden for the one draw never fielded, the bodies looked over every thirtieth frame;
+  it had rebuilt every field's normals every frame (a body's every corner, the welds by string) and counted every body's
+  nodes each frame, and a skinned body's field stood in its rest pose. On the Devil's Neon it took nearly three quarters
+  of the page's script time: half a second of play in fifteen, and the page out of memory.

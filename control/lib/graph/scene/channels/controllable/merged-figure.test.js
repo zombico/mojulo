@@ -159,6 +159,34 @@ describe('one draw a lit figure', () => {
   });
 });
 
+describe('one draw a one-skin figure', () => {
+  it('draws its skinned parts as one skinned mesh a material on the same skeleton; a morphing part, its own', async () => {
+    const THREE = await import(pathToFileURL(path.join(process.cwd(), 'public/vendor/three/three.module.min.js')).href);
+    const merge = new Function('THREE', `${oneDrawScript()}\nreturn __oneDrawSkins;`)(THREE);
+    const group = new THREE.Group(), bones = [new THREE.Bone(), new THREE.Bone()]; for (const b of bones) group.add(b);
+    const sk = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())), mat = new THREE.MeshBasicMaterial();
+    const part = (dz, bi) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, dz, 1, 0, dz, 0, 1, dz]), 3));
+      g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array([bi, 0, 0, 0, bi, 0, 0, 0, bi, 0, 0, 0]), 4));
+      g.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]), 4));
+      const m = new THREE.SkinnedMesh(g, mat); group.add(m); m.bind(sk, new THREE.Matrix4()); return m;
+    };
+    const a = part(0, 0), b = part(1, 1), face = part(2, 0); face.morphTargetInfluences = [0];
+    const out = merge({}, group, [a, b, face], sk);
+    expect(out.length).toBe(2);   // (the two parts merged, the face its own)
+    const skin = out.find((m) => m !== face);
+    expect(skin.isSkinnedMesh).toBe(true); expect(skin.skeleton).toBe(sk);
+    expect([a.visible, b.visible, face.visible]).toEqual([false, false, true]);
+    expect(skin.geometry.getAttribute('position').count).toBe(6);
+    expect(Array.from(skin.geometry.getAttribute('skinIndex').array).filter((_, i) => i % 4 === 0)).toEqual([0, 0, 0, 1, 1, 1]);
+    // (posed: bone 1 lifted; the merged corners it carries go with it)
+    bones[1].position.set(0, 0, 0.5); group.updateMatrixWorld(true); sk.update();
+    const v = skin.applyBoneTransform(4, new THREE.Vector3().fromBufferAttribute(skin.geometry.getAttribute('position'), 4));
+    expect(+v.z.toFixed(4)).toBe(1.5);
+  });
+});
+
 describe('a body\'s contact pool at its feet', () => {
   it('sits at the feet without a probe through the scene; without it, the probe as it was', () => {
     const feet = suitShadowBlock({ r: 0.5, alpha: 0.4, fade: 1.5, color: [0, 0, 0], feet: true });

@@ -187,6 +187,9 @@ describe('juice style: the characters\' rim light', () => {
     const rim = eventsChannelScript(ev({ look: 'cel', flavor: 'action' }));
     expect(rim).toContain('__stepRim');
     expect(rim).toContain('__rimField');   // a smooth field off the body, purely fresnel
+    // (made once and riding its body: a skinned body's field skinned on its skeleton, never rebuilt a frame)
+    expect(rim).toContain('f.bind(o.skeleton, o.bindMatrix)');
+    expect(rim).not.toContain('__rimFollow');
     expect(rim).not.toContain('dFdx');
     expect(rim).toContain('__fxlPush');
     expect(rim).not.toContain('forEach(__fxlPatch)');   // the world is not lit: fxLight is not on

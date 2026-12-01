@@ -1894,7 +1894,8 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
     for (let i = 0; i < boneMeshes.length; i++) if (!boneMeshes[i]) { const bn = new THREE.Bone(); bn.matrixAutoUpdate = false; group.add(bn); boneMeshes[i] = bn; }
     group.updateMatrixWorld(true);
     const sk = new THREE.Skeleton(boneMeshes, boneMeshes.map(() => new THREE.Matrix4()));
-    for (const m of __skinned) m.bind(sk);
+    for (const m of __skinned) m.bind(sk);${figOneDraw ? `
+    if (fig.oneDraw) __skinned = __oneDrawSkins(fig, group, __skinned, sk);   // (one draw a one-skin figure: merged-figure.js)` : ''}
   }
 ` : ''}  scene.add(group);${bodyScaled ? `
   if (b.scale > 0) group.scale.setScalar(b.scale);` : ''}

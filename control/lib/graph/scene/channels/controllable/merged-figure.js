@@ -110,6 +110,55 @@ function __oneDraw(fig, group, boneMeshes) {
   const rf = group.userData.rigFig;
   if (rf && skins.length) { rf.skin = skins[0]; rf.skins = skins; rf.merged = true; }
 }
+// ONE DRAW A ONE-SKIN FIGURE (a realistic hero drawn as one skin, controllable/index.js \`skinParts\`): its skinned parts,
+// each bound to the figure's one skeleton, drawn as one skinned mesh a material on that same skeleton and bind, where
+// each part had been its own draw (a body of two hundred and more); a part whose face morphs is left its own. → the
+// figure's skinned meshes now (the merged and the ones left)
+function __oneDrawSkins(fig, group, skinned, sk) {
+  const sets = new Map(), out = [];
+  for (const m of skinned) {
+    const g = m.geometry;
+    if (m.morphTargetInfluences || (g.morphAttributes && g.morphAttributes.position) || !g.attributes.position || !g.attributes.skinIndex) { out.push(m); continue; }
+    const M = m.material, key = Object.keys(g.attributes).sort().join(',') + '|' + (M.map ? M.map.uuid : '') + '|' + (M.alphaTest || 0) + '|' + (M.customProgramCacheKey ? M.customProgramCacheKey() : '') + '|' + M.side + '|' + m.castShadow + m.receiveShadow;
+    if (!sets.has(key)) sets.set(key, []);
+    sets.get(key).push(m);
+  }
+  for (const list of sets.values()) {
+    if (list.length < 2) { out.push(...list); continue; }
+    const first = list[0], names = Object.keys(first.geometry.attributes);
+    let nv = 0, ni = 0;
+    for (const m of list) { const g = m.geometry, n = g.attributes.position.count; nv += n; ni += g.index ? g.index.count : n; }
+    const at = {};
+    for (const k of names) {
+      const a = first.geometry.attributes[k], same = list.every((m) => { const b = m.geometry.attributes[k]; return b && !b.isInterleavedBufferAttribute && b.array.constructor === a.array.constructor && b.normalized === a.normalized && b.itemSize === a.itemSize; });
+      at[k] = { n: a.itemSize, raw: same, norm: same && a.normalized, arr: same ? new a.array.constructor(nv * a.itemSize) : new Float32Array(nv * a.itemSize) };
+    }
+    const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let v = 0, k = 0;
+    for (const m of list) {
+      const g = m.geometry, n = g.attributes.position.count;
+      for (const name of names) {
+        const a = g.attributes[name], o = at[name];
+        if (o.raw) o.arr.set(a.array.subarray(0, n * o.n), v * o.n);
+        else for (let i = 0; i < n; i++) { const t = (v + i) * o.n; o.arr[t] = a.getX(i); if (o.n > 1) o.arr[t + 1] = a.getY(i); if (o.n > 2) o.arr[t + 2] = a.getZ(i); if (o.n > 3) o.arr[t + 3] = a.getW(i); }
+      }
+      if (g.index) { const I = g.index.array; for (let i = 0; i < I.length; i++) idx[k + i] = I[i] + v; k += I.length; }
+      else { for (let i = 0; i < n; i++) idx[k + i] = v + i; k += n; }
+      v += n;
+      m.visible = false;
+    }
+    const geo = new THREE.BufferGeometry();
+    for (const name of names) geo.setAttribute(name, new THREE.BufferAttribute(at[name].arr, at[name].n, at[name].norm));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingSphere();
+    const mesh = new THREE.SkinnedMesh(geo, first.material);
+    mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow; mesh.raycast = function () {}; mesh.frustumCulled = false;
+    group.add(mesh);
+    mesh.bind(sk, first.bindMatrix);
+    out.push(mesh);
+  }
+  return out;
+}
 `;
 }
 
