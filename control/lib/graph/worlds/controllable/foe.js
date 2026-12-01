@@ -315,7 +315,7 @@ export function buildFoe(E) {
     if ((p.foeMercyT || 0) > 0 || p.invincible) return;
     p.hits = (p.hits || 0) + 1; p.lastHitBy = e.id; p.hitFlash = state.time;
     p.foeMercyT = S.mercy ?? DEF.mercy;
-    if (S.hurt > 0 && p.body && Number.isFinite(p.body.hp)) { p.body.hp = Math.max(0, p.body.hp - S.hurt); if (p.body.hp <= 0) { p.downed = true; p.moving = false; return; } }
+    if (S.hurt > 0 && p.body && Number.isFinite(p.body.hp)) { p.body.hp = Math.max(0, p.body.hp - S.hurt * (p.rule.armor > 0 && p.rule.armor < 1 ? p.rule.armor : 1)); if (p.body.hp <= 0) { p.downed = true; p.moving = false; return; } }
     const d = flat(e.transform.pos, p.transform.pos), ux = d > 1e-6 ? (p.transform.pos[0] - e.transform.pos[0]) / d : -Math.cos(p.transform.heading), uy = d > 1e-6 ? (p.transform.pos[1] - e.transform.pos[1]) / d : -Math.sin(p.transform.heading);
     p.transform.pos[0] += ux * DEF.knock; p.transform.pos[1] += uy * DEF.knock;
     if (p.vel) { p.vel[2] = Math.max(p.vel[2], DEF.hop); p.grounded = false; }

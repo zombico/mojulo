@@ -24,9 +24,9 @@ export const GEAR_PARTS = GALAXY_GEAR;
 export const GEAR_PLAY = Object.freeze({
   // the third level: held 2.5 s (the card's full charge at 1.5), its round bigger, faster and harder than the full charge's
   buster: Object.freeze({ at: 2.5, speed: 19, size: 0.62, life: 1.2, damage: 90, impact: 2, color: 0x9b7bff, hit: Object.freeze({ r: 0.46, tall: 0.68 }) }),
-  // the damage taken scaled by `armor`; Galaxy Crush filled by the damage he takes (`fill`: of the meter a point of
-  // damage, before the armor halves it), its nuke `damage` to every foe on screen, `seconds` long, he invincible through it
-  chest: Object.freeze({ armor: 0.5, crush: Object.freeze({ fill: 1 / 32, damage: 120, seconds: 1.6 }) }),
+  // the damage taken scaled by `armor`; Galaxy Crush filled by the hits he takes (`hits` of them full), its nuke `damage`
+  // to every foe on the screen at its `beat`, `seconds` long, he held and invincible through it (worlds/controllable/crush.js)
+  chest: Object.freeze({ armor: 0.5, crush: Object.freeze({ hits: 8, damage: 120, seconds: 1.6, beat: 0.45 }) }),
 });
 
 /** The rule with Galaxy Gear's parts held: `parts` a list of GEAR_PARTS (an unknown part is refused). */

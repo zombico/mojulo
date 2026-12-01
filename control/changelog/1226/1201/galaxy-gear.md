@@ -16,3 +16,16 @@
   and every page without it, is as it was.
 - The stars are held in the view by default (a window onto space the piece moves over); the piece-anchored field (the
   stars riding on the armor) is one setting away while the look is chosen.
+- The parts as play (`gameworld/galaxy-gear.js` `galaxyGearRule`): without the boots Galaxy Boy has no air dash and the
+  boots give it back; the buster adds a third charge level past the full charge (held 2.5 s, a bigger, harder round in
+  violet); the chest halves the damage he takes (`rule.armor`, read where every blow's damage is counted, at a foe's
+  touch and in a side map's energy) and carries Galaxy Crush; the head marks the ceiling break (its gate is still to
+  come). XenoJager and Vampire Sonata, also on the Galaxy Boy feel, are unchanged: only a game that hands out the gear
+  reads it.
+- GALAXY CRUSH (`worlds/controllable/crush.js`, `crush-view.js`): the hits he takes fill it, eight to full, a block a hit
+  in the side map's HUD beside his energy; full, B (L3 on a pad) sets it off. He floats where he stands, invincible,
+  while a black hole opens behind him (a black horizon, a hot photon ring, a violet accretion disk swirling round it,
+  the screen's stars spiralling in, the light round it drawn away); at its beat it bursts in a flash and a violet
+  shockwave, a nuke striking every foe on the screen for 120, then falls in on itself and he drops back into play.
+  The bus hears `crush:ready`, `crush:on`, `crush:burst` (what it struck) and `crush:off`. Only a page whose hero carries
+  it emits any of it.

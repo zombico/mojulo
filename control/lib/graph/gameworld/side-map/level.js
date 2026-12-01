@@ -117,7 +117,9 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   // (a boss's fall in its place, where the cast stands one: boss-cast.js)
   const goals = X?.mechanics?.some((m) => m.kind === 'defeat-all') ? X.mechanics : [reach, ...(X?.mechanics ?? [])];
   // (a continue at none left where the game draws its screens: its GAME OVER is the HUD's, hud.js)
-  const lives = G.mechanics?.lives ? [{ kind: 'lives', start: G.mechanics.lives, falls: [SIDE_FALL], energy: { ...SIDE_ENERGY, down: SIDE_DOWN.slice() }, ...(G.ui !== undefined ? { continues: true } : {}) }] : [];
+  // (a hero in ARMOR, Galaxy Gear's chest (gameworld/galaxy-gear.js): a hit takes that share of the ticks)
+  const armor = hero.rule?.armor > 0 && hero.rule.armor < 1 ? hero.rule.armor : 1;
+  const lives = G.mechanics?.lives ? [{ kind: 'lives', start: G.mechanics.lives, falls: [SIDE_FALL], energy: { ...SIDE_ENERGY, ...(armor < 1 ? { hit: r3(SIDE_ENERGY.hit * armor) } : {}), down: SIDE_DOWN.slice() }, ...(G.ui !== undefined ? { continues: true } : {}) }] : [];
   const ev = W0.events ?? {};
   const events = { ...ev, sources: [...(ev.sources ?? []), P.catch] };
   const manifest = {
@@ -133,7 +135,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     ...(audio ? { audio } : {}),
     // ITS HUD (hud.js), where the game's screens are the game UI runtime's (its `ui`): the 8-bit action platformer's
     // columns of ticks, the lives and the boss's energy, READY, the keys at first; in the game's look
-    ...(G.ui !== undefined ? { manaHud: sideMapHudOf(G, stage, { lives: G.mechanics?.lives ?? 3, energy: G.mechanics?.lives ? SIDE_ENERGY.max : 0, boss: bossOf(X), intro: introOf(stage), keys: `${controls} · ${MENU_KEY}  menu`, continues: !!G.mechanics?.lives }) } : {}),
+    ...(G.ui !== undefined ? { manaHud: sideMapHudOf(G, stage, { lives: G.mechanics?.lives ?? 3, energy: G.mechanics?.lives ? SIDE_ENERGY.max : 0, boss: bossOf(X), intro: introOf(stage), keys: `${controls}${hero.rule?.crush ? ' · B  Galaxy Crush' : ''} · ${MENU_KEY}  menu`, continues: !!G.mechanics?.lives, ...(hero.rule?.crush ? { crush: Math.max(1, Math.round(hero.rule.crush.hits ?? 8)) } : {}) }) } : {}),
   };
   return { tool: 'create_sketch', args: { title: name, manifest }, laws: M.laws.map((l) => ({ ...l, id: `sidemap:${l.id}` })) };
 }
