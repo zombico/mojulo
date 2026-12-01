@@ -931,6 +931,8 @@ export function playShellRuntime(cfg, K) {
     for (const k of order) {
       if (!net[k]) continue;
       const [sl, item] = k.split('\u0001');
+      // (money read as money: dollars, '+$40,000')
+      if (item === 'usd') { out.push((net[k] > 0 ? '+' : '−') + '$' + Math.abs(net[k]).toLocaleString('en-US')); continue; }
       out.push((net[k] > 0 ? '+' : '−') + Math.abs(net[k]) + ' ' + item + (named ? ' · ' + sl : ''));
     }
     for (const ev of events) {

@@ -37,6 +37,8 @@ export const OPERATION_BRIEF = Object.freeze({ samples: 84, vertical: 1.2, title
 /** A group's words: its name, and what it is (its count and kind). */
 const nameOfId = (id) => id.split('-').map((w) => w.replace(/^\w/, (c) => c.toUpperCase())).join(' ');
 function groupWords(g) {
+  // (a fortress's cells are the refinery the scouts saw, its guns what they did not)
+  if (g.part?.fortress) return g.part.role === 'cells' ? { name: g.part.name, label: 'the refinery' } : { name: 'Fortress guns', label: `${g.count} heavy gun${g.count === 1 ? '' : 's'}` };
   if (g.kind === 'frame') {
     if (g.ace) return { name: ACES[g.ace].name, label: 'the warlord\'s ace' };
     if (g.mt) return { name: nameOfId(g.id), label: `${g.count} ${MTS[g.mt].name ?? g.mt} MT${g.count === 1 ? '' : 's'}` };
