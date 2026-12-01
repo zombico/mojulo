@@ -26,6 +26,9 @@ describe('the Star Saber\'s arts', () => {
     const z = seen(st, {}, 20, (x) => [x.transform.pos[2], x.mvMove]);
     expect(Math.max(...z.map((q) => q[0]))).toBeGreaterThan(1);
     expect(z.map((q) => q[1])).toContain('saber-rise');
+    // (in her own pose, the uppercut's, on the move's time)
+    const s3 = world(['moondragon']); step(s3, {}, 10); step(s3, { special: 1, forward: -1, strafe: 1 }); step(s3, {}, 6);
+    expect(s3.byId.hero.locomotion).toBe('saber_rise'); expect(s3.byId.hero.gaitPhase).toBeCloseTo(s3.byId.hero.swingT, 6);
     expect(h.invincible).toBeFalsy();
     // (without it, the same press does nothing of the kind)
     const s2 = world(['mastery']); step(s2, {}, 10); step(s2, { special: 1, forward: -1, strafe: 1 }); step(s2, {}, 10);

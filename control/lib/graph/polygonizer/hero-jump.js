@@ -199,6 +199,33 @@ const BASE = {
       end(),
     ],
   },
+  // THE RISING CUT (the Star Saber's Moondragon, gameworld/star-saber.js: an uppercut with the saber): a crouch, the saber
+  // arm low and back by the hip; then the drive up off the floor, the arm sweeping up past the face to straight overhead,
+  // the trunk leaning back a little into the rise, the knee away from the saber arm (the left) driven up and the other leg
+  // trailing straight below, the free fist tucked at the chest, the chin up; held up through the rise, back to the stand
+  saberUppercut: {
+    seconds: 0.8,
+    keys: [
+      STAND,
+      { t: 0.16, pose: { hinge: 22, shL: { pitch: 20 }, elbowL: 100, shR: { pitch: -45, roll: 10 }, elbowR: 25, ...legs(40, 70), head: { pitch: 10 } }, sink: 0.18, heel: 0, ground: 1 },
+      { t: 0.28, pose: { hinge: 10, shL: { pitch: 35 }, elbowL: 115, shR: { pitch: 60, roll: 5 }, elbowR: 20, ...legs2(55, 70, 8, 28), head: { pitch: 0 } }, sink: 0, heel: 25, ground: 0 },
+      { t: 0.44, pose: { hinge: -6, spine: { sagittal: -0.12 }, shL: { pitch: 45 }, elbowL: 125, shR: { pitch: 165, roll: 0 }, elbowR: 8, ...legs2(85, 105, -8, 22), head: { pitch: -15 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.62, pose: { hinge: -6, spine: { sagittal: -0.12 }, shL: { pitch: 45 }, elbowL: 125, shR: { pitch: 165, roll: 0 }, elbowR: 8, ...legs2(85, 105, -8, 22), head: { pitch: -15 } }, sink: 0, heel: 0, ground: 0 },
+      end(),
+    ],
+  },
+  // THE TUCK AND SPIN (the Star Saber's Crescent Cutter): balled up, the knees pulled to the chest and the trunk curled over
+  // them, the chin in, the free arm hugging the shins, the saber arm held straight out so its blade is the spoke of the
+  // wheel the body turns in (the runtime turns her end over end); held through the spin, opened at its end
+  saberTuck: {
+    seconds: 0.7,
+    keys: [
+      STAND,
+      { t: 0.32, pose: { hinge: 35, spine: { sagittal: 0.3 }, ...legs(105, 140), shL: { pitch: 70 }, elbowL: 115, shR: { pitch: 85 }, elbowR: 5, head: { pitch: 25 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.68, pose: { hinge: 35, spine: { sagittal: 0.3 }, ...legs(105, 140), shL: { pitch: 70 }, elbowL: 115, shR: { pitch: 85 }, elbowR: 5, head: { pitch: 25 } }, sink: 0, heel: 0, ground: 0 },
+      end(),
+    ],
+  },
   // THE RUNNING JUMP, a hurdler's leap out of the sprint and back into it. The left foot takes off (the trail leg), the
   // right leads. Per-side channels: `groundL/R` (each foot's contact), `footL/R` (where each lands, metres ahead of its
   // rest spot), `heelL/R`; a planted foot then slides back at the run's speed (`run`), as the sprint's stance does.

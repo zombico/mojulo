@@ -83,6 +83,9 @@ export function buildSaberArts(E) {
       if (T.t >= T.of || e.grounded) { e.ssTumble = null; e.tumble = null; }
       else { const q = T.t / T.of; e.tumble = { axis: [f[1], -f[0], 0], angle: 2 * Math.PI * T.turns * q * q * (3 - 2 * q) }; }
     }
+    // THE POSES (rule.starSaber.poses: a move → its own clip, Moondragon's uppercut, Crescent Cutter's tuck) played through
+    // the move in place of its swing, on the move's own time
+    if (A.poses && e.swingT != null && A.poses[e.mvMove]) { e.locomotion = A.poses[e.mvMove]; e.gaitPhase = Math.min(0.999, Math.max(0, e.swingT)); e.moving = true; }
     // STARDUST CRUSADE: the blade's window turns back a foe's round it meets
     if (A.deflect && e.swingT != null && e.strikeParams && state.projectiles) {
       const P = e.strikeParams, live = e.swingT >= (P.from ?? 0.3) - 0.05 && e.swingT <= (P.to ?? 0.62) + 0.05, reach = (P.reach || R.strikeReach || 2) * 0.9, H = R.collideHeight || 1.7;

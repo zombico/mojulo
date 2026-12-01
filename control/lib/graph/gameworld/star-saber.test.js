@@ -1,7 +1,8 @@
 // THE STAR SABER as a rule (star-saber.js): each ability held adds its moves on its beat and its numbers, and nothing
 // else; none held, the rule as it was; a boss gives its own, else the next not held.
 import { describe, it, expect } from 'vitest';
-import { starSaberRule, bossSaber, STAR_SABER_IDS, STAR_SABER_ORDER } from './star-saber.js';
+import { starSaberRule, bossSaber, STAR_SABER_IDS, STAR_SABER_ORDER, STAR_SABER_TAKES } from './star-saber.js';
+import { JUMPS } from '../polygonizer/hero-jump.js';
 import { feelRule } from './feel/lower.js';
 
 const R = feelRule({ pole: 'galaxy-boy', variant: 'saber', takes: true });
@@ -21,6 +22,11 @@ describe('the Star Saber as a rule', () => {
     expect(starSaberRule(R, ['mastery']).airJumps ?? 0).toBe(0);
     expect(starSaberRule(R, ['stardust']).strikeFx.color).not.toBe(R.strikeFx.color);
     expect(starSaberRule(R, ['mastery']).strikeFx.color).toBe(R.strikeFx.color);
+  });
+  it('Moondragon and Crescent Cutter play their own poses (the uppercut, the tuck), each a clip of the hero\'s jumps; none held, none', () => {
+    expect(starSaberRule(R, ['moondragon', 'crescent']).starSaber.poses).toEqual({ 'saber-rise': 'saber_rise', 'saber-spin': 'saber_tuck' });
+    expect(starSaberRule(R, ['mastery']).starSaber.poses).toBeUndefined();
+    for (const clip of Object.values(STAR_SABER_TAKES)) expect(JUMPS[clip]).toBeTruthy();
   });
   it('a boss gives its own, else the next not held; an unknown ability is refused', () => {
     expect(bossSaber('crucible', [])).toBe('stardust');

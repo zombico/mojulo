@@ -17,6 +17,7 @@
  *   STAR_SABER          { <id>: { name, read, moves?, combos?, … } } the abilities
  *   STAR_SABER_ORDER    the order a boss with none of its own gives them
  *   STAR_SABER_PLAY     the numbers the runtime reads (rule.starSaber)
+ *   STAR_SABER_TAKES    the poses its moves play, as the figure's takes (Moondragon's uppercut, Crescent Cutter's tuck)
  *   starSaberRule(rule, abilities) → the rule with those held (a list of STAR_SABER ids; none: the rule as it was)
  *   bossSaber(bossId, held)        → the ability a boss's defeat gives (its own, else the next not held), or null
  *
@@ -50,6 +51,12 @@ export const STAR_SABER_IDS = Object.freeze(Object.keys(STAR_SABER));
 /** the order a boss that names none gives them in */
 export const STAR_SABER_ORDER = Object.freeze(['mastery', 'stardust', 'crescent', 'moonsault', 'lightning', 'moondragon']);
 
+/** THE POSES some moves play in place of their swing (hero-jump.js clips): Moondragon's uppercut, Crescent Cutter's tuck.
+ *  STAR_SABER_TAKES the figure's takes (state → clip word: the hero's jumps, as a feel's TAKES are), whatever gives her the
+ *  abilities hands them to her figure with them (the player's `takes`); `poses` on the rule, move → state, the runtime's */
+export const STAR_SABER_TAKES = Object.freeze({ saber_rise: 'saberUppercut', saber_tuck: 'saberTuck' });
+const POSES = Object.freeze({ moondragon: ['saber-rise', 'saber_rise'], crescent: ['saber-spin', 'saber_tuck'] });
+
 /** the runtime's numbers (worlds/controllable/saber-arts.js): the charge's seconds to full (and the least held before it
  *  shows), the dive's speed (m/s along its 45°), the rise's speed up and its invincible seconds, the spin's turns, the
  *  moonsault's jump (× the jump) and its flip's seconds, the deflect's speed (× the round's) */
@@ -73,7 +80,8 @@ export function starSaberRule(rule, abilities = []) {
   const P = STAR_SABER_PLAY;
   R.starSaber = { abilities: STAR_SABER_ORDER.filter((a) => has.has(a)), ...(has.has('mastery') ? { charge: { ...P.charge } } : {}), ...(has.has('lightning') ? { dive: { ...P.dive } } : {}),
     ...(has.has('moondragon') ? { rise: { ...P.rise } } : {}), ...(has.has('crescent') ? { spin: { ...P.spin } } : {}), ...(has.has('moonsault') ? { moonsault: { ...P.moonsault } } : {}),
-    ...(has.has('stardust') ? { deflect: { ...P.deflect } } : {}) };
+    ...(has.has('stardust') ? { deflect: { ...P.deflect } } : {}),
+    ...(Object.keys(POSES).some((a) => has.has(a)) ? { poses: Object.fromEntries(Object.entries(POSES).filter(([a]) => has.has(a)).map(([, mp]) => mp)) } : {}) };
   return R;
 }
 
