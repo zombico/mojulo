@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { controllableChannelScript } from './index.js';
 import { saberRule } from '../../../gameworld/feel/saber.js';
-import { SABER_TRAIL, SLASH_LOOK } from '../../../gameworld/feel/round-look.js';
+import { SABER_TRAIL, SLASH_LOOK, DASH_DUST } from '../../../gameworld/feel/round-look.js';
 import { b64 } from '../../emit-util.js';
 
 const u8 = (n, v = 128) => b64(new Uint8Array(n).fill(v)), f32 = (n) => b64(new Float32Array(n));
@@ -35,5 +35,18 @@ describe('a light saber drawn only to cut', () => {
     const page = controllableChannelScript([hero(saberRule())], null, { body: fig(false) });
     expect(page).toContain('__trailDraw'); expect(page).toContain('if (__strands[e.id]) return;');
     expect(SABER_TRAIL.taper).toBeGreaterThan(0.5); expect(SABER_TRAIL.root).toBeGreaterThan(0); expect(SLASH_LOOK.crescent).toBeGreaterThan(0);
+  });
+});
+
+describe('the wall\'s dust', () => {
+  it('a body with the dash\'s dust that clings to walls brings the slide\'s dust and the kick\'s impact; without the cling, or the dust, none', () => {
+    const dash = { kind: 'dash', speed: 10, dust: { ...DASH_DUST } }, cling = { slide: 2, toward: 0.3, up: 1, away: 5, lock: 0.1, coyote: 0.1 };
+    const page = (rule) => controllableChannelScript([hero(rule)], null, { body: fig(false) });
+    const both = page({ dash, cling });
+    expect(both).toContain('__wallKick'); expect(both).toContain('__wallPuff');
+    // (the kick read off a new kick vector, not its lock, a few frames that can pass between two draws)
+    expect(both).toContain('e.kick !== W.kick');
+    expect(page({ dash })).not.toContain('__wallKick'); expect(page({ dash })).toContain('__dashDust');
+    expect(page({ dash: { kind: 'dash', speed: 10 }, cling })).not.toContain('__wallKick');
   });
 });
