@@ -374,3 +374,11 @@
   it), drawn in their own colour and glowing as a booth's screens are; the test console is a desk before a panel of
   three screens, a status table, a histogram and a trace under its red limit. Prototype bay 1's walker is caged, its
   terminal the console: Coral reads the gait trials through the mesh, never at the machine.
+- **An assembly bay, its machines on a line** (era/programs.js `assembly-bay`, era/stocking.js; gameworld/infiltration-building.js
+  `line`, `layouts`): a new base building, the hangar bay's plan with its hall a long assembly line,
+  doors at both its ends, its tools, parts and instruments along its walls; the line's control room at the top. A stealth
+  level's building may stand its parked vehicles in a line down the hall's middle (`line: true`: along its length, each
+  in its station, the line's floor kept clear its whole length, the line's console at its far end facing back down it),
+  and may lay its rooms in the program's layouts (`layouts`). Prototype bay 2 is laid so: four armed walkers on the line, islands of benches either side with
+  their instrument racks, walkways along the walls and lanes between the pods, terminal 2 the line's diagnostics at the
+  far end, the far doors the service passage on.

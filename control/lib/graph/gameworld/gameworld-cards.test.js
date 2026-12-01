@@ -114,7 +114,9 @@ describe('the rail\'s cards', () => {
     // brought into, one line of the base's buildings; 4930 bytes before, 5041 with it)
     // (2026-12-01, 1127-serpents-full-rail: gameworld-wcd 5120 → 5376, the test bay, a base's prototype hall a machine is
     // stood and run in, one line of the base's buildings; 5041 bytes before, 5219 with it)
-    const CEIL = { 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 5888, 'gameworld-foes': 5888, 'gameworld-wcd': 5376, 'gameworld-battles': 6144, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    // (2026-12-01, 1127-serpents-full-rail: gameworld-wcd 5376 → 5632, the assembly bay, a base's long hall its machines
+    // stand on a line down, one line of the base's buildings; 5219 bytes before, 5403 with it)
+    const CEIL = { 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 5888, 'gameworld-foes': 5888, 'gameworld-wcd': 5632, 'gameworld-battles': 6144, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 

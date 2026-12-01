@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readInfiltration } from './infiltration-words.js';
 import { infiltrationStage, infiltrationCast, infiltrationEnds } from './infiltration-level.js';
-import { buildingOf } from './infiltration-building.js';
+import { buildingOf, LINE } from './infiltration-building.js';
 import { parkedSize } from '../vehicle-registry/parked.js';
 import { footprintOf, PIECES } from '../era/compose-dress.js';
 
@@ -100,6 +100,25 @@ describe('a stealth level in a building', () => {
     // (its console outside the mesh, its screens to the hall)
     expect(con.at[1] > box[3] || con.at[1] < box[1]).toBe(true);
     expect(() => readInfiltration({ ...w, ground: { building: { use: 'test-bay', cage: true } } })).toThrow(/needs `parked`/);
+  });
+
+  it('stands its machines in a line down its hall where asked, the line\'s floor clear, its console at the far end', () => {
+    const w = { night: true, start: [0, -30], tasks: [{ reach: [0, 20], r: 3 }], guards: [], ground: { building: { use: 'assembly-bay', line: true,
+      layouts: { line: { layout: 'islands', piece: 'bench', per: 2, lane: 3.2 } }, parked: ['field walker', 'field walker', 'field walker'] } } };
+    const Tl = buildingOf(readInfiltration(w)), h = Tl.hall, mid = (h.min[0] + h.max[0]) / 2, ys = Tl.recipe.parked.map((p) => p.at[1]);
+    // (down the middle, along its length, in order, evenly spaced)
+    for (const p of Tl.recipe.parked) expect(p.at[0]).toBeCloseTo(mid, 3);
+    expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+    expect(ys[2] - ys[1]).toBeCloseTo(ys[1] - ys[0], 3);
+    // (the benches either side, none on the line's floor; its console past the last station, facing back down the line)
+    const benches = Tl.recipe.props.filter((it) => it.kind === 'bench');
+    expect(benches.length).toBeGreaterThan(20);
+    const con0 = Tl.recipe.props.find((it) => it.id.endsWith('/line/console'));
+    for (const it of benches.filter((q) => q.at[1] > ys[0] - 2 && q.at[1] < con0.at[1])) { const f = footprintOf(it); expect(f.max[0] <= mid - LINE.aisle / 2 + 1e-6 || f.min[0] >= mid + LINE.aisle / 2 - 1e-6, it.id).toBe(true); }
+    const con = Tl.recipe.props.find((it) => it.id.endsWith('/line/console'));
+    expect(con).toMatchObject({ kind: 'test-console', facing: '-y' });
+    expect(con.at[1]).toBeGreaterThan(ys[2]);
+    expect(() => readInfiltration({ ...w, ground: { building: { use: 'assembly-bay', line: true } } })).toThrow(/needs `parked`/);
   });
 
   it('refuses a box of our own and a use with no hall to play in', () => {

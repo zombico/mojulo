@@ -5,7 +5,7 @@
  * crates and drums), lit by its own lamps. Nothing here draws a face: it writes the stage's recipe and carries the
  * level's places into it.
  *
- *   { use, seed?, look?, scale?, basement?, in?, fight?, parked?, cage? }   the building (a use with a hall of its own, its `annex`: a hangar's, a
+ *   { use, seed?, look?, scale?, basement?, in?, fight?, layouts?, parked?, cage?, line? }   the building (a use with a hall of its own, its `annex`: a hangar's, a
  *                                      sea pen's), its program's basement (`{ hall, lift? }`: the undercroft under its
  *                                      hall and the opening through its floor, a sea pen's basin), and the vehicles parked
  *                                      in its hall (vehicle-registry/parked.js: `true`, a truck and a carrier, or a list),
@@ -21,7 +21,10 @@
  * to mass, not walked across in the open. `cage: true` stands each parked vehicle behind a locked cage, the cage layout's
  * own mesh (era/room-layouts.js `cage`: its panels and its roof, no gate: shut), a stride off the machine and stood to its
  * height, a test console before it on the side toward the hall's middle, its screens lit with their readouts
- * (compose-dress.js `test-console`): the machine seen and read, never reached.
+ * (compose-dress.js `test-console`): the machine seen and read, never reached. `line: true` stands them in a line down
+ * the hall's middle instead, along its length, each in its station, noses one way (an assembly line), the line's console
+ * at its far end (its +y or +x end) facing back down it. `layouts` are the program's room layouts (era/room-layouts.js):
+ * `{ line: { layout: 'rows', aisle } }` the benches in rows from each wall to the line.
  * `buildingOf(P)` carries them onto the plan.
  *
  *   buildingOf(P)     → { recipe, world([x, y]) → [x, y], floor, heading(rad) → rad, hall: { min, max }, opening? }
@@ -32,13 +35,16 @@ import { buildingStage } from './levels.js';
 import { assembleStageScene, planStage } from '../era/stage.js';
 import { PROGRAMS, withProgram } from '../era/programs.js';
 import { footprintOf, PIECES } from '../era/compose-dress.js';
-import { readBuildingParked, parkIn, parkedSize } from '../vehicle-registry/parked.js';
+import { readBuildingParked, parkIn, parkedSize, parkable } from '../vehicle-registry/parked.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const HALLS = new Map();
 // a cage round a parked vehicle: the gap between the machine and its mesh, the mesh's least height and its headroom over
 // the machine; the console stood before it a hair off the mesh
 export const CAGE = Object.freeze({ gap: 1.2, least: 2.4, head: 0.6, off: 0.08 });
+// a line of machines down a hall: the room kept at each end, at its far end the console's and a body's at it, and the
+// line's floor down its middle
+export const LINE = Object.freeze({ end: 8, console: 6, aisle: 9 });
 
 // the cage's mesh round a box (x0..x1, y0..y1) on the floor, `k` its panels scaled to stand the machine's height: each
 // side tiled edge to edge (era/room-layouts.js cage's own tiling), its roof tiles over the whole at the panels' head
@@ -61,14 +67,20 @@ export function buildingOf(P) {
     if (!role && !whole) throw new Error(`infiltration.ground.building.use: '${B.use}' has no hall of its own to play in (a use with an annex: ${Object.keys(PROGRAMS).filter((u) => PROGRAMS[u].annex).join(', ')})`);
     const m0 = buildingStage({ use: B.use, seed: B.seed ?? 1, ...(B.look ? { look: B.look } : {}), ...(B.scale ? { scale: B.scale } : {}) });
     // (at night its windows dark and no day let in: a bay's night, era/bay.js)
-    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}), ...(B.fight ? { fight: B.fight } : {}) }, ...(P.night ? { time: 'night' } : {}) };
+    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}), ...(B.fight ? { fight: B.fight } : {}), ...(B.layouts ? { layouts: B.layouts } : {}) }, ...(P.night ? { time: 'night' } : {}) };
     const dry = assembleStageScene(recipe), hall = dry.rooms.find((r) => r.id.replace(/@\d+$/, '') === (whole ? 'lobby' : role));
     if (!hall) throw new Error(`infiltration.ground.building: the ${B.use} laid no ${whole ? 'lobby' : role}`);
     const lift = (dry.anchors ?? []).find((a) => a.kind === 'lift' && String(a.id).endsWith(`-${role}`));
     // (its vehicles parked: on the wider of the hall's two ends past the opening, a stride off the walls, in the half away
     // from its doorway into the building; parkIn lays them noses across, as many as fit)
     let parked = [];
-    if (B.parked !== undefined) {
+    if (B.parked !== undefined && B.line) {
+      // (a LINE: down the hall's middle along its length, the stations evenly spaced between a margin at each end and the
+      // console's room at the far end, noses across it, all one way)
+      const W = readBuildingParked(B.parked, 'infiltration.ground.building.parked'), h = hall.box, alongY = h.max[1] - h.min[1] >= h.max[0] - h.min[0];
+      const lo = (alongY ? h.min[1] : h.min[0]) + LINE.end, hi = (alongY ? h.max[1] : h.max[0]) - LINE.end - LINE.console, mid = alongY ? (h.min[0] + h.max[0]) / 2 : (h.min[1] + h.max[1]) / 2, n = W.vehicles.length, step = (hi - lo) / n;
+      parked = W.vehicles.map((v, k) => { const s = lo + step * (k + 0.5); return { vehicle: parkable(v).vehicle, at: alongY ? [r3(mid), r3(s), h.min[2]] : [r3(s), r3(mid), h.min[2]], heading: alongY ? 0 : r3(Math.PI / 2), seed: (B.seed ?? 1) + k }; });
+    } else if (B.parked !== undefined) {
       const W = readBuildingParked(B.parked, 'infiltration.ground.building.parked'), mid = (hall.box.min[0] + hall.box.max[0]) / 2;
       const door = (dry.anchors ?? []).find((a) => a.kind === 'doorway' && String(a.id).includes(`-${role}@`) && Math.abs(a.at[2] - hall.box.min[2]) < 1.5);
       const [x0, x1] = !door ? [hall.box.min[0], hall.box.max[0]] : door.at[0] < mid ? [mid, hall.box.max[0]] : [hall.box.min[0], mid];
@@ -87,6 +99,16 @@ export function buildingOf(P) {
       const laid = planStage(withProgram(recipe)).props ?? [];
       const over = (it) => { if (it.wall) return false; const f = footprintOf(it); return boxes.some((b) => f.min[0] < b.max[0] && f.max[0] > b.min[0] && f.min[1] < b.max[1] && f.max[1] > b.min[1]); };
       if (laid.some(over) || B.cage) props = laid.filter((it) => !over(it));
+      // (a line's console at its far end, its back to the end wall's side, facing back down the line)
+      if (B.line) {
+        const h = hall.box, alongY = h.max[1] - h.min[1] >= h.max[0] - h.min[0], end = (alongY ? h.max[1] : h.max[0]) - LINE.end - LINE.console / 2, mid = alongY ? (h.min[0] + h.max[0]) / 2 : (h.min[1] + h.max[1]) / 2;
+        boxes.push(alongY ? { min: [mid - 3, end - 3], max: [mid + 3, end + 3] } : { min: [end - 3, mid - 3], max: [end + 3, mid + 3] });
+        // (and the line's own floor, its stations and the aisle down it, kept clear its whole length: LINE.aisle wide)
+        const a0 = (alongY ? h.min[1] : h.min[0]) + LINE.end - 2, a1 = end, half = LINE.aisle / 2;
+        boxes.push(alongY ? { min: [mid - half, a0], max: [mid + half, a1] } : { min: [a0, mid - half], max: [a1, mid + half] });
+        props = laid.filter((it) => !over(it));
+        props.push({ id: `${hall.id}/line/console`, kind: 'test-console', room: hall.id, at: alongY ? [r3(mid), r3(end)] : [r3(end), r3(mid)], facing: alongY ? '-y' : '-x' });
+      }
       if (B.cage) cages.forEach((q, n) => {
         const R = [q.at[0] - q.hx - CAGE.gap, q.at[1] - q.hy - CAGE.gap, q.at[0] + q.hx + CAGE.gap, q.at[1] + q.hy + CAGE.gap], k = Math.max(1, (q.H + CAGE.head) / CAGE.least);
         props.push(...cageOf(hall.id, R, k, `${n + 1}`));

@@ -2203,6 +2203,379 @@
           ]
         }
       ]
+    },
+    "prototype-bay-2": {
+      "name": "Prototype bay 2",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "Prototype bay 2"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          0,
+          -37
+        ],
+        "heading": 90,
+        "guards": [
+          {
+            "wears": "rifleman",
+            "id": "line-patrol",
+            "kind": "patrol",
+            "at": [
+              -3.5,
+              -30
+            ],
+            "to": [
+              -3.5,
+              24
+            ]
+          },
+          {
+            "wears": "sentry",
+            "id": "station-post",
+            "kind": "post",
+            "at": [
+              3.5,
+              -6
+            ],
+            "facing": [
+              3.5,
+              2
+            ],
+            "cone": 0.55,
+            "range": 14
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-walk",
+            "kind": "patrol",
+            "at": [
+              -21.6,
+              -30
+            ],
+            "to": [
+              -21.6,
+              26
+            ]
+          },
+          {
+            "wears": "rifleman",
+            "id": "east-walk",
+            "kind": "patrol",
+            "at": [
+              22.5,
+              26
+            ],
+            "to": [
+              22.5,
+              -30
+            ]
+          },
+          {
+            "wears": "breacher",
+            "id": "cross-patrol",
+            "kind": "patrol",
+            "at": [
+              -22,
+              9.3
+            ],
+            "to": [
+              22,
+              9.3
+            ],
+            "speed": 1.1
+          },
+          {
+            "wears": "sentry",
+            "id": "console-sentry",
+            "kind": "post",
+            "at": [
+              4,
+              25
+            ],
+            "facing": [
+              -3,
+              25
+            ],
+            "cone": 0.55,
+            "range": 12
+          },
+          {
+            "wears": "sentry",
+            "id": "door-post",
+            "kind": "post",
+            "at": [
+              -8,
+              36
+            ],
+            "facing": [
+              3,
+              36
+            ],
+            "cone": 0.6,
+            "range": 13
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            -22.5,
+            36
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:bay2:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "act": "scene-end:terminal-2",
+            "text": "The line's diagnostics",
+            "where": "Prototype bay 2, the end of the line"
+          },
+          {
+            "act": "scene-end:far-door",
+            "text": "The service passage",
+            "where": "Through the far doors"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "assembly-bay",
+            "seed": 1,
+            "scale": 2,
+            "look": {
+              "construction": "utility",
+              "palette": "science"
+            },
+            "layouts": {
+              "line": {
+                "layout": "islands",
+                "piece": "bench",
+                "end": "instrument-rack",
+                "per": 2,
+                "lane": 3.2,
+                "margin": 2.6
+              }
+            },
+            "parked": [
+              "field walker",
+              "field walker",
+              "field walker",
+              "field walker"
+            ],
+            "line": true
+          }
+        },
+        "marks": {
+          "line-foot": [
+            0,
+            -34,
+            1
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "bay2",
+            "on": {
+              "event": "scene-end:bay2-arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "b2-1",
+                "who": "chandler",
+                "text": "[Chandler: Prototype bay two. The second terminal's the line's diagnostics, at the far end.]"
+              },
+              {
+                "id": "b2-2",
+                "who": "coral",
+                "text": "[Coral: A line of them. Four. These ones carry guns.]"
+              },
+              {
+                "id": "b2-3",
+                "who": "chandler",
+                "text": "[Chandler: Keep to the benches. The aisle down the line is the one place they can see the whole of.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "bay2-arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 4
+            }
+          ]
+        },
+        {
+          "id": "terminal-2",
+          "when": {
+            "use": {
+              "at": [
+                116,
+                67
+              ],
+              "r": 2,
+              "prompt": "Insert the card"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "parked-3",
+                  "hero"
+                ]
+              },
+              "for": 2
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Weapons calibration. Firing tables, a fire-control fault log. These are going to war.]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Card's in. Clearance three. Still nothing else.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "id": "far-door",
+          "when": {
+            "use": {
+              "at": [
+                119,
+                77.5
+              ],
+              "r": 2.5,
+              "prompt": "Use the reader"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Clearance three opens it. A service passage, going back under the yard.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
     }
   }
 }

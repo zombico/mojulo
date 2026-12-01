@@ -36,6 +36,10 @@ export const STOCK = Object.freeze({
   // test bay: the instruments that read the machine on its floor and the consoles that run it along its walls, the
   // benches and chests that build it, its parts crated; carts and barriers on the floor round the machine
   'test-bay': [['container', [2, 3], 'wall'], ['instrument-rack', [4, 6], 'wall'], ['radio-console', [2, 3], 'wall'], ['bench', [3, 4], 'wall'], ['tool-chest', [3, 4], 'wall'], ['crate', [6, 9], 'wall'], ['rack', [2, 3], 'wall'], ['cart', [3, 5], 'centre'], ['barrier', [4, 6], 'centre']],
+  // assembly line: the tools, the parts racked and crated, the instruments along its walls (its floor the line's and its
+  // benches' rows: a program's layouts)
+  line: [['tool-chest', [4, 6], 'wall'], ['rack', [3, 5], 'wall'], ['instrument-rack', [3, 5], 'wall'], ['crate', [4, 6], 'wall'], ['drum', [2, 4], 'wall']],
+  'line-control': [['instrument-rack', [2, 3], 'wall'], ['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   'test-control': [['instrument-rack', [2, 3], 'wall'], ['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   // barracks
   bunks: [['bunk', [2, 4], 'wall'], ['footlocker', [2, 4], 'wall'], ['locker', [2, 4], 'wall']],
