@@ -74,15 +74,21 @@ import { keyClock } from '../../../worlds/controllable/keying.js';
 // and mark its uses `{__p:i}`; the page rehydrates the markers before any consumer runs. A figures
 // map with no duplicated buffers pools nothing and the emission stays byte-identical to the
 // unpooled form (the char-net contract).
-function poolFigureBuffers(figures) {
-  const counts = new Map();
-  const scan = (v) => {
-    if (typeof v === 'string') { if (v.length >= 256) counts.set(v, (counts.get(v) || 0) + 1); return; }
-    if (v && typeof v === 'object') for (const k in v) scan(v[k]);
+// A SKIN's figure (gameworld/hero-wardrobe.js, `<figure>~<skin>`: an export's page carries every skin, each fetched only
+// when worn) pools only what the hero's own figures share with it (the body, the clips): a buffer only skins use (a
+// skin's clothes, in its drawn and its sheathed figure) stays in the skin's own figure, so the pool every page fetches
+// never carries a skin no one wears. A bank with no skins pools as before
+export function poolFigureBuffers(figures) {
+  const counts = new Map(), own = new Set();
+  const scan = (v, worn) => {
+    if (typeof v === 'string') { if (v.length >= 256) { counts.set(v, (counts.get(v) || 0) + 1); if (!worn) own.add(v); } return; }
+    if (v && typeof v === 'object') for (const k in v) scan(v[k], worn);
   };
-  scan(figures);
+  const skins = figures && typeof figures === 'object' && Object.keys(figures).some((n) => n.includes('~'));
+  if (skins) for (const n in figures) scan(figures[n], n.includes('~'));
+  else scan(figures, false);
   const idx = new Map();
-  for (const [s, n] of counts) if (n >= 2) idx.set(s, idx.size);
+  for (const [s, n] of counts) if (n >= 2 && (!skins || own.has(s))) idx.set(s, idx.size);
   if (!idx.size) return { fig: figures, pool: [] };
   const rewrite = (v) => {
     if (typeof v === 'string') { const i = idx.get(v); return i === undefined ? v : { __p: i }; }
