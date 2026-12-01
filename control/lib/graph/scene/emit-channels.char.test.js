@@ -155,6 +155,10 @@ import { emitThreeWorld } from './scene-three.js';
 // Then (2026-11-15, merged with the release candidate's stylish action rails): the candidate's style meter, loadout and
 // switch cancel and this theme's runtime lines (the stagger, the clash opt-out, Esc's menu post) each change what a page
 // embeds; neither side's snapshot holds the sum, so every fixture is re-pinned on the merged runtime.
+// (2026-12-01: every fixture re-pinned for the capture bridge's waypoint walker, scene-three.js: a body that moves in the
+// camera's or the world's frame is steered in that frame, its forward and side the target's direction there, where the
+// tank steering it had walked a camera-moved hero off at an angle. Checked: with scene-three.js as it was, every hash
+// is back to its pin.)
 //
 // Re-pinned 2026-10-07 (playscape: movers run rails and ride drives): the controllable runtime the page embeds gained
 // the mover's `path` / `drive: 'ride'` branch and the carry pass's `_ridden` mark. The diff on the `controllable` fixture

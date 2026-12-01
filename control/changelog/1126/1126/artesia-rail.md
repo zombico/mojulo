@@ -341,6 +341,25 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Their lines:** each says one thing before the region's dragon is freed and another once its shard is held.
   - **Every town's priest** is the Amber's keeper, Brother Amberin or Sister Amberine as the game's dice roll them
     (`recurring` takes `he` + `she`, as a named person does).
+- **Level 1 built and walked alone** (the fixes making Lagoona's first region its own game):
+  - **A level's run takes no linked level** (`gameworld/chapters.js` `chapterSteps`): a chain's level names the next
+    by its ref (a way out, a gate), so one level's run had taken the whole chain and every town's folk (113 of 123
+    steps for the coast road). Another level is never a need.
+  - **A skin's hero steps made as the hero they copy** (`design-game.js` `HERO_STEP`, `made.js` `MADE_KEY`): the
+    wardrobe's steps had fallen through to the gear door.
+  - **Rhayu made:** in the anime head's words (a stout build, short hair). `tune: 'stout'` and `crew` were refused
+    there, so he was never made.
+  - **The walk steers a camera-moved body in the camera's frame** (`scene/scene-three.js`, the capture bridge's
+    waypoint walker): a body that moves in the camera's or the world's frame (`rule.move`) takes the target's direction
+    there as its forward and side, read each tick. The tank steering the walker had (turn to it, then go) walked a
+    camera-moved hero off at an angle wherever the camera did not face its way, so only levels laid along the camera
+    were proved. Every page's capture bridge carries it, so the emission pins moved (re-pinned, dated).
+  - **A zone page's way on first** (`gameworld/levels.js` `stageWays`): its gates that lead on along the region's
+    route come first, the nearest first, then the ways back, so the walk that proves it (its first way out) takes the
+    way on and never the gate it was entered by.
+  - **An exported skin downloads only when worn** (`scene/channels/controllable/index.js` `poolFigureBuffers`): with
+    skins in the bank, a buffer is pooled only where the hero's own figures use it; a skin's clothes stay in its own
+    files, never in the pool every page fetches.
 - **The hero's wardrobe: cosmetic skins** (`gameworld/hero-wardrobe.js`; `characters.hero.wardrobe`):
   - **The word:** `{ <id>: { name, unlock?, looks } }`. A skin's looks are an outfit build, colours, hair and a headgear
     word over the hero's own, never the body. So its rig is the hero's, and every clip the hero plays (the library's,
