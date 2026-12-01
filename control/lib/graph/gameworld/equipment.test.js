@@ -2,11 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { readEquipment, resolveEquipment, equipmentOrders, equippedHero, composeHero, HOLD_STAND, readGameworld, gameworldBibleHtml, characterReady, MEADOWMARK, MEADOWMARK_HERO, CLASS_SLOTS } from './index.js';
 import { validateHeroSpec } from '../../mcp/tools/layered.js';
 import { EQUIPMENT_ITEMS } from '../equipment/expand.js';
+import { EBON_CHARACTERS, EBON_HERO } from './ebon-levels.js';
 
 const bad = (e, re) => expect(() => readEquipment(e)).toThrow(re);
 // the hero's staff alone (the example without its filled table), and the example as it stands
 const G = readGameworld({ ...MEADOWMARK_HERO, equipment: undefined });
 const FULL = readGameworld(MEADOWMARK_HERO);
+const WORLD_OF = (characters) => ({ id: 'w', seed: 8, levels: { a: { walk: { nodes: { t: { trail: true } } } } }, characters });
 const withEquipment = (equipment) => readGameworld({ ...MEADOWMARK_HERO, equipment });
 
 describe('equipment', () => {
@@ -99,6 +101,21 @@ describe('equipment', () => {
     expect(composeHero(FULL).spec).not.toHaveProperty('gear');
     expect(equippedHero(FULL, { stage: 'early' }).spec.gear.right.dials.ornament).toBe(1);
     expect(equippedHero(readGameworld(MEADOWMARK))).toBeNull();
+  });
+
+  it('the hero equipped wears what its page wears: the armour and the headgear over the base, the base bare (Ebon Spirits\' Warrior)', () => {
+    const W = readGameworld({ ...WORLD_OF(EBON_CHARACTERS) }), Q = equippedHero(W), wear = EBON_HERO.adornment.wear;
+    expect(Q.spec.adorn).toEqual({ type: 'armor', ...wear.armor });
+    expect(Q.spec.headgear).toBe(wear.headgear);
+    expect(Q.carried.map((c) => c.slot).sort()).toEqual(['left', 'right']);
+    expect(validateHeroSpec(Q.spec)).toEqual([]);
+    expect(composeHero(W).spec).not.toHaveProperty('adorn');
+    expect(composeHero(W).spec).not.toHaveProperty('headgear');
+    // (its page refuses what the door refuses)
+    const page = (wear) => ({ ...WORLD_OF({ ...EBON_CHARACTERS, hero: { ...EBON_HERO, adornment: { ...EBON_HERO.adornment, wear } } }) });
+    expect(() => readGameworld(page({ armor: { style: 'chainmail-bikini' } }))).toThrow(/wear.armor: adorn.style/);
+    expect(() => readGameworld(page({ headgear: 'tophat' }))).toThrow(/wear.headgear is a headgear word/);
+    expect(() => readGameworld(page({ cloak: true }))).toThrow(/wear.cloak is not worn/);
   });
 
   it('pure: the same world, the same table', () => {

@@ -268,3 +268,19 @@
   reaction it adds once; a page whose rows name no field carries none of it. And the wave gauntlet's count of waves is
   carried as `waves` (`of` is a word of the bus's own and was never on the event), and a gauntlet of a single wave says
   no "Arena 1 of 1 · Wave 1 of 1": a duel's read is its boss bar.
+- The Warrior: Ebon Spirits has a hero of its own, and the rail's pitch lays him where the pitch writes none
+  (`EBON_HERO` and `EBON_CHARACTERS` in `gameworld/ebon-levels.js`). A grown man on the realistic body under a dark
+  gambeson, dark steel knight's plate over it with its gorget and brass trim, a great helm shut over his face, a straight
+  sword in his right hand and a heater shield on his left arm; no powers, a heavy composed walk. His face is never seen,
+  so no one's face is carried as the player's. The game calls him Warrior: his name over his health in the HUD and on his
+  mints' titles.
+- The great helm (`greatHelm`, headgear/cards.js) on the realistic head (headgear/realistic.js, a `helm`): a dome fitted
+  over the head and its hair with no brim, its band low at the nape and in brass, set flush on a plate wrapped all the way
+  round from the brow to under the chin, held flat across the face, the ears inside it; a dark slit across the eyes and a
+  brass bar down from it to the chin. Its tiered-body side is a faceless kit with the same cross. A hat may now be built
+  with no brim.
+- A gameworld hero may wear armour and headgear: its adornment page's `wear: { armor?, headgear? }` (an armour build
+  without its type, and a headgear word, each judged as the hero door judges it) is worn by the equipped hero, the one
+  that plays, over its bare base. And a hero may be `called` something (`characters.hero.called`): what the game's
+  screens call it, as a co-star's `name` is; the mana-ui HUD says it over the hero's health (`hudToMana`'s `heroName`,
+  nothing where none is said) and its mints are titled with it.

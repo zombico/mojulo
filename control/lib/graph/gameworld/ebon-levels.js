@@ -32,6 +32,9 @@
  *   ebonLevelPlan(id, { mood? }) → { level, fights, grade, mood }: the level (`building`, `goal.tasks`, a shrine a rest
  *                     task), its fights by room, the screen's grade
  *   ebonPlanOfWords(text) → the id of the first plan whose words the text says, else null
+ *   EBON_HERO         the knight the player is: the Warrior, on the realistic body in plate, a great helm shut over the
+ *                     face (no one's face: the player's), a sword and a shield, no powers; EBON_CHARACTERS the book's
+ *                     characters with it (the western tradition)
  *   praetorLook(id)   → { spec, door }: a Praetor's figure words baked in its arena's light, and its finish's door words
  *
  * Pure: words in, a recipe out.
@@ -49,6 +52,33 @@ export const EBON_CAST = f({
   // (and the Ebon Praetors (praetors.js), each its own entry: a level's boss is the one whose arena it is)
   ...Object.fromEntries(PRAETOR_IDS.map((id) => [id, f(praetorEntry(id))])),
 });
+// THE WARRIOR: the player's knight, no one in particular. A grown man on the realistic body under a gambeson the colour of
+// old leather, dark steel plate over it (a knight's suit drawn close: its gorget worn, its trim brass) and a great helm
+// shut over his face, one dark slit at the eyes and a brass bar down from it, so his face is never carried; a straight
+// sword in his right hand and a heater shield on his left arm (the knight's kit, combos.js EBON_ARSENAL: the guard is
+// the shield's). He has no powers: he does what his body does. His walk is heavy and composed
+const PLATE = f({ Top: '#3b3128', Bottom: '#2a2520', Panel: '#3b3128', Shoes: '#1e1915', Plate: '#6f7479', Iron: '#2f3236', Trim: '#a8843f', Rivet: '#b89a5a', Leather: '#2a211b', Edge: '#8a8f94',
+  Helmet: '#6f7479', HelmetTrim: '#a8843f', HelmetVisor: '#050506' });
+export const EBON_HERO = f({
+  called: 'Warrior',
+  looks: f({
+    body: f({ cast: 'male', form: 'realistic', physique: 'athletic' }),
+    hair: f({ hair: f({ style: 'crop' }) }),
+    colour: f({ palette: PLATE }),
+    underlayer: f({ type: 'outfit', style: 'warden', dials: f({ ornament: 0 }) }),
+  }),
+  motion: f({ vibe: f(['heavy', 'composed']) }),
+  actions: f({ none: true }),
+  adornment: f({
+    items: f([
+      f({ id: 'sword', slot: 'right', build: f({ item: 'sword', style: 'historical' }), serves: f(['strike']) }),
+      f({ id: 'shield', slot: 'left', build: f({ item: 'shield', style: 'historical' }), serves: f(['strike']) }),
+    ]),
+    wear: f({ armor: f({ style: 'knight', wear: f(['gorget']), dials: f({ stylize: 0.4, mass: 0.95, ornament: 1 }) }), headgear: 'greatHelm' }),
+  }),
+});
+export const EBON_CHARACTERS = f({ direction: f({ tradition: 'western' }), hero: EBON_HERO });
+
 /** the Praetor whose duel a plan holds (its row's `arena`), or null: its boss then the cast's */
 export const praetorOfLevel = (id) => PRAETOR_IDS.find((p) => PRAETORS[p].arena === id) ?? null;
 

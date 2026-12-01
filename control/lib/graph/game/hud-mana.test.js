@@ -119,6 +119,15 @@ describe('the host carries a level\'s rows', () => {
     expect(course).not.toContain('#__radar');
   });
   it('none ⇒ not a byte', () => { expect(manaHudScript(null, { rows: ROWS })).toBe(''); });
+  it('says the hero\'s name over its health where the game calls it something, and nothing where it does not', () => {
+    const named = hudToMana(ROWS, { heroName: 'Warrior' }), plain = hudToMana(ROWS);
+    const region = (L) => L.spec.hud.children.find((r) => r.props.at === 'bottom-left' && find(r, 'bar')?.props.variant === 'hp');
+    expect(find(region(named), 'text').props.value).toBe('Warrior');
+    expect(JSON.stringify(region(plain))).not.toContain('Warrior');
+    expect(levelHud('console', { heroName: 'Warrior' }).heroName).toBe('Warrior');
+    expect(levelHud('console')).not.toHaveProperty('heroName');
+    expect(manaHudScript(levelHud('console', { heroName: 'Warrior' }), { game: true, rows: ROWS })).toContain('"value":"Warrior"');
+  });
   it('keeps the fields its rows say of an event ({event.damage}): the bus logs a type alone, so each is set as a var', () => {
     const js = manaHudScript(levelHud('console'), { game: true, rows: ROWS });
     expect(js).toContain('"on":"hit","f":"damage","v":"__mh:hit:damage"');

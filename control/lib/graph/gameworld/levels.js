@@ -1121,6 +1121,8 @@ function withBookUi(G, play) {
   return { ...play, ui: { seed: h % 2147483647 } };
 }
 
+// (what the game calls its hero, its HUD's label over the health: characters.hero.called)
+const heroCalled = (G) => (G.characters?.hero?.called ? { heroName: G.characters.hero.called } : {});
 // THE HUD'S LOOK on a level: the world's `hud`, else its rail's own look (Ebon Spirits' bare HUD:
 // playscape/ui/interface-look.js POLE_LOOKS), laid as its events' look (scene/channels/events.js); a bare one drops the
 // play's level badge (the level stays the status page's and its level-up banner's). Neither: as it was.
@@ -1598,7 +1600,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     // (a frame's level: its pilot's armour and generator are the frame's own HUD's, scene/channels/controllable/frame-hud.js;
     // the mana HUD keeps the pilot, so the page's own default panels stay down, but draws no health strip of its own)
     const frameHero = pilotPart.entities?.[0]?.rule?.type === 'frame';
-    manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, ...(G.ui?.radar ? { radar: G.ui.radar } : {}), ...(manifest.styleMeter ? { style: true, vitals: vitalsOf(G) } : {}), ...((manifest.game?.mechanics ?? []).some((m) => m?.kind === 'shift') ? { count: true } : {}) }), ...(U.map !== undefined ? { map: U.map } : {}), ...(U.inventory !== undefined ? { inventory: U.inventory } : {}), ...(U.phone !== undefined ? { phone: U.phone } : {}), ...(frameHero ? { heroBar: false } : {}) } };
+    manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, ...heroCalled(G), ...(G.ui?.radar ? { radar: G.ui.radar } : {}), ...(manifest.styleMeter ? { style: true, vitals: vitalsOf(G) } : {}), ...((manifest.game?.mechanics ?? []).some((m) => m?.kind === 'shift') ? { count: true } : {}) }), ...(U.map !== undefined ? { map: U.map } : {}), ...(U.inventory !== undefined ? { inventory: U.inventory } : {}), ...(U.phone !== undefined ? { phone: U.phone } : {}), ...(frameHero ? { heroBar: false } : {}) } };
   }
   // the concerns' laws over what was laid (lay-concerns.js): advisory, for the run's readout
   // a roadway's laws are its own (its census: roads/track.js trackLaws); a trail's, its concerns'
@@ -2915,6 +2917,6 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   if (manifest.styleMeter && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, style: true, vitals: vitalsOf(G), ways: waysOf(manifest.level?.mechanics) }) };
   // (the world's interface on a building's page too, as a walk's (stageLevelOrder): its HUD on mana-ui, and with it the
   // talk box its scenes are said in)
-  if ((G.ui !== undefined || railLook(G)) && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null }), ...(G.ui?.map !== undefined ? { map: G.ui.map } : {}), ...(G.ui?.inventory !== undefined ? { inventory: G.ui.inventory } : {}), ...(G.ui?.phone !== undefined ? { phone: G.ui.phone } : {}) } };
+  if ((G.ui !== undefined || railLook(G)) && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, ...heroCalled(G) }), ...(G.ui?.map !== undefined ? { map: G.ui.map } : {}), ...(G.ui?.inventory !== undefined ? { inventory: G.ui.inventory } : {}), ...(G.ui?.phone !== undefined ? { phone: G.ui.phone } : {}) } };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends };
 }

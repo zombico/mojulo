@@ -2,6 +2,7 @@
 // to the roster (a pole, a quick goal and a pixelizer game each belong to a row), and what a row says of itself (its
 // sizes, how it is seen) is what the tables say, so the producer's shape cannot drift from what is built.
 import { describe, it, expect } from 'vitest';
+import { EBON_CHARACTERS } from './ebon-levels.js';
 import {
   RAILS, RAIL_IDS, SIZES, SIZE_IDS, NOT_YET, GENERIC_GOALS, SEEN_WORDS,
   railOf, railOfPole, railOfGenre, railsOfGoal, seenOf, railWords, railLacks, railShape, OWN, sizeCall,
@@ -435,6 +436,17 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     // what the creator wrote wins, and the same pitch lays the same starter
     expect(pitchStart({ ...base, feel: 'ebon-spirits', intent: { from: S.starts, why: 'theirs' }, rail: { from: composed, locked: true } }).world).toMatchObject({ feel: 'ebon-spirits', intent: { why: 'theirs' } });
     expect(JSON.stringify(pitchStart({ ...base, rail: { from: composed, locked: true }, intake: 'none' }))).toBe(JSON.stringify(P));
+  });
+
+  it('a rail with a hero of its own lays it where the pitch wrote none: Ebon Spirits\' Warrior, called so on its screens', () => {
+    const P = pitchStart({ id: 'knight-game', name: 'Knight Game', rail: { from: 'ebon-spirits', locked: true }, intake: 'none' });
+    expect(P.world.characters).toEqual(JSON.parse(JSON.stringify(EBON_CHARACTERS)));
+    const G = readGameworld(P.world);
+    expect(G.characters.hero.called).toBe('Warrior');
+    expect(G.characters.hero.adornment.wear.headgear).toBe('greatHelm');
+    // (the pitch's own characters win)
+    const own = { direction: { tradition: 'anime' } };
+    expect(pitchStart({ id: 'knight-game', name: 'Knight Game', rail: { from: 'ebon-spirits', locked: true }, intake: 'none', characters: own }).world.characters).toEqual(own);
   });
 
   it('a rail with its own starter lays it: the party RPG\'s round, its town, its wilds, its castle and its core, its steps in its chain', () => {

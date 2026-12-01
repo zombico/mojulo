@@ -215,7 +215,7 @@ export function heroOrders(G, { title, composed } = {}) {
   if (!C) return null;
   // (the world's skin rides the mint only on a realistic hero, the one whose skin is painted; its own shade kept)
   const spec = C.skin && C.spec.form === 'realistic' && C.spec.skin?.shade === undefined ? { ...C.spec, skin: { ...(C.spec.skin || {}), ...C.skin } } : C.spec;
-  const mint = { tool: 'mint_solid', args: { kind: 'layered', via: 'hero', title: title ?? `${G.name} hero`, spec, ...(C.toon ? { toon: { light: true } } : {}) } };
+  const mint = { tool: 'mint_solid', args: { kind: 'layered', via: 'hero', title: title ?? (G.characters?.hero?.called ? `${G.name ?? G.id} · ${G.characters.hero.called}` : `${G.name} hero`), spec, ...(C.toon ? { toon: { light: true } } : {}) } };
   const patches = Object.entries(C.elements).map(([key, E]) => ({
     tool: 'update_sketch', part: E.part,
     args: { ref: '<ref of the mint>', patch: Object.entries(E.spec).flatMap(([field, value]) => (field === 'palette'

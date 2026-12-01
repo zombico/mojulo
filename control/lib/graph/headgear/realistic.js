@@ -67,6 +67,15 @@ export const HEADWEAR = Object.freeze({
   aviators: Object.freeze({ kind: 'shield', front: -0.3, back: -0.05, ease: 0.009, arc: 1.12, span: Object.freeze({ lo: -0.036, hi: 0.016 }), thick: 0.0018,
     lenses: Object.freeze({ at: 0.33, half: 0.29, up: 0.013, down: 0.03, mid: -0.004, rim: 0.0016 }),
     strap: Object.freeze({ h: 0.0032, thick: 0.0016, gap: 0.0008 }), group: 'HelmetVisor', trimGroup: 'HelmetTrim' }),
+  // THE GREAT HELM: the head shut in steel, the face never seen (a knight's, a duelist's who is no one): a dome fitted
+  // over the head and its hair from a band line low at the nape, a brass band round its foot; under it a plate wrapped
+  // all the way round from over the brow to under the chin, held flat across the face; across it one dark slit at the
+  // eyes and a brass bar down from it to the chin (the helm's cross). The ears are inside it
+  greatHelm: Object.freeze({ kind: 'helm', front: 0.08, back: -0.55, ease: 0.012, rise: 0.008, box: 0.6, thick: 0.004, trim: 0.012,
+    plate: Object.freeze({ ease: 0.012, arc: Math.PI, drop: 0.018, lap: 0.02 }),
+    slit: Object.freeze({ lo: -0.012, hi: 0.006, arc: 0.62, proud: 0.0015, thick: 0.0015 }),
+    bar: Object.freeze({ half: 0.07, lo: 0.012, proud: 0.0012, thick: 0.002 }),
+    group: 'Helmet', trimGroup: 'HelmetTrim', visorGroup: 'HelmetVisor' }),
   // the bandana: the circlet's band in cloth, wide over the brow, no gem; a knot at the back and two tails hanging from it
   bandana: Object.freeze({ kind: 'circlet', front: 0.5, back: 0.12, gap: 0.0004, h: 0.034, peak: 1, thick: 0.0016, gem: 0,
     tails: Object.freeze({ len: 0.2, w: 0.028, thick: 0.0016, spread: 0.22, back: 0.3, knot: 0.012 }), group: 'Helmet' }),
@@ -79,15 +88,15 @@ const HAIR = /^hair(?!Brows|Lashes|Beard)/;
 
 /** THE HEAD AS WORN, in the hero's frame: the skin, the parts pinned to it (the hair, its cards), a hood worn up; the
  * points split into the skull's, the hair's and the hood's (the ears and the face's hair left out) */
-function headCloudOf(parts) {
-  const seeds = new Set(Object.keys(parts).filter((n) => /^(cranium|jaw|headSkin)$/.test(n)));
+function headCloudOf(parts, { ears = false } = {}) {
+  const seeds = new Set(Object.keys(parts).filter((n) => /^(cranium|jaw|headSkin)$/.test(n) || (ears && /^ear[RL]$/.test(n))));
   for (let grew = true; grew;) { grew = false; for (const [n, p] of Object.entries(parts)) if (!seeds.has(n) && p.pin?.parent && seeds.has(p.pin.parent)) { seeds.add(n); grew = true; } }
   for (const n of Object.keys(parts)) if (/_hood$/.test(n) && parts[n].stations) seeds.add(n);
   if (!seeds.size) return null;
   const mesh = compileLayered({ schema: 'layered-v1', dials: {}, parts: Object.fromEntries([...seeds].map((n) => [n, parts[n]])) }, {}, { details: true, creases: false });
-  const out = { skull: [], hair: [], hood: [] };
+  const out = { skull: [], hair: [], hood: [], ...(ears ? { ears: [] } : {}) };
   mesh.vertices.forEach((p, i) => { const n = mesh.provenance[i].part;
-    if (/^(cranium|jaw|headSkin)$/.test(n)) out.skull.push(p); else if (HAIR.test(n)) out.hair.push(p); else if (/_hood$/.test(n)) out.hood.push(p); });
+    if (/^(cranium|jaw|headSkin)$/.test(n)) out.skull.push(p); else if (HAIR.test(n)) out.hair.push(p); else if (/_hood$/.test(n)) out.hood.push(p); else if (ears && /^ear[RL]$/.test(n)) out.ears.push(p); });
   return out.skull.length ? out : null;
 }
 
@@ -211,6 +220,8 @@ function hat(M, cloud, c, zOf, W, k) {
   if (!sup[0]) return null;
   for (let j = 1; j < ROWS; j++) if (!sup[j]) sup[j] = sup[j - 1].map((x) => x * 0.4);
   const R = sup.map((r) => r.map((x) => x + ease));
+  // (a crown set on a plate under it, the helm's: never in under the plate's outside where they overlap, so it sits flush)
+  if (W.under) R.forEach((r, j) => r.forEach((x, q) => { const b = q * 2 * Math.PI / N_BEAR; r[q] = Math.max(x, W.under(zRow(j)(b), b)); }));
   const base = R[0];
   for (let q = 0; q < N_BEAR; q++) {
     const b = q * 2 * Math.PI / N_BEAR, x = s.map((f) => f * (zTop - zOf(b)));
@@ -256,14 +267,17 @@ function hat(M, cloud, c, zOf, W, k) {
   // the crown a shell `thick` deep: out over the rows, the apex, back down inside
   const t = W.thick * k, inner = loops.map((L) => L.map((p, q) => { const b = q * 2 * Math.PI / N_BEAR; return [p[0] - t * Math.sin(b), p[1] - t * Math.cos(b), p[2]]; })).reverse();
   M.loft([...loops.map((L) => M.loop(L)), [M.add(apex)], [M.add([apex[0], apex[1], apex[2] - t])], ...inner.map((L) => M.loop(L))], (i) => (i <= 1 ? W.trimGroup : W.group), { closed: true });
-  // THE BRIM: from the crown's foot out `len`, its front turned up and its back let down, a little bowed
+  // THE BRIM: from the crown's foot out `len`, its front turned up and its back let down, a little bowed (a helm's crown
+  // has none)
+  const done = { band: { front: zOf(0), back: zOf(Math.PI), ease }, top: zTop, crown: W.cone ? R.slice(0, ROWS - 1) : R, rows: s.map((_, j) => zRow(j)).slice(0, W.cone ? ROWS - 1 : ROWS), cone: !!W.cone, apex };
+  if (!W.brim) return done;
   const B = W.brim, bl = B.len * k, bt = B.thick * k;
   const lift = (b, f) => { const front = Math.max(0, Math.cos(b)), back = Math.max(0, -Math.cos(b)); return bl * f * (B.up * front ** 2 - B.drop * back ** 1.5 - 0.06 * f); };
   // (its outer edge on an eased line: the crown's foot follows the hair's crests, the brim's edge does not)
   let even = [...base]; for (let pass = 0; pass < 4; pass++) even = even.map((x, q) => (even[(q + N_BEAR - 1) % N_BEAR] + 2 * x + even[(q + 1) % N_BEAR]) / 4);
   const brimRing = (f, dz) => base.map((x0, q) => { const x = x0 + (Math.max(x0, even[q]) - x0) * f, b = q * 2 * Math.PI / N_BEAR, r = x - 0.0015 * k + bl * f; return [c[0] + r * Math.sin(b), c[1] + r * Math.cos(b), zOf(b) + lift(b, f) + dz]; });
   M.loft([M.loop(brimRing(0, bt)), M.loop(brimRing(0.5, bt)), M.loop(brimRing(1, bt * 0.5)), M.loop(brimRing(1, -bt * 0.5)), M.loop(brimRing(0.5, 0)), M.loop(brimRing(0, 0))], W.group, { closed: true });
-  return { band: { front: zOf(0), back: zOf(Math.PI), ease }, top: zTop, crown: W.cone ? R.slice(0, ROWS - 1) : R, rows: s.map((_, j) => zRow(j)).slice(0, W.cone ? ROWS - 1 : ROWS), cone: !!W.cone, apex };
+  return done;
 }
 
 /** A PLATE'S GRID: from `zBot` to `zTop` over bearings ±`arc`, the head's support at each row carried out by `ease`, then
@@ -289,6 +303,41 @@ function plateGrid(pts, c, zBot, zTop, arc, ease, k) {
     const j = Math.floor(y), i = Math.floor(x), fy = y - j, fx = x - i; return (R[j][i] * (1 - fx) + R[j][i + 1] * fx) * (1 - fy) + (R[j + 1][i] * (1 - fx) + R[j + 1][i + 1] * fx) * fy; };
 }
 
+/** A PIECE of a plate (or of what lies on it) over the plate grid `at`: bearings b0..b1, from its foot lo(b) to its top
+ * hi(b), `out` off the plate and `t` deep; a closed shell: its rows each a ribbon (out across, back in under), capped top
+ * and bottom on its middle; `n` columns across it */
+function pieceOn(M, c, at) {
+  const P = (z, b, out, A) => { const r = A(z, b) + out; return [c[0] + r * Math.sin(b), c[1] + r * Math.cos(b), z]; };
+  return (b0, b1, lo, hi, out, t, group, A = at, n = 13) => {
+    const cols = Array.from({ length: n }, (_, i) => b0 + (b1 - b0) * i / (n - 1)), rows = 10, loops = [];
+    for (let j = 0; j < rows; j++) { const f = j / (rows - 1), zOfC = cols.map((b) => lo(b) + (hi(b) - lo(b)) * f);
+      loops.push([...cols.map((b, i) => M.add(P(zOfC[i], b, out + t, A))), ...cols.map((b, i) => M.add(P(zOfC[i], b, out, A))).reverse()]); }
+    const cap = (j) => { const mid = cols.map((b) => { const f = j ? 1 : 0, z = lo(b) + (hi(b) - lo(b)) * f; return M.add(P(z, b, out + t / 2, A)); }); return [...mid, ...[...mid].reverse()]; };
+    M.loft([cap(0), ...loops, cap(1)], group);
+  };
+}
+
+/** THE HELM (the great helm): the CROWN a hat's with no brim (its band line low at the nape, its first rows the brass
+ * band), and under it a PLATE wrapped round the whole head (`plate.arc` either side of the front: π all the way round)
+ * from `plate.drop` under the chin up to the crown's band line and `plate.lap` into it, `plate.ease` off the head, held
+ * flat across the face; on it the SLIT (dark, proud of the plate across the eyes: heights from the nasion) and the BAR
+ * (the trim, from under the slit to the plate's foot, `half` either side of the middle) */
+function helm(M, cloud, c, zOf, W, k, face) {
+  const pts = [...cloud.skull, ...cloud.hair, ...cloud.hood, ...(cloud.ears ?? [])], X = W.plate, lap = X.lap * k;
+  const zBot = face.chin - X.drop * k, zTop = zOf(0) + lap, T = W.thick * k;
+  const at = plateGrid(pts, c, zBot, zTop, X.arc * 0.999, X.ease * k, k), piece = pieceOn(M, c, at), flat = (z) => () => z;
+  // (the crown over the ears too, and set on the plate's outside where they overlap: one shell to the eye, the band its seam)
+  const under = (z, b) => { const hi = Math.min(zTop, zOf(b) + lap); if (z > hi + 1e-9) return 0; const bb = Math.atan2(Math.sin(b), Math.cos(b)); return at(Math.max(zBot, z), bb) + T; };
+  const crown = hat(M, { ...cloud, skull: [...cloud.skull, ...(cloud.ears ?? [])] }, c, zOf, { ...W, brim: null, cone: null, under }, k);
+  if (!crown) return null;
+  // (the plate's top follows the band line under the crown; wrapped round, its two ends meet at the back)
+  piece(-X.arc * 0.999, X.arc * 0.999, flat(zBot), (b) => Math.min(zTop, zOf(b) + lap), 0, T, W.group, at, 49);
+  const S = W.slit, B = W.bar;
+  piece(-S.arc, S.arc, flat(face.nasion + S.lo * k), flat(face.nasion + S.hi * k), T, S.thick * k + S.proud * k, W.visorGroup);
+  piece(-B.half, B.half, flat(zBot + 0.004 * k), flat(face.nasion + (S.lo - B.lo) * k), T, B.thick * k + B.proud * k, W.trimGroup, at, 5);
+  return { ...crown, plate: { top: zTop, bottom: zBot, ease: X.ease * k, arc: X.arc } };
+}
+
 /** THE SHIELD (the welding mask): a strap round the head on the band line (the circlet's band, in the trim), and a PLATE
  * stood `ease` off the face over bearings ±`arc` from `rise` over the band's front to `drop` under the chin: each row the
  * head's support there carried out by the ease, then held convex across (a chord over the nose, not round it) and down (a
@@ -301,17 +350,7 @@ function shield(M, cloud, c, zOf, W, k, face) {
   if (!strap) return null;
   // (the plate's heights: `span` from the nasion (a lens band), else from over the band's front to under the chin)
   const zTop = W.span ? face.nasion + W.span.hi * k : zOf(0) + W.rise * k, zBot = W.span ? face.nasion + W.span.lo * k : face.chin - W.drop * k;
-  const at = plateGrid(pts, c, zBot, zTop, arc, ease, k);
-  const P = (z, b, out, A = at) => { const r = A(z, b) + out; return [c[0] + r * Math.sin(b), c[1] + r * Math.cos(b), z]; };
-  // A PIECE of the plate (or of the glass on it): bearings b0..b1, from its foot lo(b) to its top hi(b), `out` off the plate
-  // and `t` deep; a closed shell: its rows each a ribbon (out across, back in under), capped top and bottom on its middle
-  const piece = (b0, b1, lo, hi, out, t, group, A = at) => {
-    const n = 13, cols = Array.from({ length: n }, (_, i) => b0 + (b1 - b0) * i / (n - 1)), rows = 10, loops = [];
-    for (let j = 0; j < rows; j++) { const f = j / (rows - 1), zOfC = cols.map((b) => lo(b) + (hi(b) - lo(b)) * f);
-      loops.push([...cols.map((b, i) => M.add(P(zOfC[i], b, out + t, A))), ...cols.map((b, i) => M.add(P(zOfC[i], b, out, A))).reverse()]); }
-    const cap = (j) => { const mid = cols.map((b) => { const f = j ? 1 : 0, z = lo(b) + (hi(b) - lo(b)) * f; return M.add(P(z, b, out + t / 2, A)); }); return [...mid, ...[...mid].reverse()]; };
-    M.loft([cap(0), ...loops, cap(1)], group);
-  };
+  const at = plateGrid(pts, c, zBot, zTop, arc, ease, k), piece = pieceOn(M, c, at);
   const T = W.thick * k, flat = (z) => () => z;
   // (a WRAP of cloth wound round the lower face under the plate, the scarf: its own grid, `lo` to `hi` from the nasion)
   if (W.wrap) { const X = W.wrap, lo = face.nasion + X.lo * k, hi = face.nasion + X.hi * k, A = plateGrid(pts, c, lo, hi, X.arc, X.ease * k, k); piece(-X.arc, X.arc, flat(lo), flat(hi), 0, X.thick * k, X.group, A); }
@@ -352,7 +391,7 @@ function shield(M, cloud, c, zOf, W, k, face) {
  * groups, shells: each closed, faced out), made (what the law reads) } or null. What headwearOf builds on a hero's head.
  */
 export function buildHeadwear(cloud, { centre, band, k = 1, face = null }, W) {
-  const M = meshOf(), made = W.kind === 'circlet' ? circlet(M, cloud, centre, band, W, k) : W.kind === 'shield' ? (face ? shield(M, cloud, centre, band, W, k, face) : null) : hat(M, cloud, centre, band, W, k);
+  const M = meshOf(), made = W.kind === 'circlet' ? circlet(M, cloud, centre, band, W, k) : W.kind === 'shield' ? (face ? shield(M, cloud, centre, band, W, k, face) : null) : W.kind === 'helm' ? (face ? helm(M, cloud, centre, band, W, k, face) : null) : hat(M, cloud, centre, band, W, k);
   if (!made || !M.faces.length) return null;
   return { M: outward(M), made };
 }
@@ -367,7 +406,8 @@ export function headwearOf(parts, headFit, W) {
   const { sex, k: hk, ty, men, relations, eyes } = headFit;
   const head = relationalHead({ sex, tune: headFit.tune ?? HEAD_TUNES[sex], ...(relations ? { relations } : {}), ...(eyes ? { eyes } : {}), ...(headFit.seat ? { seat: headFit.seat } : {}) });
   const Lm = head.landmarks, at = (p) => [p.x * hk, p.y * hk + ty, p.z * hk + men];
-  const cloud = headCloudOf(parts); if (!cloud) return null;
+  // (a helm shuts the ears in: they are read with the head it clears)
+  const cloud = headCloudOf(parts, { ears: W.kind === 'helm' }); if (!cloud) return null;
   // (the head's own scale against an adult man's: the words are an adult's)
   const g = at(Lm.g), tr = at(Lm.trichion), op = at(Lm.op), vx = at(Lm.vertex), k = (vx[2] - at(Lm.me)[2]) / 0.235;
   const c = [0, (g[1] + op[1]) / 2], zf = g[2] + W.front * (tr[2] - g[2]), zbk = op[2] + W.back * (vx[2] - op[2]);
