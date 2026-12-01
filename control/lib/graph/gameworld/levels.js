@@ -41,7 +41,7 @@ const FLEET_POWER = 1e3;
 import { facilityBuilding } from '../era/facilities.js';
 import { raceHud, RACE_DIAL } from './race-hud.js';
 import { levelHud } from '../game/hud-mana.js';
-import { interfaceLook } from '../playscape/ui/interface-look.js';
+import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
 import { ATLAS_SLICE } from './megaworld.js';
 import { PLAY_GRADE } from '../figures/figure-grades.js';
 import { PARTY_CHASE } from '../playscape/hero-chase.js';
@@ -1121,6 +1121,18 @@ function withBookUi(G, play) {
   return { ...play, ui: { seed: h % 2147483647 } };
 }
 
+// THE HUD'S LOOK on a level: the world's `hud`, else its rail's own look (Ebon Spirits' bare HUD:
+// playscape/ui/interface-look.js POLE_LOOKS), laid as its events' look (scene/channels/events.js); a bare one drops the
+// play's level badge (the level stays the status page's and its level-up banner's). Neither: as it was.
+function withHudLook(G, pilotPart, play) {
+  const look = G.hud ?? railLook(G);
+  if (!look) return { pilotPart, play };
+  const bare = readTheme(look).hud === 'bare';
+  return {
+    pilotPart: { ...pilotPart, events: { ...(pilotPart.events ?? {}), look } },
+    play: bare && Array.isArray(play?.parts) ? { ...play, parts: play.parts.filter((p) => !(p.part === 'readout' && p.id === 'level')) } : play,
+  };
+}
 function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
@@ -1539,11 +1551,8 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
       if (L.rule !== p0.rule) pilotPart = { ...pilotPart, entities: [{ ...p0, rule: L.rule }, ...pilotPart.entities.slice(1)] };
     }
   }
-  const bare = G.hud && readTheme(G.hud).hud === 'bare';
-  if (bare && Array.isArray(play?.parts)) play = { ...play, parts: play.parts.filter((p) => !(p.part === 'readout' && p.id === 'level')) };
+  ({ pilotPart, play } = withHudLook(G, pilotPart, play));
   play = withBookUi(G, play);
-  // (and its HUD wears the look: events.look, scene/channels/events.js)
-  if (G.hud) pilotPart = { ...pilotPart, events: { ...(pilotPart.events ?? {}), look: G.hud } };
   // (and the action-adventure's HUD where its genre's row asks: gameworld/hud-grammar.js; any other game, as it was)
   // (its items and its bag, inventory.js: the quick item on its key, the bag on its own, carried level to level)
   const inv = heroRef && !pilot ? rowInventory(G, game?.mechanics ?? []) : null;
@@ -1583,7 +1592,8 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     }
   }
   // (a level that carries the style meter, style-meter.js, shows it there, whether or not the world writes a `ui`)
-  if ((G.ui !== undefined || manifest.styleMeter) && !manifest.manaHud && !MX && !manifest.events?.grammar) {
+  // (a rail with a look of its own draws its HUD on the game UI runtime as a `ui` would: Ebon Spirits' vitals and boss bar)
+  if ((G.ui !== undefined || manifest.styleMeter || railLook(G)) && !manifest.manaHud && !MX && !manifest.events?.grammar) {
     const U = G.ui && typeof G.ui === 'object' ? G.ui : {};
     // (a frame's level: its pilot's armour and generator are the frame's own HUD's, scene/channels/controllable/frame-hud.js;
     // the mana HUD keeps the pilot, so the page's own default panels stay down, but draws no health strip of its own)
@@ -2893,7 +2903,9 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null, figs0 = fighter ? fighter.figures : P.figures;
   const pilot0 = { figures: X?.figures ? { ...figs0, ...X.figures } : figs0, entities: [piloted(fighter ? fighter.entity : A.entity), ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}) };
   // the story's share (its quests, its party; its moments bind to a building's start and goal), as a stage's
-  const play0 = base.play ?? null, { pilotPart, play } = storyPart(G, stage, ends, null, pilot0, play0, { story, carryFrom, party, castFigures });
+  const play0 = base.play ?? null, told = storyPart(G, stage, ends, null, pilot0, play0, { story, carryFrom, party, castFigures });
+  // (its HUD in the world's look, as on a trail: withHudLook; a world with neither a `hud` nor a rail's look, as it was)
+  const { pilotPart, play } = G.hud ?? railLook(G) ? withHudLook(G, told.pilotPart, told.play) : told;
   let manifest = armLevel(G, { ...base, ...pilotPart, ...(play !== play0 ? { play: withBookUi(G, play) } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf() });
   // (and is ranked on its results, game/rank.js: its par counted from its tasks; a building's game is made from its
   // `level` as the page is resolved, so the rank is said there)
@@ -2903,6 +2915,6 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   if (manifest.styleMeter && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, style: true, vitals: vitalsOf(G), ways: waysOf(manifest.level?.mechanics) }) };
   // (the world's interface on a building's page too, as a walk's (stageLevelOrder): its HUD on mana-ui, and with it the
   // talk box its scenes are said in)
-  if (G.ui !== undefined && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null }), ...(G.ui.map !== undefined ? { map: G.ui.map } : {}), ...(G.ui.inventory !== undefined ? { inventory: G.ui.inventory } : {}), ...(G.ui.phone !== undefined ? { phone: G.ui.phone } : {}) } };
+  if ((G.ui !== undefined || railLook(G)) && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null }), ...(G.ui?.map !== undefined ? { map: G.ui.map } : {}), ...(G.ui?.inventory !== undefined ? { inventory: G.ui.inventory } : {}), ...(G.ui?.phone !== undefined ? { phone: G.ui.phone } : {}) } };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends };
 }

@@ -119,6 +119,16 @@ describe('the host carries a level\'s rows', () => {
     expect(course).not.toContain('#__radar');
   });
   it('none ⇒ not a byte', () => { expect(manaHudScript(null, { rows: ROWS })).toBe(''); });
+  it('keeps the fields its rows say of an event ({event.damage}): the bus logs a type alone, so each is set as a var', () => {
+    const js = manaHudScript(levelHud('console'), { game: true, rows: ROWS });
+    expect(js).toContain('"on":"hit","f":"damage","v":"__mh:hit:damage"');
+    expect(js).toContain("B.reactions.push({ on: h.on, do: 'set', var: h.v, to: 'event.' + h.f })");
+    expect(js).toContain('evOf(bus, ev)');
+    // (rows whose words read no event's fields carry none of it)
+    const plain = manaHudScript(levelHud('console'), { game: true, rows: ROWS.filter((r) => !/\{event\./.test(r.text ?? '')) });
+    expect(plain).not.toContain('evHook');
+    expect(() => new Function(js)).not.toThrow();
+  });
   it('a level steered by a virtual pad: its legend says the thumbs while the pad is up, the keys otherwise', () => {
     const rows = [{ kind: 'legend', slot: 'bottom', text: 'W A S D move' }];
     const plain = JSON.stringify(hudToMana(rows).spec), touch = JSON.stringify(hudToMana(rows, { touch: true }).spec);

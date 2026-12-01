@@ -22,6 +22,9 @@
  * game snaps where its look would only ease).
  *
  *   INTENT_LOOKS                       the intent's genre → the preset or the card its look starts from (console when none)
+ *   POLE_LOOKS                         a rail's own look over its genre's (its feel's pole → a card): a house title's
+ *                                        menus in its own colours, kept over the world's palette unless `colour: 'world'`
+ *   railLook(G)                        → the rail's own look as a theme, or null (its HUD's, where the world says no `hud`)
  *   readUi(ui, where?)                 → errors[] (teaching); shape and words only
  *   worldLook(G)                       → the world's look as a theme ({ from, …}): the art director's words
  *   interfaceLook(G)                   → { theme, from: { look, colour }, advice }: the theme mana-ui draws the game in,
@@ -55,6 +58,17 @@ export const INTENT_LOOKS = Object.freeze({
   farming: 'storybook', 'top-down-adventure': 'storybook', 'action-rpg': 'storybook', metroidvania: 'console',
   racing: 'modern', 'athletics-meet': 'modern', 'net-game': 'modern', 'turn-sport': 'modern', 'team-goal-game': 'modern',
 });
+// a RAIL'S OWN LOOK (its feel's pole → a theme card), over the look its genre would give it: Ebon Spirits' menus are
+// the fallen keep's (theme-cards/ebon.json), not every grave game's grim
+export const POLE_LOOKS = Object.freeze({ 'ebon-spirits': 'ebon' });
+const poleOf = (G) => { const F = G && G.feel; return typeof F === 'string' ? F : F && typeof F === 'object' ? F.pole : null; };
+const poleLook = (G) => POLE_LOOKS[poleOf(G)] || null;
+/** A rail's own look as a theme (its pole's card, POLE_LOOKS), or null: what its HUD wears where the world says no `hud`. */
+export function railLook(G) {
+  const id = poleLook(G);
+  return id ? (THEMES[id] ? id : cardTheme(id)) : null;
+}
+const lookOf = (G) => poleLook(G) || INTENT_LOOKS[G && G.intent && G.intent.from] || 'console';
 // the MENUS' SOUND (the game UI runtime's sound set, beats/ui-sounds.js) a rail or a genre asks for over its look's: a
 // gothic game's crypt (stone, iron, heavy doors), a robot hero's robot, a stealth game's glass (subtle, app-like); the
 // recorded library pins its menu recordings to these sets (sound-library: a card's `uiSets`)
@@ -64,7 +78,7 @@ export const MENU_SOUNDS = Object.freeze({
 });
 /** The sound set a game's menus play: its rail's (its feel's pole), else its genre's, else its look's (`theme`'s sounds). */
 export function menuSoundSet(G, theme) {
-  const F = G && G.feel, pole = typeof F === 'string' ? F : F && typeof F === 'object' ? F.pole : null;
+  const pole = poleOf(G);
   // (the game's own, `sound.menus`, a box variant's: Vampire Sonata's castle on the crypt, not its rail's robot)
   const said = G && G.sound && typeof G.sound === 'object' && typeof G.sound.menus === 'string' ? G.sound.menus : null;
   const own = said || (pole && MENU_SOUNDS.pole[pole]) || MENU_SOUNDS.intent[G && G.intent && G.intent.from];
@@ -84,7 +98,7 @@ const registerOf = (G) => { try { const J = juiceOfGame(G) || juiceSuggestion(G)
 
 /** The world's look: the intent's register and the juice's motion (its colours are the colour theorist's: interfaceLook). */
 export function worldLook(G) {
-  const base = INTENT_LOOKS[G && G.intent && G.intent.from] || 'console', anime = registerOf(G) === 'anime';
+  const base = lookOf(G), anime = registerOf(G) === 'anime';
   // (a card's words over its own preset: the anime register reads what the card draws)
   const B = THEMES[base] || readTheme(cardTheme(base));
   return {
@@ -132,10 +146,12 @@ export function readUi(ui, where = 'ui') {
 /** The look a game's interface is drawn in: its theme, where it came from, and what its colours read like. */
 export function interfaceLook(G) {
   const ui = (G && G.ui) || {}, K = paletteOf(G);
-  const colour = ui.colour || (K ? 'world' : 'theme');
+  // (a rail's own look keeps its own colours: they are its identity, the world's palette only when said)
+  const world = ui.theme === undefined || ui.theme === 'world';
+  const colour = ui.colour || (K && !(world && poleLook(G)) ? 'world' : 'theme');
   let theme = resolveTheme(ui.theme, G);
   // the colour theorist's colours over the look's (the world's palette, unless the look keeps its own)
   if (colour === 'world' && K) theme = { ...theme, tokens: { ink: K.ui.ink, panel: K.ui.panel, line: K.ui.line, accent: K.ui.accent, accent2: K.ui.accent2 } };
-  const look = ui.theme === undefined || ui.theme === 'world' ? `the world's: ${INTENT_LOOKS[G && G.intent && G.intent.from] || 'console'} by its intent` : typeof ui.theme === 'string' ? (THEMES[ui.theme] ? `the preset ${ui.theme}` : `the card ${ui.theme}`) : 'its own';
+  const look = world ? (poleLook(G) ? `the world's: ${poleLook(G)}, its rail's own` : `the world's: ${lookOf(G)} by its intent`) : typeof ui.theme === 'string' ? (THEMES[ui.theme] ? `the preset ${ui.theme}` : `the card ${ui.theme}`) : 'its own';
   return { theme, from: { look, colour: colour === 'world' && K ? 'the world\'s palette' : 'the theme\'s own' }, advice: themeAdvice(theme) };
 }

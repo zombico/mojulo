@@ -71,7 +71,7 @@ import { bindStory } from './story.js';
 import { storyCinematics, flowToRefs } from './game-flow.js';
 import { withSetup } from './setup.js';
 import { FIGHT_REGISTERS } from '../versus/versus-levels.js';
-import { interfaceLook } from '../playscape/ui/interface-look.js';
+import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
 import { MISSION_LOOK } from './mission-mana.js';
 import { defaultFlow, startInPlay, FLOW_IN_PLAY } from '../game/flow.js';
 import { SIDE_KITS } from '../contest/team-arena.js';
@@ -236,6 +236,8 @@ function shellUiLook(G) {
   // (a game that carries the style meter, a stylish action game: its screens on the game UI runtime whether or not it
   // writes a `ui`, and drawn with no box, game/immersive-ui.js)
   if (styleMeterOfGame(G)) return { ui: { theme: interfaceLook(G).theme, ...(G.ui?.languages ? { languages: G.ui.languages } : {}), ...(G.ui?.language ? { language: G.ui.language } : {}), immersive: true } };
+  // (a rail with a look of its own, Ebon Spirits': its title, pause and results in it, playscape/ui/interface-look.js POLE_LOOKS)
+  if (G.ui === undefined && railLook(G)) return { ui: { theme: interfaceLook(G).theme } };
   if (G.ui === undefined) {
     const look = courseLook(G), ids = G.ids ?? [];
     if (look) return { ui: { theme: look } };

@@ -154,7 +154,8 @@ export function lowerWaveGauntlet(p, ctx) {
     world.vars[waveV(k)] = 0;
     // the wave: its arena said, its foes woken (where it names them), its count of downs
     world.reactions.push({ on: waveE(k), do: 'set', var: at, to: x.arena });
-    world.reactions.push({ on: waveE(k), do: 'emit', type: 'wave', n: x.wave + 1, of: p.arenas[x.arena].waves.length, arena: x.arena + 1, arenas: A });
+    world.reactions.push({ on: waveE(k), do: 'emit', type: 'wave', n: x.wave + 1, waves: p.arenas[x.arena].waves.length, arena: x.arena + 1, arenas: A });
+    // (its count is `waves`: `of` is a word of the bus's own (worlds/event-bus.js RESERVED), never carried on an event)
     for (const f of x.foes) {
       world.reactions.push({ on: waveE(k), do: 'ctrl', op: 'spawn', who: f.id, fresh: true, ...(f.at ? { at: f.at.slice() } : {}) });
       world.reactions.push({ on: 'down', match: { entity: f.id }, do: 'inc', var: waveV(k), by: 1 }, { on: 'down', match: { entity: f.id }, do: 'inc', var: `${pre}_down`, by: 1 });
@@ -317,7 +318,8 @@ export function lowerWaveGauntlet(p, ctx) {
   world.hud.push(
     { var: 'hp', label: 'HP', as: 'bar', max: hp0 },
     ...(FL && FL.charges ? [{ var: flasksV, label: 'Flasks', as: 'counter', icon: 'potion' }] : []),
-    { on: 'wave', text: 'Arena {event.arena} of {event.arenas} · Wave {event.n} of {event.of}', ttl: 2 },
+    // (the count said only where there is one to say: a duel, one arena of one wave, says none: its boss bar is the read)
+    ...(W.length > 1 ? [{ on: 'wave', text: 'Arena {event.arena} of {event.arenas} · Wave {event.n} of {event.waves}', ttl: 2 }] : []),
     { on: 'gauntlet:arena', text: 'Arena {event.arena} cleared', as: 'toast', ttl: 2 },
     { on: 'gauntlet:again', text: 'again: arena {event.arena}', as: 'toast', ttl: 2, color: 'harm' },
     ...(p.hold ? [{ on: `gauntlet:fallen:${id}`, text: 'it fell', as: 'toast', ttl: 2, color: 'harm' }] : []),

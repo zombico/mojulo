@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { interfaceLook, worldLook, readUi, INTENT_LOOKS } from './interface-look.js';
+import { interfaceLook, worldLook, readUi, INTENT_LOOKS, POLE_LOOKS, railLook } from './interface-look.js';
 import { THEME_CARDS, THEME_CARD_IDS, cardTheme, cardThemes } from './theme-cards/loader.js';
 import { readTheme, THEMES, THEME_FAMILIES } from '../../../mana-ui/theme.js';
 import { reviewParts } from '../../gameworld/review.js';
@@ -36,6 +36,15 @@ describe('the interface\'s look', () => {
     expect(readTheme(L.theme).tokens.accent).not.toBe(THEMES.grim.tokens.accent);
     expect(interfaceLook({ ...G, ui: { colour: 'theme' } }).theme.tokens).toBeUndefined();   // the look keeps its own
     expect(interfaceLook({ name: 'y' }).theme.from).toBe('console');                         // no intent, no palette
+  });
+  it('a rail with a look of its own wears it over its genre\'s, in its own colours: the world\'s palette only when said', () => {
+    const [pole, card] = Object.entries(POLE_LOOKS)[0];
+    const G = { name: 'x', feel: { pole }, intent: { from: calm }, style: { palette: { seed: 3 } } }, L = interfaceLook(G);
+    expect(readTheme(L.theme).tokens.accent).toBe(readTheme(cardTheme(card)).tokens.accent);
+    expect(L.from).toEqual({ look: `the world's: ${card}, its rail's own`, colour: "the theme's own" });
+    expect(readTheme(interfaceLook({ ...G, ui: { colour: 'world' } }).theme).tokens.accent).not.toBe(readTheme(cardTheme(card)).tokens.accent);
+    expect(readTheme(railLook(G)).hud).toBe(readTheme(cardTheme(card)).hud);                // its HUD's look
+    expect(railLook({ name: 'y', intent: { from: calm } })).toBeNull();                      // a rail with none: its genre's, as it was
   });
   it('a look may start from a card: a city game at night, downtown', () => {
     const L = interfaceLook({ name: 'c', intent: { from: 'city-stalker' } });

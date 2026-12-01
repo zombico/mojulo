@@ -254,3 +254,17 @@
   to the body's other side for a left-handed boss. A castle boss's clips are unchanged.
 - Every exported game page carries the new runtime code, so their recipes change, but the new rules are opt-in: a game
   without the knight's feel or kit plays exactly as before.
+- Ebon Spirits has a look of its own on the game UI runtime, the `ebon` theme card: bone serif on near black, gold
+  hairlines that catch the light like a Praetor's gilt, the focused item glowing gold, a slow dip to black between
+  screens, a vignette, the crypt's sounds; life in blood red, stamina in moss, the boss's bar a deep red. A rail may
+  carry a look over the one its genre gives it (`POLE_LOOKS` in `playscape/ui/interface-look.js`): its world wears it
+  with no `ui` written, in the card's own colours (the world's palette only with `ui: { colour: 'world' }`), and the
+  interface review says it is the rail's own. An Ebon Spirits game now draws its title, pause and results, and its HUD,
+  on mana-ui in that look: a bare HUD on the scene (no cards, the level badge left to the status page), the knight's
+  life and stamina at the bottom left, the flasks at the top, and the Praetor's name, title and health in a long bar at
+  the top of the screen through the duel. Other games are unchanged.
+- Fixed: a mana-ui HUD's banners and toasts lost the fields of the event that called them (`{event.n}` said nothing):
+  the bus's log keeps an event's type alone. The HUD now keeps each field its rows name as a var of its own, set by a
+  reaction it adds once; a page whose rows name no field carries none of it. And the wave gauntlet's count of waves is
+  carried as `waves` (`of` is a word of the bus's own and was never on the event), and a gauntlet of a single wave says
+  no "Arena 1 of 1 · Wave 1 of 1": a duel's read is its boss bar.
