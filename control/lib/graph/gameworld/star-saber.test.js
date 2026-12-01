@@ -1,0 +1,32 @@
+// THE STAR SABER as a rule (star-saber.js): each ability held adds its moves on its beat and its numbers, and nothing
+// else; none held, the rule as it was; a boss gives its own, else the next not held.
+import { describe, it, expect } from 'vitest';
+import { starSaberRule, bossSaber, STAR_SABER_IDS, STAR_SABER_ORDER } from './star-saber.js';
+import { feelRule } from './feel/lower.js';
+
+const R = feelRule({ pole: 'galaxy-boy', variant: 'saber', takes: true });
+
+describe('the Star Saber as a rule', () => {
+  it('none held, the rule as it was; held, each its moves on its beat', () => {
+    expect(starSaberRule(R, [])).toBe(R);
+    const all = starSaberRule(R, [...STAR_SABER_IDS]), M = all.moveset;
+    expect(M.airTree.J.move).toBe('saber-spin'); expect(M.airTree.D.move).toBe('saber-dive'); expect(M.airTree.dS.move).toBe('saber-rise');
+    expect(M.tree['L+'].move).toBe('saber-charged'); expect(M.airTree['L+'].move).toBe('saber-charged-air');
+    expect(M.tree.L.move).toBe(R.moveset.tree.L.move);
+    expect(all.starSaber.abilities).toEqual(STAR_SABER_ORDER);
+  });
+  it('the double jump only with Crescent Cutter; the orange only with Stardust Crusade', () => {
+    expect(R.airJumps ?? 0).toBe(0);
+    expect(starSaberRule(R, ['crescent']).airJumps).toBe(1);
+    expect(starSaberRule(R, ['mastery']).airJumps ?? 0).toBe(0);
+    expect(starSaberRule(R, ['stardust']).strikeFx.color).not.toBe(R.strikeFx.color);
+    expect(starSaberRule(R, ['mastery']).strikeFx.color).toBe(R.strikeFx.color);
+  });
+  it('a boss gives its own, else the next not held; an unknown ability is refused', () => {
+    expect(bossSaber('crucible', [])).toBe('stardust');
+    expect(bossSaber('crucible', ['stardust'])).toBe(STAR_SABER_ORDER[0]);
+    expect(bossSaber('nobody', STAR_SABER_ORDER.slice(0, 2))).toBe(STAR_SABER_ORDER[2]);
+    expect(bossSaber('nobody', [...STAR_SABER_ORDER])).toBeNull();
+    expect(() => starSaberRule(R, ['cape'])).toThrow(/abilities/);
+  });
+});

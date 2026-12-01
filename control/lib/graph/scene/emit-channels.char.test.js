@@ -18,6 +18,10 @@
 // Re-pinned 2026-11-29 (a storey is not land): every fixture that embeds the controllable runtime. A surface over a line
 // is land only where nothing stands under the line at its own height (core.js landT). Checked: the pins were green on
 // the merged tree before it, and core.js is the one file the change touches.
+// Re-pinned 2026-12-01 (the Star Saber's beats): every fixture that embeds the controllable runtime. The moveset takes a
+// beat handed in by a runtime (combat-melee.js `input.beat`, worlds/controllable/saber-arts.js), taken only where a
+// moveset's tree has it (no fixture's does), and the special's keys take K (controls/schemes.js, beside the attack's J for
+// a saber hero's Moondragon). Each moves every such hash on its own; with both as they were, every one is back to its pin.
 // Re-pinned 2026-12-01 (Galaxy Gear's buster): every fixture that embeds the controllable runtime. A PIERCING round
 // (combat-ranged.js `pierced`) strikes each body once and flies on, and the buster's tap fires `count` rounds a press
 // (buster.js), each taken only by a round or a buster that names it (no fixture's does). Checked: with combat-ranged.js

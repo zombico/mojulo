@@ -653,7 +653,10 @@ export function buildCombatMelee(E) {
     // (back is away from the ENGAGED foe, locked on or not; with none, away from where the hero faces)
     const foe0 = hE ? mvFoe(e, world) : null;
     const back = ctx.moveH != null ? Math.cos(ctx.moveH - (foe0 ? headingTo(e, foe0) : t.heading)) < -0.5 : (input.forward || 0) < -0.5;
-    const beat1 = hE ? (back && (T0.bH || (S.node && S.node.next && S.node.next.bH)) ? 'bH' : 'H') : lE ? 'L' : sE ? 'S' : null;
+    // (a beat HANDED IN by a runtime that reads it, `input.beat` (worlds/controllable/saber-arts.js: a held light let go,
+    // down-forward + special, the jump or the dash in the air), taken where the tree has it and no press came)
+    const giv = input.beat && (T0[input.beat] || (S.node && S.node.next && S.node.next[input.beat])) ? input.beat : null;
+    const beat1 = hE ? (back && (T0.bH || (S.node && S.node.next && S.node.next.bH)) ? 'bH' : 'H') : lE ? 'L' : sE ? 'S' : giv;
     // (THE MODIFIER held, `mod` (the right trigger, left Ctrl): a face pressed with it is that face's SPECIAL, `mL` `mH`
     // `mS`, where the tree has one; mS is the MP ability in the sidearm's place)
     const mB = beat1 && beat1 !== 'bH' ? `m${beat1}` : beat1 === 'bH' ? 'mH' : null;

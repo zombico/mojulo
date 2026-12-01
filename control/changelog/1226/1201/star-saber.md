@@ -1,0 +1,18 @@
+### The Star Saber: Astro Girl's boss abilities
+
+- Felling a boss gives Astro Girl an ability of her Star Saber (S-Saber), each boss its own (`BOSSES[id].saber`: the
+  Crucible gives Stardust Crusade), a boss with none the next of the saber's order (`gameworld/star-saber.js`
+  `starSaberRule`, `bossSaber`; the game handing them out comes with Galaxy Gear's capsules):
+  - CRESCENT CUTTER: the double jump (she has none before it), a spinning cut, end over end inside a wheel of light like
+    a pizza cutter's
+  - MOONSAULT: a jump after an air dash (her air jumps spent or none), a dash after the double jump, once each an airtime
+  - STARDUST CRUSADE: the saber orange; a cut turns back a foe's round it meets (not a blast or a beam), hers now
+  - LIGHTNING STEP: the air dash with down held, a cut diving 45° down and forward, its slash behind
+  - MOONDRAGON: down-forward + special (pad east, K) on the ground, a rising anti-air cut, invincible as it rises
+  - ASTRO MASTERY: the attack held charges the saber (her body lit in its colour, the saber drawn); let go, a heavier,
+    wider cut
+- The moveset takes the beats these need (combos.js `L+` held light, now played; `dS` down-forward + special; `J` the
+  jump in the air; `D` the air dash with down), handed in by `worlds/controllable/saber-arts.js` (`input.beat`), an
+  opt-in runtime only a page whose hero carries a Star Saber emits. The special also answers K.
+- A saber's trail is drawn through a curve between the blades it keeps, round where it was faceted; a cut all round (a
+  spin) keeps its trail a whole turn.

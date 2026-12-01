@@ -1,0 +1,101 @@
+/**
+ * saber-arts.js — THE STAR SABER's ARTS (gameworld/star-saber.js): Astro Girl's abilities, on the body whose rule carries
+ * `starSaber` (the pilot's). It reads what the moveset does not (a press held and let go, a motion with a press, the jump
+ * and the dash in the air) and hands the moveset the beat (`input.beat`, combat-melee.js), then moves her through the
+ * moves that move her:
+ *
+ *   charge     ASTRO MASTERY: the attack held `charge.at` seconds and let go hands in L+ (the charged cut);
+ *              `e.saberCharge` 0 … 1 while it is held past `charge.show` (the page's glow)
+ *   rise       MOONDRAGON: special pressed on the ground with down and forward held: she leaves the ground at `rise.speed`,
+ *              invincible `rise.guard` seconds, and dS hands in the rising cut
+ *   spin       CRESCENT CUTTER: the jump taken in the air hands in J (the spinning cut) and turns her end over end
+ *              `spin.turns` times through it (`e.tumble`, about her side-to-side axis: the pizza cutter's wheel)
+ *   dive       LIGHTNING STEP: an air dash taken with down held is the dive instead: D hands in its cut and she flies 45°
+ *              down and forward at `dive.speed` till the cut ends or she lands
+ *   moonsault  MOONSAULT: an air dash taken, a jump after it (her air jumps spent or none), at `moonsault.jump` × the jump,
+ *              a backflip over `moonsault.flip` seconds; the double jump taken, her air dash given back; each once an airtime
+ *   deflect    STARDUST CRUSADE: a cut's contact window turns back a foe's round that meets the blade (not a blast, not a
+ *              beam), hers now, at `deflect.speed` × its own
+ *
+ * "Down" is the stick held down (input.forward < −½ where the world is a side map's lane, its W / S); "forward" the stick
+ * toward her facing. Wraps stepWorld (as buster.js does); import-free (the page runs this source, compose.js); emitted only
+ * into a page whose world has a body with a Star Saber, so every other page keeps every byte. Field ownership:
+ * e.saberCharge, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
+ */
+export function buildSaberArts(E) {
+  const step = E.stepWorld, fwdXY = E.fwdXY, resolveBlocking = E.resolveBlocking;
+  const down = (input) => (input && input.forward || 0) < -0.5;
+  // (forward: the stick's lane-wise push toward her facing; the side map's lane runs along +y, its stick the strafe)
+  const forward = (e, input) => { const f = fwdXY(e.transform.heading), s = (input && input.strafe) || 0; return Math.abs(s) > 0.3 && s * f[1] > 0; };
+  E.stepWorld = function stepWithSaberArts(state, input, dt, hooks) {
+    const d = dt || 1 / 60, e = state.byId && state.pilotId ? state.byId[state.pilotId] : null, A = e && e.rule && e.rule.starSaber;
+    if (!A || e.gone || e.downed) return step(state, input, dt, hooks);
+    const R = e.rule, air0 = !e.grounded;
+    // (a beat made ready last step, the body now where its move lives: the air's)
+    let beat = e.ssPend || null; e.ssPend = null;
+    if (!e.ssAir || e.grounded) e.ssAir = { dashed: false, jumped: false, ms: false, msD: false };
+    // ASTRO MASTERY: held, then let go full
+    if (A.charge) {
+      const held = !!(input && input.fire);
+      if (held) e.ssHold = (e.ssHold || 0) + d;
+      else { if ((e.ssHold || 0) >= A.charge.at - 1e-9 && !beat) beat = 'L+'; e.ssHold = 0; }
+      e.saberCharge = held && e.ssHold > A.charge.show ? Math.min(1, (e.ssHold - A.charge.show) / Math.max(1e-3, A.charge.at - A.charge.show)) : 0;
+    }
+    // MOONDRAGON: special, down and forward, on the ground
+    const sp = !!(input && input.special), spEdge = sp && !e.ssSpecial; e.ssSpecial = sp;
+    if (A.rise && spEdge && e.grounded && e.swingT == null && down(input) && forward(e, input)) {
+      e.vel[2] = A.rise.speed; e.grounded = false; e.coyote = 1; e.launchedBy = 'rise'; e.ssRise = A.rise.guard; e.ssPend = 'dS';   // (the blow's lift, not the legs': no jump let go cuts it)
+    }
+    // MOONSAULT's jump: after an air dash, the jump pressed with no air jump left: a backflip up
+    const jEdge = !!(input && input.jump) && !e.ssJump; e.ssJump = !!(input && input.jump);
+    if (A.moonsault && air0 && jEdge && e.ssAir.dashed && !e.ssAir.ms && (e.airJumpsUsed ?? 0) >= (R.airJumps ?? 0)) {
+      e.ssAir.ms = true; e.vel[2] = (R.jumpSpeed ?? 8.5) * A.moonsault.jump; e.ssTumble = { t: 0, of: A.moonsault.flip, turns: -1 };
+    }
+    const used0 = e.airJumpsUsed ?? 0, dashes0 = e.airDashes ?? 0, dashT0 = e.dashT || 0;
+    const out = step(state, beat ? { ...input, beat } : input, dt, hooks);
+    const f = fwdXY(e.transform.heading);
+    // the JUMP taken in the air: Crescent Cutter's spin (next step's beat), Moonsault's dash given back
+    if ((e.airJumpsUsed ?? 0) > used0 && !e.grounded) {
+      e.ssAir.jumped = true;
+      if (A.spin) { e.ssPend = 'J'; e.ssTumble = { t: 0, of: (R.moveset.moves['saber-spin'] || { dur: 0.5 }).dur, turns: A.spin.turns }; }
+      if (A.moonsault && !e.ssAir.msD && (e.airDashes ?? 0) <= 0 && R.dash && R.dash.air) { e.ssAir.msD = true; e.airDashes = 1; }
+    }
+    // an AIR DASH taken: Lightning Step's dive where down is held, else Moonsault's jump made ready
+    if (!e.grounded && (e.airDashes ?? 0) < dashes0 && (e.dashT || 0) > dashT0) {
+      if (A.dive && down(input)) { e.dashT = 0; e.carry = 0; e.ssPend = 'D'; e.ssDive = true; }
+      else e.ssAir.dashed = true;
+    }
+    // the DIVE: 45° down and forward while its cut plays (a move holds the body to its own travel, so the dive moves her
+    // itself, and a wall stops her as it stops a run: the engine's push-out)
+    if (e.ssDive) {
+      if (e.grounded || (e.mvMove !== 'saber-dive' && e.ssPend !== 'D')) e.ssDive = false;
+      else {
+        const v = A.dive.speed * Math.SQRT1_2, p = e.transform.pos;
+        p[0] += f[0] * v * d; p[1] += f[1] * v * d; e.vel[2] = -v;
+        if (resolveBlocking && state.colliders) resolveBlocking(p, p[2], R.collideHeight || 1.7, R.collideRadius || 0.3, state.colliders, R.step || 0.3);
+      }
+    }
+    // the RISE's guard: invincible as it rises
+    if (e.ssRise > 0) { e.ssRise -= d; e.invincible = e.ssRise > 0; }
+    // the TUMBLE: end over end about her side-to-side axis (a spin forward, a moonsault's backflip)
+    if (e.ssTumble) {
+      const T = e.ssTumble; T.t += d;
+      if (T.t >= T.of || e.grounded) { e.ssTumble = null; e.tumble = null; }
+      else { const q = T.t / T.of; e.tumble = { axis: [f[1], -f[0], 0], angle: 2 * Math.PI * T.turns * q * q * (3 - 2 * q) }; }
+    }
+    // STARDUST CRUSADE: the blade's window turns back a foe's round it meets
+    if (A.deflect && e.swingT != null && e.strikeParams && state.projectiles) {
+      const P = e.strikeParams, live = e.swingT >= (P.from ?? 0.3) - 0.05 && e.swingT <= (P.to ?? 0.62) + 0.05, reach = (P.reach || R.strikeReach || 2) * 0.9, H = R.collideHeight || 1.7;
+      if (live) for (const p of state.projectiles) {
+        const ow = state.byId[p.owner];
+        if (!ow || ow === e || ow.team !== 'foes' || p.deflected || p.beam || (p.splashRadius || 0) > 1) continue;
+        const dx = p.pos[0] - e.transform.pos[0], dy = p.pos[1] - e.transform.pos[1], dz = p.pos[2] - (e.transform.pos[2] + H * 0.55), dist = Math.hypot(dx, dy, dz);
+        if (dist > reach || (dx * f[0] + dy * f[1]) < -0.3 * dist) continue;
+        const k = A.deflect.speed; p.vel = [-p.vel[0] * k, -p.vel[1] * k, -p.vel[2] * k]; p.owner = e.id; p.deflected = true; p.fxColor = 0xff9a3c; p.age = 0;
+        if (state.bursts) state.bursts.push({ seq: state.burstSeq++, pos: p.pos.slice(), t: state.time, radius: 0.35, fxColor: 0xff9a3c, fxScale: 0.3 });
+        e.deflects = (e.deflects || 0) + 1;
+      }
+    }
+    return out;
+  };
+}

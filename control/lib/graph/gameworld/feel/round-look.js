@@ -135,12 +135,13 @@ export const slashArc = (swing) => SLASH_LOOK.arcs[swing] || SLASH_LOOK.arcs.neu
  */
 /**
  * THE CUT'S TRAIL (feel/saber.js, a light saber's slash; a steel blade keeps the arc, SLASH_LOOK): the blade kept through a
- * cut, a ribbon behind it, continuous off it: `life` seconds a kept blade lasts (fading as it goes), at most `samples`
- * kept, a frame's turn split into steps of `step` radians (the tip's path an arc); its newest end the blade's whole
+ * cut, a ribbon behind it, continuous off it (drawn through a curve, `sub` a span between kept blades): `life` seconds a kept blade lasts (fading as it goes), at most `samples`
+ * kept (a frame's blade each); its newest end the blade's whole
  * length from `root` (a share of it, the hilt's top), each older end drawn in toward the tip by `taper` × its age^0.7, so
- * the tail thins to a crescent along the tip's arc.
+ * the tail thins to a crescent along the tip's arc. A move cut all round (its `arc` 360: a spin, the Star Saber's Crescent
+ * Cutter) keeps its blade `wheel` seconds, a whole turn's, so its trail closes into a wheel of light.
  */
-export const SABER_TRAIL = Object.freeze({ life: 0.14, samples: 96, step: 0.06, taper: 0.9, root: 0.38 });
+export const SABER_TRAIL = Object.freeze({ life: 0.14, wheel: 0.3, samples: 64, sub: 8, taper: 0.9, root: 0.38 });
 export const SABER_STRAND = Object.freeze({ base: 0.32, length: 1.2, core: 0.035, body: 0.09, halo: 0.42, glow: 0.45, cap: 0.6, streaks: 9, speed: 7, idle: 0.8, cut: 1.3 });
 
 /**

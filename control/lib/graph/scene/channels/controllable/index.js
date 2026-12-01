@@ -1043,6 +1043,8 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   // GALAXY CRUSH (worlds/controllable/crush.js, Galaxy Boy's chest armor): its runtime, its press and its black hole, only
   // where a body's rule carries one
   const crushOn = entities.some((e) => e && e.rule && e.rule.crush);
+  // (Astro Girl's STAR SABER, worlds/controllable/saber-arts.js: its arts' runtime and its charge's glow, only where a body carries it)
+  const starSaberOn = entities.some((e) => e && e.rule && e.rule.starSaber);
   // (and its buster's GALAXY SHOT, a round drawn \`look: 'galaxy'\` (gameworld/galaxy-gear.js): a dark starfield orb at its head)
   const galShot = entities.some((e) => e && e.rule && e.rule.buster && Array.isArray(e.rule.buster.levels) && e.rule.buster.levels.some((L) => L && L.look === 'galaxy'));
   // (a FOE'S TRAVELLING ROUND, gameworld/side-map/cast.js: a gun its weapon fires as a round that crosses the room, drawn in
@@ -1618,7 +1620,7 @@ window.__mojCommanderPorts = __mojCmd;   // headless verification: ports + curre
   // (a tempo whose moments carry a look: the page lays it over the grade)
   const tempoLook = !!(tempo && Array.isArray(tempo.moments) && tempo.moments.some((m) => m && m.look));
   return `
-const __CW = ${emissionSource({ ...(runner ? { runner: true } : {}), ...(heave ? { heave: true } : {}), ...(drivers ? { drivers: true } : {}), ...(roll ? { roll: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.hitstop) ? { hitstop: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.foe) ? { foe: true } : {}), ...(entities.some((e) => e && e.body && e.body.vanish) ? { vanish: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.summon) ? { summon: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.pair) ? { pair: true } : {}), ...(xr ? { sweep: true } : {}), ...(entities.some((e) => e && e.mount) ? { mount: true } : {}), ...(tempo ? { clock: true } : {}), ...(styleMeter ? { style: true } : {}) , ...(gunplay ? { gunplay: true } : {}), ...(throwing ? { throwing: true } : {}), ...(boardOn ? { board: true } : {}), ...(aimView ? { aimView: true } : {}), ...(freeRun ? { freeRun: true } : {}), ...(carry ? { carry: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.dive) ? { dive: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.takedown) ? { takedown: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.startle) ? { startle: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.alert) ? { alert: true } : {}), ...(alarm ? { alarm: true } : {}), ...(knockout ? { knockout: true } : {}), ...(ghost ? { ghost: true } : {}), ...(veilsOn ? { veil: true } : {}), ...(barriersOn ? { barrier: true } : {}), ...(bossOn ? { bossLib: true, boss: true, mines: true } : minesOn ? { mines: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.stance) ? { stance: true } : {}), ...(mission ? { mission: true } : {}), ...(turretOn ? { turret: true } : {}), ...(steerOn ? { steer: true } : {}), ...(hoverOn ? { hover: true } : {}), ...(heldOn ? { heldGates: true } : {}), ...(treesOn ? { trees: true } : {}), ...(exploredOn ? { explore: true } : {}), ...(railOn ? { rail: true } : {}), ...(sfOn ? { starfighter: true } : {}), ...(frameOn ? { frame: true } : {}), ...(boatOn ? { boat: true } : {}), ...(busterOn ? { buster: true } : {}), ...(crushOn ? { crush: true } : {}), ...(camera && camera.rule === 'side-map' ? { sidemap: true } : {}), ...(scrollOn ? { scroll: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && e.rule.arsenal) ? { scrollPods: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && (e.rule.type === 'scroll-foe' || e.rule.type === 'scroll-mover')) ? { scrollFoes: true } : {}), ...(rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? { rupa: true } : {}), ...(trigger ? { trigger: true } : {}), ...(gusts ? { vayoAir: true } : {}), ...(vayoOn ? { vayoMove: true } : {}), ...(knock ? { knock: true } : {}), ...(loose ? { loose: true } : {}), ...(routeFind ? { routeFind: true } : {}), ...(glide ? { glide: true } : {}) })};
+const __CW = ${emissionSource({ ...(runner ? { runner: true } : {}), ...(heave ? { heave: true } : {}), ...(drivers ? { drivers: true } : {}), ...(roll ? { roll: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.hitstop) ? { hitstop: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.foe) ? { foe: true } : {}), ...(entities.some((e) => e && e.body && e.body.vanish) ? { vanish: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.summon) ? { summon: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.pair) ? { pair: true } : {}), ...(xr ? { sweep: true } : {}), ...(entities.some((e) => e && e.mount) ? { mount: true } : {}), ...(tempo ? { clock: true } : {}), ...(styleMeter ? { style: true } : {}) , ...(gunplay ? { gunplay: true } : {}), ...(throwing ? { throwing: true } : {}), ...(boardOn ? { board: true } : {}), ...(aimView ? { aimView: true } : {}), ...(freeRun ? { freeRun: true } : {}), ...(carry ? { carry: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.dive) ? { dive: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.takedown) ? { takedown: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.startle) ? { startle: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.alert) ? { alert: true } : {}), ...(alarm ? { alarm: true } : {}), ...(knockout ? { knockout: true } : {}), ...(ghost ? { ghost: true } : {}), ...(veilsOn ? { veil: true } : {}), ...(barriersOn ? { barrier: true } : {}), ...(bossOn ? { bossLib: true, boss: true, mines: true } : minesOn ? { mines: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.stance) ? { stance: true } : {}), ...(mission ? { mission: true } : {}), ...(turretOn ? { turret: true } : {}), ...(steerOn ? { steer: true } : {}), ...(hoverOn ? { hover: true } : {}), ...(heldOn ? { heldGates: true } : {}), ...(treesOn ? { trees: true } : {}), ...(exploredOn ? { explore: true } : {}), ...(railOn ? { rail: true } : {}), ...(sfOn ? { starfighter: true } : {}), ...(frameOn ? { frame: true } : {}), ...(boatOn ? { boat: true } : {}), ...(busterOn ? { buster: true } : {}), ...(crushOn ? { crush: true } : {}), ...(starSaberOn ? { saberArts: true } : {}), ...(camera && camera.rule === 'side-map' ? { sidemap: true } : {}), ...(scrollOn ? { scroll: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && e.rule.arsenal) ? { scrollPods: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && (e.rule.type === 'scroll-foe' || e.rule.type === 'scroll-mover')) ? { scrollFoes: true } : {}), ...(rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? { rupa: true } : {}), ...(trigger ? { trigger: true } : {}), ...(gusts ? { vayoAir: true } : {}), ...(vayoOn ? { vayoMove: true } : {}), ...(knock ? { knock: true } : {}), ...(loose ? { loose: true } : {}), ...(routeFind ? { routeFind: true } : {}), ...(glide ? { glide: true } : {}) })};
 const __world = __CW.createWorld({ entities: ${safeJson(entities)}, camera: ${safeJson(camera)}, pilot: ${safeJson(pilot)}${spectate ? ', spectate: true' : ''}${seats ? `, seats: ${safeJson(seats)}` : ''}, ai: ${safeJson(ai)}, colliders: ${safeJson(colliders)}${breakables ? `, breakables: ${safeJson(breakables)}` : ''}${loose ? `, loose: ${safeJson(loose)}` : ''}${heave ? `, heave: ${safeJson(heave)}` : ''}${drivers ? `, drivers: ${safeJson(drivers)}` : ''}${rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? `, rupa: ${safeJson(rupa)}` : ''}, match: ${safeJson(match)}${wreckExplodes ? `, wreckExplodes: ${safeJson(wreckExplodes)}` : ''}${tutorial ? `, tutorial: ${safeJson(tutorial)}` : ''}${aiDifficulty ? `, aiDifficulty: ${safeJson(aiDifficulty)}` : ''}${lock ? `, lock: ${safeJson(lock)}` : ''}${runner ? `, runner: ${safeJson(runner)}` : ''}${tempo ? `, tempo: ${safeJson(tempo)}` : ''}${styleMeter ? `, styleMeter: ${safeJson(styleMeter)}` : ''}${gusts ? ', vayoAir: true' : ''}${knock ? `, knock: ${safeJson(knock)}` : ''}${roll ? `, roll: ${safeJson(roll)}` : ''}${veilsOn ? `, veils: ${safeJson(veils)}` : ''}${barriersOn ? `, barriers: ${safeJson(barriers)}` : ''}${heldOn ? `, heldGates: ${safeJson(heldGates)}` : ''}${treesOn ? `, trees: ${safeJson(trees)}` : ''}${exploredOn ? `, explored: ${safeJson({ ...explored, map: undefined })}` : ''} });${hasLooks ? `
 // (what a member wears, seen: its looks by armour, kept on its entity for its body's variants and the RPG channel's dress)
 for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.looks.by).map((e) => [e.id, e.looks]))}) if (__world.byId[__l[0]]) __world.byId[__l[0]].looks = __l[1];` : ''}
@@ -1794,7 +1796,7 @@ function __toonKeyOf(e, g) {
   }
   K.lerp(__toonV, 0.15).normalize();${figHasHeld ? `
   // (the saber out only through a cut: its corners and its ink)
-  if (g.userData.toonHeld) { const out = e.swingT != null && !!e.mvMove ? 1 : 0; g.userData.toonHeld.value = out; if (g.userData.heldInks) for (const h of g.userData.heldInks) h.visible = !!out; }` : ''}${figHasGalaxy ? `
+  if (g.userData.toonHeld) { const out = (e.swingT != null && !!e.mvMove) || e.saberCharge > 0 ? 1 : 0; g.userData.toonHeld.value = out; if (g.userData.heldInks) for (const h of g.userData.heldInks) h.visible = !!out; }` : ''}${figHasGalaxy ? `
   __galT.value = __world.time || 0;` : ''}
   // (CHARGING: the buster's charge lights its body up on its FRESNEL, in the level reached's colour, as much as it is full,
   // pulsing on the world's clock, faster once a level is reached: the whole body a little, toward its silhouette most)
@@ -1805,7 +1807,10 @@ ${figHasSignal ? `  if (g.userData.toonSig) e.tellNow = g.userData.toonSig.value
       const lv = e.chargeLevel ? B.levels[e.chargeLevel - 1] : B.tap, c = __toonC.set(lv && lv.color != null ? lv.color : 0xfff2a8);
       const on = __chargePulse(e);
       Cg.set(c.r, c.g, c.b, Math.min(1, e.chargeFrac) * on);
-    } else Cg.w = 0;
+    }${starSaberOn ? ` else if (e.saberCharge > 0 && e.rule.strikeFx) {   // (the Star Saber's charge: the body lit in its blade's colour, Astro Mastery)
+      const c = __toonC.set(e.rule.strikeFx.color), on = 0.6 + 0.4 * Math.sin(2 * Math.PI * __world.time * (e.saberCharge >= 1 ? 6 : 3));
+      Cg.set(c.r, c.g, c.b, e.saberCharge * on);
+    }` : ''} else Cg.w = 0;
   }
 }
 const __toonC = new THREE.Color();${figHasGalaxy ? `
@@ -5489,13 +5494,13 @@ function __strandMake(e) {
   return { m, tip, base, halo: mk(true), blade: mk(false) };
 }
 // THE CUT'S TRAIL (round-look.js SABER_TRAIL): the light saber's slash drawn off its blade, continuous behind it: each frame
-// of a cut the blade's base and tip are kept (and between frames the blade turned about its base, so the tip's path stays
-// an arc), a ribbon through them, its newest end the blade's whole length, each older one drawn in toward the tip as it
-// ages, so the tail thins to a CRESCENT along the tip's arc, fading; across it the slash's light (the white-hot core along
+// of a cut the blade's base and tip are kept, a ribbon through them, its newest end the blade's whole length, each older one drawn in toward the tip as it
+// ages, so the tail thins to a CRESCENT along the tip's arc, fading (drawn through a curve, round between the kept blades);
+// across it the slash's light (the white-hot core along
 // the tip's edge, the hue, the hue deep at the blade's root)
 const __TRAIL = ${safeJson(SABER_TRAIL)};
 function __trailMake(e) {
-  const N = __TRAIL.samples, g = new THREE.BufferGeometry(), idx = [];
+  const N = __TRAIL.samples * __TRAIL.sub, g = new THREE.BufferGeometry(), idx = [];
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2 * 2), 2));
   for (let i = 0; i < N - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
   g.setIndex(idx); g.setDrawRange(0, 0);
@@ -5513,32 +5518,39 @@ function __trailMake(e) {
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.raycast = function () {}; m.renderOrder = 6; scene.add(m);
   return { m, pts: [] };
 }
-const __trA = new THREE.Vector3(), __trB = new THREE.Vector3(), __trD0 = new THREE.Vector3(), __trD1 = new THREE.Vector3();
-// (a frame's blade kept, and between it and the last the blade turned about its base: the tip's path an arc, not chords)
+const __trA = new THREE.Vector3();
+// (a frame's blade kept as it was: the curve the trail is drawn through gives what lies between, __trailDraw)
 function __trailKeep(R, A, B, t) {
   const P = R.pts, last = P[P.length - 1];
   if (last && t - last.t < 1e-6) return;
-  if (last) {
-    __trD0.subVectors(last.b, last.a); const l0 = __trD0.length(); __trD0.multiplyScalar(1 / Math.max(l0, 1e-6));
-    __trD1.subVectors(B, A); const l1 = __trD1.length(); __trD1.multiplyScalar(1 / Math.max(l1, 1e-6));
-    const ang = Math.acos(Math.max(-1, Math.min(1, __trD0.dot(__trD1)))), n = Math.max(1, Math.min(16, Math.ceil(ang / __TRAIL.step)));
-    for (let i = 1; i < n; i++) { const f = i / n; __trA.lerpVectors(last.a, A, f); __trB.lerpVectors(__trD0, __trD1, f).normalize().multiplyScalar(l0 + (l1 - l0) * f).add(__trA); P.push({ a: __trA.clone(), b: __trB.clone(), t: last.t + (t - last.t) * f }); }
-  }
   P.push({ a: A.clone(), b: B.clone(), t });
   while (P.length > __TRAIL.samples) P.shift();
 }
+// (drawn through a curve: each kept blade's root and end joined to the next by a Catmull-Rom of its neighbours, its sub a
+// span, so the trail's edges are round, never a run of chords)
+const __trC = (a, b, c, d, t, out) => { const t2 = t * t, t3 = t2 * t; return out.set(
+  0.5 * (2 * b.x + (-a.x + c.x) * t + (2 * a.x - 5 * b.x + 4 * c.x - d.x) * t2 + (-a.x + 3 * b.x - 3 * c.x + d.x) * t3),
+  0.5 * (2 * b.y + (-a.y + c.y) * t + (2 * a.y - 5 * b.y + 4 * c.y - d.y) * t2 + (-a.y + 3 * b.y - 3 * c.y + d.y) * t3),
+  0.5 * (2 * b.z + (-a.z + c.z) * t + (2 * a.z - 5 * b.z + 4 * c.z - d.z) * t2 + (-a.z + 3 * b.z - 3 * c.z + d.z) * t3)); };
+const __trR = new THREE.Vector3(), __trE = new THREE.Vector3();
 function __trailDraw(R) {
-  const now = __world.time, P = R.pts;
-  while (P.length && now - P[0].t > __TRAIL.life) P.shift();
+  const now = __world.time, P = R.pts, life = R.life || __TRAIL.life, SUB = __TRAIL.sub;
+  while (P.length && now - P[0].t > life) P.shift();
   const g = R.m.geometry, pos = g.attributes.position, uv = g.attributes.uv, n = P.length;
   if (n < 2) { g.setDrawRange(0, 0); return; }
-  for (let i = 0; i < n; i++) {
-    const S = P[n - 1 - i], u = Math.min(1, (now - S.t) / __TRAIL.life), k = __TRAIL.taper * Math.pow(u, 0.7);
-    __trA.lerpVectors(S.a, S.b, Math.max(__TRAIL.root, k));
-    pos.setXYZ(i * 2, __trA.x, __trA.y, __trA.z); pos.setXYZ(i * 2 + 1, S.b.x, S.b.y, S.b.z);
-    uv.setXY(i * 2, u, 0); uv.setXY(i * 2 + 1, u, 1);
+  // (newest first: the samples walked from the blade back along the trail, each span cut in SUB)
+  let v = 0;
+  for (let i = 0; i < n - 1; i++) {
+    const s0 = P[Math.min(n - 1, n - i)], s1 = P[n - 1 - i], s2 = P[n - 2 - i], s3 = P[Math.max(0, n - 3 - i)];
+    for (let k = 0; k < (i === n - 2 ? SUB + 1 : SUB); k++) {
+      const f = k / SUB, t = s1.t + (s2.t - s1.t) * f, u = Math.min(1, (now - t) / life), w = __TRAIL.taper * Math.pow(u, 0.7);
+      __trC(s0.a, s1.a, s2.a, s3.a, f, __trR); __trC(s0.b, s1.b, s2.b, s3.b, f, __trE);
+      __trA.lerpVectors(__trR, __trE, Math.max(__TRAIL.root, w));
+      pos.setXYZ(v * 2, __trA.x, __trA.y, __trA.z); pos.setXYZ(v * 2 + 1, __trE.x, __trE.y, __trE.z);
+      uv.setXY(v * 2, u, 0); uv.setXY(v * 2 + 1, u, 1); v++;
+    }
   }
-  pos.needsUpdate = true; uv.needsUpdate = true; g.setDrawRange(0, (n - 1) * 6);
+  pos.needsUpdate = true; uv.needsUpdate = true; g.setDrawRange(0, (v - 1) * 6);
 }
 const __stA = new THREE.Vector3(), __stB = new THREE.Vector3(), __stD = new THREE.Vector3(), __stS = new THREE.Vector3(), __stC = new THREE.Vector3();
 const __stShown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
@@ -5547,7 +5559,7 @@ function __strandFx(e) {
   if (T === undefined) { T = __strandMake(e); if (T !== undefined) __strands[e.id] = T; }
   if (!T) return;
   if (!T.trail) T.trail = __trailMake(e);
-  const on = !e.gone && __stShown(T.m)${figHasHeld ? ' && (!e.rule.sheathe || (e.swingT != null && !!e.mvMove))' : ''};
+  const on = !e.gone && __stShown(T.m)${figHasHeld ? ' && (!e.rule.sheathe || (e.swingT != null && !!e.mvMove) || e.saberCharge > 0)' : ''};
   T.halo.visible = T.blade.visible = on;
   if (!on) { __trailDraw(T.trail); return; }
   T.base.getWorldPosition(__stA); T.tip.getWorldPosition(__stB);
@@ -5555,7 +5567,7 @@ function __strandFx(e) {
   __stC.addVectors(__stA, __stB).multiplyScalar(0.5); __stS.subVectors(camera.position, __stC).cross(__stD).normalize();
   // (lit a little at rest, flaring through a cut's contact window)
   const P = e.strikeParams, live = e.swingT != null && P && e.swingT >= (P.from != null ? P.from : 0.3) - 0.1 && e.swingT <= (P.to != null ? P.to : 0.62) + 0.15;
-  const k = (live ? __STRAND.cut : __STRAND.idle) * (0.9 + 0.1 * Math.sin(__world.time * 9));
+  const k = (live ? __STRAND.cut : __STRAND.idle) * (0.9 + 0.1 * Math.sin(__world.time * 9))${starSaberOn ? ' * (1 + 0.8 * (e.saberCharge || 0))' : ''};
   for (const [q, w] of [[T.blade, __STRAND.body], [T.halo, __STRAND.halo]]) {
     const pos = q.geometry.attributes.position, end = __stB.clone().addScaledVector(__stD, w * __STRAND.cap);
     const c = [[__stA, -w], [__stA, w], [end, w], [end, -w]];
@@ -5564,6 +5576,7 @@ function __strandFx(e) {
   }
   // (its cut's trail: the blade kept through the cut's own window, its light's flare (not the wind-up before it), from the
   // hilt's top to the light's end)
+  if (e.mvMove) { const mv = e.rule.moveset && e.rule.moveset.moves[e.mvMove]; T.trail.life = mv && mv.arc >= 360 ? __TRAIL.wheel : __TRAIL.life; }
   if (live && e.mvMove) { __stD.subVectors(__stB, __stA).normalize(); __trailKeep(T.trail, __stA, __stB.clone().addScaledVector(__stD, __STRAND.body * __STRAND.cap), __world.time); }
   __trailDraw(T.trail);
 }
