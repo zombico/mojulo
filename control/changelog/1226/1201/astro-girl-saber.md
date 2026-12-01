@@ -10,3 +10,5 @@
   in toward the tip as it ages, so it thins to a crescent along the tip's arc and fades; the slash's light across it
   (the white-hot edge along the tip's path, the hue, the hue deep inward). The arc slash stays for a blade with no
   strand of light (the steel sword's), now itself a crescent tapering at both ends (`SLASH_LOOK.crescent`).
+- Fixed: the light saber's blade stayed drawn, floating where the cut ended, after every swing. Its shown was `undefined`
+  between cuts (no `saberOut` set) and three.js hides only `visible === false`; it is a true or false now.

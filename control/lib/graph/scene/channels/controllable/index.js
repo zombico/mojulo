@@ -5595,7 +5595,8 @@ function __strandFx(e) {
   if (T === undefined) { T = __strandMake(e); if (T !== undefined) __strands[e.id] = T; }
   if (!T) return;
   if (!T.trail) T.trail = __trailMake(e);
-  const on = !e.gone && __stShown(T.m)${figHasHeld ? ' && (!e.rule.sheathe || (e.swingT != null && !!e.mvMove) || e.saberCharge > 0 || e.saberOut)' : ''};
+  // (a true or false, never undefined: three.js hides only what is \`visible === false\`, so an unset saberOut kept the blade drawn)
+  const on = !e.gone && __stShown(T.m)${figHasHeld ? ' && (!e.rule.sheathe || (e.swingT != null && !!e.mvMove) || e.saberCharge > 0 || !!e.saberOut)' : ''};
   T.halo.visible = T.blade.visible = on;
   if (!on) { __trailDraw(T.trail); return; }
   T.base.getWorldPosition(__stA); T.tip.getWorldPosition(__stB);

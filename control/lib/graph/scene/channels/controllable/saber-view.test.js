@@ -22,6 +22,15 @@ describe('a light saber drawn only to cut', () => {
     expect(page).toContain('aToonHeld'); expect(page).toContain('heldInks');
     expect(plain).not.toContain('aToonHeld'); expect(plain).not.toContain('heldInks');
   });
+  it('sheathed between cuts: the blade\'s shown is false, never undefined (three.js draws all but visible === false)', () => {
+    const page = controllableChannelScript([hero(saberRule())], null, { body: fig(true) });
+    const line = page.split('\n').find((l) => l.includes('const on = !e.gone && __stShown(T.m)'));
+    const on = new Function('e', '__stShown', 'T', line.trim().replace('const on = ', 'return ').replace(/;$/, ''));
+    const e = { rule: saberRule(), swingT: null, mvMove: null, saberCharge: 0 }, shown = () => true;
+    expect(on(e, shown, {})).toBe(false);
+    expect(on({ ...e, swingT: 0.4, mvMove: 'saber-1' }, shown, {})).toBe(true);
+    expect(on({ ...e, saberOut: true }, shown, {})).toBe(true);
+  });
   it('its cut is its blade\'s trail, a crescent off the blade; the arc kept for a blade with no strand', () => {
     const page = controllableChannelScript([hero(saberRule())], null, { body: fig(false) });
     expect(page).toContain('__trailDraw'); expect(page).toContain('if (__strands[e.id]) return;');
