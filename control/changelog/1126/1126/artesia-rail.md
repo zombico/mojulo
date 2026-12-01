@@ -382,6 +382,29 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     which in an action game is always, so it darkened the screen's edges throughout play.
   - **The rail casts its foes** (`pitch-start.js`): the Fable of Artesia rail now applies its casting call when it
     pitches the world. Its levels had no foes, so the ambush on the coast road stood empty and nothing happened.
+- **The posed cape on a library's clips** (`polygonizer/cape-poses.js` `posedCapePacked`, `worlds/world-scene.js`
+  heroFigure), after the posed coat's principles on the fallen-angel rail:
+  - **The fault:** a cape or a cloak (`cloak`, `fit: 'cape'`) hangs on strings of its own bones, and an outside
+    library's clip knows none of them. The retarget hung each on the bone nearest it (`rig-tpose.js` tposeFrames), and
+    on Artesia all of them rode the neck through their neighbours: in play her cape was a board that nodded with her
+    head, the same in every pose.
+  - **The law:** each library clip carries a cape by its family, as a posed coat's hinges are set (`coat-poses.js`
+    coatFamily). It is framed from the trunk (the torso, else the pelvis, the neck or the head), so it turns with the
+    chest and never the head, and it is swung back about its top by its family's angle (`CAPE_POSE`): 3° at a stand, 10°
+    behind a gait, 24° off the legs on a run, 14° in a fight, 30° flown on a jump. The whole cape turns as one piece,
+    since a body drawn as rigid parts (every hero but a realistic one skin) opens a gap wherever two strings turn apart.
+  - **Kept:** a hero's own clips (their baked flow) and a hero with no cape, byte for byte.
+  - **Ceres:** the exile's cloak is worn off the arms (`arms: false`, as her own cape is), so they swing outside it
+    rather than through it, where the cloth on them had torn into shards at her sides.
+- **The HUD tells where, not what** (the second playtest: never spoil what is coming):
+  - **The way on** (`level/guide.js` `HIDDEN`): a fight, a find, a secret or a climax is shown as the place it is in
+    (the segment's name, with the bearing and the metres), never as what waits there. "An ambush on the coast road" is
+    "The coast road"; "The first zone's captain holds the drowned ruins" is "The drowned ruins". Its words stay the
+    book's (the journey's `say`). A traverse, a climb, a vista and a meet keep theirs.
+  - **No count of who is coming** (`gameworld/foes.js`): the wave a fight's falls wake comes without its banner ("2
+    more are coming"); they are seen as they come.
+  - **A scene hides the whole HUD** (`scene/channels/scene-channel.js`): the game UI's HUD (its hearts, its radar, its
+    objective) steps aside while a scene plays, as the page's own did.
 - **The hero's wardrobe: cosmetic skins** (`gameworld/hero-wardrobe.js`; `characters.hero.wardrobe`):
   - **The word:** `{ <id>: { name, unlock?, looks } }`. A skin's looks are an outfit build, colours, hair and a headgear
     word over the hero's own, never the body. So its rig is the hero's, and every clip the hero plays (the library's,

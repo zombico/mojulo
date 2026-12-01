@@ -563,7 +563,7 @@ export function hostileCast(G, level, ends, { refs, hero = true, hurt = null, ra
   const cues = came.flatMap((beat) => {
     const mine = P.filter((p) => p.beat === beat), before = P.filter((p) => p.beat === mine[0].after), v = `__came_${beat.replace(/[^a-z0-9]+/gi, '_')}`;
     return [...before.map((q) => ({ id: `fell-${q.id}`, when: { down: q.id }, once: true, then: { add: v, by: 1 } })),
-      { id: `come-${beat}`, when: { var: v, gte: before.length }, once: true, then: [...mine.map((p) => ({ spawn: p.id })), { say: mine.length > 1 ? `${mine.length} more are coming` : 'Another is coming', as: 'banner', ttl: 3 }] }];
+      { id: `come-${beat}`, when: { var: v, gte: before.length }, once: true, then: mine.map((p) => ({ spawn: p.id })) }];
   });
   return { figures, entities, pilot, ...(cues.length ? { play: { cues } } : {}) };
 }

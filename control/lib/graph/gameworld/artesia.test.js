@@ -160,6 +160,8 @@ describe('the approach', () => {
     expect(G.lessons.map((x) => x.fact)).toEqual(['move', 'look', 'jump', 'sprint']);
     expect(G.steps.map((x) => x.id)).toEqual(['ambush', 'ambush-rest', 'road-on']);
     expect(G.steps.at(-1).say).toBe(`Follow Rhayu to ${REGIONS[0].blocks[0]}`);
+    // (the fights shown as where they are, never as what waits there: the HUD spoils no ambush)
+    expect(G.steps.slice(0, 2).map((x) => x.say)).toEqual(['The coast road', 'The coast road']);
     // (the ambush is a place a story stands its people at, a tile up the road from where she arrives, in sight of it:
     // the story opens on it in a scene, so play starts in the fight)
     const ambush = stageSpots(E).find((x) => x.id === 'ambush');

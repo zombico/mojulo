@@ -382,6 +382,18 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
     if (!clips[clip]) throw new Error(`figures.${name}: clips.${state} names '${clip}', which the hero does not have (it has ${Object.keys(pack.clips).join(', ')}${lib ? `; the ${lib.id} library has ${Object.keys(lib.clips).join(', ')}` : ''})`);
     clips[state] = clips[clip];
   }
+  // (a hero in a CAPE playing a library's clips: the retarget hung its strings on the bone nearest them, the neck, so it
+  // rode the head as a board the legs strode through; each such clip carries it by the trunk, swung back by the clip's
+  // family, polygonizer/cape-poses.js. Its own clips, and a hero with no cape, as they were)
+  if (lib && pack.bones.some((b) => /_capeS\d+$/.test(b.id))) {
+    const [{ posedCapePacked }, { coatFamily }] = await Promise.all([import('@/lib/graph/polygonizer/cape-poses.js'), import('@/lib/graph/polygonizer/coat-poses.js')]);
+    const posed = new Map();
+    for (const [key, clip] of Object.entries(clips)) {
+      if (pack.clips[key] === clip || !lib.clips[key]) continue;
+      if (!posed.has(clip)) posed.set(clip, posedCapePacked(clip, pack.bones, coatFamily(key)));
+    }
+    for (const [key, clip] of Object.entries(clips)) if (posed.has(clip)) clips[key] = posed.get(clip);
+  }
   // its OWN MOVES (`moves`: state → a clip of its own, egocube/moves.js `fieldStatesOf`): a state plays the hero's own
   // clip when it has it, over the library's; one it lacks keeps what the state played (absent ⇒ the same figure)
   // (a party battle's repertoire, egocube/moves.js battleMovesOf: its acts by name, `battle`, played by the page's battle
