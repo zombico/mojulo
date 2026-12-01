@@ -14,3 +14,13 @@
   so two cues that each declare an area at one spot leave one never fired, while two that name the same anchor or
   spot share its place and both fire.
 - A new UI law, `use-apart`, advises when two use cues each declare an area at one spot, and names the fix.
+- A building's rooms, doorways and pieces can be named by a play block's cues, as a stage's anchors are: a room by its
+  tag (`'101'`), a doorway by its door's (`'101A'`), a piece as `<room>/<type>@<n>` (`'201/dresser@1'`), or an item the
+  person placed and named by its name. A cue such as `when: { use: { anchor: '201/dresser@1' } }` is placed beside the
+  dresser with no coordinates written. Ids are scoped to their room, so furnishing a room again renumbers only that
+  room's pieces.
+- A cue on a building's anchor reaches in feet (about five, more for a long piece) and holds to its own floor, so an
+  upstairs dresser is not reached from the room below. With no `r`, a cue on a room watches the room itself.
+- `mint_building` and `update_sketch` answer with a building's anchors when it is a level or carries a play block, and
+  a cue naming one it has not is refused where it is written, listing the anchors it has.
+- A building without a play block is built exactly as before; a stage's cues lower exactly as before.

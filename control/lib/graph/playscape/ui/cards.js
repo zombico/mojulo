@@ -181,6 +181,8 @@ function cuesCard() {
     'USE ZONES THAT OVERLAP: one press of the interact key answers ONE place, the one whose centre is nearest the walker.',
     '  Two cues that each declare their own area ({ at, r }) at one spot: one of them never fires. Two cues that name the',
     '  same anchor or spot share its one place, and one press fires both. (The laws warn of the first: use-apart.)',
+    'A BUILDING\'S ANCHORS (card building-level): a room by its tag (\'101\'), a doorway by its door\'s (\'101A\'), a piece as',
+    '  <room>/<type>@<n> (\'201/dresser@1\') or a named item by its name; r in feet; a zone holds to its own floor.',
     'ROUTINES (a level with a clock): play.routines: [{ who, plan: [{ hour, to: place, pose? }, …] }] walk each to its place hour by hour.',
     'BATTLE (turn-based): play.battle: { hero?: { atk, hp: var }, foes: [{ who, at, name?, hp?, atk? }] }: walk up, attack / guard / flee.',
     'PARTY BATTLES: play.rpg: { party: [{ id, class, level?, joins? }], encounters?: [{ id, foes, at?, who? }], random?, classes?,',

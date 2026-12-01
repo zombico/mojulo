@@ -12,6 +12,8 @@ import { mintBuilding, mintBuildingHandler } from '@/lib/mcp/tools/building';
 import { mintSchoolComplex } from '@/lib/mcp/tools/scene-school';
 import { buildingNext, OUTCOME_CARDS } from '@/lib/mcp/tools/building-next';
 import { readStructure } from '@/lib/graph/structure/read';
+import { playAnchorsOf } from '@/lib/graph/structure/anchors';
+import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
 
 beforeEach(() => {
   closeDb();
@@ -87,6 +89,23 @@ describe('mint_building — a level and a play block are checked where they are 
     await expect(updateSketchHandler({ ref: 'pl-ok', patch: [{ op: 'set', path: '/play', value: play }] })).rejects.toThrow(/kind is one of/);
     expect(SketchRepository.getByRef('pl-ok').manifest.play.items.radio.kind).toBe('thing');
   }, 120_000);
+
+  it('a cue on a piece of a minted house lowers beside it in the World; one naming a piece it has not is refused', async () => {
+    const minted = mintBuilding({ title: 'h', manifest: { seed: 7, furnish: true, level: { goal: 'top' } }, ref: 'an-house' });
+    // (a piece of the house as minted: chosen in code), and the mint's answer names it
+    const piece = playAnchorsOf({ ...SketchRepository.getByRef('an-house').manifest, play: {} }).find((a) => a.kind === 'prop');
+    expect(minted.anchors.pieces).toContain(piece.id);
+    expect(mintBuilding({ title: 'h', manifest: { seed: 7 }, ref: 'an-plain' }).anchors).toBeUndefined();   // neither a level nor plays
+    const play = { menus: [{ id: 'm1', kind: 'read', title: 'It', text: 'A memory.' }], cues: [{ id: 'touch', when: { use: { anchor: piece.id } }, then: { open: 'm1' } }] };
+    await updateSketchHandler({ ref: 'an-house', patch: [{ op: 'set', path: '/play', value: play }] });
+    const row = SketchRepository.getByRef('an-house');
+    const { payload } = await resolveWorldScene({ ref: row.ref, title: row.title, manifest: row.manifest });
+    const src = JSON.stringify(payload).match(new RegExp(`\\{"type":"zone","zone":"use-${piece.id.replace(/[/@]/g, '\\$&')}"[^}]*\\}`));
+    expect(src).not.toBeNull();
+    expect(JSON.parse(src[0])).toMatchObject({ use: piece.id, planar: false, watch: 'player' });
+    await expect(updateSketchHandler({ ref: 'an-house', patch: [{ op: 'set', path: '/play/cues/0/when/use/anchor', value: 'dresser-1' }] }))
+      .rejects.toThrow(/the anchor 'dresser-1', which this building has not/);
+  }, 300_000);
 });
 
 describe('mint_building — a store, a restaurant, a mall', () => {

@@ -167,13 +167,18 @@ export function wallColliders(read, toWorld) {
   return out;
 }
 
+/** Plan feet to the building's World frame (a floor-kernel building's is reflected: world y = −plan y). */
+export function planToWorld(read) {
+  const flip = PLAN_FRAME.has(read.occupancy?.id ?? 'house');
+  return { flip, toWorld: (p) => [r2(p[0]), r2(flip ? -p[1] : p[1])] };
+}
+
 /**
  * The level a building makes: { spawn, heading, goal: { room, at }, route, colliders, frame } in world frame, or
  * { error } when it cannot make one (no door in, a goal that names no room, no flight to the goal's storey).
  */
 export function buildingLevel(read, { goal = 'top' } = {}) {
-  const flip = PLAN_FRAME.has(read.occupancy?.id ?? 'house');
-  const toWorld = (p) => [r2(p[0]), r2(flip ? -p[1] : p[1])];
+  const { flip, toWorld } = planToWorld(read);
   const ground = read.storeys.some((s) => s.index === 0) ? 0 : read.storeys[0].index;
   const doors = read.elements.doors.filter((d) => d.storey === ground && d.exterior);
   const door = doors.find((d) => d.entry) || doors[0];
