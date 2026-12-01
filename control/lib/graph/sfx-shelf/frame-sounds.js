@@ -57,6 +57,9 @@ export const FRAME_UNITS = freeze({
   // (the patrol ship's parts: a lift pod's drive held under it, a turret's heavy rounds, each a wreck as it goes)
   'patrol-pod': { hum: ['ion-drive'], down: ['frame-wreck'] },
   'patrol-gun': { shot: ['railgun-shot'], down: ['explosion'] },
+  // (a mobile refinery's in fortress mode: its heavy guns, its power cells humming till they blow)
+  'fortress-gun': { shot: ['railgun-shot'], down: ['explosion'] },
+  'fortress-cell': { hum: ['ion-drive'], down: ['frame-wreck'] },
   hammer: { missile: ['missile-launch'], hum: ['tank-tracks'], down: ['explosion'] },
   bastion: { shot: ['railgun-shot'], down: ['explosion'] },
   gnat: { shot: ['vulcan-burst'], every: 0.5, hum: ['drone-motors'], down: ['grenade-blast'] },

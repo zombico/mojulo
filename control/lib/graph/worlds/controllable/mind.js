@@ -5,11 +5,11 @@
  * every arena bout steps byte-identically.
  *
  * The rule is `ai` (the name minted worlds carry). One frame, in the order the situations are met:
- *   commitments  an in-flight roll, charge or swing owns the body and finishes (parity: the player's do too)
+ *   commitments  an in-flight roll or swing owns the body and finishes (parity: the player's do too)
  *   idle         the world switch is off, or nothing to target: stand down
  *   notice       pickTarget: the pilot, the nearest live body, or the nearest enemy
- *   pressed      reflexes on edges, consumed once: roll off the line after a stagger, roll back off a clash
- *   strike       the counter (charge beats swing), the blade commit with its timeout and give-up, the trigger
+ *   pressed      reflexes on edges, consumed once: roll off the line after a stagger
+ *   strike       the blade commit with its timeout and give-up, the trigger
  *   engage       spacing by the tool in hand (rush · skirmish · siege) and the juke cadence
  *   lost         the give-up: no blade landed in time, guns a while
  * A `rule.mind` temperament gates the whole engagement: passive never engages, defensive only once hurt. Its motivation
@@ -18,7 +18,7 @@
  *
  * TUNING is two tables, the matrix's own (held equal to lib/graph/mind/vocab.js by mind.test.js):
  *   MIND_SKILL           accuracy and latency: how well it carries out what it decided
- *   MIND_AGGRESSIVENESS  spacing, juke uptime, escape-roll laziness, knockdowns, the opportunist's counter read
+ *   MIND_AGGRESSIVENESS  spacing, juke uptime, escape-roll laziness, knockdowns
  * A world's `aiDifficulty` names a tier, (skill × aggressiveness), for the whole class of minds (AI_DIFFICULTY). A
  * character tunes its own on top with `rule.mind: { skill?, aggressiveness?, tune? }` (a boss fine-tuned). Without
  * `rule.mind` it reads the world's tier untouched.
@@ -26,8 +26,7 @@
  * BUILDER CONTRACT (compose.js): import-free inside the function; maneuvers.js precedes it (`armSwitchReady`, the
  * loadout switch's ready time), and nav.js (`navPath`, `navClear`).
  * Field ownership: the e.ai- family (aiFire, aiClock, the wobble/juke/boost clocks, ranged rotation picks, the combo
- * chain), the melee commit and give-up clocks, the tackle fields shared with the platform tackle (so stepTackle
- * adjudicates a mind's charge identically), state.aiTuning / aiEnabled.
+ * chain), the melee commit and give-up clocks, state.aiTuning / aiEnabled.
  */
 
 export function buildMind(E) {
@@ -53,11 +52,11 @@ export function buildMind(E) {
     defensive:   { dodgeCdMul: 3,   standoffMul: 1.3,  closeMul: 0.55, boostBurstMul: 0.5,  boostRestMul: 1.8, noTopple: true },
     wary:        { dodgeCdMul: 3,   standoffMul: 1.3,  closeMul: 0.55, boostBurstMul: 0.5,  boostRestMul: 1.8, noTopple: true },
     bold:        { dodgeCdMul: 1.6, standoffMul: 1.12, closeMul: 0.8,  boostBurstMul: 0.75, boostRestMul: 1.3 },
-    opportunist: { dodgeCdMul: 1,   standoffMul: 1,    closeMul: 1,    boostBurstMul: 1,    boostRestMul: 1,   tackleGuard: true },
+    opportunist: { dodgeCdMul: 1,   standoffMul: 1,    closeMul: 1,    boostBurstMul: 1,    boostRestMul: 1 },
     relentless:  { dodgeCdMul: 0.8, standoffMul: 0.85, closeMul: 1.2,  boostBurstMul: 1.2,  boostRestMul: 0.8 },
   };
   // A world tier is one (skill × aggressiveness) pair. ABSENT aiDifficulty stays null: the untuned brain, which `max`
-  // reproduces exactly (every multiplier neutral) while adding the opportunist's counter read.
+  // reproduces exactly (every multiplier neutral).
   const tier = (skill, aggr) => ({ ...MIND_SKILL[skill], ...MIND_AGGRESSIVENESS[aggr] });
   const AI_DIFFICULTY = { easy: tier('novice', 'wary'), medium: tier('regular', 'bold'), max: tier('ace', 'opportunist') };
   const NEUTRAL_AGGRESSION = { dodgeCdMul: 1, standoffMul: 1, closeMul: 1, boostBurstMul: 1, boostRestMul: 1 };
@@ -72,7 +71,7 @@ export function buildMind(E) {
     const t = { ...MIND_SKILL.ace, ...NEUTRAL_AGGRESSION, ...(base || {}) };
     if (m.skill && MIND_SKILL[m.skill]) Object.assign(t, MIND_SKILL[m.skill]);
     if (m.aggressiveness && m.aggressiveness in MIND_AGGRESSIVENESS) {
-      for (const k of ['dodgeCdMul', 'standoffMul', 'closeMul', 'boostBurstMul', 'boostRestMul', 'noTopple', 'tackleGuard']) delete t[k];
+      for (const k of ['dodgeCdMul', 'standoffMul', 'closeMul', 'boostBurstMul', 'boostRestMul', 'noTopple']) delete t[k];
       Object.assign(t, MIND_AGGRESSIVENESS[m.aggressiveness] || {});
     }
     if (m.tune) Object.assign(t, m.tune);
@@ -81,7 +80,7 @@ export function buildMind(E) {
     if (ph) {
       if (ph.skill && MIND_SKILL[ph.skill]) Object.assign(t, MIND_SKILL[ph.skill]);
       if (ph.aggressiveness && ph.aggressiveness in MIND_AGGRESSIVENESS) {
-        for (const k of ['dodgeCdMul', 'standoffMul', 'closeMul', 'boostBurstMul', 'boostRestMul', 'noTopple', 'tackleGuard']) delete t[k];
+        for (const k of ['dodgeCdMul', 'standoffMul', 'closeMul', 'boostBurstMul', 'boostRestMul', 'noTopple']) delete t[k];
         Object.assign(t, MIND_AGGRESSIVENESS[ph.aggressiveness] || {});
       }
       if (ph.tune) Object.assign(t, ph.tune);
@@ -110,7 +109,7 @@ export function buildMind(E) {
     if (e.phaseShiftT != null) {
       e.phaseShiftT -= dt;
       if (e.phaseShiftT > 0) { e.moving = false; e.invincible = true; e.locomotion = 'phase_shift'; return true; }
-      e.phaseShiftT = null; e.locomotion = 'forward'; if (e.cineT == null) e.invincible = false;
+      e.phaseShiftT = null; e.locomotion = 'forward'; e.invincible = false;
     }
     const ps = phasesOf(r.mind);
     if (!ps.length || !(e.hpMax > 0) || !e.body || e.downed) return false;
@@ -216,7 +215,7 @@ export function buildMind(E) {
     e.dodgeT = 0; e.dodgeClip = 'dodge_sideroll'; e.dodgeKind = 'side'; e.dodgeSign = sd < 0 ? -1 : 1;
     e.dodgeSpent = false; e.dodgeCdT = (r.dodgeCooldown ?? 8) * (dif ? dif.dodgeCdMul : 1);
     e.dodgeCount = (e.dodgeCount || 0) + 1;
-    dodgeExhaust(e, r);   // the roll spends the thruster — no instant tackle/boost follow-up
+    dodgeExhaust(e, r);   // the roll spends the thruster — no instant boost follow-up
   }
 
   // ── NOTICE: who ────────────────────────────────────────────────────────────────────────
@@ -887,7 +886,7 @@ export function buildMind(E) {
     const dif = tuningOf(e, world);
     e.aiFire = 0;
     e.thrust = 0; e.thrustYaw = 0; e.boosting = false;   // reset per frame; a boost burst (opt-in r.boost) re-arms them
-    if (e.aiBoostRestT > 0) e.aiBoostRestT = Math.max(0, e.aiBoostRestT - dt);   // post-roll boost/tackle lockout
+    if (e.aiBoostRestT > 0) e.aiBoostRestT = Math.max(0, e.aiBoostRestT - dt);   // post-roll boost lockout
     const f = fwdXY(t.heading), rt = rightXY(t.heading);
 
     // COMMITMENTS. An in-flight roll OWNS the body (i-frames, no re-aim; the renderer tumbles the rig).
@@ -905,22 +904,6 @@ export function buildMind(E) {
         e.locomotion = e.dodgeClip || 'dodge_sideroll'; e.moving = true; e.invincible = !e.dodgeSpent; e.gaitPhase = 0;
         const ang = Math.min(1, e.dodgeT) * (r.dodgeTurns ?? 1) * TAU;
         e.tumble = { axis: [f[0] * (e.dodgeSign || 1), f[1] * (e.dodgeSign || 1), 0], angle: ang };   // barrel-roll about forward
-        return;
-      }
-    }
-    // A committed charge along `e.tackleDir` owns the body like the platform tackle: invincible, no re-aim. stepTackle
-    // (an entity action, after the rule) adjudicates the ram and the counter, and stops the charge on the first body
-    // it rams, so this block yields the frame it connects.
-    if (e.tackleT != null) {
-      e.tackleT += dt / (r.tackleDur ?? 2);
-      if (e.tackleT >= 1) { e.tackleT = null; e.tackleDir = null; if (e.cineT == null) e.invincible = false; }
-      else {
-        const tsp = (r.tackleSpeed ?? r.boostSpeed ?? speed * 3.5) * dt;
-        if (e.tackleDir) { t.pos[0] += e.tackleDir[0] * tsp; t.pos[1] += e.tackleDir[1] * tsp; if (r.space && e.tackleDir[2]) t.pos[2] += e.tackleDir[2] * tsp; }
-        if (!r.space && world && world.colliders) block(t, r, eye, world);   // the charge is solid: it slides along a wall
-        if (!r.space) standOnGround(t, r, eye, world);
-        e.locomotion = 'boost'; e.moving = true; e.invincible = true; e.tumble = null;
-        e.gaitPhase = (e.gaitPhase || 0) + tsp / strideLen; e.boosting = true; e.thrust = 1;
         return;
       }
     }
@@ -1064,40 +1047,6 @@ export function buildMind(E) {
         return;
       }
     }
-    // Blades crossed (stepClash armed `clashRetreat`): roll BACK off the clash line, blended with a sidestep, and hand
-    // the fight to shooting (the give-up is already armed), so duels don't relock into an endless clash.
-    if (e.clashRetreat) {
-      e.clashRetreat = false;
-      if (r.dodge !== false && (e.dodgeCdT || 0) <= 0) {
-        e.aiDodgeSide = e.aiDodgeSide === 1 ? -1 : 1;
-        const ux = dx / dist2d, uy = dy / dist2d;
-        rollOff(e, r, dif, [(-ux - uy * e.aiDodgeSide) * 0.7071, (-uy + ux * e.aiDodgeSide) * 0.7071], rt);
-        e.locomotion = 'dodge_sideroll'; e.invincible = true; e.gaitPhase = 0; e.moving = true;
-        return;
-      }
-    }
-
-    // STRIKE: the counter (the opportunist's `tackleGuard`). The target throws a RAW swing it can SEE (inside its
-    // front cone, `tackleGuardCone`, default 1.1 rad) and in a charge's reach: square up and body-check down the line;
-    // stepTackle stuffs the swing (charge beats swing). A spent thruster can't charge; a short cooldown stops a whiff
-    // re-charging every frame. Rolling the swing beats it for free (i-frames), which is why the blade is restrained below.
-    if (dif && dif.tackleGuard && (e.tackleCdT || 0) <= 0 && !(e.aiBoostRestT > 0)
-        && target.swingT != null && target.strikeParams && target.staggerT == null && !target.downed
-        && (f[0] * dx + f[1] * dy) / dist2d >= Math.cos(r.tackleGuardCone ?? 1.1)) {
-      const tspeed = r.tackleSpeed ?? r.boostSpeed ?? speed * 3.5;
-      const mdz0 = target.transform.pos[2] - t.pos[2];
-      const tdist = r.space ? Math.hypot(dx, dy, mdz0) : dist2d;
-      if (tdist < (r.tackleReach ?? 8) + tspeed * (r.tackleDur ?? 2) * 0.6) {
-        const ux = dx / dist2d, uy = dy / dist2d;
-        e.tackleDir = r.space ? (() => { const n = Math.hypot(dx, dy, mdz0) || 1e-6; return [dx / n, dy / n, mdz0 / n]; })() : [ux, uy];
-        t.heading = Math.atan2(dy, dx);   // square up so stepTackle's front cone catches the swinger
-        e.tackleT = 0; e.tackleHits = {};
-        e.tackleCount = (e.tackleCount || 0) + 1;   // audio WHOOMPH edge (like the platform tackle)
-        e.tackleCdT = r.aiTackleCooldown ?? 1.5;
-        e.invincible = true; e.tumble = null; e.locomotion = 'boost'; e.moving = true; e.gaitPhase = 0;
-        return;
-      }
-    }
     // A seat with no pilotRule (an arena opponent) carries its loadout on its own rule.
     const lo = e.pilotRule && Array.isArray(e.pilotRule.loadout) ? e.pilotRule.loadout
       : (e.rule && Array.isArray(e.rule.loadout) ? e.rule.loadout : null);
@@ -1117,10 +1066,7 @@ export function buildMind(E) {
     const mdz = target.transform.pos[2] - t.pos[2];
     const targetHigh = !r.space && Math.abs(mdz) > meleeVReach;
     const meleeDist = r.space ? Math.hypot(dx, dy, mdz) : dist2d;
-    // The opportunist's RESTRAINT: it fears the mirror, so it draws the blade only when the target can't charge back
-    // (mid-roll, or reeling). Every other tuning commits as before.
-    const targetSafeMelee = !(dif && dif.tackleGuard) || target.dodgeT != null || targetReeling;
-    const meleeCommit = !!meleeCfg && !target.downed && !targetHigh && targetSafeMelee && (!e.groupId || e.groupToken)
+    const meleeCommit = !!meleeCfg && !target.downed && !targetHigh && (!e.groupId || e.groupToken)
       && (meleeDist < meleeReach * 3 || (targetReeling && meleeDist < meleeReach * 9));
     if (meleeCommit) {
       e.meleeCommitT = (e.meleeCommitT || 0) + dt;

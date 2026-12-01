@@ -96,6 +96,10 @@ const HALL_LIGHT = (lamps, glow, haze, sky = DESERT_SKY) => f({ reference: 'isla
 const BELT_SKY = f({ zenith: '#010102', horizon: '#04050a', fog: '#08090c' });
 const BELT = f({ reference: 'gothic-night', moon: f({ color: '#fff8ee', elevation: 30, azimuth: 235, gain: 1.75 }), outsideFog: 0.04, sky: BELT_SKY,
   heavens: f({ void: f({ stars: 1, glow: 0.35 }), disc: f({ size: 0.45, glow: 0.6 }), companion: f({ azimuth: 150, elevation: 26, size: 2.4, phase: 0.55, color: '#5c564e' }) }) });
+// (BLOOMQUARRY'S ROCK, the company's station outside Mars's orbit: the belt's light, and Mars where the neighbouring rock
+// hangs, a red world large and near, low in the black sky due west (an azimuth is the world's angle from +x))
+// (its sun behind the yard's eye on Mars, higher and harder than the belt's: what was made is seen, lit, against it)
+const QUARRY = f({ ...BELT, moon: f({ ...BELT.moon, azimuth: 20, elevation: 38, gain: 2.4 }), heavens: f({ ...BELT.heavens, companion: f({ azimuth: 180, elevation: 14, size: 11, phase: 0.85, color: '#b4532a' }) }) });
 // (a dark carbonaceous rock: charcoal regolith, its fresh crater walls a shade paler, no varnish where nothing weathers)
 const REGOLITH = f({ stone: '#3e3a36', floor: '#55504a', trim: '#7a736a', accent: '#d07a2a', grass: '#605a52', foliage: '#47423c', water: '#55504a', sand: '#6a645c', shade: 220 });
 const BELT_ROCK = f({ beds: f([f({ to: 6, value: -0.1 }), f({ to: 40 }), f({ to: 2000, toward: 'trim', mix: 0.3, value: 0.05 })]), blend: 3, thin: false, wear: f({ edge: 0.3, crease: 0.35, reach: 1.4 }), sections: f({ size: 30, value: 0.08, hue: 0.06 }) });
@@ -135,6 +139,26 @@ export const FIELD_GEOCUBES = f({
       'Hard low light and no air: every rim and block throws a long shadow, its shade the regolith leaned blue, never black.',
       'Charcoal rock in value steps, no hue: the colour is kept for what was made, a frame and its paint.',
       'The craters are the ground: bowls to drop into and fight across, their rims the cover.',
+    ]),
+  }),
+  'bloomquarry': f({
+    id: 'bloomquarry', title: 'Bloomquarry', reads: 'The company\'s rock outside Mars\'s orbit: charcoal regolith worked flat for a yard under a black sky, Mars large and red over it, the Sun small and hard',
+    light: QUARRY, colour: REGOLITH, register: f({ steps: 0, key: 0.42 }), surfaces: SURFACES, inside: INSIDE,
+    outside: f({ ...FIELD_OUTSIDE('asteroid', { dry: true, rock: BELT_ROCK, seed: 'bloomquarry' }), relief: BROKEN }),
+    why: f([
+      'The sky is the darkest thing, and Mars the one colour in it: a red world low over the yard, where the rock is going.',
+      'Hard low light and no air: every gantry and block throws a long shadow, its shade the regolith leaned blue, never black.',
+      'Charcoal rock in value steps, no hue: the colour is kept for what was made, the yard\'s machines and a frame\'s paint.',
+    ]),
+  }),
+  'x2-a78': f({
+    id: 'x2-a78', title: 'X2-A78', reads: 'Rock Hydra\'s prospect in the belt: charcoal spurs and blocks round a worked floor under a black sky, the Sun small and hard, a neighbouring rock hanging over it',
+    light: BELT, colour: REGOLITH, register: f({ steps: 0, key: 0.42 }), surfaces: SURFACES, inside: INSIDE,
+    outside: f({ ...FIELD_OUTSIDE('crag', { dry: true, rock: BELT_ROCK, seed: 'x2-a78' }), relief: BROKEN }),
+    why: f([
+      'The sky is the darkest thing: black at noon, the stars out, the Sun a small white disc a third of ours.',
+      'The spurs are the cover from a fortress\'s guns: tall rock between a frame and its bastions, clefts to close through.',
+      'Charcoal rock in value steps, no hue: the colour is kept for what was made, a refinery\'s hazard bands and a frame\'s paint.',
     ]),
   }),
   'belt-crag': f({
@@ -186,6 +210,8 @@ export const FIELD_GEOCUBE_PALETTES = f({
   'sandstone-gorge': f({ intent: 'a red sandstone canyon, its floor and its river under a deep desert sky', key: 'mid', heat: 0.55, weight: 0.2, activity: 0, scheme: 'complementary', hues: f({ sky: 212, rock: 16, soil: 24, ground: 30, foliage: 64, accent: '#2f7fd0' }) }),
   'scree-scarp': f({ intent: 'a brown scarp over pale scree fans in a hard dry light', key: 'mid', heat: 0.45, weight: 0.2, activity: -0.1, scheme: 'analogous', hue: '#8e5a40', hues: f({ sky: 214, accent: '#2f7fd0' }) }),
   'belt-asteroid': f({ intent: 'a charcoal asteroid under a black sky, one warm accent', key: 'low', heat: -0.1, weight: 0.5, activity: -0.4, scheme: 'mono-accent', hues: f({ rock: 30 }), lock: f({ accent: '#d07a2a' }) }),
+  'bloomquarry': f({ intent: 'a charcoal yard rock under a black sky, Mars red over it, one warm accent', key: 'low', heat: -0.05, weight: 0.5, activity: -0.3, scheme: 'mono-accent', hues: f({ rock: 30 }), lock: f({ accent: '#d07a2a' }) }),
+  'x2-a78': f({ intent: 'a charcoal crag in the belt under a black sky, one warm accent', key: 'low', heat: -0.1, weight: 0.5, activity: -0.4, scheme: 'mono-accent', hues: f({ rock: 30 }), lock: f({ accent: '#d07a2a' }) }),
   'belt-crag': f({ intent: 'a charcoal crag in the belt under a black sky, one warm accent', key: 'low', heat: -0.1, weight: 0.5, activity: -0.4, scheme: 'mono-accent', hues: f({ rock: 30 }), lock: f({ accent: '#d07a2a' }) }),
   'crater-plain': f({ intent: 'a stony desert plain struck by meteorites under a deep sky', key: 'mid', heat: 0.5, weight: 0.2, activity: 0.1, scheme: 'analogous', hue: '#86503a', hues: f({ sky: 214, accent: '#2f7fd0' }) }),
   'smelter-hall': f({ intent: 'a steelworks melt shop: dark steel and concrete in smoke, lit by lamps and molten metal', key: 'low', heat: 0.4, weight: 0.5, activity: 0.2, scheme: 'mono-accent', hues: f({ rock: 210 }), lock: f({ accent: '#ff7a1a' }) }),

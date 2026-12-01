@@ -51,7 +51,6 @@ function digestEntity(e) {
   if (e.swingT != null) d.swingT = e.swingT;
   if (e.dodgeT != null) d.dodgeT = e.dodgeT;
   if (e.tackleT != null) d.tackleT = e.tackleT;
-  if (e.clashT != null) d.clashT = e.clashT;
   if (e.dropping) d.dropping = true;
   if (e.spawnGuard) d.spawnGuard = true;
   if (e.thrust) d.thrust = e.thrust;
@@ -78,7 +77,6 @@ function digestFrame(state, frame) {
       dead: !!state.match.dead,
     };
   }
-  if (state.cinematic) d.cinematic = true;
   return d;
 }
 

@@ -801,7 +801,6 @@ export function buildCombatRanged(E) {
     else if (e.weapon) tickWeapon(e.weapon, dt);
     if (e.swingT == null && e.strikeCdT > 0) e.strikeCdT = Math.max(0, e.strikeCdT - dt);
     if (e.dodgeT == null && e.dodgeCdT > 0) e.dodgeCdT = Math.max(0, e.dodgeCdT - dt);
-    if (e.tackleT == null && e.tackleCdT > 0) e.tackleCdT = Math.max(0, e.tackleCdT - dt);   // ai NEWTYPE tackle-guard re-charge
     if (e.readyT > 0) e.readyT = Math.max(0, e.readyT - dt);
   }, 10);
 
@@ -812,7 +811,7 @@ export function buildCombatRanged(E) {
   // the global input — the no-ghost-fire invariant kept in both directions. A DROPPING suit
   // can't fire (control is suppressed mid-air), so its spawn guard can't break until it lands.
   E.registerEntityAction('weapon', (e, input, dt, state, world, owns) => {
-    const suppressed = owns.reaction || owns.drop || owns.clash || owns.cine;
+    const suppressed = owns.reaction || owns.drop;
     const firesForPilot = !e.pilotable || state.pilotId === e.id || E.seated(state, e);
     if (e.weapon && !suppressed && e.rule && e.rule.type === 'ai') stepWeapon(e, { fire: e.aiFire ? 1 : 0 }, dt, state);
     // (a moveset's hero, gameworld/combos.js: its sidearm on S, never mid-swing; L and H are its blades; a holster's
@@ -880,13 +879,13 @@ export function buildCombatRanged(E) {
     p.vel[0] = (n[0] / nl) * sp; p.vel[1] = (n[1] / nl) * sp; p.vel[2] = (n[2] / nl) * sp;
   }
   E.registerEntityAction('missiles', (e, input, dt, state, world, owns) => {
-    if (!(e.rule && e.rule.missiles) || owns.reaction || owns.drop || owns.cine) return;
+    if (!(e.rule && e.rule.missiles) || owns.reaction || owns.drop) return;
     const firesForPilot = !e.pilotable || state.pilotId === e.id || E.seated(state, e);
     stepMissiles(e, e.rule.type === 'ai' ? {} : firesForPilot ? input : {}, dt, state);
   }, 11);
-  // a body owner (reaction / drop / clash / cine) interrupts a held weapon charge.
+  // a body owner (reaction / drop) interrupts a held weapon charge.
   registerEntityAssert('charge-cancel', (e, dt, owns) => {
-    if (e.weapon && (owns.reaction || owns.drop || owns.clash || owns.cine)) cancelWeaponCharge(e.weapon);
+    if (e.weapon && (owns.reaction || owns.drop)) cancelWeaponCharge(e.weapon);
   }, 10);
   // R14: advance in-flight projectiles + adjudicate bursts (after all entities move, before cameras).
   // Also lazily seeds the fx pools on legacy states (projectiles/bursts here, clashes for melee).

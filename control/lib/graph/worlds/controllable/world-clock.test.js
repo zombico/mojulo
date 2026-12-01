@@ -195,16 +195,13 @@ describe('the impact cam: a moment takes the camera on the two it knows', () => 
     CW.tempoMoment(none, 'go');
     expect(none.camera.rule.type).toBe('__probeCam');
   });
-  it('never takes the camera from a scene\'s shot or the tackle cinematic, and leaves a scene\'s shot where it was', () => {
+  it('never takes the camera from a scene\'s shot, and leaves a scene\'s shot where it was', () => {
     const scene = fight('two');
     CW.castOps(scene, [{ op: 'shot', shot: { frame: 'wide', on: ['hero'] } }]);
     run(scene, 1);
     expect(scene.camera.rule).toMatchObject({ type: 'shot', frame: 'wide' });
     run(scene, Math.round(0.4 / DT));
     expect(scene.camera.rule).toMatchObject({ type: 'shot', frame: 'wide' });
-    const cine = fight('two', { cinematic: { a: 'hero', b: 'foe', side: 1 } });
-    run(cine, 1);
-    expect(cine.camera.rule.type).toBe('__probeCam');
   });
   it('a moment that takes over without a cam hands the camera back', () => {
     const w = fight('two');

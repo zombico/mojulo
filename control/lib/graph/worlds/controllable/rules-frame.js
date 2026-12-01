@@ -709,7 +709,7 @@ export function buildRulesFrame(E) {
     e.lastHit = { by: L.by, to: tg.id, t: state.time };
   }
   E.registerEntityAction('frame-weapons', (e, input, dt, state, world, owns) => {
-    if (!(e.rule && e.rule.type === 'frame') || !e.rule.slots || owns.reaction || owns.drop || owns.cine || e.downed || e.gone) return;
+    if (!(e.rule && e.rule.type === 'frame') || !e.rule.slots || owns.reaction || owns.drop || e.downed || e.gone) return;
     // (reeling: its triggers are dead, but its guns' timers still run, a reload finished in the reel)
     if (e.stagger > 0) { for (const slot of ['armR', 'armL', 'backR', 'backL']) { const W = e.rule.slots[slot]; if (W && W.st) { W.st.cd = Math.max(0, W.st.cd - dt); if (W.st.rl > 0) { W.st.rl = Math.max(0, W.st.rl - dt); if (W.st.rl === 0) W.st.ammo = W.mag ?? 9999; } W.st.prev = false; } } return; }
     if (!state.projectiles) { state.projectiles = []; state.bursts = []; state.projSeq = 0; state.burstSeq = 0; }
@@ -837,7 +837,8 @@ export function buildRulesFrame(E) {
       if (!S || e.gone || e.dormant) continue;
       const p = e.transform.pos, by = (ids) => (ids || []).map((id) => state.byId[id]).filter(Boolean);
       const pods = by(S.pods), guns = by(S.guns);
-      if (!e.crippled && pods.length && pods.every((q) => q.downed || q.gone)) {
+      // (a part asleep, a fortress's before its fortress mode, stands: never down, its armour whole)
+      if (!e.crippled && pods.length && pods.every((q) => (q.downed || q.gone) && !q.dormant)) {
         e.crippled = true; e.crippledAt = state.time || 0;
         // (WHOLE, its pods the fight: their last down, the ship is beaten, its guns gone with it as it falls)
         if (S.whole) { for (const q of guns) if (!q.downed && q.body) { q.body.hp = 0; q.downed = true; q.invincible = false; } if (e.body) e.body.hp = 0; e.downed = true; }
@@ -857,7 +858,7 @@ export function buildRulesFrame(E) {
       p[2] = g + (S.alt ?? 60) * k + (S.bob ?? 1.5) * Math.sin((state.time || 0) * 0.6);
       e.transform.roll = e.crippled ? -0.09 * Math.min(1, ((state.time || 0) - e.crippledAt) / (S.fall ?? 4)) : 0;
       let hp = 0, max = 0;
-      for (const q of S.whole ? pods : [...pods, ...guns]) { const m = (q.body && q.body.hpMax) || 0; max += m; if (!q.downed && !q.gone) hp += Math.max(0, q.body.hp || 0); }
+      for (const q of S.whole ? pods : [...pods, ...guns]) { const m = (q.body && q.body.hpMax) || 0; max += m; if (q.dormant) hp += m; else if (!q.downed && !q.gone) hp += Math.max(0, q.body.hp || 0); }
       if (e.body && max > 0 && !e.downed) { e.body.hpMax = max; e.body.hp = Math.max(1, hp); }
     }
   }, 31);
