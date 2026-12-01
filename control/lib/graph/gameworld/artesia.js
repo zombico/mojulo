@@ -119,6 +119,8 @@ export const RAMBA = f({ name: 'Ramba', glow: f({ colour: '#8cc8ff', size: 0.08 
 // the hero door's pages
 export const AMARA = f({ name: 'Amara', glow: f({ colour: '#ffb43c', size: 0.08 }), joins: 'freed-amara', motion: f({ vibe: f(['light']) }), looks: {body: {cast: {pole: 'female', build: 'chibi'}, register: 'lowpoly', tune: {stature: 0.45}}, head: {expression: {blink: 0.08, smile: 0.55, open: 0.1, brow: -0.15}, face: {eyeWidth: 1.05, eyeHeight: 1.08, iris: 1.04}}, hair: {hair: ['side-tail']}, colour: {palette: {Skin: '#f6e2cc', Hair: '#e98aa3', Top: '#fff3dc', Bottom: '#e3972f'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.45, fit: 0.6, coverage: 0.9, ornament: 2}, language: {top: {family: 'knit', sleeve: 'short', hem: 'hip', fit: 'fitted'}, bottom: {kind: 'skirt', family: 'woven', leg: 'mini', cut: 'aline'}, feet: 'boots', tuck: true, focal: 'belt'}, tones: {Top: '#fff3dc', Bottom: '#e3972f', Trim: '#d9a441', Button: '#d9a441', Buckle: '#d9a441', Leather: '#8a5a2b', Shoes: '#8a5a2b'}}, pieces: [{kind: 'sash', colour: 'trim'}, {kind: 'bracers', colour: 'trim'}, {kind: 'wings', colour: 'accent', spar: 'trim', span: 0.55, rise: 0.45, sweep: 0.2}], intent: {palette: {base: '#fff3dc', secondary: '#e3972f', trim: '#d9a441', accent: '#f8e6b0', leather: '#8a5a2b', metal: '#d9a441'}, symmetry: 'symmetric'}}} });
 const HARBOUR = REGIONS[0].blocks[0];
+// (the ambush's first goblin, as the casting call names it: the coast road's one awake foe, levels.js foe ids)
+const AMBUSHER = 'foe-grunt-1';
 /** His moments: he stands among the goblins at the ambush; won, he thanks her (she is silent) and walks on to the road's
  * end; at the harbour village he says where they are. Each finds its place as the world is bound (story.js). */
 // (THE OPENING: the premise in beats, a slideshow played over the game before the coast road, game/flow.js `slides`)
@@ -132,10 +134,20 @@ export const CERES_OPENING = f([
 ]);
 export const CERES_STORY = f([
   f({ id: 'ceres-opening', when: f({ slot: 'opening' }), slides: CERES_OPENING }),
-  // (the encounter: a man beset by goblins on the road; she casts off the exile's cloak, her own colours under it, and the
-  // fight begins: the moment sets `robe-off`, the coast road's opening outfit cast off on it, hero-wardrobe.js `opening`)
-  f({ id: 'robe-off', who: ['rhayu'], where: f({ level: APPROACH.id, place: 'ambush' }), stand: f({ rhayu: 'ambush' }), when: f({ reach: 14 }), sets: ['robe-off'], beats: f([
+  // (the encounter, a scene the coast road opens on: she walks up the road in the exile's cloak; a man beset by goblins
+  // cries out; she casts off the cloak, her own colours under it (`flag:robe-off`, the coast road's opening outfit cast
+  // off on it, hero-wardrobe.js `opening`), and play begins in the fight. The goblin up first is held on its mark while
+  // the scene plays and handed back to its mind as it ends; once cast off, never again)
+  f({ id: 'robe-off', who: ['rhayu'], where: f({ level: APPROACH.id, place: 'ambush' }), stand: f({ rhayu: 'ambush' }), when: f({ start: true }), if: f({ not: 'robe-off' }), beats: f([
+    f({ do: f([f({ walk: f({ who: AMBUSHER, to: 'ambush', then: 'stay' }) }), f({ walk: f({ who: 'hero', to: 'ambush', speed: 1.6, then: 'stay' }) })]) }),
+    f({ shot: f({ frame: 'wide', on: f(['hero']), move: 'track' }), for: 4 }),
+    f({ do: f({ stop: 'hero' }) }),
+    f({ shot: f({ frame: 'wide', on: f(['rhayu', AMBUSHER]) }), for: 1 }),
     f({ line: f({ who: 'rhayu', say: 'Help! Someone, help me! They will have my cart and my neck!' }) }),
+    f({ shot: f({ frame: 'close', on: f(['hero']) }), for: 1.2 }),
+    f({ do: f({ emit: 'flag:robe-off' }) }),
+    f({ shot: f({ frame: 'low', on: f(['hero']), move: 'push' }), for: 1.6 }),
+    f({ do: f({ stop: AMBUSHER }) }),
   ]) }),
   f({ id: 'rhayu-thanks', who: ['rhayu'], where: f({ level: APPROACH.id, place: 'ambush' }), stand: f({ rhayu: 'ambush' }), when: f({ won: 'ambush-rest' }), sets: ['met-rhayu'], beats: f([
     f({ line: f({ who: 'rhayu', say: 'Gone, all of them. I owe you my life, and my cart.' }) }),
@@ -298,9 +310,10 @@ export const CERES_FOLK = f({ named: CERES_NAMED, dress: f({ lagoona: 'coastal',
     thanks: 'With this, the false prince\'s word can be proved false.' }),
 ]) });
 
-/** The approach as a gameworld level: one block, ridden onto, its ambush and the road on; Lagoona's light and cube. */
+/** The approach as a gameworld level: one block, walked onto, its ambush in sight (the story opens on it) and the road
+ * on; Lagoona's light and cube. */
 export function ceresApproach({ geocube } = {}) {
-  const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, on: `Follow Rhayu to ${HARBOUR}` });
+  const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, inSight: true, on: `Follow Rhayu to ${HARBOUR}` });
   const cube = regionCube(geocube, R);
   return { ...level, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }

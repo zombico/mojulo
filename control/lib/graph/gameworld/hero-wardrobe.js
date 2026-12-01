@@ -9,8 +9,9 @@
  *     unlock    the store's gate that opens it (game/store-kernel.js evalGate: { has, slice? } an item carried,
  *               { flag, slice? } a flag set, { completed } a level won); absent, worn from the start
  *     opening   { level, until }: the story's outfit, worn on that level from its start (whatever the wardrobe holds) and
- *               cast off as the flag `until` is set (a moment's `sets`): the hero's own clothes on, a puff of cloth, at
- *               once (the cast's `wear` op), as the first fight begins
+ *               cast off as the flag `until` is raised (a moment's `sets`, or a scene's `emit: 'flag:<until>'` mid-way):
+ *               the hero's own clothes on, a puff of cloth, at once (the cast's `wear` op); carried in already set, the
+ *               hero's own from the start
  *     looks     what it changes, in the hero door's words, over the hero's own (everything it leaves out is the hero's):
  *               underlayer  an outfit build (its clothes and pieces: the hero's looks.underlayer)
  *               colour      { palette } its colours over the hero's (the skin and the hair kept unless named)
@@ -37,7 +38,8 @@
  *   wearOpening(manifest, id, until)  → the level with its pilot in skin `id` from its start (that skin's figures copied
  *                                   under names of their own, `<figure>-in-<id>`, its body and combat on them, the hero's
  *                                   own built beside them: `wears`) and cast off on `flag:<until>` (the cast's `wear` op,
- *                                   and a puff); a level whose pilot has no such skin as it is
+ *                                   and a puff; on `flag-carried:<until>`, the wear alone); a level whose pilot has
+ *                                   no such skin as it is
  *   wardrobeMenu(G)               → [{ id, name, unlock? }] the game's wardrobe for its shell's level list, or null
  *
  * Pure. A world whose hero has no wardrobe adds nothing.
@@ -45,7 +47,7 @@
 import { HEADGEAR_WORDS } from '../headgear/wear.js';
 // (a flag set raises `flag:<name>` on the bus: playscape/ui/scenes.js flagEvent, written here, the reader not importing
 // the play's modules)
-const flagEvent = (name) => `flag:${name}`;
+const flagEvent = (name) => `flag:${name}`, flagCarried = (name) => `flag-carried:${name}`;
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const SKIN_KEYS = ['name', 'unlock', 'looks', 'opening'], LOOK_KEYS = ['underlayer', 'colour', 'hair', 'headgear'];
@@ -165,7 +167,8 @@ export function wearOpening(manifest, id, until) {
   const pilot = { ...e, body: { ...e.body, figure: to(e.body?.figure) }, ...(combat ? { rule: { ...e.rule, combat } } : {}), wears: Object.values(robe) };
   const entities = manifest.entities.map((x, i) => (i === k ? pilot : x));
   const on = flagEvent(until), events = manifest.events ?? {};
-  const reactions = [...(events.reactions ?? []), { on, do: 'ctrl', op: 'wear', who: e.id, figures: robe }, { on, do: 'ctrl', op: 'puff', who: e.id, is: 'smoke' }];
+  // (cast off here with a puff; already cast off, carried in from an earlier level, worn so from the start)
+  const reactions = [...(events.reactions ?? []), { on, do: 'ctrl', op: 'wear', who: e.id, figures: robe }, { on, do: 'ctrl', op: 'puff', who: e.id, is: 'smoke' }, { on: flagCarried(until), do: 'ctrl', op: 'wear', who: e.id, figures: robe }];
   return { ...manifest, figures, entities, events: { ...events, reactions } };
 }
 

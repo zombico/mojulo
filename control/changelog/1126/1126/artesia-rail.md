@@ -368,11 +368,15 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **A cast op that re-dresses** (`worlds/controllable/cast.js` op `wear { figures }`): a character's body and its
     combat figures follow the map, in place, mid-play. The page builds each figure a character `wears` before play, so
     the change is instant (`scene/channels/controllable/index.js`).
-  - **The coast road:**
-    - Artesia walks it alone with her sword, wearing the exile skin: no horse and no fairy yet. Ramba joins at the
-      harbour village.
-    - Up the road Rhayu cries for help, a band of goblins on him. As she reaches him she casts off the cloak (the
-      `robe-off` moment), and the combat lesson starts.
+  - **The coast road opens on a scene; play starts in the fight:**
+    - Artesia comes home alone with her sword, in the exile skin: no horse and no fairy yet. Ramba joins at the harbour
+      village.
+    - The level opens on the encounter (the `robe-off` moment, `when: { start: true }`, once). She walks up the road in
+      the cloak; Rhayu cries for help, goblins on him; she casts off the cloak mid-scene (`emit: 'flag:robe-off'`), and
+      the camera is handed back in her own outfit, in front of the fight. The goblin up first is held on its mark while
+      the scene plays (a walk that stays) and handed back to its mind as it ends.
+    - The ambush stands a tile up from where she arrives, in sight of it (`world-map.js` `approachLevel` `inSight`).
+    - Carried in already cast off (the road walked back to), she wears her own from the start (`flag-carried:<until>`).
   - **No vignette over play** (`artesia.js` `ceresWorld` `ui.theme`): Ceres's interface keeps the world's look (the
     storybook preset an action RPG starts from) without its overlay. That vignette is drawn whenever the HUD is up,
     which in an action game is always, so it darkened the screen's edges throughout play.

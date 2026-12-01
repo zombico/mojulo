@@ -153,18 +153,22 @@ function terraces(G, steps) {
  * lock-on and the dodge (`after` the first), the way on held until both are won. Then the road on (`on`: what the way
  * on is said to be, a story's follow).
  *
- *   approachLevel({ name, town?, ridden?, foe?, on? }) → { level, ambush: <beat id>, tile }   the level recipe, the
- *                                             ambush's beat id (a story's place: levels.js stageSpots) and its tile
+ *   approachLevel({ name, town?, ridden?, foe?, on?, inSight? }) → { level, ambush: <beat id>, tile }   the level
+ *                                             recipe, the ambush's beat id (a story's place: levels.js stageSpots) and
+ *                                             its tile. `inSight`: the ambush a tile up from where she arrives, in
+ *                                             sight of it, for a story that opens on it in a scene (play starts in the
+ *                                             fight, the lessons in it)
  */
 export const APPROACH = Object.freeze({ ambush: 'ambush', rest: 'ambush-rest', road: 'road-on' });
-export function approachLevel({ name = 'the road', town = null, ridden = false, foe = 'grunt', on = null } = {}) {
+export function approachLevel({ name = 'the road', town = null, ridden = false, foe = 'grunt', on = null, inSight = false } = {}) {
   const size = WORLD_MAP.size, m = MID(size), S = 'A';
   const plan = { size, rows: [S], route: [S], key: { [S]: { name, fill: 'through', ...(town ? { town } : {}), ...(ridden ? { ride: 'up' } : {}) } } };
   const L = PLACE_LIGHT[name];
   if (L) plan.key[S] = { ...plan.key[S], palette: { shift: { ...L.shift } } };
   const P = readPlan(plan), out = gateTile(size, P.sides[S].out);
-  // (the ambush a tile short of the way on: the road's far half, beyond a foe's sight of where she arrives)
-  const tile = [m, size - 2], cap = name[0].toUpperCase() + name.slice(1);
+  // (the ambush a tile short of the way on: the road's far half, beyond a foe's sight of where she arrives; in sight, a
+  // tile up from it)
+  const tile = [m, inSight ? 1 : size - 2], cap = name[0].toUpperCase() + name.slice(1);
   const beats = [
     { id: 'controls', at: S, kind: 'arrival', say: cap, teach: [...(ridden ? ['dismount'] : []), 'move', 'look', 'jump', 'sprint'], pace: 'calm' },
     { id: APPROACH.ambush, at: S, tile, kind: 'fight', say: `An ambush on ${name}`, foes: { [foe]: 1 }, teach: 'strike', pace: 'tension' },

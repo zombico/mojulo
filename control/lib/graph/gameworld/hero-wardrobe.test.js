@@ -80,6 +80,8 @@ describe('the hero\'s wardrobe: outfits over the hero\'s own body', () => {
     expect(O.events.reactions).toEqual([
       { on: 'flag:robe-off', do: 'ctrl', op: 'wear', who: 'hero', figures: { 'hero-in-robe': 'hero', 'hero-sheathed-in-robe': 'hero-sheathed' } },
       { on: 'flag:robe-off', do: 'ctrl', op: 'puff', who: 'hero', is: 'smoke' },
+      // (carried in already cast off: the hero's own from the start, no puff)
+      { on: 'flag-carried:robe-off', do: 'ctrl', op: 'wear', who: 'hero', figures: { 'hero-in-robe': 'hero', 'hero-sheathed-in-robe': 'hero-sheathed' } },
     ]);
     // (the worn skin still carries the hero's own names; a skin the pilot lacks leaves the level as it is)
     expect(wornSkin(O, 'robe').figures['hero-sheathed-in-robe']).toEqual(fig('r-sh-robe'));

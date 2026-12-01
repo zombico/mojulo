@@ -149,7 +149,7 @@ describe('the crossing from a freed dragon\'s lair to the next region', () => {
 // a quest step saying so
 describe('the approach', () => {
   const L = ceresApproach({ geocube: { from: 'island-noon', palette: { seed: 3 } } }), lv = { grid: { tile: L.glyphs.tile, plan: L.glyphs.plan }, sketch: L.glyphs.sketch };
-  it('one block walked, in its region\'s light: the controls, the ambush up the road, the road on', () => {
+  it('one block walked, in its region\'s light: the controls, the ambush in sight up the road, the road on', () => {
     const R0 = REGIONS.find((R) => R.id === APPROACH.region);
     expect(L.glyphs.plan.route).toHaveLength(1);
     // (she comes home on foot: no horse on the road, Seimos met later on the plains)
@@ -160,9 +160,11 @@ describe('the approach', () => {
     expect(G.lessons.map((x) => x.fact)).toEqual(['move', 'look', 'jump', 'sprint']);
     expect(G.steps.map((x) => x.id)).toEqual(['ambush', 'ambush-rest', 'road-on']);
     expect(G.steps.at(-1).say).toBe(`Follow Rhayu to ${REGIONS[0].blocks[0]}`);
-    // (the ambush is a place a story stands its people at, up the road from where she arrives, short of the way on)
+    // (the ambush is a place a story stands its people at, a tile up the road from where she arrives, in sight of it:
+    // the story opens on it in a scene, so play starts in the fight)
     const ambush = stageSpots(E).find((x) => x.id === 'ambush');
-    expect(ambush.at[0]).toBeGreaterThan(E.spawn[0] + 48);
+    expect(ambush.at[0] - E.spawn[0]).toBeGreaterThan(12);
+    expect(ambush.at[0] - E.spawn[0]).toBeLessThan(30);
     expect(ambush.at[0]).toBeLessThan(E.exit[0]);
   });
 
@@ -181,8 +183,11 @@ describe('the approach', () => {
       { id: 'rhayu-thanks', level: APPROACH.id, node: 'A', place: 'ambush' },
       { id: 'rhayu-harbour', level: REGIONS[0].id, node: 'A', slot: 'before' },
     ]);
-    // (the encounter as she reaches it, its moment casting off the exile's cloak; the thanks on the fight's win)
-    expect(B.byStage[`${APPROACH.id}/A`].scenes.map((x) => x.when)).toEqual([{ enter: expect.objectContaining({ r: 14 }) }, { on: 'won:ambush-rest' }]);
+    // (the encounter the road opens on, a scene: the cloak cast off in it, once; the thanks on the fight's win)
+    const [open, thanks] = B.byStage[`${APPROACH.id}/A`].scenes;
+    expect([open.when, open.if, thanks.when]).toEqual([{ start: true }, { not: 'robe-off' }, { on: 'won:ambush-rest' }]);
+    expect(open.beats.filter((b) => b.do).flatMap((b) => [b.do].flat()).map((d) => Object.keys(d)[0])).toEqual(['walk', 'walk', 'stop', 'emit', 'stop']);
+    expect(open.beats.some((b) => b.do?.emit === 'flag:robe-off')).toBe(true);
     // (the creator's own story wins)
     expect(ceresWorld({ ...W, story: [], quests: [] }).story).toEqual([]);
   }, 60_000);
