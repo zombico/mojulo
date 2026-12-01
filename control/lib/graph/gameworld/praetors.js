@@ -210,6 +210,30 @@ export const PRAETORS = f({
       bake: f({ finish: f({ Plate: 'metal', Accent: 'metal', Hide: f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#2c1d12': f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), Kilt: 'leather' }), strength: 1 }),
       rim: f([0.35, 0.8, 0.75, 0.6, 3]) }),
     vanish: f({ die: 'fall', is: 'sink', linger: 2 }),
+    // HIS GUARD: low behind the tall shield, stood upright before him (its long edge runs along his forearm: the arm
+    // reaches forward and down, the elbow nearly straight, so it stands as a wall and is never laid flat), its edge before his chin, his left foot forward under it and the right heel
+    // up behind; the spear couched at his right hip, its point level past the shield's edge, as a cobra waits
+    stance: f([
+      f({ support: 'both', stance: 2.1, stagger: 0.42, heelR: -18, crouch: 0.3, spine: f({ lean: f(['forward', 0.16]), twist: f(['right', 0.22]) }), hinge: 10, head: f({ pitch: -6 }),
+        armL: A(-0.3, 0.6, -0.74), elbowL: 22, armR: A(0.42, -0.38, -0.82), elbowR: 96 }),
+    ]),
+    // HIS BLOWS, the spear in his right hand (gripped as a blade, its head leading from the fist and rising a little off
+    // the arm's line, so a level thrust is made with the arm reaching a little down) and the shield on his left arm: the Adder's Thrust coiled back low behind the
+    // shield, the spear drawn along his forearm, then struck out flat and long, the shield swung aside; the Hide Sweep
+    // drawn wide behind him, then swung across at chest height; the Shield Drive set low behind the shield, then driven in
+    // with the whole body behind it; the Serpent's Spit reared back, the chin up, then the head struck forward
+    poses: f({
+      lunge: f({ wound: f({ crouch: 0.42, spine: f({ lean: f(['forward', 0.2]), twist: f(['right', 0.42]) }), armR: A(0.5, -0.45, -0.74), elbowR: 70, armL: A(-0.28, 0.62, -0.73), elbowL: 20, head: f({ pitch: -6 }) }),
+        struck: f({ crouch: 0.32, spine: f({ lean: f(['forward', 0.5]), twist: f(['left', 0.3]) }), armR: A(0.1, 0.72, -0.69), elbowR: 0, armL: A(-0.6, 0.25, -0.5), elbowL: 50, head: f({ pitch: -10 }) }) }),
+      scythe: f({ wound: f({ crouch: 0.24, spine: f({ twist: f(['right', 0.55]) }), armR: A(0.8, -0.4, -0.45), elbowR: 20, armL: A(-0.3, 0.6, -0.74), elbowL: 22, head: f({ pitch: -12 }) }),
+        struck: f({ crouch: 0.28, spine: f({ twist: f(['left', 0.5]), lean: f(['forward', 0.15]) }), armR: A(-0.42, 0.62, -0.66), elbowR: 6, armL: A(-0.6, -0.2, -0.6), elbowL: 40, head: f({ pitch: 0 }) }) }),
+      charge: f({ wound: f({ crouch: 0.42, spine: f({ lean: f(['forward', 0.35]) }), armL: A(-0.15, 0.75, -0.64), elbowL: 15, armR: A(0.4, -0.6, -0.7), elbowR: 60, head: f({ pitch: -10 }) }),
+        struck: f({ crouch: 0.3, spine: f({ lean: f(['forward', 0.6]) }), armL: A(-0.1, 0.85, -0.52), elbowL: 10, armR: A(0.45, -0.55, -0.7), elbowR: 70, head: f({ pitch: -14 }) }) }),
+      venom: f({ wound: f({ crouch: 0.12, spine: f({ arch: 0.3 }), armR: A(0.45, 0.3, -0.84), elbowR: 40, armL: A(-0.4, 0.5, -0.77), elbowL: 20, head: f({ pitch: -24 }) }),
+        struck: f({ crouch: 0.2, spine: f({ lean: f(['forward', 0.45]) }), armR: A(0.45, 0.35, -0.82), elbowR: 40, armL: A(-0.45, 0.55, -0.3), elbowL: 55, head: f({ pitch: 10 }) }) }),
+    }),
+    // (his walk a serpent's: low and long and smooth, the body carried level and leaning in, no roll, no hurry)
+    walk: f({ stepWidth: 0.28, stanceKnee: 32, strideLength: 0.52, swingLift: 26, hipSway: 0.05, pelvisRot: 6, shoulderRot: 5, weightShift: 0.4, lean: 0.26, tilt: 14, seconds: 1.45 }),
     // (the character door's words, read off the drawing and the operator's notes: a lean frame drawn tall and upright, a
     // V of broad silver pauldrons; a bear's head worn over his own (its skull, snout, ears and the upper jaw's fangs over
     // his brow, laid as kit on the head: hand-placed, re-placed if the head's tune changes), the hood its pelt down the
@@ -388,7 +412,7 @@ export const PRAETORS = f({
         ]),
         tones: f({ OutfitSecond: '#121012', OutfitAccent: '#3a3428', OutfitTrim: '#9c6f35' }) }) }),
       palette: f({ Skin: '#1c1a1c', Top: '#1c1a1c', Bottom: '#1c1a1c', Shoes: '#141012', Kilt: '#0c0a0a', Hide: '#2c1d12', Crease: '#0e0906', Ember: '#5a1408', Fang: '#ddd2b4', Plate: '#b4c2a2', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Accent: '#b4c2a2', Leather: '#141012', Glow: '#f0b030' }),
-      gear: f({ right: f({ item: 'staff', style: 'grave', parts: f({ hilt: 'pole', end: 'blade', blade: 'leaf', endLength: 42, shaft: f(['matte', '#b4bca6']) }) }), left: f({ item: 'shield', style: f({ id: 'volgoth', dials: f({ stylize: 0.15, mass: 1.05, focus: 'boss', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', shield: f({ outline: 'round', device: 'vine', focus: 'boss', board: f(['wood', '#4a3220']) }) }), edge: f({ fuller: 0.2, bevel: 0.6 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'bronze', finish: 'turned', film: f({ nm: 8 }) }), accent: f({ metal: 'silver', finish: 'brushed' }), wrap: f(['leather', '#2a1e16']) }) }), parts: f({ outline: 'tower', construction: 'planks', board: f(['wood', '#4a3220']) }) }) }) }) }),
+      gear: f({ right: f({ hold: 'blade', item: 'staff', style: 'grave', parts: f({ hilt: 'pole', end: 'blade', blade: 'leaf', endLength: 42, shaft: f(['matte', '#b4bca6']) }) }), left: f({ item: 'shield', style: f({ id: 'volgoth', dials: f({ stylize: 0.15, mass: 1.05, focus: 'boss', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', shield: f({ outline: 'round', device: 'vine', focus: 'boss', board: f(['wood', '#4a3220']) }) }), edge: f({ fuller: 0.2, bevel: 0.6 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f({ metal: 'bronze', finish: 'turned', film: f({ nm: 8 }) }), accent: f({ metal: 'silver', finish: 'brushed' }), wrap: f(['leather', '#2a1e16']) }) }), parts: f({ outline: 'tower', construction: 'planks', board: f(['wood', '#4a3220']) }) }) }) }) }),
   // THE THIRD: Caillus, the last of the three that teach, a knight in full plate and no cloak: a helm crowned with a spike
   // and a white mane streaming from it, a grilled faceplate with amber eyes behind it, great pale pauldrons, his arms
   // and breast in a violet-black plate; a greatsword with a toothed edge held across him in both hands. Heavy, and his

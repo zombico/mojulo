@@ -149,6 +149,18 @@ describe('variety: height and atmosphere', () => {
     expect(of(plain, 'stage:banner-trim')).toHaveLength(0);
     expect(of(plain, 'stage:banner-device')).toHaveLength(0);
   });
+  it('a plot room under an oculus: its key light straight down from the vault, its shaft to the floor; a throne its focus; piers over its niches', () => {
+    const room = CRYPT.rooms.at(-1).id, of = (X, g) => X.faces.filter((f) => f.group === g);
+    const plain = assembleStageScene(CRYPT), O = assembleStageScene({ ...CRYPT, plot: { [room]: { oculus: { r: 1.5, color: '#bfe8d2' }, focus: 'throne', walls: { piers: true } } } });
+    const disc = of(O, 'stage:window').find((f) => f.normal[2] === -1);
+    expect(disc).toBeTruthy();
+    expect(O.shafts.some((sh) => sh.a.every((p) => p[2] > sh.b[0][2] + 1))).toBe(true);
+    // (the throne's bronze band, the piers' rings, and the room's niches kept under them)
+    expect(of(O, 'stage:focus-gold').length).toBeGreaterThan(0);
+    expect(of(O, 'stage:motif-gold').length).toBeGreaterThan(0);
+    expect(of(O, 'stage:niche').length).toBe(of(plain, 'stage:niche').length);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { oculus: { r: 9 } } } })).toThrow(/oculus is/);
+  });
   it('a fire source takes a pace: its puff slows with it', () => {
     const F = resolveFire({ sources: [{ kind: 'torch', at: [0, 0, 0], pace: 0.4 }] });
     expect(F.sources[0].pace).toBe(0.4);

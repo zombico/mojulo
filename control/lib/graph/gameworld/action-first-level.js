@@ -88,7 +88,11 @@ export const LIGHT_MOODS = Object.freeze({
   'wight-light': Object.freeze({ says: 'the barrow-wights\' pale light: no flame but the shrine\'s, a cold green-blue from the stone, black between',
     shade: 0.22, grade: { from: 'cold', vignette: 0.5 }, room: { torches: 0, fill: 0.5, cold: 2.8, vary: 0.2 },
     air: Object.freeze({ gate: '#4f9c8e', atmosphere: Object.freeze({ fog: 1.1, dust: 0.25 }), fire: Object.freeze({ embers: false, smoke: false, color: Object.freeze({ boron: 1, copper: 0.6 }) }) }),
-    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.4 }, tomb: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 }, altar: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 } } }),
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.4 }, tomb: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2,
+      // (Volgoth's duel: the barrow-king's hall under an oculus of cold green light, a ring on the floor under it, piers
+      // in bronze over the burial niches, the king's throne at the far end; docs/praetor-arenas.md)
+      oculus: { r: 1.8, strength: 1.4, color: '#bfe8d2' }, floor: { border: 1.4, medallion: { r: 6, spokes: 8 }, ledgers: 6 },
+      walls: { piers: { gold: '#b07a3a', out: 0.4 } }, focus: 'throne' }, altar: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 } } }),
   starlit: Object.freeze({ says: 'starlight on white stone: a silver fill, the key soft and high, a single flame for the way',
     shade: 0.4, grade: { from: 'night', vignette: 0.3, exposure: 0.2 }, room: { torches: 1, fill: 1.2, cold: 3, vary: 0.2, key: 2 },
     air: Object.freeze({ gate: '#9aaed6', atmosphere: Object.freeze({ fog: 0.6, dust: 0.45 }), fire: Object.freeze({ embers: false, smoke: true }) }),

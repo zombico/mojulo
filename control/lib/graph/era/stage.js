@@ -1339,6 +1339,13 @@ function readPlot(v) {
   for (const [id, R] of Object.entries(v)) {
     if (!R || typeof R !== 'object' || Array.isArray(R)) throw new Error(`stage: plot.${id} is { torches?, fill?, key?, lead?, vary?, cold? }`);
     for (const [k, x] of Object.entries(R)) {
+      // (an OCULUS, `oculus: { r?, strength?, color? }`: a round opening in its vault, its key light straight down: plotWindows)
+      if (k === 'oculus') {
+        const O = x, num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
+        if (!O || typeof O !== 'object' || Array.isArray(O) || !num(O.r, 0.5, 5) || !num(O.strength, 0.2, 4) || !(O.color === undefined || (typeof O.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(O.color))) || Object.keys(O).some((q) => !['r', 'strength', 'color'].includes(q)))
+          throw new Error(`stage: plot.${id}.oculus is { r?: 0.5–5 (metres), strength?: 0.2–4, color?: '#rrggbb' }: a round opening in its vault, its key light straight down`);
+        continue;
+      }
       // (its WALLS dressed, `walls: { banners: { cloth?, trim?, gold?, device?: 'crescent' | 'none' }, piers? }`: banners hung
       // in its bays in place of a crypt's niches: era/crypt.js wallBanner)
       if (k === 'walls') {
@@ -1348,14 +1355,14 @@ function readPlot(v) {
         const num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
         if (Pr !== undefined && !(Pr === true || (Pr && typeof Pr === 'object' && !Array.isArray(Pr) && num(Pr.w, 0.5, 2) && num(Pr.out, 0.1, 0.9) && hex(Pr.gold) && Object.keys(Pr).every((q) => ['w', 'out', 'gold'].includes(q)))))
           throw new Error(`stage: plot.${id}.walls.piers is true or { w?: 0.5–2, out?: 0.1–0.9 (metres), gold?: '#rrggbb' }: its walls in rhythm, piers at its bay lines`);
-                if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((q) => q !== 'banners' && q !== 'piers') || !(Bn === true || (Bn && typeof Bn === 'object' && hex(Bn.cloth) && (Bn.trim === 'none' || hex(Bn.trim)) && hex(Bn.gold) && (Bn.device === undefined || ['crescent', 'none'].includes(Bn.device)) && Object.keys(Bn).every((q) => ['cloth', 'trim', 'gold', 'device'].includes(q)))))
+                if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((q) => q !== 'banners' && q !== 'piers') || (Bn === undefined && Pr === undefined) || !(Bn === undefined || Bn === true || (Bn && typeof Bn === 'object' && hex(Bn.cloth) && (Bn.trim === 'none' || hex(Bn.trim)) && hex(Bn.gold) && (Bn.device === undefined || ['crescent', 'none'].includes(Bn.device)) && Object.keys(Bn).every((q) => ['cloth', 'trim', 'gold', 'device'].includes(q)))))
           throw new Error(`stage: plot.${id}.walls is { banners: true | { cloth?, trim?: '#rrggbb' | 'none', gold?: '#rrggbb', device?: 'crescent' | 'none' }, piers? }: banners hung in its bays in place of niches`);
         continue;
       }
       // (its FOCUS, `focus`: the set piece a room holds, where the crypt lays one (its last: era/crypt.js cryptTomb), in
       // place of the kit's)
       if (k === 'focus') {
-        if (!['tomb', 'open-tomb', 'altar', 'well', 'obelisk'].includes(x)) throw new Error(`stage: plot.${id}.focus is 'tomb' | 'open-tomb' | 'altar' | 'well' | 'obelisk': the set piece the room holds`);
+        if (!['tomb', 'open-tomb', 'altar', 'well', 'obelisk', 'throne'].includes(x)) throw new Error(`stage: plot.${id}.focus is 'tomb' | 'open-tomb' | 'altar' | 'well' | 'obelisk' | 'throne': the set piece the room holds`);
         continue;
       }
       // (a FLOOR DESIGNED, `floor`: the room's floor laid in parts, a medallion inlaid and ledger stones set: floorDesign)
@@ -1451,8 +1458,20 @@ export function plotWindows(plan) {
   if (!plan.plot) return [];
   const out = [], t = plan.kit.torch;
   for (const [id, R] of Object.entries(plan.plot)) {
-    if (!R.cold && !R.window) continue;
+    if (!R.cold && !R.window && !R.oculus) continue;
     const r = plan.rooms.find((q) => q.id === id), inn = plan.links.find((L) => L.to === id);
+    // (an OCULUS, `oculus`: a round opening in the vault over the room's middle, the sky seen through it, its light
+    // straight down on the floor below as the room's key, and its shaft falling through the air to its pool)
+    if (R.oculus) {
+      const O = R.oculus, base0 = r.z0 ?? 0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, zc = base0 + r.h - 0.04, rad = O.r ?? 1.6, n = 20;
+      const col = O.color ?? PLOT_MOON, power = (O.strength ?? 1.6) * (R.cold || 1), down = [0, 0, -1];
+      const ring = Array.from({ length: n }, (_, k) => P([cx + rad * Math.cos((2 * Math.PI * k) / n), cy - rad * Math.sin((2 * Math.PI * k) / n), zc]));
+      const faces = [{ corners: ring, normal: down, outNormal: down, fill: mixHex(col, '#ffffff', 0.55), group: 'stage:window', emissive: hexRgb(col), emissiveStrength: 2.2, glow: `0 0 12px 4px ${col}` }];
+      const sq = rad * 0.86, a = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P([cx + u * sq, cy + v * sq, zc - 0.05])), b = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P([cx + u * sq * 1.3, cy + v * sq * 1.3, base0 + 0.02]));
+      const shaft = { a, b, color: hexRgb(col).map((v) => r5(v)), alpha: r5(Math.min(0.6, 0.3 * (O.strength ?? 1.6))) };
+      out.push({ faces, light: { at: P([cx, cy, base0 + r.h - 1.2]), n: down, color: col, intensity: r5(t.intensity * power), radius: r5(Math.max(t.radius, r.h * 1.6, Math.max(r.x1 - r.x0, r.y1 - r.y0) * 0.5)), fixture: 'window', room: id }, shaft });
+      if (!R.window && !R.cold) continue;
+    }
     // (the far wall: the one facing the way in; a room with no way in, the one facing its way on)
     const away = inn ? inn.wall : (() => { const L = plan.links.find((k) => k.from === id); return L ? { '+x': '-x', '-x': '+x', '+y': '-y', '-y': '+y' }[L.wall] : '+y'; })();
     const N = { '+x': [-1, 0, 0], '-x': [1, 0, 0], '+y': [0, -1, 0], '-y': [0, 1, 0] }[away], along = away === '+y' || away === '-y';

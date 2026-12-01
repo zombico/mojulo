@@ -81,7 +81,11 @@ export function validateGear(gear) {
     if (!GEAR_SLOTS.includes(slot)) { errs.push(`gear.${slot}: not a slot — use ${GEAR_SLOTS.join(', ')}`); continue; }
     if (spec === null) continue;
     if (!spec || typeof spec !== 'object' || Array.isArray(spec)) { errs.push(`gear.${slot}: an item's build words { item, style?, dials?, parts?, gem?, seed? }`); continue; }
-    errs.push(...validateBuild({ ...spec, type: 'equipment' }).map((e) => `gear.${slot}: ${e}`));
+    // (its HOLD, `hold`: how the hand takes it over the item's own (a spear gripped as a blade, its head leading from the
+    // fist along the arm, where a pole is held as a staff, its head up past the hand): gearMounts)
+    const { hold: holdAsk, ...build } = spec;
+    if (holdAsk !== undefined && !['blade', 'haft'].includes(holdAsk)) errs.push(`gear.${slot}.hold: 'blade' (its head leading from the fist along the arm) or 'haft' (its head up past the hand, as a staff is held)`);
+    errs.push(...validateBuild({ ...build, type: 'equipment' }).map((e) => `gear.${slot}: ${e}`));
     if (slot === 'hip' && HOLD_OF[spec.item] === 'firearm' && !HOLSTERED.has(spec.item)) errs.push(`gear.hip: a ${spec.item} is a long gun, carried in a hand or slung on the back (only a pistol is holstered)`);
   }
   return errs;
@@ -99,7 +103,9 @@ export function gearRecord(gear) {
 }
 /** A slot's build as the kernel reads it; an anime hero's gear leans stylized unless the build says otherwise. */
 export function gearBuild(spec, hero = {}) {
-  const b = { type: 'equipment', seed: 3, ...spec };
+  // (the hand's `hold` is the mount's, never the item's own build)
+  const { hold: _hold, ...words } = spec;
+  const b = { type: 'equipment', seed: 3, ...words };
   if (hero.head === 'anime' && b.dials?.stylize === undefined) b.dials = { ...(b.dials || {}), stylize: ANIME_STYLIZE };
   return b;
 }
@@ -117,13 +123,14 @@ export function gearMounts(hero, R) {
   const detail = hero.form === 'tiered' ? ((T) => ({ ppm: pxPerMetre(T, height), error: T.error }))(readTarget(heroTarget(hero) ?? DEFAULT_TARGET)) : null;
   const out = [];
   for (const slot of GEAR_SLOTS) {
-    const spec = gear[slot]; if (!spec) continue;
+    const spec0 = gear[slot]; if (!spec0) continue;
+    const { hold: holdAsk, ...spec } = spec0;
     // (a staff short enough to swing, a haft or a wand (its `reach`), is held as a blade is: grip in the fist, the head
     // forward and down; only the long staff walks with its heel by the floor)
     const build = gearBuild(spec, hero); const e = expandEquipment(build); const item = build.item;
     // laws 2 says how its hilt is held (equipment/compose.js trace.hold: a sword hilt or a short haft swung as a blade,
     // a long haft or a pole as a haft); laws 1 by the item and its reach
-    const hold = e.trace.hold === 'blade' || e.trace.hold === 'haft' ? e.trace.hold : HOLD_OF[item] === 'haft' && SWUNG.has(e.trace.variants?.reach) ? 'blade' : HOLD_OF[item];
+    const hold = holdAsk ?? (e.trace.hold === 'blade' || e.trace.hold === 'haft' ? e.trace.hold : HOLD_OF[item] === 'haft' && SWUNG.has(e.trace.variants?.reach) ? 'blade' : HOLD_OF[item]);
     const grip = e.sockets.grip; const len = e.trace.length;
     let M, o, t, b;
     if (slot === 'right' || slot === 'left') {

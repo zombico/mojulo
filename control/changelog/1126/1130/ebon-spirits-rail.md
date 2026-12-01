@@ -184,6 +184,18 @@
   'altar' | 'well' | 'obelisk'`). Its banners hang plain, no trim and no device (a banner's `trim: 'none'`).
 - How a Praetor's arena is designed, distilled from the treasury: the principles every arena keeps and the dials each
   turns to be its own, [docs/praetor-arenas.md](../../../../docs/praetor-arenas.md).
+- The barrow's tomb, Volgoth's duel, by the arena formula: raised to an 11-metre hall under the mound, square, keyed by an
+  oculus in its vault whose cold green light falls straight down on an eight-spoked ring, bronze-ringed piers tall and
+  short over its burial niches, wet green-grey rubble walls, and the barrow-king's throne at its far end, broad, its
+  back banded in bronze. New room words: `oculus: { r?, strength?, color? }` (its shaft too), `focus: 'throne'`, and
+  `walls: { piers }` alone, the kit's niches kept under them.
+- Volgoth fights in his own guard, low behind the tall shield with the spear couched at his hip, and winds up and
+  strikes in his own poses: the Adder's Thrust coiled back behind the shield and struck out long, the Hide Sweep swung
+  wide across, the Shield Drive set low and driven in, the Serpent's Spit reared back and struck forward. He walks a
+  serpent's walk, low, long and level, leaning in.
+  His spear leads with its blade: a held item may say its `hold` (`'blade'`: its head leading from the fist along the
+  arm, a spear's; `'haft'`: its head up past the hand, a staff's), where a pole was always held as a staff and so thrust
+  butt first.
 - The fallen keep's walls are laid in finer, longer courses with thin joints close to the stone's tone (its cube's
   `surfaces.wall` over its reference's stone): dressed masonry, not a child's blocks.
 - A plot room may name a great window (`window: { w, h, strength?, color? }`): large on its far wall, its light the

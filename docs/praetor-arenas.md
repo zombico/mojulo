@@ -80,11 +80,27 @@ A new arena names a value for every dial before anything is built, checks that n
 combination, and then goes principle by principle: scale, key light, air, floor, wall rhythm, relief, masonry, focus,
 colours, the bodies in the light, the boss's touch, the lens.
 
+## The arenas built, and the settings they hold
+
+Each new arena takes settings none of these holds.
+
+| Dial | The treasury (Svothrir, the fallen keep) | The king's tomb (Volgoth, the barrow) |
+| --- | --- | --- |
+| The key light | a great window, cold, on the far wall | an oculus in the vault, cold green, straight down on the ring |
+| The room's shape | a long hall, 24 by 34 metres, a 14-metre vault | a square hall, 24 metres a side, raised to 11 metres under the mound |
+| The focus | an obelisk, gilt at its tip | the barrow-king's throne, broad, banded in bronze, empty |
+| The wall's vocabulary | piers tall and short, banners and carved shields | piers tall and short over the burial niches |
+| The material | dressed ashlar, fine joints | wet rubble, green-grey, soft joints |
+| The colour pair and its metal | violet cloth, gold | bronze on green stone |
+| The ring on the floor | a medallion of sixteen spokes, a walk to the focus | a medallion of eight spokes under the oculus, ledgers round it |
+| The air | ash and dust | the barrow's cold mist |
+| The boss's touch | sparks from a dragged flail | not yet |
+
 ## What is built, and what is not yet
 
-Built (recipe words): a room's size; a great window and its shaft; the mood's air, fire and grade; a designed floor; a
-wall's banners, piers and rhythm; a room's focus (`tomb`, `open-tomb`, `altar`, `well`, `obelisk`); a cube's own
-surfaces; a figure's dragged weapon. Each dial's other settings above are directions, not words yet: an oculus, a fire
-pit as the key, a round room, the wall vocabularies past piers and banners, the floor rings past the medallion and the
+Built (recipe words): a room's size; a great window and its shaft; an oculus and its shaft; the mood's air, fire and grade; a designed floor; a
+wall's banners, piers and rhythm; a room's focus (`tomb`, `open-tomb`, `altar`, `well`, `obelisk`, `throne`); piers over a kit's own niches; a cube's own
+surfaces; a figure's dragged weapon. Each dial's other settings above are directions, not words yet: a fire pit as the
+key, a round room, the wall vocabularies past piers and banners, the floor rings past the medallion and the
 boss touches past the dragged flail are each a new word on the shelf that owns it, built the first time an arena asks
 for one.

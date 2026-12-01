@@ -64,12 +64,16 @@ export const EBON_FIGHTS = f({
 const GEN7 = (from, bones) => f({ from, era: 'gen-7', inside: f({ bones }) });
 // the KEEP'S WALL: its reference's stone (geocube.js gothic-night) laid in finer, longer courses with thin joints close to
 // the stone's own tone, so its walls read as dressed masonry at a Praetor's scale and not a child's blocks
+// the BARROW'S WALL: the mound's own stone, wet: rubble laid in its earth, green-grey, its joints thin and soft
+const BARROW_WALL = f({ bond: 'rubble', stone: [112, 120, 104], mortar: [86, 92, 80], rows: 7, cols: 4, radius: 0.35, shadow: 0.25, mortarThick: 0.05, bevel: 0.14, vary: 26, grain: 12 });
 const KEEP_WALL = f({ mortar: [132, 132, 132], rows: 9, cols: 3, mortarThick: 0.04, shadow: 0.15, radius: 0.06, bevel: 0.08, accent: 0.1 });
 
 export const EBON_LEVELS = f({
   barrow: f({ says: 'the barrow under its mound: the mouth, the long passage, the burial hall, a shrine, the king\'s tomb',
-    words: ['barrow', 'barrows', 'mound', 'cairn', 'grave', 'wight', 'wights'], use: 'barrow', cube: GEN7('gothic-night', 'catacomb'), mood: 'wight-light',
-    rooms: {}, tasks: [['mouth', 'duel'], ['passage', 'gallery'], ['hall', 'melee'], ['shrine', 'rest'], ['tomb', 'boss']] }),
+    words: ['barrow', 'barrows', 'mound', 'cairn', 'grave', 'wight', 'wights'], use: 'barrow', cube: f({ ...GEN7('gothic-night', 'catacomb'), surfaces: f({ wall: BARROW_WALL }) }), mood: 'wight-light',
+    // (the king's tomb, Volgoth's duel: raised to a hall's height under the mound, square under its oculus; the arena
+    // formula's second room, docs/praetor-arenas.md)
+    rooms: { tomb: { h: 11 } }, tasks: [['mouth', 'duel'], ['passage', 'gallery'], ['hall', 'melee'], ['shrine', 'rest'], ['tomb', 'boss']] }),
   'deep-hall': f({ says: 'a dwarf hold cut in the rock: the gate, the hall of pillars, the bridge over the deep, a shrine, the throne',
     words: ['dwarf', 'dwarves', 'dwarven', 'hold', 'mine', 'mines', 'deep', 'delving', 'forge', 'underhall'], use: 'deep-hall', cube: GEN7('gothic-night', 'deep-forge'), mood: 'ember',
     rooms: {}, tasks: [['gate', 'duel'], ['hall', 'melee'], ['bridge', 'gallery'], ['shrine', 'rest'], ['throne', 'boss']] }),

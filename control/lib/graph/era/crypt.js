@@ -77,6 +77,19 @@ export function cryptTomb(plan) {
       q([c(b1, zt, -1), c(b1, zt, 1), tip], n, { ...stone, group: 'stage:focus-gold' });
       for (let k = i0; k < out.length; k++) { out[k].tint = [0.91, 0.76, 0.35]; out[k].emissive = [0.91, 0.76, 0.35]; out[k].emissiveStrength = 0.22; }
     }
+  } else if (kind === 'throne') {
+    // THE THRONE: a high seat of stone on the dais, facing the way in, its back a tall slab rising over the seat in two
+    // steps, its arms blocks, its back crowned with a bronze band; a king's, empty
+    const dir = alongX ? [-away, 0] : [0, -away], side = alongX ? [0, 1] : [1, 0], sw = 2.1, sd = 1.3, seatH = 0.8, backH = Math.min(2.9, (r.h ?? 6) * 0.3);
+    const at2 = (f, s2, zz) => [tx + dir[0] * f + side[0] * s2, ty + dir[1] * f + side[1] * s2, zz];
+    const blk = (f0, f1, s0, s1, z0, z1, g) => { const A = at2(f0, s0, z0), B = at2(f1, s1, z1); box(out, [Math.min(A[0], B[0]), Math.min(A[1], B[1]), z0], [Math.max(A[0], B[0]), Math.max(A[1], B[1]), z1], { ...stone, group: g }, 0.5, ['-z']); };
+    blk(-sd / 2, sd / 2, -sw / 2, sw / 2, z, z + seatH, 'stage:focus');                                   // the seat
+    blk(-sd / 2 - 0.45, -sd / 2, -sw / 2 - 0.3, sw / 2 + 0.3, z, z + backH, 'stage:focus-lid');             // the back, broad
+    for (const sg of [-1, 1]) blk(-sd / 2 - 0.5, -sd / 2 - 0.05, sg * (sw / 2 + 0.3), sg * (sw / 2 + 0.62), z, z + backH * 0.72, 'stage:focus');   // its wings
+    blk(-sd / 2 - 0.4, -sd / 2 - 0.05, -sw / 2 + 0.1, sw / 2 - 0.1, z + backH, z + backH + 0.35, 'stage:focus-lid'); // its crown
+    for (const sg of [-1, 1]) blk(-sd / 2, sd / 2 - 0.05, sg * (sw / 2 - 0.05), sg * (sw / 2 + 0.28), z, z + seatH + 0.45, 'stage:focus');   // the arms
+    const i0 = out.length; blk(-sd / 2 - 0.48, -sd / 2 - 0.02, -sw / 2 - 0.33, sw / 2 + 0.33, z + backH - 0.22, z + backH - 0.08, 'stage:focus-gold');
+    for (let k = i0; k < out.length; k++) { out[k].tint = [0.75, 0.52, 0.26]; out[k].emissive = [0.75, 0.52, 0.26]; out[k].emissiveStrength = 0.2; }
   } else if (kind === 'altar') {
     for (const sg of [-1, 1]) { const ox = alongX ? sg * cw * 0.32 : 0, oy = alongX ? 0 : sg * cd * 0.32; box(out, [tx + ox - (alongX ? 0.2 : cw / 2 - 0.1), ty + oy - (alongX ? cd / 2 - 0.1 : 0.2), z], [tx + ox + (alongX ? 0.2 : cw / 2 - 0.1), ty + oy + (alongX ? cd / 2 - 0.1 : 0.2), z + T.chest.h - 0.14], stone, 0.5, ['-z']); }
     box(out, [tx - cw / 2 - 0.12, ty - cd / 2 - 0.12, z + T.chest.h - 0.14], [tx + cw / 2 + 0.12, ty + cd / 2 + 0.12, z + T.chest.h + 0.04], { ...stone, group: 'stage:focus-lid' }, 0.5);
@@ -333,6 +346,7 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
     const RP0 = plan.plot && plan.plot[w.room], RW0 = RP0 && RP0.walls, Pr = RW0 && RW0.piers ? { ...WALL_PIERS, ...(RW0.piers === true ? {} : RW0.piers) } : null;
     let bayKind = null;
     if (Pr) {
+      // (piers alone, no banners: the bays keep the kit's own (its niches), the piers their relief between them)
       const runs = Array.from({ length: Math.max(0, w.ps.length - 1) }, (_, i) => i).filter((i) => w.ps[i + 1].k === w.ps[i].k + 1 && !doorIn(plan, w.F, w.ps[i].u + pw / 2, w.ps[i + 1].u - pw / 2));
       // (symmetric about the wall's middle: an odd wall's middle bay its sigil, an even wall's middle the pier between its
       // two middle bays, which hang banners)
@@ -375,7 +389,7 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
       }
       // (a room hung with BANNERS, its plot's `walls`: a banner in each full bay of its rhythm, a lesser bay bare; no
       // niche, no sealed slot: a room that is not a crypt)
-      const RP = plan.plot && plan.plot[w.room], RW = RP && RP.walls;
+      const RP = plan.plot && plan.plot[w.room], RW = RP && RP.walls && RP.walls.banners ? RP.walls : null;
       if (RW) {
         // (a great window's bay kept bare: the window is the room's backdrop, nothing hangs before it)
         const GW = RP.window, inn = GW && plan.links.find((Lk) => Lk.to === w.room), Nw = inn && { '+x': [-1, 0], '-x': [1, 0], '+y': [0, -1], '-y': [0, 1] }[inn.wall];
