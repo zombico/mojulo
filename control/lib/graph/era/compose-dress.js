@@ -75,6 +75,10 @@ export const PIECES = Object.freeze({
   // a test console: a desk before a panel, three screens on it with their readouts lit (a status table, a histogram, a
   // trace under its red limit): what reads the machine on a test bay's floor
   'test-console': { class: 'bench', w: 2.4, d: 0.95, h: 2.02, parts: [B(0, 2.4, 0.15, 0.9, 0, 0.9, 'cabinet'), B(0, 2.4, 0.15, 0.95, 0.9, 0.95, 'trim'), B(0, 2.4, 0, 0.12, 0, 2.0, 'services'), B(0, 2.4, 0, 0.14, 1.98, 2.02, 'trim'), G(0.12, 0.82, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(0.85, 1.55, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(1.58, 2.28, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(0.17, 0.69, 0.14, 0.15, 1.62, 1.655, '#5fd3ff', 1.7), G(0.17, 0.51, 0.14, 0.15, 1.52, 1.555, '#5fd3ff', 1.7), G(0.17, 0.77, 0.14, 0.15, 1.42, 1.455, '#5fd3ff', 1.7), G(0.17, 0.45, 0.14, 0.15, 1.32, 1.355, '#5fd3ff', 1.7), G(0.17, 0.63, 0.14, 0.15, 1.22, 1.255, '#5fd3ff', 1.7), G(0.91, 0.955, 0.14, 0.15, 1.18, 1.36, '#74f08c', 1.7), G(0.985, 1.03, 0.14, 0.15, 1.18, 1.49, '#74f08c', 1.7), G(1.06, 1.105, 0.14, 0.15, 1.18, 1.62, '#74f08c', 1.7), G(1.135, 1.18, 0.14, 0.15, 1.18, 1.44, '#74f08c', 1.7), G(1.21, 1.255, 0.14, 0.15, 1.18, 1.7, '#74f08c', 1.7), G(1.285, 1.33, 0.14, 0.15, 1.18, 1.56, '#74f08c', 1.7), G(1.36, 1.405, 0.14, 0.15, 1.18, 1.4, '#74f08c', 1.7), G(1.435, 1.48, 0.14, 0.15, 1.18, 1.65, '#74f08c', 1.7), G(1.63, 1.697, 0.14, 0.15, 1.36, 1.39, '#ffb347', 1.8), G(1.697, 1.764, 0.14, 0.15, 1.48, 1.51, '#ffb347', 1.8), G(1.764, 1.831, 0.14, 0.15, 1.44, 1.47, '#ffb347', 1.8), G(1.831, 1.898, 0.14, 0.15, 1.61, 1.64, '#ffb347', 1.8), G(1.898, 1.965, 0.14, 0.15, 1.56, 1.59, '#ffb347', 1.8), G(1.965, 2.032, 0.14, 0.15, 1.68, 1.71, '#ffb347', 1.8), G(2.032, 2.099, 0.14, 0.15, 1.52, 1.55, '#ffb347', 1.8), G(2.099, 2.166, 0.14, 0.15, 1.46, 1.49, '#ffb347', 1.8), G(2.166, 2.233, 0.14, 0.15, 1.58, 1.61, '#ffb347', 1.8), G(1.63, 2.23, 0.14, 0.15, 1.69, 1.705, '#ff5a4f', 1.6)] },
+  // a design board: a lit blueprint of a siege walker on its stand (its hull with its sloped front and cockpit slit, the
+  // cupola and the howitzer, four legs knee-jointed, the ground line; its dimension lines in amber, a title block): what
+  // a drawing office is drawing
+  'design-board': { class: 'bench', w: 2.4, d: 0.3, h: 2.35, parts: [B(0, 2.4, 0, 0.3, 0, 0.08, 'trim'), B(0.05, 0.15, 0.05, 0.25, 0, 2.35, 'trim'), B(2.25, 2.35, 0.05, 0.25, 0, 2.35, 'trim'), B(0.1, 2.3, 0.12, 0.18, 0.5, 2.3, 'cabinet'), G(0.15, 2.25, 0.18, 0.2, 0.55, 2.25, '#0c2340', 0.7), G(0.7, 1.62, 0.2, 0.21, 1.76, 1.79, '#8fd3ff', 1.5), G(0.7, 1.75, 0.2, 0.21, 1.45, 1.48, '#8fd3ff', 1.5), G(0.7, 0.73, 0.2, 0.21, 1.45, 1.79, '#8fd3ff', 1.5), G(1.62, 1.655, 0.2, 0.21, 1.48, 1.555, '#8fd3ff', 1.5), G(1.655, 1.69, 0.2, 0.21, 1.555, 1.63, '#8fd3ff', 1.5), G(1.69, 1.725, 0.2, 0.21, 1.63, 1.705, '#8fd3ff', 1.5), G(1.725, 1.76, 0.2, 0.21, 1.705, 1.78, '#8fd3ff', 1.5), G(1.52, 1.66, 0.2, 0.21, 1.62, 1.645, '#d8ecff', 1.3), G(0.95, 1.45, 0.2, 0.21, 1.9, 1.93, '#8fd3ff', 1.5), G(0.95, 0.98, 0.2, 0.21, 1.79, 1.93, '#8fd3ff', 1.5), G(1.42, 1.45, 0.2, 0.21, 1.79, 1.93, '#8fd3ff', 1.5), G(1.45, 2.1, 0.2, 0.21, 1.83, 1.87, '#8fd3ff', 1.5), G(2.1, 2.16, 0.2, 0.21, 1.8, 1.9, '#8fd3ff', 1.5), G(0.8, 0.835, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(0.71, 0.835, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(0.71, 0.745, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(0.62, 0.835, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.0, 1.035, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(0.91, 1.035, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(0.91, 0.945, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(0.82, 1.035, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.36, 1.395, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(1.36, 1.485, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(1.45, 1.485, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(1.36, 1.575, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.56, 1.595, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(1.56, 1.685, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(1.65, 1.685, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(1.56, 1.775, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(0.2, 2.2, 0.2, 0.21, 0.92, 0.93, '#8fd3ff', 0.9), G(0.7, 2.16, 0.2, 0.21, 0.72, 0.735, '#ffb347', 1.4), G(0.7, 0.715, 0.2, 0.21, 0.68, 0.78, '#ffb347', 1.4), G(2.145, 2.16, 0.2, 0.21, 0.68, 0.78, '#ffb347', 1.4), G(0.33, 0.345, 0.2, 0.21, 0.96, 1.93, '#ffb347', 1.4), G(0.29, 0.39, 0.2, 0.21, 0.96, 0.975, '#ffb347', 1.4), G(0.29, 0.39, 0.2, 0.21, 1.915, 1.93, '#ffb347', 1.4), G(1.78, 2.2, 0.2, 0.21, 0.58, 0.6, '#d8ecff', 1.1), G(1.78, 2.2, 0.2, 0.21, 0.64, 0.655, '#d8ecff', 1.1), G(1.78, 1.795, 0.2, 0.21, 0.58, 0.655, '#d8ecff', 1.1)] },
   'ops-table': { class: 'set-piece', w: 3.2, d: 1.8, h: 0.95, parts: [B(0.3, 2.9, 0.3, 1.5, 0, 0.85, 'cabinet'), B(0, 3.2, 0, 1.8, 0.85, 0.95, 'paint'), B(0.1, 3.1, 0.1, 1.7, 0.95, 0.97, 'trim')] },
   'mess-table': { class: 'bench', w: 2.4, d: 1.8, h: 0.76, parts: [B(0, 2.4, 0.5, 1.3, 0.72, 0.76, 'cabinet'), B(0.1, 0.18, 0.55, 1.25, 0, 0.72, 'trim'), B(2.22, 2.3, 0.55, 1.25, 0, 0.72, 'trim'),
     B(0, 2.4, 0.05, 0.4, 0.42, 0.46, 'cabinet'), B(0, 2.4, 1.4, 1.75, 0.42, 0.46, 'cabinet'), B(0.1, 0.15, 0.1, 0.35, 0, 0.42, 'trim'), B(2.25, 2.3, 0.1, 0.35, 0, 0.42, 'trim'), B(0.1, 0.15, 1.45, 1.7, 0, 0.42, 'trim'), B(2.25, 2.3, 1.45, 1.7, 0, 0.42, 'trim')] },
@@ -250,6 +254,8 @@ export function layProps(plan) {
   // a room's stock line: `n` of a piece along its walls (backs to them, the walls in the dice's order, each filled
   // from its start), or in rows about its middle (aisles between them), or along the RIM of an opening in its floor (a
   // lift's: a sea pen's basin), a walkway kept at the edge and a lane between each piece; as many as stand clear
+  // (the wall the last row of stock was laid along: a `beside` row is laid on along it, past the last row)
+  let lastSide = null;
   const layStock = (r, kind, n, where, dice) => {
     const P = PIECES[kind];
     let placed = 0;
@@ -259,15 +265,16 @@ export function layProps(plan) {
     if (where === 'rim') { placed = layRim(r, kind, n, dice); if (placed >= n) return; n -= placed; placed = 0; }
     {
       // (the walls in the dice's order: a seeded shuffle, never a sort by a random comparator)
-      const sides = [...SIDES];
+      let sides = [...SIDES];
       for (let i = sides.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [sides[i], sides[j]] = [sides[j], sides[i]]; }
+      if (where === 'beside' && lastSide?.room === r.id) sides = [lastSide.side, ...sides.filter((q) => q !== lastSide.side)];
       for (const side of sides) {
         const X = side.endsWith('x'), facing = side.startsWith('-') ? `+${side[1]}` : `-${side[1]}`;
         const v = side.startsWith('-') ? (X ? r.x0 : r.y0) + off + P.d / 2 : (X ? r.x1 : r.y1) - off - P.d / 2;
         for (let u = (X ? r.y0 : r.x0) + EDGE + P.w / 2; placed < n && u <= (X ? r.y1 : r.x1) - EDGE - P.w / 2; u += 0.25) {
           const it = { id: `${r.id}/${side}/${kind}`, kind, room: r.id, at: X ? [r5(v), r5(u)] : [r5(u), r5(v)], facing }, f = footprintOf(it);
           if (!free(r, f.min, f.max)) continue;
-          add(it, P, dice); placed++; u += P.w + GAP - 0.25;
+          add(it, P, dice); placed++; u += P.w + GAP - 0.25; lastSide = { room: r.id, side };
         }
         if (placed >= n) break;
       }
@@ -389,7 +396,13 @@ export function layProps(plan) {
     // an extinguisher by each of its doorways; a room the tables do not stock (a corridor, a core) holds none of it
     // (a town's building, the vernacular register: its room's role's stock, stocking.js TOWN_STOCK; no extinguisher)
     const LO = plan.layouts ? layoutOf(plan.layouts, r.id, roleOf(r.id)) : null;
-    if (LO && layLayout(r, LO)) continue;
+    if (LO && layLayout(r, LO)) {
+      // (a laid room keeps its walls' stock where it stands clear of the figure: a workshop's tool racks round its rows, a
+      // drawing office's boards round its desks; the stock that stands in the room's middle is the figure's to give)
+      const lines = plan.use && !town ? (plan.stock === 'hospital' ? HOSPITAL_STOCK : STOCK)[roleOf(r.id)] : null;
+      if (lines) { const sd = mulberry32(hashOf(`stock|${r.id}`)); for (const [kind, [lo, hi], where] of lines) { const n = lo + Math.floor(sd() * (hi - lo + 1)); if (where === 'wall' || where === 'beside') layStock(r, kind, n, where, sd); } }
+      continue;
+    }
     if (plan.use) {
       const lines = (plan.stock === 'hospital' ? HOSPITAL_STOCK : town ? TOWN_STOCK : STOCK)[roleOf(r.id)];
       if (lines) {

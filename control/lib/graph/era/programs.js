@@ -109,6 +109,11 @@ export const PROGRAMS = Object.freeze({
   // at both its ends; the line's control room at the top
   'assembly-bay': { reads: 'the hangar bay\'s plan, its hall an assembly line: the machines in their stations down its middle, the benches in rows from its walls, doors at both ends', shape: 'core', goal: 'line-control', kit: 'bay-military', base: true,
     core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'line-control' }, annex: { role: 'line', w: 24, d: 40, h: 12, ways: ['-y', '+y'] } },
+  // an ENGINEERING LAB: the hangar bay's plan, its hall a drawing floor (`drawing-floor`): the drafting desks in islands
+  // (the level's layouts), the design boards along its wall with the test console beside them; the chief engineer's
+  // office at the top
+  engineering: { reads: 'the hangar bay\'s plan, its hall a drawing floor: drafting desks, the design boards along its wall, the console beside them', shape: 'core', goal: 'chief-engineer', kit: 'bay-military', base: true,
+    core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'chief-engineer' }, annex: { role: 'drawing-floor', w: 20, d: 28, h: 6, ways: ['-y'] } },
   barracks: { reads: 'a duty desk and a stair, bunk rooms both sides of the corridors, the latrine and the day room nearest, the first sergeant\'s office at the top', shape: 'core', goal: 'nco-office', kit: 'bay-everyday', base: true,
     core: { storeys: 2, wings: 'L', loading: 'double', bays: 3, h: 3.2 }, lobby: { d: 6, h: 3.5 }, roles: { near: 'latrine', second: 'day-room', room: 'bunks', far: 'laundry', goal: 'nco-office' } },
   armoury: { reads: 'an issue window off the lobby, the cleaning room, the rack cages along one corridor, the vault at its end', shape: 'core', goal: 'vault', kit: 'bay-military', base: true,

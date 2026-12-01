@@ -57,6 +57,26 @@ describe('a base building stocked', () => {
     expect(faces.some((f) => !f.emissive && f.texture)).toBe(true);
   });
 
+  it('a drawing floor laid in islands keeps its wall stock: its console, and its design boards beside it on the one wall', () => {
+    const lab = resolveProps(resolveCompose({ kind: 'stage', program: { use: 'engineering', seed: 1, layouts: { 'drawing-floor': { layout: 'islands', lane: 2.8, margin: 2.6 } } }, compose: 'military greys' }));
+    const on = lab.props.filter((it) => roleOf(it.room) === 'drawing-floor'), con = on.find((it) => it.kind === 'test-console'), boards = on.filter((it) => it.kind === 'design-board');
+    expect(on.some((it) => it.id.includes('/layout/'))).toBe(true);                // (the figure laid)
+    expect(boards.length).toBeGreaterThanOrEqual(STOCK['drawing-floor'][1][1][0]);  // (and the walls' stock round it)
+    // (the boards on the console's wall, the first of them its neighbour)
+    const wall = (it) => it.id.split('/')[1];
+    for (const b of boards) expect(wall(b)).toBe(wall(con));
+    const along = (it) => (wall(con).endsWith('y') ? it.at[0] : it.at[1]), d = Math.min(...boards.map((b) => Math.abs(along(b) - along(con))));
+    expect(d).toBeLessThan(PIECES['test-console'].w / 2 + PIECES['design-board'].w / 2 + 0.6);
+  });
+
+  it('a design board\'s blueprint is lit: its drawing glowing over its dark ground', () => {
+    const plan = planStage(withProgram(resolveCompose({ kind: 'stage', program: { use: 'engineering', seed: 1 }, compose: 'military greys' })));
+    const hall = plan.rooms.find((r) => roleOf(r.id) === 'drawing-floor'), it = { id: 'b', kind: 'design-board', room: hall.id, at: [(hall.x0 + hall.x1) / 2, (hall.y0 + hall.y1) / 2], facing: '+y' };
+    const lit = propFaces(plan, [it], (k) => ({ key: k, scale: 1, group: `stage:${k}` })).faces.filter((f) => f.emissive);
+    expect(new Set(lit.map((f) => f.fill)).size).toBeGreaterThanOrEqual(3);          // (its ground, the drawing, its dimensions)
+    expect(lit.filter((f) => f.fill === '#8fd3ff').length).toBeGreaterThan(60);      // (the walker drawn: a dozen and more lines)
+  });
+
   it('laid the same twice', () => {
     expect(JSON.stringify(composed('armoury').props)).toBe(JSON.stringify(m.props));
   });

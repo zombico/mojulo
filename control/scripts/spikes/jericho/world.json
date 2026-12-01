@@ -2576,6 +2576,315 @@
           ]
         }
       ]
+    },
+    "engineering-lab": {
+      "name": "The engineering lab",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The engineering lab"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          0,
+          -25.5
+        ],
+        "heading": 90,
+        "guards": [
+          {
+            "wears": "rifleman",
+            "id": "board-walk",
+            "kind": "patrol",
+            "at": [
+              -14,
+              24.4
+            ],
+            "to": [
+              16,
+              24.4
+            ],
+            "speed": 0.9
+          },
+          {
+            "wears": "sentry",
+            "id": "board-post",
+            "kind": "post",
+            "at": [
+              2,
+              24.4
+            ],
+            "facing": [
+              -10,
+              24.4
+            ],
+            "cone": 0.55,
+            "range": 13
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-lane",
+            "kind": "patrol",
+            "at": [
+              -9.3,
+              -20
+            ],
+            "to": [
+              -9.3,
+              20
+            ]
+          },
+          {
+            "wears": "rifleman",
+            "id": "east-lane",
+            "kind": "patrol",
+            "at": [
+              8.7,
+              20
+            ],
+            "to": [
+              8.7,
+              -20
+            ]
+          },
+          {
+            "wears": "breacher",
+            "id": "cross-patrol",
+            "kind": "patrol",
+            "at": [
+              -18,
+              2.8
+            ],
+            "to": [
+              18,
+              2.8
+            ],
+            "speed": 1.1
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            -18.6,
+            10
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:lab:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "act": "scene-end:terminal-3",
+            "text": "The design boards",
+            "where": "Engineering lab, the north wall"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "engineering",
+            "seed": 1,
+            "scale": 2,
+            "look": {
+              "construction": "military",
+              "palette": "utility"
+            },
+            "layouts": {
+              "drawing-floor": {
+                "layout": "islands",
+                "lane": 2.8,
+                "margin": 2.6
+              }
+            }
+          }
+        },
+        "marks": {
+          "boards": [
+            -10,
+            27,
+            1.6
+          ],
+          "krait-down": [
+            -7,
+            23.8,
+            0
+          ],
+          "down-1": [
+            5,
+            22.5,
+            0
+          ],
+          "down-2": [
+            -9.3,
+            9.8,
+            0
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "lab",
+            "on": {
+              "event": "scene-end:lab-arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "lb-1",
+                "who": "chandler",
+                "text": "[Chandler: The engineering lab. The last terminal's beside the design boards, on the north wall.]"
+              },
+              {
+                "id": "lb-2",
+                "who": "coral",
+                "text": "[Coral: A drawing office. Desks, boards, a few of them walking the floor.]"
+              },
+              {
+                "id": "lb-3",
+                "who": "chandler",
+                "text": "[Chandler: The third card, and you're done. Then out by the stair to the dock.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "lab-arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 4
+            }
+          ]
+        },
+        {
+          "id": "terminal-3",
+          "when": {
+            "use": {
+              "at": [
+                94,
+                53.3
+              ],
+              "r": 2,
+              "prompt": "Insert the card"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "boards"
+                ],
+                "side": 1
+              },
+              "for": 2.5
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: These aren't the ones on the line. Bigger. Four legs, and a howitzer on its back.]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Card's in. Accepted, it says. That's all it says.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
     }
   }
 }

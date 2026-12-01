@@ -382,3 +382,13 @@
   and may lay its rooms in the program's layouts (`layouts`). Prototype bay 2 is laid so: four armed walkers on the line, islands of benches either side with
   their instrument racks, walkways along the walls and lanes between the pods, terminal 2 the line's diagnostics at the
   far end, the far doors the service passage on.
+- **An engineering lab, its design boards** (era/programs.js `engineering`, era/stocking.js `beside`, era/compose-dress.js
+  `design-board`): a new base building, the hangar bay's plan with its hall a drawing floor: the drafting desks in the
+  level's layouts, the design boards along a wall with the test console beside them; the chief engineer's office at the
+  top. A design board is a lit blueprint of a siege walker on its stand (its hull, cupola and howitzer, four legs, its
+  dimension lines in amber, a title block). A stock row may be laid `beside` the row before it, along the same wall past
+  it, and a room laid in a figure (room-layouts.js) keeps its walls' stock where it stands clear of the figure (it had
+  dropped all its stock: a workshop's tool racks, an assembly line's walls). Prototype bay 2's walls take their tools,
+  racks and instruments back by it. The prologue's engineering lab: islands of drafting desks, the six boards and the
+  console on the north wall, terminal 3 the console (the card accepted, nothing more said), five of the lab's soldiers
+  on its walkways and lanes; where its downed soldiers and Krait will lie marked for the hold-up.

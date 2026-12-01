@@ -7,8 +7,9 @@
  *   STOCK       { <room role>: [[piece, [least, most], where]] }   a room's role is its id without its number
  *               (`bunks-103` → `bunks`); `where` is `wall` (abreast along its walls, backs to them), `centre` (in rows
  *               in its middle) or `rim` (along the edge of an opening in its floor, a walkway kept at the edge and a lane
- *               between each: a sea pen's basin); how many of each by the room's dice, inside the range, as many as the
- *               room holds clear
+ *               between each: a sea pen's basin) or `beside` (along the wall the row before it was laid on, past it: a
+ *               drawing floor's boards beside its console); how many of each by the room's dice, inside the range, as many
+ *               as the room holds clear. A room laid in a figure (room-layouts.js) keeps its `wall` and `beside` rows
  *   GREAT       { <use>: piece }   the great object a use stands at its landmark's focus, in place of its register's
  *   FUEL, AMMO, WEAPONS, EXTINGUISHER   the pieces the laws read
  *   roleOf(id)  → the room's role
@@ -40,6 +41,10 @@ export const STOCK = Object.freeze({
   // benches' rows: a program's layouts)
   line: [['tool-chest', [4, 6], 'wall'], ['rack', [3, 5], 'wall'], ['instrument-rack', [3, 5], 'wall'], ['crate', [4, 6], 'wall'], ['drum', [2, 4], 'wall']],
   'line-control': [['instrument-rack', [2, 3], 'wall'], ['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
+  // drawing floor: the design boards along a wall and the console that reads them beside them, the drawings filed, the
+  // parts racked (its floor the drafting desks: a program's layouts)
+  'drawing-floor': [['test-console', [1, 1], 'wall'], ['design-board', [5, 6], 'beside'], ['filing', [3, 4], 'wall'], ['rack', [2, 3], 'wall']],
+  'chief-engineer': [['desk', [1, 1], 'centre'], ['design-board', [1, 1], 'wall'], ['filing', [2, 3], 'wall']],
   'test-control': [['instrument-rack', [2, 3], 'wall'], ['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   // barracks
   bunks: [['bunk', [2, 4], 'wall'], ['footlocker', [2, 4], 'wall'], ['locker', [2, 4], 'wall']],
