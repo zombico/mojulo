@@ -6321,7 +6321,8 @@ function __haloWing(side) {
   for (const f of flight) vane(f[0], f[1], f[2], f[3] * 0.22, f[4] * 1.05, f[5] + 0.036, 'covert', 0, 0.82);   // the lesser coverts
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.1, side: THREE.DoubleSide });
-  mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.74, 0.8, 0.95) * 0.55 * pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 3.0);\\n#include <opaque_fragment>'); };
+  const R = __haloWing.R || (__haloWing.R = { value: 0.55 });
+  mat.onBeforeCompile = (sh) => { sh.uniforms.uWingRim = R; sh.fragmentShader = 'uniform float uWingRim;\\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.74, 0.8, 0.95) * uWingRim * pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 3.0);\\n#include <opaque_fragment>'); };
   mat.customProgramCacheKey = () => 'halowing';
   const ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Q), 3)); ug.computeVertexNormals();
   const um = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
@@ -6332,12 +6333,12 @@ function __haloWing(side) {
 const __wings = new THREE.Group(), __wingR = __haloWing(1), __wingL = __haloWing(-1);
 __wings.add(__wingR, __wingL); __wings.visible = false;
 (function __halo() {
-  const g = new THREE.Group(), ring = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.022, 10, 48), new THREE.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-  const glow = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.06, 10, 48), new THREE.MeshBasicMaterial({ color: 0xf2b630, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const g = new THREE.Group(), ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.017, 10, 48), new THREE.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const glow = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 10, 48), new THREE.MeshBasicMaterial({ color: 0xf2b630, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
   const burst = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 64), new THREE.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   const lamp = new THREE.PointLight(0xffd27a, 0, 7, 1.6);
   g.add(ring, glow); g.visible = false; scene.add(g); scene.add(burst); scene.add(lamp);
-  let was = false, k = 0, bt = 9, last = performance.now();
+  let was = false, k = 0, bt = 9, fold = 0, last = performance.now();
   (function tick() {
     requestAnimationFrame(tick);
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -6359,7 +6360,15 @@ __wings.add(__wingR, __wingL); __wings.visible = false;
     const G = p && __bodies[p.id], rf = G && G.userData.rigFig, ti = rf ? rf.fig.bones.findIndex((b) => b.id === 'torso') : -1, bone = ti >= 0 ? rf.boneMeshes[ti] : null;
     if (bone && __wings.parent !== bone) { const T = rf.fig.bones[ti].tail; bone.add(__wings); __wings.position.set(T[0], T[1] - 0.13, T[2] - 0.13); }
     __wings.visible = k > 0.02 && !!bone;
-    if (__wings.visible) { const f = 0.12 * Math.sin(now / 420) * k; __wings.scale.setScalar(0.05 + 0.95 * k); __wingR.rotation.y = -f; __wingL.rotation.y = f; }
+    // (spread wide with the burst as it begins, then swept back and folded behind the hero while it fights, edge-on to a
+    // camera behind it: 1.3 s open, eased shut, hung down the back like a statue's closed wings, their rim dimmed;
+    // they beat only while open)
+    if (__wings.visible) {
+      const shut = on && bt > 1.3 ? 1 : 0; fold += (shut - fold) * Math.min(1, dt * 5);
+      const f = 0.12 * Math.sin(now / 420) * k * (1 - fold), sweep = 0.5 * fold, drop = 1.35 * fold;
+      __wings.scale.setScalar((0.05 + 0.95 * k) * (0.82 - 0.1 * fold)); __haloWing.R.value = 0.55 * (1 - 0.75 * fold);
+      __wingR.rotation.set(0, -f + drop, -sweep, 'ZYX'); __wingL.rotation.set(0, f - drop, sweep, 'ZYX');
+    } else fold = 0;
   })();
 })();
 ` : ''}${tempo ? `let __tmLast = null;${tempoLook ? ' const __tmAt = new THREE.Vector3();' : ''}

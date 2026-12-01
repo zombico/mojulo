@@ -4,9 +4,9 @@ import { describe, it, expect } from 'vitest';
 import { createWorld, stepWorld, styleOf, castFacts } from '../controllable-world.js';
 import { BASIC_ARSENAL, lowerArsenal } from '../../gameworld/combos.js';
 
-const room = ({ meter = {}, arsenal = BASIC_ARSENAL, foeHp = 1e6 } = {}) => {
+const room = ({ meter = {}, arsenal = BASIC_ARSENAL, foeHp = 1e6, knock } = {}) => {
   const W = lowerArsenal(arsenal);
-  const w = createWorld({ ...(meter === null ? {} : { styleMeter: meter }), entities: [
+  const w = createWorld({ ...(meter === null ? {} : { styleMeter: meter }), ...(knock ? { knock } : {}), entities: [
     { id: 'p', rule: { type: 'platform', eye: 0, speed: 6, strike: 'melee', strikeReach: 1.6, strikeDamage: 2, strikeContact: [0.44, 0.52], weapons: W, moveset: W[0].moveset }, body: { type: 'box', size: [0.6, 0.6, 1.8], hittable: true, hp: 1e6 }, transform: { pos: [0, 0, 0], heading: 0 } },
     { id: 'foe', team: 'foes', body: { type: 'box', size: [0.6, 0.6, 1.8], hittable: true, hp: foeHp, poise: 1 }, rule: { type: 'static' }, transform: { pos: [1.4, 0, 0], heading: Math.PI } },
   ] });
@@ -84,6 +84,18 @@ describe('the style meter', () => {
     expect(styleOf(A.w).halo.fill).toBeCloseTo(after.fill + 10 / 30, 2);
     A.lights(12);
     expect(styleOf(A.w).halo.fill).toBe(2);
+  });
+  it('the transformation throws back the foes near the hero as it begins (its burst); a burst of nothing leaves them standing', () => {
+    const run = (burst) => {
+      const A = room({ meter: { halo: { stocks: 1, per: 10, at: 1, heal: 0, ...(burst === undefined ? {} : { burst }) } }, knock: { attacks: true } });
+      A.lights(4);
+      const foe = A.w.byId.foe, x0 = foe.transform.pos[0];
+      A.step({ transform: 1 }); for (let f = 0; f < 40; f++) A.step();
+      expect(styleOf(A.w).halo.on).toBe(true);
+      return foe.transform.pos[0] - x0;
+    };
+    expect(run()).toBeGreaterThan(0.3);   // (thrown away from the hero, along the line from it)
+    expect(Math.abs(run(0))).toBeLessThan(0.05);
   });
   it('the transformation: bought with the stocks it takes, the blows harder and the run faster while the meter drains, given back as it ends', () => {
     const A = room({ meter: { halo: { stocks: 2, per: 20, at: 2, drain: 1, might: 2, swift: 1.5, heal: 0 } } });

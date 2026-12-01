@@ -135,3 +135,8 @@
   shingled over them. Each feather is a bowed vane with a raised shaft, one of three near-blacks by a seeded hash, the
   coverts tipped with a cold sheen, a pale rim at their edges, and a matte black underside. The ring's lamp now sits in
   the ring, lighting the head and shoulders from above rather than the wings from under.
+- The Halo transformation throws back the foes near the hero as it begins (`style.js` halo `burst`, 2400 J by default,
+  `reach` 3.5 m, falling off to nothing at its edge; 0 none). It goes through knock.js, which a page with a bursting halo
+  now carries; a world without knockback only staggers them. On the page the wings spread with the burst, then after
+  1.3 s fold down the back like a statue's closed wings, their rim dimmed, so they keep out of the fighting camera's
+  view. The ring and the wings are smaller.

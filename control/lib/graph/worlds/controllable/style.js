@@ -19,7 +19,10 @@
  *     halo?    THE HALO METER, the power a stylish hero builds by fighting, in stocks, and the TRANSFORMATION it buys:
  *               { stocks: 3, per: 100 (the points a stock holds), hit: 6 (a blow landed, × air off the ground), hurt: 10
  *               (a hit taken), at: 3 (the stocks it takes to transform), drain: 0.4 (stocks a second while transformed),
- *               might: 1.5 (× the blows' damage), swift: 1.2 (× the run), heal: 4 (a body's own hp a second) }.
+ *               might: 1.5 (× the blows' damage), swift: 1.2 (× the run), heal: 4 (a body's own hp a second), burst: 2400
+ *               (joules: the transformation throws back every foe within `reach`, 3.5 m, falling off to nothing at its
+ *               edge, along the line from the hero; knock.js moves them where the page carries it, else they only
+ *               stagger; 0 none) }.
  *               It fills by fighting and does not fall; the transform press (`input.transform`, B / L3) with `at` stocks
  *               full transforms the hero until it runs dry or is pressed again; transformed, it fills no further.
  *               Absent: no meter, and the press is a form's (forms.js) or nothing.
@@ -59,7 +62,7 @@ export function buildStyle(E) {
   function haloOf(h) {
     const stocks = Math.max(1, Math.min(20, Math.round(num(h.stocks, 3))));
     return { stocks, per: Math.max(1, num(h.per, 100)), hit: Math.max(0, num(h.hit, 6)), hurt: Math.max(0, num(h.hurt, 10)), at: Math.max(0.25, Math.min(stocks, num(h.at, Math.min(3, stocks)))),
-      drain: Math.max(0.01, num(h.drain, 0.4)), might: Math.max(1, num(h.might, 1.5)), swift: Math.max(1, num(h.swift, 1.2)), heal: Math.max(0, num(h.heal, 4)), points: 0, on: false, held: false, since: 0, count: 0, was: null, mend: 0, mended: 0, readies: 0, wasReady: false };
+      drain: Math.max(0.01, num(h.drain, 0.4)), might: Math.max(1, num(h.might, 1.5)), swift: Math.max(1, num(h.swift, 1.2)), heal: Math.max(0, num(h.heal, 4)), burst: Math.max(0, num(h.burst, 2400)), reach: Math.max(0.5, num(h.reach, 3.5)), bursts: 0, points: 0, on: false, held: false, since: 0, count: 0, was: null, mend: 0, mended: 0, readies: 0, wasReady: false };
   }
   // THE TRANSFORMATION: the hero's blows and run raised while it lasts, what they were kept to be given back
   function begin(state, H, p) {
@@ -68,6 +71,21 @@ export function buildStyle(E) {
     if (r.strikeDamage != null) r.strikeDamage *= H.might;
     r.speed = (r.speed != null ? r.speed : 6) * H.swift;
     H.on = true; H.since = state.time; H.count++; p.halo = true;
+    if (H.burst > 0) burst(state, H, p);
+  }
+  // THE BURST as it begins: every foe within reach thrown back from the hero, harder the nearer it stood (knock.js where
+  // the world carries knockback; a stagger where it does not)
+  function burst(state, H, p) {
+    const P = p.transform.pos;
+    for (const tg of state.entities) {
+      if (!tg || tg === p || tg.gone || tg.isCamera || !tg.body || !tg.transform || (tg.team !== undefined && tg.team === p.team) || tg.pilotable) continue;
+      const Q = tg.transform.pos, dx = Q[0] - P[0], dy = Q[1] - P[1], d = Math.hypot(dx, dy);
+      if (!(d < H.reach)) continue;
+      const k = 1 - d / H.reach, dir = d > 1e-6 ? [dx, dy] : [Math.cos(p.transform.heading || 0), Math.sin(p.transform.heading || 0)];
+      if (state.knock && E.knockHit) E.knockHit(state, tg, p, { kinetic: H.burst * k, lift: 0.3 }, dir);
+      else if (Number.isFinite(tg.poise) && E.armReaction) E.armReaction(tg, 'stagger');
+    }
+    H.bursts++;
   }
   function end(H, p) {
     const r = p.rule || {}, W = H.was || {};
