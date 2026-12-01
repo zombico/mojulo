@@ -93,6 +93,11 @@ export const GALAXY_GEAR_COLOUR = '#0b0e1f';
  * shell, ear domes and gem setting in the Galaxy group under a CREST, a blade along its middle line from the brow over
  * the crown, swept back (station-loft-adorn.js helm `crest`); its window's rims, its V and its gem as they were */
 export const GALAXY_GEAR = Object.freeze([...TOY_GEAR, 'head']);
+/** GALAXY BOY IN FULL GEAR (all of GALAXY_GEAR worn): his suit no longer green under it but a PLUM VIOLET in the gear's
+ * own key: the armour the gear leaves (forearms, knees, brief) a deep plum, the bodysuit a dusty lilac, every rim a pale
+ * lavender as the gear's photon light is, the gem his red; bluer Zero Boy's indigo stays his own */
+export const GALAXY_SUIT = Object.freeze({ Armor: '#3d2268', Cuff: '#dccfff', Chest: '#3d2268', Pec: '#523084', Plaque: '#cdbff2', Top: '#8c78c4', Bottom: '#8c78c4', Shoes: '#3d2268',
+  ArmorHighlight: '#7a5bb0', CuffHighlight: '#f4efff', ChestHighlight: '#7a5bb0', PecHighlight: '#8a68c2' });
 export const GALAXY_CREST = Object.freeze({ h: 0.055, w: 0.016, peak: 0.42, sweep: 0.55, group: 'Galaxy', edge: Object.freeze({ group: 'Cuff' }) });
 
 /** A herobot as the hero door makes it: the herobot body, the toy suit (its cannon where the hero has one), the hero
@@ -118,7 +123,7 @@ export function herobotSpec(id, { gear = null } = {}) {
     ...gameBody('herobot', 'hero').spec, hair: 'none', ...(H.cast ? { cast: H.cast } : {}),
     ...(H.animeStyle ? { animeStyle: H.animeStyle } : {}), ...(H.face ? { face: { ...H.face } } : {}), ...(H.sculpt ? { sculpt: { ...H.sculpt } } : {}), ...(keep ? { tune: keep } : {}),
     adorn: { type: 'armor', style: 'herobot', ...(H.dials ? { dials: { ...H.dials } } : {}), ...(Object.keys(language).length ? { language } : {}), with: [helm] },
-    palette: { ...H.palette, ...(worn ? { Galaxy: GALAXY_GEAR_COLOUR } : {}) },
+    palette: { ...H.palette, ...(worn && GALAXY_GEAR.every((g) => worn.includes(g)) ? GALAXY_SUIT : {}), ...(worn ? { Galaxy: GALAXY_GEAR_COLOUR } : {}) },
     ...(H.gear ? { gear: structuredClone(H.gear) } : {}),
   };
 }

@@ -3,7 +3,7 @@
 // Zero Boy none but a saber in his right hand and a ponytail out of his helm, in his own colours; the same hero, the same
 // spec.
 import { describe, it, expect } from 'vitest';
-import { HEROBOTS, herobotSpec, GALAXY_GEAR, GALAXY_CREST } from './herobots.js';
+import { HEROBOTS, herobotSpec, GALAXY_GEAR, GALAXY_CREST, GALAXY_SUIT } from './herobots.js';
 import { ANIME_STYLES } from '../polygonizer/anime-styles.js';
 import { heroRecord } from '@/lib/mcp/tools/layered.js';
 
@@ -89,5 +89,15 @@ describe('the head\'s Galaxy Gear', () => {
   it('the gear is a list of its parts; any other word is refused', () => {
     expect(GALAXY_GEAR).toEqual(['boots', 'buster', 'chest', 'head']);
     expect(() => herobotSpec('galaxy-boy', { gear: ['cape'] })).toThrow(/gear/);
+  });
+});
+
+describe('Galaxy Boy in full gear', () => {
+  it('all four parts worn, his suit in the gear\'s plum violet, his gem his own; a part short, his green', () => {
+    const full = herobotSpec('galaxy-boy', { gear: [...GALAXY_GEAR] }), most = herobotSpec('galaxy-boy', { gear: GALAXY_GEAR.slice(0, 3) });
+    expect(full.palette).toMatchObject(GALAXY_SUIT);
+    expect(full.palette.Gem).toBe(HEROBOTS['galaxy-boy'].palette.Gem);
+    expect(most.palette.Armor).toBe(HEROBOTS['galaxy-boy'].palette.Armor);
+    expect(most.palette.Top).toBe(HEROBOTS['galaxy-boy'].palette.Top);
   });
 });

@@ -29,3 +29,6 @@
   shockwave, a nuke striking every foe on the screen for 120, then falls in on itself and he drops back into play.
   The bus hears `crush:ready`, `crush:on`, `crush:burst` (what it struck) and `crush:off`. Only a page whose hero carries
   it emits any of it.
+- In full gear (all four parts) Galaxy Boy is no longer green under it: his suit turns a plum violet in the gear's own
+  key (`GALAXY_SUIT`: the armour the gear leaves a deep plum, the bodysuit a dusty lilac, the rims a pale lavender as
+  the gear's light is), his red gem kept. A part short, his green.
