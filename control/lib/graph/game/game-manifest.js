@@ -37,10 +37,10 @@
  *     gameOver?: true,                     // A GAME OVER (the play shell): a level lost ends in the game over screen, the
  *                                          // defeat never kept, continue taking the journey up where it was last kept (a
  *                                          // party RPG's: its last way taken or save point), or the title
- *     wardrobe?: [{ id, name, unlock? }],  // THE HERO'S WARDROBE (the play shell): outfits the pause menu dresses the hero
- *                                          // in (gameworld/hero-wardrobe.js), each worn once its `unlock` gate holds (a
- *                                          // store gate, as a level's); the choice kept with the settings and sent to the
- *                                          // level (MSG_SKIN), whose hero carries each skin's figures
+ *     wardrobe?: [{ id, name, unlock? }],  // THE HERO'S WARDROBE (the play shell): outfits the hero is dressed in between
+ *                                          // levels, from the level list (gameworld/hero-wardrobe.js), each worn once its
+ *                                          // `unlock` gate holds (a store gate, as a level's); the choice kept with the
+ *                                          // settings, each level asked for in it (?skin=), never changed within one
  *     naming?: { slice, id?, label?, max?, min? },   // A NAME ASKED (the play shell): a new game asks the player a name
  *                                          // before its first level (flow.js withNaming: the `name` screen, mana-ui's
  *                                          // keyboard), kept in the store by `rename`: a character slice's, or a party

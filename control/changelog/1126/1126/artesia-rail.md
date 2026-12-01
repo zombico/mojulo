@@ -347,12 +347,16 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
     retargeted by bone) plays on it.
   - **The run:** it makes a copy of each hero the levels play (drawn, sheathed, each weapon held) in each skin. Each
     level carries the skins' figures beside the hero's, and the pilot maps each of its own figures to them (`skins`).
-  - **The page:** it builds them up front. `__mojSkin` (on the shell's `MSG_SKIN`, or the start's `skin`) points the
-    body and the rule's drawn, sheathed and held figures at a skin, and the variant swap carries the gait mix over, so
-    a run or a swing goes on in the new clothes. A page with no skins carries none of it.
-  - **The shell:** the pause menu (plain and mana-ui) gains a wardrobe. Each skin is worn once its `unlock` gate holds
-    in the store (the gate a level takes, checked by the game manifest); the one worn is kept with the settings and
-    sent to each level.
+  - **Worn before a level, never in one** (`wornSkin`): a level is made in the skin worn. Its figures are the hero's own
+    names pointed at the skin's bodies, and every other skin is left out, so the page plays its hero as ever and
+    carries one outfit. `resolveWorldScene` takes `skin`, and the world route `?skin=`; none worn, the hero's own and no
+    skin at all.
+  - **An export** (`skinBakes`) bakes every skin's figures to their own files under `assets/figures/`, shared by every
+    level. They are never fetched up front: the page's loader takes the worn skin's files in place of the hero's, from
+    its address.
+  - **The shell:** a wardrobe on the level list (plain and mana-ui), between levels. Each skin is worn once its
+    `unlock` gate holds in the store (the gate a level takes, checked by the game manifest). The one worn is kept with
+    the settings, and each level is asked for in it.
   - **Ceres (`ARTESIA_WARDROBE`):** six skins for Artesia over her own body, face and golden bob.
     - Parade Dress, from the start.
     - Tidewalker, Pilgrim, Frostguard and Sandrunner, each once its region's shard is carried.

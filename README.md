@@ -89,7 +89,13 @@ Swords, staffs, shields and bows in a historical, elven or dwarven style; guns a
 
 ### Characters
 
+![One anime heroine, a golden bob and a guard's crimson dress, shown front, three-quarter and back in her own clothes and in six alternate outfits: a crimson parade jacket with gold frogging and a navy cape; an open teal vest over a rolled-sleeve shirt; a pale pilgrim's tunic and tabard with an amber pendant; a slate wool greatcoat and a fur hat; an open desert robe over indigo trousers with a headscarf; a dark hooded travelling cloak](docs/images/character-outfits.jpg)
+
+<sub>"Come up with some alternate outfits for Artesia. Let's have these be cosmetic, like a skin."</sub>
+
 Heroes in a realistic, cartoon or anime look, with faces that act; hair, clothes, armour and gear fitted to the body; creatures and animals mid-stride. Every character comes rigged and animated, ready for a game or your 3D tools. Bring a model of your own (GLB, VRM, glTF, OBJ, STL) and it is read, measured and rigged as a body or a mascot. More: [the realistic body](docs/realistic-body.md), [garments](docs/garment-principles.md).
+
+Dress them as a costume designer would, in words: the cut, the cloth, the colours and the trim. A hussar jacket with gold frogging, a wool greatcoat and a fur hat, an open robe and a headscarf; piping along the seams, fleurs worked into the braid. A character can keep a whole wardrobe: alternate outfits over the same body, face and hair, so every move they have plays in each. In a game they are cosmetic skins: earned as you play, chosen between levels, and only the one worn is loaded.
 
 ### Homes and rooms
 

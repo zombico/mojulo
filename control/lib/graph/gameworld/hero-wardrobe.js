@@ -1,5 +1,5 @@
 /**
- * THE HERO'S WARDROBE — cosmetic outfits (skins) the player dresses the hero in from the pause menu, each a look over the
+ * THE HERO'S WARDROBE — cosmetic outfits (skins) the player dresses the hero in from the title's options, each a look over the
  * hero's own body: the same body, face and rig, so every clip the hero plays (the library's, retargeted by bone) plays
  * on each skin as it does on the hero, and the skin changes nothing of play. Not the armour's looks (wardrobe.js: what a
  * party member looks like in the armour its slot holds); these are worn by choice.
@@ -23,8 +23,14 @@
  *   wearSkins(manifest, refs)     → the level's manifest with the skins laid on the hero's figures: `refs` { <skin>:
  *                                   { <hero ref>: <the skin's ref> } }; each figure made from a hero ref copied once a
  *                                   skin (`<figure>~<skin>`, the clips and library its own), and the pilot entity's
- *                                   `skins: { <skin>: { <figure>: <the skin's figure> } }`, which the page builds up
- *                                   front and swaps to on the shell's word (controllable channel `__mojSkin`)
+ *                                   `skins: { <skin>: { <figure>: <the skin's figure> } }`: the recipe of every skin
+ *   wornSkin(manifest, skin)      → the level as a page is made of it: the worn skin's figures under the hero's own
+ *                                   names (so the page plays its hero as ever, in the skin's clothes) and every other
+ *                                   skin left out; null, the hero's own. A level is worn before it plays, never changed
+ *                                   in it: the shell asks for its level in the skin (`?skin=`), the page carries one
+ *   skinBakes(manifest)           → { manifest, alts } for an export: every skin's figure kept to be baked to its own
+ *                                   file, the pilot's map off it, and `alts` { <skin>: { <figure>: <the skin's figure> } }
+ *                                   the page's loader reads to fetch the worn skin's file in place of the hero's
  *   wardrobeMenu(G)               → [{ id, name, unlock? }] the game's wardrobe for its shell's pause menu, or null
  *
  * Pure. A world whose hero has no wardrobe adds nothing.
@@ -107,7 +113,36 @@ export function wearSkins(manifest, refs) {
   return { ...manifest, figures, entities };
 }
 
-/** The game's wardrobe for its shell's pause menu. */
+/** The level as a page is made of it in the worn skin (see the header); a level with no skins as it is. */
+export function wornSkin(manifest, skin = null) {
+  if (!manifest || !Array.isArray(manifest.entities) || !manifest.entities.some((e) => e && e.skins)) return manifest;
+  const figures = { ...(manifest.figures ?? {}) }, skinned = new Set();
+  const entities = manifest.entities.map((e) => {
+    if (!e || !e.skins) return e;
+    for (const m of Object.values(e.skins)) for (const n of Object.values(m)) skinned.add(n);
+    const M = skin && e.skins[skin];
+    if (M) for (const [own, worn] of Object.entries(M)) if (figures[worn]) figures[own] = figures[worn];
+    const { skins: _s, ...rest } = e;
+    return rest;
+  });
+  for (const n of skinned) delete figures[n];
+  return { ...manifest, figures, entities };
+}
+
+/** An export's page of the level: every skin's figure kept to bake, and the map its loader reads (see the header). */
+export function skinBakes(manifest) {
+  if (!manifest || !Array.isArray(manifest.entities) || !manifest.entities.some((e) => e && e.skins)) return { manifest, alts: null };
+  const alts = {};
+  const entities = manifest.entities.map((e) => {
+    if (!e || !e.skins) return e;
+    for (const [id, m] of Object.entries(e.skins)) alts[id] = { ...(alts[id] ?? {}), ...m };
+    const { skins: _s, ...rest } = e;
+    return rest;
+  });
+  return { manifest: { ...manifest, entities }, alts };
+}
+
+/** The game's wardrobe for its shell's title options. */
 export function wardrobeMenu(G) {
   const W = G?.characters?.hero?.wardrobe;
   if (!isObj(W)) return null;

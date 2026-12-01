@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readHeroWardrobe, skinSpec, wearSkins, wardrobeMenu, SKINNED_STEP, skinStepKey } from './hero-wardrobe.js';
+import { readHeroWardrobe, skinSpec, wearSkins, wornSkin, skinBakes, wardrobeMenu, SKINNED_STEP, skinStepKey } from './hero-wardrobe.js';
 import { ARTESIA_WARDROBE } from './artesia.js';
 import { validateGameManifest } from '../game/game-manifest.js';
 
@@ -43,6 +43,26 @@ describe('the hero\'s wardrobe: outfits over the hero\'s own body', () => {
     expect(L.entities[1]).toBe(M.entities[1]);
     // (no skins, the level as it was)
     expect(wearSkins(M, {})).toBe(M);
+  });
+  it('a level is made in the skin worn and carries it alone, under the hero\'s own names; none worn, the hero\'s own and no skin', () => {
+    const fig = (heroRef) => ({ heroRef, library: 'quaternius-ual' });
+    const M = wearSkins({ figures: { hero: fig('r-eq'), 'hero-sheathed': fig('r-sh') }, entities: [{ id: 'hero', pilotable: true, body: { type: 'figure-rig', figure: 'hero-sheathed' }, rule: { combat: { drawn: 'hero', sheathed: 'hero-sheathed' } } }] },
+      { fur: { 'r-eq': 'r-eq-fur', 'r-sh': 'r-sh-fur' }, sea: { 'r-eq': 'r-eq-sea', 'r-sh': 'r-sh-sea' } });
+    const fur = wornSkin(M, 'fur');
+    expect(fur.figures).toEqual({ hero: fig('r-eq-fur'), 'hero-sheathed': fig('r-sh-fur') });
+    expect(fur.entities[0]).toEqual({ id: 'hero', pilotable: true, body: { type: 'figure-rig', figure: 'hero-sheathed' }, rule: { combat: { drawn: 'hero', sheathed: 'hero-sheathed' } } });
+    const own = wornSkin(M, null);
+    expect(own.figures).toEqual({ hero: fig('r-eq'), 'hero-sheathed': fig('r-sh') });
+    expect(wornSkin(M, 'nope').figures).toEqual(own.figures);
+    // (an export bakes every skin to its own file, the pilot's map off it, the loader's map beside)
+    const B = skinBakes(M);
+    expect(Object.keys(B.manifest.figures).sort()).toEqual(Object.keys(M.figures).sort());
+    expect(B.manifest.entities[0].skins).toBeUndefined();
+    expect(B.alts).toEqual({ fur: { hero: 'hero~fur', 'hero-sheathed': 'hero-sheathed~fur' }, sea: { hero: 'hero~sea', 'hero-sheathed': 'hero-sheathed~sea' } });
+    // (a level with no skins: as it is, both ways)
+    const plain = { figures: { hero: fig('r') }, entities: [{ id: 'hero', pilotable: true, body: { figure: 'hero' } }] };
+    expect(wornSkin(plain, 'fur')).toBe(plain);
+    expect(skinBakes(plain)).toEqual({ manifest: plain, alts: null });
   });
   it('is the shell\'s menu: each skin its id, name and gate, which the game manifest reads as a store gate', () => {
     const menu = wardrobeMenu({ characters: { hero: { wardrobe: W } } });

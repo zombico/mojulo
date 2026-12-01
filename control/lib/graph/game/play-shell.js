@@ -32,7 +32,7 @@
  */
 
 import { buildGameStoreKernel } from './store-kernel.js';
-import { CONTRACT_VERSION, MSG_READY, MSG_INIT, MSG_OUTCOME, MSG_DOOR, MSG_SAVE, MSG_AUDIO, MSG_PAUSE, MSG_CONTROLS, MSG_MENU, MSG_GAMEPAD, MSG_SEATS, MSG_SHOWN, MSG_CARD_DONE, MSG_SCENE_END, MSG_LOADING, MSG_SKIN } from './level-contract.js';
+import { CONTRACT_VERSION, MSG_READY, MSG_INIT, MSG_OUTCOME, MSG_DOOR, MSG_SAVE, MSG_AUDIO, MSG_PAUSE, MSG_CONTROLS, MSG_MENU, MSG_GAMEPAD, MSG_SEATS, MSG_SHOWN, MSG_CARD_DONE, MSG_SCENE_END, MSG_LOADING } from './level-contract.js';
 import { FONTS, FONT_IDS, STYLE_TOKENS, hexToRgba } from './hud-widgets.js';
 import { THEMES } from '../../mana-ui/theme.js';
 import { buildControlsKernel } from '../controls/controls-kernel.js';
@@ -148,7 +148,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
     ...(stingers && (stingers.victory || stingers.defeat) ? { stingers: { victory: stingers.victory || null, defeat: stingers.defeat || null } } : {}),
     // the screens' score (music.menu, resolved to a src): looped while a screen is up, never under a level
     ...(stingers && stingers.menu ? { screens: stingers.menu } : {}),
-    wire: { ...(Array.isArray(manifest.wardrobe) && manifest.wardrobe.length ? { skin: MSG_SKIN } : {}), version: CONTRACT_VERSION, ready: MSG_READY, init: MSG_INIT, outcome: MSG_OUTCOME, audio: MSG_AUDIO, pause: MSG_PAUSE, controls: MSG_CONTROLS, menu: MSG_MENU, gamepad: MSG_GAMEPAD, seats: MSG_SEATS, shown: MSG_SHOWN, loading: MSG_LOADING, cardDone: MSG_CARD_DONE, sceneEnd: MSG_SCENE_END, ...(levelTable.some((l) => l.contract && l.contract.save) ? { save: MSG_SAVE } : {}), ...(links ? { door: MSG_DOOR } : {}) },
+    wire: { version: CONTRACT_VERSION, ready: MSG_READY, init: MSG_INIT, outcome: MSG_OUTCOME, audio: MSG_AUDIO, pause: MSG_PAUSE, controls: MSG_CONTROLS, menu: MSG_MENU, gamepad: MSG_GAMEPAD, seats: MSG_SEATS, shown: MSG_SHOWN, loading: MSG_LOADING, cardDone: MSG_CARD_DONE, sceneEnd: MSG_SCENE_END, ...(levelTable.some((l) => l.contract && l.contract.save) ? { save: MSG_SAVE } : {}), ...(links ? { door: MSG_DOOR } : {}) },
     pauseButtons: PAUSE_BUTTONS,
     // THE FRONT (play-front.js): a title over a cover, the start menu, options, credits, the end; absent, no key (a
     // staged front draws no cover: its stage is the title's picture)
@@ -410,14 +410,18 @@ export function playShellRuntime(cfg, K) {
   };
   const isOpen = (lv) => PLAYTEST || (ATLAS ? !!atlasFound()[lv.ref] && K.evalGate(SCHEMA, state, lv.gate) : MAP ? !!K.reachable(SCHEMA, state, LEVELS)[lv.ref] : K.evalGate(SCHEMA, state, lv.gate));
   const needs = (g) => (g.completed ? 'clear ' + levelTitle(g.completed) + ' first' : g.has ? 'needs ' + (g.count > 1 ? g.count + ' × ' : 'a ') + g.has : 'locked');
-  // THE HERO'S WARDROBE (game-manifest.js wardrobe, gameworld/hero-wardrobe.js): the outfits the pause menu dresses the
-  // hero in, each open once its gate holds in the store; the one worn kept with the settings, sent to the level as it
-  // starts (MSG_INIT's skin) and when it changes (MSG_SKIN). A skin whose gate no longer holds (a new game) is not worn
+  // THE HERO'S WARDROBE (game-manifest.js wardrobe, gameworld/hero-wardrobe.js): the outfits the hero is dressed in
+  // between levels (on the level list, never in one), each open once its gate holds in the store; the one worn kept with
+  // the settings, and each level asked for in it (its address's ?skin=: the page carries that skin alone). A skin whose
+  // gate no longer holds (a new game) is not worn
   const WARDROBE = Array.isArray(M.wardrobe) && M.wardrobe.length ? M.wardrobe : null;
   const skinOpen = (S) => PLAYTEST || !S.unlock || K.evalGate(SCHEMA, state, S.unlock);
   const wornSkin = () => { const S = WARDROBE && WARDROBE.find((x) => x.id === settings.skin); return S && skinOpen(S) ? S.id : null; };
   const wardrobeRows = () => (WARDROBE ? [{ id: null, name: 'own clothes', open: true, worn: !wornSkin() }, ...WARDROBE.map((S) => ({ id: S.id, name: S.name, open: skinOpen(S), worn: wornSkin() === S.id, ...(skinOpen(S) ? {} : { lock: S.unlock.has ? needs(S.unlock) : 'locked' }) }))] : []);
-  const wear = (id) => { const S = WARDROBE && WARDROBE.find((x) => x.id === id); if (id && !(S && skinOpen(S))) return; settings.skin = id || null; saveSettings(); if (W.skin) post({ moj: W.skin, skin: wornSkin() }); };
+  const wear = (id) => { const S = WARDROBE && WARDROBE.find((x) => x.id === id); if (id && !(S && skinOpen(S))) return; settings.skin = id || null; saveSettings(); };
+  const wornName = () => { const id = wornSkin(), S = id && WARDROBE.find((x) => x.id === id); return S ? S.name : 'own clothes'; };
+  // (a level's address in the skin worn)
+  const inSkin = (src) => { const id = WARDROBE && wornSkin(); return id ? src + (src.indexOf('?') >= 0 ? '&' : '?') + 'skin=' + encodeURIComponent(id) : src; };
   const sliceKind = (name) => (SCHEMA.slices.find((s) => s.name === name) || {}).kind;
   const levelTitle = (ref) => (LEVELS.find((l) => l.ref === ref) || {}).title || ref;
 
@@ -581,8 +585,18 @@ export function playShellRuntime(cfg, K) {
         el('button', { cls: open ? 'primary' : '', text: 'play', disabled: open ? null : 'disabled', on: () => { if (open) go('pick', { picked: lv.ref }); } }),
       ]));
     });
+    // (the hero's wardrobe, between levels: what is worn, and the way to change it)
+    if (WARDROBE) s.appendChild(el('div', { cls: 'card' }, [el('div', { cls: 'grow' }, [el('div', { cls: 'name', text: 'wardrobe' }), el('div', { cls: 'muted', text: wornName() })]), el('button', { text: 'change', on: () => renderWardrobe() })]));
     if (!PLAYTEST && runLog.length) s.appendChild(el('div', { cls: 'row' }, [resetLink()]));
     if (onOf('back')) s.appendChild(el('div', { cls: 'row' }, [el('button', { cls: 'link', text: 'title', on: () => go('back') })]));
+    app.textContent = '';
+    app.appendChild(s);
+  }
+  function renderWardrobe() {
+    const s = el('div', { cls: 'screen' }, [el('h2', { text: 'wardrobe' })]);
+    for (const r of wardrobeRows()) s.appendChild(el('div', { cls: 'card' }, [el('div', { cls: 'grow' }, [el('div', { cls: 'name', text: r.name }), r.open ? null : el('div', { cls: 'muted', text: r.lock })]),
+      r.worn ? el('span', { cls: 'badge', text: 'worn' }) : el('button', { cls: r.open ? 'primary' : '', text: 'wear', disabled: r.open ? null : 'disabled', on: () => { if (r.open) { wear(r.id); renderWardrobe(); } } })]));
+    s.appendChild(el('div', { cls: 'row' }, [el('button', { text: 'back', on: () => renderLevels() })]));
     app.textContent = '';
     app.appendChild(s);
   }
@@ -709,7 +723,7 @@ export function playShellRuntime(cfg, K) {
     clearTimeout(veilHint);
     veilHint = setTimeout(() => { $('veilText').textContent = lv.title + ' · being built for the first time: a big map can take a few minutes'; if (STAGE) STAGE.slow('being built for the first time: a big map can take a few minutes'); if (MANA) MANA.progress(null, 'opening the level: a big one takes a minute or two'); }, 8000);
     veilCap = setTimeout(() => { veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); }, 600000);
-    frame.src = lv.src;
+    frame.src = WARDROBE ? inSkin(lv.src) : lv.src;
   }
   function post(msg) { try { if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); } catch (e) { /* opaque frame */ } }
   const pushPrefs = () => {
@@ -752,7 +766,7 @@ export function playShellRuntime(cfg, K) {
       // (a level that says how it loads lifts its veil at its first frame, MSG_SHOWN; one from before, a moment after ready)
       clearTimeout(veilCap); clearTimeout(veilHint); veilCap = setTimeout(session.loads ? lift : () => { veil.style.display = 'none'; if (MANA) MANA.loaded(); }, session.loads ? LOAD_QUIET : 1200);
       if (d.contractVersion !== W.version) { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); toast('This level speaks a newer contract (v' + d.contractVersion + '); re-make the game.'); return; }
-      post({ moj: W.init, contractVersion: W.version, params: session.params, seed: session.seed, theme: cfg.theme, ...(WARDROBE ? { skin: wornSkin() } : {}) });
+      post({ moj: W.init, contractVersion: W.version, params: session.params, seed: session.seed, theme: cfg.theme });
       pushPrefs();
       return;
     }
@@ -863,14 +877,6 @@ export function playShellRuntime(cfg, K) {
       s.appendChild(el('h2', { text: 'controls' }));
       s.appendChild(dl);
       s.appendChild(el('button', { text: 'back', on: () => renderPause() }));
-    } else if (view === 'wardrobe') {
-      s.appendChild(el('h2', { text: 'wardrobe' }));
-      for (const r of wardrobeRows()) {
-        const b = el('button', { cls: r.worn ? 'primary' : '', text: r.name + (r.worn ? ' · worn' : r.open ? '' : ' · ' + r.lock), on: () => { if (r.open) { wear(r.id); renderPause('wardrobe'); } } });
-        if (!r.open) b.disabled = true;
-        s.appendChild(b);
-      }
-      s.appendChild(el('button', { text: 'back', on: () => renderPause() }));
     } else {
       const owner = pauseBy && seatList.find((x) => x.controller === pauseBy);
       const h = el('h2', { text: owner ? 'paused · ' + owner.label : 'paused' });
@@ -879,7 +885,6 @@ export function playShellRuntime(cfg, K) {
       s.appendChild(el('button', { cls: 'primary', text: 'resume', on: () => setPaused(false) }));
       s.appendChild(el('button', { text: 'restart', on: () => { if (turn) relaunch(); else launch(session.level); } }));
       s.appendChild(el('button', { text: 'controls', on: () => renderPause('controls') }));
-      if (WARDROBE) s.appendChild(el('button', { text: 'wardrobe', on: () => renderPause('wardrobe') }));
       s.appendChild(el('button', { text: 'sound: ' + (settings.sfxOn ? 'on' : 'off'), on: () => { settings.sfxOn = !settings.sfxOn; saveSettings(); pushPrefs(); renderPause(); } }));
       s.appendChild(el('button', { cls: 'link', text: 'quit to ' + homeWord(), on: () => { session = null; home(); } }));
     }
@@ -1054,12 +1059,12 @@ export function playShellRuntime(cfg, K) {
     slot: { pick: slotPick, asking: () => !!slotFor, back: () => { slotFor = null; } },
     // (a level is the player's: in play, not paused, no trigger on; a bare HUD draws no button under a mouse)
     playing: () => screen === 'level' && pauseBtn.style.display === 'block' && !paused && !(cfg.bareHud && window.matchMedia && window.matchMedia(cfg.bareHud).matches),
+    ...(WARDROBE ? { wardrobe: { rows: wardrobeRows, wear, worn: wornName } } : {}),
     pause: {
       open: () => setPaused(true),
       resume: () => setPaused(false), restart: relaunch, quit: () => { setPaused(false); session = null; home(); },
       sound: () => { settings.sfxOn = !settings.sfxOn; saveSettings(); pushPrefs(); }, homeWord,
       rows: () => ctlRows || [['W A S D / arrows', 'move'], ['mouse', 'look'], ['Space', 'jump']],
-      ...(WARDROBE ? { wardrobe: wardrobeRows, wear } : {}),
       owner: () => { const o = pauseBy && seatList.find((x) => x.controller === pauseBy); return o ? o.label : ''; },
       // where the run stands as it pauses: the level's name, which of how many, the seconds played
       where: () => { if (!session || !session.level) return null; const i = LEVELS.findIndex((l) => l.ref === session.level.ref); return { title: session.level.title || '', at: i + 1, of: LEVELS.length, secs: playedSecs() }; },

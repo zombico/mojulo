@@ -18,6 +18,7 @@
  * with no traversable form (the caller then points the user back at /scene or /svg).
  */
 
+import { wornSkin } from '../gameworld/hero-wardrobe.js';
 import { readScreen, screenPayload, screenFrame } from '@/lib/graph/game/screen';
 import { readRunner } from '@/lib/graph/worlds/controllable/runner';
 import { readRoll, rolledIds, pickupsOf } from '@/lib/graph/game/roll';
@@ -443,6 +444,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // field-exact: an `exact: true` field composes through Manifold, which loads asynchronously;
   // the lowering below is synchronous, so the kernel is readied here once (a no-op after).
   await ensureExactKernel();
+  // the hero's WARDROBE (gameworld/hero-wardrobe.js): a level whose hero has skins is made in the one worn (`skin`, the
+  // shell's ?skin=; none, the hero's own), its figures under the hero's names and the rest left out; an export keeps
+  // every skin to bake (`skin: 'all'`). A level with none, as it is
+  if (viewOpts.skin !== 'all' && Array.isArray(sketch?.manifest?.entities) && sketch.manifest.entities.some((e) => e && e.skins)) sketch = { ...sketch, manifest: wornSkin(sketch.manifest, viewOpts.skin ?? null) };
   // mapRef (map-ref.js): a controllable LEVEL manifest may inherit its terrain from a stored map
   // world instead of carrying a clone of it — the world twin of the figures-map `unitRef` (a game's
   // mode-variant levels share one map row; see mobile-suit/arena-modes.js). Resolved FIRST so every
