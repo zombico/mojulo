@@ -4,7 +4,9 @@
  * them (who is then part of the chain), or go to a house. Done, the player goes back to the giver to finish it (unless
  * `back: false`). A sidequest `after` another is offered only once that one is finished: a chain, giver to giver.
  *
- *   folk.sidequests: [{ id, giver, name?, ask?, thanks?, after?, back?, steps: [{ talk: who, say?, log? } | { reach: house, log? }] }]
+ *   folk.sidequests: [{ id, giver, name?, ask?, thanks?, after?, back?, where?, steps: [{ talk: who, say?, log? } | { reach: house, log? }] }]
+ *     where   the level whose towns it stands in (a world of many towns alike: each region's errands its own); left
+ *             out, the first town that holds its people
  *     who     a person of the town: their role ('keeper', the first), a role and its count ('townie-3'), their path, or
  *             a recurring person's id ('jenny')
  *     house   one of the town's houses as the street stands them ('town-hall-1')
@@ -29,7 +31,7 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const words = (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 200;
 const err = (m) => new Error(`folk: sidequests${m}`);
 
-export const SIDEQUEST_KEYS = R(['id', 'giver', 'name', 'ask', 'thanks', 'after', 'back', 'steps']);
+export const SIDEQUEST_KEYS = R(['id', 'giver', 'name', 'ask', 'thanks', 'after', 'back', 'steps', 'where']);
 export const MAX_STEPS = 11;   // the journal's 12 with the way back
 
 /** The plain words a sidequest says when the operator gives none: what moves it on, never what it is about. */
@@ -53,6 +55,7 @@ export function readSidequests(list) {
     if (!words(q.giver)) throw err(`${at}.giver is who gives it: a role ('keeper'), a role and its count ('townie-3'), or a person's path`);
     for (const k of ['name', 'ask', 'thanks']) if (q[k] !== undefined && !words(q[k])) throw err(`${at}.${k} is words`);
     if (q.back !== undefined && typeof q.back !== 'boolean') throw err(`${at}.back is false to finish it at its last step, without going back to the giver`);
+    if (q.where !== undefined && !(typeof q.where === 'string' && ID.test(q.where))) throw err(`${at}.where is the level whose towns it stands in (a level's id), or left out for the first town that holds its people`);
     if (!Array.isArray(q.steps) || !q.steps.length || q.steps.length > MAX_STEPS) throw err(`${at}.steps is 1 to ${MAX_STEPS} things to do, in order: { talk: who } or { reach: house }`);
     const steps = q.steps.map((s, j) => {
       const sat = `${at}.steps[${j}]`;
@@ -64,7 +67,7 @@ export function readSidequests(list) {
       if (s.log !== undefined && !words(s.log)) throw err(`${sat}.log is the journal's words for it`);
       return { ...(s.talk !== undefined ? { talk: s.talk.trim() } : { reach: s.reach }), ...(s.say ? { say: s.say.trim() } : {}), ...(s.log ? { log: s.log.trim() } : {}) };
     });
-    return { id: q.id, giver: q.giver.trim(), ...(q.name ? { name: q.name.trim() } : {}), ...(q.ask ? { ask: q.ask.trim() } : {}), ...(q.thanks ? { thanks: q.thanks.trim() } : {}), ...(q.after ? { after: q.after } : {}), back: q.back !== false, steps };
+    return { id: q.id, giver: q.giver.trim(), ...(q.name ? { name: q.name.trim() } : {}), ...(q.ask ? { ask: q.ask.trim() } : {}), ...(q.thanks ? { thanks: q.thanks.trim() } : {}), ...(q.after ? { after: q.after } : {}), ...(q.where ? { where: q.where } : {}), back: q.back !== false, steps };
   });
   for (const q of out) if (q.after !== undefined && (!seen.has(q.after) || q.after === q.id)) throw err(`: '${q.id}'.after is another sidequest's id (${[...seen].filter((x) => x !== q.id).join(', ') || 'none'})`);
   // a chain never loops back on itself

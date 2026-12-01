@@ -31,7 +31,9 @@
  * cap out past the skin's at the shoulder (authored-jacket.js sleeveSeams: the draped cases' sleeves). And every case
  * again for the hero laws 21 (hero-form.js FORM_BODY: a statue minted now is a landmark adult on the one body every
  * tiered hero wears, rounded, its chest narrowed and the male's pectorals off; a statue stored before keeps its laws and
- * its bytes).
+ * its bytes). And the draped cases again (2026-11-30) for the outfit laws 3 (body-garment.js `waistEase`: a statue minted
+ * now is stamped outfit laws 3, its drapery's skirt and panels started on what they are worn over at the waist and
+ * widening by the hips, never a shelf at the girdle; a statue stored before keeps its outfit laws 2 and its bytes).
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -42,21 +44,21 @@ import { STATUE_STYLES } from './styles.js';
 
 const PINS = {
   'archaic·male': 'ee3da2bca3dd3b88:53a4da8d05e536ab',
-  'archaic·female': 'a1b436ffad0ed65b:63460b0139f40e0e',
+  'archaic·female': '25c88eb1e4d66442:1136ec1a4ae2c11e',
   'classical·male': 'c32fb625e28b5cb2:6b75703cfa3a3c19',
-  'classical·female': '35e698c915d8af56:f1a5b91b614f0f40',
+  'classical·female': 'b9e8acb0de87aeca:5f170f4353a9f4a8',
   'hellenistic·male': 'fd50a739e5038a88:45af7a50974c0c3a',
-  'hellenistic·female': 'f562ed6ff43851a6:c1d257ddf60afc07',
-  'roman·male': 'ddffbcb468b0dc5b:349360ab1d312260',
-  'roman·female': '190b6e0cdcfa25af:2194f6ae4c0aca8b',
+  'hellenistic·female': '4f9ecabc7efcd3f6:8954db16f59303d0',
+  'roman·male': 'bf23f98619f5dc19:c29e2e25d6d94d94',
+  'roman·female': '61228a8fd626acca:ddce15bb588f9ff9',
   'roman-bust·male': 'a2c261519cf75992:ebcc515c1c2d534f',
   'roman-bust·female': '35e00df03469383e:9f6aae466055a7aa',
-  'egyptian·male': 'bb8217c4abc9b743:77cf83ac96d7daa1',
-  'egyptian·female': 'c407f29ea87bc38c:49d880dc2b555ea4',
-  'sumerian·male': '9d77ce0989d4b3b7:f911a3f61200f371',
-  'sumerian·female': '7bcd1d0a15d918f3:7aad4448f61e3d8a',
+  'egyptian·male': '8962616b38672fe1:3dd9d46ad33f6544',
+  'egyptian·female': '270ab2a6619eaf7c:0777abe8fcd132e0',
+  'sumerian·male': 'fa3e43764af587be:2493647907923bc1',
+  'sumerian·female': 'ae7560c64ac7f634:cfc519c1e42f677c',
   'renaissance·male': 'ad1c1b04a207a58c:ce04cd4a06ba1053',
-  'renaissance·female': '24fba5f07d1c7a6e:fe3b7411cf4fea1e',
+  'renaissance·female': '5f2f61eb5a5d1a56:f589cacf26ecb9f2',
   'classical:bust': 'ad847ab96a1f9418:1320480ebf6fab4c',
   'classical:herm': '89a3ab8a4be8fbc5:9ce7b28706db774d',
   'classical:torso': '693048b5761f3b16:a00549ba9b16cfcd',
@@ -68,7 +70,7 @@ const PINS = {
   'classical:gilt': '4a49907a7b3e1004:19ac0bebf0d9ebbb',
   'classical:painted': '8fe8a12ededd33f0:a76d620ea6a8c70a',
   'classical:worn': '3a444cc2cb0a056e:5e29285354b42ec6',
-  'roman:broken': 'e42400a05b080ca3:fdab4720b2cf9f3f',
+  'roman:broken': 'cd59135cb29f9624:6d19dea7cc5c2db6',
 };
 
 const CASES = [

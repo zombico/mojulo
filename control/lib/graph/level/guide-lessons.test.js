@@ -20,7 +20,8 @@ function page(guide) {
   const window = { __mojCtrl: { world: { pilotId: 'hero', byId: { hero }, entities: [hero] } } }, clock = { t: 0 };
   // (the page's three.js and its scene, as much as the guide's pillar asks of them: what stands in the scene is counted)
   const stood = [], Mesh = function () { this.rotation = {}; this.position = { set: (...p) => { this.at = p; } }; };
-  const THREE = { Mesh, Vector3: function () {}, CylinderGeometry: function () {}, MeshBasicMaterial: function () {}, DoubleSide: 2 }, scene = { add: (o) => stood.push(o), remove: (o) => stood.splice(stood.indexOf(o), 1) };
+  // (the pillar a beam of light: a shader's material over its colour, added to what is behind it)
+  const THREE = { Mesh, Vector3: function () {}, CylinderGeometry: function () {}, MeshBasicMaterial: function () {}, ShaderMaterial: function () {}, Color: function () {}, DoubleSide: 2, AdditiveBlending: 2 }, scene = { add: (o) => stood.push(o), remove: (o) => stood.splice(stood.indexOf(o), 1) };
   new Function('window', 'document', 'performance', 'requestAnimationFrame', 'setTimeout', 'THREE', 'scene', guideScript(guide))(window, { body: el(), head: el(), createElement: el }, { now: () => clock.t }, (f) => frames.push(f), () => {}, THREE, scene);
   // (seconds of frames, the pilot changed a little each frame by `each`)
   const run = (seconds, each = () => {}) => { for (let i = 0; i < Math.round(seconds * 30); i++) { clock.t += 1000 / 30; each(hero, 1 / 30); frames.shift()(); } };

@@ -138,7 +138,7 @@ import { WINGBEATS } from '@/lib/graph/bugs/gait';
 import { prepareStrokes, strokesLedger } from '@/lib/mcp/tools/layered-strokes';
 import { packRecipe } from '@/lib/graph/sketch/manifest-store';
 import { validateGear, gearRecord, gearMounts, gearReadout, gearBuild, gearTriangles } from '@/lib/graph/polygonizer/hero-gear';
-import { heldClips, holdsByLaws } from '@/lib/graph/polygonizer/hero-hold';
+import { heldClips, holdsByLaws, headGirth } from '@/lib/graph/polygonizer/hero-hold';
 import { ARMORY_VERSION } from '@/lib/graph/equipment/armory';
 import { validateAttach, attachRecord, attachMounts, attachReadout } from '@/lib/graph/polygonizer/hero-attach';
 import { isSwing, SWING_HAND, heroSwing } from '@/lib/graph/polygonizer/hero-swing';
@@ -1650,7 +1650,8 @@ function designedPieces(plan, hero) {
   if (!O) return plan;
   const { worn } = sortPieces(plan, O, { once: true });
   // (under the outfit laws the build was stamped with: outfit/principles.js, the pieces' own laws)
-  return worn.length ? compileOutfit({ ...plan, outfit: { intent: O.intent ?? {}, pieces: worn, ...(O.laws !== undefined ? { laws: O.laws } : {}) } }, { rounds: bodyRoundsOf(hero) }) : plan;
+  // (sized by the figure's own scale, the cast's and its stature: outfit-plan.js compileOutfit `scale`, outfit laws 3)
+  return worn.length ? compileOutfit({ ...plan, outfit: { intent: O.intent ?? {}, pieces: worn, ...(O.laws !== undefined ? { laws: O.laws } : {}) } }, { rounds: bodyRoundsOf(hero), scale: planScale({ cast: hero.cast, scale: hero.scale, tune: hero.tune, proportions: hero.proportions ?? 'hero' }) }) : plan;
 }
 /** Which designed pieces sit on this body: each compiled alone, kept when every place it reads is a number on its part
  * (a piece built for a creature's landmarks may find none on a person's: a necklace's pin on a layered chest); the
@@ -2079,10 +2080,10 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
     ...(core ? { core } : {}),
     ...(clips ? { clips } : {}),
     ...(hero.attach && recipe?.rig ? { attach: attachReadout(attachMounts(hero, validateRig(recipe.rig)), validateRig(recipe.rig)) } : {}),
-    ...(hero.gear && recipe?.rig ? { gear: (() => { const R = validateRig(recipe.rig), mounts = gearMounts(hero, R); const out = gearReadout(mounts, R);
+    ...(hero.gear && recipe?.rig ? { gear: (() => { const R = validateRig(recipe.rig), head = mesh ? headGirth(mesh, recipe, R) : null, mounts = gearMounts(hero, R, { head }); const out = gearReadout(mounts, R);
       // the clearance laws-2 gear keeps from the body through the idle and the walk (hero-hold.js): per slot, the
       // nearest approach in metres (− inside) and whether it keeps the margin
-      const held = recipe.clips ? heldClips(recipe.clips, { mounts, R, own: recipe.clips }).clearance : null;
+      const held = recipe.clips ? heldClips(recipe.clips, { mounts, R, own: recipe.clips, head }).clearance : null;
       if (held) for (const c of Object.values(held)) if (out[c.slot]) (out[c.slot].clearance ??= {})[c.clip] = { m: c.m, at: c.at, clear: c.clear }; const sw = heroSwing(hero, { expand: expandEquipment, gearBuild });
       // the swing's contact data for a game's hit test (the clip never reads it): the impact's phase, the window, the reach
       if (sw && out[sw.hand]) out[sw.hand].swing = { word: sw.word, class: sw.cls, strike: sw.strike, window: sw.window, reachM: out[sw.hand].lengthM, cone: 70 };

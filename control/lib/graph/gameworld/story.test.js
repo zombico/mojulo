@@ -306,6 +306,49 @@ describe('companions: a cast member who joins', () => {
   }, 240_000);
 });
 
+describe('a companion light: a fairy that follows as a light, never a party', () => {
+  const stages = gameStages(W());
+  const castRefs = { mayor: 'gw-cast-mayor', guard: 'gw-cast-guard', sprite: 'gw-cast-sprite' };
+  const GLOW = { ...CAST, sprite: { name: 'Sprite', glow: '#cfe8ff' }, guard: { ...CAST.guard, glow: { colour: '#FFC45A', size: 0.1 }, joins: 'joined-guard' } };
+  it('is read and taught', () => {
+    const c = readGameworld(W({ cast: GLOW })).characters.cast;
+    expect(c.sprite.glow).toEqual({ colour: '#cfe8ff', size: 0.09 });
+    expect(c.guard.glow).toEqual({ colour: '#ffc45a', size: 0.1 });
+    expect(() => readGameworld(W({ cast: { sprite: { glow: 'blue' } } }))).toThrow(/cast\.sprite\.glow is the light/);
+    expect(() => readGameworld(W({ cast: { sprite: { glow: { colour: '#ffffff', size: 2 } } } }))).toThrow(/cast\.sprite\.glow\.size/);
+  });
+  it('follows as an orb at the shoulder, passive, no figure stood, in play.lights and no party; one with a flag sleeps until it comes, one without is there from the start', () => {
+    const G = readGameworld(W({ cast: GLOW }));
+    const lights = [{ id: 'sprite', ref: 'gw-cast-sprite', glow: G.characters.cast.sprite.glow }, { id: 'guard', ref: 'gw-cast-guard', joins: 'joined-guard', glow: G.characters.cast.guard.glow }];
+    const m = stageLevelOrder(G, stages[0], { ref: 'gw-level-0', heroRef: 'gw-hero', lights }).args.manifest, pilot = m.entities[0];
+    const sprite = m.entities.find((e) => e.id === 'sprite'), guard = m.entities.find((e) => e.id === 'guard');
+    expect(sprite.body).toEqual({ type: 'mesh', orb: true, color: '#cfe8ff', radius: 0.09, marker: false });
+    expect(sprite.rule).toMatchObject({ mind: { motivation: 'escort', aggressiveness: 'passive' }, trail: true, escort: pilot.id });
+    expect(sprite.rule.eye).toBeGreaterThan(1);                              // at a shoulder's height
+    expect(Math.sign(sprite.rule.flank)).toBe(-Math.sign(guard.rule.flank)); // the two lights at either shoulder
+    expect(m.figures?.sprite).toBeUndefined(); expect(m.figures?.guard).toBeUndefined();
+    expect(m.play.lights).toEqual([{ who: 'sprite' }, { who: 'guard', joins: 'joined-guard' }]);
+    expect(m.play.party).toBeUndefined();                                    // never a party
+    expect(guard.dormant).toBe(true);
+    // (one who leaves, a fairy whose light goes out: its flag on its party member, the story slice carried)
+    const L = stageLevelOrder(G, stages[0], { ref: 'gw-level-0', heroRef: 'gw-hero', lights: [{ ...lights[0], leaves: 'sprite-falls' }] }).args.manifest;
+    expect(L.play.lights).toEqual([{ who: 'sprite', leaves: 'sprite-falls' }]);
+    expect(L.play.carry).toBe('story');
+    expect(readGameworld(W({ cast: { ...GLOW, sprite: { ...GLOW.sprite, leaves: 'sprite-falls' } } })).characters.cast.sprite.leaves).toBe('sprite-falls');
+    expect(() => readGameworld(W({ cast: { sprite: { joins: 'x', leaves: 'x' } } }))).toThrow(/cast\.sprite\.leaves is the flag/);
+  }, 120_000);
+  it('design_game: every level carries the lights, the party none of them', () => {
+    const S = runSteps(W({ cast: { ...GLOW, sprite: { ...GLOW.sprite, leaves: 'sprite-falls' } } }), { ref: 'gw' });
+    const levels = S.filter((s) => /^level-/.test(s.key)).map((s) => (s.order.args ?? s.order).manifest).filter((m) => m && Array.isArray(m.entities));
+    expect(levels.length, JSON.stringify(S.filter((s) => /^level-/.test(s.key)).map((s) => Object.keys(s.order)))).toBeGreaterThan(0);
+    for (const m of levels) {
+      expect(m.play.lights).toEqual(expect.arrayContaining([{ who: 'sprite', leaves: 'sprite-falls' }, { who: 'guard', joins: 'joined-guard' }]));
+      expect((m.play.party ?? []).some((p) => p.who === 'sprite' || p.who === 'guard')).toBe(false);
+      expect(m.entities.find((e) => e.id === 'sprite').body.orb).toBe(true);
+    }
+  }, 240_000);
+});
+
 describe('the story in a building level (structure rails merged in)', () => {
   const WB = (extra = {}) => ({
     ...base, characters: { ...base.characters, cast: { mayor: CAST.mayor, guard: { ...CAST.guard, joins: 'joined-guard' } } },
@@ -329,6 +372,34 @@ describe('the story in a building level (structure rails merged in)', () => {
     const lost = storyReport(WB({ story: [{ ...WELCOME, where: { level: 'inn', place: 'no-such-room' } }] }));
     expect(lost.unplaced).toEqual([{ id: 'welcome', why: expect.stringMatching(/has no place 'no-such-room' \(places: start, exit, goal, boss/) }]);
   }, 240_000);
+});
+
+// A FIGHT WON (`when: { won: '<beat id>' }`): a moment that starts as a planned map's scenario fight is won, its foes all
+// down (levels.js storyPart counts them and raises the event; the approach's Rhayu, artesia.test.js, binds it on a page)
+describe('a moment on a fight won', () => {
+  const at = (m) => ({ id: 'm', where: { level: 'gate' }, beats: [{ line: { who: 'hero', say: 'Done.' } }], ...m });
+  it('is a beat id alone in when, and starts on that fight\'s win', async () => {
+    const { readStory, wonEvent } = await import('./story.js');
+    expect(readStory([at({ when: { won: 'ambush' } })])).toHaveLength(1);
+    expect(() => readStory([at({ when: { won: 'Ambush!' } })])).toThrow(/when.won is a fight's beat id/);
+    expect(() => readStory([at({ when: { won: 'ambush', reach: 4 } })])).toThrow(/when.won is a fight's beat id .*alone in when|when.reach/);
+    expect(wonEvent('ambush')).toBe('won:ambush');
+  });
+});
+
+// A SLOT'S SLIDESHOW (`slides`): the story in beats over pictures, a game slot's, played over the game by its flow
+// (game/flow.js), bound to no stage
+describe('a slideshow in a game slot', () => {
+  it('is a game slot\'s, with no level, people or beats; the flow takes it as the slot\'s cutscene', async () => {
+    const { readStory } = await import('./story.js');
+    const { storyCinematics } = await import('./game-flow.js');
+    const show = { id: 'tale', when: { slot: 'opening' }, slides: [{ say: 'Once.' }] };
+    expect(readStory([show])).toEqual([show]);
+    expect(() => readStory([{ ...show, when: { slot: 'before' } }])).toThrow(/slides is a game slot's slideshow/);
+    expect(() => readStory([{ ...show, where: { level: 'gate' } }])).toThrow(/where: a slideshow plays over the game/);
+    expect(() => readStory([{ ...show, slides: [] }])).toThrow(/list of 1 to/);
+    expect(storyCinematics({ story: [show] })).toEqual({ opening: { slides: show.slides } });
+  });
 });
 
 describe('the game\'s slots: an opening, a prologue, an ending', () => {

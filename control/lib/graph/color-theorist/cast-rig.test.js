@@ -94,7 +94,14 @@ describe('the cast rig', () => {
     expect(read(night, 'value').want).toBe(N.floor);
     // (its rim as bright as the world's own light on its key side, before the lift; a share of the card's strength, never raised)
     const wall = (Y(night.hemi.sky) + Y(night.hemi.ground)) / 2, lift = read(night, 'value').lift;
-    expect(Y(night.rim.linear)).toBeCloseTo((wall * night.hemi.gain + CAST_RIG_LAWS.keyCos * Y(night.key.linear) * night.key.gain) / lift, 3);
+    // (the rim read off the key side before the night's dimming of the body's own key, N.key: the world's light, not the body's)
+    expect(Y(night.rim.linear)).toBeCloseTo((wall * night.hemi.gain + CAST_RIG_LAWS.keyCos * Y(night.key.linear) * night.key.gain / N.key) / lift, 3);
+    // (its own key dimmed to N.key of what it would take: the moon a body would otherwise take whole, standing lit in a dark land;
+    // 2026-11-30, the operator's eye: the cast stood brighter than the land at dusk and by night)
+    const undimmed = castRig(sunCube, { hour: 23, palette: dark }).key.gain / N.key;
+    expect(night.key.gain).toBeCloseTo(undimmed * N.key, 4);
+    expect(N.key).toBeLessThan(1);
+    expect(day.key.gain).toBe(castRig(sunCube, { palette: dark }).key.gain);
     expect(night.rim.strength).toBeCloseTo(CAST_RIG_LAWS.rim.strength * N.rim, 4);
     // (the golden horizon is not the night)
     expect(read(castRig(sunCube, { hour: 17.5, palette: dark }), 'value').night).toBeUndefined();

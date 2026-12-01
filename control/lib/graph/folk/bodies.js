@@ -10,6 +10,8 @@
  *     kit       the town's kit: its world's underlayer is what the folk wear (hero-looks.js UNDERLAYERS), unless the era
  *               dresses each person as their rolled look (a modern or a future world: egocube/plan.js KIT_ERAS)
  *     pool      how many people a pool mints as themselves (FOLK_POOL)
+ *     dress     the place's wardrobe (folk/garb.js WARDROBES): its cut over each person's and its colours on their layers
+ *     vary      each person's figure their build's and their own dice's (folk/garb.js figureOf); absent, the build's tune
  *   mints     [{ key, of, tier, spec, toon?, recurring? }]   one per body to make: `of` the person it was rolled for
  *   people    [{ path, tier, body, idle? }]      every person, the mint they wear and how they stand (folk/garb.js:
  *                                                'own' their stand held, 'library' the shared idle, 'crouch')
@@ -32,7 +34,7 @@ import { UNDERLAYERS } from '../gameworld/hero-looks.js';
 import { wearUnderlayer, wearUniform, QUICK_FIGURES } from '../gameworld/cast-setting.js';
 import { SERVICES } from './services.js';
 import { FOLK_POOL } from './folk.js';
-import { garbOf, stanceOf } from './garb.js';
+import { garbOf, stanceOf, dressTones, figureOf } from './garb.js';
 import { baseOf } from '../era/style/looks.js';
 
 export const TIERS = Object.freeze({
@@ -53,7 +55,7 @@ const skinOf = (spec) => { const h = spec?.palette?.Skin; if (typeof h !== 'stri
 const tierOf = (p) => (!p.parent && (p.service || p.recurring) ? 'own' : 'pooled');
 const stageOf = (p) => (p.sheet.facets.age === 'child' ? 'child' : 'grown');
 
-export function folkBodies(folk, { kit, setting, pool = FOLK_POOL.default } = {}) {
+export function folkBodies(folk, { kit, setting, pool = FOLK_POOL.default, dress: wardrobe = null, vary = false } = {}) {
   if (!folk || !Array.isArray(folk.people)) throw new Error('folk bodies: give a folk sheet (folk.js folkOfTown)');
   if (!(Number.isInteger(pool) && pool >= 1 && pool <= FOLK_POOL.max)) throw new Error(`folk bodies: pool is a whole number from 1 to ${FOLK_POOL.max}`);
   const era = setting?.era;
@@ -69,7 +71,10 @@ export function folkBodies(folk, { kit, setting, pool = FOLK_POOL.default } = {}
     let spec = P.create.spec;
     // (the culture's underlayer, cut for the person: their role's garb by their own dice, folk/garb.js; and the stand
     // they hold, minted into their body)
-    if (rail) spec = { ...wearUnderlayer(spec, { ...rail, language: garbOf(p, rail) }), gesture: stanceOf(p).gesture };
+    if (rail) spec = { ...wearUnderlayer(spec, { ...rail, language: garbOf(p, rail, wardrobe) }), gesture: stanceOf(p).gesture };
+    // (the place's wardrobe colours its layers, the person's figure is their build's and their own: folk/garb.js)
+    if (rail && wardrobe) spec = { ...spec, palette: { ...spec.palette, ...dressTones(p, wardrobe) } };
+    if (vary) spec = { ...spec, tune: figureOf(p, spec.tune) };
     if (p.service === 'watch' && stageOf(p) === 'grown') spec = { ...spec, gear };
     if (p.uniform && SERVICES[p.uniform]?.uniform) {
       if (uniformSpec[p.uniform]) spec = wearUniform(spec, uniformSpec[p.uniform]);

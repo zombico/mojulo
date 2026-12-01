@@ -55,3 +55,27 @@ describe('the run mechanic: scored off the runner\'s bus', () => {
     expect(listensForHits({ reactions: [{ on: 'enter' }] })).toBe(false);
   });
 });
+
+import { levelLit } from './runner.js';
+import { FOE_FAMILIES } from './foe-families.js';
+import { RAILS } from './rails.js';
+describe('a routed level\'s bodies lit at its hour', () => {
+  it('the cast light carries the level\'s hour beside its cube; a level with none as before', () => {
+    const routed = Object.keys(FOE_FAMILIES)[0], G = { feel: RAILS[routed].handles.pole }, cube = { from: 'island-noon' };
+    const at = (hour) => levelLit(G, { manifest: { kind: 'map', level: { geocube: cube, ...(hour !== undefined ? { hour } : {}) } } }).manifest.castLight;
+    expect(at('night')).toEqual({ cube, hour: 'night' });
+    expect(at()).toEqual({ cube });
+  });
+});
+
+import { levelInked } from './runner.js';
+import { OUTLINE } from './characters.js';
+describe('a level inked: the characters drawn with a thin outline', () => {
+  it('a direction with an outline inks each level\'s bodies, their silhouettes alone; a level\'s own ink kept; none, as before', () => {
+    const G = { characters: { direction: { outline: { colour: OUTLINE.colour, width: OUTLINE.width } } } }, args = { manifest: { kind: 'map', entities: [{ id: 'p' }] } };
+    expect(levelInked(G, args).manifest.toon).toEqual({ ink: { only: 'bodies', lines: false, color: OUTLINE.colour, widthAbs: OUTLINE.width } });
+    const own = { manifest: { ...args.manifest, toon: { ink: { color: '#ff0000' } } } };
+    expect(levelInked(G, own)).toBe(own);
+    expect(levelInked({ characters: {} }, args)).toBe(args);
+  });
+});

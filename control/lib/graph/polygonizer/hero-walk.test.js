@@ -41,3 +41,19 @@ describe("the hero's walk as minted now", () => {
     for (const lead of ['R', 'L']) expect(heroStop(plan.walk, R, { from: 'walk', lead }).seconds).toBeGreaterThan(0);
   }, 120_000);
 });
+
+import { HERO_WALK } from './hero-gaits.js';
+import { stampHero } from './motion-stamp.js';
+describe('a gait at the figure\'s own size', () => {
+  it('the lengths the tables give are taken at the figure\'s scale; the creator\'s own dials as given; full size as before', () => {
+    const half = stampHeroMotion({ walk: true }, { scale: 0.5 }).walk, full = stampHeroMotion({ walk: true }).walk;
+    expect(half.strideLength).toBeCloseTo(HERO_WALK.strideLength * 0.5, 6);
+    expect(half.swingClear).toBeCloseTo(full.swingClear * 0.5, 6);
+    expect(half.duty).toBe(full.duty);                                                     // not a length: as it was
+    expect(stampHeroMotion({ walk: true }, { scale: 1 })).toEqual(stampHeroMotion({ walk: true }));
+    expect(stampHeroMotion({ walk: { strideLength: 0.4 } }, { scale: 0.5 }).walk.strideLength).toBe(0.4);   // the creator's own
+    // a hero written small strides small: a chibi a fifth of a man's height walks where the full stride left its legs short
+    const small = stampHero({ cast: { pole: 'male', build: 'chibi' }, head: 'anime', proportions: 'anime', tune: { stature: 0.4 }, motion: { walk: true } });
+    expect(small.motion.walk.strideLength).toBeLessThan(HERO_WALK.strideLength * 0.5);
+  });
+});

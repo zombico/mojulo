@@ -10,7 +10,7 @@
  */
 import { stampMotion } from './figure-posing.js';
 import { stampHeroMotion } from './hero-motion.js';
-import { HERO_LAWS_VERSION, readsHeroLaws, castOf } from './hero-form.js';
+import { HERO_LAWS_VERSION, readsHeroLaws, castOf, resolveTune } from './hero-form.js';
 import { ANIME_STYLE_DEFAULT } from './anime-styles.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -20,10 +20,15 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 export function stampHero(hero, prev = null) {
   if (!isObj(hero) || !isObj(hero.motion)) return hero;
   if (prev && same(hero.motion, prev.motion)) return hero;
-  const motion = stampHeroMotion(hero.motion, { pole: walkPole(hero) });
+  const motion = stampHeroMotion(hero.motion, { pole: walkPole(hero), scale: figureScale(hero) });
   return same(motion, hero.motion) ? hero : { ...hero, motion };
 }
 
+/** the figure's size against its cast's (its tune's stature: the walk tables are tuned on the casts as they stand), its
+ * gaits' lengths taken at it; 1 where it cannot be read */
+function figureScale(hero) {
+  try { const k = resolveTune(hero.tune ?? {}).stature; return Number.isFinite(k) && k > 0 ? k : 1; } catch { return 1; }
+}
 /** the walk's silhouette (hero-gaits.js HERO_WALK_POLE): the adult cast's, a child or a chibi none (they walk the one walk) */
 function walkPole(hero) {
   let C; try { C = castOf(hero.cast, hero.proportions ?? (hero.head === 'anime' ? 'anime' : 'hero')); } catch { return null; }

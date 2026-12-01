@@ -510,15 +510,21 @@ function easeInto(pose, R) {
  * Called where a hero is written (the hero door, an edit under /hero, a world's inline hero), never at render: a hero
  * stored before the mint tables keeps resolving its left-out dials against the frozen defaults.
  */
-export function stampHeroMotion(motion, { pole = null } = {}) {
+/** the gait dials that are LENGTHS (the rig's metres): a figure of another size takes them at its own (stampHeroMotion `scale`) */
+export const GAIT_LENGTHS = Object.freeze(['strideLength', 'stepWidth', 'swingClear', 'cross', 'flightLift']);
+export function stampHeroMotion(motion, { pole = null, scale = 1 } = {}) {
   if (!isObj(motion)) return motion;
+  // (`scale`: the figure's own size against its cast's (its tune's stature, motion-stamp.js; the tables are tuned on the casts): the
+  // lengths the tables give, set for a full-size figure, are taken at its size, so a fairy a fifth of a man's height
+  // strides a fifth of his stride, where his would carry its hip past its reach. The creator's own dials are as given)
+  const sized = (o) => (Number.isFinite(scale) && scale > 0 && scale !== 1 ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, GAIT_LENGTHS.includes(k) && Number.isFinite(v) ? Math.round(v * scale * 1e6) / 1e6 : v])) : o);
   return Object.fromEntries(Object.entries(motion).map(([name, g]) => {
     const G = MOTION_GAITS[name];
     if (!G || (G.motion !== 'walk' && G.motion !== 'sprint') || !(g === true || isObj(g))) return [name, g];
     // a hero's gait is the figure's mint table with the hero's own dials over it (hero-gaits.js HERO_WALK, HERO_RUN), and
     // the walk and the run its silhouette's (`pole`, HERO_WALK_POLE and HERO_RUN_POLE: the man's wider base)
     const mint = G.motion === 'walk' ? { ...WALK_MINT, ...HERO_WALK, ...(HERO_WALK_POLE[pole] ?? {}) } : { ...SPRINT_MINT, ...HERO_RUN, ...(HERO_RUN_POLE[pole] ?? {}) };
-    return [name, { ...mint, ...G.base, seconds: G.seconds, tilt: G.tilt, ...(g === true ? {} : g) }];
+    return [name, { ...sized({ ...mint, ...G.base }), seconds: G.seconds, tilt: G.tilt, ...(g === true ? {} : g) }];
   }));
 }
 

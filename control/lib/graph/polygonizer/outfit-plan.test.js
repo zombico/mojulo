@@ -102,3 +102,71 @@ describe('a medallion hangs over the bodice (outfit laws 2)', () => {
     expect(read(1).n).toBe(0);
   });
 });
+
+describe('gloves', () => {
+  it('paint the hands and the fingers the body has the glove\'s colour, a cuff at each wrist', () => {
+    const plan = heroPlanOf(heroRecord({ cast: 'male', head: 'anime', outfit: { type: 'outfit', style: 'adventurer', pieces: [{ kind: 'gloves' }] } }));
+    const C = compileOutfit(plan), P = C.paint.find((x) => [x.part].flat().includes('hand'));
+    const has = new Set(plan.segments.map((s) => s.name.replace(/[RL]$/, '')));
+    expect([P.part].flat().every((n) => has.has(n))).toBe(true);
+    expect(C.adorn.filter((A) => /^glove[RL]$/.test(A.id)).map((A) => A.part).sort()).toEqual(['foreArmL', 'foreArmR']);
+    const bare = compileOutfit(heroPlanOf(heroRecord({ cast: 'male', head: 'anime', outfit: { type: 'outfit', style: 'adventurer', pieces: [{ kind: 'gloves', cuff: false }] } })));
+    expect(bare.adorn.some((A) => /^glove/.test(A.id))).toBe(false);
+  });
+});
+
+// A BAND WORKED WITH A MOTIF (`bands` `motif`, station-loft-adorn.js MOTIFS: a fleur's a royal house's braid): the band's
+// border drawn in the motif's strokes, edge to edge; a band that names none keeps its one stud
+import { MOTIFS } from './station-loft-adorn.js';
+describe('a braid across the chest worked with fleurs', () => {
+  it('a band with a motif is bordered in its strokes; one with none keeps its stud', () => {
+    expect(MOTIFS.fleur.length).toBeGreaterThanOrEqual(5);
+    for (const stroke of MOTIFS.fleur) for (const [x, y] of stroke) { expect(Math.abs(x)).toBeLessThanOrEqual(1); expect(Math.abs(y)).toBeLessThanOrEqual(1); }
+    const sigs = (pieces) => Object.keys(partsOf('male', 'adventurer', pieces)).filter((n) => /^adorn\.band1R\.sig\d+$/.test(n)).length;
+    expect(sigs([{ kind: 'bands' }])).toBe(1);
+    expect(sigs([{ kind: 'bands', motif: 'fleur' }])).toBeGreaterThan(MOTIFS.fleur.length);
+    // (one of it a half, its own strokes once, where `motifMode: 'emblem'`: a large fleur, not a border's small row)
+    expect(sigs([{ kind: 'bands', motif: 'fleur', motifMode: 'emblem', motifSize: 0.08 }])).toBe(MOTIFS.fleur.length);
+  });
+});
+
+// A PLACKET (`placket`): a strip each side of the centre line from the waist up the front, its own colour, buttoned down
+// it in the trim's colour unless `buttons: 0`
+describe('a placket down the middle of the front', () => {
+  it('a strip each side of the centre line, above the waist; buttoned, or a plain strip', () => {
+    const P = partsOf('male', 'adventurer', [{ kind: 'placket' }]);
+    for (const S of ['R', 'L']) expect(P[`adorn.placket${S}`]).toBeTruthy();
+    const studs = (pieces) => Object.keys(partsOf('male', 'adventurer', pieces)).filter((n) => /^adorn\.placketR\.sig\d+$/.test(n)).length;
+    expect(studs([{ kind: 'placket', buttons: 4 }])).toBeGreaterThan(studs([{ kind: 'placket', buttons: 0 }]));
+  });
+});
+
+describe('a hero\'s designed pieces sized by the figure (outfit laws 3)', () => {
+  // (a piece's own reach: its wing's span, read off the wing's spar from root to tip)
+  const span = (stature, laws) => {
+    const hero = heroRecord({ cast: 'male', head: 'anime', tune: { stature }, outfit: { type: 'outfit', style: 'adventurer', pieces: [{ kind: 'wings' }], ...(laws ? { laws } : {}) } });
+    const parts = expandLayeredManifest({ kind: 'layered', title: 't', hero }).recipe.parts, xs = [];
+    for (const [n, P] of Object.entries(parts)) if (/^wing/.test(n)) for (const st of P.stations ?? []) for (const q of Object.values(st.points ?? {})) xs.push(q[0]);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+  it('under laws 3 a smaller figure wears smaller pieces, in proportion; under laws 2 they keep the canonical size', () => {
+    const full = span(1), half = span(0.5);
+    expect(half / full).toBeCloseTo(0.5, 1);
+    expect(span(0.5, 2)).toBeCloseTo(span(1, 2), 6);     // a row stamped laws 2 keeps its bytes
+  });
+});
+
+describe('a pair of wings rooted on the back (outfit laws 3)', () => {
+  const rootOf = (build, laws) => {
+    const hero = heroRecord({ cast: { pole: 'male', build }, head: 'anime', outfit: { type: 'outfit', style: 'adventurer', pieces: [{ kind: 'wings' }], ...(laws ? { laws } : {}) } });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', title: 't', hero }), torso = recipe.parts.torso;
+    const half = Math.max(...torso.stations.flatMap((st) => Object.values(st.points).map((q) => Math.abs(q[0]))));
+    const wing = recipe.parts.wingR.stations[0].points, x = Math.min(...Object.values(wing).map((q) => Math.abs(q[0])));
+    return { x, half };
+  };
+  it('a chibi\'s wings root within its trunk\'s width; under laws 2 they keep the canonical offsets', () => {
+    const now = rootOf('chibi');
+    expect(now.x).toBeLessThan(now.half);
+    expect(rootOf('chibi', 2).x).toBeGreaterThan(now.x);
+  });
+});

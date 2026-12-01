@@ -33,6 +33,7 @@
  * lowers to bodies (worlds/fauna-units.js).
  * Deterministic: integer-hash dice, pooled plants from fixed seeds.
  */
+import { VILLAGE, VILLAGE_WAY } from './village-look.js';
 import { reserveSite, kept, CROWN } from './reserve.js';
 import { lookOf } from './style/looks.js';
 import { poleOf } from './style/pole.js';
@@ -444,9 +445,15 @@ function heroSpot(Hr, site, manifest) {
   if (Math.min(x, y, site.W - x, site.D - y) < Hr.off) return null;
   return { x: r5(x), y: r5(y) };
 }
+// (A VILLAGE's tile, `_village` (era/village-look.js): its groves thinned to VILLAGE.groves and its boulders to
+// VILLAGE.boulders, the meadow and its flowers left, so its houses stand in open ground and not in a wood or a rockery;
+// its casters and its build alike)
+const villaged = (st, manifest) => (st && manifest._village ? { ...st,
+  ...(st.trees && Number.isFinite(st.trees.clusters) ? { trees: { ...st.trees, clusters: Math.min(st.trees.clusters, VILLAGE.groves) } } : {}),
+  ...(st.rubble && Number.isFinite(st.rubble.boulders) ? { rubble: { ...st.rubble, boulders: Math.min(st.rubble.boulders, VILLAGE.boulders) } } : {}) } : st);
 export function isekaiTileCasters(manifest = {}) {
   const st0 = ISEKAI_STYLES[manifest.style || 'isekai-meadow'] ?? lookOf(manifest.style)?.card;
-  const B = st0 && manifest.biocube !== undefined ? readBiocube(manifest.biocube) : null, st = B ? withFlora(st0, B) : st0;
+  const B = st0 && manifest.biocube !== undefined ? readBiocube(manifest.biocube) : null, st = villaged(B ? withFlora(st0, B) : st0, manifest);
   const seed = Number.isFinite(manifest.seed) ? manifest.seed : 1;
   if (!st || !manifest.tile || st.glow) return { trees: [], rocks: [], seed };
   const site = reserveSite(outTileSite(st, manifest.tile, seed), manifest._keepOut ?? null);
@@ -556,7 +563,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   const st0 = ISEKAI_STYLES[manifest.style || 'isekai-meadow'] ?? lookOf(manifest.style)?.card;
   // a `biocube` (era/biocube.js): the level's flora laid over the card's own trees and grass
   // (a cavern grows nothing of a biocube's: underground, its flora is its formations; era/cavern.js)
-  const underground = !!(manifest.trail?.ground?.cavern), B = st0 && manifest.biocube !== undefined && !underground ? readBiocube(manifest.biocube) : null, st1 = B ? withFlora(st0, B) : st0;
+  const underground = !!(manifest.trail?.ground?.cavern), B = st0 && manifest.biocube !== undefined && !underground ? readBiocube(manifest.biocube) : null, st1 = villaged(B ? withFlora(st0, B) : st0, manifest);
   if (!st1) throw new Error(`stage: unknown isekai style '${manifest.style}' (known: ${Object.keys(ISEKAI_STYLES).join(', ')})`);
   const seed = Number.isFinite(manifest.seed) ? manifest.seed : 1, S = seed | 0;
   // the polygon land (`shading`, see the header): the island's drawing, and a gritty one's broken rock
@@ -1006,12 +1013,15 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (a gritty polygon land's ground in detail: the path, the turf, the verge across the trail's fringe lanes; the land is
   // the bare ground, then the ribbon's lanes in order, then the rock. A paved trail, era/trail-dress.js `surface`, leans
   // its lanes to its word's colour and, gritty, lays its word's tile for the path's; its fringe is turf to its edge)
-  const nb = bare.length, lane = (i) => (i >= nb && i < nb + ribbon.length ? ribbon[i - nb].cls : null), SD = dirt ? null : surfaceDress(TD.surface, { grit: broken, rock: st.palette.rock });
+  const nb = bare.length, lane = (i) => (i >= nb && i < nb + ribbon.length ? ribbon[i - nb].cls : null), SD = dirt ? null : surfaceDress(TD.surface, { grit: manifest._village ? Math.max(broken, GRIT_PIXELS, VILLAGE_WAY.grit) : broken, rock: st.palette.rock });
   const lean = (f) => ({ ...f, fill: leanHue(f.fill, SD.colour, SD.share), ...(f.cornerFills ? { cornerFills: f.cornerFills.map((c) => leanHue(c, SD.colour, SD.share)) } : {}) });
   // (a gritty trail in the dirt: its verge fades from the dirt to the land across it, and the dirt spills over its edge
   // in a ragged band, era/trail-dress.js; an outdoor surface's stones leant over the dirt after, so its edge is dirt)
   const landV = broken && inDirt ? verged(land, lane) : land;
-  const landP = SD?.colour ? landV.map((f, i) => (lane(i) === 'trail' ? lean(f) : f)) : landV;
+  const landP0 = SD?.colour ? landV.map((f, i) => (lane(i) === 'trail' ? lean(f) : f)) : landV;
+  // (A VILLAGE's way, `_village` (era/village-look.js): its paving's tile laid on its lanes on a clean land too, at the
+  // least grit, so its bricks read as bricks and not a colour; a gritty land lays it with its ground, below)
+  const landP = manifest._village && !broken && SD?.tile ? (() => { const k = detailKey(SD.tile.params, SD.tile.seed, SD.tile.metres, 0); return landP0.map((f, i) => (lane(i) === 'trail' ? layDetail(f, { key: k, metres: SD.tile.metres, as: 'floor' }) : f)); })() : landP0;
   const TC = GF ? TALUS_CUTS[GF.skin] : null;
   const landD0 = broken ? withGrittyGround(landP, broken, { verge: (i) => inDirt && lane(i) !== null && lane(i) !== 'trail', nearTrail: (c) => site.trailDist(c[0], c[1]), ...(SD?.tile ? { trail: SD.tile } : {}), ...(TC ? { cuts: TC } : {}) }) : landP;
   // (a gritty talus's edge, formationGround: over the turf of its bands its scree's stones, fewer band by band, coloured
