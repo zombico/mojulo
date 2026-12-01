@@ -4,6 +4,7 @@ import { folkOfTown } from './folk.js';
 import { settingOfGame, QUICK_FIGURES } from '../gameworld/cast-setting.js';
 import { UNDERLAYERS } from '../gameworld/hero-looks.js';
 import { validateOutfitBuild } from '../outfit/expand.js';
+import { headgearOf } from '../headgear/wear.js';
 
 // a lot per procedure: two houses, two counters (one uniform, two keepers), a workshop (its apprentice), the tower (its rank)
 const lot = (use, s, band = [2, 3]) => ({ use, route: 'lane', side: 'left', s, band });
@@ -160,6 +161,18 @@ describe('folk bodies: a place\'s wardrobe and each one\'s figure (dress, vary)'
       expect(m.spec.palette.Outer).toMatch(/^#[0-9a-f]{6}$/);
     }
     expect(dressed({ dress: 'northern' })).toEqual(W);
+  });
+  it('a wardrobe finishes every one at the waist and puts its headwear on: a desert\'s headscarf over no hair, a cold country\'s fur hat', () => {
+    const grownOf = (W) => W.mints.filter((m) => at(m.of).sheet.facets.age !== 'child');
+    for (const w of ['desert', 'northern']) for (const m of dressed({ dress: w }).mints) expect(m.spec.outfit.pieces.some((P) => P.kind === 'belt' || P.kind === 'sash'), `${w} ${m.of}`).toBe(true);
+    const D = dressed({ dress: 'desert' });
+    for (const m of D.mints.filter((x) => x.spec.outfit.pieces.some((P) => P.kind === 'cloak'))) {
+      expect(m.spec.hair, m.of).toBe('none');
+      expect(m.spec.outfit.pieces.find((P) => P.kind === 'cloak').hood).toMatchObject({ worn: 'up' });
+    }
+    const hats = grownOf(dressed({ dress: 'northern' })).map((m) => m.spec.headgear).filter(Boolean);
+    expect(new Set(hats)).toEqual(new Set(['furHat']));
+    expect(headgearOf('furHat')).toMatchObject({ family: 'hat', fits: ['tiered'] });
   });
   it('vary: each figure their build\'s and their own, within the tune\'s ranges, and the same on every read', () => {
     const V = dressed({ vary: true }), st = V.mints.map((m) => m.spec.tune.stature);

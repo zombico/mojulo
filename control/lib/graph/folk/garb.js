@@ -98,6 +98,42 @@ const WEAR = {
 };
 
 /**
+ * A WARDROBE'S TRIMS AND HEADWEAR: what finishes a person's clothes in a place's way, so no one stands in a plain cut. Every
+ * person is finished with something at the waist (a belt or a sash, in the place's colours), and their dice add the
+ * place's own: a harbour's broad-brimmed hats, a shrine's amber pendant, a cold country's fur hats, a desert's
+ * embroidered yoke and headscarves. The headwear: a hat a headgear card (headgear/cards.js travelerHat, furHat), the
+ * headscarf a hood drawn close over the head (a short cloak's, its hair under it). (A cloth's pattern is the realistic
+ * body's lit export's alone, so the game body's detail is pieces.)
+ *   trimOf(person, wardrobe, language) → { language, pieces, headgear? }   (a hood worn up: bodies.js puts it over no hair)
+ */
+const TRIM_TONES = Object.freeze({
+  sash: { coastal: ['#b8433a', '#2f5a7a', '#d8b24a'], pilgrim: ['#e0bd62', '#c9b48a', '#efe8d8'], northern: ['#7a2e2a', '#c9a24a', '#3a5a4a'], desert: ['#a8322e', '#2e4a8a', '#e0a83a', '#5a2a5a', '#2e6a5a'], courtly: ['#c9a24a', '#5a1e2a', '#24325c'] },
+  scarf: { desert: ['#efe6d2', '#a8322e', '#2e4a8a', '#c98a3a', '#2e6a5a', '#6a3d5a', '#1f1c22'] },
+  braid: { desert: ['#e0a83a', '#efe6d2'] },
+});
+const LEATHER = ['#5e4636', '#3e2e24', '#7a5a3e'];
+const belt = (p, n) => ({ kind: 'belt', at: 'waist', colour: pick(p, n, LEATHER) });
+const sash = (p, n, w) => ({ kind: 'sash', colour: pick(p, n, TRIM_TONES.sash[w]) });
+const braid = (p, n, w, motif) => ({ kind: 'bands', count: 1, at: 0.72, width: 0.08, arc: 0.6, standoff: 0.012, thick: 0.003, colour: pick(p, n, TRIM_TONES.braid[w]), motif, motifColour: pick(p, n + 1, TRIM_TONES.braid[w]), motifMode: 'emblem', motifSize: 0.06 });
+const TRIMS = {
+  coastal: (p, L, w) => ({ language: L, pieces: [die(p, 41) < 0.7 ? belt(p, 42) : sash(p, 42, w)], ...(grown(p) && !isWoman(p) && die(p, 43) < 0.35 ? { headgear: 'travelerHat' } : {}) }),
+  pilgrim: (p, L, w, role) => ({ language: L, pieces: [sash(p, 42, w), ...(grown(p) && (role === 'priest' || role === 'elder' || die(p, 41) < 0.3) ? [{ kind: 'medallion', colour: '#d8902a' }] : [])] }),
+  northern: (p, L) => ({ language: L, pieces: [belt(p, 42)], ...(die(p, 41) < 0.75 ? { headgear: 'furHat' } : {}) }),
+  desert: (p, L, w) => {
+    // (the headscarf on most grown women and some men; the embroidered yoke where no closed robe hides it)
+    const scarf = grown(p) && die(p, 41) < (isWoman(p) ? 0.85 : 0.3), yoke = grown(p) && !(L.outer && !L.outer.open) && die(p, 43) < 0.6;
+    return { language: L, pieces: [sash(p, 42, w), ...(yoke ? [braid(p, 44, w, pick(p, 46, ['diamond', 'star', 'chevron']))] : []),
+      ...(scarf ? [{ kind: 'cloak', colour: pick(p, 47, TRIM_TONES.scarf.desert), hood: { worn: 'up', open: 20, depth: 'shallow', point: 'none' }, wrap: 0.4, hem: { part: 'torso', run: 0.55 } }] : [])],
+    };
+  },
+  courtly: (p, L, w) => ({ language: L, pieces: [isWoman(p) || isChild(p) ? sash(p, 42, w) : belt(p, 42)] }),
+};
+export function trimOf(p, wardrobe, language) {
+  const { language: L, ...rest } = TRIMS[wardrobe](p, language, wardrobe, roleOf(p));
+  return { language: L, ...rest };
+}
+
+/**
  * A PERSON'S FIGURE (folk `vary`): their build read as a body (the sheet's HEIGHT and GIRTH as the tune's stature and
  * widths), stretched past the light tune a hero's build takes, and their own dice on top (a little taller or shorter, a
  * little fuller or slighter), so no two of a street stand alike. Over the tune `tune` (the build's and the sheet's):

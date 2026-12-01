@@ -341,6 +341,17 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Their lines:** each says one thing before the region's dragon is freed and another once its shard is held.
   - **Every town's priest** is the Amber's keeper, Brother Amberin or Sister Amberine as the game's dice roll them
     (`recurring` takes `he` + `she`, as a named person does).
+- **Outfit laws 4: cloth hangs from the body, not from a tail** (`outfit/principles.js`, `outfit/expand.js`,
+  `polygonizer/body-garment.js` `legHull` `hangFrom`):
+  - **The fault:** a skirt, a coat's skirt or a drape panel took the widest ring it falls from off everything beneath it.
+    That included a tail worn above, such as a vest's, a waistcoat's, or a top worn out. A tail's flared hem stands
+    wider than the hips, so the cloth held out from it all the way down: an apron over an open vest stood off the legs
+    as a board, and a knee coat over a waistcoat belled from the waist.
+  - **The law:** under laws 4 the hips' ring is the body's and the legs' garments'. A tail lifts the cloth over its own
+    heights only, and under its hem the cloth falls back in at 45°.
+  - **Rows minted under laws 1 to 3 keep their bytes:** the pins of version 3 are now held beside 2 and 1. Version 4's
+    seeded cards keep version 3's rings, since none hangs cloth over a tail. A law test pins the apron over an open
+    vest falling nearer the legs.
 - **A place's wardrobe and each one's figure** (`folk/garb.js` `WARDROBES`, `figureOf`; folk `dress`, `vary`):
   - **`dress`:** names how a place dresses over each person's role cut, for every town or by place (a level, or a level
     and its node). The wardrobes are coastal, pilgrim, northern, desert and courtly. Each sets the sleeves, hems and legs,
@@ -348,6 +359,15 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **`vary: true`:** a person's build reads as their body. A stout one is short and full, a lithe one tall and slight.
     Their own dice add up to 4% of height and 7% of girth. It stays within the tune's ranges and is the same on every
     read.
+  - **Trims and headwear** (`trimOf`): a wardrobe finishes every person at the waist (a belt or a sash, in its colours)
+    and adds its own detail by their dice:
+    - a harbour's broad-brimmed hats;
+    - a shrine's amber pendants;
+    - a cold country's fur hats (a new headgear card, `furHat`: a deep fur crown and a thick band turned up round it,
+      on the game body);
+    - a desert's embroidered yoke and headscarves (a hood drawn close over no hair).
+
+    A cloth's pattern shows only on the realistic body's lit export, so the game body's detail is all pieces.
   - **Absent, both add nothing:** the bodies are byte for byte as before.
   - **Ceres:**
     - each region dresses its own way: Lagoona coastal, Athlan pilgrim, Letzo northern, Khabar desert, the capital

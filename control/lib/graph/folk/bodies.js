@@ -34,7 +34,7 @@ import { UNDERLAYERS } from '../gameworld/hero-looks.js';
 import { wearUnderlayer, wearUniform, QUICK_FIGURES } from '../gameworld/cast-setting.js';
 import { SERVICES } from './services.js';
 import { FOLK_POOL } from './folk.js';
-import { garbOf, stanceOf, dressTones, figureOf } from './garb.js';
+import { garbOf, stanceOf, dressTones, figureOf, trimOf } from './garb.js';
 import { baseOf } from '../era/style/looks.js';
 
 export const TIERS = Object.freeze({
@@ -71,7 +71,12 @@ export function folkBodies(folk, { kit, setting, pool = FOLK_POOL.default, dress
     let spec = P.create.spec;
     // (the culture's underlayer, cut for the person: their role's garb by their own dice, folk/garb.js; and the stand
     // they hold, minted into their body)
-    if (rail) spec = { ...wearUnderlayer(spec, { ...rail, language: garbOf(p, rail, wardrobe) }), gesture: stanceOf(p).gesture };
+    if (rail) {
+      // (a place's wardrobe finishes the cut: its trims at the waist and its detail, its headwear: folk/garb.js trimOf)
+      const cut = garbOf(p, rail, wardrobe), T = wardrobe ? trimOf(p, wardrobe, cut) : null;
+      spec = { ...wearUnderlayer(spec, { ...rail, language: T ? T.language : cut }), gesture: stanceOf(p).gesture };
+      if (T) spec = { ...spec, outfit: { ...spec.outfit, pieces: T.pieces }, ...(T.headgear ? { headgear: T.headgear } : {}) };
+    }
     // (the place's wardrobe colours its layers, the person's figure is their build's and their own: folk/garb.js)
     if (rail && wardrobe) spec = { ...spec, palette: { ...spec.palette, ...dressTones(p, wardrobe) } };
     if (vary) spec = { ...spec, tune: figureOf(p, spec.tune) };
@@ -80,6 +85,8 @@ export function folkBodies(folk, { kit, setting, pool = FOLK_POOL.default, dress
       if (uniformSpec[p.uniform]) spec = wearUniform(spec, uniformSpec[p.uniform]);
       else { uniformSpec[p.uniform] = spec; uniforms[p.uniform] = mintKey(p.path); }
     }
+    // (a hood worn up is over no hair, the person's own or a uniform's: a rank in its captain's headscarf too)
+    if (wardrobe && spec.outfit?.pieces?.some((Q) => Q.hood?.worn === 'up')) spec = { ...spec, hair: 'none' };
     return { spec, ...(P.create.toon ? { toon: P.create.toon } : {}) };
   };
   // (how each stands while they stand: their stand held, the shared idle, or crouched; folk/garb.js. Only where the
