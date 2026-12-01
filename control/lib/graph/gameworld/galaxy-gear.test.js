@@ -19,6 +19,9 @@ describe('Galaxy Gear as play', () => {
     expect(all.buster.levels.length).toBe(R.buster.levels.length + 1);
     expect(all.buster.levels.at(-1).at).toBeGreaterThan(R.buster.levels.at(-1).at);
     expect(all.buster.levels.at(-1).damage).toBeGreaterThan(R.buster.levels.at(-1).damage);
+    expect(all.buster.levels.at(-1)).toMatchObject({ pierce: true, look: 'galaxy' });
+    expect(all.buster.levels[1].damage).toBe(GEAR_PLAY.buster.second); expect(GEAR_PLAY.buster.second).toBeGreaterThan(R.buster.levels[1].damage);
+    expect(all.buster.tap.count).toBe(2); expect(R.buster.tap.count).toBeUndefined();
     expect(all.armor).toBe(GEAR_PLAY.chest.armor);
     expect(all.crush).toEqual(GEAR_PLAY.chest.crush);
     expect(all.ceilingBreak).toBe(true);

@@ -5,7 +5,8 @@ import { describe, it, expect } from 'vitest';
 import { controllableChannelScript } from './index.js';
 import { crushViewScript } from './crush-view.js';
 import { sideMapHud } from '../../../gameworld/side-map/hud.js';
-import { GEAR_PLAY } from '../../../gameworld/galaxy-gear.js';
+import { GEAR_PLAY, galaxyGearRule } from '../../../gameworld/galaxy-gear.js';
+import { feelRule } from '../../../gameworld/feel/lower.js';
 
 const hero = (rule = {}) => ({ id: 'hero', pilotable: true, rule: { type: 'platform', ...rule }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.7] }, transform: { pos: [0, 0, 0], heading: 0 } });
 
@@ -29,5 +30,13 @@ describe('Galaxy Crush in the side map\'s HUD', () => {
     expect(withC.feed.sidemap.crush).toBe(8);
     expect(plain.feed.sidemap.crush).toBeUndefined();
     expect(sideMapHud({ theme: 'galaxy', lives: 3, energy: 28, crush: 0 })).toEqual(plain);
+  });
+});
+
+describe('the Galaxy Shot on the page', () => {
+  it('a buster with it draws its round\'s head a dark starfield orb; a buster without, the glowing ball alone', () => {
+    const R = feelRule({ pole: 'galaxy-boy', takes: true });
+    const gal = controllableChannelScript([hero({ buster: galaxyGearRule(R, ['buster']).buster })], null, {}), plain = controllableChannelScript([hero({ buster: R.buster })], null, {});
+    expect(gal).toContain('__galOrbMat'); expect(plain).toContain('__rlRound'); expect(plain).not.toContain('__galOrbMat');
   });
 });

@@ -1043,6 +1043,8 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   // GALAXY CRUSH (worlds/controllable/crush.js, Galaxy Boy's chest armor): its runtime, its press and its black hole, only
   // where a body's rule carries one
   const crushOn = entities.some((e) => e && e.rule && e.rule.crush);
+  // (and its buster's GALAXY SHOT, a round drawn \`look: 'galaxy'\` (gameworld/galaxy-gear.js): a dark starfield orb at its head)
+  const galShot = entities.some((e) => e && e.rule && e.rule.buster && Array.isArray(e.rule.buster.levels) && e.rule.buster.levels.some((L) => L && L.look === 'galaxy'));
   // (a FOE'S TRAVELLING ROUND, gameworld/side-map/cast.js: a gun its weapon fires as a round that crosses the room, drawn in
   // the shot's look in the foe's colour, one look a colour; none, nothing)
   // (a round's least size on screen, `weapon.fxMin` rad: a starfighter's bolt, drawn so it reads at a kilometre)
@@ -5330,14 +5332,27 @@ function __rlAge() {
     R.m.scale.setScalar(1 + R.grow * o); R.m.material.opacity = u < 0 ? 0 : 1 - e * e;
   }
 }
-function __rlRound(p) {
+${galShot ? `// THE GALAXY SHOT's head (buster.js \`look: 'galaxy'\`, its round's \`galaxy\`): a dark orb, stars inside it held in the view as Galaxy Gear's are,
+// its silhouette lit in a violet-white rim; in the round's own halo, streaks and tail
+const __galOrbGeo = new THREE.SphereGeometry(1, 24, 16);
+function __galOrbMat() {
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } }, transparent: false,
+    vertexShader: '#include <common>\\n#include <logdepthbuf_pars_vertex>\\nvarying vec3 vN;\\nvarying vec3 vV;\\nvoid main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv;\\n#include <logdepthbuf_vertex>\\n}',
+    fragmentShader: '#include <common>\\n#include <logdepthbuf_pars_fragment>\\nuniform float uT;\\nvarying vec3 vN;\\nvarying vec3 vV;\\nfloat gh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\\n'
+      + 'void main() {\\n#include <logdepthbuf_fragment>\\n  float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); vec3 c = mix(vec3(0.02, 0.02, 0.07), vec3(0.18, 0.06, 0.3), 0.5 * f);\\n'
+      + '  for (int i = 0; i < 2; i++) { vec2 q = gl_FragCoord.xy / (7.0 + 5.0 * float(i)) + vec2(uT * 0.6 * (1.0 + float(i)), float(i) * 7.0); vec2 id = floor(q), fr = fract(q); float h = gh(id); if (h < 0.4) { vec2 at = vec2(gh(id + 3.1), gh(id + 7.7)) * 0.6 + 0.2; float d = length(fr - at); c += vec3(0.85, 0.9, 1.0) * smoothstep(0.14, 0.03, d) * (0.6 + 0.4 * sin(uT * 9.0 + h * 40.0)); } }\\n'
+      + '  c += vec3(0.85, 0.78, 1.0) * f * 1.6; gl_FragColor = vec4(c, 1.0); }' });
+}
+` : ''}function __rlRound(p) {
   const L = ${foeRoundsOn ? '(!p.pellet && __RLF[p.fxColor]) || ' : ''}__RL[p.busterLv || 0] || __RL[0] || { size: 0.08, core: 0.55, ramp: ['#ffffff', '#fff2a8', '#7a6a20'], halo: 4.5, stretch: 1.8, streaks: 1, tail: 3, accent: '#a8c8ff', rings: 0, sparks: 2 };
   const r = p.fxScale != null ? p.fxScale : L.size, g = new THREE.Group();
   const halo = __rlSprite(__rlTex.soft, L.ramp[1], 0.32), deep = __rlSprite(__rlTex.soft, L.ramp[2], 0.95), mid = __rlSprite(__rlTex.soft, L.ramp[1], 1), core = __rlSprite(__rlTex.soft, L.ramp[0], 1);
   const tail = __rlSprite(__rlTex.streak, L.ramp[1], 0.55), streaks = [], sparks = [];
   for (const s of [halo, tail, deep, mid]) g.add(s);
   for (let k = 0; k < L.streaks; k++) { const s = __rlSprite(__rlTex.streak, k % 2 ? L.ramp[1] : L.ramp[0], 0.9); streaks.push(s); g.add(s); }
-  g.add(core);
+  g.add(core);${galShot ? `
+  // (the GALAXY SHOT: its head the dark starfield orb in place of the bright core)
+  if (p.galaxy) { core.visible = false; mid.visible = false; const orb = new THREE.Mesh(__galOrbGeo, __galOrbMat()); orb.frustumCulled = false; orb.raycast = function () {}; g.add(orb); g.userData.orb = orb; }` : ''}
   for (let k = 0; k < L.sparks; k++) { const s = __rlSprite(__rlTex.soft, k % 3 ? L.accent : '#ffffff', 1); sparks.push(s); g.add(s); }
   scene.add(g);
   // (its rings at the firing point: the shooter's muzzle when it just fired, else where the round was first seen)
@@ -5360,7 +5375,8 @@ ${sfFx ? `    // (never drawn smaller than its least size on screen: past the ra
     const body = r * 3.6 * st * bk;
     at(deep, ball * hd - body / 2, 0, body, r * 3.2 * bk);
     at(mid, 0, 0, 2 * ball * hd * fl, 2 * ball * fl);
-    at(core, 0, 0, r * L.core * 2.4 * hd * bk, r * L.core * 2.4 * bk);
+    at(core, 0, 0, r * L.core * 2.4 * hd * bk, r * L.core * 2.4 * bk);${galShot ? `
+    if (g.userData.orb) { g.userData.orb.scale.setScalar(r * 0.55); g.userData.orb.material.uniforms.uT.value = t; }` : ''}
     const tl = r * L.tail * 0.9 * bk;
     at(tail, -tl / 2, 0, tl, r * 1.4 * bk);
     const sl = r * 1.7 * st * bk;

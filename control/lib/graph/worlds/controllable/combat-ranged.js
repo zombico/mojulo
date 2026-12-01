@@ -656,6 +656,7 @@ export function buildCombatRanged(E) {
             if (tg.id === p.owner || tg.invincible || !(tg.body && tg.body.hittable)) continue;   // i-frames take no hits
             if (passT && tg.team === passT) continue;
             if (sideW && tg.body.ward) continue;
+            if (p.pierced && p.pierced[tg.id]) continue;   // (a PIERCING round strikes a body once and flies on: buster.js)
             const stepLen = Math.max(latR(tg) * 0.5, 1e-3);
             const n = Math.min(24, Math.max(1, Math.ceil(segLen / stepLen)));
             let hitPt = null;
@@ -679,7 +680,10 @@ export function buildCombatRanged(E) {
           if (wt != null) { const hp = lerp3(prev, p.pos, wt); p.pos[0] = hp[0]; p.pos[1] = hp[1]; p.pos[2] = hp[2]; wall = true; }
         }
         const ground = !p.noGround && p.pos[2] <= 0;   // a missile (noGround) flies on over and under z = 0
-        if (hitId != null || ground || wall || p.age >= (p.fuse || 4)) {
+        // (a PIERCING round, `pierced` its struck: a body met is struck and the round flies on; a wall, the ground or its
+        // fuse ends it as any other's)
+        if (hitId != null && p.pierced && !ground && !wall && p.age < (p.fuse || 4)) burstProjectile(state, p);
+        else if (hitId != null || ground || wall || p.age >= (p.fuse || 4)) {
           if (ground) p.pos[2] = 0;
           burstProjectile(state, p);
           ps.splice(i, 1);
@@ -729,9 +733,11 @@ export function buildCombatRanged(E) {
     for (const tg of state.entities) {
       if (tg.id === p.owner || tg.invincible || !(tg.body && tg.body.hittable)) continue;   // i-frames take no hits
       if (!ownerTeam && tg.body.ward) continue;   // (a ward: no blast of the pilot's side touches it)
+      if (p.pierced && p.pierced[tg.id]) continue;
       // SPLASH catches a target whose EGG is within R of the burst (a direct hit is trivially inside).
       if (tg.body.egg) { if (!pointInEgg(p.pos, tg, R)) continue; }
       else { const v = sub(tg.transform.pos, p.pos); if (Math.hypot(v[0], v[1], v[2]) > R + (tg.body.radius || 0.5)) continue; }
+      if (p.pierced) p.pierced[tg.id] = true;
       // (in a level with knockback the splash falls off with proximity, knock.js splashNear; else it is whole)
       const near = E.splashNear ? E.splashNear(state, p, tg, R) : 1, dmg = (p.damage || 0) * near, imp = (p.impact || 0) * near;
       // TEAM friendly stagger: an ally caught in the blast is ROCKED, not hurt — no hp/shield/attribution,
