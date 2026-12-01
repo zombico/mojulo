@@ -8,7 +8,8 @@
     a pizza cutter's
   - MOONSAULT: a jump after an air dash (her air jumps spent or none), a dash after the double jump, once each an airtime
   - STARDUST CRUSADE: the saber orange; a cut turns back a foe's round it meets (not a blast or a beam), hers now
-  - LIGHTNING STEP: the air dash with down held, a cut diving 45° down and forward, its slash behind
+  - LIGHTNING STEP: the air dash with down held: a WIND-UP first, held still in the air and coiled (the knees drawn up,
+    the saber drawn back high over the shoulder), then a cut diving 45° down and forward, its slash behind
   - MOONDRAGON: down-forward + special (pad east, K) on the ground, a rising anti-air cut in an uppercut's pose (the
     saber arm sweeping from the hip to straight overhead, the lead knee driven up, the other leg trailing), invincible as
     it rises
@@ -19,5 +20,5 @@
   opt-in runtime only a page whose hero carries a Star Saber emits. The special also answers K.
 - A saber's trail is drawn through a curve between the blades it keeps, round where it was faceted; a cut all round (a
   spin) keeps its trail a whole turn.
-- The two poses are hero clips of their own (`hero-jump.js` `saberUppercut`, `saberTuck`), named for whatever gives her
+- The three poses are hero clips of their own (`hero-jump.js` `saberUppercut`, `saberTuck`, and the dive's `saberDive`), named for whatever gives her
   the abilities as the figure's takes (`STAR_SABER_TAKES`), played through their moves in place of the swing.

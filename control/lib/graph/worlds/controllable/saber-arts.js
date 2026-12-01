@@ -10,8 +10,9 @@
  *              invincible `rise.guard` seconds, and dS hands in the rising cut
  *   spin       CRESCENT CUTTER: the jump taken in the air hands in J (the spinning cut) and turns her end over end
  *              `spin.turns` times through it (`e.tumble`, about her side-to-side axis: the pizza cutter's wheel)
- *   dive       LIGHTNING STEP: an air dash taken with down held is the dive instead: D hands in its cut and she flies 45°
- *              down and forward at `dive.speed` till the cut ends or she lands
+ *   dive       LIGHTNING STEP: an air dash taken with down held is the dive instead: D hands in its cut; she holds still in
+ *              the air, coiled, for `dive.wind` of the move (its wind-up), then flies 45° down and forward at `dive.speed` till
+ *              the cut ends or she lands
  *   moonsault  MOONSAULT: an air dash taken, a jump after it (her air jumps spent or none), at `moonsault.jump` × the jump,
  *              a backflip over `moonsault.flip` seconds; the double jump taken, her air dash given back; each once an airtime
  *   deflect    STARDUST CRUSADE: a cut's contact window turns back a foe's round that meets the blade (not a blast, not a
@@ -20,7 +21,7 @@
  * "Down" is the stick held down (input.forward < −½ where the world is a side map's lane, its W / S); "forward" the stick
  * toward her facing. Wraps stepWorld (as buster.js does); import-free (the page runs this source, compose.js); emitted only
  * into a page whose world has a body with a Star Saber, so every other page keeps every byte. Field ownership:
- * e.saberCharge, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
+ * e.saberCharge, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssDive, e.ssWindAt, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
  */
 export function buildSaberArts(E) {
   const step = E.stepWorld, fwdXY = E.fwdXY, resolveBlocking = E.resolveBlocking;
@@ -62,13 +63,18 @@ export function buildSaberArts(E) {
     }
     // an AIR DASH taken: Lightning Step's dive where down is held, else Moonsault's jump made ready
     if (!e.grounded && (e.airDashes ?? 0) < dashes0 && (e.dashT || 0) > dashT0) {
-      if (A.dive && down(input)) { e.dashT = 0; e.carry = 0; e.ssPend = 'D'; e.ssDive = true; }
+      if (A.dive && down(input)) { e.dashT = 0; e.carry = 0; e.ssPend = 'D'; e.ssDive = true; e.ssWindAt = e.transform.pos.slice(); }
       else e.ssAir.dashed = true;
     }
     // the DIVE: 45° down and forward while its cut plays (a move holds the body to its own travel, so the dive moves her
     // itself, and a wall stops her as it stops a run: the engine's push-out)
     if (e.ssDive) {
-      if (e.grounded || (e.mvMove !== 'saber-dive' && e.ssPend !== 'D')) e.ssDive = false;
+      if (e.grounded || (e.mvMove !== 'saber-dive' && e.ssPend !== 'D')) { e.ssDive = false; e.ssWindAt = null; }
+      // (its WIND-UP first: held still in the air, coiled, till `dive.wind` of the move; then the dive)
+      else if ((e.swingT ?? 0) < (A.dive.wind || 0)) {
+        if (!e.ssWindAt) e.ssWindAt = e.transform.pos.slice();
+        const p = e.transform.pos; p[0] = e.ssWindAt[0]; p[1] = e.ssWindAt[1]; p[2] = e.ssWindAt[2]; e.vel[2] = 0; if (e.drive) { e.drive[0] = 0; e.drive[1] = 0; }
+      }
       else {
         const v = A.dive.speed * Math.SQRT1_2, p = e.transform.pos;
         p[0] += f[0] * v * d; p[1] += f[1] * v * d; e.vel[2] = -v;

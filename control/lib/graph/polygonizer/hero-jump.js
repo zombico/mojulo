@@ -214,6 +214,22 @@ const BASE = {
       end(),
     ],
   },
+  // THE DIVING CUT (the Star Saber's Lightning Step): a WIND-UP held in the air, coiled (the knees drawn up, the saber arm
+  // pulled back high over the shoulder, the free arm forward for balance, the eyes on the mark), then the strike: the
+  // trunk pitched into the dive, the saber arm driving forward and down along it, the legs trailing back; held through
+  // the dive, back to the stand at its end
+  saberDive: {
+    seconds: 1.0,
+    keys: [
+      STAND,
+      { t: 0.16, pose: { hinge: 12, shL: { pitch: 50 }, elbowL: 40, shR: { pitch: 120 }, elbowR: 80, ...legs(70, 110), head: { pitch: 15 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.26, pose: { hinge: 16, shL: { pitch: 55 }, elbowL: 35, shR: { pitch: 128 }, elbowR: 90, ...legs(78, 120), head: { pitch: 18 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.42, pose: { hinge: 30, spine: { sagittal: 0.05 }, shL: { pitch: 10 }, elbowL: 32, shR: { pitch: 80 }, elbowR: 45, ...legs2(50, 80, 20, 70), head: { pitch: 25 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.56, pose: { hinge: 45, spine: { sagittal: 0.1 }, shL: { pitch: -30 }, elbowL: 30, shR: { pitch: 30 }, elbowR: 10, ...legs2(25, 40, -15, 30), head: { pitch: 30 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.72, pose: { hinge: 45, spine: { sagittal: 0.1 }, shL: { pitch: -30 }, elbowL: 30, shR: { pitch: 30 }, elbowR: 10, ...legs2(25, 40, -15, 30), head: { pitch: 30 } }, sink: 0, heel: 0, ground: 0 },
+      end(),
+    ],
+  },
   // THE TUCK AND SPIN (the Star Saber's Crescent Cutter): balled up, the knees pulled to the chest and the trunk curled over
   // them, the chin in, the free arm hugging the shins, the saber arm held straight out so its blade is the spoke of the
   // wheel the body turns in (the runtime turns her end over end); held through the spin, opened at its end

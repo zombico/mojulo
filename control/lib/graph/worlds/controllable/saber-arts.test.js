@@ -49,6 +49,11 @@ describe('the Star Saber\'s arts', () => {
     const st = world(['lightning']), h = st.byId.hero; step(st, {}, 10);
     step(st, { jump: 1, jumpHeld: 1 }); step(st, { jumpHeld: 1 }, 10);
     step(st, { boost: 1, forward: -1 }); step(st, { forward: -1 }, 2);
+    // (its WIND-UP: held still in the air, coiled, in its own pose)
+    const w0 = h.transform.pos.slice(); step(st, { forward: -1 }, 3);
+    expect(h.mvMove).toBe('saber-dive'); expect(h.locomotion).toBe('saber_dive');
+    expect(Math.hypot(h.transform.pos[1] - w0[1], h.transform.pos[2] - w0[2])).toBeLessThan(0.02);
+    while (h.swingT != null && h.swingT < P.dive.wind + 0.05) step(st, { forward: -1 });
     const p0 = h.transform.pos.slice(); step(st, { forward: -1 }, 4); const p1 = h.transform.pos;
     expect(h.mvMove).toBe('saber-dive');
     const dy = p1[1] - p0[1], dz = p1[2] - p0[2];
