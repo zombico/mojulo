@@ -875,6 +875,12 @@ export function playShellRuntime(cfg, K) {
     pauseEl.appendChild(s);
   }
   pauseBtn.addEventListener('click', () => setPaused(!paused));
+  // THE LEVEL'S SOUND unlocked inside the player's own gesture: their keys and taps land on this page, not the level's
+  // frame, and a host that delegates no autoplay (a claude.ai artifact's frame, a phone's browser) lets the level's
+  // audio start only within one; the level's page is this page's own, so its unlock is called here (audio.js
+  // __mojAudioUnlock). Sound off, or no level up, nothing
+  const levelSound = () => { if (!settings.sfxOn) return; try { const lw = frame.contentWindow; if (lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* another origin's frame: its own presses unlock it */ } };
+  for (const ev of ['keydown', 'pointerdown', 'touchend']) window.addEventListener(ev, levelSound, true);
   // Esc on the shell's own page (the level's frame not in focus) opens the pause over a level; with the pause up, Esc
   // is the menu's own back (mana-ui's, which resumes), or closes the shell's panel
   window.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.repeat || screen !== 'level') return; if (!paused) setPaused(true); else if (!MANA) setPaused(false); });

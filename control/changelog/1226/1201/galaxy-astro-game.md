@@ -25,3 +25,6 @@
   body is drawn over them, hanging low (rising little, swelling less).
 - The Galaxy Boy rail's side-scroller level is scored DRIVE, the club's acid techno (127 BPM or so), where its place alone
   asked for lo-fi (`music.cues['level:<id>']`); its fights still rave and its boss peak.
+- The LEVEL'S SOUND starts on a host that delegates no autoplay (a claude.ai artifact's frame, a phone's browser): the
+  level unlocks it on a press anywhere on its page (a touch pad's over the world too, scene/channels/audio.js), and the play
+  shell, whose page the player's keys and taps land on, calls the level's `__mojAudioUnlock` inside its own gesture, sound on.

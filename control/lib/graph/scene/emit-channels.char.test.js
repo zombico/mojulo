@@ -1,3 +1,6 @@
+// Re-pinned 2026-12-01 (the level's sound unlocked from anywhere): the two fixtures with an audio channel (audio, kitchen-sink).
+// A press anywhere on the page (a touch pad's over the world too) unlocks it, and `__mojAudioUnlock` lets the game shell
+// unlock it inside its own gesture. Checked: only those two moved.
 // Re-pinned 2026-12-01 (a pilot's form, and a portrait's picture): every fixture that embeds the controllable runtime, its
 // pilot pick now taking the FORM another pick names (`<pilot>-<pick>` where the level stands one: the Galaxy Boy game's
 // power); and the six that carry mana-ui (brawl, mission, briefing, lesson, seat-lobby, holo), a portrait's `src` and its

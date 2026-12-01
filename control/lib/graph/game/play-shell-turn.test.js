@@ -106,6 +106,14 @@ describe('the play shell runs a turn', () => {
     expect(validateGameManifest(game({ picks: heroes })).errors).toEqual([]);
   });
 
+  it('the player\'s own key press on the shell\'s page unlocks the level\'s sound (its frame\'s __mojAudioUnlock), sound on', async () => {
+    const P = await page({});
+    let n = 0; P.d.getElementById('frame').contentWindow.__mojAudioUnlock = () => { n += 1; };
+    await P.key('KeyD');
+    expect(n).toBeGreaterThan(0);
+    P.close();
+  });
+
   it('a retry and the pause\'s restart load again with the same picks, never asked twice', async () => {
     const P = await page({ picks: [PICKS[0]] });
     await P.key('Enter'); await P.key('ArrowDown'); await P.key('Enter');   // start, hard

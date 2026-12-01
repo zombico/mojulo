@@ -41,7 +41,9 @@ describe('emitThreeWorld audio channel', () => {
     expect(html).toContain('buildBeatsKernel');                    // self-contained kernel source
     expect(html).toContain('startAmbient');                        // soundtrack transport
     expect(html).toContain('__AUDIO.footsteps.step');              // gait binding
-    expect(html).toContain("addEventListener('pointerdown', __beatsUnlock)");
+    // (a press anywhere on the page unlocks it, a touch pad's over the world too; the shell calls its unlock inside its own gesture)
+    expect(html).toContain("window.addEventListener('pointerdown', __beatsUnlock, true)");
+    expect(html).toContain('window.__mojAudioUnlock');
   });
 });
 

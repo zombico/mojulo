@@ -155,10 +155,14 @@ ${combat ? `    __engs = { explore: __BEATS.createEngine(__beatsCtx), combat: __
   __beatsApply();   // prefs may have arrived over the sidecar before the unlock gesture${pieces ? `
   if (__piece) { const p = __piece; __piece = null; __musicTo(p); }   // a change an event made before the unlock` : ''}
 }
-renderer.domElement.addEventListener('pointerdown', __beatsUnlock);
-// (a key, a pad's play or the game shell's word that sound is on also unlock it: a game played on the keys or hosted in the
-// shell's frame, which delegates autoplay, is never clicked, and was silent)
-window.addEventListener('keydown', __beatsUnlock);${pieces ? piecesScript(combat, !!mix, !!samples) : ''}${audio.tension ? `
+// (a press anywhere on the page, a touch pad's or a HUD's over the world too, a key, a pad's play or the game shell's word
+// that sound is on unlock it: a game played on the keys or hosted in the shell's frame, which delegates autoplay, is never
+// clicked, and was silent; and the shell, whose page the player's keys and taps land on, calls __mojAudioUnlock inside
+// its own gesture, where a host's frame delegates no autoplay to the shell: a claude.ai artifact's, a phone's)
+window.addEventListener('pointerdown', __beatsUnlock, true);
+window.addEventListener('touchend', __beatsUnlock, true);
+window.addEventListener('keydown', __beatsUnlock);
+window.__mojAudioUnlock = () => { if (!__beatsMuted) __beatsUnlock(); };${pieces ? piecesScript(combat, !!mix, !!samples) : ''}${audio.tension ? `
 // THE TENSION (adaptive-music.js, the same closure the tests hold): raised by the level's own events off the bus log
 // (like the stingers: the reducer drains reaction-emitted events internally), leaking back toward calm. Read-only.
 const __ADAPT = (${buildAdaptive.toString()})();
