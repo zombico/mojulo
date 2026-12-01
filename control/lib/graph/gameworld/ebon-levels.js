@@ -62,6 +62,9 @@ export const EBON_FIGHTS = f({
 });
 
 const GEN7 = (from, bones) => f({ from, era: 'gen-7', inside: f({ bones }) });
+// the KEEP'S WALL: its reference's stone (geocube.js gothic-night) laid in finer, longer courses with thin joints close to
+// the stone's own tone, so its walls read as dressed masonry at a Praetor's scale and not a child's blocks
+const KEEP_WALL = f({ mortar: [132, 132, 132], rows: 9, cols: 3, mortarThick: 0.04, shadow: 0.15, radius: 0.06, bevel: 0.08, accent: 0.1 });
 
 export const EBON_LEVELS = f({
   barrow: f({ says: 'the barrow under its mound: the mouth, the long passage, the burial hall, a shrine, the king\'s tomb',
@@ -88,7 +91,7 @@ export const EBON_LEVELS = f({
     words: ['marsh', 'marshes', 'fen', 'fens', 'bog', 'swamp', 'mire', 'drowned', 'abbey', 'reaper', 'scythe'], use: 'drowned-abbey', cube: GEN7('gothic-night', 'drowned-shrine'), mood: 'fenlight',
     rooms: {}, tasks: [['causeway', 'gallery'], ['hall', 'melee'], ['ossuary', 'duel'], ['shrine', 'rest'], ['chapter', 'boss']] }),
   'fallen-keep': f({ says: 'a keep the Praetors took: the gatehouse, the great hall, the armoury, the solar a shrine, the treasury',
-    words: ['keep', 'castle', 'fortress', 'stronghold', 'hold', 'lord'], use: 'keep', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'ashen',
+    words: ['keep', 'castle', 'fortress', 'stronghold', 'hold', 'lord'], use: 'keep', cube: f({ ...GEN7('gothic-night', 'gothic-stone'), surfaces: f({ wall: KEEP_WALL }) }), mood: 'ashen',
     // (action-levels.js's keep: the solar over the armoury and the treasury over the gatehouse, a storey up)
     // (the treasury the gatehouse's twin a storey up, its footprint the gatehouse's: long, and vaulted high, the duel's
     // hall at a Praetor's scale, about 24 by 34 metres under a 14-metre vault; the arena vertical slice, 1130)

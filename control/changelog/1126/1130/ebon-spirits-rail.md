@@ -174,6 +174,18 @@
   other bay, hung from an iron bar under the string course, its hem cut in a swallowtail, edged in gold and bearing his
   gold crescent, the gold catching what light there is; the great window's bay left bare. A plot room may say its walls
   (`walls: { banners: true | { cloth?, trim?, gold?, device?: 'crescent' | 'none' } }`): banners in place of niches.
+- The treasury's walls in rhythm: piers stand at every bay line, tall ones rising to a carved capital over a gilt ring,
+  an engaged column on their face, and short ones to the string course, by turns out from each wall's middle; the bays
+  between hang banners and carved shields by turns (a pale heater shield, its rim and its crescent gilt), each wall
+  symmetric about its middle, an odd wall's middle bay the house's sigil (a framed dark panel, its crescent in gold), the
+  bay before the great window bare. A plot room may say it (`walls: { banners, piers: true | { w?, out?, gold? } }`).
+- The treasury holds an obelisk where the crypt's tomb stood: a marble needle on a stepped pedestal, tapering to a gilt
+  pyramidion, about seven metres under its vault. A plot room may say its set piece (`focus: 'tomb' | 'open-tomb' |
+  'altar' | 'well' | 'obelisk'`). Its banners hang plain, no trim and no device (a banner's `trim: 'none'`).
+- How a Praetor's arena is designed, distilled from the treasury: the principles every arena keeps and the dials each
+  turns to be its own, [docs/praetor-arenas.md](../../../../docs/praetor-arenas.md).
+- The fallen keep's walls are laid in finer, longer courses with thin joints close to the stone's tone (its cube's
+  `surfaces.wall` over its reference's stone): dressed masonry, not a child's blocks.
 - A plot room may name a great window (`window: { w, h, strength?, color? }`): large on its far wall, its light the
   room's backdrop, and its shaft, the light falling through the room's air from the window to its floor (a page
   channel, `shafts`, only on a page whose stage has one; every other page keeps every byte).

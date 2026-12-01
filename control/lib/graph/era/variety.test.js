@@ -125,6 +125,30 @@ describe('variety: height and atmosphere', () => {
     expect(of(B, 'stage:niche').length).toBeLessThan(of(plain, 'stage:niche').length);
     expect(() => planStage({ ...CRYPT, plot: { [room]: { walls: { banners: { device: 'skull' } } } } })).toThrow(/walls is/);
   });
+  it('a plot room\'s walls in rhythm: piers tall and short by turns, shields and banners by turns about each wall\'s middle', () => {
+    const room = CRYPT.rooms.at(-1).id, Bn = { cloth: '#6e3f94', device: 'crescent' };
+    const B = assembleStageScene({ ...CRYPT, plot: { [room]: { walls: { banners: Bn } } } }), R = assembleStageScene({ ...CRYPT, plot: { [room]: { walls: { banners: Bn, piers: true } } } });
+    const of = (X, g) => X.faces.filter((f) => f.group === g);
+    // (its gilt: the piers' rings and the shields' and sigils' crescents, none without piers)
+    expect(of(B, 'stage:motif-gold')).toHaveLength(0);
+    expect(of(R, 'stage:motif-gold').length).toBeGreaterThan(0);
+    // (banners in no more bays than a wall of banners: on a long wall the rhythm puts shields between them)
+    expect(of(R, 'stage:banner').length).toBeLessThanOrEqual(of(B, 'stage:banner').length);
+    expect(of(R, 'stage:banner').length).toBeGreaterThan(0);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { walls: { piers: { out: 3 } } } } })).toThrow(/piers is/);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { walls: { pillars: true } } } })).toThrow(/walls is/);
+  });
+  it('a plot room holds its own focus (an obelisk, its pyramidion gilt); its banners plain where they say so', () => {
+    const room = CRYPT.rooms.at(-1).id, of = (X, g) => X.faces.filter((f) => f.group === g);
+    const O = assembleStageScene({ ...CRYPT, plot: { [room]: { focus: 'obelisk' } } });
+    expect(of(O, 'stage:focus-gold')).toHaveLength(4);
+    expect(of(assembleStageScene(CRYPT), 'stage:focus-gold')).toHaveLength(0);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { focus: 'sphinx' } } })).toThrow(/focus is/);
+    const plain = assembleStageScene({ ...CRYPT, plot: { [room]: { walls: { banners: { trim: 'none', device: 'none' } } } } });
+    expect(of(plain, 'stage:banner').length).toBeGreaterThan(0);
+    expect(of(plain, 'stage:banner-trim')).toHaveLength(0);
+    expect(of(plain, 'stage:banner-device')).toHaveLength(0);
+  });
   it('a fire source takes a pace: its puff slows with it', () => {
     const F = resolveFire({ sources: [{ kind: 'torch', at: [0, 0, 0], pace: 0.4 }] });
     expect(F.sources[0].pace).toBe(0.4);

@@ -1339,12 +1339,23 @@ function readPlot(v) {
   for (const [id, R] of Object.entries(v)) {
     if (!R || typeof R !== 'object' || Array.isArray(R)) throw new Error(`stage: plot.${id} is { torches?, fill?, key?, lead?, vary?, cold? }`);
     for (const [k, x] of Object.entries(R)) {
-      // (its WALLS dressed, `walls: { banners: { cloth?, trim?, gold?, device?: 'crescent' | 'none' } }`: banners hung in its
-      // bays in place of a crypt's niches: era/crypt.js wallBanner)
+      // (its WALLS dressed, `walls: { banners: { cloth?, trim?, gold?, device?: 'crescent' | 'none' }, piers? }`: banners hung
+      // in its bays in place of a crypt's niches: era/crypt.js wallBanner)
       if (k === 'walls') {
-        const hex = (v) => v === undefined || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)), Bn = x && x.banners;
-        if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((q) => q !== 'banners') || !(Bn === true || (Bn && typeof Bn === 'object' && hex(Bn.cloth) && hex(Bn.trim) && hex(Bn.gold) && (Bn.device === undefined || ['crescent', 'none'].includes(Bn.device)) && Object.keys(Bn).every((q) => ['cloth', 'trim', 'gold', 'device'].includes(q)))))
-          throw new Error(`stage: plot.${id}.walls is { banners: true | { cloth?, trim?, gold?: '#rrggbb', device?: 'crescent' | 'none' } }: banners hung in its bays in place of niches`);
+        const hex = (v) => v === undefined || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)), Bn = x && x.banners, Pr = x && x.piers;
+        // (and its walls in RHYTHM, `piers: true | { w?, out?, gold? }`: piers tall and short by turns, each wall's middle bay
+        // a sigil, banners and carved shields either side of it: era/crypt.js WALL_PIERS)
+        const num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
+        if (Pr !== undefined && !(Pr === true || (Pr && typeof Pr === 'object' && !Array.isArray(Pr) && num(Pr.w, 0.5, 2) && num(Pr.out, 0.1, 0.9) && hex(Pr.gold) && Object.keys(Pr).every((q) => ['w', 'out', 'gold'].includes(q)))))
+          throw new Error(`stage: plot.${id}.walls.piers is true or { w?: 0.5–2, out?: 0.1–0.9 (metres), gold?: '#rrggbb' }: its walls in rhythm, piers at its bay lines`);
+                if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((q) => q !== 'banners' && q !== 'piers') || !(Bn === true || (Bn && typeof Bn === 'object' && hex(Bn.cloth) && (Bn.trim === 'none' || hex(Bn.trim)) && hex(Bn.gold) && (Bn.device === undefined || ['crescent', 'none'].includes(Bn.device)) && Object.keys(Bn).every((q) => ['cloth', 'trim', 'gold', 'device'].includes(q)))))
+          throw new Error(`stage: plot.${id}.walls is { banners: true | { cloth?, trim?: '#rrggbb' | 'none', gold?: '#rrggbb', device?: 'crescent' | 'none' }, piers? }: banners hung in its bays in place of niches`);
+        continue;
+      }
+      // (its FOCUS, `focus`: the set piece a room holds, where the crypt lays one (its last: era/crypt.js cryptTomb), in
+      // place of the kit's)
+      if (k === 'focus') {
+        if (!['tomb', 'open-tomb', 'altar', 'well', 'obelisk'].includes(x)) throw new Error(`stage: plot.${id}.focus is 'tomb' | 'open-tomb' | 'altar' | 'well' | 'obelisk': the set piece the room holds`);
         continue;
       }
       // (a FLOOR DESIGNED, `floor`: the room's floor laid in parts, a medallion inlaid and ledger stones set: floorDesign)
