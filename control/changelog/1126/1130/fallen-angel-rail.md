@@ -186,3 +186,8 @@
   shows the cloth: on Lucien the sternum's ridge stood up to 9 mm past his shirt and showed a tear of skin there. A
   paint entry naming its segment with the body's overlays (the torso with the pectorals) now stands on the segment where
   it was dropped. A hero minted under laws 21 or before is as it was.
+- **The Halo takes the coat and darkens the whole figure.** Transformed, what the hero wears on its body (the shirt, the
+  trousers, the boots, the gloves, the pieces on them) is the statue's dark rim-lit stone with its skin, and its coat
+  dissolves as the halo comes and returns as it goes (`world-scene.js` HALO_MARKS: 3 worn, 4 the outer layer; the page's
+  `__haloMat`). The marks are now packed each as its own byte, where every mark had packed as 255 and the hair was told
+  from the skin by its colour alone.

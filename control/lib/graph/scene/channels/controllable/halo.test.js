@@ -16,4 +16,11 @@ describe('the halo on a page', () => {
     for (const no of ["__k('transform')", 'THE HALO', '__prevTransform', '__haloMat', '__haloWing']) expect(meter).not.toContain(no);
     expect(() => new Function(halo)).not.toThrow();   // (it parses: the page's own script, whole)
   });
+  it('turns what the hero wears to the statue with its skin, and dissolves its coat as the halo comes', () => {
+    const halo = controllableChannelScript(HERO, null, {}, { styleMeter: { halo: {} } });
+    // (a corner's class its own byte: 1 hair, 2 skin, 3 what it wears, 4 the coat, world-scene.js HALO_MARKS)
+    expect(halo).toContain('if (vHc > 3.5 && uHalo > 0.0)');
+    expect(halo).toContain('if (hD < uHalo) discard;');
+    expect(halo).toContain('vHc < 1.5 ? 1.0 : vHc < 2.5 ? uHairOn');
+  });
 });

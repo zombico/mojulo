@@ -6309,7 +6309,9 @@ window.__mojStyle = { now: () => __CW.styleOf(__world) };
 // (the hair turned white and the skin a dark polished statue as it fades in: a marked corner's colour drawn toward its
 // class's, by one shared amount; every material that draws a marked part. The skin is darkened, never flat: a pale rim
 // where it turns from the eye and a gloss where it turns up to the ring's light, added after the room's light, so the
-// face reads by its edges and its planes as dark stone does)
+// face reads by its edges and its planes as dark stone does. What it wears on its body (class 3) is the statue's too, one
+// dark figure; its outer layer, the coat (class 4), dissolves as the halo comes, a scatter of its pixels dropped by the
+// same amount, and comes back as it goes)
 function __haloMat(m, fig) {
   const U = __haloMat.U || (__haloMat.U = { value: 0 });   // (on the function: a body may be built before this line runs)
   for (const M of [].concat(m)) {
@@ -6319,7 +6321,7 @@ function __haloMat(m, fig) {
       sh.uniforms.uHalo = U; sh.uniforms.uHair = { value: new THREE.Color(fig && fig.haloHair ? fig.haloHair : '#000000') }; sh.uniforms.uHairOn = { value: fig && fig.haloHair ? 1 : 0 };
       sh.vertexShader = 'attribute float aHc;\\nvarying float vHc;\\nvarying vec3 vHlW;\\nvarying vec3 vHlN;\\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\\n  vHc = aHc;')
         .replace('#include <project_vertex>', '#include <project_vertex>\\n  vHlW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n#if defined( USE_ENVMAP ) || defined( USE_SKINNING )\\n  vHlN = mat3(modelMatrix) * objectNormal;\\n#else\\n  vHlN = mat3(modelMatrix) * normal;\\n#endif');
-      sh.fragmentShader = 'uniform float uHalo;\\nuniform vec3 uHair;\\nuniform float uHairOn;\\nvarying float vHc;\\nvarying vec3 vHlW;\\nvarying vec3 vHlN;\\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\\n  float hSk = 0.0;\\n  if (vHc > 0.5) { float hl = vHc < 1.5 ? 1.0 : uHairOn * (1.0 - smoothstep(0.025, 0.07, distance(diffuseColor.rgb, uHair))); hSk = vHc < 1.5 ? 0.0 : 1.0 - hl; vec3 hT = mix(vec3(0.034, 0.036, 0.042) * (0.6 + 1.4 * dot(diffuseColor.rgb, vec3(0.333))), vec3(0.82, 0.82, 0.86), hl); diffuseColor.rgb = mix(diffuseColor.rgb, hT, uHalo); }')
+      sh.fragmentShader = 'uniform float uHalo;\\nuniform vec3 uHair;\\nuniform float uHairOn;\\nvarying float vHc;\\nvarying vec3 vHlW;\\nvarying vec3 vHlN;\\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\\n  float hSk = 0.0;\\n  if (vHc > 3.5 && uHalo > 0.0) { float hD = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453); if (hD < uHalo) discard; }\\n  if (vHc > 0.5) { float hl = vHc < 1.5 ? 1.0 : vHc < 2.5 ? uHairOn * (1.0 - smoothstep(0.025, 0.07, distance(diffuseColor.rgb, uHair))) : 0.0; hSk = vHc < 1.5 ? 0.0 : 1.0 - hl; vec3 hT = mix(vec3(0.034, 0.036, 0.042) * (0.6 + 1.4 * dot(diffuseColor.rgb, vec3(0.333))), vec3(0.82, 0.82, 0.86), hl); diffuseColor.rgb = mix(diffuseColor.rgb, hT, uHalo); }')
         .replace('#include <opaque_fragment>', 'if (hSk > 0.0 && uHalo > 0.0) { vec3 hN = vHlN; if (dot(hN, hN) < 1e-4) hN = cross(dFdx(vHlW), dFdy(vHlW)); hN = normalize(hN); if (!gl_FrontFacing) hN = -hN;\\n'
           + '  vec3 hV = normalize(cameraPosition - vHlW); float hF = pow(1.0 - clamp(dot(hN, hV), 0.0, 1.0), 3.0); float hG = pow(clamp(dot(reflect(-hV, hN), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 16.0);\\n'
           + '  outgoingLight += (vec3(0.74, 0.8, 0.95) * hF * 0.95 + vec3(1.0, 0.85, 0.55) * hG * 0.32) * hSk * uHalo; }\\n#include <opaque_fragment>');

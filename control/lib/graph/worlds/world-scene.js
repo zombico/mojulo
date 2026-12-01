@@ -403,8 +403,15 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   return out;
 }
 /** THE HALO'S MARKS (a game whose meter carries a halo, worlds/controllable/style.js): the piloted hero's corners marked
- * by what they are, so the page recolours them as the hero transforms: 1 its hair (white), 2 its skin (a dark statue, rim-lit) */
-const HALO_MARKS = Object.freeze({ Hair: 1, HairHighlight: 1, HairAlt: 1, Brow: 1, Lash: 1, Skin: 2, Lip: 2, Lid: 2, EarInner: 2, Nostrils: 2 });
+ * by what they are, so the page recolours them as the hero transforms: 1 its hair (white), 2 its skin (a dark statue,
+ * rim-lit), 3 what it wears on its body (the statue's too: the shirt, the trousers, the boots, the gloves, the pieces on
+ * them, so the whole figure is one dark statue), 4 its outer layer, the coat (gone: it dissolves as the halo comes). Its
+ * eyes, its mouth and what it holds keep their own. Each packed as its own byte (`HALO_MARK_BYTES`: the pack writes a mark
+ * as a share of 255) */
+const HALO_MARKS = Object.freeze({ Hair: 1, HairHighlight: 1, HairAlt: 1, Brow: 1, Lash: 1, Skin: 2, Lip: 2, Lid: 2, EarInner: 2, Nostrils: 2,
+  Top: 3, Bottom: 3, Shoes: 3, Sole: 3, Heel: 3, Counter: 3, Gloves: 3, Cuff: 3, Leather: 3, OutfitShade: 3, Steel: 3, Gilt: 3, Belt: 3, Buckle: 3,
+  Outer: 4, Roll: 4, Panel: 4, Trim: 4 });
+const HALO_MARK_BYTES = Object.freeze(Object.fromEntries(Object.entries(HALO_MARKS).map(([k, v]) => [k, v / 255])));
 /** the realistic laws from which a hero is drawn as one skin on the page */
 const SKIN_PARTS_LAWS = 17;
 
@@ -1687,7 +1694,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // (a party battle's fighter holding a weapon, its moves naming the held swings, egocube/moves.js ARMED_ATTACKS: the
           // swings baked on its own rig at a blow's window, no rule armed with them)
           const battleSwings = !(wielder || mover) && rawSpec.moves && typeof rawSpec.moves === 'object' && Object.values(rawSpec.moves).some((c) => typeof c === 'string' && c.startsWith('swing_')) ? { swings: { contact: BATTLE_SWING_CONTACT } } : {};
-          const fig = await heroFigure(name, rawSpec, { swing, ...(piloted ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) });
+          const fig = await heroFigure(name, rawSpec, { swing, ...(piloted ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARK_BYTES } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) });
           const { held, ...figure } = fig;
           if (castFig) {
             const { castRig, CAST_REGISTERS } = await import('@/lib/graph/color-theorist/cast-rig.js'), { castRigInput } = await import('@/lib/graph/scene/channels/cast-rig.js');
