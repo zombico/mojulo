@@ -96,7 +96,8 @@ export const LUCIEN = f(JSON.parse(JSON.stringify({
       skin: { beard: 0, stubble: 0, hairColour: '#8b6a48', browColour: '#3b2717', age: 0.12, zones: 0.55, flush: 0.6, oil: 0.25, marks: [] },
     },
   },
-  motion: { vibe: ['cocky', 'swagger', 'spirited', 'loose'] },
+  // (and his run a fighter's, `driving`: leaning into it and low on bent knees, not a jogger's upright trot)
+  motion: { vibe: ['cocky', 'swagger', 'spirited', 'loose', 'driving'] },
 })));
 
 // the brawl in the taproom: its first wave the four patrons changed (woken where the scene left them), its second two

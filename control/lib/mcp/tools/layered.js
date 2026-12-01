@@ -686,7 +686,9 @@ function realisticExpand(plan, hero) {
       const on = cloth.filter((k) => CLOTH_ON[m[1]].test(k.replace(/[RL]$/, '')) && (!m[2] || k.endsWith(m[2])) && !(A.over || []).includes(k));
       return on.length ? { ...A, over: [...(A.over || []), ...on] } : A; };
     plan = { ...plan, garments: (plan.garments || []).filter((g) => !wear.worn.has(g.id)).map(hangs), ...(plan.adorn ? { adorn: plan.adorn.filter((A) => !wear.belts.has(A.id)).map((A) => (wear.necklaces?.has(A.id) ? { ...A, signature: wear.necklaces.get(A.id) } : A)).flatMap(moved).map(clasped) } : {}),
-      ...(plan.body?.rows ? { body: { ...plan.body, rows: plan.body.rows.flatMap(moved) } } : {}), ...(Array.isArray(plan.paint) ? { paint: plan.paint.filter((x, i) => !wear.painted.has(i)).flatMap(moved) } : {}) };
+      ...(plan.body?.rows ? { body: { ...plan.body, rows: plan.body.rows.flatMap(moved) } } : {}), ...(Array.isArray(plan.paint) ? { paint: plan.paint.filter((x, i) => !wear.painted.has(i) || laws >= SECOND_SKIN_UNDER).flatMap(moved) } : {}) };
+    // (under realistic laws 22 the body under a SECOND SKIN keeps that skin's paint: what of the body comes through its
+    // shell (a ridge of the sternum, the shell's own rings smoother than the body) shows the cloth, never a tear of skin)
   }
   // THE KIT'S PIECES (realistic laws 8, body-relational-kit.js): a pouch, a strap and a leg's band made as the things they
   // are on what the body wears, its belts among it, in place of the authored kernel's slabs on the skin's envelope
@@ -705,7 +707,12 @@ function realisticExpand(plan, hero) {
   const kept = (o) => (Array.isArray(o) ? o.filter((p) => S.parts[p] || wear?.parts[p]) : o);
   const onBody = (xs) => (Array.isArray(xs) ? xs.map((x) => (x && x.over !== undefined ? { ...x, over: kept(x.over) } : x)) : xs);
   // (and paint addressed to a part the slice removed is the torso's there, which its own entries paint)
-  const painted = (xs) => (Array.isArray(xs) ? xs.filter((x) => !x?.part || S.parts[x.part] || S.parts[`${x.part}R`] || S.parts[`${x.part}L`] || wear?.parts[x.part]) : xs);
+  // (an entry naming its segment with the body's overlays, the torso with the pectorals, is the segment's: under realistic
+  // laws 22 it stands where any part it names does, the torso's under its second skin among them; before, a list was
+  // never a part's name and it was dropped)
+  const lists = realisticLawsOf(hero) >= SECOND_SKIN_UNDER, here = (n) => S.parts[n] || S.parts[`${n}R`] || S.parts[`${n}L`] || wear?.parts[n];
+  const listed = (x) => (lists && Array.isArray(x?.part) ? (x.part.some((n) => S.parts[n] || wear?.parts[n]) ? [{ ...x, part: x.part.filter((n) => S.parts[n] || wear?.parts[n]) }] : []) : [x]);
+  const painted = (xs) => (Array.isArray(xs) ? xs.flatMap(listed).filter((x) => !x?.part || here(x.part) || (lists && Array.isArray(x.part))) : xs);
   // the dress made on the body's ENVELOPE (body-relational-envelope.js: the skin's grid, each ring carried out over its
   // hollows as cloth and plate would lie), then the skin put back under it, with whatever the dress wrote on those parts
   // beside their points (the paint's groups)
@@ -1087,8 +1094,13 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * AND THE NECK a person's own (body-relational-builds.js HEAD_NECK, headNeckOf: the head's size ±4 % and the neck's
  * length ±8 % off the face's seed, the neck's width with the head's, a heavy neck's growth held and its fat gone by the
  * neck's middle), where laws 1 to 20 gave every head of a sex one size at a stature and the neck the build's alone, a
- * heavyset neck wider than the head */
-export const REALISTIC_LAWS_VERSION = 21;
+ * heavyset neck wider than the head; 22: the body UNDER A SECOND SKIN (a garment worn `fit: 'skin'`: body-relational-wear.js,
+ * its shell a millimetre and a half off the body) painted the skin's own cloth as well, so what of the body comes through
+ * the shell (the sternum's ridge between the pectorals, up to a centimetre past the shell's smoother rings) reads as the
+ * shirt, where laws 1 to 21 left the body under it its skin and a tear of skin showed through the cloth */
+export const REALISTIC_LAWS_VERSION = 22;
+/** the realistic laws from which the body under a second skin keeps its paint (below, laws 22) */
+const SECOND_SKIN_UNDER = 22;
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are

@@ -177,3 +177,12 @@
 - **No target rim in a stylish game.** The foe the hero targets is no longer lit by a pulsing rim (`foes.js`
   targetRimOf: none for a STYLISH feel); the target is read off its health bar, and the foes are lit as the room lights
   them. Another game's target rim is as it was.
+- **A fighter's run.** A new motion axis, `drive` (`hero-vibe.js`: upright ↔ driving, the run alone), leans a run into the
+  ground ahead and sinks it on its knees; its words `driving` and `prowling`. Lucien runs `driving`: his jog's tilt 24°
+  (from about 14), its knees 22° (from 12) and its trunk's lean 0.16 (from about 0.02). And a posed coat's back flies
+  higher and further out behind a run (`COAT_POSE.families.run`: the back's lift 0.38 of the drop, its reach 1.4).
+- **No skin through a second skin** (realistic laws 22). The body under a garment worn `fit: 'skin'` keeps that cloth's
+  paint (`layered.js` SECOND_SKIN_UNDER), so where the body comes through the shell, a millimetre and a half off it, it
+  shows the cloth: on Lucien the sternum's ridge stood up to 9 mm past his shirt and showed a tear of skin there. A
+  paint entry naming its segment with the body's overlays (the torso with the pectorals) now stands on the segment where
+  it was dropped. A hero minted under laws 21 or before is as it was.

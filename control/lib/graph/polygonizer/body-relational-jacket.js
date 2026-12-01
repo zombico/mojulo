@@ -264,8 +264,9 @@ export const COAT_POSE = Object.freeze({
     stand: Object.freeze({ F: { turn: 0.6, out: 1.08, lift: 0 }, S: { turn: 0.22, out: 1.03, lift: 0 }, B: { turn: 0, out: 1, lift: 0 } }),
     // walking: the coat stands behind the hips, its fronts swept round past the sides so the legs stride through
     gait: Object.freeze({ F: { turn: 1.25, out: 1.3, lift: 0.05 }, S: { turn: 0.7, out: 1.15, lift: 0.04 }, B: { turn: 0.1, out: 1.08, lift: 0.04 } }),
-    // running: the whole coat streaming back behind the legs and lifted off them, never in their way
-    run: Object.freeze({ F: { turn: 1.55, out: 1.25, lift: 0.14 }, S: { turn: 1.0, out: 1.18, lift: 0.14 }, B: { turn: 0.15, out: 1.18, lift: 0.18 } }),
+    // running: the whole coat streaming back behind the legs and lifted off them, never in their way, its back flying
+    // high and out behind (the tails a runner's coat throws up, not a hem hung over the calves)
+    run: Object.freeze({ F: { turn: 1.55, out: 1.25, lift: 0.16 }, S: { turn: 1.0, out: 1.25, lift: 0.24 }, B: { turn: 0.15, out: 1.4, lift: 0.38 } }),
     // in action (a strike, a guard, a stance): open at the back from the hip, the two halves hung behind and beside the legs
     // with their hems kicked out a little, the fronts swept back with them, the coat wide open in front
     action: Object.freeze({ F: { turn: 0.9, out: 1.3, lift: 0.03 }, S: { turn: 0.35, out: 1.25, lift: 0.04 }, B: { turn: -0.35, out: 1.45, lift: 0.06 } }),

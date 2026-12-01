@@ -30,6 +30,7 @@ export const AXES = Object.freeze({
   poise: 'loose ↔ composed: the hip sway, the trunk twist, the steadiness of the head',
   confidence: 'timid ↔ bold: the carriage upright or hunched, the head, the stride, the arm carry',
   reach: 'short ↔ long: how far the legs open and how much ground a stride takes, in the run above all; an evocative read (an athlete\'s bound), not a measured one',
+  drive: 'upright ↔ driving: how far the run leans into the ground ahead and sinks on its knees (a fighter\'s run, not a jogger\'s trot); the run alone, the walk as it was',
 });
 
 /** Words for how someone moves, each a vector over the axes. A creator's own word that is not here goes to the brief. */
@@ -60,6 +61,9 @@ export const VIBES = Object.freeze({
   // (a runner's run: the legs wide open, a long flight, the ground eaten)
   athletic:  { reach: 1, energy: 0.6, confidence: 0.3 },
   bounding:  { reach: 1, weight: -0.5, energy: 0.4 },
+  // (a fighter's run: leaning into it, low on bent knees, the head carried ahead)
+  driving:   { drive: 1 },
+  prowling:  { drive: 0.7, energy: -0.2, poise: 0.3 },
 });
 
 /** The dials' ranges, so no axis pushes one past what the gait can hold: [min, max] (seconds are per gait, below). */
@@ -100,6 +104,11 @@ export const AXIS_SPANS = Object.freeze({
     walk:   { strideLength: 0.08 },
     jog:    { strideLength: 0.3, hipDrive: 0.45, flightLift: 0.04, swingTuck: 10, armSwing: 12, dutyFactor: -0.06 },
     sprint: { strideLength: 0.18, hipDrive: 0.3, flightLift: 0.04, armSwing: 10, dutyFactor: -0.05 },
+  },
+  drive: {
+    walk:   {},
+    jog:    { tilt: 10, lean: 0.14, stanceKnee: 10, flightLift: -0.03 },
+    sprint: { tilt: 8, lean: 0.1, stanceKnee: 8, flightLift: -0.02 },
   },
 });
 
