@@ -137,7 +137,7 @@ Games made with mojulo, each free to play in the browser.
 <b><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Terraformers: Warlords of Mars</a></b><br>
 A mech game in the asteroid belt. Fly an assault frame with your wingman, guard the company's rocks from Rock Hydra's drones and frames, and spend your pay on new parts between missions.<br><br>
 <a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a><br>
-<sub>Made with mojulo 3.2.0, plus work not yet released.</sub>
+<sub>Made with mojulo 3.2.1.</sub>
 </td>
 </tr>
 </table>
