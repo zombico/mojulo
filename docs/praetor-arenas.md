@@ -96,6 +96,39 @@ Each new arena takes settings none of these holds.
 | The air | ash and dust | the barrow's cold mist |
 | The boss's touch | sparks from a dragged flail | not yet |
 
+## Designed next: the pit (Caillus, the deep hall)
+
+A colosseum cut in the rock of the dwarf hold: the throne room made a fighting pit. Every dial away from the two before
+it.
+
+| Dial | The pit (Caillus) |
+| --- | --- |
+| The key light | a ring of braziers on the pit's rim: the first warm key, and the first that circles the fighters, so their shadows fan out from them like spokes and turn as they move |
+| The room's shape | round: a sunken sand pit about 22 metres across inside a drum of stone tiers stepping up five times to about six metres, an arcade of arches round the top tier, the vault above lost in smoke; the room about 32 metres square and 18 high |
+| The focus | the champion's gate: a tall arched gate in the far tiers, its portcullis raised, the dark behind it where Caillus waits; the way in its twin across the pit, a passage cut through the tiers |
+| The wall's vocabulary | the tiers themselves, and the arcade on the top tier |
+| The material | dwarf-cut black basalt in long dressed courses, the sand pale |
+| The colour pair and its metal | rust and black iron (the braziers, the gate's bars, the arcade's chains) |
+| The ring on the floor | the sand: a stone kerb round the pit, the sand raked in rings, dark where blood soaked it |
+| The air | smoke and embers off the braziers (the deep hall's ember mood) |
+| The boss's touch | the greatsword's point dragged through the sand, a furrow and dust behind it, a burst of sand where Ground Splitter drives it in |
+
+New words it needs, each on the shelf that owns it:
+
+- `tiers: { rows, rise, step, arcade? }` on a room's plot (era/stage.js and its dressing): concentric stepped rings from a
+  pit's edge out to the walls, round however square the room, the corners filled at the top tier's height, an arcade of
+  arches on the top; the tiers solid to walk into (colliders on each riser), with a passage cut through them from each
+  doorway down to the pit, so the walk in still reaches the fight.
+- `pit: { r, sand? }`: the fighting floor a circle of sand with a stone kerb, raked rings, stains.
+- the key as a brazier ring: `torches: { ring: n }` (or `braziers`), its flames on the rim, live.
+- `focus: 'gate'`: an arched gate, its portcullis raised, set into the tiers opposite the way in.
+- a figure's touch in sand: the dragged weapon's furrow and dust (scene/channels/controllable/flail-drag.js's kin: a
+  blade's point drawn along the floor, a sand burst where it strikes).
+
+The machine gate for it: the level's walk audits still reach the pit through the passage, the arena seals at the passage
+and the gate, nothing stands on the pit. The eyes gate: from the passage mouth (the first read: the gate opposite, the
+braziers round), over the shoulder in the pit, low against the tiers, and the duel in motion.
+
 ## What is built, and what is not yet
 
 Built (recipe words): a room's size; a great window and its shaft; an oculus and its shaft; the mood's air, fire and grade; a designed floor; a
