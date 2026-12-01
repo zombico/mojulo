@@ -1728,8 +1728,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // corner by corner (`heldM`), the corners the hand's part has past its own with nothing held (the same hero baked
           // bare: the held piece's are laid after the hand's), so the page shows them only through a cut. A part the bare
           // bake does not open the same, unmarked: the saber shown as it was
-          if (rawSpec.hero && rawSpec.hero.gear && Array.isArray(fig0?.parts) && (payload.entities || []).some((e) => e && e.body && e.body.figure === name && e.rule && e.rule.sheathe)) {
-            const { gear: _held, ...bare } = rawSpec.hero, figB = await heroFigure(name, { ...rawSpec, hero: bare }, heroOpts);
+          // (a STORED hero, `heroRef` (a game's adopted hero or co-star): its recipe read and its bare twin baked from it, inline)
+          const storedHero = !rawSpec.hero && typeof rawSpec.heroRef === 'string' ? await (async () => { const { SketchRepository } = await import('@/lib/db/repositories/sketches'); return SketchRepository.getByRef(rawSpec.heroRef)?.manifest ?? null; })() : null;
+          const heldHero = rawSpec.hero ?? storedHero?.hero ?? null;
+          if (heldHero && heldHero.gear && Array.isArray(fig0?.parts) && (payload.entities || []).some((e) => e && e.body && e.body.figure === name && e.rule && e.rule.sheathe)) {
+            const { gear: _held, ...bare } = heldHero, { heroRef: _ref, ...rest } = rawSpec;
+            const figB = await heroFigure(name, rawSpec.hero ? { ...rawSpec, hero: bare } : { ...rest, layered: { ...storedHero, hero: bare } }, heroOpts);
             fig0.parts = fig0.parts.map((p, i) => {
               const q = figB?.parts?.[i];
               if (!p || !q || typeof p.pos !== 'string' || typeof q.pos !== 'string' || p.pos === q.pos) return p;

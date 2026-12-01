@@ -227,8 +227,9 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     grade: 'vivid',
     ui: { theme: sideMap ? SIDE_MAP_LOOK : PLATFORMER_LOOK },
     front, flow,
-    // (the co-star's pick, asked before each level: who goes, the hero or the co-star; setup.js, the page's `pilot`)
-    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Who goes?', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name }] } }] } } : {}),
+    // (the CHARACTER SELECT: the co-star's pick, asked as a game starts and before each level after: who goes, the hero or
+    // the co-star; setup.js, the page's `pilot`)
+    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', hint: 'Who goes into the level', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name }] } }] } } : {}),
   };
   return { dimension, level, words, turn: PLATFORMER_TURN[dimension], says: `${POLES[pole].name} as ${D.after}: ${D.says}${C ? `, ${H.name} and ${C.name} its co-stars` : ''}`,
     ...(C ? { costar: { herobot: costarId, name: C.name, variant: C.variant } } : {}) };
