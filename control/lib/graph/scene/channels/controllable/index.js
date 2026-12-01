@@ -1070,6 +1070,8 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const rockOn = entities.some((e) => e && e.rule && e.rule.foe && e.rule.foe.rock);
   // (a SABER's body, gameworld/feel/saber.js: a moveset that strikes with a colour, its cuts drawn as slashes; none: nothing)
   const saberOn = entities.some((e) => e && e.rule && e.rule.moveset && e.rule.strike === 'melee' && e.rule.strikeFx && Number.isInteger(e.rule.strikeFx.color));
+  // (and the Star Saber's charged WAVE, saber-arts.js: its round a crescent of the blade's light)
+  const waveOn = saberOn && entities.some((e) => e && e.rule && e.rule.starSaber && e.rule.starSaber.charge && e.rule.starSaber.charge.wave);
   // (a steel blade playing the string, feel/saber.js `blade.steel`: its own sword, no strand of light over it)
   const steelOn = saberOn && entities.some((e) => e && e.rule && e.rule.strikeFx && e.rule.strikeFx.strand === false);
   // THE DASH'S DUST (round-look.js DASH_DUST, a rule's dash.dust): a body whose ground dash raises it
@@ -5452,7 +5454,39 @@ function __slashMat(L) {
       + '  float al = body * (0.2 + 0.8 * tail * tail) * uFade;\\n  gl_FragColor = vec4(c * al, al);\\n}' });
 }
 const __slashUp = new THREE.Vector3(0, 0, 1), __slashF = new THREE.Vector3(), __slashS = new THREE.Vector3(), __slashM = new THREE.Matrix4();
-// THE SABER'S BLADE (round-look.js SABER_STRAND): a STRAND of the charged shot in the hand, its ramp across it (a
+${waveOn ? `// THE WAVE (saber-arts.js, Astro Mastery's charged cut thrown ahead): a CRESCENT standing in the body's plane, its bow
+// leading, the blade's light across it (a white-hot leading edge), a fainter, larger echo behind; it swells a little and
+// fades out over its flight, a burst of its light where it leaves the blade
+function __waveMat(L) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { uCore: { value: new THREE.Color(L.ramp[0]) }, uHue: { value: new THREE.Color(L.ramp[1]) }, uDeep: { value: new THREE.Color(L.ramp[2]) }, uFade: { value: 1 } },
+    vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 uCore; uniform vec3 uHue; uniform vec3 uDeep; uniform float uFade;\\nvarying vec2 vUv;\\n'
+      + 'void main() {\\n  float r = vUv.y, ends = pow(sin(3.14159 * vUv.x), 0.5);\\n'
+      + '  float body = smoothstep(0.0, 0.5, r) * (1.0 - smoothstep(0.95, 1.0, r)), core = smoothstep(0.7, 0.92, r);\\n'
+      + '  vec3 c = mix(mix(uDeep, uHue, smoothstep(0.0, 0.7, r)), uCore, core);\\n  float al = body * ends * uFade;\\n  gl_FragColor = vec4(c * al, al);\\n}' });
+}
+const __waveAt = {};   // (each wave's last place: a burst where one was is its cut's flash, small, not a round's blast)
+function __waveBurst(b) {
+  for (const id in __waveAt) { const w = __waveAt[id]; if (__world.time - w.t > 0.25) { delete __waveAt[id]; continue; }
+    if (Math.hypot(b.pos[0] - w.at[0], b.pos[1] - w.at[1], b.pos[2] - w.at[2]) > 1.2) continue;
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), __fxMat(b.fxColor != null ? b.fxColor : 0xffffff)); fl.position.set(b.pos[0], b.pos[1], b.pos[2]); fl.raycast = function () {}; scene.add(fl);
+    __fx.push({ obj: fl, born: __world.time, ttl: 0.12, kind: 'burst', base: 0.35, dim: 0.7 }); return true; }
+  return false;
+}
+function __waveMake(p) {
+  const L = __slashRamp(p.fxColor, 'impact', __SLASH_B), R = (p.fxScale || 0.6) * 1.9, g = new THREE.Group(), mats = [];
+  [[1, 1, 0], [1.25, 0.45, -0.35]].forEach(([k, a, back]) => { const m = __waveMat(L); m.uniforms.uFade.value = a; mats.push([m, a]);
+    const ms = new THREE.Mesh(__slashGeo([-70, 70], R * k, R * k * 0.55), m); ms.position.x = -R * k + back * R; ms.raycast = function () {}; ms.renderOrder = 6; g.add(ms); });
+  g.renderOrder = 6; scene.add(g);
+  const h = Math.atan2(p.vel[1], p.vel[0]); __slashF.set(Math.cos(h), Math.sin(h), 0); __slashS.crossVectors(__slashF, __slashUp);
+  __slashM.makeBasis(__slashF, __slashUp, __slashS); g.quaternion.setFromRotationMatrix(__slashM);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), __fxMat(p.fxColor)); fl.position.set(p.pos[0], p.pos[1], p.pos[2]); fl.raycast = function () {}; scene.add(fl);
+  __fx.push({ obj: fl, born: __world.time, ttl: 0.14, kind: 'burst', base: R * 0.7, dim: 0.9 });
+  return { g, wave: (q) => { __waveAt[q.id] = { at: q.pos.slice(), t: __world.time }; const u = Math.min(1, (q.age || 0) / Math.max(1e-3, q.fuse || 0.3)); g.scale.setScalar(1 + 0.35 * u); for (const [m, a] of mats) m.uniforms.uFade.value = a * (1 - u * u); } };
+}
+` : ''}// THE SABER'S BLADE (round-look.js SABER_STRAND): a STRAND of the charged shot in the hand, its ramp across it (a
 // white-hot core, the hue, the hue deep at its edge) and streaks running up it, the charge's BLOOM round it, over the body;
 // from the hilt's top to past the blade's tip (the hand's farthest point, as the swing trail finds it), lit a little at rest
 // and flaring through a cut
@@ -5714,7 +5748,8 @@ ${spaceBlastScript()}` : scrollFx ? spaceBlastScript() : ''}function __updatePro
       }
       continue;
     }
-${busterOn || foeRoundsOn ? `    // (a buster's round, buster.js, drawn in its level's LOOK, gameworld/feel/round-look.js: the shot's look; a foe's in its)
+${waveOn ? `    if (!rec && p.slashWave) rec = __projMeshes[p.id] = __waveMake(p);
+` : ''}${busterOn || foeRoundsOn ? `    // (a buster's round, buster.js, drawn in its level's LOOK, gameworld/feel/round-look.js: the shot's look; a foe's in its)
     if (!rec && (p.pellet${foeRoundsOn ? ' || __RLF[p.fxColor]' : ''})) rec = __projMeshes[p.id] = __rlRound(p);
 ` : ''}    if (!rec) {
       const col = p.fxColor != null ? p.fxColor : 0xffcc66, sz = p.fxScale != null ? p.fxScale : 3;
@@ -5731,7 +5766,8 @@ ${busterOn || foeRoundsOn ? `    // (a buster's round, buster.js, drawn in its l
       mf.position.set(p.pos[0], p.pos[1], p.pos[2]); mf.raycast = function () {}; scene.add(mf);
       __fx.push({ obj: mf, born: __world.time, ttl: 0.1, kind: 'burst', base: sz * 0.4, dim: 0.9 });
     }
-    rec.g.position.set(p.pos[0], p.pos[1], p.pos[2]);${busterOn || foeRoundsOn ? `
+    rec.g.position.set(p.pos[0], p.pos[1], p.pos[2]);${waveOn ? `
+    if (rec.wave) { rec.wave(p); continue; }` : ''}${busterOn || foeRoundsOn ? `
     if (rec.tick) { rec.tick(p); continue; }` : ''}
     // point the nose along the round's velocity (cone apex is +Y → rotate +Y onto the travel direction)
     if (p.vel) { const vl = Math.hypot(p.vel[0], p.vel[1], p.vel[2]); if (vl > 1e-4) rec.g.quaternion.setFromUnitVectors(__projUpY, __projDir.set(p.vel[0] / vl, p.vel[1] / vl, p.vel[2] / vl)); }
@@ -5749,7 +5785,8 @@ ${busterOn || foeRoundsOn ? `    // (a buster's round, buster.js, drawn in its l
     if (b.seq <= __burstSeen) continue;
     __burstSeen = b.seq;${flow ? `
     if (window.__mojFlowBursts) continue;   // (on the flow, rupa-vayo: the moment channel sets it off as the flow's blast)` : ''}
-    if (b.effect === 'stun') { __lookStun(b); continue; }
+${waveOn ? `    if (__waveBurst(b)) continue;
+` : ''}    if (b.effect === 'stun') { __lookStun(b); continue; }
     if (b.effect === 'chaff') { __lookChaff(b); continue; }
     if (b.look) { __lookBlast(b); continue; }
 ${scrollFx ? `    // (a scroll stage: a craft, a gun, a system blown up in the space blast as big as it is or a twenty-fifth of the view,

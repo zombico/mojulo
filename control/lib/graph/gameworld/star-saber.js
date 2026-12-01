@@ -14,7 +14,8 @@
  *              then a recovery, the saber cutting through every foe it passes, once each
  *   moondragon MOONDRAGON: down-forward + special (pad east, K) on the ground a rising cut, an anti-air, invincible as it
  *              rises (beat dS)
- *   mastery    ASTRO MASTERY: the attack held charges the saber; let go full, a heavier, wider cut (beat L+)
+ *   mastery    ASTRO MASTERY: the attack held charges the saber; let go full, a heavier, wider cut (beat L+) that throws a
+ *              crescent WAVE of the blade's light ahead, a short-range charge shot through every foe it meets
  *
  *   STAR_SABER          { <id>: { name, read, moves?, combos?, … } } the abilities
  *   STAR_SABER_ORDER    the order a boss with none of its own gives them
@@ -42,7 +43,7 @@ export const STAR_SABER = Object.freeze({
   moondragon: Object.freeze({ name: 'Moondragon', read: 'down-forward + special, a rising anti-air cut, invincible as it rises',
     moves: { 'saber-rise': { swing: 'up', role: 'opener', frames: 30, contact: [0.08, 0.6], arc: 150, damage: 2.5, impact: 2, air: true } },
     combos: [{ id: 'moondragon', name: 'Moondragon', air: true, beats: ['dS'], moves: ['saber-rise'] }] }),
-  mastery: Object.freeze({ name: 'Astro Mastery', read: 'the attack held charges the saber; let go, a heavier, wider cut',
+  mastery: Object.freeze({ name: 'Astro Mastery', read: 'the attack held charges the saber; let go, a heavier, wider cut and a crescent wave thrown ahead, a short-range charge shot',
     moves: { 'saber-charged': { swing: 'back', role: 'finisher', frames: 30, contact: [0.3, 0.66], arc: 220, reach: 2.9, damage: 3.5, impact: 3, plant: 0.6 },
       'saber-charged-air': { swing: 'neutral', role: 'opener', frames: 22, contact: [0.2, 0.7], arc: 200, reach: 2.7, damage: 3, impact: 2, air: true } },
     combos: [{ id: 'astro-mastery', name: 'Astro Mastery', beats: ['L+'], moves: ['saber-charged'] },
@@ -62,7 +63,10 @@ const POSES = Object.freeze({ moondragon: ['saber-rise', 'saber_rise'], crescent
  *  shows), the dash's speed (m/s), span (m ahead its line reaches the ground), angle (its least and most, degrees below
  *  level), wind-up (s held coiled in the air), recovery (s), reach round her (m), its cut (× her blow) and its pose (a take), the rise's speed up and its invincible seconds, the spin's turns, the
  *  moonsault's jump (× the jump) and its flip's seconds, the deflect's speed (× the round's) */
-export const STAR_SABER_PLAY = Object.freeze({ charge: Object.freeze({ at: 0.9, show: 0.2 }), dive: Object.freeze({ speed: 30, span: 5, slice: 0.12, angle: Object.freeze([8, 45]), wind: 0.12, recover: 0.22, reach: 0.9, damage: 2.5, pose: 'saber_dive' }), rise: Object.freeze({ speed: 10, guard: 0.28 }),
+export const STAR_SABER_PLAY = Object.freeze({ charge: Object.freeze({ at: 0.9, show: 0.2,
+    // (its WAVE: the full cut throws a crescent of the blade's light ahead, a short-range charge shot: `speed` m/s, `range`
+    // m, `size` its reach round its line (m), `damage` × her blow, `impact`; it passes through the foes it cuts, a wall ends it)
+    wave: Object.freeze({ speed: 18, range: 6, size: 0.6, damage: 2.5, impact: 2, moves: Object.freeze(['saber-charged', 'saber-charged-air']) }) }), dive: Object.freeze({ speed: 30, span: 5, slice: 0.12, angle: Object.freeze([8, 45]), wind: 0.12, recover: 0.22, reach: 0.9, damage: 2.5, pose: 'saber_dive' }), rise: Object.freeze({ speed: 10, guard: 0.28 }),
   spin: Object.freeze({ turns: 2 }), moonsault: Object.freeze({ jump: 0.85, flip: 0.45 }), deflect: Object.freeze({ speed: 1.3 }) });
 
 /** The rule with the Star Saber's abilities held (a list of STAR_SABER ids). */

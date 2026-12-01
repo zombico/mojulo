@@ -5,7 +5,9 @@
  * moves that move her:
  *
  *   charge     ASTRO MASTERY: the attack held `charge.at` seconds and let go hands in L+ (the charged cut);
- *              `e.saberCharge` 0 … 1 while it is held past `charge.show` (the page's glow)
+ *              `e.saberCharge` 0 … 1 while it is held past `charge.show` (the page's glow); the charged cut's contact
+ *              throws its WAVE (`charge.wave`): a crescent round of the blade's light ahead (`slashWave`), through every foe
+ *              it meets once (`pierced`), `range` m
  *   rise       MOONDRAGON: special pressed on the ground with down and forward held: she leaves the ground at `rise.speed`,
  *              invincible `rise.guard` seconds, and dS hands in the rising cut
  *   spin       CRESCENT CUTTER: the jump taken in the air hands in J (the spinning cut) and turns her end over end
@@ -26,7 +28,7 @@
  * "Down" is the stick held down (input.forward < −½ where the world is a side map's lane, its W / S); "forward" the stick
  * toward her facing. Wraps stepWorld (as buster.js does); import-free (the page runs this source, compose.js); emitted only
  * into a page whose world has a body with a Star Saber, so every other page keeps every byte. Field ownership:
- * e.saberCharge, e.saberOut, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssDash, e.ssRecover, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
+ * e.saberCharge, e.saberOut, e.ssWaved, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssDash, e.ssRecover, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
  */
 export function buildSaberArts(E) {
   const step = E.stepWorld, fwdXY = E.fwdXY, resolveBlocking = E.resolveBlocking;
@@ -140,6 +142,20 @@ export function buildSaberArts(E) {
     // THE POSES (rule.starSaber.poses: a move → its own clip, Moondragon's uppercut, Crescent Cutter's tuck) played through
     // the move in place of its swing, on the move's own time
     if (A.poses && e.swingT != null && A.poses[e.mvMove]) { e.locomotion = A.poses[e.mvMove]; e.gaitPhase = Math.min(0.999, Math.max(0, e.swingT)); e.moving = true; }
+    // ASTRO MASTERY's WAVE: the charged cut's contact thrown ahead as a crescent of its light, once a cut
+    if (A.charge && A.charge.wave) {
+      const W = A.charge.wave;
+      if (e.swingT == null || !W.moves.includes(e.mvMove)) e.ssWaved = false;
+      else if (!e.ssWaved && e.swingT >= ((e.strikeParams && e.strikeParams.from) ?? 0.3)) {
+        e.ssWaved = true;
+        const H = R.collideHeight || 1.7, q = e.transform.pos, from = [q[0], q[1], q[2] + H * 0.5];   // (from her body, never past a wall she stands against: its first step meets it)
+        if (!state.projectiles) state.projectiles = []; if (!state.bursts) state.bursts = []; state.projSeq = state.projSeq || 0; state.burstSeq = state.burstSeq || 0;
+        const col = R.strikeFx && Number.isInteger(R.strikeFx.color) ? R.strikeFx.color : 0xffffff;
+        state.projectiles.push({ id: 'proj-' + (state.projSeq++), owner: e.id, pos: from, vel: [f[0] * W.speed, f[1] * W.speed, 0], gravity: 0, splashRadius: 0, projRadius: W.size, prox: 0,
+          damage: (R.strikeDamage || 18) * W.damage, impact: W.impact, born: state.time, age: 0, armTime: 0, fuse: W.range / W.speed, noGround: true,
+          fxColor: col, fxScale: W.size, smokeTrail: false, pierced: {}, slashWave: true });
+      }
+    }
     // STARDUST CRUSADE: the blade's window turns back a foe's round it meets
     if (A.deflect && e.swingT != null && e.strikeParams && state.projectiles) {
       const P = e.strikeParams, live = e.swingT >= (P.from ?? 0.3) - 0.05 && e.swingT <= (P.to ?? 0.62) + 0.05, reach = (P.reach || R.strikeReach || 2) * 0.9, H = R.collideHeight || 1.7;

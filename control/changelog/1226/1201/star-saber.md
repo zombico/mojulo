@@ -31,3 +31,9 @@
   rose rim; still stars), her stockings rose. A figure's `galaxy` tint reaches the page as its galaxy shader's colours
   (the default night's untouched); the gear chest over a heroine's bodice is a bodice of its own (`armor/toy.js`
   `GEAR.bodice`), fuller, so the bodice under it stays under it.
+- ASTRO MASTERY's full cut is a short-range CHARGE SHOT: its contact throws a crescent WAVE of the blade's light ahead
+  (`STAR_SABER_PLAY.charge.wave`: 18 m/s, 6 m, 2.5 × her blow), through every foe it meets once, a wall ending it; drawn
+  as a standing crescent with a fainter echo behind, swelling and fading over its flight, a small flash of its light where
+  it cuts (a page whose hero has no Star Saber keeps every byte).
+- Her full power's whole suit goes red: the arms and the bodice crimson, the armour a deep wine, the rims a rose white
+  (no lavender or indigo left), the stockings rose.

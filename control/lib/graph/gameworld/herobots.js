@@ -109,7 +109,8 @@ export const GALAXY_TINTS = Object.freeze({
  *  its suit turns, the galaxy's tint. Astro Girl's: her boots, chest and helm in a RED galaxy, her stockings rose. Galaxy
  *  Boy's is his full Galaxy Gear (GALAXY_SUIT, the night galaxy) */
 export const FULL_POWER = Object.freeze({
-  'astro-girl': Object.freeze({ gear: Object.freeze(['boots', 'chest', 'head']), palette: Object.freeze({ Bottom: '#e8708f', Galaxy: '#22060e' }), galaxy: 'rose' }),
+  'astro-girl': Object.freeze({ gear: Object.freeze(['boots', 'chest', 'head']), palette: Object.freeze({ Armor: '#5a0f22', Chest: '#5a0f22', Shoes: '#5a0f22', Pec: '#7a1830', Plaque: '#f4c9d2', Cuff: '#ffe1e6',
+    Top: '#c8344f', Bottom: '#e8708f', ArmorHighlight: '#a8324e', ChestHighlight: '#a8324e', PecHighlight: '#b0405a', CuffHighlight: '#fff4f6', Galaxy: '#22060e' }), galaxy: 'rose' }),
   'galaxy-boy': Object.freeze({ gear: Object.freeze(['boots', 'buster', 'chest', 'head']), galaxy: 'night' }),
 });
 /** The galaxy tint a hero's figure carries (the figure's `galaxy`: world-scene.js hands it to the page), or null: its full

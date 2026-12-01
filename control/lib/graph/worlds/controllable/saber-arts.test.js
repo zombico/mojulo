@@ -19,6 +19,19 @@ describe('the Star Saber\'s arts', () => {
     const s2 = world(['mastery']); step(s2, {}, 40); step(s2, { fire: 1 }, 10);
     expect(seen(s2, {}, 30, (x) => x.mvMove)).not.toContain('saber-charged');
   });
+  it('Astro Mastery\'s wave: the full cut throws a crescent ahead, a short-range shot through the foes in its range, not past it, and a wall ends it', () => {
+    const foe = (id, y) => ({ id, team: 'foes', transform: { pos: [0, y, 0], heading: 0 }, rule: { type: 'platform', eye: 0, speed: 0 }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.4], hittable: true, radius: 0.4, hp: 500 } });
+    const W = P.charge.wave, run = (st) => { step(st, {}, 10); step(st, { fire: 1 }, Math.ceil(P.charge.at / DT) + 2); step(st, {}, 90); };
+    // (two foes past the cut's reach in its range, one past its range: the two cut once each, the far one not)
+    const st = world(['mastery'], [foe('a', 3.5), foe('b', 4.5), foe('far', W.range + 3)]); run(st);
+    expect(st.byId.a.hits).toBe(1); expect(st.byId.b.hits).toBe(1); expect(st.byId.far.hits || 0).toBe(0);
+    expect((st.projectiles || []).some((q) => q.slashWave)).toBe(false);
+    // (a wall between: it ends there, the foe behind it untouched)
+    const s2 = E.createWorld({ colliders: [{ min: [-2, 2.0, 0], max: [2, 2.1, 6] }], entities: [{ id: 'hero', pilotable: true, rule: { ...starSaberRule(base, ['mastery']), type: 'platform', eye: 0, collideRadius: 0.3, collideHeight: 1.67, move: 'lane', lane: [[0, -50], [0, 500]] }, transform: { pos: [0, 0, 0], heading: Math.PI / 2 }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.7], hp: 100 } }, foe('c', 3.5)], pilot: 'hero' });
+    run(s2); expect(s2.byId.c.hits || 0).toBe(0);
+    // (without Astro Mastery's full charge, no wave)
+    const s3 = world(['mastery'], [foe('d', 3.5)]); step(s3, {}, 10); step(s3, { fire: 1 }, 10); step(s3, {}, 90); expect(s3.byId.d.hits || 0).toBe(0);
+  });
   it('Moondragon: special with down and forward on the ground rises in its cut, invincible as it starts', () => {
     const st = world(['moondragon']), h = st.byId.hero; step(st, {}, 10);
     step(st, { special: 1, forward: -1, strafe: 1 });
