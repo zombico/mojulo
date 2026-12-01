@@ -399,7 +399,7 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   return out;
 }
 /** THE HALO'S MARKS (a game whose meter carries a halo, worlds/controllable/style.js): the piloted hero's corners marked
- * by what they are, so the page recolours them as the hero transforms: 1 its hair (white), 2 its skin (dark grey) */
+ * by what they are, so the page recolours them as the hero transforms: 1 its hair (white), 2 its skin (a dark statue, rim-lit) */
 const HALO_MARKS = Object.freeze({ Hair: 1, HairHighlight: 1, HairAlt: 1, Brow: 1, Lash: 1, Skin: 2, Lip: 2, Lid: 2, EarInner: 2, Nostrils: 2 });
 /** the realistic laws from which a hero is drawn as one skin on the page */
 const SKIN_PARTS_LAWS = 17;

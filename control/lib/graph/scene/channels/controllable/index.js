@@ -6252,8 +6252,10 @@ ${styleMeter ? `// the style meter (worlds/controllable/style.js): where it stan
 window.__mojStyle = { now: () => __CW.styleOf(__world) };
 ` : ''}${haloOn ? `// THE HALO (style.js): the transformation seen. A ring of light over the hero's head and its light on the hero while
 // it lasts, a burst of light as it begins; nothing while it does not
-// (the hair turned white and the skin dark grey as it fades in: a marked corner's colour drawn toward its class's, by one
-// shared amount; every material that draws a marked part)
+// (the hair turned white and the skin a dark polished statue as it fades in: a marked corner's colour drawn toward its
+// class's, by one shared amount; every material that draws a marked part. The skin is darkened, never flat: a pale rim
+// where it turns from the eye and a gloss where it turns up to the ring's light, added after the room's light, so the
+// face reads by its edges and its planes as dark stone does)
 function __haloMat(m, fig) {
   const U = __haloMat.U || (__haloMat.U = { value: 0 });   // (on the function: a body may be built before this line runs)
   for (const M of [].concat(m)) {
@@ -6261,35 +6263,71 @@ function __haloMat(m, fig) {
     M.onBeforeCompile = function (sh, r) {
       if (prev) prev.call(this, sh, r);
       sh.uniforms.uHalo = U; sh.uniforms.uHair = { value: new THREE.Color(fig && fig.haloHair ? fig.haloHair : '#000000') }; sh.uniforms.uHairOn = { value: fig && fig.haloHair ? 1 : 0 };
-      sh.vertexShader = 'attribute float aHc;\\nvarying float vHc;\\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\\n  vHc = aHc;');
-      sh.fragmentShader = 'uniform float uHalo;\\nuniform vec3 uHair;\\nuniform float uHairOn;\\nvarying float vHc;\\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\\n  if (vHc > 0.5) { float hl = vHc < 1.5 ? 1.0 : uHairOn * (1.0 - smoothstep(0.06, 0.16, distance(diffuseColor.rgb, uHair))); vec3 hT = mix(vec3(0.03, 0.03, 0.034) * (0.55 + 1.6 * dot(diffuseColor.rgb, vec3(0.333))), vec3(0.82, 0.82, 0.86), hl); diffuseColor.rgb = mix(diffuseColor.rgb, hT, uHalo); }');
+      sh.vertexShader = 'attribute float aHc;\\nvarying float vHc;\\nvarying vec3 vHlW;\\nvarying vec3 vHlN;\\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\\n  vHc = aHc;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\\n  vHlW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n#if defined( USE_ENVMAP ) || defined( USE_SKINNING )\\n  vHlN = mat3(modelMatrix) * objectNormal;\\n#else\\n  vHlN = mat3(modelMatrix) * normal;\\n#endif');
+      sh.fragmentShader = 'uniform float uHalo;\\nuniform vec3 uHair;\\nuniform float uHairOn;\\nvarying float vHc;\\nvarying vec3 vHlW;\\nvarying vec3 vHlN;\\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\\n  float hSk = 0.0;\\n  if (vHc > 0.5) { float hl = vHc < 1.5 ? 1.0 : uHairOn * (1.0 - smoothstep(0.025, 0.07, distance(diffuseColor.rgb, uHair))); hSk = vHc < 1.5 ? 0.0 : 1.0 - hl; vec3 hT = mix(vec3(0.034, 0.036, 0.042) * (0.6 + 1.4 * dot(diffuseColor.rgb, vec3(0.333))), vec3(0.82, 0.82, 0.86), hl); diffuseColor.rgb = mix(diffuseColor.rgb, hT, uHalo); }')
+        .replace('#include <opaque_fragment>', 'if (hSk > 0.0 && uHalo > 0.0) { vec3 hN = vHlN; if (dot(hN, hN) < 1e-4) hN = cross(dFdx(vHlW), dFdy(vHlW)); hN = normalize(hN); if (!gl_FrontFacing) hN = -hN;\\n'
+          + '  vec3 hV = normalize(cameraPosition - vHlW); float hF = pow(1.0 - clamp(dot(hN, hV), 0.0, 1.0), 3.0); float hG = pow(clamp(dot(reflect(-hV, hN), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 16.0);\\n'
+          + '  outgoingLight += (vec3(0.74, 0.8, 0.95) * hF * 0.95 + vec3(1.0, 0.85, 0.55) * hG * 0.32) * hSk * uHalo; }\\n#include <opaque_fragment>');
     };
     M.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|halo'; };
     M.needsUpdate = true;
   }
 }
-// THE WINGS: a pair of black angel's wings on the hero's back, behind the coat, each its feathers in rows along its arm
-// (the long ones at the tip), unfolded with the transformation and beating slowly while it lasts; on the torso's bone,
-// in the rest frame its bone moves (the hero's back is −y)
+// THE WINGS: a pair of black angel's wings on the hero's back, behind the coat, unfolded with the transformation and
+// beating slowly while it lasts; on the torso's bone, in the rest frame its bone moves (the hero's back is −y). Feathered
+// as a raptor's (fauna/makers/wing.js \`featherWing\`, the griffon's and the eagle's numbers, held near-black): an arm of
+// three bones rising from the shoulder blade; ten primaries fanned off the hand, the outer ones emarginated into the
+// slotted fingers a vulture soars on; a long straight trailing edge of secondaries along the forearm and tertials at
+// the root; greater and lesser coverts shingled over them, each row above the last. Every feather a bowed vane with its
+// shaft raised, so it catches the light along its length; its tone one of three near-blacks by a seeded hash (rows never
+// read as stripes), the coverts a cold sheen at their tips, the underside a matte black; and a pale rim where a feather
+// turns from the eye, as the statue skin's
 function __haloWing(side) {
-  const P = [], tri = (a, b, c) => P.push(...a, ...b, ...c);
-  const nrm = [0, -1, 0], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], un = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-  const feather = (at, dir, len, w) => {
-    const d = un(dir), sd = un(cr(d, nrm)), q = (f, ww) => [at[0] + d[0] * len * f + sd[0] * ww, at[1] + d[1] * len * f + sd[1] * ww, at[2] + d[2] * len * f + sd[2] * ww];
-    const a = q(0, -w / 2), b = q(0, w / 2), c = q(0.72, w * 0.42), e = q(0.72, -w * 0.42), t = q(1, 0);
-    tri(a, b, c); tri(a, c, e); tri(e, c, t);
+  const P = [], C = [], Q = [], hx = (i, s) => { let h = 2166136261 ^ (i * 374761393 + s * 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const nl = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  // the wing's plane: X out (and swept a little back), Y up, N its upper face (the back, −y)
+  const X = nl([side, -0.22, 0]), Y = nl([0, -0.08, 1]), N0 = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]], N = N0[1] > 0 ? [-N0[0], -N0[1], -N0[2]] : N0;
+  const at3 = (x, y, z) => [side * 0.06 + X[0] * x + Y[0] * y + N[0] * z, X[1] * x + Y[1] * y + N[1] * z, X[2] * x + Y[2] * y + N[2] * z];
+  // the arm (humerus, forearm, hand): rising steeply from the shoulder blade, opening out to the wrist, the hand raised
+  const arm = [[0.26, 62], [0.34, 36], [0.3, 22]], J = [[0, 0]];
+  arm.forEach(([len, deg]) => { const a = deg * Math.PI / 180, q = J[J.length - 1]; J.push([q[0] + Math.cos(a) * len, q[1] + Math.sin(a) * len]); });
+  const on = (b, t) => [J[b][0] + (J[b + 1][0] - J[b][0]) * t, J[b][1] + (J[b + 1][1] - J[b][1]) * t], ang = (b) => Math.atan2(J[b + 1][1] - J[b][1], J[b + 1][0] - J[b][0]);
+  const TONE = { flight: [[0.05, 0.05, 0.062], [0.068, 0.066, 0.08], [0.04, 0.04, 0.05]], covert: [[0.06, 0.06, 0.075], [0.08, 0.08, 0.098], [0.05, 0.05, 0.062]] }, TIP = [0.16, 0.18, 0.24];
+  const put = (p, c) => { P.push(p[0], p[1], p[2]); C.push(c[0], c[1], c[2]); };
+  const tri = (a, b, c, ca, cb, cc) => { put(a, ca); put(b, cb); put(c, cc); };
+  let n = 0;
+  // one vane: from its anchor on bone b at t, turned \`deg\` from the bone toward the trailing edge; its width narrowing
+  // past \`slot\` (emargination) and to its tip; bowed off the plane, its shaft raised; the upper face's tone, the tip band
+  const vane = (b, t, deg, len, w, layer, kind, slot, tipFrom) => {
+    const i = n++, A = on(b, t), a = ang(b) - deg * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], q = [-d[1], d[0]];
+    const T = TONE[kind === 'flight' ? 'flight' : 'covert'], k = Math.floor(hx(i, 1) * 3), tone = T[k], st = [0, 0.15, 0.35, 0.55, 0.72, 0.86, 0.95];
+    const wid = (s) => w * (s < 0.12 ? 0.45 + 4.6 * s : 1) * (slot && s > 0.45 ? 1 - slot * (s - 0.45) / 0.55 : 1) * (s > 0.85 ? 1 - 1.8 * (s - 0.85) : 1);
+    const ring = st.map((s) => { const c = [A[0] + d[0] * len * s, A[1] + d[1] * len * s], h = wid(s) / 2, z = layer + 0.022 * len * Math.sin(Math.PI * s) + 0.004 * (hx(i, 2) - 0.5);
+      return [at3(c[0] - q[0] * h, c[1] - q[1] * h, z - 0.004), at3(c[0], c[1], z + 0.05 * h + 0.002), at3(c[0] + q[0] * h, c[1] + q[1] * h, z - 0.004)]; });
+    const col = (s) => (tipFrom && s >= tipFrom ? TIP : tone), tip = at3(A[0] + d[0] * len, A[1] + d[1] * len, layer);
+    for (let j = 0; j + 1 < st.length; j++) { const r = ring[j], u = ring[j + 1], c0 = col(st[j]), c1 = col(st[j + 1]);
+      for (let e = 0; e < 2; e++) { tri(r[e], r[e + 1], u[e + 1], c0, c0, c1); tri(r[e], u[e + 1], u[e], c0, c1, c1); } }
+    const r = ring[st.length - 1], ct = col(1); tri(r[0], r[1], tip, ct, ct, ct); tri(r[1], r[2], tip, ct, ct, ct);
+    // its underside a step below, matte (its own mesh: the ring's lamp over the head never lights it gold)
+    for (let j = 0; j + 1 < st.length; j++) { const r0 = ring[j], u0 = ring[j + 1], lo = (p) => [p[0] - N[0] * 0.003, p[1] - N[1] * 0.003, p[2] - N[2] * 0.003]; Q.push(...lo(r0[0]), ...lo(u0[2]), ...lo(r0[2]), ...lo(r0[0]), ...lo(u0[0]), ...lo(u0[2])); }
   };
-  // the arm: up and out from the root to the wrist, a little back
-  const wrist = [side * 0.5, -0.16, 0.42];
-  for (let i = 0; i < 9; i++) { const u = i / 8, at = [wrist[0] * u, wrist[1] * u, wrist[2] * u];
-    feather(at, [side * (0.25 + 0.75 * u), -0.12, -(1 - 0.55 * u)], 0.34 + 0.62 * u, 0.1);          // the flight feathers, longest at the tip
-    feather([at[0], at[1] - 0.012, at[2] + 0.02], [side * (0.2 + 0.5 * u), -0.1, -0.9], 0.2 + 0.18 * u, 0.09);   // the coverts over them
-  }
-  for (let i = 0; i < 4; i++) feather([wrist[0], wrist[1], wrist[2]], [side * (1 - 0.18 * i), -0.08, 0.3 - 0.35 * i], 0.42 - 0.04 * i, 0.08);   // the tip's fan
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x0b0b0f, roughness: 0.42, metalness: 0.12, side: THREE.DoubleSide }));
-  m.raycast = function () {}; m.castShadow = true; m.frustumCulled = false;
-  const pivot = new THREE.Group(); pivot.add(m); return pivot;
+  const flight = [];
+  for (let k = 0; k < 3; k++) flight.push([0, 0.5 + 0.2 * k, 100, 0.32 + 0.04 * k, 0.11, 0.014 - 0.002 * k, 0]);   // the tertials
+  for (let k = 0; k < 14; k++) { const u = k / 13; flight.push([1, 0.03 + 0.97 * u, 97 - 3 * u, 0.5 + 0.04 * Math.sin(Math.PI * u), 0.1, 0.005 * (1 - u), 0]); }   // the secondaries: one long straight trailing edge
+  for (let k = 0; k < 10; k++) { const t = k / 9; flight.push([2, 0.1 + 0.9 * t, 95 + (8 - 95) * Math.pow(t, 0.9), 0.56 + 0.22 * Math.sin(Math.PI * Math.min(1, t * 1.15)), 0.1 * (1 - 0.18 * t), 0.007 + 0.005 * t, t > 0.4 ? 0.6 : 0]); }   // the primaries, the outer six slotted fingers
+  for (const f of flight) vane(f[0], f[1], f[2], f[3], f[4], f[5], 'flight', f[6], 0);
+  for (const f of flight) vane(f[0], f[1], f[2], f[3] * 0.42, f[4] * 1.05, f[5] + 0.024, 'covert', 0, 0.7);    // the greater coverts
+  for (const f of flight) vane(f[0], f[1], f[2], f[3] * 0.22, f[4] * 1.05, f[5] + 0.036, 'covert', 0, 0.82);   // the lesser coverts
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.1, side: THREE.DoubleSide });
+  mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.74, 0.8, 0.95) * 0.55 * pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 3.0);\\n#include <opaque_fragment>'); };
+  mat.customProgramCacheKey = () => 'halowing';
+  const ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Q), 3)); ug.computeVertexNormals();
+  const um = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
+  const pivot = new THREE.Group();
+  for (const m of [new THREE.Mesh(geo, mat), new THREE.Mesh(ug, um)]) { m.raycast = function () {}; m.castShadow = true; m.frustumCulled = false; pivot.add(m); }
+  return pivot;
 }
 const __wings = new THREE.Group(), __wingR = __haloWing(1), __wingL = __haloWing(-1);
 __wings.add(__wingR, __wingL); __wings.visible = false;
@@ -6313,7 +6351,7 @@ __wings.add(__wingR, __wingL); __wings.visible = false;
       // so it reads as a ring from a camera at the head's height)
       const G0 = __bodies[p.id], fh = G0 && G0.userData.rigFig && G0.userData.rigFig.fig.figH, P = p.transform.pos, top = (fh > 1 ? fh : Math.max(1.6, p.body && p.body.egg && p.body.egg.cz ? p.body.egg.cz * 2 : 1.85)) + 0.1;
       g.position.set(P[0], P[1], P[2] + top + 0.02 * Math.sin(now / 260)); g.rotation.set(0, 0, p.transform.heading || 0); g.rotateY(-0.45); g.rotateZ(now / 1800); g.scale.setScalar(0.4 + 0.6 * k);
-      lamp.position.set(P[0], P[1], P[2] + 1.4); burst.position.set(P[0], P[1], P[2] + 0.05);
+      lamp.position.set(P[0], P[1], P[2] + top);   // (the light from the ring itself: down on the head and shoulders, never under the wings) burst.position.set(P[0], P[1], P[2] + 0.05);
     }
     bt += dt; burst.visible = bt < 0.6; if (burst.visible) { burst.scale.setScalar(0.5 + bt * 9); burst.material.opacity = 0.9 * (1 - bt / 0.6); }
     if (__haloMat.U) __haloMat.U.value = k;

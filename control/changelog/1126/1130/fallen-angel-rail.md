@@ -125,3 +125,13 @@
 - A fight laid in a room smaller than its kind asks (`gameworld/tasks.js`): a wave its layout had no ground for comes in
   by the room's doorways, each foe just inside one and the next a step along the wall, instead of standing outside the
   walls. A fight in a room big enough is laid as it was.
+- The Halo transformation's skin is a dark polished statue, not a flat dark grey (`controllable/index.js` `__haloMat`):
+  darkened, with a pale rim where it turns from the eye and a gloss where it turns up to the ring's light, both added
+  after the room's light, so the face reads by its edges and planes in a dim room. A head's painted hair is told from
+  its skin by a closer match to the hair's colour, so lips near that colour stay skin.
+- The Halo's wings are feathered as a raptor's (`__haloWing`, on `fauna/makers/wing.js` `featherWing`'s numbers): an arm
+  of three bones rising from the shoulder blade, ten primaries fanned off the hand with the outer six slotted into a
+  vulture's fingers, a long straight trailing edge of secondaries, tertials at the root, and greater and lesser coverts
+  shingled over them. Each feather is a bowed vane with a raised shaft, one of three near-blacks by a seeded hash, the
+  coverts tipped with a cold sheen, a pale rim at their edges, and a matte black underside. The ring's lamp now sits in
+  the ring, lighting the head and shoulders from above rather than the wings from under.
