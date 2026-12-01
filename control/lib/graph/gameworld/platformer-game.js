@@ -221,7 +221,9 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     ...(sideMap ? { foes: structuredClone({ ...SIDE_MAP_FOES }) } : {}),
     // (its SOUND and its MUSIC: the sound sheet solved from what it is, the run and gun's own voices among them, and the
     // cue sheet's score, electronic: a robot side scroller's driving synths; sound-sheet.js, cue-sheet.js)
-    ...(sideMap ? { sound: {}, music: { direction: { style: 'club' } } } : {}),
+    // (its level scored DRIVE, the club's acid techno: a run and gun runs against the clock, never the lo-fi its place
+    // alone would ask for; its fights rave and its boss peak, as the sheet suggests)
+    ...(sideMap ? { sound: {}, music: { direction: { style: 'club' }, cues: { [`level:${level}`]: 'drive' } } } : {}),
     // (made for a screen on its side: a lane is read across its width, a chase camera needs it; game/screen.js)
     screen: 'screen',
     style: { geocube: PLATFORMER_CUBE },

@@ -64,7 +64,7 @@ describe('a side map level', () => {
   it('it hears the game: the rail writes a sound and an electronic score, and the level carries them; a game with none, none', () => {
     const W = galaxy(), [stage] = gameStages(W);
     expect(W.sound).toEqual({});
-    expect(W.music).toEqual({ direction: { style: 'club' } });
+    expect(W.music).toEqual({ direction: { style: 'club' }, cues: { 'level:first': 'drive' } });
     const audio = { sfx: { sheet: { style: 'mouth' } } };
     expect(stageLevelOrder(W, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', audio }).args.manifest.audio).toEqual(audio);
     expect(stageLevelOrder(W, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl' }).args.manifest.audio).toBeUndefined();

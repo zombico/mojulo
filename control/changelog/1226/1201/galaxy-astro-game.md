@@ -23,3 +23,5 @@
 - Its foes carry no target rim: the cel bodies' own light alone.
 - The DASH'S DUST on the ground, never over the body: its puffs at the floor a little behind the body from the eye, so the
   body is drawn over them, hanging low (rising little, swelling less).
+- The Galaxy Boy rail's side-scroller level is scored DRIVE, the club's acid techno (127 BPM or so), where its place alone
+  asked for lo-fi (`music.cues['level:<id>']`); its fights still rave and its boss peak.
