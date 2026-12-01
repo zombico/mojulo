@@ -142,3 +142,9 @@
   folds a bird's) from a root pinned on the shoulder blade, hung down the back and off the coat like a statue's closed
   wings, their rim dimmed, so they keep out of the fighting camera's
   view. The ring and the wings are smaller.
+- Transformed, the hero glides: jump held while falling holds the fall to the halo's `glide` (1.5 m/s, the platform rule's
+  `glideFall`) from the first jump held, even for a hero whose own glide waits for its air jumps to be spent (its
+  `glideSpent`, given back as the transformation ends). The hero is marked `haloGlide` while it glides. On the page the
+  wings flap open with a hard downstroke for the big blows (a finisher, a launcher, a spin, an air slam: `mvRole` and the
+  move's own words), held while the move plays and a breath after, and spread for a glide. Their 1.3 s open runs on the
+  world's clock, and the light a feather takes is capped, so they stay black beside the ring's lamp.

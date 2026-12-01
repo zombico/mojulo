@@ -97,6 +97,23 @@ describe('the style meter', () => {
     expect(run()).toBeGreaterThan(0.3);   // (thrown away from the hero, along the line from it)
     expect(Math.abs(run(0))).toBeLessThan(0.05);
   });
+  it('transformed, jump held in the air glides: the fall held to the halo\'s glide, the hero marked for the wings; let go, it falls', () => {
+    const fall = (hold) => {
+      const A = room({ meter: { halo: { stocks: 1, per: 10, at: 1, heal: 0, drain: 0.01 } } });
+      A.lights(4); A.step({ transform: 1 }); A.step();
+      expect(styleOf(A.w).halo.on).toBe(true);
+      A.step({ jump: 1, jumpHeld: 1 });
+      let low = 0, glided = false, air = 0;
+      for (let f = 0; f < 240; f++) { A.step({ jumpHeld: hold ? 1 : 0 }); low = Math.min(low, A.p.vel[2]); glided = glided || !!A.p.haloGlide; if (!A.p.grounded) air++; }
+      return { low, glided, air };
+    };
+    const held = fall(true), let_go = fall(false);
+    expect(held.glided).toBe(true);
+    expect(held.low).toBeGreaterThanOrEqual(-1.5 - 1e-6);
+    expect(let_go.glided).toBe(false);
+    expect(let_go.low).toBeLessThan(-2);
+    expect(held.air).toBeGreaterThan(let_go.air * 1.5);   // (aloft longer: it glides down)
+  });
   it('the transformation: bought with the stocks it takes, the blows harder and the run faster while the meter drains, given back as it ends', () => {
     const A = room({ meter: { halo: { stocks: 2, per: 20, at: 2, drain: 1, might: 2, swift: 1.5, heal: 0 } } });
     // (short of its stocks: the press does nothing)

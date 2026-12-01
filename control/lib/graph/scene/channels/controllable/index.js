@@ -6333,12 +6333,16 @@ function __haloWing(side) {
   const nF = rows.length, P = new Float32Array(nF * 26 * 9), C = new Float32Array(P.length), Q = new Float32Array(nF * 6 * 18);
   gen(0, P, C, Q);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.1, side: THREE.DoubleSide });
-  const R = __haloWing.R || (__haloWing.R = { value: 0.55 });
-  mat.onBeforeCompile = (sh) => { sh.uniforms.uWingRim = R; sh.fragmentShader = 'uniform float uWingRim;\\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.74, 0.8, 0.95) * uWingRim * pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 3.0);\\n#include <opaque_fragment>'); };
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.05, side: THREE.DoubleSide });
+  const R = __haloWing.R || (__haloWing.R = { value: 0.3 });
+  mat.onBeforeCompile = (sh) => { sh.uniforms.uWingRim = R; sh.fragmentShader = 'uniform float uWingRim;\\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(0.16, 0.16, 0.19));\\noutgoingLight += vec3(0.74, 0.8, 0.95) * uWingRim * pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 4.0);\\n#include <opaque_fragment>'); };
   mat.customProgramCacheKey = () => 'halowing';
   const ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.BufferAttribute(Q, 3)); ug.computeVertexNormals();
   const um = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
+  um.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(0.08, 0.08, 0.095));\\n#include <opaque_fragment>'); };
+  um.customProgramCacheKey = () => 'halowingunder';
+  // (black whatever lamp is near: the light a feather takes held under a ceiling, the halo's own a hand's breadth away
+  // included; its rim on top)
   // the pivot at the root on the shoulder blade: a beat turns the wing about it, a fold re-poses it from it
   const pivot = new THREE.Group(); pivot.position.set(side * 0.06, 0, 0);
   for (const m of [new THREE.Mesh(geo, mat), new THREE.Mesh(ug, um)]) { m.raycast = function () {}; m.castShadow = true; m.frustumCulled = false; pivot.add(m); }
@@ -6377,12 +6381,21 @@ __wings.add(__wingR, __wingL); __wings.visible = false;
     if (bone && __wings.parent !== bone) { const T = rf.fig.bones[ti].tail; bone.add(__wings); __wings.position.set(T[0], T[1] - 0.13, T[2] - 0.13); }
     __wings.visible = k > 0.02 && !!bone;
     // (spread wide with the burst as it begins, then swept back and folded behind the hero while it fights, edge-on to a
-    // camera behind it: 1.3 s open, eased shut, folded at their joints from a root that never moves, hung down the back like a statue's closed wings, their rim dimmed;
-    // they beat only while open)
+    // camera behind it: 1.3 s open (on the world's clock, as the transformation began: style.js \`since\`), eased
+    // shut, folded at their joints from a root that never moves, hung down the back
+    // like a statue's closed wings, their rim dimmed. They FLAP OPEN for the big blows (a finisher, a launcher, a spin, an
+    // air slam: combat-melee.js's \`mvRole\` and the move's own words), a hard downstroke as they snap out, held while the
+    // move plays and a breath after; and SPREAD for a glide (style.js \`haloGlide\`, jump held in the air), beating slow.
+    // They beat only while open)
     if (__wings.visible) {
-      const shut = on && bt > 1.3 ? 1 : 0; fold += (shut - fold) * Math.min(1, dt * 5);
-      const f = 0.12 * Math.sin(now / 420) * k * (1 - fold);
-      __wings.scale.setScalar((0.05 + 0.95 * k) * 0.82); __haloWing.R.value = 0.55 * (1 - 0.75 * fold);
+      const W0 = p.rule && Array.isArray(p.rule.weapons) && p.rule.weapons[p.weaponIdx || 0], Ms = (W0 && W0.moveset) || (p.rule && p.rule.moveset), mv = Ms && Ms.moves && p.mvMove ? Ms.moves[p.mvMove] : null;
+      const big = p.swingT != null && (p.mvRole === 'finisher' || p.mvRole === 'launcher' || !!(mv && (mv.spin || mv.slam)));
+      if (big && !__wings.userData.big) __wings.userData.flapT = 0;
+      __wings.userData.big = big; if (big || p.haloGlide) __wings.userData.openT = 0.35; else __wings.userData.openT = Math.max(0, (__wings.userData.openT || 0) - dt);
+      const ft = (__wings.userData.flapT = (__wings.userData.flapT ?? 9) + dt), held = on && H.since != null ? (__world.time || 0) - H.since : 0, want = !(on && held > 1.3) || __wings.userData.openT > 0;
+      fold += ((want ? 0 : 1) - fold) * Math.min(1, dt * (want ? 14 : 5));
+      const f = (0.12 * Math.sin(now / (p.haloGlide ? 700 : 420)) + (ft < 0.45 ? 0.55 * Math.sin(Math.PI * ft / 0.45) : 0)) * k * (1 - fold);
+      __wings.scale.setScalar((0.05 + 0.95 * k) * 0.82); __haloWing.R.value = 0.3 * (1 - 0.6 * fold);
       __wingR.userData.fold(fold); __wingL.userData.fold(fold); __wingR.rotation.y = -f; __wingL.rotation.y = f;
     } else fold = 0;
   })();

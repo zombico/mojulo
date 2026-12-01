@@ -22,7 +22,9 @@
  *               might: 1.5 (× the blows' damage), swift: 1.2 (× the run), heal: 4 (a body's own hp a second), burst: 2400
  *               (joules: the transformation throws back every foe within `reach`, 3.5 m, falling off to nothing at its
  *               edge, along the line from the hero; knock.js moves them where the page carries it, else they only
- *               stagger; 0 none) }.
+ *               stagger; 0 none), glide: 1.5 (m/s: transformed, jump held while falling holds the fall to it, the
+ *               platform rule's `glideFall`, from the first jump held whatever its `glideSpent`; the hero marked
+ *               `haloGlide` while it glides, for the page's wings; 0 none) }.
  *               It fills by fighting and does not fall; the transform press (`input.transform`, B / L3) with `at` stocks
  *               full transforms the hero until it runs dry or is pressed again; transformed, it fills no further.
  *               Absent: no meter, and the press is a form's (forms.js) or nothing.
@@ -62,13 +64,15 @@ export function buildStyle(E) {
   function haloOf(h) {
     const stocks = Math.max(1, Math.min(20, Math.round(num(h.stocks, 3))));
     return { stocks, per: Math.max(1, num(h.per, 100)), hit: Math.max(0, num(h.hit, 6)), hurt: Math.max(0, num(h.hurt, 10)), at: Math.max(0.25, Math.min(stocks, num(h.at, Math.min(3, stocks)))),
-      drain: Math.max(0.01, num(h.drain, 0.4)), might: Math.max(1, num(h.might, 1.5)), swift: Math.max(1, num(h.swift, 1.2)), heal: Math.max(0, num(h.heal, 4)), burst: Math.max(0, num(h.burst, 2400)), reach: Math.max(0.5, num(h.reach, 3.5)), bursts: 0, points: 0, on: false, held: false, since: 0, count: 0, was: null, mend: 0, mended: 0, readies: 0, wasReady: false };
+      drain: Math.max(0.01, num(h.drain, 0.4)), might: Math.max(1, num(h.might, 1.5)), swift: Math.max(1, num(h.swift, 1.2)), heal: Math.max(0, num(h.heal, 4)), burst: Math.max(0, num(h.burst, 2400)), glide: Math.max(0, num(h.glide, 1.5)), reach: Math.max(0.5, num(h.reach, 3.5)), bursts: 0, points: 0, on: false, held: false, since: 0, count: 0, was: null, mend: 0, mended: 0, readies: 0, wasReady: false };
   }
   // THE TRANSFORMATION: the hero's blows and run raised while it lasts, what they were kept to be given back
   function begin(state, H, p) {
     const r = p.rule || (p.rule = {});
-    H.was = { strikeDamage: r.strikeDamage, speed: r.speed };
+    H.was = { strikeDamage: r.strikeDamage, speed: r.speed, glideFall: r.glideFall, glideSpent: r.glideSpent };
     if (r.strikeDamage != null) r.strikeDamage *= H.might;
+    // (the wings carry it from the first jump held: a glide the hero had only once its air jumps were spent opens sooner)
+    if (H.glide > 0) { r.glideFall = r.glideFall > 0 ? Math.min(r.glideFall, H.glide) : H.glide; delete r.glideSpent; }
     r.speed = (r.speed != null ? r.speed : 6) * H.swift;
     H.on = true; H.since = state.time; H.count++; p.halo = true;
     if (H.burst > 0) burst(state, H, p);
@@ -91,7 +95,9 @@ export function buildStyle(E) {
     const r = p.rule || {}, W = H.was || {};
     if (W.strikeDamage === undefined) delete r.strikeDamage; else r.strikeDamage = W.strikeDamage;
     if (W.speed === undefined) delete r.speed; else r.speed = W.speed;
-    H.on = false; H.was = null; p.halo = false;
+    if (W.glideFall === undefined) delete r.glideFall; else r.glideFall = W.glideFall;
+    if (W.glideSpent === undefined) delete r.glideSpent; else r.glideSpent = W.glideSpent;
+    H.on = false; H.was = null; p.halo = false; p.haloGlide = false;
   }
   function halo(state, input, dt) {
     const H = state.style.halo, p = who(state);
@@ -100,6 +106,8 @@ export function buildStyle(E) {
     if (press && !H.held) { if (H.on) end(H, p); else if (H.points >= H.at * H.per - 1e-6) begin(state, H, p); }
     H.held = press;
     if (!H.on) return;
+    // (gliding: the jump held while it falls, off the ground; the page's wings spread for it)
+    p.haloGlide = H.glide > 0 && !!(input && input.jumpHeld) && !p.grounded && Array.isArray(p.vel) && p.vel[2] <= 0;
     H.points -= H.drain * H.per * dt;
     if (H.heal > 0 && p.body && p.hpMax > 0 && p.body.hp > 0) p.body.hp = Math.min(p.hpMax, p.body.hp + H.heal * dt);
     // (and the level's own health, where it keeps one: the bus hears it in whole points, `halo:heal`)
