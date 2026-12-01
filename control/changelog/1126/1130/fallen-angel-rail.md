@@ -148,3 +148,5 @@
   wings flap open with a hard downstroke for the big blows (a finisher, a launcher, a spin, an air slam: `mvRole` and the
   move's own words), held while the move plays and a breath after, and spread for a glide. Their 1.3 s open runs on the
   world's clock, and the light a feather takes is capped, so they stay black beside the ring's lamp.
+- The Fallen Angel feel moves like a person, not a blur (`feel/cards.js` `fallen-angel`): walk 1.8, run 5.2, sprint
+  7.5 m/s (from 2.2, 7 and 9.5); the Halo's ×1.2 makes the run 6.2. The snap stays in the accel and the turn.

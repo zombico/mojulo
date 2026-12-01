@@ -344,9 +344,11 @@ export function fighterCard(K) {
 export const POLES = Object.freeze({
   'fallen-angel': { demo: ['move', 'jump', 'air', 'glide', 'attack', 'charge', 'dodge', 'dash', 'guard', 'lock', 'spar'], name: 'Fallen Angel', after: 'Devil May Cry', base: 'action', gear: 'glide', view: { camera: 'third-person', D: 5, h: 2.6 }, stage: 'courtyard',
     says: 'offense first: twitchy movement, long strings, a hard freeze on every blow, the launcher, the air; the guard and the parry there, but attack is the answer',
+    // (the ground a person's, not a blur's: a brisk 5.2 m/s run, the Halo's ×1.2 a fast one, the sprint a real sprinter's;
+    // the snap is in the accel and the turn)
     // (the air is the stylish game's: a double jump, the AIR DASH on F in the air (the ground's F the sprint and the
     // dodge), and the glide held once the air jumps are spent: jump, jump, hold)
-    set: { ground: { walk: 2.2, run: 7, sprint: 9.5, accel: 60, decel: 80, turn: 1800 }, jump: { commit: 2, height: 1.5, hang: 6 }, air: { jumps: 1, mult: 0.85 }, dash: { ground: false }, hit: { hitstop: { base: 5, perMs: 0.7, max: 16 } }, look: { squash: 0.08, smear: 0.12 }, guard: { parry: 10 } },
+    set: { ground: { walk: 1.8, run: 5.2, sprint: 7.5, accel: 60, decel: 80, turn: 1800 }, jump: { commit: 2, height: 1.5, hang: 6 }, air: { jumps: 1, mult: 0.85 }, dash: { ground: false }, hit: { hitstop: { base: 5, perMs: 0.7, max: 16 } }, look: { squash: 0.08, smear: 0.12 }, guard: { parry: 10 } },
     needs: ['melee weapon switching (a moveset a weapon)', 'juggle physics (a floatier air hitstun, combo decay)', 'jump cancel'] },
   'ebon-spirits': { demo: ['move', 'sprint', 'attack', 'charge', 'dodge', 'guard', 'lock', 'spar'], name: 'Ebon Spirits', after: 'God of War, Dark Souls', base: 'realistic', view: { camera: 'shoulder', D: 3.8, h: 2.3, off: 0.55, pitch: 0.16 }, stage: 'ruins',
     says: 'offense and defense, leaning to defense: slower deliberate movement, committed blows with a short freeze, a roll with invincible frames, the lock-on, the parry and stamina',
