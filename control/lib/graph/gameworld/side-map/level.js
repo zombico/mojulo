@@ -33,6 +33,9 @@ import { bodyLightOf, CEL_INK } from '../game-bodies.js';
 import { sideMapEnds, sideFoe } from './cast.js';
 import { sideMapHud, BOSS_TICKS, MENU_KEY } from './hud.js';
 import { BOSSES } from '../bosses.js';
+import { HEROBOTS, FULL_POWER, herobotSpec, herobotGalaxy } from '../herobots.js';
+import { galaxyGearRule } from '../galaxy-gear.js';
+import { starSaberRule, STAR_SABER_ORDER, STAR_SABER_TAKES } from '../star-saber.js';
 import { interfaceLook } from '../../playscape/ui/interface-look.js';
 import { hudSounds } from '../../scene/channels/mana-hud-sounds.js';
 import { settingOf } from './dress.js';
@@ -45,6 +48,17 @@ const mergePlay = (base, more) => {
   for (const k of Object.keys(more)) if (Array.isArray(base[k]) && Array.isArray(more[k])) out[k] = [...base[k], ...more[k]];
   return out;
 };
+
+/** How far a foe's touch knocks the hero back on a side map (m along the lane) and how hard it lifts it (m/s up). */
+export const SIDE_KNOCK = Object.freeze({ knock: 1.1, hop: 4.5 });
+
+/** A FOE ON THE SIDE MAP, a run and gun's: never stomped (landing on one hurts and knocks the hero back, as running into
+ * one does: worlds/controllable/foe.js `stomp: 'hurts'`), every one of them hurting to touch (a turret too), and never
+ * rimmed as the one the hero faces (no `targetRim`: the cel bodies' light alone). */
+export function sideTouch(e) {
+  const F = e.rule?.foe, { targetRim: _rim, targetRimOn: _on, ...body } = e.body ?? {};
+  return { ...e, rule: { ...e.rule, foe: { ...(F ?? {}), touch: F?.touch || 1, stomp: 'hurts' } }, ...(e.body ? { body } : {}) };
+}
 
 /** A side map level's order: the stage's map laid for the world's hero and played by it. */
 // the boss stood in the last room (boss-cast.js): its body, its name and its health, off its defeat-all's bar
@@ -86,7 +100,9 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   // runner's foe cast, foes.js hostileCast); what it gives the hero (its stomp, its hit egg) laid over the hero's own
   // (`foeFrom`: the level's `from`, its bestiary's ids read by levels.js)
   const X = extra ? extra(sideMapEnds(L, foeFrom, { spawn: P.spawn, boss: stage.manifest.sidemap?.boss ?? null })) : null;
-  const hero1 = X?.pilot ? { ...hero0, ...X.pilot, rule: { ...hero0.rule, ...(X.pilot.rule ?? {}), ...(written ?? {}) }, body: { ...hero0.body, ...(X.pilot.body ?? {}) } } : hero0;
+  // (a hit off a foe KNOCKS the hero back, a run and gun's: SIDE_KNOCK over the cast's touch)
+  const XP = X?.pilot ? { ...X.pilot, rule: { ...(X.pilot.rule ?? {}), stomp: { ...(X.pilot.rule?.stomp ?? {}), ...SIDE_KNOCK } } } : null;
+  const hero1 = XP ? { ...hero0, ...XP, rule: { ...hero0.rule, ...(XP.rule ?? {}), ...(written ?? {}) }, body: { ...hero0.body, ...(XP.body ?? {}) } } : hero0;
   // THE CO-STAR (characters.costar, `costar`: { ref, name, variant? }): a second hero stood where the hero stands, playing
   // the feel's `variant` (its own rule and its own takes), both in the player's seat (`seat: 'player'`, each its rule kept
   // as its `pilotRule`): the page's pick (the flow's `pilot`, params.__picks.pilot) says who goes, the other leaves as the
@@ -98,11 +114,31 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     const takesC = readFeel(F).takes ? takesOfCard(feelCard(F)) : null;
     const WC = playerWorld({ heroRef: costar.ref, ...(heroGaits ? { gaits: heroGaits } : {}), walk: false, id: 'costar', title: name, controls, rule: ruleC, ...(takesC ? { takes: takesC } : {}) });
     const c0 = { ...WC.entities[0], transform: { pos: P.spawn, heading: Math.PI / 2 } };
-    costarE = X?.pilot ? { ...c0, ...X.pilot, id: 'costar', rule: { ...c0.rule, ...(X.pilot.rule ?? {}), ...ruleC }, body: { ...c0.body, ...(X.pilot.body ?? {}), figure: 'costar' } } : c0;
+    costarE = XP ? { ...c0, ...XP, id: 'costar', rule: { ...c0.rule, ...(XP.rule ?? {}), ...ruleC }, body: { ...c0.body, ...(XP.body ?? {}), figure: 'costar' } } : c0;
     costarE = { ...costarE, seat: 'player', pilotRule: costarE.rule, name: costar.name };
     costarFig = WC.figures;
   }
-  const hero = costarE ? { ...hero1, seat: 'player', pilotRule: hero1.rule } : hero1;
+  // FULL POWER (the character select's `<herobot>-full` options, platformer-game.js; herobots.js FULL_POWER): a herobot in
+  // its full power form stood beside the others in the player's seat, picked as they are: its look the full form's (the
+  // gear whole, its galaxy's tint) and its play every power the game would hand out (Galaxy Gear's parts it wears;
+  // a saber's every Star Saber ability)
+  const fullIds = (G.setup?.picks ?? []).filter((p) => p && p.id === 'pilot' && Array.isArray(p.from?.options)).flatMap((p) => p.from.options.map((o) => (typeof o === 'string' ? o : o?.id)))
+    .filter((id) => typeof id === 'string' && id.endsWith('-full') && FULL_POWER[id.slice(0, -5)]);
+  const fullEs = [], fullFigs = {};
+  for (const id of heroRef ? fullIds : []) {
+    const hb = id.slice(0, -5), H = HEROBOTS[hb], FP = FULL_POWER[hb], saber = H.variant === 'saber';
+    const F = { ...(typeof G.feel === 'string' ? { pole: G.feel } : G.feel), ...(H.variant ? { variant: H.variant } : {}) };
+    let ruleF = galaxyGearRule({ ...feelRule(F), move: 'lane', lane: rule.lane, collideHeight: stature }, [...FP.gear]);
+    if (saber) ruleF = starSaberRule(ruleF, [...STAR_SABER_ORDER]);
+    const takesF = { ...(readFeel(F).takes ? takesOfCard(feelCard(F)) : {}), ...(saber ? STAR_SABER_TAKES : {}) };
+    const WF = playerWorld({ hero: herobotSpec(hb, { full: true }), ...(heroGaits ? { gaits: heroGaits } : {}), walk: false, id, title: name, controls, rule: ruleF, takes: takesF });
+    const f0 = { ...WF.entities[0], transform: { pos: P.spawn, heading: Math.PI / 2 } };
+    const fE = XP ? { ...f0, ...XP, id, rule: { ...f0.rule, ...(XP.rule ?? {}), ...ruleF }, body: { ...f0.body, ...(XP.body ?? {}), figure: id } } : f0;
+    fullEs.push({ ...fE, seat: 'player', pilotRule: fE.rule, name: `${H.name} · Full Power` });
+    const T = herobotGalaxy(hb, { full: true });
+    for (const [k, f] of Object.entries(WF.figures ?? {})) fullFigs[k] = T ? { ...f, galaxy: T } : f;
+  }
+  const hero = costarE || fullEs.length ? { ...hero1, seat: 'player', pilotRule: hero1.rule } : hero1;
   // its bodies in their rail's light (game-bodies.js BODY_LIGHTS: the side scroller's cel); a rail with none, as they were
   const light = bodyLightOf({ feel: G.feel?.pole ?? (typeof G.feel === 'string' ? G.feel : null) });
   // (a cel body's key a zone: its lamps where it is lit by lamps, on the camera's zones the page reads; index.js
@@ -110,7 +146,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   const lampsAt = light === 'cel' ? sideMapLamps(L, M.dress) : [];
   const lamped = lampsAt.length ? { ...P.camera, zones: P.camera.zones.map((z, i) => { const ls = lampsAt.filter((l) => l.zone === i).map((l) => l.at); return ls.length ? { ...z, lamps: ls } : z; }) } : P.camera;
   // (the foes' figures in the same light as the hero's: one register over every body on the map)
-  const figures0 = { ...(W0.figures ?? {}), ...(costarFig ?? {}), ...(X?.figures ?? {}) };
+  const figures0 = { ...(W0.figures ?? {}), ...(costarFig ?? {}), ...fullFigs, ...(X?.figures ?? {}) };
   const figures = light ? Object.fromEntries(Object.entries(figures0).map(([k, f]) => [k, { ...f, light }])) : figures0;
   // the goal: the last zone's far side; the falls: the catch zone in limbo, a life each where the world keeps lives
   const last = L.zones.at(-1), reach = { kind: 'reach-exit', at: [0, r3(last.rect[1] - 2.5), r3(last.exit[1] + 1)], radius: 2.5, planar: false };
@@ -124,7 +160,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   const events = { ...ev, sources: [...(ev.sources ?? []), P.catch] };
   const manifest = {
     ...manifest0, title: name,
-    figures, entities: [hero, ...(costarE ? [costarE] : []), ...P.ladders, ...(X?.entities ?? []).map((e) => (e.team === 'foes' ? sideFoe(e, stature) : e))], camera: lamped, events, colliders: P.colliders,
+    figures, entities: [hero, ...(costarE ? [costarE] : []), ...fullEs, ...P.ladders, ...(X?.entities ?? []).map((e) => (e.team === 'foes' ? sideTouch(sideFoe(e, stature)) : e))], camera: lamped, events, colliders: P.colliders,
     ...(mechanics?.play || X?.play ? { play: mergePlay(mechanics?.play ?? null, X?.play ?? null) } : {}),
     // (a cel body's line round each of its parts, the bodies' alone, CEL_INK px wide on the side map's screen: 720 rows)
     ...(light === 'cel' && !manifest0.toon ? { toon: { ink: { only: 'bodies', color: CEL_INK.color, widthAbs: r3((CEL_INK.px * L.screen.height) / 720), lines: false } } } : {}),

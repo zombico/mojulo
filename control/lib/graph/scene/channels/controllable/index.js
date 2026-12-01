@@ -5663,8 +5663,11 @@ function __dustPuff(e, D) {
   const sp = D.back * (0.6 + 0.4 * __dustRnd(n)), side = (__dustRnd(n * 7) - 0.5) * D.spread;
   const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: new THREE.Color(grit && D.gritColor ? D.gritColor : D.color), transparent: true, opacity: D.alpha, depthWrite: false }));
   const sz = D.size * (grit ? 0.25 : 0.7 + 0.6 * __dustRnd(n * 5));
-  m.scale.setScalar(sz); m.position.set(p[0] - d[0] * 0.2 - d[1] * side * 0.2, p[1] - d[1] * 0.2 + d[0] * side * 0.2, p[2] + 0.06); scene.add(m);
-  __dust.push({ m, v: [-d[0] * sp - d[1] * side, -d[1] * sp + d[0] * side, D.rise * (grit ? 1.6 : 0.6 + 0.6 * __dustRnd(n * 11))], t: 0, life: D.life * (grit ? 0.8 : 0.8 + 0.4 * __dustRnd(n * 13)), sz, grit, a: D.alpha, grow: D.grow });
+  // (ON THE GROUND, never over the body: its middle at the floor a little behind the body from the eye, so the body is
+  // drawn over it; it hangs low, rising little and swelling less)
+  const cx = p[0] - camera.position.x, cy = p[1] - camera.position.y, cl = Math.hypot(cx, cy) || 1, bk = 0.35;
+  m.scale.setScalar(sz); m.position.set(p[0] - d[0] * 0.2 - d[1] * side * 0.2 + (cx / cl) * bk, p[1] - d[1] * 0.2 + d[0] * side * 0.2 + (cy / cl) * bk, p[2] + sz * 0.3); scene.add(m);
+  __dust.push({ m, v: [-d[0] * sp - d[1] * side, -d[1] * sp + d[0] * side, D.rise * (grit ? 1.6 : 0.15 + 0.15 * __dustRnd(n * 11))], t: 0, life: D.life * (grit ? 0.8 : 0.8 + 0.4 * __dustRnd(n * 13)), sz, grit, a: D.alpha, grow: 1 + (D.grow - 1) * 0.6 });
 }
 ${wallDustOn ? `// THE WALL'S DUST (the rule's cling, with its dash's dust): sliding down a wall, a puff a beat where the body meets it, at
 // the feet and the hand, left behind as it slides (a trail up the wall), the grit falling; the WALL KICK an IMPACT: a ring

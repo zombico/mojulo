@@ -8,7 +8,7 @@ import { platformerGame, SIDE_MAP_CUBE, PLATFORMER_CUBE } from '../platformer-ga
 import { gameStages, stageLevelOrder } from '../levels.js';
 import { readGameworld } from '../world.js';
 import { SIDE_FALL, SIDE_DOWN } from './play.js';
-import { SIDE_ENERGY, SETTING_LOOKS } from './level.js';
+import { SIDE_ENERGY, SETTING_LOOKS, SIDE_KNOCK } from './level.js';
 import { THEME_CARDS } from '../../playscape/ui/theme-cards/loader.js';
 
 const galaxy = () => ({ id: 'gb', name: 'Galaxy Boy', ...platformerGame({ pole: 'galaxy-boy' }).words });
@@ -39,7 +39,8 @@ describe('a side map level', () => {
     const W = galaxy(), [stage] = gameStages(W);
     expect(stage).toMatchObject({ section: 'sidemap', manifest: { kind: 'geocube', show: 'sidemap' } });
     const O = stageLevelOrder(W, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl' }), m = O.args.manifest;
-    const [hero, ...ladders] = m.entities, Z = m.camera.zones;
+    // (the hero first; the full power forms the character select offers stand in the player's seat beside it)
+    const [hero, ...rest] = m.entities, ladders = rest.filter((e) => !e.seat), Z = m.camera.zones;
     expect(m.camera.rule).toBe('side-map');
     // (its bodies in their rail's light: the side scroller's cel, game-bodies.js BODY_LIGHTS)
     expect(Object.values(m.figures).every((f) => f.light === 'cel')).toBe(true);
@@ -71,20 +72,44 @@ describe('a side map level', () => {
   it('with a co-star both stand in the player\'s seat, each on its own feel; the rail asks who goes; without one, the hero alone', () => {
     const P = platformerGame({ pole: 'galaxy-boy' });
     expect(P.costar).toMatchObject({ herobot: 'astro-girl', variant: 'saber' });
-    expect(P.words.setup.picks[0]).toMatchObject({ id: 'pilot', from: { options: [{ id: 'hero' }, { id: 'costar' }] } });
+    expect(P.words.setup.picks[0]).toMatchObject({ id: 'pilot', ask: 'Choose your hero', from: { options: [{ id: 'hero' }, { id: 'costar' }, { id: 'galaxy-boy-full' }, { id: 'astro-girl-full' }] } });
     expect(platformerGame({ pole: 'galaxy-boy', hero: 'zero-boy' }).words.setup).toBeUndefined();
     const W = { ...galaxy(), characters: { direction: { tradition: 'anime', body: 'herobot' }, hero: { ref: 'gb-hero' }, costar: { ref: 'gb-costar', name: 'Astro Girl', variant: 'saber' } } };
     const G = readGameworld(W), [stage] = gameStages(W);
     const m = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', costar: G.characters.costar }).args.manifest;
     const seats = m.entities.filter((e) => e.seat === 'player');
-    expect(seats.map((e) => e.id)).toEqual(['hero', 'costar']);
+    expect(seats.map((e) => e.id)).toEqual(['hero', 'costar', 'galaxy-boy-full', 'astro-girl-full']);
     expect(seats[0].pilotRule.buster).toBeDefined();
     expect(seats[1].pilotRule.moveset).toBeDefined();
     expect(seats[1].pilotRule.buster).toBeUndefined();
     expect(m.figures.costar).toMatchObject({ heroRef: 'gb-costar' });
-    const alone = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl' }).args.manifest;
+    const { setup: _s, ...plain } = W, G0 = readGameworld(plain);
+    const alone = stageLevelOrder(G0, gameStages(plain)[0], { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl' }).args.manifest;
     expect(alone.entities.some((e) => e.seat)).toBe(false);
     expect(() => readGameworld({ ...W, characters: { ...W.characters, costar: { name: 'x' } } })).toThrow(/costar.ref/);
+  });
+  it('full power: the character select\'s full forms stand with every power, Galaxy Boy\'s every gear part, Astro Girl\'s every Star Saber ability in her red galaxy', () => {
+    const W = { ...galaxy(), characters: { direction: { tradition: 'anime', body: 'herobot' }, hero: { ref: 'gb-hero' }, costar: { ref: 'gb-costar', name: 'Astro Girl', variant: 'saber' } } };
+    const G = readGameworld(W), [stage] = gameStages(W);
+    const m = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', costar: G.characters.costar }).args.manifest, by = Object.fromEntries(m.entities.map((e) => [e.id, e]));
+    const gb = by['galaxy-boy-full'].pilotRule, ag = by['astro-girl-full'].pilotRule;
+    expect(gb.buster.levels.at(-1).pierce).toBe(true); expect(gb.crush).toBeDefined(); expect(gb.dash.air).toBeDefined();
+    expect(by.hero.pilotRule.crush).toBeUndefined();
+    expect(ag.starSaber.abilities.length).toBeGreaterThan(5); expect(ag.buster).toBeUndefined();
+    expect(by['astro-girl-full'].name).toBe('Astro Girl · Full Power');
+    // (their figures the full forms, inline, in the cel light; hers in her red galaxy)
+    expect(m.figures['astro-girl-full'].hero.palette.Bottom).toBeDefined(); expect(m.figures['astro-girl-full'].galaxy).toBeDefined(); expect(m.figures['astro-girl-full'].light).toBe('cel');
+    expect(m.figures['galaxy-boy-full'].galaxy).toBeUndefined();
+  });
+  it('its foes are never stomped: landing on one or running into one hurts and knocks the hero back, and none is rimmed', () => {
+    const W = galaxy(), G = readGameworld(W), [stage] = gameStages(W);
+    const foe = (id, foe0, body = {}) => ({ id, team: 'foes', transform: { pos: [0, 4, 0], heading: 0 }, rule: { type: 'ai', ...(foe0 ? { foe: foe0 } : {}) }, body: { type: 'mesh', hittable: true, targetRim: [0, 1, 0.5], ...body } });
+    const extra = () => ({ figures: {}, entities: [foe('w', { move: 'pace', touch: 1, stomp: 'blow' }), foe('t', null)], pilot: { rule: { stomp: { low: 0.6, high: 1.8, blow: 20, mercy: 1 } } } });
+    const m = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', extra }).args.manifest, foes = m.entities.filter((e) => e.team === 'foes');
+    expect(foes.map((e) => e.rule.foe.stomp)).toEqual(['hurts', 'hurts']);
+    expect(foes.every((e) => e.rule.foe.touch > 0)).toBe(true);
+    expect(foes.some((e) => e.body.targetRim)).toBe(false);
+    expect(m.entities[0].rule.stomp).toMatchObject(SIDE_KNOCK);
   });
   it('a side map is played by a hero', () => {
     const W = galaxy(), [stage] = gameStages(W);

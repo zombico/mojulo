@@ -58,7 +58,7 @@ import { POLES, variantsOf } from './feel/cards.js';
 import { feelSuggestion } from './feel/suggest.js';
 import { STEERED } from './cameras.js';
 import { railOfGame } from './game-bodies.js';
-import { HEROBOTS, HEROBOT_IDS } from './herobots.js';
+import { HEROBOTS, HEROBOT_IDS, FULL_POWER } from './herobots.js';
 
 export const PLATFORMER_DIMENSIONS = Object.freeze({
   '2d': Object.freeze({
@@ -191,6 +191,8 @@ export const SIDE_MAP_FOES = Object.freeze({
 export const SIDE_MAP_FIRST_FOES = Object.freeze(['hardhat', 'hardhat', 'hopfrog', 'shellgun', 'ram', 'batwing', 'hardhat', 'ironhorn', 'shellgun', 'batwing', 'bunker', 'prickle']);
 
 /** How each way of playing is said on the co-star's pick. */
+/** How each FULL POWER form is said on the pick: every power the game would hand out, from the start. */
+const FULL_ABOUT = Object.freeze({ buster: 'Every Galaxy Gear part: the air dash, the double shot and the Galaxy Shot, half damage and Galaxy Crush.', saber: 'Every Star Saber ability and her red galaxy gear: Crescent Cutter, Moonsault, Stardust Crusade, Lightning Step, Moondragon, Astro Mastery.' });
 const COSTAR_ABOUT = Object.freeze({ buster: 'The arm cannon: tap to shoot, hold to charge.', saber: 'The saber: press to cut, again for the string.' });
 
 /** The rail's game in a dimension: the words to write on a gameworld (see the header). */
@@ -206,7 +208,7 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
   // false for none, or a herobot's id; the caller writes the book's `characters.costar` with the co-star it makes)
   const costarId = costar === false ? null : costar ?? (SIDE_MAP_POLES.includes(pole) && (hero ?? 'galaxy-boy') === 'galaxy-boy' ? 'astro-girl' : null);
   if (costarId && !HEROBOTS[costarId]) throw new Error(`platformer: costar is one of ${HEROBOT_IDS.join(', ')}, or false`);
-  const C = costarId ? HEROBOTS[costarId] : null, H = HEROBOTS[hero ?? 'galaxy-boy'];
+  const C = costarId ? HEROBOTS[costarId] : null, heroId = hero ?? 'galaxy-boy', H = HEROBOTS[heroId];
   const level = id ?? D.level, flow = platformerFlow(dimension), front = platformerFront(dimension), sideMap = SIDE_MAP_POLES.includes(pole) && D === PLATFORMER_DIMENSIONS['2d'];
   const words = {
     feel: { pole, takes: true, ...(variant && variant !== variantsOf(pole)[0] ? { variant } : {}) },
@@ -229,7 +231,10 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     front, flow,
     // (the CHARACTER SELECT: the co-star's pick, asked as a game starts and before each level after: who goes, the hero or
     // the co-star; setup.js, the page's `pilot`)
-    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', hint: 'Who goes into the level', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name }] } }] } } : {}),
+    // (and each in its FULL POWER form where it has one, herobots.js FULL_POWER: `<herobot>-full`, every power the game
+    // would hand out from the start; side-map/level.js stands it)
+    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', hint: 'Who goes into the level', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name },
+      ...[[heroId, H], [costarId, C]].filter(([k]) => FULL_POWER[k]).map(([k, X]) => ({ id: `${k}-full`, name: `${X.name} · Full Power`, about: FULL_ABOUT[X.variant] ?? 'Every power from the start.' }))] } }] } } : {}),
   };
   return { dimension, level, words, turn: PLATFORMER_TURN[dimension], says: `${POLES[pole].name} as ${D.after}: ${D.says}${C ? `, ${H.name} and ${C.name} its co-stars` : ''}`,
     ...(C ? { costar: { herobot: costarId, name: C.name, variant: C.variant } } : {}) };
