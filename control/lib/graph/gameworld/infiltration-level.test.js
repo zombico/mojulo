@@ -33,6 +33,8 @@ describe('the infiltration level', () => {
     expect(O.kind).toBe('objectives');
     expect(O.tasks.map((t) => t.kind)).toEqual(['take', 'act', 'reach']);
     expect(O.tasks.at(-1).text).toBe('Up the stair, unseen');
+    // (said as places, and never counted: how many are left is not the player's to know)
+    expect(O).toMatchObject({ say: 'place', quiet: true });
   });
 
   it('stands the operative at its start and each guard on its round, the garrison alarmed, the backup asleep', () => {

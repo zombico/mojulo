@@ -99,6 +99,11 @@ export const PROGRAMS = Object.freeze({
   // on the sea; harbour ops at the top
   'sea-pen': { reads: 'the hangar bay\'s plan, its hall a covered dock: quays round a ship\'s basin, its doors on the sea', shape: 'core', goal: 'port-ops', kit: 'bay-military', base: true,
     core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'port-ops' }, annex: { role: 'pen', w: 52, d: 112, h: 18, ways: ['-y'] } },
+  // a TEST BAY: the hangar bay's plan, its tall room where a prototype is stood and run (`test-bay`, a vehicle parked
+  // in it the level's to name: a walker on its test floor), its walls the instruments that read it and the benches that
+  // build it; the test control room at the top
+  'test-bay': { reads: 'the hangar bay\'s plan, its hall a prototype test bay: the machine on its floor, its instruments and benches round the walls, its doors on the yard', shape: 'core', goal: 'test-control', kit: 'bay-military', base: true,
+    core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'test-control' }, annex: { role: 'test-bay', w: 24, d: 30, h: 12, ways: ['+x'] } },
   barracks: { reads: 'a duty desk and a stair, bunk rooms both sides of the corridors, the latrine and the day room nearest, the first sergeant\'s office at the top', shape: 'core', goal: 'nco-office', kit: 'bay-everyday', base: true,
     core: { storeys: 2, wings: 'L', loading: 'double', bays: 3, h: 3.2 }, lobby: { d: 6, h: 3.5 }, roles: { near: 'latrine', second: 'day-room', room: 'bunks', far: 'laundry', goal: 'nco-office' } },
   armoury: { reads: 'an issue window off the lobby, the cleaning room, the rack cages along one corridor, the vault at its end', shape: 'core', goal: 'vault', kit: 'bay-military', base: true,

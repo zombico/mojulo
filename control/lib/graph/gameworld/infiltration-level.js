@@ -237,13 +237,14 @@ export function infiltrationEnds(P0) {
 }
 
 /** The level's mechanics: its tasks in order, the way on the last (objectives.js), each said as a location toast (its
- *  words a place's name, its `where` the line under it); being seen loses nothing. */
+ *  words a place's name, its `where` the line under it), no count of them shown; being seen loses nothing. */
 export function infiltrationMechanics(P0) {
   const P = onLand(P0), fl = P.floor ?? 0;
   const tasks = [...P.tasks.map((t, k) => ({ id: `t${k + 1}`, kind: t.kind, text: t.text, ...(t.where ? { where: t.where } : {}), ...(t.at ? { at: [t.at[0], t.at[1], fl], radius: t.radius, planar: true } : { on: t.on }) })),
     ...(P.exit ? [{ id: `t${P.tasks.length + 1}`, kind: 'reach', text: P.exit.text, ...(P.exit.where ? { where: P.exit.where } : {}), at: [P.exit.at[0], P.exit.at[1], fl], radius: P.exit.radius, planar: true }] : [])];
-  // (said as places, quietly at the side, never an order across the screen: a stealth level is read, not shouted)
-  return [{ kind: 'objectives', id: INFILTRATION_TASK, say: 'place', tasks }];
+  // (said as places, quietly at the side, never an order across the screen: a stealth level is read, not shouted; and
+  // no count of them, which tells how much of the level is left)
+  return [{ kind: 'objectives', id: INFILTRATION_TASK, say: 'place', quiet: true, tasks }];
 }
 
 // THE CAST'S LIGHT at night (the cast rig, color-theorist/cast-rig-core.js: a body under the world's light, its rim and

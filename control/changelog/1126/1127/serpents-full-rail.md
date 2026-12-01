@@ -340,3 +340,19 @@
   carries not a byte of it. The objectives may say each task so (`say: 'place'`, its words a place's name and its
   `where` the line under it), and a stealth level's always do: never an order shouted. The prologue's tasks are its
   places ("The instrument hall", "Research wing, east end").
+- **No spoilers on a stealth level's screen** (gameworld/infiltration-level.js, gameworld/levels.js): its tasks are not
+  counted on the HUD (how much of the level is left is not the player's to know), and the keys are not written along
+  the screen's foot (the yard's legend named every move, the takedown, the climb, the weapon menu, before the level had
+  taught one); the Liaison's lessons say each key as it is needed.
+- **A test bay, and a walker parked in it** (era/programs.js `test-bay`, era/stocking.js; vehicle-registry/parked.js
+  parkIn): a new base building, the hangar bay's plan with its hall a prototype test bay: the instruments that read the
+  machine on its floor and the consoles that run it along its walls, benches and tool chests, its parts crated, carts and
+  barriers round the floor; the test control room at the top. A walker could be named parked but not laid in a room
+  (parkIn sized every vehicle by its class and a walker has none): it is laid by its frame's envelope at its stance, as
+  the world already boxed it. The prologue's prototype bay 1: the all-terrain walker on the test floor, terminal 1 at the
+  test control desk (the card raises its clearance to two), the bay doors the way on.
+- **A shot under a roof stands on its floor** (worlds/controllable/rules-basic.js `shot`): a directed shot kept its
+  camera over the ground by reading the ground from the sky, which in a building is its roof, so every shot in a hall
+  was lifted onto the roof or into the ceiling (and none passed its clear-view test). Where the ground read from the sky
+  stands well over the subjects (a roof, a deck overhead), the camera stands on the floor just under it; inside a hill
+  nothing is under it, and the hill's top still lifts it.

@@ -46,4 +46,22 @@ describe('a shot on a big subject', () => {
     for (let i = 0; i < 80; i++) E.stepWorld(st, {}, 1 / 60, ground);
     expect(st.camera._shotTry).not.toEqual([0, 0]);                              // (looked again, and moved aside or up)
   });
+
+  it('under a roof a shot stands on the floor it is on, not on the roof; inside a hill it is still lifted onto the hill', () => {
+    // (a hall: its floor at 5 m, its roof at 17 m; a ground read from over the roof is the roof, from under it the floor)
+    const hall = { ground: ([, , z]) => (z > 17 ? 17 : z >= 5 ? 5 : null) };
+    const W = { id: 'w', rule: { type: 'static' }, body: { type: 'box', size: [0.6, 0.6, 1.8], radius: 0.4 }, transform: { pos: [0, 0, 5], heading: 0 } };
+    const st = E.createWorld({ entities: [W, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'w' }, transform: { pos: [4, 0, 7], heading: Math.PI } }], pilot: 'w', camera: 'cam' });
+    E.castOps(st, [{ op: 'shot', shot: { frame: 'close', on: ['w'] } }]);
+    E.stepWorld(st, {}, 1 / 60, hall);
+    const C = st.camera.transform.pos;
+    expect(C[2]).toBeGreaterThan(5); expect(C[2]).toBeLessThan(9);              // (at a face's height over the floor, under the roof)
+    // (a hill: a single sheet, nothing under it from inside; the framing that lands in it is lifted onto its top)
+    const hill = { ground: ([x, , z]) => { const h = x > 1 ? 30 : 0; return z >= h ? h : null; } };
+    const st2 = E.createWorld({ entities: [{ ...W, transform: { pos: [0, 0, 0], heading: 0 } }, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'w' }, transform: { pos: [4, 0, 2], heading: Math.PI } }], pilot: 'w', camera: 'cam' });
+    E.castOps(st2, [{ op: 'shot', shot: { frame: 'close', on: ['w'] } }]);
+    E.stepWorld(st2, {}, 1 / 60, hill);
+    const C2 = st2.camera.transform.pos;
+    expect(C2[0]).toBeGreaterThan(1); expect(C2[2]).toBeGreaterThanOrEqual(30.8);
+  });
 });

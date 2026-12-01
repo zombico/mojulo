@@ -415,14 +415,18 @@ export function buildRulesBasic(E) {
     const place = (y, lift) => {
       const f = fwdXY(y);
       const at = r.frame === 'overhead' ? [cx + f[0] * dist * 0.3, cy + f[1] * dist * 0.3, cz + dist] : [cx + f[0] * dist, cy + f[1] * dist, cz + rise + lift];
-      // never under the ground: a framing that lands in a hillside is lifted onto it
-      if (world.ground) { const g = world.ground([at[0], at[1], 1e4]); if (g != null && at[2] < g + 0.8) at[2] = g + 0.8; }
+      // never under the ground: a framing that lands in a hillside is lifted onto it; under a roof (what the ground is
+      // read as from the sky stands well over the subjects: a building's roof, a deck overhead) the floor it stands on
+      // is the one just under it, so a shot in a hall is not lifted onto its roof (inside a hill nothing is under it,
+      // and the hill's top stands)
+      if (world.ground) { let g = world.ground([at[0], at[1], 1e4]); if (g != null && g > cz + 2.5) { const u = world.ground([at[0], at[1], at[2] + 1]); if (u != null) g = u; } if (g != null && at[2] < g + 0.8) at[2] = g + 0.8; }
       return at;
     };
     // a CLEAR view: as the shot cuts, the ground (rocks, a bank) sampled along the line to the subjects must stay under
     // it, and no body but the subjects stand in it (the pilot's own frame between the lens and what it frames); else the
     // next of a few places round the framing, a little aside and then higher (by the shot's distance), kept for the shot
     // (a tracking shot looks again each second: the ground it moves over rises and falls, and what was clear may not be)
+    // (under a roof the ground along the line is the floor under it, as the framing's is: the roof is not in the way)
     if (r.move === 'track' && e._shotTry != null && e._shotT - (e._shotChk || 0) >= 1) { e._shotChk = e._shotT; e._shotTry = null; }
     if (e._shotTry == null) {
       e._shotTry = [0, 0];
@@ -434,7 +438,7 @@ export function buildRulesBasic(E) {
         return Math.hypot(at[0] + v[0] * u - c[0], at[1] + v[1] * u - c[1], at[2] + v[2] * u - c[2]) < R;
       });
       if (world.ground || bodies.length) {
-        const clear = (at) => { if (blocked(at)) return false; if (!world.ground) return true; for (let k = 1; k < 8; k++) { const u = k / 8, x = at[0] + (cx - at[0]) * u, y = at[1] + (cy - at[1]) * u, z = at[2] + (cz - at[2]) * u, g = world.ground([x, y, 1e4]); if (g != null && g > z - 0.3) return false; } return true; };
+        const clear = (at) => { if (blocked(at)) return false; if (!world.ground) return true; for (let k = 1; k < 8; k++) { const u = k / 8, x = at[0] + (cx - at[0]) * u, y = at[1] + (cy - at[1]) * u, z = at[2] + (cz - at[2]) * u; let g = world.ground([x, y, 1e4]); if (g != null && g > cz + 2.5) { const f = world.ground([x, y, z + 1]); if (f != null) g = f; } if (g != null && g > z - 0.3) return false; } return true; };
         search: for (const lift of big > 0 ? [0, 0.15 * dist, 0.35 * dist] : [0, 1.5, 3.5]) for (const dy of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) if (clear(place(yaw + dy, lift))) { e._shotTry = [dy, lift]; break search; }
       }
     }

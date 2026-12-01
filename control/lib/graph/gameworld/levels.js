@@ -1101,11 +1101,13 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     // AN INFILTRATION LEVEL (infiltration-level.js): the yard's operative at its start, the world's own hero where made,
     // each guard on its round under the garrison's alarm, the backup asleep; the chase the player turns, the aim held
     const C = infiltrationCast(G, stage.infiltration, { refs: { ...(heroRef ? { hero: heroRef } : {}), ...(gunnerRef ? { guard: gunnerRef } : {}), ...(guardRefs ? { guards: guardRefs } : {}) } });
-    // (its keys the yard's legend, the operative's: carried by the yard's events)
+    // (no keys written along the screen's foot: the yard's legend names every move, the takedown, the climb, the
+    // weapon menu, before the level has taught one; its lessons, the Liaison's calls, say each key as it is needed)
     // (on a SITE, a geocube's recipe, infiltration-site.js: the cube lights the cast and draws its effects, so only the
     // keys the geocube kind takes ride with it)
     const onSite = stage.manifest?.kind === 'geocube';
-    pilotPart = { figures: C.figures, entities: C.entities, camera: C.camera, events: C.events ?? {}, figureGrade: C.figureGrade,
+    const ev = C.events ?? {}, unwritten = Array.isArray(ev.hud) ? { ...ev, hud: ev.hud.filter((h) => !(typeof h.text === 'string' && h.on === undefined && h.var === undefined && h.press === undefined && h.key === undefined)) } : ev;
+    pilotPart = { figures: C.figures, entities: C.entities, camera: C.camera, events: unwritten, figureGrade: C.figureGrade,
       ...(onSite ? {} : { fxStyle: C.fxStyle }), ...(C.castLight ? { castLight: C.castLight } : {}) };
   } else if (stage.section === 'airspace' && !ends.airMap && ends.frame) {
     // AN ASSAULT FRAME (airspace.frame, assault-frame/, the frame rule) on its field (a geocube's land,

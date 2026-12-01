@@ -220,7 +220,9 @@ export function parkIn(room, words, { seed = 1, livery, wear } = {}) {
       y += W + gap;
       return;
     }
-    const v = r.construction ? conFootprint({ archetype: r.construction }) : PHYSICS[r.class];
+    // (a walker by its frame's envelope at its stance, as withParked boxes it; a site machine by its own; the rest by
+    // their class's)
+    const v = r.mecha ? mechaFootprint({ archetype: r.mecha }) : r.construction ? conFootprint({ archetype: r.construction }) : PHYSICS[r.class];
     if (v.L + 2 * gap > room.w || y + v.W + gap > room.y + room.d) return;
     const field = !!MILITARY_CLASSES[r.class];
     out.push({ vehicle: r.vehicle, at: [r3(room.x + room.w / 2), r3(y + v.W / 2), r3(room.z ?? 0)], heading: 0, ...(field && livery !== undefined && livery !== null ? { livery } : {}), ...(field && wear !== undefined ? { wear } : {}), seed: seed + k });

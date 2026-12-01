@@ -1854,6 +1854,323 @@
           ]
         }
       ]
+    },
+    "prototype-bay-1": {
+      "name": "Prototype bay 1",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "Prototype bay 1"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          -21,
+          0
+        ],
+        "heading": 0,
+        "guards": [
+          {
+            "wears": "sentry",
+            "id": "walker-post",
+            "kind": "post",
+            "at": [
+              7,
+              -19
+            ],
+            "facing": [
+              -4,
+              -22
+            ],
+            "cone": 0.6,
+            "range": 15
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-patrol",
+            "kind": "patrol",
+            "at": [
+              -12,
+              -14
+            ],
+            "to": [
+              -12,
+              16
+            ]
+          },
+          {
+            "wears": "rifleman",
+            "id": "floor-patrol",
+            "kind": "patrol",
+            "at": [
+              10,
+              -14
+            ],
+            "to": [
+              10,
+              18
+            ],
+            "speed": 1.1
+          },
+          {
+            "wears": "sentry",
+            "id": "desk-sentry",
+            "kind": "post",
+            "at": [
+              -14,
+              24
+            ],
+            "facing": [
+              -14,
+              10
+            ],
+            "cone": 0.55,
+            "range": 14
+          },
+          {
+            "wears": "breacher",
+            "id": "door-post",
+            "kind": "post",
+            "at": [
+              20,
+              9
+            ],
+            "facing": [
+              8,
+              9
+            ],
+            "cone": 0.6,
+            "range": 15
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            22,
+            -8
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:bay1:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "act": "scene-end:terminal-1",
+            "text": "The test control desk",
+            "where": "Prototype bay 1, north wall"
+          },
+          {
+            "act": "scene-end:bay-door",
+            "text": "Prototype bay 2",
+            "where": "Through the bay doors"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "test-bay",
+            "seed": 1,
+            "scale": 2,
+            "look": {
+              "construction": "bunker",
+              "palette": "science"
+            },
+            "parked": [
+              "all-terrain walker"
+            ]
+          }
+        },
+        "marks": {
+          "bay-door-in": [
+            -22,
+            0,
+            1
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "bay1",
+            "on": {
+              "event": "scene-end:bay-arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "b1-1",
+                "who": "chandler",
+                "text": "[Chandler: Prototype bay one. The first terminal's at the test control desk, on the north wall.]"
+              },
+              {
+                "id": "b1-2",
+                "who": "coral",
+                "text": "[Coral: There's a machine on the floor. Legs, a frame. No guns.]"
+              },
+              {
+                "id": "b1-3",
+                "who": "chandler",
+                "text": "[Chandler: Not your concern. The card, then the bay doors.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "bay-arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 4
+            }
+          ]
+        },
+        {
+          "id": "terminal-1",
+          "when": {
+            "use": {
+              "at": [
+                96,
+                56.5
+              ],
+              "r": 2.5,
+              "prompt": "Insert the card"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Card's in. The screen says clearance two. That's all it says.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "id": "bay-door",
+          "when": {
+            "use": {
+              "at": [
+                137.5,
+                36
+              ],
+              "r": 2.5,
+              "prompt": "Use the reader"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Clearance two opens it.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
     }
   }
 }
