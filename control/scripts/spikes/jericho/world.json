@@ -1546,24 +1546,25 @@
           "dart"
         ],
         "start": [
-          -5,
-          6
+          -7,
+          3.5
         ],
         "heading": 90,
         "guards": [
           {
             "wears": "sentry",
-            "id": "lobby-walk",
-            "kind": "patrol",
+            "id": "lobby-desk",
+            "kind": "post",
             "at": [
               6,
-              13
+              12
             ],
-            "to": [
-              -6,
-              13
+            "facing": [
+              -2,
+              15.8
             ],
-            "speed": 0.9
+            "cone": 0.55,
+            "range": 14
           },
           {
             "wears": "rifleman",
@@ -1699,11 +1700,6 @@
             0,
             1,
             1
-          ],
-          "lobby-desk": [
-            5,
-            12,
-            1
           ]
         }
       },
@@ -1811,24 +1807,13 @@
           "beats": [
             {
               "shot": {
-                "frame": "wide",
-                "on": [
-                  "hero",
-                  "lobby-desk"
-                ],
-                "side": 1
-              },
-              "for": 4
-            },
-            {
-              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
                 "move": "push"
               },
-              "for": 3
+              "for": 4
             }
           ]
         },
