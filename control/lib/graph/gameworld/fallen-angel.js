@@ -67,7 +67,7 @@ export const LUCIEN = f(JSON.parse(JSON.stringify({
   looks: {
     body: { cast: 'male', form: 'realistic', physique: 'athletic' },
     hair: { hair: 'ponytail' },
-    colour: { palette: { Hair: '#8b6a48', Top: '#2a2a30', Bottom: '#202026', Trim: '#8c2a30', Shoes: '#6a4428', Outer: '#d9d0bf', Panel: '#d9d0bf', Gloves: '#2b1d16', Cuff: '#3a2a20', Gilt: '#9aa0a6' } },
+    colour: { palette: { Hair: '#8b6a48', Top: '#2a2a30', Bottom: '#202026', Trim: '#8c2a30', Shoes: '#6a4428', Outer: '#d9d0bf', Panel: '#d9d0bf', Gloves: '#2b1d16', Cuff: '#3a2a20', Gilt: '#9aa0a6', Lash: '#5a3e28', Brow: '#6e4e34' } },
     underlayer: {
       type: 'outfit', style: 'casual', dials: { fit: 0.32 },
       language: {
@@ -81,10 +81,11 @@ export const LUCIEN = f(JSON.parse(JSON.stringify({
       pieces: [{ kind: 'pauldron', plain: true, pair: true, size: 0.7, colour: 'leather' }],
       intent: { palette: { base: '#d9d0bf', secondary: '#2a2a30', trim: '#9aa0a6', accent: '#8c2a30', leather: '#2b1d16' }, symmetry: 'symmetric' },
     },
-    // (his face even: its features toward the mean and aimed (a heart's chin, sculpted cheeks, a fine nose, an oval), a
-    // man of twenty-seven; his skin clear: little mottle or flush, no sheen, no moles, shaved clean)
+    // (his face even: aimed at a heart's chin, sculpted cheeks, a fine nose, an oval and almond eyes, the shapes pushed
+    // far enough to read (`beauty`), the nose toward the short end of its axis (less projected), a man of twenty-seven;
+    // his skin clear: little mottle or flush, no sheen, no moles, shaved clean)
     head: {
-      face: { seed: 1, ethnicity: 'western', beauty: 0.9, age: 27, want: { chin: 'heart', cheeks: 'sculpted', nose: 'fine', outline: 'oval' } },
+      face: { seed: 1, ethnicity: 'western', beauty: 0.6, age: 27, nose: -0.6, want: { chin: 'heart', cheeks: 'sculpted', nose: 'fine', outline: 'oval', eyes: 'almond' } },
       skin: { beard: 0, stubble: 0, hairColour: '#8b6a48', age: 0.12, zones: 0.55, flush: 0.6, oil: 0.25, marks: [] },
     },
   },
