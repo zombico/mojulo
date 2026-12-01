@@ -343,7 +343,10 @@ function readHudLook(v) {
   if (typeof v !== 'string' || !THEMES[v]) throw new Error(`gameworld: hud is the look its HUD wears, a mana-ui theme: ${Object.keys(THEMES).join(', ')}`);
   return v;
 }
-const LEVEL_KEYS = ['name', 'seed', 'style', 'walk', 'ground', 'places', 'scenes', 'opening', 'building', 'city', 'roadway', 'arena', 'deathmatch', 'mash', 'race', 'airspace', 'runner', 'goal', 'foes', 'geotown', 'geocity', 'glyphs', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania', 'segment'];
+const LEVEL_KEYS = ['name', 'seed', 'style', 'walk', 'ground', 'places', 'scenes', 'opening', 'camera', 'building', 'city', 'roadway', 'arena', 'deathmatch', 'mash', 'race', 'airspace', 'runner', 'goal', 'foes', 'geotown', 'geocity', 'glyphs', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania', 'segment'];
+/** a level's camera words (its `camera`) and their ranges, metres: how far back, how high, the height looked at (and
+ *  `clear`, true: a wall behind the hero met by the clearest line round it, controllable/index.js, before pulling in) */
+export const LEVEL_CAMERA = Object.freeze({ dist: Object.freeze([2, 20]), height: Object.freeze([0.5, 12]), lookH: Object.freeze([0, 4]) });
 // a glyph-map level (level/grid.js, level/grid-scene.js): its grid and the stage's own words every tile takes
 // a glyph-map level's grid (level/grid.js): its rows, key and regions, or its plan and segments (level/plan.js)
 export const GRID_OF_GLYPHS = Object.freeze(['tile', 'rows', 'key', 'regions', 'plan', 'segments']);
@@ -686,6 +689,17 @@ export function readGameworld(W) {
     if (!ID.test(id)) throw new Error(`gameworld: level '${id}': an id is a short lower-case name (letters, digits, hyphens)`);
     if (!isObj(L)) throw new Error(`gameworld: ${at} is { ${LEVEL_KEYS.join(', ')} }`);
     for (const k of Object.keys(L)) if (!LEVEL_KEYS.includes(k)) throw new Error(`gameworld: ${at}.${k} is not a level setting (settings: ${LEVEL_KEYS.join(', ')})`);
+    // (its CAMERA, over the page's follow camera: how far back it sits, how high, and the height it looks at; a tight
+    // room's fight seen from higher up and further back, levels.js buildingLevelOrder)
+    if (L.camera !== undefined) {
+      if (!isObj(L.camera)) throw new Error(`gameworld: ${at}.camera is { dist?, height?, lookH?, clear? } (metres, over its follow camera)`);
+      for (const [k, v] of Object.entries(L.camera)) {
+        if (k === 'clear') { if (typeof v !== 'boolean') throw new Error(`gameworld: ${at}.camera.clear is true or false (a wall behind the hero: the clearest line round it, steeper or swung, before pulling in)`); continue; }
+        if (!LEVEL_CAMERA[k]) throw new Error(`gameworld: ${at}.camera.${k} is not a camera setting (${[...Object.keys(LEVEL_CAMERA), 'clear'].join(', ')})`);
+        const [lo, hi] = LEVEL_CAMERA[k];
+        if (!(Number.isFinite(v) && v >= lo && v <= hi)) throw new Error(`gameworld: ${at}.camera.${k} is ${lo} … ${hi} metres`);
+      }
+    }
     // (its OPENING, scene/channels/game-screens.js: the title screen that loads it and waits for the player, a chapter's
     // card into the play)
     if (L.opening !== undefined) {

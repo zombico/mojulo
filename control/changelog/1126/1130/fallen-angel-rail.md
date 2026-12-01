@@ -223,3 +223,8 @@
   controllable/core.js stepBodyCollisions): the hero's volume its own radius and half its height, a foe's its hitbox's egg
   a little slimmer (`foes.js` solidOf), so the hero runs into a foe and stops, and a foe walking into him shoves him
   back. Any other game's bodies as they were (non-solid).
+- **A level's own camera, and the bar seen from above.** A gameworld level may say its camera (`camera: { dist?, height?,
+  lookH?, clear? }`, world.js LEVEL_CAMERA) over its page's follow camera (levels.js buildingLevelOrder); `clear` meets a
+  wall behind the hero with the clearest line round it, rising over him or swinging aside, before pulling in. The Devil's
+  Neon's camera stands 10 m back and 4.4 m up, looking down on the brawl, and its taproom's ceiling is 6.5 m, over any
+  jump and glide the hero has, so he never leaves the building over its walls.

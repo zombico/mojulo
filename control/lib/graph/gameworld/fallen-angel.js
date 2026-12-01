@@ -36,7 +36,13 @@ const f = Object.freeze;
 export const FALLEN_ANGEL_LOOK = f({ kit: 'dive-bar' });
 // the taproom: a dive, small and close under its tin ceiling (its brawl's laws ask a bigger room: said as advice, and
 // its later waves come in by its doorways where the room has no ground for them, tasks.js)
-export const BAR_ROOM = f({ w: 13, d: 10, h: 4.2 });
+// (its ceiling high, 6.5 m: a double jump and a glide never carry the hero up through it and out of the building)
+export const BAR_ROOM = f({ w: 13, d: 10, h: 6.5 });
+// the bar's camera: further back and higher than the follow camera's, looking down on the brawl, so the room's fight is
+// seen whole and its walls do not pull the camera in onto the hero's back
+// (and a wall behind him met by rising over him or swinging aside, the clearest line round it, before pulling in onto his
+// back: the camera's `clear`)
+export const BAR_CAMERA = f({ dist: 10, height: 4.4, lookH: 0.9, clear: true });
 
 // the bestiary the bar adds: the patrons' true forms, monsters on two legs and nothing like the people they wore, each a
 // kin held below the door (foes/people.js `humanity`: the beast's body, never a person's with its ears; below the clothed
@@ -134,6 +140,7 @@ export function barLevel({ opening = BAR_OPENING } = {}) {
     name: "The Devil's Neon",
     // (its taproom a dive's, BAR_ROOM)
     building: { use: 'tavern', kit: FALLEN_ANGEL_LOOK.kit, rooms: { taproom: { ...BAR_ROOM } } },
+    camera: { ...BAR_CAMERA },
     // (the brawl begun as the opening ends; with the opening held back, as the hero walks into it, its foes standing)
     goal: { tasks: [{ fight: 'brawl', at: 'taproom', ...(opening ? { after: 'walk-in' } : {}), teach: [...BAR_TEACH.teach], holding: BAR_TEACH.holding }] },
   };
