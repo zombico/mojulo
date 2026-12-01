@@ -11,7 +11,7 @@ export const INFILTRATION = Object.freeze({ half: 20, cone: 0.6, range: 14, spee
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z][a-z0-9-]{0,40}$/;
 const r2 = (v) => Math.round(v * 100) / 100;
-const KEYS = ['ground', 'start', 'heading', 'exit', 'cover', 'guards', 'alarm', 'backup', 'tasks', 'sea', 'scenery', 'marks', 'night', 'kit'];
+const KEYS = ['ground', 'start', 'heading', 'exit', 'cover', 'guards', 'lying', 'things', 'alarm', 'backup', 'tasks', 'sea', 'scenery', 'marks', 'night', 'kit'];
 // (how far from the floor's middle a thing seen, not walked, may stand: an island across the water, a mark a scene frames)
 const FAR = 3000;
 const ALARM_KEYS = ['confirm', 'radio', 'found', 'detected', 'vigilant', 'sweep', 'every'];
@@ -170,6 +170,27 @@ export function readInfiltration(v, at = 'infiltration') {
     if (v.backup.wears !== undefined && (typeof v.backup.wears !== 'string' || !ID.test(v.backup.wears))) fail('.backup.wears is a lowercase name of the garrison: the made guard the backup are');
     backup = { count: v.backup.count, from: place(v.backup.from, '.backup.from'), ...(v.backup.wears ? { wears: v.backup.wears } : {}) };
   }
+  // LYING: bodies down from the start (a room's downed soldiers): each its id, the figure it wears, where it lies and the way
+  // its head points (degrees); inert, never found, got up only by a scene (`rise`)
+  if (!Array.isArray(v.lying ?? [])) fail('.lying is a list of bodies down from the start: { id, wears?, at, heading? }');
+  const lying = (v.lying ?? []).map((b, i) => {
+    const w = `.lying[${i}]`;
+    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'wears', 'at', 'heading'].includes(k))) fail(`${w} is { id, wears?, at, heading? }: a body down from the start`);
+    if (b.heading !== undefined && !Number.isFinite(b.heading)) fail(`${w}.heading is degrees`);
+    if (b.wears !== undefined && typeof b.wears !== 'string') fail(`${w}.wears is a made guard's name (the garrison's)`);
+    return { id: named(b.id, w), ...(b.wears ? { wears: b.wears } : {}), at: place(b.at, `${w}.at`), heading: r2(b.heading ?? 0) };
+  });
+  // THINGS: small objects a scene shows and moves (a keycard slid across a floor): a box of a size and a colour, standing
+  // `z` over the floor, `hidden` until a scene spawns it
+  if (!Array.isArray(v.things ?? [])) fail('.things is a list of small objects a scene moves: { id, at, size, colour, z?, hidden? }');
+  const things = (v.things ?? []).map((b, i) => {
+    const w = `.things[${i}]`;
+    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'at', 'size', 'colour', 'z', 'hidden'].includes(k))) fail(`${w} is { id, at, size, colour, z?, hidden? }`);
+    if (!(Array.isArray(b.size) && b.size.length === 3 && b.size.every((s) => Number.isFinite(s) && s > 0 && s <= 3))) fail(`${w}.size is [w, d, h] metres, each above 0 and at most 3`);
+    if (!HEX.test(b.colour ?? '')) fail(`${w}.colour is #rrggbb`);
+    if (b.z !== undefined && !(Number.isFinite(b.z) && b.z >= 0 && b.z <= 4)) fail(`${w}.z is metres over the floor, 0 to 4`);
+    return { id: named(b.id, w), at: place(b.at, `${w}.at`), size: b.size.slice(), colour: b.colour, z: r2(b.z ?? 0), ...(b.hidden ? { hidden: true } : {}) };
+  });
   if (!Array.isArray(v.tasks ?? [])) fail('.tasks is a list');
   const tasks = (v.tasks ?? []).map((t, i) => {
     const w = `.tasks[${i}]`;
@@ -203,6 +224,6 @@ export function readInfiltration(v, at = 'infiltration') {
   // place of the world's own; none said, the world's
   if (v.kit !== undefined && !(Array.isArray(v.kit) && v.kit.length >= 1 && v.kit.length <= 6 && v.kit.every((k) => typeof k === 'string' && /^[a-z][a-z0-9-]{0,30}$/.test(k)))) fail('.kit is 1 to 6 arms words (the sleep dart: dart; a pistol: handgun)');
   const heading = ((v.heading ?? 90) * Math.PI) / 180;
-  return { half, ...(deck ? { deck } : {}), ...(ship ? { ship } : {}), ...(pen ? { pen } : {}), ...(yard ? { yard } : {}), ...(site ? { site } : {}), ...(building ? { building } : {}), start, heading: r2(heading), exit, cover, guards, alarm, backup, tasks, ...(sea ? { sea } : {}), ...(scenery.length ? { scenery } : {}), ...(marks.length ? { marks } : {}), ...(v.night ? { night: true } : {}), ...(v.kit ? { kit: v.kit.slice() } : {}) };
+  return { half, ...(deck ? { deck } : {}), ...(ship ? { ship } : {}), ...(pen ? { pen } : {}), ...(yard ? { yard } : {}), ...(site ? { site } : {}), ...(building ? { building } : {}), start, heading: r2(heading), exit, cover, guards, ...(lying.length ? { lying } : {}), ...(things.length ? { things } : {}), alarm, backup, tasks, ...(sea ? { sea } : {}), ...(scenery.length ? { scenery } : {}), ...(marks.length ? { marks } : {}), ...(v.night ? { night: true } : {}), ...(v.kit ? { kit: v.kit.slice() } : {}) };
 }
 

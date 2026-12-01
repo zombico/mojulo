@@ -392,3 +392,30 @@
   racks and instruments back by it. The prologue's engineering lab: islands of drafting desks, the six boards and the
   console on the north wall, terminal 3 the console (the card accepted, nothing more said), five of the lab's soldiers
   on its walkways and lanes; where its downed soldiers and Krait will lie marked for the hold-up.
+- **Screens that stream** (era/compose-dress.js `screen` parts; scene/channels/screens.js): a piece's screen says what it
+  shows, `text` (a log scrolling up, its warnings in amber, a cursor), `numbers` (a table of figures ticking over, the
+  changed ones bright) or `diagram` (a walker's frame on a faint grid, its joints blinking, a sweep crossing it, a gauge
+  filling); the stage draws its dark glass and lists it, and the page lays a canvas on it redrawn on its clock (a
+  capture's pinned clock draws the same frame). A page with no screens carries none of it. The test console's three
+  screens stream so, in place of the still readouts.
+- **Bodies that lie, and rise** (gameworld/infiltration-words.js `lying`; worlds/controllable/knockout.js `lies`,
+  cast.js `rise`; playscape/ui/cast.js): a stealth level may lay bodies down from the start (a room's downed soldiers:
+  `{ id, wears?, at, heading? }`), a guard's figure, still, knocked out from the first step and already on its back, and
+  inert: the pilot takes no hold of it, a teammate never finds it, the alarm never counts it, the radar does not show
+  it. A scene's `{ rise: who }` gets one up, off its back and on its feet, a body to walk.
+- **A scene arms, disarms and aims a body** (worlds/controllable/cast.js, playscape/ui/cast.js `holster`, `aim`, `arm`):
+  `{ holster: who }` puts its weapon away (the weapon menu's unarmed); `{ arm: { who, slot, draw: true } }` takes one it
+  carries back in hand (and picks one up, as before); `{ aim: { who, target } }` turns it to the target with its gun
+  raised at it (its figure's `fire` clip, the weapon up), no round fired, and with no target lowers it. `{ strike: { who,
+  target, push? } }` lands a blow in a scene: the striker turned to the target, the target's hit shown (its flinch),
+  knocked back along the line and turned to face it, no hp taken. A stealth level's `things` are small objects a scene
+  shows and moves (`{ id, at, size, colour, z?, hidden? }`: a box of their size and colour, unlit, hidden till spawned):
+  the keycard slid across the floor.
+- **Krait's hold-up** (scripts/spikes/jericho/world.json; era/compose-dress.js `lift-door`): the engineering lab's service
+  lift (its doors, their call panel lit) on the north wall, the console and the boards beside it; Krait and two of the
+  lab's soldiers lying by the boards from the start. The third card in, the hold-up: the lab's soldiers gone from it, Coral
+  to the boards with his gun put away, Krait up in the lane behind him and four metres off it, his gun raised at Coral
+  ("Freeze. Hand over the key."), a low shot on him, the exchange, the keycard slid along the floor halfway between them
+  (seen over Coral's shoulder), Krait lowering his gun to bend for it and Coral's dive, the fight held in one two-shot
+  (blows traded, each a strike and a flinch, knocked back, dust and shakes) then in close cuts, the roll past each other (Coral up with the pistol in hand, Krait backed to the lift with the card), the encryption
+  line, and Krait gone, Coral's rounds sparking off the doors.

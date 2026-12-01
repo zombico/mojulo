@@ -59,6 +59,8 @@ export const NEUTRAL_INPUTS = Object.freeze([
   'comms', 'calls',
   // (the sea under a ship a level holds still, channels/controllable/boat-water.js)
   'shipSea',
+  // (a stage's screens streaming their text, figures and schematics, channels/screens.js)
+  'screens',
 ]);
 
 /** The form render's own inputs: what it draws as material in the place of paint (only a 'form' era's read carries one):

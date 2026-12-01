@@ -5,7 +5,8 @@
  * the rest as they were.
  *
  *   PIECES        { kind: { class, w, d, h, stack?, solid?, parts: [[u0, u1, v0, v1, z0, z1, surface] | ['prism', u, v,
- *                 r, z0, z1, sides, surface] | ['glow', u0, u1, v0, v1, z0, z1, colour, strength] (a screen, lit)] } }: a piece in its own frame (u along the wall it backs on, v out from
+ *                 r, z0, z1, sides, surface] | ['glow', u0, u1, v0, v1, z0, z1, colour, strength] (a panel, lit) |
+ *                 ['screen', u0, u1, v0, v1, z0, z1, show] (a screen the page streams: SCREEN_SHOWS)] } }: a piece in its own frame (u along the wall it backs on, v out from
  *                 it, z up, metres), each part painted with a surface of the kit (so a piece takes the composed palette);
  *                 `class` what it is to breakability (playscape/destruct/breakability.js), `stack` how many high it
  *                 stands, `solid: false` for a thing that blocks nothing (a sign)
@@ -17,7 +18,8 @@
  *   layProps(plan) → [{ id, kind, room, at: [x, y], facing, level?, scale?, set?, wall? }]: the default; ids are places
  *                 (`hall/+y/crate-2`, `hall/focus/generator`); a set piece the focus's doorway approach or stair takes
  *                 moves to the nearest clear place, it is not dropped; a great object scaled with its room (`scale`)
- *   propFaces(plan, items, surf) → { faces, anchors }: each item's faces named by its id (`node`), an anchor each (kind
+ *   propFaces(plan, items, surf) → { faces, anchors, screens? }: (screens: [{ at, n, r, w, h, show, seed }], each screen's
+ *                 middle on its glass, its facing, its right as it is seen, its size, what it shows) each item's faces named by its id (`node`), an anchor each (kind
  *                 'prop', its class the form) so a collider stands for it and breakability can take it
  *   dressLaws(plan, items) → laws: no item in a keep-out, every focus's sightline clear, each room's count
  */
@@ -33,6 +35,12 @@ const B = (u0, u1, v0, v1, z0, z1, s) => [u0, u1, v0, v1, z0, z1, s];
 // a lit part (a screen, a readout on it): drawn in its own colour and glowing at `strength`, as a booth's screens are
 // (bay-glass.js), not painted with a surface of the kit
 const G = (u0, u1, v0, v1, z0, z1, colour, strength) => ['glow', u0, u1, v0, v1, z0, z1, colour, strength];
+// a screen (what it shows: 'text' a log scrolling, 'numbers' a table of figures ticking over, 'diagram' a schematic swept):
+// its dark glass drawn lit, and the screen listed for the page to stream on it (scene/channels/screens.js)
+const S = (u0, u1, v0, v1, z0, z1, show) => ['screen', u0, u1, v0, v1, z0, z1, show];
+export const SCREEN_SHOWS = Object.freeze(['text', 'numbers', 'diagram']);
+const SCREEN_GLASS = Object.freeze({ colour: '#06141d', strength: 0.5 });
+const FACING_N = Object.freeze({ '+y': [0, 1, 0], '-y': [0, -1, 0], '+x': [1, 0, 0], '-x': [-1, 0, 0] });
 // a furniture-door piece turned from facing +y to face its way: [xx, xy, yx, yy]
 const TURN = Object.freeze({ '+y': [1, 0, 0, 1], '-y': [-1, 0, 0, -1], '+x': [0, 1, -1, 0], '-x': [0, -1, 1, 0] });
 export const PIECES = Object.freeze({
@@ -72,13 +80,18 @@ export const PIECES = Object.freeze({
   container: { class: 'lockers', w: 6.0, d: 2.4, h: 2.6, parts: [B(0, 6, 0, 2.4, 0.15, 2.45, 'services'), B(0, 6, 0, 2.4, 0, 0.15, 'beam'), B(0, 6, 0, 2.4, 2.45, 2.6, 'beam'), B(0, 0.12, 0, 2.4, 0.15, 2.45, 'beam'), B(5.88, 6, 0, 2.4, 0.15, 2.45, 'trim'),
     ...[1, 2, 3, 4, 5].map((i) => B(i - 0.04, i + 0.04, 2.4, 2.43, 0.2, 2.4, 'beam'))] },
   'radio-console': { class: 'bench', w: 1.8, d: 0.8, h: 1.6, parts: [B(0, 1.8, 0, 0.8, 0.7, 0.75, 'cabinet'), B(0, 0.5, 0, 0.75, 0, 0.7, 'cabinet'), B(1.3, 1.8, 0, 0.75, 0, 0.7, 'cabinet'), B(0.1, 1.7, 0, 0.45, 0.75, 1.55, 'services'), B(0.15, 1.65, 0.45, 0.47, 0.85, 1.45, 'trim')] },
-  // a test console: a desk before a panel, three screens on it with their readouts lit (a status table, a histogram, a
-  // trace under its red limit): what reads the machine on a test bay's floor
-  'test-console': { class: 'bench', w: 2.4, d: 0.95, h: 2.02, parts: [B(0, 2.4, 0.15, 0.9, 0, 0.9, 'cabinet'), B(0, 2.4, 0.15, 0.95, 0.9, 0.95, 'trim'), B(0, 2.4, 0, 0.12, 0, 2.0, 'services'), B(0, 2.4, 0, 0.14, 1.98, 2.02, 'trim'), G(0.12, 0.82, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(0.85, 1.55, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(1.58, 2.28, 0.12, 0.14, 1.12, 1.76, '#0b2433', 0.8), G(0.17, 0.69, 0.14, 0.15, 1.62, 1.655, '#5fd3ff', 1.7), G(0.17, 0.51, 0.14, 0.15, 1.52, 1.555, '#5fd3ff', 1.7), G(0.17, 0.77, 0.14, 0.15, 1.42, 1.455, '#5fd3ff', 1.7), G(0.17, 0.45, 0.14, 0.15, 1.32, 1.355, '#5fd3ff', 1.7), G(0.17, 0.63, 0.14, 0.15, 1.22, 1.255, '#5fd3ff', 1.7), G(0.91, 0.955, 0.14, 0.15, 1.18, 1.36, '#74f08c', 1.7), G(0.985, 1.03, 0.14, 0.15, 1.18, 1.49, '#74f08c', 1.7), G(1.06, 1.105, 0.14, 0.15, 1.18, 1.62, '#74f08c', 1.7), G(1.135, 1.18, 0.14, 0.15, 1.18, 1.44, '#74f08c', 1.7), G(1.21, 1.255, 0.14, 0.15, 1.18, 1.7, '#74f08c', 1.7), G(1.285, 1.33, 0.14, 0.15, 1.18, 1.56, '#74f08c', 1.7), G(1.36, 1.405, 0.14, 0.15, 1.18, 1.4, '#74f08c', 1.7), G(1.435, 1.48, 0.14, 0.15, 1.18, 1.65, '#74f08c', 1.7), G(1.63, 1.697, 0.14, 0.15, 1.36, 1.39, '#ffb347', 1.8), G(1.697, 1.764, 0.14, 0.15, 1.48, 1.51, '#ffb347', 1.8), G(1.764, 1.831, 0.14, 0.15, 1.44, 1.47, '#ffb347', 1.8), G(1.831, 1.898, 0.14, 0.15, 1.61, 1.64, '#ffb347', 1.8), G(1.898, 1.965, 0.14, 0.15, 1.56, 1.59, '#ffb347', 1.8), G(1.965, 2.032, 0.14, 0.15, 1.68, 1.71, '#ffb347', 1.8), G(2.032, 2.099, 0.14, 0.15, 1.52, 1.55, '#ffb347', 1.8), G(2.099, 2.166, 0.14, 0.15, 1.46, 1.49, '#ffb347', 1.8), G(2.166, 2.233, 0.14, 0.15, 1.58, 1.61, '#ffb347', 1.8), G(1.63, 2.23, 0.14, 0.15, 1.69, 1.705, '#ff5a4f', 1.6)] },
+  // a test console: a desk before a panel, three screens on it streaming (a log scrolling, a table of figures ticking
+  // over, a schematic swept: the page's screens channel): what reads the machine on a test bay's floor
+  'test-console': { class: 'bench', w: 2.4, d: 0.95, h: 2.02, parts: [B(0, 2.4, 0.15, 0.9, 0, 0.9, 'cabinet'), B(0, 2.4, 0.15, 0.95, 0.9, 0.95, 'trim'), B(0, 2.4, 0, 0.12, 0, 2.0, 'services'), B(0, 2.4, 0, 0.14, 1.98, 2.02, 'trim'), S(0.12, 0.82, 0.12, 0.14, 1.12, 1.76, 'text'), S(0.85, 1.55, 0.12, 0.14, 1.12, 1.76, 'numbers'), S(1.58, 2.28, 0.12, 0.14, 1.12, 1.76, 'diagram')] },
   // a design board: a lit blueprint of a siege walker on its stand (its hull with its sloped front and cockpit slit, the
   // cupola and the howitzer, four legs knee-jointed, the ground line; its dimension lines in amber, a title block): what
   // a drawing office is drawing
   'design-board': { class: 'bench', w: 2.4, d: 0.3, h: 2.35, parts: [B(0, 2.4, 0, 0.3, 0, 0.08, 'trim'), B(0.05, 0.15, 0.05, 0.25, 0, 2.35, 'trim'), B(2.25, 2.35, 0.05, 0.25, 0, 2.35, 'trim'), B(0.1, 2.3, 0.12, 0.18, 0.5, 2.3, 'cabinet'), G(0.15, 2.25, 0.18, 0.2, 0.55, 2.25, '#0c2340', 0.7), G(0.7, 1.62, 0.2, 0.21, 1.76, 1.79, '#8fd3ff', 1.5), G(0.7, 1.75, 0.2, 0.21, 1.45, 1.48, '#8fd3ff', 1.5), G(0.7, 0.73, 0.2, 0.21, 1.45, 1.79, '#8fd3ff', 1.5), G(1.62, 1.655, 0.2, 0.21, 1.48, 1.555, '#8fd3ff', 1.5), G(1.655, 1.69, 0.2, 0.21, 1.555, 1.63, '#8fd3ff', 1.5), G(1.69, 1.725, 0.2, 0.21, 1.63, 1.705, '#8fd3ff', 1.5), G(1.725, 1.76, 0.2, 0.21, 1.705, 1.78, '#8fd3ff', 1.5), G(1.52, 1.66, 0.2, 0.21, 1.62, 1.645, '#d8ecff', 1.3), G(0.95, 1.45, 0.2, 0.21, 1.9, 1.93, '#8fd3ff', 1.5), G(0.95, 0.98, 0.2, 0.21, 1.79, 1.93, '#8fd3ff', 1.5), G(1.42, 1.45, 0.2, 0.21, 1.79, 1.93, '#8fd3ff', 1.5), G(1.45, 2.1, 0.2, 0.21, 1.83, 1.87, '#8fd3ff', 1.5), G(2.1, 2.16, 0.2, 0.21, 1.8, 1.9, '#8fd3ff', 1.5), G(0.8, 0.835, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(0.71, 0.835, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(0.71, 0.745, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(0.62, 0.835, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.0, 1.035, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(0.91, 1.035, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(0.91, 0.945, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(0.82, 1.035, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.36, 1.395, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(1.36, 1.485, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(1.45, 1.485, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(1.36, 1.575, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.56, 1.595, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(1.56, 1.685, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(1.65, 1.685, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(1.56, 1.775, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(0.2, 2.2, 0.2, 0.21, 0.92, 0.93, '#8fd3ff', 0.9), G(0.7, 2.16, 0.2, 0.21, 0.72, 0.735, '#ffb347', 1.4), G(0.7, 0.715, 0.2, 0.21, 0.68, 0.78, '#ffb347', 1.4), G(2.145, 2.16, 0.2, 0.21, 0.68, 0.78, '#ffb347', 1.4), G(0.33, 0.345, 0.2, 0.21, 0.96, 1.93, '#ffb347', 1.4), G(0.29, 0.39, 0.2, 0.21, 0.96, 0.975, '#ffb347', 1.4), G(0.29, 0.39, 0.2, 0.21, 1.915, 1.93, '#ffb347', 1.4), G(1.78, 2.2, 0.2, 0.21, 0.58, 0.6, '#d8ecff', 1.1), G(1.78, 2.2, 0.2, 0.21, 0.64, 0.655, '#d8ecff', 1.1), G(1.78, 1.795, 0.2, 0.21, 0.58, 0.655, '#d8ecff', 1.1)] },
+  // a service lift's doors on a wall: a steel frame, two leaves shut, the call panel lit beside them (what a body goes
+  // through and is gone)
+  'lift-door': { class: 'bench', w: 2.6, d: 0.25, h: 2.9, solid: true, parts: [B(0, 0.2, 0, 0.25, 0, 2.9, 'trim'), B(2.0, 2.2, 0, 0.25, 0, 2.9, 'trim'), B(0, 2.2, 0, 0.25, 2.6, 2.9, 'trim'),
+    B(0.2, 1.09, 0.04, 0.14, 0, 2.6, 'services'), B(1.11, 2.0, 0.04, 0.14, 0, 2.6, 'services'), B(1.09, 1.11, 0.02, 0.15, 0, 2.6, 'trim'),
+    B(2.3, 2.55, 0, 0.1, 1.1, 1.55, 'trim'), G(2.36, 2.49, 0.1, 0.12, 1.3, 1.42, '#ffb347', 1.6), G(0.2, 2.0, 0.15, 0.16, 2.62, 2.66, '#7fe3ff', 1.2)] },
   'ops-table': { class: 'set-piece', w: 3.2, d: 1.8, h: 0.95, parts: [B(0.3, 2.9, 0.3, 1.5, 0, 0.85, 'cabinet'), B(0, 3.2, 0, 1.8, 0.85, 0.95, 'paint'), B(0.1, 3.1, 0.1, 1.7, 0.95, 0.97, 'trim')] },
   'mess-table': { class: 'bench', w: 2.4, d: 1.8, h: 0.76, parts: [B(0, 2.4, 0.5, 1.3, 0.72, 0.76, 'cabinet'), B(0.1, 0.18, 0.55, 1.25, 0, 0.72, 'trim'), B(2.22, 2.3, 0.55, 1.25, 0, 0.72, 'trim'),
     B(0, 2.4, 0.05, 0.4, 0.42, 0.46, 'cabinet'), B(0, 2.4, 1.4, 1.75, 0.42, 0.46, 'cabinet'), B(0.1, 0.15, 0.1, 0.35, 0, 0.42, 'trim'), B(2.25, 2.3, 0.1, 0.35, 0, 0.42, 'trim'), B(0.1, 0.15, 1.45, 1.7, 0, 0.42, 'trim'), B(2.25, 2.3, 1.45, 1.7, 0, 0.42, 'trim')] },
@@ -596,7 +609,7 @@ function loadParts(P, L, seed) {
 }
 
 export function propFaces(plan, items, surf) {
-  const faces = [], anchors = [], rooms = new Map(plan.rooms.map((r) => [r.id, r]));
+  const faces = [], anchors = [], screens = [], rooms = new Map(plan.rooms.map((r) => [r.id, r]));
   for (const it of items) {
     const r = rooms.get(it.room), P = PIECES[it.kind];
     if (!r || !P) continue;
@@ -613,7 +626,16 @@ export function propFaces(plan, items, surf) {
       }
     }
     for (const p of P.furniture ? [] : it.load && LOADED[it.kind] ? loadParts(P, LOADED[it.kind], hashOf(`load|${it.id}`)) : P.parts) {
-      if (p[0] === 'glow') {
+      if (p[0] === 'screen') {
+        // (a screen: its glass lit dark, and listed for the page: its face's middle a hair proud of the glass, out the way
+        // the piece faces, its right as it is seen)
+        const [, u0, u1, v0, v1, pz0, pz1, show] = p, [mn, mx] = partBox(it, [u0, u1, v0, v1, pz0, pz1], z0), lit = [], n = FACING_N[it.facing];
+        box(lit, mn.map(r5), mx.map(r5), { scale: 1, group: 'stage:lamp' }, 2);
+        for (const f of lit) out.push({ corners: f.corners, normal: f.normal, outNormal: f.outNormal, fill: SCREEN_GLASS.colour, group: 'stage:lamp', emissive: hexRgb(SCREEN_GLASS.colour), emissiveStrength: SCREEN_GLASS.strength });
+        const c = [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2), half = [0, 1].map((k) => (mx[k] - mn[k]) / 2), r = [-n[1], n[0], 0];
+        const at = [r5(c[0] + n[0] * (half[0] + 0.004)), r5(c[1] + n[1] * (half[1] + 0.004)), r5(c[2])];
+        screens.push({ at, n, r, w: r5(Math.abs(r[0]) * (mx[0] - mn[0]) + Math.abs(r[1]) * (mx[1] - mn[1])), h: r5(mx[2] - mn[2]), show, seed: hashOf(`screen|${it.id}|${screens.length}`) % 100000 });
+      } else if (p[0] === 'glow') {
         // (a lit part: its faces in its colour, glowing; the lamp group's, as a booth's screens)
         const [, u0, u1, v0, v1, pz0, pz1, colour, strength] = p, [mn, mx] = partBox(it, [u0, u1, v0, v1, pz0, pz1], z0), lit = [];
         box(lit, mn.map(r5), mx.map(r5), { scale: 1, group: 'stage:lamp' }, 2);
@@ -630,7 +652,7 @@ export function propFaces(plan, items, surf) {
     for (const f of out) faces.push({ ...f, node: it.id });
     anchors.push({ id: it.id, kind: 'prop', form: P.class, room: it.room, at: [it.at[0], it.at[1], r5(z0)], ...(P.see ? { see: true } : P.solid === false ? {} : { solid: true }), ...(it.breakable !== undefined ? { breakable: it.breakable } : {}) });
   }
-  return { faces, anchors };
+  return { faces, anchors, ...(screens.length ? { screens } : {}) };
 }
 
 /** The dressing's laws: nothing in a keep-out (a doorway's approach, a stair), every focus's sightline clear, each room's count. */

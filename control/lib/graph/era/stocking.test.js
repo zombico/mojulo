@@ -47,14 +47,18 @@ describe('a base building stocked', () => {
     expect(bay.props.some((it) => roleOf(it.room) === 'test-control' && it.kind === 'radio-console')).toBe(true);
   });
 
-  it('a test console\'s screens are lit: its readouts glowing in their own colours, the rest the kit\'s surfaces', () => {
+  it('a test console\'s three screens are listed for the page to stream, on its glass, facing the way it faces', () => {
     const plan = planStage(withProgram(resolveCompose({ kind: 'stage', program: { use: 'test-bay', seed: 1 }, compose: 'military greys' })));
     const hall = plan.rooms.find((r) => roleOf(r.id) === 'test-bay'), it = { id: 'c', kind: 'test-console', room: hall.id, at: [(hall.x0 + hall.x1) / 2, (hall.y0 + hall.y1) / 2], facing: '+y' };
-    const { faces } = propFaces(plan, [it], (k) => ({ key: k, scale: 1, group: `stage:${k}` }));
-    const lit = faces.filter((f) => f.emissive), fills = new Set(lit.map((f) => f.fill));
-    expect(lit.length).toBe(PIECES['test-console'].parts.filter((p) => p[0] === 'glow').length * 6);
-    expect(fills.size).toBeGreaterThanOrEqual(4);                                 // (the screens and three readouts' colours)
-    expect(faces.some((f) => !f.emissive && f.texture)).toBe(true);
+    const { faces, screens } = propFaces(plan, [it], (k) => ({ key: k, scale: 1, group: `stage:${k}` }));
+    expect(screens.map((q) => q.show)).toEqual(['text', 'numbers', 'diagram']);
+    for (const q of screens) {
+      expect(q.n).toEqual([0, 1, 0]);
+      expect(q.at[1]).toBeGreaterThan(it.at[1] - PIECES['test-console'].d / 2);    // (on the glass, out the way it faces)
+      expect(q.w).toBeCloseTo(0.7, 3); expect(q.h).toBeCloseTo(0.64, 3);
+    }
+    expect(faces.filter((f) => f.emissive).length).toBe(18);                       // (the three panes of glass, lit dark)
+    expect(propFaces(plan, [{ ...it, kind: 'desk' }], (k) => ({ key: k, scale: 1, group: `stage:${k}` })).screens).toBeUndefined();
   });
 
   it('a drawing floor laid in islands keeps its wall stock: its console, and its design boards beside it on the one wall', () => {

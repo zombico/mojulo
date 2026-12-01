@@ -37,6 +37,24 @@ describe('the infiltration level', () => {
     expect(O).toMatchObject({ say: 'place', quiet: true });
   });
 
+  it('lays its lying bodies down from the start: still, inert, no mind, a guard\'s figure; refused malformed', () => {
+    const Pl = readInfiltration({ ...SPEC, lying: [{ id: 'krait', at: [4, 4], heading: 90 }] }), C = infiltrationCast(G, Pl);
+    const k = C.entities.find((e) => e.id === 'krait');
+    expect(k.rule).toMatchObject({ type: 'static', lies: true });
+    expect(k.transform.heading).toBeCloseTo(Math.PI / 2, 2);
+    expect(k.body.figure).toBe(C.entities.find((e) => e.id === C.guards[0]).body.figure);
+    expect(C.guards).not.toContain('krait');
+    expect(k.body.targetRim).toEqual([0, 0, 0]);                  // (an aim's rim on it lights nothing)
+    expect(() => readInfiltration({ ...SPEC, lying: [{ id: 'k', at: [4, 4], pose: 'x' }] })).toThrow(/lying\[0\] is \{ id, wears\?, at, heading\? \}/);
+  });
+
+  it('stands its things, a scene\'s small objects: a box of their size and colour, hidden till spawned', () => {
+    const Pt = readInfiltration({ ...SPEC, things: [{ id: 'keycard', at: [1, 2], size: [0.3, 0.19, 0.025], colour: '#ffd54a', hidden: true }] }), C = infiltrationCast(G, Pt);
+    const k = C.entities.find((e) => e.id === 'keycard');
+    expect(k).toMatchObject({ dormant: true, rule: { type: 'static' }, body: { shape: 'box', size: [0.3, 0.19, 0.025], color: '#ffd54a' } });
+    expect(() => readInfiltration({ ...SPEC, things: [{ id: 'k', at: [1, 2], size: [0.3, 0.2], colour: '#ffd54a' }] })).toThrow(/size is \[w, d, h\]/);
+  });
+
   it('stands the operative at its start and each guard on its round, the garrison alarmed, the backup asleep', () => {
     const P = readInfiltration(SPEC);
     const C = infiltrationCast(G, P);

@@ -157,6 +157,8 @@ function onLand(P) {
   const L = { ...P, floor: T.floor, heading: T.heading(P.heading), start: w(P.start), _site: T,
     tasks: P.tasks.map((t) => (t.at ? { ...t, at: w(t.at) } : t)), ...(P.exit ? { exit: { ...P.exit, at: w(P.exit.at) } } : {}),
     guards: P.guards.map((g) => ({ ...g, at: w(g.at), ...(g.to ? { to: w(g.to) } : {}), ...(g.facing ? { facing: w(g.facing) } : {}) })),
+    ...(P.lying ? { lying: P.lying.map((b) => ({ ...b, at: w(b.at) })) } : {}),
+    ...(P.things ? { things: P.things.map((b) => ({ ...b, at: w(b.at) })) } : {}),
     ...(P.backup ? { backup: { ...P.backup, from: w(P.backup.from) } } : {}),
     ...(P.marks ? { marks: P.marks.map((m) => ({ ...m, at: [...w(m.at.slice(0, 2)), (m.at[2] ?? 0) + T.floor] })) } : {}) };
   LANDED.set(P, L);
@@ -314,6 +316,12 @@ export function infiltrationCast(G, P0, { refs = {}, stunt = false } = {}) {
       rule: { ...guard0.rule, alarm, speed: w.kind === 'patrol' ? (w.speed ?? INFILTRATION.speed) : 0, sightCone: w.cone ?? INFILTRATION.cone, sightRange: w.range ?? INFILTRATION.range,
         foe: { ...guard0.rule.foe, stretch, ...(w.kind === 'patrol' ? { ends: [[w.at[0], w.at[1], r2(fl + INFILTRATION.eye)], [to[0], to[1], r2(fl + INFILTRATION.eye)]] } : {}), ...(w.look ? { patrol: { ...(guard0.rule.foe?.patrol ?? {}), look: w.look } } : {}) } } };
   });
+  // (the bodies LYING from the start, the room's downed soldiers: a guard's figure, still, down from the first step and
+  // inert (worlds/controllable/knockout.js `lies`), got up only by a scene's `rise`; no mind, no round, not the radar's)
+  // (and its target's highlight dark: an aim that falls on one in a scene lights nothing; with none the page's rim keeps
+  // the colour it last had)
+  const lying = (P.lying ?? []).map((b) => ({ id: b.id, body: { ...guard0.body, ...wearing(b.wears).body, targetRim: [0, 0, 0] }, transform: { pos: [b.at[0], b.at[1], r2(fl + INFILTRATION.eye)], heading: r2((b.heading * Math.PI) / 180) },
+    rule: { type: 'static', lies: true, ...Object.fromEntries(['eye', 'collideHeight', 'collideRadius', 'stride'].filter((k) => guard0.rule[k] !== undefined).map((k) => [k, guard0.rule[k]])) } }));
   const backup = backupIds.map((id) => ({ ...guard0, id, ...wearing(P.backup?.wears), dormant: true, transform: { pos: from.slice(), heading: -Math.PI / 2 }, rule: { ...guard0.rule, alarm } }));
   // (the guards' figure is the yard's guard's, one figure every guard shares; the yard's targets left out)
   // (the TARGET's highlight, the page's rim round the guard the aim is on: an additive shell, so a dimmer colour is a
@@ -328,5 +336,7 @@ export function infiltrationCast(G, P0, { refs = {}, stunt = false } = {}) {
   const S = P.ship ? shipOf(P) : P.pen ? penOf(P).ship : P.site || P.building ? siteShip(P) : null;
   if (S) figures.ship = S.figure;
   const ship = S ? [{ id: 'ship', rule: { type: 'static' }, body: { type: 'figure-rig', figure: 'ship' }, transform: { pos: S.at.slice(), heading: S.heading } }] : [];
-  return { figures, entities: [hero, ...guards, ...backup, ...ship], camera: M.camera, events: M.events, fxStyle: M.fxStyle, figureGrade: M.figureGrade, castLight: castLightOf(P, M.castLight), legend: INFILTRATION_LEGEND, guards: [...guards.map((g) => g.id), ...backupIds] };
+  // (the THINGS a scene moves: a box of their size and colour, unlit, its middle `z` over the floor; hidden till spawned)
+  const things = (P.things ?? []).map((b) => ({ id: b.id, rule: { type: 'static' }, body: { type: 'mesh', shape: 'box', size: b.size.slice(), color: b.colour, marker: false }, transform: { pos: [b.at[0], b.at[1], r2(fl + b.z + b.size[2] / 2)], heading: 0 }, ...(b.hidden ? { dormant: true } : {}) }));
+  return { figures, entities: [hero, ...guards, ...lying, ...things, ...backup, ...ship], camera: M.camera, events: M.events, fxStyle: M.fxStyle, figureGrade: M.figureGrade, castLight: castLightOf(P, M.castLight), legend: INFILTRATION_LEGEND, guards: [...guards.map((g) => g.id), ...backupIds] };
 }

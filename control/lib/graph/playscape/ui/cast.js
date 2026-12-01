@@ -75,6 +75,11 @@ export const CAST_THEN = Object.freeze({
   walk: "{ walk: { who, to: place | [places], speed?, then?: 'stay' | 'loop' | 'back', face?, pose?, find? } } a path: straight lines, the world's walls push it out; find: true walks each leg round what stands in the way",
   glide: '{ glide: { who, to: place | [places], seconds? | speed?, face? } } a body carried along straight lines, its height with it (a point [x, y, z], a spot\'s z; [x, y] keeps the height it has: a ship come in, a pod lowered on its cables, a lift): no ground, walls or gait, each leg eased in and out, over seconds (the whole way) or at speed m/s (4); it holds at the last; arrive fires at each point',
   stop: 'end a walk, or a hold at a spot',
+  rise: '{ rise: who } a body lying knocked out (a level\'s `lying`, a sleeper) gets up off its back, a body to walk again',
+  holster: '{ holster: who } its weapon put away: nothing in its hands (the weapon menu\'s unarmed)',
+  arm: '{ arm: { who, slot, draw? } } a weapon of its loadout (its index or its name) in its hands: picked up if it was not carried; draw: true takes one it carries back in hand',
+  strike: '{ strike: { who, target, push? } } a blow lands: who turns to target, target flinches (its hit shown) and is knocked back push metres (0.45), turned to face who; no hp taken',
+  aim: '{ aim: { who, target? } } it turns to target (a character) and raises its gun at it, a round never fired; no target: it lowers it',
   status: `{ status: { who, is, look?, for?, color? } } the character carries a status: is is any name you give it; look is how it shows on the body as it moves (a preset: ${LOOK_NAMES.join(', ')}; a name in play.looks; or its layers), defaulting to the look called is; for seconds, until lifted, or until the cue ends`,
   lift: '{ lift: who | { who, is? } } take a status off (no is: all of them)',
   transfigure: '{ transfigure: { who, into, with? } } who becomes into (a character minted asleep): into wakes where who stands and who goes; with: galvatron (default: skin to wire, the form morphs, re-skin) or any transit',
@@ -233,6 +238,17 @@ export function readCastEffect(k, t, where, ctx = {}) {
     out.with = o.with;
   }
   if (k === 'transfigure') { if (!isStr(o.into) || o.into === who) throw new Error(`${w}.into is the character it becomes (minted asleep)`); out.into = o.into; }
+  if (k === 'arm') {
+    if (!(Number.isInteger(o.slot) && o.slot >= 0) && !isStr(o.slot)) throw new Error(`${w}.slot is the loadout's index or a weapon's name`);
+    out.slot = o.slot;
+    if (o.draw !== undefined) { if (typeof o.draw !== 'boolean') throw new Error(`${w}.draw is true or false`); out.draw = o.draw; }
+  }
+  if (k === 'strike') {
+    if (!isStr(o.target) || o.target === who) throw new Error(`${w}.target is the character the blow lands on`);
+    out.target = o.target;
+    if (o.push !== undefined) { if (!(Number.isFinite(o.push) && o.push >= 0 && o.push <= 3)) throw new Error(`${w}.push is metres, 0 to 3`); out.push = o.push; }
+  }
+  if (k === 'aim' && o.target !== undefined) { if (!isStr(o.target) || o.target === who) throw new Error(`${w}.target is the character it aims at`); out.target = o.target; }
   if (k === 'puff') Object.assign(out, puffOpts(o, w));
   if (k === 'spawn') {
     if (o.at !== undefined) out.at = readPlace(o.at, `${w}.at`);
@@ -312,7 +328,7 @@ const placeAt = (ref, places) => (Array.isArray(ref) ? { at: ref, name: null } :
 export function lowerCastEffect(t, on, frag, places = []) {
   const r = { on, do: 'ctrl', op: t.op, who: t.who };
   if (t.by !== undefined) r.by = t.by;
-  for (const k of ['is', 'for', 'color', 'with', 'into', 'shake', 'k', 'spec', 'scale']) if (t[k] !== undefined) r[k] = t[k];
+  for (const k of ['is', 'for', 'color', 'with', 'into', 'shake', 'k', 'spec', 'scale', 'slot', 'draw', 'target', 'push']) if (t[k] !== undefined) r[k] = t[k];
   if (t.op === 'shake') delete r.who;
   if (BREAK_OPS.includes(t.op)) {
     if (!(t.op === 'dig' && t.who)) delete r.who;

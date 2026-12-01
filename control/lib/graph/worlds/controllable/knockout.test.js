@@ -146,6 +146,53 @@ describe('KO and kill', () => {
     expect(w.byId.g.ko && w.byId.g.ko.how).toBe('takedown'); expect(w.byId.g.body.hp).toBe(100);
   });
 
+  it('a body that lies is down from the first step, on its back, inert: never taken hold of, never found; rise gets it up', () => {
+    const lying = { id: 'k', team: 'guards', rule: { type: 'static', lies: true, eye: 0, collideHeight: 1.8 }, body: { type: 'mesh', hp: 100 }, transform: { pos: [-1.2, 0, 0], heading: 0 } };
+    // (the pilot beside it, a teammate looking straight at it)
+    const w = world({ at: [-2, 0, 0], heading: 0, others: [lying, guard('w', [-6, 0, 0], 0)] });
+    run(w, 60);
+    const k = w.byId.k, wk = w.byId.w;
+    expect(k.ko && k.ko.how).toBe('lies'); expect(k.koLay).toBe(1); expect(k.tumble.angle).toBeCloseTo(-Math.PI / 2, 5);
+    expect(E.koDragTarget(w, w.byId.p)).toBeNull();
+    run(w, 60 * 4);
+    expect(wk.koWake).toBeFalsy();
+    expect(w.alarm?.guards?.phase ?? 'clear').toBe('clear');
+    // (a scene gets it up: off its back, on its feet, its rule its own again; down no more)
+    E.castOps(w, [{ op: 'rise', who: 'k' }]);
+    run(w, 90);
+    expect(k.ko).toBeFalsy(); expect(k.tumble).toBeFalsy(); expect(k.held).toBe(false); expect(k.downed).toBe(false);
+    run(w, 60);
+    expect(k.ko).toBeFalsy();                                   // (not laid down again)
+  });
+
+  it('a scene puts the pilot\'s gun away and back in hand, and raises a risen body\'s gun at it without a round', () => {
+    const lying = { id: 'k', team: 'guards', rule: { type: 'static', lies: true, eye: 0, collideHeight: 1.8 }, body: { type: 'mesh', hp: 100 }, transform: { pos: [3, 4, 0], heading: 0 } };
+    const w = world({ at: [0, 0, 0], others: [lying] }), p = w.byId.p, k = w.byId.k;
+    run(w, 2);
+    const gun = p.weapon;
+    expect(gun).toBeTruthy();
+    E.castOps(w, [{ op: 'holster', who: 'p' }]); run(w, 2);
+    expect(p.weapon).toBeFalsy();
+    E.castOps(w, [{ op: 'arm', who: 'p', slot: 0, draw: true }]); run(w, 2);
+    expect(p.weapon).toBe(gun);
+    // (up, and aimed: turned to the pilot, its gun raised; no round, the pilot unhurt)
+    E.castOps(w, [{ op: 'rise', who: 'k' }]); run(w, 90);
+    E.castOps(w, [{ op: 'aim', who: 'k', target: 'p' }]); run(w, 60);
+    expect(k.aiFire).toBe(1); expect(k.weapon).toBeTruthy();
+    expect(k.transform.heading).toBeCloseTo(Math.atan2(-4, -3), 3);
+    expect(p.body.hp).toBe(100);
+    E.castOps(w, [{ op: 'aim', who: 'k' }]);
+    expect(k.aiFire).toBe(0);
+    // (a blow in a scene: the striker turned to it, the struck shown hit, knocked back along the line and turned to face it)
+    const at = k.transform.pos.slice(), t0 = w.time;
+    E.castOps(w, [{ op: 'strike', who: 'p', target: 'k', push: 0.5 }]);
+    expect(k.hitFlash).toBe(t0);
+    expect(Math.hypot(k.transform.pos[0] - at[0], k.transform.pos[1] - at[1])).toBeCloseTo(0.5, 5);
+    expect(Math.hypot(k.transform.pos[0], k.transform.pos[1])).toBeGreaterThan(Math.hypot(at[0], at[1]));
+    expect(p.transform.heading).toBeCloseTo(Math.atan2(at[1], at[0]), 5);
+    expect(k.body.hp).toBe(100);
+  });
+
   it('a dart in hand is quiet', () => {
     const w = world(); w.byId.p.weapon = w.byId.p.weapon || {};
     run(w, 1);

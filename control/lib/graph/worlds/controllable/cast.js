@@ -10,7 +10,7 @@
  *     hurt { by } / heal { by? }   its body.hp, floored at 0 (a fall) and capped at its hpMax (heal with no by: full)
  *     rearm { by? }           rounds for the weapon in its hand: `by` more in its reserve (a reload draws them), or with
  *                         no reserve (an endless reload) or no by, the magazine full
- *     arm { slot, draw? }     a weapon picked up: its loadout slot (an index or its `name`) carried from now (a slot
+ *     arm { slot, draw? }     (draw: true, one carried already: taken back in hand, out of a holster) a weapon picked up: its loadout slot (an index or its `name`) carried from now (a slot
  *                         `held: false` waits for it) and in hand unless draw is false; one carried already: its rounds
  *                         full again
  *     spawn { fresh }         (fresh) the life starts with the loadout it was minted with: the slots it holds at the
@@ -26,6 +26,13 @@
  *                         (turn toward it, step, ground snap, collider push-out); `then` at the last point: 'stay' (hold
  *                         there, take `face` / `pose`), 'loop', 'back' (walk the points back, then stay)
  *     stop                    end a walk or a hold
+ *     holster                 its weapon put away (carry.js's unarmed, where it carries a kit; else kept aside)
+ *     strike { target, push? } a blow lands: it turns to target; target's hit shown (hitFlash: its flinch), knocked
+ *                         back push metres (0.45) along the line and turned to face it; no hp taken (a scene's fight)
+ *     aim { target? }         it turns to target and raises its gun at it (e.aiFire: the page plays its `fire` clip, the
+ *                         weapon up), no round fired (only a mind fires); no target: lowered
+ *     rise                    a body lying knocked out (knockout.js: a level's `lying`, a sleeper) gets up off its back:
+ *                         its sleep ended, its rising played (knockout.js), its rule its own again; never found as a body
  *     status { is, for?, color? }   (color: [r, g, b], or a burning element's colorant) it carries an element (playscape/elements) from now, for `for` seconds or until
  *                         lifted: e.statuses[is] = { t0, until, color? } on the world clock (the page draws it)
  *     lift { is? }            take one status off, or all of them
@@ -266,7 +273,11 @@ export function buildCast(E) {
         if (i < 0 || i >= lo.length || !e.loadoutWeapons[i]) continue;
         const had = !e.loadoutHeld || e.loadoutHeld[i];
         refill(e.loadoutWeapons[i], lo[i].weapon);
-        if (had) continue;
+        if (had) {
+          // (one carried: draw it back in hand, out of the holster)
+          if (o.draw === true) { if (e.carry && e.carry.holstered) { e.carry.holstered = false; e.carry.stash = null; } e.castHolster = null; e.loadoutIdx = i; e.weapon = e.loadoutWeapons[i]; if (e.body && lo[i].figure) e.body.figure = lo[i].figure; }
+          continue;
+        }
         e.loadoutHeld[i] = true;
         if (o.draw !== false && (e.loadoutIdx || 0) !== i) {
           e.loadoutIdx = i; e.weapon = e.loadoutWeapons[i];
@@ -307,6 +318,28 @@ export function buildCast(E) {
           face: Number.isFinite(o.face) ? o.face * DEG : null, pose: typeof o.pose === 'string' ? o.pose : null,
         };
       } else if (o.op === 'stop') { e.route = null; e.held = false; e.moving = false; }
+      else if (o.op === 'holster') {
+        if (e.carry) { if (!e.carry.holstered) { e.carry.holstered = true; e.carry.stash = e.weapon || null; e.weapon = null; } }
+        else if (e.weapon) { e.castHolster = e.weapon; e.weapon = null; }
+      } else if (o.op === 'strike') {
+        const tg = o.target ? state.byId[o.target] : null;
+        if (!tg || tg.gone || !tg.transform) continue;
+        const dx = tg.transform.pos[0] - e.transform.pos[0], dy = tg.transform.pos[1] - e.transform.pos[1], d = Math.hypot(dx, dy) || 1, push = Number.isFinite(o.push) ? o.push : 0.45;
+        e.transform.heading = Math.atan2(dy, dx); tg.transform.heading = Math.atan2(-dy, -dx);
+        tg.hitFlash = state.time; tg.transform.pos[0] += (dx / d) * push; tg.transform.pos[1] += (dy / d) * push;
+      } else if (o.op === 'aim') {
+        const tg = o.target ? state.byId[o.target] : null;
+        if (tg && !e.downed) {
+          e.weapon = e.weapon || { castHeld: true }; e.aiFire = 1; e.castAim = tg.id;
+          e.transform.heading = Math.atan2(tg.transform.pos[1] - e.transform.pos[1], tg.transform.pos[0] - e.transform.pos[0]);
+        } else { e.aiFire = 0; e.castAim = null; }
+      }
+      else if (o.op === 'rise') {
+        if (!e.ko) continue;
+        e.ko = null; e.lies = false; e.downed = false; e.deadAt = null; e.koStun = 0; e.koDrowse = null; e.alarmFound = false; e.koWaker = null;
+        if (e.koVanish) { e.body.vanish = e.koVanish; e.koVanish = null; }
+        e.koRise = { t: 0 }; e.held = true; e.route = null;
+      }
       // (what it drives given a new coat, the next of `tints` that is not the one it wears: a respray)
       else if (o.op === 'repaint') {
         const C = e.mountedOn ? state.byId[e.mountedOn] : e, P = C && C.mount && C.mount.pool, T = Array.isArray(o.tints) ? o.tints.filter(Array.isArray) : [];

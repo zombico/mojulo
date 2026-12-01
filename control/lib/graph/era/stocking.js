@@ -41,9 +41,9 @@ export const STOCK = Object.freeze({
   // benches' rows: a program's layouts)
   line: [['tool-chest', [4, 6], 'wall'], ['rack', [3, 5], 'wall'], ['instrument-rack', [3, 5], 'wall'], ['crate', [4, 6], 'wall'], ['drum', [2, 4], 'wall']],
   'line-control': [['instrument-rack', [2, 3], 'wall'], ['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
-  // drawing floor: the design boards along a wall and the console that reads them beside them, the drawings filed, the
-  // parts racked (its floor the drafting desks: a program's layouts)
-  'drawing-floor': [['test-console', [1, 1], 'wall'], ['design-board', [5, 6], 'beside'], ['filing', [3, 4], 'wall'], ['rack', [2, 3], 'wall']],
+  // drawing floor: its service lift's doors, the console beside them and the design boards beside that along one wall,
+  // the drawings filed, the parts racked (its floor the drafting desks: a program's layouts)
+  'drawing-floor': [['lift-door', [1, 1], 'wall'], ['test-console', [1, 1], 'beside'], ['design-board', [5, 6], 'beside'], ['filing', [3, 4], 'wall'], ['rack', [2, 3], 'wall']],
   'chief-engineer': [['desk', [1, 1], 'centre'], ['design-board', [1, 1], 'wall'], ['filing', [2, 3], 'wall']],
   'test-control': [['instrument-rack', [2, 3], 'wall'], ['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   // barracks
