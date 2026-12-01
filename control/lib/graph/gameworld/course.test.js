@@ -95,8 +95,9 @@ describe('the lowering, played', () => {
     const P = coursePlan(RF, { teach: 'basic', verticality: 'flat', length: 120 }), { L, S, ground } = lowered(P), g = P.gaps[1];
     const play = (jumpAt) => {
       const w = createWorld({ colliders: S.colliders, entities: [{ id: 'hero', rule: { ...RF.rule, eye: 0 }, transform: { pos: [P.floors[1].s0 + 0.5, 0, L.base], heading: 0 } }] }), e = w.byId.hero;
-      let jumped = false;
-      for (let f = 0; f < 240; f++) { const x = e.transform.pos[0], press = jumpAt !== null && !jumped && x >= jumpAt; if (press) jumped = true; stepWorld(w, { forward: 1, jump: press, jumpHeld: press || (jumped && !e.grounded) }, DT, { ground }); if (e.grounded && x > g.s1 + 1) break; }
+      // (frames for the run up the floor and the flight, at the card's run: a person's pace takes longer than a blur's)
+      let jumped = false; const frames = Math.ceil(((g.s1 + 2 - P.floors[1].s0) / RF.rule.speed + 2) / DT);
+      for (let f = 0; f < frames; f++) { const x = e.transform.pos[0], press = jumpAt !== null && !jumped && x >= jumpAt; if (press) jumped = true; stepWorld(w, { forward: 1, jump: press, jumpHeld: press || (jumped && !e.grounded) }, DT, { ground }); if (e.grounded && x > g.s1 + 1) break; }
       return e.transform.pos;
     };
     const made = play(g.s0 - 0.4);
