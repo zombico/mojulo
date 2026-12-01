@@ -81,7 +81,7 @@ export const LIGHT_MOODS = Object.freeze({
     shade: 0.26, grade: { from: 'warm', vignette: 0.5, exposure: 0.15 }, room: { torches: 5, key: 2.5, vary: 0.9, lead: 1.6 },
     air: Object.freeze({ gate: '#c2642e', atmosphere: Object.freeze({ fog: 0.85, dust: 0.55 }), fire: Object.freeze({ embers: true, smoke: true, light: 1.2 }) }),
     rooms: { shrine: { torches: 2, key: 1.5, vary: 0.5, lead: 1.2 }, bridge: { torches: 3, key: 1.5, vary: 1, lead: 2 }, throne: { torches: 0, key: 4, vary: 0.8, lead: 2,
-      // (Caillus's duel: the hold's fighting pit, a ring of braziers its only light, the champion's gate across the sand)
+      // (Volgoth's duel: the hold's fighting pit, a ring of braziers its only light, the champion's gate across the sand)
       pit: { rows: 4, rise: 1.25, step: 1.1, braziers: 10, colonnade: true, sand: '#d2b484', stone: '#8a7c6c' }, focus: 'gate' } } }),
   gloaming: Object.freeze({ says: 'dusk through the openings: a long low key, a cold fill from the sky, two flames to a room',
     shade: 0.42, grade: { from: 'film', vignette: 0.35 }, room: { torches: 2, key: 3, fill: 0.8, cold: 1.8, vary: 0.4 },
@@ -91,7 +91,7 @@ export const LIGHT_MOODS = Object.freeze({
     shade: 0.22, grade: { from: 'cold', vignette: 0.5 }, room: { torches: 0, fill: 0.5, cold: 2.8, vary: 0.2 },
     air: Object.freeze({ gate: '#4f9c8e', atmosphere: Object.freeze({ fog: 1.1, dust: 0.25 }), fire: Object.freeze({ embers: false, smoke: false, color: Object.freeze({ boron: 1, copper: 0.6 }) }) }),
     rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.4 }, tomb: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2,
-      // (Volgoth's duel: the barrow-king's hall under an oculus of cold green light, a ring on the floor under it, piers
+      // (Caillus's duel: the barrow-king's hall under an oculus of cold green light, a ring on the floor under it, piers
       // in bronze over the burial niches, the king's throne at the far end; docs/praetor-arenas.md)
       oculus: { r: 1.8, strength: 1.4, color: '#bfe8d2' }, floor: { border: 1.4, medallion: { r: 6, spokes: 8 }, ledgers: 6 },
       walls: { piers: { gold: '#b07a3a', out: 0.4 } }, focus: 'throne' }, altar: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 } } }),

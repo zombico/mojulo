@@ -183,7 +183,7 @@ export const PRAETORS = f({
   // bronze like a snake's belly, a black kilt of strips; a long spear in his right hand and a tall shield on his left arm. His spear outreaches the knight's sword and
   // his shield takes the blows at his front: he teaches the approach (Geirdriful's): never stand at the spear's length,
   // roll IN through the thrust and strike while it is drawn back, or come round the shield
-  volgoth: f({ order: 2, name: 'Volgoth', title: 'the Second Praetor', arena: 'barrow', class: 'stalker', tier: 1.2,
+  volgoth: f({ order: 2, name: 'Volgoth', title: 'the Second Praetor', arena: 'deep-hall', class: 'stalker', tier: 1.2,
     reads: 'a tall lean knight of a serpent cult: a bear\'s head for a hood, amber eyes in its maw, dark arms under silver plate, a chest banded in bronze, a black kilt of strips, a long spear and a tall shield',
     habit: 'the approach: close inside the spear after its thrust, or come round the shield',
     look: f({ tell: '#c9a64a', hazard: '#5aa05a' }),
@@ -418,7 +418,7 @@ export const PRAETORS = f({
   // and breast in a violet-black plate; a greatsword with a toothed edge held across him in both hands. Heavy, and his
   // swings will not be hurried: some of them hang a breath longer than the eye expects. He teaches PATIENCE (Eir's, who
   // punishes the one who cannot wait): hold the roll until the blade falls, or take it on the guard
-  caillus: f({ order: 3, name: 'Caillus', title: 'the Third Praetor', arena: 'deep-hall', class: 'brute', tier: 1.3,
+  caillus: f({ order: 3, name: 'Caillus', title: 'the Third Praetor', arena: 'barrow', class: 'brute', tier: 1.3,
     reads: 'a knight in full plate and no cloak: a spiked helm streaming a white mane, a grilled faceplate and amber eyes, great pale pauldrons, violet-black plate, a toothed greatsword in both hands',
     habit: 'patience: hold the roll until the blade falls; his held swing punishes the early one',
     look: f({ tell: '#e0d6c0', hazard: '#b04a3a' }),
@@ -463,9 +463,9 @@ export const PRAETORS = f({
     }),
     // (his walk a champion's: measured, upright, the weight set down on each foot, no hurry and no roll)
     walk: f({ stepWidth: 0.3, stanceKnee: 26, strideLength: 0.46, swingLift: 32, hipSway: 0.08, pelvisRot: 7, shoulderRot: 10, weightShift: 0.55, lean: 0.12, tilt: 8, seconds: 1.6 }),
-    // (HIS TOUCH: the greatsword's point in the sand, kicking it up where it is dragged and bursting it where it is
-    // driven in: the page's, a figure's `drag` with its tip alone)
-    drag: f({ hand: 'R', tip: true, dust: '#d2b484' }),
+    // (HIS TOUCH: the greatsword's point in the barrow's floor, kicking up grave dust where it is dragged and bursting it
+    // where it is driven in: the page's, a figure's `drag` with its tip alone)
+    drag: f({ hand: 'R', tip: true, dust: '#7d7668' }),
     // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
     figure: f({ name: 'Caillus', cast: f({ pole: 'male', build: 'heroic' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.08, shoulders: 1.18, waist: 1.06, depth: 1.12, upperArm: 1.12, forearm: 1.1, thigh: 1.1, calf: 1.05, neck: 1.1 }),

@@ -65,11 +65,11 @@
   shadow, pale plate banded across the chest, spiked pauldrons, a gold crescent and a gold toothed belt, a violet cloak
   torn to the floor over black rags, and a flail in his left hand.
 - Volgoth, the Second Praetor: a tall, lean knight of a serpent cult, with a bear's head worn for a hood, dark arms under
-  silver plate, a spear and a tall shield, fought in the barrow's tomb. He teaches the approach: his spear outreaches the knight's sword, so close in after its thrust or
+  silver plate, a spear and a tall shield, fought in the deep hall's pit. He teaches the approach: his spear outreaches the knight's sword, so close in after its thrust or
   come round the shield. His moves are Adder Thrust (a coiled lunge), Hide Sweep (the spear at chest height), Shield
   Drive (a rush behind the shield), and below half his health Serpent's Spit (venom where the knight stood).
 - Caillus, the Third Praetor, closes the first three: a knight in full plate and no cloak, a spiked helm streaming a white
-  mane, a toothed greatsword in both hands, fought at the deep hall's throne. He teaches patience. Hew (the overhead
+  mane, a toothed greatsword in both hands, fought in the barrow's tomb. He teaches patience. Hew (the overhead
   blow) has a twin, Held Hew, whose wind-up is the same but whose blow lands six tenths of a second late, punishing a
   roll pressed too early. His other moves are Reaping Arc (a flat sweep) and Run Through (a lunging thrust), and below
   40% of his health Ground Splitter (the blade driven into the floor, a shockwave out). He fights in three phases.
@@ -184,7 +184,7 @@
   'altar' | 'well' | 'obelisk'`). Its banners hang plain, no trim and no device (a banner's `trim: 'none'`).
 - How a Praetor's arena is designed, distilled from the treasury: the principles every arena keeps and the dials each
   turns to be its own, [docs/praetor-arenas.md](../../../../docs/praetor-arenas.md).
-- The barrow's tomb, Volgoth's duel, by the arena formula: raised to an 11-metre hall under the mound, square, keyed by an
+- The barrow's tomb, Caillus's duel, by the arena formula: raised to an 11-metre hall under the mound, square, keyed by an
   oculus in its vault whose cold green light falls straight down on an eight-spoked ring, bronze-ringed piers tall and
   short over its burial niches, wet green-grey rubble walls, and the barrow-king's throne at its far end, broad, its
   back banded in bronze. New room words: `oculus: { r?, strength?, color? }` (its shaft too), `focus: 'throne'`, and
@@ -196,7 +196,7 @@
   His spear leads with its blade: a held item may say its `hold` (`'blade'`: its head leading from the fist along the
   arm, a spear's; `'haft'`: its head up past the hand, a staff's), where a pole was always held as a staff and so thrust
   butt first.
-- The pit, Caillus's duel, by the arena formula: the deep hall's throne room made a colosseum, about 32 metres square
+- The pit, Volgoth's duel, by the arena formula: the deep hall's throne room made a colosseum, about 32 metres square
   and 16 high. A sand floor, round, its stone kerb at its edge, raked in rings and stained; a drum of stone tiers
   stepping up and out to the walls round it, a colonnade on the top tier; a ring of live braziers on the first tier, the
   room's only light; a passage cut through the tiers from the way in down to the sand; and across the sand the
@@ -211,8 +211,8 @@
 - Caillus fights in his own guard, the greatsword two-handed and low, its point at the knight's chest, and strikes in his
   own poses: the Hew and the Held Hew lifted over his helm and brought down, the Reaping Arc drawn back low and swept
   across at the knee, the Run-Through set at the chest and driven out level, the Ground-Splitter raised high and driven
-  point-down into the floor. He walks a champion's walk, measured and upright. His blade's point kicks up the sand where
-  it runs near the floor and bursts it where it is driven in (a figure's `drag: { tip: true, dust? }`).
+  point-down into the floor. He walks a champion's walk, measured and upright. His blade's point kicks up the barrow's
+  grave dust where it runs near the floor and bursts it where it is driven in (a figure's `drag: { tip: true, dust? }`).
 - The fallen keep's walls are laid in finer, longer courses with thin joints close to the stone's tone (its cube's
   `surfaces.wall` over its reference's stone): dressed masonry, not a child's blocks.
 - A plot room may name a great window (`window: { w, h, strength?, color? }`): large on its far wall, its light the

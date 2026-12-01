@@ -84,7 +84,7 @@ colours, the bodies in the light, the boss's touch, the lens.
 
 Each new arena takes settings none of these holds.
 
-| Dial | The treasury (Svothrir, the fallen keep) | The king's tomb (Volgoth, the barrow) | The pit (Caillus, the deep hall) |
+| Dial | The treasury (Svothrir, the fallen keep) | The king's tomb (Caillus, the barrow) | The pit (Volgoth, the deep hall) |
 | --- | --- | --- |
 | The key light | a great window, cold, on the far wall | an oculus in the vault, cold green, straight down on the ring | a ring of braziers on the first tier, warm, all round the fighters |
 | The room's shape | a long hall, 24 by 34 metres, a 14-metre vault | a square hall, 24 metres a side, raised to 11 metres under the mound | round: a sand pit in a drum of tiers, in a hall about 32 metres square and 16 high |
@@ -94,7 +94,7 @@ Each new arena takes settings none of these holds.
 | The colour pair and its metal | violet cloth, gold | bronze on green stone | rust and black iron, a warm palette of its own |
 | The ring on the floor | a medallion of sixteen spokes, a walk to the focus | a medallion of eight spokes under the oculus, ledgers round it | the sand: a kerb, raked rings, stains |
 | The air | ash and dust | the barrow's cold mist | smoke and embers off the braziers |
-| The boss's touch | sparks from a dragged flail | not yet | sand kicked up by the greatsword's point, a burst where it is driven in |
+| The boss's touch | sparks from a dragged flail | grave dust kicked up by the greatsword's point, a burst where it is driven in | not yet |
 
 ## What is built, and what is not yet
 

@@ -74,12 +74,12 @@ const KEEP_WALL = f({ mortar: [132, 132, 132], rows: 9, cols: 3, mortarThick: 0.
 export const EBON_LEVELS = f({
   barrow: f({ says: 'the barrow under its mound: the mouth, the long passage, the burial hall, a shrine, the king\'s tomb',
     words: ['barrow', 'barrows', 'mound', 'cairn', 'grave', 'wight', 'wights'], use: 'barrow', cube: f({ ...GEN7('gothic-night', 'catacomb'), surfaces: f({ wall: BARROW_WALL }) }), mood: 'wight-light',
-    // (the king's tomb, Volgoth's duel: raised to a hall's height under the mound, square under its oculus; the arena
+    // (the king's tomb, Caillus's duel: raised to a hall's height under the mound, square under its oculus; the arena
     // formula's second room, docs/praetor-arenas.md)
     rooms: { tomb: { h: 11 } }, tasks: [['mouth', 'duel'], ['passage', 'gallery'], ['hall', 'melee'], ['shrine', 'rest'], ['tomb', 'boss']] }),
   'deep-hall': f({ says: 'a dwarf hold cut in the rock: the gate, the hall of pillars, the bridge over the deep, a shrine, the throne',
     words: ['dwarf', 'dwarves', 'dwarven', 'hold', 'mine', 'mines', 'deep', 'delving', 'forge', 'underhall'], use: 'deep-hall', cube: f({ ...GEN7('gothic-night', 'deep-forge'), palette: DEEP_PALETTE }), mood: 'ember',
-    // (the throne room made a fighting pit, Caillus's duel: about 32 metres square and 16 high, the colosseum of the
+    // (the throne room made a fighting pit, Volgoth's duel: about 32 metres square and 16 high, the colosseum of the
     // hold; the arena formula's third room, docs/praetor-arenas.md)
     rooms: { throne: { w: 32, d: 32, h: 16 } }, tasks: [['gate', 'duel'], ['hall', 'melee'], ['bridge', 'gallery'], ['shrine', 'rest'], ['throne', 'boss']] }),
   watchtower: f({ says: 'a ruined tower climbed a fight a floor: the base, the guard room, the shrine at the top of the stair, the lookout',
