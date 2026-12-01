@@ -39,7 +39,8 @@ export function shaftsScript(list) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     const mat = new THREE.MeshBasicMaterial({ map: edge, vertexColors: true, transparent: true, opacity: sh.alpha, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: true });
-    const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 3; mesh.frustumCulled = false; scene.add(mesh);
+    // (light in the air, never footing: the ground's probe takes no ray off it, controllable/ground-index.js)
+    const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 3; mesh.frustumCulled = false; mesh.raycast = function () {}; scene.add(mesh);
     mats.push({ mat, a: sh.alpha });
   }
   (function tick() { const t = clock(); for (const M of mats) M.mat.opacity = M.a * (0.9 + 0.1 * Math.sin(t * 0.37) * Math.sin(t * 0.23 + 1.3)); requestAnimationFrame(tick); })();

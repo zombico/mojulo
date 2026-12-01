@@ -290,3 +290,16 @@
   called. The single-room duels never met it: their boss's wave is called at once.
 - A building level with a name is titled by it on the game's screens ("The Fallen Keep", not "fallen-keep · building"),
   and the Ebon plans' names are in title case.
+- The knight rolls on Space: a feel with no jump whose dodge is a roll takes the dive on one press (`rule.dive: { jump:
+  false }`, feel/lower.js), and the dive reads the jump's press where the page sends no dive of its own
+  (worlds/controllable/dive.js); the level's legend says "Space roll". The double tap of the sprint still rolls.
+- Fixed: a boss's fight could be missed for good: a level's fights were armed only in order, so a room passed by (the
+  keep's armoury, off the way up) kept every later fight, the Praetor's with it, from ever beginning. A wave gauntlet may
+  now `skip`: a later arena walked into before its turn begins, those before it passed by and never woken; a fight under
+  way is never left. A building level with shrines (the knight's) skips.
+- Fixed: a great window's shaft of light was footing: the ground's probe took it as a floor, and the knight walked up the
+  light. The shaft now takes no ray.
+- Fixed: the knight's rooms pulsed: a torch's light followed its flames' flutter (their length to the power 1.4), so a
+  stone room lit by one torch swung about a third of its brightness several times a second. A fire may say `steady`
+  (0 to 1, how much of the flutter its light leaves out; the flames still dance), and the Ebon levels' torches hold 0.8
+  of it.

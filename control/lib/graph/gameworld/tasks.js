@@ -130,7 +130,8 @@ export function layTasks(G, level, stage) {
   });
   // (the hero's FLASK, where its feel carries one (feel/lower.js): its heal on the gauntlet's own hp, and its count)
   const FL = (() => { try { return G.feel ? feelRule(G.feel).flask ?? null : null; } catch { return null; } })();
-  const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: TASKS_GAUNTLET, arenas, hits: FIGHT_HIT, checkpoint: 1, ...(rests.length ? { rests } : {}), ...(FL ? { flask: { heal: FL.heal, charges: FL.charges } } : {}) } : null;
+  // (a level with shrines, the knight's, is walked as the player likes: a room passed by never keeps its boss away)
+  const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: TASKS_GAUNTLET, arenas, hits: FIGHT_HIT, checkpoint: 1, ...(rests.length ? { rests, skip: arenas.some((A) => A.enter) } : {}), ...(FL ? { flask: { heal: FL.heal, charges: FL.charges } } : {}) } : null;
   const last = via.length ? via[via.length - 1] : null;
   const audits = last ? [{ kind: 'walkto', via: via.slice(0, -1).map((p) => p.map(r3)), target: last.map(r3) }] : [];
   return { laid, props, mechanic, audits, findings, ...(rests.length ? { rests } : {}) };

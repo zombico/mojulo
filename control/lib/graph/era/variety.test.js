@@ -101,6 +101,8 @@ describe('variety: height and atmosphere', () => {
     expect(S.a.every((p) => p[2] > 0.5)).toBe(true);
     expect(S.b.every((p) => p[2] < 0.1)).toBe(true);
     expect(emitThreeWorld({ ...great, inline: true })).toContain("shafts: a great window's light through the air");
+    // (light in the air, never footing: the ground's probe takes no ray off it)
+    expect(emitThreeWorld({ ...great, inline: true })).toContain('mesh.frustumCulled = false; mesh.raycast = function () {}; scene.add(mesh);');
     expect(emitThreeWorld({ ...slit, inline: true })).not.toContain('shafts: a great window');
     expect(() => planStage({ ...CRYPT, plot: { [room]: { window: { w: 30, h: 4 } } } })).toThrow(/window is/);
   });

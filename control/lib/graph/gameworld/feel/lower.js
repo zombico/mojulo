@@ -196,6 +196,8 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
   put('jump.commit', 'jumpWindup', J.commit > 0 ? r4((J.commit + 0.5) / FPS) : 0);
   // (a card with no jump, `jump.none`: the runtime takes none, rules-platform.js `noJump`)
   if (J.none) put('jump.none', 'noJump', true);
+  // (and its ROLL on the jump's button where it rolls: the dive on one press, the jump's key free; worlds/controllable/dive.js)
+  if (J.none && rule.dodge && C.dodge?.kind === 'roll') rule.dive = { jump: false, boost: true };   // (its sprint and double tap kept)
   if (J.commit > 0 && J.cut < 1) half('jump.commit', 'a jump let go during its gather: the card\'s goes full height (the cut reads the rise), the runtime\'s is cut at once');
   rule.jumpCut = J.cut >= 1 ? v0 : r4(v0 * J.cut);
   if (J.cut < 1) half('jump.cut', 'the runtime caps the rise at a release where the card scales it: a tap hops within a few per cent of the card\'s shortest hop, a release late in the rise is cut less');

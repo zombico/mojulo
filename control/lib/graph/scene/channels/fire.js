@@ -300,7 +300,7 @@ ${gusts ? `  // ON THE FLOW: how hard each fire's air strains it (0–1: its fla
     if (bn) __fsph.set(__fv.set(bn[0], bn[1], c[2] + 0.5 * s.L), Math.max(bn[2], bn[3]) + s.L + 2);
     else __fsph.set(__fv.set(c[0], c[1], c[2] + 0.5 * s.L), (s.L + s.D) * Math.max(1, Math.sqrt(kk[i])) + (s.path ? s.L : 0));
     live[i] = d < 90 * Math.sqrt(s.L) && __ffr.intersectsSphere(__fsph) ? 1 : 0;
-    if (r < 8 || live[i]) flick[i] = __fireK.light(i, T) * FIRE.light;
+    if (r < 8 || live[i]) flick[i] = ${cfg.steady ? `(kk[i] + (__fireK.light(i, T) - kk[i]) * ${+(1 - cfg.steady).toFixed(4)})` : '__fireK.light(i, T)'} * FIRE.light;   // (a steady fire's light leaves out that much of its flames' flutter)
   }
   for (let r = 0; r < 8; r++) {
     const P = __fireU.uFireP.value[r], C = __fireU.uFireC.value[r];

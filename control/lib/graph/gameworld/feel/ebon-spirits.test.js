@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { poleCard, blendPoles } from './cards.js';
-import { feelCard } from './lower.js';
+import { feelCard, feelRule } from './lower.js';
 import { TEMPLATE_ARSENALS, arsenalFor } from '../combos.js';
 
 // EBON SPIRITS (the God of War and Dark Souls rail, 1130): slower and more deliberate than Fallen Angel on every dial
@@ -51,5 +51,14 @@ describe('the knight\'s jump and kit as a template', () => {
     expect(arsenalFor('ebon-spirits').template).toBe('ebon-spirits');
     expect(arsenalFor({ pole: 'ebon-spirits', toward: 'fallen-angel', t: 0.4 }).template).toBe('ebon-spirits');
     expect(arsenalFor({ pole: 'ebon-spirits', toward: 'fallen-angel', t: 0.6 }).template).toBe('fallen-angel');
+  });
+});
+
+describe('the knight\'s roll', () => {
+  it('is on the jump\'s button: no jump, a roll, the dive on one press; a feel that jumps keeps its jump', () => {
+    const R = feelRule('ebon-spirits');
+    expect(R.noJump).toBe(true);
+    expect(R.dive).toEqual({ jump: false, boost: true });
+    expect(feelRule('fallen-angel').dive).toBeUndefined();
   });
 });

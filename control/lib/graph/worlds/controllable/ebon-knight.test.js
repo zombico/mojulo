@@ -91,6 +91,16 @@ describe('the roll and the jump', () => {
     expect(seen.some((x) => x)).toBe(true);
     expect(seen[seen.length - 1]).toBe(false);
   });
+  it('Space rolls: the jump\'s press is the roll, even while the sprint is held; the sprint still runs', () => {
+    const A = world();
+    A.step({ forward: 1 }, 2); A.step({ forward: 1, jump: 1 });
+    expect(A.p.dodgeT).not.toBe(null);
+    const B = world();
+    B.step({ forward: 1, boost: 1 }, 20); const run = B.p.transform.pos.slice();
+    B.step({ forward: 1, boost: 1, jump: 1 });
+    expect(B.p.dodgeT).not.toBe(null);
+    expect(Math.hypot(run[0], run[1])).toBeGreaterThan(0.5);
+  });
   it('the jump pressed does nothing: the knight fights on foot', () => {
     const A = world();
     A.step({ jump: 1 }); A.step({}, 10);

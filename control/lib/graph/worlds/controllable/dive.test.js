@@ -40,6 +40,15 @@ describe('the dive on a button', () => {
     const b = world({}); run(b, {}, 5);
     expect(run(b, { jump: 1, jumpHeld: 1 }, 30)).toBeGreaterThan(0.2);
   });
+  it('`jump: false` and no dive sent: the jump\'s press is the dive\'s (the knight\'s roll on Space); a page that sends its own dive keeps it', () => {
+    const w = world(); run(w, {}, 5); run(w, { jump: 1 }, 2);
+    expect(w.byId.p.dodgeT).not.toBeNull();
+    const a = world(); run(a, {}, 5); run(a, { jump: 1, dive: 0 }, 2);
+    expect(a.byId.p.dodgeT ?? null).toBeNull();
+    // (a body that jumps does not dive on it)
+    const j = world({}); run(j, {}, 5); run(j, { jump: 1 }, 2);
+    expect(j.byId.p.dodgeT ?? null).toBeNull();
+  });
 });
 
 // (the page: a dive whose rule says `blink: false` is invincible and drawn whole; every other i-frame still shimmers, and a

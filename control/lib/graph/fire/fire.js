@@ -80,7 +80,10 @@ export function validateFire(fire) {
   if (fire === true) return [];
   if (typeof fire !== 'object' || Array.isArray(fire)) return ['fire must be true or { sources: [{ kind, at }], embers?, smoke?, light? }'];
   const e = [], kinds = Object.keys(FIRE_KINDS).join(', ');
-  for (const k of Object.keys(fire)) if (!['sources', 'spread', 'embers', 'smoke', 'light', 'color'].includes(k)) e.push(`fire.${k} is not a fire option (sources, spread, embers, smoke, light, color)`);
+  for (const k of Object.keys(fire)) if (!['sources', 'spread', 'embers', 'smoke', 'light', 'color', 'steady'].includes(k)) e.push(`fire.${k} is not a fire option (sources, spread, embers, smoke, light, color, steady)`);
+  // (steady: how much of the flames' flutter the light leaves out, 0 to 1: a stone room lit by one torch reads as a pulse
+  // at 1's flutter; the flames still dance)
+  if (fire.steady !== undefined && !(typeof fire.steady === 'number' && fire.steady >= 0 && fire.steady <= 1)) e.push('fire.steady must be a number from 0 (the light follows the flames) to 1 (it holds steady)');
   if (fire.spread !== undefined) {
     if (!Array.isArray(fire.spread)) e.push('fire.spread must be a list of { at: [x, y], start?, rate?, extent?, phi? } (grass fires lit at a point)');
     else {
@@ -156,7 +159,7 @@ export function resolveFire(fire, placed = [], { explicit: withExplicit = true, 
     start: isNum(g.start) ? g.start : 2, rate: isNum(g.rate) ? g.rate : 0.05, extent: isNum(g.extent) ? g.extent : 60, phi: isNum(g.phi) ? g.phi : 1, n: 36, seed: (j * 6151 + 991) | 0 }));
   if (!all.length && !spread.length) return null;
   return {
-    embers: o.embers !== false, smoke: o.smoke !== false, light: isNum(o.light) ? o.light : 1, ...(spread.length ? { spread } : {}),
+    embers: o.embers !== false, smoke: o.smoke !== false, light: isNum(o.light) ? o.light : 1, ...(isNum(o.steady) && o.steady > 0 ? { steady: o.steady } : {}), ...(spread.length ? { spread } : {}),
     sources: all.map((s, i) => {
       const K = FIRE_KINDS[s.kind], k = isNum(s.size) ? s.size : 1;
       // a bigger fire of a kind: its bed scales with size, its flame and light with size^(2/5)·… as Heskestad's do

@@ -30,6 +30,9 @@
  *   an arena's `seals`   the same, held only while THAT arena stands: from its beginning (its `enter`, or its first
  *                        wave) to its last wave down. Fights along a level, each sealing its own room's doorways
  *   an arena's `start`   where a death in it puts the player (the gauntlet's `start` unsaid)
+ *   skip                 true: a later arena walked into before its turn begins (those before it, not yet entered,
+ *                        passed by and never woken): a level the player walks as they like, its boss never missed; a
+ *                        fight under way is never left (the arena waiting to be entered is the only one passed)
  *
  * THE KNIGHT'S REST (the Ebon Spirits rail, 1130): two more settings, each absent adding nothing.
  *   rests        [{ at, arena, radius? }]: the shrines along the way, each before the arena it names. Walked into, it
@@ -108,6 +111,8 @@ export function lowerWaveGauntlet(p, ctx) {
   const enters = p.arenas.map((A) => A.enter ?? null), entered = enters.some(Boolean);
   enters.forEach((e, a) => { if (e !== null && !(e && isVec(e.at) && (e.radius === undefined || (Number.isFinite(e.radius) && e.radius > 0)))) fail(`arenas[${a}].enter is { at: [x, y, z], radius? }: where the player walks in to begin it`); });
   if (entered && pace === 'timed') fail('a timed gauntlet\'s waves come on the clock: no arena waits to be entered');
+  if (p.skip !== undefined && typeof p.skip !== 'boolean') fail('skip is true or false: whether a later arena walked into before its turn begins (those before it passed by)');
+  if (p.skip && !entered) fail('skip passes arenas by on the way to one walked into: its arenas wait to be entered (enter)');
   const sealsOk = (L) => Array.isArray(L) && !L.some((q) => !(q && isVec(q.at) && (q.back === undefined || isVec(q.back)) && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0))));
   p.arenas.forEach((A, a) => {
     if (A.seals !== undefined && !sealsOk(A.seals)) fail(`arenas[${a}].seals is [{ at: [x, y, z], radius?, back? }]: the ways held while it stands`);
@@ -141,6 +146,9 @@ export function lowerWaveGauntlet(p, ctx) {
       if (!e) return;
       const zone = `${id}-enter-${a}`;
       world.sources.push({ type: 'zone', zone, at: e.at.slice(), radius: Number.isFinite(e.radius) ? e.radius : 3, planar: true, watch: ctx.player });
+      // (SKIP: walked into before its turn, while an arena before it waits to be entered (none fought now), it is armed:
+      // those before it are passed by, never woken; a level walked as the player likes, its boss never missed)
+      if (p.skip && a) for (let b = 0; b < a; b++) if (enters[b]) world.reactions.push({ on: 'enter', match: { zone }, if: { var: arm, eq: b }, do: 'set', var: arm, to: a });
       world.reactions.push({ on: 'enter', match: { zone }, if: { var: arm, eq: a }, do: 'emit', type: inE(a) }, { on: inE(a), do: 'set', var: arm, to: -1 },
         { on: inE(a), do: 'emit', type: a ? waveE(firstOf(a)) : `${pre}:go` });
     });

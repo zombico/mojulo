@@ -43,6 +43,8 @@ import { moodOf } from './action-first-level.js';
 import { PRAETORS, PRAETOR_IDS, praetorEntry, praetorFigure, praetorDoor } from './praetors.js';
 
 const f = Object.freeze;
+// (the torches' light holds steady for 0.8 of their flames' flutter: a stone room lit by one torch otherwise pulses)
+const EBON_STEADY = 0.8;
 export const EBON_CAST = f({
   orc: f({ class: 'pursuer', skin: f({ people: 'orc' }) }),
   'orc-archer': f({ class: 'hunter', skin: f({ people: 'orc' }) }),
@@ -151,7 +153,7 @@ export function ebonLevelPlan(id, { mood = null } = {}) {
   const geocube = { ...copy(P.cube), light: { shade: M.shade } };
   return {
     mood: mood ?? P.mood, fights, grade: M.grade,
-    level: { name: `The ${id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')}`, building: { use: P.use, ...(Object.keys(P.rooms).length ? { rooms: copy(P.rooms) } : {}), plot: M.plot, geocube, ...(M.air ? M.air : {}), grade: copy(M.grade) },
+    level: { name: `The ${id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')}`, building: { use: P.use, ...(Object.keys(P.rooms).length ? { rooms: copy(P.rooms) } : {}), plot: M.plot, geocube, ...(M.air ? { ...M.air, ...(M.air.fire ? { fire: { ...M.air.fire, steady: EBON_STEADY } } : {}) } : {}), grade: copy(M.grade) },
       goal: { tasks: P.tasks.map(([r, k]) => (k === 'rest' ? { rest: true, at: r } : { fight: r, at: r })) } },
   };
 }
