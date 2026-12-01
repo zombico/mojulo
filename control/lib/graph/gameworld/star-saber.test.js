@@ -13,7 +13,7 @@ describe('the Star Saber as a rule', () => {
     const all = starSaberRule(R, [...STAR_SABER_IDS]), M = all.moveset;
     expect(M.airTree.J.move).toBe('saber-spin'); expect(M.airTree.dS.move).toBe('saber-rise');
     // (Lightning Step a dash the runtime runs whole, not a move: its numbers on the rule)
-    expect(M.airTree.D).toBeUndefined(); expect(all.starSaber.dive.span).toBeGreaterThan(8);
+    expect(M.airTree.D).toBeUndefined(); expect(all.starSaber.dive.span).toBeGreaterThan(4);
     expect(M.tree['L+'].move).toBe('saber-charged'); expect(M.airTree['L+'].move).toBe('saber-charged-air');
     expect(M.tree.L.move).toBe(R.moveset.tree.L.move);
     expect(all.starSaber.abilities).toEqual(STAR_SABER_ORDER);

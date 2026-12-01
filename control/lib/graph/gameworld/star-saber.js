@@ -61,7 +61,7 @@ const POSES = Object.freeze({ moondragon: ['saber-rise', 'saber_rise'], crescent
  *  shows), the dash's speed (m/s), span (m ahead its line reaches the ground), angle (its least and most, degrees below
  *  level), wind-up (s held coiled in the air), recovery (s), reach round her (m), its cut (× her blow) and its pose (a take), the rise's speed up and its invincible seconds, the spin's turns, the
  *  moonsault's jump (× the jump) and its flip's seconds, the deflect's speed (× the round's) */
-export const STAR_SABER_PLAY = Object.freeze({ charge: Object.freeze({ at: 0.9, show: 0.2 }), dive: Object.freeze({ speed: 30, span: 12, angle: Object.freeze([8, 45]), wind: 0.12, recover: 0.22, reach: 0.9, damage: 2.5, pose: 'saber_dive' }), rise: Object.freeze({ speed: 10, guard: 0.28 }),
+export const STAR_SABER_PLAY = Object.freeze({ charge: Object.freeze({ at: 0.9, show: 0.2 }), dive: Object.freeze({ speed: 30, span: 7, angle: Object.freeze([8, 45]), wind: 0.12, recover: 0.22, reach: 0.9, damage: 2.5, pose: 'saber_dive' }), rise: Object.freeze({ speed: 10, guard: 0.28 }),
   spin: Object.freeze({ turns: 2 }), moonsault: Object.freeze({ jump: 0.85, flip: 0.45 }), deflect: Object.freeze({ speed: 1.3 }) });
 
 /** The rule with the Star Saber's abilities held (a list of STAR_SABER ids). */
