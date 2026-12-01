@@ -181,6 +181,40 @@ describe('the laws advise, never refuse', () => {
   });
 });
 
+describe('things found: each opens every time, counts once; one press answers one place', () => {
+  const touch = (id, at) => ({ id: `touch-${id}`, when: { use: { at, r: 1.5 } }, then: { open: id } });
+  const menus = (ids) => ids.map((id) => ({ id, kind: 'read', title: id, text: 'a memory' }));
+  // the counting written as a second use of the same place (the slip the idiom replaces)
+  const twice = { menus: menus(['radio']), cues: [touch('radio', [4, 2]), { id: 'count-radio', when: { use: { at: [4, 2], r: 1.5 } }, once: true, then: { add: 'found', by: 1 } }] };
+  // two cues that name one spot
+  const spot = { spots: [{ id: 'radio', at: [4, 2] }], menus: menus(['radio']), cues: [{ id: 'a', when: { use: 'radio' }, then: { open: 'radio' } }, { id: 'b', when: { use: 'radio' }, once: true, then: { add: 'found', by: 1 } }] };
+
+  it('the cues card carries the idiom, and its example reads, lowers and draws no use-apart', () => {
+    const body = String(playCards().get('ui-cues').body);
+    expect(body).toMatch(/THINGS FOUND/);
+    expect(body).toMatch(/USE ZONES THAT OVERLAP/);
+    const play = { menus: menus(['radio']), cues: JSON.parse(body.match(/^ {2}(\[\{"id":"touch-radio".*\])$/m)[1]) };
+    expect(playErrors({ play })).toEqual([]);
+    expect(lowerPlay({ play }).reactions.some((r) => r.on === 'cue:touch-radio')).toBe(true);
+    expect(uiAdvice(play).map((a) => a.law)).not.toContain('use-apart');
+  });
+
+  it('two use cues that each declare an area at one spot draw use-apart; two apart, or one spot named twice, do not', () => {
+    const law = uiAdvice(twice).filter((a) => a.law === 'use-apart');
+    expect(law).toHaveLength(1);
+    expect(law[0].advice).toMatch(/cue:touch-radio/);
+    expect(uiAdvice({ menus: menus(['radio', 'clock']), cues: [touch('radio', [4, 2]), touch('clock', [9, 2])] }).map((a) => a.law)).not.toContain('use-apart');
+    expect(uiAdvice(spot).map((a) => a.law)).not.toContain('use-apart');
+  });
+
+  it('as the card says: two cues naming one spot share its one use zone, so one press fires both; two areas are two zones', () => {
+    const ev = lowerPlay({ play: spot });
+    expect(new Set(ev.sources.filter((x) => x.use).map((x) => x.zone))).toEqual(new Set(['use-radio']));
+    expect(ev.reactions.filter((r) => r.on === 'use-radio')).toHaveLength(2);
+    expect(new Set(lowerPlay({ play: twice }).sources.filter((x) => x.use).map((x) => x.zone)).size).toBe(2);
+  });
+});
+
 describe('the board is assembled from tracked pieces', () => {
   const m = resolvePlayUi(WORLD({ parts: [PARTS.readout.example, PARTS.banner.example], phases: ['playing', 'won'], ui: 'propose' }), seeded);
 

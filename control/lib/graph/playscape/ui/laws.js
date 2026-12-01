@@ -27,6 +27,7 @@ export const UI_LAWS = Object.freeze({
   'menu-reached': 'Every menu is opened by something: a cue, or another menu\'s choice.',
   'menu-closes': 'A menu lets the player out: a talk with choices has one that leads back to play, and a confirm\'s answers close it.',
   'cue-anchor': 'A cue named by an anchor finds it on the built map (anchors are the map\'s own ids: get the world to read them).',
+  'use-apart': 'Two things to use stand apart: one press answers the place nearest the walker, so two use cues that each declare an area at one spot leave one never fired (count on cue:<id> instead, or name one spot both use).',
   'scene-backend': 'A dial value only the engine draws (light: lit) is drawn by the dom backend at its nearest until the scene backend lands.',
   'cast-known': 'A cast effect or a zone\'s who names a character the world has.',
   'cast-places': 'A walk or a spawn goes to a place the world carries: a spot, an anchor or a stand point at a door.',
@@ -88,6 +89,14 @@ export function uiAdvice(play, ui = play && play.ui, { anchors = null, entities 
     // a talk whose every choice opens another menu never returns to play on its own
     if (m.kind === 'talk' && m.picks.length && m.picks.every((p) => p.then.some((t) => t.kind === 'open'))) out.push({ law: 'menu-closes', at: `menu ${m.id}`, advice: 'every choice opens another menu; give one choice that leads back to play (a choice with no then closes it)' });
   }
+  // two use cues that each declare their own area at one spot: one press answers the nearest centre, so at a tie one of
+  // them never fires (two that name one anchor or spot share its place, and both fire: not this)
+  { const areas = cues.filter((c) => c.when.kind === 'use' && c.when.area);
+    const reach = (a) => (a.half ? Math.min(a.half[0], a.half[1]) : a.r);
+    for (let i = 0; i < areas.length; i++) for (let j = i + 1; j < areas.length; j++) {
+      const a = areas[i].when.area, b = areas[j].when.area;
+      if (Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) < Math.min(reach(a), reach(b)) / 2) out.push({ law: 'use-apart', at: `cue ${areas[i].id}, cue ${areas[j].id}`, advice: `both are used at one spot and one press answers only one of them, so ${areas[j].id} may never fire; fire it on cue:${areas[i].id} (once: true counts a thing once), or move one apart` });
+    } }
   if (anchors) { const lost = unplacedAnchors(play, anchors); if (lost.length) out.push({ law: 'cue-anchor', at: lost.join(', '), advice: `the map carries no anchor called ${lost.join(', ')}; its anchors are ${anchors.slice(0, 12).map((a) => a.id).join(', ')}${anchors.length > 12 ? ', …' : ''}` }); }
   const held = cues.flatMap((c) => c.then.filter((t) => !t.page).map((t) => `${c.id} (${t.kind}${t.part ? ` ${t.part}` : t.phase ? ` ${t.phase}` : t.menu ? ` ${t.menu}` : ''})`));
   if (held.length) out.push({ law: 'board-only', at: 'cues', advice: `set on the bus, drawn on the board, not yet on the page: ${held.join(', ')}` });

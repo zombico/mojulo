@@ -8,3 +8,9 @@
   edit, listing the rooms it could name, instead of failing at the level's first read.
 - A building level's goal may name a room by its glyph (`'B'`) or its name (`'lounge'`) when exactly one room has it.
   A goal that resolved before resolves to the same room.
+- The cues card (`get_play_vocab({ id: 'ui-cues' })`) carries a worked "things found" example: each thing opens its
+  menu every time it is used and counts once (a cue on `cue:<id>` with `once: true`), and the ending reads the count.
+  It says what one press of the interact key does where use zones overlap: it answers the place nearest the walker,
+  so two cues that each declare an area at one spot leave one never fired, while two that name the same anchor or
+  spot share its place and both fire.
+- A new UI law, `use-apart`, advises when two use cues each declare an area at one spot, and names the fix.
