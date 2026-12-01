@@ -29,6 +29,12 @@ describe('frame law: the readings', () => {
     expect(R.depth.land).toBeCloseTo(0.5, 1);
   });
 
+  it('reads a far land greyed into a blue air as land, and a deep blue low sky as sky', () => {
+    const fill = (top) => (x, y) => (y < H / 3 ? top : GRASS);
+    expect(frameReadings(frame(fill('#8f9ba6'))).sky.share).toBe(0);
+    expect(frameReadings(frame(fill('#7f9ccc'))).sky.share).toBeGreaterThan(0.3);
+  });
+
   it('reads a painted cloud as sky, and a far land blown out to the clip as land', () => {
     const cloud = frameReadings(frame((x, y) => (y < H / 3 ? (x % 12 < 6 ? '#f4f4f2' : SKY) : GRASS)));
     expect(cloud.sky.share).toBeGreaterThan(0.3);

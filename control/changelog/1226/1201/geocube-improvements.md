@@ -29,3 +29,16 @@
   `false` for one colour every way). The air channel takes it as `toward`; a page that does not ask carries no byte of it.
 - On a painted page the sky's cumulus cards stay clear of the cube's air, as the dome does.
 - A cube with no `light.air` draws as it did: no page, kernel or pin moves.
+
+**The cube's stylised sky: light, nearly flat, cyan-azure over a lavender horizon.**
+
+- A cube's `light.sky` may be `{ stylised: true | <hue> }` (`era/cube-sky.js`): its zenith a light cyan-azure, its
+  horizon about the same value a step toward violet with less colour, never near white, in the cube's own sky hue (its
+  palette's) unless a hue is named. It solves the zenith, the horizon and the fog a page without the cube's air hazes
+  toward. Both eras' skies read it: the painted dome, and the gen-7 sky's hue and gradient.
+- `light.sky.clouds` (OKLab L, 0.8 to 0.99) is how light a painted cloud is at its lightest: the cloud ramp scaled
+  under it, its hue and chroma kept, so a cumulus card stops short of the clip.
+- The frame law's sky is blue and light (L 0.75 and over), or a little darker and well coloured (L 0.6, chroma 0.05):
+  a far land greyed into a blue air at the land's value is land.
+- A cube that names neither word draws as it did.
+

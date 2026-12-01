@@ -5,7 +5,9 @@
  *   light     the sixth-gen reference both sides share (`reference`), the moon a night outside takes (`moon`), how
  *             thick the outside's air is against the reference's (`outsideFog`), the inside's `shadows` (the
  *             stage's: torch, sun, cells; the gen-6 upgrades by default), the outside's `sky` (zenith, horizon,
- *             fog; the reference's dome and fog colour where it names none), the `sun`'s colour (`{ color }`: a
+ *             fog; the reference's dome and fog colour where it names none; or `stylised`, true or a hue: a light,
+ *             nearly flat sky, cyan-azure over a lavender horizon, era/cube-sky.js; and `clouds`, how light a painted
+ *             cloud is at its lightest, OKLab L, short of the clip), the `sun`'s colour (`{ color }`: a
  *             solved day palette's light; the reference keeps the sun's arc and strength; era/cube-light.js reads it
  *             as the hue the palette's light is solved in, the hour's key where it is absent), the share of its light
  *             the sky gives (`skyShare`, 0–1: the form render's, era/cube-light.js; left out, the look's own, raised
@@ -174,6 +176,7 @@ import { oklch, lchOf, hexToRgb, rgbToHex } from '../color-theorist/oklab.js';
 import { hourLight, hourAir, readHour, referenceHour, NIGHT_REGISTERS } from './geocube-hours.js';
 import { cubeLight } from './cube-light.js';
 import { readCubeAir, solveCubeAir } from './cube-air.js';
+import { readCubeSky, cloudsUnder } from './cube-sky.js';
 import { wetOfWeather } from './wetness.js';
 import { townDressOf } from './town-dress.js';
 import { readStyle, styleTownDress, styleReadout } from './arch-style.js';
@@ -593,8 +596,10 @@ export function readGeocube(spec) {
   const ref = SIXTH_GEN_REFERENCES[resolveLook(c.light.reference)];
   const checks = P ? solveInto(c, P, ref) : null;
   if (c.light.sky !== undefined) {
-    if (!isObj(c.light.sky)) no('light.sky is { zenith, horizon, fog? }: the outside\'s sky, #rrggbb each');
-    only(c.light.sky, ['zenith', 'horizon', 'fog'], 'light.sky');
+    if (!isObj(c.light.sky)) no('light.sky is { zenith, horizon, fog?, clouds? }, or { stylised, clouds? }: the outside\'s sky, #rrggbb each');
+    // (the stylised sky solved in the cube's own sky hue, its palette's where it has one: era/cube-sky.js)
+    try { c.light.sky = readCubeSky(c.light.sky, { hue: Number.isFinite(c.palette?.hues?.sky) ? c.palette.hues.sky : undefined }); } catch (e) { no(e.message); }
+    only(c.light.sky, ['zenith', 'horizon', 'fog', 'clouds'], 'light.sky');
     for (const k of ['zenith', 'horizon']) if (!HEX.test(c.light.sky[k] ?? '')) no(`light.sky.${k} is a #rrggbb colour`);
     if (c.light.sky.fog !== undefined && !HEX.test(c.light.sky.fog)) no('light.sky.fog is a #rrggbb colour');
   }
@@ -1074,7 +1079,9 @@ function lowerOutside(cube0, terrain, hour, clouds) {
   const S = cube.light.sky, dome = S ? { zenith: rgbOf(S.zenith), horizon: rgbOf(S.horizon) } : ref.air.dome, sky = [dome.zenith, dome.zenith.map((v, k) => (v + dome.horizon[k]) / 2), dome.horizon].map((c) => c.map(Math.round));
   const land = { ...land0, rock: fit(cube.colour.stone, 'rock'), soil: fit(cube.colour.floor, 'soil'), grass: fit(cube.colour.grass, 'grass'),
     foliage: fit(cube.colour.foliage, 'foliage'), far: resample(sky.slice(1).concat([dome.horizon]), land0.far.length), sky: resample(sky, land0.sky.length),
-    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, { shadow }), land0.soil.length) } : {}) };
+    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, { shadow }), land0.soil.length) } : {}),
+    // (the painted clouds short of the clip, where the cube's sky says how light: era/cube-sky.js)
+    ...(cube.light.sky?.clouds !== undefined && land0.cloud ? { cloud: cloudsUnder(land0.cloud, cube.light.sky.clouds) } : {}) };
   const key = ref.light.key ? { color: ref.light.key.color, elevation: ref.light.key.elevation, azimuth: ref.light.key.azimuth ?? 225 } : { color: cube.light.moon.color, elevation: cube.light.moon.elevation, azimuth: cube.light.moon.azimuth };
   const light = { ...card.light, key, ambient: ref.light.ambient, ...(ref.light.key ? {} : { sunGain: cube.light.moon.gain }) };
   const air = { ...card.air, fog: { color: S?.fog ?? ref.air.fog.color, density: +(ref.air.fog.density * cube.light.outsideFog).toFixed(5) } };
@@ -1093,7 +1100,9 @@ function outsideAt(cube, hour, clouds, { base, card, sw, land0, fit, shadow, own
   const sky = [dome.zenith, dome.zenith.map((v, k) => (v + dome.horizon[k]) / 2), dome.horizon].map((c) => c.map(Math.round));
   const land = { ...land0, rock: fit(cube.colour.stone, 'rock'), soil: fit(cube.colour.floor, 'soil'), grass: fit(cube.colour.grass, 'grass'),
     foliage: fit(cube.colour.foliage, 'foliage'), far: resample(sky.slice(1).concat([dome.horizon]), land0.far.length), sky: resample(sky, land0.sky.length),
-    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, { shadow }), land0.soil.length) } : {}) };
+    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, { shadow }), land0.soil.length) } : {}),
+    // (the painted clouds short of the clip, where the cube's sky says how light: era/cube-sky.js)
+    ...(cube.light.sky?.clouds !== undefined && land0.cloud ? { cloud: cloudsUnder(land0.cloud, cube.light.sky.clouds) } : {}) };
   // the hour's light and air under the clouds (geocube-hours.js hourAir)
   const moonGain = cube.light.moon?.gain ?? 0.8;
   const light = { ...card.light, key: H.key, ambient: A.ambient, sunGain: Math.round((H.moonlit ? moonGain : card.light.sunGain) * A.gain * 1000) / 1000 };
