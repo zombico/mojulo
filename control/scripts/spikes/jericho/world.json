@@ -3670,11 +3670,12 @@
             },
             {
               "shot": {
-                "frame": "over",
+                "frame": "two",
                 "on": [
-                  "lift",
-                  "hero"
-                ]
+                  "hero",
+                  "krait"
+                ],
+                "side": -1
               },
               "for": 0.2
             },
@@ -3756,6 +3757,18 @@
                   }
                 }
               ]
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "lift-leaf-a"
+                ],
+                "side": -1,
+                "lookH": 0.9
+              },
+              "for": 0.2
             },
             {
               "do": [
