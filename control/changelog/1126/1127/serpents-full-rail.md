@@ -325,3 +325,10 @@
   opening, its lifelines in a run either side. The supply ship has one forward of its house. A ship's gangway is put
   over at its hull's brow nearest where it is asked, its width the brow's, and is modelled as a steel brow: its plank
   treaded across, a stanchion every 0.8 m along each side, a top rail and a mid rail.
+- **A building played whole** (gameworld/infiltration-building.js `in`, `scale`): a stealth level in a building was
+  played in its hall only, so a building with none (a lab building) could not be a level. `ground.building.in:
+  'building'` plays the whole of it, its corridors and rooms: its places said from its way in, the middle of its lobby's
+  front doorway on the lobby's floor, y going in; `scale` lays it larger (1 to 2, a third-person camera's room). The
+  prologue's research wing: the lab building at night, its lobby, its stair core, its two corridors of labs and the
+  instrument hall at the east end, a patrol down each corridor, a sentry over a lab door, the freight lift down to the
+  prototype bays its way on.

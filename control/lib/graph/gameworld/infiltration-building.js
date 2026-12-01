@@ -5,7 +5,7 @@
  * crates and drums), lit by its own lamps. Nothing here draws a face: it writes the stage's recipe and carries the
  * level's places into it.
  *
- *   { use, seed?, look?, basement?, parked? }   the building (a use with a hall of its own, its `annex`: a hangar's, a
+ *   { use, seed?, look?, scale?, basement?, in?, parked? }   the building (a use with a hall of its own, its `annex`: a hangar's, a
  *                                      sea pen's), its program's basement (`{ hall, lift? }`: the undercroft under its
  *                                      hall and the opening through its floor, a sea pen's basin), and the vehicles parked
  *                                      in its hall (vehicle-registry/parked.js: `true`, a truck and a carrier, or a list),
@@ -13,7 +13,10 @@
  *                                      away from its doorway into the building (the way in kept clear)
  *
  * Every place the level names (its start, its guards, its tasks, its marks, a moored ship) is said from the middle of
- * the building's HALL on its floor: x across the plan, y along it, metres. `buildingOf(P)` carries them onto the plan.
+ * the building's HALL on its floor: x across the plan, y along it, metres; or, `in: 'building'` (the whole of it played,
+ * its corridors and rooms: a lab wing walked through), from its WAY IN, the middle of its lobby's front doorway, on the
+ * lobby's floor, y going in. `scale` lays it larger (era/program-core.js, 1 to 2: a third-person camera's room).
+ * `buildingOf(P)` carries them onto the plan.
  *
  *   buildingOf(P)     → { recipe, world([x, y]) → [x, y], floor, heading(rad) → rad, hall: { min, max }, opening? }
  *
@@ -31,13 +34,13 @@ const HALLS = new Map();
 export function buildingOf(P) {
   const B = P.building, key = JSON.stringify(B);
   if (!HALLS.has(key)) {
-    const role = PROGRAMS[B.use]?.annex?.role;
-    if (!role) throw new Error(`infiltration.ground.building.use: '${B.use}' has no hall of its own to play in (a use with an annex: ${Object.keys(PROGRAMS).filter((u) => PROGRAMS[u].annex).join(', ')})`);
-    const m0 = buildingStage({ use: B.use, seed: B.seed ?? 1, ...(B.look ? { look: B.look } : {}) });
+    const role = PROGRAMS[B.use]?.annex?.role, whole = B.in === 'building';
+    if (!role && !whole) throw new Error(`infiltration.ground.building.use: '${B.use}' has no hall of its own to play in (a use with an annex: ${Object.keys(PROGRAMS).filter((u) => PROGRAMS[u].annex).join(', ')})`);
+    const m0 = buildingStage({ use: B.use, seed: B.seed ?? 1, ...(B.look ? { look: B.look } : {}), ...(B.scale ? { scale: B.scale } : {}) });
     // (at night its windows dark and no day let in: a bay's night, era/bay.js)
     const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}) }, ...(P.night ? { time: 'night' } : {}) };
-    const dry = assembleStageScene(recipe), hall = dry.rooms.find((r) => r.id.replace(/@\d+$/, '') === role);
-    if (!hall) throw new Error(`infiltration.ground.building: the ${B.use} laid no ${role}`);
+    const dry = assembleStageScene(recipe), hall = dry.rooms.find((r) => r.id.replace(/@\d+$/, '') === (whole ? 'lobby' : role));
+    if (!hall) throw new Error(`infiltration.ground.building: the ${B.use} laid no ${whole ? 'lobby' : role}`);
     const lift = (dry.anchors ?? []).find((a) => a.kind === 'lift' && String(a.id).endsWith(`-${role}`));
     // (its vehicles parked: on the wider of the hall's two ends past the opening, a stride off the walls, in the half away
     // from its doorway into the building; parkIn lays them noses across, as many as fit)
@@ -50,10 +53,11 @@ export function buildingOf(P) {
       const strip = !o ? { y0: hall.box.min[1] + M, y1: hall.box.max[1] - M } : lo >= hi ? { y0: hall.box.min[1] + M, y1: o[1] - 1.5 } : { y0: o[3] + 1.5, y1: hall.box.max[1] - M };
       parked = parkIn({ x: x0 + M, y: strip.y0, w: x1 - x0 - 2 * M, d: strip.y1 - strip.y0, z: hall.box.min[2] }, W.vehicles, { seed: B.seed ?? 1, wear: W.wear, ...(W.livery ? { livery: W.livery } : {}) });
     }
-    HALLS.set(key, { recipe: parked.length ? { ...recipe, parked } : recipe, hall: hall.box, ...(lift ? { opening: lift.rect } : {}) });
+    HALLS.set(key, { recipe: parked.length ? { ...recipe, parked } : recipe, hall: hall.box, whole, ...(lift ? { opening: lift.rect } : {}) });
     if (HALLS.size > 4) HALLS.delete(HALLS.keys().next().value);
   }
-  const H = HALLS.get(key), c = [(H.hall.min[0] + H.hall.max[0]) / 2, (H.hall.min[1] + H.hall.max[1]) / 2], floor = r3(H.hall.min[2]);
+  // (the frame's origin: the hall's middle, or the lobby's front doorway, its way in: the program's lobby opens on -y)
+  const H = HALLS.get(key), c = H.whole ? [(H.hall.min[0] + H.hall.max[0]) / 2, H.hall.min[1]] : [(H.hall.min[0] + H.hall.max[0]) / 2, (H.hall.min[1] + H.hall.max[1]) / 2], floor = r3(H.hall.min[2]);
   const world = (p) => [r3(c[0] + p[0]), r3(c[1] + p[1])];
   return { recipe: H.recipe, world, floor, heading: (a) => a, hall: H.hall, ...(H.opening ? { opening: H.opening } : {}) };
 }

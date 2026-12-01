@@ -25,7 +25,7 @@
       "name": "The supply boat",
       "opening": {
         "title": "Hidden Jericho",
-        "kicker": "US Atlantic seaboard · 300 km off the coast of Maine",
+        "kicker": "US Atlantic seaboard \u00b7 300 km off the coast of Maine",
         "chapter": {
           "label": "Prologue"
         }
@@ -1511,6 +1511,337 @@
               "line": {
                 "who": "coral",
                 "say": "[Coral: Clearance one. The wing's open.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
+    },
+    "research-wing": {
+      "name": "The research wing",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The research wing"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          -6,
+          2.5
+        ],
+        "heading": 90,
+        "guards": [
+          {
+            "wears": "sentry",
+            "id": "lobby-walk",
+            "kind": "patrol",
+            "at": [
+              6,
+              13
+            ],
+            "to": [
+              -6,
+              13
+            ],
+            "speed": 0.9
+          },
+          {
+            "wears": "rifleman",
+            "id": "core-patrol",
+            "kind": "patrol",
+            "at": [
+              5,
+              24
+            ],
+            "to": [
+              5,
+              37
+            ]
+          },
+          {
+            "wears": "rifleman",
+            "id": "east-patrol",
+            "kind": "patrol",
+            "at": [
+              13,
+              19
+            ],
+            "to": [
+              43,
+              19
+            ]
+          },
+          {
+            "wears": "sentry",
+            "id": "lab-sentry",
+            "kind": "post",
+            "at": [
+              28,
+              9
+            ],
+            "facing": [
+              28,
+              16
+            ],
+            "cone": 0.55,
+            "range": 12
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-patrol",
+            "kind": "patrol",
+            "at": [
+              -13,
+              19
+            ],
+            "to": [
+              -43,
+              19
+            ]
+          },
+          {
+            "wears": "breacher",
+            "id": "hall-patrol",
+            "kind": "patrol",
+            "at": [
+              51,
+              6
+            ],
+            "to": [
+              51,
+              32
+            ]
+          },
+          {
+            "wears": "sentry",
+            "id": "lift-post",
+            "kind": "post",
+            "at": [
+              66,
+              6
+            ],
+            "facing": [
+              56,
+              22
+            ],
+            "cone": 0.6,
+            "range": 16
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            -40,
+            19
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:wing:end",
+            "text": "Take the Liaison's call"
+          },
+          {
+            "reach": [
+              46,
+              18.8
+            ],
+            "radius": 3,
+            "text": "Reach the instrument hall"
+          },
+          {
+            "act": "scene-end:freight-lift",
+            "text": "Call the freight lift down"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "lab-building",
+            "in": "building",
+            "seed": 1,
+            "scale": 2,
+            "basement": true,
+            "look": {
+              "construction": "science",
+              "palette": "science"
+            }
+          }
+        },
+        "marks": {
+          "lobby-door": [
+            -6,
+            2.5,
+            1
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "wing",
+            "on": {
+              "event": "scene-end:wing-door"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "rw-1",
+                "who": "chandler",
+                "text": "[Chandler: The research wing. Labs on both corridors, the instrument hall at the east end.]"
+              },
+              {
+                "id": "rw-2",
+                "who": "coral",
+                "text": "[Coral: Quieter than the yard. Fewer of them, closer together.]"
+              },
+              {
+                "id": "rw-3",
+                "who": "chandler",
+                "text": "[Chandler: The freight lift in the instrument hall goes down to the prototype bays. That's where you're going.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-rooms",
+            "on": {
+              "begin": 2
+            },
+            "after": 2,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ls-rooms-1",
+                "who": "chandler",
+                "text": "[Chandler: The corridor's a straight line: nowhere to hide in it. Step into a lab and let the patrol pass.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "wing-door",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero",
+                  "lobby-door"
+                ],
+                "side": 1
+              },
+              "for": 4
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 3
+            }
+          ]
+        },
+        {
+          "id": "freight-lift",
+          "when": {
+            "use": {
+              "at": [
+                112,
+                32.25
+              ],
+              "r": 2.5,
+              "prompt": "Call the lift"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Lift's coming up. Prototype bay one is below.]"
               }
             },
             {

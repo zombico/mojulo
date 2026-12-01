@@ -55,6 +55,19 @@ describe('a stealth level in a building', () => {
     }
   });
 
+  it('plays a whole building from its way in: the lobby\'s front doorway the frame, its corridors and rooms the level', () => {
+    const w = { night: true, start: [0, 3], tasks: [{ reach: [30, 19], r: 3 }], guards: [{ id: 'g', kind: 'patrol', at: [13, 19], to: [43, 19] }],
+      ground: { building: { use: 'lab-building', in: 'building', scale: 2, basement: true } } }, Tw = buildingOf(readInfiltration(w));
+    // (the lobby's front: the frame's y 0 its front wall, x 0 its middle, on its floor over the basement)
+    expect(Tw.world([0, 0])).toEqual([(Tw.hall.min[0] + Tw.hall.max[0]) / 2, Tw.hall.min[1]]);
+    expect(Tw.floor).toBeGreaterThan(4);
+    expect(Tw.recipe.program).toMatchObject({ use: 'lab-building', basement: true });
+    // (the far end of its corridor reachable: a place 40 m off the door is within the building's reach)
+    expect(() => readInfiltration({ ...w, start: [-45, 19], tasks: [{ reach: [66, 30] }] })).not.toThrow();
+    expect(() => readInfiltration({ night: true, start: [0, 3], tasks: [{ reach: [0, 9] }], guards: [], ground: { building: { use: 'lab-building', in: 'wing' } } })).toThrow(/'hall'.*'building'/);
+    expect(() => readInfiltration({ night: true, start: [0, 3], tasks: [{ reach: [0, 9] }], guards: [], ground: { building: { use: 'lab-building', in: 'building', scale: 3 } } })).toThrow(/scale is 1 to 2/);
+  });
+
   it('refuses a box of our own and a use with no hall to play in', () => {
     expect(() => readInfiltration({ ...v, cover: [{ id: 'c', at: [0, 0], size: [1, 1, 1] }] })).toThrow(/stock/);
     expect(() => buildingOf(readInfiltration({ ...v, ground: { building: { use: 'barracks' } } }))).toThrow(/no hall of its own/);
