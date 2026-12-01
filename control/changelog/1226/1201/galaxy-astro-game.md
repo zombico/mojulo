@@ -28,3 +28,6 @@
 - The LEVEL'S SOUND starts on a host that delegates no autoplay (a claude.ai artifact's frame, a phone's browser): the
   level unlocks it on a press anywhere on its page (a touch pad's over the world too, scene/channels/audio.js), and the play
   shell, whose page the player's keys and taps land on, calls the level's `__mojAudioUnlock` inside its own gesture, sound on.
+- Fixed: a level played in the play shell had no keys until it was clicked (a hero picked on the keys walked nowhere, and
+  the level heard no key press to start its sound by). The shell gives the level's frame the focus as it is shown and as
+  its pause closes, takes it back for the pause's menu, and keeps it for its own screens (`play-shell.js` focusLevel).

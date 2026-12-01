@@ -447,7 +447,8 @@ export function playShellRuntime(cfg, K) {
     pauseBtn.style.display = playing ? 'block' : 'none';
     app.style.display = playing ? 'none' : 'flex';
     if (front && s !== 'title') $('front').style.display = 'none';
-    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; }
+    // (a screen of the shell's: the keys its own again, the level's frame gone)
+    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; try { window.focus(); } catch (e) { /* none */ } }
     if (STAGE) STAGE.show(!playing);
     renderDebug();
   }
@@ -730,7 +731,7 @@ export function playShellRuntime(cfg, K) {
     // the menu asked for from inside the level (Esc there, or the captured mouse let go by it): the pause opens
     if (d.moj === W.menu) { if (!paused && screen === 'level') setPaused(true); return; }
     // the level's first frame drawn: the veil lifts (a level from before game-shown lifts it a moment after it is ready)
-    if (d.moj === W.shown) { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); if (session && !session.t0) session.t0 = performance.now(); turnReady(); signal('shown'); return; }
+    if (d.moj === W.shown) { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); if (session && !session.t0) session.t0 = performance.now(); turnReady(); signal('shown'); if (!paused) focusLevel(); return; }
     // the scene the flow staged here has ended (or the level had none, or it never started): the flow goes on, the page
     // kept when the cinematic hands its stage on to the level
     if (d.moj === W.sceneEnd) { if (turn && turn.s.phase === 'main' && turn.s.sub === 'start' && d.scene === turn.s.trigger.scene) { turnSceneEnd(); return; } const cs = FLOW.steps[at.step]; if (cs && (cs.kind === 'cinematic' || cs.kind === 'cutscene') && d.scene === cs.scene) go('next', { keepPage: !!cs.keep }); return; }
@@ -850,7 +851,13 @@ export function playShellRuntime(cfg, K) {
     if (screen === 'level') post({ moj: W.pause, on });
     if (MANA && screen === 'level') { if (on) MANA.pause(); else MANA.unpause(); }
     else if (on) renderPause();
+    // (the keys the pause's menu's while it is up, the level's again as it closes)
+    if (screen === 'level') { if (on) { try { window.focus(); } catch (e) { /* none */ } } else focusLevel(); }
   }
+  // THE LEVEL HAS THE KEYS while it plays: its frame given the focus as it is shown and as its pause closes, so the
+  // player's keys reach it with no click first (a hero picked on the keys walked nowhere), and its own key presses are
+  // the gesture that starts its sound in a host that delegates no autoplay
+  function focusLevel() { try { frame.focus(); if (frame.contentWindow) frame.contentWindow.focus(); } catch (e) { /* none */ } }
   function renderPause(view) {
     pauseEl.textContent = '';
     const s = el('div', { cls: 'screen' });
