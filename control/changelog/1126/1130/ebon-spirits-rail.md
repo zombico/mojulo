@@ -308,3 +308,8 @@
   mouth's foley), solved from the knight's kit (each cut's swing and blow by its weight, the guard's block, parry and
   break, a blow taken), its foes' shouts, grunts and falls, and each room's floor underfoot; the orchestra's score, each
   level its exploring piece, its fights' and its Praetor's own once the boss's arena seals; the menus' crypt set.
+- The Warrior runs as a hero: a long open stride, the knee driven and the arms pumping, on a fighter's broad base, where
+  he had plodded with his feet on one line (they landed about 11 cm apart; now about 20 in the walk and 22 in the run).
+  The hero's motion has a sixth axis, `base` (narrow ↔ broad: how far apart the feet land, the walk's and the run's,
+  hero-vibe.js), and two words over it: `heroic` (the athlete's stride and flight, bold, on the broad base) and `broad`
+  (the base alone). The Warrior moves `heroic, heavy, composed`.

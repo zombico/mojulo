@@ -70,7 +70,7 @@ export const EBON_HERO = f({
     colour: f({ palette: PLATE }),
     underlayer: f({ type: 'outfit', style: 'warden', dials: f({ ornament: 0 }) }),
   }),
-  motion: f({ vibe: f(['heavy', 'composed']) }),
+  motion: f({ vibe: f(['heroic', 'heavy', 'composed']) }),
   actions: f({ none: true }),
   adornment: f({
     items: f([

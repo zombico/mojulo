@@ -4,7 +4,7 @@
  *
  *   motion: {
  *     vibe?:  ['cocky', 'light'],                 // words people say about how someone moves (VIBES)
- *     axes?:  { energy, weight, poise, confidence },   // the same, as amounts −1 … 1 (0 = neutral); an axis stated here wins
+ *     axes?:  { energy, weight, poise, confidence, reach, base },   // the same, as amounts −1 … 1 (0 = neutral); an axis stated here wins
  *     from?:  { ref, rev },                       // the base revision this motion branched from (hero-base.js)
  *     clips?: { <name>: { seconds, keys } },      // custom clips, in the hero door's pose words, from the baseline
  *   }
@@ -30,6 +30,7 @@ export const AXES = Object.freeze({
   poise: 'loose ↔ composed: the hip sway, the trunk twist, the steadiness of the head',
   confidence: 'timid ↔ bold: the carriage upright or hunched, the head, the stride, the arm carry',
   reach: 'short ↔ long: how far the legs open and how much ground a stride takes, in the run above all; an evocative read (an athlete\'s bound), not a measured one',
+  base: 'narrow ↔ broad: how far apart the feet land, the walk\'s and the run\'s (a runner\'s one line, a fighter\'s or an armoured body\'s broad base)',
 });
 
 /** Words for how someone moves, each a vector over the axes. A creator's own word that is not here goes to the brief. */
@@ -60,6 +61,10 @@ export const VIBES = Object.freeze({
   // (a runner's run: the legs wide open, a long flight, the ground eaten)
   athletic:  { reach: 1, energy: 0.6, confidence: 0.3 },
   bounding:  { reach: 1, weight: -0.5, energy: 0.4 },
+  // (a hero's run: the athlete's open stride, the knee driven and the arms pumping, on a fighter's broad base, the feet
+  // landing about a hand and a half apart where a runner's land on one line)
+  heroic:    { reach: 1, energy: 0.5, confidence: 0.6, base: 1 },
+  broad:     { base: 1 },
 });
 
 /** The dials' ranges, so no axis pushes one past what the gait can hold: [min, max] (seconds are per gait, below). */
@@ -67,7 +72,7 @@ const RANGE = Object.freeze({
   strideLength: [0.15, 0.9], swingLift: [10, 80], armSwing: [0, 70], stanceKnee: [0, 30], weightShift: [0, 0.8],
   hipSway: [0, 0.2], spineTwist: [0, 0.3], pelvisRot: [0, 12], shoulderRot: [0, 12], headLevel: [0, 14],
   wristGive: [0, 15], lean: [0, 0.5], headTilt: [-10, 25], hipDrive: [0.8, 2], swingTuck: [60, 140],
-  flightLift: [0, 0.12], dutyFactor: [0.28, 0.5], spineGive: [0, 0.08], tilt: [0, 35],
+  flightLift: [0, 0.12], dutyFactor: [0.28, 0.5], spineGive: [0, 0.08], tilt: [0, 35], stepWidth: [0.02, 0.3],
 });
 const SECONDS = Object.freeze({ walk: [0.7, 1.8], jog: [0.45, 1.1], sprint: [0.4, 0.9] });
 
@@ -96,7 +101,14 @@ export const AXIS_SPANS = Object.freeze({
     walk:   { lean: -0.06, headTilt: -5, strideLength: 0.06, armSwing: 5, shoulderRot: 2 },
     jog:    { lean: -0.04, strideLength: 0.04, armSwing: 4 },
     sprint: { lean: -0.04, strideLength: 0.04, armSwing: 4 },
-  },  reach: {
+  },
+  // (the stance's width: from the mint's near-single line, a broad base of about 20 cm in the walk and 22 in the run)
+  base: {
+    walk:   { stepWidth: 0.15 },
+    jog:    { stepWidth: 0.19 },
+    sprint: { stepWidth: 0.16 },
+  },
+  reach: {
     walk:   { strideLength: 0.08 },
     jog:    { strideLength: 0.3, hipDrive: 0.45, flightLift: 0.04, swingTuck: 10, armSwing: 12, dutyFactor: -0.06 },
     sprint: { strideLength: 0.18, hipDrive: 0.3, flightLift: 0.04, armSwing: 10, dutyFactor: -0.05 },
