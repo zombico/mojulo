@@ -11,6 +11,7 @@ import { createSketchHandler, updateSketchHandler } from '@/lib/mcp/tools/sketch
 import { mintBuilding, mintBuildingHandler } from '@/lib/mcp/tools/building';
 import { mintSchoolComplex } from '@/lib/mcp/tools/scene-school';
 import { buildingNext, OUTCOME_CARDS } from '@/lib/mcp/tools/building-next';
+import { readStructure } from '@/lib/graph/structure/read';
 
 beforeEach(() => {
   closeDb();
@@ -62,6 +63,30 @@ describe('mint_building — the door', () => {
     expect(() => mintBuilding({ title: 'x', manifest: { kind: 'condo-complex' } })).toThrow(/edifice|compose_world/);
     expect(() => mintBuilding({ title: 'x' })).toThrow(/requires \{ title, manifest \}/);
   });
+});
+
+describe('mint_building — a level and a play block are checked where they are written', () => {
+  it('a goal that names no room is refused at the mint and at the edit, listing the rooms; a glyph one room has resolves', async () => {
+    expect(() => mintBuilding({ title: 'h', manifest: { seed: 7, level: { goal: 'nowhere' } }, ref: 'lv-none' }))
+      .toThrow(/level: the goal 'nowhere' names no room: 'top', or a room's tag, role, glyph or name \(\d{3} /);
+    expect(SketchRepository.getByRef('lv-none')).toBeNull();
+    expect(mintBuilding({ title: 'h', manifest: { seed: 7, level: { goal: 'top' } }, ref: 'lv-ok' }).ok).toBe(true);
+    // (a glyph exactly one room of the minted house carries, and no tag or role shares: chosen in code)
+    const { rooms } = readStructure(SketchRepository.getByRef('lv-ok').manifest);
+    const lone = rooms.find((r) => r.glyph && rooms.filter((x) => x.glyph === r.glyph).length === 1 && !rooms.some((x) => x.role === r.glyph));
+    await updateSketchHandler({ ref: 'lv-ok', patch: [{ op: 'set', path: '/level/goal', value: lone.glyph }] });
+    expect(SketchRepository.getByRef('lv-ok').manifest.level.goal).toBe(lone.glyph);
+    await expect(updateSketchHandler({ ref: 'lv-ok', patch: [{ op: 'set', path: '/level/goal', value: 'nowhere' }] })).rejects.toThrow(/names no room/);
+    expect(SketchRepository.getByRef('lv-ok').manifest.level.goal).toBe(lone.glyph);   // the refused edit stored nothing
+  }, 120_000);
+
+  it('an item of a kind the game has not is refused at the mint and at the edit, with no play.ui', async () => {
+    const play = { items: { radio: { kind: 'keepsake' } } };
+    expect(() => mintBuilding({ title: 'h', manifest: { seed: 7, play }, ref: 'pl-bad' })).toThrow(/play\.items\['radio'\]\.kind is one of thing/);
+    mintBuilding({ title: 'h', manifest: { seed: 7, play: { items: { radio: { kind: 'thing' } } } }, ref: 'pl-ok' });
+    await expect(updateSketchHandler({ ref: 'pl-ok', patch: [{ op: 'set', path: '/play', value: play }] })).rejects.toThrow(/kind is one of/);
+    expect(SketchRepository.getByRef('pl-ok').manifest.play.items.radio.kind).toBe('thing');
+  }, 120_000);
 });
 
 describe('mint_building — a store, a restaurant, a mall', () => {

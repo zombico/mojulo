@@ -21,7 +21,8 @@ import { readStructure } from '@/lib/graph/structure/read';
 import { resolveArt } from '../../graph/era/art-direction.js';
 import { resolveCompose } from '../../graph/era/compose.js';
 import { resolveProps } from '../../graph/era/compose-lay.js';
-import { resolvePlayUi } from '../../graph/playscape/ui/direction.js';
+import { resolvePlayUi, playErrors } from '../../graph/playscape/ui/direction.js';
+import { asksLevel, levelErrors } from '../../graph/structure/level.js';
 import { bindSceneVoices } from '../../graph/face-acting/recordings.js';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
@@ -451,6 +452,12 @@ function gameworldManifest(manifest) {
   return out;
 }
 
+// a play block and a building's level, checked where they are written (playscape/ui/direction.js playErrors,
+// structure/level.js levelErrors): refused at the write in their readers' words, never first at the read or at export
+function writeErrors(m) {
+  return [...playErrors(m), ...(asksLevel(m) ? levelErrors(m, buildingRead(m)) : [])];
+}
+
 export function mintSketch({ title, manifest: given, ref, folderRef, bucket } = {}) {
   validateSketchIdentity({ title, ref, folderRef, bucket });
   // a tour's narration (exhibit/narration.js): each WAV's path saved as a recording before any gate reads the recipe
@@ -566,6 +573,7 @@ export function mintSketch({ title, manifest: given, ref, folderRef, bucket } = 
   if (ok && finalized?.kind === 'store') errors.push(...validateStoreManifest(finalized));
   // a house's framing, drainage, roof covering and furnishing likewise (the render falls back on a bad name silently)
   if (ok) errors.push(...validateHouseConstruction(finalized));
+  if (ok) errors.push(...writeErrors(finalized));
   if (!ok || errors.length) {
     // Error-as-drawer (pointer discipline): a bare validator string leaves the
     // agent guessing which drawer resolves it — name the read explicitly.
@@ -843,6 +851,9 @@ async function prepareWorldRecipe({ manifest, ref, title, existingSketch, patch,
   // any world's `entities` are controllable bodies: a type the page does not draw is refused, as compose_world refuses it
   const bodyErrors = bodyTypeErrors(manifest.entities);
   if (bodyErrors.length) throw new Error(`Invalid world manifest (kind '${manifest.kind}'): ${bodyErrors.join('; ')}`);
+  // its play block in its reader's words, before the resolve below meets it deep in the build (its level the resolve lowers)
+  const playErrs = playErrors(manifest);
+  if (playErrs.length) throw new Error(`Invalid world manifest (kind '${manifest.kind}'): ${playErrs.join('; ')}`);
   try {
     await resolveWorldScene({ ref, title: title ?? existingSketch?.title ?? 'world', manifest });
   } catch (err) {
@@ -1255,7 +1266,7 @@ export async function updateSketchHandler(input) {
     // becomes a house is stamped as a new one)
     if (finalized?.kind === 'floorplan') finalized = houseGate(finalized, existingSketch?.manifest?.kind === 'floorplan' ? existingSketch.manifest : null);
     const { ok, errors } = validateSketchManifest(finalized);
-    if (ok) errors.push(...validateHouseConstruction(finalized));   // as at mint
+    if (ok) errors.push(...validateHouseConstruction(finalized), ...writeErrors(finalized));   // as at mint
     if (!ok || errors.length) {
       // Error-as-drawer (pointer discipline): same as the mint path.
       throw new Error(

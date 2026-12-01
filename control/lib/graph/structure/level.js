@@ -57,10 +57,16 @@ function reachedByFlights(read, ground) {
   return seen;
 }
 
+// a room named by its glyph ('B') or its name ('lounge'), when exactly one room has it (two bedrooms: neither)
+const byGlyph = (read, goal) => read.rooms.filter((r) => r.glyph != null && r.glyph === String(goal));
+const byName = (read, goal) => read.rooms.filter((r) => typeof r.name === 'string' && r.name.toLowerCase() === String(goal).toLowerCase());
+const one = (list) => (list.length === 1 ? list[0] : null);
+
 /**
  * The goal room: 'top' (the default) is the highest storey a flight reaches, and on it the room farthest from the
  * way in that is not circulation or a core (the deepest room: a level, not the room you start in); or a room tag
- * like '301'; or a role like 'openOffice'.
+ * like '301'; or a role like 'openOffice'; or, failing those, the one room with that glyph ('B') or name ('lounge').
+ * The tag and the role are read first, so a goal that named a room before still names it.
  */
 export function goalRoom(read, goal = 'top', from = null) {
   if (goal === 'top' || goal == null) {
@@ -72,7 +78,19 @@ export function goalRoom(read, goal = 'top', from = null) {
     const far = (r) => (from ? Math.hypot(centre(r.rect)[0] - from[0], centre(r.rect)[1] - from[1]) : r.area);
     return pool.slice().sort((a, b) => far(b) - far(a) || b.area - a.area)[0] || null;
   }
-  return read.rooms.find((r) => r.tag === String(goal)) || read.rooms.find((r) => r.role === goal) || null;
+  return read.rooms.find((r) => r.tag === String(goal)) || read.rooms.find((r) => r.role === goal)
+    || one(byGlyph(read, goal)) || one(byName(read, goal)) || null;
+}
+
+const GOALS_LISTED = 16;
+/** Why a goal names no room, and the rooms it could name instead: each one's tag, then its name, role and glyph. */
+function goalRefusal(read, goal) {
+  const say = (r) => `${r.tag} (${[r.name, r.role !== r.name ? r.role : null, r.glyph].filter(Boolean).join(', ')})`;
+  const many = byGlyph(read, goal).length > 1 ? byGlyph(read, goal) : byName(read, goal);
+  if (many.length > 1) return `the goal '${goal}' names ${many.length} rooms, ${many.map(say).join(', ')}: name one by its tag`;
+  const rooms = read.rooms.filter((r) => !NOT_A_GOAL.has(r.role));
+  const listed = rooms.slice(0, GOALS_LISTED).map(say).join(', ') + (rooms.length > GOALS_LISTED ? `, and ${rooms.length - GOALS_LISTED} more` : '');
+  return `the goal '${goal}' names no room: 'top', or a room's tag, role, glyph or name (${listed})`;
 }
 
 /** The flight's foot and head in plan: the middle of its rect at the low end of its climb, and at the high end. */
@@ -167,7 +185,7 @@ export function buildingLevel(read, { goal = 'top' } = {}) {
   const dx = rcx - door.at.x, dy = rcy - door.at.y, len = Math.hypot(dx, dy) || 1, inset = Math.min(3, len * 0.6);
   const spawnPlan = [door.at.x + (dx / len) * inset, door.at.y + (dy / len) * inset];
   const room = goalRoom(read, goal, [door.at.x, door.at.y]);
-  if (!room) return { error: `the goal '${goal}' names no room (a room tag like '301', a role, or 'top')` };
+  if (!room) return { error: goalRefusal(read, goal) };
   const stairs = room.storey === ground ? [] : stairRoute(read, ground, room.storey);
   if (!stairs) return { error: `no stair climbs from L${ground + 1} to the goal's storey L${room.storey + 1}` };
   const st = (i) => read.storeys.find((s) => s.index === i);
@@ -391,6 +409,19 @@ function stageDoor(m, from = null) {
 
 /** Is this manifest a building (on the rail, or a room-kit stage) that asks to be a level? */
 export const asksLevel = (m) => !!(m && typeof m === 'object' && m.level && typeof m.level === 'object' && !m.game);
+
+/**
+ * THE WRITE'S CHECK: a building recipe that asks to be a level, lowered as its read lowers it (`buildingLevel`), so a
+ * goal that names no room (or a building with no way in, or no stair to the goal) is refused where it is written, not
+ * first at the level's read. `read` is the building's structure read (null: it could not be read, and the read's own
+ * failure says so elsewhere). [] when it lowers, or when it does not ask; a stage or a kind that lowers its own level
+ * is checked by its world's resolve.
+ */
+export function levelErrors(m, read) {
+  if (!asksLevel(m) || m.kind === 'stage' || LEVEL_KINDS.has(m.kind) || !read) return [];
+  const L = buildingLevel(read, { goal: m.level.goal });
+  return L.error ? [`level: ${L.error} (card building-level)`] : [];
+}
 
 /**
  * A building manifest with its level lowered: the `game` channel (reach-exit at the goal, routed through the

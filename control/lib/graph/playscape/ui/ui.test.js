@@ -9,7 +9,7 @@ import { compose, lowerIdioms } from '../../worlds/game-idioms.js';
 import { PARTS, PART_IDS, UI_STATES, readPart, lowerParts } from './parts.js';
 import { REGISTER_STOPS, DIAL_IDS, DIALS, readRegister, stopOf, dialsAt, validatePins, registerCss, cleanDials, fontOfType } from './register.js';
 import { motionSheet, rollMotion, MOTION_IDS, UI_MOTIONS } from './motion.js';
-import { resolvePlayUi, lowerPlay, uiSettled, uiPending, UI_ITEMS, GREYBOX_TOKENS, phasesOf } from './direction.js';
+import { resolvePlayUi, lowerPlay, uiSettled, uiPending, UI_ITEMS, GREYBOX_TOKENS, phasesOf, playErrors } from './direction.js';
 import { uiAdvice } from './laws.js';
 import { uiBoardHtml, uiSheetHtml, boardPieceIds } from './board-html.js';
 import { playCards, playIndex, playRung, PLAY_RUNGS } from './cards.js';
@@ -139,6 +139,29 @@ describe('the direction gate: proposed, approved item by item, greybox until set
     expect(lowerPlay({ kind: 'controllable' })).toBeNull();
     expect(resolvePlayUi({ kind: 'controllable' })).toEqual({ kind: 'controllable' });
     expect(() => phasesOf({ phases: Array.from({ length: 9 }, (_, i) => `p${i}`) })).toThrow(/at most 8/);
+  });
+});
+
+describe('a play block is read at the write, asked for a UI direction or not', () => {
+  it('[] for a block that reads, and for none', () => {
+    expect(playErrors({ kind: 'floorplan' })).toEqual([]);
+    expect(playErrors({ kind: 'city', play: 'real' })).toEqual([]);   // another kind's word, not a block: the build reads none
+    expect(playErrors({ play: { items: { radio: { kind: 'thing', about: 'it still plays' } }, menus: [{ id: 'radio', kind: 'read', title: 'Radio', text: 'Sunday mornings.' }],
+      cues: [{ id: 'touch-radio', when: { use: { at: [1, 2], r: 1 } }, then: { open: 'radio' } }] } })).toEqual([]);
+  });
+
+  it('an item of a kind the game has not, with no play.ui, is refused naming the kinds', () => {
+    const [e] = playErrors({ play: { items: { radio: { kind: 'keepsake' } } } });
+    expect(e).toMatch(/play\.items\['radio'\]\.kind is one of thing, consumable/);
+    // and resolvePlayUi, the gate that ran before, let it through (it reads only with a ui, and never the items)
+    expect(() => resolvePlayUi({ play: { items: { radio: { kind: 'keepsake' } } } })).not.toThrow();
+  });
+
+  it('an item\'s use is read as its effects are, and the cues and menus as the build reads them', () => {
+    expect(playErrors({ play: { items: { tonic: { use: { nope: 1 } } } } })[0]).toMatch(/play\.items\['tonic'\]\.use does one thing/);
+    expect(playErrors({ play: { cues: [{ id: 'x', when: { nope: 1 }, then: { say: 'hi' } }] } })).toHaveLength(1);
+    expect(playErrors({ play: { menus: [{ id: 'm', kind: 'nope' }] } })[0]).toMatch(/play\.menus\[0\]\.kind/);
+    expect(playErrors({ play: { parts: {} } })[0]).toMatch(/play\.parts is a list/);
   });
 });
 
