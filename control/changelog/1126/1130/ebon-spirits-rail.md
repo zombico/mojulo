@@ -186,9 +186,15 @@
 - Svothrir winds up and strikes with his flail: the chain hauled up over his hood and brought down (Gravefall), the flail
   drawn back behind his left hip and swept across at chest height (Iron Crescent), raised and wheeled then flung round
   (Chain Wheel), his spiked shoulder lowered and driven in (Rampage). Between his moves he stands in his own guard,
-  stooped over a wide stance with the flail hung at his knee. A Praetor's row may say its `stance` (a clip's keys, its
-  idle in the duel) and its own `poses` per pattern ({ wound, struck }); every Praetor now winds up and strikes on its
-  moves' patterns, its own poses or the shelf's, turned to the hand its weapon is in.
+  stooped over his feet planted wide, his right foot forward and the left heel up, the flail hung at his knee. A
+  Praetor's row may say its `stance` (a clip's keys, its idle in the duel) and its own `poses` per pattern
+  ({ wound, struck }); every Praetor now winds up and strikes on its moves' patterns, its own poses or the shelf's,
+  turned to the hand its weapon is in, and every key of them stands on its stance's planted feet, never feet together.
+  A Praetor with no stance of its own stands in the Praetors' guard (`PRAETOR_STANCE`), turned to its hand.
+- The Praetors stalk: each walks on its own baked walk instead of the library's walk and jog: a wide base, the knees
+  bent, slow and heavy, the weight rolling over each foot, the body hunched forward, the arms held (`PRAETOR_WALK`, the
+  hero door's walk dials). A row may say its own (`walk`): Svothrir's the heaviest, Morguis's a slower, lower drag,
+  Steelhead's a duelist's, lighter and quicker on a narrower base.
 - The boss shelf poses three more patterns for a person's body: `scythe` (a sweep at chest height), `ring` (a weapon
   wheeled over the head and flung round) and `charge` (a shoulder lowered and driven in), and `mirrorPose` turns any pose
   to the body's other side for a left-handed boss. A castle boss's clips are unchanged.

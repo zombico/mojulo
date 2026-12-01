@@ -184,15 +184,15 @@ const SWAP = Object.fromEntries(PAIRS.flatMap(([l, r]) => [[l, r], [r, l]])), SI
 const flipTurn = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, (k === 'x' || k === 'yaw' || k === 'roll') && typeof x === 'number' ? -x : x])) : v);
 /** A pose turned to the body's other side, as a left-handed body does what the shelf's right-handed one does: each left
  * word the right's and the right's the left, every direction's x and every swivel's yaw and roll turned over, a spine
- * word's side the other, the support foot the other, the pelvis's and shoulders' tilt and the neck's and head's turn
- * the other way. */
+ * word's side the other, the support foot the other, the other foot forward (`stagger`), the pelvis's and shoulders'
+ * tilt and the neck's and head's turn the other way. */
 export function mirrorPose(pose) {
   const out = {};
   for (const [k, v] of Object.entries(pose)) {
     const to = SWAP[k] ?? k;
     if (k === 'spine') out.spine = Object.fromEntries(Object.entries(v).map(([w, x]) => [w, Array.isArray(x) ? [SIDE[x[0]] ?? x[0], x[1]] : x]));
     else if (k === 'support') out.support = v === 'L' ? 'R' : v === 'R' ? 'L' : v;
-    else if (k === 'pelvis' || k === 'shoulders') out[k] = typeof v === 'number' ? -v : v;
+    else if (k === 'pelvis' || k === 'shoulders' || k === 'stagger') out[k] = typeof v === 'number' ? -v : v;
     else out[to] = flipTurn(structuredClone(v));
   }
   return out;

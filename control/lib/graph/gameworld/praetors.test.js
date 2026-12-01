@@ -65,10 +65,13 @@ describe('a Praetor\'s look', () => {
     expect(S.order.mint).toMatchObject({ via: 'hero', kind: 'layered' });
     const { motion: _m, ...words } = S.order.spec;
     // (its row's words, baked in its arena's light: its cube the arena plan's, its finish's door words on the mint)
-    expect(words).toEqual(praetorLook(id).spec);
+    const { motion: _lm, ...look } = praetorLook(id).spec;
+    expect(words).toEqual(look);
     expect(words.geocube).toMatchObject(ebonLevelPlan(P.arena).level.building.geocube);
     const { geocube: _g, bake: _b, rim: _r, ...own } = words;
-    expect(own).toEqual(praetorFigure(id));
+    const { motion: walkOf, ...fig } = praetorFigure(id);
+    expect(own).toEqual(fig);
+    expect(S.order.spec.motion).toMatchObject(walkOf);
     expect(words).toMatchObject(praetorLook(id).door);
     expect(S.order.spec.motion).toBeTruthy();
   });
@@ -77,8 +80,8 @@ describe('a Praetor\'s look', () => {
     const C = tasksCast(G, 'lv', st, { refs: { [id]: `gw-foes-${id}` } }), e = C.entities.find((x) => x.rule?.boss?.praetor === id);
     expect(C.figures[e.body.figure]).toMatchObject({ heroRef: `gw-foes-${id}` });
     expect(e.body.scale).toBe(P.tier);
-    // (standing, in its own stance where its row says one: its figure's clip for its idle)
-    expect(C.figures[e.body.figure].moves).toEqual(P.stance ? { idle: 'stance' } : undefined);
+    // (standing in its own stance and stalking on its own walk: its figure's clips, never the library's walk or jog)
+    expect(C.figures[e.body.figure].moves).toEqual({ ...PRAETOR_MOVES });
   });
 });
 
@@ -164,12 +167,13 @@ describe('a Praetor\'s hands', () => {
   it('a thin arm keeps the cast\'s own hand, its words untouched', () => {
     const thin = by[0];
     expect(handsOf(PRAETORS[thin].figure)).toBe(1);
-    const { clips: _c, ...words } = praetorFigure(thin);
+    const { clips: _c, motion: _m, ...words } = praetorFigure(thin);
     expect(words).toEqual(JSON.parse(JSON.stringify(PRAETORS[thin].figure)));
   });
 });
 
-import { praetorClips, weaponHand } from './praetors.js';
+import { praetorClips, weaponHand, legsOf, PRAETOR_STANCE, PRAETOR_WALK, PRAETOR_MOVES } from './praetors.js';
+import { validateHeroMotion } from '../polygonizer/hero-motion.js';
 import { ATTACK_POSES, mirrorPose } from '../boss/looks.js';
 import { validateHeroClips } from '../polygonizer/hero-gesture.js';
 describe('a Praetor\'s wind-ups, blows and stance', () => {
@@ -185,8 +189,26 @@ describe('a Praetor\'s wind-ups, blows and stance', () => {
   });
   it('its own poses over the shelf\'s, wound up from its stance, and the stance its own clip', () => {
     const P = PRAETORS[own], C = praetorClips(own), p = Object.keys(P.poses)[0];
-    expect(C[`wind_${p}`]).toEqual([JSON.parse(JSON.stringify(P.stance[0])), JSON.parse(JSON.stringify(P.poses[p].wound))]);
+    expect(C[`wind_${p}`]).toEqual([JSON.parse(JSON.stringify(P.stance[0])), { ...JSON.parse(JSON.stringify(P.poses[p].wound)), ...legsOf(P.stance[0]) }]);
     expect(C.stance).toEqual(JSON.parse(JSON.stringify(P.stance)));
+  });
+  it('stands and strikes on planted feet apart, never together; a row with no stance stands in the shelf\'s guard, turned to its hand', () => {
+    for (const id of [own, shelf]) {
+      const C = praetorClips(id), legs = legsOf(C.stance[0]);
+      expect(legs.support).toBe('both');
+      expect(legs.stance).toBeGreaterThanOrEqual(1.8);
+      for (const [n, keys] of Object.entries(C)) if (n !== 'stance') for (const k of keys) expect(legsOf(k)).toEqual(legs);
+    }
+    const plain = PRAETOR_IDS.find((id) => !PRAETORS[id].stance);
+    const left = weaponHand(PRAETORS[plain].figure) === 'left';
+    expect(praetorClips(plain).stance[0].stagger).toBe((left ? -1 : 1) * PRAETOR_STANCE[0].stagger);
+  });
+  it('stalks on its own walk: the door\'s walk dials, its row\'s over the Praetors\'', () => {
+    for (const id of PRAETOR_IDS.filter((x, i) => i === 0 || !PRAETORS[x].walk).slice(0, 2)) {
+      const M = praetorFigure(id).motion;
+      expect(validateHeroMotion(M)).toEqual([]);
+      expect(M.walk).toEqual({ ...PRAETOR_WALK, ...(PRAETORS[id].walk ?? {}) });
+    }
   });
   it('a left hand does the shelf\'s blow on its own side', () => {
     const W = ATTACK_POSES.cleave.wound, M = mirrorPose(W);

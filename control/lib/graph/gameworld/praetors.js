@@ -9,7 +9,7 @@
  * its phase's tempo; and between them its class's own blows (mind.js), the swings the knight's guard blocks and its parry
  * meets. Its moves are held to the knight's body (KNIGHT_BODY: the knight's run and its roll, no jump) by the boss laws.
  *
- *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure, summons?, finish?, states?, vanish?, stance?, poses? } }
+ *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure, summons?, finish?, states?, vanish?, stance?, poses?, walk? } }
  *                       habit   what its duel teaches the player out of (Gunnr's timing, Eir's waiting…)
  *                       arena   the Ebon level its duel is fought in (ebon-levels.js), its boss's room
  *                       tier    how much taller than the hero it stands
@@ -26,7 +26,9 @@
  *                       vanish  how it goes when it falls (worlds/controllable/vanish.js), its entry's
  *                       stance  the guard it stands in between its moves: a clip's keys (the hero door's pose words,
  *                               polygonizer/hero-gesture.js), its figure's `stance` clip, played for its idle; its wind-ups
- *                               start from it
+ *                               start from it. None: PRAETOR_STANCE, in its weapon's hand
+ *                       walk    its walk's dials over PRAETOR_WALK (the hero door's `motion.walk`: figure-posing.js
+ *                               WALK_MINT's words, tilt, seconds)
  *                       poses   its own wind-ups and blows by pattern ({ <pattern>: { wound, struck } }, boss/looks.js
  *                               ATTACK_POSES' words, as it holds its weapon), over the shelf's
  *   PRAETOR_IDS
@@ -37,9 +39,15 @@
  *   praetorFigure(id) → its figure's words for the hero door (the runner's `foes-<id>` step mints it), its hands sized
  *                       to its arms (handsOf: the forearm's tune, a vambrace over it), its moves' wind-up and strike
  *                       clips (praetorClips) beside them
- *   praetorClips(id)  → { wind_<p>, strike_<p>, stance? }: each move's pattern wound up and struck (boss/looks.js
+ *   praetorClips(id)  → { wind_<p>, strike_<p>, stance }: each move's pattern wound up and struck (boss/looks.js
  *                       windClips: its own poses, else the shelf's turned to its weapon's hand, weaponHand), from its
- *                       stance where it has one, and the stance itself
+ *                       stance, and the stance itself; every key on its stance's planted base (its feet, legsOf)
+ *   PRAETOR_STANCE    the guard a Praetor stands in when its row says none (weapon right): feet planted wide and
+ *                       staggered, the rear heel up, the knees given, the weapon low and ready
+ *   PRAETOR_WALK      the walk a Praetor stalks on (the hero door's walk dials): a wide base, the knees bent, slow
+ *                       and heavy, the weight rolling over each foot, the body leaning in, the arms held
+ *   PRAETOR_MOVES     the states its figure plays its own clips for in its duel: its stance standing, its walk on the
+ *                       move (never the library's walk or jog)
  *   weaponHand(figure) → 'left' | 'right': the hand its weapon is in (its gear's), right where it holds none
  *   praetorDoor(id)   → its finish's door words (bake, rim) for the hero door, beside its figure's
  *   praetorLaws(id)   → boss/bosses.js bossLaws on the knight's body
@@ -47,11 +55,21 @@
  * Pure: words in, a fight out.
  */
 import { bossLaws } from '../boss/bosses.js';
-import { windClips } from '../boss/looks.js';
+import { windClips, mirrorPose } from '../boss/looks.js';
 
 const f = Object.freeze;
 /** an arm's direction in its own frame (+y ahead, +x its right, +z up), the pose words' */
 const A = (x, y, z) => f({ x, y, z });
+/** the guard a Praetor stands in when its row says none, its weapon in its right hand (see the header): its FEET
+ *  planted twice its hips apart, the left forward, the rear heel up; turned to its weapon's hand */
+export const PRAETOR_STANCE = f([f({ support: 'both', stance: 2, stagger: 0.3, heelR: -14, crouch: 0.22, spine: f({ curl: 0.12, twist: f(['right', 0.2]) }), hinge: 8, head: f({ pitch: -4 }),
+  armR: A(0.35, 0.35, -0.87), elbowR: 40, armL: A(-0.4, 0.45, -0.8), elbowL: 55 })]);
+/** the walk a Praetor stalks on (the hero door's walk dials, figure-posing.js WALK_MINT's: see the header) */
+export const PRAETOR_WALK = f({ stepWidth: 0.34, strideLength: 0.42, stanceKnee: 30, swingLift: 34, armSwing: 6, elbowBase: 30, elbowSwing: 6, hipSway: 0.12, pelvisRot: 8, shoulderRot: 14, weightShift: 0.7, headLevel: 4, lean: 0.2, tilt: 16, seconds: 1.5 });
+/** the states a Praetor's figure plays its own clips for (see the header) */
+export const PRAETOR_MOVES = f({ idle: 'stance', walk: 'walk', forward: 'walk', strafe: 'walk', turn: 'walk' });
+/** the words that plant a body's feet (the hero door's: hero-gesture.js) */
+const LEG_WORDS = ['support', 'stance', 'stagger', 'heelL', 'heelR'];
 /** the knight's body as the boss laws measure it: its run, and its roll (40 frames, about 3.2 m, invincible 24 frames)
  *  as the dive a hazard is escaped through; no jump */
 export const KNIGHT_BODY = f({ speed: 4.2, reaction: 0.6, dive: f({ dist: 3.2, dur: 0.667, iframes: 0.4 }) });
@@ -88,18 +106,18 @@ export const PRAETORS = f({
       bake: f({ finish: f({ OutfitAccent: f({ sky: f([f([-1, 0.78]), f([0, 0.95]), f([1, 1.1])]), occlusion: 0.85, edge: 0.35, height: 0.3, rise: 0.2 }), OutfitSecond: 'cloth', Cloth: 'cloth', Socket: 'matte', Edge: 'cloth' }), strength: 0.9 }),
       rim: f([0.74, 0.8, 0.88, 0.6, 2.2]) }),
     vanish: f({ die: 'dismantle', sever: 'all', linger: 3 }),
-    // HIS STANCE: stooped over a wide stance, the hood low, the flail hung ready at his left knee and the right hand open
-    // before him; a slow breath through it (the chest lifting, the hood rising and settling)
+    // HIS STANCE: stooped over a wide planted base, his right foot forward and the left heel up behind, the hood low,
+    // the flail hung ready at his left knee and the right hand open before him
     stance: f([
-      f({ crouch: 0.2, spine: f({ curl: 0.24, twist: f(['left', 0.15]) }), hinge: 10, head: f({ pitch: -4 }), armL: A(-0.42, 0.3, -0.86), elbowL: 30, armR: A(0.4, 0.42, -0.81), elbowR: 72, kneeL: 30, kneeR: 38 }),
-      f({ crouch: 0.17, spine: f({ curl: 0.18, twist: f(['left', 0.15]) }), hinge: 8, head: f({ pitch: -7 }), armL: A(-0.44, 0.28, -0.85), elbowL: 32, armR: A(0.42, 0.42, -0.8), elbowR: 76, kneeL: 26, kneeR: 34 }),
-      f({ crouch: 0.2, spine: f({ curl: 0.24, twist: f(['left', 0.15]) }), hinge: 10, head: f({ pitch: -4 }), armL: A(-0.42, 0.3, -0.86), elbowL: 30, armR: A(0.4, 0.42, -0.81), elbowR: 72, kneeL: 30, kneeR: 38 }),
+      f({ support: 'both', stance: 2.2, stagger: -0.35, heelL: -16, crouch: 0.26, spine: f({ curl: 0.24, twist: f(['left', 0.15]) }), hinge: 10, head: f({ pitch: -4 }), armL: A(-0.42, 0.3, -0.86), elbowL: 30, armR: A(0.4, 0.42, -0.81), elbowR: 72 }),
     ]),
     // HIS BLOWS, the flail in his left hand: Gravefall's chain hauled straight up over the hood, the off hand out to aim,
     // then the ball brought down before him, the body folded after it; Iron Crescent's flail drawn back low behind his
     // left hip, the shoulders turned with it, then swept across at chest height; Chain Wheel's flail raised high to his
     // left and wheeled, then flung round flat; Rampage's right shoulder lowered ahead, its spikes first, the flail
     // trailing, then driven in behind it
+    // (his walk the heaviest: slower, wider, lower)
+    walk: f({ stepWidth: 0.4, stanceKnee: 34, seconds: 1.7 }),
     poses: f({
       cleave: f({ wound: f({ crouch: 0.1, spine: f({ arch: 0.3, twist: f(['left', 0.2]) }), armL: A(-0.12, -0.55, 0.83), elbowL: 45, armR: A(0.38, 0.92, 0.05), elbowR: 25, kneeL: 20, kneeR: 20, head: f({ pitch: -10 }) }),
         struck: f({ crouch: 0.38, spine: f({ lean: f(['forward', 0.55]) }), armL: A(-0.05, 0.75, -0.66), elbowL: 5, armR: A(0.45, -0.3, -0.84), elbowR: 25, kneeL: 60, kneeR: 45, head: f({ pitch: 14 }) }) }),
@@ -717,6 +735,8 @@ export const PRAETORS = f({
       bake: f({ finish: f({ Helm: 'metal', Plate: 'metal', Stripe: 'metal', Trim: 'metal', Iron: 'metal', Fur: f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([1, 1.2])]), occlusion: 0.9, edge: 0.6, height: 0.1, rise: 0.4, tint: f([1, 1, 1]) }), FurPale: f({ sky: f([f([-1, 0.62]), f([0, 0.9]), f([1, 1.12])]), occlusion: 0.85, edge: 0.45, height: 0.05, rise: 0.35, tint: f([1, 0.96, 0.9]) }) }), strength: 1 }),
       rim: f([0.85, 0.93, 1, 0.85, 2]) }),
     vanish: f({ die: 'dismantle', sever: 'all', linger: 3 }),
+    // (his walk a duelist's: lighter and quicker on a narrower base, the knees soft, upright)
+    walk: f({ stepWidth: 0.24, stanceKnee: 22, swingLift: 40, lean: 0.1, tilt: 8, seconds: 1.2 }),
     // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
     figure: f({ name: 'Steelhead', cast: f({ pole: 'male', build: 'heroic' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.08, shoulders: 1.06, waist: 0.9, depth: 0.95, upperArm: 0.98, forearm: 0.98, thigh: 0.98, calf: 0.98, neck: 1.05, legs: 1.05 }),
@@ -774,6 +794,8 @@ export const PRAETORS = f({
       bake: f({ finish: f({ Hood: 'cloth', Edge: 'cloth', Plate: 'metal', Spike: 'metal' }), strength: 1 }),
       rim: f([0.6, 0.9, 0.62, 0.9, 1.8]) }),
     vanish: f({ is: 'sink', die: 'fall', linger: 2.5 }),
+    // (his walk the slowest: a lumbering drag, wide and low, the body hung forward over it)
+    walk: f({ stepWidth: 0.4, stanceKnee: 34, strideLength: 0.36, lean: 0.28, tilt: 20, seconds: 2 }),
     // (the character door's words, read off the drawing; to be read closer by its figure's rounds)
     figure: f({ name: 'Morguis', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.1, shoulders: 1.25, depth: 1.15, waist: 1.15, upperArm: 1.2, forearm: 1.15, thigh: 1.15, calf: 1.1, neck: 0.9 }),
@@ -822,16 +844,22 @@ export function handsOf(figure) {
 /** its figure's words for the hero door (the runner mints it as the Praetor's foe figure, gameworld/runner.js), its
  *  hands sized to its arms (handsOf) */
 export const praetorFigure = (id) => {
-  const F = copy(rowOf(id).figure), h = handsOf(F), C = praetorClips(id);
-  return { ...F, ...(h === 1 ? {} : { tune: { ...(F.tune ?? {}), hands: h } }), ...(Object.keys(C).length ? { clips: { ...C, ...(F.clips ?? {}) } } : {}) };
+  const P = rowOf(id), F = copy(P.figure), h = handsOf(F), C = praetorClips(id);
+  const walk = { ...PRAETOR_WALK, ...(P.walk ?? {}) };
+  return { ...F, ...(h === 1 ? {} : { tune: { ...(F.tune ?? {}), hands: h } }), clips: { ...C, ...(F.clips ?? {}) }, motion: { ...(F.motion ?? {}), walk } };
 };
 /** the hand a figure's weapon is in: its gear's right where it holds one there, else its left where it does, else right */
 export const weaponHand = (figure) => (figure.gear?.right ? 'right' : figure.gear?.left ? 'left' : 'right');
 /** its moves' wind-up and strike clips, and its stance (see the header) */
 export function praetorClips(id) {
-  const P = rowOf(id), pats = Object.values(P.moves).map((m) => m.pattern);
-  const C = windClips(pats, { hand: weaponHand(P.figure), own: P.poses ? copy(P.poses) : null, rest: P.stance ? copy(P.stance[0]) : null });
-  return { ...C, ...(P.stance ? { stance: copy(P.stance) } : {}) };
+  const P = rowOf(id), pats = Object.values(P.moves).map((m) => m.pattern), hand = weaponHand(P.figure);
+  const stance = P.stance ? copy(P.stance) : copy(PRAETOR_STANCE).map((k) => (hand === 'left' ? mirrorPose(k) : k));
+  const C = windClips(pats, { hand, own: P.poses ? copy(P.poses) : null, rest: stance[0] });
+  // (every key of its blows on its stance's feet, where the key does not plant its own)
+  const legs = legsOf(stance[0]), planted = (k) => (LEG_WORDS.some((w) => w in k) ? k : { ...k, ...legs });
+  return { ...Object.fromEntries(Object.entries(C).map(([n, keys]) => [n, keys.map(planted)])), stance };
 }
+/** the words a key plants its feet by (LEG_WORDS) */
+export const legsOf = (key) => Object.fromEntries(LEG_WORDS.filter((w) => w in key).map((w) => [w, key[w]]));
 /** its fight held to the boss laws on the knight's body */
 export const praetorLaws = (id) => bossLaws(praetorBoss(id), KNIGHT_BODY);
