@@ -40,6 +40,8 @@
  *                                   own built beside them: `wears`) and cast off on `flag:<until>` (the cast's `wear` op,
  *                                   and a puff; on `flag-carried:<until>`, the wear alone); a level whose pilot has
  *                                   no such skin as it is
+ *   dressedLater(entities, reactions) → each body that wears figures to come, as it will be dressed (world-scene.js bakes
+ *                                   a swing for a figure it wears later as for the one it replaces)
  *   wardrobeMenu(G)               → [{ id, name, unlock? }] the game's wardrobe for its shell's level list, or null
  *
  * Pure. A world whose hero has no wardrobe adds nothing.
@@ -170,6 +172,18 @@ export function wearOpening(manifest, id, until) {
   // (cast off here with a puff; already cast off, carried in from an earlier level, worn so from the start)
   const reactions = [...(events.reactions ?? []), { on, do: 'ctrl', op: 'wear', who: e.id, figures: robe }, { on, do: 'ctrl', op: 'puff', who: e.id, is: 'smoke' }, { on: flagCarried(until), do: 'ctrl', op: 'wear', who: e.id, figures: robe }];
   return { ...manifest, figures, entities, events: { ...events, reactions } };
+}
+
+/** Each body that wears figures to come (`wears`, its `wear` reaction's map: wearOpening), as it will be dressed: its body
+ * and its combat's figures through that map, so what is baked for the figures it wears now (a swing, a move) is baked for
+ * the ones it is dressed in later. → [entity view]; none, []. */
+export function dressedLater(entities, reactions) {
+  return (entities || []).flatMap((e) => {
+    const R = e && Array.isArray(e.wears) ? (reactions || []).find((r) => r && r.do === 'ctrl' && r.op === 'wear' && r.who === e.id && r.figures && typeof r.figures === 'object') : null;
+    if (!R) return [];
+    const to = (f) => (f && R.figures[f]) || f, C = e.rule && e.rule.combat;
+    return [{ ...e, body: { ...e.body, figure: to(e.body?.figure) }, ...(C ? { rule: { ...e.rule, combat: { ...C, ...(C.drawn ? { drawn: to(C.drawn) } : {}), ...(C.sheathed ? { sheathed: to(C.sheathed) } : {}), ...(C.held ? { held: Object.fromEntries(Object.entries(C.held).map(([k, f]) => [k, to(f)])) } : {}) } } } : {}) }];
+  });
 }
 
 /** The game's wardrobe for its shell's level list. */

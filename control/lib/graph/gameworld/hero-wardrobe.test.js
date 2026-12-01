@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readHeroWardrobe, skinSpec, wearSkins, wornSkin, skinBakes, wardrobeMenu, wearOpening, SKINNED_STEP, skinStepKey } from './hero-wardrobe.js';
+import { readHeroWardrobe, skinSpec, wearSkins, wornSkin, skinBakes, wardrobeMenu, wearOpening, dressedLater, SKINNED_STEP, skinStepKey } from './hero-wardrobe.js';
 import { ARTESIA_WARDROBE } from './artesia.js';
 import { validateGameManifest } from '../game/game-manifest.js';
 import { MADE_KEY } from './made.js';
@@ -86,6 +86,9 @@ describe('the hero\'s wardrobe: outfits over the hero\'s own body', () => {
     // (the worn skin still carries the hero's own names; a skin the pilot lacks leaves the level as it is)
     expect(wornSkin(O, 'robe').figures['hero-sheathed-in-robe']).toEqual(fig('r-sh-robe'));
     expect(wearOpening(M, 'nope', 'x')).toBe(M);
+    // (and as it will be dressed: what is baked for the cloak's figures (a swing) is baked for her own, world-scene.js)
+    expect(dressedLater(O.entities, O.events.reactions)).toEqual([{ ...P, body: { figure: 'hero-sheathed' }, rule: { combat: { drawn: 'hero', sheathed: 'hero-sheathed' } } }]);
+    expect(dressedLater(M.entities, [])).toEqual([]);
   });
   it('is the shell\'s menu: each skin its id, name and gate, which the game manifest reads as a store gate', () => {
     const menu = wardrobeMenu({ characters: { hero: { wardrobe: W } } });

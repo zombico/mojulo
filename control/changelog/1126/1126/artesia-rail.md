@@ -377,6 +377,11 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
       the scene plays (a walk that stays) and handed back to its mind as it ends.
     - The ambush stands a tile up from where she arrives, in sight of it (`world-map.js` `approachLevel` `inSight`).
     - Carried in already cast off (the road walked back to), she wears her own from the start (`flag-carried:<until>`).
+    - **Her swings after the cloak** (`hero-wardrobe.js` `dressedLater`, `worlds/world-scene.js`): a figure is baked its
+      swings by the body that fights in it, read off what that body wears and draws. Her own outfit, worn only once the
+      cloak is cast off, matched no body, so it was baked none, and every strike after the cast-off played no attack. A
+      body that wears figures to come is now read again as it will be dressed (its `wear` reaction's map), so what it
+      wears later is baked as what it wears now.
   - **No vignette over play** (`artesia.js` `ceresWorld` `ui.theme`): Ceres's interface keeps the world's look (the
     storybook preset an action RPG starts from) without its overlay. That vignette is drawn whenever the HUD is up,
     which in an action game is always, so it darkened the screen's edges throughout play.
