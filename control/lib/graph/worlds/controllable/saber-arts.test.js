@@ -45,20 +45,24 @@ describe('the Star Saber\'s arts', () => {
     const s2 = world(['mastery']), h2 = s2.byId.hero; step(s2, {}, 10); step(s2, { jump: 1, jumpHeld: 1 }); step(s2, { jumpHeld: 1 }, 12); step(s2, {}, 2); step(s2, { jump: 1, jumpHeld: 1 });
     expect(h2.airJumpsUsed ?? 0).toBe(0);
   });
-  it('Lightning Step: an air dash with down held dives 45° down and forward in its cut', () => {
-    const st = world(['lightning']), h = st.byId.hero; step(st, {}, 10);
-    step(st, { jump: 1, jumpHeld: 1 }); step(st, { jumpHeld: 1 }, 10);
-    step(st, { boost: 1, forward: -1 }); step(st, { forward: -1 }, 2);
-    // (its WIND-UP: held still in the air, coiled, in its own pose)
-    const w0 = h.transform.pos.slice(); step(st, { forward: -1 }, 3);
-    expect(h.mvMove).toBe('saber-dive'); expect(h.locomotion).toBe('saber_dive');
+  it('Lightning Step: an air dash with down held is a dash across the screen: a wind-up held, then 45° down and forward and on along the ground, cutting through what it passes', () => {
+    const foe = { id: 'f', team: 'foes', transform: { pos: [0, 7, 0], heading: 0 }, rule: { type: 'platform', eye: 0, speed: 0 }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.4], hittable: true, radius: 0.4, hp: 500 } };
+    const st = world(['lightning'], [foe]), h = st.byId.hero; step(st, {}, 10);
+    step(st, { jump: 1, jumpHeld: 1 }); step(st, { jumpHeld: 1 }, 14);
+    step(st, { boost: 1, forward: -1 });
+    // (its WIND-UP: held still in the air, coiled, the saber out)
+    const w0 = h.transform.pos.slice(); step(st, { forward: -1 }, 4);
     expect(Math.hypot(h.transform.pos[1] - w0[1], h.transform.pos[2] - w0[2])).toBeLessThan(0.02);
-    while (h.swingT != null && h.swingT < P.dive.wind + 0.05) step(st, { forward: -1 });
-    const p0 = h.transform.pos.slice(); step(st, { forward: -1 }, 4); const p1 = h.transform.pos;
-    expect(h.mvMove).toBe('saber-dive');
-    const dy = p1[1] - p0[1], dz = p1[2] - p0[2];
-    expect(dy).toBeGreaterThan(0); expect(dz).toBeLessThan(0);
-    expect(Math.abs(Math.atan2(-dz, dy) * 180 / Math.PI - 45)).toBeLessThan(12);
+    expect(h.locomotion).toBe('saber_dive'); expect(h.saberOut).toBe(true);
+    // (then the dash: 45° while there is air under her)
+    while (h.ssDash && h.ssDash.t <= P.dive.wind + 1e-9) step(st, { forward: -1 });
+    const a = h.transform.pos.slice(); step(st, {}, 2); const b = h.transform.pos.slice();
+    expect(Math.abs(Math.atan2(a[2] - b[2], b[1] - a[1]) * 180 / Math.PI - 45)).toBeLessThan(8);
+    // (on along the ground once she meets it: the whole distance run, the foe on its line cut once)
+    step(st, {}, 40);
+    expect(h.ssDash).toBeFalsy(); expect(h.saberOut).toBe(false);
+    expect(h.transform.pos[1] - w0[1]).toBeGreaterThan(P.dive.dist * 0.7);
+    expect(st.byId.f.hits).toBe(1); expect(st.byId.f.body.hp).toBeLessThan(500);
   });
   it('Moonsault: after an air dash, a jump with no air jump left; without it, none', () => {
     for (const [ab, rises] of [[['moonsault'], true], [['mastery'], false]]) {

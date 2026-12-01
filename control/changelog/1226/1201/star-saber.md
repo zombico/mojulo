@@ -8,15 +8,16 @@
     a pizza cutter's
   - MOONSAULT: a jump after an air dash (her air jumps spent or none), a dash after the double jump, once each an airtime
   - STARDUST CRUSADE: the saber orange; a cut turns back a foe's round it meets (not a blast or a beam), hers now
-  - LIGHTNING STEP: the air dash with down held: a WIND-UP first, held still in the air and coiled (the knees drawn up,
-    the saber drawn back high over the shoulder), then a cut diving 45° down and forward, its slash behind
+  - LIGHTNING STEP: the air dash with down held, a DASH ACROSS THE SCREEN: a short wind-up held in the air, coiled,
+    then 11 m at 30 m/s, 45° down and forward and on along the ground once she meets it, the saber out and trailing,
+    cutting through every foe it passes once each; a wall stops it
   - MOONDRAGON: down-forward + special (pad east, K) on the ground, a rising anti-air cut in an uppercut's pose (the
     saber arm sweeping from the hip to straight overhead, the lead knee driven up, the other leg trailing), invincible as
     it rises
   - ASTRO MASTERY: the attack held charges the saber (her body lit in its colour, the saber drawn); let go, a heavier,
     wider cut
 - The moveset takes the beats these need (combos.js `L+` held light, now played; `dS` down-forward + special; `J` the
-  jump in the air; `D` the air dash with down), handed in by `worlds/controllable/saber-arts.js` (`input.beat`), an
+  jump in the air; `D` named for an air dash with down, the dash itself the runtime's), handed in by `worlds/controllable/saber-arts.js` (`input.beat`), an
   opt-in runtime only a page whose hero carries a Star Saber emits. The special also answers K.
 - A saber's trail is drawn through a curve between the blades it keeps, round where it was faceted; a cut all round (a
   spin) keeps its trail a whole turn.

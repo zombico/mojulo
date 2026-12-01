@@ -1796,7 +1796,7 @@ function __toonKeyOf(e, g) {
   }
   K.lerp(__toonV, 0.15).normalize();${figHasHeld ? `
   // (the saber out only through a cut: its corners and its ink)
-  if (g.userData.toonHeld) { const out = (e.swingT != null && !!e.mvMove) || e.saberCharge > 0 ? 1 : 0; g.userData.toonHeld.value = out; if (g.userData.heldInks) for (const h of g.userData.heldInks) h.visible = !!out; }` : ''}${figHasGalaxy ? `
+  if (g.userData.toonHeld) { const out = (e.swingT != null && !!e.mvMove) || e.saberCharge > 0 || e.saberOut ? 1 : 0; g.userData.toonHeld.value = out; if (g.userData.heldInks) for (const h of g.userData.heldInks) h.visible = !!out; }` : ''}${figHasGalaxy ? `
   __galT.value = __world.time || 0;` : ''}
   // (CHARGING: the buster's charge lights its body up on its FRESNEL, in the level reached's colour, as much as it is full,
   // pulsing on the world's clock, faster once a level is reached: the whole body a little, toward its silhouette most)
@@ -5559,14 +5559,14 @@ function __strandFx(e) {
   if (T === undefined) { T = __strandMake(e); if (T !== undefined) __strands[e.id] = T; }
   if (!T) return;
   if (!T.trail) T.trail = __trailMake(e);
-  const on = !e.gone && __stShown(T.m)${figHasHeld ? ' && (!e.rule.sheathe || (e.swingT != null && !!e.mvMove) || e.saberCharge > 0)' : ''};
+  const on = !e.gone && __stShown(T.m)${figHasHeld ? ' && (!e.rule.sheathe || (e.swingT != null && !!e.mvMove) || e.saberCharge > 0 || e.saberOut)' : ''};
   T.halo.visible = T.blade.visible = on;
   if (!on) { __trailDraw(T.trail); return; }
   T.base.getWorldPosition(__stA); T.tip.getWorldPosition(__stB);
   __stD.subVectors(__stB, __stA); const len = __stD.length(); if (len < 1e-3) return; __stD.multiplyScalar(1 / len);
   __stC.addVectors(__stA, __stB).multiplyScalar(0.5); __stS.subVectors(camera.position, __stC).cross(__stD).normalize();
   // (lit a little at rest, flaring through a cut's contact window)
-  const P = e.strikeParams, live = e.swingT != null && P && e.swingT >= (P.from != null ? P.from : 0.3) - 0.1 && e.swingT <= (P.to != null ? P.to : 0.62) + 0.15;
+  const P = e.strikeParams, live = (e.swingT != null && P && e.swingT >= (P.from != null ? P.from : 0.3) - 0.1 && e.swingT <= (P.to != null ? P.to : 0.62) + 0.15) || !!e.saberOut;   // (or a dash the saber cuts through, the Star Saber's)
   const k = (live ? __STRAND.cut : __STRAND.idle) * (0.9 + 0.1 * Math.sin(__world.time * 9))${starSaberOn ? ' * (1 + 0.8 * (e.saberCharge || 0))' : ''};
   for (const [q, w] of [[T.blade, __STRAND.body], [T.halo, __STRAND.halo]]) {
     const pos = q.geometry.attributes.position, end = __stB.clone().addScaledVector(__stD, w * __STRAND.cap);
@@ -5577,7 +5577,7 @@ function __strandFx(e) {
   // (its cut's trail: the blade kept through the cut's own window, its light's flare (not the wind-up before it), from the
   // hilt's top to the light's end)
   if (e.mvMove) { const mv = e.rule.moveset && e.rule.moveset.moves[e.mvMove]; T.trail.life = mv && mv.arc >= 360 ? __TRAIL.wheel : __TRAIL.life; }
-  if (live && e.mvMove) { __stD.subVectors(__stB, __stA).normalize(); __trailKeep(T.trail, __stA, __stB.clone().addScaledVector(__stD, __STRAND.body * __STRAND.cap), __world.time); }
+  if (live && (e.mvMove || e.saberOut)) { __stD.subVectors(__stB, __stA).normalize(); __trailKeep(T.trail, __stA, __stB.clone().addScaledVector(__stD, __STRAND.body * __STRAND.cap), __world.time); }
   __trailDraw(T.trail);
 }
 function __slashFx(e) {

@@ -10,9 +10,11 @@
  *              invincible `rise.guard` seconds, and dS hands in the rising cut
  *   spin       CRESCENT CUTTER: the jump taken in the air hands in J (the spinning cut) and turns her end over end
  *              `spin.turns` times through it (`e.tumble`, about her side-to-side axis: the pizza cutter's wheel)
- *   dive       LIGHTNING STEP: an air dash taken with down held is the dive instead: D hands in its cut; she holds still in
- *              the air, coiled, for `dive.wind` of the move (its wind-up), then flies 45° down and forward at `dive.speed` till
- *              the cut ends or she lands
+ *   dive       LIGHTNING STEP: an air dash taken with down held is a DASH ACROSS THE SCREEN instead: a short wind-up
+ *              (`dive.wind` seconds held still in the air, coiled), then `dive.dist` metres at `dive.speed`, 45° down and
+ *              forward and, once she meets the ground, on along it; every foe she passes within `dive.reach` is cut once for
+ *              `dive.damage` × her blow; the saber out and its trail behind her the whole way (`e.saberOut`, the page's);
+ *              a wall stops it. Its pose its own (`dive.pose`, hero-jump.js saberDive: coiled, then the dash's)
  *   moonsault  MOONSAULT: an air dash taken, a jump after it (her air jumps spent or none), at `moonsault.jump` × the jump,
  *              a backflip over `moonsault.flip` seconds; the double jump taken, her air dash given back; each once an airtime
  *   deflect    STARDUST CRUSADE: a cut's contact window turns back a foe's round that meets the blade (not a blast, not a
@@ -21,7 +23,7 @@
  * "Down" is the stick held down (input.forward < −½ where the world is a side map's lane, its W / S); "forward" the stick
  * toward her facing. Wraps stepWorld (as buster.js does); import-free (the page runs this source, compose.js); emitted only
  * into a page whose world has a body with a Star Saber, so every other page keeps every byte. Field ownership:
- * e.saberCharge, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssDive, e.ssWindAt, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
+ * e.saberCharge, e.saberOut, e.ssHold, e.ssPend, e.ssRise, e.ssTumble, e.ssDash, e.ssAir (the airtime's own: dashed, jumped, moonsault taken).
  */
 export function buildSaberArts(E) {
   const step = E.stepWorld, fwdXY = E.fwdXY, resolveBlocking = E.resolveBlocking;
@@ -63,23 +65,41 @@ export function buildSaberArts(E) {
     }
     // an AIR DASH taken: Lightning Step's dive where down is held, else Moonsault's jump made ready
     if (!e.grounded && (e.airDashes ?? 0) < dashes0 && (e.dashT || 0) > dashT0) {
-      if (A.dive && down(input)) { e.dashT = 0; e.carry = 0; e.ssPend = 'D'; e.ssDive = true; e.ssWindAt = e.transform.pos.slice(); }
+      if (A.dive && down(input)) { e.dashT = 0; e.carry = 0; e.ssDash = { t: 0, left: A.dive.dist, at: e.transform.pos.slice(), hit: {} }; e.saberOut = true; }
       else e.ssAir.dashed = true;
     }
-    // the DIVE: 45° down and forward while its cut plays (a move holds the body to its own travel, so the dive moves her
-    // itself, and a wall stops her as it stops a run: the engine's push-out)
-    if (e.ssDive) {
-      if (e.grounded || (e.mvMove !== 'saber-dive' && e.ssPend !== 'D')) { e.ssDive = false; e.ssWindAt = null; }
-      // (its WIND-UP first: held still in the air, coiled, till `dive.wind` of the move; then the dive)
-      else if ((e.swingT ?? 0) < (A.dive.wind || 0)) {
-        if (!e.ssWindAt) e.ssWindAt = e.transform.pos.slice();
-        const p = e.transform.pos; p[0] = e.ssWindAt[0]; p[1] = e.ssWindAt[1]; p[2] = e.ssWindAt[2]; e.vel[2] = 0; if (e.drive) { e.drive[0] = 0; e.drive[1] = 0; }
-      }
+    // the DASH: its wind-up held still, then across the screen, 45° down and forward and on along the ground; a wall stops it
+    if (e.ssDash) {
+      const D = e.ssDash, p = e.transform.pos, H = R.collideHeight || 1.7; D.t += d;
+      const gz = (q) => { const g = hooks && typeof hooks.ground === 'function' ? hooks.ground([q[0], q[1], q[2] + 0.5]) : 0; return g == null || !Number.isFinite(g) ? 0 : g; };
+      if (D.t <= A.dive.wind) { p[0] = D.at[0]; p[1] = D.at[1]; p[2] = D.at[2]; }
       else {
-        const v = A.dive.speed * Math.SQRT1_2, p = e.transform.pos;
-        p[0] += f[0] * v * d; p[1] += f[1] * v * d; e.vel[2] = -v;
-        if (resolveBlocking && state.colliders) resolveBlocking(p, p[2], R.collideHeight || 1.7, R.collideRadius || 0.3, state.colliders, R.step || 0.3);
+        const was = p.slice(); let go = Math.min(D.left, A.dive.speed * d);
+        // (down and forward while there is air under her, along the ground once there is none)
+        const g0 = gz(p), lift = p[2] - g0, k = Math.SQRT1_2, dn = Math.min(go * k, Math.max(0, lift));
+        const flat = dn > 1e-6 ? go * k : go;
+        p[0] += f[0] * flat; p[1] += f[1] * flat; p[2] -= dn;
+        if (resolveBlocking && state.colliders) resolveBlocking(p, p[2], H, R.collideRadius || 0.3, state.colliders, R.step || 0.3);
+        const g1 = gz(p); if (p[2] < g1) p[2] = g1;
+        const moved = Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]);
+        D.left -= go;
+        // (its CUT: every foe it passes, once)
+        for (const t of state.entities) {
+          if (!t || t === e || t.team !== 'foes' || t.downed || t.gone || t.invincible || !t.body || !t.transform || D.hit[t.id]) continue;
+          const q = t.transform.pos, dx = q[0] - p[0], dy = q[1] - p[1], dz = (q[2] + (t.rule && t.rule.collideHeight || 1.4) * 0.5) - (p[2] + H * 0.5);
+          if (Math.hypot(dx, dy, dz) > A.dive.reach + (t.body.radius || 0.4)) continue;
+          D.hit[t.id] = true; const dmg = (R.strikeDamage || 18) * A.dive.damage;
+          t.hitFlash = state.time; t.hits = (t.hits || 0) + 1; t.lastHitBy = e.id; t.lastHitDmg = dmg; t.lastHitDmgN = t.hits;
+          if (Number.isFinite(t.body.hp)) t.body.hp = Math.max(0, t.body.hp - (E.comboDamage ? E.comboDamage(t, dmg) : dmg));
+          if (E.armReaction) E.armReaction(t, 'stagger', true);
+        }
+        // (stopped by a wall, or its distance run: done, her fall her own again)
+        if (D.left <= 1e-6 || moved < go * 0.25) { e.ssDash = null; e.saberOut = false; }
       }
+      if (e.ssDash) { e.vel[0] = 0; e.vel[1] = 0; e.vel[2] = 0; if (e.drive) { e.drive[0] = 0; e.drive[1] = 0; } e.grounded = p[2] <= gz(p) + 1e-4;
+        // (its pose: coiled through the wind-up, then the dash's, held)
+        const T = A.dive.wind + A.dive.dist / A.dive.speed, q = D.t <= A.dive.wind ? 0.26 * D.t / A.dive.wind : 0.42 + 0.3 * Math.min(1, (D.t - A.dive.wind) / Math.max(1e-3, T - A.dive.wind));
+        e.locomotion = A.dive.pose; e.gaitPhase = Math.min(0.999, q); e.moving = true; e.swingT = null; }
     }
     // the RISE's guard: invincible as it rises
     if (e.ssRise > 0) { e.ssRise -= d; e.invincible = e.ssRise > 0; }
