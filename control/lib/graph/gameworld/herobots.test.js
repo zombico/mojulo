@@ -3,7 +3,7 @@
 // Zero Boy none but a saber in his right hand and a ponytail out of his helm, in his own colours; the same hero, the same
 // spec.
 import { describe, it, expect } from 'vitest';
-import { HEROBOTS, herobotSpec, GALAXY_GEAR, GALAXY_CREST, GALAXY_SUIT } from './herobots.js';
+import { HEROBOTS, herobotSpec, herobotGalaxy, FULL_POWER, GALAXY_TINTS, GALAXY_GEAR, GALAXY_CREST, GALAXY_SUIT } from './herobots.js';
 import { ANIME_STYLES } from '../polygonizer/anime-styles.js';
 import { heroRecord } from '@/lib/mcp/tools/layered.js';
 
@@ -99,5 +99,22 @@ describe('Galaxy Boy in full gear', () => {
     expect(full.palette.Gem).toBe(HEROBOTS['galaxy-boy'].palette.Gem);
     expect(most.palette.Armor).toBe(HEROBOTS['galaxy-boy'].palette.Armor);
     expect(most.palette.Top).toBe(HEROBOTS['galaxy-boy'].palette.Top);
+  });
+});
+
+describe('full power', () => {
+  it('Astro Girl full: her gear whole, stockings rose, her galaxy red; the plain hero untouched, and no full form refused', () => {
+    const plain = herobotSpec('astro-girl'), full = herobotSpec('astro-girl', { full: true });
+    expect(full.adorn.language.gear).toEqual(FULL_POWER['astro-girl'].gear.filter((g) => g !== 'head'));   // (the head's is the helm's)
+    expect(full.adorn.with[0].group).toBe('Galaxy');
+    expect(full.palette.Bottom).toBe(FULL_POWER['astro-girl'].palette.Bottom);
+    expect(plain.palette.Bottom).not.toBe(full.palette.Bottom);
+    const T = herobotGalaxy('astro-girl', { full: true });
+    expect(T).toBe(GALAXY_TINTS.rose);
+    expect(T.nebula[0]).toBeGreaterThan(T.nebula[2]);   // (red over blue: the red galaxy)
+    expect(herobotGalaxy('astro-girl')).toBeNull();
+    expect(herobotGalaxy('galaxy-boy', { full: true })).toBeNull();   // (his is the page's own night)
+    const other = Object.keys(HEROBOTS).find((k) => !FULL_POWER[k]);
+    if (other) expect(() => herobotSpec(other, { full: true })).toThrow(/full power/);
   });
 });

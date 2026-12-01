@@ -7,7 +7,7 @@
  *   crescent   CRESCENT CUTTER: the DOUBLE JUMP (she has none before it), the jump in the air a spinning cut, her body
  *              turned end over end with the blade out like a pizza cutter's wheel (beat J)
  *   moonsault  MOONSAULT: a jump after an air dash, a dash after the double jump, once each an airtime, the jump a backflip
- *   stardust   STARDUST CRUSADE: the saber ORANGE; a cut turns back a foe's round it meets in its window (a round that can be
+ *   stardust   STARDUST CRUSADE: the saber PURPLE; a cut turns back a foe's round it meets in its window (a round that can be
  *              turned: not a blast, not a beam), now hers, at the foes
  *   lightning  LIGHTNING STEP: the air dash with down held a DASH ACROSS THE SCREEN: a short wind-up held in the air, coiled,
  *              then one straight line, the diagonal of the rectangle from her to the ground ahead, her body pitched along it,
@@ -29,14 +29,15 @@ import { lowerCombos } from './combos.js';
 import { SABER_COMBOS } from './feel/saber.js';
 import { BOSSES } from './bosses.js';
 
-const ORANGE = 0xff9a3c;
+/** Stardust Crusade's saber: a star-violet purple, its light and its cut's (and the rounds it turns back) */
+const STARDUST = 0xb26bff;
 
 export const STAR_SABER = Object.freeze({
   crescent: Object.freeze({ name: 'Crescent Cutter', read: 'the double jump, a spinning cut like a pizza cutter\'s wheel',
     moves: { 'saber-spin': { swing: 'around', role: 'opener', frames: 30, contact: [0.05, 0.85], arc: 360, damage: 1.5, air: true } },
     combos: [{ id: 'crescent-cutter', name: 'Crescent Cutter', air: true, beats: ['J'], moves: ['saber-spin'] }] }),
   moonsault: Object.freeze({ name: 'Moonsault', read: 'a jump after an air dash, a dash after the double jump' }),
-  stardust: Object.freeze({ name: 'Stardust Crusade', read: 'the saber orange; a cut turns back a foe\'s round' }),
+  stardust: Object.freeze({ name: 'Stardust Crusade', read: 'the saber purple; a cut turns back a foe\'s round' }),
   lightning: Object.freeze({ name: 'Lightning Step', read: 'the air dash with down held, a dash across the screen in one straight line, the diagonal from her to the ground ahead, her body along it, cutting through what it passes' }),
   moondragon: Object.freeze({ name: 'Moondragon', read: 'down-forward + special, a rising anti-air cut, invincible as it rises',
     moves: { 'saber-rise': { swing: 'up', role: 'opener', frames: 30, contact: [0.08, 0.6], arc: 150, damage: 2.5, impact: 2, air: true } },
@@ -61,7 +62,7 @@ const POSES = Object.freeze({ moondragon: ['saber-rise', 'saber_rise'], crescent
  *  shows), the dash's speed (m/s), span (m ahead its line reaches the ground), angle (its least and most, degrees below
  *  level), wind-up (s held coiled in the air), recovery (s), reach round her (m), its cut (× her blow) and its pose (a take), the rise's speed up and its invincible seconds, the spin's turns, the
  *  moonsault's jump (× the jump) and its flip's seconds, the deflect's speed (× the round's) */
-export const STAR_SABER_PLAY = Object.freeze({ charge: Object.freeze({ at: 0.9, show: 0.2 }), dive: Object.freeze({ speed: 30, span: 7, angle: Object.freeze([8, 45]), wind: 0.12, recover: 0.22, reach: 0.9, damage: 2.5, pose: 'saber_dive' }), rise: Object.freeze({ speed: 10, guard: 0.28 }),
+export const STAR_SABER_PLAY = Object.freeze({ charge: Object.freeze({ at: 0.9, show: 0.2 }), dive: Object.freeze({ speed: 30, span: 5, slice: 0.12, angle: Object.freeze([8, 45]), wind: 0.12, recover: 0.22, reach: 0.9, damage: 2.5, pose: 'saber_dive' }), rise: Object.freeze({ speed: 10, guard: 0.28 }),
   spin: Object.freeze({ turns: 2 }), moonsault: Object.freeze({ jump: 0.85, flip: 0.45 }), deflect: Object.freeze({ speed: 1.3 }) });
 
 /** The rule with the Star Saber's abilities held (a list of STAR_SABER ids). */
@@ -76,8 +77,8 @@ export function starSaberRule(rule, abilities = []) {
   R.moveset = lowerCombos(C);
   // (CRESCENT CUTTER: the double jump, hers only with it)
   if (has.has('crescent')) { R.airJumps = Math.max(1, R.airJumps ?? 0); R.airJumpMult = R.airJumpMult ?? 0.9; }
-  // (STARDUST CRUSADE: the saber orange, its light and its cut's)
-  if (has.has('stardust') && R.strikeFx) R.strikeFx = { ...R.strikeFx, color: ORANGE };
+  // (STARDUST CRUSADE: the saber purple, its light and its cut's)
+  if (has.has('stardust') && R.strikeFx) R.strikeFx = { ...R.strikeFx, color: STARDUST };
   const P = STAR_SABER_PLAY;
   R.starSaber = { abilities: STAR_SABER_ORDER.filter((a) => has.has(a)), ...(has.has('mastery') ? { charge: { ...P.charge } } : {}), ...(has.has('lightning') ? { dive: { ...P.dive } } : {}),
     ...(has.has('moondragon') ? { rise: { ...P.rise } } : {}), ...(has.has('crescent') ? { spin: { ...P.spin } } : {}), ...(has.has('moonsault') ? { moonsault: { ...P.moonsault } } : {}),

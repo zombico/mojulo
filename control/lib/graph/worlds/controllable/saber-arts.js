@@ -88,13 +88,20 @@ export function buildSaberArts(E) {
       else {
         // (placed ON the line from where it began, by how far it has run: the engine's own step between, its gravity's
         // frame, never drifts her off it)
-        const was = (D.was || D.at).slice(), go = Math.min(D.left, A.dive.speed * d); D.run = (D.run || 0) + go;
-        p[0] = D.at[0] + D.dir[0] * D.run; p[1] = D.at[1] + D.dir[1] * D.run; p[2] = D.at[2] + D.dir[2] * D.run;
-        if (resolveBlocking && state.colliders) resolveBlocking(p, p[2], H, R.collideRadius || 0.3, state.colliders, R.step || 0.3);
-        const g1 = gz(p), landed = p[2] <= g1 + 1e-4; if (p[2] < g1) p[2] = g1;
-        const moved = Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]);
-        // (a wall pushed her back off the line: the line stops there)
-        if (moved < go * 0.25) D.left = 0; else { D.left -= go; D.was = p.slice(); }
+        // (the frame's run taken in slices no longer than `dive.slice` m, each pushed out of any wall: a fast dash never
+        // passes through a thin one; a slice a wall holds back ends the line there)
+        const was = (D.was || D.at).slice(), go = Math.min(D.left, A.dive.speed * d), n = Math.max(1, Math.ceil(go / (A.dive.slice || 0.12)));
+        let blocked = false, g1 = 0, landed = false;
+        for (let k = 1; k <= n && !blocked && !landed; k++) {
+          const run = (D.run || 0) + go * k / n, q = [D.at[0] + D.dir[0] * run, D.at[1] + D.dir[1] * run, D.at[2] + D.dir[2] * run], free = q.slice();
+          if (resolveBlocking && state.colliders) resolveBlocking(q, q[2], H, R.collideRadius || 0.3, state.colliders, R.step || 0.3);
+          blocked = Math.hypot(q[0] - free[0], q[1] - free[1]) > 1e-4;
+          p[0] = q[0]; p[1] = q[1]; p[2] = q[2];
+          g1 = gz(p); landed = p[2] <= g1 + 1e-4; if (p[2] < g1) p[2] = g1;
+        }
+        D.run = (D.run || 0) + go;
+        // (a wall held her: the line stops there)
+        if (blocked) D.left = 0; else { D.left -= go; D.was = p.slice(); }
         // (its CUT: every foe it passes, once)
         for (const t of state.entities) {
           if (!t || t === e || t.team !== 'foes' || t.downed || t.gone || t.invincible || !t.body || !t.transform || D.hit[t.id]) continue;
@@ -106,7 +113,7 @@ export function buildSaberArts(E) {
           if (E.armReaction) E.armReaction(t, 'stagger', true);
         }
         // (the line run, the ground met, or a wall: into its recovery, her fall her own again)
-        if (D.left <= 1e-6 || landed) { e.ssDash = null; e.ssRecover = { t: 0, tilt: D.tilt || 0 }; }
+        if (D.left <= 1e-6 || landed) { e.ssDash = null; e.ssRecover = { t: 0, tilt: D.tilt || 0 }; }   // (`was`: kept for a reader of the last frame's place)
       }
       // (its PITCH: the body along the line, head first; eased in through the wind-up)
       const want = Math.PI / 2 - D.angle, k = D.t <= A.dive.wind ? Math.min(1, D.t / A.dive.wind) * 0.6 : 1;
@@ -141,8 +148,8 @@ export function buildSaberArts(E) {
         if (!ow || ow === e || ow.team !== 'foes' || p.deflected || p.beam || (p.splashRadius || 0) > 1) continue;
         const dx = p.pos[0] - e.transform.pos[0], dy = p.pos[1] - e.transform.pos[1], dz = p.pos[2] - (e.transform.pos[2] + H * 0.55), dist = Math.hypot(dx, dy, dz);
         if (dist > reach || (dx * f[0] + dy * f[1]) < -0.3 * dist) continue;
-        const k = A.deflect.speed; p.vel = [-p.vel[0] * k, -p.vel[1] * k, -p.vel[2] * k]; p.owner = e.id; p.deflected = true; p.fxColor = 0xff9a3c; p.age = 0;
-        if (state.bursts) state.bursts.push({ seq: state.burstSeq++, pos: p.pos.slice(), t: state.time, radius: 0.35, fxColor: 0xff9a3c, fxScale: 0.3 });
+        const k = A.deflect.speed; p.vel = [-p.vel[0] * k, -p.vel[1] * k, -p.vel[2] * k]; p.owner = e.id; p.deflected = true; p.fxColor = R.strikeFx && Number.isInteger(R.strikeFx.color) ? R.strikeFx.color : 0xb26bff; p.age = 0;
+        if (state.bursts) state.bursts.push({ seq: state.burstSeq++, pos: p.pos.slice(), t: state.time, radius: 0.35, fxColor: p.fxColor, fxScale: 0.3 });
         e.deflects = (e.deflects || 0) + 1;
       }
     }

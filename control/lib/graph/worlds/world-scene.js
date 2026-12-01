@@ -1784,6 +1784,9 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           if (rawSpec.crowd === 'real') { const { realCrowdKept } = await import('@/lib/graph/figures/crowd-kept.js'); Object.assign(payload.figures, await realCrowdKept(name, rawSpec, figure)); continue; }
           if (rawSpec.crowd === true) { const { crowdFigure } = await import('@/lib/graph/figures/crowd-figure.js'); payload.figures[name] = crowdFigure(figure, { ...(Number.isFinite(rawSpec.budget) ? { budget: rawSpec.budget } : {}), ...(rawSpec.stand === true ? { stand: true } : {}) }); continue; }
           payload.figures[name] = moves ? await atRigFidelity({ ...figure, juice: moves }) : figure;
+          // (a hero's GALAXY TINT, its gear's galaxy in its own colours, gameworld/herobots.js GALAXY_TINTS: the figure carries
+          // it, the page's galaxy reads it; none, the galaxy's own)
+          if (rawSpec.galaxy && typeof rawSpec.galaxy === 'object') payload.figures[name] = { ...payload.figures[name], galaxy: rawSpec.galaxy };
           // THE PLAY GRADE HELD (figures/figure-lod.js): a play-grade world's figure that bakes over its budget (a hero on a
           // head that does not lower its own sampling: the realistic body, its garments, its gear) is simplified part by part
           // under it: a figure no player pilots to a foe's budget, its face's morphs dropped (never framed close at this

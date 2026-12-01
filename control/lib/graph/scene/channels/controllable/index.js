@@ -139,7 +139,7 @@ export const CEL_GALAXY = Object.freeze({ deep: Object.freeze([0.02, 0.025, 0.07
 // the galaxy's fragment (GLSL), its defines and its helpers; `vToonGal` the mark, `vGalL` the piece's own place
 export function galaxyGlsl(G = CEL_GALAXY) {
   const f = (x) => (Number.isInteger(x) ? `${x}.0` : String(x)), v3 = (a) => `vec3(${a.map(f).join(', ')})`;
-  const helpers = `uniform float uGalT;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n`
+  const helpers = `uniform float uGalT;\\nuniform vec3 uGalDeep;\\nuniform vec3 uGalNeb;\\nuniform vec3 uGalRim;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n`
     + `float galH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\\n`
     + `float galN(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u); return mix(mix(galH(vec3(i, 0.0)), galH(vec3(i + vec2(1.0, 0.0), 0.0)), u.x), mix(galH(vec3(i + vec2(0.0, 1.0), 0.0)), galH(vec3(i + vec2(1.0, 1.0), 0.0)), u.x), u.y); }\\n`
     // (one layer's star in a cell, by its cell's dice: lit or not, where in the cell, how big, its twinkle, its tint)
@@ -154,8 +154,8 @@ export function galaxyGlsl(G = CEL_GALAXY) {
     + `c += galStar(id, fr, 1.0 - 0.28 * L); } return c; }\\n`;
   const q = G.anchor === 'view' ? `vec3(gl_FragCoord.xy / ${f(G.cell)}, 0.0)` : `vGalL / ${f(G.cellPiece)}`;
   const body = `  if (vToonGal > 0.5) { vec3 galQ = ${q}; float galF = pow(clamp(1.0 - abs(dot(toonN, normalize(cameraPosition - vToonW))), 0.0, 1.0), ${f(G.power)}); `
-    + `vec3 galBase = mix(${v3(G.deep)}, ${v3(G.nebula)}, ${f(G.cloud)} * smoothstep(0.35, 0.95, galN(galQ.xy * 0.18 + vec2(uGalT * 0.01, 0.0)))); `
-    + `diffuseColor.rgb = galBase * mix(${f(G.shade)}, 1.0, toonLit) + galField(galQ) + ${v3(G.rim)} * galF * ${f(G.gain)}; }\\n`;
+    + `vec3 galBase = mix(uGalDeep, uGalNeb, ${f(G.cloud)} * smoothstep(0.35, 0.95, galN(galQ.xy * 0.18 + vec2(uGalT * 0.01, 0.0)))); `
+    + `diffuseColor.rgb = galBase * mix(${f(G.shade)}, 1.0, toonLit) + galField(galQ) + uGalRim * galF * ${f(G.gain)}; }\\n`;
   return { helpers, body };
 }
 const PER_CORNER = ['uv', 'morph', 'corrective', 'nrm', 'tan', 'metal', 'q', 'spec', 'spec8', 'hcolS', 'faceM', 'sigM', 'galM', 'heldM'];
@@ -1814,8 +1814,9 @@ ${figHasSignal ? `  if (g.userData.toonSig) e.tellNow = g.userData.toonSig.value
   }
 }
 const __toonC = new THREE.Color();${figHasGalaxy ? `
-// (the galaxy's clock, its stars' twinkle and drift: the world's, one for every gear piece)
-const __galT = { value: 0 };` : ''}${figHasSignal ? `
+// (the galaxy's clock, its stars' twinkle and drift: the world's, one for every gear piece; its own colours, a figure's
+// tint over them where it carries one, fig.galaxy)
+const __galT = { value: 0 }, __GALAXY = ${safeJson({ deep: CEL_GALAXY.deep, nebula: CEL_GALAXY.nebula, rim: CEL_GALAXY.rim })};` : ''}${figHasSignal ? `
 // (the SIGNAL's tell: an ember at rest, rising to the next shot while it means to fire, a flash at the shot)
 const __tellOf = ${tellOf.toString()};` : ''}
 // (the charge's pulse, one for its glow, its bloom and its light: slow and deep, faster once a level is reached)
@@ -1830,7 +1831,7 @@ function __toonMat(base, g) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
   m.onBeforeCompile = function (sh, r) {
     if (prev) prev.call(this, sh, r);
-    sh.uniforms.uToonKey = { value: key }; sh.uniforms.uToonStep = { value: __TOON_STEP }; sh.uniforms.uToonCharge = { value: charge };${figHasGalaxy ? ' sh.uniforms.uGalT = __galT;' : ''}${figHasHeld ? ' sh.uniforms.uHeldOn = g && g.userData.toonHeld ? g.userData.toonHeld : { value: 1 };' : ''}${figHasSignal ? ' sh.uniforms.uToonSig = g ? g.userData.toonSig : { value: 0 };' : ''}
+    sh.uniforms.uToonKey = { value: key }; sh.uniforms.uToonStep = { value: __TOON_STEP }; sh.uniforms.uToonCharge = { value: charge };${figHasGalaxy ? ' sh.uniforms.uGalT = __galT; const GT = this.userData.galTint || __GALAXY; sh.uniforms.uGalDeep = { value: new THREE.Vector3(...GT.deep) }; sh.uniforms.uGalNeb = { value: new THREE.Vector3(...GT.nebula) }; sh.uniforms.uGalRim = { value: new THREE.Vector3(...GT.rim) };' : ''}${figHasHeld ? ' sh.uniforms.uHeldOn = g && g.userData.toonHeld ? g.userData.toonHeld : { value: 1 };' : ''}${figHasSignal ? ' sh.uniforms.uToonSig = g ? g.userData.toonSig : { value: 0 };' : ''}
     sh.vertexShader = 'attribute vec3 colorShade;\\nattribute float aToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\nvarying float vToonFace;\\n${figHasSignal ? 'attribute float aToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? 'attribute float aToonGal;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n' : ''}${figHasHeld ? 'attribute float aToonHeld;\\nvarying float vToonHeld;\\n' : ''}' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\\n${figHasSignal ? '  vToonSig = aToonSig;\\n' : ''}${figHasGalaxy ? '  vToonGal = aToonGal;\\n  vGalL = position;\\n' : ''}${figHasHeld ? '  vToonHeld = aToonHeld;\\n' : ''}  vToonShade = colorShade;\\n  vToonN = normalize(mat3(modelMatrix) * normal);\\n  vToonW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n  vToonFace = aToonFace;');
     sh.fragmentShader = 'uniform vec3 uToonKey;\\nuniform float uToonStep;\\nuniform vec4 uToonCharge;\\n${figHasSignal ? 'uniform float uToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? GAL.helpers : ''}${figHasHeld ? 'uniform float uHeldOn;\\nvarying float vToonHeld;\\n' : ''}varying float vToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\n' + sh.fragmentShader.replace('#include <color_fragment>',
       '#if defined( USE_COLOR )\\n${figHasHeld ? '  if (vToonHeld > 0.5 && uHeldOn < 0.5) discard;\\n' : ''}  vec3 toonN = normalize(vToonN) * (gl_FrontFacing ? 1.0 : -1.0);\\n  float toonLit = smoothstep(uToonStep - 0.03, uToonStep + 0.03, dot(toonN, uToonKey));\\n  diffuseColor.rgb *= mix(vToonShade, vColor.rgb, toonLit);\\n${figHasGalaxy ? GAL.body : ''}'
@@ -1990,7 +1991,8 @@ ${roomLit ? `    // (a body a room lights, the room's light below: its normals, 
 ` : ''}    geo.computeBoundingSphere();
     const mesh = new ${figSkinParts ? '(SK ? THREE.SkinnedMesh : THREE.Mesh)' : 'THREE.Mesh'}(geo, ${figHasCast ? `fig.cast ? __castMat(fig, { vertexColors: true, side: THREE.DoubleSide${figHasPaint ? (figHasMask ? ', ...(map ? { map, ...(fig.paintTex.alphaMask ? { alphaTest: 0.4 } : {}) } : {})' : ', ...(map ? { map } : {})') : ''}${figHasRelief ? ', ...(map ? __castRelief(fig) : {})' : ''} }) : ` : ''}new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide${figHasPaint ? (figHasMask ? ', ...(map ? { map, ...(fig.paintTex.alphaMask ? { alphaTest: 0.4 } : {}) } : {})' : ', ...(map ? { map } : {})') : ''} }));${figHasCast ? `
     if (fig.cast) mesh.receiveShadow = true;` : ''}${figHasFace ? `
-    if (geo.morphAttributes.position) mesh.updateMorphTargets();` : ''}${toonHook}${rigSpecHook}${rigMetalHook}${rigRimHook}${rigInkHook}${figHasHeld ? `
+    if (geo.morphAttributes.position) mesh.updateMorphTargets();` : ''}${toonHook}${figHasGalaxy ? `
+    if (fig.galaxy && mesh.material && mesh.material.userData && mesh.material.userData.cel) mesh.material.userData.galTint = fig.galaxy;` : ''}${rigSpecHook}${rigMetalHook}${rigRimHook}${rigInkHook}${figHasHeld ? `
     if (mesh.userData.heldInk) (group.userData.heldInks || (group.userData.heldInks = [])).push(mesh.userData.heldInk);` : ''}${castHook}
 ${haloOn ? `    if (part.hc) __haloMat(mesh.material, fig);
 ` : ''}    mesh.matrixAutoUpdate = false;

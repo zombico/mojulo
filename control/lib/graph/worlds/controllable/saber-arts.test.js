@@ -70,6 +70,14 @@ describe('the Star Saber\'s arts', () => {
     expect(h.ssRecover).toBeFalsy(); expect(h.saberOut).toBe(false); expect(h.tumble).toBeFalsy();
     expect(st.byId.f.hits).toBe(1); expect(st.byId.f.body.hp).toBeLessThan(500);
   });
+  it('Lightning Step never passes through a wall: a thin one across its line stops her at its face', () => {
+    const wall = { min: [-2, 2.0, 0], max: [2, 2.1, 6] };   // (10 cm thick: thinner than a frame's run at its speed)
+    const st = E.createWorld({ colliders: [wall], entities: [{ id: 'hero', pilotable: true, rule: { ...starSaberRule(base, ['lightning']), type: 'platform', eye: 0, collideRadius: 0.3, collideHeight: 1.67, move: 'lane', lane: [[0, -50], [0, 500]] }, transform: { pos: [0, 0, 0], heading: Math.PI / 2 } }], pilot: 'hero' });
+    const h = st.byId.hero; step(st, {}, 10);
+    step(st, { jump: 1, jumpHeld: 1 }); step(st, { jumpHeld: 1 }, 14); step(st, { boost: 1, forward: -1 });
+    let k = 0, most = -1e9; while ((h.ssDash || h.ssRecover) && k++ < 120) { step(st, {}); most = Math.max(most, h.transform.pos[1]); }
+    expect(most).toBeLessThan(2.0 - 0.29); expect(most).toBeGreaterThan(1.0);
+  });
   it('Moonsault: after an air dash, a jump with no air jump left; without it, none', () => {
     for (const [ab, rises] of [[['moonsault'], true], [['mastery'], false]]) {
       const st = world(ab), h = st.byId.hero; step(st, {}, 10);

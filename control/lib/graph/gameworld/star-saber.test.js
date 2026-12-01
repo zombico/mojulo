@@ -23,6 +23,8 @@ describe('the Star Saber as a rule', () => {
     expect(starSaberRule(R, ['crescent']).airJumps).toBe(1);
     expect(starSaberRule(R, ['mastery']).airJumps ?? 0).toBe(0);
     expect(starSaberRule(R, ['stardust']).strikeFx.color).not.toBe(R.strikeFx.color);
+    // (purple: its red under its blue)
+    { const c = starSaberRule(R, ['stardust']).strikeFx.color; expect(c & 0xff).toBeGreaterThan((c >> 16) & 0xff); expect((c >> 16) & 0xff).toBeGreaterThan((c >> 8) & 0xff); }
     expect(starSaberRule(R, ['mastery']).strikeFx.color).toBe(R.strikeFx.color);
   });
   it('Moondragon and Crescent Cutter play their own poses (the uppercut, the tuck), each a clip of the hero\'s jumps; none held, none', () => {

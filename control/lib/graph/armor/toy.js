@@ -56,6 +56,10 @@ const GEAR = Object.freeze({
     signature: { kind: 'volume', group: 'Armor', shape: 'plate', girth: 2.05, side: 'R', at: 0.5, span: 0.5, facets: 3, thick: 0.1, profile: [[-0.7, 1.0], [-0.2, 1.3], [0.35, 1.45], [0.75, 1.35]] } }),
   chest: Object.freeze({ mode: 'shell', part: 'torso', s: [1.0, 3.55], t: 'wrap', nt: 10, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Chest',
     signature: { kind: 'volume', group: 'Chest', shape: 'football', girth: 1.2, n: 3.0, squash: [1.42, 0.94], m: 32, lip: { group: 'Cuff', at: 'low', w: 0.16, out: 0.06 }, base: 0.78, peak: 0.6, mouth: 0.72, rings: 18 } }),
+  // (the chest's gear over a heroine's bodice: the bodice's fuller, higher barrel, boxier and a little fuller still, so it
+  // stands over her chest as the bodice does)
+  bodice: Object.freeze({ mode: 'shell', part: 'torso', s: [1.05, 3.62], t: 'wrap', nt: 10, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Chest',
+    signature: { kind: 'volume', group: 'Chest', shape: 'football', girth: 1.4, n: 2.8, squash: [1.26, 1.12], m: 32, lip: { group: 'Cuff', at: 'low', w: 0.16, out: 0.06 }, base: 0.78, peak: 0.7, mouth: 0.74, rings: 18 } }),
   shoulderPlate: Object.freeze({ mode: 'shell', part: 'upperArmR', s: [0.0, 0.9], t: 'wrap', nt: 10, ns: 4, mugen: 0.001, thick: 0.001, rigid: true, group: 'Armor',
     signature: { kind: 'volume', group: 'Armor', shape: 'plate', girth: 2.3, side: 'R', at: 0.15, span: 1.45, facets: 4, thick: 0.1, profile: [[-1.1, 0.55], [-0.72, 1.15], [0, 1.3], [0.62, 1.38]] } }),
 });
@@ -115,7 +119,7 @@ export function toySuit(dials, ctx = {}, lang = {}) {
     kit.push({ id: `${id}R`, ...q }, { id: `${id}L`, ...mirror(q) });
   };
   const PIECE = {
-    chest: () => { lay('chest', has('chest') ? GEAR.chest : lang.chest === 'bodice' ? PIECES.bodice : PIECES.chest, false); if (has('chest')) lay('shoulderPlate', GEAR.shoulderPlate, true); },
+    chest: () => { lay('chest', has('chest') ? (lang.chest === 'bodice' ? GEAR.bodice : GEAR.chest) : lang.chest === 'bodice' ? PIECES.bodice : PIECES.chest, false); if (has('chest')) lay('shoulderPlate', GEAR.shoulderPlate, true); },
     boot: () => { lay('boot', has('boots') ? GEAR.boot : PIECES.boot, true); lay('sole', has('boots') ? GEAR.sole : PIECES.sole, true); if (has('boots')) lay('bootFin', GEAR.bootFin, true); },
     forearm: () => {
       const C = lang.cannon === 'R' || lang.cannon === 'L' ? lang.cannon : null;
