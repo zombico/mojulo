@@ -48,3 +48,35 @@ export function posedCoatClips(clips, poses, R) {
   if (poses.stand && !out.idle) out.idle = Object.assign(() => ({ flow: { ...poses.stand } }), { keys: 2 });
   return out;
 }
+
+/**
+ * A PACKED clip (a library's, retargeted onto the rig: clip-library.js retargetClip, `{ k, b }`, each key each bone's turn
+ * from rest and its posed head) given the coat's set for its family, as posedCoatClips gives a keyposed clip: each hinge
+ * framed from the pelvis's frame (the rig's bone `parent`) and swung from its rest line to its line with the set's offset
+ * at its hem, its head carried by the pelvis. `bones` the pack's ({ id, head, tail }), `poses` the coat's sets
+ * (body-relational-jacket.js ventBack), `family` the clip's (coatFamily). A family the coat has no set for, or a rig with
+ * no pelvis or no hinges: the clip as it came.
+ */
+export function posedCoatPacked(clip, bones, poses, family) {
+  const set = poses?.[family], nb = bones.length, P = bones.findIndex((b) => b.id === 'pelvis');
+  const hinges = bones.map((b, i) => [b, i]).filter(([b]) => /^coat[FSB][RL]$/.test(b.id));
+  if (!set || P < 0 || !hinges.length || !Array.isArray(clip?.b)) return clip;
+  const r4 = (x) => Math.round(x * 1e4) / 1e4 + 0, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const norm = (q) => { const l = Math.hypot(...q) || 1; return q.map((c) => c / l); };
+  const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+  const qrot = (q, v) => { const u = [q[0], q[1], q[2]], t = cross(u, v).map((x) => 2 * x), c = cross(u, t); return [v[0] + q[3] * t[0] + c[0], v[1] + q[3] * t[1] + c[1], v[2] + q[3] * t[2] + c[2]]; };
+  // the shortest turn from a to b (both rest lines, the pelvis's frame)
+  const arc = (a, b) => { const la = Math.hypot(...a), lb = Math.hypot(...b), x = cross(a, b), w = la * lb + dot(a, b); return norm([x[0], x[1], x[2], w]); };
+  const swing = hinges.map(([b, i]) => { const o = set[`coatHem${b.id.slice(4)}`] ?? [0, 0, 0], d0 = sub(b.tail, b.head); return { i, A: arc(d0, [d0[0] + o[0], d0[1] + o[1], d0[2] + o[2]]), off: sub(b.head, bones[P].head) }; });
+  const flat = clip.b.slice();
+  for (let k = 0; k < clip.k; k++) {
+    const o = k * nb * 7, pq = flat.slice(o + P * 7, o + P * 7 + 4), ph = flat.slice(o + P * 7 + 4, o + P * 7 + 7);
+    for (const { i, A, off } of swing) {
+      const q = norm(qmul(pq, A)), r = qrot(pq, off), at = o + i * 7;
+      for (let c = 0; c < 4; c++) flat[at + c] = r4(q[c]);
+      for (let c = 0; c < 3; c++) flat[at + 4 + c] = r4(ph[c] + r[c]);
+    }
+  }
+  return { ...clip, b: flat };
+}

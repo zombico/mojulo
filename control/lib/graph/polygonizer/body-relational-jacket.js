@@ -312,7 +312,10 @@ export function ventBack(P, rig, { front = [0, 1, 0] } = {}) {
     for (const [k, a] of SEC) {
       const hip = `coatHip${k}${side}`, tail = `coatHem${k}${side}`, rh = reach(top, a), rt = reach(hem, a);
       joints[hip] = { at: at(a, sxW, rh, zTop).map(r6), rides: 'pelvis' }; joints[tail] = { at: at(a, sxW, rt, zHem).map(r6), rides: 'pelvis' };
-      bones.push({ id: `coat${k}${side}`, head: hip, tail });
+      // (framed from the pelvis's own frame (the rig's bone `parent`): a hinge turns with the hips and then swings to its
+      // set; framed by its line alone, a vertical hinge kept its rest facing while the hips turned under it, and the skirt
+      // folded into shards between it and the coat above)
+      bones.push({ id: `coat${k}${side}`, head: hip, tail, parent: 'pelvis' });
       for (const [fam, F] of Object.entries(COAT_POSE.families)) { const s = F[k], q = at(a + s.turn, sxW, rt * s.out, zHem + s.lift * drop); poses[fam][tail] = [0, 1, 2].map((i) => r6(q[i] - joints[tail].at[i])); }
     }
     // the half's rings: the skirt's, each its loop (the vent's edges drawn apart), then its top turned in and down

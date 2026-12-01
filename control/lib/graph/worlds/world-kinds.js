@@ -1219,6 +1219,9 @@ export const WORLD_KINDS = {
         // tables the page plays its own hand bones by (hero-xr-hands.js). Asked for only then; absent ⇒ byte-identical
         const xh = ctx.xrHands && R.hands ? xrHands(R, { dz, ...(gear?.length ? { gear } : {}) }) : null;
         scene.figures = { body: { ...pack, ...(face?.meta ? { face: face.meta } : face?.skipped ? { faceSkipped: face.skipped } : {}), ...(rim ? { rim } : {}), ...(m.hero?.form === 'realistic' ? { weld: true } : {}), ...(held ? { held } : {}), ...(xh ? { xrHands: xh } : {}), embodies: 'body', preview: { clips, hide: 'body', period: 3, ...(ink ? { ink: true } : {}), ...(stand ? { solid: 'stand' } : {}) } } };
+        // (and the posed coat's sets, out of band: never in the pack, read by a library's clips as they are retargeted onto
+        // this rig, world-scene.js heroFigure)
+        if (m.recipe.coatPoses) Object.defineProperty(scene.figures.body, 'coatPoses', { value: m.recipe.coatPoses, enumerable: false });
       } else if (motioned) {
         // the animal's gaits and behaviors: the mesh bound to the species' skeleton, each gait a clip from the gait solver
         // (in place, one stride, its own duration) and each behavior one loop from the behavior solver, packed like a

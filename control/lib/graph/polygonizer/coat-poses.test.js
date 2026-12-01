@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { openFront, ventBack, COAT_POSE } from './body-relational-jacket.js';
 import { ringSlots } from './body-relational-resample.js';
 import { compileLayered, auditLayered } from './station-loft.js';
-import { coatFamily, posedCoatClips } from './coat-poses.js';
+import { coatFamily, posedCoatClips, posedCoatPacked } from './coat-poses.js';
 
 const SLOTS = ringSlots(48), ring = (z, r) => Object.fromEntries(SLOTS.map((sl, j) => { const a = (2 * Math.PI * j) / 48; return [sl, [Math.sin(a) * r, Math.cos(a) * r, z]]; }));
 /** a coat's body: a tube up the z axis from the hip (0.95) to the chest, its skirt carried down from it to the knee as the
@@ -36,6 +36,8 @@ describe('a posed coat', () => {
   it('hangs each half on three hinges carried by the pelvis, its hem on its own side\'s alone, its hip as it was', () => {
     expect(V.bones.map((b) => b.id)).toEqual(['coatFR', 'coatSR', 'coatBR', 'coatFL', 'coatSL', 'coatBL']);
     for (const j of Object.values(V.joints)) expect(j.rides).toBe('pelvis');
+    // (each hinge framed from the pelvis's frame: it turns with the hips, never kept facing as it rested while they turn)
+    for (const b of V.bones) expect(b.parent).toBe('pelvis');
     const W = V.parts.R.bind.blend, hem = Object.entries(W).filter(([k]) => k.startsWith('stSkirt0.')), hip = Object.entries(W).filter(([k]) => k.startsWith('stSkirt9.'));
     for (const [, w] of hem) { expect(Object.keys(w).every((b) => /^coat[FSB]R$/.test(b))).toBe(true); expect(Object.values(w).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6); }
     for (const [, w] of hip) expect(Object.keys(w).some((b) => b.startsWith('coat'))).toBe(false);
@@ -83,5 +85,19 @@ describe('the posed coat\'s clips', () => {
     expect(S.idle(0)).toEqual({ flow: stand }); expect(posedCoatClips({ walk, idle }, { stand }, null).idle(0).flow).toEqual(stand);
     expect(C.swing_down(0).flow).toEqual(poses.action);
     const clips = { walk }; expect(posedCoatClips(clips, null, null)).toBe(clips);
+  });
+  it('a packed clip (a library\'s, retargeted): each hinge turns with the pelvis and swings to its family\'s set, its head carried', () => {
+    const bones = [{ id: 'pelvis', head: [0, 0, 1], tail: [0, 0, 1.2] }, { id: 'coatFR', head: [0.1, 0.1, 1], tail: [0.1, 0.1, 0.5] }];
+    // (one key: the pelvis turned a quarter about the vertical and dropped 0.1; the hinge wherever the retarget left it)
+    const s = Math.SQRT1_2, clip = { k: 1, b: [0, 0, s, s, 0, 0, 0.9, 0, 0, 0, 1, 9, 9, 9], s: 1 };
+    const P = posedCoatPacked(clip, bones, { action: { coatHemFR: [0.2, 0, 0] } }, 'action');
+    const q = P.b.slice(7, 11), h = P.b.slice(11, 14);
+    const rot = (q, v) => { const [x, y, z, w] = q, u = [x, y, z], c = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], t = c(u, v).map((e) => 2 * e), d = c(u, t); return v.map((e, i) => e + w * t[i] + d[i]); };
+    h.forEach((x, i) => expect(x).toBeCloseTo([-0.1, 0.1, 0.9][i], 4));
+    // (its rest line, turned, lies along the set's line turned with the hips: the hem out 0.2 to the right, the right now +y)
+    const line = rot(q, [0, 0, -0.5]), want = [0, 0.2, -0.5], n = Math.hypot(...want);
+    line.forEach((x, i) => expect(x).toBeCloseTo(want[i] * 0.5 / n, 3));
+    expect(P.b.slice(0, 7)).toEqual(clip.b.slice(0, 7));   // (the pelvis as it came)
+    expect(posedCoatPacked(clip, bones, { action: {} }, 'flare')).toBe(clip);   // (no set for its family: as it came)
   });
 });

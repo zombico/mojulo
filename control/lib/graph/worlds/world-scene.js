@@ -354,7 +354,7 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   }
   // (of what the lit read brings for a skinned export, the page keeps the maps its cast material reads, the normal map
   // and the roughness; each corner's tangent, the parallax's depth and the correctives are an engine's, left off)
-  const { preview, embodies, held, ...pack0 } = body;
+  const { preview, embodies, held, ...pack0 } = body, coatPoses = body.coatPoses ?? null;
   const pack1 = lit && (pack0.normalTex || pack0.ormTex) ? (({ correctives: _c, depthTex: _d, ...rest }) => ({ ...rest, parts: rest.parts.map((q) => (q && q.tan ? (({ tan: _t, ...r }) => r)(q) : q)) }))(pack0) : pack0;
   // (and its face's rows as the page reads them: in 16-bit steps, said once and only where they move, exactly;
   // figures/morph-sparse.js. The lit read brings them as an export's floats)
@@ -366,8 +366,12 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   const lib = spec.library ? await (await import('@/lib/graph/figures/library/index.js')).loadClipLibrary(spec.library) : null;
   const { retargetClip } = lib ? await import('@/lib/graph/figures/clip-library.js') : {};
   const { clipLoops } = lib ? await import('@/lib/graph/figures/library/index.js') : {};
+  // (a hero in a POSED coat: a library's clip sets the coat's hinges as the hero's own clips do, by the clip's family,
+  // coat-poses.js posedCoatPacked; the retarget alone hung each side hinge on the thigh nearest it, and the skirt tore)
+  const { posedCoatPacked, coatFamily } = lib && coatPoses ? await import('@/lib/graph/polygonizer/coat-poses.js') : {}, coated = new Set();
   for (const [state, clip] of Object.entries(spec.clips || {})) {
     if (!clips[clip] && lib && lib.clips[clip]) clips[clip] = retargetClip(pack, lib.clips[clip], { once: !clipLoops(clip) });
+    if (posedCoatPacked && !pack.clips[clip] && clips[clip] && !coated.has(clip)) { clips[clip] = posedCoatPacked(clips[clip], pack.bones, coatPoses, coatFamily(clip)); coated.add(clip); }
     if (!clips[clip]) throw new Error(`figures.${name}: clips.${state} names '${clip}', which the hero does not have (it has ${Object.keys(pack.clips).join(', ')}${lib ? `; the ${lib.id} library has ${Object.keys(lib.clips).join(', ')}` : ''})`);
     clips[state] = clips[clip];
   }

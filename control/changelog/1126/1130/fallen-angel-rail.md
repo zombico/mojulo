@@ -156,3 +156,13 @@
   and out, the wrist flexed so the point drops down and behind, clear of the legs. The legs, the trunk and the free arm
   keep the gait, so the arm rides the run's lean and twist instead of pumping the blade or flinging it back; a blow, a
   dodge or a stagger takes the arm. A page whose hero asks for no carry carries none of it.
+- **No clash in a stylish game.** The stylish hero's blades never lock with a foe's (`rule.clash: false` on the hero,
+  `levels.js` `heroCombat`): a swing that meets a foe's swing lands, offence the answer. Another game's hero clashes as
+  it did.
+- **The posed coat in a fight, without its sawtooth.** A posed coat's hinges are framed from the pelvis (the rig bone's
+  `parent`, `body-relational-jacket.js` ventBack), so they turn with the hips and then swing to their set; framed by
+  their line alone they kept their rest facing while the hips turned under them, and the skirt folded into shards between
+  them and the coat above. And a library's clip played by a hero in one sets the hinges by its family as the hero's own
+  clips do (`coat-poses.js` posedCoatPacked, `world-scene.js`): the retarget alone hung each side hinge on the thigh
+  nearest it, so a jump tore the side panel away from its front and back. On Lucien, the coat's folded area over his
+  clips falls from about 9.5% to 1.7%, and its stretched spikes from 7.6% to 1.3%.
