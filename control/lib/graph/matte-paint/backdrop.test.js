@@ -24,6 +24,20 @@ describe('the painted backdrop (matte-paint/backdrop.js)', () => {
     expect(planBackdrop(BACKDROP_DEFAULT, { seed: 4 })).toEqual(P);
   });
 
+  it('sizes itself from its world: the firs a share of the world\'s own trees, the mountains by its far ridge', () => {
+    const fir = (trees) => planBackdrop(BACKDROP_DEFAULT, { seed: 4, scale: { trees } }).find((p) => p.kind === 'trees');
+    const short = fir([5, 7.5]), tall = fir([8, 13]);
+    expect(tall.trees).toBeGreaterThan(short.trees);
+    expect(short.trees).toBeCloseTo(6.25 * BACKDROP_RANKS.scale.trees, 2);
+    // (a far wood smaller than the near one it stands behind, and its strip as tall as its firs need)
+    expect(short.trees).toBeLessThan(5);
+    expect(tall.height).toBeGreaterThan(tall.trees);
+    expect(tall.height).toBeLessThan(tall.trees * 1.6);
+    const top = (ridge) => Math.max(...planBackdrop(BACKDROP_DEFAULT, { seed: 4, scale: { ridge } }).filter((p) => p.kind === 'mound').map((p) => p.M.height));
+    expect(top(20)).toBeLessThan(top(40));
+    expect(top(40)).toBe(Math.max(...planBackdrop(BACKDROP_DEFAULT, { seed: 4 }).filter((p) => p.kind === 'mound').map((p) => p.M.height)));
+  });
+
   it('on a land with no green, mesas, bare: no snow and no trees', () => {
     const P = planBackdrop(BACKDROP_DEFAULT, { seed: 4, green: false });
     expect(P.every((p) => p.kind === 'mound' && p.M.shape === 'mesa' && !p.snow)).toBe(true);
@@ -31,7 +45,7 @@ describe('the painted backdrop (matte-paint/backdrop.js)', () => {
 });
 
 describe('the painted tree line (matte-paint/tree-line.js)', () => {
-  const spec = { seed: 2, R: 70, a0: 1.1, a1: 2.0, zLo: -3, zTop: 14, ppm: 2, foliage: ['#1a3a28', '#2a5a34', '#3e7a40', '#64a050', '#9cc870'], far: ['#6a9cb0', '#80aac8', '#a0c4e0', '#c4dcf0'], sun: [-0.4, -0.3, 0.86], mist: 0.3, mistColour: '#d0e4f2' };
+  const spec = { seed: 2, trees: 4, R: 70, a0: 1.1, a1: 2.0, zLo: -3, zTop: 14, ppm: 2, foliage: ['#1a3a28', '#2a5a34', '#3e7a40', '#64a050', '#9cc870'], far: ['#6a9cb0', '#80aac8', '#a0c4e0', '#c4dcf0'], sun: [-0.4, -0.3, 0.86], mist: 0.3, mistColour: '#d0e4f2' };
   it('is drawn by its key alone, the same bytes every time, firs to their points against the sky', () => {
     expect(readTreeLineKey(treeLineKey(spec))).toEqual(spec);
     const a = paintTreeLine(spec), b = paintTreeLine(readTreeLineKey(treeLineKey(spec)));

@@ -1033,7 +1033,8 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   const BD = !ctx.form && !site.cavern && !site.tile ? readBackdrop(manifest.trail?.backdrop) : null;
   if (BD) {
     const green = !!(st.grass && st.palette.foliage) && st.trail?.wear !== 'regolith', mistColour = rgbHex(st.palette.far.at(-1).map((v) => Math.min(1, v / 255 + 0.06)));
-    for (const B of planBackdrop(BD, { seed: S, green })) ridges.push(...(B.kind === 'mound' ? heroMoundFaces(st, site, B.M, dir, S * 31 + B.seed, { snow: B.snow, mist: B.mist, mistColour, ppm: B.ppm }) : treeLineFaces(st, site, B, dir, S * 31 + B.seed, mistColour)));
+    // (sized from the world's own trees: the near trees stay the picture's measure)
+    for (const B of planBackdrop(BD, { seed: S, green, scale: { trees: st.trees?.heights, ridge: st.layers?.find((L) => !L.skirt)?.height?.[1] } })) ridges.push(...(B.kind === 'mound' ? heroMoundFaces(st, site, B.M, dir, S * 31 + B.seed, { snow: B.snow, mist: B.mist, mistColour, ppm: B.ppm }) : treeLineFaces(st, site, B, dir, S * 31 + B.seed, mistColour)));
   }
   // (a gritty polygon land's ground in detail: the path, the turf, the verge across the trail's fringe lanes; the land is
   // the bare ground, then the ribbon's lanes in order, then the rock. A paved trail, era/trail-dress.js `surface`, leans
@@ -2334,7 +2335,7 @@ function treeLineFaces(st, site, T, sun, seed, mistColour) {
   const R = Math.hypot(tx - c[0], ty - c[1]), am = Math.atan2(ty - c[1], tx - c[0]), half = Math.min(Math.PI * 0.45, T.width / (2 * R)), a0 = am - half, a1 = am + half;
   const zLo = Math.round((site.ground(site.trailX(site.D), site.D - 0.5) - 3) * 100) / 100, zTop = Math.round((zLo + 3 + T.height) * 100) / 100;
   const hex = (stop) => rgbHex(stop.map((v) => v / 255));
-  const key = treeLineKey({ seed, R, a0, a1, zLo, zTop, ppm: T.ppm, foliage: (st.palette.foliage ?? st.palette.grass).map(hex), far: st.palette.far.map(hex), sun, mist: T.mist, mistColour });
+  const key = treeLineKey({ seed, trees: T.trees, R, a0, a1, zLo, zTop, ppm: T.ppm, foliage: (st.palette.foliage ?? st.palette.grass).map(hex), far: st.palette.far.map(hex), sun, mist: T.mist, mistColour });
   const N = Math.max(8, Math.ceil((half * 2 * R) / 4)), at = (k, z) => { const a = a0 + ((a1 - a0) * k) / N; return [c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R, z]; };
   const out = [];
   for (let k = 0; k < N; k++) {

@@ -6,7 +6,8 @@
  *
  *   treeLineKey(spec) / readTreeLineKey(key)   the key a tree line is drawn by: every word of it in the key
  *   paintTreeLine(spec) → { W, H, rgba, url }  column x across the arc (a0 to a1), row 0 its top
- *   spec: { seed, R, a0, a1, zLo, zTop, ppm, foliage: [hex…], far: [hex…], sun: [x, y, z], mist, mistColour }
+ *   spec: { seed, trees (its firs' height, metres: the plan's, from its world's own trees), R, a0, a1, zLo, zTop, ppm,
+ *           foliage: [hex…], far: [hex…], sun: [x, y, z], mist, mistColour }
  *
  * Pure: seeded dice only (era/dirt.js), integer-exact; the same spec, the same bytes.
  */
@@ -20,23 +21,24 @@ const lin = (u) => { const v = u / 255; return v <= 0.04045 ? v / 12.92 : ((v + 
 const srgb = (v) => Math.round(255 * (v <= 0.0031308 ? Math.max(0, v) * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
-/** The painter's words: the rows, back to front ({ h: [lo, hi] metres tall, gap: metres between trunks, air: how far
- *  the far ramp shows through, lift: metres its foot stands over the front row's }); a fir's tiers and its breadth (a
- *  share of its height); the light's reach either side of the foliage's shade; the gaps a row leaves (a clearing). */
+/** The painter's words: the rows, back to front, each in shares of the strip's fir height (`trees` in the spec: its
+ *  world's own, set by the plan, matte-paint/backdrop.js): { h: [lo, hi] its firs' height, gap: between trunks, air: how
+ *  far the far ramp shows through, lift: its foot over the front row's }; a fir's tiers and its breadth (a share of its
+ *  height); the light's reach either side of the foliage's shade; the gaps a row leaves (a clearing). */
 export const TREE_PAINT = Object.freeze({
-  rows: Object.freeze([Object.freeze({ h: Object.freeze([9, 14]), gap: 2.6, air: 0.42, lift: 2.4 }), Object.freeze({ h: Object.freeze([7, 11]), gap: 2.2, air: 0.22, lift: 1.1 }), Object.freeze({ h: Object.freeze([5, 9]), gap: 1.9, air: 0.06, lift: 0 })]),
+  rows: Object.freeze([Object.freeze({ h: Object.freeze([0.85, 1]), gap: 0.26, air: 0.42, lift: 0.2 }), Object.freeze({ h: Object.freeze([0.7, 0.9]), gap: 0.24, air: 0.22, lift: 0.1 }), Object.freeze({ h: Object.freeze([0.55, 0.8]), gap: 0.22, air: 0.06, lift: 0 })]),
   tiers: 4, breadth: 0.34, light: 0.5, clearing: 0.22,
 });
 
 export function treeLineKey(s) {
-  return `treeline:${[s.seed, r3(s.R), r3(s.a0), r3(s.a1), r3(s.zLo), r3(s.zTop), r3(s.ppm), s.foliage.map((h) => h.slice(1)).join('.'), s.far.map((h) => h.slice(1)).join('.'), s.sun.map(r3).join('_'), r3(s.mist), s.mistColour.slice(1)].join(':')}`;
+  return `treeline:${[s.seed, r3(s.trees), r3(s.R), r3(s.a0), r3(s.a1), r3(s.zLo), r3(s.zTop), r3(s.ppm), s.foliage.map((h) => h.slice(1)).join('.'), s.far.map((h) => h.slice(1)).join('.'), s.sun.map(r3).join('_'), r3(s.mist), s.mistColour.slice(1)].join(':')}`;
 }
 export function readTreeLineKey(key) {
   if (typeof key !== 'string' || !key.startsWith('treeline:')) return null;
   const p = key.slice('treeline:'.length).split(':');
-  if (p.length !== 12) return null;
+  if (p.length !== 13) return null;
   const ramp = (q) => q.split('.').map((h) => `#${h}`);
-  return { seed: +p[0], R: +p[1], a0: +p[2], a1: +p[3], zLo: +p[4], zTop: +p[5], ppm: +p[6], foliage: ramp(p[7]), far: ramp(p[8]), sun: p[9].split('_').map(Number), mist: +p[10], mistColour: `#${p[11]}` };
+  return { seed: +p[0], trees: +p[1], R: +p[2], a0: +p[3], a1: +p[4], zLo: +p[5], zTop: +p[6], ppm: +p[7], foliage: ramp(p[8]), far: ramp(p[9]), sun: p[10].split('_').map(Number), mist: +p[11], mistColour: `#${p[12]}` };
 }
 
 /** The tree line, painted (above). */
@@ -46,13 +48,13 @@ export function paintTreeLine(s) {
   const at = (R, t) => { const last = R.length - 1, x = Math.max(0, Math.min(last, t * last)), i = Math.min(last - 1, Math.floor(x)), f = x - i; return R[i].map((v, j) => v + (R[i + 1][j] - v) * f); };
   const rgba = new Uint8Array(W * H * 4), dir = s.a1 > s.a0 ? 1 : -1;
   // (each row's trees: where along the arc, how tall, how broad; a clearing now and then)
-  const rows = P.rows.map((Rw, ri) => {
-    const out = [];
-    for (let m = Rw.gap * hash3(ri, 0, S); m < span; m += Rw.gap * (0.7 + 0.6 * hash3(out.length, ri, S + 1))) {
-      if (vnoise(m / 18, ri * 2.3, S + 3) < P.clearing) continue;
-      out.push({ m, h: mix(Rw.h[0], Rw.h[1], hash3(out.length, ri, S + 5)) * (0.75 + 0.5 * vnoise(m / 30, ri, S + 7)), b: P.breadth * (0.85 + 0.3 * hash3(out.length, ri, S + 9)) });
+  const Tm = s.trees, rows = P.rows.map((Rw, ri) => {
+    const out = [], gap = Rw.gap * Tm;
+    for (let m = gap * hash3(ri, 0, S); m < span; m += gap * (0.7 + 0.6 * hash3(out.length, ri, S + 1))) {
+      if (vnoise(m / (Tm * 4), ri * 2.3, S + 3) < P.clearing) continue;
+      out.push({ m, h: Tm * mix(Rw.h[0], Rw.h[1], hash3(out.length, ri, S + 5)) * (0.8 + 0.25 * vnoise(m / (Tm * 6), ri, S + 7)), b: P.breadth * (0.85 + 0.3 * hash3(out.length, ri, S + 9)) });
     }
-    return { ...Rw, trees: out };
+    return { ...Rw, lift: Rw.lift * Tm, trees: out };
   });
   for (let x = 0; x < W; x++) {
     const m = ((x + 0.5) / W) * span, a = mix(s.a0, s.a1, (x + 0.5) / W);
@@ -77,7 +79,7 @@ export function paintTreeLine(s) {
         }
       }
       if (!c) continue;
-      if (s.mist > 0) { const mw = s.mist * (1 - smooth(s.zLo + 1.5, s.zLo + 6, z + 1.2 * (vnoise(m / 9, 1.5, S + 11) - 0.5))); if (mw > 0) c = c.map((v, j) => mix(v, mistC[j], mw)); }
+      if (s.mist > 0) { const mw = s.mist * (1 - smooth(s.zLo + 1.5, s.zLo + 1.5 + 0.4 * Tm, z + 0.1 * Tm * (vnoise(m / 9, 1.5, S + 11) - 0.5))); if (mw > 0) c = c.map((v, j) => mix(v, mistC[j], mw)); }
       for (let j = 0; j < 3; j++) rgba[i + j] = srgb(Math.min(1, c[j]));
       rgba[i + 3] = 255;
     }

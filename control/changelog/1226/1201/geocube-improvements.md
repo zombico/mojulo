@@ -269,6 +269,12 @@
   - A painted tree line along the land's edge in front: rows of firs one behind another
     (`matte-paint/tree-line.js`), each fir a stack of tiers lit along its sunward side, the back rows paler through
     the air, mist along their foot.
+- The backdrop is sized from its world's own picture, never in fixed metres (`planBackdrop`'s `scale`).
+  - The tree line's firs are half the world's own trees' height, as the kits' far skirts draw their distant clumps,
+    so the near trees stay the picture's measure: the meadow's 4 m firs behind its 6 to 10 m trees, bamboo's taller,
+    sakura's shorter. Each row's height, its spacing, its mist and the strip's height follow from them.
+  - The mountains' heights scale with the world's own nearest far ridge (the meadow's 40 m top is the measure, held
+    to 0.6 to 1.6 of it).
   - On a land with no green (an airless world) it is ranks of mesas, bare.
 - Each piece is a hero mound's card arc (above), painted coarser the farther it stands. The back rank's mountains are a
   peak and a crag in turn, the middle rank's a massif. Measured on the meadow stage: about 200 KB of textures a page

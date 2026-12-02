@@ -7,8 +7,11 @@
  * trees only where the world has a green land (an airless world takes mesas, bare).
  *
  *   readBackdrop(v)       a trail's `backdrop` (true, or { peaks?, snow?, trees?, mist? }) → the words | null
- *   planBackdrop(B, { seed, green })  → the pieces, back to front: { kind: 'mound', M (hero-mound's words), snow, mist,
- *                         ppm } | { kind: 'trees', distance, width, height, mist, ppm }
+ *   planBackdrop(B, { seed, green, scale })  → the pieces, back to front: { kind: 'mound', M (hero-mound's words), snow,
+ *                         mist, ppm } | { kind: 'trees', distance, width, trees, height, mist, ppm }. `scale` is the
+ *                         world's: { trees: [lo, hi] its own trees' heights, ridge: its nearest far ridge's top }
+ *                         (metres), so the tree line's firs and the mountains are sized from the world's own picture
+ *                         (BACKDROP_RANKS.scale) and the strip as tall as its firs need
  *
  * Pure: a hash of the seed places every piece.
  */
@@ -20,7 +23,11 @@ export const BACKDROP_DEFAULT = Object.freeze({ peaks: 3, snow: true, trees: tru
 export const BACKDROP_RANKS = Object.freeze({
   back: Object.freeze({ distance: [45, 75], height: [52, 72], width: [170, 230], snow: 0.34, ppm: 2.5 }),
   middle: Object.freeze({ distance: [12, 24], height: [24, 34], width: [100, 140], ppm: 4 }),
-  trees: Object.freeze({ distance: 1, width: 260, height: 16, ppm: 5 }),
+  trees: Object.freeze({ distance: 1, width: 260, ppm: 5 }),
+  // (the tree line's firs at this share of the world's own trees' height: a far wood drawn smaller, as the kits' far
+  // skirts draw their clumps, so the near trees stay the picture's measure; the mountains' heights × the world's own
+  // nearest far ridge's top over `ridge` metres (the meadow's), held to `ridgeRange`)
+  scale: Object.freeze({ trees: 0.5, ridge: 40, ridgeRange: Object.freeze([0.6, 1.6]) }),
 });
 
 /** A trail's `backdrop`: true, or { peaks?: 1..5, snow?: boolean, trees?: boolean, mist?: 0..1 }; false/absent → null. */
@@ -37,17 +44,22 @@ export function readBackdrop(v, at = 'trail.backdrop') {
 }
 
 /** The backdrop's pieces, back to front (above). `green`: the world has a green land (snow and trees are its). */
-export function planBackdrop(B, { seed = 1, green = true } = {}) {
-  const S = (seed | 0) + 7101, mix = (r, t) => r[0] + (r[1] - r[0]) * t, out = [];
+export function planBackdrop(B, { seed = 1, green = true, scale = null } = {}) {
+  const S = (seed | 0) + 7101, out = [], SC = BACKDROP_RANKS.scale;
+  const k = scale?.ridge ? Math.max(SC.ridgeRange[0], Math.min(SC.ridgeRange[1], scale.ridge / SC.ridge)) : 1, mix = (r, t) => r[0] + (r[1] - r[0]) * t, tall = (r, t) => Math.round(mix(r, t) * k * 100) / 100;
   const nBack = Math.max(1, Math.ceil(B.peaks * 0.6)), nMid = B.peaks - nBack, backShape = (i) => (!green ? 'mesa' : i % 2 ? 'crag' : 'peak');
   for (let i = 0; i < nBack; i++) {
     const R = BACKDROP_RANKS.back, side = nBack === 1 ? (hash3(i, 1, S) - 0.5) * 0.5 : mix([-0.75, 0.75], i / (nBack - 1)) + (hash3(i, 1, S) - 0.5) * 0.3;
-    out.push({ kind: 'mound', M: { shape: backShape(i), side, distance: mix(R.distance, hash3(i, 2, S)), height: mix(R.height, hash3(i, 3, S)), width: mix(R.width, hash3(i, 4, S)) }, snow: green && B.snow ? R.snow : 0, mist: B.mist, ppm: R.ppm, seed: i + 1 });
+    out.push({ kind: 'mound', M: { shape: backShape(i), side, distance: mix(R.distance, hash3(i, 2, S)), height: tall(R.height, hash3(i, 3, S)), width: mix(R.width, hash3(i, 4, S)) }, snow: green && B.snow ? R.snow : 0, mist: B.mist, ppm: R.ppm, seed: i + 1 });
   }
   for (let i = 0; i < nMid; i++) {
     const R = BACKDROP_RANKS.middle, side = (i % 2 ? 1 : -1) * (0.45 + 0.35 * hash3(i, 5, S));
-    out.push({ kind: 'mound', M: { shape: green ? 'massif' : 'mesa', side, distance: mix(R.distance, hash3(i, 6, S)), height: mix(R.height, hash3(i, 7, S)), width: mix(R.width, hash3(i, 8, S)) }, snow: 0, mist: B.mist, ppm: R.ppm, seed: 11 + i });
+    out.push({ kind: 'mound', M: { shape: green ? 'massif' : 'mesa', side, distance: mix(R.distance, hash3(i, 6, S)), height: tall(R.height, hash3(i, 7, S)), width: mix(R.width, hash3(i, 8, S)) }, snow: 0, mist: B.mist, ppm: R.ppm, seed: 11 + i });
   }
-  if (green && B.trees) { const R = BACKDROP_RANKS.trees; out.push({ kind: 'trees', distance: R.distance, width: R.width, height: R.height, mist: B.mist * 0.6, ppm: R.ppm, seed: 21 }); }
+  if (green && B.trees) {
+    // (the firs' height from the world's own trees, the strip as tall as its tallest row needs over its foot)
+    const R = BACKDROP_RANKS.trees, world = scale?.trees ?? [6, 10], trees = Math.round(((world[0] + world[1]) / 2) * BACKDROP_RANKS.scale.trees * 100) / 100;
+    out.push({ kind: 'trees', distance: R.distance, width: R.width, trees, height: Math.round(trees * 1.35 * 100) / 100, mist: B.mist * 0.6, ppm: R.ppm, seed: 21 });
+  }
   return out;
 }
