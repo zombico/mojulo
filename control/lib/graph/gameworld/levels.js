@@ -44,7 +44,7 @@ import { levelHud } from '../game/hud-mana.js';
 import { interfaceLook } from '../playscape/ui/interface-look.js';
 import { ATLAS_SLICE } from './megaworld.js';
 import { PLAY_GRADE } from '../figures/figure-grades.js';
-import { PARTY_CHASE } from '../playscape/hero-chase.js';
+import { PARTY_CHASE, STYLISED_FRAME, stylisedChase } from '../playscape/hero-chase.js';
 import { errandLegs, layErrand } from './errand.js';
 import { readGameworld, resolveLevel, looksOfKit } from './world.js';
 import { assembleGeotownScene, GEOTOWN_KEYS } from '../geotown/scene.js';
@@ -59,7 +59,7 @@ import { layLevel } from '../level/index.js';
 import { readGrid } from '../level/grid.js';
 import { assembleStageScene, planStage, stageKit } from '../era/stage.js';
 import { ladderParams, climbSurface, LADDER, LADDER_VARIANTS } from '../playscape/objects/ladder.js';
-import { withGeocube, readGeocube } from '../era/geocube.js';
+import { withGeocube, readGeocube, geocubeFramesOf } from '../era/geocube.js';
 import { playerWorld, traversalStates, HERO_WALK_RUN } from '../playscape/player.js';
 import { resolveEquipment } from './equipment.js';
 import { outTrailOf, outTrailStyle } from '../era/out-trail-board.js';
@@ -1383,7 +1383,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     const moves = heroMoves(G);
     const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), ...(lane || stage.section === 'runner' ? { walk: false } : {}), ...(heroReach(G) !== 1 ? { reach: heroReach(G) } : {}), ...(cityStage(stage) ? { runSpeed: CITY_RUN } : {}), id: 'hero', title: name, controls: G.mechanics?.legend === 'menu' ? '' : `${controls}${written?.dash && written.dash.ground !== false ? ' · F  dash' : written?.sprint ? ' · F  run' : rule?.stamina ? ` · F  sprint (stamina)${rule.dodge ? ' · F F  dodge' : ''}` : ''}${written?.sprintSpeed ? ' · Shift  sprint' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${airKeys(written)}${actionOrbit ? ' · C  lock on' : ''}${movesLegend(moves)}`, ...(rule ? { rule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
     const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
-    const camera = look ? { rule: 'eye', target: 'hero', height: pilot ? pilot.eye : HERO_EYE, mouseLook: true, hideTarget: true }
+    const camera0 = look ? { rule: 'eye', target: 'hero', height: pilot ? pilot.eye : HERO_EYE, mouseLook: true, hideTarget: true }
       : top ? { rule: 'overhead', target: 'hero', ...OVERHEAD }
         // (a strip drawn in a shape family, era/geocube-side.js: framed nearly level, so its sky and far rows are seen)
         : lane ? { rule: 'side', target: 'hero', ...(course ? { band: SIDE_BAND, ends: SIDE_ENDS } : {}), ...(isStrip(stage.manifest) ? sideCameraWords(stage.manifest.cube, stage.manifest.side?.shapes) : {}) }
@@ -1391,11 +1391,13 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
         : steered ? { ...P.camera, steer: steered, ...(actionOrbit ? ACTION_ORBIT : {}) }
         : stage.section === 'runner' ? { rule: 'follow', target: 'hero', ...RUNNER_CAMERA }
         : partyChase(G, P.camera);
+    // (the cube's frames, era/geocube.js `frames`: its chase higher and farther, its opening vista nearer the ground)
+    const F = levelFrames(G, stage), camera = framedChase(F, camera0);
     const A = armedPilot(G, { ...P.entities[0], transform: { pos: ends.spawn, heading: ends.heading } }, cam);
     // (an action hero's orbit locks on to a foe, lock.js: C, the middle mouse, a pad's right stick pressed)
     // (THE FIRST LOOK, a sketched map's start page, level/grid-ends.js `vista`: the chase opens high, on the place the level
     // is about, then eases down behind the hero)
-    const cam0 = cam && cam !== 'third-person' ? camera : A.camera ?? camera, camOf = ends.vista && cam0?.rule === 'follow' ? { ...cam0, vista: { at: ends.vista } } : cam0;
+    const cam0 = cam && cam !== 'third-person' ? camera : A.camera ?? camera, camOf = ends.vista && cam0?.rule === 'follow' ? { ...cam0, vista: framedVista(F, ends, cam0) } : cam0;
     // (AN ACTION HERO, the orbit and a blow: combat's guard and the run's stride, and its weapon sheathed out of combat
     // where the run made the sheathed hero, opts.sheathRef)
     const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null;
@@ -2776,6 +2778,28 @@ export const DUNGEON_SCALE = 2;
 export const PARTY_FORMATION = Object.freeze([[1.8, 1.2], [1.2, -1.4], [3, -0.2]].map((q) => Object.freeze(q)));
 /** A party RPG's chase (hero-chase.js PARTY_CHASE): a world that fights in party battles plays its people at the play
  * grade, small on screen, from a chase pulled back and up; any other world's chase as it was. */
+/** The FRAMES a level is played through, its cube's (era/geocube.js `frames`): the stage's own cube, else the world
+ * style's; null when neither names any. */
+export function levelFrames(G, stage) {
+  const own = geocubeFramesOf(stage?.manifest ?? {});
+  return own ?? (G?.style?.geocube !== undefined ? geocubeFramesOf({ kind: 'geocube', cube: G.style.geocube }) : null);
+}
+/** A follow camera on the hero laid as the cube's chase (playscape/hero-chase.js stylisedChase), at the subject's own
+ * look height (a mascot's centre, a person's chest), its other words kept (its steering, its lock); any other camera,
+ * and a walker's follow (you are the camera), as it was. */
+export function framedChase(F, camera) {
+  if (!F?.chase || camera?.rule !== 'follow' || camera.target !== 'hero' || (camera.dist ?? 6) < 1) return camera;
+  return { ...camera, ...stylisedChase(camera.lookH ?? STYLISED_FRAME.lookH, { ...STYLISED_FRAME, ...F.chase }) };
+}
+/** A level's FIRST LOOK (the follow rule's `vista`): at the place the level is about, as it was; under the cube's frames
+ * (`frames.vista`), its rise the cube's and, level, its look laid toward the place at the vista eye's own height (the
+ * spawn's ground, the chase's height and the rise), so the land runs out to a horizon under the sky. */
+export function framedVista(F, ends, camera) {
+  const V = F?.vista;
+  if (!V) return { at: ends.vista };
+  const eyeZ = (ends.spawn?.[2] ?? 0) + (camera?.height ?? 3) + V.rise, r3 = (v) => Math.round(v * 1000) / 1000;
+  return { at: V.level ? [ends.vista[0], ends.vista[1], r3(eyeZ)] : ends.vista, rise: V.rise };
+}
 function partyChase(G, camera) {
   const fights = laidBattles(G).battles;
   return fights && fights.on !== 'board' && camera?.rule === 'follow' && camera.target === 'hero' ? { ...camera, ...PARTY_CHASE } : camera;

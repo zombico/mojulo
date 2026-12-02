@@ -80,3 +80,20 @@
 - The gust's sheen on the grass needed no new word: a cube's `wind` lays it on the live grass already.
 - A cube that names neither draws as it did.
 
+**The frames: a stylised day's cameras.**
+
+- A cube's `frames` (`{ chase?, vista? }`) are the cameras its games are played through.
+  - `chase` (`true`, or `{ behind?, eyeH?, lead? }`) lays a follow camera on the hero (a 3D platformer's steered chase
+    with it) as `playscape/hero-chase.js` `STYLISED_FRAME`: the eye 7 m behind and 4.5 m up, looking 6 m ahead and about
+    15° down on the play, at the subject's own look height (a mascot's centre). Its steering and lock are kept.
+  - `vista` (`{ rise?, level? }`) stands a level's first look 4 m over the chase and looks level toward its place
+    (`levels.js` `framedVista`), where the plain first look is a 16 m crane looking down onto it.
+  - A game on a cube with no frames plays through its cameras as it did.
+- A geocube recipe's still may be `ground` (`GROUND_STILL`): `low`'s eye at a figure's knee, looking along the land 7° up.
+  `low` looks up a quarter of its run and sees mostly sky. A still's framing is `stillFraming`, pure.
+- Measured through the frame law on the toy hill:
+  - the ground still's sky 0.28, where `low`'s is 0.75 and the reference low frame's 0.27–0.29; it passes every law
+  - the stylised chase's sky 0.004 (the reference chase's 0.00) and its far greyed ×3.35, where `HERO_CHASE` greys it
+    ×2.78
+  - the level vista's sky 0.28, where the 16 m crane's is 0.00 and the reference vista's 0.45
+

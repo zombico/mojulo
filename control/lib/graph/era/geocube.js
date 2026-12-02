@@ -113,6 +113,11 @@
  *   calm      (optional) what stands near the eye softened on its outside's pages (true or { near?, reach? }: css pixels at
  *             the eye, 4, running out by `reach` metres, 20; scene/channels/frame-pass.js), so a frame is busiest where
  *             the play is and never at the camera's feet. Absent, the near as drawn
+ *   frames    (optional) the cameras its games are played through (gameworld/levels.js): `chase` (true or { behind?, eyeH?,
+ *             lead? }: a follow camera on the hero laid higher and farther, looking down on the play about 15°, the hero a
+ *             tenth of the frame across, playscape/hero-chase.js STYLISED_FRAME), `vista` ({ rise?, level? }: an opening
+ *             vista 4 m over the chase looking level toward its place, where the plain one is a 16 m crane looking down).
+ *             Absent, every game's cameras as they were
  *   era       the look's generation (eras.js; gen-6 by default): its light and surface conventions, at any resolution
  *   target    what the level is drawn for (target.js: resolution, framing, error; 1080p third-person by default): how
  *             many pixels a metre covers, so how dense its cast's rings and its surfaces' texels need to be. A hero lit
@@ -516,7 +521,7 @@ export function cubeBuildings(cube) {
 const HEX = /^#[0-9a-f]{6}$/i;
 const COLOURS = ['stone', 'floor', 'trim', 'accent', 'grass', 'foliage', 'water'];
 const WALLS = ['+x', '-x', '+y', '-y'];
-const KEYS = { id: 1, title: 1, reads: 1, era: 1, target: 1, light: 1, colour: 1, register: 1, contrast: 1, surfaces: 1, inside: 1, outside: 1, why: 1, avoid: 1, buildings: 1, palette: 1, materials: 1, matter: 1, wind: 1, grit: 1, biocube: 1, snow: 1, structures: 1, settlements: 1, domains: 1, box: 1, calm: 1 };
+const KEYS = { id: 1, title: 1, reads: 1, era: 1, target: 1, light: 1, colour: 1, register: 1, contrast: 1, surfaces: 1, inside: 1, outside: 1, why: 1, avoid: 1, buildings: 1, palette: 1, materials: 1, matter: 1, wind: 1, grit: 1, biocube: 1, snow: 1, structures: 1, settlements: 1, domains: 1, box: 1, calm: 1, frames: 1 };
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const merge = (a, b) => (isObj(a) && isObj(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in b ? merge(a[k], b[k]) : a[k]])) : b === undefined ? a : b);
 const no = (msg) => { throw new Error(`geocube: ${msg}`); };
@@ -617,6 +622,26 @@ export function readGeocube(spec) {
     only(c.calm, ['near', 'reach'], 'calm');
     if (c.calm.near !== undefined && !(c.calm.near > 0 && c.calm.near <= 6)) no('calm.near is how soft the nearest thing is, in css pixels at the eye, above 0 and at most 6');
     if (c.calm.reach !== undefined && !(c.calm.reach >= 1 && c.calm.reach <= 40)) no('calm.reach is how far from the eye the softening runs out, in metres, 1 to 40');
+  }
+  // (the frames its games are played through: a stylised chase, an opening vista's height; gameworld/levels.js)
+  if (c.frames !== undefined) {
+    if (!isObj(c.frames)) no('frames is { chase?, vista? }: the cameras its games are played through');
+    only(c.frames, ['chase', 'vista'], 'frames');
+    const C = c.frames.chase;
+    if (C !== undefined && C !== true && C !== false) {
+      if (!isObj(C)) no('frames.chase is true, false, or { behind?, eyeH?, lead? }: the chase higher and farther, looking down on the play (playscape/hero-chase.js STYLISED_FRAME)');
+      only(C, ['behind', 'eyeH', 'lead'], 'frames.chase');
+      if (C.behind !== undefined && !(C.behind >= 2 && C.behind <= 20)) no('frames.chase.behind is how far behind the subject the eye stands, 2 to 20 m');
+      if (C.eyeH !== undefined && !(C.eyeH >= 1 && C.eyeH <= 15)) no('frames.chase.eyeH is how high the eye stands over a person\'s chest-high look, 1 to 15 m');
+      if (C.lead !== undefined && !(C.lead >= 0 && C.lead <= 20)) no('frames.chase.lead is how far ahead of the subject the camera looks, 0 to 20 m');
+    }
+    const V = c.frames.vista;
+    if (V !== undefined) {
+      if (!isObj(V)) no('frames.vista is { rise?, level? }: how high an opening vista stands over the chase, and whether it looks level toward the place');
+      only(V, ['rise', 'level'], 'frames.vista');
+      if (V.rise !== undefined && !(V.rise >= 0 && V.rise <= 40)) no('frames.vista.rise is how high the opening vista stands over the chase, 0 to 40 m (16 unless said: a crane; a stylised day stands a few metres up)');
+      if (V.level !== undefined && typeof V.level !== 'boolean') no('frames.vista.level is true (the vista looks toward the place at its own height, the land out to a horizon under the sky) or false (down onto the place, as it was)');
+    }
   }
   // (the cube's own air, era/cube-air.js: drawn on its outside's page in either era)
   if (c.light.air !== undefined) { try { readCubeAir(c.light.air); } catch (e) { no(e.message); } }
@@ -1319,6 +1344,21 @@ export function geocubeCalmOf(manifest) {
   return { px: o.near ?? CALM.near, reach: o.reach ?? CALM.reach };
 }
 
+/** The frames the cube a world manifest is painted by asks its games for (`frames`): { chase?: { behind, eyeH, lead },
+ *  vista?: { rise, level } } (the chase's numbers playscape/hero-chase.js STYLISED_FRAME's where the cube says `true`), or null. */
+export function geocubeFramesOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered') return null;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return null;
+  const F = readGeocube(spec).frames;
+  if (!F) return null;
+  const chase = F.chase === undefined || F.chase === false ? null : { behind: 7, eyeH: 4.5, lead: 6, ...(F.chase === true ? {} : F.chase) };
+  // (a vista the cube names: a few metres up and level unless it says, the reference frames' first look)
+  const out = { ...(chase ? { chase } : {}), ...(F.vista ? { vista: { rise: 4, level: true, ...F.vista } } : {}) };
+  return Object.keys(out).length ? out : null;
+}
+
 export function geocubeEraOf(manifest) {
   const m = manifest ?? {};
   if (m.kind === 'layered') return null;
@@ -1547,17 +1587,28 @@ function withAccent(payload, wall, tile, box = null, must = true) {
 /**
  * THE STILLS the kind may be first seen from (a camera glyph's, gameworld/glyph-words.js), each made from its first
  * camera (its frame of the place): `low` a low eye looking up into it, `overhead` high over what it looks at, looking
- * down, `wide` drawn back and wider, `close` a narrow lens on what it looks at. Laid first, named `still`.
+ * down, `wide` drawn back and wider, `close` a narrow lens on what it looks at, `ground` low's eye looking along the land
+ * and a little up (GROUND_STILL). Laid first, named `still`.
  */
-export const STILLS = Object.freeze(['low', 'overhead', 'wide', 'close']);
-function withStill(payload, still) {
-  const base = payload.cameras[0]?.worldFraming;
-  if (!base) return;
-  const p = base.cameraPosition, t = base.lookAt, d = [t[0] - p[0], t[1] - p[1], t[2] - p[2]], L = Math.hypot(d[0], d[1]) || 1, r2 = (v) => Math.round(v * 100) / 100;
-  const W = still === 'low' ? { cameraPosition: [p[0], p[1], p[2] - 1.2], lookAt: [t[0], t[1], t[2] + 0.25 * L], horizontalFov: 70 }
+export const STILLS = Object.freeze(['low', 'overhead', 'wide', 'close', 'ground']);
+/** The ground still (a stylised day's, read off its reference frames: a low eye looking along the land, up 5–10°). */
+export const GROUND_STILL = Object.freeze({ up: 7, hfov: 70 });
+/** A still's framing from a first camera's (its eye, its look point): → { cameraPosition, lookAt, horizontalFov }. Pure. */
+export function stillFraming(base, still) {
+  const p = base.cameraPosition, t = base.lookAt, d = [t[0] - p[0], t[1] - p[1], t[2] - p[2]], L = Math.hypot(d[0], d[1]) || 1;
+  // (`ground`: low's eye, at a figure's knee, looking along the land and a little up, GROUND_STILL; low looks up a quarter
+  // of the run and sees mostly sky)
+  const up = Math.tan((GROUND_STILL.up * Math.PI) / 180) * L;
+  return still === 'ground' ? { cameraPosition: [p[0], p[1], p[2] - 1.2], lookAt: [t[0], t[1], p[2] - 1.2 + up], horizontalFov: GROUND_STILL.hfov }
+    : still === 'low' ? { cameraPosition: [p[0], p[1], p[2] - 1.2], lookAt: [t[0], t[1], t[2] + 0.25 * L], horizontalFov: 70 }
     : still === 'overhead' ? { cameraPosition: [t[0] - (d[0] / L) * 10, t[1] - (d[1] / L) * 10, t[2] + 42], lookAt: [...t], horizontalFov: 60 }
       : still === 'wide' ? { cameraPosition: [p[0] - (d[0] / L) * 6, p[1] - (d[1] / L) * 6, p[2] + 2.5], lookAt: [...t], horizontalFov: 96 }
         : { cameraPosition: [...p], lookAt: [...t], horizontalFov: 36 };
+}
+function withStill(payload, still) {
+  const base = payload.cameras[0]?.worldFraming;
+  if (!base) return;
+  const r2 = (v) => Math.round(v * 100) / 100, W = stillFraming(base, still);
   payload.cameras = [{ name: 'still', worldFraming: { ...base, cameraPosition: W.cameraPosition.map(r2), lookAt: W.lookAt.map(r2), horizontalFov: W.horizontalFov } }, ...payload.cameras];
 }
 
