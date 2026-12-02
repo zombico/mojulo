@@ -31,6 +31,12 @@ Pointers only; each target carries its own design notes.
   ([era/cube-sky.js](../control/lib/graph/era/cube-sky.js)), `light.turn` and `light.glow` (`era/look-facets.js`
   `rampFrom`), `calm` (the frame pass's near) and `frames` (`playscape/hero-chase.js`, `gameworld/levels.js`), worn
   together by the `bright-meadow` geocube on the `stylised-day` look.
+- A trail's ground and how it is worn: the ribbon (`era/nature.js` `trailFaces`, its lanes cut across for a grade; a
+  glyph map's ways shaped as worn in `era/out-tile.js` `tilePath`, ranked in `level/path-ranks.js`), the grade library
+  (`era/isekai.js` `TRAIL_GRADES`: how each kind of way wears, by surface and rank), its wear in its world
+  ([era/trail-wear.js](../control/lib/graph/era/trail-wear.js) `TRAIL_WEARS`: snow, regolith, dust, sand, loam; prints,
+  puddles, leaves, banks and drifts, `nature.js` `trailBerms`) and a gritty trail's dress (`era/trail-dress.js`:
+  patches, spill, bands, the surface words). All gen-6; the form render reads its own (`form/land-read.js`).
 - The play runtime (mojulo's own engine, every game's: the world step and collision, the character controllers and the
   one jump every feel template tunes, the event bus the mechanics lower onto, navigation, mana-ui, three.js drawing; one
   source for Node and the page, `worlds/controllable/compose.js`), what sits on top, where an agent extends it and its

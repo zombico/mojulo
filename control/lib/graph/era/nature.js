@@ -194,6 +194,53 @@ export function trailFaces(st, site, { across = null, fringe = null } = {}) {
   return out;
 }
 
+/**
+ * THE WAY'S BANKS (a trail's wear, era/trail-wear.js `berm`): the ground its edges throw up, a bank along each edge of
+ * the way, rising from the trail's edge to a crest `out` metres past it, `height` metres up, and falling away to the land
+ * `foot` metres out. Laid at the ribbon's own stations (a trail's by depth, a glyph map's along its ways, not its
+ * fillets), the land's height under each corner. → faces (no surface: the caller colours them).
+ */
+export function trailBerms(site, { height, out, foot }) {
+  const res = [], lines = [];
+  if (site.tile) {
+    for (const P of site.tile.paths) {
+      if (P.fillet || P.length < 2) continue;
+      const S = [];
+      let acc = 0;
+      for (let i = 0; i < P.length; i++) {
+        if (i) acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+        if (i && acc < 0.75 && i < P.length - 1) continue;
+        acc = 0;
+        const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+        S.push({ c: P[i], n: [dy / l, -dx / l], h: site.tile.halfAt ? site.tile.halfAt(P[i][0], P[i][1]) : site.halfWAt(P[i][1]) });
+      }
+      lines.push(S);
+    }
+  } else {
+    const { station } = ribbonFrame(site);
+    let S = [];
+    for (let y = 0; y < site.D; y += 0.75) {
+      if (site.gapAt && site.gapAt(y)) { if (S.length) lines.push(S); S = []; continue; }
+      S.push({ ...station(y), h: site.halfWAt(y) });
+    }
+    if (S.length) lines.push(S);
+  }
+  const at = (A, off, up) => { const x = A.c[0] + A.n[0] * off, y = A.c[1] + A.n[1] * off; return P([x, y, site.ground(x, y) + up]); };
+  for (const S of lines) for (let k = 0; k + 1 < S.length; k++) {
+    const A = S[k], B = S[k + 1];
+    for (const sg of [-1, 1]) {
+      // (the inner slope from the trail's edge up to the crest, the outer from the crest down to the land)
+      const pr = (Q) => [at(Q, sg * Q.h, 0.05), at(Q, sg * (Q.h + out), height), at(Q, sg * (Q.h + foot), 0.02)];
+      const [a0, a1, a2] = pr(A), [b0, b1, b2] = pr(B);
+      for (const cs of [[a0, a1, b1, b0], [a1, a2, b2, b1]]) {
+        const n = unit(cross(sub(cs[2], cs[0]), sub(cs[3], cs[1])));
+        res.push({ corners: cs, normal: (n[2] < 0 ? n.map((v) => -v) : n).map(r5), berm: true });
+      }
+    }
+  }
+  return res;
+}
+
 // the lanes of a ribbon: [from, to, its class, its lift], each end a code (−1 / +1 the fringe's outer edge, −2 / +2 the
 // trail's edge, 0 its line, { f } a fraction of the half width, { g } the edge and a fraction of the fringe past it); cut
 // across at fractions of the half width (`across`) and of the fringe (`fringe`): the fringe from its outer edge in, the

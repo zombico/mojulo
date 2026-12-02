@@ -79,8 +79,9 @@ describe('the trail library (isekai.js TRAIL_GRADES)', () => {
     expect(G.gravel.grey).toBeGreaterThan(G.laid.grey);
     // (a trace barely worn: its middle nearer its edge than the earth's)
     expect(G.trace.centre - G.trace.edge).toBeLessThan(G.earth.centre - G.earth.edge);
-    // (every grade cut at the same lanes, so a ribbon's lanes are one whatever it wears)
-    for (const g of Object.values(G)) { expect(g.across).toBe(G.earth.across); expect(g.fringe).toBe(G.earth.fringe); }
+    // (every grade cut at the same lanes but one that wears ruts, cut finer so its tracks have edges; one fringe cut)
+    for (const g of Object.values(G)) { if (!g.ruts) expect(g.across).toBe(G.earth.across); expect(g.fringe).toBe(G.earth.fringe); }
+    expect(G.regolith.across.length).toBeGreaterThan(G.earth.across.length);
   });
 });
 

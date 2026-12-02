@@ -25,6 +25,8 @@ export const AIRLESS_PLAIN = Object.freeze({
   // gentler mounds than the meadow's, no banks: the craters are the relief
   lumps: { octaves: [[0.3, 0.06], [0.12, 0.2], [0.03, 0.7]] },
   craters: { n: 11, radius: [1.4, 7.5], depth: 0.3, rim: 0.12, clear: 1 },
+  // (its way worn as an airless world's dust: a rover's ruts, boot prints, a lip of thrown dust; era/trail-wear.js)
+  trail: { ...M.trail, wear: 'regolith' },
   rubble: { ...M.rubble, boulders: 18, gate: { sizes: [2.4, 1.9], off: 1.3 }, pebbles: { perMetre: 1.1, size: [0.1, 0.3] } },
   boulder: { ...M.boulder, wobble: 0.2, minHat: 99 },
   grass: null,

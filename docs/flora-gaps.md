@@ -14,10 +14,10 @@ as the presets lay it, by the water a word lays (lake, coast, river: era/out-wat
 | --- | --- | --- | --- | --- |
 | bedrock | bare rock at the surface: a cliff, a crag, a pavement of it | 7.8% | 7.4% | 7.6% |
 | scree | loose rock fallen from a face, lying at its foot | 7.7% | 7.2% | 7.5% |
-| soil | earth deep enough to root in: the turf and the woods | 74.4% | 61.9% | 68.2% |
+| soil | earth deep enough to root in: the turf and the woods | 72.3% | 60.1% | 66.2% |
 | sand | loose grains, dry and shifting: a beach, a dune, a sandstone flat | 0.0% | 6.6% | 3.3% |
-| wet | ground the water keeps: a stream bank, a marsh, a seep | 0.0% | 6.9% | 3.4% |
-| path | ground walked bare: the trail and its edge | 10.0% | 9.9% | 10.0% |
+| wet | ground the water keeps: a stream bank, a marsh, a seep | 0.0% | 6.7% | 3.3% |
+| path | ground walked bare: the trail and its edge | 12.2% | 12.0% | 12.1% |
 
 A cube's rock formation turns its soil: limestone (thin soil over limestone gives way to bare pavement); sandstone (sandstone weathers to sand on its flats); flagstone (slabs of the bed break through the turf).
 
@@ -44,26 +44,26 @@ Ranked by the ground a kind would cover: over the grounds it belongs on, each on
 
 | wanted | what it is | on | climates | fills | score |
 | --- | --- | --- | --- | --- | --- |
-| fallen-log | a trunk down in the grass, mossed and split | soil | temperate, boreal, tropical | · | 40.9 |
-| leaf-litter | fallen leaves and twigs drifted under the trees | soil | temperate, boreal, tropical | · | 40.9 |
-| steppe-grass | short dry bunchgrass over bare earth | soil | arid | · | 13.6 |
+| fallen-log | a trunk down in the grass, mossed and split | soil | temperate, boreal, tropical | · | 39.7 |
+| leaf-litter | fallen leaves and twigs drifted under the trees | soil | temperate, boreal, tropical | · | 39.7 |
+| steppe-grass | short dry bunchgrass over bare earth | soil | arid | · | 13.2 |
 | scree-runner | creeping stems running over the stones and rooting where they touch | scree | temperate, alpine | scree.accent | 6 |
+| path-weeds | plantain and dandelion where the feet miss | path | temperate | path.accent | 4.8 |
 | rock-moss | moss cushions where the rock stays damp | bedrock | temperate, boreal, tropical | · | 4.6 |
-| path-weeds | plantain and dandelion where the feet miss | path | temperate | path.accent | 4 |
 | alpine-flower | gentian, edelweiss and alpine poppy in the gaps | scree | alpine | scree.accent | 3 |
 | krummholz | wind-cropped dwarf pines hugging the ground | scree | alpine, boreal | · | 3 |
 | rock-flower | thrift, rock rose and harebell from the crevices | bedrock | temperate, alpine | · | 3 |
-| marsh-marigold | yellow cups of marsh marigold at the water's edge | wet | temperate, boreal | wet.accent | 2.8 |
-| water-lily | lilies flowering on still water | wet | temperate, tropical | wet.accent | 2.8 |
-| rush | stiff dark tufts of rush | wet | temperate, alpine, boreal | · | 2.1 |
-| alder | alders along the stream | wet | temperate, boreal | · | 1.4 |
-| cattail | bulrushes, their brown heads over the water | wet | temperate, tropical | · | 1.4 |
-| iris | yellow flag iris in the shallows | wet | temperate | wet.accent | 1.4 |
-| lily-pads | round pads floating on still water | wet | temperate, tropical | · | 1.4 |
-| sphagnum | a bog's moss carpet, red and green | wet | temperate, boreal | · | 1.4 |
-| willow | a willow leaning over the bank | wet | temperate, boreal | · | 1.4 |
+| marsh-marigold | yellow cups of marsh marigold at the water's edge | wet | temperate, boreal | wet.accent | 2.7 |
+| water-lily | lilies flowering on still water | wet | temperate, tropical | wet.accent | 2.7 |
+| rush | stiff dark tufts of rush | wet | temperate, alpine, boreal | · | 2 |
+| alder | alders along the stream | wet | temperate, boreal | · | 1.3 |
 | beach-pea | a mat of sea pea and sandwort over the sand | sand | temperate, boreal | · | 1.3 |
+| cattail | bulrushes, their brown heads over the water | wet | temperate, tropical | · | 1.3 |
+| iris | yellow flag iris in the shallows | wet | temperate | wet.accent | 1.3 |
+| lily-pads | round pads floating on still water | wet | temperate, tropical | · | 1.3 |
 | sea-lyme | blue-grey lyme grass in clumps behind the beach | sand | temperate, boreal | · | 1.3 |
+| sphagnum | a bog's moss carpet, red and green | wet | temperate, boreal | · | 1.3 |
+| willow | a willow leaning over the bank | wet | temperate, boreal | · | 1.3 |
 | desert-bloom | the brief flowers after rain | sand | arid | · | 0.7 |
 | desert-scrub | saltbush and creosote, each a ring of bare sand round it | sand | arid | · | 0.7 |
 | sea-holly | blue thistle-heads of sea holly and the pink cushions of thrift | sand | temperate | · | 0.7 |

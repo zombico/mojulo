@@ -40,7 +40,8 @@ import { P, r5, hexRgb, rgbHex, crossed } from './geom.js';
 import { sunShare } from '../scene/live-light.js';
 import { makeSunShadow, makeSoftSunShadow, sunDir } from './sun.js';
 import { bakeStageLight } from './stage.js';
-import { natureSite, trailFaces, trailRims, rockItems, treeItems, grassTufts, tube } from './nature.js';
+import { natureSite, trailFaces, trailRims, trailBerms, rockItems, treeItems, grassTufts, tube } from './nature.js';
+import { TRAIL_WEARS, wearOf, wearMarks, driftAt } from './trail-wear.js';
 import { blobTris } from '../vegetation/tree-mesh.js';
 import { realisticPlan, realisticParts, treeYaw, readCrowns, crownsForm, CROWNS } from '../form/flora-read.js';
 import { lockFaces } from './palette.js';
@@ -64,7 +65,7 @@ import { withGrittyFlora, withGrittyGround, trailKey, turfKey, groundKey, paveme
 import { bakeLand, ruleLand } from '../local-meru/shading.js';
 import { breakRims, strewStones, strewEdge } from '../local-meru/broken-land.js';
 import { readTrailFace, faceRelief, reliefLand, TRAIL_FACE_SCALE, FORM_FACE } from '../local-meru/face-relief.js';
-import { readTrailDress, trailPatches, surfaceDress, edgeSpill, verged, sandBands, turfBands, screeBands, IN_DIRT } from './trail-dress.js';
+import { readTrailDress, trailPatches, surfaceDress, edgeSpill, verged, sandBands, turfBands, screeBands, colourUnder, IN_DIRT } from './trail-dress.js';
 import { detailKey, layDetail } from '../matte-paint/detail.js';
 import { screeKey } from './scree-tiles.js';
 import { substrateMap, turnField, cutFace, FORMATION_TURNS, SUBSTRATE_IDS } from './substrate.js';
@@ -659,8 +660,11 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (underground the walk's fringe is scree, not the meadow's edge)
   const fringeOf = site.cavern ? { tint: st.tint.scree, group: 'isekai:scree' } : { tint: st.tint.ground, group: 'isekai:ground' };
   // (a painted gen-6 trail's lanes cut across, so its grade has a shape: its kind's from the library, TRAIL_GRADES, by
-  // its surface or its way's rank)
-  const GRADE = !ctx.form && !st.ground && !(SH && broken) ? trailGradeOf(TD.surface, manifest.tile?.way?.rank) : null;
+  // its surface or its way's rank; and how it is worn in its world, era/trail-wear.js: its wear's grade, a lane trodden
+  // through snow the snow's)
+  const graded = !ctx.form && !st.ground && !(SH && broken);
+  const WEAR = graded ? wearOf({ wear: TD.wear, snow: !!SF, card: st.trail?.wear, dunes: !!DS, surface: TD.surface }) : null, WR = WEAR ? TRAIL_WEARS[WEAR] : null;
+  const GRADE = !graded ? null : WR.grade !== 'earth' && WR.grade !== 'snow' ? TRAIL_GRADES[WR.grade] : trailGradeOf(TD.surface, manifest.tile?.way?.rank);
   const ribbon = trailFaces({ ...st, tiles: plainTiles }, site, GRADE ? { across: GRADE.across, ...(SH ? { fringe: GRADE.fringe } : {}) } : {}).map(({ texture, textureLit, uv, cls, ...f }) => ({ ...f, tint: cls === 'trail' ? st.tint.trail : fringeOf.tint, group: cls === 'trail' ? 'isekai:trail' : fringeOf.group, cls }));
   // (the TRAIL under snow: its fringe the snow's, its path trodden snow, packed and greyed, the soil showing through
   // as far as the snow is shallow)
@@ -969,8 +973,14 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   const woodM = MAT ? woodDrawn.map((f) => ({ ...f, tint: [1, 1, 1], mat: f.group === 'isekai:wood' ? 'grain' : 'leaf' })) : woodDrawn;
   // (the polygon land: the land baked and ruled as the island's, the rest as before)
   // (and a painted trail's grade on it: TRAIL_GRADES, gradeTrailLand)
-  const land0 = SH ? ruleLand(bakeLand([...[...bare, ...ribbon].map(({ cls: _c, _tint, ...f }) => ({ ...f, tint: _tint ?? landTint[f.group] ?? f.tint })), ...rockFaces], ambient, sun, SH), SH, landTint, { cell: site.grid.dx, seed: seed + 517, ...(SH.valley > 0 ? { valley: valleyOf({ ...site.grid, z: zG }) } : {}) }) : [];
-  const land = SH && GRADE ? gradeTrailLand(land0, bare.length, ribbon, site, GRADE, site.tile ? { fx: site.tile.origin[0], fy: site.tile.origin[1], FS: site.tile.seed | 0 } : { FS: S }) : land0;
+  // (a wear's BANKS, its `berm`: the ground its edges throw up, in its fringe's own ground; in the snow, only where it lies)
+  const bermGroup = WEAR === 'snow' ? 'isekai:snow' : fringeOf.group;
+  const berms = SH && WR?.berm ? trailBerms(site, WR.berm).filter((f) => WEAR !== 'snow' || SF(...mean(f.corners), [0, 0, 1]) > 0).map((f) => ({ ...f, group: bermGroup, tint: landTint[bermGroup] })) : [];
+  const land0 = SH ? ruleLand(bakeLand([...[...bare, ...ribbon, ...berms].map(({ cls: _c, _tint, ...f }) => ({ ...f, tint: _tint ?? landTint[f.group] ?? f.tint })), ...rockFaces], ambient, sun, SH), SH, landTint, { cell: site.grid.dx, seed: seed + 517, ...(SH.valley > 0 ? { valley: valleyOf({ ...site.grid, z: zG }) } : {}) }) : [];
+  const tileFrame = site.tile ? { fx: site.tile.origin[0], fy: site.tile.origin[1], FS: site.tile.seed | 0 } : { FS: S };
+  // (a wear's DRIFT, its `drift`: the fringe's ground blown back over the trail in streaks, its albedo for the trail's)
+  const driftTo = WR?.drift && (WEAR !== 'sand' || DS) ? (f) => { const a = f._tint ?? landTint['isekai:trail'] ?? st.tint.trail, b = landTint[WEAR === 'snow' && f._tint ? 'isekai:snow' : fringeOf.group] ?? st.tint.ground; return [0, 1, 2].map((j) => b[j] / Math.max(a[j], 1e-3)); } : null;
+  const land = SH && GRADE ? gradeTrailLand(land0, bare.length, ribbon, site, GRADE, { ...tileFrame, ...(driftTo ? { drift: WR.drift, driftTo } : {}) }) : land0;
   const plain = SH ? woodM : [...(st.ground ? [] : bare), ...ribbon, ...woodM];
   const baked = bakeStageLight(plain, glowLights, ambient, SH ? undefined : isekaiMarks(st, site, S, GRADE), sun).map(({ cls, ...f }) => f);
   // (the crowns on the material pole with a canopy: each face its skin's BAND by the light it was baked with)
@@ -993,6 +1003,16 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
       const k = ramp.reduce((b, s, j) => (Math.hypot(...s.map((v, q) => v - rgb[q])) < Math.hypot(...ramp[b].map((v, q) => v - rgb[q])) ? j : b), 0);
       cel.push({ ...f, texture: `isekai:${st.id}:${tile}-s${k}`, fill: rgbHex(ramp[k].map((v) => v / 255)), group: band === 'bleed' ? 'isekai:trail' : 'isekai:ground', doubleSided: true });
     });
+  }
+  // (a wear's MARKS, era/trail-wear.js: prints, puddles and shed leaves on the way, each the colour of the lane under it
+  // as drawn (the polygon land's graded, the painted land's baked), a print darker, a puddle's core holding the sky; on
+  // the painted land the prints are held to the soil's ramp with the trail; in the snow, only where it lies)
+  const wearF = [];
+  if (WEAR && WR && (WR.prints || WR.puddles || WR.litter)) {
+    const marks = wearMarks(site, WEAR, { seed: site.tile ? site.tile.seed | 0 : S, keep: keep ? (x, y, r) => kept(keep, x, y, r) : null }).filter((m) => WEAR !== 'snow' || SF(m.poly[0][0], m.poly[0][1], site.ground(m.poly[0][0], m.poly[0][1]), [0, 0, 1]) > 0);
+    const lanesOf = SH ? land.slice(bare.length, bare.length + ribbon.length) : baked.slice(bare.length, bare.length + ribbon.length);
+    const F = wearFaces(marks, lanesOf.map((f, i) => ({ ...f, cls: ribbon[i].cls })), site.ground, st.palette);
+    if (SH) wearF.push(...F); else cel.push(...F);
   }
   // (a cavern lays no far layers round it: its rock is all it sees)
   // (nor a glyph map's tile its map does not ring with it, `tile.backdrop: false`: the map has one horizon)
@@ -1039,7 +1059,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
     ...(dirt ? trailPatches({ site, lanes: land.slice(nb, nb + ribbon.length).map((f, i) => ({ ...f, cls: ribbon[i].cls })), kinds: TD.patches, grit: broken, seed, keep }) : [])] : [];
   // (no dirt patch, turf or spill lies over the snow)
   const patchesS = SF ? patches.filter((f) => !(SF(...mean(f.corners), [0, 0, 1]) > 0)) : patches;
-  const faces = [...landD, ...talusEdge, ...patchesS, ...lockFaces([...drawn, ...cel, ...ridges], (f) => (f.textureLit ? null : f._ramp ? st.palette[f._ramp] : st.lock[f.group] ? st.palette[st.lock[f.group]] : null)).map((f) => (f._ramp === undefined ? f : (({ _ramp: _r, ...g }) => g)(f))), ...real, ...(site.out ? streamFaces(site, st) : []), ...(site.tile && site.water ? site.water.faces : [])];
+  const faces = [...landD, ...talusEdge, ...patchesS, ...wearF, ...lockFaces([...drawn, ...cel, ...ridges], (f) => (f.textureLit ? null : f._ramp ? st.palette[f._ramp] : st.lock[f.group] ? st.palette[st.lock[f.group]] : null)).map((f) => (f._ramp === undefined ? f : (({ _ramp: _r, ...g }) => g)(f))), ...real, ...(site.out ? streamFaces(site, st) : []), ...(site.tile && site.water ? site.water.faces : [])];
   if (Gl) glowFaces(faces, Gl, trees, st);
   // the trail's boundary (out-bounds.js): a painted panel, a mirrored band
   if (site.out) faces.push(...boundFaces(site, site.bounds, faces, st, seed));
@@ -2191,6 +2211,10 @@ const gradeOf = (g) => Object.freeze({ across: ACROSS, fringe: FRINGE_CUT, bend:
  *   sand    pale and soft, wind-patched, drifting far into the grass
  *   laid    a laid way (setts, flags, a stone road, brick, paving…): polished at its middle, kerbed at its edge, no drift
  *   snow    a way trodden through snow: greyed and packed down its middle, no warmth
+ *   regolith  an airless world's dust (era/trail-wear.js): no warmth, a rover's two ruts down it (`ruts`, its lanes cut
+ *           finer across so the tracks have edges)
+ *   loam    a damp forest floor: dark, its trodden middle darker than its shoulders, wet patches, warm
+ * A grade's lanes (`across`) are its own: a ribbon is cut as the grade it wears says.
  */
 export const TRAIL_GRADES = Object.freeze({
   earth: gradeOf({ centre: 1.12, shoulder: 0.94, edge: 0.8, wander: 0.22, patch: 0.1, mottle: 0.04, warm: 0.1, dust: 0.22, contact: 0.12, feather: 0.6 }),
@@ -2199,6 +2223,8 @@ export const TRAIL_GRADES = Object.freeze({
   gravel: gradeOf({ lift: 1.06, grey: 0.35, centre: 1.06, shoulder: 0.99, edge: 0.88, bend: Object.freeze([0.3, 0.85]), lip: 0.85, wander: 0.15, patch: 0.06, mottle: 0.12, warm: 0.02, dust: 0.3, contact: 0.1, feather: 0.3 }),
   sand: gradeOf({ lift: 1.14, centre: 1.08, shoulder: 1, edge: 0.9, wander: 0.3, patch: 0.12, mottle: 0.03, warm: 0.14, dust: 0.1, contact: 0.06, feather: 0.95 }),
   laid: gradeOf({ lift: 0.92, grey: 0.2, centre: 1.05, shoulder: 1, edge: 0.86, bend: Object.freeze([0.5, 0.9]), lip: 0.9, wander: 0.1, patch: 0.05, mottle: 0.05, warm: 0.02, dust: 0.12, contact: 0.22, feather: 0.1 }),
+  regolith: gradeOf({ across: Object.freeze([0.36, 0.5, 0.64, 0.82]), centre: 1.05, shoulder: 0.99, edge: 0.9, bend: Object.freeze([0.2, 0.8]), lip: 0.85, wander: 0.12, patch: 0.05, mottle: 0.04, warm: 0, dust: 0.08, contact: 0.06, feather: 0.3, ruts: Object.freeze({ at: 0.5, width: 0.12, depth: 0.32 }) }),
+  loam: gradeOf({ lift: 0.8, centre: 0.94, shoulder: 1.02, edge: 0.9, bend: Object.freeze([0.2, 0.75]), lip: 0.8, wander: 0.3, patch: 0.2, mottle: 0.05, warm: 0.12, dust: 0, contact: 0.16, feather: 0.55 }),
   snow: gradeOf({ centre: 0.96, shoulder: 1, edge: 0.93, bend: Object.freeze([0.2, 0.7]), lip: 0.85, wander: 0.25, patch: 0.06, mottle: 0.02, warm: 0, dust: 0.06, contact: 0.08, feather: 0.5 }),
 });
 /** The earth's grade (the library's first). */
@@ -2220,8 +2246,10 @@ export function trailGradeAt(site, R, x, y, { fx = 0, fy = 0, FS = 0 } = {}) {
   const w = site.tile ? 0 : R.wander * (vnoise(y * 0.09, 2.5, FS + 91) - 0.5) * 2, t = Math.min(1.25, Math.abs(sd - w * smooth(1, 0.6, Math.abs(sd))));
   const across = R.centre - (R.centre - R.shoulder) * smooth(R.bend[0], R.bend[1], t) - (R.shoulder - R.edge) * smooth(R.lip, 1, t);
   const p = (smooth(0.25, 0.75, vnoise((x + fx) * 0.16, (y + fy) * 0.16, FS + 93)) - 0.5) * 2;
-  const v = R.lift * across * (1 + R.patch * p) * (1 + R.mottle * (hash3(Math.round((x + fx) * 4), Math.round((y + fy) * 4), FS + 97) - 0.5) * 2);
-  return { v, warm: Math.min(1, smooth(0.5, 1, t) + Math.max(0, -p) * 0.6), dust: Math.min(1, 1 - smooth(0.15, 0.7, t) + Math.max(0, p) * 0.5) };
+  // (a rover's RUTS, `ruts`: two dark tracks either side of the worn middle, as the middle wanders)
+  const rut = R.ruts ? 1 - R.ruts.depth * Math.max(0, 1 - Math.abs(t - R.ruts.at) / R.ruts.width) ** 2 : 1;
+  const v = rut * R.lift * across * (1 + R.patch * p) * (1 + R.mottle * (hash3(Math.round((x + fx) * 4), Math.round((y + fy) * 4), FS + 97) - 0.5) * 2);
+  return { v, t, warm: Math.min(1, smooth(0.5, 1, t) + Math.max(0, -p) * 0.6), dust: Math.min(1, 1 - smooth(0.15, 0.7, t) + Math.max(0, p) * 0.5) };
 }
 // (the fringe's width where a corner stands: a way of rank's own, read where it is)
 const fringeWidthAt = (site, x, y) => (site.tile?.fringeAt ? site.tile.fringeAt(x, y) : site.fringeAt(y));
@@ -2229,7 +2257,7 @@ const fringeWidthAt = (site, x, y) => (site.tile?.fringeAt ? site.tile.fringeAt(
 /** The polygon land's trail graded (it is not held to a ramp, so the grade turns its hue too): each trail corner's value,
  *  warmed toward its edges and its damp patches and greyed toward its worn middle and its dusty ones, in linear light;
  *  each fringe corner shaded where it meets the trail. `land` is the bare ground, then the ribbon's lanes, then the rock. */
-function gradeTrailLand(land, nb, ribbon, site, R0, { fx = 0, fy = 0, FS = 0 } = {}) {
+function gradeTrailLand(land, nb, ribbon, site, R0, { fx = 0, fy = 0, FS = 0, drift = null, driftTo = null } = {}) {
   const lin = (u) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4), srgb = (u) => (u <= 0.0031308 ? u * 12.92 : 1.055 * u ** (1 / 2.4) - 0.055);
   const key = (c) => `${c[0]},${c[1]},${c[2]}`, edge = new Map();
   const laneOf = (f, i) => { const r = i >= nb && i < nb + ribbon.length ? ribbon[i - nb] : null; return r && f.cornerFills && ((r.cls === 'trail' && f.group === 'isekai:trail') || (r.cls === 'fringe' && f.group === 'isekai:ground')) ? r.cls : null; };
@@ -2241,7 +2269,9 @@ function gradeTrailLand(land, nb, ribbon, site, R0, { fx = 0, fy = 0, FS = 0 } =
     const R = ribbon[i - nb]._tint ? TRAIL_GRADES.snow : R0;
     return withFills(f, f.cornerFills.map((hex, k) => {
       const c = f.corners[k], L = hexRgb(hex).map(lin), g = trailGradeAt(site, R, c[0], c[1], { fx, fy, FS }), Y = 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2], d = Math.min(1, R.grey + R.dust * g.dust);
-      const warm = [1 + R.warm * g.warm, 1, 1 - 1.5 * R.warm * g.warm], q = L.map((u, j) => Math.min(1, (u * (1 - d) + Y * d) * g.v * warm[j]));
+      const warm = [1 + R.warm * g.warm, 1, 1 - 1.5 * R.warm * g.warm], q0 = L.map((u, j) => Math.min(1, (u * (1 - d) + Y * d) * g.v * warm[j]));
+      // (a wear's drift: the fringe's ground laid back over it in streaks, lit as the trail is there)
+      const dw = drift ? driftAt(drift, c[0] + fx, c[1] + fy, g.t, FS) : 0, to = dw ? driftTo(ribbon[i - nb]) : null, q = dw ? q0.map((u, j) => Math.min(1, u * (1 - dw) + L[j] * to[j] * dw)) : q0;
       edge.set(key(c), q);
       return rgbHex(q.map(srgb));
     }));
@@ -2262,6 +2292,33 @@ function gradeTrailLand(land, nb, ribbon, site, R0, { fx = 0, fy = 0, FS = 0 } =
       return rgbHex(grass.map((v, j) => srgb(Math.min(1, v * (1 - w) + (dirt ? dirt[j] : 0) * w))));
     }));
   });
+}
+
+/** A wear's marks (era/trail-wear.js wearMarks) as faces, each the colour of the lane under it (`lanes`, as drawn): a
+ *  print darker (snow's toward its blue shade), a puddle's rim the wet mud and its core the sky held in it (as light as
+ *  the mud round it is lit), a leaf the foliage's (or, dried, the soil's) at the light it lies in. */
+function wearFaces(marks, lanes, ground, palette) {
+  const lin = (u) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4), srgb = (u) => (u <= 0.0031308 ? u * 12.92 : 1.055 * u ** (1 / 2.4) - 0.055);
+  const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], stop = (ramp, t) => (ramp ? ramp[Math.max(0, Math.min(ramp.length - 1, Math.round(t * (ramp.length - 1))))].map((v) => lin(v / 255)) : null);
+  const under = colourUnder(lanes), sky = stop(palette.sky, 0.6) ?? [0.5, 0.6, 0.8], LIFT = { print: 0.085, rim: 0.08, core: 0.09, leaf: 0.092 };
+  const out = [];
+  for (const m of marks) {
+    const cx = m.poly.reduce((a, p) => a + p[0], 0) / m.poly.length, cy = m.poly.reduce((a, p) => a + p[1], 0) / m.poly.length, h = under(cx, cy);
+    if (!h) continue;
+    const U = hexRgb(h).map(lin), lit = Math.max(0.25, Math.min(1.3, lum(U) / 0.3));
+    let col;
+    if (m.kind === 'print') col = U.map((v, j) => v * (1 - m.tone) * (m.tint ? m.tint[j] : 1));
+    else if (m.kind === 'puddle') col = m.ring === 'rim' ? U.map((v) => v * (1 - m.tone)) : U.map((v, j) => v * 0.18 + sky[j] * 0.5 * lit);
+    else { const leaf = m.tone > 0.62 ? stop(palette.soil, 0.35 + 0.4 * m.tone) : stop(palette.foliage, 0.15 + m.tone * 0.6); col = (leaf ?? U).map((v) => v * Math.min(1, lit)); }
+    const z = LIFT[m.kind === 'puddle' ? m.ring : m.kind];
+    let cs = m.poly.map(([x, y]) => P([x, y, ground(x, y) + z]));
+    let nx = 0, ny = 0, nz = 0;
+    for (let i = 0; i < cs.length; i++) { const a = cs[i], b = cs[(i + 1) % cs.length]; nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]); }
+    if (nz < 0) { cs = cs.reverse(); nx = -nx; ny = -ny; nz = -nz; }
+    const l = Math.hypot(nx, ny, nz) || 1;
+    out.push({ corners: cs, normal: [nx / l, ny / l, nz / l].map(r5), group: m.kind === 'print' ? 'isekai:trail' : m.kind === 'puddle' ? 'isekai:puddle' : 'isekai:litter', fill: rgbHex(col.map((v) => srgb(Math.max(0, Math.min(1, v))))), wear: m.kind });
+  }
+  return out;
 }
 
 /** Nature by cause, kept broad (the lock quantizes it): grass in patches, the trail packed bright at its centre (or, graded

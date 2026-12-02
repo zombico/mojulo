@@ -199,3 +199,28 @@
   bend walked on its arc) all lay the same ways (`wayShape`). A junction's fillets are no tile's middle.
 - Every glyph map's page changes.
 
+**A way worn as its world wears it.**
+
+- Trail wears (`era/trail-wear.js` `TRAIL_WEARS`): beyond the meadow's beaten earth, how a way is worn in its world: the
+  marks walkers and wheels leave on it, the ground its edges throw up, what the wind lays over it. Each has its grade
+  from the library, and these layers:
+  - **snow**: three walkers' boot prints pressed into it, in its blue shade; banks ploughed up along both edges;
+    snow blown back across it in streaks. Only where the snow lies.
+  - **regolith** (an airless world: the Moon, Mercury, the airless plain): a rover's two ruts either side of the worn
+    middle (the grade's `ruts`, its lanes cut finer so the tracks have edges); an astronaut's boot prints; a low lip of
+    thrown dust along its edges; no warmth.
+  - **dust** (an airless world with dunes: Mars): regolith's ruts, prints and lip, with sand drifting over it.
+  - **sand** (a sand surface): soft footprints, and drifts where dunes lie.
+  - **loam** (a damp forest floor: bamboo, the jungle): dark mud, its trodden middle darker than its shoulders;
+    puddles holding the sky inside a wet rim; prints in the mud; leaves shed along its verge, green and dried.
+  - **earth**: the meadow's, as it was.
+- A trail takes its world's wear: snow's where snow lies on it, else its kit card's `trail.wear` (the airless plain's
+  regolith, dust where dunes lie; bamboo's loam), else sand's for a sand surface, else the earth's. A recipe may name
+  one: `trail.wear` (`era/trail-dress.js` readTrailDress, a trail setting in `out-trail.js`).
+- Each mark takes the colour of the lane under it as drawn (the polygon land's graded, the painted land's baked); on the
+  painted land a print is held to the soil's ramp with the trail. The banks are the land's own faces, lit and ruled with
+  it, in the fringe's ground (the snow's in the snow). Banks and drifts are the polygon land's; the painted land wears its
+  grade and its marks.
+- Every page on an airless world, the bamboo kit, the jungle cube, or with snow on its trail changes; the meadow's and
+  every other green world's draw as they did.
+
