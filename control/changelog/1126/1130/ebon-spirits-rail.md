@@ -363,8 +363,9 @@
 - A blow is seen, given and taken. The Warrior flinches when he is struck, on his own stagger (the world's `moves`: its
   people take blows on their own rigs), the stick not his for a third of a second, then stands invincible a second, his
   body shimmering, so the next blow of a flurry does not land too: a feel card's `hurt.flinch` (the clip, a hero with no
-  takes), `hurt.stun` and `hurt.mercy` (feel/lower.js; the platform rule's `flinchClip` and `mercy`, rules-platform.js).
-  A cut that lands on a Praetor lights it a moment (its body's `hitTint`, the page's, emitted only where a body says
-  it). And a Praetor's blows are read off its body, not the floor: no mark under them (the boss rule's `marks: 'none'`,
+  takes), `hurt.stun` and `hurt.mercy` (feel/lower.js; the platform rule's `flinchClip` and `mercy`, rules-platform.js);
+  a blow taken mid-cut breaks the cut off, as a roll does, and none is begun while he flinches (combat-melee.js).
+  A cut that lands on a Praetor lights it ember-hot for a fifth of a second (its body's `hitTint`, the page's, emitted
+  only where a body says it). And a Praetor's blows are read off its body, not the floor: no mark under them (the boss rule's `marks: 'none'`,
   boss-view.js), its wind-up told by its body and its strike's follow-through held, struck, until its opening is half
   spent, then given back to its stance (`recover`), so a blow that lands is seen to come and to be spent.

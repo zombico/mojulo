@@ -62,8 +62,9 @@ function doorway(a, b) {
 
 /** the id of the wave gauntlet a building's tasks are fought as (its bus vars named by it: wave-gauntlet.js) */
 export const TASKS_GAUNTLET = 'tasks';
-/** the light a Praetor flashes when a blow lands on it (its body's `hitTint`: a hot white over its own) */
-const PRAETOR_HIT_TINT = '#d8d0c0';
+/** the light a Praetor flashes when a blow lands on it (its body's `hitTint`: a hot ember over its own, read in any arena's
+ *  light, the barrow's cold white among them) */
+const PRAETOR_HIT_TINT = '#ff7a2a';
 /** how far outside a pit's ring the hero comes onto its sand, metres */
 const PIT_STEP = 0.6;
 

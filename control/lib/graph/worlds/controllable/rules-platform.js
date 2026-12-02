@@ -480,6 +480,8 @@ export function buildRulesPlatform(E) {
     const kneeling = r.kneel === true && !!input.kneel && e.grounded && !boosting && !charging && !dodging && !tackling;
 
     ctx.boosting = boosting; ctx.kneeling = kneeling;
+    // (a FLINCH on the body's own reaction, `flinchClip`: a blow taken breaks off the body's own blow, as a roll does)
+    if (r.flinchClip && e.flinchT > 0) ctx.flinching = true;
     runPhase('act', e, input, dt, world, ctx);        // melee strike + throw (combat-melee)
     boosting = ctx.boosting;                          // a melee boost-cancel may have CUT the thrust
     const swinging = ctx.swinging;

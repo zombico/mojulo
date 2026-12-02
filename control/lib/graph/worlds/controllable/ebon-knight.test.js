@@ -144,6 +144,12 @@ describe('the knight takes a blow', () => {
     expect(A.p.locomotion).not.toBe('stagger'); expect(A.p.invincible).toBe(true);
     A.step({}, Math.ceil(R.mercy / DT));
     expect(A.p.invincible).toBe(false);
+    // (a blow taken mid-cut breaks the cut off, as a roll does; none begun while he flinches)
+    const C = world(); C.step({ fire: 1 }); C.step({}, 3);
+    expect(C.p.swingT).not.toBeNull();
+    C.p.hits = (C.p.hits || 0) + 1; C.step({});
+    expect([C.p.swingT ?? null, C.p.locomotion]).toEqual([null, 'stagger']);
+    C.step({ fire: 1 }, 2); expect(C.p.swingT ?? null).toBeNull();
     const { flinch: _f, flinchClip: _c, mercy: _m, ...plain } = R;
     const B = world(); B.p.rule = { ...B.p.rule, ...plain, flinch: undefined, flinchClip: undefined, mercy: undefined };
     B.p.hits = (B.p.hits || 0) + 1; B.step({});

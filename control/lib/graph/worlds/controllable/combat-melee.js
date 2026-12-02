@@ -320,7 +320,7 @@ export function buildCombatMelee(E) {
     const St = G.stamina, shared = !!(St && St.shared);
     if (St && !shared) { if (e.guardSt == null) e.guardSt = St.max; if (!e.guarding) e.guardSt = Math.min(St.max, e.guardSt + St.regen * dt); }
     const dry = St && (shared ? !((e.boost ?? 0) > 1e-6) : e.guardSt <= 0);
-    const can = e.swingT == null && !ctx.dodging && e.staggerT == null && e.grounded !== false && !(e.weapon && e.weapon.charging) && !(dry && !e.guarding);
+    const can = e.swingT == null && !ctx.dodging && !ctx.flinching && e.staggerT == null && e.grounded !== false && !(e.weapon && e.weapon.charging) && !(dry && !e.guarding);
     const want = !!input.guard;
     if (want && !e.guarding && can) { e.guarding = true; e.guardAt = now; }
     // (`blockT` is unset until the guard first blocks: a guard never struck still comes down when let go)
@@ -476,7 +476,8 @@ export function buildCombatMelee(E) {
     // a dodge cancels the live move
     // (a move ended: its own COOLDOWN before it opens a string again, a heavy's; a finisher's REST before any string opens)
     const ended = () => { const m = M.moves[S.move]; if (m && m.cooldown > 0) (S.cool ??= {})[S.move] = now + m.cooldown; if (m && m.role === 'finisher' && M.rest > 0) S.restT = now + M.rest; };
-    if (ctx.dodging && e.swingT != null) { ended(); e.swingT = null; e.mvTravel = null; S.move = null; S.endT = now; }
+    // (and a blow taken, a flinch on the body's own reaction: ctx.flinching, rules-platform.js `flinchClip`)
+    if ((ctx.dodging || ctx.flinching) && e.swingT != null) { ended(); e.swingT = null; e.mvTravel = null; S.move = null; S.endT = now; }
     // the live move: its time, its end
     if (e.swingT != null && S.move) {
       const live = M.moves[S.move];
@@ -502,7 +503,7 @@ export function buildCombatMelee(E) {
     // while the move plays (rules-platform.js reads `mvHang`)
     e.mvHang = e.swingT != null && S.move && M.moves[S.move].air && M.air ? M.air.hang : null;
     // the buffered beat, taken where the tree and the timing allow
-    if (S.buf && !ctx.charging && !ctx.kneeling && !ctx.dodging && (e.grounded || ctx.space || (airborne && M.airTree))) {
+    if (S.buf && !ctx.charging && !ctx.kneeling && !ctx.dodging && !ctx.flinching && (e.grounded || ctx.space || (airborne && M.airTree))) {
       const b = S.buf.beat, N = S.node;
       let next = null, how = null, wait = false;
       if (e.swingT != null) {

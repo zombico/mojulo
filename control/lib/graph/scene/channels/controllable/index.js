@@ -3153,9 +3153,9 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
     rig.__shimmered = false;
   }${figHitTint ? `
   // (a body that FLASHES when struck, its body's \`hitTint\`: a blow landed on it lights it that colour, fading over a
-  // seventh of a second, so a cut that lands is seen to land; its own light given back after)
+  // fifth of a second, so a cut that lands is seen to land; its own light given back after)
   if (e.body && e.body.hitTint) {
-    const k = e.hitFlash >= 0 ? 1 - (__world.time - e.hitFlash) / 0.14 : 0;
+    const k = e.hitFlash >= 0 ? 1 - (__world.time - e.hitFlash) / 0.2 : 0;
     const each = (fn) => { for (const bm of rig.skin ? [rig.skin] : (rig.meshes || rig.boneMeshes)) if (bm && bm.material) for (const mt of Array.isArray(bm.material) ? bm.material : [bm.material]) if (mt.emissive) fn(mt); };
     if (k > 0) { const c = rig.__tint || (rig.__tint = new THREE.Color(e.body.hitTint)); each((mt) => { if (mt.userData.em0 == null) mt.userData.em0 = mt.emissive.getHex(); mt.emissive.copy(c).multiplyScalar(k); }); rig.__tinted = true; }
     else if (rig.__tinted) { each((mt) => { if (mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); }); rig.__tinted = false; }
