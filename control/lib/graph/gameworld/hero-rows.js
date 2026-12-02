@@ -81,7 +81,7 @@ export const GENRE_HERO = fz({
     looks: {
       body: {"cast": "female", "tune": {"waist": 1.02, "hips": 1.2, "neck": 1.06, "shoulders": 1.1, "depth": 1.15, "head": 1.16, "legs": 0.95,
         "thigh": 1.38, "calf": 1.25, "upperArm": 1.3, "forearm": 1.2, "neckGirth": 1.4}, "muscleShirt": {"card": "arms", "definition": 0.5}},
-      head: {"sculpt": {"browAngle": 3}, "expression": {"blink": 0.1, "smile": 0.3, "open": 0, "brow": 0},
+      head: {"sculpt": {"browAngle": 3, "noseLine": 1.3, "noseWeight": 1.8}, "expression": {"blink": 0.1, "smile": 0.3, "open": 0, "brow": 0},
         "face": {"jaw": 0.94, "chin": 0.9, "eyeWidth": 1.03, "eyeHeight": 1.06}},
       hair: {"hair": {"style": "bob", "volume": 1.05, "length": 1, "taper": 0.6, "clump": 1.05, "backNotch": 1,
         "locks": {"back-1": {"tx": 0.262, "tz": 0.067, "ty": 0.24, "cx": 0.203, "cz": 0.052}, "back-2": {"tx": 0.235,

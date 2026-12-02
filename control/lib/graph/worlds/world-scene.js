@@ -18,6 +18,7 @@
  * with no traversable form (the caller then points the user back at /scene or /svg).
  */
 
+import { wornSkin } from '../gameworld/hero-wardrobe.js';
 import { readScreen, screenPayload, screenFrame } from '@/lib/graph/game/screen';
 import { readRunner } from '@/lib/graph/worlds/controllable/runner';
 import { readRoll, rolledIds, pickupsOf } from '@/lib/graph/game/roll';
@@ -393,6 +394,18 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
     if (!clips[clip]) throw new Error(`figures.${name}: clips.${state} names '${clip}', which the hero does not have (it has ${Object.keys(pack.clips).join(', ')}${lib ? `; the ${lib.id} library has ${Object.keys(lib.clips).join(', ')}` : ''})`);
     clips[state] = clips[clip];
   }
+  // (a hero in a CAPE playing a library's clips: the retarget hung its strings on the bone nearest them, the neck, so it
+  // rode the head as a board the legs strode through; each such clip carries it by the trunk, swung back by the clip's
+  // family, polygonizer/cape-poses.js. Its own clips, and a hero with no cape, as they were)
+  if (lib && pack.bones.some((b) => /_capeS\d+$/.test(b.id))) {
+    const [{ posedCapePacked }, { coatFamily }] = await Promise.all([import('@/lib/graph/polygonizer/cape-poses.js'), import('@/lib/graph/polygonizer/coat-poses.js')]);
+    const posed = new Map();
+    for (const [key, clip] of Object.entries(clips)) {
+      if (pack.clips[key] === clip || !lib.clips[key]) continue;
+      if (!posed.has(clip)) posed.set(clip, posedCapePacked(clip, pack.bones, coatFamily(key)));
+    }
+    for (const [key, clip] of Object.entries(clips)) if (posed.has(clip)) clips[key] = posed.get(clip);
+  }
   // its OWN MOVES (`moves`: state → a clip of its own, egocube/moves.js `fieldStatesOf`): a state plays the hero's own
   // clip when it has it, over the library's; one it lacks keeps what the state played (absent ⇒ the same figure)
   // (a party battle's repertoire, egocube/moves.js battleMovesOf: its acts by name, `battle`, played by the page's battle
@@ -455,6 +468,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // field-exact: an `exact: true` field composes through Manifold, which loads asynchronously;
   // the lowering below is synchronous, so the kernel is readied here once (a no-op after).
   await ensureExactKernel();
+  // the hero's WARDROBE (gameworld/hero-wardrobe.js): a level whose hero has skins is made in the one worn (`skin`, the
+  // shell's ?skin=; none, the hero's own), its figures under the hero's names and the rest left out; an export keeps
+  // every skin to bake (`skin: 'all'`). A level with none, as it is
+  if (viewOpts.skin !== 'all' && Array.isArray(sketch?.manifest?.entities) && sketch.manifest.entities.some((e) => e && e.skins)) sketch = { ...sketch, manifest: wornSkin(sketch.manifest, viewOpts.skin ?? null) };
   // mapRef (map-ref.js): a controllable LEVEL manifest may inherit its terrain from a stored map
   // world instead of carrying a clone of it — the world twin of the figures-map `unitRef` (a game's
   // mode-variant levels share one map row; see mobile-suit/arena-modes.js). Resolved FIRST so every
@@ -1666,6 +1683,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       const talksOf = Array.isArray(sketch.manifest.play?.scenes) && Object.values(figs).some((f) => f && talkHeadOf(f.hero))
         ? talkLines(sketch.manifest, (await import('@/lib/graph/playscape/ui/scenes.js')).sceneProgram((await import('@/lib/graph/playscape/ui/direction.js')).lowerablePlay(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }))).byFigure
         : null;
+      // (a body that WEARS figures to come, a wear reaction's: gameworld/hero-wardrobe.js wearOpening, the cast's `wear`, a
+      // cloak cast off mid-level: counted again as it will be dressed, its figures through that reaction's own map, so a
+      // figure it is dressed in later bakes what the one it replaces bakes, its swings and its moves. None ⇒ as it was)
+      const wornAs = (payload.entities || []).some((e) => e && Array.isArray(e.wears)) ? (await import('@/lib/graph/gameworld/hero-wardrobe.js')).dressedLater(payload.entities, sketch.manifest.events?.reactions) : [];
+      const dressed = wornAs.length ? [...(payload.entities || []), ...wornAs] : null;
       for (const [name, rawSpec] of Object.entries(figs)) {
         if (!rawSpec || typeof rawSpec !== 'object') continue;
         // meshRef entries were consumed by the bind-back block above (static
@@ -1695,10 +1717,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // class's seconds and damage (any the rule names stand). Nothing held ⇒ the body as it was.
           // (an action hero sheathed out of combat plays `<hero>-sheathed` and draws this hero in a fight: held-strike.js)
           const wields = (e) => wieldsFigure(e, name);
-          const wielder = (payload.entities || []).find(wields);
+          const wielder = (dressed || payload.entities || []).find(wields);
           // (a moveset's hero, whichever figure it plays now: its moves bake on every figure its weapons show, the
           // sheathed hero's fist as the drawn hero's blade, whatever the blade's bake has armed on it since)
-          const mover = (payload.entities || []).find((e) => e && e.rule && e.rule.moveset && e.body && (e.body.figure === name || (e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name))));
+          const mover = (dressed || payload.entities || []).find((e) => e && e.rule && e.rule.moveset && e.body && (e.body.figure === name || (e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name))));
           // (a FOE whose blow is an attack card's held swing, foes/attacks.js: the slot's `swing` baked on this figure with
           // what its right hand holds, at the slot's window, every swing direction that one; absent, as it was)
           const cardSlot = wielder || mover ? null : (payload.entities || []).map((e) => e && e.rule && e.rule.type === 'ai' && e.body && e.body.figure === name && Array.isArray(e.rule.loadout) ? e.rule.loadout.find((l) => l && l.swing && Array.isArray(l.strikeContact)) : null).find(Boolean) ?? null;
@@ -1720,7 +1742,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // at its hour, so the page lights the whole cast by the land's one sun; its clips and its playback are as they
           // were. A figure no entity wears, and every page without a form land, as it was: nothing added
           // (the one a player pilots among them plays the engagement run's body: heroFigure's `pilot`)
-          const piloted = (payload.entities || []).some((e) => e && e.pilotable && e.body && (e.body.figure === name || (e.rule && e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name))));
+          const piloted = (dressed || payload.entities || []).some((e) => e && e.pilotable && e.body && (e.body.figure === name || (e.rule && e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name))));
           // (a model made elsewhere only where its figure asks, `castLit`, a routed rail's foe, gameworld/foe-families.js)
           const castFig = !!formCast && (typeof rawSpec.modelRef !== 'string' || rawSpec.castLit === true) && (payload.entities || []).some((e) => e && e.body && (e.body.figure === name || (Array.isArray(e.body.modes) && e.body.modes.some((m) => m && m.figure === name)) || (e.rule && e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name)) || (e.rule && e.rule.boss && Array.isArray(e.rule.boss.figures) && e.rule.boss.figures.includes(name))));
           // (a party battle's fighter holding a weapon, its moves naming the held swings, egocube/moves.js ARMED_ATTACKS: the

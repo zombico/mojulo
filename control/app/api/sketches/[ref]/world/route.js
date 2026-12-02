@@ -53,7 +53,7 @@ const WORLD_CACHE_BUDGET = (Number(process.env.MOJULO_WORLD_CACHE_MB) > 0
 // release and browsers should drop the pages they hold; a release bump does it on its own.
 const WORLD_CACHE_VERSION = 'v1';
 // `stream` (world streaming, fractal-city): a streamed page and the whole page are different bakes.
-const WORLD_FLAGS = ['view', 'render', 'wire', 'walk', 'spin', 'decollide', 'download', 'hud', 'livery', 'xr', 'stream', 'era', 'sync'];
+const WORLD_FLAGS = ['view', 'render', 'wire', 'walk', 'spin', 'decollide', 'download', 'hud', 'livery', 'xr', 'stream', 'era', 'sync', 'skin'];
 
 function worldCacheKey(ref, manifest, search) {
   const deps = worldDeps(manifest);
@@ -319,6 +319,9 @@ export async function GET(request, { params }) {
     const render = request.nextUrl.searchParams.get('render') || undefined;
     // ?livery=<shelf name> repaints a z-series assembler unit onto another livery (hangar swatches).
     const livery = request.nextUrl.searchParams.get('livery') || undefined;
+    // ?skin=<id> makes a level whose hero has a wardrobe in that outfit (gameworld/hero-wardrobe.js wornSkin: the game's
+    // shell asks for each level in the one worn); absent, the hero's own
+    const skin = request.nextUrl.searchParams.get('skin') || undefined, worn = skin && skin !== 'all' ? skin : undefined;
     // ?era=gen-7 reads the world in another era than its cube's (era/eras.js: an era is a render, the recipe untouched)
     const era = request.nextUrl.searchParams.get('era') || undefined;
     // ?stream=1 on a fractal city that can stream: the horizon page (city-tiles.js) — nothing at
@@ -336,7 +339,7 @@ export async function GET(request, { params }) {
     } else {
       // (a headset asked for, the manifest's own `xr` or `?xr=`: the heroes' hands come with their figures, hero-xr-hands.js)
       const xrAsked = !!xrFromParam(request.nextUrl.searchParams.get('xr'), sketch.manifest.xr || null);
-      ({ payload, kind } = await resolveWorldScene(sketch, { view, render, livery, live: true, ...(era ? { era } : {}), ...(xrAsked ? { xr: true } : {}) }));
+      ({ payload, kind } = await resolveWorldScene(sketch, { view, render, livery, ...(worn ? { skin: worn } : {}), live: true, ...(era ? { era } : {}), ...(xrAsked ? { xr: true } : {}) }));
     }
 
     if (!payload) {

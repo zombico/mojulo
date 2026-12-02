@@ -182,6 +182,14 @@ describe('a chapter\'s run', () => {
     expect(seen.sort()).toEqual(levelKeys.sort());
   });
 
+  it('a level that names the next by its ref (a way out, a chain\'s gate) takes only its own: the link is not a need', () => {
+    const st = (key, order) => ({ key, ref: `g-${key}`, ready: true, order });
+    const C = [st('hero-equipped', { mint: { kind: 'layered' } }), st('level-a-0', { manifest: { hero: 'g-hero-equipped', exits: [{ to: 'g-level-b-0' }] } }),
+      st('level-b-0', { manifest: { hero: 'g-hero-equipped', exits: [{ to: 'g-level-a-0' }] } })];
+    expect(keys(chapterSteps(C, 'level:a'))).toEqual(['hero-equipped', 'level-a-0']);
+    expect(keys(chapterSteps(C, 'level:b'))).toEqual(['hero-equipped', 'level-b-0']);
+  });
+
   it('a unit is a chapter by its id or one level as level:<id>', () => {
     expect(unitOf('hero')).toMatchObject({ id: 'hero', level: null, chapter: chapterById('hero') });
     expect(unitOf('level:crypt-2')).toMatchObject({ id: 'level:crypt-2', level: 'crypt-2', chapter: chapterById('levels') });
