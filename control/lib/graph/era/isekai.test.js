@@ -73,23 +73,13 @@ describe('the isekai meadow', () => {
   });
 
   it(P[3], () => {
-    const rocks = rockItems(st, site, 1), hatted = rocks.filter((it) => it.size * st.rubble.unit >= st.boulder.minHat);
-    expect(hatted.length).toBeGreaterThan(5);
-    const hats = p.faces.filter((f) => /:hat-(lit|shade)$/.test(f.texture || '')).map(centroid), fringe = p.faces.filter((f) => f.group === 'isekai:hat').map(centroid);
-    for (const it of hatted) {
-      const b = boulderFaces(st, it, 1), near = (q) => Math.hypot(q[0] - it.x, q[1] - it.y) < b.s * 0.6;
-      expect(hats.filter(near).length).toBeGreaterThanOrEqual(b.cap.length);   // a neighbour's may fall in the radius too
-      expect(fringe.filter(near).length).toBeGreaterThanOrEqual(b.rim.length);
-    }
-    // a pebble wears no hat
-    const pebbles = rocks.filter((it) => it.role === 'pebble');
-    for (const it of pebbles.slice(0, 5)) expect(hats.some((q) => Math.hypot(q[0] - it.x, q[1] - it.y) < 0.2)).toBe(false);
-    // every cliff lip hangs a fringe down its face
-    const { lips } = isekaiGround(st, site);
-    expect(lips.length).toBeGreaterThan(50);
-    expect(p.faces.filter((f) => f.group === 'isekai:lip').length).toBe(lips.length);
-    for (const l of lips) expect(l.down[2]).toBeLessThan(0);
-    for (const f of p.faces.filter((f) => f.group === 'isekai:hat' || f.group === 'isekai:lip')) expect(p.cutouts).toContain(f.texture);
+    // no rock wears a hat and no cliff lip a fringe: every boulder's top is drawn in the rock's own tiles
+    expect(p.faces.filter((f) => /:hat-(lit|shade)$/.test(f.texture || '')).length).toBe(0);
+    expect(p.faces.filter((f) => f.group === 'isekai:hat' || f.group === 'isekai:lip').length).toBe(0);
+    const big = rockItems(st, site, 1).filter((it) => it.size * st.rubble.unit >= st.boulder.minHat);
+    expect(big.length).toBeGreaterThan(5);
+    const tops = p.faces.filter((f) => /:rock-(lit|shade)$/.test(f.texture || '') && f.normal[2] > 0.7).map(centroid);
+    for (const it of big.slice(0, 5)) expect(tops.some((q) => Math.hypot(q[0] - it.x, q[1] - it.y) < 1.5)).toBe(true);
   });
 
   it(P[4], () => {
@@ -394,26 +384,24 @@ describe('the trail blend (nature.js trailRims, the isekai rim and creep)', () =
   });
 });
 
-describe('a stage kept clean', () => {
-  it('hats: false wears no grass cap on a rock and hangs no fringe over a cliff lip; absent, the stage as it was', () => {
-    const M = { kind: 'stage', kit: 'isekai-meadow' }, plain = assembleStageScene(M), clean = assembleStageScene({ ...M, hats: false });
+describe('no hats', () => {
+  it('no rock wears a grass cap and no cliff lip a fringe; the old hats word is read and changes nothing', () => {
+    const M = { kind: 'stage', kit: 'isekai-meadow' }, plain = assembleStageScene(M);
     const n = (P, g) => P.faces.filter((f) => f.group === g).length;
-    expect(n(plain, 'isekai:hat')).toBeGreaterThan(0); expect(n(plain, 'isekai:lip')).toBeGreaterThan(0);
-    expect(n(clean, 'isekai:hat')).toBe(0); expect(n(clean, 'isekai:lip')).toBe(0);
-    // (the rocks and the cliff stand as they did, and nothing else is taken)
-    expect(n(clean, 'isekai:cliff')).toBe(n(plain, 'isekai:cliff'));
-    expect(n(clean, 'isekai:rock')).toBeGreaterThanOrEqual(n(plain, 'isekai:rock'));
-    expect(n(clean, 'isekai:grass')).toBe(n(plain, 'isekai:grass'));
-    expect(JSON.stringify(assembleStageScene({ ...M, hats: true }).faces)).toBe(JSON.stringify(plain.faces));
-    expect(() => assembleStageScene({ ...M, hats: 'no' })).toThrow(/hats/);
+    expect(n(plain, 'isekai:hat')).toBe(0); expect(n(plain, 'isekai:lip')).toBe(0);
+    expect(plain.faces.filter((f) => /:hat-(lit|shade)$/.test(f.texture || '')).length).toBe(0);
+    for (const hats of [false, true, 'lips']) expect(JSON.stringify(assembleStageScene({ ...M, hats }).faces)).toBe(JSON.stringify(plain.faces));
   });
+});
 
-  it("hats: 'lips' keeps the rocks clean and the cliff lips' fringe: no cap and no fringe on a rock, the lips as they were", () => {
-    const M = { kind: 'stage', kit: 'isekai-meadow' }, plain = assembleStageScene(M), lips = assembleStageScene({ ...M, hats: 'lips' });
-    const n = (P, g) => P.faces.filter((f) => f.group === g).length, caps = (P) => P.faces.filter((f) => /:hat-(lit|shade)$/.test(f.texture || '')).length;
-    expect(n(lips, 'isekai:hat')).toBe(0); expect(caps(lips)).toBe(0);
-    expect(caps(plain)).toBeGreaterThan(0);
-    expect(n(lips, 'isekai:lip')).toBe(n(plain, 'isekai:lip'));
-    expect(n(lips, 'isekai:cliff')).toBe(n(plain, 'isekai:cliff'));
+describe('the cliffs\' own relief', () => {
+  it('a trail\'s face cuts its cliffs at their beds and pushes them, the cliff still closed with its land; absent, the stage as it was', () => {
+    const M = { kind: 'stage', kit: 'isekai-meadow', trail: { ground: { cliff: { height: 12 } } } };
+    const plain = assembleStageScene(M), faced = assembleStageScene({ ...M, trail: { ground: { cliff: { height: 12 }, face: true } } });
+    const cliffs = (P) => P.faces.filter((f) => f.group === 'isekai:cliff');
+    expect(cliffs(faced).length).toBeGreaterThan(cliffs(plain).length * 2);
+    const was = new Set(cliffs(plain).flatMap((f) => f.corners.map((c) => c.join(','))));
+    expect(cliffs(faced).flatMap((f) => f.corners).filter((c) => !was.has(c.join(','))).length).toBeGreaterThan(100);
+    expect(JSON.stringify(assembleStageScene({ ...M, trail: { ground: { cliff: { height: 12 }, face: false } } }).faces)).toBe(JSON.stringify(plain.faces));
   });
 });

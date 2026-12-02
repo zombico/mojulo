@@ -190,6 +190,7 @@ import { oklch, lchOf, hexToRgb, rgbToHex } from '../color-theorist/oklab.js';
 import { hourLight, hourAir, readHour, referenceHour, NIGHT_REGISTERS } from './geocube-hours.js';
 import { cubeLight } from './cube-light.js';
 import { readCubeAir, solveCubeAir } from './cube-air.js';
+import { readTrailFace } from '../local-meru/face-relief.js';
 import { readCubeSky, cloudsUnder, stylisedSky } from './cube-sky.js';
 import { readFinish } from '../scene/page-light.js';
 import { wetOfWeather } from './wetness.js';
@@ -583,8 +584,10 @@ const cubeWater = (O, g = {}) => { const w = O.water !== undefined && O.water !=
 // the dunes its trails are laid in (out-dunes.js), and the trail's own over the cube's (its `false` none)
 const dunesOrNo = (v, at) => { try { readTrailGround({ dunes: v }, 'ground'); } catch (e) { no(`${at}${e.message.replace(/^stage: ground\.dunes/, '')}`); } };
 const cubeDunes = (O, g = {}) => (g.dunes !== undefined ? g.dunes : O.dunes);
+// the cliffs' own relief its trails wear (local-meru/face-relief.js), the trail's own over the cube's (its `false` none)
+const cubeFace = (O, g = {}) => (g.face !== undefined ? g.face : O.face);
 const SLUG = /^[a-z][a-z0-9-]{0,31}$/;
-const TERRAIN_KEYS = ['reads', 'base', 'tiers', 'island', 'land', 'relief', 'ground', 'crystals', 'cliff', 'water', 'colour'];
+const TERRAIN_KEYS = ['reads', 'base', 'tiers', 'island', 'land', 'relief', 'ground', 'crystals', 'cliff', 'water', 'face', 'colour'];
 const DOMAIN_KEYS = ['reads', 'terrain', 'interior', 'hour', 'structures', 'settlement'];
 const SETTLEMENT_KEYS = ['town', 'houses', 'enter', 'doors', 'anchor', 'style'];
 const STRUCTURE_ON = ['summit'];
@@ -777,7 +780,9 @@ export function readGeocube(spec) {
     }
   }
   // outside
-  only(c.outside, ['base', 'tiers', 'island', 'land', 'relief', 'ground', 'crystals', 'massif', 'works', 'rock', 'tiling', 'rubble', 'materials', 'cliff', 'water', 'dunes', 'terrain', 'terrains'], 'outside');
+  only(c.outside, ['base', 'tiers', 'island', 'land', 'relief', 'ground', 'crystals', 'massif', 'works', 'rock', 'tiling', 'rubble', 'materials', 'cliff', 'water', 'dunes', 'face', 'terrain', 'terrains'], 'outside');
+  // (the cliffs' own relief, local-meru/face-relief.js: on every trail it paints, the trail's own over it)
+  if (c.outside.face !== undefined) { try { readTrailFace(c.outside.face, 'outside.face'); } catch (e) { no(e.message.replace(/^stage: /, '')); } }
   if (c.outside.dunes !== undefined) dunesOrNo(c.outside.dunes, 'outside.dunes');
   if (c.outside.cliff !== undefined) cliffOrNo(c.outside.cliff, 'outside.cliff');
   if (c.outside.water !== undefined) waterOrNo(c.outside.water, c.outside.cliff, 'outside.water');
@@ -810,6 +815,7 @@ export function readGeocube(spec) {
       if (t.ground !== undefined && t.ground !== false) groundOrNo(t.ground, `${at}.ground`);
       if (t.cliff !== undefined) cliffOrNo(t.cliff, `${at}.cliff`);
       if (t.water !== undefined) waterOrNo(t.water, t.cliff ?? c.outside.cliff, `${at}.water`);
+      if (t.face !== undefined) { try { readTrailFace(t.face, `${at}.face`); } catch (e) { no(e.message.replace(/^stage: /, '')); } }
       if (t.base !== undefined && (!ISEKAI_STYLES[t.base] || !SWATCHES[t.base])) no(`${at}.base '${t.base}' is not an isekai card (${Object.keys(ISEKAI_STYLES).filter((k) => SWATCHES[k]).join(', ')})`);
       if (t.land !== undefined && t.land !== false) only(t.land, LAND_WORDS, `${at}.land`);
       if (t.colour !== undefined) {
@@ -977,7 +983,7 @@ function onTerrain(cube, name) {
   if (!t) no(`terrain '${name}' is not one of ${cube.id}'s (terrains: ${geocubeTerrains(cube).map((x) => x.name).join(', ')})`);
   return { ...cube, id: `${cube.id}-${name}`, reads: t.reads ?? cube.reads, colour: { ...cube.colour, ...(t.colour ?? {}) },
     outside: { ...cube.outside, base: t.base ?? cube.outside.base, land: t.land ?? cube.outside.land, ...(t.relief !== undefined ? { relief: t.relief } : {}), ...(t.ground !== undefined ? { ground: t.ground } : {}),
-      ...(t.tiers !== undefined ? { tiers: t.tiers } : {}), ...(t.island !== undefined ? { island: t.island } : {}), ...(t.crystals !== undefined ? { crystals: t.crystals } : {}), ...(t.cliff !== undefined ? { cliff: t.cliff } : {}), ...(t.water !== undefined ? { water: t.water } : {}) } };
+      ...(t.tiers !== undefined ? { tiers: t.tiers } : {}), ...(t.island !== undefined ? { island: t.island } : {}), ...(t.crystals !== undefined ? { crystals: t.crystals } : {}), ...(t.cliff !== undefined ? { cliff: t.cliff } : {}), ...(t.water !== undefined ? { water: t.water } : {}), ...(t.face !== undefined ? { face: t.face } : {}) } };
 }
 
 /** The cube's interiors by name: its own room first. → [{ name, reads, own }]. */
@@ -1541,6 +1547,9 @@ export function withGeocube(manifest) {
     const Dn = CW && CW.dir !== undefined && Dn0 !== undefined && Dn0 !== false && !(isObj(Dn0) && Dn0.wind !== undefined) ? { ...(isObj(Dn0) ? Dn0 : {}), wind: CW.dir } : Dn0;
     if (CW && CW.dir === undefined && isObj(Dn0) && Dn0.wind !== undefined) m.wind = { ...CW, dir: Dn0.wind };
     if (Dn !== undefined && Dn !== tr.ground?.dunes) m.trail = { ...(isObj(m.trail) ? m.trail : {}), ground: { ...(isObj(m.trail) ? m.trail.ground ?? {} : {}), dunes: Dn } };
+    // (and its cliffs' relief the cube's under the trail's own)
+    const Fc = cubeFace(O, tr.ground ?? {});
+    if (Fc !== undefined && Fc !== tr.ground?.face) m.trail = { ...(isObj(m.trail) ? m.trail : {}), ground: { ...(isObj(m.trail) ? m.trail.ground ?? {} : {}), face: Fc } };
     return { ...m, kit: m.kit ?? low.kit, ...(own && m.shading === undefined && low.meru?.shading ? { shading: low.meru.shading } : {}), ...(own && m.biocube === undefined && cube.biocube !== undefined ? { biocube: cube.biocube } : {}),
       // (and its snow, era/snow.js: the cube's when the recipe names none)
       ...(own && m.snow === undefined && cube.snow !== undefined ? { snow: cube.snow } : {}),
@@ -1790,7 +1799,8 @@ export function assembleGeocubeScene(manifest, ctx, assemble) {
   // (`skandart` on a cube's path: its snow's drifts, era/skandart-snow.js; the path's alone, and only where snow lies)
   if (manifest.skandart !== undefined && show !== 'path') no('skandart is the path\'s snow drifts (the wind\'s piles in its snow): show \'path\' under a cube\'s snow');
   if (manifest.trail !== undefined && !isObj(manifest.trail)) no('trail is a trail recipe: { run?, heartbeat?, bumpiness?, ground?, rocks?, … }');
-  const ground = { ...(cliff !== undefined ? { cliff } : {}), ...(T0.ground ?? {}), ...(CW.water !== undefined ? { water: CW.water } : {}), ...(DN !== undefined ? { dunes: DN } : {}) };
+  const FC = cubeFace(OT, isObj(T0.ground) ? T0.ground : {});
+  const ground = { ...(cliff !== undefined ? { cliff } : {}), ...(T0.ground ?? {}), ...(CW.water !== undefined ? { water: CW.water } : {}), ...(DN !== undefined ? { dunes: DN } : {}), ...(FC !== undefined ? { face: FC } : {}) };
   const pathTrail = { ...T0, ...(manifest.path ?? {}), ...(Object.keys(ground).length ? { ground } : {}) };
   const land = { ...(low0.meru?.shading ? { shading: low0.meru.shading } : {}), ...(bio !== undefined ? { biocube: bio } : {}), ...(AW ? { wind: AW } : {}) };
   // the PATH: the way through the cube's land, no town and nobody on it (a place to walk, not a game), under its snow
@@ -1805,9 +1815,9 @@ export function assembleGeocubeScene(manifest, ctx, assemble) {
   if (manifest.buildings !== undefined) low.buildings = manifest.buildings;
   // (`grass` and `crowns`: how the path's stage draws its grass and its broadleaves' crowns, era/isekai.js: the form
   // field and its raised ground; the hybrid crown, each leaf bundle round a blob, form/flora-read.js)
-  if ((manifest.grass !== undefined || manifest.crowns !== undefined || manifest.hats !== undefined) && !(low.kind === 'stage' && low.trail !== undefined)) no('grass, crowns and hats are a path\'s stage\'s: show \'path\' or \'town\'');
+  // (`hats` is read and has no effect: no rock wears a hat and no cliff lip a fringe, era/isekai.js)
+  if ((manifest.grass !== undefined || manifest.crowns !== undefined) && !(low.kind === 'stage' && low.trail !== undefined)) no('grass and crowns are a path\'s stage\'s: show \'path\' or \'town\'');
   if (manifest.grass !== undefined) low.grass = manifest.grass;
-  if (manifest.hats !== undefined) low.hats = manifest.hats;
   if (manifest.crowns !== undefined) low.crowns = manifest.crowns;
   // (`wet`: it has just rained, a stage's word: the hard standing films the sky)
   if (manifest.wet !== undefined) low.wet = manifest.wet;

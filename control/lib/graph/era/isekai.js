@@ -11,10 +11,8 @@
  *             its cast shadow — the cel band is the choice of tile, and the screen shows nothing but palette texels
  *   rocks     NEW chunky boulders: an irregular footprint lofted through foot, belly and shoulder rings to a flat top,
  *             their sides pixel-locked the same way
- *   hats      a boulder big enough wears one: its top cap is a grass tile and a ragged grass FRINGE drapes over its
- *             shoulder; every cliff LIP (a grass cell above a cliff cell) drapes the same fringe down the face
- *             (a stage's `hats: false` keeps the rocks and the lips clean: no cap, no fringe; `hats: 'lips'` the rocks
- *             alone, the lips' fringe kept)
+ *   (no hats: a rock is rock to its top and a cliff lip is the land's edge, never a grass cap or a draped fringe, so
+ *             they read right from every side; a stage's old `hats` word is read and has no effect)
  *   grass     tufts as crossed blade cards, pixel-locked, lit or shade by the shadow at the tuft's root
  *   trees     a crown of overlapping round masses on a short trunk, baked and locked to the foliage ramp
  *   layers    the far ridges painted from the far ramp; a thin haze; the sky dome from the sky ramp; a high cloud deck
@@ -23,12 +21,11 @@
  * `readShading`; a geocube's town and trail carry its land's): the land drawn as the island's is, by its functions. No
  * tiles on the land: cliff and boulders baked flat per facet, the ground, the scree and the trail smooth at each corner,
  * then the land's rules (local-meru/shading.js: crevice, ridge, blend, mix, valley), the rock drawn toward planes with
- * `facet` (local-meru/land-form.js, on the faces' own heights); no grass on it (no tufts, no field, no
- * fringe, no hat, no trail blend). A gritty land (`grit` from GRIT_PIXELS) breaks its boulders, its cliffs' rims and
+ * `facet` (local-meru/land-form.js, on the faces' own heights); no grass on it (no tufts, no field, no trail blend). A gritty land (`grit` from GRIT_PIXELS) breaks its boulders, its cliffs' rims and
  * strews stones (local-meru/broken-land.js), and the page draws its rock's fabric near the eye (matte-paint/fabric.js:
  * the site's own strata and joints, the land's `skin` and `rocks`). Absent, every face is as it was.
  * A stage's `biocube` (era/biocube.js) lays its flora over the card's trees and grass and grows its bushes; on a polygon
- * land it brings the grass back (tufts and the field; the lips' and hats' fringes stay the island's: none). Its `fauna`
+ * land it brings the grass back (tufts and the field). Its `fauna`
  * (era/biocube-fauna.js) lays the field's swarms and birds on the page and its herds as `faunaUnits`, which the world
  * lowers to bodies (worlds/fauna-units.js).
  * Deterministic: integer-hash dice, pooled plants from fixed seeds.
@@ -47,7 +44,7 @@ import { natureSite, trailFaces, trailRims, rockItems, treeItems, grassTufts, tu
 import { blobTris } from '../vegetation/tree-mesh.js';
 import { realisticPlan, realisticParts, treeYaw, readCrowns, crownsForm, CROWNS } from '../form/flora-read.js';
 import { lockFaces } from './palette.js';
-import { gridX, gridY } from '../polygonizer/landform.js';
+import { gridX, gridY, gridSample } from '../polygonizer/landform.js';
 import { composeCloudDeck } from '../effects/effects-clouds.js';
 import { cloudBand } from '../matte-paint/sky.js';
 import { resolveTerrainWind, windPageChannel, TERRAIN_WIND_DEFAULTS } from '../vegetation/wind.js';
@@ -66,6 +63,7 @@ import { placeFauna, placeHerds } from './biocube-fauna.js';
 import { withGrittyFlora, withGrittyGround, trailKey, turfKey, groundKey, pavementJoints, GROUND_CUTS, TALUS_CUTS } from './gritty-flora.js';
 import { bakeLand, ruleLand } from '../local-meru/shading.js';
 import { breakRims, strewStones, strewEdge } from '../local-meru/broken-land.js';
+import { readTrailFace, faceRelief, reliefLand, TRAIL_FACE_SCALE, FORM_FACE } from '../local-meru/face-relief.js';
 import { readTrailDress, trailPatches, surfaceDress, edgeSpill, verged, sandBands, turfBands, screeBands, IN_DIRT } from './trail-dress.js';
 import { detailKey, layDetail } from '../matte-paint/detail.js';
 import { screeKey } from './scree-tiles.js';
@@ -413,13 +411,6 @@ function realGround(st, site, cells, shadow, sun, ambient, marks, S, share = fal
   return [...out, ...patches];
 }
 
-/** A FRINGE draped from edge a–b toward a2–b2 (each `len` down that way at most), stood `out` off the surface. */
-function drape(out, a, b, a2, b2, len, off, n, key, scale, group) {
-  const da = sub(a2, a), db = sub(b2, b), la = Math.hypot(...da), lb = Math.hypot(...db);
-  const A2 = addv(a, mul(da, Math.min(1, len / (la || 1)))), B2 = addv(b, mul(db, Math.min(1, len / (lb || 1))));
-  const o = mul(n, off), w = Math.hypot(...sub(b, a)) / scale;
-  out.push({ corners: [addv(A2, o), addv(B2, o), addv(b, o), addv(a, o)].map(P), normal: n.map(r5), outNormal: n.map(r5), uv: [[0, 0], [r5(w), 0], [r5(w), 1], [0, 1]], key, group, doubleSided: true });
-}
 
 /** manifest → World payload, for a stage whose kit is an isekai kit. */
 /**
@@ -590,6 +581,19 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // rest is placed on keeps its own)
   const zG = SH && SH.facet > 0 ? facetedZ(st, site.grid, SH.facet) : site.grid.z;
   const ground = isekaiGround(st, site, zG);
+  // (THE CLIFFS' OWN RELIEF, a trail's `ground.face`, local-meru/face-relief.js: the massif's walls at a trail's scale,
+  // its cliffs cut at their thin beds' partings and every corner of the land pushed as its place says (none on the
+  // flat, so the land stays closed); drawn in either era, the form render reading these faces. Absent, as it was)
+  // (the form render lights a fold the paint hides: read as form, the face takes no undercut and half its bulge, FORM_FACE,
+  // or a thin ledge's top reads as grass and an undercut's underside as sky)
+  const FW0 = manifest.trail ? readTrailFace(manifest.trail.ground?.face, 'trail.ground.face') : null;
+  const FW = FW0 && ctx.form ? { ...FW0, bulge: FW0.bulge * FORM_FACE.bulge, undercut: FW0.undercut * FORM_FACE.undercut } : FW0;
+  if (FW) {
+    let lo = Infinity; for (const z of zG) if (z < lo) lo = z;
+    const R = faceRelief(FW, { seed: S + 1717, floor: lo, rock: (x, y) => gridSample(site.grid, x, y, zG), scale: TRAIL_FACE_SCALE });
+    // (every face cut at the same partings, so a shared edge has the same corners on both sides: none cracks open)
+    ground.faces = reliefLand(ground.faces, R, { isWall: () => true, normals: ['normal', 'celN'] });
+  }
   // (the CAVES' lids, era/cave.js: the ceiling under the land and the land over it, drawn as the land is: the ceiling the
   // cliff's rock, the land over it rock where steep and ground where not; no cave, nothing changes)
   // (and the cave's floor its own ground, not the meadow's: the land's soil, its rock at the walls' feet)
@@ -824,41 +828,20 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   const landTint = SH ? { 'isekai:cliff': mid(st.palette.rock), 'isekai:rock': mid(st.palette.rock), 'isekai:ground': mid(st.palette.grass), 'isekai:scree': mid(st.palette.grass), 'isekai:trail': mid(st.palette.soil), ...(WS || DS || WF?.fans.length ? { 'isekai:sand': mid(st.palette.sand ?? st.palette.soil) } : {}), ...(GF ? FORMATION_TINTS(st, mid) : {}), ...(SN ? { 'isekai:snow': snowAlbedo(st.palette.snow) } : {}), ...(DF ? { 'isekai:deadwood': mid(st.palette.soil).map((v) => v * 0.62) } : {}) } : null;
   // (a cavern's formation the key's: paler than its wall, era/cavern-key.js)
   const asRock = (f) => { const { cel: _c, celN: _n, size: _s, uv: _u, key: _k, formation: fm, ...rest } = f; return { ...rest, tint: fm && site.cavern?.key ? site.cavern.key.formation : landTint[f.group] }; };
-  // (on a polygon land the grass is a biocube's: the island grows none of its own; with it, a boulder big enough wears
-  // its hat again, its top the ground's)
-  // (read in the form render, gen-7: no fringe draped over a cliff's lip or a boulder's rim, and no grass cap on a boulder:
-  // they are painted cards and painted tops, tricks the material render does not keep; the rock stays rock, its moss the
-  // form's own, optional; ctx.form, worlds/world-scene.js)
-  // (a stage's `hats: false`: the rocks and the cliff lips kept clean, no grass cap and no fringe; `hats: 'lips'`: the
-  // rocks kept clean, the cliff lips' fringe kept: a new scene's, gameworld/levels.js)
-  if (manifest.hats !== undefined && typeof manifest.hats !== 'boolean' && manifest.hats !== 'lips') throw new Error("stage: hats is true, false or 'lips' (false: no grass cap on a rock, no fringe over a cliff lip; 'lips': the cliff lips' fringe alone)");
-  const drapes = !ctx.form && manifest.hats !== false, rockHats = drapes && manifest.hats !== 'lips';
-  const grows = !!st.grass && (!SH || !!B) && !site.cavern, hatOf = (b) => !b.cave && rockHats && grows && b.s >= st.boulder.minHat;
+  // NO HATS: a rock is rock to its top and a cliff lip is the land's edge. No grass cap on a boulder and no fringe draped
+  // over its rim or a cliff's lip, on any land in any era, so a rock reads right from every side (a painted cap and a
+  // draped card read as a lid from the side and the lip's card as a strip from above). A stage's old `hats` word is read
+  // and has no effect: a recipe that wrote it still draws
+  const grows = !!st.grass && (!SH || !!B) && !site.cavern;
   const capSnow = (f) => SF && f.normal[2] > SN.hold && SF(...mean(f.corners), f.normal) > 0;
-  const asCap = (b) => (f) => (capSnow(f) ? { ...asRock(f), group: 'isekai:snow', tint: landTint['isekai:snow'] } : SH && hatOf(b) ? { ...asRock(f), group: 'isekai:ground', tint: landTint['isekai:ground'] } : asRock(f));
-  const rockFaces = SH ? [...ground.faces.filter((f) => f.cel === 'cliff').map(asRock), ...boulders.flatMap((b) => [...b.sides.map(asRock), ...b.cap.map(asCap(b))])] : [];
+  const asCap = (f) => (capSnow(f) ? { ...asRock(f), group: 'isekai:snow', tint: landTint['isekai:snow'] } : asRock(f));
+  const rockFaces = SH ? [...ground.faces.filter((f) => f.cel === 'cliff').map(asRock), ...boulders.flatMap((b) => [...b.sides.map(asRock), ...b.cap.map(asCap)])] : [];
   if (!SH) for (const f of ground.faces) if (f.cel === 'cliff') draw(f, 'cliff', lit(mean(f.corners), f.celN), cliffN);
-  const H = st.hat, fringes = [];
-  for (const b of boulders) {
-    const hatted = SH ? hatOf(b) : !b.cave && rockHats && b.s >= st.boulder.minHat;
-    if (!SH) {
-      const bn = MAT ? formNormals([...b.sides, ...b.cap]) : null;
-      for (const f of b.sides) draw(f, 'rock', lit(mean(f.corners), f.normal), bn);
-      for (const f of b.cap) draw(f, hatted ? 'hat' : 'rock', lit(mean(f.corners), f.normal), bn);
-    }
-    if (hatted) for (const e of b.rim) {
-      const n = facet([e.a, e.b, e.b2, e.a2], sub(mean([e.a, e.b]), [b.it.x, b.it.y, b.it.z0]));
-      drape(fringes, e.a, e.b, e.a2, e.b2, H.fringe * b.s, H.out, n, null, H.scale, 'isekai:hat');
-      fringes[fringes.length - 1].lit = lit(mean([e.a, e.b]), [0, 0, 1]) && dot(n, dir) > -0.35;
-    }
+  if (!SH) for (const b of boulders) {
+    const bn = MAT ? formNormals([...b.sides, ...b.cap]) : null;
+    for (const f of b.sides) draw(f, 'rock', lit(mean(f.corners), f.normal), bn);
+    for (const f of b.cap) draw(f, 'rock', lit(mean(f.corners), f.normal), bn);
   }
-  const Lp = st.lip;
-  // (a card with no grass, an airless one's, drapes no fringe over its cliff lips and stands no blades)
-  for (const l of grows && drapes ? (inSnow ? ground.lips.filter((q) => !inSnow(q.a)) : ground.lips) : []) {
-    drape(fringes, l.a, l.b, addv(l.a, mul(l.down, Lp.fringe * 2)), addv(l.b, mul(l.down, Lp.fringe * 2)), Lp.fringe, Lp.out, l.out, null, Lp.scale, 'isekai:lip');
-    fringes[fringes.length - 1].lit = lit(mean([l.a, l.b]), [0, 0, 1]) && dot(l.out, dir) > -0.35;
-  }
-  for (const f of fringes) { const { lit: L, key: _k, ...rest } = f; cel.push(put(rest, 'fringe', L, f.normal)); }
   if (grove) {
     for (const f of grove.culms) draw(f, 'culm', lit(mean(f.corners), f.normal));
     // a spray's band: the sun at its heart (a card is lit from either side; its painted gaps let light through)

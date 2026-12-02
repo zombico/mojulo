@@ -67,7 +67,7 @@ const SEASON_CLIMATES = ['spring-blossom', 'temperate', 'autumn', 'alpine'];
 import { airCard } from '@/lib/graph/era/air';
 import { cubeMotesInput } from '@/lib/graph/era/cube-air';
 import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, geocubeCalmOf, readGeocube } from '@/lib/graph/era/geocube';
-import { lowerWaterworks } from '@/lib/graph/era/water-live';
+import { lowerWaterworks, liveBodies } from '@/lib/graph/era/water-live';
 import { readBiocube } from '@/lib/graph/era/biocube';
 import { readHour } from '@/lib/graph/era/geocube-hours';
 import { landRead, formPayload, DRESS_DEFAULT, ROAD_PEBBLES, GRASS_CARDS, TOWN_FLORA } from '@/lib/graph/form/land-read';
@@ -1099,10 +1099,13 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   if (payload && payload.geocube && viewOpts.era !== undefined && payload.geocube.era !== era) payload.geocube = { ...payload.geocube, era };
   // THE WATER, LIVE (era/water-live.js): a 'form' era's read on the page draws a trail's river and falls as they move,
   // the landscape views' own water (the surface channel's river, a sheet jet into a shallows pond), in the place of the
-  // painted sheets it leaves out of the faces (so the form render never reads them). Any other read, a still's paint and
-  // the exports: the painted water. Either way the plan and its tags are the builder's, never a page's
+  // painted sheets it leaves out of the faces (so the form render never reads them). A 'paint' era's read (gen-6) draws its
+  // FALLS so too, as gen-7 draws them now (the sheet off the lip, its mist, its brook and its pool): the falls are the
+  // living water a painted sheet cannot be, and gen-7's grow on from here; its river and its lake stay painted. A still's
+  // paint and the exports: the painted water. Either way the plan and its tags are the builder's, never a page's
   if (payload && payload.waterworks) {
-    const W = !unshaded && viewOpts.paint !== true && ERAS[era]?.surface === 'form' ? lowerWaterworks(payload.waterworks, { sky: payload.sky, bg: payload.bg }) : null;
+    const live = liveBodies(payload.waterworks, ERAS[era]?.surface);
+    const W = !unshaded && viewOpts.paint !== true && live.length ? lowerWaterworks(live, { sky: payload.sky, bg: payload.bg }) : null;
     const drawn = new Set(W ? W.drawn : []);
     payload.faces = payload.faces.filter((f) => !(f.waterBody && drawn.has(f.waterBody))).map((f) => { if (!f.waterBody) return f; const { waterBody: _w, ...rest } = f; return rest; });
     if (W) {

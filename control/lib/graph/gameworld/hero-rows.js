@@ -125,9 +125,9 @@ export const GENRE_HERO = fz({
     hud: 'grammar',
     // (her blows leave no trail: a swing's trail off, scene/juice-style.js `trail`, the rest of the juice the game's own)
     juice: { trail: 0 },
-    // (her land as its kit's card draws it: rocks and cliff lips bare, no grass hats (era/isekai.js `hats`), under the
-    // card's own sky and air, where the cube's solved sky is duller and its haze thicker: gameworld/compose.js)
-    land: { hats: false, sky: 'card' },
+    // (her land under its kit's card's own sky and air, where the cube's solved sky is duller and its haze thicker:
+    // gameworld/compose.js)
+    land: { sky: 'card' },
     // (her game fills the window it is given, whatever its shape: no frame, so no bars)
     screen: 'fill',
     // (what she carries: a healing draught on the quick key, one in the bag as the game starts, more found on the

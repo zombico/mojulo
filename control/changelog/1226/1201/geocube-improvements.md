@@ -114,3 +114,27 @@
 - The cube's air takes `chroma` and `hue` for its solved colour. A dusty day's air is near grey (0.03 unless said); a
   clear day's far hills are a blue-violet (the bright meadow's 0.07 at hue 260).
 
+**No hats, and the cliffs' own relief on every trail.**
+
+- No rock wears a hat and no cliff lip a fringe. A boulder is drawn in the rock's own tiles to its top and a cliff's lip
+  is the land's edge, on every isekai land, painted or polygon, in either era, so a rock reads right from every side.
+  The `hats` word is read and has no effect: a recipe that wrote it still draws. A new level's trail is no longer
+  written with `hats: 'lips'`, a genre's hero row no longer writes `hats: false`, and the meadow's principle says so.
+  Every page with an isekai land's rocks or cliffs changes.
+- The massif's wall relief (thin beds, a hard bed bulging, a parting recessed, a bed's foot undercut, a grain of noise)
+  is lifted into `local-meru/face-relief.js`. The massif draws as it did, warp for warp.
+- A trail's ground, and a cube's outside or terrain, may name `face` (`true`, or `{ beds?, bulge?, undercut?, grain? }`
+  at a trail's scale: beds 0.7–1.5 m, bulge 0.32, undercut 0.36, grain 0.24). Its cliffs are cut at their thin beds'
+  partings and every corner of its land pushed as its place says (none on the flat, so the land stays closed).
+- Read as form (gen-7), the face takes no undercut and half its bulge (`FORM_FACE`): the form render's light shows a fold
+  that paint hides, a thin ledge's top as grass and an undercut's underside as sky.
+- A trail that names no face draws as it did.
+
+**Gen-6's falls drawn live.**
+
+- A gen-6 read on the World page draws a trail's falls as gen-7 draws them now: the sheet off its lip, glassy over the
+  brink and whitening as it falls, mist at its foot, its brook to the lip and its pool, in the place of the painted
+  sheet (`era/water-live.js` `liveBodies`). Its river and its lake stay painted. A still's paint and the exports keep
+  the painted water. Gen-7's falls grow on from here, never held to gen-6's.
+- Every gen-6 page with falls changes.
+
