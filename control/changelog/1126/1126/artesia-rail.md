@@ -406,8 +406,9 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   D the side cuts, nothing the overhead), and the combo string asks each follow-up for a cut of its own. Under world or
   camera movement the stick is read as one push forward, so every held direction struck the thrust, no side cut or
   cleave ever played, and the string could not chain: a hero who moves by the camera (Artesia) had two cuts of five.
-  The stick is now read against the facing the hero had before the frame turns it, so each direction is its own cut
-  there too; the hero's own movement reads it as before.
+  Under them the stick is now read as pressed, on the screen, so each direction is its own cut there too, however the
+  hero is turned (read against her facing, the cuts turned with her as she faced a foe); the hero's own movement reads
+  it as before.
 - **The HUD tells where, not what** (the second playtest: never spoil what is coming):
   - **The way on** (`level/guide.js` `HIDDEN`): a fight, a find, a secret or a climax is shown as the place it is in
     (the segment's name, with the bearing and the metres), never as what waits there. "An ambush on the coast road" is

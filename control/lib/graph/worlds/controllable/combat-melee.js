@@ -821,8 +821,8 @@ export function buildCombatMelee(E) {
       // boost/dodge direction pick). sideIn > 0 = right; forward > 0 = W (thrust) / < 0 = S
       // (the great cleave → the topple swing). No direction held = the standing overhead cross.
       // Missing clips degrade to swing_neutral in the renderer (__clipLookup).
-      // (under world or camera movement, the stick read against the facing, rules-platform.js `cutIn`: every direction
-      // its own cut there too)
+      // (under world or camera movement, the stick as pressed, rules-platform.js `cutIn`: every direction its own cut
+      // there too)
       const cutF = ctx.cutIn ? ctx.cutIn[0] : input.forward, cutS = ctx.cutIn ? ctx.cutIn[1] : sideIn;
       const swingDir = Math.abs(cutS) > Math.abs(cutF)
         ? (cutS > 0 ? 'right' : 'left')
