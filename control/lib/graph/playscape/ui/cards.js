@@ -284,6 +284,7 @@ function scenesCard() {
     `  beats, in order: ${Object.entries(SCENE_BEATS).map(([k, v]) => `${k} (${v})`).join('; ')}`,
     `  frame   ${Object.entries(SHOT_FRAMES).map(([k, v]) => `${k} (${v})`).join('; ')}`,
     `  move    ${Object.entries(SHOT_MOVES).map(([k, v]) => `${k} (${v})`).join('; ')}`,
+    '  from    a set camera: a point [x, y, z?] or a spot it stands at, turning with them (a ship, a walk away)',
     'The words are a slot: a line without say shows a placeholder, [Mayor: line 1]. Write say when the creator asks.',
     'A scene fires scene-end:<id> as it ends, so a cue can follow on ({ on: \'scene-end:<id>\' }).',
     'A choice: { choose: { who?, say?, options: [{ say?, sets?: [flag], beats? }] } } (2 to 4). The question stays in the',

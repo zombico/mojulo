@@ -14,9 +14,11 @@
  *     once?: false            (a scene plays the first time its happening comes and its conditions hold, unless false)
  *     names?: { <who>: '<name the box shows>' },
  *     beats: [
- *       { shot: { frame, on: [who], move?, side?, lerp?, cut? }, for?: s }   the camera directs (rules-basic `shot`):
+ *       { shot: { frame, on: [who], move?, side?, lerp?, cut?, from? }, for?: s }   the camera directs (rules-basic `shot`):
  *                                                  frame: SHOT_FRAMES; on: the characters, or spots, it frames (a
- *                                                  lone spot is seen from where the pilot stands); `for` holds it
+ *                                                  lone spot is seen from where the pilot stands); `for` holds it;
+ *                                                  from: a set camera, a point [x, y, z?] or a spot it stands at,
+ *                                                  turning with them (for what no frame holds: a ship, a walk away)
  *       { do: effect | [effect] }                  the cast and the world, as a cue's then (walk, spawn, say, set…)
  *       { until: a when | [when, …] }              waits for a happening (a walk's arrive, a var, an event); a list of
  *                                                  2 to 4: any one of them
@@ -141,7 +143,7 @@ function readCond(c, at) {
 
 function readShot(s, at) {
   if (!isObj(s)) throw err(`${at}.shot is { frame, on: [who], move?, side?, lerp?, cut? }`);
-  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH)`);
+  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'from'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, from)`);
   const frame = s.frame ?? 'wide';
   if (!SHOT_FRAMES[frame]) throw err(`${at}.shot.frame is one of ${Object.keys(SHOT_FRAMES).join(', ')}`);
   const on = typeof s.on === 'string' ? [s.on] : s.on;
@@ -151,6 +153,7 @@ function readShot(s, at) {
   if (s.side !== undefined && s.side !== 1 && s.side !== -1) throw err(`${at}.shot.side is 1 or -1 (which side of the line the camera stands)`);
   for (const k of ['lerp', 'rate', 'fov', 'lookH']) if (s[k] !== undefined && !Number.isFinite(s[k])) throw err(`${at}.shot.${k} is a number`);
   if (s.cut !== undefined && typeof s.cut !== 'boolean') throw err(`${at}.shot.cut is true (a cut, the default) or false (eased in)`);
+  if (s.from !== undefined && !(typeof s.from === 'string' && s.from) && !(Array.isArray(s.from) && (s.from.length === 2 || s.from.length === 3) && s.from.every(Number.isFinite))) throw err(`${at}.shot.from is where a set camera stands: a point [x, y, z?] or a spot's id`);
   return { ...s, frame, on };
 }
 
@@ -353,7 +356,10 @@ export function withSceneCues(play) {
 export function sceneProgram(play) {
   // a spot named in a shot is a point the camera frames (its z, or the ground under it on the page)
   const spots = new Map(((play && play.spots) || []).filter((p) => p && typeof p.id === 'string' && Array.isArray(p.at)).map((p) => [p.id, p.at]));
-  const place = (shot) => {
+  const place = (shot0) => {
+    // a set camera named by a spot stands at it; a spot not on the level leaves the shot to its frame
+    let shot = shot0;
+    if (typeof shot.from === 'string') { const { from, ...rest } = shot; shot = spots.has(from) ? { ...rest, from: spots.get(from) } : rest; }
     const at = shot.on.filter((w) => spots.has(w)).map((w) => spots.get(w));
     if (!at.length) return shot;
     const on = shot.on.filter((w) => !spots.has(w));

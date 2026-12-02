@@ -64,4 +64,17 @@ describe('a shot on a big subject', () => {
     const C2 = st2.camera.transform.pos;
     expect(C2[0]).toBeGreaterThan(1); expect(C2[2]).toBeGreaterThanOrEqual(30.8);
   });
+
+  it('a set camera (`from`) stands where it is put, turning with its subject as it walks off', () => {
+    const W = { id: 'w', rule: { type: 'static' }, body: { type: 'box', size: [5, 4, 10], radius: 4.2, aimH: 8 }, transform: { pos: [0, 0, 0], heading: 0 } };
+    const st = E.createWorld({ entities: [W, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'w' }, transform: { pos: [0, 50, 5], heading: 0 } }], pilot: 'w', camera: 'cam' });
+    E.castOps(st, [{ op: 'shot', shot: { frame: 'corner', on: ['w'], from: [30, -10] } }]);
+    E.stepWorld(st, {}, 1 / 60, flat);
+    expect(st.camera.transform.pos).toEqual([30, -10, 1.6]);                    // (a person's eye over the ground there)
+    expect(st.camera.lookAt[2]).toBeGreaterThan(0); expect(st.camera.lookAt[2]).toBeLessThan(8);   // (at its middle)
+    W.transform.pos = [0, 20, 0]; st.byId.w.transform.pos = [0, 20, 0];
+    E.stepWorld(st, {}, 1 / 60, flat);
+    expect(st.camera.transform.pos).toEqual([30, -10, 1.6]);
+    expect(st.camera.lookAt[1]).toBeCloseTo(20, 5);
+  });
 });

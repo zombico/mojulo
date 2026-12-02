@@ -25,7 +25,7 @@
       "name": "The supply boat",
       "opening": {
         "title": "Hidden Jericho",
-        "kicker": "US Atlantic seaboard \u00b7 300 km off the coast of Maine",
+        "kicker": "US Atlantic seaboard · 300 km off the coast of Maine",
         "chapter": {
           "label": "Prologue"
         }
@@ -3051,7 +3051,7 @@
                   "who": "krait",
                   "to": [
                     102.7,
-                    49.0
+                    49
                   ],
                   "face": 90,
                   "speed": 1.2
@@ -3609,7 +3609,7 @@
                   "walk": {
                     "who": "hero",
                     "to": [
-                      100.0,
+                      100,
                       52.2
                     ],
                     "face": 160,
@@ -3633,7 +3633,7 @@
                     "to": [
                       94.4,
                       53.75,
-                      1.0
+                      1
                     ],
                     "speed": 5
                   }
@@ -3724,7 +3724,7 @@
                     "to": [
                       94.25,
                       54.9,
-                      1.0
+                      1
                     ],
                     "speed": 3
                   }
@@ -3775,7 +3775,7 @@
                 {
                   "puff": {
                     "at": [
-                      100.0,
+                      100,
                       52.2,
                       1.3
                     ],
@@ -3785,7 +3785,7 @@
                 {
                   "puff": {
                     "at": [
-                      95.0,
+                      95,
                       55.155,
                       1.5
                     ],
@@ -3808,7 +3808,7 @@
                 {
                   "puff": {
                     "at": [
-                      100.0,
+                      100,
                       52.2,
                       1.3
                     ],
@@ -3851,7 +3851,7 @@
                 {
                   "puff": {
                     "at": [
-                      100.0,
+                      100,
                       52.2,
                       1.3
                     ],
@@ -4069,9 +4069,14 @@
             },
             {
               "shot": {
-                "frame": "corner",
+                "frame": "wide",
                 "on": [
                   "siege"
+                ],
+                "from": [
+                  96,
+                  166,
+                  24
                 ]
               },
               "for": 0.5
@@ -4126,9 +4131,14 @@
             },
             {
               "shot": {
-                "frame": "low",
+                "frame": "wide",
                 "on": [
                   "siege"
+                ],
+                "from": [
+                  99,
+                  144,
+                  13.6
                 ]
               },
               "for": 0.5
@@ -4160,9 +4170,14 @@
             },
             {
               "shot": {
-                "frame": "profile",
+                "frame": "wide",
                 "on": [
                   "siege"
+                ],
+                "from": [
+                  84,
+                  127,
+                  15
                 ]
               },
               "for": 0.5
@@ -4302,10 +4317,14 @@
             },
             {
               "shot": {
-                "frame": "over",
+                "frame": "wide",
                 "on": [
-                  "ship",
-                  "siege"
+                  "ship"
+                ],
+                "from": [
+                  91,
+                  148,
+                  24
                 ]
               },
               "for": 1.2
@@ -4416,18 +4435,28 @@
             },
             {
               "shot": {
-                "frame": "corner",
+                "frame": "wide",
                 "on": [
                   "sub"
+                ],
+                "from": [
+                  127,
+                  101,
+                  17
                 ]
               },
               "for": 3
             },
             {
               "shot": {
-                "frame": "profile",
+                "frame": "wide",
                 "on": [
                   "siege"
+                ],
+                "from": [
+                  82,
+                  128,
+                  14.5
                 ]
               },
               "for": 0.5
@@ -4446,10 +4475,14 @@
             },
             {
               "shot": {
-                "frame": "over",
+                "frame": "wide",
                 "on": [
-                  "sub",
                   "siege-tank"
+                ],
+                "from": [
+                  86,
+                  119,
+                  17
                 ]
               },
               "for": 0.5
@@ -4487,9 +4520,14 @@
             },
             {
               "shot": {
-                "frame": "corner",
+                "frame": "wide",
                 "on": [
                   "sub"
+                ],
+                "from": [
+                  127,
+                  131,
+                  19
                 ]
               },
               "for": 0.5
@@ -4501,7 +4539,7 @@
                   "to": [
                     108,
                     44,
-                    -12.0
+                    -12
                   ],
                   "seconds": 10
                 }

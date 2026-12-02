@@ -436,3 +436,7 @@
   to the basin's head in its footfalls, turned on the ship; its howitzer, the ship's facade blown off in blasts and smoke,
   a submarine under it; the walker folded into its rolled form (the morph) and onto the submarine's casing and gone; the
   dive out under the sea doors; Chandler and Coral on the radio, and the fade.
+- A scene's shot takes a SET camera, `from` (a point [x, y, z?] or a spot): the camera stands there whatever the frame
+  and turns with its subjects, for what no frame holds inside a hall, a submarine the basin's length or a walker walking
+  off (rules-basic `shot`, the scenes reader and card). The aftermath's shots are set cameras: high over the well, low on
+  the quay as it crests, down the west quay as it walks, high behind its gun, the east quay for the hull, the dive.

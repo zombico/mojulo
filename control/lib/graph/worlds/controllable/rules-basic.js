@@ -350,7 +350,9 @@ export function buildRulesBasic(E) {
   // view of it, from just behind and above them. The distance opens until the spread and the room fill a `fov`
   // (degrees, 50), and the camera never goes under the ground. `move`: hold (stands where it cut, turning with them),
   // track (keeps its place beside them), push (closes in over `for` seconds), orbit (circles at `rate` rad/s). A new
-  // shot cuts; `cut: false` eases in at `lerp`.
+  // shot cuts; `cut: false` eases in at `lerp`. `from` [x, y, z?]: a SET camera, standing there whatever the frame and
+  // turning with them (for what no frame holds: a ship longer than the hall, a walker walking off); with no z it stands
+  // a person's eye over the ground there.
   const FRAMES = { wide: [5, 2.2, 0], low: [1.6, -0.8, 0], profile: [1.2, 0.2, 1], corner: [3, 3.5, 0.5], overhead: [2.5, 0, 0], two: [0.8, 0.35, 0], close: [0.35, 0.1, 0.25] };
   // a place as a subject: a point (`at`), on the ground under it when it gives no height
   const placeOf = (p, world) => {
@@ -370,6 +372,14 @@ export function buildRulesBasic(E) {
     cx /= subs.length; cy /= subs.length; cz = cz / subs.length + (r.lookH ?? (big > 0 ? Math.max(1.4, tall) : 1.4));
     for (const s of subs) spread = Math.max(spread, Math.hypot(s.transform.pos[0] - cx, s.transform.pos[1] - cy));
     e._shotT = (e._shotT || 0) + dt;
+    if (Array.isArray(r.from)) {
+      let z = r.from[2];
+      if (!Number.isFinite(z)) { const g = world.ground ? world.ground([r.from[0], r.from[1], 1e4]) : null; z = (g == null ? 0 : g) + 1.6; }
+      e.transform.pos = [r.from[0], r.from[1], z]; e._shotCut = false;
+      e.transform.heading = Math.atan2(cy - r.from[1], cx - r.from[0]);
+      e.lookAt = [cx, cy, big > 0 && r.lookH == null ? cz - tall * 0.5 : cz];
+      return;
+    }
     // over the shoulder: the first framed past the second's shoulder (the listener's back to the camera, a little aside)
     if (r.frame === 'over' && subs.length >= 2) {
       const A = subs[0].transform.pos, B = subs[1].transform.pos, side = r.side ?? 1, lh = r.lookH ?? 1.4;
