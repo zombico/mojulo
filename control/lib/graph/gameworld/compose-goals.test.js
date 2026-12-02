@@ -151,13 +151,16 @@ describe('composed goals: what a level is played for, read from the prompt', () 
     // (re-pinned 2026-12-02, 1201-geocube-improvements: every kit's trail about 37% wider (era/style/*), so what an order
     // reads off its built stage, placed beside the walk, moves with it. 450dda92 -> 7a28af6a, 40cc8558 -> 57bad5bf,
     // b0741320 -> 5361a977, 7ba5ed0b -> 6743f8ab, ea57649f -> d67a1aba, 1de8400f -> bebcbb22)
-    expect(fingerprint(unladdered(unaudited(orders)))).toBe('7a28af6a');
+    // (re-pinned 2026-12-02, 1201-geocube-improvements: a way worn as its world wears it (era/trail-wear.js) grows the
+    // trail style the gothic-night variant is hashed from, so its kit is named anew, geocube-gothic-night-variant-ef4786
+    // -> -45fea2, and nothing else in the orders moved: 7a28af6a -> 4700aab8, 6743f8ab -> ba937479)
+    expect(fingerprint(unladdered(unaudited(orders)))).toBe('4700aab8');
     expect(fingerprint(unladdered(unaudited(ground)))).toBe('57bad5bf');
     // (re-pinned 2026-11-07, 1107-action-rpg merging 1105-rc: the hero's figure maps the library's Sprint_Loop as its
     // `sprint` clip (playscape/player.js, the stamina sprint's legs), one more clip in each order's hero figure and nothing
     // else: without it the orders print 3229f9a0 as before, 3229f9a0 -> 71917dd0)
     expect(fingerprint(unladdered(unaudited(hero)))).toBe('5361a977');   // (3498540d -> 3229f9a0: the play grade, above)
-    expect(fingerprint(unaudited(orders))).toBe('6743f8ab');   // (642958c3 -> aa47dab1: the play grade, above; c97f28f9 -> b57152eb: the cube's box, above)
+    expect(fingerprint(unaudited(orders))).toBe('ba937479');   // (642958c3 -> aa47dab1: the play grade, above; c97f28f9 -> b57152eb: the cube's box, above)
     expect(fingerprint(unaudited(ground))).toBe('d67a1aba');   // (eadb7584 -> b14f4c0f: the play grade, above)
     expect(fingerprint(unaudited(hero))).toBe('bebcbb22');   // (4e44b89a -> 2448f711: the play grade; -> 323e54e5: the sprint clip, above)
   }, 300000);
