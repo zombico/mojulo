@@ -215,6 +215,18 @@ describe('things found: each opens every time, counts once; one press answers on
   });
 });
 
+describe('the item kinds are said where items are written', () => {
+  it('the menus card lists every kind the write accepts, and a play block written from it is accepted', () => {
+    const body = String(playCards().get('ui-menus').body), line = body.split('\n').find((l) => l.startsWith('ITEMS: play.items'));
+    const kinds = line.match(/kind\?: ([a-z |]+),/)[1].split(' | ');
+    expect(kinds.length).toBeGreaterThan(1);
+    for (const kind of kinds) expect(playErrors({ play: { items: { radio: { kind } } } }), kind).toEqual([]);
+    expect(playErrors({ play: { items: { radio: { kind: 'keepsake' } } } })[0]).toMatch(new RegExp(kinds.join(', ')));
+    expect(body).toMatch(/kind is thing by default/);
+    expect(String(playCards().get('ui-cues').body)).toMatch(/the things need no play\.items/);
+  });
+});
+
 describe('the board is assembled from tracked pieces', () => {
   const m = resolvePlayUi(WORLD({ parts: [PARTS.readout.example, PARTS.banner.example], phases: ['playing', 'won'], ui: 'propose' }), seeded);
 

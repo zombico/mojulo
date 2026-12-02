@@ -12,6 +12,7 @@ import { mintBuilding, mintBuildingHandler } from '@/lib/mcp/tools/building';
 import { mintSchoolComplex } from '@/lib/mcp/tools/scene-school';
 import { buildingNext, OUTCOME_CARDS } from '@/lib/mcp/tools/building-next';
 import { readStructure } from '@/lib/graph/structure/read';
+import { buildingLevel } from '@/lib/graph/structure/level';
 import { playAnchorsOf } from '@/lib/graph/structure/anchors';
 import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
 
@@ -73,12 +74,16 @@ describe('mint_building — a level and a play block are checked where they are 
       .toThrow(/level: the goal 'nowhere' names no room: 'top', or a room's tag, role, glyph or name \(\d{3} /);
     expect(SketchRepository.getByRef('lv-none')).toBeNull();
     expect(mintBuilding({ title: 'h', manifest: { seed: 7, level: { goal: 'top' } }, ref: 'lv-ok' }).ok).toBe(true);
-    // (a glyph exactly one room of the minted house carries, and no tag or role shares: chosen in code)
-    const { rooms } = readStructure(SketchRepository.getByRef('lv-ok').manifest);
-    const lone = rooms.find((r) => r.glyph && rooms.filter((x) => x.glyph === r.glyph).length === 1 && !rooms.some((x) => x.role === r.glyph));
+    // (a glyph exactly one room of the minted house carries, no tag or role shares, and not the room the walker starts
+    // in, which is refused as a goal: chosen in code)
+    const read = readStructure(SketchRepository.getByRef('lv-ok').manifest), { rooms } = read;
+    const start = read.elements.doors.find((d) => d.tag === buildingLevel(read).door).serves;
+    const lone = rooms.find((r) => r.glyph && r.tag !== start && rooms.filter((x) => x.glyph === r.glyph).length === 1 && !rooms.some((x) => x.role === r.glyph));
     await updateSketchHandler({ ref: 'lv-ok', patch: [{ op: 'set', path: '/level/goal', value: lone.glyph }] });
     expect(SketchRepository.getByRef('lv-ok').manifest.level.goal).toBe(lone.glyph);
     await expect(updateSketchHandler({ ref: 'lv-ok', patch: [{ op: 'set', path: '/level/goal', value: 'nowhere' }] })).rejects.toThrow(/names no room/);
+    // the room the walker starts in, by its tag: refused at the edit, naming the others
+    await expect(updateSketchHandler({ ref: 'lv-ok', patch: [{ op: 'set', path: '/level/goal', value: start }] })).rejects.toThrow(new RegExp(`the goal '${start}' is room ${start} .*the room the walker starts in: the level would end as it begins`));
     expect(SketchRepository.getByRef('lv-ok').manifest.level.goal).toBe(lone.glyph);   // the refused edit stored nothing
   }, 120_000);
 
