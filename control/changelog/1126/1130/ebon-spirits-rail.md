@@ -369,3 +369,9 @@
   only where a body says it). And a Praetor's blows are read off its body, not the floor: no mark under them (the boss rule's `marks: 'none'`,
   boss-view.js), its wind-up told by its body and its strike's follow-through held, struck, until its opening is half
   spent, then given back to its stance (`recover`), so a blow that lands is seen to come and to be spent.
+- Volgoth reads as the others do, and his shield too: a blow his guard turns aside flashes his steel cold blue (his
+  body's `blockTint`, the page's, beside the hit's ember), so a blocked cut is told from one that lands; and the one blow
+  his body cannot show, the Serpent's Spit that lands where the knight stands, keeps its mark on the floor (the boss
+  rule's `marked`: a Praetor's moves of a thrown pattern, boss-view.js; tasks.js lays it). He stands a gladiator's
+  guard: his feet near three hips apart and split long, his hips sunk deep (crouch 0.48 where it was 0.3) and the trunk
+  hinged over them, every blow thrown from there; his walk wide-based and deep in the knee, its pace measured again.

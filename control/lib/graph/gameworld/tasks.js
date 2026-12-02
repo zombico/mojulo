@@ -62,6 +62,11 @@ function doorway(a, b) {
 
 /** the id of the wave gauntlet a building's tasks are fought as (its bus vars named by it: wave-gauntlet.js) */
 export const TASKS_GAUNTLET = 'tasks';
+/** the light a Praetor's guard flashes when it blocks a blow (its body's `blockTint`: cold steel, told from the hit's ember) */
+const PRAETOR_BLOCK_TINT = '#9cc4ff';
+/** the patterns whose blow lands away from the body that throws it (boss/patterns.js): their floor marks kept where a
+ *  Praetor's others are read off its body (`marked`) */
+const THROWN = Object.freeze(['rain', 'barrage', 'lock', 'strafe', 'grid', 'toss', 'venom', 'boulder', 'lances', 'volley']);
 /** the light a Praetor flashes when a blow lands on it (its body's `hitTint`: a hot ember over its own, read in any arena's
  *  light, the barrow's cold white among them) */
 const PRAETOR_HIT_TINT = '#ff7a2a';
@@ -163,10 +168,10 @@ function praetorFoe(e, id, k, box = null) {
   const m = R + 0.3, field = box ? [r3(box.x + m), r3(box.y + m), r3(box.x + box.w - m), r3(box.y + box.d - m)] : null;
   const { scale: _s, ...body } = e.body;
   // (a blow that lands on it lights it a moment, `hitTint`: the knight sees his cut land)
-  return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) }, hitTint: PRAETOR_HIT_TINT },
+  return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) }, hitTint: PRAETOR_HIT_TINT, ...(P.shield ? { blockTint: PRAETOR_BLOCK_TINT } : {}) },
     // (its pace its own walk's, praetors.js praetorPace: the class's speed over a slow walk slid its feet and read as a body
     // that only follows)
-    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, counts: true, marks: 'none', recover: true, ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
+    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, counts: true, marks: 'none', recover: true, ...((m) => (m.length ? { marked: m } : {}))(Object.keys(P.moves).filter((m) => THROWN.includes(P.moves[m].pattern))), ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
       // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
       // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
       ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),

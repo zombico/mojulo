@@ -3154,11 +3154,14 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
   }${figHitTint ? `
   // (a body that FLASHES when struck, its body's \`hitTint\`: a blow landed on it lights it that colour, fading over a
   // fifth of a second, so a cut that lands is seen to land; its own light given back after)
+  // (and one that BLOCKS, its body's \`blockTint\`: a blow its guard took lights it that colour instead, the steel's, so a
+  // cut turned aside is told from one that lands)
   if (e.body && e.body.hitTint) {
-    const k = e.hitFlash >= 0 ? 1 - (__world.time - e.hitFlash) / 0.2 : 0;
+    const G = e.body.blockTint && e.lastGuard && e.lastGuard.kind !== 'parry' ? e.lastGuard : null, kb = G ? 1 - (__world.time - G.t) / 0.2 : 0;
+    const k = kb > 0 ? kb : e.hitFlash >= 0 ? 1 - (__world.time - e.hitFlash) / 0.2 : 0, hex = kb > 0 ? e.body.blockTint : e.body.hitTint;
     const each = (fn) => { for (const bm of rig.skin ? [rig.skin] : (rig.meshes || rig.boneMeshes)) if (bm && bm.material) for (const mt of Array.isArray(bm.material) ? bm.material : [bm.material]) if (mt.emissive) fn(mt); };
     // (at three tenths of the colour at most: a whole body lit full blooms white over the frame and hides the blow)
-    if (k > 0) { const c = rig.__tint || (rig.__tint = new THREE.Color(e.body.hitTint)); each((mt) => { if (mt.userData.em0 == null) mt.userData.em0 = mt.emissive.getHex(); mt.emissive.copy(c).multiplyScalar(k * 0.3); }); rig.__tinted = true; }
+    if (k > 0) { const c = (rig.__tints || (rig.__tints = {}))[hex] || (rig.__tints[hex] = new THREE.Color(hex)); each((mt) => { if (mt.userData.em0 == null) mt.userData.em0 = mt.emissive.getHex(); mt.emissive.copy(c).multiplyScalar(k * 0.3); }); rig.__tinted = true; }
     else if (rig.__tinted) { each((mt) => { if (mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); }); rig.__tinted = false; }
   }` : ''}
 }

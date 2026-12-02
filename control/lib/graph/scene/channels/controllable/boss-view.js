@@ -375,7 +375,8 @@ function __bvFrame() {
     const shown = t >= h.tm, lands = t >= h.t0 && t <= h.t1, u = h.t0 > h.tm ? Math.min(1, Math.max(0, (t - h.tm) / (h.t0 - h.tm))) : 1;
     // (a boss whose blows are read off its body, rule.boss.marks 'none': no mark on the floor, its wind-up and its strike
     // the read)
-    const byB = W.byId[h.by], unmarked = !!(byB && byB.rule && byB.rule.boss && byB.rule.boss.marks === 'none');
+    // (save the moves it names, rule.boss.marked: a throw that lands away from it, where its body cannot show the spot)
+    const byB = W.byId[h.by], BB = byB && byB.rule && byB.rule.boss, unmarked = !!(BB && BB.marks === 'none' && !(BB.marked && BB.marked.indexOf(h.move) >= 0));
     m.grp.visible = shown && !unmarked;
     if (unmarked) { if (m.fx) m.fx.g.visible = false; continue; }
     if (m.side) {

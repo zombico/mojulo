@@ -89,6 +89,10 @@ describe('a Praetor\'s look', () => {
     // (its blows read off its body: no mark on the floor, the follow-through held; a cut that lands on it seen to land)
     expect(e.rule.boss).toMatchObject({ marks: 'none', recover: true });
     expect(e.body.hitTint).toEqual(expect.any(String));
+    // (a Praetor with a shield flashes its steel when it blocks, told from the hit; its thrown blows keep their marks)
+    expect(e.body.blockTint ?? null).toEqual(P.shield ? expect.any(String) : null);
+    const thrown = Object.keys(P.moves).filter((m) => ['rain', 'barrage', 'lock', 'strafe', 'grid', 'toss', 'venom', 'boulder', 'lances', 'volley'].includes(P.moves[m].pattern));
+    expect(e.rule.boss.marked ?? []).toEqual(thrown);
   });
 });
 

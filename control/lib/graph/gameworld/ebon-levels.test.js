@@ -55,6 +55,7 @@ describe('a knight\'s level plan', () => {
 import { MEADOWMARK_HERO, readGameworld } from './index.js';
 import { gameStages, buildingStage, stageLevelOrder } from './levels.js';
 import { layTasks, tasksCast } from './tasks.js';
+import { PRAETORS } from './praetors.js';
 import { EBON_CAST } from './ebon-levels.js';
 const BLADE = { id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['strike'] };
 const worldOf = (P) => { const H = MEADOWMARK_HERO.characters.hero; return readGameworld(Object.fromEntries(Object.entries({ ...MEADOWMARK_HERO, id: 'ebon-air', feel: 'ebon-spirits', arsenal: 'auto', foes: { ...EBON_CAST }, fights: P.fights,
@@ -86,6 +87,10 @@ describe('a knight\'s arena', () => {
     // (its Praetor kept to the sand: its field the fight's ground, a body's width in)
     const boss = tasksCast(G, 'lv', S).entities.find((e) => e.rule?.boss?.praetor), Fd = boss.rule.boss.field;
     expect(Fd[0]).toBeGreaterThan(box.x); expect(Fd[1]).toBeGreaterThan(box.y); expect(Fd[2]).toBeLessThan(box.x + box.w); expect(Fd[3]).toBeLessThan(box.y + box.d);
+    // (a shielded Praetor flashes its steel when it blocks; a thrown blow of its keeps its mark on the floor)
+    const P = PRAETORS[boss.rule.boss.praetor];
+    if (P.shield) expect(boss.body.blockTint).toEqual(expect.any(String));
+    for (const m of boss.rule.boss.marked ?? []) expect(['rain', 'barrage', 'lock', 'strafe', 'grid', 'toss', 'venom', 'boulder', 'lances', 'volley']).toContain(P.moves[m].pattern);
     const m = stageLevelOrder(G, S, { ref: 'lv', heroRef: 'hero', start: L.start }).args.manifest;
     expect(m.entities.find((e) => e.pilotable).transform.pos).toEqual(L.start);
     const Gp = worldOf(ebonLevelPlan(plain));
