@@ -411,3 +411,8 @@
   'camera'`). Where he had W / S to run and A / D to turn him, the camera behind him. He runs into the duel as out of it
   on it (levels.js `runsInCombat`, the knight's beside the stylish games'), and an action hero's legend on the orbit
   camera says what it is: "W A S D move · mouse / right stick look", where it said A / D turned him.
+- The knight's camera frames the fight, not the hall: a shoulder card's orbit (levels.js `shoulderOrbit`, the feel card's
+  `view.off`) stands over his right shoulder and is never lifted by a tall room, where in a 16 m hall it had stood 5.5 m
+  up and aimed over his head, the knight falling out of the bottom of the frame. Its distance and height stay a person's
+  chase (hero-chase.js); the card's own D and h were set in the feel lab's wider view. A third-person card's chase, and
+  a building's tall rooms for it, as they were.

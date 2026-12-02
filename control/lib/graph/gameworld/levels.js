@@ -147,6 +147,17 @@ const STRIKE_LEGEND = 'click  strike';
 // does (held, never dragged), and it locks on to a foe (lock.js), swinging round behind the hero to hold it ahead
 // (rules-basic.js follow `lockTrack`)
 const ACTION_ORBIT = Object.freeze({ mouseLook: true, lockTrack: true });
+// A SHOULDER CARD'S ORBIT (feel/cards.js a pole's `view: { camera: 'shoulder', off }`): an action hero's chase stood `off` m
+// to the right, as the card's camera stands, and never lifted by a tall room (rules-basic.js `tall`): the fight in front of
+// the hero framed, not the hall's height over it (2026-12-02: lifted in a 16 m hall the eye stood 5.5 m up and the hero
+// fell out of the bottom of the frame). Its distance and height stay a person's chase (hero-chase.js): the card's D and h
+// were set in the feel lab's wider view, and in the page's 40° one they cut the hero's feet off. Another card's camera, or
+// none → null: the chase as it was, a building's tall rooms lifting it.
+export function shoulderOrbit(G) {
+  const V = G.feel ? POLES[readFeel(G.feel).pole].view : null;
+  return V?.camera === 'shoulder' ? (V.off ? { shoulder: V.off } : {}) : null;
+}
+const orbitChase = (G, cam0, tall) => { const S = shoulderOrbit(G); return { ...cam0, ...(S ?? {}), steer: 'orbit', ...ACTION_ORBIT, ...(tall && !S ? { tall: true } : {}) }; };
 // THE BODY'S OWN SHOT (adornment.js BASIC_VERBS 'shoot'): a hero carrying a firearm in its right hand for its shot fires
 // it as the quick shooter's player does (quick.js shootCast): a pistol the handgun's numbers, a long gun the rifle's,
 // fired from the eye; its body hittable; played third person, over the shoulder (its rounds converging on the
@@ -172,6 +183,7 @@ function armedPilot(G, entity, cam) {
 }
 const SNEAK_TUNE = Object.freeze({ team: 'guards', rule: { guardRadius: 10, speed: 3, turnRate: 2.2 }, body: { hittable: false } });
 import { feelRule, readFeel, takesOfCard, feelCard, lowerFeel, feelVayo } from './feel/lower.js';
+import { POLES } from './feel/cards.js';
 import { reachOf } from './feel/reach.js';
 import { laidCasting, laidJoins } from './casting.js';
 import { readCourse, courseAt, coursePlan, courseLaws, joinLaw, lowerCourse, slabOf } from './course.js';
@@ -1407,7 +1419,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
         // (a strip drawn in a shape family, era/geocube-side.js: framed nearly level, so its sky and far rows are seen)
         : lane ? { rule: 'side', target: 'hero', ...(course ? { band: SIDE_BAND, ends: SIDE_ENDS } : {}), ...(isStrip(stage.manifest) ? sideCameraWords(stage.manifest.cube, stage.manifest.side?.shapes) : {}) }
         : cam === 'fixed' ? { rule: 'fixed', target: 'hero', stations: fixedStations(ends) }
-        : steered ? { ...P.camera, steer: steered, ...(actionOrbit ? ACTION_ORBIT : {}) }
+        : steered ? (actionOrbit ? orbitChase(G, P.camera, false) : { ...P.camera, steer: steered })
         : stage.section === 'runner' ? { rule: 'follow', target: 'hero', ...RUNNER_CAMERA }
         : partyChase(G, P.camera);
     const A = armedPilot(G, { ...P.entities[0], transform: { pos: ends.spawn, heading: ends.heading } }, cam);
@@ -3040,7 +3052,7 @@ function buildingLevelOrder(G, stage, { ref, heroRef, start = null, heroGaits = 
   const events = { ...(P.events || {}), ...(inputs.length > (P.events?.inputs?.length ?? 0) ? { inputs } : {}) };
   // (a level that opens in the pit it fights in starts the hero on its sand, tasks.js layTasks `start`)
   const A = armedPilot(G, { ...P.entities[0], transform: { pos: start ? start.slice() : cx ? spawn : steppedIn(plan, spawn, heading), heading } }, cam);
-  const camera = top ? { rule: 'overhead', target: 'hero', ...OVERHEAD } : cam === 'fixed' ? { rule: 'fixed', target: 'hero', stations: fixedStations(ends) } : actionOrbit ? { ...P.camera, steer: 'orbit', ...ACTION_ORBIT, tall: true } : A.camera ?? partyChase(G, P.camera);
+  const camera = top ? { rule: 'overhead', target: 'hero', ...OVERHEAD } : cam === 'fixed' ? { rule: 'fixed', target: 'hero', stations: fixedStations(ends) } : actionOrbit ? orbitChase(G, P.camera, true) : A.camera ?? partyChase(G, P.camera);
   const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null, figs0 = fighter ? fighter.figures : P.figures;
   const pilot0 = { figures: X?.figures ? { ...figs0, ...X.figures } : figs0, entities: [piloted(fighter ? fighter.entity : A.entity), ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}) };
   // the story's share (its quests, its party; its moments bind to a building's start and goal), as a stage's

@@ -10,6 +10,7 @@ import {
   doorsFor, DOORS,
 } from './rails.js';
 import { POLES } from './feel/cards.js';
+import { shoulderOrbit } from './levels.js';
 import { GENRES, genreCube } from './intent.js';
 import { QUICK_GOALS } from './quick.js';
 import { PENDING, HAND_OFFS } from './genre-forms.js';
@@ -476,6 +477,10 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     expect(P.world.moves).toBe(true);
     // (on the orbit camera: moved by the camera, turned by the mouse or the right stick)
     expect(P.world.camera).toBe('orbit');
+    // (framed over the card's shoulder, never lifted by a tall hall; a third-person card's chase as it was)
+    expect(shoulderOrbit({ feel: 'ebon-spirits' })).toEqual({ shoulder: POLES['ebon-spirits'].view.off });
+    expect(shoulderOrbit({ feel: 'fallen-angel' })).toBe(null);
+    expect(shoulderOrbit({})).toBe(null);
     const G = readGameworld(P.world);
     expect(G.characters.hero.called).toBe('Warrior');
     expect(G.characters.hero.adornment.wear.headgear).toBe('greatHelm');
