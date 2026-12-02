@@ -83,9 +83,16 @@ export function goalRoom(read, goal = 'top', from = null) {
 }
 
 const GOALS_LISTED = 16;
+const say = (r) => `${r.tag} (${[r.name, r.role !== r.name ? r.role : null, r.glyph].filter(Boolean).join(', ')})`;
+/** Why a goal the walker starts in, or beside, is no goal, and the rooms that would be: not the start's, not a hall. */
+function startRefusal(read, goal, room, into) {
+  const rooms = read.rooms.filter((r) => r.tag !== into.tag && r.tag !== room.tag && !NOT_A_GOAL.has(r.role));
+  const listed = rooms.slice(0, GOALS_LISTED).map(say).join(', ') + (rooms.length > GOALS_LISTED ? `, and ${rooms.length - GOALS_LISTED} more` : '');
+  const where = room.tag === into.tag ? `the room the walker starts in` : `so near the way in that its zone holds the start`;
+  return `the goal '${goal}' is room ${say(room)}, ${where}: the level would end as it begins; name another room (${listed || 'none: add a room, or leave the goal out for \'top\''})`;
+}
 /** Why a goal names no room, and the rooms it could name instead: each one's tag, then its name, role and glyph. */
 function goalRefusal(read, goal) {
-  const say = (r) => `${r.tag} (${[r.name, r.role !== r.name ? r.role : null, r.glyph].filter(Boolean).join(', ')})`;
   const many = byGlyph(read, goal).length > 1 ? byGlyph(read, goal) : byName(read, goal);
   if (many.length > 1) return `the goal '${goal}' names ${many.length} rooms, ${many.map(say).join(', ')}: name one by its tag`;
   const rooms = read.rooms.filter((r) => !NOT_A_GOAL.has(r.role));
@@ -177,7 +184,7 @@ export function planToWorld(read) {
  * The level a building makes: { spawn, heading, goal: { room, at }, route, colliders, frame } in world frame, or
  * { error } when it cannot make one (no door in, a goal that names no room, no flight to the goal's storey).
  */
-export function buildingLevel(read, { goal = 'top' } = {}) {
+export function buildingLevel(read, { goal = 'top', radius = 3 } = {}) {
   const { flip, toWorld } = planToWorld(read);
   const ground = read.storeys.some((s) => s.index === 0) ? 0 : read.storeys[0].index;
   const doors = read.elements.doors.filter((d) => d.storey === ground && d.exterior);
@@ -191,6 +198,12 @@ export function buildingLevel(read, { goal = 'top' } = {}) {
   const spawnPlan = [door.at.x + (dx / len) * inset, door.at.y + (dy / len) * inset];
   const room = goalRoom(read, goal, [door.at.x, door.at.y]);
   if (!room) return { error: goalRefusal(read, goal) };
+  // a goal the author named (a tag, role, glyph or name) is taken as named, so it may be the room the walker starts in,
+  // or stand so near the way in that its zone holds the start: the level would end as it begins ('top' never is)
+  if (goal !== 'top' && goal != null && room.storey === ground) {
+    const reach = Math.hypot(centre(room.rect)[0] - spawnPlan[0], centre(room.rect)[1] - spawnPlan[1]);
+    if (room.tag === into.tag || reach <= radius) return { error: startRefusal(read, goal, room, into) };
+  }
   const stairs = room.storey === ground ? [] : stairRoute(read, ground, room.storey);
   if (!stairs) return { error: `no stair climbs from L${ground + 1} to the goal's storey L${room.storey + 1}` };
   const st = (i) => read.storeys.find((s) => s.index === i);
@@ -424,7 +437,7 @@ export const asksLevel = (m) => !!(m && typeof m === 'object' && m.level && type
  */
 export function levelErrors(m, read) {
   if (!asksLevel(m) || m.kind === 'stage' || LEVEL_KINDS.has(m.kind) || !read) return [];
-  const L = buildingLevel(read, { goal: m.level.goal });
+  const L = buildingLevel(read, { goal: m.level.goal, radius: m.level.radius ?? 3 });
   return L.error ? [`level: ${L.error} (card building-level)`] : [];
 }
 
@@ -440,7 +453,7 @@ export function withBuildingLevel(m, ref, read = null) {
   if (LEVEL_KINDS.has(m.kind)) return LEVEL_KINDS.get(m.kind)(m, ref);
   const r = read || readStructure(m);
   if (!r) return m;
-  const L = buildingLevel(r, { goal: m.level.goal });
+  const L = buildingLevel(r, { goal: m.level.goal, radius: m.level.radius ?? 3 });
   if (L.error) throw new Error(`level: ${L.error}`);
   const radius = m.level.radius ?? 3;
   // `door`: the building is an inside entered by a door from another level (a city's lot, a town's): its entry is that

@@ -7,7 +7,7 @@
  *     form    its glyph in the world (game/glyph-forms.js: gem, coin, key, heart, star, orb, flag, skull; guessed from the id)
  *     icon    its icon in a menu (item-icons.js ICON_IDS: potion, sword, shield, scroll, candle, food, ring …; guessed from
  *             its words, else its form)
- *     kind    thing | consumable | key | currency (thing)
+ *     kind    thing | consumable | key | equipment | currency (thing; ITEM_KINDS is the list)
  *     about   a line the menu shows under it
  *     use     effects a use has (a cue's effects: heal, add, set, say, emit …): an item with them is consumable
  *     equip   worn in a slot (one item a slot; equipping another sends the first back to the bag): `on` effects as it

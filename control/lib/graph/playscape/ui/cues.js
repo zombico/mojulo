@@ -97,7 +97,7 @@ export const CUE_THEN = Object.freeze({
   set: 'a game var takes a value ({ set: var, to }), for the game\'s rules to read',
   add: 'a game var counts up or down ({ add: var, by, min?, max? }): gold spent, a score, lives',
   emit: 'a bus event, for the game\'s rules to react to',
-  give: 'items into the bag: { give: item | { item, n? } } (play.items names them; any word is an item)',
+  give: 'items into the bag: { give: item | { item, n? } } (play.items names them, card ui-menus; any word is an item, a thing)',
   use: 'spend one of an item from the bag and do its use effects (play.items[item].use); when the bag has none it says so',
   equip: 'wear an item from the bag in its slot (play.items[item].equip): what wore the slot goes back to the bag',
   unequip: 'take a worn item off, back into the bag',
