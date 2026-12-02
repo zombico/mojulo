@@ -1200,6 +1200,23 @@ export const SIGNATURES = {
       out.push({ ...disc([0, cy, zT + 0.001], [0, 0, 1], r, Q.rise ?? 0.004, 24, Q.rise ? 0.55 : 0.95), group: Q.group ?? S.group }); }
     // a BROW: a proud bar over the eyes that casts the face beneath into shadow ({ group, t? })
     if (S.brow) out.push(bar(arc(Math.min(0.97, uE + 0.075), F - 0.85, F + 0.85), w * 0.07, S.brow.t ?? w * 0.05, S.brow.group ?? S.group));
+    // a CREST: a blade standing along the helm's middle line, from `from` (helm heights, up the front, above the window's
+    // brow by default) over the crown and down the back to `to` (helm heights behind), `h` (m) at its tallest, rising
+    // from nothing at its ends with its peak `peak` of the way along, its edge swept `sweep` (× its height) back toward
+    // the back, `w` (m) thick at its root and drawn to an edge at its top, its top edge trimmed in `edge` { group, r? }
+    // where it names one (a bead `r` m round along it): { h, w?, from?, to?, peak?, sweep?, group, edge? }
+    if (S.crest) { const C = S.crest, K = 26, u0 = C.from ?? Math.min(0.96, (S.window ? Math.min(0.9, uE + (S.window.brow ?? 0.12)) : uE) + 0.06), u1 = C.to ?? 0.55, top = 0.995;
+      const up0 = top - u0, dn0 = top - u1, tot = up0 + dn0, pk = C.peak ?? 0.55, wd = C.w ?? 0.014, sw = C.sweep ?? 0.6;
+      const mid = [0, cy, (zB + zT) / 2];
+      const pathAt = (t) => { const d = t * tot; return d <= up0 ? at(u0 + d, F, 0) : at(top - (d - up0), F + Math.PI, 0); };
+      const hOf = (t) => C.h * (t < pk ? dmath.sin((Math.PI / 2) * t / pk) : dmath.cos((Math.PI / 2) * (t - pk) / (1 - pk))) ** 0.8;
+      const rows = Array.from({ length: K }, (_, i) => { const t = i / (K - 1), p = pathAt(t), a = pathAt(Math.max(0, t - 0.01)), b = pathAt(Math.min(1, t + 0.01));
+        const tg = unit(sub(b, a)); let nr = [0, -tg[2], tg[1]]; if (dot(nr, sub(p, mid)) < 0) nr = mul(nr, -1);
+        const h = Math.max(0.0005, hOf(t)), tip = add(add(p, mul(nr, h)), mul(tg, sw * h)), sink = mul(nr, -0.003);
+        return [add(add(p, sink), [wd / 2, 0, 0]), add(tip, [wd * 0.08, 0, 0]), add(tip, [-wd * 0.08, 0, 0]), add(add(p, sink), [-wd / 2, 0, 0])]; });
+      out.push({ ...loftParts(rows, add(pathAt(0), mul(unit(sub(pathAt(0), pathAt(0.02))), 0.001)), add(pathAt(1), mul(unit(sub(pathAt(1), pathAt(0.98))), 0.001))), group: C.group ?? S.group });
+      if (C.edge) { const er = C.edge.r ?? wd * 0.22, spine = rows.map((r) => mul(add(r[1], r[2]), 0.5));
+        out.push({ ...sweep(spine, spine.slice(0, -1).map((_, i) => er * (0.35 + 0.65 * dmath.sin(Math.PI * (i + 0.5) / (spine.length - 1)))), 6), group: C.edge.group }); } }
     // a CORONET: spikes round a band at height `u` (the silhouette verb on the helm's crest line), over `arc` of the
     // circumference centred on the front, or the back with `centre: 'back'` (a halo) (1: all the way round), leaning out `lean` from vertical, lengths by `profile` over q (0 at
     // the front → 1 at the back, or across the arc)

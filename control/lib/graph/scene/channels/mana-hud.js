@@ -687,6 +687,8 @@ ${race ? `    if (RACE) {
     }
     // (a special weapon's column: the held gun's own energy, in its tint, while it has one; the buster has none)
     const smW = me && me.weapon && me.weapon.energyMax > 0 ? me.weapon : null;
+    // (GALAXY CRUSH's column: the hits it has taken, full a block short of none; empty while it plays)
+    if (SMF.crush && me) st.sm.crush = me.crush ? (me.crush.on ? 0 : Math.round(me.crush.fill * SMF.crush * 1000) / 1000) : 0;
     st.sm.weaponOn = !!smW; if (smW) { st.sm.weapon = Math.max(0, smW.energy ?? smW.energyMax); st.sm.weaponMax = smW.energyMax; }
     const smT = smW && typeof smW.fxColor === 'string' ? smW.fxColor : ''; if (smT !== smTint) { smTint = smT; if (smT) root.style.setProperty('--sm-weapon', smT); else root.style.removeProperty('--sm-weapon'); }
     if (F.sidemap.boss && V) {

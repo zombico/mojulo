@@ -253,6 +253,11 @@ const CEL_FACE_MARK = '#ff00fe';
 // (and a boss's SIGNAL, its eyes and its glow, gameworld/bosses.js: a fourth bake marks it, `sigM`, so the page lights it
 // by its tell, worlds/controllable/tell.js; a body with no signal group bakes no fourth)
 const CEL_SIGNAL_GROUPS = /^Signal/;
+// (and GALAXY GEAR, a run and gun hero's earned armour, armor/toy.js `gear`: a fifth bake marks it, `galM`, so the page
+// draws it dark with stars inside and a light rim, index.js CEL_GALAXY)
+const CEL_GALAXY_GROUPS = /^Galaxy/;
+/** metres of a heel and a sole past the ankle bone (and of a palm past the wrist): what of the wall slide's foot meets the wall */
+const WALL_HEEL = 0.05;
 async function celBody(manifest, ctx, jumps = null) {
   const { expandLayeredManifest } = await import('@/lib/mcp/tools/layered.js');
   const groups = Object.keys(expandLayeredManifest(manifest).recipe?.palette ?? {});
@@ -267,9 +272,9 @@ async function celBody(manifest, ctx, jumps = null) {
   // lights the helmet and the body and only edges the face, index.js uToonCharge)
   const faceGroups = groups.filter((g) => CEL_FACE_GROUPS.test(g));
   const markOf = (gs) => () => { const E = stepped(-1); return gs.length ? { ...E, recipe: { ...E.recipe, palette: { ...E.recipe.palette, ...Object.fromEntries(gs.map((g) => [g, CEL_FACE_MARK])) } } } : null; };
-  const marked = markOf(faceGroups), sigGroups = groups.filter((g) => CEL_SIGNAL_GROUPS.test(g));
-  const [L, S, F, Sg] = await Promise.all([stepped(-1), stepped(1), marked(), markOf(sigGroups)()].map((m) => (m ? WORLD_KINDS.layered.resolve(m, ctx) : null)));
-  const A = L?.figures?.body, B = S?.figures?.body, Fb = F?.figures?.body, Sb = Sg?.figures?.body;
+  const marked = markOf(faceGroups), sigGroups = groups.filter((g) => CEL_SIGNAL_GROUPS.test(g)), galGroups = groups.filter((g) => CEL_GALAXY_GROUPS.test(g));
+  const [L, S, F, Sg, Gx] = await Promise.all([stepped(-1), stepped(1), marked(), markOf(sigGroups)(), markOf(galGroups)()].map((m) => (m ? WORLD_KINDS.layered.resolve(m, ctx) : null)));
+  const A = L?.figures?.body, B = S?.figures?.body, Fb = F?.figures?.body, Sb = Sg?.figures?.body, Gb = Gx?.figures?.body;
   if (!A?.parts || !B?.parts || A.parts.length !== B.parts.length) return null;
   // (each part whose two bakes carry the same corners steps between them; one that does not (a piece the light splits
   // its own way) keeps its lit bake; two bakes of one tone are no cel, the light was not stepped)
@@ -281,7 +286,14 @@ async function celBody(manifest, ctx, jumps = null) {
     for (let v = 0; v < m.length; v++) m[v] = a[v * 3] !== b[v * 3] || a[v * 3 + 1] !== b[v * 3 + 1] || a[v * 3 + 2] !== b[v * 3 + 2] ? 255 : 0;
     return m.toString('base64');
   };
-  const parts = A.parts.map((p, i) => { if (!(lines(p, B.parts[i]) && p.col !== B.parts[i].col)) return p; const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null; return { ...p, colS: B.parts[i].col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}) }; });
+  // (a part the gear marks is kept whatever its two bakes: one tone (the Galaxy colour too dark for the light to step), or
+  // split by the light its own way (its shade then its lit tone): the page draws it by its mark, not its tone)
+  const parts = A.parts.map((p, i) => {
+    const x = Gb ? faceOf(p, i, Gb) : null, steps = lines(p, B.parts[i]) && p.col !== B.parts[i].col;
+    if (!steps && !x) return p;
+    const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null;
+    return { ...p, colS: steps ? B.parts[i].col : p.col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}), ...(x ? { galM: x } : {}) };
+  });
   if (!parts.some((p) => p && p.colS)) return null;
   return { ...L, figures: { ...L.figures, body: { ...A, toon: true, parts } } };
 }
@@ -1716,6 +1728,25 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           const battleSwings = !(wielder || mover) && rawSpec.moves && typeof rawSpec.moves === 'object' && Object.values(rawSpec.moves).some((c) => typeof c === 'string' && c.startsWith('swing_')) ? { swings: { contact: BATTLE_SWING_CONTACT } } : {};
           const heroOpts = { swing, ...(piloted ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(cardSlot ? { swings: { contact: cardSlot.strikeContact, word: cardSlot.swing, ...(fireFoot ? { fire: fireFoot } : {}), body: true, ...(cardSlot.art ? { style: cardSlot.art } : {}), ...(cardSlot.words ? { words: cardSlot.words } : {}), ...(cardSlot.aim ? { aim: cardSlot.aim } : {}) } } : {}), ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) };
           const fig0 = await heroFigure(name, rawSpec, heroOpts);
+          // A SABER DRAWN ONLY TO CUT (the rule's `sheathe`, feel/saber.js: a light saber's hero): what the hero holds marked
+          // corner by corner (`heldM`), the corners the hand's part has past its own with nothing held (the same hero baked
+          // bare: the held piece's are laid after the hand's), so the page shows them only through a cut. A part the bare
+          // bake does not open the same, unmarked: the saber shown as it was
+          // (a STORED hero, `heroRef` (a game's adopted hero or co-star): its recipe read and its bare twin baked from it, inline)
+          const storedHero = !rawSpec.hero && typeof rawSpec.heroRef === 'string' ? await (async () => { const { SketchRepository } = await import('@/lib/db/repositories/sketches'); return SketchRepository.getByRef(rawSpec.heroRef)?.manifest ?? null; })() : null;
+          const heldHero = rawSpec.hero ?? storedHero?.hero ?? null;
+          if (heldHero && heldHero.gear && Array.isArray(fig0?.parts) && (payload.entities || []).some((e) => e && e.body && e.body.figure === name && e.rule && e.rule.sheathe)) {
+            const { gear: _held, ...bare } = heldHero, { heroRef: _ref, ...rest } = rawSpec;
+            const figB = await heroFigure(name, rawSpec.hero ? { ...rawSpec, hero: bare } : { ...rest, layered: { ...storedHero, hero: bare } }, heroOpts);
+            fig0.parts = fig0.parts.map((p, i) => {
+              const q = figB?.parts?.[i];
+              if (!p || !q || typeof p.pos !== 'string' || typeof q.pos !== 'string' || p.pos === q.pos) return p;
+              const a = Buffer.from(p.pos, 'base64'), b = Buffer.from(q.pos, 'base64');
+              if (a.length <= b.length || !a.subarray(0, b.length).equals(b)) return p;
+              const m = Buffer.alloc(a.length / 12); m.fill(255, b.length / 12);
+              return { ...p, heldM: m.toString('base64') };
+            });
+          }
           // A TAUR (`taur`: a lower body's own figure spec, a beast's, figures/taur.js): this hero's torso, arms and head
           // stood on that body's withers, one skeleton and one skin, its swings on the beast's gaits. Absent, as it was
           const fig = rawSpec.taur && typeof rawSpec.taur === 'object' ? await (async () => {
@@ -1761,6 +1792,9 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           if (rawSpec.crowd === 'real') { const { realCrowdKept } = await import('@/lib/graph/figures/crowd-kept.js'); Object.assign(payload.figures, await realCrowdKept(name, rawSpec, figure)); continue; }
           if (rawSpec.crowd === true) { const { crowdFigure } = await import('@/lib/graph/figures/crowd-figure.js'); payload.figures[name] = crowdFigure(figure, { ...(Number.isFinite(rawSpec.budget) ? { budget: rawSpec.budget } : {}), ...(rawSpec.stand === true ? { stand: true } : {}) }); continue; }
           payload.figures[name] = moves ? await atRigFidelity({ ...figure, juice: moves }) : figure;
+          // (a hero's GALAXY TINT, its gear's galaxy in its own colours, gameworld/herobots.js GALAXY_TINTS: the figure carries
+          // it, the page's galaxy reads it; none, the galaxy's own)
+          if (rawSpec.galaxy && typeof rawSpec.galaxy === 'object') payload.figures[name] = { ...payload.figures[name], galaxy: rawSpec.galaxy };
           // THE PLAY GRADE HELD (figures/figure-lod.js): a play-grade world's figure that bakes over its budget (a hero on a
           // head that does not lower its own sampling: the realistic body, its garments, its gear) is simplified part by part
           // under it: a figure no player pilots to a foe's budget, its face's morphs dropped (never framed close at this
@@ -1809,6 +1843,23 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // its arm raised level along the facing, measured off the rest rig as shares of the figure's height (its side
           // from the middle, its height, its reach ahead; a right arm's side +), so the runtime fires from it at the body's own height:
           // worlds/controllable/buster.js; the page raises that arm as it fires)
+          // THE WALL SLIDE'S HUG (a card's `jumps.wall`, rules-platform.js `takes.wall`): the body is held off a wall at its
+          // collider's radius, its shoulders' half-width, but slides with its back to it, a body far thinner front to back;
+          // measured off the slide's held pose (the furthest back of its feet and hands, and the flesh of a heel past its
+          // ankle), the page draws it that much nearer the wall while it clings, so the sole and the palm meet it. No wall
+          // clip ⇒ as it was
+          const wc = figure.clips && figure.clips.wall;
+          if (wc && wc.b && wc.k > 0 && figure.figH > 0) {
+            const nb = figure.bones.length, i = wc.once ? Math.round(0.5 * (wc.k - 1)) : Math.floor(0.5 * wc.k) % wc.k;
+            let back = 0;
+            figure.bones.forEach((b, j) => { if (/^(foot|toes|hand)[LR]$/.test(b.id) && Number.isFinite(wc.b[(i * nb + j) * 7 + 5])) back = Math.min(back, wc.b[(i * nb + j) * 7 + 5]); });
+            const share = (WALL_HEEL - back) / figure.figH;
+            payload.entities = payload.entities.map((e) => {
+              if (!(e.rule && e.rule.cling && e.rule.takes && e.rule.takes.wall && e.body && e.body.figure === name)) return e;
+              const hug = Math.round(((e.rule.collideRadius ?? 0) - share * (e.rule.collideHeight || 1.7)) * 1e4) / 1e4;
+              return hug > 0 ? { ...e, rule: { ...e.rule, cling: { ...e.rule.cling, hug } } } : e;
+            });
+          }
           const cb = (figure.bones || []).find((b) => /^buster[LR]$/.test(b.id)), H = figure.figH;
           if (cb && H > 0) {
             const S = cb.id.slice(-1), bone = (n) => figure.bones.find((b) => b.id === n), U = bone(`upperArm${S}`), F = bone(`foreArm${S}`);
@@ -1819,14 +1870,16 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
               // (and by what the body plays when it fires: the shoulder where the move's own clip holds it mid-move, a
               // dash's lean and sink, a jump's held pose; the runtime fires from the one its locomotion names)
               const ui = figure.bones.indexOf(U), nb = figure.bones.length, moves = {};
-              for (const st of ['dash', 'jump_up', 'jump_fwd']) {
+              for (const st of ['dash', 'jump_up', 'jump_fwd', 'wall']) {
                 const C = figure.clips && figure.clips[st];
                 if (!C || !C.b || !(C.k > 0)) continue;
                 const i = C.once ? Math.round(0.5 * (C.k - 1)) : Math.floor(0.5 * C.k) % C.k, o = (i * nb + ui) * 7 + 4;
                 if (Number.isFinite(C.b[o + 2])) moves[st] = at([C.b[o], C.b[o + 1], C.b[o + 2]]);
               }
               const muzzle = { ...at(U.head), ...(Object.keys(moves).length ? { moves } : {}) };
-              payload.entities = payload.entities.map((e) => (e.rule && e.rule.buster && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, buster: { ...e.rule.buster, muzzle } } } : e));
+              // (on the wall, the muzzle drawn nearer it by the hug, as the body is)
+              const hugged = (e) => (muzzle.moves && muzzle.moves.wall && e.rule.cling && e.rule.cling.hug > 0 ? { ...muzzle, moves: { ...muzzle.moves, wall: { ...muzzle.moves.wall, ahead: r4(muzzle.moves.wall.ahead - e.rule.cling.hug / (e.rule.collideHeight || 1.7)) } } } : muzzle);
+              payload.entities = payload.entities.map((e) => (e.rule && e.rule.buster && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, buster: { ...e.rule.buster, muzzle: hugged(e) } } } : e));
             }
           }
           // A FOE'S BLADE (a card's held swing baked on this figure, `cardSlot`, gameworld/foe-blade.js): its blow's reach and

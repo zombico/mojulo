@@ -12,11 +12,13 @@
  *
  * What a level step says of its turn (all optional; a step that says none plays as it always has):
  *
- *   picks: [{ id, from: { slice: '<a slice the level consumes>' } | { options: ['<id>' | { id, name?, about?, gun? }, …] },
+ *   picks: [{ id, from: { slice: '<a slice the level consumes>' } | { options: ['<id>' | { id, name?, about?, gun?, art? }, …] },
  *            min?, max?, ask?, hint?, keep? }]
  *          what the player chooses before the level loads, in order; `id` is the name the choice lands under in the
  *          session; from a slice the choice is which of its members go in (the contract's consumes pick), from
- *          options it is the game's own words (a difficulty, a mode; an option may say its name and what it means);
+ *          options it is the game's own words (a difficulty, a mode; an option may say its name and what it means, and
+ *          its picture, `art`: a sketch's ref, a hero's, drawn as its portrait, or an image's address; options that all
+ *          have one are laid side by side as faces);
  *          min (1; 0: may be passed) to max (1); ask: the question as the screen says it (its id when not said),
  *          hint: a line under it; keep: how long the choice lasts, `level` (asked before every level: the default)
  *          or `game` (asked once, then held by the save: a difficulty)
@@ -68,7 +70,7 @@ export const TURN_KEYS = Object.freeze(['picks', 'start', 'end']);
 const PICK_KEYS = ['id', 'from', 'min', 'max', 'ask', 'hint', 'keep'];
 export const PICK_KEEPS = Object.freeze(['level', 'game']);
 // (an option may say what gun it is: the pick draws it as its wireframe, mana-ui's guns.js)
-const OPTION_KEYS = ['id', 'name', 'about', 'gun'];
+const OPTION_KEYS = ['id', 'name', 'about', 'gun', 'art'];
 // an option as written: a word, or { id, name?, about? }
 const optionId = (o) => (isObj(o) ? o.id : o);
 const optionOk = (o) => isStr(o) || (isObj(o) && isStr(o.id) && Object.keys(o).every((k) => OPTION_KEYS.includes(k) && isStr(o[k])));
