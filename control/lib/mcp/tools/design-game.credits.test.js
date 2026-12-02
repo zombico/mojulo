@@ -58,3 +58,18 @@ describe('design_game credits', () => {
     expect(stored('x')).toBeUndefined();
   });
 });
+
+describe('create_game credits', () => {
+  it('stamps an arena game with the kept name and the studio that made it; never a light-shell game', async () => {
+    const { createGameHandler } = await import('./create-game.js');
+    const { scaffoldGameFromKit } = await import('@/lib/graph/game/kits.js');
+    const kit = scaffoldGameFromKit('dungeon-crawler', { title: 'Crypt', levels: [{ ref: 'cg-crypt-1', exit: [20, 0, 0] }] });
+    for (const ref of Object.keys(kit.levelChannels)) SketchRepository.create({ ref, title: ref, manifest: { kind: 'controllable', entities: [{ id: 'hero', rule: { type: 'walk' }, transform: { pos: [0, 0, 2] } }], game: kit.levelChannels[ref] } });
+    const game = (ref) => ({ title: 'Crypt', store: kit.store, levels: kit.gameLevels, allow_unaudited: true, ref });
+    await createGameHandler(game('cg-plain'));
+    expect(stored('cg-plain').credits).toBeUndefined();
+    CreditDefaults.set({ by: 'Fulgren' });
+    await createGameHandler(game('cg-arena'));
+    expect(stored('cg-arena').credits).toEqual({ by: 'Fulgren', studio: getServerVersion() });
+  });
+});

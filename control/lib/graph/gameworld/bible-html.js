@@ -82,6 +82,7 @@ import { feelSuggestion } from './feel/suggest.js';
 import { POLES } from './feel/cards.js';
 import { planCourse } from '../skyscape/course.js';
 import { DRAGONS } from '../boss/dragons.js';
+import { creditsOf } from './credits.js';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const plate = (name, svg) => `<!--plate:${name}-->${svg}<!--/plate-->`;
@@ -347,6 +348,20 @@ ${R.suggest ? `<p class="muted">The brief's words point at: ${R.suggest.map((g) 
 </details>`;
 }
 
+// the credits (credits.js): each line the game rolls, and what it is read from; the game rolls the depth it is set to,
+// the book shows the detail either way. A world without credits shows nothing
+const FROM_WORDS = { rail: 'the pitch locked', brief: 'the ask', quick: 'the ask', ask: 'the ask', studio: 'the studio', extra: 'written by hand' };
+const fromWord = (f) => FROM_WORDS[f] ?? (f.startsWith('review:') ? `a verdict on ${f.slice(7)}` : f.startsWith('brought:') ? `brought: ${f.slice(8)}` : f);
+function creditsHtml(world) {
+  if (world.credits === undefined) return '';
+  let K = null;
+  try { K = creditsOf(world.credits?.depth === 'detailed' ? world : { ...world, credits: { ...world.credits, depth: 'detailed' } }); } catch { return ''; }
+  if (!K) return '';
+  const lines = K.roll.map((r) => `<li><b>${esc(r.role)}</b> ${esc(r.names.join(', '))} <span class="muted">(${esc(r.from.map(fromWord).join('; '))})</span></li>`).join('');
+  const rolled = (world.credits.depth ?? 'quick') === 'quick' ? 'The game rolls the quick credits: the creator and the studio. In detail:' : 'The game rolls these, in this order, then the cast.';
+  return `<section class="part" id="credits"><div class="part-h"><span class="eyebrow">Credits</span><h2>Who made it</h2></div><p class="lede">${rolled}</p><ul class="decided">${lines}</ul>${K.open ? '<p class="muted">The creator is not named yet: their lines wait for credits.by.</p>' : ''}</section>`;
+}
+
 // the backdrop (lorecube/backdrop.js): the setting's lore as extracted. What the text says happened, in order and by
 // stretch; how the world stands; what is open, planted and unsaid; the author's choices where given. A world without
 // one shows nothing. A reading that is the tool's is marked (inferred), never passed off as the text's
@@ -543,7 +558,7 @@ ${regionsPart}<section class="part" id="civilizations"><div class="part-h"><span
 ${levels}
 ${BX ? `${BX.section}
 ` : ''}${FX ? `${FX.section}
-` : ''}${storyPart}<section class="part" id="open"><div class="part-h"><span class="eyebrow">Open</span><h2>Beyond the ground</h2></div><div class="cards">${open}</div></section>
+` : ''}${storyPart}<section class="part" id="open"><div class="part-h"><span class="eyebrow">Open</span><h2>Beyond the ground</h2></div><div class="cards">${open}</div></section>${creditsHtml(world)}
 <footer><span class="eyebrow">Every plate drawn from its recipe</span><span class="eyebrow">Scapeshift</span></footer>
 </div></body></html>`;
 }

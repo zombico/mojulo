@@ -40,12 +40,14 @@
  *                                 book's). Absent `credits`, the front as given (none stays none); with them and no
  *                                 front, a front of the credits alone (the title's menu and the end card are where a
  *                                 roll is seen); a roll the world's own front writes is kept as written
+ *   (a game manifest's own credits, an arena game's and the roll an export writes: game/game-credits.js)
  *
  * Pure: no database, no clock.
  */
 import { DEPARTMENTS, chapterOfPart, chapterBook } from './chapters.js';
 import { INTAKE_KINDS, INTAKE_KIND_IDS, readIntake, CREDIT_NAME_MAX } from './intake.js';
 import { PILLARS } from './production.js';
+import { STUDIO, STUDIO_VERSION, studioName } from '../game/game-credits.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const KEYS = ['by', 'depth', 'studio', 'agent', 'extra', 'thanks'];
@@ -53,8 +55,7 @@ export const CREDIT_DEPTHS = Object.freeze(['quick', 'detailed']);
 /** The most lines a roll carries (game/play-front.js). */
 export const ROLL_MAX = 60;
 const THANKS_MAX = 280;
-const STUDIO = 'mojulo studio';
-const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+const VERSION = STUDIO_VERSION;
 // (the verdicts that say the creator directed a part: an approval, or a part sent back with a note)
 const DIRECTED = new Set(['approved', 'revise']);
 
@@ -88,7 +89,6 @@ export function readCredits(v) {
   return v;
 }
 
-const studioName = (C) => [C.studio ? `${STUDIO} ${C.studio}` : STUDIO, C.agent?.trim()].filter(Boolean).join(' ');
 const uniq = (xs) => [...new Set(xs.filter(Boolean))];
 
 export function creditsOf(world) {

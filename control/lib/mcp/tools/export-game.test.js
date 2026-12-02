@@ -77,6 +77,15 @@ describe('export_game — pixelizer branch', () => {
     expect(readme).toContain('How to re-mint');
   });
 
+  it('says who made it in the README, where the game carries its credit (game/game-credits.js)', async () => {
+    const manifest = { kind: 'game', engine: 'pixelizer', reducer: 'brickster', title: 'Brickster', credits: { by: 'Fulgren', studio: '3.2.0' } };
+    SketchRepository.create({ title: 'Brickster', manifest, ref: 'sk_eg_credited' });
+    const result = await exportGameHandler({ ref: 'sk_eg_credited' });
+    const readme = readFileSync(path.join(result.dir, 'README.md'), 'utf8');
+    expect(readme).toContain('## Credits\n\nMade by Fulgren with mojulo studio 3.2.0\n');
+    expect(readme.indexOf('## Credits')).toBeLessThan(readme.indexOf('## Provenance'));
+  });
+
   it('is deterministic — same row exports byte-identical game.html', async () => {
     const first = readFileSync(path.join(OUT, 'sk_eg_brick', 'game.html'));
     await exportGameHandler({ ref: 'sk_eg_brick' });

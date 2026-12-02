@@ -7,6 +7,7 @@ import { DEPARTMENTS } from './chapters.js';
 import { INTAKE_KINDS } from './intake.js';
 import { readGameworld, runSteps, MEADOWMARK } from './index.js';
 import { validateGameManifest } from '../game/game-manifest.js';
+import { gameworldBibleHtml } from './bible-html.js';
 
 const world = (extra = {}) => ({ id: 'w', levels: { one: { walk: { nodes: { path: { trail: {} } } } } }, ...extra });
 const deptName = (id) => DEPARTMENTS.find((D) => D.id === id).name;
@@ -135,5 +136,17 @@ describe('into the game', () => {
     // (everything but the front is the game it always was)
     const { front: _f, ...rest } = G;
     expect(rest).toEqual(bare);
+  });
+});
+
+describe('in the book', () => {
+  it('shows every line with what it is read from, at either depth; a world without credits shows nothing', () => {
+    const W = world({ review: { 'level:one': { status: 'approved', print: '00000000' } }, credits: { by: 'Fulgren' } });
+    const html = gameworldBibleHtml(W);
+    expect(html).toContain('id="credits"');
+    expect(html).toContain('The game rolls the quick credits');
+    expect(html).toContain(CREDIT_ROLES.worlds);
+    expect(html).toContain('a verdict on level:one');
+    expect(gameworldBibleHtml(world())).not.toContain('id="credits"');
   });
 });
