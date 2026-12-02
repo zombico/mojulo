@@ -6,7 +6,11 @@
  * turn, the middle rank's a massif (matte-paint/terrain-mound.js: real terrain, each its own). The world's own colours and its own sun; snow and
  * trees only where the world has a green land (an airless world takes mesas, bare).
  *
- *   readBackdrop(v)       a trail's `backdrop` (true, or { peaks?, snow?, trees?, mist? }) → the words | null
+ *   readBackdrop(v)       a trail's `backdrop` (true, or { peaks?, snow?, trees?, mist?, landmark?, falls?, lake?,
+ *                         planet? }) → the words | null. The far things (matte-paint/far-things.js), each opt-in: a
+ *                         `landmark` ('keep', 'tower', 'ruin') between the ranks, the walk's destination; a waterfall
+ *                         (`falls`) down the middle rank's first mountain; a `lake` at the back rank's foot; a `planet`
+ *                         ('earth', 'ringed', 'moon') high in the sky
  *   planBackdrop(B, { seed, green, scale })  → the pieces, back to front: { kind: 'mound', M (hero-mound's words), snow,
  *                         mist, ppm } | { kind: 'trees', distance, width, trees, height, mist, ppm }. `scale` is the
  *                         world's: { trees: [lo, hi] its own trees' heights, ridge: its nearest far ridge's top }
@@ -16,8 +20,9 @@
  * Pure: a hash of the seed places every piece.
  */
 import { hash3 } from '../era/dirt.js';
+import { LANDMARK_KINDS, PLANET_KINDS } from './far-things.js';
 
-export const BACKDROP_DEFAULT = Object.freeze({ peaks: 3, snow: true, trees: true, mist: 0.5 });
+export const BACKDROP_DEFAULT = Object.freeze({ peaks: 3, snow: true, trees: true, mist: 0.5, landmark: false, falls: false, lake: false, planet: false });
 /** How the ranks stand (metres past the land's far edge, the mound's height and breadth, the strip's pixels a metre: the
  *  back rank coarser than the front, the page's cost kept to what it can see). */
 export const BACKDROP_RANKS = Object.freeze({
@@ -28,6 +33,13 @@ export const BACKDROP_RANKS = Object.freeze({
   // skirts draw their clumps, so the near trees stay the picture's measure; the mountains' heights × the world's own
   // nearest far ridge's top over `ridge` metres (the meadow's), held to `ridgeRange`)
   scale: Object.freeze({ trees: 0.5, ridge: 40, ridgeRange: Object.freeze([0.6, 1.6]) }),
+  // (the FAR THINGS, matte-paint/far-things.js: the landmark before the middle rank and well off the walk's line (`off`
+  // metres to the open side, so the near stones ahead do not hide it), its height a share of the back rank's lowest,
+  // its breadth of its height; the lake at the back rank's foot, a few metres of water seen edge on; a planet
+  // high in the sky, its disc's angular size and its height over the horizon, in degrees)
+  landmark: Object.freeze({ distance: 8, height: 0.55, width: 0.9, ppm: 5, off: Object.freeze([28, 44]) }),
+  lake: Object.freeze({ before: 8, width: 300, height: 2.6, ppm: 4 }),
+  planet: Object.freeze({ size: 11, elevation: 24, side: 0.35, px: 160 }),
 });
 
 /** A trail's `backdrop`: true, or { peaks?: 1..5, snow?: boolean, trees?: boolean, mist?: 0..1 }; false/absent → null. */
@@ -40,6 +52,9 @@ export function readBackdrop(v, at = 'trail.backdrop') {
   if (!(Number.isInteger(B.peaks) && B.peaks >= 1 && B.peaks <= 5)) throw new Error(`stage: ${at}.peaks is 1 to 5`);
   if (typeof B.snow !== 'boolean' || typeof B.trees !== 'boolean') throw new Error(`stage: ${at}.snow and .trees are true or false`);
   if (!(typeof B.mist === 'number' && B.mist >= 0 && B.mist <= 1)) throw new Error(`stage: ${at}.mist is 0 to 1`);
+  if (B.landmark !== false && !LANDMARK_KINDS.includes(B.landmark)) throw new Error(`stage: ${at}.landmark is ${LANDMARK_KINDS.join(', ')} or false: the walk's destination on the horizon`);
+  if (B.planet !== false && !PLANET_KINDS.includes(B.planet)) throw new Error(`stage: ${at}.planet is ${PLANET_KINDS.join(', ')} or false: a world hung in the sky`);
+  if (typeof B.falls !== 'boolean' || typeof B.lake !== 'boolean') throw new Error(`stage: ${at}.falls and .lake are true or false`);
   return B;
 }
 
@@ -52,10 +67,20 @@ export function planBackdrop(B, { seed = 1, green = true, scale = null } = {}) {
     const R = BACKDROP_RANKS.back, side = nBack === 1 ? (hash3(i, 1, S) - 0.5) * 0.5 : mix([-0.75, 0.75], i / (nBack - 1)) + (hash3(i, 1, S) - 0.5) * 0.3;
     out.push({ kind: 'mound', M: { shape: backShape(i), side, distance: mix(R.distance, hash3(i, 2, S)), height: tall(R.height, hash3(i, 3, S)), width: mix(R.width, hash3(i, 4, S)) }, snow: green && B.snow ? R.snow : 0, mist: B.mist, ppm: R.ppm, seed: i + 1 });
   }
+  const backs = out.slice();
+  // (the LAKE at the back rank's foot, before its nearest mountain)
+  if (B.lake) { const L = BACKDROP_RANKS.lake; out.push({ kind: 'lake', distance: Math.max(6, Math.min(...backs.map((b) => b.M.distance)) - L.before), width: L.width, height: L.height, ppm: L.ppm, seed: 31 }); }
+  // (the LANDMARK between the ranks, on the side the middle rank leaves open: the walk's destination)
+  const midSide = nMid ? -1 : 1;
+  if (B.landmark) { const L = BACKDROP_RANKS.landmark, h = Math.round(Math.min(...backs.map((b) => b.M.height)) * L.height * 100) / 100; out.push({ kind: 'landmark', what: B.landmark, distance: L.distance, off: -midSide * Math.round(mix(L.off, hash3(1, 9, S)) * 100) / 100, height: h, width: Math.round(h * L.width * 100) / 100, ppm: L.ppm, seed: 41 }); }
   for (let i = 0; i < nMid; i++) {
     const R = BACKDROP_RANKS.middle, side = (i % 2 ? 1 : -1) * (0.45 + 0.35 * hash3(i, 5, S));
-    out.push({ kind: 'mound', M: { shape: green ? 'massif' : 'mesa', side, distance: mix(R.distance, hash3(i, 6, S)), height: tall(R.height, hash3(i, 7, S)), width: mix(R.width, hash3(i, 8, S)) }, snow: 0, mist: B.mist, ppm: R.ppm, seed: 11 + i });
+    // (the WATERFALL down the first of the middle rank, or the first of the back where none stands before it)
+    out.push({ kind: 'mound', M: { shape: green ? 'massif' : 'mesa', side, distance: mix(R.distance, hash3(i, 6, S)), height: tall(R.height, hash3(i, 7, S)), width: mix(R.width, hash3(i, 8, S)) }, snow: 0, mist: B.mist, ppm: R.ppm, seed: 11 + i, ...(B.falls && green && i === 0 ? { falls: 0.5 } : {}) });
   }
+  if (B.falls && green && !nMid) out[0].falls = 0.45;
+  // (a PLANET high in the sky, to a side)
+  if (B.planet) { const L = BACKDROP_RANKS.planet; out.push({ kind: 'planet', what: B.planet, size: L.size, elevation: L.elevation, side: L.side * (hash3(2, 9, S) < 0.5 ? -1 : 1), px: L.px, seed: 51 }); }
   if (green && B.trees) {
     // (the firs' height from the world's own trees, the strip as tall as its tallest row needs over its foot)
     const R = BACKDROP_RANKS.trees, world = scale?.trees ?? [6, 10], trees = Math.round(((world[0] + world[1]) / 2) * BACKDROP_RANKS.scale.trees * 100) / 100;

@@ -281,3 +281,19 @@
   (about 5% of it), 162 more quads, and about 0.2 s more to build the first time (painted once and kept by its key).
 - The mound painter takes `snow` and `mist` (`matte-paint/hero-mound.js`).
 
+**Far things: a destination, a waterfall, a lake, a planet.**
+
+- A backdrop takes four more words, each opt-in, painted as its mountains are, in its world's colours and sun
+  (`matte-paint/far-things.js`):
+  - `landmark` ('keep', 'tower', 'ruin'): the walk's destination on the horizon. A keep is a curtain wall, a great
+    tower and two lesser, with cone roofs in the world's roof red and smoke rising from the keep. A tower stands alone
+    with a lamp lit near its top; a ruin is broken columns and a fallen lintel. Each is in the world's stone, lit on
+    the sun's side, on a grassed knoll. It stands before the middle rank, 28 to 44 m off the walk's line to the side
+    the mountains leave open, so the stones ahead do not hide it; its height is a share of the back rank's.
+  - `falls`: a waterfall down the middle rank's first mountain (`matte-paint/terrain-mound.js` `falls`): a white
+    thread from a third of the way down, streaked, spray widening at its foot.
+  - `lake`: a strip of still water at the back rank's foot, its top barely over the land: the sky held in it, the far
+    shore's dark reflection, the sun's glints.
+  - `planet` ('earth', 'ringed', 'moon'): a world high in the sky, lit on the sun's side; an earth has oceans, land,
+    cloud and a rim of air; a giant has its ring. Drawn as sky, so a cube's air leaves it clear.
+

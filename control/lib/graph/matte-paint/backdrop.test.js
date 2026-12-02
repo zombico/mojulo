@@ -9,7 +9,7 @@ describe('the painted backdrop (matte-paint/backdrop.js)', () => {
     expect(readBackdrop(true)).toEqual({ ...BACKDROP_DEFAULT });
     expect(readBackdrop({ peaks: 2, trees: false }).trees).toBe(false);
     expect(() => readBackdrop({ peaks: 9 })).toThrow(/peaks/);
-    expect(() => readBackdrop({ lake: true })).toThrow(/not a setting/);
+    expect(() => readBackdrop({ river: true })).toThrow(/not a setting/);
   });
 
   it('plans its ranks back to front: snowy peaks behind, lower ones before them, a tree line in front', () => {

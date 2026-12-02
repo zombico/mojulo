@@ -10,7 +10,7 @@
  *   painting only what rises over the nearer land; its height normalised to the card's, its foot under the land.
  *   The PAINT: its normal lit by the world's sun as it falls on each column of the arc; ROCK where it is steep, GRASS
  *   where it lies back, SNOW over its snow line where the slope holds it (white where the sun finds it, the sky's blue in
- *   its shade); its back paler through the air within it, MIST in its foot.
+ *   its shade); its back paler through the air within it, MIST in its foot; a WATERFALL (`falls`) down its face.
  *
  *   paintTerrainMound(spec) → { W, H, rgba, url }   hero-mound's spec (shape peak, crag or massif)
  *   TERRAIN_MOUND                                   the painter's words (each shape's operations and its erosion)
@@ -25,6 +25,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const lin = (u) => { const v = u / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const lin255 = (u) => { const v = u / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
 const srgb = (v) => Math.round(255 * (v <= 0.0031308 ? Math.max(0, v) * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
 
 /** The painter's words: the field's depth (a share of its breadth) and cells; the eye's rise (how much farther ground
@@ -84,6 +85,23 @@ export function paintTerrainMound(s) {
       if (s.mist > 0) c = c.map((v, q) => mix(v, mistC[q], s.mist * T.mist * 2 * (1 - smooth(1, 0.3 * zmax, z))));
       for (let py = Math.max(0, row); py < horizon; py++) { const i = (py * Wp + px) * 4; rgba[i] = srgb(Math.min(1, c[0])); rgba[i + 1] = srgb(Math.min(1, c[1])); rgba[i + 2] = srgb(Math.min(1, c[2])); rgba[i + 3] = 255; }
       horizon = Math.max(0, row);
+    }
+    // (a WATERFALL, `falls` (a share across): a white thread from a third of the way down the column to its foot,
+    // streaked as falling water is, its edges soft, spray widening at its foot; lit as the face it falls down)
+    if (s.falls > 0) {
+      const fw = Math.max(1.5, Wm * 0.018), dx = Math.abs(x - s.falls * Wm);
+      if (dx < fw * 2.2) {
+        let y0 = 0; while (y0 < Hp && rgba[(y0 * Wp + px) * 4 + 3] === 0) y0++;
+        const start = y0 + Math.round((Hp - y0) * 0.32), foot = Hp - Math.round(T.foot * s.ppm * 0.6);
+        for (let py = start; py < foot; py++) {
+          const t = (py - start) / Math.max(1, foot - start), wid = fw * (0.55 + 0.45 * t) * (1 + 1.2 * smooth(0.82, 1, t));
+          const edge = 1 - smooth(wid * 0.55, wid, dx), streak = 0.75 + 0.25 * vnoise(x / 0.6, py / (s.ppm * 6), S + 71), w = edge * Math.min(1, 0.4 + t * 2) * streak;
+          if (w <= 0.02) continue;
+          const i = (py * Wp + px) * 4, white = [0.92, 0.95, 0.98];
+          for (let q = 0; q < 3; q++) rgba[i + q] = srgb(mix(lin255(rgba[i + q]), white[q], Math.min(1, w)));
+          rgba[i + 3] = 255;
+        }
+      }
     }
     // (the sky over the column takes the colour at its top, so the cut's edge never filters to black)
     let y0 = 0; while (y0 < Hp && rgba[(y0 * Wp + px) * 4 + 3] === 0) y0++;

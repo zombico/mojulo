@@ -43,6 +43,7 @@ import { bakeStageLight } from './stage.js';
 import { readMound, heroMoundKey, MOUND_PAINT } from '../matte-paint/hero-mound.js';
 import { treeLineKey } from '../matte-paint/tree-line.js';
 import { readBackdrop, planBackdrop } from '../matte-paint/backdrop.js';
+import { farThingKey } from '../matte-paint/far-things.js';
 import { natureSite, trailFaces, trailRims, trailBerms, rockItems, treeItems, grassTufts, tube } from './nature.js';
 import { TRAIL_WEARS, wearOf, wearMarks, driftAt } from './trail-wear.js';
 import { blobTris } from '../vegetation/tree-mesh.js';
@@ -1034,7 +1035,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   if (BD) {
     const green = !!(st.grass && st.palette.foliage) && st.trail?.wear !== 'regolith', mistColour = rgbHex(st.palette.far.at(-1).map((v) => Math.min(1, v / 255 + 0.06)));
     // (sized from the world's own trees: the near trees stay the picture's measure)
-    for (const B of planBackdrop(BD, { seed: S, green, scale: { trees: st.trees?.heights, ridge: st.layers?.find((L) => !L.skirt)?.height?.[1] } })) ridges.push(...(B.kind === 'mound' ? heroMoundFaces(st, site, B.M, dir, S * 31 + B.seed, { snow: B.snow, mist: B.mist, mistColour, ppm: B.ppm }) : treeLineFaces(st, site, B, dir, S * 31 + B.seed, mistColour)));
+    for (const B of planBackdrop(BD, { seed: S, green, scale: { trees: st.trees?.heights, ridge: st.layers?.find((L) => !L.skirt)?.height?.[1] } })) ridges.push(...backdropFaces(st, site, B, dir, S * 31 + B.seed, mistColour));
   }
   // (a gritty polygon land's ground in detail: the path, the turf, the verge across the trail's fringe lanes; the land is
   // the bare ground, then the ribbon's lanes in order, then the rock. A paved trail, era/trail-dress.js `surface`, leans
@@ -1091,7 +1092,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (the stock's templates lifted out of the drawn faces, each stamped where its trees stand, in the shade a step down)
   const drawnFaces = TB ? drawnFaces0.filter((f) => !TB.isPhantom(f)) : drawnFaces0;
   const treeRepeats = TB ? TB.repeats(drawnFaces0.filter((f) => TB.isPhantom(f)), (p) => shadow(p, [0, 0, 1])) : [];
-  const cutouts = [...new Set(faces.filter((f) => /^isekai:.*:(fringe|blades|cumulus|spray|petals|sprig|rim|creep|leafcard)-|^sand:|^scree:|^heromound:|^treeline:/.test(f.texture || '')).map((f) => hdCloud(f.texture)))].sort();
+  const cutouts = [...new Set(faces.filter((f) => /^isekai:.*:(fringe|blades|cumulus|spray|petals|sprig|rim|creep|leafcard)-|^sand:|^scree:|^heromound:|^treeline:|^farthing:/.test(f.texture || '')).map((f) => hdCloud(f.texture)))].sort();
   // ── the frame ──
   const Fr = st.frame || { look: 28, top: { y: 22, lookY: 48 } };
   const y0 = 2.5, x0 = site.trailX(y0), y1 = Fr.look, x1 = site.trailX(y1), eye = [x0, y0, site.ground(x0, y0) + 1.7];
@@ -2312,13 +2313,13 @@ function gradeTrailLand(land, nb, ribbon, site, R0, { fx = 0, fy = 0, FS = 0, dr
 
 /** A trail's hero mound (matte-paint/hero-mound.js) as an arc of cards round the play's middle, past the land's far
  *  edge `distance` metres and `side` across the view, `width` round and `height` up, its foot under the near land. */
-function heroMoundFaces(st, site, M, sun, seed, { snow = 0, mist = 0, mistColour = '#ffffff', ppm = MOUND_PAINT.ppm } = {}) {
+function heroMoundFaces(st, site, M, sun, seed, { snow = 0, mist = 0, mistColour = '#ffffff', ppm = MOUND_PAINT.ppm, falls = 0 } = {}) {
   // (past the land's own far edge, not the trail's end: the land runs on past the walk)
   const c = [site.W / 2, site.D / 2], tx = site.trailX(site.D) + M.side * M.width * 0.35, ty = Math.max(site.D, gridY(site.grid, site.grid.ny - 1)) + M.distance;
   const R = Math.hypot(tx - c[0], ty - c[1]), am = Math.atan2(ty - c[1], tx - c[0]), half = M.width / (2 * R), a0 = am - half, a1 = am + half;
   const zLo = Math.round((site.ground(site.trailX(site.D), site.D - 0.5) - 8) * 100) / 100, zTop = Math.round((zLo + 8 + M.height * 1.08) * 100) / 100;
   const hex = (stop) => rgbHex(stop.map((v) => v / 255)), ramp = (k) => (st.palette[k] ?? st.palette.far).map(hex);
-  const key = heroMoundKey({ shape: M.shape, seed, R, a0, a1, zLo, zTop, H: M.height + 8, ppm, grass: ramp('grass'), rock: ramp('rock'), far: st.palette.far.map(hex), sun, snow, mist, mistColour });
+  const key = heroMoundKey({ shape: M.shape, seed, R, a0, a1, zLo, zTop, H: M.height + 8, ppm, grass: ramp('grass'), rock: ramp('rock'), far: st.palette.far.map(hex), sun, snow, mist, mistColour, falls });
   const N = Math.max(8, Math.ceil(M.width / 4)), at = (k, z) => { const a = a0 + ((a1 - a0) * k) / N; return [c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R, z]; };
   const out = [];
   for (let k = 0; k < N; k++) {
@@ -2326,6 +2327,38 @@ function heroMoundFaces(st, site, M, sun, seed, { snow = 0, mist = 0, mistColour
     out.push({ corners: [at(k, zLo), at(k + 1, zLo), at(k + 1, zTop), at(k, zTop)].map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, textureLit: true, uv: [[k / N, 0], [(k + 1) / N, 0], [(k + 1) / N, 1], [k / N, 1]].map((q) => q.map(r5)), group: 'isekai:mound' });
   }
   return out;
+}
+
+/** A backdrop's piece (matte-paint/backdrop.js planBackdrop) as faces: a mound, the tree line, a far thing. */
+function backdropFaces(st, site, B, sun, seed, mistColour) {
+  if (B.kind === 'mound') return heroMoundFaces(st, site, B.M, sun, seed, { snow: B.snow, mist: B.mist, mistColour, ppm: B.ppm, falls: B.falls ?? 0 });
+  if (B.kind === 'trees') return treeLineFaces(st, site, B, sun, seed, mistColour);
+  const hex = (stop) => rgbHex(stop.map((v) => v / 255)), ramp = (k, alt) => (st.palette[k] ?? st.palette[alt] ?? st.palette.rock).map(hex);
+  const c = [site.W / 2, site.D / 2], g = site.ground(site.trailX(site.D), site.D - 0.5), edgeY = Math.max(site.D, gridY(site.grid, site.grid.ny - 1));
+  // (an arc of cards `distance` past the land's far edge, `side` across, `width` round, from zLo to zTop)
+  const arc = ({ distance, side = 0, off = 0, width, zLo, zTop, key, group, n = null }) => {
+    const tx = site.trailX(site.D) + side * width * 0.6 + off, ty = edgeY + distance, R = Math.hypot(tx - c[0], ty - c[1]), am = Math.atan2(ty - c[1], tx - c[0]), half = Math.min(Math.PI * 0.45, width / (2 * R)), a0 = am - half, a1 = am + half;
+    const N = n ?? Math.max(4, Math.ceil((half * 2 * R) / 4)), at = (k, z) => { const a = a0 + ((a1 - a0) * k) / N; return [c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R, z]; };
+    return Array.from({ length: N }, (_, k) => { const a = a0 + ((a1 - a0) * (k + 0.5)) / N, nn = [-Math.cos(a), -Math.sin(a), 0].map(r5); return { corners: [at(k, zLo), at(k + 1, zLo), at(k + 1, zTop), at(k, zTop)].map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, textureLit: true, uv: [[k / N, 0], [(k + 1) / N, 0], [(k + 1) / N, 1], [k / N, 1]].map((q) => q.map(r5)), group }; });
+  };
+  if (B.kind === 'landmark') {
+    // (the sun along the card, up, toward the play: the card faces back along the way it is seen)
+    const dx = site.trailX(site.D) + B.off - c[0], dy = edgeY + B.distance - c[1], l = Math.hypot(dx, dy), along = [-dy / l, dx / l];
+    const key = farThingKey({ what: 'landmark', kind: B.what, seed, W: B.width, H: B.height, ppm: B.ppm, stone: ramp('rock'), roof: ramp('paint', 'fruit'), grass: ramp('grass'), far: st.palette.far.map(hex), sun: [sun[0] * along[0] + sun[1] * along[1], sun[2], 0] });
+    return arc({ distance: B.distance, off: B.off, width: B.width, zLo: Math.round((g - 3) * 100) / 100, zTop: Math.round((g - 3 + B.height) * 100) / 100, key, group: 'isekai:mound' });
+  }
+  if (B.kind === 'lake') {
+    const key = farThingKey({ what: 'lake', seed, W: B.width, H: B.height, ppm: B.ppm, sky: (st.palette.sky ?? st.palette.far).map(hex), far: st.palette.far.map(hex) });
+    return arc({ distance: B.distance, width: B.width, zLo: Math.round((g - 2) * 100) / 100, zTop: Math.round((g - 2 + B.height) * 100) / 100, key, group: 'isekai:mound' });   // (its top barely over the land: water lies flat)
+  }
+  // (a PLANET: one card far out ahead and to a side, `elevation` degrees over the horizon, `size` degrees across, facing
+  // the play; drawn as sky, the air clear of it)
+  const D = 600, am = Math.atan2(edgeY - c[1], site.trailX(site.D) - c[0]) + B.side, el = (B.elevation * Math.PI) / 180, half = D * Math.tan((B.size * Math.PI) / 360);
+  const ctr = [c[0] + Math.cos(am) * Math.cos(el) * D, c[1] + Math.sin(am) * Math.cos(el) * D, g + Math.sin(el) * D], u = [-Math.sin(am), Math.cos(am), 0], up = [0, 0, 1];
+  const wide = B.what === 'ringed' ? 2.2 : 1, ax = u.map((v) => v * half * wide), ay = up.map((v) => v * half), nn = [-Math.cos(am), -Math.sin(am), 0].map(r5);
+  const key = farThingKey({ what: 'planet', kind: B.what, seed, px: B.px, sun: [-(sun[0] * u[0] + sun[1] * u[1]), sun[2]] });
+  const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ctr.map((v, j) => v + a * ax[j] + b * ay[j]));
+  return [{ corners: cs.map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, uv: [[0, 0], [1, 0], [1, 1], [0, 1]], group: 'isekai:cloud', doubleSided: true }];
 }
 
 /** A backdrop's tree line (matte-paint/tree-line.js) as an arc of cards along the land's far edge, ahead of the walk,
