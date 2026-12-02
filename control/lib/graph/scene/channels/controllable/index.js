@@ -6351,7 +6351,9 @@ function __mojBackdrop(from, look, shift) {
   (function tick() {
     requestAnimationFrame(tick);
     const F = window.__mojForm, R = F && F.lit; if (!R) return;
-    const scan = n++ % 30 === 0, p = __world.pilotId && __world.byId[__world.pilotId], at = p && p.transform ? p.transform.pos : null;
+    // (the lamps nearest the pilot, or, while a scene's camera directs, nearest what it looks at: a machine across the
+    // hall lit by its own lamps, not the pilot's)
+    const scan = n++ % 30 === 0, p = __world.pilotId && __world.byId[__world.pilotId], C = __world.camera, at = C && C.rule && C.rule.type === 'shot' && Array.isArray(C.lookAt) ? C.lookAt : p && p.transform ? p.transform.pos : null;
     if (at) {
       const near = R.lamps.map((l) => [l, Math.hypot(l.at[0] - at[0], l.at[1] - at[1], l.at[2] - at[2])]).sort((a, b) => a[1] - b[1]);
       for (let i = 0; i < K; i++) { const l = near[i] && near[i][0]; U.uRlP.value[i].set(...(l ? l.at : [0, 0, -100])); U.uRlK.value[i].set(...(l ? l.key : [0, 0, 0])); U.uRlR.value[i] = l ? l.r : 1; }

@@ -85,4 +85,23 @@ describe('a shot on a big subject', () => {
     expect(st.byId.b.dormant).toBeFalsy(); expect(st.byId.b.transform.pos).toEqual([5, 6, 1]);
     expect(st.byId.a.transit).toBeFalsy(); expect(st.byId.b.transit).toBeFalsy();
   });
+
+  it('a glide that walks: an even pace, facing along its leg, the gait on a cycle a stride, its height kept', () => {
+    const W = { id: 'w', rule: { type: 'static' }, body: { type: 'box', size: [2, 2, 2], radius: 1, stride: 4 }, transform: { pos: [0, 0, 5], heading: 0 } };
+    const st = E.createWorld({ entities: [W, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'w' }, transform: { pos: [0, 50, 5], heading: 0 } }], pilot: 'w', camera: 'cam' });
+    E.castOps(st, [{ op: 'glide', who: 'w', points: [[0, 8, 5]], speed: 2, walk: true }]);
+    for (let i = 0; i < 60; i++) E.stepWorld(st, {}, 1 / 60, flat);
+    const e = st.byId.w;
+    expect(e.transform.pos[1]).toBeCloseTo(2, 1); expect(e.transform.pos[2]).toBe(5);    // (an even 2 m/s, its height carried)
+    expect(e.transform.heading).toBeCloseTo(Math.PI / 2, 5); expect(e.locomotion).toBe('forward');
+    expect(e.gaitPhase).toBeCloseTo(0.5, 1);                                            // (2 m of a 4 m stride)
+  });
+
+  it('a form op asks a body with forms for another; one without is untouched', () => {
+    const fr = (id, extra = {}) => ({ id, rule: { type: 'static' }, body: { type: 'box', size: [2, 2, 2], radius: 1 }, transform: { pos: [0, 0, 0], heading: 0 }, ...extra });
+    const st = E.createWorld({ entities: [fr('a', { forms: { walker: { rule: { type: 'static' } }, tank: { rule: { type: 'static' } } }, form: 'walker', transformDur: 0.5 }), fr('b'), { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'a' }, transform: { pos: [0, 50, 5], heading: 0 } }], pilot: 'a', camera: 'cam' });
+    E.castOps(st, [{ op: 'form', who: 'a', to: 'tank' }, { op: 'form', who: 'b', to: 'tank' }]);
+    for (let i = 0; i < 45; i++) E.stepWorld(st, {}, 1 / 60, flat);
+    expect(st.byId.a.form).toBe('tank'); expect(st.byId.b.form).toBeUndefined();
+  });
 });

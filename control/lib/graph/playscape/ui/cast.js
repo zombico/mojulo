@@ -73,7 +73,8 @@ export const CAST_THEN = Object.freeze({
   heal: '{ heal: who | { who, by? } } gives back body.hp (no by: all of it)',
   rearm: '{ rearm: who | { who, by? } } rounds for the weapon in its hand: by more in its reserve, or (no by, or no reserve) a full magazine',
   walk: "{ walk: { who, to: place | [places], speed?, then?: 'stay' | 'loop' | 'back', face?, pose?, find? } } a path: straight lines, the world's walls push it out; find: true walks each leg round what stands in the way",
-  glide: '{ glide: { who, to: place | [places], seconds? | speed?, face? } } a body carried along straight lines, its height with it (a point [x, y, z], a spot\'s z; [x, y] keeps the height it has: a ship come in, a pod lowered on its cables, a lift): no ground, walls or gait, each leg eased in and out, over seconds (the whole way) or at speed m/s (4); it holds at the last; arrive fires at each point',
+  form: '{ form: { who, to } } a body with forms takes another (a rigged frame: walker or tank): its own transform clip played over its beat',
+  glide: '{ glide: { who, to: place | [places], seconds? | speed?, face?, walk? } } a body carried along straight lines, its height with it (a point [x, y, z], a spot\'s z; [x, y] keeps the height it has: a ship come in, a pod lowered on its cables, a lift): no ground, walls or gait, each leg eased in and out, over seconds (the whole way) or at speed m/s (4); it holds at the last; arrive fires at each point; walk: true it walks its gait along the way instead, at an even pace, facing where it goes (a rigged frame\'s steps)',
   stop: 'end a walk, or a hold at a spot',
   rise: '{ rise: who } a body lying knocked out (a level\'s `lying`, a sleeper) gets up off its back, a body to walk again',
   holster: '{ holster: who } its weapon put away: nothing in its hands (the weapon menu\'s unarmed)',
@@ -306,7 +307,10 @@ export function readCastEffect(k, t, where, ctx = {}) {
     if (o.seconds !== undefined) { if (!(Number.isFinite(o.seconds) && o.seconds >= 0.2 && o.seconds <= 120)) throw new Error(`${w}.seconds is how long the whole way takes, 0.2 to 120`); out.seconds = o.seconds; }
     if (o.speed !== undefined) { if (!(Number.isFinite(o.speed) && o.speed > 0 && o.speed <= 400)) throw new Error(`${w}.speed is metres a second (to 400)`); out.speed = o.speed; }
     if (o.face !== undefined) { if (!Number.isFinite(o.face)) throw new Error(`${w}.face is degrees`); out.face = o.face; }
+    if (o.walk !== undefined) { if (o.walk !== true) throw new Error(`${w}.walk is true: it walks its gait along the way (a body with a walk: a rigged frame's), its height carried`); out.walk = true; }
   }
+  // (a body with forms takes another: a rigged frame folds into its tank form and back, its own clip played)
+  if (k === 'form') { if (!isStr(o.to)) throw new Error(`${w}.to is the form it takes (a rigged frame's: walker or tank)`); out.to = o.to; }
   return out;
 }
 
@@ -329,6 +333,7 @@ export function lowerCastEffect(t, on, frag, places = []) {
   const r = { on, do: 'ctrl', op: t.op, who: t.who };
   if (t.by !== undefined) r.by = t.by;
   for (const k of ['is', 'for', 'color', 'with', 'into', 'shake', 'k', 'spec', 'scale', 'slot', 'draw', 'target', 'push']) if (t[k] !== undefined) r[k] = t[k];
+  if (t.op === 'form') r.to = t.to;
   if (t.op === 'shake') delete r.who;
   if (BREAK_OPS.includes(t.op)) {
     if (!(t.op === 'dig' && t.who)) delete r.who;
@@ -367,7 +372,7 @@ export function lowerCastEffect(t, on, frag, places = []) {
     if (ps.some((p) => !p)) return frag;
     r.points = ps.map((p) => [p.at[0], p.at[1], Number.isFinite(p.at[2]) ? p.at[2] : null]);
     r.names = t.to.map((x, i) => (Array.isArray(x) ? String(i) : x));
-    for (const k of ['seconds', 'speed']) if (t[k] !== undefined) r[k] = t[k];
+    for (const k of ['seconds', 'speed', 'walk']) if (t[k] !== undefined) r[k] = t[k];
     const face = t.face ?? ps[ps.length - 1].face;
     if (Number.isFinite(face)) r.face = face;
   }

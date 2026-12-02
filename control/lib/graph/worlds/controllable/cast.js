@@ -38,6 +38,7 @@
  *     lift { is? }            take one status off, or all of them
  *     spawn / vanish { with? }   a TRANSIT the page plays as it comes or goes (smoke, hologram, scan, transporter):
  *                         e.transit = { is, dir: 'in' | 'out', t0 }
+ *     form { to }              a body with forms (forms.js) takes that one: e.wantTransform, its transform clip over its beat
  *     transfigure { into, with? }   who becomes into (minted asleep): into wakes where who stands, facing as it faces,
  *                         who goes; both carry the transit (default galvatron), linked by `to` / `from`; with
  *                         'cut' none, the one swapped for the other in a frame (a figure run through its poses)
@@ -188,6 +189,8 @@ export function buildCast(E) {
       const e = o && state.byId[o.who];
       if (!e || e.isCamera) continue;
       const t = state.time || 0;
+      // (a body with forms takes another: forms.js plays its transform clip over its beat)
+      if (o.op === 'form') { if (e.forms && e.forms[o.to] && e.form !== o.to) e.wantTransform = o.to; continue; }
       if (o.op === 'transfigure') {
         const B = state.byId[o.into];
         if (!B || B === e || B.isCamera || e.gone) continue;

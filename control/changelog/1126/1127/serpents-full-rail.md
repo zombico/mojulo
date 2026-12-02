@@ -454,3 +454,14 @@
   the gun, the blasts, the fold's clanks, the dive); its score tension under the level, battle as the floor opens, the
   level's own again at the dive; the radio over the action (both ends surprised) and, at the close, Chandler telling
   Coral to get out.
+- A machine's `rig: true` stands it as the artillery range rigs its frame (combat/frames.js: each body on its bone, its
+  walk keyed by its own gait, its tank form and the fold between), its gait's stride on its body and, a frame that
+  rolls, its two forms (forms.js); this replaces the fold in poses. A glide that walks (`walk: true`) moves a body at an
+  even pace facing along its way, its gait's phase on a cycle a stride, its height still carried; a scene's `form`
+  asks a body with forms for another, its own transform clip played over its beat. A night building's bodies take its
+  lamps (the stage's `shade`, HALL_SHADE): each lit by the lamps that reach it and throwing its shadow on the floor from
+  the one that lights it most; while a scene's camera directs, the lamps nearest what it looks at. The page's sound
+  unlocks on a key's release and any press too (a scene takes the keydown), and a level with an opening framed where no
+  shell answers (an artifact) shows its title, so the press that starts it is the gesture its sound waits for. The
+  aftermath: nothing said over the action, the two of them taken aback after it and Chandler telling Coral to get out;
+  its walker rigged, walking off the platform and folding with its own clip.

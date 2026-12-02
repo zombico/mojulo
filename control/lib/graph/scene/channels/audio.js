@@ -152,7 +152,12 @@ ${combat ? `    __engs = { explore: __BEATS.createEngine(__beatsCtx), combat: __
 renderer.domElement.addEventListener('pointerdown', __beatsUnlock);
 // (a key, a pad's play or the game shell's word that sound is on also unlock it: a game played on the keys or hosted in the
 // shell's frame, which delegates autoplay, is never clicked, and was silent)
-window.addEventListener('keydown', __beatsUnlock);${pieces ? piecesScript(combat, !!mix) : ''}${audio.tension ? `
+window.addEventListener('keydown', __beatsUnlock);
+// (and on the key's release and any press on the page: a scene, a call or a menu takes the keydown that would have
+// unlocked it, Enter and Space going to the scene's box, and its box and overlays stand over the canvas; nothing takes a
+// key's release, and the keydown has already given the page its gesture)
+window.addEventListener('keyup', __beatsUnlock, true);
+window.addEventListener('pointerdown', __beatsUnlock, true);${pieces ? piecesScript(combat, !!mix) : ''}${audio.tension ? `
 // THE TENSION (adaptive-music.js, the same closure the tests hold): raised by the level's own events off the bus log
 // (like the stingers: the reducer drains reaction-emitted events internally), leaking back toward calm. Read-only.
 const __ADAPT = (${buildAdaptive.toString()})();

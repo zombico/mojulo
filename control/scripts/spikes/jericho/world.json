@@ -3983,22 +3983,7 @@
             "z": -11.4,
             "heading": -90,
             "palette": "arcticWhite",
-            "fold": {
-              "into": "siege-tank",
-              "steps": 8
-            }
-          },
-          {
-            "id": "siege-tank",
-            "mecha": "siegeWalker",
-            "pose": "roll",
-            "at": [
-              0,
-              72
-            ],
-            "heading": -90,
-            "hidden": true,
-            "palette": "arcticWhite"
+            "rig": true
           },
           {
             "id": "sub",
@@ -4226,8 +4211,9 @@
                         12.5
                       ]
                     ],
-                    "speed": 4,
-                    "face": -77
+                    "speed": 3.4,
+                    "face": -77,
+                    "walk": true
                   }
                 },
                 {
@@ -4366,6 +4352,9 @@
             },
             {
               "wait": 0.9
+            },
+            {
+              "wait": 1.6
             },
             {
               "shot": {
@@ -4532,10 +4521,9 @@
             {
               "do": [
                 {
-                  "transfigure": {
+                  "form": {
                     "who": "siege",
-                    "into": "siege-fold-1",
-                    "with": "cut"
+                    "to": "tank"
                   }
                 },
                 {
@@ -4544,135 +4532,37 @@
               ]
             },
             {
-              "wait": 0.3
+              "wait": 0.8
             },
             {
-              "do": [
-                {
-                  "transfigure": {
-                    "who": "siege-fold-1",
-                    "into": "siege-fold-2",
-                    "with": "cut"
-                  }
-                },
-                {
-                  "sound": "armour-clank"
-                }
-              ]
+              "do": {
+                "sound": "armour-clank"
+              }
             },
             {
-              "wait": 0.3
+              "wait": 0.8
             },
             {
-              "do": [
-                {
-                  "transfigure": {
-                    "who": "siege-fold-2",
-                    "into": "siege-fold-3",
-                    "with": "cut"
-                  }
-                },
-                {
-                  "sound": "metal-impact"
-                }
-              ]
+              "do": {
+                "sound": "metal-impact"
+              }
             },
             {
-              "wait": 0.3
+              "wait": 0.8
             },
             {
-              "do": [
-                {
-                  "transfigure": {
-                    "who": "siege-fold-3",
-                    "into": "siege-fold-4",
-                    "with": "cut"
-                  }
-                },
-                {
-                  "sound": "armour-clank"
-                }
-              ]
+              "do": {
+                "sound": "armour-clank"
+              }
             },
             {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "transfigure": {
-                    "who": "siege-fold-4",
-                    "into": "siege-fold-5",
-                    "with": "cut"
-                  }
-                },
-                {
-                  "sound": "metal-impact"
-                }
-              ]
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "transfigure": {
-                    "who": "siege-fold-5",
-                    "into": "siege-fold-6",
-                    "with": "cut"
-                  }
-                },
-                {
-                  "sound": "armour-clank"
-                }
-              ]
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "transfigure": {
-                    "who": "siege-fold-6",
-                    "into": "siege-fold-7",
-                    "with": "cut"
-                  }
-                },
-                {
-                  "sound": "metal-impact"
-                }
-              ]
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "transfigure": {
-                    "who": "siege-fold-7",
-                    "into": "siege-tank",
-                    "with": "cut"
-                  }
-                },
-                {
-                  "sound": "armour-clank"
-                }
-              ]
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "wait": 0.6
+              "wait": 1.2
             },
             {
               "shot": {
                 "frame": "wide",
                 "on": [
-                  "siege-tank"
+                  "siege"
                 ],
                 "from": [
                   86,
@@ -4686,7 +4576,7 @@
               "do": [
                 {
                   "glide": {
-                    "who": "siege-tank",
+                    "who": "siege",
                     "to": [
                       [
                         100,
@@ -4699,7 +4589,8 @@
                         11.3
                       ]
                     ],
-                    "speed": 4
+                    "speed": 4,
+                    "walk": true
                   }
                 },
                 {
@@ -4713,7 +4604,7 @@
             {
               "do": [
                 {
-                  "vanish": "siege-tank"
+                  "vanish": "siege"
                 },
                 {
                   "sound": "water-impact"
@@ -4774,25 +4665,55 @@
             {
               "line": {
                 "who": "coral",
-                "say": "It's gone. The walker's gone."
+                "say": "...Chandler. Tell me you saw that."
               }
             },
             {
               "line": {
                 "who": "chandler",
-                "say": "Forget the walker. That alarm woke every guard in Jericho, and they'll sweep the dock first."
-              }
-            },
-            {
-              "line": {
-                "who": "chandler",
-                "say": "You need to get out of there, Coral. Now. Take the stair and don't stop."
+                "say": "I saw it. I'm still not sure I believe it."
               }
             },
             {
               "line": {
                 "who": "coral",
-                "say": "Moving."
+                "say": "That was no test frame."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "No. And we've been watching that ship for a month."
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "I was right there. I could have done something."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "Alone, against that? No. You did your job."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "Coral, listen to me. That alarm woke every guard in Jericho, and they'll sweep the dock first."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "You need to get out of there. Now. Take the stair and don't stop."
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "...Moving."
               }
             },
             {
@@ -4807,119 +4728,7 @@
             }
           ]
         }
-      ],
-      "script": {
-        "speakers": {
-          "coral": {
-            "name": "Coral",
-            "colour": "#8fb3c9"
-          },
-          "chandler": {
-            "name": "Chandler",
-            "colour": "#d9a441"
-          }
-        },
-        "lines": [
-          {
-            "id": "af-1",
-            "who": "coral",
-            "text": "Chandler, alarms. Did they make me?",
-            "on": {
-              "event": "scene:aftermath:0"
-            },
-            "after": 0.3
-          },
-          {
-            "id": "af-2",
-            "who": "chandler",
-            "text": "No... that's not for you. Something in the bay is moving.",
-            "on": {
-              "event": "scene:aftermath:0"
-            },
-            "after": 3
-          },
-          {
-            "id": "af-3",
-            "who": "coral",
-            "text": "The floor's opening. Something's coming up.",
-            "on": {
-              "event": "scene:aftermath:7"
-            },
-            "after": 0.5
-          },
-          {
-            "id": "af-4",
-            "who": "chandler",
-            "text": "Is that the walker? I thought it was a test frame.",
-            "on": {
-              "event": "scene:aftermath:13"
-            }
-          },
-          {
-            "id": "af-5",
-            "who": "coral",
-            "text": "It's live. It's walking.",
-            "on": {
-              "event": "scene:aftermath:19"
-            },
-            "after": 1.2
-          },
-          {
-            "id": "af-6",
-            "who": "coral",
-            "text": "It's turning its gun on the supply ship. Their own ship!",
-            "on": {
-              "event": "scene:aftermath:19"
-            },
-            "after": 4
-          },
-          {
-            "id": "af-7",
-            "who": "chandler",
-            "text": "A submarine. Under that hull the whole time...",
-            "on": {
-              "event": "scene:aftermath:39"
-            },
-            "after": 1
-          },
-          {
-            "id": "af-8",
-            "who": "coral",
-            "text": "The ship was a shell. They hid a sub inside it.",
-            "on": {
-              "event": "scene:aftermath:39"
-            },
-            "after": 4
-          },
-          {
-            "id": "af-9",
-            "who": "coral",
-            "text": "It's folding itself up.",
-            "on": {
-              "event": "scene:aftermath:43"
-            },
-            "after": 0.4
-          },
-          {
-            "id": "af-10",
-            "who": "chandler",
-            "text": "It's going aboard. They're moving it out tonight.",
-            "on": {
-              "event": "scene:aftermath:61"
-            },
-            "after": 0.5
-          },
-          {
-            "id": "af-11",
-            "who": "coral",
-            "text": "It's diving. I can't stop it from here.",
-            "on": {
-              "event": "scene:aftermath:66"
-            },
-            "after": 1
-          }
-        ]
-      }
+      ]
     }
   },
   "sound": {

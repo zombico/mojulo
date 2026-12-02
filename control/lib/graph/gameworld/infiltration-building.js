@@ -47,6 +47,9 @@ export const CAGE = Object.freeze({ gap: 1.2, least: 2.4, head: 0.6, off: 0.08 }
 // a line of machines down a hall: the room kept at each end, at its far end the console's and a body's at it, and the
 // line's floor down its middle
 export const LINE = Object.freeze({ end: 8, console: 6, aisle: 9 });
+// (at night its bodies lit by its lamps, each throwing its shadow on the floor from the lamp that lights it most: the
+// stage's `shade`, the share of the light a surface turned from every lamp keeps, era/stage.js)
+export const HALL_SHADE = 0.25;
 
 // the cage's mesh round a box (x0..x1, y0..y1) on the floor, `k` its panels scaled to stand the machine's height: each
 // side tiled edge to edge (era/room-layouts.js cage's own tiling), its roof tiles over the whole at the panels' head
@@ -69,7 +72,7 @@ export function buildingOf(P) {
     if (!role && !whole) throw new Error(`infiltration.ground.building.use: '${B.use}' has no hall of its own to play in (a use with an annex: ${Object.keys(PROGRAMS).filter((u) => PROGRAMS[u].annex).join(', ')})`);
     const m0 = buildingStage({ use: B.use, seed: B.seed ?? 1, ...(B.look ? { look: B.look } : {}), ...(B.scale ? { scale: B.scale } : {}) });
     // (at night its windows dark and no day let in: a bay's night, era/bay.js)
-    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}), ...(B.fight ? { fight: B.fight } : {}), ...(B.layouts ? { layouts: B.layouts } : {}), ...(B.clear ? { bare: [whole ? 'lobby' : role] } : {}) }, ...(P.night ? { time: 'night' } : {}) };
+    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}), ...(B.fight ? { fight: B.fight } : {}), ...(B.layouts ? { layouts: B.layouts } : {}), ...(B.clear ? { bare: [whole ? 'lobby' : role] } : {}) }, ...(P.night ? { time: 'night', shade: HALL_SHADE } : {}) };
     const dry = assembleStageScene(recipe), hall = dry.rooms.find((r) => r.id.replace(/@\d+$/, '') === (whole ? 'lobby' : role));
     if (!hall) throw new Error(`infiltration.ground.building: the ${B.use} laid no ${whole ? 'lobby' : role}`);
     const lift = (dry.anchors ?? []).find((a) => a.kind === 'lift' && String(a.id).endsWith(`-${role}`));
