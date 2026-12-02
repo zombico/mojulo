@@ -37,8 +37,9 @@
  *   castOf(world)               → [{ role: 'Starring', names }] the hero, the co-star and the cast the book names, or []
  *   creditedFront(world, front) → the front the game carries with its credits derived: its roll the derived lines, then
  *                                 the cast (the front's own lines where it rolls a cast, a heroes game's; else the
- *                                 book's). Absent `credits` or a front, as given; a roll the world's own front writes is
- *                                 kept as written
+ *                                 book's). Absent `credits`, the front as given (none stays none); with them and no
+ *                                 front, a front of the credits alone (the title's menu and the end card are where a
+ *                                 roll is seen); a roll the world's own front writes is kept as written
  *
  * Pure: no database, no clock.
  */
@@ -142,9 +143,10 @@ export function castOf(world) {
 }
 
 export function creditedFront(world, front) {
-  if (!isObj(front)) return front;
   const K = creditsOf(world);
   if (!K) return front;
+  // (a game with credits and no front gets one of its own: the title's menu and the end card are where a roll is seen)
+  if (!isObj(front)) front = {};
   // (a roll the world's own front writes is the creator's, kept as written)
   if (isObj(world.front?.credits) && Array.isArray(world.front.credits.roll)) return front;
   const given = isObj(front.credits) ? front.credits : {};

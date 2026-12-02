@@ -5,7 +5,8 @@ import { describe, it, expect } from 'vitest';
 import { readCredits, creditsOf, creditedFront, castOf, CREDIT_ROLES, ROLL_MAX } from './credits.js';
 import { DEPARTMENTS } from './chapters.js';
 import { INTAKE_KINDS } from './intake.js';
-import { readGameworld } from './index.js';
+import { readGameworld, runSteps, MEADOWMARK } from './index.js';
+import { validateGameManifest } from '../game/game-manifest.js';
 
 const world = (extra = {}) => ({ id: 'w', levels: { one: { walk: { nodes: { path: { trail: {} } } } } }, ...extra });
 const deptName = (id) => DEPARTMENTS.find((D) => D.id === id).name;
@@ -36,7 +37,9 @@ describe('a roll derived', () => {
     const front = { press: true, credits: { roll: [{ role: 'The hero', names: ['Ash'] }] } };
     expect(creditsOf(world())).toBeNull();
     expect(creditedFront(world(), front)).toBe(front);
-    expect(creditedFront(world({ credits: { by: 'Fulgren' } }), undefined)).toBeUndefined();
+    expect(creditedFront(world(), undefined)).toBeUndefined();
+    // (with credits and no front, a front of the credits alone: its title's menu and its end card roll them)
+    expect(Object.keys(creditedFront(world({ credits: { by: 'Fulgren' } }), undefined))).toEqual(['credits']);
   });
 
   it('quick: a game by its creator, made with the studio as it was stamped', () => {
@@ -118,5 +121,19 @@ describe('the front the game carries', () => {
     // never more lines than a roll carries
     const many = Array.from({ length: ROLL_MAX }, (_, i) => ({ role: `Line ${i}`, names: ['Ana'] }));
     expect(creditedFront(world({ credits: { by: 'Fulgren', extra: many } }), {}).credits.roll).toHaveLength(ROLL_MAX);
+  });
+});
+
+describe('into the game', () => {
+  it('rolls on the game a run makes: a front of its own where the world has none, nothing where it has no credits', () => {
+    const gameOf = (W) => runSteps(W, { ref: 'gw' }).find((s) => s.key === 'game').order;
+    const bare = gameOf(MEADOWMARK);
+    expect(bare.front).toBeUndefined();
+    const G = gameOf({ ...MEADOWMARK, credits: { by: 'Fulgren', studio: '3.2.0' } });
+    expect(G.front.credits.roll.slice(0, 2)).toEqual([{ role: 'A game by', names: ['Fulgren'] }, { role: 'Made with', names: ['mojulo studio 3.2.0'] }]);
+    expect(validateGameManifest({ kind: 'game', ...G }).errors).toEqual([]);
+    // (everything but the front is the game it always was)
+    const { front: _f, ...rest } = G;
+    expect(rest).toEqual(bare);
   });
 });
