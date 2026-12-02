@@ -465,3 +465,7 @@
   shell answers (an artifact) shows its title, so the press that starts it is the gesture its sound waits for. The
   aftermath: nothing said over the action, the two of them taken aback after it and Chandler telling Coral to get out;
   its walker rigged, walking off the platform and folding with its own clip.
+- Hidden Jericho is played as one game: the prologue's build writes, beside its chapters, the light shell the runner
+  gives a designed game (its title in the Night Op look, the chapters in order each opening the next, options, an end
+  card) with its score rendered beside it, and its credits read from the recipe: a quick roll, `A game by Fulgren`,
+  the studio with the version that built it, and the cast.

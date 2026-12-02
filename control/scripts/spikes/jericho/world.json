@@ -3885,7 +3885,7 @@
       ]
     },
     "aftermath": {
-      "name": "Hidden Jericho",
+      "name": "The walker bay",
       "opening": {
         "title": "Hidden Jericho",
         "chapter": {
@@ -4741,5 +4741,19 @@
     "cues": {
       "level:aftermath": "tension"
     }
+  },
+  "credits": {
+    "by": "Fulgren",
+    "depth": "quick",
+    "extra": [
+      {
+        "role": "Starring",
+        "names": [
+          "Coral",
+          "Chandler",
+          "Commander Krait"
+        ]
+      }
+    ]
   }
 }

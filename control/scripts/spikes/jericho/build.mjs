@@ -7,6 +7,15 @@
  *   cd control
  *   node scripts/spikes/jericho/build.mjs --out /abs/dir [--hero <ref>] [--garrison name=<ref>,…] [--level <id>] [--world <file>]
  *     [--cast <file> | --no-cast] [--cdn]   (--cdn: three from its CDN, not inlined: the page an artifact host serves)
+ *     [--shell [--shell-only] [--levels-at <prefix>]]
+ *
+ * THE GAME (--shell): the chapters played as one game, in the light shell the runner gives a designed game (runSteps's
+ * `game` order, gameworld/runner.js; game/play-shell.js): its title, the chapters in order each opening the next, its
+ * menu's look, its end card and its credits, read from the recipe's `credits` (gameworld/credits.js), the studio
+ * stamped with the version this run is. Written as `index.html` in the out folder with its score under `assets/` (the
+ * runner's cue steps, rendered as export_game renders them) and `credits.json`; each chapter's page is found at
+ * `<prefix><level>.html` from it (`--levels-at play/`: the pages in a folder beside it). `--shell-only` writes the shell
+ * and its score and no pages (each level is still laid, for its contract).
  *
  * THE CAST (cast.json beside the world, `--cast` another): Coral and the garrison its guards wear, each a ref and the words
  * it was made from (create_character's). Every build plays them: a ref the database does not hold (a fresh session,
@@ -65,14 +74,19 @@ const heroRef = opt('--hero') ?? castRefs?.hero ?? null;
 const guardRefs = opt('--garrison') ? Object.fromEntries(opt('--garrison').split(',').map((p) => p.split('='))) : castRefs?.garrison && Object.keys(castRefs.garrison).length ? castRefs.garrison : null;
 if (castRefs) console.log(`jericho: cast ${heroRef} · ${Object.entries(guardRefs ?? {}).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
 fs.mkdirSync(out, { recursive: true });
+const shell = argv.includes('--shell') || argv.includes('--shell-only'), shellOnly = argv.includes('--shell-only');
+// (each level's laid manifest, by its ref: the shell reads its contract from it, as resolveGame reads a stored level's)
+const laid = new Map();
 for (const st of gameStages(W)) {
-  if (only && st.level !== only) continue;
+  if (only && st.level !== only && !shell) continue;
   // (its sounds and its score, as the runner's are: the world's `sound` on every level, its `music` cue for the level;
   // gameworld/runner.js sheetOf)
   const ref = `${W.id}-level-${st.level}-0`, sheet = levelSheet(G, { manifest: st.manifest ?? null });
   const score = onScore(G) && st.manifest?.audio?.soundtrack === undefined ? levelScore(W, st.level, { sheet: cueSheet(W, { game: seedOfRef(`${W.id}-game`) }) }) : null;
   const audio = sheet || score ? { ...(sheet ?? st.manifest?.audio ?? {}), ...(score ?? {}) } : null;
   const L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}), ...(guardRefs ? { guardRefs } : {}), ...(audio ? { audio } : {}) });
+  laid.set(ref, { level: st.level, manifest: L.args.manifest });
+  if (shellOnly || (only && st.level !== only)) continue;
   // (a level the geocube builds, a stealth level's site, or a building its program builds: in the seventh generation, its
   // form render, its rooms lit by their own lamps and its craft drawn as the shelf draws them)
   const formEra = L.args.manifest.kind === 'geocube' || (L.args.manifest.kind === 'stage' && L.args.manifest.program);
@@ -82,4 +96,35 @@ for (const st of gameStages(W)) {
   fs.writeFileSync(file, html);
   console.log(`jericho: ${file} (${(html.length / 1e6).toFixed(2)} MB) · ${payload.entities.map((e) => e.id).join(', ')}${(L.laws ?? []).length ? ` · laws ${L.laws.filter((l) => !l.holds).length} advised` : ''}`);
 }
+if (shell) await writeShell();
 process.exit(0);
+
+// THE GAME's shell: the runner's game order (its levels, look, front and credits, its score's cues), resolved over the
+// levels laid above and written as the play shell, its score rendered beside it
+async function writeShell() {
+  const { runSteps } = await import('../../../lib/graph/gameworld/runner.js');
+  const { resolveGame } = await import('../../../lib/graph/game/game-resolve.js');
+  const { emitShellFor } = await import('../../../lib/graph/game/shell-for.js');
+  const { gameCredits } = await import('../../../lib/graph/game/game-credits.js');
+  const { parseFieldSpec, mintFieldSpec, fieldCue } = await import('../../../lib/graph/beats/field-cue.js');
+  const { renderBeatsOffline } = await import('../../../lib/graph/beats/beats-render.js');
+  // (the studio that builds it stamped, as each run stamps it: credits.js `studio`)
+  const version = JSON.parse(fs.readFileSync(path.join(here, '../../../package.json'), 'utf8')).version;
+  const world = W.credits ? { ...W, credits: { ...W.credits, studio: version } } : W;
+  const steps = runSteps(world, { ref: W.id, lookup: () => null });
+  const order = steps.find((s) => s.key === 'game')?.order;
+  if (!order) throw new Error('jericho: the runner gave this world no game');
+  const at = opt('--levels-at', ''), beats = (ref) => `assets/${ref}.wav`;
+  const src = (ref) => `${at}${laid.get(ref)?.level ?? ref}.html`;
+  // (its score: each cue the runner composes, as create_beats composes it, a sketch the game's music names)
+  const cues = new Map(steps.filter((x) => x.key.startsWith('cue-')).map((s) => [s.ref, { key: s.key, manifest: s.order.score ? fieldCue(mintFieldSpec(parseFieldSpec({ score: s.order.score }), { game: true })) : { kind: s.order.kind, title: s.order.title, ...s.order.composition } }]));
+  const sketchOf = (ref) => (laid.has(ref) ? { ref, manifest: laid.get(ref).manifest } : cues.has(ref) ? { ref, manifest: cues.get(ref).manifest } : null);
+  const resolved = resolveGame({ kind: 'game', ...order }, sketchOf, src, src, beats);
+  fs.writeFileSync(path.join(out, 'index.html'), emitShellFor(resolved));
+  // (rendered as export_game renders them: the menu's looped, a stinger whole)
+  fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
+  for (const [ref, c] of cues) fs.writeFileSync(path.join(out, beats(ref)), (await renderBeatsOffline(c.manifest, c.key === 'cue-menu' ? { loop: true } : {})).wav);
+  const rolled = gameCredits(resolved.manifest);
+  if (rolled) fs.writeFileSync(path.join(out, 'credits.json'), `${JSON.stringify(rolled, null, 2)}\n`);
+  console.log(`jericho: ${path.join(out, 'index.html')} · ${resolved.levels.length} chapters · ${rolled ? rolled.roll.map((r) => `${r.role}: ${r.names.join(', ')}`).join(' · ') : 'no credits'}`);
+}
