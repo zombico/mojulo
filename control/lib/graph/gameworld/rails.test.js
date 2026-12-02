@@ -474,6 +474,8 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     expect(P.world.music).toEqual(JSON.parse(JSON.stringify(EBON_MUSIC)));
     // (its people take blows on their own rigs: the Warrior's flinch his own stagger)
     expect(P.world.moves).toBe(true);
+    // (on the orbit camera: moved by the camera, turned by the mouse or the right stick)
+    expect(P.world.camera).toBe('orbit');
     const G = readGameworld(P.world);
     expect(G.characters.hero.called).toBe('Warrior');
     expect(G.characters.hero.adornment.wear.headgear).toBe('greatHelm');

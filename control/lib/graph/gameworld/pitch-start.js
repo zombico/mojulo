@@ -54,7 +54,8 @@ import { HAIR_STYLE_NAMES, HAIR_KEYS } from '../polygonizer/humanoid-hair.js';
 /** what a rail starts with of its own (its pole's), each laid where the pitch wrote none: Ebon Spirits' Warrior, a knight
  * in a great helm, and its sound and score (ebon-levels.js) */
 // (its people take blows on their own rigs, `moves`: the Warrior's flinch his own stagger, feel/cards.js `hurt.flinch`)
-const RAIL_STARTS = Object.freeze({ 'ebon-spirits': Object.freeze({ characters: EBON_CHARACTERS, sound: EBON_SOUND, music: EBON_MUSIC, moves: true }) });
+// (and played on the orbit camera: W A S D move by the camera, the mouse or the right stick turn it, levels.js)
+const RAIL_STARTS = Object.freeze({ 'ebon-spirits': Object.freeze({ characters: EBON_CHARACTERS, sound: EBON_SOUND, music: EBON_MUSIC, moves: true, camera: 'orbit' }) });
 /** the box starters a box variant names (rails.js variants' `box.game`) */
 const BOX_STARTS = Object.freeze({ 'vampire-sonata': vampireSonataStart, xenojager: xenoJagerStart });
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);

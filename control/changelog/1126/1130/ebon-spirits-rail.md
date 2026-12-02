@@ -406,3 +406,8 @@
   (`closes`), and its mind's plain blow is struck at it. Measured on a knight standing still: each of the three's blows
   lands to its weapon's length and not a step past it; a charge reaches as far as the body runs; the Serpent's Spit, a
   throw, keeps its mark.
+- The knight is played on the orbit camera: W A S D move him by the camera, and the mouse or the right stick turn the
+  camera, never the keys (the rail's start lays `camera: 'orbit'`, pitch-start.js; levels.js's action hero on it, `move:
+  'camera'`). Where he had W / S to run and A / D to turn him, the camera behind him. He runs into the duel as out of it
+  on it (levels.js `runsInCombat`, the knight's beside the stylish games'), and an action hero's legend on the orbit
+  camera says what it is: "W A S D move · mouse / right stick look", where it said A / D turned him.

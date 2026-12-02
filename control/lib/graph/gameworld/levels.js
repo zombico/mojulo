@@ -2173,8 +2173,10 @@ export function heldSpecs(G, spec) {
 // null for a world with none, whose hero has the one blow)
 const kitLegend = (G) => { const A = arsenalOfGame(G)?.arsenal; return A ? movesetLegend({ sidearm: A.ranged?.[0]?.name?.toLowerCase() ?? null }) : null; };
 export const actionWall = (rule) => (rule && rule.wall ? { wall: { ...(rule.wall === true ? {} : rule.wall), ground: false } } : {});
-/** a stylish game's hero runs in combat with nothing held (combat.run): the trigger is its sprint, never its run */
-const runsInCombat = (G) => { const f = G?.feel, pole = typeof f === 'string' ? f : f?.pole; return STYLISH.includes(pole); };
+/** a stylish game's hero runs in combat with nothing held (combat.run): the trigger is its sprint, never its run; and
+ * the knight's (Ebon Spirits): W runs into the duel as out of it, the walk the walk key's */
+const RUNS_IN_COMBAT = Object.freeze([...STYLISH, 'ebon-spirits']);
+const runsInCombat = (G) => { const f = G?.feel, pole = typeof f === 'string' ? f : f?.pole; return RUNS_IN_COMBAT.includes(pole); };
 function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false } = {}) {
   const fig = entity.body.figure, sheathed = sheathRef ? `${fig}-sheathed` : null;
   // (each weapon HELD as its own item, its own hero: runner.js `hero-held-<weapon>`, shown in combat while it is up)
@@ -3023,7 +3025,10 @@ function buildingLevelOrder(G, stage, { ref, heroRef, start = null, heroGaits = 
   // (or third person), the hero's own chase, every arg as it was
   const cam = G.camera ?? null, top = cam === 'top-down';
   if (cam === 'side') throw new Error(`levels: a side camera runs a trail's lane, and '${stage.level}' is a building with none; play it top-down, fixed or third-person`);
-  const controls = `${top ? `W A S D  move${!pilot && !moves?.gear ? ' · Z  walk' : ''}` : `${walkRun(pilot, moves?.gear ? 'F ' : '')} · A / D  turn`} · Space  ${spaceWord(G)}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}${shotItem(G) ? ` · ${FIRE_LEGEND}` : ''}${movesLegend(moves)}${X?.legend ? ` · ${X.legend}` : ''}${legend ? ` · ${legend}` : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
+  // (an action hero on the orbit camera moves by the camera, W A S D, and looks with the mouse or the right stick: never
+  // the tank's A / D turn)
+  const orbiting = cam === 'orbit' && carriesStrike(G);
+  const controls = `${top || orbiting ? `W A S D  move${!pilot && !moves?.gear ? ' · Z  walk' : ''}${orbiting ? ' · mouse / right stick  look' : ''}` : `${walkRun(pilot, moves?.gear ? 'F ' : '')} · A / D  turn`} · Space  ${spaceWord(G)}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}${shotItem(G) ? ` · ${FIRE_LEGEND}` : ''}${movesLegend(moves)}${X?.legend ? ` · ${X.legend}` : ''}${legend ? ` · ${legend}` : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
   // (AN ACTION HERO indoors, the orbit and a blow, as on a trail: it moves in the camera's frame under the orbit that
   // locks on, and where the run made its sheathed twin its blade goes to its back and the fist is in its hands)
   // (and in a tall room it stands back and looks up, so the height is seen: `tall`, controllable/rules-basic.js; a building
