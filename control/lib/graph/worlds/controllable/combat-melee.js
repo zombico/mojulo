@@ -18,6 +18,9 @@ export function buildCombatMelee(E) {
   // stepMelee reads to adjudicate a connect (reach / cone / contact window / damage / topple). Extracted
   // so the PLATFORM strike (player) and the AI melee-seek stamp IDENTICAL numbers from a melee config
   // (`sc` = the active loadout slot or the rule). Pure — same inputs, same block.
+  // the cut string's cuts in turn (an action game's one button: below, THE CUT STRING), the forehand and the backhand
+  // and the overhead to finish
+  const CUT_STRING = ['right', 'left', 'neutral'];
   function meleeSwingSpec(sc, r, swingDir, comboEquipped) {
     const sv = (sc.strikeVerbs && sc.strikeVerbs[swingDir]) || {};
     const contact = sv.strikeContact || sc.strikeContact || r.strikeContact;
@@ -590,8 +593,17 @@ export function buildCombatMelee(E) {
       const out = stepMoveset(e, input, dt, world, ctx, boosting);
       swinging = out.swinging; boosting = out.boosting;
     } else if (strikeOn && !tackling) {
-      const fireEdge = !!input.fire && !e.strikePrev;
+      const fireEdge0 = !!input.fire && !e.strikePrev;
       e.strikePrev = !!input.fire;
+      // THE CUT STRING (an action game's ONE attack button: under world or camera movement, rules-platform.js `cutIn`,
+      // or a rule's own `cutString`): each press takes the next cut of the string in turn (CUT_STRING: the forehand, the
+      // backhand, the overhead to finish), whatever the stick holds; a press inside the window after a cut takes the
+      // next, else the first again, and a press made while a cut still swings is kept for the moment it ends, so a
+      // mashed button strings its cuts. The cuts are the variation, the button one. A hero that steers its own facing
+      // keeps the cut by the stick (below)
+      const cutString = Array.isArray((activeCfg && activeCfg.cutString) || r.cutString) ? ((activeCfg && activeCfg.cutString) || r.cutString) : (ctx.cutIn && r.cutString !== false ? CUT_STRING : null);
+      if (cutString && fireEdge0 && e.swingT != null) e.cutQueued = true;
+      const fireEdge = fireEdge0 || (!!cutString && !!e.cutQueued && e.swingT == null);
       // COMBO 1 + MELEE ENFORCEMENT (2026-07-28, supersedes the unbounded 2026-07-27 strings;
       // opt-in `combo:1` on the slot): a combo-1 slot allows a TWO-HIT string — the opener plus
       // exactly ONE follow-up. The opener (whiff or hit) opens the follow-up window
@@ -617,10 +629,12 @@ export function buildCombatMelee(E) {
       // boost/dodge direction pick). sideIn > 0 = right; forward > 0 = W (thrust) / < 0 = S
       // (the great cleave → the topple swing). No direction held = the standing overhead cross.
       // Missing clips degrade to swing_neutral in the renderer (__clipLookup).
-      const swingDir = Math.abs(sideIn) > Math.abs(input.forward)
+      // (a cut string: the next cut in turn, inside the window after the last; else the first)
+      const cutStep = cutString ? ((e.comboT || 0) > 0 && (e.cutStep || 0) < cutString.length - 1 ? (e.cutStep || 0) + 1 : 0) : 0;
+      const swingDir = cutString ? cutString[cutStep] : Math.abs(sideIn) > Math.abs(input.forward)
         ? (sideIn > 0 ? 'right' : 'left')
         : (input.forward < -1e-3 ? 'back' : input.forward > 1e-3 ? 'forward' : 'neutral');
-      const comboClick = comboDepth > 0 && (e.comboT || 0) > 0 && swingDir !== e.lastSwingDir;
+      const comboClick = cutString ? cutStep > 0 : comboDepth > 0 && (e.comboT || 0) > 0 && swingDir !== e.lastSwingDir;
       if (e.swingT == null && fireEdge && (((e.strikeCdT || 0) > 0 && !comboClick) || (e.readyT || 0) > 0)) {
         // spent — the click is eaten: the melee cooldown (combo click excepted), OR the
         // post-switch READY-TIME (which nothing bypasses — a fresh saber can't insta-swing).
@@ -667,6 +681,7 @@ export function buildCombatMelee(E) {
         e.struckThisSwing = {};
         e.strikeParams = spec.params;
         e.lastSwingDir = swingDir;
+        if (cutString) { e.cutStep = cutStep; e.cutQueued = false; }
       } else if (e.swingT != null) {
         const wasCombo = !!e.swingCombo;   // was THIS swing the combo follow-up? (captured before the reset)
         e.swingT += dt / ((activeCfg && activeCfg.strikeDur) ?? r.strikeDur ?? 0.9);
@@ -677,13 +692,16 @@ export function buildCombatMelee(E) {
         if (e.swingT >= 1 || boosting || (!space && !e.grounded && (e.hoverGrace || 0) <= 0)) {
           // COMBO CAP (2026-07-28): the OPENER (not itself a combo step) opens the one follow-up
           // window; the combo FOLLOW-UP opens NOTHING — the string is capped at 2 hits (combo 1).
-          if (e.swingT >= 1 && comboDepth > 0 && !wasCombo) {
+          // (a cut string opens the window after every cut but its last, the string its own length)
+          const strung = cutString && (e.cutStep || 0) < cutString.length - 1;
+          if (e.swingT >= 1 && (cutString ? strung : comboDepth > 0 && !wasCombo)) {
             e.comboT = (activeCfg && activeCfg.comboWindow) ?? r.comboWindow ?? 0.8;
           }
+          if (cutString && !strung) e.cutQueued = false;
           // every swing's end (completed or cancelled — the arm was spent either way) arms the
           // melee cooldown; the combo click bypasses it to land inside the window. A naturally-
           // completed FOLLOW-UP arms the longer enforced `comboCooldown`; everything else the base.
-          const cd = (e.swingT >= 1 && wasCombo) ? comboCooldown : strikeCd;
+          const cd = (e.swingT >= 1 && (cutString ? !strung : wasCombo)) ? comboCooldown : strikeCd;
           if (cd > 0) { e.strikeCdT = cd; e.strikeCdMax = cd; }   // strikeCdMax → the HUD ring drains over the right span
           e.swingT = null; e.swingCombo = false; e.cleaveStepDir = null;
         }

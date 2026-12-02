@@ -2201,7 +2201,12 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
   const h = ends.heading, behind = [r3(ends.spawn[0] - 2.4 * Math.cos(h)), r3(ends.spawn[1] - 2.4 * Math.sin(h)), ends.spawn[2]];
   const toward = (p, q, d) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = Math.min(1, d / L); return [r3(p[0] + (q[0] - p[0]) * t), r3(p[1] + (q[1] - p[1]) * t), r3(p[2] + (q[2] - p[2]) * t + 1)]; };
   // (a zone's gates, level/zones.js: each at its own border, never on a beat; the rest of its ways as any stage's)
-  const gated = plan.on.filter((w) => w.zone !== undefined), on = plan.on.filter((w) => w.zone === undefined);
+  // (the gates that lead ON along the region's route first, the nearest first, then the ways back: the walk that proves
+  // a zone page (game/game-audit.js: its first way out) takes the way on, never the gate it was entered by)
+  const route = stage.manifest.level?.grid?.plan?.route ?? [], here = Math.max(-1, ...[].concat(stage.zone ?? []).map((z) => route.indexOf(z)));
+  const ahead = (w) => route.indexOf(w.zone) > here;
+  const gated0 = plan.on.filter((w) => w.zone !== undefined), on = plan.on.filter((w) => w.zone === undefined);
+  const gated = [...gated0.filter(ahead).sort((x, y) => route.indexOf(x.zone) - route.indexOf(y.zone)), ...gated0.filter((w) => !ahead(w))];
   plan = { ...plan, on };
   const extra = [...plan.on.slice(1), ...plan.back.slice(1)];
   if (extra.length > side.length) throw new Error(`levels: '${stage.level}/${stage.node}' has ${extra.length + 2} ways out and room for ${side.length + 2} (its exit, its start, ${side.length} pocket or landmark beat${side.length === 1 ? '' : 's'}): link fewer levels to it`);

@@ -1,3 +1,20 @@
+// Re-pinned 2026-12-02 (the outline round a face's marks no more): the two inked fixtures (toon-ink-controllable,
+// toon-ink-fx). A rig part's ink hull takes its outlined faces alone (controllable/index.js __inkRigPart `inkFaces`).
+// Checked: with index.js as it was, every pin held; only those two moved.
+// Re-pinned 2026-12-02 (1129-rc merged into the bestiary branch): every fixture. Each side re-pinned its own emission
+// (this branch: the capture bridge's walker steering a camera-moved body, on every page; the wear op and the cut string,
+// in the controllable runtime; the candidate: the level's sound, a pilot's form, no counter tackle or clash); the merged
+// pages carry both, so neither side's hashes hold. No emission changed beyond the two.
+// Re-pinned 2026-12-02 (one attack button): every fixture that embeds the controllable runtime. A hero moved by the
+// world or the camera strikes a cut string on one button (combat-melee.js CUT_STRING, `cutString`, a press kept while a
+// cut swings). Checked: with combat-melee.js and rules-platform.js as they were, every pin held.
+// Re-pinned 2026-12-02 (every cut by the stick): every fixture that embeds the controllable runtime. Under world or camera
+// movement the platform rule hands the melee the stick as pressed (rules-platform.js `cutIn`; first read against the
+// facing, then as pressed, the same day) and the melee picks its cut from it (combat-melee.js swingDir). Checked: with
+// those two files as they were, every pin held, each time.
+// Re-pinned 2026-12-01 (a character re-dressed in play): every fixture that embeds the controllable runtime. The cast
+// gains `wear` (cast.js: a body's and its combat's figures re-pointed by a map, Ceres's cloak cast off), taken only by a
+// reaction that names it (no fixture's does). Checked: with cast.js as it was, every pin held.
 // Re-pinned 2026-12-02 (the level's engine maker renamed `__beatsMakeEngine`, the ride's own loop keeping `__beatsEngine`):
 // audio and kitchen-sink. Checked: only those two moved.
 // Re-pinned 2026-12-01 (the level's sound through the play shell's context): audio and kitchen-sink. A level of the play
@@ -189,6 +206,10 @@ import { emitThreeWorld } from './scene-three.js';
 // Then (2026-11-15, merged with the release candidate's stylish action rails): the candidate's style meter, loadout and
 // switch cancel and this theme's runtime lines (the stagger, the clash opt-out, Esc's menu post) each change what a page
 // embeds; neither side's snapshot holds the sum, so every fixture is re-pinned on the merged runtime.
+// (2026-12-01: every fixture re-pinned for the capture bridge's waypoint walker, scene-three.js: a body that moves in the
+// camera's or the world's frame is steered in that frame, its forward and side the target's direction there, where the
+// tank steering it had walked a camera-moved hero off at an angle. Checked: with scene-three.js as it was, every hash
+// is back to its pin.)
 //
 // Re-pinned 2026-10-07 (playscape: movers run rails and ride drives): the controllable runtime the page embeds gained
 // the mover's `path` / `drive: 'ride'` branch and the carry pass's `_ridden` mark. The diff on the `controllable` fixture

@@ -3,7 +3,8 @@
  * resolves to (mind/resolve.js, on the entity itself, so a class whose attack its body cannot carry out is the mind's to
  * report, not a second check's), its toll in the hero's frame, its attack's timing and what lowers it today.
  *
- *   resolveFoe({ class, rank?, skill?, skin?, group?, attack? }, { hero? })   (`attack`: an attack card, ./attacks.js)
+ *   resolveFoe({ class, rank?, skill?, skin?, group?, attack?, downs? }, { hero? })   (`attack`: an attack card, ./attacks.js;
+ *     `downs`: the hero's blows it takes to fall, 1 to 20, over its class's at its rank: a fodder band's one or two)
  *     → { class, rank, skill, body, skin, measured, stature, scale, entity, mind, toll: { downs, harm, hp, damage }, attack: { kind,
  *         timing, pattern?, reach?, zone? }, strike, stomp, threat, status, short, advisories }
  *     `strike` the timing its body deals a melee attack's blow by (its clip: fauna/behavior/strike.js), null when its
@@ -46,7 +47,7 @@ import { strikesOf, strikeWindow } from '../fauna/behavior/strike.js';
 const FPS = 60;
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const SKIN_KEYS = ['species', 'ooze', 'stylism'];
-const SPEC_KEYS = ['class', 'rank', 'skill', 'skin', 'group', 'attack', 'also'];
+const SPEC_KEYS = ['class', 'rank', 'skill', 'skin', 'group', 'attack', 'also', 'downs'];
 // a second attack's round in its body's element (the ooze it is grown by, mutagen/oozes: its `element`); none, fire's
 export const ELEMENT_ROUNDS = Object.freeze({ fire: 0xff7a1a, poison: 0x9cff3a, dark: 0xa86bff, ice: 0x9fe8ff, thunder: 0xfff27a, earth: 0xb08a5a });
 /** how long a second attack takes to bring up after its blow (s) */
@@ -111,7 +112,9 @@ export function resolveFoe(spec, { hero = HERO } = {}) {
   const A = { ...W, ...CA, timing: { ...(W.timing || {}), ...(CA.timing || {}) } };
   if (A.pattern !== undefined) check('shot pattern', A.pattern, RANGED);
   const R = FOE_RANKS[rank];
-  const downs = c.toll.downs * R.downs, damage = c.toll.harm * hero.hit;
+  // (its toughness the game's own where it says one, `downs`: the blows it takes, over its class's at its rank)
+  if (spec.downs !== undefined && !(Number.isInteger(spec.downs) && spec.downs >= 1 && spec.downs <= 20)) throw new Error('foe: .downs is the hero\'s blows it takes to fall, a whole number 1 to 20');
+  const downs = spec.downs ?? c.toll.downs * R.downs, damage = c.toll.harm * hero.hit;
 
   const mind = {
     motivation: c.mind.motivation ?? M.mind.motivation, aggressiveness: c.mind.aggressiveness, rank, skill,

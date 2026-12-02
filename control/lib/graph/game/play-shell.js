@@ -140,7 +140,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   // the page script's, play-shell-mana.js shellManaScript, never the cfg's)
   // (the pick screen too where the turns ask for picks, or the title asks which save: `slots`; the game over's screen,
   // a game's with gameOver; the name asked, a game's naming)
-  const manaAll = ui ? shellManaConfig(ui, { ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}) }) : null;
+  const manaAll = ui ? shellManaConfig(ui, { ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}), ...(Array.isArray(manifest.wardrobe) && manifest.wardrobe.length ? { wardrobe: true } : {}) }) : null;
   const { sounds: manaSounds = null, soundsK = null, soundsOf = null, ...manaRest } = manaAll || {};
   const cfg = {
     manifest,
@@ -416,6 +416,18 @@ export function playShellRuntime(cfg, K) {
   };
   const isOpen = (lv) => PLAYTEST || (ATLAS ? !!atlasFound()[lv.ref] && K.evalGate(SCHEMA, state, lv.gate) : MAP ? !!K.reachable(SCHEMA, state, LEVELS)[lv.ref] : K.evalGate(SCHEMA, state, lv.gate));
   const needs = (g) => (g.completed ? 'clear ' + levelTitle(g.completed) + ' first' : g.has ? 'needs ' + (g.count > 1 ? g.count + ' × ' : 'a ') + g.has : 'locked');
+  // THE HERO'S WARDROBE (game-manifest.js wardrobe, gameworld/hero-wardrobe.js): the outfits the hero is dressed in
+  // between levels (on the level list, never in one), each open once its gate holds in the store; the one worn kept with
+  // the settings, and each level asked for in it (its address's ?skin=: the page carries that skin alone). A skin whose
+  // gate no longer holds (a new game) is not worn
+  const WARDROBE = Array.isArray(M.wardrobe) && M.wardrobe.length ? M.wardrobe : null;
+  const skinOpen = (S) => PLAYTEST || !S.unlock || K.evalGate(SCHEMA, state, S.unlock);
+  const wornSkin = () => { const S = WARDROBE && WARDROBE.find((x) => x.id === settings.skin); return S && skinOpen(S) ? S.id : null; };
+  const wardrobeRows = () => (WARDROBE ? [{ id: null, name: 'own clothes', open: true, worn: !wornSkin() }, ...WARDROBE.map((S) => ({ id: S.id, name: S.name, open: skinOpen(S), worn: wornSkin() === S.id, ...(skinOpen(S) ? {} : { lock: S.unlock.has ? needs(S.unlock) : 'locked' }) }))] : []);
+  const wear = (id) => { const S = WARDROBE && WARDROBE.find((x) => x.id === id); if (id && !(S && skinOpen(S))) return; settings.skin = id || null; saveSettings(); };
+  const wornName = () => { const id = wornSkin(), S = id && WARDROBE.find((x) => x.id === id); return S ? S.name : 'own clothes'; };
+  // (a level's address in the skin worn)
+  const inSkin = (src) => { const id = WARDROBE && wornSkin(); return id ? src + (src.indexOf('?') >= 0 ? '&' : '?') + 'skin=' + encodeURIComponent(id) : src; };
   const sliceKind = (name) => (SCHEMA.slices.find((s) => s.name === name) || {}).kind;
   const levelTitle = (ref) => (LEVELS.find((l) => l.ref === ref) || {}).title || ref;
 
@@ -580,8 +592,18 @@ export function playShellRuntime(cfg, K) {
         el('button', { cls: open ? 'primary' : '', text: 'play', disabled: open ? null : 'disabled', on: () => { if (open) go('pick', { picked: lv.ref }); } }),
       ]));
     });
+    // (the hero's wardrobe, between levels: what is worn, and the way to change it)
+    if (WARDROBE) s.appendChild(el('div', { cls: 'card' }, [el('div', { cls: 'grow' }, [el('div', { cls: 'name', text: 'wardrobe' }), el('div', { cls: 'muted', text: wornName() })]), el('button', { text: 'change', on: () => renderWardrobe() })]));
     if (!PLAYTEST && runLog.length) s.appendChild(el('div', { cls: 'row' }, [resetLink()]));
     if (onOf('back')) s.appendChild(el('div', { cls: 'row' }, [el('button', { cls: 'link', text: 'title', on: () => go('back') })]));
+    app.textContent = '';
+    app.appendChild(s);
+  }
+  function renderWardrobe() {
+    const s = el('div', { cls: 'screen' }, [el('h2', { text: 'wardrobe' })]);
+    for (const r of wardrobeRows()) s.appendChild(el('div', { cls: 'card' }, [el('div', { cls: 'grow' }, [el('div', { cls: 'name', text: r.name }), r.open ? null : el('div', { cls: 'muted', text: r.lock })]),
+      r.worn ? el('span', { cls: 'badge', text: 'worn' }) : el('button', { cls: r.open ? 'primary' : '', text: 'wear', disabled: r.open ? null : 'disabled', on: () => { if (r.open) { wear(r.id); renderWardrobe(); } } })]));
+    s.appendChild(el('div', { cls: 'row' }, [el('button', { text: 'back', on: () => renderLevels() })]));
     app.textContent = '';
     app.appendChild(s);
   }
@@ -755,7 +777,7 @@ export function playShellRuntime(cfg, K) {
     clearTimeout(veilHint);
     veilHint = setTimeout(() => { $('veilText').textContent = lv.title + ' · being built for the first time: a big map can take a few minutes'; if (STAGE) STAGE.slow('being built for the first time: a big map can take a few minutes'); if (MANA) MANA.progress(null, 'opening the level: a big one takes a minute or two'); }, 8000);
     veilCap = setTimeout(() => { veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); }, 600000);
-    frame.src = lv.src;
+    frame.src = WARDROBE ? inSkin(lv.src) : lv.src;
   }
   function post(msg) { try { if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); } catch (e) { /* opaque frame */ } }
   const pushPrefs = () => {
@@ -1107,6 +1129,7 @@ export function playShellRuntime(cfg, K) {
     slot: { pick: slotPick, asking: () => !!slotFor, back: () => { slotFor = null; } },
     // (a level is the player's: in play, not paused, no trigger on; a bare HUD draws no button under a mouse)
     playing: () => screen === 'level' && pauseBtn.style.display === 'block' && !paused && !(cfg.bareHud && window.matchMedia && window.matchMedia(cfg.bareHud).matches),
+    ...(WARDROBE ? { wardrobe: { rows: wardrobeRows, wear, worn: wornName } } : {}),
     pause: {
       open: () => setPaused(true),
       resume: () => setPaused(false), restart: relaunch, quit: () => { setPaused(false); session = null; home(); },
