@@ -159,6 +159,30 @@ A machi is a town as it stands now, not a museum.
 - **Street furniture.** The house lanes are asphalt too. Curve mirrors stand on a contemporary junction's inner
   corners, none in a preserved district.
 
+## Materials and light
+
+- **Materials.** Every surface the builders speak is a dressed tile laid over the face's own paint (`textureLit`), its
+  tile light and neutral so each building keeps its colour:
+  - board-formed concrete with its tie holes and its weathering on the bare walls;
+  - a weathered render on the painted fronts, the ochre walls and the temple walls;
+  - small square tiles on Taiwan's and China's tiled fronts and on the arcade piers;
+  - lap siding, corrugated sheet on roofs and walls, and concrete block;
+  - coursed stone on platforms and bases, and rubble on the stone faces under the lots;
+  - boards on the gates and doors, and gravel and moss in the gardens;
+  - the roofs' tiles, the timber, the plaster, the lanes, the paving, the brick and the asphalt, as before.
+- **Light, painted render** (gen-6):
+  - Every face turned down (a soffit, an arcade's ceiling, the shade under a villa, a slab's underside) keeps `UNDER`
+    of its light, the sky shut off it. Every box standing off the ground has its underside.
+  - Every corner is tested against the buildings toward the sun (`era/sun.js` `makeSunShadow`). One the sun cannot
+    reach keeps only the ambient share of what its turn gave it, so a face already turned from the sun is never shaded
+    twice.
+  - The ground the shadows fall on is laid in cells for them: the lots' in 2.5 m cells, a precinct's in 4 m, a lane's
+    middle in three strips.
+  - None of it at night.
+- **Light, form render** (gen-7, the page's `formBuildings`): the town is baked whole, as the geotown bakes its own: its
+  sun and its shadows (`form/sun-light.js` `sunLitFaces`), its glass glazed (`form/town-gloss.js`), what glows (signs,
+  lanterns, a lit vending front) kept as drawn.
+
 ## Principles
 
 Each is a layer of the design or a law (`machi/laws.js`, advice that never refuses).

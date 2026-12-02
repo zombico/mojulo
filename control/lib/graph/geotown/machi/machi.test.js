@@ -293,6 +293,24 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     expect(wires(th)).toBeGreaterThan(1.5 * wires(P));
   });
 
+  it('casts the sun\'s shadows from its buildings by day, none at night, and bakes them itself in the form render', () => {
+    expect(P.geotown.counts.shaded).toBeGreaterThan(100);
+    const lane = P.faces.filter((f) => f.group === 'geotown:lane');
+    expect(lane.some((f) => f.cornerFills && new Set(f.cornerFills).size > 1)).toBe(true);
+    expect(assembleGeotownScene({ ...M, hour: 'night' }).geotown.counts.shaded).toBeUndefined();
+    const form = assembleGeotownScene(M, { formBuildings: true });
+    expect(form.form.town.lights).toHaveLength(1);
+    expect(form.form.town.gloss['geotown:glass']).toBeDefined();
+    expect(form.geotown.counts.shaded).toBeUndefined();
+  });
+
+  it('lays its materials as tiles over each face\'s own paint: concrete, render, siding, stone, the stone under its lots', () => {
+    const dressed = (g) => P.faces.filter((f) => f.group === g && f.texture).length;
+    for (const g of ['geotown:concrete', 'geotown:siding', 'geotown:skirt', 'geotown:block', 'geotown:roof', 'geotown:timber']) expect(dressed(g), g).toBeGreaterThan(0);
+    // (the tile lit by the face's own colour: two shop buildings' fronts keep their own paints)
+    expect(P.faces.filter((f) => f.group === 'geotown:concrete' && f.texture).every((f) => f.textureLit)).toBe(true);
+  });
+
   it('is the same scene for the same recipe, and draws no wire where it is asked for none', () => {
     expect(assembleGeotownScene(M).faces.length).toBe(P.faces.length);
     const bare = assembleGeotownScene({ ...M, geotown: { ...G, wires: false } });

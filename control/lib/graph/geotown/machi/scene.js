@@ -28,7 +28,13 @@ import { machiyaOf, ieOf, hallOf, toriiOf, toroAt, poleAt, tenpoOf, parkingOf, a
 import { area, less, lessAll } from './rects.js';
 import { readGeocube, geocubeReadout } from '../../era/geocube.js';
 import { readPaint, cubeLookSpec, lookLight, hourSky } from '../../city/plan/look.js';
-import { shadeHex, hexToRgb, rgbToHex } from '../../polygonizer/vexar.js';
+import { shadeHex, scaleHex, hexToRgb, rgbToHex } from '../../polygonizer/vexar.js';
+import { makeSunShadow } from '../../era/sun.js';
+import { cubeLight } from '../../era/cube-light.js';
+import { readHour } from '../../era/geocube-hours.js';
+import { sunLitFaces, skyAt } from '../../form/sun-light.js';
+import { TOWN_GLOSS, glazed } from '../../form/town-gloss.js';
+import { unlift } from '../../matte-paint/detail.js';
 import { dressTownFace } from '../../era/town-dress.js';
 import { plantPool, plantRepeats } from '../../vegetation/pool.js';
 import { SPECIES } from '../../vegetation/species.js';
@@ -45,6 +51,15 @@ export const MACHI_BUILDING_FACES = 700, MACHI_GROUND_FACES = 9000;
 const TREE_FACES = 300000, TREE_EYE = 0.05, TREE_RAISE = 0.35, TREE_LEAST = 3.5, TREE_GAP = 0.5;
 // the lane's cells (m) and how far down a lot's stone face runs from its pad
 const CELL = 4, SKIRT = 1.6;
+// the LIGHT: a face turned down (a soffit, an arcade's ceiling, the shade under a villa) keeps this of its light, the
+// sky shut off it; a corner the sun cannot reach keeps only the light's ambient share; a shadow's test starts this far
+// off its face, clear of the dress laid over it
+const UNDER = 0.72, SHADE_LIFT = 0.12;
+// the form render's (gen-7): what it keeps as drawn (what glows), the glass it glazes, its shadow's lift
+const FORM_KEEP = new Set(['geotown:sign', 'geotown:lit', 'geotown:lantern']), GLAZED = Object.freeze({ 'geotown:glass': TOWN_GLOSS.window, 'geotown:blueglass': TOWN_GLOSS.window }), FORM_LIFT = 0.3;
+// what never throws a shadow (the ground, the wires, the cloth) and what is never shaded by one (the wires, what glows)
+const GROUNDS = new Set(['geotown:lane', 'geotown:street', 'geotown:gutter', 'geotown:road', 'geotown:roji', 'geotown:curb', 'geotown:line', 'geotown:court', 'geotown:garden', 'geotown:gap', 'geotown:stall', 'geotown:precinct', 'geotown:sando', 'geotown:plaza', 'geotown:arcade', 'geotown:apron', 'geotown:forecourt', 'geotown:scrub', 'geotown:service', 'geotown:carpark', 'geotown:paddy', 'geotown:bund', 'geotown:grove', 'geotown:skirt']);
+const UNSHADED = new Set(['geotown:wire', 'geotown:lit', 'geotown:lantern', 'geotown:sign']);
 // an arcade's floor over its lot's pad (m)
 const ARCADE_RISE = 0.14;
 // a paint as the page's linear tint (as geotown/cars.js tints a parked car)
@@ -77,6 +92,25 @@ function finishesOf(Rg) {
     // (China's: a self-built house's apron, its hutong walls' grey brick, its white ceramic tile)
     'geotown:apron': t({ cut: 'pavement', face: 'floor', stone: [170, 168, 162], mortar: [120, 118, 112], cols: 2, vary: 8, grit: 0.1, spall: 0, pit: 0.04 }, 2, 'floor', 215),
     'geotown:greybrick': t({ cut: 'brick', stone: [118, 122, 126], mortar: [150, 150, 148], rows: 16, cols: 5, vary: 10, grit: 0.15, spall: 0.1, pit: 0.06 }, 1.2, 'wall', 217),
+    // (the MATERIALS every region's builders speak, each tile light and neutral, so a face keeps its own paint and gains its
+    // surface: weathered board-formed concrete, a weathered render, small square tiles, lap siding, corrugated sheet,
+    // coursed stone and its rubble, boards, concrete block)
+    'geotown:concrete': t({ cut: 'concrete', stone: [214, 212, 206], mortar: [168, 166, 160], cols: 2, rows: 1, vary: 10, grit: 0.3, spall: 0, pit: 0.1 }, 2.4, 'wall', 221),
+    'geotown:paint': t({ cut: 'stucco', stone: [236, 234, 228], mortar: [196, 194, 188], render: [240, 238, 232], grit: 0.35, spall: 0.12, pit: 0.12 }, 3, 'wall', 223),
+    'geotown:stucco': t({ cut: 'stucco', stone: [236, 234, 228], mortar: [196, 194, 188], render: [240, 238, 232], grit: 0.25, spall: 0.08, pit: 0.08 }, 3, 'wall', 225),
+    'geotown:temple': t({ cut: 'stucco', stone: [236, 234, 228], mortar: [196, 194, 188], render: [240, 238, 232], grit: 0.2, spall: 0.05, pit: 0.06 }, 3, 'wall', 227),
+    ...Object.fromEntries(['tiles', 'whitetile', 'pier'].map((g, i) => [`geotown:${g}`, t({ cut: 'setts', stone: [238, 238, 234], mortar: [196, 196, 192], rows: 16, cols: 12, vary: 5, grit: 0.08, spall: 0, pit: 0.02 }, 2.2, 'wall', 229 + 2 * i)])),
+    'geotown:siding': t({ cut: 'clapboard', stone: [236, 234, 228], mortar: [190, 188, 182], rows: 14, vary: 8, grit: 0.1, spall: 0, pit: 0.02 }, 1.6, 'wall', 235),
+    'geotown:sheet': t({ cut: 'corrugated', stone: [220, 222, 224], mortar: [170, 172, 174], cols: 12, vary: 10, grit: 0.35, spall: 0, pit: 0.1 }, 2.4, 'roof', 237),
+    'geotown:corrugated': t({ cut: 'corrugated', stone: [220, 222, 224], mortar: [170, 172, 174], cols: 12, vary: 10, grit: 0.35, spall: 0, pit: 0.1 }, 2.4, 'wall', 239),
+    'geotown:stone': t({ stone: [214, 210, 202], mortar: [168, 164, 156], rows: 4, cols: 2, tool: 'tooled', vary: 14, grit: 0.25, spall: 0.1, pit: 0.08 }, 2, 'wall', 241),
+    'geotown:marble': t({ stone: [236, 234, 228], mortar: [200, 198, 192], rows: 3, cols: 2, tool: 'none', vary: 6, grit: 0.05, spall: 0, pit: 0.02 }, 2.4, 'wall', 243),
+    'geotown:skirt': t({ stone: [196, 192, 184], mortar: [150, 146, 138], rows: 6, cols: 3, tool: 'pitched', joint: 0.025, vary: 26, grit: 0.4, spall: 0.2, pit: 0.12 }, 2, 'wall', 245),
+    'geotown:gate': t({ cut: 'boards', stone: [220, 200, 170], mortar: [150, 130, 100], cols: 6, grit: 0.15, spall: 0, pit: 0.04 }, 1.6, 'wall', 247),
+    'geotown:block': t({ cut: 'brick', stone: [222, 220, 214], mortar: [180, 178, 172], rows: 8, cols: 3, vary: 6, grit: 0.15, spall: 0, pit: 0.05 }, 1.6, 'wall', 249),
+    'geotown:flatroof': t({ cut: 'concrete', face: 'floor', stone: [200, 198, 192], mortar: [160, 158, 152], cols: 2, rows: 1, vary: 10, grit: 0.3, spall: 0, pit: 0.1 }, 3, 'floor', 251),
+    'geotown:greenroof': t({ cut: 'stucco', face: 'floor', stone: [232, 238, 232], mortar: [190, 196, 190], render: [236, 240, 236], grit: 0.3, spall: 0.1, pit: 0.1 }, 3, 'floor', 253),
+    'geotown:garden': t({ cut: 'gravel', face: 'floor', stone: [206, 212, 196], mortar: [160, 170, 150], vary: 24 }, 1.2, 'floor', 255),
     // (a region's own surfaces over these)
     ...Object.fromEntries(Object.entries(Rg.surfaces ?? {}).map(([g, params], i) => [`geotown:${g}`, t({ face: 'floor', ...params }, 1.4, 'floor', 211 + i)])),
   };
@@ -96,14 +130,24 @@ export function assembleMachiScene(m, ctx = {}) {
     street: '#55585c', carpark: '#5a5d61', service: '#a19e97', curb: '#b6b3ab', arcade: C.arcade ?? '#b9b2a6', plaza: '#b8b4ab', apron: '#a7a49c', forecourt: '#a89e8c', scrub: mix(CC.grass, '#7a6a4a', 0.4),
   };
   // a face, wound to `want` (else up), shaded by the cube's light, its finish laid where its group has one
+  // (in the form render (gen-7) a face carries its paint as it is, its light baked apart below)
+  const formB = !!ctx.formBuildings && !lit.night;
   const put = (corners, group, hex, want = null) => {
     let c = corners, n = newell(c);
     if (want && n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0) { c = c.slice().reverse(); n = n.map((x) => -x); }
     if (!want && n[2] < 0) { c = c.slice().reverse(); n = n.map((x) => -x); }
-    const fill = shadeHex(hex, n, LIGHT), F0 = { corners: c.map(P3), normal: P3(n), outNormal: P3(n), group, fill, cornerFills: c.map(() => fill) }, E = finish[group];
+    const fill = formB ? hex : n[2] < -0.5 ? scaleHex(shadeHex(hex, n, LIGHT), UNDER) : shadeHex(hex, n, LIGHT), F0 = { corners: c.map(P3), normal: P3(n), outNormal: P3(n), group, fill, cornerFills: c.map(() => fill) }, E = finish[group];
     faces.push(E && (E.roof ? n[2] > 0.2 : E.floor ? Math.abs(n[2]) > 0.7 : Math.abs(n[2]) < 0.3) ? dressTownFace(F0, group, finish) : F0);
   };
   const flat = (r, z, group, hex) => put([[r[0], r[1], z], [r[2], r[1], z], [r[2], r[3], z], [r[0], r[3], z]], group, hex);
+  // (ground the buildings' shadows fall on, in cells no wider than `g`, so a shadow has corners to fall on: the painted
+  // render's; the form render bakes its own)
+  const SHADES = !formB && !lit.night;
+  const tiled = (r, z, group, hex, g) => {
+    if (!SHADES) return flat(r, z, group, hex);
+    const nx = Math.max(1, Math.ceil((r[2] - r[0]) / g)), ny = Math.max(1, Math.ceil((r[3] - r[1]) / g));
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) flat([r[0] + ((r[2] - r[0]) * i) / nx, r[1] + ((r[3] - r[1]) * j) / ny, r[0] + ((r[2] - r[0]) * (i + 1)) / nx, r[1] + ((r[3] - r[1]) * (j + 1)) / ny], z, group, hex);
+  };
   // (a rect on the streets' ground in cells along `axis`, raised `dz`)
   const draped = (r, axis, group, hex, dz = 0) => {
     const [x0, y0, x1, y1] = r, n = Math.max(1, Math.ceil((axis === 'x' ? x1 - x0 : y1 - y0) / CELL));
@@ -124,7 +168,9 @@ export function assembleMachiScene(m, ctx = {}) {
       for (const a of [across[0] + gut + 0.25, across[1] - gut - 0.4]) draped(strip(a, a + 0.15), l.axis, 'geotown:line', C.line, 0.012);
       continue;
     }
-    draped(ax ? [x0, y0 + gut, x1, y1 - gut] : [x0 + gut, y0, x1 - gut, y1], l.axis, `geotown:${l.kind}`, col[l.kind]);
+    // (its middle in strips across, so the shadow a row throws over it has its edge)
+    const ns = SHADES ? 3 : 1, [m0, m1] = [across[0] + gut, across[1] - gut];
+    for (let q = 0; q < ns; q++) { const a = m0 + ((m1 - m0) * q) / ns, b = m0 + ((m1 - m0) * (q + 1)) / ns; draped(ax ? [x0, a, x1, b] : [a, y0, b, y1], l.axis, `geotown:${l.kind}`, col[l.kind]); }
     const n = Math.max(1, Math.ceil((run[1] - run[0]) / CELL)), P = (t, c, dz = 0) => (ax ? [t, c, S(t, c) + dz] : [c, t, S(c, t) + dz]);
     for (let i = 0; i < n; i++) {
       const ta = run[0] + ((run[1] - run[0]) * i) / n, tb = run[0] + ((run[1] - run[0]) * (i + 1)) / n;
@@ -156,7 +202,7 @@ export function assembleMachiScene(m, ctx = {}) {
     const ground = P.parts ? P.parts.filter(([, k]) => k !== 'house') : pl.type === 'machiya'
       ? [[P.court, 'court'], ...garden.map((r) => [r, 'garden'])]
       : [[P.stall, 'stall'], ...lessAll([P.ring], [P.body, P.stall]).map((r) => [r, 'gap']), ...garden.map((r) => [r, 'garden'])];
-    for (const [r, g] of ground) flat(rectW(pl, r), pl.pad + (g === 'arcade' ? ARCADE_RISE : 0.01), `geotown:${g}`, col[g]);
+    for (const [r, g] of ground) tiled(rectW(pl, r), pl.pad + (g === 'arcade' ? ARCADE_RISE : 0.01), `geotown:${g}`, col[g], 2.5);
     // (an arcade's floor a step over its pad, its riser along the lane)
     if (P.arcade) { const a = Wd(pl, 0, 0, 0), b = Wd(pl, pl.w, 0, ARCADE_RISE); put([[a[0], a[1], pl.pad], [b[0], b[1], pl.pad], [b[0], b[1], b[2]], [a[0], a[1], b[2]]], 'geotown:skirt', col.skirt, outW(pl, [0, -1, 0])); }
     // its stone faces: down from its pad at its sides and back to the land, at its front to the gutter
@@ -217,8 +263,8 @@ export function assembleMachiScene(m, ctx = {}) {
     const sk = [[x0, y0, x1, y0, [0, -1, 0]], [x1, y0, x1, y1, [1, 0, 0]], [x1, y1, x0, y1, [0, 1, 0]], [x0, y1, x0, y0, [-1, 0, 0]]];
     // (a TEMPLE: its paved ground and its plaza, its hall and what stands before it, banyans at its plaza's edges)
     if (Sh.kind === 'miao') {
-      flat(Sh.rect, z, 'geotown:service', col.service);
-      flat(Sh.pavedRect, z + 0.03, 'geotown:plaza', col.plaza);
+      tiled(Sh.rect, z, 'geotown:service', col.service, 4);
+      tiled(Sh.pavedRect, z + 0.03, 'geotown:plaza', col.plaza, 4);
       for (const [ax, ay, bx, by, o] of sk) put([[ax, ay, z - SKIRT], [bx, by, z - SKIRT], [bx, by, z], [ax, ay, z]], 'geotown:skirt', col.skirt, o);
       const Tm = templeOf(Sh, Rg, streamOf(seed, 'machi-build', `shrine-${Sh.id}`));
       for (const f of Tm.faces) put(f.c.map(([u, v, zz]) => Wd(F, u, v, zz)), `geotown:${f.role}`, f.hex, outW(F, f.out));
@@ -229,8 +275,8 @@ export function assembleMachiScene(m, ctx = {}) {
       for (const [u, v] of [[5, 5], [cell - 5, 5], [5, pd - 4], [cell - 5, pd - 4], [6, cell - 6], [cell - 6, cell - 6]]) { const p = Wd(F, u + (Rs() - 0.5), v + (Rs() - 0.5), 0); grow(Rg.trees.shrine[0], p[0], p[1], z, 10 + 6 * Rs()); }
       continue;
     }
-    flat(Sh.rect, z, 'geotown:precinct', col.precinct);
-    flat(Sh.pavedRect, z + 0.03, 'geotown:sando', col.sando);
+    tiled(Sh.rect, z, 'geotown:precinct', col.precinct, 4);
+    tiled(Sh.pavedRect, z + 0.03, 'geotown:sando', col.sando, 2.5);
     for (const [ax, ay, bx, by, o] of sk) put([[ax, ay, z - SKIRT], [bx, by, z - SKIRT], [bx, by, z], [ax, ay, z]], 'geotown:skirt', col.skirt, o);
     // (a BUDDHIST TEMPLE: its gate, its pagoda and its hall in its frame, pines round its edges)
     if (['sachal', 'si', 'wat', 'chua'].includes(Sh.kind)) {
@@ -393,15 +439,44 @@ export function assembleMachiScene(m, ctx = {}) {
     }
   };
   if (start) { route.push(P3([...start.centre, S(...start.centre)])); visit(cellOf.get(start.id)); }
+  // ── the LIGHT: the sun's shadows cast by the buildings, a corner at a time (the painted render); or the whole town baked
+  // for the form render, its sun, its shadows and its glass (gen-7), as the geotown bakes its own ──
+  let formTown = null, shaded = 0;
+  if (formB) {
+    const CL = cubeLight(cube, m.hour !== undefined ? { hour: readHour(m.hour) } : {}), light = { sun: CL.sun.linear, ambient: CL.ambient.linear, dir: CL.sun.dir };
+    const bake = (f) => typeof f.group === 'string' && f.group.startsWith('geotown:') && !FORM_KEEP.has(f.group) && !f.group.startsWith('geotown:tree');
+    for (let i = 0; i < faces.length; i++) if (GLAZED[faces[i].group]) faces[i] = glazed(faces[i], GLAZED);
+    const idx = faces.map((f, i) => (bake(f) ? i : -1)).filter((i) => i >= 0), mine = idx.map((i) => (faces[i].textureLit ? { ...faces[i], fill: unlift(faces[i].fill) } : faces[i]));
+    const ground = CL.linearBases.stone ?? CL.linearBases.floor ?? null;
+    const B = sunLitFaces(mine, light, { shadow: makeSunShadow(mine, light.dir), lift: FORM_LIFT, level: true, ...(ground ? { ground } : {}) });
+    idx.forEach((i, k) => { faces[i] = B.faces[k]; });
+    const present = new Set(faces.map((f) => f.group)), gloss = Object.fromEntries(Object.entries(GLAZED).filter(([g]) => present.has(g)));
+    formTown = { lights: [{ at: light.dir.map((v) => r5(v * 1e6)), key: light.sun, radius: 1e9, live: true }], ambient: light.ambient, fall: 2, sun: { ground: skyAt([0, 0, -1], light, ground).map(r5) }, keep: [...FORM_KEEP], panes: [], ...(B.unreached.length ? { unreached: B.unreached } : {}), ...(Object.keys(gloss).length ? { gloss } : {}) };
+  } else if (!lit.night) {
+    // (each corner the sun reaches keeps its light; one it cannot keeps only the ambient share of what its turn gave it,
+    // so a face already turned from the sun is never shaded twice)
+    const sunOf = makeSunShadow(faces.filter((f) => !GROUNDS.has(f.group) && !UNSHADED.has(f.group) && !String(f.group).startsWith('geotown:tree')), sun, { cell: 1 });
+    for (const f of faces) {
+      if (UNSHADED.has(f.group) || !f.normal) continue;
+      const n = f.normal, lam = n[0] * sun[0] + n[1] * sun[1] + n[2] * sun[2];
+      if (lam <= 0.02) continue;
+      const k = LIGHT.ambient / (LIGHT.ambient + LIGHT.diffuse * lam), fills = f.cornerFills ?? f.corners.map(() => f.fill);
+      let dark = 0;
+      const next = fills.map((hex, i) => { const p = f.corners[i]; if (sunOf([p[0] + n[0] * SHADE_LIFT, p[1] + n[1] * SHADE_LIFT, p[2] + n[2] * SHADE_LIFT], n)) return hex; dark++; return scaleHex(hex, k); });
+      if (!dark) continue;
+      f.cornerFills = next; if (dark === fills.length) f.fill = scaleHex(f.fill, k);
+      shaded++;
+    }
+  }
   // ── the scene's laws: the faces' budget ──
   const budget = MACHI_BUILDING_FACES * built + MACHI_GROUND_FACES * Math.max(1, d.cells.length / 2);
   const laws = [...d.laws, { law: 'faces', ok: faces.length <= budget, value: `${faces.length} faces (budget ${Math.round(budget)}); trees ${treeFaces} faces as repeats`, want: 'only what the map needs is drawn' }];
   const night = lit.night, bg = night ? air.fog.color : rgbToHex(air.dome.horizon);
   const types = {};
   for (const pl of d.lots) types[pl.type] = (types[pl.type] ?? 0) + 1;
-  const counts = { ...(scooters.length ? { scooters: scooters.length } : {}), ...(tuktuks.length ? { tuktuks: tuktuks.length } : {}), pieces: d.cells.length, lots: d.lots.length, townhouses: types.machiya ?? 0, houses: types.ie ?? 0, types, shops, kura, mirrors, rows: d.rows.length, roji: d.roji.length, shrines: d.shrines.length, ports: d.ports.length, paddies: d.paddies.filter((p) => p.kind === 'paddy').length, groves: d.paddies.filter((p) => p.kind === 'grove').length, poles, cars: carsAt.length, trees: all, crowded, faces: faces.length, treeFaces };
+  const counts = { ...(shaded ? { shaded } : {}), ...(scooters.length ? { scooters: scooters.length } : {}), ...(tuktuks.length ? { tuktuks: tuktuks.length } : {}), pieces: d.cells.length, lots: d.lots.length, townhouses: types.machiya ?? 0, houses: types.ie ?? 0, types, shops, kura, mirrors, rows: d.rows.length, roji: d.roji.length, shrines: d.shrines.length, ports: d.ports.length, paddies: d.paddies.filter((p) => p.kind === 'paddy').length, groves: d.paddies.filter((p) => p.kind === 'grove').length, poles, cars: carsAt.length, trees: all, crowded, faces: faces.length, treeFaces };
   return {
-    faces, repeats, ...(Object.keys(textures).length ? { textures } : {}), colliders, anchors, cameras,
+    faces, repeats, ...(formTown ? { form: { town: formTown } } : {}), ...(Object.keys(textures).length ? { textures } : {}), colliders, anchors, cameras,
     viewBox: { width: 1280, height: 720 }, title: ctx.title || `${cube.title} · machi`,
     bg, haze: { color: air.fog.color, density: r5(air.fog.density * TOWN_HAZE) },
     sky: { zenith: air.dome.zenith, horizon: air.dome.horizon, day: night ? 0 : 1, stars: 0, seed: 1, ...(night ? {} : { sun: { dir: P3(sun), size: 1.4, glow: 1.3 } }), ...(spec.air ? hourSky(spec.air) : {}) },

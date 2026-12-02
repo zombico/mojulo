@@ -21,7 +21,7 @@ const T = (deg) => Math.tan((deg * Math.PI) / 180);
 // a roof covering's thickness over its soffit (m)
 const LIFT = 0.14;
 
-/** A box [u0, u1] × [v0, v1] × [z0, z1], its sides (no bottom); `skip` the sides it leaves out ('-v', '+v', '-u', '+u', 'top'). */
+/** A box [u0, u1] × [v0, v1] × [z0, z1], its sides (an underside where it stands off the ground); `skip` the sides it leaves out ('-v', '+v', '-u', '+u', 'top', 'bottom'). */
 export function box(u0, v0, u1, v1, z0, z1, role, hex, skip = []) {
   const out = [], s = new Set(skip);
   if (!s.has('-v')) out.push(F([[u0, v0, z0], [u1, v0, z0], [u1, v0, z1], [u0, v0, z1]], [0, -1, 0], role, hex));
@@ -29,8 +29,12 @@ export function box(u0, v0, u1, v1, z0, z1, role, hex, skip = []) {
   if (!s.has('-u')) out.push(F([[u0, v1, z0], [u0, v0, z0], [u0, v0, z1], [u0, v1, z1]], [-1, 0, 0], role, hex));
   if (!s.has('+u')) out.push(F([[u1, v0, z0], [u1, v1, z0], [u1, v1, z1], [u1, v0, z1]], [1, 0, 0], role, hex));
   if (!s.has('top')) out.push(F([[u0, v0, z1], [u1, v0, z1], [u1, v1, z1], [u0, v1, z1]], [0, 0, 1], role, hex));
+  // (a box off the ground, a balcony's slab, a sign, a canopy: its underside, so it is never seen through from below)
+  if (z0 > FLOAT && !s.has('bottom')) out.push(F([[u0, v1, z0], [u1, v1, z0], [u1, v0, z0], [u0, v0, z0]], [0, 0, -1], role, hex));
   return out;
 }
+// how far off the ground a box stands before it is given its underside (m)
+const FLOAT = 0.25;
 /** A flat panel on a front plane v (facing −v): [u0, u1] × [z0, z1]. */
 const panel = (u0, u1, z0, z1, v, role, hex) => F([[u0, v, z0], [u1, v, z0], [u1, v, z1], [u0, v, z1]], [0, -1, 0], role, hex);
 

@@ -73,6 +73,14 @@
     houses on stilts, and a wat with tiered red and green roofs, gold finials and a golden chedi.
   - **Vietnam:** ochre old tube houses with silk lanterns, narrow tube houses of four to six storeys with balconies and
     blank side walls, garden houses, and a pagoda with its three-door gate and tiered tower.
+- **Materials.** Dressed tiles are laid over each face's own paint: weathered board-formed concrete, weathered render,
+  small square tiles, lap siding, corrugated sheet, concrete block, coursed stone, rubble retaining faces, boards on
+  gates, gravel in gardens.
+- **Light.**
+  - **Painted render:** buildings cast sun shadows onto the lanes, the lots and each other, tested a corner at a time on
+    ground laid in cells for them. Undersides (soffits, arcades, the shade under villas) keep less light, and floating
+    boxes get their undersides.
+  - **Form render:** the town bakes its own sun, shadows and glass, as the geotown does.
 - **Rebuilt lots:** a lot wider than its rebuilt type's rail splits into as few of it as the rail holds. Japan's,
   Taiwan's and Korea's choices are unchanged.
 - **Modern rows:** a remainder no lot can hold within its rail now goes to a type whose rail holds it.
