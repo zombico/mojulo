@@ -68,7 +68,7 @@ import { styleMeterOfGame } from './style-meter.js';
 import { gameStages, stageLevelOrder, gameStore, gameLevels, gameLinks, mapPlan, stageEnds, buildingEnds, buildingSpots, stageSpots, stageLane, stageTitle, sheathedSpec, heldSpecs } from './levels.js';
 import { bindStory } from './story.js';
 import { storyCinematics, flowToRefs } from './game-flow.js';
-import { withSetup } from './setup.js';
+import { withSetup, setupArt } from './setup.js';
 import { FIGHT_REGISTERS } from '../versus/versus-levels.js';
 import { interfaceLook } from '../playscape/ui/interface-look.js';
 import { MISSION_LOOK } from './mission-mana.js';
@@ -691,7 +691,8 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     }
     if (!flow && Object.keys(cinematics).length) flow = defaultFlow({ ...game0, cinematics });
     // THE SET-UP (setup.js): what is asked before a level loads, on every level step that asks nothing of its own
-    if (G.setup) flow = withSetup(flow ?? defaultFlow(game0), G.setup);
+    // (an option's picture naming one of the world's heroes, `art: 'hero'`, the ref it stands as)
+    if (G.setup) flow = withSetup(flow ?? defaultFlow(game0), setupArt(G.setup, { hero: heroRef, costar: costar?.ref }));
     // (a world whose every level is a street with scenes: each level's turn calls them, arrive as play starts, leave
     // once it is won; quick.js withStreetScenes)
     if (C.stages.length && C.stages.every((s) => s.section === 'street' && s.manifest?.brawl?.practice?.street?.scenes)) flow = withStreetScenes(flow ?? defaultFlow(game0));
@@ -1025,7 +1026,7 @@ function worldSteps(world, G, ref, composite) {
     const ownFlow = isObj(G.flow) ? flowToRefs(G.flow, (level) => { const k = C.stages.findIndex((st) => st.level === level); return k >= 0 ? C.refs[k] : null; }) : null;
     const flow0 = G.flow === FLOW_IN_PLAY ? startInPlay(defaultFlow(game0)) : ownFlow && !ownFlow.missing.length ? ownFlow.flow : null;
     // (THE SET-UP, setup.js: what is asked before a level loads)
-    const flowS = G.setup ? withSetup(flow0 ?? defaultFlow(game0), G.setup) : flow0;
+    const flowS = G.setup ? withSetup(flow0 ?? defaultFlow(game0), setupArt(G.setup, { hero: G.characters?.hero?.ref ?? heroRefOf(world, ref), costar: G.characters?.costar?.ref })) : flow0;
     const game = flowS ? { ...game0, flow: flowS } : game0;
     // (a composite's game waits on the levels in it, not on parts the creator is still working one at a time)
     steps.push({ key: 'game', ref: childRef(ref, 'game'), ...settled(Array.isArray(composite) ? stamps.map((x) => x.id).filter((id) => !id.startsWith('level:') || composite.includes(id.slice(6))) : stamps.map((x) => x.id)), order: game, print: fingerprint(game) });

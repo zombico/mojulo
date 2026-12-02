@@ -41,7 +41,7 @@
  *   MENU_KEY     the key that opens the start menu
  *
  * The state the spec binds (the host writes it each frame): sm { lives, livesWord, energy, weaponOn, weapon, weaponMax,
- * bossOn, boss, ready, keysOn, keys, moments, weapons, gate, keep }. Pure: a spec is data.
+ * bossOn, boss, ready, keysOn, keys, moments, weapons, gate, keep } (and `crush`, the hits Galaxy Crush has taken, where it has one). Pure: a spec is data.
  */
 export const BOSS_TICKS = 28;
 export const MENU_KEY = 'Enter';
@@ -67,9 +67,13 @@ const heroColumn = (lives, energy) => (energy > 0
   ? { use: 'bar', props: { value: B('energy'), max: energy, variant: 'hp', figures: false } }
   : { use: 'bar', props: { value: B('lives'), max: lives, variant: 'hp', segments: lives, figures: false } });
 const weaponColumn = { use: 'bar', props: { value: B('weapon'), max: B('weaponMax'), variant: 'mp', figures: false }, when: B('weaponOn') };
+// GALAXY CRUSH's column (worlds/controllable/crush.js): the hits it takes to fill, a block each, beside the energy; only a
+// hero that carries it has one
+const crushColumn = (hits) => ({ use: 'bar', id: 'crush', props: { value: B('crush'), max: hits, variant: 'mp', segments: hits, figures: false } });
 
 /** The spec it draws (see the header). */
-export function sideMapHudSpec({ lives = 3, energy = 0, boss = null, intro = null, continues = false } = {}) {
+export function sideMapHudSpec({ lives = 3, energy = 0, boss = null, intro = null, continues = false, crush = 0 } = {}) {
+  const cols = [heroColumn(lives, energy), weaponColumn, ...(crush > 0 ? [crushColumn(crush)] : [])];
   const screens = {
     // THE START MENU: the weapons left, the columns and the lives right
     menu: { use: 'screen', props: { title: 'Paused', place: 'full' }, children: [row([
@@ -79,7 +83,7 @@ export function sideMapHudSpec({ lives = 3, energy = 0, boss = null, intro = nul
         { use: 'bar', props: { value: I('e'), max: I('max'), figures: false }, when: I('bar') },
       ]) }, on: { accept: I('then') } }] },
       col([
-        { use: 'window', props: { title: 'Energy' }, children: [row([heroColumn(lives, energy), weaponColumn], { gap: 'normal' })] },
+        { use: 'window', props: { title: 'Energy' }, children: [row(cols, { gap: 'normal' })] },
         { use: 'counter', props: { label: 'Lives', value: B('livesWord'), icon: 'person' } },
       ], { gap: 'normal' }),
     ], { gap: 'loose', align: 'start' })] },
@@ -105,7 +109,7 @@ export function sideMapHudSpec({ lives = 3, energy = 0, boss = null, intro = nul
   };
   return { screens, hud: { use: 'hud', children: [
     // THE COLUMNS: the hero's at the top left (its special weapon's beside it), the boss's at the top right while it fights
-    { use: 'region', props: { at: 'top-left', variant: 'bare' }, children: [row([heroColumn(lives, energy), weaponColumn], { gap: 'tight', align: 'start' })] },
+    { use: 'region', props: { at: 'top-left', variant: 'bare' }, children: [row(cols, { gap: 'tight', align: 'start' })] },
     ...(boss ? [{ use: 'region', props: { at: 'top-right', variant: 'bare' }, when: B('bossOn'), children: [{ use: 'bar', props: { value: B('boss'), max: boss.hp, variant: 'boss', figures: false } }] }] : []),
     // (the boss's name across the top as it comes in, one moment)
     ...(boss ? [{ use: 'region', props: { at: 'top', variant: 'bare' }, children: [{ use: 'moments', props: { rows: B('moments'), as: 'banner', hold: 2.2, read: 0.6 } }] }] : []),
@@ -155,13 +159,14 @@ const SIDE_MAP_HUD_CSS = [
 ].join('\n');
 
 /** A side map level's `manaHud` (see the header). */
-export function sideMapHud({ theme, lives = 3, energy = 0, boss = null, intro = null, keys = '', continues = false, slots = 8 } = {}) {
+export function sideMapHud({ theme, lives = 3, energy = 0, boss = null, intro = null, keys = '', continues = false, slots = 8, crush = 0 } = {}) {
+  const C = Number.isFinite(crush) && crush > 0 ? Math.round(crush) : 0;
   const B0 = boss && typeof boss.id === 'string' && Number.isFinite(boss.hp) && boss.hp > 0 ? { id: boss.id, name: String(boss.name || ''), hp: boss.hp } : null;
   const N0 = intro && typeof intro.name === 'string' && intro.name ? { world: String(intro.world || ''), name: intro.name, line: String(intro.line || ''), gives: String(intro.gives || ''), hue: /^#[0-9a-f]{6}$/i.test(intro.hue || '') ? intro.hue : null } : null;
   const L = Math.max(1, Math.round(lives)), E = Math.max(0, Math.round(energy));
   return {
-    spec: sideMapHudSpec({ lives: L, energy: E, boss: B0, intro: N0, continues: !!continues }),
+    spec: sideMapHudSpec({ lives: L, energy: E, boss: B0, intro: N0, continues: !!continues, ...(C ? { crush: C } : {}) }),
     theme, css: SIDE_MAP_HUD_CSS,
-    feed: { sidemap: { lives: L, ...(E ? { energy: E } : {}), ...(B0 ? { boss: B0 } : {}), ...(N0 ? { intro: N0 } : {}), ...(continues ? { continues: true } : {}), slots: Math.max(1, Math.round(slots)), menuKey: MENU_KEY, keys: keyRowsOf(keys) } },
+    feed: { sidemap: { lives: L, ...(E ? { energy: E } : {}), ...(B0 ? { boss: B0 } : {}), ...(N0 ? { intro: N0 } : {}), ...(continues ? { continues: true } : {}), ...(C ? { crush: C } : {}), slots: Math.max(1, Math.round(slots)), menuKey: MENU_KEY, keys: keyRowsOf(keys) } },
   };
 }

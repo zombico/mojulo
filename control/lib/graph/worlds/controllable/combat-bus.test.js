@@ -19,17 +19,17 @@ function swing(world, who, spec = {}) {
 }
 
 describe('meleeContacts', () => {
-  it('names who a swing meets, in entity order, once per swing, stopping at a clash', () => {
+  it('names who a swing meets, in entity order, once per swing; a target mid-swing is a hit like any other', () => {
     const w = CW.createWorld({ entities: [ent('hero', 0, 0, { team: 'a' }), ent('pal', 1, 0.2, { team: 'a' }), ent('foe', 1.5, -0.2, { team: 'b' }), ent('behind', -1.5, 0, { team: 'b' }), ent('far', 6, 0, { team: 'b' })] });
     const hero = swing(w, 'hero');
     expect(CW.meleeContacts(hero, w.entities).map((c) => [c.tg.id, c.kind])).toEqual([['pal', 'ally'], ['foe', 'hit']]);
     hero.swingT = 0.1;   // the wind-up: outside the contact window
     expect(CW.meleeContacts(hero, w.entities)).toEqual([]);
     hero.swingT = 0.4;
-    // a target mid-swing meets the blade: the clash consumes the swing
+    // a target mid-swing meets the blade as any target does: no lock
     const foe = swing(w, 'foe');
     foe.transform.pos = [0.8, 0, 0];
-    expect(CW.meleeContacts(hero, w.entities).map((c) => [c.tg.id, c.kind])).toEqual([['pal', 'ally'], ['foe', 'clash']]);
+    expect(CW.meleeContacts(hero, w.entities).map((c) => [c.tg.id, c.kind])).toEqual([['pal', 'ally'], ['foe', 'hit']]);
     // it only reads
     expect(hero.struckThisSwing).toEqual({});
   });

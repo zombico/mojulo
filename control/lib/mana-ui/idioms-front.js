@@ -72,9 +72,9 @@ export const FRONT_IDIOMS = {
     example: { title: 'Play', modes: { bind: 'modes' } },
   },
   'pick-screen': {
-    kind: 'screen', about: 'one choice before a level (a difficulty, a character, a squad, a kit), one screen a choice: what is asked and how far along the choices it is, what was chosen before it, the rows beside the one in focus (its words, its figures); `faces` lays the rows as a grid of faces; a row that cannot be taken says why; a choice of several marks its rows and is confirmed',
-    reads: 'title, ask, hint, step, steps, chosen: [{ label, value }], rows: [{ id, name, tag?, gun? (drawn as its wireframe), about?, stats?: [{ label, value, max }], mark?, disabled?, why?, then }], faces, many, short, shortWhy, why, confirm', emits: 'a row\'s then; confirm on continue (a choice of several)',
-    params: ['title', 'ask', 'hint', 'step', 'steps', 'chosen', 'rows', 'faces', 'many', 'short', 'shortWhy', 'why', 'confirm'],
+    kind: 'screen', about: 'one choice before a level (a difficulty, a character, a squad, a kit), one screen a choice: what is asked and how far along the choices it is, what was chosen before it, the rows beside the one in focus (its words, its figures); `faces` lays the rows as a grid of faces (`columns` of them), a row with `art` its picture, large; a row that cannot be taken says why; a choice of several marks its rows and is confirmed',
+    reads: 'title, ask, hint, step, steps, chosen: [{ label, value }], rows: [{ id, name, tag?, gun? (drawn as its wireframe), art? (its picture, an image address), about?, stats?: [{ label, value, max }], mark?, disabled?, why?, then }], faces, columns, many, short, shortWhy, why, confirm', emits: 'a row\'s then; confirm on continue (a choice of several)',
+    params: ['title', 'ask', 'hint', 'step', 'steps', 'chosen', 'rows', 'faces', 'columns', 'many', 'short', 'shortWhy', 'why', 'confirm'],
     node: screen({ title: P('title'), place: 'full' }, [{ use: 'stack', props: { gap: 'loose' }, children: [
       // what is asked, and how far along the choices this one is
       { use: 'stack', props: { dir: 'row', align: 'apart', fit: 'wrap' }, children: [
@@ -95,15 +95,18 @@ export const FRONT_IDIOMS = {
             ] },
             { use: 'badge', props: { value: I('mark'), variant: 'strong' }, when: I('mark') },
           ] } }, on: { accept: I('then') } },
-          { use: 'grid', id: 'rows', when: P('faces'), props: { cells: P('rows'), columns: 3, cell: { use: 'stack', props: { align: 'center', gap: 'tight' }, children: [
-            { use: 'portrait', props: { name: I('name'), size: 'm' } },
+          { use: 'grid', id: 'rows', when: P('faces'), props: { cells: P('rows'), columns: P('columns'), cell: { use: 'stack', props: { align: 'center', gap: 'tight' }, children: [
+            { use: 'portrait', props: { name: I('name'), size: 'm' }, unless: I('art') },
+            // (a face with its picture: large, the picture in it)
+            { use: 'portrait', props: { name: I('name'), size: 'l', src: I('art') }, when: I('art') },
             { use: 'badge', props: { value: I('mark'), variant: 'strong' }, when: I('mark') },
           ] } }, on: { accept: I('then') } },
         ] },
         // the one in focus: who or what it is, its words, its figures
         { use: 'window', children: [{ use: 'stack', children: [
           // (a tall frame has no room for the face twice, nor for the figures: the grid's is the face, the words say it)
-          { use: 'portrait', props: { name: { pick: 'rows.name' }, size: 'l', caption: false }, when: P('faces'), unless: { frame: 'portrait' } },
+          // (nor where its face is its picture, drawn large in the grid already)
+          { use: 'stack', unless: { pick: 'rows.art' }, children: [{ use: 'portrait', props: { name: { pick: 'rows.name' }, size: 'l', caption: false }, when: P('faces'), unless: { frame: 'portrait' } }] },
           txt({ pick: 'rows.name' }, 'title'),
           { use: 'text', props: { value: { pick: 'rows.tag' }, role: 'label' }, when: { pick: 'rows.tag' } },
           { use: 'text', props: { value: { pick: 'rows.about' } }, when: { pick: 'rows.about' } },

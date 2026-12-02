@@ -121,12 +121,15 @@ describe('the rail\'s cards', () => {
     // read together, 6155 bytes)
     // (2026-11-28, 1126-beastiary-update merged with 1116-rc: gameworld-foes keeps the branch's 6016, the dragons' and
     // hydra's lines; the candidate's world and battles ceilings beside it)
-    // (2026-12-02, 1202-credits-abstraction: gameworld-producer 4096 → 4736: the intake's four new kinds of material
-    // (script, music, sound, voice) and an item's `by`, the maker the credits name, and material brought later; 4057
-    // bytes before, 4622 with them)
+    // (2026-12-01, 1201-efficiency-study: gameworld-producer 4096 → 4352: the rail step's `doors` (a game made off the
+    // rails, a walk through a place) and the pitch written in a new book's first call, two lines a director given a
+    // walking game and a designed game re-derived each run; 4225 bytes with them)
+    // (2026-12-02, 1202-credits-abstraction: gameworld-producer 4352 → 4864: the intake's four new kinds of material
+    // (script, music, sound, voice) and an item's `by`, the maker the credits name, and material brought later, read
+    // with the candidate's rail lines; 4809 bytes together)
     // (the same branch: gameworld-next 5632 → 5760, the readout's `credit` step, asked once ever before the share, one
     // line; 5540 bytes before, 5660 with it)
-    const CEIL = { 'gameworld-producer': 4736, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6144, 'gameworld-foes': 6016, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6144, 'gameworld-foes': 6016, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 

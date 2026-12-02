@@ -20,7 +20,7 @@ import { readReview, FOE_CAST_PART } from './review.js';
 import { FOE_CLASSES } from '../foes/index.js';
 import { MOVES } from '../foes/vocab.js';
 import { composeGameworld } from './compose.js';
-import { RANKS, AGGRESSIVENESS } from '../mind/vocab.js';
+import { RANKS } from '../mind/vocab.js';
 import { resolveFoe } from '../foes/resolve.js';
 import { FIXTURES } from '../cosmos/fixtures.js';
 import { TEMPLATE_ARSENALS } from './combos.js';
@@ -128,19 +128,18 @@ describe('the casting call', () => {
     expect(P.levels[walks[walks.length - 1]]).toEqual({ from: ['boss'], count: 1, win: 'clear' });
   });
 
-  it('a hero that plays strings meets its foes blade to blade: on the ground, no counter, the boss the heaviest', () => {
+  it('a hero that plays strings meets its foes blade to blade: on the ground, the boss the heaviest', () => {
     // (the genre and the kits chosen from the tables: a cube that plays strings, a kit whose sidearm fires straight and
     // one whose sidearm draws)
     const genre = FIXTURES.find((f) => f.cube.power?.moveset === 'strings' && [].concat(f.cube.power.combat).includes('melee')).id;
     const kitOf = (mode) => Object.keys(TEMPLATE_ARSENALS).find((k) => (TEMPLATE_ARSENALS[k].ranged ?? []).some((G) => G.mode === mode));
     const W = (arsenal) => ({ ...MEADOWMARK_HERO, intent: { from: genre }, arsenal });
     const near = (id) => !['shot', 'lob', 'spray', 'call'].includes(FOE_CLASSES[id].attack.kind);
-    const counters = (id) => !!AGGRESSIVENESS[resolveFoe({ class: id }).mind.mind.aggressiveness]?.knobs?.tackleGuard;
     const flies = (id) => !!MOVES[FOE_CLASSES[id].move]?.rule?.flier;
     const roles = (arsenal) => Object.fromEntries(castingCall(W(arsenal)).roles.map((r) => [r.id, r.class]));
     for (const mode of ['auto', 'draw']) {
       const by = roles(kitOf(mode));
-      for (const role of ['grunt', 'elite', 'boss']) { expect(near(by[role]), `${mode} ${role}`).toBe(true); expect(counters(by[role]), role).toBe(false); expect(flies(by[role]), role).toBe(false); }
+      for (const role of ['grunt', 'elite', 'boss']) { expect(near(by[role]), `${mode} ${role}`).toBe(true); expect(flies(by[role]), role).toBe(false); }
       expect(FOE_CLASSES[by.boss].threat).toBeGreaterThanOrEqual(FOE_CLASSES[by.elite].threat);
     }
     // (a sidearm that answers a shot straight, an automatic's: the harrier a shooter that stands; one that draws an
@@ -352,12 +351,9 @@ describe('the sheet', () => {
     expect(grunt.kit).toEqual({ strings: STRINGS_BY_RANK.minion, hp: foeHealth('minion', K) });
     expect(boss.kit.hp).toBe(foeHealth('boss', K));
     expect(grunt.costs).toContain(`${STRINGS_BY_RANK.minion} of the kit's strings to down (${foeHealth('minion', K)} health)`);
-    // (a boss's phases as they are written for it: none of them the counter)
-    expect(boss.kit.phases.map((p) => p.aggressiveness).every((a) => !AGGRESSIVENESS[a].knobs?.tackleGuard)).toBe(true);
     const html = foeCastHtml(armed);
     expect(html).toContain(grunt.skin.carries[0]);
     expect(html).toContain(`${STRINGS_BY_RANK.boss} of the kit's (${foeHealth('boss', K)} health)`);
-    expect(html).toMatch(/<dt>phases<\/dt>/);
     // (the same cast in a world with no arsenal: the foe shelf's own frame, no kit, no phases written)
     const { arsenal: _a, ...plain } = armed, D = foeCastOf(plain);
     expect(D.foes.every((x) => x.kit === undefined)).toBe(true);

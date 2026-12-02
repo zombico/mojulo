@@ -17,7 +17,7 @@ import { FACILITY_IDS } from '../era/facilities.js';
 import { LAYOUT_IDS } from '../era/room-layouts.js';
 import { ROUND_BOSS_IDS } from './round-bosses.js';
 import { MOTIVATIONS, LABOURS, WORLD_SHAPES, ORDER_KINDS, SIDE_SHARE } from './gmn.js';
-import { RAIL_IDS, SIZES, OWN, seenSays, railOf, railShapes, railSheet, variantOf } from './rails.js';
+import { RAIL_IDS, SIZES, OWN, seenSays, railOf, railShapes, railSheet, variantOf, TUNINGS as RAIL_TUNINGS } from './rails.js';
 import { levelKindLine } from './level-kinds.js';
 import { COATS } from '../mount/coats.js';
 import { ERRAND_LAWS } from './errand.js';
@@ -232,9 +232,11 @@ function producerCard() {
     '  later: add it to the items. Never ask again what a document already said.',
     '2 PLACE (next: rail). Read gameworld-rails. A rail is a TEMPLATE, never the game: they are making a stealth action',
     '  game of their own, started from Steel Serpents. The step\'s `nearest` are the rails their words point at; `notYet`',
-    '  a type no door makes yet: say it before anything is built. CALL THE SIZE, the least that answers the ask: a',
+    '  a type no door makes yet: say it before anything is built; `doors` one made off the rails (no rail fits: go by it).',
+    '  CALL THE SIZE, the least that answers the ask: a',
     '  pixelizer game, a quick game, a table game, or the designed game (more than one level, or a hero, world or story',
-    '  of their own). Say what the next size up would add. Write rail: { from, size, departs? }.',
+    '  of their own). Say what the next size up would add. Write rail: { from, size, departs? } (gameworld-rails); a NEW',
+    '  book takes intake and rail in the world of the call that makes it, no patch after.',
     '3 LOCK (next: lock). Say the pitch back: the template, what their game keeps of it, where it departs (level,',
     '  action, character, world), what the template does not do yet. With their yes write rail.locked: true: structure',
     '  is locked, content never. On a book with no level this lays the rail\'s STARTER first level and stores the game',
@@ -1767,11 +1769,19 @@ function railsCard() {
     'NOT A GAME YET (say so before anything is built; offer the nearest rail):',
     ...S.notYet.map((l) => `  ${l}`),
     '',
+    'NOT ON A RAIL (a door of its own: when the ask is one of these and no rail fits, go by its door, not the nearest rail):',
+    ...S.doors.map((l) => `  ${l}`),
+    '',
     `THE SIZE, called first: ${Object.entries(SIZES).map(([id, z]) => `${id} (${z.name}: ${z.says})`).join('; ')}.`,
     'Call the least that answers the ask and say what the next size up would add. More than one level, or anything that',
     `is theirs to design (${Object.keys(OWN).join(', ')}), asks for a designed game; only a designed game is asked the`,
     'Game Brief (gameworld-brief). An ask past what a rail reaches is made at its largest and what it waits on is said.',
     'How a game is played THROUGH (levels in turns, an open world) is the brief\'s labour, not the rail\'s.',
+    '',
+    `THE PITCH, written: rail: { from: '<rail id>', size, departs?, locked? }. departs is keyed by tuning, a line each,`,
+    `never a list: ${Object.keys(RAIL_TUNINGS).join(', ')}; e.g. departs: { level: 'islands joined by ferries', action: 'a pole vault' }.`,
+    'A NEW book takes it, and the intake, in the world of the call that makes it, no patch after: design_game({ ref,',
+    '  world: { name, brief, intake: \'none\' | { items }, rail: { from, size } } }). A book made takes /rail by patch.',
   );
 }
 

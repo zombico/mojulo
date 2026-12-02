@@ -384,7 +384,7 @@ export function extractEngineScore(sketch, payload, { posture = null } = {}) {
   ledger.contract = contractLedgerEntry(assessWorldTier(payload, { walkable }));
   const bus = extractBus(payload);
   if (bus?.combat) {
-    ledger.combat_carried = { hero: bus.combat.hero, bodies: Object.keys(bus.combat.bodies).length, version: bus.combat.version, note: 'the hero\'s fight rides bus.json `combat`: its five swings (reach, cone, contact window, damage), its weapon (the trigger, the rounds, their splash), the cover, and every hittable body with its reaction and shield; in recipe units, each hit a hit:<id> fact; adjudicating them is the web\'s, re-orchestrated in-engine. The combo\'s stun, scaling and juggle, the clash and the other set pieces, the deferred wreck finisher, a loadout\'s other slots and every AI\'s attack stay the web\'s' };
+    ledger.combat_carried = { hero: bus.combat.hero, bodies: Object.keys(bus.combat.bodies).length, version: bus.combat.version, note: 'the hero\'s fight rides bus.json `combat`: its five swings (reach, cone, contact window, damage), its weapon (the trigger, the rounds, their splash), the cover, and every hittable body with its reaction and shield; in recipe units, each hit a hit:<id> fact; adjudicating them is the web\'s, re-orchestrated in-engine. The combo\'s stun, scaling and juggle, the set pieces, the deferred wreck finisher, a loadout\'s other slots and every AI\'s attack stay the web\'s' };
   }
   if (bus) {
     const n = (k) => (Array.isArray(bus.fragment[k]) ? bus.fragment[k].length : 0);

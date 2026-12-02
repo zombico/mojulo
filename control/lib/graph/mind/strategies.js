@@ -45,7 +45,6 @@ export const STRATEGIES = Object.freeze({
     { id: 'hold', line: 'stands its ground', status: 'built' },
   ],
   strike: [
-    { id: 'counter', line: 'charges a raw swing (charge beats swing)', needs: ['tackle'], when: { aggr: [4, 4] }, status: 'built', lowers: MIND },
     { id: 'melee-commit', line: 'commits to a blade string, with a timeout', needs: ['melee'], when: { aggr: ATTACKS }, status: 'built', lowers: MIND },
     { id: 'fire-burst', line: 'fires in bursts when aimed and clear', needs: ['ranged'], when: { aggr: ATTACKS }, status: 'built', lowers: MIND },
     { id: 'touch', line: 'runs into its target: the touch is the blow', needs: ['contact'], when: { aggr: ATTACKS }, status: 'built', lowers: 'lib/graph/worlds/controllable/foe.js' },
@@ -54,7 +53,6 @@ export const STRATEGIES = Object.freeze({
   pressed: [
     { id: 'break-and-flee', line: 'breaks off and runs', when: { motivation: ['flee'] }, status: 'built', lowers: MIND },
     { id: 'dodge', line: 'rolls off the line when it recovers', needs: ['dodge'], when: { aggr: ATTACKS }, status: 'built', lowers: MIND },
-    { id: 'retreat', line: 'dashes back off a clash and switches to guns', needs: ['dash', 'ranged'], when: { aggr: ATTACKS }, status: 'built', lowers: MIND },
     { id: 'fight-on', line: 'takes it and carries on', status: 'built' },
   ],
   lost: [

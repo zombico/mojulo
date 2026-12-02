@@ -17,7 +17,9 @@
  *   SABER_STRIKE   the blade's numbers: damage (a cut's, × the move's), reach, cone, colour
  *   SABER_COMBOS   the string as a combo manifest (combos.js readCombos)
  *   saberRule(blade?) → the platform rule's strike (a steel blade, `blade.steel`: no strand, its slash in steel): { strike: 'melee', strikeContact, strikeDamage, strikeReach, strikeCone,
- *                  strikeFx, moveset }
+ *                  strikeFx, moveset, sheathe? }: a light saber's `sheathe`, the saber (its hilt and its light) out only through a
+ *                  cut, the hand empty at a run, a jump, a dash or a wall (world-scene.js `heldM`, the page's cel body); a
+ *                  steel sword stays in the hand
  *
  * Pure.
  */
@@ -51,5 +53,5 @@ export const STEEL_SLASH = 0xc9d3dc;
 export function saberRule(blade = {}) {
   readCombos(SABER_COMBOS);
   const S = SABER_STRIKE, steel = blade && blade.steel === true;
-  return { strike: 'melee', strikeContact: [...S.contact], strikeDamage: S.damage, strikeReach: S.reach, strikeCone: S.cone, strikeFx: steel ? { color: STEEL_SLASH, scale: 1, strand: false } : { color: S.color, scale: 1 }, moveset: lowerCombos(SABER_COMBOS) };
+  return { strike: 'melee', strikeContact: [...S.contact], strikeDamage: S.damage, strikeReach: S.reach, strikeCone: S.cone, strikeFx: steel ? { color: STEEL_SLASH, scale: 1, strand: false } : { color: S.color, scale: 1 }, moveset: lowerCombos(SABER_COMBOS), ...(steel ? {} : { sheathe: true }) };
 }

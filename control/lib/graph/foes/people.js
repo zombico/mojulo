@@ -17,8 +17,8 @@
  *                         height, scale: 1, gaits, people }; its height the build's and the age's (egocube/plan.js HEIGHT,
  *                         AGE_SCALE), the facets' when named, else the canonical adult's
  *   peopleRole(classRow)  → the egocube role its class fights in: a shot is ranged, a lob or a spray a caster's; one
- *                         that strikes when the hero cannot answer (an opportunist's mind: a stalker), lies in wait or
- *                         comes as a pack arrives from the side (flanker); a blade, a touch and a charge take the hit
+ *                         with an opportunist's mind (a stalker), that lies in wait or comes as a pack arrives from the
+ *                         side (flanker); a blade, a touch and a charge take the hit
  *                         (frontline)
  *   peopleRoll(skin, classRow, { seed, setting })   → the egocube roll it is made from (create_sketch { kind:
  *                         'egocube', roll }): its people as the ancestry (none for 'human'), its role, the skin's facets

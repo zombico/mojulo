@@ -705,7 +705,24 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
     stageSays = says;
   }
   // (a staged game's shell is written once its levels are: it warms the first of them while its title is up)
-  const writeShell = () => write('game.html', emitShellFor(resolved, { manifest: shellManifest, menu: shellMenu, frontArt, ...(frontStage ? { frontStage } : {}) }));
+  // the turns' option pictures (turn.js `art`): each sketch's still written to assets/portraits/<ref>.png, the shell's
+  // options pointed at it; an image's address as it is. A sketch that cannot be drawn keeps the server's route
+  let pickArt = null;
+  {
+    const refs = new Set();
+    for (const st of Object.values(shellManifest.flow?.steps ?? {})) for (const p of Array.isArray(st?.picks) ? st.picks : []) for (const o of Array.isArray(p?.from?.options) ? p.from.options : []) if (o && typeof o.art === 'string' && !/[/.:]/.test(o.art)) refs.add(o.art);
+    for (const ref of refs) {
+      const sk = getSketch(ref);
+      if (!sk) continue;
+      try {
+        const { value: png } = await withChromiumFetch(() => rasterizeSketchToPng(sk, { scale: 1 }));
+        const rel = `assets/portraits/${ref}.png`;
+        await write(rel, png);
+        (pickArt ||= {})[ref] = rel;
+      } catch { /* (no Chromium here: the option keeps the server's still) */ }
+    }
+  }
+  const writeShell = () => write('game.html', emitShellFor(resolved, { manifest: shellManifest, menu: shellMenu, frontArt, ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}) }));
   if (!frontStage) await writeShell();
   await writeRecipe('recipe/game.json', norm);
 

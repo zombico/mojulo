@@ -226,7 +226,7 @@ export function buildCombatMatch(E) {
       match = {
         // PRACTICE (opt-in): a bout that never ends and never destroys — every contender gets
         // `noDestroy` below, so a killing blow topples the suit and refills its bar instead of
-        // downing it (armReaction / beginTackleCounter). Kills never credit, m.over never sets.
+        // downing it (armReaction). Kills never credit, m.over never sets.
         practice: !!spec.match.practice,
         killTarget: Math.max(1, Math.round(spec.match.killTarget ?? 5)),
         respawnDelay: Number.isFinite(spec.match.respawnDelay) ? spec.match.respawnDelay : 3,
@@ -264,7 +264,7 @@ export function buildCombatMatch(E) {
       // credits the killer's team and the first TEAM to killTarget ends it (stepMatchInner). One team
       // (or none) keeps the per-individual win, byte-identical. Derived from the tags, never counted.
       // PRACTICE: mark every contender indestructible — the flag rides the entity because the
-      // adjudication sites (armReaction, beginTackleCounter) don't receive world state.
+      // adjudication site (armReaction) doesn't receive world state.
       if (match.practice) { for (const e of entities) if (!e.isCamera && match.kills[e.id] != null) e.noDestroy = true; }
       const teamSet = new Set();
       for (const e of entities) { if (!e.isCamera && match.kills[e.id] != null && e.team) teamSet.add(e.team); }

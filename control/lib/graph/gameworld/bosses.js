@@ -46,13 +46,14 @@ export const BOSS_FACE_IDS = Object.freeze(Object.keys(BOSS_FACES));
  * THE ROSTER (built so far). `class` the foe shelf's (how it moves and attacks; its rank the boss's), `tier` its height a
  * share of the hero's (1 a rival, 1.25 a brute, 2 a giant), `armor` the suit's own, `hue` its identity (the chest's plaques and pecs; the side map's
  * boss-colour, which takes its place in a level that holds one back: boss-spec.js), `signal` its eyes' glow; `tell` what the face does as it winds up, `weapon` what its defeat gives the hero
- * (null: nothing, an intro stage's), `workbot` its body where it is a worker bot and not of the hero's family (a card of
+ * (null: nothing, an intro stage's), `saber` what it gives Astro Girl's Star Saber (gameworld/star-saber.js: an ability's id; none, the next
+ * of the saber's order), `workbot` its body where it is a worker bot and not of the hero's family (a card of
  * workbots/: its face, build and armour then none), `hp` its health where the rank's would be too long a fight, `shot` its gun's height
  * (`eye`, a share of its own) and its rate (`cooldown`, s) where it fires (side-map/boss-cast.js).
  */
 export const BOSSES = Object.freeze({
   // (a lobber, the foe shelf's: it keeps its place and lobs at where the hero stood)
-  crucible: { name: 'Crucible', theme: 'foundry', face: 'crucible', build: 'brute', tier: 1.25, class: 'lobber', armor: '#4f545b', hue: '#e0661a', signal: '#ffb020', tell: 'the bowl tips, its metal brightening', weapon: 'a lobbed molten arc' },
+  crucible: { name: 'Crucible', theme: 'foundry', face: 'crucible', build: 'brute', tier: 1.25, class: 'lobber', armor: '#4f545b', hue: '#e0661a', signal: '#ffb020', tell: 'the bowl tips, its metal brightening', weapon: 'a lobbed molten arc', saber: 'stardust' },
   // LEVEL 0's: a GIANT WORKER BOT, not one of the roster's rivals and not of the hero's family (gives no weapon; its intro
   // says none): the plant's boiler bot, a WORKBOT (`workbot`: a card of workbots/, the worker bots' own low-poly language,
   // a hard hat over a screen face of two lit eyes and a grille mouth), twice the hero's height. Its pattern is one thing,
