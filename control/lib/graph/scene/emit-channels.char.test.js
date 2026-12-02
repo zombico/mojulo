@@ -1,3 +1,6 @@
+// Re-pinned 2026-12-02 (one attack button): every fixture that embeds the controllable runtime. A hero moved by the
+// world or the camera strikes a cut string on one button (combat-melee.js CUT_STRING, `cutString`, a press kept while a
+// cut swings). Checked: with combat-melee.js and rules-platform.js as they were, every pin held.
 // Re-pinned 2026-12-02 (every cut by the stick): every fixture that embeds the controllable runtime. Under world or camera
 // movement the platform rule hands the melee the stick as pressed (rules-platform.js `cutIn`; first read against the
 // facing, then as pressed, the same day) and the melee picks its cut from it (combat-melee.js swingDir). Checked: with

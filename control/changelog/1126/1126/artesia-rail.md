@@ -401,14 +401,13 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Kept:** a hero's own clips (their baked flow) and a hero with no cape, byte for byte.
   - **Ceres:** the exile's cloak is worn off the arms (`arms: false`, as her own cape is), so they swing outside it
     rather than through it, where the cloth on them had torn into shards at her sides.
-- **Every cut by the stick under camera movement** (`worlds/controllable/rules-platform.js` `cutIn`,
-  `combat-melee.js`): a strike's cut is picked by the stick held as it is pressed (W a thrust, S the great cleave, A and
-  D the side cuts, nothing the overhead), and the combo string asks each follow-up for a cut of its own. Under world or
-  camera movement the stick is read as one push forward, so every held direction struck the thrust, no side cut or
-  cleave ever played, and the string could not chain: a hero who moves by the camera (Artesia) had two cuts of five.
-  Under them the stick is now read as pressed, on the screen, so each direction is its own cut there too, however the
-  hero is turned (read against her facing, the cuts turned with her as she faced a foe); the hero's own movement reads
-  it as before.
+- **One attack button: the cut string** (`worlds/controllable/combat-melee.js` CUT_STRING, `cutString`): a hero moved by
+  the world or the camera (an action game's, Artesia) strikes on one button, its presses running a string of cuts in
+  turn: the forehand, the backhand, the overhead to finish, whatever the stick holds. A press inside the window after a
+  cut takes the next, a pause starts the string again, and a press made while a cut still swings is kept for its end, so
+  a mashed button strings its cuts. The cuts are the variation, never a choice. Before, under such movement every held
+  direction struck the thrust and the string was capped at two. A rule may name its own string (`cutString`), or none
+  (`false`); a hero that steers its own facing keeps the cut by the stick.
 - **The HUD tells where, not what** (the second playtest: never spoil what is coming):
   - **The way on** (`level/guide.js` `HIDDEN`): a fight, a find, a secret or a climax is shown as the place it is in
     (the segment's name, with the bearing and the metres), never as what waits there. "An ambush on the coast road" is

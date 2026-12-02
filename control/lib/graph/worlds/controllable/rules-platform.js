@@ -193,9 +193,8 @@ export function buildRulesPlatform(E) {
         wmX = wf[0] * input.forward + wr[0] * side; wmY = wf[1] * input.forward + wr[1] * side;
       }
       wmMag = Math.min(1, Math.hypot(wmX, wmY));
-      // (the stick as the player pressed it, on the screen: which cut a strike takes, combat-melee.js, W a thrust, S the
-      // great cleave, A and D the side cuts. Under world movement the stick is only ever a push forward, so every held
-      // direction was the thrust and no side cut played; read against the facing, the cuts turned with the hero)
+      // (the stick as pressed: a body moved by the world or the camera strikes its cuts in a string on one button,
+      // combat-melee.js THE CUT STRING, its stick its movement alone)
       cutIn = [input.forward, side];
       turnAmt = 0;
       // (a moveset's move, committed, holds the facing it was taken at: the stick turns the body again once it ends)
@@ -445,7 +444,7 @@ export function buildRulesPlatform(E) {
       r, t, space, ascend, descend, eye, speed, boostSpeed, strafe, hasGauge, probe, f, rt, ctl, sideIn, lookMode,
       charging, jumped, dodging: false, tackling: false, kneeling: false, swinging: false, boosting: false,
       activeCfg: null, strideLen: 0, moveH: wmH,   // (the stick's world heading under world or camera movement, else null)
-      cutIn,   // (the stick as pressed, [forward, right], under world or camera movement; else null: the body's own read)
+      cutIn,   // (the stick as pressed, [forward, right], under world or camera movement: its cuts a string; else null)
     };
     runPhase('maneuver', e, input, dt, world, ctx);   // dodge + tackle (ms pack)
     const dodging = ctx.dodging, tackling = ctx.tackling;
