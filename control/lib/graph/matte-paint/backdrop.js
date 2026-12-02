@@ -8,7 +8,8 @@
  *
  *   readBackdrop(v)       a trail's `backdrop` (true, or { peaks?, snow?, trees?, mist?, landmark?, falls?, lake?,
  *                         planet? }) → the words | null. The far things (matte-paint/far-things.js), each opt-in: a
- *                         `landmark` ('keep', 'tower', 'ruin') between the ranks, the walk's destination; a waterfall
+ *                         `landmark` ('keep', 'tower', 'ruin' to a side; { kind, at: 'exit' } past the walk's end; 'ahead'
+ *                         the place the walk leads to, landmarkOfPlace) between the ranks, the walk's destination; a waterfall
  *                         (`falls`) down the middle rank's first mountain; a `lake` at the back rank's foot; a `planet`
  *                         ('earth', 'ringed', 'moon') high in the sky
  *   planBackdrop(B, { seed, green, scale })  → the pieces, back to front: { kind: 'mound', M (hero-mound's words), snow,
@@ -42,6 +43,14 @@ export const BACKDROP_RANKS = Object.freeze({
   planet: Object.freeze({ size: 11, elevation: 24, side: 0.35, px: 160 }),
 });
 
+/** The landmark a place is seen as from afar: a keep for a castle, a tower for a temple or a town's spire, a ruin for a
+ *  crypt or a tomb (a place's `use`, or a stage's section; else a tower). */
+export function landmarkOfPlace(use) {
+  if (/keep|castle|fort|citadel|palace|barracks|guard/.test(use ?? '')) return 'keep';
+  if (/crypt|tomb|ruin|catacomb|dungeon|lair|cave/.test(use ?? '')) return 'ruin';
+  return 'tower';
+}
+
 /** A trail's `backdrop`: true, or { peaks?: 1..5, snow?: boolean, trees?: boolean, mist?: 0..1 }; false/absent → null. */
 export function readBackdrop(v, at = 'trail.backdrop') {
   if (v === undefined || v === null || v === false) return null;
@@ -52,7 +61,19 @@ export function readBackdrop(v, at = 'trail.backdrop') {
   if (!(Number.isInteger(B.peaks) && B.peaks >= 1 && B.peaks <= 5)) throw new Error(`stage: ${at}.peaks is 1 to 5`);
   if (typeof B.snow !== 'boolean' || typeof B.trees !== 'boolean') throw new Error(`stage: ${at}.snow and .trees are true or false`);
   if (!(typeof B.mist === 'number' && B.mist >= 0 && B.mist <= 1)) throw new Error(`stage: ${at}.mist is 0 to 1`);
-  if (B.landmark !== false && !LANDMARK_KINDS.includes(B.landmark)) throw new Error(`stage: ${at}.landmark is ${LANDMARK_KINDS.join(', ')} or false: the walk's destination on the horizon`);
+  // (a landmark: a kind, set to a side of the walk; `{ kind, at: 'exit' }` straight past the walk's end, where it leads;
+  // 'ahead' the place the walk leads to, a level's next stage's (gameworld/levels.js resolves it; unresolved, a tower at
+  // the exit))
+  const LM = B.landmark;
+  if (LM === 'ahead') B.landmark = { kind: 'tower', at: 'exit' };
+  else if (typeof LM === 'string') B.landmark = { kind: LM, at: 'side' };
+  else if (LM !== false && !(LM && typeof LM === 'object' && !Array.isArray(LM))) throw new Error(`stage: ${at}.landmark is ${LANDMARK_KINDS.join(', ')}, 'ahead' or false: the walk's destination on the horizon`);
+  if (B.landmark) {
+    for (const k of Object.keys(B.landmark)) if (!['kind', 'at'].includes(k)) throw new Error(`stage: ${at}.landmark.${k} is not a setting (kind, at)`);
+    if (!LANDMARK_KINDS.includes(B.landmark.kind)) throw new Error(`stage: ${at}.landmark is ${LANDMARK_KINDS.join(', ')}, 'ahead' or false: the walk's destination on the horizon`);
+    if (!['side', 'exit'].includes(B.landmark.at ?? 'side')) throw new Error(`stage: ${at}.landmark.at is 'side' or 'exit'`);
+    B.landmark = { kind: B.landmark.kind, at: B.landmark.at ?? 'side' };
+  }
   if (B.planet !== false && !PLANET_KINDS.includes(B.planet)) throw new Error(`stage: ${at}.planet is ${PLANET_KINDS.join(', ')} or false: a world hung in the sky`);
   if (typeof B.falls !== 'boolean' || typeof B.lake !== 'boolean') throw new Error(`stage: ${at}.falls and .lake are true or false`);
   return B;
@@ -72,7 +93,7 @@ export function planBackdrop(B, { seed = 1, green = true, scale = null } = {}) {
   if (B.lake) { const L = BACKDROP_RANKS.lake; out.push({ kind: 'lake', distance: Math.max(6, Math.min(...backs.map((b) => b.M.distance)) - L.before), width: L.width, height: L.height, ppm: L.ppm, seed: 31 }); }
   // (the LANDMARK between the ranks, on the side the middle rank leaves open: the walk's destination)
   const midSide = nMid ? -1 : 1;
-  if (B.landmark) { const L = BACKDROP_RANKS.landmark, h = Math.round(Math.min(...backs.map((b) => b.M.height)) * L.height * 100) / 100; out.push({ kind: 'landmark', what: B.landmark, distance: L.distance, off: -midSide * Math.round(mix(L.off, hash3(1, 9, S)) * 100) / 100, height: h, width: Math.round(h * L.width * 100) / 100, ppm: L.ppm, seed: 41 }); }
+  if (B.landmark) { const L = BACKDROP_RANKS.landmark, h = Math.round(Math.min(...backs.map((b) => b.M.height)) * L.height * 100) / 100; out.push({ kind: 'landmark', what: B.landmark.kind, distance: L.distance, off: B.landmark.at === 'exit' ? 0 : -midSide * Math.round(mix(L.off, hash3(1, 9, S)) * 100) / 100, height: h, width: Math.round(h * L.width * 100) / 100, ppm: L.ppm, seed: 41 }); }
   for (let i = 0; i < nMid; i++) {
     const R = BACKDROP_RANKS.middle, side = (i % 2 ? 1 : -1) * (0.45 + 0.35 * hash3(i, 5, S));
     // (the WATERFALL down the first of the middle rank, or the first of the back where none stands before it)

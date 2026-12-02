@@ -297,3 +297,14 @@
   - `planet` ('earth', 'ringed', 'moon'): a world high in the sky, lit on the sun's side; an earth has oceans, land,
     cloud and a rim of air; a giant has its ring. Drawn as sky, so a cube's air leaves it clear.
 
+**The horizon: the backdrop asked for by a world, its landmark the place ahead.**
+
+- A gameworld's style (the world's or a level's) takes `horizon`: a painted backdrop's words (`true` or `{ peaks, snow,
+  trees, mist, landmark, falls, lake, planet }`), laid behind every trail stage of the level (`gameworld/levels.js`).
+  It is named `horizon` because a world's `backdrop` is its lore (`lorecube/backdrop.js`).
+- A landmark may be `'ahead'`: the place the walk leads to, painted straight past the trail's exit (`at: 'exit'`). A
+  trail's stage takes the first place after it, a building, a town or a city (`aheadLandmarks`), seen as
+  `landmarkOfPlace` says: a keep for a castle or a fort, a ruin for a crypt, a tomb or a lair, a tower for the rest (a
+  temple, a town's spire). A stage alone resolves it to a tower at its exit.
+- A landmark also takes `{ kind, at }`: `'side'` (off the walk's line, as before) or `'exit'`.
+

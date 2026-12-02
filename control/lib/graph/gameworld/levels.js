@@ -32,6 +32,7 @@ import { frameEntity, frameMounts, frameGravity, FRAME_CAMERA, FRAME_WORLD } fro
 import { FRAME_FIELDS, frameField, frameFieldManifest } from '../assault-frame/field.js';
 import { HANGAR_SLICE, PARTS_SLICE, WALLET_SLICE, garageOwned, partPrice } from '../assault-frame/hangar.js';
 import { OPERATION_LEGEND, FRAME_LESSON_TASK } from './frame-goal.js';
+import { landmarkOfPlace } from '../matte-paint/backdrop.js';
 import { frameScore } from './frame-score.js';
 import { frameAudio } from './frame-sound.js';
 import { scriptSequences } from './script.js';
@@ -331,7 +332,10 @@ export function gameStages(world) {
       // (a level that builds is solid, era/solid.js: no flat building polygons)
       const manifest = here.length || street || keep._keepOut || looks || painted ? { ...s.manifest, ...(here.length ? { buildings: here } : {}), ...(street ? { town: street } : {}), ...(here.length || street ? { solid: true } : {}), ...keep, ...(looks ? { looks } : {}), ...(painted ? { palette: painted } : {}) } : s.manifest;
       const field = { ...(R.field && first ? { field: R.field } : {}), ...(R.board && first ? { board: R.board } : {}), ...(R.loop && first ? { loop: R.loop } : {}), ...(R.arena && first ? { arena: R.arena } : {}) };
-      out.push({ level, node: s.node, section: s.section, index: i, manifest: withFormGrass(manifest), ...field });
+      // (a painted backdrop the style's `horizon` asks for behind every trail, matte-paint/backdrop.js)
+      const BD = s.section === 'trail' ? (R.style?.horizon ?? G.style?.horizon) : undefined;
+      const manifestB = BD === undefined ? manifest : { ...manifest, trail: { ...(manifest.trail && typeof manifest.trail === 'object' ? manifest.trail : {}), backdrop: BD } };
+      out.push({ level, node: s.node, section: s.section, index: i, manifest: withFormGrass(manifestB), ...field });
     });
     // the insides of the buildings whose scene changes at the door: each a level of its own, after the level's stages,
     // linked by its door (the outside's `door` ↔ the inside's `out`)
@@ -342,12 +346,27 @@ export function gameStages(world) {
       }
     }
   }
+  // (a trail whose painted backdrop asks for the place ahead, `landmark: 'ahead'` (matte-paint/backdrop.js): the next
+  // place the walk leads to painted on its horizon past its exit, a keep for a castle, a tower, a ruin for a crypt)
+  aheadLandmarks(out);
   // the style's hour lights the outside of a stage its level's geocube paints (world.js resolveLevel); an outside stage
   // no cube paints (a section in its own kit, a level with no cube, a building, a city, a track…) is lit as before, and
   // says so (`unlit`: stageLevelOrder's advice). An inside has no outside to light. No hour: every stage as it was
   if (!Object.keys(hours).length) return out;
   const lit = (s) => ((s.section === 'trail' || s.section === 'meru') && s.manifest?.geocube !== undefined) || s.section === 'geotown' || s.section === 'geocity' || (s.section === 'map' && s.manifest?.level?.geocube !== undefined);
   return out.map((s) => (hours[s.level] === undefined || s.section === 'interior' || lit(s) ? s : { ...s, unlit: hours[s.level] }));
+}
+
+/** The place each trail stage leads to, painted on its backdrop's horizon where it asks (`landmark: 'ahead'`): the first
+ *  stage after it that is a place (a building, a town, a city), seen as landmarkOfPlace says, straight past its exit. */
+function aheadLandmarks(out) {
+  out.forEach((s, i) => {
+    const B = s.manifest?.trail?.backdrop;
+    if (!B || typeof B !== 'object' || B.landmark !== 'ahead') return;
+    const next = out.slice(i + 1).find((x) => x.section !== 'interior' && x.section !== 'trail') ?? null;
+    const use = next?.building?.use ?? next?.manifest?.buildings?.[0]?.use ?? (next ? next.section : null) ?? s.manifest.buildings?.at(-1)?.use;
+    s.manifest = { ...s.manifest, trail: { ...s.manifest.trail, backdrop: { ...B, landmark: { kind: landmarkOfPlace(use), at: 'exit' } } } };
+  });
 }
 
 /**

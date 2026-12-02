@@ -138,6 +138,7 @@
  * `resolveLevel(world, id)` answers the level recipe `layLevel` reads, the town's recipe (its castle in it), the
  * level's whole style, who built what, and its ledger. Pure: the same world resolves the same levels.
  */
+import { readBackdrop as readPaintedBackdrop } from '../matte-paint/backdrop.js';
 import { readMission as readSpaceMission } from '../campaign/mission.js';
 import { readStage } from '../campaign/stage.js';
 import { readLessonBrief } from './lesson-brief.js';
@@ -293,6 +294,7 @@ export const WORLD_STYLE = Object.freeze({
   cone: 'its view cone: true or a reach (m)',
   look: 'the look in words ("a grounded frontier of rust plains…", or { intent, seed? }): tunnelled from the kit, the ground drawn in it',
   pixel: 'the pixel look: true (4) or 2 to 8 screen pixels a drawn one',
+  horizon: 'a painted backdrop behind every trail (matte-paint/backdrop.js): true or { peaks, snow, trees, mist, landmark (\'ahead\': the place the walk leads to, on its horizon), falls, lake, planet }',
   scenery: 'the land behind a side strip\'s lane: one of era/geocube-side.js SCENERIES, or a list laid segment by segment',
   // (a spec recolours the kit or the look, and skins the game's HUD; false keeps the kit's own: color-theorist/)
   palette: 'pick_palette\'s spec, or false',
@@ -415,6 +417,7 @@ function readStyle(s, at) {
       try { k === 'clouds' ? readClouds(v) : k === 'air' ? readAtmosphere(v) : k === 'finish' ? readFinish({ finish: v }) : readCone(v); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^(light\.finish|clouds|air|cone)\b:?\s*/, `${k}: `)}`); }
       out[k] = v;
     }
+    else if (k === 'horizon') { try { readPaintedBackdrop(v, `${at}.horizon`); } catch (e) { throw new Error(`gameworld: ${e.message.replace(/^stage: /, '')}`); } out.horizon = v; }
     else if (k === 'palette') { try { out.palette = readPaletteSpec(v, `${at}.palette`); } catch (e) { throw new Error(`gameworld: ${e.message}`); } }
     else if (k === 'pixel') { if (!(v === true || (Number.isInteger(v) && v >= 2 && v <= 8))) throw new Error(`gameworld: ${at}.pixel is true or 2 to 8`); out.pixel = v === true ? 4 : v; }
     else if (GROUPS[k]) out[k] = group(k, v, `${at}.${k}`);
