@@ -168,6 +168,32 @@ export const LOTS = Object.freeze({
     read: 'a vacant lot gone to scrub: weeds, a shack of corrugated sheet on some, a motorbike, its plot waiting',
     frontage: Object.freeze([5, 14]), open: 0.5, forecourt: true,
   }),
+  // MALAYSIA's: the Straits shophouse over its five-foot way, the concrete shoplot, the terrace link house
+  straits: Object.freeze({
+    read: 'a Straits shophouse (a Penang, a Melaka house): two storeys over its five-foot way between its piers, a pastel front of pilasters and louvred timber shutters, its half-doors on its shop, its clay-tile roof along the street',
+    frontage: Object.freeze([4, 8]), body: Object.freeze([14, 20]), arcade: Object.freeze([1.6, 2.4]), storeys: Object.freeze([2, 2]), open: 0.15, wall: true,
+  }),
+  shoplot: Object.freeze({
+    read: 'a concrete shoplot of two to four storeys over its covered walk: rendered and painted, a great signboard across its first storey, its windows and its air conditioners, a flat roof',
+    frontage: Object.freeze([4.5, 8]), body: Object.freeze([15, 20]), arcade: Object.freeze([2.0, 2.6]), storeys: Object.freeze([2, 4]), open: 0.12, wall: true,
+  }),
+  teres: Object.freeze({
+    read: 'a terrace link house of two storeys (a rumah teres): its car under its porch behind its steel gate, its tiled hip roof, its grilles, one of a row',
+    frontage: Object.freeze([5.5, 11]), yard: Object.freeze([5, 6.5]), body: Object.freeze([12, 16]), storeys: Object.freeze([2, 2]), open: 0.12, forecourt: true,
+  }),
+  // the PHILIPPINES': the stone-and-timber heritage house, the hollow-block row house, the bungalow behind its gate
+  bahaynabato: Object.freeze({
+    read: 'a stone-and-timber house (a bahay na bato, a Vigan house): its stone lower storey, its timber upper storey overhanging the lane on its brackets, sliding windows of capiz shell over little ventanillas, a hipped roof',
+    frontage: Object.freeze([5.5, 12]), body: Object.freeze([10, 14]), storeys: 2, open: 0.15, wall: true,
+  }),
+  pinoy: Object.freeze({
+    read: 'a hollow-block row house of two or three storeys: painted bright, its windows behind grilles, a balcony, a corrugated roof in red or green or blue, a sari-sari store\'s grilled window on some, a tarpaulin banner on some, its rebar standing out of the unfinished',
+    frontage: Object.freeze([4, 7]), apron: Object.freeze([1.0, 2.0]), body: Object.freeze([10, 14]), storeys: Object.freeze([2, 3]), open: 0.12, wall: true, forecourt: true,
+  }),
+  bungalow: Object.freeze({
+    read: 'a concrete bungalow behind its wall and its gate: painted, its hipped corrugated roof in red or green or blue, its carport, its grilles',
+    frontage: Object.freeze([8, 16]), yard: Object.freeze([4, 6]), body: Object.freeze([8, 10]), side: 1, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
+  }),
 });
 
 /** A region's sacred places, a row a kind: what its sacred piece holds. */
@@ -195,6 +221,14 @@ export const SACRED = Object.freeze({
   chua: Object.freeze({
     read: 'a Vietnamese pagoda (a chua): its three-door gate under its tiered roofs, a path across its court past a tiered tower, its hall of ochre walls and red columns under curved tile, its eaves\' corners hooked up like dragons\' tails',
     sando: 3.2, hall: Object.freeze([15, 10]), gatehall: Object.freeze([13, 5.5]),
+  }),
+  masjid: Object.freeze({
+    read: 'a mosque (a masjid): its paved forecourt, its prayer hall of white walls and pointed arches behind its portico, its great dome green over its drum, its minaret at its corner with its balcony and its little dome, a crescent on each',
+    plaza: 0.42, hall: Object.freeze([22, 18]),
+  }),
+  iglesia: Object.freeze({
+    read: 'a Spanish-colonial church on the town\'s plaza (an iglesia): its front of weathered stone stepping up to a curved pediment, its arched door, its bell tower of tiers beside it, its long nave behind on its buttresses under a corrugated roof, a monument and acacias on the plaza',
+    plaza: 0.45, hall: Object.freeze([14, 30]),
   }),
 });
 
@@ -415,6 +449,63 @@ export const REGIONS = Object.freeze({
     trees: Object.freeze({ garden: ['coconut', 'schefflera'], shrine: ['banyan'], sando: ['schefflera'], grove: ['vulgaris'] }),
     cars: Object.freeze({ hatchback: 2, supermini: 2, sedan: 1 }),
     scooters: 0.85,
+    wires: true,
+  }),
+  malaysia: Object.freeze({
+    read: 'a Malaysian town (an Ipoh, a Melaka, a Penang street, a taman beside it): pastel Straits shophouses over their five-foot ways on its old street, concrete shoplots under their great signboards on its new ones, terrace link houses in rows, deep monsoon drains along every lane, a mosque with its green dome and minaret, coconut groves round it',
+    lane: Object.freeze({ width: [5.5, 7], gutter: 0.55, drop: 0.6 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [20, 28] }), roji: Object.freeze({ width: 3.0, every: [46, 70] }),
+    paddy: Object.freeze({ w: [26, 40], d: [18, 28], bund: 0.6, rise: 0.25, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'straits', ends: 'shoplot', rebuilt: Object.freeze({ shoplot: 4, parking: 0.4 }) }),
+      houses: Object.freeze({ street: 'teres', ends: 'teres' }),
+      modern: Object.freeze({ mix: Object.freeze({ shoplot: 7, parking: 1, mansion: 0.6 }), ends: 'konbini' }),
+      shrine: Object.freeze({ sacred: 'masjid' }),
+    }),
+    plaster: 0, modern: 0.45,
+    pitch: Object.freeze({ main: 24 }),
+    // (a monsoon town's lanes: asphalt over its deep open drains; its streets lined; a few stalls, motorbikes)
+    surfaces: Object.freeze({ lane: Object.freeze({ cut: 'asphalt', stone: [84, 84, 82], mortar: [68, 68, 66], vary: 12, grit: 0.3, spall: 0.1, pit: 0.12 }) }),
+    mirrors: false, wireBundle: 6, wireSag: 0.6, stalls: 0.12,
+    paint: Object.freeze({
+      ...BASE_PAINT,
+      straits: ['#e8c9c0', '#cfe0d2', '#e8d9a8', '#cfdbe6', '#f0e6cf', '#e6b8a0', '#d6e8c9'], pilaster: '#f2ede2', louvre: ['#2f6a4a', '#2f5a7a', '#8a3a2a'], clay: '#a85a3e', clayRidge: '#8a4a34',
+      shoplot: ['#ece8dc', '#e8dcc0', '#f0e2c8', '#d8e4e0', '#e8d4c8', '#dfe6ec'], teres: ['#efe9dc', '#e2d8c4', '#dfe6dc', '#e8d8cc'], mosque: '#f2efe8', dome: ['#2f7a5a', '#d8a63c', '#2f6a8a'],
+      sign: ['#c8372d', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6', '#e2742a'], umbrella: ['#c8372d', '#2f6aa8', '#e2a524'], stool: ['#c8372d', '#2f6aa8'], tarp: ['#2f6aa8', '#c8372d'],
+    }),
+    trees: Object.freeze({ garden: ['coconut', 'schefflera'], shrine: ['schefflera'], sando: ['coconut'], grove: ['coconut'] }),
+    cars: Object.freeze({ sedan: 3, hatchback: 3, supermini: 2, minivan: 1 }),
+    scooters: 0.4,
+    wires: true,
+  }),
+  philippines: Object.freeze({
+    read: 'a Philippine town (a Vigan, a provincial poblacion): stone-and-timber heritage houses with capiz windows on its old street, bright hollow-block row houses with their grilles and corrugated roofs rising among them and lining its new streets, sari-sari stores, tarpaulins, wires in tangles, tricycles and jeepneys, bungalows behind their gates, a Spanish-colonial church on its plaza, coconut palms and paddies round it',
+    lane: Object.freeze({ width: [4.5, 6.5], gutter: 0.45, drop: 0.3 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [18, 26] }), roji: Object.freeze({ width: 2.0, every: [34, 56] }),
+    paddy: Object.freeze({ w: [24, 38], d: [16, 26], bund: 0.6, rise: 0.25, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'bahaynabato', ends: 'pinoy', rebuilt: Object.freeze({ pinoy: 5, vacant: 0.4 }) }),
+      houses: Object.freeze({ street: 'bungalow', ends: 'bungalow' }),
+      modern: Object.freeze({ mix: Object.freeze({ pinoy: 8, vacant: 0.6, mansion: 0.3 }), ends: 'konbini' }),
+      shrine: Object.freeze({ sacred: 'iglesia' }),
+    }),
+    plaster: 0, modern: 0.5,
+    pitch: Object.freeze({ main: 24, church: 30 }),
+    surfaces: Object.freeze({
+      lane: Object.freeze({ cut: 'asphalt', stone: [94, 92, 88], mortar: [74, 72, 68], vary: 22, grit: 0.6, spall: 0.4, pit: 0.35 }),
+      street: Object.freeze({ cut: 'asphalt', stone: [88, 88, 86], mortar: [70, 70, 68], vary: 20, grit: 0.55, spall: 0.35, pit: 0.3 }),
+    }),
+    lines: false, mirrors: false, wireBundle: 11, wireSag: 1.0, stalls: 0.22, unfinished: 0.25, tricycles: 0.3, jeepneys: 0.35,
+    paint: Object.freeze({
+      ...BASE_PAINT,
+      adobe: ['#b9a27e', '#a8916e', '#c4ad88'], hardwood: ['#5a3e2a', '#6a4a32'], capiz: '#efe8d4', pinoy: ['#f2d36a', '#8fc7a8', '#e8a7a0', '#9cc3e6', '#f0e6cf', '#c9e08a', '#f2b07a', '#e6e2da'],
+      roofGI: ['#b5372d', '#2f7a4a', '#2f6aa8', '#9aa0a4', '#8a5a3e'], tarp: ['#2f6aa8', '#c8372d', '#e2a524', '#2f8a4c', '#f2efe6'], grille: ['#2a2c2e', '#f2efe6', '#2f5a46'],
+      church: '#b9a27e', churchDark: '#8f7a5a', clay: '#9a5040', clayRidge: '#7a3e30', pilaster: '#efe8d4', sign: ['#d42f2a', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6', '#e2742a'], umbrella: ['#c8372d', '#2f6aa8', '#e2a524', '#2f8a4c'], stool: ['#c8372d', '#2f6aa8', '#e2a524'],
+      jeepney: ['#d8d6cf', '#c8372d', '#2f6aa8', '#e2a524', '#2f8a4c'],
+    }),
+    trees: Object.freeze({ garden: ['coconut', 'schefflera'], shrine: ['acacia'], sando: ['acacia'], grove: ['coconut'] }),
+    cars: Object.freeze({ hatchback: 2, sedan: 2, minivan: 2, supermini: 1 }),
+    scooters: 0.45,
     wires: true,
   }),
 });

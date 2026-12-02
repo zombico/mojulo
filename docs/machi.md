@@ -64,6 +64,8 @@ them.
 | `china` | `siheyuan` courtyard houses, `zijian` at the ends | `zijian`, `parking`; `zijian`, `mansion`, `konbini` | `nongfang` | `si`: gate hall, incense burner, glazed hall with ridge beasts |
 | `thailand` | `ruanthaew` teak row shophouses, `tukthaew` at the ends | `tukthaew`, `vacant`; `tukthaew`, `vacant`, `parking`, `mansion`, `konbini` | `ruanyok` on stilts | `wat`: gate, tiered hall with chofa, golden chedi |
 | `vietnam` | `nhaco` ochre old tube houses, `nhaong` at the ends | `nhaong`, `vacant`; `nhaong`, `vacant`, `mansion` | `nhavuon` | `chua`: three-door gate, tiered tower, hall with hooked corners |
+| `malaysia` | `straits` shophouses over their five-foot way, `shoplot` at the ends | `shoplot`, `parking`; `shoplot`, `parking`, `mansion`, `konbini` | `teres` link houses | `masjid`: forecourt, portico of pointed arches, green dome, minaret |
+| `philippines` | `bahaynabato` stone-and-timber houses, `pinoy` at the ends | `pinoy`, `vacant`; `pinoy`, `vacant`, `mansion`, `konbini` | `bungalow` | `iglesia`: town plaza, stone front, bell tower, monument |
 
 - **Taiwan** (`region: 'taiwan'`, `modern` 0.45):
   - **Old street.** Its covered walk (the tingzaijiao) runs under the shophouses' fronts between their piers, a step
@@ -116,7 +118,7 @@ The region's row carries a developing town's street, so the same pieces read as 
   - `wireBundle` and `wireSag`: a tangle of wires hung lower and looser from pole to pole;
   - `stalls`: a cart, a parasol and plastic stools on that share of aprons;
   - `unfinished`: that share of its concrete houses with a bare top storey and rebar standing out of the roof;
-  - `tuktuks`: Thailand's.
+  - `tuktuks`: Thailand's; `tricycles` and `jeepneys`: the Philippines' (which also use the flags above).
 - **Its lanes' surfaces:** patched asphalt (`surfaces`).
 - **A vacant lot** (`vacant`) in its rebuilt share and its mix: scrub, rubble, a corrugated shack on some.
 - **Motorbikes** crowd every apron (`scooters`).
@@ -134,6 +136,36 @@ The region's row carries a developing town's street, so the same pieces read as 
   - **House lanes:** garden houses (`nhavuon`) with their porches.
   - **Sacred piece:** a pagoda (`chua`): a three-door gate with its middle bay raised, a tiered tower, and a hall under
     curved tile with its corners hooked up.
+
+## South-East Asia (Malaysia, the Philippines)
+
+- **Malaysia** (`region: 'malaysia'`, `modern` 0.45):
+  - **Old street:** Straits shophouses (`straits`): two storeys over their five-foot way between plastered piers, a
+    pastel front between white pilasters, tall windows between louvred timber shutters, the frieze's vents under the
+    cornice, a clay-tile roof along the street.
+  - **Rebuilt and new lots:** concrete shoplots (`shoplot`) of two to four storeys over their covered walk, a great
+    signboard across the first storey, banded windows, air conditioners, a tank on some roofs.
+  - **House lanes:** terrace link houses (`teres`): two storeys behind a car porch, grilled doors and windows, a low wall
+    and steel gate, clay tile running along the row.
+  - **Lanes:** deep open monsoon drains (`lane.gutter` 0.55 m, `drop` 0.6 m); the modern streets keep their lines.
+  - **Sacred piece:** a mosque (`masjid`) behind its paved forecourt and ablution fountain: a portico of pointed arches,
+    white walls, a great dome over its drum and little domes at its corners (`domeAt`), a minaret at its corner with
+    its balcony and its cap. Coconut groves round the town.
+- **The Philippines** (`region: 'philippines'`, `modern` 0.5), a developing town (`lines: false`, wires in tangles,
+  stalls, `unfinished`):
+  - **Old street:** stone-and-timber houses (`bahaynabato`): a stone lower storey with its great door and grilled
+    windows, a timber upper storey overhanging the lane on brackets, sliding capiz windows over ventanillas, a hipped
+    clay-tile roof (`hipRoof`).
+  - **Rebuilt and new lots:** hollow-block row houses (`pinoy`) on their aprons: painted bright, bare block at their
+    sides, windows behind grilles, a sari-sari store's grilled window and counter on some, tarpaulin banners, corrugated
+    roofs in red, green or blue; vacant lots among them.
+  - **House lanes:** concrete bungalows (`bungalow`) behind a painted wall and a steel gate, under a hipped corrugated
+    roof.
+  - **Street life:** tricycles on the aprons (`tricycles`) and jeepneys parked along the lanes on the side they drive
+    (`jeepneys`), each stamped from one tinted template.
+  - **Sacred piece:** a Spanish-colonial church (`iglesia`) on the town's plaza: its stone front stepping up between
+    pilasters to a pediment and a cross, an arched door and choir window, the nave on its buttresses under corrugated
+    sheet, a bell tower of tiers beside it, a monument and acacias on the plaza.
 
 ## Contemporary
 
@@ -228,7 +260,9 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - Korea's: `hanokOf`, `villaOf`, `dandokOf`, `sanggaOf` and `sachalOf`;
   - China's: `siheyuanOf`, `zijianOf`, `nongfangOf` and `siOf`;
   - Thailand's and Vietnam's: `oldRowOf` and `tubeOf` (each styled `'thai'` or `'viet'`), `ruanyokOf`, `nhavuonOf`,
-    `vacantOf`, `stallAt`, `tuktukTemplate`, `watOf` and `chuaOf`.
+    `vacantOf`, `stallAt`, `tuktukTemplate`, `watOf` and `chuaOf`;
+  - Malaysia's and the Philippines': `straitsOf`, `shoplotOf`, `teresOf`, `bahaynabatoOf`, `pinoyOf`, `bungalowOf`,
+    `masjidOf` and `iglesiaOf` (with `hipRoof` and `domeAt`), `jeepneyTemplate` and `tricycleTemplate`.
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 
@@ -239,6 +273,5 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
     curve mirrors, a vending machine, a corner konbini;
   - a covered shotengai.
 - Lot types from other regions, as rows:
-  - the Nanyang shophouse with its five-foot way;
   - courtyard lots (siheyuan, hanok), with curved eaves lifted from the landmark builders;
   - the Hội An tube house and the canal town.

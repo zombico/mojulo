@@ -199,6 +199,19 @@ describe('the machi\'s regions: a piece a role, a region its vocabulary', () => 
     }
   });
 
+  it('lays South-East Asian towns: Straits shophouses over their five-foot ways and a mosque; stone-and-timber houses, block row houses and a church on its plaza', () => {
+    for (const [region, types, sacred] of [['malaysia', ['straits', 'shoplot', 'teres'], 'masjid'], ['philippines', ['bahaynabato', 'pinoy', 'bungalow'], 'iglesia']]) {
+      const d = designMachi({ plan: 'machi', region, layout: ['HMF', 'TTM', 'FTS'] }, { seed: 2 }), have = new Set(d.lots.map((pl) => pl.type));
+      for (const t of types) expect(have.has(t), `${region} ${t}`).toBe(true);
+      expect(d.shrines.map((s) => s.kind)).toEqual([sacred]);
+      // (its sacred place on its plaza, counted as plaza; a Straits row's five-foot way under its front)
+      expect(d.ledger.plaza).toBeGreaterThan(0);
+      for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
+    }
+    const my = designMachi({ plan: 'machi', region: 'malaysia', modern: 0 }, { seed: 1 });
+    expect(my.lots.every((pl) => pl.plan.arcade > 0)).toBe(true);
+  });
+
   it('keeps Japan\'s vocabulary its own', () => {
     expect(REGIONS.japan.pieces.shukuba.street).toBe('machiya');
     expect(REGIONS.japan.pieces.shrine.sacred).toBe('jinja');
@@ -291,6 +304,21 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     expect(th.geotown.counts.scooters).toBeGreaterThan(20);
     const wires = (p) => p.faces.filter((f) => f.group === 'geotown:wire').length / Math.max(1, p.geotown.counts.poles);
     expect(wires(th)).toBeGreaterThan(1.5 * wires(P));
+  });
+
+  it('builds a Malaysian town\'s mosque under its dome and its minaret, a Philippine town\'s church, its jeepneys and its tricycles', () => {
+    const my = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region: 'malaysia', layout: ['FMF', 'TTS'] } }), ph = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region: 'philippines', layout: ['FMF', 'TTS'] } });
+    for (const p of [my, ph]) for (const l of p.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    const g = (p) => new Set(p.faces.map((f) => f.group));
+    for (const k of ['geotown:dome', 'geotown:stucco', 'geotown:roof']) expect(g(my).has(k), k).toBe(true);
+    for (const k of ['geotown:capiz', 'geotown:cross', 'geotown:sheet', 'geotown:grille']) expect(g(ph).has(k), k).toBe(true);
+    expect(my.anchors.find((a) => a.kind === 'shrine').use).toBe('mosque');
+    expect(ph.anchors.find((a) => a.kind === 'shrine').use).toBe('church');
+    // (a mosque's minaret and a church's bell tower stand as their own colliders)
+    for (const p of [my, ph]) expect(p.colliders.some((c) => c.of.endsWith(':tower'))).toBe(true);
+    expect(ph.geotown.counts.jeepneys + ph.geotown.counts.tricycles).toBeGreaterThan(0);
+    expect(ph.repeats.some((r) => r.group === 'geotown:jeepney-paint' || r.group === 'geotown:tricycle-paint')).toBe(true);
+    expect(my.geotown.counts.jeepneys).toBeUndefined();
   });
 
   it('casts the sun\'s shadows from its buildings by day, none at night, and bakes them itself in the form render', () => {

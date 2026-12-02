@@ -1,4 +1,4 @@
-### Machi: contemporary East and South-East Asian towns for the geotown (Japan, Taiwan, Korea, China, Thailand, Vietnam), composed of connectable pieces
+### Machi: contemporary East and South-East Asian towns for the geotown (Japan, Taiwan, Korea, China, Thailand, Vietnam, Malaysia, the Philippines), composed of connectable pieces
 
 - A geotown that names `plan: 'machi'` is laid from Asian principles in place of the block patterns' North American plot
   (front yard, house, side yards, back yard; kerbs, verges and lawns). Without the key a geotown is as it was.
@@ -73,6 +73,13 @@
     houses on stilts, and a wat with tiered red and green roofs, gold finials and a golden chedi.
   - **Vietnam:** ochre old tube houses with silk lanterns, narrow tube houses of four to six storeys with balconies and
     blank side walls, garden houses, and a pagoda with its three-door gate and tiered tower.
+- **Malaysia** (`region: 'malaysia'`): pastel Straits shophouses over their five-foot ways (louvred shutters, white
+  pilasters, clay tile), concrete shoplots under great signboards, terrace link houses behind their car porches, deep
+  monsoon drains, and a mosque with its portico of pointed arches, green dome and minaret.
+- **The Philippines** (`region: 'philippines'`), a developing town: stone-and-timber houses with capiz windows
+  overhanging the lane, bright hollow-block row houses (grilles, sari-sari stores, tarpaulins, corrugated roofs in red,
+  green or blue), bungalows behind their gates, tricycles and jeepneys, and a Spanish-colonial church with its bell
+  tower and monument on the town plaza.
 - **Materials.** Dressed tiles are laid over each face's own paint: weathered board-formed concrete, weathered render,
   small square tiles, lap siding, corrugated sheet, concrete block, coursed stone, rubble retaining faces, boards on
   gates, gravel in gardens.

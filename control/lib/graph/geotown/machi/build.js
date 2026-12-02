@@ -498,9 +498,9 @@ function dingjia(u0, v0, u1, v1, z, sheet, C) {
 const tankAt = (u, v, z, C) => [...box(u - 0.5, v - 0.5, u + 0.5, v + 0.5, z, z + 0.6, 'pole', C.pole), ...box(u - 0.55, v - 0.55, u + 0.55, v + 0.55, z + 0.6, z + 1.8, 'tank', C.tank)];
 
 /** An arcade's piers and its ceiling: piers at the lot's edges from the lane to `a`, its ceiling at h. */
-function arcadeOf(w, a, h, hex, under) {
+function arcadeOf(w, a, h, hex, under, role = 'pier') {
   const out = [], p = 0.42;
-  for (const [u0, u1] of [[0, p], [w - p, w]]) out.push(...box(u0, 0, u1, 0.55, 0, h, 'pier', hex, ['top']));
+  for (const [u0, u1] of [[0, p], [w - p, w]]) out.push(...box(u0, 0, u1, 0.55, 0, h, role, hex, ['top']));
   out.push(F([[0, 0, h], [0, a, h], [w, a, h], [w, 0, h]], [0, 0, -1], 'soffit', under));
   return out;
 }
@@ -1111,4 +1111,288 @@ export function chuaOf(S, Rg, R) {
   const RF = curvedRoof({ u0: u0 + 1.0, u1: u1 - 1.0, v0: v0 + 0.3, v1: v1 - 0.3, z0: 5.0, pitch: Rg.pitch.temple, o: 0.9, os: 0.6, rise: 0.9, sag: 0.45, n: 10, tails: false, hex: C.terracotta, ridgeHex: C.terracottaRidge, gableHex: wall, under: red });
   out.push(...RF.faces);
   return built(out, [[u0 - 1.4, v0 - 2.4, u1 + 1.4, v1 + 1.0, RF.top], [g0 - 0.4, gv0, g0 + bw - 0.6, gv1, 5.5], [g0 + 2 * bw + 0.6, gv0, g1 + 0.4, gv1, 5.5], [tu - 2.2, tv - 2.2, tu + 2.2, tv + 2.2, z + 1.8]], [m, v0 - 3.4], RF.top);
+}
+
+// ── MALAYSIA's and the PHILIPPINES' buildings ──────────────────────────────────────────────────────────────────────────
+/**
+ * A hip roof over [u0, u1] × [v0, v1] at z0, `o` out at `pitch`: its ridge along its longer side, its hips down to each
+ * corner; its slopes (`role`: 'roof' a tile, 'sheet' corrugated), its soffit, its fascia, its ridge and its hips.
+ */
+export function hipRoof({ u0, u1, v0, v1, z0, pitch, o = 0.6, hex, ridgeHex, under, role = 'roof' }) {
+  const t = T(pitch), a0 = u0 - o, a1 = u1 + o, b0 = v0 - o, b1 = v1 + o, ze = z0 - o * t, L = LIFT, W = a1 - a0, D = b1 - b0, h = Math.min(W, D) / 2, zr = ze + h * t + L;
+  const E = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].map(([u, v]) => [u, v, ze + L]), along = W >= D;
+  const r0 = along ? [a0 + h, (b0 + b1) / 2, zr] : [(a0 + a1) / 2, b0 + h, zr], r1 = along ? [a1 - h, (b0 + b1) / 2, zr] : [(a0 + a1) / 2, b1 - h, zr];
+  const out = along
+    ? [F([E[0], E[1], r1, r0], [0, -t, 1], role, hex), F([E[1], E[2], r1], [t, 0, 1], role, hex), F([E[2], E[3], r0, r1], [0, t, 1], role, hex), F([E[3], E[0], r0], [-t, 0, 1], role, hex)]
+    : [F([E[0], E[1], r0], [0, -t, 1], role, hex), F([E[1], E[2], r1, r0], [t, 0, 1], role, hex), F([E[2], E[3], r1], [0, t, 1], role, hex), F([E[3], E[0], r0, r1], [-t, 0, 1], role, hex)];
+  out.push(F([[a0, b1, ze], [a1, b1, ze], [a1, b0, ze], [a0, b0, ze]], [0, 0, -1], 'soffit', under));
+  for (let k = 0; k < 4; k++) { const A = E[k], B = E[(k + 1) % 4], n = [[0, -1], [1, 0], [0, 1], [-1, 0]][k]; out.push(F([[A[0], A[1], ze], [B[0], B[1], ze], [B[0], B[1], ze + L], [A[0], A[1], ze + L]], [n[0], n[1], 0], 'fascia', ridgeHex)); }
+  if (along ? r1[0] - r0[0] > 0.05 : r1[1] - r0[1] > 0.05) out.push(...beam(r0, r1, 0.12, 'ridge', ridgeHex));
+  for (let k = 0; k < 4; k++) out.push(...beam(E[k], (along ? E[k][0] < (a0 + a1) / 2 : E[k][1] < (b0 + b1) / 2) ? r0 : r1, 0.08, 'ridge', ridgeHex));
+  return { faces: out, top: zr + 0.15 };
+}
+
+/** A round thing's wall: an n-sided prism of radius r at (u, v) from z0 to z1, its faces facing out. */
+function drumAt(u, v, z0, z1, r, n, role, hex, top = false) {
+  const out = [], P = (k, z) => [u + r * Math.cos((2 * Math.PI * k) / n), v + r * Math.sin((2 * Math.PI * k) / n), z];
+  for (let k = 0; k < n; k++) { const a = (2 * Math.PI * (k + 0.5)) / n; out.push(F([P(k, z0), P(k + 1, z0), P(k + 1, z1), P(k, z1)], [Math.cos(a), Math.sin(a), 0], role, hex)); }
+  if (top) out.push(F(Array.from({ length: n }, (_, k) => P(k, z1)), [0, 0, 1], role, hex));
+  return out;
+}
+
+/** A dome of radius r at (u, v) from z (n ribs round, `bands` up it; `swell` over 1 an onion's bulge), its finial and
+ *  its crescent at its crown. */
+export function domeAt(u, v, z, r, hex, { n = 12, bands = 5, swell = 1.1, role = 'dome', finial = '#d8a63c' } = {}) {
+  const out = [], ring = (j) => { const p = (j / bands) * (Math.PI / 2), rr = r * Math.cos(p) * (j < bands ? 1 + (swell - 1) * Math.sin(2 * p) : 1); return Array.from({ length: n }, (_, k) => [u + rr * Math.cos((2 * Math.PI * k) / n), v + rr * Math.sin((2 * Math.PI * k) / n), z + r * 1.15 * Math.sin(p)]); };
+  for (let j = 0; j < bands; j++) {
+    const A = ring(j), B = ring(j + 1), p = ((j + 0.5) / bands) * (Math.PI / 2);
+    for (let k = 0; k < n; k++) { const a = (2 * Math.PI * (k + 0.5)) / n, o = [Math.cos(a) * Math.cos(p), Math.sin(a) * Math.cos(p), Math.sin(p)]; out.push(j === bands - 1 ? F([A[k], A[(k + 1) % n], B[0]], o, role, hex) : F([A[k], A[(k + 1) % n], B[(k + 1) % n], B[k]], o, role, hex)); }
+  }
+  const zt = z + r * 1.15;
+  out.push(...beam([u, v, zt], [u, v, zt + Math.max(0.6, r * 0.35)], Math.max(0.04, r * 0.03), 'gold', finial), ...box(u - r * 0.05, v - 0.03, u + r * 0.05, v + 0.03, zt + r * 0.35, zt + r * 0.5, 'gold', finial));
+  return out;
+}
+
+/** A pointed arch's dark opening on a front plane v (facing −v): its jambs to z1, its point `p` over them. */
+const archAt = (u0, u1, z0, z1, v, p, hex) => [panel(u0, u1, z0, z1, v, 'recess', hex), F([[u0, v, z1], [u1, v, z1], [(u0 + u1) / 2, v, z1 + p]], [0, -1, 0], 'recess', hex)];
+
+/**
+ * A STRAITS SHOPHOUSE (a Penang, a Melaka house) over its five-foot way: two storeys, its pastel front between its white
+ * pilasters, its tall windows each between its louvred timber shutters, the vents of its frieze under its cornice, its
+ * shop behind its half-doors under its signboard, its clay-tile roof along the street.
+ */
+export function straitsOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, , , bd] = P.body, a = P.arcade, g = 4.0, uh = 3.6, top = g + (P.storeys - 1) * uh;
+  const face = pick(R, C.straits), lv = pick(R, C.louvre), pil = C.pilaster;
+  out.push(...box(0, a, w, bd, 0, g, 'concrete', C.concrete, ['-v', 'top']), ...box(0, 0, w, bd, g, top, 'stucco', face, ['-v', 'top']));
+  out.push(panel(0, w, g, top, 0, 'stucco', face), ...arcadeOf(w, a, g, pil, pil, 'stucco'), ...arcadeShop(w, a, g, R, C, pick(R, ['#1e1a18', '#5a1e1a', '#1f3a2a'])));
+  // its pilasters, its cornice over the five-foot way and at its eaves, the frieze's vents
+  for (const [u0, u1] of [[0, 0.3], [w - 0.3, w]]) out.push(...box(u0, -0.1, u1, 0, g, top, 'stucco', pil, ['+v', 'top']));
+  out.push(...box(-0.04, -0.2, w + 0.04, 0, g - 0.2, g + 0.1, 'stucco', pil, ['+v']), ...box(-0.04, -0.22, w + 0.04, 0, top - 0.25, top, 'stucco', pil, ['+v']));
+  for (let i = 0; i < Math.max(2, Math.round(w / 1.2)); i++) { const c = (w * (i + 0.5)) / Math.max(2, Math.round(w / 1.2)); out.push(panel(c - 0.25, c + 0.25, top - 0.6, top - 0.35, -0.02, 'recess', C.recess)); }
+  for (let f = 1; f < P.storeys; f++) {
+    const z = g + (f - 1) * uh, nw = w > 5.6 ? 3 : 2, ww = Math.min(0.9, w / nw - 0.95);
+    for (let i = 0; i < nw; i++) {
+      const c = (w * (i + 0.5)) / nw;
+      out.push(panel(c - ww / 2, c + ww / 2, z + 0.55, z + 2.75, -0.02, 'recess', C.recess), panel(c - ww / 2 - 0.42, c - ww / 2 - 0.02, z + 0.55, z + 2.75, -0.04, 'gate', lv), panel(c + ww / 2 + 0.02, c + ww / 2 + 0.42, z + 0.55, z + 2.75, -0.04, 'gate', lv));
+      out.push(...box(c - ww / 2 - 0.1, -0.12, c + ww / 2 + 0.1, 0, z + 2.75, z + 2.95, 'stucco', pil, ['+v']));
+    }
+  }
+  const RF = gableRoof({ u0: 0, u1: w, v0: 0, v1: bd, z0: top, pitch: Rg.pitch.main, of: 0.5, ob: 0.4, os: 0, hex: C.clay, ridgeHex: C.clayRidge, gableHex: face, under: '#5a3e2a' });
+  out.push(...RF.faces);
+  return built(out, [[0, a, w, bd, RF.top], [0, 0, w, a, RF.top, g], [0, 0, 0.42, 0.55, g], [w - 0.42, 0, w, 0.55, g]], [w / 2, a], RF.top);
+}
+
+/** A CONCRETE SHOPLOT over its covered walk: two to four storeys, rendered and painted, a great signboard across its
+ *  first storey, its windows in bands, air conditioners on its front, a flat roof behind its parapet, a tank on some. */
+export function shoplotOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, , , bd] = P.body, a = P.arcade, g = 3.6, uh = 3.3, top = g + (P.storeys - 1) * uh, face = pick(R, C.shoplot);
+  out.push(...box(0, a, w, bd, 0, g, 'concrete', C.concrete, ['-v', 'top']), ...box(0, 0, w, bd, g, top, 'concrete', C.concrete, ['-v', 'top']));
+  out.push(panel(0, w, g, top, 0, 'paint', face), ...arcadeOf(w, a, g, face, '#d9d6cf', 'paint'), ...arcadeShop(w, a, g, R, C, pick(R, C.sign)), ...flatRoof(0, 0, w, bd, top, C));
+  out.push(...box(0.05, -0.3, w - 0.05, -0.05, g + 0.1, g + 1.3, 'sign', pick(R, C.sign), ['+v']));
+  for (let f = 1; f < P.storeys; f++) {
+    const z = g + (f - 1) * uh;
+    out.push(...windows(0.4, w - 0.4, z + (f === 1 ? 0.6 : 0), 0, Math.max(2, Math.round(w / 1.6)), C), ...box(-0.03, -0.15, w + 0.03, 0, z + 2.6, z + 2.8, 'concrete', C.concrete, ['+v']));
+    if (R() < 0.5) { const u = R() < 0.5 ? 0.3 : w - 1.1; out.push(...box(u, -0.45, u + 0.8, -0.05, z + 0.3, z + 0.9, 'alu', '#e4e6e7')); }
+  }
+  if (R() < 0.4) out.push(...tankAt(w / 2, bd - 1.5, top, C));
+  return built(out, [[0, a, w, bd, top + STOREY.parapet], [0, 0, w, a, top + STOREY.parapet, g], [0, 0, 0.42, 0.55, g], [w - 0.42, 0, w, 0.55, g]], [w / 2, a], top + STOREY.parapet);
+}
+
+/** A TERRACE LINK HOUSE (rumah teres): two storeys behind its porch, its car under the porch's slab, its grilled door and
+ *  windows, its low wall and steel gate on the lane, its clay-tile roof running along the row. */
+export function teresOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, uh = 3.0, top = uh * P.storeys, face = pick(R, C.teres), gr = '#2a2c2e';
+  out.push(...box(u0, v0, u1, v1, 0, top, 'paint', face, ['top']));
+  const pv = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  out.push(panel(u0 + 0.6, u0 + 1.6, 0.02, 2.3, v0 - 0.02, 'recess', '#5a3e2a'), ...pv(grille(u0 + 0.55, u0 + 1.65, 0.02, 2.35, 0.08, gr)), panel(u0 + 2.2, u1 - 0.6, 0.9, 2.2, v0 - 0.02, 'glass', C.glass), ...pv(grille(u0 + 2.15, u1 - 0.55, 0.85, 2.25, 0.08, gr)));
+  for (let f = 1; f < P.storeys; f++) out.push(...pv(windows(u0 + 0.5, u1 - 0.5, f * uh - 0.2, 0, 2, C)));
+  // its porch: a slab on two columns over its car
+  out.push(...box(u0 + 0.1, 1.0, u1 - 0.1, v0, 2.7, 2.9, 'concrete', face, []));
+  for (const u of [u0 + 0.15, u1 - 0.45]) out.push(...box(u, 1.0, u + 0.3, 1.3, 0, 2.7, 'concrete', face, ['top']));
+  out.push(...gableRoof({ u0, u1, v0, v1, z0: top, pitch: Rg.pitch.main, of: 0.6, ob: 0.6, os: 0, hex: C.clay, ridgeHex: C.clayRidge, gableHex: face, under: '#e8e2d6' }).faces);
+  out.push(...box(0, 0, w, 0.2, 0, 0.8, 'paint', face), ...box(0.3, -0.02, w - 0.3, 0.06, 0.8, 1.7, 'grille', gr, ['top']));
+  const RT = top + ((v1 - v0) / 2 + 0.6) * T(Rg.pitch.main);
+  return built(out, [[u0, v0, u1, v1, RT]], [w / 2, v0], RT);
+}
+
+/**
+ * A STONE-AND-TIMBER HOUSE (bahay na bato): its lower storey of weathered stone (its great door, its grilled windows),
+ * its timber upper storey overhanging the lane on brackets, sliding windows of capiz shell over little ventanillas
+ * behind their balusters, a hipped roof of clay tile.
+ */
+export function bahaynabatoOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, , , bd] = P.body, g = 3.4, uh = 3.2, top = g + uh, o = 0.8, stone = pick(R, C.adobe), wood = pick(R, C.hardwood);
+  out.push(...box(0, 0, w, bd, 0, g, 'stone', stone, ['top']), ...box(0, -o, w, bd, g, top, 'timber', wood, ['top']));
+  // its great door (the zaguan's) and its grilled windows in the stone
+  out.push(panel(w / 2 - 1.2, w / 2 + 1.2, 0.02, 2.9, -0.02, 'gate', '#4a3424'));
+  for (const c of [w * 0.15, w * 0.85]) if (w > 7) out.push(panel(c - 0.45, c + 0.45, 1.0, 2.3, -0.02, 'recess', C.recess), ...grille(c - 0.5, c + 0.5, 0.95, 2.35, 0.1, '#2a2c2e'));
+  // its brackets under its overhang, its capiz windows' band and its ventanillas below them
+  for (let i = 0; i <= Math.round(w / 1.6); i++) { const u = Math.min(w - 0.1, Math.max(0.1, (w * i) / Math.round(w / 1.6))); out.push(...beam([u, 0, g - 0.9], [u, -o + 0.05, g - 0.02], 0.07, 'timber', wood)); }
+  const k = Math.max(3, Math.round(w / 0.9));
+  for (let i = 0; i < k; i++) {
+    const a = 0.35 + ((w - 0.7) * i) / k, b = 0.35 + ((w - 0.7) * (i + 1)) / k;
+    out.push(panel(a + 0.04, b - 0.04, g + 1.05, g + 2.65, -o - 0.02, 'capiz', C.capiz), panel(a + 0.04, b - 0.04, g + 0.25, g + 0.85, -o - 0.02, 'recess', C.recess));
+    for (let j = 1; j < 4; j++) out.push(panel(a + 0.04, b - 0.04, g + 1.05 + j * 0.4 - 0.02, g + 1.05 + j * 0.4 + 0.02, -o - 0.03, 'timber', wood));
+    out.push(panel((a + b) / 2 - 0.03, (a + b) / 2 + 0.03, g + 0.25, g + 0.85, -o - 0.03, 'timber', wood));
+  }
+  const RF = hipRoof({ u0: 0, u1: w, v0: -o, v1: bd, z0: top, pitch: 30, o: 0.7, hex: C.clay, ridgeHex: C.clayRidge, under: wood });
+  out.push(...RF.faces);
+  return built(out, [[0, 0, w, bd, RF.top], [0, -o, w, 0, RF.top, g]], [w / 2, 0], RF.top);
+}
+
+/**
+ * A HOLLOW-BLOCK ROW HOUSE on its apron: two or three storeys painted bright, bare block at its sides, its windows behind
+ * grilles, a sari-sari store's grilled window and its counter on some, a tarpaulin banner on some, a corrugated roof in
+ * red or green or blue; on the region's `unfinished` share its top storey bare and its rebar standing out of its roof.
+ */
+export function pinoyOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, g = 3.0, uh = 2.8, n = P.storeys, top = g + (n - 1) * uh, at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  const face = pick(R, C.pinoy), bare = R() < (Rg.unfinished ?? 0), gr = pick(R, C.grille), finished = bare ? top - uh : top;
+  out.push(...box(0, v0, w, v1, 0, top, 'block', '#a29f98', ['-v', 'top']), ...at([panel(0, w, 0, finished, 0, 'paint', face)]));
+  if (bare) out.push(...at([panel(0, w, finished, top, 0, 'block', '#a8a59e'), panel(0.4, w - 0.4, finished + 0.6, top - 0.4, -0.01, 'recess', '#3a3836')]));
+  // its ground storey: a sari-sari store's window and counter (its grille, its sign) or its door and its grilled window
+  if (R() < 0.4) {
+    const s0 = 0.3, s1 = Math.min(w - 1.4, 2.6);
+    out.push(...at([panel(s0, s1, 0.9, 2.3, -0.01, 'recess', C.recess), ...grille(s0, s1, 0.9, 2.3, 0.12, gr), ...box(s0 - 0.05, -0.4, s1 + 0.05, 0, 0.85, 0.95, 'timber', '#6a4a32', ['+v']), ...box(s0, -0.2, s1, -0.02, 2.45, 2.85, 'sign', pick(R, C.sign), ['+v']), panel(w - 1.2, w - 0.3, 0.02, 2.2, -0.01, 'gate', '#5a3e2a')]));
+  } else out.push(...at([panel(0.4, 1.3, 0.02, 2.2, -0.01, 'gate', '#5a3e2a'), panel(1.8, w - 0.4, 0.9, 2.2, -0.01, 'glass', C.glass), ...grille(1.75, w - 0.35, 0.85, 2.25, 0.1, gr)]));
+  if (R() < 0.4) out.push(...at(awningAt(0.1, w - 0.1, P.apron, 2.7, pick(R, C.tarp))));
+  for (let f = 1; f < n; f++) {
+    const z = g + (f - 1) * uh;
+    if (bare && f === n - 1) break;
+    out.push(...at([panel(0.5, w - 0.5, z + 0.7, z + 2.1, -0.02, 'glass', C.glass), ...grille(0.45, w - 0.45, z + 0.65, z + 2.15, 0.15, gr)]));
+    if (f === 1 && R() < 0.35) out.push(...at([F([[0.3, -0.04, z + 0.05], [w - 0.3, -0.04, z + 0.05], [w - 0.3, -0.04, z + 0.6], [0.3, -0.04, z + 0.6]], [0, -1, 0], 'tarp', pick(R, C.tarp))]));
+  }
+  if (bare) out.push(...rebarAt(0, v0, w, v1, top));
+  else out.push(...gableRoof({ u0: 0, u1: w, v0, v1, z0: top, pitch: 14, of: 0.5, ob: 0.3, os: 0, hex: pick(R, C.roofGI), ridgeHex: '#6a6e72', gableHex: '#a29f98', under: '#8a8780' }).faces.map((f) => (f.role === 'roof' ? { ...f, role: 'sheet' } : f)));
+  const RT = top + ((v1 - v0) / 2 + 0.5) * T(14) + 0.4;
+  return built(out, [[0, v0, w, v1, bare ? top + 1.3 : RT]], [w / 2, v0], bare ? top + 1.3 : RT);
+}
+
+/** A CONCRETE BUNGALOW behind its wall: painted, its windows behind grilles, a hipped corrugated roof in red or green or
+ *  blue, its painted wall and its steel gate on the lane. */
+export function bungalowOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, uh = 3.0, top = uh * P.storeys, face = pick(R, C.pinoy), gr = pick(R, C.grille);
+  const pv = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  out.push(...box(u0, v0, u1, v1, 0, top, 'paint', face, ['top']));
+  out.push(panel((u0 + u1) / 2 - 0.5, (u0 + u1) / 2 + 0.5, 0.02, 2.2, v0 - 0.02, 'gate', '#5a3e2a'));
+  for (let f = 0; f < P.storeys; f++) for (const [a, b] of [[u0 + 0.6, (u0 + u1) / 2 - 1.0], [(u0 + u1) / 2 + 1.0, u1 - 0.6]]) if (b - a > 0.6) out.push(...pv([panel(a, b, f * uh + 0.9, f * uh + 2.2, -0.02, 'glass', C.glass), ...grille(a - 0.05, b + 0.05, f * uh + 0.85, f * uh + 2.25, 0.1, gr)]));
+  const RF = hipRoof({ u0, u1, v0, v1, z0: top, pitch: 24, o: 0.7, hex: pick(R, C.roofGI), ridgeHex: '#6a6e72', under: '#e8e2d6', role: 'sheet' });
+  out.push(...RF.faces);
+  const gw = 3.2, ga = Math.max(0.3, Math.min(w - 0.3 - gw, P.slots[0][0] - gw / 2));
+  for (const [a, b] of [[0, ga], [ga + gw, w]]) if (b - a > 0.2) out.push(...box(a, 0, b, 0.2, 0, 1.8, 'paint', face));
+  out.push(...box(ga, 0.04, ga + gw, 0.12, 0.05, 1.9, 'grille', gr, ['top']));
+  return built(out, [[u0, v0, u1, v1, RF.top]], [(u0 + u1) / 2, v0], RF.top);
+}
+
+/**
+ * A MOSQUE (masjid) in its piece's frame (its front, −v, toward its forecourt): its prayer hall of white walls on its
+ * plinth, a portico of pointed arches along its front, its flat roof's parapet, its great dome over its drum (the
+ * region's green or gold), little domes at its corners, its minaret at its corner (its shaft, its balcony, its cap), the
+ * ablution fountain on its forecourt.
+ */
+export function masjidOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, m = (u0 + u1) / 2, vm = (v0 + v1) / 2, white = C.mosque, dome = C.dome[0], h = 7.5, pd = 3.6, trim = '#d8d2c0';
+  out.push(...box(u0 - 0.8, v0 - pd - 0.8, u1 + 0.8, v1 + 0.8, 0, 0.6, 'marble', '#d8d4cb'));
+  out.push(...box(u0, v0, u1, v1, 0.6, h, 'stucco', white, ['top']), ...flatRoof(u0, v0, u1, v1, h, { ...C, concrete: white }));
+  // its portico: its roof slab on its piers, the pointed arches between them, the doors in the hall's wall behind
+  const nb = 7, bw = (u1 - u0) / nb;
+  out.push(...box(u0, v0 - pd, u1, v0, h - 2.0, h - 1.4, 'stucco', white, []), ...box(u0, v0 - pd, u1, v0 - pd + 0.3, h - 1.4, h - 0.6, 'stucco', white, ['top']));
+  for (let i = 0; i <= nb; i++) out.push(...box(u0 + bw * i - 0.3, v0 - pd, u0 + bw * i + 0.3, v0 - pd + 0.6, 0.6, h - 2.0, 'stucco', white, ['top']));
+  // (each bay's pointed arch: the spandrels either side of its point, down to where it springs off its piers)
+  for (let i = 0; i < nb; i++) { const a = u0 + bw * i + 0.3, b = u0 + bw * (i + 1) - 0.3, c = (a + b) / 2, y = v0 - pd - 0.01, zs = h - 3.4, zt = h - 2.0; out.push(F([[a, y, zs], [c, y, zt], [a, y, zt]], [0, -1, 0], 'stucco', white), F([[b, y, zs], [b, y, zt], [c, y, zt]], [0, -1, 0], 'stucco', white)); }
+  for (let i = 0; i < 3; i++) { const c = u0 + (u1 - u0) * (0.25 + 0.25 * i); out.push(...archAt(c - 0.9, c + 0.9, 0.6, 3.6, v0 - 0.01, 1.0, '#3a3430')); }
+  for (const v of [v0 + 4, vm, v1 - 4]) for (const [u, s] of [[u0, -1], [u1, 1]]) out.push(F([[u + s * 0.01, v - 0.6, 2.2], [u + s * 0.01, v + 0.6, 2.2], [u + s * 0.01, v + 0.6, 4.6], [u + s * 0.01, v - 0.6, 4.6]], [s, 0, 0], 'recess', '#3a3430'));
+  // its drum and its great dome, its little domes at its corners
+  const rd = Math.min(u1 - u0, v1 - v0) * 0.24;
+  out.push(...drumAt(m, vm, h, h + 2.4, rd, 16, 'stucco', white), ...box(m - rd - 0.2, vm - rd - 0.2, m + rd + 0.2, vm + rd + 0.2, h + 2.4, h + 2.7, 'stucco', trim));
+  out.push(...domeAt(m, vm, h + 2.7, rd, dome, { n: 16, bands: 6, swell: 1.12, finial: C.gold ?? '#d8a63c' }));
+  for (const [cu, cv] of [[u0 + 1.4, v0 + 1.4], [u1 - 1.4, v0 + 1.4], [u0 + 1.4, v1 - 1.4], [u1 - 1.4, v1 - 1.4]]) out.push(...drumAt(cu, cv, h, h + 1.6, 0.9, 8, 'stucco', white), ...domeAt(cu, cv, h + 1.6, 0.95, dome, { n: 8, bands: 3, finial: C.gold ?? '#d8a63c' }));
+  // its minaret
+  const [mu, mv] = S.minaret, mh = 22;
+  out.push(...box(mu - 1.4, mv - 1.4, mu + 1.4, mv + 1.4, 0, 4, 'stucco', white), ...drumAt(mu, mv, 4, mh, 1.0, 8, 'stucco', white));
+  for (const z of [10, 16]) out.push(...drumAt(mu, mv, z, z + 0.25, 1.06, 8, 'stucco', trim));
+  out.push(...drumAt(mu, mv, mh - 4, mh - 3.6, 1.7, 8, 'stucco', trim, true), ...drumAt(mu, mv, mh - 3.6, mh - 2.8, 1.65, 8, 'rail', '#e8e4da'), ...drumAt(mu, mv, mh, mh + 0.4, 1.2, 8, 'stucco', trim));
+  out.push(...domeAt(mu, mv, mh + 0.4, 1.1, dome, { n: 8, bands: 3, swell: 1.25, finial: C.gold ?? '#d8a63c' }));
+  // the ablution fountain on its forecourt
+  const [fu, fv] = S.fountain;
+  out.push(...drumAt(fu, fv, 0, 0.6, 2.4, 12, 'marble', '#d8d4cb', true), F(Array.from({ length: 12 }, (_, k) => [fu + 2.1 * Math.cos((2 * Math.PI * k) / 12), fv + 2.1 * Math.sin((2 * Math.PI * k) / 12), 0.62]), [0, 0, 1], 'water', '#5a8aa0'));
+  const top = h + 2.7 + rd * 1.15 + rd * 0.5;
+  return built(out, [[u0 - 0.8, v0 - pd - 0.8, u1 + 0.8, v1 + 0.8, top], [mu - 1.4, mv - 1.4, mu + 1.4, mv + 1.4, mh + 2.4]], [m, v0 - pd - 1.5], Math.max(top, mh + 2.4));
+}
+
+/**
+ * A SPANISH-COLONIAL CHURCH (iglesia) in its piece's frame (its front, −v, toward its plaza): its front of weathered stone
+ * stepping up between its pilasters to a pediment and its cross, its arched door and its choir window, its long nave
+ * behind on its buttresses under a corrugated roof, its bell tower of tiers beside it (its arched openings, its cap, its
+ * cross); the monument on the plaza.
+ */
+export function iglesiaOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, m = (u0 + u1) / 2, st = C.church, dk = C.churchDark, h = 9;
+  // its nave on its buttresses, its roof (its ridge along the nave)
+  out.push(...box(u0, v0, u1, v1, 0, h, 'stone', st, ['top', '-v']));
+  for (let v = v0 + 4; v < v1 - 1; v += 5) for (const [a, b] of [[u0 - 1.5, u0], [u1, u1 + 1.5]]) { const inner = a < m ? [b - 0.75, b] : [a, a + 0.75]; out.push(...box(a, v - 0.6, b, v + 0.6, 0, h - 3.6, 'stone', dk, [a < m ? '+u' : '-u']), ...box(inner[0], v - 0.5, inner[1], v + 0.5, h - 3.6, h - 1.2, 'stone', dk, [a < m ? '+u' : '-u'])); }
+  for (let v = v0 + 6.5; v < v1 - 2; v += 5) for (const [u, s] of [[u0, -1], [u1, 1]]) out.push(F([[u + s * 0.01, v - 0.5, 4.2], [u + s * 0.01, v + 0.5, 4.2], [u + s * 0.01, v + 0.5, 6.6], [u + s * 0.01, v - 0.5, 6.6]], [s, 0, 0], 'recess', '#2e2822'));
+  const RF = gableRoof({ u0: v0, u1: v1, v0: u0, v1: u1, z0: h, pitch: Rg.pitch.church, of: 0.6, ob: 0.6, os: 0.3, gables: [false, true], hex: pick(R, C.roofGI), ridgeHex: '#6a6e72', gableHex: st, under: dk });
+  out.push(...swapUV(RF.faces).map((f) => (f.role === 'roof' ? { ...f, role: 'sheet' } : f)));
+  // its front: its wall rising over the nave in tiers to its pediment, its pilasters, its door, its window, its niches
+  const fv = v0 - 0.9, hf = h + 3.2;
+  out.push(...box(u0 - 0.6, fv, u1 + 0.6, v0, 0, hf, 'stone', st, []));
+  out.push(...box(u0 + 1.6, fv, u1 - 1.6, v0, hf, hf + 2.2, 'stone', st, []), ...box(m - 2.6, fv, m + 2.6, v0, hf + 2.2, hf + 3.6, 'stone', st, ['top']));
+  out.push(F([[m - 2.6, fv, hf + 3.6], [m + 2.6, fv, hf + 3.6], [m, fv, hf + 4.8]], [0, -1, 0], 'stone', st), F([[m + 2.6, v0, hf + 3.6], [m - 2.6, v0, hf + 3.6], [m, v0, hf + 4.8]], [0, 1, 0], 'stone', st), F([[m - 2.6, fv, hf + 3.6], [m, fv, hf + 4.8], [m, v0, hf + 4.8], [m - 2.6, v0, hf + 3.6]], [-1, 0, 1], 'stone', dk), F([[m + 2.6, v0, hf + 3.6], [m, v0, hf + 4.8], [m, fv, hf + 4.8], [m + 2.6, fv, hf + 3.6]], [1, 0, 1], 'stone', dk));
+  for (const [z, e] of [[4.6, -0.7], [hf, -0.7], [hf + 2.2, 1.5]]) out.push(...box(u0 + e, fv - 0.25, u1 - e, fv, z - 0.25, z, 'stone', dk, ['+v']));
+  for (const u of [u0 - 0.6, m - 3.0, m + 2.4, u1 - 0.0]) out.push(...box(u, fv - 0.3, u + 0.6, fv, 0, hf, 'stone', dk, ['+v', 'top']));
+  // (its arched door: its jambs and its round head as a fan, its choir window, two niches)
+  const dw = 1.5, dz = 4.0, arc = (cu, z0, r, n = 6) => Array.from({ length: n }, (_, k) => F([[cu, fv - 0.02, z0], [cu + r * Math.cos((Math.PI * k) / n), fv - 0.02, z0 + r * Math.sin((Math.PI * k) / n)], [cu + r * Math.cos((Math.PI * (k + 1)) / n), fv - 0.02, z0 + r * Math.sin((Math.PI * (k + 1)) / n)]], [0, -1, 0], 'recess', '#2e2218'));
+  out.push(panel(m - dw, m + dw, 0, dz, fv - 0.02, 'recess', '#2e2218'), ...arc(m, dz, dw), panel(m - 0.7, m + 0.7, 6.6, 8.4, fv - 0.02, 'recess', '#2e2218'), ...arc(m, 8.4, 0.7, 4));
+  for (const c of [m - 4.6, m + 4.6]) out.push(panel(c - 0.45, c + 0.45, 5.6, 7.2, fv - 0.02, 'recess', '#3a3028'), ...arc(c, 7.2, 0.45, 4));
+  out.push(...box(m - 2.4, fv - 1.6, m + 2.4, fv, 0, 0.3, 'stone', dk), ...box(m - 2.0, fv - 0.8, m + 2.0, fv, 0.3, 0.6, 'stone', dk));
+  out.push(...box(m - 0.08, fv + 0.3, m + 0.08, fv + 0.46, hf + 4.8, hf + 6.4, 'cross', '#3a3430'), ...box(m - 0.5, fv + 0.3, m + 0.5, fv + 0.46, hf + 5.6, hf + 5.8, 'cross', '#3a3430'));
+  // its bell tower: its tiers narrowing, an arched opening in each face of its belfry, its cap and its cross
+  const [bu, bv] = S.belfry;
+  let z = 0;
+  for (const [r, hh, open] of [[2.6, 10, false], [2.2, 5, true], [1.8, 4, true]]) {
+    out.push(...box(bu - r, bv - r, bu + r, bv + r, z, z + hh, 'stone', st, []), ...box(bu - r - 0.15, bv - r - 0.15, bu + r + 0.15, bv + r + 0.15, z + hh - 0.3, z + hh, 'stone', dk, []));
+    if (open) for (const [o, A, B] of [[[0, -1, 0], [bu - r * 0.5, bv - r - 0.02], [bu + r * 0.5, bv - r - 0.02]], [[0, 1, 0], [bu + r * 0.5, bv + r + 0.02], [bu - r * 0.5, bv + r + 0.02]], [[-1, 0, 0], [bu - r - 0.02, bv + r * 0.5], [bu - r - 0.02, bv - r * 0.5]], [[1, 0, 0], [bu + r + 0.02, bv - r * 0.5], [bu + r + 0.02, bv + r * 0.5]]]) out.push(F([[...A, z + 0.8], [...B, z + 0.8], [...B, z + hh - 1.2], [...A, z + hh - 1.2]], o, 'recess', '#241e18'));
+    z += hh;
+  }
+  out.push(...domeAt(bu, bv, z, 1.7, dk, { n: 8, bands: 3, swell: 1.0, role: 'stone', finial: '#3a3430' }));
+  const ct = z + 1.7 * 1.15 + 0.6;
+  out.push(...box(bu - 0.07, bv - 0.07, bu + 0.07, bv + 0.07, ct, ct + 1.6, 'cross', '#3a3430'), ...box(bu - 0.45, bv - 0.07, bu + 0.45, bv + 0.07, ct + 1.0, ct + 1.2, 'cross', '#3a3430'));
+  // the monument on the plaza: its pedestal, its figure
+  const [mu, mv] = S.monument;
+  out.push(...box(mu - 1.4, mv - 1.4, mu + 1.4, mv + 1.4, 0, 0.5, 'stone', '#b9b6ae'), ...box(mu - 0.8, mv - 0.8, mu + 0.8, mv + 0.8, 0.5, 2.6, 'marble', '#d8d4cb'), ...box(mu - 0.3, mv - 0.25, mu + 0.3, mv + 0.25, 2.6, 4.4, 'bronze', C.bronze ?? '#5a4a32'), ...box(mu - 0.16, mv - 0.16, mu + 0.16, mv + 0.16, 4.4, 4.75, 'bronze', C.bronze ?? '#5a4a32'));
+  const top = Math.max(RF.top, hf + 6.4);
+  return built(out, [[u0 - 1.3, fv - 1.6, u1 + 1.3, v1, top], [bu - 2.75, bv - 2.75, bu + 2.75, bv + 2.75, ct + 1.6], [mu - 1.4, mv - 1.4, mu + 1.4, mv + 1.4, 4.75]], [m, fv - 2], Math.max(top, ct + 1.6));
+}
+
+/** A box's five faces for a repeat's template (its corners and its fill, shaded by its facing). */
+const tplBox = (x0, x1, y0, y1, z0, z1, hex) => {
+  const tone = (k) => `#${[1, 3, 5].map((i) => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}`;
+  return [
+    { corners: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], fill: tone(1) },
+    { corners: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], fill: tone(0.8) }, { corners: [[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], fill: tone(0.8) },
+    { corners: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], fill: tone(0.8) }, { corners: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], fill: tone(0.8) },
+  ];
+};
+
+/** A parked jeepney's template (its nose along +y): its long tinted body and its hood, its trim (its chrome grille and
+ *  bumpers, its dark window band, its wheels, its roof rack's rails). */
+export function jeepneyTemplate() {
+  const W = '#ffffff', K = '#26282b', Cr = '#d8d8d4';
+  return {
+    paint: [...tplBox(-0.95, 0.95, -2.7, 1.5, 0.55, 2.05, W), ...tplBox(-0.8, 0.8, 1.5, 2.6, 0.55, 1.25, W), ...tplBox(-1.0, 1.0, -2.8, 1.6, 2.05, 2.18, W)],
+    trim: [...tplBox(-0.97, 0.97, -2.5, 1.3, 1.35, 1.85, K), ...tplBox(-0.75, 0.75, 1.45, 1.55, 1.25, 1.95, K), ...tplBox(-0.5, 0.5, 2.6, 2.68, 0.65, 1.15, Cr), ...tplBox(-1.0, 1.0, 2.68, 2.85, 0.45, 0.6, Cr), ...tplBox(-1.0, 1.0, -2.95, -2.7, 0.45, 0.6, Cr),
+      ...[[-0.98, 1.7], [0.8, 1.7], [-0.98, -2.0], [0.8, -2.0]].flatMap(([x, y]) => tplBox(x, x + 0.18, y - 0.36, y + 0.36, 0, 0.72, K)), ...[-0.8, 0.8].flatMap((x) => tplBox(x - 0.04, x + 0.04, -2.6, 1.4, 2.18, 2.3, Cr))],
+  };
+}
+
+/** A parked tricycle's template (its nose along +y): its motorcycle and its sidecar's tinted cab, its trim. */
+export function tricycleTemplate() {
+  const W = '#ffffff', K = '#26282b';
+  return {
+    paint: [...tplBox(-0.15, 1.05, -0.75, 0.85, 0.3, 1.25, W), ...tplBox(-0.75, 1.1, -0.9, 1.0, 1.7, 1.78, W), ...tplBox(-0.62, -0.38, -0.5, 0.55, 0.4, 0.8, W)],
+    trim: [...tplBox(-0.56, -0.44, 0.55, 1.0, 0, 0.55, K), ...tplBox(-0.56, -0.44, -0.95, -0.5, 0, 0.55, K), ...tplBox(0.9, 1.02, -0.3, 0.2, 0, 0.5, K), ...tplBox(-0.6, -0.4, -0.6, 0.2, 0.8, 0.95, K), ...tplBox(-0.85, -0.15, 0.85, 0.9, 1.05, 1.1, K),
+      ...tplBox(-0.15, 1.05, -0.74, 0.84, 0.9, 1.2, '#3a3d42'), ...[[-0.7, -0.85], [1.0, -0.85], [-0.7, 0.92], [1.0, 0.92]].flatMap(([x, y]) => tplBox(x, x + 0.05, y, y + 0.05, 0.8, 1.7, K))],
+  };
 }
