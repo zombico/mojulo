@@ -86,6 +86,9 @@ describe('a Praetor\'s look', () => {
     expect(C.figures[e.body.figure].drag).toEqual(P.drag ? { ...P.drag } : undefined);
     // (and it walks at its own walk's pace, its stride its walk's ground: its feet never slide)
     expect(e.rule).toMatchObject(praetorPace(id));
+    // (its blows read off its body: no mark on the floor, the follow-through held; a cut that lands on it seen to land)
+    expect(e.rule.boss).toMatchObject({ marks: 'none', recover: true });
+    expect(e.body.hitTint).toEqual(expect.any(String));
   });
 });
 

@@ -71,6 +71,15 @@ export function buildRulesPlatform(E) {
       e.flinchHits = hits;
       if (e.flinchT > 0) { e.flinchT = Math.max(0, e.flinchT - dt); input = Object.assign({}, input, { forward: 0, strafe: 0, turn: 0, jump: 0, jumpHeld: 0, boost: 0 }); }
     }
+    // THE MERCY (opt-in `mercy`: seconds, a feel card's `hurt.mercy`): a blow taken leaves the body invincible that long,
+    // so the next blow of the same flurry does not land on it too; the roll's own window kept over it. Absent → byte-identical
+    if (r.mercy > 0) {
+      const hits = e.hits || 0;
+      if (e.mercyHits != null && hits > e.mercyHits && !e.downed) e.mercyT = r.mercy;
+      e.mercyHits = hits;
+      if (e.mercyT > 0) { e.mercyT = Math.max(0, e.mercyT - dt); e.invincible = true; e.mercyOn = true; }
+      else if (e.mercyOn) { e.mercyOn = false; e.invincible = false; }
+    }
     // A PERSON WALKS AND RUNS (opt-in `walkSpeed`, a hero's: playscape/player.js): no thrusters, so F is nothing of its
     // own. The stick's travel is the pace (below, once the stick is read): a key, full travel, runs at `speed`; a pad's
     // stick walks under `runAt` of its travel and runs past it; the walk key held (`input.walk`) walks. A rule whose F is
@@ -846,6 +855,9 @@ export function buildRulesPlatform(E) {
 
     // (a sprint on the ground plays the body's own `sprint` clip, the run's where it has none: the page falls back)
     if ((boosting || runSprint) && sprints && e.locomotion === 'forward') e.locomotion = 'sprint';
+    // (a FLINCH played on the body's own reaction, `flinchClip` (a card's `hurt.flinch`, no takes): that clip over the
+    // flinch by its share, over anything else; with takes, their `hurt` above)
+    if (r.flinchClip && !r.takes && e.flinchT > 0 && r.flinch > 0) { e.locomotion = r.flinchClip; e.gaitPhase = 1 - e.flinchT / r.flinch; e.moving = true; }
 
     // BOOST GAUGE bookkeeping (opt-in): charge this frame's costs, regen when the thrusters are
     // cold, and latch/clear the empty-lock. `e.boost` is the live seconds-of-thrust remaining;

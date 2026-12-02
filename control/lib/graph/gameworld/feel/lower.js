@@ -327,6 +327,15 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
   // THE FLINCH (a card's `hit.flinch` frames, with its takes' `hurt` clip: rules-platform.js `flinch`): a blow taken snaps
   // the hero into its hurt, the stick and the jump not its own until it passes
   if (takes && C.hit?.flinch > 0 && takesOfCard(C).hurt) put('hit.flinch', 'flinch', r4(C.hit.flinch / FPS));
+  // THE FLINCH ON THE HERO'S OWN REACTION (no takes: a card's `hurt.flinch`, the clip the flinch plays, the person's own
+  // `stagger` where the world's people take blows on their own rigs): a blow taken snaps the hero into it for `hurt.stun`
+  // frames, the stick not its own; and its MERCY, `hurt.mercy` frames invincible after (rules-platform.js `flinchClip`,
+  // `mercy`)
+  if (!takes && typeof C.hurt?.flinch === 'string' && C.hurt.stun > 0) {
+    put('hurt.stun', 'flinch', r4(C.hurt.stun / FPS)); rule.flinchClip = C.hurt.flinch;
+    if (C.hurt.mercy > 0) rule.mercy = r4(C.hurt.mercy / FPS);
+    carried.push('hurt');
+  }
   return { rule, lane, carried, partly, lost };
 }
 

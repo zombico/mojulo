@@ -62,6 +62,8 @@ function doorway(a, b) {
 
 /** the id of the wave gauntlet a building's tasks are fought as (its bus vars named by it: wave-gauntlet.js) */
 export const TASKS_GAUNTLET = 'tasks';
+/** the light a Praetor flashes when a blow lands on it (its body's `hitTint`: a hot white over its own) */
+const PRAETOR_HIT_TINT = '#d8d0c0';
 /** how far outside a pit's ring the hero comes onto its sand, metres */
 const PIT_STEP = 0.6;
 
@@ -159,10 +161,11 @@ function praetorFoe(e, id, k, box = null) {
   // (kept to its fight's ground, a pit's sand: its charges and carried lunges stop at its edge, a body's width in)
   const m = R + 0.3, field = box ? [r3(box.x + m), r3(box.y + m), r3(box.x + box.w - m), r3(box.y + box.d - m)] : null;
   const { scale: _s, ...body } = e.body;
-  return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
+  // (a blow that lands on it lights it a moment, `hitTint`: the knight sees his cut land)
+  return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) }, hitTint: PRAETOR_HIT_TINT },
     // (its pace its own walk's, praetors.js praetorPace: the class's speed over a slow walk slid its feet and read as a body
     // that only follows)
-    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, counts: true, ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
+    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, counts: true, marks: 'none', recover: true, ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
       // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
       // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
       ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),

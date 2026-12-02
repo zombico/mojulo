@@ -129,3 +129,24 @@ describe('the knight runs at the sprint', () => {
     expect(w.loc).toBe('forward'); expect(w.sp).toBeCloseTo(R.speed, 1);
   });
 });
+
+// A BLOW TAKEN (the card's `hurt`: rules-platform.js `flinch` on `flinchClip`, and `mercy`): the knight's own stagger
+// for its stun, the stick not his, then invincible a second; the next blow of the flurry does not land
+describe('the knight takes a blow', () => {
+  it('flinches on his own stagger, the stick not his, then stands invincible for his mercy; a rule without it neither', () => {
+    expect(R).toMatchObject({ flinchClip: 'stagger', flinch: expect.any(Number), mercy: expect.any(Number) });
+    const A = world();
+    A.p.hits = (A.p.hits || 0) + 1; A.step({ forward: 1 });
+    expect(A.p.locomotion).toBe('stagger'); expect(A.p.invincible).toBe(true);
+    const x0 = A.p.transform.pos[0]; A.step({ forward: 1 }, 5);
+    expect(Math.abs(A.p.transform.pos[0] - x0)).toBeLessThan(0.05);
+    A.step({}, Math.ceil(R.flinch / DT) + 2);
+    expect(A.p.locomotion).not.toBe('stagger'); expect(A.p.invincible).toBe(true);
+    A.step({}, Math.ceil(R.mercy / DT));
+    expect(A.p.invincible).toBe(false);
+    const { flinch: _f, flinchClip: _c, mercy: _m, ...plain } = R;
+    const B = world(); B.p.rule = { ...B.p.rule, ...plain, flinch: undefined, flinchClip: undefined, mercy: undefined };
+    B.p.hits = (B.p.hits || 0) + 1; B.step({});
+    expect(B.p.locomotion).not.toBe('stagger'); expect(!!B.p.invincible).toBe(false);
+  });
+});

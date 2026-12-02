@@ -1197,6 +1197,8 @@ function __updateGearLines() {
   // a hero's SQUASH AND STRETCH on its own jumps (rules-platform.js takes: `takes.squash`, a feel card's look): the rig
   // scaled about its feet by the rule's `e.squash`. No rule carries one ⇒ not a byte of it
   const figHasSquash = (entities || []).some((e) => e && e.rule && e.rule.takes && e.rule.takes.squash > 0);
+  // a body that flashes when struck (its body's `hitTint`, an Ebon Praetor's): emitted only when some body says it
+  const figHitTint = (entities || []).some((e) => e && e.body && typeof e.body.hitTint === 'string');
   // (a body that lies down, stance.js: its whole-body turn says where it pivots and how high that point rests)
   const figLies = (entities || []).some((e) => e && e.rule && e.rule.stance && e.rule.stance.prone);
   const figHasForms = Object.values(figures || {}).some((f) => f && f.rig && f.forms);
@@ -2864,6 +2866,9 @@ function __bossWind(e, fig) {
   const at = (x, u) => x[1] + (x[2] - x[1]) * Math.max(0, Math.min(1, u));
   if (t < C.land) return { mode: wn[0], phase: at(wn, (t - C.t0) / Math.max(0.05, C.land - C.t0)) };
   if (t < C.land + __BOSS_STRIKE && __clipLookup(fig.clips, st[0])) return { mode: st[0], phase: at(st, (t - C.land) / __BOSS_STRIKE) };
+  // (a boss that RECOVERS, rule.boss.recover: the blow's follow-through held, struck, until its opening is half spent,
+  // then given back to its stance: a blow that lands is seen to be spent)
+  if (e.rule.boss.recover && __clipLookup(fig.clips, st[0]) && t < Math.max(C.land + __BOSS_STRIKE, (C.openAt + C.openEnd) / 2)) return { mode: st[0], phase: st[2] };
   return null;
 }
 ` : ''}function __syncRigEntity(e, m, rig, dt) {
@@ -3146,7 +3151,15 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
   } else if (rig.__shimmered) {
     for (const bm of rig.skin ? [rig.skin] : ${figSkinParts ? '(rig.meshes || rig.boneMeshes)' : 'rig.boneMeshes'}) { if (bm && bm.material) { bm.material.opacity = 1; bm.material.transparent = false; } }
     rig.__shimmered = false;
-  }
+  }${figHitTint ? `
+  // (a body that FLASHES when struck, its body's \`hitTint\`: a blow landed on it lights it that colour, fading over a
+  // seventh of a second, so a cut that lands is seen to land; its own light given back after)
+  if (e.body && e.body.hitTint) {
+    const k = e.hitFlash >= 0 ? 1 - (__world.time - e.hitFlash) / 0.14 : 0;
+    const each = (fn) => { for (const bm of rig.skin ? [rig.skin] : (rig.meshes || rig.boneMeshes)) if (bm && bm.material) for (const mt of Array.isArray(bm.material) ? bm.material : [bm.material]) if (mt.emissive) fn(mt); };
+    if (k > 0) { const c = rig.__tint || (rig.__tint = new THREE.Color(e.body.hitTint)); each((mt) => { if (mt.userData.em0 == null) mt.userData.em0 = mt.emissive.getHex(); mt.emissive.copy(c).multiplyScalar(k); }); rig.__tinted = true; }
+    else if (rig.__tinted) { each((mt) => { if (mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); }); rig.__tinted = false; }
+  }` : ''}
 }
 // CONSOLIDATED weapon toggle (R15): a loadout slot may name a show tag instead of a per-weapon
 // figure. The baked body carries a weapon_TAG bone per weapon (unit-rig splits them off, each

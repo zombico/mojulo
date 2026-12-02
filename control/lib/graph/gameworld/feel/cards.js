@@ -393,6 +393,9 @@ export const POLES = Object.freeze({
         { take: 'cross', startup: 30, snap: 14, active: 4, recovery: 30, wings: { wind: 1.5, after: 1.4 }, lunge: 0.35, force: { gain: 2.2 }, tags: ['heavy'], armor: { by: [] } },
       ] },
       hit: { hitstop: { base: 3, perMs: 1.5, max: 9 } },
+      // (a blow taken: the knight's own stagger for 20 frames, the stick not his, then a second invincible: `flinch` the
+      // clip his flinch plays, his own where the world's people take blows on their own rigs, gameworld `moves`)
+      hurt: { stun: 20, mercy: 60, flinch: 'stagger' },
       // (THE FLASK, the heal that commits: three, each four tenths of the body's most, the drink 66 frames, its heal at the
       // 40th, the walk slowed to three tenths through it; a blow before the 40th spills it. The Souls games' Estus: three
       // at the start, refilled at a rest. Its timing is ours, the games' own not published)

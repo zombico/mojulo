@@ -1323,3 +1323,6 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-12-02 (1130-ebon-spirits-rail: the run at the sprint): every fixture that embeds the controllable
 // runtime, its platform rule's opt-in `runSprint` (a card's `ground.pace: 'sprint'`: W runs the sprint with nothing held).
 // No fixture's rule says it, so each page moves only by the runtime's text; every other page is byte-identical.
+// Re-pinned 2026-12-02 (1130-ebon-spirits-rail: a blow taken): every fixture that embeds the controllable runtime, its
+// platform rule's opt-in `mercy` and `flinchClip` (a card's `hurt.mercy` and `hurt.flinch`). No fixture's rule says
+// either, and no fixture's body says `hitTint`, so each page moves only by the runtime's text.

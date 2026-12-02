@@ -295,6 +295,12 @@ describe('the page carries the boss fight only where there is one', () => {
     expect(withMine).toContain('stepWithMines');
     expect(withMine).not.toContain('stepWithBoss');
   });
+  it('a body that flashes when struck carries its flash; no body that says it, none', () => {
+    const cam = { rule: 'follow', target: 'p' }, P = pilot([0, 0]), T = { ...human(oneMove(Object.keys(BOSSES)[0], Object.keys(BOSSES[Object.keys(BOSSES)[0]].moves)[0])), body: { type: 'figure-rig', figure: 'f', hittable: true, hp: 100 } };
+    const figures = { f: { rig: true, bones: [], parts: [], clips: {} } };
+    expect(controllableChannelScript([P, T], cam, figures)).not.toContain('hitTint');
+    expect(controllableChannelScript([P, { ...T, body: { ...T.body, hitTint: '#ffffff' } }], cam, figures)).toContain('hitTint');
+  });
 });
 
 // A MECHA (boss.js `frame`): THE SIEGE WALKER, its barrage and cover, its reload slowed by its reloaders shot from behind,
