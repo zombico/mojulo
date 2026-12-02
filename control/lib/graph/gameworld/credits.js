@@ -76,7 +76,7 @@ const fail = (m) => new Error(`gameworld: credits${m}`);
 const aName = (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= CREDIT_NAME_MAX;
 
 export function readCredits(v) {
-  if (!isObj(v)) throw fail(` is { ${KEYS.map((k) => `${k}?`).join(', ')} }: who made the game, read from the recipe (credits.js)`);
+  if (!isObj(v)) throw fail(` is { ${KEYS.map((k) => `${k}?`).join(', ')} }: who made the game, read from the recipe (get_game_vocab({ id: 'gameworld-credits' }))`);
   for (const k of Object.keys(v)) if (!KEYS.includes(k)) throw fail(`.${k} is not part of the credits (${KEYS.join(', ')})`);
   if (v.by !== undefined && !aName(v.by)) throw fail(`.by is the creator's credited name: a name, an alias or a tag (${CREDIT_NAME_MAX} characters at most)`);
   if (v.depth !== undefined && !CREDIT_DEPTHS.includes(v.depth)) throw fail(`.depth is ${CREDIT_DEPTHS.join(' | ')}: a game by its creator and the studio, or the contributions as recorded`);

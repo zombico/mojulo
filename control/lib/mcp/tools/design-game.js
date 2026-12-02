@@ -965,7 +965,7 @@ export async function designGameHandler(input, context = {}) {
 // studio (a run stamps it), and `remember` (keep the name and the label as the operator's defaults); null drops a setting
 const CREDIT_ARG_KEYS = ['by', 'depth', 'agent', 'extra', 'thanks', 'remember'];
 function checkCreditsArg(C) {
-  if (!isObj(C)) throw new Error(`design_game: credits is { ${CREDIT_ARG_KEYS.map((k) => `${k}?`).join(', ')} }: who made the game (get_game_vocab({ id: 'gameworld-producer' }))`);
+  if (!isObj(C)) throw new Error(`design_game: credits is { ${CREDIT_ARG_KEYS.map((k) => `${k}?`).join(', ')} }: who made the game (get_game_vocab({ id: 'gameworld-credits' }))`);
   if (C.studio !== undefined) throw new Error('design_game: credits.studio is stamped by a run (the version that builds the game), never given');
   for (const k of Object.keys(C)) if (!CREDIT_ARG_KEYS.includes(k)) throw new Error(`design_game: credits.${k} is not a credits setting (${CREDIT_ARG_KEYS.join(', ')})`);
   if (C.remember !== undefined && typeof C.remember !== 'boolean') throw new Error('design_game: credits.remember is true (keep the name and the label for every game after) or left out');
@@ -1764,7 +1764,8 @@ export function registerDesignGameTools() {
       + '(`readout: \'changed\'`: only what moved). Read '
       + 'get_game_vocab({ id: \'gameworld-guide\' }) first. `world: { name }` alone answers what to ask. '
       + '`example`: a reference, only when asked; '
-      + '`compare`: one against a made world. `compose: { prompt }`: words to a world. `chapter`: a chapter\'s view.',
+      + '`compare`: one against a made world. `compose: { prompt }`: words to a world. `chapter`: a chapter\'s view. '
+      + '`credits`: who made it (gameworld-credits).',
     inputSchema: {
       type: 'object',
       properties: {
