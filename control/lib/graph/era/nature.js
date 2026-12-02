@@ -197,14 +197,16 @@ export function trailFaces(st, site, { across = null, fringe = null } = {}) {
 /**
  * THE WAY'S BANKS (a trail's wear, era/trail-wear.js `berm`): the ground its edges throw up, a bank along each edge of
  * the way, rising from the trail's edge to a crest `out` metres past it, `height` metres up, and falling away to the land
- * `foot` metres out. Laid at the ribbon's own stations (a trail's by depth, a glyph map's along its ways, not its
- * fillets), the land's height under each corner. → faces (no surface: the caller colours them).
+ * `foot` metres out. Laid at the ribbon's own stations (a trail's by depth, a glyph map's along its ways and the fillets
+ * that round its junctions), the land's height under each corner; a bank stands on no way's trail (where ways meet, one
+ * way's bank ends at the other's edge), and a dead end's cul-de-sac is banked round its end. → faces (no surface: the
+ * caller colours them).
  */
 export function trailBerms(site, { height, out, foot }) {
   const res = [], lines = [];
   if (site.tile) {
     for (const P of site.tile.paths) {
-      if (P.fillet || P.length < 2) continue;
+      if (P.length < 2) continue;
       const S = [];
       let acc = 0;
       for (let i = 0; i < P.length; i++) {
@@ -226,16 +228,31 @@ export function trailBerms(site, { height, out, foot }) {
     if (S.length) lines.push(S);
   }
   const at = (A, off, up) => { const x = A.c[0] + A.n[0] * off, y = A.c[1] + A.n[1] * off; return P([x, y, site.ground(x, y) + up]); };
+  const push = (cs) => {
+    // (on no way's trail: a corner inside one, short of its edge, and the face is the other way's ground)
+    if (cs.some((c) => site.trailDist(c[0], c[1]) < site.halfWAt(c[1]) - 0.12)) return;
+    const n = unit(cross(sub(cs[2], cs[0]), sub(cs[3], cs[1])));
+    res.push({ corners: cs, normal: (n[2] < 0 ? n.map((v) => -v) : n).map(r5), berm: true });
+  };
   for (const S of lines) for (let k = 0; k + 1 < S.length; k++) {
     const A = S[k], B = S[k + 1];
     for (const sg of [-1, 1]) {
       // (the inner slope from the trail's edge up to the crest, the outer from the crest down to the land)
       const pr = (Q) => [at(Q, sg * Q.h, 0.05), at(Q, sg * (Q.h + out), height), at(Q, sg * (Q.h + foot), 0.02)];
       const [a0, a1, a2] = pr(A), [b0, b1, b2] = pr(B);
-      for (const cs of [[a0, a1, b1, b0], [a1, a2, b2, b1]]) {
-        const n = unit(cross(sub(cs[2], cs[0]), sub(cs[3], cs[1])));
-        res.push({ corners: cs, normal: (n[2] < 0 ? n.map((v) => -v) : n).map(r5), berm: true });
-      }
+      push([a0, a1, b1, b0]); push([a1, a2, b2, b1]);
+    }
+  }
+  // (a dead end's cul-de-sac banked round its end: the bank's profile swept half round past its last station)
+  const tip = site.tile?.tip, TP = tip && site.tile.paths.find((Q) => Q.at(-1)[0] === tip[0] && Q.at(-1)[1] === tip[1]);
+  if (TP && TP.length > 1) {
+    const q = TP.at(-2), ul = Math.hypot(tip[0] - q[0], tip[1] - q[1]) || 1, u = [(tip[0] - q[0]) / ul, (tip[1] - q[1]) / ul], n = [u[1], -u[0]], h = site.tile.halfAt(tip[0], tip[1]);
+    const N = Math.max(8, Math.ceil((Math.PI * (h + foot)) / 0.6)), ring = (th) => ({ c: tip, n: [u[0] * Math.cos(th) + n[0] * Math.sin(th), u[1] * Math.cos(th) + n[1] * Math.sin(th)], h });
+    for (let k = 0; k < N; k++) {
+      const A = ring(-Math.PI / 2 + (Math.PI * k) / N), B = ring(-Math.PI / 2 + (Math.PI * (k + 1)) / N);
+      const pr = (Q) => [at(Q, Q.h, 0.05), at(Q, Q.h + out, height), at(Q, Q.h + foot, 0.02)];
+      const [a0, a1, a2] = pr(A), [b0, b1, b2] = pr(B);
+      push([a0, a1, b1, b0]); push([a1, a2, b2, b1]);
     }
   }
   return res;

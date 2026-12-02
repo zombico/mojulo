@@ -3,6 +3,8 @@ import { TRAIL_WEARS, WEAR_IDS, readWear, wearOf, wearMarks, wayLines, driftAt }
 import { TRAIL_GRADES } from './isekai.js';
 import { readTrailDress } from './trail-dress.js';
 import { natureSite, trailBerms } from './nature.js';
+import { outTileSite } from './out-tile.js';
+import { WAY_BEND } from '../level/path-ranks.js';
 import { ISEKAI_MEADOW } from './style/isekai-meadow.js';
 import { AIRLESS_PLAIN } from './style/airless-plain.js';
 import { ISEKAI_BAMBOO } from './style/isekai-bamboo.js';
@@ -66,6 +68,18 @@ describe('a way\'s wear in its world (era/trail-wear.js)', () => {
     expect(crests.length).toBeGreaterThan(50);
     for (const c of crests) expect(c[2]).toBeCloseTo(site.ground(c[0], c[1]) + TRAIL_WEARS.snow.berm.height, 4);
     expect(new Set(crests.map((c) => Math.sign(c[0] - site.trailX(c[1])))).size).toBe(2);
+  });
+
+  it('on a glyph map, banks no way across another where they meet, rounds a junction\'s corners, and closes round a cul-de-sac', () => {
+    const shape = { wander: WAY_BEND.track, half: 1.2 }, B = TRAIL_WEARS.regolith.berm;
+    const X = outTileSite(ISEKAI_MEADOW, { size: 24, open: ['n', 'e', 's', 'w'], origin: [0, 0], shape }, 1), BX = trailBerms(X, B);
+    expect(BX.length).toBeGreaterThan(50);
+    for (const f of BX) for (const c of f.corners) expect(X.trailDist(c[0], c[1])).toBeGreaterThan(X.halfWAt(c[1]) - 0.13);
+    // (the junction's fillets banked on their land side: bank corners within a fillet's reach of the middle)
+    expect(BX.some((f) => f.corners.some((c) => Math.hypot(c[0] - 12, c[1] - 12) < 6))).toBe(true);
+    const E = outTileSite(ISEKAI_MEADOW, { size: 24, open: ['s'], origin: [0, 0], shape }, 1), tip = E.tile.tip, q = E.tile.paths[0].at(-2), u = [tip[0] - q[0], tip[1] - q[1]], ul = Math.hypot(...u);
+    const past = trailBerms(E, B).flatMap((f) => f.corners).map((c) => ((c[0] - tip[0]) * u[0] + (c[1] - tip[1]) * u[1]) / ul);
+    expect(Math.max(...past)).toBeGreaterThan(E.tile.halfAt(tip[0], tip[1]) + B.out);
   });
 
   it('drifts in streaks, heaviest at its edges, none without a drift', () => {

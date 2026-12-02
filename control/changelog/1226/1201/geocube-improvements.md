@@ -224,3 +224,14 @@
 - Every page on an airless world, the bamboo kit, the jungle cube, or with snow on its trail changes; the meadow's and
   every other green world's draw as they did.
 
+**A glyph map's ways in every world.**
+
+- A glyph map's worn ways (their stray, their junctions' fillets, their cul-de-sacs) and its wears are one: a map in
+  any world lays its ways as worn and wears them as its world does (the airless plain's and a planet's ruts, prints
+  and banks; bamboo's and the jungle's mud, puddles and leaves; the sakura's and the alien night's earth). Measured on
+  one map in eight worlds: the airless plain, bamboo, sakura and the alien night kits, and the Mars, Moon, jungle-haze
+  and gothic-night cubes.
+- A way's banks (`nature.js` trailBerms) stand on no way's trail. Where ways meet, one way's bank ends at the other's
+  edge: the banks no longer run across a crossing. A junction's fillets are banked on their land side, so its corners
+  are banked round, and a cul-de-sac is banked round its end.
+
