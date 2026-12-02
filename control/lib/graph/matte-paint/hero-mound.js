@@ -7,9 +7,9 @@
  *   flat cap on steep walls, a talus apron at their foot). Its skyline cragged finely, its flanks running out at the
  *   arc's ends into the land.
  *   The FORM: a dome over its whole breadth, so the mountain has a lit half and a shaded half (the big shapes, read at
- *   any distance). A peak in FACETS, the world's own low-poly: ridges radiating down from its summit, each facet a pair
- *   of planes creased down its middle, lit or shaded whole. A mesa's walls ribbed by SPURS and GULLIES, finer as they
- *   fall.
+ *   any distance). A mesa's walls ribbed by SPURS and GULLIES, finer as they fall. A PEAK, a CRAG and a MASSIF are
+ *   terrain (matte-paint/terrain-mound.js): a real height field the land's own landform operations shape and erode,
+ *   rendered side-on from the play.
  *   The MATTER: ROCK where the form is steep or high (a mesa's walls), GRASS where it lies back below (the world's own
  *   ramps, walked by the light); a crisp snow line where the world has snow ramps is not painted yet.
  *   SNOW over a snow line (`snow`), wandering down the gullies, white where the sun finds it and blue in its shade; MIST
@@ -28,6 +28,7 @@
  */
 import { vnoise, hash3 } from '../era/dirt.js';
 import { encodePngRgba, registerTextureResolver } from '../landscape/surface-textures.js';
+import { paintTerrainMound } from './terrain-mound.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -36,15 +37,13 @@ const lin = (u) => { const v = u / 255; return v <= 0.04045 ? v / 12.92 : ((v + 
 const srgb = (v) => Math.round(255 * (v <= 0.0031308 ? Math.max(0, v) * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
-export const MOUND_SHAPES = Object.freeze(['peak', 'mesa']);
+export const MOUND_SHAPES = Object.freeze(['peak', 'crag', 'massif', 'mesa']);
 /** The painter's words: pixels a metre; the crag's height (a share of the mound's) and stride (m); the spurs' and the
  *  gullies' strides (shares of its height) and how far a spur fans from the summit's line; the dome's share of the form;
  *  the light (a column's facing, the form's turn toward the sun, the value it moves either way, how far it warms and
  *  cools); where the rock takes over (steepness, height); how much of the far ramp's air it wears (`air`, at its foot
- *  `foot`); how far along its ramps the shade and the light reach (`ramp`, the middle stops: a mound is no glow); a
- *  peak's facets (how many ridges fan down from its summit, how deep each facet's crease stands, how its ridges bend as
- *  they fall, how soft the crease, and how far each facet's own tone strays). */
-export const MOUND_PAINT = Object.freeze({ ppm: 5, crag: 0.035, cragStride: 7, spur: 0.42, gully: 0.13, fan: 0.55, dome: 0.75, facing: 0.25, turn: 1.4, value: 0.42, temper: 0.07, rock: Object.freeze({ steep: Object.freeze([1.1, 1.9]), high: Object.freeze([0.58, 0.85]) }), air: 0.32, foot: 0.55, ramp: Object.freeze([0.12, 0.62]), facets: 5, facet: 0.55, bend: 0.18, crease: 0.12, tone: 0.1 });
+ *  `foot`); how far along its ramps the shade and the light reach (`ramp`, the middle stops: a mound is no glow). */
+export const MOUND_PAINT = Object.freeze({ ppm: 5, crag: 0.035, cragStride: 7, spur: 0.42, gully: 0.13, fan: 0.55, dome: 0.75, facing: 0.25, turn: 1.4, value: 0.42, temper: 0.07, rock: Object.freeze({ steep: Object.freeze([1.1, 1.9]), high: Object.freeze([0.58, 0.85]) }), air: 0.32, foot: 0.55, ramp: Object.freeze([0.12, 0.62]) });
 
 /** The mound's skyline across its arc (u 0..1), in metres over zLo's land (its own seeded summit and shoulder). */
 export function moundTop(s) {
@@ -84,8 +83,9 @@ export function readHeroMoundKey(key) {
   return { shape: p[0], seed: +p[1], R: +p[2], a0: +p[3], a1: +p[4], zLo: +p[5], zTop: +p[6], H: +p[7], ppm: +p[8], grass: ramp(p[9]), rock: ramp(p[10]), far: ramp(p[11]), sun: p[12].split('_').map(Number), snow: +p[13], mist: +p[14], mistColour: `#${p[15]}` };
 }
 
-/** The mound, painted (above). */
+/** The mound, painted (above): a peak, a crag or a massif as terrain, a mesa by its walls. */
 export function paintHeroMound(s) {
+  if (s.shape !== 'mesa') return paintTerrainMound(s);
   const P = MOUND_PAINT, span = Math.abs(s.a1 - s.a0) * s.R, W = Math.max(8, Math.round(span * s.ppm)), H = Math.max(8, Math.round((s.zTop - s.zLo) * s.ppm));
   const S = (s.seed | 0) + 5201, top0 = moundTop(s), u0 = 0.42 + 0.16 * hash3(1, 0, (s.seed | 0) + 5101);
   const ramps = { grass: s.grass.map((h) => hexRgb(h).map(lin)), rock: s.rock.map((h) => hexRgb(h).map(lin)), far: s.far.map((h) => hexRgb(h).map(lin)) }, mistC = hexRgb(s.mistColour ?? '#ffffff').map(lin);
@@ -93,18 +93,7 @@ export function paintHeroMound(s) {
   // (the skyline in metres over zLo, cragged)
   const topAt = (u) => { const m = u * span, q = vnoise(m / P.cragStride, 0.5, S + 1); return s.zLo + top0(u) + s.H * P.crag * ((1 - Math.abs(2 * q - 1)) ** 2 + (vnoise(m / (P.cragStride * 0.35), 1.7, S + 3) - 0.5) * 0.6); };
   // the form seen from the play: the dome across its breadth, spurs fanning from the summit's line, gullies between
-  // (a PEAK in facets, the world's own low-poly: ridges radiating down from the summit, each facet between two a pair of
-  // planes creased along its middle, so the sun lights or shades each facet as a whole)
-  const sumX = u0 * span, sumZ = s.zLo + top0(u0), nR = P.facets, ridges = Array.from({ length: nR + 1 }, (_, i) => mix(-Math.PI + 0.18, -0.18, (i + (i && i < nR ? (hash3(i, 9, S) - 0.5) * 0.85 : 0)) / nR));
-  // (which facet a point is on, and how far across it: the ridges bending a little as they fall)
-  const facetAt = (m, z) => {
-    const dx = m - sumX, dz = z - sumZ, r = Math.hypot(dx, dz), ph = Math.atan2(dz, dx) + P.bend * (r / s.H) * Math.sign(dx);
-    let i = 0; while (i < nR - 1 && ph > ridges[i + 1]) i++;
-    return { i, r, t: Math.max(0, Math.min(1, (ph - ridges[i]) / (ridges[i + 1] - ridges[i]))) };
-  };
-  const facets = (m, z) => { const F = facetAt(m, z), c = 2 * F.t - 1; return F.r * P.facet * (0.6 + 0.4 * hash3(F.i, 7, S)) * Math.sqrt(c * c + P.crease); };
   const form = (m, z) => {
-    if (s.shape === 'peak') { const u = m / span, below = Math.max(0, topAt(u) - z); return P.dome * s.H * Math.sqrt(Math.max(0, 1 - ((u - u0) / 0.62) ** 2)) + facets(m, z) + s.H * 0.012 * vnoise(m / 3, z / 3, S + 41) + Math.sqrt(below) * 0.4; }
     const u = m / span, top = topAt(u), below = Math.max(0, top - z), fall = below / Math.max(1, top - s.zLo);
     const dome = P.dome * s.H * Math.sqrt(Math.max(0, 1 - ((u - u0) / 0.62) ** 2));
     const fanned = m + (u - u0) * P.fan * below * 1.6, w = 0.18 * s.H * (vnoise(m / (s.H * 1.2), z / (s.H * 0.6), S + 21) - 0.5) * 2;
@@ -125,8 +114,7 @@ export function paintHeroMound(s) {
       // (rock where steep or high, grass where the form lies back below; walked up its ramp by the light)
       const h = (z - s.zLo) / Math.max(1, s.H), rocky = Math.max(smooth(P.rock.steep[0], P.rock.steep[1], steep), smooth(P.rock.high[0], P.rock.high[1], h)) * (0.85 + 0.3 * vnoise(m / 9, z / 7, S + 31));
       const g = (lit - 0.5) * 2, k = mix(P.ramp[0], P.ramp[1], 0.5 + 0.5 * g), cg = at(ramps.grass, k), cr = at(ramps.rock, k), q = Math.min(1, Math.max(0, rocky));
-      // (a peak's facet its own painterly tone, a little lighter or darker than its neighbours)
-      const val = (1 + g * P.value * 0.5) * (s.shape === 'peak' && z < top ? 1 + P.tone * (hash3(facetAt(m, z).i, 3, S) - 0.5) * 2 : 1);
+      const val = 1 + g * P.value * 0.5;
       let c = cg.map((w0, j) => (w0 * (1 - q) + cr[j] * q) * val * (1 + P.temper * g * [1, 0.2, -1][j]));
       // (SNOW over its snow line (`snow`, a share of its height; a peak's), the line wandering down the gullies and up the
       // spurs: white where the sun finds it, the sky's blue in its shade)

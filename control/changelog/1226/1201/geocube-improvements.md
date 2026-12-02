@@ -244,8 +244,12 @@
   machine and follows the world it stands in.
   - Its skyline is cragged.
   - A dome gives it a lit half and a shaded half.
-  - A **peak** is faceted, the world's own low-poly: ridges radiating down from its summit, each facet lit or shaded
-    whole, in its own tone.
+  - A **peak**, a **crag** and a **massif** are real terrain (`matte-paint/terrain-mound.js`): a height field the
+    land's own landform operations shape (`polygonizer/landform.js` peaks, strata, joints, and its erosion), seen
+    side-on from the play behind a floating horizon. Its ridges, gullies, ledges and crests are the terrain's own, so
+    no two read alike: a peak is eroded ridges, a crag sharper and jagged, a massif terraced in hard and soft beds.
+    Rock is painted where it is steep and grass where it lies back; snow lies over its snow line where the slope holds
+    it. Each paints in about half a second, once per key.
   - A **mesa** stands on ribbed walls over a talus apron.
   - Rock is painted on its heights and its steeps, grass below, from the world's ramps; it is lit by the world's sun as
     it falls on each column; it is hazed toward the far ramp, more at its foot.
@@ -266,8 +270,8 @@
     (`matte-paint/tree-line.js`), each fir a stack of tiers lit along its sunward side, the back rows paler through
     the air, mist along their foot.
   - On a land with no green (an airless world) it is ranks of mesas, bare.
-- Each piece is a hero mound's card arc (above), painted coarser the farther it stands. Measured on the meadow stage and
-  the toy hill: about 290 KB of textures a page (about 4 to 7% of it), 162 more quads, and no measurable build time
-  (painted once and kept by its key).
+- Each piece is a hero mound's card arc (above), painted coarser the farther it stands. The back rank's mountains are a
+  peak and a crag in turn, the middle rank's a massif. Measured on the meadow stage: about 200 KB of textures a page
+  (about 5% of it), 162 more quads, and about 0.2 s more to build the first time (painted once and kept by its key).
 - The mound painter takes `snow` and `mist` (`matte-paint/hero-mound.js`).
 

@@ -2,7 +2,8 @@
  * THE PAINTED BACKDROP — a trail's backdrop composed as a background painter composes one (`trail.backdrop`, laid by
  * era/isekai.js): ranks of painted mountains (matte-paint/hero-mound.js) one behind another, the back rank tall and
  * capped in snow, the middle rank lower and off to a side, mist lying in every valley's foot, and a painted tree line
- * (matte-paint/tree-line.js) along the land's edge in front of them. The world's own colours and its own sun; snow and
+ * (matte-paint/tree-line.js) along the land's edge in front of them. The back rank's mountains a peak and a crag in
+ * turn, the middle rank's a massif (matte-paint/terrain-mound.js: real terrain, each its own). The world's own colours and its own sun; snow and
  * trees only where the world has a green land (an airless world takes mesas, bare).
  *
  *   readBackdrop(v)       a trail's `backdrop` (true, or { peaks?, snow?, trees?, mist? }) → the words | null
@@ -38,14 +39,14 @@ export function readBackdrop(v, at = 'trail.backdrop') {
 /** The backdrop's pieces, back to front (above). `green`: the world has a green land (snow and trees are its). */
 export function planBackdrop(B, { seed = 1, green = true } = {}) {
   const S = (seed | 0) + 7101, mix = (r, t) => r[0] + (r[1] - r[0]) * t, out = [];
-  const nBack = Math.max(1, Math.ceil(B.peaks * 0.6)), nMid = B.peaks - nBack, shape = green ? 'peak' : 'mesa';
+  const nBack = Math.max(1, Math.ceil(B.peaks * 0.6)), nMid = B.peaks - nBack, backShape = (i) => (!green ? 'mesa' : i % 2 ? 'crag' : 'peak');
   for (let i = 0; i < nBack; i++) {
     const R = BACKDROP_RANKS.back, side = nBack === 1 ? (hash3(i, 1, S) - 0.5) * 0.5 : mix([-0.75, 0.75], i / (nBack - 1)) + (hash3(i, 1, S) - 0.5) * 0.3;
-    out.push({ kind: 'mound', M: { shape, side, distance: mix(R.distance, hash3(i, 2, S)), height: mix(R.height, hash3(i, 3, S)), width: mix(R.width, hash3(i, 4, S)) }, snow: green && B.snow ? R.snow : 0, mist: B.mist, ppm: R.ppm, seed: i + 1 });
+    out.push({ kind: 'mound', M: { shape: backShape(i), side, distance: mix(R.distance, hash3(i, 2, S)), height: mix(R.height, hash3(i, 3, S)), width: mix(R.width, hash3(i, 4, S)) }, snow: green && B.snow ? R.snow : 0, mist: B.mist, ppm: R.ppm, seed: i + 1 });
   }
   for (let i = 0; i < nMid; i++) {
     const R = BACKDROP_RANKS.middle, side = (i % 2 ? 1 : -1) * (0.45 + 0.35 * hash3(i, 5, S));
-    out.push({ kind: 'mound', M: { shape: green ? 'peak' : 'mesa', side, distance: mix(R.distance, hash3(i, 6, S)), height: mix(R.height, hash3(i, 7, S)), width: mix(R.width, hash3(i, 8, S)) }, snow: 0, mist: B.mist, ppm: R.ppm, seed: 11 + i });
+    out.push({ kind: 'mound', M: { shape: green ? 'massif' : 'mesa', side, distance: mix(R.distance, hash3(i, 6, S)), height: mix(R.height, hash3(i, 7, S)), width: mix(R.width, hash3(i, 8, S)) }, snow: 0, mist: B.mist, ppm: R.ppm, seed: 11 + i });
   }
   if (green && B.trees) { const R = BACKDROP_RANKS.trees; out.push({ kind: 'trees', distance: R.distance, width: R.width, height: R.height, mist: B.mist * 0.6, ppm: R.ppm, seed: 21 }); }
   return out;

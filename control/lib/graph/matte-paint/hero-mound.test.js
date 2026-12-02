@@ -61,3 +61,14 @@ describe('a trail\'s mound on its page (era/isekai.js)', () => {
     expect(Math.min(...mid.corners.map((c) => c[1]))).toBeGreaterThan(endY);
   }, 120000);
 });
+
+describe('a terrain mound (matte-paint/terrain-mound.js)', () => {
+  it('paints each shape as its own terrain, and two seeds as two mountains', async () => {
+    const { paintTerrainMound } = await import('./terrain-mound.js');
+    const sig = (o) => { const p = paintTerrainMound(spec({ ppm: 1, ...o })); let h = 0; for (let i = 0; i < p.rgba.length; i += 97) h = (h * 31 + p.rgba[i]) >>> 0; return h; };
+    expect(sig({ shape: 'peak' })).not.toBe(sig({ shape: 'crag' }));
+    expect(sig({ shape: 'peak' })).not.toBe(sig({ shape: 'massif' }));
+    expect(sig({ shape: 'peak', seed: 3 })).not.toBe(sig({ shape: 'peak', seed: 4 }));
+    expect(sig({ shape: 'crag', seed: 5 })).toBe(sig({ shape: 'crag', seed: 5 }));
+  });
+});
