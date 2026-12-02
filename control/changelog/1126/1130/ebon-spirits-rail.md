@@ -332,4 +332,7 @@
   the platform rule's `runSprint`: the sprint's pace, stride and clip running forward). And he carries his shield: a
   weapon's `offhand: 'still'` holds the off arm where the fighting stance holds it through the walk, the run and the
   sprint, a small sway with the step, where it pumped with the stride (hero-swing-body.js `offhandClip`); the sword arm
-  keeps its carry. The knight's sword and shield say it.
+  keeps its carry. The knight's sword and shield say it. The sprint he runs is his own: a hero whose motion carries a
+  sprint (a vibe that moved it, hero-vibe.js) sprints it over the animation library's, at its own stride (player.js
+  `HERO_GAIT_STRIDE.sprint`, 2.93 m a cycle, the platform rule's `sprintStride`), so the heroic stride and the held shield
+  are what plays; a hero without one sprints the library's as before.
