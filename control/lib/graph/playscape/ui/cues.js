@@ -147,8 +147,9 @@ function readZone(z, where) {
   if (isObj(z) && z.who !== undefined && !isStr(z.who)) throw new Error(`${where}.who is a character's id (a glob): the zone watches it in place of the player`);
   const who = isObj(z) && isStr(z.who) ? { who: z.who } : {};
   if (isObj(z) && isStr(z.anchor)) {
-    if (z.r !== undefined && !(Number.isFinite(z.r) && z.r > 0)) throw new Error(`${where}.r is metres round the anchor`);
-    return { zone: null, area: null, anchor: z.anchor, r: z.r ?? ANCHOR_REACH, ...who };
+    if (z.r !== undefined && !(Number.isFinite(z.r) && z.r > 0)) throw new Error(`${where}.r is the distance round the anchor, in the world's units (a stage's metres, a building's feet)`);
+    // (no r of its own: the anchor's reach, when the map gives it one (a building's, in feet), else the arm's length)
+    return { zone: null, area: null, anchor: z.anchor, r: z.r ?? ANCHOR_REACH, ...(z.r === undefined ? { reachOf: true } : {}), ...who };
   }
   if (isObj(z) && pt(z.at) && ((Number.isFinite(z.r) && z.r > 0) || (Array.isArray(z.half) && z.half.length >= 2 && z.half.every((h) => Number.isFinite(h) && h > 0)))) {
     return { zone: null, area: { at: [z.at[0], z.at[1], z.at[2] ?? 0], ...(z.half ? { half: [z.half[0], z.half[1], z.half[2] ?? 1] } : { r: z.r }) }, ...who };
@@ -339,7 +340,7 @@ export function readCues(play, phases = (play && play.phases) || ['playing']) {
         if (!(Number.isFinite(c.until.ttl) && c.until.ttl > 0)) throw new Error(`${where}.until.ttl is seconds`);
         until = { kind: 'ttl', ttl: c.until.ttl };
       } else until = readWhen(c.until, `${where}.until`, ctx);
-    } else if (when.kind === 'near') until = { kind: 'leave', zone: when.zone, area: when.area, anchor: when.anchor, r: when.r, ...(when.who ? { who: when.who } : {}), same: true };
+    } else if (when.kind === 'near') until = { kind: 'leave', zone: when.zone, area: when.area, anchor: when.anchor, r: when.r, ...(when.reachOf ? { reachOf: true } : {}), ...(when.who ? { who: when.who } : {}), same: true };
     if (c.once !== undefined && typeof c.once !== 'boolean') throw new Error(`${where}.once is true or false`);
     const guard = c.if === undefined ? null : (Array.isArray(c.if) ? c.if : [c.if]).map((g, k) => readGuard(g, `${where}.if${Array.isArray(c.if) ? `[${k}]` : ''}`));
     if (guard && !guard.length) throw new Error(`${where}.if is a condition or a list of them`);
@@ -365,13 +366,24 @@ export function unplacedAnchors(play, anchors = []) {
   return out;
 }
 
+// the zone round an anchor the cue names: a disc at its feet, of the cue's own r, else the anchor's reach, else the arm's
+// length. An anchor on a map whose floors stack (a building's: it gives `span`, the heights its floor's walker stands
+// between) is watched as a box over that floor alone, so the floor above or below never reaches it; a room's (`half`,
+// its own extent) is the room itself when the cue gives no r
+function anchorArea(a, w) {
+  const r = w.anchor && !w.reachOf ? w.r : null, at = [a.at[0], a.at[1], a.at[2] ?? 0];
+  if (!Array.isArray(a.span)) return { at, r: r ?? a.reach ?? ANCHOR_REACH };
+  const z = (a.span[0] + a.span[1]) / 2, hz = (a.span[1] - a.span[0]) / 2, k = r ?? a.reach ?? ANCHOR_REACH;
+  return { at: [at[0], at[1], z], half: r == null && Array.isArray(a.half) ? [a.half[0], a.half[1], hz] : [k, k, hz], planar: false };
+}
+
 // where a use happens: a place the map or the play carries (an anchor, a spot) or the cue's own area; null when the use
 // names a thing (the event alone) or an anchor the map doesn't carry
 function usePlace(w, zoneId, anchors) {
   if (w.area) return { id: zoneId, zone: `use-${zoneId}`, at: w.area.at, r: w.area.r, half: w.area.half };
   const a = (anchors || []).find((x) => x.id === (w.anchor || w.id));
   if (!a) return null;
-  return { id: a.id, zone: `use-${a.id}`, at: [a.at[0], a.at[1], a.at[2] ?? 0], r: w.anchor ? w.r : ANCHOR_REACH };
+  return { id: a.id, zone: `use-${a.id}`, ...anchorArea(a, w) };
 }
 
 // the bus side of a happening: the events that fire it, as reactions emitting `type`, plus the sources it needs
@@ -380,16 +392,16 @@ function fire(w, type, zoneId, anchors, player = null) {
   if (w.kind === 'enter' || w.kind === 'near' || w.kind === 'leave') {
     const zone = w.zone || zoneId;
     // an anchor's zone is a disc round it, where the built map put it (unplaced, nothing fires: the laws say so)
-    const a = w.anchor ? (anchors || []).find((x) => x.id === w.anchor) : null, area = a ? { at: [a.at[0], a.at[1], a.at[2] ?? 0], r: w.r } : w.area;
+    const a = w.anchor ? (anchors || []).find((x) => x.id === w.anchor) : null, area = a ? anchorArea(a, w) : w.area;
     if (w.anchor && !a) return out;
     // the zone watches its `who`, else the player when the world names one (a walker's own props stand in their zones too)
     const watch = w.who || player;
-    if (area && !w.same) out.sources.push({ type: 'zone', zone, at: area.at, ...(area.half ? { half: area.half } : { radius: area.r }), planar: true, ...(watch ? { watch } : {}) });
+    if (area && !w.same) out.sources.push({ type: 'zone', zone, at: area.at, ...(area.half ? { half: area.half } : { radius: area.r }), planar: area.planar !== false, ...(watch ? { watch } : {}) });
     out.reactions.push({ on: w.kind === 'leave' ? 'exit' : 'enter', match: { zone }, do: 'emit', type });
   } else if (w.kind === 'use') {
     // a place to use: a planar zone flagged `use` (standing in it is reach; the page sends use-<id> on the interact press)
     const u = usePlace(w, zoneId, anchors);
-    if (u) out.sources.push({ type: 'zone', zone: u.zone, at: u.at, ...(u.half ? { half: u.half } : { radius: u.r }), planar: true, ...(player ? { watch: player } : {}), use: u.id, ...(w.prompt ? { prompt: w.prompt } : {}) });
+    if (u) out.sources.push({ type: 'zone', zone: u.zone, at: u.at, ...(u.half ? { half: u.half } : { radius: u.r }), planar: u.planar !== false, ...(player ? { watch: player } : {}), use: u.id, ...(w.prompt ? { prompt: w.prompt } : {}) });
     out.reactions.push({ on: `use-${u ? u.id : w.id}`, do: 'emit', type });
   }
   else if (w.kind === 'take') out.reactions.push({ on: 'contact', match: { a: w.id }, do: 'emit', type });

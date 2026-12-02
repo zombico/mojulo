@@ -146,6 +146,24 @@ A mech game in the asteroid belt. Fly an assault frame with your wingman, guard 
 <sub>Made with mojulo 3.2.1.</sub>
 </td>
 </tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl.jpg" alt="Galaxy Boy and Astro Girl: the two heroes either side of the title" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Galaxy Boy &amp; Astro Girl</a></b><br>
+A side-scrolling run and gun. Pick Galaxy Boy and his arm cannon or Astro Girl and her saber, play them as they start or at full power, and fight through the Demo Level: dash, wall-kick, charge your shot or your cut, and bring down its boss.<br><br>
+<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/fallen-angel-mojulo-demo/"><img src="docs/images/fallen-angel-devils-neon.jpg" alt="Fallen Angel: Lucien, sword raised, surrounded by monsters in the Devil's Neon" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Fallen Angel</a></b><br>
+A 3D brawler. Lucien, an angel cast out, walks into the Devil's Neon, a dive bar whose regulars are monsters underneath. Fight them with your fists and your sword, smash the tables and chairs, and when your meter is full take your Halo form: a statue's skin and wings to glide on.<br><br>
+<a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fallen-angel-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
 </table>
 
 ---

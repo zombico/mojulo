@@ -1,16 +1,13 @@
 /**
  * combat-melee.js — melee adjudication + the paired set pieces (controllable-split.plan.md, S2).
  * meleeSwingSpec (the shared swing spec — player strike and ai melee-seek stamp IDENTICAL
- * numbers), stepMelee (contact-window connects, team stagger, the clash trigger), the CLASH
- * event (blade-lock + shove-apart), stepTackle (the invincible body-check), the TACKLE COUNTER
- * (charge beats swing → topple + boost refund), and the shove-down CINEMATIC (a two-suit owned-
- * body lock the follow camera frames from the side).
+ * numbers), stepMelee (contact-window connects, team stagger, met blades that ring) and stepTackle
+ * (the invincible body-check).
  *
  * BUILDER CONTRACT (compose.js): import-free inside the function; combat-hit + combat-match
  * precede this in EMISSION (armReaction / matchStat / latR / hullZ destructured at build time).
  * Field ownership: e.strikeParams/swingT/swingClip/struckThisSwing/lastStrike/meleeHitCount,
- * e.clash*, e.tackleHits/tackleHitCount/tackleCounterHit, e.cine*, state.clashes/clashSeq,
- * state.cinematic.
+ * e.tackleHits/tackleHitCount, state.clashes/clashSeq (the contact-spark records).
  */
 
 export function buildCombatMelee(E) {
@@ -67,80 +64,11 @@ export function buildCombatMelee(E) {
   // increments meleeHitCount — the audio channel reads that edge and plays the impact clash. Reach
   // and the numbers ride e.strikeParams, stamped from the active strike config at swing start.
   // Pure + deterministic like stepWeapon (fixed input+dt → identical connects).
-  // beginClash(a, b, state) — the CLASH EVENT (2026-07-28): two units melee'd into each other
-  // at the same time and the blades MET. The exchange trades damage for THEATER: the pair is
-  // repositioned face-to-face at a blade-lock gap (proportional to their combined reach), both
-  // hold the forward-thrust swing INVINCIBLE for ~0.9s while sparks pulse off the cross, then
-  // stepClash SHOVES them apart and hands both bodies back to their rules — no damage, no
-  // stagger, no cooldown ("separated and free to move again"; an immediate re-engage can clash
-  // again, which is the fantasy). Deterministic — pure geometry of the pair; the initiator
-  // carries `clashLead` so the spark pulses emit exactly once per pair.
-  function beginClash(a, b, state) {
-    const Pa = a.strikeParams, Pb = b.strikeParams;
-    const gap = (((Pa && Pa.reach) || 6) + ((Pb && Pb.reach) || 6)) * 0.45;
-    const pa = a.transform.pos, pb = b.transform.pos;
-    const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2;
-    let ux = pb[0] - pa[0], uy = pb[1] - pa[1];
-    const ul = Math.hypot(ux, uy) || 1e-6; ux /= ul; uy /= ul;
-    pa[0] = mx - ux * gap / 2; pa[1] = my - uy * gap / 2;
-    pb[0] = mx + ux * gap / 2; pb[1] = my + uy * gap / 2;
-    a.transform.heading = Math.atan2(uy, ux);   // square up: each faces the other across the lock
-    b.transform.heading = Math.atan2(-uy, -ux);
-    const cz = (hullZ(a) + hullZ(b)) / 2;
-    for (const u of [a, b]) {
-      u.clashT = 0; u.clashDur = 0.9; u.clashGap = gap;
-      u.clashSpark = [mx, my, cz];
-      u.swingT = null; u.swingCombo = false; u.comboT = 0;   // the lock consumes both swings
-      u.vel[0] = 0; u.vel[1] = 0;
-    }
-    a.clashLead = true; b.clashLead = false;
-    // the opening burst: a BIG shower at the blade cross (`n` = renderer spark count)
-    state.clashes.push({ seq: state.clashSeq++, pos: [mx, my, cz], dir: null, t: state.time, fxColor: null, fxScale: 4, n: 40 });
-  }
-
-  // stepClash(e, dt, state) — advance a clash lock (run beside stepReaction in the entity loop;
-  // returns true while it OWNS the body — rule + weapon suppressed, like a stagger). The suit
-  // thrusts into the cross and HOLDS it (swing_forward, phase frozen at the lunge peak),
-  // invincible; the lead side pulses a fresh spark record every ~0.22s at the fixed lock point
-  // (both suits are rooted, so it stays true). At the end each is shoved HALF A GAP straight
-  // back — the separation — and freed.
-  function stepClash(e, dt, state) {
-    if (e.clashT == null) return false;
-    const dur = e.clashDur || 0.9;
-    const t0 = e.clashT * dur;
-    e.clashT += dt / dur;
-    e.invincible = true;
-    e.locomotion = 'swing_forward'; e.moving = true;
-    e.gaitPhase = Math.min(0.45, e.clashT * 1.6);   // thrust IN, then hold the crossed-blades frame
-    if (e.clashLead && e.clashSpark && Math.floor((e.clashT * dur) / 0.22) > Math.floor(t0 / 0.22)) {
-      state.clashes.push({ seq: state.clashSeq++, pos: e.clashSpark.slice(), dir: null, t: state.time, fxColor: null, fxScale: 3, n: 18 });
-    }
-    if (e.clashT >= 1) {
-      const back = (e.clashGap || 6) * 0.5;
-      e.transform.pos[0] -= Math.cos(e.transform.heading) * back;
-      e.transform.pos[1] -= Math.sin(e.transform.heading) * back;
-      e.clashT = null; e.clashLead = false; e.invincible = false;
-      e.locomotion = 'forward'; e.moving = false; e.gaitPhase = 0;
-      // POST-CLASH BREAK (ai, opt-out `r.clashRetreat === false`): crossing blades ENDS the
-      // melee exchange — instead of instantly re-clashing, the suit DISENGAGES: it reverts to shooting
-      // (reuses the melee give-up window → ranged rotation) and flags a dash-away the brain fires next
-      // frame. Turns a clash into a reset-and-reposition beat rather than a lock. Space too
-      // (2026-08-04): without it, space melee-seek re-clashed forever — the roll-out-and-reengage
-      // beat is exactly the anti-loop.
-      const er = e.rule;
-      if (er && er.type === 'ai' && er.clashRetreat !== false) {
-        e.meleeGiveUpT = er.meleeGiveUp ?? 4;
-        e.clashRetreat = true;
-      }
-    }
-    return true;
-  }
-
   // meleeContacts(e, entities) — WHO this swing meets this step, before anything is done to them: the pure half of
   // stepMelee (it reads, never writes), so an engine kernel can hold its own adjudication equal to it. Inside the
   // contact window, every hittable target IN FRONT and within reach, once per swing, in entity order, as
-  // { tg, kind: 'ally' | 'clash' | 'hit', v, flat } (v: origin → target, flat: its XY length). A clash consumes the
-  // swing, so the list stops there. No target's test reads what an earlier one's outcome changes.
+  // { tg, kind: 'ally' | 'clang' | 'hit', v, flat } (v: origin → target, flat: its XY length). No target's test reads
+  // what an earlier one's outcome changes.
   function meleeContacts(e, entities) {
     const P = e.strikeParams, out = [];
     if (e.swingT == null || !P) return out;
@@ -157,18 +85,11 @@ export function buildCombatMelee(E) {
       if (d < 1e-3 || d > P.reach + latR(tg)) continue;   // R19: egg width (melee BYPASSES the shield)
       const flat = Math.hypot(v[0], v[1]) || 1e-6;
       if ((v[0] * aim[0] + v[1] * aim[1]) / flat < P.cosCone) continue;   // the swing lands in FRONT of the suit
-      // TEAM friendly stagger: a swing that catches an ally rocks them (no damage, no clash, no
+      // TEAM friendly stagger: a swing that catches an ally rocks them (no damage, no
       // attribution) — friendly fire is off, but a wild blade still staggers a teammate in the arc.
       if (e.team && tg.team && tg.team === e.team) { out.push({ tg, kind: 'ally', v, flat }); continue; }
-      // CLASH EVENT (2026-07-28): the struck target is ITSELF mid-melee — a live swing carrying
-      // strike params (a throw's swing carries none) and not already reeling. The blades MEET
-      // instead of landing: no damage either way — beginClash locks the pair, and the lock
-      // consumes THIS swing outright (no further targets this swing).
-      // (`rule.clash: false` on either body: its blades never lock: the swing lands as a hit, a game whose foes are cut
-      // down, never crossed with)
       // (a hero whose blows CLANG, `rule.clang`: blades that meet only ring, either's swing going on; never a lock)
       if (tg.swingT != null && tg.strikeParams && tg.staggerT == null && ((e.rule && e.rule.clang) || (tg.rule && tg.rule.clang))) { out.push({ tg, kind: 'clang', v, flat }); continue; }
-      if (tg.swingT != null && tg.strikeParams && tg.staggerT == null && !(e.rule && e.rule.clash === false) && !(tg.rule && tg.rule.clash === false)) { out.push({ tg, kind: 'clash', v, flat }); break; }
       out.push({ tg, kind: 'hit', v, flat });
     }
     return out;
@@ -188,11 +109,6 @@ export function buildCombatMelee(E) {
         const ux = -v[0] / flat, uy = -v[1] / flat, lr = latR(tg);
         state.clashes.push({ seq: state.clashSeq++, pos: [tg.transform.pos[0] + ux * lr, tg.transform.pos[1] + uy * lr, hullZ(tg)], dir: [ux, uy], t: state.time, fxColor: 0xcfe8ff, fxScale: 2.5, n: 16 });
       }
-      if (kind === 'clash') {
-        e.struckThisSwing[tg.id] = true;
-        beginClash(e, tg, state);
-        break;
-      }
       // (a guard up in front of the blow meets it: blocked or parried, guardMeets; a parry spends the swing)
       if (tg.guarding && guardMeets(tg, e, v, flat, state)) { e.struckThisSwing[tg.id] = true; if (e.swingT == null) break; continue; }
       const origin = [e.transform.pos[0], e.transform.pos[1], e.transform.pos[2] + P.eye];
@@ -201,7 +117,7 @@ export function buildCombatMelee(E) {
       e.lastStrike = { targetId: tg.id, t: state.time };
       tg.hitFlash = state.time; tg.hits = (tg.hits || 0) + 1;
       tg.lastHitBy = e.id;   // match-layer attribution
-      // CLASH fx record (melee-clash-fx) — the spark seam: seq-keyed like state.bursts so the
+      // contact-spark record (melee-clash-fx) — the spark seam: seq-keyed like state.bursts so the
       // renderer edge-detects it. The contact point sits on the target's hull FACING the attacker
       // (its egg's lateral radius back along the strike line), at the strike plane's height when
       // the config declares one (strikeEye > 0) — else at the target's hull CENTER (egg c, or the
@@ -270,9 +186,8 @@ export function buildCombatMelee(E) {
     if (!e.tackleHits) e.tackleHits = {};
     // STOP-ON-CONTACT: the charge HALTS on the first suit it rams — the dash ends, control returns to
     // the pilot, and the tackle i-frames drop (invincibility ends when the user gets control again).
-    // The one exception is the counter CINEMATIC: if beginTackleCounter kicked off the shove-down set
-    // piece (e.cineT set), that owns the body and manages its OWN invincibility, so we leave it be.
-    const endTackle = () => { e.tackleT = null; e.tackleDir = null; if (e.cineT == null) e.invincible = false; };
+    // A suit caught mid-swing takes the same body-check as any other: a chip and a stagger.
+    const endTackle = () => { e.tackleT = null; e.tackleDir = null; e.invincible = false; };
     for (const tg of state.entities) {
       if (tg === e || tg.invincible || !(tg.body && tg.body.hittable)) continue;   // i-frames / non-hittable skip
       if (e.tackleHits[tg.id]) continue;                                            // once per target per tackle
@@ -282,22 +197,13 @@ export function buildCombatMelee(E) {
       const flat = Math.hypot(v[0], v[1]) || 1e-6;
       if ((v[0] * aim[0] + v[1] * aim[1]) / flat < cosCone) continue;               // in FRONT of the charge
       // TEAM friendly fire (matches melee / ranged / splash): ramming a teammate ROCKS them — a plain
-      // STAGGER, never damage, never the COUNTER (topple + boost reset) and never attribution. Gated
-      // BEFORE the counter + the damage path, so allies only ever get the harmless rock ("no friendly
-      // fire, but stagger applies"). Non-team modes (solo / FFA — no `team` tags) have no allies to skip.
+      // STAGGER, never damage and never attribution. Gated BEFORE the damage path, so allies only ever
+      // get the harmless rock ("no friendly fire, but stagger applies"). Non-team modes (solo / FFA — no
+      // `team` tags) have no allies to skip.
       if (e.team && tg.team && tg.team === e.team) {
         e.tackleHits[tg.id] = true;
         if (Number.isFinite(tg.poise) && tg.staggerT == null) armReaction(tg, 'stagger');
         endTackle(); return;   // STOP on the ally it bumped (rocked, unhurt)
-      }
-      // TACKLE COUNTER: the rammed target is MID-MELEE — a live swing carrying strike params (a
-      // throw carries none), not already reeling. The CHARGE BEATS the swing: beginTackleCounter
-      // TOPPLES the caught melee suit (→ the usual getup) and REWARDS the tackler with a boost reset
-      // (and, for the pilot, kicks off the shove-down cinematic). The tackle STOPS on this contact.
-      if (tg.swingT != null && tg.strikeParams && tg.staggerT == null) {
-        e.tackleHits[tg.id] = true;
-        beginTackleCounter(e, tg, state);
-        endTackle(); return;   // STOP on the countered suit (a cinematic, if it began, keeps its own i-frames)
       }
       e.tackleHits[tg.id] = true;
       e.tackleHitCount = (e.tackleHitCount || 0) + 1;   // audio/impact edge (the body-check thud)
@@ -321,127 +227,14 @@ export function buildCombatMelee(E) {
     }
   }
 
-  // beginTackleCounter(tackler, victim, state) — the TACKLE COUNTER (the special event when a tackle
-  // rams a suit MID-MELEE). Rock-paper-scissors: a CHARGE BEATS a swing. The tackle catches the melee
-  // suit committed to its wind-up and STUFFS it — asymmetric, the TACKLER wins outright:
-  //   • the VICTIM (the one swinging) is TOPPLED (armReaction 'topple', forced) — its swing cancelled,
-  //     knocked flat, then the shared getup primitive stands it back up (the usual knockdown → get-up
-  //     chain, run invincible by stepReaction). "the attacker gets stuffed by the tackle."
-  //   • the TACKLER is REWARDED with a BOOST RESET — the gauge refilled to full and the overheat lock
-  //     cleared, refunding the whole tackle cost — but ONLY on a landed counter ("only if tackle counter
-  //     connects"). Its dash CONTINUES (it plowed through and won). A normal tackle (into a non-melee
-  //     target) still just staggers and keeps the gauge dumped — the refund is the read's payoff.
-  // No damage by default (so the topple → getup plays out); opt-in `counterDamage` on the TACKLER's rule
-  // chips the victim if a world wants the stuff to bite. A big spark pours off the contact (the shared
-  // clash-fx seam). Deterministic — pure geometry + the reaction primitives.
-  function beginTackleCounter(tackler, victim, state) {
-    armReaction(victim, 'topple', true);   // the swinging suit is STUFFED → topple → the usual getup logic
-    victim.swingT = null; victim.swingCombo = false; victim.comboT = 0; victim.struckThisSwing = {};   // consume its swing
-    victim.lastHitBy = tackler.id;
-    victim.hitFlash = state.time; victim.hits = (victim.hits || 0) + 1;
-    const dmg = (tackler.rule && tackler.rule.counterDamage) || 0;
-    if (dmg > 0 && victim.body && Number.isFinite(victim.body.hp)) {
-      const hp0 = victim.body.hp;
-      victim.body.hp = Math.max(0, victim.body.hp - comboDamage(victim, dmg));
-      const mst = matchStat(state, tackler.id); if (mst) mst.dmg += hp0 - victim.body.hp;
-      if (victim.body.hp <= 0) { if (victim.noDestroy && Number.isFinite(victim.hpMax)) victim.body.hp = victim.hpMax; else victim.downed = true; }   // a lethal stuff still floors it (getup skipped by stepReaction); practice refills instead
-    }
-    // the TACKLER wins: BOOST RESET — refill the gauge + clear the overheat, refunding the tackle cost.
-    const boostMax = (tackler.rule && tackler.rule.boostMax > 0) ? tackler.rule.boostMax : 0;
-    if (boostMax > 0) { tackler.boost = boostMax; tackler.boostLock = false; }
-    tackler.tackleCounterHit = (tackler.tackleCounterHit || 0) + 1;   // audio/fx edge (the stuffing + gauge chime)
-    // CINEMATIC (tackle-cinematic.plan.md): when the PLAYER is in the counter and a camera exists, the
-    // shove-down set piece takes over the positioning + animation — skip the classic fling. Otherwise fling.
-    if (state.pilotId && (tackler.id === state.pilotId || victim.id === state.pilotId) && state.camera && state.cinematic == null) {
-      beginTackleCinematic(tackler, victim, state);
-      return;
-    }
-    const pv = victim.transform.pos, pt = tackler.transform.pos;
-    let ux = pv[0] - pt[0], uy = pv[1] - pt[1]; const ul = Math.hypot(ux, uy) || 1e-6; ux /= ul; uy /= ul;
-    victim.transform.heading = Math.atan2(-uy, -ux);   // the stuffed suit is flung facing back up the charge line
-    const cz = hullZ(victim);
-    state.clashes.push({ seq: state.clashSeq++, pos: [pv[0], pv[1], cz], dir: [ux, uy], t: state.time, fxColor: null, fxScale: 4, n: 40 });
-  }
-
-  // ── TACKLE-COUNTER CINEMATIC (tackle-cinematic.plan.md) — the shove-down set piece ─────────────
-  // Modeled on beginClash/stepClash: a two-suit, timed, INVINCIBLE, rooted-pose lock. stepTackleCine
-  // OWNS the body (rule/weapon/ai suppressed) while it runs; the follow rule reads world.cinematic to
-  // swing to a SIDE view of the pair. Engine-only — poses are locomotion/gaitPhase, the camera is
-  // engine-driven. The rest of the battle keeps stepping.
-  const CINE_DUR = 4.5;
-  function beginTackleCinematic(tackler, victim, state) {
-    for (const u of [tackler, victim]) {   // the cinematic owns both suits — clear every transient combat state
-      u.tackleT = null; u.tackleDir = null; u.tackleHits = {};
-      u.swingT = null; u.swingCombo = false; u.comboT = 0; u.struckThisSwing = {};
-      u.dodgeT = null; u.tumble = null; u.dodgeDir = null;
-      u.staggerT = null; u.downPauseT = null; u.downed = false;   // the shove drives the descent, not a reaction
-      u.vel[0] = 0; u.vel[1] = 0; if (u.vel.length > 2) u.vel[2] = 0;
-    }
-    // square up: the tackler grabs from the FRONT — pull it to grab distance facing the victim, which holds ground.
-    const pv = victim.transform.pos, pt = tackler.transform.pos;
-    let ux = pv[0] - pt[0], uy = pv[1] - pt[1]; const ul = Math.hypot(ux, uy) || 1e-6; ux /= ul; uy /= ul;
-    const gap = (((tackler.collideVol && tackler.collideVol.a) || 2) + ((victim.collideVol && victim.collideVol.a) || 2)) * 1.05;
-    pt[0] = pv[0] - ux * gap; pt[1] = pv[1] - uy * gap;
-    tackler.transform.heading = Math.atan2(uy, ux);        // tackler faces the victim
-    victim.transform.heading = Math.atan2(-uy, -ux);       // victim faces the tackler
-    tackler.cineT = 0; tackler.cineDur = CINE_DUR; tackler.cineRole = 'shover'; tackler.cineLead = true; tackler.invincible = true;
-    victim.cineT = 0; victim.cineDur = CINE_DUR; victim.cineRole = 'shoved'; victim.cineLead = false; victim.invincible = true;
-    // pick the camera side so the view never swings across the axis (perp = (-uy, ux))
-    let side = 1;
-    if (state.camera) {
-      const cp = state.camera.transform.pos, mx = (pt[0] + pv[0]) / 2, my = (pt[1] + pv[1]) / 2;
-      side = ((cp[0] - mx) * (-uy) + (cp[1] - my) * ux) >= 0 ? 1 : -1;
-    }
-    state.cinematic = { a: tackler.id, b: victim.id, side };
-    const cz = hullZ(victim);
-    state.clashes.push({ seq: state.clashSeq++, pos: [pv[0], pv[1], cz], dir: [ux, uy], t: state.time, fxColor: null, fxScale: 3, n: 24 });
-  }
-
-  function stepTackleCine(e, dt, state) {
-    if (e.cineT == null) return false;
-    e.cineT += dt / (e.cineDur || CINE_DUR);
-    e.invincible = true;
-    const t = Math.min(1, e.cineT);
-    if (e.cineRole === 'shover') {
-      // hold the two-handed rifle-hold arms forward (the grab) — a static clip, no walk cycle — and
-      // CREEP forward to stay at grab distance as the victim sinks (reads as leaning into the shove).
-      e.locomotion = 'forward'; e.moving = false; e.gaitPhase = 0;
-      const B = state.cinematic && state.byId[state.cinematic.b];
-      if (B) {
-        const dx = B.transform.pos[0] - e.transform.pos[0], dy = B.transform.pos[1] - e.transform.pos[1], dl = Math.hypot(dx, dy) || 1e-6;
-        const gap = (((e.collideVol && e.collideVol.a) || 2) + ((B.collideVol && B.collideVol.a) || 2)) * 1.05;
-        const over = dl - gap; if (over > 0.15) { e.transform.pos[0] += (dx / dl) * over * 0.12; e.transform.pos[1] += (dy / dl) * over * 0.12; }
-      }
-    } else {
-      // the shoved suit stands idle for the first ~20% (the grab), then is SHOVED DOWN — the topple
-      // clip driven 0→1 over the rest, held flat at the bottom.
-      if (t < 0.2) { e.locomotion = 'forward'; e.moving = false; e.gaitPhase = 0; }
-      else { e.locomotion = 'topple'; e.moving = true; e.gaitPhase = Math.min(1, (t - 0.2) / 0.7); }
-    }
-    if (e.cineT >= 1) {
-      const wasShoved = e.cineRole === 'shoved';
-      e.cineT = null; e.cineRole = null;
-      if (e.cineLead) { e.cineLead = false; state.cinematic = null; }   // the lead clears the shared flag (camera eases back)
-      if (wasShoved && Number.isFinite(e.poise)) {
-        // RISE: hand the shoved suit to the shared getup primitive (invincible rise → back on its feet, rule resumes).
-        e.staggerReturn = 'forward'; e.reactClip = 'getup'; e.reactDur = e.getupDur || (e.staggerDur || 1.3) * 1.4;
-        e.staggerT = 0; e.downPauseT = null; e.locomotion = 'getup'; e.moving = true; e.gaitPhase = 0; e.invincible = true;
-      } else {
-        e.invincible = false; e.locomotion = 'forward'; e.moving = false; e.gaitPhase = 0;   // the tackler returns to control
-      }
-    }
-    return true;
-  }
-
-  // melee connect adjudication (the saber swing) — note: NOT gated on a clash (beginClash
-  // consumes the swings, so the gate never mattered; kept verbatim from the inline sequence).
+  // melee connect adjudication (the saber swing)
   E.registerEntityAction('melee', (e, input, dt, state, world, owns) => {
-    if (e.swingT != null && !owns.reaction && !owns.drop && !owns.cine) stepMelee(e, dt, state);
+    if (e.swingT != null && !owns.reaction && !owns.drop) stepMelee(e, dt, state);
   }, 20);
 
   // TACKLE body-check adjudication (the shift dash)
   E.registerEntityAction('tackle', (e, input, dt, state, world, owns) => {
-    if (e.tackleT != null && !owns.reaction && !owns.drop && !owns.clash && !owns.cine) stepTackle(e, dt, state);
+    if (e.tackleT != null && !owns.reaction && !owns.drop) stepTackle(e, dt, state);
   }, 30);
 
   // ── THE MOVESET (opt-in `r.moveset`, gameworld/combos.js lowerCombos: a combo manifest's moves and its tree of
@@ -656,7 +449,10 @@ export function buildCombatMelee(E) {
     // (back is away from the ENGAGED foe, locked on or not; with none, away from where the hero faces)
     const foe0 = hE ? mvFoe(e, world) : null;
     const back = ctx.moveH != null ? Math.cos(ctx.moveH - (foe0 ? headingTo(e, foe0) : t.heading)) < -0.5 : (input.forward || 0) < -0.5;
-    const beat1 = hE ? (back && (T0.bH || (S.node && S.node.next && S.node.next.bH)) ? 'bH' : 'H') : lE ? 'L' : sE ? 'S' : null;
+    // (a beat HANDED IN by a runtime that reads it, `input.beat` (worlds/controllable/saber-arts.js: a held light let go,
+    // down-forward + special, the jump or the dash in the air), taken where the tree has it and no press came)
+    const giv = input.beat && (T0[input.beat] || (S.node && S.node.next && S.node.next[input.beat])) ? input.beat : null;
+    const beat1 = hE ? (back && (T0.bH || (S.node && S.node.next && S.node.next.bH)) ? 'bH' : 'H') : lE ? 'L' : sE ? 'S' : giv;
     // (THE MODIFIER held, `mod` (the right trigger, left Ctrl): a face pressed with it is that face's SPECIAL, `mL` `mH`
     // `mS`, where the tree has one; mS is the MP ability in the sidearm's place)
     const mB = beat1 && beat1 !== 'bH' ? `m${beat1}` : beat1 === 'bH' ? 'mH' : null;
@@ -987,10 +783,5 @@ export function buildCombatMelee(E) {
 
   }, 40);
 
-  // CLASH lock (2026-07-28) owns the body like a stagger — invincible blade-lock, then the shove;
-  // the TACKLE-COUNTER CINEMATIC owns it the same way (the shove-down set piece).
-  registerBodyOwner('clash', (e, input, dt, state) => stepClash(e, dt, state), 20);
-  registerBodyOwner('cine', (e, input, dt, state) => stepTackleCine(e, dt, state), 30);
-
-  Object.assign(E, { meleeSwingSpec, meleeContacts, beginClash, stepClash, stepMelee, stepTackle, beginTackleCounter, stepTackleCine, guardMeets });
+  Object.assign(E, { meleeSwingSpec, meleeContacts, stepMelee, stepTackle, guardMeets });
 }

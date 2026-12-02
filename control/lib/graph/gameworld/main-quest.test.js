@@ -75,6 +75,16 @@ describe('the main quest', () => {
     expect(laws({ ...QUEST, ending: undefined })['ends-last']).toBeUndefined();
   });
 
+  it('says a planned beat whose level the world now holds, and never makes it on its own', () => {
+    // (the shore's beat planned, on a level the world has: built: false is the author's to drop)
+    const Q = act(QUEST, 1, (A) => { A.beats[0].built = false; return A; });
+    const L = laws(Q)['planned-ready'];
+    expect(L.holds).toBe(false);
+    expect(L.says).toMatch(new RegExp(`'shore' \\(level ${L2}\\) is planned on a level the world holds now: drop its built: false to have it made`));
+    expect(readMainQuest(Q, C).acts[1].beats[0].built).toBe(false);
+    expect(laws(QUEST)['planned-ready'].holds).toBe(true);
+  });
+
   it('refuses a malformed quest, teaching; a planned beat may name what the world does not hold yet', () => {
     expect(() => readMainQuest({ acts: [] }, C)).toThrow(/acts is .*at least one act/);
     expect(() => readMainQuest({ ...QUEST, plot: 'x' }, C)).toThrow(/mainQuest\.plot is not a setting/);

@@ -1153,7 +1153,7 @@ describe('step pipeline (controllable-split.plan.md S3) — the registered slot 
     expect(cw.pipelineOrder()).toEqual({
       preSteps: ['match-over-zero', 'ai-toggle', 'seats', 'groups', 'pilot-swap', 'transform', 'carry-snapshot', 'launch-lock', 'lock'],
       entityTimers: ['weapon-and-cooldowns'],
-      bodyOwners: ['dormant', 'reaction', 'clash', 'cine', 'transform', 'drop', 'climb', 'wall', 'swing', 'cast'],
+      bodyOwners: ['dormant', 'reaction', 'transform', 'drop', 'climb', 'wall', 'swing', 'cast'],
       entityAsserts: ['charge-cancel', 'spawn-guard'],
       suppressedTicks: ['boost-recovery', 'drive-stop'],
       entityActions: ['weapon', 'missiles', 'melee', 'tackle', 'form-thrust'],
@@ -2996,17 +2996,13 @@ describe('a clanging blade (rule.clang: a stylish hero whose met blades only rin
     stepWorld(w, { fire: 1, forward: 1 }, 1 / 60, FLAT);
     const a = w.byId.a, b = w.byId.b, sparks0 = (w.clashes || []).length;
     run(w, {}, 12, 1 / 60, FLAT);
-    expect(a.clashT == null).toBe(true);
     expect(b.body.hp).toBeLessThan(500);
     expect((w.clashes || []).length).toBeGreaterThan(sparks0);
     expect(a.swingT).not.toBeNull();
-    // (and without it, the pair lock as before)
-    const v = mkPair(false); run(v, {}, 5, 1 / 60, FLAT); stepWorld(v, { fire: 1, forward: 1 }, 1 / 60, FLAT); run(v, {}, 12, 1 / 60, FLAT);
-    expect(v.byId.a.clashT).not.toBeNull();
   });
 });
 
-describe('clash event (2026-07-28 — mutual melee locks the pair, invincible, then separates)', () => {
+describe('met blades (no lock: two swings that meet trade blows)', () => {
   const FLAT = { ground: () => 0 };
   // two plain platform strikers facing each other — BOTH receive the global input (neither is
   // pilotable), so one fire tick throws BOTH forward thrusts and the blades meet mid-gap.
@@ -3019,7 +3015,7 @@ describe('clash event (2026-07-28 — mutual melee locks the pair, invincible, t
       transform: { pos: [d, 0, 0], heading: Math.PI } },
   ] });
 
-  it('mutual swings CLASH: locked face-to-face at the blade gap, invincible, no damage, big spark record', () => {
+  it('mutual swings land as hits: no lock, no i-frames, damage and a stagger', () => {
     const w = mkPair();
     run(w, {}, 5, 1 / 60, FLAT);
     stepWorld(w, { fire: 1, forward: 1 }, 1 / 60, FLAT);   // ONE tick: both open the forward thrust
@@ -3027,53 +3023,20 @@ describe('clash event (2026-07-28 — mutual melee locks the pair, invincible, t
     expect(a.swingT).not.toBeNull();
     expect(b.swingT).not.toBeNull();
     run(w, {}, 12, 1 / 60, FLAT);                          // into the contact window → the blades meet
-    expect(a.clashT).not.toBeNull();                       // the LOCK
-    expect(b.clashT).not.toBeNull();
-    expect(a.invincible).toBe(true);
-    expect(b.invincible).toBe(true);
-    expect(a.locomotion).toBe('swing_forward');            // both hold the forward-thrust read
-    expect(b.locomotion).toBe('swing_forward');
-    expect(a.body.hp).toBe(500);                           // the exchange trades NO damage
-    expect(b.body.hp).toBe(500);
-    expect(a.staggerT).toBeNull();                         // and arms no reaction
-    // face-to-face at the lock gap ((reach+reach)·0.45 = 10.8), squared up along the pair line
-    const dx = b.transform.pos[0] - a.transform.pos[0];
-    expect(Math.abs(dx)).toBeCloseTo(10.8, 1);
-    expect(Math.cos(a.transform.heading) * Math.sign(dx)).toBeGreaterThan(0.99);
-    expect(Math.cos(b.transform.heading) * Math.sign(dx)).toBeLessThan(-0.99);
-    // the opening burst rode the spark seam with the BIG count
-    expect(w.clashes.some((c) => c.n === 40)).toBe(true);
+    expect('clashT' in a || 'clashT' in b).toBe(false);    // nothing locks the pair
+    expect(b.hits).toBeGreaterThanOrEqual(1);              // a real connect
+    expect(b.body.hp).toBeLessThan(500);
+    expect(b.reactClip).toBe('stagger');
+    expect(w.clashes.some((c) => c.n === 40)).toBe(false); // no blade-lock burst
   });
 
-  it('the lock ENDS: shoved apart, mortal again, and free to move', () => {
-    const w = mkPair();
-    run(w, {}, 5, 1 / 60, FLAT);
-    stepWorld(w, { fire: 1, forward: 1 }, 1 / 60, FLAT);
-    run(w, {}, 12, 1 / 60, FLAT);                          // → locked
-    expect(w.byId.a.clashT).not.toBeNull();
-    run(w, {}, 60, 1 / 60, FLAT);                          // the 0.9s lock runs out
-    const a = w.byId.a, b = w.byId.b;
-    expect(a.clashT).toBeNull();
-    expect(b.clashT).toBeNull();
-    expect(a.invincible).toBe(false);
-    expect(b.invincible).toBe(false);
-    // the shove: each backed off HALF a gap → pair distance ≈ 2× the lock gap
-    const sep = Math.abs(b.transform.pos[0] - a.transform.pos[0]);
-    expect(sep).toBeGreaterThan(10.8 * 1.8);
-    // free to move: forward input drives BOTH again (each along its own facing — apart)
-    const ax0 = a.transform.pos[0];
-    run(w, { forward: 1 }, 30, 1 / 60, FLAT);
-    expect(a.transform.pos[0]).not.toBeCloseTo(ax0, 1);
-  });
-
-  it('no clash against a NON-swinging target — the normal hit lands (damage + stagger)', () => {
+  it('a NON-swinging target takes the normal hit (damage + stagger)', () => {
     const w = mkPair();
     run(w, {}, 5, 1 / 60, FLAT);
     w.byId.b.rule = { type: 'static' };                    // B stands inert — only A swings
     stepWorld(w, { fire: 1, forward: 1 }, 1 / 60, FLAT);
     run(w, {}, 12, 1 / 60, FLAT);
-    expect(w.byId.a.clashT == null).toBe(true);            // no lock…
-    expect(w.byId.b.hits).toBe(1);                         // …a real connect instead
+    expect(w.byId.b.hits).toBe(1);
     expect(w.byId.b.body.hp).toBe(475);
     expect(w.byId.b.reactClip).toBe('stagger');
   });
@@ -3925,7 +3888,7 @@ describe('teams (target:enemy + friendly fire off + team win — arena-menu-refr
   });
 });
 
-describe('tackle-counter cinematic (the shove-down set piece — tackle-cinematic.plan.md)', () => {
+describe('a tackle into a mid-swing foe (no counter: the plain body-check)', () => {
   const FLAT = { ground: () => 0 };
   const mk = () => {
     const w = createWorld({
@@ -3933,7 +3896,7 @@ describe('tackle-counter cinematic (the shove-down set piece — tackle-cinemati
       camera: { rule: 'follow', target: 'me', dist: 6, height: 3, lerp: 8, transform: { pos: [-6, 0, 3] } },
       entities: [
         { id: 'me', pilotable: true, ambient: { type: 'clock' },
-          rule: { type: 'platform', turnMode: 'look', eye: 0, speed: 6, tackle: true, tackleReach: 8, boostMax: 100, counterDamage: 0 },
+          rule: { type: 'platform', turnMode: 'look', eye: 0, speed: 6, tackle: true, tackleReach: 8, boostMax: 100 },
           transform: { pos: [0, 0, 0], heading: 0 },
           body: { type: 'figure-rig', hittable: true, collide: { a: 2, c: 6 }, radius: 1.2, hp: 300, poise: 100, staggerDur: 1, getupDur: 1, toppleDur: 1 } },
         { id: 'foe', ambient: { type: 'clock' }, rule: { type: 'static' },
@@ -3941,53 +3904,22 @@ describe('tackle-counter cinematic (the shove-down set piece — tackle-cinemati
           body: { type: 'figure-rig', hittable: true, collide: { a: 2, c: 6 }, radius: 1.2, hp: 300, poise: 100, staggerDur: 1, getupDur: 1, toppleDur: 1 } },
       ],
     });
-    // put the foe MID-SWING (the counter condition) with a swing too short to reach the pilot
+    // the foe MID-SWING, with a swing too short to reach the pilot
     w.byId.foe.swingT = 0.4;
     w.byId.foe.strikeParams = { reach: 0.1, from: 0, to: 1, cosCone: 0.99, eye: 0 };
     return w;
   };
 
-  it('a player tackle-counter STARTS the cinematic: both invincible, camera swings to the side', () => {
-    const w = mk();
-    stepWorld(w, { tackle: 1 }, 1 / 60, FLAT);            // dash into the mid-swing foe → counter → cinematic
-    expect(w.cinematic).not.toBeNull();
-    expect([w.cinematic.a, w.cinematic.b]).toEqual(['me', 'foe']);
-    expect(w.byId.me.invincible).toBe(true);
-    expect(w.byId.foe.invincible).toBe(true);
-    // the axis is +x, so the side camera swings off in ±y (was behind at y≈0). Ease it in for ~1s.
-    run(w, { forward: 1, turn: 1 }, 60, 1 / 60, FLAT);     // held input mid-cinematic is IGNORED
-    expect(w.cinematic).not.toBeNull();                   // still running
-    expect(w.byId.me.invincible).toBe(true);
-    expect(Math.abs(w.camera.transform.pos[1])).toBeGreaterThan(6);   // framed from the side, not behind
-  });
-
-  it('the cinematic ENDS after ~4.5s: camera + control return to the player', () => {
+  it('staggers and chips the swinger like any body: no topple, no set piece, the tackler mortal again', () => {
     const w = mk();
     stepWorld(w, { tackle: 1 }, 1 / 60, FLAT);
-    expect(w.cinematic).not.toBeNull();
-    run(w, {}, 300, 1 / 60, FLAT);                        // 5s — past the 4.5s cinematic
-    expect(w.cinematic).toBeNull();                       // camera released (eases back to chase)
-    expect(w.byId.me.invincible).toBe(false);
-    // control is back: the pilot moves under input again
-    const p0 = w.byId.me.transform.pos.slice();
-    run(w, { forward: 1 }, 30, 1 / 60, FLAT);
-    expect(w.byId.me.transform.pos[0]).not.toBe(p0[0]);
-  });
-
-  it('a NON-player tackle counter keeps the classic fling (no cinematic)', () => {
-    // no pilot in the counter: an AI-vs-AI style counter never triggers the set piece
-    const w = createWorld({
-      entities: [
-        { id: 'a', rule: { type: 'platform', eye: 0, tackle: true, tackleReach: 8, boostMax: 100 }, transform: { pos: [0, 0, 0], heading: 0 },
-          body: { type: 'figure-rig', hittable: true, collide: { a: 2, c: 6 }, radius: 1.2, hp: 300, poise: 100, staggerDur: 1 } },
-        { id: 'b', rule: { type: 'static' }, transform: { pos: [6, 0, 0], heading: Math.PI },
-          body: { type: 'figure-rig', hittable: true, collide: { a: 2, c: 6 }, radius: 1.2, hp: 300, poise: 100, staggerDur: 1, toppleDur: 1, getupDur: 1 } },
-      ],
-    });
-    w.byId.b.swingT = 0.4; w.byId.b.strikeParams = { reach: 0.1, from: 0, to: 1, cosCone: 0.99, eye: 0 };
-    stepWorld(w, { tackle: 1 }, 1 / 60, FLAT);
-    expect(w.cinematic).toBeNull();                       // no pilot → no cinematic
-    expect(w.byId.b.staggerT).not.toBeNull();             // the classic topple fling still landed
+    const foe = w.byId.foe, me = w.byId.me;
+    expect(me.tackleHitCount).toBe(1);                    // the plain body-check landed
+    expect(foe.reactClip).toBe('stagger');                // staggered, never toppled
+    expect(foe.body.hp).toBe(285);                        // the default tackle chip (15)
+    expect('cinematic' in w).toBe(false);                 // no shove-down set piece
+    expect(me.tackleT).toBeNull();                        // the charge stopped on contact
+    expect(me.invincible).toBe(false);
   });
 });
 
@@ -4119,54 +4051,6 @@ describe('practice mode (match.practice — nothing is destroyed, the bout never
     run(w, { fire: 1 }, 3, 1 / 60, FLAT);
     expect(w.byId.foe.downed).toBe(true);
     expect(w.match.kills.me).toBe(1);
-  });
-});
-
-describe('space clash break (2026-08-04 — cross blades, roll out, reengage; no melee lock-loop)', () => {
-  // two symmetric space melee-seek hunters (target:'all') a blade-length apart: both commit,
-  // swing together, CLASH — the break must arm the give-up (guns for a beat) + the roll-out,
-  // and after the window expires the blade comes back. Before the fix the pair re-clashed
-  // forever ("stuck in melee loop", operator).
-  // NOT pilotable — arena enemy seats are plain rule:'ai' entities; a pilotable flag would park
-  // the non-pilot seat on its (static) ambient and the brain would never run.
-  const seat = (id, x, heading) => ({
-    id,
-    rule: {
-      type: 'ai', space: true, meleeSeek: true, target: 'all',
-      speed: 20, turn: 20, standoff: 40, fireArc: 30, burst: 0, pause: 1,
-      meleeGiveUp: 2, meleeTimeout: 5,
-      loadout: [
-        { name: 'MG', weapon: { fireClass: 'area', auto: true, rof: 30, magazine: 99, coreAngle: 30, assistAngle: 30, range: 120, damage: 1, eye: 0 } },
-        { name: 'SABER', strike: 'melee', strikeDur: 0.5, strikeReach: 8, strikeDamage: 20 },
-      ],
-    },
-    transform: { pos: [x, 0, 0], heading },
-    body: { type: 'figure-rig', hittable: true, radius: 1, hp: 500, poise: 50, staggerDur: 1 },
-  });
-  // a fake hull 5u below the fight: the space roll must NOT glue onto it (the snap guard)
-  const HULL = { ground: () => -5 };
-
-  it('the clash breaks the loop: give-up armed, roll-out fired at ALTITUDE, guns between blades', () => {
-    const w = createWorld({ entities: [seat('a', 0, 0), seat('b', 12, Math.PI)] });
-    const a = w.byId.a, b = w.byId.b;
-    let clashed = false, rolledOut = false, gunsAfterClash = false, bladeAgain = false, giveUpSeen = 0;
-    let zDuringRoll = null;
-    for (let i = 0; i < 60 * 14; i++) {
-      stepWorld(w, {}, 1 / 60, HULL);
-      if (a.clashT != null) clashed = true;
-      if (clashed && a.clashT == null) {
-        giveUpSeen = Math.max(giveUpSeen, a.meleeGiveUpT || 0);
-        if (a.dodgeT != null) { rolledOut = true; zDuringRoll = a.transform.pos[2]; }
-        if ((a.meleeGiveUpT || 0) > 0 && (a.loadoutIdx || 0) === 0) gunsAfterClash = true;
-        if (rolledOut && (a.meleeGiveUpT || 0) <= 0 && (a.loadoutIdx || 0) === 1) { bladeAgain = true; break; }
-      }
-    }
-    expect(clashed).toBe(true);                     // the blades met and locked
-    expect(giveUpSeen).toBeGreaterThan(0);          // the break armed the give-up window (was space-gated off)
-    expect(rolledOut).toBe(true);                   // the committed dash-away fired
-    expect(Math.abs(zDuringRoll)).toBeLessThan(2);  // ...and held its altitude (no hull-snap to z=-5)
-    expect(gunsAfterClash).toBe(true);              // disengaged to the trigger between blade exchanges
-    expect(bladeAgain).toBe(true);                  // and REENGAGED the melee once the window expired
   });
 });
 

@@ -58,7 +58,7 @@ import { POLES, variantsOf } from './feel/cards.js';
 import { feelSuggestion } from './feel/suggest.js';
 import { STEERED } from './cameras.js';
 import { railOfGame } from './game-bodies.js';
-import { HEROBOTS, HEROBOT_IDS } from './herobots.js';
+import { HEROBOTS, HEROBOT_IDS, FULL_POWER } from './herobots.js';
 
 export const PLATFORMER_DIMENSIONS = Object.freeze({
   '2d': Object.freeze({
@@ -191,6 +191,8 @@ export const SIDE_MAP_FOES = Object.freeze({
 export const SIDE_MAP_FIRST_FOES = Object.freeze(['hardhat', 'hardhat', 'hopfrog', 'shellgun', 'ram', 'batwing', 'hardhat', 'ironhorn', 'shellgun', 'batwing', 'bunker', 'prickle']);
 
 /** How each way of playing is said on the co-star's pick. */
+/** How each FULL POWER form is said on the pick: every power the game would hand out, from the start. */
+const FULL_ABOUT = 'Every power from the start: Galaxy Boy in all his Galaxy Gear (the air dash, the Galaxy Shot, Galaxy Crush); Astro Girl in her red galaxy with every Star Saber ability.';
 const COSTAR_ABOUT = Object.freeze({ buster: 'The arm cannon: tap to shoot, hold to charge.', saber: 'The saber: press to cut, again for the string.' });
 
 /** The rail's game in a dimension: the words to write on a gameworld (see the header). */
@@ -206,7 +208,7 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
   // false for none, or a herobot's id; the caller writes the book's `characters.costar` with the co-star it makes)
   const costarId = costar === false ? null : costar ?? (SIDE_MAP_POLES.includes(pole) && (hero ?? 'galaxy-boy') === 'galaxy-boy' ? 'astro-girl' : null);
   if (costarId && !HEROBOTS[costarId]) throw new Error(`platformer: costar is one of ${HEROBOT_IDS.join(', ')}, or false`);
-  const C = costarId ? HEROBOTS[costarId] : null, H = HEROBOTS[hero ?? 'galaxy-boy'];
+  const C = costarId ? HEROBOTS[costarId] : null, heroId = hero ?? 'galaxy-boy', H = HEROBOTS[heroId];
   const level = id ?? D.level, flow = platformerFlow(dimension), front = platformerFront(dimension), sideMap = SIDE_MAP_POLES.includes(pole) && D === PLATFORMER_DIMENSIONS['2d'];
   const words = {
     feel: { pole, takes: true, ...(variant && variant !== variantsOf(pole)[0] ? { variant } : {}) },
@@ -214,12 +216,14 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     mechanics: { lives: 3, coins: true, legend: 'menu' },
     // (the run and gun's first level is a SIDE MAP, side-map/first.js: its zones, climbs and boss's room seen from the
     // side; the mascot platformer's the strip of trails it always was)
-    levels: { [level]: sideMap ? { name: name ?? 'Level 0', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: firstSideMap({ boss: 'bulwark' }), foes: { from: [...SIDE_MAP_FIRST_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
+    levels: { [level]: sideMap ? { name: name ?? 'Demo Level', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: firstSideMap({ boss: 'bulwark' }), foes: { from: [...SIDE_MAP_FIRST_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
     // (a side map's foes: the side scroller's bestiary)
     ...(sideMap ? { foes: structuredClone({ ...SIDE_MAP_FOES }) } : {}),
     // (its SOUND and its MUSIC: the sound sheet solved from what it is, the run and gun's own voices among them, and the
     // cue sheet's score, electronic: a robot side scroller's driving synths; sound-sheet.js, cue-sheet.js)
-    ...(sideMap ? { sound: {}, music: { direction: { style: 'club' } } } : {}),
+    // (its level scored DRIVE, the club's acid techno: a run and gun runs against the clock, never the lo-fi its place
+    // alone would ask for; its fights rave and its boss peak, as the sheet suggests)
+    ...(sideMap ? { sound: {}, music: { direction: { style: 'club' }, cues: { [`level:${level}`]: 'drive' } } } : {}),
     // (made for a screen on its side: a lane is read across its width, a chase camera needs it; game/screen.js)
     screen: 'screen',
     style: { geocube: PLATFORMER_CUBE },
@@ -227,8 +231,13 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     grade: 'vivid',
     ui: { theme: sideMap ? SIDE_MAP_LOOK : PLATFORMER_LOOK },
     front, flow,
-    // (the co-star's pick, asked before each level: who goes, the hero or the co-star; setup.js, the page's `pilot`)
-    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Who goes?', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name }] } }] } } : {}),
+    // (the CHARACTER SELECT: the co-star's pick, asked as a game starts and before each level after: who goes, the hero or
+    // the co-star; setup.js, the page's `pilot`)
+    // (each its picture: the hero left, the co-star right, the runner giving `hero` and `costar` the refs they stand as,
+    // setup.js setupArt); then, where either has a FULL POWER form (herobots.js FULL_POWER), the POWER it goes in: as it
+    // starts, or every power the game would hand out (side-map/level.js stands the form: `<pilot>-full`)
+    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', hint: 'Who goes into the level', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name, art: 'hero' }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name, art: 'costar' }] } },
+      ...(FULL_POWER[heroId] || FULL_POWER[costarId] ? [{ id: 'power', ask: 'Choose your power', hint: 'Regular, or every power from the start', from: { options: [{ id: 'regular', name: 'Regular', about: 'As the hero starts: powers are earned.' }, { id: 'full', name: 'Full Power', about: FULL_ABOUT }] } }] : [])] } } : {}),
   };
   return { dimension, level, words, turn: PLATFORMER_TURN[dimension], says: `${POLES[pole].name} as ${D.after}: ${D.says}${C ? `, ${H.name} and ${C.name} its co-stars` : ''}`,
     ...(C ? { costar: { herobot: costarId, name: C.name, variant: C.variant } } : {}) };

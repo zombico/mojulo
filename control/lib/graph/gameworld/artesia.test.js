@@ -76,7 +76,9 @@ describe('the land of Ceres', () => {
     expect(C.foes['goblin-shield']).toMatchObject({ class: 'guard', attack: 'bash', walk: 'march' });
     expect(C.foes['goblin-shield'].skin.gear.left.item).toBe('shield');
     expect(C.foes['orc-stomper']).toMatchObject({ attack: 'maul', also: 'stomp', walk: 'lumber' });
-    expect([C.foes.grunt.walk, C.foes.elite.walk]).toEqual(['skitter', 'march']);
+    // (the elite a lurker, which lies in wait and walks no way of its own: an opportunist's mind is cast against a hero that
+    // plays strings since no mind charges a raw swing)
+    expect([C.foes.grunt.walk, C.foes.elite.class, C.foes.elite.walk]).toEqual(['skitter', 'lurker', undefined]);
     // (each region meets its own kinds: the roster's count runs on from map to map)
     const met = (id) => new Set((P.world.levels[id]?.glyphs?.sketch?.scenario?.beats ?? []).flatMap((b) => Object.keys(b?.foes ?? {})));
     const [a, b] = [met(REGIONS[0].id), met(REGIONS[1].id)];

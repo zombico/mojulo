@@ -820,6 +820,8 @@ export function buildRulesPlatform(E) {
         const u = dashU(e), k = u < DASH_RISE ? u / DASH_RISE : u < DASH_EASE ? 1 : 1 - (u - DASH_EASE) / (1 - DASH_EASE);
         e.locomotion = 'jump_fwd'; e.gaitPhase = K.fwd[0] * (0.5 + 0.45 * k); e.moving = true;
       }
+      // (a card with a WALL SLIDE of its own, `takes.wall`: that clip held at its middle while the body clings)
+      if (K.wall && e.cling && !e.grounded) { e.locomotion = 'wall'; e.gaitPhase = 0.5; e.moving = true; }
       // (a card with a FLINCH of its own, `takes.hurt`: that clip over the flinch by its share, over anything else)
       if (K.hurt && e.flinchT > 0 && r.flinch > 0) { e.locomotion = 'hurt'; e.gaitPhase = 1 - e.flinchT / r.flinch; e.moving = true; }
     }
