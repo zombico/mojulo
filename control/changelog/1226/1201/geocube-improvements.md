@@ -235,3 +235,22 @@
   edge: the banks no longer run across a crossing. A junction's fillets are banked on their land side, so its corners
   are banked round, and a cul-de-sac is banked round its end.
 
+**A hero mound: one mountain painted at mid distance.**
+
+- A trail's `mound` (`true`, or `{ shape?, side?, distance?, height?, width? }`; `matte-paint/hero-mound.js`) stands one
+  designed mountain ahead of the walk, its landmark. It is an arc of cards round the play, `distance` metres past the
+  land's far edge (10 unless said), its foot sunk under the near land.
+- It is a sixth-gen matte painting, painted in code to a PNG its key alone describes, so it is byte-identical on any
+  machine and follows the world it stands in.
+  - Its skyline is cragged.
+  - A dome gives it a lit half and a shaded half.
+  - A **peak** is faceted, the world's own low-poly: ridges radiating down from its summit, each facet lit or shaded
+    whole, in its own tone.
+  - A **mesa** stands on ribbed walls over a talus apron.
+  - Rock is painted on its heights and its steeps, grass below, from the world's ramps; it is lit by the world's sun as
+    it falls on each column; it is hazed toward the far ramp, more at its foot.
+- The page multiplies it by white, so it is lit as the land is, and the cube's air lies over it as over the land.
+- Absent, nothing is drawn: the word is opt-in.
+- A painted far *range* (every far ridge as a strip) was tried and is not kept. At 120 to 260 m the cube's air takes
+  its relief, and on a page without that air the flat stepped ridges read better.
+
