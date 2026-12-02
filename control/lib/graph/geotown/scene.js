@@ -69,6 +69,7 @@ import { cubeLight } from '../era/cube-light.js';
 import { makeSunShadow } from '../era/sun.js';
 import { readHour } from '../era/geocube-hours.js';
 import { unlift } from '../matte-paint/detail.js';
+import { assembleMachiScene } from './machi/scene.js';
 
 export const GEOTOWN_KEYS = Object.freeze(['kind', 'cube', 'show', 'title', 'seed', 'hour', 'clouds', 'style', 'geotown', 'walk', 'shadows', 'occlusion', 'light', 'air', 'sea', 'cone', 'crowns']);
 // the faces a geotown draws at most (its trees are repeats, budgeted apart): a law, advice. The town to scale's is one
@@ -245,6 +246,8 @@ const lineOf = (d, B, side) => (side === 'w' ? { id: `ns-${B.i}`, S: d.sections.
 export function assembleGeotownScene(m, ctx = {}) {
   for (const k of Object.keys(m)) if (!GEOTOWN_KEYS.includes(k)) no(`'${k}' is not a setting of the geocube kind's geotown (cube, seed, hour, clouds, style, geotown, air, cone, crowns)`);
   if (m.seed !== undefined && !Number.isInteger(m.seed)) no('seed is an integer');
+  // (a town laid from its own principles, `plan`: the machi, machi/scene.js; absent, the geotown as it was)
+  if (m.geotown?.plan !== undefined) return assembleMachiScene(m, ctx);
   // (`crowns`: how the form render reads its broadleaves, form/flora-read.js readCrowns; a realistic crown flock unless it
   // says not. Its trees stand where they were planted, `apart: false`, each held to its room by its own crown)
   const CR = m.crowns !== undefined ? readCrowns(m.crowns) : null;

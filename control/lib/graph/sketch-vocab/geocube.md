@@ -249,7 +249,15 @@ A cube that names no domains offers one per terrain and one per interior.
   axis, climbing at its grade toward its north or east end on its profile, the land under it lifted with it and eased
   out at its neighbours, its cross streets said where too steep to walk); its `grade` law reads every street by its rank
   (a local street the pattern's `grade`, a main or a major street its gentler `grades`); `style` over the pattern's
-  houses'. The answer's `geotown` carries the ledger (every surface's square metres, the buildings' by use), the
+  houses'. `plan: 'machi'` lays the town from its own principles in place of the block patterns' (geotown/machi/: no
+  front yard, no back yard, no lawn): `geotown: { plan: 'machi', block?: 'shukuba', region?: 'japan', length? (60 to 480
+  m, 160), hills?, roji?, shrine?, wires?, margin? }`, a post town strung along one shared lane (no kerb, no walk, a stone
+  gutter each edge): townhouses (machiya) built to it both sides on deep narrow lots, each its pocket court, back wing,
+  garden and storehouse behind it under a pent roof and grey tile, lattice fronts, a shop's noren; a free-standing house
+  at each end, its garden to its south, its kei car inside its block wall's gate; narrow lanes (`roji`) back to the
+  terraced paddies; a shrine (`shrine`) closing the street, its torii, approach, lanterns, hall and grove; concrete
+  poles and their wires (`wires: false` hides them); its laws its principles' (`open-within`, `sun-side`,
+  `lane-shared`, `no-lawn`, `built-up`, `field-edge`, `sacred-in-reach`). The answer's `geotown` carries the ledger (every surface's square metres, the buildings' by use), the
   segments, the ports and the laws;
   `show: 'geocity'` a METRO on the cube's own land, its major streets first (geocity/): a spine through its core's
   seat and arterials stepped out from it, tight at the core and looser outward, carving its neighbourhoods; each in a
