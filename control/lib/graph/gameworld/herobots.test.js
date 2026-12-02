@@ -3,7 +3,7 @@
 // Zero Boy none but a saber in his right hand and a ponytail out of his helm, in his own colours; the same hero, the same
 // spec.
 import { describe, it, expect } from 'vitest';
-import { HEROBOTS, herobotSpec } from './herobots.js';
+import { HEROBOTS, herobotSpec, herobotGalaxy, FULL_POWER, GALAXY_TINTS, GALAXY_GEAR, GALAXY_CREST, GALAXY_SUIT } from './herobots.js';
 import { ANIME_STYLES } from '../polygonizer/anime-styles.js';
 import { heroRecord } from '@/lib/mcp/tools/layered.js';
 
@@ -59,5 +59,62 @@ describe('the herobots', () => {
     // (the rims lighter than the suit, the suit lighter than the armour: three tones, light at the edges)
     const lum = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 0.2126 + ((n >> 8) & 255) * 0.7152 + (n & 255) * 0.0722) / 255; };
     for (const k of Object.keys(HEROBOTS)) { const P = HEROBOTS[k].palette; expect(lum(P.Cuff)).toBeGreaterThan(lum(P.Top)); expect(lum(P.Top)).toBeGreaterThan(lum(P.Armor)); }
+  });
+});
+
+describe('Galaxy Gear on a herobot', () => {
+  it('worn, its pieces named in the suit and the Galaxy colour in the palette; not worn, neither', () => {
+    const plain = herobotSpec('galaxy-boy'), worn = herobotSpec('galaxy-boy', { gear: ['boots'] });
+    expect(plain.palette.Galaxy).toBeUndefined();
+    expect(plain.adorn.language.gear).toBeUndefined();
+    expect(worn.adorn.language.gear).toEqual(['boots']);
+    expect(worn.palette.Galaxy).toMatch(/^#/);
+    expect({ ...worn, palette: plain.palette, adorn: { ...worn.adorn, language: plain.adorn.language } }).toEqual(plain);
+  });
+});
+
+describe('the head\'s Galaxy Gear', () => {
+  const helm = (spec) => spec.adorn.with[0];
+  it('worn, the helm in the Galaxy group under its crest, its window\'s rims, V and gem as they were; not worn, as it was', () => {
+    const plain = herobotSpec('galaxy-boy'), worn = herobotSpec('galaxy-boy', { gear: ['head'] }), H0 = helm(plain), H1 = helm(worn);
+    expect(H0.signature.crest).toBeUndefined();
+    expect(H1.signature.crest).toEqual(GALAXY_CREST);
+    expect(H1.group).toBe('Galaxy'); expect(H1.signature.group).toBe('Galaxy'); expect(H1.signature.ears.group).toBe('Galaxy');
+    expect(H1.signature.window).toEqual(H0.signature.window);
+    expect(H1.signature.gem.group).toBe(H0.signature.gem.group);
+    // (the head is the helm's, not the suit's: the suit wears no gear for it)
+    expect(worn.adorn.language.gear).toBeUndefined();
+    expect(worn.palette.Galaxy).toMatch(/^#/);
+  });
+  it('the gear is a list of its parts; any other word is refused', () => {
+    expect(GALAXY_GEAR).toEqual(['boots', 'buster', 'chest', 'head']);
+    expect(() => herobotSpec('galaxy-boy', { gear: ['cape'] })).toThrow(/gear/);
+  });
+});
+
+describe('Galaxy Boy in full gear', () => {
+  it('all four parts worn, his suit in the gear\'s plum violet, his gem his own; a part short, his green', () => {
+    const full = herobotSpec('galaxy-boy', { gear: [...GALAXY_GEAR] }), most = herobotSpec('galaxy-boy', { gear: GALAXY_GEAR.slice(0, 3) });
+    expect(full.palette).toMatchObject(GALAXY_SUIT);
+    expect(full.palette.Gem).toBe(HEROBOTS['galaxy-boy'].palette.Gem);
+    expect(most.palette.Armor).toBe(HEROBOTS['galaxy-boy'].palette.Armor);
+    expect(most.palette.Top).toBe(HEROBOTS['galaxy-boy'].palette.Top);
+  });
+});
+
+describe('full power', () => {
+  it('Astro Girl full: her gear whole, stockings rose, her galaxy red; the plain hero untouched, and no full form refused', () => {
+    const plain = herobotSpec('astro-girl'), full = herobotSpec('astro-girl', { full: true });
+    expect(full.adorn.language.gear).toEqual(FULL_POWER['astro-girl'].gear.filter((g) => g !== 'head'));   // (the head's is the helm's)
+    expect(full.adorn.with[0].group).toBe('Galaxy');
+    expect(full.palette.Bottom).toBe(FULL_POWER['astro-girl'].palette.Bottom);
+    expect(plain.palette.Bottom).not.toBe(full.palette.Bottom);
+    const T = herobotGalaxy('astro-girl', { full: true });
+    expect(T).toBe(GALAXY_TINTS.rose);
+    expect(T.nebula[0]).toBeGreaterThan(T.nebula[2]);   // (red over blue: the red galaxy)
+    expect(herobotGalaxy('astro-girl')).toBeNull();
+    expect(herobotGalaxy('galaxy-boy', { full: true })).toBeNull();   // (his is the page's own night)
+    const other = Object.keys(HEROBOTS).find((k) => !FULL_POWER[k]);
+    if (other) expect(() => herobotSpec(other, { full: true })).toThrow(/full power/);
   });
 });

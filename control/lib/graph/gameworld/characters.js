@@ -52,6 +52,7 @@
  * Pure. `readCharacters` reads the shape alone (the world reader calls it, so it never reads the world back);
  * `resolveDirection(G)` hands the world's direction down onto a read world.
  */
+import { readHeroWardrobe } from './hero-wardrobe.js';
 import { readActorDials } from '../playscape/ui/scene-script.js';
 import { kitCard, languageCard, hasKitCard, hasLanguageCard } from './style-guide.js';
 import { poleOf } from '../era/style/pole.js';
@@ -112,7 +113,7 @@ const NOT_LOOKS = Object.freeze({
  * the systems numbered from the actions (mechanics.js): their stats and their HUD.
  * They share the world's `review` field with the world's own parts. */
 export const CHARACTER_PART_IDS = Object.freeze(['characters:direction', ...Object.keys(LOOKS_ELEMENTS).map((k) => `hero:${k}`), 'hero:base', 'hero:motion', 'hero:actions', 'hero:adornment', 'equipment', 'mechanics:stats', 'mechanics:hud']);
-const HERO_KEYS = ['ref', 'name', 'called', 'looks', 'motion', 'actions', 'adornment', 'actor'];
+const HERO_KEYS = ['ref', 'name', 'called', 'looks', 'motion', 'actions', 'adornment', 'actor', 'wardrobe'];
 const KEYS = ['direction', 'hero', 'costar', 'cast', 'casting', 'folk'];
 // the CO-STAR's page: a second hero the player may play in the hero's place (a run and gun's pair)
 const COSTAR_KEYS = ['ref', 'name', 'variant'];
@@ -316,6 +317,8 @@ export function readCharacters(C) {
     if (C.hero.actions !== undefined) out.hero.actions = readActions(C.hero.actions);
     if (C.hero.adornment !== undefined) out.hero.adornment = readAdornment(C.hero.adornment);
     if (C.hero.actor !== undefined) out.hero.actor = actorOf(C.hero.actor, 'hero.actor');
+    // (the outfits the player may dress the hero in, cosmetic: hero-wardrobe.js)
+    if (C.hero.wardrobe !== undefined) out.hero.wardrobe = readHeroWardrobe(C.hero.wardrobe, (m) => err(`hero.${m}`));
   }
   // THE CO-STAR (a run and gun's pair): a second hero made on its own and adopted (`ref`), its `name` the screens say, the
   // feel's `variant` it plays (feel/cards.js: how it plays, a saber in place of the buster); a level laid with it stands

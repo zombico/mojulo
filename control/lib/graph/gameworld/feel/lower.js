@@ -124,7 +124,7 @@ export function steppedSpeed(h, g, dt = 1 / FPS) {
  */
 export const TAKES = Object.freeze({ jump_up: 'jump', jump_fwd: 'jumpForward', jump_air: 'doubleJump' });
 /** A card's own takes (its `jumps`: { <state>: <hero-jump.js word> }, a run-and-gun hero's poised jump; `dash` its
- * dash's clip, played over the burst) over TAKES. */
+ * dash's clip, played over the burst; `wall` its wall slide's, held while the body clings) over TAKES. */
 export const takesOfCard = (C) => ({ ...TAKES, ...(C && C.jumps && typeof C.jumps === 'object' ? C.jumps : {}) });
 
 /** The run button's build (`rule.sprint`): a held run gets to the card's sprint over a second of running, as a mascot
@@ -133,10 +133,10 @@ export const SPRINT = Object.freeze({ build: 1, fall: 0.5 });
 
 /** The platform rule's `takes`: each take's flight as shares of its clip, and the landing's seconds (the card's). */
 function takesOf(J, look, T = TAKES) {
-  const S = Object.fromEntries(Object.entries(T).filter(([state]) => state !== 'dash' && state !== 'hurt').map(([state, clip]) => [state, jumpShares(clip)]));
+  const S = Object.fromEntries(Object.entries(T).filter(([state]) => state !== 'dash' && state !== 'hurt' && state !== 'wall').map(([state, clip]) => [state, jumpShares(clip)]));
   const squash = look?.squash > 0 ? r4(look.squash) : 0;
   // (a card's own dash, `jumps.dash`: a move on the floor the runtime plays over the dash's burst, rules-platform.js)
-  return { up: [S.jump_up.off, S.jump_up.on], fwd: [S.jump_fwd.off, S.jump_fwd.on], air: [S.jump_air.kick, S.jump_air.on], land: r4(Math.max(1, J.land ?? 0) / FPS), ...(squash ? { squash } : {}), ...(T.dash ? { dash: true } : {}), ...(T.hurt ? { hurt: true } : {}) };
+  return { up: [S.jump_up.off, S.jump_up.on], fwd: [S.jump_fwd.off, S.jump_fwd.on], air: [S.jump_air.kick, S.jump_air.on], land: r4(Math.max(1, J.land ?? 0) / FPS), ...(squash ? { squash } : {}), ...(T.dash ? { dash: true } : {}), ...(T.hurt ? { hurt: true } : {}), ...(T.wall ? { wall: true } : {}) };
 }
 
 /** A card → the platform rule's fields, and what is carried, partly carried and not carried. `takes`: the hero's own

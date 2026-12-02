@@ -87,7 +87,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
+const GARMENT_FIELDS = ['hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -132,6 +132,7 @@ export function validateGarments(G) {
     if (P.torn !== undefined && !(P.fit === 'cape' && P.torn && Number.isFinite(P.torn.depth) && P.torn.depth > 0 && Number.isInteger(P.torn.count) && P.torn.count >= 2 && P.torn.count <= 12)) errs.push(`${at}.torn: { depth, count } (a cape's hem torn into count tongues, its gaps torn up by depth metres: a cape's alone)`);
         if (P.hang !== undefined && !(P.fit === 'cape' && P.hang === 'hips')) errs.push(`${at}.hang: 'hips' (a cape whose cloth below the waist the pelvis carries, never the legs, so a stride goes on inside it)`);
         if (P.arms !== undefined && !(P.fit === 'cape' && P.arms === false)) errs.push(`${at}.arms: false (a cape that hangs from the trunk alone, never carried by an arm)`);
+    if (P.hangFrom !== undefined && !((P.fit === 'skirt' || P.fit === 'panel') && P.hangFrom === 'body')) errs.push(`${at}.hangFrom: 'body' (a skirt's or a panel's: it hangs from the body and the legs' garments, a tail above lifting it over its own heights only; outfit laws 4)`);
     if (P.waistEase !== undefined && !((P.fit === 'skirt' || P.fit === 'panel') && Number.isFinite(P.waistEase) && P.waistEase >= 0)) errs.push(`${at}.waistEase: the ease at the waist's ring (m, ≥ 0), growing to \`ease\` by the hips (a skirt's or a panel's)`);
     if (P.drape !== undefined && !(Number.isFinite(P.drape) && P.drape >= 0)) errs.push(`${at}.drape: how far the cloth may fall in per metre it falls below what holds it out (≥ 0; 0 falls straight)`);
     if (P.toe !== undefined && !(Number.isFinite(P.toe) && P.toe > 0)) errs.push(`${at}.toe: the toe box's height as a share of the foot's (> 0)`);
@@ -1045,6 +1046,8 @@ function heightAt(parts, A) {
  * everything there (the body parts, the garments already worn on them) in twenty directions about the waist's centre,
  * made symmetric; below the hips' widest ring it never narrows (cloth falls, it does not tuck between the legs) and
  * widens by `flare` per metre it falls. With it, how a point on it skins (`blendAt`). */
+/** how fast cloth draped over a tail's hem falls back in to the body under it (m in per m down: 45°; outfit laws 4) */
+const TAIL_FALL = 1;
 function legHull(parts, names, P, worn) {
   const n = SLOT_FAMILIES.ring20.length, flare = Array.isArray(P.flare) ? P.flare[1] : (P.flare ?? 0);
   const zw = heightAt(parts, P.from), zh = heightAt(parts, P.to);
@@ -1055,12 +1058,36 @@ function legHull(parts, names, P, worn) {
   const N = 12, dirs = Array.from({ length: n }, (_, k) => [Math.sin(2 * Math.PI * k / n), Math.cos(2 * Math.PI * k / n)]);
   const zs = Array.from({ length: N }, (_, i) => zw + (zh - zw) * i / (N - 1)), slab = Math.abs(zh - zw) / (N - 1) * 0.75;
   let prev = null;
-  const R = zs.map((z) => { const q = pts.filter((p) => Math.abs(p[2] - z) <= slab);
+  const ringsOf = (P2) => { let last = null; return zs.map((z) => { const q = P2.filter((p) => Math.abs(p[2] - z) <= slab);
+    const r = q.length ? dirs.map(([dx, dy]) => Math.max(0.01, ...q.map((p) => p[0] * dx + (p[1] - cy) * dy))) : last; last = r;
+    return r && r.map((x, k) => Math.max(x, r[(n - k) % n])); }); };
+  let R = zs.map((z) => { const q = pts.filter((p) => Math.abs(p[2] - z) <= slab);
     const r = q.length ? dirs.map(([dx, dy]) => Math.max(0.01, ...q.map((p) => p[0] * dx + (p[1] - cy) * dy))) : prev; prev = r;
     return r.map((x, k) => Math.max(x, r[(n - k) % n])); });
   // the hips' widest ring; below it the cloth only falls and flares
-  let hip = 0; R.forEach((r, i) => { if (r.reduce((a, b) => a + b, 0) > R[hip].reduce((a, b) => a + b, 0)) hip = i; });
-  for (let i = hip + 1; i < N; i++) R[i] = R[i].map((x, k) => Math.max(x, R[i - 1][k] + flare * Math.abs(zs[i] - zs[i - 1])));
+  let hip = 0;
+  if (P.hangFrom === 'body') {
+    // (outfit laws 4: cloth hung from the waist hangs from the BODY. A tail it lies over (a piece worn above that ends
+    // before the legs part: a vest's, a waistcoat's, a top worn out) lifts it over the tail's own heights, never holds it
+    // out below: the hips' widest ring is the body's and the legs' garments', and under a tail's hem the cloth falls back
+    // in to them at TAIL_FALL (m in per m down), as cloth draped over a hem does. Before laws 4 a tail's flared hem was
+    // the widest ring, and an apron or a coat's skirt over a vest stood off the legs as a board)
+    const zCrotch = parts.pelvis ? Math.min(...parts.pelvis.stations.flatMap((st) => Object.values(st.points)).map((p) => p[2])) : zw - 0.12;
+    const own = (nm) => [...parts[nm].stations.flatMap((st) => Object.values(st.points)), parts[nm].caps.back, parts[nm].caps.tip];
+    const tail = (nm) => nm.includes('_') && Math.min(...own(nm).map((p) => p[2])) > zCrotch;
+    const core = ringsOf(beneath.filter((nm) => !tail(nm)).flatMap(own)), tails = ringsOf(beneath.filter(tail).flatMap(own));
+    const C = core.map((r, i) => r ?? R[i]);
+    C.forEach((r, i) => { if (r.reduce((a, b) => a + b, 0) > C[hip].reduce((a, b) => a + b, 0)) hip = i; });
+    for (let i = hip + 1; i < N; i++) C[i] = C[i].map((x, k) => Math.max(x, C[i - 1][k] + flare * Math.abs(zs[i] - zs[i - 1])));
+    // (a tail's ring stands where it has points; under its last, the fall back in)
+    const at = zs.map((z) => beneath.filter(tail).some((nm) => own(nm).some((p) => Math.abs(p[2] - z) <= slab)));
+    let lastT = -1;
+    R = C.map((r, i) => { if (at[i]) lastT = i;
+      return r.map((x, k) => Math.max(x, at[i] && tails[i] ? tails[i][k] : lastT >= 0 && tails[lastT] ? tails[lastT][k] - TAIL_FALL * Math.abs(zs[i] - zs[lastT]) : 0)); });
+  } else {
+    R.forEach((r, i) => { if (r.reduce((a, b) => a + b, 0) > R[hip].reduce((a, b) => a + b, 0)) hip = i; });
+    for (let i = hip + 1; i < N; i++) R[i] = R[i].map((x, k) => Math.max(x, R[i - 1][k] + flare * Math.abs(zs[i] - zs[i - 1])));
+  }
   // the crotch: where the legs part (the lowest point of the pelvis, else the thighs' tops)
   const zc = parts.pelvis ? Math.min(...parts.pelvis.stations.flatMap((st) => Object.values(st.points)).map((p) => p[2])) : zw - 0.12;
   const pelvisBone = parts.pelvis?.bind?.bone ?? 'pelvis', legBone = (sd) => parts[`thigh${sd}`]?.bind?.bone ?? `thigh${sd}`;

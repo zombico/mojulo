@@ -21,7 +21,9 @@ import { readStructure } from '@/lib/graph/structure/read';
 import { resolveArt } from '../../graph/era/art-direction.js';
 import { resolveCompose } from '../../graph/era/compose.js';
 import { resolveProps } from '../../graph/era/compose-lay.js';
-import { resolvePlayUi } from '../../graph/playscape/ui/direction.js';
+import { resolvePlayUi, playErrors } from '../../graph/playscape/ui/direction.js';
+import { asksLevel, levelErrors } from '../../graph/structure/level.js';
+import { anchorErrors, anchorsSaid } from '../../graph/structure/anchors.js';
 import { bindSceneVoices } from '../../graph/face-acting/recordings.js';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
@@ -451,6 +453,15 @@ function gameworldManifest(manifest) {
   return out;
 }
 
+// a play block, a building's level and the anchors its cues name, checked where they are written (playscape/ui/direction.js
+// playErrors, structure/level.js levelErrors, structure/anchors.js anchorErrors): refused at the write in their readers' words, never first at the read or at export
+function writeErrors(m) {
+  const play = playErrors(m), named = !play.length && m && m.play && typeof m.play === 'object' && !Array.isArray(m.play);
+  // (one structure read for both: the level's goal, and the anchors a play block's cues name)
+  const read = asksLevel(m) || named ? buildingRead(m) : null;
+  return [...play, ...(asksLevel(m) ? levelErrors(m, read) : []), ...(named ? anchorErrors(m, read) : [])];
+}
+
 export function mintSketch({ title, manifest: given, ref, folderRef, bucket } = {}) {
   validateSketchIdentity({ title, ref, folderRef, bucket });
   // a tour's narration (exhibit/narration.js): each WAV's path saved as a recording before any gate reads the recipe
@@ -566,6 +577,7 @@ export function mintSketch({ title, manifest: given, ref, folderRef, bucket } = 
   if (ok && finalized?.kind === 'store') errors.push(...validateStoreManifest(finalized));
   // a house's framing, drainage, roof covering and furnishing likewise (the render falls back on a bad name silently)
   if (ok) errors.push(...validateHouseConstruction(finalized));
+  if (ok) errors.push(...writeErrors(finalized));
   if (!ok || errors.length) {
     // Error-as-drawer (pointer discipline): a bare validator string leaves the
     // agent guessing which drawer resolves it — name the read explicitly.
@@ -602,6 +614,8 @@ function persistSketch({ title, manifest: given, ref, folderRef, bucket }) {
     // a room (one space) or a house, said in every reply; a house says what it lacks to be a home; a store, restaurant
     // or mall says its occupancy and its program's grade
     ...buildingSays(read),
+    // a building that is a level or plays: the rooms, doorways and pieces its cues may name (structure/anchors.js)
+    ...(() => { const a = anchorsSaid(manifest, read); return a ? { anchors: a } : {}; })(),
     ...programSays(sketch.manifest),
     // a historic scene's field guide: what the solver chose, the record behind it, the `form` knob for each
     ...(sketch.manifest?.kind === 'historic' ? { guideUrl: `/api/sketches/${encodeURIComponent(sketch.ref)}/bible` } : {}),
@@ -843,6 +857,10 @@ async function prepareWorldRecipe({ manifest, ref, title, existingSketch, patch,
   // any world's `entities` are controllable bodies: a type the page does not draw is refused, as compose_world refuses it
   const bodyErrors = bodyTypeErrors(manifest.entities);
   if (bodyErrors.length) throw new Error(`Invalid world manifest (kind '${manifest.kind}'): ${bodyErrors.join('; ')}`);
+  // its play block in its reader's words, before the resolve below meets it deep in the build (its level the resolve lowers)
+  const playErrs = playErrors(manifest);
+  if (!playErrs.length && manifest.play && typeof manifest.play === 'object' && !Array.isArray(manifest.play)) playErrs.push(...anchorErrors(manifest, buildingRead(manifest)));
+  if (playErrs.length) throw new Error(`Invalid world manifest (kind '${manifest.kind}'): ${playErrs.join('; ')}`);
   try {
     await resolveWorldScene({ ref, title: title ?? existingSketch?.title ?? 'world', manifest });
   } catch (err) {
@@ -1255,7 +1273,7 @@ export async function updateSketchHandler(input) {
     // becomes a house is stamped as a new one)
     if (finalized?.kind === 'floorplan') finalized = houseGate(finalized, existingSketch?.manifest?.kind === 'floorplan' ? existingSketch.manifest : null);
     const { ok, errors } = validateSketchManifest(finalized);
-    if (ok) errors.push(...validateHouseConstruction(finalized));   // as at mint
+    if (ok) errors.push(...validateHouseConstruction(finalized), ...writeErrors(finalized));   // as at mint
     if (!ok || errors.length) {
       // Error-as-drawer (pointer discipline): same as the mint path.
       throw new Error(
@@ -1301,6 +1319,8 @@ export async function updateSketchHandler(input) {
     ref: updated.ref,
     url: `/sketches/${encodeURIComponent(updated.ref)}`,
     ...buildingSays(read),
+    // a building that is a level or plays: the rooms, doorways and pieces its cues may name (structure/anchors.js)
+    ...(() => { const a = anchorsSaid(nextManifest, read); return a ? { anchors: a } : {}; })(),
     ...programSays(updated.manifest),
     ...(design ? { design } : {}),
     ...(next ? { next } : {}),

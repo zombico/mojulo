@@ -7,6 +7,7 @@ import {
   RAILS, RAIL_IDS, SIZES, SIZE_IDS, NOT_YET, GENERIC_GOALS, SEEN_WORDS,
   railOf, railOfPole, railOfGenre, railsOfGoal, seenOf, railWords, railLacks, railShape, OWN, sizeCall,
   railShapes, railSheet, nearestRails, notYetFor, laidGenre, TUNINGS, readRail, railReport, railMoves, variantOf,
+  doorsFor, DOORS,
 } from './rails.js';
 import { POLES } from './feel/cards.js';
 import { GENRES, genreCube } from './intent.js';
@@ -271,8 +272,20 @@ describe('the two depths: the shape, then the sheet', () => {
     for (const v of Object.values(NOT_YET)) expect(v.words.length).toBeGreaterThan(0);
   });
 
+  it('a game made at a door of its own (a walk through a place) is said by its words, beside the rails', () => {
+    const walk = 'a quiet walking game in my late grandmother\'s apartment where using an object opens a memory';
+    const [D] = doorsFor(walk);
+    expect(D).toMatchObject({ id: 'walk-a-place', door: DOORS['walk-a-place'].door });
+    expect(D.door).toMatch(/^mint_building with level/);
+    expect(D.cards).toContain('building-level');
+    expect(nearestRails(walk)).toEqual([]);   // no rail's words: the door is the way
+    expect(doorsFor('nothing a door says zzz')).toEqual([]);
+    for (const d of Object.values(DOORS)) expect(d.words.length).toBeGreaterThan(0);
+  });
+
   it('is served as two cards by id: the shape, and a rail\'s sheet', () => {
     const all = railCardById('gameworld-rails');
+    expect(all.body).toMatch(/NOT ON A RAIL[^\n]*\n {2}walk-a-place: a walk through a place/);
     for (const id of [RAIL_IDS[0], RAIL_IDS[RAIL_IDS.length - 1]]) expect(all.body).toContain(RAILS[id].name);
     expect(all.body).toMatch(/TEMPLATE/);
     if (Object.keys(NOT_YET).length) expect(all.body).toContain(Object.values(NOT_YET)[0].name);
@@ -297,6 +310,8 @@ describe('the pitch: a gameworld\'s rail', () => {
     expect(() => readRail({ from: id, size: 'huge' })).toThrow(/size is the size called/);
     expect(() => readRail({ from: id, departs: { story: 'x' } })).toThrow(/is not a tuning/);
     expect(() => readRail({ from: id, departs: { [tuning]: '' } })).toThrow(/is a line/);
+    // a list where the tunings are keyed (the slip seen most): said, with the shape it takes
+    expect(() => readRail({ from: id, departs: ['islands joined by ferries'] })).toThrow(/a line each, keyed by tuning \(not a list\): departs: \{ level: '<how their game leaves it>' \}/);
     expect(() => readRail({ from: id, name: 'x' })).toThrow(/name is not part of a pitch/);
     expect(() => readRail('x')).toThrow(/is \{ from/);
   });
@@ -389,6 +404,19 @@ describe('the producer leads: one question a turn, before the goalposts', () => 
     // (the words of a type that joined a rail point at the rail: a co-op kitchen at the Work Sim)
     expect(producerSteps({ intake: 'none', brief: 'a co-op kitchen game' }).find((s) => s.step === 'rail').nearest.map((r) => r.id)).toContain('work-sim');
     expect(producerSteps({ intake: 'none' }).find((s) => s.step === 'rail').nearest).toBeUndefined();
+  });
+
+  it('when no rail fits and a door does, the rail step says to go by the door, not the nearest rail', () => {
+    const R = producerSteps({ intake: 'none', brief: 'a walking game through her old house, where things bring back memories' }).find((s) => s.step === 'rail');
+    expect(R.nearest).toBeUndefined();
+    expect(R.doors[0].id).toBe('walk-a-place');
+    expect(R.move).toMatch(/^no rail fits its words; a walk through a place is made at a door of its own, not on a rail: mint_building/);
+    expect(R.card).toBe('house-concept');
+    // a rail's words and a door's: the rails lead, the door said beside them
+    const w = railWords(id)[0], B = producerSteps({ intake: 'none', brief: `a ${w} game in a house` }).find((s) => s.step === 'rail');
+    expect(B.nearest.map((r) => r.id)).toContain(id);
+    expect(B.doors[0].id).toBe('walk-a-place');
+    expect(B.move).toMatch(/^place it on a rail/);
   });
 
   it('the start readout leads with them and says the one question this turn asks', () => {

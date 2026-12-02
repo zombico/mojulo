@@ -6,7 +6,8 @@
       "subtitle": "Konfigurasikan kunci penyedia LLM yang dapat dipanggil mojulo dan bahasa antarmuka ini.",
       "tabs": {
         "llm": "Kunci LLM",
-        "language": "Pengaturan Bahasa"
+        "language": "Pengaturan Bahasa",
+        "credits": "Kredit"
       },
       "form": {
         "addKey": "Tambahkan kunci",
@@ -44,6 +45,18 @@
         "title": "Pengaturan Bahasa",
         "description": "Pilih bahasa yang digunakan di antarmuka control plane.",
         "label": "Bahasa antarmuka"
+      },
+      "credits": {
+        "title": "Kredit",
+        "description": "Bagaimana kamu dikreditkan di game yang kamu buat. Setiap game baru menyimpannya di resepnya sendiri, jadi kreditnya tetap sama di mesin mana pun.",
+        "by": "Dikreditkan sebagai",
+        "byHint": "Nama, alias, atau tag. Game kamu menampilkan \"A game by\" dengan nama ini.",
+        "agent": "Label agen (opsional)",
+        "agentHint": "Ditampilkan di samping mojulo studio, misalnya \"with Claude\". Jika kosong, hanya studio.",
+        "save": "Simpan",
+        "saving": "Menyimpan…",
+        "saved": "Tersimpan",
+        "saveError": "Penyimpanan gagal"
       }
     }
   },

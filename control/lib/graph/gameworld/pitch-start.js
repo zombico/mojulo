@@ -29,6 +29,7 @@
  *
  * Pure: the same pitch lays the same starter.
  */
+import { castingCall } from './foe-casting.js';
 import { readRail, railOf, railSheet, variantOf } from './rails.js';
 import { platformerStart } from './platformer-game.js';
 import { hijackCityStart } from './hijack-city.js';
@@ -37,7 +38,7 @@ import { wolfSquadronStart } from './wolf-squadron.js';
 import { blazeGunnerStart } from './blaze-gunner.js';
 import { rebelStormStart } from './rebel-storm.js';
 import { warlordsOfMarsStart } from './warlords-of-mars.js';
-import { ceresWorld } from './artesia.js';
+import { ceresWorld, ceresBand } from './artesia.js';
 import { composeGameworld } from './compose.js';
 import { GENRES, readGenre } from './intent.js';
 import { actionStarter } from './action-first-level.js';
@@ -64,6 +65,19 @@ const SAYS = 'a starter first level, laid so the pitch is kept: the rail\'s own 
 // the words that name a genre to the composer: the first of its words the reader takes for it alone
 const genrePrompt = (genre) => (GENRES[genre]?.words ?? []).map((w) => `a ${w} game`).find((p) => readGenre(p)?.id === genre) ?? null;
 
+/** A world with its casting call's patch written (foe-casting.js castingCall: its foes, each level's stand and beats); a
+ * world the call has nothing for, as it is. */
+function withCast(W) {
+  const C = castingCall(W);
+  if (!C) return W;
+  const out = structuredClone(W);
+  for (const op of C.patch) {
+    const k = op.path.split('/').slice(1).map((x) => x.replace(/~1/g, '/').replace(/~0/g, '~'));
+    let x = out; for (const q of k.slice(0, -1)) x = x[q] ??= {};
+    if (op.op === 'remove') delete x[k.at(-1)]; else x[k.at(-1)] = op.value;
+  }
+  return out;
+}
 export function pitchStart(world, { title } = {}) {
   if (!isObj(world) || world.levels !== undefined || !isObj(world.rail) || world.rail.locked !== true) return null;
   const P = readRail(world.rail), R = railOf(P.from), S = railSheet(P.from, P.variant ?? null);
@@ -153,6 +167,9 @@ export function pitchStart(world, { title } = {}) {
   const W1 = V?.street ? { ...W0, levels: Object.fromEntries(Object.entries(W0.levels).map(([k, L]) => [k, isObj(L?.street) ? { ...L, street: { ...V.street, ...L.street } } : L])) } : W0;
   // (Fable of Artesia's game, CERES: the composed world, its one map replaced by the world's regions on a megaworld
   // chain, artesia.js)
-  const W = R.id === 'fable-of-artesia' ? ceresWorld(W1) : W1;
+  // (and its foes cast: Ceres's fights are designed, its goblin band stood on them as a composed world's are, foe-casting.js
+  // castingCall: the call's patch written, where design_game's readout would otherwise offer it as a next step)
+  // (and its bands over the cast: goblins that fall to two blows, more of them, artesia.js ceresBand)
+  const W = R.id === 'fable-of-artesia' ? ceresBand(withCast(ceresWorld(W1))) : W1;
   return { world: W, laid: { by: 'compose', from: S.starts, ...(V ? { variant: V.id } : {}), levels: Object.keys(W.levels), says: SAYS } };
 }

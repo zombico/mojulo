@@ -3,10 +3,14 @@
  * a BESTIARY, each entry a class at a rank on a skin; a level names which of them stand on its trails, or in a
  * building's rooms (each room between the way in and the goal a beat: levels.js buildingLevelOrder).
  *
- *   foes?: { '<id>': { class, rank?, skill?, skin?: { species?, ooze?, stylism? } | { people, facets? } | { meshRef, height? }, vanish? } }
+ *   foes?: { '<id>': { class, rank?, skill?, skin?: { species?, ooze?, stylism? } | { people, facets? } | { meshRef, height? }, vanish?, downs?, hp? } }
  *                                                                                        // the world's bestiary: a skin is a
  *                                                                                        // beast, a person or a people, or a
  *                                                                                        // model made elsewhere (foes/model.js)
+ *
+ * An entry's `downs` is how many of the hero's blows it takes to fall, over its class's at its rank (foes/resolve.js): a
+ * band of fodder an action game cuts through, one or two each. Its `hp` is its health as the game plays it, over the
+ * class's, its rank's and the genre's (hero-rows.js rowFoe): a number the game's designer names.
  *
  * A downed foe goes as the game's style guide says (vanish.js: a fade, a sink, motes, a blink or a puff, after it lies
  * a moment); an entry's `vanish` names its own. No carcass is kept.
@@ -87,10 +91,10 @@ import { rowFoe } from './hero-rows.js';
 import { FOE_WALKS } from './foe-families.js';
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
-const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon'];
+const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon', 'downs', 'hp'];
 // the entry as the foe resolver takes it (its disposal is the gameworld's: vanish.js; what it calls, the bestiary's; a
 // boss of the boss shelf it stands as, its own)
-const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, walk, ...spec }) => spec;
+const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, walk, hp, ...spec }) => spec;
 /** A foe that stands as a BOSS OF THE BOSS SHELF (`vehicle`: a row of boss/vehicles.js drawn as a beast, the hydra; or
  * `dragon`: one of boss/dragons.js, its fight on four legs and then risen): the director fights it
  * (worlds/controllable/boss.js), its figure built by the page (gameworld/beast-boss.js), its own class and skin only what
@@ -193,7 +197,8 @@ export function readBestiary(F) {
     if (e.dragon !== undefined && e.vehicle !== undefined) throw new Error(`${at}: a boss of the shelf is a vehicle or a dragon, not both`);
     // (how it walks, a person's or a kin's: one of the walk styles, gameworld/foe-families.js FOE_WALKS)
     if (e.walk !== undefined && !FOE_WALKS[e.walk]) throw new Error(`${at}.walk is how it walks: ${Object.keys(FOE_WALKS).join(', ')}`);
-    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.walk !== undefined ? { walk: e.walk } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) };
+    if (e.hp !== undefined && !(Number.isFinite(e.hp) && e.hp > 0 && e.hp <= 100000)) throw new Error(`${at}.hp is its health as the game plays it, a number over 0`);
+    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.downs !== undefined ? { downs: e.downs } : {}), ...(e.hp !== undefined ? { hp: e.hp } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.walk !== undefined ? { walk: e.walk } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) };
   }
   // (what a summoner calls: read once every entry is known)
   for (const [id, e] of Object.entries(F)) {
@@ -504,8 +509,8 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     // (one kept away until it is brought, and where it may be set down then: the law's police, levels.js policeCast)
     ...(more.gone ? { gone: true } : {}), ...(Array.isArray(more.posts) ? { posts: more.posts } : {}),
   };
-  // (its genre's row: how hard a game's foes are, hero-rows.js rowFoe)
-  const made = rowFoe(G, e);
+  // (its genre's row: how hard a game's foes are, hero-rows.js rowFoe; and its own health over all of it, the entry's `hp`)
+  const row = rowFoe(G, e), made = Number.isFinite(p.entry.hp) && row.body ? { ...row, body: { ...row.body, hp: p.entry.hp } } : row;
   part.entities.push(made);
   return made;
 }
@@ -571,7 +576,7 @@ export function hostileCast(G, level, ends, { refs, hero = true, hurt = null, ra
   const cues = came.flatMap((beat) => {
     const mine = P.filter((p) => p.beat === beat), before = P.filter((p) => p.beat === mine[0].after), v = `__came_${beat.replace(/[^a-z0-9]+/gi, '_')}`;
     return [...before.map((q) => ({ id: `fell-${q.id}`, when: { down: q.id }, once: true, then: { add: v, by: 1 } })),
-      { id: `come-${beat}`, when: { var: v, gte: before.length }, once: true, then: [...mine.map((p) => ({ spawn: p.id })), { say: mine.length > 1 ? `${mine.length} more are coming` : 'Another is coming', as: 'banner', ttl: 3 }] }];
+      { id: `come-${beat}`, when: { var: v, gte: before.length }, once: true, then: mine.map((p) => ({ spawn: p.id })) }];
   });
   return { figures, entities, pilot, ...(cues.length ? { play: { cues } } : {}) };
 }

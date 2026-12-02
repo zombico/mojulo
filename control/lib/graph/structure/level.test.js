@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { readStructure } from './read.js';
-import { buildingLevel, goalRoom, withBuildingLevel, wallColliders, asksLevel, stageLevel } from './level.js';
+import { buildingLevel, goalRoom, withBuildingLevel, wallColliders, asksLevel, stageLevel, levelErrors } from './level.js';
 
 const OFFICE = { kind: 'office', title: 'Tower', storeys: 3 };
 const HOUSE = { kind: 'floorplan', title: 'Home', seed: 21, storeys: 2, furnish: true, windows: true };
@@ -42,6 +42,56 @@ describe('the level a building makes', () => {
     expect(L.goal.room).not.toBe(reads.store.elements.doors.find((d) => d.tag === L.door).serves);
     expect(goalRoom(reads.house, '101').tag).toBe('101');
     expect(buildingLevel(reads.house, { goal: '999' }).error).toMatch(/names no room/);
+  });
+
+  it('a goal may name a room by its glyph or its name when one room has it; a tag or a role is read first', () => {
+    const r = reads.house;
+    // (chosen in code: a glyph one room carries, a glyph two carry, a name one room carries that is not a role)
+    const count = (k, v) => r.rooms.filter((x) => x[k] === v).length;
+    const lone = r.rooms.find((x) => x.glyph && count('glyph', x.glyph) === 1 && !r.rooms.some((y) => y.role === x.glyph || y.tag === x.glyph));
+    const twice = r.rooms.find((x) => x.glyph && count('glyph', x.glyph) > 1);
+    const named = r.rooms.find((x) => count('name', x.name) === 1 && !r.rooms.some((y) => y.role === x.name || y.tag === x.name));
+    expect(goalRoom(r, lone.glyph).tag).toBe(lone.tag);
+    expect(goalRoom(r, named.name.toUpperCase()).tag).toBe(named.tag);
+    expect(goalRoom(r, twice.glyph)).toBeNull();
+    // two rooms with that glyph: refused, naming both by their tags
+    const both = r.rooms.filter((x) => x.glyph === twice.glyph).map((x) => x.tag);
+    const E = buildingLevel(r, { goal: twice.glyph }).error;
+    expect(E).toMatch(/names \d+ rooms/);
+    for (const t of both) expect(E).toContain(t);
+    // no room: refused, listing what would work
+    const none = buildingLevel(r, { goal: 'nowhere' }).error;
+    expect(none).toMatch(/names no room: 'top', or a room's tag, role, glyph or name/);
+    expect(none).toContain(r.rooms.find((x) => x.role !== 'circulation').tag);
+    // a role still wins over a name it shares
+    const role = r.rooms.find((x) => x.role && x.role !== 'circulation');
+    expect(goalRoom(r, role.role)).toBe(r.rooms.find((x) => x.role === role.role));
+  });
+
+  it('a goal named the room the walker starts in, or whose zone holds the start, is refused naming the others', () => {
+    const r = reads.house, top = buildingLevel(r), start = r.elements.doors.find((d) => d.tag === top.door).serves;
+    const room = r.rooms.find((x) => x.tag === start);
+    // by its tag, its glyph (when one room has it) and its name: each the start room, each refused
+    const names = [start, ...(r.rooms.filter((x) => x.glyph === room.glyph).length === 1 ? [room.glyph] : []), ...(r.rooms.filter((x) => x.name === room.name).length === 1 ? [room.name] : [])];
+    for (const g of names) {
+      const E = buildingLevel(r, { goal: g }).error;
+      expect(E, g).toMatch(new RegExp(`is room ${start} .*the room the walker starts in: the level would end as it begins; name another room \\(`));
+      expect(E, g).not.toMatch(new RegExp(`another room \\([^)]*\\b${start} \\(`));
+    }
+    // 'top' is never the start room; another room named is a level
+    expect(top.goal.room).not.toBe(start);
+    const other = r.rooms.find((x) => x.tag !== start && x.storey === room.storey && x.role !== 'circulation' && Math.hypot(x.rect.x - room.rect.x, x.rect.y - room.rect.y) > 10);
+    expect(buildingLevel(r, { goal: other.tag }).error).toBeUndefined();
+    // a zone wide enough to hold the start, round a room the walker does not start in: the same refusal
+    expect(buildingLevel(r, { goal: other.tag, radius: 200 }).error).toMatch(/so near the way in that its zone holds the start/);
+    expect(levelErrors({ ...HOUSE, level: { goal: start } }, r)[0]).toMatch(/\(card building-level\)$/);
+  });
+
+  it('the write checks a level as the read lowers it: [] when it lowers, its reason when it does not', () => {
+    expect(levelErrors({ ...HOUSE, level: { goal: 'top' } }, reads.house)).toEqual([]);
+    expect(levelErrors({ ...HOUSE, level: { goal: 'nowhere' } }, reads.house)[0]).toMatch(/^level: the goal 'nowhere' names no room.*\(card building-level\)$/);
+    expect(levelErrors(HOUSE, reads.house)).toEqual([]);                              // asks for no level
+    expect(levelErrors({ ...HOUSE, level: { goal: 'nowhere' } }, null)).toEqual([]);   // unread: the read says why elsewhere
   });
 
   it('a campus whose upper floors no flight reaches keeps its goal on the ground', () => {

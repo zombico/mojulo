@@ -27,6 +27,8 @@ import { fingerprint } from './review.js';
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const seedOf = (id) => (parseInt(fingerprint({ beat: id }).slice(0, 6), 16) % 9973) + 1;
 const named = (goal) => goal.charAt(0).toUpperCase() + goal.slice(1);
+// the camera the world plays through, as its levels read it (levels.js: a side camera refuses a climb)
+const cameraOf = (W) => W?.camera ?? W?.quick?.camera ?? null;
 
 // the level a beat played as a structure is played on (null: none, an epoch's map, or a structure not placed on one)
 function hostOf(as, W) {
@@ -40,9 +42,10 @@ function hostOf(as, W) {
   }
 }
 
-/** A level laid from a beat's words: the composer's level (its walk, its goal, its building), the book's own style kept. */
-export function layBeat(beat, { foes = {} } = {}) {
-  const composed = composeGameworld({ prompt: beat.goal, levels: 1, seed: seedOf(beat.id) });
+/** A level laid from a beat's words: the composer's level (its walk, its goal, its building), the book's own style kept,
+ *  laid under the world's camera (`camera`): a side camera's world gets a level its lane runs (no climb, no inside). */
+export function layBeat(beat, { foes = {}, camera = null } = {}) {
+  const composed = composeGameworld({ prompt: beat.goal, levels: 1, seed: seedOf(beat.id), ...(camera ? { under: { camera } } : {}) });
   const [level] = Object.values(composed.levels);
   const fielded = beat.foes.filter((f) => f in foes);
   return { ...level, name: named(beat.goal), ...(fielded.length ? { foes: { from: fielded } } : {}) };
@@ -70,7 +73,7 @@ export function withQuestLevels(W) {
   if (!P) return W;
   const C = mainQuestContext(W), Q = readMainQuest(W.mainQuest, C);
   const beats = new Map(partsOf(Q).flatMap((A) => A.beats.map((B) => [B.id, B])));
-  const laid = Object.fromEntries(P.lays.map((x) => [x.level, layBeat(beats.get(x.beat), { foes: C.foes })]));
+  const laid = Object.fromEntries(P.lays.map((x) => [x.level, layBeat(beats.get(x.beat), { foes: C.foes, camera: cameraOf(W) })]));
   const all = { ...(isObj(W.levels) ? W.levels : {}), ...laid };
   const levels = Object.fromEntries(P.order.filter((id) => all[id]).map((id) => [id, all[id]]));
   const same = JSON.stringify(Object.keys(levels)) === JSON.stringify(Object.keys(W.levels ?? {})) && !P.lays.length;

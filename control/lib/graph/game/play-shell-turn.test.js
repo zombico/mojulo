@@ -93,6 +93,27 @@ describe('the play shell runs a turn', () => {
     P.close();
   });
 
+  it('options that each have a picture are drawn as faces side by side, each its picture: a sketch\'s still, or the export\'s copy', async () => {
+    const heroes = [{ id: 'pilot', ask: 'Choose your hero', from: { options: [{ id: 'hero', name: 'Galaxy Boy', art: 'gb-hero' }, { id: 'costar', name: 'Astro Girl', art: 'gb-costar' }] } }];
+    const P = await page({ picks: heroes });
+    await P.key('Enter');
+    const imgs = [...P.d.querySelectorAll('#mana .mana-portrait img.mana-art')].map((n) => n.getAttribute('src'));
+    expect(imgs).toEqual(['/api/sketches/gb-hero/png?inline=1', '/api/sketches/gb-costar/png?inline=1']);
+    P.close();
+    // (the export's copies where it baked them: pickArt)
+    const html = emitPlayShell(game({ picks: heroes }), [{ ref: 'vale', contract }], { pickArt: { 'gb-hero': 'assets/portraits/gb-hero.png' } });
+    expect(html).toContain('assets/portraits/gb-hero.png'); expect(html).toContain('/api/sketches/gb-costar/png?inline=1');
+    expect(validateGameManifest(game({ picks: heroes })).errors).toEqual([]);
+  });
+
+  it('the player\'s own key press on the shell\'s page unlocks the level\'s sound (its frame\'s __mojAudioUnlock), sound on', async () => {
+    const P = await page({});
+    let n = 0; P.d.getElementById('frame').contentWindow.__mojAudioUnlock = () => { n += 1; };
+    await P.key('KeyD');
+    expect(n).toBeGreaterThan(0);
+    P.close();
+  });
+
   it('a retry and the pause\'s restart load again with the same picks, never asked twice', async () => {
     const P = await page({ picks: [PICKS[0]] });
     await P.key('Enter'); await P.key('ArrowDown'); await P.key('Enter');   // start, hard

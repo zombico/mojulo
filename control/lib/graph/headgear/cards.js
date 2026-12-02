@@ -667,6 +667,10 @@ export const HEADGEAR = Object.freeze({
       realistic: (spec) => onRealisticHead(spec, 'bandana', { Helmet: '#2f3a34' }) } },
   travelerHat: HATTED(HELMETED('the traveller\'s hat: a soft felt crown, a broad brim all round dipping at the back; the ranger, the wanderer', () => helmetKit(HAT_SHELL({ brim: { len: 0.075, tilt: 0.12, drop: 0.6 } })), { Helmet: '#4a3b2a', HelmetTrim: '#2e2418' }), 'travelerHat'),
   wizardHat: HATTED(HELMETED('the wizard\'s hat: a soft crown, a wide brim, a tall cone leaning back off the crown; the mage', () => helmetKit(HAT_SHELL({ brim: { len: 0.09, tilt: 0.08, drop: 0.3 }, cone: { len: 0.3, w: 0.2, lean: -0.35 } })), { Helmet: '#3f5aa0', HelmetTrim: '#e0bd62' }), 'wizardHat'),
+  // the FUR HAT (1201): a cold country's, the hat shell padded deep (the fur's own height over the crown) and a fur band
+  // turned up round it (the brim stood near upright, thick); the game body's alone (the realistic head has no fur hat yet)
+  furHat: { reads: 'the fur hat: a deep fur crown over the head, a thick fur band turned up round it; the cold country\'s, the northerner\'s', family: 'hat',
+    at: { tiered: (spec) => withHelm({ ...spec, palette: { Helmet: '#5a4434', HelmetTrim: '#3a2c22', ...(spec.palette || {}) } }, helmetKit({ ...HAT_SHELL({ brim: { len: 0.075, tilt: -1.4, t: 0.02, group: 'HelmetTrim' } }), pad: 0.04 })) } },
 });
 export const HEADGEAR_IDS = Object.freeze(Object.keys(HEADGEAR));
 export const fitted = (id, body) => typeof HEADGEAR[id]?.at[body] === 'function';

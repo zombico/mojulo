@@ -180,7 +180,9 @@ export function buildCombatHit(E) {
   // hit into the target's combo (it CONTINUES while the target is stunned / airborne, or links
   // inside `reset` after a stunning hit; else it is a fresh count of 1) and returns the scaled
   // damage. A target with no combo config gets its number straight back.
+  // A body's ARMOR (`rule.armor`, a share: Galaxy Boy's chest, gameworld/galaxy-gear.js) scales what it takes first.
   function comboDamage(tg, dmg) {
+    if (tg.rule && tg.rule.armor > 0 && tg.rule.armor < 1) dmg *= tg.rule.armor;
     const C = tg.comboCfg; if (!C) return dmg;
     const cont = tg.staggerT != null || !!tg.juggle || (!!tg.comboLive && tg.comboT <= C.reset);
     const k = cont ? (tg.comboHits || 0) : 0;

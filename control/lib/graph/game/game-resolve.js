@@ -21,6 +21,7 @@ import { withCityRef } from '../city/plan/ref.js';
 import '../city/plan/level.js';   // registers the city's level lowering
 import { COVER_KIND, normalizeCoverManifest } from '../image-outcomes/cover-manifest.js';
 import { layoutCover } from '../image-outcomes/cover-archetypes.js';
+import { creditsLine } from './game-credits.js';
 
 // The generated default about/credits page (menu.attribution; see game-manifest.js).
 // Plain data in the same shape an operator would author — nothing special downstream.
@@ -34,6 +35,8 @@ function defaultAboutEntry(norm) {
     body: [
       `${norm.title} is a playable artifact composed from deterministic recipes — ${n} level${n === 1 ? '' : 's'}, each a small manifest that regenerates its world byte-for-byte.`,
       'It was made in conversation with a coding agent inside mojulo — a local, open-source workshop that keeps what an agent makes. Worlds, music, and rules are recipes: editable a line at a time, re-mintable on any machine running mojulo.',
+      // (who made it, where the game carries its credit: gameworld/credits.js creditsLine)
+      ...(norm.credits?.by ? [creditsLine(norm.credits)] : []),
     ],
     links: [
       { label: 'mojulo — the workshop', href: 'https://github.com/zombico/mojulo', sub: 'github.com/zombico/mojulo · Apache-2.0' },
