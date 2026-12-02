@@ -1027,21 +1027,6 @@ export function stallAt(u, v, R, C) {
   return out;
 }
 
-/** A parked tuk-tuk's template (its nose along +y): its tinted cab and its trim, as the scooter's. */
-export function tuktukTemplate() {
-  const shade = { up: 1, side: 0.8 }, tone = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}`;
-  const bx = (x0, x1, y0, y1, z0, z1, hex) => [
-    { corners: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], fill: tone(hex, shade.up) },
-    { corners: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], fill: tone(hex, shade.side) }, { corners: [[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], fill: tone(hex, shade.side) },
-    { corners: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], fill: tone(hex, shade.side) }, { corners: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], fill: tone(hex, shade.side) },
-  ];
-  const W = '#ffffff', K = '#26282b';
-  return {
-    paint: [...bx(-0.35, 0.35, 0.6, 1.25, 0.35, 0.95, W), ...bx(-0.62, 0.62, -1.15, 0.6, 0.35, 0.7, W), ...bx(-0.66, 0.66, -1.25, 1.1, 1.75, 1.85, W)],
-    trim: [...bx(-0.08, 0.08, 1.0, 1.4, 0, 0.42, K), ...bx(-0.7, -0.56, -0.95, -0.55, 0, 0.42, K), ...bx(0.56, 0.7, -0.95, -0.55, 0, 0.42, K), ...bx(-0.58, 0.58, -1.0, -0.2, 0.7, 0.85, '#7a2a2a'), ...[[-0.62, -1.2], [0.56, -1.2], [-0.62, 1.0], [0.56, 1.0]].flatMap(([x, y]) => bx(x, x + 0.06, y, y + 0.06, 0.7, 1.75, K))],
-  };
-}
-
 /** The corners of a roof hooked up (Vietnam's dao, a dragon's tail at each eave's corner): beams up and out off them. */
 const hooksAt = ([u0, v0, u1, v1], z, len, hex) => [[u0, v0, -1, -1], [u1, v0, 1, -1], [u1, v1, 1, 1], [u0, v1, -1, 1]].flatMap(([u, v, su, sv]) => beam([u, v, z], [u + su * len * 0.5, v + sv * len * 0.5, z + len], 0.09, 'ridge', hex));
 
@@ -1366,33 +1351,3 @@ export function iglesiaOf(S, Rg, R) {
   return built(out, [[u0 - 1.3, fv - 1.6, u1 + 1.3, v1, top], [bu - 2.75, bv - 2.75, bu + 2.75, bv + 2.75, ct + 1.6], [mu - 1.4, mv - 1.4, mu + 1.4, mv + 1.4, 4.75]], [m, fv - 2], Math.max(top, ct + 1.6));
 }
 
-/** A box's five faces for a repeat's template (its corners and its fill, shaded by its facing). */
-const tplBox = (x0, x1, y0, y1, z0, z1, hex) => {
-  const tone = (k) => `#${[1, 3, 5].map((i) => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}`;
-  return [
-    { corners: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], fill: tone(1) },
-    { corners: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], fill: tone(0.8) }, { corners: [[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], fill: tone(0.8) },
-    { corners: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], fill: tone(0.8) }, { corners: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], fill: tone(0.8) },
-  ];
-};
-
-/** A parked jeepney's template (its nose along +y): its long tinted body and its hood, its trim (its chrome grille and
- *  bumpers, its dark window band, its wheels, its roof rack's rails). */
-export function jeepneyTemplate() {
-  const W = '#ffffff', K = '#26282b', Cr = '#d8d8d4';
-  return {
-    paint: [...tplBox(-0.95, 0.95, -2.7, 1.5, 0.55, 2.05, W), ...tplBox(-0.8, 0.8, 1.5, 2.6, 0.55, 1.25, W), ...tplBox(-1.0, 1.0, -2.8, 1.6, 2.05, 2.18, W)],
-    trim: [...tplBox(-0.97, 0.97, -2.5, 1.3, 1.35, 1.85, K), ...tplBox(-0.75, 0.75, 1.45, 1.55, 1.25, 1.95, K), ...tplBox(-0.5, 0.5, 2.6, 2.68, 0.65, 1.15, Cr), ...tplBox(-1.0, 1.0, 2.68, 2.85, 0.45, 0.6, Cr), ...tplBox(-1.0, 1.0, -2.95, -2.7, 0.45, 0.6, Cr),
-      ...[[-0.98, 1.7], [0.8, 1.7], [-0.98, -2.0], [0.8, -2.0]].flatMap(([x, y]) => tplBox(x, x + 0.18, y - 0.36, y + 0.36, 0, 0.72, K)), ...[-0.8, 0.8].flatMap((x) => tplBox(x - 0.04, x + 0.04, -2.6, 1.4, 2.18, 2.3, Cr))],
-  };
-}
-
-/** A parked tricycle's template (its nose along +y): its motorcycle and its sidecar's tinted cab, its trim. */
-export function tricycleTemplate() {
-  const W = '#ffffff', K = '#26282b';
-  return {
-    paint: [...tplBox(-0.15, 1.05, -0.75, 0.85, 0.3, 1.25, W), ...tplBox(-0.75, 1.1, -0.9, 1.0, 1.7, 1.78, W), ...tplBox(-0.62, -0.38, -0.5, 0.55, 0.4, 0.8, W)],
-    trim: [...tplBox(-0.56, -0.44, 0.55, 1.0, 0, 0.55, K), ...tplBox(-0.56, -0.44, -0.95, -0.5, 0, 0.55, K), ...tplBox(0.9, 1.02, -0.3, 0.2, 0, 0.5, K), ...tplBox(-0.6, -0.4, -0.6, 0.2, 0.8, 0.95, K), ...tplBox(-0.85, -0.15, 0.85, 0.9, 1.05, 1.1, K),
-      ...tplBox(-0.15, 1.05, -0.74, 0.84, 0.9, 1.2, '#3a3d42'), ...[[-0.7, -0.85], [1.0, -0.85], [-0.7, 0.92], [1.0, 0.92]].flatMap(([x, y]) => tplBox(x, x + 0.05, y, y + 0.05, 0.8, 1.7, K))],
-  };
-}

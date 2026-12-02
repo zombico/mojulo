@@ -210,8 +210,11 @@ export const VEHICLES = {
     { physics: 'sidecarOutfit', cycle: 'sidecarOutfit', tech: 'motorcycle' }),
   'motor-trike': row('motor trike', ['trike', 'motor tricycle', 'motorcycle trike', 'three-wheeled motorcycle'], 'road', 'commuter', M, ROAD,
     { physics: 'motorTrike', cycle: 'motorTrike', tech: 'motorcycle' }),
-  'tuk-tuk': row('tuk-tuk', ['tuktuk', 'auto rickshaw', 'autorickshaw', 'three-wheeler taxi'], 'road', 'hire', M, ROAD,
+  'tuk-tuk': row('tuk-tuk', ['tuktuk', 'auto rickshaw', 'autorickshaw', 'three-wheeler taxi', 'thai tuk-tuk', 'samlor', 'bajaj'], 'road', 'hire', M, ROAD,
     { physics: 'tukTuk', cycle: 'tukTuk', tech: 'motorcycle' }),
+  // (the Philippines' tricycle: a motorcycle and its roofed sidecar cab, a hire; the `tricycle` key is the pedal cargo trike)
+  'tricycle-taxi': row('tricycle taxi', ['philippine tricycle', 'pinoy tricycle', 'trike taxi', 'sidecar taxi', 'tricycle cab', 'motorela', 'traysikel', 'motorcycle taxi with sidecar'], 'road', 'hire', M, ROAD,
+    { physics: 'tricycleTaxi', cycle: 'tricycleTaxi', tech: 'motorcycle' }),
   'cycle-rickshaw': row('cycle rickshaw', ['pedicab', 'trishaw', 'bike taxi', 'pedal rickshaw'], 'road', 'hire', ['rustic', 'modern'], ROAD,
     { physics: 'cycleRickshaw', cycle: 'cycleRickshaw', tech: 'bicycle' }),
   tricycle: row('tricycle', ['cargo trike', 'box trike', 'cargo tricycle', 'adult tricycle', 'pedal trike'], 'road', 'hauler', ['rustic', 'modern'], ROAD,
@@ -263,6 +266,10 @@ export const VEHICLES = {
     { physics: 'cubeVan', tech: 'truck' }),
   'beverage-truck': row('beverage truck', ['drink truck', 'drinks lorry', 'bay truck', 'side bay truck', 'side loading truck', 'soda truck', 'beer truck', 'dray truck', 'bottle truck', 'drinks delivery truck'], 'road', 'hauler', M, ROAD,
     { physics: 'beverageTruck', tech: 'truck' }),
+  // (the Philippines' jeepney: a long-nosed jeep's front on a stretched chassis, a body of facing benches behind it, a
+  // route's people carrier, its realistic body the city trucks' hull kit's)
+  jeepney: row('jeepney', ['jeepneys', 'jeep taxi', 'philippine jeepney', 'passenger jeep', 'jitney jeep', 'dyipni', 'route jeep', 'manila jeepney'], 'road', 'transit', M, ROAD,
+    { physics: 'jeepney', tech: 'truck' }),
   'log-truck': row('log truck', ['logging truck', 'timber truck', 'timber lorry', 'log hauler', 'logger truck', 'pulpwood truck', 'log trailer'], 'road', 'hauler', M, ROAD.concat('watched'),
     { physics: 'logTruck', tech: 'truck' }),
   trailer: row('trailer', ['towed trailer', 'utility trailer'], 'road', 'hauler', M, ['parked'],

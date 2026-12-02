@@ -118,7 +118,10 @@ The region's row carries a developing town's street, so the same pieces read as 
   - `wireBundle` and `wireSag`: a tangle of wires hung lower and looser from pole to pole;
   - `stalls`: a cart, a parasol and plastic stools on that share of aprons;
   - `unfinished`: that share of its concrete houses with a bare top storey and rebar standing out of the roof;
-  - `tuktuks`: Thailand's; `tricycles` and `jeepneys`: the Philippines' (which also use the flags above).
+  - `tuktuks`: Thailand's; `tricycles` and `jeepneys`: the Philippines' (which also use the flags above). Each is the
+    vehicle registry's own build (the cycle shelf's `tukTuk` and `tricycleTaxi`, the city trucks' `jeepney`), one model a
+    town (`geotown/cars.js` `carModel`), its paint tinted a vehicle; the scooters' row parts round a tuk-tuk or a
+    tricycle.
 - **Its lanes' surfaces:** patched asphalt (`surfaces`).
 - **A vacant lot** (`vacant`) in its rebuilt share and its mix: scrub, rubble, a corrugated shack on some.
 - **Motorbikes** crowd every apron (`scooters`).
@@ -162,7 +165,7 @@ The region's row carries a developing town's street, so the same pieces read as 
   - **House lanes:** concrete bungalows (`bungalow`) behind a painted wall and a steel gate, under a hipped corrugated
     roof.
   - **Street life:** tricycles on the aprons (`tricycles`) and jeepneys parked along the lanes on the side they drive
-    (`jeepneys`), each stamped from one tinted template.
+    (`jeepneys`), the registry's tricycle taxi and jeepney, each one tinted model.
   - **Sacred piece:** a Spanish-colonial church (`iglesia`) on the town's plaza: its stone front stepping up between
     pilasters to a pediment and a cross, an arched door and choir window, the nave on its buttresses under corrugated
     sheet, a bell tower of tiers beside it, a monument and acacias on the plaza.
@@ -260,9 +263,9 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - Korea's: `hanokOf`, `villaOf`, `dandokOf`, `sanggaOf` and `sachalOf`;
   - China's: `siheyuanOf`, `zijianOf`, `nongfangOf` and `siOf`;
   - Thailand's and Vietnam's: `oldRowOf` and `tubeOf` (each styled `'thai'` or `'viet'`), `ruanyokOf`, `nhavuonOf`,
-    `vacantOf`, `stallAt`, `tuktukTemplate`, `watOf` and `chuaOf`;
+    `vacantOf`, `stallAt`, `watOf` and `chuaOf`;
   - Malaysia's and the Philippines': `straitsOf`, `shoplotOf`, `teresOf`, `bahaynabatoOf`, `pinoyOf`, `bungalowOf`,
-    `masjidOf` and `iglesiaOf` (with `hipRoof` and `domeAt`), `jeepneyTemplate` and `tricycleTemplate`.
+    `masjidOf` and `iglesiaOf` (with `hipRoof` and `domeAt`).
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 

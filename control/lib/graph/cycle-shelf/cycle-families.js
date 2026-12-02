@@ -517,6 +517,70 @@ function sidecarChair(row, C, { G }) {
   return { lofts, sweeps, lathes, extrudes, hardpoints: { mount: [0, 0, 0], chair: [xc, (y0 + y1) / 2 - 0.1, floor + 0.1] } };
 }
 
+/** A sidecar cab (a Philippine tricycle's): a steel box beside the machine on its rails and struts, closed to its belt
+ *  (its nose sloping down to the front, its outer side opened by a doorway ahead of its wheel and arched over it, the
+ *  wheel in a well under the bench), its windscreen raked over the nose, pillars up to a roof that reaches across the
+ *  machine over its rider and is braced to its tail, a bench across the back and its backrest; a chrome moulding at the
+ *  belt, a lamp each side of the nose. On the right unless the card says left. From its row (`build`). */
+function sidecarCab(row, C, { G }) {
+  const ch = need(G, 'chair'), s = ch.side === 'l' ? -1 : 1, W = axleOf(G, 'chair'), b = row.build, lathes = [], sweeps = [], extrudes = [], lofts = [];
+  const [y0, yN] = b.y, { floor, belt, roof } = b, zb = floor - 0.08, xi = s * b.inner, xo = s * b.outer, xc = (xi + xo) / 2;
+  const P = (id, a, c, outline, tint = C.paint) => extrudes.push(panel(id, Math.min(a, c), Math.max(a, c), outline, tint));
+  const nose = [[y0, zb], [yN, zb], [yN, b.noseZ], [b.screenY, belt], [y0, belt]];
+  const rw = 2 * W[2] + 0.05, [wa, wb] = [W[1] - W[2] - 0.08, W[1] + W[2] + 0.08], [d0, d1] = b.door;
+  // (the floor, the well over the wheel, the walls: the inner one whole, the outer one round its arch and its doorway)
+  P('floor', xi, s * (Math.abs(W[0]) - 0.08), [[y0, floor - 0.02], [yN, floor - 0.02], [yN, floor], [y0, floor]], C.trim);
+  P('well_in', s * (Math.abs(W[0]) - 0.1), s * (Math.abs(W[0]) - 0.08), [[wa, zb], [wb, zb], [wb, rw], [wa, rw]]);
+  P('well_top', s * (Math.abs(W[0]) - 0.1), xo, [[wa, rw], [wb, rw], [wb, rw + 0.02], [wa, rw + 0.02]]);
+  P('wall_in', xi, xi + s * 0.02, nose);
+  const xw = [xo - s * 0.02, xo];
+  P('wall_out_rear', ...xw, [[y0, zb], [wa, zb], [wa, belt], [y0, belt]]);
+  P('wall_out_arch', ...xw, [[wa, rw], [d0, rw], [d0, belt], [wa, belt]]);
+  P('wall_out_front', ...xw, [[d1, zb], [yN, zb], [yN, b.noseZ], [b.screenY, belt], [d1, belt]]);
+  P('sill', ...xw, [[wb, zb], [d1, zb], [d1, zb + 0.06], [wb, zb + 0.06]]);
+  // (its town's stripe down the outer side, a chrome strip at its skirt)
+  const xs0 = [xo, xo + s * 0.004], lite = tone(C.paint, 0.55);
+  P('stripe_rear', ...xs0, [[y0 + 0.02, 0.7], [d0, 0.7], [d0, 0.76], [y0 + 0.02, 0.76]], lite);
+  P('stripe_front', ...xs0, [[d1, 0.7], [b.screenY + 0.06, 0.7], [b.screenY + 0.02, 0.76], [d1, 0.76]], lite);
+  for (const [k, a, c] of [['rear', y0 + 0.02, wa], ['front', d1, yN - 0.02]]) sweeps.push(tube(`skirt_${k}`, [[xo + s * 0.006, a, zb + 0.04], [xo + s * 0.006, c, zb + 0.04]], 0.009, C.chrome, 6));
+  // (the nose: its sloping top, its face, its lamps; the back up past the belt)
+  P('nose_top', xi, xo, [[b.screenY, belt - 0.02], [yN, b.noseZ - 0.02], [yN, b.noseZ], [b.screenY, belt]]);
+  P('nose_face', xi, xo, [[yN - 0.02, zb], [yN, zb], [yN, b.noseZ], [yN - 0.02, b.noseZ]]);
+  for (const x of [xi + s * 0.12, xo - s * 0.12]) {
+    lathes.push(spin(`lamp_bowl_${x === xo - s * 0.12 ? 'o' : 'i'}`, [x, yN - 0.02, b.noseZ - 0.12], [x, yN + 0.04, b.noseZ - 0.12], [[0, 0.03], [1, 0.06]], C.chrome, 16));
+    lathes.push(glow(spin(`lamp_${x === xo - s * 0.12 ? 'o' : 'i'}`, [x, yN + 0.04, b.noseZ - 0.12], [x, yN + 0.05, b.noseZ - 0.12], [[0, 0.055], [1, 0.05]], C.light, 16)));
+  }
+  P('back', xi, xo, [[y0, zb], [y0 + 0.02, zb], [y0 + 0.02, belt + 0.22], [y0, belt + 0.22]]);
+  sweeps.push(tube('moulding', [[xi, y0 - 0.005, belt + 0.005], [xo + s * 0.005, y0 - 0.005, belt + 0.005], [xo + s * 0.005, b.screenY, belt + 0.005]], 0.012, C.chrome, 6));
+  // (the windscreen over the nose, its pillars and the doorway's; the roof reaching over the rider, braced to the tail)
+  const [sy, sz] = b.screenTop;
+  extrudes.push(made(panel('screen', Math.min(xi, xo) + 0.03, Math.max(xi, xo) - 0.03, [[b.screenY, belt], [b.screenY + 0.012, belt], [sy + 0.012, sz], [sy, sz]], C.glass), 'glass'));
+  for (const x of [xi, xo]) {
+    sweeps.push(tube(`pillar_f_${x === xo ? 'o' : 'i'}`, [[x, b.screenY, belt], [x, sy, sz], [x, sy - 0.03, roof]], 0.02, C.trim, 8));
+    sweeps.push(tube(`pillar_r_${x === xo ? 'o' : 'i'}`, [[x, y0 + 0.03, belt], [x, y0 + 0.03, roof]], 0.02, C.trim, 8));
+  }
+  sweeps.push(tube('pillar_door', [[xo, d0, belt], [xo, d0, roof]], 0.02, C.trim, 8));
+  const [rx0, rx1] = b.roofX.map((x) => s * x), [ry0, ry1] = b.roofY;
+  P('roof', rx0, rx1, [[ry0, roof], [ry1, roof], [ry1 + 0.03, roof + 0.03], [ry1, roof + 0.06], [ry0, roof + 0.06]]);
+  P('roof_edge', rx0, rx1, [[ry1 - 0.01, roof - 0.07], [ry1 + 0.01, roof - 0.07], [ry1 + 0.01, roof], [ry1 - 0.01, roof]], tone(C.paint, 0.35));
+  P('board', xi + s * 0.05, xo - s * 0.05, [[ry1 - 0.03, roof - 0.15], [ry1 - 0.01, roof - 0.15], [ry1 - 0.01, roof - 0.01], [ry1 - 0.03, roof - 0.01]], '#f2eee2');
+  const tail = G.pivot ?? [0, 0.45, 0.4];
+  for (const [k, y] of [['f', ry1 - 0.12], ['r', ry0 + 0.1]]) sweeps.push(tube(`roof_bar_${k}`, [[xi, y, roof - 0.01], [rx0 + s * 0.04, y, roof - 0.01]], 0.015, C.trim, 6));
+  sweeps.push(tube('brace', [[rx0 + s * 0.04, ry0 + 0.1, roof - 0.01], [s * -0.08, -0.12, 0.78]], 0.016, C.trim, 6));
+  // (the bench across the back over the well, its backrest)
+  lofts.push(pod('bench', [{ y: b.bench[0], z: b.bench[2], w: b.outer - b.inner - 0.08, h: 0.1, r: 0.035 }, { y: b.bench[1], z: b.bench[2], w: b.outer - b.inner - 0.08, h: 0.1, r: 0.035 }], C.rubber, { x: xc }));
+  lofts.push(pod('backrest', [{ y: y0 + 0.04, z: b.bench[2] + 0.3, w: b.outer - b.inner - 0.1, h: 0.4, r: 0.06 }, { y: y0 + 0.12, z: b.bench[2] + 0.32, w: b.outer - b.inner - 0.1, h: 0.4, r: 0.06 }], C.rubber, { x: xc }));
+  // (its chassis: two rails, the struts to the machine, the wheel's arm and stub)
+  const metal = tone(C.trim, 0.2), z0 = zb - 0.04;
+  const xr = Math.abs(W[0]) - 0.14;
+  for (const [k, x] of [['in', b.inner + 0.05], ['out', xr]]) sweeps.push(tube(`rail_${k}`, [[s * x, y0 + 0.05, z0], [s * x, yN - 0.1, z0]], 0.016, metal, 8));
+  const front = add(lerp(G.head.lo, tail, 0.45), [0, 0, -0.12]);
+  for (const [k, m] of [['rear', tail], ['front', front]]) sweeps.push(tube(`strut_${k}`, [[s * 0.1, m[1], m[2]], [s * (b.inner + 0.05), m[1], z0]], 0.015, metal, 8));
+  sweeps.push(tube('arm', [[s * xr, W[1] + 0.35, z0], [W[0] - s * 0.08, W[1], W[2]]], 0.018, metal, 8));
+  lathes.push(spin('stub', [W[0] - s * 0.08, W[1], W[2]], [W[0], W[1], W[2]], [[0, 0.014], [1, 0.014]], tone(C.chrome, -0.2), 12));
+  return { lofts, sweeps, lathes, extrudes, hardpoints: { mount: [0, 0, 0], chair: [xc, (b.bench[0] + b.bench[1]) / 2, b.bench[2] + 0.06] } };
+}
+
 /** A rear axle across a pair of wheels (`rear.l`, `rear.r`): a live axle (its differential, its tubes, a drum at each
  *  hub, its arms forward to the frame), a light one (a bare tube in its bearings: a pedicab's), or a solid one on a
  *  swingarm (a quad's). */
@@ -548,7 +612,37 @@ function cabCanopy(row, C, { G }) {
   const W = K.screen;
   extrudes.push(made(extrudeWorld('screen', [0, W.at[1] - 0.004, W.at[2]], [0, W.at[1] + 0.004, W.at[2]], rect([0, 1, 0], W.w, W.h), C.glass), 'glass'));
   extrudes.push(panel('panel', -K.panel.x, K.panel.x, K.panel.outline, C.paint));
+  if (K.tub) cabTub(K.tub, C, extrudes, sweeps);
+  // (a valance under the roof's edge, its stripe round the sides and the front)
+  if (K.valance) {
+    const V = K.valance, lite = V.colour ?? tone(C.paint, 0.4), [a, b] = V.y;
+    // (painted, whatever role its colour falls nearest)
+    const enamel = (m) => made(m, { preset: 'satin', ambient: 0.48, diffuse: 0.6, specular: 0.3, shininess: 20 });
+    for (const s of [1, -1]) extrudes.push(enamel(panel(`valance_${s > 0 ? 'r' : 'l'}`, s > 0 ? V.x - 0.012 : -V.x, s > 0 ? V.x : -V.x + 0.012, [[a, V.z - V.h], [b, V.z - V.h], [b, V.z], [a, V.z]], lite)));
+    extrudes.push(enamel(panel('valance_f', -V.x, V.x, [[b - 0.012, V.z - V.h], [b, V.z - V.h], [b, V.z], [b - 0.012, V.z]], lite)));
+  }
+  for (const [k, R] of (K.rails ?? []).entries()) for (const s of R.pair ? [1, -1] : [1]) sweeps.push(tube(`rail_${k}${R.pair ? (s > 0 ? '_r' : '_l') : ''}`, R.pts.map(([x, y, z]) => [s * x, y, z]), R.r ?? 0.014, C.chrome, 8));
   return { lofts, sweeps, extrudes, hardpoints: { mount: [0, 0, 0], passenger: K.passenger } };
+}
+
+/** A three-wheeler's tub (from its cab card's `tub`): a floor pan over its frame, its sides closed to the passengers'
+ *  elbows and arched over each rear wheel (a chrome lip round the arch, a well over the wheel inside), stepping down
+ *  ahead of the bench to the driver's sill; a chrome edge along their tops. */
+function cabTub(T, C, extrudes, sweeps) {
+  const [y0, y1] = T.y, A = T.arch, [s0, s1] = T.step, { x, floor: zf, top, sill } = T, a0 = A.y - A.r, a1 = A.y + A.r, za = A.z + A.r;
+  extrudes.push(panel('floor', -T.inner, T.inner, [[y0, zf], [y1, zf], [y1, zf + 0.025], [y0, zf + 0.025]], C.trim));
+  for (const s of [1, -1]) {
+    const k = s > 0 ? 'r' : 'l', P = (id, outline) => extrudes.push(panel(`${id}_${k}`, s > 0 ? x - 0.02 : -x, s > 0 ? x : -x + 0.02, outline, C.paint));
+    P('side_rear', [[y0 + 0.04, zf], [a0, zf], [a0, top], [y0, top], [y0, zf + 0.08]]);
+    P('side_arch', [[a0, za], [a1, za], [a1, top], [a0, top]]);
+    P('side_front', [[a1, zf], [s1, zf], [s1, sill], [s0, top], [a1, top]]);
+    P('sill', [[s1, zf], [y1, zf], [y1, sill], [s1, sill]]);
+    extrudes.push(panel(`well_${k}`, s > 0 ? T.inner : -x + 0.02, s > 0 ? x - 0.02 : -T.inner, [[a0, za - 0.02], [a1, za - 0.02], [a1, za], [a0, za]], C.paint));
+    extrudes.push(panel(`well_wall_${k}`, s > 0 ? T.inner : -T.inner - 0.015, s > 0 ? T.inner + 0.015 : -T.inner, [[a0, zf], [a1, zf], [a1, za], [a0, za]], C.paint));
+    const lip = Array.from({ length: 11 }, (_, i) => { const t = Math.PI * (i / 10); return [s * (x + 0.006), A.y + A.r * Math.cos(t), Math.max(zf, A.z + A.r * Math.sin(t))]; });
+    sweeps.push(tube(`lip_${k}`, lip, 0.012, C.chrome, 6));
+    sweeps.push(tube(`edge_${k}`, [[s * (x - 0.01), y0, top], [s * (x - 0.01), s0, top], [s * (x - 0.01), s1, sill], [s * (x - 0.01), y1, sill]], 0.013, C.chrome, 6));
+  }
 }
 
 /** A pedicab's carriage: its bench and its back over the axle, a footboard, and its folding hood: ribs arched over the
@@ -616,7 +710,7 @@ export const FAMILIES = Object.freeze({
   'cycle-lamp': { head: lampHead, tail: lampTail },
   'cycle-peg': { road: pegRoad, floor: pegFloor },
   'cycle-battery': { downtube: batteryDowntube },
-  'cycle-sidecar': { chair: sidecarChair },
+  'cycle-sidecar': { chair: sidecarChair, cab: sidecarCab },
   'cycle-axle': { live: axleAcross, light: axleAcross, solid: axleAcross },
   'cycle-cab': { canopy: cabCanopy },
   'cycle-carriage': { hood: carriageHood },

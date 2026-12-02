@@ -14,7 +14,9 @@
  *                                     pickup: car-designer/realistic.js) its paint split from its trim the same way;
  *                                     `loft:<class>|<brief>` under its brief's words (a semi's trailer: `|tanker`). A
  *                                     hull-kit class's (road-military.js: a hauler, a city truck, a civic body) compiled
- *                                     in a pale livery: its own paint takes the tint, its bands and its trim its own
+ *                                     in a pale livery: its own paint takes the tint, its bands and its trim its own;
+ *                                     `cycle:<archetype>` a cycle shelf machine (a tuk-tuk, a tricycle taxi) off its stand,
+ *                                     its palette's paint the tint's
  *   ROOF_EXTRAS                     what a vehicle may carry on its roof (a light bar, a beacon, a taxi's sign)
  *   pickCar(fleet, R)               → one of the fleet by its weight (one die)
  *   parkCar(list, { x, y, z, heading, paint, model, extra? })   a car placed (heading 0: its nose along +y; radians
@@ -34,6 +36,7 @@ import { rollVehicleSheet } from '../car-designer/sheet.js';
 import { MILITARY_CLASSES } from '../car-designer/road-military.js';
 import { refuseGate } from '../car-designer/road-civic-works.js';
 import { assembleMachine } from '../construction-shelf/index.js';
+import { assembleCycle } from '../cycle-shelf/index.js';
 import { lowerAssemblerFaces } from '../worlds/workbench-assembler.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4 + 0;
@@ -69,6 +72,21 @@ export function carModel(card) {
     const trim = lowerAssemblerFaces(assembleMachine(card.slice(5), { laws: false }).manifest), cs = trim.flatMap((f) => f.corners);
     const xs = cs.map((q) => q[0]), ys = cs.map((q) => q[1]), zs = cs.map((q) => q[2]), top = cs.reduce((a, q) => (q[2] > a[2] ? q : a), cs[0]);
     m = Object.freeze({ card, L: r4(Math.max(...ys) - Math.min(...ys)), W: r4(Math.max(...xs) - Math.min(...xs)), H: r4(Math.max(...zs)), roof: { y: r4(top[1]), z: r4(top[2]) }, paint: [], trim });
+    MODELS.set(card, m);
+    if (MODELS.size > 32) MODELS.delete(MODELS.keys().next().value);
+    return m;
+  }
+  // (a CYCLE SHELF MACHINE, `cycle:<archetype>` (a tuk-tuk, a tricycle taxi): assembled off its stand, centred on its
+  // footprint, its nose along +y as a car's; its paint the faces that change when its palette's paint does (lowered
+  // twice, the same faces in the same order), pale for the tint, the rest its own)
+  if (card.startsWith('cycle:')) {
+    const lower = (paint) => lowerAssemblerFaces(assembleCycle(card.slice(6), { pose: { stand: 'up' }, colors: { paint } }).manifest);
+    const A = lower(PALE), B = lower('#000000'), cs = A.flatMap((f) => f.corners);
+    const lo = [0, 1].map((k) => Math.min(...cs.map((q) => q[k]))), hi = [0, 1].map((k) => Math.max(...cs.map((q) => q[k]))), d = [0, 1].map((k) => (lo[k] + hi[k]) / 2);
+    const mv = (f) => ({ ...f, corners: f.corners.map(([x, y, z]) => [x - d[0], y - d[1], z]) }), H = Math.max(...cs.map((q) => q[2]));
+    const top = cs.reduce((a, q) => (q[2] > a[2] ? q : a), cs[0]);
+    m = Object.freeze({ card, L: r4(hi[1] - lo[1]), W: r4(hi[0] - lo[0]), H: r4(H), roof: { y: r4(top[1] - d[1]), z: r4(top[2]) },
+      paint: A.filter((f, i) => f.fill !== B[i].fill).map(mv), trim: A.filter((f, i) => f.fill === B[i].fill).map(mv) });
     MODELS.set(card, m);
     if (MODELS.size > 32) MODELS.delete(MODELS.keys().next().value);
     return m;

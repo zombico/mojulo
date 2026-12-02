@@ -24,7 +24,7 @@
  * Metres, the design's frame (x east, y north, z up). Pure; seeded dice only.
  */
 import { designMachi } from './design.js';
-import { machiyaOf, ieOf, hallOf, toriiOf, toroAt, poleAt, tenpoOf, parkingOf, apatoOf, mansionOf, konbiniOf, mirrorAt, qilouOf, toutiancuoOf, bieshuOf, templeOf, scooterTemplate, hanokOf, villaOf, dandokOf, sanggaOf, sachalOf, siheyuanOf, zijianOf, nongfangOf, siOf, oldRowOf, tubeOf, ruanyokOf, nhavuonOf, vacantOf, stallAt, tuktukTemplate, watOf, chuaOf, straitsOf, shoplotOf, teresOf, bahaynabatoOf, pinoyOf, bungalowOf, masjidOf, iglesiaOf, jeepneyTemplate, tricycleTemplate } from './build.js';
+import { machiyaOf, ieOf, hallOf, toriiOf, toroAt, poleAt, tenpoOf, parkingOf, apatoOf, mansionOf, konbiniOf, mirrorAt, qilouOf, toutiancuoOf, bieshuOf, templeOf, scooterTemplate, hanokOf, villaOf, dandokOf, sanggaOf, sachalOf, siheyuanOf, zijianOf, nongfangOf, siOf, oldRowOf, tubeOf, ruanyokOf, nhavuonOf, vacantOf, stallAt, watOf, chuaOf, straitsOf, shoplotOf, teresOf, bahaynabatoOf, pinoyOf, bungalowOf, masjidOf, iglesiaOf } from './build.js';
 import { area, less, lessAll } from './rects.js';
 import { readGeocube, geocubeReadout } from '../../era/geocube.js';
 import { readPaint, cubeLookSpec, lookLight, hourSky } from '../../city/plan/look.js';
@@ -39,7 +39,7 @@ import { dressTownFace } from '../../era/town-dress.js';
 import { plantPool, plantRepeats } from '../../vegetation/pool.js';
 import { SPECIES } from '../../vegetation/species.js';
 import { streamOf } from '../../city/plan/dice.js';
-import { townFleet, pickCar, parkCar, carRepeats, CAR_PAINT_HEX } from '../cars.js';
+import { townFleet, pickCar, parkCar, carRepeats, carModel, CAR_PAINT_HEX } from '../cars.js';
 
 const r5 = (v) => Math.round(v * 1e5) / 1e5 + 0;
 const P3 = (p) => p.map(r5);
@@ -195,8 +195,8 @@ export function assembleMachiScene(m, ctx = {}) {
       if (Rj() >= Rg.jeepneys) continue;
       const side = Rj() < 0.5 ? 0 : 1, cv = side ? across[1] - gut - 1.05 : across[0] + gut + 1.05, x = ax ? t : cv, y = ax ? cv : t, dir = ax ? [side ? -1 : 1, 0] : [0, side ? 1 : -1];
       jeepneys.push({ pos: P3([x, y, S(x, y) + 0.01]), rotZ: r5(Math.atan2(-dir[0], dir[1])), tint: lin(C.jeepney[Math.floor(Rj() * C.jeepney.length)]) });
-      const [hx, hy] = ax ? [2.9, 1.0] : [1.0, 2.9];
-      colliders.push({ min: P3([x - hx, y - hy, S(x, y)]), max: P3([x + hx, y + hy, S(x, y) + 2.3]), of: 'jeepney' });
+      const [hx, hy] = ax ? [3.2, 1.0] : [1.0, 3.2];
+      colliders.push({ min: P3([x - hx, y - hy, S(x, y)]), max: P3([x + hx, y + hy, S(x, y) + 2.35]), of: 'jeepney' });
     }
   }
   // ── the lots: each its pad, its open ground, its stone faces, its building ──
@@ -236,15 +236,17 @@ export function assembleMachiScene(m, ctx = {}) {
     anchors.push({ id: `house-${pl.id}`, kind: 'house', use: pl.shop || pl.type === 'tenpo' || pl.type === 'konbini' ? 'shop' : pl.type === 'parking' ? 'parking' : 'dwelling', row: pl.type, cell: pl.cell, at: P3(door), N: P3([-pl.ey[0], -pl.ey[1], 0]), floor: r5(pl.pad), box: { min: P3([q[0], q[1], pl.pad]), max: P3([q[2], q[3], pl.pad + B.top]) } });
     built++; if (pl.shop || pl.type === 'tenpo' || pl.type === 'konbini' || P.arcade) shops++; if (P.kura) kura++;
     // (its scooters: a row along its arcade, noses to its shop; a pair in a villa's yard)
-    // (a stall on its apron, the region's share: its cart, its parasol, its stools; a tuk-tuk waiting by some)
+    // (a stall on its apron, the region's share: its cart, its parasol, its stools; a tuk-tuk or a tricycle waiting by
+    // some, the scooters' row parted round it)
     const stall = !!(Rg.stalls && P.apron && streamOf(seed, 'machi-stall', pl.id)() < Rg.stalls);
     if (stall) for (const f of stallAt(pl.w / 2, P.apron * 0.5, streamOf(seed, 'machi-stall-dress', pl.id), C)) put(f.c.map(([u, v, z]) => Wd(pl, u, v, z + 0.01)), `geotown:${f.role}`, f.hex, outW(pl, f.out));
-    if (Rg.tuktuks && P.apron && !stall) { const Rk = streamOf(seed, 'machi-tuktuk', pl.id); if (Rk() < Rg.tuktuks) { const p = Wd(pl, pl.w / 2, P.apron * 0.5, 0.01); tuktuks.push({ pos: P3(p), rotZ: r5(Math.atan2(-pl.ex[0], pl.ex[1])), tint: lin(SCOOTER_PAINT[Math.floor(Rk() * SCOOTER_PAINT.length)]) }); } }
-    if (Rg.tricycles && P.apron && !stall) { const Rk = streamOf(seed, 'machi-tricycle', pl.id); if (Rk() < Rg.tricycles) { const p = Wd(pl, pl.w / 2, P.apron * 0.5, 0.01); tricycles.push({ pos: P3(p), rotZ: r5(Math.atan2(-pl.ex[0], pl.ex[1])), tint: lin((C.jeepney ?? SCOOTER_PAINT)[Math.floor(Rk() * (C.jeepney ?? SCOOTER_PAINT).length)]) }); } }
+    let hire = false;
+    if (Rg.tuktuks && P.apron && !stall) { const Rk = streamOf(seed, 'machi-tuktuk', pl.id); if (Rk() < Rg.tuktuks) { hire = true; const p = Wd(pl, pl.w / 2, P.apron * 0.5, 0.01); tuktuks.push({ pos: P3(p), rotZ: r5(Math.atan2(-pl.ex[0], pl.ex[1])), tint: lin(SCOOTER_PAINT[Math.floor(Rk() * SCOOTER_PAINT.length)]) }); } }
+    if (Rg.tricycles && P.apron && !stall) { const Rk = streamOf(seed, 'machi-tricycle', pl.id); if (Rk() < Rg.tricycles) { hire = true; const p = Wd(pl, pl.w / 2, P.apron * 0.5, 0.01); tricycles.push({ pos: P3(p), rotZ: r5(Math.atan2(-pl.ex[0], pl.ex[1])), tint: lin((C.jeepney ?? SCOOTER_PAINT)[Math.floor(Rk() * (C.jeepney ?? SCOOTER_PAINT).length)]) }); } }
     if (Rg.scooters) {
       const row = (depth, dz) => Array.from({ length: Math.max(0, Math.floor((pl.w - 1.1) / 0.85)) }, (_, k) => [0.75 + 0.85 * k, depth * 0.5, dz]);
       const yard = ['bieshu', 'nongfang', 'ruanyok', 'nhavuon', 'teres', 'bungalow'].includes(pl.type);
-      const at = (P.arcade ? row(P.arcade, ARCADE_RISE) : P.apron ? row(P.apron, 0.01) : yard ? [[0.8, 1.4, 0.01], [1.7, 1.4, 0.01]] : []).filter(([u]) => !stall || Math.abs(u - pl.w / 2) > 1.6);
+      const at = (P.arcade ? row(P.arcade, ARCADE_RISE) : P.apron ? row(P.apron, 0.01) : yard ? [[0.8, 1.4, 0.01], [1.7, 1.4, 0.01]] : []).filter(([u]) => !(stall || (hire && !P.arcade)) || Math.abs(u - pl.w / 2) > (hire ? 1.9 : 1.6));
       at.forEach(([u, v, dz], k) => {
         const Rs = streamOf(seed, 'machi-scooter', `${pl.id}:${k}`);
         if (Rs() >= Rg.scooters) return;
@@ -441,9 +443,11 @@ export function assembleMachiScene(m, ctx = {}) {
     treeFaces += placed.stats.drawnFaces; repeats.push(...placed.repeats); Object.assign(textures, pools[sp].textures || {});
   }
   repeats.push(...carRepeats(carsAt, { group: 'geotown:car' }));
-  if (tuktuks.length) { const Tk = tuktukTemplate(); repeats.push({ group: 'geotown:tuktuk-paint', template: Tk.paint, transforms: tuktuks }, { group: 'geotown:tuktuk-trim', template: Tk.trim, transforms: tuktuks.map(({ tint, ...t }) => t) }); }
-  if (tricycles.length) { const Tk = tricycleTemplate(); repeats.push({ group: 'geotown:tricycle-paint', template: Tk.paint, transforms: tricycles }, { group: 'geotown:tricycle-trim', template: Tk.trim, transforms: tricycles.map(({ tint, ...t }) => t) }); }
-  if (jeepneys.length) { const Tk = jeepneyTemplate(); repeats.push({ group: 'geotown:jeepney-paint', template: Tk.paint, transforms: jeepneys }, { group: 'geotown:jeepney-trim', template: Tk.trim, transforms: jeepneys.map(({ tint, ...t }) => t) }); }
+  // (the local hires and the jeepneys are the vehicle registry's: the cycle shelf's tuk-tuk and tricycle taxi, the city
+  // trucks' jeepney, each one model a town (geotown/cars.js carModel), its paint tinted a vehicle)
+  if (tuktuks.length) { const Tk = carModel('cycle:tukTuk'); repeats.push({ group: 'geotown:tuktuk-paint', template: Tk.paint, transforms: tuktuks }, { group: 'geotown:tuktuk-trim', template: Tk.trim, transforms: tuktuks.map(({ tint, ...t }) => t) }); }
+  if (tricycles.length) { const Tk = carModel('cycle:tricycleTaxi'); repeats.push({ group: 'geotown:tricycle-paint', template: Tk.paint, transforms: tricycles }, { group: 'geotown:tricycle-trim', template: Tk.trim, transforms: tricycles.map(({ tint, ...t }) => t) }); }
+  if (jeepneys.length) { const Tk = carModel('loft:jeepney'); repeats.push({ group: 'geotown:jeepney-paint', template: Tk.paint, transforms: jeepneys }, { group: 'geotown:jeepney-trim', template: Tk.trim, transforms: jeepneys.map(({ tint, ...t }) => t) }); }
   if (scooters.length) { const Tp = scooterTemplate(); repeats.push({ group: 'geotown:scooter-paint', template: Tp.paint, transforms: scooters }, { group: 'geotown:scooter-trim', template: Tp.trim, transforms: scooters.map(({ tint, ...t }) => t) }); }
   // ── the route: through every lane piece by its joins from the first, out and back, and up each shrine's approach ──
   const route = [], cellOf = new Map(d.cells.map((c) => [c.id, c])), byIJ = new Map(d.cells.map((c) => [`${c.i},${c.j}`, c]));
