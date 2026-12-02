@@ -354,3 +354,9 @@
   sight. A Praetor is kept to its fight's ground: the boss director's opt-in `field` (boss.js), a charge or a carried
   lunge stopping at its edge, every Praetor's the sand or the room it is fought on (tasks.js). And the pit is larger: the
   deep hall's throne room 44 metres square, its sand about 34 across, where it was 32 and 22.
+- A Praetor walks at its own walk's pace. Each stalked on its slow, heavy walk at its bestiary class's speed (3.6, 2.4
+  and 5.1 m/s for the first three) over a jog's stride, so its feet slid and it read as a body that only follows the
+  knight. Its pace is now its walk's: the ground its walk covers a cycle (praetors.js `PRAETOR_STRIDE`, measured on its
+  cast's body as the hero door walks its row's dials), at its tier, over the walk's seconds (`praetorPace`; Svothrir
+  0.62 m/s, Caillus 0.71, Volgoth 0.78), its stride the same ground, so its feet stay planted; it closes on the knight
+  with its lunges and charges. A Praetor walked faster is its row's walk words (`seconds`, `strideLength`).

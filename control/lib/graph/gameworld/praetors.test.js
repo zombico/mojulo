@@ -84,7 +84,33 @@ describe('a Praetor\'s look', () => {
     expect(C.figures[e.body.figure].moves).toEqual({ ...PRAETOR_MOVES });
     // (its weapon dragged where its row says so: the page's chain and ball)
     expect(C.figures[e.body.figure].drag).toEqual(P.drag ? { ...P.drag } : undefined);
+    // (and it walks at its own walk's pace, its stride its walk's ground: its feet never slide)
+    expect(e.rule).toMatchObject(praetorPace(id));
   });
+});
+
+// ITS PACE (PRAETOR_STRIDE, praetorPace): the ground its walk covers a cycle, measured on its cast's body as the hero door
+// walks it on its row's dials, and its speed that over its walk's seconds at its tier. One Praetor here (the slowest
+// walk's, picked in code); praetors.deep.test.js measures them all
+import { PRAETOR_STRIDE, PRAETOR_WALK, praetorPace } from './praetors.js';
+import { motionPlan, heroLocomotion } from '../polygonizer/hero-motion.js';
+import { validateRig } from '../polygonizer/station-loft-rig.js';
+import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
+const walkGround = (id) => {
+  const F = praetorFigure(id), R = validateRig(expandLayeredManifest({ kind: 'layered', hero: heroRecord({ cast: F.cast.pole, build: F.cast.build }) }).recipe.rig);
+  const sp = motionPlan({ walk: F.motion.walk }).walk;
+  return heroLocomotion(sp.spec, R, { frames: 24, tilt: sp.tilt }).v(sp.seconds) * sp.seconds;
+};
+describe('a Praetor\'s pace', () => {
+  it('is its own walk\'s: the ground a cycle covers as measured, over the walk\'s seconds, at its tier', () => {
+    const id = PRAETOR_IDS.reduce((a, b) => ((PRAETORS[a].walk?.seconds ?? PRAETOR_WALK.seconds) >= (PRAETORS[b].walk?.seconds ?? PRAETOR_WALK.seconds) ? a : b));
+    expect(walkGround(id)).toBeCloseTo(PRAETOR_STRIDE[id], 2);
+    const P = PRAETORS[id], sec = P.walk?.seconds ?? PRAETOR_WALK.seconds, pace = praetorPace(id);
+    expect(pace.stride).toBeCloseTo(PRAETOR_STRIDE[id] * P.tier, 3);
+    expect(pace.speed).toBeCloseTo((PRAETOR_STRIDE[id] * P.tier) / sec, 3);
+    // (a stalk, never a jog: slower than the knight's walk would be quick)
+    expect(pace.speed).toBeLessThan(KNIGHT_BODY.speed);
+  }, 120_000);
 });
 
 // ITS SHIELD (a row's `shield`: PRAETOR_SHIELD, raised by the boss director between its moves): a blow at its front blocked,

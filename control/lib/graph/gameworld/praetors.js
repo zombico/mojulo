@@ -53,6 +53,8 @@
  *   PRAETOR_MOVES     the states its figure plays its own clips for in its duel: its stance standing, its walk on the
  *                       move (never the library's walk or jog)
  *   weaponHand(figure) → 'left' | 'right': the hand its weapon is in (its gear's), right where it holds none
+ *   PRAETOR_STRIDE    the ground each Praetor's walk covers a cycle; praetorPace(id) → { speed, stride }: its pace on
+ *                       the field its own walk's at its tier, never the class's speed over a walk that slides
  *   praetorDoor(id)   → its finish's door words (bake, rim) for the hero door, beside its figure's
  *   praetorLaws(id)   → boss/bosses.js bossLaws on the knight's body
  *
@@ -76,6 +78,15 @@ export const PRAETOR_MOVES = f({ idle: 'stance', walk: 'walk', forward: 'walk', 
 const LEG_WORDS = ['support', 'stance', 'stagger', 'heelL', 'heelR'];
 /** the knight's body as the boss laws measure it: its run, and its roll (40 frames, about 3.2 m, invincible 24 frames)
  *  as the dive a hazard is escaped through; no jump */
+/** THE GROUND A PRAETOR'S WALK COVERS: its walk's metres a cycle at its tier's 1 (the hero door's walk on its row's dials,
+ *  measured on its cast's body: hero-motion.js heroLocomotion, the stance foot's travel), so its pace on the field is
+ *  its own walk's and its feet never slide (praetorPace). praetors.test.js measures one again; the deep sweep all */
+export const PRAETOR_STRIDE = f({ svothrir: 0.784, volgoth: 0.939, caillus: 0.876, horthval: 0.805, hokkori: 0.805, nekros: 0.805, steelhead: 0.857, morguis: 0.691 });
+/** a Praetor's pace on the field: { speed, stride } its own walk's at its tier (its cycle's ground over its seconds) */
+export const praetorPace = (id) => {
+  const P = rowOf(id), seconds = { ...PRAETOR_WALK, ...(P.walk ?? {}) }.seconds, stride = PRAETOR_STRIDE[id] * P.tier;
+  return { speed: Math.round((stride / seconds) * 1000) / 1000, stride: Math.round(stride * 1000) / 1000 };
+};
 export const KNIGHT_BODY = f({ speed: 4.2, reaction: 0.6, dive: f({ dist: 3.2, dur: 0.667, iframes: 0.4 }) });
 
 /** a Praetor's SHIELD, the guard rule (worlds/controllable/combat-melee.js guardMeets) its row's `shield` gives it: a blow
