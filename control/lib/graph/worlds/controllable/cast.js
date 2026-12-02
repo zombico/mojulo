@@ -39,7 +39,8 @@
  *     spawn / vanish { with? }   a TRANSIT the page plays as it comes or goes (smoke, hologram, scan, transporter):
  *                         e.transit = { is, dir: 'in' | 'out', t0 }
  *     transfigure { into, with? }   who becomes into (minted asleep): into wakes where who stands, facing as it faces,
- *                         who goes; both carry the transit (default galvatron), linked by `to` / `from`
+ *                         who goes; both carry the transit (default galvatron), linked by `to` / `from`; with
+ *                         'cut' none, the one swapped for the other in a frame (a figure run through its poses)
  *     puff { at?, is?, color?, shake?, spec?, scale? }   a moment at a place or at who's feet (state.moments: { is, at,
  *                         t0, color? }, kept 3 s); shake: the camera shakes too; spec: an explosion (its parts, kept
  *                         its dur; a chain is several, scattered and staggered), scale sizing it
@@ -192,7 +193,8 @@ export function buildCast(E) {
         if (!B || B === e || B.isCamera || e.gone) continue;
         const is = typeof o.with === 'string' ? o.with : 'galvatron';
         castOps(state, [{ op: 'spawn', who: B.id, at: e.transform.pos.slice(), face: (e.transform.heading || 0) / DEG }, { op: 'vanish', who: e.id }]);
-        e.transit = { is, dir: 'out', t0: t, to: B.id }; B.transit = { is, dir: 'in', t0: t, from: e.id };
+        // (a cut: no transit, the one swapped for the other in a frame: a figure run through its poses, a fold)
+        if (is !== 'cut') { e.transit = { is, dir: 'out', t0: t, to: B.id }; B.transit = { is, dir: 'in', t0: t, from: e.id }; }
         continue;
       }
       if (o.op === 'puff') { puff(state, o, Array.isArray(o.at) ? pt3(o.at, 0) : feet(e)); continue; }

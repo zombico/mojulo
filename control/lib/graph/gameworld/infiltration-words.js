@@ -83,13 +83,14 @@ export function readInfiltration(v, at = 'infiltration') {
   // moored in it; its places said from the middle of its hall on its floor, its cover its rooms' stock)
   let building = null;
   if (v.ground?.building !== undefined) {
-    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'ship', 'parked', 'cage', 'line'];
+    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'ship', 'parked', 'cage', 'line'];
     if (!isObj(B) || Object.keys(B).some((k) => !BK.includes(k)) || typeof B.use !== 'string') fail(`.ground.building is { ${BK.join(', ')} }: a building its program builds, played in its hall`);
     if (B.in !== undefined && !['hall', 'building'].includes(B.in)) fail(`.ground.building.in is 'hall' (played in its hall, places from its middle) or 'building' (the whole of it, places from its way in)`);
     if (B.scale !== undefined && !(Number.isFinite(B.scale) && B.scale >= 1 && B.scale <= 2)) fail('.ground.building.scale is 1 to 2 (laid larger for a third-person camera)');
     if (B.line !== undefined && !(B.line === true && B.parked !== undefined && B.cage === undefined)) fail('.ground.building.line is true: its parked vehicles a line down its hall\'s middle, each in its station, the line\'s console at its far end (it needs `parked`, and is not caged)');
     if (B.layouts !== undefined && !isObj(B.layouts)) fail('.ground.building.layouts is the program\'s room layouts (era/room-layouts.js): { <room or role>: <layout> | { layout, …dials } }');
     if (B.cage !== undefined && !(B.cage === true && B.parked !== undefined)) fail('.ground.building.cage is true: its parked vehicles behind a locked mesh cage, a console of screens before it (it needs `parked`)');
+    if (B.clear !== undefined && B.clear !== true) fail('.ground.building.clear is true: its hall bare of its stock (a sea pen\'s quays without their freight), its walls, doors and lamps kept');
     if (B.fight !== undefined && !(B.fight === true || isObj(B.fight))) fail('.ground.building.fight is the program\'s fighting-map dials (era/programs.js FIGHT): true, or { cover?, rings?, … }: its halls broken by their own stock');
     if (B.ship !== undefined) mooredWords(B.ship, '.ground.building.ship', 'from the middle of its hall', fail);
     if (Array.isArray(v.cover) && v.cover.length) fail('.cover is a box of our own; in a building the cover is its rooms\' stock (era/stocking.js)');
@@ -194,17 +195,26 @@ export function readInfiltration(v, at = 'infiltration') {
   });
   // MACHINES: a shelf's figure, still, a scene moves (a walker raised on its platform, a submarine dived): a mecha frame
   // (`mecha`, an archetype, and its `pose`: a stance's name) or a craft (`craft`, an archetype), standing `z` over the
-  // floor (below it: in the basement), its heading in degrees, `hidden` until a scene spawns it
-  if (!Array.isArray(v.machines ?? [])) fail('.machines is a list of shelf figures a scene moves: { id, mecha | craft, pose?, at, z?, heading?, hidden? }');
+  // floor (below it: in the basement), its heading in degrees, `hidden` until a scene spawns it; a mecha's `palette` (the
+  // shelf's paint, by its id), and its `fold` into another of the level's mecha (the same frame at another stance) in
+  // `steps` poses between them, each a machine `<id>-fold-<k>` asleep, so a scene runs it through them (transfigure, with: cut)
+  if (!Array.isArray(v.machines ?? [])) fail('.machines is a list of shelf figures a scene moves: { id, mecha | craft, pose?, palette?, fold?, at, z?, heading?, hidden? }');
   const machines = (v.machines ?? []).map((b, i) => {
     const w = `.machines[${i}]`;
-    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'mecha', 'craft', 'pose', 'at', 'z', 'heading', 'hidden'].includes(k))) fail(`${w} is { id, mecha | craft, pose?, at, z?, heading?, hidden? }`);
+    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'mecha', 'craft', 'pose', 'palette', 'fold', 'at', 'z', 'heading', 'hidden'].includes(k))) fail(`${w} is { id, mecha | craft, pose?, palette?, fold?, at, z?, heading?, hidden? }`);
     if ((typeof b.mecha === 'string') === (typeof b.craft === 'string')) fail(`${w} names one shelf figure: mecha (a frame's archetype) or craft (a craft's)`);
     if (b.pose !== undefined && !(typeof b.pose === 'string' && b.mecha)) fail(`${w}.pose is a mecha frame's stance (a name)`);
     if (b.z !== undefined && !(Number.isFinite(b.z) && b.z >= -40 && b.z <= 40)) fail(`${w}.z is metres over the floor (under it: below), -40 to 40`);
     if (b.heading !== undefined && !Number.isFinite(b.heading)) fail(`${w}.heading is degrees`);
-    return { id: named(b.id, w), ...(b.mecha ? { mecha: b.mecha } : { craft: b.craft }), ...(b.pose ? { pose: b.pose } : {}), at: place(b.at, `${w}.at`), z: r2(b.z ?? 0), heading: r2(b.heading ?? 0), ...(b.hidden ? { hidden: true } : {}) };
+    if (b.palette !== undefined && !(typeof b.palette === 'string' && b.palette && b.mecha)) fail(`${w}.palette is a mecha frame's paint (the shelf's palette id)`);
+    if (b.fold !== undefined && !(b.mecha && isObj(b.fold) && Object.keys(b.fold).every((k) => k === 'into' || k === 'steps') && typeof b.fold.into === 'string' && Number.isInteger(b.fold.steps) && b.fold.steps >= 2 && b.fold.steps <= 12)) fail(`${w}.fold is { into: '<machine id>', steps: 2 to 12 }: a mecha folding into another of the level's machines, the same frame at another stance`);
+    return { id: named(b.id, w), ...(b.mecha ? { mecha: b.mecha } : { craft: b.craft }), ...(b.pose ? { pose: b.pose } : {}), ...(b.palette ? { palette: b.palette } : {}), ...(b.fold ? { fold: { into: b.fold.into, steps: b.fold.steps } } : {}), at: place(b.at, `${w}.at`), z: r2(b.z ?? 0), heading: r2(b.heading ?? 0), ...(b.hidden ? { hidden: true } : {}) };
   });
+  for (const [i, b] of machines.entries()) {
+    if (!b.fold) continue;
+    const T = machines.find((m) => m.id === b.fold.into);
+    if (!T || T === b || T.mecha !== b.mecha) fail(`.machines[${i}].fold.into names another of the level's machines, the same mecha frame (${b.mecha})`);
+  }
   if (!Array.isArray(v.tasks ?? [])) fail('.tasks is a list');
   const tasks = (v.tasks ?? []).map((t, i) => {
     const w = `.tasks[${i}]`;

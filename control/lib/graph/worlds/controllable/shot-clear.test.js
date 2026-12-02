@@ -77,4 +77,12 @@ describe('a shot on a big subject', () => {
     expect(st.camera.transform.pos).toEqual([30, -10, 1.6]);
     expect(st.camera.lookAt[1]).toBeCloseTo(20, 5);
   });
+
+  it('a cut transfigure swaps one body for the next where it stands, with no transit: a machine run through its poses', () => {
+    const fig = (id, extra = {}) => ({ id, rule: { type: 'static' }, body: { type: 'box', size: [2, 2, 2], radius: 1 }, transform: { pos: [0, 0, 0], heading: 0 }, ...extra });
+    const st = E.createWorld({ entities: [fig('a', { transform: { pos: [5, 6, 1], heading: 1 } }), fig('b', { dormant: true }), { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'a' }, transform: { pos: [0, 50, 5], heading: 0 } }], pilot: 'a', camera: 'cam' });
+    E.castOps(st, [{ op: 'transfigure', who: 'a', into: 'b', with: 'cut' }]);
+    expect(st.byId.b.dormant).toBeFalsy(); expect(st.byId.b.transform.pos).toEqual([5, 6, 1]);
+    expect(st.byId.a.transit).toBeFalsy(); expect(st.byId.b.transit).toBeFalsy();
+  });
 });

@@ -82,7 +82,7 @@ export const CAST_THEN = Object.freeze({
   aim: '{ aim: { who, target? } } it turns to target (a character) and raises its gun at it, a round never fired; no target: it lowers it',
   status: `{ status: { who, is, look?, for?, color? } } the character carries a status: is is any name you give it; look is how it shows on the body as it moves (a preset: ${LOOK_NAMES.join(', ')}; a name in play.looks; or its layers), defaulting to the look called is; for seconds, until lifted, or until the cue ends`,
   lift: '{ lift: who | { who, is? } } take a status off (no is: all of them)',
-  transfigure: '{ transfigure: { who, into, with? } } who becomes into (a character minted asleep): into wakes where who stands and who goes; with: galvatron (default: skin to wire, the form morphs, re-skin) or any transit',
+  transfigure: '{ transfigure: { who, into, with? } } who becomes into (a character minted asleep): into wakes where who stands and who goes; with: galvatron (default: skin to wire, the form morphs, re-skin), any transit, or cut (swapped in a frame: a machine run through its fold\'s poses)',
   puff: `{ puff: who | { who? | at: place, is?, color?, shake?: 0..1 } } a moment at a character's feet or a place: is ${PUFFS.join(', ')} (smoke by default); shake shakes the camera too`,
   shake: '{ shake: k | { k, for? } } the camera shakes, k 0..1 (0.5 a thump, 1 a quake), over for seconds (0.4), dying away',
   explode: `{ explode: who | { who? | at: place, is?, color?, scale? } } an explosion at a character's feet or a place: is a preset (${EXPLOSION_NAMES.join(', ')}), a name in play.explosions, or its parts (blast by default); scale sizes it`,
@@ -234,7 +234,7 @@ export function readCastEffect(k, t, where, ctx = {}) {
   if (k === 'rearm' && o.by !== undefined) { if (!(Number.isInteger(o.by) && o.by > 0)) throw new Error(`${w}.by is how many rounds`); out.by = o.by; }
   if (k === 'heal' && o.by !== undefined) { if (!(Number.isFinite(o.by) && o.by > 0)) throw new Error(`${w}.by is how much hp it gives`); out.by = o.by; }
   if ((k === 'spawn' || k === 'vanish' || k === 'transfigure') && o.with !== undefined) {
-    if (!TRANSITS.includes(o.with)) throw new Error(`${w}.with is how it comes or goes: ${TRANSITS.join(', ')}`);
+    if (!TRANSITS.includes(o.with) && !(k === 'transfigure' && o.with === 'cut')) throw new Error(`${w}.with is how it comes or goes: ${TRANSITS.join(', ')}${k === 'transfigure' ? ', or cut (no transit: the one swapped for the other in a frame)' : ''}`);
     out.with = o.with;
   }
   if (k === 'transfigure') { if (!isStr(o.into) || o.into === who) throw new Error(`${w}.into is the character it becomes (minted asleep)`); out.into = o.into; }

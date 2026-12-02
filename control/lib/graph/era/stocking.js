@@ -177,7 +177,7 @@ export function stockLaws(plan, items, openings) {
   out.push({ id: 'extinguisher-by-exit', ok: !bare.length, says: bare.length ? `${bare.slice(0, 4).join(', ')}${bare.length > 4 ? ` and ${bare.length - 4} more` : ''}: no extinguisher within ${EXIT_REACH} m` : `an extinguisher within ${EXIT_REACH} m of every exit of a stocked room` });
   // every stocked role holds some of its stock
   const T = plan.stock === 'hospital' ? HOSPITAL_STOCK : STOCK;
-  const empty = plan.rooms.filter((r) => T[roleOf(r.id)] && !(by.get(r.id) ?? []).some((it) => T[roleOf(r.id)].some(([k]) => k === it.kind))).map((r) => r.id);
+  const empty = plan.rooms.filter((r) => T[roleOf(r.id)] && !(plan.bare && plan.bare.includes(roleOf(r.id))) && !(by.get(r.id) ?? []).some((it) => T[roleOf(r.id)].some(([k]) => k === it.kind))).map((r) => r.id);
   out.push({ id: 'stocked', ok: !empty.length, says: empty.length ? `${empty.slice(0, 6).join(', ')}${empty.length > 6 ? ` and ${empty.length - 6} more` : ''}: none of its stock fits` : 'every room holds its stock' });
   return out;
 }

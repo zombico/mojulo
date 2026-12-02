@@ -440,3 +440,9 @@
   and turns with its subjects, for what no frame holds inside a hall, a submarine the basin's length or a walker walking
   off (rules-basic `shot`, the scenes reader and card). The aftermath's shots are set cameras: high over the well, low on
   the quay as it crests, down the west quay as it walks, high behind its gun, the east quay for the hull, the dive.
+- A machine takes a `palette` (the mecha shelf's paint) and a `fold` into another of the level's mecha, the same frame at
+  another stance, in `steps` poses between: each joint and the pelvis carried a step of the way, each pose a machine
+  `<id>-fold-<k>` asleep. A transfigure `with: 'cut'` swaps one for the next in a frame, no transit, so a scene runs a
+  machine through its fold as an animation. A building's `clear: true` leaves its hall bare of its stock (the program's
+  `bare`, by role: a sea pen's quays without their freight). The aftermath's walker is painted arctic white against the
+  dock, folds into its rolled form in eight poses, and its quays stand clear.

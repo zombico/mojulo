@@ -6,7 +6,7 @@
  *
  *   cd control
  *   node scripts/spikes/jericho/build.mjs --out /abs/dir [--hero <ref>] [--garrison name=<ref>,…] [--level <id>] [--world <file>]
- *     [--cast <file> | --no-cast]
+ *     [--cast <file> | --no-cast] [--cdn]   (--cdn: three from its CDN, not inlined: the page an artifact host serves)
  *
  * THE CAST (cast.json beside the world, `--cast` another): Coral and the garrison its guards wear, each a ref and the words
  * it was made from (create_character's). Every build plays them: a ref the database does not hold (a fresh session,
@@ -69,7 +69,7 @@ for (const st of gameStages(W)) {
   // form render, its rooms lit by their own lamps and its craft drawn as the shelf draws them)
   const formEra = L.args.manifest.kind === 'geocube' || (L.args.manifest.kind === 'stage' && L.args.manifest.program);
   const { payload } = await resolveWorldScene({ ref, title: L.args.title, manifest: L.args.manifest }, { live: true, ...(formEra ? { era: 'gen-7' } : {}) });
-  const html = emitThreeWorld({ ...payload, wireframe: false, walk: true, spin: false, decollide: true, hud: false, inline: true });
+  const html = emitThreeWorld({ ...payload, wireframe: false, walk: true, spin: false, decollide: true, hud: false, ...(argv.includes('--cdn') ? { cdn: true } : { inline: true }) });
   const file = path.join(out, `${st.level}.html`);
   fs.writeFileSync(file, html);
   console.log(`jericho: ${file} (${(html.length / 1e6).toFixed(2)} MB) · ${payload.entities.map((e) => e.id).join(', ')}${(L.laws ?? []).length ? ` · laws ${L.laws.filter((l) => !l.holds).length} advised` : ''}`);

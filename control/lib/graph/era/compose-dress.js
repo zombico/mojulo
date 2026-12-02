@@ -409,6 +409,8 @@ export function layProps(plan) {
     // a military base's building or a hospital's (plan.use): each room its stock (stocking.js) in place of the register's clusters, and
     // an extinguisher by each of its doorways; a room the tables do not stock (a corridor, a core) holds none of it
     // (a town's building, the vernacular register: its room's role's stock, stocking.js TOWN_STOCK; no extinguisher)
+    // (a room its program leaves bare, by role: none of its stock, nor its extinguishers)
+    if (plan.use && plan.bare && plan.bare.includes(roleOf(r.id))) continue;
     const LO = plan.layouts ? layoutOf(plan.layouts, r.id, roleOf(r.id)) : null;
     if (LO && layLayout(r, LO)) {
       // (a laid room keeps its walls' stock where it stands clear of the figure: a workshop's tool racks round its rows, a
@@ -511,7 +513,7 @@ export function layCover(plan, items = []) {
   };
   for (const r of plan.rooms) {
     const shelf = HALL_COVER[roleOf(r.id)];
-    if (!shelf) continue;
+    if (!shelf || (plan.bare && plan.bare.includes(roleOf(r.id)))) continue;
     const dice = mulberry32(hashOf(`cover|${r.id}`)), [blk, ...lows] = shelf.map(([k]) => k), low = lows[0] ?? null, P = PIECES[blk];
     // (a piece two cells long stands on the edge between them, any other in its cell's middle)
     const long = P.w >= 2 * C - 0.6, half = long ? C / 2 : 0;

@@ -3954,7 +3954,8 @@
                 "level": "used",
                 "soil": "ash"
               }
-            }
+            },
+            "clear": true
           }
         },
         "things": [
@@ -3982,7 +3983,12 @@
               72
             ],
             "z": -11.4,
-            "heading": -90
+            "heading": -90,
+            "palette": "arcticWhite",
+            "fold": {
+              "into": "siege-tank",
+              "steps": 8
+            }
           },
           {
             "id": "siege-tank",
@@ -3993,7 +3999,8 @@
               72
             ],
             "heading": -90,
-            "hidden": true
+            "hidden": true,
+            "palette": "arcticWhite"
           },
           {
             "id": "sub",
@@ -4470,13 +4477,100 @@
               "do": {
                 "transfigure": {
                   "who": "siege",
-                  "into": "siege-tank",
-                  "with": "galvatron"
+                  "into": "siege-fold-1",
+                  "with": "cut"
                 }
               }
             },
             {
-              "wait": 3
+              "wait": 0.3
+            },
+            {
+              "do": {
+                "transfigure": {
+                  "who": "siege-fold-1",
+                  "into": "siege-fold-2",
+                  "with": "cut"
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": {
+                "transfigure": {
+                  "who": "siege-fold-2",
+                  "into": "siege-fold-3",
+                  "with": "cut"
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": {
+                "transfigure": {
+                  "who": "siege-fold-3",
+                  "into": "siege-fold-4",
+                  "with": "cut"
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": {
+                "transfigure": {
+                  "who": "siege-fold-4",
+                  "into": "siege-fold-5",
+                  "with": "cut"
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": {
+                "transfigure": {
+                  "who": "siege-fold-5",
+                  "into": "siege-fold-6",
+                  "with": "cut"
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": {
+                "transfigure": {
+                  "who": "siege-fold-6",
+                  "into": "siege-fold-7",
+                  "with": "cut"
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": {
+                "transfigure": {
+                  "who": "siege-fold-7",
+                  "into": "siege-tank",
+                  "with": "cut"
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "wait": 0.6
             },
             {
               "shot": {

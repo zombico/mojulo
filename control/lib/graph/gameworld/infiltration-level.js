@@ -40,7 +40,8 @@ import { seaPen, SEA_PEN } from './sea-pen.js';
 import { cliffYard } from './cliff-yard.js';
 import { siteOf } from './infiltration-site.js';
 import { buildingOf } from './infiltration-building.js';
-import { MECHA_ARCHETYPES } from '../mecha-shelf/index.js';
+import { MECHA_ARCHETYPES, posedFrame } from '../mecha-shelf/index.js';
+import { MECHA_PALETTES } from '../mecha-shelf/mecha-common.js';
 import { mechaFootprint } from '../mecha-shelf/mecha-figure.js';
 import { CRAFT_ARCHETYPES, craftFootprint } from '../craft-shelf/index.js';
 // a machine's framing: its reach at most (a submarine framed whole would put the camera outside any hall), its look point
@@ -347,11 +348,24 @@ export function infiltrationCast(G, P0, { refs = {}, stunt = false } = {}) {
   // (the THINGS a scene moves: a box of their size and colour, unlit, its middle `z` over the floor; hidden till spawned)
   const things = (P.things ?? []).map((b) => ({ id: b.id, rule: { type: 'static' }, body: { type: 'mesh', shape: 'box', size: b.size.slice(), color: b.colour, marker: false }, transform: { pos: [b.at[0], b.at[1], r2(fl + b.z + b.size[2] / 2)], heading: 0 }, ...(b.hidden ? { dormant: true } : {}) }));
   // (the MACHINES a scene moves: the shelf's figure, a mecha frame in its stance or a craft, still; hidden till spawned)
-  const machines = (P.machines ?? []).map((b) => {
+  // (a fold: the frame's poses between its stance and its fold's, each joint and the pelvis carried a step of the way
+  // along, each a machine of its own asleep where the folding one stands: `<id>-fold-1` … `<id>-fold-<steps - 1>`, the last step
+  // the fold's own machine)
+  const M0 = P.machines ?? [], folds = M0.flatMap((b) => {
+    if (!b.fold) return [];
+    const T = M0.find((m) => m.id === b.fold.into), A = posedFrame(b.mecha, b.pose), B = posedFrame(T.mecha, T.pose);
+    return Array.from({ length: b.fold.steps - 1 }, (_, i) => {
+      const u = (i + 1) / b.fold.steps, at = (x, y) => r2(x + (y - x) * u);
+      const joints = Object.fromEntries(Object.keys(A.joints).map((k) => [k, at(A.joints[k], B.joints[k] ?? A.joints[k])]));
+      return { ...b, id: `${b.id}-fold-${i + 1}`, pose: { joints, root: A.root.t.map((v, k) => r2(at(v, B.root.t[k]))) }, fold: undefined, hidden: true };
+    });
+  });
+  const machines = [...M0, ...folds].map((b) => {
     if (b.mecha && !MECHA_ARCHETYPES[b.mecha]) throw new Error(`infiltration.machines: '${b.mecha}' is no mecha frame (${Object.keys(MECHA_ARCHETYPES).join(', ')})`);
     if (b.craft && !CRAFT_ARCHETYPES[b.craft]) throw new Error(`infiltration.machines: '${b.craft}' is no craft (${Object.keys(CRAFT_ARCHETYPES).join(', ')})`);
+    if (b.palette && !MECHA_PALETTES[b.palette]) throw new Error(`infiltration.machines: '${b.palette}' is no mecha paint (${Object.keys(MECHA_PALETTES).join(', ')})`);
     const fig = `machine-${b.id}`;
-    figures[fig] = b.mecha ? { mecha: { archetype: b.mecha, ...(b.pose ? { pose: b.pose } : {}) } } : { craft: { archetype: b.craft } };
+    figures[fig] = b.mecha ? { mecha: { archetype: b.mecha, ...(b.pose ? { pose: b.pose } : {}), ...(b.palette ? { palette: b.palette } : {}) } } : { craft: { archetype: b.craft } };
     // (its size the shelf's, so a shot frames it as the machine it is: room round it by its reach (MACHINE.reach at most,
     // a shot inside a hall), looked at at half its height)
     const F = b.mecha ? mechaFootprint({ archetype: b.mecha, ...(b.pose ? { pose: b.pose } : {}) }) : (() => { const q = craftFootprint(b.craft); return { L: q.max[1] - q.min[1], W: q.max[0] - q.min[0], H: q.max[2] - q.min[2] }; })();

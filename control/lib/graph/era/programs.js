@@ -246,12 +246,14 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
   const use = program.use, P = PROGRAMS[use];
   if (!P) throw new Error(`program: use '${use}' is not one (${PROGRAM_IDS.join(', ')})`);
   // (a building's settings are its plan's: storeys, wings, loading, bays; a house's are its rooms')
-  const settings = P.shape === 'core' ? ['use', 'seed', 'civilization', 'storeys', 'wings', 'loading', 'bays', 'basement', 'fight', 'layouts', 'scale', 'vents', 'windows'] : ['use', 'seed', 'rooms', 'add', 'civilization', 'scale', 'fight', 'layouts', 'vents', 'windows'];
+  const settings = P.shape === 'core' ? ['use', 'seed', 'civilization', 'storeys', 'wings', 'loading', 'bays', 'basement', 'fight', 'layouts', 'bare', 'scale', 'vents', 'windows'] : ['use', 'seed', 'rooms', 'add', 'civilization', 'scale', 'fight', 'layouts', 'bare', 'vents', 'windows'];
   for (const k of Object.keys(program)) if (!settings.includes(k)) throw new Error(`program: '${k}' is not a setting (${settings.join(', ')})`);
   // (designed as a fighting map, opt-in: FIGHT)
   const fight = readFight(program.fight);
   // (a room's floor laid in a figure, opt-in: room-layouts.js)
   const layouts = readLayouts(program.layouts);
+  // (rooms left bare of their stock, by role, opt-in: a hall cleared for a scene; the room's walls, doors and lights stay)
+  const bare = program.bare === undefined ? null : Array.isArray(program.bare) && program.bare.length && program.bare.length <= 8 && program.bare.every((r) => typeof r === 'string' && /^[a-z][a-z-]{0,30}$/.test(r)) ? [...new Set(program.bare)] : (() => { throw new Error("program: bare is the rooms' roles left without their stock, a list of 1 to 8 (a sea pen's hall: ['pen'])"); })();
   // (crawl spaces, opt-in: vents.js; read here so a bad word is refused by name)
   const vents = readVents(program.vents);
   // (glass onto the corridors, opt-in: inner-windows.js)
@@ -267,7 +269,7 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
     const rooms = C.rooms.map((r) => ({ ...r, x: r.x - x0, y: r.y - y0 }));
     // (a link's doorway set along its wall, `along`, is in the plan's frame too)
     const links = fight ? C.links.map(({ alongX, ...l }) => (l.along === undefined ? l : { ...l, along: +(l.along - (alongX ? x0 : y0)).toFixed(6) })) : C.links;
-    return { use, reads: P.reads, rooms, links, ways: C.ways, entry: C.entry, goal: C.goal, front: '-y', language: lang, findings: C.findings, plan: C.plan, ...(C.under ? { under: C.under } : {}), ...(C.lifts ? { lifts: C.lifts } : {}), ...(fight ? { fight } : {}), ...(layouts ? { layouts } : {}), ...(vents ? { vents } : {}), ...(windows ? { windows } : {}) };
+    return { use, reads: P.reads, rooms, links, ways: C.ways, entry: C.entry, goal: C.goal, front: '-y', language: lang, findings: C.findings, plan: C.plan, ...(C.under ? { under: C.under } : {}), ...(C.lifts ? { lifts: C.lifts } : {}), ...(fight ? { fight } : {}), ...(layouts ? { layouts } : {}), ...(bare ? { bare } : {}), ...(vents ? { vents } : {}), ...(windows ? { windows } : {}) };
   }
   const g = kit.grid, need = kit.door.width + 2 * kit.door.frame + kit.wall;   // the wall a doorway needs (stage.js planStage)
   // (scale: the template's rooms laid larger, the plan scale times, its rooms' heights by its root: a party fights in
@@ -378,7 +380,7 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
   const ordered0 = goal ? [...links.filter((l) => l.to !== goal.id), ...links.filter((l) => l.to === goal.id)] : links;
   // (a ring's doorway set along its wall, `along`, in the plan's frame)
   const ordered = fight ? ordered0.map(({ alongX, ...l }) => (l.along === undefined ? l : { ...l, along: +(l.along - (alongX ? x0 : y0)).toFixed(6) })) : ordered0;
-  return { use, reads: P.reads, rooms, links: ordered, entry: entry.id, goal: goal?.id ?? null, front: '-y', language: lang, findings, ...(fight ? { fight } : {}), ...(layouts ? { layouts } : {}), ...(vents ? { vents } : {}), ...(windows ? { windows } : {}) };
+  return { use, reads: P.reads, rooms, links: ordered, entry: entry.id, goal: goal?.id ?? null, front: '-y', language: lang, findings, ...(fight ? { fight } : {}), ...(layouts ? { layouts } : {}), ...(bare ? { bare } : {}), ...(vents ? { vents } : {}), ...(windows ? { windows } : {}) };
 }
 
 /**
@@ -418,6 +420,8 @@ export function withProgram(m) {
       ...(P.fight ? { fight: P.fight } : {}),
       // (its rooms' layouts asked: room-layouts.js, laid by compose-dress.js layProps)
       ...(P.layouts ? { layouts: P.layouts } : {}),
+      // (its rooms left bare of stock, by role: compose-dress.js layProps)
+      ...(P.bare ? { bare: P.bare } : {}),
       // (its crawl spaces asked: vents.js, laid by the stage)
       ...(P.vents ? { vents: P.vents } : {}),
       // (its glass onto the corridors asked: inner-windows.js)
