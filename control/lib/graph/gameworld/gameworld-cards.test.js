@@ -119,7 +119,10 @@ describe('the rail\'s cards', () => {
     // read together, 6155 bytes)
     // (2026-11-28, 1126-beastiary-update merged with 1116-rc: gameworld-foes keeps the branch's 6016, the dragons' and
     // hydra's lines; the candidate's world and battles ceilings beside it)
-    const CEIL = { 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6144, 'gameworld-foes': 6016, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    // (2026-12-02, 1202-credits-abstraction: gameworld-producer 4096 → 4736: the intake's four new kinds of material
+    // (script, music, sound, voice) and an item's `by`, the maker the credits name, and material brought later; 4057
+    // bytes before, 4622 with them)
+    const CEIL = { 'gameworld-producer': 4736, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6144, 'gameworld-foes': 6016, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 

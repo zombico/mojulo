@@ -9,15 +9,21 @@
  * it has no place yet. Nothing here writes a page: the agent's own patch does, and names the item it came from.
  *
  *   intake: 'none'                                    asked, and the creator brought nothing
- *         | { items: [{ id, kind, says, placed? | aside?, answers?, basis? }] }
+ *         | { items: [{ id, kind, says, placed? | aside?, answers?, basis?, by? }] }
  *     id       a short lowercase id                    kind   one of INTAKE_KINDS
  *     says     what the attachment says, in a line     basis  'stated' (it says so) | 'inferred' (read between its lines)
  *     placed   where it went: a page of the book (a JSON pointer, '/characters/hero/looks') or a chapter's id
  *     aside    why it has no place yet (said, never dropped): one of the two, never both
  *     answers  the goalposts it answers (goalposts.js); absent, its kind's own
+ *     by       who made the material, as the credits name them (credits.js): a friend's concept art is the friend's;
+ *              absent, the creator's own (`credits.by`)
  *
- *   INTAKE_KINDS              { <kind>: { name, door, answers } }: what each kind of material is taken by and the
- *                             goalposts it usually answers. A new kind of material is a row
+ *   Material brought after the start is added to the items as it comes ('none' becomes { items }): the question is asked
+ *   once, the record stays open.
+ *
+ *   INTAKE_KINDS              { <kind>: { name, door, answers, credit } }: what each kind of material is taken by, the
+ *                             goalposts it usually answers and the credit its maker is given once it is placed (the
+ *                             detailed credits, credits.js). A new kind of material is a row
  *   readIntake(v)             → { none: true } | { items } checked; throws, teaching
  *   needsIntake(world)        → is this a book nobody has asked yet? A quick game and a composed world are one call
  *                             and are left alone; a book that has built something is past its start
@@ -37,27 +43,34 @@ const fail = (m) => new Error(`gameworld: intake${m}`);
 
 /** What each kind of material is taken by, and the goalposts it usually answers. */
 export const INTAKE_KINDS = Object.freeze({
-  character: Object.freeze({ name: 'a character drawing or sheet', door: 'reference_protocol → capture_reference (a picture you can see), then the looks pages', answers: Object.freeze(['look']) }),
-  map: Object.freeze({ name: 'a map or a level sketch', door: 'the level\'s own page: its walk, or a written map (gameworld-world: glyphs)', answers: Object.freeze(['first-plan']) }),
-  design: Object.freeze({ name: 'a design document or a pitch', door: 'intent, the main quest, the feel and the actions, a page at a time', answers: Object.freeze(['game', 'shape', 'play']) }),
-  lore: Object.freeze({ name: 'a setting\'s lore or a story', door: 'the world\'s `backdrop` (extracted, never authored), then the main quest', answers: Object.freeze(['shape']) }),
-  rules: Object.freeze({ name: 'rules, stats, a bestiary or a power system', door: 'the actions, the systems, the foes; a party game\'s bestiary → battles.manual, its school of techniques → battles.tree (gameworld-battles); a power system no page takes yet is set aside', answers: Object.freeze(['play']) }),
-  art: Object.freeze({ name: 'concept art or a mood board', door: 'reference_protocol → capture_reference, then the direction and the world\'s look', answers: Object.freeze(['look']) }),
-  model: Object.freeze({ name: 'a 3D model file', door: "create_character({ from }) or mint_solid kind model", answers: Object.freeze(['look']) }),
-  plan: Object.freeze({ name: 'a production plan or a level list', door: 'the main quest\'s beats and the levels they are played on', answers: Object.freeze(['plan']) }),
+  character: Object.freeze({ name: 'a character drawing or sheet', door: 'reference_protocol → capture_reference (a picture you can see), then the looks pages', answers: Object.freeze(['look']), credit: 'Character concept' }),
+  map: Object.freeze({ name: 'a map or a level sketch', door: 'the level\'s own page: its walk, or a written map (gameworld-world: glyphs)', answers: Object.freeze(['first-plan']), credit: 'Level concept' }),
+  design: Object.freeze({ name: 'a design document or a pitch', door: 'intent, the main quest, the feel and the actions, a page at a time', answers: Object.freeze(['game', 'shape', 'play']), credit: 'Game design' }),
+  lore: Object.freeze({ name: 'a setting\'s lore or a story', door: 'the world\'s `backdrop` (extracted, never authored), then the main quest', answers: Object.freeze(['shape']), credit: 'Story' }),
+  rules: Object.freeze({ name: 'rules, stats, a bestiary or a power system', door: 'the actions, the systems, the foes; a party game\'s bestiary → battles.manual, its school of techniques → battles.tree (gameworld-battles); a power system no page takes yet is set aside', answers: Object.freeze(['play']), credit: 'Game systems' }),
+  art: Object.freeze({ name: 'concept art or a mood board', door: 'reference_protocol → capture_reference, then the direction and the world\'s look', answers: Object.freeze(['look']), credit: 'Concept art' }),
+  model: Object.freeze({ name: 'a 3D model file', door: "create_character({ from }) or mint_solid kind model", answers: Object.freeze(['look']), credit: '3D models' }),
+  plan: Object.freeze({ name: 'a production plan or a level list', door: 'the main quest\'s beats and the levels they are played on', answers: Object.freeze(['plan']), credit: 'Production plan' }),
+  script: Object.freeze({ name: 'a script, dialogue or story beats', door: 'the story\'s scenes and the main quest\'s beats', answers: Object.freeze(['shape', 'plan']), credit: 'Script' }),
+  // (nothing imports a recording: what is heard is the score's own. A track is read into the direction, else set aside)
+  music: Object.freeze({ name: 'music: a track, a sample or a theme', door: 'the audio direction (gameworld-music), read from it', answers: Object.freeze(['play']), credit: 'Music samples' }),
+  sound: Object.freeze({ name: 'sound effects or a sound brief', door: 'the sound sheet and the audio direction\'s SFX style', answers: Object.freeze(['play']), credit: 'Sound' }),
+  voice: Object.freeze({ name: 'a voice, or a character\'s lines', door: 'the actor (a persona\'s style and role)', answers: Object.freeze(['look']), credit: 'Voice' }),
 });
 export const INTAKE_KIND_IDS = Object.freeze(Object.keys(INTAKE_KINDS));
 const BASES = ['stated', 'inferred'];
-const ITEM_KEYS = ['id', 'kind', 'says', 'placed', 'aside', 'answers', 'basis'];
+const ITEM_KEYS = ['id', 'kind', 'says', 'placed', 'aside', 'answers', 'basis', 'by'];
+/** The longest name a credit carries (an item's `by`, the creator's `credits.by`). */
+export const CREDIT_NAME_MAX = 60;
 
 export function readIntake(v) {
   if (v === 'none') return { none: true };
-  if (!isObj(v) || !Array.isArray(v.items) || !v.items.length) throw fail(` is 'none' (asked, nothing brought) or { items: [{ id, kind, says, placed | aside, answers?, basis? }] } (get_game_vocab({ id: 'gameworld-producer' }))`);
+  if (!isObj(v) || !Array.isArray(v.items) || !v.items.length) throw fail(` is 'none' (asked, nothing brought) or { items: [{ id, kind, says, placed | aside, answers?, basis?, by? }] } (get_game_vocab({ id: 'gameworld-producer' }))`);
   for (const k of Object.keys(v)) if (k !== 'items') throw fail(`.${k} is not part of an intake (items)`);
   const seen = new Set();
   const items = v.items.map((it, i) => {
     const at = `.items[${i}]`;
-    if (!isObj(it)) throw fail(`${at} is { id, kind, says, placed | aside, answers?, basis? }`);
+    if (!isObj(it)) throw fail(`${at} is { id, kind, says, placed | aside, answers?, basis?, by? }`);
     for (const k of Object.keys(it)) if (!ITEM_KEYS.includes(k)) throw fail(`${at}.${k} is not part of an item (${ITEM_KEYS.join(', ')})`);
     if (typeof it.id !== 'string' || !ID.test(it.id)) throw fail(`${at}.id is a short lowercase id`);
     if (seen.has(it.id)) throw fail(`${at}.id '${it.id}' is said twice`);
@@ -68,7 +81,8 @@ export function readIntake(v) {
     if (!!placed === !!aside) throw fail(`${at} says where it went (placed: a page or a chapter) or why it has no place yet (aside), one of the two: nothing brought is dropped`);
     if (it.answers !== undefined && (!Array.isArray(it.answers) || it.answers.some((g) => !postIds().includes(g)))) throw fail(`${at}.answers are goalposts: ${postIds().join(', ')}`);
     if (it.basis !== undefined && !BASES.includes(it.basis)) throw fail(`${at}.basis is ${BASES.join(' | ')}`);
-    return { id: it.id, kind: it.kind, says: it.says.trim(), ...(placed ? { placed: it.placed.trim() } : { aside: it.aside.trim() }), answers: [...(it.answers ?? INTAKE_KINDS[it.kind].answers)], basis: it.basis ?? 'stated' };
+    if (it.by !== undefined && !(typeof it.by === 'string' && it.by.trim() && it.by.trim().length <= CREDIT_NAME_MAX)) throw fail(`${at}.by is who made it, as the credits name them (${CREDIT_NAME_MAX} characters at most); absent, the creator`);
+    return { id: it.id, kind: it.kind, says: it.says.trim(), ...(placed ? { placed: it.placed.trim() } : { aside: it.aside.trim() }), answers: [...(it.answers ?? INTAKE_KINDS[it.kind].answers)], basis: it.basis ?? 'stated', ...(it.by !== undefined ? { by: it.by.trim() } : {}) };
   });
   return { items };
 }
