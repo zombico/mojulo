@@ -53,7 +53,7 @@ describe('a knight\'s level plan', () => {
 // THE ARENA'S AIR (a mood's `air`: ebon plans carry it on their building), and its foes on its own floor (a fight up a
 // stair stands them there: fights.js). The plan picked in code: one whose boss room is a storey up
 import { MEADOWMARK_HERO, readGameworld } from './index.js';
-import { gameStages, buildingStage } from './levels.js';
+import { gameStages, buildingStage, stageLevelOrder } from './levels.js';
 import { layTasks } from './tasks.js';
 import { EBON_CAST } from './ebon-levels.js';
 const BLADE = { id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['strike'] };
@@ -71,6 +71,19 @@ describe('a knight\'s arena', () => {
     // (a building that says none of it lays none of it)
     const { atmosphere: _a, fire: _f, gate: _g, grade: _r, ...plain } = B;
     expect(Object.keys(buildingStage(plain))).not.toEqual(expect.arrayContaining(['atmosphere']));
+  });
+  it('opens in its pit on the sand, at the duel\'s way in, not up the tiers; a plan with no pit starts where it did', () => {
+    const pitOf = (k) => { const P = ebonLevelPlan(k), arena = P.level.goal.tasks[0].at; return P.level.building.plot[arena]?.pit ? P : null; };
+    const pit = EBON_LEVEL_IDS.find((k) => pitOf(k)), plain = EBON_LEVEL_IDS.find((k) => !pitOf(k));
+    if (!pit) return;
+    const G = worldOf(pitOf(pit)), S = gameStages(G).find((s) => s.level === 'lv'), L = layTasks(G, 'lv', S), box = L.laid[0].fight.box;
+    expect(L.start[0]).toBeGreaterThanOrEqual(box.x); expect(L.start[0]).toBeLessThanOrEqual(box.x + box.w);
+    expect(L.start[1]).toBeGreaterThanOrEqual(box.y); expect(L.start[1]).toBeLessThanOrEqual(box.y + box.d);
+    expect(L.mechanic.arenas[0].start).toEqual(L.start);   // (and a death there puts the hero back on it)
+    const m = stageLevelOrder(G, S, { ref: 'lv', heroRef: 'hero', start: L.start }).args.manifest;
+    expect(m.entities.find((e) => e.pilotable).transform.pos).toEqual(L.start);
+    const Gp = worldOf(ebonLevelPlan(plain));
+    expect(layTasks(Gp, 'lv', gameStages(Gp).find((s) => s.level === 'lv')).start).toBeUndefined();
   });
   it('stands a fight up a stair on its own floor: its foes on it or its perches, never under it, its boss on it', () => {
     const up = EBON_LEVEL_IDS.find((k) => { const G = worldOf(ebonLevelPlan(k, { walk: true })); return layTasks(G, 'lv', gameStages(G).find((s) => s.level === 'lv')).laid.some((t) => t.kind === 'boss' && t.fight.box.z > 0); });

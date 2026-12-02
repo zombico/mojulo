@@ -19,7 +19,8 @@
  *                                audits, findings } for a building stage: each fight laid in its room (its doorways the
  *                                ways), its pieces as the stage's props (era/compose-dress.js PIECES), its foes placed,
  *                                the wave gauntlet over them all (an arena a task: entered at its ring, its doorways
- *                                sealed while it stands), and the way a scripted player walks them
+ *                                sealed while it stands), and the way a scripted player walks them; `start` where the
+ *                                hero begins when the level opens in a pit it fights in (on its sand, at its way in)
  *   tasksCast(G, level, stage, { refs, hero }) → { figures, entities, pilot, props } the foes stood asleep, the pilot
  *                                made hittable, the props (a stage's extra, as a gauntlet's cast is)
  *   PROP_OF                    a room primitive's piece on a stage
@@ -61,6 +62,8 @@ function doorway(a, b) {
 
 /** the id of the wave gauntlet a building's tasks are fought as (its bus vars named by it: wave-gauntlet.js) */
 export const TASKS_GAUNTLET = 'tasks';
+/** how far onto a pit's sand the hero comes in from its edge, metres */
+const PIT_STEP = 1.5;
 
 export function layTasks(G, level, stage) {
   const tasks = G.levels[level]?.goal?.tasks ?? [], plan = withProgram(stage.manifest), needs = roomNeeds(G);
@@ -81,6 +84,7 @@ export function layTasks(G, level, stage) {
     doors.get(b.id).push({ id: `${L.from}>${L.to}`, at, to: L.from, into: true });
   }
   const laid = [], props = [], arenas = [], via = [], rests = [], bestiary = bestiaryOf(G);
+  let start = null;
   tasks.forEach((T, k) => {
     // (a REST: the shrine at the room's middle, before the next fight; a font drawn there. After the last fight there is
     // no fight to go back to: it is left out, said)
@@ -107,6 +111,9 @@ export function layTasks(G, level, stage) {
       : { x: R.x, y: R.y, w: R.w, d: R.d, h: R.h, z: R.z0 ?? 0 };
     const fight = layFight(needs, { kind: F.kind, seed: F.seed, box, ways: ways.map((w) => ({ id: w.id, at: w.at })), entry, from });
     const laws = [...fightLaws(fight.local, needs), fitsLaw(box, needs, F.kind)];
+    // (in a PIT the way in is up its tiers: the hero comes onto the sand, PIT_STEP in from its edge at the way in, where a
+    // level opens and where a death there puts it; any other room's way in is its doorway, as it was)
+    const onSand = (q) => (pitW ? [r3(Math.min(box.x + box.w - PIT_STEP, Math.max(box.x + PIT_STEP, q[0]))), r3(Math.min(box.y + box.d - PIT_STEP, Math.max(box.y + PIT_STEP, q[1]))), box.z] : q.slice());
     const placed = fightPlacements(G, fight, fightCast(G, F.kind, F.waves ?? null), { tag: `t${k + 1}` });
     for (const p of pitW ? [] : fight.primitives) {
       const kind = PROP_OF[p.kind];
@@ -117,11 +124,14 @@ export function layTasks(G, level, stage) {
       waves: placed.map((wave) => ({ foes: wave.map((f) => ({ id: f.id, at: f.at })) })),
       enter: { at: fight.anchors.ring.at.slice(), radius: fight.anchors.ring.r },
       seals: fight.anchors.ways.map((w) => ({ at: w.at.slice(), radius: 1.4, back: w.back.slice() })),
-      start: fight.anchors.spawn.slice(),
+      start: onSand(fight.anchors.spawn),
       ...(gate ? { gate: { color: gate } } : {}),
       // (a summoner's summons, put away with its fight at a death so its duel begins clean: never woken by it, its own call's)
       ...((kin) => (kin.length ? { kin } : {}))(placed.flat().flatMap((f) => (bestiary[f.eid]?.summons ? summonIds(f.id, bestiary[f.eid].summons) : []))),
     });
+    // (a level begun IN a pit, its first fight in the room it is entered by: the hero starts on the sand at the fight's
+    // way in, never up the tiers outside it; any other room is fought from where the hero comes in, as before)
+    if (pitW && !arenas.slice(0, -1).length && R.id === plan._program?.entry) start = onSand(fight.anchors.spawn);
     // (the way a scripted player takes it: in by its doorway, to its ring)
     via.push(fight.anchors.spawn.slice(), fight.anchors.ring.at.slice());
     laid.push({ task: k + 1, name: T.fight, room: T.at, kind: F.kind, fight, placed, laws, waves: fightWaves(G, F.kind, F.waves ?? null) });
@@ -134,7 +144,7 @@ export function layTasks(G, level, stage) {
   const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: TASKS_GAUNTLET, arenas, hits: FIGHT_HIT, checkpoint: 1, ...(rests.length ? { rests, skip: arenas.some((A) => A.enter) } : {}), ...(FL ? { flask: { heal: FL.heal, charges: FL.charges } } : {}) } : null;
   const last = via.length ? via[via.length - 1] : null;
   const audits = last ? [{ kind: 'walkto', via: via.slice(0, -1).map((p) => p.map(r3)), target: last.map(r3) }] : [];
-  return { laid, props, mechanic, audits, findings, ...(rests.length ? { rests } : {}) };
+  return { laid, props, mechanic, audits, findings, ...(rests.length ? { rests } : {}), ...(start ? { start } : {}) };
 }
 
 /** A Praetor stood as its duel (above): the director's rule over its moves and phases, its boss's mind, its size */
@@ -142,7 +152,7 @@ function praetorFoe(e, id, k) {
   const P = PRAETORS[id], H = r3(2 * PERSON.c * P.tier), R = r3(0.3 * P.tier);
   const { scale: _s, ...body } = e.body;
   return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
-    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, ...(P.shield ? { shield: true } : {}) },
+    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, ...(P.shield ? { shield: true } : {}) },
       // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
       // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
       ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),

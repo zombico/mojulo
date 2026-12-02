@@ -814,7 +814,7 @@ function goalArgs(G, s, lastOf, ref, { fought = false, ride = null } = {}) {
   // its TASKS (tasks.js): its fights laid in its building's rooms, the wave gauntlet over them the level's end
   if (goal?.tasks) {
     const L = layTasks(G, s.level, s);
-    return L.mechanic ? { goal: () => [{ ...L.mechanic, audit: L.audits[0] }] } : {};
+    return L.mechanic ? { goal: () => [{ ...L.mechanic, audit: L.audits[0] }], ...(L.start ? { start: L.start } : {}) } : {};
   }
   if (goal) {
     const boss = goal.boss ? childRef(ref, 'foe') : null;

@@ -30,6 +30,14 @@ describe('a human boss', () => {
     expect(s.bosses.b.name).toBe(BOSSES[id].name);
   });
 
+  it('one that closes takes no blow the pilot stands out of reach of, and takes it once the pilot is in; one that does not swings at the air', () => {
+    const R0 = oneMove(id, charge), short = { ...R0, moves: { ...R0.moves, [charge]: { ...R0.moves[charge], reach: 3 } } };
+    const laid = (rule, at) => { const s = world([pilot(at), human(rule)]); let n = 0; run(s, 3, {}, (w) => { n = Math.max(n, w.bossHazards.length); }); return n; };
+    expect(laid({ ...short, closes: true }, [8, 0])).toBe(0);
+    expect(laid({ ...short, closes: true }, [2, 0])).toBeGreaterThan(0);
+    expect(laid(short, [8, 0])).toBeGreaterThan(0);
+  });
+
   it('not on the field yet (dormant, its wave not called), it is not downed and not on the boss bar; called, it stands', () => {
     const b = human(oneMove(id, charge));
     const s = world([pilot([8, 0]), { ...b, gone: true, dormant: true }]);

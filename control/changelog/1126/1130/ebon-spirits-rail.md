@@ -336,3 +336,11 @@
   sprint (a vibe that moved it, hero-vibe.js) sprints it over the animation library's, at its own stride (player.js
   `HERO_GAIT_STRIDE.sprint`, 2.93 m a cycle, the platform rule's `sprintStride`), so the heroic stride and the held shield
   are what plays; a hero without one sprints the library's as before.
+- The deep hall opens on the pit's sand, at the duel's way in, where it had stood the Warrior up the tiers outside the
+  ring; a death there puts him back on the sand too (tasks.js: a level whose first fight is in a pit in the room it is
+  entered by says its `start`, the hero placed there, levels.js; the arena's own start brought onto the sand).
+- A Praetor closes before it swings: its move is picked among those whose `reach` covers the knight where he stands, and
+  none while none does, so it walks on in (the boss director's opt-in `closes`, boss.js; every Praetor's rule says it).
+  Caillus had opened with a hew from five metres, out of its reach, and swung at the air while the knight held off; he
+  now opens with the Reaping Arc that reaches him, hews once he is close, and his first phase carries the Run-Through
+  too, so a knight who keeps his distance is closed on.

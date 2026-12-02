@@ -431,7 +431,8 @@ export const PRAETORS = f({
       'ground-splitter': f({ pattern: 'ring', says: 'reverses the greatsword and raises it point down over the floor' }),
     }),
     phases: f([
-      f({ moves: f({ hew: 3, 'held-hew': 1, 'reaping-arc': 2 }), tempo: 2.4 }),
+      // (the Run-Through his first phase's too, once in seven: a knight who keeps his distance is closed on, never waited for)
+      f({ moves: f({ hew: 3, 'held-hew': 1, 'reaping-arc': 2, 'run-through': 1 }), tempo: 2.4 }),
       f({ below: 0.66, moves: f({ hew: 2, 'held-hew': 2, 'reaping-arc': 2, 'run-through': 2 }), tempo: 2 }),
       f({ below: 0.4, moves: f({ hew: 2, 'held-hew': 3, 'reaping-arc': 2, 'run-through': 2, 'ground-splitter': 2 }), tempo: 1.7, temper: 'relentless' }),
     ]),

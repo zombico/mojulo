@@ -2,6 +2,8 @@
  * THE BOSS DIRECTOR — a boss fight played (lib/graph/boss/: its patterns, its gimmick's moves and phases, a vehicle's
  * parts and states). A body whose rule carries `boss` is directed here, the pilot its target:
  *
+ *   a boss that CLOSES (rule.boss.closes, an Ebon Praetor's) takes only a move whose `reach` covers the pilot where it
+ *                 stands, and none while none does: it walks on in, never swinging a short blow at the air
  *   a boss kept to its ROOM (rule.boss.room, [y0, y1, z0, z1]: a castle's boss on its lane) takes no move while the pilot
  *                 is out of it, its first `first` seconds after the pilot comes in, and stands on its room's floor (the
  *                 height it stood at, `bossS.floor`) unless a flight takes it up
@@ -669,7 +671,11 @@ export function buildBoss(E) {
       const inRoom = !B.room || !!(pp && pp[1] >= B.room[0] && pp[1] <= B.room[1] && pz >= B.room[2] - 0.1 && pz <= B.room[3]);
       if (!inRoom && !S.cur) S.next = Math.max(S.next, t + (B.first ?? 2));
       if (inRoom && !S.cur && !quiet && pilot && alive(pilot) && t >= S.next && !(e.phaseShiftT > 0) && (!onRun || !S.run.strafed)) {
-        const id = pick(table.moves, dice(B.seed || 1, S.count + 1));
+        // (a boss that CLOSES, `closes` (an Ebon Praetor's): its move picked among those whose `reach` covers the pilot
+        // where it stands, so a short blow is never swung at the air; none in reach, it walks on in and picks again)
+        const dP = Math.hypot(pilot.transform.pos[0] - e.transform.pos[0], pilot.transform.pos[1] - e.transform.pos[1]);
+        const inReach = B.closes ? Object.fromEntries(Object.entries(table.moves || {}).filter(([m]) => !(B.moves[m] && B.moves[m].reach > 0) || dP <= B.moves[m].reach)) : table.moves;
+        const id = B.closes && !Object.keys(inReach).length ? null : pick(inReach, dice(B.seed || 1, S.count + 1));
         if (id) { lay(state, e, S, id, pilot.transform.pos, t); if (onRun) S.run.strafed = true; }
       }
       // (a live floor fires its grid on its own between the moves)
