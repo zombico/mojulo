@@ -627,3 +627,138 @@ export function scooterTemplate() {
     trim: [...bx(-0.06, 0.06, -0.86, -0.38, 0, 0.46, K), ...bx(-0.06, 0.06, 0.4, 0.86, 0, 0.46, K), ...bx(-0.17, 0.17, -0.76, -0.16, 0.72, 0.83, K), ...bx(-0.36, 0.36, 0.41, 0.47, 1.04, 1.09, K), ...bx(-0.07, 0.07, 0.44, 0.5, 0.82, 0.92, '#eceadf')],
   };
 }
+
+// ── KOREA's buildings ─────────────────────────────────────────────────────────────────────────────────────────────────
+/** A red church cross on a roof at (u, v, z): its post and its arm (lit red). */
+const crossAt = (u, v, z, C) => [...box(u - 0.12, v - 0.12, u + 0.12, v + 0.12, z, z + 4.2, 'cross', C.cross), ...box(u - 0.9, v - 0.12, u + 0.9, v + 0.12, z + 2.8, z + 3.1, 'cross', C.cross)];
+
+/** A hanok wing's curved roof over [u0, u1] × [v0, v1] at z0, its ridge along its length (`along` 'u' or 'v'). */
+function wingRoof(r, z0, along, Rg) {
+  const C = Rg.paint, [u0, v0, u1, v1] = r, args = { z0, pitch: Rg.pitch.main, o: 0.95, os: 0.55, rise: 0.45, sag: 0.32, n: 8, tails: false, hex: C.hanokTile, ridgeHex: C.hanokRidge, gableHex: C.hanji, under: C.post };
+  if (along === 'u') return curvedRoof({ u0, u1, v0, v1, ...args });
+  const R0 = curvedRoof({ u0: v0, u1: v1, v0: u0, v1: u1, ...args });
+  return { ...R0, faces: swapUV(R0.faces) };
+}
+
+/**
+ * An URBAN HANOK on its lot's plan (design.js modernPlan): its wings round its court on a granite base, their outer walls
+ * the alley's (white plaster between timber posts, small high windows), latticed doors onto its court, its timber gate
+ * in its front wing, a curved roof of dark tile on every wing.
+ */
+export function hanokOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], boxes = [], eave = 3.0, base = 0.55;
+  let top = 0;
+  for (const [u0, v0, u1, v1, along] of P.wings) {
+    out.push(...box(u0, v0, u1, v1, 0, base, 'stone', C.granite, ['top']), ...box(u0 + 0.05, v0 + 0.05, u1 - 0.05, v1 - 0.05, base, eave, 'plaster', C.hanji, ['top']));
+    // (its posts along its long faces)
+    const L = along === 'u' ? u1 - u0 : v1 - v0, n = Math.max(2, Math.round(L / 2.4));
+    for (let i = 0; i <= n; i++) {
+      const t = (along === 'u' ? u0 : v0) + (L * i) / n;
+      if (along === 'u') for (const v of [v0, v1]) out.push(...box(t - 0.1, v - 0.02, t + 0.1, v + 0.02, base, eave, 'timber', C.post, ['top']));
+      else for (const u of [u0, u1]) out.push(...box(u - 0.02, t - 0.1, u + 0.02, t + 0.1, base, eave, 'timber', C.post, ['top']));
+    }
+    const RF = wingRoof([u0, v0, u1, v1], eave, along, Rg);
+    out.push(...RF.faces);
+    top = Math.max(top, RF.top);
+    boxes.push([u0, v0, u1, v1, RF.top]);
+  }
+  // its small high windows on the alley, its timber gate in its front wing, its latticed doors onto its court
+  const [ga, gb] = P.gate;
+  for (let u = 1.0; u < w - 1.0; u += 2.4) if (u + 0.9 < ga || u > gb) out.push(panel(u, u + 0.7, 2.0, 2.5, -0.01, 'recess', C.post));
+  out.push(panel(ga, gb, 0.02, 2.6, -0.02, 'recess', '#3a2a1e'), panel(ga + 0.08, (ga + gb) / 2 - 0.03, 0.05, 2.5, -0.04, 'gate', C.gate), panel((ga + gb) / 2 + 0.03, gb - 0.08, 0.05, 2.5, -0.04, 'gate', C.gate));
+  const [c0, cv0, c1, cv1] = P.court;
+  out.push(...lattice(c0 + 0.4, c1 - 0.4, base + 0.1, eave - 0.3, cv1, C.post, C.hanji, 0.22));
+  return built(out, boxes, [(ga + gb) / 2, 0], top);
+}
+
+/** A BRICK VILLA BLOCK (dasedae): its ground storey open on its columns over its cars, its stair hall behind, its brick
+ *  storeys with aluminium windows and glassed balconies, its green-painted flat roof behind its parapet, a water tank, a
+ *  red cross on a few. */
+export function villaOf(pl, Rg, R) {
+  const { plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, pd = P.piloti, g = 2.7, uh = 2.85, top = g + (P.storeys - 1) * uh, brick = pick(R, C.brick);
+  // its stair hall behind its parking, its columns at the front
+  out.push(...box(u0, v0 + pd, u1, v1, 0, g, 'concrete', C.concrete, ['top']));
+  for (const u of [u0, (u0 + u1) / 2 - 0.2, u1 - 0.4]) out.push(...box(u, v0, u + 0.4, v0 + 0.4, 0, g, 'concrete', C.concrete, ['top']));
+  out.push(F([[u0, v0, g], [u0, v0 + pd, g], [u1, v0 + pd, g], [u1, v0, g]], [0, 0, -1], 'soffit', C.concrete));
+  out.push(...box(u0, v0, u1, v1, g, top, 'brick', brick, ['top']), ...flatRoof(u0, v0, u1, v1, top, C));
+  out.push(F([[u0 + 0.2, v0 + 0.2, top + 0.04], [u1 - 0.2, v0 + 0.2, top + 0.04], [u1 - 0.2, v1 - 0.2, top + 0.04], [u0 + 0.2, v1 - 0.2, top + 0.04]], [0, 0, 1], 'greenroof', C.greenroof));
+  const span = u1 - u0, nw = Math.max(2, Math.round(span / 3.2));
+  for (let f = 1; f < P.storeys; f++) {
+    const z = g + (f - 1) * uh, pv = (fs) => fs.map((x) => ({ ...x, c: x.c.map(([u, v, zz]) => [u, v0 + v, zz]) }));
+    out.push(...pv(windows(u0 + 0.3, u1 - 0.3, z - 0.2, 0, nw, C)));
+    if (R() < 0.45) { const bu = u0 + span * (R() < 0.5 ? 0.12 : 0.55); out.push(...box(bu, v0 - 0.7, bu + span * 0.33, v0, z + 0.05, z + uh - 0.25, 'glass', C.glassLit, ['+v'])); }
+    out.push(...windows(u0 + 0.3, u1 - 0.3, z - 0.2, v1, nw, C, 1));
+  }
+  if (R() < 0.35) out.push(...tankAt(u1 - 1.4, v1 - 1.4, top, C));
+  if (R() < 0.06) out.push(...crossAt((u0 + u1) / 2, (v0 + v1) / 2, top, C));
+  return built(out, [[u0, v0 + pd, u1, v1, top + STOREY.parapet], [u0, v0, u1, v0 + pd, top + STOREY.parapet, g]], [(u0 + u1) / 2, v0 + pd], top + 4.5);
+}
+
+/** A WALLED HOUSE (dandok): two brick storeys behind its concrete yard, its brick wall and its steel gate along the lane, a
+ *  skirt of dark tile round its green flat roof. */
+export function dandokOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, uh = 2.8, top = uh * P.storeys, brick = pick(R, C.brick);
+  out.push(...box(u0, v0, u1, v1, 0, top, 'brick', brick, ['top']), ...flatRoof(u0, v0, u1, v1, top, C));
+  out.push(F([[u0 + 0.2, v0 + 0.2, top + 0.04], [u1 - 0.2, v0 + 0.2, top + 0.04], [u1 - 0.2, v1 - 0.2, top + 0.04], [u0 + 0.2, v1 - 0.2, top + 0.04]], [0, 0, 1], 'greenroof', C.greenroof));
+  out.push(...skirtRoof({ u0, v0, u1, v1, z: top + 0.5, p: 0.7, pitch: 40, hex: C.hanokTile, ridgeHex: C.hanokRidge, under: brick }));
+  const pv = (fs) => fs.map((x) => ({ ...x, c: x.c.map(([u, v, zz]) => [u, v0 + v, zz]) }));
+  for (let f = 0; f < P.storeys; f++) out.push(...pv(windows(u0 + 0.4, u1 - 0.4, f * uh - 0.3, 0, 2, C)));
+  out.push(panel((u0 + u1) / 2 - 0.5, (u0 + u1) / 2 + 0.5, 0.02, 2.2, v0 - 0.02, 'recess', '#4a3a30'));
+  // its wall along the lane and its steel gate
+  const gw = 3.2, ga = w * (P.slots[0][0] < w / 2 ? 0.3 : 0.7) - gw / 2;
+  for (const [a, b] of [[0, ga], [ga + gw, w]]) if (b - a > 0.2) out.push(...box(a, 0, b, 0.25, 0, 1.8, 'brick', brick));
+  out.push(panel(ga, ga + gw, 0.05, 1.9, 0.1, 'gate', pick(R, C.gateSteel)));
+  return built(out, [[u0, v0, u1, v1, top + 1.2]], [(u0 + u1) / 2, v0], top + 1.2);
+}
+
+/** A COMMERCIAL BUILDING (sangga): its glazed ground storey, a signboard across every storey over it and lettering in its
+ *  windows, tiled, a water tank and a cross on some roofs. */
+export function sanggaOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, , , bd] = P.body, g = 3.6, uh = 3.2, top = g + (P.storeys - 1) * uh;
+  const k = Math.floor(R() * CLADS.length), clad = CLADS[k], cladHex = C.cladding[k % C.cladding.length];
+  out.push(...box(0, 0, w, bd, 0, top, 'concrete', C.concrete, ['-v', 'top']), panel(0, w, g, top, 0, clad, cladHex), ...flatRoof(0, 0, w, bd, top, C));
+  out.push(panel(0.3, w - 0.3, 0.05, 2.9, -0.02, 'glass', C.glassLit), ...box(0.1, -0.4, w - 0.1, -0.1, g - 0.7, g - 0.05, 'sign', pick(R, C.sign), ['+v']));
+  for (let f = 1; f < P.storeys; f++) {
+    const z = g + (f - 1) * uh;
+    out.push(panel(0.4, w - 0.4, z + 0.5, z + 2.5, -0.02, 'glass', C.glass), panel(0.6, w * 0.55, z + 1.0, z + 1.8, -0.03, 'sign', pick(R, C.sign)));
+    out.push(...box(0.15, -0.3, w - 0.15, -0.05, z + 2.55, z + 3.1, 'sign', pick(R, C.sign), ['+v']));
+  }
+  if (R() < 0.5) { const sh = Math.min(6, top - g - 0.5); out.push(...box(w - 0.35, -1.2, w - 0.2, -0.2, g + 0.3, g + 0.3 + sh, 'sign', pick(R, C.sign))); }
+  if (R() < 0.4) out.push(...tankAt(w / 2, bd - 1.5, top, C));
+  if (R() < 0.1) out.push(...crossAt(w * 0.3, bd * 0.5, top, C));
+  return built(out, [[0, 0, w, bd, top + STOREY.parapet]], [w / 2, 0], top + 4.5);
+}
+
+/**
+ * A BUDDHIST TEMPLE (sachal) in its piece's frame (its front, −v, toward its gate and its lane): its one-pillar gate at its
+ * mouth under a curved roof, a three-tier stone pagoda on its path before its hall, its hall on a granite platform, its
+ * columns and its bracket band painted in dancheong, latticed doors, a curved hip-and-gable roof (a skirt of eaves under
+ * a curved gable) of dark tile.
+ */
+export function sachalOf(S, Rg, R) {
+  const C = Rg.paint, D = C.dancheong, out = [], [u0, v0, u1, v1] = S.hall, col = 4.2, m = (u0 + u1) / 2;
+  // its gate: two pillars and a curved roof painted over its beam
+  const [gu, gv] = S.gate, hs = 2.2;
+  for (const s of [-1, 1]) out.push(...box(gu + s * hs - 0.22, gv - 0.22, gu + s * hs + 0.22, gv + 0.22, 0, 4.0, 'temple', D.red, ['top']));
+  out.push(...box(gu - hs - 0.6, gv - 0.35, gu + hs + 0.6, gv + 0.35, 4.0, 4.7, 'dancheong', D.green));
+  out.push(...curvedRoof({ u0: gu - hs - 0.6, u1: gu + hs + 0.6, v0: gv - 0.35, v1: gv + 0.35, z0: 4.7, pitch: 34, o: 1.1, os: 0.6, rise: 0.5, sag: 0.35, n: 6, tails: false, hex: C.hanokTile, ridgeHex: C.hanokRidge, gableHex: D.green, under: D.green }).faces);
+  // its pagoda: a base, three storeys each under its thin stone roof, its finial
+  const [pu, pv] = S.pagoda;
+  out.push(...box(pu - 1.6, pv - 1.6, pu + 1.6, pv + 1.6, 0, 0.8, 'stone', C.granite));
+  let z = 0.8;
+  for (let k = 0; k < 3; k++) { const r = 1.0 - 0.18 * k, h = k === 0 ? 1.4 : 0.8; out.push(...box(pu - r, pv - r, pu + r, pv + r, z, z + h, 'stone', '#a39f97'), ...box(pu - r - 0.45, pv - r - 0.45, pu + r + 0.45, pv + r + 0.45, z + h, z + h + 0.22, 'stone', '#8f8b84')); z += h + 0.22; }
+  out.push(...box(pu - 0.12, pv - 0.12, pu + 0.12, pv + 0.12, z, z + 1.4, 'stone', '#6f6c66'));
+  // its hall: a granite platform and its steps, its body, its columns and its painted bracket band, its doors
+  out.push(...box(u0 - 1.4, v0 - 2.0, u1 + 1.4, v1 + 1.0, 0, 0.9, 'stone', C.granite));
+  for (let i = 0; i < 3; i++) out.push(...box(m - 2.5, v0 - 2.0 - 0.4 * (i + 1), m + 2.5, v0 - 2.0 - 0.4 * i, 0, 0.9 - 0.3 * (i + 1) + 0.3, 'stone', C.granite));
+  out.push(...box(u0, v0, u1, v1, 0.9, col, 'plaster', C.hanji, ['top']));
+  const n = 5, span = u1 - u0;
+  for (let i = 0; i <= n; i++) { const u = u0 + (span * i) / n; out.push(...box(u - 0.24, v0 - 0.24, u + 0.24, v0 + 0.24, 0.9, col, 'temple', D.red, ['top'])); }
+  for (let i = 0; i < n; i++) { const a = u0 + (span * i) / n + 0.35, b = u0 + (span * (i + 1)) / n - 0.35; out.push(...lattice(a, b, 1.0, col - 0.4, v0, D.red, C.hanji, 0.2)); }
+  out.push(...box(u0 - 0.35, v0 - 0.35, u1 + 0.35, v1 + 0.35, col, col + 0.8, 'dancheong', D.green));
+  for (let i = 0; i < 12; i++) { const u = u0 + (span * (i + 0.5)) / 12; out.push(panel(u - 0.25, u + 0.25, col + 0.2, col + 0.6, v0 - 0.36, 'dancheong', i % 2 ? D.blue : D.red)); }
+  out.push(...skirtRoof({ u0: u0 - 0.35, v0: v0 - 0.35, u1: u1 + 0.35, v1: v1 + 0.35, z: col + 0.8, p: 1.6, pitch: 28, hex: C.hanokTile, ridgeHex: C.hanokRidge, under: D.green }));
+  const RF = curvedRoof({ u0: u0 + 1.2, u1: u1 - 1.2, v0: v0 + 0.8, v1: v1 - 0.8, z0: col + 1.5, pitch: Rg.pitch.temple, o: 0.9, os: 0.6, rise: 0.8, sag: 0.4, n: 10, tails: false, hex: C.hanokTile, ridgeHex: C.hanokRidge, gableHex: D.green, under: D.green });
+  out.push(...RF.faces);
+  return built(out, [[u0 - 1.4, v0 - 2.0, u1 + 1.4, v1 + 1.0, RF.top]], [m, v0 - 3], RF.top);
+}

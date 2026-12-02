@@ -72,7 +72,7 @@ export function readMachi(spec = {}) {
     const h = spec.hills ?? {};
     if (!isObj(h)) no('hills is false (level land) or { height?, span?, from? }');
     for (const k of Object.keys(h)) if (!['height', 'span', 'from'].includes(k)) no(`hills.${k} is not a setting (height, span, from)`);
-    hills = { ...MACHI_HILLS, ...h };
+    hills = { ...MACHI_HILLS, ...(Rg.hills ?? {}), ...h };
     if (!(typeof hills.height === 'number' && hills.height >= 0 && hills.height <= 20)) no('hills.height is metres from the land\'s lowest to its highest under the town, 0 to 20');
     if (!(typeof hills.span === 'number' && hills.span >= 100 && hills.span <= 2000)) no('hills.span is the metres the land\'s painting spans, 100 to 2000');
     if (hills.height === 0) hills = null;
@@ -162,6 +162,28 @@ function modernPlan(type, w, d, R) {
   if (type === 'bieshu') {
     const yd = roll(R, L.yard), bd = Math.min(roll(R, L.body), (1 - L.open) * d - yd - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body: [0, yd, w, yd + bd], yard: yd, storeys: n, parts: parts([[[0, 0, w, yd], 'stall'], [[0, yd, w, yd + bd], 'house'], [[0, yd + bd, w, d], 'garden']]), slots: [[w / 2, yd / 2 + 0.1]] };
+  }
+  if (type === 'hanok') {
+    // (its wings round its court: its front wing on the alley (its gate in it), a side wing, its main wing behind; a
+    // terraced garden behind that)
+    const f = L.front, sw = Math.min(L.side, w * 0.3), cd = Math.min(roll(R, L.court), d - f - L.back[0] - 1.5), b = Math.min(roll(R, L.back), d - f - cd - 1.5), side = R() < 0.5 ? 'L' : 'R';
+    const [s0, s1] = side === 'L' ? [0, sw] : [w - sw, w], court = side === 'L' ? [sw, f, w, f + cd] : [0, f, w - sw, f + cd], gw = 2.2, gu = side === 'L' ? w - 1.2 - gw : 1.2;
+    const wings = [[0, 0, w, f, 'u'], [s0, f, s1, f + cd, 'v'], [0, f + cd, w, f + cd + b, 'u']];
+    return { body: [0, 0, w, f + cd + b], wings, court, gate: [gu, gu + gw], side, storeys: 1, parts: parts([...wings.map(([a, b0, c, e]) => [[a, b0, c, e], 'house']), [court, 'court'], [[0, f + cd + b, w, d], 'garden']]), slots: [] };
+  }
+  if (type === 'villa') {
+    // (its ground storey open on its columns over its parking at its front, its stair hall behind them)
+    const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), pd = bd * 0.55, n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1)), e = 0.4;
+    const stalls = Math.max(0, Math.floor((w - 2 * e - 0.4) / 2.5)), o = e + (w - 2 * e - stalls * 2.5) / 2;
+    return { body: [e, 0, w - e, bd], piloti: pd, storeys: n, parts: parts([[[0, 0, w, pd], 'carpark'], [[e, pd, w - e, bd], 'house'], [[0, pd, e, bd], 'gap'], [[w - e, pd, w, bd], 'gap'], [[0, bd, w, d], 'garden']]), slots: Array.from({ length: stalls }, (_, i) => [o + 2.5 * (i + 0.5), pd / 2 + 0.3]) };
+  }
+  if (type === 'dandok') {
+    const yd = roll(R, L.yard), bd = Math.min(roll(R, L.body), (1 - L.open) * d - yd - 0.05), sd = L.side, body = [sd, yd, w - sd, yd + bd];
+    return { body, yard: yd, storeys: L.storeys, parts: parts([[[0, 0, w, yd], 'stall'], [body, 'house'], [[0, yd, sd, yd + bd], 'gap'], [[w - sd, yd, w, yd + bd], 'gap'], [[0, yd + bd, w, d], 'garden']]), slots: [[w * (R() < 0.5 ? 0.3 : 0.7), yd / 2 + 0.2]] };
+  }
+  if (type === 'sangga') {
+    const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
+    return { body: [0, 0, w, bd], storeys: n, parts: parts([[[0, 0, w, bd], 'house'], [[0, bd, w, d], 'service']]), slots: [] };
   }
   if (type === 'tenpo') {
     const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
@@ -372,6 +394,8 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
     // (a shrine: its torii at its mouth, its approach on to its hall at the far side; a temple: its plaza before its hall
     // at the cell's middle, its incense burner on the plaza, its lions at its doors)
     if (kind === 'miao') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], burner: [m, pd * 0.62], lions: [[m - 3.4, h0 - 1.6], [m + 3.4, h0 - 1.6]] }; }
+    // (a Buddhist temple: its gate at its mouth, its path on to its pagoda before its hall)
+    if (kind === 'sachal') { const hv = cell - 7 - hd; return { ...base, kind, gate: [m, 3], sando: [m - K.sando / 2, 0, m + K.sando / 2, hv - 9.5], hall: [m - hw / 2, hv, m + hw / 2, hv + hd], pagoda: [m, hv - 7] }; }
     return { ...base, kind, gate: [m, 3], torii: [m, 3], sando: [m - K.sando / 2, 0, m + K.sando / 2, cell - 6 - hd], hall: [m - hw / 2, cell - 6 - hd, m + hw / 2, cell - 6], toro: [m, cell * 0.45] };
   });
   const toW = (F, u, v) => [F.A[0] + F.ex[0] * u + F.ey[0] * v, F.A[1] + F.ex[1] * u + F.ey[1] * v];

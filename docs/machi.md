@@ -60,6 +60,7 @@ them.
 |---|---|---|---|---|
 | `japan` | `machiya` townhouses, `ie` at the ends | `tenpo`, `parking`; `apato`, `mansion`, `konbini` | `ie` | `jinja`: torii, approach, lanterns, hall, conifer grove |
 | `taiwan` | `qilou` arcade shophouses, `toutiancuo` at the ends | `toutiancuo`, `parking`; `mansion`, `konbini` | `bieshu` | `miao`: plaza, swallowtail-ridged hall, incense burner, lions, banyans |
+| `korea` | `hanok` round their courts, `villa` at the ends | `villa`, `parking`; `sangga`, `villa`, `mansion`, `konbini` | `dandok` | `sachal`: one-pillar gate, stone pagoda, dancheong hall |
 
 - **Taiwan** (`region: 'taiwan'`, `modern` 0.45):
   - **Old street.** Its covered walk (the tingzaijiao) runs under the shophouses' fronts between their piers, a step
@@ -73,8 +74,20 @@ them.
   - **Temple:** its hall sits on a granite platform behind red columns, under a skirt of eaves and a curved roof
     (`curvedRoof`, its ridge and eaves lifted at their ends, its swallowtails forking up) crowded with painted figures.
     Banyans stand at its plaza's edges.
-- **Next regions.** Korea (villa blocks, hanok under a gentler `curvedRoof` with no tails) and a Chinese small town
-  (self-built tiled houses, courtyard lots) are rows.
+- **Korea** (`region: 'korea'`, `modern` 0.4, hills of 8 m by default):
+  - **Hanok.** Its old alleys, paved in granite, are walled by the hanok's wings: a granite base, white plaster between
+    timber posts, small high windows, and a timber gate in the front wing.
+  - **Inside the hanok:** a madang court with latticed doors onto it, a curved roof of dark tile on every wing
+    (`curvedRoof` with a gentle rise and no tails), and a terraced garden behind.
+  - **Villa blocks:** four or five storeys, the ground storey open on columns over the residents' cars. Brick storeys
+    with glassed balconies, green-painted flat roofs, a water tank, and a red cross on a few.
+  - **Shop buildings** (`sangga`): a signboard across every storey and lettering in their windows.
+  - **Walled houses** (`dandok`): two brick storeys behind a yard, a brick wall and a steel gate, a skirt of dark tile
+    round a green roof.
+  - **The temple:** its one-pillar gate (iljumun), a three-tier stone pagoda on its path, and a hall on a granite
+    platform. Its columns and brackets are painted in dancheong, under a skirt of eaves and a curved gable (a
+    hip-and-gable read), with pines round its edges.
+- **Next region.** A Chinese small town (self-built tiled houses, courtyard lots) is a row.
 
 ## Contemporary
 
@@ -141,7 +154,8 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - buildings: the townhouse, the storehouse, the free-standing house and the shrine's hall;
   - small pieces: `toriiOf` (in its own frame), the stone lantern and the concrete pole;
   - Taiwan's: `qilouOf`, `toutiancuoOf`, `bieshuOf`, `templeOf` (with `curvedRoof`, `skirtRoof` and `beam`), and
-    `scooterTemplate`.
+    `scooterTemplate`;
+  - Korea's: `hanokOf`, `villaOf`, `dandokOf`, `sanggaOf` and `sachalOf`.
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 

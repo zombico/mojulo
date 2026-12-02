@@ -108,6 +108,23 @@ export const LOTS = Object.freeze({
     read: 'a narrow house of three or four storeys behind its paved yard and its steel gate (a townhouse villa): its garage door, its balconies behind grilles, a sheet-metal room on its roof on some, its garden behind',
     frontage: Object.freeze([5, 8]), yard: Object.freeze([4.5, 6]), body: Object.freeze([10, 14]), storeys: Object.freeze([3, 4]), open: 0.12, forecourt: true,
   }),
+  // KOREA's: the urban hanok of the old alley, the brick villa block over its parking, the walled house, the shop building
+  hanok: Object.freeze({
+    read: 'an urban hanok (a Bukchon house): its wings round its courtyard (the madang), their outer walls the alley\'s wall (a granite base, white plaster between timber posts, small high windows), its timber gate in its front wing, latticed doors onto its court, its curved roofs of dark tile on every wing, a terraced garden behind',
+    frontage: Object.freeze([9, 16]), front: 3.4, side: 3.2, court: Object.freeze([5, 8]), back: Object.freeze([4.6, 5.6]), open: 0.18, wall: true,
+  }),
+  villa: Object.freeze({
+    read: 'a brick villa block (a dasedae) of four or five storeys: its ground storey open on its columns for its residents\' cars, its stair hall behind them, its brick storeys over with aluminium windows and glassed balconies, its flat roof painted green behind its parapet, a water tank, a red cross on a few',
+    frontage: Object.freeze([10, 18]), body: Object.freeze([11, 14]), storeys: Object.freeze([4, 5]), open: 0.1, wall: true,
+  }),
+  dandok: Object.freeze({
+    read: 'a walled house of two brick storeys (a dandok): its concrete yard behind its brick wall and its steel gate, its car in the yard, a skirt of dark tile round its green flat roof, its garden behind',
+    frontage: Object.freeze([9, 16]), yard: Object.freeze([4, 6]), body: Object.freeze([8, 10]), side: 1, storeys: 2, open: 0.12, forecourt: true,
+  }),
+  sangga: Object.freeze({
+    read: 'a commercial building of three to six storeys (a sangga) built to the lane: its glazed ground storey, a signboard across every storey over it and lettering in its windows, tiled, a water tank and a cross on some roofs',
+    frontage: Object.freeze([8, 16]), body: Object.freeze([10, 15]), storeys: Object.freeze([3, 6]), open: 0.12, wall: true,
+  }),
 });
 
 /** A region's sacred places, a row a kind: what its sacred piece holds. */
@@ -119,6 +136,10 @@ export const SACRED = Object.freeze({
   miao: Object.freeze({
     read: 'a folk temple (a Mazu, a Tudigong): its paved plaza before it where the market sets up, its hall of red columns under orange tile, its ridge sweeping up into swallowtails and crowded with painted figures, a skirt of eaves round it, a bronze incense burner and a pair of stone lions before its doors, red lanterns along its eaves, banyans at the plaza\'s edges',
     plaza: 0.5, hall: Object.freeze([17, 12]),
+  }),
+  sachal: Object.freeze({
+    read: 'a Buddhist temple: its one-pillar gate (the iljumun) where the lane meets it, a stone path through its gravel court to a three-tier stone pagoda before its hall, its hall on a granite platform, its columns and its brackets painted in dancheong, a curved hip-and-gable roof of dark tile, pines round its edges',
+    sando: 3.2, hall: Object.freeze([14, 10]),
   }),
 });
 
@@ -208,6 +229,36 @@ export const REGIONS = Object.freeze({
     cars: Object.freeze({ hatchback: 3, sedan: 2, minivan: 2, supermini: 1 }),
     // (the share of an arcade's places a scooter stands in)
     scooters: 0.7,
+    wires: true,
+  }),
+  korea: Object.freeze({
+    read: 'a Korean town (a Bukchon, a Jeonju hanok village, a hillside dong): urban hanok along its granite alleys under curved dark tile, brick villa blocks over their open parking rebuilt among them and lining its new streets, shop buildings signed on every storey, walled brick houses, a Buddhist temple at its edge, its land climbing',
+    lane: Object.freeze({ width: [4.5, 6], gutter: 0.35, drop: 0.12 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [18, 24] }), roji: Object.freeze({ width: 2.0, every: [36, 60] }),
+    paddy: Object.freeze({ w: [22, 34], d: [14, 22], bund: 0.6, rise: 0.3, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'hanok', ends: 'villa', rebuilt: Object.freeze({ villa: 4, parking: 0.5 }) }),
+      houses: Object.freeze({ street: 'dandok', ends: 'dandok' }),
+      modern: Object.freeze({ mix: Object.freeze({ sangga: 4, villa: 4, mansion: 0.8, parking: 0.8 }), ends: 'konbini' }),
+      shrine: Object.freeze({ sacred: 'sachal' }),
+    }),
+    plaster: 0, modern: 0.4,
+    // (a hill town: its land climbs more than a post town's by default)
+    hills: Object.freeze({ height: 8 }),
+    pitch: Object.freeze({ main: 30, temple: 32 }),
+    surfaces: Object.freeze({ lane: Object.freeze({ cut: 'setts', stone: [164, 162, 156], mortar: [120, 118, 112], rows: 8, cols: 4, vary: 14 }) }),
+    paint: Object.freeze({
+      granite: '#9b978e', hanji: '#efe9d8', post: '#8a6a4a', hanokTile: '#4d5056', hanokRidge: '#3a3d42', gate: '#6b4a32',
+      dancheong: Object.freeze({ green: '#2e7d6b', red: '#a63a2a', blue: '#2f5f8a', yellow: '#d8b04a' }),
+      brick: ['#8a4a3a', '#9c5a44', '#7a4636', '#a8705a'], greenroof: '#4f9a64', cross: '#d42f2a', gateSteel: ['#2f5a46', '#2f4f7a', '#5a5d61'],
+      plaster: ['#ece8de'], timber: ['#8a6a4a'], recess: '#1f1b18', tile: '#4d5056', ridge: '#3a3d42', lantern: ['#d42f2a'], stone: '#9a968d', black: '#2a2624', copper: '#6f9a8b', torii: '#a63a2a', bamboo: '#b9a36c', wall: '#b7a487', kura: '#f1eee6', skirt: '#3c3e41', lattice: ['#6b4a32'], noren: ['#2c3e66'], siding: ['#d9d3c7'], bengara: '#6e3024',
+      tiles: ['#e3ddd0', '#d9cfc0', '#c9ccd1'], grille: ['#3a3d42'], sheet: ['#3f78b5'], tank: '#d7d9db', arcade: '#b9b2a6',
+      cladding: ['#e3ddd0', '#c9ccd1', '#d8cfc0', '#e8e4dc', '#b8b0a2'], concrete: '#a6a39c', flatroof: '#8c8a85', alu: '#c3c6c8', shutter: '#b5b8ba', sign: ['#d42f2a', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6', '#e2742a', '#7a3fa0'],
+      rail: '#d8dcde', frosted: '#cfd8dc', asphalt: '#55585c', line: '#f2f0e8', vending: ['#d42f2a', '#1f5fa8', '#f2efe6'], mirror: '#e2742a', glassLit: '#9fb6c2', band: ['#2f8a4c', '#e2742a', '#1f5fa8', '#7a3fa0'],
+      glass: '#33404c', pole: '#9a9893', wire: '#1e2022', block: '#bdb8ad', water: '#6f8f86', rice: '#7aa257', earth: '#8a7358',
+    }),
+    trees: Object.freeze({ garden: ['pine', 'maple', 'cherry'], shrine: ['pine'], sando: ['maple'], grove: ['pine'] }),
+    cars: Object.freeze({ sedan: 3, hatchback: 2, crossover: 2, suv: 2, minivan: 1 }),
     wires: true,
   }),
 });
