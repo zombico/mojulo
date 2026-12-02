@@ -152,8 +152,25 @@
     dusty patches grey. The dirt fades out across the inner part of the fringe, a ragged reach (`feather`) over a cut
     in the fringe lane (`trailFaces`' `fringe`).
   - The fringe's grass is shaded where it meets the trail.
-- Gen-7, a realistic ground, a glyph map's tile and a gritty polygon trail draw their trails as they did (at the new
-  width).
+- Gen-7, a realistic ground and a gritty polygon trail (its own dirt tiles and patches) draw their trails as they did
+  (at the new width).
+- **The trail library** (`TRAIL_GRADES`): every way wears as its kind. A trail's grade is its surface word's, its way's
+  rank's on a glyph map (`level/path-ranks.js`), or trodden snow's where snow lies (`trailGradeOf`). Each kind has its
+  own wear (how pale its middle, how its edge meets the grass) and its own tone. A surface word leans the trail's hue
+  but keeps its value, so without a tone every stone word read as the same beige-grey.
+  - earth: the grade above.
+  - path: an earth footpath off the trunk; the grass takes more of its edge back.
+  - trace: a game trail worn into the grass; barely a middle, patchy, the grass reaching in.
+  - gravel: gravel and ballast; flatter across, speckled, paler and greyer, a crisper edge.
+  - sand: pale and warm, wind-patched, drifting far into the grass.
+  - laid: every other surface word (setts, flags, a stone road, brick, paving…); polished at its middle, kerbed and
+    shaded at its edge, darker, no drift.
+  - snow: a way trodden through snow; greyed and packed down its middle, no warmth.
+- A glyph map's ways are graded too, by their rank: a map hands each tile's way its `rank` (`level/grid-scene.js`), and
+  a tile's ribbon is cut across as a trail's.
+- Where a glyph map's ways meet (a crossing, a T, a bend, a door), one way's grass fringe is no longer laid over
+  another's trail: each fringe lane is cut back to the land outside every way's trail, so the ways meet as one ground
+  (`nature.js` tileTrailFaces). Painted and polygon maps both showed the green patches before.
 - The live grass keeps 0.2 m clear of the trail's edge, past its cells' half-diagonal (was 0.1): a wide trail's chord
   on a bend reached a cell.
 - A walled town's curtain takes in the civic buildings standing within 25 m of its houses (a castle's keep, a hall, a

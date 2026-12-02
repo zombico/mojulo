@@ -171,13 +171,12 @@ export function groundFaces(st, site) {
  */
 export function trailFaces(st, site, { across = null, fringe = null } = {}) {
   // (a glyph map's tile, era/out-tile.js: its ribbon laid along each of its path's polylines, not along one line by depth)
-  if (site.tile) return tileTrailFaces(st, site);
+  if (site.tile) return tileTrailFaces(st, site, { across, fringe });
   const out = [], { D, halfWAt, fringeAt } = site, T = st.tiles, step = 0.75;
   const surf = (k) => ({ key: T[k].key, scale: T[k].scale, tint: T[k].tint, group: 'trail:ground' });
   // lanes as fractions: [−edge−fringe, −edge], [−edge, 0], [0, edge], [edge, edge+fringe] at each station's own widths
   // one lift for every lane: the ground under the trail is cut away, so lanes at different heights would open a crack
-  const lanes = across?.length || fringe?.length ? acrossLanes(across ?? [], fringe ?? []) : [[-1, -2, 'fringe', 0.05], [-2, 0, 'trail', 0.05], [0, 2, 'trail', 0.05], [2, 1, 'fringe', 0.05]];
-  const offAt = (code, y) => (typeof code === 'object' ? (code.g !== undefined ? Math.sign(code.g) * (halfWAt(y) + Math.abs(code.g) * fringeAt(y)) : code.f * halfWAt(y) + 0) : code === 0 ? 0 : code === -2 ? -halfWAt(y) : code === 2 ? halfWAt(y) : code === -1 ? -halfWAt(y) - fringeAt(y) : halfWAt(y) + fringeAt(y));
+  const lanes = ribbonLanes(across, fringe), offAt = (code, y) => laneOff(code, halfWAt(y), fringeAt(y));
   const { station, at } = ribbonFrame(site);
   let s0 = 0;
   for (let y = 0; y < D; y += step) {
@@ -195,27 +194,32 @@ export function trailFaces(st, site, { across = null, fringe = null } = {}) {
   return out;
 }
 
-// the lanes of a ribbon cut across at fractions of the half width: the fringe, the trail's − half from its edge in, its +
-// half out to its edge, the fringe (the edges as ever: a fraction of 1 is the half width itself)
-function acrossLanes(across, fringe) {
-  const h = [1, ...across.filter((f) => f > 0 && f < 1).sort((a, b) => b - a), 0], n = h.length - 1;
-  const g = [1, ...fringe.filter((f) => f > 0 && f < 1).sort((a, b) => b - a), 0], m = g.length - 1;
-  // (a fringe's edge: the outer as ever (code ±1), the trail's edge as ever (±2), a cut between at ±(half width + g × fringe))
+// the lanes of a ribbon: [from, to, its class, its lift], each end a code (−1 / +1 the fringe's outer edge, −2 / +2 the
+// trail's edge, 0 its line, { f } a fraction of the half width, { g } the edge and a fraction of the fringe past it); cut
+// across at fractions of the half width (`across`) and of the fringe (`fringe`): the fringe from its outer edge in, the
+// trail's − half from its edge in, its + half out to its edge, the fringe out (the edges as ever)
+const PLAIN_LANES = [[-1, -2, 'fringe', 0.05], [-2, 0, 'trail', 0.05], [0, 2, 'trail', 0.05], [2, 1, 'fringe', 0.05]];
+function ribbonLanes(across, fringe) {
+  if (!across?.length && !fringe?.length) return PLAIN_LANES;
+  const h = [1, ...(across ?? []).filter((f) => f > 0 && f < 1).sort((a, b) => b - a), 0], n = h.length - 1;
+  const g = [1, ...(fringe ?? []).filter((f) => f > 0 && f < 1).sort((a, b) => b - a), 0], m = g.length - 1;
   const fc = (v, sg) => (v === 1 ? sg : v === 0 ? 2 * sg : { g: sg * v });
   return [...g.slice(0, m).map((v, i) => [fc(v, -1), fc(g[i + 1], -1), 'fringe', 0.05]), ...h.slice(0, n).map((f, i) => [{ f: -f }, { f: -h[i + 1] }, 'trail', 0.05]), ...h.slice(0, n).map((_, i) => [{ f: h[n - i] }, { f: h[n - i - 1] }, 'trail', 0.05]), ...g.slice(0, m).map((_, i) => [fc(g[m - i], 1), fc(g[m - i - 1], 1), 'fringe', 0.05])];
 }
+// a lane end's offset across the line, the half width `h` and the fringe `f` there
+const laneOff = (code, h, f) => (typeof code === 'object' ? (code.g !== undefined ? Math.sign(code.g) * (h + Math.abs(code.g) * f) : code.f * h + 0) : code === 0 ? 0 : code === -2 ? -h : code === 2 ? h : code === -1 ? -h - f : h + f);
+
 
 // the ribbon's frame: a station's centre and its normal across the trail, and a point `off` across it `lift` over the ground
 // A TILE'S RIBBON: the same lanes (fringe, path, path, fringe) and the same surfaces, along each of the tile's path
 // polylines, square to the polyline's own way at each station; where branches meet at the tile's middle they overlap,
 // one lift for all, so a T or an X reads as one crossing of packed ground
-function tileTrailFaces(st, site) {
+function tileTrailFaces(st, site, { across = null, fringe = null } = {}) {
   const out = [], { ground } = site, T = st.tiles;
   // (a way of rank, era/out-tile.js: its width and verge read where each station stands; else the kit's one)
   const halfWAt = site.tile.halfAt ? (y, x) => site.tile.halfAt(x, y) : site.halfWAt, fringeAt = site.tile.fringeAt ? (y, x) => site.tile.fringeAt(x, y) : site.fringeAt;
   const surf = (k) => ({ key: T[k].key, scale: T[k].scale, tint: T[k].tint, group: 'trail:ground' });
-  const lanes = [[-1, -2, 'fringe', 0.05], [-2, 0, 'trail', 0.05], [0, 2, 'trail', 0.05], [2, 1, 'fringe', 0.05]];
-  const offAt = (code, y, x) => (code === 0 ? 0 : code === -2 ? -halfWAt(y, x) : code === 2 ? halfWAt(y, x) : code === -1 ? -halfWAt(y, x) - fringeAt(y, x) : halfWAt(y, x) + fringeAt(y, x));
+  const lanes = ribbonLanes(across, fringe), offAt = (code, y, x) => laneOff(code, halfWAt(y, x), fringeAt(y, x));
   for (const P of site.tile.paths) {
     // stations every ¾ m along the polyline, each with its normal (the way's right hand)
     const st0 = [];
@@ -239,7 +243,25 @@ function tileTrailFaces(st, site) {
       s0 = s1;
     }
   }
-  return out;
+  // (where its paths meet, a crossing or a bend, a fringe of one is no grass over another's trail: each fringe lane cut
+  // back to the land outside every path's trail, so the ways meet as one ground)
+  if (site.tile.paths.length < 2) return out;
+  const inside = (c) => site.halfWAt(c[1]) - 0.02 - site.trailDist(c[0], c[1]);
+  return out.flatMap((f) => {
+    if (f.cls !== 'fringe') return [f];
+    const v = f.corners.map(inside);
+    if (v.every((x) => x <= 0)) return [f];
+    if (v.every((x) => x > 0)) return [];
+    const cs = [], n = f.corners.length;
+    for (let k = 0; k < n; k++) {
+      const a = f.corners[k], b = f.corners[(k + 1) % n], va = v[k], vb = v[(k + 1) % n];
+      if (va <= 0) cs.push(a);
+      if (va > 0 !== vb > 0) { const t = va / (va - vb); cs.push(P([0, 1, 2].map((q) => a[q] + (b[q] - a[q]) * t))); }
+    }
+    // (a cut lane's uv no longer fits it: its painted reader takes none)
+    const { uv: _u, ...g } = f;
+    return cs.length >= 3 ? [{ ...g, corners: cs }] : [];
+  });
 }
 
 function ribbonFrame(site) {

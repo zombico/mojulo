@@ -536,7 +536,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     const R0 = ranks?.get(`${cell.r},${cell.c}`);
     // (a TOWN's ways paved in brick and wide enough for a street, unless its region names its own surface)
     const R = R0 && Rg && Rg.town !== undefined ? { ...R0, width: Math.max(R0.width, VILLAGE_WAY.width), edges: Object.fromEntries(Object.entries(R0.edges ?? {}).map(([k, e]) => [k, { ...e, width: Math.max(e.width, VILLAGE_WAY.width) }])), surface: Rg.path?.surface ?? VILLAGE_WAY.surface } : R0;
-    const way = R ? { way: { width: R.width, fringe: R.fringe, edges: R.edges }, ...(R.surface !== 'earth' ? { dress: { surface: R.surface } } : {}) }
+    const way = R ? { way: { width: R.width, fringe: R.fringe, edges: R.edges, rank: R.rank }, ...(R.surface !== 'earth' ? { dress: { surface: R.surface } } : {}) }
       : cell.kind === 'path' && Rg && Rg.town !== undefined ? { dress: { surface: Rg.path?.surface ?? VILLAGE_WAY.surface } } : {};
     // (a TOWN's tile, its region's `town` (era/village-look.js): its buildings in the village's own palette, dressed, the
     // ground round them cleared; its land laid level by the map's rise, level/grid.js)
