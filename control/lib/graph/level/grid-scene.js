@@ -42,7 +42,7 @@
  */
 import { VILLAGE_LANGUAGE, villagePlaces, VILLAGE_WAY } from '../era/village-look.js';
 import { readGrid, tileCentre, REGION_WORDS, MAP_WORDS, placeDoors, mapStart } from './grid.js';
-import { pathRanks } from './path-ranks.js';
+import { pathRanks, wayShape } from './path-ranks.js';
 import { mapWater } from './map-water.js';
 import { farRange } from './far-range.js';
 import { tilePath, levelHeight } from '../era/out-tile.js';
@@ -124,7 +124,7 @@ function playOfPage(lv, G, Z, out, { seed }) {
   for (const S of segs) if (Y[S]) for (const l of authorityLaws(Y[S], { beats, segment: S })) merged.push({ ...l, value: `${S}: ${l.value}` });
   return { laws: merged, readout: { pieces: pieces.map(({ segment: _s, ...p }) => p) } };
 }
-function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null) {
+function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null, lawSeed = 1) {
   const T = G.tile, id = (r, c) => `${r},${c}`, laws = [];
   // (a zone's page holds its own tiles and its apron: zones.js)
   laws.push({ law: 'one-page', ok: cells.length === (Z ? Z.built.size : G.rows * G.cols), value: Z ? `${cells.length} tiles on zone ${Z.id}'s page (${Z.own.size} its own, the rest its apron)` : `${cells.length} tiles on one page` });
@@ -164,7 +164,7 @@ function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null) 
   for (const C of cells) {
     if (C.kind !== 'path' || !walked(C)) continue;
     const o = [C.c * T, -(C.r + 1) * T];
-    for (const P of tilePath(T, C.open)) for (let i = 0; i < P.length; i++) {
+    for (const P of tilePath(T, C.open, { ...wayShape(G, ranks, C), origin: o, seed: lawSeed })) for (let i = 0; i < P.length; i++) {
       const x = o[0] + P[i][0], y = o[1] + P[i][1], z = at(id(C.r, C.c), x, y);
       if (z !== null && inside([x, y, z + 1])) { blocked.push(`row ${C.r + 1} column ${C.c + 1}`); break; }
     }
@@ -180,7 +180,7 @@ function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null) 
     for (const C of cells) {
       if (C.kind !== 'path' || !walked(C)) continue;
       const o = [C.c * T, -(C.r + 1) * T];
-      for (const P of tilePath(T, C.open)) if (P.some(([px, py]) => { const x = o[0] + px, y = o[1] + py, L = sheets.get(`${Math.floor(x)},${Math.floor(y)}`), z = L === undefined ? null : at(id(C.r, C.c), x, y); return z !== null && z < L; })) { wet.push(`row ${C.r + 1} column ${C.c + 1}`); break; }
+      for (const P of tilePath(T, C.open, { ...wayShape(G, ranks, C), origin: o, seed: lawSeed })) if (P.some(([px, py]) => { const x = o[0] + px, y = o[1] + py, L = sheets.get(`${Math.floor(x)},${Math.floor(y)}`), z = L === undefined ? null : at(id(C.r, C.c), x, y); return z !== null && z < L; })) { wet.push(`row ${C.r + 1} column ${C.c + 1}`); break; }
     }
     laws.push({ law: 'paths-dry', ok: !wet.length, value: wet.length ? `a way runs under the water at ${wet.join(', ')}` : `every way beside the water runs on its bank (${MW.bodies.length} bod${MW.bodies.length === 1 ? 'y' : 'ies'}: ${MW.bodies.map((b) => `${b.tiles.length} tiles, ${b.beach} beach and ${b.cliff} cliff shore tiles`).join('; ')})` });
   }
@@ -548,7 +548,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
       const Rw = ranks?.get(`${cell.r},${cell.c}`), places = villagePlaces(T, cell.open, Math.max(VILLAGE_WAY.width, Rw?.width ?? 0), free, { seed: hashTile(seed, cell.r, cell.c) });
       if (places.length) village.town = { houses: places.length, enter: 0, anchor: VILLAGE_LANGUAGE, places };
     }
-    const raw = { kind: 'stage', ...village, ...(lv.kit !== undefined ? { kit: lv.kit } : cube ? {} : { kit: 'isekai-meadow' }), seed: hashTile(seed, cell.r, cell.c), tile: { size: T, open, origin: at, ...coarse, ...own, ...rocks, ...way, ...(wt ? { water: wt } : {}), solid: true, level: { seed, ...(G.rise ? { rise: G.rise } : {}) } }, ...(building ? { buildings: [building] } : {}), ...words };
+    const raw = { kind: 'stage', ...village, ...(lv.kit !== undefined ? { kit: lv.kit } : cube ? {} : { kit: 'isekai-meadow' }), seed: hashTile(seed, cell.r, cell.c), tile: { size: T, open, origin: at, ...coarse, ...own, ...rocks, ...way, ...(cell.kind === 'path' && open?.length ? { shape: wayShape(G, ranks, cell) } : {}), ...(wt ? { water: wt } : {}), solid: true, level: { seed, ...(G.rise ? { rise: G.rise } : {}) } }, ...(building ? { buildings: [building] } : {}), ...words };
     // (THE GEOCUBE: the map's cube paints every tile as it paints a trail, era/geocube.js withGeocube: its look, its land
     // drawn as the cube's, its flora; lowered here, so the casters handed between tiles read the same tile the build does)
     return cube ? withGeocube({ ...raw, ...(shifted ?? cube) }) : raw;
@@ -611,7 +611,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // boulder whose collider would stand on a path's line (a walker's width either side) is left drawn and not solid
   const WALKER = 0.3;
   const onPath = [];
-  for (const C of cells) if (C.kind === 'path' && C.open?.length) { const o = [C.c * T, -(C.r + 1) * T]; for (const L of tilePath(T, C.open)) for (const q of L) onPath.push([o[0] + q[0], o[1] + q[1]]); }
+  for (const C of cells) if (C.kind === 'path' && C.open?.length) { const o = [C.c * T, -(C.r + 1) * T]; for (const L of tilePath(T, C.open, C.kind === 'path' ? { ...wayShape(G, ranks, C), origin: o, seed } : null)) for (const q of L) onPath.push([o[0] + q[0], o[1] + q[1]]); }
   if (onPath.length) out.colliders = out.colliders.filter((b) => !(b && /^flora:/.test(b.of ?? '') && onPath.some(([x, y]) => x >= b.min[0] - WALKER && x <= b.max[0] + WALKER && y >= b.min[1] - WALKER && y <= b.max[1] + WALKER)));
   // the map's spawn: where a walk of it starts (grid.js mapStart: the path end farthest from its goal, else its first),
   // at its path's middle
@@ -702,6 +702,6 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     ...(guidance ? { guide: guidance } : {}),
     // (a map is walked: its trees' crowns and leaves are no footing, their trunks and boulders the tiles' colliders)
     footless: FOOTLESS,
-    map: { tile: T, rows: G.rows, cols: G.cols, cells, ...(G.regions ? { regions: regionsOf(G) } : {}), ...(G.plan ? { plan: G.plan, pieces: mapItems(G) } : {}), ...(Z ? { zone: zoneReadout(Z) } : {}), ...(G.sketch ? { sketch: { approved: G.sketch.approved, laid: G.sketch.laid, ...(unlaidHere(G, Z).length ? { unlaid: unlaidHere(G, Z) } : {}), marks: SK.marks } } : {}), laws: [...mapLaws(G, cells, out.faces, out.colliders, Z, MW, ranks), ...(PL ? PL.laws : [])], ...(PL ? { play: PL.readout } : {}), ...(ranks ? { ways: waysReadout(ranks) } : {}), ...(MW ? { water: MW.bodies.map(({ id, tiles, level, beach, cliff }) => ({ id, level: r5(level), tiles, shore: { beach, cliff } })) } : {}) },
+    map: { tile: T, rows: G.rows, cols: G.cols, cells, ...(G.regions ? { regions: regionsOf(G) } : {}), ...(G.plan ? { plan: G.plan, pieces: mapItems(G) } : {}), ...(Z ? { zone: zoneReadout(Z) } : {}), ...(G.sketch ? { sketch: { approved: G.sketch.approved, laid: G.sketch.laid, ...(unlaidHere(G, Z).length ? { unlaid: unlaidHere(G, Z) } : {}), marks: SK.marks } } : {}), laws: [...mapLaws(G, cells, out.faces, out.colliders, Z, MW, ranks, seed), ...(PL ? PL.laws : [])], ...(PL ? { play: PL.readout } : {}), ...(ranks ? { ways: waysReadout(ranks) } : {}), ...(MW ? { water: MW.bodies.map(({ id, tiles, level, beach, cliff }) => ({ id, level: r5(level), tiles, shore: { beach, cliff } })) } : {}) },
   };
 }

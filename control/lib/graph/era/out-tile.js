@@ -18,7 +18,7 @@
  *   levelHeight(x, y, L)        → the level's land at (x, y) of the level's frame (L.rise: the regions' rise, riseAt)
  * Pure.
  */
-import { vnoise } from './dirt.js';
+import { vnoise, hash3 } from './dirt.js';
 import { landformGrid, bakeGrid, gridSample } from '../polygonizer/landform.js';
 import { tileWater } from './out-tile-water.js';
 
@@ -78,10 +78,23 @@ function scarpRise(x, y, R, at, r0, c0, tu, tv, ease) {
 const MID = (T) => ({ n: [T / 2, T], s: [T / 2, 0], e: [T, T / 2], w: [0, T / 2] });
 const CORNER = (T) => ({ ne: [T, T], nw: [0, T], se: [T, 0], sw: [0, 0] });
 
-/** The path's polylines in the tile's frame (points every half metre). */
-export function tilePath(T, open) {
+/**
+ * THE WAY'S SHAPE (`tile.shape`, level/path-ranks.js wayShape): a map's ways laid as ways are worn, not ruled.
+ *   wander  a share of the tile the way strays across its line (a C or an S, from the level's frame and seed), held to
+ *           its line in place and in heading at every edge's middle, so two tiles' ways meet straight across their seam
+ *   half    the way's half width: a T's and an X's inside corners are rounded by a FILLET, a way of radius WAY_FILLET ×
+ *           half round each (tangent to both legs, so the ways flare into one another), marked `fillet` on its polyline
+ * An I and a T's through way are one line edge to edge (a T's stem runs to where its through way's middle has strayed),
+ * an X two; an end strays free at its tip (its taper, END_TAPER, is the site's: outTileSite).
+ */
+export const WAY_FILLET = 2.5;
+export const END_TAPER = Object.freeze({ tip: 0.3, over: 4 });
+
+/** The path's polylines in the tile's frame (points every half metre); shaped when `shape` says (above). */
+export function tilePath(T, open, shape = null) {
   const M = MID(T), C = [T / 2, T / 2], step = 0.5, line = (a, b) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({ length: n + 1 }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); };
   if (!open.length) return [];
+  if (shape && (shape.wander > 0 || shape.half > 0)) return shapedPath(T, open, shape, { M, C, line, arc: () => tilePath(T, open)[0] });
   if (open.length === 2 && !(open.includes('n') && open.includes('s')) && !(open.includes('e') && open.includes('w'))) {
     // an L: a quarter arc round the shared corner, radius half the tile
     const key = (open.includes('n') ? 'n' : 's') + (open.includes('e') ? 'e' : 'w'), K = CORNER(T)[key], a = M[open[0]], b = M[open[1]];
@@ -91,6 +104,69 @@ export function tilePath(T, open) {
     return [Array.from({ length: n + 1 }, (_, k) => { const t = a0 + (d * k) / n; return [K[0] + (T / 2) * Math.cos(t), K[1] + (T / 2) * Math.sin(t)]; })];
   }
   return open.map((s) => line(M[s], C));
+}
+
+// a polyline strayed off its line along its normal: `amp` metres at most, a C or an S picked by `h1`, `h2` (0..1), held
+// to its line in place and heading at its start, and at its end too unless `free`
+function strayed(P, amp, h1, h2, free) {
+  if (!(amp > 0) || P.length < 3) return P;
+  let a = (h1 - 0.5) * 2, b = (h2 - 0.5) * 1.2;
+  const k = Math.abs(a) + Math.abs(b); if (k > 1) { a /= k; b /= k; }
+  const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const len = L.at(-1) || 1;
+  return P.map((p, i) => {
+    const u = L[i] / len, q = P[Math.max(0, i - 1)], r = P[Math.min(P.length - 1, i + 1)], dx = r[0] - q[0], dy = r[1] - q[1], l = Math.hypot(dx, dy) || 1;
+    const env = free ? Math.sin((Math.PI * u) / 2) ** 2 : Math.sin(Math.PI * u) ** 2, o = amp * (a + b * Math.sin(2 * Math.PI * u)) * env;
+    return [p[0] + (dy / l) * o, p[1] - (dx / l) * o];
+  });
+}
+// the point `d` metres along a polyline from its start, and its unit heading from the start there
+function along(P, d) {
+  let acc = 0;
+  for (let i = 1; i < P.length; i++) { const s = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc + s >= d) { const t = (d - acc) / (s || 1); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]; } acc += s; }
+  return P.at(-1);
+}
+// the fillet between two legs leaving J with unit headings a and b: an arc of radius R tangent to both, every half metre
+function fillet(J, a, b, R) {
+  const cos = Math.max(-0.999, Math.min(0.999, a[0] * b[0] + a[1] * b[1])), th = Math.acos(cos);
+  if (th > (150 * Math.PI) / 180) return null;
+  const d = R / Math.tan(th / 2), bis = [a[0] + b[0], a[1] + b[1]], bl = Math.hypot(...bis) || 1, K = [J[0] + (bis[0] / bl) * (R / Math.sin(th / 2)), J[1] + (bis[1] / bl) * (R / Math.sin(th / 2))];
+  const A = [J[0] + a[0] * d, J[1] + a[1] * d], B = [J[0] + b[0] * d, J[1] + b[1] * d], a0 = Math.atan2(A[1] - K[1], A[0] - K[0]), a1 = Math.atan2(B[1] - K[1], B[0] - K[0]);
+  let sw = a1 - a0; if (sw > Math.PI) sw -= 2 * Math.PI; if (sw < -Math.PI) sw += 2 * Math.PI;
+  const n = Math.max(2, Math.ceil((Math.abs(sw) * R) / 0.5)), out = Array.from({ length: n + 1 }, (_, k) => { const t = a0 + (sw * k) / n; return [K[0] + R * Math.cos(t), K[1] + R * Math.sin(t)]; });
+  out.fillet = true;
+  return out;
+}
+function shapedPath(T, open, { wander = 0, half = 0, origin = [0, 0], seed = 1 }, { M, C, line, arc }) {
+  const amp = wander * T, o = [Math.round(origin[0]), Math.round(origin[1])], h = (k) => hash3(o[0] + k * 17, o[1] - k * 31, (seed | 0) + 1951);
+  const OPP = { n: 's', s: 'n', e: 'w', w: 'e' }, has = (q) => open.includes(q);
+  // (the ways' lines, each strayed; the junction J where a T's or an X's legs meet)
+  if (open.length === 1) return [strayed(line(M[open[0]], C), amp, h(1), h(2), true)];
+  if (open.length === 2 && !has(OPP[open[0]])) return [strayed(arc(), amp * 0.6, h(1), h(2), false)];
+  const through = ['n', 'e'].filter((q) => has(q) && has(OPP[q])).map((q, k) => strayed(line(M[OPP[q]], M[q]), amp, h(3 + 2 * k), h(4 + 2 * k), false));
+  if (open.length === 2) return through;
+  const midOf = (P) => P[Math.floor(P.length / 2)];
+  let J, legs, lines;
+  if (open.length === 3) {
+    const stemSide = open.find((q) => !has(OPP[q])), Tw = through[0];
+    J = midOf(Tw);
+    const stem = strayed(line(M[stemSide], J), amp * 0.7, h(7), h(8), false);
+    const i = Math.floor(Tw.length / 2);
+    legs = [Tw.slice(0, i + 1).reverse(), Tw.slice(i), [...stem].reverse()];
+    lines = [Tw, stem];
+  } else {
+    const [A, B] = through;
+    J = [midOf(A)[0], midOf(B)[1]];
+    const ia = Math.floor(A.length / 2), ib = Math.floor(B.length / 2);
+    legs = [A.slice(0, ia + 1).reverse(), A.slice(ia), B.slice(0, ib + 1).reverse(), B.slice(ib)];
+    lines = through;
+  }
+  if (!(half > 0)) return lines;
+  // (each leg's heading out of J, read a fillet's reach along it; the legs in turn round J, each pair of neighbours rounded)
+  const R = WAY_FILLET * half, heads = legs.map((P) => { const q = along(P, R); const dx = q[0] - J[0], dy = q[1] - J[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; });
+  const order = heads.map((d, k) => [Math.atan2(d[1], d[0]), k]).sort((p, q) => p[0] - q[0]).map(([, k]) => k);
+  const fillets = order.map((k, i) => fillet(J, heads[k], heads[order[(i + 1) % order.length]], R)).filter(Boolean);
+  return [...lines, ...fillets];
 }
 
 // the distance from (x, y) to the polylines, and the nearest point on them
@@ -126,12 +202,18 @@ function nearestAt(paths, x, y) {
  */
 export const TAPER = 0.25;
 export const WAY_WANDER = Object.freeze({ share: 0.1, stride: 7 });
-function wayWidths(T, open, paths, way, [ox, oy], seed) {
+function wayWidths(T, open, paths, way, [ox, oy], seed, shaped = false) {
   const C = [T / 2, T / 2], ease = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const edge = (s) => way.edges?.[s] ?? { width: way.width, fringe: way.fringe };
   const wander = (x, y) => 1 + WAY_WANDER.share * (2 * vnoise((ox + x) / WAY_WANDER.stride, (oy + y) / WAY_WANDER.stride, seed + 911) - 1);
   const at = (p, e, t) => { const k = ease(TAPER, 1, t); return { w: mix(way.width, e.width, k) * wander(p[0], p[1]), f: mix(way.fringe, e.fringe, k) }; };
   const L = open.length === 2 && paths.length === 1;
+  // (a shaped way, `tile.shape`: its lines no longer one an open side, each point reads its width from the open edge
+  // nearest it, eased from the tile's middle out to that edge)
+  if (shaped) {
+    const M = MID(T);
+    return paths.map((P) => P.map((p) => { const s = open.reduce((b, q) => (Math.hypot(p[0] - M[q][0], p[1] - M[q][1]) < Math.hypot(p[0] - M[b][0], p[1] - M[b][1]) ? q : b), open[0]); return at(p, edge(s), Math.min(1, Math.hypot(p[0] - C[0], p[1] - C[1]) / (T / 2))); }));
+  }
   return paths.map((P) => {
     if (L) {
       // (an L's arc, from one edge to the other: each end its edge's, the middle the tile's)
@@ -146,15 +228,21 @@ function wayWidths(T, open, paths, way, [ox, oy], seed) {
 
 export function outTileSite(st, tile, seed = 1) {
   const T = tile.size, open = tile.open ?? [], [ox, oy] = tile.origin ?? [0, 0], L = { seed: tile.level?.seed ?? seed, ...(tile.level ?? {}) };
-  const paths = tilePath(T, open), land0 = (x, y) => levelHeight(ox + x, oy + y, L);
+  // (its ways shaped as worn, `tile.shape` (a map's, level/path-ranks.js wayShape): strayed, a junction's corners rounded)
+  const SH = tile.shape && (tile.shape.wander > 0 || tile.shape.half > 0) ? { ...tile.shape, origin: [ox, oy], seed: L.seed } : null;
+  const paths = tilePath(T, open, SH), land0 = (x, y) => levelHeight(ox + x, oy + y, L);
   // (THE MAP'S WATER, `tile.water` (era/out-tile-water.js): its bodies cut into the level's one land, a beach or a cliff
   // at their edge; the land the rest of the tile reads is the land with the water in it)
   const WT = tile.water ? tileWater({ ...tile.water, seed: tile.water.seed ?? L.seed }, { size: T, origin: [ox, oy], land: land0, fill: st.water?.fill ?? '#3a8cb8' }) : null;
   const land = WT ? (x, y) => WT.carve(x, y, land0(x, y)) : land0;
   // (a way of rank, `tile.way`: its width read where it is, the walk's tests against its edge kept true by `trailDist`
   // standing that much nearer or further; absent, the kit's one width, as it always was)
-  const WW = tile.way && paths.length ? wayWidths(T, open, paths, tile.way, [ox, oy], L.seed) : null;
-  const halfW = WW ? tile.way.width / 2 : st.trail.width / 2, fringe0 = WW ? tile.way.fringe : st.trail.fringe;
+  const WW0 = tile.way && paths.length ? wayWidths(T, open, paths, tile.way, [ox, oy], L.seed, !!SH) : null;
+  const halfW = WW0 ? tile.way.width / 2 : st.trail.width / 2, fringe0 = WW0 ? tile.way.fringe : st.trail.fringe;
+  // (a shaped END: its way narrowing to END_TAPER.tip of itself over its last END_TAPER.over metres, so a dead end runs
+  // out to a point rather than stopping square; read as a way of rank's widths are, so the grass and the grade see it)
+  const tipAt = SH && open.length === 1 && paths.length ? paths[0].at(-1) : null;
+  const WW = tipAt ? (WW0 ?? paths.map((P) => P.map(() => ({ w: halfW * 2, f: fringe0 })))).map((Q, p) => Q.map((A, i) => { const q = paths[p][i], k = END_TAPER.tip + (1 - END_TAPER.tip) * smooth(0, END_TAPER.over, Math.hypot(q[0] - tipAt[0], q[1] - tipAt[1])); return { w: A.w * k, f: A.f }; })) : WW0;
   const halfWAt = () => halfW, fringeAt = () => fringe0;
   // (the way's half-width and verge at the point of it nearest (x, y))
   const wayAt = WW ? (N) => { const A = WW[N.p][N.i], B = WW[N.p][Math.min(WW[N.p].length - 1, N.i + 1)]; return { h: mix(A.w, B.w, N.t) / 2, f: mix(A.f, B.f, N.t) }; } : null;

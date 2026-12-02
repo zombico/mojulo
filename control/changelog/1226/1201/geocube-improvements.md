@@ -177,3 +177,20 @@
   temple; `era/stage-buildings.js`), not its houses alone. The castle's keep had stood inside its curtain only by
   half a metre, and the wider trail moved the houses past it.
 
+**A glyph map's ways laid as worn, not ruled.**
+
+- A map's ways stray off their grid lines (`era/out-tile.js` tilePath's `shape`). Each runs as a C or an S picked from
+  the level's frame and seed, held to its line, in place and in heading, at every edge's middle, so two tiles' ways
+  still meet straight across their seam.
+  - An I and a T's through way are one line from edge to edge; a T's stem runs to wherever its through way's middle
+    has strayed. An X is two such lines. An L's arc strays a little too.
+  - How far a way strays goes by its rank (`level/path-ranks.js` `WAY_BEND`, a share of the tile): a track 0.06, a
+    footpath 0.075, a trace 0.09. A road, and every way in a town (whose street's houses stand by it), stays straight.
+- A T's and an X's inside corners are rounded by fillets: ways of radius 2.5 × the way's half width (`WAY_FILLET`),
+  tangent to both legs, so the ways flare into one another rather than meet at a right angle.
+- A dead end runs out to a point: its way narrows to 0.3 of itself over its last 4 m (`END_TAPER`), read as a way of
+  rank's widths are, so the grass grows in round its tip and the grade sees it.
+- The page, the map's laws (paths clear, paths dry), its paths kept clear of solid flora and its ends (the spawn, a
+  bend walked on its arc) all lay the same ways (`wayShape`). A junction's fillets are no tile's middle.
+- Every glyph map's page changes.
+

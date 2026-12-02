@@ -2248,8 +2248,9 @@ function gradeTrailLand(land, nb, ribbon, site, R0, { fx = 0, fy = 0, FS = 0 } =
   });
   // the fringe: the trail's dirt fading out across it into its grass (reaching a ragged way, `feather`), the grass shaded
   // where it meets the trail (`contact`)
-  // (a corner of the fringe off the trail's edge reads the edge's colour at its own station: its partner across the lane)
-  out.forEach((f, i) => { if (laneOf(f, i) === 'fringe') f.corners.forEach((c, k) => { const o = edge.get(key(f.corners[k ^ 1])); if (!edge.has(key(c)) && o) edge.set(key(c), o); }); });
+  // (a corner of the fringe off the trail's edge reads the edge's colour at its own station: its partner across the lane;
+  // a lane cut where ways meet, era/nature.js, has no partners)
+  out.forEach((f, i) => { if (laneOf(f, i) === 'fringe' && f.corners.length === 4) f.corners.forEach((c, k) => { const o = edge.get(key(f.corners[k ^ 1])); if (!edge.has(key(c)) && o) edge.set(key(c), o); }); });
   return out.map((f, i) => {
     if (laneOf(f, i) !== 'fringe') return f;
     const R = R0;
