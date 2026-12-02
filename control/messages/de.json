@@ -6,7 +6,8 @@
       "subtitle": "Konfiguriere die Schlüssel der LLM-Anbieter, die mojulo aufrufen kann, und die Sprache dieser Oberfläche.",
       "tabs": {
         "llm": "LLM-Schlüssel",
-        "language": "Spracheinstellung"
+        "language": "Spracheinstellung",
+        "credits": "Credits"
       },
       "form": {
         "addKey": "Schlüssel hinzufügen",
@@ -44,6 +45,18 @@
         "title": "Spracheinstellung",
         "description": "Wähle die Sprache für die Steuerungsebenen-Schnittstelle.",
         "label": "Oberflächensprache"
+      },
+      "credits": {
+        "title": "Credits",
+        "description": "Wie du in den Spielen genannt wirst, die du machst. Jedes neue Spiel speichert dies in seinem eigenen Rezept, sodass seine Credits auf jedem Rechner gleich bleiben.",
+        "by": "Genannt als",
+        "byHint": "Ein Name, ein Alias oder ein Tag. Deine Spiele zeigen \"A game by\" mit diesem Namen.",
+        "agent": "Agent-Bezeichnung (optional)",
+        "agentHint": "Wird neben mojulo studio angezeigt, zum Beispiel \"with Claude\". Leer: nur das Studio.",
+        "save": "Speichern",
+        "saving": "Wird gespeichert…",
+        "saved": "Gespeichert",
+        "saveError": "Speichern fehlgeschlagen"
       }
     }
   },

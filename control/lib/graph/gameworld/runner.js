@@ -54,6 +54,7 @@ import { mechanicsOrders } from './mechanics.js';
 import { equipmentOrders, equippedHero } from './equipment.js';
 import { gearOrders } from './world-gear.js';
 import { wardrobeLooks, lookKey, wearLooks } from './wardrobe.js';
+import { SKINNED_STEP, skinSpec, skinStepKey, wearSkins, wearOpening, wardrobeMenu } from './hero-wardrobe.js';
 import { readRpg } from '../playscape/rpg/rpg.js';
 import { battleBase, battleNaming } from './battles.js';
 import { battlePlan, battleCast as partyCast, roomOf, laidBattles, BATTLE_FOE, foeKindsOf, foeLookOf, foeGearOf, isPeopleLook, battlePeopleRoll, shopsOn, SHOP_KEEPER, hubCast, hubFolkShops } from './battles.js';
@@ -117,6 +118,7 @@ import { castleFigure, figuredBosses } from './metroidvania/bosses.js';
 import { isCastle, layCastle } from './metroidvania/castle.js';
 import { layBox } from './metroidvania/box.js';
 import { stagedFront } from './front-stage.js';
+import { creditedFront } from './credits.js';
 // the saves a game with save points offers at its title (game-manifest.js `slots`)
 const SAVE_SLOTS = 3;
 
@@ -397,6 +399,16 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     // shown in combat while that weapon is up
     for (const H of heldSpecs(G, spec)) steps.push({ key: `hero-held-${H.id}`, ref: childRef(ref, `hero-held-${H.id}`), ready: ready.adornment.ready, ...waits(ready.adornment), order: { mint: { ...mint, ...(toon ? { toon } : {}), title: `${hero.mint.title} · ${H.id}`, spec: H.spec }, spec: H.spec }, print: fingerprint({ spec: H.spec, ...lit(toon) }) });
   }
+  // THE HERO'S WARDROBE (hero-wardrobe.js): each skin a copy of each hero the levels play (drawn, sheathed, each weapon
+  // held), the skin's looks over the figure's own spec, so its body, rig, gear and motion are the hero's and every clip
+  // plays on it; an adopted hero is its row, never remade
+  const skinRefs = {};
+  const skinBases = steps.filter((st) => SKINNED_STEP(st.key) && st.order?.mint && !st.adopt);
+  for (const [id, S] of Object.entries(G.characters?.hero?.wardrobe ?? {})) for (const base of skinBases) {
+    const spec = skinSpec(base.order.spec ?? base.order.mint.spec, S), key = skinStepKey(base.key, id);
+    (skinRefs[id] ??= {})[base.ref] = childRef(ref, key);
+    steps.push({ key, ref: childRef(ref, key), ready: base.ready, ...(base.waiting ? { waiting: base.waiting } : {}), order: { ...base.order, mint: { ...base.order.mint, title: `${base.order.mint.title} · ${S.name}`, spec }, spec }, print: fingerprint({ of: base.print, skin: id, looks: S.looks }) });
+  }
   // the cast: each made after the hero, as the hero is (a hero-door base, then its motion); it waits on nothing
   for (const id of Object.keys(G.characters?.cast ?? {})) {
     const C = castOrders(G, id), order = { spec: C.mint.args.spec, mint: C.mint.args, motion: C.motion?.args.patch ?? null };
@@ -646,6 +658,10 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     if (G.battles && G.battles.on !== 'board') L.args = unmarked(L.args);
     // (what each member wears, seen: its looks on its figure, the page showing the one its armour names: wardrobe.js)
     if (looks && L.args?.manifest) L.args = { ...L.args, manifest: wearLooks(L.args.manifest, looks) };
+    // (and the hero's skins on its figures, the page swapping to the one the shell's wardrobe names: hero-wardrobe.js)
+    if (Object.keys(skinRefs).length && L.args?.manifest) L.args = { ...L.args, manifest: wearSkins(L.args.manifest, skinRefs) };
+    // (and the story's outfit, worn on its level from the start and cast off at its moment: hero-wardrobe.js `opening`)
+    for (const [id, S] of Object.entries(G.characters?.hero?.wardrobe ?? {})) if (S.opening?.level === s.level && skinRefs[id] && L.args?.manifest) L.args = { ...L.args, manifest: wearOpening(L.args.manifest, id, S.opening.until) };
     // on an epoch's map, a level won goes back to the map
     if (onBoard) L.args = toMap(L.args);
     steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });
@@ -665,8 +681,9 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     const gameOver = !!atlas && !!G.battles && G.battles.on !== 'board' && (G.battles.rules?.defeat ?? 'fail') === 'fail';
     // (a world with a STORY told in missions, errand.js `mission`, and no front of its own: a title in the lower third,
     // continue (the level's own save), a new game, options and the credits, the last mission's win the end card)
-    const front = stagedFront(world, G.front ?? (G.errands?.some((E) => E.mission) ? STORY_FRONT : null));
-    const game0 = { title: G.name ?? G.id, store: gameStore(world, B), levels: onBoard ? epochLevels(stages, levelRefs, maps, G) : gameLevels(C.stages, C.refs, C.map), ...(atlas ? { atlas } : {}), ...(slots ? { slots } : {}), ...(gameOver ? { gameOver: true } : {}), ...(battleNaming(G) ? { naming: battleNaming(G) } : {}), ...(final ? { final } : {}), ...(links.length ? { links } : {}), allow_unaudited: true, ...(theme ? { theme } : {}), shell: 'play', ...shellUi(G), ...(G.screen ? { screen: G.screen } : {}), ...(front ? { front } : {}), ...(G.hud ? { hud: G.hud } : {}) };
+    // (its credits, credits.js: the roll read from the recipe on its front, a front of their own where it has none)
+    const front = creditedFront(world, stagedFront(world, G.front ?? (G.errands?.some((E) => E.mission) ? STORY_FRONT : null)));
+    const game0 = { title: G.name ?? G.id, store: gameStore(world, B), levels: onBoard ? epochLevels(stages, levelRefs, maps, G) : gameLevels(C.stages, C.refs, C.map), ...(atlas ? { atlas } : {}), ...(slots ? { slots } : {}), ...(gameOver ? { gameOver: true } : {}), ...(battleNaming(G) ? { naming: battleNaming(G) } : {}), ...(final ? { final } : {}), ...(links.length ? { links } : {}), allow_unaudited: true, ...(theme ? { theme } : {}), shell: 'play', ...shellUi(G), ...(G.screen ? { screen: G.screen } : {}), ...(front ? { front } : {}), ...(G.hud ? { hud: G.hud } : {}), ...(Object.keys(skinRefs).length ? { wardrobe: wardrobeMenu(G) } : {}) };
     // THE GAME'S FLOW (game-flow.js): the world's own, its levels the refs of their first stages and a story moment's
     // cinematic on the stage the moment is bound to; else the flow the game has always had, with the story's opening,
     // prologue and ending placed in it (story.js GAME_SLOTS; the main quest's ending, played as a moment, when the story
@@ -923,6 +940,10 @@ const sideMapBossSteps = (G, ref, ready) => sideMapBossIds(G).map((id) => {
 });
 // the front a story city has unless its world writes one (game/play-front.js): continue, play, options, credits
 const STORY_FRONT = Object.freeze({ layout: 'lower-third', credits: Object.freeze({}) });
+// the front a game carries where nothing else names one: the world's own, staged, with its credits read from the recipe
+// (credits.js); a world with neither a front nor credits carries none, as it always did. `own: false`, a game that never
+// carried the world's front (a quick arena's): its credits alone
+const credited = (world, G, { own = true } = {}) => { const f = creditedFront(world, own && G.front ? stagedFront(world, G.front) : undefined); return f ? { front: f } : {}; };
 const foeRefsOf = (G, ref) => Object.fromEntries(fieldedIds(G).map((id) => [id, isModel(bestiaryOf(G)[id]) ? bestiaryOf(G)[id].skin.meshRef : childRef(ref, `foes-${id}`)]));
 // a stage's foes as its extra (foes.js hostileCast), or null when its level stands none
 // (and on a level's last stage, its wave gauntlet's foes stood asleep: gauntlet-cast.js; `hurt` a touch's cost on the
@@ -1011,7 +1032,7 @@ function worldSteps(world, G, ref, composite) {
   const C = composedStages(stages, levelRefs, map, composite);
   if (C.stages.length) {
     const links = gameLinks(C.stages, C.refs), theme = paletteTheme(G);
-    const gameBare = { title: G.name ?? G.id, store: gameStore(world, resolveBook(world)), levels: gameLevels(C.stages, C.refs, C.map), ...(G.megaworld ? { atlas: atlasOf(G.megaworld, C.stages, C.refs) } : {}), ...(coreOf(G.megaworld, C.stages, C.refs) ? { final: coreOf(G.megaworld, C.stages, C.refs) } : {}), ...(links.length ? { links } : {}), allow_unaudited: true, ...(theme ? { theme } : {}), shell: 'play', ...shellUi(G), ...(G.screen ? { screen: G.screen } : {}), ...(G.front ? { front: stagedFront(world, G.front) } : {}), ...(G.hud ? { hud: G.hud } : {}) };
+    const gameBare = { title: G.name ?? G.id, store: gameStore(world, resolveBook(world)), levels: gameLevels(C.stages, C.refs, C.map), ...(G.megaworld ? { atlas: atlasOf(G.megaworld, C.stages, C.refs) } : {}), ...(coreOf(G.megaworld, C.stages, C.refs) ? { final: coreOf(G.megaworld, C.stages, C.refs) } : {}), ...(links.length ? { links } : {}), allow_unaudited: true, ...(theme ? { theme } : {}), shell: 'play', ...shellUi(G), ...(G.screen ? { screen: G.screen } : {}), ...credited(world, G), ...(G.hud ? { hud: G.hud } : {}) };
     // (a world that STARTS IN PLAY, as one laid from a sentence does: flow.js startInPlay over the flow its levels and
     // front make; it has no story yet, so its opening cutscene is the empty slot, passed at once)
     const game0 = withCues(steps, gameBare, runScore, G, ref);
@@ -1246,7 +1267,7 @@ function quickSteps(world, G, ref, lookup) {
       const ui = shellUi(G).ui ?? { theme: cardTheme('brawl-street') };
       // (its FRONT: the world's own, else a heroes game's arcade front (quick.js heroFront): attract, title, the end card
       // once the villain falls, the roll; the streets one after another between them)
-      const front = stagedFront(world, G.front ?? (heroes ? heroFront(heroes) : undefined));
+      const front = creditedFront(world, stagedFront(world, G.front ?? (heroes ? heroFront(heroes) : undefined)));
       // (a heroes CAMPAIGN: each street after the first opens once the one before it is cleared, the store's progression;
       // another brawl's streets are picked freely, as they were)
       const game0 = { title, store: quickStore(Q), levels: streets.map((s, i) => ({ ref: s.ref, title: s.name, ...(i && heroes ? { gate: { completed: streets[i - 1].ref } } : {}) })), allow_unaudited: true, shell: 'play', ui, ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), ...(G.screen ? { screen: G.screen } : {}), ...(front ? { front } : {}) };
@@ -1282,7 +1303,7 @@ function quickSteps(world, G, ref, lookup) {
     const arenas = sportArenas(Q, { title, seed, athletes: A.refs }).map((a) => ({ ...a, key: `level-arena-${a.id}`, ref: childRef(ref, `level-arena-${a.id}`) }));
     const levels = arenas.map((a) => ({ key: a.key, ref: a.ref, ready: true, order: { title: a.manifest.title, manifest: a.manifest }, print: fingerprint(a.manifest) }));
     const style = sportStyle(G, QS, arenas[0].manifest, concept?.tradition ?? null);
-    const game = { title, store: quickStore(Q), levels: arenas.map((a) => ({ ref: a.ref, title: a.name })), allow_unaudited: true, shell: 'play', theme: Q.theme ?? paletteTheme(G) ?? style.theme, ...(G.screen ? { screen: G.screen } : {}) };
+    const game = { title, store: quickStore(Q), levels: arenas.map((a) => ({ ref: a.ref, title: a.name })), allow_unaudited: true, shell: 'play', theme: Q.theme ?? paletteTheme(G) ?? style.theme, ...(G.screen ? { screen: G.screen } : {}), ...credited(world, G, { own: false }) };
     const laws = [...A.laws, ...sportLaws(QS, A, arenas[0].manifest), style.law];
     return [...A.steps, ...levels, { key: 'game', ref: childRef(ref, 'game'), ready: true, order: game, print: fingerprint(game), laws }];
   }
@@ -1292,7 +1313,7 @@ function quickSteps(world, G, ref, lookup) {
     const title = G.name ?? G.id, seed = Number.isInteger(G.seed) ? G.seed : 1;
     const arenas = tabletopArenas(Q, { title, seed, ...shellUi(G) }).map((a) => ({ ...a, key: `level-arena-${a.id}`, ref: childRef(ref, `level-arena-${a.id}`) }));
     const levels = arenas.map((a) => ({ key: a.key, ref: a.ref, ready: true, order: { title: a.manifest.title, manifest: a.manifest }, print: fingerprint(a.manifest) }));
-    const game = { title, store: quickStore(Q), levels: arenas.map((a) => ({ ref: a.ref, title: a.name })), allow_unaudited: true, shell: 'play', ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), ...(G.screen ? { screen: G.screen } : {}) };
+    const game = { title, store: quickStore(Q), levels: arenas.map((a) => ({ ref: a.ref, title: a.name })), allow_unaudited: true, shell: 'play', ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), ...(G.screen ? { screen: G.screen } : {}), ...credited(world, G, { own: false }) };
     return [...levels, { key: 'game', ref: childRef(ref, 'game'), ready: true, order: game, print: fingerprint(game) }];
   }
   // a brawl (brawl/): one level, its street carrying the brawl and the hosted level's contract; the game plays it in the
@@ -1331,7 +1352,7 @@ function quickSteps(world, G, ref, lookup) {
     }
     const arenas = brawlArenas(Q, { title, roster, cast }).map((a) => ({ ...a, key: `level-arena-${a.id}`, ref: childRef(ref, `level-arena-${a.id}`) }));
     const levels = arenas.map((a) => ({ key: a.key, ref: a.ref, ready: true, order: { title: a.manifest.title ?? a.name, manifest: a.manifest }, print: fingerprint(a.manifest) }));
-    const game = { title, store: quickStore(Q), levels: arenas.map((a) => ({ ref: a.ref, title: a.name })), allow_unaudited: true, shell: 'play', ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), ...(G.screen ? { screen: G.screen } : {}) };
+    const game = { title, store: quickStore(Q), levels: arenas.map((a) => ({ ref: a.ref, title: a.name })), allow_unaudited: true, shell: 'play', ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), ...(G.screen ? { screen: G.screen } : {}), ...credited(world, G, { own: false }) };
     return [...heroSteps, ...levels, { key: 'game', ref: childRef(ref, 'game'), ready: true, order: game, print: fingerprint(game), ...(castLaws ? { laws: castLaws } : {}) }];
   }
   // `hero: { ref }` adopts a hero made with create_character: pinned to nothing (a quick game has no book), never made
@@ -1486,7 +1507,7 @@ function quickSteps(world, G, ref, lookup) {
   const links = gameLinks(stages, levelRefs);
   // a run draws its levels: none waits on another
   const lvls = gameLevels(stages, levelRefs, map).map((l) => (Q.run ? (({ gate: _g, ...x }) => x)(l) : l));
-  const gameBare = { title: G.name ?? G.id, store: quickStore(Q), levels: lvls, ...(links.length ? { links } : {}), allow_unaudited: true, ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), shell: 'play', ...shellUi(G), ...(G.screen ? { screen: G.screen } : {}), ...(Q.run ? { run: { length: Q.run } } : {}), ...(G.front ? { front: stagedFront(world, G.front) } : {}), ...(G.hud ? { hud: G.hud } : {}) };
+  const gameBare = { title: G.name ?? G.id, store: quickStore(Q), levels: lvls, ...(links.length ? { links } : {}), allow_unaudited: true, ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), shell: 'play', ...shellUi(G), ...(G.screen ? { screen: G.screen } : {}), ...(Q.run ? { run: { length: Q.run } } : {}), ...credited(world, G), ...(G.hud ? { hud: G.hud } : {}) };
   const game = withCues(steps, gameBare, runScore, G, ref);
   steps.push({ key: 'game', ref: gameRef, ready: true, order: game, print: fingerprint(game) });
   steps.push(...auditSteps(steps, stages));

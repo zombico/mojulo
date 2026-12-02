@@ -2096,20 +2096,26 @@ if (_capture) {
         // rules have no lateral wall collision, so footing is what "reachable" means here.
         if (Math.hypot(dx, dy) < arrive && ent.grounded !== false) return { ticks, arrived: true, at: p.slice(), ticksUsed: k };
         const diff = wrapA(Math.atan2(dy, dx) - ent.transform.heading);
-        const turn = Math.max(-1, Math.min(1, diff * 2 * sign));
-        const forward = Math.abs(diff) > 1.2 ? 0.15 : 1;      // face the target before committing speed
+        // a body that moves in the world's frame or the camera's (rules-platform.js move 'world' | 'camera': the stick
+        // is a direction in that frame, its turn the sideways part, the body turning to where it goes): the target's
+        // direction as that frame's forward and side, read each tick; a body steered by its own heading turns to it
+        const R = ent.rule || {}, framed = (R.move === 'camera' || R.move === 'world') && !R.lane;
+        const my = framed ? (R.move === 'camera' ? (world.cameraYaw != null ? world.cameraYaw : ent.transform.heading) : (R.moveYaw != null ? R.moveYaw : Math.PI / 2)) : 0;
+        const dn = Math.hypot(dx, dy) || 1;
+        const turn = framed ? (dx * Math.sin(my) - dy * Math.cos(my)) / dn : Math.max(-1, Math.min(1, diff * 2 * sign));
+        const forward = framed ? (dx * Math.cos(my) + dy * Math.sin(my)) / dn : Math.abs(diff) > 1.2 ? 0.15 : 1;      // face the target before committing speed
         const h0 = ent.transform.heading;
         const input = { forward, turn };
         this.${CAPTURE_STEP}({ dt, input, draw: false });
         ticks.push(input);
-        if (!signLocked && Math.abs(turn) > 0.05) {
+        if (!framed && !signLocked && Math.abs(turn) > 0.05) {
           const dh = wrapA(ent.transform.heading - h0);
           if (Math.abs(dh) > 1e-7) { if (dh * (diff * sign) < 0) sign = -sign; signLocked = true; }
         }
         // stuck: a second of committed forward with no ground progress → report, don't loop
         sinceMoved += 1;
         if (Math.hypot(p[0] - lastPos[0], p[1] - lastPos[1]) > 0.05) { lastPos = p.slice(); sinceMoved = 0; }
-        else if (sinceMoved >= Math.round(1 / dt) && forward === 1) {
+        else if (sinceMoved >= Math.round(1 / dt) && (framed || forward === 1)) {
           return { ticks, arrived: false, stuck: true, at: p.slice(), atTick: k };
         }
       }

@@ -182,3 +182,16 @@ describe('foe resolver', () => {
     expect(R.scan).toBeUndefined();
   });
 });
+
+// A FOE'S OWN TOUGHNESS (resolve.js `downs`): the hero's blows it takes, over its class's at its rank (a band of fodder an
+// action game cuts through); its health those blows; absent, the class's; a bad count said.
+describe('a foe\'s own toughness', () => {
+  it('its downs over its class\'s, its health its blows; absent, the class\'s', () => {
+    const c = FOE_CLASSES[Object.keys(FOE_CLASSES).find((k) => FOE_CLASSES[k].toll.downs > 1)];
+    const own = resolveFoe({ class: c.id }).toll, one = resolveFoe({ class: c.id, downs: 1 }).toll;
+    expect(own.downs).toBe(c.toll.downs * FOE_RANKS.minion.downs);
+    expect(one).toMatchObject({ downs: 1, hp: HERO.blow });
+    expect(() => resolveFoe({ class: c.id, downs: 0 })).toThrow(/downs/);
+    expect(() => resolveFoe({ class: c.id, downs: 1.5 })).toThrow(/downs/);
+  });
+});

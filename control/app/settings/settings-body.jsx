@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * /settings' client body — the LLM keys and language tabs inside the workshop
+ * /settings' client body — the LLM keys, credits and language tabs inside the workshop
  * shell. page.jsx resolves the auth flag server-side and hands it down for the
  * strip's sign-out. (The strip's own Settings link is self-referential here —
  * that's fine.)
@@ -24,7 +24,7 @@ const LLM_PROVIDER_IDS_LIST = ['anthropic', 'openai', 'ollama'];
 
 const LLM_PROVIDER_IDS = new Set(LLM_PROVIDER_IDS_LIST);
 
-const TAB_IDS = ['llm', 'language'];
+const TAB_IDS = ['llm', 'credits', 'language'];
 
 function KeySection({ title, description, providers, keys, isLoading, defaultName, placeholderFor, labelFor }) {
   const t = useTranslations('settings.mojulo');
@@ -184,6 +184,78 @@ function KeySection({ title, description, providers, keys, isLoading, defaultNam
   );
 }
 
+// How the operator is credited on the games they make (gameworld/credits.js): a default each new game keeps in its recipe.
+function CreditsSection() {
+  const t = useTranslations('settings.mojulo.credits');
+  const { data } = useSWR('/api/settings/credits', fetcher);
+  const [by, setBy] = useState(null);
+  const [agent, setAgent] = useState(null);
+  const [state, setState] = useState({ saving: false, saved: false, error: null });
+
+  async function save(e) {
+    e.preventDefault();
+    setState({ saving: true, saved: false, error: null });
+    const res = await fetch('/api/settings/credits', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ by: by ?? data?.by ?? '', agent: agent ?? data?.agent ?? '' }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) setState({ saving: false, saved: false, error: out.error || t('saveError') });
+    else {
+      await mutate('/api/settings/credits', out, false);
+      setBy(null);
+      setAgent(null);
+      setState({ saving: false, saved: true, error: null });
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <header>
+        <h2 className="text-2xl font-semibold">{t('title')}</h2>
+        <p className="text-[color:var(--text-secondary)] mt-1 text-sm">{t('description')}</p>
+      </header>
+
+      <section className="rounded-2xl border border-[color:var(--border-color)] bg-[color:var(--surface-primary)] p-6 space-y-4">
+        <form onSubmit={save} className="space-y-3">
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-[color:var(--text-muted)]">{t('by')}</span>
+            <input
+              value={by ?? data?.by ?? ''}
+              onChange={(e) => setBy(e.target.value)}
+              maxLength={60}
+              className="rounded-lg bg-[color:var(--surface-elevated)] px-3 py-2 text-sm"
+            />
+            <span className="text-xs text-[color:var(--text-muted)]">{t('byHint')}</span>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-[color:var(--text-muted)]">{t('agent')}</span>
+            <input
+              value={agent ?? data?.agent ?? ''}
+              onChange={(e) => setAgent(e.target.value)}
+              maxLength={60}
+              className="rounded-lg bg-[color:var(--surface-elevated)] px-3 py-2 text-sm"
+            />
+            <span className="text-xs text-[color:var(--text-muted)]">{t('agentHint')}</span>
+          </label>
+          {state.error && <p className="text-sm text-red-400">{state.error}</p>}
+          <div className="flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={state.saving}
+              className="rounded-lg px-4 py-2 bg-[color:var(--brand-teal)] text-[color:var(--brand-navy)] font-semibold disabled:opacity-50"
+            >
+              {state.saving ? t('saving') : t('save')}
+            </button>
+            {state.saved && <span className="text-sm text-[color:var(--text-muted)]">{t('saved')}</span>}
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
 function LanguageSection() {
   const t = useTranslations('settings.mojulo.language');
   const current = useLocale();
@@ -292,6 +364,7 @@ function SettingsPageInner() {
                 labelFor={llmLabel}
               />
             )}
+            {activeTab === 'credits' && <CreditsSection />}
             {activeTab === 'language' && <LanguageSection />}
           </div>
         </div>

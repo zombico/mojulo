@@ -33,6 +33,8 @@
  *                         weapon up), no round fired (only a mind fires); no target: lowered
  *     rise                    a body lying knocked out (knockout.js: a level's `lying`, a sleeper) gets up off its back:
  *                         its sleep ended, its rising played (knockout.js), its rule its own again; never found as a body
+ *     wear { figures }        its body's and its combat's figures each the one `figures` names for it ({ <figure>: <figure> }):
+ *                         an outfit cast off (gameworld/hero-wardrobe.js `opening`); the page shows the new body
  *     status { is, for?, color? }   (color: [r, g, b], or a burning element's colorant) it carries an element (playscape/elements) from now, for `for` seconds or until
  *                         lifted: e.statuses[is] = { t0, until, color? } on the world clock (the page draws it)
  *     lift { is? }            take one status off, or all of them
@@ -201,6 +203,19 @@ export function buildCast(E) {
         continue;
       }
       if (o.op === 'puff') { puff(state, o, Array.isArray(o.at) ? pt3(o.at, 0) : feet(e)); continue; }
+      // WEAR (gameworld/hero-wardrobe.js `opening`: an outfit worn to a story's moment, then cast off): its body's figure and
+      // its rule's (drawn, sheathed, held: the platform rule sets the body from them each tick) each the one `figures`
+      // names for it; the page shows the new body's warm variant, its gait carried over
+      if (o.op === 'wear') {
+        const M = o.figures && typeof o.figures === 'object' ? o.figures : {}, to = (f) => (f && M[f]) || f;
+        for (const r of [e.rule, e.pilotRule, e.ambientRule]) {
+          const C = r && r.combat; if (!C) continue;
+          C.drawn = to(C.drawn); C.sheathed = to(C.sheathed);
+          if (C.held) for (const k in C.held) C.held[k] = to(C.held[k]);
+        }
+        if (e.body && e.body.figure) e.body.figure = to(e.body.figure);
+        continue;
+      }
       if (o.op === 'beam') {
         if (e.gone || !o.spec) continue;
         // from the hand (forward of it, at chest height), or over the head; at a character's middle, or a point

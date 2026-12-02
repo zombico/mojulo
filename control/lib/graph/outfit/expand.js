@@ -135,7 +135,8 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
   const shoulderOf = (sleeved) => ((build.laws ?? OUTFIT_LAWS_VERSION) >= 2 ? { shoulder: sleeved ? 'sleeved' : 'sleeveless' } : {});
   // (outfit laws 3: cloth hung from the waist, a skirt, a coat's skirt, a drape panel, starts on what it is worn over and
   // widens as the hips do, body-garment.js `waistEase`: never a shelf off the waistband)
-  const waistIn = (ease) => ((build.laws ?? OUTFIT_LAWS_VERSION) >= 3 ? { waistEase: r6(Math.min(ease, WAIST_EASE * k)) } : {});
+  const waistIn = (ease) => ((build.laws ?? OUTFIT_LAWS_VERSION) >= 3 ? { waistEase: r6(Math.min(ease, WAIST_EASE * k)), ...((build.laws ?? OUTFIT_LAWS_VERSION) >= 4 ? { hangFrom: 'body' } : {}) } : {});
+  // (outfit laws 4: and hangs from the body, a tail above lifting it over its own heights only: body-garment.js legHull)
 
   // ── 1 CUT + 2 FIT: the pieces, their windows on landmarks, their ease and hang
   const tops = [], bottoms = [], shoes = [], lengths = {};

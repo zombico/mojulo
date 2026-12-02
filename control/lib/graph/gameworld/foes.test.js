@@ -379,12 +379,12 @@ describe('the run', () => {
     const cast = (encounters) => hostileCast(world({ a: { class: cls } }, true), 'one', { spawn: [0, 0, 0], exit: [30, 0, 0], beats: [], encounters }, { refs: { a: 'w-foes-a' } });
     const X = cast([mark('lone', 1), mark('pair', 2, { after: 'lone' })]);
     expect(X.entities.map((e) => [e.id, !!e.dormant])).toEqual([['foe-a-1', false], ['foe-a-2', true], ['foe-a-3', true]]);
-    // (each fall of the fight before counted, the wave woken at the count, said on a banner)
+    // (each fall of the fight before counted, the wave woken at the count, seen as it comes: no banner tells it)
     const [fell, come] = X.play.cues;
     expect(fell).toMatchObject({ when: { down: 'foe-a-1' }, once: true, then: { add: come.when.var, by: 1 } });
     expect(come).toMatchObject({ when: { gte: 1 }, once: true });
     expect(come.then.filter((t) => t.spawn).map((t) => t.spawn)).toEqual(['foe-a-2', 'foe-a-3']);
-    expect(come.then.some((t) => typeof t.say === 'string')).toBe(true);
+    expect(come.then.some((t) => t.say !== undefined)).toBe(false);
     expect(() => readCues({ cues: X.play.cues })).not.toThrow();
     // a fight of several before it: the wave waits on all of them
     const Y = cast([mark('pack', 3), mark('more', 1, { after: 'pack' })]);

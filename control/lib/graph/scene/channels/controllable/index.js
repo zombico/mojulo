@@ -75,15 +75,21 @@ import { keyClock } from '../../../worlds/controllable/keying.js';
 // and mark its uses `{__p:i}`; the page rehydrates the markers before any consumer runs. A figures
 // map with no duplicated buffers pools nothing and the emission stays byte-identical to the
 // unpooled form (the char-net contract).
-function poolFigureBuffers(figures) {
-  const counts = new Map();
-  const scan = (v) => {
-    if (typeof v === 'string') { if (v.length >= 256) counts.set(v, (counts.get(v) || 0) + 1); return; }
-    if (v && typeof v === 'object') for (const k in v) scan(v[k]);
+// A SKIN's figure (gameworld/hero-wardrobe.js, `<figure>~<skin>`: an export's page carries every skin, each fetched only
+// when worn) pools only what the hero's own figures share with it (the body, the clips): a buffer only skins use (a
+// skin's clothes, in its drawn and its sheathed figure) stays in the skin's own figure, so the pool every page fetches
+// never carries a skin no one wears. A bank with no skins pools as before
+export function poolFigureBuffers(figures) {
+  const counts = new Map(), own = new Set();
+  const scan = (v, worn) => {
+    if (typeof v === 'string') { if (v.length >= 256) { counts.set(v, (counts.get(v) || 0) + 1); if (!worn) own.add(v); } return; }
+    if (v && typeof v === 'object') for (const k in v) scan(v[k], worn);
   };
-  scan(figures);
+  const skins = figures && typeof figures === 'object' && Object.keys(figures).some((n) => n.includes('~'));
+  if (skins) for (const n in figures) scan(figures[n], n.includes('~'));
+  else scan(figures, false);
   const idx = new Map();
-  for (const [s, n] of counts) if (n >= 2) idx.set(s, idx.size);
+  for (const [s, n] of counts) if (n >= 2 && (!skins || own.has(s))) idx.set(s, idx.size);
   if (!idx.size) return { fig: figures, pool: [] };
   const rewrite = (v) => {
     if (typeof v === 'string') { const i = idx.get(v); return i === undefined ? v : { __p: i }; }
@@ -1200,6 +1206,9 @@ function __updateGearLines() {
   // a body with LOOKS (gameworld/wardrobe.js: a member's figure in each armour it may wear, \`looks: { base, by }\`): each
   // built up front as a loadout's are, the RPG channel choosing the one its armour shows. None ⇒ not a byte of it
   const hasLooks = (entities || []).some((e) => e && e.looks && e.looks.by);
+  // a body that WEARS others in turn (gameworld/hero-wardrobe.js \`opening\`: an outfit cast off at a story's moment, the
+  // cast's \`wear\` op): each built up front as a loadout's are, so the swap shows a warm body. None ⇒ not a byte of it
+  const hasWears = (entities || []).some((e) => e && Array.isArray(e.wears) && e.wears.length);
   // (and one whose atlas has edges, the hero's hair cards: its material alpha tested; none ⇒ not a byte of it)
   const figHasMask = figHasPaint && Object.values(figures || {}).some((f) => f?.paintTex?.alphaMask);
   // ONE DRAW A FIGURE (merged-figure.js): a plain rigid rig drawn as one skinned mesh, a draw a pass instead of one a part;
@@ -1290,7 +1299,10 @@ function __updateGearLines() {
   // (silhouette only) leaves the part's line segments unattached, as the toon setup block does.
   // (a body drawn at a scale of its own, `body.scale`: an absolute width is the world's, so its hull is built at its share
   // of the scale and drawn as wide as every other body's: a side map's small foes grown to a game's size, side-map/cast.js)
-  const rigInkHook = toonInk ? `\n    if (typeof __inkBuild === 'function') __inkRigPart(mesh, geo, fig, b.scale);` : '';
+  // (and only a part's OUTLINED faces, its `inkFaces` (station-loft-rig.js: the marks after them, an eye's lenses, the
+  // strokes, the mouth's interior, are never outlined, as the rig preview and the GLB's baked ink take them): a hull over
+  // the marks put shards of ink round the eyes and doubled the mouth's line. A part without the count, all of it)
+  const rigInkHook = toonInk ? `\n    if (typeof __inkBuild === 'function') __inkRigPart(mesh, geo, fig, b.scale, part.inkFaces);` : '';
   const rigInkBlock = toonInk ? `
 // toon ink on rig parts (Phase 4b): de-index the part, orient normals off its centroid, ink it.
 const __INKRIG = ${safeJson(toonInk)};
@@ -1304,9 +1316,10 @@ function __inkFigRadius(fig) {   // the figure's scale, for a width every part a
   }
   return (fig.__inkR = r || 1);
 }
-function __inkRigPart(mesh, geo, fig, scale) {
-  const pa = geo.getAttribute('position').array, idx = geo.index ? geo.index.array : null;
-  let pos = pa;
+function __inkRigPart(mesh, geo, fig, scale, lim) {
+  const pa = geo.getAttribute('position').array, idx0 = geo.index ? geo.index.array : null, cut = Number.isFinite(lim) && lim > 0;
+  const idx = idx0 && cut ? idx0.subarray(0, Math.min(idx0.length, lim * 3)) : idx0;
+  let pos = !idx0 && cut ? pa.subarray(0, Math.min(pa.length, lim * 9)) : pa;
   if (idx) { pos = new Float32Array(idx.length * 3); for (let i = 0; i < idx.length; i++) { const k = idx[i] * 3; pos[i * 3] = pa[k]; pos[i * 3 + 1] = pa[k + 1]; pos[i * 3 + 2] = pa[k + 2]; } }
   if (pos.length < 9) return;${figHasHeld ? `
   // (a part holding a saber drawn only to cut: its held triangles inked in a hull of their own, shown with the saber)
@@ -1627,7 +1640,9 @@ window.__mojCommanderPorts = __mojCmd;   // headless verification: ports + curre
 const __CW = ${emissionSource({ ...(runner ? { runner: true } : {}), ...(heave ? { heave: true } : {}), ...(drivers ? { drivers: true } : {}), ...(roll ? { roll: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.hitstop) ? { hitstop: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.foe) ? { foe: true } : {}), ...(entities.some((e) => e && e.body && e.body.vanish) ? { vanish: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.summon) ? { summon: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.pair) ? { pair: true } : {}), ...(xr ? { sweep: true } : {}), ...(entities.some((e) => e && e.mount) ? { mount: true } : {}), ...(tempo ? { clock: true } : {}), ...(styleMeter ? { style: true } : {}) , ...(gunplay ? { gunplay: true } : {}), ...(throwing ? { throwing: true } : {}), ...(boardOn ? { board: true } : {}), ...(aimView ? { aimView: true } : {}), ...(freeRun ? { freeRun: true } : {}), ...(carry ? { carry: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.dive) ? { dive: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.takedown) ? { takedown: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.startle) ? { startle: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.alert) ? { alert: true } : {}), ...(alarm ? { alarm: true } : {}), ...(knockout ? { knockout: true } : {}), ...(ghost ? { ghost: true } : {}), ...(veilsOn ? { veil: true } : {}), ...(barriersOn ? { barrier: true } : {}), ...(bossOn ? { bossLib: true, boss: true, mines: true } : minesOn ? { mines: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.stance) ? { stance: true } : {}), ...(mission ? { mission: true } : {}), ...(turretOn ? { turret: true } : {}), ...(steerOn ? { steer: true } : {}), ...(hoverOn ? { hover: true } : {}), ...(heldOn ? { heldGates: true } : {}), ...(treesOn ? { trees: true } : {}), ...(exploredOn ? { explore: true } : {}), ...(railOn ? { rail: true } : {}), ...(sfOn ? { starfighter: true } : {}), ...(frameOn ? { frame: true } : {}), ...(boatOn ? { boat: true } : {}), ...(busterOn ? { buster: true } : {}), ...(crushOn ? { crush: true } : {}), ...(starSaberOn ? { saberArts: true } : {}), ...(camera && camera.rule === 'side-map' ? { sidemap: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.ledge) ? { ledge: true } : {}), ...(scrollOn ? { scroll: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && e.rule.arsenal) ? { scrollPods: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && (e.rule.type === 'scroll-foe' || e.rule.type === 'scroll-mover')) ? { scrollFoes: true } : {}), ...(rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? { rupa: true } : {}), ...(trigger ? { trigger: true } : {}), ...(gusts ? { vayoAir: true } : {}), ...(vayoOn ? { vayoMove: true } : {}), ...(knock ? { knock: true } : {}), ...(loose ? { loose: true } : {}), ...(routeFind ? { routeFind: true } : {}), ...(glide ? { glide: true } : {}) })};
 const __world = __CW.createWorld({ entities: ${safeJson(entities)}, camera: ${safeJson(camera)}, pilot: ${safeJson(pilot)}${spectate ? ', spectate: true' : ''}${seats ? `, seats: ${safeJson(seats)}` : ''}, ai: ${safeJson(ai)}, colliders: ${safeJson(colliders)}${breakables ? `, breakables: ${safeJson(breakables)}` : ''}${loose ? `, loose: ${safeJson(loose)}` : ''}${heave ? `, heave: ${safeJson(heave)}` : ''}${drivers ? `, drivers: ${safeJson(drivers)}` : ''}${rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? `, rupa: ${safeJson(rupa)}` : ''}, match: ${safeJson(match)}${wreckExplodes ? `, wreckExplodes: ${safeJson(wreckExplodes)}` : ''}${tutorial ? `, tutorial: ${safeJson(tutorial)}` : ''}${aiDifficulty ? `, aiDifficulty: ${safeJson(aiDifficulty)}` : ''}${lock ? `, lock: ${safeJson(lock)}` : ''}${runner ? `, runner: ${safeJson(runner)}` : ''}${tempo ? `, tempo: ${safeJson(tempo)}` : ''}${styleMeter ? `, styleMeter: ${safeJson(styleMeter)}` : ''}${gusts ? ', vayoAir: true' : ''}${knock ? `, knock: ${safeJson(knock)}` : ''}${roll ? `, roll: ${safeJson(roll)}` : ''}${veilsOn ? `, veils: ${safeJson(veils)}` : ''}${barriersOn ? `, barriers: ${safeJson(barriers)}` : ''}${heldOn ? `, heldGates: ${safeJson(heldGates)}` : ''}${treesOn ? `, trees: ${safeJson(trees)}` : ''}${exploredOn ? `, explored: ${safeJson({ ...explored, map: undefined })}` : ''} });${hasLooks ? `
 // (what a member wears, seen: its looks by armour, kept on its entity for its body's variants and the RPG channel's dress)
-for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.looks.by).map((e) => [e.id, e.looks]))}) if (__world.byId[__l[0]]) __world.byId[__l[0]].looks = __l[1];` : ''}
+for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.looks.by).map((e) => [e.id, e.looks]))}) if (__world.byId[__l[0]]) __world.byId[__l[0]].looks = __l[1];` : ''}${hasWears ? `
+// (the bodies a body wears in turn, kept on its entity for its variants: gameworld/hero-wardrobe.js \`opening\`)
+for (const __w of ${safeJson((entities || []).filter((e) => e && Array.isArray(e.wears) && e.wears.length).map((e) => [e.id, e.wears]))}) if (__world.byId[__w[0]]) __world.byId[__w[0]].wears = __w[1];` : ''}
 ${xr ? `// the headset (channels/xr.js): set while a session plays the game, { pad, input, hides }; null, the page's own devices
 let __xrCtl = null;
 ` : ''}${commanderBlock}${flyHudBlock}${sfPilot ? cockpitHudScript({ cockpit: camera && camera.cockpit }) : ''}${framePilot ? frameHudScript() : ''}${(() => {
@@ -2111,7 +2126,8 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
     || (e.pilotRule && Array.isArray(e.pilotRule.loadout) && e.pilotRule.loadout.length ? e.pilotRule.loadout : null)${hasModes ? `
     || (Array.isArray(b.modes) && b.modes.length > 1 ? b.modes : null)` : ''}${hasSheath ? `
     || (e.rule && e.rule.combat && e.rule.combat.sheathed ? [{ figure: e.rule.combat.drawn }, { figure: e.rule.combat.sheathed }, ...Object.values(e.rule.combat.held || {}).map((f) => ({ figure: f }))] : null)` : ''}${hasLooks ? `
-    || (e.looks && e.looks.by ? [{ figure: e.looks.base }] : null)` : ''};
+    || (e.looks && e.looks.by ? [{ figure: e.looks.base }] : null)` : ''}${hasWears ? `
+    || (Array.isArray(e.wears) && e.wears.length ? [{ figure: b.figure }] : null)` : ''};
   // (a loadout whose slots name no figure, a carried kit's guns: arms-kit.js, has no variant bodies to build; the body is
   // its own figure, below. Without this a hero carrying a kit was never drawn)
   if (lo && lo.some((c) => c && c.figure) && (b.type === 'figure-rig' || b.type === 'figure-frames')) {
@@ -2131,7 +2147,8 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
     // livery pick has a warm mesh to reveal — __applyMatchParams sets body.figure + loadout figures to
     // the chosen livery, the sync's variant-swap shows it, and __applyWeaponShow re-applies the weapon.
     if (Array.isArray(e.liveries)) for (const lv of e.liveries) buildVariant(lv && lv.figure);${hasLooks ? `
-    if (e.looks && e.looks.by) for (const k in e.looks.by) buildVariant(e.looks.by[k]);` : ''}
+    if (e.looks && e.looks.by) for (const k in e.looks.by) buildVariant(e.looks.by[k]);` : ''}${hasWears ? `
+    if (Array.isArray(e.wears)) for (const f of e.wears) buildVariant(f);` : ''}
     for (const k in variants) variants[k].userData.loadout.variants = variants;
     return variants[b.figure] || variants[lo[0].figure] || null;
   }

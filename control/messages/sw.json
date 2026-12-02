@@ -6,7 +6,8 @@
       "subtitle": "Sanidi funguo za watoa huduma wa LLM ambao mojulo inaweza kuwaita, na lugha ya kiolesura hiki.",
       "tabs": {
         "llm": "Funguo la LLM",
-        "language": "Mpango wa Lugha"
+        "language": "Mpango wa Lugha",
+        "credits": "Shukrani"
       },
       "form": {
         "addKey": "Ongeza funguo",
@@ -44,6 +45,18 @@
         "title": "Mpango wa Lugha",
         "description": "Chagua lugha inayotumika katika kiolesura cha ndege ya udhibiti.",
         "label": "Lugha ya Kiolesura"
+      },
+      "credits": {
+        "title": "Shukrani",
+        "description": "Jinsi unavyotajwa katika michezo unayotengeneza. Kila mchezo mpya huhifadhi hili katika mapishi yake, kwa hiyo shukrani zake hubaki zile zile kwenye mashine yoyote.",
+        "by": "Atajwe kama",
+        "byHint": "Jina, jina bandia au lebo. Michezo yako inaonyesha \"A game by\" pamoja na jina hili.",
+        "agent": "Lebo ya wakala (si lazima)",
+        "agentHint": "Huonyeshwa kando ya mojulo studio, kwa mfano \"with Claude\". Ikiachwa tupu, studio pekee.",
+        "save": "Hifadhi",
+        "saving": "Inahifadhi…",
+        "saved": "Imehifadhiwa",
+        "saveError": "Imeshindwa kuhifadhi"
       }
     }
   },

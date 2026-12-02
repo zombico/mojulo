@@ -38,6 +38,7 @@ import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { resolveGame } from '@/lib/graph/game/game-resolve';
 import { MSG_LOADING } from '@/lib/graph/game/level-contract';
 import { emitShellFor } from '@/lib/graph/game/shell-for';
+import { skinBakes } from '@/lib/graph/gameworld/hero-wardrobe';
 import { resolveWorldScene, WALK_KINDS } from '@/lib/graph/worlds/world-scene';
 import { emitThreeWorld } from '@/lib/graph/scene/scene-three';
 import { renderBeatsOffline } from '@/lib/graph/beats/beats-render';
@@ -48,6 +49,7 @@ import { handoffForContext, fitsForContext } from '@/lib/mcp/hosts/handoff';
 import { ELECTRON_TARGET, DESKTOP_GITIGNORE, desktopMainJs, desktopPackageJson, desktopReadmeLines } from '@/lib/graph/game/desktop-shell';
 import { runDesktopGate, smokePages } from '@/lib/graph/game/desktop-gate';
 import { findElectron } from '@/lib/workers/find';
+import { gameCredits, creditsLine } from '@/lib/graph/game/game-credits.js';
 
 // The recipe-hash style of image_render_requests.manifest_hash — short, stable,
 // enough to tie a published render back to the exact recipe that minted it.
@@ -228,6 +230,13 @@ function menuModeLines(menu) {
   return lines;
 }
 
+// THE CREDITS, as the game carries them (game/game-credits.js): a light-shell game's roll, or an arena game's credit
+function creditsReadmeLines(manifest) {
+  const C = gameCredits(manifest);
+  if (C) return ['## Credits', '', ...C.roll.map((r) => `- **${r.role}**: ${r.names.join(', ')}`), ...(C.thanks ? ['', `Thanks ${C.thanks}`] : []), '', 'The roll is also in `credits.json`.', ''];
+  return manifest.credits?.by ? ['## Credits', '', creditsLine(manifest.credits), ''] : [];
+}
+
 function buildReadme({ manifest, ref, hash, files, engine, figureBank, geometryBank, desktop = false }) {
   const modeLines = ['pixelizer', 'versus', 'tabletop', 'table-rpg'].includes(engine) ? [] : menuModeLines(manifest.menu);
   const lines = [
@@ -237,6 +246,7 @@ function buildReadme({ manifest, ref, hash, files, engine, figureBank, geometryB
     '',
     ...(manifest.menu?.tagline ? [`> ${manifest.menu.tagline}`, ''] : []),
     ...(modeLines.length ? ['## Game modes', '', ...modeLines] : []),
+    ...creditsReadmeLines(manifest),
     '## Provenance',
     '',
     `- game ref: \`${ref}\``,
@@ -381,7 +391,7 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   const figureFiles = new Map();   // rel path → true (written)
   // (what the page being hoisted fetches: each file's path as the page names it and its bytes, for its loader)
   let fetched = null;
-  const hoistFigures = async (html) => {
+  const hoistFigures = async (html, alts = null) => {
     // the figure-buffer POOL (channels/controllable poolFigureBuffers — packed buffers shared
     // across livery variants, referenced from __FIG by {__p:i} markers) is one big array literal
     // per page, identical across every level of a roster: hoist it like the bank, content-hashed
@@ -404,17 +414,22 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
     const objStart = at + marker.length;
     if (html[objStart] !== '{') return html;
     const objEnd = scanJsonValue(html, objStart);
-    const srcs = {};
+    const srcs = {}, worn = {};
     for (const [name, vStart, vEnd] of topLevelEntries(html, objStart, objEnd)) {
       const body = html.slice(vStart, vEnd + 1);
       const h = createHash('sha256').update(body).digest('hex').slice(0, 8);
       const rel = `assets/figures/${name.replace(/[^A-Za-z0-9_-]/g, '_')}-${h}.json`;
       if (!figureFiles.has(rel)) { figureFiles.set(rel, true); await write(rel, body); }
+      // (a skin's figure, gameworld/hero-wardrobe.js: its own file, never fetched up front; the loader takes it in
+      // place of the hero's own when the level is asked for in that skin)
+      if (alts && name.includes('~')) { worn[name] = `../${rel}`; continue; }
       srcs[name] = `../${rel}`;
       fetched[`../${rel}`] = Buffer.byteLength(body);
     }
+    // (the worn skin's files by the hero's own names, read off the level's address: ?skin=<id>; none, the hero's own)
+    const byWorn = alts ? Object.fromEntries(Object.entries(alts).map(([id, m]) => [id, Object.fromEntries(Object.entries(m).filter(([, n]) => worn[n]).map(([own, n]) => [own, worn[n]]))])) : null;
     const shim = 'Object.fromEntries(await Promise.all(Object.entries('
-      + JSON.stringify(srcs)
+      + (byWorn ? `Object.assign(${JSON.stringify(srcs)}, ${JSON.stringify(byWorn)}[new URLSearchParams(location.search).get('skin')] || {})` : JSON.stringify(srcs))
       + ').map(async (e) => [e[0], await __mojGet(e[1])])))';
     return html.slice(0, objStart) + shim + html.slice(objEnd + 1);
   };
@@ -449,9 +464,9 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   // THE PAGE'S LOADER (its banks fetched at once, as soon as its script runs, rather than one after another): what
   // arrives said to the shell as it arrives (level-contract.js MSG_LOADING: how far, by the bytes the export wrote, and
   // what it is on), so the shell's loading screen moves while a big level's banks come and holds until its first frame
-  const hoistShared = async (html) => {
+  const hoistShared = async (html, alts = null) => {
     fetched = {};
-    const out = await hoistGeometry(await hoistFigures(html)), at = out.indexOf(PAGE_MODULE);
+    const out = await hoistGeometry(await hoistFigures(html, alts)), at = out.indexOf(PAGE_MODULE);
     if (!Object.keys(fetched).length || at < 0) return out;
     return out.slice(0, at + PAGE_MODULE.length) + '\n' + pageLoader(fetched) + out.slice(at + PAGE_MODULE.length);
   };
@@ -726,7 +741,10 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   let firstPage = null;
   for (const lv of resolved.levels) {
     const levelSketch = getSketch(lv.ref);
-    const page = await hoistShared(await emitWorldPage(levelSketch, 'level', { cdn, era, reads: eraReads }));
+    // (a level whose hero has a wardrobe, gameworld/hero-wardrobe.js: every skin's figure baked to its own file, the
+    // page fetching the worn one's in place of the hero's own)
+    const SB = skinBakes(levelSketch.manifest);
+    const page = await hoistShared(await emitWorldPage(SB.alts ? { ...levelSketch, manifest: SB.manifest } : levelSketch, 'level', { cdn, era, reads: eraReads }), SB.alts);
     if (firstPage === null) firstPage = page;
     await write(LEVEL_SRC(lv.ref), page);
     await writeRecipe(`recipe/${lv.ref}.json`, levelSketch.manifest);
@@ -802,6 +820,9 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   }
 
   if (desktop) await writeDesktop();
+  // the roll the game carries, as data beside it, for a team's own credits screen (game/game-credits.js)
+  const rolled = gameCredits(norm);
+  if (rolled) await write('credits.json', `${JSON.stringify(rolled, null, 2)}\n`);
   await write('README.md', buildReadme({ manifest: norm, ref, hash, files, figureBank: figureFiles.size > 0, geometryBank: geometryFiles.size > 0, desktop }));
 
   const totalBytes = files.reduce((n, f) => n + f.bytes, 0);
