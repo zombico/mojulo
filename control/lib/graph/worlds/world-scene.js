@@ -632,6 +632,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // character ink — its default outline over the manifest's dial); no other kind sets one, so this is ctx.toon for them.
   // The character light is the resolver's input, baked into the faces, never a page dial: it stays off the payload.
   if (payload && ctx.toon && payload.toon === undefined) { const { light: _light, ...dial } = ctx.toon; if (Object.keys(dial).length) payload.toon = dial; }
+  // the places a play block's cues name: the built map's anchors (a stage's), or for a building the rooms, doorways and
+  // pieces its structure read names (structure/anchors.js), computed only when it carries a play block and never put on
+  // the payload, so a building without one is built byte for byte as before
+  const mapAnchors = payload ? payload.anchors ?? (await import('@/lib/graph/structure/anchors.js')).playAnchorsOf(sketch.manifest) : undefined;
 
   // opt-in RAYMARCH backend for painted-landscape (?render=raymarch): a per-pixel terrain/water/sky
   // render (painted-landscape-raymarch.js) instead of the polygon mesh. emitThreeWorld dispatches a
@@ -1654,13 +1658,13 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // plays in them its acts and face takes, blocked on the stage the scripts are lowered on below (lowerPlay). None ⇒
       // nothing is computed, byte-identical
       const { hasScripts } = await import('@/lib/graph/playscape/ui/scene-script.js');
-      const takesOf = hasScripts(sketch.manifest.play) ? (await import('@/lib/graph/playscape/ui/scene-takes.js')).sceneTakes(sketch.manifest, { anchors: payload.anchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
+      const takesOf = hasScripts(sketch.manifest.play) ? (await import('@/lib/graph/playscape/ui/scene-takes.js')).sceneTakes(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
       // THE TALKING FACES (playscape/ui/talk-lines.js): a page whose scenes have lines said by a hero with a talking face
       // (realistic or anime) gives that figure each line's face take, read off the same program the page plays (lowerPlay's).
       // None ⇒ nothing is computed, byte-identical
       const { talkHeadOf, talkLines } = await import('@/lib/graph/playscape/ui/talk-lines.js');
       const talksOf = Array.isArray(sketch.manifest.play?.scenes) && Object.values(figs).some((f) => f && talkHeadOf(f.hero))
-        ? talkLines(sketch.manifest, (await import('@/lib/graph/playscape/ui/scenes.js')).sceneProgram((await import('@/lib/graph/playscape/ui/direction.js')).lowerablePlay(sketch.manifest, { anchors: payload.anchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }))).byFigure
+        ? talkLines(sketch.manifest, (await import('@/lib/graph/playscape/ui/scenes.js')).sceneProgram((await import('@/lib/graph/playscape/ui/direction.js')).lowerablePlay(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }))).byFigure
         : null;
       for (const [name, rawSpec] of Object.entries(figs)) {
         if (!rawSpec || typeof rawSpec !== 'object') continue;
@@ -2417,7 +2421,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // direction's tokens and dials (the greybox while the direction waits on approval). A hand-written
   // events.style wins over the play block's. Its cues (playscape/ui/cues.js) bring their reactions, watches, zones
   // and sequences beside it. Absent `play` ⇒ not a byte changes.
-  const playEv = payload && sketch.manifest.play ? lowerPlay(sketch.manifest, { anchors: payload.anchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
+  const playEv = payload && sketch.manifest.play ? lowerPlay(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
   const { style: _playStyle, register: _playRegister, menus: _playMenus, cast: _playCast, looks: _playLooks, scenes: _playScenes, speakers: _playSpeakers, quests: _playQuests, library: _playLibrary, rpg: _playRpg, minigames: _playMini, ...playBus } = playEv || {};
   // A PROGRAM FOR PLAY (opt-in `events.program`, game/events-program.js): run in the code realm here, its bus data joined
   // to the level's own rows; the program itself never reaches the page. Absent ⇒ the events block as it was.
