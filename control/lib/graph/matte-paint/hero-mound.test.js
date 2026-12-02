@@ -17,7 +17,7 @@ describe('the hero mound (matte-paint/hero-mound.js)', () => {
 
   it('is drawn by its key alone, and paints the same bytes from it every time', () => {
     const k = heroMoundKey(spec());
-    expect(readHeroMoundKey(k)).toEqual({ ...spec(), snow: 0, mist: 0, mistColour: '#ffffff', falls: 0 });
+    expect(readHeroMoundKey(k)).toEqual({ ...spec(), snow: 0, mist: 0, mistColour: '#ffffff', falls: 0, form: false });
     expect(readHeroMoundKey('heromound:nope')).toBeNull();
     const a = paintHeroMound(spec()), b = paintHeroMound(readHeroMoundKey(k));
     expect(Buffer.from(a.rgba).equals(Buffer.from(b.rgba))).toBe(true);

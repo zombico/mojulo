@@ -1027,15 +1027,15 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (the trail's HERO MOUND, `trail.mound` (matte-paint/hero-mound.js): one mountain painted at mid distance as the walk's
   // landmark ahead, an arc of cards round the play past the trail's end, its foot sunk under the near land; the page
   // multiplies it by white, so it is lit as the land is; a sixth-gen page's, not a glyph map's tile's nor a cavern's)
-  const MD = !ctx.form && !site.cavern && !site.tile ? readMound(manifest.trail?.mound) : null;
-  if (MD) ridges.push(...heroMoundFaces(st, site, MD, dir, S));
+  const MD = !site.cavern && !site.tile ? readMound(manifest.trail?.mound) : null;
+  if (MD) ridges.push(...heroMoundFaces(st, site, MD, dir, S, { form: !!ctx.form }));
   // (the trail's PAINTED BACKDROP, `trail.backdrop` (matte-paint/backdrop.js): ranks of painted mountains, snow on the
   // far, mist in their valleys, a tree line before them; the world's colours, its sun; a green land's snow and trees)
-  const BD = !ctx.form && !site.cavern && !site.tile ? readBackdrop(manifest.trail?.backdrop) : null;
+  const BD = !site.cavern && !site.tile ? readBackdrop(manifest.trail?.backdrop) : null;
   if (BD) {
     const green = !!(st.grass && st.palette.foliage) && st.trail?.wear !== 'regolith', mistColour = rgbHex(st.palette.far.at(-1).map((v) => Math.min(1, v / 255 + 0.06)));
     // (sized from the world's own trees: the near trees stay the picture's measure)
-    for (const B of planBackdrop(BD, { seed: S, green, scale: { trees: st.trees?.heights, ridge: st.layers?.find((L) => !L.skirt)?.height?.[1] } })) ridges.push(...backdropFaces(st, site, B, dir, S * 31 + B.seed, mistColour));
+    for (const B of planBackdrop(BD, { seed: S, green, scale: { trees: st.trees?.heights, ridge: st.layers?.find((L) => !L.skirt)?.height?.[1] } })) ridges.push(...backdropFaces(st, site, B, dir, S * 31 + B.seed, mistColour, !!ctx.form));
   }
   // (a gritty polygon land's ground in detail: the path, the turf, the verge across the trail's fringe lanes; the land is
   // the bare ground, then the ribbon's lanes in order, then the rock. A paved trail, era/trail-dress.js `surface`, leans
@@ -2313,13 +2313,13 @@ function gradeTrailLand(land, nb, ribbon, site, R0, { fx = 0, fy = 0, FS = 0, dr
 
 /** A trail's hero mound (matte-paint/hero-mound.js) as an arc of cards round the play's middle, past the land's far
  *  edge `distance` metres and `side` across the view, `width` round and `height` up, its foot under the near land. */
-function heroMoundFaces(st, site, M, sun, seed, { snow = 0, mist = 0, mistColour = '#ffffff', ppm = MOUND_PAINT.ppm, falls = 0 } = {}) {
+function heroMoundFaces(st, site, M, sun, seed, { snow = 0, mist = 0, mistColour = '#ffffff', ppm = MOUND_PAINT.ppm, falls = 0, form = false } = {}) {
   // (past the land's own far edge, not the trail's end: the land runs on past the walk)
   const c = [site.W / 2, site.D / 2], tx = site.trailX(site.D) + M.side * M.width * 0.35, ty = Math.max(site.D, gridY(site.grid, site.grid.ny - 1)) + M.distance;
   const R = Math.hypot(tx - c[0], ty - c[1]), am = Math.atan2(ty - c[1], tx - c[0]), half = M.width / (2 * R), a0 = am - half, a1 = am + half;
   const zLo = Math.round((site.ground(site.trailX(site.D), site.D - 0.5) - 8) * 100) / 100, zTop = Math.round((zLo + 8 + M.height * 1.08) * 100) / 100;
   const hex = (stop) => rgbHex(stop.map((v) => v / 255)), ramp = (k) => (st.palette[k] ?? st.palette.far).map(hex);
-  const key = heroMoundKey({ shape: M.shape, seed, R, a0, a1, zLo, zTop, H: M.height + 8, ppm, grass: ramp('grass'), rock: ramp('rock'), far: st.palette.far.map(hex), sun, snow, mist, mistColour, falls });
+  const key = heroMoundKey({ shape: M.shape, seed, R, a0, a1, zLo, zTop, H: M.height + 8, ppm, grass: ramp('grass'), rock: ramp('rock'), far: st.palette.far.map(hex), sun, snow, mist, mistColour, falls, form });
   const N = Math.max(8, Math.ceil(M.width / 4)), at = (k, z) => { const a = a0 + ((a1 - a0) * k) / N; return [c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R, z]; };
   const out = [];
   for (let k = 0; k < N; k++) {
@@ -2330,50 +2330,60 @@ function heroMoundFaces(st, site, M, sun, seed, { snow = 0, mist = 0, mistColour
 }
 
 /** A backdrop's piece (matte-paint/backdrop.js planBackdrop) as faces: a mound, the tree line, a far thing. */
-function backdropFaces(st, site, B, sun, seed, mistColour) {
-  if (B.kind === 'mound') return heroMoundFaces(st, site, B.M, sun, seed, { snow: B.snow, mist: B.mist, mistColour, ppm: B.ppm, falls: B.falls ?? 0 });
-  if (B.kind === 'trees') return treeLineFaces(st, site, B, sun, seed, mistColour);
+function backdropFaces(st, site, B, sun, seed, mistColour, form = false) {
+  if (B.kind === 'mound') return heroMoundFaces(st, site, B.M, sun, seed, { snow: B.snow, mist: B.mist, mistColour, ppm: B.ppm, falls: B.falls ?? 0, form });
+  if (B.kind === 'trees') return treeLineFaces(st, site, B, sun, seed, mistColour, form);
   const hex = (stop) => rgbHex(stop.map((v) => v / 255)), ramp = (k, alt) => (st.palette[k] ?? st.palette[alt] ?? st.palette.rock).map(hex);
   const c = [site.W / 2, site.D / 2], g = site.ground(site.trailX(site.D), site.D - 0.5), edgeY = Math.max(site.D, gridY(site.grid, site.grid.ny - 1));
   // (an arc of cards `distance` past the land's far edge, `side` across, `width` round, from zLo to zTop)
+  // (no wider round than ahead and a little to each side, so its ends never come round beside the play; each card on
+  // the land under it, the nearest of the site's, over the land at the trail's end its heights were read at)
+  const gx0 = gridX(site.grid, 0), gx1 = gridX(site.grid, site.grid.nx - 1), gy0 = gridY(site.grid, 0), gy1 = gridY(site.grid, site.grid.ny - 1);
+  const lift = (p) => Math.round((site.ground(Math.max(gx0, Math.min(gx1, p[0])), Math.max(gy0, Math.min(gy1, p[1]))) - g) * 100) / 100;
   const arc = ({ distance, side = 0, off = 0, width, zLo, zTop, key, group, n = null }) => {
-    const tx = site.trailX(site.D) + side * width * 0.6 + off, ty = edgeY + distance, R = Math.hypot(tx - c[0], ty - c[1]), am = Math.atan2(ty - c[1], tx - c[0]), half = Math.min(Math.PI * 0.45, width / (2 * R)), a0 = am - half, a1 = am + half;
+    const tx = site.trailX(site.D) + side * width * 0.6 + off, ty = edgeY + distance, R = Math.hypot(tx - c[0], ty - c[1]), am = Math.atan2(ty - c[1], tx - c[0]), half = Math.min(Math.PI * 0.3, width / (2 * R)), a0 = am - half, a1 = am + half;
     const N = n ?? Math.max(4, Math.ceil((half * 2 * R) / 4)), at = (k, z) => { const a = a0 + ((a1 - a0) * k) / N; return [c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R, z]; };
-    return Array.from({ length: N }, (_, k) => { const a = a0 + ((a1 - a0) * (k + 0.5)) / N, nn = [-Math.cos(a), -Math.sin(a), 0].map(r5); return { corners: [at(k, zLo), at(k + 1, zLo), at(k + 1, zTop), at(k, zTop)].map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, textureLit: true, uv: [[k / N, 0], [(k + 1) / N, 0], [(k + 1) / N, 1], [k / N, 1]].map((q) => q.map(r5)), group }; });
+    return Array.from({ length: N }, (_, k) => { const a = a0 + ((a1 - a0) * (k + 0.5)) / N, nn = [-Math.cos(a), -Math.sin(a), 0].map(r5), la = lift(at(k, 0)), lb = lift(at(k + 1, 0)); return { corners: [at(k, zLo + la), at(k + 1, zLo + lb), at(k + 1, zTop + lb), at(k, zTop + la)].map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, textureLit: true, uv: [[k / N, 0], [(k + 1) / N, 0], [(k + 1) / N, 1], [k / N, 1]].map((q) => q.map(r5)), group }; });
   };
   if (B.kind === 'landmark') {
     // (the sun along the card, up, toward the play: the card faces back along the way it is seen)
     const dx = site.trailX(site.D) + B.off - c[0], dy = edgeY + B.distance - c[1], l = Math.hypot(dx, dy), along = [-dy / l, dx / l];
-    const key = farThingKey({ what: 'landmark', kind: B.what, seed, W: B.width, H: B.height, ppm: B.ppm, stone: ramp('rock'), roof: ramp('paint', 'fruit'), grass: ramp('grass'), far: st.palette.far.map(hex), sun: [sun[0] * along[0] + sun[1] * along[1], sun[2], 0] });
+    const key = farThingKey({ what: 'landmark', kind: B.what, seed, W: B.width, H: B.height, ppm: B.ppm, stone: ramp('rock'), roof: ramp('paint', 'fruit'), grass: ramp('grass'), far: st.palette.far.map(hex), sun: [sun[0] * along[0] + sun[1] * along[1], sun[2], 0], form });
     return arc({ distance: B.distance, off: B.off, width: B.width, zLo: Math.round((g - 3) * 100) / 100, zTop: Math.round((g - 3 + B.height) * 100) / 100, key, group: 'isekai:mound' });
   }
   if (B.kind === 'lake') {
-    const key = farThingKey({ what: 'lake', seed, W: B.width, H: B.height, ppm: B.ppm, sky: (st.palette.sky ?? st.palette.far).map(hex), far: st.palette.far.map(hex) });
+    const key = farThingKey({ what: 'lake', seed, W: B.width, H: B.height, ppm: B.ppm, sky: (st.palette.sky ?? st.palette.far).map(hex), far: st.palette.far.map(hex), form });
     return arc({ distance: B.distance, width: B.width, zLo: Math.round((g - 2) * 100) / 100, zTop: Math.round((g - 2 + B.height) * 100) / 100, key, group: 'isekai:mound' });   // (its top barely over the land: water lies flat)
   }
   // (a PLANET: one card far out ahead and to a side, `elevation` degrees over the horizon, `size` degrees across, facing
-  // the play; drawn as sky, the air clear of it)
+  // the play; sky, its own group (a form page draws its own clouds and hides the painted ones), the air clear of it)
   const D = 600, am = Math.atan2(edgeY - c[1], site.trailX(site.D) - c[0]) + B.side, el = (B.elevation * Math.PI) / 180, half = D * Math.tan((B.size * Math.PI) / 360);
   const ctr = [c[0] + Math.cos(am) * Math.cos(el) * D, c[1] + Math.sin(am) * Math.cos(el) * D, g + Math.sin(el) * D], u = [-Math.sin(am), Math.cos(am), 0], up = [0, 0, 1];
   const wide = B.what === 'ringed' ? 2.2 : 1, ax = u.map((v) => v * half * wide), ay = up.map((v) => v * half), nn = [-Math.cos(am), -Math.sin(am), 0].map(r5);
   const key = farThingKey({ what: 'planet', kind: B.what, seed, px: B.px, sun: [-(sun[0] * u[0] + sun[1] * u[1]), sun[2]] });
   const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ctr.map((v, j) => v + a * ax[j] + b * ay[j]));
-  return [{ corners: cs.map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, uv: [[0, 0], [1, 0], [1, 1], [0, 1]], group: 'isekai:cloud', doubleSided: true }];
+  return [{ corners: cs.map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, uv: [[0, 0], [1, 0], [1, 1], [0, 1]], group: 'isekai:planet', doubleSided: true }];
 }
 
 /** A backdrop's tree line (matte-paint/tree-line.js) as an arc of cards along the land's far edge, ahead of the walk,
  *  `width` round and `height` up, its foot sunk a little under the land. */
-function treeLineFaces(st, site, T, sun, seed, mistColour) {
+function treeLineFaces(st, site, T, sun, seed, mistColour, form = false) {
   const c = [site.W / 2, site.D / 2], ty = Math.max(site.D, gridY(site.grid, site.grid.ny - 1)) + T.distance, tx = site.trailX(site.D);
-  const R = Math.hypot(tx - c[0], ty - c[1]), am = Math.atan2(ty - c[1], tx - c[0]), half = Math.min(Math.PI * 0.45, T.width / (2 * R)), a0 = am - half, a1 = am + half;
+  // (no wider round than ahead and a little to each side: its ends never come round beside the play)
+  const R = Math.hypot(tx - c[0], ty - c[1]), am = Math.atan2(ty - c[1], tx - c[0]), half = Math.min(Math.PI * 0.3, T.width / (2 * R)), a0 = am - half, a1 = am + half;
   const zLo = Math.round((site.ground(site.trailX(site.D), site.D - 0.5) - 3) * 100) / 100, zTop = Math.round((zLo + 3 + T.height) * 100) / 100;
+  // (each card stands on the land where it is: its height the land's under it, the nearest of the site, over the wood's
+  // own foot at the trail's end)
+  const g0 = zLo + 3, x0 = gridX(site.grid, 0), x1 = gridX(site.grid, site.grid.nx - 1), y0 = gridY(site.grid, 0), y1 = gridY(site.grid, site.grid.ny - 1);
+  const lift = (p) => Math.round((site.ground(Math.max(x0, Math.min(x1, p[0])), Math.max(y0, Math.min(y1, p[1]))) - g0) * 100) / 100;
   const hex = (stop) => rgbHex(stop.map((v) => v / 255));
-  const key = treeLineKey({ seed, trees: T.trees, R, a0, a1, zLo, zTop, ppm: T.ppm, foliage: (st.palette.foliage ?? st.palette.grass).map(hex), far: st.palette.far.map(hex), sun, mist: T.mist, mistColour });
+  const key = treeLineKey({ seed, trees: T.trees, R, a0, a1, zLo, zTop, ppm: T.ppm, foliage: (st.palette.foliage ?? st.palette.grass).map(hex), far: st.palette.far.map(hex), sun, mist: T.mist, mistColour, form });
   const N = Math.max(8, Math.ceil((half * 2 * R) / 4)), at = (k, z) => { const a = a0 + ((a1 - a0) * k) / N; return [c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R, z]; };
   const out = [];
   for (let k = 0; k < N; k++) {
     const a = a0 + ((a1 - a0) * (k + 0.5)) / N, nn = [-Math.cos(a), -Math.sin(a), 0].map(r5);
-    out.push({ corners: [at(k, zLo), at(k + 1, zLo), at(k + 1, zTop), at(k, zTop)].map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, textureLit: true, uv: [[k / N, 0], [(k + 1) / N, 0], [(k + 1) / N, 1], [k / N, 1]].map((q) => q.map(r5)), group: 'isekai:mound' });
+    const la = lift(at(k, 0)), lb = lift(at(k + 1, 0));
+    out.push({ corners: [at(k, zLo + la), at(k + 1, zLo + lb), at(k + 1, zTop + lb), at(k, zTop + la)].map(P), normal: nn, outNormal: nn, fill: '#ffffff', texture: key, textureLit: true, uv: [[k / N, 0], [(k + 1) / N, 0], [(k + 1) / N, 1], [k / N, 1]].map((q) => q.map(r5)), group: 'isekai:mound' });
   }
   return out;
 }

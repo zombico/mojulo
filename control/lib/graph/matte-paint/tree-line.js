@@ -7,12 +7,13 @@
  *   treeLineKey(spec) / readTreeLineKey(key)   the key a tree line is drawn by: every word of it in the key
  *   paintTreeLine(spec) → { W, H, rgba, url }  column x across the arc (a0 to a1), row 0 its top
  *   spec: { seed, trees (its firs' height, metres: the plan's, from its world's own trees), R, a0, a1, zLo, zTop, ppm,
- *           foliage: [hex…], far: [hex…], sun: [x, y, z], mist, mistColour }
+ *           foliage: [hex…], far: [hex…], sun: [x, y, z], mist, mistColour, form? (graded as form, era-grade.js) }
  *
  * Pure: seeded dice only (era/dirt.js), integer-exact; the same spec, the same bytes.
  */
 import { vnoise, hash3 } from '../era/dirt.js';
 import { encodePngRgba, registerTextureResolver } from '../landscape/surface-textures.js';
+import { urlOf } from './era-grade.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -31,14 +32,14 @@ export const TREE_PAINT = Object.freeze({
 });
 
 export function treeLineKey(s) {
-  return `treeline:${[s.seed, r3(s.trees), r3(s.R), r3(s.a0), r3(s.a1), r3(s.zLo), r3(s.zTop), r3(s.ppm), s.foliage.map((h) => h.slice(1)).join('.'), s.far.map((h) => h.slice(1)).join('.'), s.sun.map(r3).join('_'), r3(s.mist), s.mistColour.slice(1)].join(':')}`;
+  return `treeline:${[s.seed, r3(s.trees), r3(s.R), r3(s.a0), r3(s.a1), r3(s.zLo), r3(s.zTop), r3(s.ppm), s.foliage.map((h) => h.slice(1)).join('.'), s.far.map((h) => h.slice(1)).join('.'), s.sun.map(r3).join('_'), r3(s.mist), s.mistColour.slice(1), s.form ? 1 : 0].join(':')}`;
 }
 export function readTreeLineKey(key) {
   if (typeof key !== 'string' || !key.startsWith('treeline:')) return null;
   const p = key.slice('treeline:'.length).split(':');
-  if (p.length !== 13) return null;
+  if (p.length !== 14) return null;
   const ramp = (q) => q.split('.').map((h) => `#${h}`);
-  return { seed: +p[0], trees: +p[1], R: +p[2], a0: +p[3], a1: +p[4], zLo: +p[5], zTop: +p[6], ppm: +p[7], foliage: ramp(p[8]), far: ramp(p[9]), sun: p[10].split('_').map(Number), mist: +p[11], mistColour: `#${p[12]}` };
+  return { seed: +p[0], trees: +p[1], R: +p[2], a0: +p[3], a1: +p[4], zLo: +p[5], zTop: +p[6], ppm: +p[7], foliage: ramp(p[8]), far: ramp(p[9]), sun: p[10].split('_').map(Number), mist: +p[11], mistColour: `#${p[12]}`, form: p[13] === '1' };
 }
 
 /** The tree line, painted (above). */
@@ -69,7 +70,7 @@ export function paintTreeLine(s) {
         const foot = s.zLo + 2 + Rw.lift;
         for (const T of Rw.trees) {
           const dx = m - T.m, hz = z - foot;
-          if (Math.abs(dx) > T.h * T.b * 1.1 || hz < -2 || hz > T.h) continue;
+          if (Math.abs(dx) > T.h * T.b * 1.1 || hz < -0.6 || hz > T.h) continue;   // (its foot a little under the land, no more)
           // (a fir's breadth at its height: narrowing to its point, stepped in tiers)
           const u = Math.max(0, hz) / T.h, tier = (u * P.tiers) % 1, half = T.h * T.b * (1 - u) * (0.72 + 0.28 * (1 - tier));
           if (Math.abs(dx) > half) continue;
@@ -94,7 +95,7 @@ const URLS = new Map();
 /** The tree line a key names, as a data URL (memoized), or null. */
 export function treeLineTexture(key) {
   if (URLS.has(key)) return URLS.get(key);
-  const s = readTreeLineKey(key), url = s ? paintTreeLine(s).url : null;
+  const s = readTreeLineKey(key), url = s ? urlOf(paintTreeLine(s), s.form, encodePngRgba) : null;
   URLS.set(key, url);
   return url;
 }

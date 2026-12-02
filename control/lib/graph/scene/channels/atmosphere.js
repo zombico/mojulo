@@ -195,8 +195,9 @@ export function atmosphereScript(cfg) {
   tint();
   // (said on the probe: a sky built later, channels/form-sky.js, leaves the fog's colour to the air's own)
   if (AT.colour) probe.colour = AT.colour;${cfg.keepSky ? `
-  // (a cube's air on a painted page: the painted sky's cumulus cards are sky, never land the air lies over)
-  const clearSky = (o) => { if (o.userData && o.userData.g === 'isekai:cloud' && o.material) for (const m of [].concat(o.material)) { m.fog = false; m.needsUpdate = true; } };
+  // (a cube's air on a painted page: the painted sky's cumulus cards and a backdrop's planet are sky, never land the air
+  // lies over)
+  const clearSky = (o) => { if (o.userData && (o.userData.g === 'isekai:cloud' || o.userData.g === 'isekai:planet') && o.material) for (const m of [].concat(o.material)) { m.fog = false; m.needsUpdate = true; } };
   scene.traverse(clearSky);` : ''}
   // the sky's veil: the gen-7 dome takes the air at its horizon, in its band (patched before it compiles)
   const SU = { fogColor: { value: scene.fog.color }, fogDensity: { value: AT.sigma } };

@@ -308,3 +308,18 @@
   temple, a town's spire). A stage alone resolves it to a tower at its exit.
 - A landmark also takes `{ kind, at }`: `'side'` (off the walk's line, as before) or `'exit'`.
 
+**The painted backdrop in gen-7.**
+
+- A trail's `mound` and `backdrop` (and so a world's `horizon`) are drawn on a gen-7 page as on a gen-6 one: the same
+  mountains, tree line, landmark, waterfall, lake and planet, in the world's colours and sun.
+- Each painting is keyed `form` there and graded as form before it is hung (`matte-paint/era-grade.js` `FORM_GRADE`:
+  deepened and its colour widened), since gen-7's frame lifts and greys what it draws. Measured on the toy hill's back
+  mountains: the same mountain 201,195,199 on gen-6 and 201,199,203 on gen-7, where ungraded it read 211,210,215.
+- A planet is its own sky group, `isekai:planet`. Gen-7 hides the painted sky's cumulus (`isekai:cloud`) for its own,
+  which took the planet with it. A cube's air leaves it clear as it does the clouds (`scene/channels/atmosphere.js`).
+- Gen-7's far structures (`scene/channels/far-structures.js`) leave a backdrop's cards alone. They are a painting
+  already, and its stand-in, baked from the cards' white fill, drew a white slab where the tree line stood.
+- Every backdrop's card arc stops a little short of wrapping round beside the play (±0.3π), and each card stands on the
+  land under it, so no card's sunk foot shows where the land beside the play falls away. The tree line's firs reach
+  0.6 m under their foot, no more.
+

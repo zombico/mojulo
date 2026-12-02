@@ -25,6 +25,7 @@
  */
 import { vnoise, hash3 } from '../era/dirt.js';
 import { encodePngRgba, registerTextureResolver } from '../landscape/surface-textures.js';
+import { urlOf } from './era-grade.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -44,15 +45,15 @@ export const FAR_THINGS = Object.freeze({ haze: 0.3, side: 0.28, glints: 0.06, r
 
 const list = (hs) => hs.map((h) => h.slice(1)).join('.'), unlist = (q) => q.split('.').map((h) => `#${h}`);
 export function farThingKey(s) {
-  if (s.what === 'landmark') return `farthing:landmark:${[s.kind, s.seed, r3(s.W), r3(s.H), r3(s.ppm), list(s.stone), list(s.roof), list(s.grass), list(s.far), s.sun.map(r3).join('_')].join(':')}`;
-  if (s.what === 'lake') return `farthing:lake:${[s.seed, r3(s.W), r3(s.H), r3(s.ppm), list(s.sky), list(s.far)].join(':')}`;
+  if (s.what === 'landmark') return `farthing:landmark:${[s.kind, s.seed, r3(s.W), r3(s.H), r3(s.ppm), list(s.stone), list(s.roof), list(s.grass), list(s.far), s.sun.map(r3).join('_'), s.form ? 1 : 0].join(':')}`;
+  if (s.what === 'lake') return `farthing:lake:${[s.seed, r3(s.W), r3(s.H), r3(s.ppm), list(s.sky), list(s.far), s.form ? 1 : 0].join(':')}`;
   return `farthing:planet:${[s.kind, s.seed, s.px, s.sun.map(r3).join('_')].join(':')}`;
 }
 export function readFarThingKey(key) {
   if (typeof key !== 'string' || !key.startsWith('farthing:')) return null;
   const [, what, ...p] = key.split(':');
-  if (what === 'landmark' && p.length === 10 && LANDMARK_KINDS.includes(p[0])) return { what, kind: p[0], seed: +p[1], W: +p[2], H: +p[3], ppm: +p[4], stone: unlist(p[5]), roof: unlist(p[6]), grass: unlist(p[7]), far: unlist(p[8]), sun: p[9].split('_').map(Number) };
-  if (what === 'lake' && p.length === 6) return { what, seed: +p[0], W: +p[1], H: +p[2], ppm: +p[3], sky: unlist(p[4]), far: unlist(p[5]) };
+  if (what === 'landmark' && p.length === 11 && LANDMARK_KINDS.includes(p[0])) return { what, kind: p[0], seed: +p[1], W: +p[2], H: +p[3], ppm: +p[4], stone: unlist(p[5]), roof: unlist(p[6]), grass: unlist(p[7]), far: unlist(p[8]), sun: p[9].split('_').map(Number), form: p[10] === '1' };
+  if (what === 'lake' && p.length === 7) return { what, seed: +p[0], W: +p[1], H: +p[2], ppm: +p[3], sky: unlist(p[4]), far: unlist(p[5]), form: p[6] === '1' };
   if (what === 'planet' && p.length === 4 && PLANET_KINDS.includes(p[0])) return { what, kind: p[0], seed: +p[1], px: +p[2], sun: p[3].split('_').map(Number) };
   return null;
 }
@@ -184,7 +185,7 @@ export function paintFarThing(s) { return s.what === 'landmark' ? paintLandmark(
 const URLS = new Map();
 export function farThingTexture(key) {
   if (URLS.has(key)) return URLS.get(key);
-  const s = readFarThingKey(key), url = s ? paintFarThing(s).url : null;
+  const s = readFarThingKey(key), url = s ? urlOf(paintFarThing(s), s.form, encodePngRgba) : null;
   URLS.set(key, url);
   return url;
 }

@@ -23,13 +23,15 @@
  *   moundTop(spec) → (u) → metres                its skyline across the arc (u 0..1)
  *   spec: { shape, seed, R, a0, a1, zLo, zTop, H, ppm, grass: [hex…], rock: [hex…], far: [hex…], sun: [x, y, z], snow?
  *         (a share of its height capped in snow, 0 none), mist? (0..1, a valley's mist in its foot), mistColour? hex, falls?
- *         (0 none, else where across it a waterfall falls, a share of its breadth: terrain-mound.js) }
+ *         (0 none, else where across it a waterfall falls, a share of its breadth: terrain-mound.js), form? (read on a gen-7
+ *         page: graded as form, era-grade.js) }
  *
  * Pure: seeded noise only (era/dirt.js), integer-exact; the same spec, the same bytes.
  */
 import { vnoise, hash3 } from '../era/dirt.js';
 import { encodePngRgba, registerTextureResolver } from '../landscape/surface-textures.js';
 import { paintTerrainMound } from './terrain-mound.js';
+import { urlOf } from './era-grade.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -74,14 +76,14 @@ export function readMound(v, at = 'trail.mound') {
 }
 
 export function heroMoundKey(s) {
-  return `heromound:${[s.shape, s.seed, r3(s.R), r3(s.a0), r3(s.a1), r3(s.zLo), r3(s.zTop), r3(s.H), r3(s.ppm), s.grass.map((h) => h.slice(1)).join('.'), s.rock.map((h) => h.slice(1)).join('.'), s.far.map((h) => h.slice(1)).join('.'), s.sun.map(r3).join('_'), r3(s.snow ?? 0), r3(s.mist ?? 0), (s.mistColour ?? '#ffffff').slice(1), r3(s.falls ?? 0)].join(':')}`;
+  return `heromound:${[s.shape, s.seed, r3(s.R), r3(s.a0), r3(s.a1), r3(s.zLo), r3(s.zTop), r3(s.H), r3(s.ppm), s.grass.map((h) => h.slice(1)).join('.'), s.rock.map((h) => h.slice(1)).join('.'), s.far.map((h) => h.slice(1)).join('.'), s.sun.map(r3).join('_'), r3(s.snow ?? 0), r3(s.mist ?? 0), (s.mistColour ?? '#ffffff').slice(1), r3(s.falls ?? 0), s.form ? 1 : 0].join(':')}`;
 }
 export function readHeroMoundKey(key) {
   if (typeof key !== 'string' || !key.startsWith('heromound:')) return null;
   const p = key.slice('heromound:'.length).split(':');
-  if (p.length !== 17 || !MOUND_SHAPES.includes(p[0])) return null;
+  if (p.length !== 18 || !MOUND_SHAPES.includes(p[0])) return null;
   const ramp = (q) => q.split('.').map((h) => `#${h}`);
-  return { shape: p[0], seed: +p[1], R: +p[2], a0: +p[3], a1: +p[4], zLo: +p[5], zTop: +p[6], H: +p[7], ppm: +p[8], grass: ramp(p[9]), rock: ramp(p[10]), far: ramp(p[11]), sun: p[12].split('_').map(Number), snow: +p[13], mist: +p[14], mistColour: `#${p[15]}`, falls: +p[16] };
+  return { shape: p[0], seed: +p[1], R: +p[2], a0: +p[3], a1: +p[4], zLo: +p[5], zTop: +p[6], H: +p[7], ppm: +p[8], grass: ramp(p[9]), rock: ramp(p[10]), far: ramp(p[11]), sun: p[12].split('_').map(Number), snow: +p[13], mist: +p[14], mistColour: `#${p[15]}`, falls: +p[16], form: p[17] === '1' };
 }
 
 /** The mound, painted (above): a peak, a crag or a massif as terrain, a mesa by its walls. */
@@ -143,7 +145,7 @@ const URLS = new Map();
 /** The mound a key names, as a data URL (memoized), or null. */
 export function heroMoundTexture(key) {
   if (URLS.has(key)) return URLS.get(key);
-  const s = readHeroMoundKey(key), url = s ? paintHeroMound(s).url : null;
+  const s = readHeroMoundKey(key), url = s ? urlOf(paintHeroMound(s), s.form, encodePngRgba) : null;
   URLS.set(key, url);
   return url;
 }

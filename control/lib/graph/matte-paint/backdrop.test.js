@@ -47,7 +47,7 @@ describe('the painted backdrop (matte-paint/backdrop.js)', () => {
 describe('the painted tree line (matte-paint/tree-line.js)', () => {
   const spec = { seed: 2, trees: 4, R: 70, a0: 1.1, a1: 2.0, zLo: -3, zTop: 14, ppm: 2, foliage: ['#1a3a28', '#2a5a34', '#3e7a40', '#64a050', '#9cc870'], far: ['#6a9cb0', '#80aac8', '#a0c4e0', '#c4dcf0'], sun: [-0.4, -0.3, 0.86], mist: 0.3, mistColour: '#d0e4f2' };
   it('is drawn by its key alone, the same bytes every time, firs to their points against the sky', () => {
-    expect(readTreeLineKey(treeLineKey(spec))).toEqual(spec);
+    expect(readTreeLineKey(treeLineKey(spec))).toEqual({ ...spec, form: false });
     const a = paintTreeLine(spec), b = paintTreeLine(readTreeLineKey(treeLineKey(spec)));
     expect(Buffer.from(a.rgba).equals(Buffer.from(b.rgba))).toBe(true);
     // (its top row mostly sky, its foot mostly wood)

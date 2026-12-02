@@ -14,7 +14,7 @@ describe('far things (matte-paint/far-things.js)', () => {
       ...PLANET_KINDS.map((kind) => ({ what: 'planet', kind, seed: 2, px: 64, sun: [0.6, 0.3] })),
     ];
     for (const s of specs) {
-      expect(readFarThingKey(farThingKey(s))).toEqual(s);
+      expect(readFarThingKey(farThingKey(s))).toEqual(s.what === 'planet' ? s : { ...s, form: false });
       const a = paintFarThing(s), b = paintFarThing(readFarThingKey(farThingKey(s)));
       expect(Buffer.from(a.rgba).equals(Buffer.from(b.rgba))).toBe(true);
       // (cut to its shape: some of it there, sky round it)
@@ -49,11 +49,11 @@ describe('a backdrop\'s far things (matte-paint/backdrop.js)', () => {
     expect(P.find((p) => p.kind === 'lake').distance).toBeLessThan(Math.min(...backs.map((b) => b.M.distance)));
   });
 
-  it('stands them on its page as cut-out cards, the planet as sky', () => {
+  it('stands them on its page as cut-out cards, the planet its own sky', () => {
     const P = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', trail: { backdrop: { landmark: 'tower', lake: true, planet: 'moon' } } });
     const F = P.faces.filter((f) => /^farthing:/.test(f.texture || ''));
     expect(new Set(F.map((f) => f.texture.split(':')[1]))).toEqual(new Set(['landmark', 'lake', 'planet']));
     for (const f of F) expect(P.cutouts).toContain(f.texture);
-    expect(F.find((f) => /planet/.test(f.texture)).group).toBe('isekai:cloud');
+    expect(F.find((f) => /planet/.test(f.texture)).group).toBe('isekai:planet');
   }, 120000);
 });
