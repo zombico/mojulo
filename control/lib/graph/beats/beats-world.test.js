@@ -269,7 +269,7 @@ describe('the music an event changes to', () => {
         return { started: 0, stopped: 0, master: { gain }, startComposition() { this.started++; }, startPattern() { this.started++; }, startAmbient() { this.started++; }, stop() { this.stopped++; } };
       };
       const made = [], eng = engine(), bus = buildBus();
-      const run = new Function('__AUDIO', '__BUS', '__beatsCtx', '__beatsEng', '__beatsMuted', '__beatsVol', '__BEATS', '__BEATS_PATCHES', '__beatsEngine',
+      const run = new Function('__AUDIO', '__BUS', '__beatsCtx', '__beatsEng', '__beatsMuted', '__beatsVol', '__BEATS', '__BEATS_PATCHES', '__beatsMakeEngine',
         `${block}; return { get piece() { return __piece; }, get eng() { return __pieceEng; } };`);
       const BEATS = { createEngine: () => { const e = engine(); made.push(e); return e; } };
       const env = run(audio, bus, ctx, eng, false, 1, BEATS, {}, () => BEATS.createEngine());

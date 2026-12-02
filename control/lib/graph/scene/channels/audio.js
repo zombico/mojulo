@@ -57,7 +57,7 @@ function __musicTo(w) {
   if (w === 'place') { __scoreOn(t); return; }
   const r = __AUDIO.pieces[w];
   if (w === 'stop' || !r) return;
-  const e = __beatsEngine();${samples ? ' __samplesFor(e);' : ''}${mix ? `
+  const e = __beatsMakeEngine();${samples ? ' __samplesFor(e);' : ''}${mix ? `
   e.setSfx({}); __beatsEng.linkDuck(e);` : ''}
   __playOn(e, r); __fadeIn(e, t); __pieceEng = e;
 }
@@ -124,7 +124,7 @@ let __beatsCtx = null, __beatsEng = null, __beatsMuted = false, __beatsVol = 1, 
 // own presses start where a host's frame lets sound start in no other (a claude.ai artifact's, a phone's), and the level's
 // own channel in it, \`bus()\`, every engine out through it (the shell cuts it as the level ends); else a context of its own
 function __beatsShared() { try { const S = window.parent !== window ? window.parent.__mojAudio : null; const c = S && S.ctx; return c ? { ctx: c, out: S.bus() } : null; } catch (e) { return null; } }
-function __beatsEngine() { return __BEATS.createEngine(__beatsCtx, __beatsOut ? { analyser: __beatsOut } : undefined); }${bed ? '\nlet __bedEng = null;' : ''}${samples ? `
+function __beatsMakeEngine() { return __BEATS.createEngine(__beatsCtx, __beatsOut ? { analyser: __beatsOut } : undefined); }${bed ? '\nlet __bedEng = null;' : ''}${samples ? `
 const __SAMPLES = ${safeJson(samples)};
 const __samplesFor = (eng) => eng.loadSamples({ cards: __SAMPLES.cards, bytes: Object.fromEntries(Object.entries(__SAMPLES.bytes).map(([id, b]) => [id, Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer])), roots: __SAMPLES.roots, loops: __SAMPLES.loops, vels: __SAMPLES.vels, keyAt: __SAMPLES.keyAt, keyRoot: __SAMPLES.keyRoot });` : ''}
 // one write path for mute × volume (0.9 is the engine's stock master level); suspend keeps
@@ -143,12 +143,12 @@ function __beatsUnlock() {
   if (__beatsCtx) { if (__beatsCtx.state === 'suspended' && !__beatsMuted) __beatsCtx.resume().catch(() => {}); return; }
   const __sh = __beatsShared();
   if (__sh) { __beatsCtx = __sh.ctx; __beatsOut = __sh.out; } else __beatsCtx = new (window.AudioContext || window.webkitAudioContext)();
-  __beatsEng = __beatsEngine();${samples ? `
+  __beatsEng = __beatsMakeEngine();${samples ? `
   __samplesFor(__beatsEng);   // the recorded sounds` : ''}${mix ? `
   __beatsEng.setSfx(__AUDIO.mix);   // the SFX mixer: the cues' bus and space, and the music bus a duck dips (before the score starts)` : ''}
   if (__AUDIO.soundtrack) {${audio.beat ? `
     __beatT0 = __beatsCtx.currentTime + 0.08;   // the transport's own start (startTransport's t0): the beat clock's zero` : ''}
-${combat ? `    __engs = { explore: __beatsEngine(), combat: __beatsEngine()${bossOn ? ', boss: __beatsEngine()' : ''} };${mix ? `
+${combat ? `    __engs = { explore: __beatsMakeEngine(), combat: __beatsMakeEngine()${bossOn ? ', boss: __beatsMakeEngine()' : ''} };${mix ? `
     __engs.explore.setSfx({}); __engs.combat.setSfx({}); __beatsEng.linkDuck(__engs.explore); __beatsEng.linkDuck(__engs.combat);   // a duck dips whichever score plays${bossOn ? '\n    __engs.boss.setSfx({}); __beatsEng.linkDuck(__engs.boss);' : ''}` : ''}
     __engs.combat.master.gain.value = 0;${bossOn ? ' __engs.boss.master.gain.value = 0;' : ''}${samples ? `
     for (const e of Object.values(__engs)) __samplesFor(e);   // the scores' recorded parts` : ''}
@@ -158,7 +158,7 @@ ${combat ? `    __engs = { explore: __beatsEngine(), combat: __beatsEngine()${bo
     else __beatsEng.startAmbient(__AUDIO.soundtrack, __BEATS_PATCHES);`}
   }
   if (__AUDIO.wind) __beatsEng.wind(__AUDIO.wind);${bed ? `
-  __bedEng = __beatsEngine(); __bedEng.startPattern(__AUDIO.bed, __BEATS_PATCHES);   // the environment's bed` : ''}
+  __bedEng = __beatsMakeEngine(); __bedEng.startPattern(__AUDIO.bed, __BEATS_PATCHES);   // the environment's bed` : ''}
   __beatsApply();   // prefs may have arrived over the sidecar before the unlock gesture${pieces ? `
   if (__piece) { const p = __piece; __piece = null; __musicTo(p); }   // a change an event made before the unlock` : ''}
 }

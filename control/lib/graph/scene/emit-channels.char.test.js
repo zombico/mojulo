@@ -1,6 +1,8 @@
+// Re-pinned 2026-12-02 (the level's engine maker renamed `__beatsMakeEngine`, the ride's own loop keeping `__beatsEngine`):
+// audio and kitchen-sink. Checked: only those two moved.
 // Re-pinned 2026-12-01 (the level's sound through the play shell's context): audio and kitchen-sink. A level of the play
 // shell's own page plays through the shell's context and its own channel in it (`window.parent.__mojAudio`), every engine
-// made by `__beatsEngine()`; a page alone, its own context as before. Checked: only those two moved.
+// made by `__beatsMakeEngine()`; a page alone, its own context as before. Checked: only those two moved.
 // Re-pinned 2026-12-01 (the level's sound unlocked from anywhere): the two fixtures with an audio channel (audio, kitchen-sink).
 // A press anywhere on the page (a touch pad's over the world too) unlocks it, and `__mojAudioUnlock` lets the game shell
 // unlock it inside its own gesture. Checked: only those two moved.
