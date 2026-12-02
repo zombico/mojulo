@@ -158,6 +158,15 @@ A 3D brawler. Lucien, an angel cast out, walks into the Devil's Neon, a dive bar
 <sub>Made with mojulo 3.2.1.</sub>
 </td>
 </tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents-hidden-jericho.jpg" alt="Steel Serpents: Coral crouched behind a cargo crate in the hangar, a guard ahead of her with his back turned" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Steel Serpents: Hidden Jericho</a></b><br>
+A stealth game's prologue. Coral goes in alone, 300 km off the coast of Maine, to find out what the fortress of Hidden Jericho is building under its sea pen. Ride in on the supply boat, keep low and out of the guards' sight, dart the ones in your way, and work down through eight chapters to the walker bay.<br><br>
+<a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Play</a> · <a href="https://github.com/zombico/steel-serpents-mojulo-game-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
 </table>
 
 ---
