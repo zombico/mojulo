@@ -188,8 +188,13 @@
     footpath 0.075, a trace 0.09. A road, and every way in a town (whose street's houses stand by it), stays straight.
 - A T's and an X's inside corners are rounded by fillets: ways of radius 2.5 × the way's half width (`WAY_FILLET`),
   tangent to both legs, so the ways flare into one another rather than meet at a right angle.
-- A dead end runs out to a point: its way narrows to 0.3 of itself over its last 4 m (`END_TAPER`), read as a way of
-  rank's widths are, so the grass grows in round its tip and the grade sees it.
+- A dead end opens into a cul-de-sac (`CUL_DE_SAC`): a round place at its end, its radius 1.9 × the way's half width
+  and 2.4 m at the least (so a trace's is a clearing too), joined to the way by a soft fillet. A map's walk most often
+  starts at a dead end, so a way starts from a place, not from nothing.
+  - Its width is read as a way of rank's widths are, so the grass, the rocks and the trees stand clear of the circle,
+    and the grade wears it pale at its middle and packed at its rim.
+  - The ribbon is rounded past its last station (`nature.js` tileTrailFaces), its trail and fringe lanes laid as rings
+    of the round place.
 - The page, the map's laws (paths clear, paths dry), its paths kept clear of solid flora and its ends (the spawn, a
   bend walked on its arc) all lay the same ways (`wayShape`). A junction's fillets are no tile's middle.
 - Every glyph map's page changes.

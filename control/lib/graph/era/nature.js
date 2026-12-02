@@ -243,6 +243,28 @@ function tileTrailFaces(st, site, { across = null, fringe = null } = {}) {
       s0 = s1;
     }
   }
+  // (a dead end's CUL-DE-SAC, era/out-tile.js: its ribbon rounded past its last station, each lane a ring of the round
+  // place's width, so the way opens into a circle and does not stop square)
+  const tip = site.tile.tip;
+  if (tip) {
+    const P = site.tile.paths.find((Q) => Q.at(-1)[0] === tip[0] && Q.at(-1)[1] === tip[1]);
+    const q = P && P.length > 1 ? P.at(-2) : null;
+    if (q) {
+      const ul = Math.hypot(tip[0] - q[0], tip[1] - q[1]) || 1, u = [(tip[0] - q[0]) / ul, (tip[1] - q[1]) / ul], n = [u[1], -u[0]];
+      const hw = halfWAt(tip[1], tip[0]), fw = fringeAt(tip[1], tip[0]), lift = 0.05, Rmax = hw + fw;
+      const rings = lanes.map(([c0, c1, cls]) => [laneOff(c0, hw, fw), laneOff(c1, hw, fw), cls]).filter(([a, b]) => a + b >= 0).map(([a, b, cls]) => [Math.min(Math.abs(a), Math.abs(b)), Math.max(Math.abs(a), Math.abs(b)), cls]);
+      const N = Math.max(8, Math.ceil((Math.PI * Rmax) / 0.6)), pt = (r, th) => { const dx = u[0] * Math.cos(th) + n[0] * Math.sin(th), dy = u[1] * Math.cos(th) + n[1] * Math.sin(th), x = tip[0] + dx * r, y = tip[1] + dy * r; return [x, y, ground(x, y) + lift]; };
+      for (let k = 0; k < N; k++) {
+        const a = -Math.PI / 2 + (Math.PI * k) / N, b = -Math.PI / 2 + (Math.PI * (k + 1)) / N;
+        for (const [r0, r1, cls] of rings) {
+          const cs = r0 < 1e-6 ? [pt(0, 0), pt(r1, a), pt(r1, b)] : [pt(r0, a), pt(r1, a), pt(r1, b), pt(r0, b)];
+          const nn = unit(cross(sub(cs[1], cs[0]), sub(cs[2], cs[0]))), up = nn[2] < 0 ? nn.map((v) => -v) : nn;
+          quad(out, cs, up, { key: null, tint: null, group: 'trail:ground' }, null, null, cs.map((c) => [c[0], c[1]]));
+          out[out.length - 1].cls = cls;
+        }
+      }
+    }
+  }
   // (where its paths meet, a crossing or a bend, a fringe of one is no grass over another's trail: each fringe lane cut
   // back to the land outside every path's trail, so the ways meet as one ground)
   if (site.tile.paths.length < 2) return out;

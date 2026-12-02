@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { outTileSite, tilePath, levelHeight, WAY_FILLET, END_TAPER } from './out-tile.js';
+import { outTileSite, tilePath, levelHeight, WAY_FILLET, CUL_DE_SAC, culDeSac } from './out-tile.js';
+import { trailFaces } from './nature.js';
 import { WAY_BEND } from '../level/path-ranks.js';
 import { ISEKAI_MEADOW as MEADOW } from './style/isekai-meadow.js';
 import { outTrailStyle } from './out-trail-board.js';
@@ -92,9 +93,22 @@ describe('a map\'s ways shaped as worn (tilePath `shape`, path-ranks.js WAY_BEND
     for (const F of sh(['n', 'e', 's', 'w']).filter((P) => P.fillet)) expect(Math.hypot(F[0][0] - F.at(-1)[0], F[0][1] - F.at(-1)[1])).toBeGreaterThan(1.2 * WAY_FILLET);
   });
 
-  it('runs a dead end out to a point: its way narrower at its tip than at its edge', () => {
+  it('opens a dead end into a cul-de-sac: a round place at its end, the way\'s own width away from it', () => {
     const S = outTileSite(MEADOW, { size: T, open: ['s'], origin: [0, 0], shape: { wander: WAY_BEND.track, half: 1.2 } }, 1);
-    const tip = S.tile.paths[0].at(-1), mouth = S.tile.paths[0][2];
-    expect(S.tile.halfAt(tip[0], tip[1])).toBeLessThan(S.tile.halfAt(mouth[0], mouth[1]) * (END_TAPER.tip + 0.1));
+    const tip = S.tile.tip, h = MEADOW.trail.width / 2, R = Math.max(CUL_DE_SAC.radius * h, CUL_DE_SAC.least);
+    expect(tip).toEqual(S.tile.paths[0].at(-1));
+    expect(S.tile.halfAt(tip[0], tip[1])).toBeCloseTo(R, 1);
+    const mouth = S.tile.paths[0][2];
+    expect(S.tile.halfAt(mouth[0], mouth[1])).toBeCloseTo(h, 1);
+    // (round: as clear of grass a radius past its tip as beside it)
+    expect(S.trailDist(tip[0], tip[1] + R - 0.3)).toBeLessThan(h);
+    expect(culDeSac(h, 0)).toBeCloseTo(R, 6);
+    expect(culDeSac(h, R + 2)).toBeCloseTo(h, 6);
+    // (its ribbon rounded past its last station: trail laid beyond the tip, out to the round place's edge)
+    const st = { ...MEADOW, tiles: { trail: { key: null, scale: 1 }, fringe: { key: null, scale: 1 } } }, P = S.tile.paths[0], q = P.at(-2), u = [tip[0] - q[0], tip[1] - q[1]], ul = Math.hypot(...u);
+    const beyond = trailFaces(st, S).filter((f) => f.cls === 'trail').flatMap((f) => f.corners).map((c) => ((c[0] - tip[0]) * u[0] + (c[1] - tip[1]) * u[1]) / ul);
+    expect(Math.max(...beyond)).toBeCloseTo(R, 1);
+    // (no cul-de-sac unshaped)
+    expect(outTileSite(MEADOW, { size: T, open: ['s'], origin: [0, 0] }, 1).tile.tip).toBeUndefined();
   });
 });

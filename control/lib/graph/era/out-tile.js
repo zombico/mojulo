@@ -85,10 +85,19 @@ const CORNER = (T) => ({ ne: [T, T], nw: [0, T], se: [T, 0], sw: [0, 0] });
  *   half    the way's half width: a T's and an X's inside corners are rounded by a FILLET, a way of radius WAY_FILLET ×
  *           half round each (tangent to both legs, so the ways flare into one another), marked `fillet` on its polyline
  * An I and a T's through way are one line edge to edge (a T's stem runs to where its through way's middle has strayed),
- * an X two; an end strays free at its tip (its taper, END_TAPER, is the site's: outTileSite).
+ * an X two; an end strays free at its tip (its cul-de-sac, CUL_DE_SAC, is the site's: outTileSite).
  */
 export const WAY_FILLET = 2.5;
-export const END_TAPER = Object.freeze({ tip: 0.3, over: 4 });
+/** A dead end's CUL-DE-SAC: its way opening into a round turning place at its end (a circle `radius` × its half width
+ *  round the end, `least` metres at the least, so a trace's is a clearing too; joined to the way by a fillet `neck`
+ *  metres soft), so a way that starts or ends there starts from a
+ *  place, not from nothing. Read as a way of rank's widths are (the grass, the grade and the ribbon's cap see it). */
+export const CUL_DE_SAC = Object.freeze({ radius: 1.9, least: 2.4, neck: 1.2 });
+/** A way's half width `h` at `d` metres from its dead end: the way's own, swelling into the cul-de-sac's circle. */
+export function culDeSac(h, d) {
+  const R = Math.max(CUL_DE_SAC.radius * h, CUL_DE_SAC.least), c = d < R ? Math.sqrt(R * R - d * d) : 0, k = CUL_DE_SAC.neck, t = Math.max(0, Math.min(1, 0.5 + (0.5 * (c - h)) / k));
+  return h + (c - h) * t + k * t * (1 - t);
+}
 
 /** The path's polylines in the tile's frame (points every half metre); shaped when `shape` says (above). */
 export function tilePath(T, open, shape = null) {
@@ -239,10 +248,10 @@ export function outTileSite(st, tile, seed = 1) {
   // standing that much nearer or further; absent, the kit's one width, as it always was)
   const WW0 = tile.way && paths.length ? wayWidths(T, open, paths, tile.way, [ox, oy], L.seed, !!SH) : null;
   const halfW = WW0 ? tile.way.width / 2 : st.trail.width / 2, fringe0 = WW0 ? tile.way.fringe : st.trail.fringe;
-  // (a shaped END: its way narrowing to END_TAPER.tip of itself over its last END_TAPER.over metres, so a dead end runs
-  // out to a point rather than stopping square; read as a way of rank's widths are, so the grass and the grade see it)
+  // (a shaped END: its way opening into a cul-de-sac at its end (CUL_DE_SAC), so a dead end, where a map's walk most often
+  // starts, is a place; read as a way of rank's widths are, so the grass and the grade see it, and the ribbon rounds it)
   const tipAt = SH && open.length === 1 && paths.length ? paths[0].at(-1) : null;
-  const WW = tipAt ? (WW0 ?? paths.map((P) => P.map(() => ({ w: halfW * 2, f: fringe0 })))).map((Q, p) => Q.map((A, i) => { const q = paths[p][i], k = END_TAPER.tip + (1 - END_TAPER.tip) * smooth(0, END_TAPER.over, Math.hypot(q[0] - tipAt[0], q[1] - tipAt[1])); return { w: A.w * k, f: A.f }; })) : WW0;
+  const WW = tipAt ? (WW0 ?? paths.map((P) => P.map(() => ({ w: halfW * 2, f: fringe0 })))).map((Q, p) => Q.map((A, i) => { const q = paths[p][i]; return { w: 2 * culDeSac(A.w / 2, Math.hypot(q[0] - tipAt[0], q[1] - tipAt[1])), f: A.f }; })) : WW0;
   const halfWAt = () => halfW, fringeAt = () => fringe0;
   // (the way's half-width and verge at the point of it nearest (x, y))
   const wayAt = WW ? (N) => { const A = WW[N.p][N.i], B = WW[N.p][Math.min(WW[N.p].length - 1, N.i + 1)]; return { h: mix(A.w, B.w, N.t) / 2, f: mix(A.f, B.f, N.t) }; } : null;
@@ -270,7 +279,7 @@ export function outTileSite(st, tile, seed = 1) {
   const inRadius = (x, y) => foci.some((f) => Math.hypot(x - f.x, y - f.y) < f.r);
   // (`boulders`: how many the tile strews along its path, a sketched rocky tile's: level/map-sketch.js; absent, the kit's)
   return { W: T, D: T, halfW, halfWAt, fringeAt, trailX, trailDist, cliffX, ground, valley, apronAt, grid: g, scree: [], foci, inRadius, open: true, ...(tile.boulders !== undefined ? { boulders: tile.boulders } : {}),
-    ...(WT ? { water: WT, wet: WT.bare, clear: WT.clear } : {}), tile: { size: T, open, origin: [ox, oy], paths, seed: L.seed, ...(WW ? { halfAt, fringeAt: fringeAtXY, way: tile.way } : {}) } };
+    ...(WT ? { water: WT, wet: WT.bare, clear: WT.clear } : {}), tile: { size: T, open, origin: [ox, oy], paths, seed: L.seed, ...(WW ? { halfAt, fringeAt: fringeAtXY, way: tile.way } : {}), ...(tipAt ? { tip: tipAt } : {}) } };
 }
 
 /** A point `u` (0…1) of the way along a site's path, and its right hand ({ c: [x, y], n }): a trail's line by depth; a
