@@ -34,7 +34,8 @@
  *                                 from }], open? }: `from` the signals each line is read from ('rail', 'brief',
  *                                 'review:<part>', 'brought:<item>', 'studio', 'extra'), the readout's, never rolled;
  *                                 `open: ['by']` when the creator is not named yet (their lines wait for it)
- *   castOf(world)               → [{ role: 'Starring', names }] the hero, the co-star and the cast the book names, or []
+ *   castOf(world)               → [{ role: 'Starring', names }] the hero (by the name the game calls it, `called`, else its
+ *                                 name), the co-star and the cast the book names, or []
  *   creditedFront(world, front) → the front the game carries with its credits derived: its roll the derived lines, then
  *                                 the cast (the front's own lines where it rolls a cast, a heroes game's; else the
  *                                 book's). Absent `credits`, the front as given (none stays none); with them and no
@@ -138,7 +139,9 @@ export function creditsOf(world) {
 
 export function castOf(world) {
   const Ch = isObj(world?.characters) ? world.characters : {};
-  const names = [Ch.hero?.name, Ch.costar?.name, ...Object.values(isObj(Ch.cast) ? Ch.cast : {}).map((m) => m?.name)].filter((n) => typeof n === 'string' && n.trim()).map((n) => n.trim());
+  // (a hero is credited by the name the game calls it, `called` (characters.js), where it has one: its `name` is the
+  // book's or the character it adopts)
+  const names = [Ch.hero?.called ?? Ch.hero?.name, Ch.costar?.name, ...Object.values(isObj(Ch.cast) ? Ch.cast : {}).map((m) => m?.name)].filter((n) => typeof n === 'string' && n.trim()).map((n) => n.trim());
   return names.length ? [{ role: 'Starring', names: uniq(names) }] : [];
 }
 

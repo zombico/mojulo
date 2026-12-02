@@ -384,3 +384,5 @@
   director's opt-in `faces`, radians a second, boss.js), never while it reels or lies: all three hold him dead ahead.
   The boss bar says its name alone, no "the First Praetor" under it. And the Ebon look's loading screen shows its bar
   without the share done in figures (a theme's `progress: 'bar'`, mana-ui theme.js; unsaid, every look as it was).
+- A hero is credited by the name the game calls it (credits.js `castOf`: its `called`, else its `name`), so the knight's
+  game rolls "Starring: Warrior" under its derived credits.
