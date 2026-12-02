@@ -203,7 +203,7 @@ export function geocityLaws(d) {
   if (towns.length) {
     const over = towns.filter((r) => !r.geotown.fits).map((r) => r.id), off = towns.flatMap((r) => r.geotown.design.laws.filter((l) => !l.ok).map((l) => `${r.id} ${l.law}`));
     // (a town's own laws are its own advice, read beside it: the metro holds it to standing inside its neighbourhood)
-    out.push({ law: 'geotowns', ok: !over.length, value: `${towns.map((r) => `${r.id} ${r.geotown.design.spec.evoke === 'metro' ? r.geotown.design.spec.grid.join('×') : r.geotown.design.spec.evoke === 'segment' ? `a ${r.geotown.spec.segment ?? 'houses'} segment` : 'a neighbourhood'}`).join(', ')}${over.length ? `; ${over.join(', ')} past their place` : ''}${off.length ? `; their own advice: ${off.join(', ')}` : ''}`, want: 'each inside its neighbourhood or its block' });
+    out.push({ law: 'geotowns', ok: !over.length, value: `${towns.map((r) => `${r.id} ${r.geotown.design.spec.plan === 'machi' ? `a machi of ${r.geotown.design.spec.layout.join('/')}` : r.geotown.design.spec.evoke === 'metro' ? r.geotown.design.spec.grid.join('×') : r.geotown.design.spec.evoke === 'segment' ? `a ${r.geotown.spec.segment ?? 'houses'} segment` : 'a neighbourhood'}`).join(', ')}${over.length ? `; ${over.join(', ')} past their place` : ''}${off.length ? `; their own advice: ${off.join(', ')}` : ''}`, want: 'each inside its neighbourhood or its block' });
   }
   return out;
 }

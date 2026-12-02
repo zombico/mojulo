@@ -230,10 +230,11 @@ Pointers only; each target carries its own design notes.
   [gameworld/hijack-city.js](../control/lib/graph/gameworld/hijack-city.js), the `open-city-crime` genre):
   [docs/hijack-city.md](hijack-city.md).
 - Machi, towns from Asian principles (the geotown's `plan: 'machi'`, not its North American plot of yards and lawns):
-  [docs/machi.md](machi.md), [geotown/machi/](../control/lib/graph/geotown/machi/) (blocks, lots, surfaces and regions
-  as rows, `plan.js`; the lane, the lots' own plans and the terraced paddies, `design.js`; its principles as laws,
-  `laws.js`; its buildings in their lots' frames, the townhouse, the storehouse, the free-standing house and the shrine,
-  `build.js`).
+  [docs/machi.md](machi.md), [geotown/machi/](../control/lib/graph/geotown/machi/) (pieces, lots, surfaces and regions
+  as rows, `plan.js`; a layout of pieces whose lanes join their neighbours, rows round the corners, the lots' own plans,
+  the terraced paddies and the ports, `design.js`; its principles as laws, `laws.js`; its buildings in their lots'
+  frames, the townhouse, the storehouse, the free-standing house and the shrine, `build.js`). A geocity lays one in a
+  neighbourhood (`geocity/towns.js`).
 - Quest open worlds: [docs/quest-open-world.md](quest-open-world.md) (the WCD's opposite pole: a geocity's regions
   joined sideways, never gated on the way on; a `design_game` world's `qow`; its principles as laws). The metro it is
   laid on: [geocity/](../control/lib/graph/geocity/) (the geocube's `show: 'geocity'`: major streets first, rings, roads,

@@ -8,9 +8,9 @@
  *            its fascia and its ridge
  *   fronts   lattice (koshi: slats over a dark recess, its rails), inuyarai (the curved bamboo guard at its foot),
  *            mushiko (a plastered window of thick bars), noren (the split curtain over a shop's door), lantern (chōchin)
- *   builders machiyaOf (a townhouse: its main house, corridor, back wing, storehouse and back wall), ieOf (a free-standing
- *            house, its veranda, its block wall and gate), hallOf (a shrine's hall on its platform), toriiAt, toroAt and
- *            poleAt (world-placed)
+ *   builders machiyaOf (a townhouse: its main house, corridor, back wing, storehouse and back wall: dark timber, its
+ *            upper front in plaster on the region's share), ieOf (a free-standing house, its veranda, its block wall and
+ *            gate), hallOf (a shrine's hall on its platform), toriiOf (in its own frame), toroAt and poleAt (world-placed)
  *
  * A face's `out` is the way it faces (a hint for its winding, the scene's `want`); its `role` its group and its finish.
  */
@@ -148,17 +148,19 @@ const built = (faces, boxes, door, top) => ({ faces, boxes, door, top });
 
 /**
  * A TOWNHOUSE (machiya) on its lot's plan (design.js machiyaPlan): its main house built to the lane under its tile, its
- * ground storey a shop (its noren and sign) or a lattice-fronted room, a pent roof over it, a low upper storey of plaster
- * and barred windows (or a lattice), firewall wings (udatsu) on some; its corridor along the court, its back wing, its
- * storehouse, its back wall.
+ * ground storey a shop (its noren and sign) or a lattice-fronted room, a pent roof over it, a low upper storey of dark
+ * timber under a lattice window (on the region's share plaster and barred windows), firewall wings (udatsu) on a few;
+ * its corridor along the court, its back wing, its whitewashed storehouse, its back wall.
  */
 export function machiyaOf(pl, Rg, R) {
   const { w, d, plan: P, shop } = pl, C = Rg.paint, out = [], boxes = [];
   const g = 3.0, uH = roll(R, [2.0, 2.4]), z0 = g + uH, h = P.house[3], timber = pick(R, C.timber), plaster = pick(R, C.plaster), lat = pick(R, C.lattice);
-  const pitch = Rg.pitch.main, roofArgs = { hex: C.tile, ridgeHex: C.ridge, gableHex: plaster, under: timber };
-  // the main house: its party walls and back of plaster, its front composed
-  out.push(...box(0, 0, w, h, 0, z0, 'plaster', plaster, ['-v', 'top']));
-  out.push(panel(0, w, 0, g, 0, 'timber', timber), panel(0, w, g, z0, 0, 'plaster', plaster));
+  // (its upper storey's front in plaster on a share of the street (the region's), else dark timber like the rest of it)
+  const plastered = R() < Rg.plaster;
+  const pitch = Rg.pitch.main, roofArgs = { hex: C.tile, ridgeHex: C.ridge, gableHex: timber, under: timber };
+  // the main house: its party walls and its back of dark timber, its front composed
+  out.push(...box(0, 0, w, h, 0, z0, 'timber', timber, ['-v', 'top']));
+  out.push(panel(0, w, 0, g, 0, 'timber', timber), panel(0, w, g, z0, 0, plastered ? 'plaster' : 'timber', plastered ? plaster : timber));
   const dw = Math.max(1.4, Math.min(2.2, w * 0.32)), du = P.side === 'L' ? 0.35 : w - 0.35 - dw;
   out.push(panel(du, du + dw, 0.02, 2.3, -0.01, 'recess', C.recess));
   // its ground storey's lattice either side of the door (a house's over its door too, a shade lighter)
@@ -173,11 +175,11 @@ export function machiyaOf(pl, Rg, R) {
   }
   if (R() < 0.35) { const lu = P.side === 'L' ? du + dw + 0.35 : du - 0.35; out.push(...lantern(lu, -0.45, 1.75, pick(R, C.lantern), C.black)); }
   out.push(...pentRoof({ u0: 0, u1: w, z: g - 0.12, p: 0.95, pitch: Rg.pitch.pent, hex: C.tile, ridgeHex: C.ridge, under: timber, ends: false }));
-  // its upper storey: barred windows in its plaster, or a lattice across it
-  if (R() < 0.35) out.push(...lattice(0.5, w - 0.5, g + 0.35, z0 - 0.3, 0, lat, C.recess, 0.1));
-  else { const n = w > 5.8 ? 2 : 1, ww = Math.min(1.25, (w - 1.2) / n - 0.3); for (let i = 0; i < n; i++) out.push(...mushiko((w * (i + 0.5)) / n, g + uH * 0.52, ww, uH * 0.36, 0, plaster, C.recess)); }
+  // its upper storey: a plastered front's barred windows (or a lattice across it); a timber front's lattice window
+  if (plastered && R() < 0.65) { const n = w > 5.8 ? 2 : 1, ww = Math.min(1.25, (w - 1.2) / n - 0.3); for (let i = 0; i < n; i++) out.push(...mushiko((w * (i + 0.5)) / n, g + uH * 0.52, ww, uH * 0.36, 0, plaster, C.recess)); }
+  else out.push(...lattice(0.5, w - 0.5, g + 0.35, z0 - 0.3, 0, lat, C.recess, 0.1));
   // its firewall wings (udatsu): a plastered wing each side of its upper storey, under its own little tile cap
-  if (R() < 0.3) for (const [a, b] of [[0, 0.32], [w - 0.32, w]]) {
+  if (R() < 0.18) for (const [a, b] of [[0, 0.32], [w - 0.32, w]]) {
     out.push(...box(a, -0.55, b, 2.4, g, z0 + 0.4, 'plaster', plaster, ['top']));
     out.push(...box(a - 0.06, -0.62, b + 0.06, 2.4, z0 + 0.4, z0 + 0.52, 'ridge', C.ridge));
   }
@@ -189,7 +191,7 @@ export function machiyaOf(pl, Rg, R) {
   out.push(...box(k0, kv0, k1, kv1, 0, 2.5, 'timber', timber, ['-v', '+v']), ...box(k0 - 0.1, kv0, k1 + 0.1, kv1, 2.5, 2.62, 'ridge', C.tile));
   boxes.push([k0, kv0, k1, kv1, 2.62]);
   const [, wv0, , wv1] = P.wing, zw = P.wingStoreys === 2 ? g + uH : g;
-  out.push(...box(0, wv0, w, wv1, 0, zw, 'plaster', plaster, ['top']), panel(0, w, 0, 1.0, wv0 - 0.01, 'timber', timber));
+  out.push(...box(0, wv0, w, wv1, 0, zw, 'timber', timber, ['top']));
   const R2 = gableRoof({ u0: 0, u1: w, v0: wv0, v1: wv1, z0: zw, pitch, of: 0.45, ob: 0.45, ...roofArgs });
   out.push(...R2.faces);
   boxes.push([0, wv0, w, wv1, R2.top]);
@@ -236,7 +238,7 @@ export function ieOf(pl, Rg, R) {
   out.push(...box(Math.min(du, du + ds * 0.9), dvc - 0.8, Math.max(du, du + ds * 0.9), dvc + 0.8, 2.7, 2.8, 'ridge', C.ridge));
   // its roof: a hip-and-gable, its ridge along its longer side
   const along = span >= v1 - v0;
-  const rA = { z0: zt, pitch: Rg.pitch.ie, o: 0.65, fr: 0.5, hex: C.tile, ridgeHex: C.ridge, gableHex: plaster, under: plaster };
+  const rA = { z0: zt, pitch: Rg.pitch.ie, o: 0.65, fr: 0.5, hex: C.tile, ridgeHex: C.ridge, gableHex: siding, under: plaster };
   const RF = along ? irimoyaRoof({ u0, u1, v0, v1, ...rA }) : (() => { const r = irimoyaRoof({ u0: v0, u1: v1, v0: u0, v1: u1, ...rA }); return { faces: swapUV(r.faces), top: r.top }; })();
   out.push(...RF.faces);
   boxes.push([u0, v0, u1, v1, RF.top]);
@@ -261,14 +263,14 @@ export function hallOf(W, D, Rg) {
   return built(out, [[0, 0, W, D, RF.top]], [W / 2, -1.4], RF.top);
 }
 
-/** A torii across a way at (x, y) in the world, its posts `span` apart across `axis` ('y': the way runs along x). */
-export function toriiAt(x, y, z, Rg, span = 4.2) {
+/** A torii in its own frame: its way along v through its middle (u = 0), its posts `span` apart across it at v = 0. */
+export function toriiOf(Rg, span = 4.2) {
   const C = Rg.paint, out = [], hs = span / 2, P = 0.21;
-  for (const s of [-1, 1]) out.push(...box(x - P, y + s * hs - P, x + P, y + s * hs + P, z, z + 4.7, 'torii', C.torii, ['top']));
-  out.push(...box(x - 0.14, y - hs - 0.55, x + 0.14, y + hs + 0.55, z + 3.6, z + 3.88, 'torii', C.torii));
-  out.push(...box(x - 0.24, y - hs - 0.95, x + 0.24, y + hs + 0.95, z + 4.55, z + 4.82, 'torii', C.torii));
-  out.push(...box(x - 0.3, y - hs - 1.15, x + 0.3, y + hs + 1.15, z + 4.82, z + 5.02, 'ridge', C.black));
-  out.push(...box(x - 0.11, y - 0.32, x + 0.11, y + 0.32, z + 3.88, z + 4.55, 'torii', C.black));
+  for (const s of [-1, 1]) out.push(...box(s * hs - P, -P, s * hs + P, P, 0, 4.7, 'torii', C.torii, ['top']));
+  out.push(...box(-hs - 0.55, -0.14, hs + 0.55, 0.14, 3.6, 3.88, 'torii', C.torii));
+  out.push(...box(-hs - 0.95, -0.24, hs + 0.95, 0.24, 4.55, 4.82, 'torii', C.torii));
+  out.push(...box(-hs - 1.15, -0.3, hs + 1.15, 0.3, 4.82, 5.02, 'ridge', C.black));
+  out.push(...box(-0.32, -0.11, 0.32, 0.11, 3.88, 4.55, 'torii', C.black));
   return out;
 }
 

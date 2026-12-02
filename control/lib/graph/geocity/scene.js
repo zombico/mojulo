@@ -1201,7 +1201,7 @@ export function assembleGeocityScene(m, ctx = {}) {
     for (const c of P.colliders ?? []) colliders.push({ ...c, min: P3(mv(c.min)), max: P3(mv(c.max)), of: `${r.id}:${c.of}` });
     for (const rp of P.repeats ?? []) townRepeats.push({ ...rp, group: `geocity:town-${rp.group ?? 'repeat'}`, transforms: rp.transforms.map((t) => ({ ...t, pos: mv(t.pos) })), near: storeRing(rp) });
     if (P.textures) textures = { ...(textures || {}), ...P.textures };
-    towns[r.id] = { grid: T.design.spec.grid ?? null, streetscape: T.design.pattern.streetscape, frame: T.frame, origin: T.origin, counts: P.geotown.counts, laws: P.geotown.laws.filter((l) => !l.ok).map((l) => `${l.law}: ${l.value}`) };
+    towns[r.id] = { grid: T.design.spec.grid ?? null, streetscape: T.design.pattern?.streetscape, ...(T.design.spec.plan ? { plan: T.design.spec.plan, layout: T.design.spec.layout, ports: T.design.ports.length } : {}), frame: T.frame, origin: T.origin, counts: P.geotown.counts, laws: P.geotown.laws.filter((l) => !l.ok).map((l) => `${l.law}: ${l.value}`) };
   }
 
   /** A block given to the geotown (towns.js blockTownsOf): its segment built by the geotown (on the metro's land, at its

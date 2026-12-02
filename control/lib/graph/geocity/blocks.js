@@ -78,7 +78,8 @@ export function blocksOf(d) {
     // a geotown's neighbourhood (towns.js): no blocks of the metro's; its ground the town's ledger (its streets, the rest
     // its plots' and sites'), and the green round its frame
     if (r.geotown) {
-      const town = r.geotown.design.ledger.town, STREETS = ['road', 'verge', 'walk', 'furnish', 'parking'], surfaces = {};
+      // (a machi's lanes, their gutters and its roji its streets too)
+      const town = r.geotown.design.ledger.town, STREETS = ['road', 'verge', 'walk', 'furnish', 'parking', ...(r.geotown.design.spec.plan === 'machi' ? ['lane', 'gutter', 'roji'] : [])], surfaces = {};
       let streets = 0;
       for (const [k, v] of Object.entries(town)) { if (!(v > 0)) continue; if (STREETS.includes(k)) streets += v; else surfaces[k] = r3(v); }
       if (r.geotown.rest > 0) surfaces.margin = r.geotown.rest;

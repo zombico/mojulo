@@ -10,6 +10,10 @@
  *   { … }           the town its recipe asks (an evocation, a neighbourhood's layout, a pattern, a streetscape), no margin
  *                   unless it says
  *
+ *   { plan: 'machi', … } a town laid from its own principles (geotown/machi/): its pieces' layout as its recipe says,
+ *                   or fitted to its neighbourhood (a row of townhouse pieces across its middle, a shrine closing it,
+ *                   paddies round it), its lanes on the metro's streets' ground, its ports at its frame's edge
+ *
  *   a BLOCK of the metro may be given to the geotown too ('D3.2.1'): one of its block segments, cropped to its block
  *
  *   townsOf(d, T, N, S?)  → { <region id>: { spec, seed, design, origin: [x, y], frame: { W, D }, field, streets?, fits, rest } }
@@ -25,6 +29,8 @@ import { GRID_MOST } from '../geotown/read.js';
 import { PATTERNS, SEGMENTS } from '../geotown/pattern.js';
 import { PLAY } from './metro.js';
 import { strHash } from '../city/plan/dice.js';
+import { designMachi } from '../geotown/machi/design.js';
+import { REGIONS as MACHI_REGIONS } from '../geotown/machi/plan.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 export const RING_STREETSCAPES = Object.freeze({ outskirts: 'leafy', frame: 'snug', core: 'urban' });
@@ -63,6 +69,17 @@ function townPattern(T, counts = null, depth = null) {
 /** A composed recipe's evocation, said or implied: a neighbourhood named is evoked as one, a segment named as one. */
 const evokeOf = (own) => (own.evoke !== undefined ? own : own.neighbourhood !== undefined ? { ...own, evoke: 'neighbourhood' } : own.segment !== undefined ? { ...own, evoke: 'segment' } : own);
 
+/** A machi composed into a neighbourhood w × h: its recipe's layout, or one fitted (as many pieces across and along as
+ *  stand inside, a row of townhouse pieces across its middle closed by a shrine where three or more fit, paddies round
+ *  it), no margin unless it says. */
+function machiSpec(own, w, h) {
+  const Rg = MACHI_REGIONS[own.region ?? 'japan'], cell = own.cell ?? Rg?.cell.default ?? 80, B = Rg?.paddy.fields ?? 0;
+  if (own.layout !== undefined || !Rg) return { margin: 0, ...own };
+  const fit = (v) => Math.max(1, Math.min(6, Math.floor((v - 2 * B) / cell))), c = fit(w), n = fit(h), mid = Math.floor(n / 2);
+  const street = c >= 3 ? `${'T'.repeat(c - 1)}S` : 'T'.repeat(c);
+  return { margin: 0, ...own, layout: Array.from({ length: n }, (_, k) => (k === mid ? street : 'F'.repeat(c))) };
+}
+
 export function townsOf(d, T, N, S = null) {
   const out = {};
   for (const [id, ask] of Object.entries(T.geotowns ?? {})) {
@@ -71,6 +88,17 @@ export function townsOf(d, T, N, S = null) {
     if (!r) throw new Error(`geocity: geotowns.${id} is not a neighbourhood (${d.regions.map((x) => x.id).join(', ')})`);
     if (r.park) throw new Error(`geocity: geotowns.${id} is the city's park; a geotown is laid in a built neighbourhood`);
     const seed = strHash(`${d.seed}|geotown|${id}`) % 100000, w = r.rect[2] - r.rect[0], h = r.rect[3] - r.rect[1];
+    // (a machi: its own design, its frame centred in its neighbourhood, its lanes on the metro's streets' ground)
+    if (ask !== true && ask?.plan !== undefined) {
+      const spec = machiSpec(ask, w, h), F = designMachi(spec, { seed, field: () => 0 }).frame;
+      const origin = [r3(r.rect[0] + (w - F.W) / 2), r3(r.rect[1] + (h - F.D) / 2)];
+      const field = (x, y) => N(x + origin[0], y + origin[1]), streets = S ? (x, y) => S(x + origin[0], y + origin[1]) : null;
+      const M = designMachi(spec, { seed, field, ...(streets ? { streets } : {}) });
+      // (its ledger read as a town's: geocity/blocks.js)
+      const design = { ...M, ledger: { ...M.ledger, town: M.ledger } };
+      out[id] = { spec, seed, design, origin, frame: { W: M.frame.W, D: M.frame.D }, field, ...(streets ? { streets } : {}), fits: M.frame.W <= w + 0.01 && M.frame.D <= h + 0.01, rest: r3(Math.max(0, w * h - M.frame.W * M.frame.D)) };
+      continue;
+    }
     const own = evokeOf(ask === true ? {} : ask), told = own.evoke !== undefined;
     // (a profiled metro's towns profiled too, their perimeter on its ground, unless its recipe says)
     let spec = { margin: 0, ...(own.pattern === undefined ? { pattern: townPattern(T) } : {}), ...(own.streetscape === undefined ? { streetscape: RING_STREETSCAPES[r.builds] } : {}), ...(T.profile && own.profile === undefined ? { profile: T.profile } : {}), ...own };
@@ -102,6 +130,7 @@ export function blockTownsOf(d, T, N, S = null) {
     const r = d.regions.find((x) => x.blocks.some((b) => b.id === id)), b = r?.blocks.find((x) => x.id === id);
     if (!b) throw new Error(`geocity: geotowns.${id} is not a block (a neighbourhood's id, its column and row: 'D3.2.1')`);
     if (r.geotown) throw new Error(`geocity: geotowns.${id} is in '${r.id}', a geotown already`);
+    if (ask !== true && ask?.plan !== undefined) throw new Error(`geocity: geotowns.${id} is a block; a machi (plan) is laid in a neighbourhood ('${r.id}')`);
     const seed = strHash(`${d.seed}|geotown|${id}`) % 100000, own = evokeOf(ask === true ? {} : ask), told = own.evoke !== undefined;
     const seg = TOWN_SEGMENTS.includes(b.kind) ? b.kind : RING_SEGMENTS[r.builds];
     let spec = { margin: 0, ...(own.pattern === undefined ? { pattern: townPattern(T) } : {}), ...(own.streetscape === undefined ? { streetscape: RING_STREETSCAPES[r.builds] } : {}), ...(told ? {} : { evoke: 'segment', segment: seg }), ...(T.profile && own.profile === undefined ? { profile: T.profile } : {}), ...own };

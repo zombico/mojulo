@@ -250,14 +250,19 @@ A cube that names no domains offers one per terrain and one per interior.
   out at its neighbours, its cross streets said where too steep to walk); its `grade` law reads every street by its rank
   (a local street the pattern's `grade`, a main or a major street its gentler `grades`); `style` over the pattern's
   houses'. `plan: 'machi'` lays the town from its own principles in place of the block patterns' (geotown/machi/: no
-  front yard, no back yard, no lawn): `geotown: { plan: 'machi', block?: 'shukuba', region?: 'japan', length? (60 to 480
-  m, 160), hills?, roji?, shrine?, wires?, margin? }`, a post town strung along one shared lane (no kerb, no walk, a stone
-  gutter each edge): townhouses (machiya) built to it both sides on deep narrow lots, each its pocket court, back wing,
-  garden and storehouse behind it under a pent roof and grey tile, lattice fronts, a shop's noren; a free-standing house
-  at each end, its garden to its south, its kei car inside its block wall's gate; narrow lanes (`roji`) back to the
-  terraced paddies; a shrine (`shrine`) closing the street, its torii, approach, lanterns, hall and grove; concrete
-  poles and their wires (`wires: false` hides them); its laws its principles' (`open-within`, `sun-side`,
-  `lane-shared`, `no-lawn`, `built-up`, `field-edge`, `sacred-in-reach`). The answer's `geotown` carries the ledger (every surface's square metres, the buildings' by use), the
+  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan', layout?, cell? (64 to 160 m, 80),
+  hills?, roji?, wires?, margin? }`, composed of PIECES as a neighbourhood of its segments, `layout` rows of letters
+  (the first the north row, default `['TTS']`): `T` townhouses (machiya) built to a shared lane both sides (no kerb, no
+  walk, a stone gutter each edge), each deep narrow lot its pocket court, back wing, garden and storehouse behind it,
+  dark timber under grey tile, lattice fronts, a shop's noren, a free-standing house where the street ends; `H` a lane of
+  free-standing houses, each garden to its south and its kei car inside its block wall's gate; `S` a shrine (its torii
+  where its lane meets it, its approach, lanterns, hall and grove); `R` a road through the paddies; `F` paddies. Every
+  two neighbouring lane pieces JOIN, a piece's lane its joins' shape (a straight, a bend, a tee, a crossing; a shrine
+  joins one neighbour), its rows of lots turning its corners, narrow roji between them back to the terraced paddies;
+  a lane leaving the layout runs on to the frame's edge, a PORT (`geotown.ports`, as a geotown's perimeter streets);
+  concrete poles and their wires (`wires: false` hides them); its laws its principles' (`open-within`, `sun-side`,
+  `lane-shared`, `no-lawn`, `built-up`, `clear`, `field-edge`, `joined`, `sacred-in-reach`). A geocity lays one in a
+  neighbourhood (`geotowns: { D3: { plan: 'machi', layout? } }`, fitted when no layout is given). The answer's `geotown` carries the ledger (every surface's square metres, the buildings' by use), the
   segments, the ports and the laws;
   `show: 'geocity'` a METRO on the cube's own land, its major streets first (geocity/): a spine through its core's
   seat and arterials stepped out from it, tight at the core and looser outward, carving its neighbourhoods; each in a
@@ -311,6 +316,7 @@ A cube that names no domains offers one per terrain and one per interior.
   (scaffolding, a crane, hoarding, barriers), parked or vacant; `civic` the places it keeps (`{ worship, cemetery: { <ring>: share }, faiths: { church, mosque, temple }, block }`, or `false`: a church, mosque or temple from the city library on a railed forecourt, a cemetery in its rows); its highways laid in corridors clear of every block; `shops` (as a geotown's) its rows of shops along its main streets and its neighbourhoods' edges walked into, each bay a store behind its own door and a stoop up from its walk (a `shop` anchor each; shops of one size share one inside; a shop on a pad high over its walk has its floor sunk under the pad, `store.sink`), a geotown composed in taking it too; `geotowns` the geotown composed in at any grain, anywhere:
   `{ 'D3': true | { neighbourhood: 'annex' } }` a neighbourhood laid by it (fitted by its ring), `{ 'D3.2.1': true |
   { segment: 'main-street' } }` one block laid by its segment, filled and cropped to the block, all on the metro's land;
+  `{ 'D3': { plan: 'machi', layout? } }` a machi in a neighbourhood (the geotown's `plan`), its ports meeting the metro;
   `metro` a card (`lakeshore`, a Toronto by
   its lake; `harbour-island`; `{ from, …changes }`), the rest its settings over it. `evoke` how it is told: `metro`
   (the default, every block to scale), `skyline` (its tall buildings and its water), `neighbourhood` (`at` one, by

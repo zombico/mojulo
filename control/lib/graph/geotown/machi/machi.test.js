@@ -1,21 +1,29 @@
 import { describe, it, expect } from 'vitest';
-import { readMachi, designMachi, LENGTH } from './design.js';
+import { readMachi, designMachi, LAYOUT } from './design.js';
 import { MACHI_LAWS, openShare } from './laws.js';
-import { LOTS, SURFACES, REGIONS } from './plan.js';
+import { LOTS, SURFACES, REGIONS, PIECE_LETTERS } from './plan.js';
 import { assembleGeotownScene } from '../scene.js';
 import { readGeotown } from '../read.js';
+import { designGeocity } from '../../geocity/design.js';
+import { METROS, METRO_IDS } from '../../geocity/metro.js';
 
-// the smallest post town that still holds its concepts: a short street on a little hill, both ends' houses, a roji, its shrine
-const G = { plan: 'machi', length: LENGTH.least + 20, hills: { height: 5 } };
+// the smallest town that holds the pieces' concepts: a crossing (a bend, a tee, a straight among its neighbours), a lane of
+// houses, a shrine closing a lane, paddies, on a little hill
+const G = { plan: 'machi', layout: ['HTF', 'TTT', 'FTS'], cell: 64, hills: { height: 5 } };
 const D = designMachi(G, { seed: 2 });
 const law = (d, id) => d.laws.find((l) => l.law === id);
+const cell = (d, id) => d.cells.find((c) => c.id === id);
 
 describe('the machi read: a geotown that names its plan', () => {
-  it('refuses what is not a setting, a plan it does not know, a street out of its rail', () => {
+  it('refuses what is not a setting, a plan it does not know, a layout it cannot lay', () => {
     expect(() => readMachi({ plan: 'machi', pattern: 'old-town' })).toThrow(/'pattern' is not a setting of a machi/);
     expect(() => readMachi({ plan: 'grid' })).toThrow(/plan is 'machi'/);
-    expect(() => readMachi({ plan: 'machi', length: LENGTH.most + 1 })).toThrow(/length is the street's metres/);
-    expect(() => readMachi({ plan: 'machi', block: 'suburb' })).toThrow(/block is 'shukuba'/);
+    expect(() => readMachi({ plan: 'machi', layout: ['TQ'] })).toThrow(/layout is rows of letters/);
+    expect(() => readMachi({ plan: 'machi', layout: ['TT', 'T'] })).toThrow(/all as long/);
+    expect(() => readMachi({ plan: 'machi', layout: ['T'.repeat(LAYOUT.most + 1)] })).toThrow(/layout is rows/);
+    expect(() => readMachi({ plan: 'machi', layout: ['FSR'] })).toThrow(/a piece with lots/);
+    expect(() => readMachi({ plan: 'machi', cell: 10 })).toThrow(/cell is a piece's metres/);
+    expect(Object.keys(PIECE_LETTERS).sort()).toEqual(['F', 'H', 'R', 'S', 'T']);
   });
 
   it('leaves the geotown as it was: its own reader still refuses a plan', () => {
@@ -23,33 +31,79 @@ describe('the machi read: a geotown that names its plan', () => {
   });
 });
 
-describe('the machi designed: lots on a lane, not plots round a back yard', () => {
-  it('holds every law of its principles, on level land and on a long hilly street', () => {
-    for (const d of [D, designMachi({ plan: 'machi', length: 240, hills: { height: 12 } }, { seed: 9 })]) {
+describe('the machi composed: pieces whose lanes join their neighbours', () => {
+  it('shapes each piece\'s lane by its joins: a crossing, bends, a straight run through, a shrine joined once', () => {
+    expect(cell(D, 'B2').arms.sort()).toEqual(['e', 'n', 's', 'w']);
+    expect(cell(D, 'B3').arms.sort()).toEqual(['s', 'w']);
+    // (one join runs straight through: the east piece's lane runs on out of the layout)
+    expect(cell(D, 'C2').arms.sort()).toEqual(['e', 'w']);
+    expect(cell(D, 'C1').arms).toEqual(['w']);
+    expect(cell(D, 'C1').joins).toEqual(['w']);
+    expect(cell(D, 'A1').arms).toEqual([]);
+  });
+
+  it('meets every neighbour\'s lane at their shared edge, one width, one line', () => {
+    const lanes = D.lanes.filter((l) => !l.out);
+    for (const c of D.cells) for (const s of c.joins ?? []) {
+      const q = D.cells.find((x) => x.i === c.i + { w: -1, e: 1, s: 0, n: 0 }[s] && x.j === c.j + { w: 0, e: 0, s: -1, n: 1 }[s]);
+      if (q.piece === 'shrine' || c.piece === 'shrine') continue;
+      const edge = { w: c.rect[0], e: c.rect[2], s: c.rect[1], n: c.rect[3] }[s], ax = s === 'w' || s === 'e';
+      const ends = (id) => lanes.filter((l) => l.cell === id && (ax ? l.rect[0] === edge || l.rect[2] === edge : l.rect[1] === edge || l.rect[3] === edge)).map((l) => (ax ? [l.rect[1], l.rect[3]] : [l.rect[0], l.rect[2]]));
+      expect(ends(c.id)).toEqual(ends(q.id));
+      expect(ends(c.id)).toHaveLength(1);
+    }
+  });
+
+  it('opens a PORT where a lane leaves the layout, on the frame\'s edge, its ground read', () => {
+    expect(D.ports.map((p) => p.id)).toEqual(['e-C2']);
+    const p = D.ports[0];
+    expect(p.from[0]).toBe(D.frame.W);
+    expect(p.to[1] - p.from[1]).toBeCloseTo(D.lane.width, 3);
+    expect(p.z).toHaveLength(2);
+    // (a lone townhouse piece runs west to east: two ports)
+    expect(designMachi({ plan: 'machi', layout: ['T'] }, { seed: 1 }).ports.map((q) => q.side).sort()).toEqual(['e', 'w']);
+  });
+
+  it('holds every law of its principles, on its pieces and on a long hilly street', () => {
+    for (const d of [D, designMachi({ plan: 'machi', layout: ['TTTS'], hills: { height: 12 } }, { seed: 9 })]) {
       for (const k of Object.keys(MACHI_LAWS)) expect(law(d, k), k).toBeDefined();
       for (const l of d.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
     }
   });
 
-  it('builds a townhouse to the lane and keeps its open ground behind its house, no yard between', () => {
+  it('advises when a piece is apart, a shrine no lane reaches, a town with no shrine', () => {
+    const apart = designMachi({ plan: 'machi', layout: ['TFS'] }, { seed: 1 });
+    expect(law(apart, 'joined').ok).toBe(false);
+    expect(law(apart, 'closes').ok).toBe(true);
+    expect(law(designMachi({ plan: 'machi', layout: ['TT'] }, { seed: 1 }), 'sacred-in-reach').ok).toBe(false);
+  });
+
+  it('keeps a piece\'s lots its own: a piece added far away moves none of them', () => {
+    const a = designMachi({ plan: 'machi', layout: ['TTS', 'FFF'] }, { seed: 4 }), b = designMachi({ plan: 'machi', layout: ['TTS', 'FFT'] }, { seed: 4 });
+    const of = (d) => d.lots.filter((pl) => pl.cell === 'A2' || pl.cell === 'B2').map((pl) => [pl.id, pl.rect, pl.plan]);
+    expect(of(b)).toEqual(of(a));
+    expect(JSON.stringify(designMachi(G, { seed: 2 }).lots)).toBe(JSON.stringify(D.lots));
+  });
+});
+
+describe('the machi\'s lots: rows along every lane, not plots round a back yard', () => {
+  it('builds a townhouse to its lane and keeps its open ground behind its house, no yard between', () => {
     const M = D.lots.filter((pl) => pl.type === 'machiya');
-    expect(M.length).toBeGreaterThan(8);
+    expect(M.length).toBeGreaterThan(20);
+    expect(new Set(M.map((pl) => pl.ey.join())).size).toBe(4);
     for (const pl of M) {
       expect(pl.plan.house[1]).toBe(0);
       expect(pl.plan.court[1]).toBeGreaterThanOrEqual(pl.plan.house[3] - 1e-9);
       expect(pl.plan.garden[1]).toBeGreaterThan(pl.plan.court[1]);
       expect(openShare(pl)).toBeGreaterThanOrEqual(LOTS.machiya.open - 1e-9);
-      expect(pl.w).toBeGreaterThanOrEqual(LOTS.machiya.frontage[0] - 1e-9);
-      expect(pl.w).toBeLessThanOrEqual(LOTS.machiya.frontage[1] + 1e-9);
     }
+    expect(law(D, 'clear').ok).toBe(true);
   });
 
-  it('turns a free-standing house\'s garden to the south on either side of the lane', () => {
+  it('turns a free-standing house\'s garden to the south, whichever way its lane runs', () => {
     const I = D.lots.filter((pl) => pl.type === 'ie');
-    expect(new Set(I.map((pl) => pl.side))).toEqual(new Set(['n', 's']));
+    expect(new Set(I.map((pl) => pl.ey.join())).size).toBeGreaterThan(2);
     expect(law(D, 'sun-side').ok).toBe(true);
-    // (the north row's house stands at its back, the south row's at its front: its stall before it either way)
-    for (const pl of I) expect(pl.side === 'n' ? pl.plan.body[3] > pl.d / 2 : pl.plan.body[1] < pl.d / 2).toBe(true);
   });
 
   it('lays no lawn, no verge, no kerb: every surface of its ledger is its own, and the ledger closes', () => {
@@ -57,19 +111,18 @@ describe('the machi designed: lots on a lane, not plots round a back yard', () =
     expect(Object.keys(D.ledger).some((k) => /lawn|verge|yard|walk|kerb/.test(k))).toBe(false);
     expect(Object.values(D.ledger).reduce((a, b) => a + b, 0)).toBeCloseTo(D.frame.W * D.frame.D, 0);
   });
+});
 
-  it('is the same town for the same recipe, and a lot\'s plan rolls only its own dice', () => {
-    expect(JSON.stringify(designMachi(G, { seed: 2 }).lots)).toBe(JSON.stringify(D.lots));
-    const other = designMachi({ ...G, shrine: false }, { seed: 2 });
-    expect(other.lots.map((pl) => pl.plan)).toEqual(D.lots.map((pl) => pl.plan));
-  });
-
-  it('closes its street at a shrine when it has one, and advises when it has none', () => {
-    expect(D.shrine.torii[0]).toBeGreaterThanOrEqual(D.frame.X1);
-    const none = designMachi({ ...G, shrine: false }, { seed: 2 });
-    expect(none.shrine).toBe(null);
-    expect(law(none, 'sacred-in-reach').ok).toBe(false);
-    expect(law(none, 'closes').ok).toBe(true);
+describe('the machi composed into a geocity\'s neighbourhood', () => {
+  const SHORE = METRO_IDS.find((id) => METROS[id].water.sides.length === 1);
+  const base = designGeocity({ metro: SHORE }, { seed: 3 }), out = base.regions.find((r) => r.builds === 'outskirts' && !r.park && !r.beyond.length);
+  it('fits its pieces inside the neighbourhood, its lanes on the metro\'s streets\' ground, its ports at its edge', () => {
+    const d = designGeocity({ metro: SHORE, geotowns: { [out.id]: { plan: 'machi' } } }, { seed: 3 }), T = d.regions.find((r) => r.id === out.id).geotown;
+    expect(T.fits).toBe(true);
+    expect(T.spec.layout.some((row) => row.includes('T'))).toBe(true);
+    expect(T.design.ports.length).toBeGreaterThan(0);
+    expect(d.laws.find((l) => l.law === 'geotowns').value).toMatch(/a machi of/);
+    expect(() => designGeocity({ metro: SHORE, geotowns: { [out.blocks[0].id]: { plan: 'machi' } } }, { seed: 3 })).toThrow(/a machi \(plan\) is laid in a neighbourhood/);
   });
 });
 
@@ -82,18 +135,24 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     const houses = P.anchors.filter((a) => a.kind === 'house');
     expect(houses.length).toBe(D.lots.length);
     for (const h of houses) expect(h.floor).toBeCloseTo(D.lots.find((pl) => `house-${pl.id}` === h.id).pad, 4);
-    expect(P.anchors.some((a) => a.kind === 'shrine')).toBe(true);
+    expect(P.anchors.filter((a) => a.kind === 'shrine')).toHaveLength(1);
     const groups = new Set(P.faces.map((f) => f.group));
-    for (const g of ['geotown:lane', 'geotown:gutter', 'geotown:roof', 'geotown:lattice', 'geotown:torii', 'geotown:paddy', 'geotown:wire']) expect(groups.has(g), g).toBe(true);
+    for (const g of ['geotown:lane', 'geotown:gutter', 'geotown:road', 'geotown:roof', 'geotown:lattice', 'geotown:torii', 'geotown:paddy', 'geotown:wire']) expect(groups.has(g), g).toBe(true);
     expect([...groups].some((g) => /lawn|verge|kerb|front|back$/.test(g))).toBe(false);
   });
 
-  it('parks its region\'s fleet in its houses\' stalls, and walks up its lane to its shrine', () => {
+  it('keeps its plaster to a share: dark timber the rest', () => {
+    const n = (g) => P.faces.filter((f) => f.group === g).length;
+    expect(n('geotown:timber')).toBeGreaterThan(2 * n('geotown:plaster'));
+    expect(REGIONS.japan.plaster).toBeLessThan(0.5);
+  });
+
+  it('parks its region\'s fleet in its houses\' stalls, and walks every lane piece into its shrine', () => {
     expect(P.geotown.counts.cars).toBe(D.lots.filter((pl) => pl.type === 'ie').length);
     expect(Object.keys(REGIONS.japan.cars)).toContain('kei-car');
-    const xs = P.route.map((p) => p[0]);
-    expect(Math.min(...xs)).toBeCloseTo(D.frame.X0, 3);
-    expect(Math.max(...xs)).toBeGreaterThan(D.frame.X1);
+    const hall = P.anchors.find((a) => a.kind === 'shrine').at, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 3;
+    expect(P.route.some((p) => near(p, hall))).toBe(true);
+    for (const c of D.cells.filter((x) => x.lane === 'lane')) expect(P.route.some((p) => near(p, c.centre)), c.id).toBe(true);
   });
 
   it('is the same scene for the same recipe, and draws no wire where it is asked for none', () => {

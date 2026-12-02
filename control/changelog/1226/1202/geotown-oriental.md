@@ -1,21 +1,41 @@
-### Machi: a geotown laid from Asian principles, starting with a post town
+### Machi: a geotown laid from Asian principles, composed of connectable pieces
 
 - A geotown that names `plan: 'machi'` is laid from Asian principles in place of the block patterns' North American plot
   (front yard, house, side yards, back yard; kerbs, verges and lawns). Without the key a geotown is as it was.
-- Its first block is `shukuba`, a post town strung along one shared lane:
-  - The lane has no kerb and no walk, only a stone gutter at each edge.
-  - Townhouses (machiya) are built to the lane on deep, narrow lots. Each has a lattice front, a pent roof between its
-    storeys, a low upper storey with barred windows, and grey tile. Some are shops, under a noren and a sign; some carry
-    lanterns, firewall wings and a curved bamboo guard at the foot of their lattice. Behind the house come a pocket
-    court and corridor, the back wing, a garden, sometimes a whitewashed storehouse, and an earthen wall or a bamboo
-    fence onto the paddies.
-  - A free-standing house stands at each end under a hip-and-gable roof. Its garden lies to its south on either side of
-    the lane, with a veranda onto it and a kei car inside its block wall's gate.
-  - Narrow lanes (roji) run between the lots back to the fields. A shrine closes the street: its torii, flagged
-    approach, stone lanterns, copper-roofed hall and conifer grove.
-  - Paddies are terraced on the land, with a bamboo grove at the fields' far corners. Concrete poles carry their wires
-    along the lane.
-- Its laws are its principles: `open-within`, `sun-side`, `lane-shared`, `no-lawn`, `built-up`, `field-edge` and
-  `sacred-in-reach`, with `closes`, `frontage`, `grade` and `faces`. Blocks, lots, surfaces and regions are rows, so the
-  next block and the next region are rows. See `docs/machi.md`.
-- The geocube vocabulary drawer's geotown passage names the plan and its settings.
+- **Composed of pieces.** A machi is built from a `layout` of pieces, a letter a cell, the way a geotown neighbourhood
+  is built from its segments:
+  - `T`: a post town's townhouses
+  - `H`: free-standing houses
+  - `S`: a shrine
+  - `R`: a road through the paddies
+  - `F`: paddies
+
+  The other settings are `cell` (64 to 160 m) and `region` (today `japan`).
+- **Joins.** Every two neighbouring lane pieces join, and a piece's lane takes its joins' shape: a straight, a bend, a
+  tee or a crossing. A shrine joins one neighbour.
+  - Lanes are one width and centred in their cells, so they always meet at a shared edge.
+  - Rows of lots line every lane side and turn corners cleanly. What they leave is terraced paddy.
+- **Ports.** A lane that leaves the layout runs to the frame's edge as a port (`geotown.ports`), as a geotown's
+  perimeter streets do.
+- **Geocity.** A geocity lays a machi in a neighbourhood: `geotowns: { D3: { plan: 'machi', layout? } }`.
+  - With no layout given, one is fitted to the neighbourhood.
+  - Its lanes lie on the metro's streets' ground.
+  - The metro's `geotowns` law reads it. A machi on a single block is refused.
+- **Townhouses (machiya):**
+  - built to a shared lane with no kerb or walk, only a stone gutter at each edge;
+  - dark timber under grey tile, with lattice fronts and a pent roof between the storeys;
+  - plaster only on a share of the upper fronts (the region's `plaster`), on the firewall wings and on the
+    whitewashed storehouses;
+  - some are shops with a noren and sign, and some hang lanterns;
+  - behind each house: a pocket court, a back wing, a garden, sometimes a storehouse, then a back wall onto the paddies.
+- **Free-standing houses (ie):** a hip-and-gable roof, the garden to the south whichever way the lane runs, and a kei car
+  inside the block wall's gate.
+- **Around them:**
+  - narrow roji back to the fields;
+  - shrines with a torii, approach, lanterns, a copper-roofed hall and a grove;
+  - bamboo groves;
+  - concrete poles whose wires run on across the pieces.
+- **Laws.** Its laws are its principles: `open-within`, `sun-side`, `lane-shared`, `no-lawn`, `built-up`, `clear`,
+  `field-edge`, `joined` and `sacred-in-reach`, with `closes`, `frontage`, `grade` and `faces`. See `docs/machi.md`.
+- **Geocity readout.** For a machi neighbourhood, the readout adds its plan, layout and port count, and the
+  `geotowns` law names it. A neighbourhood laid by the geotown reads as before.

@@ -2,25 +2,30 @@
  * THE MACHI, BUILT — a geotown that names `plan: 'machi'` (geotown/scene.js hands it here): its map (design.js) stood on
  * the cube's land at its hour. Only what the map needs is drawn, each surface once:
  *
- *   lane      the shared lane in cells along it on the streets' ground, a stone gutter sunk at each edge; the road on
- *             through the fields, the roji back between the lots
+ *   lanes     each piece's lane in cells along it on the streets' ground, a stone gutter sunk along each side; the road
+ *             on through the fields (a road piece's, a lane's beyond the layout to its port), the roji between the lots
  *   lots      each lot a level pad at its front: its open ground (a townhouse's court and garden, a house's garden, its
  *             gravel strip and its car's stall) laid on it, a stone face down from its edges to the land round it
  *   buildings each lot's building (build.js) in its lot's frame on its pad: a townhouse to the lane, a free-standing house
  *             in its walls
- *   shrine    its precinct's gravel and its approach, its torii at the lane's end, its stone lanterns, its hall, its grove
+ *   shrines   each its precinct's gravel and its approach, its torii where its lane meets it, its stone lanterns, its hall
+ *             facing its torii, its grove
  *   fields    each paddy level within its bunds, terraced on the land; a bamboo grove at the fields' far corners
- *   wires     concrete poles along the lane, their wires sagging on from pole to pole (none where `wires: false`)
+ *   wires     concrete poles along every lane, their wires sagging on from pole to pole across the pieces (none where
+ *             `wires: false`)
  *   green     the gardens' trees, the shrine's grove and its approach's cherries, the bamboo: grown variants stamped as
  *             repeats, each held to its room among the buildings
  *
  *   assembleMachiScene(m, ctx) → the payload: faces, repeats, colliders, anchors, cameras, sky, the walk and its route
- *     (up the lane to the shrine), and `geotown`: the plan, the ledger, the laws, the counts
+ *     (through every lane piece and into each shrine), and `geotown`: the plan, its pieces and their joins, its ports,
+ *     the ledger, the laws, the counts (ctx.field: the natural ground in the town's frame; ctx.streets: the streets'
+ *     ground, a geocity's, so its lanes meet the metro's at its ports)
  *
  * Metres, the design's frame (x east, y north, z up). Pure; seeded dice only.
  */
 import { designMachi } from './design.js';
-import { machiyaOf, ieOf, hallOf, toriiAt, toroAt, poleAt } from './build.js';
+import { machiyaOf, ieOf, hallOf, toriiOf, toroAt, poleAt } from './build.js';
+import { area, less, lessAll } from './rects.js';
 import { readGeocube, geocubeReadout } from '../../era/geocube.js';
 import { readPaint, cubeLookSpec, lookLight, hourSky } from '../../city/plan/look.js';
 import { shadeHex, hexToRgb, rgbToHex } from '../../polygonizer/vexar.js';
@@ -35,14 +40,6 @@ const P3 = (p) => p.map(r5);
 const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const newell = (c) => { const n = [0, 0, 0]; for (let i = 0; i < c.length; i++) { const a = c[i], b = c[(i + 1) % c.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); } return unit(n); };
 const mix = (a, b, t) => rgbToHex(hexToRgb(a).map((v, i) => v + (hexToRgb(b)[i] - v) * t));
-const area = (r) => Math.max(0, r[2] - r[0]) * Math.max(0, r[3] - r[1]);
-/** A rect less a rect: what is left of it, as up to four rects. */
-const less = (r, c) => {
-  const [x0, y0, x1, y1] = r, [a0, b0, a1, b1] = [Math.max(c[0], x0), Math.max(c[1], y0), Math.min(c[2], x1), Math.min(c[3], y1)];
-  if (a0 >= a1 || b0 >= b1) return [r];
-  return [[x0, y0, x1, b0], [x0, b1, x1, y1], [x0, b0, a0, b1], [a1, b0, x1, b1]].filter((q) => area(q) > 1e-6);
-};
-
 // a machi's faces at most: a law, advice (a building's own budget times its buildings, and its ground's)
 export const MACHI_BUILDING_FACES = 700, MACHI_GROUND_FACES = 9000;
 const TREE_FACES = 300000, TREE_EYE = 0.05, TREE_RAISE = 0.35, TREE_LEAST = 3.5, TREE_GAP = 0.5;
@@ -69,7 +66,7 @@ function finishesOf(Rg) {
 
 export function assembleMachiScene(m, ctx = {}) {
   if (m.cube === undefined || m.cube === null) no('cube is a preset id or a document');
-  const cube = readGeocube(m.cube), seed = m.seed ?? 1, d = designMachi(m.geotown ?? {}, { seed, ...(ctx.field ? { field: ctx.field } : {}) });
+  const cube = readGeocube(m.cube), seed = m.seed ?? 1, d = designMachi(m.geotown ?? {}, { seed, ...(ctx.field ? { field: ctx.field } : {}), ...(ctx.streets ? { streets: ctx.streets } : {}) });
   const Rg = d.region, C = Rg.paint, { S, N } = d.land, ln = d.lane, gut = Math.min(ln.gutter, ln.width / 4);
   // ── the light: the cube's at its hour, under its clouds (city/plan/look.js: as it lights a geotown) ──
   const paint = readPaint({ geocube: m.cube, amount: 1, ...(m.hour !== undefined ? { hour: m.hour } : {}), ...(m.clouds !== undefined ? { clouds: m.clouds } : {}) });
@@ -88,30 +85,31 @@ export function assembleMachiScene(m, ctx = {}) {
     faces.push(E && (E.roof ? n[2] > 0.2 : E.floor ? Math.abs(n[2]) > 0.7 : Math.abs(n[2]) < 0.3) ? dressTownFace(F0, group, finish) : F0);
   };
   const flat = (r, z, group, hex) => put([[r[0], r[1], z], [r[2], r[1], z], [r[2], r[3], z], [r[0], r[3], z]], group, hex);
-  const draped = (r, along, group, hex, dz = 0) => {
-    const [x0, y0, x1, y1] = r, n = Math.max(1, Math.ceil((along === 'x' ? x1 - x0 : y1 - y0) / CELL));
+  // (a rect on the streets' ground in cells along `axis`, raised `dz`)
+  const draped = (r, axis, group, hex, dz = 0) => {
+    const [x0, y0, x1, y1] = r, n = Math.max(1, Math.ceil((axis === 'x' ? x1 - x0 : y1 - y0) / CELL));
     for (let i = 0; i < n; i++) {
-      const a = along === 'x' ? [x0 + ((x1 - x0) * i) / n, y0, x0 + ((x1 - x0) * (i + 1)) / n, y1] : [x0, y0 + ((y1 - y0) * i) / n, x1, y0 + ((y1 - y0) * (i + 1)) / n];
+      const a = axis === 'x' ? [x0 + ((x1 - x0) * i) / n, y0, x0 + ((x1 - x0) * (i + 1)) / n, y1] : [x0, y0 + ((y1 - y0) * i) / n, x1, y0 + ((y1 - y0) * (i + 1)) / n];
       put([[a[0], a[1], S(a[0], a[1]) + dz], [a[2], a[1], S(a[2], a[1]) + dz], [a[2], a[3], S(a[2], a[3]) + dz], [a[0], a[3], S(a[0], a[3]) + dz]], group, hex);
     }
   };
-  // ── the lane: its middle on the streets' ground, a gutter sunk each edge, the gutter's walls ──
-  const [lx0, , lx1] = ln.rect, nL = Math.max(1, Math.ceil((lx1 - lx0) / CELL));
-  for (let i = 0; i < nL; i++) {
-    const xa = lx0 + ((lx1 - lx0) * i) / nL, xb = lx0 + ((lx1 - lx0) * (i + 1)) / nL;
-    const at = (x, y, dz = 0) => [x, y, S(x, y) + dz];
-    put([at(xa, ln.y0 + gut), at(xb, ln.y0 + gut), at(xb, ln.y1 - gut), at(xa, ln.y1 - gut)], 'geotown:lane', col.lane);
-    for (const [g0, g1, inner] of [[ln.y0, ln.y0 + gut, ln.y0 + gut], [ln.y1 - gut, ln.y1, ln.y1 - gut]]) {
-      put([at(xa, g0, -ln.drop), at(xb, g0, -ln.drop), at(xb, g1, -ln.drop), at(xa, g1, -ln.drop)], 'geotown:gutter', col.gutter);
-      const s = inner === g1 ? -1 : 1;
-      put([at(xa, inner, -ln.drop), at(xb, inner, -ln.drop), at(xb, inner), at(xa, inner)], 'geotown:gutter', col.gutter, [0, s, 0]);
-      const outer = inner === g1 ? g0 : g1;
-      put([at(xa, outer, -ln.drop), at(xb, outer, -ln.drop), at(xb, outer), at(xa, outer)], 'geotown:gutter', col.gutter, [0, -s, 0]);
+  // ── the lanes: each its middle on the streets' ground, a gutter sunk along each long side and its walls; the roads ──
+  for (const l of d.lanes) {
+    if (l.kind === 'road') { draped(l.rect, l.axis, 'geotown:road', col.road); continue; }
+    const [x0, y0, x1, y1] = l.rect, ax = l.axis === 'x', run = ax ? [x0, x1] : [y0, y1], across = ax ? [y0, y1] : [x0, x1];
+    draped(ax ? [x0, y0 + gut, x1, y1 - gut] : [x0 + gut, y0, x1 - gut, y1], l.axis, 'geotown:lane', col.lane);
+    const n = Math.max(1, Math.ceil((run[1] - run[0]) / CELL)), P = (t, c, dz = 0) => (ax ? [t, c, S(t, c) + dz] : [c, t, S(c, t) + dz]);
+    for (let i = 0; i < n; i++) {
+      const ta = run[0] + ((run[1] - run[0]) * i) / n, tb = run[0] + ((run[1] - run[0]) * (i + 1)) / n;
+      for (const [g0, g1, inner] of [[across[0], across[0] + gut, across[0] + gut], [across[1] - gut, across[1], across[1] - gut]]) {
+        put([P(ta, g0, -ln.drop), P(tb, g0, -ln.drop), P(tb, g1, -ln.drop), P(ta, g1, -ln.drop)], 'geotown:gutter', col.gutter);
+        const s = inner === g1 ? -1 : 1, outer = inner === g1 ? g0 : g1, o = (k) => (ax ? [0, k, 0] : [k, 0, 0]);
+        put([P(ta, inner, -ln.drop), P(tb, inner, -ln.drop), P(tb, inner), P(ta, inner)], 'geotown:gutter', col.gutter, o(s));
+        put([P(ta, outer, -ln.drop), P(tb, outer, -ln.drop), P(tb, outer), P(ta, outer)], 'geotown:gutter', col.gutter, o(-s));
+      }
     }
   }
-  draped(d.road.rect, 'x', 'geotown:road', col.road);
-  if (d.east) draped(d.east.rect, 'x', 'geotown:road', col.road);
-  for (const r of d.roji) draped(r.rect, 'y', 'geotown:roji', col.roji, 0.02);
+  for (const r of d.roji) draped(r.rect, r.axis, 'geotown:roji', col.roji, 0.02);
   // ── the lots: each its pad, its open ground, its stone faces, its building ──
   const Wd = (pl, u, v, z) => [pl.A[0] + pl.ex[0] * u + pl.ey[0] * v, pl.A[1] + pl.ex[1] * u + pl.ey[1] * v, pl.pad + z];
   const outW = (pl, o) => [pl.ex[0] * o[0] + pl.ey[0] * o[1], pl.ex[1] * o[0] + pl.ey[1] * o[1], o[2]];
@@ -121,9 +119,10 @@ export function assembleMachiScene(m, ctx = {}) {
   let shops = 0, kura = 0, built = 0;
   for (const pl of d.lots) {
     const R = streamOf(seed, 'machi-build', pl.id), P = pl.plan;
+    const garden = pl.type === 'machiya' ? less(P.garden, P.kura ?? [0, 0, 0, 0]) : lessAll([[0, 0, pl.w, pl.d]], [P.ring, P.stall]);
     const ground = pl.type === 'machiya'
-      ? [[P.court, 'court'], ...less(P.garden, P.kura ?? [0, 0, 0, 0]).map((r) => [r, 'garden'])]
-      : [[P.stall, 'stall'], ...less(P.ring, P.body).map((r) => [r, 'gap']), ...less([0, 0, pl.w, pl.d], P.ring).flatMap((r) => less(r, P.stall)).map((r) => [r, 'garden'])];
+      ? [[P.court, 'court'], ...garden.map((r) => [r, 'garden'])]
+      : [[P.stall, 'stall'], ...lessAll([P.ring], [P.body, P.stall]).map((r) => [r, 'gap']), ...garden.map((r) => [r, 'garden'])];
     for (const [r, g] of ground) flat(rectW(pl, r), pl.pad + 0.01, `geotown:${g}`, col[g]);
     // its stone faces: down from its pad at its sides and back to the land, at its front to the gutter
     const corners = [[0, 0], [pl.w, 0], [pl.w, pl.d], [0, pl.d]];
@@ -137,50 +136,49 @@ export function assembleMachiScene(m, ctx = {}) {
     for (const f of B.faces) put(f.c.map(([u, v, z]) => Wd(pl, u, v, z)), `geotown:${f.role}`, f.hex, outW(pl, f.out));
     for (const [u0, v0, u1, v1, top] of B.boxes) { const q = rectW(pl, [u0, v0, u1, v1]); colliders.push({ min: P3([q[0], q[1], pl.pad]), max: P3([q[2], q[3], pl.pad + top]), of: `${pl.id}:house` }); }
     const door = Wd(pl, B.door[0], B.door[1], 0), q = rectW(pl, [0, 0, pl.w, pl.d]);
-    anchors.push({ id: `house-${pl.id}`, kind: 'house', use: pl.shop ? 'shop' : 'dwelling', row: pl.type, at: P3(door), N: P3([-pl.ey[0], -pl.ey[1], 0]), floor: r5(pl.pad), box: { min: P3([q[0], q[1], pl.pad]), max: P3([q[2], q[3], pl.pad + B.top]) } });
+    anchors.push({ id: `house-${pl.id}`, kind: 'house', use: pl.shop ? 'shop' : 'dwelling', row: pl.type, cell: pl.cell, at: P3(door), N: P3([-pl.ey[0], -pl.ey[1], 0]), floor: r5(pl.pad), box: { min: P3([q[0], q[1], pl.pad]), max: P3([q[2], q[3], pl.pad + B.top]) } });
     built++; if (pl.shop) shops++; if (P.kura) kura++;
-    // its garden's tree (a townhouse's in its garden clear of its storehouse; a house's one or two), its car in its stall
+    // its garden's tree (a townhouse's in its garden clear of its storehouse; a house's in its largest garden), its car
     const Rt = streamOf(seed, 'machi-trees', pl.id), sp = () => Rg.trees.garden[Math.floor(Rt() * Rg.trees.garden.length)];
     if (pl.type === 'machiya') {
       const [, g0, , g1] = P.garden, gd = g1 - g0;
       if (gd >= 3.5 && Rt() < 0.7) { const ku = P.kura ? (P.kura[0] + P.kura[2]) / 2 : null, u = ku === null ? pl.w * (0.3 + 0.4 * Rt()) : ku > pl.w / 2 ? pl.w * 0.28 : pl.w * 0.72, v = P.kura ? (g0 + P.kura[1]) / 2 : g0 + gd * 0.5, p = Wd(pl, u, v, 0); grow(sp(), p[0], p[1], pl.pad, 4 + 4 * Rt()); }
     } else {
-      const gr = less([0, 0, pl.w, pl.d], P.ring).flatMap((r) => less(r, P.stall)).sort((a, b) => area(b) - area(a))[0];
-      if (gr) { const p = Wd(pl, (gr[0] + gr[2]) / 2, (gr[1] + gr[3]) / 2, 0); grow(sp(), p[0], p[1], pl.pad, 5 + 4 * Rt()); }
+      const gr = [...garden].sort((a, b) => area(b) - area(a))[0];
+      if (gr && area(gr) > 12) { const p = Wd(pl, (gr[0] + gr[2]) / 2, (gr[1] + gr[3]) / 2, 0); grow(sp(), p[0], p[1], pl.pad, 5 + 4 * Rt()); }
       const s = P.stall, c = Wd(pl, (s[0] + s[2]) / 2, (s[1] + s[3]) / 2, 0);
       parkCar(carsAt, { x: c[0], y: c[1], z: pl.pad + 0.01, heading: Math.atan2(-pl.ey[0], pl.ey[1]), paint: CAR_PAINT_HEX[Math.floor(Rt() * CAR_PAINT_HEX.length)], model: pickCar(fleet, streamOf(seed, 'cars', pl.id)) });
     }
   }
-  // ── the shrine: its precinct, its approach, its torii, its lanterns, its hall, its grove ──
-  if (d.shrine) {
-    const Sh = d.shrine, z = Sh.pad, [x0, y0, x1, y1] = Sh.rect;
+  // ── the shrines: each its precinct, its approach, its torii, its lanterns, its hall facing its torii, its grove ──
+  for (const Sh of d.shrines) {
+    const z = Sh.pad, F = { ...Sh.frame, pad: z }, [x0, y0, x1, y1] = Sh.rect, cell = d.frame.cell, m = cell / 2;
     flat(Sh.rect, z, 'geotown:precinct', col.precinct);
-    flat(Sh.sando, z + 0.03, 'geotown:sando', col.sando);
+    flat(Sh.sandoRect, z + 0.03, 'geotown:sando', col.sando);
     const sk = [[x0, y0, x1, y0, [0, -1, 0]], [x1, y0, x1, y1, [1, 0, 0]], [x1, y1, x0, y1, [0, 1, 0]], [x0, y1, x0, y0, [-1, 0, 0]]];
     for (const [ax, ay, bx, by, o] of sk) put([[ax, ay, z - SKIRT], [bx, by, z - SKIRT], [bx, by, z], [ax, ay, z]], 'geotown:skirt', col.skirt, o);
-    // (where the lane meets the precinct, the step between them)
-    put([[x0, ln.y0, Math.min(z, S(x0, ln.y0)) - ln.drop], [x0, ln.y1, Math.min(z, S(x0, ln.y1)) - ln.drop], [x0, ln.y1, z], [x0, ln.y0, z]], 'geotown:skirt', col.skirt, [-1, 0, 0]);
-    const tor = toriiAt(Sh.torii[0], Sh.torii[1], z, Rg);
-    for (const f of tor) put(f.c, `geotown:${f.role}`, f.hex, f.out);
-    for (const s of [-1, 1]) colliders.push({ min: P3([Sh.torii[0] - 0.21, Sh.torii[1] + s * 2.1 - 0.21, z]), max: P3([Sh.torii[0] + 0.21, Sh.torii[1] + s * 2.1 + 0.21, z + 4.7]), of: 'shrine:torii' });
-    for (const s of [-1, 1]) for (const f of toroAt(Sh.toro[0], Sh.toro[1] + s * 2.9, z, C.stone, C.recess)) put(f.c, `geotown:${f.role}`, f.hex, f.out);
-    // its hall facing west down the approach: its frame's front −v turned to −x
-    const [hx0, hy0, hx1, hy1] = Sh.hall, H = hallOf(hy1 - hy0, hx1 - hx0, Rg), hp = { A: [hx0, hy1], ex: [0, -1], ey: [1, 0], pad: z };
+    const T0 = Sh.torii, tor = toriiOf(Rg);
+    for (const f of tor) put(f.c.map(([u, v, zz]) => Wd(F, T0[0] + u, T0[1] + v, zz)), `geotown:${f.role}`, f.hex, outW(F, f.out));
+    for (const s of [-1, 1]) { const p = Wd(F, T0[0] + s * 2.1, T0[1], 0); colliders.push({ min: P3([p[0] - 0.21, p[1] - 0.21, z]), max: P3([p[0] + 0.21, p[1] + 0.21, z + 4.7]), of: `shrine-${Sh.id}:torii` }); }
+    for (const s of [-1, 1]) { const p = Wd(F, Sh.toro[0] + s * 2.9, Sh.toro[1], 0); for (const f of toroAt(p[0], p[1], z, C.stone, C.recess)) put(f.c, `geotown:${f.role}`, f.hex, f.out); }
+    // its hall in the shrine's frame, its front (−v) toward the torii
+    const [hu0, hv0, hu1, hv1] = Sh.hall, H = hallOf(hu1 - hu0, hv1 - hv0, Rg), hA = Wd(F, hu0, hv0, 0), hp = { A: [hA[0], hA[1]], ex: F.ex, ey: F.ey, pad: z };
     for (const f of H.faces) put(f.c.map(([u, v, zz]) => Wd(hp, u, v, zz)), `geotown:${f.role}`, f.hex, outW(hp, f.out));
-    colliders.push({ min: P3([hx0, hy0, z]), max: P3([hx1, hy1, z + H.top]), of: 'shrine:hall' });
-    anchors.push({ id: 'shrine', kind: 'shrine', use: 'shrine', at: P3([hx0 - 1.4, (hy0 + hy1) / 2, z]), N: [-1, 0, 0], floor: r5(z), box: { min: P3([hx0, hy0, z]), max: P3([hx1, hy1, z + H.top]) } });
+    const hr = rectW(F, Sh.hall), front = Wd(F, m, hv0 - 1.4, 0);
+    colliders.push({ min: P3([hr[0], hr[1], z]), max: P3([hr[2], hr[3], z + H.top]), of: `shrine-${Sh.id}:hall` });
+    anchors.push({ id: `shrine-${Sh.id}`, kind: 'shrine', use: 'shrine', cell: Sh.cell, at: P3(front), N: P3([-F.ey[0], -F.ey[1], 0]), floor: r5(z), box: { min: P3([hr[0], hr[1], z]), max: P3([hr[2], hr[3], z + H.top]) } });
     // its grove round its edges (its tall conifers), clear of its approach's mouth; its approach's cherries
-    const Rs = streamOf(seed, 'machi-trees', 'shrine'), ring = [];
-    for (let x = x0 + 3; x <= x1 - 3; x += 6.5) ring.push([x, y0 + 3], [x, y1 - 3]);
-    for (let y = y0 + 9.5; y <= y1 - 9.5; y += 6.5) ring.push([x1 - 3, y]);
-    for (let y = y0 + 9.5; y <= y1 - 9.5; y += 6.5) if (Math.abs(y - ln.yc) > ln.width / 2 + 3) ring.push([x0 + 3, y]);
-    for (const [x, y] of ring) grow(Rg.trees.shrine[Math.floor(Rs() * Rg.trees.shrine.length)], x + (Rs() - 0.5) * 1.6, y + (Rs() - 0.5) * 1.6, z, 16 + 9 * Rs());
-    for (const s of [-1, 1]) for (const f of [0.28, 0.62]) grow(Rg.trees.sando[0], x0 + (Sh.hall[0] - x0) * f, ln.yc + s * 4.6, z, 6 + 2 * Rs());
+    const Rs = streamOf(seed, 'machi-trees', `shrine-${Sh.id}`), ring = [];
+    for (let u = 3; u <= cell - 3; u += 6.5) { ring.push([u, cell - 3]); if (Math.abs(u - m) > ln.width / 2 + 3) ring.push([u, 3]); }
+    for (let v = 9.5; v <= cell - 9.5; v += 6.5) ring.push([3, v], [cell - 3, v]);
+    for (const [u, v] of ring) { const p = Wd(F, u + (Rs() - 0.5) * 1.6, v + (Rs() - 0.5) * 1.6, 0); grow(Rg.trees.shrine[Math.floor(Rs() * Rg.trees.shrine.length)], p[0], p[1], z, 16 + 9 * Rs()); }
+    for (const s of [-1, 1]) for (const f of [0.28, 0.62]) { const p = Wd(F, m + s * 4.6, hv0 * f, 0); grow(Rg.trees.sando[0], p[0], p[1], z, 6 + 2 * Rs()); }
   }
-  // ── the fields: each paddy level within its bunds; the groves at the fields' far corners ──
+  // ── the fields: each paddy level within its bunds; a bank where a strip is too narrow for one; the groves ──
   const bh = Rg.paddy.bund / 2, rise = Rg.paddy.rise;
   for (const p of d.paddies) {
     const [x0, y0, x1, y1] = p.rect, z = p.level;
+    if (p.kind === 'bank') { flat(p.rect, z + rise, 'geotown:bund', col.bund); continue; }
     if (p.kind === 'grove') {
       flat(p.rect, z, 'geotown:grove', col.grove);
       const Rb = streamOf(seed, 'machi-trees', p.id);
@@ -196,35 +194,53 @@ export function assembleMachiScene(m, ctx = {}) {
     for (const [ax, ay, bx, by, o] of inner) put([[ax, ay, z], [bx, by, z], [bx, by, z + rise], [ax, ay, z + rise]], 'geotown:bund', col.bund, o);
     for (const [ax, ay, bx, by, o] of outer) put([[ax, ay, z - SKIRT], [bx, by, z - SKIRT], [bx, by, z + rise], [ax, ay, z + rise]], 'geotown:bund', col.bund, o);
   }
-  // ── the wires: concrete poles along the lane's north edge, their wires sagging on from pole to pole ──
+  // ── the wires: concrete poles along every lane (its north side, or its east), their wires on from pole to pole ──
   let poles = 0;
   if (d.spec.wires) {
-    const py = ln.y1 - gut - 0.3, run = [];
-    for (let x = lx0 + 6, k = 0; x <= Math.min(lx1, d.frame.X1) - 4; x += 30, k++) {
-      const z = S(x, py), P = poleAt(x, py, z, Rg, { can: k % 3 === 1 });
-      for (const f of P.faces) put(f.c, `geotown:${f.role}`, f.hex, f.out);
-      colliders.push({ min: P3([x - 0.15, py - 0.15, z]), max: P3([x + 0.15, py + 0.15, z + 10]), of: `pole:${k}` });
-      run.push(P.wires); poles++;
+    const runs = new Map();
+    for (const l of d.lanes.filter((q) => q.kind === 'lane')) {
+      const [x0, y0, x1, y1] = l.rect, ax = l.axis === 'x', line = ax ? y1 - gut - 0.3 : x1 - gut - 0.3, [a, b] = ax ? [x0, x1] : [y0, y1];
+      // (at one stride from the frame's edge, so a run carries on from piece to piece)
+      for (let t = Math.ceil((a + 3 - 6) / 30) * 30 + 6; t <= b - 3; t += 30) {
+        const [x, y] = ax ? [t, line] : [line, t], z = S(x, y), P = poleAt(x, y, z, Rg, { can: poles % 3 === 1 });
+        // (its crossarm across its run: a north–south run's turned)
+        for (const f of P.faces) put(ax ? f.c : f.c.map(([px, py, pz]) => [x + (py - y), y + (px - x), pz]), `geotown:${f.role}`, f.hex, ax ? f.out : [f.out[1], f.out[0], f.out[2]]);
+        colliders.push({ min: P3([x - 0.15, y - 0.15, z]), max: P3([x + 0.15, y + 0.15, z + 10]), of: `pole:${poles}` });
+        const key = `${l.axis}:${r5(line)}`, ws = ax ? P.wires : P.wires.map(([px, py, pz]) => [x + (py - y), y + (px - x), pz]);
+        (runs.get(key) ?? runs.set(key, []).get(key)).push({ t, ws });
+        poles++;
+      }
     }
-    for (let i = 0; i + 1 < run.length; i++) for (let k = 0; k < run[i].length; k++) {
-      const a = run[i][k], b = run[i + 1][k], mz = (a[2] + b[2]) / 2 - 0.45, mm = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, mz];
-      for (const [u, v] of [[a, mm], [mm, b]]) put([[...u], [...v], [v[0], v[1], v[2] + 0.035], [u[0], u[1], u[2] + 0.035]], 'geotown:wire', C.wire, [0, -1, 0]);
+    for (const [key, run] of runs) {
+      run.sort((p, q) => p.t - q.t);
+      for (let i = 0; i + 1 < run.length; i++) {
+        if (run[i + 1].t - run[i].t > 31) continue;
+        for (let k = 0; k < run[i].ws.length; k++) {
+          const a = run[i].ws[k], b = run[i + 1].ws[k], mm = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - 0.45];
+          for (const [u, v] of [[a, mm], [mm, b]]) put([[...u], [...v], [v[0], v[1], v[2] + 0.035], [u[0], u[1], u[2] + 0.035]], 'geotown:wire', C.wire, key.startsWith('x') ? [0, -1, 0] : [-1, 0, 0]);
+        }
+      }
     }
   }
-  // ── the cameras ──
+  // ── the cameras: down a townhouse lane, at a shrine's torii, over the roofs, at the rows' backs from the fields ──
   const cam = (name, from, to, fov) => ({ name, worldFraming: { cameraPosition: P3(from), lookAt: P3(to), horizontalFov: fov } });
-  const X0 = d.frame.X0, X1 = d.frame.X1, Lx = X1 - X0, yc = ln.yc, sz = (x, y = yc) => S(x, y);
-  const zMean = (S(X0, yc) + S(X1, yc)) / 2, span = Math.max(d.frame.W, d.frame.D), cameras = [];
-  cameras.push(cam('street', [X0 + 16, yc - 0.6, sz(X0 + 16) + 1.6], [X0 + 70, yc + 0.3, sz(X0 + 70) + 2.6], 62));
-  if (d.shrine) cameras.push(cam('torii', [X1 - 22, yc + 1.0, sz(X1 - 22) + 1.6], [X1 + 6, yc, d.shrine.pad + 4.2], 58));
-  cameras.push(cam('roofs', [X0 + Lx * 0.25, yc - 1, sz(X0 + Lx * 0.25) + 15], [X0 + Lx * 0.62, yc, sz(X0 + Lx * 0.62) + 3], 62));
-  const by = d.rows[0].y0 - 26;
-  cameras.push(cam('backs', [X0 + Lx * 0.35, by, N(X0 + Lx * 0.35, by) + 6], [X0 + Lx * 0.5, d.rows[0].y1 - 6, sz(X0 + Lx * 0.5) + 3], 62));
-  cameras.push(cam('aerial', [X0 - 0.12 * d.frame.W, -0.3 * d.frame.D, zMean + 0.5 * span], [X0 + Lx * 0.55, d.frame.D * 0.5, zMean], 55));
+  const cameras = [], T = d.cells.find((c) => c.piece === 'shukuba') ?? d.cells.find((c) => c.piece === 'houses'), L0 = d.lanes.find((l) => l.cell === T.id && !l.out);
+  const ax = L0.axis === 'x', [lx0, ly0, lx1, ly1] = L0.rect, mid = ax ? (ly0 + ly1) / 2 : (lx0 + lx1) / 2, [a0, a1] = ax ? [lx0, lx1] : [ly0, ly1];
+  const on = (t, dz, c = mid) => { const [x, y] = ax ? [t, c] : [c, t]; return [x, y, S(x, y) + dz]; };
+  cameras.push(cam('street', on(a0 + 6, 1.6, mid - 0.6), on(Math.min(a1, a0 + 60), 2.6), 62));
+  for (const Sh of d.shrines.filter((s) => s.joined).slice(0, 1)) {
+    const F = { ...Sh.frame, pad: Sh.pad }, e = Wd(F, d.frame.cell / 2 + 1, -22, 0);
+    cameras.push(cam('torii', [e[0], e[1], S(e[0], e[1]) + 1.6], Wd(F, d.frame.cell / 2, 8, 4.2), 58));
+  }
+  cameras.push(cam('roofs', on(a0 + (a1 - a0) * 0.1, 15, mid - 1), on(a0 + (a1 - a0) * 0.75, 3), 62));
+  const low = d.cells.filter((c) => c.piece === 'shukuba').sort((p, q) => p.j - q.j || p.i - q.i)[0] ?? T, bx = low.centre[0], by = low.rect[1] - d.frame.band * 0.6;
+  cameras.push(cam('backs', [bx, by, N(bx, by) + 6], [bx + 8, low.rect[1] + 8, S(bx, low.rect[1] + 8) + 3], 62));
+  const zMean = S(d.frame.W / 2, d.frame.D / 2), span = Math.max(d.frame.W, d.frame.D);
+  cameras.push(cam('aerial', [-0.15 * d.frame.W, -0.3 * d.frame.D, zMean + 0.55 * span], [d.frame.W * 0.5, d.frame.D * 0.5, zMean], 55));
   const eye = cameras[0].worldFraming.cameraPosition;
   // ── the trees, each held to its room among the buildings, grown and stamped at the detail the views see them at ──
   const repeats = [], textures = {}, eyes = cameras.map(({ worldFraming: wf }) => ({ pos: wf.cameraPosition, focalPx: (TREE_EYE * 1280) / (2 * Math.tan((wf.horizontalFov * Math.PI) / 360)) }));
-  const prints = colliders.filter((c) => c.of.endsWith(':house') || c.of.startsWith('shrine:')).map((c) => [c.min[0], c.min[1], c.max[0], c.max[1]]);
+  const prints = colliders.filter((c) => c.of.endsWith(':house') || c.of.startsWith('shrine-')).map((c) => [c.min[0], c.min[1], c.max[0], c.max[1]]);
   const roomAt = (x, y) => prints.reduce((a, [x0, y0, x1, y1]) => Math.min(a, Math.hypot(Math.max(0, x0 - x, x - x1), Math.max(0, y0 - y, y - y1))), Infinity);
   const kept = {}, pools = {};
   let crowded = 0, treeFaces = 0;
@@ -238,22 +254,35 @@ export function assembleMachiScene(m, ctx = {}) {
       kept[sp].push({ ...it, height: r5(h) });
     }
   }
-  const all = Object.values(kept).reduce((a, l) => a + l.length, 0) || 1;
+  const all = Object.values(kept).reduce((a, l) => a + l.length, 0);
   for (const sp of Object.keys(kept).sort()) {
     if (!kept[sp].length) continue;
-    const placed = plantRepeats(pools[sp], kept[sp], { eyes, level: 'L2', budget: Math.round((TREE_FACES * kept[sp].length) / all), sink: 0.05 });
+    const placed = plantRepeats(pools[sp], kept[sp], { eyes, level: 'L2', budget: Math.round((TREE_FACES * kept[sp].length) / (all || 1)), sink: 0.05 });
     treeFaces += placed.stats.drawnFaces; repeats.push(...placed.repeats); Object.assign(textures, pools[sp].textures || {});
   }
   repeats.push(...carRepeats(carsAt, { group: 'geotown:car' }));
-  // ── the route: up the lane's middle from the town's west end, through the torii, up the approach to the hall ──
-  const route = [];
-  for (let x = X0; x <= X1; x += 2) route.push(P3([x, yc, S(x, yc)]));
-  if (d.shrine) for (let x = X1 + 2; x <= d.shrine.hall[0] - 2; x += 2) route.push(P3([x, yc, d.shrine.pad]));
+  // ── the route: through every lane piece by its joins from the first, out and back, and up each shrine's approach ──
+  const route = [], cellOf = new Map(d.cells.map((c) => [c.id, c])), byIJ = new Map(d.cells.map((c) => [`${c.i},${c.j}`, c]));
+  const walkTo = (p, q, zf) => { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2)); for (let k = 1; k <= n; k++) { const x = p[0] + ((q[0] - p[0]) * k) / n, y = p[1] + ((q[1] - p[1]) * k) / n; route.push(P3([x, y, zf ? zf(x, y) : S(x, y)])); } };
+  const step = { w: [-1, 0], e: [1, 0], s: [0, -1], n: [0, 1] }, seen = new Set(), start = d.cells.find((c) => c.lane === 'lane' || c.lane === 'road');
+  const visit = (c) => {
+    seen.add(c.id);
+    for (const s of c.joins ?? []) {
+      const q = byIJ.get(`${c.i + step[s][0]},${c.j + step[s][1]}`);
+      if (!q || seen.has(q.id)) continue;
+      if (q.lane === 'end') {
+        const Sh = d.shrines.find((x) => x.id === q.id), F = { ...Sh.frame, pad: Sh.pad }, e = Wd(F, d.frame.cell / 2, 0, 0), hf = Wd(F, d.frame.cell / 2, Sh.hall[1] - 2, 0);
+        walkTo(c.centre, e); walkTo(e, hf, () => Sh.pad); walkTo(hf, e, () => Sh.pad); walkTo(e, c.centre); seen.add(q.id); continue;
+      }
+      walkTo(c.centre, q.centre); visit(q); walkTo(q.centre, c.centre);
+    }
+  };
+  if (start) { route.push(P3([...start.centre, S(...start.centre)])); visit(cellOf.get(start.id)); }
   // ── the scene's laws: the faces' budget ──
-  const budget = MACHI_BUILDING_FACES * built + MACHI_GROUND_FACES;
-  const laws = [...d.laws, { law: 'faces', ok: faces.length <= budget, value: `${faces.length} faces (budget ${budget}); trees ${treeFaces} faces as repeats`, want: 'only what the map needs is drawn' }];
+  const budget = MACHI_BUILDING_FACES * built + MACHI_GROUND_FACES * Math.max(1, d.cells.length / 2);
+  const laws = [...d.laws, { law: 'faces', ok: faces.length <= budget, value: `${faces.length} faces (budget ${Math.round(budget)}); trees ${treeFaces} faces as repeats`, want: 'only what the map needs is drawn' }];
   const night = lit.night, bg = night ? air.fog.color : rgbToHex(air.dome.horizon);
-  const counts = { lots: d.lots.length, townhouses: d.lots.filter((p) => p.type === 'machiya').length, houses: d.lots.filter((p) => p.type === 'ie').length, shops, kura, roji: d.roji.length, paddies: d.paddies.filter((p) => p.kind !== 'grove').length, groves: d.paddies.filter((p) => p.kind === 'grove').length, poles, cars: carsAt.length, trees: Object.values(kept).reduce((a, l) => a + l.length, 0), crowded, faces: faces.length, treeFaces };
+  const counts = { pieces: d.cells.length, lots: d.lots.length, townhouses: d.lots.filter((p) => p.type === 'machiya').length, houses: d.lots.filter((p) => p.type === 'ie').length, shops, kura, rows: d.rows.length, roji: d.roji.length, shrines: d.shrines.length, ports: d.ports.length, paddies: d.paddies.filter((p) => p.kind === 'paddy').length, groves: d.paddies.filter((p) => p.kind === 'grove').length, poles, cars: carsAt.length, trees: all, crowded, faces: faces.length, treeFaces };
   return {
     faces, repeats, ...(Object.keys(textures).length ? { textures } : {}), colliders, anchors, cameras,
     viewBox: { width: 1280, height: 720 }, title: ctx.title || `${cube.title} · machi`,
@@ -263,9 +292,9 @@ export function assembleMachiScene(m, ctx = {}) {
     route,
     geocube: geocubeReadout(cube, 'geotown', null, m),
     geotown: {
-      plan: 'machi', block: d.block.id, region: d.region.id, frame: d.frame, land: d.land.range, lane: { width: ln.width, gutter: ln.gutter },
-      lots: d.lots.map((pl) => ({ id: pl.id, type: pl.type, w: pl.w, d: pl.d, pad: pl.pad, ...(pl.shop ? { shop: true } : {}), ...(pl.plan.kura ? { kura: true } : {}) })),
-      counts, ledger: d.ledger, laws: laws.map((l) => ({ law: l.law, ok: l.ok, value: l.value })),
+      plan: 'machi', region: d.region.id, layout: d.spec.layout, frame: d.frame, land: d.land.range, lane: { width: ln.width, gutter: ln.gutter },
+      pieces: d.cells.map((c) => ({ id: c.id, piece: c.piece, joins: c.joins ?? [], lots: d.lots.filter((pl) => pl.cell === c.id).length })),
+      ports: d.ports, counts, ledger: d.ledger, laws: laws.map((l) => ({ law: l.law, ok: l.ok, value: l.value })),
     },
   };
 }

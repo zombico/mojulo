@@ -1,56 +1,70 @@
 /**
- * THE MACHI, DESIGNED — a post town's map laid before anything is drawn, layer by layer, pure. Each layer reads only the
- * layers before it and rolls only its own dice (city/plan/dice.js `streamOf`, a stream per layer and key).
+ * THE MACHI, DESIGNED — a town's map composed of PIECES (plan.js BLOCKS), laid before anything is drawn, layer by layer,
+ * pure. Each layer reads only the layers before it and rolls only its own dice (city/plan/dice.js `streamOf`).
  *
- *   1 street   the lane along x, in its region's section (no kerb, no walk: a gutter each edge); the road on beyond
- *              the town's west end through the fields; the shrine's precinct closing its east end
- *   2 lots     each row cut along the lane into its block's lots (a free-standing house at each end, townhouses
- *              between), narrow lanes (roji) between them at the region's stride back to the fields; the townhouses'
- *              frontages spread to fill the row exactly inside their rails
- *   3 plans    each lot its own plan in its own frame: a townhouse its house to the lane, its pocket court and corridor,
- *              its back wing, its garden and storehouse; a free-standing house its stall inside its gate, its body on
- *              the side away from the sun, its garden to the south (whichever side its lane is)
- *   4 fields   the land round the town cut into paddies, each level within its bunds, terraced on the land
- *   5 levels   the land (geotown/design.js geotownLand): the lane on the streets' ground, each lot a pad at its front
- *   6 ledger   every square metre one surface (plan.js SURFACES), summed
+ *   1 layout   the recipe's letters, a cell each (the first string the north row, as a map is read), in a band of fields
+ *   2 joins    every two neighbouring pieces that carry a lane joined (a shrine to one neighbour only); a cell's lane its
+ *              joins' shape: a straight, a bend, a tee, a crossing (one join runs straight through, none west to east);
+ *              a lane that leaves the layout runs on through the band to the frame's edge, a PORT
+ *   3 lanes    each cell's lane as rects in the region's section (no kerb, no walk: a gutter each edge), one width for
+ *              the town, centred in its cell, so a lane meets its neighbour's at their shared edge
+ *   4 rows     every side of a lane that faces open ground a ROW of lots, its depth the region's; colinear sides merged,
+ *              an inner corner given to the row along the lane running east and west; each row cut into its piece's lots
+ *              (a free-standing house where the street ends), narrow roji between them back to the fields
+ *   5 plans    each lot its own plan in its own frame (a townhouse's court, wing, garden and storehouse behind its house;
+ *              a free-standing house's garden to the south, whichever way its lane runs)
+ *   6 shrine   a shrine piece's precinct, its torii where its lane meets it, its approach, its hall at its far side
+ *   7 fields   what the rows leave, the fields' pieces and the band: paddies, each level within its bunds
+ *   8 levels   the land (geotown/design.js geotownLand): the lanes on the streets' ground, each lot a pad at its front
+ *   9 ledger   every square metre one surface (plan.js SURFACES), summed
  *
  *   readMachi(spec) → the plan as the design reads it
- *   designMachi(spec, { seed, field? }) → { spec, seed, region, block, frame, lane, rows, lots, roji, shrine, paddies,
- *     land, ledger, laws }
+ *   designMachi(spec, { seed, field?, streets? }) → { spec, seed, region, frame, lane, cells, lanes, rows, lots, roji,
+ *     shrines, paddies, ports, land, ledger, laws, plots, surfaces }
  *
- * Metres, x east, y north, z up, the south-west corner the origin. A lot's frame is its front corner `A` on the lane's
- * edge, `ex` along its frontage and `ey` into it (ex × ey up), as the geotown speaks a plot.
+ * Metres, x east, y north, z up, the south-west corner the origin. A lot's frame is its front corner `A` on its lane's
+ * edge, `ex` along its frontage and `ey` into it (ex × ey up), as the geotown speaks a plot. `ports` are the lanes'
+ * ends on the frame's edge (each its side, its rank, its width, its two edges `from` and `to` and its ground `z`): where
+ * a geocity's streets, or another machi's lanes, join it.
  */
-import { MACHI_KEYS, BLOCKS, LOTS, REGIONS } from './plan.js';
+import { MACHI_KEYS, BLOCKS, PIECE_LETTERS, LOTS, REGIONS } from './plan.js';
 import { HILLS } from '../read.js';
 import { geotownLand } from '../design.js';
 import { streamOf } from '../../city/plan/dice.js';
 import { machiLaws } from './laws.js';
+import { area, lessAll, overlap } from './rects.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const roll = (R, [lo, hi]) => lo + (hi - lo) * R();
+const mean = ([lo, hi]) => (lo + hi) / 2;
 const no = (msg) => { throw new Error(`geotown (machi): ${msg}`); };
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const area = (r) => Math.max(0, r[2] - r[0]) * Math.max(0, r[3] - r[1]);
+const R3 = (r) => r.map(r3);
 
-export const LENGTH = Object.freeze({ least: 60, most: 480, default: 160 });
+export const LAYOUT = Object.freeze({ most: 6, default: Object.freeze(['TTS']) });
 // a post town's land is gentler than a suburb's: the default hills lower
 export const MACHI_HILLS = Object.freeze({ ...HILLS, height: 4 });
-// the road on through the fields beyond the town's west end, and the fields beyond the shrine (m)
-const ROAD_RUN = 26, EAST_RUN = 18;
 // a car's stall inside a free-standing house's gate (m)
 export const STALL = Object.freeze({ w: 2.6, d: 5.2 });
+export const SIDES = Object.freeze({ w: [-1, 0], e: [1, 0], s: [0, -1], n: [0, 1] });
+const OPP = { w: 'e', e: 'w', s: 'n', n: 's' };
+// which neighbour a shrine joins first, and the order its sides are tried
+const JOIN_FIRST = ['shukuba', 'houses', 'road', 'shrine'], SIDE_ORDER = ['w', 's', 'e', 'n'];
+const LOT_PIECES = new Set(['shukuba', 'houses']);
 
 /** The recipe's machi plan, checked. */
 export function readMachi(spec = {}) {
   if (!isObj(spec)) no(`geotown is { ${MACHI_KEYS.join(', ')} }`);
   for (const k of Object.keys(spec)) if (!MACHI_KEYS.includes(k)) no(`'${k}' is not a setting of a machi (${MACHI_KEYS.join(', ')})`);
   if (spec.plan !== 'machi') no(`plan is 'machi' (got ${JSON.stringify(spec.plan)})`);
-  const block = spec.block ?? 'shukuba', region = spec.region ?? 'japan';
-  if (!BLOCKS[block]) no(`block is ${Object.keys(BLOCKS).map((b) => `'${b}'`).join(', ')} (got ${JSON.stringify(spec.block)})`);
-  if (!REGIONS[region]) no(`region is ${Object.keys(REGIONS).map((b) => `'${b}'`).join(', ')} (got ${JSON.stringify(spec.region)})`);
-  const length = spec.length ?? LENGTH.default;
-  if (!(typeof length === 'number' && length >= LENGTH.least && length <= LENGTH.most)) no(`length is the street's metres, ${LENGTH.least} to ${LENGTH.most}`);
+  const region = spec.region ?? 'japan', Rg = REGIONS[region];
+  if (!Rg) no(`region is ${Object.keys(REGIONS).map((b) => `'${b}'`).join(', ')} (got ${JSON.stringify(spec.region)})`);
+  const layout = spec.layout ?? LAYOUT.default, letters = Object.keys(PIECE_LETTERS).join('');
+  const bad = () => no(`layout is rows of letters, the first the north row, each a piece: ${Object.entries(PIECE_LETTERS).map(([l, id]) => `${l} ${id}`).join(', ')}; 1 to ${LAYOUT.most} rows of 1 to ${LAYOUT.most}, all as long (got ${JSON.stringify(spec.layout)})`);
+  if (!Array.isArray(layout) || !layout.length || layout.length > LAYOUT.most || layout.some((r) => typeof r !== 'string' || r.length !== layout[0].length || !r.length || r.length > LAYOUT.most || [...r].some((c) => !letters.includes(c)))) bad();
+  if (!layout.some((r) => /[TH]/.test(r))) no('layout holds a piece with lots (T shukuba, H houses)');
+  const C = Rg.cell, cell = spec.cell ?? C.default;
+  if (!(typeof cell === 'number' && cell >= C.least && cell <= C.most)) no(`cell is a piece's metres across, ${C.least} to ${C.most}`);
   let hills = null;
   if (spec.hills !== false) {
     const h = spec.hills ?? {};
@@ -61,37 +75,47 @@ export function readMachi(spec = {}) {
     if (!(typeof hills.span === 'number' && hills.span >= 100 && hills.span <= 2000)) no('hills.span is the metres the land\'s painting spans, 100 to 2000');
     if (hills.height === 0) hills = null;
   }
-  for (const k of ['roji', 'shrine', 'wires']) if (spec[k] !== undefined && typeof spec[k] !== 'boolean') no(`${k} is true or false`);
+  for (const k of ['roji', 'wires']) if (spec[k] !== undefined && typeof spec[k] !== 'boolean') no(`${k} is true or false`);
   const margin = spec.margin ?? 30;
   if (!(typeof margin === 'number' && margin >= 0 && margin <= 120)) no('margin is 0 to 120 m');
-  return { plan: 'machi', block, region, length, hills, roji: spec.roji ?? true, shrine: spec.shrine ?? true, wires: spec.wires ?? REGIONS[region].wires, margin };
+  return { plan: 'machi', region, layout: [...layout], cell, hills, roji: spec.roji ?? true, wires: spec.wires ?? Rg.wires, margin };
 }
 
-/** A row's frontages: its ends' houses, its townhouses spread to fill exactly, its roji between them. */
-function cutRow(L, R, Rg, spec, block) {
-  const M = LOTS[block.lots.street], E = block.lots.ends ? LOTS[block.lots.ends] : null, rj = spec.roji ? Rg.roji : null;
-  const ends = E ? [roll(R, E.frontage), roll(R, E.frontage)] : [], mean = (M.frontage[0] + M.frontage[1]) / 2;
-  const nR = rj ? Math.max(0, Math.floor(L / ((rj.every[0] + rj.every[1]) / 2)) - 1) : 0;
-  const avail = L - ends.reduce((a, b) => a + b, 0) - nR * (rj?.width ?? 0);
-  // (as many townhouses as their rails let fill the row, their rolled frontages spread to fill it exactly: each scaled,
-  // held to its rail, the rest shared among those still free, until none is held)
-  const n = Math.max(1, Math.min(Math.floor(avail / M.frontage[0]), Math.max(Math.ceil(avail / M.frontage[1]), Math.round(avail / mean))));
-  let ws = Array.from({ length: n }, () => roll(R, M.frontage)), held = new Array(n).fill(false);
+/** A row's frontages along its run: its ends' houses where its street ends, its lots spread to fill exactly, its roji. */
+function cutRow(L, R, Rg, spec, type, endType, ends) {
+  const M = LOTS[type], E = endType && endType !== type ? LOTS[endType] : null;
+  if (L < M.frontage[0] - 1e-9) return [];
+  let e0 = ends[0] && E ? roll(R, E.frontage) : 0, e1 = ends[1] && E ? roll(R, E.frontage) : 0;
+  if (L - e0 - e1 < M.frontage[0]) { e0 = 0; e1 = 0; }
+  const rj = spec.roji && type === 'machiya' ? Rg.roji : null;
+  let nR = rj ? Math.floor(L / mean(rj.every)) : 0;
+  let avail = L - e0 - e1 - nR * (rj?.width ?? 0);
+  if (avail < M.frontage[0] * (nR + 1)) { nR = 0; avail = L - e0 - e1; }
+  // (as many lots as their rails let fill the row, their rolled frontages spread to fill it exactly: each scaled, held to
+  // its rail, the rest shared among those still free, until none is held)
+  const [lo, hi] = M.frontage, n1 = Math.max(1, Math.floor(avail / lo)), n2 = Math.max(1, Math.ceil(avail / hi));
+  // (as near their mean as the rails let; where no count fills it inside them, the count that strays least)
+  const n = n2 <= n1 ? Math.max(n2, Math.min(n1, Math.round(avail / mean(M.frontage)))) : avail / n1 - hi <= lo - avail / n2 ? n1 : n2;
+  let ws = Array.from({ length: n }, () => roll(R, M.frontage));
+  // (held to their rails only where n of them can fill the row inside them; else spread past them, the frontage law advising)
+  const feasible = avail >= n * M.frontage[0] - 1e-9 && avail <= n * M.frontage[1] + 1e-9;
+  const held = new Array(n).fill(!feasible);
+  if (!feasible) ws = ws.map(() => avail / n);
   for (let t = 0; t < 12; t++) {
     const fixed = ws.reduce((a, w, i) => a + (held[i] ? w : 0), 0), free = ws.reduce((a, w, i) => a + (held[i] ? 0 : w), 0);
     if (free <= 0) break;
     const k = (avail - fixed) / free;
     let again = false;
-    ws = ws.map((w, i) => { if (held[i]) return w; const v = w * k; if (v < M.frontage[0]) { held[i] = true; again = true; return M.frontage[0]; } if (v > M.frontage[1]) { held[i] = true; again = true; return M.frontage[1]; } return v; });
+    ws = ws.map((w, i) => { if (held[i]) return w; const v = w * k; if (v < M.frontage[0] && n > 1) { held[i] = true; again = true; return M.frontage[0]; } if (v > M.frontage[1] && n > 1) { held[i] = true; again = true; return M.frontage[1]; } return v; });
     if (!again) break;
   }
-  // (the roji after the townhouses nearest their even stride, jittered a lot either way)
+  // (the roji after the lots nearest their even stride, jittered a lot either way)
   const at = new Set();
   for (let i = 1; i <= nR; i++) at.add(Math.max(0, Math.min(n - 2, Math.round((i * n) / (nR + 1)) - 1 + Math.floor(R() * 3) - 1)));
   const seq = [];
-  if (E) seq.push({ type: block.lots.ends, w: ends[0] });
-  ws.forEach((w, i) => { seq.push({ type: block.lots.street, w }); if (at.has(i)) seq.push({ type: 'roji', w: rj.width }); });
-  if (E) seq.push({ type: block.lots.ends, w: ends[1] });
+  if (e0) seq.push({ type: endType, w: e0 });
+  ws.forEach((w, i) => { seq.push({ type, w }); if (at.has(i) && i < n - 1) seq.push({ type: 'roji', w: rj.width }); });
+  if (e1) seq.push({ type: endType, w: e1 });
   return seq;
 }
 
@@ -107,101 +131,221 @@ function machiyaPlan(w, d, R) {
   if (gd >= K.least && R() < K.share) {
     const kw = Math.min(roll(R, K.w), w - 1), kd = Math.min(roll(R, K.d), gd - 2), u0 = (w - kw) * (R() < 0.5 ? 0.15 : 0.85);
     // (a storehouse only where the lot keeps its open share round it)
-    if ((w - Math.min(1.1, w * 0.25)) * c + w * gd - kw * kd >= M.open * w * d) kura = [u0, d - 0.6 - kd, u0 + kw, d - 0.6];
+    if ((w - cw) * c + w * gd - kw * kd >= M.open * w * d) kura = [u0, d - 0.6 - kd, u0 + kw, d - 0.6];
   }
   const court = side === 'L' ? [cw, h, w, h + c] : [0, h, w - cw, h + c];
   return { house: [0, 0, w, h], corridor: [k0, h, k1, h + c], court, wing, garden, kura, wingStoreys: R() < 0.4 ? 2 : 1, side };
 }
 
+/** Where a lot's south lies in its own frame: { u, v } (world south, (0, −1), spoken along ex and ey). */
+const southOf = (ex, ey) => ({ u: -ex[1], v: -ey[1] });
+
 /** A free-standing house's plan: its stall inside its gate, its body away from the sun, its garden to the south. */
 function iePlan(w, d, south, R) {
-  const I = LOTS.ie, g = I.gap, bw = Math.min(roll(R, I.body.w), w - 2 * g), bd = Math.min(roll(R, I.body.d), d - STALL.d - 2 * g - 3);
-  const u0 = R() < 0.5 ? g : w - g - bw;
-  // (its south: v grows into the lot, so a lot whose lane lies north of it (`south` true) has its south at the back)
-  const v0 = south ? STALL.d + g : d - g - bd, body = [u0, v0, u0 + bw, v0 + bd];
-  const su = u0 < w / 2 ? [w - g - STALL.w, w - g] : [g, g + STALL.w];
-  return { body, ring: [u0 - g, v0 - g, u0 + bw + g, v0 + bd + g], stall: [su[0], 0, su[1], STALL.d], gate: [su[0] - 1.2, su[1]], storeys: I.storeys };
+  const I = LOTS.ie, g = I.gap;
+  if (Math.abs(south.v) >= Math.abs(south.u)) {
+    // (its south along its depth: at its back (its body at its front behind its stall) or at its front (its body at its back))
+    // (a south behind: a gravel forecourt before the body from the lane, the body short enough to leave its garden its share)
+    const back = south.v > 0, bw = Math.max(3, Math.min(roll(R, I.body.w), w - 2 * g)), bd = Math.min(roll(R, I.body.d), d - STALL.d - 2 * g - 3, back ? (1 - I.open) * d - STALL.d - 2 * g - 0.1 : Infinity);
+    const u0 = R() < 0.5 ? g : w - g - bw, v0 = back ? STALL.d + g : d - g - bd, su = u0 < w / 2 ? [w - g - STALL.w, w - g] : [g, g + STALL.w];
+    return { body: [u0, v0, u0 + bw, v0 + bd], ring: [u0 - g, back ? 0 : v0 - g, u0 + bw + g, v0 + bd + g], stall: [su[0], 0, su[1], STALL.d], gate: [su[0] - 1.2, su[1]], storeys: I.storeys };
+  }
+  // (its south along its frontage: its body turned narrow to the north side, a gravel approach before it from the lane, its
+  // stall and its garden strip to the south side, the rest of its garden behind)
+  const bw = Math.max(3, Math.min(w - 2 * g, Math.max(5.6, Math.min(roll(R, I.body.d), w - 2 * g - 3.6)))), bd = Math.min(roll(R, I.body.w), d - STALL.d - 2 * g - 3);
+  const u0 = south.u > 0 ? g : w - g - bw, v0 = STALL.d + g, su = south.u > 0 ? [w - g - STALL.w, w - g] : [g, g + STALL.w];
+  return { body: [u0, v0, u0 + bw, v0 + bd], ring: [u0 - g, 0, u0 + bw + g, v0 + bd + g], stall: [su[0], 0, su[1], STALL.d], gate: [su[0] - 1.2, su[1]], storeys: I.storeys };
 }
 
-/** The paddies over a field rect: cells of the region's sizes, each its bund round it. */
+/** A free-standing house's garden: its lot less its body's ring and its stall, as rects in its frame. */
+export const ieGarden = (pl) => lessAll([[0, 0, pl.w, pl.d]], [pl.plan.ring, pl.plan.stall]);
+
+/** The paddies over a field rect: cells of the region's sizes (a strip too narrow for one a bank). */
 function paddiesOf(rect, Rg, R, id) {
-  const [x0, y0, x1, y1] = rect, P = Rg.paddy, out = [];
-  if (x1 - x0 < 4 || y1 - y0 < 4) return out;
-  const cuts = (a, b, rail) => { const n = Math.max(1, Math.round((b - a) / ((rail[0] + rail[1]) / 2))), ws = Array.from({ length: n }, () => 0.75 + 0.5 * R()), s = ws.reduce((p, q) => p + q, 0); const xs = [a]; ws.forEach((w) => xs.push(xs[xs.length - 1] + ((b - a) * w) / s)); xs[n] = b; return xs; };
-  const xs = cuts(x0, x1, P.w), ys = cuts(y0, y1, P.d);
-  for (let j = 0; j + 1 < ys.length; j++) for (let i = 0; i + 1 < xs.length; i++) out.push({ id: `${id}.${i}.${j}`, rect: [r3(xs[i]), r3(ys[j]), r3(xs[i + 1]), r3(ys[j + 1])] });
+  const [x0, y0, x1, y1] = rect, P = Rg.paddy;
+  if (x1 - x0 < 4 || y1 - y0 < 4) return [{ id, rect: R3(rect), kind: 'bank' }];
+  const cuts = (a, b, rail) => { const n = Math.max(1, Math.round((b - a) / mean(rail))), ws = Array.from({ length: n }, () => 0.75 + 0.5 * R()), s = ws.reduce((p, q) => p + q, 0); const xs = [a]; ws.forEach((w) => xs.push(xs[xs.length - 1] + ((b - a) * w) / s)); xs[n] = b; return xs; };
+  const xs = cuts(x0, x1, P.w), ys = cuts(y0, y1, P.d), out = [];
+  for (let j = 0; j + 1 < ys.length; j++) for (let i = 0; i + 1 < xs.length; i++) out.push({ id: `${id}.${i}.${j}`, rect: [r3(xs[i]), r3(ys[j]), r3(xs[i + 1]), r3(ys[j + 1])], kind: 'paddy' });
   return out;
 }
 
-export function designMachi(spec = {}, { seed = 1, field = null } = {}) {
-  const S0 = readMachi(spec), Rg = REGIONS[S0.region], block = BLOCKS[S0.block], L = S0.length;
-  // ── 1 the street ──
-  const Rs = streamOf(seed, 'machi-street');
-  const lw = r3(roll(Rs, Rg.lane.width)), dS = r3(roll(Rs, Rg.row.depth)), dN = r3(roll(Rs, Rg.row.depth)), F = Rg.paddy.fields;
-  const shrineD = S0.shrine ? Rg.shrine.d : 0;
-  const X0 = ROAD_RUN, X1 = X0 + L, W = r3(X1 + shrineD + EAST_RUN), D = r3(2 * F + dS + lw + dN);
-  const ly0 = F + dS, ly1 = ly0 + lw, lane = { rect: [X0, r3(ly0), r3(X1 + (S0.shrine ? 0 : EAST_RUN)), r3(ly1)], y0: r3(ly0), y1: r3(ly1), yc: r3((ly0 + ly1) / 2), width: lw, gutter: Rg.lane.gutter, drop: Rg.lane.drop };
-  const road = { rect: [0, r3(ly0), X0, r3(ly1)] }, frame = { W, D, margin: S0.margin, X0, X1 };
-  const rows = [{ side: 's', y0: F, y1: r3(ly0), depth: dS }, { side: 'n', y0: r3(ly1), y1: r3(ly1 + dN), depth: dN }];
-  // ── 2 the lots ──
-  const lots = [], roji = [];
-  for (const row of rows) {
-    const seq = cutRow(L, streamOf(seed, 'machi-row', row.side), Rg, S0, block);
-    let x = X0, k = 0;
-    for (const it of seq) {
-      const xa = r3(x), xb = r3(Math.min(X1, x + it.w));
-      x += it.w;
-      if (it.type === 'roji') { roji.push({ id: `${row.side}.r${roji.length}`, rect: [xa, row.y0, xb, row.y1], side: row.side }); continue; }
-      const id = `${row.side}${k++}`, w = r3(xb - xa), d = row.depth;
-      // (the south row's lots face north, their frame turned so ex × ey stays up)
-      const A = row.side === 's' ? [xb, row.y1] : [xa, row.y0], ex = row.side === 's' ? [-1, 0] : [1, 0], ey = row.side === 's' ? [0, -1] : [0, 1];
-      const R = streamOf(seed, 'machi-lot', id);
-      const plan = it.type === 'machiya' ? machiyaPlan(w, d, R) : iePlan(w, d, row.side === 's', R);
-      lots.push({ id, type: it.type, side: row.side, rect: [xa, row.y0, xb, row.y1], A, ex, ey, w, d, plan, shop: it.type === 'machiya' && R() < LOTS.machiya.shop });
-    }
+/** A cell's lane as rects ({ rect, axis }): its east–west run and its north–south arms, centred in its cell. */
+function laneRects(c, h) {
+  const [x0, y0, x1, y1] = c.rect, [cx, cy] = c.centre, a = c.arms, out = [];
+  const H = a.has('w') || a.has('e');
+  if (H) out.push({ rect: [a.has('w') ? x0 : cx - h, cy - h, a.has('e') ? x1 : cx + h, cy + h], axis: 'x' });
+  if (H) { if (a.has('s')) out.push({ rect: [cx - h, y0, cx + h, cy - h], axis: 'y' }); if (a.has('n')) out.push({ rect: [cx - h, cy + h, cx + h, y1], axis: 'y' }); }
+  else out.push({ rect: [cx - h, a.has('s') ? y0 : cy - h, cx + h, a.has('n') ? y1 : cy + h], axis: 'y' });
+  return out.map((l) => ({ ...l, rect: R3(l.rect) }));
+}
+
+/**
+ * A cell's rows: every side of its lane facing open ground (none on the cell's edge, none against more lane), colinear
+ * sides merged; at an inner corner the row along the east–west run keeps the corner, the north–south row starting past
+ * its depth. → [{ line: 'x' | 'y', at, lo, hi, n: [nx, ny], strip }]
+ */
+function rowsOf(c, lanes, d) {
+  const [x0, y0, x1, y1] = c.rect, e = 1e-6, segs = [];
+  for (const { rect: [a0, b0, a1, b1] } of lanes) {
+    segs.push({ line: 'y', at: b0, lo: a0, hi: a1, n: [0, -1] }, { line: 'y', at: b1, lo: a0, hi: a1, n: [0, 1] });
+    segs.push({ line: 'x', at: a0, lo: b0, hi: b1, n: [-1, 0] }, { line: 'x', at: a1, lo: b0, hi: b1, n: [1, 0] });
   }
-  // ── the shrine closing the street's east end: its precinct across both rows, its torii at the lane, its approach on the
-  // lane's line to its hall ──
-  const shrine = S0.shrine ? (() => {
-    const rect = [X1, F, r3(X1 + shrineD), r3(ly1 + dN)], sw = Rg.shrine.sando, hd = 7.5, hw = 9;
-    return { rect, torii: [r3(X1 + 3), lane.yc], sando: [X1, r3(lane.yc - sw / 2), r3(rect[2] - 6 - hd), r3(lane.yc + sw / 2)], hall: [r3(rect[2] - 6 - hd), r3(lane.yc - hw / 2), r3(rect[2] - 6), r3(lane.yc + hw / 2)], toro: [r3(X1 + shrineD * 0.45), lane.yc] };
-  })() : null;
-  // ── 4 the fields ──
-  const Rp = streamOf(seed, 'machi-fields');
-  const fields = [['s', [0, 0, W, F]], ['n', [0, r3(ly1 + dN), W, D]], ['ws', [0, F, X0, r3(ly0)]], ['wn', [0, r3(ly1), X0, r3(ly1 + dN)]], ['es', [r3(X1 + shrineD), F, W, r3(ly0)]], ['en', [r3(X1 + shrineD), r3(ly1), W, r3(ly1 + dN)]]];
-  // (beyond the shrine the lane's line is paddies too; without one the lane runs on east through the fields, the rows'
-  // ends beyond the street paddies)
-  if (S0.shrine) fields.push(['el', [r3(X1 + shrineD), r3(ly0), W, r3(ly1)]]);
-  const paddies = fields.flatMap(([id, r]) => paddiesOf(r, Rg, Rp, id));
-  // (the satoyama's edge: the north fields' outermost corner cells a bamboo grove, not a paddy)
-  const nj = Math.max(-1, ...paddies.filter((p) => p.id.startsWith('n.')).map((p) => +p.id.split('.')[2])), ni = Math.max(-1, ...paddies.filter((p) => p.id.startsWith('n.')).map((p) => +p.id.split('.')[1]));
-  for (const p of paddies) { const [b, i, j] = p.id.split('.'); if (b === 'n' && +j === nj && (+i === 0 || +i === ni)) p.kind = 'grove'; }
-  const east = S0.shrine ? null : { rect: [r3(X1 + EAST_RUN), r3(ly0), W, r3(ly1)] };
-  // ── 5 the levels ──
-  const land = geotownLand(S0.hills, frame, seed, field);
-  for (const pl of lots) { const fx = pl.A[0] + pl.ex[0] * pl.w / 2, fy = pl.A[1]; pl.pad = r3(land.S(fx, fy)); }
+  // (less what lies on the cell's edge, and what another lane rect lies against)
+  const cut = (s) => {
+    if (s.line === 'y' ? Math.abs(s.at - y0) < e || Math.abs(s.at - y1) < e : Math.abs(s.at - x0) < e || Math.abs(s.at - x1) < e) return [];
+    let parts = [[s.lo, s.hi]];
+    for (const { rect: [a0, b0, a1, b1] } of lanes) {
+      const on = s.line === 'y' ? (s.n[1] > 0 ? Math.abs(b0 - s.at) < e : Math.abs(b1 - s.at) < e) : (s.n[0] > 0 ? Math.abs(a0 - s.at) < e : Math.abs(a1 - s.at) < e);
+      if (!on) continue;
+      const [p, q] = s.line === 'y' ? [a0, a1] : [b0, b1];
+      parts = parts.flatMap(([lo, hi]) => (q <= lo + e || p >= hi - e ? [[lo, hi]] : [[lo, Math.max(lo, p)], [Math.min(hi, q), hi]].filter(([u, v]) => v - u > e)));
+    }
+    return parts.map(([lo, hi]) => ({ ...s, lo, hi }));
+  };
+  let rows = segs.flatMap(cut);
+  // (colinear sides facing one way, touching, are one row)
+  rows.sort((p, q) => (p.line + p.at + p.n).localeCompare(q.line + q.at + q.n) || p.lo - q.lo);
+  const merged = [];
+  for (const s of rows) { const m = merged[merged.length - 1]; if (m && m.line === s.line && Math.abs(m.at - s.at) < e && m.n[0] === s.n[0] && m.n[1] === s.n[1] && s.lo <= m.hi + e) m.hi = Math.max(m.hi, s.hi); else merged.push({ ...s }); }
+  const strip = (s) => (s.line === 'y' ? (s.n[1] > 0 ? [s.lo, s.at, s.hi, s.at + d] : [s.lo, s.at - d, s.hi, s.at]) : (s.n[0] > 0 ? [s.at, s.lo, s.at + d, s.hi] : [s.at - d, s.lo, s.at, s.hi]));
+  // (an inner corner: the north–south row starts past the east–west row's depth)
+  for (const v of merged.filter((s) => s.line === 'x')) for (const hz of merged.filter((s) => s.line === 'y')) {
+    const A = strip(v), B = strip(hz), oy0 = Math.max(A[1], B[1]), oy1 = Math.min(A[3], B[3]);
+    if (Math.max(A[0], B[0]) >= Math.min(A[2], B[2]) - e || oy0 >= oy1 - e) continue;
+    if (oy0 <= v.lo + e) v.lo = oy1; else if (oy1 >= v.hi - e) v.hi = oy0;
+  }
+  return merged.filter((s) => s.hi - s.lo > 1).map((s) => ({ ...s, lo: r3(s.lo), hi: r3(s.hi), strip: R3(strip(s)) }));
+}
+
+export function designMachi(spec = {}, { seed = 1, field = null, streets = null } = {}) {
+  const S0 = readMachi(spec), Rg = REGIONS[S0.region], cell = S0.cell, B = Rg.paddy.fields;
+  // ── 1 the layout ──
+  const Rn = S0.layout.length, C = S0.layout[0].length, W = r3(2 * B + C * cell), D = r3(2 * B + Rn * cell);
+  const frame = { W, D, margin: S0.margin, band: B, cell, cols: C, rows: Rn };
+  const Rs = streamOf(seed, 'machi-street'), lw = r3(roll(Rs, Rg.lane.width)), h = lw / 2, depth = r3(roll(Rs, Rg.row.depth));
+  const cells = [];
+  for (let k = 0; k < Rn; k++) for (let i = 0; i < C; i++) {
+    const j = Rn - 1 - k, piece = PIECE_LETTERS[S0.layout[k][i]], rect = R3([B + i * cell, B + j * cell, B + (i + 1) * cell, B + (j + 1) * cell]);
+    cells.push({ id: `${String.fromCharCode(65 + i)}${j + 1}`, i, j, piece, lane: BLOCKS[piece].lane, rect, centre: [r3((rect[0] + rect[2]) / 2), r3((rect[1] + rect[3]) / 2)] });
+  }
+  const at = (i, j) => cells.find((c) => c.i === i && c.j === j) ?? null, nbr = (c, s) => at(c.i + SIDES[s][0], c.j + SIDES[s][1]);
+  // ── 2 the joins: every two neighbouring lane pieces; a shrine joins one only ──
+  for (const c of cells) if (c.lane === 'end') {
+    const cand = SIDE_ORDER.map((s) => [s, nbr(c, s)]).filter(([, q]) => q && q.lane);
+    cand.sort(([sa, a], [sb, b]) => JOIN_FIRST.indexOf(a.piece) - JOIN_FIRST.indexOf(b.piece) || SIDE_ORDER.indexOf(sa) - SIDE_ORDER.indexOf(sb));
+    c.entry = cand[0]?.[0] ?? SIDE_ORDER.find((s) => !nbr(c, s)) ?? 'w';
+  }
+  const joined = (c, s) => { const q = nbr(c, s); if (!q || !c.lane || !q.lane) return false; if (c.lane === 'end' && c.entry !== s) return false; if (q.lane === 'end' && q.entry !== OPP[s]) return false; return true; };
+  for (const c of cells) {
+    if (!c.lane) { c.arms = new Set(); continue; }
+    if (c.lane === 'end') { c.arms = new Set([c.entry]); c.joins = joined(c, c.entry) ? [c.entry] : []; continue; }
+    const js = SIDE_ORDER.filter((s) => joined(c, s));
+    c.joins = js;
+    c.arms = new Set(js.length === 0 ? ['w', 'e'] : js.length === 1 ? [js[0], OPP[js[0]]] : js);
+  }
+  // ── 3 the lanes: each lane cell's rects; a lane leaving the layout on through the band to the frame's edge, a port ──
+  const lanes = [], ports = [];
+  for (const c of cells) if (c.lane === 'lane' || c.lane === 'road') for (const l of laneRects(c, h)) lanes.push({ ...l, kind: c.lane, cell: c.id });
+  for (const c of cells) for (const s of c.arms ?? []) {
+    if (nbr(c, s)) continue;
+    const [cx, cy] = c.centre, [x0, y0, x1, y1] = c.rect;
+    const rect = R3({ w: [0, cy - h, x0, cy + h], e: [x1, cy - h, W, cy + h], s: [cx - h, 0, cx + h, y0], n: [cx - h, y1, cx + h, D] }[s]);
+    lanes.push({ rect, axis: s === 'w' || s === 'e' ? 'x' : 'y', kind: 'road', cell: c.id, out: s });
+    const ends = { w: [[0, cy - h], [0, cy + h]], e: [[W, cy - h], [W, cy + h]], s: [[cx - h, 0], [cx + h, 0]], n: [[cx - h, D], [cx + h, D]] }[s];
+    ports.push({ id: `${s}-${c.id}`, side: s, rank: 'lane', width: lw, cell: c.id, from: ends[0].map(r3), to: ends[1].map(r3) });
+  }
+  // ── 4 the rows and their lots ──
+  const rows = [], lots = [], roji = [];
+  for (const c of cells) {
+    if (!LOT_PIECES.has(c.piece)) continue;
+    const mine = lanes.filter((l) => l.cell === c.id && !l.out), Bk = BLOCKS[c.piece];
+    rowsOf(c, mine, depth).forEach((rw, k) => {
+      const ey = rw.n, ex = [ey[1], -ey[0]], dir = rw.line === 'y' ? ex[0] : ex[1], L = rw.hi - rw.lo;
+      // (a row's ends: a free-standing house where its street ends at the cell's edge, its neighbour no street of lots)
+      const endAt = (t) => {
+        const [x0, y0, x1, y1] = c.rect, side = rw.line === 'y' ? (Math.abs(t - x0) < 1e-6 ? 'w' : Math.abs(t - x1) < 1e-6 ? 'e' : null) : (Math.abs(t - y0) < 1e-6 ? 's' : Math.abs(t - y1) < 1e-6 ? 'n' : null);
+        if (!side) return false;
+        const q = nbr(c, side);
+        return !(q && LOT_PIECES.has(q.piece));
+      };
+      const ends = dir > 0 ? [endAt(rw.lo), endAt(rw.hi)] : [endAt(rw.hi), endAt(rw.lo)];
+      const seq = cutRow(L, streamOf(seed, 'machi-row', `${c.id}:${k}`), Rg, S0, Bk.lots.street, Bk.lots.ends, ends);
+      rows.push({ id: `${c.id}:${k}`, cell: c.id, piece: c.piece, ...rw, depth, length: r3(L), lots: [] });
+      const pt = (t) => (rw.line === 'y' ? [t, rw.at] : [rw.at, t]);
+      let u = 0, n = 0;
+      for (const it of seq) {
+        const ta = dir > 0 ? rw.lo + u : rw.hi - u - it.w, tb = ta + it.w;
+        u += it.w;
+        const A = pt(dir > 0 ? ta : tb), far = [A[0] + ex[0] * it.w + ey[0] * depth, A[1] + ex[1] * it.w + ey[1] * depth];
+        const rect = R3([Math.min(A[0], far[0]), Math.min(A[1], far[1]), Math.max(A[0], far[0]), Math.max(A[1], far[1])]);
+        if (it.type === 'roji') { roji.push({ id: `${c.id}:${k}.r${roji.length}`, rect, axis: rw.line === 'y' ? 'y' : 'x', cell: c.id }); continue; }
+        const id = `${c.id}:${k}.${n++}`, w = r3(it.w), R = streamOf(seed, 'machi-lot', id);
+        const plan = it.type === 'machiya' ? machiyaPlan(w, depth, R) : iePlan(w, depth, southOf(ex, ey), R);
+        lots.push({ id, cell: c.id, row: `${c.id}:${k}`, type: it.type, rect, A: A.map(r3), ex, ey, w, d: depth, plan, shop: it.type === 'machiya' && R() < LOTS.machiya.shop });
+        rows[rows.length - 1].lots.push(id);
+      }
+    });
+  }
+  // ── 6 the shrines: a precinct its cell, its frame's front where its lane meets it ──
+  const shrines = cells.filter((c) => c.lane === 'end').map((c) => {
+    const ey = SIDES[OPP[c.entry]], ex = [ey[1], -ey[0]], [x0, y0, x1, y1] = c.rect;
+    // (its front corner: the one from which ex and ey both run into the cell)
+    const A = [ex[0] + ey[0] >= 0 ? x0 : x1, ex[1] + ey[1] >= 0 ? y0 : y1];
+    const sw = Rg.shrine.sando, [hw, hd] = Rg.shrine.hall, m = cell / 2;
+    return { id: c.id, cell: c.id, rect: c.rect, entry: c.entry, joined: (c.joins ?? []).length > 0, frame: { A, ex, ey }, torii: [m, 3], sando: [m - sw / 2, 0, m + sw / 2, cell - 6 - hd], hall: [m - hw / 2, cell - 6 - hd, m + hw / 2, cell - 6], toro: [m, cell * 0.45] };
+  });
+  const toW = (F, u, v) => [F.A[0] + F.ex[0] * u + F.ey[0] * v, F.A[1] + F.ex[1] * u + F.ey[1] * v];
+  for (const s of shrines) { const a = toW(s.frame, ...s.sando.slice(0, 2)), b = toW(s.frame, ...s.sando.slice(2)); s.sandoRect = R3([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]); }
+  // ── 7 the fields: what the rows leave in the lane pieces, the fields' pieces, the band ──
+  const Rp = streamOf(seed, 'machi-fields'), paddies = [];
+  for (const c of cells) {
+    if (c.lane === 'end') continue;
+    const cuts = [...lanes.filter((l) => l.cell === c.id && !l.out).map((l) => l.rect), ...rows.filter((r) => r.cell === c.id && r.lots.length).map((r) => r.strip)];
+    lessAll([c.rect], cuts).forEach((r, k) => paddies.push(...paddiesOf(r, Rg, Rp, `${c.id}.${k}`)));
+  }
+  const band = [['bs', [0, 0, W, B]], ['bn', [0, D - B, W, D]], ['bw', [0, B, B, D - B]], ['be', [W - B, B, W, D - B]]];
+  for (const [id, r] of band) lessAll([r], lanes.filter((l) => l.out).map((l) => l.rect)).forEach((q, k) => paddies.push(...paddiesOf(q, Rg, Rp, `${id}${k}`)));
+  // (the satoyama's edge: the north band's two far corner paddies a bamboo grove)
+  const north = paddies.filter((p) => p.id.startsWith('bn') && p.kind === 'paddy' && Math.abs(p.rect[3] - D) < 1e-6).sort((p, q) => p.rect[0] - q.rect[0]);
+  if (north.length) { north[0].kind = 'grove'; north[north.length - 1].kind = 'grove'; }
+  // ── 8 the levels ──
+  const land = geotownLand(S0.hills, frame, seed, field, streets);
+  for (const pl of lots) { const fx = pl.A[0] + pl.ex[0] * pl.w / 2, fy = pl.A[1] + pl.ex[1] * pl.w / 2; pl.pad = r3(land.S(fx, fy)); }
   for (const p of paddies) { const [x0, y0, x1, y1] = p.rect; p.level = r3(land.N((x0 + x1) / 2, (y0 + y1) / 2)); }
-  if (shrine) shrine.pad = r3(land.S(shrine.rect[0] + 2, lane.yc));
-  // ── 6 the ledger ──
+  for (const s of shrines) { const e = toW(s.frame, cell / 2, 0); s.pad = r3(land.S(e[0], e[1])); }
+  for (const p of ports) p.z = [r3(land.S(...p.from)), r3(land.S(...p.to))];
+  // ── 9 the ledger ──
   const ledger = Object.fromEntries(['lane', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'gap', 'precinct', 'sando', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
-  const gut = Math.min(lane.gutter, lw / 4);
-  ledger.gutter += 2 * gut * (lane.rect[2] - lane.rect[0]); ledger.lane += area(lane.rect) - 2 * gut * (lane.rect[2] - lane.rect[0]);
-  ledger.road += area(road.rect) + (east ? area(east.rect) : 0);
+  const gut = Math.min(Rg.lane.gutter, lw / 4);
+  for (const l of lanes) {
+    if (l.kind === 'road') { ledger.road += area(l.rect); continue; }
+    const run = l.axis === 'x' ? l.rect[2] - l.rect[0] : l.rect[3] - l.rect[1];
+    ledger.gutter += 2 * gut * run; ledger.lane += area(l.rect) - 2 * gut * run;
+  }
   for (const r of roji) ledger.roji += area(r.rect);
   for (const pl of lots) {
-    const P = pl.plan, A = pl.w * pl.d;
+    const P = pl.plan;
     pl.alloc = pl.type === 'machiya'
       ? { house: area(P.house) + area(P.corridor) + area(P.wing), court: area(P.court), kura: P.kura ? area(P.kura) : 0, garden: area(P.garden) - (P.kura ? area(P.kura) : 0) }
-      : { house: area(P.body), gap: area(P.ring) - area(P.body), stall: area(P.stall), garden: A - area(P.ring) - area(P.stall) };
+      : { house: area(P.body), gap: area(P.ring) - area(P.body) - overlap(P.ring, P.stall), stall: area(P.stall), garden: ieGarden(pl).reduce((a, r) => a + area(r), 0) };
     for (const [k, v] of Object.entries(pl.alloc)) ledger[k] += v;
   }
-  if (shrine) { const s = area(shrine.sando); ledger.sando += s; ledger.precinct += area(shrine.rect) - s; }
+  for (const s of shrines) { const a = area(s.sandoRect); ledger.sando += a; ledger.precinct += area(s.rect) - a; }
   for (const p of paddies) {
     if (p.kind === 'grove') { ledger.grove += area(p.rect); continue; }
+    if (p.kind === 'bank') { ledger.bund += area(p.rect); continue; }
     const [x0, y0, x1, y1] = p.rect, b = Rg.paddy.bund / 2, inner = area([x0 + b, y0 + b, x1 - b, y1 - b]); ledger.paddy += inner; ledger.bund += area(p.rect) - inner;
   }
   for (const k of Object.keys(ledger)) ledger[k] = r3(ledger[k]);
-  const design = { spec: S0, seed, region: { id: S0.region, ...Rg }, block: { id: S0.block, ...block }, frame, lane, road, east, rows, lots, roji, shrine, paddies, land };
+  // (what a geocity reads of a composed town: its plots and their pads, its buildings' ground, its ledger as a town's)
+  const lotRect = (pl, [u0, v0, u1, v1]) => { const a = [pl.A[0] + pl.ex[0] * u0 + pl.ey[0] * v0, pl.A[1] + pl.ex[1] * u0 + pl.ey[1] * v0], b = [pl.A[0] + pl.ex[0] * u1 + pl.ey[0] * v1, pl.A[1] + pl.ex[1] * u1 + pl.ey[1] * v1]; return R3([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]); };
+  const surfaces = lots.flatMap((pl) => (pl.type === 'machiya' ? [pl.plan.house, pl.plan.wing, ...(pl.plan.kura ? [pl.plan.kura] : [])] : [pl.plan.body]).map((r) => ({ cls: 'house', plot: pl.id, rect: lotRect(pl, r) })));
+  const design = {
+    spec: S0, seed, region: { id: S0.region, ...Rg }, frame, lane: { width: lw, gutter: Rg.lane.gutter, drop: Rg.lane.drop }, depth,
+    cells: cells.map(({ arms, ...c }) => ({ ...c, arms: [...(arms ?? [])] })), lanes, rows, lots, roji, shrines, paddies, ports, land,
+    plots: lots, surfaces,
+  };
   design.ledger = ledger;
   design.laws = machiLaws(design);
   return design;

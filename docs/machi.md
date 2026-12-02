@@ -8,8 +8,45 @@ that names `plan: 'machi'` is laid by [geotown/machi/](../control/lib/graph/geot
 is untouched.
 
 ```json
-{ "kind": "geocube", "cube": "valley-morning", "show": "geotown", "geotown": { "plan": "machi", "length": 160 } }
+{ "kind": "geocube", "cube": "valley-morning", "show": "geotown",
+  "geotown": { "plan": "machi", "layout": ["FFHFF", "FTTTF", "RTFTS", "FTTTF", "FFHFF"], "cell": 72 } }
 ```
+
+## Pieces that connect
+
+A machi is composed of pieces, a cell each, as a geotown neighbourhood is composed of its segments. `layout` is rows of
+letters, the first the north row (default `['TTS']`, a post town's street closed by its shrine):
+
+| letter | piece | what it holds |
+|---|---|---|
+| `T` | `shukuba` | townhouses built to the lane both sides; a free-standing house where the street ends |
+| `H` | `houses` | free-standing houses along the lane, each garden to its south |
+| `S` | `shrine` | its torii where its lane meets it, its approach, lanterns, hall and grove |
+| `R` | `road` | a road through the paddies, no lots |
+| `F` | `fields` | paddies, no lane |
+
+- **Joins are emergent.**
+  - Every two neighbouring pieces that carry a lane join, and a piece's lane takes its joins' shape: a straight, a bend,
+    a tee or a crossing.
+  - A piece with one join runs straight through, and one with none runs west to east.
+  - A shrine joins one neighbour only: a townhouse piece first, then houses, then a road; ties break by side, west
+    first.
+  - Lanes are one width for the town, centred in their cells, so a lane always meets its neighbour's at their shared
+    edge.
+- **Rows turn corners.**
+  - Every side of a lane that faces open ground is a row of lots, its depth the region's, and colinear sides merge.
+  - At an inner corner the east–west row keeps the corner and the north–south row starts past its depth.
+  - What the rows leave is paddy.
+- **Ports.**
+  - A lane that leaves the layout runs on through the band of fields to the frame's edge. There it is a port
+    (`geotown.ports`: its side, rank, width, its two edges `from` and `to`, and its ground `z`), as a geotown's
+    perimeter streets are.
+  - A geocity's streets, or another machi, join it there.
+- **Geocity.** A geocity lays a machi in a neighbourhood: `geotowns: { D3: { plan: 'machi', layout? } }`.
+  - Without a layout one is fitted: a row of townhouse pieces across the neighbourhood's middle, closed by a shrine
+    where three or more fit.
+  - Its lanes lie on the metro's streets' ground, so they meet the metro's streets at one height.
+  - Its laws are read beside the metro's `geotowns` law. A machi is laid in a neighbourhood, never in one block.
 
 ## Principles
 
@@ -21,46 +58,45 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
    deep. Law `frontage`.
 3. **The lane is shared.** No kerb and no walk: a stone gutter at each edge, the houses built to it. Law `lane-shared`.
 4. **The edge is a wall.** The building's own face to the lane; an earthen wall or a bamboo fence at its back; a block
-   wall round a free-standing house. Law `built-up` (the townhouses hold the frontage between the ends' houses).
-5. **The sun orients a free-standing house.** Its garden lies to its south, whichever side of the lane it stands: the
-   north row's house stands at its lot's back, the south row's at its front. Law `sun-side`.
-6. **The sacred is woven in.** A shrine closes the street: its torii, its flagged approach, its stone lanterns, its hall
-   and its grove. Law `sacred-in-reach`.
+   wall round a free-standing house. Law `built-up` (the townhouses hold their rows, the ends' houses apart).
+5. **The sun orients a free-standing house.** Its garden lies to its south whichever way its lane runs: behind it, before
+   it, or to its side with the body turned narrow to the north. Law `sun-side`.
+6. **The sacred is woven in.** A shrine closes a lane. Law `sacred-in-reach`.
 7. **The town meets its fields abruptly.** Paddies, each level within its bunds and terraced on the land, from the last
-   lot's back wall; a bamboo grove at the fields' far corners. Law `field-edge`.
-8. **The roofscape is the identity.** Grey tile, a pent roof (hisashi) between the storeys run on from house to house.
+   lot's back wall; a bamboo grove at the band's far corners. Laws `field-edge` and `clear`.
+8. **The roofscape is the identity.** Grey tile, a pent roof (hisashi) between the storeys run on from house to house,
+   dark timber; plaster on the storehouses and a share of the upper fronts only (the region's `plaster`).
 9. **No lawn anywhere.** The soft ground is courts, gardens, a precinct, paddies, bunds and groves. Law `no-lawn`.
+10. **One town.** Its pieces are joined, every shrine reached. Law `joined`.
 
-## Vocabulary (rows, not code)
+## Code
 
 - `machi/plan.js` holds the rows:
-  - **Blocks** (`BLOCKS`): how lots and lanes are laid. Today only `shukuba` (a post town strung along one road).
-  - **Lots** (`LOTS`): what a lot holds and its rails. Today `machiya` (townhouse) and `ie` (free-standing house).
+  - **Pieces** (`BLOCKS`, with `PIECE_LETTERS`).
+  - **Lots** (`LOTS`): `machiya` (townhouse) and `ie` (free-standing house).
   - **Surfaces** (`SURFACES`): every square metre of the ledger is one of these.
-  - **Regions** (`REGIONS`): each region's section, rails, paints, trees and fleet. Today `japan`.
+  - **Regions** (`REGIONS`): each region's section, rails, paints, plaster share, trees and fleet. Today `japan`.
 - `machi/design.js` lays the map:
-  - the street, then the lots and roji;
-  - each lot's own plan in its frame;
-  - the paddies and the land's levels (`geotownLand`, shared with the geotown);
-  - the ledger.
+  - the layout, its joins and the lanes' rects;
+  - the rows round the corners and their lots, each with its own plan;
+  - the shrines in their own frames;
+  - the paddies, the band, the ports, the levels (`geotownLand`, shared with the geotown) and the ledger.
+- `machi/laws.js` holds the principles as laws. `machi/rects.js` holds the rect arithmetic.
 - `machi/build.js` builds each building in its lot's frame as faces:
   - roofs: `gableRoof` (kirizuma), `irimoyaRoof` (hip-and-gable), `pentRoof` (hisashi);
   - fronts: `lattice` (koshi), `inuyarai`, `mushiko`, `noren`, `lantern`;
   - buildings: the townhouse, the storehouse, the free-standing house and the shrine's hall;
-  - placed in the world: the torii, the stone lantern and the concrete utility pole.
+  - small pieces: `toriiOf` (in its own frame), the stone lantern and the concrete pole.
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
-  `plan: 'machi'`, the lots, the counts, the ledger and the laws.
+  `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 
 ## What is next
 
-- Blocks:
+- Pieces:
   - a residential `machi` superblock: free-standing houses and small apartments on a bent web of roji, block walls,
     curve mirrors, a vending machine, a corner konbini;
-  - the post-town street as the spine of such blocks, with a covered shotengai.
+  - a covered shotengai.
 - Lot types from other regions, as rows:
   - the Nanyang shophouse with its five-foot way;
   - courtyard lots (siheyuan, hanok), with curved eaves lifted from the landmark builders;
   - the Hội An tube house and the canal town.
-- Geocity: a machi as a metro's outskirts.
-
-The board of references each was read from is the branch's plan.
