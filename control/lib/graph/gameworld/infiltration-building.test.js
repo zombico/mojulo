@@ -132,6 +132,8 @@ describe('a stealth level in a building', () => {
     expect(lifts[1].rect[1]).toBeGreaterThan(lifts[0].rect[3]);                     // (the second past the first, on the head quay)
     const St = infiltrationStage({}, P2);
     expect(St.moored).toBeUndefined(); expect(St.shipSea).toBeTruthy();
+    // (the second opening a well kept dry of the basin's water: the ship's sea is clipped out of it)
+    expect(buildingOf(P2).wells).toEqual([lifts[1].rect]); expect(St.shipSea.dry).toEqual(lifts[1].rect);
     expect(() => readInfiltration({ ...w, ground: { building: { ...w.ground.building, ship: { vehicle: 'supply ship', at: [0, -8], walked: true } } } })).toThrow(/walked is false/);
   });
 

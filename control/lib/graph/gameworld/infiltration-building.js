@@ -28,7 +28,8 @@
  * of its stock (the program's `bare`: a sea pen's quays without their freight), its walls, doors and lamps kept.
  * `buildingOf(P)` carries them onto the plan.
  *
- *   buildingOf(P)     → { recipe, world([x, y]) → [x, y], floor, heading(rad) → rad, hall: { min, max }, opening? }
+ *   buildingOf(P)     → { recipe, world([x, y]) → [x, y], floor, heading(rad) → rad, hall: { min, max }, opening?, wells? }
+ *                       (opening: the first lift's rect through the hall's floor, a sea pen's basin; wells: the others)
  *
  * The plan is read once a building (its stage assembled dry to find its hall: the slow part).
  */
@@ -118,11 +119,13 @@ export function buildingOf(P) {
         props.push({ id: `${hall.id}/cage/console-${n + 1}`, kind: 'test-console', room: hall.id, at: [r3(q.at[0]), r3(y)], facing: north ? '+y' : '-y' });
       });
     }
-    HALLS.set(key, { recipe: { ...recipe, ...(parked.length ? { parked } : {}), ...(props ? { props } : {}) }, hall: hall.box, whole, ...(lift ? { opening: lift.rect } : {}) });
+    // (and its other openings through the hall's floor, past the first: a platform's well, kept dry of the basin's water)
+    const wells = (dry.anchors ?? []).filter((a) => a.kind === 'lift' && a !== lift && a.rect && String(a.id).includes(`-${role}`)).map((a) => a.rect);
+    HALLS.set(key, { recipe: { ...recipe, ...(parked.length ? { parked } : {}), ...(props ? { props } : {}) }, hall: hall.box, whole, ...(lift ? { opening: lift.rect } : {}), ...(wells.length ? { wells } : {}) });
     if (HALLS.size > 4) HALLS.delete(HALLS.keys().next().value);
   }
   // (the frame's origin: the hall's middle, or the lobby's front doorway, its way in: the program's lobby opens on -y)
   const H = HALLS.get(key), c = H.whole ? [(H.hall.min[0] + H.hall.max[0]) / 2, H.hall.min[1]] : [(H.hall.min[0] + H.hall.max[0]) / 2, (H.hall.min[1] + H.hall.max[1]) / 2], floor = r3(H.hall.min[2]);
   const world = (p) => [r3(c[0] + p[0]), r3(c[1] + p[1])];
-  return { recipe: H.recipe, world, floor, heading: (a) => a, hall: H.hall, ...(H.opening ? { opening: H.opening } : {}) };
+  return { recipe: H.recipe, world, floor, heading: (a) => a, hall: H.hall, ...(H.opening ? { opening: H.opening } : {}), ...(H.wells ? { wells: H.wells } : {}) };
 }

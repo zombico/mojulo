@@ -34,6 +34,9 @@ const { readGameworld } = await import('../../../lib/graph/gameworld/world.js');
 const { gameStages, stageLevelOrder } = await import('../../../lib/graph/gameworld/levels.js');
 const { resolveWorldScene } = await import('../../../lib/graph/worlds/world-scene.js');
 const { emitThreeWorld } = await import('../../../lib/graph/scene/scene-three.js');
+const { levelSheet } = await import('../../../lib/graph/gameworld/sound-sheet.js');
+const { cueSheet, levelScore, onScore } = await import('../../../lib/graph/gameworld/cue-sheet.js');
+const { seedOfRef } = await import('../../../lib/graph/beats/field-cue.js');
 
 const W = JSON.parse(fs.readFileSync(opt('--world') ? path.resolve(opt('--world')) : path.join(here, 'world.json'), 'utf8')), out = path.resolve(opt('--out', 'jericho'));
 const G = readGameworld(W), only = opt('--level');
@@ -64,7 +67,12 @@ if (castRefs) console.log(`jericho: cast ${heroRef} · ${Object.entries(guardRef
 fs.mkdirSync(out, { recursive: true });
 for (const st of gameStages(W)) {
   if (only && st.level !== only) continue;
-  const ref = `${W.id}-level-${st.level}-0`, L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}), ...(guardRefs ? { guardRefs } : {}) });
+  // (its sounds and its score, as the runner's are: the world's `sound` on every level, its `music` cue for the level;
+  // gameworld/runner.js sheetOf)
+  const ref = `${W.id}-level-${st.level}-0`, sheet = levelSheet(G, { manifest: st.manifest ?? null });
+  const score = onScore(G) && st.manifest?.audio?.soundtrack === undefined ? levelScore(W, st.level, { sheet: cueSheet(W, { game: seedOfRef(`${W.id}-game`) }) }) : null;
+  const audio = sheet || score ? { ...(sheet ?? st.manifest?.audio ?? {}), ...(score ?? {}) } : null;
+  const L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}), ...(guardRefs ? { guardRefs } : {}), ...(audio ? { audio } : {}) });
   // (a level the geocube builds, a stealth level's site, or a building its program builds: in the seventh generation, its
   // form render, its rooms lit by their own lamps and its craft drawn as the shelf draws them)
   const formEra = L.args.manifest.kind === 'geocube' || (L.args.manifest.kind === 'stage' && L.args.manifest.program);

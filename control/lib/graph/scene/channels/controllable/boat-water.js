@@ -16,7 +16,7 @@ import { aquaPatchScript } from '../aqua-glsl.js';
 //   its spray    off its chines and its rooster tails on the plane, off its bow wave displacing
 // Its own frame loop, a frame behind the world's at most; seeded dice for the spray.
 //
-// A SHIP AT SEA (`ship`, a level's `shipSea`: { at, heading, speed, z, sea }): the same water under a ship the level holds
+// A SHIP AT SEA (`ship`, a level's `shipSea`: { at, heading, speed, z, sea, dry? }): the same water under a ship the level holds
 // still and plays on (an infiltration level's deck, gameworld/infiltration-level.js), as if it made way at `speed`: the
 // swell and the wake's trail run past it astern, its Kelvin field stands where a moving hull's does, the sheet laid at
 // its waterline `z`. No boat is driven; its numbers are the level's.
@@ -40,6 +40,8 @@ export function boatWaterScript(ship = null) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aAqFoam', new THREE.BufferAttribute(fa, 1)); geo.setIndex(idx);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, transparent: true, depthWrite: false });
+    // (a ship's water kept out of a dry rect, \`dry\` [x0, y0, x1, y1]: four planes clipping only where all four do, inside it)
+    if (__bwShip && Array.isArray(__bwShip.dry)) { const [x0, y0, x1, y1] = __bwShip.dry; renderer.localClippingEnabled = true; mat.clipIntersection = true; mat.clippingPlanes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), x0), new THREE.Plane(new THREE.Vector3(1, 0, 0), -x1), new THREE.Plane(new THREE.Vector3(0, -1, 0), y0), new THREE.Plane(new THREE.Vector3(0, 1, 0), -y1)]; }
     const UQ = __aqPatch(mat, SEA.look, { sun: [0.4, 0.3, 0.8], foamCol: SEA.foamCol || [0.94, 0.97, 0.98], refract: 0.04 });
     const sheet = new THREE.Mesh(geo, mat); sheet.renderOrder = 1; sheet.raycast = () => {}; sheet.frustumCulled = false; __aqShared.meshes.push(sheet); scene.add(sheet);
     const SW = SEA.swell.map((w) => ({ ...w, k: 2 * Math.PI / w.length, om: Math.sqrt(__bwG * 2 * Math.PI / w.length), dx: Math.cos(w.dir), dy: Math.sin(w.dir) }));

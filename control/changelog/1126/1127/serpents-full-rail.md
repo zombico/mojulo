@@ -446,3 +446,11 @@
   machine through its fold as an animation. A building's `clear: true` leaves its hall bare of its stock (the program's
   `bare`, by role: a sea pen's quays without their freight). The aftermath's walker is painted arctic white against the
   dock, folds into its rolled form in eight poses, and its quays stand clear.
+- Night Op, a theme card for a stealth game's quiet (`theme-cards/night-op.json`): low glass, a hairline, a cold
+  blue-grey, no tape, slant or slam; the jericho world wears it. A moored ship's sea in a building keeps its hall's
+  second opening dry (`shipSea.dry`, the building's `wells`): a platform's well over the undercroft is not the basin.
+  The jericho build hears its levels as the runner does (the world's `sound` sheet and its `music` cue for the level).
+  The aftermath: no boss band, the klaxon a sound; a sound on each beat (the klaxon, the platform's creak, footfalls,
+  the gun, the blasts, the fold's clanks, the dive); its score tension under the level, battle as the floor opens, the
+  level's own again at the dive; the radio over the action (both ends surprised) and, at the close, Chandler telling
+  Coral to get out.

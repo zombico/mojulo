@@ -3,9 +3,7 @@
   "name": "Hidden Jericho",
   "ui": {
     "theme": {
-      "from": "field-brief",
-      "slant": "none",
-      "scale": "compact"
+      "from": "night-op"
     },
     "colour": "theme",
     "radar": {
@@ -4029,17 +4027,13 @@
             {
               "do": [
                 {
-                  "warning": {
-                    "title": "ALERT",
-                    "say": "WALKER BAY: PLATFORM RISING",
-                    "ttl": 4
-                  }
-                },
-                {
                   "screen": {
                     "tint": "#8a0c0c",
                     "for": 0.7
                   }
+                },
+                {
+                  "sound": "alarm"
                 }
               ]
             },
@@ -4064,12 +4058,17 @@
               "wait": 1.4
             },
             {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
+              "do": [
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "alarm"
                 }
-              }
+              ]
             },
             {
               "wait": 1.4
@@ -4111,6 +4110,15 @@
                     ],
                     "seconds": 7
                   }
+                },
+                {
+                  "sound": "metal-creak"
+                },
+                {
+                  "sound": "falling-debris"
+                },
+                {
+                  "music": "battle"
                 }
               ]
             },
@@ -4126,12 +4134,17 @@
               "wait": 1.2
             },
             {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
+              "do": [
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "alarm"
                 }
-              }
+              ]
             },
             {
               "wait": 1.2
@@ -4163,12 +4176,17 @@
               "wait": 1.2
             },
             {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
+              "do": [
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "alarm"
                 }
-              }
+              ]
             },
             {
               "wait": 1.2
@@ -4192,25 +4210,30 @@
               "for": 0.5
             },
             {
-              "do": {
-                "glide": {
-                  "who": "siege",
-                  "to": [
-                    [
-                      102,
-                      146,
-                      12.5
+              "do": [
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      [
+                        102,
+                        146,
+                        12.5
+                      ],
+                      [
+                        94,
+                        136,
+                        12.5
+                      ]
                     ],
-                    [
-                      94,
-                      136,
-                      12.5
-                    ]
-                  ],
-                  "speed": 4,
-                  "face": -77
+                    "speed": 4,
+                    "face": -77
+                  }
+                },
+                {
+                  "sound": "mech-land-heavy"
                 }
-              }
+              ]
             },
             {
               "do": [
@@ -4225,6 +4248,9 @@
                     "tint": "#8a0c0c",
                     "for": 0.7
                   }
+                },
+                {
+                  "sound": "mech-step-heavy"
                 }
               ]
             },
@@ -4244,6 +4270,9 @@
                     "tint": "#8a0c0c",
                     "for": 0.7
                   }
+                },
+                {
+                  "sound": "mech-step-heavy"
                 }
               ]
             },
@@ -4263,6 +4292,9 @@
                     "tint": "#8a0c0c",
                     "for": 0.7
                   }
+                },
+                {
+                  "sound": "mech-step-heavy"
                 }
               ]
             },
@@ -4282,6 +4314,9 @@
                     "tint": "#8a0c0c",
                     "for": 0.7
                   }
+                },
+                {
+                  "sound": "mech-step-heavy"
                 }
               ]
             },
@@ -4301,6 +4336,9 @@
                     "tint": "#8a0c0c",
                     "for": 0.7
                   }
+                },
+                {
+                  "sound": "mech-step-heavy"
                 }
               ]
             },
@@ -4320,6 +4358,9 @@
                     "tint": "#8a0c0c",
                     "for": 0.7
                   }
+                },
+                {
+                  "sound": "mech-step-heavy"
                 }
               ]
             },
@@ -4357,6 +4398,9 @@
                     "k": 0.6,
                     "for": 0.3
                   }
+                },
+                {
+                  "sound": "cannon"
                 }
               ]
             },
@@ -4381,6 +4425,9 @@
                     "k": 1,
                     "for": 0.9
                   }
+                },
+                {
+                  "sound": "huge-explosion"
                 }
               ]
             },
@@ -4410,6 +4457,9 @@
                     "is": "blast",
                     "scale": 2
                   }
+                },
+                {
+                  "sound": "big-explosion"
                 }
               ]
             },
@@ -4438,6 +4488,12 @@
                     ],
                     "is": "smoke"
                   }
+                },
+                {
+                  "sound": "falling-debris"
+                },
+                {
+                  "sound": "metal-tear"
                 }
               ]
             },
@@ -4474,97 +4530,137 @@
               "for": 0.5
             },
             {
-              "do": {
-                "transfigure": {
-                  "who": "siege",
-                  "into": "siege-fold-1",
-                  "with": "cut"
+              "do": [
+                {
+                  "transfigure": {
+                    "who": "siege",
+                    "into": "siege-fold-1",
+                    "with": "cut"
+                  }
+                },
+                {
+                  "sound": "metal-impact"
                 }
-              }
+              ]
             },
             {
               "wait": 0.3
             },
             {
-              "do": {
-                "transfigure": {
-                  "who": "siege-fold-1",
-                  "into": "siege-fold-2",
-                  "with": "cut"
+              "do": [
+                {
+                  "transfigure": {
+                    "who": "siege-fold-1",
+                    "into": "siege-fold-2",
+                    "with": "cut"
+                  }
+                },
+                {
+                  "sound": "armour-clank"
                 }
-              }
+              ]
             },
             {
               "wait": 0.3
             },
             {
-              "do": {
-                "transfigure": {
-                  "who": "siege-fold-2",
-                  "into": "siege-fold-3",
-                  "with": "cut"
+              "do": [
+                {
+                  "transfigure": {
+                    "who": "siege-fold-2",
+                    "into": "siege-fold-3",
+                    "with": "cut"
+                  }
+                },
+                {
+                  "sound": "metal-impact"
                 }
-              }
+              ]
             },
             {
               "wait": 0.3
             },
             {
-              "do": {
-                "transfigure": {
-                  "who": "siege-fold-3",
-                  "into": "siege-fold-4",
-                  "with": "cut"
+              "do": [
+                {
+                  "transfigure": {
+                    "who": "siege-fold-3",
+                    "into": "siege-fold-4",
+                    "with": "cut"
+                  }
+                },
+                {
+                  "sound": "armour-clank"
                 }
-              }
+              ]
             },
             {
               "wait": 0.3
             },
             {
-              "do": {
-                "transfigure": {
-                  "who": "siege-fold-4",
-                  "into": "siege-fold-5",
-                  "with": "cut"
+              "do": [
+                {
+                  "transfigure": {
+                    "who": "siege-fold-4",
+                    "into": "siege-fold-5",
+                    "with": "cut"
+                  }
+                },
+                {
+                  "sound": "metal-impact"
                 }
-              }
+              ]
             },
             {
               "wait": 0.3
             },
             {
-              "do": {
-                "transfigure": {
-                  "who": "siege-fold-5",
-                  "into": "siege-fold-6",
-                  "with": "cut"
+              "do": [
+                {
+                  "transfigure": {
+                    "who": "siege-fold-5",
+                    "into": "siege-fold-6",
+                    "with": "cut"
+                  }
+                },
+                {
+                  "sound": "armour-clank"
                 }
-              }
+              ]
             },
             {
               "wait": 0.3
             },
             {
-              "do": {
-                "transfigure": {
-                  "who": "siege-fold-6",
-                  "into": "siege-fold-7",
-                  "with": "cut"
+              "do": [
+                {
+                  "transfigure": {
+                    "who": "siege-fold-6",
+                    "into": "siege-fold-7",
+                    "with": "cut"
+                  }
+                },
+                {
+                  "sound": "metal-impact"
                 }
-              }
+              ]
             },
             {
               "wait": 0.3
             },
             {
-              "do": {
-                "transfigure": {
-                  "who": "siege-fold-7",
-                  "into": "siege-tank",
-                  "with": "cut"
+              "do": [
+                {
+                  "transfigure": {
+                    "who": "siege-fold-7",
+                    "into": "siege-tank",
+                    "with": "cut"
+                  }
+                },
+                {
+                  "sound": "armour-clank"
                 }
-              }
+              ]
             },
             {
               "wait": 0.3
@@ -4587,32 +4683,42 @@
               "for": 0.5
             },
             {
-              "do": {
-                "glide": {
-                  "who": "siege-tank",
-                  "to": [
-                    [
-                      100,
-                      130,
-                      12.5
+              "do": [
+                {
+                  "glide": {
+                    "who": "siege-tank",
+                    "to": [
+                      [
+                        100,
+                        130,
+                        12.5
+                      ],
+                      [
+                        108,
+                        116,
+                        11.3
+                      ]
                     ],
-                    [
-                      108,
-                      116,
-                      11.3
-                    ]
-                  ],
-                  "speed": 4
+                    "speed": 4
+                  }
+                },
+                {
+                  "sound": "armour-clank"
                 }
-              }
+              ]
             },
             {
               "wait": 5.5
             },
             {
-              "do": {
-                "vanish": "siege-tank"
-              }
+              "do": [
+                {
+                  "vanish": "siege-tank"
+                },
+                {
+                  "sound": "water-impact"
+                }
+              ]
             },
             {
               "wait": 0.8
@@ -4633,17 +4739,28 @@
               "for": 0.5
             },
             {
-              "do": {
-                "glide": {
-                  "who": "sub",
-                  "to": [
-                    108,
-                    44,
-                    -6
-                  ],
-                  "seconds": 10
+              "do": [
+                {
+                  "glide": {
+                    "who": "sub",
+                    "to": [
+                      108,
+                      44,
+                      -6
+                    ],
+                    "seconds": 10
+                  }
+                },
+                {
+                  "sound": "bubbles"
+                },
+                {
+                  "sound": "water-splash"
+                },
+                {
+                  "music": "place"
                 }
-              }
+              ]
             },
             {
               "wait": 6
@@ -4659,20 +4776,26 @@
             },
             {
               "line": {
+                "who": "coral",
+                "say": "It's gone. The walker's gone."
+              }
+            },
+            {
+              "line": {
                 "who": "chandler",
-                "say": "[Chandler: Let it go. We don't know what's past that door.]"
+                "say": "Forget the walker. That alarm woke every guard in Jericho, and they'll sweep the dock first."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "You need to get out of there, Coral. Now. Take the stair and don't stop."
               }
             },
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: It could be a trap.]"
-              }
-            },
-            {
-              "line": {
-                "who": "chandler",
-                "say": "[Chandler: It could. Take the stair. We'll talk on the boat.]"
+                "say": "Moving."
               }
             },
             {
@@ -4687,7 +4810,130 @@
             }
           ]
         }
-      ]
+      ],
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "lines": [
+          {
+            "id": "af-1",
+            "who": "coral",
+            "text": "Chandler, alarms. Did they make me?",
+            "on": {
+              "event": "scene:aftermath:0"
+            },
+            "after": 0.3
+          },
+          {
+            "id": "af-2",
+            "who": "chandler",
+            "text": "No... that's not for you. Something in the bay is moving.",
+            "on": {
+              "event": "scene:aftermath:0"
+            },
+            "after": 3
+          },
+          {
+            "id": "af-3",
+            "who": "coral",
+            "text": "The floor's opening. Something's coming up.",
+            "on": {
+              "event": "scene:aftermath:7"
+            },
+            "after": 0.5
+          },
+          {
+            "id": "af-4",
+            "who": "chandler",
+            "text": "Is that the walker? I thought it was a test frame.",
+            "on": {
+              "event": "scene:aftermath:13"
+            }
+          },
+          {
+            "id": "af-5",
+            "who": "coral",
+            "text": "It's live. It's walking.",
+            "on": {
+              "event": "scene:aftermath:19"
+            },
+            "after": 1.2
+          },
+          {
+            "id": "af-6",
+            "who": "coral",
+            "text": "It's turning its gun on the supply ship. Their own ship!",
+            "on": {
+              "event": "scene:aftermath:19"
+            },
+            "after": 4
+          },
+          {
+            "id": "af-7",
+            "who": "chandler",
+            "text": "A submarine. Under that hull the whole time...",
+            "on": {
+              "event": "scene:aftermath:39"
+            },
+            "after": 1
+          },
+          {
+            "id": "af-8",
+            "who": "coral",
+            "text": "The ship was a shell. They hid a sub inside it.",
+            "on": {
+              "event": "scene:aftermath:39"
+            },
+            "after": 4
+          },
+          {
+            "id": "af-9",
+            "who": "coral",
+            "text": "It's folding itself up.",
+            "on": {
+              "event": "scene:aftermath:43"
+            },
+            "after": 0.4
+          },
+          {
+            "id": "af-10",
+            "who": "chandler",
+            "text": "It's going aboard. They're moving it out tonight.",
+            "on": {
+              "event": "scene:aftermath:61"
+            },
+            "after": 0.5
+          },
+          {
+            "id": "af-11",
+            "who": "coral",
+            "text": "It's diving. I can't stop it from here.",
+            "on": {
+              "event": "scene:aftermath:66"
+            },
+            "after": 1
+          }
+        ]
+      }
+    }
+  },
+  "sound": {
+    "style": "realistic"
+  },
+  "music": {
+    "direction": {
+      "style": "field"
+    },
+    "cues": {
+      "level:aftermath": "tension"
     }
   }
 }

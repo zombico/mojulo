@@ -113,7 +113,8 @@ function penOf(P) {
 }
 
 // (a SHIP MOORED on a site, ground.site.ship: the ship's deck at the apron's floor, the boat water under it at its
-// waterline on a swell a third as tall as the open sea's; built once a ship, as a pen's was)
+// waterline on a swell a third as tall as the open sea's; built once a ship, as a pen's was; in a building, its hall's
+// second opening kept dry, `dry` [x0, y0, x1, y1]: a platform's well over the undercroft is not the basin)
 const MOORED = Object.freeze({ swell: 0.35 });
 function siteShipOf(P) {
   const W = P.site?.ship ?? P.building?.ship; if (!W) return null;
@@ -137,7 +138,7 @@ function siteShipOf(P) {
   const deck = { faces: [...D.faces, ...cf].map((f) => ({ ...f, corners: f.corners.map(on) })), colliders: [...D.colliders, ...cc].map(box) };
   // (the figure stood from its keel: its deck `deckZ` over it, so the keel that far under the floor; ship-deck.js `at`)
   return { figure: D.figure, at: [at[0], at[1], r2(T.floor + D.at[2])], heading, deck,
-    shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
+    shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), ...(T.wells ? { dry: T.wells[0] } : {}), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
 }
 const SITE_SHIPS = new WeakMap();
 const siteShip = (P) => { if (!SITE_SHIPS.has(P)) SITE_SHIPS.set(P, siteShipOf(P)); return SITE_SHIPS.get(P); };
