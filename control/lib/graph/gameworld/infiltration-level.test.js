@@ -141,4 +141,15 @@ describe('an infiltration level on a ship\'s deck', () => {
     expect(() => readInfiltration({ ...DECKED, tasks: undefined })).toThrow(/an exit .* or tasks/);
     expect(P.kit).toEqual(['dart']);
   });
+
+  it("plays a made hero's own moves where it names them: its crouch, its crawl, its climb; none named, the yard's own", () => {
+    const P = readInfiltration(SPEC), refs = { hero: 'h-1' };
+    const clips = (o) => infiltrationCast(G, P, o).figures.hero.clips;
+    const moves = { climb: 'climbUp', vault: 'speedVault', crouch: { idle: 'crouchIdle', walk: 'crouchWalk' }, prone: { idle: 'proneIdle', crawl: 'proneCrawl' } };
+    expect(clips({ refs, moves })).toMatchObject({ crouch_idle: 'crouchIdle', crouch_walk: 'crouchWalk', prone_idle: 'proneIdle', prone_crawl: 'proneCrawl', mantle: 'climbUp', vault: 'speedVault' });
+    // (absent, the yard's fallbacks as they always were; and a stand-in, never a made hero's clips)
+    expect(clips({ refs, moves: null })).toEqual(clips({ refs }));
+    expect(clips({ moves })).toEqual(clips({}));
+    expect(() => infiltrationCast(G, P, { refs, moves: { swim: 'x' } })).toThrow(/not one of the hero's own moves/);
+  });
 });

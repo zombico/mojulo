@@ -1143,7 +1143,7 @@ function withBookUi(G, play) {
   return { ...play, ui: { seed: h % 2147483647 } };
 }
 
-function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, guardRefs = null, castleBossRefs = null } = {}) {
+function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, guardRefs = null, castMoves = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
   // a side map (side-map/level.js): its hero on the lane, its camera on the zones, its falls out of the frame
@@ -1259,7 +1259,8 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   } else if (stage.section === 'infiltration') {
     // AN INFILTRATION LEVEL (infiltration-level.js): the yard's operative at its start, the world's own hero where made,
     // each guard on its round under the garrison's alarm, the backup asleep; the chase the player turns, the aim held
-    const C = infiltrationCast(G, stage.infiltration, { refs: { ...(heroRef ? { hero: heroRef } : {}), ...(gunnerRef ? { guard: gunnerRef } : {}), ...(guardRefs ? { guards: guardRefs } : {}) } });
+    // (and the hero's own moves where the hero was made with them, its crouch, its crawl, its climb: infiltrationCast `moves`)
+    const C = infiltrationCast(G, stage.infiltration, { refs: { ...(heroRef ? { hero: heroRef } : {}), ...(gunnerRef ? { guard: gunnerRef } : {}), ...(guardRefs ? { guards: guardRefs } : {}) }, ...(heroRef && castMoves ? { moves: castMoves } : {}) });
     // (no keys written along the screen's foot: the yard's legend names every move, the takedown, the climb, the
     // weapon menu, before the level has taught one; its lessons, the Liaison's calls, say each key as it is needed)
     // (on a SITE, a geocube's recipe, infiltration-site.js: the cube lights the cast and draws its effects, so only the

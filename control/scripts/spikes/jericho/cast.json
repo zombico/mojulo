@@ -1,6 +1,20 @@
 {
   "hero": {
     "ref": "sk_pfic6csm8l",
+    "moves": {
+      "vault": "speedVault",
+      "roll": "rollForward",
+      "climb": "climbUp",
+      "toss": "throwOverhand",
+      "crouch": {
+        "idle": "crouchIdle",
+        "walk": "crouchWalk"
+      },
+      "prone": {
+        "idle": "proneIdle",
+        "crawl": "proneCrawl"
+      }
+    },
     "mint": {
       "as": "hero",
       "title": "Coral",

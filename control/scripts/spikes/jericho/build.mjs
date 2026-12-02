@@ -18,7 +18,8 @@
  * and its score and no pages (each level is still laid, for its contract).
  *
  * THE CAST (cast.json beside the world, `--cast` another): Coral and the garrison its guards wear, each a ref and the words
- * it was made from (create_character's). Every build plays them: a ref the database does not hold (a fresh session,
+ * it was made from (create_character's), and Coral's `moves`: the clips she was made with for her crouch, crawl, climb,
+ * vault, roll and throw (infiltration-level.js infiltrationCast `moves`). Every build plays them: a ref the database does not hold (a fresh session,
  * another machine) is made again from its words, once, and remembered for that database (`jericho-cast.json` in its
  * data directory), so a build never falls back to the stand-ins unasked. `--hero` and `--garrison` name others over it;
  * `--no-cast`, the stand-ins. The database is the process's (MOJULO_DATA_DIR, else ~/.mojulo's, as the bins resolve it).
@@ -70,6 +71,9 @@ const castRefs = (() => {
   return { hero: sure('hero', CAST.hero), garrison: Object.fromEntries(Object.entries(CAST.garrison ?? {}).map(([k, E]) => [k, sure(k, E)])) };
 })();
 const heroRef = opt('--hero') ?? castRefs?.hero ?? null;
+// (and the cast's hero's own moves, the clips it was made with for its crouch, its crawl, its climb, its vault, its roll
+// and its throw (cast.json `moves`): played where the hero is the cast's, never on another named over it)
+const castMoves = !opt('--hero') && castRefs?.hero && CAST?.hero?.moves ? CAST.hero.moves : null;
 // (the garrison: made guards by the names a level's guards wear, `--garrison rifleman=<ref>,sentry=<ref>`)
 const guardRefs = opt('--garrison') ? Object.fromEntries(opt('--garrison').split(',').map((p) => p.split('='))) : castRefs?.garrison && Object.keys(castRefs.garrison).length ? castRefs.garrison : null;
 if (castRefs) console.log(`jericho: cast ${heroRef} · ${Object.entries(guardRefs ?? {}).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
@@ -84,7 +88,7 @@ for (const st of gameStages(W)) {
   const ref = `${W.id}-level-${st.level}-0`, sheet = levelSheet(G, { manifest: st.manifest ?? null });
   const score = onScore(G) && st.manifest?.audio?.soundtrack === undefined ? levelScore(W, st.level, { sheet: cueSheet(W, { game: seedOfRef(`${W.id}-game`) }) }) : null;
   const audio = sheet || score ? { ...(sheet ?? st.manifest?.audio ?? {}), ...(score ?? {}) } : null;
-  const L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}), ...(guardRefs ? { guardRefs } : {}), ...(audio ? { audio } : {}) });
+  const L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}), ...(guardRefs ? { guardRefs } : {}), ...(castMoves ? { castMoves } : {}), ...(audio ? { audio } : {}) });
   laid.set(ref, { level: st.level, manifest: L.args.manifest });
   if (shellOnly || (only && st.level !== only)) continue;
   // (a level the geocube builds, a stealth level's site, or a building its program builds: in the seventh generation, its

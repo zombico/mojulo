@@ -469,3 +469,7 @@
   gives a designed game (its title in the Night Op look, the chapters in order each opening the next, options, an end
   card) with its score rendered beside it, and its credits read from the recipe: a quick roll, `A game by Fulgren`,
   the studio with the version that built it, and the cast.
+- An infiltration level plays a made hero's own moves where it is given them (`infiltrationCast` `moves`, from a level's
+  `castMoves`): its crouch and its crawl, its climb up over a lip, its vault, its dive's roll and its throw, each the
+  clip the hero was made with; given none, the yard's fallbacks as before. Coral plays hers in every chapter (her cast's
+  `moves`), where she had crouched in the jump's wind-up and crawled at a walk.

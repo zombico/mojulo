@@ -27,7 +27,9 @@
  *   infiltrationStage(G, P)            → its stage manifest: the floor, its walls and its cover
  *   infiltrationEnds(P)                → { spawn, heading, exit, exitFrom, beats, planar } (levels.js reads a stage's ends)
  *   infiltrationMechanics(P)           → the level's mechanics: its tasks and the exit on the objectives mechanic
- *   infiltrationCast(G, P, { refs?, stunt? }) → { figures, entities, camera, events, fxStyle, figureGrade, castLight, legend }
+ *   infiltrationCast(G, P, { refs?, stunt?, moves? }) → { figures, entities, camera, events, fxStyle, figureGrade, castLight, legend }
+ *     moves   the made hero's own clips for its moves, where it was made with them (none, the yard's fallbacks):
+ *             { vault?, roll?, climb?, toss?: '<clip>', crouch?: { idle, walk }, prone?: { idle, crawl } }
  *                                       the operative at its start and each guard on its round, the backup asleep
  *   INFILTRATION_TASK                  the objectives mechanic's id (its task var, `objectives.js` objectiveNames)
  *
@@ -302,10 +304,14 @@ function nightSky(P) {
 
 /** The cast: the yard's operative at the level's start, each guard the yard's guard on its own round, the backup
  *  asleep where it comes from (see the header). */
-export function infiltrationCast(G, P0, { refs = {}, stunt = false } = {}) {
+// the hero's own moves a level may name (infiltration-room.js): a clip each, the crouch's and the crawl's a pair
+const MOVE_KEYS = Object.freeze(['vault', 'roll', 'climb', 'crouch', 'prone', 'toss']);
+export function infiltrationCast(G, P0, { refs = {}, stunt = false, moves = null } = {}) {
   const P = onLand(P0), fl = P.floor ?? 0;
   // (its kit, where the level names one: carried as a quick kit is, loadout.js, in place of the world's)
-  const room = infiltrationRoom(P.kit ? { ...G, quick: { ...(G.quick ?? {}), arms: P.kit } } : G, { refs, stunt });
+  if (moves) for (const k of Object.keys(moves)) if (!MOVE_KEYS.includes(k)) throw new Error(`infiltration: moves.${k} is not one of the hero's own moves (${MOVE_KEYS.join(', ')})`);
+  const own = moves && typeof refs.hero === 'string' ? Object.fromEntries(MOVE_KEYS.filter((k) => moves[k]).map((k) => [k, moves[k]])) : {};
+  const room = infiltrationRoom(P.kit ? { ...G, quick: { ...(G.quick ?? {}), arms: P.kit } } : G, { refs, stunt, ...own });
   const M = room.manifest, hero0 = M.entities.find((e) => e.id === 'hero'), guard0 = M.entities.find((e) => e.id === room.guards[0]);
   const hero = { ...hero0, transform: { pos: [P.start[0], P.start[1], r2(fl + INFILTRATION.eye)], heading: P.heading } };
   const backupIds = Array.from({ length: P.backup?.count ?? 0 }, (_, k) => `backup-${k + 1}`);
