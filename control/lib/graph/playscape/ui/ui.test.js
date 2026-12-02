@@ -9,7 +9,7 @@ import { compose, lowerIdioms } from '../../worlds/game-idioms.js';
 import { PARTS, PART_IDS, UI_STATES, readPart, lowerParts } from './parts.js';
 import { REGISTER_STOPS, DIAL_IDS, DIALS, readRegister, stopOf, dialsAt, validatePins, registerCss, cleanDials, fontOfType } from './register.js';
 import { motionSheet, rollMotion, MOTION_IDS, UI_MOTIONS } from './motion.js';
-import { resolvePlayUi, lowerPlay, uiSettled, uiPending, UI_ITEMS, GREYBOX_TOKENS, phasesOf } from './direction.js';
+import { resolvePlayUi, lowerPlay, uiSettled, uiPending, UI_ITEMS, GREYBOX_TOKENS, phasesOf, playErrors } from './direction.js';
 import { uiAdvice } from './laws.js';
 import { uiBoardHtml, uiSheetHtml, boardPieceIds } from './board-html.js';
 import { playCards, playIndex, playRung, PLAY_RUNGS } from './cards.js';
@@ -142,6 +142,29 @@ describe('the direction gate: proposed, approved item by item, greybox until set
   });
 });
 
+describe('a play block is read at the write, asked for a UI direction or not', () => {
+  it('[] for a block that reads, and for none', () => {
+    expect(playErrors({ kind: 'floorplan' })).toEqual([]);
+    expect(playErrors({ kind: 'city', play: 'real' })).toEqual([]);   // another kind's word, not a block: the build reads none
+    expect(playErrors({ play: { items: { radio: { kind: 'thing', about: 'it still plays' } }, menus: [{ id: 'radio', kind: 'read', title: 'Radio', text: 'Sunday mornings.' }],
+      cues: [{ id: 'touch-radio', when: { use: { at: [1, 2], r: 1 } }, then: { open: 'radio' } }] } })).toEqual([]);
+  });
+
+  it('an item of a kind the game has not, with no play.ui, is refused naming the kinds', () => {
+    const [e] = playErrors({ play: { items: { radio: { kind: 'keepsake' } } } });
+    expect(e).toMatch(/play\.items\['radio'\]\.kind is one of thing, consumable/);
+    // and resolvePlayUi, the gate that ran before, let it through (it reads only with a ui, and never the items)
+    expect(() => resolvePlayUi({ play: { items: { radio: { kind: 'keepsake' } } } })).not.toThrow();
+  });
+
+  it('an item\'s use is read as its effects are, and the cues and menus as the build reads them', () => {
+    expect(playErrors({ play: { items: { tonic: { use: { nope: 1 } } } } })[0]).toMatch(/play\.items\['tonic'\]\.use does one thing/);
+    expect(playErrors({ play: { cues: [{ id: 'x', when: { nope: 1 }, then: { say: 'hi' } }] } })).toHaveLength(1);
+    expect(playErrors({ play: { menus: [{ id: 'm', kind: 'nope' }] } })[0]).toMatch(/play\.menus\[0\]\.kind/);
+    expect(playErrors({ play: { parts: {} } })[0]).toMatch(/play\.parts is a list/);
+  });
+});
+
 describe('the laws advise, never refuse', () => {
   it('a standing part in the centre and a crowded corner draw advice', () => {
     const play = { parts: [{ part: 'legend', text: 'hi', at: 'center' }, ...[1, 2, 3, 4].map((i) => ({ part: 'readout', bind: { var: `v${i}` } }))] };
@@ -155,6 +178,52 @@ describe('the laws advise, never refuse', () => {
     const apart = uiAdvice(play).filter((a) => a.law === 'values-apart');
     expect(apart).toHaveLength(1);
     expect(apart[0].advice).toMatch(/hp and mana/);
+  });
+});
+
+describe('things found: each opens every time, counts once; one press answers one place', () => {
+  const touch = (id, at) => ({ id: `touch-${id}`, when: { use: { at, r: 1.5 } }, then: { open: id } });
+  const menus = (ids) => ids.map((id) => ({ id, kind: 'read', title: id, text: 'a memory' }));
+  // the counting written as a second use of the same place (the slip the idiom replaces)
+  const twice = { menus: menus(['radio']), cues: [touch('radio', [4, 2]), { id: 'count-radio', when: { use: { at: [4, 2], r: 1.5 } }, once: true, then: { add: 'found', by: 1 } }] };
+  // two cues that name one spot
+  const spot = { spots: [{ id: 'radio', at: [4, 2] }], menus: menus(['radio']), cues: [{ id: 'a', when: { use: 'radio' }, then: { open: 'radio' } }, { id: 'b', when: { use: 'radio' }, once: true, then: { add: 'found', by: 1 } }] };
+
+  it('the cues card carries the idiom, and its example reads, lowers and draws no use-apart', () => {
+    const body = String(playCards().get('ui-cues').body);
+    expect(body).toMatch(/THINGS FOUND/);
+    expect(body).toMatch(/USE ZONES THAT OVERLAP/);
+    const play = { menus: menus(['radio']), cues: JSON.parse(body.match(/^ {2}(\[\{"id":"touch-radio".*\])$/m)[1]) };
+    expect(playErrors({ play })).toEqual([]);
+    expect(lowerPlay({ play }).reactions.some((r) => r.on === 'cue:touch-radio')).toBe(true);
+    expect(uiAdvice(play).map((a) => a.law)).not.toContain('use-apart');
+  });
+
+  it('two use cues that each declare an area at one spot draw use-apart; two apart, or one spot named twice, do not', () => {
+    const law = uiAdvice(twice).filter((a) => a.law === 'use-apart');
+    expect(law).toHaveLength(1);
+    expect(law[0].advice).toMatch(/cue:touch-radio/);
+    expect(uiAdvice({ menus: menus(['radio', 'clock']), cues: [touch('radio', [4, 2]), touch('clock', [9, 2])] }).map((a) => a.law)).not.toContain('use-apart');
+    expect(uiAdvice(spot).map((a) => a.law)).not.toContain('use-apart');
+  });
+
+  it('as the card says: two cues naming one spot share its one use zone, so one press fires both; two areas are two zones', () => {
+    const ev = lowerPlay({ play: spot });
+    expect(new Set(ev.sources.filter((x) => x.use).map((x) => x.zone))).toEqual(new Set(['use-radio']));
+    expect(ev.reactions.filter((r) => r.on === 'use-radio')).toHaveLength(2);
+    expect(new Set(lowerPlay({ play: twice }).sources.filter((x) => x.use).map((x) => x.zone)).size).toBe(2);
+  });
+});
+
+describe('the item kinds are said where items are written', () => {
+  it('the menus card lists every kind the write accepts, and a play block written from it is accepted', () => {
+    const body = String(playCards().get('ui-menus').body), line = body.split('\n').find((l) => l.startsWith('ITEMS: play.items'));
+    const kinds = line.match(/kind\?: ([a-z |]+),/)[1].split(' | ');
+    expect(kinds.length).toBeGreaterThan(1);
+    for (const kind of kinds) expect(playErrors({ play: { items: { radio: { kind } } } }), kind).toEqual([]);
+    expect(playErrors({ play: { items: { radio: { kind: 'keepsake' } } } })[0]).toMatch(new RegExp(kinds.join(', ')));
+    expect(body).toMatch(/kind is thing by default/);
+    expect(String(playCards().get('ui-cues').body)).toMatch(/the things need no play\.items/);
   });
 });
 

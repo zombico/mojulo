@@ -204,6 +204,12 @@ async function realize(step, action) {
   if (key.startsWith('cue-')) {
     // a cue of the game's score (gameworld/cue-sheet.js): a beats-composition from the sheet's answer, minted as
     // create_beats mints a field score; a changed answer writes its recipe whole in place
+    // (a cue that carries its own composition, a frame game's hangar: minted as that recipe, written whole when it changes)
+    if (order.composition) {
+      if (action === 'make') await createBeatsHandler({ kind: 'beats-composition', title: order.title, params: order.composition, ref });
+      else await updateBeatsHandler({ ref, title: order.title, manifest: { kind: 'beats-composition', title: order.title, ...order.composition }, note: 'design_game: the score\'s cue' });
+      return {};
+    }
     if (action === 'make') await createBeatsHandler({ title: order.title, score: order.score, ref });
     else {
       const { kind: _k, title: _t, ...body } = fieldCue(parseFieldSpec({ score: order.score }));
@@ -748,7 +754,9 @@ export function composedWorld(c) {
   // casting call's proposal written (its foes, each level's stand), the brief naming it; the creator revises it as any part
   const call = world.characters ? castingCall(world) : null;
   if (!call) return world;
-  const levels = Object.fromEntries(Object.entries(world.levels).map(([id, L]) => [id, call.levels[id] ? { ...L, foes: call.levels[id] } : L]));
+  // (a family's own foes on a world map's fights, foe-casting.js: the scenario's beats as the call wrote them)
+  const withBeats = (id, L) => (call.scenarios?.[id] ? { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: call.scenarios[id] } } } } : L);
+  const levels = Object.fromEntries(Object.entries(world.levels).map(([id, L]) => [id, call.levels[id] ? withBeats(id, { ...L, foes: call.levels[id] }) : L]));
   return { ...world, foes: call.foes, levels, brief: { ...world.brief, foes: call.roles.map((r) => r.id) } };
 }
 // what a composed world's words decided (its brief): each word read and what it decided, the cube, what nothing read

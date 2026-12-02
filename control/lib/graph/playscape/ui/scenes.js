@@ -14,7 +14,11 @@
  *     once?: false            (a scene plays the first time its happening comes and its conditions hold, unless false)
  *     names?: { <who>: '<name the box shows>' },
  *     beats: [
- *       { shot: { frame, on: [who], move?, side?, lerp?, cut?, from? }, for?: s }   the camera directs (rules-basic `shot`):
+ *       { shot: { frame, on: [who], move?, side?, lerp?, cut?, from?, away?, far?, yaw? }, for?: s }   the camera directs (rules-basic `shot`;
+ *                                                  away: a character kept out of it, the camera stood off its line;
+ *                                                  far: that many times as far off, 0.5 to 6; yaw: the bearing it
+ *                                                  stands on from them, degrees from +x (east) round to +y, the sky's
+ *                                                  azimuth: what it looks at past them chosen):
  *                                                  frame: SHOT_FRAMES; on: the characters, or spots, it frames (a
  *                                                  lone spot is seen from where the pilot stands); `for` holds it;
  *                                                  from: a set camera, a point [x, y, z?] or a spot it stands at,
@@ -78,6 +82,7 @@ import { readEffect, effectContext } from './cues.js';
 import { questFlags } from './quests.js';
 import { libraryFlags } from './library.js';
 import { partyFlags } from './party.js';
+import { lightFlags } from './lights.js';
 import { wonFlag } from '../rpg/rpg.js';
 import { readScriptText, SCENE_MOMENT_HOLD } from './scene-script.js';
 
@@ -91,7 +96,7 @@ export const SHOT_FRAMES = Object.freeze({
   close: 'a face',
   over: 'over one shoulder at the other (the first is framed, the second is the shoulder)',
 });
-export const SHOT_MOVES = Object.freeze({ hold: 'stands where it cut, turning with them', track: 'keeps its place beside them', push: 'closes in over the shot', orbit: 'circles them' });
+export const SHOT_MOVES = Object.freeze({ hold: 'stands where it cut, turning with them', track: 'keeps its place beside them', push: 'closes in over the shot', pull: 'opens out from them over the shot, the place round them coming into the frame', orbit: 'circles them' });
 export const SCENE_BEATS = Object.freeze({
   shot: 'the camera directs: { frame, on: [who], move? }, for? s',
   do: 'the cast and the world, as a cue\'s then',
@@ -143,7 +148,7 @@ function readCond(c, at) {
 
 function readShot(s, at) {
   if (!isObj(s)) throw err(`${at}.shot is { frame, on: [who], move?, side?, lerp?, cut? }`);
-  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'from'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, from)`);
+  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'from', 'away', 'far', 'yaw'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, from, away, far, yaw)`);
   const frame = s.frame ?? 'wide';
   if (!SHOT_FRAMES[frame]) throw err(`${at}.shot.frame is one of ${Object.keys(SHOT_FRAMES).join(', ')}`);
   const on = typeof s.on === 'string' ? [s.on] : s.on;
@@ -151,10 +156,17 @@ function readShot(s, at) {
   if (frame === 'over' && on.length !== 2) throw err(`${at}.shot: an over-the-shoulder frames two, [the one seen, the shoulder]`);
   if (s.move !== undefined && !SHOT_MOVES[s.move]) throw err(`${at}.shot.move is one of ${Object.keys(SHOT_MOVES).join(', ')}`);
   if (s.side !== undefined && s.side !== 1 && s.side !== -1) throw err(`${at}.shot.side is 1 or -1 (which side of the line the camera stands)`);
+  // (away: a body kept out of the shot, the camera stood well off the line from it to the subjects, past them)
+  if (s.away !== undefined && !(typeof s.away === 'string' && s.away)) throw err(`${at}.shot.away is a character kept out of the shot (its id: 'player')`);
   for (const k of ['lerp', 'rate', 'fov', 'lookH']) if (s[k] !== undefined && !Number.isFinite(s[k])) throw err(`${at}.shot.${k} is a number`);
+  // (far: the camera that many times as far off as the frame would stand it, the place round them in the shot)
+  if (s.far !== undefined && !(Number.isFinite(s.far) && s.far >= 0.5 && s.far <= 6)) throw err(`${at}.shot.far is how many times as far off the camera stands (0.5 to 6)`);
   if (s.cut !== undefined && typeof s.cut !== 'boolean') throw err(`${at}.shot.cut is true (a cut, the default) or false (eased in)`);
   if (s.from !== undefined && !(typeof s.from === 'string' && s.from) && !(Array.isArray(s.from) && (s.from.length === 2 || s.from.length === 3) && s.from.every(Number.isFinite))) throw err(`${at}.shot.from is where a set camera stands: a point [x, y, z?] or a spot's id`);
-  return { ...s, frame, on };
+  // (yaw: the bearing the camera stands on from what it frames, degrees from east round to north, the sky's azimuth;
+  // the camera's rule takes it in radians)
+  if (s.yaw !== undefined && !(Number.isFinite(s.yaw) && s.yaw >= -360 && s.yaw <= 360)) throw err(`${at}.shot.yaw is the bearing it stands on from them, degrees (-360 to 360) from east round to north`);
+  return { ...s, frame, on, ...(s.yaw !== undefined ? { yaw: (s.yaw * Math.PI) / 180 } : {}) };
 }
 
 // a tempo beat: a moment of the world's tempo by name (worlds/controllable/world-clock.js), a moment of the scene's own
@@ -293,14 +305,14 @@ function setsOf(sc) {
 }
 
 // a play with flags to keep: scenes, quests (quests.js) whose steps are flags, a party (party.js) who join on one
-const hasStory = (play) => !!play && (play.scenes !== undefined || play.quests !== undefined || play.party !== undefined || play.library !== undefined);
+const hasStory = (play) => !!play && (play.scenes !== undefined || play.quests !== undefined || play.party !== undefined || play.lights !== undefined || play.library !== undefined);
 
 // a pack won on a page that carries flags stays won (playscape/rpg/rpg.js wonFlag): its flag, set as it falls and carried
 const wonFlags = (play) => (typeof play?.carry === 'string' && Array.isArray(play?.rpg?.encounters) ? play.rpg.encounters.filter((e) => isObj(e) && Array.isArray(e.at) && typeof e.id === 'string').map((e) => wonFlag(e.id)) : []);
 
 /** Every flag the scenes read or set, the quests read, the party joins on, and the packs won here. */
 export function sceneFlags(play) {
-  const out = new Set([...questFlags(play), ...libraryFlags(play), ...partyFlags(play), ...wonFlags(play)]);
+  const out = new Set([...questFlags(play), ...libraryFlags(play), ...partyFlags(play), ...lightFlags(play), ...wonFlags(play)]);
   for (const sc of readScenes(play)) { for (const c of sc.if) if (c.flag) out.add(c.flag); for (const f of setsOf(sc)) out.add(f); }
   return [...out].sort();
 }
@@ -443,7 +455,7 @@ export function sceneContract(game, play) {
   let out = { ...game };
   if (C.flags) {
     // what is set here: the scenes' sets and answers, and the quests' flags (a cue may set those: emit 'flag:<name>')
-    const slice = C.flags.slice, sets = new Set([...readScenes(play).flatMap(setsOf), ...questFlags(play), ...libraryFlags(play), ...partyFlags(play), ...wonFlags(play)]);
+    const slice = C.flags.slice, sets = new Set([...readScenes(play).flatMap(setsOf), ...questFlags(play), ...libraryFlags(play), ...partyFlags(play), ...lightFlags(play), ...wonFlags(play)]);
     const produces = isObj(game.produces) ? game.produces : {};
     const events = Array.isArray(produces.events) ? produces.events : [];
     const on = { ...(game.on || {}) };

@@ -36,6 +36,7 @@ import { wolfSquadronStart } from './wolf-squadron.js';
 import { blazeGunnerStart } from './blaze-gunner.js';
 import { rebelStormStart } from './rebel-storm.js';
 import { warlordsOfMarsStart } from './warlords-of-mars.js';
+import { ceresWorld } from './artesia.js';
 import { composeGameworld } from './compose.js';
 import { GENRES, readGenre } from './intent.js';
 import { actionStarter } from './action-first-level.js';
@@ -99,7 +100,7 @@ export function pitchStart(world, { title } = {}) {
     const RS = rebelStormStart({ ...withFeel, ...named });
     return { world: RS.world, laid: { by: 'rebel-storm', levels: Object.keys(RS.world.levels), says: SAYS } };
   }
-  // Warlords of Mars's rail: its operations on Mars, each a field fought for in an assault frame (warlords-of-mars.js)
+  // Warlords of Mars's rail: its campaign, Terraformers: Warlords of Mars, the Survey then the Escort (warlords-of-mars.js)
   if (R.id === 'warlords-of-mars') {
     const WM = warlordsOfMarsStart({ ...withFeel, ...named });
     return { world: WM.world, laid: { by: 'warlords-of-mars', levels: Object.keys(WM.world.levels), says: SAYS } };
@@ -141,6 +142,9 @@ export function pitchStart(world, { title } = {}) {
   const W0 = { ...starter, ...withFeel, ...named, ...intent };
   // (a VARIANT's street words on each street the starter lays: the heroes' tuning on a beat-em-up's, rails.js variants)
   const V = P.variant ? variantOf(R, P.variant) : null;
-  const W = V?.street ? { ...W0, levels: Object.fromEntries(Object.entries(W0.levels).map(([k, L]) => [k, isObj(L?.street) ? { ...L, street: { ...V.street, ...L.street } } : L])) } : W0;
+  const W1 = V?.street ? { ...W0, levels: Object.fromEntries(Object.entries(W0.levels).map(([k, L]) => [k, isObj(L?.street) ? { ...L, street: { ...V.street, ...L.street } } : L])) } : W0;
+  // (Fable of Artesia's game, CERES: the composed world, its one map replaced by the world's regions on a megaworld
+  // chain, artesia.js)
+  const W = R.id === 'fable-of-artesia' ? ceresWorld(W1) : W1;
   return { world: W, laid: { by: 'compose', from: S.starts, ...(V ? { variant: V.id } : {}), levels: Object.keys(W.levels), says: SAYS } };
 }

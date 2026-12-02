@@ -23,6 +23,7 @@ import { carryScript } from './carry-view.js';
 import { sightScript } from './sight-view.js';
 import { alarmScript } from './alarm-view.js';
 import { knockoutScript } from './knockout-view.js';
+import { heaveScript } from './heave-view.js';
 import { ghostScript } from './ghost-view.js';
 import { bossViewScript } from './boss-view.js';
 import { missionScript } from './mission-view.js';
@@ -32,6 +33,7 @@ import { groundIndexScript } from './ground-index.js';
 import { groundGridScript } from './ground-grid.js';
 import { turretScript } from './turret-view.js';
 import { boatWaterScript } from './boat-water.js';
+import { crushViewScript } from './crush-view.js';
 import { shotLightScript } from './shot-light-view.js';
 import { scrollPodsScript } from './scroll-pods-view.js';
 import { PAD as SCROLL_PAD, scrollLegendRows } from '../../../gameworld/scroll-stage/controls.js';
@@ -40,7 +42,7 @@ import { heldGatesScript } from './held-gates-view.js';
 import { exploredViewScript } from './explored-view.js';
 import { steamScript } from './steam-view.js';
 import { rockScript } from './rock-view.js';
-import { roundLooks, roundLook, blastLook, BLAST_LOOK, BLAST_LOOK_MILITARY, SLASH_LOOK, SABER_STRAND } from '../../../gameworld/feel/round-look.js';
+import { roundLooks, roundLook, blastLook, BLAST_LOOK, BLAST_LOOK_MILITARY, SLASH_LOOK, SABER_STRAND, SABER_TRAIL } from '../../../gameworld/feel/round-look.js';
 import { spaceBlastScript } from './space-blast.js';
 import { castKitSource } from '../cast-rig.js';
 import { MORPH_DECODE } from '../../../figures/morph-sparse.js';
@@ -51,6 +53,7 @@ import { frameKernelSource } from '../../../assault-frame/kernel.js';
 import { frameGarageScript } from './frame-garage.js';
 import { frameFlameScript } from './frame-flame.js';
 import { frameWakeScript } from './frame-wake.js';
+import { frameEdgeScript } from './frame-edge.js';
 import { keyClock } from '../../../worlds/controllable/keying.js';
 
 // In-page script: the CONTROLLABLE channel — the unified "control a thing in a world" primitive
@@ -122,7 +125,40 @@ export const CEL_CHARGE = Object.freeze({ body: 0.45, rim: 1.1, faceRim: 0.5, po
 /** THE SIGNAL on a cel body (a boss's eyes and glow, gameworld/bosses.js; its tell worlds/controllable/tell.js): its corners
  * keep their colour whatever the light (`base`), brightened by the tell (`gain`) and whitened at its peak (`white`). */
 export const CEL_SIGNAL = Object.freeze({ base: 0.9, gain: 1.1, white: 0.3 });
-const PER_CORNER = ['uv', 'morph', 'corrective', 'nrm', 'tan', 'metal', 'q', 'spec', 'spec8', 'hcolS', 'faceM', 'sigM'];
+/** GALAXY GEAR on a cel body (armor/toy.js `gear`, its corners marked by world-scene.js celBody's `galM`): dark, a field of
+ * stars seen INSIDE it, a light rim along its silhouette. `deep` and `nebula` its two darks (the nebula a soft cloud
+ * through the deep, `cloud` its share), the shade's share of them (`shade`: the cel step still reads on it); the stars in
+ * `layers` depths, each a grid of cells (`cell`: pixels a cell where the field is held in the VIEW, `anchor: 'view'`, a
+ * window onto space the piece moves over; metres a cell where it rides on the PIECE, `anchor: 'piece'`), one star a
+ * cell at most (`fill` the share of cells lit), its size a share of the cell (`size`: [least, most]), twinkling on the
+ * world's clock (`twinkle`: the share that dips, its Hz [least, most]), drifting (`drift`: cells a second, the nearest
+ * layer's; deeper slower); the rim `rim` in colour, (1 − |N·V|)^`power` × `gain`. */
+export const CEL_GALAXY = Object.freeze({ deep: Object.freeze([0.02, 0.025, 0.07]), nebula: Object.freeze([0.16, 0.06, 0.26]), cloud: 0.45, shade: 0.7,
+  anchor: 'view', layers: 3, cell: 16, cellPiece: 0.035, fill: 0.42, size: Object.freeze([0.05, 0.13]), twinkle: Object.freeze([0.4, 1.2, 3.5]), drift: 0.12,
+  rim: Object.freeze([0.86, 0.98, 1.0]), power: 2.4, gain: 1.15 });
+// the galaxy's fragment (GLSL), its defines and its helpers; `vToonGal` the mark, `vGalL` the piece's own place
+export function galaxyGlsl(G = CEL_GALAXY) {
+  const f = (x) => (Number.isInteger(x) ? `${x}.0` : String(x)), v3 = (a) => `vec3(${a.map(f).join(', ')})`;
+  const helpers = `uniform float uGalT;\\nuniform vec3 uGalDeep;\\nuniform vec3 uGalNeb;\\nuniform vec3 uGalRim;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n`
+    + `float galH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\\n`
+    + `float galN(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u); return mix(mix(galH(vec3(i, 0.0)), galH(vec3(i + vec2(1.0, 0.0), 0.0)), u.x), mix(galH(vec3(i + vec2(0.0, 1.0), 0.0)), galH(vec3(i + vec2(1.0, 1.0), 0.0)), u.x), u.y); }\\n`
+    // (one layer's star in a cell, by its cell's dice: lit or not, where in the cell, how big, its twinkle, its tint)
+    + `vec3 galStar(vec3 id, vec3 fr, float k) { float h = galH(id); if (h > ${f(G.fill)}) return vec3(0.0); vec3 at = vec3(galH(id + 3.1), galH(id + 7.7), galH(id + 1.9)) * 0.7 + 0.15; `
+    + `float d = length(fr - at), sz = mix(${f(G.size[0])}, ${f(G.size[1])}, galH(id + 11.3) * galH(id + 4.4)); `
+    + `float tw = 1.0 - ${f(G.twinkle[0])} * (0.5 + 0.5 * sin(uGalT * mix(${f(G.twinkle[1])}, ${f(G.twinkle[2])}, galH(id + 5.5)) * 6.2832 + h * 40.0)); `
+    + `float s = smoothstep(sz, sz * 0.25, d) + 0.35 * exp(-d * d / (sz * sz * 5.0)); `
+    + `return mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.9, 0.72), galH(id + 2.2)) * s * tw * k; }\\n`
+    + `vec3 galField(vec3 q) { vec3 c = vec3(0.0); for (int i = 0; i < ${G.layers}; i++) { float L = float(i), sc = 1.0 + L * 0.85; `
+    + `vec3 p = q * sc + vec3(L * 17.3 + uGalT * ${f(G.drift)} / (1.0 + L), L * 5.1, L * 9.7); `
+    + (G.anchor === 'view' ? `p.z = L; vec3 id = vec3(floor(p.xy), L), fr = vec3(fract(p.xy), 0.5); ` : `vec3 id = floor(p), fr = fract(p); `)
+    + `c += galStar(id, fr, 1.0 - 0.28 * L); } return c; }\\n`;
+  const q = G.anchor === 'view' ? `vec3(gl_FragCoord.xy / ${f(G.cell)}, 0.0)` : `vGalL / ${f(G.cellPiece)}`;
+  const body = `  if (vToonGal > 0.5) { vec3 galQ = ${q}; float galF = pow(clamp(1.0 - abs(dot(toonN, normalize(cameraPosition - vToonW))), 0.0, 1.0), ${f(G.power)}); `
+    + `vec3 galBase = mix(uGalDeep, uGalNeb, ${f(G.cloud)} * smoothstep(0.35, 0.95, galN(galQ.xy * 0.18 + vec2(uGalT * 0.01, 0.0)))); `
+    + `diffuseColor.rgb = galBase * mix(${f(G.shade)}, 1.0, toonLit) + galField(galQ) + uGalRim * galF * ${f(G.gain)}; }\\n`;
+  return { helpers, body };
+}
+const PER_CORNER = ['uv', 'morph', 'corrective', 'nrm', 'tan', 'metal', 'q', 'spec', 'spec8', 'hcolS', 'faceM', 'sigM', 'galM', 'heldM'];
 // A PART WITH ITS PAINT, ITS NORMALS AND ITS FACE (a realistic hero's: a corner a triangle, every number a float32), as
 // the page reads it (`full: 1`): the corners that are the same corner are one (its place, its colour, its paint's place,
 // its normal and its face's row all the same), the places on a uint16 grid over the part's own box as a unit rig's are
@@ -256,7 +292,9 @@ export function pageFigures(figures) {
  * seated body, and a strip names who is in. Emitted only for a world with seats. */
 function seatsScript(seats, uses = false) {
   const bodies = Array.isArray(seats.bodies) ? seats.bodies.slice(0, 3) : [];
-  const max = Math.max(1, Math.min(4, seats.max ?? bodies.length + 1, bodies.length + 1));
+  const crewN = seats.crew && typeof seats.crew === 'object' ? Object.keys(seats.crew).length : 0;   // (a gunner seat: no body of its own, turret.js)
+  const room = seats.turns ? 4 : bodies.length + 1 + crewN;   // (turns: the seats take turns at one body, as many as it says)
+  const max = Math.max(1, Math.min(4, seats.max ?? room, room));
   return `// ── SEATS ──
 const __SK = (${buildSeatsKernel.toString()})();
 let __SEATS = __SK.newSeats({ max: ${max}, join: ${safeJson(seats.join === 'lobby' ? 'lobby' : 'drop-in')} });
@@ -282,8 +320,10 @@ function __seatSnap(x) {
   let mx, my;
   if (kb) { mx = __CTL.axis(__BIND, 'turnRight', 'turnLeft', 'keyboard', rd); my = __CTL.axis(__BIND, 'moveForward', 'moveBack', 'keyboard', rd); }
   else { const st = __padStick(g.axes[0] || 0, g.axes[1] || 0); mx = st[0]; my = -st[1]; }
+  // (a pad's right stick: the seat's look, as seat 1's pad looks, a gunner's aim: turret.js)
+  const rs = kb ? null : __padStick(g.axes[2] || 0, g.axes[3] || 0), ls = __padCfg.lookScale, ly = __padCfg.invertY ? -1 : 1;
   const P = __seatPrev[x.n] || (__seatPrev[x.n] = {}), jh = h('jump'), tk = h('tackle');
-  const out = { forward: my, turn: __MOUSELOOK ? 0 : mx, strafe: __MOUSELOOK ? mx : 0, lift: (jh ? 1 : 0) - (h('kneel') ? 1 : 0), jump: jh && !P.jump ? 1 : 0, jumpHeld: jh ? 1 : 0, fire: h('fire') ? 1 : 0, boost: h('boost') ? 1 : 0, walk: h('walk') ? 1 : 0, kneel: h('kneel') ? 1 : 0, tackle: tk && !P.tackle ? 1 : 0 };
+  const out = { forward: my, turn: __MOUSELOOK ? 0 : mx, strafe: __MOUSELOOK ? mx : 0, lift: (jh ? 1 : 0) - (h('kneel') ? 1 : 0), jump: jh && !P.jump ? 1 : 0, jumpHeld: jh ? 1 : 0, fire: h('fire') ? 1 : 0, boost: h('boost') ? 1 : 0, walk: h('walk') ? 1 : 0, kneel: h('kneel') ? 1 : 0, tackle: tk && !P.tackle ? 1 : 0, ...(rs && (rs[0] || rs[1]) ? { lookDX: (__MOUSELOOK ? -1 : 1) * rs[0] * ls, lookDY: (__MOUSELOOK ? -1 : 1) * rs[1] * ls * ly } : {}) };
   P.jump = jh; P.tackle = tk;${uses ? `
   const ih = h('interact'); if (ih && P.interact === false) __seatUseN[x.n] = (__seatUseN[x.n] || 0) + 1; P.interact = ih;   // (a seat's own use press; the press that sat it down is not one)` : ''}
   return out;
@@ -299,7 +339,9 @@ document.body.appendChild(__seatEl);
 let __seatSaid = '';
 function __seatStrip() {
   const L = __world.seatLives, lives = (n) => (L ? (__world.seatPool === 'shared' ? L.shared : L[n]) : null);
-  const said = __SEATS.seats.map((x) => x.n + (x.away ? 'a' : '') + ':' + lives(x.n)).join(',') + (L && __world.seatPool === 'shared' ? '/' + L.shared : '');
+  // a seat's own hp (seats 2 to 4, its body's; seat 1's is the level's HUD): a bar in its chip, in tenths
+  const hpOf = (n) => { const e = n > 1 && __world.byId[__SEAT_BODY[n - 2]]; return e && Number.isFinite(e.hpMax) && e.hpMax > 0 && !e.gone ? Math.max(0, Math.min(1, e.body.hp / e.hpMax)) : null; };
+  const said = __SEATS.seats.map((x) => x.n + (x.away ? 'a' : '') + ':' + lives(x.n) + ':' + (hpOf(x.n) == null ? '' : Math.round(hpOf(x.n) * 10))).join(',') + (L && __world.seatPool === 'shared' ? '/' + L.shared : '') + (__world.turnOf ? '>' + __world.turnOf.n : '');
   if (said === __seatSaid) return;
   __seatSaid = said;
   // the shell (game-seats): who sits where, so its pause names the seat that opened it
@@ -309,7 +351,9 @@ function __seatStrip() {
     const x = __SK.seat(__SEATS, n), c = document.createElement('span'), col = __SK.SEAT_COLORS[n - 1];
     c.style.cssText = 'padding:2px 8px;border-radius:10px;border:2px solid ' + col + ';color:' + (x ? '#fff' : col) + ';background:' + (x && !x.away ? col : 'rgba(0,0,0,.45)');
     const out = __world.seatOut && __world.seatOut[n];
-    c.textContent = __SK.SEAT_LABELS[n - 1] + (x ? (out ? ' out' : x.away ? ' away' : '') + (L && !out && __world.seatPool !== 'shared' ? ' \u2665' + lives(n) : '') : ' press to join');
+    c.textContent = (__world.turnOf && __world.turnOf.n === n && !__world.seatsOver ? '\u25b6 ' : '') + __SK.SEAT_LABELS[n - 1] + (x ? (out ? ' out' : x.away ? ' away' : '') + (L && !out && __world.seatPool !== 'shared' ? ' \u2665' + lives(n) : '') : ' press to join');
+    const hp = x && !out ? hpOf(n) : null;
+    if (hp != null) { const b = document.createElement('span'), f = document.createElement('span'); b.style.cssText = 'display:inline-block;vertical-align:middle;margin-left:6px;width:34px;height:5px;border-radius:3px;background:rgba(0,0,0,.5)'; f.style.cssText = 'display:block;height:100%;border-radius:3px;background:#fff;width:' + Math.round(hp * 100) + '%'; b.appendChild(f); c.appendChild(b); }
     __seatEl.appendChild(c);
   }
   // a shared pool: one count for every seat, after the chips
@@ -342,10 +386,48 @@ function __withSeats(inp) {
   __seat1 = s1 ? s1.controller : null;
   const seats = {};
   for (const x of __SEATS.seats) if (x.n > 1 && !x.away) { const snap = __seatSnap(x); if (snap) seats[x.n] = snap; }
+  // (a contest of presses wanted, events.js: each seat's fresh jump said to the bus as press:<n>)
+  if (window.__mojPresses && typeof __inputQueue !== 'undefined') { if (inp.jump === 1 && s1) __inputQueue.push({ type: 'press:1' }); for (const n in seats) if (seats[n].jump === 1) __inputQueue.push({ type: 'press:' + n }); }
   __seatStrip();
   return { ...inp, seats };
 }
-window.__mojSeats = () => __SEATS;
+window.__mojSeats = () => __SEATS;${seats.frame === 'split' ? `
+// ── SPLIT: a view a seat (core.js seatCams, docs/local-multiplayer-principles.md principle 3). A three camera a seat
+// beside seat 1's, driven plainly from its world camera (its place, its look, its roll: no pull-in on a wall for seats 2 to
+// 4 yet); the frame's render a viewport each present seat, two side by side, three or four in quarters; in first person
+// each eye's own body hidden in its own view and seen in the others'.
+const __splitCam = {};   // (seat n's view: driven beside the page's own camera, __splitDrive)
+const __eyeOf = (c) => (c && c.rule && c.rule.type === 'eye' && c.rule.hideTarget ? c.rule.target : null);
+let __splitN = 0;
+function __splitViews(renderMain) {
+  const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
+  const on = __SEATS.seats.filter((x) => !x.away && (x.n === 1 || __splitCam[x.n]));
+  __splitN = on.length;
+  if (on.length < 2) { renderMain(); return; }
+  const w = W / 2, h = H / 2;
+  // (the views laid as the seats' corners, so each seat's HUD sits in its own view: two side by side; three or four, seat 1
+  // bottom left, 2 bottom right, 3 top right, 4 top left, mechanics.js seatCorner; a viewport's y is from the bottom)
+  const QUAD = { 1: [0, 0, w, h], 2: [w, 0, w, h], 3: [w, h, w, h], 4: [0, h, w, h] };
+  const rects = on.length === 2 ? [[0, 0, w, H], [w, 0, w, H]] : on.map((x) => QUAD[x.n]);
+  const eyes = {};
+  if (__eyeOf(__world.camera)) eyes[1] = __eyeOf(__world.camera);
+  for (const n in (__world.seatCams || {})) if (__eyeOf(__world.seatCams[n])) eyes[n] = __eyeOf(__world.seatCams[n]);
+  const a0 = camera.aspect;
+  if (on.length === 3) { renderer.setScissorTest(false); renderer.clear(); }   // (three: the fourth corner left clear)
+  renderer.setScissorTest(true);
+  on.forEach((x, i) => {
+    const [vx, vy, vw, vh] = rects[i], cam = x.n === 1 ? camera : __splitCam[x.n];
+    for (const n in eyes) { const b = __bodies[eyes[n]]; if (b) b.visible = +n !== x.n; }
+    cam.aspect = vw / vh; cam.updateProjectionMatrix();
+    renderer.setViewport(vx, vy, vw, vh); renderer.setScissor(vx, vy, vw, vh);
+    if (x.n === 1) renderMain(); else renderer.render(scene, cam);
+  });
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+  camera.aspect = a0; camera.updateProjectionMatrix();
+}
+window.__mojSplit = () => ({ views: __splitN, cams: Object.keys(__splitCam).map(Number) });` : ''}${seats.join === 'lobby' ? `
+// (a lobby, channels/seat-lobby.js: its seats are taken while it is open, the world held behind it; it closes them)
+window.__mojSeatsOpen = (open) => { __SEATS = __SK.setOpen(__SEATS, open); __seatStrip(); };` : ''}
 window.__mojSeatRings = () => Object.keys(__seatRing).map((n) => ({ n: +n, color: '#' + __seatRing[n].material.color.getHexString(), visible: __seatRing[n].visible }));
 `;
 }
@@ -828,7 +910,37 @@ function __updateSmoke() {
 `;
 }
 
-export function controllableChannelScript(entities, camera, figures0, { exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false, shipSea = null } = {}) {
+/** a glow member's orb on the page: made (in __makeBody's mesh branch) and bobbed (in the sync), emitted only where one is */
+const ORB_MAKE = `  // a GLOW member's ORB (gameworld characters.js 'glow': a fairy on the field): a small bright core in two soft halos of
+  // its colour, unlit and additive, never shaded, no rig and no faces worth the name: a light that follows the hero
+  if (b.orb) {
+    const g = new THREE.Group(), r = b.radius || 0.09, col = new THREE.Color(b.color != null ? b.color : 0xdff0ff);
+    const glow = (o) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
+    // (its core an opaque ball of its colour, so the colour holds by day, where an added light on a bright ground goes white;
+    // its halos added, so by night it glows)
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshBasicMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.25) })), new THREE.Mesh(new THREE.SphereGeometry(r * 2.4, 12, 8), glow(0.3)), new THREE.Mesh(new THREE.SphereGeometry(r * 4.5, 12, 8), glow(0.08)));
+    g.userData.orb = { r, phase: (b.radius || 0.09) * 97 % 6.28 };
+    scene.add(g);
+    return g;
+  }
+`;
+/** a glow member's LIGHT: each awake orb lights what is near it a little in its colour (the shot light's `more`,
+ * shot-light-view.js), emitted on a page with an orb that carries no shot light of its own */
+export const ORB_LIGHT = Object.freeze({ reach: 3, power: 0.6 });
+const ORB_LIGHTS = `
+// ── A GLOW MEMBER's LIGHT (gameworld characters.js 'glow'): each awake orb a light of its colour ──
+const __orbHex = (h) => { const n = parseInt(String(h).replace('#', ''), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
+function __orbLights() { return __world.entities.filter((e) => e.body && e.body.orb && !e.gone && !e.dormant).map((e) => ({ pos: [e.transform.pos[0], e.transform.pos[1], e.transform.pos[2]], color: __orbHex(e.body.color), reach: ${ORB_LIGHT.reach}, power: ${ORB_LIGHT.power}, bodies: true })); }
+`;
+const ORB_SYNC = `  // an ORB bobs on the air and its halo breathes (on the world's clock; each orb a phase of its own)
+  if (m.userData && m.userData.orb) {
+    const t = (__world.time || 0) + m.userData.orb.phase, r = m.userData.orb.r, k = m.children, dz = r * 0.8 * Math.sin(t * 2.3);
+    for (const c of k) c.position.z = dz;
+    if (k[1]) k[1].scale.setScalar(1 + 0.18 * Math.sin(t * 3.1));
+    if (k[2]) k[2].scale.setScalar(1 + 0.12 * Math.sin(t * 1.7 + 1));
+  }
+`;
+export function controllableChannelScript(entities, camera, figures0, { exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false, shipSea = null } = {}) {
   // the bank as the page reads it (pageFigures): every flag below reads it, so the branches it needs are emitted
   const PAGE = pageFigures(figures0 || {}), figures = PAGE.figs;
   // distortion (rupa): drawn only when a block's matter has a yield, so every other page keeps its bytes
@@ -876,7 +988,11 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   // or a ceiling would pull the eye in onto the body, not on a stair alone; absent, not a byte
   const clearAll = !!(camera && camera.clear === true), clearOn = stairsOn || clearAll;
   // (what the eye's line back from the look point passes through, read by the wall pull-in and the clear line's search alike)
-  const camSkips = `${freeRun ? '        if (__frSkip(hit)) continue;\n' : ''}${aimView ? `        // (the aim held, aim-view.js: a camera back from the eye must not be pulled in on what the eye alone draws, the
+  // (a page with cars to drive, its cabs: while the camera follows a car it pulls in for walls alone, never for the street's
+  // kit, its trees or the traffic, every one of them drawn instanced, which crossed the line back from a car every second
+  // or two at speed and threw the eye forward each time; on foot it is as it was)
+  const carCam = entities.some((e) => e && e.mount && e.mount.cab);
+  const camSkips = `${carCam ? "        if (typeof __camDrv !== 'undefined' && __camDrv && ho.isInstancedMesh) continue;\n" : ''}${freeRun ? '        if (__frSkip(hit)) continue;\n' : ''}${aimView ? `        // (the aim held, aim-view.js: a camera back from the eye must not be pulled in on what the eye alone draws, the
         // hands and the gun before it, hidden now: a thing not drawn hides nothing)
         { let v = ho, drawn = true; while (v) { if (v.visible === false) { drawn = false; break; } v = v.parent; } if (!drawn) continue; }
         // (nor on what stands between the look point and the body: the look leads the body, so a body run up against a
@@ -924,6 +1040,13 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const boatOn = entities.some((e) => e && e.rule && e.rule.type === 'boat');
   // (a run and gun's arm cannon, worlds/controllable/buster.js: a body whose rule carries a buster; its rounds drawn as pellets)
   const busterOn = entities.some((e) => e && e.rule && e.rule.buster);
+  // GALAXY CRUSH (worlds/controllable/crush.js, Galaxy Boy's chest armor): its runtime, its press and its black hole, only
+  // where a body's rule carries one
+  const crushOn = entities.some((e) => e && e.rule && e.rule.crush);
+  // (Astro Girl's STAR SABER, worlds/controllable/saber-arts.js: its arts' runtime and its charge's glow, only where a body carries it)
+  const starSaberOn = entities.some((e) => e && e.rule && e.rule.starSaber);
+  // (and its buster's GALAXY SHOT, a round drawn \`look: 'galaxy'\` (gameworld/galaxy-gear.js): a dark starfield orb at its head)
+  const galShot = entities.some((e) => e && e.rule && e.rule.buster && Array.isArray(e.rule.buster.levels) && e.rule.buster.levels.some((L) => L && L.look === 'galaxy'));
   // (a FOE'S TRAVELLING ROUND, gameworld/side-map/cast.js: a gun its weapon fires as a round that crosses the room, drawn in
   // the shot's look in the foe's colour, one look a colour; none, nothing)
   // (a round's least size on screen, `weapon.fxMin` rad: a starfighter's bolt, drawn so it reads at a kilometre)
@@ -947,10 +1070,14 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const rockOn = entities.some((e) => e && e.rule && e.rule.foe && e.rule.foe.rock);
   // (a SABER's body, gameworld/feel/saber.js: a moveset that strikes with a colour, its cuts drawn as slashes; none: nothing)
   const saberOn = entities.some((e) => e && e.rule && e.rule.moveset && e.rule.strike === 'melee' && e.rule.strikeFx && Number.isInteger(e.rule.strikeFx.color));
+  // (and the Star Saber's charged WAVE, saber-arts.js: its round a crescent of the blade's light)
+  const waveOn = saberOn && entities.some((e) => e && e.rule && e.rule.starSaber && e.rule.starSaber.charge && e.rule.starSaber.charge.wave);
   // (a steel blade playing the string, feel/saber.js `blade.steel`: its own sword, no strand of light over it)
   const steelOn = saberOn && entities.some((e) => e && e.rule && e.rule.strikeFx && e.rule.strikeFx.strand === false);
   // THE DASH'S DUST (round-look.js DASH_DUST, a rule's dash.dust): a body whose ground dash raises it
   const dustOn = entities.some((e) => e && e.rule && e.rule.dash && e.rule.dash.dust && typeof e.rule.dash.dust === 'object');
+  // (and a body that slides down walls too: the slide's dust and the wall kick's impact)
+  const wallDustOn = dustOn && entities.some((e) => e && e.rule && e.rule.dash && e.rule.dash.dust && e.rule.cling);
   // THE PAD'S OWN FACES (the pilot's rule.controls, a feel card's `pad`, feel/lower.js): an override over the scheme's
   // bindings (controls-kernel.js resolve), so the game's faces are its own and its legend says them; none, the scheme's
   const padOver = (() => { const P = entities.find((e) => e && e.pilotable && e.rule && e.rule.controls && typeof e.rule.controls === 'object'); return P ? P.rule.controls : null; })();
@@ -965,6 +1092,8 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
     && Array.isArray(f.parts) && f.parts.some((p) => p && (p.spec || p.spec8)));
   // first person (an `eye` camera with `hideTarget`): the body it rides is never drawn, or the view would sit inside
   // its own head. Absent → the emitted channel is byte-identical.
+  // a split screen (a world's seats.frame: a view a seat): its views' cameras driven by the page's own driver
+  const splitOn = !!(seats && seats.frame === 'split');
   const hideId = camera && camera.rule === 'eye' && camera.hideTarget && typeof camera.target === 'string' ? camera.target : null;
   // indexed+quantized parts present (unit rigs since the level-load perf batch) — gates the
   // __makeRigGroup q branch below so rig pages without them stay byte-identical.
@@ -981,6 +1110,8 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const figDrives = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'drive'));
   // (an assault frame's thrust, assault-frame/figure.js: thrusters of kind `flame`, layered fire, frame-flame.js)
   const figFlames = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'flame'));
+  // (an assault frame's edge, its forearm's titanium blade: assault-frame/figure.js `edge`, frame-edge.js)
+  const figEdges = Object.values(figures || {}).some((f) => f && f.edge && f.edge.bone);
   // a rig body drawn at a scale of its own (`body.scale`: a hero in a world authored in other units, a city level's 3.66 m
   // to the unit): the group scales once at build. No body carries one → the emitted channel is byte-identical
   const bodyScaled = (entities || []).some((e) => e && e.body && Number.isFinite(e.body.scale) && e.body.scale > 0 && e.body.scale !== 1);
@@ -994,6 +1125,9 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   // edges, a fresnel shell on the bone meshes of whatever body it now wears (a mode swapped in is lit as it comes). No body
   // asks for one → the emitted channel is byte-identical
   const foeRim = foeBars && (entities || []).some((e) => e && e.body && Array.isArray(e.body.targetRim));
+  // (a rim only while the pilot is LOCKED on, `body.targetRimOn: 'lock'`, a routed rail's foes, gameworld/foe-families.js:
+  // the foe merely ahead of the pilot keeps its bar and wears no rim; a body that asks none, the rim as it was)
+  const rimLock = foeRim && (entities || []).some((e) => e && e.body && e.body.targetRimOn === 'lock');
   // the gear's line (worlds/controllable/swing.js): drawn from the hand to the anchor while a body swings or zips. No
   // entity carries a gear → the emitted channel is byte-identical
   // (or one a power grants later: a map game's game.powers, scene-three.js reads its grants)
@@ -1061,6 +1195,8 @@ function __updateGearLines() {
   // the rule's choice shown; and a body's POSE LAYERS (\`body.layers\`): none, not a byte
   const hasSheath = (entities || []).some((e) => e && e.rule && e.rule.combat && e.rule.combat.sheathed);
   const figHasLayers = (entities || []).some((e) => e && e.body && e.body.layers);
+  // (hands up, a taken car's driver at a gun: worlds/controllable/drivers.js `surrender`; none, not a byte)
+  const surrenderOn = (entities || []).some((e) => e && e.body && e.body.layers && e.body.layers.surrender);
   // a body with LOOKS (gameworld/wardrobe.js: a member's figure in each armour it may wear, \`looks: { base, by }\`): each
   // built up front as a loadout's are, the RPG channel choosing the one its armour shows. None ⇒ not a byte of it
   const hasLooks = (entities || []).some((e) => e && e.looks && e.looks.by);
@@ -1092,7 +1228,7 @@ function __updateGearLines() {
   // press, the clip each form plays, a flying form's attitude. Emitted only when some entity or figure carries forms.
   const hasForms = (entities || []).some((e) => e && e.forms);
   // the transform press is heard too where the hero carries a Halo Meter (style.js): it buys the transformation
-  const haloOn = !!(styleMeter && typeof styleMeter === 'object' && styleMeter.halo), transforms = hasForms || haloOn;
+  const haloOn = !!(styleMeter && typeof styleMeter === 'object' && styleMeter.halo), transforms = hasForms || haloOn || crushOn;
   // a moveset's beats (gameworld/combos.js): the heavy and special presses read, only where a body carries one
   const moveset = (entities || []).some((e) => e && e.rule && e.rule.moveset);
   // a guard (combat-melee.js stepGuard, a feel card's lowered): the guard held, read only where a body carries one
@@ -1100,6 +1236,9 @@ function __updateGearLines() {
   // a hero's SQUASH AND STRETCH on its own jumps (rules-platform.js takes: `takes.squash`, a feel card's look): the rig
   // scaled about its feet by the rule's `e.squash`. No rule carries one ⇒ not a byte of it
   const figHasSquash = (entities || []).some((e) => e && e.rule && e.rule.takes && e.rule.takes.squash > 0);
+  // a hero's WALL SLIDE drawn against its wall (rules-platform.js `takes.wall`, its hug measured off the figure,
+  // worlds/world-scene.js): while it clings the body is drawn that much nearer the wall. No rule carries one ⇒ not a byte
+  const figHasHug = (entities || []).some((e) => e && e.rule && e.rule.cling && e.rule.cling.hug > 0);
   // (a body that lies down, stance.js: its whole-body turn says where it pivots and how high that point rests)
   const figLies = (entities || []).some((e) => e && e.rule && e.rule.stance && e.rule.stance.prone);
   const figHasForms = Object.values(figures || {}).some((f) => f && f.rig && f.forms);
@@ -1130,6 +1269,13 @@ function __updateGearLines() {
   // (and a SIGNAL, a boss's eyes and glow (world-scene.js celBody's \`sigM\`, gameworld/bosses.js): lit by its TELL each
   // frame, worlds/controllable/tell.js. No figure carries one: nothing emitted, the cel body as it was)
   const figHasSignal = figHasToon && Object.values(figures || {}).some((f) => f && f.toon && Array.isArray(f.parts) && f.parts.some((p) => p && p.sigM));
+  // (and GALAXY GEAR, a run and gun hero's earned armour (world-scene.js celBody's \`galM\`, armor/toy.js \`gear\`): dark with
+  // stars inside and a light rim, CEL_GALAXY. None marked ⇒ not a byte of it)
+  const figHasGalaxy = figHasToon && Object.values(figures || {}).some((f) => f && f.toon && Array.isArray(f.parts) && f.parts.some((p) => p && p.galM));
+  const GAL = figHasGalaxy ? galaxyGlsl() : null;
+  // (and a SABER DRAWN ONLY TO CUT, feel/saber.js \`sheathe\`: what the hand holds marked, world-scene.js \`heldM\`; out only
+  // through a cut, its ink with it. None marked ⇒ not a byte of it)
+  const figHasHeld = figHasToon && Object.values(figures || {}).some((f) => f && f.toon && Array.isArray(f.parts) && f.parts.some((p) => p && p.heldM));
   // (a body that carries its relief, a realistic hero's: its normal map and its occlusion, roughness and metal, on its
   // paint's own atlas; the cast material reads them. None carries one: nothing emitted)
   const figHasRelief = figHasCast && Object.values(figures || {}).some((f) => f && f.cast && f.paintTex && (f.normalTex || f.ormTex));
@@ -1162,7 +1308,21 @@ function __inkRigPart(mesh, geo, fig, scale) {
   const pa = geo.getAttribute('position').array, idx = geo.index ? geo.index.array : null;
   let pos = pa;
   if (idx) { pos = new Float32Array(idx.length * 3); for (let i = 0; i < idx.length; i++) { const k = idx[i] * 3; pos[i * 3] = pa[k]; pos[i * 3 + 1] = pa[k + 1]; pos[i * 3 + 2] = pa[k + 2]; } }
-  if (pos.length < 9) return;
+  if (pos.length < 9) return;${figHasHeld ? `
+  // (a part holding a saber drawn only to cut: its held triangles inked in a hull of their own, shown with the saber)
+  const HA = geo.getAttribute('aToonHeld');
+  if (HA) {
+    const held = (i) => HA.getX(idx ? idx[i] : i) > 0.5, a = [], b = [];
+    for (let t = 0; t < pos.length / 9; t++) { const dst = held(t * 3) || held(t * 3 + 1) || held(t * 3 + 2) ? b : a; for (let k = 0; k < 9; k++) dst.push(pos[t * 9 + k]); }
+    if (b.length) {
+      const r = __inkFigRadius(fig), q = Math.max(r * 1.5e-3, 1e-6), width = __INKRIG.widthAbs != null ? __INKRIG.widthAbs / (scale > 0 ? scale : 1) : __INKRIG.width * r;
+      const ink = (P, into) => { if (P.length < 9) return; const F = new Float32Array(P), e = __inkBuild(F, __inkGeoNormals(F, __inkCentroid(F)), width, __INKRIG.crease, q, __INKRIG.color); into.add(e.hull);${toonInk.lines === false ? '' : ' into.add(e.lines);'} };
+      const hold = new THREE.Group(); mesh.add(hold); mesh.userData.heldInk = hold;
+      ink(a, mesh); ink(b, hold);
+      mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = 1; mesh.material.polygonOffsetUnits = 1; mesh.material.needsUpdate = true;
+      return;
+    }
+  }` : ''}
   const r = __inkFigRadius(fig), q = Math.max(r * 1.5e-3, 1e-6);
   const width = __INKRIG.widthAbs != null ? __INKRIG.widthAbs / (scale > 0 ? scale : 1) : __INKRIG.width * r;
   const e = __inkBuild(pos, __inkGeoNormals(pos, __inkCentroid(pos)), width, __INKRIG.crease, q, __INKRIG.color);
@@ -1242,6 +1402,10 @@ function __pilotCasts() {
       ? '\n    if (window.__mojCast) { const __pe = (__world.pilotId && __world.byId[__world.pilotId]) || __world.entities[0]; if (__pe && __pe.transform) window.__mojCast.follow(__pe.transform.pos[0], __pe.transform.pos[1], __pe.transform.pos[2]); }'
       : sh ? '\n    __updateSuitShadows();' : '';
   const castHook = cast ? '\n    mesh.castShadow = true;' : '';
+  // (a GLOW member's ORB, gameworld characters.js 'glow': drawn and bobbed only on a page one of whose entities is one, so
+  // every other page keeps every byte)
+  const orbs = (entities || []).some((e) => e && e.body && e.body.orb);
+  const orbMake = orbs ? ORB_MAKE : '', orbSync = orbs ? ORB_SYNC : '';
   // projectile smoke: `true` or a tuning object over the defaults (max = sprite pool cap ·
   // spacing = trail puff spacing in TRAVEL units · alpha = peak puff opacity · burstCount =
   // puffs per detonation · trailTint/burstTint = light propellant gray / dark detonation gray).
@@ -1460,8 +1624,8 @@ window.__mojCommanderPorts = __mojCmd;   // headless verification: ports + curre
   // (a tempo whose moments carry a look: the page lays it over the grade)
   const tempoLook = !!(tempo && Array.isArray(tempo.moments) && tempo.moments.some((m) => m && m.look));
   return `
-const __CW = ${emissionSource({ ...(runner ? { runner: true } : {}), ...(roll ? { roll: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.hitstop) ? { hitstop: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.foe) ? { foe: true } : {}), ...(entities.some((e) => e && e.body && e.body.vanish) ? { vanish: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.summon) ? { summon: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.pair) ? { pair: true } : {}), ...(xr ? { sweep: true } : {}), ...(entities.some((e) => e && e.mount) ? { mount: true } : {}), ...(tempo ? { clock: true } : {}), ...(styleMeter ? { style: true } : {}) , ...(gunplay ? { gunplay: true } : {}), ...(throwing ? { throwing: true } : {}), ...(boardOn ? { board: true } : {}), ...(aimView ? { aimView: true } : {}), ...(freeRun ? { freeRun: true } : {}), ...(carry ? { carry: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.dive) ? { dive: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.takedown) ? { takedown: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.startle) ? { startle: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.alert) ? { alert: true } : {}), ...(alarm ? { alarm: true } : {}), ...(knockout ? { knockout: true } : {}), ...(ghost ? { ghost: true } : {}), ...(veilsOn ? { veil: true } : {}), ...(barriersOn ? { barrier: true } : {}), ...(bossOn ? { bossLib: true, boss: true, mines: true } : minesOn ? { mines: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.stance) ? { stance: true } : {}), ...(mission ? { mission: true } : {}), ...(turretOn ? { turret: true } : {}), ...(steerOn ? { steer: true } : {}), ...(hoverOn ? { hover: true } : {}), ...(heldOn ? { heldGates: true } : {}), ...(treesOn ? { trees: true } : {}), ...(exploredOn ? { explore: true } : {}), ...(railOn ? { rail: true } : {}), ...(sfOn ? { starfighter: true } : {}), ...(frameOn ? { frame: true } : {}), ...(boatOn ? { boat: true } : {}), ...(busterOn ? { buster: true } : {}), ...(camera && camera.rule === 'side-map' ? { sidemap: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.ledge) ? { ledge: true } : {}), ...(scrollOn ? { scroll: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && e.rule.arsenal) ? { scrollPods: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && (e.rule.type === 'scroll-foe' || e.rule.type === 'scroll-mover')) ? { scrollFoes: true } : {}), ...(rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? { rupa: true } : {}), ...(trigger ? { trigger: true } : {}), ...(gusts ? { vayoAir: true } : {}), ...(vayoOn ? { vayoMove: true } : {}), ...(knock ? { knock: true } : {}), ...(loose ? { loose: true } : {}), ...(routeFind ? { routeFind: true } : {}), ...(glide ? { glide: true } : {}) })};
-const __world = __CW.createWorld({ entities: ${safeJson(entities)}, camera: ${safeJson(camera)}, pilot: ${safeJson(pilot)}${spectate ? ', spectate: true' : ''}${seats ? `, seats: ${safeJson(seats)}` : ''}, ai: ${safeJson(ai)}, colliders: ${safeJson(colliders)}${breakables ? `, breakables: ${safeJson(breakables)}` : ''}${loose ? `, loose: ${safeJson(loose)}` : ''}${rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? `, rupa: ${safeJson(rupa)}` : ''}, match: ${safeJson(match)}${wreckExplodes ? `, wreckExplodes: ${safeJson(wreckExplodes)}` : ''}${tutorial ? `, tutorial: ${safeJson(tutorial)}` : ''}${aiDifficulty ? `, aiDifficulty: ${safeJson(aiDifficulty)}` : ''}${lock ? `, lock: ${safeJson(lock)}` : ''}${runner ? `, runner: ${safeJson(runner)}` : ''}${tempo ? `, tempo: ${safeJson(tempo)}` : ''}${styleMeter ? `, styleMeter: ${safeJson(styleMeter)}` : ''}${gusts ? ', vayoAir: true' : ''}${knock ? `, knock: ${safeJson(knock)}` : ''}${roll ? `, roll: ${safeJson(roll)}` : ''}${veilsOn ? `, veils: ${safeJson(veils)}` : ''}${barriersOn ? `, barriers: ${safeJson(barriers)}` : ''}${heldOn ? `, heldGates: ${safeJson(heldGates)}` : ''}${treesOn ? `, trees: ${safeJson(trees)}` : ''}${exploredOn ? `, explored: ${safeJson({ ...explored, map: undefined })}` : ''} });${hasLooks ? `
+const __CW = ${emissionSource({ ...(runner ? { runner: true } : {}), ...(heave ? { heave: true } : {}), ...(drivers ? { drivers: true } : {}), ...(roll ? { roll: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.hitstop) ? { hitstop: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.foe) ? { foe: true } : {}), ...(entities.some((e) => e && e.body && e.body.vanish) ? { vanish: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.summon) ? { summon: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.pair) ? { pair: true } : {}), ...(xr ? { sweep: true } : {}), ...(entities.some((e) => e && e.mount) ? { mount: true } : {}), ...(tempo ? { clock: true } : {}), ...(styleMeter ? { style: true } : {}) , ...(gunplay ? { gunplay: true } : {}), ...(throwing ? { throwing: true } : {}), ...(boardOn ? { board: true } : {}), ...(aimView ? { aimView: true } : {}), ...(freeRun ? { freeRun: true } : {}), ...(carry ? { carry: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.dive) ? { dive: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.takedown) ? { takedown: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.startle) ? { startle: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.alert) ? { alert: true } : {}), ...(alarm ? { alarm: true } : {}), ...(knockout ? { knockout: true } : {}), ...(ghost ? { ghost: true } : {}), ...(veilsOn ? { veil: true } : {}), ...(barriersOn ? { barrier: true } : {}), ...(bossOn ? { bossLib: true, boss: true, mines: true } : minesOn ? { mines: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.stance) ? { stance: true } : {}), ...(mission ? { mission: true } : {}), ...(turretOn ? { turret: true } : {}), ...(steerOn ? { steer: true } : {}), ...(hoverOn ? { hover: true } : {}), ...(heldOn ? { heldGates: true } : {}), ...(treesOn ? { trees: true } : {}), ...(exploredOn ? { explore: true } : {}), ...(railOn ? { rail: true } : {}), ...(sfOn ? { starfighter: true } : {}), ...(frameOn ? { frame: true } : {}), ...(boatOn ? { boat: true } : {}), ...(busterOn ? { buster: true } : {}), ...(crushOn ? { crush: true } : {}), ...(starSaberOn ? { saberArts: true } : {}), ...(camera && camera.rule === 'side-map' ? { sidemap: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.ledge) ? { ledge: true } : {}), ...(scrollOn ? { scroll: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && e.rule.arsenal) ? { scrollPods: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && (e.rule.type === 'scroll-foe' || e.rule.type === 'scroll-mover')) ? { scrollFoes: true } : {}), ...(rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? { rupa: true } : {}), ...(trigger ? { trigger: true } : {}), ...(gusts ? { vayoAir: true } : {}), ...(vayoOn ? { vayoMove: true } : {}), ...(knock ? { knock: true } : {}), ...(loose ? { loose: true } : {}), ...(routeFind ? { routeFind: true } : {}), ...(glide ? { glide: true } : {}) })};
+const __world = __CW.createWorld({ entities: ${safeJson(entities)}, camera: ${safeJson(camera)}, pilot: ${safeJson(pilot)}${spectate ? ', spectate: true' : ''}${seats ? `, seats: ${safeJson(seats)}` : ''}, ai: ${safeJson(ai)}, colliders: ${safeJson(colliders)}${breakables ? `, breakables: ${safeJson(breakables)}` : ''}${loose ? `, loose: ${safeJson(loose)}` : ''}${heave ? `, heave: ${safeJson(heave)}` : ''}${drivers ? `, drivers: ${safeJson(drivers)}` : ''}${rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? `, rupa: ${safeJson(rupa)}` : ''}, match: ${safeJson(match)}${wreckExplodes ? `, wreckExplodes: ${safeJson(wreckExplodes)}` : ''}${tutorial ? `, tutorial: ${safeJson(tutorial)}` : ''}${aiDifficulty ? `, aiDifficulty: ${safeJson(aiDifficulty)}` : ''}${lock ? `, lock: ${safeJson(lock)}` : ''}${runner ? `, runner: ${safeJson(runner)}` : ''}${tempo ? `, tempo: ${safeJson(tempo)}` : ''}${styleMeter ? `, styleMeter: ${safeJson(styleMeter)}` : ''}${gusts ? ', vayoAir: true' : ''}${knock ? `, knock: ${safeJson(knock)}` : ''}${roll ? `, roll: ${safeJson(roll)}` : ''}${veilsOn ? `, veils: ${safeJson(veils)}` : ''}${barriersOn ? `, barriers: ${safeJson(barriers)}` : ''}${heldOn ? `, heldGates: ${safeJson(heldGates)}` : ''}${treesOn ? `, trees: ${safeJson(trees)}` : ''}${exploredOn ? `, explored: ${safeJson({ ...explored, map: undefined })}` : ''} });${hasLooks ? `
 // (what a member wears, seen: its looks by armour, kept on its entity for its body's variants and the RPG channel's dress)
 for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.looks.by).map((e) => [e.id, e.looks]))}) if (__world.byId[__l[0]]) __world.byId[__l[0]].looks = __l[1];` : ''}
 ${xr ? `// the headset (channels/xr.js): set while a session plays the game, { pad, input, hides }; null, the page's own devices
@@ -1634,7 +1798,10 @@ function __toonKeyOf(e, g) {
     // along-the-lane and its up taken toward the lamp's)
     if (best) { const ly = best[1] - p[1], lz = best[2] - z, ll = Math.hypot(ly, lz) || 1, k = ${CEL_BODY.lamp}, side = Math.hypot(__toonKey.y, __toonKey.z); __toonV.set(__toonKey.x, (1 - k) * __toonKey.y + k * side * ly / ll, (1 - k) * __toonKey.z + k * side * lz / ll).normalize(); }
   }
-  K.lerp(__toonV, 0.15).normalize();
+  K.lerp(__toonV, 0.15).normalize();${figHasHeld ? `
+  // (the saber out only through a cut: its corners and its ink)
+  if (g.userData.toonHeld) { const out = (e.swingT != null && !!e.mvMove) || e.saberCharge > 0 || e.saberOut ? 1 : 0; g.userData.toonHeld.value = out; if (g.userData.heldInks) for (const h of g.userData.heldInks) h.visible = !!out; }` : ''}${figHasGalaxy ? `
+  __galT.value = __world.time || 0;` : ''}
   // (CHARGING: the buster's charge lights its body up on its FRESNEL, in the level reached's colour, as much as it is full,
   // pulsing on the world's clock, faster once a level is reached: the whole body a little, toward its silhouette most)
 ${figHasSignal ? `  if (g.userData.toonSig) e.tellNow = g.userData.toonSig.value = __tellOf(e, __world.time);
@@ -1644,10 +1811,16 @@ ${figHasSignal ? `  if (g.userData.toonSig) e.tellNow = g.userData.toonSig.value
       const lv = e.chargeLevel ? B.levels[e.chargeLevel - 1] : B.tap, c = __toonC.set(lv && lv.color != null ? lv.color : 0xfff2a8);
       const on = __chargePulse(e);
       Cg.set(c.r, c.g, c.b, Math.min(1, e.chargeFrac) * on);
-    } else Cg.w = 0;
+    }${starSaberOn ? ` else if (e.saberCharge > 0 && e.rule.strikeFx) {   // (the Star Saber's charge: the body lit in its blade's colour, Astro Mastery)
+      const c = __toonC.set(e.rule.strikeFx.color), on = 0.6 + 0.4 * Math.sin(2 * Math.PI * __world.time * (e.saberCharge >= 1 ? 6 : 3));
+      Cg.set(c.r, c.g, c.b, e.saberCharge * on);
+    }` : ''} else Cg.w = 0;
   }
 }
-const __toonC = new THREE.Color();${figHasSignal ? `
+const __toonC = new THREE.Color();${figHasGalaxy ? `
+// (the galaxy's clock, its stars' twinkle and drift: the world's, one for every gear piece; its own colours, a figure's
+// tint over them where it carries one, fig.galaxy)
+const __galT = { value: 0 }, __GALAXY = ${safeJson({ deep: CEL_GALAXY.deep, nebula: CEL_GALAXY.nebula, rim: CEL_GALAXY.rim })};` : ''}${figHasSignal ? `
 // (the SIGNAL's tell: an ember at rest, rising to the next shot while it means to fire, a flash at the shot)
 const __tellOf = ${tellOf.toString()};` : ''}
 // (the charge's pulse, one for its glow, its bloom and its light: slow and deep, faster once a level is reached)
@@ -1656,19 +1829,19 @@ const __chargePulse = (e) => ${CEL_CHARGE.low} + (1 - ${CEL_CHARGE.low}) * (0.5 
 // the body, the helmet with it, glows)
 function __toonMat(base, g) {
   const m = base.clone();
-  if (g && !g.userData.toonKey) { g.userData.toonKey = __toonKey.clone(); g.userData.toonCharge = new THREE.Vector4(0, 0, 0, 0);${figHasSignal ? ' g.userData.toonSig = { value: 0 };' : ''} }
+  if (g && !g.userData.toonKey) { g.userData.toonKey = __toonKey.clone(); g.userData.toonCharge = new THREE.Vector4(0, 0, 0, 0);${figHasSignal ? ' g.userData.toonSig = { value: 0 };' : ''}${figHasHeld ? ' g.userData.toonHeld = { value: 0 };' : ''} }
   const key = g ? g.userData.toonKey : __toonKey, charge = g ? g.userData.toonCharge : new THREE.Vector4(0, 0, 0, 0);
   m.userData.cel = true;
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
   m.onBeforeCompile = function (sh, r) {
     if (prev) prev.call(this, sh, r);
-    sh.uniforms.uToonKey = { value: key }; sh.uniforms.uToonStep = { value: __TOON_STEP }; sh.uniforms.uToonCharge = { value: charge };${figHasSignal ? ' sh.uniforms.uToonSig = g ? g.userData.toonSig : { value: 0 };' : ''}
-    sh.vertexShader = 'attribute vec3 colorShade;\\nattribute float aToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\nvarying float vToonFace;\\n${figHasSignal ? 'attribute float aToonSig;\\nvarying float vToonSig;\\n' : ''}' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\\n${figHasSignal ? '  vToonSig = aToonSig;\\n' : ''}  vToonShade = colorShade;\\n  vToonN = normalize(mat3(modelMatrix) * normal);\\n  vToonW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n  vToonFace = aToonFace;');
-    sh.fragmentShader = 'uniform vec3 uToonKey;\\nuniform float uToonStep;\\nuniform vec4 uToonCharge;\\n${figHasSignal ? 'uniform float uToonSig;\\nvarying float vToonSig;\\n' : ''}varying float vToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\n' + sh.fragmentShader.replace('#include <color_fragment>',
-      '#if defined( USE_COLOR )\\n  vec3 toonN = normalize(vToonN) * (gl_FrontFacing ? 1.0 : -1.0);\\n  float toonLit = smoothstep(uToonStep - 0.03, uToonStep + 0.03, dot(toonN, uToonKey));\\n  diffuseColor.rgb *= mix(vToonShade, vColor.rgb, toonLit);\\n'
+    sh.uniforms.uToonKey = { value: key }; sh.uniforms.uToonStep = { value: __TOON_STEP }; sh.uniforms.uToonCharge = { value: charge };${figHasGalaxy ? ' sh.uniforms.uGalT = __galT; const GT = this.userData.galTint || __GALAXY; sh.uniforms.uGalDeep = { value: new THREE.Vector3(...GT.deep) }; sh.uniforms.uGalNeb = { value: new THREE.Vector3(...GT.nebula) }; sh.uniforms.uGalRim = { value: new THREE.Vector3(...GT.rim) };' : ''}${figHasHeld ? ' sh.uniforms.uHeldOn = g && g.userData.toonHeld ? g.userData.toonHeld : { value: 1 };' : ''}${figHasSignal ? ' sh.uniforms.uToonSig = g ? g.userData.toonSig : { value: 0 };' : ''}
+    sh.vertexShader = 'attribute vec3 colorShade;\\nattribute float aToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\nvarying float vToonFace;\\n${figHasSignal ? 'attribute float aToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? 'attribute float aToonGal;\\nvarying float vToonGal;\\nvarying vec3 vGalL;\\n' : ''}${figHasHeld ? 'attribute float aToonHeld;\\nvarying float vToonHeld;\\n' : ''}' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\\n${figHasSignal ? '  vToonSig = aToonSig;\\n' : ''}${figHasGalaxy ? '  vToonGal = aToonGal;\\n  vGalL = position;\\n' : ''}${figHasHeld ? '  vToonHeld = aToonHeld;\\n' : ''}  vToonShade = colorShade;\\n  vToonN = normalize(mat3(modelMatrix) * normal);\\n  vToonW = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n  vToonFace = aToonFace;');
+    sh.fragmentShader = 'uniform vec3 uToonKey;\\nuniform float uToonStep;\\nuniform vec4 uToonCharge;\\n${figHasSignal ? 'uniform float uToonSig;\\nvarying float vToonSig;\\n' : ''}${figHasGalaxy ? GAL.helpers : ''}${figHasHeld ? 'uniform float uHeldOn;\\nvarying float vToonHeld;\\n' : ''}varying float vToonFace;\\nvarying vec3 vToonShade;\\nvarying vec3 vToonN;\\nvarying vec3 vToonW;\\n' + sh.fragmentShader.replace('#include <color_fragment>',
+      '#if defined( USE_COLOR )\\n${figHasHeld ? '  if (vToonHeld > 0.5 && uHeldOn < 0.5) discard;\\n' : ''}  vec3 toonN = normalize(vToonN) * (gl_FrontFacing ? 1.0 : -1.0);\\n  float toonLit = smoothstep(uToonStep - 0.03, uToonStep + 0.03, dot(toonN, uToonKey));\\n  diffuseColor.rgb *= mix(vToonShade, vColor.rgb, toonLit);\\n${figHasGalaxy ? GAL.body : ''}'
       + '  if (uToonCharge.a > 0.0) { float toonF = pow(clamp(1.0 - abs(dot(toonN, normalize(cameraPosition - vToonW))), 0.0, 1.0), ${CEL_CHARGE.power}); diffuseColor.rgb += uToonCharge.rgb * uToonCharge.a * mix(${CEL_CHARGE.body} + ${CEL_CHARGE.rim} * toonF, ${CEL_CHARGE.faceRim} * toonF, step(0.5, vToonFace)); }\\n${figHasSignal ? `  if (vToonSig > 0.5) diffuseColor.rgb = vColor.rgb * (${CEL_SIGNAL.base} + ${CEL_SIGNAL.gain} * uToonSig) + vec3(${CEL_SIGNAL.white} * uToonSig * uToonSig);\\n` : ''}#endif');
   };
-  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|cel-body${figHasSignal ? '-sig' : ''}'; };
+  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|cel-body${figHasSignal ? '-sig' : ''}${figHasGalaxy ? '-gal' : ''}${figHasHeld ? '-held' : ''}'; };
   return m;
 }
 // (each corner's normal: the faces round its point that turn within the character light's crease (35°) of its own,
@@ -1757,7 +1930,7 @@ function __castMR(fig, c, n) {
   m.userData.cast = true;
   return m;
 }
-` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figFlames ? frameFlameScript() : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
+` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figEdges ? frameEdgeScript() : ''}${figFlames ? frameFlameScript() : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
 // over the nozzle that swells and brightens as the craft is driven harder, and its plume, a cone of its glow trailing a
 // few mouths aft with a white-hot core, long at full throttle and short at idle; flattened to a slit's mouth
 let __driveTex = null;
@@ -1805,7 +1978,7 @@ ${figSkinParts ? '  let __skinned = null;\n' : ''}  const boneMeshes = fig.bones
     // read it back as a NORMALIZED uint8 attribute so the GPU dequantizes ÷255 to the same [0,1].
     geo.setAttribute('color', new THREE.BufferAttribute(decodeU8(part.col), 3, true));${figHasToon ? `
     // (a cel body's part: its shade tone a corner, and its normals smoothed within the character light's crease)
-    if (fig.toon && part.colS) { geo.setAttribute('colorShade', new THREE.BufferAttribute(decodeU8(part.colS), 3, true)); geo.setAttribute('aToonFace', part.faceM ? new THREE.BufferAttribute(decodeU8(part.faceM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));${figHasSignal ? " geo.setAttribute('aToonSig', part.sigM ? new THREE.BufferAttribute(decodeU8(part.sigM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''} if (!geo.getAttribute('normal')) geo.setAttribute('normal', new THREE.BufferAttribute(__toonNormals(geo.getAttribute('position').array, geo.index ? geo.index.array : null), 3)); }` : ''}${figHasPaint ? `
+    if (fig.toon && part.colS) { geo.setAttribute('colorShade', new THREE.BufferAttribute(decodeU8(part.colS), 3, true)); geo.setAttribute('aToonFace', part.faceM ? new THREE.BufferAttribute(decodeU8(part.faceM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));${figHasSignal ? " geo.setAttribute('aToonSig', part.sigM ? new THREE.BufferAttribute(decodeU8(part.sigM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''}${figHasHeld ? " geo.setAttribute('aToonHeld', part.heldM ? new THREE.BufferAttribute(decodeU8(part.heldM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''}${figHasGalaxy ? " geo.setAttribute('aToonGal', part.galM ? new THREE.BufferAttribute(decodeU8(part.galM), 1, true) : new THREE.BufferAttribute(new Uint8Array(geo.getAttribute('position').count), 1, true));" : ''} if (!geo.getAttribute('normal')) geo.setAttribute('normal', new THREE.BufferAttribute(__toonNormals(geo.getAttribute('position').array, geo.index ? geo.index.array : null), 3)); }` : ''}${figHasPaint ? `
     const map = fig.paintTex && ((part.uv && !part.q) || part.uq) ? __rigTex(fig) : null;
     if (map) { if (part.uq) { const u = __decodeU16(part.uq), f = new Float32Array(u.length); for (let i = 0; i < u.length; i += 2) { f[i] = part.uo[0] + u[i] * part.us[0]; f[i + 1] = part.uo[1] + u[i + 1] * part.us[1]; } geo.setAttribute('uv', new THREE.BufferAttribute(f, 2)); } else geo.setAttribute('uv', new THREE.BufferAttribute(decodeF32(part.uv), 2)); }` : ''}${figHasFace ? `
     if (fig.face && part.morph && (!part.q || part.full)) __rigMorph(fig, part, geo);` : ''}${figHasCast ? `
@@ -1822,7 +1995,9 @@ ${roomLit ? `    // (a body a room lights, the room's light below: its normals, 
 ` : ''}    geo.computeBoundingSphere();
     const mesh = new ${figSkinParts ? '(SK ? THREE.SkinnedMesh : THREE.Mesh)' : 'THREE.Mesh'}(geo, ${figHasCast ? `fig.cast ? __castMat(fig, { vertexColors: true, side: THREE.DoubleSide${figHasPaint ? (figHasMask ? ', ...(map ? { map, ...(fig.paintTex.alphaMask ? { alphaTest: 0.4 } : {}) } : {})' : ', ...(map ? { map } : {})') : ''}${figHasRelief ? ', ...(map ? __castRelief(fig) : {})' : ''} }) : ` : ''}new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide${figHasPaint ? (figHasMask ? ', ...(map ? { map, ...(fig.paintTex.alphaMask ? { alphaTest: 0.4 } : {}) } : {})' : ', ...(map ? { map } : {})') : ''} }));${figHasCast ? `
     if (fig.cast) mesh.receiveShadow = true;` : ''}${figHasFace ? `
-    if (geo.morphAttributes.position) mesh.updateMorphTargets();` : ''}${toonHook}${rigSpecHook}${rigMetalHook}${rigRimHook}${rigInkHook}${castHook}
+    if (geo.morphAttributes.position) mesh.updateMorphTargets();` : ''}${toonHook}${figHasGalaxy ? `
+    if (fig.galaxy && mesh.material && mesh.material.userData && mesh.material.userData.cel) mesh.material.userData.galTint = fig.galaxy;` : ''}${rigSpecHook}${rigMetalHook}${rigRimHook}${rigInkHook}${figHasHeld ? `
+    if (mesh.userData.heldInk) (group.userData.heldInks || (group.userData.heldInks = [])).push(mesh.userData.heldInk);` : ''}${castHook}
 ${haloOn ? `    if (part.hc) __haloMat(mesh.material, fig);
 ` : ''}    mesh.matrixAutoUpdate = false;
     mesh.frustumCulled = false;   // matrices mutate per frame
@@ -1917,7 +2092,9 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
       jets.push({ holder, core, inner, shards, kind: th.kind, baseQ: holder.quaternion.clone() });
     }
     if (jets.length) group.userData.rigFig.jets = jets;
-  }${figHasJuice ? `
+  }${figEdges ? `
+  // (its edge: the forearm's blade, hung off its bone, folded till it cuts: frame-edge.js)
+  if (fig.edge && group.userData.rigFig) { const bi = fig.bones.findIndex((bn) => bn.id === fig.edge.bone); if (bi >= 0 && boneMeshes[bi]) group.userData.rigFig.edge = __edgeBuild(fig.edge, boneMeshes[bi], group, fig.figH || 7); }` : ''}${figHasJuice ? `
   if (fig.juice) __rjBuild(fig, group, boneMeshes);` : ''}
   return group;
 }
@@ -2012,7 +2189,7 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
     scene.add(g);
     return g;
   }
-  const geo = b.shape === 'box' ? new THREE.BoxGeometry((b.size||[1,1,1])[0], (b.size||[1,1,1])[1], (b.size||[1,1,1])[2]) : new THREE.SphereGeometry(b.radius || 0.5, 24, 16);
+${orbMake}  const geo = b.shape === 'box' ? new THREE.BoxGeometry((b.size||[1,1,1])[0], (b.size||[1,1,1])[1], (b.size||[1,1,1])[2]) : new THREE.SphereGeometry(b.radius || 0.5, 24, 16);
   const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color != null ? b.color : 0xff7a59) }));${castHook}
   if (b.marker !== false) {   // a dark nub on local +X so heading/yaw is visible
     const s = (b.radius || ((b.size||[1])[0]) || 1) * 0.22;
@@ -2635,7 +2812,7 @@ function __poseLayers(e, fig, dt) {
   const L = e.body.layers, W = e.__plw || (e.__plw = {}), out = [];
   if (!fig.__pl) fig.__pl = {};
   const busy = e.swingT != null || e.dodgeT != null || e.staggerT != null${moveset ? ' || !!e.mvPose' : ''};${moveset ? '   // (a sidearm\'s aim owns the body as a swing does)' : ''}
-  const want = { run: e.moving && !e.combat && (e.locomotion === 'forward' || e.locomotion === 'sprint') ? 1 : 0, combat: e.combat && !busy${moveset ? ' && !(e.moving && e.rule && e.rule.moveset)' : ''} ? 1 : 0 };${moveset ? '   // (a moveset\'s hero on the move carries its blade in its gaits: hero-swing-body.js carryArm)' : ''}
+  const want = { run: e.moving && !e.combat && (e.locomotion === 'forward' || e.locomotion === 'sprint') ? 1 : 0, combat: e.combat && !busy${moveset ? ' && !(e.moving && e.rule && e.rule.moveset)' : ''} ? 1 : 0${surrenderOn ? ', surrender: e.surrender ? 1 : 0' : ''} };${moveset ? '   // (a moveset\'s hero on the move carries its blade in its gaits: hero-swing-body.js carryArm)' : ''}
   for (const name in L) {
     W[name] = (W[name] || 0) + ((want[name] || 0) - (W[name] || 0)) * Math.min(1, (dt || 0) * 8);
     if (W[name] < 1e-3) continue;
@@ -2819,7 +2996,11 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   // clip played over its first half (rest to wound, wound to struck); then the mix eases it back
   const BW = __bossWind(e, fig);
   if (BW) mode = BW.mode;
-  ` : ''}  const mix = __CW.advanceGaitMix(rig.mix, mode, ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
+  ` : ''}  // A BODY STANDING BREATHES: its idle (or its fighting stance) a loop on its own clock, the clip's seconds (\`s\`, three
+  // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
+  const SC = !e.moving && (mode === 'idle' || mode === e.idleClip) && fig.clips && fig.clips[mode], standing = !!SC && !SC.held && !SC.once && SC.k > 2;
+  if (standing) rig.standU = ((rig.standU || 0) + (dt || 0) / (SC.s > 0 ? SC.s : 3)) % 1;
+  const mix = __CW.advanceGaitMix(rig.mix, mode, standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
   const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
   // head-look-at overlay (renderer-convergence step 2, procedural rung): ease the head bone's
   // yaw toward a tracked entity, clamped to a natural range — a runtime joint override no
@@ -3123,7 +3304,13 @@ function __syncEntity(e, dt) {
   if (__avHides(e)) m.visible = false;   // the aim at the eye (aim-view.js): the camera rides inside this body` : ''}${hideId ? `
   if (e.id === ${JSON.stringify(hideId)}) m.visible = false;   // first person: the eye rides inside this body` : ''}${xr ? `
   if (__xrCtl && __xrCtl.hides(e)) m.visible = false;   // in the headset: the player stands inside this body` : ''}
-  m.position.set(e.transform.pos[0], e.transform.pos[1], e.transform.pos[2]);
+  m.position.set(e.transform.pos[0], e.transform.pos[1], e.transform.pos[2]);${figHasHug ? `
+  // (on a wall, drawn back against it by the hug: eased in as it catches, out as it lets go or kicks)
+  if (e.rule && e.rule.cling && e.rule.cling.hug > 0) {
+    const u = m.userData, k = u.hugK = Math.max(0, Math.min(1, (u.hugK || 0) + (e.cling ? 1 : -1) * (dt || 0) / 0.08));
+    if (e.cling) u.hugN = e.cling;
+    if (k > 0 && u.hugN) { const d = e.rule.cling.hug * k * k * (3 - 2 * k); m.position.x -= u.hugN[0] * d; m.position.y -= u.hugN[1] * d; }
+  }` : ''}
   // hit flash: a hittable target (invincible) whitens for a beat when a shot lands, then restores.
   if (e.body && e.body.hittable && m.material) {
     const lit = e.hitFlash >= 0 && (__world.time - e.hitFlash) < 0.15;
@@ -3136,7 +3323,7 @@ function __syncEntity(e, dt) {
     if (k[2]) k[2].rotation.z = t * 0.9; if (k[3]) k[3].rotation.y = t * 0.7; if (k[4]) k[4].rotation.x = t * 0.5;
     if (k[1]) k[1].scale.setScalar(1 + 0.25 * Math.sin(t * 3));
   }
-  // POLYGOMER body (platformer.plan.md P2): a rig-less baked mesh. Face it along heading (its authored
+${orbSync}  // POLYGOMER body (platformer.plan.md P2): a rig-less baked mesh. Face it along heading (its authored
   // front is +y, so yaw −90° maps +y → forward) and give it its only animation — SQUASH & STRETCH,
   // driven off the platform rule's grounded/jump/land edges: stretch tall rising, squash flat on land.
   if (m.userData && m.userData.polygomer) {
@@ -3230,9 +3417,11 @@ function __clearSees(e, H, own) {
   return true;
 }` : ''}
 const __followPullIn = ${followPullIn.toString()};
-function __driveCamera(dt) { const __t0 = performance.now(); if (__gridN < 0) { __gridN = scene.children.length; __gridMeshes(); } __driveCameraBy(dt); __mojCost._r += performance.now() - __t0; }   // (the grid built by the camera's first ray too, not only the ground's)
-function __driveCameraBy(dt) {
-  const c = __world.camera; if (!c) return;
+${splitOn ? `const __mainCam = camera;   // (the page's own camera: a split view drives its own through the same driver)
+` : ''}function __driveCamera(dt) { const __t0 = performance.now(); if (__gridN < 0) { __gridN = scene.children.length; __gridMeshes(); } __driveCameraBy(dt); __mojCost._r += performance.now() - __t0; }   // (the grid built by the camera's first ray too, not only the ground's)
+function __driveCameraBy(dt${splitOn ? ', c0, cam0' : ''}) {${splitOn ? `
+  const camera = cam0 || __mainCam;   // (a split view's camera, else the page's)` : ''}
+  const c = ${splitOn ? 'c0 || ' : ''}__world.camera; if (!c) return;
   const p = c.transform.pos;
   let look = c.lookAt;
   if (!look) { const h = c.transform.heading, pi = c.transform.pitch || 0; look = [p[0] + Math.cos(pi) * Math.cos(h), p[1] + Math.cos(pi) * Math.sin(h), p[2] + Math.sin(pi)]; }
@@ -3244,7 +3433,8 @@ function __driveCameraBy(dt) {
       const ux = dx / full, uy = dy / full, uz = dz / full;
       __camRay.set(new THREE.Vector3(look[0], look[1], look[2]), new THREE.Vector3(ux, uy, uz));
       __camRay.far = full; __camRay.camera = camera;   // sprite-safe traverse (see __ground's E8 note)
-      const own = __bodySet();
+      const own = __bodySet();${carCam ? `
+      const __tgD = __world.byId[c.rule.target], __camDrv = !!(__tgD && __tgD.mount && __tgD.mount.cab);` : ''}
       let hitD = full;
       for (const hit of __camRay.intersectObjects(__rayRoots(own), true)) {
         const ho = hit.object;
@@ -3309,7 +3499,20 @@ ${camSkips}        let o = ho, isOwn = false; while (o) { if (own.includes(o)) {
   ${sfPilot || scrollOn ? `// (a cockpit carries its craft's up: the camera rolled and looped with it, exact at any attitude)
   if (c.up) { camera.up.set(c.up[0], c.up[1], c.up[2]); camera.lookAt(look[0], look[1], look[2]); camera.up.set(0, 0, 1); } else ` : ''}camera.lookAt(look[0], look[1], look[2]);
   if (c.roll) camera.rotateZ(-c.roll);   // a follow camera banking with its target (rollFollow): about the view axis
-}
+}${splitOn ? `
+// THE SPLIT VIEWS' CAMERAS (seats.frame split, core.js seatCams): each driven by the page's own driver (its wall pull-in,
+// its clear line), each with its own eased state, swapped in round its drive and kept
+const __splitPull = {};
+function __splitDrive(dt) {
+  if (!__world.seatCams) return;
+  for (const n in __world.seatCams) {
+    const k = __splitCam[n] || (__splitCam[n] = camera.clone()), S = __splitPull[n] || (__splitPull[n] = { cd: 1${clearOn ? ', cl: [0, 0, 0, 0, 0]' : ''} });
+    const cd = __camCd;${clearOn ? ' const cl = [__stEl, __stYw, __clEl, __clYw, __clT]; [__stEl, __stYw, __clEl, __clYw, __clT] = S.cl;' : ''}
+    __camCd = S.cd;
+    __driveCameraBy(dt, __world.seatCams[n], k);
+    S.cd = __camCd; __camCd = cd;${clearOn ? ' S.cl = [__stEl, __stYw, __clEl, __clYw, __clT]; [__stEl, __stYw, __clEl, __clYw, __clT] = cl;' : ''}
+  }
+}` : ''}
 ${driveSurface ? `// surface hook (roads/surface.js): what a car's tyres are on, for the vehicle classes' rule
 const __surfaceT = ${safeJson(driveSurface)};
 const __surfaceAt = ${surfaceAt.toString()};
@@ -3752,7 +3955,7 @@ function __readInput() {
 ${framePilot ? `    // the frame's own (rules-frame.js; controls/schemes.js FRAME): the quick boost, the left hand on the right mouse, the
     // shoulders' weapons on their keys, the assault boost and the kick
     qb: __k('quickBoost') ? 1 : 0, alt: window.__mojFrameAlt || __k('fireLeft') ? 1 : 0, backR: __k('fireBackRight') ? 1 : 0, backL: __k('fireBackLeft') ? 1 : 0,
-    ab: __k('assaultBoost') ? 1 : 0, kick: __k('frameKick') ? 1 : 0,
+    ab: __k('assaultBoost') ? 1 : 0, kick: __k('frameKick') ? 1 : 0, slash: __k('frameSlash') ? 1 : 0,
     aim: __frameSight(),             // the reticle's ray (the camera through the screen's middle): the guns meet where it looks
 ` : ''}${sfPilot ? `    // the cockpit's own (rules-starfighter.js; controls/schemes.js COCKPIT): the keys fly the nose and roll, set the
     // throttle, pick the target, link the cannons and move the power; the mouse, captured, flies right and nose-up
@@ -4496,7 +4699,7 @@ function __updateEnemyHp() {
   }
   camera.updateMatrixWorld();${foeBars ? `
   const __foeT = __foeTarget(pilot);${foeRim ? `
-  __foeRim(__foeT);` : ''}` : ''}
+  __foeRim(${rimLock ? '__world.lock && __world.lock.target ? __foeT : null' : '__foeT'});` : ''}` : ''}
   for (const r of __ehp) {
     const e = __world.byId[r.id];${foeBars ? `
     if (e && e.body && e.body.hpBar === 'target') {
@@ -5160,14 +5363,27 @@ function __rlAge() {
     R.m.scale.setScalar(1 + R.grow * o); R.m.material.opacity = u < 0 ? 0 : 1 - e * e;
   }
 }
-function __rlRound(p) {
+${galShot ? `// THE GALAXY SHOT's head (buster.js \`look: 'galaxy'\`, its round's \`galaxy\`): a dark orb, stars inside it held in the view as Galaxy Gear's are,
+// its silhouette lit in a violet-white rim; in the round's own halo, streaks and tail
+const __galOrbGeo = new THREE.SphereGeometry(1, 24, 16);
+function __galOrbMat() {
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } }, transparent: false,
+    vertexShader: '#include <common>\\n#include <logdepthbuf_pars_vertex>\\nvarying vec3 vN;\\nvarying vec3 vV;\\nvoid main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv;\\n#include <logdepthbuf_vertex>\\n}',
+    fragmentShader: '#include <common>\\n#include <logdepthbuf_pars_fragment>\\nuniform float uT;\\nvarying vec3 vN;\\nvarying vec3 vV;\\nfloat gh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\\n'
+      + 'void main() {\\n#include <logdepthbuf_fragment>\\n  float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); vec3 c = mix(vec3(0.02, 0.02, 0.07), vec3(0.18, 0.06, 0.3), 0.5 * f);\\n'
+      + '  for (int i = 0; i < 2; i++) { vec2 q = gl_FragCoord.xy / (7.0 + 5.0 * float(i)) + vec2(uT * 0.6 * (1.0 + float(i)), float(i) * 7.0); vec2 id = floor(q), fr = fract(q); float h = gh(id); if (h < 0.4) { vec2 at = vec2(gh(id + 3.1), gh(id + 7.7)) * 0.6 + 0.2; float d = length(fr - at); c += vec3(0.85, 0.9, 1.0) * smoothstep(0.14, 0.03, d) * (0.6 + 0.4 * sin(uT * 9.0 + h * 40.0)); } }\\n'
+      + '  c += vec3(0.85, 0.78, 1.0) * f * 1.6; gl_FragColor = vec4(c, 1.0); }' });
+}
+` : ''}function __rlRound(p) {
   const L = ${foeRoundsOn ? '(!p.pellet && __RLF[p.fxColor]) || ' : ''}__RL[p.busterLv || 0] || __RL[0] || { size: 0.08, core: 0.55, ramp: ['#ffffff', '#fff2a8', '#7a6a20'], halo: 4.5, stretch: 1.8, streaks: 1, tail: 3, accent: '#a8c8ff', rings: 0, sparks: 2 };
   const r = p.fxScale != null ? p.fxScale : L.size, g = new THREE.Group();
   const halo = __rlSprite(__rlTex.soft, L.ramp[1], 0.32), deep = __rlSprite(__rlTex.soft, L.ramp[2], 0.95), mid = __rlSprite(__rlTex.soft, L.ramp[1], 1), core = __rlSprite(__rlTex.soft, L.ramp[0], 1);
   const tail = __rlSprite(__rlTex.streak, L.ramp[1], 0.55), streaks = [], sparks = [];
   for (const s of [halo, tail, deep, mid]) g.add(s);
   for (let k = 0; k < L.streaks; k++) { const s = __rlSprite(__rlTex.streak, k % 2 ? L.ramp[1] : L.ramp[0], 0.9); streaks.push(s); g.add(s); }
-  g.add(core);
+  g.add(core);${galShot ? `
+  // (the GALAXY SHOT: its head the dark starfield orb in place of the bright core)
+  if (p.galaxy) { core.visible = false; mid.visible = false; const orb = new THREE.Mesh(__galOrbGeo, __galOrbMat()); orb.frustumCulled = false; orb.raycast = function () {}; g.add(orb); g.userData.orb = orb; }` : ''}
   for (let k = 0; k < L.sparks; k++) { const s = __rlSprite(__rlTex.soft, k % 3 ? L.accent : '#ffffff', 1); sparks.push(s); g.add(s); }
   scene.add(g);
   // (its rings at the firing point: the shooter's muzzle when it just fired, else where the round was first seen)
@@ -5190,7 +5406,8 @@ ${sfFx ? `    // (never drawn smaller than its least size on screen: past the ra
     const body = r * 3.6 * st * bk;
     at(deep, ball * hd - body / 2, 0, body, r * 3.2 * bk);
     at(mid, 0, 0, 2 * ball * hd * fl, 2 * ball * fl);
-    at(core, 0, 0, r * L.core * 2.4 * hd * bk, r * L.core * 2.4 * bk);
+    at(core, 0, 0, r * L.core * 2.4 * hd * bk, r * L.core * 2.4 * bk);${galShot ? `
+    if (g.userData.orb) { g.userData.orb.scale.setScalar(r * 0.55); g.userData.orb.material.uniforms.uT.value = t; }` : ''}
     const tl = r * L.tail * 0.9 * bk;
     at(tail, -tl / 2, 0, tl, r * 1.4 * bk);
     const sl = r * 1.7 * st * bk;
@@ -5211,10 +5428,12 @@ ${sfFx ? `    // (never drawn smaller than its least size on screen: past the ra
 const __SLASH = ${safeJson(SLASH_LOOK)}, __SLASH_B = ${safeJson(BLAST_LOOK)};
 const __slashRamp = ${blastLook.toString()};
 const __slashes = {};
+// (a CRESCENT, as the saber heroes' cuts are drawn: its outer edge the arc, its inner edge drawn in toward the arc's middle,
+// so it is thickest mid-sweep and tapers to a point at each end; across it, inner to outer, the same light)
 function __slashGeo(arc, R, W) {
   const N = 40, a0 = arc[0] * Math.PI / 180, a1 = arc[1] * Math.PI / 180, pos = new Float32Array((N + 1) * 2 * 3), uv = new Float32Array((N + 1) * 2 * 2), idx = [];
-  for (let i = 0; i <= N; i++) { const t = i / N, a = a0 + (a1 - a0) * t;
-    for (let j = 0; j < 2; j++) { const r = j ? R : R - W, k = i * 2 + j; pos[k * 3] = Math.cos(a) * r; pos[k * 3 + 1] = Math.sin(a) * r; pos[k * 3 + 2] = 0; uv[k * 2] = t; uv[k * 2 + 1] = j; }
+  for (let i = 0; i <= N; i++) { const t = i / N, a = a0 + (a1 - a0) * t, w = W * __SLASH.crescent * Math.pow(Math.sin(Math.PI * t), 0.75);
+    for (let j = 0; j < 2; j++) { const r = j ? R : R - w, k = i * 2 + j; pos[k * 3] = Math.cos(a) * r; pos[k * 3 + 1] = Math.sin(a) * r; pos[k * 3 + 2] = 0; uv[k * 2] = t; uv[k * 2 + 1] = j; }
     if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); return g;
 }
@@ -5225,7 +5444,11 @@ function __slashMat(L) {
     uniforms: { uCore: { value: new THREE.Color(L.ramp[0]) }, uHue: { value: new THREE.Color(L.ramp[1]) }, uDeep: { value: new THREE.Color(L.ramp[2]) }, uHead: { value: 0 }, uFade: { value: 0 }, uCoreW: { value: __SLASH.core } },
     vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 uCore; uniform vec3 uHue; uniform vec3 uDeep; uniform float uHead; uniform float uFade; uniform float uCoreW;\\nvarying vec2 vUv;\\n'
-      + 'void main() {\\n  float a = vUv.x, r = vUv.y;\\n  if (a > uHead) discard;\\n'
+      + 'void main() {\\n  float a = vUv.x, r0 = vUv.y;\\n  if (a > uHead) discard;\\n'
+      // (the part swept so far a CRESCENT of its own: its width tapering to a point at its head as at its tail, the light's
+      // ramp across whatever width shows, so the cut never ends in a straight edge)
+      + '  float gw = pow(max(sin(3.14159 * a), 1e-3), 0.75), ww = pow(sin(3.14159 * clamp(a / max(uHead, 1e-3), 0.0, 1.0)), 0.75), k = clamp(ww / gw, 0.0, 1.0);\\n'
+      + '  if (r0 < 1.0 - k) discard;\\n  float r = (r0 - (1.0 - k)) / max(k, 1e-3);\\n'
       + '  float tail = clamp(1.0 - (uHead - a) / 0.6, 0.0, 1.0);\\n'
       + '  float body = smoothstep(0.0, 0.45, r) * (1.0 - smoothstep(0.94, 1.0, r));\\n'
       + '  float core = smoothstep(1.0 - uCoreW - 0.1, 1.0 - uCoreW * 0.3, r);\\n'
@@ -5233,7 +5456,39 @@ function __slashMat(L) {
       + '  float al = body * (0.2 + 0.8 * tail * tail) * uFade;\\n  gl_FragColor = vec4(c * al, al);\\n}' });
 }
 const __slashUp = new THREE.Vector3(0, 0, 1), __slashF = new THREE.Vector3(), __slashS = new THREE.Vector3(), __slashM = new THREE.Matrix4();
-// THE SABER'S BLADE (round-look.js SABER_STRAND): a STRAND of the charged shot in the hand, its ramp across it (a
+${waveOn ? `// THE WAVE (saber-arts.js, Astro Mastery's charged cut thrown ahead): a CRESCENT standing in the body's plane, its bow
+// leading, the blade's light across it (a white-hot leading edge), a fainter, larger echo behind; it swells a little and
+// fades out over its flight, a burst of its light where it leaves the blade
+function __waveMat(L) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { uCore: { value: new THREE.Color(L.ramp[0]) }, uHue: { value: new THREE.Color(L.ramp[1]) }, uDeep: { value: new THREE.Color(L.ramp[2]) }, uFade: { value: 1 } },
+    vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 uCore; uniform vec3 uHue; uniform vec3 uDeep; uniform float uFade;\\nvarying vec2 vUv;\\n'
+      + 'void main() {\\n  float r = vUv.y, ends = pow(sin(3.14159 * vUv.x), 0.5);\\n'
+      + '  float body = smoothstep(0.0, 0.5, r) * (1.0 - smoothstep(0.95, 1.0, r)), core = smoothstep(0.7, 0.92, r);\\n'
+      + '  vec3 c = mix(mix(uDeep, uHue, smoothstep(0.0, 0.7, r)), uCore, core);\\n  float al = body * ends * uFade;\\n  gl_FragColor = vec4(c * al, al);\\n}' });
+}
+const __waveAt = {};   // (each wave's last place: a burst where one was is its cut's flash, small, not a round's blast)
+function __waveBurst(b) {
+  for (const id in __waveAt) { const w = __waveAt[id]; if (__world.time - w.t > 0.25) { delete __waveAt[id]; continue; }
+    if (Math.hypot(b.pos[0] - w.at[0], b.pos[1] - w.at[1], b.pos[2] - w.at[2]) > 1.2) continue;
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), __fxMat(b.fxColor != null ? b.fxColor : 0xffffff)); fl.position.set(b.pos[0], b.pos[1], b.pos[2]); fl.raycast = function () {}; scene.add(fl);
+    __fx.push({ obj: fl, born: __world.time, ttl: 0.12, kind: 'burst', base: 0.35, dim: 0.7 }); return true; }
+  return false;
+}
+function __waveMake(p) {
+  const L = __slashRamp(p.fxColor, 'impact', __SLASH_B), R = (p.fxScale || 0.6) * 1.9, g = new THREE.Group(), mats = [];
+  [[1, 1, 0], [1.25, 0.45, -0.35]].forEach(([k, a, back]) => { const m = __waveMat(L); m.uniforms.uFade.value = a; mats.push([m, a]);
+    const ms = new THREE.Mesh(__slashGeo([-70, 70], R * k, R * k * 0.55), m); ms.position.x = -R * k + back * R; ms.raycast = function () {}; ms.renderOrder = 6; g.add(ms); });
+  g.renderOrder = 6; scene.add(g);
+  const h = Math.atan2(p.vel[1], p.vel[0]); __slashF.set(Math.cos(h), Math.sin(h), 0); __slashS.crossVectors(__slashF, __slashUp);
+  __slashM.makeBasis(__slashF, __slashUp, __slashS); g.quaternion.setFromRotationMatrix(__slashM);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), __fxMat(p.fxColor)); fl.position.set(p.pos[0], p.pos[1], p.pos[2]); fl.raycast = function () {}; scene.add(fl);
+  __fx.push({ obj: fl, born: __world.time, ttl: 0.14, kind: 'burst', base: R * 0.7, dim: 0.9 });
+  return { g, wave: (q) => { __waveAt[q.id] = { at: q.pos.slice(), t: __world.time }; const u = Math.min(1, (q.age || 0) / Math.max(1e-3, q.fuse || 0.3)); g.scale.setScalar(1 + 0.35 * u); for (const [m, a] of mats) m.uniforms.uFade.value = a * (1 - u * u); } };
+}
+` : ''}// THE SABER'S BLADE (round-look.js SABER_STRAND): a STRAND of the charged shot in the hand, its ramp across it (a
 // white-hot core, the hue, the hue deep at its edge) and streaks running up it, the charge's BLOOM round it, over the body;
 // from the hilt's top to past the blade's tip (the hand's farthest point, as the swing trail finds it), lit a little at rest
 // and flaring through a cut
@@ -5276,30 +5531,97 @@ function __strandMake(e) {
     const q = new THREE.Mesh(g, __strandMat(L, halo)); q.frustumCulled = false; q.raycast = function () {}; q.renderOrder = halo ? 6 : 7; scene.add(q); return q; };
   return { m, tip, base, halo: mk(true), blade: mk(false) };
 }
+// THE CUT'S TRAIL (round-look.js SABER_TRAIL): the light saber's slash drawn off its blade, continuous behind it: each frame
+// of a cut the blade's base and tip are kept, a ribbon through them, its newest end the blade's whole length, each older one drawn in toward the tip as it
+// ages, so the tail thins to a CRESCENT along the tip's arc, fading (drawn through a curve, round between the kept blades);
+// across it the slash's light (the white-hot core along
+// the tip's edge, the hue, the hue deep at the blade's root)
+const __TRAIL = ${safeJson(SABER_TRAIL)};
+function __trailMake(e) {
+  const N = __TRAIL.samples * __TRAIL.sub, g = new THREE.BufferGeometry(), idx = [];
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2 * 2), 2));
+  for (let i = 0; i < N - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+  g.setIndex(idx); g.setDrawRange(0, 0);
+  const L = __slashRamp(e.rule.strikeFx.color, 'impact', __SLASH_B);
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { uCore: { value: new THREE.Color(L.ramp[0]) }, uHue: { value: new THREE.Color(L.ramp[1]) }, uDeep: { value: new THREE.Color(L.ramp[2]) }, uCoreW: { value: __SLASH.core } },
+    vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 uCore; uniform vec3 uHue; uniform vec3 uDeep; uniform float uCoreW;\\nvarying vec2 vUv;\\n'
+      + 'void main() {\\n  float age = vUv.x, r = vUv.y;\\n'
+      + '  float body = smoothstep(0.0, 0.45, r) * (1.0 - smoothstep(0.96, 1.0, r));\\n'
+      + '  float core = smoothstep(1.0 - uCoreW - 0.1, 1.0 - uCoreW * 0.3, r);\\n'
+      + '  vec3 c = mix(mix(uDeep, uHue, smoothstep(0.0, 0.7, r)), uCore, core);\\n'
+      + '  float al = body * pow(max(0.0, 1.0 - age), 1.4);\\n  gl_FragColor = vec4(c * al, al);\\n}' });
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.raycast = function () {}; m.renderOrder = 6; scene.add(m);
+  return { m, pts: [] };
+}
+const __trA = new THREE.Vector3();
+// (a frame's blade kept as it was: the curve the trail is drawn through gives what lies between, __trailDraw)
+function __trailKeep(R, A, B, t) {
+  const P = R.pts, last = P[P.length - 1];
+  if (last && t - last.t < 1e-6) return;
+  P.push({ a: A.clone(), b: B.clone(), t });
+  while (P.length > __TRAIL.samples) P.shift();
+}
+// (drawn through a curve: each kept blade's root and end joined to the next by a Catmull-Rom of its neighbours, its sub a
+// span, so the trail's edges are round, never a run of chords)
+const __trC = (a, b, c, d, t, out) => { const t2 = t * t, t3 = t2 * t; return out.set(
+  0.5 * (2 * b.x + (-a.x + c.x) * t + (2 * a.x - 5 * b.x + 4 * c.x - d.x) * t2 + (-a.x + 3 * b.x - 3 * c.x + d.x) * t3),
+  0.5 * (2 * b.y + (-a.y + c.y) * t + (2 * a.y - 5 * b.y + 4 * c.y - d.y) * t2 + (-a.y + 3 * b.y - 3 * c.y + d.y) * t3),
+  0.5 * (2 * b.z + (-a.z + c.z) * t + (2 * a.z - 5 * b.z + 4 * c.z - d.z) * t2 + (-a.z + 3 * b.z - 3 * c.z + d.z) * t3)); };
+const __trR = new THREE.Vector3(), __trE = new THREE.Vector3();
+function __trailDraw(R) {
+  const now = __world.time, P = R.pts, life = R.life || __TRAIL.life, SUB = __TRAIL.sub;
+  while (P.length && now - P[0].t > life) P.shift();
+  const g = R.m.geometry, pos = g.attributes.position, uv = g.attributes.uv, n = P.length;
+  if (n < 2) { g.setDrawRange(0, 0); return; }
+  // (newest first: the samples walked from the blade back along the trail, each span cut in SUB)
+  let v = 0;
+  for (let i = 0; i < n - 1; i++) {
+    const s0 = P[Math.min(n - 1, n - i)], s1 = P[n - 1 - i], s2 = P[n - 2 - i], s3 = P[Math.max(0, n - 3 - i)];
+    for (let k = 0; k < (i === n - 2 ? SUB + 1 : SUB); k++) {
+      const f = k / SUB, t = s1.t + (s2.t - s1.t) * f, u = Math.min(1, (now - t) / life), w = __TRAIL.taper * Math.pow(u, 0.7);
+      __trC(s0.a, s1.a, s2.a, s3.a, f, __trR); __trC(s0.b, s1.b, s2.b, s3.b, f, __trE);
+      __trA.lerpVectors(__trR, __trE, Math.max(__TRAIL.root, w));
+      pos.setXYZ(v * 2, __trA.x, __trA.y, __trA.z); pos.setXYZ(v * 2 + 1, __trE.x, __trE.y, __trE.z);
+      uv.setXY(v * 2, u, 0); uv.setXY(v * 2 + 1, u, 1); v++;
+    }
+  }
+  pos.needsUpdate = true; uv.needsUpdate = true; g.setDrawRange(0, (v - 1) * 6);
+}
 const __stA = new THREE.Vector3(), __stB = new THREE.Vector3(), __stD = new THREE.Vector3(), __stS = new THREE.Vector3(), __stC = new THREE.Vector3();
 const __stShown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 function __strandFx(e) {
   let T = __strands[e.id];
   if (T === undefined) { T = __strandMake(e); if (T !== undefined) __strands[e.id] = T; }
   if (!T) return;
-  const on = !e.gone && __stShown(T.m);
+  if (!T.trail) T.trail = __trailMake(e);
+  // (a true or false, never undefined: three.js hides only what is \`visible === false\`, so an unset saberOut kept the blade drawn)
+  const on = !e.gone && __stShown(T.m)${figHasHeld ? ' && (!e.rule.sheathe || (e.swingT != null && !!e.mvMove) || e.saberCharge > 0 || !!e.saberOut)' : ''};
   T.halo.visible = T.blade.visible = on;
-  if (!on) return;
+  if (!on) { __trailDraw(T.trail); return; }
   T.base.getWorldPosition(__stA); T.tip.getWorldPosition(__stB);
   __stD.subVectors(__stB, __stA); const len = __stD.length(); if (len < 1e-3) return; __stD.multiplyScalar(1 / len);
   __stC.addVectors(__stA, __stB).multiplyScalar(0.5); __stS.subVectors(camera.position, __stC).cross(__stD).normalize();
   // (lit a little at rest, flaring through a cut's contact window)
-  const P = e.strikeParams, live = e.swingT != null && P && e.swingT >= (P.from != null ? P.from : 0.3) - 0.1 && e.swingT <= (P.to != null ? P.to : 0.62) + 0.15;
-  const k = (live ? __STRAND.cut : __STRAND.idle) * (0.9 + 0.1 * Math.sin(__world.time * 9));
+  const P = e.strikeParams, live = (e.swingT != null && P && e.swingT >= (P.from != null ? P.from : 0.3) - 0.1 && e.swingT <= (P.to != null ? P.to : 0.62) + 0.15) || !!e.saberOut;   // (or a dash the saber cuts through, the Star Saber's)
+  const k = (live ? __STRAND.cut : __STRAND.idle) * (0.9 + 0.1 * Math.sin(__world.time * 9))${starSaberOn ? ' * (1 + 0.8 * (e.saberCharge || 0))' : ''};
   for (const [q, w] of [[T.blade, __STRAND.body], [T.halo, __STRAND.halo]]) {
     const pos = q.geometry.attributes.position, end = __stB.clone().addScaledVector(__stD, w * __STRAND.cap);
     const c = [[__stA, -w], [__stA, w], [end, w], [end, -w]];
     c.forEach(([p, s], i) => pos.setXYZ(i, p.x + __stS.x * s, p.y + __stS.y * s, p.z + __stS.z * s));
     pos.needsUpdate = true; q.material.uniforms.uK.value = k; q.material.uniforms.uT.value = __world.time;
   }
+  // (its cut's trail: the blade kept through the cut's own window, its light's flare (not the wind-up before it), from the
+  // hilt's top to the light's end)
+  if (e.mvMove) { const mv = e.rule.moveset && e.rule.moveset.moves[e.mvMove]; T.trail.life = mv && mv.arc >= 360 ? __TRAIL.wheel : __TRAIL.life; }
+  if (live && (e.mvMove || e.saberOut)) { __stD.subVectors(__stB, __stA).normalize(); __trailKeep(T.trail, __stA, __stB.clone().addScaledVector(__stD, __STRAND.body * __STRAND.cap), __world.time); }
+  __trailDraw(T.trail);
 }
 function __slashFx(e) {
   const r = e.rule, P = e.strikeParams, mv = e.mvMove && r.moveset.moves[e.mvMove];
+  if (__strands[e.id]) return;   // (a light saber's cut is its blade's trail, __trailDraw; the arc a steel blade's)
   let S = __slashes[e.id];
   if (!S) { S = __slashes[e.id] = { g: new THREE.Group(), meshes: {}, mat: __slashMat(__slashRamp(r.strikeFx.color, 'impact', __SLASH_B)), end: null, key: null }; S.g.renderOrder = 6; scene.add(S.g); }
   // (the live cut's sweep through its contact window, a little ahead of it; after the window, its fade over the life)
@@ -5341,10 +5663,41 @@ function __dustPuff(e, D) {
   const sp = D.back * (0.6 + 0.4 * __dustRnd(n)), side = (__dustRnd(n * 7) - 0.5) * D.spread;
   const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: new THREE.Color(grit && D.gritColor ? D.gritColor : D.color), transparent: true, opacity: D.alpha, depthWrite: false }));
   const sz = D.size * (grit ? 0.25 : 0.7 + 0.6 * __dustRnd(n * 5));
-  m.scale.setScalar(sz); m.position.set(p[0] - d[0] * 0.2 - d[1] * side * 0.2, p[1] - d[1] * 0.2 + d[0] * side * 0.2, p[2] + 0.06); scene.add(m);
-  __dust.push({ m, v: [-d[0] * sp - d[1] * side, -d[1] * sp + d[0] * side, D.rise * (grit ? 1.6 : 0.6 + 0.6 * __dustRnd(n * 11))], t: 0, life: D.life * (grit ? 0.8 : 0.8 + 0.4 * __dustRnd(n * 13)), sz, grit, a: D.alpha, grow: D.grow });
+  // (ON THE GROUND, never over the body: its middle at the floor a little behind the body from the eye, so the body is
+  // drawn over it; it hangs low, rising little and swelling less)
+  const cx = p[0] - camera.position.x, cy = p[1] - camera.position.y, cl = Math.hypot(cx, cy) || 1, bk = 0.35;
+  m.scale.setScalar(sz); m.position.set(p[0] - d[0] * 0.2 - d[1] * side * 0.2 + (cx / cl) * bk, p[1] - d[1] * 0.2 + d[0] * side * 0.2 + (cy / cl) * bk, p[2] + sz * 0.3); scene.add(m);
+  __dust.push({ m, v: [-d[0] * sp - d[1] * side, -d[1] * sp + d[0] * side, D.rise * (grit ? 1.6 : 0.15 + 0.15 * __dustRnd(n * 11))], t: 0, life: D.life * (grit ? 0.8 : 0.8 + 0.4 * __dustRnd(n * 13)), sz, grit, a: D.alpha, grow: 1 + (D.grow - 1) * 0.6 });
 }
-function __dashDust() {
+${wallDustOn ? `// THE WALL'S DUST (the rule's cling, with its dash's dust): sliding down a wall, a puff a beat where the body meets it, at
+// the feet and the hand, left behind as it slides (a trail up the wall), the grit falling; the WALL KICK an IMPACT: a ring
+// LIGHT IMPACT where the feet left it: a small flash, a few sparks flicked out off the wall, a little dust
+const __wallOf = {}, __wallRings = [];
+function __wallPuff(e, D, n0, kick) {
+  const n = ++__dustN, w = e.wallN || [0, 1], p = e.transform.pos, R = (e.rule.collideRadius || 0.3), H = e.rule.collideHeight || 1.7, grit = __dustRnd(n * 3) < D.grit;
+  const along = [-w[1], w[0]], a = (__dustRnd(n * 7) - 0.5) * (kick ? 2 : 0.5), at = kick ? 0.12 + __dustRnd(n * 17) * 0.3 : (n0 % 2 ? 0.1 : 0.62);
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: new THREE.Color(grit && D.gritColor ? D.gritColor : D.color), transparent: true, opacity: D.alpha * (kick ? 1 : 0.75), depthWrite: false }));
+  const sz = D.size * (grit ? 0.3 : (kick ? 0.6 : 0.85) + 0.5 * __dustRnd(n * 5));
+  const off = -R + 0.1 + sz * 0.45;   // (out off the wall by its own size: a side view sees the wall's face edge on, its near side over the contact)
+  m.scale.setScalar(sz); m.position.set(p[0] + w[0] * off + along[0] * a * 0.15, p[1] + w[1] * off + along[1] * a * 0.15, p[2] + H * at); scene.add(m);
+  const out = kick ? 0.9 + 0.9 * __dustRnd(n * 19) : 0.35, up = kick ? (__dustRnd(n * 23) - 0.3) * 2.2 : 0.7 + 0.5 * __dustRnd(n * 11);
+  __dust.push({ m, v: [w[0] * out + along[0] * a * (kick ? 2.4 : 0.6), w[1] * out + along[1] * a * (kick ? 2.4 : 0.6), grit ? up * 0.5 : up], t: 0, life: D.life * (kick ? 0.9 : 1.1) * (0.8 + 0.4 * __dustRnd(n * 13)), sz, grit, a: m.material.opacity, grow: D.grow });
+}
+function __wallKick(e, D) {
+  const w = e.wallN || [0, 1], p = e.transform.pos, R = (e.rule.collideRadius || 0.3), H = e.rule.collideHeight || 1.7, at = new THREE.Vector3(p[0] - w[0] * (R - 0.12), p[1] - w[1] * (R - 0.12), p[2] + H * 0.22);
+  // (a LIGHT impact: a small flash where the feet left the wall and a few sparks flicked out off it, over the wall's near
+  // edge (a side view sees the wall edge on))
+  const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+  fl.renderOrder = 6; fl.position.copy(at); fl.scale.setScalar(0.45); scene.add(fl); __wallRings.push({ m: fl, t: 0, life: 0.12, grow: 1.5, a: 1, sz: 0.45 });
+  for (let k = 0; k < 4; k++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: __dustTex, color: 0xfff2d0, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+    const up = (k - 1.5) * 0.9, sv = 2.2 + 0.6 * __dustRnd(++__dustN);
+    sp.renderOrder = 6; sp.position.copy(at); sp.scale.setScalar(0.11); scene.add(sp);
+    __wallRings.push({ m: sp, t: 0, life: 0.14, grow: 0.5, a: 1, sz: 0.11, v: [w[0] * sv, w[1] * sv, up * 1.4] });
+  }
+  for (let k = 0; k < Math.ceil(D.burst / 2); k++) __wallPuff(e, D, k, true);
+}
+` : ''}function __dashDust() {
   const now = __world.time, dt = __dustT == null ? 0 : Math.max(0, Math.min(0.1, now - __dustT)); __dustT = now;
   for (const e of __world.entities) {
     const D = e.rule && e.rule.dash && e.rule.dash.dust; if (!D) continue;
@@ -5352,8 +5705,21 @@ function __dashDust() {
     const on = e.dashT > 0 && e.grounded && !e.dashAir;
     if (on && !S.on) { for (let k = 0; k < D.burst; k++) __dustPuff(e, D); S.next = now + D.every; }
     else if (on && now >= S.next) { __dustPuff(e, D); S.next = now + D.every; }
-    S.on = on;
-  }
+    S.on = on;${wallDustOn ? `
+    // (its wall: the slide's puffs a beat, the kick's impact as its kick starts)
+    if (e.rule.cling && !e.gone) {
+      // (the kick: a new kick vector, rules-platform.js sets one each kick; its lock is a few frames, gone between two draws)
+      const W = __wallOf[e.id] || (__wallOf[e.id] = { next: 0, kick: e.kick, n: 0 });
+      if (e.cling && !e.grounded && now >= W.next) { __wallPuff(e, D, W.n++, false); W.next = now + D.every * 0.8; }
+      if (e.kick && e.kick !== W.kick) __wallKick(e, D);
+      W.kick = e.kick;
+    }` : ''}
+  }${wallDustOn ? `
+  for (let i = __wallRings.length - 1; i >= 0; i--) {
+    const q = __wallRings[i]; q.t += dt; const u = q.t / q.life;
+    if (u >= 1) { scene.remove(q.m); if (q.m.geometry) q.m.geometry.dispose(); q.m.material.dispose(); __wallRings.splice(i, 1); continue; }
+    const g = 1 + (q.grow - 1) * (1 - Math.pow(1 - u, 2.2)); q.m.scale.setScalar(q.sz * g); if (q.v) { q.m.position.x += q.v[0] * dt; q.m.position.y += q.v[1] * dt; q.m.position.z += q.v[2] * dt; } q.m.material.opacity = q.a * Math.pow(1 - u, 1.3);
+  }` : ''}
   for (let i = __dust.length - 1; i >= 0; i--) {
     const q = __dust[i]; q.t += dt; const u = q.t / q.life;
     if (u >= 1) { scene.remove(q.m); q.m.material.dispose(); __dust.splice(i, 1); continue; }
@@ -5429,7 +5795,8 @@ ${spaceBlastScript()}` : scrollFx ? spaceBlastScript() : ''}function __updatePro
       }
       continue;
     }
-${busterOn || foeRoundsOn ? `    // (a buster's round, buster.js, drawn in its level's LOOK, gameworld/feel/round-look.js: the shot's look; a foe's in its)
+${waveOn ? `    if (!rec && p.slashWave) rec = __projMeshes[p.id] = __waveMake(p);
+` : ''}${busterOn || foeRoundsOn ? `    // (a buster's round, buster.js, drawn in its level's LOOK, gameworld/feel/round-look.js: the shot's look; a foe's in its)
     if (!rec && (p.pellet${foeRoundsOn ? ' || __RLF[p.fxColor]' : ''})) rec = __projMeshes[p.id] = __rlRound(p);
 ` : ''}    if (!rec) {
       const col = p.fxColor != null ? p.fxColor : 0xffcc66, sz = p.fxScale != null ? p.fxScale : 3;
@@ -5446,7 +5813,8 @@ ${busterOn || foeRoundsOn ? `    // (a buster's round, buster.js, drawn in its l
       mf.position.set(p.pos[0], p.pos[1], p.pos[2]); mf.raycast = function () {}; scene.add(mf);
       __fx.push({ obj: mf, born: __world.time, ttl: 0.1, kind: 'burst', base: sz * 0.4, dim: 0.9 });
     }
-    rec.g.position.set(p.pos[0], p.pos[1], p.pos[2]);${busterOn || foeRoundsOn ? `
+    rec.g.position.set(p.pos[0], p.pos[1], p.pos[2]);${waveOn ? `
+    if (rec.wave) { rec.wave(p); continue; }` : ''}${busterOn || foeRoundsOn ? `
     if (rec.tick) { rec.tick(p); continue; }` : ''}
     // point the nose along the round's velocity (cone apex is +Y → rotate +Y onto the travel direction)
     if (p.vel) { const vl = Math.hypot(p.vel[0], p.vel[1], p.vel[2]); if (vl > 1e-4) rec.g.quaternion.setFromUnitVectors(__projUpY, __projDir.set(p.vel[0] / vl, p.vel[1] / vl, p.vel[2] / vl)); }
@@ -5464,7 +5832,8 @@ ${busterOn || foeRoundsOn ? `    // (a buster's round, buster.js, drawn in its l
     if (b.seq <= __burstSeen) continue;
     __burstSeen = b.seq;${flow ? `
     if (window.__mojFlowBursts) continue;   // (on the flow, rupa-vayo: the moment channel sets it off as the flow's blast)` : ''}
-    if (b.effect === 'stun') { __lookStun(b); continue; }
+${waveOn ? `    if (__waveBurst(b)) continue;
+` : ''}    if (b.effect === 'stun') { __lookStun(b); continue; }
     if (b.effect === 'chaff') { __lookChaff(b); continue; }
     if (b.look) { __lookBlast(b); continue; }
 ${scrollFx ? `    // (a scroll stage: a craft, a gun, a system blown up in the space blast as big as it is or a twenty-fifth of the view,
@@ -5546,8 +5915,8 @@ function __updateClashes() {
     const rnd = __clashRng(0x5eed ^ Math.imul(c.seq + 1, 2654435761));
     const baseA = c.dir ? Math.atan2(c.dir[1], c.dir[0]) : rnd() * 6.283;
     // 2026-07-28 impact pump: a denser default shower (26), and the record may pin its own
-    // count (c.n — the CLASH-EVENT lock pushes 40 for the opening burst); no dir field means
-    // the fan is a full seeded ring (the blade-lock case: sparks jet out all around the cross).
+    // count (c.n — a guard's parry pushes 48); no dir field means the fan is a full seeded ring
+    // (sparks jet out all around the contact).
     const n = Math.min(48, Math.max(4, c.n != null ? c.n : 26));
     for (let i = 0; i < n; i++) {
       // azimuth fans ~±135° around the attacker-facing normal (wide enough to clear both
@@ -5578,7 +5947,8 @@ const __jetZ = new THREE.Vector3(0, 0, 1);
 const __jetQ = new THREE.Quaternion();
 function __updateThrusters(dt) {
   for (const e of __world.entities) {
-    const body = __bodies[e.id], rf = body && body.userData && body.userData.rigFig;
+    const body = __bodies[e.id], rf = body && body.userData && body.userData.rigFig;${figEdges ? `
+    if (rf && rf.edge) __edgeStep(rf.edge, e);` : ''}
     if (!rf || !rf.jets) continue;
     const want = Math.max(0, Math.min(1, e.thrust || 0));
     rf.thrustAmt = (rf.thrustAmt || 0) + (want - (rf.thrustAmt || 0)) * Math.min(1, (dt || 0) * 16);
@@ -5939,9 +6309,11 @@ ${garageCfg ? frameGarageScript(garageCfg) : ''}
   // the game shell passes a picked party slice as { roster: { <id>: {...} } } — the ids are the keys.
   const rosterIds = (v) => (v && typeof v === 'object' && v.roster && typeof v.roster === 'object' ? Object.keys(v.roster) : null);
   // (a light shell's turn pick lands under __picks: a level that stands two heroes, a co-star's, names who goes as its pilot pick)
-  const want = params.pilot != null ? idOf(params.pilot) : params.__picks && params.__picks.pilot != null ? idOf(params.__picks.pilot)
+  let want = params.pilot != null ? idOf(params.pilot) : params.__picks && params.__picks.pilot != null ? idOf(params.__picks.pilot)
     : ((rosterIds(params.suits) || [])[0]
       || (Array.isArray(params.roster) && params.roster.length ? idOf(params.roster[0]) : null));
+  // (a FORM of the pilot another pick names, \`<pilot>-<pick>\` where the level stands one: the hero picked, then its power)
+  if (want && params.__picks) for (const k in params.__picks) { const f = k !== 'pilot' && typeof params.__picks[k] === 'string' ? want + '-' + params.__picks[k] : null; if (f && __world.byId[f] && __world.byId[f].pilotable) want = f; }
   if (want && __world.byId[want] && __world.byId[want].pilotable && __world.pilotId !== want) {
     const cur = __world.byId[__world.pilotId];
     if (cur) { cur.rule = cur.ambientRule; cur.moving = false; }
@@ -6104,7 +6476,8 @@ function __updateBreaks(dt) {
   }
 }
 ${distort ? distortViewScript(weightless ? { weightless } : {}) : ''}${rupa ? smokeViewScript() : ''}` : ''}${panelsOn ? panelsViewScript() : ''}${scarsOn ? scarsViewScript() : ''}${groundOn ? groundViewScript() : ''}${runner ? runnerViewScript(runner) : ''}${focusHook}stepControllable = (dt, inputOverride) => {
-${hangarHook}  __msHookParams();
+${hangarHook}  __msHookParams();${seats && seats.join === 'lobby' ? `
+  if (__SEATS.open) { __SEATS = __SK.step(__SEATS, __seatFrame()); __seatStrip(); }   // (the lobby's seats, taken while the world is held)` : ''}
   if (dt > 0 && !window.__mojFreeze${landHold ? ' && window.__formReady' : ''}) {   // a menu up freezes the world (interact-channel)${landHold ? `
     // (and a lean land, form.land.lean: the world waits for the form render's land, the only ground on the page)` : ''}
     ${commanderStep}__CW.stepWorld(__world, inputOverride || ${seats ? '__withSeats(__readInput())' : '__readInput()'}, dt, { ground: __ground${driveSurface ? ', surface: __surface' : ''}${driveSurface && driveSurface.pads ? ', padAt: __pad' : ''} });${tempo ? `
@@ -6136,7 +6509,7 @@ ${hangarHook}  __msHookParams();
   // (a fight holds the world, but its bodies act and stand where it stages them: a figure with a battle act or a staged
   // place is drawn on, the rest stand as they were)
   else if (dt > 0) for (const e of __world.entities) if (e.act || e.staged) __syncEntity(e, dt);` : ''}
-  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its
@@ -6234,7 +6607,7 @@ __wings.add(__wingR, __wingL); __wings.visible = false;
     if (__wings.visible) { const f = 0.12 * Math.sin(now / 420) * k; __wings.scale.setScalar(0.05 + 0.95 * k); __wingR.rotation.y = -f; __wingL.rotation.y = f; }
   })();
 })();
-` : ''}${tempo ? `let __tmLast = null;${tempoLook ? ' const __tmAt = new THREE.Vector3();' : ''}
+` : ''}${crushOn ? crushViewScript() : ''}${tempo ? `let __tmLast = null;${tempoLook ? ' const __tmAt = new THREE.Vector3();' : ''}
 window.__mojTempo = { now: () => __world.tempo && { scale: __world.tempo.scale, playing: __world.tempo.playing && __world.tempo.playing.on }, fire: (on, who) => __CW.tempoMoment(__world, on, who), end: (on) => __CW.tempoEnd(__world, on) };
 ` : ''}${keying ? `// KEYING IN PLAY (worlds/controllable/keying.js): each animated body (a rig, a baked figure) posed on its layer's key
 // (the hero the player pilots, the cast every other) and held between keys, its clips handed the time it held; the
@@ -6383,7 +6756,7 @@ function __mojBackdrop(from, look, shift) {
     }
   })();
 })();
-` : ''}window.__mojCtrl = { world: __world,${exposeBodies ? ' bodies: __bodies,' : ''}${backdrop ? ' backdrop: __mojBackdrop,' : ''}${breakables ? ' restore: (id) => __CW.restoreBlock(__world, id),' : ''}${heldOn ? ' carryIn: (keys) => __CW.carryIn(__world, keys),' : ''}${rupa && breakables ? ' strike: (id, joules, how, src) => __CW.strikeBlock(__world, id, joules, how, src), heat: (id, joules) => __CW.heatBlock(__world, id, joules), physics: __CW.rupaPhysics,' : ''}${gusts ? ' air: __CW.vayoAir,' : ''} step: (dt, input) => stepControllable(dt, input), cast: (ops) => __CW.castOps(__world, ops),${acts ? ' ground: (x, y, z) => __ground([x, y, z]), project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; },' : ''} facts: (prev) => __CW.castFacts(__world, prev), interacts: () => __interactN, label: (id) => { const f = __padOn && __padSeen && __usePad ? 'gamepad' : 'keyboard', c = (__BIND.bind[f][id] || [])[0]; return c ? __CTL.label(__DEV, f, c, __padLayout) : ''; } };${gunplay || armHeld ? gunplayScript(armHeld ? { held: true } : undefined) : ''}${aimView ? aimViewScript() : ''}${carry ? carryScript() : ''}${sightShown ? sightScript() : ''}${alarm ? alarmScript() : ''}${knockout ? knockoutScript() : ''}${ghost ? ghostScript() : ''}${bossOn || minesOn ? bossViewScript() : ''}${mission ? missionScript() : ''}${vayoOn ? vayoTrailScript() : ''}${knock ? knockFxScript() : ''}${turretOn ? turretScript() : ''}${boatOn || shipSea ? boatWaterScript(shipSea) : ''}${camera && camera.rule === 'side-map' ? shotLightScript() : ''}${heldOn ? heldGatesScript() : ''}${exploredOn ? exploredViewScript(explored.map) : ''}${scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe')) ? `${scrollPodsScript()}${shotLightScript({ more: '__SPV.lights' })}` : ''}${camera && camera.rule === 'side-map' && Array.isArray(camera.zones) && camera.zones.some((z) => z && z.shut) ? shutterScript() : ''}${entities.some((e) => e && e.body && e.body.steam && Array.isArray(e.body.steam.vents) && e.body.steam.vents.length) ? steamScript() : ''}${rockOn ? rockScript() : ''}${moveset ? specialsPaletteScript() : ''}${roll ? `
+` : ''}window.__mojCtrl = { world: __world,${exposeBodies ? ' bodies: __bodies,' : ''}${backdrop ? ' backdrop: __mojBackdrop,' : ''}${breakables ? ' restore: (id) => __CW.restoreBlock(__world, id),' : ''}${heldOn ? ' carryIn: (keys) => __CW.carryIn(__world, keys),' : ''}${rupa && breakables ? ' strike: (id, joules, how, src) => __CW.strikeBlock(__world, id, joules, how, src), heat: (id, joules) => __CW.heatBlock(__world, id, joules), physics: __CW.rupaPhysics,' : ''}${gusts ? ' air: __CW.vayoAir,' : ''} step: (dt, input) => stepControllable(dt, input), cast: (ops) => __CW.castOps(__world, ops),${framePilot ? ' groundAt: (x, y, z) => __ground([x, y, z]),' : ''}${acts ? ' ground: (x, y, z) => __ground([x, y, z]), project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; },' : ''} facts: (prev) => __CW.castFacts(__world, prev), interacts: () => __interactN, label: (id) => { const f = __padOn && __padSeen && __usePad ? 'gamepad' : 'keyboard', c = (__BIND.bind[f][id] || [])[0]; return c ? __CTL.label(__DEV, f, c, __padLayout) : ''; } };${gunplay || armHeld ? gunplayScript(armHeld ? { held: true } : undefined) : ''}${aimView ? aimViewScript() : ''}${carry ? carryScript() : ''}${sightShown ? sightScript() : ''}${alarm ? alarmScript() : ''}${knockout ? knockoutScript() : ''}${heave ? heaveScript() : ''}${ghost ? ghostScript() : ''}${bossOn || minesOn ? bossViewScript() : ''}${mission ? missionScript() : ''}${vayoOn ? vayoTrailScript() : ''}${knock ? knockFxScript() : ''}${turretOn ? turretScript() : ''}${boatOn || shipSea ? boatWaterScript(shipSea) : ''}${camera && camera.rule === 'side-map' ? shotLightScript() : orbs && !(scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe'))) ? ORB_LIGHTS + shotLightScript({ more: '__orbLights' }) : ''}${heldOn ? heldGatesScript() : ''}${exploredOn ? exploredViewScript(explored.map) : ''}${scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe')) ? `${scrollPodsScript()}${shotLightScript({ more: '__SPV.lights' })}` : ''}${camera && camera.rule === 'side-map' && Array.isArray(camera.zones) && camera.zones.some((z) => z && z.shut) ? shutterScript() : ''}${entities.some((e) => e && e.body && e.body.steam && Array.isArray(e.body.steam.vents) && e.body.steam.vents.length) ? steamScript() : ''}${rockOn ? rockScript() : ''}${moveset ? specialsPaletteScript() : ''}${roll ? `
 // ---- THE ROLL (worlds/controllable/roll.js): what this level's seed picks on it. Applied once, where the level starts:
 // by the seed its shell sends with game-init${rollWaits ? '' : ' (this page has no game channel: the reference roll, seed 1)'}. A thing rolled away never stood: it leaves the colliders
 // (the runtime's) and the scene (taken out, not hidden: the ground's ray and the camera's meet nothing where it was).

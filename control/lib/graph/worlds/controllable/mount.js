@@ -14,6 +14,10 @@
  *     pulls it up (its speed what it covered: a fence above its jump refused). Unridden it stands
  *     at ease, its loose clips (no carriage, the reins on the neck), its idle looping. Ground followed (the probe cast from
  *     its height), walls by the shared footprint eject.
+ *   UP FROM THE START (`mount.up`: its rider's id, worlds/mount-units.js `ridden`): the rider seated before the first step,
+ *     the approach and the getting-on skipped, the horse the pilot from the page's first frame.
+ *   CALLED (the page's `state.mountCall`, a whistle): the nearest free horse comes to the one on foot who rides, on its own
+ *     stick (turned toward them, checked by its stopping distance: `rule.come.stop`, else inside its own reach) and stands at their side.
  *   GETTING ON AND OFF (wraps stepWorld): the pilot (a body that `rides`: its figure carries the riding clips, mount/game.js)
  *     standing within a horse's `reach` presses interact (`input.interact`, or the page's `state.mountPress`): it walks to
  *     the horse's near side (`stand`, in the horse's frame, facing the horse) and gets on (both bodies play `mount`
@@ -38,7 +42,7 @@
  */
 
 export function buildMount(E) {
-  const { clamp, fwdXY, resolveBlocking, TAU, RULES, ZERO_INPUT, registerNormalize } = E;
+  const { clamp, fwdXY, resolveBlocking, TAU, RULES, ZERO_INPUT, registerNormalize, nearestWallT } = E;
   const step = E.stepWorld;
   // (a horse's `mount` and a body's `rides`, carried onto the entity)
   registerNormalize((ent, raw) => { if (raw.mount && typeof raw.mount === 'object') ent.mount = { ...raw.mount }; if (raw.rides === true) ent.rides = true; });
@@ -128,7 +132,21 @@ export function buildMount(E) {
     // getting on or off: the clip the wrapper names, halted
     if (e.mountClip) { e.locomotion = e.mountClip; e.gaitPhase = Math.min(0.999, e.mountU || 0); e.moving = true; e.speed = 0; e.jumpT = null; ground(); return; }
     const ridden = !!e.riderId && world && world.pilotId === e.id;
-    const inp = ridden ? input : ZERO_INPUT, clip = (g) => (ridden ? g.clip : (g.loose || g.clip));
+    // CALLED (its rider's call, the wrapper's `calledBy`): it comes to its rider on its own stick, turned toward them and
+    // urged on, down to a walk as it nears, and stands at their side
+    const caller = !ridden && e.calledBy && world && world.byId ? world.byId[e.calledBy] : null;
+    let come = null;
+    if (caller && !caller.mountedOn) {
+      const dx = caller.transform.pos[0] - t.pos[0], dy = caller.transform.pos[1] - t.pos[1], d = Math.hypot(dx, dy), stop = r.come ? r.come.stop : Math.max(1.2, (e.mount && e.mount.reach ? e.mount.reach : 2.6) - 0.6);
+      // (checked in time to stand at their side: its stopping distance at its speed, and arrived only once halted there)
+      const v0 = Math.max(0, e.speed || 0), brakeAt = stop + (v0 * v0) / (2 * (r.brake ?? 7)) + 0.5;
+      if (d <= stop && v0 < 0.3) e.calledBy = null;
+      else {
+        let a = Math.atan2(dy, dx) - t.heading; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
+        come = { forward: d <= brakeAt ? (v0 > 0.3 ? -1 : d > stop ? 0.3 : 0) : Math.abs(a) > 1.2 ? 0.15 : 1, turn: clamp(-a * 2, -1, 1), jump: false };
+      }
+    } else if (e.calledBy) e.calledBy = null;
+    const inp = ridden ? input : come || ZERO_INPUT, clip = (g) => (ridden ? g.clip : (g.loose || g.clip));
     let v = e.speed || 0;
     const top = G[G.length - 1].v;
     // the jump in flight: its clip once, carried at its own speed, steered a little
@@ -189,8 +207,8 @@ export function buildMount(E) {
     const C = state.camera && state.camera.rule;
     if (!C || C.target !== from) return;
     C.target = to;
-    if (cam) { state.mountCam = { dist: C.dist, height: C.height, lookH: C.lookH }; Object.assign(C, cam); }
-    else if (state.mountCam) { for (const k of ['dist', 'height', 'lookH']) { if (state.mountCam[k] === undefined) delete C[k]; else C[k] = state.mountCam[k]; } state.mountCam = null; }
+    if (cam) { state.mountCam = { dist: C.dist, height: C.height, lookH: C.lookH, pullIn: C.pullIn, lookEase: C.lookEase }; Object.assign(C, cam); }
+    else if (state.mountCam) { for (const k of ['dist', 'height', 'lookH', 'pullIn', 'lookEase']) { if (state.mountCam[k] === undefined) delete C[k]; else C[k] = state.mountCam[k]; } state.mountCam = null; }
   }
   function carry(p, h) { p.transform.pos[0] = h.transform.pos[0]; p.transform.pos[1] = h.transform.pos[1]; p.transform.pos[2] = h.transform.pos[2] + ((p.riderRule && p.riderRule.eye) || 0); p.transform.heading = h.transform.heading; p.moving = true; p.vel = [0, 0, 0]; }
   function event(state, ev) { (state.mountEvents || (state.mountEvents = [])).push(ev); }
@@ -207,11 +225,32 @@ export function buildMount(E) {
       if (!driven && !h.cabRule) { h.cabRule = h.rule; h.rule = { type: 'mounted' }; h.speed = 0; }
       else if (driven && h.cabRule) { h.rule = h.cabRule; h.cabRule = null; }
     }
+    // UP FROM THE START (a horse's `mount.up`, its rider's id: worlds/mount-units.js `ridden`): seated before the first
+    // step, the getting-on skipped, the horse the pilot; once, the word spent
+    for (const h of horses) {
+      if (!h.mount.up) continue;
+      const p = state.byId[h.mount.up];
+      h.mount.up = null;
+      if (!p || !p.rides || p.mountedOn || h.riderId || h.mount.cab) continue;
+      h.riderId = p.id; h.speed = 0; h.jumpT = null; h.gaitIx = 0;
+      p.mountedOn = h.id; p.mountPhase = 'ride'; p.mountT = 0; p.riderRule = p.rule; p.rule = { type: 'mounted' }; p.swingT = null; p.dodgeT = null; p.dashVel = null;
+      carry(p, h); state.pilotId = h.id; retarget(state, p.id, h.id, h.mount.camera || null);
+      event(state, { type: 'mounted', rider: p.id, mount: h.id });
+    }
     const press = !!(input && input.interact) || !!state.mountPress;
     state.mountPress = 0;
     const pilot = state.byId[state.pilotId];
     // the rider of the piloted horse, or the pilot itself on foot
     const P = pilot && pilot.mount ? state.byId[pilot.riderId] : pilot;
+    // CALLED (the page's `mountCall`, a whistle): the nearest free horse comes to the one on foot who rides
+    if (state.mountCall) {
+      state.mountCall = 0;
+      if (P && P.rides && !P.mount && !P.mountedOn) {
+        let best = null, bd = Infinity;
+        for (const h of horses) { if (h.riderId || h.downed || h.gone || h.mount.cab) continue; const d = Math.hypot(h.transform.pos[0] - P.transform.pos[0], h.transform.pos[1] - P.transform.pos[1]); if (d < bd) { bd = d; best = h; } }
+        if (best) { best.calledBy = P.id; event(state, { type: 'called', rider: P.id, mount: best.id }); }
+      }
+    }
     if (press && P && !P.mount && !P.mountedOn && !busy(P)) {
       // GET ON: the nearest free horse in reach (a body that rides), or the nearest free cab (any walker)
       let best = null, bd = Infinity;
@@ -296,6 +335,15 @@ export function buildMount(E) {
           if (p.eject) { const to = p.eject.to; if (Array.isArray(to)) { p.transform.pos[0] = to[0]; p.transform.pos[1] = to[1]; p.transform.pos[2] = to[2]; } p.eject = null; }
         }
       }
+    }
+    // PULLED IN (a ride's camera `pullIn`: metres kept off a wall, a cab's, gameworld/cars.js): where a wall stands between
+    // the ridden body's look point and where its chase stands, the chase stands in front of it, `pullIn` short of it, never
+    // nearer than a quarter of the way; a big vehicle's long chase is not stood inside the building behind it. Only while
+    // something is ridden, and only with the word: on foot, and absent, the chase is as the follow rule left it
+    const C = state.camera, R = C && C.rule, ridden = state.byId[state.pilotId];
+    if (R && R.pullIn > 0 && ridden && ridden.riderId && state.colliders && nearestWallT && C.transform) {
+      const tp = ridden.transform.pos, from = [tp[0], tp[1], tp[2] + (R.lookH ?? 1)], at = C.transform.pos, wt = nearestWallT(from, at, state.colliders);
+      if (wt != null) { const len = Math.hypot(at[0] - from[0], at[1] - from[1], at[2] - from[2]) || 1, t = Math.max(0.25, wt - R.pullIn / len); C.transform.pos = [from[0] + (at[0] - from[0]) * t, from[1] + (at[1] - from[1]) * t, from[2] + (at[2] - from[2]) * t]; }
     }
     return state;
   };

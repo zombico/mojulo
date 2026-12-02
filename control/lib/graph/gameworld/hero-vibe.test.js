@@ -127,3 +127,13 @@ describe('the hero\'s motion, by vibe', () => {
     expect(resolveMotion({ axes: { reach: -1 } }).motion.jog.strideLength).toBeLessThan(GAIT_BASE.jog.strideLength);
   });
 });
+
+import { resolveMotion as resolveScaled } from './hero-vibe.js';
+describe('a vibe\'s gait at the figure\'s own size', () => {
+  it('the lengths a vibe sets are taken at the stature; the rest of its dials as at full size', () => {
+    const full = resolveScaled({ vibe: ['peppy'] }).motion, half = resolveScaled({ vibe: ['peppy'] }, { scale: 0.5 }).motion;
+    expect(half.walk.strideLength).toBeCloseTo(full.walk.strideLength * 0.5, 3);
+    for (const [k, v] of Object.entries(full.walk)) if (k !== 'strideLength' && k !== 'flightLift') expect(half.walk[k]).toBe(v);
+    expect(resolveScaled({ vibe: ['peppy'] }, { scale: 1 })).toEqual(resolveScaled({ vibe: ['peppy'] }));
+  });
+});

@@ -61,6 +61,7 @@ describe('the rail\'s cards', () => {
     // (2026-11-16: gameworld-next 5120 → 5504: the `goalpost` move, a draft build, a quick game's `grow` and the start,
     // three lines; 5071 bytes before, 5417 with them)
     // (2026-11-16: gameworld-foes 5760 → 5888: a street level, whose crowd is the bestiary, one line; 5753 bytes before)
+    // (2026-11-26, 1126-beastiary-update: gameworld-foes 5888 → 6016: an entry's attack card, one line; 5977 bytes with it)
     // (2026-11-16: gameworld-guide 4608 → 4864: SIZE THE ASK names the designed game first, the intake question and
     // the start from a name alone, two lines: three fresh agents each invented a level to begin; 4816 bytes)
     // (2026-11-06: gameworld-world 4480 → 4736: a level's new shape, glyphs, a level as one glyph-map world, two lines)
@@ -71,6 +72,8 @@ describe('the rail\'s cards', () => {
     // (2026-11-09: gameworld-world 5248 → 5376: a glyph map's water and its ways' ranks, and its style's geocube, two lines)
     // (2026-11-15, 1115-geocity-refinements: gameworld-world 5376 → 5760: a level that is a district of a metro, the
     // geocity level, two lines; the card stood a few bytes under its ceiling before)
+    // (2026-11-24, 1124-geocity-refinement: gameworld-world 5760 → 6016: a town's or a district's sky words in the style,
+    // clouds, air, finish and cone, carried as its hour is, four short entries; 5888 bytes with them)
     // the feel card too (2026-11-09, 1109-gen-bodywork merging 1108-practice-room: the two lines' feel words met, 4157
     // bytes)
     // and again (2026-11-10, 1110-practice-room-slice: the arsenal, its kits and its edits, three lines; 4082
@@ -110,13 +113,22 @@ describe('the rail\'s cards', () => {
     // screen and the branch's lines read together, 4880 bytes)
     // (2026-11-25, 1124-side-scroll-backgrounds: gameworld-world 5760 → 5888: a side strip's `scenery`, the land behind
     // its lane segment by segment, one style word; 5690 bytes before, 5810 with it)
+    // (2026-11-27, 1124-geocity-refinement merged with 1116-rc: gameworld-world 6016 → 6144: the branch's city lines and the
+    // candidate's side strip `scenery` read together, 6094 bytes)
+    // (the same merge: gameworld-battles 6144 → 6272: the candidate's `wins` and the branch's minigames, mowing and deskwork,
+    // read together, 6155 bytes)
+    // (2026-11-28, 1126-beastiary-update merged with 1116-rc: gameworld-foes keeps the branch's 6016, the dragons' and
+    // hydra's lines; the candidate's world and battles ceilings beside it)
+    // (2026-12-01, 1201-efficiency-study: gameworld-producer 4096 → 4352: the rail step's `doors` (a game made off the
+    // rails, a walk through a place) and the pitch written in a new book's first call, two lines a director given a
+    // walking game and a designed game re-derived each run; 4225 bytes with them)
     // (2026-11-30, 1127-serpents-full-rail: gameworld-wcd 4992 → 5120, the sea pen, a base's covered dock a ship is
     // brought into, one line of the base's buildings; 4930 bytes before, 5041 with it)
     // (2026-12-01, 1127-serpents-full-rail: gameworld-wcd 5120 → 5376, the test bay, a base's prototype hall a machine is
     // stood and run in, one line of the base's buildings; 5041 bytes before, 5219 with it)
     // (2026-12-01, 1127-serpents-full-rail: gameworld-wcd 5376 → 5632, the assembly bay, a base's long hall its machines
     // stand on a line down, one line of the base's buildings; 5219 bytes before, 5403 with it)
-    const CEIL = { 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 5888, 'gameworld-foes': 5888, 'gameworld-wcd': 5632, 'gameworld-battles': 6144, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    const CEIL = { 'gameworld-producer': 4352, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6144, 'gameworld-foes': 6016, 'gameworld-wcd': 5632, 'gameworld-battles': 6272, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 

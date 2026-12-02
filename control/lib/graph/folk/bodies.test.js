@@ -145,3 +145,28 @@ describe('folk bodies: one met in every town', () => {
   });
 });
 
+
+describe('folk bodies: a place\'s wardrobe and each one\'s figure (dress, vary)', () => {
+  const setting = settingOfGame({ seed: 8, style: { kit: KIT } });
+  const dressed = (opts) => folkBodies(F, { kit: KIT, setting, ...opts });
+  it('absent, they add nothing: the bodies as before, byte for byte', () => {
+    expect(JSON.stringify(dressed({ dress: null, vary: false }))).toBe(JSON.stringify(B));
+  });
+  it('a wardrobe cuts everyone\'s clothes its way and colours their layers from its own (a cold country: a closed wool coat on all)', () => {
+    const W = dressed({ dress: 'northern' });
+    for (const m of W.mints) {
+      expect(validateOutfitBuild(m.spec.outfit), m.of).toEqual([]);
+      expect(m.spec.outfit.language.outer).toMatchObject({ sleeve: 'long', open: false, cloth: 'wool' });
+      expect(m.spec.palette.Outer).toMatch(/^#[0-9a-f]{6}$/);
+    }
+    expect(dressed({ dress: 'northern' })).toEqual(W);
+  });
+  it('vary: each figure their build\'s and their own, within the tune\'s ranges, and the same on every read', () => {
+    const V = dressed({ vary: true }), st = V.mints.map((m) => m.spec.tune.stature);
+    expect(new Set(st).size).toBeGreaterThan(1);
+    for (const s of st) expect(s >= 0.85 && s <= 1.15).toBe(true);
+    // (only the figure moves: the clothes and the face as they were)
+    for (const m of V.mints) expect({ ...m.spec, tune: null }).toEqual({ ...mint(B, m.key).spec, tune: null });
+    expect(dressed({ vary: true })).toEqual(V);
+  });
+});

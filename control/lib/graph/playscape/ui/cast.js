@@ -58,7 +58,7 @@ export const CAST_WHEN = Object.freeze({
 // (or on `seen`: a sighting is counted there too; or `broke`: a block's break; or `down`: a fall, what defeat-all's
 // `who` counts; or `journey`: a castle segment's gain, worlds/controllable/held-gates.js)
 // (or on the runner's `runner:` facts: worlds/controllable/runner.js wraps the cast's facts with them)
-const RUNTIME_FACT = (on) => String(on).startsWith('hit:') || on === 'seen' || on === 'broke' || on === 'journey' || on === 'down' || String(on).startsWith('runner:');
+const RUNTIME_FACT = (on) => String(on).startsWith('hit:') || on === 'seen' || on === 'broke' || on === 'journey' || on === 'down' || String(on).startsWith('runner:') || String(on).startsWith('heave:');
 // (a sequence on what the runtime alone says, a script's line or call on a garrison's alarm or a hand on a ledge:
 // worlds/controllable/alarm.js, ledge.js)
 const RUNTIME_SAYS = (on) => /^(alarm|ledge):/.test(String(on));

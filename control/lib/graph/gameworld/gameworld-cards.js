@@ -17,7 +17,7 @@ import { FACILITY_IDS } from '../era/facilities.js';
 import { LAYOUT_IDS } from '../era/room-layouts.js';
 import { ROUND_BOSS_IDS } from './round-bosses.js';
 import { MOTIVATIONS, LABOURS, WORLD_SHAPES, ORDER_KINDS, SIDE_SHARE } from './gmn.js';
-import { RAIL_IDS, SIZES, OWN, seenSays, railOf, railShapes, railSheet, variantOf } from './rails.js';
+import { RAIL_IDS, SIZES, OWN, seenSays, railOf, railShapes, railSheet, variantOf, TUNINGS as RAIL_TUNINGS } from './rails.js';
 import { levelKindLine } from './level-kinds.js';
 import { COATS } from '../mount/coats.js';
 import { ERRAND_LAWS } from './errand.js';
@@ -70,6 +70,7 @@ import { CAMERAS } from './cameras.js';
 import { TEACH, VERTICALITY } from './course.js';
 import { FOE_CLASSES, classStatus } from '../foes/index.js';
 import { MOVES, ATTACKS, STOMPS, FOE_RANKS } from '../foes/vocab.js';
+import { ATTACK_CARD_IDS } from '../foes/attacks.js';
 import { SWARM, MAX_FOES, PAIR_DOWNS, ROOM_FOES } from './foes.js';
 import { VANISHES, SEVERS } from './vanish.js';
 import { PEOPLE } from '../foes/people.js';
@@ -95,7 +96,7 @@ import { METAL_NAMES, FINISHES, FINISH_NAMES } from '../materials/metal-surface.
 import { CRAFT } from '../skyscape/eye.js';
 import { MAP_FORMS } from '../skyscape/map.js';
 import { PACKS, JOINER_CLASSES, BATTLE_CLASSES } from './battles.js';
-import { MINIGAME_IDS } from '../playscape/ui/minigames.js';
+import { STALLS as MINIGAME_IDS } from '../playscape/ui/minigames.js';
 import { ROOMS_KEPT } from './minigames.js';
 import { JUICE_REGISTERS, JUICE_LOOKS, JUICE_FLAVORS, JUICE_DIALS, juiceFloor, juiceSignature } from '../scene/juice-style.js';
 import { WCD_KINDS, WCD_VIAS, WCD_PRINCIPLES } from '../wcd/wcd.js';
@@ -191,9 +192,11 @@ function producerCard() {
     '  is dropped. Brought nothing: `intake: \'none\'`. Never ask again what a document already said.',
     '2 PLACE (next: rail). Read gameworld-rails. A rail is a TEMPLATE, never the game: they are making a stealth action',
     '  game of their own, started from Steel Serpents. The step\'s `nearest` are the rails their words point at; `notYet`',
-    '  a type no door makes yet: say it before anything is built. CALL THE SIZE, the least that answers the ask: a',
+    '  a type no door makes yet: say it before anything is built; `doors` one made off the rails (no rail fits: go by it).',
+    '  CALL THE SIZE, the least that answers the ask: a',
     '  pixelizer game, a quick game, a table game, or the designed game (more than one level, or a hero, world or story',
-    '  of their own). Say what the next size up would add. Write rail: { from, size, departs? }.',
+    '  of their own). Say what the next size up would add. Write rail: { from, size, departs? } (gameworld-rails); a NEW',
+    '  book takes intake and rail in the world of the call that makes it, no patch after.',
     '3 LOCK (next: lock). Say the pitch back: the template, what their game keeps of it, where it departs (level,',
     '  action, character, world), what the template does not do yet. With their yes write rail.locked: true: structure',
     '  is locked, content never. On a book with no level this lays the rail\'s STARTER first level and stores the game',
@@ -818,6 +821,7 @@ const QUICK_LEVERS = {
   reach: () => ['  climb: true   the exit is the climb\'s top (without it, the trail\'s end)'],
   collect: () => ['  pickup: \'<word>\'   what lies along the way, one lower-case word (coin, key, star, gem, shell…)'],
   survive: () => ['  seconds: n (5..600)   how long to last'],
+  mash: () => ['  players: 2..4 (2)   the couch\'s seats, a controller each; a lobby first, each joining with a press', '  seconds: n (10)   the window each mashes in; to: n (5..200)   a race to a count instead, the first to it wins', '  seen from overhead, played by heroes; no ride, climb, building or run'],
   runner: () => [
     '  distance: n (10+)   metres a run is won at (absent: endless, a crash ends it, the best kept)',
     '  runner: { lanes?, speed?, accel?, max?, seed?, palette? }   the run itself; a hero runs it (made when none is named)',
@@ -865,6 +869,7 @@ const QUICK_LEVERS = {
   race: () => [
     `  track: trail | loop   end to end, or round a loop laid on the trail's land; laps: n (1..9, ${RACE.laps} round a loop)`,
     `  ride: ${Object.keys(RIDES).join(' | ')} | a registry vehicle ('a jeep')   you drive it (WASD), followed from behind; no hero, climb or building`,
+    '  players: 2   a driver and a gunner: the second turns the roof gun (right stick) and fires',
     // (a few of the road's classes by name, the rest by a registry word: every shelf grows a class at a time, so the card
     // names none it would have to keep up with and stays under its ceiling)
     `    vehicle: a physics class (${Object.keys(VEHICLES).filter((k) => !MILITARY_CLASSES[k] && wheelLayout(VEHICLES[k]) === 'axles').slice(0, 8).join(' | ')}, …) or any registry word; tuning: ${TUNINGS.join(' | ')}; conditions: ${Object.keys(CONDITIONS).join(' | ')}`,
@@ -937,6 +942,7 @@ const QUICK_LEVERS = {
   ],
   deathmatch: () => [
     `  bots: n (1..7, 3), frags: n (1..50, 10), seconds: n (10..600) a time limit, foe: ${HERO_WORDS}`,
+    '  players: 2..4   a couch deathmatch, each against each and the bots, a lobby first; in first person a split screen (a view a player)',
     '  arena: \'<words>\' ("a tight three-lane arena with long sightlines"), pole: realistic..stylized (0..1),',
     '    weapons: true (the pole\'s guns on the arena\'s floor; needs a pole)',
     `  mode: ${DEATHMATCH_MODES.join(' | ')}   two sides: team deathmatch, or a point held for time`,
@@ -1112,13 +1118,20 @@ function hijackCityCard() {
     '',
     'WHAT IS IN IT, each a word of the world:',
     '  levels.<id>.geocity   the district of a metro (its cars parked to take; traffic; passers-by who flee and fall)',
+    '                        a district by ring: HIJACK_DISTRICTS downtown | inner-city (walk-ups, low-rises, main streets) |',
+    '                        suburbs (colonials, garden apartments); any metro\'s `geocity.at` a ring: core, frame, outskirts',
     '  errands[].mission     { heat?: stars, clean?: lose them first, time?: seconds, final?: the end } on a contact\'s job',
     '  law: true | { stars, per, cars, armed, calm, busted, fine }   mayhem raises stars; police on foot and in cars',
     '  shops: { respray, guns }   repaint and lose the police; rounds for the sidearm (Q fires, R holsters it)',
     '  factions.<id>          crews: turf, rivals, a board of acts (torch, tag, take)   app: \'taskfu\' fares on the phone',
+    '  errands[].vehicle     a driving job on the Jobsified app (jobsified.js): garbage (piles held at, F, emptied at the',
+    '                        dump, geocity `dump: true`), heavy (a call: trucks and machines to sites), bus (stops, riders), excavator (operated)',
     '  ui.theme, sound, music  the look (theme cards), the car\'s sounds, the score (walk, chase, tension)',
     '',
-    'GROW IT: rename it; the hero (create_character words); another metro (`geocity.metro.from`); the story (missions); the',
+    'GROW IT: rename it; the hero (create_character words); its suburbs (`geocity.outskirts`: west-coast, tropical,',
+    '  san-francisco, sunset, northeast, bay-and-gable); another metro (`geocity.metro.from`: bayside, northeast); a LOCALE',
+    '  (los-angeles, miami, san-francisco, boston, toronto: its row in gameworld/locales.js says the style\'s geocube, hour,',
+    '  clouds and air, the world\'s grade and the outskirts to write together); the story (missions); the',
     '  crews; the law\'s numbers; the shops\' prices; a theme card. Era: gen-7 by default (the sun\'s shadows, the actors\'',
     '  and the buildings\' light), `style.geocube.era: \'gen-6\'` for a lighter page.',
   );
@@ -1376,12 +1389,13 @@ function foesCard() {
     '        animal door\'s words (a species, the oozes that grow it: dire, mythical, frost …); absent, the class\'s stand-in.',
     '        A skin that does not fit its class is refused, saying why (a swooper needs wings).',
     '        Or skin: { people, facets?, gear? }: a person (\'human\') or a people (' + PEOPLE.slice(1).join(', ') + '),',
-    '        rolled in the world\'s setting in its class\'s role, made by the character loop with its moves, at its own height;',
-    '        gear: what its hands carry, the hero door\'s words ({ right: { item, … } }: a club, a blade).',
+    '        rolled in the world\'s setting in its class\'s role, made with its moves, at its height;',
+    '        gear: what its hands carry, the hero door\'s words ({ right: { item, … } }).',
     `        A kin (${KIN_PACKED.join(', ')}) is one body, its gear never designed: wild, bare, each its body: { size?: ${WILD_SIZE_IDS.join(' | ')},`,
     `        coat? }; adorned: true, geared by its own role and standing; or a pack, pack: { style: ${PACK_STYLE_IDS.join(' | ')}, colourway?,`,
-    '        motif?, accent? }: the same gear in one cloth, colours and mark, by class and rank, its leaders helmed.',
-    '        Or skin: { meshRef, height? }: a rigged humanoid .glb made elsewhere, bound onto that sketch, worn as a person.',
+    '        motif?, accent? }: the same gear in one cloth, colours and mark, by class and rank, its leaders helmed. Or bare in',
+    '        its own, wears: [kind | { kind }].',
+    '        Or skin: { meshRef, height? }: a rigged humanoid .glb made elsewhere, worn as a person.',
     '        A person dressed as a crew: { people: \'human\', dress: { faction, kind?, colourway?, body? } } (the grunt factions).',
     'levels.<id>.foes   true (the bestiary; each class on its stand-in if the world keeps none) or { from?: [<id>],',
     '        count? | density?, win?: exit | clear }: one foe on each free beat of a stage, cycling through from; clear: won when all fall;',
@@ -1394,6 +1408,7 @@ function foesCard() {
     ...Object.values(FOE_CLASSES).map(row),
     '',
     `MOVES   ${Object.keys(MOVES).join(', ')}; ATTACKS ${Object.keys(ATTACKS).join(', ')}.`,
+    `CARD    an entry's attack: ${ATTACK_CARD_IDS.join(' | ')}: its class's blow re-skinned (one body, several cards), its body's way.`,
     'MODES   becomes: <id>: defeated, it is that entry (skin, class, bar) till the last: a knight\'s armour, a shell.',
     'SUMMONS a summoner\'s: { foe, count?, bound? }: another entry, asleep till called; bound (true), they fall with it.',
     `PAIR    an entry's pair: { foe, cover?, down?: ${PAIR_DOWNS.join(' | ')}, swap? }: its partner stands beside it, each its own bar;`,
@@ -1507,7 +1522,7 @@ function folkCard() {
   return lines(
     'THE TOWN\'S PEOPLE — characters.folk: each town a level lays (places: { town, street }) peopled from its own houses.',
     'A geotown level\'s town is peopled the same way; where its shops are walked into (geotown.shops) a shop\'s keeper stands behind its counter.',
-    'characters.folk: true | { seed?, cap?, pool?, domicile?, domiciles?, say?, sidequests?, recurring?, day? }',
+    'characters.folk: true | { seed?, cap?, pool?, domicile?, domiciles?, say?, sidequests?, recurring?, named?, dress?, vary?, day? }',
     '  A house\'s use roots its first person: a dwelling a townie, a shop its keeper, a workshop its master, a barn a',
     '  farmhand, the hall its elder, the tower its captain; each grows the rest (an apprentice, the watch). Each is rolled',
     '  from the town\'s culture and their role: the role\'s uniform, the seed\'s face. NPCs, not party members.',
@@ -1526,8 +1541,14 @@ function folkCard() {
     '  The giver offers it; taken, the steps are a checklist in the journal (J), in order; done, back to the giver.',
     '  after: \'<id>\' offers it once that one is finished: a chain, giver to giver. Left out, the ask is a slot',
     '  ([Keeper: the errand]) and the rest plain words. It lives in the first town holding all its people.',
-    'RECURRING: recurring: { <id>: { role, name? } } the Officer Jenny of a game: in each town with that role, its first',
-    '  is them, one face and one name everywhere (the game\'s seed), the town\'s clothes and house. Talk names them.',
+    'RECURRING: recurring: { <id>: { role, name? | he + she } } the Officer Jenny of a game: in each town with that role,',
+    '  its first is them, one face and one name everywhere (the game\'s seed; he + she: the name for the pole rolled), the',
+    '  town\'s clothes and house. Talk names them.',
+    'NAMED: named: { \'<level>\' | \'<level>/<node>\': { <role>: [{ name | he + she, say? }] } } names one town\'s people',
+    '  in turn by role (the first keeper the first named); say: their own lines (text, a list, pages), in their talk.',
+    'DRESS: dress: <wardrobe> | { \'<level>\' | \'<level>/<node>\': <wardrobe> } a place\'s way of dressing over each one\'s cut',
+    '  (coastal, pilgrim, northern, desert, courtly: folk/garb.js WARDROBES), its colours on their coats and aprons.',
+    '  vary: true each one\'s figure their build\'s (a stout one short and full, a lithe one tall and slight) and their own.',
     'LIFE: by default each one not looked for potters out before its door and back (life: false: they keep still).',
     'THE DAY: day: true | { start?, rate? } gives the level a clock (its hour on the HUD, its sky dark at night) and the',
     '  households, children and watch walk a day on it; the keeper, the elder, the recurring and anyone in a sidequest',
@@ -1707,11 +1728,19 @@ function railsCard() {
     'NOT A GAME YET (say so before anything is built; offer the nearest rail):',
     ...S.notYet.map((l) => `  ${l}`),
     '',
+    'NOT ON A RAIL (a door of its own: when the ask is one of these and no rail fits, go by its door, not the nearest rail):',
+    ...S.doors.map((l) => `  ${l}`),
+    '',
     `THE SIZE, called first: ${Object.entries(SIZES).map(([id, z]) => `${id} (${z.name}: ${z.says})`).join('; ')}.`,
     'Call the least that answers the ask and say what the next size up would add. More than one level, or anything that',
     `is theirs to design (${Object.keys(OWN).join(', ')}), asks for a designed game; only a designed game is asked the`,
     'Game Brief (gameworld-brief). An ask past what a rail reaches is made at its largest and what it waits on is said.',
     'How a game is played THROUGH (levels in turns, an open world) is the brief\'s labour, not the rail\'s.',
+    '',
+    `THE PITCH, written: rail: { from: '<rail id>', size, departs?, locked? }. departs is keyed by tuning, a line each,`,
+    `never a list: ${Object.keys(RAIL_TUNINGS).join(', ')}; e.g. departs: { level: 'islands joined by ferries', action: 'a pole vault' }.`,
+    'A NEW book takes it, and the intake, in the world of the call that makes it, no patch after: design_game({ ref,',
+    '  world: { name, brief, intake: \'none\' | { items }, rail: { from, size } } }). A book made takes /rail by patch.',
   );
 }
 

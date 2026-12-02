@@ -18,6 +18,7 @@ import { SYSTEMS, SYSTEM_IDS } from './systems.js';
 import { CUE_WHEN, CUE_THEN, SAY_AS, lowerCues, ANCHOR_REACH } from './cues.js';
 import { SPOT_POSES } from './cast.js';
 import { MENU_KINDS, MENU_IDS } from './menus.js';
+import { ITEM_KINDS } from './items.js';
 import { SCENE_BEATS, SHOT_FRAMES, SHOT_MOVES } from './scenes.js';
 import { LOOK_NAMES, LOOK_LAYERS } from '../elements/elements.js';
 import { PUFFS } from '../elements/moments.js';
@@ -157,6 +158,11 @@ function cuesCard() {
   const ex = { parts: [{ part: 'readout', id: 'hp-bar', variant: 'bar', bind: { var: 'hp' }, max: 100 }], cues: [
     { id: 'door', when: { near: { at: [8, 3], r: 1.2 } }, then: { say: 'Press E to open', as: 'prompt' } },
     { id: 'low', when: { var: 'hp', lte: 25 }, then: { state: 'hp-bar', to: 'alert' }, until: { var: 'hp', gt: 25 } }] };
+  // things found: each thing opens its own menu every time it is used, counts once, and the ending reads the count
+  const found = { menus: [{ id: 'radio', kind: 'read', title: 'The radio', text: 'Sunday mornings, the kitchen full of it.' }], cues: [
+    { id: 'touch-radio', when: { use: { at: [4, 2], r: 1.5 }, prompt: 'listen' }, then: { open: 'radio' } },
+    { id: 'found-radio', when: { on: 'cue:touch-radio' }, once: true, then: { add: 'found', by: 1 } },
+    { id: 'ending', when: { on: 'goal:reached' }, if: { var: 'found', gte: 3 }, then: { say: 'You remembered her.', as: 'banner' }, else: { say: 'Some rooms stayed quiet.', as: 'banner' } }] };
   return lines(
     'CUES — the UI answering the game, one primitive for every such moment (the pickup toast, the "press E" prompt, the',
     'area name, the low-health alert, the tutorial hint). play.cues: [{ id, when, then, until?, once? }].',
@@ -168,6 +174,17 @@ function cuesCard() {
     'UNTIL: a happening or { ttl }; what came up goes down (a near ends on walking away). once: true fires it the first time.',
     'IF: { var, gte | gt | lte | lt | eq | ne } (or a list): it fires only while each holds, read as it happens; else: the',
     '  effects when one does not (a pad that builds for gold: if: { var: \'gold\', gte: 5 }, then: [{ add: \'gold\', by: -5 }, …]).',
+    'THINGS FOUND (a walk of memories, a scavenger hunt): each thing opens its menu every time it is used and counts once;',
+    '  the counting cue fires on the first one\'s cue:<id> with once: true, never as a second use of the same place; the',
+    '  ending reads the count; the things need no play.items (an item is what goes in the bag; its kind, card ui-menus).',
+    '  One use cue per thing, one counting cue per thing, one ending:',
+    `  ${JSON.stringify(found.cues)}`,
+    `  (with its menu: ${JSON.stringify(found.menus)}; lowered, it adds ${Object.keys(lowerCues(found)).join(', ')})`,
+    'USE ZONES THAT OVERLAP: one press of the interact key answers ONE place, the one whose centre is nearest the walker.',
+    '  Two cues that each declare their own area ({ at, r }) at one spot: one of them never fires. Two cues that name the',
+    '  same anchor or spot share its one place, and one press fires both. (The laws warn of the first: use-apart.)',
+    'A BUILDING\'S ANCHORS (card building-level): a room by its tag (\'101\'), a doorway by its door\'s (\'101A\'), a piece as',
+    '  <room>/<type>@<n> (\'201/dresser@1\') or a named item by its name; r in feet; a zone holds to its own floor.',
     'ROUTINES (a level with a clock): play.routines: [{ who, plan: [{ hour, to: place, pose? }, …] }] walk each to its place hour by hour.',
     'BATTLE (turn-based): play.battle: { hero?: { atk, hp: var }, foes: [{ who, at, name?, hp?, atk? }] }: walk up, attack / guard / flee.',
     'PARTY BATTLES: play.rpg: { party: [{ id, class, level?, joins? }], encounters?: [{ id, foes, at?, who? }], random?, classes?,',
@@ -195,9 +212,11 @@ function cuesCard() {
   '  wake?: hit, stack?: refresh | keep | add, rounds? } | true (paralysis, blind, confusion, burn, regen, haste, slow,',
   '  barrier, shell, berserk, reflect, taunt, doom) }; a skill\'s status: { is } inflicts one (the preset casts: haste, slow,',
   '  barrier, shell, reflect, provoke, frenzy, doom, a world\'s to name). rules.turns: timeline; rules.foeHp: bar.',
-    'MINIGAMES: play.minigames: [{ id, game: blocks | match | fishing, at?, prompt?, goal?, gold?, prize?, flag? }]: a round',
-    '  in a pixel window over the field (it holds still): interact at `at`, or any emit of minigame:<id>; minigame-won /',
-    '  minigame-lost:<id> come back, gold paid a point into the party\'s purse, the best kept. (playscape/ui/minigames.js)',
+    'MINIGAMES: play.minigames: [{ id, game: blocks | match | fishing | mowing | deskwork, at?, prompt?, goal?, gold?, prize?, flag?, if?, locked? }]:',
+    '  a round in a pixel window over the field (it holds still): interact at `at` (while its `if` holds; `locked` said if not), or',
+    '  any emit of minigame:<id>; minigame-won / minigame-lost:<id> come back, gold paid a point into the party\'s purse, the best',
+    '  kept. Mowing takes a park\'s `lawn` ({ rows, start }) and `time`; deskwork (an office shift in a browser of tabs) its',
+    '  `schedules` a rank, `level` the var whose count is the rank, `each` a var raised every win. (playscape/ui/minigames.js)',
     `example: ${JSON.stringify(ex.cues)}`,
     'Each cue fires the bus event cue:<id>, so any part can bind { on: \'cue:<id>\' }. The words draw on the page today;',
     'show, hide, state and phase are set on the bus (ui-<part>, ui-<part>-state, phase) and drawn on the board until the',
@@ -225,8 +244,9 @@ function menusCard() {
     'NO LOOK OF ITS OWN: the world\'s UI guide (play.ui) dresses every menu as it dresses the parts; style keys are refused.',
     'The page draws them over the play and they answer the keys (arrows or W / S, Enter, Esc) and the pad; while one is up',
     'the world and its clock stand still.',
-    'ITEMS: play.items: { <id>: { name?, form?, kind?, about?, use?: effects, value? } }; any word is an item (its name and',
-    '  glyph derived). What is held is counted on the bus, held:<holder>:<item> (the bag, a chest\'s or a counted shop\'s',
+    `ITEMS: play.items: { <id>: { name?, form?, kind?: ${Object.keys(ITEM_KINDS).join(' | ')}, about?, use?: effects, value? } };`,
+    '  kind is thing by default (any other word is refused); a thing found only to open its menu needs no item at all. Any',
+    '  word is an item (its name and glyph derived). What is held is counted on the bus, held:<holder>:<item> (the bag, a chest\'s or a counted shop\'s',
     '  own), so a cue\'s if, a {var} and the HUD read it. shop, chest and inventory are VIEWS: live rows (none held, not',
     '  drawn), accept does the row\'s verb (buy, take, use) and the menu stays up; a guard that fails says why (a toast).',
     '  A collect\'s pickups count into the bag. Cue effects give and use move items too.',
@@ -426,7 +446,7 @@ export function playCards() {
     ['ui-pixel', 'Pixelated', 'the pixel tuning', 'a pixel-art UI', pixelCard()],
     ['ui-systems', 'Systems', 'what the weapon, lock, body and match publish, and the shooter parts that read them', 'an FPS / action HUD: reticle, ammo, hitmarker, lock', systemsCard()],
     ['ui-shared', 'Shared status', 'whose value a part shows (of) and who may see it (audience)', 'multiplayer: nameplates, scoreboards, team status', sharedCard()],
-    ['ui-cues', 'Cues', 'the UI answering the game: when a happening, then an effect, until another', 'a prompt near a door, a pickup toast, an area name, a low-health alert, a hint', cuesCard()],
+    ['ui-cues', 'Cues', 'the UI answering the game: when a happening, then an effect, until another', 'a prompt near a door, a pickup toast, an area name, a low-health alert, a hint, things to find that each count once', cuesCard()],
     ['ui-inventory', 'Inventory dress', 'the guide dresses a grid view: a look (satchel, loadout, armory, tactical) and words for tiles, slots, card, badge, kinds, focus, backdrop', 'styling an inventory, a shop or a chest screen', inventoryCard()],
     ['ui-menus', 'Menus', 'what comes up from a thing in the map: read, talk, confirm, shop, chest, save, map, list', 'a sign to read, a shopkeeper, a chest, a bed, a save point', menusCard()],
     ['ui-scenes', 'Scenes', 'a directed moment: the camera taken, the cast moved, two talking, the camera handed back', 'a cutscene, an arrival, two characters talking, a reveal, a boss entrance', scenesCard()],

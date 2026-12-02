@@ -30,7 +30,8 @@ import { readBorder, readPixel, BORDER_FLAVORS } from './borders.js';
 import { readDress, ANY_FLAVOR } from './inventory-dress.js';
 import { PACES } from './regions.js';
 import { lowerParts, readPart } from './parts.js';
-import { lowerCues, readCues } from './cues.js';
+import { lowerCues, readCues, readEffect, effectContext } from './cues.js';
+import { readItems } from './items.js';
 import { lowerMenus, readMenus, menuPages } from './menus.js';
 import { lowerStats, readStats } from '../stats/stats.js';
 import { STAT_OPS } from '../stats/kernel.js';
@@ -43,6 +44,7 @@ import { hasScripts, withScripts, scriptStage } from './scene-script.js';
 import { questProgram } from './quests.js';
 import { libraryProgram } from './library.js';
 import { withPartyCues } from './party.js';
+import { withLightCues } from './lights.js';
 import { withRoutineCues } from './routines.js';
 import { withBattle } from './battles.js';
 import { withRpg, lowerRpg } from '../rpg/rpg.js';
@@ -223,6 +225,32 @@ export function uiSettled(ui) {
 export const uiPending = (ui) => UI_ITEMS.filter((k) => !(isObj(ui) && isObj(ui.status) && (ui.status[k] === 'approved' || ui.status[k] === 'auto')));
 
 /**
+ * THE WRITE'S CHECK: a play block read as the build reads it (its phases, parts, cues, menus, spots, stats, and its items
+ * with their uses), whether or not it asks for a UI direction, so a bad one (an item of a kind the game has not) is
+ * refused where it is written, not first at export. [] when it reads, or there is none; else the reader's own teaching
+ * error. Pure: it reads, it changes nothing.
+ */
+export function playErrors(manifest) {
+  // (a `play` that is not a block is another kind's word, a city plan's 'real' | 'game': the build reads no block from it)
+  const play = manifest && manifest.play;
+  if (!isObj(play)) return [];
+  try {
+    const phases = phasesOf(play);
+    if (play.parts !== undefined && !Array.isArray(play.parts)) throw new Error('play.parts is a list of { part, … } (card play-guide)');
+    (play.parts || []).forEach((p, i) => readPart(p, i));
+    readCues(play, phases);
+    readMenus(play);
+    readSpots(play);
+    readStats(play);
+    const ctx = effectContext(play);
+    readItems(play, (t, w) => readEffect(t, w, ctx));
+  } catch (err) {
+    return [err.message];
+  }
+  return [];
+}
+
+/**
  * The play the build reads: chapters (chapters.js) and scenes (scenes.js) lowered to cues, so the play reads them as its
  * own; a scene's script beats (scene-script.js) lowered first, on the page's characters and places, into the beats the
  * scenes read as their own. The figures' build reads the scenes' program from it too (talk-lines.js), so a line's take
@@ -230,7 +258,7 @@ export const uiPending = (ui) => UI_ITEMS.filter((k) => !(isObj(ui) && isObj(ui.
  */
 export function lowerablePlay(manifest, { anchors = [], player = null } = {}) {
   const base = manifest && manifest.play, scripted = hasScripts(base) ? withScripts(base, scriptStage(manifest, base, anchors, player)) : base;
-  return withMinigames(withRpg(withBattle(withRoutineCues(withPartyCues(withSceneCues(withChapterCues(scripted)))))));
+  return withMinigames(withRpg(withBattle(withRoutineCues(withLightCues(withPartyCues(withSceneCues(withChapterCues(scripted))))))));
 }
 
 /**

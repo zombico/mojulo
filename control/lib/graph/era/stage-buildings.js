@@ -38,6 +38,8 @@
  * Pure: a function of the outdoor payload and the recipe. Colliders stay axis-aligned, so a building turns in
  * quarter turns.
  */
+import { villageOf, villageDress, villageLight, villageHour, villagePaint, gableDress, villageTurret, turreted, VILLAGE, VILLAGE_TEXTURE } from './village-look.js';
+import { speak } from './out-anchor-structure.js';
 import { TOWN_TRADES, usedAs } from './town-trades.js';
 import { assembleStageScene, planStage } from './stage.js';
 import { withProgram, PROGRAMS } from './programs.js';
@@ -67,11 +69,18 @@ import { planStair, stairFaces, slabPath, STAIR } from './outdoor-stair.js';
 
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 const P3 = (p) => p.map(r5);
-const GROUND = /:(ground|trail|top|scree)$/;
+// (snow is ground too: a snow-covered land regroups its ground `isekai:snow`, era/isekai.js)
+const GROUND = /:(ground|trail|top|scree|snow)$/;
 // a solid roof's thickness: its covering, battens and rafters (era/solid.js)
 const ROOF_T = 0.18;
 const CLEARED = /:(wood|crown|tree|bough|rock|hat|blaze|debris|grass|grassblend|shadow|card|bush|flower|ikebana)$/;
 const FACINGS = { '+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1] };
+// (the uses a street laid on a map's places leaves to the map's own places: its civic buildings)
+const CIVIC_USES = new Set(['hall', 'temple', 'tower', 'keep', 'castle', 'church', 'market']);
+// (a village's face textured by what it is, era/village-look.js VILLAGE_TEXTURE: its walls and a turret's shaft plaster,
+// its roofs and a cone tile, its stone stone; its timber, a frame, a shutter, a sign, a banner as painted)
+const VILLAGE_GROUP = { 'building:wall': 'str:plaster', 'building:turret': 'str:plaster', 'building:gable': 'str:plaster', 'building:roof': 'str:tile', 'building:dress-stone': 'str:stone' };
+const villageTextured = (f) => (VILLAGE_GROUP[f.group] ? dressTownFace(f, VILLAGE_GROUP[f.group], VILLAGE_TEXTURE) : f);
 // a composed building's yard: how deep the ground before its front is kept clear (m)
 const YARD = 8;
 // a composed building's own ground: how far its apron reaches past its sides and back and before its front (m), how far
@@ -324,25 +333,35 @@ export function streetLots(town, kitId, seed0, solid = false) {
 }
 function townStreet(town, kitId, seed0, solid = false) {
   if (!town || typeof town !== 'object') throw new Error('stage: town is { anchor?, seed?, houses?, enter?, goal?, recipe?, paint?, street? }');
-  for (const k of Object.keys(town)) if (!['anchor', 'seed', 'houses', 'enter', 'goal', 'doors', 'walk', 'walls', 'inside', 'recipe', 'paint', 'dress', 'street'].includes(k)) throw new Error(`stage: town.${k} is not a setting (anchor, seed, houses, enter, goal, doors, walk, walls, inside, recipe, paint, dress, street)`);
+  // (`places`: the lots' own places, [{ x, y, facing }] each a door's point and the way its front faces, a lot to a place:
+  // a town laid where its map's streets run, not along a trail; absent, along the trail as ever)
+  if (town.places !== undefined && !(Array.isArray(town.places) && town.places.every((q) => q && Number.isFinite(q.x) && Number.isFinite(q.y) && FACINGS[q.facing]))) throw new Error('stage: town.places is [{ x, y, facing: +x | -x | +y | -y }], a lot\'s door and the way its front faces');
+  for (const k of Object.keys(town)) if (!['anchor', 'seed', 'houses', 'enter', 'goal', 'doors', 'walk', 'walls', 'inside', 'recipe', 'paint', 'dress', 'street', 'places'].includes(k)) throw new Error(`stage: town.${k} is not a setting (anchor, seed, houses, enter, goal, doors, walk, walls, inside, recipe, paint, dress, street)`);
   if (town.inside !== undefined && !(town.inside === true || (town.inside && typeof town.inside === 'object' && !Array.isArray(town.inside)))) throw new Error('stage: town.inside is true (its walked-in buildings laid as a town\'s, the vernacular register: rendered walls under beams, furnished by each room\'s role) or { palette }');
   if (town.walls !== undefined && !(town.walls === true || typeof town.walls === 'string' || (town.walls && typeof town.walls === 'object'))) throw new Error('stage: town.walls is true (the town\'s own, from its building language), a fortification\'s id (crenellated, battered), { seed }, or its elements: a gatehouse at each end of the street, its curtain behind the houses');
   if (town.walls !== undefined && !town.street) throw new Error('stage: town.walls closes the street: give the town its street (town.street: true)');
   if (town.walk !== undefined && !(Array.isArray(town.walk) && town.walk.every((u) => typeof u === 'string'))) throw new Error('stage: town.walk is the uses walked into as part of the world (a shop: [\'shop\']), the rest of those entered changing the scene at their door');
   if (town.street !== undefined && typeof town.street !== 'boolean') throw new Error('stage: town.street is true (the trail through the town laid as its language\'s street) or false');
   if (town.paint !== undefined && (typeof town.paint !== 'object' || town.paint === null || Array.isArray(town.paint) || !Object.values(town.paint).every((n) => typeof n === 'string'))) throw new Error('stage: town.paint is { <surface group>: <one of the kit\'s ramps> }: the street\'s houses re-pointed');
-  const { seed, enter, lots } = streetLots(town, kitId, seed0, solid);
+  // (laid on places, its houses and its shops alone: the map's own places are its hall and its focus)
+  const SL = streetLots(town.places ? { ...town, houses: town.places.length + 8 } : town, kitId, seed0, solid), { seed, enter } = SL;
+  // (a place that names its own language, `places[n].anchor` (a village's house its own door and windows: era/village-look.js
+  // villageVariant): its lot spoken again in it, its size, its ring, its corner and its seed the town's)
+  const style = town.places && town.places.some((q) => q.anchor) ? structureStyle(kitId, seed) : null;
+  const respoken = (l, n) => { const A = town.places?.[n]?.anchor; if (!A) return l; const d = speak(townLanguage(style, A), l.use, { w: l.w, d: l.d }, style, l.design?.seed ?? seed + n, { solid, ring: l.ring, corner: l.corner, band: l.band, doorway: true }); return { ...l, design: d }; };
+  const lots = town.places ? SL.lots.filter(({ l }) => !l.focus && !CIVIC_USES.has(l.use)).slice(0, town.places.length).map(({ l, k }, n) => ({ l: respoken(l, n), k })) : SL.lots;
   // (a language written as its elements is spoken by the houses too; a seeded one, { seed }, only by the street)
   const anchor = typeof town.anchor === 'string' || town.anchor?.elements || town.anchor?.pieces ? town.anchor : STRUCTURE_RAILS[kitId]?.anchor ?? 'timber-hall';
   // how each is entered: a household or a counter changes the scene at its door; a hall, a tower, a barn, a work floor
   // is walked into as terrain (the recipe's `doors: false` walks into all of them; `walk` names the uses that are, a
   // single room's shop part of the world while a house keeps its door)
   // (a lot kept for a trade is named for it, `town-inn-<n>`, and entered as its program: the inn's taproom, the temple's nave)
-  return lots.map(({ l }, n) => { const as = usedAs(l), name = l.trade ?? l.use, walked = (town.walk ?? []).includes(name); return (n < enter
+  const placed = (o, n) => (town.places ? { ...o, at: (({ anchor: _a, ...q }) => q)(town.places[n]) } : o);
+  return (town.places ? lots.slice(0, town.places.length) : lots).map(({ l }, n) => { const as = usedAs(l), name = l.trade ?? l.use, walked = (town.walk ?? []).includes(name); return placed(n < enter
     ? (town.doors !== false && DOOR_USES.has(as) && !walked
       ? { id: `town-${name}-${n + 1}`, use: as, lot: l, enter: 'door', seed: seed + n, civilization: anchor }
       : { id: `town-${name}-${n + 1}`, use: as, seed: seed + n, civilization: anchor, ...(town.goal && n === 0 ? { goal: true } : {}), ...insideLook(town, kitId, seed) })
-    : { id: `town-${name}-${n + 1}`, use: l.use, lot: l }); });
+    : { id: `town-${name}-${n + 1}`, use: l.use, lot: l }, n); });
 }
 
 // (a town's walked-in buildings laid as a town's, `town.inside`: the vernacular register composed, its palette the
@@ -641,6 +660,9 @@ export function withBuildings(payload, manifest, ctx = {}) {
   const kitId = manifest.kit, ground = groundIndex(payload.faces), paint = paintFor(kitId, manifest.town?.paint);
   const pockets = (payload.anchors || []).filter((a) => a.kind === 'beat' && a.beat === 'pocket');
   const sun = unit(payload.sky?.sun?.dir ?? [0.45, -0.55, 0.7]);
+  // (a VILLAGE's houses under the hour: dimmed and cooled as the land is, era/village-look.js villageHour; by day, as
+  // they were)
+  const vHour = manifest._village ? villageHour(payload.sky) : null, vLight = (h, l) => villageLight(h, l, vHour);
   const seated = [], taken = [], reserved = [], grades = [], placed = [], pathFaces = [];
   const beats = (payload.anchors || []).filter((a) => a.kind === 'beat' && Array.isArray(a.at)).sort((p, q) => (p.s ?? p.at[1]) - (q.s ?? q.at[1]));
   const stones = beats.filter((a) => a.beat === 'landmark');
@@ -712,7 +734,10 @@ export function withBuildings(payload, manifest, ctx = {}) {
       for (const R0 of rects) for (let x = R0[0]; x <= R0[2] + 1e-6; x += 1) for (let y = R0[1]; y <= R0[3] + 1e-6; y += 1) samples.push(toWorld([x, y]));
       const zs = samples.map(([x, y]) => ground(x, y)).filter((z) => z !== null);
       const atDoor = [toWorld([doorPlan[0], doorPlan[1] - 0.6]), toWorld([doorPlan[0], doorPlan[1] + 0.6])].map(([x, y]) => ground(x, y)).filter((z) => z !== null);
-      if (zs.length < samples.length * 0.9 || !atDoor.length) return { off: true };
+      // (a street's house laid on its map tile's place (town.places) may stand past its tile's edge, over the open land
+      // beside it, the map's: its own tile's land need only hold its door)
+      const overhangs = !!manifest.tile && !!lot && !!b.at && typeof b.at === 'object';
+      if ((zs.length < samples.length * 0.9 && !(overhangs && zs.length)) || !atDoor.length) return { off: true };
       // (a door with steps stands its floor up them: the steps' foot on the land, era/out-openings.js)
       const floor = Math.max(...atDoor) + (lot?.design?.dims?.steps ? stepsLift(lot.design.dims.steps) : 0.12);
       const cellsIn = (set) => { let n = 0; for (const B of boxes) for (let i = Math.floor(B[0]); i <= Math.floor(B[2]); i++) for (let j = Math.floor(B[1]); j <= Math.floor(B[3]); j++) if (set.has(`${i},${j}`)) n++; return n; };
@@ -788,6 +813,10 @@ export function withBuildings(payload, manifest, ctx = {}) {
     // the planning pass only claims the ground (era/reserve.js): the land is laid again round it before anything is built
     if (ctx.planOnly) {
       reserved.push(...F.boxes.map((B) => B.map(r5)));
+      // (A VILLAGE's building, `_village` (era/village-look.js): the land round it kept clear of trees VILLAGE.clear out)
+      if (manifest._village) for (const B of F.boxes) reserved.push([B[0] - VILLAGE.clear, B[1] - VILLAGE.clear, B[2] + VILLAGE.clear, B[3] + VILLAGE.clear].map(r5));
+      // (and a street house's DOORSTEP: the ground before its door kept bare, no tuft of grass standing in its doorway)
+      if (manifest._village && lot) { const a = F.toWorld([doorPlan[0] - VILLAGE.doorstep.w / 2, doorPlan[1] - VILLAGE.doorstep.d]), c = F.toWorld([doorPlan[0] + VILLAGE.doorstep.w / 2, doorPlan[1]]); reserved.push([Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[0], c[0]), Math.max(a[1], c[1])].map(r5)); }
       // (a composed building's yard, or one set into its slope: the ground before its front, as wide as it and YARD deep,
       // kept clear of what grows)
       if (composedOf(b) || E) { const x0 = Math.min(...rects.map((R0) => R0[0])), x1 = Math.max(...rects.map((R0) => R0[2])), y0 = Math.min(...rects.map((R0) => R0[1])), a = F.toWorld([x0 - 1, y0 - YARD]), c = F.toWorld([x1 + 1, y0]); reserved.push([Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[0], c[0]), Math.max(a[1], c[1])].map(r5)); }
@@ -853,16 +882,27 @@ export function withBuildings(payload, manifest, ctx = {}) {
       // one collider round it
       const below0 = Math.max(0.3, floor - Math.min(...zs) + 0.3), Wl = (p) => { const [x, y] = toWorld(p); return [x, y, p[2] + floor]; };
       clearUnder(0.4, false);   // a shell has no floor: its land stays (its collider keeps a walker out)
+      // (a village's street house: its DOORSTEP bare too, no tuft of grass standing in its doorway, era/village-look.js)
+      if (manifest._village) { const a = F.toWorld([doorPlan[0] - VILLAGE.doorstep.w / 2, doorPlan[1] - VILLAGE.doorstep.d]), c = F.toWorld([doorPlan[0] + VILLAGE.doorstep.w / 2, doorPlan[1]]), B = [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[0], c[0]), Math.max(a[1], c[1])];
+        faces = faces.filter((f) => { if (!CLEARED.test(f.group || '')) return true; const n = f.corners.length, cx = f.corners.reduce((q, v) => q + v[0], 0) / n, cy = f.corners.reduce((q, v) => q + v[1], 0) / n; return !(cx >= B[0] && cx <= B[2] && cy >= B[1] && cy <= B[3]); }); }
       const Pt = paintRaw(kitId, manifest.town?.paint), lit = (n) => 0.55 + 0.45 * Math.max(0, n[0] * sun[0] + n[1] * sun[1] + n[2] * sun[2]);
       // (a cube's street dressed: its walls painted from relief, town-dress.js; absent, the paint alone)
-      const Dr = manifest.town?.dress, dressed = (face, grp) => (Dr ? dressTownFace(face, grp, Dr) : face);
+      // (a village's house wears the village's texture, era/village-look.js VILLAGE_TEXTURE: its relief over its own colour)
+      const Dr = manifest.town?.dress ?? (manifest._village ? VILLAGE_TEXTURE : null), dressed = (face, grp) => (Dr ? dressTownFace(face, grp, Dr) : face);
       // (its windows GLAZED, glazed(): a pane standing in its wall catches the sky over it and the dark of the room behind,
       // a highlight, its glazing bars across it; its other faces painted, and dressed where the cube is gritty)
-      const shellF = lot.design.faces.flatMap((f) => { const c = f.corners.map(Wl), nn = unit(cross(sub3(c[1], c[0]), sub3(c[c.length - 1], c[0]))), F0 = { ...quad(c, `town:${f.part}`, Pt(f.group, Math.min(1, (f.value ?? 0.6) * lit(nn)))), normal: P3(nn), outNormal: P3(nn) }; return f.group === 'str:opening' ? glazed(F0, nn, Pt('str:timber', 0.3)) : [dressed(F0, f.group)]; });
-      const [x0, y0, x1, y1] = rects[0], plinth = [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]].map(([a, c]) => { const cs = [Wl([...a, -below0]), Wl([...c, -below0]), Wl([...c, 0]), Wl([...a, 0])], nn = unit(cross(sub3(cs[1], cs[0]), sub3(cs[3], cs[0]))); return dressed({ ...quad(cs, 'town:plinth', Pt('str:stone', 0.45 * lit(nn))), normal: P3(nn), outNormal: P3(nn) }, 'plinth'); });
+      // (a VILLAGE's house in the village's own palette, era/village-look.js villagePaint: its plaster, stone, timber, roof
+      // and paint by their groups, lit cleanly)
+      const VgL = manifest._village ? villageOf(manifest._village.look, { id, use: b.use }, manifest.seed ?? 1) : null;
+      const Pv = VgL ? (g, v, nn, part = null) => vLight(villagePaint(VgL, g, part), Math.max(0, nn[0] * sun[0] + nn[1] * sun[1] + nn[2] * sun[2])) : null;
+      const shellF = lot.design.faces.flatMap((f) => { const c = f.corners.map(Wl), nn = unit(cross(sub3(c[1], c[0]), sub3(c[c.length - 1], c[0]))), F0 = { ...quad(c, `town:${f.part}`, Pv ? Pv(f.group, f.value, nn, f.part) : Pt(f.group, Math.min(1, (f.value ?? 0.6) * lit(nn)))), normal: P3(nn), outNormal: P3(nn) }; return f.group === 'str:opening' ? glazed(F0, nn, Pv ? VgL.frame : Pt('str:timber', 0.3)) : [dressed(F0, f.group)]; });
+      const [x0, y0, x1, y1] = rects[0], plinth = [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]].map(([a, c]) => { const cs = [Wl([...a, -below0]), Wl([...c, -below0]), Wl([...c, 0]), Wl([...a, 0])], nn = unit(cross(sub3(cs[1], cs[0]), sub3(cs[3], cs[0]))); return dressed({ ...quad(cs, 'town:plinth', Pv ? Pv('str:stone', 0.45, nn) : Pt('str:stone', 0.45 * lit(nn))), normal: P3(nn), outNormal: P3(nn) }, 'plinth'); });
       // (a screen over a light: one card, its star field a cutout texture, era/screen-tiles.js)
       const screenF = (lot.design.screens || []).map((f) => { const c = f.corners.map(Wl), nn = unit(cross(sub3(c[1], c[0]), sub3(c[c.length - 1], c[0]))), fill = Pt(f.group, Math.min(1, (f.value ?? 0.6) * lit(nn))); cutouts.add(f.texture); return { corners: c.map(P3), group: 'town:screen', fill, cornerFills: c.map(() => fill), normal: P3(nn), outNormal: P3(nn), texture: f.texture, textureLit: true, uv: f.uv }; });
-      faces = [...faces, ...shellF, ...screenF, ...plinth];
+      // (A VILLAGE's house, a share of them by its dice: a turret at its front corner, era/village-look.js villageTurret)
+      const turret = VgL && turreted(id, manifest.seed ?? 1) ? (() => { const R0 = rects[0], dims = lot.design.dims ?? {}, top = (dims.n ?? 2) * (dims.storeyH ?? 2.9);
+        return villageTurret(VgL, { x: R0[2], y: R0[1], z0: -below0, top }).map((f) => { const c = f.corners.map(Wl), nn = unit(cross(sub3(c[1], c[0]), sub3(c[c.length - 1], c[0]))); return villageTextured({ ...quad(c, f.group, vLight(f.colour, Math.max(0, nn[0] * sun[0] + nn[1] * sun[1] + nn[2] * sun[2]))), normal: P3(nn), outNormal: P3(nn) }); }); })() : [];
+      faces = [...faces, ...shellF, ...screenF, ...plinth, ...turret];
       const top = Math.max(...lot.design.faces.flatMap((f) => f.corners.map((c) => c[2]))), B = F.boxes[0];
       colliders.push({ min: P3([B[0], B[1], floor - below0]), max: P3([B[2], B[3], floor + top]), of: `${id}:house` });
       const door = b.enter === 'door' ? doorOf(id, doorPlan[0], 0, 0, F, ground) : null;
@@ -930,6 +970,10 @@ export function withBuildings(payload, manifest, ctx = {}) {
     // (a town's building, its interior the vernacular made from its language (`town.inside`), wears its town's outside
     // as the street's houses do: the language's wall and roof, painted and dressed as theirs, its windows cut through)
     const vern = bay && /^vernacular/.test(P0.compose?.axes?.construction ?? '');
+    // A VILLAGE's look (`_village`, era/village-look.js): this building's colours, by what it is and its dice; lit as
+    // an anime game lights a building, its shade side lifted, never dark
+    const Vg = vern && manifest._village ? villageOf(manifest._village.look, { id, use: b.use }, manifest.seed ?? 1) : null;
+    const litHex = vLight;
     const X = bay && !vern ? exteriorOf(P0.compose?.axes) : null;
     const shell0 = X ? shellOf(inner, ways, 0.5, X.cap, X.pitch, below, tops, !!ctx.solid, { holes, parapet: X.parapet }).map((s) => {
       // (lit by the land's sun where its sky has one, else by its day alone: a dusk under its moon, a night; the fill is
@@ -941,6 +985,8 @@ export function withBuildings(payload, manifest, ctx = {}) {
     }) : shellOf(inner, ways, 0.5, L.vocab.cap, L.proportions.pitch, below, tops, !!ctx.solid, vern ? { holes } : null).map((s) => {
       const c = s.corners.map(W), nn = unit(cross(sub3(c[1], c[0]), sub3(c[c.length - 1], c[0]))), lam = Math.max(0, nn[0] * sun[0] + nn[1] * sun[1] + nn[2] * sun[2]);
       const roof = s.group === 'roof', v = (roof ? roofV : wallV) * (0.55 + 0.45 * lam);
+      // (a VILLAGE's building in its own palette, never the land's: its walls' plaster and its roof's hue, lit cleanly)
+      if (Vg) return villageTextured({ ...quad(c, `building:${s.group}`, litHex(roof ? Vg.roof : Vg.wall, lam)), normal: P3(nn), outNormal: P3(nn) });
       const F0 = { ...quad(c, `building:${s.group}`, paint(roof ? roofGroup : wallGroup, Math.min(1, v))), normal: P3(nn), outNormal: P3(nn) };
       return manifest.town?.dress ? dressTownFace(F0, roof ? roofGroup : wallGroup, manifest.town.dress) : F0;
     });
@@ -959,7 +1005,7 @@ export function withBuildings(payload, manifest, ctx = {}) {
         let ar = 0; for (let k = 0; k < n; k++) { const p = f.corners[k], q = f.corners[(k + 1) % n]; ar += p[0] * q[1] - q[0] * p[1]; }
         ar = Math.abs(ar) / 2; all += ar; if (HARD.test(g)) hard += ar; }
       return all > 0 ? r5(hard / all) : 0; })() : 0;
-    const apronKind = b.apron ?? ctx.apron ?? (hardShare >= APRON.hard ? 'ground' : 'slab');
+    const apronKind = b.apron ?? ctx.apron ?? (manifest._village ? 'ground' : hardShare >= APRON.hard ? 'ground' : 'slab');
     if (!['slab', 'ground'].includes(apronKind)) throw new Error(`stage: buildings[${i}].apron is 'slab' (poured concrete) or 'ground' (the land's own, levelled)`);
     if (was && was.apron && apronKind === 'slab') aprons.push({ rect: was.apron, boxes: F.boxes });
     // (what its roofs keep dry: its footprint up to its roof, for the weather that falls, scene/channels/weather.js)
@@ -1036,14 +1082,26 @@ export function withBuildings(payload, manifest, ctx = {}) {
     // ornament, painted and lit as its shell)
     const trims = vern ? (holes ?? []).flatMap((h) => {
       const orn = L.values?.ornaments ?? {}, lin = orn.lintel ?? orn.lintels ?? orn.cornice ?? { group: 'str:stone', value: 0.6 }, sl = orn.sill ?? orn.sills ?? lin;
-      const along = h.n[0] === 0, o = (u, v, z) => (along ? [u, h.plane + h.n[1] * v, z] : [h.plane + h.n[0] * v, u, z]);
+      // (a village's set out on the shell's own face, the wall's half thickness past the room's)
+      const hp = Vg ? h.plane + (h.n[0] === 0 ? h.n[1] : h.n[0]) * 0.25 : h.plane;
+      const along = h.n[0] === 0, o = (u, v, z) => (along ? [u, hp + h.n[1] * v, z] : [hp + h.n[0] * v, u, z]);
       const piece = (u0, u1, z0, z1, d, P0) => {
         const c = (u, v, z) => W(o(u, v, z)), fs = [[[u0, d, z0], [u1, d, z0], [u1, d, z1], [u0, d, z1]], [[u0, 0, z1], [u1, 0, z1], [u1, d, z1], [u0, d, z1]], [[u0, 0, z0], [u0, d, z0], [u0, d, z1], [u0, 0, z1]], [[u1, d, z0], [u1, 0, z0], [u1, 0, z1], [u1, d, z1]], [[u0, 0, z0], [u1, 0, z0], [u1, d, z0], [u0, d, z0]]];
         return fs.map((q) => { const cs = q.map((p) => c(...p)), nn = unit(cross(sub3(cs[1], cs[0]), sub3(cs[cs.length - 1], cs[0]))), lam = Math.max(0, nn[0] * sun[0] + nn[1] * sun[1] + nn[2] * sun[2]);
-          return { ...quad(cs, 'building:trim', paint(P0.group ?? 'str:stone', Math.min(1, (P0.value ?? 0.6) * (0.55 + 0.45 * lam)))), normal: P3(nn), outNormal: P3(nn) }; });
+          return { ...quad(cs, 'building:trim', Vg ? litHex(Vg.frame, lam) : paint(P0.group ?? 'str:stone', Math.min(1, (P0.value ?? 0.6) * (0.55 + 0.45 * lam)))), normal: P3(nn), outNormal: P3(nn) }; });
       };
       return [...piece(h.u0 - 0.14, h.u1 + 0.14, h.z1, h.z1 + 0.2, 0.09, lin), ...piece(h.u0 - 0.08, h.u1 + 0.08, h.z0 - 0.08, h.z0, 0.11, sl)];
     }) : [];
+    // ITS DRESS, a village's (villageDress): its footing, its timber, its shutters, its door's frame, its chimney, a
+    // tavern's sign and a hall's banners, in the plan's frame, mapped and lit as its trims are
+    const dressF = Vg ? villageDress(Vg, { rects, tops: inner.rooms.map((r) => Math.max(r.h, tops[r.id] ?? 0) + 0.35), holes: holes ?? [], ways, entry, below, pitch: L.proportions?.pitch ?? 35, use: b.use })
+      .map((f) => { const cs = f.corners.map(W), nn = unit(cross(sub3(cs[1], cs[0]), sub3(cs[cs.length - 1], cs[0]))), lam = Math.max(0, nn[0] * sun[0] + nn[1] * sun[1] + nn[2] * sun[2]);
+        return villageTextured({ ...quad(cs, f.group, litHex(f.colour, lam)), normal: P3(nn), outNormal: P3(nn) }); }) : [];
+    // (and its gables' timber, on the shell's own gable ends, in the world's frame)
+    if (Vg) for (const g of shell0.filter((f) => f.group === 'building:gable' && f.corners.length === 3)) for (const f of gableDress(g.corners, Vg.timber)) {
+      const cs = f.corners, nn = unit(cross(sub3(cs[1], cs[0]), sub3(cs[cs.length - 1], cs[0]))), lam = Math.max(0, nn[0] * sun[0] + nn[1] * sun[1] + nn[2] * sun[2]);
+      dressF.push(villageTextured({ ...quad(cs, f.group, litHex(f.colour, lam)), normal: P3(nn), outNormal: P3(nn) }));
+    }
     // ITS YARD (`yard: { containers }`): shipping containers stacked on its apron before its front, in a row along it,
     // each stack one to three high by the building's dice, each container in a line's colour; the way to its door kept
     // clear. Lit as the shell is; each stack a collider
@@ -1200,7 +1258,7 @@ export function withBuildings(payload, manifest, ctx = {}) {
       const lit = one ? add(f.cornerLight) : f.cornerLight.map(add);
       return { ...f, cornerLight: lit, sunShare: one ? share(lit) : lit.map(share) };
     });
-    faces = [...faces, ...indoors, ...shell, ...apronF, ...yardLit, ...lampFaces.splice(0), ...trims, ...stoop, ...stairF, ...pathF];
+    faces = [...faces, ...indoors, ...shell, ...apronF, ...yardLit, ...lampFaces.splice(0), ...trims, ...dressF, ...stoop, ...stairF, ...pathF];
     // WET (`wet: true` on the recipe: it has just rained): on a painted page the apron's slab films the sky,
     // channels/wet-road.js; the form render wets the slab itself (its record's `reflect.wet`, below)
     if (manifest.wet && apronF.length && !shellLight) wetQuads.push(...apronF.filter((f) => f.corners.length === 4 && f.normal && f.normal[2] > 0.9).map((f) => f.corners));

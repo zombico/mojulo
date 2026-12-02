@@ -17,8 +17,11 @@ const street = (L) => !onDeck(L) && !onShore(L);
 describe('the metro\'s traffic, planned', () => {
   it('drives each arterial\'s travel lanes but a streetcar\'s, the land\'s length, each its way', () => {
     const travel = D.lines.flatMap((l) => l.bands.filter((b) => b.kind === 'travel' && !b.streetcar).map((b) => ({ l, b })));
-    expect(F.lanes.filter(street).length).toBe(travel.length);
-    for (const L of F.lanes.filter(street)) {
+    // (and each streetcar track a lane of its own, its line's id marked: streetcar.test.js)
+    const tram = (L) => L.line.endsWith(':tram'), tracks = D.lines.filter((l) => l.kind.streetcar).reduce((n, l) => n + l.tracks.length, 0);
+    expect(F.lanes.filter((L) => street(L) && tram(L)).length).toBe(tracks);
+    expect(F.lanes.filter((L) => street(L) && !tram(L)).length).toBe(travel.length);
+    for (const L of F.lanes.filter((x) => street(x) && !tram(x))) {
       const l = D.lines.find((x) => x.id === L.line), b = l.bands.find((x) => x.kind === 'travel' && !x.streetcar && Math.abs(l.at + (x.from + x.to) / 2 - L.cross) < 1e-3);
       expect(b).toBeDefined();
       expect(L.dir).toBe(b.dir);
@@ -120,5 +123,23 @@ describe('the metro\'s traffic, driven as the page drives it', () => {
       const o = m.cars.slice().sort((a, b) => a.s - b.s);
       for (let i = 0; i + 1 < o.length; i++) expect(o[i + 1].s - o[i + 1].len / 2 - (o[i].s + o[i].len / 2)).toBeGreaterThan(FLOW.T.GAP - 1e-6);
     }
+  });
+});
+
+describe('beat patrols in the traffic (`beat`)', () => {
+  const B = flowOf(designGeocity({ ...geocity, beat: 2 }, { seed: 2 }), { seed: 2 });
+  it('puts that many police cars among the streets\' vehicles, their kind the law\'s, and says how far they see', () => {
+    const k = B.kinds.findIndex((x) => x.police);
+    expect(k).toBeGreaterThanOrEqual(0);
+    expect(B.kinds[k].extra).toBe('lightbar-rb');
+    const on = B.cars.filter((c) => c[1] === k);
+    expect(on).toHaveLength(2);
+    // (on two different lanes, spread over the streets)
+    expect(new Set(on.map((c) => c[0])).size).toBe(2);
+    expect(B.witness).toBe(40);
+  });
+  it('none asked, none: the traffic as it was', () => {
+    expect(F.kinds.some((x) => x.police)).toBe(false);
+    expect(F.witness).toBeUndefined();
   });
 });

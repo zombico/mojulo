@@ -66,11 +66,12 @@ const PILOT = {
     { id: 'tackle', label: 'tackle', group: 'combat', in: ['ground'], bind: { keyboard: ['Shift'], gamepad: ['north'], xr: ['left.primary'] } },
     { id: 'fire', label: 'fire', group: 'combat', hold: true, in: ARMED, bind: { mouse: ['left'], gamepad: ['rt'], xr: ['right.trigger'], sim: ['button1'] } },
     // an action game's three attacks (a hero with a moveset): light the left click and the pad's left face, heavy the
-    // right click and the top face, special the mouse's forward button and the right face (and Q: not every mouse has a
+    // right click and the top face, special the mouse's forward button and the right face (and Q, and K beside the attack's
+    // J for a run and gun's saber hero, gameworld/star-saber.js Moondragon: not every mouse has a
     // forward button, and a hero with a moveset strafes on A and D, so Q is free of the strafe); the bottom face jumps
     { id: 'light', label: 'light attack', group: 'combat', in: ['melee'], bind: { mouse: ['left'], gamepad: ['west'] } },
     { id: 'heavy', label: 'heavy attack', group: 'combat', in: ['melee'], bind: { mouse: ['right'], gamepad: ['north'] } },
-    { id: 'special', label: 'special', group: 'combat', in: ['melee'], bind: { keyboard: ['KeyQ'], mouse: ['forward'], gamepad: ['east'] } },
+    { id: 'special', label: 'special', group: 'combat', in: ['melee'], bind: { keyboard: ['KeyQ', 'KeyK'], mouse: ['forward'], gamepad: ['east'] } },
     // the guard, held (a hero with a feel's guard: combat-melee.js stepGuard): Shift, the pad's left shoulder (block on L1)
     { id: 'guard', label: 'guard', group: 'combat', hold: true, in: ['melee'], bind: { keyboard: ['Shift'], gamepad: ['lb'] } },
     // the MODIFIER, held (a moveset's specials, gameworld/combos.js mL mH mS): a face pressed with it is that face's
@@ -580,6 +581,7 @@ const FRAME = {
     { id: 'quickBoost', label: 'quick boost', group: 'move', in: ['vehicle'], bind: { keyboard: ['KeyC'], mouse: ['back'], gamepad: ['east'] } },
     { id: 'assaultBoost', label: 'assault boost', group: 'move', in: ['vehicle'], bind: { keyboard: ['KeyX'], gamepad: ['north'] } },
     { id: 'frameKick', label: 'boost kick', group: 'combat', in: ['vehicle'], bind: { keyboard: ['KeyF'], gamepad: ['rs'] } },
+    { id: 'frameSlash', label: 'blade', group: 'combat', in: ['vehicle'], bind: { keyboard: ['KeyR'], gamepad: ['west'] } },
     { id: 'fireLeft', label: 'left hand', group: 'combat', in: ['vehicle'], bind: { mouse: ['right'], gamepad: ['lt'] } },
     { id: 'fireBackLeft', label: 'left shoulder', group: 'combat', in: ['vehicle'], bind: { keyboard: ['KeyQ'], gamepad: ['lb'] } },
     { id: 'fireBackRight', label: 'right shoulder', group: 'combat', in: ['vehicle'], bind: { keyboard: ['KeyE'], gamepad: ['rb'] } },
@@ -592,6 +594,7 @@ const FRAME = {
       { ids: ['quickBoost'], label: 'quick boost' },
       { ids: ['assaultBoost'], label: 'assault boost' },
       { ids: ['frameKick'], label: 'kick' },
+      { ids: ['frameSlash'], label: 'blade' },
       { ids: ['jump'], label: 'jump · hold to climb' },
       { ids: ['fire'], dev: 'mouse', label: 'right hand' },
       { ids: ['fireLeft'], dev: 'mouse', label: 'left hand' },
@@ -601,7 +604,7 @@ const FRAME = {
     gamepad: [
       { ids: ['moveForward', 'moveBack', 'strafeLeft', 'strafeRight'], sep: ' ', label: 'move' },
       { ids: ['jump', 'quickBoost', 'boost'], sep: ' · ', label: 'jump · quick boost · boost' },
-      { ids: ['assaultBoost', 'frameKick'], sep: ' · ', label: 'assault boost · kick' },
+      { ids: ['assaultBoost', 'frameKick', 'frameSlash'], sep: ' · ', label: 'assault boost · kick · blade' },
       { ids: ['fire', 'fireLeft'], sep: ' · ', label: 'right hand · left hand' },
       { ids: ['fireBackLeft', 'fireBackRight'], sep: ' · ', label: 'shoulders' },
       { ids: ['pause'], label: 'pause' },

@@ -15,6 +15,9 @@
  * as sketch.title || manifest.title || descriptor.title.
  */
 
+import { jobStopsOf } from '../scene/channels/job-stops.js';
+import { fixSitesOf } from '../scene/channels/fix-sites.js';
+import { operateOf } from '../scene/channels/operate.js';
 import { posedCoatClips } from '../polygonizer/coat-poses.js';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { assembleFractalCityScene, planFractalCity, CITY_METERS_PER_UNIT } from '@/lib/graph/city/fractal-city';
@@ -66,7 +69,30 @@ import { standPose, showcaseStand, poseLayered, rigidParts, GESTURE_CLIP, heroCl
 import { locomotionClips } from '@/lib/graph/polygonizer/hero-motion';
 import { validateRig, bindLayered, packLayeredRig, rigNodesAt, boneFrames, layeredClip, plantedFoot } from '@/lib/graph/polygonizer/station-loft-rig';
 import { isSwing, SWING_HAND, swingClassOfKeys, swingPhases, swingTiming, swingClass, HELD_SWINGS, MOVE_SWINGS, HELD_STRIKE, swingClipKeys, fitSwing } from '@/lib/graph/polygonizer/hero-swing';
-import { swingBody, moveClip, readyClip, strikeMoveClip, strikeReadyClip, aimClip, carryArm, carryClip, SWING_BODY, artTiming } from '@/lib/graph/polygonizer/hero-swing-body';
+import { footStrikeKeys } from '@/lib/graph/polygonizer/hero-foot-strike';
+import { swingBody, aimSwingKeys, reachGuard, moveClip, readyClip, strikeMoveClip, strikeReadyClip, aimClip, carryArm, carryClip, SWING_BODY, artTiming } from '@/lib/graph/polygonizer/hero-swing-body';
+// A SWING AIMED AT A HEIGHT (a foe's strike zone, foes/zones.js): its strike's arm pitch searched (a bisection, the
+// weapon's tip falling as the pitch falls) until `tipZ` of the keys stands at `aim.height`; at the nearest bound where
+// the height is past what the arm reaches; its own guess where the tip cannot be read
+// (a pitch whose pose the rig cannot stand, a planted foot out of the leg's reach on a tall body, is past what it reaches:
+// the bounds drawn in to the last it can, a middle it cannot taken as too far)
+export function aimedKeys(keysAt, aim, tipZ) {
+  const at = (p) => { const ks = keysAt({ ...aim, pitch: p }); let z = null; try { z = tipZ(ks); } catch { z = null; } return { ks, z }; };
+  let lo = 5, hi = 130, L = at(lo), H = at(hi);
+  while (!Number.isFinite(H.z) && hi - lo > 15) { hi -= 15; H = at(hi); }
+  while (!Number.isFinite(L.z) && hi - lo > 15) { lo += 15; L = at(lo); }
+  if (!Number.isFinite(L.z) || !Number.isFinite(H.z) || H.z <= L.z) return keysAt(aim);
+  if (aim.height <= L.z) return L.ks;
+  if (aim.height >= H.z) return H.ks;
+  let best = L;
+  for (let i = 0; i < 9; i++) {
+    const m = (lo + hi) / 2, M = at(m);
+    if (!Number.isFinite(M.z)) { hi = m; continue; }
+    best = M;
+    if (M.z > aim.height) hi = m; else lo = m;
+  }
+  return best.ks;
+}
 const CARRY_GAITS = ['walk', 'jog', 'sprint', 'run', 'strafe'];   // (the gaits a drawn blade is carried through)
 const RUN_GAITS = ['jog', 'sprint', 'run', 'strafe'];   // (the gaits a pilot's empty hand is carried through: its run)
 import { heroStrike } from '@/lib/graph/polygonizer/hero-strike';
@@ -112,6 +138,7 @@ import { heroFaceTracks } from '@/lib/graph/polygonizer/anime-face-tracks';
 import { westernFaceRig, westernKnots } from '@/lib/graph/polygonizer/western-face-rig';
 import { westernPerformanceTrack } from '@/lib/graph/face-acting/western-read';
 import { gearMounts, gearFaces, gearPackParts, gearRestPoint } from '@/lib/graph/polygonizer/hero-gear';
+import { headGirth } from '@/lib/graph/polygonizer/hero-hold';
 import { xrHands } from '@/lib/graph/polygonizer/hero-xr-hands';
 import { attachMounts } from '@/lib/graph/polygonizer/hero-attach';
 import { statueBaseOf } from '@/lib/graph/statue/expand';
@@ -225,6 +252,10 @@ import { phoneUi } from '@/lib/graph/gameworld/phone-ui.js';
 
 // where a played level's driven cars stand (gameworld/cars.js: entities with a cab): the scene draws no parked car there
 const pooledOf = (m) => [...new Set((Array.isArray(m.entities) ? m.entities : []).map((e) => e?.mount?.pool?.model).filter((x) => typeof x === 'string'))];
+// (the models of cabs whose bodies move their parts, `mount.pool.gate`: a driving job's garbage truck, gameworld/cars.js)
+const gatedOf = (m) => [...new Set((Array.isArray(m.entities) ? m.entities : []).filter((e) => e?.mount?.pool?.gate).map((e) => e.mount.pool.model))];
+// (the building sites whose excavator a level operates, a dig job's: the scene stages none there, scene/channels/operate.js)
+const operatedSites = (m) => (m.game?.mechanics ?? []).filter((x) => x?.kind === 'shift' && x.mode === 'dig' && x.site).map((x) => x.site);
 const drivenOf = (m) => (Array.isArray(m.entities) ? m.entities.filter((e) => e?.mount?.cab && Array.isArray(e.transform?.pos)).map((e) => e.transform.pos) : []);
 
 const svgDataUrl = (svg) => `data:image/svg+xml;base64,${Buffer.from(String(svg), 'utf8').toString('base64')}`;
@@ -316,14 +347,17 @@ function walkerRigVariants() {
   }
   return _walkerRigs;
 }
-async function attachCityWalkers(scene, people = null) {
+async function attachCityWalkers(scene, people = null, nearOf = null) {
   const loops = scene && scene.walkerLoops;
   if (!Array.isArray(loops) || !loops.length) return scene;
   // (a played district's people, gameworld/people.js: the level's own rolled persons, `people` their figure names. Each
   // walker wears one in turn at a height of its own, real-size; the level's figures carry their bakes, none is added here)
   if (Array.isArray(people) && people.length) {
     const tall = (i) => 1 + ((((i * 2654435761) >>> 0) % 1000) / 1000 - 0.5) * 0.12;
-    scene.walkers = loops.map((L, i) => ({ figure: people[i % people.length], blend: true, path: L.path, style: L.style || 'bumble', scale: Math.round(tall(i) * 1000) / 1000, speed: L.speed > 0 ? L.speed : 1.35, ...(Number.isFinite(L.start) ? { startFrac: L.start } : {}) }));
+    // (a walker of a six wears its six's person, geocity/crowd.js `person`; any other the people in turn)
+    // (a realistic person's near figure, worlds/world-scene.js: drawn within its near reach, scene/channels/walkers.js)
+    const who = (L, i) => people[(Number.isInteger(L.person) ? L.person : i) % people.length], near = (n) => (nearOf ? nearOf(n) : null);
+    scene.walkers = loops.map((L, i) => ({ figure: who(L, i), ...(near(who(L, i)) ? { near: near(who(L, i)), lit: true } : {}), blend: true, path: L.path, style: L.style || 'bumble', scale: Math.round(tall(i) * 1000) / 1000, speed: L.speed > 0 ? L.speed : 1.35, ...(Number.isFinite(L.start) ? { startFrac: L.start } : {}) }));
     delete scene.walkerLoops;
     return scene;
   }
@@ -634,7 +668,7 @@ export const WORLD_KINDS = {
       // (a game's level stands on one, a district: the level's pilot and its game layered over it by the page, and no
       // stand-in walks it)
       // (played: its people walk its blocks, the legacy city's walkers: geocity/scene.js THE PEOPLE)
-      if (m.show === 'geocity') return (m.entities !== undefined || m.game !== undefined ? (p) => attachCityWalkers(p, Object.keys(m.figures ?? {}).filter((k) => /^person-\d+$/.test(k))).then(attachCityCars).then((q) => { const guide = cityGuide(m); return guide ? { ...q, guide: m.manaHud ? { ...guide, mana: true } : guide } : q; }).then(({ plan, ...q }) => { const map = m.manaHud ? cityMap(plan, m, m.manaHud.map) : null, bag = m.manaHud ? bagUi(m, m.manaHud.inventory) : null, phone = m.manaHud ? phoneUi(m, m.manaHud.phone) : null; return { ...q, ...(map ? { cityMap: map } : {}), ...(bag ? { bagUi: bag } : {}), ...(phone ? { phoneUi: phone } : {}) }; }) : attachDummy)(assembleGeocityScene(m.entities !== undefined || m.game !== undefined ? Object.fromEntries(Object.entries(m).filter(([k]) => GEOCITY_KEYS.includes(k))) : m, { title: ctx.title, ...(m.entities !== undefined || m.game !== undefined ? { play: true, ...(drivenOf(m).length ? { driven: drivenOf(m), pooled: pooledOf(m) } : {}) } : {}), ...(ctx.liveSun ? { liveSun: true } : {}), ...(ctx.live ? { live: true } : {}), ...(ctx.form ? { form: true, ...(ctx.formLit && !ctx.handoff ? { formBuildings: true } : {}) } : {}) }));
+      if (m.show === 'geocity') return (m.entities !== undefined || m.game !== undefined ? (p) => attachCityWalkers(p, Object.keys(m.figures ?? {}).filter((k) => /^person-\d+$/.test(k)), (k) => (m.figures?.[k]?.crowd === 'real' ? `${k}:near` : null)).then(attachCityCars).then((q) => { const guide = cityGuide(m); return guide ? { ...q, guide: m.manaHud ? { ...guide, mana: true } : guide } : q; }).then(({ plan, ...q }) => { const map = m.manaHud ? cityMap(plan, m, m.manaHud.map) : null, bag = m.manaHud ? bagUi(m, m.manaHud.inventory) : null, phone = m.manaHud ? phoneUi(m, m.manaHud.phone) : null, stops = jobStopsOf(m), op = operateOf(m), fix = fixSitesOf(m); return { ...q, ...(fix ? { fixSites: fix } : {}), ...(map ? { cityMap: map } : {}), ...(bag ? { bagUi: bag } : {}), ...(phone ? { phoneUi: phone } : {}), ...(stops ? { jobStops: stops } : {}), ...(op ? { operate: op } : {}) }; }) : attachDummy)(assembleGeocityScene(m.entities !== undefined || m.game !== undefined ? Object.fromEntries(Object.entries(m).filter(([k]) => GEOCITY_KEYS.includes(k))) : m, { title: ctx.title, ...(m.entities !== undefined || m.game !== undefined ? { play: true, ...(drivenOf(m).length ? { driven: drivenOf(m), pooled: pooledOf(m), ...(gatedOf(m).length ? { gated: gatedOf(m) } : {}) } : {}), ...(operatedSites(m).length ? { operated: operatedSites(m) } : {}) } : {}), ...(ctx.liveSun ? { liveSun: true } : {}), ...(ctx.live ? { live: true } : {}), ...(ctx.form ? { form: true, ...(ctx.formLit && !ctx.handoff ? { formBuildings: true } : {}) } : {}) }));
       // (a played land, a frame's field: assault-frame/field.js: the level's pilot, camera and game layered over it by the
       // page, the scene reading its own words only)
       const own = m.show === 'land' && (m.entities !== undefined || m.game !== undefined) ? Object.fromEntries(Object.entries(m).filter(([k]) => GEOCUBE_KEYS.includes(k))) : m;
@@ -939,10 +973,11 @@ export const WORLD_KINDS = {
         : layeredFaces(shown, m.recipe, { light: figLight, seat, group: rigged || motioned ? 'body' : null, ...(stand ? { dz: restDz, rest: mesh } : {}), ...(smooth ? { normals: smooth } : {}), ...(tint ? { tint } : {}), ...(baked ? { cornerTint: true } : {}), ...(fields ? { fields } : {}), ...(cellTint ? { cellTint } : {}), ...(pagePaint ? { paint: pagePaint } : {}) });
       // HELD GEAR (hero-gear.js): a hero's `gear` is placed on its bones at rest and carried by the stand's frames, baked
       // by the studio light turned into each item's frame, in the body's group (a clip preview hides it with the body;
-      // the pack carries it). Absent ⇒ nothing here, byte-identical.
+      // the pack carries it). Absent ⇒ nothing here, byte-identical. Held gear clears the head as its skin measures it
+      // (hero-hold.js headGirth: a beast's skull and muzzle, not a person's capsule).
       // and the objects it WEARS of its own (hero-attach.js: a workbench recipe or a solid by ref on a bone), carried the
       // same way. Absent both ⇒ nothing here, byte-identical.
-      const gear = rig && (m.hero?.gear || m.hero?.attach) ? [...(m.hero.gear ? gearMounts(m.hero, rig.R) : []), ...attachMounts(m.hero, rig.R)] : null;
+      const gear = rig && (m.hero?.gear || m.hero?.attach) ? [...(m.hero.gear ? gearMounts(m.hero, rig.R, { head: headGirth(mesh, m.recipe, rig.R) }) : []), ...attachMounts(m.hero, rig.R)] : null;
       const gearShown = gear?.length ? gearFaces(gear, { frames: stand ? boneFrames(rig.R, rig.R.joints, rigNodesAt(rig.R, stand).nodes) : null, light: figLight, dz: restDz, group: 'body' }) : null;
       if (gearShown) faces.push(...gearShown);
       // A STATUE's BASE (statue/base.js): a hero carrying a statue build stands on its base, built under the posed
@@ -1033,10 +1068,23 @@ export const WORLD_KINDS = {
           const own = isSwing(m.hero.gesture) && SWING_HAND[m.hero.gesture] === 'right' ? m.hero.gesture : 'chop';
           const swings = {};
           for (const [dir, verb] of Object.entries(HELD_SWINGS)) {
-            // (an action game's hero, `swings.body`: the swing carried by the whole body, hero-swing.js swingBody)
-            const word = verb ?? own, keys0 = swingClipKeys(word, cls, { base, grip }), keys = ctx.swings.body ? swingBody(word, cls, keys0, R, rigNodesAt) : keys0, T = ctx.swing ? swingTiming(cls, ctx.swing) : null;
+            // (an action game's hero, `swings.body`: the swing carried by the whole body, hero-swing.js swingBody; a foe's
+            // attack card names the style its body throws it in, `swings.style`, foes/attacks.js)
+            // (a foe's strike zone, foes/zones.js: each direction its own verb, `swings.words`, aimed at its zone, `swings.aim`)
+            const word = ctx.swings.words?.[dir] ?? ctx.swings.word ?? verb ?? own, T = ctx.swing ? swingTiming(cls, ctx.swing) : null;
+            const keysAt = (aim) => { const k0 = aimSwingKeys(swingClipKeys(word, cls, { base, grip }), aim); return ctx.swings.body ? swingBody(word, cls, k0, R, rigNodesAt, ctx.swings.style ?? null) : k0; };
+            // (a foe's swing AIMED AT A HEIGHT, `swings.aim.height`, its strike zone's middle, foes/zones.js: the arm's
+            // pitch at the blow searched on the rig until the weapon's tip, posed at the strike key, stands there; its
+            // aim's pitch the first guess; a tip it cannot read, the guess)
+            const A0 = ctx.swings.aim ?? null, tipAt = q ? gearRestPoint(hg, q) : null;
+            const keys = A0 && Number.isFinite(A0.height) && tipAt ? aimedKeys(keysAt, A0, (ks) => {
+              const f = boneFrames(R, R.joints, rigNodesAt(R, ks[ks.length - 3]).nodes)[R.bones.findIndex((b) => b.id === hg.bone)];
+              return f ? f.head[2] + [0, 1, 2].reduce((z, c) => z + f.m[2][c] * (tipAt[c] - f.restHead[c]), 0) + dz : null;
+            }) : keysAt(A0);
             const play = layeredClip(keys, R), fit = fitSwing(T ? T.strike : swingPhases(keys.length).strike, from);
-            const fn = T ? (u) => play(T.warp(fit(u))) : (u) => play(fit(u)); fn.keys = 24;
+            // (a foe's card swing, `swings.word`: its legs held to reach their planted feet at every moment, the body sunk as
+            // little as lets them, hero-swing-body.js reachGuard: a kin's short legs under a whole-body swing)
+            const fn0 = T ? (u) => play(T.warp(fit(u))) : (u) => play(fit(u)), fn = ctx.swings.word ? reachGuard(fn0, R, rigNodesAt) : fn0; fn.keys = 24;
             fn.move = { family: 'swing', word, hand: 'R', class: cls, strike: from, window: [from, ctx.swings.contact[1]], ...(T ? { flavor: ctx.swing } : {}), ...(tip ? { tip: { bone: hg.bone, at: [tip[0], tip[1], tip[2] + dz].map((v) => Math.round(v * 1e4) / 1e4) } } : {}) };
             swings[`swing_${dir}`] = fn;
           }
@@ -1065,6 +1113,16 @@ export const WORLD_KINDS = {
             if (arm) { carried = true; for (const g of CARRY_GAITS) if (clipsIn[g]) clipsIn = { ...clipsIn, [g]: carryClip(clipsIn[g], arm, layeredClip, R) }; }
           }
           held = { item: hg.item, class: cls, reach: Math.round((hg.length + 0.65) * 100) / 100, seconds: HELD_STRIKE[cls].seconds, damage: HELD_STRIKE[cls].damage };
+        }
+        // A FOOT STRIKE fired as a second attack (ctx.swings.fire, a foe's stomp: foes/attacks.js, hero-foot-strike.js
+        // FOOT_STRIKES): its keys as the figure's `fire` clip, one-shot, ready → the leg up → the hoof down, ending down
+        // (the page eases into it as the round leaves and holds its end while it fires). None asked ⇒ as before.
+        if (ctx.swings?.fire && R) {
+          const grip = R.hands ? ['right', 'left'].filter((s) => m.hero.gear?.[s]).map((s) => `fingers${s === 'right' ? 'R' : 'L'}`) : [];
+          const base = (m.hero.core ?? 'structured') === 'structured' ? STRUCTURED_SWING_BASE : null;
+          const play = layeredClip(footStrikeKeys(ctx.swings.fire, { base, grip }), R), fn = (u) => play((2 / 3) * Math.max(0, Math.min(1, u)));
+          fn.keys = 12; fn.once = true; fn.move = { family: 'foot', word: ctx.swings.fire };
+          clipsIn = { ...clipsIn, fire: fn };
         }
         // THE PILOT'S RUN (ctx.pilot: a hero a player pilots, in any game): its run plays the engagement run's body, the
         // right arm carried low at its side as a drawn blade's is (carryArm: the hand's place alone, or with what it holds) and the other arm

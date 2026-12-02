@@ -102,4 +102,12 @@ describe('the talk box: the scene runner said through mana-ui', () => {
     expect(faced).toContain('const SPK = {"hero":{"portrait":"none"}}');
     expect(() => new Function('THREE', 'renderer', 'scene', faced)).not.toThrow();
   });
+  it('a glow member speaks as its light: its face its own glow, only on a page that has one', () => {
+    const hud = { spec: { hud: { use: 'hud', children: [] } } };
+    const faced = manaHudScript(hud, { talk: { faces: true, speakers: {} } }), lit = manaHudScript(hud, { talk: { faces: true, speakers: {}, lights: true } });
+    expect(faced).not.toContain('E.body.orb');
+    expect(lit).toContain('E.body.orb');
+    expect(lit).toContain('radial-gradient');
+    expect(() => new Function('THREE', 'renderer', 'scene', lit)).not.toThrow();
+  });
 });

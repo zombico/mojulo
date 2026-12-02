@@ -45,6 +45,8 @@ import { LINEAGES } from '../egocube/ancestry.js';
 import { HEIGHT } from '../egocube/plan.js';
 import { ARMORY_ARMS } from '../equipment/armory.js';
 import { fitOfPeople } from '../foes/fit.js';
+import { familyOf } from './foe-families.js';
+import { STRIKE_ZONES, zoneOf } from '../foes/zones.js';
 import { AGGRESSIVENESS } from '../mind/vocab.js';
 import { mulberry32 } from '../vegetation/grow.js';
 import { GRUNT_STYLES } from '../cosmos/packs/comic-hero/grunts.js';
@@ -52,6 +54,7 @@ import { ITEMS } from '../cosmos/packs/comic-hero/items.js';
 import { bookRail, gameBody } from './game-bodies.js';
 import { arsenalOfGame } from './arsenal.js';
 import { arsenalFor } from './combos.js';
+import { DRAGONS } from '../boss/dragons.js';
 
 /** The dress words a crew takes from the body its game puts in its henchmen (`characters.direction.body`: a rail, 'game',
  * or { rail, style?, muscle? }): { rail, body?, muscle? }, `body` 'realistic' where the rail draws its henchman on the
@@ -106,9 +109,6 @@ const BEAST_FLAVORS = ['platformer', 'pinball'];
 /** What says a game fights: a combat of its own, or a mind that hunts, guards or holds ground. */
 const FIGHTS = { combat: ['melee', 'ranged'], motivation: ['hunt', 'guard', 'territorial', 'frag'] };
 
-/** A class whose mind stuffs a raw swing with a charge (mind/vocab.js AGGRESSIVENESS knobs.tackleGuard: beaten only by
- * a roll, never by a string). */
-const counters = (c) => !!AGGRESSIVENESS[resolveFoe({ class: c.id }).mind.mind.aggressiveness]?.knobs?.tackleGuard;
 const reachOf = (c) => (c.attack.kind === 'call' ? 'calls' : ['shot', 'lob', 'spray'].includes(c.attack.kind) ? 'far' : 'near');
 const level = (a) => AGGRESSIVENESS[a]?.level;
 
@@ -140,11 +140,27 @@ function pick(scored, ok, taken, named) {
   return (own.length ? own : fresh.length ? fresh : pool).sort((a, b) => b.s - a.s || a.k - b.k)[0] ?? null;
 }
 
+// the card a family gives an entry's body in a role, where the entry can throw it (resolveFoe takes it), else none
+function cardOfFamily(family, role, entry) {
+  const cards = family?.cards?.[role];
+  if (!cards) return null;
+  let topology;
+  try { topology = resolveFoe(entry).measured.topology; } catch { return null; }
+  // ('zone': the card a beast throws at its strike zone, by how tall it stands against the hero, foes/zones.js)
+  // (its height as it stands, the body measured at its scale, as the stand step reads it: a beast's presence is its length)
+  const list = cards[topology] === 'zone' ? (() => { try { const f = resolveFoe(entry); return [STRIKE_ZONES[zoneOf(f.measured.height * f.scale)].beast]; } catch { return []; } })() : [].concat(cards[topology] ?? []);
+  for (const card of list) {
+    try { resolveFoe({ ...entry, attack: card }); return card; } catch { /* the next */ }
+  }
+  return null;
+}
+
 export function castingCall(world) {
-  const G = readGameworld(world);
+  const G = readGameworld(world), family = familyOf(G);
   if (G.foes !== undefined || world.quick) return null;
   // (where a foe can stand: a walk's trails, a building's rooms)
-  const walks = G.ids.filter((id) => G.levels[id].walk !== undefined || (G.levels[id].building !== undefined && G.levels[id].building?.ref === undefined));
+  // (a deathmatch's level is fought by its bots, the match's own: no foe stands on it, world.js levels.<id>.deathmatch)
+  const walks = G.ids.filter((id) => G.levels[id].deathmatch === undefined && (G.levels[id].walk !== undefined || (G.levels[id].building !== undefined && G.levels[id].building?.ref === undefined)));
   // (and a world map's scenario: its fights' beats, gameworld/world-map.js)
   const mapped = G.ids.filter((id) => G.levels[id].glyphs?.plan && G.levels[id].glyphs?.sketch?.scenario);
   if (!walks.length && !mapped.length) return null;
@@ -209,16 +225,15 @@ export function castingCall(world) {
   if (strings) {
     // A HERO THAT PLAYS STRINGS (the cube's moveset, or the kit its world or its feel's template carries) meets its foes
     // blade to blade: the grunt, the elite and the boss come within the blade's reach on the ground (no flier: a blade
-    // never reaches one) and answer a string by being cut (no counter that stuffs every swing it sees: a mind with
-    // `tackleGuard`, beaten only by a roll). The harrier hurts from afar only where the hero's sidearm answers a shot as
-    // a shot does, straight and at once (an automatic's hitscan, combos.js SIDEARM_MODES `auto`: an arrow's flight and
-    // drop is no answer to a rifle at thirty metres), and then it stands where it is; else it is a flanker on foot. The
-    // boss is cast before the elite, the heaviest such body its own.
+    // never reaches one) and answer a string by being cut. The harrier hurts from afar only where the hero's sidearm
+    // answers a shot as a shot does, straight and at once (an automatic's hitscan, combos.js SIDEARM_MODES `auto`: an
+    // arrow's flight and drop is no answer to a rifle at thirty metres), and then it stands where it is; else it is a
+    // flanker on foot. The boss is cast before the elite, the heaviest such body its own.
     // EACH SWINGS A BLOW OF ITS OWN (a `strike`: a wind-up, a contact, a recovery the hero reads and trades with), from
     // the first foe on: a charge down a line and a touch are a beast's lessons (step aside, stomp it), not the blade's.
     // The elite is such a class a rank up, the grunt's own where no other is left (the bigger one of its kind), never
     // the boss's heavier body. Where the shelf has no such class left, one that meets the blade as before.
-    const meets = (c) => reachOf(c) === 'near' && !counters(c) && !MOVES[c.move]?.rule?.flier;
+    const meets = (c) => reachOf(c) === 'near' && !MOVES[c.move]?.rule?.flier;
     const swings = (c) => meets(c) && c.attack.kind === 'strike';
     const answers = (kit?.ranged ?? []).some((G) => G.mode === 'auto');
     take('grunt', (c) => c.threat <= 3 && swings(c), (c) => c.threat <= 3 && meets(c), (c) => c.threat <= 3 && reachOf(c) !== 'calls');
@@ -231,6 +246,12 @@ export function castingCall(world) {
     take('harrier', (c) => c.threat <= 3 && reachOf(c) !== 'calls' && reachOf(c) !== reachOf(cast.grunt.c));
     take('elite', (c) => c.threat >= 2);
     take('boss', (c) => c.threat >= 3);
+  }
+  // (a routed rail's family names the class a role is cast as where the call picked another, foe-families.js: Artesia's
+  // harrier is its goblin slinger, the lobber)
+  for (const [role, want] of Object.entries(family?.roles ?? {})) {
+    const x = cast[role] ? scored.find((y) => y.c.id === want.class) : null;
+    if (x && x.c.id !== cast[role].c.id) { taken.splice(taken.indexOf(cast[role].c.id), 1, x.c.id); cast[role] = { ...x, why: [`the ${family.name}'s ${role}: ${x.c.reads}`] }; }
   }
 
   // (a people's RANK AND FILE stands at its lineage's smallest build, its elite and its boss at their own roll grown by
@@ -250,7 +271,13 @@ export function castingCall(world) {
     const size = !sizedFolk(folk) ? null : led ? (role === 'boss' ? KIN_SIZES.boss : null) : KIN_SIZES[role] !== 'squat' ? KIN_SIZES[role] : null;
     const kin = { ...(kinStyle ? { pack: { style: kinStyle, colourway: kinColourway } } : {}), ...(size ? { body: { size } } : {}) };
     const skin = folk && fitOfPeople(x.c.id, { people: folk }).ok ? { people: folk, ...file, ...armed, ...(F ? { dress: { faction, kind: kindOf(role, x.c), colourway, ...(hench ?? {}) } } : {}), ...kin } : null;
-    const entry = { class: x.c.id, ...(rank !== 'minion' ? { rank } : {}), ...(skill ? { skill } : {}), ...(skin ? { skin } : {}) };
+    const entry0 = { class: x.c.id, ...(rank !== 'minion' ? { rank } : {}), ...(skill ? { skill } : {}), ...(skin ? { skin } : {}) };
+    // (a routed rail's cast throws its family's cards, foe-families.js: the rank and file's or the leaders' for its body,
+    // where its class's blow takes one; else its class's own)
+    const card = cardOfFamily(family, rank === 'minion' ? 'file' : 'lead', entry0);
+    // (and how it walks, a people's: its family's word for the role, foe-families.js FOE_WALKS)
+    const walk = skin && family?.walks?.[role] ? { walk: family.walks[role] } : {};
+    const entry = card ? { ...entry0, attack: card, ...walk } : { ...entry0, ...walk };
     // (a summoner calls the grunt; a grunt that is itself a summoner never stands, so it always has one to call)
     if (x.c.id === 'summoner') entry.summons = { foe: 'grunt' };
     foes[role] = entry;
@@ -282,6 +309,24 @@ export function castingCall(world) {
     }
   }
   const variantsOf = (role) => variants.filter((v) => v.of === role).map((v) => v.id);
+  // a routed rail's family's BOSS FIGHT (foe-families.js `boss`: Artesia's hydra, or a dragon): its boss stands as a boss
+  // of the boss shelf, fought by its director, its cast class and skin kept for what reads it
+  if (family?.boss?.vehicle && foes.boss) foes.boss = { ...foes.boss, vehicle: family.boss.vehicle };
+  else if (family?.boss?.dragon && foes.boss) foes.boss = { ...foes.boss, dragon: family.boss.dragon };
+  // a routed rail's family's OWN FOES beside the roles (foe-families.js `extras`: Artesia's monsters of the wilds),
+  // each its card at its zone, met from the second level on as the variants are; one that does not stand, left off
+  const extras = [];
+  for (const X of family?.extras ?? []) {
+    // (a people among them carries the arm it names, the armory's: equipment/armory.js; a skeleton's rusted sword)
+    // (and the arm of its off hand, a shieldbearer's shield; its own blow and its walk, where it names them: a variant of
+    // the band's)
+    const gear = { ...(X.arm && ARMORY_ARMS[X.arm] ? { right: { ...ARMORY_ARMS[X.arm], laws: 2 } } : {}), ...(X.off && ARMORY_ARMS[X.off] ? { left: { ...ARMORY_ARMS[X.off], laws: 2 } } : {}) };
+    const e0 = { class: X.class, skin: { ...X.skin, ...(Object.keys(gear).length ? { gear } : {}) }, ...(X.also ? { also: X.also } : {}) };
+    const card = X.attack ?? cardOfFamily(family, 'file', e0);
+    try { resolveFoe(card ? { ...e0, attack: card } : e0); } catch { continue; }
+    foes[X.id] = { ...e0, ...(card ? { attack: card } : {}), ...(X.walk ? { walk: X.walk } : {}) };
+    extras.push(X.id);
+  }
 
   // where they stand, in the order the levels are played: the grunt and the harrier on every walk, the elite from the
   // middle on (the first of two), their variants from the second on (the first, of two), the boss alone on the last
@@ -290,18 +335,45 @@ export function castingCall(world) {
   const levels = {}, n = order.length, open = order.filter((id) => G.levels[id].foes === undefined);
   // (a WORLD MAP, gameworld/world-map.js: one planned map whose scenario stands each fight's foes by role, every role
   // fielded from it; its beats say where and how many)
+  const scenarios = {};
+  let met = 0;
   for (const id of mapped.filter((x) => G.levels[x].foes === undefined)) {
-    levels[id] = { from: Object.keys(ROLES).filter((r) => foes[r]).flatMap((r) => [r, ...(r !== 'boss' ? variantsOf(r) : [])]) };
+    levels[id] = { from: [...Object.keys(ROLES).filter((r) => foes[r]).flatMap((r) => [r, ...(r !== 'boss' ? variantsOf(r) : [])]), ...extras] };
+    // (the family's own foes on the map's fights, one kind to each fight past the opening, in order; its climax and its
+    // shortcuts as they were)
+    if (extras.length) {
+      // (the count runs on from map to map and round again, so a world of several maps meets its whole roster in turn,
+      // each map its own kinds, never every map the same first few)
+      const beats = G.levels[id].glyphs.sketch.scenario.beats, first = beats[0]?.at;
+      scenarios[id] = beats.map((b) => {
+        if (b.kind !== 'fight' || !b.foes || b.at === first || /shortcut/.test(b.id)) return b;
+        const xid = extras[met++ % extras.length], X = family.extras.find((x) => x.id === xid);
+        return { ...b, foes: { ...b.foes, [X.id]: X.count ?? 1 } };
+      });
+    }
+  }
+  // A DRAGON NAMED ON A MAP (a beat's `dragon-<id>`, a region's climax: artesia.js): cast as that dragon of the boss
+  // shelf, standing as the boss stands (its class and rank), fought in its lair (lair.js); on that map's level beside its
+  // roles. A map that names none, as before
+  for (const id of mapped) {
+    const kinds = (scenarios[id] ?? G.levels[id].glyphs.sketch.scenario.beats).flatMap((b) => Object.keys(b.foes ?? {}));
+    for (const kind of kinds) {
+      const m = /^dragon-([a-z]+)$/.exec(kind);
+      if (!m || !DRAGONS[m[1]] || foes[kind]) continue;
+      foes[kind] = { class: foes.boss?.class ?? 'brute', rank: 'boss', dragon: m[1] };
+      if (levels[id] && !levels[id].from.includes(kind)) levels[id] = { ...levels[id], from: [...levels[id].from, kind] };
+    }
   }
   order.forEach((id, k) => {
     if (!open.includes(id)) return;
     // (the variants from the second level on; where the boss's is the second, from the first)
     const last = k === n - 1 && n > 1, deeper = k >= Math.min(1, Math.max(0, n - 2));
     const roles0 = last ? ['boss'] : ['grunt', 'harrier', ...(k >= Math.floor((n - 1) / 2) ? ['elite'] : []), ...(n === 1 ? ['boss'] : [])];
-    const from = roles0.flatMap((r) => [r, ...(deeper && r !== 'boss' ? variantsOf(r) : [])]);
+    const from = [...roles0.flatMap((r) => [r, ...(deeper && r !== 'boss' ? variantsOf(r) : [])]), ...(deeper && !last ? extras : [])];
     levels[id] = { from: from.filter((r) => foes[r]), ...(last ? { count: 1, win: 'clear' } : {}) };
   });
-  const patch = [{ op: 'set', path: '/foes', value: foes }, ...Object.entries(levels).map(([id, v]) => ({ op: 'set', path: `/levels/${id}/foes`, value: v }))];
+  const patch = [{ op: 'set', path: '/foes', value: foes }, ...Object.entries(levels).map(([id, v]) => ({ op: 'set', path: `/levels/${id}/foes`, value: v })),
+    ...Object.entries(scenarios).map(([id, beats]) => ({ op: 'set', path: `/levels/${id}/glyphs/sketch/scenario/beats`, value: beats }))];
   const reasons = [
     genre ? `a ${genre} (the intent's cube), its minds ${Object.entries(mind).filter(([k]) => k !== 'foes').map(([k, v]) => `${k} ${v}`).join(', ') || 'unsaid'}` : 'no genre: the cube\'s own values',
     `a ${style.flavor} game in the ${style.register} register (${style.from})`,
@@ -312,5 +384,5 @@ export function castingCall(world) {
     ...(bossRank !== 'boss' ? [`the boss stands as a ${bossRank}, the cube's rank`] : []),
     ...(skill ? [`every foe at ${skill} skill, the cube's`] : []),
   ];
-  return { foes, levels, patch, roles, variants, from: { genre, flavor: style.flavor, register: style.register, era, ...(people ? { people } : {}), ...(lead ? { leaders: lead } : {}), ...(kinStyle ? { pack: { style: kinStyle, colourway: kinColourway } } : {}), ...(F ? { dress: { faction, colourway } } : {}), ...(oozes.length ? { oozes } : {}), mind: { ...mind } }, reasons };
+  return { foes, levels, patch, roles, variants, ...(Object.keys(scenarios).length ? { scenarios } : {}), from: { genre, flavor: style.flavor, register: style.register, era, ...(people ? { people } : {}), ...(lead ? { leaders: lead } : {}), ...(kinStyle ? { pack: { style: kinStyle, colourway: kinColourway } } : {}), ...(F ? { dress: { faction, colourway } } : {}), ...(oozes.length ? { oozes } : {}), mind: { ...mind } }, reasons };
 }

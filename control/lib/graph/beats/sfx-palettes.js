@@ -163,6 +163,8 @@ export const MECHANIC_SFX = {
   // (a castle segment's gain kept: its own moment already sounds, the relic's pickup or the boss's fall; the keeping is a
   // step, as quiet as a footfall)
   journey: { 'journey:*': 'step' },
+  // (a pin set or lifted on the map: a mark made, as quiet as a footfall; the map's own screen is silent)
+  pins: { 'pin:*': 'step', 'unpin:*': 'step' },
   trade: { 'pickup:*': 'pickup', 'trade:*:short': 'thud' },
   cargo: { 'cargo:lost:*': 'hit' },
   bounty: { 'bounty:*': 'pickup' },
@@ -182,6 +184,8 @@ export const MECHANIC_SFX = {
   mission: { 'mission:*': 'chime', 'mission-failed:*': 'lose', 'mission-passed:*': 'goal' },
   frags: { kill: 'down', 'frags:won': 'goal', 'frags:lost': 'lose' },
   control: { 'control:won': 'goal', 'control:lost': 'lose' },
+  // (a contest of presses: its end, the round's result; never a press, four seats mashing are noise)
+  mash: { 'mash:end': 'goal' },
   board: { 'board-won': 'goal', 'board-lost': 'lose', 'board-draw': 'lose' },
   map: { 'map-go:*': 'door' },
   runner: { 'run-won': 'goal', 'runner:crash': 'death' },

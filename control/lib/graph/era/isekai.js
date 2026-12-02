@@ -33,6 +33,7 @@
  * lowers to bodies (worlds/fauna-units.js).
  * Deterministic: integer-hash dice, pooled plants from fixed seeds.
  */
+import { VILLAGE, VILLAGE_WAY } from './village-look.js';
 import { reserveSite, kept, CROWN } from './reserve.js';
 import { lookOf } from './style/looks.js';
 import { poleOf } from './style/pole.js';
@@ -44,7 +45,7 @@ import { makeSunShadow, makeSoftSunShadow, sunDir } from './sun.js';
 import { bakeStageLight } from './stage.js';
 import { natureSite, trailFaces, trailRims, rockItems, treeItems, grassTufts, tube } from './nature.js';
 import { blobTris } from '../vegetation/tree-mesh.js';
-import { realisticPlan, realisticParts, treeYaw } from '../form/flora-read.js';
+import { realisticPlan, realisticParts, treeYaw, readCrowns, crownsForm, CROWNS } from '../form/flora-read.js';
 import { lockFaces } from './palette.js';
 import { gridX, gridY } from '../polygonizer/landform.js';
 import { composeCloudDeck } from '../effects/effects-clouds.js';
@@ -444,9 +445,15 @@ function heroSpot(Hr, site, manifest) {
   if (Math.min(x, y, site.W - x, site.D - y) < Hr.off) return null;
   return { x: r5(x), y: r5(y) };
 }
+// (A VILLAGE's tile, `_village` (era/village-look.js): its groves thinned to VILLAGE.groves and its boulders to
+// VILLAGE.boulders, the meadow and its flowers left, so its houses stand in open ground and not in a wood or a rockery;
+// its casters and its build alike)
+const villaged = (st, manifest) => (st && manifest._village ? { ...st,
+  ...(st.trees && Number.isFinite(st.trees.clusters) ? { trees: { ...st.trees, clusters: Math.min(st.trees.clusters, VILLAGE.groves) } } : {}),
+  ...(st.rubble && Number.isFinite(st.rubble.boulders) ? { rubble: { ...st.rubble, boulders: Math.min(st.rubble.boulders, VILLAGE.boulders) } } : {}) } : st);
 export function isekaiTileCasters(manifest = {}) {
   const st0 = ISEKAI_STYLES[manifest.style || 'isekai-meadow'] ?? lookOf(manifest.style)?.card;
-  const B = st0 && manifest.biocube !== undefined ? readBiocube(manifest.biocube) : null, st = B ? withFlora(st0, B) : st0;
+  const B = st0 && manifest.biocube !== undefined ? readBiocube(manifest.biocube) : null, st = villaged(B ? withFlora(st0, B) : st0, manifest);
   const seed = Number.isFinite(manifest.seed) ? manifest.seed : 1;
   if (!st || !manifest.tile || st.glow) return { trees: [], rocks: [], seed };
   const site = reserveSite(outTileSite(st, manifest.tile, seed), manifest._keepOut ?? null);
@@ -556,7 +563,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   const st0 = ISEKAI_STYLES[manifest.style || 'isekai-meadow'] ?? lookOf(manifest.style)?.card;
   // a `biocube` (era/biocube.js): the level's flora laid over the card's own trees and grass
   // (a cavern grows nothing of a biocube's: underground, its flora is its formations; era/cavern.js)
-  const underground = !!(manifest.trail?.ground?.cavern), B = st0 && manifest.biocube !== undefined && !underground ? readBiocube(manifest.biocube) : null, st1 = B ? withFlora(st0, B) : st0;
+  const underground = !!(manifest.trail?.ground?.cavern), B = st0 && manifest.biocube !== undefined && !underground ? readBiocube(manifest.biocube) : null, st1 = villaged(B ? withFlora(st0, B) : st0, manifest);
   if (!st1) throw new Error(`stage: unknown isekai style '${manifest.style}' (known: ${Object.keys(ISEKAI_STYLES).join(', ')})`);
   const seed = Number.isFinite(manifest.seed) ? manifest.seed : 1, S = seed | 0;
   // the polygon land (`shading`, see the header): the island's drawing, and a gritty one's broken rock
@@ -687,7 +694,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   if (keep) for (let i = trees.length - 1; i >= 0; i--) if (!kept(keep, trees[i].x, trees[i].y, CROWN)) trees.splice(i, 1);
   // (the form render's trail ALLOTTED, ALLOT: no tree standing in a stone's ground, its foot clear of it)
   // (and a gen-6 scene's realistic trees allotted alike: the same stand as the form render's, realisticBands)
-  if (ctx.form || manifest.crowns === 'realistic') { const stones = allotClaims(st, { rocks }); for (let i = trees.length - 1; i >= 0; i--) if (stones.some(([x, y, r]) => Math.hypot(trees[i].x - x, trees[i].y - y) < r + ALLOT.trunk)) trees.splice(i, 1); }
+  if (ctx.form || crownsForm(manifest.crowns) === 'realistic') { const stones = allotClaims(st, { rocks }); for (let i = trees.length - 1; i >= 0; i--) if (stones.some(([x, y, r]) => Math.hypot(trees[i].x - x, trees[i].y - y) < r + ALLOT.trunk)) trees.splice(i, 1); }
   // (a clump's roles its cast names a bush, thickets.js clumpBushes: those trees taken out, bushes stood where they stood)
   const CB = st.thickets && !bamboo && !sakura ? clumpBushes(trees, st.trees, st.thickets, site, { far: TREE_BANDS.far }) : null;
   if (CB && CB.items.length) trees.splice(0, trees.length, ...CB.trees);
@@ -698,7 +705,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (a cavern stands no band of trees round it: underground)
   // (a gen-6 scene's REALISTIC trees, `crowns: 'realistic'`: the trees the form render keeps, painted from its own
   // structure, realisticBands)
-  const realistic = !ctx.form && manifest.crowns === 'realistic' && !bamboo && !sak && !st.glow && !site.cavern && (st.trees.form || 'blob') === 'blob';
+  const realistic = !ctx.form && crownsForm(manifest.crowns) === 'realistic' && !bamboo && !sak && !st.glow && !site.cavern && (st.trees.form || 'blob') === 'blob';
   const TB = realistic ? realisticBands(st, site, trees) : !bamboo && !sak && !st.glow && !site.cavern ? treeBands(st, site, trees, broken) : null;
   // (the trees the form render leaves out are left out here too: one stand of trees in both eras)
   if (realistic) trees.splice(0, trees.length, ...trees.filter((t) => t.real));
@@ -1008,12 +1015,15 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (a gritty polygon land's ground in detail: the path, the turf, the verge across the trail's fringe lanes; the land is
   // the bare ground, then the ribbon's lanes in order, then the rock. A paved trail, era/trail-dress.js `surface`, leans
   // its lanes to its word's colour and, gritty, lays its word's tile for the path's; its fringe is turf to its edge)
-  const nb = bare.length, lane = (i) => (i >= nb && i < nb + ribbon.length ? ribbon[i - nb].cls : null), SD = dirt ? null : surfaceDress(TD.surface, { grit: broken, rock: st.palette.rock });
+  const nb = bare.length, lane = (i) => (i >= nb && i < nb + ribbon.length ? ribbon[i - nb].cls : null), SD = dirt ? null : surfaceDress(TD.surface, { grit: manifest._village ? Math.max(broken, GRIT_PIXELS, VILLAGE_WAY.grit) : broken, rock: st.palette.rock });
   const lean = (f) => ({ ...f, fill: leanHue(f.fill, SD.colour, SD.share), ...(f.cornerFills ? { cornerFills: f.cornerFills.map((c) => leanHue(c, SD.colour, SD.share)) } : {}) });
   // (a gritty trail in the dirt: its verge fades from the dirt to the land across it, and the dirt spills over its edge
   // in a ragged band, era/trail-dress.js; an outdoor surface's stones leant over the dirt after, so its edge is dirt)
   const landV = broken && inDirt ? verged(land, lane) : land;
-  const landP = SD?.colour ? landV.map((f, i) => (lane(i) === 'trail' ? lean(f) : f)) : landV;
+  const landP0 = SD?.colour ? landV.map((f, i) => (lane(i) === 'trail' ? lean(f) : f)) : landV;
+  // (A VILLAGE's way, `_village` (era/village-look.js): its paving's tile laid on its lanes on a clean land too, at the
+  // least grit, so its bricks read as bricks and not a colour; a gritty land lays it with its ground, below)
+  const landP = manifest._village && !broken && SD?.tile ? (() => { const k = detailKey(SD.tile.params, SD.tile.seed, SD.tile.metres, 0); return landP0.map((f, i) => (lane(i) === 'trail' ? layDetail(f, { key: k, metres: SD.tile.metres, as: 'floor' }) : f)); })() : landP0;
   const TC = GF ? TALUS_CUTS[GF.skin] : null;
   const landD0 = broken ? withGrittyGround(landP, broken, { verge: (i) => inDirt && lane(i) !== null && lane(i) !== 'trail', nearTrail: (c) => site.trailDist(c[0], c[1]), ...(SD?.tile ? { trail: SD.tile } : {}), ...(TC ? { cuts: TC } : {}) }) : landP;
   // (a gritty talus's edge, formationGround: over the turf of its bands its scree's stones, fewer band by band, coloured
@@ -1118,7 +1128,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
     // (the form render's read, ctx.form: where each plant stands, as data, for it to grow its own there: form/flora-read.js;
     // world-scene takes it off the payload once read. Any other read: none, every byte as it was)
     // (`crowns`, CROWNS: how its broadleaves' crowns are read, form/flora-read.js treeTemplate)
-    ...(ctx.form ? { plants: { ...withClaims(plantItems(st, site, { trees, thickets: TH, shrubs: shr, rocks, avoid: near.filter((a) => !trees.includes(a)), skirt: skirtTrees }), [...(LP?.claims ?? []), ...(TRK?.claims ?? []), ...(DF?.claims ?? [])]), ...(manifest.crowns !== undefined ? { crowns: crownsOf(manifest.crowns) } : {}) } } : {}),
+    ...(ctx.form ? { plants: { ...withClaims(plantItems(st, site, { trees, thickets: TH, shrubs: shr, rocks, avoid: near.filter((a) => !trees.includes(a)), skirt: skirtTrees }), [...(LP?.claims ?? []), ...(TRK?.claims ?? []), ...(DF?.claims ?? [])]), ...(manifest.crowns !== undefined ? readCrowns(manifest.crowns) : {}) } } : {}),
     // (and its dunes as a map, for the form render's sand: era/out-dunes.js duneMap)
     ...(ctx.form && DS ? { dunes: duneMap(site) } : {}),
     // (and its snow as a map, for the form render to lay it over the ground: era/snow.js snowMap)
@@ -1364,8 +1374,8 @@ function grittyGrass(LG, grit, st) {
 // a stage's `crowns`, how its broadleaves' crowns are read in the form render (form/flora-read.js treeTemplate): 'hybrid'
 // (each leaf bundle round a blob), 'masses' (big blobs round the branches, the bundles on their surfaces) or 'blobs' (a
 // blob at each branch end, the leaves set aside: the crown's form studied alone)
-export const CROWNS = Object.freeze(['hybrid', 'masses', 'blobs', 'realistic']);
-const crownsOf = (c) => { if (!CROWNS.includes(c)) throw new Error(`isekai: crowns is ${CROWNS.join(' or ')} (how the form render reads its broadleaves' crowns)`); return c; };
+// (a stage's `crowns` word: form/flora-read.js readCrowns, the form render's reading, shared with geotown and geocity)
+export { CROWNS, readCrowns };
 const GRASS_KEYS = ['look', 'contact', 'density', 'height', 'flowers', 'far', 'sway', 'form'];
 // (a grass that says only HOW it is drawn, `{ form: true }`, asks for no grass of its own: it draws whatever grass the
 // stage grows, over the defaults that grass would take)

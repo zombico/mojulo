@@ -161,12 +161,60 @@ export function buildCore(E) {
   }
   // is the a→b sightline blocked by a solid box STRICTLY between the endpoints? (cover eats the shot)
   function sightBlocked(a, b, colliders) {
+    // (THE LAND is cover too: a rise between the two blocks the line, its last few metres each end let be, so a body
+    // standing on a slope is not hidden by the ground at its own feet)
+    if (LAND && landT(a, b, { ends: LAND_SIGHT.ends, margin: LAND_SIGHT.margin }) != null) return true;
     if (!colliders) return false;
     for (let k = 0; k < colliders.length; k++) {
       const t = segAabbT(a, b, colliders[k].min, colliders[k].max);
       if (t != null && t > 1e-3 && t < 1 - 1e-3) return true;
     }
     return false;
+  }
+  // THE LAND under a line (the step's ground, `hooks.ground`: a world's terrain, its heightfield or its decks): the first
+  // t along a→b where the line goes under it, found every `step` m and closed on by halving, or null. The ground is
+  // probed from over the line's higher end; a surface found there over the line is land only when nothing stands under
+  // the line at its own height: a heightfield, or the inside of a hill. Where a floor lies under the line and something
+  // over it (a storey, a deck, a bridge, a lintel), the line is in air the colliders keep. A world with no ground has
+  // none. What makes the land cover: a round meets it (combat-ranged.js), a sight line is cut by it (sightBlocked).
+  // THE LAND REMEMBERED: a page's ground probe is a raycast, and every mind's sight and every round in flight asks it
+  // tens of times a line, every frame. So the land is probed at its grid's points (LAND_GRID m across, LAND_GRID m up:
+  // a probe from over the line rounded up, one at the line rounded down) and each point's answer kept, a pure function
+  // of the point, until the step's ground hook is another one or LAND_KEEP s of the world have passed (what moves, a
+  // deck, a gate, is read again within that); at most LAND_MOST points are held.
+  let LAND = null, LAND_AT = null, LAND_T0 = 0;
+  const LAND_SIGHT = Object.freeze({ ends: 3, margin: 0.5 }), LAND_GRID = 1, LAND_KEEP = 0.5, LAND_MOST = 1 << 16;
+  function landAt(x, y, z, up) {
+    const i = Math.round(x / LAND_GRID), j = Math.round(y / LAND_GRID), k = up ? Math.ceil(z / LAND_GRID) : Math.floor(z / LAND_GRID);
+    const key = i + ',' + j + ',' + k;
+    let g = LAND_AT.get(key);
+    if (g === undefined) {
+      if (LAND_AT.size >= LAND_MOST) LAND_AT.clear();
+      g = LAND([i * LAND_GRID, j * LAND_GRID, k * LAND_GRID]);
+      g = g != null && Number.isFinite(g) ? g : null;
+      LAND_AT.set(key, g);
+    }
+    return g;
+  }
+  function landT(a, b, { ends = 0, margin = 0.05, step = 2 } = {}) {
+    if (!LAND) return null;
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
+    if (!(L > 1e-6)) return null;
+    const top = Math.max(a[2], b[2]) + 0.5, n = Math.min(64, Math.max(1, Math.ceil(L / step)));
+    const under = (t) => {
+      const x = a[0] + dx * t, y = a[1] + dy * t, z = a[2] + dz * t, g = landAt(x, y, top, true);
+      if (!(g != null && z < g - margin)) return false;
+      const f = landAt(x, y, z, false);   // (what lies under the line here: a floor below the surface over it is air between)
+      return !(f != null && f < g - margin && f <= z);
+    };
+    let lo = 0;
+    for (let k = 1; k <= n; k++) {
+      const t = k / n;
+      if (t * L < ends || (1 - t) * L < ends) { lo = t; continue; }
+      if (under(t)) { let a0 = lo, a1 = t; for (let i = 0; i < 8; i++) { const m = (a0 + a1) / 2; if (under(m)) a1 = m; else a0 = m; } return a1; }
+      lo = t;
+    }
+    return null;
   }
   // nearest box entry t along a→b (stop a tracer / burst a round AT the wall), or null.
   function nearestWallT(a, b, colliders) {
@@ -234,7 +282,7 @@ export function buildCore(E) {
   }
   function stepBodyCollisions(state) {
     const solids = [];
-    for (const e of state.entities) if (e.collideVol && !e.isCamera && !e.gone && e.cineT == null) solids.push(e);   // cinematic suits stand close — skip solidity
+    for (const e of state.entities) if (e.collideVol && !e.isCamera && !e.gone) solids.push(e);
     for (let i = 0; i < solids.length; i++) {
       for (let j = i + 1; j < solids.length; j++) {
         const A = solids[i], B = solids[j];
@@ -407,7 +455,7 @@ export function buildCore(E) {
     // null on pre-collider worlds → lateral blocking is a no-op.
     // AI-attack switch: `spec.ai:'off'` seats the world PASSIVE (ai-ambient suits stand down
     // until input.aiToggle wakes them); anything else — including absent — leaves authored ai live.
-    const state = { entities, byId, camera, pilotId, spectate, aiEnabled: spec.ai !== 'off', aiTuning: null, colliders: normalizeColliders(spec.colliders), match: null, wreckExplodes: null, time: 0, projectiles: [], bursts: [], projSeq: 0, burstSeq: 0, clashes: [], clashSeq: 0, shieldBreaks: 0, cinematic: null };
+    const state = { entities, byId, camera, pilotId, spectate, aiEnabled: spec.ai !== 'off', aiTuning: null, colliders: normalizeColliders(spec.colliders), match: null, wreckExplodes: null, time: 0, projectiles: [], bursts: [], projSeq: 0, burstSeq: 0, clashes: [], clashSeq: 0, shieldBreaks: 0 };
     // SEATS (opt-in `spec.seats: { bodies, drop?, floor?, lives?, pool? }`): the bodies seats 2, 3 and 4 take, in order,
     // each on its pilot rule and its own input (`input.seats[n]`); seat 1 is the pilot above. A seat with no player this
     // frame leaves its body to its AI (`drop: 'ai'`, the default) or holds it still (`'pause'`); a seated body below
@@ -417,6 +465,8 @@ export function buildCore(E) {
       state.seatOf = {};
       state.seatDrop = spec.seats.drop === 'pause' ? 'pause' : 'ai';
       state.seatFloor = Number.isFinite(spec.seats.floor) ? spec.seats.floor : -20;
+      // (`downs: 'level'`: the level's own mechanics bring a downed seat back, a match's frags; seat-falls leaves it)
+      if (spec.seats.downs === 'level') state.seatDownsLevel = true;
       // LIVES (opt-in `lives`, docs/local-multiplayer-principles.md: soul.pool): each seat's own count (`pool: 'own'`) or
       // one the seats share (`'shared'`); a fall below the floor costs one (rules-basic.js 'seat-falls'). Absent: a fall
       // costs nothing, and seat 1's is the level's catch.
@@ -432,6 +482,19 @@ export function buildCore(E) {
         for (const e of entities) if (e.id === pilotId || state.seatOf[e.id]) state.seatHome[e.id] = e.transform.pos.slice();
       }
       spec.seats.bodies.slice(0, 3).forEach((id, k) => { const e = byId[id]; if (e && e.pilotable && e.id !== pilotId) { state.seatOf[id] = k + 2; e.rule = e.pilotRule; } });
+      // TURNS (opt-in `turns: { seconds? }`, soul.input=turns: the alternating arcade game): one body, the seats taking
+      // turns at it, seat 1's first; the pilot's input is its turn's seat's (seatInput), a fall or a down passes the turn
+      // (rules-basic.js seat-falls), `seconds` on a clock too
+      if (spec.seats.turns && typeof spec.seats.turns === 'object') {
+        const T = spec.seats.turns, max = Number.isInteger(spec.seats.max) ? spec.seats.max : Math.min(4, spec.seats.bodies.length + 1);
+        state.turnOf = { n: 1, t: 0, max: Math.max(2, Math.min(4, max)), seconds: Number.isFinite(T.seconds) && T.seconds > 0 ? T.seconds : null };
+      }
+      // SPLIT (opt-in `frame: 'split'`, docs/local-multiplayer-principles.md principle 3: a view a seat): each seat's body
+      // its own camera, the world camera's rule on it (`seatCams[n]`), stepped after the world's; no group frame
+      if (spec.seats.frame === 'split' && camera) {
+        state.splitView = true; state.seatCams = {};
+        for (const id in state.seatOf) state.seatCams[state.seatOf[id]] = normalizeEntity({ id: `__camera-${state.seatOf[id]}`, isCamera: true, transform: JSON.parse(JSON.stringify(camera.transform)), rule: { ...camera.rule, target: id }, body: { type: 'none' } }, entities.length);
+      }
     }
     runStateInits(state, spec);   // opt-in state layers (the match bout + wreck finisher — combat-match.js, S2)
     return state;
@@ -446,7 +509,7 @@ export function buildCore(E) {
   //                   the entity loop (match-over zeroing, ai toggle, pilot swap, carry snapshot)
   //   entityTimers    (e, dt, state) — always tick (the autoloader doctrine: machinery, not attention)
   //   bodyOwners      (e, input, dt, state, world) → truthy while OWNING the body; any owner
-  //                   suppresses the entity's rule + weapon this frame (reaction / clash / cine / drop)
+  //                   suppresses the entity's rule + weapon this frame (reaction / drop / …)
   //   entityAsserts   (e, dt, owns, state) — per-frame asserts after ownership settles (charge
   //                   cancel, spawn guard)
   //   rule            RULES[e.rule.type] — unless owned; owned/no-rule entities run suppressedTicks
@@ -484,9 +547,14 @@ export function buildCore(E) {
     dt = dt || 1 / 60;
     input = readInput(input);
     hooks = hooks || {};
+    {   // (the step's land, for the line tests: landT; what it has said kept while it is the same ground, LAND_KEEP s)
+      const G = typeof hooks.ground === 'function' ? hooks.ground : null, now = state.time || 0;
+      if (G !== LAND || !LAND_AT || !(now >= LAND_T0 && now < LAND_T0 + LAND_KEEP)) { LAND_AT = new Map(); LAND_T0 = now; }
+      LAND = G;
+    }
     if (hooks.physics) hooks.physics(dt);
     for (const p of PRE_STEPS) { const ov = p.fn(state, input, dt, hooks); if (ov) input = ov; }
-    const world = { byId: state.byId, ground: hooks.ground || null, ...(hooks.surface ? { surface: hooks.surface } : {}), ...(hooks.padAt ? { padAt: hooks.padAt } : {}), colliders: state.colliders || null, ...(state.veils ? { veils: state.veils } : {}), ...(state.seatOf ? { seatOf: state.seatOf } : {}), pilotId: state.pilotId || null, aiEnabled: state.aiEnabled !== false && !(state.match && state.match.over), aiTuning: state.aiTuning || null, get time() { return state.time; }, get cameraYaw() { return state.camera && state.camera.camYaw != null ? state.camera.camYaw : null; }, get cinematic() { return state.cinematic; }, get lock() { return state.lock || null; } };
+    const world = { byId: state.byId, ground: hooks.ground || null, ...(hooks.surface ? { surface: hooks.surface } : {}), ...(hooks.padAt ? { padAt: hooks.padAt } : {}), colliders: state.colliders || null, ...(state.veils ? { veils: state.veils } : {}), ...(state.seatOf ? { seatOf: state.seatOf } : {}), ...(state.splitView ? { splitView: true } : {}), pilotId: state.pilotId || null, aiEnabled: state.aiEnabled !== false && !(state.match && state.match.over), aiTuning: state.aiTuning || null, get time() { return state.time; }, get cameraYaw() { return state.camera && state.camera.camYaw != null ? state.camera.camYaw : null; }, get lock() { return state.lock || null; } };
     for (const e of state.entities) {
       if (e.isCamera) continue;
       for (const t of ENTITY_TIMERS) t.fn(e, dt, state);
@@ -504,6 +572,7 @@ export function buildCore(E) {
       const fn = RULES[state.camera.rule.type];
       if (fn) fn(state.camera, input, dt, world);
     }
+    if (state.seatCams) for (const n in state.seatCams) { const c = state.seatCams[n], fn = RULES[c.rule.type]; if (fn) fn(c, input, dt, world); }   // (a view a seat)
     state.time += dt;
     return state;
   }
@@ -512,7 +581,8 @@ export function buildCore(E) {
   // what a rule's "is this input mine" test adds for them; a seat with no player this frame has its body's rule set by the
   // world's drop (the 'seats' pre-step below). Without seats both read as nothing.
   const seated = (state, e) => !!(state.seatOf && state.seatOf[e.id]);
-  const seatInput = (state, e, input) => (state.seatOf && state.seatOf[e.id] ? readInput(input.seats && input.seats[state.seatOf[e.id]]) : input);
+  const seatInput = (state, e, input) => (state.seatOf && state.seatOf[e.id] ? readInput(input.seats && input.seats[state.seatOf[e.id]])
+    : state.turnOf && e.id === state.pilotId && state.turnOf.n > 1 ? readInput(input.seats && input.seats[state.turnOf.n]) : input);   // (turns: the pilot driven by its turn's seat)
   // the seated pilots, seat 1's first: who the AI hunts and who the camera frames
   const pilotsOf = (world) => {
     const out = world.pilotId && world.byId[world.pilotId] ? [world.byId[world.pilotId]] : [];
@@ -544,7 +614,7 @@ export function buildCore(E) {
       // a space suit switches freely (still blocked mid-swing / mid-dodge / mid-charge). A boost
       // HOVER is stable footing, not a maneuver — boost allowed the swap before the hover lift
       // existed, so a hovering pilot still switches.
-      const busy = cur && (cur.swingT != null || cur.dodgeT != null || cur.tackleT != null || cur.clashT != null || cur.jumpCharge >= 0 || (!(cur.rule && cur.rule.space) && cur.grounded === false && cur.hovering !== true));
+      const busy = cur && (cur.swingT != null || cur.dodgeT != null || cur.tackleT != null || cur.jumpCharge >= 0 || (!(cur.rule && cur.rule.space) && cur.grounded === false && cur.hovering !== true));
       if (pilotables.length > 1 && !busy) {
         const i = pilotables.findIndex((e) => e.id === state.pilotId);
         const next = pilotables[(i + 1) % pilotables.length];
@@ -585,7 +655,7 @@ export function buildCore(E) {
   Object.assign(E, {
     RULES,
     add, sub, scl, clamp, vcopy, smooth, lerp3, fwdXY, rightXY, fwd3, laneNear, TAU, HALF_PI,
-    resolveBlocking, resolveBlocking3D, segAabbT, sightBlocked, nearestWallT, normalizeColliders, eggRadius,
+    resolveBlocking, resolveBlocking3D, segAabbT, sightBlocked, nearestWallT, landT, normalizeColliders, eggRadius,
     stepBodyCollisions, stepCarry,
     registerNormalize, registerStateInit, runNormalizers, runStateInits,
     ZERO_INPUT, readInput, stepWorld, pipelineOrder, normalizeEntity, createWorld, seated, seatInput, pilotsOf,

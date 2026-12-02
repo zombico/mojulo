@@ -50,6 +50,7 @@ import { ensureBookLoaded } from '@/lib/graph/views/recipe-book/loader';
 import { collectFaceTextures } from '@/lib/graph/landscape/surface-textures';
 import { formRoomMaps, ROOM_MAPS } from '@/lib/graph/form/room-form';
 import { readFinish } from '@/lib/graph/scene/page-light';
+import { townReflect } from '@/lib/graph/form/town-gloss';
 import { solveHydraulics, mistAir, hydraulicsFaces } from '@/lib/graph/materials/hydraulics';
 import { normalizeJets } from '@/lib/graph/materials/jet';
 import { resamplePlans, firstReading } from '@/lib/graph/matte-paint/detail';
@@ -106,6 +107,9 @@ import { lowerFaunaUnits } from '@/lib/graph/worlds/fauna-units';
 import { declaredUnits, metersPerUnitFor } from '@/lib/graph/scene/world-units';
 import { optionalPackModule } from '@/lib/graph/content-pack';
 import { wieldsFigure, armHeld, FIST } from '@/lib/graph/worlds/held-strike';
+
+// a lifted piece's name, said on the page ("lift the couch"): its kind's word, from its id's last part (`living/+y/sofa-2`)
+const heaveName = (id, a) => String(a?.piece ?? id.split('/').pop() ?? id).replace(/@\d+/g, '').replace(/-\d+$/, '').replace(/-/g, ' ');
 
 export { resolveWrapTextures };
 
@@ -174,26 +178,40 @@ const wrecks = (e) => !!(e && e.body && ((e.body.vanish && ['dismantle', 'cleave
  * does (its AI, or held still), the height below which a seated body is brought back, and the lives its falls cost (each
  * seat's own, or one count shared). Throws, teaching. */
 export function readSeats(seats, entities, pilot = null) {
-  const bad = (m) => new Error(`seats${m}: seats is { bodies: [entity id, …], max?: 2-4, join?: 'drop-in' | 'lobby', drop?: 'ai' | 'pause', floor?: number, lives?: 1-99, pool?: 'own' | 'shared' }, the bodies seats 2 to 4 take`);
+  const bad = (m) => new Error(`seats${m}: seats is { bodies: [entity id, …], max?: 2-4, join?: 'drop-in' | 'lobby', drop?: 'ai' | 'pause', floor?: number, lives?: 1-99, pool?: 'own' | 'shared', contest?: 'versus' | 'free-for-all' | 'teams', downs?: 'level', crew?: { <seat>: { body: the pilot, as: 'gunner' } }, frame?: 'split', turns?: { seconds? } }, the bodies seats 2 to 4 take`);
   if (!seats || typeof seats !== 'object' || Array.isArray(seats)) throw bad('');
-  for (const k of Object.keys(seats)) if (!['bodies', 'max', 'join', 'drop', 'floor', 'lives', 'pool'].includes(k)) throw bad(`.${k} is not a seats key`);
+  for (const k of Object.keys(seats)) if (!['bodies', 'max', 'join', 'drop', 'floor', 'lives', 'pool', 'contest', 'downs', 'crew', 'frame', 'turns'].includes(k)) throw bad(`.${k} is not a seats key`);
   const list = Array.isArray(entities) ? entities : [], first = pilot ?? list.find((e) => e && e.pilotable)?.id;
-  if (!Array.isArray(seats.bodies) || !seats.bodies.length || seats.bodies.length > 3) throw bad('.bodies names one to three bodies');
+  // (crew: a seat that works the pilot's gun, a gunner, with no body of its own: seats.crew { 2: { body, as: 'gunner' } })
+  const crew = seats.crew === undefined ? null : seats.crew;
+  if (crew !== null && (typeof crew !== 'object' || Array.isArray(crew))) throw bad('.crew is { <seat 2-4>: { body, as: \'gunner\' } }');
+  const crewN = crew ? Object.keys(crew).length : 0;
+  // (turns: the seats taking turns at the pilot's body, no bodies of their own: seats.turns { seconds? })
+  const turns = seats.turns === undefined ? null : seats.turns;
+  if (turns !== null && (typeof turns !== 'object' || Array.isArray(turns) || (turns.seconds !== undefined && !(Number.isFinite(turns.seconds) && turns.seconds > 0)))) throw bad('.turns is { seconds? }: the seats take turns at the pilot, a fall or the clock passing the turn');
+  if (!Array.isArray(seats.bodies) || (!seats.bodies.length && !crewN && !turns) || seats.bodies.length + crewN > 3) throw bad('.bodies names one to three bodies (none, with a crew or turns)');
   seats.bodies.forEach((id, i) => {
     const e = list.find((x) => x && x.id === id);
     if (!e || !e.pilotable) throw bad(`.bodies[${i}] '${id}' is not a pilotable entity of this world`);
     if (id === first) throw bad(`.bodies[${i}] '${id}' is the pilot, seat 1's body`);
     if (seats.bodies.indexOf(id) !== i) throw bad(`.bodies[${i}] '${id}' appears twice`);
   });
-  const max = seats.max ?? seats.bodies.length + 1;
-  if (!Number.isInteger(max) || max < 2 || max > seats.bodies.length + 1) throw bad(`.max is 2 to ${seats.bodies.length + 1} (one more than the bodies)`);
+  if (crew) for (const k of Object.keys(crew)) {
+    const c = crew[k], n = Number(k);
+    if (!Number.isInteger(n) || n < 2 || n > 4 || !c || c.as !== 'gunner' || c.body !== first) throw bad(`.crew['${k}'] is { body: '${first}', as: 'gunner' }: seat 2 to 4 working the pilot's gun`);
+  }
+  const all = turns ? 4 : seats.bodies.length + crewN + 1, max = seats.max ?? (turns ? 2 : all);
+  if (!Number.isInteger(max) || max < 2 || max > all) throw bad(`.max is 2 to ${all} (one more than the bodies and the crew)`);
   if (seats.join !== undefined && !['drop-in', 'lobby'].includes(seats.join)) throw bad('.join is drop-in or lobby');
   if (seats.drop !== undefined && !['ai', 'pause'].includes(seats.drop)) throw bad('.drop is ai or pause');
   if (seats.floor !== undefined && !Number.isFinite(seats.floor)) throw bad('.floor is a height in metres');
   if (seats.lives !== undefined && !(Number.isInteger(seats.lives) && seats.lives >= 1 && seats.lives <= 99)) throw bad('.lives is a whole count, 1 to 99: the falls a seat (or the seats together) may take');
   if (seats.pool !== undefined && !['own', 'shared'].includes(seats.pool)) throw bad('.pool is own (each seat its lives) or shared (one count for all)');
   if (seats.pool !== undefined && seats.lives === undefined) throw bad('.pool shares or splits lives: give lives');
-  return { bodies: seats.bodies.slice(), max, ...(seats.join ? { join: seats.join } : {}), ...(seats.drop ? { drop: seats.drop } : {}), ...(seats.floor !== undefined ? { floor: seats.floor } : {}), ...(seats.lives !== undefined ? { lives: seats.lives, pool: seats.pool ?? 'own' } : {}) };
+  if (seats.contest !== undefined && !['versus', 'free-for-all', 'teams'].includes(seats.contest)) throw bad('.contest is versus, free-for-all or teams (the seats against each other; absent, co-op)');
+  if (seats.frame !== undefined && seats.frame !== 'split') throw bad('.frame is split (a view a seat; absent, one shared screen)');
+  if (seats.downs !== undefined && seats.downs !== 'level') throw bad('.downs is level (the level\'s mechanics bring a downed seat back, a match\'s frags)');
+  return { bodies: seats.bodies.slice(), max, ...(seats.join ? { join: seats.join } : {}), ...(seats.drop ? { drop: seats.drop } : {}), ...(seats.floor !== undefined ? { floor: seats.floor } : {}), ...(seats.lives !== undefined ? { lives: seats.lives, pool: seats.pool ?? 'own' } : {}), ...(seats.contest ? { contest: seats.contest } : {}), ...(seats.downs ? { downs: seats.downs } : {}), ...(crew ? { crew: JSON.parse(JSON.stringify(crew)) } : {}), ...(seats.frame ? { frame: seats.frame } : {}), ...(turns ? { turns: JSON.parse(JSON.stringify(turns)) } : {}) };
 }
 
 /** the moves a figure bakes its own clips for (hero-swing-body.js moveClip, strikeMoveClip, aimClip), and the fighting stances: those
@@ -235,6 +253,11 @@ const CEL_FACE_MARK = '#ff00fe';
 // (and a boss's SIGNAL, its eyes and its glow, gameworld/bosses.js: a fourth bake marks it, `sigM`, so the page lights it
 // by its tell, worlds/controllable/tell.js; a body with no signal group bakes no fourth)
 const CEL_SIGNAL_GROUPS = /^Signal/;
+// (and GALAXY GEAR, a run and gun hero's earned armour, armor/toy.js `gear`: a fifth bake marks it, `galM`, so the page
+// draws it dark with stars inside and a light rim, index.js CEL_GALAXY)
+const CEL_GALAXY_GROUPS = /^Galaxy/;
+/** metres of a heel and a sole past the ankle bone (and of a palm past the wrist): what of the wall slide's foot meets the wall */
+const WALL_HEEL = 0.05;
 async function celBody(manifest, ctx, jumps = null) {
   const { expandLayeredManifest } = await import('@/lib/mcp/tools/layered.js');
   const groups = Object.keys(expandLayeredManifest(manifest).recipe?.palette ?? {});
@@ -249,9 +272,9 @@ async function celBody(manifest, ctx, jumps = null) {
   // lights the helmet and the body and only edges the face, index.js uToonCharge)
   const faceGroups = groups.filter((g) => CEL_FACE_GROUPS.test(g));
   const markOf = (gs) => () => { const E = stepped(-1); return gs.length ? { ...E, recipe: { ...E.recipe, palette: { ...E.recipe.palette, ...Object.fromEntries(gs.map((g) => [g, CEL_FACE_MARK])) } } } : null; };
-  const marked = markOf(faceGroups), sigGroups = groups.filter((g) => CEL_SIGNAL_GROUPS.test(g));
-  const [L, S, F, Sg] = await Promise.all([stepped(-1), stepped(1), marked(), markOf(sigGroups)()].map((m) => (m ? WORLD_KINDS.layered.resolve(m, ctx) : null)));
-  const A = L?.figures?.body, B = S?.figures?.body, Fb = F?.figures?.body, Sb = Sg?.figures?.body;
+  const marked = markOf(faceGroups), sigGroups = groups.filter((g) => CEL_SIGNAL_GROUPS.test(g)), galGroups = groups.filter((g) => CEL_GALAXY_GROUPS.test(g));
+  const [L, S, F, Sg, Gx] = await Promise.all([stepped(-1), stepped(1), marked(), markOf(sigGroups)(), markOf(galGroups)()].map((m) => (m ? WORLD_KINDS.layered.resolve(m, ctx) : null)));
+  const A = L?.figures?.body, B = S?.figures?.body, Fb = F?.figures?.body, Sb = Sg?.figures?.body, Gb = Gx?.figures?.body;
   if (!A?.parts || !B?.parts || A.parts.length !== B.parts.length) return null;
   // (each part whose two bakes carry the same corners steps between them; one that does not (a piece the light splits
   // its own way) keeps its lit bake; two bakes of one tone are no cel, the light was not stepped)
@@ -263,16 +286,34 @@ async function celBody(manifest, ctx, jumps = null) {
     for (let v = 0; v < m.length; v++) m[v] = a[v * 3] !== b[v * 3] || a[v * 3 + 1] !== b[v * 3 + 1] || a[v * 3 + 2] !== b[v * 3 + 2] ? 255 : 0;
     return m.toString('base64');
   };
-  const parts = A.parts.map((p, i) => { if (!(lines(p, B.parts[i]) && p.col !== B.parts[i].col)) return p; const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null; return { ...p, colS: B.parts[i].col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}) }; });
+  // (a part the gear marks is kept whatever its two bakes: one tone (the Galaxy colour too dark for the light to step), or
+  // split by the light its own way (its shade then its lit tone): the page draws it by its mark, not its tone)
+  const parts = A.parts.map((p, i) => {
+    const x = Gb ? faceOf(p, i, Gb) : null, steps = lines(p, B.parts[i]) && p.col !== B.parts[i].col;
+    if (!steps && !x) return p;
+    const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null;
+    return { ...p, colS: steps ? B.parts[i].col : p.col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}), ...(x ? { galM: x } : {}) };
+  });
   if (!parts.some((p) => p && p.colS)) return null;
   return { ...L, figures: { ...L.figures, body: { ...A, toon: true, parts } } };
+}
+
+/** A cast body's rig (color-theorist/cast-rig.js) as the page carries it, under the page's cast light: a land's cube at its
+ * hour (its surface the form's: the renderer tones it with the land), or a cave's own (cave-rig.js: its surface the
+ * paint's, the body toning itself). */
+async function castOf(fc, { register = 'western', palette = null } = {}) {
+  const { castRigInput } = await import('@/lib/graph/scene/channels/cast-rig.js');
+  if (fc.cave) { const { caveRig } = await import('@/lib/graph/color-theorist/cave-rig.js'); return { ...castRigInput(caveRig(fc.cave, { register, ...(palette ? { palette } : {}) })), surface: 'paint' }; }
+  const { castRig } = await import('@/lib/graph/color-theorist/cast-rig.js');
+  return { ...castRigInput(castRig(fc.cube, { ...(fc.hour !== undefined ? { hour: fc.hour } : {}), register, ...(palette ? { palette } : {}) })), surface: 'form' };
 }
 
 export async function heroFigure(name, spec, { swing = null, swings = null, hands = false, ride = null, grade = null, takes = null, talks = null, lit = false, pilot = false, cel = false, marks = null } = {}) {
   let manifest, body;
   // a MODEL made elsewhere (`modelRef`: a sketch a rigged humanoid .glb is bound onto, stood `height` metres): its pack read
   // by scene/rig-import.js, played as a hero's is (worlds/controllable/model-figure.js)
-  if (typeof spec.modelRef === 'string') body = await (await import('@/lib/graph/worlds/controllable/model-figure.js')).modelPack(name, spec.modelRef, { height: spec.height ?? null });
+  // (lit, a model under the cast rig: its own colour and its normals, rig-import.js `lit`)
+  if (typeof spec.modelRef === 'string') body = await (await import('@/lib/graph/worlds/controllable/model-figure.js')).modelPack(name, spec.modelRef, { height: spec.height ?? null, ...(lit ? { lit: true } : {}) });
   else if (typeof spec.heroRef === 'string') {
     const { SketchRepository } = await import('@/lib/db/repositories/sketches');
     const src = SketchRepository.getByRef(spec.heroRef);
@@ -359,6 +400,8 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   let battle = null;
   for (const [state, clip] of Object.entries(spec.moves || {})) {
     if (!pack.clips[clip]) continue;
+    // (a card's held swing baked on the rig, `swings.word`, is the swing: its own moves' strike does not stand over it)
+    if (swings && swings.word && state.startsWith('swing_') && clips[state]) continue;
     if (BATTLE_ACT_STATES.has(state)) (battle ??= {})[state] = clip;
     else clips[state] = pack.clips[clip];
   }
@@ -462,7 +505,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
 
   // a controllable world's MOUNTS (worlds/mount-units.js readMounts): its horses, read here and laid once its figures are;
   // the solve that teaches its hero to ride them (the hero's pack's hook) kept for them. Absent ⇒ null, byte-identical
-  const mountsSpec = sketch.manifest?.kind === 'controllable' && sketch.manifest.mounts != null ? (await import('@/lib/graph/worlds/mount-units.js')).readMounts(sketch.manifest.mounts) : null;
+  // (and a map's page, its ridden blocks', gameworld/levels.js)
+  const mountsSpec = (sketch.manifest?.kind === 'controllable' || sketch.manifest?.kind === 'map') && sketch.manifest.mounts != null ? (await import('@/lib/graph/worlds/mount-units.js')).readMounts(sketch.manifest.mounts) : null;
   let mountRide = null;
 
   // declarative scene lighting — same normalization the /scene route uses.
@@ -588,6 +632,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // character ink — its default outline over the manifest's dial); no other kind sets one, so this is ctx.toon for them.
   // The character light is the resolver's input, baked into the faces, never a page dial: it stays off the payload.
   if (payload && ctx.toon && payload.toon === undefined) { const { light: _light, ...dial } = ctx.toon; if (Object.keys(dial).length) payload.toon = dial; }
+  // the places a play block's cues name: the built map's anchors (a stage's), or for a building the rooms, doorways and
+  // pieces its structure read names (structure/anchors.js), computed only when it carries a play block and never put on
+  // the payload, so a building without one is built byte for byte as before
+  const mapAnchors = payload ? payload.anchors ?? (await import('@/lib/graph/structure/anchors.js')).playAnchorsOf(sketch.manifest) : undefined;
 
   // opt-in RAYMARCH backend for painted-landscape (?render=raymarch): a per-pixel terrain/water/sky
   // render (painted-landscape-raymarch.js) instead of the polygon mesh. emitThreeWorld dispatches a
@@ -634,6 +682,28 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       }
       payload.faces = [...(Array.isArray(payload.faces) ? payload.faces : []), ...placed];
     }
+  }
+
+  // a building's TANKS' fish (era/aquarium.js, marine/tank.js): the sea's animals on loops inside each tank's water, drawn
+  // by the walkers channel as the sea's are. No tanks ⇒ untouched
+  if (payload && Array.isArray(payload.tankSwims)) {
+    const swims = payload.tankSwims;
+    delete payload.tankSwims;
+    const { tankFauna } = await import('@/lib/graph/marine/tank.js');
+    const { lowerMarineFauna, marineLength } = await import('@/lib/graph/worlds/marine-fauna.js');
+    await lowerMarineFauna(payload, tankFauna(swims, { lengthOf: marineLength, seed: sketch.manifest?.program?.seed ?? 1 }));
+  }
+
+  // a building's PENS' animals (era/zoo.js, fauna/pen.js): the land's animals walking loops inside each pen's fence
+  if (payload && Array.isArray(payload.penWalks)) {
+    const walks = payload.penWalks;
+    delete payload.penWalks;
+    const { penFauna } = await import('@/lib/graph/fauna/pen.js');
+    const { sizeClassOf } = await import('@/lib/graph/fauna/size-class.js');
+    const { lowerMarineFauna } = await import('@/lib/graph/worlds/marine-fauna.js');
+    const { motionGaits } = await import('@/lib/graph/fauna/rig.js');
+    const gaitOf = (sp) => { const g = motionGaits(sp); return ['walk', 'waddle', 'hop', 'trot'].find((x) => g.includes(x)) ?? g[0]; };
+    await lowerMarineFauna(payload, penFauna(walks, { lengthOf: (sp) => sizeClassOf(sp).extent, gaitOf, seed: sketch.manifest?.program?.seed ?? 1 }));
   }
 
   // statue refs (historic/statues.js): a historic city's statue slots name stored statues; the city removed the stand-ins
@@ -1033,7 +1103,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // says otherwise, and a page that is paint is as it was)
   { const L = sketch.manifest.light, said = L && typeof L === 'object' && L.finish !== undefined;
     const fin = payload && !unshaded ? (said ? readFinish(L) : payload.form && (payload.form.land || payload.form.room) ? readFinish({ finish: true }) : null) : null;
-    if (fin) payload.finish = fin; }
+    if (fin) payload.finish = fin;
+    // (a town's glass, form/town-gloss.js: given back the sky it stands under where its finish asks to reflect; on any
+    // other page its gloss is dropped and the glass is the wall it was baked as)
+    const T = payload && payload.form && payload.form.town;
+    if (T && T.gloss) { const { gloss, ...rest } = T, R = fin && fin.reflect ? townReflect(payload.sky, gloss) : null; payload.form = { ...payload.form, town: R ? { ...rest, reflect: R } : rest }; } }
   // (a read in another era than its cube's says so where the cube's look is read back)
   if (payload && payload.geocube && viewOpts.era !== undefined && payload.geocube.era !== era) payload.geocube = { ...payload.geocube, era };
   // THE WATER, LIVE (era/water-live.js): a 'form' era's read on the page draws a trail's river and falls as they move,
@@ -1065,6 +1139,9 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // practice room's hero drawn as a level's form page draws it, the skinned body under one light; absent, nothing)
   const CL = sketch.manifest.castLight;
   if (payload && !unshaded && viewOpts.paint !== true && CL && typeof CL === 'object' && !Array.isArray(CL) && CL.cube !== undefined) formCast = { cube: readGeocube(CL.cube), ...(CL.hour !== undefined ? { hour: readHour(CL.hour) } : {}) };
+  // (a place with no sky, a cave (`castLight: { cave: { fire, key, ambient, tint, floor, wall, toLight } }`, a boss's lair):
+  // its bodies under the rig solved from its own fire and rock, color-theorist/cave-rig.js; absent, nothing)
+  else if (payload && !unshaded && viewOpts.paint !== true && CL && typeof CL === 'object' && !Array.isArray(CL) && CL.cave !== undefined) formCast = { cave: (await import('@/lib/graph/color-theorist/cave-rig.js')).readCave(CL.cave) };
   const formMap = sketch.manifest.kind === 'map' && sketch.manifest.level?.grid && sketch.manifest.level.geocube !== undefined;
   if (payload && (!unshaded || viewOpts.handoff === true) && viewOpts.paint !== true && (sketch.manifest.kind === 'geocube' || formMap) && ERAS[era]?.surface === 'form') {
     // (a metro's land a town's too, geocity/scene.js: its lawns mown, no trail's rubble)
@@ -1089,6 +1166,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     const mapCam = formMap && !(payload.cameras ?? []).length && payload.map ? (() => { const W = payload.map.cols * payload.map.tile, H = payload.map.rows * payload.map.tile; return [{ name: 'island', worldFraming: { cameraPosition: [W / 2, -H * 1.15, H * 0.55], lookAt: [W / 2, -H / 2, 0], horizontalFov: 60, pictureCenter: [560, 390] } }]; })() : null;
     const read = landRead(mapCam ? { ...payload, cameras: mapCam } : payload, cube, { ...(town ? { lawn: {} } : {}), ...(M.hour !== undefined ? { hour: readHour(M.hour) } : {}), dress, grass: winter || (F?.marine && !F.grass) ? false : 'map', ...(moss ? { moss } : {}), ...(TG ? (TG.elsewhere === 'meadow' ? { tallGrass: TG, ...(sward !== undefined ? { sward } : {}) } : { sward: { short: 0, medium: 0 }, tallGrass: TG }) : sward !== undefined ? { sward } : {}), ...(M.parallax === false ? { relief: false, stones: LEAN_STONES } : M.parallax === 'cliffs' ? { stones: LEAN_STONES } : {}), ...(drifts.length ? { drifts } : {}), ...(grown ? { grown } : {}), ...(payload.snowMap ? { snow: payload.snowMap } : {}) });
     if (read) payload.form = { ...(payload.form || {}), land: formPayload(read) };
+    // (a city at night, geocity/scene.js NIGHT_CITY: its land under the same dimmed moon and sky as its buildings, so its
+    // lawns and its parks fall into the dark with them)
+    const NL = payload.geocity?.night;
+    if (read && NL && payload.form?.land?.light) { const Ll = payload.form.land.light; payload.form = { ...payload.form, land: { ...payload.form.land, light: { ...Ll, sun: Ll.sun.map((v) => v * NL.moon), ambient: Ll.ambient.map((v) => v * NL.ambient) } } }; }
     // (a works' floor plan, local-meru/works-floor.js: the form's land draws it; nothing else reads it)
     if (payload.floorPlan) { if (read) payload.form.land = { ...payload.form.land, floor: payload.floorPlan }; delete payload.floorPlan; }
     // (and the molten metal its runners carry, channels/works-melt.js)
@@ -1391,6 +1472,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (sketch.manifest.courseTouch) payload.courseTouch = sketch.manifest.courseTouch;
     // the level's in-play HUD on mana-ui (scene/channels/mana-hud.js): its spec, its theme, what it reads. Absent ⇒ not a byte
     if (sketch.manifest.manaHud) payload.manaHud = sketch.manifest.manaHud;
+    // a planned map's own map (gameworld/city-map.js planMap, levels.js `mapUi`): its radar and its map on M, mana-ui's in
+    // the game's look. Absent ⇒ not a byte
+    if (sketch.manifest.kind === 'map' && sketch.manifest.mapUi && !payload.cityMap) {
+      const { theme, ...mapUi } = sketch.manifest.mapUi, M = (await import('@/lib/graph/gameworld/city-map.js')).planMap(sketch.manifest.level, mapUi);
+      if (M) payload.cityMap = { ...M, ...(theme !== undefined ? { theme } : { theme: null }) };
+    }
     // hangar: the non-combat suit-stepper menu — an ordered list of
     // display-entity suits { id, name } the emitted controllable runtime cycles (◀/▶). Opt-in; absent
     // ⇒ no menu emitted (byte-identical).
@@ -1435,6 +1522,23 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // (and a land's: a trail's rockfall, its trees' fallen wood, its drifts, a cave's heaps, each named on its faces)
     const looseLand = destruction && destruction !== 'none' ? landLoose(payload.faces || []) : null;
     if (looseLand) { payload.faces = looseLand.faces; payload.loose = [...(payload.loose || []), ...looseLand.loose]; }
+    // (A TAKEN CAR'S DRIVERS, worlds/controllable/drivers.js: the level's pool of them, its world's own)
+    if (sketch.manifest.drivers) payload.drivers = sketch.manifest.drivers;
+    // A MOVER'S HOUSE (worlds/controllable/heave.js, a stage's `heave`): every piece of its rooms liftable, each its
+    // collider's box and its faces a render group of its own (`heave:<id>`, the page moves it as the runtime carries it);
+    // `pieces: 'props'` every solid prop the stage stood (but its plot's own: a find, a prize, a sign), else the ids named.
+    // Absent, nothing changes
+    if (sketch.manifest.heave) {
+      const H = sketch.manifest.heave, props = new Set((payload.anchors ?? []).filter((a) => a && a.kind === 'prop' && a.solid && !/\/(find|prize|sign)(@\d+)?$/.test(a.id)).map((a) => a.id));
+      const want = H.pieces === 'props' || H.pieces === undefined ? props : new Set(H.pieces);
+      const boxes = new Map((payload.colliders ?? []).filter((c) => c && typeof c.of === 'string' && want.has(c.of)).map((c) => [c.of, c]));
+      const forms = new Map((payload.anchors ?? []).filter((a) => a && boxes.has(a.id)).map((a) => [a.id, a]));
+      const pieces = [...boxes.keys()].sort().map((id) => ({ id, min: [...boxes.get(id).min], max: [...boxes.get(id).max], name: H.names?.[id] ?? heaveName(id, forms.get(id)) }));
+      if (pieces.length) {
+        payload.faces = payload.faces.map((f) => (f && boxes.has(f.node) ? { ...f, group: `heave:${f.node}` } : f));
+        payload.heave = { pieces, ...(H.drop ? { drop: H.drop } : {}) };
+      }
+    }
     const broken = breakablesOf(payload, destruction, destruction === 'physical' ? { matterOf: cubeMatterOf } : {});
     // under `physical`, the big things too (rupa/shell-blocks.js): a structure's tiers in courses, its rings in wall-thick
     // cells, a town's shell houses as walls and a roof, each on a footing; and the load at minute zero (rupa loadAudit)
@@ -1554,19 +1658,22 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // plays in them its acts and face takes, blocked on the stage the scripts are lowered on below (lowerPlay). None ⇒
       // nothing is computed, byte-identical
       const { hasScripts } = await import('@/lib/graph/playscape/ui/scene-script.js');
-      const takesOf = hasScripts(sketch.manifest.play) ? (await import('@/lib/graph/playscape/ui/scene-takes.js')).sceneTakes(sketch.manifest, { anchors: payload.anchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
+      const takesOf = hasScripts(sketch.manifest.play) ? (await import('@/lib/graph/playscape/ui/scene-takes.js')).sceneTakes(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
       // THE TALKING FACES (playscape/ui/talk-lines.js): a page whose scenes have lines said by a hero with a talking face
       // (realistic or anime) gives that figure each line's face take, read off the same program the page plays (lowerPlay's).
       // None ⇒ nothing is computed, byte-identical
       const { talkHeadOf, talkLines } = await import('@/lib/graph/playscape/ui/talk-lines.js');
       const talksOf = Array.isArray(sketch.manifest.play?.scenes) && Object.values(figs).some((f) => f && talkHeadOf(f.hero))
-        ? talkLines(sketch.manifest, (await import('@/lib/graph/playscape/ui/scenes.js')).sceneProgram((await import('@/lib/graph/playscape/ui/direction.js')).lowerablePlay(sketch.manifest, { anchors: payload.anchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }))).byFigure
+        ? talkLines(sketch.manifest, (await import('@/lib/graph/playscape/ui/scenes.js')).sceneProgram((await import('@/lib/graph/playscape/ui/direction.js')).lowerablePlay(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }))).byFigure
         : null;
       for (const [name, rawSpec] of Object.entries(figs)) {
         if (!rawSpec || typeof rawSpec !== 'object') continue;
         // meshRef entries were consumed by the bind-back block above (static
         // scenery lowered into payload.faces — not an entity body).
         if (typeof rawSpec.meshRef === 'string') continue;
+        // (a realistic person already made from these words, figures/crowd-kept.js: its two crowd figures off the disk,
+        // never baked again)
+        if (rawSpec.crowd === 'real') { const { realCrowdRead } = await import('@/lib/graph/figures/crowd-kept.js'); const kept = realCrowdRead(name, rawSpec); if (kept) { Object.assign(payload.figures, kept); continue; } }
         // HERO bodies (playscape/player.js): a figures-map entry may be a HERO, inline (`hero`: the hero door's spec, as
         // mint_solid({ kind: 'layered', via: 'hero', spec }) takes it) or STORED (`heroRef`: a layered hero sketch). It
         // resolves through the layered kind and hands over the packed rig the World page already plays as a
@@ -1592,6 +1699,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // (a moveset's hero, whichever figure it plays now: its moves bake on every figure its weapons show, the
           // sheathed hero's fist as the drawn hero's blade, whatever the blade's bake has armed on it since)
           const mover = (payload.entities || []).find((e) => e && e.rule && e.rule.moveset && e.body && (e.body.figure === name || (e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name))));
+          // (a FOE whose blow is an attack card's held swing, foes/attacks.js: the slot's `swing` baked on this figure with
+          // what its right hand holds, at the slot's window, every swing direction that one; absent, as it was)
+          const cardSlot = wielder || mover ? null : (payload.entities || []).map((e) => e && e.rule && e.rule.type === 'ai' && e.body && e.body.figure === name && Array.isArray(e.rule.loadout) ? e.rule.loadout.find((l) => l && l.swing && Array.isArray(l.strikeContact)) : null).find(Boolean) ?? null;
+          // (and its SECOND attack thrown with its feet, foes/resolve.js `fireFoot`: a stomp, baked as its `fire` clip)
+          const fireFoot = cardSlot ? (payload.entities || []).map((e) => e && e.rule && e.rule.type === 'ai' && e.body && e.body.figure === name && Array.isArray(e.rule.loadout) ? e.rule.loadout.find((l) => l && typeof l.fireFoot === 'string') : null).find(Boolean)?.fireFoot ?? null : null;
           // THE RIDER (a world with `mounts`, worlds/mount-units.js): the pilot playing this hero learns to ride its horses, its
           // riding clips solved on its own rig in the pack (world-kinds.js ctx.ride). No mounts ⇒ the hero as it was
           const rider = mountsSpec && !mountRide ? (payload.entities || []).find((e) => e && e.pilotable && e.body && e.body.figure === name) : null;
@@ -1609,17 +1721,50 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // were. A figure no entity wears, and every page without a form land, as it was: nothing added
           // (the one a player pilots among them plays the engagement run's body: heroFigure's `pilot`)
           const piloted = (payload.entities || []).some((e) => e && e.pilotable && e.body && (e.body.figure === name || (e.rule && e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name))));
-          const castFig = !!formCast && typeof rawSpec.modelRef !== 'string' && (payload.entities || []).some((e) => e && e.body && (e.body.figure === name || (Array.isArray(e.body.modes) && e.body.modes.some((m) => m && m.figure === name)) || (e.rule && e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name)) || (e.rule && e.rule.boss && Array.isArray(e.rule.boss.figures) && e.rule.boss.figures.includes(name))));
+          // (a model made elsewhere only where its figure asks, `castLit`, a routed rail's foe, gameworld/foe-families.js)
+          const castFig = !!formCast && (typeof rawSpec.modelRef !== 'string' || rawSpec.castLit === true) && (payload.entities || []).some((e) => e && e.body && (e.body.figure === name || (Array.isArray(e.body.modes) && e.body.modes.some((m) => m && m.figure === name)) || (e.rule && e.rule.combat && (e.rule.combat.drawn === name || e.rule.combat.sheathed === name)) || (e.rule && e.rule.boss && Array.isArray(e.rule.boss.figures) && e.rule.boss.figures.includes(name))));
           // (a party battle's fighter holding a weapon, its moves naming the held swings, egocube/moves.js ARMED_ATTACKS: the
           // swings baked on its own rig at a blow's window, no rule armed with them)
           const battleSwings = !(wielder || mover) && rawSpec.moves && typeof rawSpec.moves === 'object' && Object.values(rawSpec.moves).some((c) => typeof c === 'string' && c.startsWith('swing_')) ? { swings: { contact: BATTLE_SWING_CONTACT } } : {};
-          const fig = await heroFigure(name, rawSpec, { swing, ...(piloted ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) });
+          const heroOpts = { swing, ...(piloted ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(cardSlot ? { swings: { contact: cardSlot.strikeContact, word: cardSlot.swing, ...(fireFoot ? { fire: fireFoot } : {}), body: true, ...(cardSlot.art ? { style: cardSlot.art } : {}), ...(cardSlot.words ? { words: cardSlot.words } : {}), ...(cardSlot.aim ? { aim: cardSlot.aim } : {}) } } : {}), ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) };
+          const fig0 = await heroFigure(name, rawSpec, heroOpts);
+          // A SABER DRAWN ONLY TO CUT (the rule's `sheathe`, feel/saber.js: a light saber's hero): what the hero holds marked
+          // corner by corner (`heldM`), the corners the hand's part has past its own with nothing held (the same hero baked
+          // bare: the held piece's are laid after the hand's), so the page shows them only through a cut. A part the bare
+          // bake does not open the same, unmarked: the saber shown as it was
+          // (a STORED hero, `heroRef` (a game's adopted hero or co-star): its recipe read and its bare twin baked from it, inline)
+          const storedHero = !rawSpec.hero && typeof rawSpec.heroRef === 'string' ? await (async () => { const { SketchRepository } = await import('@/lib/db/repositories/sketches'); return SketchRepository.getByRef(rawSpec.heroRef)?.manifest ?? null; })() : null;
+          const heldHero = rawSpec.hero ?? storedHero?.hero ?? null;
+          if (heldHero && heldHero.gear && Array.isArray(fig0?.parts) && (payload.entities || []).some((e) => e && e.body && e.body.figure === name && e.rule && e.rule.sheathe)) {
+            const { gear: _held, ...bare } = heldHero, { heroRef: _ref, ...rest } = rawSpec;
+            const figB = await heroFigure(name, rawSpec.hero ? { ...rawSpec, hero: bare } : { ...rest, layered: { ...storedHero, hero: bare } }, heroOpts);
+            fig0.parts = fig0.parts.map((p, i) => {
+              const q = figB?.parts?.[i];
+              if (!p || !q || typeof p.pos !== 'string' || typeof q.pos !== 'string' || p.pos === q.pos) return p;
+              const a = Buffer.from(p.pos, 'base64'), b = Buffer.from(q.pos, 'base64');
+              if (a.length <= b.length || !a.subarray(0, b.length).equals(b)) return p;
+              const m = Buffer.alloc(a.length / 12); m.fill(255, b.length / 12);
+              return { ...p, heldM: m.toString('base64') };
+            });
+          }
+          // A TAUR (`taur`: a lower body's own figure spec, a beast's, figures/taur.js): this hero's torso, arms and head
+          // stood on that body's withers, one skeleton and one skin, its swings on the beast's gaits. Absent, as it was
+          const fig = rawSpec.taur && typeof rawSpec.taur === 'object' ? await (async () => {
+            const { taurFigure, taurFit } = await import('@/lib/graph/figures/taur.js');
+            const { held: _h, ...lower } = await heroFigure(`${name}@taur`, rawSpec.taur, { ...(castFig ? { lit: true } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}) });
+            const T = taurFit(fig0, lower), W = fig0.bones.find((b) => b.id === T.waist).head;
+            // (a swing AIMED at a height, a foe's zone: the height on the body as it stands on the withers, the upper's own
+            // waist lifted to `at` and grown `scale`, so its swing is aimed again on its own rig at the height that lands there)
+            const A = heroOpts.swings?.aim;
+            const up = A && Number.isFinite(A.height) ? await heroFigure(name, rawSpec, { ...heroOpts, swings: { ...heroOpts.swings, aim: { ...A, height: W[2] + (A.height - T.at[2]) / T.scale } } }) : fig0;
+            return taurFigure(up, lower, { ...T, rest: 'idle' });
+          })() : fig0;
           const { held, ...figure } = fig;
           if (castFig) {
             const { castRig, CAST_REGISTERS } = await import('@/lib/graph/color-theorist/cast-rig.js'), { castRigInput } = await import('@/lib/graph/scene/channels/cast-rig.js');
             const reg = sketch.manifest.fxStyle && CAST_REGISTERS.includes(sketch.manifest.fxStyle.register) ? sketch.manifest.fxStyle.register : 'western';
             // (read as the body it is, its palette: a dark suit's shade side lifted off black, cast-rig.js value)
-            figure.cast = { ...castRigInput(castRig(formCast.cube, { ...(formCast.hour !== undefined ? { hour: formCast.hour } : {}), register: reg, ...(fig.palette ? { palette: fig.palette } : {}) })), surface: 'form' };
+            figure.cast = await castOf(formCast, { register: reg, ...(fig.palette ? { palette: fig.palette } : {}) });
           }
           // (a body destroyed in it, `vanish.die` a dismantle or a cleave: each bone's parent rides the figure, the joints the
           // page's wreck cuts: figures/rig-tpose.js humanoidParents, read off the rest bones; a rig not a humanoid's, none)
@@ -1641,8 +1786,15 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           const moves = swing ? (await import('@/lib/graph/gameworld/feel/hero-juice.js')).heroJuice(swing, figure) : null;
           // THE CROWD GRADE (figures/crowd-figure.js, a figure's `crowd: true`): a made character sampled again to a
           // crowd's budget, the walkers' own format: a street's people, each the hero door's person. Absent: as it was
+          // (a REALISTIC person, `crowd: 'real'` (gameworld/people.js, a level's realistic people): baked once, drawn at
+          // the realistic crowd grade twice, its far figure under its own name and its near one as `<name>:near` (the
+          // walkers draw it within their near reach), kept on disk by what it was made from (realCrowdKept))
+          if (rawSpec.crowd === 'real') { const { realCrowdKept } = await import('@/lib/graph/figures/crowd-kept.js'); Object.assign(payload.figures, await realCrowdKept(name, rawSpec, figure)); continue; }
           if (rawSpec.crowd === true) { const { crowdFigure } = await import('@/lib/graph/figures/crowd-figure.js'); payload.figures[name] = crowdFigure(figure, { ...(Number.isFinite(rawSpec.budget) ? { budget: rawSpec.budget } : {}), ...(rawSpec.stand === true ? { stand: true } : {}) }); continue; }
           payload.figures[name] = moves ? await atRigFidelity({ ...figure, juice: moves }) : figure;
+          // (a hero's GALAXY TINT, its gear's galaxy in its own colours, gameworld/herobots.js GALAXY_TINTS: the figure carries
+          // it, the page's galaxy reads it; none, the galaxy's own)
+          if (rawSpec.galaxy && typeof rawSpec.galaxy === 'object') payload.figures[name] = { ...payload.figures[name], galaxy: rawSpec.galaxy };
           // THE PLAY GRADE HELD (figures/figure-lod.js): a play-grade world's figure that bakes over its budget (a hero on a
           // head that does not lower its own sampling: the realistic body, its garments, its gear) is simplified part by part
           // under it: a figure no player pilots to a foe's budget, its face's morphs dropped (never framed close at this
@@ -1674,7 +1826,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // the pose grade, `<name>@pose`, the page cutting it in while a close shot is on; two bakes that are not one
           // character (bones, clips, height) keep the play grade alone. Any other world: nothing more
           if (sketch.manifest.figureGrade === 'play' && !rawSpec.grade && (poseNames ??= (await import('@/lib/graph/figures/figure-grades.js')).poseCast(sketch.manifest)).has(name)) {
-            const { held: _held, ...pose } = await heroFigure(name, { ...rawSpec, grade: 'pose' }, { swing, ...(piloted ? { pilot: true } : {}), ...battleSwings, ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(takes ? { takes } : {}), ...(castFig ? { lit: true } : {}) });
+            const { held: _held, ...pose } = await heroFigure(name, { ...rawSpec, grade: 'pose' }, { swing, ...(piloted ? { pilot: true } : {}), ...battleSwings, ...(cardSlot ? { swings: { contact: cardSlot.strikeContact, word: cardSlot.swing, ...(fireFoot ? { fire: fireFoot } : {}), body: true, ...(cardSlot.art ? { style: cardSlot.art } : {}), ...(cardSlot.words ? { words: cardSlot.words } : {}), ...(cardSlot.aim ? { aim: cardSlot.aim } : {}) } } : {}), ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(takes ? { takes } : {}), ...(castFig ? { lit: true } : {}) });
             const { crossGradeErrors } = await import('@/lib/graph/figures/figure-grades.js');
             if (!crossGradeErrors(pose, payload.figures[name]).length) { payload.figures[`${name}@pose`] = figure.cast ? { ...pose, cast: figure.cast } : pose; payload.figures[name] = { ...payload.figures[name], pose: `${name}@pose` }; }
           }
@@ -1691,6 +1843,23 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // its arm raised level along the facing, measured off the rest rig as shares of the figure's height (its side
           // from the middle, its height, its reach ahead; a right arm's side +), so the runtime fires from it at the body's own height:
           // worlds/controllable/buster.js; the page raises that arm as it fires)
+          // THE WALL SLIDE'S HUG (a card's `jumps.wall`, rules-platform.js `takes.wall`): the body is held off a wall at its
+          // collider's radius, its shoulders' half-width, but slides with its back to it, a body far thinner front to back;
+          // measured off the slide's held pose (the furthest back of its feet and hands, and the flesh of a heel past its
+          // ankle), the page draws it that much nearer the wall while it clings, so the sole and the palm meet it. No wall
+          // clip ⇒ as it was
+          const wc = figure.clips && figure.clips.wall;
+          if (wc && wc.b && wc.k > 0 && figure.figH > 0) {
+            const nb = figure.bones.length, i = wc.once ? Math.round(0.5 * (wc.k - 1)) : Math.floor(0.5 * wc.k) % wc.k;
+            let back = 0;
+            figure.bones.forEach((b, j) => { if (/^(foot|toes|hand)[LR]$/.test(b.id) && Number.isFinite(wc.b[(i * nb + j) * 7 + 5])) back = Math.min(back, wc.b[(i * nb + j) * 7 + 5]); });
+            const share = (WALL_HEEL - back) / figure.figH;
+            payload.entities = payload.entities.map((e) => {
+              if (!(e.rule && e.rule.cling && e.rule.takes && e.rule.takes.wall && e.body && e.body.figure === name)) return e;
+              const hug = Math.round(((e.rule.collideRadius ?? 0) - share * (e.rule.collideHeight || 1.7)) * 1e4) / 1e4;
+              return hug > 0 ? { ...e, rule: { ...e.rule, cling: { ...e.rule.cling, hug } } } : e;
+            });
+          }
           const cb = (figure.bones || []).find((b) => /^buster[LR]$/.test(b.id)), H = figure.figH;
           if (cb && H > 0) {
             const S = cb.id.slice(-1), bone = (n) => figure.bones.find((b) => b.id === n), U = bone(`upperArm${S}`), F = bone(`foreArm${S}`);
@@ -1701,15 +1870,57 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
               // (and by what the body plays when it fires: the shoulder where the move's own clip holds it mid-move, a
               // dash's lean and sink, a jump's held pose; the runtime fires from the one its locomotion names)
               const ui = figure.bones.indexOf(U), nb = figure.bones.length, moves = {};
-              for (const st of ['dash', 'jump_up', 'jump_fwd']) {
+              for (const st of ['dash', 'jump_up', 'jump_fwd', 'wall']) {
                 const C = figure.clips && figure.clips[st];
                 if (!C || !C.b || !(C.k > 0)) continue;
                 const i = C.once ? Math.round(0.5 * (C.k - 1)) : Math.floor(0.5 * C.k) % C.k, o = (i * nb + ui) * 7 + 4;
                 if (Number.isFinite(C.b[o + 2])) moves[st] = at([C.b[o], C.b[o + 1], C.b[o + 2]]);
               }
               const muzzle = { ...at(U.head), ...(Object.keys(moves).length ? { moves } : {}) };
-              payload.entities = payload.entities.map((e) => (e.rule && e.rule.buster && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, buster: { ...e.rule.buster, muzzle } } } : e));
+              // (on the wall, the muzzle drawn nearer it by the hug, as the body is)
+              const hugged = (e) => (muzzle.moves && muzzle.moves.wall && e.rule.cling && e.rule.cling.hug > 0 ? { ...muzzle, moves: { ...muzzle.moves, wall: { ...muzzle.moves.wall, ahead: r4(muzzle.moves.wall.ahead - e.rule.cling.hug / (e.rule.collideHeight || 1.7)) } } } : muzzle);
+              payload.entities = payload.entities.map((e) => (e.rule && e.rule.buster && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, buster: { ...e.rule.buster, muzzle: hugged(e) } } } : e));
             }
+          }
+          // A FOE'S BLADE (a card's held swing baked on this figure, `cardSlot`, gameworld/foe-blade.js): its blow's reach and
+          // cone taken from where its weapon's tip goes through the contact window, at the body's scale, so a hit lands
+          // where the weapon passes. No card's swing ⇒ as it was
+          if (cardSlot) {
+            const { bladeFit } = await import('@/lib/graph/gameworld/foe-blade.js'), F = payload.figures[name] ?? figure;
+            payload.entities = payload.entities.map((e) => {
+              if (!(e && e.rule && Array.isArray(e.rule.loadout) && e.body && e.body.figure === name)) return e;
+              const fit = bladeFit(F, ['swing_neutral', 'swing_left', 'swing_right', 'swing_back'], e.body.scale ?? 1);
+              return fit ? { ...e, rule: { ...e.rule, loadout: e.rule.loadout.map((l) => (l && l.swing ? { ...l, strikeReach: fit.strikeReach, strikeCone: fit.strikeCone, blade: fit.blade } : l)) } } : e;
+            });
+          }
+          // A BEAST'S BITE (`slot.bite`: its head's bone, a routed rail's beast at its strike zone, gameworld/foes.js): its
+          // reach and cone measured off its snout (the head bone's tip) through the blow's window, as a weapon's are off its
+          // tip, so a bite lands where the jaws go. None asks ⇒ as it was
+          if (!cardSlot && (payload.entities || []).some((e) => e && e.body && e.body.figure === name && e.rule && (e.rule.loadout || []).some((l) => l && l.bite))) {
+            const { bladeFit } = await import('@/lib/graph/gameworld/foe-blade.js'), F = payload.figures[name] ?? figure;
+            payload.entities = payload.entities.map((e) => {
+              if (!(e && e.body && e.body.figure === name && e.rule && Array.isArray(e.rule.loadout))) return e;
+              return { ...e, rule: { ...e.rule, loadout: e.rule.loadout.map((l) => {
+                if (!(l && l.bite)) return l;
+                const B = (F.bones || []).find((b) => b.id === l.bite), fit = B ? bladeFit(F, 'swing_neutral', e.body.scale ?? 1, { tip: { bone: l.bite, at: B.tail }, window: l.strikeContact }) : null;
+                return fit ? { ...l, strikeReach: fit.strikeReach, strikeCone: fit.strikeCone, blade: fit.blade } : l;
+              }) } };
+            });
+          }
+          // A FOE'S THROW (`weapon.throw.ai`, a card's thrown round, foes/attacks.js): its round loosed at the share of the
+          // throw this figure's own baked throw releases at (hero-throw.js, the clip's `held.release.t`), so the round and
+          // the hand part where the page shows them part. None thrown ⇒ as it was
+          {
+            const T = (payload.figures[name] ?? figure).clips?.throw?.held?.release?.t;
+            if (Number.isFinite(T) && (payload.entities || []).some((e) => e && e.body && e.body.figure === name && e.weapon && e.weapon.throw && e.weapon.throw.ai))
+              payload.entities = payload.entities.map((e) => (e && e.body && e.body.figure === name && e.weapon && e.weapon.throw && e.weapon.throw.ai ? { ...e, weapon: { ...e.weapon, throw: { ...e.weapon.throw, release: Math.round(Math.min(0.95, Math.max(0.05, T)) * 1e4) / 1e4 } } } : e));
+          }
+          // A FOE'S GAIT FITTED TO ITS BODY (`rule.gaitFit`, a routed rail's foes, gameworld/foe-families.js): its run and
+          // its walk measured off the clips this figure plays them with (figures/clip-travel.js) at the body's scale, so its
+          // feet plant where the clip plants them, walking or running. None asks ⇒ as it was
+          if ((payload.entities || []).some((e) => e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name)) {
+            const { gaitFit } = await import('@/lib/graph/gameworld/foe-families.js'), F = payload.figures[name] ?? figure;
+            payload.entities = payload.entities.map((e) => (e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, ...gaitFit(F, e.body.scale ?? 1) } } : e));
           }
           continue;
         }
@@ -1802,6 +2013,27 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
         if (rawSpec.workbot && typeof rawSpec.workbot === 'object') {
           const { workbotFigure } = await import('@/lib/graph/workbots/index.js');
           payload.figures[name] = workbotFigure(rawSpec.workbot);
+          continue;
+        }
+        // A BEAST BOSS (gameworld/beast-boss.js: the boss shelf's hydra, a vehicle boss drawn as a beast): a figures-map entry
+        // `beastBoss: <its row>`, built here from the fauna it is grown from, never stored. Absent ⇒ none
+        if (typeof rawSpec.beastBoss === 'string') {
+          const { beastBossFigure, beastPalette } = await import('@/lib/graph/gameworld/beast-boss.js');
+          // (under the level's own light where the page casts its bodies, as a dragon is)
+          const F = await beastBossFigure(rawSpec.beastBoss, formCast ? { lit: true } : {});
+          if (formCast) { const { CAST_REGISTERS } = await import('@/lib/graph/color-theorist/cast-rig.js'); F.cast = await castOf(formCast, { register: sketch.manifest.fxStyle && CAST_REGISTERS.includes(sketch.manifest.fxStyle.register) ? sketch.manifest.fxStyle.register : 'western', palette: beastPalette(rawSpec.beastBoss) }); }
+          payload.figures[name] = F;
+          continue;
+        }
+        // A DRAGON (boss/dragons.js, gameworld/beast-boss.js): a figures-map entry `dragon: { id, form }`, its 'primary' form
+        // on four legs or its 'risen' one it rises into, built here, never stored. Absent ⇒ none
+        // (under the level's own light where the page casts its bodies (`castLight`): built lit, its colour under no light
+        // and its normals, the rig solved for its colours)
+        if (rawSpec.dragon && typeof rawSpec.dragon === 'object') {
+          const { dragonFormFigure, dragonPalette } = await import('@/lib/graph/gameworld/beast-boss.js');
+          const F = await dragonFormFigure(rawSpec.dragon.id, rawSpec.dragon.form, formCast ? { lit: true } : {});
+          if (formCast) { const { CAST_REGISTERS } = await import('@/lib/graph/color-theorist/cast-rig.js'); F.cast = await castOf(formCast, { register: sketch.manifest.fxStyle && CAST_REGISTERS.includes(sketch.manifest.fxStyle.register) ? sketch.manifest.fxStyle.register : 'western', palette: dragonPalette(rawSpec.dragon.id) }); }
+          payload.figures[name] = F;
           continue;
         }
         // A CASTLE'S BELL (gameworld/metroidvania/bell.js: a boss no door makes): a figures-map entry `bell: { card }`,
@@ -2059,6 +2291,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           payload.figures[name] = renderFigureWorldFrames(spec, spec.frames || 24).frames;
         }
       }
+      // (a city's realistic people paced by their own walks, figures/walker-pace.js: each group of a six at its members' mean
+      // natural pace, each stepping by the stride its walk measures, so no one skates; a page without them as it was)
+      if (Array.isArray(payload.walkers) && payload.figures && payload.walkers.some((w) => w && w.near && payload.figures[w.figure]?.clips?.forward?.stride > 0)) {
+        const [{ paceWalkers }, { SIX_WALK }] = await Promise.all([import('@/lib/graph/figures/walker-pace.js'), import('@/lib/graph/geocity/crowd.js')]);
+        payload.walkers = paceWalkers(payload.walkers, payload.figures, { base: SIX_WALK });
+      }
       // I4: record each figures-map entry's manifest-level body
       // source so the GLB export can stamp `moj:body` extras on entity nodes. Payload-only
       // metadata — emitThreeWorld destructures known keys and ignores this, so no emitted
@@ -2183,7 +2421,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // direction's tokens and dials (the greybox while the direction waits on approval). A hand-written
   // events.style wins over the play block's. Its cues (playscape/ui/cues.js) bring their reactions, watches, zones
   // and sequences beside it. Absent `play` ⇒ not a byte changes.
-  const playEv = payload && sketch.manifest.play ? lowerPlay(sketch.manifest, { anchors: payload.anchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
+  const playEv = payload && sketch.manifest.play ? lowerPlay(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
   const { style: _playStyle, register: _playRegister, menus: _playMenus, cast: _playCast, looks: _playLooks, scenes: _playScenes, speakers: _playSpeakers, quests: _playQuests, library: _playLibrary, rpg: _playRpg, minigames: _playMini, ...playBus } = playEv || {};
   // A PROGRAM FOR PLAY (opt-in `events.program`, game/events-program.js): run in the code realm here, its bus data joined
   // to the level's own rows; the program itself never reaches the page. Absent ⇒ the events block as it was.
@@ -2560,6 +2798,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   if (payload && sketch.manifest.haze && typeof sketch.manifest.haze === 'object' && Number.isFinite(sketch.manifest.haze.density) && typeof sketch.manifest.haze.color === 'string' && !payload.haze) payload.haze = { color: sketch.manifest.haze.color, density: sketch.manifest.haze.density };
   // (and the groups of its stage no body stands on and no camera is lifted onto: a roof over the play, gameworld/sea-pen.js)
   if (payload && Array.isArray(sketch.manifest.footless) && sketch.manifest.footless.length && !payload.footless) payload.footless = sketch.manifest.footless.slice();
+  // (and its finds, each scan's specimen revealed as it is met: channels/find-reveal.js)
+  if (payload && sketch.manifest.kind === 'geocube' && Array.isArray(sketch.manifest.finds) && sketch.manifest.finds.length) payload.finds = sketch.manifest.finds;
+  // (and its plumes, a prop's drive lit: channels/plume.js)
+  if (payload && sketch.manifest.kind === 'geocube' && Array.isArray(sketch.manifest.plumes) && sketch.manifest.plumes.length) payload.plumes = sketch.manifest.plumes;
   // a flying lesson's brief over its level (gameworld/lesson-brief.js: the instructor's words, the sky, the tasks, the
   // medals); the page's lesson channel holds the lesson behind it until Start. Absent ⇒ nothing (scene/channels/lesson-brief.js).
   if (payload && sketch.manifest.kind === 'airspace' && sketch.manifest.lesson && typeof sketch.manifest.lesson === 'object') {

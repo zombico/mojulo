@@ -47,9 +47,10 @@ import { SERVICES } from './services.js';
 import { readSidequests } from './sidequests.js';
 import { isPaged, readPages } from './pages.js';
 import { readDay } from './routines.js';
+import { wardrobeOf, WARDROBES } from './garb.js';
 import { readDomicile, rollDomicile, notationOf, SHAPES, DWELLER, partnerLean, childLean } from './domicile.js';
 
-export const FOLK_KEYS = Object.freeze(['seed', 'cap', 'domicile', 'domiciles', 'pool', 'say', 'sidequests', 'recurring', 'day', 'life']);
+export const FOLK_KEYS = Object.freeze(['seed', 'cap', 'domicile', 'domiciles', 'pool', 'say', 'sidequests', 'recurring', 'day', 'life', 'named', 'dress', 'vary']);
 const RECURRING_ID = /^[a-z][a-z0-9-]{0,23}$/;
 export const FOLK_CAP = Object.freeze({ default: 60, max: 400 });
 // how many people a body pool mints as themselves (bodies.js): a quick game's crowd is three faces (CAST_POOL)
@@ -79,9 +80,12 @@ export function readFolk(spec) {
   // (pages read whole here, so a page's slip is named at once)
   if (spec.say !== undefined) for (const [who, v] of Object.entries(spec.say)) if (isPaged(v)) readPages(v, `.${who}`);
   const recurring = spec.recurring !== undefined ? readRecurring(spec.recurring) : undefined;
+  const named = spec.named !== undefined ? readNamed(spec.named) : undefined;
+  const dress = spec.dress !== undefined ? readDress(spec.dress) : undefined;
+  if (spec.vary !== undefined && typeof spec.vary !== 'boolean') throw new Error('folk: vary is true (each person\'s figure their build\'s and their own) or false');
   // (life: false, the people keep still where they stand; by default each one not looked for potters about its door)
   if (spec.life !== undefined && typeof spec.life !== 'boolean') throw new Error('folk: life is false for people who keep still where they stand (by default they potter about their doors)');
-  return { ...(spec.seed !== undefined ? { seed: spec.seed } : {}), cap, pool, ...(domicile ? { domicile } : {}), ...(domiciles ? { domiciles } : {}), ...(spec.say ? { say: spec.say } : {}), ...(spec.sidequests ? { sidequests: readSidequests(spec.sidequests) } : {}), ...(recurring ? { recurring } : {}), ...(spec.day !== undefined && spec.day !== false ? { day: readDay(spec.day) } : {}), ...(spec.life === false ? { life: false } : {}) };
+  return { ...(spec.seed !== undefined ? { seed: spec.seed } : {}), cap, pool, ...(domicile ? { domicile } : {}), ...(domiciles ? { domiciles } : {}), ...(spec.say ? { say: spec.say } : {}), ...(spec.sidequests ? { sidequests: readSidequests(spec.sidequests) } : {}), ...(recurring ? { recurring } : {}), ...(spec.day !== undefined && spec.day !== false ? { day: readDay(spec.day) } : {}), ...(spec.life === false ? { life: false } : {}) , ...(named ? { named } : {}), ...(dress ? { dress } : {}), ...(spec.vary ? { vary: true } : {}) };
 }
 
 /**
@@ -96,11 +100,75 @@ export function readRecurring(R) {
   return Object.fromEntries(Object.entries(R).map(([id, r]) => {
     if (!RECURRING_ID.test(id)) throw new Error(`folk: recurring '${id}' is a lowercase id ("jenny"), up to 24 letters`);
     if (!isObj(r)) throw new Error(`folk: recurring.${id} is { role, name? }`);
-    for (const k of Object.keys(r)) if (k !== 'role' && k !== 'name') throw new Error(`folk: recurring.${id}.${k} is not a recurring word (role, name)`);
+    for (const k of Object.keys(r)) if (!['role', 'name', 'he', 'she'].includes(k)) throw new Error(`folk: recurring.${id}.${k} is not a recurring word (role, name, he, she)`);
+    // (he and she: their name for the pole they are rolled, as a named person's (readNamed): the game's seed decides it)
+    const nm = (v) => typeof v === 'string' && v.trim() && v.length <= 40;
+    if ((r.he !== undefined || r.she !== undefined) && !(nm(r.he) && nm(r.she) && r.name === undefined)) throw new Error(`folk: recurring.${id} names them by name, or by he + she (each up to 40 letters), not both`);
     if (!roots.includes(r.role)) throw new Error(`folk: recurring.${id}.role is a role a town's lot is for (${roots.join(', ')})`);
     if (r.name !== undefined && !(typeof r.name === 'string' && r.name.trim() && r.name.length <= 40)) throw new Error(`folk: recurring.${id}.name is what the talk box calls them, up to 40 letters`);
-    return [id, { role: r.role, ...(r.name ? { name: r.name.trim() } : {}) }];
+    return [id, { role: r.role, ...(r.name ? { name: r.name.trim() } : {}), ...(r.he ? { he: r.he.trim(), she: r.she.trim() } : {}) }];
   }));
+}
+
+/**
+ * NAMED: the people of a place by name, a game's own (its witnesses' neighbours, its innkeepers, its smiths). `{ <place>:
+ * { <role>: name | [name, …] | { name | he + she, say? } } }`: in a town of that place, the first person of the role is the
+ * name (`he` and `she`: the one for the pole the person was rolled, so a smith rolled a woman is not called a man's name)
+ * (a list: the first of the role the first name, the second the second …), and with `say` their own words, a text, a
+ * list or pages (pages.js), in place of the line book's. A place is a level's id, or the level and one of its stages
+ * (`<level>/<node>`: a region's village and its town are stages of one level), the stage's over the level's. A
+ * recurring person keeps their own name; a role a town has none of names no one. Pure: names and words, no dice.
+ */
+const NAMED_PLACE = /^[a-z][a-z0-9-]{0,47}(\/[A-Za-z0-9+]{1,16})?$/;
+export function readNamed(N) {
+  const roles = Object.keys(ROLES), err = (m) => new Error(`folk: named${m}`);
+  if (!isObj(N) || !Object.keys(N).length) throw err(' is { <place>: { <role>: name | [name, …] | { name, say? } } }: the people of a place by name');
+  return Object.fromEntries(Object.entries(N).map(([place, R]) => {
+    if (!NAMED_PLACE.test(place)) throw err(`: '${place}' is a level's id, or a level and its stage's node ('lagoona', 'lagoona/A')`);
+    if (!isObj(R)) throw err(`.${place} is { <role>: name | [name, …] | { name, say? } }`);
+    return [place, Object.fromEntries(Object.entries(R).map(([role, v]) => {
+      const at = `.${place}.${role}`;
+      if (!roles.includes(role)) throw err(`${at}: '${role}' is not a role (${roles.join(', ')})`);
+      const one = (x, a) => {
+        const o = typeof x === 'string' ? { name: x } : x, nm = (v) => typeof v === 'string' && v.trim() && v.length <= 40;
+        if (!isObj(o) || !(o.name !== undefined ? nm(o.name) && o.he === undefined && o.she === undefined : nm(o.he) && nm(o.she))) throw err(`${a} is a name (what the talk box calls them, up to 40 letters), or { name | he + she, say? } (he and she: the name for each pole the person may be rolled)`);
+        for (const k of Object.keys(o)) if (!['name', 'he', 'she', 'say'].includes(k)) throw err(`${a}.${k} is not part of a named person (name, he, she, say)`);
+        if (o.say !== undefined) { const ok = (typeof o.say === 'string' && o.say) || isPaged(o.say) || (Array.isArray(o.say) && o.say.length && o.say.every((t) => typeof t === 'string' && t)); if (!ok) throw err(`${a}.say is text | [text, …] | pages: their own words`); if (isPaged(o.say)) readPages(o.say, `${a}.say`); }
+        return { ...(o.name !== undefined ? { name: o.name.trim() } : { he: o.he.trim(), she: o.she.trim() }), ...(o.say !== undefined ? { say: o.say } : {}) };
+      };
+      return [role, Array.isArray(v) ? (v.length ? v.map((x, k) => one(x, `${at}[${k}]`)) : (() => { throw err(`${at} is a list of at least one name`); })()) : [one(v, at)]];
+    }))];
+  }));
+}
+
+/** A town's people named for its place (readNamed's, `level` and `node` the stage's): → { folk, say } — the folk with
+ * each named person's `name`, and the words keyed by their paths, over the folk's own `say`. Recurring people as they
+ * were. No table for the place: the folk as it was. */
+/** A place's wardrobe (folk/garb.js WARDROBES): one for every town, or by place as `named` keys them (a level, or a level
+ * and its node) → the word, or { <place>: word } */
+export function readDress(D) {
+  if (typeof D === 'string') return wardrobeOf(D);
+  if (!isObj(D) || !Object.keys(D).length) throw new Error(`folk: dress is a wardrobe (${Object.keys(WARDROBES).join(', ')}) or { '<level>' | '<level>/<node>': wardrobe }`);
+  return Object.fromEntries(Object.entries(D).map(([at, w]) => {
+    if (!NAMED_PLACE.test(at)) throw new Error(`folk: dress.${at}: a level's id, or its id and a node ('lagoona/F')`);
+    return [at, wardrobeOf(w)];
+  }));
+}
+/** the wardrobe a stage's town wears (readDress's): its node's, else its level's, else the world's; null for none */
+export const dressAt = (dress, { level, node = null } = {}) => (!dress ? null : typeof dress === 'string' ? dress : (node ? dress[`${level}/${node}`] : undefined) ?? dress[level] ?? null);
+
+export function nameFolk(folk, named, { level, node = null } = {}) {
+  const T = named ? { ...(named[level] ?? {}), ...(node ? named[`${level}/${node}`] ?? {} : {}) } : {};
+  if (!Object.keys(T).length) return { folk, say: null };
+  const seen = {}, say = {};
+  const people = folk.people.map((p) => {
+    if (p.recurring) return p;
+    const k = seen[p.role] = (seen[p.role] ?? -1) + 1, n = T[p.role]?.[k];
+    if (!n) return p;
+    if (n.say !== undefined) say[p.path] = n.say;
+    return { ...p, name: n.name ?? (p.sheet?.facets?.pole === 'female' ? n.she : n.he) };
+  });
+  return { folk: { ...folk, people }, say: Object.keys(say).length ? say : null };
 }
 
 /** A lot's key: its frontage and where along it (the farm's and the square's, where they stand). */
@@ -139,7 +207,7 @@ function personOf({ path, lot, key, roleId, as = null, parent = null, lean = nul
   return {
     path, lot: key, use: lot.use, ...(lot.trade ? { trade: lot.trade } : {}), role: roleId, title: role.title, as, parent: parent?.path ?? null,
     service: role.service ?? null, uniform: service?.uniform ? role.service : null, room: service?.room ?? (isObj(role.room) ? role.room[usedAs(lot)] : role.room) ?? null,
-    slots: [...role.slots, ...(service?.slots ?? [])], sheet, ...(recurring ? { recurring: recurring.id, ...(recurring.name ? { name: recurring.name } : {}) } : {}),
+    slots: [...role.slots, ...(service?.slots ?? [])], sheet, ...(recurring ? { recurring: recurring.id, ...(recurring.name ? { name: recurring.name } : recurring.he ? { name: sheet.facets?.pole === 'female' ? recurring.she : recurring.he } : {}) } : {}),
   };
 }
 

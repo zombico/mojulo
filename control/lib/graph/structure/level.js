@@ -57,10 +57,16 @@ function reachedByFlights(read, ground) {
   return seen;
 }
 
+// a room named by its glyph ('B') or its name ('lounge'), when exactly one room has it (two bedrooms: neither)
+const byGlyph = (read, goal) => read.rooms.filter((r) => r.glyph != null && r.glyph === String(goal));
+const byName = (read, goal) => read.rooms.filter((r) => typeof r.name === 'string' && r.name.toLowerCase() === String(goal).toLowerCase());
+const one = (list) => (list.length === 1 ? list[0] : null);
+
 /**
  * The goal room: 'top' (the default) is the highest storey a flight reaches, and on it the room farthest from the
  * way in that is not circulation or a core (the deepest room: a level, not the room you start in); or a room tag
- * like '301'; or a role like 'openOffice'.
+ * like '301'; or a role like 'openOffice'; or, failing those, the one room with that glyph ('B') or name ('lounge').
+ * The tag and the role are read first, so a goal that named a room before still names it.
  */
 export function goalRoom(read, goal = 'top', from = null) {
   if (goal === 'top' || goal == null) {
@@ -72,7 +78,26 @@ export function goalRoom(read, goal = 'top', from = null) {
     const far = (r) => (from ? Math.hypot(centre(r.rect)[0] - from[0], centre(r.rect)[1] - from[1]) : r.area);
     return pool.slice().sort((a, b) => far(b) - far(a) || b.area - a.area)[0] || null;
   }
-  return read.rooms.find((r) => r.tag === String(goal)) || read.rooms.find((r) => r.role === goal) || null;
+  return read.rooms.find((r) => r.tag === String(goal)) || read.rooms.find((r) => r.role === goal)
+    || one(byGlyph(read, goal)) || one(byName(read, goal)) || null;
+}
+
+const GOALS_LISTED = 16;
+const say = (r) => `${r.tag} (${[r.name, r.role !== r.name ? r.role : null, r.glyph].filter(Boolean).join(', ')})`;
+/** Why a goal the walker starts in, or beside, is no goal, and the rooms that would be: not the start's, not a hall. */
+function startRefusal(read, goal, room, into) {
+  const rooms = read.rooms.filter((r) => r.tag !== into.tag && r.tag !== room.tag && !NOT_A_GOAL.has(r.role));
+  const listed = rooms.slice(0, GOALS_LISTED).map(say).join(', ') + (rooms.length > GOALS_LISTED ? `, and ${rooms.length - GOALS_LISTED} more` : '');
+  const where = room.tag === into.tag ? `the room the walker starts in` : `so near the way in that its zone holds the start`;
+  return `the goal '${goal}' is room ${say(room)}, ${where}: the level would end as it begins; name another room (${listed || 'none: add a room, or leave the goal out for \'top\''})`;
+}
+/** Why a goal names no room, and the rooms it could name instead: each one's tag, then its name, role and glyph. */
+function goalRefusal(read, goal) {
+  const many = byGlyph(read, goal).length > 1 ? byGlyph(read, goal) : byName(read, goal);
+  if (many.length > 1) return `the goal '${goal}' names ${many.length} rooms, ${many.map(say).join(', ')}: name one by its tag`;
+  const rooms = read.rooms.filter((r) => !NOT_A_GOAL.has(r.role));
+  const listed = rooms.slice(0, GOALS_LISTED).map(say).join(', ') + (rooms.length > GOALS_LISTED ? `, and ${rooms.length - GOALS_LISTED} more` : '');
+  return `the goal '${goal}' names no room: 'top', or a room's tag, role, glyph or name (${listed})`;
 }
 
 /** The flight's foot and head in plan: the middle of its rect at the low end of its climb, and at the high end. */
@@ -149,13 +174,18 @@ export function wallColliders(read, toWorld) {
   return out;
 }
 
+/** Plan feet to the building's World frame (a floor-kernel building's is reflected: world y = −plan y). */
+export function planToWorld(read) {
+  const flip = PLAN_FRAME.has(read.occupancy?.id ?? 'house');
+  return { flip, toWorld: (p) => [r2(p[0]), r2(flip ? -p[1] : p[1])] };
+}
+
 /**
  * The level a building makes: { spawn, heading, goal: { room, at }, route, colliders, frame } in world frame, or
  * { error } when it cannot make one (no door in, a goal that names no room, no flight to the goal's storey).
  */
-export function buildingLevel(read, { goal = 'top' } = {}) {
-  const flip = PLAN_FRAME.has(read.occupancy?.id ?? 'house');
-  const toWorld = (p) => [r2(p[0]), r2(flip ? -p[1] : p[1])];
+export function buildingLevel(read, { goal = 'top', radius = 3 } = {}) {
+  const { flip, toWorld } = planToWorld(read);
   const ground = read.storeys.some((s) => s.index === 0) ? 0 : read.storeys[0].index;
   const doors = read.elements.doors.filter((d) => d.storey === ground && d.exterior);
   const door = doors.find((d) => d.entry) || doors[0];
@@ -167,7 +197,13 @@ export function buildingLevel(read, { goal = 'top' } = {}) {
   const dx = rcx - door.at.x, dy = rcy - door.at.y, len = Math.hypot(dx, dy) || 1, inset = Math.min(3, len * 0.6);
   const spawnPlan = [door.at.x + (dx / len) * inset, door.at.y + (dy / len) * inset];
   const room = goalRoom(read, goal, [door.at.x, door.at.y]);
-  if (!room) return { error: `the goal '${goal}' names no room (a room tag like '301', a role, or 'top')` };
+  if (!room) return { error: goalRefusal(read, goal) };
+  // a goal the author named (a tag, role, glyph or name) is taken as named, so it may be the room the walker starts in,
+  // or stand so near the way in that its zone holds the start: the level would end as it begins ('top' never is)
+  if (goal !== 'top' && goal != null && room.storey === ground) {
+    const reach = Math.hypot(centre(room.rect)[0] - spawnPlan[0], centre(room.rect)[1] - spawnPlan[1]);
+    if (room.tag === into.tag || reach <= radius) return { error: startRefusal(read, goal, room, into) };
+  }
   const stairs = room.storey === ground ? [] : stairRoute(read, ground, room.storey);
   if (!stairs) return { error: `no stair climbs from L${ground + 1} to the goal's storey L${room.storey + 1}` };
   const st = (i) => read.storeys.find((s) => s.index === i);
@@ -321,12 +357,16 @@ function withStageLevel(m, ref) {
   // (`complete: false`: its result card put away, as a mission's is: the debrief is its own channel's)
   const game = { levelRef: ref, mechanics: [...(m.level.mechanics ?? []), ...doorMech, ...(m.level.exit === false ? [] : [exit])], fall: { mode: 'respawn' }, ...(m.level.complete === false ? { complete: false } : {}) };
   const doors = D ? { doors: [...(m.doors ?? []), { id: m.level.door, at: { side: '-y', u: D.u }, room: D.room, to: { map: 'outside', door: m.level.door } }] } : {};
-  const spawn = D ? [D.spawn[0], D.spawn[1], 0] : L.spawn, heading = D ? D.heading : L.heading;
+  const spawn = D ? D.spawn.slice() : L.spawn, heading = D ? D.heading : L.heading;
   // a recipe that brings its own pilot (a gameworld's hero) keeps it, its figures and its camera: only the game channel
-  if (Array.isArray(m.entities) && m.entities.some((e) => e && e.pilotable)) return { ...m, ...doors, game };
+  if (Array.isArray(m.entities) && m.entities.some((e) => e && e.pilotable)) return { ...m, ...doors, ...(m.heave && D ? { heave: { ...m.heave, drop: { at: D.spawn.slice(), half: [1.4, 0.9] } } } : {}), game };
+  // (a mover's house, worlds/controllable/heave.js: what is carried out is LOADED just inside its front door, where the walker
+  // comes in, clear of the door's own zone so a piece carried in never walks the mover out)
+  const heave = m.heave && D ? { heave: { ...m.heave, drop: { at: D.spawn.slice(), half: [1.4, 0.9] } } } : {};
   return {
     ...m,
     ...doors,
+    ...heave,
     game,
     // the stage's walls are its payload's colliders: the walker stops at them (no `colliders` here, which would replace them)
     // on storeys it looks for its ground just over its feet (it climbs a flight's treads, never onto the floor above)
@@ -380,12 +420,26 @@ function stageDoor(m, from = null) {
   const mp = m.program !== undefined ? withProgram(m) : m;
   const plan = planStage(mp.geocube !== undefined ? withGeocube(mp) : mp);
   const id = from ?? mp._program?.entry ?? plan.rooms[0].id, r = plan.rooms.find((q) => q.id === id) ?? plan.rooms[0];
-  const mid = r2((r.x0 + r.x1) / 2), y = r.y0;
-  return { room: r.id, u: r2(mid - r.x0), at: [mid, r2(y + 0.8), 0], half: [1.4, 0.7, 2], spawn: [mid, r2(y + 2.6), 0], heading: r2(Math.PI / 2) };
+  // (on its own floor: over a basement the way-in room stands a storey up, era/program-core.js)
+  const mid = r2((r.x0 + r.x1) / 2), y = r.y0, z = r2(r.z0 ?? 0);
+  return { room: r.id, u: r2(mid - r.x0), at: [mid, r2(y + 0.8), z], half: [1.4, 0.7, 2], spawn: [mid, r2(y + 2.6), z], heading: r2(Math.PI / 2) };
 }
 
 /** Is this manifest a building (on the rail, or a room-kit stage) that asks to be a level? */
 export const asksLevel = (m) => !!(m && typeof m === 'object' && m.level && typeof m.level === 'object' && !m.game);
+
+/**
+ * THE WRITE'S CHECK: a building recipe that asks to be a level, lowered as its read lowers it (`buildingLevel`), so a
+ * goal that names no room (or a building with no way in, or no stair to the goal) is refused where it is written, not
+ * first at the level's read. `read` is the building's structure read (null: it could not be read, and the read's own
+ * failure says so elsewhere). [] when it lowers, or when it does not ask; a stage or a kind that lowers its own level
+ * is checked by its world's resolve.
+ */
+export function levelErrors(m, read) {
+  if (!asksLevel(m) || m.kind === 'stage' || LEVEL_KINDS.has(m.kind) || !read) return [];
+  const L = buildingLevel(read, { goal: m.level.goal, radius: m.level.radius ?? 3 });
+  return L.error ? [`level: ${L.error} (card building-level)`] : [];
+}
 
 /**
  * A building manifest with its level lowered: the `game` channel (reach-exit at the goal, routed through the
@@ -399,7 +453,7 @@ export function withBuildingLevel(m, ref, read = null) {
   if (LEVEL_KINDS.has(m.kind)) return LEVEL_KINDS.get(m.kind)(m, ref);
   const r = read || readStructure(m);
   if (!r) return m;
-  const L = buildingLevel(r, { goal: m.level.goal });
+  const L = buildingLevel(r, { goal: m.level.goal, radius: m.level.radius ?? 3 });
   if (L.error) throw new Error(`level: ${L.error}`);
   const radius = m.level.radius ?? 3;
   // `door`: the building is an inside entered by a door from another level (a city's lot, a town's): its entry is that

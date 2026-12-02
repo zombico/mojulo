@@ -333,6 +333,9 @@ export function manaCss(scope = '.mana-root') {
     `${s} .mana-portrait[data-size=s] .mana-ph{width:${u(42)};height:${u(42)};font-size:${u(14)}}`, `${s} .mana-portrait[data-size=l] .mana-ph{width:${u(126)};height:${u(126)};font-size:${u(27)}}`,
     // (a fighter's art at full height: tall, the room a versus screen gives it)
     `${s} .mana-portrait[data-size=xl] .mana-ph{width:${u(290)};height:${u(440)};font-size:${u(54)}}`,
+    // (a portrait with its picture: the place taller than a bare face's, the picture cropped to it from its top third)
+    `${s} .mana-art{display:block;width:${u(120)};height:${u(150)};object-fit:cover;object-position:50% 30%;border:${v('rule-w')} solid ${v('line')};border-radius:calc(${v('radius')}*.6);background:${v('paper')}}`,
+    `${s} .mana-portrait[data-size=s] .mana-art{width:${u(48)};height:${u(60)}}`, `${s} .mana-portrait[data-size=l] .mana-art{width:${u(220)};height:${u(280)}}`, `${s} .mana-portrait[data-size=xl] .mana-art{width:${u(290)};height:${u(440)}}`,
     `${s} .mana-image{display:flex;align-items:flex-end;justify-content:center;border:${v('rule-w')} solid ${v('line')};border-radius:calc(${v('radius')}*.6);background:${X_BOX} ${v('paper')};aspect-ratio:16/9;width:100%;padding:${u(6)}}`,
     `${s} .mana-image[data-ratio=square]{aspect-ratio:1}`, `${s} .mana-image[data-ratio=tall]{aspect-ratio:3/4}`, `${s} .mana-image[data-ratio=banner]{aspect-ratio:4/1}`,
     `${s} .mana-badge{display:inline-block;padding:0 ${u(7.5)};border:${v('rule-w')} solid ${v('line')};border-radius:${u(12)};font:700 ${t('caption')}/1.5 ${v('mono')}}`,
@@ -911,6 +914,7 @@ export function lensCss(scope = '.mana-lens') {
 export function lettersCss(scope = '.mana-root') {
   const s = scope, L = `${s} [data-letters] .mana-letter`;
   return [
+    `${s} [data-letters] .mana-word{display:inline-block;white-space:nowrap}`,
     `${L}{display:inline-block;white-space:pre;animation-duration:calc(${v('dur')} * 3);animation-timing-function:${v('ease')};animation-fill-mode:both;animation-delay:calc(var(--n) * ${v('stagger')})}`,
     ...['rise', 'slam', 'wipe', 'track'].map((k) => `${s} [data-letters=${k}] .mana-letter{animation-name:mana-letter-${k}}`),
     `@keyframes mana-letter-rise{from{opacity:0;transform:translateY(calc(${v('travel')} * 3))}}`,

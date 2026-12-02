@@ -15,10 +15,12 @@
 export function buildCombatRanged(E) {
   const {
     sub, clamp, lerp3, fwdXY, rightXY, fwd3,
-    sightBlocked, nearestWallT, hitEgg, pointInEgg, latR,
+    sightBlocked, nearestWallT, landT, hitEgg, pointInEgg, latR,
     armReaction, comboDamage, absorbShield, boostStunFactor, breakGuards, matchStat,
     registerEntityAssert, registerWorldPass,
   } = E;
+  // (what cuts a line, a shot's or a round's: the nearer of a wall (a collider) and the land (core.js landT), its t or null)
+  const cutT = (a, b, colliders) => { const w = colliders ? nearestWallT(a, b, colliders) : null, l = landT(a, b); return w == null ? l : l == null ? w : Math.min(w, l); };
 
   // ── the WEAPON subsystem: fire, ammo, cooldown/ROF, auto-reload, hit resolution ──
   // A controlled entity can carry a `weapon`; each frame stepWeapon reads input.fire
@@ -84,7 +86,7 @@ export function buildCombatRanged(E) {
     const q = e.transform.pos, t0 = Math.max(0, (q[0] - C[0]) * d[0] + (q[1] - C[1]) * d[1] + (q[2] - C[2]) * d[2]);
     const S = [C[0] + d[0] * t0, C[1] + d[1] * t0, C[2] + d[2] * t0];
     let best = reach;
-    const wt = nearestWallT(S, far, state.colliders);
+    const wt = cutT(S, far, state.colliders);
     if (wt != null) best = t0 + wt * (reach - t0);
     // (and the ground under it, the plane a travelling round bursts on: a crosshair on open ground is on the ground, not
     // under it at the range, so a lobbed round aimed there comes down there)
@@ -113,7 +115,7 @@ export function buildCombatRanged(E) {
     if (!(L > 0.05)) return null;
     // (a hair short of the point: a wall the crosshair is on is what it is on, not cover in front of it)
     const k = 1 - 0.02 / L, Pn = [M[0] + (P[0] - M[0]) * k, M[1] + (P[1] - M[1]) * k, M[2] + (P[2] - M[2]) * k];
-    const t = nearestWallT(M, Pn, state.colliders);
+    const t = cutT(M, Pn, state.colliders);
     return t != null ? lerp3(M, Pn, t) : null;
   }
   // jammedAt(state, pos) → whether a chaff cloud jams `pos` now (state.jams: its place, its reach, its seconds)
@@ -154,7 +156,7 @@ export function buildCombatRanged(E) {
           if (tg === e || !(tg.body && tg.body.hittable && tg.body.egg) || tg.downed || tg.gone) continue;
           if (pointInEgg(pos, tg, w.projRadius || 0)) { hit = tg.id; break; }
         }
-        const wt = state.colliders ? nearestWallT(prev, pos, state.colliders) : null;
+        const wt = cutT(prev, pos, state.colliders);
         if (wt != null) pos = lerp3(prev, pos, wt);
         if (hit || wt != null || pos[2] <= 0) { if (pos[2] < 0) pos[2] = 0; pts.push(pos.slice()); break; }
       }
@@ -240,10 +242,13 @@ export function buildCombatRanged(E) {
       // muzzle flash's length; absent, the renderer's bolt and burst at fxScale, as before
       ...(w.round && typeof w.round === 'object' ? { round: { speed: w.round.speed > 0 ? w.round.speed : 800, flash: w.round.flash > 0 ? w.round.flash : 0.12, ...(typeof w.round.look === 'string' ? { look: w.round.look } : {}) } } : {}),
       smokeTrail: w.smokeTrail ?? true,    // lob projectile smoke trail toggle (grenades opt out; bazookas keep it)
-      // A THROWN WEAPON (opt-in, throw.js: a hand grenade's { dur, release, clip? }) and what its round does where it goes off
+      // (`hitGap` s: a body its rounds hurt is spared them that long, a stream one hit; absent, not a byte)
+      ...(w.hitGap > 0 ? { hitGap: w.hitGap } : {}),
+      // A THROWN WEAPON (opt-in, throw.js: a hand grenade's { dur, release, clip? }; `ai`, a foe's throw, mind.js: its mind
+      // winds the throw before the round leaves, as a pilot's press does) and what its round does where it goes off
       // (opt-in `effect`: 'frag' hurts, the default; 'stun' knocks out what sees it; 'chaff' jams radios and radars round
       // it, its `jam` { r (m), for (s) }); absent, a lob as before
-      ...(w.throw && typeof w.throw === 'object' ? { throw: { dur: w.throw.dur > 0 ? w.throw.dur : 1, release: Math.min(0.95, Math.max(0, w.throw.release ?? 0.5)), ...(w.throw.clip ? { clip: true } : {}) } } : {}),
+      ...(w.throw && typeof w.throw === 'object' ? { throw: { dur: w.throw.dur > 0 ? w.throw.dur : 1, release: Math.min(0.95, Math.max(0, w.throw.release ?? 0.5)), ...(w.throw.clip ? { clip: true } : {}), ...(w.throw.ai ? { ai: true } : {}) } } : {}),
       ...(w.effect === 'stun' || w.effect === 'chaff' || w.effect === 'frag' ? { effect: w.effect } : {}),
       ...(w.jam && typeof w.jam === 'object' ? { jam: { r: w.jam.r > 0 ? w.jam.r : 15, for: w.jam.for > 0 ? w.jam.for : 15 } } : {}),
       reticleDist: w.reticleDist ?? null, // how far ahead the crosshair marks the aim point (renderer)
@@ -498,7 +503,7 @@ export function buildCombatRanged(E) {
           gravity: w.projectileGravity || 0, splashRadius: w.splashRadius || 0, projRadius: w.projRadius || 0.5, prox: w.proximity || 0,
           // (a charged round carries the charge's damage, a bow's arrow drawn full; any other the weapon's own)
           damage: chargedShot ? shotDamage : (w.damage || 0), impact: shotImpact, born: state.time, age: 0, armTime: w.armTime || 0, fuse: w.fuse || 4, ...(w.projectileDrag ? { drag: w.projectileDrag } : {}),
-          fxColor: w.fxColor ?? null, fxScale: w.fxScale ?? null, smokeTrail: w.smokeTrail !== false, ...(w.knock ? { knock: w.knock } : {}),
+          fxColor: w.fxColor ?? null, fxScale: w.fxScale ?? null, smokeTrail: w.smokeTrail !== false, ...(w.knock ? { knock: w.knock } : {}), ...(w.hitGap > 0 ? { hitGap: w.hitGap } : {}),
           ...(w.round && w.round.look ? { look: w.round.look } : {}), ...(w.effect ? { effect: w.effect } : {}), ...(w.jam ? { jam: { ...w.jam } } : {}),          ...(w.noGround ? { noGround: true } : {}), ...(w.passTeam ? { passTeam: true } : {}),
         });
         e.lastShot = { mode: 'launch', t: state.time, from, to: null, charged: chargedShot };
@@ -600,10 +605,10 @@ export function buildCombatRanged(E) {
           if (conv) {
             // (converged: where the crosshair's ray meets a wall, else its range; and short of it where the muzzle's line
             // to that point meets cover first)
-            const wc = nearestWallT(origin, far, state.colliders), P = wc != null ? lerp3(origin, far, wc) : far, L = Math.hypot(P[0] - from[0], P[1] - from[1], P[2] - from[2]) || 1;
-            const Pn = [P[0] - (P[0] - from[0]) * 0.02 / L, P[1] - (P[1] - from[1]) * 0.02 / L, P[2] - (P[2] - from[2]) * 0.02 / L], wm = nearestWallT(from, Pn, state.colliders);
+            const wc = cutT(origin, far, state.colliders), P = wc != null ? lerp3(origin, far, wc) : far, L = Math.hypot(P[0] - from[0], P[1] - from[1], P[2] - from[2]) || 1;
+            const Pn = [P[0] - (P[0] - from[0]) * 0.02 / L, P[1] - (P[1] - from[1]) * 0.02 / L, P[2] - (P[2] - from[2]) * 0.02 / L], wm = cutT(from, Pn, state.colliders);
             to = wm != null ? lerp3(from, Pn, wm) : P;
-          } else { const wt = nearestWallT(from, far, state.colliders); to = wt != null ? lerp3(from, far, wt) : far; }
+          } else { const wt = cutT(from, far, state.colliders); to = wt != null ? lerp3(from, far, wt) : far; }
           e.lastShot = { mode: 'miss', t: state.time, from, to, charged: chargedShot, ...(w.blow ? { blow: w.blow } : {}), ...(w.pellets ? { pellets: w.pellets } : {}) };
         }
       }
@@ -645,9 +650,13 @@ export function buildCombatRanged(E) {
           const segLen = Math.hypot(p.pos[0] - prev[0], p.pos[1] - prev[1], p.pos[2] - prev[2]);
           const detR = (p.projRadius || 0) + (p.prox || 0);
           const passT = p.passTeam && state.byId && state.byId[p.owner] ? state.byId[p.owner].team : null;   // (a round through its own team)
+          // (a WARD, an asset defended (body.ward): the foes' to hit; a round of the pilot's side, teamless, goes through it)
+          const sideW = !(state.byId && state.byId[p.owner] && state.byId[p.owner].team);
           for (const tg of state.entities) {
             if (tg.id === p.owner || tg.invincible || !(tg.body && tg.body.hittable)) continue;   // i-frames take no hits
             if (passT && tg.team === passT) continue;
+            if (sideW && tg.body.ward) continue;
+            if (p.pierced && p.pierced[tg.id]) continue;   // (a PIERCING round strikes a body once and flies on: buster.js)
             const stepLen = Math.max(latR(tg) * 0.5, 1e-3);
             const n = Math.min(24, Math.max(1, Math.ceil(segLen / stepLen)));
             let hitPt = null;
@@ -662,14 +671,19 @@ export function buildCombatRanged(E) {
           }
         }
         // COVER: the round bursts where its travel segment first crosses a solid box (a shell into a
-        // wall detonates on the wall — its splash still catches anything hugging the far side within range).
+        // wall detonates on the wall — its splash still catches anything hugging the far side within range),
+        // or goes under the land (a rise between the gun and its mark: the world's ground, core.js landT; every
+        // round, a `noGround` one too, which flies on over and under the flat plane z = 0 alone).
         let wall = false;
-        if (p.age >= (p.armTime || 0) && state.colliders) {
-          const wt = nearestWallT(prev, p.pos, state.colliders);
+        if (p.age >= (p.armTime || 0)) {
+          const wt = cutT(prev, p.pos, state.colliders);
           if (wt != null) { const hp = lerp3(prev, p.pos, wt); p.pos[0] = hp[0]; p.pos[1] = hp[1]; p.pos[2] = hp[2]; wall = true; }
         }
         const ground = !p.noGround && p.pos[2] <= 0;   // a missile (noGround) flies on over and under z = 0
-        if (hitId != null || ground || wall || p.age >= (p.fuse || 4)) {
+        // (a PIERCING round, `pierced` its struck: a body met is struck and the round flies on; a wall, the ground or its
+        // fuse ends it as any other's)
+        if (hitId != null && p.pierced && !ground && !wall && p.age < (p.fuse || 4)) burstProjectile(state, p);
+        else if (hitId != null || ground || wall || p.age >= (p.fuse || 4)) {
           if (ground) p.pos[2] = 0;
           burstProjectile(state, p);
           ps.splice(i, 1);
@@ -718,9 +732,12 @@ export function buildCombatRanged(E) {
     const ownerTeam = state.byId && p.owner ? (state.byId[p.owner] && state.byId[p.owner].team) : null;   // TEAM: friendly-fire read
     for (const tg of state.entities) {
       if (tg.id === p.owner || tg.invincible || !(tg.body && tg.body.hittable)) continue;   // i-frames take no hits
+      if (!ownerTeam && tg.body.ward) continue;   // (a ward: no blast of the pilot's side touches it)
+      if (p.pierced && p.pierced[tg.id]) continue;
       // SPLASH catches a target whose EGG is within R of the burst (a direct hit is trivially inside).
       if (tg.body.egg) { if (!pointInEgg(p.pos, tg, R)) continue; }
       else { const v = sub(tg.transform.pos, p.pos); if (Math.hypot(v[0], v[1], v[2]) > R + (tg.body.radius || 0.5)) continue; }
+      if (p.pierced) p.pierced[tg.id] = true;
       // (in a level with knockback the splash falls off with proximity, knock.js splashNear; else it is whole)
       const near = E.splashNear ? E.splashNear(state, p, tg, R) : 1, dmg = (p.damage || 0) * near, imp = (p.impact || 0) * near;
       // TEAM friendly stagger: an ally caught in the blast is ROCKED, not hurt — no hp/shield/attribution,
@@ -729,6 +746,9 @@ export function buildCombatRanged(E) {
         if (Number.isFinite(tg.poise) && tg.staggerT == null) armReaction(tg, 'stagger');
         continue;
       }
+      // (a round with a HIT GAP, `weapon.hitGap` s, a foe's breath: a body its owner's rounds hurt is spared them that long,
+      // so a stream lands as one hit, not one a round; absent, every round as it always was)
+      if (p.hitGap > 0) { const G = tg.roundGap || (tg.roundGap = {}); if (G[p.owner] != null && state.time - G[p.owner] < p.hitGap) continue; G[p.owner] = state.time; }
       tg.hitFlash = state.time; tg.hits = (tg.hits || 0) + (p.hitsAs || 1);   // a missile (hitsAs) counts as that many hits (what hp-pools and fail-on-death charge)
       tg.burstHitAt = state.time;   // (a burst's hurt, not a blow's: knockout.js leaves it a hurt)
       tg.lastHitBy = p.owner;   // match-layer attribution (the round remembers its shooter)
@@ -781,7 +801,6 @@ export function buildCombatRanged(E) {
     else if (e.weapon) tickWeapon(e.weapon, dt);
     if (e.swingT == null && e.strikeCdT > 0) e.strikeCdT = Math.max(0, e.strikeCdT - dt);
     if (e.dodgeT == null && e.dodgeCdT > 0) e.dodgeCdT = Math.max(0, e.dodgeCdT - dt);
-    if (e.tackleT == null && e.tackleCdT > 0) e.tackleCdT = Math.max(0, e.tackleCdT - dt);   // ai NEWTYPE tackle-guard re-charge
     if (e.readyT > 0) e.readyT = Math.max(0, e.readyT - dt);
   }, 10);
 
@@ -792,7 +811,7 @@ export function buildCombatRanged(E) {
   // the global input — the no-ghost-fire invariant kept in both directions. A DROPPING suit
   // can't fire (control is suppressed mid-air), so its spawn guard can't break until it lands.
   E.registerEntityAction('weapon', (e, input, dt, state, world, owns) => {
-    const suppressed = owns.reaction || owns.drop || owns.clash || owns.cine;
+    const suppressed = owns.reaction || owns.drop;
     const firesForPilot = !e.pilotable || state.pilotId === e.id || E.seated(state, e);
     if (e.weapon && !suppressed && e.rule && e.rule.type === 'ai') stepWeapon(e, { fire: e.aiFire ? 1 : 0 }, dt, state);
     // (a moveset's hero, gameworld/combos.js: its sidearm on S, never mid-swing; L and H are its blades; a holster's
@@ -860,13 +879,13 @@ export function buildCombatRanged(E) {
     p.vel[0] = (n[0] / nl) * sp; p.vel[1] = (n[1] / nl) * sp; p.vel[2] = (n[2] / nl) * sp;
   }
   E.registerEntityAction('missiles', (e, input, dt, state, world, owns) => {
-    if (!(e.rule && e.rule.missiles) || owns.reaction || owns.drop || owns.cine) return;
+    if (!(e.rule && e.rule.missiles) || owns.reaction || owns.drop) return;
     const firesForPilot = !e.pilotable || state.pilotId === e.id || E.seated(state, e);
     stepMissiles(e, e.rule.type === 'ai' ? {} : firesForPilot ? input : {}, dt, state);
   }, 11);
-  // a body owner (reaction / drop / clash / cine) interrupts a held weapon charge.
+  // a body owner (reaction / drop) interrupts a held weapon charge.
   registerEntityAssert('charge-cancel', (e, dt, owns) => {
-    if (e.weapon && (owns.reaction || owns.drop || owns.clash || owns.cine)) cancelWeaponCharge(e.weapon);
+    if (e.weapon && (owns.reaction || owns.drop)) cancelWeaponCharge(e.weapon);
   }, 10);
   // R14: advance in-flight projectiles + adjudicate bursts (after all entities move, before cameras).
   // Also lazily seeds the fx pools on legacy states (projectiles/bursts here, clashes for melee).

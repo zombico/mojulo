@@ -3,7 +3,7 @@
 // way out), its first zone after it, a zone a block after that, travelled zone to zone. The concept on two cases, one
 // per path: the smallest world (its last block the goal) and one with zones after its first.
 import { describe, it, expect } from 'vitest';
-import { worldMapLevel, wildsLevel, WILDS, WORLD_MAP, PLACE_LIGHT } from './world-map.js';
+import { worldMapLevel, wildsLevel, WILDS, WORLD_MAP, PLACE_LIGHT, approachLevel, APPROACH } from './world-map.js';
 import { composeGameworld, MAP_FLORA } from './compose.js';
 import { readGeocube } from '../era/geocube.js';
 import { castingCall } from './foe-casting.js';
@@ -252,3 +252,74 @@ describe('a party RPG\'s wilds', () => {
   });
 });
 
+
+// THE SETTLEMENTS' LOOK (`town`, era/village-look.js): a world map asked for it marks its village's block and its town's
+// as a town, and no other; absent, no block says it
+describe('the world map\'s settlements', () => {
+  it('its village and its town are a town\'s region; the wilds are not', () => {
+    const K = worldMapLevel({ n: 3, town: 'storybook' }).level.glyphs.plan.key, seg = worldMapLevel({ n: 3, town: 'storybook' }).level.glyphs.segments;
+    const towned = Object.keys(K).filter((S) => K[S].town === 'storybook');
+    expect(towned.sort()).toEqual(Object.keys(seg).sort());
+    expect(towned.length).toBeGreaterThanOrEqual(2);
+    expect(Object.values(worldMapLevel({ n: 3 }).level.glyphs.plan.key).some((k) => k.town !== undefined)).toBe(false);
+  });
+});
+
+describe('a region of a chain (`names`, `climax`, `opening`)', () => {
+  it('its blocks named as given, its climax its own foes, come into with nothing taught; absent, the map as it was', () => {
+    const base = worldMapLevel({ n: 3 }).level;
+    expect(worldMapLevel({ n: 3, names: null, climax: null, opening: true }).level).toEqual(base);
+    const { level } = worldMapLevel({ n: 3, names: ['the shore', 'the dunes'], climax: { 'dragon-storm': 1 }, opening: false }), g = level.glyphs;
+    expect(g.plan.key.A.name).toBe('the shore'); expect(g.plan.key.B.name).toBe('the dunes'); expect(g.plan.key.C.name).toBe(base.glyphs.plan.key.C.name);
+    const beats = g.sketch.scenario.beats;
+    expect(beats.find((b) => b.kind === 'climax').foes).toEqual({ 'dragon-storm': 1 });
+    expect(beats.some((b) => b.teach)).toBe(false);
+    expect(beats.find((b) => b.at === 'A' && b.kind === 'arrival').say).toMatch(/the shore/);
+  });
+});
+
+import { PLAINS } from './world-map.js';
+describe('a region\'s plains (`plains`)', () => {
+  it('open blocks between the first zone and the town, a road straight across, a band beside it that holds nothing shut; none asked, as before', () => {
+    expect(worldMapLevel({ n: 3, plains: 0 }).level).toEqual(worldMapLevel({ n: 3 }).level);
+    const base = worldMapLevel({ n: 3 }).level.glyphs, g = worldMapLevel({ n: 3, plains: 2 }).level.glyphs, P = g.plan;
+    expect(P.route.length).toBe(base.plan.route.length + 2);
+    const [, , , F1, F2, T] = P.route;
+    for (const S of [F1, F2]) { expect(P.key[S].fill).toBe(PLAINS.fill); expect(P.key[S].name).toMatch(/plains|fields|downs/); }
+    // (the town after them, its tavern laid)
+    expect(P.key[T].fill).toBe(base.plan.key[base.plan.route[3]].fill);
+    expect(Object.values(g.segments[T].key).map((k) => k.use)).toContain('tavern');
+    const beats = g.sketch.scenario.beats, band = beats.find((b) => b.id === `${F1.toLowerCase()}-band`);
+    expect(band).toMatchObject({ kind: 'fight', at: F1 }); expect(band.opens).toBeUndefined();
+    // (beside the road, off it)
+    const rows = g.segments[F1]?.rows ?? null;
+    if (rows) expect(rows[band.tile[0]].replace(/\s+/g, '')[band.tile[1]]).not.toBe('#');
+    for (const l of lawsOf(worldMapLevel({ n: 3, plains: 2 }).level)) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+  });
+});
+
+// AN APPROACH (approachLevel): one block crossed west to east, the controls taught, an ambush up the road short of the way
+// on, the road on; ridden onto, getting down taught first (the ridden one: artesia.test.js)
+describe('an approach', () => {
+  it('one block: the controls, then a fight and the one that comes after it holding the way on, then the road on', () => {
+    const { level, ambush, tile } = approachLevel({ name: 'the old road' });
+    expect(level.glyphs.plan).toMatchObject({ rows: ['A'], route: ['A'] });
+    expect(level.glyphs.plan.key.A.ride).toBeUndefined();
+    const beats = level.glyphs.sketch.scenario.beats;
+    expect(beats.map((b) => b.id)).toEqual(['controls', APPROACH.ambush, APPROACH.rest, APPROACH.road]);
+    expect(beats[0].teach).toEqual(['move', 'look', 'jump', 'sprint']);
+    expect(beats.find((b) => b.id === APPROACH.rest)).toMatchObject({ after: ambush, opens: true, tile });
+    expect(approachLevel({ name: 'the old road', ridden: true }).level.glyphs.sketch.scenario.beats[0].teach[0]).toBe('dismount');
+    expect(() => readSketch(level.glyphs.sketch, readGrid({ tile: level.glyphs.tile, plan: level.glyphs.plan }).plan)).not.toThrow();
+  });
+});
+
+// A TOWN OF TRADES (`town`, a region's look): its village lets beds beside its hall; its town keeps an inn, a temple, a
+// smithy and a shop (gameworld/folk-cast.js peoples them); a map with no look, as it was
+describe('a world map\'s towns, with their look', () => {
+  it('lays the village\'s inn and the town\'s trades; without a look, as it was', () => {
+    const uses = (L) => Object.values(L.glyphs.segments).flatMap((v) => Object.values(v.key).map((k) => k.use)).sort();
+    expect(uses(worldMapLevel({ n: 3, town: 'storybook' }).level)).toEqual(['dwelling', 'hall', 'shop', 'tavern', 'tavern', 'temple', 'workshop']);
+    expect(uses(worldMapLevel({ n: 3 }).level)).toEqual(['dwelling', 'dwelling', 'hall', 'tavern']);
+  });
+});

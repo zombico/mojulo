@@ -223,6 +223,6 @@ export function heroOrders(G, { title, composed } = {}) {
       : [{ op: 'set', path: `/hero/${field}`, value }])) },
   })).filter((o) => o.args.patch.length);
   // the feel, once the hero stands: its gaits and stand, then any custom clips, as patches of the same sketch
-  const hero = G.characters.hero ?? {}, motion = hero.motion ? motionOrders(resolveMotion(hero.motion)) : null;
+  const hero = G.characters.hero ?? {}, motion = hero.motion ? motionOrders(resolveMotion(hero.motion, { scale: hero.looks?.body?.tune?.stature ?? 1 })) : null;
   return { mint, patches, ...(motion ? { motion } : {}), unread: C.unread };
 }

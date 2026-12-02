@@ -1,3 +1,76 @@
+// Re-pinned 2026-12-02 (the level's engine maker renamed `__beatsMakeEngine`, the ride's own loop keeping `__beatsEngine`):
+// audio and kitchen-sink. Checked: only those two moved.
+// Re-pinned 2026-12-01 (the level's sound through the play shell's context): audio and kitchen-sink. A level of the play
+// shell's own page plays through the shell's context and its own channel in it (`window.parent.__mojAudio`), every engine
+// made by `__beatsMakeEngine()`; a page alone, its own context as before. Checked: only those two moved.
+// Re-pinned 2026-12-01 (the level's sound unlocked from anywhere): the two fixtures with an audio channel (audio, kitchen-sink).
+// A press anywhere on the page (a touch pad's over the world too) unlocks it, and `__mojAudioUnlock` lets the game shell
+// unlock it inside its own gesture. Checked: only those two moved.
+// Re-pinned 2026-12-01 (a pilot's form, and a portrait's picture): every fixture that embeds the controllable runtime, its
+// pilot pick now taking the FORM another pick names (`<pilot>-<pick>` where the level stands one: the Galaxy Boy game's
+// power); and the six that carry mana-ui (brawl, mission, briefing, lesson, seat-lobby, holo), a portrait's `src` and its
+// sheet's .mana-art. Checked: with the runtime change reverted only those six moved; nothing else.
+// Re-pinned 2026-12-01 (1129-rc merged into the Star Saber branch): every fixture that embeds the controllable runtime. Each
+// side re-pinned its own emission (the counter tackle and clash gone; Galaxy Gear, the wall slide, the Star Saber); the
+// merged runtime carries both, so neither side's hashes hold. No emission changed beyond the two.
+// Re-pinned 2026-12-01 (no counter tackle, no clash): every fixture that embeds the controllable runtime. Two swings
+// that meet land as hits (combat-melee.js: no blade lock), a tackle into a swinging body is the plain body-check (no
+// topple, no boost refund, no shove-down cinematic or its follow-camera branch, rules-basic.js), and a mind neither
+// charges a raw swing nor rolls back off a clash (mind.js). Checked: only those eighteen fixtures moved; every other pin
+// held.
+// Re-pinned 2026-11-30 (a briefing's music): the briefing fixture, whose page asks the level's music for its piece as
+// its table comes up and gives it back at the launch (briefing-page.js __bfMusic). Checked: only it moved.
+// Re-pinned 2026-11-30 (a title's words kept whole): the fixtures that carry the mana-ui kernel (brawl, briefing, holo,
+// lesson, mission, seat-lobby), whose letters now hold each word together (kernel.js `.mana-word`). Checked: only those
+// fixtures moved; every other pin held.
+// Re-pinned 2026-11-30 (what is ground): every fixture that embeds the controllable runtime, whose ground grid now names
+// an instanced mesh a ray tests instance by instance (ground-grid.js, __mojCost.slow), and the crystal-light fixture,
+// whose pools and glows are no ground. Checked: only those fixtures moved; every other pin held.
+// Re-pinned 2026-11-30 (every frame's edge; a shot's far; a ship's roam): every fixture that embeds the controllable
+// runtime. Its input reads the blade's key (`slash`, index.js), the frame rule cuts with it (rules-frame.js edge), a
+// ship roams (frame-ship), and a shot stands off by its `far` and a corner high by an angle (rules-basic.js shot); the
+// edge's own channel (frame-edge.js) is emitted only where a figure carries an edge, which no fixture's does. Checked:
+// only the runtime files this change touches moved, and every other fixture's pin held.
+// Re-pinned 2026-11-30 (the land remembered): every fixture that embeds the controllable runtime. landT probes the
+// ground at a metre grid's points and keeps each answer for half a second of the world (core.js). Checked: the pins were
+// green on the commit before, and core.js is the one runtime file the change touches (form-land.js's still stones move
+// no fixture: a page that is not still emits as it did).
+// Re-pinned 2026-11-29 (a storey is not land): every fixture that embeds the controllable runtime. A surface over a line
+// is land only where nothing stands under the line at its own height (core.js landT). Checked: the pins were green on
+// the merged tree before it, and core.js is the one file the change touches.
+// Re-pinned 2026-12-01 (the Star Saber's beats): every fixture that embeds the controllable runtime. The moveset takes a
+// beat handed in by a runtime (combat-melee.js `input.beat`, worlds/controllable/saber-arts.js), taken only where a
+// moveset's tree has it (no fixture's does), and the special's keys take K (controls/schemes.js, beside the attack's J for
+// a saber hero's Moondragon). Each moves every such hash on its own; with both as they were, every one is back to its pin.
+// Re-pinned 2026-12-01 (Galaxy Gear's buster): every fixture that embeds the controllable runtime. A PIERCING round
+// (combat-ranged.js `pierced`) strikes each body once and flies on, and the buster's tap fires `count` rounds a press
+// (buster.js), each taken only by a round or a buster that names it (no fixture's does). Checked: with combat-ranged.js
+// and buster.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-01 (Galaxy Gear's armor): every fixture that embeds the controllable runtime. A body's `rule.armor`
+// scales the damage it takes (combat-hit.js comboDamage, foe.js's touch), taken only by a rule that names it (no
+// fixture's does). Checked: with combat-hit.js and foe.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-01 (the wall slide's own clip): every fixture that embeds the controllable runtime. The platform rule
+// plays a card's wall slide while the body clings (rules-platform.js `takes.wall`, taken only by a feel card that names
+// one, no fixture's does). Checked: with rules-platform.js as it was, every moved hash is back to its pin.
+// Re-pinned 2026-11-29 (the land is cover): every fixture that embeds the controllable runtime. A round, a shot and a
+// sight line are cut by the world's ground (core.js landT, sightBlocked; combat-ranged.js cutT), in every world with a
+// ground hook. Checked: with core.js and combat-ranged.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-11-28 (an asset defended): every fixture that embeds the controllable runtime. A round or a blast of the
+// pilot's side passes through a ward (combat-ranged.js `body.ward`, an asset defended) and a mind can be sent at ids
+// (mind.js pickTarget's id policy), each taken only by a body or a rule that names it (no fixture's does). Checked: with
+// those two files as they were, every moved hash is back to its pin.
+// Re-pinned 2026-11-27 (1116-rc merged into the frame rail): the fixtures whose emission both lines moved (the
+// controllable runtime and the game channel): the eighteen this line re-pinned below, and the candidate's new seat-lobby
+// fixture, which embeds the controllable runtime this line changed. Each is the two lines' emissions together, each
+// checked on its own line; the merge itself emits nothing new.
+// Re-pinned 2026-11-27 (a shot that pulls out): every fixture that embeds the controllable runtime. The shot rule gained
+// `pull` (rules-basic.js: opening out from its subjects over its time), taken only by a shot that names it (no
+// fixture's does). Checked: with rules-basic.js as it was, every moved hash is back to its pin.
+// Re-pinned 2026-11-27 (a shot's away; the screens' second pass): every fixture that embeds the controllable runtime, for
+// the shot rule's `away` (rules-basic.js: a body kept out of the frame, taken only by a shot that names it, no fixture's
+// does), and the game fixtures (game, kitchen-sink and its capture) for game-screens.js (the results screen no longer says
+// the game's title; the opening's loading draws every object once, emitted only with an opening, no fixture's has one).
+// Checked: with rules-basic.js as it was only the three game fixtures move, each the screens' source alone.
 // Re-pinned 2026-11-27 (the game's screens): the fixtures that carry the game channel (game, kitchen-sink and its
 // capture). Its result card is now the results screen (game-screens.js resultsScript, drawn as a level ends, never in a
 // capture), and a level with an `opening` carries its title screen (no fixture's does). Checked: with game.js as it was,
@@ -10,6 +83,9 @@
 // subjects, aims under big subjects and, tracking, looks again each second (cast.js resets that check as a shot is
 // set). Each is taken only by a scene's shot (no fixture's has one). Checked: with those two files as they were, every
 // moved hash is back to its pin; their worlds step as before.
+// Re-pinned 2026-11-26 (the chase eased through a turn): every fixture that embeds the controllable runtime. The follow
+// rule gained `lookEase` (rules-basic.js: the look ahead swings to a new heading at an eased rate, not at once), taken
+// only by a camera that names it (the cab's, gameworld/cars.js; no fixture's does): their worlds step as before.
 // Re-pinned 2026-11-23 (the jump's missing moves): every fixture that embeds the controllable runtime. The platform rule
 // gained `hang`, `landLag` and `pound` (rules-platform.js: the apex held, the landing's lag, the stomp attack), each
 // taken only by a rule that names it (no fixture's does). Checked: each moved hash is the old emission with only the
@@ -659,6 +735,10 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // (`game-shown`, two frames after ready) and when its end card is read (`game-card-done`: its time, a press after its
 // first moment, or at once with no card), so the play shell's flow goes on by events. Additions only: 14 lines each,
 // none removed.
+// Re-pinned 2026-11-26 (1124-geocity-refinement: a level warm before its veil lifts): `game`, `kitchen-sink` and
+// `kitchen-sink-capture`, the fixtures that embed the game channel. A hosted level says it is shown once its frames are
+// steady (game.js GAME_WARM, its warm watch inlined), no longer two frames on, and tells the shell it is warming up from
+// its first frame (`game-loading`). The two-frame line is replaced by the watch; nothing else moves.
 // Re-pinned 2026-11-09 (1109-flow-runner, phase 3: the stage): `game`, `kitchen-sink` and `kitchen-sink-capture`, the
 // fixtures that embed the game channel. Hosted, a level's scenes wait for the shell's params (`__mojWaitInit`, set as it
 // says ready, cleared as it starts), and a stage the shell's flow asks for (`params.__stage`) is handed to the scene
@@ -1210,3 +1290,52 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-11-25 (1124-mech-battle-kai-rail: an operation's briefing): `briefing` only. The table's roster is
 // headed in the design's word, a binding (`rosterTitle`: a squadron's Flight groups, an operation's Forces), where it
 // was the literal; a space mission's briefing says Flight groups as it did, so what it shows is as it was.
+// Re-pinned 2026-11-27 (1126-couch-closeout: a seat downed): every fixture that embeds the controllable runtime. Its
+// 'seat-falls' world pass also takes a seated body (seats 2 to 4) whose hp is spent once its collapse has played: a life,
+// then up beside the others with its hp whole, or out (rules-basic.js: the pass's head and tail, one constant). A world
+// without seats steps as before; no fixture seats a second player.
+// Re-pinned 2026-11-27 (1126-couch-closeout: a seat's hp spent): every fixture that embeds the controllable runtime. The
+// 'seat-falls' pass takes seat 1 downed too when the seats count lives, and a seat it brings up lets go of the cast's
+// fell (`castDown`) as well (rules-basic.js: one condition, one assignment, the comment). No fixture seats a second player.
+// Re-pinned 2026-11-27 (1126-couch-closeout: the level's zones answer every seat): `events`, `events-hud`, `action-hero`,
+// `shoot-live`, `kitchen-sink`, `kitchen-sink-capture`, the pages that embed the event bus. A zone's `watch` may be a
+// list of body ids, a level's seats (worlds/event-bus.js deriveZoneEvents: one line replaced); a string watches as before.
+// Re-pinned 2026-11-27 (1126-couch-closeout: seats against each other): every fixture that embeds the controllable
+// runtime. `spec.seats.downs: 'level'` (a match's frags owns its fallen) is read into `seatDownsLevel` and the
+// 'seat-falls' pass leaves a downed seat to it (core.js: two lines; rules-basic.js: one condition). No fixture seats two.
+// Pinned 2026-11-27 (1126-couch-closeout: the seat lobby): the `seat-lobby` fixture joins the matrix (two seats joining
+// by lobby: the seats block's lobby lines, controllable/index.js, and the lobby's own block, channels/seat-lobby.js, mana-ui
+// in a scope of its own, the level held until seat 1 starts it). Every other page is byte-identical, and a page whose
+// seats join drop-in, or have none, emits no lobby.
+// Re-pinned 2026-11-27 (1126-couch-closeout: a contest of presses): `events`, `events-hud`, `action-hero`, `shoot-live`,
+// `kitchen-sink`, `kitchen-sink-capture`, the pages that embed the event bus: its `argmax` verb (worlds/event-bus.js: a var
+// set to the place of the highest of a list, 0 for a draw; two RESERVED keys). And `seat-lobby`, the one page with seats:
+// __withSeats says each seat's fresh jump to the bus as press:<n> when the events channel wants them (one line; a page
+// whose bus hears no press:<n> sets no __mojPresses, so it sends none).
+// Re-pinned 2026-11-27 (1126-couch-closeout: a gunner seat): `seat-lobby`, the one page with seats. A seat's read takes
+// its pad's right stick as its look (controllable/index.js __seatSnap: a gunner's aim, turret.js), and the seats count a
+// crew seat with no body of its own (seatsScript's max). The turret's gunner (turret.js) is opt-in: no fixture carries one.
+// Re-pinned 2026-11-27 (1126-couch-closeout merged with 1116-rc): the candidate's pins, then this branch's emission over
+// them: every fixture that embeds the controllable runtime (a seat downed, a seat's hp spent, a match's own downs), the
+// pages that embed the event bus (a zone watching a list, argmax), and `seat-lobby` written. Every other page is the
+// candidate's, byte for byte.
+// Re-pinned 2026-11-27 (1127-split-screen: a view a seat): every fixture that embeds the controllable runtime. `seats.frame:
+// 'split'` gives each seat's body its own camera (core.js seatCams, stepped after the world's) and the group frame and
+// leash stand aside (rules-basic.js: two conditions). The page's split (__splitViews) is opt-in: no fixture splits.
+// Re-pinned 2026-11-27 (1127-split-screen: turns): every fixture that embeds the controllable runtime. `seats.turns` (the
+// alternating game) is read into `turnOf` (core.js), the pilot driven by its turn's seat (seatInput), and the 'seat-falls'
+// pass passes the turn on a fall, a down or its clock (rules-basic.js: passTurn, its dt). The page's chip marks the turn
+// on a page with seats (`seat-lobby`). No fixture takes turns.
+// Re-pinned 2026-11-28 (1127-split-screen merged with 1116-rc after #156): the candidate's pins, then this branch's
+// emission over them: every fixture that embeds the controllable runtime (the seat cameras, the group frame's gate,
+// turns) and `seat-lobby` (the same runtime). Every other page is the candidate's, byte for byte.
+// Re-pinned 2026-11-27 (1126-beastiary-update: a faced foe): the pages of the controllable channel carry the follow
+// camera's opt-in `face` (rules-basic.js: the chase held behind its target on the line from a foe, its look lifted toward
+// it: a boss arena's). Absent, the chase as it was; what every page shows is unchanged.
+// Re-pinned 2026-11-27 (1126-beastiary-update: a body standing breathes): the pages of the controllable channel play a
+// standing body's idle (and a moveset hero's fighting stance) on its own clock, the clip's seconds, where it had been
+// sampled at the gait's phase, which stands still on a body that stands: its breath was frozen at whatever the last step
+// left. A moving body, a held idle and a clip of two keys or fewer play as they did.
+// Re-pinned 2026-11-28 (1126-beastiary-update merged with 1116-rc after #157): the candidate's pins, then this branch's
+// emission over them: every fixture that embeds the controllable runtime (the follow camera's `face`, a standing body's
+// own clock). Every other page is the candidate's, byte for byte.

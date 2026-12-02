@@ -38,7 +38,7 @@
  *     does (blow: one of the hero's blows, `rule.stomp.blow` hp, and the pilot bounces `low`, or `high` with the jump
  *     held; hurts: the pilot is hit and bounced off; bounce: the pilot bounces and the foe takes nothing). Any other
  *     overlap with a foe that hurts by `touch` (`during: 'charge'`: only while it charges) hits the pilot: its hits
- *     counted (the bus's hit:<pilot>, which a level's hp takes), knocked back off it, and spared further touches for
+ *     counted (the bus's hit:<pilot>, which a level's hp takes), knocked back off it (`rule.stomp.knock` m, `hop` m/s up), and spared further touches for
  *     `rule.stomp.mercy` s; with `rule.stomp.hurt`, that much off a pilot body's own hp as well (a stats-bound body:
  *     the level's hp is the body's), downed at none. The pilot's `rule.stomp` is laid only where foes stand; a pilot without it touches but
  *     never stomps.
@@ -86,6 +86,15 @@ export function buildFoe(E) {
     return { moved, blocked: want > 0 && moved < want * 0.5, ledge: false };
   }
   const gait = (e, r, moved) => { e.gaitPhase = (e.gaitPhase || 0) + moved / (r.stride ?? 2.4); };
+  // (a body that POSES its own move's moments, `foe.poses`, a routed rail's beast, gameworld/foe-families.js: its brace, its
+  // dive and its stun each a state of its own at its share through, the figure's clip for it; without, the rest pose)
+  const posed = (e, name, u) => { e.moving = true; e.locomotion = name; e.gaitPhase = Math.max(0, Math.min(0.999, u)); };
+  // (a body with a WALK of its own, `walkStride` and `walkPace`, gameworld/foe-families.js: a step under its walk's pace
+  // walks, its phase by the walk's stride; one over it runs. Without them, the one gait as ever)
+  const paced = (e, r, moved, dt) => {
+    const w = r.walkStride > 0 && moved / Math.max(dt, 1e-6) < (r.walkPace ?? 0);
+    e.locomotion = w ? 'walk' : 'forward'; e.gaitPhase = (e.gaitPhase || 0) + moved / (w ? r.walkStride : (r.stride ?? 2.4));
+  };
   // the end of its stretch it walks to; it turns for the other at an end, a wall or a ledge
   // (its stretch: `ends` when its level laid them, else `stretch` m along the way it first faced, centred where it stood)
   function leg(e, r) {
@@ -140,7 +149,7 @@ export function buildFoe(E) {
     e.transform.heading = angleTo(e.transform.pos, end);
     const s = stepAlong(e, r, dt, world, Math.min(r.speed ?? 2, flat(e.transform.pos, end) / dt));
     if (s.ledge || s.blocked) e.foeLeg = 1 - e.foeLeg;
-    e.moving = s.moved > 0; e.locomotion = 'forward'; gait(e, r, s.moved);
+    e.moving = s.moved > 0; paced(e, r, s.moved, dt);
     // (`fire`: it fires its gun at a hero AHEAD of it as it goes, the trigger pulled and let go on alternate frames, its
     // cooldown the pace; one behind it it rolls on from, until it turns at its end and faces it)
     if (r.foe.fire && e.weapon) {
@@ -194,7 +203,7 @@ export function buildFoe(E) {
       const q = u / A;
       e.transform.pos[2] += H.height * 4 * q * (1 - q);
       e.moving = true; e.locomotion = 'forward'; gait(e, r, s.moved);
-    } else { settle(e, r, world); e.moving = false; e.locomotion = 'idle'; }
+    } else { settle(e, r, world); e.moving = false; e.locomotion = 'idle'; if (r.foe.poses) posed(e, 'brace', (u - A) / Math.max(0.05, 1 - A)); }
   }
 
   function dive(e, r, dt, world) {
@@ -214,13 +223,16 @@ export function buildFoe(E) {
       const a = e.foeT * 0.9, w = [perch[0] + Math.cos(a) * 2, perch[1] + Math.sin(a) * 2, perch[2]];
       fly(w, (r.speed ?? 3) * 0.5);
       const near = nearestPilot(e, world);
-      if (near && near.d < D.radius && !((e.foeCool || 0) > e.foeT)) { e.foeDive = 'brace'; e.foeT = 0; e.foeAim = [near.p.transform.pos[0], near.p.transform.pos[1], near.p.transform.pos[2] + 0.6]; }
+      // (it braces from the air: a flier still rising to its perch, met on the ground where it spawned, climbs first)
+      if (near && near.d < D.radius && t.pos[2] >= perch[2] - 0.5 && !((e.foeCool || 0) > e.foeT)) { e.foeDive = 'brace'; e.foeT = 0; e.foeAim = [near.p.transform.pos[0], near.p.transform.pos[1], near.p.transform.pos[2] + 0.6]; }
     } else if (S === 'brace') {
       t.heading = angleTo(t.pos, e.foeAim); e.moving = false; e.locomotion = 'idle';
+      if (r.foe.poses) posed(e, 'brace', e.foeT / Math.max(0.05, D.telegraph));
       if (e.foeT >= D.telegraph) { e.foeDive = 'dive'; e.foeT = 0; }
     } else if (S === 'dive') {
-      const g = groundAt(world, t.pos[0], t.pos[1], t.pos[2]);
-      if (fly(e.foeAim, D.speed) < 0.2 || (g != null && t.pos[2] <= g + 0.2)) { e.foeDive = 'climb'; e.foeT = 0; }
+      const g = groundAt(world, t.pos[0], t.pos[1], t.pos[2]), left = fly(e.foeAim, D.speed);
+      if (r.foe.poses) e.locomotion = 'dive';
+      if (left < 0.2 || (g != null && t.pos[2] <= g + 0.2)) { e.foeDive = 'climb'; e.foeT = 0; }
     } else if (fly(perch, (r.speed ?? 3) * 0.8) < 0.2) { e.foeDive = 'drift'; e.foeT = 0; e.foeCool = D.cooldown; }
   }
 
@@ -237,6 +249,7 @@ export function buildFoe(E) {
       if (Math.abs(dh) < 0.15) { e.foeRush = 'brace'; e.foeT = 0; }
     } else if (S === 'brace') {
       e.moving = false; e.locomotion = 'idle';
+      if (r.foe.poses) posed(e, 'brace', e.foeT / Math.max(0.05, R.brace));
       if (e.foeT >= R.brace) { e.foeRush = 'charge'; e.foeT = 0; e.foeRun = 0; }
     } else if (S === 'charge') {
       const s = stepAlong(e, r, dt, world, R.speed);
@@ -245,6 +258,7 @@ export function buildFoe(E) {
       else if (e.foeRun >= R.run) { e.foeRush = 'stun'; e.foeT = 0; e.foeStunFor = R.recover; }
     } else {
       e.moving = false; e.locomotion = 'idle';
+      if (r.foe.poses) posed(e, 'stun', e.foeT / Math.max(0.05, e.foeStunFor ?? R.recover));
       if (e.foeT >= (e.foeStunFor ?? R.recover)) { e.foeRush = 'watch'; e.foeT = 0; }
     }
   }
@@ -301,10 +315,12 @@ export function buildFoe(E) {
     if ((p.foeMercyT || 0) > 0 || p.invincible) return;
     p.hits = (p.hits || 0) + 1; p.lastHitBy = e.id; p.hitFlash = state.time;
     p.foeMercyT = S.mercy ?? DEF.mercy;
-    if (S.hurt > 0 && p.body && Number.isFinite(p.body.hp)) { p.body.hp = Math.max(0, p.body.hp - S.hurt); if (p.body.hp <= 0) { p.downed = true; p.moving = false; return; } }
+    if (S.hurt > 0 && p.body && Number.isFinite(p.body.hp)) { p.body.hp = Math.max(0, p.body.hp - S.hurt * (p.rule.armor > 0 && p.rule.armor < 1 ? p.rule.armor : 1)); if (p.body.hp <= 0) { p.downed = true; p.moving = false; return; } }
     const d = flat(e.transform.pos, p.transform.pos), ux = d > 1e-6 ? (p.transform.pos[0] - e.transform.pos[0]) / d : -Math.cos(p.transform.heading), uy = d > 1e-6 ? (p.transform.pos[1] - e.transform.pos[1]) / d : -Math.sin(p.transform.heading);
-    p.transform.pos[0] += ux * DEF.knock; p.transform.pos[1] += uy * DEF.knock;
-    if (p.vel) { p.vel[2] = Math.max(p.vel[2], DEF.hop); p.grounded = false; }
+    // (knocked back off it: the pilot's own `stomp.knock` m and `stomp.hop` m/s where its rule says them, else the default's)
+    const kn = S.knock ?? DEF.knock, hp = S.hop ?? DEF.hop;
+    p.transform.pos[0] += ux * kn; p.transform.pos[1] += uy * kn;
+    if (p.vel) { p.vel[2] = Math.max(p.vel[2], hp); p.grounded = false; }
     if (Number.isFinite(p.poise)) armReaction(p, 'stagger');
   }
   // a touch met by the pilot's guard up in front of it (combat-melee.js guardMeets): blocked (no hurt, the pilot set back

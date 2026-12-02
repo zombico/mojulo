@@ -35,7 +35,7 @@ import { MOTIFS } from '../polygonizer/station-loft-adorn.js';
 export { OUTFIT_LAWS_VERSION };
 /** THE GARMENT'S ROLES: where a detail sits. EDGE roles are lines (a hem, a cuff, an opening), FIELD roles areas, each
  * seated on the outermost layer that covers that place; a role nothing worn covers is absent */
-export const GARMENT_ROLES = Object.freeze({ collar: 'edge', opening: 'edge', placket: 'edge', hem: 'edge', cuffs: 'edge', waist: 'edge', legHem: 'edge', skirtHem: 'edge',
+export const GARMENT_ROLES = Object.freeze({ collar: 'edge', opening: 'edge', placket: 'edge', hem: 'edge', cuffs: 'edge', waist: 'edge', legHem: 'edge', skirtHem: 'edge', panelEdge: 'edge',
   yoke: 'field', chest: 'field', back: 'field', sleeveBand: 'field', skirtField: 'field' });
 /** THE DETAIL PRIMITIVES (phase 1: binding): each names the kinds of role it can sit on */
 export const DETAIL_PRIMS = Object.freeze({
@@ -49,6 +49,11 @@ const DIALS = ['stylize', 'fit', 'coverage', 'ornament'];
 
 /** the stocking's yoke: from this `u` of the torso up (a shirt's yoke is 3.2 … 4; a hand lower, so it reaches under the armhole) */
 const STOCKING_YOKE = 2.9;
+/** the ease at the waist's ring of cloth hung from it (outfit laws 3, m at the canonical height): a waistband's clearance */
+const WAIST_EASE = 0.004;
+/** a drape panel's two long edges as shares of its ring half (body-paint.js `t`): its outer face's first column and its
+ * last (the panel's ring runs over its outer face in eight columns, then its far edge, then back under) */
+const PANEL_EDGES = Object.freeze([[0, 0.1], [0.8, 0.88]]);
 /** Validate a build → error strings naming the choices */
 export function validateOutfitBuild(build) {
   if (!isOutfitBuild(build)) return ["outfit: { type: 'outfit', style, dials?, language?, pieces?, intent? }"];
@@ -128,6 +133,9 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
   // (outfit laws 2: a piece on the trunk carries its cloth over the shoulder, into its sleeve's head or to an armhole on the
   // shoulder point, on a body with shoulder forms, the tiered body's: body-garment.js `shoulder`; elsewhere it is no change)
   const shoulderOf = (sleeved) => ((build.laws ?? OUTFIT_LAWS_VERSION) >= 2 ? { shoulder: sleeved ? 'sleeved' : 'sleeveless' } : {});
+  // (outfit laws 3: cloth hung from the waist, a skirt, a coat's skirt, a drape panel, starts on what it is worn over and
+  // widens as the hips do, body-garment.js `waistEase`: never a shelf off the waistband)
+  const waistIn = (ease) => ((build.laws ?? OUTFIT_LAWS_VERSION) >= 3 ? { waistEase: r6(Math.min(ease, WAIST_EASE * k)) } : {});
 
   // ── 1 CUT + 2 FIT: the pieces, their windows on landmarks, their ease and hang
   const tops = [], bottoms = [], shoes = [], lengths = {};
@@ -154,7 +162,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
     const fam = bottom.family ?? 'woven', leg = lengths.skirt = stepLength('skirt', bottom.leg ?? 'knee', dials.coverage);
     const to = { micro: { part: 'thigh', run: 0.2 }, mini: { part: 'thigh', run: 0.45 }, knee: { part: 'thigh', run: 1 }, midi: { part: 'shank', run: 0.5 }, maxi: { part: 'shank', run: 0.9 } }[leg];
     bottoms.push({ id: 'skirt', fit: 'skirt', part: ['pelvis', 'thigh', ...(to.part === 'shank' ? ['shank'] : [])], from: structured ? { part: 'pelvis', u: 6 } : { part: 'thigh', u: 0 }, to,
-      ease: easeOf(fam) * (tuck ? 1.25 : 1), flare: [0, r6(SKIRT_CUTS[bottom.cut ?? 'aline'] * (1 + 0.5 * dials.stylize))], group: dress ? 'Top' : 'Bottom', ...(bottom.rigidity !== undefined ? { rigidity: bottom.rigidity } : {}) });
+      ease: easeOf(fam) * (tuck ? 1.25 : 1), ...waistIn(easeOf(fam) * (tuck ? 1.25 : 1)), flare: [0, r6(SKIRT_CUTS[bottom.cut ?? 'aline'] * (1 + 0.5 * dials.stylize))], group: dress ? 'Top' : 'Bottom', ...(bottom.rigidity !== undefined ? { rigidity: bottom.rigidity } : {}) });
   } else if (bottom) {
     // law 2: the leg TAPERS with the body unless its CUT says otherwise (TROUSER_CUTS: the ease's share and the hang's
     // share at its hem: skinny close and straight down, tapered the default, straight and wide falling away)
@@ -193,7 +201,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
     // that coincide shimmer through each other)
     const under = bottoms.find((E) => E.fit === 'skirt'), coatFlare = SKIRT_CUTS[outer.cut ?? 'aline'] * (1 + 0.5 * dials.stylize);
     if (to) outs.push({ id: 'outerSkirt', fit: 'skirt', part: ['pelvis', 'thigh', ...(to.part === 'shank' ? ['shank'] : [])], from: structured ? { part: 'pelvis', u: 6 } : { part: 'thigh', u: 0 }, to,
-      ease: r6(e * 1.3 + (under ? under.ease * 2 + 0.012 * k : 0)), flare: [0, r6(under ? Math.max(coatFlare, under.flare[1]) * 1.15 : coatFlare)], group: 'Outer' });
+      ease: r6(e * 1.3 + (under ? under.ease * 2 + 0.012 * k : 0)), ...waistIn(r6(e * 1.3 + (under ? under.ease * 2 + 0.012 * k : 0))), flare: [0, r6(under ? Math.max(coatFlare, under.flare[1]) * 1.15 : coatFlare)], group: 'Outer' });
     const arm = { cap: [0, 0.25], short: [0, 0.5], elbow: [0, 1], threeQuarter: [0, 1], long: [0, 1] }[sleeve];
     const fore = sleeve === 'threeQuarter' || sleeve === 'long' ? [0, sleeve === 'long' ? 0.9 : 0.5] : null;
     if (arm) outs.push({ id: 'outerSleeve', part: 'upperArm', run: arm, ease: e, ...(arm[1] < 1 ? { flare: [0, h] } : {}), ...(fore ? {} : { rings: { run: [arm[1] - EDGE.cuff] } }), group: 'Outer' });
@@ -220,7 +228,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
     AT[Q.at].forEach((c, ci) => { for (let k = 0; k < split; k++) { const a0 = c - arc / 2 + k * (w + gap);
       const id = `panel${i}${AT[Q.at].length > 1 ? names[ci + 1] : ''}${split > 1 ? String.fromCharCode(97 + k) : ''}`;
       panels.push({ id, fit: 'panel', part: ['pelvis', 'thigh', ...(to.part === 'shank' ? ['shank'] : [])], from: structured ? { part: 'pelvis', u: 6 } : { part: 'thigh', u: 0 }, to,
-        around: [r6(a0), r6(a0 + w)], ease: r6(easeOf(fam) * 1.5), flare: [0, r6(SKIRT_CUTS[Q.cut ?? 'aline'] * (1 + 0.5 * dials.stylize))], group: 'Panel', rigidity: Q.rigidity ?? 'soft', ...(Q.hem ? { hemCut: Q.hem } : {}) }); } });
+        around: [r6(a0), r6(a0 + w)], ease: r6(easeOf(fam) * 1.5), ...waistIn(r6(easeOf(fam) * 1.5)), flare: [0, r6(SKIRT_CUTS[Q.cut ?? 'aline'] * (1 + 0.5 * dials.stylize))], group: 'Panel', rigidity: Q.rigidity ?? 'soft', ...(Q.hem ? { hemCut: Q.hem } : {}) }); } });
   });
   // ── 2b FIT BY ZONE (law 2): a slot's own `fit` word over the dials. SKIN is a second skin, painted on the body's own
   // faces (body-paint.js: leggings, tights, a close undershirt), no thickness and no flare; FITTED follows the body in at
@@ -327,6 +335,9 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
     back: torsoTop ? { part: torsoTop, u: [1.2, 3.3], t: [0.6, 1] } : null,
     sleeveBand: sleeveTop ? { part: sleeveTop, run: [0.18, 0.32] } : null,
     skirtField: worn.has('outerSkirt') ? { part: 'outerSkirt_skirt', u: [4, 9] } : worn.has('skirt') ? { part: 'skirt_skirt', u: [4, 9] } : null,
+    // the drape panels' long edges, each panel's two (its outer face's first and last columns: a stripe its width an
+    // eighth of the panel's, piping down the seam it hangs over); a list of seats, one per edge
+    panelEdge: panels.some((Q) => worn.has(Q.id)) ? panels.filter((Q) => worn.has(Q.id)).flatMap((Q) => [{ part: `${Q.id}_panel`, t: PANEL_EDGES[0] }, { part: `${Q.id}_panel`, t: PANEL_EDGES[1] }]) : null,
   }).filter(([, v]) => v));
   // the WORKED seat of each role (embroidery's): a window as shares of the garment part (the shell's `share` measure,
   // alike on every body), the band an edge's motif runs in and the way it runs, or a field's emblem
@@ -346,7 +357,8 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
   const detailed = Array.isArray(build.detail), seatedDetail = [];
   build.detail?.forEach((D, i) => { const seat = roles[D.role];
     if (!seat) { warnings.push(`detail: no ${D.role} on this outfit for the ${D.prim}`); return; }
-    if (D.prim === 'binding') paint.push({ ...seat, group: D.group ?? DETAIL_PRIMS.binding.group });
+    if (D.prim === 'binding') for (const S of Array.isArray(seat) ? seat : [seat]) paint.push({ ...S, group: D.group ?? DETAIL_PRIMS.binding.group });
+    if (D.prim === 'embroidery' && !worked(D.role)) { warnings.push(`detail: an embroidery has no worked seat on the ${D.role}`); return; }
     if (D.prim === 'embroidery') { const W = worked(D.role);
       // a limb's garment is a part a side (`…_upperArmR`, `…_upperArmL`): the work goes on both
       const parts = /_(upperArm|foreArm|thigh|shank|shin|meta)$/.test(W.part) ? [`${W.part}R`, `${W.part}L`] : [W.part];

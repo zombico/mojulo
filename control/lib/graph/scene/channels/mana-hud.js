@@ -207,7 +207,7 @@ export function manaHudScript(hud, { game = false, rows = null, register = null,
     + `${hud.feed && hud.feed.immersive ? immersiveCss('#moj-mana-hud') : ''}${hud.feed && hud.feed.style ? styleMeterCss() : ''}${ways ? wayCss() : ''}${vit ? vitalsCss(vit.look) : ''}`;
   const styled = !!(hud.feed && hud.feed.style);
   const H = !!(hud.feed && hud.feed.hero);
-  const faces = !!(talk && talk.faces), speakers = (talk && talk.speakers) || {};
+  const faces = !!(talk && talk.faces), speakers = (talk && talk.speakers) || {}, lights = !!(talk && talk.lights);
   // (a HUD of the level's own making may bring its parts' look over the theme: a side map's, gameworld/side-map/hud.js)
   const sheetCss = hud.css ? `${css}\n${hud.css}` : css, SM = hud.feed && hud.feed.sidemap ? hud.feed.sidemap : null, SG = hud.feed && hud.feed.scroll ? hud.feed.scroll : null;
   // (a BOX's vitals, moments, boss and pause, gameworld/metroidvania/hud.js; and the HUD's SOUNDS where its look is heard,
@@ -412,7 +412,7 @@ ${styled ? '  let sTier = 0;\n' : ''}${vit ? `  // THE VITALS (game/hud-mana.js 
     if (e && typeof e.key === 'string') { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: e.key, code: e.code || e.key, bubbles: true, cancelable: true })); return; }
     if (e && typeof e.emit === 'string' && window.__mojBus && window.__mojBus.press) window.__mojBus.press(e.emit);
   }
-  const rt = manaUi.runtime(CFG.spec, { read: function (p) { return manaUi.readPath(st, p); }, act: ${HS ? "function (e, from) { if (e && typeof e.sound === 'string') { hsHear(e); return; } press(e, from); }" : 'press'}, now: function () { return clock; }${HS ? `, cues: ${json(HS.cues)}` : ''} });
+  const rt = manaUi.runtime(CFG.spec, { read: function (p) { return manaUi.readPath(st, p); }, act: ${HS ? "function (e, from) { if (e && typeof e.sound === 'string') { hsHear(e); return; } press(e, from); }" : 'press'}, now: function () { return clock; }${hud.count ? ', countUp: 0.8' : ''}${HS ? `, cues: ${json(HS.cues)}` : ''} });
   rt.glyphs({ keys: { jump: 'Space', steer: 'A · D' }, pad: { xbox: { jump: 'A', steer: 'L' }, playstation: { jump: '✕', steer: 'L' }, nintendo: { jump: 'B', steer: 'L' } }, touch: { jump: 'tap', steer: 'swipe' } });${SG ? `
   rt.glyphs(${json(manaGlyphs([SCHEMES.menu]))});   // (a scroll stage's menu: its pick and its back in the device's glyphs)` : ''}
   // (the device in hand: a touch screen, or the page told to be one, as the touch layer reads it)
@@ -443,11 +443,17 @@ ${styled ? '  let sTier = 0;\n' : ''}${vit ? `  // THE VITALS (game/hud-mana.js 
   function faceOf(who) {
     const C = window.__mojCtrl, W = C && C.world, B = C && C.bodies;
     if (!W || !B || (SPK[who] && SPK[who].portrait === 'none')) return null;
-    const id = W.byId[who] ? who : who === 'hero' ? W.pilotId : null, E = id && W.byId[id], b = id && B[id];
+    const id = W.byId[who] ? who : who === 'hero' ? W.pilotId : null, E = id && W.byId[id], b = id && B[id];${lights ? `
+    // (a GLOW member speaks as its light: its face its own glow, gameworld characters.js 'glow')
+    if (E && !E.gone && E.body && E.body.orb) return { who: id, light: E.body.color || '#dff0ff' };` : ''}
     return E && b && b.visible && !E.gone ? { who: id, b: b, h: (E.transform && E.transform.heading) || 0 } : null;
   }
   window.__mojTalkFace = function () {
-    const el = talkFace && talkRoot.querySelector('.mana-portrait .mana-ph');
+    const el = talkFace && talkRoot.querySelector('.mana-portrait .mana-ph');${lights ? `
+    // (a light's face: a bright core in its colour's glow, the box's own face put back when another speaks)
+    const ph = talkRoot.querySelector('.mana-portrait .mana-ph');
+    if (ph && ph.dataset.light && !(talkFace && talkFace.light)) { ph.style.background = ''; ph.style.color = ''; delete ph.dataset.light; }
+    if (el && talkFace.light) { __TF.hide(); const c = talkFace.light; el.style.background = 'radial-gradient(circle at 50% 46%, #ffffff 0 7%, ' + c + ' 20%, ' + c + '66 38%, ' + c + '22 56%, transparent 72%), #0d1118'; el.style.color = 'transparent'; el.dataset.light = '1'; return; }` : ''}
     if (el) __TF.draw(talkFace.who, talkFace.b, talkFace.h, el); else __TF.hide();
   };` : ''}
   function talkStep() {
@@ -516,7 +522,7 @@ ${race ? `    // (a race's lights: the karts held and the race's clock frozen, t
     if (logN < 0 || log.length < logN) logN = logN < 0 ? log.length : 0;
     for (let i = logN; i < log.length; i++) {
       const ev = log[i]; if (!ev || !ev.type) continue;
-      for (const b of ROWS.banners) if (glob(ev.type, b.on) && stands(b, V)) st.moments = st.moments.slice(-5).concat([{ id: 'b' + (seq++), text: hudSubst(b.text, V, { event: ev }) }]);
+      for (const b of ROWS.banners) if (glob(ev.type, b.on) && stands(b, V)) st.moments = st.moments.slice(-5).concat([{ id: 'b' + (seq++), text: hudSubst(b.text, V, { event: ev })${R && R.banners.some((b) => b.sub) ? ", ...(b.sub ? { sub: hudSubst(b.sub, V, { event: ev }) } : {})" : ''} }]);
       for (const tw of ROWS.toasts) if (tw.on && glob(ev.type, tw.on) && stands(tw, V)) line(tw, hudSubst(tw.text, V, { event: ev }));${R.places ? `
       // (a place: a location toast, its name and its line, the newest at the side)
       for (const pl of ROWS.places) if (glob(ev.type, pl.on) && stands(pl, V)) st.places = st.places.slice(-3).concat([{ id: 'p' + (seq++), text: hudSubst(pl.text, V, { event: ev }), sub: pl.sub ? hudSubst(pl.sub, V, { event: ev }) : '' }]);` : ''}
@@ -683,6 +689,8 @@ ${race ? `    if (RACE) {
     }
     // (a special weapon's column: the held gun's own energy, in its tint, while it has one; the buster has none)
     const smW = me && me.weapon && me.weapon.energyMax > 0 ? me.weapon : null;
+    // (GALAXY CRUSH's column: the hits it has taken, full a block short of none; empty while it plays)
+    if (SMF.crush && me) st.sm.crush = me.crush ? (me.crush.on ? 0 : Math.round(me.crush.fill * SMF.crush * 1000) / 1000) : 0;
     st.sm.weaponOn = !!smW; if (smW) { st.sm.weapon = Math.max(0, smW.energy ?? smW.energyMax); st.sm.weaponMax = smW.energyMax; }
     const smT = smW && typeof smW.fxColor === 'string' ? smW.fxColor : ''; if (smT !== smTint) { smTint = smT; if (smT) root.style.setProperty('--sm-weapon', smT); else root.style.removeProperty('--sm-weapon'); }
     if (F.sidemap.boss && V) {

@@ -192,11 +192,14 @@ import { readRunner } from '../worlds/controllable/runner.js';
 import { readEquipment } from './equipment.js';
 import { readMade } from './made.js';
 import { readQuick, LEVEL_GOAL_PARTS } from './quick.js';
+import { rideRowOf } from '../vehicle-registry/ride.js';
 import { readEscapeGoal } from './escape.js';
 import { readErrands } from './errand.js';
 import { readFactions } from './factions.js';
 import { readLaw, lawBestiary } from './law.js';
 import { readShops } from './shops.js';
+import { readMunicipal } from './municipal.js';
+import { readHidden } from './hidden-stars.js';
 import { readGauntletGoal } from './gauntlet.js';
 import { readBestiary, readLevelFoes, bestiaryOf } from './foes.js';
 import { readLevelStreet, brawlStreet } from './brawl-cast.js';
@@ -226,6 +229,10 @@ import { CAMERAS } from './cameras.js';
 import { readMechanics } from './mechanics.js';
 import { readWeather } from '../weather/weather.js';
 import { readHour } from '../era/geocube-hours.js';
+import { readClouds } from '../matte-paint/sky.js';
+import { readAtmosphere } from '../scene/channels/atmosphere.js';
+import { readCone } from '../scene/channels/view-cone.js';
+import { readFinish } from '../scene/page-light.js';
 import { readGeocube, cubeStreetLook } from '../era/geocube.js';
 import { PROGRAM_IDS } from '../era/programs.js';
 import { STRUCTURE_RAILS, hasStructureRails } from '../era/out-structures.js';
@@ -281,6 +288,11 @@ export const WORLD_STYLE = Object.freeze({
   terrain: 'which of the geocube\'s terrains (its heartbeat\'s when left out, else the cube\'s own)',
   domain: 'or one of the cube\'s levels (its domains)',
   hour: 'the cube lit at an hour: dawn, noon, dusk, night… or 0-24',
+  // (a town's and a district's: the geocube's own words for its sky, its air, its finish and its view cone, carried as its hour is)
+  clouds: 'a town\'s or a district\'s clouds: fair, overcast, storm…',
+  air: 'its air: haze, mist, fog',
+  finish: 'its finish: true (tone, sky in glass, bloom)',
+  cone: 'its view cone: true or a reach (m)',
   look: 'the look in words ("a grounded frontier of rust plains…", or { intent, seed? }): tunnelled from the kit, the ground drawn in it',
   pixel: 'the pixel look: true (4) or 2 to 8 screen pixels a drawn one',
   scenery: 'the land behind a side strip\'s lane: one of era/geocube-side.js SCENERIES, or a list laid segment by segment',
@@ -323,7 +335,7 @@ export const NATIVE = 'native';
 
 const ID = /^[a-z][a-z0-9-]{0,47}$/;
 // mode, review and brief are the workflow's (review.js, compose.js): read there, carried here
-const KEYS = ['id', 'name', 'seed', 'mode', 'review', 'brief', 'gameBrief', 'backdrop', 'intake', 'rail', 'megaworld', 'made', 'missions', 'quick', 'intent', 'feel', 'arsenal', 'juice', 'tempo', 'keying', 'grade', 'camera', 'screen', 'hud', 'topology', 'style', 'civilizations', 'levels', 'links', 'start', 'hub', 'characters', 'equipment', 'mechanics', 'battles', 'minigames', 'mounts', 'roll', 'moves', 'foes', 'story', 'quests', 'front', 'ui', 'flow', 'setup', 'wcd', 'qow', 'book', 'errands', 'factions', 'law', 'shops', 'xr', 'mainQuest', 'loop', 'room', 'sound', 'music', 'fights', 'loadout', 'styleMeter', 'trees', ...RESERVED];
+const KEYS = ['id', 'name', 'seed', 'mode', 'review', 'brief', 'gameBrief', 'backdrop', 'intake', 'rail', 'megaworld', 'made', 'missions', 'quick', 'ride', 'intent', 'feel', 'arsenal', 'juice', 'tempo', 'keying', 'grade', 'camera', 'screen', 'hud', 'topology', 'style', 'civilizations', 'levels', 'links', 'start', 'hub', 'characters', 'equipment', 'mechanics', 'battles', 'minigames', 'mounts', 'roll', 'moves', 'foes', 'story', 'quests', 'front', 'ui', 'flow', 'setup', 'wcd', 'qow', 'book', 'errands', 'factions', 'law', 'shops', 'municipal', 'hidden', 'xr', 'mainQuest', 'loop', 'room', 'sound', 'music', 'fights', 'loadout', 'styleMeter', 'trees', ...RESERVED];
 /** The recipe's own keys, read here (the chapter registry, chapters.js, gives each its chapter). */
 export const GAMEWORLD_KEYS = Object.freeze([...KEYS]);
 // THE HUD'S LOOK (`hud`): a mana-ui theme preset its levels' HUD wears (mana-ui/theme.js: a bare HUD's parts on the scene
@@ -333,7 +345,7 @@ function readHudLook(v) {
   if (typeof v !== 'string' || !THEMES[v]) throw new Error(`gameworld: hud is the look its HUD wears, a mana-ui theme: ${Object.keys(THEMES).join(', ')}`);
   return v;
 }
-const LEVEL_KEYS = ['name', 'seed', 'style', 'walk', 'ground', 'places', 'scenes', 'opening', 'building', 'city', 'roadway', 'arena', 'airspace', 'runner', 'goal', 'foes', 'geotown', 'geocity', 'glyphs', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania', 'segment', 'infiltration', 'script'];
+const LEVEL_KEYS = ['name', 'seed', 'style', 'walk', 'ground', 'places', 'scenes', 'opening', 'building', 'city', 'roadway', 'arena', 'deathmatch', 'mash', 'race', 'airspace', 'runner', 'goal', 'foes', 'geotown', 'geocity', 'glyphs', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania', 'segment', 'infiltration', 'script'];
 // a glyph-map level (level/grid.js, level/grid-scene.js): its grid and the stage's own words every tile takes
 // a glyph-map level's grid (level/grid.js): its rows, key and regions, or its plan and segments (level/plan.js)
 export const GRID_OF_GLYPHS = Object.freeze(['tile', 'rows', 'key', 'regions', 'plan', 'segments']);
@@ -376,6 +388,14 @@ const group = (k, v, at) => {
   for (const g of Object.keys(v)) if (!GROUPS[k].includes(g)) throw new Error(`gameworld: ${at}.${g} is not a ${k} setting a world hands down (${GROUPS[k].join(', ')})`);
   return { ...v };
 };
+// the words a town's or a district's geocube takes from its level's style: its hour, its clouds, its air, its finish (the
+// manifest's `light.finish`) and its view cone; a word the style leaves out is not carried (an absent one adds nothing)
+export function skyOfStyle(style) {
+  const out = {};
+  for (const k of ['hour', 'clouds', 'air', 'cone']) if (style[k] !== undefined) out[k] = style[k];
+  if (style.finish !== undefined) out.light = { finish: style.finish };
+  return out;
+}
 // a style (the world's or a level's)
 function readStyle(s, at) {
   if (s === undefined) return {};
@@ -393,6 +413,10 @@ function readStyle(s, at) {
     else if (k === 'weather') { try { out.weather = readWeather(v, `${at}.weather`); } catch (e) { throw new Error(`gameworld: ${e.message}`); } }
     else if (k === 'look') out.look = intentOf(v, `${at}.look`);
     else if (k === 'hour') { try { readHour(v); } catch (e) { throw new Error(`gameworld: ${at}.${e.message}`); } out.hour = v; }
+    else if (k === 'clouds' || k === 'air' || k === 'finish' || k === 'cone') {
+      try { k === 'clouds' ? readClouds(v) : k === 'air' ? readAtmosphere(v) : k === 'finish' ? readFinish({ finish: v }) : readCone(v); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^(light\.finish|clouds|air|cone)\b:?\s*/, `${k}: `)}`); }
+      out[k] = v;
+    }
     else if (k === 'palette') { try { out.palette = readPaletteSpec(v, `${at}.palette`); } catch (e) { throw new Error(`gameworld: ${e.message}`); } }
     else if (k === 'pixel') { if (!(v === true || (Number.isInteger(v) && v >= 2 && v <= 8))) throw new Error(`gameworld: ${at}.pixel is true or 2 to 8`); out.pixel = v === true ? 4 : v; }
     else if (GROUPS[k]) out[k] = group(k, v, `${at}.${k}`);
@@ -644,6 +668,14 @@ export function readGameworld(W) {
   if (!isObj(W.levels) || !Object.keys(W.levels).length) throw new Error('gameworld: levels is { <id>: { walk, … } }, at least one');
   // the BESTIARY (foes.js): the foe classes the world fields, each resolved once so a bad word says so here
   const quickGame = W.quick !== undefined && W.quick !== null;
+  // THE BOOK'S RIDE (11-28): the hero a vehicle, the quick door's ride words (vehicle-registry/ride.js rideOf); the road and
+  // trail stages are driven in it (runner.js bookRide)
+  if (W.ride !== undefined) {
+    const R = W.ride;
+    if (!isObj(R) || typeof R.ride !== 'string' || Object.keys(R).some((k) => !['ride', 'vehicle', 'tier', 'livery', 'wear'].includes(k))) throw new Error('gameworld: ride is { ride, vehicle?, tier?, livery?, wear? }: the hero a vehicle, as quick.ride words it');
+    if (!rideRowOf(R.ride)) throw new Error(`gameworld: ride.ride '${R.ride}' is not a ride (a car, coupe or van, or a vehicle the registry drives)`);
+    if (quickGame) throw new Error('gameworld: ride: a quick game rides by quick.ride');
+  }
   // (a quick brawl's or run & gun's crowd IS the world's bestiary: gameworld/brawl-cast.js)
   const brawlGame = quickGame && isObj(W.quick) && (W.quick.goal === 'brawl' || W.quick.goal === 'rungun');
   if (W.foes !== undefined && W.foes !== null && quickGame && !brawlGame) throw new Error('gameworld: foes: a quick game\'s foes are its goal\'s (quick.foe)');
@@ -743,6 +775,38 @@ export function readGameworld(W) {
       if (isObj(A) && A.weapons !== undefined && !(Array.isArray(A.weapons) && A.weapons.every((w) => WEAPON_ROLES[w]))) throw new Error(`gameworld: ${at}.arena.weapons is the guns laid on its floor, roles of ${Object.keys(WEAPON_ROLES).join(', ')} (each laid where the arena's lines serve it)`);
       if (isObj(A) && A.spawns !== undefined && !(Number.isInteger(A.spawns) && A.spawns >= 2 && A.spawns <= 8)) throw new Error(`gameworld: ${at}.arena.spawns is how many spawns it lays, 2 to 8`);
       if (L.walk === undefined) throw new Error(`gameworld: ${at}.arena is laid on a walk's first trail`);
+    }
+    // A DEATHMATCH (a book level form, 11-27): the match on the level's arena, the quick door's (quick.js goalMechanics,
+    // deathmatchCast) from the level's own words: its bots, its frag limit, its clock, its mode; laid on a walk's arena
+    if (L.deathmatch !== undefined) {
+      const D = L.deathmatch;
+      if (D !== true && !(isObj(D) && Object.keys(D).every((k) => ['bots', 'frags', 'seconds', 'mode'].includes(k)))) throw new Error(`gameworld: ${at}.deathmatch is true or { bots?, frags?, seconds?, mode? }: a match on the level's arena`);
+      if (isObj(D) && D.bots !== undefined && !(Number.isInteger(D.bots) && D.bots >= 1 && D.bots <= 7)) throw new Error(`gameworld: ${at}.deathmatch.bots is 1 to 7`);
+      if (isObj(D) && D.frags !== undefined && !(Number.isInteger(D.frags) && D.frags >= 1 && D.frags <= 50)) throw new Error(`gameworld: ${at}.deathmatch.frags is the limit, 1 to 50`);
+      if (isObj(D) && D.seconds !== undefined && !(Number.isInteger(D.seconds) && D.seconds >= 10 && D.seconds <= 600)) throw new Error(`gameworld: ${at}.deathmatch.seconds is the time limit, 10 to 600`);
+      if (isObj(D) && D.mode !== undefined && !['free-for-all', 'team', 'control'].includes(D.mode)) throw new Error(`gameworld: ${at}.deathmatch.mode is free-for-all, team or control`);
+      if (L.walk === undefined || L.arena === undefined) throw new Error(`gameworld: ${at}.deathmatch is fought on the level's arena: give it a walk and an arena`);
+      if (L.goal !== undefined) throw new Error(`gameworld: ${at}.deathmatch is the level's goal: no goal beside it`);
+    }
+    // A RACE (a book level form, 11-28): the quick door's race on the level's roadway (quick.js goalMechanics('race'),
+    // raceCast), the world's ride driven against its rivals for its laps
+    if (L.race !== undefined) {
+      const R = L.race;
+      if (R !== true && !(isObj(R) && Object.keys(R).every((k) => ['laps', 'rivals'].includes(k)))) throw new Error(`gameworld: ${at}.race is true or { laps?, rivals? }: a race on the level's roadway`);
+      if (isObj(R) && R.laps !== undefined && !(Number.isInteger(R.laps) && R.laps >= 1 && R.laps <= 9)) throw new Error(`gameworld: ${at}.race.laps is 1 to 9`);
+      if (isObj(R) && R.rivals !== undefined && !(Number.isInteger(R.rivals) && R.rivals >= 0 && R.rivals <= 7)) throw new Error(`gameworld: ${at}.race.rivals is 0 to 7`);
+      if (L.roadway === undefined) throw new Error(`gameworld: ${at}.race is run on the level's roadway: give it a roadway`);
+      if (W.ride === undefined) throw new Error(`gameworld: ${at}.race is driven: give the world a ride (ride: { ride })`);
+      if (L.goal !== undefined) throw new Error(`gameworld: ${at}.race is the level's goal: no goal beside it`);
+    }
+    // A PARTY ROUND (a book level form, 11-28): mechanics.js mash on the level's walk, its window or its race the level's
+    if (L.mash !== undefined) {
+      const M = L.mash;
+      if (M !== true && !(isObj(M) && Object.keys(M).every((k) => ['seconds', 'to'].includes(k)))) throw new Error(`gameworld: ${at}.mash is true or { seconds?, to? }: a party round on the level`);
+      if (isObj(M) && M.seconds !== undefined && !(Number.isInteger(M.seconds) && M.seconds >= 3 && M.seconds <= 120)) throw new Error(`gameworld: ${at}.mash.seconds is the window, 3 to 120`);
+      if (isObj(M) && M.to !== undefined && !(Number.isInteger(M.to) && M.to >= 5 && M.to <= 200)) throw new Error(`gameworld: ${at}.mash.to is a race's count, 5 to 200`);
+      if (L.walk === undefined) throw new Error(`gameworld: ${at}.mash is played on the level's ground: give it a walk`);
+      if (L.goal !== undefined || L.deathmatch !== undefined) throw new Error(`gameworld: ${at}.mash is the level's goal: no goal or deathmatch beside it`);
     }
     if (L.kitchen !== undefined) {
       // a kitchen level (gameworld/kitchen-shifts.js, laid by kitchen-level.js): its own room, its layout, its menu, its
@@ -1136,7 +1200,7 @@ export function readGameworld(W) {
   // laws advise (design_game's readout), a malformed one is refused here. Its core loop (core-loop.js) is read the same
   const mainQuest = W.mainQuest === undefined || W.mainQuest === null ? null : (() => { try { return readMainQuest(W.mainQuest, mainQuestContext(W)); } catch (e) { throw new Error(`gameworld: ${e.message}`); } })();
   try { readLoop(W.loop); } catch (e) { throw new Error(`gameworld: ${e.message}`); }
-  return { id: W.id, name: W.name ?? W.id, seed, style, civilizations, civIds, levels, ids, links, start, ...(megaworld ? { megaworld } : {}), ...(wcd ? { wcd } : {}), ...(qow ? { qow } : {}), ...(mainQuest ? { mainQuest } : {}), ...(errands ? { errands } : {}), ...(factions ? { factions } : {}), ...(law ? { law } : {}), ...(W.shops !== undefined && readShops(W.shops) ? { shops: readShops(W.shops) } : {}), ...(book ? { book } : {}), ...(characters ? { characters } : {}), ...(equipment ? { equipment } : {}), ...(mechanics ? { mechanics } : {}), ...(feel ? { feel } : {}), ...(W.juice !== undefined ? { juice: W.juice } : {}), ...(W.arsenal !== undefined ? { arsenal: W.arsenal } : {}), ...(W.sound !== undefined ? { sound: W.sound } : {}), ...(W.music !== undefined ? { music: W.music } : {}), ...(W.tempo !== undefined ? { tempo: W.tempo } : {}), ...(W.keying !== undefined ? { keying: W.keying } : {}), ...(W.trees !== undefined ? { trees: W.trees } : {}), ...(W.grade !== undefined ? { grade: W.grade } : {}), ...(W.battles !== undefined ? { battles: readBattles(W.battles, characters, ids) } : {}), ...(minigames ? { minigames } : {}), ...(W.mounts != null && W.mounts !== false ? { mounts: readMounts(W.mounts) } : {}), ...(W.roll != null && W.roll !== false ? { roll: readWorldRoll(W.roll) } : {}), ...(W.moves ? { moves: true } : {}), ...(foes ? { foes } : {}), ...(W.camera ? { camera: W.camera } : {}), ...(screen ? { screen: W.screen } : {}), ...(W.xr ? { xr: W.xr } : {}), ...(W.room !== undefined ? { room: W.room } : {}), ...(W.topology ? { topology: W.topology } : {}), ...(W.hub !== undefined ? { hub: W.hub } : {}), ...(W.quick ? { quick: W.quick } : {}), ...(W.front !== undefined ? { front: W.front } : {}), ...(W.hud !== undefined ? { hud: readHudLook(W.hud) } : {}), ...(W.ui !== undefined ? { ui: W.ui } : {}), ...(W.flow !== undefined ? { flow: W.flow } : {}), ...(W.setup !== undefined ? { setup: W.setup } : {}), ...(W.intent !== undefined ? { intent: W.intent } : {}), ...(typeof W.brief?.prompt === 'string' && characters?.casting ? { prompt: W.brief.prompt } : {}), ...(Object.keys(sceneSets).length ? { scenes: sceneSets } : {}), ...(W.story !== undefined ? { story: readStory(W.story) } : {}), ...(W.quests !== undefined ? { quests: readGameQuests(W.quests, readStory(W.story)) } : {}), ...(W.fights !== undefined ? { fights: W.fights } : {}), ...(W.loadout !== undefined ? { loadout: W.loadout } : {}), ...(W.styleMeter !== undefined ? { styleMeter: W.styleMeter } : {}), [READ]: true };
+  return { id: W.id, name: W.name ?? W.id, seed, style, civilizations, civIds, levels, ids, links, start, ...(megaworld ? { megaworld } : {}), ...(W.ride !== undefined ? { ride: JSON.parse(JSON.stringify(W.ride)) } : {}), ...(wcd ? { wcd } : {}), ...(qow ? { qow } : {}), ...(mainQuest ? { mainQuest } : {}), ...(errands ? { errands } : {}), ...(factions ? { factions } : {}), ...(law ? { law } : {}), ...(W.shops !== undefined && readShops(W.shops) ? { shops: readShops(W.shops) } : {}), ...(W.municipal !== undefined && readMunicipal(W.municipal) ? { municipal: readMunicipal(W.municipal) } : {}), ...(W.hidden !== undefined && readHidden(W.hidden) ? { hidden: readHidden(W.hidden) } : {}), ...(book ? { book } : {}), ...(characters ? { characters } : {}), ...(equipment ? { equipment } : {}), ...(mechanics ? { mechanics } : {}), ...(feel ? { feel } : {}), ...(W.juice !== undefined ? { juice: W.juice } : {}), ...(W.arsenal !== undefined ? { arsenal: W.arsenal } : {}), ...(W.sound !== undefined ? { sound: W.sound } : {}), ...(W.music !== undefined ? { music: W.music } : {}), ...(W.tempo !== undefined ? { tempo: W.tempo } : {}), ...(W.keying !== undefined ? { keying: W.keying } : {}), ...(W.trees !== undefined ? { trees: W.trees } : {}), ...(W.grade !== undefined ? { grade: W.grade } : {}), ...(W.battles !== undefined ? { battles: readBattles(W.battles, characters, ids) } : {}), ...(minigames ? { minigames } : {}), ...(W.mounts != null && W.mounts !== false ? { mounts: readMounts(W.mounts) } : {}), ...(W.roll != null && W.roll !== false ? { roll: readWorldRoll(W.roll) } : {}), ...(W.moves ? { moves: true } : {}), ...(foes ? { foes } : {}), ...(W.camera ? { camera: W.camera } : {}), ...(screen ? { screen: W.screen } : {}), ...(W.xr ? { xr: W.xr } : {}), ...(W.room !== undefined ? { room: W.room } : {}), ...(W.topology ? { topology: W.topology } : {}), ...(W.hub !== undefined ? { hub: W.hub } : {}), ...(W.quick ? { quick: W.quick } : {}), ...(W.front !== undefined ? { front: W.front } : {}), ...(W.hud !== undefined ? { hud: readHudLook(W.hud) } : {}), ...(W.ui !== undefined ? { ui: W.ui } : {}), ...(W.flow !== undefined ? { flow: W.flow } : {}), ...(W.setup !== undefined ? { setup: W.setup } : {}), ...(W.intent !== undefined ? { intent: W.intent } : {}), ...(typeof W.brief?.prompt === 'string' && characters?.casting ? { prompt: W.brief.prompt } : {}), ...(Object.keys(sceneSets).length ? { scenes: sceneSets } : {}), ...(W.story !== undefined ? { story: readStory(W.story) } : {}), ...(W.quests !== undefined ? { quests: readGameQuests(W.quests, readStory(W.story)) } : {}), ...(W.fights !== undefined ? { fights: W.fights } : {}), ...(W.loadout !== undefined ? { loadout: W.loadout } : {}), ...(W.styleMeter !== undefined ? { styleMeter: W.styleMeter } : {}), [READ]: true };
 }
 
 /**
@@ -1226,14 +1290,14 @@ export function resolveLevel(world, id) {
   // a geocity level: the district on the level's geocube (a morning valley unless the style names one), as a geotown's
   if (L.geocity) {
     const c0 = cubeInPalette(style.geocube ?? 'valley-morning', style.palette), c1 = typeof c0 === 'string' ? { from: c0 } : c0, cube = c1.era ? c1 : { ...c1, era: 'gen-7' };
-    return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, geocity: { spec: { ...L.geocity }, cube, ...(style.hour !== undefined ? { hour: style.hour } : {}) } };
+    return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, geocity: { spec: { ...L.geocity }, cube, ...skyOfStyle(style) } };
   }
   // a geotown level: the town on the level's geocube (a morning valley unless the style names one), read in the seventh
   // generation unless the cube names its era (a town walked is drawn as form); the style's hour its light
   if (L.geotown) {
     const c0 = cubeInPalette(style.geocube ?? 'valley-morning', style.palette), c1 = typeof c0 === 'string' ? { from: c0 } : c0, cube = c1.era ? c1 : { ...c1, era: 'gen-7' };
     const { enter = GEOTOWN_ENTER, ...spec } = L.geotown;
-    return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, geotown: { spec, cube, enter, ...(style.hour !== undefined ? { hour: style.hour } : {}) } };
+    return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, geotown: { spec, cube, enter, ...skyOfStyle(style) } };
   }
   // an industrial level: its yard's words and its mission's, its seed the level's unless the mission names one
   if (L.industrial !== undefined) { const spec = readMission(L.mission ?? true, 'mission'); return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, industrial: { I: readIndustrial(L.industrial, `levels.${id}.industrial`), spec, seed: spec.seed ?? (seed >>> 0) } }; }

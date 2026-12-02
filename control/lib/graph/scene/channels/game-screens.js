@@ -20,7 +20,8 @@
  *   screensCss()            → the screens' CSS (scoped .moj-sc)
  *   resultsScript()         → in-page: __mojResults(envelope, { hosted }) draws the results (and the screens' look, which
  *                             the opening shares: it is emitted after this)
- *   openingScript()         → in-page: __mojOpening(start) shows the opening and calls start() once pressed
+ *   openingScript()         → in-page: __mojOpening(start) shows the opening and calls start() once pressed; and
+ *                             __mojChapterCard(), the chapter's card alone, for a level hosted in its game's shell
  *   window.__mojScreens     { opening: 'loading' | 'ready' | 'card' | 'gone' | null, progress, results: null | { word, rows } }
  *
  * Import-free in the page: the strings below are the page's source.
@@ -94,7 +95,7 @@ export function openingScript() {
     // program is built and each mesh's buffers are on the card behind this screen: a camera turned onto what the
     // opening's shots never saw, the far ground, the stones, a foe not yet woken, would otherwise build it then)
     function warm() {
-      if (typeof renderer === 'undefined' || typeof scene === 'undefined' || typeof camera === 'undefined') return;
+      if (window.__mojWarm === false || typeof renderer === 'undefined' || typeof scene === 'undefined' || typeof camera === 'undefined') return;
       const kept = [];
       scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite || !o.visible) { kept.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } });
       try { if (renderer.compile) renderer.compile(scene, camera); renderer.render(scene, camera); } catch (e) { /* (a part that will not draw now draws as it comes) */ }
@@ -124,6 +125,17 @@ export function openingScript() {
       start();
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => { el.remove(); S.opening = 'gone'; }, ${SCREENS.fade * 1000}); }, ${SCREENS.card * 1000});
     }
+  }
+  // (a level hosted in its game's shell: the shell's own title and loading came first, so no opening; its chapter's card
+  // is laid over the level as it begins, as the opening lays it, and fades off)
+  function __mojChapterCard() {
+    const O = __GAME.opening;
+    if (!O || !O.chapter) return;
+    __scCss();
+    const el = document.createElement('div'); el.className = 'moj-sc card'; el.style.background = '#000'; __scLook(el);
+    el.innerHTML = '<div class="chap">' + (O.chapter.label ? '<div class="kick">' + __scEsc(O.chapter.label) + '</div>' : '') + '<div class="title">' + __scEsc(O.chapter.name || '') + '</div></div>';
+    document.body.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), ${SCREENS.fade * 1000}); }, ${SCREENS.card * 1000});
   }`;
 }
 

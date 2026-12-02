@@ -81,9 +81,13 @@ export function bodyMap(plan) {
     thigh, arm, neckSeg, hasMeta: !!seg('metaR'), chestW, torsoW, armX, hipW, tail: z('tail0') ?? null, top: torso.stations[torso.stations.length - 1], front: (h, top) => plumb(h, top, 1), back: (h, top) => plumb(h, top, -1) };
 }
 
+/** a tall belt's widest band (m, at the body's scale): a cincher's, a hand's width */
+const TALL_BELT = 0.1;
 const shell = (id, part, s, extra = {}) => ({ id, mode: 'shell', part, s: s.map(r3), t: 'wrap', nt: 16, ns: 2, ...extra });
 
 /** THE CATALOGUE: each kind's layer, class, colour role and compile (piece, body, groupOf) → { garments?, adorn?, segments? } */
+/** the parts a glove paints beside the hand, where the body has them: its digits and the bridge at its wrist */
+const GLOVED = Object.freeze(['thumb', 'index', 'middle', 'ring', 'little', 'pinky', 'wristBridge']);
 export const OUTFIT_KINDS = Object.freeze({
   // L2: a GOWN, a ROBE, a TUNIC: a fitted bodice and a skirt tailored from the waist to its hem
   gown: { layer: 2, cls: 'soft', colour: 'base', compile: (p, B, G, I) => gownOf(p, B, G, { hem: 'shin', flare: 0.45, material: 'silk' }) },
@@ -108,13 +112,19 @@ export const OUTFIT_KINDS = Object.freeze({
   wings: { layer: 3, cls: 'stiff', colour: 'secondary', compile: (p, B, G) => {
     const k = B.k, span = (p.span ?? 1) * k, rise = (p.rise ?? 0.9) * k, sw = Math.max(0, Math.min(1, p.sweep ?? 0));
     // (rooted on the back's own line at the shoulder blades, every body's: bodyMap `back`)
-    const z0 = B.top.z - 0.28 * k, z1 = B.top.z + rise, th = 0.012 * k, y0 = B.back(z0, B.top.z) - 0.05 * k;
+    // (outfit laws 3: rooted ON the trunk, read off its own measure, so a body of any build wears them on its back, a
+    // chibi's short narrow trunk as a man's: at the shoulder blades, WING_BLADE of the way from the shoulders to the
+    // waist; WING_ROOT of the trunk's half width there out from the spine; on the back's surface, set a little into it.
+    // Laws 1 and 2: the canonical offsets, 28 cm under the trunk's top, 12 cm out, 5 cm behind the back, as before)
+    const L3 = B.laws >= 3, zs = B.shoulder ?? B.top.z, z0 = L3 && B.waist != null ? zs - WING_BLADE * (zs - B.waist) : B.top.z - 0.28 * k;
+    const ringR = L3 ? B.ringAt(B.torso, z0).r : null, x0 = L3 ? WING_ROOT * (Array.isArray(ringR) ? ringR[0] : ringR) : 0.12 * k;
+    const z1 = B.top.z + rise, th = 0.012 * k, y0 = L3 ? B.back(z0, B.top.z) + 0.004 * k : B.back(z0, B.top.z) - 0.05 * k;
     // (the slices: t up the wing, its centre out from the spine and its half width, each a share of the span; SWEPT back
     // (`sweep` toward 1) the centre goes back along the body instead of out from it and the slice lies along it, so a
     // side view sees the wing whole)
     const T = [0, 0.2, 0.45, 0.7, 0.88, 1], CX = [0.15, 0.35, 0.6, 0.8, 0.9, 0.95], W = [0.06, 0.22, 0.35, 0.3, 0.15, 0.02];
     const along = sw >= 0.5, spar = G({ colour: p.spar ?? 'bone' }), out = [], rig = { joints: {}, bones: [], chains: {} };
-    const ctr = (sx, i, t) => [r3(sx * (0.12 * k + CX[i] * span * (1 - 0.75 * sw))), r3(y0 - 0.04 * k * t - CX[i] * span * sw), r3(z0 + (z1 - z0) * t)];
+    const ctr = (sx, i, t) => [r3(sx * (x0 + CX[i] * span * (1 - 0.75 * sw))), r3(y0 - 0.04 * k * t - CX[i] * span * sw), r3(z0 + (z1 - z0) * t)];
     // (a point on the wing's edge: `e` +1 the leading edge (out, or forward when swept), −1 the trailing)
     const edge = (sx, i, t, e) => { const c = ctr(sx, i, t), d = W[i] * span * e; return along ? [c[0], r3(c[1] + d), c[2]] : [r3(c[0] + sx * d), c[1], c[2]]; };
     const bone = (name, pts, r0, r1, bind) => { const st = pts.map((q, i) => ({ at: q, r: [r3(r0 + (r1 - r0) * (i / Math.max(1, pts.length - 1))), r3(r0 + (r1 - r0) * (i / Math.max(1, pts.length - 1)))] }));
@@ -163,7 +173,15 @@ export const OUTFIT_KINDS = Object.freeze({
     // (`drop`: worn that much of the torso's stations below the natural waist, toward the hips; `buckle: false`: no
     // buckle of its own, where a clasp worn over it is one)
     if (p.at === 'waist') { const s = Math.max(0.3, B.ringAt(B.torso, B.waist).s - (p.drop ?? 0)), waistBuckle = { ...buckle, w: r3(0.04 * B.k * bs), h: r3(0.034 * B.k * bs), bar: r3(0.008 * B.k) };
-      return { adorn: [shell(p.id ?? 'belt', 'torso', [Math.max(0, s - 0.28 * wd), s + 0.28 * wd], { nt: 14, mugen: r3(0.009 * B.k), thick: r3(0.012 * B.k * wd), group: G(p), signature: p.buckle === false ? { kind: 'studs', r: r3(0.002 * B.k), h: r3(0.001 * B.k), count: 1, m: 6, group: G(p) } : waistBuckle })] }; }
+      // (`motif`: the band worked with a border of it, the trim's colour, edge to edge round it, where no buckle is: a
+      // patterned belt whose clasp is a crest worn over it, station-loft-adorn.js MOTIFS)
+      // (`tall`: a cincher, its band as wide as its `width` makes its window, up to TALL_BELT, where the game body holds a
+      // belt's to 5.5 cm: authored-kit.js)
+      // (`clasp: { r?, colour? }`: a round plate of its own centred on its front, over its pattern, where a crest worn over
+      // a belt is placed off the body and a tall belt stands out past it; the game body draws it: authored-kit.js)
+      const sig = p.motif ? { kind: 'motif', name: p.motif, mode: 'border', w: r3(0.0025 * B.k * Math.min(2, wd)), lift: r3(0.0006 * B.k), group: G({ colour: p.motifColour ?? 'trim' }) }
+        : p.buckle === false ? { kind: 'studs', r: r3(0.002 * B.k), h: r3(0.001 * B.k), count: 1, m: 6, group: G(p) } : waistBuckle;
+      return { adorn: [shell(p.id ?? 'belt', 'torso', [Math.max(0, s - 0.28 * wd), s + 0.28 * wd], { nt: 14, mugen: r3(0.009 * B.k), thick: r3(0.012 * B.k * wd), group: G(p), ...(p.tall ? { tall: r3(TALL_BELT * B.k) } : {}), ...(p.clasp ? { clasp: { r: r3((p.clasp.r ?? 0.045) * B.k), group: G({ colour: p.clasp.colour ?? 'trim' }) } } : {}), signature: sig })] }; }
     // (`painted`: a band of the belt's colour on the hips themselves over `window`: it shows wherever the body shows
     // between two cloths, the gap between a shirt's hem and a skirt's top, and nothing worn can cover it wrongly)
     if (p.painted) return { paint: [{ part: 'pelvis', u: Array.isArray(p.window) ? p.window : [0, 2.4], group: G(p) }] };
@@ -177,6 +195,12 @@ export const OUTFIT_KINDS = Object.freeze({
   // L1: WRAPS at the wrists
   wraps: { layer: 1, cls: 'soft', colour: 'secondary', compile: (p, B, G) => ({ adorn: ['R', 'L'].map((S) => ({ id: `${p.id ?? 'wrap'}${S}`, mode: 'band', part: `foreArm${S}`, s: [1.25, 1.75], t: 'wrap', nt: 10, ns: 2, mugen: r3(0.008 * B.k), thick: r3(0.006 * B.k), group: G(p),
     signature: { kind: 'ribbon', k: 0, j: 1, spine: [[0, 0, 0], [0.01 * B.k, -0.02 * B.k, -0.04 * B.k], [0.015 * B.k, -0.03 * B.k, -0.09 * B.k]], width: r3(0.022 * B.k), thick: r3(0.002 * B.k), tip: 'swallow', group: G(p) } })) }) },
+  // L1: GLOVES: the hands and every finger the body has painted the glove's colour, and a turned-back cuff at the wrist
+  // (`cuff: false`, none); both hands
+  gloves: { layer: 1, cls: 'soft', colour: 'leather', compile: (p, B, G) => ({
+    paint: [{ part: ['hand', ...GLOVED.filter((n) => B.names.has(n))], group: G(p) }],
+    ...(p.cuff === false ? {} : { adorn: ['R', 'L'].map((S) => ({ id: `${p.id ?? 'glove'}${S}`, mode: 'shell', part: `foreArm${S}`, s: [1.55, 1.95], t: 'wrap', mugen: r3(0.01 * B.k), thick: r3(0.008 * B.k), edge: 'roll', interior: G({ colour: 'shade' }), group: G(p),
+      signature: { kind: 'studs', r: r3(0.004 * B.k), h: r3(0.002 * B.k), count: 2, m: 6, group: G({ colour: 'trim' }) } })) }) }) },
   // L4: ARMOUR pieces (rigid; one bone each)
   // ARMOUR AS GAMES DRAW IT (armor/principles.js laws 13–15): a plate stays WITHIN the figure's own width (`within`, its
   // thickness past it at most: no shoulder carried out past the arm), no plate covers a whole part (each piece is
@@ -201,21 +225,36 @@ export const OUTFIT_KINDS = Object.freeze({
       plate(S, `${base}${S}`, { part: 'torso', over: [`upperArm${S}`], s: capWindow(B), t: [1.1, 2.9], ns: 7, mugen: r3(mugen + 3 * th * 0.6), crown: r3(0.016 * B.k), rad: r3(0.05 * B.k), support: 3.45, ramp: 0.5,
         ...(p.float ? { hover: true } : { liner: { group: G({ colour: 'shade' }), seat: r3(0.004 * B.k) } }), signature: armourMotif(p, B, G) })]) }; } },
   // a BRACER in two bands (the wrist and the forearm), the skin or sleeve between them
-  bracers: { layer: 4, cls: 'rigid', colour: 'leather', compile: (p, B, G, I) => ({ adorn: (I.symmetry === 'symmetric' ? ['R', 'L'] : [I.side ?? 'R']).flatMap((S) => [[0.62, 0.86], [0.94, 1.2]].map((s, i) => ({ id: `${p.id ?? 'bracer'}${S}${i ? '' : 'Wrist'}`, mode: 'shell', part: `foreArm${S}`, s, t: 'wrap', mugen: r3(0.012 * B.k), thick: r3(0.01 * B.k), edge: 'roll', crown: r3(0.004 * B.k), interior: G({ colour: 'shade' }), group: G(p), rigid: true,
+  // (a `pair` on both arms whatever the order, as arm rings are)
+  bracers: { layer: 4, cls: 'rigid', colour: 'leather', compile: (p, B, G, I) => ({ adorn: (I.symmetry === 'symmetric' || p.pair ? ['R', 'L'] : [I.side ?? 'R']).flatMap((S) => [[0.62, 0.86], [0.94, 1.2]].map((s, i) => ({ id: `${p.id ?? 'bracer'}${S}${i ? '' : 'Wrist'}`, mode: 'shell', part: `foreArm${S}`, s, t: 'wrap', mugen: r3(0.012 * B.k), thick: r3(0.01 * B.k), edge: 'roll', crown: r3(0.004 * B.k), interior: G({ colour: 'shade' }), group: G(p), rigid: true,
     signature: i ? { kind: 'motif', name: p.motif ?? 'key', mode: 'border', w: r3(0.0025 * B.k), lift: r3(0.0004 * B.k), group: G({ colour: 'shade' }) } : { kind: 'studs', r: r3(0.006 * B.k), h: r3(0.003 * B.k), count: 3, m: 6, group: G({ colour: 'trim' }) } }))) }) },
   // L7: a BOW (`at`: back | collar | wrists; `tails` m, `loops` false for a scarf's knot): a knot, two loops standing out
   // of it, and two tails flowing from it as strands (hero-flow.js); `rigidity` the tails' (flowing by default)
   bow: { layer: 7, cls: 'soft', colour: 'accent', compile: (p, B, G) => bowOf(p, B, G) },
   // L7: a CHAIN OF OFFICE or a MEDALLION on a cord: a disc hanging at the chest, under the face
   chain: { layer: 7, cls: 'loose', colour: 'accent', compile: (p, B, G) => necklaceOf(p, B, G, { r: 0.055, heavy: 1.6 }) },
+  // a COWL: soft rolls of cloth round the neck, lower at the front and wider over the shoulders each (cowlOf)
+  cowl: { layer: 7, cls: 'soft', colour: 'secondary', compile: (p, B, G) => cowlOf(p, B, G) },
   medallion: { layer: 7, cls: 'loose', colour: 'accent', compile: (p, B, G) => (p.mount === 'harness' ? mountedOf(p, B, G, { r: 0.05 }) : necklaceOf(p, B, G, { r: 0.05, heavy: 1 })) },
   // BANDS: level lines of braid round the chest (`count`, two; `at`: the lowest's place between the waist and the
   // shoulder line, 0 to 1, `gap` between them the same way), thin and in the trim, each closed on its buttons: a bandsman's jacket said in two strokes
   bands: { layer: 4, cls: 'stiff', colour: 'trim', compile: (p, B, G) => { const n = Math.max(1, Math.min(4, p.count ?? 2)), s0 = B.ringAt(B.torso, B.waist).s, s1 = B.ringAt(B.torso, B.shoulder).s, at = s0 + (p.at ?? 0.3) * (s1 - s0), gap = (p.gap ?? 0.22) * (s1 - s0), w = p.width ?? 0.03;
     // (across the FRONT only, `arc` of each half from the centre line: the braid of a jacket's front, not a hoop)
+    // (`standoff`, `thick` (m): how far it stands off what it lies on and how deep it is, a braid sewn flat or a bar proud)
     const arc = p.arc ?? 1.2;
-    return { adorn: Array.from({ length: n }, (_, i) => ['R', 'L'].map((S) => ({ ...shell(`${p.id ?? 'band'}${i + 1}${S}`, 'torso', [at + i * gap - w, at + i * gap + w], { ns: 1, nt: 8, mugen: r3(0.008 * B.k), thick: r3(0.006 * B.k), group: G(p) }), side: S, t: [0, arc],
-      signature: { kind: 'studs', r: r3(0.007 * B.k), h: r3(0.004 * B.k), count: 1, m: 8, group: G(p) } }))).flat() }; } },
+    return { adorn: Array.from({ length: n }, (_, i) => ['R', 'L'].map((S) => ({ ...shell(`${p.id ?? 'band'}${i + 1}${S}`, 'torso', [at + i * gap - w, at + i * gap + w], { ns: 1, nt: 8, mugen: r3((p.standoff ?? 0.008) * B.k), thick: r3((p.thick ?? 0.006) * B.k), group: G(p) }), side: S, t: [0, arc],
+      // (`motif`: the band worked with a border of it, MOTIFS' name, a fleur's a royal house's braid, its strokes as bold as
+      // the band is broad, as a belt's are; `motifMode: 'emblem'` one of it at `motifSize` (m) on each half, its own
+      // proportions kept, where a border tiles it small; else its stud)
+      signature: p.motif ? { kind: 'motif', name: p.motif, ...(p.motifMode === 'emblem' ? { mode: 'emblem', size: r3((p.motifSize ?? 0.07) * B.k) } : { mode: 'border' }), w: r3(0.0025 * B.k * Math.min(3, Math.max(1, w / 0.05))), lift: r3(0.0006 * B.k), group: G({ colour: p.motifColour ?? 'trim' }) } : { kind: 'studs', r: r3(0.007 * B.k), h: r3(0.004 * B.k), count: 1, m: 8, group: G(p) } }))).flat() }; } },
+  // a PLACKET: a strip down the middle of the front from the waist to the collar (`width`, a share of each half from the
+  // centre line, as a band's `arc`), its own colour, buttoned down each side of it (`buttons` a side, the trim's; 0 for
+  // a plain strip): the
+  // line that ties a dress coat's front together
+  placket: { layer: 4, cls: 'stiff', colour: 'secondary', compile: (p, B, G) => {
+    const s0 = B.ringAt(B.torso, B.waist).s, s1 = B.ringAt(B.torso, B.shoulder).s, w = p.width ?? 0.08, n = p.buttons ?? 4;
+    return { adorn: ['R', 'L'].map((S) => ({ ...shell(`${p.id ?? 'placket'}${S}`, 'torso', [s0, s0 + (p.to ?? 1) * (s1 - s0)], { ns: 4, nt: 2, mugen: r3((p.standoff ?? 0.004) * B.k), thick: r3((p.thick ?? 0.003) * B.k), group: G(p) }), side: S, t: [0, w],
+      signature: { kind: 'studs', r: r3((n > 0 ? 0.007 : 0.002) * B.k), h: r3((n > 0 ? 0.004 : 0.001) * B.k), count: Math.max(1, n), m: 10, group: G({ colour: n > 0 ? 'trim' : p.colour ?? 'secondary' }) } })) }; } },
   // a MIDRIFF: the close top's cloth on the belly repainted in another colour (`colour`), from the hips up to `to`
   // (a share of the way from the waist to the shoulder line): a bodice in two colours on one garment; `group`: a
   // cloth of the cut by name (`Bottom`: the legs' own), so the two are one colour whatever it is
@@ -307,7 +346,10 @@ export const OUTFIT_KINDS = Object.freeze({
   // `cover` (0.4 … 1, default 0.8, the base proportion): how much of the chest's front it takes, across (to 0.8) and
   // down. At 0.8 the cloth shows at the sides and under the fauld; the whole front (1) is for a heavily ornamented plate
   // alone, asked for by name, never a default: an over-covered chest is a slab again
-  chestPlate: { layer: 4, cls: 'rigid', colour: 'secondary', compile: (p, B, G, I) => { const base = p.id ?? 'chestPlate', cuirass = p.cut === 'cuirass', cv = Math.max(0.4, Math.min(1, p.cover ?? 0.8)), w = (x) => r3(x * Math.min(1, (0.5 + 0.7 * cv) / 1.06));   // past 0.8 it grows DOWN (the full fauld), never wider
+  chestPlate: { layer: 4, cls: 'rigid', colour: 'secondary', compile: (p, B, G, I) => { const base = p.id ?? 'chestPlate', cuirass = p.cut === 'cuirass', cv = Math.max(0.4, Math.min(1, p.cover ?? 0.8)), w0 = (x) => x * Math.min(1, (0.5 + 0.7 * cv) / 1.06);   // past 0.8 it grows DOWN (the full fauld), never wider
+    // (`width`: the share of the chest's width seen from the front that the plate spans, 0.4 … 1: its wrap round the ring
+    // the angle whose sine it is, every lame narrowed with it; absent, as it was drawn)
+    const wide = Number.isFinite(p.width) ? Math.asin(Math.max(0.4, Math.min(1, p.width))) / Math.PI / w0(cuirass ? 0.3 : 0.34) : 1, w = (x) => r3(w0(x) * wide);
     const plate = (S, id, s, t, extra) => ({ id, mode: 'shell', part: 'torso', side: S, share: true, s, t, nt: 12, ns: 5, mugen: r3(0.012 * B.k), thick: r3(0.012 * B.k), edge: 'roll', within: r3(0.018 * B.k), slab: r3(0.02 * B.k), interior: G({ colour: 'shade' }), rad: r3(0.06 * B.k), group: G(p), rigid: true, ...extra });
     // the fauld tapers toward the waist (each lame narrower than the one above): the plate follows the figure in, not out
     // the fauld: fewer lames the less it covers (the cloth of the belly showing under it), each narrower down to the waist
@@ -419,7 +461,7 @@ function necklaceOf(p, B, G, { r, heavy = 1 }) {
   // (the neck's radius: a chain's `rA`; outfit laws 2 reads a lofted neck too (the hero's), by its lowest ring, where
   // laws 1 found no radius there and left the necklace off)
   const rn = n ? (n.rA === undefined && B.laws >= 2 && n.stations?.length ? rad(n.stations[0].r) : rad(n.rA)) : 0.1 * k;
-  const T = B.top, top = T.z, tr = Array.isArray(T.r) ? T.r : [T.r, T.r], tyc = T.yc ?? 0;
+  const top = B.top.z;
   // (outfit laws 2: WORN OVER THE BODICE, under a cloak or a mantle: it clears the close cloth already on the chest (each
   // layer's ease, the cut's shirt and a robe's bodice stacked, B.worn), so the pendant hangs on the outermost bodice
   // instead of on the skin under it, and it lies at the NECK'S ROOT behind, close round the neck, where laws 1 hung it
@@ -428,18 +470,8 @@ function necklaceOf(p, B, G, { r, heavy = 1 }) {
   const over = onChest.length ? onChest.reduce((t, g) => t + (g.ease ?? 0), 0) + (B.round ?? 0) : 0;
   const bead = 0.011 * heavy * k, link = 0.0055 * heavy * k, clear = 0.01 * k + bead + over, N = 40;
   const zNape = Math.max(nb[2], top) + (L2 ? 0.02 : 0.05) * k, zFront = top - (p.drop ?? 0.17) * k * (0.9 + 0.1 * heavy);
-  const yBack = nb[1] - rn * (L2 ? 1.05 : 1.15), yFront = B.front(zFront, top + 1) + clear, Rx = L2 ? rn * 1.25 + 0.01 * k + over : rn * 1.45 + 0.015 * k;
-  // the loop in its tilted plane: a = 0 the front (lowest), a = π the nape (highest)
-  let P = Array.from({ length: N }, (_, i) => { const a = 2 * Math.PI * i / N, c = Math.cos(a);
-    return [Math.sin(a) * Rx, (yBack + yFront) / 2 + c * (yFront - yBack) / 2, (zNape + zFront) / 2 - c * (zNape - zFront) / 2]; });
-  // laid on the body: lifted onto the shoulders' top where it would pass inside them, out onto the chest's front below it
-  const lay = (q) => { let [x, y, z] = q; const inTop = (x / tr[0]) ** 2 + ((y - tyc) / tr[1]) ** 2 < 1;
-    if (inTop && z < top + clear) z = top + clear;
-    if (z < top && y > tyc) y = Math.max(y, B.front(z, top + 1) + clear);
-    return [x, y, z]; };
-  P = P.map(lay);
-  for (let pass = 0; pass < 4; pass++) P = P.map((q, i) => lay(q.map((v, d) => (P[(i + N - 1) % N][d] + 2 * v + P[(i + 1) % N][d]) / 4)));   // smoothed, laid again
-  const pts = [...P, P[0]].map((q) => q.map(r3)), bottom = pts[0];
+  const yBack = nb[1] - rn * (L2 ? 1.05 : 1.15), Rx = L2 ? rn * 1.25 + 0.01 * k + over : rn * 1.45 + 0.015 * k;
+  const pts = neckLoop(B, { zNape, zFront, yBack, Rx, clear, N }), bottom = pts[0];
   const rp = r3(r * k), cz = r3(bottom[2] - bead - rp * 1.05), cy = bottom[1], chainG = G({ colour: p.cordColour ?? 'accent' });
   const carrier = (sid, signature) => ({ id: sid, mode: 'shell', part: 'torso', share: true, s: [0.9, 0.95], t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: r3(0.001 * k), group: chainG, ghost: true, stack: false, signature });
   return { adorn: [
@@ -449,6 +481,52 @@ function necklaceOf(p, B, G, { r, heavy = 1 }) {
     carrier(`${id}Pendant`, { kind: 'disc', c: [0, r3(cy + 0.004 * k), cz], n: [0, 1, 0.12], r: rp, h: r3(0.014 * k), m: 16, rim: 0.6, group: G(p) }),
   ] };
 }
+/** A LOOP ROUND THE NECK laid on the body (a necklace's chain, a cowl's roll): in its tilted plane, `N` points from the
+ * front (lowest, `zFront`) round to the nape (highest, `zNape`, `yBack`), `Rx` wide; lifted onto the shoulders' top where
+ * it would pass inside them and out onto the chest's front below it, `clear` off them; smoothed and laid again. Closed:
+ * its last point its first. `swing`: its front carried that far aside (a fold's swoop). */
+function neckLoop(B, { zNape, zFront, yBack, Rx, clear, N = 40, swing = 0 }) {
+  const T = B.top, top = T.z, tr = Array.isArray(T.r) ? T.r : [T.r, T.r], tyc = T.yc ?? 0, yFront = B.front(zFront, top + 1) + clear;
+  // the loop in its tilted plane: a = 0 the front (lowest), a = π the nape (highest)
+  let P = Array.from({ length: N }, (_, i) => { const a = 2 * Math.PI * i / N, c = Math.cos(a);
+    return [swing ? Math.sin(a) * Rx + swing * (1 + c) / 2 : Math.sin(a) * Rx, (yBack + yFront) / 2 + c * (yFront - yBack) / 2, (zNape + zFront) / 2 - c * (zNape - zFront) / 2]; });
+  // laid on the body: lifted onto the shoulders' top where it would pass inside them, out onto the chest's front below it
+  const lay = (q) => { let [x, y, z] = q; const inTop = (x / tr[0]) ** 2 + ((y - tyc) / tr[1]) ** 2 < 1;
+    if (inTop && z < top + clear) z = top + clear;
+    if (z < top && y > tyc) y = Math.max(y, B.front(z, top + 1) + clear);
+    return [x, y, z]; };
+  P = P.map(lay);
+  for (let pass = 0; pass < 4; pass++) P = P.map((q, i) => lay(q.map((v, d) => (P[(i + N - 1) % N][d] + 2 * v + P[(i + 1) % N][d]) / 4)));   // smoothed, laid again
+  return [...P, P[0]].map((q) => q.map(r3));
+}
+
+/** A COWL: soft ROLLS of cloth round the neck (`rolls`, three), as a cowl neck drapes: the first close round the neck's
+ * root, each after it lower at the front by `step` (a share of a metre) and wider over the shoulders by `spread`, so they
+ * lie on one another down onto the collarbones and the shoulders' caps, a U at the throat; each a soft tube `thick`
+ * through, fullest at the front where the cloth gathers and thinner round the nape (where a cape hung from it falls). The
+ * cloak's cloth (`colour`, the secondary); `drop`: the first roll's front below the shoulders' top. */
+function cowlOf(p, B, G) {
+  const id = p.id ?? 'cowl', k = B.k, n = Math.max(1, Math.min(4, p.rolls ?? 3)), nb = B.J.neckBase ?? [0, 0, B.top.z], ns = B.neckSeg, N = 40;
+  const rn = ns ? (ns.rA === undefined && ns.stations?.length ? rad(ns.stations[0].r) : rad(ns.rA)) : 0.1 * k, top = B.top.z;
+  // (over the close cloth on the chest, and over a hood worn down that it lies on: the cloak's own drape under its rolls)
+  const onChest = (B.worn || []).filter((g) => (!g.fit || (g.fit === 'hood' && g.worn === 'down')) && (Array.isArray(g.part) ? g.part : [g.part]).includes('torso'));
+  const over = onChest.reduce((t, g) => t + (g.ease ?? 0) + (g.fit === 'hood' ? 2 * (g.thick ?? 0) : 0), 0) + (B.round ?? 0);
+  return { adorn: Array.from({ length: n }, (_, i) => {
+    // (each roll a flat fold, deep across and tall up the body, overlapping the one above; the lower ones dipping
+    // further at the front, a U, and swung a little aside, one way then the other)
+    const r = (p.thick ?? 0.024) * k * (1 + 0.12 * i), clear = r * 0.5 + over;
+    const zNape = Math.max(nb[2], top) + (0.02 - 0.018 * i) * k, zFront = top - ((p.drop ?? 0.065) + i * (p.step ?? 0.038) * (1 + 0.25 * i)) * k;
+    const yBack = nb[1] - rn * 1.05 - r * 0.4, Rx = rn * 1.15 + r * 0.7 + over + i * (p.spread ?? 0.032) * k;
+    const closed = neckLoop(B, { zNape, zFront, yBack, Rx, clear, N, swing: r3((i % 2 ? 1 : -1) * 0.012 * i * k) }), open = closed.slice(0, -1);
+    // (its ends meet at the nape, under the cape, never at the throat)
+    const loop = [...open.slice(N / 2), ...open.slice(0, N / 2)], pts = [...loop, loop[0]];
+    // (fullest at the front where the cloth gathers, thinner round the nape)
+    const radii = loop.map((_, j) => r3(r * (0.7 + 0.3 * (1 + Math.cos((2 * Math.PI * (j + N / 2 + 0.5)) / N)) / 2)));
+    return { id: `${id}${i + 1}`, mode: 'shell', part: 'torso', share: true, s: [0.9, 0.95], t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: r3(0.001 * k), group: G(p), ghost: true, stack: false,
+      signature: { kind: 'polyline', pts, r: radii, sides: 10, squash: [0.5, 1.25], group: G(p) } };
+  }) };
+}
+
 /** a MEDALLION MOUNTED on the harness: the boss where its straps cross on the chest */
 function mountedOf(p, B, G, { r }) {
   const k = B.k, S = B.torso.stations, u = 1.9, i = Math.min(S.length - 2, Math.floor(u)), z = S[i].z + (S[i + 1].z - S[i].z) * (u - i);
@@ -463,8 +541,9 @@ function crestOf(p, B, G, I) {
   const z = waist ? B.waist + (p.lift ?? -0.05) * B.k : S[i].z + (S[i + 1].z - S[i].z) * (u - i) + (p.lift ?? 0.1) * B.k;
   const sg = (p.side ?? I.side ?? 'R') === 'R' ? 1 : -1, x = waist ? 0 : r3(sg * B.chestW * (p.out ?? 0.2)), y = B.front(z, z) + (waist ? (p.proud ?? 0.02) * B.k : 0), n = waist ? [0, 1, 0.05] : [r3(sg * 0.25), 1, 0.15], r = (p.r ?? 0.042) * k, id = p.id ?? 'crest';
   const boss = (name, c, rr, h, m, rim, group) => ({ id: name, mode: 'shell', part: 'torso', share: true, s: [0.4, 0.5], t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: r3(0.001 * k), group, ghost: true, stack: false,
-    signature: { kind: 'disc', c, n, r: r3(rr), h: r3(h), m, rim, group } });
-  return { adorn: [boss(id, [x, r3(y + 0.04 * k), r3(z)], r, 0.014 * k, 6, 0.7, G(p)), boss(`${id}Gem`, [x, r3(y + 0.055 * k), r3(z)], r * 0.48, 0.022 * k, 8, 0.25, G({ colour: p.gem ?? 'accent' }))] };
+    signature: { kind: 'disc', c, n, r: r3(rr), h: r3(h), m, rim, group, ...(m > 12 ? { round: true } : {}) } });
+  // (`round`: a disc where the crest is a hexagon; `gem: false`: the boss alone, its own metal, no stone set in it)
+  return { adorn: [boss(id, [x, r3(y + 0.04 * k), r3(z)], r, 0.014 * k, p.round ? 24 : 6, 0.7, G(p)), ...(p.gem === false ? [] : [boss(`${id}Gem`, [x, r3(y + 0.055 * k), r3(z)], r * 0.48, 0.022 * k, 8, 0.25, G({ colour: p.gem ?? 'accent' }))])] };
 }
 
 /** a BOARD: a flat cloth loft through `pts` [[y, z, half-width]] (a collar
@@ -616,16 +695,20 @@ function bowOf(p, B, G) {
  * wool collapses, stiff leather stands), `worn` up (the default) or down on the shoulders, `point` none | short (the
  * default) | long (a liripipe that flows), `depth` deep (the default) | shallow, at the register's budget (the box's
  * planes, the low-poly's facets). Laws 1 keep the smooth bell over the head's ellipsoid, a stored row's look. */
-export const HOOD_FIELDS = Object.freeze(['open', 'worn', 'point', 'depth']);
+export const HOOD_FIELDS = Object.freeze(['open', 'worn', 'point', 'depth', 'wrap']);
 function hoodOf(p, B, G, id, around, ease, material) {
   if (!p.hood || !B.head) return [];
   const h = typeof p.hood === 'object' ? p.hood : {};
   if (B.laws >= 2) for (const k of Object.keys(h)) {
     if (!HOOD_FIELDS.includes(k)) throw new Error(`hood.${k}: not a hood word (${HOOD_FIELDS.join(', ')})`);
-    if (k !== 'open' && !HOOD_WORDS[k].includes(h[k])) throw new Error(`hood.${k}: '${h[k]}' is not a hood word (${HOOD_WORDS[k].join(', ')})`);
+    if (k === 'wrap' && !(Number.isFinite(h[k]) && h[k] >= 0.2 && h[k] <= 1)) throw new Error(`hood.wrap: the share of a turn its foot goes round the neck, 0.2–1 (${h[k]})`);
+    if (k !== 'open' && k !== 'wrap' && !HOOD_WORDS[k].includes(h[k])) throw new Error(`hood.${k}: '${h[k]}' is not a hood word (${HOOD_WORDS[k].join(', ')})`);
   }
   const draped = B.laws >= 2 ? { worn: h.worn ?? 'up', point: h.point ?? 'short', depth: h.depth ?? 'deep', budget: B.budget, ...(p.rigidity !== undefined ? { rigidity: p.rigidity } : {}), material: p.material ?? material } : {};
-  return [{ id: `${id}Hood`, fit: 'hood', part: ['torso', 'upperArm', 'neck'].filter((n) => B.names.has(n)), from: { part: 'torso', run: 1 }, head: B.head, around,
+  // (`wrap`: its foot's own arc round the neck, where the cloak's is narrower: a snood, the hood worn down closed round
+  // the throat over a cape that hangs behind)
+  const arc = h.wrap !== undefined ? 360 * Math.min(0.98, h.wrap) : null;
+  return [{ id: `${id}Hood`, fit: 'hood', part: ['torso', 'upperArm', 'neck'].filter((n) => B.names.has(n)), from: { part: 'torso', run: 1 }, head: B.head, around: arc ? [r3(180 - arc / 2), r3(180 + arc / 2)] : around,
     ...(h.open !== undefined ? { open: h.open } : {}), ease, thick: r3(0.006 * B.k), group: G(p), ...draped }];
 }
 
@@ -660,7 +743,9 @@ function cutOnCreature(cut, plan, B, pal) {
   const have = new Set([...names, ...(names.has('shin') ? ['shank'] : [])]);
   const role = (g, d) => pal[cut.colours?.[g] ?? d];
   const cloth = { Top: role('Top', 'base'), Bottom: role('Bottom', 'secondary'), ...(cut.language.outer ? { Outer: role('Outer', 'base') } : {}) };
-  const out = expandOutfit({ type: 'outfit', style: { id: 'designed', language: cut.language, dials: cut.dials || {} }, ...(cut.detail ? { detail: cut.detail } : {}) }, { have, scale: B.k }, cloth);
+  // (the cut is expanded under the pieces' own laws, never under ones minted after them: up to outfit laws 2 it read the
+  // laws then current, version 2, so those rows keep version 2's cut; from 3 its own)
+  const out = expandOutfit({ type: 'outfit', style: { id: 'designed', language: cut.language, dials: cut.dials || {} }, laws: Math.max(2, B.laws), ...(cut.detail ? { detail: cut.detail } : {}) }, { have, scale: B.k }, cloth);
   const pu = (B.pelvis.stations.length - 1) / 6, isPel = (n) => n === 'pelvis' || /_pelvis$/.test(n), ren = (n) => (n === 'shank' ? 'shin' : n.replace(/_shank([RL]?)$/, '_shin$1'));
   const su = (w) => w.map((x) => Math.round(x * pu * 1e6) / 1e6);
   const garments = out.garments.map((E) => { const parts = (Array.isArray(E.part) ? E.part : [E.part]).map(ren), pel = parts.length === 1 && parts[0] === 'pelvis';
@@ -707,13 +792,22 @@ function armourMotif(p, B, G) {
 /** the hood's budget by the hero's register (hero-form.js REGISTERS, a plan's `style`): the box's few planes, the low-poly's
  * facets, else smooth */
 const budgetOf = (style) => (style?.e >= 12 ? 'planes' : style?.slots === 'ring6' ? 'facets' : 'smooth');
-export function compileOutfit(plan, { rounds = 0 } = {}) {
+/** the wings' root under outfit laws 3: down from the shoulders this share of the way to the waist (the shoulder blades),
+ * and out from the spine this share of the trunk's half width there */
+const WING_BLADE = 0.3, WING_ROOT = 0.3;
+const z0 = (plan, name) => { const j = plan.joints?.[name]; return Array.isArray(j) ? j[2] : null; };
+export function compileOutfit(plan, { rounds = 0, scale = null } = {}) {
   const O = plan.outfit; if (!O) return plan;
+  // (`scale`: the figure's uniform scale, a hero's (its cast's and its tune's stature: hero-form.js planScale). A hero's
+  // plan carries no creature neck to read the size off (bodyMap's `k`, which would stand at 1 whatever the figure's
+  // height), so under outfit laws 3 its pieces are sized by it: a fairy's wings and belt a fairy's. Under laws 1 and 2, or
+  // with no scale, `k` is the body map's, as before)
   // (`rounds`: the body rounded after it is built, body-smooth.js; its skin and the close cloth over it bulge out between
   // their rings, so the loose layers over them take ROUND_EASE more ease a round)
   // (`laws`: the outfit laws the pieces are compiled under, outfit/principles.js; absent ⇒ 1, a creature's and a row's from
   // before the stamp)
-  const B = { ...bodyMap(plan), round: rounds ? r3(ROUND_EASE * rounds) : 0, laws: O.laws ?? 1, budget: budgetOf(plan.style) }, I = { symmetry: 'symmetric', side: 'R', ...(O.intent || {}) }, pal = I.palette || {};
+  const B0 = bodyMap(plan), heroSized = Number.isFinite(scale) && (O.laws ?? 1) >= 3 && z0(plan, 'neckTop') === null;
+  const B = { ...B0, ...(heroSized ? { k: scale } : {}), round: rounds ? r3(ROUND_EASE * rounds) : 0, laws: O.laws ?? 1, budget: budgetOf(plan.style) }, I = { symmetry: 'symmetric', side: 'R', ...(O.intent || {}) }, pal = I.palette || {};
   const G = (p) => { const role = p.colour ?? OUTFIT_KINDS[p.kind]?.colour ?? 'base'; return /^#/.test(role) ? role : COLOUR_GROUPS[role] ?? COLOUR_GROUPS.base; };
   const pieces = [...O.pieces].map((p, i) => ({ p, i, layer: OUTFIT_KINDS[p.kind]?.layer ?? 9 })).sort((a, b) => a.layer - b.layer || a.i - b.i);
   const garments = [...(plan.garments || [])], adorn = [...(plan.adorn || [])], segments = [...plan.segments], piecePaint = [];

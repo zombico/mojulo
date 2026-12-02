@@ -15,12 +15,25 @@ function page(game) {
   const hidden = { isMesh: true, visible: false, frustumCulled: true }, shown = { isMesh: true, visible: true, frustumCulled: true };
   const warm = { drawn: 0, seen: null, hidden }, scene = { traverse: (f) => [shown, hidden].forEach(f) };
   const renderer = { compile() {}, render() { warm.drawn++; warm.seen = [shown.visible && !shown.frustumCulled, hidden.visible && !hidden.frustumCulled]; } };
-  const api = new Function('window', 'document', 'requestAnimationFrame', '__GAME', 'renderer', 'scene', 'camera', `${resultsScript()}${openingScript()}\nreturn { __mojOpening, __mojResults };`)(window, document, raf, game, renderer, scene, {});
+  const api = new Function('window', 'document', 'requestAnimationFrame', '__GAME', 'renderer', 'scene', 'camera', `${resultsScript()}${openingScript()}\nreturn { __mojOpening, __mojResults, __mojChapterCard };`)(window, document, raf, game, renderer, scene, {});
   const tick = (n = 1) => { for (let i = 0; i < n; i++) { const fs = frames; frames = []; fs.forEach((f) => f()); } };
   return { api, tick, warm };
 }
 const GAME = { title: 'Terraformers: Warlords of Mars', name: 'The Survey', noun: 'Mission', look: { ink: '#e9edee', panel: '#0d1114', line: '#5d6a70', accent: '#9fd2d6', accent2: '#e3c98a', harm: '#e0634f' },
   opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 1', name: 'The Survey' } } };
+
+describe('a level hosted in its game', () => {
+  it('lays its chapter\'s card over the level as it begins, and lets it fade: its opening the shell\'s own', () => {
+    const P = page(GAME);
+    P.api.__mojChapterCard();
+    const card = document.querySelector('.moj-sc.card');
+    expect(card.textContent).toContain('Chapter 1');
+    expect(card.textContent).toContain('The Survey');
+    expect(document.querySelector('.moj-sc .press')).toBeNull();                 // (no title, no loading, no press: the shell's)
+    // (and the level, hosted, asks for it as it starts)
+    expect(gameChannelScript({ ...GAME, levelRef: 'l', contract: {} }, { hosted: true })).toMatch(/st\.onStart\.push\(function \(\) \{ __mojChapterCard\(\); \}\)/);
+  });
+});
 
 describe('the opening', () => {
   it('holds the level while the world comes up and its shaders are built, then waits for the player', () => {

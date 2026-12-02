@@ -1,5 +1,5 @@
 import { emitBeatsKernel } from '../../beats/beats-kernel.js';
-import { audioFeatures, gestureSampleCards, pagePatches } from '../../beats/beats-features.js';
+import { audioFeatures, gestureSampleCards, pagePatches, sampleCards } from '../../beats/beats-features.js';
 import { sampleSliceBase64 } from '../../sound-library/library.js';
 import { MSG_AUDIO as GAME_MSG_AUDIO } from '../../game/level-contract.js';
 import { safeJson } from '../emit-util.js';
@@ -22,7 +22,7 @@ import { frameAudioScript } from './frame-audio.js';
 // the bus fades the playing score out and the mood's piece in on an engine of its own; `music:stop` fades to silence;
 // `music:place` brings the place's own score back (the explore piece where the level has a fight's). While a piece
 // plays, the fight's change waits. Before the unlock gesture the change is kept, and played as the sound starts.
-function piecesScript(combat, mix) {
+function piecesScript(combat, mix, samples) {
   return `
 let __piece = null, __pieceEng = null, __scoreUp = true;
 const __FADE = 1.5;
@@ -57,7 +57,7 @@ function __musicTo(w) {
   if (w === 'place') { __scoreOn(t); return; }
   const r = __AUDIO.pieces[w];
   if (w === 'stop' || !r) return;
-  const e = __BEATS.createEngine(__beatsCtx);${mix ? `
+  const e = __beatsMakeEngine();${samples ? ' __samplesFor(e);' : ''}${mix ? `
   e.setSfx({}); __beatsEng.linkDuck(e);` : ''}
   __playOn(e, r); __fadeIn(e, t); __pieceEng = e;
 }
@@ -69,7 +69,8 @@ if (typeof __BUS !== 'undefined') {
     return out;
   };
 }
-window.__mojMusicTo = { get piece() { return __piece; }, get up() { return __scoreUp; } };`;
+// (and by name from the page: a briefing's piece while its table is up, the place's score back at its launch)
+window.__mojMusicTo = { get piece() { return __piece; }, get up() { return __scoreUp; }, has: (w) => !!(__AUDIO.pieces && __AUDIO.pieces[w]), to: (w) => __musicTo(w) };`;
 }
 
 export function audioChannelScript(audio) {
@@ -102,7 +103,10 @@ export function audioChannelScript(audio) {
   // recorded sounds (the sound library's, opt-in): the samples the payload's recorded gestures name, inlined when this
   // machine holds them, decoded by the cue engine at the unlock; a cue before they are decoded plays its synthesized
   // fallback. A payload without recorded gestures (every world where the library is not installed) emits nothing here.
-  const cards = gestureSampleCards(audio), samples = cards.length ? sampleSliceBase64(cards) : null;
+  // (and the music's own recorded parts, a score whose `recorded` puts its parts on their twins: every engine that plays
+  // a score is handed them, each its own copy, since decoding takes its bytes)
+  const music = [audio.soundtrack, audio.combat, audio.boss, ...Object.values(audio.pieces || {})].filter((m) => m && typeof m === 'object' && /^beats-/.test(m.kind || ''));
+  const cards = [...new Set([...gestureSampleCards(audio), ...sampleCards(...music)])].sort(), samples = cards.length ? sampleSliceBase64(cards) : null;
   // a city's cars' own events (audio.engine.cueOf, sound-sheet.js citySounds): the car taken heard by its own cues, and the
   // events only some cars have (a siren, a reverse beeper, a backfire, the lock); absent, not a byte of it
   // a racing car's (a ride's) own events and tyres (audio.engine.ride, sound-sheet.js rideEvents): absent, not a byte of it
@@ -115,8 +119,14 @@ export function audioChannelScript(audio) {
 const __AUDIO = ${safeJson(audio)};
 const __BEATS_PATCHES = ${safeJson(combat || pieces ? pagePatches(audio.soundtrack, ...(combat ? [audio.combat] : []), ...(bossOn ? [audio.boss] : []), ...Object.values(audio.pieces || {})) : pagePatches(audio.soundtrack))};
 const __BEATS = (${emitBeatsKernel(audioFeatures(audio))})();
-let __beatsCtx = null, __beatsEng = null, __beatsMuted = false, __beatsVol = 1;${bed ? '\nlet __bedEng = null;' : ''}${samples ? `
-const __SAMPLES = ${safeJson(samples)};` : ''}
+let __beatsCtx = null, __beatsEng = null, __beatsMuted = false, __beatsVol = 1, __beatsOut = null;
+// THE SHELL'S SOUND (a level of the play shell's own page, play-shell.js \`__mojAudio\`): its context, which the player's
+// own presses start where a host's frame lets sound start in no other (a claude.ai artifact's, a phone's), and the level's
+// own channel in it, \`bus()\`, every engine out through it (the shell cuts it as the level ends); else a context of its own
+function __beatsShared() { try { const S = window.parent !== window ? window.parent.__mojAudio : null; const c = S && S.ctx; return c ? { ctx: c, out: S.bus() } : null; } catch (e) { return null; } }
+function __beatsMakeEngine() { return __BEATS.createEngine(__beatsCtx, __beatsOut ? { analyser: __beatsOut } : undefined); }${bed ? '\nlet __bedEng = null;' : ''}${samples ? `
+const __SAMPLES = ${safeJson(samples)};
+const __samplesFor = (eng) => eng.loadSamples({ cards: __SAMPLES.cards, bytes: Object.fromEntries(Object.entries(__SAMPLES.bytes).map(([id, b]) => [id, Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer])), roots: __SAMPLES.roots, loops: __SAMPLES.loops, vels: __SAMPLES.vels, keyAt: __SAMPLES.keyAt, keyRoot: __SAMPLES.keyRoot });` : ''}
 // one write path for mute × volume (0.9 is the engine's stock master level); suspend keeps
 // CPU quiet while muted. resume() only sticks post-gesture — the pointerdown unlock owns that.
 function __beatsApply() {
@@ -126,38 +136,43 @@ function __beatsApply() {
   if (__bedEng) __bedEng.master.gain.value = __beatsMuted ? 0 : ${bedLevel} * __beatsVol;` : ''}${combat ? `
   if (__engs && !__switching) __engs[__music.active].master.gain.value = __beatsMuted ? 0 : 0.9 * __beatsVol;` : ''}${pieces ? `
   if (__pieceEng) __pieceEng.master.gain.value = __beatsMuted ? 0 : 0.9 * __beatsVol;` : ''}
-  if (__beatsMuted) __beatsCtx.suspend(); else __beatsCtx.resume().catch(() => {});
+  // (the shell's context is the shell's to suspend: muted, the gains alone)
+  if (!__beatsOut) { if (__beatsMuted) __beatsCtx.suspend(); else __beatsCtx.resume().catch(() => {}); }
 }
 function __beatsUnlock() {
   if (__beatsCtx) { if (__beatsCtx.state === 'suspended' && !__beatsMuted) __beatsCtx.resume().catch(() => {}); return; }
-  __beatsCtx = new (window.AudioContext || window.webkitAudioContext)();
-  __beatsEng = __BEATS.createEngine(__beatsCtx);${samples ? `
-  __beatsEng.loadSamples({ cards: __SAMPLES.cards, bytes: Object.fromEntries(Object.entries(__SAMPLES.bytes).map(([id, b]) => [id, Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer])), roots: __SAMPLES.roots, loops: __SAMPLES.loops, vels: __SAMPLES.vels, keyAt: __SAMPLES.keyAt, keyRoot: __SAMPLES.keyRoot });   // the recorded sounds` : ''}${mix ? `
+  const __sh = __beatsShared();
+  if (__sh) { __beatsCtx = __sh.ctx; __beatsOut = __sh.out; } else __beatsCtx = new (window.AudioContext || window.webkitAudioContext)();
+  __beatsEng = __beatsMakeEngine();${samples ? `
+  __samplesFor(__beatsEng);   // the recorded sounds` : ''}${mix ? `
   __beatsEng.setSfx(__AUDIO.mix);   // the SFX mixer: the cues' bus and space, and the music bus a duck dips (before the score starts)` : ''}
   if (__AUDIO.soundtrack) {${audio.beat ? `
     __beatT0 = __beatsCtx.currentTime + 0.08;   // the transport's own start (startTransport's t0): the beat clock's zero` : ''}
-${combat ? `    __engs = { explore: __BEATS.createEngine(__beatsCtx), combat: __BEATS.createEngine(__beatsCtx)${bossOn ? ', boss: __BEATS.createEngine(__beatsCtx)' : ''} };${mix ? `
+${combat ? `    __engs = { explore: __beatsMakeEngine(), combat: __beatsMakeEngine()${bossOn ? ', boss: __beatsMakeEngine()' : ''} };${mix ? `
     __engs.explore.setSfx({}); __engs.combat.setSfx({}); __beatsEng.linkDuck(__engs.explore); __beatsEng.linkDuck(__engs.combat);   // a duck dips whichever score plays${bossOn ? '\n    __engs.boss.setSfx({}); __beatsEng.linkDuck(__engs.boss);' : ''}` : ''}
-    __engs.combat.master.gain.value = 0;${bossOn ? ' __engs.boss.master.gain.value = 0;' : ''}
+    __engs.combat.master.gain.value = 0;${bossOn ? ' __engs.boss.master.gain.value = 0;' : ''}${samples ? `
+    for (const e of Object.values(__engs)) __samplesFor(e);   // the scores' recorded parts` : ''}
     __startTrack(__engs.explore, __AUDIO.soundtrack);
     __musicT0 = __beatsCtx.currentTime + 0.08;   // the explore piece's t0: its bar lines are where a change may land` : `    if (__AUDIO.soundtrack.kind === 'beats-composition') __beatsEng.startComposition(__AUDIO.soundtrack, __BEATS_PATCHES);
     else if (__AUDIO.soundtrack.kind === 'beats-pattern') __beatsEng.startPattern(__AUDIO.soundtrack, __BEATS_PATCHES);
     else __beatsEng.startAmbient(__AUDIO.soundtrack, __BEATS_PATCHES);`}
   }
   if (__AUDIO.wind) __beatsEng.wind(__AUDIO.wind);${bed ? `
-  __bedEng = __BEATS.createEngine(__beatsCtx); __bedEng.startPattern(__AUDIO.bed, __BEATS_PATCHES);   // the environment's bed` : ''}
+  __bedEng = __beatsMakeEngine(); __bedEng.startPattern(__AUDIO.bed, __BEATS_PATCHES);   // the environment's bed` : ''}
   __beatsApply();   // prefs may have arrived over the sidecar before the unlock gesture${pieces ? `
   if (__piece) { const p = __piece; __piece = null; __musicTo(p); }   // a change an event made before the unlock` : ''}
 }
-renderer.domElement.addEventListener('pointerdown', __beatsUnlock);
-// (a key, a pad's play or the game shell's word that sound is on also unlock it: a game played on the keys or hosted in the
-// shell's frame, which delegates autoplay, is never clicked, and was silent)
+// (a press anywhere on the page, a touch pad's or a HUD's over the world too, a key, a pad's play or the game shell's word
+// that sound is on unlock it: a game played on the keys or hosted in the shell's frame, which delegates autoplay, is never
+// clicked, and was silent; and the shell, whose page the player's keys and taps land on, calls __mojAudioUnlock inside
+// its own gesture, where a host's frame delegates no autoplay to the shell: a claude.ai artifact's, a phone's)
+window.addEventListener('pointerdown', __beatsUnlock, true);
+window.addEventListener('touchend', __beatsUnlock, true);
 window.addEventListener('keydown', __beatsUnlock);
-// (and on the key's release and any press on the page: a scene, a call or a menu takes the keydown that would have
-// unlocked it, Enter and Space going to the scene's box, and its box and overlays stand over the canvas; nothing takes a
-// key's release, and the keydown has already given the page its gesture)
+// (and on a key's release: a scene, a call or a menu takes the keydown that would have unlocked it, Enter and Space
+// going to the scene's box; nothing takes a key's release, and the keydown has already given the page its gesture)
 window.addEventListener('keyup', __beatsUnlock, true);
-window.addEventListener('pointerdown', __beatsUnlock, true);${pieces ? piecesScript(combat, !!mix) : ''}${audio.tension ? `
+window.__mojAudioUnlock = () => { if (!__beatsMuted) __beatsUnlock(); };${pieces ? piecesScript(combat, !!mix, !!samples) : ''}${audio.tension ? `
 // THE TENSION (adaptive-music.js, the same closure the tests hold): raised by the level's own events off the bus log
 // (like the stingers: the reducer drains reaction-emitted events internally), leaking back toward calm. Read-only.
 const __ADAPT = (${buildAdaptive.toString()})();

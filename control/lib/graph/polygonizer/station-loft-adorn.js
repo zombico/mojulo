@@ -286,6 +286,8 @@ const GLYPHS = [[[[0, -1], [0, 1]], [[0, 0.2], [0.6, 0.8]]], [[[0, -1], [0, 1]],
 /** THE MOTIFS: embroidery's library, each a set of strokes (polylines) in a unit cell, x across [−1, 1] and y up [−1, 1].
  * A border repeats the cell edge to edge, so the strokes that leave a cell's side meet the next one's (a vine's stem, a
  * key's run, a wave's line); a field places one, centred, as an emblem */
+/** how far past the piece it is laid on a motif's emblem may reach, a share of its half (an emblem beyond it is drawn smaller) */
+const EMBLEM_OVER = 2.5;
 export const MOTIFS = Object.freeze({
   vine: [[[-1, 0], [-0.5, 0.35], [0, 0], [0.5, -0.35], [1, 0]], [[-0.5, 0.35], [-0.35, 0.8]], [[0.5, -0.35], [0.35, -0.8]], [[0, 0], [0.2, 0.45]]],
   knot: [[[-1, 0], [-0.6, 0.5], [0, 0.6], [0.6, 0], [0, -0.6], [-0.6, -0.5], [-1, 0]], [[1, 0], [0.6, 0.5], [0, 0.6], [-0.6, 0], [0, -0.6], [0.6, -0.5], [1, 0]]],
@@ -295,6 +297,10 @@ export const MOTIFS = Object.freeze({
   diamond: [[[0, 0.9], [0.9, 0], [0, -0.9], [-0.9, 0], [0, 0.9]], [[0, 0.3], [0.3, 0], [0, -0.3], [-0.3, 0], [0, 0.3]]],
   dots: [[[-0.5, -0.1], [-0.5, 0.1]], [[0.5, -0.1], [0.5, 0.1]], [[0, 0.5], [0, 0.7]], [[0, -0.7], [0, -0.5]]],
   star: [[[0, 1], [0, -1]], [[-0.85, 0.5], [0.85, -0.5]], [[-0.85, -0.5], [0.85, 0.5]]],
+  // (a FLEUR: the lily of a royal house, its tall middle petal, a petal curling out to each side, the band that ties
+  // them, and three short feet under it)
+  fleur: [[[0, -0.2], [-0.16, 0.3], [0, 0.95], [0.16, 0.3], [0, -0.2]], [[-0.1, 0.05], [-0.5, 0.2], [-0.78, 0.55], [-0.58, 0.78], [-0.4, 0.52]],
+    [[0.1, 0.05], [0.5, 0.2], [0.78, 0.55], [0.58, 0.78], [0.4, 0.52]], [[-0.45, -0.18], [0.45, -0.18]], [[0, -0.18], [0, -0.62]], [[0, -0.32], [-0.36, -0.76]], [[0, -0.32], [0.36, -0.76]]],
 });
 const PROFILES = { even: () => 1, crown: (q) => 0.55 + 0.45 * dmath.sin(Math.PI * q), rake: (q) => 0.45 + 0.55 * q, fan: (q) => 1 - 0.5 * Math.abs(2 * q - 1) };
 /** a low-poly SKULL facing out of the surface at `c` along `n` (its up the world's up off `n`), `r` its half-width:
@@ -1194,6 +1200,23 @@ export const SIGNATURES = {
       out.push({ ...disc([0, cy, zT + 0.001], [0, 0, 1], r, Q.rise ?? 0.004, 24, Q.rise ? 0.55 : 0.95), group: Q.group ?? S.group }); }
     // a BROW: a proud bar over the eyes that casts the face beneath into shadow ({ group, t? })
     if (S.brow) out.push(bar(arc(Math.min(0.97, uE + 0.075), F - 0.85, F + 0.85), w * 0.07, S.brow.t ?? w * 0.05, S.brow.group ?? S.group));
+    // a CREST: a blade standing along the helm's middle line, from `from` (helm heights, up the front, above the window's
+    // brow by default) over the crown and down the back to `to` (helm heights behind), `h` (m) at its tallest, rising
+    // from nothing at its ends with its peak `peak` of the way along, its edge swept `sweep` (× its height) back toward
+    // the back, `w` (m) thick at its root and drawn to an edge at its top, its top edge trimmed in `edge` { group, r? }
+    // where it names one (a bead `r` m round along it): { h, w?, from?, to?, peak?, sweep?, group, edge? }
+    if (S.crest) { const C = S.crest, K = 26, u0 = C.from ?? Math.min(0.96, (S.window ? Math.min(0.9, uE + (S.window.brow ?? 0.12)) : uE) + 0.06), u1 = C.to ?? 0.55, top = 0.995;
+      const up0 = top - u0, dn0 = top - u1, tot = up0 + dn0, pk = C.peak ?? 0.55, wd = C.w ?? 0.014, sw = C.sweep ?? 0.6;
+      const mid = [0, cy, (zB + zT) / 2];
+      const pathAt = (t) => { const d = t * tot; return d <= up0 ? at(u0 + d, F, 0) : at(top - (d - up0), F + Math.PI, 0); };
+      const hOf = (t) => C.h * (t < pk ? dmath.sin((Math.PI / 2) * t / pk) : dmath.cos((Math.PI / 2) * (t - pk) / (1 - pk))) ** 0.8;
+      const rows = Array.from({ length: K }, (_, i) => { const t = i / (K - 1), p = pathAt(t), a = pathAt(Math.max(0, t - 0.01)), b = pathAt(Math.min(1, t + 0.01));
+        const tg = unit(sub(b, a)); let nr = [0, -tg[2], tg[1]]; if (dot(nr, sub(p, mid)) < 0) nr = mul(nr, -1);
+        const h = Math.max(0.0005, hOf(t)), tip = add(add(p, mul(nr, h)), mul(tg, sw * h)), sink = mul(nr, -0.003);
+        return [add(add(p, sink), [wd / 2, 0, 0]), add(tip, [wd * 0.08, 0, 0]), add(tip, [-wd * 0.08, 0, 0]), add(add(p, sink), [-wd / 2, 0, 0])]; });
+      out.push({ ...loftParts(rows, add(pathAt(0), mul(unit(sub(pathAt(0), pathAt(0.02))), 0.001)), add(pathAt(1), mul(unit(sub(pathAt(1), pathAt(0.98))), 0.001))), group: C.group ?? S.group });
+      if (C.edge) { const er = C.edge.r ?? wd * 0.22, spine = rows.map((r) => mul(add(r[1], r[2]), 0.5));
+        out.push({ ...sweep(spine, spine.slice(0, -1).map((_, i) => er * (0.35 + 0.65 * dmath.sin(Math.PI * (i + 0.5) / (spine.length - 1)))), 6), group: C.edge.group }); } }
     // a CORONET: spikes round a band at height `u` (the silhouette verb on the helm's crest line), over `arc` of the
     // circumference centred on the front, or the back with `centre: 'back'` (a halo) (1: all the way round), leaning out `lean` from vertical, lengths by `profile` over q (0 at
     // the front → 1 at the back, or across the arc)
@@ -1382,7 +1405,10 @@ export const SIGNATURES = {
     const stroke = (cellAt) => { for (const line of cell) { const P = line.map(([x, y]) => cellAt(x, y)); if (P.length > 1) out.push(sweep(P, P.slice(0, -1).map(() => w), 3, { squash: [1, 0.4] })); } };
     if ((S.mode ?? 'border') === 'emblem') {   // one cell, `size` tall: centred, or on a closed ring's front (k 0) or back (k K/2)
       const kc = S.at === 'front' && g.closed ? 0 : S.at === 'back' && g.closed ? K / 2 : (K - 1) / 2, jc = (J - 1) / 2, along = len(Array.from({ length: J }, (_, j) => O[Math.round(kc)][j])) / Math.max(1, J - 1), across = len(Array.from({ length: K }, (_, k) => O[k][Math.round(jc)])) / Math.max(1, K - 1);
-      const hj = (S.size ?? 0.08) / 2 / Math.max(1e-6, along), hk = (S.size ?? 0.08) / 2 / Math.max(1e-6, across);
+      const hj0 = (S.size ?? 0.08) / 2 / Math.max(1e-6, along), hk0 = (S.size ?? 0.08) / 2 / Math.max(1e-6, across);
+      // (no more than EMBLEM_OVER past the piece it is laid on, its proportions kept: an emblem far past its edges is
+      // pressed flat there and its strokes come to nothing, so it is drawn smaller; a little past, as it always was)
+      const fit = Math.min(1, EMBLEM_OVER * (J - 1) / 2 / Math.max(1e-6, hj0), (g.closed ? Infinity : EMBLEM_OVER * (K - 1) / 2 / Math.max(1e-6, hk0))), hj = hj0 * fit, hk = hk0 * fit;
       stroke((x, y) => pt(kc + (S.at === 'back' ? -x : x) * hk, jc + y * hj)); return out; }
     // a border: along k (round the part) when the grid wraps or is wider round than long, else along j (down an opening)
     const roundK = g.closed || K >= J, n = roundK ? K : J, m = roundK ? J : K, mid = (m - 1) / 2;
@@ -1394,8 +1420,8 @@ export const SIGNATURES = {
     return out; },
   /** a POLYLINE: a tube through world points `pts` the caller computed off the body's own landmarks (a necklace's curve
    * round the neck and over the chest, which the body's rings cannot address), `r` a radius per segment (beads and links
-   * alternating read as a chain): { pts, r, sides? } */
-  polyline: (fig, g, _b, S) => sweep(S.pts, Array.isArray(S.r) ? S.r : S.pts.slice(0, -1).map(() => S.r), S.sides ?? 6),
+   * alternating read as a chain): { pts, r, sides?, squash? } (`squash`: its section across and up, a fold's flat roll) */
+  polyline: (fig, g, _b, S) => sweep(S.pts, Array.isArray(S.r) ? S.r : S.pts.slice(0, -1).map(() => S.r), S.sides ?? 6, S.squash ? { squash: S.squash } : {}),
   /** a DISC at a world point `c` facing `n` (a pendant, a mounted boss): { c, n, r, h, m?, rim? } */
   disc: (fig, g, _b, S) => disc(S.c, unit(S.n), S.r, S.h, S.m ?? 14, S.rim ?? 0.55),
   /** a TABARD hung from a strap's path: a cloth board `len` long, standing `stand` off, its hem swung `tilt` out, `taper`ing to

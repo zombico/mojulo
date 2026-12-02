@@ -348,7 +348,7 @@ const RAIL_STARTS = Object.freeze({
   'pilot-school': (w, n) => pilotSchoolStart(w, n ? { lessons: n } : {}),
   'wolf-squadron': (w, n) => wolfSquadronStart(w, n ? { stages: n } : {}),
   'rebel-storm': (w, n) => rebelStormStart(w, n ? { missions: n } : {}),
-  'warlords-of-mars': (w, n) => warlordsOfMarsStart(w, n ? { operations: n } : {}),
+  'warlords-of-mars': (w, n) => warlordsOfMarsStart(w, n ? { levels: n } : {}),
   'blaze-gunner': (w, n) => blazeGunnerStart(w, n ? { stages: n } : {}),
 });
 const RAIL_WEAK = new Set(['cockpit', 'starfighter', 'barrel roll', 'realistic flight']);
@@ -380,7 +380,9 @@ function railStarterWorld(world, { id, matched }, levels) {
   return out;
 }
 
-export function composeGameworld({ prompt, name, id, levels, seed = 1 } = {}) {
+// `under`: the frame of the world a level is laid into (a main quest's beat, main-quest-lay.js): its camera, which the
+// prompt's own genre would otherwise decide, so a level laid into a side-camera world runs its lane (no climb, no inside)
+export function composeGameworld({ prompt, name, id, levels, seed = 1, under = null } = {}) {
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('gameworld: compose needs a prompt: a few words about the world');
   const P = readPrompt(prompt), rand = mulberry32((seed * 2654435761) >>> 0 || 1);
   const style = { trail: {}, land: {} }, langs = [];
@@ -485,9 +487,9 @@ export function composeGameworld({ prompt, name, id, levels, seed = 1 } = {}) {
   // monitor's screen; written before the levels are laid (a side camera runs a trail's line: no climbs)
   // the form (resonance.js): what the genre's cube asks of the world that the composer can fill, written before the
   // levels are laid (a co-op platformer's side camera, its walks laid without climbs); the hero it asks is the creator's
-  const fills = genre ? composerFills(cubeOfWorld({ intent: { from: genre.id } }).cube) : {};
+  const fills = { ...(genre ? composerFills(cubeOfWorld({ intent: { from: genre.id } }).cube) : {}), ...(under?.camera ? { camera: under.camera } : {}) };
   const frame = genre && (!form || form.hero) ? heroFrameOf(genre.id, null) : null, camera = fills.camera ?? frame?.camera ?? null;
-  const world = { id: wid, name: title, seed, mode: 'autonomous', brief: { prompt, read: P.read, unread: P.unread.filter((w) => !tunnelled.has(w) && !feelWords.has(w) && !(genre && leadWords.has(w))), tunnels }, ...(genre ? { intent: { from: genre.id } } : {}), ...(camera ? { camera } : {}), ...(frame || form ? { screen: form?.screen ?? frame?.screen ?? 'screen' } : {}), ...(said ? { feel: said.pole } : {}), juice: 'auto', style, civilizations, levels: {}, links: [] };
+  const world = { id: wid, name: title, seed, mode: 'autonomous', brief: { prompt, read: P.read, unread: P.unread.filter((w) => !tunnelled.has(w) && !feelWords.has(w) && !(genre && leadWords.has(w))), tunnels }, ...(genre ? { intent: { from: genre.id } } : {}), ...(camera ? { camera } : {}), ...(frame || form ? { screen: form?.screen ?? frame?.screen ?? 'screen' } : {}), ...(form?.ride ? { ride: { ...form.ride } } : {}), ...(said ? { feel: said.pole } : {}), juice: 'auto', style, civilizations, levels: {}, links: [] };
   // the words that named the genre are read: they decide the intent
   for (const w of genre?.matched ?? []) {
     const says = `intent.from=${genre.id}`, r = world.brief.read.find((x) => x.word === w);
@@ -575,7 +577,8 @@ export function composeGameworld({ prompt, name, id, levels, seed = 1 } = {}) {
   const spaceOf = genre ? cubeOfWorld({ intent: { from: genre.id } }).cube.space ?? {} : {};
   const mapped = !!genre && !form && !indoors && !hubbed && spaceOf.worldMap === 'zones' && spaceOf.levelForm === 'map';
   if (mapped) {
-    const mid = `${wid}-map`.slice(0, 48), { level } = worldMapLevel({ n, landscape });
+    // (its settlements in the village's look, era/village-look.js: an action RPG's towns read at a glance)
+    const mid = `${wid}-map`.slice(0, 48), { level } = worldMapLevel({ n, landscape, town: 'storybook' });
     world.levels[mid] = { ...level, seed: seed * 100 + 1 };
     Object.assign(world, { topology: 'interconnected', start: mid });
     decided.push({ level: mid, seed: seed * 100 + 1, tries: 1, laws: [] });

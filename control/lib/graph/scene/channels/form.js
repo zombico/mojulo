@@ -538,7 +538,7 @@ ${cfg.reflect && cfg.reflect.pools && cfg.reflect.pools.length ? `  // FOOTFALLS
   const pm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false, uniforms: { uT: U.uFTime },
     vertexShader: 'attribute vec4 aInfo;\\nattribute vec3 aTint;\\nvarying vec2 vQ;\\nvarying vec4 vI;\\nvarying vec3 vT;\\n#include <common>\\n#include <logdepthbuf_pars_vertex>\\nvoid main() { vQ = uv * 2.0 - 1.0; vI = aInfo; vT = aTint; vec4 mv = modelViewMatrix * instanceMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * mv;\\n#include <logdepthbuf_vertex>\\n}',
     fragmentShader: 'uniform float uT;\\nvarying vec2 vQ;\\nvarying vec4 vI;\\nvarying vec3 vT;\\n#include <common>\\n#include <logdepthbuf_pars_fragment>\\nvoid main() {\\n#include <logdepthbuf_fragment>\\n  float age = uT - vI.x; if ( age < 0.0 || age > vI.z ) discard;\\n  float m = 1.0 - smoothstep( 0.55, 1.0, length( vQ * vec2( 1.0, 0.82 ) ) );\\n  float heel = 1.0 - smoothstep( 0.3, 0.5, length( ( vQ - vec2( 0.0, -0.62 ) ) * vec2( 1.3, 2.4 ) ) );\\n  gl_FragColor = vec4( vT, max( m, heel ) * vI.y * ( 1.0 - age / vI.z ) * 0.62 );\\n}' });
-  const prints = new THREE.InstancedMesh(pg, pm, NP); prints.frustumCulled = false; prints.renderOrder = 3; scene.add(prints);
+  const prints = new THREE.InstancedMesh(pg, pm, NP); prints.frustumCulled = false; prints.renderOrder = 3; prints.raycast = function () {}; scene.add(prints);
   const pM = new THREE.Matrix4(), pQ = new THREE.Quaternion(), pS = new THREE.Vector3(0.12, 0.3, 1), pP = new THREE.Vector3(), pZ = new THREE.Vector3(0, 0, 1);
   let ripI = 0, prI = 0, wet = 0, wetOf = null, side = 1;
   probe.step = (x, y, dx, dy, z) => {

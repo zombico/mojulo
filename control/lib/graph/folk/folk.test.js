@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { folkOfTown, readFolk, readRecurring, lotKey, placeholderLine, FOLK_CAP } from './folk.js';
+import { folkOfTown, readFolk, readRecurring, lotKey, placeholderLine, FOLK_CAP, dressAt } from './folk.js';
 import { ROLES, ROOTS, RELATIONS } from './roles.js';
 import { SERVICES } from './services.js';
 import { MENU_KINDS } from '../playscape/ui/menus.js';
@@ -24,7 +24,7 @@ describe('folk: the words', () => {
   it('reads true or absent as every default, and refuses an unknown word naming the known ones', () => {
     expect(readFolk()).toEqual({ cap: FOLK_CAP.default, pool: 3 });
     expect(readFolk(true)).toEqual({ cap: FOLK_CAP.default, pool: 3 });
-    expect(() => readFolk({ crowd: 3 })).toThrow(/'crowd' is not a folk word \(seed, cap, domicile, domiciles, pool, say, sidequests, recurring, day, life\)/);
+    expect(() => readFolk({ crowd: 3 })).toThrow(/'crowd' is not a folk word \(seed, cap, domicile, domiciles, pool, say, sidequests, recurring, day, life, named, dress, vary\)/);
     expect(() => readFolk({ domicile: 'D + Q' })).toThrow(/a domicile is/);
     expect(() => readFolk({ cap: 0 })).toThrow(/cap is a whole number/);
   });
@@ -244,6 +244,55 @@ describe('folk: recurring, the ones met in every town', () => {
     expect(joyOf(folkOfTown({ seed: 8, lots: [lot('dwelling', 1)] }, { gameSeed: 3, folk: { recurring: JOY } }))).toBeUndefined();
     const two = folkOfTown({ seed: 8, lots: [lot('shop', 1), lot('shop', 9)] }, { gameSeed: 3, folk: { recurring: { ...JOY, jenny: { role: 'keeper' } } } });
     expect(two.people.filter((p) => p.role === 'keeper').map((p) => p.recurring)).toEqual(['joy', 'jenny']);
+  });
+});
+
+
+import { readNamed, nameFolk } from './folk.js';
+describe('named: the people of a place by name', () => {
+  const two = folkOfTown({ seed: 8, lots: [lot('shop', 1), lot('shop', 9), lot('dwelling', 17)] }, { gameSeed: 3 });
+  it('a place\'s table names the first of a role, a list the first and the second; the stage\'s over the level\'s; words keyed by the path', () => {
+    const N = readNamed({ harbour: { keeper: ['Nessa', { name: 'Tobin', say: 'Tackle!' }] }, 'harbour/F': { keeper: 'Meri' } });
+    const { folk, say } = nameFolk(two, N, { level: 'harbour' });
+    const keepers = folk.people.filter((p) => p.role === 'keeper');
+    expect(keepers.map((p) => p.name)).toEqual(['Nessa', 'Tobin']);
+    expect(say).toEqual({ [keepers[1].path]: 'Tackle!' });
+    expect(nameFolk(two, N, { level: 'harbour', node: 'F' }).folk.people.find((p) => p.role === 'keeper').name).toBe('Meri');
+    // (no table for the place: as it was)
+    expect(nameFolk(two, N, { level: 'elsewhere' })).toEqual({ folk: two, say: null });
+  });
+  it('a pair names a person by the pole they were rolled: he or she', () => {
+    const { folk } = nameFolk(two, readNamed({ harbour: { keeper: [{ he: 'Nevin', she: 'Nessa' }, { he: 'Tobin', she: 'Tamsin' }] } }), { level: 'harbour' });
+    for (const p of folk.people.filter((x) => x.role === 'keeper')) expect([p.sheet.facets.pole === 'female' ? 'Nessa' : 'Nevin', p.sheet.facets.pole === 'female' ? 'Tamsin' : 'Tobin']).toContain(p.name);
+    expect(() => readNamed({ harbour: { keeper: { he: 'Nevin' } } })).toThrow(/he \+ she/);
+    expect(() => readNamed({ harbour: { keeper: { name: 'x', he: 'y', she: 'z' } } })).toThrow(/he \+ she/);
+  });
+  it('a recurring person named by pole: he or she, as the game\'s dice roll them', () => {
+    const R = folkOfTown({ seed: 8, lots: [lot('shop', 1)] }, { gameSeed: 3, folk: { recurring: { joy: { role: 'keeper', he: 'Joel', she: 'Joy' } } } });
+    const j = R.people.find((p) => p.recurring === 'joy');
+    expect(j.name).toBe(j.sheet.facets.pole === 'female' ? 'Joy' : 'Joel');
+    expect(() => readRecurring({ joy: { role: 'keeper', name: 'Joy', he: 'Joel', she: 'Joy' } })).toThrow(/by name, or by he \+ she/);
+  });
+  it('a recurring person keeps their own name; the named count the others', () => {
+    const R = folkOfTown({ seed: 8, lots: [lot('shop', 1), lot('shop', 9)] }, { gameSeed: 3, folk: { recurring: { joy: { role: 'keeper', name: 'Joy' } } } });
+    const { folk } = nameFolk(R, readNamed({ town: { keeper: 'Nessa' } }), { level: 'town' });
+    expect(folk.people.filter((p) => p.role === 'keeper').map((p) => p.name)).toEqual(['Joy', 'Nessa']);
+  });
+  it('teaches a bad table, and is a folk word', () => {
+    expect(() => readNamed({ Harbour: { keeper: 'x' } })).toThrow(/a level's id/);
+    expect(() => readNamed({ harbour: { baker: 'x' } })).toThrow(/'baker' is not a role/);
+    expect(() => readNamed({ harbour: { keeper: { name: 'x', hat: 1 } } })).toThrow(/hat is not part of a named person/);
+    expect(readFolk({ named: { harbour: { keeper: 'Nessa' } } }).named).toEqual({ harbour: { keeper: [{ name: 'Nessa' }] } });
+  });
+});
+
+describe('folk: dress, a place\'s wardrobe', () => {
+  it('is one wardrobe for every town, or one by place: a node\'s over its level\'s; an unknown one is named', () => {
+    expect(readFolk({ dress: 'desert' }).dress).toBe('desert');
+    const D = readFolk({ dress: { khabar: 'desert', 'khabar/A': 'pilgrim' } }).dress;
+    expect([dressAt(D, { level: 'khabar', node: 'A' }), dressAt(D, { level: 'khabar', node: 'F' }), dressAt(D, { level: 'letzo' }), dressAt(undefined, { level: 'khabar' })]).toEqual(['pilgrim', 'desert', null, null]);
+    expect(() => readFolk({ dress: 'tuxedo' })).toThrow(/not a wardrobe \(coastal/);
+    expect(() => readFolk({ vary: 'yes' })).toThrow(/vary is true/);
   });
 });
 

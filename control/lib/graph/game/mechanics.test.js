@@ -63,8 +63,14 @@ describe('lowerMechanic — individual verbs', () => {
         id: 'job', flag: 'took-job', done: 'done-job', on: 'errand:done:other', app: 'taskfu', faction: 'reds', verb: 'tag',
         // (the law's: the police it brings)
         police: ['police-1'],
+        // (a driving job's, a shift: its yard, the yard's vehicles, its round)
+        depot: [0, 40, 0], cabs: ['car-1'], stops: [{ at: [9, 0, 0] }],
+        // (a constituent's request: where it is fixed, the yard its material is had at, the material)
+        spots: [{ at: [3, 0, 0] }], yard: { at: [0, 40, 0], radius: 8 }, material: { item: 'asphalt', name: 'asphalt' },
         // (a lock's: the bag item that opens it, where a walker without it is put)
-        key: 'key-1', back: [0, 0, 0] };
+        key: 'key-1', back: [0, 0, 0],
+        // (a mover's: the pieces that fill its truck)
+        load: 3 };
       expect(() => lowerMechanic(k, params, { i: 0, player: 'hero', storeSchema: STORE }), k).not.toThrow();
     }
   });
@@ -110,7 +116,8 @@ describe('a platformer\'s lives and coins', () => {
     expect(m.world.sources[0]).toMatchObject({ zone: 'cn_1_0', radius: 0.9, planar: false, watch: 'hero' });
     expect(m.world.watches).toEqual([{ type: 'oneup', when: { var: '__coins_run_1', gte: 2 } }]);
     expect(m.world.reactions.at(-1)).toEqual({ on: 'oneup', do: 'set', var: '__coins_run_1', to: 0 });
-    expect(m.world.reactions).toContainEqual({ on: 'enter', match: { zone: 'cn_1_0' }, do: 'emit', type: 'coin' });
+    // (taken once: while its zone is on, 11-28)
+    expect(m.world.reactions).toContainEqual({ on: 'enter', match: { zone: 'cn_1_0' }, if: { entity: 'cn_1_0', field: 'on', eq: true }, do: 'emit', type: 'coin' });
     expect(m.world.hud).toEqual([{ var: 'coins', label: 'Coins', as: 'counter' }]);
   });
 });

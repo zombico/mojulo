@@ -20,6 +20,8 @@ export const E2E = [
   'lib/graph/gameworld/scroll-stage/stage.e2e.test.js',
   'lib/graph/gameworld/race-hud.e2e.test.js',
   'lib/graph/gameworld/door-probes.e2e.test.js',
+  // Jobsified's bin round laid in Hijack City's downtown, its depot's trucks made cabs, driven by the errand proof
+  'lib/graph/gameworld/jobsified.e2e.test.js',
   // a shoot plan's contact sheet rendered through the door: its frames captured in headless Chrome and composed
   'lib/mcp/tools/shoot-contact.e2e.test.js',
   // the default heroes minted and exported as an engine takes them, held under their game budget (triangles, vertices,
@@ -30,6 +32,8 @@ export const E2E = [
   // a glyph map built whole through the kit's builder, tile by tile, and its laws measured (level/grid-scene.js)
   'lib/graph/level/grid-scene.e2e.test.js',
   'lib/graph/worlds/built-light.e2e.test.js',
+  // a boss's lair resolved through world-scene, its dragon's two forms built lit under the cave's own rig
+  'lib/graph/gameworld/lair-light.e2e.test.js',
   // a whole physical geocity resolved through world-scene (its metro, its ring's blocks, pieces and load audit): minutes
   'lib/graph/rupa/city-ring.e2e.test.js',
   'lib/mcp/tools/gameworld-city.test.js',
@@ -56,6 +60,8 @@ export const E2E = [
   'lib/graph/gameworld/gun-rooms.live.test.js',
   'lib/graph/gameworld/mission.live.test.js',
   'lib/graph/gameworld/mission-building.live.test.js',
+  // (a mover's house in Chrome: E lifts, the piece carried, loaded at the door, counted on the bus)
+  'lib/graph/gameworld/movers.live.test.js',
   'lib/graph/gameworld/mission-site.live.test.js',
   'lib/graph/gameworld/mission-industrial.live.test.js',
   'lib/graph/car-designer/form-render.live.test.js',
@@ -91,6 +97,7 @@ export const E2E = [
   'lib/graph/game/stage.live.test.js',
   'lib/graph/playscape/ui/scene-takes.live.test.js',
   'lib/graph/scene/channels/controllable/seats.live.test.js',
+  'lib/graph/scene/channels/seat-lobby.live.test.js',
   'lib/graph/worlds/controllable/vayo-air.live.test.js',
   'lib/graph/worlds/controllable/vayo-move.live.test.js',
   'lib/graph/worlds/controllable/knock.live.test.js', 'lib/graph/scene/channels/controllable/shot-light.live.test.js', 'lib/graph/worlds/cel-body.e2e.test.js',
