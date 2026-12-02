@@ -49,6 +49,33 @@ letters, the first the north row (default `['TTS']`, a post town's street closed
   - Its lanes lie on the metro's streets' ground, so they meet the metro's streets at one height.
   - Its laws are read beside the metro's `geotowns` law. A machi is laid in a neighbourhood, never in one block.
 
+## Regions: a piece a role, a region its vocabulary
+
+A layout's letters are roles; a region says what fills them (`REGIONS[region].pieces`): its old street's lot type and
+the type where a street ends, what a lot is rebuilt as on the `modern` share, its modern street's mix, its houses, its
+sacred place (`SACRED`). The same layout in another region keeps its pieces, joins and ports and changes what stands on
+them.
+
+| region | old street (`T`) | rebuilt / modern (`M`) | houses (`H`) | sacred (`S`) |
+|---|---|---|---|---|
+| `japan` | `machiya` townhouses, `ie` at the ends | `tenpo`, `parking`; `apato`, `mansion`, `konbini` | `ie` | `jinja`: torii, approach, lanterns, hall, conifer grove |
+| `taiwan` | `qilou` arcade shophouses, `toutiancuo` at the ends | `toutiancuo`, `parking`; `mansion`, `konbini` | `bieshu` | `miao`: plaza, swallowtail-ridged hall, incense burner, lions, banyans |
+
+- **Taiwan** (`region: 'taiwan'`, `modern` 0.45):
+  - **Old street.** Its covered walk (the tingzaijiao) runs under the shophouses' fronts between their piers, a step
+    over the lane, which is paved in red-grey brick.
+  - **Qilou:** two or three tall storeys of red brick or washed stucco, white cornices and pilasters, tall windows
+    under keystones, an ornamented parapet stepping up to a pediment.
+  - **Toutiancuo:** three to five tiled storeys over their arcades, windows caged in iron grilles, air conditioners on
+    their fronts, great signboards and blade signs, sheet-metal rooms with blue or green roofs, steel water tanks.
+  - **Bieshu:** behind a paved yard, a steel gate and a low wall.
+  - **Scooters** crowd the arcades and the villas' yards: one tinted template, stamped.
+  - **Temple:** its hall sits on a granite platform behind red columns, under a skirt of eaves and a curved roof
+    (`curvedRoof`, its ridge and eaves lifted at their ends, its swallowtails forking up) crowded with painted figures.
+    Banyans stand at its plaza's edges.
+- **Next regions.** Korea (villa blocks, hanok under a gentler `curvedRoof` with no tails) and a Chinese small town
+  (self-built tiled houses, courtyard lots) are rows.
+
 ## Contemporary
 
 A machi is a town as it stands now, not a museum.
@@ -112,7 +139,9 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - roofs: `gableRoof` (kirizuma), `irimoyaRoof` (hip-and-gable), `pentRoof` (hisashi);
   - fronts: `lattice` (koshi), `inuyarai`, `mushiko`, `noren`, `lantern`;
   - buildings: the townhouse, the storehouse, the free-standing house and the shrine's hall;
-  - small pieces: `toriiOf` (in its own frame), the stone lantern and the concrete pole.
+  - small pieces: `toriiOf` (in its own frame), the stone lantern and the concrete pole;
+  - Taiwan's: `qilouOf`, `toutiancuoOf`, `bieshuOf`, `templeOf` (with `curvedRoof`, `skirtRoof` and `beam`), and
+    `scooterTemplate`.
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 

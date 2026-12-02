@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readMachi, designMachi, LAYOUT } from './design.js';
 import { MACHI_LAWS, openShare } from './laws.js';
-import { LOTS, SURFACES, REGIONS, PIECE_LETTERS } from './plan.js';
+import { LOTS, SURFACES, REGIONS, PIECE_LETTERS, SACRED, BLOCKS } from './plan.js';
 import { assembleGeotownScene } from '../scene.js';
 import { readGeotown } from '../read.js';
 import { designGeocity } from '../../geocity/design.js';
@@ -140,6 +140,39 @@ describe('the machi contemporary: modern lots among its townhouses, a modern str
   });
 });
 
+describe('the machi\'s regions: a piece a role, a region its vocabulary', () => {
+  it('fills every lot piece of every region with lot types it builds, and its sacred piece with a sacred place it knows', () => {
+    for (const [id, Rg] of Object.entries(REGIONS)) {
+      for (const piece of Object.keys(BLOCKS).filter((b) => ['shukuba', 'houses', 'modern'].includes(b))) {
+        const P = Rg.pieces[piece], types = [P.street, P.ends, ...Object.keys(P.mix ?? {}), ...Object.keys(P.rebuilt ?? {})].filter(Boolean);
+        for (const t of types) expect(LOTS[t], `${id} ${piece} ${t}`).toBeDefined();
+      }
+      expect(SACRED[Rg.pieces.shrine.sacred], id).toBeDefined();
+    }
+  });
+
+  it('lays a Taiwanese town of the same layout: arcade shophouses, narrow tiled houses, villas, a temple on its plaza', () => {
+    const tw = designMachi({ ...G, region: 'taiwan' }, { seed: 2 }), types = new Set(tw.lots.map((pl) => pl.type));
+    for (const t of ['qilou', 'toutiancuo', 'bieshu']) expect(types.has(t), t).toBe(true);
+    for (const t of ['machiya', 'ie', 'tenpo']) expect(types.has(t), t).toBe(false);
+    expect(tw.shrines.map((s) => s.kind)).toEqual(['miao']);
+    expect(tw.ledger.arcade).toBeGreaterThan(0);
+    expect(tw.ledger.plaza).toBeGreaterThan(0);
+    // (an arcade under the front of every shophouse, its building's upper storeys over it to the lane)
+    for (const pl of tw.lots.filter((q) => q.type === 'qilou' || q.type === 'toutiancuo')) { expect(pl.plan.body[1]).toBe(0); expect(pl.plan.arcade).toBeGreaterThan(2); }
+    // (the same layout's pieces, joins and ports: the region changes what fills them, not how they connect)
+    expect(tw.cells.map((c) => [c.id, [...c.arms].sort()])).toEqual(D.cells.map((c) => [c.id, [...c.arms].sort()]));
+    expect(tw.ports.map((p) => p.id)).toEqual(D.ports.map((p) => p.id));
+    for (const l of designMachi({ plan: 'machi', region: 'taiwan' }, { seed: 1 }).laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+  });
+
+  it('keeps Japan\'s vocabulary its own', () => {
+    expect(REGIONS.japan.pieces.shukuba.street).toBe('machiya');
+    expect(REGIONS.japan.pieces.shrine.sacred).toBe('jinja');
+    expect(new Set(D.lots.filter((pl) => D.cells.find((c) => c.id === pl.cell).piece === 'shukuba').map((pl) => pl.type))).toEqual(new Set(['machiya', 'ie', 'tenpo', 'parking']));
+  });
+});
+
 describe('the machi composed into a geocity\'s neighbourhood', () => {
   const SHORE = METRO_IDS.find((id) => METROS[id].water.sides.length === 1);
   const base = designGeocity({ metro: SHORE }, { seed: 3 }), out = base.regions.find((r) => r.builds === 'outskirts' && !r.park && !r.beyond.length);
@@ -185,6 +218,17 @@ describe('the machi built: its map stood on the cube\'s land', () => {
   it('stands curve mirrors on a contemporary junction\'s corners, none in a preserved district\'s', () => {
     expect(P.geotown.counts.mirrors).toBeGreaterThan(0);
     expect(assembleGeotownScene({ ...M, geotown: { plan: 'machi', layout: ['FTF', 'TTT'], modern: 0 } }).geotown.counts.mirrors).toBe(0);
+  });
+
+  it('builds a Taiwanese town\'s arcades with their scooters and its temple, no torii', () => {
+    const tw = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region: 'taiwan', layout: ['TTS'] } }), groups = new Set(tw.faces.map((f) => f.group));
+    for (const l of tw.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    for (const g of ['geotown:arcade', 'geotown:grille', 'geotown:temple', 'geotown:pier']) expect(groups.has(g), g).toBe(true);
+    expect(groups.has('geotown:torii')).toBe(false);
+    expect(tw.anchors.find((a) => a.kind === 'shrine').use).toBe('temple');
+    expect(tw.geotown.counts.scooters).toBeGreaterThan(10);
+    expect(tw.repeats.some((r) => r.group === 'geotown:scooter-paint')).toBe(true);
+    expect(P.geotown.counts.scooters).toBeUndefined();
   });
 
   it('is the same scene for the same recipe, and draws no wire where it is asked for none', () => {

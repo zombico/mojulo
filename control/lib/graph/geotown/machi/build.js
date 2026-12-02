@@ -133,13 +133,13 @@ export function noren(u0, u1, z1, h, v, hex, rodHex) {
 }
 
 /** A paper lantern (chōchin): a six-sided drum at u, v, its bottom at z, and the bracket it hangs from. */
-export function lantern(u, v, z, hex, capHex) {
+export function lantern(u, v, z, hex, capHex, wall = 0) {
   const r = 0.2, h = 0.55, out = [], ring = (zz) => Array.from({ length: 6 }, (_, k) => [u + r * Math.cos((k * Math.PI) / 3), v + r * Math.sin((k * Math.PI) / 3), zz]);
   const lo = ring(z + 0.06), hi = ring(z + h - 0.06);
   for (let k = 0; k < 6; k++) { const i = (k + 1) % 6, m = (k + 0.5) * Math.PI / 3; out.push(F([lo[k], lo[i], hi[i], hi[k]], [Math.cos(m), Math.sin(m), 0], 'lantern', hex)); }
   out.push(...box(u - r * 0.8, v - r * 0.8, u + r * 0.8, v + r * 0.8, z, z + 0.06, 'timber', capHex, []), ...box(u - r * 0.8, v - r * 0.8, u + r * 0.8, v + r * 0.8, z + h - 0.06, z + h, 'timber', capHex));
-  // (its bracket back to the wall at v = 0)
-  out.push(...box(u - 0.025, v, u + 0.025, 0, z + h, z + h + 0.04, 'timber', capHex, ['+v']));
+  // (its bracket back to the wall at v = `wall`)
+  out.push(...box(u - 0.025, v, u + 0.025, wall, z + h, z + h + 0.04, 'timber', capHex, ['+v']));
   return out;
 }
 
@@ -420,4 +420,210 @@ export function mirrorAt(x, y, z, dir, C) {
   const ring = Array.from({ length: 8 }, (_, k) => { const a = (k * Math.PI) / 4; return [x + dx * 0.06 + p[0] * r * Math.cos(a), y + dy * 0.06 + p[1] * r * Math.cos(a), zc + r * Math.sin(a)]; });
   out.push(F(ring, [dx, dy, 0], 'glass', '#c9d6df'), F(ring.map(([a, b, c]) => [a - dx * 0.04, b - dy * 0.04, c]).reverse(), [-dx, -dy, 0], 'mirror', C.mirror));
   return out;
+}
+
+// ── TAIWAN's buildings ────────────────────────────────────────────────────────────────────────────────────────────────
+/** A square beam from a to b (world or frame points), its half-thickness r: its four sides. */
+export function beam(a, b, r, role, hex) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, t = d.map((x) => x / L);
+  const up = Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], p = [t[1] * up[2] - t[2] * up[1], t[2] * up[0] - t[0] * up[2], t[0] * up[1] - t[1] * up[0]], pl = Math.hypot(...p) || 1, P = p.map((x) => (x / pl) * r);
+  const q = [t[1] * P[2] - t[2] * P[1], t[2] * P[0] - t[0] * P[2], t[0] * P[1] - t[1] * P[0]], Q = q.map((x) => (x / (Math.hypot(...q) || 1)) * r);
+  const at = (o, s1, s2) => [o[0] + P[0] * s1 + Q[0] * s2, o[1] + P[1] * s1 + Q[1] * s2, o[2] + P[2] * s1 + Q[2] * s2];
+  return [[1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1], [-1, 1, 1, 1]].map(([a1, a2, b1, b2]) => F([at(a, a1, a2), at(b, a1, a2), at(b, b1, b2), at(a, b1, b2)], [P[0] * (a1 + b1) + Q[0] * (a2 + b2), P[1] * (a1 + b1) + Q[1] * (a2 + b2), P[2] * (a1 + b1) + Q[2] * (a2 + b2)], role, hex));
+}
+
+/**
+ * A CURVED gable roof over [u0, u1] × [v0, v1], its ridge along u, built in strips: its ridge and its eaves lifted toward
+ * its ends (`rise` the ridge's lift at an end, `sag` the eaves'), its swallowtails (`tails`) forking up off its ridge's
+ * ends, its ridge a band. A Minnan temple's (tails); a hanok's and a Chinese hall's later (a gentler rise, no tails).
+ */
+export function curvedRoof({ u0, u1, v0, v1, z0, pitch, o = 0.9, os = 0.6, rise = 1.2, sag = 0.5, n = 10, tails = true, hex, ridgeHex, gableHex, under }) {
+  const t = T(pitch), vm = (v0 + v1) / 2, zr = z0 + (vm - v0) * t, ze = z0 - o * t, a0 = u0 - os, a1 = u1 + os, out = [], L = LIFT;
+  const lift = (u, k) => k * Math.abs((2 * (u - a0)) / (a1 - a0) - 1) ** 3;
+  for (let i = 0; i < n; i++) {
+    const ua = a0 + ((a1 - a0) * i) / n, ub = a0 + ((a1 - a0) * (i + 1)) / n, ra = zr + lift(ua, rise), rb = zr + lift(ub, rise), ea = ze + lift(ua, sag), eb = ze + lift(ub, sag);
+    out.push(F([[ua, v0 - o, ea + L], [ub, v0 - o, eb + L], [ub, vm, rb + L], [ua, vm, ra + L]], [0, -t, 1], 'roof', hex));
+    out.push(F([[ub, v1 + o, eb + L], [ua, v1 + o, ea + L], [ua, vm, ra + L], [ub, vm, rb + L]], [0, t, 1], 'roof', hex));
+    out.push(F([[ua, v0 - o, ea], [ua, vm, ra], [ub, vm, rb], [ub, v0 - o, eb]], [0, 0.2, -1], 'soffit', under), F([[ub, v1 + o, eb], [ub, vm, rb], [ua, vm, ra], [ua, v1 + o, ea]], [0, -0.2, -1], 'soffit', under));
+    out.push(F([[ua, v0 - o, ea], [ub, v0 - o, eb], [ub, v0 - o, eb + L], [ua, v0 - o, ea + L]], [0, -1, 0], 'fascia', ridgeHex), F([[ub, v1 + o, eb], [ua, v1 + o, ea], [ua, v1 + o, ea + L], [ub, v1 + o, eb + L]], [0, 1, 0], 'fascia', ridgeHex));
+    // (its ridge: a band riding its line)
+    for (const s of [-1, 1]) out.push(F([[ua, vm + s * 0.22, ra + L], [ub, vm + s * 0.22, rb + L], [ub, vm + s * 0.22, rb + L + 0.55], [ua, vm + s * 0.22, ra + L + 0.55]], [0, s, 0], 'ridge', ridgeHex));
+    out.push(F([[ua, vm - 0.22, ra + L + 0.55], [ub, vm - 0.22, rb + L + 0.55], [ub, vm + 0.22, rb + L + 0.55], [ua, vm + 0.22, ra + L + 0.55]], [0, 0, 1], 'ridge', ridgeHex));
+  }
+  // its end walls' triangles under its lifted verges
+  const re0 = zr + lift(a0, rise), ee0 = ze + lift(a0, sag);
+  for (const [u, s] of [[u0, -1], [u1, 1]]) out.push(F([[u, v0, z0], [u, v1, z0], [u, vm, zr + lift(u, rise)]], [s, 0, 0], 'gable', gableHex));
+  // its swallowtails: off each ridge end, a fork sweeping up and out
+  if (tails) for (const [u, s] of [[a0, -1], [a1, 1]]) {
+    const base = [u, vm, re0 + L + 0.3];
+    for (const f of [-1, 1]) out.push(...beam(base, [u + s * 1.4, vm + f * 0.35, re0 + L + 1.9], 0.1, 'ridge', ridgeHex));
+  }
+  return { faces: out, top: zr + rise + L + 1.9, eave: ee0 };
+}
+
+/** A skirt of eaves round a body [u0, u1] × [v0, v1] at z, `p` out at `pitch`: four trapezoids and their fascias. */
+export function skirtRoof({ u0, v0, u1, v1, z, p = 1.4, pitch = 24, hex, ridgeHex, under }) {
+  const t = T(pitch), ze = z - p * t, I = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], O = [[u0 - p, v0 - p], [u1 + p, v0 - p], [u1 + p, v1 + p], [u0 - p, v1 + p]], out = [];
+  for (let k = 0; k < 4; k++) {
+    const i = (k + 1) % 4, n = [[0, -1], [1, 0], [0, 1], [-1, 0]][k];
+    out.push(F([[...O[k], ze + LIFT], [...O[i], ze + LIFT], [...I[i], z + LIFT], [...I[k], z + LIFT]], [n[0] * t, n[1] * t, 1], 'roof', hex));
+    out.push(F([[...O[k], ze], [...I[k], z], [...I[i], z], [...O[i], ze]], [-n[0] * 0.2, -n[1] * 0.2, -1], 'soffit', under));
+    out.push(F([[...O[k], ze], [...O[i], ze], [...O[i], ze + LIFT], [...O[k], ze + LIFT]], [n[0], n[1], 0], 'fascia', ridgeHex));
+  }
+  return out;
+}
+
+/** Iron grille cages over a front's windows (Taiwan's tiechuang): a cage `d` out over [u0, u1] × [z0, z1], its bars and rails. */
+function grille(u0, u1, z0, z1, d, hex) {
+  const out = [...box(u0, -d, u1, -d + 0.04, z0, z0 + 0.06, 'grille', hex, ['+v']), ...box(u0, -d, u1, -d + 0.04, z1 - 0.06, z1, 'grille', hex, ['+v'])];
+  const n = Math.max(3, Math.round((u1 - u0) / 0.14));
+  for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; out.push(panel(u - 0.015, u + 0.015, z0, z1, -d, 'grille', hex)); }
+  out.push(F([[u0, -d, z1], [u1, -d, z1], [u1, 0, z1], [u0, 0, z1]], [0, 0, 1], 'grille', hex));
+  for (const u of [u0, u1]) out.push(F([[u, 0, z0], [u, -d, z0], [u, -d, z1], [u, 0, z1]], [u === u0 ? -1 : 1, 0, 0], 'grille', hex));
+  return out;
+}
+
+/** A rooftop's sheet-metal room (dingjia) over [u0, u1] × [v0, v1] from z: its corrugated walls, its shallow coloured roof. */
+function dingjia(u0, v0, u1, v1, z, sheet, C) {
+  const h = 2.5, out = [...box(u0, v0, u1, v1, z, z + h, 'corrugated', '#c9cbcc', ['top'])];
+  const R0 = gableRoof({ u0, u1, v0, v1, z0: z + h, pitch: 10, of: 0.35, ob: 0.35, os: 0.3, hex: sheet, ridgeHex: sheet, gableHex: '#c9cbcc', under: '#a9abad' });
+  return [...out, ...R0.faces.map((f) => (f.role === 'roof' ? { ...f, role: 'sheet' } : f))];
+}
+
+/** A steel water tank on its stand at (u, v) on a roof at z. */
+const tankAt = (u, v, z, C) => [...box(u - 0.5, v - 0.5, u + 0.5, v + 0.5, z, z + 0.6, 'pole', C.pole), ...box(u - 0.55, v - 0.55, u + 0.55, v + 0.55, z + 0.6, z + 1.8, 'tank', C.tank)];
+
+/** An arcade's piers and its ceiling: piers at the lot's edges from the lane to `a`, its ceiling at h. */
+function arcadeOf(w, a, h, hex, under) {
+  const out = [], p = 0.42;
+  for (const [u0, u1] of [[0, p], [w - p, w]]) out.push(...box(u0, 0, u1, 0.55, 0, h, 'pier', hex, ['top']));
+  out.push(F([[0, 0, h], [0, a, h], [w, a, h], [w, 0, h]], [0, 0, -1], 'soffit', under));
+  return out;
+}
+
+/** A shopfront at the arcade's back: its glass or its roller shutter, its door's recess, its sign over the arcade's mouth. */
+function arcadeShop(w, a, h, R, C, sign) {
+  const out = [], open = R() < 0.55;
+  out.push(panel(0.45, w - 0.45, 0.05, h - 0.5, a - 0.01, open ? 'recess' : 'shutter', open ? C.recess : C.shutter));
+  if (open) out.push(panel(0.45, w - 0.45, h - 0.5, h - 0.05, a - 0.01, 'shutter', C.shutter));
+  out.push(...box(0.1, -0.12, w - 0.1, 0.0, h - 0.95, h - 0.2, 'sign', sign, ['+v']));
+  return out;
+}
+
+/**
+ * An ARCADE SHOPHOUSE of the old street (qilou): two or three tall storeys over its arcade, its front of red brick or of
+ * washed stucco, white cornices and pilasters, tall windows under keystones, an ornamented parapet stepping up to a
+ * pediment, its shop under the arcade behind its sign, a blade sign on some.
+ */
+export function qilouOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, , , bd] = P.body, a = P.arcade, g = 4.2, uh = 3.5, top = g + (P.storeys - 1) * uh;
+  const brick = R() < 0.5, face = brick ? pick(R, C.brick) : pick(R, C.stucco), role = brick ? 'brick' : 'stucco', sign = pick(R, C.sign);
+  out.push(...box(0, a, w, bd, 0, g, 'concrete', C.concrete, ['-v', 'top']), ...box(0, 0, w, bd, g, top, 'concrete', C.concrete, ['-v', 'top']));
+  out.push(panel(0, w, g, top, 0, role, face), ...arcadeOf(w, a, g, face, C.cornice), ...arcadeShop(w, a, g, R, C, sign));
+  out.push(...flatRoof(0, 0, w, bd, top, C, false));
+  // its cornices at each floor and at its top, its pilasters at its edges, its tall windows under their keystones
+  for (let f = 1; f < P.storeys + 1; f++) { const z = g + (f - 1) * uh; out.push(...box(-0.05, -0.18, w + 0.05, 0, z - 0.18, z + 0.02, 'cornice', C.cornice, ['+v'])); }
+  out.push(...box(-0.05, -0.18, w + 0.05, 0, top - 0.05, top + 0.2, 'cornice', C.cornice, ['+v']));
+  for (const [u0, u1] of [[0, 0.32], [w - 0.32, w]]) out.push(...box(u0, -0.12, u1, 0, g, top, 'cornice', C.cornice, ['+v', 'top']));
+  for (let f = 1; f < P.storeys; f++) {
+    const z = g + (f - 1) * uh, nw = w > 5.2 ? 2 : 1;
+    for (let i = 0; i < nw; i++) {
+      const c = (w * (i + 0.5)) / nw, ww = Math.min(1.1, w / nw - 0.8);
+      out.push(panel(c - ww / 2, c + ww / 2, z + 0.6, z + 2.7, -0.02, 'glass', C.glass), ...box(c - ww / 2 - 0.1, -0.1, c + ww / 2 + 0.1, 0, z + 2.7, z + 2.9, 'cornice', C.cornice, ['+v']), ...box(c - 0.12, -0.14, c + 0.12, 0, z + 2.85, z + 3.1, 'cornice', C.cornice, ['+v']));
+    }
+  }
+  // its parapet: a band across its front stepping up to its pediment
+  const ph = 1.1;
+  out.push(...box(0, 0, w, 0.3, top, top + ph, role, face, ['top']), ...box(-0.05, -0.05, w + 0.05, 0.35, top + ph, top + ph + 0.12, 'cornice', C.cornice));
+  const pw = w * 0.45;
+  out.push(...box(w / 2 - pw / 2, 0, w / 2 + pw / 2, 0.3, top + ph + 0.12, top + ph + 0.9, role, face, ['top']), ...box(w / 2 - pw / 2 - 0.05, -0.05, w / 2 + pw / 2 + 0.05, 0.35, top + ph + 0.9, top + ph + 1.0, 'cornice', C.cornice));
+  out.push(F([[w / 2 - pw / 4, 0, top + ph + 1.0], [w / 2 + pw / 4, 0, top + ph + 1.0], [w / 2, 0, top + ph + 1.6]], [0, -1, 0], role, face), F([[w / 2 + pw / 4, 0.3, top + ph + 1.0], [w / 2 - pw / 4, 0.3, top + ph + 1.0], [w / 2, 0.3, top + ph + 1.6]], [0, 1, 0], role, face));
+  if (R() < 0.4) { const sh = Math.min(4, top - g - 0.4); out.push(...box(w - 0.4, -1.2, w - 0.26, -0.2, g + 0.3, g + 0.3 + sh, 'sign', pick(R, C.sign))); }
+  return built(out, [[0, a, w, bd, top + ph + 1.6], [0, 0, w, a, top + ph + 1.6, g], [0, 0, 0.42, 0.55, g], [w - 0.42, 0, w, 0.55, g]], [w / 2, a], top + ph + 1.6);
+}
+
+/**
+ * A NARROW TILED HOUSE (toutiancuo) of three to five storeys over its arcade: tiled, its windows caged in iron grilles,
+ * air conditioners hung on its front, a great signboard across its arcade's mouth, a blade sign down it on some, a
+ * sheet-metal room on its roof on most, a water tank on its stand.
+ */
+export function toutiancuoOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, , , bd] = P.body, a = P.arcade, g = 3.6, uh = 3.1, top = g + (P.storeys - 1) * uh;
+  const tile = pick(R, C.tiles), gr = pick(R, C.grille), sign = pick(R, C.sign);
+  out.push(...box(0, a, w, bd, 0, g, 'concrete', C.concrete, ['-v', 'top']), ...box(0, 0, w, bd, g, top, 'concrete', C.concrete, ['-v', 'top']));
+  out.push(panel(0, w, g, top, 0, 'tiles', tile), ...arcadeOf(w, a, g, tile, '#d9d6cf'), ...arcadeShop(w, a, g, R, C, sign), ...flatRoof(0, 0, w, bd, top, C));
+  // its great signboard across its arcade's mouth over its storey band
+  out.push(...box(0.05, -0.35, w - 0.05, -0.05, g - 0.1, g + 1.1, 'sign', pick(R, C.sign), ['+v']));
+  for (let f = 1; f < P.storeys; f++) {
+    const z = g + (f - 1) * uh;
+    out.push(panel(0.5, w - 0.5, z + 1.4, z + 2.6, -0.02, 'glass', C.glass), ...grille(0.4, w - 0.4, z + 1.25, z + 2.75, 0.32, gr));
+    if (R() < 0.55) out.push(...box(R() < 0.5 ? 0.35 : w - 1.15, -0.45, (R() < 0.5 ? 0.35 : w - 1.15) + 0.8, -0.05, z + 0.4, z + 1.0, 'alu', '#e4e6e7'));
+  }
+  if (R() < 0.45) { const sh = Math.min(5, top - g - 1.4); out.push(...box(w - 0.38, -1.25, w - 0.24, -0.2, g + 1.3, g + 1.3 + sh, 'sign', pick(R, C.sign))); }
+  if (R() < 0.75) out.push(...dingjia(0.2, bd * 0.3, w - 0.2, bd - 0.3, top, pick(R, C.sheet), C));
+  out.push(...tankAt(w / 2, Math.max(1.2, bd * 0.15), top, C));
+  return built(out, [[0, a, w, bd, top + 2.8], [0, 0, w, a, top + 2.8, g], [0, 0, 0.42, 0.55, g], [w - 0.42, 0, w, 0.55, g]], [w / 2, a], top + 2.8);
+}
+
+/** A TOWNHOUSE VILLA (bieshu): three or four tiled storeys behind its paved yard, its steel gate and low wall, its garage
+ *  door, its balconies behind grilles, a sheet-metal room on its roof on some. */
+export function bieshuOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, uh = 3.1, top = uh * P.storeys, tile = pick(R, C.tiles), gr = pick(R, C.grille);
+  out.push(...box(u0, v0, u1, v1, 0, top, 'concrete', C.concrete, ['-v', 'top']), panel(u0, u1, 0, top, v0, 'tiles', tile), ...flatRoof(u0, v0, u1, v1, top, C));
+  out.push(panel(u0 + 0.4, u1 - 0.4, 0.05, 2.6, v0 - 0.02, 'shutter', C.shutter));
+  const pv = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  for (let f = 1; f < P.storeys; f++) { const z = f * uh; out.push(...box(u0, v0 - 1.0, u1, v0, z - 0.15, z, 'concrete', C.concrete, ['+v']), panel(u0 + 0.4, u1 - 0.4, z + 0.1, z + 2.4, v0 - 0.02, 'glass', C.glass), ...pv(grille(u0 + 0.1, u1 - 0.1, z, z + 2.6, 1.0, gr))); }
+  if (R() < 0.5) out.push(...dingjia(u0 + 0.3, v0 + (v1 - v0) * 0.35, u1 - 0.3, v1 - 0.3, top, pick(R, C.sheet), C));
+  // its low wall and its steel gate along the lane
+  out.push(...box(0, 0, w, 0.2, 0, 0.9, 'concrete', tile), ...box(0.3, -0.02, w - 0.3, 0.06, 0.9, 2.0, 'grille', gr, ['top']));
+  return built(out, [[u0, v0, u1, v1, top + 2.8]], [w / 2, v0], top + 2.8);
+}
+
+/**
+ * A FOLK TEMPLE (miao) in its piece's frame (its front, −v, toward its plaza and its lane): its hall on a granite
+ * platform, red columns along its front, its carved doors, a skirt of eaves round it, its curved roof of orange tile
+ * whose ridge sweeps into swallowtails crowded with painted figures and a pearl at its middle; the bronze incense burner
+ * on its plaza, a pair of stone lions at its doors, red lanterns along its eaves.
+ */
+export function templeOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, red = C.temple, col = 4.6, top = col + 2.4;
+  out.push(...box(u0 - 1.2, v0 - 2.2, u1 + 1.2, v1 + 0.8, 0, 0.6, 'stone', '#b9b6ae'));
+  for (let i = 0; i < 3; i++) out.push(...box((u0 + u1) / 2 - 3, v0 - 2.2 - 0.4 * (i + 1), (u0 + u1) / 2 + 3, v0 - 2.2 - 0.4 * i, 0, 0.6 - 0.2 * (i + 1) + 0.2, 'stone', '#b9b6ae'));
+  out.push(...box(u0, v0, u1, v1, 0.6, top, 'temple', red, ['top']));
+  // its doors (dark under their gilded panels) and its front columns before them
+  const n = 6, span = u1 - u0;
+  for (let i = 0; i < 3; i++) { const c = u0 + span * (0.25 + 0.25 * i); out.push(panel(c - 1.1, c + 1.1, 0.6, 3.6, v0 - 0.01, 'recess', '#3a2418'), panel(c - 1.1, c + 1.1, 3.6, 4.0, v0 - 0.02, 'gold', C.gold)); }
+  for (let i = 0; i <= n; i++) { const u = u0 + (span * i) / n; out.push(...box(u - 0.22, v0 - 1.8, u + 0.22, v0 - 1.36, 0.6, col, 'temple', '#9e2a24', ['top'])); }
+  out.push(...box(u0 - 0.3, v0 - 1.9, u1 + 0.3, v0, col, col + 0.5, 'gold', C.gold, ['+v']));
+  out.push(...skirtRoof({ u0: u0 - 0.2, v0: v0 - 2.0, u1: u1 + 0.2, v1: v1 + 0.2, z: col + 0.5, p: 1.2, pitch: 26, hex: C.templeTile, ridgeHex: '#2f8a4c', under: red }));
+  const RF = curvedRoof({ u0: u0 + 0.6, u1: u1 - 0.6, v0: v0 + 0.4, v1: v1 - 0.4, z0: top, pitch: Rg.pitch.temple, o: 1.1, os: 0.8, rise: 1.4, sag: 0.6, hex: C.templeTile, ridgeHex: '#2f8a4c', gableHex: red, under: red });
+  out.push(...RF.faces);
+  // the figures crowding its ridge, the pearl at its middle
+  const vm = (v0 + v1) / 2, zr = top + ((v1 - 0.4) - (v0 + 0.4)) / 2 * T(Rg.pitch.temple) + LIFT + 0.55;
+  for (let k = 1; k < 8; k++) { const u = u0 + 0.6 + ((u1 - u0 - 1.2) * k) / 8, lift = 1.4 * Math.abs((2 * (u - (u0 - 0.2))) / (u1 - u0 + 0.4) - 1) ** 3; if (k === 4) continue; out.push(...box(u - 0.18, vm - 0.12, u + 0.18, vm + 0.12, zr + lift, zr + lift + 0.6, 'figure', pick(R, C.figures))); }
+  out.push(...box((u0 + u1) / 2 - 0.3, vm - 0.3, (u0 + u1) / 2 + 0.3, vm + 0.3, zr, zr + 0.5, 'gold', C.gold), ...box((u0 + u1) / 2 - 0.16, vm - 0.16, (u0 + u1) / 2 + 0.16, vm + 0.16, zr + 0.5, zr + 1.3, 'gold', C.gold));
+  // red lanterns along its front eaves
+  for (let i = 0; i < 6; i++) out.push(...lantern(u0 + span * (i + 0.5) / 6, v0 - 2.6, col - 0.4, C.lantern[0], C.black, v0 - 1.9));
+  // its incense burner on the plaza, its lions at its doors
+  const [bu, bv] = S.burner;
+  out.push(...box(bu - 0.9, bv - 0.9, bu + 0.9, bv + 0.9, 0, 0.4, 'stone', '#b9b6ae'), ...box(bu - 0.75, bv - 0.75, bu + 0.75, bv + 0.75, 0.4, 1.3, 'bronze', C.bronze), ...box(bu - 0.9, bv - 0.9, bu + 0.9, bv + 0.9, 1.3, 1.45, 'bronze', C.bronze));
+  for (const s of [-1, 1]) out.push(...box(bu + s * 0.55 - 0.08, bv - 0.08, bu + s * 0.55 + 0.08, bv + 0.08, 1.45, 1.8, 'bronze', C.bronze));
+  for (const [lu, lv] of S.lions) out.push(...box(lu - 0.55, lv - 0.55, lu + 0.55, lv + 0.55, 0, 0.9, 'stone', '#8f8c85'), ...box(lu - 0.35, lv - 0.45, lu + 0.35, lv + 0.35, 0.9, 1.9, 'stone', '#9a968d'), ...box(lu - 0.32, lv - 0.6, lu + 0.32, lv - 0.05, 1.9, 2.45, 'stone', '#a39f97'));
+  return built(out, [[u0 - 1.2, v0 - 2.2, u1 + 1.2, v1 + 0.8, RF.top]], [(u0 + u1) / 2, v0 - 3], RF.top);
+}
+
+/** A parked scooter's template (its nose along +y, its middle at the ground's origin): its tinted body and its trim, each
+ *  face its corners and its fill (the page tints the pale body by its transform). */
+export function scooterTemplate() {
+  const shade = { up: 1, side: 0.8, down: 0.5 }, tone = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}`;
+  const bx = (x0, x1, y0, y1, z0, z1, hex) => [
+    { corners: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], fill: tone(hex, shade.up) },
+    { corners: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], fill: tone(hex, shade.side) }, { corners: [[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], fill: tone(hex, shade.side) },
+    { corners: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], fill: tone(hex, shade.side) }, { corners: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], fill: tone(hex, shade.side) },
+  ];
+  const W = '#ffffff', K = '#26282b';
+  return {
+    paint: [...bx(-0.21, 0.21, -0.82, -0.2, 0.32, 0.72, W), ...bx(-0.18, 0.18, -0.25, 0.32, 0.24, 0.34, W), ...bx(-0.22, 0.22, 0.3, 0.44, 0.28, 0.98, W), ...bx(-0.09, 0.09, 0.38, 0.5, 0.95, 1.08, W)],
+    trim: [...bx(-0.06, 0.06, -0.86, -0.38, 0, 0.46, K), ...bx(-0.06, 0.06, 0.4, 0.86, 0, 0.46, K), ...bx(-0.17, 0.17, -0.76, -0.16, 0.72, 0.83, K), ...bx(-0.36, 0.36, 0.41, 0.47, 1.04, 1.09, K), ...bx(-0.07, 0.07, 0.44, 0.5, 0.82, 0.92, '#eceadf')],
+  };
 }

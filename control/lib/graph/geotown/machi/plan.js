@@ -17,7 +17,7 @@
  * layout (how its lane joins and its lots are laid); a LOT a row (its plan: the surfaces it holds and what stands on
  * them). Only what is built is listed.
  *
- *   MACHI_KEYS, BLOCKS, PIECE_LETTERS, LOTS, SURFACES, REGIONS
+ *   MACHI_KEYS, BLOCKS, PIECE_LETTERS, LOTS, SACRED, SURFACES, REGIONS
  */
 
 /** The settings of a machi plan (the geotown spec's keys when it names `plan`). */
@@ -27,29 +27,27 @@ export const MACHI_KEYS = Object.freeze(['plan', 'region', 'layout', 'cell', 'mo
  * The PIECES a machi is composed of, each a cell of its layout (a letter a piece, as a geotown's neighbourhood speaks its
  * segments). A piece that carries a lane (`lane`) joins every lane-carrying neighbour: the lane's shape in a cell is its
  * joins' (a straight, a bend, a tee, a crossing; one join runs straight through, none runs west to east), and a lane
- * that leaves the layout runs on through the fields to the frame's edge, a PORT. A shrine joins one neighbour only, the
- * lane ending at its torii. Rows of lots line every lane's sides (`lots`: the row's type, and the type at a row's end where
- * the street ends), turning its corners; what the rows leave is paddy.
+ * that leaves the layout runs on through the fields to the frame's edge, a PORT. A sacred piece joins one neighbour
+ * only, the lane ending at its gate. Rows of lots line every lane's sides, turning its corners; what the rows leave is
+ * paddy. What fills a piece is its REGION's (REGIONS[region].pieces: the lot types of its rows, its sacred place): a piece
+ * is a role, a region its vocabulary.
  */
 export const BLOCKS = Object.freeze({
   shukuba: Object.freeze({
     letter: 'T', lane: 'lane',
-    read: 'a stretch of the post town: townhouses built to the lane both sides, each a deep lot (its house, a pocket court, a back wing, a garden and a storehouse), narrow lanes between them back to the paddies, a free-standing house where the street ends',
-    lots: Object.freeze({ street: 'machiya', ends: 'ie' }),
+    read: 'the old street: the region\'s townhouses built to the lane both sides on deep narrow lots, narrow lanes between them back to the paddies, its modern share rebuilt among them',
   }),
   houses: Object.freeze({
     letter: 'H', lane: 'street',
-    read: 'a lane of free-standing houses (an asphalt lane, its edge lines and its concrete gutters), each in its walls with its garden to its south and its car inside its gate',
-    lots: Object.freeze({ street: 'ie', ends: 'ie' }),
+    read: 'a lane of houses (an asphalt lane), each in its lot by the region\'s way of standing a house',
   }),
   modern: Object.freeze({
     letter: 'M', lane: 'street',
-    read: 'a contemporary street: an asphalt lane between its white edge lines and its concrete gutters, built up with small shop buildings of two to four storeys, an apartment block with its open gallery and its stair, a mansion block, a coin car park, and a convenience store with its car park where the street ends',
-    lots: Object.freeze({ mix: Object.freeze({ tenpo: 5, apato: 2, mansion: 0.8, parking: 1.4 }), ends: 'konbini' }),
+    read: 'a contemporary street: an asphalt lane between its white edge lines and its concrete gutters, built up with the region\'s contemporary mix, a convenience store where the street ends',
   }),
   shrine: Object.freeze({
     letter: 'S', lane: 'end',
-    read: 'a shrine filling its cell: its torii where the lane meets it, its flagged approach, its stone lanterns, its hall at the far side, its grove round its edges',
+    read: 'the region\'s sacred place filling its cell, its gate where the lane meets it',
   }),
   road: Object.freeze({
     letter: 'R', lane: 'road',
@@ -97,6 +95,31 @@ export const LOTS = Object.freeze({
     read: 'a convenience store where the street ends: a white box with its glass front under a coloured fascia band, its car park before it, its vending machines and its pole sign',
     frontage: Object.freeze([14, 20]), park: Object.freeze([8, 10]), body: Object.freeze([10, 12]), side: 1, open: 0, forecourt: true,
   }),
+  // TAIWAN's: the arcade shophouse of the old street, the narrow tiled house of the new one, the house behind its gate
+  qilou: Object.freeze({
+    read: 'an arcade shophouse of the old street (a Dihua Street, a Daxi): two or three tall storeys over a covered walk (the tingzaijiao) between its piers, its front of red brick or washed stucco with white cornices, pilasters and tall windows, an ornamented parapet stepping up to a pediment, its shop open under the arcade behind its sign',
+    frontage: Object.freeze([4, 7]), body: Object.freeze([12, 16]), arcade: Object.freeze([2.6, 3.4]), storeys: Object.freeze([2, 3]), open: 0.15, wall: true,
+  }),
+  toutiancuo: Object.freeze({
+    read: 'a narrow tiled house of three to five storeys (a toutiancuo) over the arcade its piers carry: its shop or its scooters behind a roller shutter, its windows caged in iron grilles, air conditioners hung on its front, a great signboard across it and a blade sign down it, a sheet-metal room on its roof under a blue or a green roof, a steel water tank on its stand',
+    frontage: Object.freeze([3.8, 7.5]), body: Object.freeze([12, 16]), arcade: Object.freeze([2.8, 3.6]), storeys: Object.freeze([3, 5]), open: 0.12, wall: true,
+  }),
+  bieshu: Object.freeze({
+    read: 'a narrow house of three or four storeys behind its paved yard and its steel gate (a townhouse villa): its garage door, its balconies behind grilles, a sheet-metal room on its roof on some, its garden behind',
+    frontage: Object.freeze([5, 8]), yard: Object.freeze([4.5, 6]), body: Object.freeze([10, 14]), storeys: Object.freeze([3, 4]), open: 0.12, forecourt: true,
+  }),
+});
+
+/** A region's sacred places, a row a kind: what its sacred piece holds. */
+export const SACRED = Object.freeze({
+  jinja: Object.freeze({
+    read: 'a Shinto shrine: its torii where the lane meets it, its flagged approach, its stone lanterns, its copper-roofed hall at the far side, its grove of tall conifers round its edges',
+    sando: 3, hall: Object.freeze([9, 7.5]),
+  }),
+  miao: Object.freeze({
+    read: 'a folk temple (a Mazu, a Tudigong): its paved plaza before it where the market sets up, its hall of red columns under orange tile, its ridge sweeping up into swallowtails and crowded with painted figures, a skirt of eaves round it, a bronze incense burner and a pair of stone lions before its doors, red lanterns along its eaves, banyans at the plaza\'s edges',
+    plaza: 0.5, hall: Object.freeze([17, 12]),
+  }),
 });
 
 /** Every square metre of a machi is one of these. `soft`: it grows (there is no lawn among them). */
@@ -119,6 +142,8 @@ export const SURFACES = Object.freeze({
   paddy: { read: 'a rice paddy, flooded and planted, level within its bunds', soft: true },
   bund: { read: 'a paddy\'s bund (aze): a raised earth path between the paddies, and a bank too narrow for a paddy', soft: true },
   grove: { read: 'a bamboo grove at the fields\' edge, where the paddies give way to the hills', soft: true },
+  arcade: { read: 'the covered walk under a building\'s front between its piers (a tingzaijiao), tiled, open to the lane', soft: false },
+  plaza: { read: 'a temple\'s paved plaza before its doors', soft: false },
 });
 export const SURFACE_IDS = Object.freeze(Object.keys(SURFACES));
 
@@ -129,12 +154,19 @@ export const REGIONS = Object.freeze({
     lane: Object.freeze({ width: [5, 6.5], gutter: 0.45, drop: 0.22 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
     row: Object.freeze({ depth: [20, 28] }), roji: Object.freeze({ width: 1.8, every: [32, 60] }),
     paddy: Object.freeze({ w: [22, 34], d: [14, 22], bund: 0.6, rise: 0.28, fields: 34 }),
-    shrine: Object.freeze({ sando: 3, hall: [9, 7.5] }),
+    // (what fills each piece: its rows' lot types (`street`, a contemporary `mix`), the type where a street ends, what a
+    // townhouse lot is rebuilt as on the `modern` share; its sacred place)
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'machiya', ends: 'ie', rebuilt: Object.freeze({ tenpo: 4, parking: 1 }) }),
+      houses: Object.freeze({ street: 'ie', ends: 'ie' }),
+      modern: Object.freeze({ mix: Object.freeze({ tenpo: 5, apato: 2, mansion: 0.8, parking: 1.4 }), ends: 'konbini' }),
+      shrine: Object.freeze({ sacred: 'jinja' }),
+    }),
     // (the share of its townhouses' upper storeys in plaster, the rest dark timber under a lattice)
     plaster: 0.3,
     // (the share of its townhouse pieces' lots rebuilt as contemporary ones: a shop building, or a coin car park; 0 a
     // preserved district)
-    modern: 0.25, rebuilt: Object.freeze({ tenpo: 4, parking: 1 }),
+    modern: 0.25,
     pitch: Object.freeze({ main: 25, pent: 18, kura: 27, ie: 27 }),
     paint: Object.freeze({
       timber: ['#4a3528', '#3f2e24', '#55402f', '#5b3a2a'], bengara: '#6e3024', plaster: ['#ece7dc', '#e7dfcf', '#d9ccb4'], kura: '#f1eee6', skirt: '#3c3e41',
@@ -146,6 +178,36 @@ export const REGIONS = Object.freeze({
     }),
     trees: Object.freeze({ garden: ['maple', 'pine', 'cherry'], shrine: ['silverfir', 'fir', 'spruce'], sando: ['cherry'], grove: ['moso'] }),
     cars: Object.freeze({ 'kei-car': 5, minivan: 1 }),
+    wires: true,
+  }),
+  taiwan: Object.freeze({
+    read: 'a Taiwanese town (a Lukang, a Daxi, a Hsinchu street): arcade shophouses down its old street, narrow tiled houses of four and five storeys over their arcades on its new ones, iron grilles and signboards and scooters everywhere, a folk temple on its plaza, paddies and betel groves round it',
+    lane: Object.freeze({ width: [5.5, 7], gutter: 0.4, drop: 0.15 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [18, 26] }), roji: Object.freeze({ width: 2.4, every: [40, 70] }),
+    paddy: Object.freeze({ w: [24, 36], d: [16, 24], bund: 0.6, rise: 0.25, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'qilou', ends: 'toutiancuo', rebuilt: Object.freeze({ toutiancuo: 4, parking: 0.4 }) }),
+      houses: Object.freeze({ street: 'bieshu', ends: 'bieshu' }),
+      modern: Object.freeze({ mix: Object.freeze({ toutiancuo: 7, mansion: 1, parking: 1 }), ends: 'konbini' }),
+      shrine: Object.freeze({ sacred: 'miao' }),
+    }),
+    plaster: 0, modern: 0.45,
+    pitch: Object.freeze({ main: 22, temple: 30 }),
+    // (its old street's lane paved in red-grey brick; its contemporary streets the shared asphalt)
+    surfaces: Object.freeze({ lane: Object.freeze({ cut: 'setts', stone: [146, 112, 98], mortar: [112, 98, 88], rows: 10, cols: 5, vary: 20 }) }),
+    paint: Object.freeze({
+      brick: ['#a4553e', '#9a4b37', '#b2654a'], stucco: ['#e9dfcc', '#d8c3a0', '#cfe0d2', '#e6cfc6'], cornice: '#f1ece2',
+      tiles: ['#e9e4da', '#d9cfc0', '#e8d3cd', '#cfd9cf', '#c9ccd1', '#e3dccb'], grille: ['#2f5a46', '#a9adb0', '#3a3d42', '#6b4a3a'], sheet: ['#3f78b5', '#3f8a5a', '#c8c9c4', '#4a90b8'], tank: '#d7d9db',
+      arcade: '#b9b2a6', temple: '#b5312a', templeTile: '#c8783c', gold: '#d8a63c', bronze: '#5a4a32', figures: ['#2f8a4c', '#e2a524', '#1f5fa8', '#d42f2a', '#f2efe6'],
+      timber: ['#5b3a2a'], recess: '#1f1b18', tile: '#8d5a44', ridge: '#6b3f30', lantern: ['#d42f2a'], stone: '#9a968d', black: '#2a2624', copper: '#6f9a8b', torii: '#b5312a', bamboo: '#b9a36c', wall: '#b7a487', plaster: ['#ece7dc'], kura: '#f1eee6', skirt: '#3c3e41', lattice: ['#3b2b21'], noren: ['#2c3e66'], siding: ['#d9d3c7'], bengara: '#6e3024',
+      cladding: ['#e3ddd0', '#c9ccd1', '#d8cfc0', '#e8e4dc', '#b8b0a2'], concrete: '#a6a39c', flatroof: '#8c8a85', alu: '#c3c6c8', shutter: '#b5b8ba', sign: ['#d42f2a', '#f2c230', '#1f5fa8', '#2f8a4c', '#f2efe6', '#e2742a'],
+      rail: '#d8dcde', frosted: '#cfd8dc', asphalt: '#55585c', line: '#f2f0e8', vending: ['#d42f2a', '#1f5fa8', '#f2efe6'], mirror: '#e2742a', glassLit: '#9fb6c2', band: ['#2f8a4c', '#e2742a', '#1f5fa8', '#d42f2a'],
+      glass: '#33404c', pole: '#9a9893', wire: '#1e2022', block: '#bdb8ad', water: '#6f8f86', rice: '#7fae5a', earth: '#8a7358',
+    }),
+    trees: Object.freeze({ garden: ['schefflera'], shrine: ['banyan'], sando: ['banyan'], grove: ['moso'] }),
+    cars: Object.freeze({ hatchback: 3, sedan: 2, minivan: 2, supermini: 1 }),
+    // (the share of an arcade's places a scooter stands in)
+    scooters: 0.7,
     wires: true,
   }),
 });

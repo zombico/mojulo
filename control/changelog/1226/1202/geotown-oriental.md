@@ -1,4 +1,4 @@
-### Machi: a contemporary Asian town for the geotown, composed of connectable pieces
+### Machi: contemporary East Asian towns for the geotown (Japan, Taiwan), composed of connectable pieces
 
 - A geotown that names `plan: 'machi'` is laid from Asian principles in place of the block patterns' North American plot
   (front yard, house, side yards, back yard; kerbs, verges and lawns). Without the key a geotown is as it was.
@@ -38,6 +38,18 @@
     with open galleries and outside stairs, mansion blocks, coin car parks, and a convenience store with its car park
     where the street ends (its colours its own, no brand). Vending machines stand about.
   - **Elsewhere:** curve mirrors stand on contemporary junctions, and the house lanes are asphalt.
+- **Regions.** A layout's letters are roles and the region is the vocabulary: `REGIONS[region].pieces` names what
+  fills each piece, and `SACRED` holds its sacred places. Japan's output is unchanged by the move.
+- **Taiwan** (`region: 'taiwan'`):
+  - **Old street:** arcade shophouses (`qilou`) of red brick or washed stucco with ornamented parapets, the covered
+    walk running under their fronts, the lane paved in brick.
+  - **Rebuilt and modern lots:** narrow tiled houses (`toutiancuo`) of three to five storeys over their arcades, with
+    iron grilles, signboards, rooftop sheet-metal rooms and water tanks.
+  - **House lanes:** villas (`bieshu`) behind their gates.
+  - **Street life:** scooters crowd the arcades.
+  - **Sacred piece:** a folk temple on its plaza, its hall under a new curved roof builder (`curvedRoof`, swallowtails),
+    with an incense burner, stone lions, red lanterns and banyans.
+- **Modern rows:** a remainder no lot can hold within its rail now goes to a type whose rail holds it.
 - **Free-standing houses (ie):** a hip-and-gable roof, the garden to the south whichever way the lane runs, and a kei car
   inside the block wall's gate.
 - **Around them:**

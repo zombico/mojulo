@@ -27,7 +27,7 @@
  * ends on the frame's edge (each its side, its rank, its width, its two edges `from` and `to` and its ground `z`): where
  * a geocity's streets, or another machi's lanes, join it.
  */
-import { MACHI_KEYS, BLOCKS, PIECE_LETTERS, LOTS, REGIONS } from './plan.js';
+import { MACHI_KEYS, BLOCKS, PIECE_LETTERS, LOTS, SACRED, REGIONS } from './plan.js';
 import { HILLS } from '../read.js';
 import { geotownLand } from '../design.js';
 import { streamOf } from '../../city/plan/dice.js';
@@ -139,8 +139,11 @@ function cutMixed(L, R, mix, endType, ends) {
     for (const k of cand) { t -= mix[k]; if (t <= 0) { type = k; break; } }
     const [lo, hi] = LOTS[type].frontage;
     let w = Math.min(roll(R, [lo, hi]), rem);
-    // (what it would leave too narrow for any lot is its own, or left for the narrowest)
-    if (rem - w < least) w = rem <= hi ? rem : Math.max(lo, rem - least);
+    // (what it would leave too narrow for any lot is its own, or a type whose rail holds it all, or left for the narrowest)
+    if (rem - w < least) {
+      const fit = rem <= hi ? type : cand.find((k) => LOTS[k].frontage[0] <= rem && rem <= LOTS[k].frontage[1]);
+      if (fit) { type = fit; w = rem; } else w = Math.max(lo, rem - least);
+    }
     seq.push({ type, w }); rem -= w;
   }
   return [...(e0 ? [{ type: endType, w: e0 }] : []), ...seq, ...(e1 ? [{ type: endType, w: e1 }] : [])];
@@ -151,6 +154,15 @@ function cutMixed(L, R, mix, endType, ends) {
 function modernPlan(type, w, d, R) {
   const L = LOTS[type], parts = (xs) => xs.filter(([r]) => r[2] - r[0] > 1e-6 && r[3] - r[1] > 1e-6);
   const stalls = (v, u0 = 0.3, u1 = w - 0.3) => { const n = Math.max(0, Math.floor((u1 - u0) / 2.5)), o = u0 + (u1 - u0 - n * 2.5) / 2; return Array.from({ length: n }, (_, i) => [o + 2.5 * (i + 0.5), v]); };
+  if (type === 'qilou' || type === 'toutiancuo') {
+    // (its arcade under its front, its shop behind, its upper storeys over both; its paved yard behind)
+    const a = roll(R, L.arcade), bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
+    return { body: [0, 0, w, bd], arcade: a, storeys: n, parts: parts([[[0, 0, w, a], 'arcade'], [[0, a, w, bd], 'house'], [[0, bd, w, d], 'service']]), slots: [] };
+  }
+  if (type === 'bieshu') {
+    const yd = roll(R, L.yard), bd = Math.min(roll(R, L.body), (1 - L.open) * d - yd - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
+    return { body: [0, yd, w, yd + bd], yard: yd, storeys: n, parts: parts([[[0, 0, w, yd], 'stall'], [[0, yd, w, yd + bd], 'house'], [[0, yd + bd, w, d], 'garden']]), slots: [[w / 2, yd / 2 + 0.1]] };
+  }
   if (type === 'tenpo') {
     const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body: [0, 0, w, bd], storeys: n, parts: parts([[[0, 0, w, bd], 'house'], [[0, bd, w, d], 'service']]), slots: [] };
@@ -311,7 +323,8 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   const rows = [], lots = [], roji = [];
   for (const c of cells) {
     if (!LOT_PIECES.has(c.piece)) continue;
-    const mine = lanes.filter((l) => l.cell === c.id && !l.out), Bk = BLOCKS[c.piece];
+    // (what fills it is its region's: its rows' types, the type where its street ends, what it is rebuilt as)
+    const mine = lanes.filter((l) => l.cell === c.id && !l.out), Bk = Rg.pieces[c.piece];
     rowsOf(c, mine, depth).forEach((rw, k) => {
       const ey = rw.n, ex = [ey[1], -ey[0]], dir = rw.line === 'y' ? ex[0] : ex[1], L = rw.hi - rw.lo;
       // (a row's ends: a free-standing house where its street ends at the cell's edge, its neighbour no street of lots)
@@ -323,14 +336,14 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
       };
       const ends = dir > 0 ? [endAt(rw.lo), endAt(rw.hi)] : [endAt(rw.hi), endAt(rw.lo)];
       const Rr = streamOf(seed, 'machi-row', `${c.id}:${k}`);
-      const seq = Bk.lots.mix ? cutMixed(L, Rr, Bk.lots.mix, Bk.lots.ends, ends) : cutRow(L, Rr, Rg, S0, Bk.lots.street, Bk.lots.ends, ends);
+      const seq = Bk.mix ? cutMixed(L, Rr, Bk.mix, Bk.ends, ends) : cutRow(L, Rr, Rg, S0, Bk.street, Bk.ends, ends);
       // (a townhouse piece's lots rebuilt as contemporary ones, its `modern` share, each by its own dice: a shop building,
       // or a coin car park where it is wide enough to park in)
-      if (c.piece === 'shukuba' && S0.modern > 0) seq.forEach((it, q) => {
-        if (it.type !== 'machiya') return;
+      if (Bk.rebuilt && S0.modern > 0) seq.forEach((it, q) => {
+        if (it.type !== Bk.street) return;
         const Rm = streamOf(seed, 'machi-modern', `${c.id}:${k}:${q}`);
         if (Rm() >= S0.modern) return;
-        const ok = Object.entries(Rg.rebuilt).filter(([t]) => it.w >= LOTS[t].frontage[0] - 1e-9 && it.w <= LOTS[t].frontage[1] + 1e-9), sum = ok.reduce((a, [, v]) => a + v, 0);
+        const ok = Object.entries(Bk.rebuilt).filter(([t]) => it.w >= LOTS[t].frontage[0] - 1e-9 && it.w <= LOTS[t].frontage[1] + 1e-9), sum = ok.reduce((a, [, v]) => a + v, 0);
         let t = Rm() * sum;
         for (const [ty, v] of ok) { t -= v; if (t <= 0) { it.type = ty; break; } }
       });
@@ -355,11 +368,15 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
     const ey = SIDES[OPP[c.entry]], ex = [ey[1], -ey[0]], [x0, y0, x1, y1] = c.rect;
     // (its front corner: the one from which ex and ey both run into the cell)
     const A = [ex[0] + ey[0] >= 0 ? x0 : x1, ex[1] + ey[1] >= 0 ? y0 : y1];
-    const sw = Rg.shrine.sando, [hw, hd] = Rg.shrine.hall, m = cell / 2;
-    return { id: c.id, cell: c.id, rect: c.rect, entry: c.entry, joined: (c.joins ?? []).length > 0, frame: { A, ex, ey }, torii: [m, 3], sando: [m - sw / 2, 0, m + sw / 2, cell - 6 - hd], hall: [m - hw / 2, cell - 6 - hd, m + hw / 2, cell - 6], toro: [m, cell * 0.45] };
+    const kind = Rg.pieces.shrine.sacred, K = SACRED[kind], [hw, hd] = K.hall, m = cell / 2, base = { id: c.id, cell: c.id, rect: c.rect, entry: c.entry, joined: (c.joins ?? []).length > 0, frame: { A, ex, ey } };
+    // (a shrine: its torii at its mouth, its approach on to its hall at the far side; a temple: its plaza before its hall
+    // at the cell's middle, its incense burner on the plaza, its lions at its doors)
+    if (kind === 'miao') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], burner: [m, pd * 0.62], lions: [[m - 3.4, h0 - 1.6], [m + 3.4, h0 - 1.6]] }; }
+    return { ...base, kind, gate: [m, 3], torii: [m, 3], sando: [m - K.sando / 2, 0, m + K.sando / 2, cell - 6 - hd], hall: [m - hw / 2, cell - 6 - hd, m + hw / 2, cell - 6], toro: [m, cell * 0.45] };
   });
   const toW = (F, u, v) => [F.A[0] + F.ex[0] * u + F.ey[0] * v, F.A[1] + F.ex[1] * u + F.ey[1] * v];
-  for (const s of shrines) { const a = toW(s.frame, ...s.sando.slice(0, 2)), b = toW(s.frame, ...s.sando.slice(2)); s.sandoRect = R3([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]); }
+  // (its paved ground in the world: a shrine's approach, a temple's plaza)
+  for (const s of shrines) { const P = s.sando ?? s.plaza, a = toW(s.frame, P[0], P[1]), b = toW(s.frame, P[2], P[3]); s.pavedRect = R3([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]); }
   // ── 7 the fields: what the rows leave in the lane pieces, the fields' pieces, the band ──
   const Rp = streamOf(seed, 'machi-fields'), paddies = [];
   for (const c of cells) {
@@ -379,7 +396,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   for (const s of shrines) { const e = toW(s.frame, cell / 2, 0); s.pad = r3(land.S(e[0], e[1])); }
   for (const p of ports) p.z = [r3(land.S(...p.from)), r3(land.S(...p.to))];
   // ── 9 the ledger ──
-  const ledger = Object.fromEntries(['lane', 'street', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'service', 'carpark', 'gap', 'precinct', 'sando', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
+  const ledger = Object.fromEntries(['lane', 'street', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'service', 'carpark', 'gap', 'precinct', 'sando', 'plaza', 'arcade', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
   const gut = Math.min(Rg.lane.gutter, lw / 4);
   for (const l of lanes) {
     if (l.kind === 'road') { ledger.road += area(l.rect); continue; }
@@ -394,7 +411,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
       : { house: area(P.body), gap: area(P.ring) - area(P.body) - overlap(P.ring, P.stall), stall: area(P.stall), garden: ieGarden(pl).reduce((a, r) => a + area(r), 0) };
     for (const [k, v] of Object.entries(pl.alloc)) ledger[k] += v;
   }
-  for (const s of shrines) { const a = area(s.sandoRect); ledger.sando += a; ledger.precinct += area(s.rect) - a; }
+  for (const s of shrines) { const a = area(s.pavedRect); ledger[s.kind === 'miao' ? 'plaza' : 'sando'] += a; ledger.precinct += area(s.rect) - a; }
   for (const p of paddies) {
     if (p.kind === 'grove') { ledger.grove += area(p.rect); continue; }
     if (p.kind === 'bank') { ledger.bund += area(p.rect); continue; }

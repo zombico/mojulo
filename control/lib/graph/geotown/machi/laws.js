@@ -18,20 +18,20 @@ export const LANE_GRADE = 0.12;
 export const MACHI_LAWS = Object.freeze({
   closes: 'every square metre of the frame is one surface, and every lot\'s plan sums to the lot',
   frontage: 'every lot\'s frontage inside its type\'s rail: a townhouse narrow on the trading street, a free-standing house wider',
-  'open-within': 'every lot keeps its open ground inside it (a pocket court and a garden behind its back wing, a house\'s garden, a shop building\'s yard) at least its type\'s share; a townhouse and a shop building built to the lane, none of theirs a yard before them',
+  'open-within': 'every lot keeps its open ground inside it (a pocket court and a garden behind its back wing, a house\'s garden, a shop building\'s yard) at least its type\'s share; a townhouse and every building that walls the street built to the lane, none of theirs a yard before them',
   'sun-side': 'a free-standing house\'s garden lies to the south of its body, whichever way its lane runs',
   'lane-shared': 'the lane has no kerb and no walk: the houses are built to its gutters',
   'no-lawn': 'no lawn anywhere: the soft ground is courts, gardens, a precinct, paddies, their bunds and groves',
-  'built-up': 'the lane is walled by its buildings: the townhouses and the shop buildings rebuilt among them hold most of every row of them, its ends\' houses apart (a coin car park a gap)',
+  'built-up': 'the lane is walled by its buildings: the old street\'s townhouses and the buildings rebuilt among them hold most of every row of it, its ends\' houses apart (a coin car park a gap)',
   clear: 'no lot stands on a lane or on another lot: every row turns its corners cleanly',
   'field-edge': 'every lot\'s back meets the paddies, a precinct or another row\'s back, never a lane',
   joined: 'the town\'s pieces are one: every lane joined to every other, every shrine reached by a lane',
-  'sacred-in-reach': 'a shrine within reach of every lot',
+  'sacred-in-reach': 'a sacred place (a shrine, a temple) within reach of every lot',
   grade: 'no stretch of a lane steeper than a post town walks',
 });
 
 /** A lot's open share (its court, its garden, its paved yard and its car park over its area). */
-export const openShare = (pl) => ((pl.alloc.court ?? 0) + (pl.alloc.garden ?? 0) + (pl.alloc.service ?? 0) + (pl.alloc.carpark ?? 0)) / (pl.w * pl.d);
+export const openShare = (pl) => ((pl.alloc.court ?? 0) + (pl.alloc.garden ?? 0) + (pl.alloc.service ?? 0) + (pl.alloc.carpark ?? 0) + (pl.type === 'ie' ? 0 : pl.alloc.stall ?? 0)) / (pl.w * pl.d);
 /** A lot's rect in its frame, in the world. */
 const lotRect = (pl, [u0, v0, u1, v1]) => { const a = [pl.A[0] + pl.ex[0] * u0 + pl.ey[0] * v0, pl.A[1] + pl.ex[1] * u0 + pl.ey[1] * v0], b = [pl.A[0] + pl.ex[0] * u1 + pl.ey[0] * v1, pl.A[1] + pl.ex[1] * u1 + pl.ey[1] * v1]; return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
 const mid = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
@@ -44,9 +44,10 @@ export function machiLaws(d) {
   law('closes', Math.abs(sum - all) < 0.5 && Math.max(0, ...plans) < 0.01, `ledger ${r2(sum)} m² of ${r2(all)}; worst lot off by ${r2(Math.max(0, ...plans))} m²`);
   // frontage
   const off = d.lots.filter((pl) => { const F = LOTS[pl.type].frontage; return pl.w < F[0] - 0.01 || pl.w > F[1] + 0.01; });
-  law('frontage', off.length === 0, `${d.lots.length} lots (${d.lots.filter((p) => p.type === 'machiya').length} townhouses); ${off.length} outside their rail${off.length ? ` (${off.slice(0, 6).map((p) => `${p.id} ${r2(p.w)} m`).join(', ')})` : ''}`);
+  const old = d.region.pieces?.shukuba?.street ?? 'machiya';
+  law('frontage', off.length === 0, `${d.lots.length} lots (${d.lots.filter((p) => p.type === old).length} ${old}); ${off.length} outside their rail${off.length ? ` (${off.slice(0, 6).map((p) => `${p.id} ${r2(p.w)} m`).join(', ')})` : ''}`);
   // open-within: its share, and a townhouse's open ground all behind its house
-  const short = d.lots.filter((pl) => openShare(pl) < LOTS[pl.type].open - 1e-6), fronted = d.lots.filter((pl) => (pl.type === 'machiya' && pl.plan.house[1] > 1e-6) || (pl.type === 'tenpo' && pl.plan.body[1] > 1e-6));
+  const short = d.lots.filter((pl) => openShare(pl) < LOTS[pl.type].open - 1e-6), fronted = d.lots.filter((pl) => (pl.type === 'machiya' && pl.plan.house[1] > 1e-6) || (LOTS[pl.type].wall && !LOTS[pl.type].forecourt && pl.plan.body[1] > 1e-6));
   law('open-within', short.length === 0 && fronted.length === 0, `least open share ${d.lots.length ? r2(Math.min(...d.lots.map(openShare))) : '—'}; ${short.length} short; ${fronted.length} townhouses or shop buildings set back from the lane`);
   // sun-side: its garden's middle south of its body's, in the world
   const ies = d.lots.filter((pl) => pl.type === 'ie');
@@ -64,7 +65,7 @@ export function machiLaws(d) {
   // built-up: the townhouse rows' walling lots (its townhouses and its shop buildings) over their length, their ends' houses apart
   const T = d.rows.filter((r) => r.piece === 'shukuba' && r.lots.length), byId = new Map(d.lots.map((pl) => [pl.id, pl])), walls = (pl) => pl.type === 'machiya' || LOTS[pl.type].wall;
   const held = T.reduce((a, r) => a + r.lots.map((id) => byId.get(id)).filter(walls).reduce((b, pl) => b + pl.w, 0), 0);
-  const run = T.reduce((a, r) => a + r.length - r.lots.map((id) => byId.get(id)).filter((pl) => pl.type === 'ie').reduce((b, pl) => b + pl.w, 0), 0);
+  const run = T.reduce((a, r) => a + r.length - r.lots.map((id) => byId.get(id)).filter((pl) => !walls(pl) && pl.type !== 'parking').reduce((b, pl) => b + pl.w, 0), 0);
   law('built-up', !T.length || held / run >= BUILT_UP, T.length ? `the townhouses and the shop buildings hold ${Math.round((100 * held) / run)}% of their ${T.length} rows` : 'no row of townhouses');
   // clear: no lot on a lane or on another lot
   const lanes = d.lanes.map((l) => l.rect), hits = [];
@@ -84,9 +85,9 @@ export function machiLaws(d) {
   law('joined', apart.length === 0 && lone.length === 0, `${lc.length} pieces with lanes, ${d.ports.length} ports on the frame's edge; ${apart.length} apart${apart.length ? ` (${apart.map((c) => c.id).join(', ')})` : ''}; ${lone.length} shrines no lane reaches`);
   // sacred-in-reach
   if (d.shrines.length) {
-    const toriis = d.shrines.map((s) => [s.frame.A[0] + s.frame.ex[0] * s.torii[0] + s.frame.ey[0] * s.torii[1], s.frame.A[1] + s.frame.ex[1] * s.torii[0] + s.frame.ey[1] * s.torii[1]]);
+    const toriis = d.shrines.map((s) => [s.frame.A[0] + s.frame.ex[0] * s.gate[0] + s.frame.ey[0] * s.gate[1], s.frame.A[1] + s.frame.ex[1] * s.gate[0] + s.frame.ey[1] * s.gate[1]]);
     const far = Math.max(0, ...d.lots.map((pl) => { const m = mid(pl.rect); return Math.min(...toriis.map((t) => Math.hypot(t[0] - m[0], t[1] - m[1]))); }));
-    law('sacred-in-reach', far <= SHRINE_REACH, `the farthest lot ${Math.round(far)} m from a shrine's torii`);
+    law('sacred-in-reach', far <= SHRINE_REACH, `the farthest lot ${Math.round(far)} m from a sacred place's gate`);
   } else law('sacred-in-reach', false, 'no shrine in the layout (an S piece)');
   // grade: each lane's middle line sampled each 4 m
   let worst = 0;
