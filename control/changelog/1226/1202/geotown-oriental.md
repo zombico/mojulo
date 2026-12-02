@@ -1,10 +1,11 @@
-### Machi: a geotown laid from Asian principles, composed of connectable pieces
+### Machi: a contemporary Asian town for the geotown, composed of connectable pieces
 
 - A geotown that names `plan: 'machi'` is laid from Asian principles in place of the block patterns' North American plot
   (front yard, house, side yards, back yard; kerbs, verges and lawns). Without the key a geotown is as it was.
 - **Composed of pieces.** A machi is built from a `layout` of pieces, a letter a cell, the way a geotown neighbourhood
   is built from its segments:
   - `T`: a post town's townhouses
+  - `M`: a contemporary street
   - `H`: free-standing houses
   - `S`: a shrine
   - `R`: a road through the paddies
@@ -28,6 +29,15 @@
     whitewashed storehouses;
   - some are shops with a noren and sign, and some hang lanterns;
   - behind each house: a pocket court, a back wing, a garden, sometimes a storehouse, then a back wall onto the paddies.
+- **Contemporary.** `modern` (0 to 1, Japan's 0.25) rebuilds that share of a townhouse piece's lots, each by its own
+  dice; `modern: 0` is a preserved district.
+  - **Rebuilt lots:** shop buildings of two to four storeys (glazed shopfronts behind roller shutters, sign bands,
+    blade signs, tiled storeys with aluminium windows, balconies and air conditioners), or coin car parks (stall lines,
+    pay machine, `P` sign).
+  - **The `M` street:** asphalt with white edge lines and concrete gutters, built of shop buildings, apartment blocks
+    with open galleries and outside stairs, mansion blocks, coin car parks, and a convenience store with its car park
+    where the street ends (its colours its own, no brand). Vending machines stand about.
+  - **Elsewhere:** curve mirrors stand on contemporary junctions, and the house lanes are asphalt.
 - **Free-standing houses (ie):** a hip-and-gable roof, the garden to the south whichever way the lane runs, and a kei car
   inside the block wall's gate.
 - **Around them:**

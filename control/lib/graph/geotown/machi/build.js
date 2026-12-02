@@ -287,3 +287,137 @@ export function poleAt(x, y, z, Rg, { can = false } = {}) {
   if (can) out.push(...box(x + 0.15, y - 0.28, x + 0.62, y + 0.28, z + 7.0, z + 7.9, 'pole', '#8d918f'));
   return { faces: out, wires: [-0.75, 0, 0.75].map((o) => [x, y + o, z + 9.36]).concat([[x, y + 0.2, z + 6.6]]) };
 }
+
+// ── the contemporary lots ─────────────────────────────────────────────────────────────────────────────────────────────
+// a shop building's storeys (m): its ground storey's, each over it; a parapet over its flat roof
+const STOREY = Object.freeze({ ground: 3.3, upper: 2.9, parapet: 0.7 });
+// the cladding a contemporary building wears (its face group, a tile each): one of these by its dice
+export const CLADS = Object.freeze(['clad-a', 'clad-b', 'clad-c']);
+
+/** A vending machine in its lot's frame at u, v (its back to +v), its body's colour, its lit front. */
+export function vendingAt(u, v, hex, C) {
+  return [...box(u, v, u + 1.0, v + 0.72, 0, 1.83, 'vending', hex, []), panel(u + 0.08, u + 0.92, 0.95, 1.7, v - 0.01, 'lit', '#eef2f4'), panel(u + 0.15, u + 0.85, 1.05, 1.6, v - 0.02, 'recess', C.glass), panel(u + 0.1, u + 0.9, 0.2, 0.45, v - 0.01, 'recess', C.recess)];
+}
+
+/** A flat roof's slab and its parapet over [u0, u1] × [v0, v1] at z (its top), in its lot's frame. */
+function flatRoof(u0, v0, u1, v1, z, C, front = true) {
+  const p = STOREY.parapet, t = 0.18, out = [F([[u0, v0, z + 0.02], [u1, v0, z + 0.02], [u1, v1, z + 0.02], [u0, v1, z + 0.02]], [0, 0, 1], 'flatroof', C.flatroof)];
+  out.push(...box(u0, v1 - t, u1, v1, z, z + p, 'concrete', C.concrete), ...box(u0, v0 + t, u0 + t, v1 - t, z, z + p, 'concrete', C.concrete, ['-v', '+v']), ...box(u1 - t, v0 + t, u1, v1 - t, z, z + p, 'concrete', C.concrete, ['-v', '+v']));
+  if (front) out.push(...box(u0, v0, u1, v0 + t, z, z + p, 'concrete', C.concrete, ['-v']));
+  return out;
+}
+
+/** Aluminium windows on a wall plane v over [u0, u1] at a storey's floor z: n panes and their frames, on the wall's
+ *  front (s −1, facing −v) or its back (s +1). */
+function windows(u0, u1, z, v, n, C, s = -1) {
+  const out = [], w = (u1 - u0) / n, pane = (a, b, z0, z1, dv, role, hex) => F([[a, v + s * dv, z0], [b, v + s * dv, z0], [b, v + s * dv, z1], [a, v + s * dv, z1]], [0, s, 0], role, hex);
+  for (let i = 0; i < n; i++) { const a = u0 + w * i + w * 0.15, b = u0 + w * (i + 1) - w * 0.15; out.push(pane(a, b, z + 0.8, z + 2.2, 0.02, 'glass', C.glass), pane(a - 0.05, b + 0.05, z + 0.75, z + 0.8, 0.04, 'alu', C.alu), pane(a - 0.05, b + 0.05, z + 2.2, z + 2.25, 0.04, 'alu', C.alu)); }
+  return out;
+}
+
+/**
+ * A SHOP BUILDING (tenpo) built to the lane: its shopfront glazed behind its roller shutter's box under its sign band,
+ * a blade sign on some; its upper storeys clad (tile or panel) with aluminium windows, a balcony with its air conditioner
+ * on some; bare concrete at its sides and back; a flat roof behind its parapet, a water tank on some.
+ */
+export function tenpoOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, , , bd] = P.body, n = P.storeys, top = STOREY.ground + (n - 1) * STOREY.upper;
+  const k = Math.floor(R() * CLADS.length), clad = CLADS[k], cladHex = C.cladding[k % C.cladding.length], sign = pick(R, C.sign);
+  out.push(...box(0, 0, w, bd, 0, top, 'concrete', C.concrete, ['-v', 'top']), panel(0, w, STOREY.ground, top, 0, clad, cladHex));
+  out.push(...flatRoof(0, 0, w, bd, top, C));
+  // its shopfront: piers at its sides, its glass and its door, the shutter's box and the sign band over them
+  out.push(...box(0, -0.12, 0.3, 0, 0, STOREY.ground, clad, cladHex, ['+v']), ...box(w - 0.3, -0.12, w, 0, 0, STOREY.ground, clad, cladHex, ['+v']));
+  out.push(panel(0.3, w - 0.3, 0.05, 2.55, -0.02, 'glass', C.glass));
+  for (let u = 0.3 + 1.6; u < w - 0.6; u += 1.6) out.push(panel(u - 0.03, u + 0.03, 0.05, 2.55, -0.04, 'alu', C.alu));
+  out.push(...box(0.3, -0.32, w - 0.3, 0, 2.6, 2.88, 'shutter', C.shutter, ['+v']), ...box(0.1, -0.38, w - 0.1, -0.12, 2.9, 3.28, 'sign', sign, ['+v']));
+  if (R() < 0.45) { const sh = Math.min(3.2, top - STOREY.ground - 0.2); out.push(...box(w - 0.32, -1.05, w - 0.2, -0.3, STOREY.ground + 0.2, STOREY.ground + 0.2 + sh, 'sign', pick(R, C.sign))); }
+  // its upper storeys: windows, a balcony and its air conditioner on some
+  for (let f = 1; f < n; f++) {
+    const z = STOREY.ground + (f - 1) * STOREY.upper, nw = w > 6.5 ? 2 : 1;
+    out.push(...windows(0.4, w - 0.4, z, 0, nw, C));
+    if (R() < 0.4) {
+      out.push(...box(0.25, -0.9, w - 0.25, 0, z - 0.02, z + 0.14, 'concrete', C.concrete, ['+v']), ...box(0.25, -0.92, w - 0.25, -0.86, z + 0.14, z + 1.1, 'rail', C.rail, ['+v']));
+      out.push(...box(w - 1.25, -0.75, w - 0.4, -0.45, z + 0.14, z + 0.74, 'alu', '#e4e6e7'));
+    } else if (R() < 0.5) out.push(...box(w - 1.1, -0.35, w - 0.3, 0, z + 0.3, z + 0.9, 'alu', '#e4e6e7', ['+v']));
+  }
+  if (R() < 0.3) out.push(...box(w * 0.5 - 0.6, bd - 2.2, w * 0.5 + 0.6, bd - 1.0, top, top + 1.4, 'alu', '#d9dcde'));
+  return built(out, [[0, 0, w, bd, top + STOREY.parapet]], [w / 2, 0], top + STOREY.parapet);
+}
+
+/** A COIN CAR PARK: its stall lines and wheel stops, its pay machine, its sign on its pole, a vending machine at its corner. */
+export function parkingOf(pl, Rg, R) {
+  const { w, d, plan: P } = pl, C = Rg.paint, out = [], ys = P.lines ?? [];
+  for (const vc of ys) {
+    const v0 = vc - 2.5, v1 = vc + 2.5, us = P.slots.filter((s) => Math.abs(s[1] - vc) < 0.1).map((s) => s[0]);
+    for (const u of us) {
+      for (const e of [u - 1.25, u + 1.25]) out.push(F([[e - 0.06, v0, 0.03], [e + 0.06, v0, 0.03], [e + 0.06, v1, 0.03], [e - 0.06, v1, 0.03]], [0, 0, 1], 'line', C.line));
+      const stop = vc < d / 2 ? v1 - 0.7 : v0 + 0.5;
+      out.push(...box(u - 0.7, stop, u + 0.7, stop + 0.2, 0, 0.12, 'stone', '#e4dfd2'));
+    }
+  }
+  // its pay machine and its sign pole at its front; a vending machine at its corner on some
+  out.push(...box(0.35, 0.4, 0.95, 0.9, 0, 1.35, 'alu', '#d8d6cf'), panel(0.4, 0.9, 0.85, 1.25, 0.39, 'lit', C.glassLit));
+  out.push(...box(w - 0.6, 0.35, w - 0.48, 0.47, 0, 3.2, 'pole', C.pole), ...box(w - 1.05, 0.28, w - 0.03, 0.34, 2.3, 3.3, 'sign', '#f2c230'), panel(w - 0.85, w - 0.23, 2.5, 3.1, 0.27, 'sign', '#1f5fa8'));
+  if (R() < 0.5 && w > 6) out.push(...vendingAt(1.2, 0.3, pick(R, C.vending), C));
+  return built(out, [], [w / 2, 0], 3.3);
+}
+
+/** An APARTMENT BLOCK (apato): two storeys of siding under a low slate roof, its units' doors along an open gallery on its
+ *  lane side reached by an outside stair, its windows behind. */
+export function apatoOf(pl, Rg, R) {
+  const { plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, sh = 2.8, top = sh * P.storeys, siding = pick(R, C.siding);
+  out.push(...box(u0, v0, u1, v1, 0, top, 'siding', siding, ['top']));
+  const RF = gableRoof({ u0, u1, v0, v1, z0: top, pitch: 14, of: 0.5, ob: 0.5, os: 0.4, hex: C.ridge, ridgeHex: C.ridge, gableHex: siding, under: siding });
+  out.push(...RF.faces);
+  // its gallery along its front at the upper floor, its rail, the stair up to it at its end
+  const gv = v0 - 1.2, units = Math.max(2, Math.floor((u1 - u0 - 2.6) / 3.4));
+  out.push(...box(u0, gv, u1 - 2.6, v0, sh - 0.15, sh, 'concrete', C.concrete), ...box(u0, gv, u1 - 2.6, gv + 0.05, sh, sh + 1.05, 'rail', C.rail, ['+v']));
+  out.push(F([[u1 - 2.6, gv, sh], [u1 - 2.6, v0, sh], [u1, v0, 0], [u1, gv, 0]], [1, 0, 1], 'concrete', C.concrete), F([[u1 - 2.6, gv, sh - 0.2], [u1, gv, -0.2], [u1, gv, 0], [u1 - 2.6, gv, sh]], [0, -1, 0], 'rail', C.rail));
+  for (let f = 0; f < P.storeys; f++) for (let i = 0; i < units; i++) {
+    const a = u0 + 0.6 + i * 3.4;
+    out.push(panel(a, a + 0.85, f * sh + 0.02, f * sh + 2.0, v0 - 0.01, 'recess', '#5a5550'), panel(a + 1.4, a + 2.4, f * sh + 1.1, f * sh + 1.9, v0 - 0.01, 'glass', C.glass));
+  }
+  for (let f = 0; f < P.storeys; f++) out.push(...windows(u0 + 0.4, u1 - 0.4, f * sh - 0.3, v1, units, C, 1));
+  if (R() < 0.4) out.push(...vendingAt(0.2, 0.35, pick(R, C.vending), C));
+  return built(out, [[u0, v0, u1, v1, RF.top]], [u0 + 1, v0], RF.top);
+}
+
+/** A MANSION block: four to six storeys clad in tile, its balconies along its lane side behind frosted panels, the walls
+ *  between its units', its entrance under a canopy, its flat roof. */
+export function mansionOf(pl, Rg, R) {
+  const { plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, sh = 2.9, top = sh * P.storeys;
+  const k = Math.floor(R() * CLADS.length), clad = CLADS[k], cladHex = C.cladding[k % C.cladding.length];
+  out.push(...box(u0, v0, u1, v1, 0, top, clad, cladHex, ['top']), ...flatRoof(u0, v0, u1, v1, top, C));
+  const bays = Math.max(2, Math.round((u1 - u0) / 6)), bw = (u1 - u0) / bays;
+  for (let f = 1; f < P.storeys; f++) {
+    const z = f * sh;
+    out.push(...box(u0, v0 - 1.3, u1, v0, z - 0.18, z, 'concrete', C.concrete, ['+v']), ...box(u0, v0 - 1.34, u1, v0 - 1.26, z, z + 1.1, 'frosted', C.frosted, ['+v']));
+    for (let b = 1; b < bays; b++) out.push(...box(u0 + b * bw - 0.06, v0 - 1.3, u0 + b * bw + 0.06, v0, z, z + sh - 0.18, 'concrete', C.concrete, ['+v']));
+    for (let b = 0; b < bays; b++) out.push(panel(u0 + b * bw + 0.5, u0 + (b + 1) * bw - 0.5, z + 0.1, z + 2.3, v0 - 0.01, 'glass', C.glass));
+  }
+  const ec = (u0 + u1) / 2;
+  out.push(panel(ec - 1.2, ec + 1.2, 0.05, 2.4, v0 - 0.01, 'glass', C.glassLit), ...box(ec - 1.8, v0 - 1.8, ec + 1.8, v0, 2.6, 2.78, 'concrete', C.concrete, ['+v']));
+  for (let b = 0; b < bays; b++) if (Math.abs(u0 + (b + 0.5) * bw - ec) > 2.5) out.push(panel(u0 + b * bw + 0.6, u0 + (b + 1) * bw - 0.6, 0.9, 2.2, v0 - 0.01, 'glass', C.glass));
+  return built(out, [[u0, v0, u1, v1, top + STOREY.parapet]], [ec, v0], top + STOREY.parapet);
+}
+
+/** A CONVENIENCE STORE (konbini): a white box, its glass front under a coloured fascia band, its car park's lines before
+ *  it, two vending machines by its door, its pole sign at its lot's corner. No brand: its colours its own. */
+export function konbiniOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, h = 3.6, band = pick(R, C.band);
+  out.push(...box(u0, v0, u1, v1, 0, h, 'concrete', '#f1efea', ['top']), ...flatRoof(u0, v0, u1, v1, h, C, false));
+  out.push(panel(u0 + 0.4, u1 - 0.4, 0.05, 2.5, v0 - 0.01, 'glass', C.glassLit));
+  out.push(...box(u0 - 0.1, v0 - 0.25, u1 + 0.1, v0, 2.7, h + STOREY.parapet, 'sign', '#f6f5f1', ['+v']), panel(u0 - 0.1, u1 + 0.1, 3.05, 3.45, v0 - 0.27, 'sign', band));
+  for (const vc of P.lines ?? []) for (const [u] of P.slots) for (const e of [u - 1.25, u + 1.25]) out.push(F([[e - 0.06, vc - 2.5, 0.03], [e + 0.06, vc - 2.5, 0.03], [e + 0.06, vc + 2.5, 0.03], [e - 0.06, vc + 2.5, 0.03]], [0, 0, 1], 'line', C.line));
+  out.push(...vendingAt(u1 - 2.4, v0 - 0.8, pick(R, C.vending), C), ...vendingAt(u1 - 1.3, v0 - 0.8, pick(R, C.vending), C));
+  out.push(...box(w - 0.8, 0.5, w - 0.6, 0.7, 0, 5.2, 'pole', C.pole), ...box(w - 1.5, 0.45, w + 0.1, 0.75, 4.0, 5.6, 'sign', '#f6f5f1'), panel(w - 1.4, w, 4.5, 5.0, 0.44, 'sign', band));
+  return built(out, [[u0, v0, u1, v1, h + STOREY.parapet]], [(u0 + u1) / 2, v0], 5.6);
+}
+
+/** A curve mirror at (x, y) in the world: its orange pole, its round mirror turned to `dir` (a unit vector in the plane). */
+export function mirrorAt(x, y, z, dir, C) {
+  const out = [...box(x - 0.04, y - 0.04, x + 0.04, y + 0.04, z, z + 2.9, 'mirror', C.mirror)], [dx, dy] = dir, p = [-dy, dx], r = 0.42, zc = z + 2.95;
+  const ring = Array.from({ length: 8 }, (_, k) => { const a = (k * Math.PI) / 4; return [x + dx * 0.06 + p[0] * r * Math.cos(a), y + dy * 0.06 + p[1] * r * Math.cos(a), zc + r * Math.sin(a)]; });
+  out.push(F(ring, [dx, dy, 0], 'glass', '#c9d6df'), F(ring.map(([a, b, c]) => [a - dx * 0.04, b - dy * 0.04, c]).reverse(), [-dx, -dy, 0], 'mirror', C.mirror));
+  return out;
+}

@@ -23,7 +23,8 @@ describe('the machi read: a geotown that names its plan', () => {
     expect(() => readMachi({ plan: 'machi', layout: ['T'.repeat(LAYOUT.most + 1)] })).toThrow(/layout is rows/);
     expect(() => readMachi({ plan: 'machi', layout: ['FSR'] })).toThrow(/a piece with lots/);
     expect(() => readMachi({ plan: 'machi', cell: 10 })).toThrow(/cell is a piece's metres/);
-    expect(Object.keys(PIECE_LETTERS).sort()).toEqual(['F', 'H', 'R', 'S', 'T']);
+    expect(Object.keys(PIECE_LETTERS).sort()).toEqual(['F', 'H', 'M', 'R', 'S', 'T']);
+    expect(() => readMachi({ plan: 'machi', modern: 2 })).toThrow(/modern is the share/);
   });
 
   it('leaves the geotown as it was: its own reader still refuses a plan', () => {
@@ -65,7 +66,7 @@ describe('the machi composed: pieces whose lanes join their neighbours', () => {
   });
 
   it('holds every law of its principles, on its pieces and on a long hilly street', () => {
-    for (const d of [D, designMachi({ plan: 'machi', layout: ['TTTS'], hills: { height: 12 } }, { seed: 9 })]) {
+    for (const d of [D, designMachi({ plan: 'machi', layout: ['TTTS'], hills: { height: 12 } }, { seed: 9 }), designMachi({ plan: 'machi', layout: ['HMF', 'TTM', 'FTS'] }, { seed: 2 })]) {
       for (const k of Object.keys(MACHI_LAWS)) expect(law(d, k), k).toBeDefined();
       for (const l of d.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
     }
@@ -113,6 +114,32 @@ describe('the machi\'s lots: rows along every lane, not plots round a back yard'
   });
 });
 
+describe('the machi contemporary: modern lots among its townhouses, a modern street', () => {
+  const T = { plan: 'machi', layout: ['TTS'] }, old = designMachi({ ...T, modern: 0 }, { seed: 6 }), now = designMachi(T, { seed: 6 });
+  it('rebuilds its townhouse pieces\' share of lots as shop buildings and coin car parks, a preserved district none', () => {
+    expect(old.lots.some((pl) => pl.type === 'tenpo' || pl.type === 'parking')).toBe(false);
+    const rebuilt = now.lots.filter((pl) => pl.type === 'tenpo' || pl.type === 'parking');
+    expect(rebuilt.length).toBeGreaterThan(0);
+    expect(rebuilt.length).toBeLessThan(now.lots.length / 2);
+    for (const pl of rebuilt.filter((q) => q.type === 'tenpo')) expect(pl.plan.body[1]).toBe(0);
+    // (each rebuilt by its own dice: the lots it leaves are the preserved district's own)
+    const was = new Map(old.lots.map((pl) => [pl.id, pl]));
+    for (const pl of now.lots.filter((q) => q.type === 'machiya')) expect(pl.plan).toEqual(was.get(pl.id).plan);
+    expect(law(now, 'built-up').ok).toBe(true);
+  });
+
+  it('builds a modern street of its mix, a convenience store where it ends, on an asphalt lane', () => {
+    const d = designMachi({ plan: 'machi', layout: ['FMF', 'TMS'] }, { seed: 3 }), M = d.lots.filter((pl) => pl.cell.startsWith('B'));
+    expect(new Set(M.map((pl) => pl.type)).size).toBeGreaterThan(2);
+    expect(M.some((pl) => pl.type === 'konbini')).toBe(true);
+    expect(M.some((pl) => pl.type === 'machiya')).toBe(false);
+    expect(d.lanes.filter((l) => l.cell.startsWith('B') && !l.out).every((l) => l.kind === 'street')).toBe(true);
+    for (const l of d.laws.filter((x) => x.law !== 'sacred-in-reach')) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    expect(d.ledger.street).toBeGreaterThan(0);
+    expect(d.ledger.carpark).toBeGreaterThan(0);
+  });
+});
+
 describe('the machi composed into a geocity\'s neighbourhood', () => {
   const SHORE = METRO_IDS.find((id) => METROS[id].water.sides.length === 1);
   const base = designGeocity({ metro: SHORE }, { seed: 3 }), out = base.regions.find((r) => r.builds === 'outskirts' && !r.park && !r.beyond.length);
@@ -148,11 +175,16 @@ describe('the machi built: its map stood on the cube\'s land', () => {
   });
 
   it('parks its region\'s fleet in its houses\' stalls, and walks every lane piece into its shrine', () => {
-    expect(P.geotown.counts.cars).toBe(D.lots.filter((pl) => pl.type === 'ie').length);
+    expect(P.geotown.counts.cars).toBeGreaterThanOrEqual(D.lots.filter((pl) => pl.type === 'ie').length);
     expect(Object.keys(REGIONS.japan.cars)).toContain('kei-car');
     const hall = P.anchors.find((a) => a.kind === 'shrine').at, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 3;
     expect(P.route.some((p) => near(p, hall))).toBe(true);
     for (const c of D.cells.filter((x) => x.lane === 'lane')) expect(P.route.some((p) => near(p, c.centre)), c.id).toBe(true);
+  });
+
+  it('stands curve mirrors on a contemporary junction\'s corners, none in a preserved district\'s', () => {
+    expect(P.geotown.counts.mirrors).toBeGreaterThan(0);
+    expect(assembleGeotownScene({ ...M, geotown: { plan: 'machi', layout: ['FTF', 'TTT'], modern: 0 } }).geotown.counts.mirrors).toBe(0);
   });
 
   it('is the same scene for the same recipe, and draws no wire where it is asked for none', () => {

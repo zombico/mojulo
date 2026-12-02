@@ -20,7 +20,8 @@ letters, the first the north row (default `['TTS']`, a post town's street closed
 | letter | piece | what it holds |
 |---|---|---|
 | `T` | `shukuba` | townhouses built to the lane both sides; a free-standing house where the street ends |
-| `H` | `houses` | free-standing houses along the lane, each garden to its south |
+| `M` | `modern` | a contemporary street: shop buildings, an apartment block, a mansion block, coin car parks, a convenience store where it ends |
+| `H` | `houses` | free-standing houses along an asphalt lane, each garden to its south |
 | `S` | `shrine` | its torii where its lane meets it, its approach, lanterns, hall and grove |
 | `R` | `road` | a road through the paddies, no lots |
 | `F` | `fields` | paddies, no lane |
@@ -47,6 +48,30 @@ letters, the first the north row (default `['TTS']`, a post town's street closed
     where three or more fit.
   - Its lanes lie on the metro's streets' ground, so they meet the metro's streets at one height.
   - Its laws are read beside the metro's `geotowns` law. A machi is laid in a neighbourhood, never in one block.
+
+## Contemporary
+
+A machi is a town as it stands now, not a museum.
+
+- **Modern infill.** `modern` (0 to 1; the region's, Japan's 0.25) is the share of a townhouse piece's lots rebuilt as
+  contemporary ones, each by its own dice, so the lots it leaves are the preserved district's own.
+  - A **shop building** (`tenpo`): two to four storeys built to the lane. Its shopfront is glazed behind a roller
+    shutter's box under a sign band, some carry a blade sign, its storeys are tile-clad with aluminium windows and some
+    with a balcony and its air conditioner, and its flat roof stands behind a parapet. It keeps the street's wall.
+  - A **coin car park** where the lot is wide enough: stall lines, wheel stops, a pay machine, its `P` sign and a
+    vending machine. It is a gap in the wall.
+  - `modern: 0` is a preserved district (a Tsumago). Past about half, the car parks open the street enough for
+    `built-up` to advise.
+- **A modern street** (`M`). An asphalt lane between white edge lines and concrete gutters, its rows drawn from the
+  region's mix:
+  - shop buildings;
+  - an apartment block (`apato`): two storeys of siding, its doors along an open gallery up an outside stair;
+  - a mansion block (four to six storeys, balconies behind frosted panels, its residents' parking behind);
+  - coin car parks;
+  - where the street ends, a convenience store (`konbini`) with its car park, vending machines and pole sign, its
+    colours its own and no brand.
+- **Street furniture.** The house lanes are asphalt too. Curve mirrors stand on a contemporary junction's inner
+  corners, none in a preserved district.
 
 ## Principles
 
@@ -82,7 +107,8 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - the shrines in their own frames;
   - the paddies, the band, the ports, the levels (`geotownLand`, shared with the geotown) and the ledger.
 - `machi/laws.js` holds the principles as laws. `machi/rects.js` holds the rect arithmetic.
-- `machi/build.js` builds each building in its lot's frame as faces:
+- `machi/build.js` builds each building in its lot's frame as faces (the contemporary lots: `tenpoOf`, `parkingOf`,
+  `apatoOf`, `mansionOf`, `konbiniOf`, with `vendingAt` and `mirrorAt`):
   - roofs: `gableRoof` (kirizuma), `irimoyaRoof` (hip-and-gable), `pentRoof` (hisashi);
   - fronts: `lattice` (koshi), `inuyarai`, `mushiko`, `noren`, `lantern`;
   - buildings: the townhouse, the storehouse, the free-standing house and the shrine's hall;

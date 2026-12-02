@@ -49,8 +49,10 @@ export const STALL = Object.freeze({ w: 2.6, d: 5.2 });
 export const SIDES = Object.freeze({ w: [-1, 0], e: [1, 0], s: [0, -1], n: [0, 1] });
 const OPP = { w: 'e', e: 'w', s: 'n', n: 's' };
 // which neighbour a shrine joins first, and the order its sides are tried
-const JOIN_FIRST = ['shukuba', 'houses', 'road', 'shrine'], SIDE_ORDER = ['w', 's', 'e', 'n'];
-const LOT_PIECES = new Set(['shukuba', 'houses']);
+const JOIN_FIRST = ['shukuba', 'modern', 'houses', 'road', 'shrine'], SIDE_ORDER = ['w', 's', 'e', 'n'];
+const LOT_PIECES = new Set(['shukuba', 'houses', 'modern']);
+// the lane kinds a piece's lane is drawn in its cell (a shrine's lane ends at its edge)
+const LANES = new Set(['lane', 'street', 'road']);
 
 /** The recipe's machi plan, checked. */
 export function readMachi(spec = {}) {
@@ -62,7 +64,7 @@ export function readMachi(spec = {}) {
   const layout = spec.layout ?? LAYOUT.default, letters = Object.keys(PIECE_LETTERS).join('');
   const bad = () => no(`layout is rows of letters, the first the north row, each a piece: ${Object.entries(PIECE_LETTERS).map(([l, id]) => `${l} ${id}`).join(', ')}; 1 to ${LAYOUT.most} rows of 1 to ${LAYOUT.most}, all as long (got ${JSON.stringify(spec.layout)})`);
   if (!Array.isArray(layout) || !layout.length || layout.length > LAYOUT.most || layout.some((r) => typeof r !== 'string' || r.length !== layout[0].length || !r.length || r.length > LAYOUT.most || [...r].some((c) => !letters.includes(c)))) bad();
-  if (!layout.some((r) => /[TH]/.test(r))) no('layout holds a piece with lots (T shukuba, H houses)');
+  if (!layout.some((r) => /[THM]/.test(r))) no('layout holds a piece with lots (T shukuba, H houses, M modern)');
   const C = Rg.cell, cell = spec.cell ?? C.default;
   if (!(typeof cell === 'number' && cell >= C.least && cell <= C.most)) no(`cell is a piece's metres across, ${C.least} to ${C.most}`);
   let hills = null;
@@ -76,9 +78,11 @@ export function readMachi(spec = {}) {
     if (hills.height === 0) hills = null;
   }
   for (const k of ['roji', 'wires']) if (spec[k] !== undefined && typeof spec[k] !== 'boolean') no(`${k} is true or false`);
+  const modern = spec.modern ?? Rg.modern;
+  if (!(typeof modern === 'number' && modern >= 0 && modern <= 1)) no('modern is the share of the townhouse pieces\' lots rebuilt as contemporary ones, 0 (a preserved district) to 1');
   const margin = spec.margin ?? 30;
   if (!(typeof margin === 'number' && margin >= 0 && margin <= 120)) no('margin is 0 to 120 m');
-  return { plan: 'machi', region, layout: [...layout], cell, hills, roji: spec.roji ?? true, wires: spec.wires ?? Rg.wires, margin };
+  return { plan: 'machi', region, layout: [...layout], cell, modern, hills, roji: spec.roji ?? true, wires: spec.wires ?? Rg.wires, margin };
 }
 
 /** A row's frontages along its run: its ends' houses where its street ends, its lots spread to fill exactly, its roji. */
@@ -117,6 +121,54 @@ function cutRow(L, R, Rg, spec, type, endType, ends) {
   ws.forEach((w, i) => { seq.push({ type, w }); if (at.has(i) && i < n - 1) seq.push({ type: 'roji', w: rj.width }); });
   if (e1) seq.push({ type: endType, w: e1 });
   return seq;
+}
+
+/** A contemporary row's frontages: its types drawn by their weights, each inside its rail, filling the row exactly; its
+ *  ends' type where its street ends. */
+function cutMixed(L, R, mix, endType, ends) {
+  const E = endType ? LOTS[endType] : null, least = Math.min(...Object.keys(mix).map((t) => LOTS[t].frontage[0]));
+  if (L < least - 1e-9) return [];
+  let e0 = ends[0] && E ? roll(R, E.frontage) : 0, e1 = ends[1] && E ? roll(R, E.frontage) : 0;
+  if (L - e0 - e1 < least) { e0 = 0; e1 = 0; }
+  let rem = L - e0 - e1;
+  const seq = [], ts = Object.keys(mix);
+  while (rem > 1e-6) {
+    const cand = ts.filter((t) => LOTS[t].frontage[0] <= rem + 1e-9);
+    if (!cand.length) { if (seq.length) seq[seq.length - 1].w += rem; else seq.push({ type: ts[0], w: rem }); break; }
+    let t = R() * cand.reduce((a, k) => a + mix[k], 0), type = cand[cand.length - 1];
+    for (const k of cand) { t -= mix[k]; if (t <= 0) { type = k; break; } }
+    const [lo, hi] = LOTS[type].frontage;
+    let w = Math.min(roll(R, [lo, hi]), rem);
+    // (what it would leave too narrow for any lot is its own, or left for the narrowest)
+    if (rem - w < least) w = rem <= hi ? rem : Math.max(lo, rem - least);
+    seq.push({ type, w }); rem -= w;
+  }
+  return [...(e0 ? [{ type: endType, w: e0 }] : []), ...seq, ...(e1 ? [{ type: endType, w: e1 }] : [])];
+}
+
+/** A contemporary lot's plan in its own frame: its body, its storeys, its PARTS (each rect its surface), the stalls its
+ *  cars stand in ([u, v] their middles, noses into the lot). */
+function modernPlan(type, w, d, R) {
+  const L = LOTS[type], parts = (xs) => xs.filter(([r]) => r[2] - r[0] > 1e-6 && r[3] - r[1] > 1e-6);
+  const stalls = (v, u0 = 0.3, u1 = w - 0.3) => { const n = Math.max(0, Math.floor((u1 - u0) / 2.5)), o = u0 + (u1 - u0 - n * 2.5) / 2; return Array.from({ length: n }, (_, i) => [o + 2.5 * (i + 0.5), v]); };
+  if (type === 'tenpo') {
+    const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
+    return { body: [0, 0, w, bd], storeys: n, parts: parts([[[0, 0, w, bd], 'house'], [[0, bd, w, d], 'service']]), slots: [] };
+  }
+  if (type === 'parking') return { parts: [[[0, 0, w, d], 'carpark']], slots: [...stalls(3), ...(d >= 13 ? stalls(d - 3) : [])], lines: [3, ...(d >= 13 ? [d - 3] : [])] };
+  const sb = roll(R, type === 'konbini' ? L.park : L.setback), sd = L.side;
+  if (type === 'konbini') {
+    const bd = Math.min(roll(R, L.body), d - sb - 1), body = [sd, sb, w - sd, sb + bd];
+    return { body, storeys: 1, parts: parts([[[0, 0, w, sb], 'carpark'], [body, 'house'], [[0, sb, sd, sb + bd], 'gap'], [[w - sd, sb, w, sb + bd], 'gap'], [[0, sb + bd, w, d], 'service']]), slots: stalls(sb - 2.7, 0.3, w - 2.6), lines: [sb - 2.7] };
+  }
+  const n = typeof L.storeys === 'number' ? L.storeys : L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
+  const bd = Math.min(roll(R, L.body), d - sb - (type === 'mansion' ? 5.6 : 2)), body = [sd, sb, w - sd, sb + bd];
+  const back = [0, sb + bd, w, d];
+  return {
+    body, storeys: n,
+    parts: parts([[[0, 0, w, sb], 'carpark'], [body, 'house'], [[0, sb, sd, sb + bd], 'gap'], [[w - sd, sb, w, sb + bd], 'gap'], [back, type === 'mansion' ? 'carpark' : 'garden']]),
+    slots: type === 'mansion' && d - sb - bd >= 5.4 ? stalls(sb + bd + 2.8) : [], lines: type === 'mansion' && d - sb - bd >= 5.4 ? [sb + bd + 2.8] : [],
+  };
 }
 
 /** A townhouse's plan in its own frame (u along its frontage, v into it): its parts as rects [u0, v0, u1, v1]. */
@@ -246,7 +298,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   }
   // ── 3 the lanes: each lane cell's rects; a lane leaving the layout on through the band to the frame's edge, a port ──
   const lanes = [], ports = [];
-  for (const c of cells) if (c.lane === 'lane' || c.lane === 'road') for (const l of laneRects(c, h)) lanes.push({ ...l, kind: c.lane, cell: c.id });
+  for (const c of cells) if (LANES.has(c.lane)) for (const l of laneRects(c, h)) lanes.push({ ...l, kind: c.lane, cell: c.id });
   for (const c of cells) for (const s of c.arms ?? []) {
     if (nbr(c, s)) continue;
     const [cx, cy] = c.centre, [x0, y0, x1, y1] = c.rect;
@@ -270,7 +322,18 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
         return !(q && LOT_PIECES.has(q.piece));
       };
       const ends = dir > 0 ? [endAt(rw.lo), endAt(rw.hi)] : [endAt(rw.hi), endAt(rw.lo)];
-      const seq = cutRow(L, streamOf(seed, 'machi-row', `${c.id}:${k}`), Rg, S0, Bk.lots.street, Bk.lots.ends, ends);
+      const Rr = streamOf(seed, 'machi-row', `${c.id}:${k}`);
+      const seq = Bk.lots.mix ? cutMixed(L, Rr, Bk.lots.mix, Bk.lots.ends, ends) : cutRow(L, Rr, Rg, S0, Bk.lots.street, Bk.lots.ends, ends);
+      // (a townhouse piece's lots rebuilt as contemporary ones, its `modern` share, each by its own dice: a shop building,
+      // or a coin car park where it is wide enough to park in)
+      if (c.piece === 'shukuba' && S0.modern > 0) seq.forEach((it, q) => {
+        if (it.type !== 'machiya') return;
+        const Rm = streamOf(seed, 'machi-modern', `${c.id}:${k}:${q}`);
+        if (Rm() >= S0.modern) return;
+        const ok = Object.entries(Rg.rebuilt).filter(([t]) => it.w >= LOTS[t].frontage[0] - 1e-9 && it.w <= LOTS[t].frontage[1] + 1e-9), sum = ok.reduce((a, [, v]) => a + v, 0);
+        let t = Rm() * sum;
+        for (const [ty, v] of ok) { t -= v; if (t <= 0) { it.type = ty; break; } }
+      });
       rows.push({ id: `${c.id}:${k}`, cell: c.id, piece: c.piece, ...rw, depth, length: r3(L), lots: [] });
       const pt = (t) => (rw.line === 'y' ? [t, rw.at] : [rw.at, t]);
       let u = 0, n = 0;
@@ -281,7 +344,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
         const rect = R3([Math.min(A[0], far[0]), Math.min(A[1], far[1]), Math.max(A[0], far[0]), Math.max(A[1], far[1])]);
         if (it.type === 'roji') { roji.push({ id: `${c.id}:${k}.r${roji.length}`, rect, axis: rw.line === 'y' ? 'y' : 'x', cell: c.id }); continue; }
         const id = `${c.id}:${k}.${n++}`, w = r3(it.w), R = streamOf(seed, 'machi-lot', id);
-        const plan = it.type === 'machiya' ? machiyaPlan(w, depth, R) : iePlan(w, depth, southOf(ex, ey), R);
+        const plan = it.type === 'machiya' ? machiyaPlan(w, depth, R) : it.type === 'ie' ? iePlan(w, depth, southOf(ex, ey), R) : modernPlan(it.type, w, depth, R);
         lots.push({ id, cell: c.id, row: `${c.id}:${k}`, type: it.type, rect, A: A.map(r3), ex, ey, w, d: depth, plan, shop: it.type === 'machiya' && R() < LOTS.machiya.shop });
         rows[rows.length - 1].lots.push(id);
       }
@@ -316,17 +379,17 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   for (const s of shrines) { const e = toW(s.frame, cell / 2, 0); s.pad = r3(land.S(e[0], e[1])); }
   for (const p of ports) p.z = [r3(land.S(...p.from)), r3(land.S(...p.to))];
   // ── 9 the ledger ──
-  const ledger = Object.fromEntries(['lane', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'gap', 'precinct', 'sando', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
+  const ledger = Object.fromEntries(['lane', 'street', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'service', 'carpark', 'gap', 'precinct', 'sando', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
   const gut = Math.min(Rg.lane.gutter, lw / 4);
   for (const l of lanes) {
     if (l.kind === 'road') { ledger.road += area(l.rect); continue; }
     const run = l.axis === 'x' ? l.rect[2] - l.rect[0] : l.rect[3] - l.rect[1];
-    ledger.gutter += 2 * gut * run; ledger.lane += area(l.rect) - 2 * gut * run;
+    ledger.gutter += 2 * gut * run; ledger[l.kind] += area(l.rect) - 2 * gut * run;
   }
   for (const r of roji) ledger.roji += area(r.rect);
   for (const pl of lots) {
     const P = pl.plan;
-    pl.alloc = pl.type === 'machiya'
+    pl.alloc = P.parts ? P.parts.reduce((a, [r, k]) => ({ ...a, [k]: (a[k] ?? 0) + area(r) }), {}) : pl.type === 'machiya'
       ? { house: area(P.house) + area(P.corridor) + area(P.wing), court: area(P.court), kura: P.kura ? area(P.kura) : 0, garden: area(P.garden) - (P.kura ? area(P.kura) : 0) }
       : { house: area(P.body), gap: area(P.ring) - area(P.body) - overlap(P.ring, P.stall), stall: area(P.stall), garden: ieGarden(pl).reduce((a, r) => a + area(r), 0) };
     for (const [k, v] of Object.entries(pl.alloc)) ledger[k] += v;
@@ -340,7 +403,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   for (const k of Object.keys(ledger)) ledger[k] = r3(ledger[k]);
   // (what a geocity reads of a composed town: its plots and their pads, its buildings' ground, its ledger as a town's)
   const lotRect = (pl, [u0, v0, u1, v1]) => { const a = [pl.A[0] + pl.ex[0] * u0 + pl.ey[0] * v0, pl.A[1] + pl.ex[1] * u0 + pl.ey[1] * v0], b = [pl.A[0] + pl.ex[0] * u1 + pl.ey[0] * v1, pl.A[1] + pl.ex[1] * u1 + pl.ey[1] * v1]; return R3([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]); };
-  const surfaces = lots.flatMap((pl) => (pl.type === 'machiya' ? [pl.plan.house, pl.plan.wing, ...(pl.plan.kura ? [pl.plan.kura] : [])] : [pl.plan.body]).map((r) => ({ cls: 'house', plot: pl.id, rect: lotRect(pl, r) })));
+  const surfaces = lots.flatMap((pl) => (pl.type === 'machiya' ? [pl.plan.house, pl.plan.wing, ...(pl.plan.kura ? [pl.plan.kura] : [])] : pl.plan.body ? [pl.plan.body] : []).map((r) => ({ cls: 'house', plot: pl.id, rect: lotRect(pl, r) })));
   const design = {
     spec: S0, seed, region: { id: S0.region, ...Rg }, frame, lane: { width: lw, gutter: Rg.lane.gutter, drop: Rg.lane.drop }, depth,
     cells: cells.map(({ arms, ...c }) => ({ ...c, arms: [...(arms ?? [])] })), lanes, rows, lots, roji, shrines, paddies, ports, land,

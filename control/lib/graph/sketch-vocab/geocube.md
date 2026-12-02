@@ -251,15 +251,19 @@ A cube that names no domains offers one per terrain and one per interior.
   (a local street the pattern's `grade`, a main or a major street its gentler `grades`); `style` over the pattern's
   houses'. `plan: 'machi'` lays the town from its own principles in place of the block patterns' (geotown/machi/: no
   front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan', layout?, cell? (64 to 160 m, 80),
-  hills?, roji?, wires?, margin? }`, composed of PIECES as a neighbourhood of its segments, `layout` rows of letters
+  modern? (0 to 1, 0.25), hills?, roji?, wires?, margin? }`, composed of PIECES as a neighbourhood of its segments, `layout` rows of letters
   (the first the north row, default `['TTS']`): `T` townhouses (machiya) built to a shared lane both sides (no kerb, no
   walk, a stone gutter each edge), each deep narrow lot its pocket court, back wing, garden and storehouse behind it,
-  dark timber under grey tile, lattice fronts, a shop's noren, a free-standing house where the street ends; `H` a lane of
-  free-standing houses, each garden to its south and its kei car inside its block wall's gate; `S` a shrine (its torii
+  dark timber under grey tile, lattice fronts, a shop's noren, a free-standing house where the street ends, its `modern`
+  share of lots rebuilt as contemporary ones (a shop building of two to four storeys, its glass under a roller shutter
+  and a sign band; a coin car park; `modern: 0` a preserved district); `M` a contemporary street (an asphalt lane, white
+  edge lines, concrete gutters: shop buildings, an apartment block with its open gallery and stair, a mansion block, a
+  coin car park, a convenience store with its car park where the street ends, vending machines); `H` a lane of
+  free-standing houses (asphalt), each garden to its south and its kei car inside its block wall's gate; `S` a shrine (its torii
   where its lane meets it, its approach, lanterns, hall and grove); `R` a road through the paddies; `F` paddies. Every
   two neighbouring lane pieces JOIN, a piece's lane its joins' shape (a straight, a bend, a tee, a crossing; a shrine
   joins one neighbour), its rows of lots turning its corners, narrow roji between them back to the terraced paddies;
-  a lane leaving the layout runs on to the frame's edge, a PORT (`geotown.ports`, as a geotown's perimeter streets);
+  curve mirrors on a contemporary junction's corners; a lane leaving the layout runs on to the frame's edge, a PORT (`geotown.ports`, as a geotown's perimeter streets);
   concrete poles and their wires (`wires: false` hides them); its laws its principles' (`open-within`, `sun-side`,
   `lane-shared`, `no-lawn`, `built-up`, `clear`, `field-edge`, `joined`, `sacred-in-reach`). A geocity lays one in a
   neighbourhood (`geotowns: { D3: { plan: 'machi', layout? } }`, fitted when no layout is given). The answer's `geotown` carries the ledger (every surface's square metres, the buildings' by use), the
