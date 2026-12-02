@@ -75,6 +75,9 @@ import { rebase } from '@/lib/graph/gameworld/rebase.js';
 import { levelLawsOf, STAFFING, readLedger, notesWith, pullThrough, remitAdvice, ledgerSummary, reqForView, unitParts, unitPrint, receiptOf, upstreamPrints, reqStatus, unitsOf, reqParts, reqLevels } from '@/lib/graph/gameworld/reqs.js';
 import { GameworldReqRepository, GameworldReqJobRepository, GameworldAskRepository, GameworldProductionRepository, GameworldReqNoteRepository } from '@/lib/db/repositories/gameworld-reqs.js';
 import { STYLES, DIRECTS, checkProduction, postureOf, roleOf, maySettle, checkpointLevels, productionSummary } from '@/lib/graph/gameworld/production.js';
+import { readCredits, creditsOf } from '@/lib/graph/gameworld/credits.js';
+import { CreditDefaults } from '@/lib/db/repositories/app-settings.js';
+import { getServerVersion } from '@/lib/server-version';
 import { checkAsk, traceStart, traceOf } from '@/lib/graph/gameworld/asks.js';
 import { askAdvice, needsAsk, unaskedStamp, runAdvice, ASK_SAYS } from '@/lib/graph/gameworld/routing.js';
 import { intakeAdvice, intakeReport } from '@/lib/graph/gameworld/intake.js';
@@ -525,6 +528,9 @@ function readout(ref, world, context = {}) {
     const game = encodeURIComponent(world.made.game.ref);
     next.push({ step: 'play', url: `/api/sketches/${game}/game`, playtest: `/api/sketches/${game}/playtest`, gate: 'eyes', card: 'gameworld-next' });
     // how to share it, by what this host can do; the call that made the game carries the whole offer (`share`)
+    // who made it, asked once ever: while the operator has no name the studio credits them by (gameworld/credits.js),
+    // the first game shared asks for one; remembered, every game stored after is credited by it
+    if (!world.credits?.by && !CreditDefaults.get().by) next.push({ step: 'credit', ask: 'how should you be credited on your games: a name, an alias or a tag?', move: `design_game({ ref: '${ref}', credits: { by, remember: true } })`, card: 'gameworld-producer' });
     next.push({ step: 'share', can: shareBrief(shareForContext(context, { ref: world.made.game.ref })), card: 'gameworld-next' });
   }
   // the run, whenever a run can make something: a world with a character book (its hero first), and a world before its
@@ -716,7 +722,7 @@ function readout(ref, world, context = {}) {
     (advice.lore ||= []).push(`the battles' tree '${T.id}' is at its ${T.rung}: its ${T.open.join(' and ')} ${T.open.length === 1 ? 'is' : 'are'} derived (learned rank by rank as written, dearer the deeper); write them to make them yours`);
     next.push({ step: 'lore', part: 'tree', id: T.id, at: T.rung, open: T.open, chapter: 'battles', card: 'gameworld-battles' });
   }
-  return { ref, url: `/sketches/${encodeURIComponent(ref)}`, ...(Array.isArray(world.brief?.read) ? { composed: composedOf(world.brief) } : {}), ...(world.quick?.concept !== undefined ? { concept: sportConceptOf(world.quick) } : {}), intent, ...(brought ? { intake: brought } : {}), ...(pitch ? { rail: pitch } : {}), ...(manual || trees.length ? { lore: { ...(manual ? { manual } : {}), ...(trees.length ? { trees } : {}) } } : {}), ...(MQ ? { mainQuest: (({ laws: _l, ...r }) => r)(MQ) } : {}), ...(loop ? { loop } : {}), ...(feel ? { feel: { ...feel, ...(measured ? { measured } : {}) } } : {}), ...(arsenal ? { arsenal } : {}), ...(juice ? { juice: { ...juice.fxStyle, from: juice.from } } : {}), advice, ...(numbers ? { numbers } : {}), bible: `/api/sketches/${encodeURIComponent(ref)}/bible`, ...(world.characters ? { characterBible: `/api/sketches/${encodeURIComponent(ref)}/bible?book=characters` } : {}), ...(feel ? { feelBook: `/api/sketches/${encodeURIComponent(ref)}/bible?book=feel` } : {}), ...(door.rooms.length ? { practice: { rooms: Object.fromEntries(door.rooms.map((r) => [r, `/api/sketches/${encodeURIComponent(ref)}/bible?book=practice&room=${r}`])), ...(rangeM || rollM ? { measured: { ...(rangeM ? { range: rangeM } : {}), ...(rollM ? { roll: rollM } : {}) } } : {}), ...(fightsR ? { fights: fightsR } : {}) } } : {}), ...(foeStamps.length || call ? { foeBook: `/api/sketches/${encodeURIComponent(ref)}/bible?book=foes` } : {}), ...(combatGame(world) && world.made?.game?.ref ? { combatBook: `/api/sketches/${encodeURIComponent(ref)}/bible?book=combat` } : {}), mode, parts, ...(steps ? { steps: Object.fromEntries(Object.entries(steps).map(([k, s]) => [k, s.ready ? 'ready' : 'waiting'])) } : {}), ...(chapters.length ? { chapters } : {}), ...(Object.keys(made).length ? { made } : {}), ...(audits ? { audits } : {}), ...(told ? { story: { bound: told.bound.length, unplaced: told.unplaced.length, ...(told.unset?.length ? { unset: told.unset } : {}), ...(told.notes?.length ? { notes: told.notes.map((n) => ({ moment: n.id, script: n.script, says: n.notes.map((x) => `${x.id}: ${x.says} ${x.try}`) })) } : {}) } } : {}), next };
+  return { ref, url: `/sketches/${encodeURIComponent(ref)}`, ...(Array.isArray(world.brief?.read) ? { composed: composedOf(world.brief) } : {}), ...(world.quick?.concept !== undefined ? { concept: sportConceptOf(world.quick) } : {}), intent, ...creditsReadout(world), ...(brought ? { intake: brought } : {}), ...(pitch ? { rail: pitch } : {}), ...(manual || trees.length ? { lore: { ...(manual ? { manual } : {}), ...(trees.length ? { trees } : {}) } } : {}), ...(MQ ? { mainQuest: (({ laws: _l, ...r }) => r)(MQ) } : {}), ...(loop ? { loop } : {}), ...(feel ? { feel: { ...feel, ...(measured ? { measured } : {}) } } : {}), ...(arsenal ? { arsenal } : {}), ...(juice ? { juice: { ...juice.fxStyle, from: juice.from } } : {}), advice, ...(numbers ? { numbers } : {}), bible: `/api/sketches/${encodeURIComponent(ref)}/bible`, ...(world.characters ? { characterBible: `/api/sketches/${encodeURIComponent(ref)}/bible?book=characters` } : {}), ...(feel ? { feelBook: `/api/sketches/${encodeURIComponent(ref)}/bible?book=feel` } : {}), ...(door.rooms.length ? { practice: { rooms: Object.fromEntries(door.rooms.map((r) => [r, `/api/sketches/${encodeURIComponent(ref)}/bible?book=practice&room=${r}`])), ...(rangeM || rollM ? { measured: { ...(rangeM ? { range: rangeM } : {}), ...(rollM ? { roll: rollM } : {}) } } : {}), ...(fightsR ? { fights: fightsR } : {}) } } : {}), ...(foeStamps.length || call ? { foeBook: `/api/sketches/${encodeURIComponent(ref)}/bible?book=foes` } : {}), ...(combatGame(world) && world.made?.game?.ref ? { combatBook: `/api/sketches/${encodeURIComponent(ref)}/bible?book=combat` } : {}), mode, parts, ...(steps ? { steps: Object.fromEntries(Object.entries(steps).map(([k, s]) => [k, s.ready ? 'ready' : 'waiting'])) } : {}), ...(chapters.length ? { chapters } : {}), ...(Object.keys(made).length ? { made } : {}), ...(audits ? { audits } : {}), ...(told ? { story: { bound: told.bound.length, unplaced: told.unplaced.length, ...(told.unset?.length ? { unset: told.unset } : {}), ...(told.notes?.length ? { notes: told.notes.map((n) => ({ moment: n.id, script: n.script, says: n.notes.map((x) => `${x.id}: ${x.says} ${x.try}`) })) } : {}) } } : {}), next };
 }
 
 /** The verdicts as the review to write. */
@@ -837,8 +843,8 @@ export function heroWordsChecked(world, heroes) {
 }
 
 export async function designGameHandler(input, context = {}) {
-  if (!isObj(input)) throw new Error('design_game takes { ref?, title?, world?, compose?, patch?, approve?, revise?, note?, run?, force?, check?, example?, compare?, chapter?, req?, ask?, trace?, preview?, production?, as?, vary? }');
-  const { ref: given, title, world: written, patch, approve, revise, note, run: asked, force, check, example, compare, quick, compose, readout: shape, chapter: named, req, ask, trace, preview, production, as } = input;
+  if (!isObj(input)) throw new Error('design_game takes { ref?, title?, world?, compose?, patch?, approve?, revise?, note?, run?, force?, check?, example?, compare?, chapter?, req?, ask?, trace?, preview?, production?, credits?, as?, vary? }');
+  const { ref: given, title, world: written, patch, approve, revise, note, run: asked, force, check, example, compare, quick, compose, readout: shape, chapter: named, req, ask, trace, preview, production, credits, as } = input;
   // a job's seat (`as`): its own view and its report, nothing else; its chapter defaults to its unit
   const seat = as !== undefined ? jobSeat(input) : null;
   const chapter = named ?? seat?.unit;
@@ -853,6 +859,7 @@ export async function designGameHandler(input, context = {}) {
   }
   if (trace !== undefined) traceStart(trace);
   if (production !== undefined) checkProduction(production);
+  if (credits !== undefined) checkCreditsArg(credits);
   if (preview !== undefined && (preview !== true || patch === undefined || written !== undefined || given === undefined)) throw new Error('design_game: preview: true goes with a ref and a patch: it says what the patch would do and writes nothing');
   if (preview === true && (ask !== undefined || req !== undefined || approve !== undefined || revise !== undefined || asked !== undefined)) throw new Error('design_game: a preview writes nothing: give it alone with its patch, then the ask, verdicts or run with the patch itself');
   if (chapter !== undefined && !unitOf(chapter)) throw new Error(`design_game: chapter is one of ${CHAPTERS.map((c) => c.id).join(', ')} (the readout's \`chapters\`), or one level as 'level:<id>'`);
@@ -919,7 +926,10 @@ export async function designGameHandler(input, context = {}) {
     } else {
       // a new game is made for the screen its creator names (game/screen.js); none named, it is framed for none and
       // fills its window (NEW_GAME_SCREEN: null writes nothing)
-      ref = (await createSketchHandler({ title: title ?? world.name ?? world.id, manifest: world.screen === undefined && NEW_GAME_SCREEN ? { ...manifest, screen: NEW_GAME_SCREEN } : manifest, ...(ref ? { ref } : {}) })).ref;
+      // (and credited as the operator is credited by default, gameworld/credits.js: the recipe holds its own credits from
+      // its first store, so it rolls the same on any machine)
+      const credited = CreditDefaults.stamp(manifest);
+      ref = (await createSketchHandler({ title: title ?? world.name ?? world.id, manifest: world.screen === undefined && NEW_GAME_SCREEN ? { ...credited, screen: NEW_GAME_SCREEN } : credited, ...(ref ? { ref } : {}) })).ref;
     }
   } else {
     if (!ref) throw new Error('design_game: name the gameworld (`ref`), or give a `world` to start one');
@@ -943,12 +953,25 @@ export async function designGameHandler(input, context = {}) {
     // or a kept proposal, written before the readout reads the world
     const reqIn = req !== undefined ? await questReq(ref, req) : undefined;
     const reqDone = reqIn !== undefined ? await oneWrite(ref, () => reqWrites(ref, reqIn)) : null;
-    const out = await afterWrite(ref, { approve, revise, note, run, force, check, compare, before, shape, chapter, patched, req: reqIn, reqDone, ask, trace, production, seat }, context);
+    const out = await afterWrite(ref, { approve, revise, note, run, force, check, compare, before, shape, chapter, patched, req: reqIn, reqDone, ask, trace, production, credits, seat }, context);
     return redirected.length ? { ...out, vehicles: { registry: redirected } } : out;
   } catch (err) {
     // the recipe is stored; the call failed after it: say where, so the next call fixes it in place
     throw new Error(`${err.message}\n— the gameworld is stored at '${ref}' as written; fix it with design_game({ ref: '${ref}', patch }) rather than starting a new one.`);
   }
+}
+
+// the credits a call sets (gameworld/credits.js), checked before anything is written: the recipe's settings but its
+// studio (a run stamps it), and `remember` (keep the name and the label as the operator's defaults); null drops a setting
+const CREDIT_ARG_KEYS = ['by', 'depth', 'agent', 'extra', 'thanks', 'remember'];
+function checkCreditsArg(C) {
+  if (!isObj(C)) throw new Error(`design_game: credits is { ${CREDIT_ARG_KEYS.map((k) => `${k}?`).join(', ')} }: who made the game (get_game_vocab({ id: 'gameworld-producer' }))`);
+  if (C.studio !== undefined) throw new Error('design_game: credits.studio is stamped by a run (the version that builds the game), never given');
+  for (const k of Object.keys(C)) if (!CREDIT_ARG_KEYS.includes(k)) throw new Error(`design_game: credits.${k} is not a credits setting (${CREDIT_ARG_KEYS.join(', ')})`);
+  if (C.remember !== undefined && typeof C.remember !== 'boolean') throw new Error('design_game: credits.remember is true (keep the name and the label for every game after) or left out');
+  if (C.remember === true && typeof C.by !== 'string' && typeof C.agent !== 'string') throw new Error('design_game: credits.remember keeps a `by` or an `agent`: give the one to keep');
+  const { remember: _r, ...rest } = C;
+  readCredits(Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== null)));
 }
 
 // ONE WRITE AT A TIME A WORLD: a crew's authors report at once, and each patch is read whole and applied onto the recipe
@@ -1450,10 +1473,21 @@ function traceFrom(ref, id, ledgerReqs) {
   return traceOf({ world: ref, ask: A, links, reqs: rids.filter((r) => ledgerReqs.some((x) => x.id === r)).map(reqOf), focus: { req: start.req, job: start.job } });
 }
 
-async function afterWrite(ref, { approve, revise, note, run, force, check, compare, before, shape, chapter, patched = [], req, reqDone = null, ask, trace, production, seat = null }, context = {}) {
+async function afterWrite(ref, { approve, revise, note, run, force, check, compare, before, shape, chapter, patched = [], req, reqDone = null, ask, trace, production, credits, seat = null }, context = {}) {
   let W = gameworldOf(SketchRepository.getByRef(ref).manifest);
   // how this game is run (gameworld/production.js): the director's style and the creator's checkpoints
   if (production !== undefined) GameworldProductionRepository.set(ref, production);
+  // who made it (gameworld/credits.js): the settings given laid over the recipe's own; `remember` keeps the name and the
+  // label as the operator's defaults, stamped on every game stored after
+  if (credits !== undefined) {
+    const { remember, ...given } = credits;
+    const next = Object.fromEntries(Object.entries({ ...(W.credits ?? {}), ...given }).filter(([, v]) => v !== null));
+    if (JSON.stringify(next) !== JSON.stringify(W.credits ?? null)) {
+      await updateSketchHandler({ ref, patch: [{ op: 'set', path: '/credits', value: next }] });
+      W = { ...W, credits: next };
+    }
+    if (remember === true) CreditDefaults.set({ by: given.by, agent: given.agent });
+  }
   // the verdicts
   if (approve !== undefined || revise !== undefined) {
     const review = reviewWith(W, { approve, revise, note });
@@ -1469,6 +1503,12 @@ async function afterWrite(ref, { approve, revise, note, run, force, check, compa
   // the run
   let ran, resonance, pending;
   if (run) {
+    // (the studio that builds it, stamped before the game is made so its roll names the version that made it)
+    if (isObj(W.credits) && W.credits.studio !== getServerVersion()) {
+      const credits = { ...W.credits, studio: getServerVersion() };
+      await updateSketchHandler({ ref, patch: [{ op: 'set', path: '/credits', value: credits }] });
+      W = { ...W, credits };
+    }
     readGameworld(W);
     // (a run compiles: no gallery bake of the rows it makes as they land, no check unless asked)
     const out = await withoutWarm(() => runWorld(ref, W, { force: !!force, check: check === true, chapter: chapter ?? null }));
@@ -1697,6 +1737,12 @@ export async function playReadout(W, { budgetMs = runBudgetMs(), clock = Date.no
 
 // readout: 'changed': the parts whose stamp moved since the call began, any other section that differs, and the next
 // moves (always: they are what to do now). A new world has no before, so every part is new.
+// the credits as they roll (gameworld/credits.js): each line with what it is read from, and what is still open; a world
+// without credits says nothing
+function creditsReadout(world) {
+  try { const K = creditsOf(world); return K ? { credits: K } : {}; } catch { return {}; }
+}
+
 function changedOnly(full, prev) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const prevParts = new Map((prev?.parts ?? []).map((p) => [p.id, p]));
@@ -1743,6 +1789,7 @@ export function registerDesignGameTools() {
         trace: { type: 'string' },
         preview: { type: 'boolean' },
         production: { type: 'object' },
+        credits: { type: 'object' },
         as: { type: 'string', description: 'A job\'s seat, r<n>.j<n>: its own view.' },
         vary: { type: 'object', description: 'Proposed variations { concept, n }.' },
       },
