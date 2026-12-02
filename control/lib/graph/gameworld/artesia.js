@@ -355,11 +355,14 @@ export const ARTESIA_WARDROBE = deepFreeze({
  * CERES'S BANDS: an action game's fodder, cut through in strings. Its goblins stand at 50 health (`hp`,
  * gameworld/foes.js: three cuts of her sword, a whole string, the forehand, the backhand and the overhead), the coast
  * road's ambush stands three and four more come after them, and each of Lagoona's fights with grunts stands two more of
- * them. Laid over the casting call (pitch-start.js).
+ * them. Its elite is pinned (CERES_ELITE): the goblins' orc captain with his spiked staff, a patrol that mauls, whatever
+ * the casting call would choose. Laid over the casting call (pitch-start.js).
  */
 export const CERES_BAND = Object.freeze({ hp: 50, ambush: Object.freeze([3, 4]), more: 2 });
+export const CERES_ELITE = deepFreeze({ class: 'patrol', rank: 'elite', skin: { people: 'orc', gear: { right: { item: 'staff', style: 'grave', parts: { hilt: 'arm', end: 'spiked' }, laws: 2 } }, pack: { style: 'raiders', colourway: 'bone' } }, attack: 'maul', walk: 'march' });
 export function ceresBand(world) {
-  const foes = world.foes ? Object.fromEntries(Object.entries(world.foes).map(([id, e]) => [id, e && e.skin?.people === 'goblin' && e.hp === undefined ? { ...e, hp: CERES_BAND.hp } : e])) : world.foes;
+  const cast = world.foes ? Object.fromEntries(Object.entries(world.foes).map(([id, e]) => [id, e && e.skin?.people === 'goblin' && e.hp === undefined ? { ...e, hp: CERES_BAND.hp } : e])) : world.foes;
+  const foes = cast && cast.elite ? { ...cast, elite: structuredClone(CERES_ELITE) } : cast;
   const R = REGIONS[0].id, L = world.levels?.[R], beats = L?.glyphs?.sketch?.scenario?.beats;
   const more = Array.isArray(beats) ? beats.map((b) => (b.foes?.grunt && b.kind !== 'climax' ? { ...b, foes: { ...b.foes, grunt: b.foes.grunt + CERES_BAND.more } } : b)) : null;
   const levels = more ? { ...world.levels, [R]: { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: more } } } } } : world.levels;

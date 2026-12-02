@@ -419,7 +419,9 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   genre's.
 - **Ceres's bands** (`artesia.js` `ceresBand`, `CERES_BAND`; `world-map.js` `approachLevel` `waves`): its goblins stand
   at 50 health (three cuts of her sword, a whole string), the coast road's ambush stands three and four more come after
-  them, and each of Lagoona's fights with grunts stands two more of them.
+  them, and each of Lagoona's fights with grunts stands two more of them. Its elite is pinned (`CERES_ELITE`): the orc
+  captain with his spiked staff, whatever the casting call would choose (the candidate's casting now picks an unskinned
+  lurker for that role).
 - **The HUD tells where, not what** (the second playtest: never spoil what is coming):
   - **The way on** (`level/guide.js` `HIDDEN`): a fight, a find, a secret or a climax is shown as the place it is in
     (the segment's name, with the bearing and the metres), never as what waits there. "An ambush on the coast road" is

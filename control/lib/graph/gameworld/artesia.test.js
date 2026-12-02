@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND, CERES_ELITE } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws } from './megaworld.js';
@@ -76,9 +76,9 @@ describe('the land of Ceres', () => {
     expect(C.foes['goblin-shield']).toMatchObject({ class: 'guard', attack: 'bash', walk: 'march' });
     expect(C.foes['goblin-shield'].skin.gear.left.item).toBe('shield');
     expect(C.foes['orc-stomper']).toMatchObject({ attack: 'maul', also: 'stomp', walk: 'lumber' });
-    // (the elite a lurker, which lies in wait and walks no way of its own: an opportunist's mind is cast against a hero that
-    // plays strings since no mind charges a raw swing)
-    expect([C.foes.grunt.walk, C.foes.elite.class, C.foes.elite.walk]).toEqual(['skitter', 'lurker', undefined]);
+    // (the casting call would make the elite a lurker, an opportunist's mind against a hero that plays strings; Ceres pins its
+    // own, the orc captain who patrols and mauls, CERES_ELITE)
+    expect([C.foes.grunt.walk, C.foes.elite.class, C.foes.elite.walk]).toEqual(['skitter', 'patrol', 'march']);
     // (each region meets its own kinds: the roster's count runs on from map to map)
     const met = (id) => new Set((P.world.levels[id]?.glyphs?.sketch?.scenario?.beats ?? []).flatMap((b) => Object.keys(b?.foes ?? {})));
     const [a, b] = [met(REGIONS[0].id), met(REGIONS[1].id)];
@@ -201,6 +201,8 @@ describe('the approach', () => {
     const gob = Object.entries(W.foes).filter(([, e]) => e.skin?.people === 'goblin');
     expect(gob.length).toBeGreaterThan(0);
     for (const [id, e] of gob) expect(e.hp, id).toBe(CERES_BAND.hp);
+    // (its elite pinned, whatever the casting call chooses: the orc captain with his spiked staff)
+    expect(W.foes.elite).toEqual(CERES_ELITE);
     const fights = (id) => W.levels[id].glyphs.sketch.scenario.beats.filter((b) => b.foes).map((b) => b.foes.grunt ?? 0);
     expect(fights(APPROACH.id).slice(0, 2)).toEqual([...CERES_BAND.ambush]);
     // (each over the casting call's own count: the climax keeps its dragon alone)
