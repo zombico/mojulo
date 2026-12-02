@@ -20,7 +20,7 @@
  *             the light its shade keeps from its lamps, era/stage.js; low, black shade and lamp-lit pools, its figures lit
  *             by its lamps where they stand), and its outside's `air` (true or { radius?, colour?, sun?, kind?, height?,
  *             glow?, blur? }, era/cube-air.js: the air clear inside the play's radius and greying the land past it, at
- *             the land's own value, warmer toward the sun; drawn on its page in either era, a recipe's own `air` over it),
+ *             the land's own value (its `chroma` and `hue` tuned), warmer toward the sun; drawn on its page in either era, a recipe's own `air` over it),
  *             and its `turn` (true or { shade?, lit?, hold? }: each colour of its outside's land turned by the light, its
  *             shade away from the sun's hue and its colour held, its lit toward the sun, era/look-facets.js rampFrom;
  *             absent, every dark end leans to the one `colour.shade` hue), and its `glow` (true or { top?, lift?, bloom? }:
@@ -190,7 +190,7 @@ import { oklch, lchOf, hexToRgb, rgbToHex } from '../color-theorist/oklab.js';
 import { hourLight, hourAir, readHour, referenceHour, NIGHT_REGISTERS } from './geocube-hours.js';
 import { cubeLight } from './cube-light.js';
 import { readCubeAir, solveCubeAir } from './cube-air.js';
-import { readCubeSky, cloudsUnder } from './cube-sky.js';
+import { readCubeSky, cloudsUnder, stylisedSky } from './cube-sky.js';
 import { readFinish } from '../scene/page-light.js';
 import { wetOfWeather } from './wetness.js';
 import { townDressOf } from './town-dress.js';
@@ -428,6 +428,40 @@ export const GEOCUBE_PRESETS = Object.freeze({
       'Quiet surfaces: the shape of a platform is read before its texture.',
     ],
   },
+  // BRIGHT MEADOW: a stylised day's land, every one of its illusions named (the frames and the look read off five reference
+  // frames with the frame law, era/frame-law.js): the stylised-day look's light, a light cyan sky over a lavender horizon,
+  // the air clear inside the play and greying the land past it at the land's own value, each colour turned away from the
+  // sun in its shade, the sunlit cream lifted near white, the near calmed, motes in the air, and a chase that looks down
+  // on the play. Gen-6: the light held in the colour, as these games author theirs
+  'bright-meadow': {
+    id: 'bright-meadow', title: 'Bright meadow', reads: 'A light cyan sky over a meadow greyed into air past the play: sunlit cream, yellow-greens and one turquoise glint', biocube: 'meadow',
+    light: { reference: 'stylised-day', outsideFog: 1, sky: { ...stylisedSky(228), clouds: 0.96 }, air: { motes: true, chroma: 0.07, hue: 260 }, turn: true, glow: true },
+    colour: { stone: '#f8f0de', floor: '#c28e5e', trim: '#fff7e6', accent: '#27c3c6', grass: '#86c64e', foliage: '#3f9d4e', water: '#4cc6ea', sand: '#f4e0ad', shade: 300 },
+    register: { steps: 0, key: 0.66 },
+    contrast: 'wii',
+    surfaces: { wall: QUIET_STONE, floor: QUIET_FLAGS, accent: ROCK },
+    inside: { bones: 'gothic-stone', size: [12, 12, 6], accentWall: '+y' },
+    // (rounded land, open on both sides: a meadow to run over, its far greyed by the air rather than walled by a cliff)
+    outside: { base: 'isekai-meadow', tiers: MERU_BASES, island: MERU_ISLE, land: { ...LAND, crevice: 0.25, ridge: 0.15 }, cliff: false },
+    calm: true,
+    frames: { chase: true, vista: {} },
+    wind: true,
+    why: [
+      'High key: the darks lifted and coloured, the middle values light, a few things near white.',
+      'Depth is colour, not value: the far land taken by a blue-violet air at the land\'s own value, never paled toward white.',
+      'The air begins where the play ends: clear inside it, the seams past it hidden.',
+      'The sky is light and nearly flat: cyan-azure overhead, lavender at the horizon.',
+      'Each colour turns away from the sun in its shade (a green toward blue-green, an earth toward red) and keeps its colour; lit, it turns toward the sun.',
+      'Sunlit cream is near white: the one place the frame reaches the top.',
+      'One turquoise glint, the only cool accent on the land: what matters.',
+      'The frame is busiest where the play is, calm at the camera\'s feet; the air is seen to be there.',
+    ],
+    avoid: [
+      { line: 'Values that only read in colour.', law: 'greyscale-read' },
+      { line: 'Flat black where nothing can be read.', law: 'shade-is-colour' },
+      { line: 'Muddy values with no clear masses.', law: 'value-groups' },
+    ],
+  },
   // THE CHILDREN OF SOL (sol/geocubes.js): the bodies with ground under foot, Mercury to Pluto, the Moon among them (the
   // Earth is every cube above); their ground and their sky, and what hangs in it (era/heavens.js)
   ...SOL_GEOCUBES,
@@ -453,6 +487,7 @@ export const GEOCUBE_BUILDINGS = Object.freeze({
   'theatre-grey': { anchor: 'tiered', uses: [{ use: 'lab', enter: 'door' }, { use: 'workshop', enter: 'walk' }, { use: 'tower', enter: 'walk' }, { use: 'dwelling', enter: 'door' }] },
   'limestone-crags': { anchor: 'tiered', uses: [{ use: 'dwelling', enter: 'door' }, { use: 'shop', enter: 'door' }, { use: 'tavern', enter: 'door' }, { use: 'temple', enter: 'door' }, { use: 'tower', enter: 'walk' }] },
   'sherbet-orchard': { anchor: 'tiered', uses: [{ use: 'dwelling', enter: 'door' }, { use: 'shop', enter: 'door' }, { use: 'tavern', enter: 'door' }, { use: 'tower', enter: 'walk' }] },
+  'bright-meadow': { anchor: 'tiered', uses: [{ use: 'dwelling', enter: 'door' }, { use: 'shop', enter: 'door' }, { use: 'tavern', enter: 'door' }, { use: 'tower', enter: 'walk' }, { use: 'hall', enter: 'walk' }] },
   'toy-hill': { anchor: 'tiered', uses: [{ use: 'dwelling', enter: 'door' }, { use: 'shop', enter: 'door' }, { use: 'tower', enter: 'walk' }, { use: 'hall', enter: 'walk' }] },
   // the children of Sol's: a colony's (sol/geocubes.js)
   ...SOL_GEOCUBE_BUILDINGS,
@@ -500,6 +535,7 @@ export const GEOCUBE_PALETTES = Object.freeze({
   // (the blossom is LOCKED pink: the solve's own foliage is a dark plum, in the land's value group; a pink blossom is
   // lighter than that group, which the value-groups law says, and it is the orchard's point)
   'sherbet-orchard': { intent: 'sherbet pastels: peach ground, pink blossom, a mint accent', key: 'high', heat: 0.6, weight: -0.8, activity: 0.7, scheme: 'analogous', hues: { sky: 215, ground: 70, foliage: 10, rock: 60, soil: 40, accent: '#3fc9a0' }, lock: { foliage: '#e8789a' }, values: { groups: 3 } },
+  'bright-meadow': { intent: 'a bright stylised day: sunlit cream, yellow-green meadow, warm earth and one turquoise glint', key: 'high', heat: 0.35, weight: -0.5, activity: 0.5, scheme: 'complementary', hues: { sky: 228, ground: 120, foliage: 135, rock: 85, soil: 50 }, lock: { accent: '#27c3c6' }, values: { groups: 3 } },
   'city-night': { intent: 'concrete, asphalt and neon under a glowing night sky', key: 'low', heat: -0.3, weight: 0.4, activity: 0.5, scheme: 'mono-accent', hues: { rock: 220 }, lock: { accent: '#ff3d7f' } },
   // the children of Sol's (sol/geocubes.js)
   ...SOL_GEOCUBE_PALETTES,

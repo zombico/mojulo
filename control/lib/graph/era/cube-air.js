@@ -8,8 +8,9 @@
  *               KNEE.beyond at three times it. A radius sets the air's clear distance and visibility (Beer-Lambert, the
  *               channel's own law), so the land past the play is greyed and every seam past it hidden
  *   the colour  the air at the LAND's value: the far is greyed, never paled. `colour: 'land'` solves it in OKLab, its
- *               lightness the land's (the cube's grass and floor), its hue the sky's at the horizon, its chroma COLOUR.C;
- *               a hex is the cube's own
+ *               lightness the land's (the cube's grass and floor), its hue the sky's at the horizon (or `hue`), its chroma
+ *               COLOUR.C (or `chroma`: a dusty day's air is near grey, a clear day's far hills a blue-violet); a hex is the
+ *               cube's own
  *   the sun     the air toward the sun warmer and a little lighter (`sun`): the key's hue at the haze's value plus
  *               SUN.lift, mixed in by how near the view is to the sun. `'key'` solves it, a hex is the cube's own, false
  *               none (the air one colour every way)
@@ -17,7 +18,7 @@
  *   the motes   (`motes`, opt-in) a sparse field of sunlit motes hanging over the play and drifting, in the sun side's
  *               colour lifted toward white: the air seen to be there
  *
- *   readCubeAir(v)        a cube's `light.air`, checked: true, or { radius?, colour?, sun?, kind?, height?, glow?, blur?, motes? }
+ *   readCubeAir(v)        a cube's `light.air`, checked: true, or { radius?, colour?, chroma?, hue?, sun?, kind?, height?, glow?, blur?, motes? }
  *   solveCubeAir(cube)    the cube's air solved → { air: a recipe air's words (atmosphere.js readAtmosphere), toward:
  *                         '#rrggbb' | null, motes?: { count, size, radius, colour }, readout } | null
  *   cubeMotesInput(motes, { at, unit })   the motes as the page's motes channel takes them (scene/channels/motes.js): a
@@ -44,7 +45,7 @@ export const CUBE_AIR = Object.freeze({
   motes: Object.freeze({ count: 900, size: 0.1, low: 0.3, high: 8, drift: 0.35, L: 0.95, C: 0.05, range: Object.freeze({ count: Object.freeze([20, 3000]), size: Object.freeze([0.02, 0.3]) }) }),
 });
 
-const KEYS = ['radius', 'colour', 'sun', 'kind', 'height', 'glow', 'blur', 'motes'];
+const KEYS = ['radius', 'colour', 'chroma', 'hue', 'sun', 'kind', 'height', 'glow', 'blur', 'motes'];
 const HEX = /^#[0-9a-f]{6}$/i;
 const r1 = (v) => Math.round(v * 10) / 10, r3 = (v) => Math.round(v * 1000) / 1000;
 
@@ -65,6 +66,9 @@ export function readCubeAir(v) {
   const [lo, hi] = CUBE_AIR.range.radius;
   if (v.radius !== undefined && !(typeof v.radius === 'number' && v.radius >= lo && v.radius <= hi)) throw new Error(`light.air.radius is the play's radius in metres (${lo} to ${hi}): the air is clear inside it and greys the land past it`);
   if (v.colour !== undefined && v.colour !== 'land' && !(typeof v.colour === 'string' && HEX.test(v.colour))) throw new Error('light.air.colour is \'land\' (solved at the land\'s value in the sky\'s hue) or #rrggbb');
+  if (v.chroma !== undefined && !(v.chroma >= 0 && v.chroma <= 0.12)) throw new Error('light.air.chroma is how coloured the solved air is, OKLab chroma 0 to 0.12 (0.03 unless said: a dusty day\'s; a clear day\'s far hills hold 0.06 to 0.08)');
+  if (v.hue !== undefined && !(v.hue >= 0 && v.hue < 360)) throw new Error('light.air.hue is the solved air\'s hue in degrees, 0..359 (the sky\'s at the horizon unless said)');
+  if ((v.chroma !== undefined || v.hue !== undefined) && v.colour !== undefined && v.colour !== 'land') throw new Error('light.air: a written colour is the air\'s own; chroma and hue tune the solved one');
   if (v.sun !== undefined && v.sun !== false && v.sun !== 'key' && !(typeof v.sun === 'string' && HEX.test(v.sun))) throw new Error('light.air.sun is \'key\' (the air toward the sun warmed to its key), #rrggbb, or false (one colour every way)');
   if (v.motes !== undefined && v.motes !== false && v.motes !== true) {
     const M = v.motes, R = CUBE_AIR.motes.range;
@@ -89,7 +93,7 @@ export function solveCubeAir(cube, { sky = null, key = null } = {}) {
   // the sky's hue at the horizon (the cube's own sky, else the one handed in: the reference's dome)
   const horizon = cube.light.sky?.horizon ? hexToRgb(cube.light.sky.horizon) : sky;
   const skyHue = horizon ? lchOf(horizon)[2] : 240;
-  const colour = A.colour === undefined || A.colour === 'land' ? rgbToHex(oklch(landL, CUBE_AIR.colour.C, skyHue)) : A.colour.toLowerCase();
+  const colour = A.colour === undefined || A.colour === 'land' ? rgbToHex(oklch(landL, A.chroma ?? CUBE_AIR.colour.C, A.hue ?? skyHue)) : A.colour.toLowerCase();
   // toward the sun: the key's hue at the haze's value lifted
   const keyHex = cube.light.sun?.color ?? key;
   const hazeL = lchOf(hexToRgb(colour))[0];

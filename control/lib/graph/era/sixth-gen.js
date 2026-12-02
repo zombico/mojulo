@@ -11,6 +11,11 @@
  * (fidelity.js) reads `frame` so a readout is taken at the resolution the era was seen at.
  */
 
+import { stylisedSky } from './cube-sky.js';
+
+// the stylised day's sky (era/cube-sky.js), in the dome's channels
+const STYLISED = stylisedSky(228), rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
 export const SIXTH_GEN = Object.freeze({
   id: 'sixth-gen',
   title: 'sixth generation (PS2, GameCube, Xbox)',
@@ -83,6 +88,20 @@ export const SIXTH_GEN_REFERENCES = Object.freeze({
     light: { ambient: '#1e2433', key: null, placed: ['street-lamp', 'neon-sign', 'window-glow'], contrast: 'high' },
     air: { fog: { color: '#1a1f2b', density: 0.04 }, sky: 'night-city-glow', dome: { zenith: [8, 10, 22], horizon: [44, 40, 58] } },
   }),
+  // A STYLISED DAY (no one title: mojulo's own card, read with the frame law, era/frame-law.js, off five reference frames
+  // of a current-generation mascot platformer, 1201): a high-key day, the sun warm and a little lower than a hard noon,
+  // its fill a lavender blue (the shade turned away from the sun, era/look-facets.js turn), a thin air of the stylised
+  // sky's own horizon, and that sky as its dome: a light cyan-azure over a lavender horizon (era/cube-sky.js). The cube
+  // that wears it best names the rest (its air, its turn, its glow, its calm, its frames: era/geocube.js bright-meadow)
+  'mojulo-day': Object.freeze({
+    title: 'a stylised day (mojulo, from reference frames)',
+    setting: 'sunlit stylised island',
+    kit: 'island-plaza',
+    surfaces: ['grass-field', 'cream-stone', 'warm-earth', 'painted-sky'],
+    palette: { base: '#86c64e', accent: '#27c3c6', warm: '#f6e7c6' },
+    light: { ambient: '#b4c2e2', key: { color: '#fff1d2', elevation: 52, azimuth: 210 }, placed: [], contrast: 'soft-sun' },
+    air: { fog: { color: STYLISED.fog, density: 0.004 }, sky: 'stylised-day', dome: { zenith: rgb(STYLISED.zenith), horizon: rgb(STYLISED.horizon) } },
+  }),
 });
 
 export const SIXTH_GEN_REFERENCE_IDS = Object.freeze(Object.keys(SIXTH_GEN_REFERENCES));
@@ -99,6 +118,7 @@ export const SIXTH_GEN_LOOKS = Object.freeze({
   'jungle-haze': 'mgs3',
   'lab-dark': 'doom3',
   'city-night': 'mc2',
+  'stylised-day': 'mojulo-day',
 });
 export const SIXTH_GEN_LOOK_IDS = Object.freeze(Object.keys(SIXTH_GEN_LOOKS));
 const LOOK_OF_REFERENCE = Object.freeze(Object.fromEntries(Object.entries(SIXTH_GEN_LOOKS).map(([look, ref]) => [ref, look])));

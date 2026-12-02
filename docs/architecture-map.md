@@ -26,7 +26,11 @@ Pointers only; each target carries its own design notes.
   Roblox's, Unity's) are retired, and the web build, on mojulo's own runtime, is the game. The frame law
   ([era/frame-law.js](../control/lib/graph/era/frame-law.js), `scripts/frame-law.mjs`) reads one rendered frame as a
   look (its values, its colour, its sky, its far against its near, where its detail sits) and holds it to a look's bands
-  for the shot it was taken with; advisory, a look's measure and never its verdict.
+  for the shot it was taken with; advisory, a look's measure and never its verdict. The stylised day it measures is a set
+  of cube words, each opt-in: the air ([era/cube-air.js](../control/lib/graph/era/cube-air.js)), the sky
+  ([era/cube-sky.js](../control/lib/graph/era/cube-sky.js)), `light.turn` and `light.glow` (`era/look-facets.js`
+  `rampFrom`), `calm` (the frame pass's near) and `frames` (`playscape/hero-chase.js`, `gameworld/levels.js`), worn
+  together by the `bright-meadow` geocube on the `stylised-day` look.
 - The play runtime (mojulo's own engine, every game's: the world step and collision, the character controllers and the
   one jump every feel template tunes, the event bus the mechanics lower onto, navigation, mana-ui, three.js drawing; one
   source for Node and the page, `worlds/controllable/compose.js`), what sits on top, where an agent extends it and its

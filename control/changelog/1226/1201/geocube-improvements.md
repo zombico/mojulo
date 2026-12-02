@@ -97,3 +97,20 @@
     ×2.78
   - the level vista's sky 0.28, where the 16 m crane's is 0.00 and the reference vista's 0.45
 
+**The look: `stylised-day` and the bright meadow.**
+
+- A new look, `stylised-day` (its card the sixth-gen era's `mojulo-day`, read off the reference frames with the frame
+  law). A high-key day: a warm key at 52° (lower than a hard noon), a lavender-blue fill, a thin air in the stylised
+  sky's horizon, and the stylised sky as its dome. Its look card pairs it with the island plaza's rooms.
+- A new geocube, `bright-meadow`, wears every one of the stylised day's words on that look, in gen-6:
+  - the air, blue-violet at the land's value with motes in it
+  - the stylised sky with its clouds short of the clip
+  - the turn and the glow
+  - the calm
+  - the frames (the stylised chase, the level vista) and wind
+  - a sunlit cream near white (L 0.96), yellow-green grass, warm earth and one turquoise accent
+- Measured through the frame law across its cameras: its medians 0.75–0.81, every shot's shade turned, the vista's sky
+  0.48 (the reference vista's 0.45), the ground still passing every law. Its chases reach 0.939 where the look asks 0.95.
+- The cube's air takes `chroma` and `hue` for its solved colour. A dusty day's air is near grey (0.03 unless said); a
+  clear day's far hills are a blue-violet (the bright meadow's 0.07 at hue 260).
+
