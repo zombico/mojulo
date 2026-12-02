@@ -4,6 +4,8 @@
  *
  *   a boss that CLOSES (rule.boss.closes, an Ebon Praetor's) takes only a move whose `reach` covers the pilot where it
  *                 stands, and none while none does: it walks on in, never swinging a short blow at the air
+ *   a boss whose hazards COUNT (rule.boss.counts) makes each one landed a hit (`hits`, the bus's `hit:<id>`), so the hp a
+ *                 gauntlet keeps takes it; absent, a hazard takes the body's own hp alone
  *   a boss kept to its ROOM (rule.boss.room, [y0, y1, z0, z1]: a castle's boss on its lane) takes no move while the pilot
  *                 is out of it, its first `first` seconds after the pilot comes in, and stands on its room's floor (the
  *                 height it stood at, `bossS.floor`) unless a flight takes it up
@@ -706,6 +708,9 @@ export function buildBoss(E) {
         const max = b.hpMax || b.body.hpMax || 100;
         b.body.hp = Math.max(0, b.body.hp - h.harm * max);
         b.hitFlash = t; b.lastHitBy = h.by; b.lastHitDmg = h.harm * max;
+        // (a boss whose hazards COUNT, `counts` (an Ebon Praetor's): a hazard landed is a hit on the body, `hit:<id>` on the
+        // bus, so a gauntlet's hp (wave-gauntlet.js) takes it as it takes a foe's blow; absent, the body's hp alone)
+        if (by && by.rule && by.rule.boss && by.rule.boss.counts) { b.hits = (b.hits || 0) + 1; b.lastHitDmgN = b.hits; }
       }
     }
     state.bossHazards = state.bossHazards.filter((h) => t <= h.t1 + 0.4);

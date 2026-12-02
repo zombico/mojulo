@@ -80,6 +80,9 @@ describe('a knight\'s arena', () => {
     expect(L.start[0]).toBeGreaterThanOrEqual(box.x); expect(L.start[0]).toBeLessThanOrEqual(box.x + box.w);
     expect(L.start[1]).toBeGreaterThanOrEqual(box.y); expect(L.start[1]).toBeLessThanOrEqual(box.y + box.d);
     expect(L.mechanic.arenas[0].start).toEqual(L.start);   // (and a death there puts the hero back on it)
+    // (at the ring's edge, outside it: the duel woken by the first step in, the camera clear of the tiers behind)
+    const ring = L.laid[0].fight.anchors.ring, d = Math.hypot(L.start[0] - ring.at[0], L.start[1] - ring.at[1]);
+    expect(d).toBeGreaterThan(ring.r); expect(d).toBeLessThan(ring.r + 1);
     const m = stageLevelOrder(G, S, { ref: 'lv', heroRef: 'hero', start: L.start }).args.manifest;
     expect(m.entities.find((e) => e.pilotable).transform.pos).toEqual(L.start);
     const Gp = worldOf(ebonLevelPlan(plain));

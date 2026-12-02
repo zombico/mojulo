@@ -62,8 +62,8 @@ function doorway(a, b) {
 
 /** the id of the wave gauntlet a building's tasks are fought as (its bus vars named by it: wave-gauntlet.js) */
 export const TASKS_GAUNTLET = 'tasks';
-/** how far onto a pit's sand the hero comes in from its edge, metres */
-const PIT_STEP = 1.5;
+/** how far outside a pit's ring the hero comes onto its sand, metres */
+const PIT_STEP = 0.6;
 
 export function layTasks(G, level, stage) {
   const tasks = G.levels[level]?.goal?.tasks ?? [], plan = withProgram(stage.manifest), needs = roomNeeds(G);
@@ -111,9 +111,15 @@ export function layTasks(G, level, stage) {
       : { x: R.x, y: R.y, w: R.w, d: R.d, h: R.h, z: R.z0 ?? 0 };
     const fight = layFight(needs, { kind: F.kind, seed: F.seed, box, ways: ways.map((w) => ({ id: w.id, at: w.at })), entry, from });
     const laws = [...fightLaws(fight.local, needs), fitsLaw(box, needs, F.kind)];
-    // (in a PIT the way in is up its tiers: the hero comes onto the sand, PIT_STEP in from its edge at the way in, where a
-    // level opens and where a death there puts it; any other room's way in is its doorway, as it was)
-    const onSand = (q) => (pitW ? [r3(Math.min(box.x + box.w - PIT_STEP, Math.max(box.x + PIT_STEP, q[0]))), r3(Math.min(box.y + box.d - PIT_STEP, Math.max(box.y + PIT_STEP, q[1]))), box.z] : q.slice());
+    // (in a PIT the way in is up its tiers: the hero comes onto the sand at the ring's edge on the way in, PIT_STEP outside
+    // it, so the follow camera stands clear of the tiers behind him; where a level opens and where a death there puts
+    // it. Any other room's way in is its doorway, as it was)
+    const onSand = (q) => {
+      if (!pitW) return q.slice();
+      const G0 = fight.anchors.ring, dx = q[0] - G0.at[0], dy = q[1] - G0.at[1], l = Math.hypot(dx, dy) || 1, k = G0.r + PIT_STEP;
+      const x = G0.at[0] + (dx / l) * k, y = G0.at[1] + (dy / l) * k, m = 1.5;
+      return [r3(Math.min(box.x + box.w - m, Math.max(box.x + m, x))), r3(Math.min(box.y + box.d - m, Math.max(box.y + m, y))), box.z];
+    };
     const placed = fightPlacements(G, fight, fightCast(G, F.kind, F.waves ?? null), { tag: `t${k + 1}` });
     for (const p of pitW ? [] : fight.primitives) {
       const kind = PROP_OF[p.kind];
@@ -152,7 +158,7 @@ function praetorFoe(e, id, k) {
   const P = PRAETORS[id], H = r3(2 * PERSON.c * P.tier), R = r3(0.3 * P.tier);
   const { scale: _s, ...body } = e.body;
   return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
-    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, ...(P.shield ? { shield: true } : {}) },
+    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, counts: true, ...(P.shield ? { shield: true } : {}) },
       // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
       // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
       ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),

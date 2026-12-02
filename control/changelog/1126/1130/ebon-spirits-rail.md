@@ -336,9 +336,14 @@
   sprint (a vibe that moved it, hero-vibe.js) sprints it over the animation library's, at its own stride (player.js
   `HERO_GAIT_STRIDE.sprint`, 2.93 m a cycle, the platform rule's `sprintStride`), so the heroic stride and the held shield
   are what plays; a hero without one sprints the library's as before.
-- The deep hall opens on the pit's sand, at the duel's way in, where it had stood the Warrior up the tiers outside the
-  ring; a death there puts him back on the sand too (tasks.js: a level whose first fight is in a pit in the room it is
-  entered by says its `start`, the hero placed there, levels.js; the arena's own start brought onto the sand).
+- The deep hall opens on the pit's sand, at the ring's edge on the way in, where it had stood the Warrior up the tiers
+  outside it (the follow camera pressed into his back by the tiers behind); a death there puts him back on the sand too
+  (tasks.js: a level whose first fight is in a pit in the room it is entered by says its `start`, the hero placed there,
+  levels.js; the arena's own start brought onto the sand).
+- A Praetor's blows hurt. Its hazards took the knight's body's hp, which nothing reads, and never his own (the
+  gauntlet's, his bar's and his death's), so no Praetor could wound him: a boss whose hazards `count` makes each one
+  landed a hit, the bus's `hit:<id>` the gauntlet's hp takes as it takes a foe's blow (boss.js; every Praetor's rule says
+  it).
 - A Praetor closes before it swings: its move is picked among those whose `reach` covers the knight where he stands, and
   none while none does, so it walks on in (the boss director's opt-in `closes`, boss.js; every Praetor's rule says it).
   Caillus had opened with a hew from five metres, out of its reach, and swung at the air while the knight held off; he

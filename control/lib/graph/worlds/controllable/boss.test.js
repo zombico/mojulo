@@ -38,6 +38,13 @@ describe('a human boss', () => {
     expect(laid(short, [8, 0])).toBeGreaterThan(0);
   });
 
+  it('one whose hazards count makes each landed a hit (the bus\'s hit event); one that does not leaves the hits alone', () => {
+    const hits = (rule) => { const s = world([pilot([8, 0]), human(rule)]); run(s, 4); return s.byId.p.hits || 0; };
+    const R = oneMove(id, charge);
+    expect(hits({ ...R, counts: true })).toBeGreaterThan(0);
+    expect(hits(R)).toBe(0);
+  });
+
   it('not on the field yet (dormant, its wave not called), it is not downed and not on the boss bar; called, it stands', () => {
     const b = human(oneMove(id, charge));
     const s = world([pilot([8, 0]), { ...b, gone: true, dormant: true }]);
