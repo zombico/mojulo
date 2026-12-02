@@ -476,3 +476,6 @@
 - A made hero hangs from a ledge and shimmies along it in its own poses where it was made with the ledge's (`moves`
   `stunt: true`): Coral is made again with them (hang, shimmy, pull up and slide beside her crouch, crawl and climb), so she
   no longer hangs in the jump's flight.
+- Hung from a ledge, a body puts what is in hand away, as the free run's climb does, and has it in hand again once it
+  lets go or is up over the lip (unless it was put away for good meanwhile): its hang and its shimmy are seen with both
+  hands up on the lip, not round a pistol.

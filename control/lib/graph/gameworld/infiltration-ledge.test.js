@@ -54,4 +54,17 @@ describe('the infiltration yard: the ledge', () => {
     expect(h.transform.pos[1]).toBeGreaterThan(0);                 // (over the lip, onto the top)
     expect(h.transform.pos[2]).toBeGreaterThan(3);
   });
+
+  it('puts what is in hand away while it hangs, and has it in hand again once up over the lip', () => {
+    const { h, step } = hung(infiltrationRoom(G, {}));
+    const gun = { fireClass: 'sight' };
+    h.weapon = gun;
+    step(40);
+    expect(h.locomotion).toBe('hang');
+    expect(h.weapon ?? null).toBeNull();
+    step(2, { dive: 1 });
+    step(50);
+    expect(h.ledge ?? null).toBeNull();
+    expect(h.weapon).toBe(gun);
+  });
 });

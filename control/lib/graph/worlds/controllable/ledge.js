@@ -20,7 +20,7 @@
  *            leapUp 2 m, leapSide 2.4 m, dropT 0.25 s, cool 0.35 s }
  *
  * Locomotion: hang, shimmy, mantle, leap (a figure without the clip plays its fallback). Field ownership: e.ledge
- * (the hold: { i, u, pull?, leap?, away }), e._ledgeCool. The bus hears `ledge:catch`, `ledge:pull`, `ledge:leap`,
+ * (the hold: { i, u, pull?, leap?, away, gun? }: `gun` what was in hand, put away while it hangs), e._ledgeCool. The bus hears `ledge:catch`, `ledge:pull`, `ledge:leap`,
  * `ledge:drop`. Import-free (the page runs this source via toString(), compose.js); emitted only into a page whose
  * world has a rule with `ledge`, so every other page keeps every byte. Pure state.
  */
@@ -106,9 +106,11 @@ export function buildLedge(E) {
     return best;
   }
 
+  // off the hold: what was put away for it is in hand again, unless it was put away for good meanwhile (carry.js)
+  const letGo = (e) => { const g = e.ledge && e.ledge.gun; e.ledge = null; if (g && !e.weapon && !(e.carry && e.carry.holstered)) e.weapon = g; };
   E.registerBodyOwner('ledge', (e, input, dt, state, world) => {
     const r = e.rule;
-    if (!r || !r.ledge || e.dormant || e.downed || e.isCamera) { if (e.ledge) e.ledge = null; return false; }
+    if (!r || !r.ledge || e.dormant || e.downed || e.isCamera) { if (e.ledge) letGo(e); return false; }
     const me = !state.pilotId || state.pilotId === e.id, inp = me && input ? input : { forward: 0, strafe: 0, turn: 0, jump: 0, jumpHeld: 0 };
     const D = dials(r), t = e.transform, eye = r.eye || 0, R = r.collideRadius || 0.3, edges = edgesOf(state);
     e._ledgeCool = Math.max(0, (e._ledgeCool || 0) - dt);
@@ -120,17 +122,19 @@ export function buildLedge(E) {
       const c = caught(e, D, edges);
       if (!c) return false;
       e.ledge = { i: c.i, u: c.u, away: 0, was: !!(inp.jump || inp.jumpHeld) };
+      // (both hands on the lip: what is in hand is put away while it hangs, as the free run's climb puts it away)
+      if (e.weapon) { e.ledge.gun = e.weapon; e.weapon = null; }
       said(state, 'ledge:catch', e);
     }
     const L = e.ledge, H = edges[L.i];
-    if (!H) { e.ledge = null; return false; }
+    if (!H) { letGo(e); return false; }
     // THE PULL: up over the lip onto its top, then stood there
     if (L.pull) {
       const P = L.pull; P.t += dt;
       const k = Math.min(1, P.t / D.pullT), up = ease(Math.min(1, k * 1.6)), over = ease(Math.max(0, k * 1.6 - 0.6) / 1);
       t.pos = [P.from[0] + (P.to[0] - P.from[0]) * Math.min(1, over), P.from[1] + (P.to[1] - P.from[1]) * Math.min(1, over), P.from[2] + (P.to[2] - P.from[2]) * up];
       still(); e.locomotion = 'mantle'; e.gaitPhase = k * 0.999; e.moving = true;
-      if (k >= 1) { e.ledge = null; e._ledgeCool = D.cool; e.grounded = true; e.coyote = 0; }
+      if (k >= 1) { letGo(e); e._ledgeCool = D.cool; e.grounded = true; e.coyote = 0; }
       return true;
     }
     // THE LEAP: across to the next hold, on an arc
@@ -150,7 +154,7 @@ export function buildLedge(E) {
       const T = side ? leapTarget(edges, L.i, L.u, side, D) : S.into > -0.3 ? leapTarget(edges, L.i, L.u, 'up', D) : null;
       if (T) { L.leap = { j: T.j, u: T.u, t: 0, from: t.pos.slice() }; said(state, 'ledge:leap', e); return true; }
       if (S.into < -0.5) {
-        e.ledge = null; e._ledgeCool = D.cool;
+        letGo(e); e._ledgeCool = D.cool;
         const jv = r.jumpSpeed || 7;
         e.vel = [H.n[0] * 4, H.n[1] * 4, jv * 0.7]; e.grounded = false;
         t.heading = Math.atan2(H.n[1], H.n[0]);
@@ -165,7 +169,7 @@ export function buildLedge(E) {
     }
     // held away from the face: let go
     L.away = S.into < -0.6 ? L.away + dt : 0;
-    if (L.away >= D.dropT) { e.ledge = null; e._ledgeCool = D.cool; e.vel = [0, 0, 0]; e.grounded = false; said(state, 'ledge:drop', e); return true; }
+    if (L.away >= D.dropT) { letGo(e); e._ledgeCool = D.cool; e.vel = [0, 0, 0]; e.grounded = false; said(state, 'ledge:drop', e); return true; }
     // shimmy along it
     L.u = clamp(L.u + S.along * D.shimmy * dt, INSET, H.len - INSET);
     t.pos = hangAt(H, L.u, R, D, eye);
