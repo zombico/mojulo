@@ -31,7 +31,7 @@ export const MACHI_LAWS = Object.freeze({
 });
 
 /** A lot's open share (its court, its garden, its paved yard and its car park over its area). */
-export const openShare = (pl) => ((pl.alloc.court ?? 0) + (pl.alloc.garden ?? 0) + (pl.alloc.service ?? 0) + (pl.alloc.carpark ?? 0) + (pl.type === 'ie' ? 0 : pl.alloc.stall ?? 0)) / (pl.w * pl.d);
+export const openShare = (pl) => ((pl.alloc.court ?? 0) + (pl.alloc.garden ?? 0) + (pl.alloc.service ?? 0) + (pl.alloc.carpark ?? 0) + (pl.alloc.forecourt ?? 0) + (pl.alloc.scrub ?? 0) + (pl.type === 'ie' ? 0 : pl.alloc.stall ?? 0)) / (pl.w * pl.d);
 /** A lot's rect in its frame, in the world. */
 const lotRect = (pl, [u0, v0, u1, v1]) => { const a = [pl.A[0] + pl.ex[0] * u0 + pl.ey[0] * v0, pl.A[1] + pl.ex[1] * u0 + pl.ey[1] * v0], b = [pl.A[0] + pl.ex[0] * u1 + pl.ey[0] * v1, pl.A[1] + pl.ex[1] * u1 + pl.ey[1] * v1]; return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
 const mid = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];

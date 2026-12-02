@@ -1,4 +1,4 @@
-### Machi: contemporary East Asian towns for the geotown (Japan, Taiwan, Korea, China), composed of connectable pieces
+### Machi: contemporary East and South-East Asian towns for the geotown (Japan, Taiwan, Korea, China, Thailand, Vietnam), composed of connectable pieces
 
 - A geotown that names `plan: 'machi'` is laid from Asian principles in place of the block patterns' North American plot
   (front yard, house, side yards, back yard; kerbs, verges and lawns). Without the key a geotown is as it was.
@@ -64,6 +64,15 @@
   - **House lanes:** walled rural houses behind grand roofed gates.
   - **Sacred piece:** a temple with a red gate hall, an incense burner and a glazed hall with ridge beasts.
   - **Field edges:** poplar windbreaks.
+- **Thailand and Vietnam** (`region: 'thailand'`, `'vietnam'`), developing towns:
+  - **Streets:** patched asphalt and open drains, no painted lines, no curve mirrors, wires in tangled bundles.
+  - **Aprons:** stalls with carts, parasols and plastic stools, and motorbikes on every one.
+  - **Unfinished and vacant:** vacant lots gone to scrub, and a share of the concrete houses unfinished, with rebar out
+    of their roofs.
+  - **Thailand:** teak row shophouses, concrete shophouses behind folding steel gates and tarp awnings, tuk-tuks,
+    houses on stilts, and a wat with tiered red and green roofs, gold finials and a golden chedi.
+  - **Vietnam:** ochre old tube houses with silk lanterns, narrow tube houses of four to six storeys with balconies and
+    blank side walls, garden houses, and a pagoda with its three-door gate and tiered tower.
 - **Rebuilt lots:** a lot wider than its rebuilt type's rail splits into as few of it as the rail holds. Japan's,
   Taiwan's and Korea's choices are unchanged.
 - **Modern rows:** a remainder no lot can hold within its rail now goes to a type whose rail holds it.

@@ -193,15 +193,21 @@ function modernPlan(type, w, d, R, south = null) {
     const wings = [[0, 0, w, wa, 'u'], [0, wa, sw, wa + cd, 'v'], [w - sw, wa, w, wa + cd, 'v'], [0, wa + cd, w, wa + cd + wb, 'u']];
     return { body: [0, 0, w, wa + cd + wb], wings, hall: north ? 0 : 3, court: [sw, wa, w - sw, wa + cd], gate: [gu, gu + gw], storeys: 1, parts: parts([...wings.map(([a, b0, c, e]) => [[a, b0, c, e], 'house']), [[sw, wa, w - sw, wa + cd], 'court'], [rear, 'garden']]), slots: [] };
   }
-  if (type === 'zijian') {
+  if (L.apron) {
     // (its paved apron on the lane, its shop and its storeys behind, its yard behind them)
-    const a = roll(R, L.apron), bd = Math.min(roll(R, L.body), (1 - L.open) * d - a - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
+    const a = roll(R, L.apron), bd = Math.min(roll(R, L.body), (1 - L.open) * d - a - 0.05), n = typeof L.storeys === 'number' ? L.storeys : L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body: [0, a, w, a + bd], apron: a, storeys: n, parts: parts([[[0, 0, w, a], 'apron'], [[0, a, w, a + bd], 'house'], [[0, a + bd, w, d], 'service']]), slots: [] };
   }
   if (type === 'nongfang') {
     const yd = roll(R, L.yard), bd = Math.min(roll(R, L.body), (1 - L.open) * d - yd - 0.05), sd = L.side, body = [sd, yd, w - sd, yd + bd], n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body, yard: yd, storeys: n, parts: parts([[[0, 0, w, yd], 'stall'], [body, 'house'], [[0, yd, sd, yd + bd], 'gap'], [[w - sd, yd, w, yd + bd], 'gap'], [[0, yd + bd, w, d], 'garden']]), slots: [[w * (R() < 0.5 ? 0.3 : 0.7), yd / 2 + 0.3]] };
   }
+  if (type === 'ruanyok' || type === 'nhavuon') {
+    // (its yard before it inside its gate, its body (on its stilts, or under its porch's tile), its garden behind)
+    const yd = roll(R, L.yard), bw = Math.min(roll(R, L.body), w - 2 * L.side), bd = Math.min(roll(R, L.body), (1 - L.open) * d - yd - 0.05), u0 = (w - bw) / 2, body = [u0, yd, u0 + bw, yd + bd];
+    return { body, yard: yd, parts: parts([[[0, 0, w, yd], 'forecourt'], [body, 'house'], [[0, yd, u0, yd + bd], 'gap'], [[u0 + bw, yd, w, yd + bd], 'gap'], [[0, yd + bd, w, d], 'garden']]), slots: [] };
+  }
+  if (type === 'vacant') return { parts: [[[0, 0, w, d], 'scrub']], shack: R() < 0.45 ? [w * (0.2 + 0.5 * R()), d * (0.3 + 0.4 * R())] : null, slots: [] };
   if (type === 'tenpo') {
     const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body: [0, 0, w, bd], storeys: n, parts: parts([[[0, 0, w, bd], 'house'], [[0, bd, w, d], 'service']]), slots: [] };
@@ -423,6 +429,10 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
     // (a Buddhist temple: its gate at its mouth, its path on to its pagoda before its hall)
     // (a Chinese temple: its gate hall at its mouth, its path across its court past its burner to its hall)
     if (kind === 'si') { const hv = cell - 7 - hd, [gw, gd] = K.gatehall; return { ...base, kind, gate: [m, 1.5], gatehall: [m - gw / 2, 1, m + gw / 2, 1 + gd], sando: [m - K.sando / 2, 1 + gd, m + K.sando / 2, hv - 2.5], hall: [m - hw / 2, hv, m + hw / 2, hv + hd], burner: [m, (1 + gd + hv) / 2] }; }
+    // (a Thai wat: its gate, its path to its ordination hall (its gable to the path), its chedi beside it; a Vietnamese
+    // pagoda: its three-door gate, its path past its tower to its hall)
+    if (kind === 'wat') { const hv = cell - 7 - hd; return { ...base, kind, gate: [m, 2], sando: [m - K.sando / 2, 0, m + K.sando / 2, hv - 2.5], hall: [m - hw / 2, hv, m + hw / 2, hv + hd], chedi: [m + hw / 2 + 7, hv + hd * 0.4] }; }
+    if (kind === 'chua') { const hv = cell - 7 - hd, [gw, gd] = K.gatehall; return { ...base, kind, gate: [m, 1.5], gatehall: [m - gw / 2, 1, m + gw / 2, 1 + gd], sando: [m - K.sando / 2, 1 + gd, m + K.sando / 2, hv - 2.5], hall: [m - hw / 2, hv, m + hw / 2, hv + hd], tower: [m - hw / 2 - 2, (1 + gd + hv) / 2] }; }
     if (kind === 'sachal') { const hv = cell - 7 - hd; return { ...base, kind, gate: [m, 3], sando: [m - K.sando / 2, 0, m + K.sando / 2, hv - 9.5], hall: [m - hw / 2, hv, m + hw / 2, hv + hd], pagoda: [m, hv - 7] }; }
     return { ...base, kind, gate: [m, 3], torii: [m, 3], sando: [m - K.sando / 2, 0, m + K.sando / 2, cell - 6 - hd], hall: [m - hw / 2, cell - 6 - hd, m + hw / 2, cell - 6], toro: [m, cell * 0.45] };
   });
@@ -448,7 +458,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   for (const s of shrines) { const e = toW(s.frame, cell / 2, 0); s.pad = r3(land.S(e[0], e[1])); }
   for (const p of ports) p.z = [r3(land.S(...p.from)), r3(land.S(...p.to))];
   // ── 9 the ledger ──
-  const ledger = Object.fromEntries(['lane', 'street', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'service', 'carpark', 'gap', 'precinct', 'sando', 'plaza', 'arcade', 'apron', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
+  const ledger = Object.fromEntries(['lane', 'street', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'service', 'carpark', 'gap', 'precinct', 'sando', 'plaza', 'arcade', 'apron', 'forecourt', 'scrub', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
   const gut = Math.min(Rg.lane.gutter, lw / 4);
   for (const l of lanes) {
     if (l.kind === 'road') { ledger.road += area(l.rect); continue; }

@@ -877,3 +877,234 @@ export function siOf(S, Rg, R) {
   for (const [u, s] of [[u0 + 0.8, -1], [u1 - 0.8, 1]]) out.push(...chiwenAt(u, vm, zr, -s, '#6a5a3a'));
   return built(out, [[u0 - 1.6, v0 - 2.4, u1 + 1.6, v1 + 1.0, RF.top], [g0, gv0, m - dw / 2, gv1, 6.5], [m + dw / 2, gv0, g1, gv1, 6.5]], [m, v0 - 3.4], RF.top);
 }
+
+// ── THAILAND's and VIETNAM's buildings (the developing towns) ─────────────────────────────────────────────────────────
+/** Rebar standing out of an unfinished roof at z over [u0, u1] × [v0, v1]: a cluster at each column. */
+function rebarAt(u0, v0, u1, v1, z) {
+  const out = [];
+  for (const u of [u0 + 0.25, (u0 + u1) / 2, u1 - 0.25]) for (const v of [v0 + 0.25, (v0 + v1) / 2, v1 - 0.25]) {
+    out.push(...box(u - 0.17, v - 0.17, u + 0.17, v + 0.17, z, z + 0.25, 'concrete', '#8f8c86'));
+    for (const [du, dv] of [[-0.08, -0.08], [0.08, -0.08], [-0.08, 0.08], [0.08, 0.08]]) out.push(...box(u + du - 0.012, v + dv - 0.012, u + du + 0.012, v + dv + 0.012, z + 0.25, z + 1.3, 'rebar', '#5a3e30', ['top']));
+  }
+  return out;
+}
+
+/** A sloped tarp awning over an apron from the wall at z down to its front edge at `a` out, on two thin poles. */
+const awningAt = (u0, u1, a, z, hex) => [F([[u0, 0, z], [u1, 0, z], [u1, -a + 0.15, z - 0.7], [u0, -a + 0.15, z - 0.7]], [0, -0.7, 1], 'tarp', hex), ...box(u0 + 0.1, -a + 0.1, u0 + 0.16, -a + 0.16, 0, z - 0.7, 'pole', '#6a6e72'), ...box(u1 - 0.16, -a + 0.1, u1 - 0.1, -a + 0.16, 0, z - 0.7, 'pole', '#6a6e72')];
+
+/**
+ * An OLD ROW HOUSE on its apron (design.js modernPlan): `style` 'thai' a teak shophouse of two storeys (folding plank
+ * doors, its upper storey's shutters over a little cantilever, a corrugated roof reaching over its apron, a tarp awning on
+ * some); 'viet' an ochre tube house of one or two storeys (wooden shutter doors, a balcony, silk lanterns under curved
+ * terracotta tile).
+ */
+export function oldRowOf(pl, Rg, R, style) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  const thai = style === 'thai', g = thai ? 3.2 : 3.4, uh = 2.8, n = P.storeys, top = g + (n - 1) * uh, wall = thai ? pick(R, C.teak) : pick(R, C.ochre), role = thai ? 'timber' : 'stucco';
+  out.push(...box(0, v0, w, v1, 0, top, role, wall, ['-v', 'top']), ...at([panel(0, w, 0, top, 0, role, wall)]));
+  // its ground storey: open (dark, its leaves stacked at its sides) or shut behind its leaves
+  const open = R() < 0.65, leaf = thai ? '#5a3e2a' : '#5a3a26';
+  if (open) out.push(...at([panel(0.6, w - 0.6, 0.05, g - 0.35, -0.01, 'recess', C.recess), panel(0.15, 0.6, 0.05, g - 0.35, -0.03, 'gate', leaf), panel(w - 0.6, w - 0.15, 0.05, g - 0.35, -0.03, 'gate', leaf)]));
+  else { const k = Math.max(3, Math.round(w / 0.45)); for (let i = 0; i < k; i++) { const a = 0.15 + ((w - 0.3) * i) / k; out.push(...at([panel(a + 0.02, a + (w - 0.3) / k - 0.02, 0.05, g - 0.35, -0.02, 'gate', leaf)])); } }
+  if (n > 1) {
+    // its upper storey: a little cantilever, its shutters (a balcony and its rail in Vietnam)
+    const cz = g, cant = thai ? 0.5 : 0;
+    if (thai) out.push(...at([...box(0, -cant, w, 0, cz - 0.15, cz + uh, role, wall, ['+v', 'top'])]));
+    if (!thai) out.push(...at([...box(0.2, -0.8, w - 0.2, 0, cz - 0.12, cz, 'timber', '#5a3a26', ['+v']), ...box(0.2, -0.82, w - 0.2, -0.76, cz, cz + 0.95, 'timber', '#5a3a26', ['+v'])]));
+    const nw = w > 4.4 ? 2 : 1;
+    for (let i = 0; i < nw; i++) { const c = (w * (i + 0.5)) / nw, ww = Math.min(1.2, w / nw - 0.6); out.push(...at([panel(c - ww / 2, c + ww / 2, cz + 0.5, cz + 2.2, -cant - 0.02, 'recess', C.recess), panel(c - ww / 2 - 0.45, c - ww / 2, cz + 0.5, cz + 2.2, -cant - 0.03, 'gate', thai ? leaf : C.shutterGreen), panel(c + ww / 2, c + ww / 2 + 0.45, cz + 0.5, cz + 2.2, -cant - 0.03, 'gate', thai ? leaf : C.shutterGreen)])); }
+  }
+  // its roof: a gable along the street (corrugated in Thailand, reaching over the apron; curved terracotta in Vietnam)
+  const a = P.apron;
+  if (thai) {
+    const RF = gableRoof({ u0: 0, u1: w, v0, v1, z0: top, pitch: Rg.pitch.main, of: Math.min(a, 1.2) + 0.5, ob: 0.4, hex: pick(R, C.sheet), ridgeHex: '#6a6e72', gableHex: wall, under: wall });
+    out.push(...RF.faces.map((f) => (f.role === 'roof' ? { ...f, role: 'sheet' } : f)));
+    if (R() < 0.45) out.push(...at(awningAt(0.1, w - 0.1, a, g - 0.2, pick(R, C.tarp))));
+    out.push(...at([...box(0.3, -0.12, w - 0.3, 0, g - 0.35, g - 0.02, 'sign', pick(R, C.sign), ['+v'])]));
+    return built(out, [[0, v0, w, v1, RF.top]], [w / 2, v0], RF.top);
+  }
+  const RF = curvedRoof({ u0: 0, u1: w, v0, v1, z0: top, pitch: Rg.pitch.main, o: 0.8, os: 0, rise: 0.12, sag: 0.08, n: 4, tails: false, hex: C.terracotta, ridgeHex: C.terracottaRidge, gableHex: wall, under: '#5a3a26' });
+  out.push(...RF.faces);
+  for (let i = 0; i < (w > 4.4 ? 3 : 2); i++) out.push(...at(lantern(w * (i + 0.5) / (w > 4.4 ? 3 : 2), -0.55, g - 0.9, pick(R, C.lantern), C.black)));
+  return built(out, [[0, v0, w, v1, RF.top]], [w / 2, v0], RF.top);
+}
+
+/**
+ * A NARROW CONCRETE HOUSE built up a storey at a time on its apron: `style` 'thai' a shophouse (tuk thaew: a folding
+ * steel gate, a tarp awning, its signs, air conditioners, a water tank); 'viet' a tube house (nha ong: a pastel front of
+ * balconies with their plants and green shutters, blank unpainted side walls, a roofed pavilion on its roof). On the
+ * region's `unfinished` share its top storey bare concrete and its rebar standing out of its roof.
+ */
+export function tubeOf(pl, Rg, R, style) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, thai = style === 'thai', g = 3.4, uh = 3.0, n = P.storeys, top = g + (n - 1) * uh;
+  const face = thai ? pick(R, C.shop) : pick(R, C.pastel), bare = R() < (Rg.unfinished ?? 0), at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  const finished = bare ? top - uh : top;
+  out.push(...box(0, v0, w, v1, 0, top, 'concrete', thai ? C.concrete : '#9c9a94', ['-v', 'top']), ...at([panel(0, w, 0, finished, 0, 'paint', face)]));
+  if (bare) out.push(...at([panel(0, w, finished, top, 0, 'concrete', '#a3a09a'), panel(0.4, w - 0.4, finished + 0.6, top - 0.4, -0.01, 'recess', '#3a3836')]));
+  // (an ad painted on a blank side wall, Vietnam's)
+  if (!thai && R() < 0.3) out.push(F([[0, v0 + 2, g], [0, v0 + 2 + Math.min(6, v1 - v0 - 3), g], [0, v0 + 2 + Math.min(6, v1 - v0 - 3), top - 1], [0, v0 + 2, top - 1]].map(([u, v, z]) => [u - 0.02, v, z]), [-1, 0, 0], 'sign', pick(R, C.sign)));
+  // its ground storey: its folding steel gate (Thailand's) or its open shop (Vietnam's), its signboard over it
+  if (thai) { const k = Math.round(w / 0.12), open = R() < 0.6; out.push(...at([panel(0.2, w - 0.2, 0.05, 2.9, -0.01, 'recess', C.recess)])); for (let i = 0; i <= k; i++) { const u = 0.2 + ((w - 0.4) * i) / k; if (open && u > 0.9 && u < w - 0.9) continue; out.push(...at([panel(u - 0.02, u + 0.02, 0.05, 2.9, -0.03, 'gate', pick(R, C.gateSteel))])); } }
+  else out.push(...at([panel(0.2, w - 0.2, 0.05, 2.9, -0.01, 'recess', C.recess)]));
+  out.push(...at([...box(0.05, -0.25, w - 0.05, -0.02, 2.95, 3.35, 'sign', pick(R, C.sign), ['+v'])]));
+  if (thai && R() < 0.55) out.push(...at(awningAt(0.1, w - 0.1, P.apron, 2.9, pick(R, C.tarp))));
+  for (let f = 1; f < n; f++) {
+    const z = g + (f - 1) * uh;
+    if (bare && f === n - 1) break;
+    if (thai) {
+      out.push(...at([panel(0.4, w - 0.4, z + 0.7, z + 2.3, -0.02, 'glass', C.glass)]));
+      if (R() < 0.6) out.push(...at([...box(w * 0.55, -0.45, w * 0.55 + 0.8, -0.05, z + 0.3, z + 0.9, 'alu', '#e4e6e7')]));
+    } else {
+      // a balcony: its slab, its rail, its plants, its door between its green shutters
+      out.push(...at([...box(0.15, -0.9, w - 0.15, 0, z - 0.12, z + 0.02, 'concrete', '#c9c6be', ['+v']), ...box(0.15, -0.92, w - 0.15, -0.86, z + 0.02, z + 1.0, 'rail', '#3a3d42', ['+v'])]));
+      out.push(...at([panel(w / 2 - 0.6, w / 2 + 0.6, z + 0.1, z + 2.3, -0.02, 'glass', C.glass), panel(w / 2 - 1.1, w / 2 - 0.6, z + 0.1, z + 2.3, -0.03, 'gate', C.shutterGreen), panel(w / 2 + 0.6, w / 2 + 1.1, z + 0.1, z + 2.3, -0.03, 'gate', C.shutterGreen)]));
+      if (R() < 0.7) for (const u of [0.35, w - 0.75]) out.push(...at([...box(u, -0.8, u + 0.4, -0.4, z + 0.02, z + 0.5, 'plant', C.plant ?? '#4f7a3a')]));
+    }
+  }
+  if (bare) out.push(...rebarAt(0, v0, w, v1, top));
+  else {
+    out.push(...flatRoof(0, v0, w, v1, top, C));
+    if (thai) out.push(...tankAt(w / 2, v1 - 1.5, top, C));
+    else if (R() < 0.5) { const pz = top + STOREY.parapet; for (const [u, v] of [[0.4, v0 + 0.8], [w - 0.4, v0 + 0.8], [0.4, v0 + 3.4], [w - 0.4, v0 + 3.4]]) out.push(...box(u - 0.1, v - 0.1, u + 0.1, v + 0.1, top, pz + 2.0, 'column', '#a8322a')); out.push(...curvedRoof({ u0: 0.3, u1: w - 0.3, v0: v0 + 0.7, v1: v0 + 3.5, z0: pz + 2.0, pitch: 30, o: 0.4, os: 0.3, rise: 0.3, sag: 0.2, n: 4, tails: false, hex: C.terracotta ?? '#9a5a42', ridgeHex: C.terracottaRidge ?? '#7a4434', gableHex: face, under: '#5a3a26' }).faces); }
+  }
+  return built(out, [[0, v0, w, v1, top + 2.6]], [w / 2, v0], top + 2.6);
+}
+
+/** A HOUSE ON STILTS (ruan yok sung): its timber room over its posts, its floor's stair from its yard, a steep corrugated
+ *  roof, a low fence along the lane with its gap. */
+export function ruanyokOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, L = LOTS_LIFT, wall = pick(R, C.teak);
+  for (const u of [u0, (u0 + u1) / 2 - 0.12, u1 - 0.25]) for (const v of [v0, (v0 + v1) / 2 - 0.12, v1 - 0.25]) out.push(...box(u, v, u + 0.25, v + 0.25, 0, L, 'concrete', '#a8a49c', ['top']));
+  out.push(...box(u0 - 0.2, v0 - 0.2, u1 + 0.2, v1 + 0.2, L, L + 0.22, 'timber', '#5a3e2a'), ...box(u0, v0, u1, v1, L + 0.22, L + 2.8, 'timber', wall, ['top']));
+  for (const v of [v0, v1]) for (const f of [0.3, 0.65]) { const u = u0 + (u1 - u0) * f; out.push(F([[u - 0.5, v - 0.01 * (v === v0 ? 1 : -1), L + 0.9], [u + 0.5, v - 0.01 * (v === v0 ? 1 : -1), L + 0.9], [u + 0.5, v - 0.01 * (v === v0 ? 1 : -1), L + 2.1], [u - 0.5, v - 0.01 * (v === v0 ? 1 : -1), L + 2.1]], [0, v === v0 ? -1 : 1, 0], 'recess', C.recess)); }
+  out.push(F([[u1 - 1.4, v0 - 2.6, 0], [u1 - 0.4, v0 - 2.6, 0], [u1 - 0.4, v0, L], [u1 - 1.4, v0, L]], [0, -0.7, 1], 'timber', '#5a3e2a'));
+  const along = u1 - u0 >= v1 - v0, rA = { pitch: Rg.pitch.stilt, of: 0.9, ob: 0.9, os: 0.6, hex: pick(R, C.sheet), ridgeHex: '#6a6e72', gableHex: wall, under: wall };
+  const RF = along ? gableRoof({ u0, u1, v0, v1, z0: L + 2.8, ...rA }) : (() => { const r = gableRoof({ u0: v0, u1: v1, v0: u0, v1: u1, z0: L + 2.8, ...rA }); return { faces: swapUV(r.faces), top: r.top }; })();
+  out.push(...RF.faces.map((f) => (f.role === 'roof' ? { ...f, role: 'sheet' } : f)));
+  const ga = w / 2 - 1.5;
+  for (const [a, b] of [[0, ga], [ga + 3, w]]) if (b - a > 0.2) out.push(...box(a, 0, b, 0.08, 0, 0.9, 'bamboo', C.bamboo, ['-u', '+u']));
+  return built(out, [[u0, v0, u1, v1, RF.top, L]], [(u0 + u1) / 2, v0], RF.top);
+}
+const LOTS_LIFT = 2.4;
+
+/** A GARDEN HOUSE (nha vuon): one storey of washed walls, its porch of red columns under its curved terracotta roof, its
+ *  low wall along the lane and its gate between its piers. */
+export function nhavuonOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, h = 3.2, wall = pick(R, C.ochre), pv = v0 - 1.8;
+  out.push(...box(u0 - 0.3, pv - 0.3, u1 + 0.3, v1 + 0.3, 0, 0.45, 'stone', '#a39f97'), ...box(u0, v0, u1, v1, 0.45, h, 'stucco', wall, ['top']));
+  for (let i = 0; i <= 4; i++) { const u = u0 + ((u1 - u0) * i) / 4; out.push(...box(u - 0.14, pv, u + 0.14, pv + 0.28, 0.45, h, 'column', '#a8322a', ['top'])); }
+  for (let i = 0; i < 3; i++) { const c = u0 + (u1 - u0) * (i + 0.5) / 3; out.push(panel(c - 0.6, c + 0.6, 0.5, 2.5, v0 - 0.01, 'gate', '#5a3a26')); }
+  out.push(...curvedRoof({ u0, u1, v0: pv, v1, z0: h, pitch: Rg.pitch.main, o: 0.7, os: 0.5, rise: 0.35, sag: 0.2, n: 6, tails: false, hex: C.terracotta, ridgeHex: C.terracottaRidge, gableHex: wall, under: '#5a3a26' }).faces);
+  const ga = w / 2 - 1.6;
+  for (const [a, b] of [[0, ga], [ga + 3.2, w]]) if (b - a > 0.2) out.push(...box(a, 0, b, 0.22, 0, 1.2, 'stucco', '#e8e2d2'));
+  for (const u of [ga - 0.3, ga + 3.2]) out.push(...box(u, -0.05, u + 0.3, 0.3, 0, 2.2, 'stucco', wall));
+  return built(out, [[u0 - 0.3, pv - 0.3, u1 + 0.3, v1 + 0.3, h + 2.5]], [(u0 + u1) / 2, pv], h + 2.5);
+}
+
+/** A VACANT LOT: its rubble, its weeds, a shack of corrugated sheet on some. */
+export function vacantOf(pl, Rg, R) {
+  const { w, d, plan: P } = pl, C = Rg.paint, out = [], boxes = [];
+  for (let i = 0; i < 6; i++) { const u = 0.8 + (w - 1.6) * R(), v = 1 + (d - 2) * R(), s = 0.25 + 0.45 * R(); out.push(...box(u - s, v - s, u + s, v + s, 0, s * (R() < 0.5 ? 0.6 : 1.2), R() < 0.5 ? 'leaf' : 'stone', R() < 0.5 ? '#5f7a3e' : '#9a958c')); }
+  if (P.shack) {
+    const [su, sv] = P.shack, sh = pick(R, C.sheet);
+    out.push(...box(su - 1.5, sv - 1.2, su + 1.5, sv + 1.2, 0, 2.2, 'corrugated', sh, ['top']), F([[su - 1.7, sv - 1.4, 2.5], [su + 1.7, sv - 1.4, 2.5], [su + 1.7, sv + 1.4, 2.1], [su - 1.7, sv + 1.4, 2.1]], [0, 0.15, 1], 'sheet', sh));
+    out.push(panel(su - 0.4, su + 0.4, 0.02, 1.9, sv - 1.21, 'recess', C.recess));
+    boxes.push([su - 1.5, sv - 1.2, su + 1.5, sv + 1.2, 2.5]);
+  }
+  return built(out, boxes, [w / 2, 0], 2.5);
+}
+
+/** A street stall at (u, v) in its lot's frame: its cart, its parasol on its pole, its plastic stools. */
+export function stallAt(u, v, R, C) {
+  const out = [...box(u - 0.7, v - 0.35, u + 0.7, v + 0.35, 0, 0.9, 'alu', '#c9ccce'), ...box(u - 0.75, v - 0.4, u + 0.75, v + 0.4, 0.9, 0.95, 'alu', '#9ea2a5'), ...box(u - 0.03, v - 0.03, u + 0.03, v + 0.03, 0.95, 2.3, 'pole', '#6a6e72')];
+  const r = 1.2, hex = pick(R, C.umbrella), apex = [u, v, 2.55], ring = Array.from({ length: 8 }, (_, k) => [u + r * Math.cos((k * Math.PI) / 4), v + r * Math.sin((k * Math.PI) / 4), 2.2]);
+  for (let k = 0; k < 8; k++) out.push(F([ring[k], ring[(k + 1) % 8], apex], [0, 0, 1], 'tarp', k % 2 ? hex : '#f2efe6'));
+  for (const [du, dv] of [[-1.0, -0.7], [0.9, -0.8], [0.1, -1.1]]) out.push(...box(u + du - 0.15, v + dv - 0.15, u + du + 0.15, v + dv + 0.15, 0, 0.45, 'stool', pick(R, C.stool)));
+  return out;
+}
+
+/** A parked tuk-tuk's template (its nose along +y): its tinted cab and its trim, as the scooter's. */
+export function tuktukTemplate() {
+  const shade = { up: 1, side: 0.8 }, tone = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}`;
+  const bx = (x0, x1, y0, y1, z0, z1, hex) => [
+    { corners: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], fill: tone(hex, shade.up) },
+    { corners: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], fill: tone(hex, shade.side) }, { corners: [[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], fill: tone(hex, shade.side) },
+    { corners: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], fill: tone(hex, shade.side) }, { corners: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], fill: tone(hex, shade.side) },
+  ];
+  const W = '#ffffff', K = '#26282b';
+  return {
+    paint: [...bx(-0.35, 0.35, 0.6, 1.25, 0.35, 0.95, W), ...bx(-0.62, 0.62, -1.15, 0.6, 0.35, 0.7, W), ...bx(-0.66, 0.66, -1.25, 1.1, 1.75, 1.85, W)],
+    trim: [...bx(-0.08, 0.08, 1.0, 1.4, 0, 0.42, K), ...bx(-0.7, -0.56, -0.95, -0.55, 0, 0.42, K), ...bx(0.56, 0.7, -0.95, -0.55, 0, 0.42, K), ...bx(-0.58, 0.58, -1.0, -0.2, 0.7, 0.85, '#7a2a2a'), ...[[-0.62, -1.2], [0.56, -1.2], [-0.62, 1.0], [0.56, 1.0]].flatMap(([x, y]) => bx(x, x + 0.06, y, y + 0.06, 0.7, 1.75, K))],
+  };
+}
+
+/** The corners of a roof hooked up (Vietnam's dao, a dragon's tail at each eave's corner): beams up and out off them. */
+const hooksAt = ([u0, v0, u1, v1], z, len, hex) => [[u0, v0, -1, -1], [u1, v0, 1, -1], [u1, v1, 1, 1], [u0, v1, -1, 1]].flatMap(([u, v, su, sv]) => beam([u, v, z], [u + su * len * 0.5, v + sv * len * 0.5, z + len], 0.09, 'ridge', hex));
+
+/**
+ * A THAI WAT in its piece's frame (its front, −v, toward its gate): its gate in its white wall, its ordination hall on its
+ * platform (white walls, its columns, its gable to the path), its roofs tiered and telescoped (red over green, a skirt
+ * of eaves), gold finials hooked up off its gables (chofa), gilded barge boards, its golden chedi beside it.
+ */
+export function watOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, m = (u0 + u1) / 2, [gu, gv] = S.gate;
+  // its gate: two white piers and their red-roofed lintel
+  for (const s of [-1, 1]) out.push(...box(gu + s * 2.2 - 0.3, gv - 0.3, gu + s * 2.2 + 0.3, gv + 0.3, 0, 3.6, 'plaster', C.watWhite, ['top']));
+  out.push(...box(gu - 2.6, gv - 0.35, gu + 2.6, gv + 0.35, 3.6, 4.0, 'gold', C.gold), ...gableRoof({ u0: gu - 2.9, u1: gu + 2.9, v0: gv - 0.5, v1: gv + 0.5, z0: 4.0, pitch: 40, of: 0.3, ob: 0.3, os: 0.2, hex: C.watRed, ridgeHex: C.gold, gableHex: C.gold, under: C.watWhite }).faces);
+  // its hall: its platform, its white walls and columns, its doors
+  out.push(...box(u0 - 1.4, v0 - 2.0, u1 + 1.4, v1 + 1.4, 0, 1.0, 'plaster', C.watWhite));
+  for (let i = 0; i < 3; i++) out.push(...box(m - 2.4, v0 - 2.0 - 0.4 * (i + 1), m + 2.4, v0 - 2.0 - 0.4 * i, 0, 1.0 - 0.33 * (i + 1) + 0.33, 'plaster', C.watWhite));
+  out.push(...box(u0, v0, u1, v1, 1.0, 5.0, 'plaster', C.watWhite, ['top']));
+  for (let i = 0; i <= 6; i++) { const v = v0 + ((v1 - v0) * i) / 6; for (const u of [u0 - 0.9, u1 + 0.6]) out.push(...box(u, v - 0.15, u + 0.3, v + 0.15, 1.0, 4.6, 'plaster', C.watWhite, ['top'])); }
+  out.push(panel(m - 1.0, m + 1.0, 1.0, 3.8, v0 - 0.01, 'gold', C.gold), panel(m - 0.8, m + 0.8, 1.05, 3.6, v0 - 0.02, 'recess', '#3a2418'));
+  // its roofs: a skirt of green eaves, its main roof (red, its ridge along the path) and a lower tier telescoped before it
+  out.push(...skirtRoof({ u0: u0 - 1.1, v0: v0 - 0.4, u1: u1 + 1.1, v1: v1 + 0.4, z: 4.6, p: 1.2, pitch: 34, hex: C.watGreen, ridgeHex: C.gold, under: C.watWhite }));
+  const tier = (a0, b0, a1, b1, z0, hex) => { const r = gableRoof({ u0: b0, u1: b1, v0: a0, v1: a1, z0, pitch: Rg.pitch.temple, of: 0.6, ob: 0.6, os: 0.5, hex, ridgeHex: C.gold, gableHex: C.gold, under: C.watWhite }); return { faces: swapUV(r.faces), top: r.top }; };
+  const A = tier(u0, v0 + 3.5, u1, v1, 5.4, C.watRed), B = tier(u0 - 0.5, v0 - 0.2, u1 + 0.5, v0 + 4.0, 4.9, C.watGreen);
+  out.push(...A.faces, ...B.faces);
+  // its chofa (gold finials hooked up off its gables' apexes) and its gilded barge boards
+  const t = T(Rg.pitch.temple);
+  for (const [v, z0, half] of [[v0 + 3.0, 5.4, (u1 - u0) / 2], [v1 + 0.5, 5.4, (u1 - u0) / 2], [v0 - 0.7, 4.9, (u1 - u0) / 2 + 0.5]]) {
+    const apex = [m, v, z0 + half * t + 0.2], s = v > (v0 + v1) / 2 ? 1 : -1;
+    out.push(...beam(apex, [m, v + s * 0.4, apex[2] + 1.0], 0.1, 'gold', C.gold), ...beam([m, v + s * 0.4, apex[2] + 1.0], [m, v + s * 1.0, apex[2] + 1.3], 0.08, 'gold', C.gold));
+    for (const su of [-1, 1]) out.push(...beam([m + su * (half + 0.4), v, z0 - 0.2], apex, 0.09, 'gold', C.gold));
+  }
+  // its chedi: its square terraces, its bell, its rings and its spire, golden
+  const [cu, cv] = S.chedi;
+  let z = 0;
+  for (const [r, h, hex] of [[3.2, 1.2, C.watWhite], [2.6, 1.0, C.watWhite], [2.1, 0.8, C.gold], [1.8, 1.4, C.gold], [1.5, 1.2, C.gold], [1.0, 0.8, C.gold], [0.6, 1.4, C.gold], [0.3, 2.0, C.gold]]) { out.push(...box(cu - r, cv - r, cu + r, cv + r, z, z + h, 'gold', hex)); z += h; }
+  out.push(...beam([cu, cv, z], [cu, cv, z + 3.2], 0.08, 'gold', C.gold));
+  return built(out, [[u0 - 1.4, v0 - 2.0, u1 + 1.4, v1 + 1.4, Math.max(A.top, B.top) + 1.4], [cu - 3.2, cv - 3.2, cu + 3.2, cv + 3.2, z + 3.2]], [m, v0 - 3.2], Math.max(A.top, z + 3.2));
+}
+
+/**
+ * A VIETNAMESE PAGODA in its piece's frame (its front, −v, toward its gate): its three-door gate (the tam quan, its middle
+ * bay's roof over its sides'), a tiered tower on its court, its hall of ochre walls and red columns on its platform, its
+ * curved tile over a skirt of eaves, the corners of both hooked up.
+ */
+export function chuaOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, m = (u0 + u1) / 2, [g0, gv0, g1, gv1] = S.gatehall, wall = C.chuaWall, red = C.chuaRed;
+  // its gate: four piers, three bays, the middle under the higher roof
+  const bw = (g1 - g0) / 3;
+  for (let i = 0; i <= 3; i++) { const u = g0 + i * bw; out.push(...box(u - 0.4, gv0, u + 0.4, gv1, 0, i === 1 || i === 2 ? 5.0 : 3.8, 'stucco', wall, ['top'])); }
+  for (const [a, b, z, high] of [[g0, g0 + bw, 3.8, false], [g0 + bw, g0 + 2 * bw, 5.0, true], [g0 + 2 * bw, g1, 3.8, false]]) {
+    out.push(...box(a, gv0, b, gv1, z - 0.6, z, 'stucco', wall));
+    const r = curvedRoof({ u0: a - 0.2, u1: b + 0.2, v0: gv0 + 0.4, v1: gv1 - 0.4, z0: z, pitch: 30, o: 0.7, os: 0.4, rise: high ? 0.6 : 0.4, sag: 0.3, n: 5, tails: false, hex: C.terracotta, ridgeHex: C.terracottaRidge, gableHex: wall, under: red });
+    out.push(...r.faces, ...hooksAt([a - 0.6, gv0 - 0.3, b + 0.6, gv1 + 0.3], z - 0.15, 0.9, C.terracottaRidge));
+  }
+  // its tower: square tiers, each under its own little skirt, its finial
+  const [tu, tv] = S.tower;
+  let z = 0;
+  out.push(...box(tu - 2.2, tv - 2.2, tu + 2.2, tv + 2.2, 0, 0.6, 'stone', '#a39f97')); z = 0.6;
+  for (let k = 0; k < 6; k++) { const r = 1.6 - 0.16 * k, h = k === 0 ? 2.6 : 1.9; out.push(...box(tu - r, tv - r, tu + r, tv + r, z, z + h, 'stucco', k % 2 ? wall : '#e8e0c8', ['top']), ...skirtRoof({ u0: tu - r, v0: tv - r, u1: tu + r, v1: tv + r, z: z + h, p: 0.55, pitch: 28, hex: C.terracotta, ridgeHex: C.terracottaRidge, under: red })); z += h + 0.15; }
+  out.push(...beam([tu, tv, z], [tu, tv, z + 1.8], 0.12, 'gold', C.gold));
+  // its hall: its platform, its walls, its red columns and doors, a skirt of eaves and its curved roof, their corners hooked
+  out.push(...box(u0 - 1.4, v0 - 2.4, u1 + 1.4, v1 + 1.0, 0, 0.8, 'stone', '#a39f97'));
+  out.push(...box(u0, v0, u1, v1, 0.8, 4.2, 'stucco', wall, ['top']));
+  for (let i = 0; i <= 5; i++) { const u = u0 + ((u1 - u0) * i) / 5; out.push(...box(u - 0.24, v0 - 1.8, u + 0.24, v0 - 1.32, 0.8, 4.2, 'column', red, ['top'])); }
+  for (let i = 1; i < 4; i++) { const c = u0 + ((u1 - u0) * (i + 0.5)) / 5; out.push(panel(c - 0.8, c + 0.8, 0.85, 3.3, v0 - 0.01, 'gate', '#5a3a26')); }
+  out.push(...skirtRoof({ u0: u0 - 0.3, v0: v0 - 1.9, u1: u1 + 0.3, v1: v1 + 0.3, z: 4.2, p: 1.4, pitch: 26, hex: C.terracotta, ridgeHex: C.terracottaRidge, under: red }), ...hooksAt([u0 - 1.7, v0 - 3.3, u1 + 1.7, v1 + 1.7], 4.2 - 1.4 * T(26), 1.1, C.terracottaRidge));
+  const RF = curvedRoof({ u0: u0 + 1.0, u1: u1 - 1.0, v0: v0 + 0.3, v1: v1 - 0.3, z0: 5.0, pitch: Rg.pitch.temple, o: 0.9, os: 0.6, rise: 0.9, sag: 0.45, n: 10, tails: false, hex: C.terracotta, ridgeHex: C.terracottaRidge, gableHex: wall, under: red });
+  out.push(...RF.faces);
+  return built(out, [[u0 - 1.4, v0 - 2.4, u1 + 1.4, v1 + 1.0, RF.top], [g0 - 0.4, gv0, g0 + bw - 0.6, gv1, 5.5], [g0 + 2 * bw + 0.6, gv0, g1 + 0.4, gv1, 5.5], [tu - 2.2, tv - 2.2, tu + 2.2, tv + 2.2, z + 1.8]], [m, v0 - 3.4], RF.top);
+}

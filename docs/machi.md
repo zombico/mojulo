@@ -62,6 +62,8 @@ them.
 | `taiwan` | `qilou` arcade shophouses, `toutiancuo` at the ends | `toutiancuo`, `parking`; `mansion`, `konbini` | `bieshu` | `miao`: plaza, swallowtail-ridged hall, incense burner, lions, banyans |
 | `korea` | `hanok` round their courts, `villa` at the ends | `villa`, `parking`; `sangga`, `villa`, `mansion`, `konbini` | `dandok` | `sachal`: one-pillar gate, stone pagoda, dancheong hall |
 | `china` | `siheyuan` courtyard houses, `zijian` at the ends | `zijian`, `parking`; `zijian`, `mansion`, `konbini` | `nongfang` | `si`: gate hall, incense burner, glazed hall with ridge beasts |
+| `thailand` | `ruanthaew` teak row shophouses, `tukthaew` at the ends | `tukthaew`, `vacant`; `tukthaew`, `vacant`, `parking`, `mansion`, `konbini` | `ruanyok` on stilts | `wat`: gate, tiered hall with chofa, golden chedi |
+| `vietnam` | `nhaco` ochre old tube houses, `nhaong` at the ends | `nhaong`, `vacant`; `nhaong`, `vacant`, `mansion` | `nhavuon` | `chua`: three-door gate, tiered tower, hall with hooked corners |
 
 - **Taiwan** (`region: 'taiwan'`, `modern` 0.45):
   - **Old street.** Its covered walk (the tingzaijiao) runs under the shophouses' fronts between their piers, a step
@@ -103,6 +105,35 @@ them.
   - **The temple** (`si`): a red gate hall with an arched doorway, an incense burner between cypresses, and a hall on a
     white stone platform under a glazed hip-and-gable roof with beasts at its ridge's ends. Poplar windbreaks stand at
     the fields' edges.
+
+## Developing towns (Thailand, Vietnam)
+
+The region's row carries a developing town's street, so the same pieces read as a town still building itself:
+
+- **Street flags:**
+  - `lines: false`: its streets drawn as its lanes are, drains sunk, no painted edges, no concrete curb;
+  - `mirrors: false`;
+  - `wireBundle` and `wireSag`: a tangle of wires hung lower and looser from pole to pole;
+  - `stalls`: a cart, a parasol and plastic stools on that share of aprons;
+  - `unfinished`: that share of its concrete houses with a bare top storey and rebar standing out of the roof;
+  - `tuktuks`: Thailand's.
+- **Its lanes' surfaces:** patched asphalt (`surfaces`).
+- **A vacant lot** (`vacant`) in its rebuilt share and its mix: scrub, rubble, a corrugated shack on some.
+- **Motorbikes** crowd every apron (`scooters`).
+- **Thailand:**
+  - **Old street:** teak row shophouses (`ruanthaew`) behind folding plank doors under corrugated roofs.
+  - **Rebuilt and new lots:** concrete shophouses (`tukthaew`) behind folding steel gates and tarp awnings, with water
+    tanks.
+  - **House lanes:** houses on stilts (`ruanyok`).
+  - **Sacred piece:** a wat. Its ordination hall's gable faces the path, its roofs are tiered red over green, gold
+    chofa finials hook up off the gables, and a golden chedi stands beside it.
+- **Vietnam:**
+  - **Old street:** ochre tube houses (`nhaco`) under curved terracotta with silk lanterns.
+  - **Rebuilt and new lots:** narrow tube houses (`nhaong`) of four to six storeys: balconies with their plants, green
+    shutters, blank side walls (an ad painted on some), a roofed pavilion on some roofs.
+  - **House lanes:** garden houses (`nhavuon`) with their porches.
+  - **Sacred piece:** a pagoda (`chua`): a three-door gate with its middle bay raised, a tiered tower, and a hall under
+    curved tile with its corners hooked up.
 
 ## Contemporary
 
@@ -171,7 +202,9 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - Taiwan's: `qilouOf`, `toutiancuoOf`, `bieshuOf`, `templeOf` (with `curvedRoof`, `skirtRoof` and `beam`), and
     `scooterTemplate`;
   - Korea's: `hanokOf`, `villaOf`, `dandokOf`, `sanggaOf` and `sachalOf`;
-  - China's: `siheyuanOf`, `zijianOf`, `nongfangOf` and `siOf`.
+  - China's: `siheyuanOf`, `zijianOf`, `nongfangOf` and `siOf`;
+  - Thailand's and Vietnam's: `oldRowOf` and `tubeOf` (each styled `'thai'` or `'viet'`), `ruanyokOf`, `nhavuonOf`,
+    `vacantOf`, `stallAt`, `tuktukTemplate`, `watOf` and `chuaOf`.
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 

@@ -189,6 +189,16 @@ describe('the machi\'s regions: a piece a role, a region its vocabulary', () => 
     for (const l of designMachi({ plan: 'machi', region: 'china' }, { seed: 1 }).laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
   });
 
+  it('lays developing towns, Thai and Vietnamese: old row houses, tube houses built up a storey at a time, vacant lots, a wat, a pagoda', () => {
+    for (const [region, old, tube, house, sacred] of [['thailand', 'ruanthaew', 'tukthaew', 'ruanyok', 'wat'], ['vietnam', 'nhaco', 'nhaong', 'nhavuon', 'chua']]) {
+      const d = designMachi({ plan: 'machi', region, layout: ['HMF', 'TTM', 'FTS'] }, { seed: 2 }), types = new Set(d.lots.map((pl) => pl.type));
+      for (const t of [old, tube, house, 'vacant']) expect(types.has(t), `${region} ${t}`).toBe(true);
+      expect(d.shrines.map((s) => s.kind)).toEqual([sacred]);
+      expect(d.ledger.scrub).toBeGreaterThan(0);
+      for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
+    }
+  });
+
   it('keeps Japan\'s vocabulary its own', () => {
     expect(REGIONS.japan.pieces.shukuba.street).toBe('machiya');
     expect(REGIONS.japan.pieces.shrine.sacred).toBe('jinja');
@@ -269,6 +279,18 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     for (const g of ['geotown:greybrick', 'geotown:gate', 'geotown:whitetile', 'geotown:blueglass', 'geotown:apron', 'geotown:marble']) expect(groups.has(g), g).toBe(true);
     expect(cn.anchors.find((a) => a.kind === 'shrine').use).toBe('temple');
     expect(cn.geotown.counts.scooters).toBeGreaterThan(5);
+  });
+
+  it('dresses a developing town\'s streets: stalls and motorbikes on its aprons, wires in tangles, no lines, no mirrors', () => {
+    const th = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region: 'thailand', layout: ['FMF', 'TTS'] } }), groups = new Set(th.faces.map((f) => f.group));
+    for (const l of th.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    for (const g of ['geotown:stool', 'geotown:tarp', 'geotown:gold', 'geotown:sheet']) expect(groups.has(g), g).toBe(true);
+    // (its streets drawn as a lane is, their drains sunk: no painted edge strip, no concrete curb)
+    expect(groups.has('geotown:curb')).toBe(false);
+    expect(th.geotown.counts.mirrors).toBe(0);
+    expect(th.geotown.counts.scooters).toBeGreaterThan(20);
+    const wires = (p) => p.faces.filter((f) => f.group === 'geotown:wire').length / Math.max(1, p.geotown.counts.poles);
+    expect(wires(th)).toBeGreaterThan(1.5 * wires(P));
   });
 
   it('is the same scene for the same recipe, and draws no wire where it is asked for none', () => {

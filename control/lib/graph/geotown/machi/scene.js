@@ -24,7 +24,7 @@
  * Metres, the design's frame (x east, y north, z up). Pure; seeded dice only.
  */
 import { designMachi } from './design.js';
-import { machiyaOf, ieOf, hallOf, toriiOf, toroAt, poleAt, tenpoOf, parkingOf, apatoOf, mansionOf, konbiniOf, mirrorAt, qilouOf, toutiancuoOf, bieshuOf, templeOf, scooterTemplate, hanokOf, villaOf, dandokOf, sanggaOf, sachalOf, siheyuanOf, zijianOf, nongfangOf, siOf } from './build.js';
+import { machiyaOf, ieOf, hallOf, toriiOf, toroAt, poleAt, tenpoOf, parkingOf, apatoOf, mansionOf, konbiniOf, mirrorAt, qilouOf, toutiancuoOf, bieshuOf, templeOf, scooterTemplate, hanokOf, villaOf, dandokOf, sanggaOf, sachalOf, siheyuanOf, zijianOf, nongfangOf, siOf, oldRowOf, tubeOf, ruanyokOf, nhavuonOf, vacantOf, stallAt, tuktukTemplate, watOf, chuaOf } from './build.js';
 import { area, less, lessAll } from './rects.js';
 import { readGeocube, geocubeReadout } from '../../era/geocube.js';
 import { readPaint, cubeLookSpec, lookLight, hourSky } from '../../city/plan/look.js';
@@ -93,7 +93,7 @@ export function assembleMachiScene(m, ctx = {}) {
   const col = {
     garden: mix(CC.grass, '#7d7a5c', 0.55), court: '#aaa397', gap: '#aaa397', stall: '#a39c90', precinct: '#b2ab9e', skirt: mix('#8e887c', CC.stone, 0.3),
     water: mix(C.water, CC.sky ?? C.water, 0.15), rice: C.rice, bund: mix(C.earth, CC.grass, 0.45), grove: mix(CC.foliage, C.earth, 0.3), lane: '#9d968a', gutter: '#6e6b66', road: '#4d5055', roji: '#a8a194', sando: '#b4afa4',
-    street: '#55585c', carpark: '#5a5d61', service: '#a19e97', curb: '#b6b3ab', arcade: C.arcade ?? '#b9b2a6', plaza: '#b8b4ab', apron: '#a7a49c',
+    street: '#55585c', carpark: '#5a5d61', service: '#a19e97', curb: '#b6b3ab', arcade: C.arcade ?? '#b9b2a6', plaza: '#b8b4ab', apron: '#a7a49c', forecourt: '#a89e8c', scrub: mix(CC.grass, '#7a6a4a', 0.4),
   };
   // a face, wound to `want` (else up), shaded by the cube's light, its finish laid where its group has one
   const put = (corners, group, hex, want = null) => {
@@ -117,14 +117,14 @@ export function assembleMachiScene(m, ctx = {}) {
     if (l.kind === 'road') { draped(l.rect, l.axis, 'geotown:road', col.road); continue; }
     const [x0, y0, x1, y1] = l.rect, ax = l.axis === 'x', run = ax ? [x0, x1] : [y0, y1], across = ax ? [y0, y1] : [x0, x1];
     // (a contemporary street: asphalt, its concrete gutters level at its edges, a white line inside each)
-    if (l.kind === 'street') {
+    if (l.kind === 'street' && Rg.lines !== false) {
       const strip = (a, b) => (ax ? [x0, a, x1, b] : [a, y0, b, y1]);
       draped(strip(across[0] + gut, across[1] - gut), l.axis, 'geotown:street', col.street);
       for (const [a, b] of [[across[0], across[0] + gut], [across[1] - gut, across[1]]]) draped(strip(a, b), l.axis, 'geotown:curb', col.curb, 0.005);
       for (const a of [across[0] + gut + 0.25, across[1] - gut - 0.4]) draped(strip(a, a + 0.15), l.axis, 'geotown:line', C.line, 0.012);
       continue;
     }
-    draped(ax ? [x0, y0 + gut, x1, y1 - gut] : [x0 + gut, y0, x1 - gut, y1], l.axis, 'geotown:lane', col.lane);
+    draped(ax ? [x0, y0 + gut, x1, y1 - gut] : [x0 + gut, y0, x1 - gut, y1], l.axis, `geotown:${l.kind}`, col[l.kind]);
     const n = Math.max(1, Math.ceil((run[1] - run[0]) / CELL)), P = (t, c, dz = 0) => (ax ? [t, c, S(t, c) + dz] : [c, t, S(c, t) + dz]);
     for (let i = 0; i < n; i++) {
       const ta = run[0] + ((run[1] - run[0]) * i) / n, tb = run[0] + ((run[1] - run[0]) * (i + 1)) / n;
@@ -144,13 +144,15 @@ export function assembleMachiScene(m, ctx = {}) {
   const items = {}, grow = (sp, x, y, z, h) => (items[sp] ||= []).push({ x: r5(x), y: r5(y), z0: r5(z), height: r5(h) });
   const fleet = townFleet(Rg.cars), carsAt = [];
   let shops = 0, kura = 0, built = 0;
-  const BUILD = { machiya: machiyaOf, ie: ieOf, tenpo: tenpoOf, parking: parkingOf, apato: apatoOf, mansion: mansionOf, konbini: konbiniOf, qilou: qilouOf, toutiancuo: toutiancuoOf, bieshu: bieshuOf, hanok: hanokOf, villa: villaOf, dandok: dandokOf, sangga: sanggaOf, siheyuan: siheyuanOf, zijian: zijianOf, nongfang: nongfangOf };
+  const BUILD = { machiya: machiyaOf, ie: ieOf, tenpo: tenpoOf, parking: parkingOf, apato: apatoOf, mansion: mansionOf, konbini: konbiniOf, qilou: qilouOf, toutiancuo: toutiancuoOf, bieshu: bieshuOf, hanok: hanokOf, villa: villaOf, dandok: dandokOf, sangga: sanggaOf, siheyuan: siheyuanOf, zijian: zijianOf, nongfang: nongfangOf,
+    ruanthaew: (pl, Rg0, R) => oldRowOf(pl, Rg0, R, 'thai'), nhaco: (pl, Rg0, R) => oldRowOf(pl, Rg0, R, 'viet'), tukthaew: (pl, Rg0, R) => tubeOf(pl, Rg0, R, 'thai'), nhaong: (pl, Rg0, R) => tubeOf(pl, Rg0, R, 'viet'),
+    ruanyok: ruanyokOf, nhavuon: nhavuonOf, vacant: vacantOf };
   const PARKED = { parking: 0.55, konbini: 0.5, mansion: 0.6, bieshu: 0.6, villa: 0.7, dandok: 0.6, nongfang: 0.5 };
   // (the region's scooters: in its arcades, in its villas' yards; each stamped from one template, tinted)
-  const scooters = [], SCOOTER_PAINT = ['#d8d6d0', '#2a3f6a', '#8a2a2a', '#3a3d42', '#f2efe6', '#6a8fb0', '#c9b48a'];
+  const tuktuks = [], scooters = [], SCOOTER_PAINT = ['#d8d6d0', '#2a3f6a', '#8a2a2a', '#3a3d42', '#f2efe6', '#6a8fb0', '#c9b48a'];
   for (const pl of d.lots) {
     const R = streamOf(seed, 'machi-build', pl.id), P = pl.plan;
-    const garden = P.parts ? P.parts.filter(([, k]) => k === 'garden').map(([r]) => r) : pl.type === 'machiya' ? less(P.garden, P.kura ?? [0, 0, 0, 0]) : lessAll([[0, 0, pl.w, pl.d]], [P.ring, P.stall]);
+    const garden = P.parts ? P.parts.filter(([, k]) => k === 'garden' || k === 'scrub').map(([r]) => r) : pl.type === 'machiya' ? less(P.garden, P.kura ?? [0, 0, 0, 0]) : lessAll([[0, 0, pl.w, pl.d]], [P.ring, P.stall]);
     const ground = P.parts ? P.parts.filter(([, k]) => k !== 'house') : pl.type === 'machiya'
       ? [[P.court, 'court'], ...garden.map((r) => [r, 'garden'])]
       : [[P.stall, 'stall'], ...lessAll([P.ring], [P.body, P.stall]).map((r) => [r, 'gap']), ...garden.map((r) => [r, 'garden'])];
@@ -172,9 +174,14 @@ export function assembleMachiScene(m, ctx = {}) {
     anchors.push({ id: `house-${pl.id}`, kind: 'house', use: pl.shop || pl.type === 'tenpo' || pl.type === 'konbini' ? 'shop' : pl.type === 'parking' ? 'parking' : 'dwelling', row: pl.type, cell: pl.cell, at: P3(door), N: P3([-pl.ey[0], -pl.ey[1], 0]), floor: r5(pl.pad), box: { min: P3([q[0], q[1], pl.pad]), max: P3([q[2], q[3], pl.pad + B.top]) } });
     built++; if (pl.shop || pl.type === 'tenpo' || pl.type === 'konbini' || P.arcade) shops++; if (P.kura) kura++;
     // (its scooters: a row along its arcade, noses to its shop; a pair in a villa's yard)
+    // (a stall on its apron, the region's share: its cart, its parasol, its stools; a tuk-tuk waiting by some)
+    const stall = !!(Rg.stalls && P.apron && streamOf(seed, 'machi-stall', pl.id)() < Rg.stalls);
+    if (stall) for (const f of stallAt(pl.w / 2, P.apron * 0.5, streamOf(seed, 'machi-stall-dress', pl.id), C)) put(f.c.map(([u, v, z]) => Wd(pl, u, v, z + 0.01)), `geotown:${f.role}`, f.hex, outW(pl, f.out));
+    if (Rg.tuktuks && P.apron && !stall) { const Rk = streamOf(seed, 'machi-tuktuk', pl.id); if (Rk() < Rg.tuktuks) { const p = Wd(pl, pl.w / 2, P.apron * 0.5, 0.01); tuktuks.push({ pos: P3(p), rotZ: r5(Math.atan2(-pl.ex[0], pl.ex[1])), tint: lin(SCOOTER_PAINT[Math.floor(Rk() * SCOOTER_PAINT.length)]) }); } }
     if (Rg.scooters) {
       const row = (depth, dz) => Array.from({ length: Math.max(0, Math.floor((pl.w - 1.1) / 0.85)) }, (_, k) => [0.75 + 0.85 * k, depth * 0.5, dz]);
-      const at = P.arcade ? row(P.arcade, ARCADE_RISE) : P.apron ? row(P.apron, 0.01) : pl.type === 'bieshu' || pl.type === 'nongfang' ? [[0.8, 1.4, 0.01], [1.7, 1.4, 0.01]] : [];
+      const yard = ['bieshu', 'nongfang', 'ruanyok', 'nhavuon'].includes(pl.type);
+      const at = (P.arcade ? row(P.arcade, ARCADE_RISE) : P.apron ? row(P.apron, 0.01) : yard ? [[0.8, 1.4, 0.01], [1.7, 1.4, 0.01]] : []).filter(([u]) => !stall || Math.abs(u - pl.w / 2) > 1.6);
       at.forEach(([u, v, dz], k) => {
         const Rs = streamOf(seed, 'machi-scooter', `${pl.id}:${k}`);
         if (Rs() >= Rg.scooters) return;
@@ -226,8 +233,8 @@ export function assembleMachiScene(m, ctx = {}) {
     flat(Sh.pavedRect, z + 0.03, 'geotown:sando', col.sando);
     for (const [ax, ay, bx, by, o] of sk) put([[ax, ay, z - SKIRT], [bx, by, z - SKIRT], [bx, by, z], [ax, ay, z]], 'geotown:skirt', col.skirt, o);
     // (a BUDDHIST TEMPLE: its gate, its pagoda and its hall in its frame, pines round its edges)
-    if (Sh.kind === 'sachal' || Sh.kind === 'si') {
-      const Tm = (Sh.kind === 'si' ? siOf : sachalOf)(Sh, Rg, streamOf(seed, 'machi-build', `shrine-${Sh.id}`));
+    if (['sachal', 'si', 'wat', 'chua'].includes(Sh.kind)) {
+      const Tm = { sachal: sachalOf, si: siOf, wat: watOf, chua: chuaOf }[Sh.kind](Sh, Rg, streamOf(seed, 'machi-build', `shrine-${Sh.id}`));
       for (const f of Tm.faces) put(f.c.map(([u, v, zz]) => Wd(F, u, v, zz)), `geotown:${f.role}`, f.hex, outW(F, f.out));
       const [hu0, hv0, hu1, hv1, htop] = Tm.boxes[0], hr = rectW(F, [hu0, hv0, hu1, hv1]), front = Wd(F, m, Sh.hall[1] - 3, 0);
       colliders.push({ min: P3([hr[0], hr[1], z]), max: P3([hr[2], hr[3], z + htop]), of: `shrine-${Sh.id}:hall` });
@@ -238,7 +245,7 @@ export function assembleMachiScene(m, ctx = {}) {
       for (let u = 4; u <= cell - 4; u += 8) { grow(Rg.trees.shrine[0], ...Wd(F, u + (Rs() - 0.5) * 2, cell - 4, 0).slice(0, 2), z, 10 + 6 * Rs()); if (Math.abs(u - m) > 8) grow(Rg.trees.shrine[0], ...Wd(F, u + (Rs() - 0.5) * 2, 4, 0).slice(0, 2), z, 9 + 6 * Rs()); }
       for (let v = 12; v <= cell - 12; v += 8) for (const u of [4, cell - 4]) grow(Rg.trees.shrine[0], ...Wd(F, u, v + (Rs() - 0.5) * 2, 0).slice(0, 2), z, 10 + 6 * Rs());
       // (its path's trees: a pagoda's maples, a temple's cypresses flanking its burner)
-      const pv = Sh.pagoda ? Sh.pagoda[1] - 6 : Sh.burner[1];
+      const pv = Sh.pagoda ? Sh.pagoda[1] - 6 : Sh.burner ? Sh.burner[1] : Sh.hall[1] - 8;
       for (const s of [-1, 1]) grow(Rg.trees.sando[0], ...Wd(F, m + s * 5, pv, 0).slice(0, 2), z, 6 + 2 * Rs());
       continue;
     }
@@ -288,6 +295,8 @@ export function assembleMachiScene(m, ctx = {}) {
       // (at one stride from the frame's edge, so a run carries on from piece to piece)
       for (let t = Math.ceil((a + 3 - 6) / 30) * 30 + 6; t <= b - 3; t += 30) {
         const [x, y] = ax ? [t, line] : [line, t], z = S(x, y), P = poleAt(x, y, z, Rg, { can: poles % 3 === 1 });
+        // (a developing town's tangle: its bundle of wires hung lower and looser on the pole)
+        if (Rg.wireBundle) for (let k = 0; k < Rg.wireBundle - P.wires.length; k++) P.wires.push([x, y + ((k % 5) - 2) * 0.22, z + 8.6 - 0.32 * Math.floor(k / 5) - 0.07 * (k % 3)]);
         // (its crossarm across its run: a north–south run's turned)
         for (const f of P.faces) put(ax ? f.c : f.c.map(([px, py, pz]) => [x + (py - y), y + (px - x), pz]), `geotown:${f.role}`, f.hex, ax ? f.out : [f.out[1], f.out[0], f.out[2]]);
         colliders.push({ min: P3([x - 0.15, y - 0.15, z]), max: P3([x + 0.15, y + 0.15, z + 10]), of: `pole:${poles}` });
@@ -301,7 +310,7 @@ export function assembleMachiScene(m, ctx = {}) {
       for (let i = 0; i + 1 < run.length; i++) {
         if (run[i + 1].t - run[i].t > 31) continue;
         for (let k = 0; k < run[i].ws.length; k++) {
-          const a = run[i].ws[k], b = run[i + 1].ws[k], mm = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - 0.45];
+          const a = run[i].ws[k], b = run[i + 1].ws[k], mm = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - (Rg.wireSag ?? 0.45) * (Rg.wireBundle ? 0.8 + 0.4 * ((k * 0.618) % 1) : 1)];
           for (const [u, v] of [[a, mm], [mm, b]]) put([[...u], [...v], [v[0], v[1], v[2] + 0.035], [u[0], u[1], u[2] + 0.035]], 'geotown:wire', C.wire, key.startsWith('x') ? [0, -1, 0] : [-1, 0, 0]);
         }
       }
@@ -310,7 +319,7 @@ export function assembleMachiScene(m, ctx = {}) {
   // ── the curve mirrors: on the inner corners of a contemporary town's junctions (none in a preserved district) ──
   let mirrors = 0;
   for (const c of d.cells) {
-    if (!(c.lane === 'street' || (c.lane === 'lane' && d.spec.modern > 0)) || c.arms.length < 2) continue;
+    if (Rg.mirrors === false || !(c.lane === 'street' || (c.lane === 'lane' && d.spec.modern > 0)) || c.arms.length < 2) continue;
     if (c.arms.length === 2 && ((c.arms.includes('w') && c.arms.includes('e')) || (c.arms.includes('n') && c.arms.includes('s')))) continue;
     const h = ln.width / 2, [cx, cy] = c.centre;
     for (const [a, b, sx, sy] of [['n', 'e', 1, 1], ['e', 's', 1, -1], ['s', 'w', -1, -1], ['w', 'n', -1, 1]]) {
@@ -365,6 +374,7 @@ export function assembleMachiScene(m, ctx = {}) {
     treeFaces += placed.stats.drawnFaces; repeats.push(...placed.repeats); Object.assign(textures, pools[sp].textures || {});
   }
   repeats.push(...carRepeats(carsAt, { group: 'geotown:car' }));
+  if (tuktuks.length) { const Tk = tuktukTemplate(); repeats.push({ group: 'geotown:tuktuk-paint', template: Tk.paint, transforms: tuktuks }, { group: 'geotown:tuktuk-trim', template: Tk.trim, transforms: tuktuks.map(({ tint, ...t }) => t) }); }
   if (scooters.length) { const Tp = scooterTemplate(); repeats.push({ group: 'geotown:scooter-paint', template: Tp.paint, transforms: scooters }, { group: 'geotown:scooter-trim', template: Tp.trim, transforms: scooters.map(({ tint, ...t }) => t) }); }
   // ── the route: through every lane piece by its joins from the first, out and back, and up each shrine's approach ──
   const route = [], cellOf = new Map(d.cells.map((c) => [c.id, c])), byIJ = new Map(d.cells.map((c) => [`${c.i},${c.j}`, c]));
@@ -389,7 +399,7 @@ export function assembleMachiScene(m, ctx = {}) {
   const night = lit.night, bg = night ? air.fog.color : rgbToHex(air.dome.horizon);
   const types = {};
   for (const pl of d.lots) types[pl.type] = (types[pl.type] ?? 0) + 1;
-  const counts = { ...(scooters.length ? { scooters: scooters.length } : {}), pieces: d.cells.length, lots: d.lots.length, townhouses: types.machiya ?? 0, houses: types.ie ?? 0, types, shops, kura, mirrors, rows: d.rows.length, roji: d.roji.length, shrines: d.shrines.length, ports: d.ports.length, paddies: d.paddies.filter((p) => p.kind === 'paddy').length, groves: d.paddies.filter((p) => p.kind === 'grove').length, poles, cars: carsAt.length, trees: all, crowded, faces: faces.length, treeFaces };
+  const counts = { ...(scooters.length ? { scooters: scooters.length } : {}), ...(tuktuks.length ? { tuktuks: tuktuks.length } : {}), pieces: d.cells.length, lots: d.lots.length, townhouses: types.machiya ?? 0, houses: types.ie ?? 0, types, shops, kura, mirrors, rows: d.rows.length, roji: d.roji.length, shrines: d.shrines.length, ports: d.ports.length, paddies: d.paddies.filter((p) => p.kind === 'paddy').length, groves: d.paddies.filter((p) => p.kind === 'grove').length, poles, cars: carsAt.length, trees: all, crowded, faces: faces.length, treeFaces };
   return {
     faces, repeats, ...(Object.keys(textures).length ? { textures } : {}), colliders, anchors, cameras,
     viewBox: { width: 1280, height: 720 }, title: ctx.title || `${cube.title} · machi`,

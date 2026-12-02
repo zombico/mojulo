@@ -250,7 +250,7 @@ A cube that names no domains offers one per terrain and one per interior.
   out at its neighbours, its cross streets said where too steep to walk); its `grade` law reads every street by its rank
   (a local street the pattern's `grade`, a main or a major street its gentler `grades`); `style` over the pattern's
   houses'. `plan: 'machi'` lays the town from its own principles in place of the block patterns' (geotown/machi/: no
-  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea' | 'china', layout?, cell? (64 to 160 m, 80),
+  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea' | 'china' | 'thailand' | 'vietnam', layout?, cell? (64 to 160 m, 80),
   modern? (0 to 1, 0.25), hills?, roji?, wires?, margin? }`, composed of PIECES as a neighbourhood of its segments, `layout` rows of letters
   (the first the north row, default `['TTS']`): `T` townhouses (machiya) built to a shared lane both sides (no kerb, no
   walk, a stone gutter each edge), each deep narrow lot its pocket court, back wing, garden and storehouse behind it,
@@ -274,7 +274,14 @@ A cube that names no domains offers one per terrain and one per interior.
   court, the main hall on its north side), its rebuilt and new lots self-built houses of white tile and blue glass
   (a wide courtyard lot rebuilt as two or three), their aprons crowded with e-bikes, its house lanes walled rural houses
   behind grand roofed gates, its sacred piece a temple (a red gate hall, an incense burner, a glazed hall with ridge
-  beasts), poplar windbreaks at its fields' edges; `S` a shrine (its torii
+  beasts), poplar windbreaks at its fields' edges; `region: 'thailand'` and `'vietnam'` DEVELOPING towns: patched asphalt
+  and open drains, no lines painted and no curve mirrors, wires in tangled bundles, stalls (a cart, a parasol, plastic
+  stools) and motorbikes on every apron, vacant lots gone to scrub, a share of the concrete houses unfinished (a bare top
+  storey, rebar out of the roof); Thailand's old street teak row shophouses, its new ones concrete shophouses behind
+  folding steel gates and tarp awnings, tuk-tuks, its house lanes houses on stilts, its sacred piece a wat (tiered red
+  and green roofs, gold finials, a golden chedi); Vietnam's old street ochre tube houses under curved terracotta with
+  silk lanterns, its new ones narrow tube houses of four to six storeys (balconies, plants, green shutters, blank
+  side walls), its house lanes garden houses, its sacred piece a pagoda (a three-door gate, a tiered tower); `S` a shrine (its torii
   where its lane meets it, its approach, lanterns, hall and grove); `R` a road through the paddies; `F` paddies. Every
   two neighbouring lane pieces JOIN, a piece's lane its joins' shape (a straight, a bend, a tee, a crossing; a shrine
   joins one neighbour), its rows of lots turning its corners, narrow roji between them back to the terraced paddies;

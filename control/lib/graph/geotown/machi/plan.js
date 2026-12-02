@@ -138,6 +138,36 @@ export const LOTS = Object.freeze({
     read: 'a walled house of two or three storeys (a rural nongfang): its yard behind a tiled wall and a grand gate under its own curved roof, white tile and blue glass, a railed balcony across its front, its e-bikes and its car in its yard',
     frontage: Object.freeze([9, 15]), yard: Object.freeze([5, 8]), body: Object.freeze([8, 11]), side: 1, storeys: Object.freeze([2, 3]), open: 0.12, forecourt: true,
   }),
+  // THAILAND's and VIETNAM's (the developing towns): old timber and tiled row houses, the narrow concrete shophouse and
+  // tube house built up a storey at a time, the house on its stilts, the garden house, the vacant lot gone to scrub
+  ruanthaew: Object.freeze({
+    read: 'a timber row shophouse of the old Thai street (a ruan thaew): two storeys of weathered teak, its shop open behind folding plank doors onto its apron, its upper storey\'s shuttered windows, a corrugated roof over it',
+    frontage: Object.freeze([3.6, 5.2]), apron: Object.freeze([1.0, 1.8]), body: Object.freeze([9, 13]), storeys: 2, open: 0.12, wall: true, forecourt: true,
+  }),
+  nhaco: Object.freeze({
+    read: 'an old tube house of the Vietnamese old street (a Hoi An, a Hanoi old quarter house): one or two storeys of ochre-washed walls, its wooden shutter doors open on its shop, a balcony, silk lanterns, a roof of curved terracotta tile',
+    frontage: Object.freeze([3.4, 5.5]), apron: Object.freeze([0.8, 1.5]), body: Object.freeze([10, 16]), storeys: Object.freeze([1, 2]), open: 0.12, wall: true, forecourt: true,
+  }),
+  tukthaew: Object.freeze({
+    read: 'a concrete shophouse of three or four storeys (a tuk thaew): its shop behind a folding steel gate under a tarp awning and its signs, air conditioners on its front, a bare concrete storey and its rebar standing out of its roof on the unfinished',
+    frontage: Object.freeze([4, 5.5]), apron: Object.freeze([1.0, 1.8]), body: Object.freeze([11, 15]), storeys: Object.freeze([3, 4]), open: 0.12, wall: true, forecourt: true,
+  }),
+  nhaong: Object.freeze({
+    read: 'a narrow tube house of four to six storeys (a nha ong): a pastel front of balconies with their plants and green shutters, its ground storey a shop or its motorbikes, its side walls blank and unpainted, a little roofed pavilion on its roof or its rebar on the unfinished',
+    frontage: Object.freeze([3.2, 5]), apron: Object.freeze([0.8, 1.6]), body: Object.freeze([12, 18]), storeys: Object.freeze([4, 6]), open: 0.12, wall: true, forecourt: true,
+  }),
+  ruanyok: Object.freeze({
+    read: 'a house raised on its stilts (a Thai ruan yok sung): its timber room over posts, the shade under it for its motorbike and its hammock, a steep corrugated roof, its earth yard and its fruit trees behind a low fence',
+    frontage: Object.freeze([10, 16]), yard: Object.freeze([3, 6]), body: Object.freeze([7, 9]), side: 1.2, lift: 2.4, open: 0.3, forecourt: true,
+  }),
+  nhavuon: Object.freeze({
+    read: 'a garden house (a Vietnamese nha vuon): one storey under curved terracotta tile, its porch of columns onto its paved yard, its gate between its piers, its garden behind',
+    frontage: Object.freeze([10, 16]), yard: Object.freeze([5, 8]), body: Object.freeze([7, 9]), side: 1.2, open: 0.3, forecourt: true,
+  }),
+  vacant: Object.freeze({
+    read: 'a vacant lot gone to scrub: weeds, a shack of corrugated sheet on some, a motorbike, its plot waiting',
+    frontage: Object.freeze([5, 14]), open: 0.5, forecourt: true,
+  }),
 });
 
 /** A region's sacred places, a row a kind: what its sacred piece holds. */
@@ -157,6 +187,14 @@ export const SACRED = Object.freeze({
   si: Object.freeze({
     read: 'a Chinese temple: its gate hall of red walls and an arched doorway where the lane meets it, a stone path across its court past a bronze incense burner and its cypresses, its main hall on a white stone platform, red columns and walls, a glazed hip-and-gable roof with beasts at its ridge\'s ends',
     sando: 3.2, hall: Object.freeze([16, 11]), gatehall: Object.freeze([12, 6.5]),
+  }),
+  wat: Object.freeze({
+    read: 'a Thai wat: its white compound wall and its gate, a path to its ordination hall (its gable to the path, white walls, its roofs tiered and telescoped in red and green tile, gold finials hooked up off their gables, gilded barge boards), a golden chedi beside it, a bodhi tree',
+    sando: 3.2, hall: Object.freeze([11, 20]),
+  }),
+  chua: Object.freeze({
+    read: 'a Vietnamese pagoda (a chua): its three-door gate under its tiered roofs, a path across its court past a tiered tower, its hall of ochre walls and red columns under curved tile, its eaves\' corners hooked up like dragons\' tails',
+    sando: 3.2, hall: Object.freeze([15, 10]), gatehall: Object.freeze([13, 5.5]),
   }),
 });
 
@@ -181,10 +219,21 @@ export const SURFACES = Object.freeze({
   bund: { read: 'a paddy\'s bund (aze): a raised earth path between the paddies, and a bank too narrow for a paddy', soft: true },
   grove: { read: 'a grove at the fields\' edge (bamboo, pines, a poplar windbreak), where the paddies give way to the hills', soft: true },
   apron: { read: 'a shop\'s paved apron before it on the lane, its e-bikes parked on it', soft: false },
+  forecourt: { read: 'a house\'s yard before it inside its gate: paving, packed earth', soft: false },
+  scrub: { read: 'a vacant lot gone to scrub: weeds and rubble, a shack on some', soft: true },
   arcade: { read: 'the covered walk under a building\'s front between its piers (a tingzaijiao), tiled, open to the lane', soft: false },
   plaza: { read: 'a temple\'s paved plaza before its doors', soft: false },
 });
 export const SURFACE_IDS = Object.freeze(Object.keys(SURFACES));
+
+/** The colours every region's shared builders read (a region's own over them). */
+export const BASE_PAINT = Object.freeze({
+  timber: ['#6b4a32'], recess: '#1f1b18', tile: '#55585c', ridge: '#45484c', lantern: ['#d42f2a'], stone: '#9a968d', black: '#2a2624', copper: '#6f9a8b', torii: '#a0302a', bamboo: '#b9a36c', wall: '#b7a487', plaster: ['#ece7dc'], kura: '#f1eee6', skirt: '#3c3e41', lattice: ['#6b4a32'], noren: ['#2c3e66'], siding: ['#d9d3c7'], bengara: '#6e3024',
+  tiles: ['#efeee9'], grille: ['#a9adb0'], sheet: ['#9aa0a4'], tank: '#d7d9db', arcade: '#b9b2a6', gold: '#d8a63c', bronze: '#5a4a32', figures: ['#d8a63c'],
+  cladding: ['#e3ddd0', '#c9ccd1', '#d8cfc0', '#e8e4dc', '#b8b0a2'], concrete: '#a6a39c', flatroof: '#8c8a85', alu: '#c3c6c8', shutter: '#b5b8ba', sign: ['#d42f2a', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6'],
+  rail: '#d8dcde', frosted: '#cfd8dc', asphalt: '#55585c', line: '#f2f0e8', vending: ['#d42f2a', '#1f5fa8', '#f2efe6'], mirror: '#e2742a', glassLit: '#9fb6c2', band: ['#2f8a4c', '#e2742a', '#1f5fa8', '#d42f2a'],
+  glass: '#33404c', pole: '#9a9893', wire: '#1e2022', block: '#bdb8ad', water: '#6f8f86', rice: '#7aa257', earth: '#8a7358',
+});
 
 /** A region: how its machi is measured and dressed. */
 export const REGIONS = Object.freeze({
@@ -306,6 +355,66 @@ export const REGIONS = Object.freeze({
     cars: Object.freeze({ sedan: 3, hatchback: 2, crossover: 2, suv: 2, minivan: 1 }),
     // (its e-bikes: the share of a shop's apron's places one stands in)
     scooters: 0.6,
+    wires: true,
+  }),
+  thailand: Object.freeze({
+    read: 'a Thai town (a provincial market town, a soi off its highway): old teak row shophouses, concrete shophouses rebuilt among them and lining its sois behind their folding gates and tarp awnings, some a storey short with their rebar standing out of their roofs, vacant lots gone to scrub, stalls and motorbikes on every apron, wires tangled from pole to pole, houses on stilts in their yards, a wat of tiered red and green roofs and a golden chedi, paddies and coconut palms round it',
+    lane: Object.freeze({ width: [4.5, 6.5], gutter: 0.45, drop: 0.32 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [18, 26] }), roji: Object.freeze({ width: 2.2, every: [34, 56] }),
+    paddy: Object.freeze({ w: [26, 40], d: [18, 28], bund: 0.6, rise: 0.25, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'ruanthaew', ends: 'tukthaew', rebuilt: Object.freeze({ tukthaew: 5, vacant: 0.7 }) }),
+      houses: Object.freeze({ street: 'ruanyok', ends: 'ruanyok' }),
+      modern: Object.freeze({ mix: Object.freeze({ tukthaew: 7, vacant: 1, parking: 0.3, mansion: 0.3 }), ends: 'konbini' }),
+      shrine: Object.freeze({ sacred: 'wat' }),
+    }),
+    plaster: 0, modern: 0.5,
+    pitch: Object.freeze({ main: 26, temple: 38, stilt: 34 }),
+    // (a developing town's lanes: patched asphalt and open concrete drains; no lines painted, no curve mirrors; its
+    // wires in tangled bundles sagging from pole to pole; stalls on its aprons, a share of its shophouses unfinished)
+    surfaces: Object.freeze({
+      lane: Object.freeze({ cut: 'asphalt', stone: [92, 90, 86], mortar: [72, 70, 66], vary: 22, grit: 0.6, spall: 0.4, pit: 0.35 }),
+      street: Object.freeze({ cut: 'asphalt', stone: [86, 86, 84], mortar: [70, 70, 68], vary: 20, grit: 0.55, spall: 0.35, pit: 0.3 }),
+    }),
+    lines: false, mirrors: false, wireBundle: 9, wireSag: 0.85, stalls: 0.3, unfinished: 0.25, tuktuks: 0.12,
+    paint: Object.freeze({
+      ...BASE_PAINT,
+      teak: ['#6a4a32', '#5a3e2a', '#7a5a3e'], shop: ['#e2ddd0', '#d8d2c2', '#e8e2d2', '#cfd8d6', '#e8d8c6'], gateSteel: ['#7c8288', '#8a9096', '#6a7074'], tarp: ['#2f6aa8', '#c8372d', '#2f8a4c', '#e2a524', '#d8d6cf'],
+      sheet: ['#8a5a3e', '#9aa0a4', '#7a6a5a', '#a8aeb2'], umbrella: ['#c8372d', '#2f6aa8', '#e2a524', '#2f8a4c', '#f2efe6'], stool: ['#c8372d', '#2f6aa8', '#e2a524'],
+      watWhite: '#f2efe8', watRed: '#c8502e', watGreen: '#2f7a4a', sign: ['#d42f2a', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6', '#e2742a'],
+    }),
+    trees: Object.freeze({ garden: ['coconut', 'schefflera'], shrine: ['banyan'], sando: ['schefflera'], grove: ['vulgaris'] }),
+    cars: Object.freeze({ hatchback: 3, supermini: 3, sedan: 2, minivan: 1 }),
+    scooters: 0.8,
+    wires: true,
+  }),
+  vietnam: Object.freeze({
+    read: 'a Vietnamese town (a Hoi An, a provincial town off its highway): ochre old tube houses under curved tile with their lanterns on its old street, narrow tube houses of four to six storeys rising among them and lining its new streets, blank-sided, some unfinished, motorbikes and stalls on every apron, wires in tangles, garden houses in their yards, a pagoda with its tiered tower, paddies and coconut palms round it',
+    lane: Object.freeze({ width: [4, 6], gutter: 0.4, drop: 0.28 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [18, 28] }), roji: Object.freeze({ width: 1.8, every: [30, 50] }),
+    paddy: Object.freeze({ w: [24, 38], d: [16, 26], bund: 0.6, rise: 0.25, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'nhaco', ends: 'nhaong', rebuilt: Object.freeze({ nhaong: 5, vacant: 0.5 }) }),
+      houses: Object.freeze({ street: 'nhavuon', ends: 'nhavuon' }),
+      modern: Object.freeze({ mix: Object.freeze({ nhaong: 9, vacant: 1, mansion: 0.3 }), ends: 'nhaong' }),
+      shrine: Object.freeze({ sacred: 'chua' }),
+    }),
+    plaster: 0, modern: 0.5,
+    pitch: Object.freeze({ main: 28, temple: 32 }),
+    surfaces: Object.freeze({
+      lane: Object.freeze({ cut: 'asphalt', stone: [96, 94, 90], mortar: [74, 72, 68], vary: 22, grit: 0.6, spall: 0.4, pit: 0.35 }),
+      street: Object.freeze({ cut: 'asphalt', stone: [88, 88, 86], mortar: [70, 70, 68], vary: 20, grit: 0.55, spall: 0.35, pit: 0.3 }),
+    }),
+    lines: false, mirrors: false, wireBundle: 10, wireSag: 0.95, stalls: 0.3, unfinished: 0.25,
+    paint: Object.freeze({
+      ...BASE_PAINT,
+      ochre: ['#e3b54a', '#e8c460', '#d9a94a', '#e6bf6a'], pastel: ['#e8d6a8', '#cfe0d2', '#e6c9c4', '#d6e2ea', '#f0e6cf', '#e2a5a0', '#c9d9a8'], shutterGreen: '#3f7a52', terracotta: '#9a5a42', terracottaRidge: '#7a4434',
+      lantern: ['#d42f2a', '#e2a524', '#2f8a4c', '#7a3fa0', '#e2742a'], umbrella: ['#c8372d', '#2f6aa8', '#e2a524', '#2f8a4c'], stool: ['#c8372d', '#2f6aa8', '#e2a524'], tarp: ['#2f6aa8', '#c8372d', '#e2a524'],
+      chuaWall: '#e0b84a', chuaRed: '#a8322a', sign: ['#d42f2a', '#f2c230', '#1f5fa8', '#2f8a4c', '#f2efe6'], plant: '#4f7a3a',
+    }),
+    trees: Object.freeze({ garden: ['coconut', 'schefflera'], shrine: ['banyan'], sando: ['schefflera'], grove: ['vulgaris'] }),
+    cars: Object.freeze({ hatchback: 2, supermini: 2, sedan: 1 }),
+    scooters: 0.85,
     wires: true,
   }),
 });
