@@ -101,7 +101,7 @@ export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver
     { use: 'text', props: { value: B('story.say'), role: 'body' } },
     { use: 'text', props: { value: B('story.step'), role: 'caption' } },
   ] }] }] };
-  if (picks) screens.pick = { use: PICK, props: { ...Object.fromEntries(['title', 'ask', 'hint', 'step', 'steps', 'chosen', 'rows', 'faces', 'many', 'short', 'shortWhy', 'why'].map((k) => [k, B(`pick.${k}`)])), confirm: { emit: 'turn:confirm' } } };
+  if (picks) screens.pick = { use: PICK, props: { ...Object.fromEntries(['title', 'ask', 'hint', 'step', 'steps', 'chosen', 'rows', 'faces', 'columns', 'many', 'short', 'shortWhy', 'why'].map((k) => [k, B(`pick.${k}`)])), confirm: { emit: 'turn:confirm' } } };
   // what passes over the play: a moment, one at a time (a run's map cleared)
   // and the way into the pause while a level is the player's: a button in the corner, tapped or clicked (it takes no
   // focus: a key or a pad pauses on its own binding); not drawn over a screen, a trigger or a held level

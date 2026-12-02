@@ -412,7 +412,9 @@ export const POLES = Object.freeze({
       // off arm's elbow up, the buster tipped up)
       // (and its FLINCH, hero-jump.js flinch: a blow taken snaps him back, arched, the arms flung up, for `hit.flinch`
       // frames, the stick and the jump not his until it passes: rules-platform.js `flinch`)
-      jumps: { jump_up: 'jumpPoised', jump_fwd: 'jumpPoised', dash: 'dashPoised', hurt: 'flinch' }, hit: { flinch: 20 },
+      // (and his WALL SLIDE, hero-jump.js wallSlide: his back to the wall, the off knee drawn up with its sole to it, the
+      // gun side's leg hanging, held while he clings: rules-platform.js `takes.wall`)
+      jumps: { jump_up: 'jumpPoised', jump_fwd: 'jumpPoised', dash: 'dashPoised', hurt: 'flinch', wall: 'wallSlide' }, hit: { flinch: 20 },
     },
     // (its heroes, gameworld/herobots.js: Galaxy Boy's buster the default; Zero Boy's SABER in its place, his string on the
     // fire press in place, saber.js)
