@@ -70,7 +70,7 @@ import { locomotionClips } from '@/lib/graph/polygonizer/hero-motion';
 import { validateRig, bindLayered, packLayeredRig, rigNodesAt, boneFrames, layeredClip, plantedFoot } from '@/lib/graph/polygonizer/station-loft-rig';
 import { isSwing, SWING_HAND, swingClassOfKeys, swingPhases, swingTiming, swingClass, HELD_SWINGS, MOVE_SWINGS, HELD_STRIKE, swingClipKeys, fitSwing } from '@/lib/graph/polygonizer/hero-swing';
 import { footStrikeKeys } from '@/lib/graph/polygonizer/hero-foot-strike';
-import { swingBody, aimSwingKeys, reachGuard, moveClip, readyClip, strikeMoveClip, strikeReadyClip, aimClip, carryArm, carryClip, SWING_BODY, artTiming } from '@/lib/graph/polygonizer/hero-swing-body';
+import { swingBody, aimSwingKeys, reachGuard, moveClip, readyClip, strikeMoveClip, strikeReadyClip, aimClip, carryArm, carryClip, offhandClip, SWING_BODY, artTiming } from '@/lib/graph/polygonizer/hero-swing-body';
 // A SWING AIMED AT A HEIGHT (a foe's strike zone, foes/zones.js): its strike's arm pitch searched (a bisection, the
 // weapon's tip falling as the pitch falls) until `tipZ` of the keys stands at `aim.height`; at the nearest bound where
 // the height is past what the arm reaches; its own guess where the tip cannot be read
@@ -1111,6 +1111,13 @@ export const WORLD_KINDS = {
           if (Array.isArray(ctx.swings.moves) && tip) {
             const arm = carryArm({ R, rigNodesAt, boneFrames, tip });
             if (arm) { carried = true; for (const g of CARRY_GAITS) if (clipsIn[g]) clipsIn = { ...clipsIn, [g]: carryClip(clipsIn[g], arm, layeredClip, R) }; }
+          }
+          // (and the OFF ARM held where the stance holds it, a weapon's `offhand: 'still'`: the shield carried, not
+          // pumped with the stride; absent, the off arm swings with the gait as before)
+          const rd0 = (ctx.swings.readies ?? [{ clip: 'mv_ready' }]).find((rd) => !rd.strike);
+          if (ctx.swings.offhand === 'still' && rd0 && typeof swings[rd0.clip] === 'function') {
+            const stance = swings[rd0.clip](0);
+            for (const g of CARRY_GAITS) if (clipsIn[g]) clipsIn = { ...clipsIn, [g]: offhandClip(clipsIn[g], stance, layeredClip, R) };
           }
           held = { item: hg.item, class: cls, reach: Math.round((hg.length + 0.65) * 100) / 100, seconds: HELD_STRIKE[cls].seconds, damage: HELD_STRIKE[cls].damage };
         }

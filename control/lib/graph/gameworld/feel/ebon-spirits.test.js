@@ -62,3 +62,15 @@ describe('the knight\'s roll', () => {
     expect(feelRule('fallen-angel').dive).toBeUndefined();
   });
 });
+
+// THE KNIGHT ON THE MOVE: W runs into the duel as out of it (combat.run), and the shield arm is carried, not pumped
+// (its weapon's `offhand: 'still'`, lowered onto the moveset the hero's clips are baked from)
+import { lowerArsenal, readArsenal, EBON_ARSENAL, FALLEN_ANGEL_ARSENAL } from '../combos.js';
+describe('the knight on the move', () => {
+  it('carries the shield still; a weapon that says nothing swings its off arm; a wrong word is refused', () => {
+    expect(lowerArsenal(EBON_ARSENAL)[0].moveset.offhand).toBe('still');
+    expect(lowerArsenal(FALLEN_ANGEL_ARSENAL).every((W) => W.moveset.offhand === undefined)).toBe(true);
+    expect(() => readArsenal({ ...EBON_ARSENAL, weapons: [{ ...EBON_ARSENAL.weapons[0], offhand: 'swing' }] })).toThrow(/offhand is 'still'/);
+  });
+});
+

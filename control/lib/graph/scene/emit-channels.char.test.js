@@ -1320,3 +1320,6 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // emission over them: every fixture that embeds the controllable runtime (the knight's seams above, the dive's `boost`,
 // the boss not yet on the field), and the pages this branch's channels reach (the shaft's ray, a steady fire, the mana
 // HUD's event fields). Every other page is the candidate's, byte for byte.
+// Re-pinned 2026-12-02 (1130-ebon-spirits-rail: the run at the sprint): every fixture that embeds the controllable
+// runtime, its platform rule's opt-in `runSprint` (a card's `ground.pace: 'sprint'`: W runs the sprint with nothing held).
+// No fixture's rule says it, so each page moves only by the runtime's text; every other page is byte-identical.

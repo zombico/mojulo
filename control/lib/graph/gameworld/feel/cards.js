@@ -368,7 +368,8 @@ export const POLES = Object.freeze({
   'ebon-spirits': { demo: ['move', 'sprint', 'attack', 'charge', 'dodge', 'guard', 'lock', 'spar'], name: 'Ebon Spirits', after: 'God of War, Dark Souls', base: 'realistic', view: { camera: 'shoulder', D: 4, h: 2.3, off: 0.55, pitch: 0.16 }, stage: 'ruins',
     says: 'offense and defense, leaning to defense: slower deliberate movement, no jump, committed blows on one stamina pool, a short freeze on a light and a held one on a heavy, a roll with invincible frames, the lock-on, the parry',
     set: {
-      ground: { walk: 1.6, run: 4.2, sprint: 6.2, accel: 9, decel: 13, turn: 720 },
+      // (`pace: 'sprint'`: W runs the sprint, the heroic run, with nothing held; Z walks)
+      ground: { walk: 1.6, run: 4.2, sprint: 6.2, accel: 9, decel: 13, turn: 720, pace: 'sprint' },
       // (`none`: no jump at all, the press dropped; its gather and height kept so the template still blends toward a
       // template that jumps)
       jump: { commit: 8, height: 0.5, none: true },

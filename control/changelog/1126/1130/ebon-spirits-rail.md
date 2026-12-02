@@ -327,3 +327,9 @@
   `rooms: { <room>: { only: true } }` lays that room by itself on the ground, its entry and its goal, a room the template
   stands a storey up over another taking that room's size where it gives none (era/programs.js). `ebonLevelPlan(id)`
   lays the arena so; `ebonLevelPlan(id, { walk: true })` keeps the whole building, fought room by room to its shrine.
+- The Warrior runs the sprint, the heroic run, on W with nothing held, where he had jogged until F was held; it spends no
+  stamina, Z still walks and backing off keeps the run. A feel card's `ground.pace: 'sprint'` says so (feel/lower.js,
+  the platform rule's `runSprint`: the sprint's pace, stride and clip running forward). And he carries his shield: a
+  weapon's `offhand: 'still'` holds the off arm where the fighting stance holds it through the walk, the run and the
+  sprint, a small sway with the step, where it pumped with the stride (hero-swing-body.js `offhandClip`); the sword arm
+  keeps its carry. The knight's sword and shield say it.

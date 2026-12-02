@@ -165,6 +165,9 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
   else if (Gd.sprint > Gd.run) {
     const St = { ...STAMINA, ...(C.stamina ?? {}) };
     put('ground.sprint', 'stamina', true); rule.boostSpeed = Gd.sprint;
+    // (the run AT the sprint, the card's `ground.pace: 'sprint'`: W runs the sprint with nothing held, rules-platform.js
+    // `runSprint`; the boost held spends the pool at the same pace)
+    if (Gd.pace === 'sprint') put('ground.pace', 'runSprint', true);
     rule.boostMax = St.seconds; rule.boostRegen = r4(St.seconds / St.refill); rule.overheatRegen = r4(St.seconds / St.winded); rule.boostUnlockFrac = St.unlock ?? 1;
     // (a Souls pool, the card's own `stamina`: it waits `delay` s after a spend before it refills, and refills at `guard`
     // of its rate while the guard is up; rules-platform.js `boostDelay`, `boostGuardRegen`)

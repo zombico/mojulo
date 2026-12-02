@@ -293,6 +293,11 @@ export function buildRulesPlatform(E) {
       if (e.grounded) e.sprintK = push ? Math.min(1, (e.sprintK || 0) + dt / S.build) : Math.max(0, (e.sprintK || 0) - dt / S.fall);
       if (e.sprintK > 0) speed += (S.speed - speed) * e.sprintK;
     }
+    // THE RUN AT THE SPRINT (opt-in `runSprint`, a feel card's `ground.pace: 'sprint'`): a person running forward with
+    // nothing held runs the sprint, its pace, its stride and its clip, and spends no stamina (the boost held spends it at
+    // the same pace); backing off and stepping aside keep the run, the walk key the walk. Absent, the run as it was
+    const runSprint = r.runSprint === true && sprints && walker && !walking && fwdIn > 0 && Math.abs(fwdIn) >= Math.abs(sideIn);
+    if (runSprint) speed = boostSpeed;
     if (walker && travel > 1e-6) {
       const pace = walking ? (combatOn ? r.combat.speed : r.walkSpeed) * Math.min(1, combatOn ? travel : travel / runAt) : r.walkSpeed + (speed - r.walkSpeed) * (travel - runAt) / (1 - runAt);
       speed = pace / travel;
@@ -684,7 +689,7 @@ export function buildRulesPlatform(E) {
     // body side-STEPS when strafing, walks when going fore/aft — same `speed`, so the cadence matches)
     // and its signed distance drives the phase (back-walk + left/right side-steps play it opposite ways).
     // (a sprint's stride the run's half again, `sprintStride`, so its legs cycle as a sprint's, never a run's spun up)
-    const strideLen = boosting && sprints ? (r.sprintStride ?? (r.stride ?? 2.4) * 1.45) : (r.stride ?? 2.4);
+    const strideLen = (boosting || runSprint) && sprints ? (r.sprintStride ?? (r.stride ?? 2.4) * 1.45) : (r.stride ?? 2.4);
     // the directional flight clip: dominant axis picks side vs fore/aft
     // side dashes are DIRECTIONAL (bs > 0 = right): the flying-kick clips. Bodies baked before
     // the split fall back boost_right/left → boost_side → forward in the renderer.
@@ -840,7 +845,7 @@ export function buildRulesPlatform(E) {
     e.thrustYaw = boosting ? Math.atan2(bs / bn, bf / bn) : 0;
 
     // (a sprint on the ground plays the body's own `sprint` clip, the run's where it has none: the page falls back)
-    if (boosting && sprints && e.locomotion === 'forward') e.locomotion = 'sprint';
+    if ((boosting || runSprint) && sprints && e.locomotion === 'forward') e.locomotion = 'sprint';
 
     // BOOST GAUGE bookkeeping (opt-in): charge this frame's costs, regen when the thrusters are
     // cold, and latch/clear the empty-lock. `e.boost` is the live seconds-of-thrust remaining;

@@ -108,3 +108,24 @@ describe('the roll and the jump', () => {
     expect(A.p.grounded).not.toBe(false);
   });
 });
+
+// THE RUN AT THE SPRINT (the card's `ground.pace: 'sprint'`, rules-platform.js `runSprint`): W runs the sprint with
+// nothing held and spends nothing; the walk key walks; backing off keeps the run. A rule without it runs the run
+describe('the knight runs at the sprint', () => {
+  const runner = (rule) => { const w = CW.createWorld({ entities: [{ id: 'p', pilotable: true, rule: { ...rule, type: 'platform', eye: 0, walkSpeed: 1.6 }, body: { type: 'box', size: [0.6, 0.6, 1.8], hp: 100, radius: 0.35 }, transform: { pos: [0, 0, 0], heading: 0 } }] }), p = w.byId.p;
+    // (the pace measured over the last half second of the run, its build-up behind it)
+    const go = (inp, n = 90) => { for (let i = 0; i < n - 30; i++) CW.stepWorld(w, inp, DT, { ground: () => 0 }); const a = [...p.transform.pos]; for (let i = 0; i < 30; i++) CW.stepWorld(w, inp, DT, { ground: () => 0 }); return { loc: p.locomotion, sp: Math.hypot(p.transform.pos[0] - a[0], p.transform.pos[1] - a[1]) / (30 * DT), boost: p.boost }; };
+    go({}, 4); return go; };
+  it('W runs the sprint at its pace, the pool untouched; Z walks; S backs off at the run', () => {
+    expect(R.runSprint).toBe(true);
+    const go = runner(R), w = go({ forward: 1 });
+    expect(w.loc).toBe('sprint'); expect(w.sp).toBeCloseTo(R.boostSpeed, 1); expect(w.boost).toBe(R.boostMax);
+    expect(go({ forward: 1, walk: 1 })).toMatchObject({ loc: 'walk' });
+    const back = go({ forward: -1 });
+    expect(back.loc).not.toBe('sprint'); expect(back.sp).toBeCloseTo(R.speed, 1);
+  });
+  it('a rule that says nothing runs the run', () => {
+    const { runSprint: _r, ...plain } = R, w = runner(plain)({ forward: 1 });
+    expect(w.loc).toBe('forward'); expect(w.sp).toBeCloseTo(R.speed, 1);
+  });
+});

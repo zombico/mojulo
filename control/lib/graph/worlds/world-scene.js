@@ -231,7 +231,9 @@ function movesOf(rule, name) {
     ...Ws.filter((W) => W.guard && W.guard.clip).map((W) => [W.guard.clip, { clip: W.guard.clip, pose: W.guard.pose }])]).values()];
   // (and the arsenal's sword art: how the blades are swung, hero-swing-body.js SWING_STYLES)
   const art = mine.map((W) => W.moveset.art).find(Boolean);
-  return { moves, readies, ...(aims.length ? { aims } : {}), ...(art ? { art } : {}) };
+  // (and the off arm held still on the move, a weapon's `offhand`: hero-swing-body.js offhandClip)
+  const offhand = mine.map((W) => W.moveset.offhand).find(Boolean);
+  return { moves, readies, ...(aims.length ? { aims } : {}), ...(art ? { art } : {}), ...(offhand ? { offhand } : {}) };
 }
 /** A rig figure's drawn bounds at its own scale (its parts' rest corners, z up): { h, ext } (its height, its longest
  * extent across the ground), or null for a figure with no packed corners. */

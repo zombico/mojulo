@@ -368,7 +368,8 @@ export const EBON_ARSENAL = Object.freeze({
   stamina: true,
   poise: { minion: 30, elite: 60, miniboss: 85, boss: 110, regen: 13 },
   weapons: [
-    { id: 'sword', name: 'Sword and shield', figure: 'drawn', guard: 'shield',
+    // (the shield arm held where the stance holds it while the knight moves: a shield carried, never pumped)
+    { id: 'sword', name: 'Sword and shield', figure: 'drawn', guard: 'shield', offhand: 'still',
       moves: {
         'cut-1': { swing: 'neutral', role: 'opener', frames: 44, cancel: 34, contact: [0.41, 0.5], travel: { kind: 'step', m: 0.3 }, damage: 1, stamina: 18, poise: 14 },
         'cut-2': { swing: 'left', role: 'filler', frames: 46, cancel: 36, contact: [0.41, 0.5], travel: { kind: 'step', m: 0.3 }, damage: 1.1, stamina: 18, poise: 14 },
@@ -499,7 +500,10 @@ export function readArsenal(A) {
     if (!isObj(W) || typeof W.id !== 'string' || !W.id) no(`${at} is { id, name?, figure?, held?, reach?, damage?, moves, combos }`);
     if (ids.has(W.id)) no(`${at}: '${W.id}' twice`);
     ids.add(W.id);
-    for (const k of Object.keys(W)) if (!['id', 'name', 'figure', 'sidearm', 'guard', 'reach', 'damage', 'moves', 'combos', 'held'].includes(k)) no(`${at}.${k} is not part of a weapon`);
+    for (const k of Object.keys(W)) if (!['id', 'name', 'figure', 'sidearm', 'guard', 'reach', 'damage', 'moves', 'combos', 'held', 'offhand'].includes(k)) no(`${at}.${k} is not part of a weapon`);
+    // (its OFF ARM on the move: 'still' held where the fighting stance holds it through the walk and the run, a shield
+    // carried and not pumped with the stride; absent, the off arm swings with the gait)
+    if (W.offhand !== undefined && W.offhand !== 'still') no(`${at}.offhand is 'still' (the off arm held as the stance holds it while the hero moves), or absent: it swings with the gait`);
     // (a weapon HELD as its own item, `held`: an item's build words (equipment, its `item` a staff, a spear…), worn in the
     // right hand of a hero of its own, the blade on the back; it shows in combat while the weapon is up and is gone out of
     // it: manifested, never holstered. gameworld/runner.js mints that hero, levels.js names it `combat.held`)
@@ -534,6 +538,6 @@ export function lowerArsenal(A0) {
     ...(guardOf(W) ? { guard: { clip: `mv_guard_${W.id}`, pose: guardOf(W) === 'parry' ? 'shield' : guardOf(W), ...(guardOf(W) === 'shield' ? { prop: 'shield' } : {}) } } : {}),
     ...(sidOf(W) ? { sidearm: sideOf(sidOf(W)) } : {}),
     // (each weapon's clips its own: mv_<weapon>_<move>, its stance mv_<weapon>_ready)
-    moveset: { ...lowerCombos({ ...(A.timing ? { timing: A.timing } : {}), moves: W.moves, combos: W.combos }, { prefix: `${W.id}_` }), ...(A.juggle ? { air: lowerJuggle(A.juggle).air } : {}), ...(A.art && A.art !== 'realistic' ? { art: A.art } : {}), ...(A.mp ? { mp: { max: A.mp.max, regen: A.mp.regen ?? 0, onHit: A.mp.onHit ?? 0 } } : {}), ...(A.switch === 'cancel' ? { swap: true } : {}), ...(A.stamina ? { stamina: true } : {}), ...(A.poise ? { poise: true } : {}) } }));
+    moveset: { ...lowerCombos({ ...(A.timing ? { timing: A.timing } : {}), moves: W.moves, combos: W.combos }, { prefix: `${W.id}_` }), ...(A.juggle ? { air: lowerJuggle(A.juggle).air } : {}), ...(A.art && A.art !== 'realistic' ? { art: A.art } : {}), ...(A.mp ? { mp: { max: A.mp.max, regen: A.mp.regen ?? 0, onHit: A.mp.onHit ?? 0 } } : {}), ...(A.switch === 'cancel' ? { swap: true } : {}), ...(A.stamina ? { stamina: true } : {}), ...(A.poise ? { poise: true } : {}), ...(W.offhand ? { offhand: W.offhand } : {}) } }));
 }
 export const strikesOf = (A) => [...new Set(readArsenal(A).weapons.flatMap((W) => Object.values(W.moves).filter((m) => m.strike).map((m) => m.strike)))];
