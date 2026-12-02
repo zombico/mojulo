@@ -156,7 +156,7 @@ describe('composed goals: what a level is played for, read from the prompt', () 
     expect(fingerprint(unladdered(unaudited(hero)))).toBe('57dd1bea');   // (3498540d -> 3229f9a0: the play grade, above)
     expect(fingerprint(unaudited(orders))).toBe('a804ed8f');   // (642958c3 -> aa47dab1: the play grade, above; c97f28f9 -> b57152eb: the cube's box, above)
     expect(fingerprint(unaudited(ground))).toBe('5d4a69f7');   // (eadb7584 -> b14f4c0f: the play grade, above)
-    expect(fingerprint(unaudited(hero))).toBe('a3761537');   // (4e44b89a -> 2448f711: the play grade; -> 323e54e5: the sprint clip, above)
+    expect(fingerprint(unaudited(hero))).toBe('799041b1');   // (4e44b89a -> 2448f711: the play grade; -> 323e54e5: the sprint clip, above; a3761537 -> 799041b1: its own sprint, above)
   }, 300000);
 
   it('a dungeon is indoors: building levels in a room kit, the goals laid in their rooms, made by the run', () => {
