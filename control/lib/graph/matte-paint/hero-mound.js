@@ -12,6 +12,8 @@
  *   fall.
  *   The MATTER: ROCK where the form is steep or high (a mesa's walls), GRASS where it lies back below (the world's own
  *   ramps, walked by the light); a crisp snow line where the world has snow ramps is not painted yet.
+ *   SNOW over a snow line (`snow`), wandering down the gullies, white where the sun finds it and blue in its shade; MIST
+ *   lying in its foot (`mist`), thinning up the slope, as a valley holds it.
  *   The LIGHT: the world's sun as it falls on each column of the arc (its own facing), the form turned toward it lit up
  *   its ramp and away from it shaded down; the light a touch warmer, the shade cooler.
  *
@@ -19,7 +21,8 @@
  *   heroMoundKey(spec) / readHeroMoundKey(key)   the key a mound is drawn by: every word of it in the key
  *   paintHeroMound(spec) → { W, H, rgba, url }   column x across the arc (its angle from a0 to a1), row 0 its top
  *   moundTop(spec) → (u) → metres                its skyline across the arc (u 0..1)
- *   spec: { shape, seed, R, a0, a1, zLo, zTop, H, ppm, grass: [hex…], rock: [hex…], far: [hex…], sun: [x, y, z] }
+ *   spec: { shape, seed, R, a0, a1, zLo, zTop, H, ppm, grass: [hex…], rock: [hex…], far: [hex…], sun: [x, y, z], snow?
+ *         (a share of its height capped in snow, 0 none), mist? (0..1, a valley's mist in its foot), mistColour? hex }
  *
  * Pure: seeded noise only (era/dirt.js), integer-exact; the same spec, the same bytes.
  */
@@ -41,7 +44,7 @@ export const MOUND_SHAPES = Object.freeze(['peak', 'mesa']);
  *  `foot`); how far along its ramps the shade and the light reach (`ramp`, the middle stops: a mound is no glow); a
  *  peak's facets (how many ridges fan down from its summit, how deep each facet's crease stands, how its ridges bend as
  *  they fall, how soft the crease, and how far each facet's own tone strays). */
-export const MOUND_PAINT = Object.freeze({ ppm: 5, crag: 0.035, cragStride: 7, spur: 0.42, gully: 0.13, fan: 0.55, dome: 0.75, facing: 0.25, turn: 1.4, value: 0.42, temper: 0.07, rock: Object.freeze({ steep: Object.freeze([1.1, 1.9]), high: Object.freeze([0.58, 0.85]) }), air: 0.32, foot: 0.55, ramp: Object.freeze([0.12, 0.62]), facets: 5, facet: 0.55, bend: 0.18, crease: 0.04, tone: 0.1 });
+export const MOUND_PAINT = Object.freeze({ ppm: 5, crag: 0.035, cragStride: 7, spur: 0.42, gully: 0.13, fan: 0.55, dome: 0.75, facing: 0.25, turn: 1.4, value: 0.42, temper: 0.07, rock: Object.freeze({ steep: Object.freeze([1.1, 1.9]), high: Object.freeze([0.58, 0.85]) }), air: 0.32, foot: 0.55, ramp: Object.freeze([0.12, 0.62]), facets: 5, facet: 0.55, bend: 0.18, crease: 0.12, tone: 0.1 });
 
 /** The mound's skyline across its arc (u 0..1), in metres over zLo's land (its own seeded summit and shoulder). */
 export function moundTop(s) {
@@ -71,21 +74,21 @@ export function readMound(v, at = 'trail.mound') {
 }
 
 export function heroMoundKey(s) {
-  return `heromound:${[s.shape, s.seed, r3(s.R), r3(s.a0), r3(s.a1), r3(s.zLo), r3(s.zTop), r3(s.H), r3(s.ppm), s.grass.map((h) => h.slice(1)).join('.'), s.rock.map((h) => h.slice(1)).join('.'), s.far.map((h) => h.slice(1)).join('.'), s.sun.map(r3).join('_')].join(':')}`;
+  return `heromound:${[s.shape, s.seed, r3(s.R), r3(s.a0), r3(s.a1), r3(s.zLo), r3(s.zTop), r3(s.H), r3(s.ppm), s.grass.map((h) => h.slice(1)).join('.'), s.rock.map((h) => h.slice(1)).join('.'), s.far.map((h) => h.slice(1)).join('.'), s.sun.map(r3).join('_'), r3(s.snow ?? 0), r3(s.mist ?? 0), (s.mistColour ?? '#ffffff').slice(1)].join(':')}`;
 }
 export function readHeroMoundKey(key) {
   if (typeof key !== 'string' || !key.startsWith('heromound:')) return null;
   const p = key.slice('heromound:'.length).split(':');
-  if (p.length !== 13 || !MOUND_SHAPES.includes(p[0])) return null;
+  if (p.length !== 16 || !MOUND_SHAPES.includes(p[0])) return null;
   const ramp = (q) => q.split('.').map((h) => `#${h}`);
-  return { shape: p[0], seed: +p[1], R: +p[2], a0: +p[3], a1: +p[4], zLo: +p[5], zTop: +p[6], H: +p[7], ppm: +p[8], grass: ramp(p[9]), rock: ramp(p[10]), far: ramp(p[11]), sun: p[12].split('_').map(Number) };
+  return { shape: p[0], seed: +p[1], R: +p[2], a0: +p[3], a1: +p[4], zLo: +p[5], zTop: +p[6], H: +p[7], ppm: +p[8], grass: ramp(p[9]), rock: ramp(p[10]), far: ramp(p[11]), sun: p[12].split('_').map(Number), snow: +p[13], mist: +p[14], mistColour: `#${p[15]}` };
 }
 
 /** The mound, painted (above). */
 export function paintHeroMound(s) {
   const P = MOUND_PAINT, span = Math.abs(s.a1 - s.a0) * s.R, W = Math.max(8, Math.round(span * s.ppm)), H = Math.max(8, Math.round((s.zTop - s.zLo) * s.ppm));
   const S = (s.seed | 0) + 5201, top0 = moundTop(s), u0 = 0.42 + 0.16 * hash3(1, 0, (s.seed | 0) + 5101);
-  const ramps = { grass: s.grass.map((h) => hexRgb(h).map(lin)), rock: s.rock.map((h) => hexRgb(h).map(lin)), far: s.far.map((h) => hexRgb(h).map(lin)) };
+  const ramps = { grass: s.grass.map((h) => hexRgb(h).map(lin)), rock: s.rock.map((h) => hexRgb(h).map(lin)), far: s.far.map((h) => hexRgb(h).map(lin)) }, mistC = hexRgb(s.mistColour ?? '#ffffff').map(lin);
   const at = (R, t) => { const last = R.length - 1, x = Math.max(0, Math.min(last, t * last)), i = Math.min(last - 1, Math.floor(x)), f = x - i; return R[i].map((v, j) => v + (R[i + 1][j] - v) * f); };
   // (the skyline in metres over zLo, cragged)
   const topAt = (u) => { const m = u * span, q = vnoise(m / P.cragStride, 0.5, S + 1); return s.zLo + top0(u) + s.H * P.crag * ((1 - Math.abs(2 * q - 1)) ** 2 + (vnoise(m / (P.cragStride * 0.35), 1.7, S + 3) - 0.5) * 0.6); };
@@ -125,9 +128,18 @@ export function paintHeroMound(s) {
       // (a peak's facet its own painterly tone, a little lighter or darker than its neighbours)
       const val = (1 + g * P.value * 0.5) * (s.shape === 'peak' && z < top ? 1 + P.tone * (hash3(facetAt(m, z).i, 3, S) - 0.5) * 2 : 1);
       let c = cg.map((w0, j) => (w0 * (1 - q) + cr[j] * q) * val * (1 + P.temper * g * [1, 0.2, -1][j]));
+      // (SNOW over its snow line (`snow`, a share of its height; a peak's), the line wandering down the gullies and up the
+      // spurs: white where the sun finds it, the sky's blue in its shade)
+      if (s.snow > 0) {
+        const line = s.zLo + s.H * (1 - s.snow) + s.H * 0.08 * (vnoise(m / 11, 0.5, S + 51) - 0.5) * 2 - 6 * (form(m, z) - form(m, z + 3)) / 3;
+        const w = smooth(line - 1.2, line + 1.2, z);
+        if (w > 0) { const snowLit = [1, 0.985, 0.95].map((v) => v * (0.82 + 0.18 * lit)), snowShade = at(ramps.far, 0.75).map((v) => v * 0.95), sc = snowShade.map((v, j) => mix(v, snowLit[j], smooth(0.35, 0.65, lit))); c = c.map((w0, j) => mix(w0, sc[j], w)); }
+      }
       // (seen through the air at its distance, its foot more: the far ramp's nearest stop)
       const air = P.air + (P.foot - P.air) * (1 - smooth(s.zLo, s.zLo + 0.45 * s.H, z)), fa = at(ramps.far, 0.35);
       c = c.map((w0, j) => Math.min(1, mix(w0, fa[j], air)));
+      // (MIST, `mist`: a valley's lying in its foot, the light's own colour, thinning up the slope)
+      if (s.mist > 0) { const mw = s.mist * (1 - smooth(s.zLo + 4, s.zLo + 4 + 0.35 * s.H, z + 3 * (vnoise(m / 23, 3.5, S + 61) - 0.5))); if (mw > 0) c = c.map((w0, j) => mix(w0, mistC[j], mw)); }
       for (let j = 0; j < 3; j++) rgba[i + j] = srgb(c[j]);
       rgba[i + 3] = 255;
     }

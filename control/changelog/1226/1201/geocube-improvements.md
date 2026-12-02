@@ -254,3 +254,20 @@
 - A painted far *range* (every far ridge as a strip) was tried and is not kept. At 120 to 260 m the cube's air takes
   its relief, and on a page without that air the flat stepped ridges read better.
 
+**A painted backdrop: ranks of mountains, snow, mist and happy little trees.**
+
+- A trail's `backdrop` (`true`, or `{ peaks?, snow?, trees?, mist? }`; `matte-paint/backdrop.js`) composes the walk's
+  background as a background painter does. It is opt-in.
+  - The back rank: one or two tall peaks, capped in snow over a wandering snow line, white where the sun finds it and
+    blue in its shade.
+  - The middle rank: lower peaks off to a side.
+  - Mist lying in every valley's foot, thinning up the slope.
+  - A painted tree line along the land's edge in front: rows of firs one behind another
+    (`matte-paint/tree-line.js`), each fir a stack of tiers lit along its sunward side, the back rows paler through
+    the air, mist along their foot.
+  - On a land with no green (an airless world) it is ranks of mesas, bare.
+- Each piece is a hero mound's card arc (above), painted coarser the farther it stands. Measured on the meadow stage and
+  the toy hill: about 290 KB of textures a page (about 4 to 7% of it), 162 more quads, and no measurable build time
+  (painted once and kept by its key).
+- The mound painter takes `snow` and `mist` (`matte-paint/hero-mound.js`).
+

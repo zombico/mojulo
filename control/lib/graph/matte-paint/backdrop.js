@@ -1,0 +1,52 @@
+/**
+ * THE PAINTED BACKDROP — a trail's backdrop composed as a background painter composes one (`trail.backdrop`, laid by
+ * era/isekai.js): ranks of painted mountains (matte-paint/hero-mound.js) one behind another, the back rank tall and
+ * capped in snow, the middle rank lower and off to a side, mist lying in every valley's foot, and a painted tree line
+ * (matte-paint/tree-line.js) along the land's edge in front of them. The world's own colours and its own sun; snow and
+ * trees only where the world has a green land (an airless world takes mesas, bare).
+ *
+ *   readBackdrop(v)       a trail's `backdrop` (true, or { peaks?, snow?, trees?, mist? }) → the words | null
+ *   planBackdrop(B, { seed, green })  → the pieces, back to front: { kind: 'mound', M (hero-mound's words), snow, mist,
+ *                         ppm } | { kind: 'trees', distance, width, height, mist, ppm }
+ *
+ * Pure: a hash of the seed places every piece.
+ */
+import { hash3 } from '../era/dirt.js';
+
+export const BACKDROP_DEFAULT = Object.freeze({ peaks: 3, snow: true, trees: true, mist: 0.5 });
+/** How the ranks stand (metres past the land's far edge, the mound's height and breadth, the strip's pixels a metre: the
+ *  back rank coarser than the front, the page's cost kept to what it can see). */
+export const BACKDROP_RANKS = Object.freeze({
+  back: Object.freeze({ distance: [45, 75], height: [52, 72], width: [170, 230], snow: 0.34, ppm: 2.5 }),
+  middle: Object.freeze({ distance: [12, 24], height: [24, 34], width: [100, 140], ppm: 4 }),
+  trees: Object.freeze({ distance: 1, width: 260, height: 16, ppm: 5 }),
+});
+
+/** A trail's `backdrop`: true, or { peaks?: 1..5, snow?: boolean, trees?: boolean, mist?: 0..1 }; false/absent → null. */
+export function readBackdrop(v, at = 'trail.backdrop') {
+  if (v === undefined || v === null || v === false) return null;
+  if (v === true) return { ...BACKDROP_DEFAULT };
+  if (typeof v !== 'object' || Array.isArray(v)) throw new Error(`stage: ${at} is true, or { peaks?, snow?, trees?, mist? }: painted mountains behind the walk, snow on the far ones, mist in their valleys, a tree line before them`);
+  for (const k of Object.keys(v)) if (!(k in BACKDROP_DEFAULT)) throw new Error(`stage: ${at}.${k} is not a setting (${Object.keys(BACKDROP_DEFAULT).join(', ')})`);
+  const B = { ...BACKDROP_DEFAULT, ...v };
+  if (!(Number.isInteger(B.peaks) && B.peaks >= 1 && B.peaks <= 5)) throw new Error(`stage: ${at}.peaks is 1 to 5`);
+  if (typeof B.snow !== 'boolean' || typeof B.trees !== 'boolean') throw new Error(`stage: ${at}.snow and .trees are true or false`);
+  if (!(typeof B.mist === 'number' && B.mist >= 0 && B.mist <= 1)) throw new Error(`stage: ${at}.mist is 0 to 1`);
+  return B;
+}
+
+/** The backdrop's pieces, back to front (above). `green`: the world has a green land (snow and trees are its). */
+export function planBackdrop(B, { seed = 1, green = true } = {}) {
+  const S = (seed | 0) + 7101, mix = (r, t) => r[0] + (r[1] - r[0]) * t, out = [];
+  const nBack = Math.max(1, Math.ceil(B.peaks * 0.6)), nMid = B.peaks - nBack, shape = green ? 'peak' : 'mesa';
+  for (let i = 0; i < nBack; i++) {
+    const R = BACKDROP_RANKS.back, side = nBack === 1 ? (hash3(i, 1, S) - 0.5) * 0.5 : mix([-0.75, 0.75], i / (nBack - 1)) + (hash3(i, 1, S) - 0.5) * 0.3;
+    out.push({ kind: 'mound', M: { shape, side, distance: mix(R.distance, hash3(i, 2, S)), height: mix(R.height, hash3(i, 3, S)), width: mix(R.width, hash3(i, 4, S)) }, snow: green && B.snow ? R.snow : 0, mist: B.mist, ppm: R.ppm, seed: i + 1 });
+  }
+  for (let i = 0; i < nMid; i++) {
+    const R = BACKDROP_RANKS.middle, side = (i % 2 ? 1 : -1) * (0.45 + 0.35 * hash3(i, 5, S));
+    out.push({ kind: 'mound', M: { shape: green ? 'peak' : 'mesa', side, distance: mix(R.distance, hash3(i, 6, S)), height: mix(R.height, hash3(i, 7, S)), width: mix(R.width, hash3(i, 8, S)) }, snow: 0, mist: B.mist, ppm: R.ppm, seed: 11 + i });
+  }
+  if (green && B.trees) { const R = BACKDROP_RANKS.trees; out.push({ kind: 'trees', distance: R.distance, width: R.width, height: R.height, mist: B.mist * 0.6, ppm: R.ppm, seed: 21 }); }
+  return out;
+}
