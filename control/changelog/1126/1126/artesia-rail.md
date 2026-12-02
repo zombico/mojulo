@@ -414,11 +414,12 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   felled one. A plain held strike now lands the hero's blow by its class (a normal blade's cut one blow, a light's half,
   a heavy's one and a half). A moveset weighs its own, as it did.
 - **A foe's own toughness** (`foes/resolve.js` `downs`, a bestiary entry's `downs`): the hero's blows it takes to fall,
-  1 to 20, over its class's at its rank. Absent, the class's.
-- **Ceres's bands** (`artesia.js` `ceresBand`, `CERES_BAND`; `world-map.js` `approachLevel` `waves`): its goblins are
-  worth one blow (with the action genre's health, two cuts: a string's forehand and backhand fell one and its overhead
-  opens the next), the coast road's ambush stands three and four more come after them, and each of Lagoona's fights
-  with grunts stands two more of them.
+  1 to 20, over its class's at its rank. Absent, the class's. And a bestiary entry's `hp` (`gameworld/foes.js`
+  standFoe): its health as the game plays it, a number the designer names, over the class's, the rank's and the
+  genre's.
+- **Ceres's bands** (`artesia.js` `ceresBand`, `CERES_BAND`; `world-map.js` `approachLevel` `waves`): its goblins stand
+  at 50 health (three cuts of her sword, a whole string), the coast road's ambush stands three and four more come after
+  them, and each of Lagoona's fights with grunts stands two more of them.
 - **The HUD tells where, not what** (the second playtest: never spoil what is coming):
   - **The way on** (`level/guide.js` `HIDDEN`): a fight, a find, a secret or a climax is shown as the place it is in
     (the segment's name, with the bearing and the metres), never as what waits there. "An ambush on the coast road" is

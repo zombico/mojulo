@@ -196,11 +196,11 @@ describe('the approach', () => {
     expect(ceresWorld({ ...W, story: [], quests: [] }).story).toEqual([]);
   }, 60_000);
 
-  it('its bands: goblins worth one blow, three and four on the coast road, two more in each of Lagoona\'s grunt fights', () => {
+  it('its bands: goblins at 50 health, three and four on the coast road, two more in each of Lagoona\'s grunt fights', () => {
     const W = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }).world;
     const gob = Object.entries(W.foes).filter(([, e]) => e.skin?.people === 'goblin');
     expect(gob.length).toBeGreaterThan(0);
-    for (const [id, e] of gob) expect(e.downs, id).toBe(e.class === 'lobber' ? CERES_BAND.lobber : CERES_BAND.downs);
+    for (const [id, e] of gob) expect(e.hp, id).toBe(CERES_BAND.hp);
     const fights = (id) => W.levels[id].glyphs.sketch.scenario.beats.filter((b) => b.foes).map((b) => b.foes.grunt ?? 0);
     expect(fights(APPROACH.id).slice(0, 2)).toEqual([...CERES_BAND.ambush]);
     // (each over the casting call's own count: the climax keeps its dragon alone)
@@ -208,6 +208,8 @@ describe('the approach', () => {
     const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
     const g = m.entities.filter((e) => e.team === 'foes');
     expect([g.length, g.filter((e) => !e.dormant).length]).toEqual([CERES_BAND.ambush[0] + CERES_BAND.ambush[1], CERES_BAND.ambush[0]]);
+    // (each at its health as the game plays it, over the genre's scaling)
+    expect([...new Set(g.map((e) => e.body.hp))]).toEqual([CERES_BAND.hp]);
   });
   it('its page: on foot in the exile\'s cloak, no fairy yet, the cloak cast off at the encounter; the second wave the one whose falls raise the win, Rhayu standing there', () => {
     const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;

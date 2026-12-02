@@ -352,14 +352,14 @@ export const ARTESIA_WARDROBE = deepFreeze({
 });
 
 /**
- * CERES'S BANDS: an action game's fodder, cut through in strings. Its goblins are worth one of her blows (`downs`,
- * gameworld/foes.js; with the genre's health, two cuts of her sword: a string's forehand and backhand fell one and its
- * overhead opens the next), the coast road's ambush stands three and four more come after them, and each of Lagoona's
- * fights with grunts stands two more of them. Laid over the casting call (pitch-start.js).
+ * CERES'S BANDS: an action game's fodder, cut through in strings. Its goblins stand at 50 health (`hp`,
+ * gameworld/foes.js: three cuts of her sword, a whole string, the forehand, the backhand and the overhead), the coast
+ * road's ambush stands three and four more come after them, and each of Lagoona's fights with grunts stands two more of
+ * them. Laid over the casting call (pitch-start.js).
  */
-export const CERES_BAND = Object.freeze({ downs: 1, lobber: 1, ambush: Object.freeze([3, 4]), more: 2 });
+export const CERES_BAND = Object.freeze({ hp: 50, ambush: Object.freeze([3, 4]), more: 2 });
 export function ceresBand(world) {
-  const foes = world.foes ? Object.fromEntries(Object.entries(world.foes).map(([id, e]) => [id, e && e.skin?.people === 'goblin' && e.downs === undefined ? { ...e, downs: e.class === 'lobber' ? CERES_BAND.lobber : CERES_BAND.downs } : e])) : world.foes;
+  const foes = world.foes ? Object.fromEntries(Object.entries(world.foes).map(([id, e]) => [id, e && e.skin?.people === 'goblin' && e.hp === undefined ? { ...e, hp: CERES_BAND.hp } : e])) : world.foes;
   const R = REGIONS[0].id, L = world.levels?.[R], beats = L?.glyphs?.sketch?.scenario?.beats;
   const more = Array.isArray(beats) ? beats.map((b) => (b.foes?.grunt && b.kind !== 'climax' ? { ...b, foes: { ...b.foes, grunt: b.foes.grunt + CERES_BAND.more } } : b)) : null;
   const levels = more ? { ...world.levels, [R]: { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: more } } } } } : world.levels;
