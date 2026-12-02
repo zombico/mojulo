@@ -37,7 +37,7 @@ import { wolfSquadronStart } from './wolf-squadron.js';
 import { blazeGunnerStart } from './blaze-gunner.js';
 import { rebelStormStart } from './rebel-storm.js';
 import { warlordsOfMarsStart } from './warlords-of-mars.js';
-import { ceresWorld } from './artesia.js';
+import { ceresWorld, ceresBand } from './artesia.js';
 import { composeGameworld } from './compose.js';
 import { GENRES, readGenre } from './intent.js';
 import { actionStarter } from './action-first-level.js';
@@ -161,6 +161,7 @@ export function pitchStart(world, { title } = {}) {
   // chain, artesia.js)
   // (and its foes cast: Ceres's fights are designed, its goblin band stood on them as a composed world's are, foe-casting.js
   // castingCall: the call's patch written, where design_game's readout would otherwise offer it as a next step)
-  const W = R.id === 'fable-of-artesia' ? withCast(ceresWorld(W1)) : W1;
+  // (and its bands over the cast: goblins that fall to two blows, more of them, artesia.js ceresBand)
+  const W = R.id === 'fable-of-artesia' ? ceresBand(withCast(ceresWorld(W1))) : W1;
   return { world: W, laid: { by: 'compose', from: S.starts, ...(V ? { variant: V.id } : {}), levels: Object.keys(W.levels), says: SAYS } };
 }

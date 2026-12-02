@@ -153,14 +153,15 @@ function terraces(G, steps) {
  * lock-on and the dodge (`after` the first), the way on held until both are won. Then the road on (`on`: what the way
  * on is said to be, a story's follow).
  *
- *   approachLevel({ name, town?, ridden?, foe?, on?, inSight? }) → { level, ambush: <beat id>, tile }   the level
+ *   approachLevel({ name, town?, ridden?, foe?, on?, inSight?, waves? }) → { level, ambush: <beat id>, tile }   the level
  *                                             recipe, the ambush's beat id (a story's place: levels.js stageSpots) and
  *                                             its tile. `inSight`: the ambush a tile up from where she arrives, in
  *                                             sight of it, for a story that opens on it in a scene (play starts in the
- *                                             fight, the lessons in it)
+ *                                             fight, the lessons in it). `waves`: how many stand in the ambush and how
+ *                                             many come after it ([1, 2]: a lesson; a band an action game cuts through)
  */
 export const APPROACH = Object.freeze({ ambush: 'ambush', rest: 'ambush-rest', road: 'road-on' });
-export function approachLevel({ name = 'the road', town = null, ridden = false, foe = 'grunt', on = null, inSight = false } = {}) {
+export function approachLevel({ name = 'the road', town = null, ridden = false, foe = 'grunt', on = null, inSight = false, waves = [1, 2] } = {}) {
   const size = WORLD_MAP.size, m = MID(size), S = 'A';
   const plan = { size, rows: [S], route: [S], key: { [S]: { name, fill: 'through', ...(town ? { town } : {}), ...(ridden ? { ride: 'up' } : {}) } } };
   const L = PLACE_LIGHT[name];
@@ -171,8 +172,8 @@ export function approachLevel({ name = 'the road', town = null, ridden = false, 
   const tile = [m, inSight ? 1 : size - 2], cap = name[0].toUpperCase() + name.slice(1);
   const beats = [
     { id: 'controls', at: S, kind: 'arrival', say: cap, teach: [...(ridden ? ['dismount'] : []), 'move', 'look', 'jump', 'sprint'], pace: 'calm' },
-    { id: APPROACH.ambush, at: S, tile, kind: 'fight', say: `An ambush on ${name}`, foes: { [foe]: 1 }, teach: 'strike', pace: 'tension' },
-    { id: APPROACH.rest, at: S, tile, kind: 'fight', say: `More come on ${name}`, foes: { [foe]: 2 }, teach: ['lock', 'dodge'], pace: 'peak', opens: true, after: APPROACH.ambush },
+    { id: APPROACH.ambush, at: S, tile, kind: 'fight', say: `An ambush on ${name}`, foes: { [foe]: waves[0] }, teach: 'strike', pace: 'tension' },
+    { id: APPROACH.rest, at: S, tile, kind: 'fight', say: `More come on ${name}`, foes: { [foe]: waves[1] }, teach: ['lock', 'dodge'], pace: 'peak', opens: true, after: APPROACH.ambush },
     { id: APPROACH.road, at: S, tile: out, kind: 'traverse', say: on ?? `On along ${name}`, pace: 'calm' },
   ];
   const heights = terraces(readGrid({ tile: WORLD_MAP.tile, plan }, 'glyphs'), { [S]: 0 });

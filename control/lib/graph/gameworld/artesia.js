@@ -313,7 +313,7 @@ export const CERES_FOLK = f({ named: CERES_NAMED, dress: f({ lagoona: 'coastal',
 /** The approach as a gameworld level: one block, walked onto, its ambush in sight (the story opens on it) and the road
  * on; Lagoona's light and cube. */
 export function ceresApproach({ geocube } = {}) {
-  const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, inSight: true, on: `Follow Rhayu to ${HARBOUR}` });
+  const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, inSight: true, waves: CERES_BAND.ambush, on: `Follow Rhayu to ${HARBOUR}` });
   const cube = regionCube(geocube, R);
   return { ...level, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }
@@ -350,6 +350,21 @@ export const ARTESIA_WARDROBE = deepFreeze({
   // jacket)
   "exile": {"name": "Exile", "unlock": {"flag": "ramba-falls", "slice": "story"}, "opening": {"level": "coast-road", "until": "robe-off"}, "looks": {"underlayer": {"type": "outfit", "style": {"id": "designed", "dials": {"stylize": 0.35, "fit": 0.6, "coverage": 1, "ornament": 2}, "language": {"top": {"family": "knit", "sleeve": "long", "hem": "hip", "fit": "fitted"}, "bottom": {"family": "woven", "leg": "long", "cut": "tapered", "into": "boots", "fit": "fitted"}, "outer": {"family": "woven", "sleeve": "long", "hem": "hip", "open": true, "fit": "fitted", "cloth": "leather"}, "feet": "boots", "tuck": true, "focal": "belt"}, "tones": {"Top": "#3a3440", "Bottom": "#2a2430", "Outer": "#5a4434", "Trim": "#8a7a6a", "Button": "#8a7a6a", "Buckle": "#8a7a6a", "Leather": "#3a2a24", "Shoes": "#2a2024"}}, "pieces": [{"kind": "cloak", "colour": "secondary", "hem": "calf", "hood": {"worn": "up", "point": "short", "depth": "deep"}, "wrap": 0.55, "lining": "#6a3a5a", "arms": false}, {"kind": "belt", "at": "waist", "width": 2.2, "drop": 0.4, "tall": false, "buckle": true}, {"kind": "bracers", "colour": "leather"}], "intent": {"palette": {"base": "#5a4434", "secondary": "#2e2836", "trim": "#8a7a6a", "accent": "#6a3a5a", "leather": "#3a2a24", "metal": "#8a7a6a"}, "symmetry": "asymmetric", "side": "R"}, "laws": 4}, "colour": {"palette": {"Top": "#3a3440", "Bottom": "#2a2430"}}}},
 });
+
+/**
+ * CERES'S BANDS: an action game's fodder, cut through in strings. Its goblins are worth one of her blows (`downs`,
+ * gameworld/foes.js; with the genre's health, two cuts of her sword: a string's forehand and backhand fell one and its
+ * overhead opens the next), the coast road's ambush stands three and four more come after them, and each of Lagoona's
+ * fights with grunts stands two more of them. Laid over the casting call (pitch-start.js).
+ */
+export const CERES_BAND = Object.freeze({ downs: 1, lobber: 1, ambush: Object.freeze([3, 4]), more: 2 });
+export function ceresBand(world) {
+  const foes = world.foes ? Object.fromEntries(Object.entries(world.foes).map(([id, e]) => [id, e && e.skin?.people === 'goblin' && e.downs === undefined ? { ...e, downs: e.class === 'lobber' ? CERES_BAND.lobber : CERES_BAND.downs } : e])) : world.foes;
+  const R = REGIONS[0].id, L = world.levels?.[R], beats = L?.glyphs?.sketch?.scenario?.beats;
+  const more = Array.isArray(beats) ? beats.map((b) => (b.foes?.grunt && b.kind !== 'climax' ? { ...b, foes: { ...b.foes, grunt: b.foes.grunt + CERES_BAND.more } } : b)) : null;
+  const levels = more ? { ...world.levels, [R]: { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: more } } } } } : world.levels;
+  return { ...world, ...(foes ? { foes } : {}), ...(levels ? { levels } : {}) };
+}
 
 export function ceresWorld(world = {}) {
   const geocube = seededCube(world);

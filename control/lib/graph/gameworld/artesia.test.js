@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws } from './megaworld.js';
@@ -194,6 +194,19 @@ describe('the approach', () => {
     expect(ceresWorld({ ...W, story: [], quests: [] }).story).toEqual([]);
   }, 60_000);
 
+  it('its bands: goblins worth one blow, three and four on the coast road, two more in each of Lagoona\'s grunt fights', () => {
+    const W = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }).world;
+    const gob = Object.entries(W.foes).filter(([, e]) => e.skin?.people === 'goblin');
+    expect(gob.length).toBeGreaterThan(0);
+    for (const [id, e] of gob) expect(e.downs, id).toBe(e.class === 'lobber' ? CERES_BAND.lobber : CERES_BAND.downs);
+    const fights = (id) => W.levels[id].glyphs.sketch.scenario.beats.filter((b) => b.foes).map((b) => b.foes.grunt ?? 0);
+    expect(fights(APPROACH.id).slice(0, 2)).toEqual([...CERES_BAND.ambush]);
+    // (each over the casting call's own count: the climax keeps its dragon alone)
+    expect(fights(REGIONS[0].id).every((n) => n === 0 || n >= 3)).toBe(true);
+    const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
+    const g = m.entities.filter((e) => e.team === 'foes');
+    expect([g.length, g.filter((e) => !e.dormant).length]).toEqual([CERES_BAND.ambush[0] + CERES_BAND.ambush[1], CERES_BAND.ambush[0]]);
+  });
   it('its page: on foot in the exile\'s cloak, no fairy yet, the cloak cast off at the encounter; the second wave the one whose falls raise the win, Rhayu standing there', () => {
     const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;
     const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
@@ -209,9 +222,9 @@ describe('the approach', () => {
     // (no fairy on the road: Ramba joins at the harbour village)
     expect(m.play.lights.find((l) => l.who === 'ramba')).toMatchObject({ joins: 'reached-harbour' });
     const rest = m.entities.filter((e) => e.dormant && /^foe-/.test(e.id)).map((e) => e.id);
-    expect(rest).toHaveLength(2);
+    expect(rest).toHaveLength(CERES_BAND.ambush[1]);
     const won = m.play.cues.find((c) => c.id === 'won-ambush-rest');
-    expect(won).toMatchObject({ when: { gte: 2 }, then: { emit: 'won:ambush-rest' } });
+    expect(won).toMatchObject({ when: { gte: CERES_BAND.ambush[1] }, then: { emit: 'won:ambush-rest' } });
     expect(m.play.cues.filter((c) => /^won-foe-/.test(c.id)).map((c) => c.when.down).sort()).toEqual(rest.sort());
     expect(m.entities.some((e) => e.id === 'rhayu')).toBe(true);
     // (the region after it: no horse on its first page, Rhayu at its start)

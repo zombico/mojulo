@@ -408,6 +408,17 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   a mashed button strings its cuts. The cuts are the variation, never a choice. Before, under such movement every held
   direction struck the thrust and the string was capped at two. A rule may name its own string (`cutString`), or none
   (`false`); a hero that steers its own facing keeps the cut by the stick.
+- **A sword that cuts what it is made to cut** (`worlds/held-strike.js` `armHeld`, `BLOW_OF`): a foe's health is the
+  hero's blows it takes times a blow (`foes/vocab.js` HERO.blow), but a plain held strike (no moveset to weigh its
+  blows) landed its class's raw damage: a sword's 2 against a goblin's 60, thirty cuts a goblin, and a string never
+  felled one. A plain held strike now lands the hero's blow by its class (a normal blade's cut one blow, a light's half,
+  a heavy's one and a half). A moveset weighs its own, as it did.
+- **A foe's own toughness** (`foes/resolve.js` `downs`, a bestiary entry's `downs`): the hero's blows it takes to fall,
+  1 to 20, over its class's at its rank. Absent, the class's.
+- **Ceres's bands** (`artesia.js` `ceresBand`, `CERES_BAND`; `world-map.js` `approachLevel` `waves`): its goblins are
+  worth one blow (with the action genre's health, two cuts: a string's forehand and backhand fell one and its overhead
+  opens the next), the coast road's ambush stands three and four more come after them, and each of Lagoona's fights
+  with grunts stands two more of them.
 - **The HUD tells where, not what** (the second playtest: never spoil what is coming):
   - **The way on** (`level/guide.js` `HIDDEN`): a fight, a find, a secret or a climax is shown as the place it is in
     (the segment's name, with the bearing and the metres), never as what waits there. "An ambush on the coast road" is
