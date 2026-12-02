@@ -40,7 +40,7 @@ export const NATURE_TRAIL = Object.freeze({
   // COMPOSITION: where the eye lands. Inside a focus radius every rock is chipped (detail 1) and its own variant, the
   // grass is denser and fuller; outside, cheap repetition. The boulder gate frames the trail at the bend.
   focus: [{ name: 'trailhead', y: 7, r: 11 }, { name: 'boulder-gate', y: 31, r: 10, gate: true }],
-  trail: { width: 2.4, fringe: 0.9, sway: [6, 0.07, 3, 0.17], x: 0.48, widthVary: 0.22, fringeVary: 0.55, dice: 3 },
+  trail: { width: 3.3, fringe: 0.9, sway: [6, 0.07, 3, 0.17], x: 0.48, widthVary: 0.22, fringeVary: 0.55, dice: 3 },
   // LUMPS (principle 15): octaves [amplitude m, frequency /m] over the valley, and a bank `h` high either side of the
   // trail, `w` wide
   lumps: { octaves: [[0.32, 0.1], [0.12, 0.3], [0.045, 0.9]], banks: { h: 0.3, w: 2.4 } },

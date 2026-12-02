@@ -90,7 +90,8 @@ describe('a trail dressed on a stage', () => {
     const tex = (P) => new Set(trail(P).map((f) => f.texture));
     expect([...tex(B)].every((k) => /^detail:/.test(k) && !tex(D).has(k))).toBe(true);
     expect(patches(B)).toHaveLength(0);
-    expect(rocks(B)).toBeLessThanOrEqual(rocks(D));
+    // (no rubble: its rock no more than a rubble-free trail's, but for its facets cut a little differently against its ground)
+    expect(rocks(B)).toBeLessThanOrEqual(rocks(D) * 1.01);
     // (its fringe turf to its edge: no lane laid across)
     const across = (P) => P.faces.filter((f) => f.group === 'isekai:ground' && f.uv && f.uv.every((q) => q[1] === 0 || q[1] === 0.999)).length;
     expect(across(D)).toBeGreaterThan(0);

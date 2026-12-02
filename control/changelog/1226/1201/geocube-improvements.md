@@ -138,3 +138,25 @@
   the painted water. Gen-7's falls grow on from here, never held to gen-6's.
 - Every gen-6 page with falls changes.
 
+**Wider trails, graded on gen-6.**
+
+- Every kit's walked way is about 37% wider: the meadow's 3 m (was 2.2), the bamboo's 2.2, the sakura's 2.5, the
+  jungle's 2.6, the nature trail's 3.3. A recipe's own `width` is kept. Every page with a trail changes.
+- A gen-6 trail is graded, not one flat colour (`era/isekai.js` `TRAIL_GRADE`). Its ribbon's lanes are cut across at
+  0.4 and 0.75 of the half width (`nature.js` `trailFaces`' `across`). Its value runs from a worn pale middle, which
+  wanders slowly off the centreline, to a packed shoulder and a darker edge where the grass meets it, under dusty and
+  damp patches a few metres long and a fine mottle.
+  - On a painted land the lock keeps the trail on the soil's ramp, so its value turns its hue: cream down the middle,
+    brown at the edges.
+  - On a polygon land (a geocube's paths), held to no ramp, the edges and damp patches also warm and the middle and
+    dusty patches grey. The dirt fades out across the inner part of the fringe, a ragged reach (`feather`) over a cut
+    in the fringe lane (`trailFaces`' `fringe`).
+  - The fringe's grass is shaded where it meets the trail.
+- Gen-7, a realistic ground, a glyph map's tile and a gritty polygon trail draw their trails as they did (at the new
+  width).
+- The live grass keeps 0.2 m clear of the trail's edge, past its cells' half-diagonal (was 0.1): a wide trail's chord
+  on a bend reached a cell.
+- A walled town's curtain takes in the civic buildings standing within 25 m of its houses (a castle's keep, a hall, a
+  temple; `era/stage-buildings.js`), not its houses alone. The castle's keep had stood inside its curtain only by
+  half a metre, and the wider trail moved the houses past it.
+

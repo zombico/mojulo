@@ -21,7 +21,7 @@ export const ISEKAI_SAKURA = Object.freeze({
   tint: { ...M.tint, ground: [0.6, 0.86, 0.32], blossom: [1.3, 0.92, 1.05], wood: [0.36, 0.28, 0.3] },
   site: { w: 30, d: 44, cell: 1 },
   focus: [{ name: 'entrance', y: 5, r: 8 }, { name: 'hero', y: 24, r: 9, gate: true }],
-  trail: { ...M.trail, width: 1.8, fringe: 0.6, sway: [4, 0.08, 2, 0.18], x: 0.52 },
+  trail: { ...M.trail, width: 2.5, fringe: 0.6, sway: [4, 0.08, 2, 0.18], x: 0.52 },
   lumps: { octaves: [[0.45, 0.07], [0.15, 0.22], [0.04, 0.8]], banks: { h: 0.2, w: 2 } },
   landform: { ...M.landform, back: 8, throw: 4, keep: [6, 10] },
   rubble: { ...M.rubble, maxScree: 10, boulders: 4, gate: { sizes: [1.9, 1.5], off: 1 }, pebbles: { perMetre: 0.3, size: [0.1, 0.22] } },

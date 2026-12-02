@@ -52,7 +52,7 @@ export const ISEKAI_MEADOW = Object.freeze({
   // width wanders ± `wander` of itself at `freq` a metre; strips every `step` m, a tile every `scale` m along the trail,
   // `lift` m over the ground (over the ribbon's 5 cm)
   trailBlend: { width: 0.32, wander: 0.3, freq: 0.3, step: 0.75, scale: 1.6, lift: { bleed: 0.054, over: 0.057 } },
-  trail: { width: 2.2, fringe: 0.8, sway: [6, 0.07, 3, 0.17], x: 0.5, widthVary: 0.22, fringeVary: 0.55, dice: 1 },
+  trail: { width: 3, fringe: 0.8, sway: [6, 0.07, 3, 0.17], x: 0.5, widthVary: 0.22, fringeVary: 0.55, dice: 1 },
   lumps: { octaves: [[0.5, 0.06], [0.18, 0.2], [0.05, 0.7]], banks: { h: 0.25, w: 2.4 } },
   cliff: { x: 2.5, talus: 3 },
   slope: { rock: 0.6 },

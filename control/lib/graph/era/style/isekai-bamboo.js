@@ -24,7 +24,7 @@ export const ISEKAI_BAMBOO = Object.freeze({
   tint: { ...M.tint, ground: [0.5, 0.78, 0.36], crown: [0.5, 0.86, 0.42] },
   site: { w: 30, d: 44, cell: 1 },
   focus: [{ name: 'entrance', y: 5, r: 8 }, { name: 'bend', y: 24, r: 8, gate: true }],
-  trail: { ...M.trail, width: 1.6, fringe: 0.5, sway: [4, 0.09, 2, 0.2], x: 0.52 },
+  trail: { ...M.trail, width: 2.2, fringe: 0.5, sway: [4, 0.09, 2, 0.2], x: 0.52 },
   lumps: { octaves: [[0.35, 0.08], [0.12, 0.25], [0.04, 0.8]], banks: { h: 0.2, w: 1.8 } },
   landform: { ...M.landform, back: 8, throw: 5, keep: [6, 10] },
   rubble: { ...M.rubble, maxScree: 12, boulders: 4, gate: { sizes: [1.8, 1.4], off: 0.9 }, pebbles: { perMetre: 0.3, size: [0.1, 0.22] } },

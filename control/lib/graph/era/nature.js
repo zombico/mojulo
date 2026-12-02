@@ -164,16 +164,20 @@ export function groundFaces(st, site) {
 /**
  * The TRAIL as a ribbon that follows its centreline (never the ground grid's staircase): a packed strip `width` wide in
  * two lanes, and a grass fringe either side, laid a little above the ground, stations every `step` metres.
+ * `across`: fractions of the half width (0..1) each trail lane is cut at as well, so a colour across the trail can have a
+ * shape (isekai.js TRAIL_GRADE); a station's faces are then [fringe −, trail − from its edge in, trail + out to its edge,
+ * fringe +]. `fringe`: fractions of the fringe's width each fringe lane is cut at too (its parts from the outside in on the
+ * − side, from the inside out on the +). Absent, two lanes and a fringe each side, as ever.
  */
-export function trailFaces(st, site) {
+export function trailFaces(st, site, { across = null, fringe = null } = {}) {
   // (a glyph map's tile, era/out-tile.js: its ribbon laid along each of its path's polylines, not along one line by depth)
   if (site.tile) return tileTrailFaces(st, site);
   const out = [], { D, halfWAt, fringeAt } = site, T = st.tiles, step = 0.75;
   const surf = (k) => ({ key: T[k].key, scale: T[k].scale, tint: T[k].tint, group: 'trail:ground' });
   // lanes as fractions: [−edge−fringe, −edge], [−edge, 0], [0, edge], [edge, edge+fringe] at each station's own widths
   // one lift for every lane: the ground under the trail is cut away, so lanes at different heights would open a crack
-  const lanes = [[-1, -2, 'fringe', 0.05], [-2, 0, 'trail', 0.05], [0, 2, 'trail', 0.05], [2, 1, 'fringe', 0.05]];
-  const offAt = (code, y) => (code === 0 ? 0 : code === -2 ? -halfWAt(y) : code === 2 ? halfWAt(y) : code === -1 ? -halfWAt(y) - fringeAt(y) : halfWAt(y) + fringeAt(y));
+  const lanes = across?.length || fringe?.length ? acrossLanes(across ?? [], fringe ?? []) : [[-1, -2, 'fringe', 0.05], [-2, 0, 'trail', 0.05], [0, 2, 'trail', 0.05], [2, 1, 'fringe', 0.05]];
+  const offAt = (code, y) => (typeof code === 'object' ? (code.g !== undefined ? Math.sign(code.g) * (halfWAt(y) + Math.abs(code.g) * fringeAt(y)) : code.f * halfWAt(y) + 0) : code === 0 ? 0 : code === -2 ? -halfWAt(y) : code === 2 ? halfWAt(y) : code === -1 ? -halfWAt(y) - fringeAt(y) : halfWAt(y) + fringeAt(y));
   const { station, at } = ribbonFrame(site);
   let s0 = 0;
   for (let y = 0; y < D; y += step) {
@@ -189,6 +193,16 @@ export function trailFaces(st, site) {
     s0 = s1;
   }
   return out;
+}
+
+// the lanes of a ribbon cut across at fractions of the half width: the fringe, the trail's − half from its edge in, its +
+// half out to its edge, the fringe (the edges as ever: a fraction of 1 is the half width itself)
+function acrossLanes(across, fringe) {
+  const h = [1, ...across.filter((f) => f > 0 && f < 1).sort((a, b) => b - a), 0], n = h.length - 1;
+  const g = [1, ...fringe.filter((f) => f > 0 && f < 1).sort((a, b) => b - a), 0], m = g.length - 1;
+  // (a fringe's edge: the outer as ever (code ±1), the trail's edge as ever (±2), a cut between at ±(half width + g × fringe))
+  const fc = (v, sg) => (v === 1 ? sg : v === 0 ? 2 * sg : { g: sg * v });
+  return [...g.slice(0, m).map((v, i) => [fc(v, -1), fc(g[i + 1], -1), 'fringe', 0.05]), ...h.slice(0, n).map((f, i) => [{ f: -f }, { f: -h[i + 1] }, 'trail', 0.05]), ...h.slice(0, n).map((_, i) => [{ f: h[n - i] }, { f: h[n - i - 1] }, 'trail', 0.05]), ...g.slice(0, m).map((_, i) => [fc(g[m - i], 1), fc(g[m - i - 1], 1), 'fringe', 0.05])];
 }
 
 // the ribbon's frame: a station's centre and its normal across the trail, and a point `off` across it `lift` over the ground
