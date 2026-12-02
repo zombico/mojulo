@@ -1764,8 +1764,7 @@ export function registerDesignGameTools() {
       + '(`readout: \'changed\'`: only what moved). Read '
       + 'get_game_vocab({ id: \'gameworld-guide\' }) first. `world: { name }` alone answers what to ask. '
       + '`example`: a reference, only when asked; '
-      + '`compare`: one against a made world. `compose: { prompt }`: words to a world. `chapter`: a chapter\'s view. '
-      + '`credits`: who made it (gameworld-credits).',
+      + '`compare`: one against a made world. `compose: { prompt }`: words to a world. `chapter`: a chapter\'s view.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1790,7 +1789,7 @@ export function registerDesignGameTools() {
         trace: { type: 'string' },
         preview: { type: 'boolean' },
         production: { type: 'object' },
-        credits: { type: 'object' },
+        credits: { type: 'object', description: 'Who made it (gameworld-credits).' },
         as: { type: 'string', description: 'A job\'s seat, r<n>.j<n>: its own view.' },
         vary: { type: 'object', description: 'Proposed variations { concept, n }.' },
       },
