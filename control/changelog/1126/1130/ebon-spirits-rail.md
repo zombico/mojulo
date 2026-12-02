@@ -396,3 +396,13 @@
   and the knight lights blood-red a moment (his body's `hitTint`, the card's `hurt.tint`), beside his stagger, drawn whole
   while it flashes and shimmering in his mercy after. A body drawn unlit (no light of its own to add, the knight's) takes
   the flash in its colour, turned to the tint and brightened, its own given back after.
+- A Praetor's blow reaches as far as its weapon, and no further. Its moves were laid at their patterns' own throw: the
+  First Praetor's Iron Crescent swept nine metres and his Chain Wheel rolled out to eleven, a flail's swing that found
+  the knight wherever he stood, unseen now its floor is unmarked. A Praetor's rule says its weapon's reach, `arm` (its
+  row's: Svothrir's flail on its chain and Volgoth's spear 3 m, Caillus's greatsword 2.6, PRAETOR_ARM else), and the
+  boss director holds each hazard of a move it does not throw to it (boss.js): a blow's line and a ring's front to the
+  arm, edge and all, a sweep's and a cone's reach no further, and a charge or a lunge a disc of the arm's reach that
+  moves with the body down its lane, never the lane lit at once. Each such move is taken only from within its reach
+  (`closes`), and its mind's plain blow is struck at it. Measured on a knight standing still: each of the three's blows
+  lands to its weapon's length and not a step past it; a charge reaches as far as the body runs; the Serpent's Spit, a
+  throw, keeps its mark.

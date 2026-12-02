@@ -6,6 +6,9 @@
  *                 stands, and none while none does: it walks on in, never swinging a short blow at the air
  *   a boss kept to its FIELD (rule.boss.field, [x0, y0, x1, y1]) is never carried or walked out of it: a charge stops at
  *                 its edge
+ *   a boss whose blows are its WEAPON's (rule.boss.arm, metres) holds each hazard of a move it does not throw (`marked`)
+ *                 to that reach: a line cut to it, a sweep's, a cone's and a ring's no further, a charge's or a lunge's a
+ *                 disc of it moving with the body down the lane
  *   a boss that FACES (rule.boss.faces, radians a second) turns to the pilot between its moves wherever it walks; never
  *                 while it reels, lies or is gone
  *   a boss whose hazards COUNT (rule.boss.counts) makes each one landed a hit (`hits`, the bus's `hit:<id>`), so the hp a
@@ -85,7 +88,21 @@ export function buildBoss(E) {
     // run, through the pilot, laid from a step behind it along the run's way; every other move from the boss)
     const d = B.kind === 'vehicle' && S.run && P.hazards.some((h) => h.shape === 'strafe') ? S.run.dir.slice() : null;
     const frame = (tg) => (d ? [[tg[0] - d[0], tg[1] - d[1]], [tg[0], tg[1]]] : [[e.transform.pos[0], e.transform.pos[1]], [tg[0], tg[1]]]);
-    const H = E.layPattern(P, ...frame(target), t);
+    const H0 = E.layPattern(P, ...frame(target), t);
+    // (a boss whose blows are its WEAPON's, `arm` (metres from its middle its weapon reaches, an Ebon Praetor's): each of
+    // a move's hazards held to it, never the pattern's own throw: a blow's line cut to the arm, a sweep's and a cone's
+    // reach and a ring's front no further, and a move that CARRIES the body (a charge, a lunge) striking round the body
+    // as it goes, a disc of the arm's reach moving down the lane, never the whole lane at once. A thrown move, one its
+    // rule names `marked` (what lands away from its body), keeps the pattern's throw)
+    const H = B.arm > 0 && !(B.marked && B.marked.indexOf(id) >= 0) ? H0.map((h) => {
+      const R = B.arm, carries = P.pattern === 'charge' || P.carries;
+      if (h.shape === 'line' && carries) return { ...h, shape: 'roll', r: R };
+      // (a line and a ring touch half their width past their end: held so that their edge is the arm's)
+      if (h.shape === 'line') { const L = Math.hypot(h.b[0] - h.a[0], h.b[1] - h.a[1]), Rl = Math.max(0.5, R - (h.w || 0) / 2); return L > Rl ? { ...h, b: [h.a[0] + (h.b[0] - h.a[0]) * Rl / L, h.a[1] + (h.b[1] - h.a[1]) * Rl / L] } : h; }
+      if (h.shape === 'sweep' || h.shape === 'cone') return { ...h, reach: Math.min(h.reach, R) };
+      if (h.shape === 'ring') { const r1 = Math.min(h.r1, Math.max(0.5, R - (h.band || 0) / 2)); return { ...h, r1, r0: Math.min(h.r0, r1 * 0.3) }; }
+      return h;
+    }) : H0;
     const look = B.look || {};
     S.count = (S.count || 0) + 1;
     const z = (target[2] != null ? target[2] : p[2]) - ((state.pilotId && state.byId[state.pilotId] && state.byId[state.pilotId].rule && state.byId[state.pilotId].rule.eye) || 0);

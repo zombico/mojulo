@@ -9,7 +9,7 @@
  * its phase's tempo; and between them its class's own blows (mind.js), the swings the knight's guard blocks and its parry
  * meets. Its moves are held to the knight's body (KNIGHT_BODY: the knight's run and its roll, no jump) by the boss laws.
  *
- *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, moves, phases, lines, look, figure, summons?, finish?, states?, vanish?, stance?, poses?, walk?, drag? } }
+ *   PRAETORS          { <id>: { order, name, title, reads, habit, arena, class, tier, arm?, moves, phases, lines, look, figure, summons?, finish?, states?, vanish?, stance?, poses?, walk?, drag? } }
  *                       habit   what its duel teaches the player out of (Gunnr's timing, Eir's waiting…)
  *                       arena   the Ebon level its duel is fought in (ebon-levels.js), its boss's room
  *                       tier    how much taller than the hero it stands
@@ -90,6 +90,9 @@ export const praetorPace = (id) => {
   const P = rowOf(id), seconds = { ...PRAETOR_WALK, ...(P.walk ?? {}) }.seconds, stride = PRAETOR_STRIDE[id] * P.tier;
   return { speed: Math.round((stride / seconds) * 1000) / 1000, stride: Math.round(stride * 1000) / 1000 };
 };
+/** how far a Praetor's weapon reaches from its middle, metres, where its row says none (a row's `arm`: Svothrir's flail on
+ *  its chain and Volgoth's spear 3, Caillus's greatsword 2.6): every blow it does not throw held to it (tasks.js) */
+export const PRAETOR_ARM = 2.6;
 export const KNIGHT_BODY = f({ speed: 4.2, reaction: 0.6, dive: f({ dist: 3.2, dur: 0.667, iframes: 0.4 }) });
 
 /** a Praetor's SHIELD, the guard rule (worlds/controllable/combat-melee.js guardMeets) its row's `shield` gives it: a blow
@@ -104,7 +107,7 @@ export const PRAETORS = f({
   // crescent on his breast, a gold-fanged belt, a violet cloak torn to the floor; a flail on a chain in his left hand.
   // Slow and readable, every swing a long wind-up and a long recovery: he teaches the roll's timing (Gunnr's): wait for
   // the blow, roll through it, punish him while he hauls the chain back
-  svothrir: f({ order: 1, name: 'Svothrir', title: 'the First Praetor', arena: 'fallen-keep', class: 'pursuer', tier: 1.35,
+  svothrir: f({ order: 1, name: 'Svothrir', title: 'the First Praetor', arena: 'fallen-keep', class: 'pursuer', tier: 1.35, arm: 3,
     reads: 'a hulking hooded knight in banded plate, amber eyes in the hood\'s dark, spiked pauldrons, a gold crescent on his breast, a violet cloak torn to the floor, a flail on a chain',
     habit: 'timing: wait for the blow, roll through it, punish the recovery',
     look: f({ tell: '#d9b44a', hazard: '#8a6ad0' }),
@@ -197,7 +200,7 @@ export const PRAETORS = f({
   // bronze like a snake's belly, a black kilt of strips; a long spear in his right hand and a tall shield on his left arm. His spear outreaches the knight's sword and
   // his shield takes the blows at his front: he teaches the approach (Geirdriful's): never stand at the spear's length,
   // roll IN through the thrust and strike while it is drawn back, or come round the shield
-  volgoth: f({ order: 2, name: 'Volgoth', title: 'the Second Praetor', arena: 'deep-hall', class: 'stalker', tier: 1.2,
+  volgoth: f({ order: 2, name: 'Volgoth', title: 'the Second Praetor', arena: 'deep-hall', class: 'stalker', tier: 1.2, arm: 3,
     reads: 'a tall lean knight of a serpent cult: a bear\'s head for a hood, amber eyes in its maw, dark arms under silver plate, a chest banded in bronze, a black kilt of strips, a long spear and a tall shield',
     habit: 'the approach: close inside the spear after its thrust, or come round the shield',
     look: f({ tell: '#c9a64a', hazard: '#5aa05a' }),
@@ -436,7 +439,7 @@ export const PRAETORS = f({
   // and breast in a violet-black plate; a greatsword with a toothed edge held across him in both hands. Heavy, and his
   // swings will not be hurried: some of them hang a breath longer than the eye expects. He teaches PATIENCE (Eir's, who
   // punishes the one who cannot wait): hold the roll until the blade falls, or take it on the guard
-  caillus: f({ order: 3, name: 'Caillus', title: 'the Third Praetor', arena: 'barrow', class: 'brute', tier: 1.3,
+  caillus: f({ order: 3, name: 'Caillus', title: 'the Third Praetor', arena: 'barrow', class: 'brute', tier: 1.3, arm: 2.6,
     reads: 'a knight in full plate and no cloak: a spiked helm streaming a white mane, a grilled faceplate and amber eyes, great pale pauldrons, violet-black plate, a toothed greatsword in both hands',
     habit: 'patience: hold the roll until the blade falls; his held swing punishes the early one',
     look: f({ tell: '#e0d6c0', hazard: '#b04a3a' }),

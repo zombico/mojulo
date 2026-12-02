@@ -37,7 +37,7 @@ import { readStoreys } from '../era/storeys.js';
 import { feelRule, feelCard } from './feel/lower.js';
 /** a world's feel's card's `hurt` (what a blow does to the hero, feel/cards.js), or null */
 const hurtOf = (G) => { try { return G.feel ? feelCard(G.feel).hurt ?? null : null; } catch { return null; } };
-import { PRAETORS, PRAETOR_SHIELD, PRAETOR_MOVES, praetorBoss, praetorPace } from './praetors.js';
+import { PRAETORS, PRAETOR_SHIELD, PRAETOR_MOVES, PRAETOR_ARM, praetorBoss, praetorPace } from './praetors.js';
 import { libraryFigure } from './stage-figures.js';
 import { bossRule, bossMind } from '../boss/stand.js';
 import { fightOf, fightCast, fightWaves, fightPlacements, FIGHT_HIT, taskFoeIds } from './fights.js';
@@ -173,6 +173,11 @@ function praetorFoe(e, id, k, box = null) {
   const P = PRAETORS[id], H = r3(2 * PERSON.c * P.tier), R = r3(0.3 * P.tier);
   // (kept to its fight's ground, a pit's sand: its charges and carried lunges stop at its edge, a body's width in)
   const m = R + 0.3, field = box ? [r3(box.x + m), r3(box.y + m), r3(box.x + box.w - m), r3(box.y + box.d - m)] : null;
+  // (its blows its WEAPON's, `arm` (boss.js): every hazard of a move it does not throw held to the weapon's reach, each
+  // such move taken only from within it (the director's `reach`, `closes`), and its mind's plain blow struck at it)
+  const arm = P.arm ?? PRAETOR_ARM, B0 = bossRule(praetorBoss(id), { seed: k, first: 2 });
+  const marked = Object.keys(P.moves).filter((mv) => THROWN.includes(P.moves[mv].pattern));
+  const moves = Object.fromEntries(Object.entries(B0.moves).map(([mv, M]) => [mv, marked.includes(mv) || M.pattern === 'charge' || M.carries ? M : { ...M, reach: r3(Math.min(M.reach ?? arm, arm * 0.9)) }]));
   const { scale: _s, ...body } = e.body;
   // (a blow that lands on it lights it a moment, `hitTint`: the knight sees his cut land)
   return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) }, hitTint: PRAETOR_HIT_TINT, ...(P.shield ? { blockTint: PRAETOR_BLOCK_TINT } : {}),
@@ -180,7 +185,7 @@ function praetorFoe(e, id, k, box = null) {
     collide: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
     // (its pace its own walk's, praetors.js praetorPace: the class's speed over a slow walk slid its feet and read as a body
     // that only follows)
-    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, title: '', closes: true, counts: true, marks: 'none', recover: true, faces: PRAETOR_TURN, ...((m) => (m.length ? { marked: m } : {}))(Object.keys(P.moves).filter((m) => THROWN.includes(P.moves[m].pattern))), ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
+    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...B0, moves, praetor: id, title: '', arm, closes: true, counts: true, marks: 'none', recover: true, faces: PRAETOR_TURN, ...(marked.length ? { marked } : {}), ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
       // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
       // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
       ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),
@@ -188,6 +193,7 @@ function praetorFoe(e, id, k, box = null) {
       // the knight is out of its eye, and one whose swings do not land for five seconds stands off four, both of which a
       // duel read as a body wandering with no aim; `perception` unsaid is the arena's brain, knowing)
       meleeGiveUp: 0,
+      ...(Array.isArray(e.rule.loadout) ? { loadout: e.rule.loadout.map((l) => (l && l.strike === 'melee' ? { ...l, strikeReach: r3(arm * 0.85) } : l)) } : {}),
       mind: Object.fromEntries(Object.entries({ ...(e.rule.mind ?? {}), ...bossMind(praetorBoss(id)), rank: 'boss' }).filter(([k]) => k !== 'perception')) } };
 }
 

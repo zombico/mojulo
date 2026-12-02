@@ -90,6 +90,12 @@ describe('a Praetor\'s look', () => {
     expect(e.rule.boss).toMatchObject({ marks: 'none', recover: true, title: '', faces: expect.any(Number) });
     // (it keeps the knight before it: always knowing where he is, never standing off from its blade)
     expect(e.rule.mind).not.toHaveProperty('perception'); expect(e.rule.meleeGiveUp).toBe(0);
+    // (its blows its weapon's: the arm on its rule, each move it does not throw nor carry taken from within it, and its
+    // mind's plain blow struck at it)
+    const arm = e.rule.boss.arm;
+    expect(arm).toBe(P.arm ?? PRAETOR_ARM);
+    for (const [mv, M] of Object.entries(e.rule.boss.moves)) if (M.pattern !== 'charge' && !M.carries && !(e.rule.boss.marked ?? []).includes(mv)) expect(M.reach).toBeLessThanOrEqual(arm);
+    for (const l of e.rule.loadout ?? []) if (l.strike === 'melee') expect(l.strikeReach).toBeLessThanOrEqual(arm);
     expect(e.body.hitTint).toEqual(expect.any(String));
     // (a Praetor with a shield flashes its steel when it blocks, told from the hit; its thrown blows keep their marks)
     expect(e.body.blockTint ?? null).toEqual(P.shield ? expect.any(String) : null);
@@ -101,7 +107,7 @@ describe('a Praetor\'s look', () => {
 // ITS PACE (PRAETOR_STRIDE, praetorPace): the ground its walk covers a cycle, measured on its cast's body as the hero door
 // walks it on its row's dials, and its speed that over its walk's seconds at its tier. One Praetor here (the slowest
 // walk's, picked in code); praetors.deep.test.js measures them all
-import { PRAETOR_STRIDE, PRAETOR_WALK, praetorPace } from './praetors.js';
+import { PRAETOR_STRIDE, PRAETOR_WALK, PRAETOR_ARM, praetorPace } from './praetors.js';
 import { motionPlan, heroLocomotion } from '../polygonizer/hero-motion.js';
 import { validateRig } from '../polygonizer/station-loft-rig.js';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';

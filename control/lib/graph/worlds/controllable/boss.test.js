@@ -54,6 +54,19 @@ describe('a human boss', () => {
     const n = world([pilot([0, 6]), human(R)]); run(n, 0.6); expect(at(n)).toBe(0);
   });
 
+  it('one whose blows are its weapon\'s (arm) holds a blow to the weapon\'s reach, and a charge to a disc moving with it', () => {
+    // (a blow thrown down a line: a boss of one cleave, as the pattern lays it)
+    const R = bossRule({ name: 'Hewer', title: '', reads: 'a hewer', moves: { chop: { pattern: 'cleave', says: 'lifts its blade' } }, phases: [{ moves: { chop: 1 }, tempo: 2 }] }, { first: 0.5 });
+    const laid = (rule, move, at = [6, 0]) => { const s = world([pilot(at), human(rule)]); let H = null; run(s, 3, {}, (w) => { if (!H && w.bossHazards.length) H = JSON.parse(JSON.stringify(w.bossHazards)); }); return H; };
+    const far = laid(R, 'chop'), held = laid({ ...R, arm: 2 }, 'chop');
+    const len = (h) => Math.hypot(h.b[0] - h.a[0], h.b[1] - h.a[1]);
+    expect(len(far[0])).toBeGreaterThan(2);
+    expect(len(held[0]) + held[0].w / 2).toBeLessThanOrEqual(2 + 1e-9);
+    // (a charge: no lane lit at once, a disc of the arm's reach that moves down it with the body)
+    const C = laid({ ...oneMove(id, charge), arm: 1.5 }, charge);
+    expect(C[0]).toMatchObject({ shape: 'roll', r: 1.5 });
+  });
+
   it('one whose hazards count makes each landed a hit (the bus\'s hit event); one that does not leaves the hits alone', () => {
     const hits = (rule) => { const s = world([pilot([8, 0]), human(rule)]); run(s, 4); return s.byId.p.hits || 0; };
     const R = oneMove(id, charge);
