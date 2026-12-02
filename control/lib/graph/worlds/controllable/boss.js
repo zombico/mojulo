@@ -4,6 +4,8 @@
  *
  *   a boss that CLOSES (rule.boss.closes, an Ebon Praetor's) takes only a move whose `reach` covers the pilot where it
  *                 stands, and none while none does: it walks on in, never swinging a short blow at the air
+ *   a boss kept to its FIELD (rule.boss.field, [x0, y0, x1, y1]) is never carried or walked out of it: a charge stops at
+ *                 its edge
  *   a boss whose hazards COUNT (rule.boss.counts) makes each one landed a hit (`hits`, the bus's `hit:<id>`), so the hp a
  *                 gauntlet keeps takes it; absent, a hazard takes the body's own hp alone
  *   a boss kept to its ROOM (rule.boss.room, [y0, y1, z0, z1]: a castle's boss on its lane) takes no move while the pilot
@@ -626,6 +628,13 @@ export function buildBoss(E) {
           if (e.vel) e.vel[2] = 0;
           e.aloft = z > 0.05 ? Math.round(z * 1000) / 1000 : 0;
         } else if (e.aloft) e.aloft = 0;
+        // (a boss kept to its FIELD, `field` [x0, y0, x1, y1] (an Ebon Praetor's: its fight's ground, a pit's sand): never
+        // carried or walked out of it, a charge or a carried lunge stopping at its edge, so it is never run into a wall,
+        // up the tiers or out of sight)
+        if (B.field) {
+          const Fd = B.field, q = e.transform.pos;
+          q[0] = Math.min(Fd[2], Math.max(Fd[0], q[0])); q[1] = Math.min(Fd[3], Math.max(Fd[1], q[1]));
+        }
         // (a boss kept to its ROOM stands on its room's floor, the height it stood at: never settled up onto a ledge or a
         // climb's ledges over it, which a body as tall as their spacing reaches from its head down; a flight's air its own)
         if (B.room && !(S.cur && S.cur.fly)) {

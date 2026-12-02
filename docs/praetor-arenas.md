@@ -87,7 +87,7 @@ Each new arena takes settings none of these holds.
 | Dial | The treasury (Svothrir, the fallen keep) | The king's tomb (Caillus, the barrow) | The pit (Volgoth, the deep hall) |
 | --- | --- | --- |
 | The key light | a great window, cold, on the far wall | an oculus in the vault, cold green, straight down on the ring | a ring of braziers on the first tier, warm, all round the fighters |
-| The room's shape | a long hall, 24 by 34 metres, a 14-metre vault | a square hall, 24 metres a side, raised to 11 metres under the mound | round: a sand pit in a drum of tiers, in a hall about 32 metres square and 16 high |
+| The room's shape | a long hall, 24 by 34 metres, a 14-metre vault | a square hall, 24 metres a side, raised to 11 metres under the mound | round: a sand pit in a drum of tiers, in a hall 44 metres square and 16 high (its sand about 34 across, room for a charge) |
 | The focus | an obelisk, gilt at its tip | the barrow-king's throne, broad, banded in bronze, empty | the champion's gate across the sand, its portcullis raised |
 | The wall's vocabulary | piers tall and short, banners and carved shields | piers tall and short over the burial niches | the tiers and a colonnade on the top one |
 | The material | dressed ashlar, fine joints | wet rubble, green-grey, soft joints | the hold's dark stone, the sand pale |

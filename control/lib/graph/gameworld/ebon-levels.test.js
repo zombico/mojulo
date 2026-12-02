@@ -54,7 +54,7 @@ describe('a knight\'s level plan', () => {
 // stair stands them there: fights.js). The plan picked in code: one whose boss room is a storey up
 import { MEADOWMARK_HERO, readGameworld } from './index.js';
 import { gameStages, buildingStage, stageLevelOrder } from './levels.js';
-import { layTasks } from './tasks.js';
+import { layTasks, tasksCast } from './tasks.js';
 import { EBON_CAST } from './ebon-levels.js';
 const BLADE = { id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['strike'] };
 const worldOf = (P) => { const H = MEADOWMARK_HERO.characters.hero; return readGameworld(Object.fromEntries(Object.entries({ ...MEADOWMARK_HERO, id: 'ebon-air', feel: 'ebon-spirits', arsenal: 'auto', foes: { ...EBON_CAST }, fights: P.fights,
@@ -83,6 +83,9 @@ describe('a knight\'s arena', () => {
     // (at the ring's edge, outside it: the duel woken by the first step in, the camera clear of the tiers behind)
     const ring = L.laid[0].fight.anchors.ring, d = Math.hypot(L.start[0] - ring.at[0], L.start[1] - ring.at[1]);
     expect(d).toBeGreaterThan(ring.r); expect(d).toBeLessThan(ring.r + 1);
+    // (its Praetor kept to the sand: its field the fight's ground, a body's width in)
+    const boss = tasksCast(G, 'lv', S).entities.find((e) => e.rule?.boss?.praetor), Fd = boss.rule.boss.field;
+    expect(Fd[0]).toBeGreaterThan(box.x); expect(Fd[1]).toBeGreaterThan(box.y); expect(Fd[2]).toBeLessThan(box.x + box.w); expect(Fd[3]).toBeLessThan(box.y + box.d);
     const m = stageLevelOrder(G, S, { ref: 'lv', heroRef: 'hero', start: L.start }).args.manifest;
     expect(m.entities.find((e) => e.pilotable).transform.pos).toEqual(L.start);
     const Gp = worldOf(ebonLevelPlan(plain));

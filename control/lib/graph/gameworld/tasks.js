@@ -154,11 +154,13 @@ export function layTasks(G, level, stage) {
 }
 
 /** A Praetor stood as its duel (above): the director's rule over its moves and phases, its boss's mind, its size */
-function praetorFoe(e, id, k) {
+function praetorFoe(e, id, k, box = null) {
   const P = PRAETORS[id], H = r3(2 * PERSON.c * P.tier), R = r3(0.3 * P.tier);
+  // (kept to its fight's ground, a pit's sand: its charges and carried lunges stop at its edge, a body's width in)
+  const m = R + 0.3, field = box ? [r3(box.x + m), r3(box.y + m), r3(box.x + box.w - m), r3(box.y + box.d - m)] : null;
   const { scale: _s, ...body } = e.body;
   return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
-    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, counts: true, ...(P.shield ? { shield: true } : {}) },
+    rule: { ...e.rule, collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, counts: true, ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
       // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
       // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
       ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),
@@ -182,7 +184,7 @@ export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
     // (an EBON PRAETOR, its bestiary id a Praetor's (praetors.js): its duel the boss director's (its named moves at its
     // phases' tempo, each told and opened after; its class's own blows between them), its mind a boss's crossing its
     // phases, its height its tier's, its bar across the top)
-    if (PRAETORS[p.eid] && e) part.entities[part.entities.indexOf(e)] = praetorFoe(e, p.eid, ++k);
+    if (PRAETORS[p.eid] && e) part.entities[part.entities.indexOf(e)] = praetorFoe(e, p.eid, ++k, t.fight.box);
   }
   const pilot = { ...(hero ? { rule: { stomp: stompOf(G) } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 } } };
   return { figures, entities, pilot, props: L.props };

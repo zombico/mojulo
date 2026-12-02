@@ -128,9 +128,9 @@ export const EBON_LEVELS = f({
     rooms: { tomb: { h: 11 } }, tasks: [['mouth', 'duel'], ['passage', 'gallery'], ['hall', 'melee'], ['shrine', 'rest'], ['tomb', 'boss']] }),
   'deep-hall': f({ says: 'a dwarf hold cut in the rock: the gate, the hall of pillars, the bridge over the deep, a shrine, the throne',
     words: ['dwarf', 'dwarves', 'dwarven', 'hold', 'mine', 'mines', 'deep', 'delving', 'forge', 'underhall'], use: 'deep-hall', cube: f({ ...GEN7('gothic-night', 'deep-forge'), palette: DEEP_PALETTE }), mood: 'ember',
-    // (the throne room made a fighting pit, Volgoth's duel: about 32 metres square and 16 high, the colosseum of the
-    // hold; the arena formula's third room, docs/praetor-arenas.md)
-    rooms: { throne: { w: 32, d: 32, h: 16 } }, tasks: [['gate', 'duel'], ['hall', 'melee'], ['bridge', 'gallery'], ['shrine', 'rest'], ['throne', 'boss']] }),
+    // (the throne room made a fighting pit, Volgoth's duel: 44 metres square and 16 high, the colosseum of the hold, its
+    // sand about 34 metres across, room for his charges; the arena formula's third room, docs/praetor-arenas.md)
+    rooms: { throne: { w: 44, d: 44, h: 16 } }, tasks: [['gate', 'duel'], ['hall', 'melee'], ['bridge', 'gallery'], ['shrine', 'rest'], ['throne', 'boss']] }),
   watchtower: f({ says: 'a ruined tower climbed a fight a floor: the base, the guard room, the shrine at the top of the stair, the lookout',
     words: ['watchtower', 'tower', 'spire', 'beacon', 'hill', 'ascent', 'summit'], use: 'tower', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'gloaming',
     // (every floor over the base, its floor the base's; the stair long enough to climb a fight's storey: action-levels.js's tower)

@@ -349,3 +349,8 @@
   Caillus had opened with a hew from five metres, out of its reach, and swung at the air while the knight held off; he
   now opens with the Reaping Arc that reaches him, hews once he is close, and his first phase carries the Run-Through
   too, so a knight who keeps his distance is closed on.
+- Volgoth no longer vanishes from his pit. His shield drive carries him sixteen metres and his thrust nine, along their
+  lanes with nothing in the way, so a charge from the middle of the sand ran him up the tiers and into the wall, out of
+  sight. A Praetor is kept to its fight's ground: the boss director's opt-in `field` (boss.js), a charge or a carried
+  lunge stopping at its edge, every Praetor's the sand or the room it is fought on (tasks.js). And the pit is larger: the
+  deep hall's throne room 44 metres square, its sand about 34 across, where it was 32 and 22.

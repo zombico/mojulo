@@ -38,6 +38,13 @@ describe('a human boss', () => {
     expect(laid(short, [8, 0])).toBeGreaterThan(0);
   });
 
+  it('one kept to its field is never carried out of it: its charge stops at the edge; one with none runs its lane out', () => {
+    const far = (rule) => { const s = world([pilot([3, 0]), human(rule)]); let x = 0; run(s, 4, {}, (w) => { x = Math.max(x, w.byId.b.transform.pos[0]); }); return x; };
+    const R = oneMove(id, charge);
+    expect(far(R)).toBeGreaterThan(4);
+    expect(far({ ...R, field: [-2, -2, 2, 2] })).toBeLessThanOrEqual(2);
+  });
+
   it('one whose hazards count makes each landed a hit (the bus\'s hit event); one that does not leaves the hits alone', () => {
     const hits = (rule) => { const s = world([pilot([8, 0]), human(rule)]); run(s, 4); return s.byId.p.hits || 0; };
     const R = oneMove(id, charge);
