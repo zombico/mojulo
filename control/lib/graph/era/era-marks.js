@@ -59,6 +59,8 @@ export const NEUTRAL_INPUTS = Object.freeze([
   'comms',
   'finds',
   'plumes',
+  // (a cube's calm: the near softened by the frame pass, the same disc in any era, channels/frame-pass.js)
+  'near',
 ]);
 
 /** The form render's own inputs: what it draws as material in the place of paint (only a 'form' era's read carries one):

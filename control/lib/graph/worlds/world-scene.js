@@ -65,7 +65,8 @@ import { readWeather } from '@/lib/graph/weather/weather';
 // a clock's four seasons, by climate (weather/weather.js CLIMATES)
 const SEASON_CLIMATES = ['spring-blossom', 'temperate', 'autumn', 'alpine'];
 import { airCard } from '@/lib/graph/era/air';
-import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, readGeocube } from '@/lib/graph/era/geocube';
+import { cubeMotesInput } from '@/lib/graph/era/cube-air';
+import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, geocubeCalmOf, readGeocube } from '@/lib/graph/era/geocube';
 import { lowerWaterworks } from '@/lib/graph/era/water-live';
 import { readBiocube } from '@/lib/graph/era/biocube';
 import { readHour } from '@/lib/graph/era/geocube-hours';
@@ -1315,7 +1316,15 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       const spawn = Array.isArray(payload.walk?.spawn) ? payload.walk.spawn : null;
       payload.air = atmosphereInput(A, { base: spawn && Number.isFinite(spawn[2]) ? spawn[2] : 0, sun, unit: payload.metersPerUnit || 1, colour: A.colour, toward: CA.toward, keepSky: true });
       if (payload.geocube) payload.geocube = { ...payload.geocube, air: CA.readout };
+      // (its motes, where it names them: sunlit over the play round the walk's spawn, scene/channels/motes.js)
+      if (CA.motes && !payload.motes) payload.motes = cubeMotesInput(CA.motes, { at: spawn && spawn.length === 3 ? spawn : [0, 0, 0], unit: payload.metersPerUnit || 1 });
     }
+  }
+  // THE CUBE'S CALM (era/geocube.js `calm`): the near softened by the frame pass on its outside's pages, in either era,
+  // in the page's units
+  if (payload && !unshaded && viewOpts.paint !== true && (sketch.manifest.kind === 'geocube' || sketch.manifest.kind === 'stage')) {
+    const N = geocubeCalmOf(sketch.manifest);
+    if (N) payload.near = { px: N.px, reach: Math.round((N.reach / (payload.metersPerUnit || 1)) * 1e4) / 1e4 };
   }
   // THE SEA a gen-7 geocube page is seen through (channels/sea.js): the recipe's `sea`, its land (or its flooded hall, room
   // or cavern) put under water by light alone: the sun's light at a depth colour by colour, the water along the view,

@@ -67,3 +67,16 @@
   or from an emitter past white, not from the cube's light. The glow lifts the ramps and lets the bloom catch what is hot.
 - A cube that names no glow draws as it did.
 
+**The calm and the motes: the frame busiest where the play is, the air seen to be there.**
+
+- A cube's `calm` (`true`, or `{ near?, reach? }`) softens what stands near the eye on its outside's pages, in either era:
+  4 css pixels at the eye, running out by 20 m. The frame pass draws it with the same disc it softens the far with
+  (`frame-pass.js` `near`), and a near thing never smears onto the land behind it. On the toy hill the chases' near fifth
+  falls to 0.35–0.58 of their middle's detail, where the reference frames' play holds 0.4–0.53. A page that does not ask
+  carries no byte of it.
+- A cube's `light.air.motes` (`true`, or `{ count?, size?, colour? }`) hangs a sparse field of sunlit motes over the play
+  (900, 0.1 m, from just over the ground to 8 m round the walk's spawn), drifting, in the air's sun side lifted toward
+  white. It is drawn by the motes channel a room's dust uses.
+- The gust's sheen on the grass needed no new word: a cube's `wind` lays it on the live grass already.
+- A cube that names neither draws as it did.
+

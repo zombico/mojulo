@@ -110,6 +110,9 @@
  *   box       (optional) the metroidvania box its side levels are dressed in ({ library, tint?, rock? }: a box library of
  *             gameworld/metroidvania/themes.js, its rings tinted toward the cube's colours by `tint`, its crystals the
  *             cube's `outside.crystals`, its boulders `rock`; gameworld/metroidvania/cube.js reads it)
+ *   calm      (optional) what stands near the eye softened on its outside's pages (true or { near?, reach? }: css pixels at
+ *             the eye, 4, running out by `reach` metres, 20; scene/channels/frame-pass.js), so a frame is busiest where
+ *             the play is and never at the camera's feet. Absent, the near as drawn
  *   era       the look's generation (eras.js; gen-6 by default): its light and surface conventions, at any resolution
  *   target    what the level is drawn for (target.js: resolution, framing, error; 1080p third-person by default): how
  *             many pixels a metre covers, so how dense its cast's rings and its surfaces' texels need to be. A hero lit
@@ -513,7 +516,7 @@ export function cubeBuildings(cube) {
 const HEX = /^#[0-9a-f]{6}$/i;
 const COLOURS = ['stone', 'floor', 'trim', 'accent', 'grass', 'foliage', 'water'];
 const WALLS = ['+x', '-x', '+y', '-y'];
-const KEYS = { id: 1, title: 1, reads: 1, era: 1, target: 1, light: 1, colour: 1, register: 1, contrast: 1, surfaces: 1, inside: 1, outside: 1, why: 1, avoid: 1, buildings: 1, palette: 1, materials: 1, matter: 1, wind: 1, grit: 1, biocube: 1, snow: 1, structures: 1, settlements: 1, domains: 1, box: 1 };
+const KEYS = { id: 1, title: 1, reads: 1, era: 1, target: 1, light: 1, colour: 1, register: 1, contrast: 1, surfaces: 1, inside: 1, outside: 1, why: 1, avoid: 1, buildings: 1, palette: 1, materials: 1, matter: 1, wind: 1, grit: 1, biocube: 1, snow: 1, structures: 1, settlements: 1, domains: 1, box: 1, calm: 1 };
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const merge = (a, b) => (isObj(a) && isObj(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in b ? merge(a[k], b[k]) : a[k]])) : b === undefined ? a : b);
 const no = (msg) => { throw new Error(`geocube: ${msg}`); };
@@ -607,6 +610,13 @@ export function readGeocube(spec) {
     if (G.top !== undefined && !(G.top >= 0.86 && G.top <= 0.98)) no('light.glow.top is how near white the light lifts a colour\'s lightest stop, 0.86 (a plain ramp\'s) to 0.98');
     if (G.bloom !== undefined && G.bloom !== false && G.bloom !== true && !isObj(G.bloom)) no('light.glow.bloom is true, false, or { strength?, radius? } (scene/page-light.js readFinish)');
     if (isObj(G.bloom)) { try { readFinish({ finish: { bloom: G.bloom } }); } catch (e) { no(e.message.replace('light.finish: ', 'light.glow.')); } }
+  }
+  // (the calm: what stands near the eye softened on its pages, the frame pass's near, scene/channels/frame-pass.js)
+  if (c.calm !== undefined && c.calm !== false && c.calm !== true) {
+    if (!isObj(c.calm)) no('calm is true, false, or { near?, reach? }: what stands near the eye softened, so the frame is busiest where the play is');
+    only(c.calm, ['near', 'reach'], 'calm');
+    if (c.calm.near !== undefined && !(c.calm.near > 0 && c.calm.near <= 6)) no('calm.near is how soft the nearest thing is, in css pixels at the eye, above 0 and at most 6');
+    if (c.calm.reach !== undefined && !(c.calm.reach >= 1 && c.calm.reach <= 40)) no('calm.reach is how far from the eye the softening runs out, in metres, 1 to 40');
   }
   // (the cube's own air, era/cube-air.js: drawn on its outside's page in either era)
   if (c.light.air !== undefined) { try { readCubeAir(c.light.air); } catch (e) { no(e.message); } }
@@ -1291,6 +1301,22 @@ export function geocubeGlowFinishOf(manifest) {
   const G = glowOf(readGeocube(spec));
   if (!G || G.bloom === false) return null;
   return { bloom: isObj(G.bloom) ? { ...GLOW.bloom, ...G.bloom } : { ...GLOW.bloom } };
+}
+
+/** The calm the cube a world manifest is painted by asks its outside's pages for (`calm`: the frame pass's near), as
+ *  { px, reach } in css pixels and metres, or null. */
+// (measured through the frame law: on the toy hill its chases' near fifth falls to 0.35–0.58 of their middle's detail,
+// where the reference frames' play holds 0.4–0.53)
+export const CALM = Object.freeze({ near: 4, reach: 20 });
+export function geocubeCalmOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered' || m.show === 'room' || m.show === 'hall') return null;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return null;
+  const C = readGeocube(spec).calm;
+  if (C === undefined || C === false) return null;
+  const o = C === true ? {} : C;
+  return { px: o.near ?? CALM.near, reach: o.reach ?? CALM.reach };
 }
 
 export function geocubeEraOf(manifest) {
