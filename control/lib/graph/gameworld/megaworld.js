@@ -31,8 +31,24 @@
  *   atlasOf(M, stages, refs)       → the game manifest's `atlas`: { slice, rings: [[level ref]] }
  *   coreOf(M, stages, refs)        → the game's end as a level ref, the level whose first win completes it: a mandala's
  *                                    core, a chain's last zone, a hub's or an open world's `end`; else null
+ *   worldPlaces(M, { seed? })      → { <zone>: { x, y, ring, by? } }: where each zone stands on one world plane, metres
+ *                                    (below), so a page reads the others' bearings and distances from its own
+ *   worldBearing(P, from, to)      → { bearing, distance }: radians from +x, counter-clockwise; metres
+ *
+ * THE WORLD'S LAYOUT (worldPlaces), solved from the rings, a joined pair about a WORLD_STEP apart:
+ *   MANDALA  the rings concentric round the core, the first outermost, ring i at (rings − 1 − i) steps; the first ring's
+ *            zones evenly round, each inner zone beside the outer one it joins (megaworldLinks' share), its siblings a
+ *            step apart either side of it, within their parent's sector. The core at the middle
+ *   CHAIN    a gently bending line, one zone a step, each leg turning a little from the last
+ *   HUB      the home at the middle, the rest round it on one ring, a step out and at least a step apart
+ *   OPEN     one ring, each zone a step from its neighbours
+ *   a zone reached only ABOARD (a crossing's end in no ring: an isle) stands two steps out from where it is boarded,
+ *   away from the world's middle, the sea or the sky between (`by`); a crossing between ringed zones moves neither.
+ *   The seed turns the whole (a ring's start, a chain's bends); nothing else is rolled.
  * Pure.
  */
+import { streamOf } from '../city/plan/dice.js';
+
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fail = (m) => new Error(`gameworld: megaworld${m}`);
 export const MEGAWORLD_SHAPES = Object.freeze(['mandala', 'chain', 'hub', 'open']);
@@ -100,6 +116,68 @@ export function megaworldLinks(M) {
     inner.forEach((to, j) => link(R[i][Math.min(R[i].length - 1, Math.floor((j * R[i].length) / inner.length))], to));
   }
   return crossings();
+}
+
+/** The distance between joined zones on the world plane, metres: a zone's page and the land round it. */
+export const WORLD_STEP = 640;
+const CHAIN_BEND = 0.25, ISLE_FAN = 0.6;
+const r3 = (v) => Math.round(v * 1000) / 1000 + 0;   // (+ 0: never a signed zero)
+
+/** Where each zone stands on one world plane (the header's table). */
+export function worldPlaces(M, { seed = 0 } = {}) {
+  const R = M.rings, S = WORLD_STEP, dice = streamOf(seed, 'megaworld', 'turn'), turn = dice() * 2 * Math.PI, P = {};
+  const put = (z, x, y, ring, extra) => { P[z] = { x: r3(x), y: r3(y), ring, ...extra }; };
+  const polar = (z, r, a, ring) => put(z, r * Math.cos(a), r * Math.sin(a), ring);
+  if (M.shape === 'mandala') {
+    // (outermost first: each zone's bearing and the arc it may spread its inner zones over)
+    let arcs = R[0].map((_, j) => ({ a: turn + (2 * Math.PI * (j + 0.5)) / R[0].length, span: (2 * Math.PI) / R[0].length }));
+    R[0].forEach((z, j) => polar(z, (R.length - 1) * S, arcs[j].a, 0));
+    for (let i = 1; i < R.length; i++) {
+      const outer = R[i - 1].length, inner = R[i], r = (R.length - 1 - i) * S;
+      const parent = inner.map((_, j) => Math.min(outer - 1, Math.floor((j * outer) / inner.length)));
+      const next = inner.map((_, j) => {
+        const kin = parent.map((p, q) => (p === parent[j] ? q : -1)).filter((q) => q >= 0), k = kin.length, q = kin.indexOf(j);
+        const step = r > 0 ? Math.min(arcs[parent[j]].span / k, S / r) : 0;
+        return { a: arcs[parent[j]].a + (q - (k - 1) / 2) * step, span: step || arcs[parent[j]].span };
+      });
+      inner.forEach((z, j) => polar(z, r, next[j].a, i));
+      arcs = next;
+    }
+  } else if (M.shape === 'chain') {
+    let x = 0, y = 0, h = turn;
+    R.forEach(([z], i) => {
+      if (i) { h += (dice() - 0.5) * 2 * CHAIN_BEND; x += S * Math.cos(h); y += S * Math.sin(h); }
+      put(z, x, y, i);
+    });
+  } else {
+    // (a hub's spokes or an open world's ring: neighbours a step apart, a hub's never nearer its home than a step)
+    const ring = M.shape === 'hub' ? R[1] : R[0], c = ring.length, chord = c > 1 ? S / (2 * Math.sin(Math.PI / c)) : S;
+    const r = M.shape === 'hub' ? Math.max(S, chord) : chord;
+    if (M.shape === 'hub') put(R[0][0], 0, 0, 0);
+    ring.forEach((z, j) => polar(z, r, turn + (2 * Math.PI * j) / c, M.shape === 'hub' ? 1 : 0));
+  }
+  // (a zone reached only aboard: two steps out from where it is boarded, away from the world's middle)
+  const ringed = Object.values(P), mid = [ringed.reduce((t, p) => t + p.x, 0) / ringed.length, ringed.reduce((t, p) => t + p.y, 0) / ringed.length];
+  const hung = new Map();
+  for (let moved = true; moved;) {
+    moved = false;
+    for (const c of M.crossings ?? []) {
+      const [from, to] = P[c.from] && !P[c.to] ? [c.from, c.to] : P[c.to] && !P[c.from] ? [c.to, c.from] : [];
+      if (!from) continue;
+      const A = P[from], dx = A.x - mid[0], dy = A.y - mid[1], k = hung.get(from) ?? 0;
+      const a = (Math.hypot(dx, dy) > 1e-6 ? Math.atan2(dy, dx) : turn) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * ISLE_FAN;
+      put(to, A.x + 2 * S * Math.cos(a), A.y + 2 * S * Math.sin(a), null, { by: c.by });
+      hung.set(from, k + 1);
+      moved = true;
+    }
+  }
+  return P;
+}
+
+/** The bearing (radians from +x, counter-clockwise) and the distance (metres) from one placed zone to another. */
+export function worldBearing(P, from, to) {
+  const a = P[from], b = P[to];
+  return { bearing: Math.atan2(b.y - a.y, b.x - a.x), distance: Math.hypot(b.x - a.x, b.y - a.y) };
 }
 
 /** WCD's laws at the world's scale. They advise. */

@@ -335,3 +335,9 @@
 - The backdrop's builders stand on a FRAME (`era/isekai.js` `backdropFrame`: a middle, the land's edge ahead, ahead and
   to the right, the land's height), a trail's or a map's, and lay their arcs with one builder (`arcCards`).
 
+- **The world's layout** (`gameworld/megaworld.js` `worldPlaces`, `worldBearing`): every zone of a megaworld stands
+  on one world plane, solved from its rings, with joined zones about a `WORLD_STEP` apart. A mandala's rings are
+  concentric round its core: the first ring outermost, and each inner zone beside the outer zone it joins. A chain bends
+  gently, a hub's spokes stand round its home, and an open world is one ring. A zone reached only aboard (an isle)
+  stands two steps out across the sea or the sky. Only the seed turns the whole. From here a page can read every
+  other zone's bearing and distance. No page draws from it yet.
