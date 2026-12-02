@@ -313,3 +313,12 @@
   The hero's motion has a sixth axis, `base` (narrow ↔ broad: how far apart the feet land, the walk's and the run's,
   hero-vibe.js), and two words over it: `heroic` (the athlete's stride and flight, bold, on the broad base) and `broad`
   (the base alone). The Warrior moves `heroic, heavy, composed`.
+- The Warrior's skin is the gambeson's dark brown, so the little that shows between plate and helm reads as the same
+  cloth, not a pale body under the armour.
+- The Praetors' capes no longer fold through themselves when they move. A cape's lower half was skinned like a skirt,
+  to the nearest thigh, so a stride or a swing scissored the cloth with the legs and tore it into creases (the cause the
+  fallen-angel rail's posed coat found in its coats: cloth carried by the thighs shards, cloth carried by the pelvis
+  holds). A cape takes `hang: 'hips'` (body-garment.js, carried by the outfit's cloak): below the waist it rides the
+  pelvis alone, blending from the back to the hips down its length, and every Praetor's cloak wears it with
+  `arms: false`. Measured on the First Praetor's clips, the cape's area turned face-down against its rest went from
+  up to 0.9% to none in every clip; the torn hem stays torn.

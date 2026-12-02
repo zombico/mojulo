@@ -59,8 +59,8 @@ export const EBON_CAST = f({
 // old leather, dark steel plate over it (a knight's suit drawn close: its gorget worn, its trim brass) and a great helm
 // shut over his face, one dark slit at the eyes and a brass bar down from it, so his face is never carried; a straight
 // sword in his right hand and a heater shield on his left arm (the knight's kit, combos.js EBON_ARSENAL: the guard is
-// the shield's). He has no powers: he does what his body does. His walk is heavy and composed
-const PLATE = f({ Top: '#3b3128', Bottom: '#2a2520', Panel: '#3b3128', Shoes: '#1e1915', Plate: '#6f7479', Iron: '#2f3236', Trim: '#a8843f', Rivet: '#b89a5a', Leather: '#2a211b', Edge: '#8a8f94',
+// the shield's). His skin is the gambeson's colour, so a hand or the neck between the plates reads as the cloth under them. He has no powers: he does what his body does. His walk is heavy and composed
+const PLATE = f({ Top: '#3b3128', Bottom: '#2a2520', Panel: '#3b3128', Shoes: '#1e1915', Skin: '#3b3128', Plate: '#6f7479', Iron: '#2f3236', Trim: '#a8843f', Rivet: '#b89a5a', Leather: '#2a211b', Edge: '#8a8f94',
   Helmet: '#6f7479', HelmetTrim: '#a8843f', HelmetVisor: '#050506' });
 export const EBON_HERO = f({
   called: 'Warrior',

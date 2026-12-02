@@ -727,6 +727,8 @@ function cloakOf(p, B, G) {
   return { garments: [{ id, fit: 'cape', part, from: { part: 'torso', run: 1 }, to, around, ease, flare: [0, r3(p.flare ?? 0.12)], thick, group: G(p), ...(p.rigidity !== undefined || p.material === undefined ? { rigidity: p.rigidity ?? 'soft' } : {}), material: p.material ?? 'wool',
     // (`lining`: the cloak's inside in a colour of its own, the same cloth's inner face: body-garment.js `insideGroup`; `arms: false`: off the arms)
     ...(p.lining ? { insideGroup: G({ colour: p.lining }) } : {}), ...(p.arms === false ? { arms: false } : {}),
+    // (`hang: 'hips'`: below the waist the pelvis carries it, never the legs: a stride goes on inside it, body-garment.js)
+    ...(p.hang === 'hips' ? { hang: 'hips' } : {}),
     // (`torn`: its hem torn into tongues, the gaps torn up by that share of a metre (true: a fifth), `tongues` of them)
     ...(p.torn ? { torn: { depth: r3((p.torn === true ? 0.2 : p.torn) * B.k), count: p.tongues ?? 5 } } : {}) },
     ...hoodOf(p, B, G, id, around, r3(ease * 1.2), 'wool')], ...trimOf(p, B, G, { hem: `${id}_cape` }) };
