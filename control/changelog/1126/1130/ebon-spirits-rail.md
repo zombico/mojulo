@@ -373,5 +373,7 @@
   body's `blockTint`, the page's, beside the hit's ember), so a blocked cut is told from one that lands; and the one blow
   his body cannot show, the Serpent's Spit that lands where the knight stands, keeps its mark on the floor (the boss
   rule's `marked`: a Praetor's moves of a thrown pattern, boss-view.js; tasks.js lays it). He stands a gladiator's
-  guard: his feet near three hips apart and split long, his hips sunk deep (crouch 0.48 where it was 0.3) and the trunk
+  guard: his feet three hips apart and split long, his hips sunk deep (crouch 0.58 where it was 0.3) and the trunk
   hinged over them, every blow thrown from there; his walk wide-based and deep in the knee, its pace measured again.
+- A bar's figures are whole (mana-ui's `bar`): a boss a cut took a fraction off read "66.69999999999999/75"; the value
+  is now rounded up, so a bar never reads nought while anything is left of it, its max rounded.

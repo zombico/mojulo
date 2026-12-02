@@ -771,7 +771,9 @@ export function buildManaUi() {
             const figures = p.figures && p.numbers;
             return ['div', { class: cls, 'data-side': sideOf(p.side), 'data-variant': p.variant, 'data-dir': p.dir === 'rtl' ? 'rtl' : null, 'data-size': p.size === 'normal' ? null : p.size, 'data-figures': figures ? null : 'no', 'data-low': warns && r <= 0.25 ? 'yes' : null, 'data-ready': (seg > 1 ? r * seg >= 1 : r >= 1) ? 'yes' : null }, ['span', { class: 'mana-label' }, p.label || ''],
               ['span', { class: 'mana-track' }, ['i', { style: `width:${pct(r)}` }], chip, moved, ...Array.from({ length: seg > 1 ? seg - 1 : 0 }, (_, k) => ['b', { style: `left:${pct((k + 1) / seg)}` }])],
-              figures ? ['span', { class: 'mana-num', ...chOf(c) }, `${p.value}/${p.max}`] : null];
+              // (its figures whole: the value rounded up, so a bar never reads nought while anything is left of it, and a
+              // value a blow took a fraction off reads as a number, never a float's tail)
+              figures ? ['span', { class: 'mana-num', ...chOf(c) }, `${Number.isInteger(p.value) ? p.value : Math.ceil(p.value)}/${Number.isInteger(p.max) ? p.max : Math.round(p.max)}`] : null];
           }
           case 'pips': {
             // (a value between two marks, to the quarter, draws its last mark that far full: a heart a hit took part of)

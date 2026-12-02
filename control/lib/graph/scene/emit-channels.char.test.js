@@ -1327,3 +1327,5 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // platform rule's opt-in `mercy` and `flinchClip` (a card's `hurt.mercy` and `hurt.flinch`). No fixture's rule says
 // either, and no fixture's body says `hitTint`, so each page moves only by the runtime's text. Again with the melee's
 // break-off on a flinch (combat-melee.js `ctx.flinching`), the same pages for the same reason.
+// Re-pinned 2026-12-02 (1130-ebon-spirits-rail: a bar's figures whole, mana-ui kernel.js `bar`): the pages that embed
+// the mana-ui kernel move by its text alone; none of their bars carries a fractional value, so what they show is the same.
