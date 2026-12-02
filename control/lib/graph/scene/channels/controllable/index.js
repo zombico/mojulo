@@ -6338,7 +6338,8 @@ function __mojBackdrop(from, look, shift) {
   const own = (id, g) => {
     const B = bodies[id] || (bodies[id] = { slots: Array.from({ length: SLOTS }, (_, i) => ({ mat: slotMat(i), twins: [] })), feet: null, z: null });
     g.traverse((o) => {
-      if (!o.isMesh || o.userData.rlTwin || twinned.has(o) || !o.parent) return;
+      // (not a rim's shell round it, effect-rim.js: it lights the body's edge, it throws no shadow of its own)
+      if (!o.isMesh || o.userData.rlTwin || o.userData.rim || twinned.has(o) || !o.parent) return;
       for (const m of [].concat(o.material)) shade(m);
       if (o.material && o.material.transparent && o.material.opacity < 0.5) return;
       twinned.add(o);
