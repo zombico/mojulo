@@ -323,3 +323,15 @@
   land under it, so no card's sunk foot shows where the land beside the play falls away. The tree line's firs reach
   0.6 m under their foot, no more.
 
+**The painted backdrop on glyph maps.**
+
+- A glyph map takes `backdrop` (a level's words, or a world's glyphs; a world's style `horizon` reaches its map stages
+  too, a map's own words over it). Its backdrop is built once, by the tile that rings the map, round the whole map (or
+  its zone), aimed from where the walk sets out toward the map's goal (else its farthest way's end; else north)
+  (`level/grid-scene.js` `mapBackdrop`). Its cards are kept whole wherever they stand, never clipped to the tile's square
+  (`level/map-scene.js` `placed`).
+- A map's landmark `'ahead'` is its goal's place, painted only where the goal lies past the page (a zone whose goal
+  stands in another zone). A goal built on the page stands there itself.
+- The backdrop's builders stand on a FRAME (`era/isekai.js` `backdropFrame`: a middle, the land's edge ahead, ahead and
+  to the right, the land's height), a trail's or a map's, and lay their arcs with one builder (`arcCards`).
+

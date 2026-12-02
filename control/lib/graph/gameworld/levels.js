@@ -222,10 +222,11 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 
 /** Every stage of every level, the start level first, then the rest in the world's order. */
 export function gameStages(world) {
-  const G = readGameworld(world), order = [G.start, ...G.ids.filter((id) => id !== G.start)], out = [], hours = {};
+  const G = readGameworld(world), order = [G.start, ...G.ids.filter((id) => id !== G.start)], out = [], hours = {}, horizons = {};
   for (const level of order) {
     const R = resolveLevel(G, level);
     if (R.style?.hour !== undefined) hours[level] = R.style.hour;
+    if ((R.style?.horizon ?? G.style?.horizon) !== undefined) horizons[level] = R.style?.horizon ?? G.style?.horizon;
     // a kitchen level is one stage: a kitchen room of its own (kitchen-level.js), never laid by a trail
     if (R.kitchen) { out.push({ level, node: 'kitchen', section: 'kitchen', index: 0, label: R.name, kitchen: R.kitchen, manifest: kitchenLevel(G, { ref: level, spec: R.kitchen }).manifest }); continue; }
     // a building level is one stage: its rooms laid from its program (or the building already made, by ref)
@@ -345,6 +346,13 @@ export function gameStages(world) {
         out.push({ level, node: `${st.node}-${d.id}`, section: 'interior', index: k++, outside: { node: st.node, index: st.index, door: d.id }, building: { use: d.inside.use }, manifest: inPalette(interiorStage(d.inside), R.style?.palette ?? G.style?.palette, `${level}/${st.node}-${d.id}`) });
       }
     }
+  }
+  // (a world's painted horizon on its maps too, a map's own backdrop over it: level/grid-scene.js aims it at the map's
+  // goal)
+  for (const s of out) {
+    if (s.section !== 'map' || s.manifest?.kind !== 'map' || s.manifest.level?.backdrop !== undefined) continue;
+    const H = horizons[s.level];
+    if (H !== undefined) s.manifest = { ...s.manifest, level: { ...s.manifest.level, backdrop: H } };
   }
   // (a trail whose painted backdrop asks for the place ahead, `landmark: 'ahead'` (matte-paint/backdrop.js): the next
   // place the walk leads to painted on its horizon past its exit, a keep for a castle, a tower, a ruin for a crypt)

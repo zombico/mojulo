@@ -41,7 +41,7 @@
  * valley's sides, never as a drop into the sky.
  */
 import { VILLAGE_LANGUAGE, villagePlaces, VILLAGE_WAY } from '../era/village-look.js';
-import { readGrid, tileCentre, REGION_WORDS, MAP_WORDS, placeDoors, mapStart } from './grid.js';
+import { readGrid, tileCentre, REGION_WORDS, MAP_WORDS, placeDoors, mapStart, mapGoal } from './grid.js';
 import { pathRanks, wayShape } from './path-ranks.js';
 import { mapWater } from './map-water.js';
 import { farRange } from './far-range.js';
@@ -52,6 +52,7 @@ import { readZone, zoneOf, ZONE } from './zones.js';
 import { levelGrid, SKETCH_BIOCUBE, SKETCH_BOULDERS } from './map-sketch.js';
 import { townWorks } from './town-works.js';
 import { farFaces } from './far-view.js';
+import { readBackdrop, landmarkOfPlace } from '../matte-paint/backdrop.js';
 import { guideOf } from './guide.js';
 import { readPlay, playBuild, playLaws, authorityLaws, settlePieces } from './play-layer.js';
 import { readSketch } from './map-sketch.js';
@@ -504,6 +505,9 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   const squareOf = (cell) => [cell.c * T, -(cell.r + 1) * T];
   // (one horizon a map, the first tile's, moved to ring it; one hero tree a region)
   const heroes = heroTiles(G), ringed = Z ? G.cells.find(builds) : G.cells[0];
+  // (THE PAINTED BACKDROP, `backdrop` (matte-paint/backdrop.js): built once by the ringed tile round the whole map (or
+  // the zone), aimed from where the walk sets out toward its goal; a landmark 'ahead' the goal's place)
+  const MBD = mapBackdrop(G, lv, Z, seed);
   const manifestOf = (cell) => {
     const at = squareOf(cell), open = cell.kind === 'path' ? cell.open : [];
     // (a place's building, its door toward the path that reaches it)
@@ -548,7 +552,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
       const Rw = ranks?.get(`${cell.r},${cell.c}`), places = villagePlaces(T, cell.open, Math.max(VILLAGE_WAY.width, Rw?.width ?? 0), free, { seed: hashTile(seed, cell.r, cell.c) });
       if (places.length) village.town = { houses: places.length, enter: 0, anchor: VILLAGE_LANGUAGE, places };
     }
-    const raw = { kind: 'stage', ...village, ...(lv.kit !== undefined ? { kit: lv.kit } : cube ? {} : { kit: 'isekai-meadow' }), seed: hashTile(seed, cell.r, cell.c), tile: { size: T, open, origin: at, ...coarse, ...own, ...rocks, ...way, ...(cell.kind === 'path' && open?.length ? { shape: wayShape(G, ranks, cell) } : {}), ...(wt ? { water: wt } : {}), solid: true, level: { seed, ...(G.rise ? { rise: G.rise } : {}) } }, ...(building ? { buildings: [building] } : {}), ...words };
+    const raw = { kind: 'stage', ...village, ...(cell === ringed && MBD ? { _backdrop: localBackdrop(MBD, at) } : {}), ...(lv.kit !== undefined ? { kit: lv.kit } : cube ? {} : { kit: 'isekai-meadow' }), seed: hashTile(seed, cell.r, cell.c), tile: { size: T, open, origin: at, ...coarse, ...own, ...rocks, ...way, ...(cell.kind === 'path' && open?.length ? { shape: wayShape(G, ranks, cell) } : {}), ...(wt ? { water: wt } : {}), solid: true, level: { seed, ...(G.rise ? { rise: G.rise } : {}) } }, ...(building ? { buildings: [building] } : {}), ...words };
     // (THE GEOCUBE: the map's cube paints every tile as it paints a trail, era/geocube.js withGeocube: its look, its land
     // drawn as the cube's, its flora; lowered here, so the casters handed between tiles read the same tile the build does)
     return cube ? withGeocube({ ...raw, ...(shifted ?? cube) }) : raw;
@@ -704,4 +708,36 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     footless: FOOTLESS,
     map: { tile: T, rows: G.rows, cols: G.cols, cells, ...(G.regions ? { regions: regionsOf(G) } : {}), ...(G.plan ? { plan: G.plan, pieces: mapItems(G) } : {}), ...(Z ? { zone: zoneReadout(Z) } : {}), ...(G.sketch ? { sketch: { approved: G.sketch.approved, laid: G.sketch.laid, ...(unlaidHere(G, Z).length ? { unlaid: unlaidHere(G, Z) } : {}), marks: SK.marks } } : {}), laws: [...mapLaws(G, cells, out.faces, out.colliders, Z, MW, ranks, seed), ...(PL ? PL.laws : [])], ...(PL ? { play: PL.readout } : {}), ...(ranks ? { ways: waysReadout(ranks) } : {}), ...(MW ? { water: MW.bodies.map(({ id, tiles, level, beach, cliff }) => ({ id, level: r5(level), tiles, shore: { beach, cliff } })) } : {}) },
   };
+}
+
+/**
+ * A glyph map's PAINTED BACKDROP (`level.backdrop`, matte-paint/backdrop.js): its words read, a landmark 'ahead' the
+ * goal's place (landmarkOfPlace) past the map's edge toward it where the goal lies past the page (none where it stands on it), and its frame on the level's frame: the map's (or the
+ * zone's) middle, ahead from where the walk sets out toward its goal (else its farthest way's end; else north), the
+ * edge of its box that way. → { words, seed, frame: { c, O, u, box } } | null
+ */
+export function mapBackdrop(G, lv, Z, seed) {
+  if (lv.backdrop === undefined || lv.backdrop === false) return null;
+  readBackdrop(lv.backdrop, 'level.backdrop');
+  const T = G.tile, mid = (x) => [(x.c + 0.5) * T, -(x.r + 0.5) * T];
+  const box = Z ? Z.box : [0, -G.rows * T, G.cols * T, 0], c = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  const start = mapStart(G), goal = mapGoal(G), from = start ? mid(start) : c;
+  const ends = G.cells.filter((x) => x.kind === 'path' && x.shape === 'end' && x !== start).map(mid);
+  const to = goal ? mid(goal) : ends.sort((a, b) => Math.hypot(b[0] - from[0], b[1] - from[1]) - Math.hypot(a[0] - from[0], a[1] - from[1]))[0] ?? null;
+  let u = to ? [to[0] - from[0], to[1] - from[1]] : [0, 1];
+  const l = Math.hypot(u[0], u[1]); u = l > 1e-6 ? [u[0] / l, u[1] / l] : [0, 1];
+  // (the box's edge from its middle that way)
+  const t = Math.min(u[0] > 1e-9 ? (box[2] - c[0]) / u[0] : u[0] < -1e-9 ? (box[0] - c[0]) / u[0] : Infinity, u[1] > 1e-9 ? (box[3] - c[1]) / u[1] : u[1] < -1e-9 ? (box[1] - c[1]) / u[1] : Infinity);
+  const r = (v) => Math.round(v * 1000) / 1000;
+  // (a landmark 'ahead' is the goal's place, painted only where the goal lies past the page (a zone's goal in another
+  // zone): a goal built on the page stands there itself; a map with none paints none)
+  const onPage = goal && (!Z || Z.built.has(`${goal.r},${goal.c}`)), W0 = lv.backdrop === true ? {} : lv.backdrop;
+  const words = W0.landmark === 'ahead' ? { ...W0, landmark: goal && !onPage ? { kind: landmarkOfPlace(goal.place?.use), at: 'exit' } : false } : lv.backdrop;
+  return { words, seed: seed | 0, frame: { c: c.map(r), O: [r(c[0] + u[0] * t), r(c[1] + u[1] * t)], u: u.map(r), box: box.map(r) } };
+}
+// (the backdrop handed to the ringed tile, its frame on the tile's own: every point less the tile's square's corner)
+function localBackdrop(M, at) {
+  const sh = (p) => [Math.round((p[0] - at[0]) * 1000) / 1000, Math.round((p[1] - at[1]) * 1000) / 1000];
+  const F = M.frame;
+  return { ...M, frame: { ...F, c: sh(F.c), O: sh(F.O), box: [...sh([F.box[0], F.box[1]]), ...sh([F.box[2], F.box[3]])] } };
 }
