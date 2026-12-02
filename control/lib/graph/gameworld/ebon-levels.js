@@ -29,8 +29,10 @@
  *                     cast's to fill
  *   EBON_LEVELS       id → the row: says, words, use (era/programs.js), rooms (sizes over the program's), cube, mood
  *                     (action-first-level.js LIGHT_MOODS), tasks ([room, kind] | [room, 'rest'] in the order walked)
- *   ebonLevelPlan(id, { mood? }) → { level, fights, grade, mood }: the level (`building`, `goal.tasks`, a shrine a rest
- *                     task), its fights by room, the screen's grade
+ *   ebonLevelPlan(id, { mood?, walk? }) → { level, fights, grade, mood }: the level (`building`, `goal.tasks`), its
+ *                     fights by room, the screen's grade. A level is the room and the battle: the boss's room laid
+ *                     alone (era/programs.js `rooms.<room>.only`) and the Praetor's duel in it; `walk: true` the whole
+ *                     building, fought room by room with a shrine (a rest task) before the duel
  *   ebonPlanOfWords(text) → the id of the first plan whose words the text says, else null
  *   EBON_HERO         the knight the player is: the Warrior, on the realistic body in plate, a great helm shut over the
  *                     face (no one's face: the player's), a sword and a shield, no powers; EBON_CHARACTERS the book's
@@ -158,9 +160,13 @@ export const EBON_LEVEL_IDS = f(Object.keys(EBON_LEVELS));
 
 const copy = (v) => JSON.parse(JSON.stringify(v));
 /** a plan's level, its fights and its light: the creator's to change by name */
-export function ebonLevelPlan(id, { mood = null } = {}) {
-  const P = EBON_LEVELS[id];
-  if (!P) throw new Error(`gameworld: no Ebon Spirits level plan '${id}' (${EBON_LEVEL_IDS.join(', ')})`);
+export function ebonLevelPlan(id, { mood = null, walk = false } = {}) {
+  const P0 = EBON_LEVELS[id];
+  if (!P0) throw new Error(`gameworld: no Ebon Spirits level plan '${id}' (${EBON_LEVEL_IDS.join(', ')})`);
+  // (the level the room and the battle: the boss's room laid alone, the Praetor's duel its one task; `walk` the plan's
+  // whole building, fought room by room to a shrine before the duel)
+  const arena = walk ? null : P0.tasks.find(([, k]) => k === 'boss')?.[0] ?? null;
+  const P = arena ? { ...P0, rooms: { ...P0.rooms, [arena]: { ...(P0.rooms[arena] ?? {}), only: true } }, tasks: P0.tasks.filter(([r]) => r === arena) } : P0;
   const rooms = P.tasks.map(([r]) => r), M = moodOf(mood ?? P.mood, rooms);
   // (its boss the Praetor whose arena it is, by its own id; else the cast's boss)
   const praetor = praetorOfLevel(id);

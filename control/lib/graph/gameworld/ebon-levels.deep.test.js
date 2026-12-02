@@ -15,8 +15,8 @@ const worldOf = (P) => readGameworld(Object.fromEntries(Object.entries({ ...MEAD
   levels: { lv: P.level }, start: undefined, links: undefined, characters: { ...MEADOWMARK_HERO.characters, hero: { ...H, adornment: { items: [BLADE] } } } }).filter(([, v]) => v !== undefined)));
 
 describe('every Ebon Spirits level plan', () => {
-  for (const id of EBON_LEVEL_IDS) it(`${id}: its fights stand in their rooms by the laws, its shrine before the boss, and it assembles lit`, () => {
-    const G = worldOf(ebonLevelPlan(id)), stage = gameStages(G).find((s) => s.level === 'lv'), L = layTasks(G, 'lv', stage);
+  for (const id of EBON_LEVEL_IDS) it(`${id}, walked: its fights stand in their rooms by the laws, its shrine before the boss, and it assembles lit`, () => {
+    const G = worldOf(ebonLevelPlan(id, { walk: true })), stage = gameStages(G).find((s) => s.level === 'lv'), L = layTasks(G, 'lv', stage);
     expect(L.findings.filter((f) => !/left out before a doorway/.test(f)), id).toEqual([]);
     const fought = EBON_LEVELS[id].tasks.filter(([, k]) => k !== 'rest');
     expect(L.laid.map((t) => [t.room, t.kind]), id).toEqual(fought);
@@ -27,5 +27,17 @@ describe('every Ebon Spirits level plan', () => {
     for (const t of L.laid) expect([t.room, t.fight.box.z > 0], id).toEqual([t.room, up.has(t.room)]);
     const X = assembleStageScene(stage.manifest, { formLit: true });
     expect(X.faces.length, id).toBeGreaterThan(1000); expect(X.lights.length, id).toBeGreaterThan(0);
+  }, 240_000);
+  for (const id of EBON_LEVEL_IDS) it(`${id}: the room and the battle, the Praetor's duel by its room's laws on the ground, and it assembles lit`, () => {
+    const G = worldOf(ebonLevelPlan(id)), stage = gameStages(G).find((s) => s.level === 'lv'), L = layTasks(G, 'lv', stage);
+    expect(L.findings.filter((f) => !/left out before a doorway/.test(f)), id).toEqual([]);
+    const arena = EBON_LEVELS[id].tasks.find(([, k]) => k === 'boss')[0];
+    expect(withProgram(stage.manifest).rooms.map((r) => [r.id, r.storey ?? 0]), id).toEqual([[arena, 0]]);
+    expect(L.laid.map((t) => [t.room, t.kind, t.fight.box.z]), id).toEqual([[arena, 'boss', 0]]);
+    for (const l of L.laid[0].laws) if (l) expect(l.ok, `${id} ${l.law ?? l.id}`).not.toBe(false);
+    expect(L.rests ?? [], id).toEqual([]);
+    const X = assembleStageScene(stage.manifest, { formLit: true });
+    // (lit by its lamps or by its fires: the pit's braziers its only light)
+    expect(X.faces.length, id).toBeGreaterThan(500); expect(X.lights.length + (X.fireSources?.length ?? 0), id).toBeGreaterThan(0);
   }, 240_000);
 });

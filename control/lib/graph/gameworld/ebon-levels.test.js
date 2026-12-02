@@ -5,13 +5,13 @@ import { describe, it, expect } from 'vitest';
 import { EBON_LEVELS, EBON_LEVEL_IDS, EBON_FIGHTS, ebonLevelPlan, ebonPlanOfWords, praetorOfLevel } from './ebon-levels.js';
 import { LIGHT_MOODS } from './action-first-level.js';
 import { ACTION_LEVELS } from './action-levels.js';
-import { PROGRAMS } from '../era/programs.js';
+import { PROGRAMS, planProgram } from '../era/programs.js';
 
 const id = EBON_LEVEL_IDS.find((k) => !Object.values(ACTION_LEVELS).some((A) => A.use === EBON_LEVELS[k].use));
 
 describe('a knight\'s level plan', () => {
-  it('lays its building on its own program, its fights in order, a shrine the rest before the boss, its mood\'s light', () => {
-    const P = ebonLevelPlan(id), R = EBON_LEVELS[id];
+  it('walked, lays its building on its own program, its fights in order, a shrine the rest before the boss, its mood\'s light', () => {
+    const P = ebonLevelPlan(id, { walk: true }), R = EBON_LEVELS[id];
     expect(PROGRAMS[R.use]).toBeTruthy();
     expect(P.level.building).toMatchObject({ use: R.use, geocube: { from: R.cube.from, inside: R.cube.inside } });
     const T = P.level.goal.tasks;
@@ -26,9 +26,18 @@ describe('a knight\'s level plan', () => {
     expect(P.level.building.geocube.light.shade).toBe(LIGHT_MOODS[R.mood].shade);
     // (the shrine's flame lit in its mood, the way on from it lit)
     expect(P.level.building.plot.shrine.torches).toBeGreaterThan(0);
-    const other = Object.keys(LIGHT_MOODS).find((m) => m !== R.mood), Q = ebonLevelPlan(id, { mood: other });
+    const other = Object.keys(LIGHT_MOODS).find((m) => m !== R.mood), Q = ebonLevelPlan(id, { mood: other, walk: true });
     expect(Q.grade).toEqual(LIGHT_MOODS[other].grade); expect(Q.level.goal).toEqual(P.level.goal);
     expect(() => ebonLevelPlan('no-such')).toThrow(/Ebon Spirits level plan/);
+  });
+  it('is the room and the battle: the boss\'s room laid alone, the Praetor\'s duel its one task', () => {
+    const P = ebonLevelPlan(id), W = ebonLevelPlan(id, { walk: true }), arena = W.level.goal.tasks.at(-1).at;
+    expect(P.level.goal.tasks).toEqual([{ fight: arena, at: arena }]);
+    expect(Object.keys(P.fights)).toEqual([arena]); expect(P.fights[arena]).toEqual(W.fights[arena]);
+    expect(P.level.building.rooms[arena]).toMatchObject({ ...(EBON_LEVELS[id].rooms[arena] ?? {}), only: true });
+    expect(P.level.building.plot).toEqual({ [arena]: W.level.building.plot[arena] });
+    const Pl = planProgram({ use: P.level.building.use, rooms: P.level.building.rooms });
+    expect([Pl.rooms.map((r) => r.id), Pl.entry, Pl.goal, Pl.links]).toEqual([[arena], arena, arena, []]);
   });
   it('is named by the words a pitch says, the first plan that owns them; none, none', () => {
     expect(ebonPlanOfWords(`The ${EBON_LEVELS[id].words[0].toUpperCase()} of the Praetor`)).toBe(id);
@@ -64,9 +73,9 @@ describe('a knight\'s arena', () => {
     expect(Object.keys(buildingStage(plain))).not.toEqual(expect.arrayContaining(['atmosphere']));
   });
   it('stands a fight up a stair on its own floor: its foes on it or its perches, never under it, its boss on it', () => {
-    const up = EBON_LEVEL_IDS.find((k) => { const G = worldOf(ebonLevelPlan(k)); return layTasks(G, 'lv', gameStages(G).find((s) => s.level === 'lv')).laid.some((t) => t.kind === 'boss' && t.fight.box.z > 0); });
+    const up = EBON_LEVEL_IDS.find((k) => { const G = worldOf(ebonLevelPlan(k, { walk: true })); return layTasks(G, 'lv', gameStages(G).find((s) => s.level === 'lv')).laid.some((t) => t.kind === 'boss' && t.fight.box.z > 0); });
     if (!up) return;
-    const G = worldOf(ebonLevelPlan(up)), L = layTasks(G, 'lv', gameStages(G).find((s) => s.level === 'lv'));
+    const G = worldOf(ebonLevelPlan(up, { walk: true })), L = layTasks(G, 'lv', gameStages(G).find((s) => s.level === 'lv'));
     // (each on its room's floor or up on a perch of it, never on the floor under it; the boss on it)
     for (const t of L.laid) for (const p of t.placed.flat()) expect([t.room, p.at[2] >= t.fight.box.z - 1e-6]).toEqual([t.room, true]);
     const boss = L.laid.find((t) => t.kind === 'boss');

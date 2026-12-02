@@ -292,8 +292,9 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
   const heightOf = (o) => Math.max(2.5, half(lang.storeyH * GAME * (o.h === 'tall' ? tallH : o.h ?? 1) * (S === 1 || o.added ? 1 : Math.sqrt(S))));
   // the rooms in order (the template's, then the recipe's own), each with its id: its role, numbered past the first
   const over = program.rooms ?? {};
-  if (typeof over !== 'object' || Array.isArray(over)) throw new Error('program: rooms is { <role or id>: { w?, d?, h?, drop? } }');
-  const counts = {}, want = [];
+  if (typeof over !== 'object' || Array.isArray(over)) throw new Error('program: rooms is { <role or id>: { w?, d?, h?, drop?, only? } }');
+  const counts = {};
+  let want = [];
   for (const t of P.rooms) for (let i = 0; i < (t.n ?? 1); i++) {
     const p = t.p ?? 1, there = p >= 1 || rnd() < p;
     counts[t.role] = (counts[t.role] ?? 0) + 1;
@@ -305,6 +306,23 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
     want.push({ role: a.role ?? a.id, id: a.id, of: a.of, w: [a.w ?? 4, a.w ?? 5], d: [a.d ?? 4, a.d ?? 5], h: a.h != null ? a.h / (lang.storeyH * GAME) : 1, added: true });
   }
   const findings = [];
+  // ONE ROOM ALONE (`rooms.<room>.only`): the building is that room and nothing else, its entry and its goal, on the
+  // ground; a room the template stands over another (a twin a storey up) takes its twin's size where it gives none
+  const only = Object.keys(over).filter((k) => over[k]?.only);
+  if (only.length > 1) throw new Error(`program: one room is laid alone, not ${only.length} (${only.join(', ')})`);
+  if (only.length) {
+    // (a room the template lays by chance is laid when it is the one asked for)
+    const t = want.find((q) => q.id === only[0]) ?? want.find((q) => q.role === only[0]) ?? (() => { const q = P.rooms.find((r) => r.role === only[0]); return q ? { ...q, id: q.role } : null; })();
+    if (!t) throw new Error(`program: rooms.${only[0]}.only names no room of the ${use} (${want.map((q) => q.id).join(', ')})`);
+    // (down the twins to the first that has a size: the recipe's, else the template's)
+    const tmpl = (r) => want.find((q) => q.id === r || q.role === r) ?? P.rooms.find((q) => q.role === r);
+    const size = (k) => { for (let q = t, n = 0; q && n < 8; q = typeof q.over === 'string' ? tmpl(q.over) : null, n++) { const o = q === t ? {} : over[q.id] ?? over[q.role] ?? {}; if (o[k]) return [o[k], o[k]]; if (q[k]) return q[k]; } return null; };
+    const o = over[only[0]];
+    if (!(o.w || size('w')) || !(o.d || size('d'))) throw new Error(`program: the ${t.id} has no size of its own; give it one to lay it alone (rooms.${only[0]}: { w, d, only: true })`);
+    const { of: _of, s: _s, over: _over, p: _p, ...room } = t;
+    want = [{ ...room, w: size('w') ?? [o.w, o.w], d: size('d') ?? [o.d, o.d] }];
+    findings.push({ id: 'only', room: t.id, says: `the ${t.id} alone: the recipe kept no other room of the ${use}` });
+  }
   const placed = [], byId = new Map(), links = [];
   const rolesOf = new Map();
   // the storey under s: the rooms a room upstairs may stand over (none taller than the room its stair climbs from)

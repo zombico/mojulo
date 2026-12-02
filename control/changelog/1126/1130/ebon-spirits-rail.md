@@ -322,3 +322,8 @@
   pelvis alone, blending from the back to the hips down its length, and every Praetor's cloak wears it with
   `arms: false`. Measured on the First Praetor's clips, the cape's area turned face-down against its rest went from
   up to 0.9% to none in every clip; the torn hem stays torn.
+- A knight's level is the room and the battle: the Praetor's arena laid alone, the duel its one task, no rooms walked
+  to it and no shrine before it (a death goes back to the arena's door). A building can be one of its rooms:
+  `rooms: { <room>: { only: true } }` lays that room by itself on the ground, its entry and its goal, a room the template
+  stands a storey up over another taking that room's size where it gives none (era/programs.js). `ebonLevelPlan(id)`
+  lays the arena so; `ebonLevelPlan(id, { walk: true })` keeps the whole building, fought room by room to its shrine.
