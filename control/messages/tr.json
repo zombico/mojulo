@@ -6,7 +6,8 @@
       "subtitle": "mojulo'nun çağırabileceği LLM sağlayıcılarının anahtarlarını ve bu arayüzün dilini yapılandırın.",
       "tabs": {
         "llm": "LLM Anahtarları",
-        "language": "Dil Ayarı"
+        "language": "Dil Ayarı",
+        "credits": "Jenerik"
       },
       "form": {
         "addKey": "Anahtar ekle",
@@ -44,6 +45,18 @@
         "title": "Dil Ayarı",
         "description": "Kontrol düzlemi arayüzünde kullanılan dili seçin.",
         "label": "Arayüz dili"
+      },
+      "credits": {
+        "title": "Jenerik",
+        "description": "Yaptığın oyunlarda adının nasıl geçeceği. Her yeni oyun bunu kendi tarifinde saklar, böylece jeneriği her makinede aynı kalır.",
+        "by": "Jenerikteki adın",
+        "byHint": "Bir ad, takma ad veya etiket. Oyunların \"A game by\" ifadesini bu adla gösterir.",
+        "agent": "Ajan etiketi (isteğe bağlı)",
+        "agentHint": "mojulo studio'nun yanında gösterilir, örneğin \"with Claude\". Boş bırakılırsa yalnızca stüdyo.",
+        "save": "Kaydet",
+        "saving": "Kaydediliyor…",
+        "saved": "Kaydedildi",
+        "saveError": "Kayıt başarısız"
       }
     }
   },

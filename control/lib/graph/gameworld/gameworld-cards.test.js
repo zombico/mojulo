@@ -15,6 +15,8 @@ import { BEAM_NAMES } from '../playscape/elements/beams.js';
 import { validateGear } from '../polygonizer/hero-gear.js';
 import { FOE_CLASSES } from '../foes/index.js';
 import { MOVES, ATTACKS, STOMPS, FOE_RANKS } from '../foes/vocab.js';
+import { CREDIT_ROLES, CREDIT_DEPTHS } from './credits.js';
+import { INTAKE_KINDS } from './intake.js';
 
 // the words only the test fixtures use: none may reach anything an agent reads while designing
 const FIXTURE_WORDS = (() => {
@@ -31,7 +33,7 @@ describe('the rail\'s cards', () => {
   it('the guide first, then a card per page in the loop\'s order, each small', () => {
     expect(GAMEWORLD_CARD_IDS[0]).toBe('gameworld-guide');
     // (the studio second: the book worked a chapter at a time, read after the guide when the ask is a whole game)
-    expect(GAMEWORLD_CARD_IDS).toEqual(['gameworld-guide', 'gameworld-studio', 'gameworld-ledger', 'gameworld-producer', 'gameworld-main-quest', 'gameworld-quick', 'gameworld-brief', 'gameworld-intent', 'gameworld-world', 'gameworld-wcd', 'gameworld-course', 'gameworld-mission', 'gameworld-flight', 'gameworld-cockpit', 'gameworld-qow', 'gameworld-direction', 'gameworld-looks', 'gameworld-motion', 'gameworld-feel', 'gameworld-stylish', 'gameworld-colour', 'gameworld-sound', 'gameworld-music', 'gameworld-juice', 'gameworld-interface', 'gameworld-actions', 'gameworld-adornment', 'gameworld-equipment', 'gameworld-systems', 'gameworld-roll', 'gameworld-course-dress', 'gameworld-side-scroll', 'gameworld-heroes', 'gameworld-villains', 'gameworld-track-language', 'gameworld-hijack-city', 'gameworld-box', 'gameworld-mounts', 'gameworld-battles', 'gameworld-foes', 'gameworld-story', 'gameworld-folk', 'gameworld-flow', 'gameworld-next']);
+    expect(GAMEWORLD_CARD_IDS).toEqual(['gameworld-guide', 'gameworld-studio', 'gameworld-ledger', 'gameworld-producer', 'gameworld-credits', 'gameworld-main-quest', 'gameworld-quick', 'gameworld-brief', 'gameworld-intent', 'gameworld-world', 'gameworld-wcd', 'gameworld-course', 'gameworld-mission', 'gameworld-flight', 'gameworld-cockpit', 'gameworld-qow', 'gameworld-direction', 'gameworld-looks', 'gameworld-motion', 'gameworld-feel', 'gameworld-stylish', 'gameworld-colour', 'gameworld-sound', 'gameworld-music', 'gameworld-juice', 'gameworld-interface', 'gameworld-actions', 'gameworld-adornment', 'gameworld-equipment', 'gameworld-systems', 'gameworld-roll', 'gameworld-course-dress', 'gameworld-side-scroll', 'gameworld-heroes', 'gameworld-villains', 'gameworld-track-language', 'gameworld-hijack-city', 'gameworld-box', 'gameworld-mounts', 'gameworld-battles', 'gameworld-foes', 'gameworld-story', 'gameworld-folk', 'gameworld-flow', 'gameworld-next']);
     // the guide alone may run to 4224 bytes: its loop gained the battles page (10-16) with 3 bytes to spare under 4096;
     // 4480 since 2026-10-29 (1029-tac-com-simulator-interior: SHOWN FIRST, a draft's book as the approval sheet, 4407 bytes);
     // 4512 since 2026-11-04 (1103-game-design-studio-abstraction: the book's line points at the studio card, the book
@@ -122,7 +124,12 @@ describe('the rail\'s cards', () => {
     // (2026-12-01, 1201-efficiency-study: gameworld-producer 4096 → 4352: the rail step's `doors` (a game made off the
     // rails, a walk through a place) and the pitch written in a new book's first call, two lines a director given a
     // walking game and a designed game re-derived each run; 4225 bytes with them)
-    const CEIL = { 'gameworld-producer': 4352, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6144, 'gameworld-foes': 6016, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5632, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    // (2026-12-02, 1202-credits-abstraction: gameworld-producer 4352 → 4864: the intake's four new kinds of material
+    // (script, music, sound, voice) and an item's `by`, the maker the credits name, and material brought later, read
+    // with the candidate's rail lines; 4809 bytes together)
+    // (the same branch: gameworld-next 5632 → 5760, the readout's `credit` step, asked once ever before the share, one
+    // line; 5540 bytes before, 5660 with it)
+    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6144, 'gameworld-foes': 6016, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 
@@ -136,6 +143,7 @@ describe('the rail\'s cards', () => {
     on('gameworld-foes', [...Object.keys(FOE_CLASSES), ...Object.keys(MOVES), ...Object.keys(ATTACKS), ...Object.keys(STOMPS), ...Object.keys(FOE_RANKS)]);
     on('gameworld-wcd', [...Object.keys(WCD_KINDS), ...Object.keys(WCD_VIAS), ...Object.keys(WCD_PRINCIPLES), ...BASE_USES]);
     on('gameworld-qow', Object.keys(QOW_PRINCIPLES));
+    on('gameworld-credits', [...Object.values(CREDIT_ROLES), ...CREDIT_DEPTHS, ...Object.values(INTAKE_KINDS).map((K) => K.credit)]);
     on('gameworld-folk', [...FOLK_KEYS, ...Object.keys(SHAPES), ...['D + 0', 'D + P', 'D of F (P + C2)', 'D + C1'], ...SIDEQUEST_KEYS]);
   });
 

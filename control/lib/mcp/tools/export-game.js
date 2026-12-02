@@ -49,6 +49,7 @@ import { handoffForContext, fitsForContext } from '@/lib/mcp/hosts/handoff';
 import { ELECTRON_TARGET, DESKTOP_GITIGNORE, desktopMainJs, desktopPackageJson, desktopReadmeLines } from '@/lib/graph/game/desktop-shell';
 import { runDesktopGate, smokePages } from '@/lib/graph/game/desktop-gate';
 import { findElectron } from '@/lib/workers/find';
+import { gameCredits, creditsLine } from '@/lib/graph/game/game-credits.js';
 
 // The recipe-hash style of image_render_requests.manifest_hash — short, stable,
 // enough to tie a published render back to the exact recipe that minted it.
@@ -229,6 +230,13 @@ function menuModeLines(menu) {
   return lines;
 }
 
+// THE CREDITS, as the game carries them (game/game-credits.js): a light-shell game's roll, or an arena game's credit
+function creditsReadmeLines(manifest) {
+  const C = gameCredits(manifest);
+  if (C) return ['## Credits', '', ...C.roll.map((r) => `- **${r.role}**: ${r.names.join(', ')}`), ...(C.thanks ? ['', `Thanks ${C.thanks}`] : []), '', 'The roll is also in `credits.json`.', ''];
+  return manifest.credits?.by ? ['## Credits', '', creditsLine(manifest.credits), ''] : [];
+}
+
 function buildReadme({ manifest, ref, hash, files, engine, figureBank, geometryBank, desktop = false }) {
   const modeLines = ['pixelizer', 'versus', 'tabletop', 'table-rpg'].includes(engine) ? [] : menuModeLines(manifest.menu);
   const lines = [
@@ -238,6 +246,7 @@ function buildReadme({ manifest, ref, hash, files, engine, figureBank, geometryB
     '',
     ...(manifest.menu?.tagline ? [`> ${manifest.menu.tagline}`, ''] : []),
     ...(modeLines.length ? ['## Game modes', '', ...modeLines] : []),
+    ...creditsReadmeLines(manifest),
     '## Provenance',
     '',
     `- game ref: \`${ref}\``,
@@ -811,6 +820,9 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   }
 
   if (desktop) await writeDesktop();
+  // the roll the game carries, as data beside it, for a team's own credits screen (game/game-credits.js)
+  const rolled = gameCredits(norm);
+  if (rolled) await write('credits.json', `${JSON.stringify(rolled, null, 2)}\n`);
   await write('README.md', buildReadme({ manifest: norm, ref, hash, files, figureBank: figureFiles.size > 0, geometryBank: geometryFiles.size > 0, desktop }));
 
   const totalBytes = files.reduce((n, f) => n + f.bytes, 0);

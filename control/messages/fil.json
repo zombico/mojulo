@@ -6,7 +6,8 @@
       "subtitle": "I-configure ang mga key ng LLM provider na maaaring tawagan ng mojulo at ang wika ng interface na ito.",
       "tabs": {
         "llm": "LLM Keys",
-        "language": "Language Setting"
+        "language": "Language Setting",
+        "credits": "Mga kredito"
       },
       "form": {
         "addKey": "Magdagdag ng key",
@@ -44,6 +45,18 @@
         "title": "Language Setting",
         "description": "Pumili ng wika na ginagamit sa control plane interface.",
         "label": "Interface language"
+      },
+      "credits": {
+        "title": "Mga kredito",
+        "description": "Kung paano ka kinikilala sa mga larong ginagawa mo. Itinatago ito ng bawat bagong laro sa sarili nitong recipe, kaya pareho ang mga kredito nito sa anumang makina.",
+        "by": "Kinikilala bilang",
+        "byHint": "Isang pangalan, alyas o tag. Ipinapakita ng iyong mga laro ang \"A game by\" kasama ang pangalang ito.",
+        "agent": "Label ng agent (opsyonal)",
+        "agentHint": "Ipinapakita sa tabi ng mojulo studio, halimbawa \"with Claude\". Kung walang laman, ang studio lang.",
+        "save": "I-save",
+        "saving": "Sinisave…",
+        "saved": "Na-save",
+        "saveError": "Nabigo ang pagsave"
       }
     }
   },

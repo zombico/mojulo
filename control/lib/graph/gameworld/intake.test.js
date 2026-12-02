@@ -28,6 +28,18 @@ describe('the intake record', () => {
     expect(() => readIntake({ items: [item({ placed: undefined })] })).toThrow(/one of the two/);
   });
 
+  it('names who made a thing, when not the creator: the maker the credits name', () => {
+    expect(readIntake({ items: [item({ by: ' Mara ' })] }).items[0].by).toBe('Mara');
+    expect(readIntake({ items: [item()] }).items[0].by).toBeUndefined();
+    expect(() => readIntake({ items: [item({ by: '' })] })).toThrow(/\.by is who made it/);
+  });
+
+  it('stays open after the start: material brought later is added, and \'none\' becomes the items', () => {
+    const built = world({ made: { game: { ref: 'g', order: '00000000', stored: '00000000' } } });
+    expect(needsIntake(built)).toBe(false);
+    expect(() => readGameworld({ ...built, intake: { items: [item({ id: 'later', kind: 'music', placed: '/music/direction' })] } })).not.toThrow();
+  });
+
   it('teaches a malformed record: the shape, the kinds, the goalposts, an id said twice', () => {
     expect(() => readIntake({})).toThrow(/'none' \(asked, nothing brought\) or \{ items/);
     expect(() => readIntake({ items: [item({ kind: 'napkin' })] })).toThrow(new RegExp(INTAKE_KIND_IDS.join(', ')));
@@ -75,6 +87,6 @@ describe('the intake step', () => {
     expect(body).toMatch(/1 HEAR \(next: intake\)/);
     expect(body).toMatch(/op: 'set', path: '\/intake'/);
     expect(body).toMatch(/as PRODUCER you ask and shape, as DIRECTOR you build/);
-    expect(Buffer.byteLength(body)).toBeLessThan(4352);   // (gameworld-cards.test.js CEIL: the producer card's, and why)
+    expect(Buffer.byteLength(body)).toBeLessThan(4864);   // (gameworld-cards.test.js CEIL: the producer card's, and why)
   });
 });

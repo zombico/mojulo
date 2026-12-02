@@ -23,6 +23,9 @@
  *     setup?: { <sliceName>: <presentation> },
  *     difficulty?: { label?, default?, options: [{ id: 'easy'|'medium'|'max', name, sub? }] },
  *     shell?: 'play',                      // the light shell (play-shell.js); absent: the arena shell
+ *     credits?: { by, studio?, agent? }   // an ARENA game's credit (gameworld/credits.js arenaCredits): who made it, on
+ *                                          // its generated about page; create_game stamps it from the operator's name.
+ *                                          // A light-shell game's credits are its front's roll
  *     front?: { cover?, layout?, tagline?, press?, menu?, credits?, end? }   // the light shell's title over a cover,
  *                                          // its start menu, options, credits and end (play-front.js)
  *     screen?: 'phone' | 'tablet' | 'screen' | { … },   // the screen it is made for (screen.js)
@@ -380,6 +383,16 @@ export function validateGameManifest(manifest) {
       const stingersOnly = manifest.music && typeof manifest.music === 'object' && Object.keys(manifest.music).every((k) => ['victory', 'defeat', 'menu', 'volume', 'menuVolume'].includes(k));
       const arena = ['menu', 'music', 'setup', 'difficulty'].filter((k) => manifest[k] !== undefined && !(k === 'music' && stingersOnly));
       if (arena.length) errors.push(`shell 'play' has no ${arena.join(', ')}: drop ${arena.length === 1 ? 'it' : 'them'}, or drop shell for the arena shell`);
+    }
+  }
+
+  // CREDITS: an arena game's credit, read by its generated about page (game-resolve.js); a light-shell game rolls its
+  // front's credits instead
+  if (manifest.credits !== undefined) {
+    const C = manifest.credits, name = (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 60;
+    if (manifest.shell === 'play') errors.push("credits is an arena game's credit: a light-shell game rolls front.credits");
+    else if (!C || typeof C !== 'object' || Array.isArray(C) || Object.keys(C).some((k) => !['by', 'studio', 'agent'].includes(k)) || !name(C.by) || (C.agent !== undefined && !name(C.agent)) || (C.studio !== undefined && !(typeof C.studio === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(C.studio)))) {
+      errors.push('credits is { by: <name>, studio?: <x.y.z>, agent?: <label> }: who made the game, on its about page');
     }
   }
 
