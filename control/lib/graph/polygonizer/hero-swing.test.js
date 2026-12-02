@@ -12,6 +12,7 @@ import { validateRig, rigNodesAt, boneFrames, layeredClip } from './station-loft
 import { gearMounts, gearRestPoint } from './hero-gear.js';
 import { heroRecord, heroPlanOf, expandLayeredManifest, planLayered, validateHeroSpec } from '../../mcp/tools/layered.js';
 import { WORLD_KINDS } from '../worlds/world-kinds.js';
+import { BLOW_OF } from '../worlds/held-strike.js';
 
 // the contest's verbs swing the hand's gear whatever it is: until a racquet and a bat are gear items, a sword and a
 // greatsword stand in for the clip's gates (the arc is the arm's; the item sets the class)
@@ -206,7 +207,8 @@ describe('the held strike: a hero\'s swings as the runtime\'s', () => {
     expect(Object.keys(F.clips).filter((k) => k.startsWith('swing_')).sort()).toEqual(['swing_back', 'swing_forward', 'swing_left', 'swing_neutral', 'swing_right']);
     expect(F.clips.swing_forward.move).toMatchObject({ family: 'swing', word: 'thrust', strike: 0.4, window: [0.4, 0.62], tip: { bone: 'handR' } });
     expect(F.clips.swing_back.move.word).toBe('cleave');
-    expect(e.rule).toMatchObject({ strike: 'melee', strikeDur: HELD_STRIKE.normal.seconds, strikeDamage: HELD_STRIKE.normal.damage });
+    // (a plain held strike lands the hero's blow by its class: held-strike.js BLOW_OF)
+    expect(e.rule).toMatchObject({ strike: 'melee', strikeDur: HELD_STRIKE.normal.seconds, strikeDamage: BLOW_OF(HELD_STRIKE.normal.damage) });
     expect(e.rule.strikeReach).toBeGreaterThan(1);
     expect('held' in F).toBe(false);
     const plain = (await resolveWorldScene({ title: 'p', manifest: world(sword, {}) })).payload;

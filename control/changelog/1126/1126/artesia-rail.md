@@ -437,7 +437,8 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **No count of who is coming** (`gameworld/foes.js`): the wave a fight's falls wake comes without its banner ("2
     more are coming"); they are seen as they come.
   - **A scene hides the whole HUD** (`scene/channels/scene-channel.js`): the game UI's HUD (its hearts, its radar, its
-    objective) steps aside while a scene plays, as the page's own did.
+    objective: the HUD grammar's `.moj-hg` and mana-ui's `#moj-mana-hud`) steps aside while a scene plays, as the page's
+    own did. Never the talk box, which is a mana-ui root of its own (its choices are pressed in the scene).
 - **The hero's wardrobe: cosmetic skins** (`gameworld/hero-wardrobe.js`; `characters.hero.wardrobe`):
   - **The word:** `{ <id>: { name, unlock?, looks } }`. A skin's looks are an outfit build, colours, hair and a headgear
     word over the hero's own, never the body. So its rig is the hero's, and every clip the hero plays (the library's,
