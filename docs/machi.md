@@ -61,6 +61,7 @@ them.
 | `japan` | `machiya` townhouses, `ie` at the ends | `tenpo`, `parking`; `apato`, `mansion`, `konbini` | `ie` | `jinja`: torii, approach, lanterns, hall, conifer grove |
 | `taiwan` | `qilou` arcade shophouses, `toutiancuo` at the ends | `toutiancuo`, `parking`; `mansion`, `konbini` | `bieshu` | `miao`: plaza, swallowtail-ridged hall, incense burner, lions, banyans |
 | `korea` | `hanok` round their courts, `villa` at the ends | `villa`, `parking`; `sangga`, `villa`, `mansion`, `konbini` | `dandok` | `sachal`: one-pillar gate, stone pagoda, dancheong hall |
+| `china` | `siheyuan` courtyard houses, `zijian` at the ends | `zijian`, `parking`; `zijian`, `mansion`, `konbini` | `nongfang` | `si`: gate hall, incense burner, glazed hall with ridge beasts |
 
 - **Taiwan** (`region: 'taiwan'`, `modern` 0.45):
   - **Old street.** Its covered walk (the tingzaijiao) runs under the shophouses' fronts between their piers, a step
@@ -87,7 +88,21 @@ them.
   - **The temple:** its one-pillar gate (iljumun), a three-tier stone pagoda on its path, and a hall on a granite
     platform. Its columns and brackets are painted in dancheong, under a skirt of eaves and a curved gable (a
     hip-and-gable read), with pines round its edges.
-- **Next region.** A Chinese small town (self-built tiled houses, courtyard lots) is a row.
+- **China** (`region: 'china'`, `modern` 0.5):
+  - **Hutong lanes:** paved in grey brick and walled by courtyard houses (`siheyuan`). Each has a blank grey-brick wall
+    and a red gate under its own little roof between stone drums.
+  - **Inside the courtyard house:** four wings round a court, red columns and latticed windows onto it, grey tile with
+    a gentle curve. The main hall is the taller wing on the court's north side, at the lot's front or back by which
+    way the lot runs.
+  - **Self-built houses** (`zijian`) of three to five storeys: white ceramic tile and blue-tinted glass, a shop behind
+    a roller shutter under a red signboard, steel-railed balconies, the stair's box on the roof. Each has a paved apron
+    on the lane crowded with e-bikes.
+  - **Splitting:** a rebuilt lot wider than its rebuilt type's rail splits into as few of it as the rail holds. A wide
+    courtyard lot becomes two or three narrow houses.
+  - **Walled rural houses** (`nongfang`): behind a tiled wall and a grand gate under a curved roof.
+  - **The temple** (`si`): a red gate hall with an arched doorway, an incense burner between cypresses, and a hall on a
+    white stone platform under a glazed hip-and-gable roof with beasts at its ridge's ends. Poplar windbreaks stand at
+    the fields' edges.
 
 ## Contemporary
 
@@ -155,7 +170,8 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - small pieces: `toriiOf` (in its own frame), the stone lantern and the concrete pole;
   - Taiwan's: `qilouOf`, `toutiancuoOf`, `bieshuOf`, `templeOf` (with `curvedRoof`, `skirtRoof` and `beam`), and
     `scooterTemplate`;
-  - Korea's: `hanokOf`, `villaOf`, `dandokOf`, `sanggaOf` and `sachalOf`.
+  - Korea's: `hanokOf`, `villaOf`, `dandokOf`, `sanggaOf` and `sachalOf`;
+  - China's: `siheyuanOf`, `zijianOf`, `nongfangOf` and `siOf`.
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 

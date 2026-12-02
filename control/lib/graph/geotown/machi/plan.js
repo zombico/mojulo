@@ -125,6 +125,19 @@ export const LOTS = Object.freeze({
     read: 'a commercial building of three to six storeys (a sangga) built to the lane: its glazed ground storey, a signboard across every storey over it and lettering in its windows, tiled, a water tank and a cross on some roofs',
     frontage: Object.freeze([8, 16]), body: Object.freeze([10, 15]), storeys: Object.freeze([3, 6]), open: 0.12, wall: true,
   }),
+  // CHINA's: the courtyard house of the hutong, the self-built tiled house of the new street, the walled rural house
+  siheyuan: Object.freeze({
+    read: 'a courtyard house of the hutong (a siheyuan): four wings of grey brick round its court, its main hall on the court\'s north side facing south, a blank brick wall to the lane, its red gate under its own little roof at a corner between its stone drums, red columns and latticed windows onto its court, grey tile on every wing',
+    frontage: Object.freeze([10, 20]), front: 4.2, side: 3.4, hall: Object.freeze([5.2, 6.2]), court: Object.freeze([5, 8]), open: 0.2, wall: true,
+  }),
+  zijian: Object.freeze({
+    read: 'a self-built house of three to five storeys (a zijianfang): white ceramic tile and blue-tinted glass, its shop behind a roller shutter under its red signboard, its paved apron on the lane crowded with e-bikes, steel-railed balconies, its stair\'s box on its flat roof',
+    frontage: Object.freeze([5, 9]), apron: Object.freeze([1.4, 2.2]), body: Object.freeze([10, 14]), storeys: Object.freeze([3, 5]), open: 0.12, wall: true, forecourt: true,
+  }),
+  nongfang: Object.freeze({
+    read: 'a walled house of two or three storeys (a rural nongfang): its yard behind a tiled wall and a grand gate under its own curved roof, white tile and blue glass, a railed balcony across its front, its e-bikes and its car in its yard',
+    frontage: Object.freeze([9, 15]), yard: Object.freeze([5, 8]), body: Object.freeze([8, 11]), side: 1, storeys: Object.freeze([2, 3]), open: 0.12, forecourt: true,
+  }),
 });
 
 /** A region's sacred places, a row a kind: what its sacred piece holds. */
@@ -140,6 +153,10 @@ export const SACRED = Object.freeze({
   sachal: Object.freeze({
     read: 'a Buddhist temple: its one-pillar gate (the iljumun) where the lane meets it, a stone path through its gravel court to a three-tier stone pagoda before its hall, its hall on a granite platform, its columns and its brackets painted in dancheong, a curved hip-and-gable roof of dark tile, pines round its edges',
     sando: 3.2, hall: Object.freeze([14, 10]),
+  }),
+  si: Object.freeze({
+    read: 'a Chinese temple: its gate hall of red walls and an arched doorway where the lane meets it, a stone path across its court past a bronze incense burner and its cypresses, its main hall on a white stone platform, red columns and walls, a glazed hip-and-gable roof with beasts at its ridge\'s ends',
+    sando: 3.2, hall: Object.freeze([16, 11]), gatehall: Object.freeze([12, 6.5]),
   }),
 });
 
@@ -162,7 +179,8 @@ export const SURFACES = Object.freeze({
   sando: { read: 'the shrine\'s approach, flagged, from its torii to its hall', soft: false },
   paddy: { read: 'a rice paddy, flooded and planted, level within its bunds', soft: true },
   bund: { read: 'a paddy\'s bund (aze): a raised earth path between the paddies, and a bank too narrow for a paddy', soft: true },
-  grove: { read: 'a bamboo grove at the fields\' edge, where the paddies give way to the hills', soft: true },
+  grove: { read: 'a grove at the fields\' edge (bamboo, pines, a poplar windbreak), where the paddies give way to the hills', soft: true },
+  apron: { read: 'a shop\'s paved apron before it on the lane, its e-bikes parked on it', soft: false },
   arcade: { read: 'the covered walk under a building\'s front between its piers (a tingzaijiao), tiled, open to the lane', soft: false },
   plaza: { read: 'a temple\'s paved plaza before its doors', soft: false },
 });
@@ -259,6 +277,35 @@ export const REGIONS = Object.freeze({
     }),
     trees: Object.freeze({ garden: ['pine', 'maple', 'cherry'], shrine: ['pine'], sando: ['maple'], grove: ['pine'] }),
     cars: Object.freeze({ sedan: 3, hatchback: 2, crossover: 2, suv: 2, minivan: 1 }),
+    wires: true,
+  }),
+  china: Object.freeze({
+    read: 'a Chinese town (a north-China county town, an old Beijing hutong quarter): courtyard houses of grey brick along its hutong lanes behind their red gates, self-built houses of white tile and blue glass rebuilt among them and lining its new streets, their aprons crowded with e-bikes, walled rural houses on its house lanes, a temple of red walls and glazed tile, poplar windbreaks along its fields',
+    lane: Object.freeze({ width: [4.5, 6.5], gutter: 0.35, drop: 0.1 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [18, 26] }), roji: Object.freeze({ width: 1.8, every: [40, 70] }),
+    paddy: Object.freeze({ w: [26, 40], d: [16, 26], bund: 0.6, rise: 0.25, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'siheyuan', ends: 'zijian', rebuilt: Object.freeze({ zijian: 4, parking: 0.3 }) }),
+      houses: Object.freeze({ street: 'nongfang', ends: 'nongfang' }),
+      modern: Object.freeze({ mix: Object.freeze({ zijian: 7, mansion: 1.2, parking: 0.6 }), ends: 'konbini' }),
+      shrine: Object.freeze({ sacred: 'si' }),
+    }),
+    plaster: 0, modern: 0.5,
+    pitch: Object.freeze({ main: 28, temple: 30 }),
+    surfaces: Object.freeze({ lane: Object.freeze({ cut: 'setts', stone: [128, 128, 126], mortar: [96, 96, 94], rows: 10, cols: 5, vary: 12 }) }),
+    paint: Object.freeze({
+      greybrick: ['#6f7377', '#7c7f82', '#868a8d'], hutongRed: '#a0302a', hutongTile: '#55585c', hutongRidge: '#45484c', column: '#9e2f28', window: ['#2f6a4a', '#a0302a'],
+      whitetile: ['#efeee9', '#e6e4dd', '#e2d6c0', '#e8d6cf'], blueglass: '#3f7fa6', templeWall: '#9e2f28', glazed: ['#4f7a5a', '#c99a3a'], marble: '#e3e1da',
+      timber: ['#6b4a32'], recess: '#1f1b18', tile: '#55585c', ridge: '#45484c', lantern: ['#d42f2a'], stone: '#9a968d', black: '#2a2624', copper: '#6f9a8b', torii: '#a0302a', bamboo: '#b9a36c', wall: '#b7a487', plaster: ['#ece7dc'], kura: '#f1eee6', skirt: '#3c3e41', lattice: ['#6b4a32'], noren: ['#2c3e66'], siding: ['#d9d3c7'], bengara: '#6e3024',
+      tiles: ['#efeee9'], grille: ['#a9adb0'], sheet: ['#3f78b5'], tank: '#d7d9db', arcade: '#b9b2a6', gold: '#d8a63c', bronze: '#5a4a32', figures: ['#d8a63c'],
+      cladding: ['#efeee9', '#e2d6c0', '#d8d5ce', '#e8e4dc', '#c9c4b8'], concrete: '#a6a39c', flatroof: '#8c8a85', alu: '#c3c6c8', shutter: '#b5b8ba', sign: ['#c8272a', '#c8272a', '#f2c230', '#1f5fa8', '#2f8a4c', '#f2efe6'],
+      rail: '#d8dcde', frosted: '#cfd8dc', asphalt: '#55585c', line: '#f2f0e8', vending: ['#c8272a', '#1f5fa8', '#f2efe6'], mirror: '#e2742a', glassLit: '#9fb6c2', band: ['#c8272a', '#2f8a4c', '#1f5fa8', '#e2742a'],
+      glass: '#33404c', pole: '#9a9893', wire: '#1e2022', block: '#bdb8ad', water: '#6f8f86', rice: '#86a95e', earth: '#8a7358',
+    }),
+    trees: Object.freeze({ garden: ['willow', 'poplar'], shrine: ['fir'], sando: ['fir'], grove: ['poplar'] }),
+    cars: Object.freeze({ sedan: 3, hatchback: 2, crossover: 2, suv: 2, minivan: 1 }),
+    // (its e-bikes: the share of a shop's apron's places one stands in)
+    scooters: 0.6,
     wires: true,
   }),
 });

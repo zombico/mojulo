@@ -762,3 +762,118 @@ export function sachalOf(S, Rg, R) {
   out.push(...RF.faces);
   return built(out, [[u0 - 1.4, v0 - 2.0, u1 + 1.4, v1 + 1.0, RF.top]], [m, v0 - 3], RF.top);
 }
+
+// ── CHINA's buildings ─────────────────────────────────────────────────────────────────────────────────────────────────
+/** A hutong wing's grey-tiled roof over [u0, u1] × [v0, v1] at z0 (a gentle curve, its ridge's ends tipped up), its
+ *  ridge along its length (`along`). */
+function hutongRoof(r, z0, along, Rg) {
+  const C = Rg.paint, [u0, v0, u1, v1] = r, args = { z0, pitch: Rg.pitch.main, o: 0.7, os: 0.35, rise: 0.25, sag: 0.12, n: 6, tails: false, hex: C.hutongTile, ridgeHex: C.hutongRidge, gableHex: C.greybrick[1], under: '#4e4038' };
+  const R0 = along === 'u' ? curvedRoof({ u0, u1, v0, v1, ...args }) : curvedRoof({ u0: v0, u1: v1, v0: u0, v1: u1, ...args });
+  return along === 'u' ? R0 : { ...R0, faces: swapUV(R0.faces) };
+}
+
+/** A ridge-end beast (a chiwen) at (u, v, z), facing along ±u (`s`): a block and its upturned tail. */
+const chiwenAt = (u, v, z, s, hex) => [...box(u - 0.3, v - 0.2, u + 0.3, v + 0.2, z, z + 0.7, 'ridge', hex), ...beam([u, v, z + 0.6], [u + s * 0.5, v, z + 1.3], 0.12, 'ridge', hex)];
+
+/**
+ * A COURTYARD HOUSE (siheyuan) on its lot's plan (design.js modernPlan): four wings of grey brick round its court, its
+ * main hall the taller on the court's north side, a blank wall to the lane, its red gate at a corner under its own little
+ * roof between its stone drums, red columns and latticed windows onto its court, grey tile on every wing.
+ */
+export function siheyuanOf(pl, Rg, R) {
+  const { plan: P } = pl, C = Rg.paint, out = [], boxes = [], brick = pick(R, C.greybrick), base = 0.4;
+  let top = 0;
+  P.wings.forEach(([u0, v0, u1, v1, along], i) => {
+    const eave = i === P.hall ? 3.6 : 3.0;
+    out.push(...box(u0, v0, u1, v1, 0, base, 'stone', '#8a8780', ['top']), ...box(u0 + 0.03, v0 + 0.03, u1 - 0.03, v1 - 0.03, base, eave, 'greybrick', brick, ['top']));
+    const RF = hutongRoof([u0, v0, u1, v1], eave, along, Rg);
+    out.push(...RF.faces);
+    top = Math.max(top, RF.top);
+    boxes.push([u0, v0, u1, v1, RF.top]);
+  });
+  // its windows and its columns onto its court, on the wings facing it
+  const [c0, cv0, c1, cv1] = P.court, win = pick(R, C.window), N = (u0, u1, v, s) => {
+    const n = Math.max(2, Math.round((u1 - u0) / 3)), o = [];
+    for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n + 0.35, b = u0 + ((u1 - u0) * (i + 1)) / n - 0.35; o.push(...lattice(a, b, 0.9, 2.6, 0, win, '#efe6d0', 0.16).map((f) => ({ ...f, c: f.c.map(([u, vv, z]) => [u, v + s * vv, z]), out: [f.out[0], s * f.out[1], f.out[2]] }))); }
+    for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; o.push(...box(u - 0.14, v + s * 0.05 - 0.14, u + 0.14, v + s * 0.05 + 0.14, base, 3.0, 'column', C.column, ['top'])); }
+    return o;
+  };
+  out.push(...N(c0, c1, cv1, 1), ...N(c0, c1, cv0, -1));
+  // its gate on the lane: its red leaves in their frame, its stone drums, its little roof over them
+  const [ga, gb] = P.gate, gm = (ga + gb) / 2;
+  out.push(panel(ga, gb, 0.02, 2.8, -0.02, 'recess', '#2a1c16'), panel(ga + 0.1, gm - 0.02, 0.05, 2.6, -0.05, 'gate', C.hutongRed), panel(gm + 0.02, gb - 0.1, 0.05, 2.6, -0.05, 'gate', C.hutongRed));
+  for (const u of [ga - 0.25, gb + 0.25]) out.push(...box(u - 0.22, -0.55, u + 0.22, -0.1, 0, 0.75, 'stone', '#a39f97'));
+  out.push(...gableRoof({ u0: ga - 0.5, u1: gb + 0.5, v0: -0.9, v1: 0.6, z0: 3.4, pitch: 28, of: 0.3, ob: 0.1, os: 0.15, hex: C.hutongTile, ridgeHex: C.hutongRidge, gableHex: brick, under: C.column }).faces);
+  return built(out, boxes, [gm, 0], top);
+}
+
+/** A SELF-BUILT HOUSE (zijianfang): white ceramic tile and blue-tinted glass, its shop behind a roller shutter under its
+ *  red signboard, its paved apron before it, steel-railed balconies on some storeys, its stair's box on its flat roof. */
+export function zijianOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, g = 3.4, uh = 3.0, top = g + (P.storeys - 1) * uh, tile = pick(R, C.whitetile), at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  out.push(...box(0, v0, w, v1, 0, top, 'concrete', C.concrete, ['-v', 'top']), ...at([panel(0, w, 0, top, 0, 'whitetile', tile)]), ...flatRoof(0, v0, w, v1, top, C));
+  const open = R() < 0.6;
+  out.push(...at([panel(0.35, w - 0.35, 0.05, 2.7, -0.02, open ? 'recess' : 'shutter', open ? C.recess : C.shutter), ...box(0.1, -0.35, w - 0.1, -0.05, 2.75, 3.35, 'sign', pick(R, C.sign), ['+v'])]));
+  for (let f = 1; f < P.storeys; f++) {
+    const z = g + (f - 1) * uh;
+    out.push(...at([panel(0.5, w - 0.5, z + 0.7, z + 2.4, -0.02, 'blueglass', C.blueglass)]));
+    if (R() < 0.4) out.push(...at([...box(0.2, -0.9, w - 0.2, 0, z - 0.02, z + 0.12, 'concrete', C.concrete, ['+v']), ...box(0.2, -0.93, w - 0.2, -0.88, z + 0.12, z + 1.1, 'rail', C.rail, ['+v'])]));
+    else if (R() < 0.5) out.push(...at([...box(w - 1.1, -0.4, w - 0.3, 0, z + 0.3, z + 0.9, 'alu', '#e4e6e7', ['+v'])]));
+  }
+  out.push(...box(w * 0.55, v1 - 3.4, w - 0.3, v1 - 0.3, top, top + 2.6, 'whitetile', tile, []));
+  return built(out, [[0, v0, w, v1, top + 2.6]], [w / 2, v0], top + 2.6);
+}
+
+/** A WALLED RURAL HOUSE (nongfang): two or three storeys of white tile and blue glass behind its yard, its tiled wall and
+ *  its grand gate under a curved roof on the lane, a railed balcony across its front. */
+export function nongfangOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, uh = 3.1, top = uh * P.storeys, tile = pick(R, C.whitetile);
+  const at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  out.push(...box(u0, v0, u1, v1, 0, top, 'whitetile', tile, ['top']), ...flatRoof(u0, v0, u1, v1, top, C));
+  out.push(...at([panel((u0 + u1) / 2 - 0.8, (u0 + u1) / 2 + 0.8, 0.02, 2.5, -0.02, 'recess', '#5a3a2a')]));
+  for (let f = 0; f < P.storeys; f++) {
+    const z = f * uh;
+    out.push(...at([panel(u0 + 0.6, (u0 + u1) / 2 - 1.1, z + 0.8, z + 2.4, -0.02, 'blueglass', C.blueglass), panel((u0 + u1) / 2 + 1.1, u1 - 0.6, z + 0.8, z + 2.4, -0.02, 'blueglass', C.blueglass)]));
+    if (f === 1) out.push(...at([...box(u0, -1.1, u1, 0, z - 0.15, z, 'concrete', C.concrete, ['+v']), ...box(u0, -1.13, u1, -1.07, z, z + 1.0, 'rail', C.rail, ['+v'])]));
+  }
+  // its tiled wall along the lane and its grand gate under its curved roof
+  const gs = P.slots[0][0], gw = 3.4, ga = Math.max(0.4, Math.min(w - 0.4 - gw, gs - gw / 2));
+  for (const [a, b] of [[0, ga], [ga + gw, w]]) if (b - a > 0.2) out.push(...box(a, 0, b, 0.25, 0, 2.1, 'whitetile', tile));
+  for (const u of [ga - 0.25, ga + gw]) out.push(...box(u, -0.1, u + 0.25, 0.35, 0, 3.0, 'whitetile', tile));
+  out.push(panel(ga, ga + gw, 0.05, 2.5, 0.12, 'gate', C.hutongRed));
+  out.push(...curvedRoof({ u0: ga - 0.2, u1: ga + gw + 0.2, v0: -0.25, v1: 0.5, z0: 3.0, pitch: 30, o: 0.5, os: 0.3, rise: 0.25, sag: 0.15, n: 4, tails: false, hex: C.hutongTile, ridgeHex: C.hutongRidge, gableHex: tile, under: C.hutongRed }).faces);
+  return built(out, [[u0, v0, u1, v1, top + STOREY.parapet]], [ga + gw / 2, 0], top + STOREY.parapet);
+}
+
+/**
+ * A CHINESE TEMPLE (si) in its piece's frame (its front, −v, toward its lane): its gate hall of red walls and an arched
+ * doorway at its mouth under grey tile, a bronze incense burner on its path, its main hall on a white stone platform,
+ * red columns and walls, latticed doors, a glazed hip-and-gable roof (a skirt of eaves under a curved gable) with
+ * beasts at its ridge's ends.
+ */
+export function siOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, [g0, gv0, g1, gv1] = S.gatehall, col = 4.4, m = (u0 + u1) / 2, glaze = pick(R, C.glazed);
+  // its gate hall: its walls either side of its arched doorway, its roof
+  const dw = 3.2;
+  out.push(...box(g0, gv0, m - dw / 2, gv1, 0, 4.4, 'temple', C.templeWall, ['top']), ...box(m + dw / 2, gv0, g1, gv1, 0, 4.4, 'temple', C.templeWall, ['top']), ...box(m - dw / 2, gv0, m + dw / 2, gv1, 3.4, 4.4, 'temple', C.templeWall, ['top']));
+  out.push(panel(m - dw / 2, m + dw / 2, 3.0, 3.4, gv0 - 0.01, 'temple', C.templeWall));
+  out.push(...skirtRoof({ u0: g0, v0: gv0, u1: g1, v1: gv1, z: 4.4, p: 0.9, pitch: 26, hex: C.hutongTile, ridgeHex: C.hutongRidge, under: C.templeWall }));
+  out.push(...curvedRoof({ u0: g0 + 0.8, u1: g1 - 0.8, v0: gv0 + 0.6, v1: gv1 - 0.6, z0: 4.9, pitch: 30, o: 0.7, os: 0.5, rise: 0.4, sag: 0.2, n: 6, tails: false, hex: C.hutongTile, ridgeHex: C.hutongRidge, gableHex: C.templeWall, under: C.templeWall }).faces);
+  // its incense burner on its path
+  const [bu, bv] = S.burner;
+  out.push(...box(bu - 0.9, bv - 0.9, bu + 0.9, bv + 0.9, 0, 0.45, 'stone', C.marble), ...box(bu - 0.7, bv - 0.7, bu + 0.7, bv + 0.7, 0.45, 1.35, 'bronze', C.bronze), ...box(bu - 0.85, bv - 0.85, bu + 0.85, bv + 0.85, 1.35, 1.5, 'bronze', C.bronze), ...box(bu - 0.5, bv - 0.5, bu + 0.5, bv + 0.5, 1.5, 2.3, 'bronze', C.bronze));
+  // its hall: a white stone platform and its steps, its red walls, columns and doors, its painted beam, its glazed roof
+  out.push(...box(u0 - 1.6, v0 - 2.4, u1 + 1.6, v1 + 1.0, 0, 1.1, 'marble', C.marble));
+  for (let i = 0; i < 3; i++) out.push(...box(m - 2.8, v0 - 2.4 - 0.45 * (i + 1), m + 2.8, v0 - 2.4 - 0.45 * i, 0, 1.1 - 0.36 * (i + 1) + 0.36, 'marble', C.marble));
+  out.push(...box(u0, v0, u1, v1, 1.1, col, 'temple', C.templeWall, ['top']));
+  const n = 6, span = u1 - u0;
+  for (let i = 0; i <= n; i++) { const u = u0 + (span * i) / n; out.push(...box(u - 0.26, v0 - 1.6, u + 0.26, v0 - 1.08, 1.1, col, 'column', C.column, ['top'])); }
+  for (let i = 1; i < n - 1; i++) { const a = u0 + (span * i) / n + 0.35, b = u0 + (span * (i + 1)) / n - 0.35; out.push(...lattice(a, b, 1.2, col - 0.5, v0, '#7a2a22', '#e8dcc0', 0.18)); }
+  out.push(...box(u0 - 0.3, v0 - 1.7, u1 + 0.3, v1 + 0.3, col, col + 0.7, 'dancheong', '#2f6a5a'));
+  out.push(...skirtRoof({ u0: u0 - 0.3, v0: v0 - 1.7, u1: u1 + 0.3, v1: v1 + 0.3, z: col + 0.7, p: 1.5, pitch: 26, hex: glaze, ridgeHex: '#6a5a3a', under: '#2f6a5a' }));
+  const RF = curvedRoof({ u0: u0 + 1.4, u1: u1 - 1.4, v0: v0 + 0.4, v1: v1 - 0.4, z0: col + 1.6, pitch: Rg.pitch.temple, o: 0.9, os: 0.6, rise: 0.5, sag: 0.3, n: 10, tails: false, hex: glaze, ridgeHex: '#6a5a3a', gableHex: C.templeWall, under: '#2f6a5a' });
+  out.push(...RF.faces);
+  const vm = (v0 + v1) / 2, zr = col + 1.6 + ((v1 - 0.4) - (v0 + 0.4)) / 2 * T(Rg.pitch.temple) + LIFT + 0.5 + 0.5;
+  for (const [u, s] of [[u0 + 0.8, -1], [u1 - 0.8, 1]]) out.push(...chiwenAt(u, vm, zr, -s, '#6a5a3a'));
+  return built(out, [[u0 - 1.6, v0 - 2.4, u1 + 1.6, v1 + 1.0, RF.top], [g0, gv0, m - dw / 2, gv1, 6.5], [m + dw / 2, gv0, g1, gv1, 6.5]], [m, v0 - 3.4], RF.top);
+}

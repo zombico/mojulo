@@ -250,7 +250,7 @@ A cube that names no domains offers one per terrain and one per interior.
   out at its neighbours, its cross streets said where too steep to walk); its `grade` law reads every street by its rank
   (a local street the pattern's `grade`, a main or a major street its gentler `grades`); `style` over the pattern's
   houses'. `plan: 'machi'` lays the town from its own principles in place of the block patterns' (geotown/machi/: no
-  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea', layout?, cell? (64 to 160 m, 80),
+  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea' | 'china', layout?, cell? (64 to 160 m, 80),
   modern? (0 to 1, 0.25), hills?, roji?, wires?, margin? }`, composed of PIECES as a neighbourhood of its segments, `layout` rows of letters
   (the first the north row, default `['TTS']`): `T` townhouses (machiya) built to a shared lane both sides (no kerb, no
   walk, a stone gutter each edge), each deep narrow lot its pocket court, back wing, garden and storehouse behind it,
@@ -269,7 +269,12 @@ A cube that names no domains offers one per terrain and one per interior.
   urban hanok round their courtyards (granite bases, white plaster between timber posts, a timber gate, curved roofs of
   dark tile), its rebuilt and new lots brick villa blocks over their open parking under green-painted roofs (a red
   cross on a few) and shop buildings signed on every storey, its house lanes walled brick houses, its sacred piece a
-  Buddhist temple (its one-pillar gate, a stone pagoda, a dancheong-painted hall), its land climbing; `S` a shrine (its torii
+  Buddhist temple (its one-pillar gate, a stone pagoda, a dancheong-painted hall), its land climbing; `region: 'china'`
+  its old lanes hutong of courtyard houses (blank grey-brick walls, red gates between stone drums, four wings round a
+  court, the main hall on its north side), its rebuilt and new lots self-built houses of white tile and blue glass
+  (a wide courtyard lot rebuilt as two or three), their aprons crowded with e-bikes, its house lanes walled rural houses
+  behind grand roofed gates, its sacred piece a temple (a red gate hall, an incense burner, a glazed hall with ridge
+  beasts), poplar windbreaks at its fields' edges; `S` a shrine (its torii
   where its lane meets it, its approach, lanterns, hall and grove); `R` a road through the paddies; `F` paddies. Every
   two neighbouring lane pieces JOIN, a piece's lane its joins' shape (a straight, a bend, a tee, a crossing; a shrine
   joins one neighbour), its rows of lots turning its corners, narrow roji between them back to the terraced paddies;

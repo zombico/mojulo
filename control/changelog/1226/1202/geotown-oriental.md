@@ -1,4 +1,4 @@
-### Machi: contemporary East Asian towns for the geotown (Japan, Taiwan, Korea), composed of connectable pieces
+### Machi: contemporary East Asian towns for the geotown (Japan, Taiwan, Korea, China), composed of connectable pieces
 
 - A geotown that names `plan: 'machi'` is laid from Asian principles in place of the block patterns' North American plot
   (front yard, house, side yards, back yard; kerbs, verges and lawns). Without the key a geotown is as it was.
@@ -57,6 +57,15 @@
   - **House lanes:** walled brick houses.
   - **Sacred piece:** a Buddhist temple: one-pillar gate, stone pagoda, dancheong-painted hall.
   - **Land:** hillier by default.
+- **China** (`region: 'china'`):
+  - **Hutong lanes:** courtyard houses with blank grey-brick walls, red gates between stone drums, and the main hall on
+    the court's north side.
+  - **Rebuilt and new lots:** self-built houses of white tile and blue glass with e-bikes on their aprons.
+  - **House lanes:** walled rural houses behind grand roofed gates.
+  - **Sacred piece:** a temple with a red gate hall, an incense burner and a glazed hall with ridge beasts.
+  - **Field edges:** poplar windbreaks.
+- **Rebuilt lots:** a lot wider than its rebuilt type's rail splits into as few of it as the rail holds. Japan's,
+  Taiwan's and Korea's choices are unchanged.
 - **Modern rows:** a remainder no lot can hold within its rail now goes to a type whose rail holds it.
 - **Free-standing houses (ie):** a hip-and-gable roof, the garden to the south whichever way the lane runs, and a kei car
   inside the block wall's gate.

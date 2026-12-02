@@ -177,6 +177,18 @@ describe('the machi\'s regions: a piece a role, a region its vocabulary', () => 
     for (const l of designMachi({ plan: 'machi', region: 'korea' }, { seed: 1 }).laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
   });
 
+  it('lays a Chinese town of the same layout: courtyard houses whose main hall faces south, self-built houses on their aprons, a temple', () => {
+    const cn = designMachi({ ...G, region: 'china' }, { seed: 2 }), types = new Set(cn.lots.map((pl) => pl.type));
+    for (const t of ['siheyuan', 'zijian', 'nongfang']) expect(types.has(t), t).toBe(true);
+    expect(cn.shrines.map((s) => s.kind)).toEqual(['si']);
+    // (its main hall on its court's north side: the court's middle south of the hall's, in the world)
+    const mid = (pl, [u0, v0, u1, v1]) => pl.A[1] + pl.ex[1] * (u0 + u1) / 2 + pl.ey[1] * (v0 + v1) / 2;
+    for (const pl of cn.lots.filter((q) => q.type === 'siheyuan' && Math.abs(q.ey[1]) > 0.5)) expect(mid(pl, pl.plan.court)).toBeLessThan(mid(pl, pl.plan.wings[pl.plan.hall]));
+    // (a wide courtyard lot rebuilt as two or three narrow houses, each inside its rail)
+    for (const pl of cn.lots.filter((q) => q.type === 'zijian')) expect(pl.w).toBeLessThanOrEqual(LOTS.zijian.frontage[1] + 1e-9);
+    for (const l of designMachi({ plan: 'machi', region: 'china' }, { seed: 1 }).laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+  });
+
   it('keeps Japan\'s vocabulary its own', () => {
     expect(REGIONS.japan.pieces.shukuba.street).toBe('machiya');
     expect(REGIONS.japan.pieces.shrine.sacred).toBe('jinja');
@@ -249,6 +261,14 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     expect(groups.has('geotown:torii')).toBe(false);
     expect(kr.anchors.find((a) => a.kind === 'shrine').use).toBe('temple');
     expect(kr.geotown.counts.scooters).toBeUndefined();
+  });
+
+  it('builds a Chinese town\'s hutong walls and red gates, its white-tiled houses and their e-bikes, its temple', () => {
+    const cn = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region: 'china', layout: ['TMS'] } }), groups = new Set(cn.faces.map((f) => f.group));
+    for (const l of cn.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    for (const g of ['geotown:greybrick', 'geotown:gate', 'geotown:whitetile', 'geotown:blueglass', 'geotown:apron', 'geotown:marble']) expect(groups.has(g), g).toBe(true);
+    expect(cn.anchors.find((a) => a.kind === 'shrine').use).toBe('temple');
+    expect(cn.geotown.counts.scooters).toBeGreaterThan(5);
   });
 
   it('is the same scene for the same recipe, and draws no wire where it is asked for none', () => {

@@ -151,7 +151,7 @@ function cutMixed(L, R, mix, endType, ends) {
 
 /** A contemporary lot's plan in its own frame: its body, its storeys, its PARTS (each rect its surface), the stalls its
  *  cars stand in ([u, v] their middles, noses into the lot). */
-function modernPlan(type, w, d, R) {
+function modernPlan(type, w, d, R, south = null) {
   const L = LOTS[type], parts = (xs) => xs.filter(([r]) => r[2] - r[0] > 1e-6 && r[3] - r[1] > 1e-6);
   const stalls = (v, u0 = 0.3, u1 = w - 0.3) => { const n = Math.max(0, Math.floor((u1 - u0) / 2.5)), o = u0 + (u1 - u0 - n * 2.5) / 2; return Array.from({ length: n }, (_, i) => [o + 2.5 * (i + 0.5), v]); };
   if (type === 'qilou' || type === 'toutiancuo') {
@@ -184,6 +184,23 @@ function modernPlan(type, w, d, R) {
   if (type === 'sangga') {
     const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body: [0, 0, w, bd], storeys: n, parts: parts([[[0, 0, w, bd], 'house'], [[0, bd, w, d], 'service']]), slots: [] };
+  }
+  if (type === 'siheyuan') {
+    // (its four wings round its court, its main hall on the court's north side facing south: at the lot's front where its
+    // north is toward the lane, at its back otherwise; its gate at a corner of the wing on the lane)
+    const hd = roll(R, L.hall), f = L.front, sw = Math.min(L.side, w * 0.22), cd = Math.min(roll(R, L.court), d - hd - f - 1.5), north = south && south.v > 0.5;
+    const [wa, wb] = north ? [hd, f] : [f, hd], rear = [0, wa + cd + wb, w, d], gw = 2.0, gu = R() < 0.5 ? 0.9 : w - 0.9 - gw;
+    const wings = [[0, 0, w, wa, 'u'], [0, wa, sw, wa + cd, 'v'], [w - sw, wa, w, wa + cd, 'v'], [0, wa + cd, w, wa + cd + wb, 'u']];
+    return { body: [0, 0, w, wa + cd + wb], wings, hall: north ? 0 : 3, court: [sw, wa, w - sw, wa + cd], gate: [gu, gu + gw], storeys: 1, parts: parts([...wings.map(([a, b0, c, e]) => [[a, b0, c, e], 'house']), [[sw, wa, w - sw, wa + cd], 'court'], [rear, 'garden']]), slots: [] };
+  }
+  if (type === 'zijian') {
+    // (its paved apron on the lane, its shop and its storeys behind, its yard behind them)
+    const a = roll(R, L.apron), bd = Math.min(roll(R, L.body), (1 - L.open) * d - a - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
+    return { body: [0, a, w, a + bd], apron: a, storeys: n, parts: parts([[[0, 0, w, a], 'apron'], [[0, a, w, a + bd], 'house'], [[0, a + bd, w, d], 'service']]), slots: [] };
+  }
+  if (type === 'nongfang') {
+    const yd = roll(R, L.yard), bd = Math.min(roll(R, L.body), (1 - L.open) * d - yd - 0.05), sd = L.side, body = [sd, yd, w - sd, yd + bd], n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
+    return { body, yard: yd, storeys: n, parts: parts([[[0, 0, w, yd], 'stall'], [body, 'house'], [[0, yd, sd, yd + bd], 'gap'], [[w - sd, yd, w, yd + bd], 'gap'], [[0, yd + bd, w, d], 'garden']]), slots: [[w * (R() < 0.5 ? 0.3 : 0.7), yd / 2 + 0.3]] };
   }
   if (type === 'tenpo') {
     const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
@@ -358,17 +375,26 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
       };
       const ends = dir > 0 ? [endAt(rw.lo), endAt(rw.hi)] : [endAt(rw.hi), endAt(rw.lo)];
       const Rr = streamOf(seed, 'machi-row', `${c.id}:${k}`);
-      const seq = Bk.mix ? cutMixed(L, Rr, Bk.mix, Bk.ends, ends) : cutRow(L, Rr, Rg, S0, Bk.street, Bk.ends, ends);
+      let seq = Bk.mix ? cutMixed(L, Rr, Bk.mix, Bk.ends, ends) : cutRow(L, Rr, Rg, S0, Bk.street, Bk.ends, ends);
       // (a townhouse piece's lots rebuilt as contemporary ones, its `modern` share, each by its own dice: a shop building,
       // or a coin car park where it is wide enough to park in)
-      if (Bk.rebuilt && S0.modern > 0) seq.forEach((it, q) => {
-        if (it.type !== Bk.street) return;
-        const Rm = streamOf(seed, 'machi-modern', `${c.id}:${k}:${q}`);
-        if (Rm() >= S0.modern) return;
-        const ok = Object.entries(Bk.rebuilt).filter(([t]) => it.w >= LOTS[t].frontage[0] - 1e-9 && it.w <= LOTS[t].frontage[1] + 1e-9), sum = ok.reduce((a, [, v]) => a + v, 0);
-        let t = Rm() * sum;
-        for (const [ty, v] of ok) { t -= v; if (t <= 0) { it.type = ty; break; } }
-      });
+      // (a lot wider than its rebuilt type's rail split into as few of it as its rail holds: a wide courtyard house rebuilt
+      // as two or three narrow houses)
+      if (Bk.rebuilt && S0.modern > 0) {
+        const out = [], fits = (t, w) => { const [lo, hi] = LOTS[t].frontage; if (w >= lo - 1e-9 && w <= hi + 1e-9) return 1; const n = Math.ceil(w / hi - 1e-9); return n >= 2 && w / n >= lo - 1e-9 ? n : 0; };
+        seq.forEach((it, q) => {
+          if (it.type !== Bk.street) { out.push(it); return; }
+          const Rm = streamOf(seed, 'machi-modern', `${c.id}:${k}:${q}`);
+          if (Rm() >= S0.modern) { out.push(it); return; }
+          const ok = Object.entries(Bk.rebuilt).filter(([t]) => fits(t, it.w) > 0), sum = ok.reduce((a, [, v]) => a + v, 0);
+          let t = Rm() * sum, ty = null;
+          for (const [tt, v] of ok) { t -= v; if (t <= 0) { ty = tt; break; } }
+          if (!ty) { out.push(it); return; }
+          const n = fits(ty, it.w);
+          for (let i = 0; i < n; i++) out.push({ type: ty, w: it.w / n });
+        });
+        seq = out;
+      }
       rows.push({ id: `${c.id}:${k}`, cell: c.id, piece: c.piece, ...rw, depth, length: r3(L), lots: [] });
       const pt = (t) => (rw.line === 'y' ? [t, rw.at] : [rw.at, t]);
       let u = 0, n = 0;
@@ -379,7 +405,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
         const rect = R3([Math.min(A[0], far[0]), Math.min(A[1], far[1]), Math.max(A[0], far[0]), Math.max(A[1], far[1])]);
         if (it.type === 'roji') { roji.push({ id: `${c.id}:${k}.r${roji.length}`, rect, axis: rw.line === 'y' ? 'y' : 'x', cell: c.id }); continue; }
         const id = `${c.id}:${k}.${n++}`, w = r3(it.w), R = streamOf(seed, 'machi-lot', id);
-        const plan = it.type === 'machiya' ? machiyaPlan(w, depth, R) : it.type === 'ie' ? iePlan(w, depth, southOf(ex, ey), R) : modernPlan(it.type, w, depth, R);
+        const plan = it.type === 'machiya' ? machiyaPlan(w, depth, R) : it.type === 'ie' ? iePlan(w, depth, southOf(ex, ey), R) : modernPlan(it.type, w, depth, R, southOf(ex, ey));
         lots.push({ id, cell: c.id, row: `${c.id}:${k}`, type: it.type, rect, A: A.map(r3), ex, ey, w, d: depth, plan, shop: it.type === 'machiya' && R() < LOTS.machiya.shop });
         rows[rows.length - 1].lots.push(id);
       }
@@ -395,6 +421,8 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
     // at the cell's middle, its incense burner on the plaza, its lions at its doors)
     if (kind === 'miao') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], burner: [m, pd * 0.62], lions: [[m - 3.4, h0 - 1.6], [m + 3.4, h0 - 1.6]] }; }
     // (a Buddhist temple: its gate at its mouth, its path on to its pagoda before its hall)
+    // (a Chinese temple: its gate hall at its mouth, its path across its court past its burner to its hall)
+    if (kind === 'si') { const hv = cell - 7 - hd, [gw, gd] = K.gatehall; return { ...base, kind, gate: [m, 1.5], gatehall: [m - gw / 2, 1, m + gw / 2, 1 + gd], sando: [m - K.sando / 2, 1 + gd, m + K.sando / 2, hv - 2.5], hall: [m - hw / 2, hv, m + hw / 2, hv + hd], burner: [m, (1 + gd + hv) / 2] }; }
     if (kind === 'sachal') { const hv = cell - 7 - hd; return { ...base, kind, gate: [m, 3], sando: [m - K.sando / 2, 0, m + K.sando / 2, hv - 9.5], hall: [m - hw / 2, hv, m + hw / 2, hv + hd], pagoda: [m, hv - 7] }; }
     return { ...base, kind, gate: [m, 3], torii: [m, 3], sando: [m - K.sando / 2, 0, m + K.sando / 2, cell - 6 - hd], hall: [m - hw / 2, cell - 6 - hd, m + hw / 2, cell - 6], toro: [m, cell * 0.45] };
   });
@@ -420,7 +448,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   for (const s of shrines) { const e = toW(s.frame, cell / 2, 0); s.pad = r3(land.S(e[0], e[1])); }
   for (const p of ports) p.z = [r3(land.S(...p.from)), r3(land.S(...p.to))];
   // ── 9 the ledger ──
-  const ledger = Object.fromEntries(['lane', 'street', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'service', 'carpark', 'gap', 'precinct', 'sando', 'plaza', 'arcade', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
+  const ledger = Object.fromEntries(['lane', 'street', 'gutter', 'road', 'roji', 'house', 'court', 'garden', 'kura', 'stall', 'service', 'carpark', 'gap', 'precinct', 'sando', 'plaza', 'arcade', 'apron', 'paddy', 'bund', 'grove'].map((k) => [k, 0]));
   const gut = Math.min(Rg.lane.gutter, lw / 4);
   for (const l of lanes) {
     if (l.kind === 'road') { ledger.road += area(l.rect); continue; }
