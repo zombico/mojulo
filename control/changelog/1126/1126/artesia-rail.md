@@ -422,6 +422,13 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   them, and each of Lagoona's fights with grunts stands two more of them. Its elite is pinned (`CERES_ELITE`): the orc
   captain with his spiked staff, whatever the casting call would choose (the candidate's casting now picks an unskinned
   lurker for that role).
+- **The outline round a face's marks no more** (`scene/channels/controllable/index.js` `__inkRigPart`): a figure's ink
+  hull on the page took every face of a part, the marks too (an eye's lenses, the strokes, the mouth's interior), so the
+  eyes wore shards of ink and the mouth a doubled line. It now takes a part's outlined faces alone (`inkFaces`), as the
+  rig preview and the GLB's baked ink do.
+- **A firmer nose stroke** (`polygonizer/anime-sculpt.js` `noseWeight`): the anime face's sculpt names the nose line's
+  weight (0.5 to 2.5), beside its length (`noseLine`). Artesia's line is a little longer and heavier (1.3, 1.8), so the
+  shade under and beside her nose reads.
 - **The HUD tells where, not what** (the second playtest: never spoil what is coming):
   - **The way on** (`level/guide.js` `HIDDEN`): a fight, a find, a secret or a climax is shown as the place it is in
     (the segment's name, with the bearing and the metres), never as what waits there. "An ambush on the coast road" is

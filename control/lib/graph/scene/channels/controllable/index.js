@@ -1299,7 +1299,10 @@ function __updateGearLines() {
   // (silhouette only) leaves the part's line segments unattached, as the toon setup block does.
   // (a body drawn at a scale of its own, `body.scale`: an absolute width is the world's, so its hull is built at its share
   // of the scale and drawn as wide as every other body's: a side map's small foes grown to a game's size, side-map/cast.js)
-  const rigInkHook = toonInk ? `\n    if (typeof __inkBuild === 'function') __inkRigPart(mesh, geo, fig, b.scale);` : '';
+  // (and only a part's OUTLINED faces, its `inkFaces` (station-loft-rig.js: the marks after them, an eye's lenses, the
+  // strokes, the mouth's interior, are never outlined, as the rig preview and the GLB's baked ink take them): a hull over
+  // the marks put shards of ink round the eyes and doubled the mouth's line. A part without the count, all of it)
+  const rigInkHook = toonInk ? `\n    if (typeof __inkBuild === 'function') __inkRigPart(mesh, geo, fig, b.scale, part.inkFaces);` : '';
   const rigInkBlock = toonInk ? `
 // toon ink on rig parts (Phase 4b): de-index the part, orient normals off its centroid, ink it.
 const __INKRIG = ${safeJson(toonInk)};
@@ -1313,9 +1316,10 @@ function __inkFigRadius(fig) {   // the figure's scale, for a width every part a
   }
   return (fig.__inkR = r || 1);
 }
-function __inkRigPart(mesh, geo, fig, scale) {
-  const pa = geo.getAttribute('position').array, idx = geo.index ? geo.index.array : null;
-  let pos = pa;
+function __inkRigPart(mesh, geo, fig, scale, lim) {
+  const pa = geo.getAttribute('position').array, idx0 = geo.index ? geo.index.array : null, cut = Number.isFinite(lim) && lim > 0;
+  const idx = idx0 && cut ? idx0.subarray(0, Math.min(idx0.length, lim * 3)) : idx0;
+  let pos = !idx0 && cut ? pa.subarray(0, Math.min(pa.length, lim * 9)) : pa;
   if (idx) { pos = new Float32Array(idx.length * 3); for (let i = 0; i < idx.length; i++) { const k = idx[i] * 3; pos[i * 3] = pa[k]; pos[i * 3 + 1] = pa[k + 1]; pos[i * 3 + 2] = pa[k + 2]; } }
   if (pos.length < 9) return;${figHasHeld ? `
   // (a part holding a saber drawn only to cut: its held triangles inked in a hull of their own, shown with the saber)

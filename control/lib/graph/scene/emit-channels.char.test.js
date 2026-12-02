@@ -1,3 +1,6 @@
+// Re-pinned 2026-12-02 (the outline round a face's marks no more): the two inked fixtures (toon-ink-controllable,
+// toon-ink-fx). A rig part's ink hull takes its outlined faces alone (controllable/index.js __inkRigPart `inkFaces`).
+// Checked: with index.js as it was, every pin held; only those two moved.
 // Re-pinned 2026-12-02 (1129-rc merged into the bestiary branch): every fixture. Each side re-pinned its own emission
 // (this branch: the capture bridge's walker steering a camera-moved body, on every page; the wear op and the cut string,
 // in the controllable runtime; the candidate: the level's sound, a pilot's form, no counter tackle or clash); the merged
