@@ -393,5 +393,6 @@
   there. Each Praetor now carries a `blow` clip (praetors.js praetorClips: from its stance through its first blow's
   wind-up and strike and back, the cleave's where it has one), every swing state its figure's (PRAETOR_MOVES).
 - A blow taken is felt: the camera shakes (the wave gauntlet's opt-in `struck: { shake }`, a feel card's `hurt.shake`)
-  and the knight lights blood-red a moment (his body's `hitTint`, the card's `hurt.tint`), beside his stagger and the
-  shimmer of his mercy.
+  and the knight lights blood-red a moment (his body's `hitTint`, the card's `hurt.tint`), beside his stagger, drawn whole
+  while it flashes and shimmering in his mercy after. A body drawn unlit (no light of its own to add, the knight's) takes
+  the flash in its colour, turned to the tint and brightened, its own given back after.

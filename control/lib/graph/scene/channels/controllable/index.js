@@ -3256,10 +3256,17 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
   if (e.body && e.body.hitTint) {
     const G = e.body.blockTint && e.lastGuard && e.lastGuard.kind !== 'parry' ? e.lastGuard : null, kb = G ? 1 - (__world.time - G.t) / 0.2 : 0;
     const k = kb > 0 ? kb : e.hitFlash >= 0 ? 1 - (__world.time - e.hitFlash) / 0.2 : 0, hex = kb > 0 ? e.body.blockTint : e.body.hitTint;
-    const each = (fn) => { for (const bm of rig.skin ? [rig.skin] : (rig.meshes || rig.boneMeshes)) if (bm && bm.material) for (const mt of Array.isArray(bm.material) ? bm.material : [bm.material]) if (mt.emissive) fn(mt); };
-    // (at three tenths of the colour at most: a whole body lit full blooms white over the frame and hides the blow)
-    if (k > 0) { const c = (rig.__tints || (rig.__tints = {}))[hex] || (rig.__tints[hex] = new THREE.Color(hex)); each((mt) => { if (mt.userData.em0 == null) mt.userData.em0 = mt.emissive.getHex(); mt.emissive.copy(c).multiplyScalar(k * 0.3); }); rig.__tinted = true; }
-    else if (rig.__tinted) { each((mt) => { if (mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); }); rig.__tinted = false; }
+    const each = (fn) => { for (const bm of rig.skin ? [rig.skin] : (rig.meshes || rig.boneMeshes)) if (bm && bm.material) for (const mt of Array.isArray(bm.material) ? bm.material : [bm.material]) if (mt.emissive || mt.color) fn(mt); };
+    // (a lit body's light added, at three tenths of the colour at most: a whole body lit full blooms white over the frame
+    // and hides the blow; an unlit one's colour turned to it and brightened, its own given back after)
+    if (k > 0) { const c = (rig.__tints || (rig.__tints = {}))[hex] || (rig.__tints[hex] = new THREE.Color(hex));
+      each((mt) => { if (mt.emissive) { if (mt.userData.em0 == null) mt.userData.em0 = mt.emissive.getHex(); mt.emissive.copy(c).multiplyScalar(k * 0.3); }
+        else { if (mt.userData.co0 == null) mt.userData.co0 = mt.color.getHex(); mt.color.setRGB(1 + k * (3 * c.r - 1), 1 + k * (3 * c.g - 1), 1 + k * (3 * c.b - 1)); } });
+      rig.__tinted = true;
+      // (drawn whole while it flashes: a blow taken leaves the body invincible, and its shimmer would hide the flash; the
+      // shimmer takes up after it)
+      if (e.invincible) each((mt) => { mt.opacity = 1; mt.transparent = false; }); }
+    else if (rig.__tinted) { each((mt) => { if (mt.emissive && mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); if (!mt.emissive && mt.userData.co0 != null) mt.color.setHex(mt.userData.co0); }); rig.__tinted = false; }
   }` : ''}
 }
 // CONSOLIDATED weapon toggle (R15): a loadout slot may name a show tag instead of a per-weapon
