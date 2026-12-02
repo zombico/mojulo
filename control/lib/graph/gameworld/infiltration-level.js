@@ -40,6 +40,12 @@ import { seaPen, SEA_PEN } from './sea-pen.js';
 import { cliffYard } from './cliff-yard.js';
 import { siteOf } from './infiltration-site.js';
 import { buildingOf } from './infiltration-building.js';
+import { MECHA_ARCHETYPES } from '../mecha-shelf/index.js';
+import { mechaFootprint } from '../mecha-shelf/mecha-figure.js';
+import { CRAFT_ARCHETYPES, craftFootprint } from '../craft-shelf/index.js';
+// a machine's framing: its reach at most (a submarine framed whole would put the camera outside any hall), its look point
+// that share of its height
+const MACHINE = Object.freeze({ reach: 12, aim: 0.55 });
 import { cloudBand } from '../matte-paint/sky.js';
 import { pieceFaces } from './stealth-dress.js';
 import { bakeStageLight } from '../era/stage.js';
@@ -159,6 +165,7 @@ function onLand(P) {
     guards: P.guards.map((g) => ({ ...g, at: w(g.at), ...(g.to ? { to: w(g.to) } : {}), ...(g.facing ? { facing: w(g.facing) } : {}) })),
     ...(P.lying ? { lying: P.lying.map((b) => ({ ...b, at: w(b.at) })) } : {}),
     ...(P.things ? { things: P.things.map((b) => ({ ...b, at: w(b.at) })) } : {}),
+    ...(P.machines ? { machines: P.machines.map((b) => ({ ...b, at: w(b.at) })) } : {}),
     ...(P.backup ? { backup: { ...P.backup, from: w(P.backup.from) } } : {}),
     ...(P.marks ? { marks: P.marks.map((m) => ({ ...m, at: [...w(m.at.slice(0, 2)), (m.at[2] ?? 0) + T.floor] })) } : {}) };
   LANDED.set(P, L);
@@ -168,7 +175,8 @@ function onLand(P) {
 export function infiltrationStage(G, P0) {
   const P = onLand(P0);
   // (A SITE: the geocube's own recipe, built by it; nothing of ours drawn)
-  if (P.site || P.building) { const Sh = siteShip(P); return { ...P._site.recipe, title: 'infiltration', ...(Sh ? { shipSea: Sh.shipSea, moored: Sh.deck } : {}) }; }
+  // (a ship seen and never walked, `walked: false`: its sea under it, no deck laid on the stage: a scene takes it away whole)
+  if (P.site || P.building) { const Sh = siteShip(P), seen = (P.site?.ship ?? P.building?.ship)?.walked === false; return { ...P._site.recipe, title: 'infiltration', ...(Sh ? { shipSea: Sh.shipSea, ...(seen ? {} : { moored: Sh.deck }) } : {}) }; }
   const k = P.night ? NIGHT.dim : 1, faces = [], colliders = [];
   const Pn = P.pen ? penOf(P) : null, Bt = builtOf(P);
   const S = P.ship ? shipOf(P) : null;
@@ -338,5 +346,17 @@ export function infiltrationCast(G, P0, { refs = {}, stunt = false } = {}) {
   const ship = S ? [{ id: 'ship', rule: { type: 'static' }, body: { type: 'figure-rig', figure: 'ship' }, transform: { pos: S.at.slice(), heading: S.heading } }] : [];
   // (the THINGS a scene moves: a box of their size and colour, unlit, its middle `z` over the floor; hidden till spawned)
   const things = (P.things ?? []).map((b) => ({ id: b.id, rule: { type: 'static' }, body: { type: 'mesh', shape: 'box', size: b.size.slice(), color: b.colour, marker: false }, transform: { pos: [b.at[0], b.at[1], r2(fl + b.z + b.size[2] / 2)], heading: 0 }, ...(b.hidden ? { dormant: true } : {}) }));
-  return { figures, entities: [hero, ...guards, ...lying, ...things, ...backup, ...ship], camera: M.camera, events: M.events, fxStyle: M.fxStyle, figureGrade: M.figureGrade, castLight: castLightOf(P, M.castLight), legend: INFILTRATION_LEGEND, guards: [...guards.map((g) => g.id), ...backupIds] };
+  // (the MACHINES a scene moves: the shelf's figure, a mecha frame in its stance or a craft, still; hidden till spawned)
+  const machines = (P.machines ?? []).map((b) => {
+    if (b.mecha && !MECHA_ARCHETYPES[b.mecha]) throw new Error(`infiltration.machines: '${b.mecha}' is no mecha frame (${Object.keys(MECHA_ARCHETYPES).join(', ')})`);
+    if (b.craft && !CRAFT_ARCHETYPES[b.craft]) throw new Error(`infiltration.machines: '${b.craft}' is no craft (${Object.keys(CRAFT_ARCHETYPES).join(', ')})`);
+    const fig = `machine-${b.id}`;
+    figures[fig] = b.mecha ? { mecha: { archetype: b.mecha, ...(b.pose ? { pose: b.pose } : {}) } } : { craft: { archetype: b.craft } };
+    // (its size the shelf's, so a shot frames it as the machine it is: room round it by its reach (MACHINE.reach at most,
+    // a shot inside a hall), looked at at half its height)
+    const F = b.mecha ? mechaFootprint({ archetype: b.mecha, ...(b.pose ? { pose: b.pose } : {}) }) : (() => { const q = craftFootprint(b.craft); return { L: q.max[1] - q.min[1], W: q.max[0] - q.min[0], H: q.max[2] - q.min[2] }; })();
+    const radius = r2(Math.min(MACHINE.reach, Math.max(F.L, F.W) / 2)), aimH = r2(F.H * MACHINE.aim);
+    return { id: b.id, rule: { type: 'static' }, body: { type: 'figure-rig', figure: fig, radius, aimH, hittable: false }, transform: { pos: [b.at[0], b.at[1], r2(fl + b.z)], heading: r2((b.heading * Math.PI) / 180) }, ...(b.hidden ? { dormant: true } : {}) };
+  });
+  return { figures, entities: [hero, ...guards, ...lying, ...things, ...machines, ...backup, ...ship], camera: M.camera, events: M.events, fxStyle: M.fxStyle, figureGrade: M.figureGrade, castLight: castLightOf(P, M.castLight), legend: INFILTRATION_LEGEND, guards: [...guards.map((g) => g.id), ...backupIds] };
 }

@@ -3885,6 +3885,671 @@
           ]
         }
       ]
+    },
+    "aftermath": {
+      "name": "Hidden Jericho",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The walker bay"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          -28,
+          58
+        ],
+        "heading": 0,
+        "guards": [],
+        "tasks": [
+          {
+            "act": "scene-end:aftermath",
+            "text": "The walker bay",
+            "where": "Hidden Jericho"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "sea-pen",
+            "seed": 1,
+            "scale": 1.5,
+            "look": {
+              "construction": "bunker",
+              "palette": "military"
+            },
+            "basement": {
+              "hall": 12,
+              "lift": [
+                {
+                  "w": 20,
+                  "d": 118,
+                  "at": [
+                    0.5,
+                    0.42
+                  ]
+                },
+                {
+                  "w": 13,
+                  "d": 13,
+                  "at": [
+                    0.5,
+                    0.93
+                  ]
+                }
+              ]
+            },
+            "ship": {
+              "vehicle": "supply ship",
+              "at": [
+                0,
+                -13.4
+              ],
+              "walked": false,
+              "wear": {
+                "level": "used",
+                "soil": "ash"
+              }
+            }
+          }
+        },
+        "things": [
+          {
+            "id": "platform",
+            "at": [
+              0,
+              72
+            ],
+            "size": [
+              12.4,
+              12.4,
+              0.6
+            ],
+            "colour": "#3b4046",
+            "z": -12
+          }
+        ],
+        "machines": [
+          {
+            "id": "siege",
+            "mecha": "siegeWalker",
+            "at": [
+              0,
+              72
+            ],
+            "z": -11.4,
+            "heading": -90
+          },
+          {
+            "id": "siege-tank",
+            "mecha": "siegeWalker",
+            "pose": "roll",
+            "at": [
+              0,
+              72
+            ],
+            "heading": -90,
+            "hidden": true
+          },
+          {
+            "id": "sub",
+            "craft": "attackSub",
+            "at": [
+              0,
+              -13.4
+            ],
+            "z": -11.5,
+            "heading": 90,
+            "hidden": true
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "aftermath",
+          "when": {
+            "start": true
+          },
+          "names": {
+            "coral": "Coral",
+            "chandler": "Chandler"
+          },
+          "beats": [
+            {
+              "do": [
+                {
+                  "warning": {
+                    "title": "ALERT",
+                    "say": "WALKER BAY: PLATFORM RISING",
+                    "ttl": 4
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                }
+              ]
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1.5
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "shot": {
+                "frame": "corner",
+                "on": [
+                  "siege"
+                ]
+              },
+              "for": 0.5
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "platform",
+                    "to": [
+                      108,
+                      156,
+                      12.2
+                    ],
+                    "seconds": 7
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      108,
+                      156,
+                      12.5
+                    ],
+                    "seconds": 7
+                  }
+                }
+              ]
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "shot": {
+                "frame": "low",
+                "on": [
+                  "siege"
+                ]
+              },
+              "for": 0.5
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "shot": {
+                "frame": "profile",
+                "on": [
+                  "siege"
+                ]
+              },
+              "for": 0.5
+            },
+            {
+              "do": {
+                "walk": {
+                  "who": "siege",
+                  "to": [
+                    [
+                      102,
+                      146
+                    ],
+                    [
+                      94,
+                      136
+                    ]
+                  ],
+                  "face": -77,
+                  "speed": 1.6
+                }
+              }
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "ship",
+                  "siege"
+                ]
+              },
+              "for": 1.2
+            },
+            {
+              "do": [
+                {
+                  "puff": {
+                    "at": [
+                      95.4,
+                      133.4,
+                      20.1
+                    ],
+                    "is": "flash"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.6,
+                    "for": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.25
+            },
+            {
+              "do": [
+                {
+                  "explode": {
+                    "at": [
+                      108,
+                      58,
+                      18.5
+                    ],
+                    "is": "blast",
+                    "scale": 3
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 1,
+                    "for": 0.9
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.35
+            },
+            {
+              "do": [
+                {
+                  "explode": {
+                    "at": [
+                      108,
+                      76,
+                      17.5
+                    ],
+                    "is": "blast",
+                    "scale": 2.5
+                  }
+                },
+                {
+                  "explode": {
+                    "at": [
+                      108,
+                      94,
+                      16.5
+                    ],
+                    "is": "blast",
+                    "scale": 2
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": [
+                {
+                  "vanish": {
+                    "who": "ship",
+                    "with": "smoke"
+                  }
+                },
+                {
+                  "spawn": {
+                    "who": "sub"
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      108,
+                      71,
+                      15.5
+                    ],
+                    "is": "smoke"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "shot": {
+                "frame": "corner",
+                "on": [
+                  "sub"
+                ]
+              },
+              "for": 3
+            },
+            {
+              "shot": {
+                "frame": "profile",
+                "on": [
+                  "siege"
+                ]
+              },
+              "for": 0.5
+            },
+            {
+              "do": {
+                "transfigure": {
+                  "who": "siege",
+                  "into": "siege-tank",
+                  "with": "galvatron"
+                }
+              }
+            },
+            {
+              "wait": 3
+            },
+            {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "sub",
+                  "siege-tank"
+                ]
+              },
+              "for": 0.5
+            },
+            {
+              "do": {
+                "glide": {
+                  "who": "siege-tank",
+                  "to": [
+                    [
+                      100,
+                      130,
+                      12.5
+                    ],
+                    [
+                      108,
+                      116,
+                      11.3
+                    ]
+                  ],
+                  "speed": 4
+                }
+              }
+            },
+            {
+              "wait": 5.5
+            },
+            {
+              "do": {
+                "vanish": "siege-tank"
+              }
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "shot": {
+                "frame": "corner",
+                "on": [
+                  "sub"
+                ]
+              },
+              "for": 0.5
+            },
+            {
+              "do": {
+                "glide": {
+                  "who": "sub",
+                  "to": [
+                    108,
+                    44,
+                    -12.0
+                  ],
+                  "seconds": 10
+                }
+              }
+            },
+            {
+              "wait": 6
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "[Chandler: Let it go. We don't know what's past that door.]"
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: It could be a trap.]"
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "[Chandler: It could. Take the stair. We'll talk on the boat.]"
+              }
+            },
+            {
+              "do": {
+                "screen": {
+                  "fade": "out"
+                }
+              }
+            },
+            {
+              "wait": 1.5
+            }
+          ]
+        }
+      ]
     }
   }
 }

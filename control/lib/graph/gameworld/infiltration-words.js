@@ -11,7 +11,7 @@ export const INFILTRATION = Object.freeze({ half: 20, cone: 0.6, range: 14, spee
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z][a-z0-9-]{0,40}$/;
 const r2 = (v) => Math.round(v * 100) / 100;
-const KEYS = ['ground', 'start', 'heading', 'exit', 'cover', 'guards', 'lying', 'things', 'alarm', 'backup', 'tasks', 'sea', 'scenery', 'marks', 'night', 'kit'];
+const KEYS = ['ground', 'start', 'heading', 'exit', 'cover', 'guards', 'lying', 'things', 'machines', 'alarm', 'backup', 'tasks', 'sea', 'scenery', 'marks', 'night', 'kit'];
 // (how far from the floor's middle a thing seen, not walked, may stand: an island across the water, a mark a scene frames)
 const FAR = 3000;
 const ALARM_KEYS = ['confirm', 'radio', 'found', 'detected', 'vigilant', 'sweep', 'every'];
@@ -20,7 +20,8 @@ const ALARM_KEYS = ['confirm', 'radio', 'found', 'detected', 'vigilant', 'sweep'
 // A SHIP MOORED on a level's ground (a site's, a building's): { vehicle, at, heading?, gangway? }, its deck at the floor
 // (ship-deck.js), the boat water under it on a calm swell; `from` where its place is said from
 function mooredWords(W, at, from, fail) {
-  if (!(isObj(W) && Object.keys(W).every((k) => ['vehicle', 'at', 'heading', 'gangway', 'cargo', 'wear'].includes(k)) && typeof W.vehicle === 'string'
+  if (W && W.walked !== undefined && W.walked !== false) fail(`${at}.walked is false: a ship seen, never walked (its figure alone, no deck laid on the stage: a scene may take it away whole)`);
+  if (!(isObj(W) && Object.keys(W).every((k) => ['vehicle', 'at', 'heading', 'gangway', 'cargo', 'wear', 'walked'].includes(k)) && typeof W.vehicle === 'string'
     && Array.isArray(W.at) && W.at.length === 2 && W.at.every(Number.isFinite) && (W.heading === undefined || Number.isFinite(W.heading)))) fail(`${at} is { vehicle, at: [x, y] ${from}, heading? (radians in its frame, along its y by default), gangway? }: a ship moored with its deck at the floor`);
   // (its CARGO: what it carries on its deck, as a deck level's cover is said, in the ship's own frame (its middle the
   // origin, its bow along +y): { id, at, size: [w, d, h], z?, colour?, piece? }, the same load wherever it lies)
@@ -186,10 +187,23 @@ export function readInfiltration(v, at = 'infiltration') {
   const things = (v.things ?? []).map((b, i) => {
     const w = `.things[${i}]`;
     if (!isObj(b) || Object.keys(b).some((k) => !['id', 'at', 'size', 'colour', 'z', 'hidden'].includes(k))) fail(`${w} is { id, at, size, colour, z?, hidden? }`);
-    if (!(Array.isArray(b.size) && b.size.length === 3 && b.size.every((s) => Number.isFinite(s) && s > 0 && s <= 3))) fail(`${w}.size is [w, d, h] metres, each above 0 and at most 3`);
+    if (!(Array.isArray(b.size) && b.size.length === 3 && b.size.every((s) => Number.isFinite(s) && s > 0 && s <= 20))) fail(`${w}.size is [w, d, h] metres, each above 0 and at most 20 (a card, a door's leaf, a lift's platform)`);
     if (!HEX.test(b.colour ?? '')) fail(`${w}.colour is #rrggbb`);
-    if (b.z !== undefined && !(Number.isFinite(b.z) && b.z >= 0 && b.z <= 4)) fail(`${w}.z is metres over the floor, 0 to 4`);
+    if (b.z !== undefined && !(Number.isFinite(b.z) && b.z >= -40 && b.z <= 40)) fail(`${w}.z is metres over the floor (under it: below), -40 to 40`);
     return { id: named(b.id, w), at: place(b.at, `${w}.at`), size: b.size.slice(), colour: b.colour, z: r2(b.z ?? 0), ...(b.hidden ? { hidden: true } : {}) };
+  });
+  // MACHINES: a shelf's figure, still, a scene moves (a walker raised on its platform, a submarine dived): a mecha frame
+  // (`mecha`, an archetype, and its `pose`: a stance's name) or a craft (`craft`, an archetype), standing `z` over the
+  // floor (below it: in the basement), its heading in degrees, `hidden` until a scene spawns it
+  if (!Array.isArray(v.machines ?? [])) fail('.machines is a list of shelf figures a scene moves: { id, mecha | craft, pose?, at, z?, heading?, hidden? }');
+  const machines = (v.machines ?? []).map((b, i) => {
+    const w = `.machines[${i}]`;
+    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'mecha', 'craft', 'pose', 'at', 'z', 'heading', 'hidden'].includes(k))) fail(`${w} is { id, mecha | craft, pose?, at, z?, heading?, hidden? }`);
+    if ((typeof b.mecha === 'string') === (typeof b.craft === 'string')) fail(`${w} names one shelf figure: mecha (a frame's archetype) or craft (a craft's)`);
+    if (b.pose !== undefined && !(typeof b.pose === 'string' && b.mecha)) fail(`${w}.pose is a mecha frame's stance (a name)`);
+    if (b.z !== undefined && !(Number.isFinite(b.z) && b.z >= -40 && b.z <= 40)) fail(`${w}.z is metres over the floor (under it: below), -40 to 40`);
+    if (b.heading !== undefined && !Number.isFinite(b.heading)) fail(`${w}.heading is degrees`);
+    return { id: named(b.id, w), ...(b.mecha ? { mecha: b.mecha } : { craft: b.craft }), ...(b.pose ? { pose: b.pose } : {}), at: place(b.at, `${w}.at`), z: r2(b.z ?? 0), heading: r2(b.heading ?? 0), ...(b.hidden ? { hidden: true } : {}) };
   });
   if (!Array.isArray(v.tasks ?? [])) fail('.tasks is a list');
   const tasks = (v.tasks ?? []).map((t, i) => {
@@ -224,6 +238,6 @@ export function readInfiltration(v, at = 'infiltration') {
   // place of the world's own; none said, the world's
   if (v.kit !== undefined && !(Array.isArray(v.kit) && v.kit.length >= 1 && v.kit.length <= 6 && v.kit.every((k) => typeof k === 'string' && /^[a-z][a-z0-9-]{0,30}$/.test(k)))) fail('.kit is 1 to 6 arms words (the sleep dart: dart; a pistol: handgun)');
   const heading = ((v.heading ?? 90) * Math.PI) / 180;
-  return { half, ...(deck ? { deck } : {}), ...(ship ? { ship } : {}), ...(pen ? { pen } : {}), ...(yard ? { yard } : {}), ...(site ? { site } : {}), ...(building ? { building } : {}), start, heading: r2(heading), exit, cover, guards, ...(lying.length ? { lying } : {}), ...(things.length ? { things } : {}), alarm, backup, tasks, ...(sea ? { sea } : {}), ...(scenery.length ? { scenery } : {}), ...(marks.length ? { marks } : {}), ...(v.night ? { night: true } : {}), ...(v.kit ? { kit: v.kit.slice() } : {}) };
+  return { half, ...(deck ? { deck } : {}), ...(ship ? { ship } : {}), ...(pen ? { pen } : {}), ...(yard ? { yard } : {}), ...(site ? { site } : {}), ...(building ? { building } : {}), start, heading: r2(heading), exit, cover, guards, ...(lying.length ? { lying } : {}), ...(things.length ? { things } : {}), ...(machines.length ? { machines } : {}), alarm, backup, tasks, ...(sea ? { sea } : {}), ...(scenery.length ? { scenery } : {}), ...(marks.length ? { marks } : {}), ...(v.night ? { night: true } : {}), ...(v.kit ? { kit: v.kit.slice() } : {}) };
 }
 

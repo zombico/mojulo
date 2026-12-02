@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readInfiltration } from './infiltration-words.js';
 import { infiltrationStage, infiltrationCast, infiltrationEnds } from './infiltration-level.js';
 import { buildingOf, LINE } from './infiltration-building.js';
+import { assembleStageScene } from '../era/stage.js';
 import { parkedSize } from '../vehicle-registry/parked.js';
 import { footprintOf, PIECES } from '../era/compose-dress.js';
 
@@ -119,6 +120,31 @@ describe('a stealth level in a building', () => {
     expect(con).toMatchObject({ kind: 'test-console', facing: '-y' });
     expect(con.at[1]).toBeGreaterThan(ys[2]);
     expect(() => readInfiltration({ ...w, ground: { building: { use: 'assembly-bay', line: true } } })).toThrow(/needs `parked`/);
+  });
+
+  it('opens its floor more than once where asked, each its own opening; a ship seen, not walked, lays no deck', () => {
+    const w = { night: true, start: [-20, 40], tasks: [{ act: 'x' }], guards: [], ground: { building: { use: 'sea-pen', basement: { hall: 12, lift: [{ w: 20, d: 70, at: [0.5, 0.4] }, { w: 12, d: 12, at: [0.5, 0.9] }] },
+      ship: { vehicle: 'supply ship', at: [0, -8], walked: false } } } };
+    const P2 = readInfiltration(w), D = assembleStageScene(buildingOf(P2).recipe), lifts = D.anchors.filter((a) => a.kind === 'lift');
+    expect(lifts.map((a) => a.id)).toEqual(['lift-pen-under-pen', 'lift-pen-under-pen-2']);
+    expect(lifts[1].rect[1]).toBeGreaterThan(lifts[0].rect[3]);                     // (the second past the first, on the head quay)
+    const St = infiltrationStage({}, P2);
+    expect(St.moored).toBeUndefined(); expect(St.shipSea).toBeTruthy();
+    expect(() => readInfiltration({ ...w, ground: { building: { ...w.ground.building, ship: { vehicle: 'supply ship', at: [0, -8], walked: true } } } })).toThrow(/walked is false/);
+  });
+
+  it('stands its machines, the shelves\' figures a scene moves: a frame in its stance, a craft; refused unknown', () => {
+    const w = { night: true, start: [-20, 40], tasks: [{ act: 'x' }], guards: [], ground: { building: { use: 'test-bay' } },
+      machines: [{ id: 'siege', mecha: 'siegeWalker', at: [0, 0], z: -2, heading: -90 }, { id: 'tank', mecha: 'siegeWalker', pose: 'roll', at: [0, 0], hidden: true }, { id: 'sub', craft: 'attackSub', at: [0, 5] }] };
+    const C = infiltrationCast({ id: 's', feel: 'steel-serpents' }, readInfiltration(w)), T2 = buildingOf(readInfiltration(w));
+    const siege = C.entities.find((e) => e.id === 'siege'), tank = C.entities.find((e) => e.id === 'tank');
+    expect(C.figures[siege.body.figure]).toEqual({ mecha: { archetype: 'siegeWalker' } });
+    expect(C.figures[tank.body.figure]).toEqual({ mecha: { archetype: 'siegeWalker', pose: 'roll' } });
+    expect(tank.dormant).toBe(true);
+    expect(siege.transform.pos[2]).toBeCloseTo(T2.floor - 2, 5);
+    expect(C.figures[C.entities.find((e) => e.id === 'sub').body.figure]).toEqual({ craft: { archetype: 'attackSub' } });
+    expect(() => infiltrationCast({ id: 's', feel: 'steel-serpents' }, readInfiltration({ ...w, machines: [{ id: 'x', mecha: 'nope', at: [0, 0] }] }))).toThrow(/no mecha frame/);
+    expect(() => readInfiltration({ ...w, machines: [{ id: 'x', at: [0, 0] }] })).toThrow(/names one shelf figure/);
   });
 
   it('refuses a box of our own and a use with no hall to play in', () => {

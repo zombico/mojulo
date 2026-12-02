@@ -422,3 +422,17 @@
   "Why did you even bring me here?", the encryption) then in close cuts, the roll past each other (Coral up with the
   pistol in hand, Krait backed to the lift with the card), and the lift: its doors open behind Krait, he is through them
   into its car, and they close as Coral fires, his rounds sparking off them.
+- **Floors opened more than once, machines a scene moves, a ship seen and not walked** (era/program-core.js
+  `basement.lift`, era/storeys.js; gameworld/infiltration-words.js `machines`, a moored ship's `walked`): a building's
+  basement may open its floor several times (`lift: [{ w, d, at }, …]`, each its own opening, each named): a sea pen's
+  basin and a platform's well beside it. A stealth level may stand machines, the shelves' own figures still (`{ id,
+  mecha | craft, pose?, at, z?, heading?, hidden? }`: a mecha frame in its stance, its rolled form a `pose`, or a craft),
+  which a scene glides, walks, spawns, vanishes and transfigures; its things may be as large as a lift's platform. A
+  moored ship may be `walked: false`, its figure alone over its sea with no deck laid on the stage, so a scene can take it
+  away whole.
+- **The aftermath** (scripts/spikes/jericho/world.json): the sea pen laid half as large again, its basin long enough for
+  the submarine, the walker bay's platform well at its head quay, the siege walker standing on its platform in the
+  undercroft. The klaxon and its warning band, the hall pulsing red; the platform raised with the walker; the walker out
+  to the basin's head in its footfalls, turned on the ship; its howitzer, the ship's facade blown off in blasts and smoke,
+  a submarine under it; the walker folded into its rolled form (the morph) and onto the submarine's casing and gone; the
+  dive out under the sea doors; Chandler and Coral on the radio, and the fade.
