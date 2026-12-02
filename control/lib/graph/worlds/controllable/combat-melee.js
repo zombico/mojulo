@@ -821,9 +821,12 @@ export function buildCombatMelee(E) {
       // boost/dodge direction pick). sideIn > 0 = right; forward > 0 = W (thrust) / < 0 = S
       // (the great cleave → the topple swing). No direction held = the standing overhead cross.
       // Missing clips degrade to swing_neutral in the renderer (__clipLookup).
-      const swingDir = Math.abs(sideIn) > Math.abs(input.forward)
-        ? (sideIn > 0 ? 'right' : 'left')
-        : (input.forward < -1e-3 ? 'back' : input.forward > 1e-3 ? 'forward' : 'neutral');
+      // (under world or camera movement, the stick read against the facing, rules-platform.js `cutIn`: every direction
+      // its own cut there too)
+      const cutF = ctx.cutIn ? ctx.cutIn[0] : input.forward, cutS = ctx.cutIn ? ctx.cutIn[1] : sideIn;
+      const swingDir = Math.abs(cutS) > Math.abs(cutF)
+        ? (cutS > 0 ? 'right' : 'left')
+        : (cutF < -1e-3 ? 'back' : cutF > 1e-3 ? 'forward' : 'neutral');
       const comboClick = comboDepth > 0 && (e.comboT || 0) > 0 && swingDir !== e.lastSwingDir;
       if (e.swingT == null && fireEdge && (((e.strikeCdT || 0) > 0 && !comboClick) || (e.readyT || 0) > 0)) {
         // spent — the click is eaten: the melee cooldown (combo click excepted), OR the

@@ -1,3 +1,6 @@
+// Re-pinned 2026-12-02 (every cut by the stick): every fixture that embeds the controllable runtime. Under world or camera
+// movement the platform rule reads the stick against the facing (rules-platform.js `cutIn`) and the melee picks its cut
+// from it (combat-melee.js swingDir). Checked: with those two files as they were, every pin held.
 // Re-pinned 2026-12-01 (a character re-dressed in play): every fixture that embeds the controllable runtime. The cast
 // gains `wear` (cast.js: a body's and its combat's figures re-pointed by a map, Ceres's cloak cast off), taken only by a
 // reaction that names it (no fixture's does). Checked: with cast.js as it was, every pin held.

@@ -182,7 +182,7 @@ export function buildRulesPlatform(E) {
       }
       e.pounding = !!e.pound;
     }
-    let wmX = 0, wmY = 0, wmMag = 0;
+    let wmX = 0, wmY = 0, wmMag = 0, cutIn = null;
     if (worldMove) {
       const side = clamp(input.strafe + input.turn, -1, 1);
       if (laneMove) {
@@ -193,6 +193,10 @@ export function buildRulesPlatform(E) {
         wmX = wf[0] * input.forward + wr[0] * side; wmY = wf[1] * input.forward + wr[1] * side;
       }
       wmMag = Math.min(1, Math.hypot(wmX, wmY));
+      // (the stick against the facing the body had BEFORE this frame turns it to the stick: which cut a strike takes,
+      // combat-melee.js, its forward a thrust, its back the great cleave, its sides the side cuts. Under world movement
+      // the stick is only ever a push forward, so read raw every held direction was the thrust and no side cut played)
+      if (wmMag > 1e-3) { const hf = fwdXY(t.heading), hr = rightXY(t.heading); cutIn = [wmX * hf[0] + wmY * hf[1], wmX * hr[0] + wmY * hr[1]]; }
       turnAmt = 0;
       // (a moveset's move, committed, holds the facing it was taken at: the stick turns the body again once it ends)
       // (and in the air after a launch the hero is turned to the foe it threw, combat-melee.js `mvThrown`)
@@ -441,6 +445,7 @@ export function buildRulesPlatform(E) {
       r, t, space, ascend, descend, eye, speed, boostSpeed, strafe, hasGauge, probe, f, rt, ctl, sideIn, lookMode,
       charging, jumped, dodging: false, tackling: false, kneeling: false, swinging: false, boosting: false,
       activeCfg: null, strideLen: 0, moveH: wmH,   // (the stick's world heading under world or camera movement, else null)
+      cutIn,   // (the stick against the facing, [forward, right], under world or camera movement; else null: the raw stick)
     };
     runPhase('maneuver', e, input, dt, world, ctx);   // dodge + tackle (ms pack)
     const dodging = ctx.dodging, tackling = ctx.tackling;
