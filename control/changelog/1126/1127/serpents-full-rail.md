@@ -473,3 +473,6 @@
   `castMoves`): its crouch and its crawl, its climb up over a lip, its vault, its dive's roll and its throw, each the
   clip the hero was made with; given none, the yard's fallbacks as before. Coral plays hers in every chapter (her cast's
   `moves`), where she had crouched in the jump's wind-up and crawled at a walk.
+- A made hero hangs from a ledge and shimmies along it in its own poses where it was made with the ledge's (`moves`
+  `stunt: true`): Coral is made again with them (hang, shimmy, pull up and slide beside her crouch, crawl and climb), so she
+  no longer hangs in the jump's flight.

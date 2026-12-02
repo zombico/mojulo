@@ -151,5 +151,8 @@ describe('an infiltration level on a ship\'s deck', () => {
     expect(clips({ refs, moves: null })).toEqual(clips({ refs }));
     expect(clips({ moves })).toEqual(clips({}));
     expect(() => infiltrationCast(G, P, { refs, moves: { swim: 'x' } })).toThrow(/not one of the hero's own moves/);
+    // (made with the ledge's poses: its hang and its shimmy its own, its climb still the pull up it names)
+    expect(clips({ refs, moves: { ...moves, stunt: true } })).toMatchObject({ hang: 'hang', shimmy: 'shimmy', mantle: 'climbUp', slide: 'slide' });
+    expect(clips({ refs, moves })).not.toMatchObject({ hang: 'hang' });
   });
 });

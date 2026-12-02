@@ -29,7 +29,8 @@
  *   infiltrationMechanics(P)           → the level's mechanics: its tasks and the exit on the objectives mechanic
  *   infiltrationCast(G, P, { refs?, stunt?, moves? }) → { figures, entities, camera, events, fxStyle, figureGrade, castLight, legend }
  *     moves   the made hero's own clips for its moves, where it was made with them (none, the yard's fallbacks):
- *             { vault?, roll?, climb?, toss?: '<clip>', crouch?: { idle, walk }, prone?: { idle, crawl } }
+ *             { vault?, roll?, climb?, toss?: '<clip>', crouch?: { idle, walk }, prone?: { idle, crawl }, stunt?: true }
+ *             (stunt: made with the ledge's own poses, its hang and its shimmy played from them)
  *                                       the operative at its start and each guard on its round, the backup asleep
  *   INFILTRATION_TASK                  the objectives mechanic's id (its task var, `objectives.js` objectiveNames)
  *
@@ -305,13 +306,16 @@ function nightSky(P) {
 /** The cast: the yard's operative at the level's start, each guard the yard's guard on its own round, the backup
  *  asleep where it comes from (see the header). */
 // the hero's own moves a level may name (infiltration-room.js): a clip each, the crouch's and the crawl's a pair
-const MOVE_KEYS = Object.freeze(['vault', 'roll', 'climb', 'crouch', 'prone', 'toss']);
+// (and `stunt`: true where it was made with the ledge's own poses, hang, shimmy, pullUp and slide: playscape/player.js
+// STUNT_CLIPS, stuntStates)
+const MOVE_KEYS = Object.freeze(['vault', 'roll', 'climb', 'crouch', 'prone', 'toss', 'stunt']);
 export function infiltrationCast(G, P0, { refs = {}, stunt = false, moves = null } = {}) {
   const P = onLand(P0), fl = P.floor ?? 0;
   // (its kit, where the level names one: carried as a quick kit is, loadout.js, in place of the world's)
   if (moves) for (const k of Object.keys(moves)) if (!MOVE_KEYS.includes(k)) throw new Error(`infiltration: moves.${k} is not one of the hero's own moves (${MOVE_KEYS.join(', ')})`);
-  const own = moves && typeof refs.hero === 'string' ? Object.fromEntries(MOVE_KEYS.filter((k) => moves[k]).map((k) => [k, moves[k]])) : {};
-  const room = infiltrationRoom(P.kit ? { ...G, quick: { ...(G.quick ?? {}), arms: P.kit } } : G, { refs, stunt, ...own });
+  const { stunt: ledgePoses = false, ...own } = moves && typeof refs.hero === 'string' ? Object.fromEntries(MOVE_KEYS.filter((k) => moves[k]).map((k) => [k, moves[k]])) : {};
+  if (ledgePoses !== false && ledgePoses !== true) throw new Error("infiltration: moves.stunt is true, where the hero was made with the ledge's poses (hang, shimmy, pullUp, slide)");
+  const room = infiltrationRoom(P.kit ? { ...G, quick: { ...(G.quick ?? {}), arms: P.kit } } : G, { refs, stunt: stunt || ledgePoses, ...own });
   const M = room.manifest, hero0 = M.entities.find((e) => e.id === 'hero'), guard0 = M.entities.find((e) => e.id === room.guards[0]);
   const hero = { ...hero0, transform: { pos: [P.start[0], P.start[1], r2(fl + INFILTRATION.eye)], heading: P.heading } };
   const backupIds = Array.from({ length: P.backup?.count ?? 0 }, (_, k) => `backup-${k + 1}`);
