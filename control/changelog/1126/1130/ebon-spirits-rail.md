@@ -386,3 +386,12 @@
   without the share done in figures (a theme's `progress: 'bar'`, mana-ui theme.js; unsaid, every look as it was).
 - A hero is credited by the name the game calls it (credits.js `castOf`: its `called`, else its `name`), so the knight's
   game rolls "Starring: Warrior" under its derived credits.
+- A Praetor is solid: the knight is stopped at its body and never walks through it (each Praetor's body `collide`, its
+  egg's, and the knight's beside one: core.js stepBodyCollisions, the Praetor holding, the knight given way).
+- A blow is seen thrown. Between its named moves a Praetor's mind throws its class's plain blow, and its figure had no
+  clip for a swing, so that blow landed with nothing moving: a knight standing close was hurt by a body that only stood
+  there. Each Praetor now carries a `blow` clip (praetors.js praetorClips: from its stance through its first blow's
+  wind-up and strike and back, the cleave's where it has one), every swing state its figure's (PRAETOR_MOVES).
+- A blow taken is felt: the camera shakes (the wave gauntlet's opt-in `struck: { shake }`, a feel card's `hurt.shake`)
+  and the knight lights blood-red a moment (his body's `hitTint`, the card's `hurt.tint`), beside his stagger and the
+  shimmer of his mercy.

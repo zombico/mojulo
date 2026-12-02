@@ -41,6 +41,7 @@
  *                its own on begun again (their foes put away and stood again, their seals down), the player put at the
  *                shrine, the flasks refilled; before any rest, the arena's (or the checkpoint's) as above. A boss is
  *                never behind a shrine it was felled before: a shrine after it is the level's to lay (gameworld's)
+ *   struck       { shake }: each blow the player takes shakes the camera that hard (0..1), a third of a second
  *   flask        { heal, charges? }: a flask drunk (`flask:drunk`, flask.js) gives back `heal` of the hp, the hp its
  *                cap; with `charges`, the flasks left counted on the HUD (down at each drink begun, `flask:drink`; full
  *                again at a rest and at a death)
@@ -130,6 +131,9 @@ export function lowerWaveGauntlet(p, ctx) {
   const rests = p.rests === undefined ? [] : p.rests;
   if (!Array.isArray(rests) || rests.some((q) => !(q && isVec(q.at) && Number.isInteger(q.arena) && q.arena >= 0 && q.arena < p.arenas.length && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0)) && (q.planar === undefined || typeof q.planar === 'boolean')))) fail(`rests is [{ at: [x, y, z], arena: 0..${p.arenas.length - 1}, radius?, planar? }]: the shrines, each before the arena it names`);
   if (rests.length && death === 'fail') fail("rests are where a death goes back to: a gauntlet whose death fails the level has none (death: 'arena')");
+  // (a blow taken SHAKES the camera, opt-in `struck: { shake }`: k 0..1 a hit, over a third of a second)
+  const ST = p.struck;
+  if (ST !== undefined && !(ST && Number.isFinite(ST.shake) && ST.shake > 0 && ST.shake <= 1 && Object.keys(ST).every((k) => k === 'shake'))) fail('struck is { shake } (0 to 1: how hard the camera shakes at each blow the player takes)');
   const FL = p.flask;
   if (FL !== undefined && !(FL && Number.isFinite(FL.heal) && FL.heal > 0 && FL.heal <= 1 && (FL.charges === undefined || (Number.isInteger(FL.charges) && FL.charges > 0)) && Object.keys(FL).every((k) => ['heal', 'charges'].includes(k)))) fail('flask is { heal (the share of the hp a flask drunk gives back, above 0 and at most 1), charges? (the flasks, counted on the HUD) }');
   const shortcuts = p.shortcuts === undefined ? [] : p.shortcuts;
@@ -198,6 +202,8 @@ export function lowerWaveGauntlet(p, ctx) {
   if (p.hold) world.reactions.push({ on: 'down', match: { entity: p.hold }, do: 'emit', type: `gauntlet:fallen:${id}`, what: p.hold });
   // death: the gauntlet's own hp, a hit's cost; at none, the arena (or its checkpoint) begins again, or the level is lost
   world.reactions.push({ on: `hit:${ctx.player}`, do: 'inc', var: 'hp', by: -hits, min: 0 });
+  // (and the camera shaken by it, where the gauntlet says so: a blow taken is felt, cast.js `shake`)
+  if (ST) world.reactions.push({ on: `hit:${ctx.player}`, do: 'ctrl', op: 'shake', k: ST.shake, for: 0.3 });
   // (a flask drunk: its share of the hp back, the hp its cap)
   if (FL) world.reactions.push({ on: 'flask:drunk', match: { entity: ctx.player }, do: 'inc', var: 'hp', by: Math.round(FL.heal * hp0 * 100) / 100, max: hp0 });
   // (the flasks left, counted where the gauntlet knows how many: down at each drink begun, full at a rest and a death)

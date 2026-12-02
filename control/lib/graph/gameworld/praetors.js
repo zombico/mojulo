@@ -43,7 +43,7 @@
  *   praetorFigure(id) → its figure's words for the hero door (the runner's `foes-<id>` step mints it), its hands sized
  *                       to its arms (handsOf: the forearm's tune, a vambrace over it), its moves' wind-up and strike
  *                       clips (praetorClips) beside them
- *   praetorClips(id)  → { wind_<p>, strike_<p>, stance }: each move's pattern wound up and struck (boss/looks.js
+ *   praetorClips(id)  → { wind_<p>, strike_<p>, blow, stance }: each move's pattern wound up and struck (boss/looks.js
  *                       windClips: its own poses, else the shelf's turned to its weapon's hand, weaponHand), from its
  *                       stance, and the stance itself; every key on its stance's planted base (its feet, legsOf)
  *   PRAETOR_STANCE    the guard a Praetor stands in when its row says none (weapon right): feet planted wide and
@@ -73,7 +73,10 @@ export const PRAETOR_STANCE = f([f({ support: 'both', stance: 2, stagger: 0.3, h
 /** the walk a Praetor stalks on (the hero door's walk dials, figure-posing.js WALK_MINT's: see the header) */
 export const PRAETOR_WALK = f({ stepWidth: 0.34, strideLength: 0.42, stanceKnee: 30, swingLift: 34, armSwing: 6, elbowBase: 30, elbowSwing: 6, hipSway: 0.12, pelvisRot: 8, shoulderRot: 14, weightShift: 0.7, headLevel: 4, lean: 0.2, tilt: 16, seconds: 1.5 });
 /** the states a Praetor's figure plays its own clips for (see the header) */
-export const PRAETOR_MOVES = f({ idle: 'stance', walk: 'walk', forward: 'walk', strafe: 'walk', turn: 'walk' });
+// (and its BLOW, the plain one its mind throws between its named moves (its class's melee): every swing state its own
+// `blow` clip, so a blow that lands on the knight is seen to be thrown, never a body that only stands close and hurts)
+export const PRAETOR_MOVES = f({ idle: 'stance', walk: 'walk', forward: 'walk', strafe: 'walk', turn: 'walk',
+  swing_neutral: 'blow', swing_forward: 'blow', swing_back: 'blow', swing_left: 'blow', swing_right: 'blow' });
 /** the words that plant a body's feet (the hero door's: hero-gesture.js) */
 const LEG_WORDS = ['support', 'stance', 'stagger', 'heelL', 'heelR'];
 /** the knight's body as the boss laws measure it: its run, and its roll (40 frames, about 3.2 m, invincible 24 frames)
@@ -929,7 +932,11 @@ export function praetorClips(id) {
   const C = windClips(pats, { hand, own: P.poses ? copy(P.poses) : null, rest: stance[0] });
   // (every key of its blows on its stance's feet, where the key does not plant its own)
   const legs = legsOf(stance[0]), planted = (k) => (LEG_WORDS.some((w) => w in k) ? k : { ...k, ...legs });
-  return { ...Object.fromEntries(Object.entries(C).map(([n, keys]) => [n, keys.map(planted)])), stance };
+  // (its BLOW: its first blow's wind-up and strike through, from its stance and back to it, a swing state's one-shot:
+  // wound by a third, struck by two thirds, where its mind's blow lands; the cleave's where it has one)
+  const bp = pats.includes('cleave') && C.strike_cleave ? 'cleave' : pats.find((p) => C[`strike_${p}`]);
+  const blow = bp ? [copy(stance[0]), ...copy(C[`strike_${bp}`]), copy(stance[0])] : null;
+  return { ...Object.fromEntries(Object.entries(C).map(([n, keys]) => [n, keys.map(planted)])), ...(blow ? { blow: blow.map(planted) } : {}), stance };
 }
 /** the words a key plants its feet by (LEG_WORDS) */
 export const legsOf = (key) => Object.fromEntries(LEG_WORDS.filter((w) => w in key).map((w) => [w, key[w]]));

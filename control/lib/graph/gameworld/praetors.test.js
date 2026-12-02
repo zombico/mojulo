@@ -222,6 +222,11 @@ describe('a Praetor\'s wind-ups, blows and stance', () => {
       expect(validateHeroClips(C)).toEqual([]);
       for (const p of pats) if (ATTACK_POSES[p] || PRAETORS[id].poses?.[p]) { expect(C[`wind_${p}`]).toHaveLength(2); expect(C[`strike_${p}`][0]).toEqual(C[`wind_${p}`][1]); }
       expect(praetorFigure(id).clips).toEqual(C);
+      // (and its BLOW, the plain one its mind throws between its moves: from its stance through a strike's wind-up and
+      // blow and back, what every swing state plays)
+      const bp = pats.includes('cleave') && C.strike_cleave ? 'cleave' : pats.find((q) => C[`strike_${q}`]);
+      expect(C.blow).toEqual([C.stance[0], ...C[`strike_${bp}`], C.stance[0]].map((k) => ({ ...k, ...legsOf(C.stance[0]) })));
+      for (const st of ['swing_neutral', 'swing_forward', 'swing_back', 'swing_left', 'swing_right']) expect(PRAETOR_MOVES[st]).toBe('blow');
     }
   });
   it('its own poses over the shelf\'s, wound up from its stance, and the stance its own clip', () => {

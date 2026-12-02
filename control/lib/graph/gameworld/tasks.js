@@ -34,7 +34,9 @@ import { fightLaws, fitsLaw } from '../gameroom/laws.js';
 import { PRIMITIVES } from '../gameroom/primitives.js';
 import { withProgram } from '../era/programs.js';
 import { readStoreys } from '../era/storeys.js';
-import { feelRule } from './feel/lower.js';
+import { feelRule, feelCard } from './feel/lower.js';
+/** a world's feel's card's `hurt` (what a blow does to the hero, feel/cards.js), or null */
+const hurtOf = (G) => { try { return G.feel ? feelCard(G.feel).hurt ?? null : null; } catch { return null; } };
 import { PRAETORS, PRAETOR_SHIELD, PRAETOR_MOVES, praetorBoss, praetorPace } from './praetors.js';
 import { libraryFigure } from './stage-figures.js';
 import { bossRule, bossMind } from '../boss/stand.js';
@@ -156,8 +158,11 @@ export function layTasks(G, level, stage) {
   });
   // (the hero's FLASK, where its feel carries one (feel/lower.js): its heal on the gauntlet's own hp, and its count)
   const FL = (() => { try { return G.feel ? feelRule(G.feel).flask ?? null : null; } catch { return null; } })();
+  // (and a blow the hero takes felt, where its feel's card says so: its `hurt.shake`, the camera shaken, wave-gauntlet.js
+  // `struck`)
+  const HS = hurtOf(G)?.shake;
   // (a level with shrines, the knight's, is walked as the player likes: a room passed by never keeps its boss away)
-  const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: TASKS_GAUNTLET, arenas, hits: FIGHT_HIT, checkpoint: 1, ...(rests.length ? { rests, skip: arenas.some((A) => A.enter) } : {}), ...(FL ? { flask: { heal: FL.heal, charges: FL.charges } } : {}) } : null;
+  const mechanic = arenas.length ? { kind: 'wave-gauntlet', id: TASKS_GAUNTLET, arenas, hits: FIGHT_HIT, checkpoint: 1, ...(rests.length ? { rests, skip: arenas.some((A) => A.enter) } : {}), ...(FL ? { flask: { heal: FL.heal, charges: FL.charges } } : {}), ...(HS > 0 ? { struck: { shake: HS } } : {}) } : null;
   const last = via.length ? via[via.length - 1] : null;
   const audits = last ? [{ kind: 'walkto', via: via.slice(0, -1).map((p) => p.map(r3)), target: last.map(r3) }] : [];
   return { laid, props, mechanic, audits, findings, ...(rests.length ? { rests } : {}), ...(start ? { start } : {}) };
@@ -170,7 +175,9 @@ function praetorFoe(e, id, k, box = null) {
   const m = R + 0.3, field = box ? [r3(box.x + m), r3(box.y + m), r3(box.x + box.w - m), r3(box.y + box.d - m)] : null;
   const { scale: _s, ...body } = e.body;
   // (a blow that lands on it lights it a moment, `hitTint`: the knight sees his cut land)
-  return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) }, hitTint: PRAETOR_HIT_TINT, ...(P.shield ? { blockTint: PRAETOR_BLOCK_TINT } : {}) },
+  return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) }, hitTint: PRAETOR_HIT_TINT, ...(P.shield ? { blockTint: PRAETOR_BLOCK_TINT } : {}),
+    // (a SOLID body, its egg's: the knight is stopped at it and never walks through, core.js stepBodyCollisions)
+    collide: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
     // (its pace its own walk's, praetors.js praetorPace: the class's speed over a slow walk slid its feet and read as a body
     // that only follows)
     rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, title: '', closes: true, counts: true, marks: 'none', recover: true, faces: PRAETOR_TURN, ...((m) => (m.length ? { marked: m } : {}))(Object.keys(P.moves).filter((m) => THROWN.includes(P.moves[m].pattern))), ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
@@ -203,6 +210,9 @@ export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
     // phases, its height its tier's, its bar across the top)
     if (PRAETORS[p.eid] && e) part.entities[part.entities.indexOf(e)] = praetorFoe(e, p.eid, ++k, t.fight.box);
   }
-  const pilot = { ...(hero ? { rule: { stomp: stompOf(G) } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 } } };
+  // (the hero SOLID where a Praetor is (it is stopped at the Praetor's body, core.js), and lit its feel's colour when a blow
+  // lands on it, its card's `hurt.tint`, the page's hitTint)
+  const solid = hero && entities.some((e) => e.body?.collide), tint = hurtOf(G)?.tint;
+  const pilot = { ...(hero ? { rule: { stomp: stompOf(G) } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 }, ...(solid ? { collide: { a: 0.35, c: PERSON.c, cz: PERSON.c } } : {}), ...(hero && typeof tint === 'string' ? { hitTint: tint } : {}) } };
   return { figures, entities, pilot, props: L.props };
 }

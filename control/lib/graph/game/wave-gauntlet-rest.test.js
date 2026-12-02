@@ -112,4 +112,10 @@ describe('the knight\'s rest', () => {
     expect(() => composeMechanics([{ ...KEEP, flask: { heal: 2 } }], ctx)).toThrow(/flask is/);
     expect(() => composeMechanics([{ ...KEEP, shortcuts: [{ at: [0, 0, 0] }] }], ctx)).toThrow(/shortcuts is/);
   });
+  it('a blow the player takes shakes the camera where the gauntlet says so (struck); without it, no shake', () => {
+    const ev = composeMechanics([{ ...KEEP, struck: { shake: 0.45 } }], ctx).events;
+    expect(ev.reactions).toContainEqual(expect.objectContaining({ do: 'ctrl', op: 'shake', k: 0.45 }));
+    expect(composeMechanics([KEEP], ctx).events.reactions.some((r) => r.op === 'shake')).toBe(false);
+    expect(() => composeMechanics([{ ...KEEP, struck: { shake: 2 } }], ctx)).toThrow(/struck is/);
+  });
 });

@@ -73,6 +73,16 @@ describe('a knight\'s arena', () => {
     const { atmosphere: _a, fire: _f, gate: _g, grade: _r, ...plain } = B;
     expect(Object.keys(buildingStage(plain))).not.toEqual(expect.arrayContaining(['atmosphere']));
   });
+  it('a Praetor is solid and so is the knight against it; a blow the knight takes shakes the camera and lights him', () => {
+    const G = worldOf(ebonLevelPlan(id)), S = gameStages(G).find((s) => s.level === 'lv'), C = tasksCast(G, 'lv', S), L = layTasks(G, 'lv', S);
+    const boss = C.entities.find((e) => e.rule?.boss?.praetor);
+    expect(boss.body.collide).toEqual({ a: expect.any(Number), c: expect.any(Number), cz: expect.any(Number) });
+    expect(C.pilot.body).toMatchObject({ collide: { a: expect.any(Number), c: expect.any(Number) }, hitTint: expect.any(String) });
+    expect(L.mechanic.struck).toEqual({ shake: expect.any(Number) });
+    // (a world on a feel that says none of it: no shake, no tint)
+    const plain = { ...G, feel: 'fable-of-artesia' };
+    expect(layTasks(plain, 'lv', S).mechanic.struck).toBeUndefined();
+  });
   it('opens in its pit on the sand, at the duel\'s way in, not up the tiers; a plan with no pit starts where it did', () => {
     const pitOf = (k) => { const P = ebonLevelPlan(k), arena = P.level.goal.tasks[0].at; return P.level.building.plot[arena]?.pit ? P : null; };
     const pit = EBON_LEVEL_IDS.find((k) => pitOf(k)), plain = EBON_LEVEL_IDS.find((k) => !pitOf(k));
