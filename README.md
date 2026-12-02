@@ -164,6 +164,15 @@ A 3D brawler. Lucien, an angel cast out, walks into the Devil's Neon, a dive bar
 <sub>Made with mojulo 3.2.1.</sub>
 </td>
 </tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/"><img src="docs/images/fable-of-artesia.jpg" alt="Fable of Artesia: Artesia, her sword drawn, faces the coast road as a goblin closes in" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Fable of Artesia</a></b><br>
+An action adventure. Artesia, chief of the royal guard, comes home from exile with only her sword to free the dragons a wizard has bound. Cut through goblin bands on the coast road, then cross Lagoona: its harbour village, the shore road and the drowned ruins, the plains on horseback, and the storm drake's reef.<br><br>
+<a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
 </table>
 
 ---
