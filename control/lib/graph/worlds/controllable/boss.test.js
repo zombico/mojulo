@@ -45,6 +45,15 @@ describe('a human boss', () => {
     expect(far({ ...R, field: [-2, -2, 2, 2] })).toBeLessThanOrEqual(2);
   });
 
+  it('one that faces turns to the pilot between its moves at its rate, never while it reels; one that does not keeps its way', () => {
+    const R = { ...oneMove(id, charge), first: 999 }, at = (s) => s.byId.b.transform.heading;
+    const s = world([pilot([0, 6]), human({ ...R, faces: 4 })]); run(s, 0.05);
+    expect(at(s)).toBeGreaterThan(0); expect(at(s)).toBeLessThan(Math.PI / 2);
+    run(s, 0.6); expect(at(s)).toBeCloseTo(Math.PI / 2, 2);
+    const r = world([pilot([0, 6]), human({ ...R, faces: 4 })]); r.byId.b.staggerT = 0; run(r, 0.3); expect(at(r)).toBe(0);
+    const n = world([pilot([0, 6]), human(R)]); run(n, 0.6); expect(at(n)).toBe(0);
+  });
+
   it('one whose hazards count makes each landed a hit (the bus\'s hit event); one that does not leaves the hits alone', () => {
     const hits = (rule) => { const s = world([pilot([8, 0]), human(rule)]); run(s, 4); return s.byId.p.hits || 0; };
     const R = oneMove(id, charge);

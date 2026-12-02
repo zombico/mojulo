@@ -377,3 +377,10 @@
   hinged over them, every blow thrown from there; his walk wide-based and deep in the knee, its pace measured again.
 - A bar's figures are whole (mana-ui's `bar`): a boss a cut took a fraction off read "66.69999999999999/75"; the value
   is now rounded up, so a bar never reads nought while anything is left of it, its max rounded.
+- A Praetor keeps the knight before it. Svothrir saw and Volgoth remembered, so out of their eye they searched: in a
+  duel with the knight circling, Svothrir faced half a turn off him for most of it (121 degrees, measured) and Volgoth
+  swung as far. A Praetor now always knows where the knight is (its mind's `perception` unsaid), never stands off its
+  blade when its swings do not land (`meleeGiveUp: 0`), and turns to him between its moves wherever it walks (the boss
+  director's opt-in `faces`, radians a second, boss.js), never while it reels or lies: all three hold him dead ahead.
+  The boss bar says its name alone, no "the First Praetor" under it. And the Ebon look's loading screen shows its bar
+  without the share done in figures (a theme's `progress: 'bar'`, mana-ui theme.js; unsaid, every look as it was).

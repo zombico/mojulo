@@ -38,5 +38,6 @@
   "icons": "line",
   "ornaments": ["ticks"],
   "hud": "bare",
+  "progress": "bar",
   "sounds": "crypt"
 }

@@ -87,7 +87,9 @@ describe('a Praetor\'s look', () => {
     // (and it walks at its own walk's pace, its stride its walk's ground: its feet never slide)
     expect(e.rule).toMatchObject(praetorPace(id));
     // (its blows read off its body: no mark on the floor, the follow-through held; a cut that lands on it seen to land)
-    expect(e.rule.boss).toMatchObject({ marks: 'none', recover: true });
+    expect(e.rule.boss).toMatchObject({ marks: 'none', recover: true, title: '', faces: expect.any(Number) });
+    // (it keeps the knight before it: always knowing where he is, never standing off from its blade)
+    expect(e.rule.mind).not.toHaveProperty('perception'); expect(e.rule.meleeGiveUp).toBe(0);
     expect(e.body.hitTint).toEqual(expect.any(String));
     // (a Praetor with a shield flashes its steel when it blocks, told from the hit; its thrown blows keep their marks)
     expect(e.body.blockTint ?? null).toEqual(P.shield ? expect.any(String) : null);

@@ -6,6 +6,8 @@
  *                 stands, and none while none does: it walks on in, never swinging a short blow at the air
  *   a boss kept to its FIELD (rule.boss.field, [x0, y0, x1, y1]) is never carried or walked out of it: a charge stops at
  *                 its edge
+ *   a boss that FACES (rule.boss.faces, radians a second) turns to the pilot between its moves wherever it walks; never
+ *                 while it reels, lies or is gone
  *   a boss whose hazards COUNT (rule.boss.counts) makes each one landed a hit (`hits`, the bus's `hit:<id>`), so the hp a
  *                 gauntlet keeps takes it; absent, a hazard takes the body's own hp alone
  *   a boss kept to its ROOM (rule.boss.room, [y0, y1, z0, z1]: a castle's boss on its lane) takes no move while the pilot
@@ -634,6 +636,14 @@ export function buildBoss(E) {
         if (B.field) {
           const Fd = B.field, q = e.transform.pos;
           q[0] = Math.min(Fd[2], Math.max(Fd[0], q[0])); q[1] = Math.min(Fd[3], Math.max(Fd[1], q[1]));
+        }
+        // (a boss that FACES the pilot, `faces` (radians a second its body turns, an Ebon Praetor's): between its moves it
+        // turns to the pilot wherever it walks, never off on its own way; never while it reels, lies or is gone, and a move
+        // keeps the aim it was laid at)
+        if (B.faces > 0 && !S.cur && pilot && alive(pilot) && e.staggerT == null && !e.downed && !e.gone) {
+          const want = Math.atan2(pilot.transform.pos[1] - e.transform.pos[1], pilot.transform.pos[0] - e.transform.pos[0]);
+          let d = want - e.transform.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
+          const step = B.faces * dt; e.transform.heading += Math.abs(d) <= step ? d : Math.sign(d) * step;
         }
         // (a boss kept to its ROOM stands on its room's floor, the height it stood at: never settled up onto a ledge or a
         // climb's ledges over it, which a body as tall as their spacing reaches from its head down; a flight's air its own)

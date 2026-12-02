@@ -62,6 +62,8 @@ function doorway(a, b) {
 
 /** the id of the wave gauntlet a building's tasks are fought as (its bus vars named by it: wave-gauntlet.js) */
 export const TASKS_GAUNTLET = 'tasks';
+/** how fast a Praetor turns to keep the knight before it between its moves, radians a second (about 230 degrees) */
+const PRAETOR_TURN = 4;
 /** the light a Praetor's guard flashes when it blocks a blow (its body's `blockTint`: cold steel, told from the hit's ember) */
 const PRAETOR_BLOCK_TINT = '#9cc4ff';
 /** the patterns whose blow lands away from the body that throws it (boss/patterns.js): their floor marks kept where a
@@ -171,11 +173,15 @@ function praetorFoe(e, id, k, box = null) {
   return { ...e, body: { ...body, scale: P.tier, hpBar: 'none', radius: R, egg: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) }, hitTint: PRAETOR_HIT_TINT, ...(P.shield ? { blockTint: PRAETOR_BLOCK_TINT } : {}) },
     // (its pace its own walk's, praetors.js praetorPace: the class's speed over a slow walk slid its feet and read as a body
     // that only follows)
-    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, closes: true, counts: true, marks: 'none', recover: true, ...((m) => (m.length ? { marked: m } : {}))(Object.keys(P.moves).filter((m) => THROWN.includes(P.moves[m].pattern))), ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
+    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...bossRule(praetorBoss(id), { seed: k, first: 2 }), praetor: id, title: '', closes: true, counts: true, marks: 'none', recover: true, faces: PRAETOR_TURN, ...((m) => (m.length ? { marked: m } : {}))(Object.keys(P.moves).filter((m) => THROWN.includes(P.moves[m].pattern))), ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
       // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
       // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
       ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),
-      mind: { ...(e.rule.mind ?? {}), ...bossMind(praetorBoss(id)), rank: 'boss' } } };
+      // (it always knows where the knight is and never gives up its blade: a mind that sees, or remembers, searches when
+      // the knight is out of its eye, and one whose swings do not land for five seconds stands off four, both of which a
+      // duel read as a body wandering with no aim; `perception` unsaid is the arena's brain, knowing)
+      meleeGiveUp: 0,
+      mind: Object.fromEntries(Object.entries({ ...(e.rule.mind ?? {}), ...bossMind(praetorBoss(id)), rank: 'boss' }).filter(([k]) => k !== 'perception')) } };
 }
 
 export function tasksCast(G, level, stage, { refs = {}, hero = true } = {}) {
