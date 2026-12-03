@@ -42,4 +42,12 @@ describe('greybox: a level blocked out in boxes, in values', () => {
     expect(() => readGreybox({ blocks: [{ ...block, tone: 'grass' }] })).toThrow(/tone/);
     expect(() => readGreybox({ blocks: [block], kit: 'gothic-nave' })).toThrow(/kit/);
   });
+
+  it('takes a figures map (a model made elsewhere stands in it), and its own scene is the same without one', () => {
+    const m = { kind: 'greybox', blocks: [block] };
+    const figures = { barrel: { meshRef: 'oss-barrel', transform: { pos: [1, 1, 0] } } };
+    expect(readGreybox({ ...m, figures })).toEqual(readGreybox(m));
+    // (the map is resolved where every world's is, worlds/world-scene.js: the blockout's own faces do not move)
+    expect(JSON.stringify(assembleGreyboxScene({ ...m, figures }).faces)).toBe(JSON.stringify(assembleGreyboxScene(m).faces));
+  });
 });
