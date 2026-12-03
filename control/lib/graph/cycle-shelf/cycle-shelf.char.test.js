@@ -74,8 +74,8 @@ const PINS = {
   'saddle-road': '4b4f4154cd633607',
   'bars-flat-bicycle': 'b73e10ac43dae512',
   'sidecar-touring': 'a5b27b61f6f41019',
-  // (the tricycle taxi's sidecar cab: a new builder path, pinned as it lands)
-  'sidecar-cab-tricycle': '349736760ea84205',
+  // (the tricycle taxi's sidecar cab: re-pinned as it was redrawn, no side door, its rounded nose, its open back)
+  'sidecar-cab-tricycle': '560b38c800d5c00c',
   'column-atv': '7e7075b52e3cbeaa',
   'arms-atv': 'ce809949992e260d',
   'axle-live-trike': 'c91d4a50e66f707f',

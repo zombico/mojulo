@@ -11,13 +11,15 @@
   - It has its own physics class (`roads/vehicles.js`), facet traits and a class key.
 - **Tricycle taxi** (`tricycle-taxi`, a `hire` row; the `tricycle` key stays the pedal cargo trike): a cycle shelf
   archetype (`tricycleTaxi`), an underbone motorcycle with a roofed sidecar cab on its right.
-  - The cab is a new sidecar family (`cab`, row `sidecar-cab-tricycle`), a steel box on its rails and struts:
-    - its nose slopes down to a pair of lamps;
-    - its outer side is opened by a doorway ahead of its wheel and arched over the wheel, which sits in a well under the
-      bench;
-    - its windscreen rakes back over the nose;
-    - a roof reaches across the machine over its rider, braced to the machine's tail;
-    - inside are a bench and a backrest, with a route board under the roof's front.
+  - The cab is a new sidecar family (`cab`, row `sidecar-cab-tricycle`), a shell on its rails and struts:
+    - its sides are closed to the belt with no door, the outer one arched over its wheel (a chrome lip on the arch);
+    - the wheel stands beside the bench, level with the machine's rear axle, in a well under the bench;
+    - its nose is a rounded shell falling to a chrome bumper and a pair of lamps;
+    - its windscreen is raked between its pillars, with closed quarters and their windows behind;
+    - its open back is the way in, over a step, past a grab rail;
+    - its rounded roof, with a visor at the front, reaches across the machine over its rider and is braced to the
+      machine's tail;
+    - a route board sits under the roof's front.
   - It has a 14-inch sidecar wheel, a palette (`trikeRed`) and its own physics class (a `sidecar` layout). Every
     cycle law holds, its stability among them.
 - **The tuk-tuk redesigned:**

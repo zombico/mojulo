@@ -614,8 +614,8 @@ export const CYCLE_ARCHETYPES = Object.freeze({
       L('fenderF', 'fender-scooter-front', F), L('headLamp', 'lamp-head-round'), L('tailLamp', 'lamp-tail-led'),
     ], 'scooter'),
   // (the Philippines' tricycle taxi: an underbone on its own stand-less three wheels, the cab its sidecar on the right
-  // under a roof that covers its rider too)
-  tricycleTaxi: archetype('tricycle taxi', '125 cc underbone and sidecar cab', 'tricycleTaxi', 'trikeRed', { ...MOPED_CHASSIS, chair: Object.freeze({ side: 'r', lead: 0.25 }), hubs: { ...MOPED_CHASSIS.hubs, chair: [-0.05, 0.05] } },
+  // under a roof that covers its rider too; the cab's wheel back beside its bench, level with the rear axle)
+  tricycleTaxi: archetype('tricycle taxi', '125 cc underbone and sidecar cab', 'tricycleTaxi', 'trikeRed', { ...MOPED_CHASSIS, chair: Object.freeze({ side: 'r', lead: 0 }), hubs: { ...MOPED_CHASSIS.hubs, chair: [-0.05, 0.05] } },
     { trail: [0.06, 0.09], seat: [0.74, 0.8], clearance: 0.15, stability: 0.25 }, [
       L('frame', 'frame-spine-moped'), L('fork', 'fork-tele-moped', { steers: true }), L('wheelF', 'wheel-wire-17-moped', F), L('brakeF', 'brake-drum-110', F),
       L('swingarm', 'swingarm-moped'), L('wheelR', 'wheel-wire-17-moped', { slot: 'rear' }), L('brakeR', 'brake-drum-110', { slot: 'rear' }), L('shock', 'shock-twin-moped', { pair: true }),
