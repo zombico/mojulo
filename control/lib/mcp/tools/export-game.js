@@ -666,14 +666,19 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   // now and written to assets/story/, the SHELL's copy of the slide pointed at it; the recipe keeps the words
   const { flowPlates, withFlowPlates } = await import('@/lib/graph/game/flow-plates.js');
   let storyPlates = 0;
+  const storySays = [];
   if (flowPlates(shellManifest.flow).length) {
-    const { readPlate, platePng } = await import('@/lib/graph/matte-paint/story-plate.js');
+    const { readPlate } = await import('@/lib/graph/matte-paint/story-plate.js');
+    const { castPlatePng } = await import('@/lib/graph/matte-paint/story-plate-cast.js');
     const rels = new Map();
     for (const { step, i, plate } of flowPlates(shellManifest.flow)) {
       const { plate: P } = readPlate(plate);
       if (!P) continue;
       const rel = `assets/story/${step.replace(/[^\w-]/g, '_')}-${i + 1}.png`;
-      await write(rel, platePng(P, { W: 1280, H: 720 }));
+      // (the characters it names cut out of their own figures, drawn as the game draws them; else their silhouettes)
+      const { png, says } = await castPlatePng(P, { W: 1280, H: 720, getSketch });
+      await write(rel, png);
+      storySays.push(...says);
       rels.set(`${step}:${i}`, rel);
       storyPlates++;
     }
@@ -848,7 +853,7 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
     ok: true, ref, engine: 'shell', dir, ...(era !== undefined ? { era, era_marks: { approximated: Object.fromEntries([...eraReads].sort(([a], [b]) => a.localeCompare(b))) } } : {}),
     preview_url: `${outcomeUrlFor(ref)}game.html`,
     files, total_bytes: totalBytes,
-    ...(storyPlates ? { story_plates: { files: storyPlates, note: 'the story slides painted from their words into assets/story/ (matte-paint/story-plate.js)' } } : {}),
+    ...(storyPlates ? { story_plates: { files: storyPlates, note: 'the story slides painted from their words into assets/story/ (matte-paint/story-plate.js), the characters they name cut out of their own figures', ...(storySays.length ? { says: [...new Set(storySays)] } : {}) } } : {}),
     ...(cutscenesMissing.length ? { cutscenes_missing: cutscenesMissing.map((c) => ({ ...c, says: `the film ${c.film} has no video yet: the cutscene '${c.step}' is passed over`, try: `forge_motion({ film: { ref: '${c.film}', run: 'animatic' } }), then export again` })) } : {}),
     ...(figureFiles.size ? { figure_bank: { files: figureFiles.size, note: 'shared rigged-figure bank hoisted out of every page into assets/figures/ (deduped by content) — serve the folder over HTTP; file:// no longer loads levels' } } : {}),
     ...(geometryFiles.size ? { geometry_bank: { files: geometryFiles.size, note: 'shared world-geometry bank hoisted into assets/geometry/ (content-deduped — mode variants of one map ship its terrain once); same HTTP-server requirement as the figure bank' } } : {}),

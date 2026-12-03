@@ -76,6 +76,7 @@ import { FIGHT_REGISTERS } from '../versus/versus-levels.js';
 import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
 import { MISSION_LOOK } from './mission-mana.js';
 import { defaultFlow, startInPlay, FLOW_IN_PLAY } from '../game/flow.js';
+import { castPlates } from '../game/flow-plates.js';
 import { SIDE_KITS } from '../contest/team-arena.js';
 import { sportTeams } from './sport-concept.js';
 import { resolveSport } from '../contest/sports.js';
@@ -709,6 +710,14 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
       if (!m.missing.length) flow = { ...m.flow, steps: Object.fromEntries(Object.entries(m.flow.steps).map(([id, st]) => [id, staged(st)])) };
     }
     if (!flow && Object.keys(cinematics).length) flow = defaultFlow({ ...game0, cinematics });
+    // (a story slide's plate that names a character of the game, `who`, settled to the sketch the run makes of it: the
+    // hero equipped (or as made), in a wardrobe skin it `wear`s, or a cast member; cut out of it when painted,
+    // game/flow-plates.js castPlates)
+    if (flow) flow = castPlates(flow, (who, wear) => {
+      const base = steps.some((st) => st.key === 'hero-equipped') ? 'hero-equipped' : 'hero';
+      const key = who === 'hero' ? (wear ? skinStepKey(base, wear) : base) : `cast-${who}`;
+      return steps.find((st) => st.key === key)?.ref ?? (who === 'hero' && !wear ? heroRef : null);
+    });
     // THE SET-UP (setup.js): what is asked before a level loads, on every level step that asks nothing of its own
     // (an option's picture naming one of the world's heroes, `art: 'hero'`, the ref it stands as)
     if (G.setup) flow = withSetup(flow ?? defaultFlow(game0), setupArt(G.setup, { hero: heroRef, costar: costar?.ref }));

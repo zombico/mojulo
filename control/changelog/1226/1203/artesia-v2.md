@@ -29,6 +29,20 @@
   - the prince in his crystal at night;
   - the exile on the road away;
   - her return to the shore at dawn.
+- **A slide's people are the game's own, drawn as the game draws them.** A plate's figure may name a character of the
+  game (`who`: the hero or a cast member; `wear`: one of the hero's wardrobe skins; `view`: how it stands), and the
+  crystal may name who is shut in it.
+  - The game settles each name to the sketch the run makes of that character (`castPlates` in `game/flow-plates.js`).
+  - When the plate is painted, the character is cut out of its own figure as the start screen cuts its subjects out
+    (`subjectCutOut`, shared from `game/front-plates.js`; `matte-paint/story-plate-cast.js`). It is laid where the
+    silhouette stood, lit a little by the hour, rimmed on its sun side, with a shadow at its feet. In the crystal it
+    is seen through the glass.
+  - An anime hero stays anime on the slides: the Fable's opening shows Artesia at her post in her guard's red, Olric
+    in the storm, Casval inside the crystal, and Artesia in the exile's cloak walking away at dusk and home on the
+    shore at dawn.
+  - Where a character cannot be cut out (it is not made yet, or there is no browser), its silhouette stands and the
+    export says why (`story_plates.says`).
+  - A plate that names no one reads and paints as it did. The start screen's cut-outs and their cache are unchanged.
 - **Ceres is an island, with the citadel at its centre** (`ceresIsland` in `gameworld/artesia.js`, now the fable
   rail's world). Its megaworld is a mandala rather than a chain:
   - the coast road is the outer ring and Lagoona the shore beyond it;
@@ -55,8 +69,11 @@
     - Flow validation accepts and refuses a plate.
     - The island composes and its horizon laws pass.
     - A dense map's sketch laws (pace, dead air, interest) pass and it is deterministic.
+    - A plate's cut-out is laid deterministically, and every name in the Fable's opening settles to a figure the run
+      makes.
     - `test:changed` passes.
-  - **Eyes:** the person looks at the citadel, the six slides, the citadel on Lagoona's skyline and the slice played.
+  - **Eyes:** the person looks at the citadel, the six slides with their cast, the citadel on Lagoona's skyline and
+    the slice played.
     None of that is claimed here.
 - **Not yet:** the exported game still ships every zone as a level. Exporting the Lagoona slice alone, with the
   other zones only on its horizon, is the next step.

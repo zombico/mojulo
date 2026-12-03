@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { flowPlates, withFlowPlates } from './flow-plates.js';
+import { flowPlates, withFlowPlates, castPlates } from './flow-plates.js';
 import { readFlow, readSlides } from './flow.js';
 
 // a story slide painted from words: the flow keeps the words, the address is found when the game is served or exported
@@ -25,4 +25,19 @@ describe('a story slide painted from words', () => {
     const none = { kind: 'game', flow: flow([{ say: 'a' }]) };
     expect(withFlowPlates(none, () => 'x')).toBe(none);
   });
+
+  it('settles the characters a plate names to the sketches the game made of them; none named, the same flow', () => {
+    const F = flow([{ say: 'Her post.', plate: { figure: { kind: 'guard', who: 'hero' } } }, { say: 'Away.', plate: { figure: { kind: 'exile', who: 'hero', wear: 'exile' }, crystal: { who: 'casval' } } }, { say: 'Ceres.', plate: { hour: 'day' } }]);
+    const refOf = (who, wear) => ({ hero: 'g-hero', 'hero/exile': 'g-hero-skin-exile', casval: 'g-cast-casval' })[wear ? `${who}/${wear}` : who] ?? null;
+    const out = castPlates(F, refOf), [a, b, c] = out.steps.opening.slides;
+    expect(a.plate.figure).toEqual({ kind: 'guard', who: 'hero', ref: 'g-hero' });
+    expect(b.plate.figure.ref).toBe('g-hero-skin-exile'); expect(b.plate.crystal).toEqual({ who: 'casval', ref: 'g-cast-casval' });
+    expect(c).toBe(F.steps.opening.slides[2]);
+    expect(readFlow(out, { levels: ['run-1'] })).toEqual([]);
+    // (none made: as it was)
+    expect(castPlates(F, () => null)).toBe(F);
+    const plain = flow([{ say: 'Ceres.', plate: { hour: 'day' } }]);
+    expect(castPlates(plain, refOf)).toBe(plain);
+  });
 });
+
