@@ -348,8 +348,9 @@ function readHudLook(v) {
 }
 const LEVEL_KEYS = ['name', 'seed', 'style', 'walk', 'ground', 'places', 'scenes', 'opening', 'building', 'city', 'roadway', 'arena', 'deathmatch', 'mash', 'race', 'airspace', 'runner', 'goal', 'foes', 'geotown', 'geocity', 'glyphs', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania', 'segment'];
 // a glyph-map level (level/grid.js, level/grid-scene.js): its grid and the stage's own words every tile takes
-// a glyph-map level's grid (level/grid.js): its rows, key and regions, or its plan and segments (level/plan.js)
-export const GRID_OF_GLYPHS = Object.freeze(['tile', 'rows', 'key', 'regions', 'plan', 'segments']);
+// a glyph-map level's grid (level/grid.js): its rows, key and regions, or its plan and segments (level/plan.js), and
+// `cliffs` (its regions' steps stood as cliffs, level/map-cliffs.js)
+export const GRID_OF_GLYPHS = Object.freeze(['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs']);
 export const gridOfGlyphs = (g) => Object.fromEntries(GRID_OF_GLYPHS.filter((k) => g[k] !== undefined).map((k) => [k, g[k]]));
 // (`zoned`: a planned map built a segment a page, each segment a zone the player crosses into at the plan's gates:
 // level/zones.js, the world map of linked maps)
@@ -357,7 +358,7 @@ export const gridOfGlyphs = (g) => Object.fromEntries(GRID_OF_GLYPHS.filter((k) 
 // ground, heights and marks; read by the miniature, not yet by the build)
 // (`far`: a zoned map's pages see the rest of the map far off, level/far-view.js)
 // (`backdrop`: the map's painted backdrop, matte-paint/backdrop.js; a world's style.horizon lays it on every map too)
-const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop'];
+const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop'];
 // an airspace level (skyscape/airspace.js): the map, its ground and its course, as the airspace kind takes them; its sky
 // (skyscape/sky.js: the weather it is flown in)
 // (its `lesson`: a flying lesson's brief, told before it is flown: gameworld/lesson-brief.js)

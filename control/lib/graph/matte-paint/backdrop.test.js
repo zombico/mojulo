@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readBackdrop, planBackdrop, planHorizon, sizePiece, paintedAngle, BACKDROP_DEFAULT, BACKDROP_RANKS } from './backdrop.js';
+import { LANDMARK_FOOTED } from './far-things.js';
 import { treeLineKey, readTreeLineKey, paintTreeLine } from './tree-line.js';
 import { assembleStageScene } from '../era/stage.js';
 
@@ -94,17 +95,34 @@ describe('a composed horizon, painted (planHorizon)', () => {
     expect(ds[0]).toBeLessThan(ds[1]);
     expect(ds[1]).toBeLessThan(ds[2]);
     expect(ds[2]).toBeLessThan(BACKDROP_RANKS.horizon.beyond);
-    // (a wood a tree line, the sea water; a shut way a tower before it, standing on its mountain; a ship's crossing water before its isle)
+    // (a wood a tree line, the sea water; a ship's crossing water before its isle)
     expect(planHorizon([slot({ signature: { silhouette: 'trees' } })])[0].kind).toBe('trees');
     expect(planHorizon([slot({ signature: { silhouette: 'sea' } })])[0].kind).toBe('lake');
-    const shut = planHorizon([slot({ shut: true })]), tower = shut.find((p) => p.kind === 'landmark');
-    expect(tower).toMatchObject({ what: 'tower' });
-    expect(tower.perch).toBeGreaterThan(0);
-    expect(tower.distance).toBeLessThan(shut.find((p) => p.kind === 'mound').distance);
     expect(planHorizon([slot({ role: 'crossing', by: 'ship' })]).map((p) => p.kind)).toEqual(['lake', 'mound']);
     // (an edge is land, never a landmark; the page's own tree line ahead where it asks)
     expect(planHorizon([slot({ role: 'edge', shut: true })]).some((p) => p.kind === 'landmark')).toBe(false);
     expect(planHorizon([slot({})], { trees: { heights: [6, 10] } }).at(-1)).toMatchObject({ kind: 'trees', own: true, turn: 0 });
+  });
+
+  it('draws in layers: each landmark behind its land, its foot under that land\'s crest, never a sticker that floats', () => {
+    const H = BACKDROP_RANKS.horizon;
+    // (a shut way's tower on its mountain's summit: behind the mountain, lifted to `cover` under its crest)
+    const shut = planHorizon([slot({ shut: true })]), tower = shut.find((p) => p.kind === 'landmark'), hill = shut.find((p) => p.kind === 'mound');
+    expect(tower).toMatchObject({ what: 'tower' });
+    expect(shut.indexOf(tower)).toBeLessThan(shut.indexOf(hill));
+    expect(tower.distance).toBeGreaterThan(hill.distance);
+    expect(tower.perch).toBeCloseTo(hill.angle * (1 - H.cover), 3);
+    // (a hold that carries its own rock is its zone's mountain: lifted `footed`, rolling land before it `cover` over its
+    // foot, and broader than the zone's arc where its card is)
+    const held = planHorizon([slot({ role: 'core', signature: { silhouette: 'mesa', landmark: LANDMARK_FOOTED[0] } })]);
+    const hold = held.find((p) => p.kind === 'landmark'), land = held.find((p) => p.kind === 'mound');
+    expect(land).toMatchObject({ shape: 'massif' });
+    expect(hold.distance).toBeGreaterThan(land.distance);
+    expect(land.angle - hold.perch).toBeCloseTo(hold.angle * H.cover, 3);
+    // (over the sea, no crest: the landmark stands on the water, before it)
+    const isle = planHorizon([slot({ shut: true, signature: { silhouette: 'sea' } })]);
+    expect(isle.map((p) => p.kind)).toEqual(['lake', 'landmark']);
+    expect(isle[1].perch).toBeUndefined();
   });
 
   it('sizes a piece where it stands: its height from its angle, a mountain broader than it is tall', () => {

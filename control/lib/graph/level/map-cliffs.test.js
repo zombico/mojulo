@@ -52,4 +52,16 @@ describe('a map\'s cliffs', () => {
     expect(() => levelGrid({ ...level(false), sketch: { cliffs: 'yes' } })).toThrow(/cliffs is true/);
     expect(mapScarps(readGrid({ tile: 24, plan }), null)).toBeNull();
   });
+
+  it('a glyph map asks its own: its regions\' rises stepped as cliffs where no way crosses', () => {
+    // (a draw: its trail up the middle column, a bluff its region on the west, a cliff's drop over the land)
+    const g = { tile: 24, rows: ['. # .', '. # .'], regions: { rows: ['b . .', 'b . .'], key: { b: { name: 'the bluff', rise: MAP_CLIFF.drop * 2 } } } };
+    const plain = readGrid(g), asked = readGrid({ ...g, cliffs: true });
+    expect(plain.rise.scarps).toBeUndefined();
+    expect(asked.rise.z).toEqual(plain.rise.z);
+    expect(asked.rise.scarps.e).toEqual([1, 0, 0, 1, 0, 0]);
+    expect(asked.rise.scarps.s.every((v) => v === 0)).toBe(true);
+    expect(readGrid({ ...g, cliffs: false }).rise).toEqual(plain.rise);
+    expect(() => readGrid({ ...g, cliffs: 'yes' })).toThrow(/cliffs is true/);
+  });
 });

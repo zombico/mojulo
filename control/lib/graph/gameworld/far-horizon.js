@@ -31,6 +31,8 @@
  *                           back for it), naming what stands before it
  *       horizon-depth       where two slots share a bearing, the nearer zone is painted in front of every piece of the
  *                           farther (its landmark, the water before it)
+ *       horizon-feet        every landmark drawn behind its land's card, its foot under that land's crest (or on its
+ *                           ground, or the water): no far card's foot against the sky, never a sticker that floats
  *       horizon-overlap     no two slots share more than HORIZON.overlap of the narrower's arc, unless the farther
  *                           stands over the nearer in the sky (the core's keep over a ring's ridge)
  *       core-seen           whether the core stands on this sky, and if not what hides it: a background is sometimes
@@ -134,6 +136,16 @@ export function horizonLaws(world, stages, { signatures = null, horizons = null 
     const crossed = [];
     for (const a of seen) for (const b of seen) if (a.distance < b.distance && across(a, b) > 0 && span.get(a).back >= span.get(b).front) crossed.push(`${b.zone} (${r1(b.distance)} m) is painted at ${span.get(b).front} m, not behind ${a.zone} (${r1(a.distance)} m) at ${span.get(a).back} m`);
     laws.push({ law: 'horizon-depth', zone: z, ok: !crossed.length, says: crossed.length ? crossed.join('; ') : 'each zone painted behind every nearer zone it shares a bearing with' });
+    // (feet: every landmark's foot under the crest of its land's card before it, or on the ground or the water; never a
+    // card's foot against the sky, the sticker that floats)
+    const bare = [];
+    for (const sl of seen) {
+      const P = planHorizon([sl]), mk = P.find((p) => p.kind === 'landmark');
+      if (!mk || !mk.perch) continue;
+      const front = P.find((p) => p !== mk && p.angle !== undefined && p.distance < mk.distance);
+      if (!front || front.angle < mk.perch - 1e-9) bare.push(`${sl.zone}'s ${mk.what} stands ${Math.round((mk.perch * 180) / Math.PI * 10) / 10}° up with ${front ? `its land's crest at ${Math.round((front.angle * 180) / Math.PI * 10) / 10}°` : 'nothing'} before its foot`);
+    }
+    laws.push({ law: 'horizon-feet', zone: z, ok: !bare.length, says: bare.length ? `${bare.join('; ')}: a card whose foot shows floats` : 'every landmark drawn behind its land, its foot under that land\'s crest' });
     // (overlap: no two slots share much of their arcs, unless the farther stands over the nearer)
     const piled = [];
     for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) {

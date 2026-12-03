@@ -42,7 +42,7 @@ import { makeSunShadow, makeSoftSunShadow, sunDir } from './sun.js';
 import { bakeStageLight } from './stage.js';
 import { readMound, heroMoundKey, MOUND_PAINT } from '../matte-paint/hero-mound.js';
 import { treeLineKey } from '../matte-paint/tree-line.js';
-import { readBackdrop, planBackdrop, planHorizon, sizePiece } from '../matte-paint/backdrop.js';
+import { readBackdrop, planBackdrop, planHorizon, sizePiece, BACKDROP_RANKS } from '../matte-paint/backdrop.js';
 import { farThingKey } from '../matte-paint/far-things.js';
 import { natureSite, trailFaces, trailRims, trailBerms, rockItems, treeItems, grassTufts, tube } from './nature.js';
 import { TRAIL_WEARS, wearOf, wearMarks, driftAt } from './trail-wear.js';
@@ -1022,7 +1022,11 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // (nor a glyph map's tile its map does not ring with it, `tile.backdrop: false`: the map has one horizon)
   // (the skirt's clumps' trees, as data, for the form render to grow them, plantItems `skirt`)
   const skirtTrees = [];
-  const ridges = site.cavern || manifest.tile?.backdrop === false ? [] : layerFaces(st, site, dir, SN ? { line: SN.line, base: zLow, seed } : null, WS?.coast ? SEAWARD : null, skirtTrees);
+  // (a page carrying its world's horizon, a backdrop's `slots`: its own far ridges in its own stone, `ridges` of each stop
+  // the land's rock and the rest the sky's far, so the whole skyline sits in the foreground's light; matte-paint/backdrop.js)
+  const slotted = !site.cavern && Array.isArray(site.tile ? manifest._backdrop?.words?.slots : manifest.trail?.backdrop?.slots);
+  const kinP = slotted ? kinRidges(st).palette : null;
+  const ridges = site.cavern || manifest.tile?.backdrop === false ? [] : layerFaces(slotted ? { ...st, palette: kinP } : st, site, dir, SN ? { line: SN.line, base: zLow, seed } : null, WS?.coast ? SEAWARD : null, skirtTrees);
   if (st.cumulus && !site.cavern) for (const f of cumulusFaces(st, site, dir, !!broken)) cel.push(f);
   // (the trail's HERO MOUND, `trail.mound` (matte-paint/hero-mound.js): one mountain painted at mid distance as the walk's
   // landmark ahead, an arc of cards round the play past the trail's end, its foot sunk under the near land; the page
@@ -1045,7 +1049,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
     if (BD.slots) {
       for (const p of planHorizon(BD.slots, { seed: S, mist: BD.mist, trees: green && BD.trees && st.trees?.heights ? st.trees : null })) {
         const Ft = p.turn ? frameToward(Fr, p.turn) : Fr, aim = frameAt(Ft, p.distance), B = sizePiece(p, Math.hypot(aim[0] - Ft.c[0], aim[1] - Ft.c[1]));
-        ridges.push(...backdropFaces(p.look ? withLook(st, p.look) : st, Ft, B, dir, S * 31 + B.seed, mistColour, !!ctx.form));
+        ridges.push(...backdropFaces(p.look ? withLook(st, p.look, p.haze) : st, Ft, B, dir, S * 31 + B.seed, mistColour, !!ctx.form));
       }
       for (const B of planBackdrop(BD, { seed: S, green }).filter((b) => b.kind === 'planet')) ridges.push(...backdropFaces(st, Fr, B, dir, S * 31 + B.seed, mistColour, !!ctx.form));
     } else {
@@ -1092,7 +1096,9 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
     ...(dirt ? trailPatches({ site, lanes: land.slice(nb, nb + ribbon.length).map((f, i) => ({ ...f, cls: ribbon[i].cls })), kinds: TD.patches, grit: broken, seed, keep }) : [])] : [];
   // (no dirt patch, turf or spill lies over the snow)
   const patchesS = SF ? patches.filter((f) => !(SF(...mean(f.corners), [0, 0, 1]) > 0)) : patches;
-  const faces = [...landD, ...talusEdge, ...patchesS, ...wearF, ...lockFaces([...drawn, ...cel, ...ridges], (f) => (f.textureLit ? null : f._ramp ? st.palette[f._ramp] : st.lock[f.group] ? st.palette[st.lock[f.group]] : null)).map((f) => (f._ramp === undefined ? f : (({ _ramp: _r, ...g }) => g)(f))), ...real, ...(site.out ? streamFaces(site, st) : []), ...(site.tile && site.water ? site.water.faces : [])];
+  // (the ridges locked to the ramp they were drawn in: a horizon page's in its stone, above)
+  const kinOf = kinP ? new Set(ridges) : null;
+  const faces = [...landD, ...talusEdge, ...patchesS, ...wearF, ...lockFaces([...drawn, ...cel, ...ridges], (f) => { const P = kinOf?.has(f) ? kinP : st.palette; return f.textureLit ? null : f._ramp ? P[f._ramp] : st.lock[f.group] ? P[st.lock[f.group]] : null; }).map((f) => (f._ramp === undefined ? f : (({ _ramp: _r, ...g }) => g)(f))), ...real, ...(site.out ? streamFaces(site, st) : []), ...(site.tile && site.water ? site.water.faces : [])];
   if (Gl) glowFaces(faces, Gl, trees, st);
   // the trail's boundary (out-bounds.js): a painted panel, a mirrored band
   if (site.out) faces.push(...boundFaces(site, site.bounds, faces, st, seed));
@@ -2354,9 +2360,28 @@ function frameToward(Fr, turn) {
   return { ...Fr, O, u, v: [u[1], -u[0]], g: Fr.ground(O[0] - u[0] * 0.5, O[1] - u[1] * 0.5) };
 }
 /** A style seen in another zone's colours (a far signature's look): its land's ramps, the page's own air and sky. */
-function withLook(st, look) {
-  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), R = (k) => look[k]?.map(rgb);
-  return { ...st, palette: { ...st.palette, rock: R('rock'), grass: R('grass'), foliage: R('foliage') ?? R('grass'), paint: R('roof') ?? st.palette.paint } };
+/** A page's own far ridges in its own stone (above): the nearest far stop `ridges` of the way to the rock, each farther
+ *  one less, so the farthest keep the sky's air (aerial perspective: stone near, haze far). */
+function kinRidges(st) {
+  const P = st.palette, k = BACKDROP_RANKS.horizon.ridges, rock = P.rock ?? P.far;
+  const along = (ramp, t) => { const x = t * (ramp.length - 1), i = Math.min(ramp.length - 2, Math.floor(x)), f = x - i; return ramp.length < 2 ? ramp[0] : ramp[i].map((v, c) => v + (ramp[i + 1][c] - v) * f); };
+  return { ...st, palette: { ...P, far: P.far.map((c, i) => { const u = P.far.length < 2 ? 0 : i / (P.far.length - 1), w = along(rock, 0.35 + 0.55 * u), kk = k * (1 - 0.65 * u); return c.map((v, j) => Math.round(v * (1 - kk) + w[j] * kk)); }) } };
+}
+function withLook(st, look, haze = 1) {
+  // (kin to the page's own land: each ramp the page's, `kin` of it, the zone's own the rest, read at the same share
+  // along its ramp; a far zone a big mountain of the local cliffs, its own colours a cast over them, its snow its own)
+  const kin = BACKDROP_RANKS.horizon.kin, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const along = (ramp, t) => { const x = t * (ramp.length - 1), i = Math.min(ramp.length - 2, Math.floor(x)), f = x - i; return ramp.length < 2 ? ramp[0] : ramp[i].map((v, c) => v + (ramp[i + 1][c] - v) * f); };
+  const R = (k, own) => {
+    const z = look[k]?.map(rgb);
+    if (!z) return null;
+    if (!own?.length) return z;
+    return own.map((c, i) => { const w = along(z, own.length < 2 ? 0 : i / (own.length - 1)); return c.map((v, j) => Math.round(v * kin + w[j] * (1 - kin))); });
+  };
+  const P = st.palette, rock = R('rock', P.rock);
+  // (its air: the sky's far ramp `haze` of it, the rest its own rock; a near zone hazed in its own stone, a far one blue)
+  const far = haze >= 1 || !rock ? P.far : P.far.map((c, i) => { const w = along(rock, P.far.length < 2 ? 0 : i / (P.far.length - 1)); return c.map((v, j) => Math.round(v * haze + w[j] * (1 - haze))); });
+  return { ...st, palette: { ...P, far, rock, grass: R('grass', P.grass ?? P.rock), foliage: R('foliage', P.foliage ?? P.grass) ?? R('grass', P.grass ?? P.rock), paint: R('roof', P.paint ?? P.rock) ?? P.paint } };
 }
 // (a point `ahead` metres past the frame's edge and `across` to its right)
 const frameAt = (Fr, ahead, across = 0) => [Fr.O[0] + Fr.u[0] * ahead + Fr.v[0] * across, Fr.O[1] + Fr.u[1] * ahead + Fr.v[1] * across];
@@ -2391,12 +2416,16 @@ function heroMoundFaces(st, Fr, M, sun, seed, { snow = 0, mist = 0, mistColour =
 function backdropFaces(st, Fr, B, sun, seed, mistColour, form = false) {
   if (B.kind === 'mound') return heroMoundFaces(st, Fr, B.M, sun, seed, { snow: B.snow, mist: B.mist, mistColour, ppm: B.ppm, falls: B.falls ?? 0, form });
   if (B.kind === 'trees') return treeLineFaces(st, Fr, B, sun, seed, mistColour, form);
-  const hex = (stop) => rgbHex(stop.map((v) => v / 255)), ramp = (k, alt) => (st.palette[k] ?? st.palette[alt] ?? st.palette.rock).map(hex), g = Fr.g;
+  // (a composed horizon's far thing in the air its distance lays over it, `mist`, as its mountain's: its colours toward
+  // the page's mist, so a far hold reads as far as the land it stands on)
+  const M0 = B.mist ? hexRgb(mistColour).map((v) => v * 255) : null, aired = (stop) => (M0 ? stop.map((v, j) => v + (M0[j] - v) * B.mist) : stop);
+  const hex = (stop) => rgbHex(aired(stop).map((v) => v / 255)), ramp = (k, alt) => (st.palette[k] ?? st.palette[alt] ?? st.palette.rock).map(hex), g = Fr.g;
   if (B.kind === 'landmark') {
     // (the sun along the card, up, toward the play: the card faces back along the way it is seen)
     const aim = frameAt(Fr, B.distance, B.off), dx = aim[0] - Fr.c[0], dy = aim[1] - Fr.c[1], l = Math.hypot(dx, dy), along = [-dy / l, dx / l];
     const key = farThingKey({ what: 'landmark', kind: B.what, seed, W: B.width, H: B.height, ppm: B.ppm, stone: ramp('rock'), roof: ramp('paint', 'fruit'), grass: ramp('grass'), far: st.palette.far.map(hex), sun: [sun[0] * along[0] + sun[1] * along[1], sun[2], 0], form });
-    // (a composed horizon's landmark stands on its zone's land, `lift` up its mountain: matte-paint/backdrop.js perch)
+    // (a composed horizon's landmark stands behind its zone's land, `lift` up so its foot is under that land's crest:
+    // matte-paint/backdrop.js planHorizon, drawn in layers)
     const lift = B.lift ?? 0;
     return arcCards(Fr, { aim, width: B.width, zLo: Math.round((g - 3 + lift) * 100) / 100, zTop: Math.round((g - 3 + lift + B.height) * 100) / 100, key }).faces;
   }

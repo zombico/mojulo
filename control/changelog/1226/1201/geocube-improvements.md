@@ -406,3 +406,24 @@
   - Painted distance past its band runs on over two steps toward 118 m, so even a far corner of a large world stands
     behind every nearer zone.
 
+- **The horizon drawn in layers** (`matte-paint/backdrop.js` `planHorizon`): no far card's foot is ever seen. Every
+  landmark is drawn whole at the back, with its land's card before it and its foot under that land's crest. A tower on
+  a summit stands behind its mountain, lifted to just under the crest; over the sea, with no crest, it stands on the
+  water. Before, a landmark was perched on its mountain, two cards meeting along a seam the eye could see, and it read
+  as a sticker that floats. A new law, **horizon-feet**, checks it on every page.
+- **A desert stronghold** (`matte-paint/far-things.js`, landmark `stronghold`): a hold set on a broad butte of its
+  stone, drawn as one form in two-point perspective from a single planned station (`STRONGHOLD_STATION`: a level eye at
+  its foot, a three-quarter turn, a long lens). It is too far off to change as you move, so it is never redrawn. Its
+  butte steps down to a shoulder and a shelf, banded in strata, and its domed drum and towers sit on top. It is lit from
+  the station by a raking key, so the faces part into a lit side and a shadow side. A hold carries its own rock: it is
+  its zone's mountain, lifted, with rolling foothills before it covering its foot.
+- **One skyline in the foreground's light** (`era/isekai.js`): on a page carrying its world's horizon, each far zone is
+  painted kin to the local stone (its own colours a cast over it) and the page's own far ridges lean toward that rock.
+  The nearest lean most, the farthest keep the sky's haze. A far landmark takes its slot's distance mist like the land
+  it stands on, so a far hold reads as far as its mountain.
+- **Cliffs on a glyph map** (`level/grid.js`, `cliffs`): a glyph map can ask for its regions' steps to stand as
+  cliffs, as a sketched map already could (`level/map-cliffs.js`). Where two regions' rises stand a cliff's drop apart
+  and no way crosses between them, the land steps there. A draw with a bluff beside its trail is one row of glyphs.
+- **Fixed.** A solid roof's edge band now meets its roof at any floor height (`era/solid.js`): a house on a raised
+  floor rounded its ridge two ways and left the roof open. The board-over-a-level test now stands its goblin on ground
+  the wider trails leave standable.

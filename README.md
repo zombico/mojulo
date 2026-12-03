@@ -109,11 +109,11 @@ A room to redo, the home you moved into, a house from nothing, a shop or a café
 
 | | |
 |---|---|
-| ![A lake in the hills at sunset, in the look of a sixth-generation console game: low-poly trees with faceted crowns, smooth painted grass, a flat-shaded boulder, the lake a soft blue pool](docs/images/landscape-gen6.jpg) | ![The same lake in the hills at sunset, in the look of a seventh-generation console game: tall grass, branching trees with leaves, a rippling lake with lily pads, and fine wisps of cloud in the sky](docs/images/landscape-gen7.jpg) |
+| ![A sandstone draw in the look of a sixth-generation console game: a sandy trail between flat-shaded boulders, a dark red bluff rising on the right, and far ahead a domed desert stronghold on its stepped butte, hazy pink against a mauve range](docs/images/world-horizon-gen6.jpg) | ![The same draw in the look of a seventh-generation console game: dry grass and wildflowers, cracked boulders, the bluff's banded red rock in sun, and the stronghold on its butte standing in the haze over the dunes](docs/images/world-horizon-gen7.jpg) |
 
-<sub>"A lake in the hills at sunset," in a sixth-generation look and a seventh.</sub>
+<sub>One zone of a world of zones, in a sixth-generation look and a seventh. The hold on the horizon is the world's heart, two zones away, where it really lies.</sub>
 
-Terrain from a sentence, from the painted look of a sixth-generation console game to the grass, leaves and rock of a seventh; caverns, islands, planets; a historic city in its period; cities at real scale in the style of New York, Paris, London or Tokyo. Walk them in the browser, and turn on destruction: glass shatters, brick blasts apart, and what loses its support comes down under its own weight. Give them a score and sound made from scratch, and film them: flythroughs and cutscenes with actors who play a role from a script. More: [destructible environments](docs/rupa.md), [cinematics](docs/cinematics.md).
+Terrain from a sentence, from the painted look of a sixth-generation console game to the grass, leaves and rock of a seventh. A world of many zones keeps its geography on every skyline: the zones around you stand at their real bearings, in your land's own stone and light, hazier the farther they lie, and a castle or a stronghold sits behind its mountain instead of floating on it. Caverns, islands, planets; caverns, islands, planets; a historic city in its period; cities at real scale in the style of New York, Paris, London or Tokyo. Walk them in the browser, and turn on destruction: glass shatters, brick blasts apart, and what loses its support comes down under its own weight. Give them a score and sound made from scratch, and film them: flythroughs and cutscenes with actors who play a role from a script. More: [destructible environments](docs/rupa.md), [cinematics](docs/cinematics.md).
 
 ### 3D exhibits
 
