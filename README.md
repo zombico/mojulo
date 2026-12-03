@@ -173,6 +173,15 @@ An action adventure. Artesia, chief of the royal guard, comes home from exile wi
 <sub>Made with mojulo 3.2.1.</sub>
 </td>
 </tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/"><img src="docs/images/ebon-spirits-watchtower.jpg" alt="Ebon Spirits: the Warrior faces Horthval under the watchtower's bell, the dusk through the broken wall behind him" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Ebon Spirits</a></b><br>
+A dark-fantasy action game. You are the Warrior, a knight in a great helm, and the Ebon Praetors hold the land. Each level is one arena and one duel: read the Praetor's wind-up, keep your guard and your stamina, and bring down Svothrir in the treasury, Caillus in the barrow-king's tomb, Volgoth in the fighting pit and Horthval on the watchtower at dusk.<br><br>
+<a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/ebon-spirits-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
 </table>
 
 ---
