@@ -964,7 +964,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // (under a sun, a plaza's dress beside its stage: every face that carries its baked light)
       const sunlit = !!payload.form.room.sun;
       const keys = payload.faces.filter((f) => typeof f.texture === 'string' && textures[f.texture] && typeof f.group === 'string' && ((f.group.startsWith('stage:') && f.group !== 'stage:fixture') || (sunlit && f.cornerLight !== undefined))).map((f) => f.texture);
-      const R = payload.form.room, F = formRoomMaps(keys, R.detail !== undefined ? { detail: R.detail } : {});
+      // (a lifted floor's tiles, era/stage.js floorLift: their relief read deeper; the page takes the maps, not the ask)
+      const { lift, ...R } = payload.form.room, F = formRoomMaps(keys, { ...(R.detail !== undefined ? { detail: R.detail } : {}), ...(lift ? { lift } : {}) });
       Object.assign(textures, F.textures);
       payload.form = { ...payload.form, room: { ...R, maps: F.maps, ...(F.reliefSize ? { reliefSize: F.reliefSize } : {}) } };
     }

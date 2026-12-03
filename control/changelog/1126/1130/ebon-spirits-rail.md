@@ -453,3 +453,12 @@
   drive or spit stands him up out of it; the spit's rear is lower. He walks lower, the knees deeper and the trunk further
   over them, at the same pace on a quicker step. He presses: a move every 1.8 seconds where it was 2.6, the spit his from
   the first, and every 1.4 below half his life.
+- What stands in a great window's light now throws its shadow on the floor, live (a window's new `cast`, era/stage.js;
+  scene/channels/shafts.js): the shaft's light falls parallel, so the page draws a depth map along its fall, clipped at
+  the wall's face so the wall, the opening's glow and the sky beyond stop nothing, and lays a patch under the beam that
+  darkens the floor where the map says the light is blocked. In the lookout the bell's frame and the bell lay long
+  shadows down the floor toward the door, and Horthval and the knight cast theirs as they move. A casting window's light
+  also leads the page's relief lamps wherever the eye is (a light's `lead`, form/room-form.js, scene/channels/form.js).
+  A page with no cast window emits its shafts byte for byte as before.
+- A room's floor can stand its tiles proud (a plot floor's new `lift`: 1 to 4): the form render reads its tiles' relief
+  that many times as deep (form/room-form.js), so a joint sinks and a tile's edge turns the light. The lookout's is 3.

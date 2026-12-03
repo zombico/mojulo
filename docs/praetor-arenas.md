@@ -98,7 +98,7 @@ Each new arena takes settings none of these holds.
 
 ## What is built, and what is not yet
 
-Built (recipe words): a room's size; a great window and its shaft, or a breach (`window.breach`); an oculus and its shaft; a fighting pit (its tiers, sand, braziers and passages) and its gate; the mood's air, fire and grade; a designed floor, its medallion a compass rose (`medallion.rose`); a
+Built (recipe words): a room's size; a great window and its shaft, or a breach (`window.breach`), and what stands in its light casting live on the floor (`window.cast`); an oculus and its shaft; a fighting pit (its tiers, sand, braziers and passages) and its gate; the mood's air, fire and grade; a designed floor, its medallion a compass rose (`medallion.rose`), its tiles standing proud to catch the light (`floor.lift`); a
 wall's banners, piers and rhythm; a room's focus (`tomb`, `open-tomb`, `altar`, `well`, `obelisk`, `throne`, `bell`); piers over a kit's own niches; a cube's own
 surfaces; a figure's dragged weapon, or its weapon's head on the floor (dust, and embers where it says `spark`). Each dial's other settings above are directions, not words yet: a fire pit as the
 key, the wall vocabularies past piers, banners and tiers, the floor rings past the medallion and the

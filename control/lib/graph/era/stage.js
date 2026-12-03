@@ -1387,14 +1387,14 @@ function readPlot(v) {
       if (k === 'floor') {
         const F = x === true ? {} : x, num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
         const M = F && F.medallion;
-        if (!F || typeof F !== 'object' || Array.isArray(F) || !num(F.border, 0.6, 4) || !num(F.walk, 1, 8) || !(F.ledgers === undefined || (Number.isInteger(F.ledgers) && F.ledgers >= 0 && F.ledgers <= 12)) || (M !== undefined && !(M && typeof M === 'object' && num(M.r, 2, 10) && (M.spokes === undefined || (Number.isInteger(M.spokes) && M.spokes >= 4 && M.spokes <= 24)) && (M.rose === undefined || M.rose === true) && Object.keys(M).every((q) => ['r', 'spokes', 'rose'].includes(q))))
-          || Object.keys(F).some((q) => !['border', 'walk', 'medallion', 'ledgers'].includes(q))) throw new Error(`stage: plot.${id}.floor is true or { border?: 0.6–4, walk?: 1–8 (metres), medallion?: { r: 2–10, spokes?: 4–24, rose?: true }, ledgers?: 0–12 }: its floor laid as designed (a rose: the medallion a compass rose)`);
+        if (!F || typeof F !== 'object' || Array.isArray(F) || !num(F.border, 0.6, 4) || !num(F.walk, 1, 8) || !(F.ledgers === undefined || (Number.isInteger(F.ledgers) && F.ledgers >= 0 && F.ledgers <= 12)) || !num(F.lift, 1, 4) || (M !== undefined && !(M && typeof M === 'object' && num(M.r, 2, 10) && (M.spokes === undefined || (Number.isInteger(M.spokes) && M.spokes >= 4 && M.spokes <= 24)) && (M.rose === undefined || M.rose === true) && Object.keys(M).every((q) => ['r', 'spokes', 'rose'].includes(q))))
+          || Object.keys(F).some((q) => !['border', 'walk', 'medallion', 'ledgers', 'lift'].includes(q))) throw new Error(`stage: plot.${id}.floor is true or { border?: 0.6–4, walk?: 1–8 (metres), medallion?: { r: 2–10, spokes?: 4–24, rose?: true }, ledgers?: 0–12, lift?: 1–4 }: its floor laid as designed (a rose: the medallion a compass rose; lift: its tiles' relief that many times as deep, so their edges catch the light, the form render's)`);
         continue;
       }
       // (a GREAT WINDOW, `window`: the far wall's window made large, its light the room's backdrop: plotWindows)
       if (k === 'window') {
         const W = x, num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
-        if (!W || typeof W !== 'object' || Array.isArray(W) || !num(W.w, 0.5, 8) || !num(W.h, 1, 16) || (W.strength !== undefined && !num(W.strength, 0, 6)) || (W.color !== undefined && !(typeof W.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(W.color))) || (W.breach !== undefined && W.breach !== true) || Object.keys(W).some((q) => !['w', 'h', 'strength', 'color', 'breach'].includes(q))) throw new Error(`stage: plot.${id}.window is { w: 0.5–8, h: 1–16 (metres), strength?: 0–6, color?: '#rrggbb', breach?: true }: a great window on its far wall, the room's backdrop (a breach: the wall broken open low, the sun's light long across the floor)`);
+        if (!W || typeof W !== 'object' || Array.isArray(W) || !num(W.w, 0.5, 8) || !num(W.h, 1, 16) || (W.strength !== undefined && !num(W.strength, 0, 6)) || (W.color !== undefined && !(typeof W.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(W.color))) || (W.breach !== undefined && W.breach !== true) || (W.cast !== undefined && W.cast !== true) || Object.keys(W).some((q) => !['w', 'h', 'strength', 'color', 'breach', 'cast'].includes(q))) throw new Error(`stage: plot.${id}.window is { w: 0.5–8, h: 1–16 (metres), strength?: 0–6, color?: '#rrggbb', breach?: true, cast?: true }: a great window on its far wall, the room's backdrop (a breach: the wall broken open low, the sun's light long across the floor; cast: what stands in its light throws its shadow on the floor, live)`);
         continue;
       }
       const L = PLOT_KEYS[k];
@@ -1472,6 +1472,16 @@ const mixHex = (a, b, t) => rgbHex(hexRgb(a).map((v, k) => v + (hexRgb(b)[k] - v
 /** A plot's moonlit windows (`cold`): a lancet high on the wall facing each such room's way in (its far wall), its slit
  *  aglow and its cold light falling into the room; a great window (`window`) the same, large, and its shaft.
  *  → [{ faces, light, shaft? }] */
+/** A plot room's floor LIFTED (`plot.<room>.floor.lift`): the tiles its floor wears, their relief read that many times as
+ *  deep by the form render (form/room-form.js), so a joint sinks and a tile's edge turns the light. A tile is read once a
+ *  page, so one a lifted floor wears is lifted wherever the page lays it. → { lift: { by, keys } } | null */
+function floorLift(plan, faces) {
+  const asks = plan.plot ? Object.entries(plan.plot).filter(([, R]) => R && R.floor && R.floor.lift) : [];
+  if (!asks.length) return null;
+  const by = Math.max(...asks.map(([, R]) => R.floor.lift)), rooms = new Set(asks.map(([id]) => id));
+  const keys = [...new Set(faces.filter((f) => f.group === 'stage:floor' && typeof f.texture === 'string' && (() => { const c = f.corners, r = roomAt(plan, [c.reduce((s, p) => s + p[0], 0) / c.length, c.reduce((s, p) => s + p[1], 0) / c.length, c.reduce((s, p) => s + p[2], 0) / c.length + 0.1]); return r !== null && rooms.has(r); })()).map((f) => f.texture))].sort();
+  return keys.length ? { lift: { by, keys } } : null;
+}
 /** a breach's outline in its wall's (u, z): points round an ellipse (half-width a, half-height b) about (u0, z0), each drawn
  *  in by its seeded die, its foot flat a little over the floor, made convex so it lays as one face */
 function breachOutline(u0, z0, a, b, seed) {
@@ -1530,9 +1540,10 @@ export function plotWindows(plan) {
       // (a breach's sun low: its shaft laid long across the floor, toward the room's middle)
       const run = BR ? 3.2 : 1.6, D = [N[0] * run, N[1] * run, -1], a = [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - (BR ? 0 : w * 0.6)), q(mid - w / 2, z1 - (BR ? 0 : w * 0.6))].map((c) => c.map((v, k) => v + N[k] * 0.05));
       const b = a.map((c) => { const k = (c[2] - base) / -D[2]; return [c[0] + D[0] * k, c[1] + D[1] * k, base + 0.02]; });
-      return { a: a.map(P), b: b.map(P), color: hexRgb(col).map((v) => r5(v)), alpha: r5(Math.min(0.6, 0.3 * (GW.strength ?? 2))) };
+      // (`cast`: the page draws the light's fall and darkens the floor where what stands in it blocks it, channels/shafts.js)
+      return { a: a.map(P), b: b.map(P), color: hexRgb(col).map((v) => r5(v)), alpha: r5(Math.min(0.6, 0.3 * (GW.strength ?? 2))), ...(GW.cast ? { cast: true } : {}) };
     })() : null;
-    out.push({ faces, light: { at: P(at), n: N, color: col, intensity: r5(t.intensity * power), radius: r5(Math.max(t.radius, ((z0 + z1) / 2) * 1.5, GW ? Math.max(r.x1 - r.x0, r.y1 - r.y0) * 0.55 : 0)), fixture: 'window', room: id }, ...(shaft ? { shaft } : {}) });
+    out.push({ faces, light: { at: P(at), n: N, color: col, intensity: r5(t.intensity * power), radius: r5(Math.max(t.radius, ((z0 + z1) / 2) * 1.5, GW ? Math.max(r.x1 - r.x0, r.y1 - r.y0) * 0.55 : 0)), fixture: 'window', room: id, ...(GW && GW.cast ? { lead: true } : {}) }, ...(shaft ? { shaft } : {}) });
   }
   return out;
 }
@@ -2146,7 +2157,7 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     // (a composed room's axes, mood, rooms' roles and what its plot reached: compose.js)
     ...(plan.compose ? { compose: { ...plan.compose, ...(plotted ? { plot: plotted.plot, report: composeReport(plan, formLit ? formLit.faces : null, { unreached: formLit?.light.unreached, plot: plotted.plot, tuned: tuner?.record }) } : {}) } } : {}),
     ...(geom.bayRooms ? { bay: { rooms: geom.bayRooms.map((R) => ({ id: R.r.id, roof: R.roof, surfaces: R.surfaces, walkways: R.walkways, ...(R.crane ? { crane: true } : {}) })), laws: bayLaws(geom.bayRooms, geom.faces, plan.kit) } } : {}),
-    ...(formLit ? { form: { room: { ...(plan.shade !== undefined ? { figures: true } : {}), lights: [...readFormLight(formLamps, formLit.light.keys), ...(formLit.light.sun ? [{ at: formLit.light.sun.dir.map((v) => r5(v * 1e6)), key: formLit.light.sun.key, radius: 1e9, live: true }] : [])], ...(formLit.light.sun ? { sun: { ground: formLit.light.sun.ground, ...(liveDay ? { live: true } : {}) } } : {}), ...((formLit.light.sun && plan.samples) || (plan.wet && isRoomWet) ? { reflect: { env: { zenith: formLit.light.ambient.map((v) => r5(v * 0.3)), horizon: formLit.light.ambient.map((v) => r5(v * 0.7)), ground: formLit.light.ambient.map((v) => r5(v * 0.35)) }, ...(plan.wet && isRoomWet ? { wet: { ...plan.wet, pools: 0, rain: 0, seed: r5(((manifest.seed ?? 1) * 7.31) % 50), groups: [...WET_GROUPS, ...looseGroups()], damp: true } } : {}),   // (under a roof: no rain falls and no hollow fills; a spot may pool)
+    ...(formLit ? { form: { room: { ...(plan.shade !== undefined ? { figures: true } : {}), ...(floorLift(plan, raw) || {}), lights: [...readFormLight(formLamps, formLit.light.keys), ...(formLit.light.sun ? [{ at: formLit.light.sun.dir.map((v) => r5(v * 1e6)), key: formLit.light.sun.key, radius: 1e9, live: true }] : [])], ...(formLit.light.sun ? { sun: { ground: formLit.light.sun.ground, ...(liveDay ? { live: true } : {}) } } : {}), ...((formLit.light.sun && plan.samples) || (plan.wet && isRoomWet) ? { reflect: { env: { zenith: formLit.light.ambient.map((v) => r5(v * 0.3)), horizon: formLit.light.ambient.map((v) => r5(v * 0.7)), ground: formLit.light.ambient.map((v) => r5(v * 0.35)) }, ...(plan.wet && isRoomWet ? { wet: { ...plan.wet, pools: 0, rain: 0, seed: r5(((manifest.seed ?? 1) * 7.31) % 50), groups: [...WET_GROUPS, ...looseGroups()], damp: true } } : {}),   // (under a roof: no rain falls and no hollow fills; a spot may pool)
       surfaces: Object.fromEntries([...(plan.wet && isRoomWet ? [...WET_GROUPS, ...looseGroups()].map((g) => [g, { rough: 0.82 }]) : []), ...[...new Set((plan.samples || []).map((q) => q.of))].map((of) => [`stage:sample-${of}`, { rough: SAMPLES[of].rough, metal: SAMPLES[of].metal, ...(SAMPLES[of].clear ? { clear: SAMPLES[of].clear } : {}), ...(SAMPLES[of].film ? { film: SAMPLES[of].film } : {}) }])]),
       // (its pools, for what a footfall does in one: where each lies, its outline's own waves, how its liquid answers)
       pools: (plan.samples || []).map((q, i) => ({ q, i })).filter(({ q }) => SAMPLES[q.of].pool).map(({ q, i }) => ({ group: `stage:sample-${q.of}`, at: q.at, r: r5((q.size ?? 3) / 2), ph: [1, 2, 3].map((j) => r5(hash3(i, j, 4441) * 2 * Math.PI)),

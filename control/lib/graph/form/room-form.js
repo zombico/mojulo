@@ -50,9 +50,9 @@ export const LUMINANCE_RELIEF = 0.006;
 
 const cache = new Map();
 
-export function formMaterialOf(key, { detail = 1, reliefSize = null } = {}) {
+export function formMaterialOf(key, { detail = 1, reliefSize = null, lift = 1 } = {}) {
   if (typeof key !== 'string' || key.startsWith('card:') || key.includes(':card:')) return null;
-  const ck = (detail === 1 ? key : `${key}|${detail}`) + (reliefSize ? `@${reliefSize}` : '');
+  const ck = (detail === 1 ? key : `${key}|${detail}`) + (reliefSize ? `@${reliefSize}` : '') + (lift !== 1 ? `^${lift}` : '');
   if (cache.has(ck)) return cache.get(ck);
   // a toned room's twin (era/tone.js `value:` / `shade:`): the tile's own material, its colour taken to grey (the room's
   // ramp colours it in the corners: era/stage.js formLightFaces)
@@ -89,7 +89,7 @@ export function formMaterialOf(key, { detail = 1, reliefSize = null } = {}) {
     }
   } else {
     const d = decodePng(surfaceTexture(key));
-    if (d && !d.alpha) out = luminanceMaterial(d, SURFACE_TILING[key] === 'repeat', key);
+    if (d && !d.alpha) out = luminanceMaterial(d, SURFACE_TILING[key] === 'repeat', lift);
   }
   cache.set(ck, out);
   return out;
@@ -97,7 +97,8 @@ export function formMaterialOf(key, { detail = 1, reliefSize = null } = {}) {
 
 // a painted tile's light read back as its form: the luminance's high pass is the height (a joint dark, a face proud), its
 // hollows the occlusion; the colour is the paint as it was
-function luminanceMaterial({ px, W, H }, tile) {
+// (`lift`: a lifted floor's, era/stage.js floorLift: the height that many times as deep, so a tile's edge turns the light)
+function luminanceMaterial({ px, W, H }, tile, lift = 1) {
   const rgb = Buffer.alloc(W * H * 3), lum = new Float32Array(W * H);
   for (let k = 0; k < W * H; k++) {
     rgb[k * 3] = px[k * 4]; rgb[k * 3 + 1] = px[k * 4 + 1]; rgb[k * 3 + 2] = px[k * 4 + 2];
@@ -106,7 +107,7 @@ function luminanceMaterial({ px, W, H }, tile) {
   const mean = blur(lum, W, H, Math.max(2, Math.round(W / 24)), tile), height = new Float32Array(W * H), cavity = new Float32Array(W * H), convex = new Float32Array(W * H);
   for (let k = 0; k < W * H; k++) {
     const hp = lum[k] - mean[k];
-    height[k] = hp * LUMINANCE_RELIEF;
+    height[k] = hp * LUMINANCE_RELIEF * lift;
     cavity[k] = 0.5 * clamp(-hp / 0.18, 0, 1); convex[k] = clamp(hp / 0.18, 0, 1);
   }
   const M = reliefMaterial({ W, H, px: 1 / W, height, tile }, { base: rgb, cavity, convex, rough: 0.9 });
@@ -170,12 +171,13 @@ function blur(src, W, H, r, tile) {
   return out;
 }
 
-export function formRoomMaps(keys, { detail = 1, budget = ROOM_MAPS.budget, reliefSize = null } = {}) {
+export function formRoomMaps(keys, { detail = 1, budget = ROOM_MAPS.budget, reliefSize = null, lift = null } = {}) {
+  const lifted = lift ? new Set(lift.keys) : null;
   const read = (reliefSize) => {
     const textures = {}, maps = {};
     let bytes = 0;
     for (const key of [...new Set(keys)].sort()) {
-      const m = formMaterialOf(key, { detail: /^(value|shade):/.test(key) ? detail : 1, reliefSize });
+      const m = formMaterialOf(key, { detail: /^(value|shade):/.test(key) ? detail : 1, reliefSize, ...(lifted && lifted.has(key) ? { lift: lift.by } : {}) });
       // (a tile no material is read from keeps its paint, its mean what the page divides it by: form/room-light.js)
       if (!m) { maps[key] = { read: 'paint', mean: paintMean(key) }; continue; }
       // (a material that brings no colour of its own, a detail tile's: the page's texture stays)
@@ -200,9 +202,10 @@ const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /** The placed lights as the page lights them: `at` the flame, `key` its solved light (linear, form/room-light.js), its
  *  `radius`, and `live` (a lamp the page may light the relief by; a pool is light a bake lays where a window or an oculus
  *  would throw it: baked only); a lamp a beat changes carries its `beat` and `rate` (compose-plot.js BEATS): the page lights
- *  it whole, the bake holding none of it. */
+ *  it whole, the bake holding none of it; a `lead` lamp (a great window that casts, era/stage.js: the room's sun) holds a
+ *  slot in the page's live set wherever the eye is, so the floor's relief catches its light across the room. */
 export function readFormLight(lights, keys) {
-  return lights.map((l, i) => ({ at: l.at.map(r4), key: keys[i].map(r4), radius: r4(l.radius), live: !QUIET.has(l.fixture), ...(l.beat ? { beat: l.beat, rate: l.rate } : {}) }));
+  return lights.map((l, i) => ({ at: l.at.map(r4), key: keys[i].map(r4), radius: r4(l.radius), live: !QUIET.has(l.fixture), ...(l.lead ? { lead: true } : {}), ...(l.beat ? { beat: l.beat, rate: l.rate } : {}) }));
 }
 // (lamps the bake holds alone: a pool, and a lamp inset in the floor, too weak to find a relief from the eye)
 const QUIET = new Set(['pool', 'inset']);

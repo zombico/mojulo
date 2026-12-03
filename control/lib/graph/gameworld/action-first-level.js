@@ -90,7 +90,7 @@ export const LIGHT_MOODS = Object.freeze({
       // (Horthval's duel: the watchtower's lookout, the dusk low through a breach in its far wall, laid long across a
       // compass rose; amber banners between black iron piers, the alarm bell hung in its frame before the breach;
       // docs/praetor-arenas.md)
-      window: { w: 7.5, h: 7, strength: 1.6, color: '#ffa860', breach: true }, floor: { border: 1.6, walk: 4, medallion: { r: 6.5, rose: true }, ledgers: 0 },
+      window: { w: 7.5, h: 7, strength: 1.6, color: '#ffa860', breach: true, cast: true }, floor: { border: 1.6, walk: 4, medallion: { r: 6.5, rose: true }, ledgers: 0, lift: 3 },
       walls: { banners: { cloth: '#b8862e', trim: 'none', device: 'none' }, piers: { gold: '#2a2a2e', out: 0.45 } }, focus: 'bell' } } }),
   'wight-light': Object.freeze({ says: 'the barrow-wights\' pale light: no flame but the shrine\'s, a cold green-blue from the stone, black between',
     shade: 0.22, grade: { from: 'cold', vignette: 0.5 }, room: { torches: 0, fill: 0.5, cold: 2.8, vary: 0.2 },

@@ -181,6 +181,16 @@ describe('variety: height and atmosphere', () => {
     expect(() => planStage({ ...CRYPT, plot: { [room]: { window: { ...win, breach: 'yes' } } } })).toThrow(/window is/);
     expect(() => planStage({ ...CRYPT, plot: { [room]: { floor: { medallion: { r: 4, rose: 8 } } } } })).toThrow(/floor is/);
   });
+  it('a great window that casts: its shaft says so and its light leads; the page draws its fall\'s depth and darkens the floor under it, a page without none of it', () => {
+    const room = CRYPT.rooms.at(-1).id, win = { w: 5, h: 5, color: '#ffa860', breach: true };
+    const C = assembleStageScene({ ...CRYPT, plot: { [room]: { window: { ...win, cast: true } } } }), N = assembleStageScene({ ...CRYPT, plot: { [room]: { window: win } } });
+    expect(C.shafts[0].cast).toBe(true); expect(N.shafts[0]).not.toHaveProperty('cast');
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { window: { ...win, cast: 'yes' } } } })).toThrow(/window is/);
+    const page = (S) => emitThreeWorld({ faces: [{ corners: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], fill: '#808080' }], inline: true, shafts: S.shafts });
+    const P = page(C), Q = page(N);
+    // (its depth drawn along the fall, clipped at the wall's face; the patch multiplies the floor under it)
+    for (const k of ['castShaft', 'THREE.OrthographicCamera', 'clippingPlanes', 'THREE.DstColorFactor']) { expect(P).toContain(k); expect(Q).not.toContain(k); }
+  });
   it('a fire source takes a pace: its puff slows with it', () => {
     const F = resolveFire({ sources: [{ kind: 'torch', at: [0, 0, 0], pace: 0.4 }] });
     expect(F.sources[0].pace).toBe(0.4);
