@@ -194,7 +194,10 @@ describe('the realistic hero at the door', () => {
     expect(spec.face.fit.of).toBe(print(laid(pole.relations)));
     const old = { ...spec.face, fit: { ...spec.face.fit, of: print(pole.relations) } };
     expect(realisticFaceOf(heroRecord({ ...spec, face: old })).tune).toEqual(HEAD_BASE.male.tune);
-    expect(realisticFaceOf(heroRecord({ ...spec, face: old, physique: { laws: 21 } })).tune).toEqual(spec.face.fit.tune);
+    // (laws 21's face, its rolls not centred: a stamp printed for its bare relations is its own there)
+    const was = realisticFaceOf(heroRecord({ ...spec, face: { seed: 4, ethnicity: 'western' }, physique: { laws: 21 } }));
+    const old21 = { ...spec.face, fit: { ...spec.face.fit, of: print(was.relations) } };
+    expect(realisticFaceOf(heroRecord({ ...spec, face: old21, physique: { laws: 21 } })).tune).toEqual(spec.face.fit.tune);
     const fitted = expandLayeredManifest({ kind: 'layered', hero: heroRecord(spec) }).recipe;
     expect(fitted.headFit.tune).toEqual(spec.face.fit.tune);
     expect(validateHeroSpec({ form: 'realistic', face: { fit: { tune: { zz: 1 }, of: 'x' } } })[0]).toMatch(/face.fit/);

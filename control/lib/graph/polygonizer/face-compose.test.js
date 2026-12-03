@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import { RELATION_POLES, RELATIONS } from './head-relational.js';
 import { BROW_SHAPES } from '../epidermis/epidermis.js';
-import { composeFace, POLE_19, POLE_22, FACE_SHAPES, FACE_FEATURES, FACE_BUCKETS, FACE_PROPORTIONS, FACE_LIMITS, FACE_GROOMS, FACE_NOSE, FACE_HAIRLINE, FACE_HAIR, FACE_GROOM_SEX, FACE_HAIR_MALE, FACE_BEARD, FACE_BEAUTY, FACE_ASYMMETRY, FACE_AGE, HYBRID_TRAITS, LID_FOLD } from './face-compose.js';
+import { composeFace, POLE_19, POLE_22, ROLL_CENTRE_22, noseAxisCentre, FACE_SPREAD, FACE_SHAPES, FACE_FEATURES, FACE_BUCKETS, FACE_PROPORTIONS, FACE_LIMITS, FACE_GROOMS, FACE_NOSE, FACE_HAIRLINE, FACE_HAIR, FACE_GROOM_SEX, FACE_HAIR_MALE, FACE_BEARD, FACE_BEAUTY, FACE_ASYMMETRY, FACE_AGE, HYBRID_TRAITS, LID_FOLD } from './face-compose.js';
 import { EYE_SHAPES } from '../epidermis/dermal-looks.js';
 import { readDermis } from '../epidermis/dermal-map.js';
 import { readScalp } from '../epidermis/dermal-hair.js';
@@ -287,7 +287,38 @@ describe('the female base\'s pole (realistic laws 22, POLE_22)', () => {
     // (a key no shape moves keeps its pole's value)
     const still = Object.keys(POLE_22.female).filter((k) => now.relations[k] === POLE_22.female[k]);
     expect(still.length).toBeGreaterThan(0);
-    // (a man's base is his pole as it was: his roll the same under 22 as under 21, but for the pole's keys carried whole)
+    // (a man's base is his pole as it was; his rolls are centred on it, below)
     expect(POLE_22.male).toEqual({});
+  });
+});
+
+describe('the rolls centred (realistic laws 22, ROLL_CENTRE_22)', () => {
+  it('a rolled face is measured from its sex\'s mean: the same dice, its shapes and its nose axis less their pooled mean', () => {
+    // (a man's pole is the same under 21 and 22, so the two faces differ by the centre alone)
+    const beauty = 0.75, seed = 11, bucket = Object.keys(FACE_BUCKETS).find((b) => FACE_BUCKETS[b].ancestry && FACE_BUCKETS[b].nose);
+    const was = composeFace({ sex: 'male', bucket, seed, beauty, laws: 21 }), now = composeFace({ sex: 'male', bucket, seed, beauty, laws: 22 });
+    expect(now.picks).toEqual(was.picks); expect(now.proportions).toEqual(was.proportions);
+    const ks = ((FACE_SPREAD[0] + FACE_SPREAD[1]) / 2) * (1 - FACE_BEAUTY.shapes * beauty);
+    const nose = noseAxisCentre(FACE_BUCKETS[bucket].nose.spread * (1 - FACE_BEAUTY.proportions * beauty)), want = {};
+    for (const [k, v] of Object.entries(ROLL_CENTRE_22.male)) want[k] = (want[k] || 0) - v * ks;
+    for (const [k, v] of Object.entries(nose)) want[k] = (want[k] || 0) - v;
+    // (a key no roll moved is absent under 21: the pole's)
+    const pole = { ...RELATIONS, ...RELATION_POLES.male }, w = (k) => was.relations[k] ?? pole[k];
+    for (const [k, dv] of Object.entries(want)) {
+      const lim = FACE_LIMITS[k], v = w(k) + dv;
+      if (lim && (v <= lim[0] || v >= lim[1] || w(k) <= lim[0] || w(k) >= lim[1])) continue;
+      expect(now.relations[k] - w(k), k).toBeCloseTo(dv, 9);
+    }
+    // (every centred key is a relation the head reads)
+    for (const k of Object.keys(want)) expect(typeof RELATIONS[k], k).toBe('number');
+  });
+  it('the nose axis\'s centre is half its two sides at the mean |n| of two dice (spread / 3)', () => {
+    const c = noseAxisCentre(0.6);
+    expect(c.noseSize).toBeCloseTo(((FACE_NOSE.short.noseSize || 0) + (FACE_NOSE.long.noseSize || 0)) / 2 * 0.2, 12);
+    expect(noseAxisCentre(0).dorsum).toBe(0);
+  });
+  it('under laws 21 nothing is centred', () => {
+    const a = composeFace({ sex: 'female', seed: 5, laws: 21 }), b = composeFace({ sex: 'female', seed: 5, laws: 19 });
+    expect(a.relations).toEqual(b.relations);
   });
 });

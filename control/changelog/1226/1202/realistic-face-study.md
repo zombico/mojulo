@@ -22,3 +22,6 @@
   now carries through to them. Before, a proportion that no feature changed could fall back to her older starting
   face.
 - A new optional proportion of the head flattens the mound beside the mouth's corner. Left out, it changes nothing.
+- Every rolled face is now centred on its base, for men and women alike. The base is the average face, and each roll
+  varies around it. Before, a woman's rolled cheeks came out fuller than her base's on average, and a man's lower cheek
+  flatter. Each ethnicity still differs from the base in its own way.

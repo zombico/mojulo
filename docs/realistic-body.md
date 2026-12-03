@@ -161,6 +161,27 @@ reach that mound; `midfaceFlat` thins those two masses and sets them back.
 A woman's face rolled under laws 22 is rolled over `POLE_22`, and every key of her pole is carried. Under laws 19 to 21 a
 key that no shape moved fell back to the old pole's value: `POLE_19`'s masseter was dropped from some faces that way.
 
+### The rolls centred on the bases
+
+Under laws 22 each sex's base is the average face its rolls vary around (`face-compose.js` `ROLL_CENTRE_22`). Before,
+the shapes' picks leaned one way: most women drew the apple or the full cheek, so the average woman's cheek sat about
+0.1 fuller than her base's, and a man's lower cheek about 0.1 less bowed than his. Now a rolled face's offsets are
+measured from their mean, which has three parts:
+
+- the shapes: their mean pull per sex, pooled over the base buckets (the buckets with an ancestry) as the picks fall,
+  times the mean of a shape's share and the beauty's scale;
+- the nose axis: its short and long sides are not mirror images, so a nose rolled about 0 pulled the nose smaller on
+  average. The axis now has its own centre (`noseAxisCentre`);
+- the proportions: their dice were centred already.
+
+A bucket keeps what is its people's: its own offsets (`base`), its nose's mean and its weights' lean. Pooled, the
+buckets sit about the base, and each sits where its people do. The lid channels a shape sets are not offsets and are
+not centred. No die changes, so a seed keeps its picks; only the relations move. Under laws 21 and before, nothing is
+centred.
+
+Held by tests: `face-compose.test.js` checks a face against the same face under laws 21, and
+`face-compose.deep.test.js` holds the table to the sampler and the rolled average to the base.
+
 ## The correctives
 
 `recipe.correctives`: a list of `{ id, driver: { joint, to, from, full }, d }`.

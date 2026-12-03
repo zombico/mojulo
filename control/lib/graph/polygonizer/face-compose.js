@@ -142,6 +142,24 @@ export const POLE_22 = Object.freeze({
   }),
   male: Object.freeze({}),
 });
+/** THE ROLLS CENTRED (realistic laws 22, the operator 2026-12-03: "centre every feature for both sexes"): each sex's base is
+ * the average face its rolls vary around. The shapes' mean pull, per sex, at unit scale (before a shape's share and the
+ * beauty), pooled over the base buckets (`FACE_BUCKETS` with an ancestry) as their picks fall; a rolled face's shapes are
+ * measured from it (times the share's mean and the beauty's scale), and its nose axis from its own mean (the short and
+ * the long sides are not mirror images: `noseAxisCentre`). The proportions' dice are centred already. A bucket's own
+ * offsets (its `base`, its nose's mean, its weights' lean) are its people's, kept: the pool's mean is the base, a
+ * bucket's is where its people sit about it. The eyes' lid channels are a shape's own and are not offsets. Held to the
+ * sampler by face-compose.deep.test.js. */
+export const ROLL_CENTRE_22 = Object.freeze({
+  male: Object.freeze({ brow: 0.026, browProjection: 0.001, canthalTilt: 0.001, cheeks: 0.014, chin: 0.004, chinRound: 0.036, chinWidth: 0.021, dorsum: 0.001, faceWidth: 0.005, fifths: 0.001, fissure: -0.001, gonionDrop: 0.003, jaw: 0.019, lipFullness: -0.053, lipProjection: 0.001, lowerCheek: -0.117, malarDepth: -0.003, masseter: 0.036, nasalIndex: 0.005, nasionDepth: 0.001, noseFat: 0.002, upperVermilion: -0.002 }),
+  female: Object.freeze({ brow: 0.003, cheeks: 0.134, chin: 0.001, chinRound: 0.019, chinWidth: -0.009, dorsum: -0.03, faceWidth: 0.009, fifths: 0.003, fissure: 0.001, jaw: -0.01, lipFullness: -0.01, lipProjection: 0.002, lowerCheek: -0.095, lowerVermilion: 0.001, malarDepth: -0.002, masseter: 0.005, nasalIndex: -0.001, noseFat: 0.002, noseProjection: -0.014, upperVermilion: 0.002 }),
+});
+/** the nose axis's mean pull where the axis rolls about 0 with `spread` (the mean of two dice: |n| averages spread / 3),
+ * per relation: half the short side's and half the long's (laws 22 take it off every rolled face) */
+export function noseAxisCentre(spread) {
+  const m = spread / 3, keys = new Set([...Object.keys(FACE_NOSE.short), ...Object.keys(FACE_NOSE.long)]);
+  return Object.fromEntries([...keys].map((k) => [k, ((FACE_NOSE.short[k] || 0) + (FACE_NOSE.long[k] || 0)) / 2 * m]));
+}
 /** the wave's tune solved for POLE_19's female pole (head-relational.js solveTune): what a laws-19 face wears when it carries
  * no fit of its own, as an older face wears its pole's (hero-relational-head.js HEAD_TUNES) */
 export const POLE_19_TUNE = Object.freeze({
@@ -756,6 +774,12 @@ export function composeFace({ sex = 'female', bucket = 'western', seed = 1, char
   const NA = B.nose || NOSE_DEFAULT, rolled = NA.mean + NA.spread * (1 - FACE_BEAUTY.proportions * beauty) * (d() + d() - 1), nose = Math.max(-1, Math.min(1, noseAt ?? rolled));
   for (const [key, v] of Object.entries(nose < 0 ? FACE_NOSE.short : FACE_NOSE.long)) off[key] = (off[key] || 0) + v * Math.abs(nose);
   proportions.nose = Math.round(nose * 100) / 100;
+  // (realistic laws 22: the rolls centred, ROLL_CENTRE_22, so the sex's base is the mean of its rolled faces; no die)
+  if (laws >= 22) {
+    const ks = ((FACE_SPREAD[0] + FACE_SPREAD[1]) / 2) * (1 - FACE_BEAUTY.shapes * beauty);
+    for (const [key, v] of Object.entries(ROLL_CENTRE_22[sex])) off[key] = (off[key] || 0) - v * ks;
+    for (const [key, v] of Object.entries(noseAxisCentre(NA.spread * (1 - FACE_BEAUTY.proportions * beauty)))) off[key] = (off[key] || 0) - v;
+  }
   // the hairline and the hair's loss, last of all
   const H = FACE_HAIRLINE, mid = ([lo, hi]) => lo + ((d() + d()) / 2) * (hi - lo), r1 = (v) => Math.round(v * 10) / 10;
   // (the hairline held to the skin's own range, 0.8 at the least: the male band reaches under it, and a roll there was
