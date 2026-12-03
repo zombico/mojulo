@@ -232,7 +232,9 @@ function movesOf(rule, name) {
     ...Ws.filter((W) => W.guard && W.guard.clip).map((W) => [W.guard.clip, { clip: W.guard.clip, pose: W.guard.pose }])]).values()];
   // (and the arsenal's sword art: how the blades are swung, hero-swing-body.js SWING_STYLES)
   const art = mine.map((W) => W.moveset.art).find(Boolean);
-  return { moves, readies, ...(aims.length ? { aims } : {}), ...(art ? { art } : {}) };
+  // (and the off arm held still on the move, a weapon's `offhand`: hero-swing-body.js offhandClip)
+  const offhand = mine.map((W) => W.moveset.offhand).find(Boolean);
+  return { moves, readies, ...(aims.length ? { aims } : {}), ...(art ? { art } : {}), ...(offhand ? { offhand } : {}) };
 }
 /** A rig figure's drawn bounds at its own scale (its parts' rest corners, z up): { h, ext } (its height, its longest
  * extent across the ground), or null for a figure with no packed corners. */
@@ -430,7 +432,8 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   const H = manifest?.hero, skinParts = !!(H && H.form === 'realistic' && ((H.physique && typeof H.physique === 'object' ? H.physique.laws : undefined) ?? 1) >= SKIN_PARTS_LAWS && pack.parts?.some((q) => q && q.jnt !== undefined && q.wgt !== undefined));
   // (marked for the halo: its hair's own colour, so the page tells a head's painted hair from its skin by it)
   const haloHair = marks && typeof manifest?.recipe?.palette?.Hair === 'string' ? manifest.recipe.palette.Hair : null;
-  const out = { ...pack, clips, ...(held ? { held } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
+  // (a DRAGGED weapon, `drag`: its chain and ball the page's to swing and drag, controllable/flail-drag.js; absent, nothing)
+  const out = { ...pack, clips, ...(held ? { held } : {}), ...(spec.drag && typeof spec.drag === 'object' ? { drag: { ...spec.drag } } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
   // (its palette, held for the cast rig's value and separation reads, color-theorist/cast-rig.js; never on the page)
   if (manifest && manifest.recipe && manifest.recipe.palette) Object.defineProperty(out, 'palette', { value: manifest.recipe.palette, enumerable: false });
   return out;
@@ -971,7 +974,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // (under a sun, a plaza's dress beside its stage: every face that carries its baked light)
       const sunlit = !!payload.form.room.sun;
       const keys = payload.faces.filter((f) => typeof f.texture === 'string' && textures[f.texture] && typeof f.group === 'string' && ((f.group.startsWith('stage:') && f.group !== 'stage:fixture') || (sunlit && f.cornerLight !== undefined))).map((f) => f.texture);
-      const R = payload.form.room, F = formRoomMaps(keys, R.detail !== undefined ? { detail: R.detail } : {});
+      // (a lifted floor's tiles, era/stage.js floorLift: their relief read deeper; the page takes the maps, not the ask)
+      const { lift, ...R } = payload.form.room, F = formRoomMaps(keys, { ...(R.detail !== undefined ? { detail: R.detail } : {}), ...(lift ? { lift } : {}) });
       Object.assign(textures, F.textures);
       payload.form = { ...payload.form, room: { ...R, maps: F.maps, ...(F.reliefSize ? { reliefSize: F.reliefSize } : {}) } };
     }

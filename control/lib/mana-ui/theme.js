@@ -81,6 +81,8 @@
  *                                                                    change; read by the page, played by the host
  *     case      upper | none                                           titles and headings
  *     ornaments [brackets | ticks | scanlines | dotgrid | stitch | hazard | glow]   drawn on and around the windows
+ *     progress  figure | bar                                           a load in progress: its share done in figures
+ *                                                                    beside its bar, or the bar alone (unsaid: figure)
  *     hud       panel | bare                                           how the in-game HUD sits on the play: each part on
  *                                                                    its own plate (panel), or on the scene itself, its
  *                                                                    words outlined and its meters slim and framed (bare:
@@ -132,6 +134,8 @@ export const THEME_WORDS = Object.freeze({
   sounds: ['console', 'glass', 'chip', 'terminal', 'paper', 'party', 'robot', 'hydraulic', 'clack', 'crypt', 'jackpot'],
   ornaments: ['brackets', 'ticks', 'scanlines', 'dotgrid', 'stitch', 'hazard', 'glow'],
   hud: ['panel', 'bare'],
+  // what a load in progress shows (the loader): its figure, the share done, beside the bar; or the bar alone
+  progress: ['figure', 'bar'],
   // the style its pictograms are drawn in (icons.js); none: an icon is its name's initials
   icons: ['none', 'solid', 'line', 'chunky', 'badge', 'duo', 'sketch', 'stencil', 'glow'],
   // their colour: the ink of the words beside them, or each in the theme's colour for what it means (a heart the
@@ -143,7 +147,7 @@ export const THEME_WORDS = Object.freeze({
 });
 const NEEDED = ['ink', 'panel', 'line', 'accent'];
 const TOKENS = [...NEEDED, 'mid', 'soft', 'paper', 'wash', 'accent2', 'harm', 'hp', 'mp', 'xp', 'stamina', 'shield', 'boss'];
-const KEYS = ['from', 'name', 'tokens', 'type', 'faces', 'frame', 'corner', 'plate', 'focus', 'motion', 'fills', 'scale', 'case', 'distance', 'halo', 'cues', 'slant', 'transition', 'backdrop', 'material', 'backing', 'crest', 'breakout', 'overlay', 'stage', 'sounds', 'ornaments', 'hud', 'sides', 'icons', 'iconTone', 'iconSwap', 'title'];
+const KEYS = ['from', 'name', 'tokens', 'type', 'faces', 'frame', 'corner', 'plate', 'focus', 'motion', 'fills', 'scale', 'case', 'distance', 'halo', 'cues', 'slant', 'transition', 'backdrop', 'material', 'backing', 'crest', 'breakout', 'overlay', 'stage', 'sounds', 'ornaments', 'hud', 'progress', 'sides', 'icons', 'iconTone', 'iconSwap', 'title'];
 export const LAYER_WORDS = Object.freeze(['material', 'backing', 'crest', 'breakout', 'overlay', 'stage']);
 // how far the player sits: the unit (1px at a 1080p reference, or a phone's CSS px), the distance's factor over the desk,
 // and the floor no text goes under in CSS px. XAG 101's body minimum at 1080p is 26 px on a console and 18 px on a PC
@@ -251,6 +255,8 @@ export function readTheme(t) {
     const x = t[k] === undefined ? (base[k] === undefined && k === 'icons' ? 'none' : base[k] === undefined && k === 'iconTone' ? 'ink' : base[k]) : t[k];
     // (a title's entrance is said, or left out of the theme: every look read as it was)
     if (k === 'title' && x === undefined) continue;
+    // (and a load's figure: shown, as every look showed it, unless the look says the bar alone)
+    if (k === 'progress' && x === undefined) continue;
     if (k === 'ornaments') {
       if (!Array.isArray(x) || x.some((o) => !THEME_WORDS.ornaments.includes(o))) throw new Error(`theme.ornaments is a list of: ${THEME_WORDS.ornaments.join(', ')}`);
       out.ornaments = [...new Set(x)];
@@ -493,6 +499,8 @@ export function themeCss(theme, scope = '.mana-root') {
     `${s} .mana-node[data-state=learned][data-st=focus]{background:${mix(k.accent, k.panel, 0.2)};color:${readOn(k, mix(k.accent, k.panel, 0.2))};border-color:${k.ink}}`,
     `${s} .mana-node[data-state=learned][data-st=focus]::before{color:${readOn(k, mix(k.accent, k.panel, 0.2))}}`,
     `${s} .mana-awareness[data-state=suspicious] b,${s} .mana-awareness[data-state=searching] b{border-color:${k.accent2};color:${k.accent2}}`,
+    // (a load shown by its bar alone, `progress: 'bar'`: no share done in figures)
+    ...(T.progress === 'bar' ? [`${s} .mana-loader .mana-num{display:none}`] : []),
   ];
   // A WINDOW IN LAYERS: the plate moves into the window's layers, so a backing can sit under it and a crest over its
   // edge, and what the window holds may reach past its box (a breakout tab, a crest) by as much as the clip allows

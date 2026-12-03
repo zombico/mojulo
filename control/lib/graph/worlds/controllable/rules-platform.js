@@ -71,6 +71,15 @@ export function buildRulesPlatform(E) {
       e.flinchHits = hits;
       if (e.flinchT > 0) { e.flinchT = Math.max(0, e.flinchT - dt); input = Object.assign({}, input, { forward: 0, strafe: 0, turn: 0, jump: 0, jumpHeld: 0, boost: 0 }); }
     }
+    // THE MERCY (opt-in `mercy`: seconds, a feel card's `hurt.mercy`): a blow taken leaves the body invincible that long,
+    // so the next blow of the same flurry does not land on it too; the roll's own window kept over it. Absent → byte-identical
+    if (r.mercy > 0) {
+      const hits = e.hits || 0;
+      if (e.mercyHits != null && hits > e.mercyHits && !e.downed) e.mercyT = r.mercy;
+      e.mercyHits = hits;
+      if (e.mercyT > 0) { e.mercyT = Math.max(0, e.mercyT - dt); e.invincible = true; e.mercyOn = true; }
+      else if (e.mercyOn) { e.mercyOn = false; e.invincible = false; }
+    }
     // A PERSON WALKS AND RUNS (opt-in `walkSpeed`, a hero's: playscape/player.js): no thrusters, so F is nothing of its
     // own. The stick's travel is the pace (below, once the stick is read): a key, full travel, runs at `speed`; a pad's
     // stick walks under `runAt` of its travel and runs past it; the walk key held (`input.walk`) walks. A rule whose F is
@@ -264,12 +273,13 @@ export function buildRulesPlatform(E) {
     // a foe standing within `near` metres (held to `far` once in it), a lock held or a blow being struck puts the body in
     // combat, and it stays `linger` seconds past the last. In combat it WALKS a deliberate guard (`guard`, at `speed` over
     // `stride`) unless the boost is held, its weapon drawn: the body shows `drawn`, out of it `sheathed` (the page swaps the
-    // figure). Absent → no combat, byte-identical.
+    // figure). `always`: in combat from the first step, its guard held (the knight's, gameworld/levels.js HOLDS_GUARD).
+    // Absent → no combat, byte-identical.
     let combatOn = false;
     if (r.combat && world && world.byId) {
       const C = r.combat, p0 = t.pos, R = e.combat ? C.far : C.near;
-      let near = false;
-      for (const id in world.byId) {
+      let near = !!C.always;
+      if (!near) for (const id in world.byId) {
         const x = world.byId[id];
         if (x === e || x.team !== 'foes' || x.gone || x.downed || (x.body && x.body.hp <= 0) || x.hp <= 0) continue;
         if ((x.transform.pos[0] - p0[0]) ** 2 + (x.transform.pos[1] - p0[1]) ** 2 < R * R) { near = true; break; }
@@ -296,6 +306,11 @@ export function buildRulesPlatform(E) {
       if (e.grounded) e.sprintK = push ? Math.min(1, (e.sprintK || 0) + dt / S.build) : Math.max(0, (e.sprintK || 0) - dt / S.fall);
       if (e.sprintK > 0) speed += (S.speed - speed) * e.sprintK;
     }
+    // THE RUN AT THE SPRINT (opt-in `runSprint`, a feel card's `ground.pace: 'sprint'`): a person running forward with
+    // nothing held runs the sprint, its pace, its stride and its clip, and spends no stamina (the boost held spends it at
+    // the same pace); backing off and stepping aside keep the run, the walk key the walk. Absent, the run as it was
+    const runSprint = r.runSprint === true && sprints && walker && !walking && fwdIn > 0 && Math.abs(fwdIn) >= Math.abs(sideIn);
+    if (runSprint) speed = boostSpeed;
     if (walker && travel > 1e-6) {
       const pace = walking ? (combatOn ? r.combat.speed : r.walkSpeed) * Math.min(1, combatOn ? travel : travel / runAt) : r.walkSpeed + (speed - r.walkSpeed) * (travel - runAt) / (1 - runAt);
       speed = pace / travel;
@@ -325,6 +340,10 @@ export function buildRulesPlatform(E) {
     let chargeFrac = 0;   // 0..1 while gathering — the renderer reads it for the charge-up sound
     if (space) {
       // no jump / charge / jump-cut in space — Space is ASCEND, handled by the 6DoF integrate below.
+    } else if (r.noJump === true) {
+      // NO JUMP (opt-in `noJump`, a feel card's `jump.none`: a knight that fights on foot): the press is nothing, and
+      // never kept for the touchdown's buffered jump either.
+      e.jumpBuf = 0;
     } else if (chargeMax > 0) {
       const active = e.jumpCharge >= 0;
       if (!active && input.jumpHeld && e.grounded && !input.boost) e.jumpCharge = 0;
@@ -466,6 +485,8 @@ export function buildRulesPlatform(E) {
     const kneeling = r.kneel === true && !!input.kneel && e.grounded && !boosting && !charging && !dodging && !tackling;
 
     ctx.boosting = boosting; ctx.kneeling = kneeling;
+    // (a FLINCH on the body's own reaction, `flinchClip`: a blow taken breaks off the body's own blow, as a roll does)
+    if (r.flinchClip && e.flinchT > 0) ctx.flinching = true;
     runPhase('act', e, input, dt, world, ctx);        // melee strike + throw (combat-melee)
     boosting = ctx.boosting;                          // a melee boost-cancel may have CUT the thrust
     const swinging = ctx.swinging;
@@ -684,7 +705,7 @@ export function buildRulesPlatform(E) {
     // body side-STEPS when strafing, walks when going fore/aft — same `speed`, so the cadence matches)
     // and its signed distance drives the phase (back-walk + left/right side-steps play it opposite ways).
     // (a sprint's stride the run's half again, `sprintStride`, so its legs cycle as a sprint's, never a run's spun up)
-    const strideLen = boosting && sprints ? (r.sprintStride ?? (r.stride ?? 2.4) * 1.45) : (r.stride ?? 2.4);
+    const strideLen = (boosting || runSprint) && sprints ? (r.sprintStride ?? (r.stride ?? 2.4) * 1.45) : (r.stride ?? 2.4);
     // the directional flight clip: dominant axis picks side vs fore/aft
     // side dashes are DIRECTIONAL (bs > 0 = right): the flying-kick clips. Bodies baked before
     // the split fall back boost_right/left → boost_side → forward in the renderer.
@@ -842,12 +863,17 @@ export function buildRulesPlatform(E) {
     e.thrustYaw = boosting ? Math.atan2(bs / bn, bf / bn) : 0;
 
     // (a sprint on the ground plays the body's own `sprint` clip, the run's where it has none: the page falls back)
-    if (boosting && sprints && e.locomotion === 'forward') e.locomotion = 'sprint';
+    if ((boosting || runSprint) && sprints && e.locomotion === 'forward') e.locomotion = 'sprint';
+    // (a FLINCH played on the body's own reaction, `flinchClip` (a card's `hurt.flinch`, no takes): that clip over the
+    // flinch by its share, over anything else; with takes, their `hurt` above)
+    if (r.flinchClip && !r.takes && e.flinchT > 0 && r.flinch > 0) { e.locomotion = r.flinchClip; e.gaitPhase = 1 - e.flinchT / r.flinch; e.moving = true; }
 
     // BOOST GAUGE bookkeeping (opt-in): charge this frame's costs, regen when the thrusters are
     // cold, and latch/clear the empty-lock. `e.boost` is the live seconds-of-thrust remaining;
     // the renderer reads it for the HUD gauge. Deterministic (pure functions of input + dt).
     if (hasGauge) {
+      // (a spend since the last frame, anywhere (a roll, a blow, a block): the refill waits `boostDelay`, opt-in)
+      if (r.boostDelay > 0 && e.boost < (e.boostSeen ?? e.boost) - 1e-9) e.boostWait = r.boostDelay;
       if (jumped) payBoost(jumpCost);   // every launch bites the jump cost (legs still jump at empty)
       if (boosting) {
         payBoost(dt);   // continuous thrust drains 1 unit / sec — boostMax seconds of boost
@@ -866,8 +892,12 @@ export function buildRulesPlatform(E) {
         // OVERHEAT recovery (the bar was drained and locked — a dodge dump, or thrusting it dry)
         // climbs at `overheatRegen` (default boostMax/7.5 — the ~7.5s outage, rev3).
         const rr = e.boostLock ? (r.overheatRegen ?? boostMax / 7.5) : (r.boostRegen ?? boostMax / 5);
-        e.boost = Math.min(boostMax, e.boost + rr * dt);
+        // (a Souls pool, opt-in: `boostDelay` s after a spend before it refills (a spend anywhere: the sprint, a roll, a
+        // blow, a block, read as the gauge falling), and `boostGuardRegen` of its rate behind the guard)
+        if (r.boostDelay > 0 && e.boostWait > 0) e.boostWait = Math.max(0, e.boostWait - dt);
+        else e.boost = Math.min(boostMax, e.boost + rr * (e.guarding && r.boostGuardRegen != null ? r.boostGuardRegen : 1) * dt);
       }
+      if (r.boostDelay > 0) { if (boosting) e.boostWait = r.boostDelay; e.boostSeen = e.boost; }
       // empty-lock: latch spent when drained; the OVERHEAT holds until the bar recovers FULL
       // (rev3 — `boostUnlockFrac` default 1; a world may pin the old 0.15 hysteresis).
       if (e.boost <= 1e-6) e.boostLock = true;
@@ -893,7 +923,10 @@ export function buildRulesPlatform(E) {
     const boostMax = r.boostMax;
     if (!(boostMax > 0)) return;
     const rr = e.boostLock ? (r.overheatRegen ?? boostMax / 7.5) : (r.boostRegen ?? boostMax / 5);
+    // (a Souls pool's wait after a spend runs out here too, opt-in `boostDelay`)
+    if (r.boostDelay > 0 && e.boostWait > 0) { e.boostWait = Math.max(0, e.boostWait - dt); e.boostSeen = e.boost; return; }
     e.boost = Math.min(boostMax, (e.boost ?? boostMax) + rr * dt);
+    if (r.boostDelay > 0) e.boostSeen = e.boost;
     if (e.boost <= 1e-6) e.boostLock = true;
     else if (e.boostLock && e.boost >= boostMax * (r.boostUnlockFrac ?? 1)) e.boostLock = false;
   }

@@ -231,7 +231,10 @@ export function buildManeuvers(E) {
     const r = ctx.r, f = ctx.f, rt = ctx.rt;
       // the dodge OWNS the body: hold the static tuck/pike/spin shape while the
       // renderer tumbles the whole rig a full turn about the maneuver axis.
-      e.locomotion = e.dodgeClip; e.moving = true; e.invincible = !e.dodgeSpent; e.gaitPhase = 0;
+      // (its invincible frames a WINDOW, opt-in `dodgeIframes` [from, to) as shares of the roll, a feel card's
+      // `dodge.window`: the roll's tail open to a blow; absent, invincible throughout)
+      const W = r.dodgeIframes;
+      e.locomotion = e.dodgeClip; e.moving = true; e.invincible = !e.dodgeSpent && (!W || (e.dodgeT >= W[0] && e.dodgeT < W[1])); e.gaitPhase = 0;
       const ang = Math.min(1, e.dodgeT) * (r.dodgeTurns ?? 1) * TAU;
       let ax;
       if (e.dodgeKind === 'fwd') ax = [-rt[0], -rt[1], 0];          // roll FORWARD (pitch over the front) about the lateral axis

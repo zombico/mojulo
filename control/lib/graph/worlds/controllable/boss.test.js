@@ -30,6 +30,62 @@ describe('a human boss', () => {
     expect(s.bosses.b.name).toBe(BOSSES[id].name);
   });
 
+  it('one that closes takes no blow the pilot stands out of reach of, and takes it once the pilot is in; one that does not swings at the air', () => {
+    const R0 = oneMove(id, charge), short = { ...R0, moves: { ...R0.moves, [charge]: { ...R0.moves[charge], reach: 3 } } };
+    const laid = (rule, at) => { const s = world([pilot(at), human(rule)]); let n = 0; run(s, 3, {}, (w) => { n = Math.max(n, w.bossHazards.length); }); return n; };
+    expect(laid({ ...short, closes: true }, [8, 0])).toBe(0);
+    expect(laid({ ...short, closes: true }, [2, 0])).toBeGreaterThan(0);
+    expect(laid(short, [8, 0])).toBeGreaterThan(0);
+  });
+
+  it('one kept to its field is never carried out of it: its charge stops at the edge; one with none runs its lane out', () => {
+    const far = (rule) => { const s = world([pilot([3, 0]), human(rule)]); let x = 0; run(s, 4, {}, (w) => { x = Math.max(x, w.byId.b.transform.pos[0]); }); return x; };
+    const R = oneMove(id, charge);
+    expect(far(R)).toBeGreaterThan(4);
+    expect(far({ ...R, field: [-2, -2, 2, 2] })).toBeLessThanOrEqual(2);
+  });
+
+  it('one that faces turns to the pilot between its moves at its rate, never while it reels; one that does not keeps its way', () => {
+    const R = { ...oneMove(id, charge), first: 999 }, at = (s) => s.byId.b.transform.heading;
+    const s = world([pilot([0, 6]), human({ ...R, faces: 4 })]); run(s, 0.05);
+    expect(at(s)).toBeGreaterThan(0); expect(at(s)).toBeLessThan(Math.PI / 2);
+    run(s, 0.6); expect(at(s)).toBeCloseTo(Math.PI / 2, 2);
+    const r = world([pilot([0, 6]), human({ ...R, faces: 4 })]); r.byId.b.staggerT = 0; run(r, 0.3); expect(at(r)).toBe(0);
+    const n = world([pilot([0, 6]), human(R)]); run(n, 0.6); expect(at(n)).toBe(0);
+  });
+
+  it('one whose blows are its weapon\'s (arm) holds a blow to the weapon\'s reach, and a charge to a disc moving with it', () => {
+    // (a blow thrown down a line: a boss of one cleave, as the pattern lays it)
+    const R = bossRule({ name: 'Hewer', title: '', reads: 'a hewer', moves: { chop: { pattern: 'cleave', says: 'lifts its blade' } }, phases: [{ moves: { chop: 1 }, tempo: 2 }] }, { first: 0.5 });
+    const laid = (rule, move, at = [6, 0]) => { const s = world([pilot(at), human(rule)]); let H = null; run(s, 3, {}, (w) => { if (!H && w.bossHazards.length) H = JSON.parse(JSON.stringify(w.bossHazards)); }); return H; };
+    const far = laid(R, 'chop'), held = laid({ ...R, arm: 2 }, 'chop');
+    const len = (h) => Math.hypot(h.b[0] - h.a[0], h.b[1] - h.a[1]);
+    expect(len(far[0])).toBeGreaterThan(2);
+    expect(len(held[0]) + held[0].w / 2).toBeLessThanOrEqual(2 + 1e-9);
+    // (a charge: no lane lit at once, a disc of the arm's reach that moves down it with the body)
+    const C = laid({ ...oneMove(id, charge), arm: 1.5 }, charge);
+    expect(C[0]).toMatchObject({ shape: 'roll', r: 1.5 });
+  });
+
+  it('one whose hazards count makes each landed a hit (the bus\'s hit event); one that does not leaves the hits alone', () => {
+    const hits = (rule) => { const s = world([pilot([8, 0]), human(rule)]); run(s, 4); return s.byId.p.hits || 0; };
+    const R = oneMove(id, charge);
+    expect(hits({ ...R, counts: true })).toBeGreaterThan(0);
+    expect(hits(R)).toBe(0);
+  });
+
+  it('not on the field yet (dormant, its wave not called), it is not downed and not on the boss bar; called, it stands', () => {
+    const b = human(oneMove(id, charge));
+    const s = world([pilot([8, 0]), { ...b, gone: true, dormant: true }]);
+    run(s, 1);
+    expect(s.byId.b.downed).toBeFalsy();
+    expect(s.bosses.b).toBeUndefined();
+    s.byId.b.gone = false; s.byId.b.dormant = false;
+    run(s, 0.5);
+    expect(s.bosses.b).toMatchObject({ name: BOSSES[id].name });
+    expect(s.bosses.b.down).toBeFalsy();
+  });
+
   it('a body diving through it, or out of its lane, is not hurt', () => {
     const s = world([pilot([8, 0]), human(oneMove(id, charge))]);
     run(s, 4, {}, (w) => { w.byId.p.invincible = true; });
@@ -260,6 +316,12 @@ describe('the page carries the boss fight only where there is one', () => {
     for (const k of ['stepWithBoss', 'buildBossLib', 'stepWithMines', '__bvFrame']) expect(withBoss).toContain(k);
     expect(withMine).toContain('stepWithMines');
     expect(withMine).not.toContain('stepWithBoss');
+  });
+  it('a body that flashes when struck carries its flash; no body that says it, none', () => {
+    const cam = { rule: 'follow', target: 'p' }, P = pilot([0, 0]), T = { ...human(oneMove(Object.keys(BOSSES)[0], Object.keys(BOSSES[Object.keys(BOSSES)[0]].moves)[0])), body: { type: 'figure-rig', figure: 'f', hittable: true, hp: 100 } };
+    const figures = { f: { rig: true, bones: [], parts: [], clips: {} } };
+    expect(controllableChannelScript([P, T], cam, figures)).not.toContain('hitTint');
+    expect(controllableChannelScript([P, { ...T, body: { ...T.body, hitTint: '#ffffff' } }], cam, figures)).toContain('hitTint');
   });
 });
 

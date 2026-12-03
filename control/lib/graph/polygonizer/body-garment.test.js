@@ -152,6 +152,16 @@ describe('proportional, dense and panels', () => {
     expect(validateGarments([{ id: 'x', fit: 'panel', part: 'pelvis', from: { part: 'pelvis', u: 6 }, to: { part: 'thigh', run: 1 }, around: [200, 160], ease: 0, group: 'Top' }])[0]).toMatch(/around/);
     expect(validateGarments([{ id: 'x', part: 'torso', ease: 0, group: 'Top', proportional: 0 }])[0]).toMatch(/proportional/);
   });
+  it('a cape hung from the hips: below the waist the pelvis carries it and no leg does, so a stride goes on inside it', () => {
+    const base = { id: 'cloak', fit: 'cape', part: ['torso', 'upperArm', 'pelvis', 'thigh', 'shank'], from: { part: 'torso', run: 1 }, to: { part: 'shank', run: 0.3 }, around: [70, 290], ease: 0.02, flare: [0, 0.1], rigidity: 'soft', group: 'Outer' };
+    const legW = (P, key) => Object.entries(P.bind.blend[key] || {}).filter(([b]) => /^(thigh|shank|shin)/.test(b)).reduce((t, [, w]) => t + w, 0);
+    const legs = (P) => Object.keys(P.bind.blend).filter((k) => /^st1[0-3]\./.test(k)).reduce((t, k) => t + legW(P, k), 0);
+    const plain = worn({ preset: 'male', core: 'structured', outfit: [base] }).recipe.parts.cloak_cape, hips = worn({ preset: 'male', core: 'structured', outfit: [{ ...base, hang: 'hips' }] });
+    expect(legs(plain)).toBeGreaterThan(0.5);   // (as it was: the hem on the legs, as a skirt's)
+    expect(legs(hips.recipe.parts.cloak_cape)).toBe(0);
+    expect(failures(hips.mesh).filter((n) => n.startsWith('cloak'))).toEqual([]);
+    expect(validateGarments([{ ...base, hang: 'legs' }])[0]).toMatch(/hang: 'hips'/);
+  });
   it('a cape hangs from the shoulders round the back and the arms: round, clear of what it covers, draping on the arms', () => {
     const cape = { id: 'cloak', fit: 'cape', part: ['torso', 'upperArm', 'pelvis', 'thigh', 'shank'], from: { part: 'torso', run: 1 }, to: { part: 'shank', run: 0.3 }, around: [70, 290], ease: 0.02, flare: [0, 0.1], rigidity: 'soft', group: 'Outer' };
     const { recipe, mesh } = worn({ preset: 'male', core: 'structured', outfit: [cape] });

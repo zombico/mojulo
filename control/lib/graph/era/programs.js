@@ -70,6 +70,20 @@ export const PROGRAMS = Object.freeze({
   // the great hall (a melee's), the long gallery (a gallery's, its run-up down the spine), the sanctum (a boss's)
   citadel: { reads: 'a gate court, the great hall, the long gallery, the sanctum at its head: each a room to fight in, one after another', shape: 'chain', tall: 'hall', goal: 'sanctum',
     rooms: [R('gate', [14, 14], [14, 14], null, { h: 1.7 }), R('hall', [20, 22], [20, 22], 'gate', { h: 'tall' }), R('gallery', [20, 22], [24, 26], 'hall', { h: 'tall' }), R('sanctum', [24, 26], [24, 26], 'gallery', { h: 'tall' })] },
+  // THE KNIGHT'S PLACES (the Ebon Spirits rail, 1130): rooms fought in one after another as the citadel's are, a SHRINE
+  // (a rest, gameworld/tasks.js) before the boss's: the barrow under its mound, the dwarves' deep hall, the elven ruin
+  barrow: { reads: 'a barrow under its mound: the mouth, the long passage, the burial hall, a shrine, the king\'s tomb', shape: 'chain', goal: 'tomb',
+    rooms: [R('mouth', [14, 14], [14, 14]), R('passage', [16, 16], [24, 26], 'mouth'), R('hall', [20, 22], [20, 22], 'passage'), R('shrine', [8, 9], [8, 9], 'hall'), R('tomb', [24, 26], [24, 26], 'shrine', { h: 1.4 })] },
+  'deep-hall': { reads: 'a dwarf hold cut in the rock: the gate, the hall of pillars, the bridge over the deep, a shrine, the throne', shape: 'chain', tall: 'hall', goal: 'throne',
+    rooms: [R('gate', [14, 14], [14, 14], null, { h: 1.7 }), R('hall', [22, 24], [22, 24], 'gate', { h: 'tall' }), R('bridge', [16, 16], [26, 28], 'hall', { h: 'tall' }), R('shrine', [8, 9], [8, 9], 'bridge'), R('throne', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
+  'elven-ruin': { reads: 'an elven city fallen to ruin: the porch, the colonnade, the court, a shrine, the sunken garden', shape: 'chain', tall: 'hall', goal: 'garden',
+    rooms: [R('porch', [14, 14], [14, 14]), R('colonnade', [20, 22], [24, 26], 'porch', { h: 'tall' }), R('court', [20, 22], [20, 22], 'colonnade', { h: 'tall' }), R('shrine', [8, 9], [8, 9], 'court'), R('garden', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
+  'dead-temple': { reads: 'a temple of the dead in corpse-light: the porch, the long nave, the cloister, a shrine, the black altar', shape: 'chain', tall: 'hall', goal: 'altar',
+    rooms: [R('porch', [14, 14], [14, 14]), R('nave', [20, 22], [26, 28], 'porch', { h: 'tall' }), R('cloister', [20, 22], [20, 22], 'nave'), R('shrine', [8, 9], [8, 9], 'cloister'), R('altar', [24, 26], [24, 26], 'shrine', { h: 'tall' })] },
+  'frost-hold': { reads: 'a hold on the high pass under snow: the gate, the barracks, the wall-walk, a shrine, the high court', shape: 'chain', tall: 'hall', goal: 'court',
+    rooms: [R('gate', [14, 14], [14, 14], null, { h: 1.7 }), R('barracks', [18, 20], [18, 20], 'gate'), R('wall', [16, 16], [28, 30], 'barracks', { h: 'tall' }), R('shrine', [8, 9], [8, 9], 'wall'), R('court', [26, 28], [26, 28], 'shrine', { h: 'tall' })] },
+  'drowned-abbey': { reads: 'an abbey sunk in the dead marsh: the causeway, the flooded hall, the ossuary, a shrine, the chapter house', shape: 'chain', tall: 'hall', goal: 'chapter',
+    rooms: [R('causeway', [16, 16], [26, 28]), R('hall', [22, 24], [22, 24], 'causeway', { h: 'tall' }), R('ossuary', [18, 20], [18, 20], 'hall'), R('shrine', [8, 9], [8, 9], 'ossuary'), R('chapter', [26, 28], [26, 28], 'shrine', { h: 'tall' })] },
   crypt: { reads: 'a stair down, a long gallery, chambers off it, the tomb at the end', shape: 'chain', goal: 'tomb',
     rooms: [R('stair', [5, 6], [5, 6]), R('gallery', [4, 4], [10, 14], 'stair'), R('chamber', [6, 8], [6, 7], 'gallery', { n: 2 }), R('tomb', [8, 10], [8, 10], 'chamber', { h: 1.2 })] },
   guardhouse: { reads: 'the guard room on the gate, bunks and the cells off it, the armoury behind', shape: 'hub', goal: 'armoury',
@@ -300,8 +314,9 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
   const heightOf = (o) => Math.max(2.5, half(lang.storeyH * GAME * (o.h === 'tall' ? tallH : o.h ?? 1) * (S === 1 || o.added ? 1 : Math.sqrt(S))));
   // the rooms in order (the template's, then the recipe's own), each with its id: its role, numbered past the first
   const over = program.rooms ?? {};
-  if (typeof over !== 'object' || Array.isArray(over)) throw new Error('program: rooms is { <role or id>: { w?, d?, h?, drop? } }');
-  const counts = {}, want = [];
+  if (typeof over !== 'object' || Array.isArray(over)) throw new Error('program: rooms is { <role or id>: { w?, d?, h?, drop?, only? } }');
+  const counts = {};
+  let want = [];
   for (const t of P.rooms) for (let i = 0; i < (t.n ?? 1); i++) {
     const p = t.p ?? 1, there = p >= 1 || rnd() < p;
     counts[t.role] = (counts[t.role] ?? 0) + 1;
@@ -313,6 +328,23 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
     want.push({ role: a.role ?? a.id, id: a.id, of: a.of, w: [a.w ?? 4, a.w ?? 5], d: [a.d ?? 4, a.d ?? 5], h: a.h != null ? a.h / (lang.storeyH * GAME) : 1, added: true });
   }
   const findings = [];
+  // ONE ROOM ALONE (`rooms.<room>.only`): the building is that room and nothing else, its entry and its goal, on the
+  // ground; a room the template stands over another (a twin a storey up) takes its twin's size where it gives none
+  const only = Object.keys(over).filter((k) => over[k]?.only);
+  if (only.length > 1) throw new Error(`program: one room is laid alone, not ${only.length} (${only.join(', ')})`);
+  if (only.length) {
+    // (a room the template lays by chance is laid when it is the one asked for)
+    const t = want.find((q) => q.id === only[0]) ?? want.find((q) => q.role === only[0]) ?? (() => { const q = P.rooms.find((r) => r.role === only[0]); return q ? { ...q, id: q.role } : null; })();
+    if (!t) throw new Error(`program: rooms.${only[0]}.only names no room of the ${use} (${want.map((q) => q.id).join(', ')})`);
+    // (down the twins to the first that has a size: the recipe's, else the template's)
+    const tmpl = (r) => want.find((q) => q.id === r || q.role === r) ?? P.rooms.find((q) => q.role === r);
+    const size = (k) => { for (let q = t, n = 0; q && n < 8; q = typeof q.over === 'string' ? tmpl(q.over) : null, n++) { const o = q === t ? {} : over[q.id] ?? over[q.role] ?? {}; if (o[k]) return [o[k], o[k]]; if (q[k]) return q[k]; } return null; };
+    const o = over[only[0]];
+    if (!(o.w || size('w')) || !(o.d || size('d'))) throw new Error(`program: the ${t.id} has no size of its own; give it one to lay it alone (rooms.${only[0]}: { w, d, only: true })`);
+    const { of: _of, s: _s, over: _over, p: _p, ...room } = t;
+    want = [{ ...room, w: size('w') ?? [o.w, o.w], d: size('d') ?? [o.d, o.d] }];
+    findings.push({ id: 'only', room: t.id, says: `the ${t.id} alone: the recipe kept no other room of the ${use}` });
+  }
   const placed = [], byId = new Map(), links = [];
   const rolesOf = new Map();
   // the storey under s: the rooms a room upstairs may stand over (none taller than the room its stair climbs from)

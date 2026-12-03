@@ -87,7 +87,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn'];
+const GARMENT_FIELDS = ['hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -130,6 +130,7 @@ export function validateGarments(G) {
     errs.push(...rigidityErrors(P.rigidity, `${at}.rigidity`), ...materialErrors(P.material, `${at}.material`));
     if (P.insideGroup !== undefined && !(P.fit === 'cape' && typeof P.insideGroup === 'string' && P.insideGroup)) errs.push(`${at}.insideGroup: the group of a cape's inner face (a cape's alone)`);
     if (P.torn !== undefined && !(P.fit === 'cape' && P.torn && Number.isFinite(P.torn.depth) && P.torn.depth > 0 && Number.isInteger(P.torn.count) && P.torn.count >= 2 && P.torn.count <= 12)) errs.push(`${at}.torn: { depth, count } (a cape's hem torn into count tongues, its gaps torn up by depth metres: a cape's alone)`);
+        if (P.hang !== undefined && !(P.fit === 'cape' && P.hang === 'hips')) errs.push(`${at}.hang: 'hips' (a cape whose cloth below the waist the pelvis carries, never the legs, so a stride goes on inside it)`);
         if (P.arms !== undefined && !(P.fit === 'cape' && P.arms === false)) errs.push(`${at}.arms: false (a cape that hangs from the trunk alone, never carried by an arm)`);
     if (P.hangFrom !== undefined && !((P.fit === 'skirt' || P.fit === 'panel') && P.hangFrom === 'body')) errs.push(`${at}.hangFrom: 'body' (a skirt's or a panel's: it hangs from the body and the legs' garments, a tail above lifting it over its own heights only; outfit laws 4)`);
     if (P.waistEase !== undefined && !((P.fit === 'skirt' || P.fit === 'panel') && Number.isFinite(P.waistEase) && P.waistEase >= 0)) errs.push(`${at}.waistEase: the ease at the waist's ring (m, ≥ 0), growing to \`ease\` by the hips (a skirt's or a panel's)`);
@@ -1191,7 +1192,8 @@ function panelPart(parts, names, P, worn) {
  * curtain, a string per share of its width, each kept out of the arms. The piece is `<id>_cape`, rings st0 (the
  * shoulders) … st13 (the hem). `insideGroup`: its inner face's group (a lining).
  * `arms: false`: it hangs from the trunk alone (no arm carries it: a short cape an arm swings clear of, where cloth
- * carried by a swinging arm is dragged through the cloth beside it). `torn: { depth, count }`: its hem TORN into `count`
+ * carried by a swinging arm is dragged through the cloth beside it). `hang: 'hips'`: below the waist the pelvis carries it and the
+ * legs never do (a long cloak on a body that strides: the legs go on inside it, never dragging its hem into teeth). `torn: { depth, count }`: its hem TORN into `count`
  * tongues across its arc, each tip hanging to the hem and the gaps between them torn up by as much as `depth` (each
  * gap its own share of it, seeded by its place: the same cape, the same rags), over its last two rings. */
 const CAPE_SLOTS = 13, CAPE_RINGS = 14, ARM_SHARE = 1, ARM_NEAR = 0.05, ARM_FAR = 0.12;
@@ -1236,9 +1238,15 @@ function capePart(parts, names, P, worn) {
   const torsoAt = (z) => { if (!torso) return { [pelvisBone]: 1 }; let best = torso.stations[0], bd = Infinity;
     for (const st of torso.stations) { const d = Math.abs(mean(Object.values(st.points))[2] - z); if (d < bd) { bd = d; best = st; } } return blendOf(torso.bind, best.id) ?? { [pelvisBone]: 1 }; };
   const legs = names.filter((nm) => /^(pelvis|thigh|shank|shin)[RL]?$/.test(nm));
-  const below = parts.pelvis && legs.some((nm) => /^thigh/.test(nm)) && zh < zw ? legHull(parts, legs, { from: { part: 'pelvis', run: 1 }, to: P.to }, worn) : null;
+  // (HUNG FROM THE HIPS, `hang: 'hips'`: below the waist the cloth is carried by the pelvis alone and never by the legs,
+  // so a stride goes on inside it: cloth a skirt's points hang on the thighs is torn into teeth between legs that scissor,
+  // as the posed coat's skirt was when its hinges hung on the nearest thigh, coat-poses.js)
+  const hips = P.hang === 'hips';
+  const below = !hips && parts.pelvis && legs.some((nm) => /^thigh/.test(nm)) && zh < zw ? legHull(parts, legs, { from: { part: 'pelvis', run: 1 }, to: P.to }, worn) : null;
   const zc = parts.pelvis ? Math.min(...parts.pelvis.stations.flatMap((st) => Object.values(st.points)).map((p) => p[2])) : zw - 0.12;
-  const trunkAt = (p, z) => { if (z >= zw || !below) return mixBlend(torsoAt(z), { [pelvisBone]: 1 }, Math.max(0, Math.min(0.5, 0.5 * (zt - z) / Math.max(1e-6, zt - zw))));
+  const trunkAt = (p, z) => {
+    if (hips && z < zw) return mixBlend(mixBlend(torsoAt(zw), { [pelvisBone]: 1 }, 0.5), { [pelvisBone]: 1 }, Math.max(0, Math.min(1, (zw - z) / Math.max(1e-6, zw - zc))));
+    if (z >= zw || !below) return mixBlend(torsoAt(z), { [pelvisBone]: 1 }, Math.max(0, Math.min(0.5, 0.5 * (zt - z) / Math.max(1e-6, zt - zw))));
     const waist = mixBlend(torsoAt(zw), { [pelvisBone]: 1 }, 0.5); return mixBlend(waist, below.blendAt(p, z), Math.max(0, Math.min(1, (zw - z) / Math.max(1e-6, zw - zc)))); };
   // THE ARMS: cloth lying over an arm drapes on it, so a raised or swinging arm carries the cloth with it instead of
   // passing through it. Each arm a polyline of its rings (the upper arm, then the forearm); a point's share of the arm

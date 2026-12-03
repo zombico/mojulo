@@ -22,7 +22,8 @@
  *              'blaze-gunner' (Blaze Gunner's: its stages on a screen that scrolls on its own, blaze-gunner.js) or
  *              'warlords-of-mars' (Warlords of Mars's: its operations on Mars in an assault frame, warlords-of-mars.js) or
  *              'compose' (a first reading of the genre the rail starts from, compose.js, one level; a rail's own
- *              starter words where it has them: the party RPG's round, its levels)
+ *              starter words where it has them: the party RPG's round, its levels; a rail's own hero where it has
+ *              one: Ebon Spirits' Warrior, its sound and its score, RAIL_STARTS)
  *     unlaid   a rail with no starter the book lays yet, or a size that is not the designed game's: said, the pitch
  *              answered and not stored
  *
@@ -45,10 +46,16 @@ import { vampireSonataStart } from './metroidvania/vampire-sonata.js';
 import { xenoJagerStart } from './metroidvania/xeno-jager.js';
 import { levelPlan, planOfWords } from './action-levels.js';
 import { STYLISH } from './style-meter.js';
+import { EBON_CHARACTERS, EBON_SOUND, EBON_MUSIC } from './ebon-levels.js';
 import { TEMPLATE_ARSENALS } from './combos.js';
 import { ACTION_OUTFITS } from '../outfit/styles.js';
 import { HAIR_STYLE_NAMES, HAIR_KEYS } from '../polygonizer/humanoid-hair.js';
 
+/** what a rail starts with of its own (its pole's), each laid where the pitch wrote none: Ebon Spirits' Warrior, a knight
+ * in a great helm, and its sound and score (ebon-levels.js) */
+// (its people take blows on their own rigs, `moves`: the Warrior's flinch his own stagger, feel/cards.js `hurt.flinch`)
+// (and played on the orbit camera: W A S D move by the camera, the mouse or the right stick turn it, levels.js)
+const RAIL_STARTS = Object.freeze({ 'ebon-spirits': Object.freeze({ characters: EBON_CHARACTERS, sound: EBON_SOUND, music: EBON_MUSIC, moves: true, camera: 'orbit' }) });
 /** the box starters a box variant names (rails.js variants' `box.game`) */
 const BOX_STARTS = Object.freeze({ 'vampire-sonata': vampireSonataStart, xenojager: xenoJagerStart });
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -153,7 +160,9 @@ export function pitchStart(world, { title } = {}) {
     const W = { ...ground, camera: 'orbit', foes: A.foes, fights: A.fights, levels: { [planId]: A.level }, grade: A.grade, ...(TEMPLATE_ARSENALS[R.handles.pole] ? { arsenal: { from: R.handles.pole } } : {}), styleMeter: 'auto', ...withFeel, ...named, ...intent };
     return { world: W, laid: { by: 'action', from: S.starts, levels: Object.keys(W.levels), says: SAYS } };
   }
-  const W0 = { ...starter, ...withFeel, ...named, ...intent };
+  // (a rail with a start of its own, Ebon Spirits' Warrior, its sound and its score: laid where the pitch wrote none)
+  const RS = RAIL_STARTS[R.handles.pole] ?? {}, cast = Object.fromEntries(Object.entries(RS).filter(([k]) => world[k] === undefined).map(([k, v]) => [k, structuredClone(v)]));
+  const W0 = { ...starter, ...cast, ...withFeel, ...named, ...intent };
   // (a VARIANT's street words on each street the starter lays: the heroes' tuning on a beat-em-up's, rails.js variants)
   const V = P.variant ? variantOf(R, P.variant) : null;
   const W1 = V?.street ? { ...W0, levels: Object.fromEntries(Object.entries(W0.levels).map(([k, L]) => [k, isObj(L?.street) ? { ...L, street: { ...V.street, ...L.street } } : L])) } : W0;

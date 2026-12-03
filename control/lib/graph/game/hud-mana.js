@@ -71,7 +71,7 @@ export function readRadarLook(r) {
   return { ...r };
 }
 
-export function hudToMana(rows, { register = null, hero = true, heroBar = true, touch = false, radar = null, boss = false, style = false, immersive = style, vitals = null } = {}) {
+export function hudToMana(rows, { register = null, hero = true, heroBar = true, touch = false, radar = null, boss = false, style = false, immersive = style, vitals = null, heroName = null } = {}) {
   const { widgets } = normalizeHud(Array.isArray(rows) ? rows : [], register ? { register } : {});
   const vars = {}, keyOf = new Map(), gates = [], banners = [], toasts = [], places = [], lines = {};
   const varKey = (name) => { if (!keyOf.has(name)) { const k = `v${keyOf.size}`; keyOf.set(name, k); vars[k] = name; } return keyOf.get(name); };
@@ -94,7 +94,7 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
       else if (w.as === 'clock') bySlot[w.slot].push({ use: 'timer', props: { seconds: value, ...(label ? { label } : {}) }, ...gate(w, i) });
       // (money is a coin and a figure, never the word beside a number: the shape is the label)
       else if (w.as === 'counter' && MONEY.test(String(label || w.var).trim())) bySlot[w.slot].push({ use: 'counter', props: { label: '', value, icon: 'coin' }, ...gate(w, i) });
-      else if (w.as === 'counter') { const icon = iconOf(label) ?? iconOf(w.var); bySlot[w.slot].push({ use: 'counter', props: { label, value, ...(icon ? { icon } : {}) }, ...gate(w, i) }); }
+      else if (w.as === 'counter') { const icon = (w.icon ? iconOf(w.icon) : null) ?? iconOf(label) ?? iconOf(w.var); bySlot[w.slot].push({ use: 'counter', props: { label, value, ...(icon ? { icon } : {}) }, ...gate(w, i) }); }
       else bySlot[w.slot].push({ use: 'stat', props: { label, value }, ...gate(w, i) });
     } else if (immersive && (w.kind === 'banner' || w.kind === 'toast')) return;   // (no passing words either: the play says it)
     else if (w.kind === 'banner') banners.push({ on: w.on, text: w.text, ...(w.sub ? { sub: w.sub } : {}), ...cond(w) });
@@ -142,6 +142,8 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
     if (!cluster && heroBar) regions.unshift({ use: 'region', props: { at: 'bottom-left', variant: immersive ? 'bare' : 'scrim', rest: B('hero.rest') }, children: [{ use: 'stack', props: { dir: 'row', gap: 'normal', align: 'center' }, children: [
       { use: 'charge', props: { value: B('focus.value'), state: B('focus.state'), icon: 'clock', label: B('focus.label') }, when: B('focus.on') },
       { use: 'stack', props: { gap: 'tight' }, children: [
+        // (its name over its health, where the game calls the hero something: characters.hero.called)
+        ...(heroName ? [{ use: 'text', props: { value: heroName, role: 'label' } }] : []),
         { use: 'bar', props: { ...hp, variant: 'hp', segments: 4, size: 'large', figures: false }, ...(hpStrip ? hpStrip.gate : { when: B('hero.hasHp') }) },
         { use: 'bar', props: { value: B('hero.stamina'), max: B('hero.staminaMax'), variant: 'stamina', size: 'thin', figures: false }, when: B('hero.sprints') },
       ] },
@@ -170,9 +172,9 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
 }
 
 /** A level's `manaHud` in a look (a mana-ui preset's name, a card's, or a theme object): its rows are the level's own. */
-export function levelHud(theme, { screen = null, radar = null, style = false, ways = null, vitals = null, count = false } = {}) {
+export function levelHud(theme, { screen = null, radar = null, style = false, ways = null, vitals = null, count = false, heroName = null } = {}) {
   const base = typeof theme === 'string' && !THEMES[theme] ? cardTheme(theme) : theme ?? 'console';
   const portrait = !!screen && (screen === 'phone' || screen.pole === 'phone' || screen.orientation === 'portrait');
   const R = readRadarLook(radar);
-  return { rows: 'events', theme: portrait ? (typeof base === 'string' ? { from: base, distance: 'hand' } : { ...base, distance: 'hand' }) : base, ...(R ? { radar: R } : {}), ...(style ? { style: true } : {}), ...(ways ? { ways } : {}), ...(vitals ? { vitals } : {}), ...(count ? { count: true } : {}) };
+  return { rows: 'events', theme: portrait ? (typeof base === 'string' ? { from: base, distance: 'hand' } : { ...base, distance: 'hand' }) : base, ...(R ? { radar: R } : {}), ...(style ? { style: true } : {}), ...(ways ? { ways } : {}), ...(vitals ? { vitals } : {}), ...(count ? { count: true } : {}), ...(heroName ? { heroName } : {}) };
 }

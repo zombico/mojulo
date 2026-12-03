@@ -252,6 +252,11 @@ export function newState(card, body, { arena = ARENA, spar = false, guard = true
   if (mount != null) card = mechCard(card, mount);   // riding a mech: the card's movement becomes the mech's
   const S = { f: 0, card: copy(card), body, arena, spar: shooter ? false : spar, guard, sparMoves, sparN: 0, events: [], queue: [], shots: [], rounds: [], shotN: 0, shooter, gear, foes: [], foeN: 0, volleyN: 0, trail: [], held: 0, lock: null, witch: 0,
     hero: bodyAt(arena.hero, 0), dummy: bodyAt(arena.dummy, Math.PI, dummyHeight) };
+  // (a guard on the card's ONE pool, `guard.stamina.shared`: the lab plays it as a pool of 100 refilled at the card's
+  // `stamina.refill` from empty; the runtime spends its sprint, its roll and its blows from the same pool, lower.js)
+  const GS = S.card.guard?.stamina;
+  if (GS?.shared) S.card.guard.stamina = { max: 100, cost: GS.cost, regen: r4(100 / (S.card.stamina?.refill ?? 4)), break: GS.break };
+  card = S.card;
   S.hero.airLeft = card.air?.jumps ?? 0; S.hero.airDashes = card.dash?.air?.count ?? 0; S.hero.stamina = card.guard?.stamina?.max ?? null; S.hero.hp = card.life?.hp ?? null; S.hero.fuel = card.jet?.fuel ?? 0;
   if (card.size) S.hero.h = card.size.height;
   if (card.boost) { S.hero.boostG = card.boost.gauge * FPS; S.hero.boostLock = false; }
@@ -357,6 +362,7 @@ function can(S, name, stick = { x: 0, y: 0, m: 0 }) {
   if (H.lag > 0) return { reason: 'landing lag', queue: true };
   if (a?.kind === 'charge' && name !== 'dodge' && name !== 'guard' && name !== 'lock') return { reason: 'charging: release the attack to strike', queue: false };
   if (name === 'jump') {
+    if (C.jump.none) return { reason: 'no jump: this card fights on foot', queue: false };
     if (a?.kind === 'gather') return { reason: 'already gathering', queue: false };
     if (a?.kind === 'poundLag' && C.pound?.jump) return true;   // the ground-pound jump
     if (a?.kind === 'pound') return { reason: 'in a stomp attack', queue: true };

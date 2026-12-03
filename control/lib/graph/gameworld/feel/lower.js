@@ -165,7 +165,14 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
   else if (Gd.sprint > Gd.run) {
     const St = { ...STAMINA, ...(C.stamina ?? {}) };
     put('ground.sprint', 'stamina', true); rule.boostSpeed = Gd.sprint;
-    rule.boostMax = St.seconds; rule.boostRegen = r4(St.seconds / St.refill); rule.overheatRegen = r4(St.seconds / St.winded); rule.boostUnlockFrac = 1;
+    // (the run AT the sprint, the card's `ground.pace: 'sprint'`: W runs the sprint with nothing held, rules-platform.js
+    // `runSprint`; the boost held spends the pool at the same pace)
+    if (Gd.pace === 'sprint') put('ground.pace', 'runSprint', true);
+    rule.boostMax = St.seconds; rule.boostRegen = r4(St.seconds / St.refill); rule.overheatRegen = r4(St.seconds / St.winded); rule.boostUnlockFrac = St.unlock ?? 1;
+    // (a Souls pool, the card's own `stamina`: it waits `delay` s after a spend before it refills, and refills at `guard`
+    // of its rate while the guard is up; rules-platform.js `boostDelay`, `boostGuardRegen`)
+    if (C.stamina?.delay > 0) rule.boostDelay = C.stamina.delay;
+    if (C.stamina?.guard != null) rule.boostGuardRegen = C.stamina.guard;
     carried.push('stamina');
     // the DODGE, on the sprint's key (a double tap) and its stamina (`stamina.dodge` seconds of it, never the whole gauge):
     // the card's dodge as the runtime's dash (maneuvers.js): its frames, its speed, invulnerable throughout; a roll's own
@@ -173,6 +180,9 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
     if (C.dodge && C.dodge.speed > 0) {
       rule.dodge = true; rule.dodgeDur = r4(Math.max(6, C.dodge.frames) / FPS); rule.dodgeSpeed = C.dodge.speed;
       rule.dodgeBoostCost = St.dodge; rule.dodgeOverheat = false; rule.dodgeCooldown = 0.2;
+      // (its invincible frames a WINDOW where the card says so, `dodge.window`: shares of the roll, maneuvers.js
+      // `dodgeIframes`; else invulnerable throughout, as it always was)
+      if (C.dodge.window && Array.isArray(C.dodge.iframes)) rule.dodgeIframes = [r4(C.dodge.iframes[0] / C.dodge.frames), r4(C.dodge.iframes[1] / C.dodge.frames)];
       carried.push('dodge');
     }
   }
@@ -187,6 +197,10 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
   if (J.air != null) put('jump.air', 'airControl', J.air);
   // (a card with no gather says so: 0, never absent, or the hero's own wind-up, playscape/player.js, survives under it)
   put('jump.commit', 'jumpWindup', J.commit > 0 ? r4((J.commit + 0.5) / FPS) : 0);
+  // (a card with no jump, `jump.none`: the runtime takes none, rules-platform.js `noJump`)
+  if (J.none) put('jump.none', 'noJump', true);
+  // (and its ROLL on the jump's button where it rolls: the dive on one press, the jump's key free; worlds/controllable/dive.js)
+  if (J.none && rule.dodge && C.dodge?.kind === 'roll') rule.dive = { jump: false, boost: true };   // (its sprint and double tap kept)
   if (J.commit > 0 && J.cut < 1) half('jump.commit', 'a jump let go during its gather: the card\'s goes full height (the cut reads the rise), the runtime\'s is cut at once');
   rule.jumpCut = J.cut >= 1 ? v0 : r4(v0 * J.cut);
   if (J.cut < 1) half('jump.cut', 'the runtime caps the rise at a release where the card scales it: a tap hops within a few per cent of the card\'s shortest hop, a release late in the rise is cut less');
@@ -211,6 +225,8 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
   // the hitstop: both bodies frozen on a melee connect for the card's frames (base + perMs a unit of the blow's shove, at
   // most max: combat-melee.js stepMelee), the runtime's melee only (a stomp's and a pound's are the lab's)
   if (C.hit?.hitstop && C.hit.hitstop.max > 0) { const H = C.hit.hitstop; put('hit.hitstop', 'hitstop', { base: H.base, perMs: H.perMs, max: H.max }); }
+  // THE FLASK (worlds/controllable/flask.js): the heal that commits, its frames as seconds; drunk on H, the D-pad's left
+  if (C.flask && C.flask.charges > 0) { const K = C.flask; put('flask', 'flask', { charges: Math.round(K.charges), heal: K.heal, drink: r4(K.drink / FPS), at: r4(K.at / FPS), walk: K.walk ?? 0.3 }); }
   // the lane: the level's own line (a side camera lays one); facing the foe is the fighter's
   const lane = !!C.lane;
   if (lane) half('lane', 'the hero held to the level\'s own lane (a side camera lays one)' + (C.lane.face ? '; facing the foe is the fighter\'s, not carried' : ''));
@@ -274,7 +290,8 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
   if (C.guard && C.guard.block) {
     const G = C.guard;
     rule.guard = { move: r4(G.move ?? 0), push: r4(G.block.push ?? 0), stun: r4((G.block.stun ?? 0) / FPS), parry: G.parry == null ? null : r4(G.parry / FPS), riposte: r4((G.riposte ?? 0) / FPS),
-      ...(G.stamina ? { stamina: { max: G.stamina.max, cost: G.stamina.cost, regen: G.stamina.regen, break: r4(G.stamina.break / FPS) } } : {}) };
+      ...(G.stamina?.shared && rule.boostMax > 0 ? { stamina: { shared: true, cost: r4((G.stamina.cost * rule.boostMax) / 100), break: r4(G.stamina.break / FPS) } }
+        : G.stamina && !G.stamina.shared ? { stamina: { max: G.stamina.max, cost: G.stamina.cost, regen: G.stamina.regen, break: r4(G.stamina.break / FPS) } } : {}) };
     half('guard', `the guard held (Shift, the pad's left shoulder): the block from the front, the parry ${G.parry == null ? 'on any guard' : `within ${Math.round(G.parry)} frames of raising it`}, the riposte; every foe's blow parryable (the zones are the lab's)${G.perfect ? '; the perfect dodge\'s witch time is not carried' : ''}`);
     moves.add('guard');
   }
@@ -304,12 +321,21 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
     if (has(field)) lost.push({ field, why });
   }
   // (a dodge carried as the runtime's dash: its roll's tumble is the body's clip, its i-frames the whole dash's)
-  if (carried.includes('dodge') && C.dodge.kind === 'roll') partly.push({ field: 'dodge.kind', why: 'the roll plays as the runtime\'s dash, invulnerable throughout: a body with no roll clip dashes on its run' });
+  if (carried.includes('dodge') && C.dodge.kind === 'roll') partly.push({ field: 'dodge.kind', why: rule.dodgeIframes ? 'the roll plays as the runtime\'s dash, invulnerable in the card\'s window: a body with no roll clip dashes on its run' : 'the roll plays as the runtime\'s dash, invulnerable throughout: a body with no roll clip dashes on its run' });
   // the takes: the hero's own jumps on this flight, the landing its frames (the card's `land`, at least one)
   if (takes) { rule.takes = takesOf(J, C.look, takesOfCard(C)); carried.push('jump.land'); }
   // THE FLINCH (a card's `hit.flinch` frames, with its takes' `hurt` clip: rules-platform.js `flinch`): a blow taken snaps
   // the hero into its hurt, the stick and the jump not its own until it passes
   if (takes && C.hit?.flinch > 0 && takesOfCard(C).hurt) put('hit.flinch', 'flinch', r4(C.hit.flinch / FPS));
+  // THE FLINCH ON THE HERO'S OWN REACTION (no takes: a card's `hurt.flinch`, the clip the flinch plays, the person's own
+  // `stagger` where the world's people take blows on their own rigs): a blow taken snaps the hero into it for `hurt.stun`
+  // frames, the stick not its own; and its MERCY, `hurt.mercy` frames invincible after (rules-platform.js `flinchClip`,
+  // `mercy`)
+  if (!takes && typeof C.hurt?.flinch === 'string' && C.hurt.stun > 0) {
+    put('hurt.stun', 'flinch', r4(C.hurt.stun / FPS)); rule.flinchClip = C.hurt.flinch;
+    if (C.hurt.mercy > 0) rule.mercy = r4(C.hurt.mercy / FPS);
+    carried.push('hurt');
+  }
   return { rule, lane, carried, partly, lost };
 }
 

@@ -2,6 +2,17 @@
  * THE BOSS DIRECTOR — a boss fight played (lib/graph/boss/: its patterns, its gimmick's moves and phases, a vehicle's
  * parts and states). A body whose rule carries `boss` is directed here, the pilot its target:
  *
+ *   a boss that CLOSES (rule.boss.closes, an Ebon Praetor's) takes only a move whose `reach` covers the pilot where it
+ *                 stands, and none while none does: it walks on in, never swinging a short blow at the air
+ *   a boss kept to its FIELD (rule.boss.field, [x0, y0, x1, y1]) is never carried or walked out of it: a charge stops at
+ *                 its edge
+ *   a boss whose blows are its WEAPON's (rule.boss.arm, metres) holds each hazard of a move it does not throw (`marked`)
+ *                 to that reach: a line cut to it, a sweep's, a cone's and a ring's no further, a charge's or a lunge's a
+ *                 disc of it moving with the body down the lane
+ *   a boss that FACES (rule.boss.faces, radians a second) turns to the pilot between its moves wherever it walks; never
+ *                 while it reels, lies or is gone
+ *   a boss whose hazards COUNT (rule.boss.counts) makes each one landed a hit (`hits`, the bus's `hit:<id>`), so the hp a
+ *                 gauntlet keeps takes it; absent, a hazard takes the body's own hp alone
  *   a boss kept to its ROOM (rule.boss.room, [y0, y1, z0, z1]: a castle's boss on its lane) takes no move while the pilot
  *                 is out of it, its first `first` seconds after the pilot comes in, and stands on its room's floor (the
  *                 height it stood at, `bossS.floor`) unless a flight takes it up
@@ -77,7 +88,21 @@ export function buildBoss(E) {
     // run, through the pilot, laid from a step behind it along the run's way; every other move from the boss)
     const d = B.kind === 'vehicle' && S.run && P.hazards.some((h) => h.shape === 'strafe') ? S.run.dir.slice() : null;
     const frame = (tg) => (d ? [[tg[0] - d[0], tg[1] - d[1]], [tg[0], tg[1]]] : [[e.transform.pos[0], e.transform.pos[1]], [tg[0], tg[1]]]);
-    const H = E.layPattern(P, ...frame(target), t);
+    const H0 = E.layPattern(P, ...frame(target), t);
+    // (a boss whose blows are its WEAPON's, `arm` (metres from its middle its weapon reaches, an Ebon Praetor's): each of
+    // a move's hazards held to it, never the pattern's own throw: a blow's line cut to the arm, a sweep's and a cone's
+    // reach and a ring's front no further, and a move that CARRIES the body (a charge, a lunge) striking round the body
+    // as it goes, a disc of the arm's reach moving down the lane, never the whole lane at once. A thrown move, one its
+    // rule names `marked` (what lands away from its body), keeps the pattern's throw)
+    const H = B.arm > 0 && !(B.marked && B.marked.indexOf(id) >= 0) ? H0.map((h) => {
+      const R = B.arm, carries = P.pattern === 'charge' || P.carries;
+      if (h.shape === 'line' && carries) return { ...h, shape: 'roll', r: R };
+      // (a line and a ring touch half their width past their end: held so that their edge is the arm's)
+      if (h.shape === 'line') { const L = Math.hypot(h.b[0] - h.a[0], h.b[1] - h.a[1]), Rl = Math.max(0.5, R - (h.w || 0) / 2); return L > Rl ? { ...h, b: [h.a[0] + (h.b[0] - h.a[0]) * Rl / L, h.a[1] + (h.b[1] - h.a[1]) * Rl / L] } : h; }
+      if (h.shape === 'sweep' || h.shape === 'cone') return { ...h, reach: Math.min(h.reach, R) };
+      if (h.shape === 'ring') { const r1 = Math.min(h.r1, Math.max(0.5, R - (h.band || 0) / 2)); return { ...h, r1, r0: Math.min(h.r0, r1 * 0.3) }; }
+      return h;
+    }) : H0;
     const look = B.look || {};
     S.count = (S.count || 0) + 1;
     const z = (target[2] != null ? target[2] : p[2]) - ((state.pilotId && state.byId[state.pilotId] && state.byId[state.pilotId].rule && state.byId[state.pilotId].rule.eye) || 0);
@@ -577,6 +602,9 @@ export function buildBoss(E) {
     for (const e of state.entities) {
       const B = e.rule && e.rule.boss, S = e.bossS;
       if (!B || !S) continue;
+      // (a boss not on the field yet, or taken off it unbeaten (a wave not yet called, a cast `vanish`): neither downed nor
+      // on the boss bar; a dormant boss read as down would clear its fight before it starts)
+      if (e.gone && !e.downed && !S.down) { delete state.bosses[e.id]; continue; }
       if (!alive(e)) {
         if (!S.down) { S.down = true; e.downed = true; if (state.bursts && B.kind === 'vehicle') state.bursts.push({ seq: state.burstSeq++, pos: e.transform.pos.slice(), t, radius: 6 }); if (S.carrier) for (const d of S.carrier.drones) if (d.drone.out && d.drone.st !== 'fall') shotDown(state, e, S, d); }
         if (S.carrier) carrier(state, e, S, B, dt, input, hooks);
@@ -588,6 +616,21 @@ export function buildBoss(E) {
         const ph = Math.min((B.phases || []).length - 1, e.mindPhase == null ? 0 : e.mindPhase + 1);
         if (ph !== S.phase) { S.phase = ph; const P2 = B.phases[ph] || {}; if (P2.event) event(state, e, P2.event); if (P2.figure) e.body.figure = P2.figure; }
         if (B.counters) counters(state, e, S, t0, t);
+        // THE SHIELD (opt-in `shield`, an Ebon Praetor's: gameworld/praetors.js): its guard up while it stands between its
+        // moves (the guard rule's block, combat-melee.js guardMeets: a blow at its front blocked, its pool spent, and run dry
+        // it breaks into a stagger), never a parry (its rule's `parry` below none); down through a move's tell, hazards and opening (the punish) and while
+        // it reels. Its pool back while nothing lands on it; its blockstun run out here, its mind owning its body
+        if (B.shield && e.rule.guard) {
+          const G = e.rule.guard;
+          // (broken, it stays down the break's length whether or not a stagger took it: a body with no poise reels none)
+          const broke = e.lastGuard && e.lastGuard.kind === 'break' && G.stamina && t - e.lastGuard.t < G.stamina.break;
+          const up = !S.cur && !broke && e.staggerT == null && !(S.reel != null && t < S.reel);
+          if (up && !e.guarding) e.guardAt = t;
+          e.guarding = up;
+          if (e.blockT > 0) e.blockT = Math.max(0, e.blockT - dt);
+          // (its pool mends a second after the last blow it took: a string of blows breaks it, a pause lets it mend)
+          else if (G.stamina && t - (e.lastGuard ? e.lastGuard.t : -1e9) > 1) e.guardSt = Math.min(G.stamina.max, (e.guardSt ?? G.stamina.max) + G.stamina.regen * dt);
+        }
         // (blinded, it takes `mult` times what lands on it)
         if (S.blind != null && t0 < S.blind && e.body.hp < H0 && S.blindMult > 1) e.body.hp = Math.max(0, e.body.hp - (H0 - e.body.hp) * (S.blindMult - 1));
         // (in its opening it stands winded and takes half again)
@@ -604,6 +647,21 @@ export function buildBoss(E) {
           if (e.vel) e.vel[2] = 0;
           e.aloft = z > 0.05 ? Math.round(z * 1000) / 1000 : 0;
         } else if (e.aloft) e.aloft = 0;
+        // (a boss kept to its FIELD, `field` [x0, y0, x1, y1] (an Ebon Praetor's: its fight's ground, a pit's sand): never
+        // carried or walked out of it, a charge or a carried lunge stopping at its edge, so it is never run into a wall,
+        // up the tiers or out of sight)
+        if (B.field) {
+          const Fd = B.field, q = e.transform.pos;
+          q[0] = Math.min(Fd[2], Math.max(Fd[0], q[0])); q[1] = Math.min(Fd[3], Math.max(Fd[1], q[1]));
+        }
+        // (a boss that FACES the pilot, `faces` (radians a second its body turns, an Ebon Praetor's): between its moves it
+        // turns to the pilot wherever it walks, never off on its own way; never while it reels, lies or is gone, and a move
+        // keeps the aim it was laid at)
+        if (B.faces > 0 && !S.cur && pilot && alive(pilot) && e.staggerT == null && !e.downed && !e.gone) {
+          const want = Math.atan2(pilot.transform.pos[1] - e.transform.pos[1], pilot.transform.pos[0] - e.transform.pos[0]);
+          let d = want - e.transform.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
+          const step = B.faces * dt; e.transform.heading += Math.abs(d) <= step ? d : Math.sign(d) * step;
+        }
         // (a boss kept to its ROOM stands on its room's floor, the height it stood at: never settled up onto a ledge or a
         // climb's ledges over it, which a body as tall as their spacing reaches from its head down; a flight's air its own)
         if (B.room && !(S.cur && S.cur.fly)) {
@@ -651,7 +709,11 @@ export function buildBoss(E) {
       const inRoom = !B.room || !!(pp && pp[1] >= B.room[0] && pp[1] <= B.room[1] && pz >= B.room[2] - 0.1 && pz <= B.room[3]);
       if (!inRoom && !S.cur) S.next = Math.max(S.next, t + (B.first ?? 2));
       if (inRoom && !S.cur && !quiet && pilot && alive(pilot) && t >= S.next && !(e.phaseShiftT > 0) && (!onRun || !S.run.strafed)) {
-        const id = pick(table.moves, dice(B.seed || 1, S.count + 1));
+        // (a boss that CLOSES, `closes` (an Ebon Praetor's): its move picked among those whose `reach` covers the pilot
+        // where it stands, so a short blow is never swung at the air; none in reach, it walks on in and picks again)
+        const dP = Math.hypot(pilot.transform.pos[0] - e.transform.pos[0], pilot.transform.pos[1] - e.transform.pos[1]);
+        const inReach = B.closes ? Object.fromEntries(Object.entries(table.moves || {}).filter(([m]) => !(B.moves[m] && B.moves[m].reach > 0) || dP <= B.moves[m].reach)) : table.moves;
+        const id = B.closes && !Object.keys(inReach).length ? null : pick(inReach, dice(B.seed || 1, S.count + 1));
         if (id) { lay(state, e, S, id, pilot.transform.pos, t); if (onRun) S.run.strafed = true; }
       }
       // (a live floor fires its grid on its own between the moves)
@@ -682,6 +744,9 @@ export function buildBoss(E) {
         const max = b.hpMax || b.body.hpMax || 100;
         b.body.hp = Math.max(0, b.body.hp - h.harm * max);
         b.hitFlash = t; b.lastHitBy = h.by; b.lastHitDmg = h.harm * max;
+        // (a boss whose hazards COUNT, `counts` (an Ebon Praetor's): a hazard landed is a hit on the body, `hit:<id>` on the
+        // bus, so a gauntlet's hp (wave-gauntlet.js) takes it as it takes a foe's blow; absent, the body's hp alone)
+        if (by && by.rule && by.rule.boss && by.rule.boss.counts) { b.hits = (b.hits || 0) + 1; b.lastHitDmgN = b.hits; }
       }
     }
     state.bossHazards = state.bossHazards.filter((h) => t <= h.t1 + 0.4);

@@ -328,6 +328,9 @@ describe('mana-ui: in game', () => {
     expect(view(true)).toContain('3/4');
     expect(view(false)).not.toContain('3/4');
     expect(view(false)).toContain('width:75%');
+    // (its figures whole: a value a blow took a fraction off rounded up, never a float's tail)
+    const frac = manaUi.runtime({ start: 'a', screens: { a: screen([{ use: 'bar', props: { value: 66.69999999999999, max: 75, variant: 'boss', numbers: true } }]) } }, host({})).view();
+    expect(frac).toContain('67/75'); expect(frac).not.toContain('66.69');
   });
   it('an anchor\'s row may say its point in the game\'s world, for a surface that is the world (a headset)', () => {
     const rt = manaUi.runtime({ hud: { use: 'hud', children: [{ use: 'anchors', props: { rows: [{ id: 'a', x: 0.5, y: 0.5, world: [1.23456, -2, 3] }, { id: 'b', x: 0.2, y: 0.5 }], row: txt('x') } }] }, screens: {} }, host({}));

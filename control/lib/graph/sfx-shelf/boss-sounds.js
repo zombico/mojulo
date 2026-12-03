@@ -75,7 +75,8 @@ export const BOSS_PATTERN_SOUNDS = Object.freeze({
 });
 export const BOSS_PATTERN_IDS = Object.freeze(Object.keys(BOSS_PATTERN_SOUNDS));
 export const BOSS_VOICE_EVENTS = Object.freeze({ roar: 'alert', hurt: 'hurt', fall: 'death' });
-export const BOSS_SHARED = Object.freeze({ shed: 'boss-transform', fall: 'boss-collapse', wake: 'boss-appear' });
+// (wake: a duel's boss waking, its first move; the great bell's knell, voiced in every style the realistic one is)
+export const BOSS_SHARED = Object.freeze({ shed: 'boss-transform', fall: 'boss-collapse', wake: 'great-bell-toll' });
 export const GATE_SOUNDS = Object.freeze({ shut: 'portcullis', open: 'portcullis-rise', break: 'stone-break', 'wall-break': 'wall-crumble', secret: 'secret-wall', form: 'grate-open', key: 'key-unlock', boss: 'seal-break' });
 export const GATE_EVENTS = Object.freeze(Object.keys(GATE_SOUNDS));
 

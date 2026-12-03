@@ -326,6 +326,9 @@ describe('a composed game\'s place (its stages carry no kit of their own: the wo
     expect(sheetBed({ style: { kit: meadow } }, { manifest: { kind: 'stage' } })).toBeNull();
     // a level's own kit still wins over the world's
     expect(soundSheet({ style: { kit: meadow } }, { manifest: { kit: 'gothic-stone' } }).slots.step).toBe('step-concrete');
+    // a building fought inside (its program's rooms) is stone, whatever the world's meadow; its weather words still win
+    expect(soundSheet({ style: { kit: meadow } }, { manifest: { kind: 'stage', program: { use: 'keep' } } }).slots.step).toBe('step-concrete');
+    expect(soundSheet({ style: { kit: meadow, weather: 'desert' } }, { manifest: { kind: 'stage', program: { use: 'keep' } } }).slots.step).toBe('step-sand');
   });
 
   it('a composed forest game on the sheet walks grass under its bed, on every level', async () => {

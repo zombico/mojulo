@@ -152,6 +152,17 @@ describe('a gauntlet entered, its other ways sealed', () => {
     const r3 = run([HALL], [{ at: [-20, 0, 0] }, { at: [4, 0, 0] }, { at: [-20, 0, 0] }, { at: [4, 0, 0] }, { secs: 1.5 }]);
     expect(r3.spawned).toEqual(['g1', 'g2']);
   });
+  it('skip: an arena walked into before its turn begins, those before it passed by; never a fight under way', () => {
+    // (without skip, the second arena walked into first waits for the first: nothing wakes)
+    expect(run([HALL], [{ at: [-20, 0, 0] }, { at: [20, 0, 0] }, { secs: 5 }]).spawned).toEqual([]);
+    const r = run([{ ...HALL, skip: true }], [{ at: [-20, 0, 0] }, { at: [20, 0, 0] }, { secs: 5 }, { down: ['b1', 'b2'] }, { secs: 1 }]);
+    expect(r.spawned).toEqual(['b1', 'b2']);
+    expect(r.log).toContain('gauntlet:clear:lift');
+    // (a fight under way is not left: walking on from the first arena begun wakes nothing of the second)
+    const f = run([{ ...HALL, skip: true }], [{ at: [-20, 0, 0] }, { at: [4, 0, 0] }, { secs: 1.5 }, { at: [20, 0, 0] }, { secs: 5 }]);
+    expect(f.spawned).toEqual(['g1', 'g2']);
+    expect(() => run([{ ...LIFT, skip: true }], [])).toThrow(/skip passes arenas by on the way to one walked into/);
+  });
   it('turns a walker back from the other way until the end, then lets it by', () => {
     const shut = run([HALL], [{ at: [-20, 0, 0] }, { at: [-6, 0, 0] }]);
     expect(shut.log).toContain('gauntlet:held:lift');

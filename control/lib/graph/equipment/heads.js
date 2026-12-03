@@ -11,16 +11,20 @@
 //   cap       an iron shoe (a quarterstaff: shod at both ends)
 //   trident   a crossbar and three tines, barbed
 //   scythe    a long curved blade at right angles to the haft, its edge on the inside of the curve
+//   flail     an iron eye on the haft's top, a chain arcing out and down from it, link turned on link, and a ball ringed
+//             with spikes at its end (the Ebon Spirits rail's Svothrir)
+//   eye       the flail's iron eye alone, capping the haft: its chain and ball are the World page's to swing and drag
+//             (a figure's `drag`, scene/channels/controllable/flail-drag.js)
 //
 // Each is built on a shaft of radius R topped at z0, sized by its haft (law 11: a share of `haftL`, never under its own
 // floor in shaft radii), and carries no stone. The frame is compose's: the shaft along +z at x = y = 0, a head's side
 // toward −x (an axe's), its flat in the xz plane. → { HH (its height over z0), focal ([x, y, z]) }. Pure: seeded dice.
-import { r3, P, A, push, mat } from './shapes.js';
+import { r3, P, A, push, mat, ribbon } from './shapes.js';
 import * as dmath from '../../util/dmath.js';
 
-export const LAWS2_HEADS = Object.freeze(['club', 'spiked', 'flanged', 'hammer', 'maul', 'bone', 'crook', 'orb', 'cap', 'trident', 'scythe']);
+export const LAWS2_HEADS = Object.freeze(['club', 'spiked', 'flanged', 'hammer', 'maul', 'bone', 'crook', 'orb', 'cap', 'trident', 'scythe', 'flail', 'eye']);
 /** each head's share of its haft and its floor in shaft radii (law 11) */
-export const HEAD_SIZE = Object.freeze({ club: [0.32, 14], spiked: [0.32, 14], flanged: [0.22, 9], hammer: [0.18, 8], maul: [0.2, 9], bone: [0.1, 5], crook: [0.12, 11], orb: [0.09, 6], cap: [0, 2], trident: [0.2, 16], scythe: [0.36, 26] });
+export const HEAD_SIZE = Object.freeze({ club: [0.32, 14], spiked: [0.32, 14], flanged: [0.22, 9], hammer: [0.18, 8], maul: [0.2, 9], bone: [0.1, 5], crook: [0.12, 11], orb: [0.09, 6], cap: [0, 2], trident: [0.2, 16], scythe: [0.36, 26], flail: [0.07, 6], eye: [0, 2] });
 
 const lathe = (m, { z0, z1, prof, role, group = 'head', samples, harmonics, x = 0, y = 0 }) => push(m, 'lathes', { group, axisFrom: P(x, y, z0), axisTo: P(x, y, z1), profile: prof.map(([t, r]) => ({ t: r3(t), radius: r3(r) })), ...(samples ? { samples } : {}), ...(harmonics ? { harmonics } : {}), ...mat(role) });
 const rod = (m, from, to, r0, r1, role, group = 'head') => push(m, 'lathes', { group, axisFrom: P(...from), axisTo: P(...to), profile: [{ t: 0, radius: r3(r0) }, { t: 1, radius: r3(r1) }], ...mat(role) });
@@ -122,6 +126,43 @@ export function buildHead(m, head, { R, z0, d, law, roles, minF, fg, haftL, rng 
     plate(m, [...spine.map(([x, z]) => [-x, z]), ...edge.slice(0, -1).reverse().map(([x, z]) => [-x, z])], T, roles.blade ?? iron);
     focal = [-(R + bL * 0.45), 0, z0 + top];
     return { HH: top + R * 1.5, focal, reachX: bL };
+  }
+  if (head === 'eye') {
+    // THE FLAIL'S EYE alone (its chain and ball the page's): the flail's own eye, the same lathe
+    const eye = R * 2.2;
+    lathe(m, { z0: z0 - R * 2, z1: z0 + eye, prof: [[0, R * 1.05], [0.45, R * 1.35], [0.8, R * 1.2], [1, R * 0.55]], role: iron });
+    return { HH: eye, focal: [0, 0, z0 + eye] };
+  }
+  if (head === 'flail') {
+    // THE FLAIL: an iron eye capping the haft, the chain out of it arcing away down −x and falling (a hump, then the drop),
+    // its links each a ring of wire on an oval turned a quarter on the one before, the ball at the chain's end ringed with
+    // spikes in three bands and one at each pole (law 11: the chain's run and the ball's size shares of its haft)
+    const eye = R * 2.2;
+    lathe(m, { z0: z0 - R * 2, z1: z0 + eye, prof: [[0, R * 1.05], [0.45, R * 1.35], [0.8, R * 1.2], [1, R * 0.55]], role: iron });
+    const X = haftL * 0.2 * fg ** 0.5, hump = haftL * 0.07, drop = haftL * 0.32 * fg ** 0.5, top = z0 + eye;
+    // (the chain's line: out along −x, up over a hump through its first five eighths, falling away after)
+    const C = (t) => [-X * t, 0, top + hump * dmath.sin(Math.PI * Math.min(1, t * 1.6)) - drop * t * t];
+    const lL = Math.max(R * 3.6 * fg ** 0.5, minF * 4), lW = lL * 0.6, wire = Math.max(minF / 2, R * 0.34);
+    let len = 0; for (let i = 0; i < 24; i++) { const a = C(i / 24), b = C((i + 1) / 24); len += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); }
+    const n = Math.max(4, Math.ceil(len / (lL * 0.72)));
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n, c = C(t), a = C(Math.max(0, t - 0.02)), b = C(Math.min(1, t + 0.02)), tl = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
+      const u = [(b[0] - a[0]) / tl, 0, (b[2] - a[2]) / tl], v = i % 2 ? [0, 1, 0] : [-u[2], 0, u[0]];
+      const path = [];
+      for (let k = 0; k <= 12; k++) { const th = (2 * Math.PI * k) / 12, cu = (lL / 2) * dmath.cos(th), cv = (lW / 2) * dmath.sin(th); path.push([c[0] + u[0] * cu + v[0] * cv, c[1] + u[1] * cu + v[1] * cv, c[2] + u[2] * cu + v[2] * cv]); }
+      push(m, 'lofts', ribbon({ path, w: () => wire, h: () => wire, round: true, role: iron, group: 'head', minF }));
+    }
+    // the ball, at the chain's end
+    const e = C(1), e0 = C(0.97), el = Math.hypot(e[0] - e0[0], e[2] - e0[2]) || 1, rb = Math.max(R * 3.4 * fg ** 0.5, minF * 3);
+    const bc = [e[0] + ((e[0] - e0[0]) / el) * rb, 0, e[2] + ((e[2] - e0[2]) / el) * rb];
+    lathe(m, { z0: bc[2] - rb, z1: bc[2] + rb, x: bc[0], y: bc[1], prof: Array.from({ length: 9 }, (_, k) => [k / 8, Math.max(R * 0.2, rb * dmath.sin((Math.PI * k) / 8))]), role: iron, samples: 24 });
+    const ns = Math.max(5, Math.round(7 * notch));
+    for (const [lat, off] of [[-0.55, 0], [0, Math.PI / ns], [0.55, 0]]) for (let k = 0; k < ns; k++) {
+      const az = off + (2 * Math.PI * k) / ns, cl = dmath.cos(lat), d0 = [cl * dmath.cos(az), cl * dmath.sin(az), dmath.sin(lat)];
+      rod(m, [bc[0] + d0[0] * rb * 0.9, bc[1] + d0[1] * rb * 0.9, bc[2] + d0[2] * rb * 0.9], [bc[0] + d0[0] * rb * 1.65, bc[1] + d0[1] * rb * 1.65, bc[2] + d0[2] * rb * 1.65], rb * 0.2, 0, iron);
+    }
+    for (const sgn of [1, -1]) rod(m, [bc[0], bc[1], bc[2] + sgn * rb * 0.9], [bc[0], bc[1], bc[2] + sgn * rb * 1.65], rb * 0.2, 0, iron);
+    return { HH: eye + hump, focal: bc, reachX: X + rb * 2 };
   }
   return { HH, focal };
 }

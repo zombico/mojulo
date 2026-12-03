@@ -5,7 +5,7 @@
  * A hud row is a WIDGET in one of seven SLOTS (the signage slot names, reused verbatim — the
  * corners hold persistent readouts, the centre line holds moments):
  *
- *   readout  { var, label?, slot?, as?: 'text'|'counter'|'bar'|'clock'|'stars', max?, color? }   ('stars': a count as
+ *   readout  { var, label?, slot?, as?: 'text'|'counter'|'bar'|'clock'|'stars', max?, color?, icon? (a counter's) }   ('stars': a count as
  *            stars out of max, the wanted level's)
  *   banner   { on: '<busEventPattern>', text, slot?: 'center', ttl?: 2, color? }
  *   toast    { on, text, as: 'toast', slot?: 'center', ttl?: 0.8, color? }   — a banner that STACKS
@@ -286,6 +286,7 @@ export function normalizeHud(rows, ctx = {}) {
     const slotGiven = r.slot !== undefined;
     if (slotGiven && !HUD_SLOTS.includes(r.slot)) errors.push(`${where}.slot must be one of: ${HUD_SLOTS.join(', ')}`);
     if (r.color !== undefined && !isHudColor(r.color)) errors.push(`${where}.color must be a hex color or one of: harm, value, goal, accent, accent2`);
+    if (r.icon !== undefined && !isStr(r.icon)) errors.push(`${where}.icon is the name of a counter's icon (mana-ui/icons.js: potion, heart, coin…)`);
     const slot = slotGiven && HUD_SLOTS.includes(r.slot) ? r.slot : null;
     const ttlBad = r.ttl !== undefined && !(Number.isFinite(r.ttl) && r.ttl > 0);
     const ttl = (dflt) => (Number.isFinite(r.ttl) && r.ttl > 0 ? r.ttl : dflt);
@@ -327,11 +328,12 @@ export function normalizeHud(rows, ctx = {}) {
         slot, as: kind !== null && HUD_KINDS.includes(kind) ? kind : null,
         max: r.max !== undefined ? r.max : undefined,
         color: isHudColor(r.color) ? r.color : undefined,
+        icon: isStr(r.icon) ? r.icon : undefined,
         ...gate,
       };
       const prev = byVar.get(r.var);
       if (prev) {   // merge: first declared wins per field, later rows fill the gaps
-        for (const k of ['label', 'slot', 'as', 'max', 'color', 'id', 'when']) {
+        for (const k of ['label', 'slot', 'as', 'max', 'color', 'id', 'when', 'icon']) {
           if ((prev[k] === undefined || prev[k] === null) && fields[k] !== undefined && fields[k] !== null) prev[k] = fields[k];
         }
         return;
@@ -383,7 +385,7 @@ export function normalizeHud(rows, ctx = {}) {
   const out = widgets.map((w) => {
     if (w.kind !== 'readout') return strip(w);
     const as = w.as || 'text';
-    return strip({ kind: 'readout', var: w.var, label: w.label !== undefined ? w.label : w.var, slot: w.slot || 'top-left', as, max: w.max, color: w.color, id: w.id, when: w.when });
+    return strip({ kind: 'readout', var: w.var, label: w.label !== undefined ? w.label : w.var, slot: w.slot || 'top-left', as, max: w.max, color: w.color, id: w.id, when: w.when, icon: w.icon });
   });
   return { widgets: out, errors };
 }

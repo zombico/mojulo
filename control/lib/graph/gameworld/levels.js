@@ -42,7 +42,7 @@ const FLEET_POWER = 1e3;
 import { facilityBuilding } from '../era/facilities.js';
 import { raceHud, RACE_DIAL } from './race-hud.js';
 import { levelHud } from '../game/hud-mana.js';
-import { interfaceLook } from '../playscape/ui/interface-look.js';
+import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
 import { ATLAS_SLICE } from './megaworld.js';
 import { PLAY_GRADE } from '../figures/figure-grades.js';
 import { PARTY_CHASE } from '../playscape/hero-chase.js';
@@ -149,6 +149,17 @@ const STRIKE_LEGEND = 'click  strike';
 // does (held, never dragged), and it locks on to a foe (lock.js), swinging round behind the hero to hold it ahead
 // (rules-basic.js follow `lockTrack`)
 const ACTION_ORBIT = Object.freeze({ mouseLook: true, lockTrack: true });
+// A SHOULDER CARD'S ORBIT (feel/cards.js a pole's `view: { camera: 'shoulder', off }`): an action hero's chase stood `off` m
+// to the right, as the card's camera stands, and never lifted by a tall room (rules-basic.js `tall`): the fight in front of
+// the hero framed, not the hall's height over it (2026-12-02: lifted in a 16 m hall the eye stood 5.5 m up and the hero
+// fell out of the bottom of the frame). Its distance and height stay a person's chase (hero-chase.js): the card's D and h
+// were set in the feel lab's wider view, and in the page's 40° one they cut the hero's feet off. Another card's camera, or
+// none → null: the chase as it was, a building's tall rooms lifting it.
+export function shoulderOrbit(G) {
+  const V = G.feel ? POLES[readFeel(G.feel).pole].view : null;
+  return V?.camera === 'shoulder' ? (V.off ? { shoulder: V.off } : {}) : null;
+}
+const orbitChase = (G, cam0, tall) => { const S = shoulderOrbit(G); return { ...cam0, ...(S ?? {}), steer: 'orbit', ...ACTION_ORBIT, ...(tall && !S ? { tall: true } : {}) }; };
 // THE BODY'S OWN SHOT (adornment.js BASIC_VERBS 'shoot'): a hero carrying a firearm in its right hand for its shot fires
 // it as the quick shooter's player does (quick.js shootCast): a pistol the handgun's numbers, a long gun the rifle's,
 // fired from the eye; its body hittable; played third person, over the shoulder (its rounds converging on the
@@ -174,6 +185,7 @@ function armedPilot(G, entity, cam) {
 }
 const SNEAK_TUNE = Object.freeze({ team: 'guards', rule: { guardRadius: 10, speed: 3, turnRate: 2.2 }, body: { hittable: false } });
 import { feelRule, readFeel, takesOfCard, feelCard, lowerFeel, feelVayo } from './feel/lower.js';
+import { POLES } from './feel/cards.js';
 import { reachOf } from './feel/reach.js';
 import { laidCasting, laidJoins } from './casting.js';
 import { readCourse, courseAt, coursePlan, courseLaws, joinLaw, lowerCourse, slabOf } from './course.js';
@@ -183,6 +195,7 @@ import { tempoOfGame } from './tempo.js';
 import { keyingOfGame } from './keying.js';
 import { styleMeterOfGame, levelRankOf, vitalsOf, STYLISH } from './style-meter.js';
 import { gradeOfGame } from './grade.js';
+import { readGrade } from '../scene/channels/grade.js';
 import { readBuildingParked, parkIn, paintOfDress } from '../vehicle-registry/parked.js';
 import { industrialPlan, industrialManifest } from './mission-industrial.js';
 import { roleOf } from '../era/stocking.js';
@@ -204,7 +217,8 @@ const waysOf = (mechanics) => { const g = (mechanics ?? []).find((m) => m && m.k
 // (the vitals are the HUD's, not the runtime's: kept off the page's meter)
 const meterOf = (G) => { const M = styleMeterOfGame(G); if (!M) return {}; const { vitals: _v, ...styleMeter } = M.styleMeter; return { styleMeter }; };
 // the world's grade (grade.js): the look over every frame of its levels; none written, nothing laid
-const gradeOf = (G) => { const R = gradeOfGame(G); return R ? { grade: R.grade } : {}; };
+// (a level that carries its own, a building's `grade`, keeps it: laid already with its stage)
+const gradeOf = (G, own = null) => { if (own && own.grade !== undefined) return {}; const R = gradeOfGame(G); return R ? { grade: R.grade } : {}; };
 // the grade its people are played at (figure-grades.js): a game's levels play the PLAY grade, the cinematics pose theirs
 const figuresOf = () => ({ figureGrade: PLAY_GRADE });
 
@@ -233,7 +247,8 @@ export function gameStages(world) {
     // (a MISSION in it, mission-building.js: its phases placed in the building's rooms from its plan read as a fighting
     // map; the plan rides the stage for the order that lays its pilot, cast and tasks, the page's `mission` its manifest)
     if (R.building && R.mission) { out.push(missionBuildingStage(G, R, level)); continue; }
-    if (R.building) { out.push({ level, node: 'building', section: 'building', index: 0, building: R.building, manifest: levelBuildingStage(G, R, level) }); continue; }
+    // (a building level its name where it has one: the screens call it that, not '<id> · building')
+    if (R.building) { out.push({ level, node: 'building', section: 'building', index: 0, ...(G.levels[level]?.name ? { label: G.levels[level].name } : {}), building: R.building, manifest: levelBuildingStage(G, R, level) }); continue; }
     // a glyph-map level is one stage: the whole level one world on one page (level/grid-scene.js), walked end to end
     // (a ZONED map, level/zones.js: a stage a segment, each its own page, its walk's first segment first and its last
     // last, the segments off the walk after; each crossed into at the plan's gates, mapPlan)
@@ -1143,7 +1158,23 @@ function withBookUi(G, play) {
   return { ...play, ui: { seed: h % 2147483647 } };
 }
 
-function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, guardRefs = null, castMoves = null, castleBossRefs = null } = {}) {
+// (what the game calls its hero, its HUD's label over the health: characters.hero.called)
+const heroCalled = (G) => (G.characters?.hero?.called ? { heroName: G.characters.hero.called } : {});
+// what Space does for the hero: its jump, or its roll where its feel has no jump and rolls (feel/lower.js `dive`)
+const spaceWord = (G) => { try { return G.feel != null && feelRule(G.feel).dive ? 'roll' : 'jump'; } catch { return 'jump'; } };
+// THE HUD'S LOOK on a level: the world's `hud`, else its rail's own look (Ebon Spirits' bare HUD:
+// playscape/ui/interface-look.js POLE_LOOKS), laid as its events' look (scene/channels/events.js); a bare one drops the
+// play's level badge (the level stays the status page's and its level-up banner's). Neither: as it was.
+function withHudLook(G, pilotPart, play) {
+  const look = G.hud ?? railLook(G);
+  if (!look) return { pilotPart, play };
+  const bare = readTheme(look).hud === 'bare';
+  return {
+    pilotPart: { ...pilotPart, events: { ...(pilotPart.events ?? {}), look } },
+    play: bare && Array.isArray(play?.parts) ? { ...play, parts: play.parts.filter((p) => !(p.part === 'readout' && p.id === 'level')) } : play,
+  };
+}
+function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, guardRefs = null, castMoves = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
   // a side map (side-map/level.js): its hero on the lane, its camera on the zones, its falls out of the frame
@@ -1162,7 +1193,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   }
   if (stage.section === 'lair') return lairLevelOrder(G, stage, { ref, heroRef, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, audio, map });
   if (stage.section === 'building' && stage.mission) return buildingMissionOrder(G, stage, { ref, heroRef, heroGaits, pilot, title, gunnerRef });
-  if (stage.section === 'building' || stage.section === 'interior') return buildingLevelOrder(G, stage, { ref, heroRef, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, goal: stage.section === 'interior' ? null : goal, goalCast: stage.section === 'interior' ? null : goalCast, extra, legend, story, carryFrom, party, castFigures, audio: stage.section === 'interior' ? null : audio });
+  if (stage.section === 'building' || stage.section === 'interior') return buildingLevelOrder(G, stage, { ref, heroRef, start: stage.section === 'interior' ? null : start, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, goal: stage.section === 'interior' ? null : goal, goalCast: stage.section === 'interior' ? null : goalCast, extra, legend, story, carryFrom, party, castFigures, audio: stage.section === 'interior' ? null : audio });
   const ends = stage.section === 'infiltration' ? infiltrationEnds(stage.infiltration) : stage.section === 'roadway' ? roadwayEnds(stage.manifest) : stage.section === 'airspace' ? (stage.frame && stage.manifest.kind === 'geocube' ? frameFieldEnds(stage) : airspaceEnds(stage.manifest)) : stage.section === 'runner' ? runnerEnds() : stage.section === 'obstacles' ? obstacleEnds(stage.manifest) : stage.section === 'mission' ? missionEnds(stage.manifest) : stageEnds(stage.manifest);
   // what game it is (intent.js): the stage's share of its concerns (lay-concerns.js), on its anchors before any goal
   // reads them: the field the ground was flattened for, a race's checkpoint spacing; cover stands after the goal's cast
@@ -1219,7 +1250,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   if (MX) legend = legend ? `${MX.legend} · ${legend}` : MX.legend;
   const shoulder = !!heroRef && !look && (cam ?? 'third-person') === 'third-person' && !!(X0?.camera?.mouseLook || shotItem(G));
   const moveWords = stage.section === 'runner' ? 'A / D  change lane · S  slide' : lane ? 'A / D  run' : steered ? `W A S D  move${actionOrbit ? ' · mouse  look' : steered === 'orbit' ? ' · drag / right stick  look' : ''}` : top ? `W A S D  move${heroRef && !pilot && !heroMoves(G)?.gear ? ' · Z  walk' : ''}` : look || shoulder ? `${heroRef ? walkRun(pilot, heroMoves(G)?.gear ? 'F ' : legend) : 'W / S  walk'} · A / D  step aside · mouse  look` : `${heroRef ? walkRun(pilot, heroMoves(G)?.gear ? 'F ' : legend) : 'W / S  walk'} · A / D  turn`;
-  const controls = `${moveWords}${heroRef ? ' · Space  jump' : ''}${heroRef && carriesStrike(G) ? ` · ${kitLegend(G) ?? STRIKE_LEGEND}` : ''}${heroRef && shotItem(G) ? ` · ${FIRE_LEGEND}` : ''}${legend ? ` · ${legend}` : ''}${look && X0?.pilot?.rule?.knife ? ' · V  knife' : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
+  const controls = `${moveWords}${heroRef ? ` · Space  ${spaceWord(G)}` : ''}${heroRef && carriesStrike(G) ? ` · ${kitLegend(G) ?? STRIKE_LEGEND}` : ''}${heroRef && shotItem(G) ? ` · ${FIRE_LEGEND}` : ''}${legend ? ` · ${legend}` : ''}${look && X0?.pilot?.rule?.knife ? ' · V  knife' : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
   // (a runner's own goal is the run: a crash ends it, the score its result)
   // (a mission's own goal is its tasks: the objectives, the level's hp, what lies on its floor)
   // (an infiltration level's own goal is its tasks, the way on its last: infiltration-level.js)
@@ -1407,7 +1438,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
         // (a strip drawn in a shape family, era/geocube-side.js: framed nearly level, so its sky and far rows are seen)
         : lane ? { rule: 'side', target: 'hero', ...(course ? { band: SIDE_BAND, ends: SIDE_ENDS } : {}), ...(isStrip(stage.manifest) ? sideCameraWords(stage.manifest.cube, stage.manifest.side?.shapes) : {}) }
         : cam === 'fixed' ? { rule: 'fixed', target: 'hero', stations: fixedStations(ends) }
-        : steered ? { ...P.camera, steer: steered, ...(actionOrbit ? ACTION_ORBIT : {}) }
+        : steered ? (actionOrbit ? orbitChase(G, P.camera, false) : { ...P.camera, steer: steered })
         : stage.section === 'runner' ? { rule: 'follow', target: 'hero', ...RUNNER_CAMERA }
         : partyChase(G, P.camera);
     const A = armedPilot(G, { ...P.entities[0], transform: { pos: ends.spawn, heading: ends.heading } }, cam);
@@ -1417,7 +1448,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     const cam0 = cam && cam !== 'third-person' ? camera : A.camera ?? camera, camOf = ends.vista && cam0?.rule === 'follow' ? { ...cam0, vista: { at: ends.vista } } : cam0;
     // (AN ACTION HERO, the orbit and a blow: combat's guard and the run's stride, and its weapon sheathed out of combat
     // where the run made the sheathed hero, opts.sheathRef)
-    const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null;
+    const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
     pilotPart = { figures: fighter ? fighter.figures : P.figures, entities: [fighter ? fighter.entity : A.entity], camera: camOf, events, ...(actionOrbit ? { lock: true } : {}) };
     // (first person seats more than one only on a split screen: a view a seat, soul.frame=split)
     seatable = !look || cubeOfWorld(G).cube.soul?.frame === 'split';
@@ -1587,8 +1618,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
       if (L.rule !== p0.rule) pilotPart = { ...pilotPart, entities: [{ ...p0, rule: L.rule }, ...pilotPart.entities.slice(1)] };
     }
   }
-  const bare = G.hud && readTheme(G.hud).hud === 'bare';
-  if (bare && Array.isArray(play?.parts)) play = { ...play, parts: play.parts.filter((p) => !(p.part === 'readout' && p.id === 'level')) };
+  ({ pilotPart, play } = withHudLook(G, pilotPart, play));
   play = withBookUi(G, play);
   // (a level's own SCRIPT, gameworld/script.js: its lines raised on the bus at their moments and shown as comms over the
   // play, its radio calls raised so and shown on the call screen with the game held, scene/channels/calls.js)
@@ -1598,8 +1628,6 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     pilotPart = { ...pilotPart, events: { ...(pilotPart.events ?? {}), sequences: [...(pilotPart.events?.sequences ?? []), ...scriptSequences(S.lines, S.calls)] },
       ...(S.lines.length ? { comms: commsData(S) } : {}), ...(S.calls.length ? { calls: callsData(S) } : {}) };
   }
-  // (and its HUD wears the look: events.look, scene/channels/events.js)
-  if (G.hud) pilotPart = { ...pilotPart, events: { ...(pilotPart.events ?? {}), look: G.hud } };
   // (and the action-adventure's HUD where its genre's row asks: gameworld/hud-grammar.js; any other game, as it was)
   // (its items and its bag, inventory.js: the quick item on its key, the bag on its own, carried level to level)
   const inv = heroRef && !pilot ? rowInventory(G, game?.mechanics ?? []) : null;
@@ -1614,7 +1642,7 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
   // THE DAMAGE RING (damage-ring.js): a quick shooter's level on foot and a deathmatch say where each hit came from, round
   // the aim (their HUD is the page's own; a mission draws it in its own HUD). Any other level, as it was
   const ringed = !MX && stage.section !== 'airspace' && (G.quick?.goal === 'deathmatch' || G.levels?.[stage.level]?.deathmatch !== undefined || (G.quick?.goal === 'shoot' && G.quick.craft === undefined)) && !!X0?.pilot?.weapon;
-  let manifest = armLevel(G, { ...stage.manifest, ...(strip ?? {}), title: name, ...pilotPart, ...(play ? { play } : {}), ...(blocks ? { blocks } : {}), ...(roll ? { roll } : {}), ...(ringed ? { damageRing: true, mission: shooterHudUi(G, ends.arena ? { rect: [ends.arena.centre[0] - ends.arena.plan.half, ends.arena.centre[1] - ends.arena.plan.half, ends.arena.centre[0] + ends.arena.plan.half, ends.arena.centre[1] + ends.arena.plan.half] } : {}) } : {}), ...(mechanics?.destruction ? { destruction: mechanics.destruction } : {}), ...(mechanics?.scars ? { scars: mechanics.scars } : {}), ...(audio ? { audio } : {}), ...(G.style?.pixel ? { pixel: G.style.pixel } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf(), ...(seats ? { seats } : {}), ...(stageMounts(G, stage) ? { mounts: stageMounts(G, stage) } : {}), game });
+  let manifest = armLevel(G, { ...stage.manifest, ...(strip ?? {}), title: name, ...pilotPart, ...(play ? { play } : {}), ...(blocks ? { blocks } : {}), ...(roll ? { roll } : {}), ...(ringed ? { damageRing: true, mission: shooterHudUi(G, ends.arena ? { rect: [ends.arena.centre[0] - ends.arena.plan.half, ends.arena.centre[1] - ends.arena.plan.half, ends.arena.centre[0] + ends.arena.plan.half, ends.arena.centre[1] + ends.arena.plan.half] } : {}) } : {}), ...(mechanics?.destruction ? { destruction: mechanics.destruction } : {}), ...(mechanics?.scars ? { scars: mechanics.scars } : {}), ...(audio ? { audio } : {}), ...(G.style?.pixel ? { pixel: G.style.pixel } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G, stage.manifest), ...figuresOf(), ...(seats ? { seats } : {}), ...(stageMounts(G, stage) ? { mounts: stageMounts(G, stage) } : {}), game });
   // A FLEET in it (a sortie's capital ships and stations, fleet/): its blocks the airspace's to draw, the level under
   // destructible physics, weightless (matter.g 0), its blows at a space fight's power (FLEET_POWER: a fighter's bolt
   // dents armour and holes a hull's thin plate, a torpedo breaches a reactor's casing)
@@ -1639,12 +1667,13 @@ function levelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, h
     }
   }
   // (a level that carries the style meter, style-meter.js, shows it there, whether or not the world writes a `ui`)
-  if ((G.ui !== undefined || manifest.styleMeter) && !manifest.manaHud && !MX && !manifest.events?.grammar) {
+  // (a rail with a look of its own draws its HUD on the game UI runtime as a `ui` would: Ebon Spirits' vitals and boss bar)
+  if ((G.ui !== undefined || manifest.styleMeter || railLook(G)) && !manifest.manaHud && !MX && !manifest.events?.grammar) {
     const U = G.ui && typeof G.ui === 'object' ? G.ui : {};
     // (a frame's level: its pilot's armour and generator are the frame's own HUD's, scene/channels/controllable/frame-hud.js;
     // the mana HUD keeps the pilot, so the page's own default panels stay down, but draws no health strip of its own)
     const frameHero = pilotPart.entities?.[0]?.rule?.type === 'frame';
-    manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, ...(G.ui?.radar ? { radar: G.ui.radar } : {}), ...(manifest.styleMeter ? { style: true, vitals: vitalsOf(G) } : {}), ...((manifest.game?.mechanics ?? []).some((m) => m?.kind === 'shift') ? { count: true } : {}) }), ...(U.map !== undefined ? { map: U.map } : {}), ...(U.inventory !== undefined ? { inventory: U.inventory } : {}), ...(U.phone !== undefined ? { phone: U.phone } : {}), ...(frameHero ? { heroBar: false } : {}) } };
+    manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, ...heroCalled(G), ...(G.ui?.radar ? { radar: G.ui.radar } : {}), ...(manifest.styleMeter ? { style: true, vitals: vitalsOf(G) } : {}), ...((manifest.game?.mechanics ?? []).some((m) => m?.kind === 'shift') ? { count: true } : {}) }), ...(U.map !== undefined ? { map: U.map } : {}), ...(U.inventory !== undefined ? { inventory: U.inventory } : {}), ...(U.phone !== undefined ? { phone: U.phone } : {}), ...(frameHero ? { heroBar: false } : {}) } };
   }
   // A PLANNED MAP's own map (gameworld/city-map.js planMap): a world map's page in a game with an interface (`ui`) has
   // its radar and its map on M, in the game's look, unless its `ui.map` says false; none on a page that already has one
@@ -2185,8 +2214,14 @@ export function heldSpecs(G, spec) {
 const kitLegend = (G) => { const A = arsenalOfGame(G)?.arsenal; return A ? movesetLegend({ sidearm: A.ranged?.[0]?.name?.toLowerCase() ?? null }) : null; };
 export const actionWall = (rule) => (rule && rule.wall ? { wall: { ...(rule.wall === true ? {} : rule.wall), ground: false } } : {});
 /** a stylish game's hero runs in combat with nothing held (combat.run): the trigger is its sprint, never its run */
-const runsInCombat = (G) => { const f = G?.feel, pole = typeof f === 'string' ? f : f?.pole; return STYLISH.includes(pole); };
-function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false } = {}) {
+const RUNS_IN_COMBAT = Object.freeze([...STYLISH]);
+// THE GUARD HELD (the knight's, Ebon Spirits): always in combat (`combat.always`, rules-platform.js), the sword drawn and
+// the shield up, moving in his guard with nothing held, at its own pace (m/s, over its stride); the run (F) held runs
+const HOLDS_GUARD = Object.freeze({ 'ebon-spirits': Object.freeze({ speed: 3, stride: 2 }) });
+const poleOf = (G) => { const f = G?.feel; return typeof f === 'string' ? f : f?.pole; };
+export const holdsGuard = (G) => HOLDS_GUARD[poleOf(G)] ?? null;
+const combatWays = (G) => (holdsGuard(G) ? { stance: holdsGuard(G) } : { run: RUNS_IN_COMBAT.includes(poleOf(G)) });
+function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false, stance = null } = {}) {
   const fig = entity.body.figure, sheathed = sheathRef ? `${fig}-sheathed` : null;
   // (each weapon HELD as its own item, its own hero: runner.js `hero-held-<weapon>`, shown in combat while it is up)
   const held = sheathed && heldRefs ? Object.fromEntries(Object.keys(heldRefs).map((w) => [w, `${fig}-${w}`])) : null;
@@ -2195,7 +2230,7 @@ function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false }
   const clipped = own && own.clips ? { ...own, clips: { ...own.clips, guard: 'walk' } } : own;
   return {
     figures: { ...figures, [fig]: clipped, ...(sheathed ? { [sheathed]: { ...clipped, heroRef: sheathRef } } : {}), ...(held ? Object.fromEntries(Object.entries(held).map(([w, n]) => [n, { ...clipped, heroRef: heldRefs[w] }])) : {}) },
-    entity: { ...entity, body: { ...entity.body, ...(sheathed ? { figure: sheathed } : {}), layers: POSE_LAYERS }, rule: { ...entity.rule, ...actionWall(entity.rule), combat: { ...COMBAT, ...(run ? { run: true } : {}), ...(sheathed ? { drawn: fig, sheathed } : {}), ...(held && Object.keys(held).length ? { held } : {}) } } },
+    entity: { ...entity, body: { ...entity.body, ...(sheathed ? { figure: sheathed } : {}), layers: POSE_LAYERS }, rule: { ...entity.rule, ...actionWall(entity.rule), combat: { ...COMBAT, ...(run ? { run: true } : {}), ...(stance ? { ...stance, always: true } : {}), ...(sheathed ? { drawn: fig, sheathed } : {}), ...(held && Object.keys(held).length ? { held } : {}) } } },
   };
 }
 
@@ -2903,6 +2938,11 @@ export function buildingStage(B0) {
     ...(B.headroom !== undefined ? { headroom: B.headroom } : {}),
     // (its rooms' light designed, `plot`: era/stage.js)
     ...(B.plot !== undefined ? { plot: B.plot } : {}),
+    // (its air, `atmosphere`, and its torches burning live, `fire`: era/stage.js, fire/fire.js)
+    ...(B.atmosphere !== undefined ? { atmosphere: B.atmosphere } : {}),
+    ...(B.fire !== undefined ? { fire: B.fire } : {}),
+    // (its own grade, over the world's on this level: gradeOf)
+    ...(B.grade !== undefined ? { grade: readGrade(B.grade) } : {}),
   };
 }
 
@@ -2966,7 +3006,7 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   const brule = { ...(actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, null) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
   const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}) }), moves, startingGrants(G));
   const A = armedPilot(G, { ...P.entities[0], transform: { pos: spawn, heading } }, cam);
-  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null;
+  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
   // the chase faced on the boss: behind the hero on the line from it, low, its look lifted toward it
   const camera = { ...P.camera, ...(actionOrbit ? { steer: 'orbit', ...ACTION_ORBIT } : {}), ...L.camera, face: boss.id };
   const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
@@ -2982,7 +3022,7 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   return { tool: 'create_sketch', args: { title: name, manifest }, ends: { spawn, heading, exit: spawn.slice() } };
 }
 
-function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, sheathRef = null, heldRefs = null, goal = null, goalCast = null, extra = null, legend = null, story = null, carryFrom = null, party = null, castFigures = null, audio = null } = {}) {
+function buildingLevelOrder(G, stage, { ref, heroRef, start = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, sheathRef = null, heldRefs = null, goal = null, goalCast = null, extra = null, legend = null, story = null, carryFrom = null, party = null, castFigures = null, audio = null } = {}) {
   const name = title ?? `${G.name ?? G.id} · ${stage.level}`;
   // (its sounds and score, a game on the sound sheet and the cue sheet: runner.js sheetOf, as a trail's are)
   let base = { ...stage.manifest, title: name, ...(mechanics?.play ? { play: mechanics.play } : {}), ...(audio ? { audio } : {}) };
@@ -3029,7 +3069,10 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   // (or third person), the hero's own chase, every arg as it was
   const cam = G.camera ?? null, top = cam === 'top-down';
   if (cam === 'side') throw new Error(`levels: a side camera runs a trail's lane, and '${stage.level}' is a building with none; play it top-down, fixed or third-person`);
-  const controls = `${top ? `W A S D  move${!pilot && !moves?.gear ? ' · Z  walk' : ''}` : `${walkRun(pilot, moves?.gear ? 'F ' : '')} · A / D  turn`} · Space  jump${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}${shotItem(G) ? ` · ${FIRE_LEGEND}` : ''}${movesLegend(moves)}${X?.legend ? ` · ${X.legend}` : ''}${legend ? ` · ${legend}` : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
+  // (an action hero on the orbit camera moves by the camera, W A S D, and looks with the mouse or the right stick: never
+  // the tank's A / D turn)
+  const orbiting = cam === 'orbit' && carriesStrike(G);
+  const controls = `${top || orbiting ? `W A S D  move${orbiting && holdsGuard(G) ? ' · F  run' : !pilot && !moves?.gear ? ' · Z  walk' : ''}${orbiting ? ' · mouse / right stick  look' : ''}` : `${walkRun(pilot, moves?.gear ? 'F ' : '')} · A / D  turn`} · Space  ${spaceWord(G)}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}${shotItem(G) ? ` · ${FIRE_LEGEND}` : ''}${movesLegend(moves)}${X?.legend ? ` · ${X.legend}` : ''}${legend ? ` · ${legend}` : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
   // (AN ACTION HERO indoors, the orbit and a blow, as on a trail: it moves in the camera's frame under the orbit that
   // locks on, and where the run made its sheathed twin its blade goes to its back and the fist is in its hands)
   // (and in a tall room it stands back and looks up, so the height is seen: `tall`, controllable/rules-basic.js; a building
@@ -3039,12 +3082,15 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}) }), moves, startingGrants(G));
   const inputs = [...(P.events?.inputs ?? []), ...(mechanics?.inputs ?? []), ...(X?.inputs ?? [])];
   const events = { ...(P.events || {}), ...(inputs.length > (P.events?.inputs?.length ?? 0) ? { inputs } : {}) };
-  const A = armedPilot(G, { ...P.entities[0], transform: { pos: cx ? spawn : steppedIn(plan, spawn, heading), heading } }, cam);
-  const camera = top ? { rule: 'overhead', target: 'hero', ...OVERHEAD } : cam === 'fixed' ? { rule: 'fixed', target: 'hero', stations: fixedStations(ends) } : actionOrbit ? { ...P.camera, steer: 'orbit', ...ACTION_ORBIT, tall: true } : A.camera ?? partyChase(G, P.camera);
-  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null, figs0 = fighter ? fighter.figures : P.figures;
+  // (a level that opens in the pit it fights in starts the hero on its sand, tasks.js layTasks `start`)
+  const A = armedPilot(G, { ...P.entities[0], transform: { pos: start ? start.slice() : cx ? spawn : steppedIn(plan, spawn, heading), heading } }, cam);
+  const camera = top ? { rule: 'overhead', target: 'hero', ...OVERHEAD } : cam === 'fixed' ? { rule: 'fixed', target: 'hero', stations: fixedStations(ends) } : actionOrbit ? orbitChase(G, P.camera, true) : A.camera ?? partyChase(G, P.camera);
+  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null, figs0 = fighter ? fighter.figures : P.figures;
   const pilot0 = { figures: X?.figures ? { ...figs0, ...X.figures } : figs0, entities: [piloted(fighter ? fighter.entity : A.entity), ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}) };
   // the story's share (its quests, its party; its moments bind to a building's start and goal), as a stage's
-  const play0 = base.play ?? null, { pilotPart, play } = storyPart(G, stage, ends, null, pilot0, play0, { story, carryFrom, party, castFigures });
+  const play0 = base.play ?? null, told = storyPart(G, stage, ends, null, pilot0, play0, { story, carryFrom, party, castFigures });
+  // (its HUD in the world's look, as on a trail: withHudLook; a world with neither a `hud` nor a rail's look, as it was)
+  const { pilotPart, play } = G.hud ?? railLook(G) ? withHudLook(G, told.pilotPart, told.play) : told;
   let manifest = armLevel(G, { ...base, ...pilotPart, ...(play !== play0 ? { play: withBookUi(G, play) } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf() });
   // (and is ranked on its results, game/rank.js: its par counted from its tasks; a building's game is made from its
   // `level` as the page is resolved, so the rank is said there)
@@ -3054,6 +3100,6 @@ function buildingLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStat
   if (manifest.styleMeter && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, style: true, vitals: vitalsOf(G), ways: waysOf(manifest.level?.mechanics) }) };
   // (the world's interface on a building's page too, as a walk's (stageLevelOrder): its HUD on mana-ui, and with it the
   // talk box its scenes are said in)
-  if (G.ui !== undefined && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null }), ...(G.ui.map !== undefined ? { map: G.ui.map } : {}), ...(G.ui.inventory !== undefined ? { inventory: G.ui.inventory } : {}), ...(G.ui.phone !== undefined ? { phone: G.ui.phone } : {}) } };
+  if ((G.ui !== undefined || railLook(G)) && !manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: { ...levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, ...heroCalled(G) }), ...(G.ui?.map !== undefined ? { map: G.ui.map } : {}), ...(G.ui?.inventory !== undefined ? { inventory: G.ui.inventory } : {}), ...(G.ui?.phone !== undefined ? { phone: G.ui.phone } : {}) } };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends };
 }

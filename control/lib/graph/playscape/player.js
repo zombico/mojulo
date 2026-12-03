@@ -106,7 +106,8 @@ const LIBRARY_WALK = { 'quaternius-ual': { speed: 1.6, stride: 2 } };
 /** The legend's words for a hero on a library: the keys run, Z held walks (the platform rule's `walkSpeed`; a pad's
  *  stick walks tilted and runs pushed). */
 export const HERO_WALK_RUN = 'W / S  run · Z  walk';
-export const HERO_GAIT_STRIDE = Object.freeze({ jog: 1.72, walk: 1.14 });
+// (the sprint's 2.93 m a cycle as the door's sprint covers it, 0.55 s a cycle, on the canonical adult heroes)
+export const HERO_GAIT_STRIDE = Object.freeze({ jog: 1.72, walk: 1.14, sprint: 2.93 });
 
 /**
  * Which clip plays each runtime state. Without a library, the hero's own by the clips it has (forward jogs, runs or
@@ -127,7 +128,10 @@ export function playerStates(clipNames, library = null, gaits = []) {
   // over a library's run whose hips drop further than a run's do (RUN_BOB: the Quaternius jog crouches a fifth of its hip
   // height each stride, and reads as a bounce); the library plays the rest (its walk, its idle, its jump)
   const L = LIBRARY_STATES[library], runOwn = (gaits ?? []).includes('jog') && has.has('jog') && libraryBob(library, L.forward) > RUN_BOB;
-  return { ...own, ...L, ...(runOwn ? { forward: 'jog', strafe: 'jog' } : {}) };
+  // (and the hero's OWN SPRINT where its motion carries one, a vibe that moved it (gameworld/hero-vibe.js): its stride, its
+  // reach and what its hands carry its own, over the library's)
+  const sprintOwn = (gaits ?? []).includes('sprint') && has.has('sprint');
+  return { ...own, ...L, ...(runOwn ? { forward: 'jog', strafe: 'jog' } : {}), ...(sprintOwn ? { sprint: 'sprint' } : {}) };
 }
 
 /** How far a run's hips may rise and fall each stride, as a share of the hip height (a person's run: 6 to 10%). */
@@ -238,7 +242,7 @@ export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 
       id, pilotable: true,
       // a person, not a suit: a jog of under 4 m/s, a hop of about a metre, a short wind-up; the stride is the run
       // cycle's length at that speed, so the feet keep pace with the ground
-      rule: { type: 'platform', speed: pace.speed, ...(walk ? { walkSpeed: walk.speed, walkStride: walk.stride } : {}), turn: 2.6, jumpSpeed: 6.5, jumpWindup: library ? 0.15 : 0.08, stride: pace.stride, eye: 0, collideRadius: pilot ? pilot.rule.collideRadius : 0.3, collideHeight: pilot ? pilot.rule.collideHeight : 1.7, step: 0.3, ...(rule || {}) },
+      rule: { type: 'platform', speed: pace.speed, ...(walk ? { walkSpeed: walk.speed, walkStride: walk.stride } : {}), turn: 2.6, jumpSpeed: 6.5, jumpWindup: library ? 0.15 : 0.08, stride: pace.stride, ...(states.sprint === 'sprint' ? { sprintStride: HERO_GAIT_STRIDE.sprint } : {}), eye: 0, collideRadius: pilot ? pilot.rule.collideRadius : 0.3, collideHeight: pilot ? pilot.rule.collideHeight : 1.7, step: 0.3, ...(rule || {}) },
       body: { type: 'figure-rig', figure: id },
       transform: { pos: [0, -4, 0], heading: Math.PI / 2 },
     }],

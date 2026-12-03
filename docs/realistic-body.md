@@ -224,7 +224,10 @@ worn on a body segment (a clasp, a bracer, a satchel) rides the tailor's cloth o
 on the relational head (`headgear/realistic.js`, hero laws 23): a band traced round the skull over the hair with a gem
 pinned at its front, or a crown fitted over the hair (each meridian bridged, then cleared crest by crest) with its ribbon,
 a brim, and the wizard's cone; one part a colour, pinned to the head's skin where the head bone alone carries it. The
-hair is kept under them. It depicts adults: a child or chibi cast asked of it is that cast's stylized
+hair is kept under them. The great helm (`greatHelm`) is the one that shuts the head in: such a crown with no brim, its
+band low at the nape, set flush on a plate wrapped all the way round from the brow to under the chin (held flat across
+the face, the ears inside it), a dark slit across the eyes and a brass bar down from it; the face is never seen. A
+gameworld hero wears it, and armour, from its adornment page's `wear` (`gameworld/adornment.js`). It depicts adults: a child or chibi cast asked of it is that cast's stylized
 figure instead, its colours keyed the same.
 
 The relational head (`head: 'relational'`, `hero-relational-head.js`) replaces the landmark head's parts with its own.

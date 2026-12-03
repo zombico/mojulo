@@ -26,6 +26,10 @@ export function heroMintArgs(mint) {
 /** The ops that remake the hero stored as `prev` (its manifest, or null) from `order`. */
 export function heroRemakeOps(order, prev = null) {
   const was = isObj(prev?.hero) ? prev.hero : null;
+  // (the door's own words a spec may carry, the painted finish and the rim light: the row's, beside its hero, set as the
+  // mint sets them, never into the hero's record)
+  const { bake, rim, ...own } = isObj(order.spec) ? order.spec : {};
+  if (isObj(order.spec) && (bake !== undefined || rim !== undefined)) order = { ...order, spec: own };
   // the base is remade as a mint makes it (the calibrated walk) when a motion page follows (the book's hero and cast);
   // a figure with no motion page keeps the walk it was stored with, or gets the calibrated one
   const keep = !order.motion && !isObj(order.spec?.motion) && was && isObj(was.motion);
@@ -40,5 +44,7 @@ export function heroRemakeOps(order, prev = null) {
   // (and its own fit, solved once and stamped: layered.js withFaceFit)
   const ops = [{ op: 'set', path: '/hero', value: heroRecord(stampHero(withFaceFit(withRolledFace(spec, was)), was)) }];
   if (order.mint?.toon) ops.push({ op: 'set', path: '/toon', value: order.mint.toon });
+  if (bake !== undefined) ops.push({ op: 'set', path: '/bake', value: bake });
+  if (rim !== undefined) ops.push({ op: 'set', path: '/rim', value: rim });
   return ops;
 }
