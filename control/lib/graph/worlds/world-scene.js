@@ -777,9 +777,13 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // the entity-body loop below skips these entries. Runs BEFORE the material/AO/texture channels
   // so they see the decoded faces. The recipe stores only the ref; the decode is LRU-memoized
   // per bound file. No meshRef entries ⇒ every existing payload is untouched.
+  // `solid: true` on a placement stands it as one box collider, its placed bounds (a piloted world's hero is stopped by
+  // it and stands on it: coarse on purpose, a table blocks whole); absent, it is scenery walked through, as it was.
+  const meshColliders = [];
   if (payload && sketch.manifest.figures && typeof sketch.manifest.figures === 'object') {
     for (const [name, rawSpec] of Object.entries(sketch.manifest.figures)) {
       if (!rawSpec || typeof rawSpec !== 'object' || typeof rawSpec.meshRef !== 'string') continue;
+      if (rawSpec.solid !== undefined && typeof rawSpec.solid !== 'boolean') throw new Error(`figures.${name}.solid is true (it stands as a box the hero is stopped by) or false`);
       const { SketchRepository } = await import('@/lib/db/repositories/sketches');
       const src = SketchRepository.getByRef(rawSpec.meshRef);
       if (!src) throw new Error(`figures.${name}: meshRef '${rawSpec.meshRef}' is not a stored sketch`);
@@ -823,6 +827,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // winding would drop faces, so the operator asserts the mesh is a clean solid.
       const tagged = rawSpec.singleSide === true ? meshFaces.map((f) => ({ ...f, singleSide: true })) : meshFaces;
       payload.faces = [...(Array.isArray(payload.faces) ? payload.faces : []), ...tagged];
+      if (rawSpec.solid === true && meshFaces.length) {
+        const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+        for (const f of meshFaces) for (const c of f.corners) for (let k = 0; k < 3; k++) { if (c[k] < lo[k]) lo[k] = c[k]; if (c[k] > hi[k]) hi[k] = c[k]; }
+        const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
+        meshColliders.push({ min: lo.map(r3), max: hi.map(r3), of: `mesh:${name}` });
+      }
     }
   }
 
@@ -1466,6 +1476,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (Array.isArray(sketch.manifest.colliders) && sketch.manifest.colliders.length) payload.colliders = sketch.manifest.colliders;
     // structures (above): a box for each tier and plinth step of each tower, so a walker stands on its terraces
     if (structureColliders.length) payload.colliders = [...(payload.colliders || []), ...structureColliders];
+    // a placed model stood `solid` (the meshRef block above): its box joins them
+    if (meshColliders.length) payload.colliders = [...(payload.colliders || []), ...meshColliders];
     if (parkedColliders.length) payload.colliders = [...(payload.colliders || []), ...parkedColliders];
     // (and the crawl spaces under them, `crawl: true`: veils the runtime's sight reads, worlds/controllable/veil.js `under`)
     if (parkedUnders) payload.veils = [...(payload.veils ?? []), ...parkedUnders];

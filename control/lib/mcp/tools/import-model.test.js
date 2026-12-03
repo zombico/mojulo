@@ -11,6 +11,7 @@ import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { latestBoundMesh } from '@/lib/graph/scene/mesh-store.js';
 import { WORLD_KINDS } from '@/lib/graph/worlds/world-kinds.js';
 import { modelPack } from '@/lib/graph/worlds/controllable/model-figure.js';
+import { resolveWorldScene } from '@/lib/graph/worlds/world-scene.js';
 import { person, boxGlb } from '@/lib/graph/import/test-figures.js';
 
 // files on this machine, as a person brings them: a crate as an OBJ in centimetres, a person in a T as a GLB
@@ -76,5 +77,23 @@ describe('create_character({ from }): a character made elsewhere', () => {
     await expect(createCharacterHandler({ from: block })).rejects.toThrow(/reads as a prop.*mint_solid\(\{ kind: 'model'/);
     await expect(createCharacterHandler({ from: man, spec: { cast: 'male' } })).rejects.toThrow(/takes from, as\?, height\?/);
     await expect(createCharacterHandler({ from: man, as: 'animal' })).rejects.toThrow(/`as: 'hero'`.*`as: 'mascot'`/);
+  });
+});
+
+describe('a model made elsewhere placed in a piloted blockout', () => {
+  it('stands as scenery walked through, or `solid` as a box of its placed bounds the hero is stopped by', async () => {
+    await mintSolidHandler({ kind: 'model', spec: { from: block }, ref: 'imp_block' });
+    const hero = { id: 'hero', pilotable: true, transform: { pos: [0, -4, 0.2] }, rule: { type: 'platform', collideRadius: 0.3 }, body: { type: 'mesh', shape: 'box', size: [0.5, 0.5, 1.7], color: '#c33' } };
+    const level = (prop) => ({ manifest: { kind: 'greybox', blocks: [{ at: [0, 0, 0], size: [10, 10, 0.2] }], entities: [hero], figures: { prop } }, title: null });
+    const placed = { meshRef: 'imp_block', transform: { pos: [2, 1, 0.2], scale: 2 } };
+    const loose = (await resolveWorldScene(level(placed))).payload;
+    expect(loose.faces.some((f) => f.group === 'mesh:prop')).toBe(true);
+    expect(loose.colliders.map((c) => c.of)).toEqual(['floor']);
+    const { colliders } = (await resolveWorldScene(level({ ...placed, solid: true }))).payload;
+    const box = colliders.find((c) => c.of === 'mesh:prop');
+    // (the 1 m cube, scaled twice, stands 2 m every way, on the floor where it was placed)
+    expect(box.max.map((v, k) => v - box.min[k])).toEqual([2, 2, 2]);
+    expect(box.min[2]).toBeCloseTo(0.2, 3);
+    await expect(resolveWorldScene(level({ ...placed, solid: 'yes' }))).rejects.toThrow(/figures\.prop\.solid is true/);
   });
 });

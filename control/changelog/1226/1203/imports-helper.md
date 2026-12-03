@@ -13,3 +13,6 @@
   blockout, an imported character among them (`figures: { hero: { modelRef } }`). Piloted, its blocks stand as box
   colliders the hero is stopped by and stands on (a turned block by its bounds), and they stay its blockout, never read
   as a shooter's cover. An unpiloted greybox renders as it did.
+- A model placed by `meshRef` can be stood `solid: true`: one box collider, its placed bounds (turned and scaled), that a
+  piloted hero is stopped by and stands on, in any world with a hero. Coarse on purpose (a table blocks whole). Without
+  the word a placed model is scenery walked through, as before.

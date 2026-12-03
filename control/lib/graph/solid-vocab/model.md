@@ -52,7 +52,7 @@ The readout's `gate` is the machine gate: the rig posed through the bends a char
 
 ## Using it
 
-- In a world, an object stands as scenery: `figures: { stool: { meshRef: '<ref>', transform: { pos: [x, y, 0], rotZ?, scale? } } }`.
+- In a world, an object stands as scenery: `figures: { stool: { meshRef: '<ref>', transform: { pos: [x, y, 0], rotZ?, scale? } } }`. `solid: true` stands it as one box, its placed bounds, that a piloted hero is stopped by and stands on (coarse on purpose: a table blocks whole, nobody walks under it); without it the hero walks through. A `greybox` blockout takes both, and a hero (`entities`).
 - A character plays as a body: `figures: { hero: { modelRef: '<ref>', height? } }`, the hero entity's body `{ type: 'figure-rig', figure: 'hero' }`. Its states are the clip library's, retargeted (its own clips in the file are not played yet).
 - `export_model({ ref })` exports it (a character skinned, on the vajra's bones).
 

@@ -11,7 +11,7 @@
  *     tone  floor | wall | prop | edge (floor by default)
  *   figures  the world's figures map, read where every world reads it (worlds/world-scene.js): a model made elsewhere
  *            (mint_solid kind 'model') stands in the blockout as scenery by `{ meshRef, transform: { pos, rotZ?, scale? } }`
- *            and plays as its hero by `{ modelRef }` or `{ heroRef }`
+ *            (`solid: true` a box its hero is stopped by) and plays as its hero by `{ modelRef }` or `{ heroRef }`
  *   entities, camera, pilot  a controllable world's (the controllable card): a hero piloted through the blockout. With
  *            them the blocks stand as colliders, boxes the hero is stopped by and stands on (a turned block by its
  *            bounds); without them the page is as it was
