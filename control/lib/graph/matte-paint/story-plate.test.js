@@ -52,5 +52,27 @@ describe('a story plate (matte-paint/story-plate.js)', () => {
     const C = readPlate({ hour: 'night', crystal: { who: 'casval', ref: 'g-cast-casval' } }).plate;
     expect(Buffer.from(paintPlate(C, { W: 96, H: 54, cast: { crystal: img } }).rgba).equals(Buffer.from(paintPlate(C, { W: 96, H: 54 }).rgba))).toBe(false);
   });
-});
 
+  it('stands its people on a stage built in 3D: inside the whole picture, outside its near ground under the painted sky', () => {
+    expect(readPlate({ hour: 'storm', stage: 'hall' }).plate.stage).toBe('hall');
+    expect(readPlate({ hour: 'day' }).plate).not.toHaveProperty('stage');
+    expect(readPlate({ stage: 'moon' }).errors.join()).toMatch(/stage is where its people stand.*hall/);
+    const W = 96, H = 54, plain = (rgb, rows = [0, H]) => { const img = { width: W, height: H, data: new Uint8ClampedArray(W * H * 4) }; for (let y = rows[0]; y < rows[1]; y++) for (let x = 0; x < W; x++) img.data.set([...rgb, 255], (y * W + x) * 4); return img; };
+    const at = (p, x, y) => [...p.rgba.subarray((y * W + x) * 4, (y * W + x) * 4 + 3)];
+    // (inside: a green room is the picture, the night's sky nowhere in it; the same bytes each time; darker where it is dimmed)
+    const night = readPlate({ hour: 'night', ranks: 1, stage: 'dungeon' }).plate;
+    const room = { img: plain([40, 200, 40]), inside: true };
+    const a = paintPlate(night, { W, H, stage: room }), b = paintPlate(night, { W, H, stage: room });
+    expect(Buffer.from(a.rgba).equals(Buffer.from(b.rgba))).toBe(true);
+    const [r, g, bl] = at(a, 48, 4);
+    expect(g).toBeGreaterThan(r * 1.5);
+    expect(g).toBeGreaterThan(bl * 1.5);
+    expect(at(paintPlate(night, { W, H, stage: { ...room, dim: 0.5 } }), 48, 4)[1]).toBeLessThan(g);
+    // (outside: the sky the plate's own, the ground the stage's)
+    const day = readPlate({ hour: 'day', ranks: 1, stage: 'meadow' }).plate;
+    const out = paintPlate(day, { W, H, stage: { img: plain([200, 40, 200], [Math.round(H * 0.8), H]), inside: false } }), bare = paintPlate(day, { W, H });
+    expect(at(out, 48, 2)).toEqual(at(bare, 48, 2));
+    const [pr, pg] = at(out, 48, H - 3);
+    expect(pr).toBeGreaterThan(pg * 1.5);
+  });
+});

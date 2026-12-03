@@ -8,7 +8,8 @@
  *   plateCast(plate, { getSketch }) → Promise<{ cast: { figure?, crystal? }, says: [string] }>: each named character's
  *                                     cut-out; one that cannot be had (no sketch, no browser) is said, and its
  *                                     silhouette stands
- *   castPlatePng(plate, { W, H, getSketch }) → Promise<{ png, says }>: the plate painted with its cast
+ *   castPlatePng(plate, { W, H, getSketch }) → Promise<{ png, says }>: the plate painted with its cast, on its stage
+ *                                     where it names one (story-stage.js)
  *
  * Not pure: the browser, and the cut-outs' cache (front-plates.js, beside the start screen's).
  */
@@ -46,8 +47,23 @@ export async function plateCast(plate, { getSketch }) {
   return { cast, says };
 }
 
-/** The plate painted with its cast (see the header). */
+/** The plate painted with its cast (see the header): on its stage (story-stage.js) where it names one, the character
+ *  stood in it; where the stage cannot be made, its cut-out on the painted ground. */
 export async function castPlatePng(plate, { W = 960, H = 540, getSketch }) {
+  if (plate?.stage) {
+    try {
+      const { stagePicture } = await import('./story-stage.js');
+      const { stage, says } = await stagePicture(plate, { W, H, getSketch });
+      if (stage) {
+        // (a character the stage could not stand, cut out over it)
+        const rest = stage.cast ? { cast: {}, says: [] } : await plateCast(plate, { getSketch });
+        return { png: platePng(plate, { W, H, cast: rest.cast, stage }), says: [...says, ...rest.says] };
+      }
+    } catch (e) {
+      const { cast, says } = await plateCast(plate, { getSketch });
+      return { png: platePng(plate, { W, H, cast }), says: [`plate.stage: '${plate.stage}' was not built (${String(e?.message || e).split('\n')[0]}); painted ground instead`, ...says] };
+    }
+  }
   const { cast, says } = await plateCast(plate, { getSketch });
   return { png: platePng(plate, { W, H, cast }), says };
 }

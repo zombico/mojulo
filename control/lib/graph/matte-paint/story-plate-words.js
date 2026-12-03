@@ -7,9 +7,14 @@
  * plate is painted with that character cut out of its figure, drawn as the game draws it, in the silhouette's place.
  * Where none can be cut out (no browser, no sketch), the silhouette stands.
  *
+ * A plate may say its STAGE (PLATE_STAGES, story-cube.js): the ground its people stand on built in 3D from the
+ * storybook cube and shot with them in it (story-stage.js), outside under the painted sky and far, inside a room of the
+ * castle that is the whole picture. Absent, the painted ground, as it was.
+ *
  * Pure.
  */
 import { LANDMARK_KINDS } from './far-things.js';
+import { STORY_STAGES } from './story-cube.js';
 
 export const PLATE_HOURS = Object.freeze(['day', 'dawn', 'dusk', 'night', 'storm']);
 export const PLATE_GROUNDS = Object.freeze(['meadow', 'sand', 'rock', 'none']);
@@ -21,7 +26,10 @@ export const PLATE_VIEWS = Object.freeze(['front', 'three-quarter', 'profile', '
 // and the sketch the game settled it to (`ref`, game/flow-plates.js castPlates)
 const WORD = /^[a-z][a-z0-9-]*$/, REF = /^[\w.:-]+$/;
 /** The words a plate may say, and how many dragons a sky holds at most. */
-export const PLATE_WORDS = Object.freeze({ keys: Object.freeze(['hour', 'far', 'ranks', 'sea', 'wood', 'ground', 'road', 'figure', 'dragons', 'crystal', 'glow', 'seed']), dragons: 9, ranks: 3 });
+export const PLATE_WORDS = Object.freeze({ keys: Object.freeze(['hour', 'far', 'ranks', 'sea', 'wood', 'ground', 'road', 'figure', 'dragons', 'crystal', 'glow', 'stage', 'seed']), dragons: 9, ranks: 3 });
+/** Where a plate's people stand, built in 3D (story-cube.js): outside, its near ground under the painted sky; inside, the
+ *  whole picture a room of the castle. */
+export const PLATE_STAGES = Object.freeze(Object.keys(STORY_STAGES));
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
@@ -62,8 +70,9 @@ export function readPlate(v, at = 'plate') {
   if (v.crystal !== undefined && typeof v.crystal !== 'boolean' && !isObj(v.crystal)) errors.push(`${at}.crystal is true or false, or { who }: a character of the game shut in it`);
   if (v.glow !== undefined && !PLATE_GLOWS.includes(v.glow)) errors.push(`${at}.glow is one of ${PLATE_GLOWS.join(', ')}`);
   if (v.seed !== undefined && !Number.isInteger(v.seed)) errors.push(`${at}.seed is a whole number`);
+  if (v.stage !== undefined && !PLATE_STAGES.includes(v.stage)) errors.push(`${at}.stage is where its people stand, built in 3D: ${PLATE_STAGES.join(', ')}`);
   if (errors.length) return { errors, plate: null };
-  return { errors, plate: { hour, far, ranks, sea: !!v.sea, wood: !!v.wood, ground, road: !!v.road, figure, dragons, crystal, glow: v.glow ?? null, seed: v.seed ?? 1 } };
+  return { errors, plate: { hour, far, ranks, sea: !!v.sea, wood: !!v.wood, ground, road: !!v.road, figure, dragons, crystal, glow: v.glow ?? null, ...(v.stage !== undefined ? { stage: v.stage } : {}), seed: v.seed ?? 1 } };
 }
 
 

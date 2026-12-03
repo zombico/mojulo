@@ -21,7 +21,10 @@
  *     seed     its dice
  *   paintPlate(plate, { W, H, cast }) → { W, H, rgba }   the plate, painted (sRGB, opaque); `cast` { figure?, crystal? }
  *                                                     the named characters' cut-outs (story-plate-cast.js makes them),
- *                                                     each laid in its silhouette's place; none, the silhouettes
+ *                                                     each laid in its silhouette's place; none, the silhouettes;
+ *                                                     `stage` { img, inside, dim?, cast?, at? } its stage's picture
+ *                                                     (story-stage.js): inside the whole picture, outside the near
+ *                                                     ground, the people in it (`cast`) standing at `at`
  *   plateKey(plate, W, H) / plateTexture(key)          a data URL by its key, painted once a process
  *
  * Pure: seeded dice only (era/dirt.js); the same words, the same bytes.
@@ -84,10 +87,10 @@ function lay(C, img, x0, y0, w, h, { haze = 0, air = [0, 0, 0], light = 1 } = {}
 }
 /** A shape's coverage at a pixel, from its signed distance in pixels (negative inside): a pixel's soft edge. */
 const cov = (d) => clamp(0.5 - d, 0, 1);
-function fill(C, box, sdf, colourAt) {
+function fill(C, box, sdf, colourAt, alpha = 1) {
   const [x0, y0, x1, y1] = box;
   for (let y = Math.max(0, Math.floor(y0)); y < Math.min(C.H, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(C.W, Math.ceil(x1)); x++) {
-    const d = sdf(x + 0.5, y + 0.5), a = cov(d);
+    const d = sdf(x + 0.5, y + 0.5), a = cov(d) * alpha;
     if (a > 0) put(C, x, y, colourAt(x + 0.5, y + 0.5, d), a);
   }
 }
@@ -155,6 +158,16 @@ function dragonParts(phase) {
 // by two a pixel (it is drawn smaller than it was captured), lit (`tint` × `shade`), rimmed on the `rimSide` where its
 // alpha falls away toward the light, or seen `through` glass (its colour drawn toward the glass's, held under it)
 const LIN = Array.from({ length: 256 }, (_, u) => lin(u));
+// A STAGE's picture (straight-alpha sRGB RGBA at the plate's size, story-stage.js) laid over the canvas, lit
+function layStage(C, img, { tint, shade }) {
+  if (img.width !== C.W || img.height !== C.H) throw new Error(`a stage is painted at the plate's size (${C.W}×${C.H}), not ${img.width}×${img.height}`);
+  const D = img.data;
+  for (let i = 0, n = C.W * C.H; i < n; i++) {
+    const a = D[i * 4 + 3] / 255;
+    if (a <= 0) continue;
+    put(C, i % C.W, Math.floor(i / C.W), [LIN[D[i * 4]] * tint[0] * shade, LIN[D[i * 4 + 1]] * tint[1] * shade, LIN[D[i * 4 + 2]] * tint[2] * shade], a);
+  }
+}
 function layCut(C, img, fx, fy, h, { tint, shade = 1, rim = null, rimSide = 1, through = null }) {
   const { width: iw, height: ih, data } = img, sc = h / ih, w = iw * sc, x0 = fx - w / 2, y0 = fy - h;
   const at = (u, v) => { const i = Math.min(iw - 1, Math.max(0, Math.floor(u))), j = Math.min(ih - 1, Math.max(0, Math.floor(v))); return (j * iw + i) * 4; };
@@ -177,10 +190,17 @@ function layCut(C, img, fx, fy, h, { tint, shade = 1, rim = null, rimSide = 1, t
   }
 }
 
-export function paintPlate(plate, { W = 960, H = 540, cast = {} } = {}) {
+export function paintPlate(plate, { W = 960, H = 540, cast = {}, stage = null } = {}) {
   const P = plate, T = HOURS[P.hour], S = (P.seed | 0) * 131 + 17, C = canvas(W, H);
   const zen = L(T.zen), hor = L(T.hor), key = L(T.key), hy = Math.round(H * 0.6);
   const sunAt = T.sun ? [T.sun[0] * W, hy - T.sun[1] * hy] : null;
+  // a STAGE built in 3D (story-stage.js): inside, a room of the castle that is the whole picture, under the hour's light a
+  // little; outside, its near ground (and the people in it) laid over the painted world in the ground's place
+  const inside = !!stage?.inside, lit = { tint: mix3([1, 1, 1], key, 0.35), shade: mix(1, T.land, inside ? 0.35 : 0.5) * (stage?.dim ?? 1) };
+  if (inside) layStage(C, stage.img, lit);
+  let summit = null;
+  const lightOf = T.land;
+  if (!inside) {
   // the SKY: the zenith down to the horizon's glow, the sun's light round it, stars at night
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const t = Math.min(1, y / hy) ** 1.4;
@@ -206,7 +226,7 @@ export function paintPlate(plate, { W = 960, H = 540, cast = {} } = {}) {
     for (let y = Math.max(0, Math.floor(sunAt[1] - r * 6)); y < Math.min(H, sunAt[1] + r * 6); y++) for (let x = Math.max(0, Math.floor(sunAt[0] - r * 6)); x < Math.min(W, sunAt[0] + r * 6); x++) add(C, x, y, key, (T.moon ? 0.15 : 0.45) * Math.exp(-Math.hypot(x - sunAt[0], y - sunAt[1]) / (r * 1.4)));
     fill(C, [sunAt[0] - r - 2, sunAt[1] - r - 2, sunAt[0] + r + 2, sunAt[1] + r + 2], (x, y) => Math.hypot(x - sunAt[0], y - sunAt[1]) - r, () => mix3(key, [1, 1, 1], T.moon ? 0.5 : 0.8));
   }
-  const lightOf = T.land, far = mix3(hor, zen, 0.25), air = (k) => ({ air: far, haze: k });
+  const far = mix3(hor, zen, 0.25), air = (k) => ({ air: far, haze: k });
   const sun3 = T.sun ? [0.4 - (T.sun[0] - 0.5), 0.6 * (T.sun[0] - 0.5) * 2, Math.max(0.15, T.sun[1])] : [0, 0.3, 0.6];
   const ramps = Object.fromEntries(Object.entries(RAMPS).map(([k, r]) => [k, r]));
   // the RANKS: mountains behind, the back rank tall and snowed and nearly the sky's, each nearer one lower, less hazed
@@ -234,7 +254,6 @@ export function paintPlate(plate, { W = 960, H = 540, cast = {} } = {}) {
     put(C, x, y, c, 1);
   }
   // the FAR THING: standing on the horizon (a footed one on its own mountain), its colours the land's, lit by the hour
-  let summit = null;
   if (P.far) {
     const fh = H * P.far.size, wm = 80, hm = 80, ppm = Math.max(1, Math.round(fh / hm));
     const f = paintFarThing({ what: 'landmark', kind: P.far.kind, seed: P.far.seed, W: wm, H: hm, ppm, stone: RAMPS.stone, roof: RAMPS.roof, grass: RAMPS.grass, far: [T.hor, T.hor, T.zen], sun: [T.sun ? (T.sun[0] - 0.5) * 2 : 0.4, 0.7, 0.3] });
@@ -251,9 +270,11 @@ export function paintPlate(plate, { W = 960, H = 540, cast = {} } = {}) {
     const th = H * 0.09, tw = th * (t.W / t.H);
     for (let x = -((hash3(1, 9, S) * tw) | 0); x < W; x += tw) lay(C, t, x, (P.sea ? shoreY : hy) + H * 0.02 - th, tw, th, { ...air(0.12), light: mix(1, lightOf, 0.9) });
   }
+  }
   // the near GROUND: a rise from the plate's foot, lit across toward the sun, its grass flecked; its ROAD toward the far thing
   const groundTop = (x) => H * 0.8 - H * 0.06 * Math.sin((x / W) * Math.PI * 1.2 + 0.6) - H * 0.02 * vnoise(x / 40, 0.5, S + 7);
-  if (P.ground !== 'none') {
+  if (stage && !inside) layStage(C, stage.img, lit);
+  else if (!stage && P.ground !== 'none') {
     const R = P.ground === 'sand' ? RAMPS.sand : P.ground === 'rock' ? RAMPS.rock : RAMPS.grass, at = (t) => { const r = R.map(L), l = r.length - 1, x = clamp(t * l, 0, l), i = Math.min(l - 1, Math.floor(x)); return mix3(r[i], r[i + 1], x - i); };
     const tx = P.far ? W / 2 + P.far.at * W * 0.4 : W * 0.6;
     for (let x = 0; x < W; x++) {
@@ -268,13 +289,15 @@ export function paintPlate(plate, { W = 960, H = 540, cast = {} } = {}) {
       }
     }
   }
-  // the GLOW at the far thing's summit: amber (the Amber) or the crystal's cold light
-  if (P.glow && summit) {
-    const g = L(P.glow === 'amber' ? '#ffb341' : '#9fe8ff'), R = W * 0.09;
-    for (let y = Math.max(0, Math.floor(summit[1] - R)); y < Math.min(H, summit[1] + R); y++) for (let x = Math.max(0, Math.floor(summit[0] - R)); x < Math.min(W, summit[0] + R); x++) add(C, x, y, g, 0.9 * Math.exp(-Math.hypot(x - summit[0], y - summit[1]) / (R * 0.22)));
+  // the GLOW at the far thing's summit: amber (the Amber) or the crystal's cold light; inside, in the hand of the one
+  // the stage stands (the Amber held), or round the crystal
+  const SA = stage?.at ?? null, glowAt = inside ? (SA ? (P.crystal ? [SA.x, SA.y - SA.h * 0.5] : [SA.x + SA.side * SA.h * 0.16, SA.y - SA.h * 0.52]) : null) : summit;
+  if (P.glow && glowAt) {
+    const g = L(P.glow === 'amber' ? '#ffb341' : '#9fe8ff'), R = inside ? H * 0.22 : W * 0.09;
+    for (let y = Math.max(0, Math.floor(glowAt[1] - R)); y < Math.min(H, glowAt[1] + R); y++) for (let x = Math.max(0, Math.floor(glowAt[0] - R)); x < Math.min(W, glowAt[0] + R); x++) add(C, x, y, g, (inside && P.crystal ? 0.45 : 0.9) * Math.exp(-Math.hypot(x - glowAt[0], y - glowAt[1]) / (R * 0.22)));
   }
   // the DRAGONS: wheeling round the far thing's summit (else the sky's middle), the nearer bigger, darker against the sky
-  if (P.dragons) {
+  if (P.dragons && !inside) {
     const c0 = summit ?? [W * 0.5, hy * 0.45];
     for (let i = 0; i < P.dragons; i++) {
       const a = hash3(i, 21, S) * Math.PI * 2, r = W * (0.1 + 0.2 * hash3(i, 22, S)), s = W * (0.045 + 0.06 * hash3(i, 23, S)), x = c0[0] + Math.cos(a) * r, y = c0[1] - H * 0.06 + Math.sin(a) * r * 0.45, flip = hash3(i, 24, S) < 0.5 ? 1 : -1, parts = dragonParts(hash3(i, 25, S));
@@ -283,40 +306,42 @@ export function paintPlate(plate, { W = 960, H = 540, cast = {} } = {}) {
     }
   }
   // the CRYSTAL: a tall hexagonal prism in the foreground, faceted, a cold light in it and the prince shut inside
+  // (on a stage, round the one it stands there, who is in the picture already: the facets glass over them)
+  const shut = !!(stage?.cast && SA && P.crystal);
   if (P.crystal) {
-    const cx = W * 0.5, base = H * 0.95, ch = H * 0.62, cw = ch * 0.3, face = [[-1, 0.12], [-0.45, 0], [0.45, 0], [1, 0.12]];
+    const cx = shut ? SA.x : W * 0.5, base = shut ? SA.y + SA.h * 0.05 : H * 0.95, ch = shut ? SA.h * 1.18 : H * 0.62, cw = ch * 0.3, face = [[-1, 0.12], [-0.45, 0], [0.45, 0], [1, 0.12]];
     const ice = L('#8fd8f0'), deep = L('#1b4a6a');
     // (its glow behind it)
     for (let y = Math.max(0, base - ch * 1.3); y < H; y++) for (let x = Math.max(0, Math.floor(cx - cw * 2)); x < Math.min(W, cx + cw * 2); x++) add(C, x, y, ice, 0.35 * Math.exp(-Math.hypot((x - cx) / cw, (y - (base - ch * 0.5)) / (ch * 0.6)) * 1.6));
     // (the prince inside, dim behind the facets)
     const fs = ch * 0.62, fy = base - ch * 0.12, cut = cast.crystal ?? null;
-    if (!cut) fill(C, [cx - fs * 0.3, fy - fs * 1.05, cx + fs * 0.3, fy + 2], (px, py) => partsD(FIGURE_PARTS.prince, px, py, cx, fy, fs), () => deep.map((v) => v * 0.6));
+    if (!cut && !shut) fill(C, [cx - fs * 0.3, fy - fs * 1.05, cx + fs * 0.3, fy + 2], (px, py) => partsD(FIGURE_PARTS.prince, px, py, cx, fy, fs), () => deep.map((v) => v * 0.6));
     const edges = [];
     // (its facets, each a quad from base to the pointed top, the light side bright, glassy over the figure)
     for (let i = 0; i < 3; i++) {
       const [x0, d0] = face[i], [x1, d1] = face[i + 1], top = base - ch, tip = base - ch * 1.22;
       const quad = [[cx + x0 * cw, base - d0 * cw * 0.6], [cx + x1 * cw, base - d1 * cw * 0.6], [cx + x1 * cw, top - d1 * cw * 0.6], [cx, tip], [cx + x0 * cw, top - d0 * cw * 0.6]];
       const tone = [0.45, 0.25, 0.7][i];
-      fill(C, [cx - cw - 2, tip - 2, cx + cw + 2, base + 2], (px, py) => polyD(px, py, quad), (px, py, d) => mix3(deep, ice, tone + 0.3 * smooth(-3, 0, d) + 0.15 * (vnoise(px / 20, py / 60, S + 31 + i) - 0.5)).map((v) => v));
+      fill(C, [cx - cw - 2, tip - 2, cx + cw + 2, base + 2], (px, py) => polyD(px, py, quad), (px, py, d) => mix3(deep, ice, tone + 0.3 * smooth(-3, 0, d) + 0.15 * (vnoise(px / 20, py / 60, S + 31 + i) - 0.5)).map((v) => v), shut ? 0.38 + 0.12 * i : 1);
       // (its edges caught by the light: a bright line down each facet's sides)
       const edge = () => { for (let e = 0; e < quad.length; e++) { const [ax, ay] = quad[e], [bx, by] = quad[(e + 1) % quad.length]; fill(C, [Math.min(ax, bx) - 3, Math.min(ay, by) - 3, Math.max(ax, bx) + 3, Math.max(ay, by) + 3], (px, py) => segD(px, py, ax, ay, bx, by) - 0.6, () => mix3(ice, [1, 1, 1], 0.6)); } };
       edge(); edges.push(edge);
       // (alpha: the facets glassy, the figure read through them)
-      if (!cut) for (let y = Math.max(0, Math.floor(tip)); y < Math.min(H, base); y++) for (let x = Math.max(0, Math.floor(cx - cw)); x < Math.min(W, cx + cw); x++) if (polyD(x + 0.5, y + 0.5, quad) < -1) { const d2 = partsD(FIGURE_PARTS.prince, x + 0.5, y + 0.5, cx, fy, fs); if (d2 < 0) put(C, x, y, deep.map((v) => v * 0.45), 0.55); }
+      if (!cut && !shut) for (let y = Math.max(0, Math.floor(tip)); y < Math.min(H, base); y++) for (let x = Math.max(0, Math.floor(cx - cw)); x < Math.min(W, cx + cw); x++) if (polyD(x + 0.5, y + 0.5, quad) < -1) { const d2 = partsD(FIGURE_PARTS.prince, x + 0.5, y + 0.5, cx, fy, fs); if (d2 < 0) put(C, x, y, deep.map((v) => v * 0.45), 0.55); }
     }
     // (a character of the game shut in it, cut out of its own figure: read through the glass, cold, the edges over it)
     if (cut) { layCut(C, cut, cx, fy, fs, { tint: [1, 1, 1], shade: 0.85, through: { colour: ice, k: 0.4, alpha: 0.82 } }); for (const edge of edges) edge(); }
   }
   // (the crystal's shards round its foot)
   if (P.crystal) for (let i = 0; i < 7; i++) {
-    const cx = W * 0.5 + (hash3(i, 41, S) - 0.5) * H * 0.55, base = H * 0.95 + H * 0.02 * hash3(i, 42, S), h = H * (0.05 + 0.12 * hash3(i, 43, S)), w = h * 0.28, lean = (hash3(i, 44, S) - 0.5) * h * 0.6;
+    const k = shut ? SA.h / (H * 0.62 / 1.18) : 1, cx = (shut ? SA.x : W * 0.5) + (hash3(i, 41, S) - 0.5) * H * 0.55 * k, base = (shut ? SA.y + SA.h * 0.06 : H * 0.95) + H * 0.02 * hash3(i, 42, S) * k, h = H * (0.05 + 0.12 * hash3(i, 43, S)) * k, w = h * 0.28, lean = (hash3(i, 44, S) - 0.5) * h * 0.6;
     const tri = [[cx - w, base], [cx + w, base], [cx + w * 0.4 + lean, base - h * 0.8], [cx + lean, base - h]];
     fill(C, [cx - w - h, base - h - 2, cx + w + h, base + 2], (px, py) => polyD(px, py, tri), (px) => mix3(L('#1b4a6a'), L('#8fd8f0'), px < cx + lean * 0.5 ? 0.35 : 0.75));
   }
   // the FIGURE: a character of the game cut out of its own figure, drawn as the game draws it, lit a little by the hour
   // (its colours kept: the hour's key over it, the land's light under it) and rimmed on its sun side, its shadow at its
   // feet
-  if (P.figure && cast.figure) {
+  if (P.figure && stage?.cast) { /* (the stage stood them in its picture) */ } else if (P.figure && cast.figure) {
     const fs = H * P.figure.size, fx = W / 2 + P.figure.at * W * 0.45, fy = groundTop(fx) + fs * 0.02, rimSide = sunAt ? Math.sign(sunAt[0] - fx) || 1 : 1;
     for (let y = Math.floor(fy - fs * 0.04); y < fy + fs * 0.04; y++) for (let x = Math.floor(fx - fs * 0.3); x < fx + fs * 0.3; x++) put(C, x, y, mix3(zen, [0, 0, 0], 0.8), 0.45 * Math.exp(-(((x - fx) / (fs * 0.16)) ** 2) - (((y - fy) / (fs * 0.018)) ** 2)));
     layCut(C, cast.figure, fx, fy, fs, { tint: mix3([1, 1, 1], key, 0.35), shade: mix(1, T.land, 0.5), rim: mix3(key, [1, 1, 1], 0.3), rimSide });
@@ -350,5 +375,5 @@ export function plateTexture(plate, { W = 960, H = 540 } = {}) {
   return URLS.get(k);
 }
 /** The plate as PNG bytes (an export writes them to a file). */
-export function platePng(plate, { W = 960, H = 540, cast } = {}) { const p = paintPlate(plate, { W, H, cast }); return encodePngRgba(Buffer.from(p.rgba), W, H); }
+export function platePng(plate, { W = 960, H = 540, cast, stage } = {}) { const p = paintPlate(plate, { W, H, cast, stage }); return encodePngRgba(Buffer.from(p.rgba), W, H); }
 export { hexOf };

@@ -243,6 +243,8 @@ describe('the approach', () => {
     const people = game.flow.steps.opening.slides.flatMap((x) => [x.plate?.figure, x.plate?.crystal]).filter((G) => G?.who);
     expect(people.map((G) => G.ref)).toEqual(people.map((G) => steps.find((st) => st.ref === G.ref)?.ref));
     expect(people.map((G) => G.ref.replace(/^g-/, ''))).toEqual(['hero-equipped', 'cast-olric', 'cast-casval', 'hero-equipped-skin-exile', 'hero-equipped-skin-exile']);
+    // (each stood on a stage built in 3D: Olric in the castle's hall, Casval's crystal in its dungeon, Artesia outside)
+    expect(CERES_OPENING.map((x) => x.plate.stage ?? null)).toEqual([null, 'meadow', 'hall', 'dungeon', 'road', 'shore']);
     const L0 = steps.find((x) => x.key === `level-${REGIONS[0].id}-0`).order.manifest;
     expect(L0.mounts).toBeUndefined();
     // (every map page its region's map on M and its radar, in the game's look, gameworld/city-map.js planMap)

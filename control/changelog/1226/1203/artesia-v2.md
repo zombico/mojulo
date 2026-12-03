@@ -43,6 +43,21 @@
   - Where a character cannot be cut out (it is not made yet, or there is no browser), its silhouette stands and the
     export says why (`story_plates.says`).
   - A plate that names no one reads and paints as it did. The start screen's cut-outs and their cache are unchanged.
+- **A slide's people stand in a stage built in 3D.** A plate may name a `stage`, a domain of the storybook cube
+  (`matte-paint/story-cube.js`, a small geocube in the plates' look: a meadow and its worn way, a sand shore, the
+  castle's great hall and its dungeon). The stage is shot with the character in it, at its idle (`matte-paint/story-stage.js`).
+  - The camera is solved from the plate's words: the horizon on the plate's horizon, the feet where the figure stands,
+    the figure's height its `size`.
+  - Outside, the character stands where the ground between it and the camera is evenest, so the grass does not hide
+    its legs; on the road it stands on the way itself. Only the near ground and the character are kept (matted over
+    black and white, the character masked by a shot of it alone): the painted sky, mountains, far citadel and wood stay
+    the plate's, and the stage is lit by the hour.
+  - Inside, the room is the whole picture. A stage may carry its own colours over the cube's and be laid darker than
+    the hour: the dungeon is cold dark stone.
+  - The Fable's opening: Artesia at her post in the meadow, Olric in the castle's great hall, Casval's crystal in the
+    castle dungeon, Artesia on the road toward the citadel at dusk and on the shore at dawn.
+  - Where the stage cannot be built (no browser), the plate falls back to the cut-out on painted ground and says so.
+    A plate that names no stage paints as it did.
 - **Ceres is an island, with the citadel at its centre** (`ceresIsland` in `gameworld/artesia.js`, now the fable
   rail's world). Its megaworld is a mandala rather than a chain:
   - the coast road is the outer ring and Lagoona the shore beyond it;
@@ -71,9 +86,11 @@
     - A dense map's sketch laws (pace, dead air, interest) pass and it is deterministic.
     - A plate's cut-out is laid deterministically, and every name in the Fable's opening settles to a figure the run
       makes.
+    - The stage's camera puts the feet and head on the rows asked; the storybook cube reads; a stage is laid
+      deterministically, and inside it no sky shows.
     - `test:changed` passes.
-  - **Eyes:** the person looks at the citadel, the six slides with their cast, the citadel on Lagoona's skyline and
-    the slice played.
+  - **Eyes:** the person looks at the citadel, the six slides with their cast on their stages, the citadel on
+    Lagoona's skyline and the slice played.
     None of that is claimed here.
 - **Not yet:** the exported game still ships every zone as a level. Exporting the Lagoona slice alone, with the
   other zones only on its horizon, is the next step.
