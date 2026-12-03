@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { horizonOf, HORIZON } from './far-horizon.js';
 import { stampMegaworld, worldPlaces, worldBearing } from './megaworld.js';
+import { gameStages } from './levels.js';
+import { farSignatures } from './far-signature.js';
 
 // THE HORIZON COMPOSED BY BEARING: what a zone sees of the rest of its world, by geography (rise, distance, the land
 // between), never by rule.
@@ -51,5 +53,21 @@ describe('the horizon composed by bearing', () => {
     // (pure; none without a megaworld)
     expect(horizonOf(world(HIGH), [], 'b1')).toEqual(horizonOf(world(HIGH), [], 'b1'));
     expect(horizonOf({ id: 'w', levels }, [], 'a1')).toBeNull();
+  });
+
+  it('is laid on every painted backdrop of a zone by the game\'s stages, its world\'s horizon turning it on', () => {
+    const W = { ...world(HIGH), style: { horizon: true } }, stages = gameStages(W), maps = stages.filter((s) => s.section === 'map');
+    expect(maps.length).toBeGreaterThan(0);
+    // (each map's backdrop carries its zone's slots, as composed from the stages)
+    const F = farSignatures(W, stages);
+    for (const s of maps) expect(s.manifest.level.backdrop.slots).toEqual(horizonOf(W, stages, s.level, { signatures: F }).slots);
+    expect(maps.find((s) => s.level === 'a1').manifest.level.backdrop.slots[0]).toMatchObject({ zone: 'core', role: 'core' });
+    // (no horizon, no backdrop: as it was; no megaworld, as it was; a backdrop's own slots kept)
+    expect(gameStages(world(HIGH)).some((s) => s.manifest?.level?.backdrop !== undefined)).toBe(false);
+    const { megaworld: _m, links: _l, topology: _t, start: _s, ...flat } = W;
+    expect(gameStages({ ...flat, links: W.links, start: W.start, topology: 'interconnected' }).some((s) => s.manifest?.level?.backdrop?.slots)).toBe(false);
+    const own = [{ ...horizonOf(W, stages, 'a1').slots[0], turn: 0.25 }];
+    const kept = gameStages({ ...W, levels: { ...W.levels, a1: { ...W.levels.a1, style: { horizon: { slots: own } } } } }).find((s) => s.level === 'a1' && s.section === 'map');
+    expect(kept.manifest.level.backdrop.slots).toEqual(own);
   });
 });

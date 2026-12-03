@@ -372,4 +372,9 @@
     under the page's own air, as tall as it stands in the sky (painted stronger, held under a max). Its landmark stands
     on its mountain's shoulder; a tower stands where the way to it is shut, and water before an isle a ship reaches.
     Nearer zones are painted nearer, so depth keeps its order.
-  - **No change without slots.** A page without slots draws as before. No game lays slots yet.
+  - **No change without slots.** A page without slots draws as before.
+- **The horizon laid on a megaworld's pages** (`gameworld/levels.js`): a megaworld whose backdrop is on (a world's or a
+  level's `horizon`) lays each zone's horizon on every painted backdrop of that zone, a map's and a trail's alike. Its
+  way on is the frame's aim: a map faces its goal, a trail its walk. A backdrop that brings its own `slots` keeps them;
+  a world without a megaworld, or without a backdrop, is as it was. Far zones are now painted 48 to 110 m out, past the
+  kit's own near skirt and short of its first ridge, so a small one reads as distant land, not a rock at the edge.

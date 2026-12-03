@@ -52,10 +52,12 @@ export const BACKDROP_RANKS = Object.freeze({
   planet: Object.freeze({ size: 11, elevation: 24, side: 0.35, px: 160 }),
   // (a COMPOSED HORIZON's zones, planHorizon: a zone's true height in the sky painted as a painter draws it, stronger and
   // held under `max`, a ridge one step out (`ref`, its rise over its distance) as tall as the middle rank reads (`refAngle`,
-  // degrees); painted `near` metres past the land's edge one step out (`from` steps), `far` metres `to` steps out; a
+  // degrees); painted `near` metres past the land's edge one step out (`from` steps), `far` metres `to` steps out (past
+  // a kit's green skirt, before its first blue ridge (isekai-meadow's layers at 45 and 120 m): a far zone stands beyond
+  // the near land, never on it as a rock would); a
   // mound never narrower than `breadth` times its height; a landmark `landmark` of its zone's height, a core's `core`,
   // standing on its land (`perch`: up its mountain's shoulder, on a mesa's top))
-  horizon: Object.freeze({ ref: 0.0625, refAngle: 16, max: 30, near: 12, far: 70, from: 0.8, to: 3.8, breadth: 1.8, landmark: 0.55, core: 0.8, before: 4, sea: 10, perch: Object.freeze({ peak: 0.45, crag: 0.45, massif: 0.5, mesa: 0.8 }) }),
+  horizon: Object.freeze({ ref: 0.0625, refAngle: 16, max: 30, near: 48, far: 110, from: 0.8, to: 3.8, breadth: 1.8, landmark: 0.55, core: 0.8, before: 4, sea: 10, perch: Object.freeze({ peak: 0.45, crag: 0.45, massif: 0.5, mesa: 0.8 }) }),
 });
 
 /** The landmark a place is seen as from afar: a keep for a castle, a tower for a temple or a town's spire, a ruin for a

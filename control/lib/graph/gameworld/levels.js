@@ -44,6 +44,8 @@ import { raceHud, RACE_DIAL } from './race-hud.js';
 import { levelHud } from '../game/hud-mana.js';
 import { interfaceLook } from '../playscape/ui/interface-look.js';
 import { ATLAS_SLICE } from './megaworld.js';
+import { farSignatures } from './far-signature.js';
+import { horizonOf } from './far-horizon.js';
 import { PLAY_GRADE } from '../figures/figure-grades.js';
 import { PARTY_CHASE, STYLISED_FRAME, stylisedChase } from '../playscape/hero-chase.js';
 import { errandLegs, layErrand } from './errand.js';
@@ -357,12 +359,35 @@ export function gameStages(world) {
   // (a trail whose painted backdrop asks for the place ahead, `landmark: 'ahead'` (matte-paint/backdrop.js): the next
   // place the walk leads to painted on its horizon past its exit, a keep for a castle, a tower, a ruin for a crypt)
   aheadLandmarks(out);
+  // (a megaworld's horizon on each zone's painted backdrop: the rest of its world at their bearings, where geography
+  // lets them be seen, gameworld/far-horizon.js)
+  megaworldHorizons(world, out);
   // the style's hour lights the outside of a stage its level's geocube paints (world.js resolveLevel); an outside stage
   // no cube paints (a section in its own kit, a level with no cube, a building, a city, a track…) is lit as before, and
   // says so (`unlit`: stageLevelOrder's advice). An inside has no outside to light. No hour: every stage as it was
   if (!Object.keys(hours).length) return out;
   const lit = (s) => ((s.section === 'trail' || s.section === 'meru') && s.manifest?.geocube !== undefined) || s.section === 'geotown' || s.section === 'geocity' || (s.section === 'map' && s.manifest?.level?.geocube !== undefined);
   return out.map((s) => (hours[s.level] === undefined || s.section === 'interior' || lit(s) ? s : { ...s, unlit: hours[s.level] }));
+}
+
+/** A megaworld's horizon on every painted backdrop of its zones (a trail's `trail.backdrop`, a map's `level.backdrop`):
+ *  each zone's slots, composed once (gameworld/far-horizon.js horizonOf: the rest of the world at their bearings from its
+ *  way on, seen where they clear the land between), laid as the backdrop's `slots`, so the page stays a pure function
+ *  of its manifest. A backdrop that brings its own slots keeps them; a world without a megaworld, or a page without a
+ *  backdrop, is as it was. A map's frame is aimed at its goal, a trail's along its walk: each the zone's way on. */
+function megaworldHorizons(world, out) {
+  if (!world?.megaworld) return;
+  const painted = (s) => (s.section === 'trail' ? s.manifest?.trail?.backdrop : s.section === 'map' ? s.manifest?.level?.backdrop : undefined) || null;
+  if (!out.some(painted)) return;
+  const signatures = farSignatures(world, out), slotsOf = new Map();
+  for (const s of out) {
+    const B = painted(s), words = B === true ? {} : B;
+    if (!words || typeof words !== 'object' || words.slots !== undefined) continue;
+    if (!slotsOf.has(s.level)) slotsOf.set(s.level, horizonOf(world, out, s.level, { signatures })?.slots ?? null);
+    const slots = slotsOf.get(s.level);
+    if (!slots?.length) continue;
+    s.manifest = s.section === 'trail' ? { ...s.manifest, trail: { ...s.manifest.trail, backdrop: { ...words, slots } } } : { ...s.manifest, level: { ...s.manifest.level, backdrop: { ...words, slots } } };
+  }
 }
 
 /** The place each trail stage leads to, painted on its backdrop's horizon where it asks (`landmark: 'ahead'`): the first
