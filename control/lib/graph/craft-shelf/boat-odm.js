@@ -436,8 +436,8 @@ export const BOAT_ODM = {
   'hull-supply-70': {
     kind: 'boat-hull', realm: 'water', label: '70 m supply ship hull', classOf: '70 m military logistics vessel class (twin screws)',
     aliases: ['supply ship hull', 'cargo ship hull', 'logistics ship hull', 'freighter hull'],
-    // (its depth amidships, keel to sheer)
-    dims: { length: 70, beam: 15, depth: 7.5 }, mass: 1400000, mount: 'keel',
+    // (its depth amidships, keel to sheer; its beam its widest, the flare's below the sheer where the sides bow out)
+    dims: { length: 70, beam: 15.2, depth: 7.5 }, mass: 1400000, mount: 'keel',
     perf: { persons: 12, load: 2400000, maxPower: 4600 },
     build: {
       family: 'vee', bow: 'stem',
@@ -802,7 +802,8 @@ export const BOAT_ODM = {
   // ===== a supply ship's upperworks: its house aft, its bridge over it with wings, its funnel, its mast, its crane ======
   'superstructure-supply': {
     kind: 'boat-cabin', realm: 'water', label: 'supply ship house', classOf: '70 m military logistics vessel class',
-    aliases: ['ship house', 'deckhouse', 'accommodation block'],
+    // (never 'deckhouse': a patrol boat's bridge is the shelf's deckhouse)
+    aliases: ['ship house', 'supply ship house', 'accommodation block'],
     dims: { width: 11.2, length: 13.0, height: 8.6 }, mass: 260000, mount: 'deck',
     build: {
       family: 'superstructure',
@@ -820,13 +821,13 @@ export const BOAT_ODM = {
   },
   'funnel-supply': {
     kind: 'boat-cabin', realm: 'water', label: 'supply ship funnel', classOf: '70 m military logistics vessel class',
-    aliases: ['ship funnel', 'stack'],
+    aliases: ['ship funnel', 'supply ship funnel'],
     dims: { width: 3.0, length: 4.0, height: 4.4 }, mass: 18000, mount: 'deck',
     build: { family: 'funnel', height: 4.0, taper: 0.85, rake: 0.6 },
   },
   'crane-deck': {
-    kind: 'boat-arch', realm: 'water', label: 'deck crane', classOf: 'ship\'s cargo crane class',
-    aliases: ['deck crane', 'cargo crane', 'ship crane'],
+    kind: 'boat-arch', realm: 'water', label: 'ship\'s cargo crane', classOf: 'ship\'s cargo crane class',
+    aliases: ['cargo crane', 'ship crane', 'deck cargo crane'],
     dims: { width: 2.0, length: 6.6, height: 7.6 }, mass: 22000, mount: 'deck',
     build: { family: 'davit', height: 7.0, reach: 6.0, drop: 2.2 },
   },
@@ -924,7 +925,7 @@ export const BOAT_ODM = {
   },
   'mast-pyramid-supply': {
     kind: 'boat-arch', realm: 'water', label: 'supply ship mast', classOf: '70 m military logistics vessel class',
-    aliases: ['ship mast', 'radar mast'],
+    aliases: ['ship mast', 'supply ship mast'],
     dims: { width: 2.6, length: 2.6, height: 10 }, mass: 9000, mount: 'deck',
     build: { family: 'pyramid', height: 4.0, widths: [2.6, 1.2], arrays: { at: 0.5, size: 1.1 }, topmast: { height: 5.5, yard: 3.0 } },
   },

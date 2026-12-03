@@ -180,7 +180,8 @@ export const BOAT_ARCHETYPES = {
     // (its stores, its fuel and its cargo)
     payload: 900000,
     reference: { span: 15.4, length: 70, height: 31.3, mtow: 2.93e6, draft: 4.0 },
-    bom: { 'boat-hull': 2, 'boat-shaft': 2, 'boat-cabin': 2, 'boat-arch': 4, 'boat-outboard': 1 },
+    // (its arches the mast, the crane and the davit)
+    bom: { 'boat-hull': 2, 'boat-shaft': 2, 'boat-cabin': 2, 'boat-arch': 3, 'boat-outboard': 1 },
     layout: [
       { id: 'hull', sku: 'hull-supply-70' },
       { id: 'shaft', sku: 'shaft-turbine-ship', at: 'hull.shaftPair', pair: true },
