@@ -1,7 +1,7 @@
 // Metro refacade builders: shrines. Each entry is (b, { L, camHint, cityBox }) → faces, drawn only for
 // a metro box (b.metro); the stock builder draws everything else. See refacade.js.
 //
-// The mosque (b.mosqueVariant: ottoman | persian | sahelian | nusantara | maghrebi) and the Buddhist temple
+// The mosque (b.mosqueVariant: ottoman | persian | sahelian | nusantara | maghrebi | mamluk) and the Buddhist temple
 // (b.templeVariant: pagoda | stupa | tibetan) and the Hindu temple (nagara), each composed on the lot's LONG axis in a local frame
 // (a along, c across, front at a = 0 facing −a) so a long thin lot reads as a precinct with its
 // approach, and sized from the footprint and the seeded z1 (which the seeder takes from the SHORT
@@ -597,6 +597,82 @@ function maghrebi(b, ctx) {
   return G.faces;
 }
 
+const MAMLUK = { stone: '#e2d4b6', stone2: '#d2c09c', ablaq: '#a8503a', dome: '#d6c29c', dome2: '#c4ae86', dark: '#2e2a26', court: '#d8ccb4', timber: '#5a3e2a', rail: '#c8b898', gold: '#d2a63c' };
+
+/** A Mamluk minaret on its square at (a0, c0), its side `mw`, from zb to its crown at zTop: its square shaft banded in
+ *  ablaq, its balcony on its muqarnas, its octagonal tier with its arched niches, its balcony, its round tier, its
+ *  balcony, its pavilion of columns under its bulb and its finial. */
+function mamlukMinaret(G, a0, c0, mw, zb, zTop, pal) {
+  const ac = a0 + mw / 2, cc = c0 + mw / 2, h = zTop - zb, h1 = zb + h * 0.4, h2 = zb + h * 0.66, h3 = zb + h * 0.8, r = mw / 2;
+  G.boxL(a0, a0 + mw, c0, c0 + mw, zb, h1, { side: pal.stone, top: pal.stone2 });
+  const W = G.wallsL(a0, a0 + mw, c0, c0 + mw, zb);
+  for (const k of ['front', 'back', 'left', 'right']) {
+    for (let i = 0; i < 3; i++) { const t = (h1 - zb) * (0.3 + i * 0.22); W[k].rect(0, t, mw, t + (h1 - zb) * 0.03, pal.ablaq, mw * 0.01); }
+    W[k].arch(mw * 0.36, mw * 0.64, (h1 - zb) * 0.76, (h1 - zb) * 0.88, mw * 0.04, pal.dark, null, { seg: 6, pointed: true });
+  }
+  const balcony = (z, rr, n) => {
+    G.latheL(ac, cc, [[rr * 0.8, z - rr * 0.35], [rr * 1.25, z]], n, pal.stone2, { capTop: pal.stone2 });
+    G.latheL(ac, cc, [[rr * 1.22, z], [rr * 1.22, z + rr * 0.42]], n, pal.rail);
+  };
+  balcony(h1, r * 1.05, 8);
+  G.latheL(ac, cc, [[r * 0.92, h1], [r * 0.92, h2]], 8, (i) => (i % 2 ? pal.stone : pal.stone2));
+  balcony(h2, r * 0.85, 12);
+  G.latheL(ac, cc, [[r * 0.66, h2], [r * 0.66, h3]], 12, pal.stone);
+  balcony(h3, r * 0.62, 12);
+  const zp = h3 + h * 0.07, cr = r * 0.5;
+  for (let k = 0; k < 8; k++) { const t = (k / 8) * TAU, a = ac + dmath.cos(t) * cr, c = cc + dmath.sin(t) * cr, q = r * 0.06; G.boxL(a - q, a + q, c - q, c + q, h3, zp, pal.stone); }
+  G.latheL(ac, cc, [[cr * 1.15, zp], [cr * 1.15, zp + h * 0.012]], 10, pal.stone2, { capTop: pal.stone2 });
+  const zq = zp + h * 0.012, br = cr * 0.95, zf = zTop - h * 0.03;
+  G.latheL(ac, cc, [[br * 0.8, zq], [br * 1.1, zq + br * 0.6], [br * 0.9, zq + br * 1.3], [br * 0.4, zq + br * 1.9], [0, zf]], 10, pal.dome);
+  G.latheL(ac, cc, [[br * 0.08, zf], [br * 0.05, zTop - h * 0.008], [0, zTop]], 6, pal.gold);
+}
+
+/**
+ * The MAMLUK mosque (a Sultan Hasan, a Qalawun, a Cairo street's jami'): its front to the street in ablaq, courses of
+ * pale and red stone, its tall portal recessed under its pointed hood, its windows paired in pointed arches in their
+ * tall recesses, cresting along its top; its founder's tomb at its front corner under a carved stone dome on its drum;
+ * its minaret of tiers at its other front corner standing over all.
+ */
+function mamluk(b, ctx) {
+  const G = localKit(b, ctx);
+  const { A, C, z0, H } = G;
+  const pal = { ...MAMLUK, ...(b.churchPalette?.wall ? { stone: b.churchPalette.wall } : {}) };
+  const pz = z0 + Math.min(H * 0.01, 0.4), mg = C * 0.04, C0 = mg, C1 = C - mg, a0 = mg + C * 0.05, a1 = A - mg, cH = C / 2;
+  const mw = clamp(H * 0.09, C * 0.08, C * 0.14), wh = Math.min(H * 0.22, C * 0.24);
+  G.boxL(0, A, 0, C, z0, pz, { side: pal.stone2, top: pal.court });
+  // ── its hall: its front of ablaq, its windows, its cresting ──
+  G.boxL(a0, a1, C0, C1 - mw, pz, pz + wh, { side: pal.stone, top: pal.stone2 });
+  const hw = G.wallsL(a0, a1, C0, C1 - mw, pz), fl = hw.len.front;
+  for (const k of ['front', 'left', 'right']) for (let i = 1; i < 12; i += 2) { const t = (wh * i) / 12; hw[k].rect(0, t, hw.len[k], t + wh / 12, pal.ablaq, wh * 0.004); }
+  const pw = Math.min(fl * 0.2, wh * 0.55), ds = fl * 0.42 - pw / 2;
+  G.bays(hw.front, fl, Math.max(4, Math.round(fl / (wh * 0.42))), (w, s, bay) => {
+    if (Math.abs(s - fl * 0.42) < pw * 0.8) return;
+    w.recess(s - bay * 0.32, wh * 0.12, s + bay * 0.32, wh * 0.84, bay * 0.05, mixHex(pal.stone, pal.dark, 0.25), null);
+    for (const d of [-1, 1]) w.arch(s + d * bay * 0.14 - bay * 0.09, s + d * bay * 0.14 + bay * 0.09, wh * 0.3, wh * 0.56, bay * 0.04, pal.dark, null, { seg: 6, pointed: true });
+  });
+  for (const k of ['left', 'right']) G.bays(hw[k], hw.len[k], Math.max(3, Math.round(hw.len[k] / (wh * 0.5))), (w, s, bay) => w.arch(s - bay * 0.12, s + bay * 0.12, wh * 0.4, wh * 0.66, bay * 0.04, pal.dark, null, { seg: 6, pointed: true }));
+  const cq = wh * 0.035;
+  for (let c = C0 + cq; c < C1 - mw - cq * 2; c += cq * 3.2) G.boxL(a0, a0 + cq * 1.4, c, c + cq * 1.6, pz + wh, pz + wh + cq * 3, pal.stone);
+  // ── its portal: proud of its front, its tall niche under its pointed hood, its door ──
+  const pd = Math.min(a0 - 0.1, wh * 0.08), ph = wh * 1.25, pc0 = C0 + ds, pc1 = pc0 + pw;
+  G.boxL(a0 - pd, a0, pc0, pc1, pz, pz + ph, { side: pal.stone, top: pal.stone2 });
+  const pf = G.wallL(a0 - pd, pc0, pz, [0, 1], [-1, 0]);
+  for (let i = 1; i < 14; i += 2) { const t = (ph * i) / 14; pf.rect(0, t, pw, t + ph / 14, pal.ablaq, ph * 0.003); }
+  pf.arch(pw * 0.18, pw * 0.82, 0, ph * 0.6, pw * 0.1, mixHex(pal.dark, pal.stone, 0.25), null, { seg: 8, pointed: true, frame: pw * 0.05 });
+  pf.recess(pw * 0.34, 0, pw * 0.66, ph * 0.3, pw * 0.04, pal.timber, null);
+  // ── its tomb at its front corner: its chamber, its stepped transition, its drum, its carved dome ──
+  const dw = Math.min((C1 - C0) * 0.34, (a1 - a0) * 0.4), dz = pz + wh * 1.3, dc = C0 + dw / 2, da = a0 + dw / 2, dr = dw * 0.42;
+  G.boxL(a0, a0 + dw, C0, C0 + dw, pz + wh, dz, { side: pal.stone, top: pal.stone2 });
+  G.latheL(da, dc, [[dw * 0.5, dz], [dr * 1.06, dz + dw * 0.08]], 8, pal.stone2);
+  G.latheL(da, dc, [[dr, dz + dw * 0.08], [dr, dz + dw * 0.26]], 16, (i) => (i % 2 ? pal.stone : pal.stone2));
+  const zd = dz + dw * 0.26;
+  G.latheL(da, dc, [[dr, zd], [dr * 0.97, zd + dr * 0.4], [dr * 0.84, zd + dr * 0.8], [dr * 0.6, zd + dr * 1.15], [dr * 0.28, zd + dr * 1.42], [0, zd + dr * 1.6]], 16, (i, k) => ((i + k) % 2 ? pal.dome : pal.dome2));
+  G.latheL(da, dc, [[dr * 0.05, zd + dr * 1.58], [dr * 0.03, zd + dr * 1.9], [0, zd + dr * 1.95]], 6, pal.gold);
+  // ── its minaret at its other front corner ──
+  mamlukMinaret(G, a0 - mw * 0.0, C1 - mw, mw, pz, z0 + H, pal);
+  return G.faces;
+}
+
 const NUSANTARA = { brick: '#9a5f48', brick2: '#86523f', plaster: '#e4ddcb', plaster2: '#d3cbb7', roof: '#4d4038', roof2: '#43372f', soffit: '#2e2620', timber: '#5d4332', stone: '#9d968a', gold: '#b99a52', dark: '#2a211b', yard: '#bdb6a6' };
 
 function nusantara(b, ctx) {
@@ -1060,7 +1136,7 @@ function nagara(b, ctx) {
 export const SHRINES = {
   mosque: (b, ctx) => {
     const v = b.mosqueVariant || 'ottoman';
-    return v === 'persian' ? persian(b, ctx) : v === 'sahelian' ? sahelian(b, ctx) : v === 'nusantara' ? nusantara(b, ctx) : v === 'maghrebi' ? maghrebi(b, ctx) : ottoman(b, ctx);
+    return v === 'persian' ? persian(b, ctx) : v === 'sahelian' ? sahelian(b, ctx) : v === 'nusantara' ? nusantara(b, ctx) : v === 'maghrebi' ? maghrebi(b, ctx) : v === 'mamluk' ? mamluk(b, ctx) : ottoman(b, ctx);
   },
   temple: (b, ctx) => {
     const v = b.templeVariant || 'pagoda';

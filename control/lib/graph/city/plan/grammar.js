@@ -63,6 +63,7 @@ const GREEN_OF = Object.freeze({
   jakarta: { street: 0.5, median: 0.6, park: 0.85, plaza: 0.55, court: 0.5, stride: 9, walk: 2.0, palms: 0.45, conifers: 0, shrubs: 0.5, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
   mumbai: { street: 0.55, median: 0.5, park: 0.8, plaza: 0.5, court: 0.45, stride: 9, walk: 2.0, palms: 0.4, conifers: 0, shrubs: 0.4, trees: ['schefflera', 'beech'], conifer: 'fir', palm: 'coconut' },
   casablanca: { street: 0.55, median: 0.7, park: 0.7, plaza: 0.55, court: 0.4, stride: 10, walk: 2.2, palms: 0.6, conifers: 0, shrubs: 0.35, trees: ['acacia', 'schefflera'], conifer: 'fir', palm: 'washingtonia' },
+  cairo: { street: 0.55, median: 0.7, park: 0.7, plaza: 0.55, court: 0.4, stride: 10, walk: 2.2, palms: 0.5, conifers: 0, shrubs: 0.35, trees: ['acacia', 'schefflera'], conifer: 'fir', palm: 'date' },
   gulf: { street: 0.5, median: 0.85, park: 0.6, plaza: 0.6, court: 0.3, stride: 10, walk: 2.6, palms: 0.75, conifers: 0, shrubs: 0.3, trees: ['schefflera'], conifer: 'fir', palm: 'date' },
 });
 

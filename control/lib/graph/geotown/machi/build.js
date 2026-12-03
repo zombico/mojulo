@@ -1843,3 +1843,151 @@ export function jamaaOf(S, Rg, R) {
   const H = zb + 2.4;
   return built(out, [[cu0 - 0.5, cv0 - 0.8, cu1 + 0.5, v1, wh + 3], [mu - r, mv - r, mu + r, mv + r, H]], [m, cv0 - 0.8], H);
 }
+
+// ── EGYPT's buildings ─────────────────────────────────────────────────────────────────────────────────────────────────
+/** Ablaq on a front plane at v (facing −v): courses of stone in two colours, `k` metres each, over [u0, u1] from z0 to
+ *  z1, the darker every other course. */
+function ablaqAt(u0, u1, z0, z1, v, k, pale, dark) {
+  const out = [];
+  for (let z = z0, i = 0; z < z1 - 0.01; z += k, i++) if (i % 2) out.push(panel(u0, u1, z, Math.min(z + k, z1), v, 'stone', dark));
+  return [panel(u0, u1, z0, z1, v + 0.005, 'stone', pale), ...out];
+}
+/** A mashrabiya out from a front plane v = 0 over [u - w/2, u + w/2] from z: its box of turned timber lattice on its
+ *  corbels, its sides latticed, its little cornice over it. */
+function mashrabiyaAt(u, z, w, h, hex) {
+  const u0 = u - w / 2, u1 = u + w / 2, d = 0.65, out = [];
+  out.push(...box(u0 + 0.1, -d * 0.7, u1 - 0.1, 0, z - 0.4, z, 'timber', dim(hex, 0.85), ['+v']), ...box(u0, -d, u1, 0, z, z + 0.12, 'timber', hex, ['+v']));
+  out.push(F([[u0, -d, z + 0.12], [u1, -d, z + 0.12], [u1, -d, z + h], [u0, -d, z + h]], [0, -1, 0], 'recess', '#2a2018'), ...grille(u0 + 0.05, u1 - 0.05, z + 0.12, z + h, d + 0.01, hex));
+  for (const s of [-1, 1]) out.push(F([[u + s * w / 2, -d, z + 0.12], [u + s * w / 2, 0, z + 0.12], [u + s * w / 2, 0, z + h], [u + s * w / 2, -d, z + h]], [s, 0, 0], 'timber', hex));
+  out.push(...box(u0 - 0.08, -d - 0.12, u1 + 0.08, 0, z + h, z + h + 0.18, 'timber', hex, ['+v']));
+  return out;
+}
+/** A dovecote on a roof at (u, v) from z: a tapered timber frame of rungs, its box on top. */
+function dovecoteAt(u, v, z, hex) {
+  const out = [], a = 1.0, b = 0.6, h = 4.2;
+  for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(...beam([u + su * a, v + sv * a, z], [u + su * b, v + sv * b, z + h], 0.05, 'timber', hex));
+  for (let k = 1; k < 5; k++) { const t = k / 5, r = a + (b - a) * t, zz = z + h * t; for (const [p, q] of [[[-r, -r], [r, -r]], [[r, -r], [r, r]], [[r, r], [-r, r]], [[-r, r], [-r, -r]]]) out.push(...beam([u + p[0], v + p[1], zz], [u + q[0], v + q[1], zz], 0.03, 'timber', hex)); }
+  out.push(...box(u - b - 0.15, v - b - 0.15, u + b + 0.15, v + b + 0.15, z + h, z + h + 0.9, 'timber', dim(hex, 0.8)));
+  return out;
+}
+
+/**
+ * An old CAIRENE HOUSE (a bayt) built to its lane: its ground storey of ablaq, courses of pale and red stone, its door
+ * in a pointed arch (a shop's opening on some); its upper storeys of plaster washed sand or ochre, a mashrabiya of
+ * turned timber out over the lane on its corbels on each, small windows behind their shutters; its roof a terrace behind
+ * its parapet, a wind catcher (a malqaf) to the north on some, a satellite dish on others.
+ */
+export function baytOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, g = 3.6, uh = 3.2, n = P.storeys, top = g + (n - 1) * uh, face = pick(R, C.bayt);
+  const at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  out.push(...box(0, v0, w, v1, 0, top, 'plaster', face, ['top']), ...at(ablaqAt(0, w, 0, g, -0.01, 0.4, C.stone, C.ablaq)));
+  // its door in a pointed arch, its frame of stone; a shop's opening beside it on some
+  const dw = 1.3, du = R() < 0.5 ? Math.min(0.8, w * 0.15) : Math.max(w - 2.3, w * 0.55);
+  out.push(...at([panel(du - 0.25, du + dw + 0.25, 0, 2.95, -0.02, 'stone', C.stone), ...archAt(du, du + dw, 0.02, 2.3, -0.03, 0.55, pick(R, C.door))]));
+  if (w > 6.5 && R() < 0.5) { const a = du < w / 2 ? du + dw + 0.8 : 0.6, b = Math.min(w - 0.6, a + 2.4); if (b - a > 1.4) out.push(...at([panel(a, b, 0.02, 2.6, -0.03, 'recess', '#3a2c22')])); }
+  // its upper storeys: a mashrabiya on each, small shuttered windows beside it
+  for (let f = 1; f < n; f++) {
+    const z = g + (f - 1) * uh, mw = Math.min(3.0, w * 0.42), mu = w * (0.3 + 0.4 * R());
+    if (R() < 0.75) out.push(...at(mashrabiyaAt(Math.min(w - mw / 2 - 0.3, Math.max(mw / 2 + 0.3, mu)), z + 0.7, mw, 2.0, pick(R, C.mashrabiya))));
+    for (const u of [0.5, w - 1.3]) if (Math.abs(u + 0.4 - mu) > mw / 2 + 0.6 && R() < 0.7) out.push(...at([panel(u, u + 0.8, z + 1.0, z + 2.2, -0.01, 'recess', C.recess), panel(u - 0.25, u, z + 1.0, z + 2.2, -0.02, 'shutter', pick(R, C.mashrabiya)), panel(u + 0.8, u + 1.05, z + 1.0, z + 2.2, -0.02, 'shutter', pick(R, C.mashrabiya))]));
+  }
+  out.push(...flatRoof(0, v0, w, v1, top, { ...C, concrete: face, flatroof: dim(face, 0.9) }));
+  if (R() < 0.3) { const mu = w * 0.5, mv = v1 - 1.2; out.push(...box(mu - 0.9, mv - 0.5, mu + 0.9, mv + 0.5, top, top + 2.2, 'plaster', face, []), F([[mu - 0.9, mv - 0.5, top + 2.2], [mu + 0.9, mv - 0.5, top + 2.2], [mu + 0.9, mv + 0.5, top + 2.8], [mu - 0.9, mv + 0.5, top + 2.8]], [0, -0.5, 0.86], 'timber', '#6a4a30'), F([[mu - 0.9, mv - 0.51, top + 0.9], [mu + 0.9, mv - 0.51, top + 0.9], [mu + 0.9, mv - 0.51, top + 2.1], [mu - 0.9, mv - 0.51, top + 2.1]], [0, -1, 0], 'recess', '#2a2018')); }
+  else if (R() < 0.45) out.push(...dishAt(w - 0.9, v0 + 1.2, top));
+  return built(out, [[0, v0, w, v1, top + STOREY.parapet]], [du + dw / 2, v0], top + STOREY.parapet);
+}
+
+/**
+ * A BLOCK of the informal city (an imara) on its apron: five to nine storeys of a concrete frame, its columns and its
+ * slabs grey, red brick laid between them (rendered sand on a share), its windows small and dark, a balcony on some
+ * storeys; its shops behind rolling shutters under their signs; satellite dishes crowding its roof, a dovecote on some;
+ * on the region's `unfinished` share its columns standing on past its roof, their rebar out of them.
+ */
+export function imaraOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, g = 3.4, uh = 2.9, n = P.storeys, top = g + (n - 1) * uh;
+  const at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) })), bare = R() < (Rg.unfinished ?? 0), brick = R() < 0.8, fill = brick ? pick(R, C.imara) : pick(R, C.imaraRender), frame = C.frame, zg = g - 0.6;
+  out.push(...box(0, v0, w, v1, 0, top, brick ? 'brick' : 'plaster', fill, ['top']));
+  // its shops
+  if (R() < 0.55) out.push(...at([panel(0.3, w - 0.3, 0.02, zg, -0.01, 'recess', C.recess), panel(0.3, w - 0.3, zg - 0.3, zg, -0.03, 'shutter', C.shutter)]));
+  else out.push(...at([panel(0.3, w - 0.3, 0.02, zg, -0.02, 'shutter', C.shutter)]));
+  out.push(...at(box(0.2, -0.2, w - 0.2, -0.02, zg + 0.05, g - 0.1, 'sign', pick(R, C.sign), ['+v'])));
+  // its frame: its columns at its ends and its middle, its slabs at each floor, proud of its infill
+  const cols = w >= 8 ? [0, w / 2 - 0.15, w - 0.3] : [0, w - 0.3];
+  for (const u of cols) out.push(...at(box(u, -0.06, u + 0.3, 0, 0, top, 'concrete', frame, ['top', '+v'])));
+  for (let f = 1; f < n; f++) {
+    const z = g + (f - 1) * uh;
+    out.push(...at(box(0, -0.08, w, 0, z - 0.25, z, 'concrete', frame, ['+v'])));
+    const bays = cols.length - 1;
+    for (let b = 0; b < bays; b++) {
+      const a = cols[b] + 0.3, c = cols[b + 1], m = (a + c) / 2;
+      if (R() < 0.12) continue;
+      out.push(...at([panel(m - 0.55, m + 0.55, z + 0.8, z + 2.1, -0.01, 'recess', C.recess)]));
+      if (R() < 0.3) out.push(...at([panel(m - 0.55, m + 0.55, z + 0.8, z + 2.1, -0.02, 'shutter', pick(R, C.persienne))]));
+    }
+    if (R() < 0.3) { const a = 0.4, b = w - 0.4; out.push(...at([...box(a, -0.8, b, 0, z - 0.2, z, 'concrete', frame, []), ...box(a, -0.8, b, -0.7, z, z + 1.0, brick ? 'brick' : 'plaster', fill, ['top'])])); }
+  }
+  // its roof: the frame's columns on past it with their rebar on the unfinished share, its dishes, a dovecote on some
+  const dishes = 1 + Math.floor(R() * 4);
+  for (let i = 0; i < dishes; i++) out.push(...dishAt(0.8 + ((w - 1.6) * (i + 0.5)) / dishes, v0 + 1.0 + R() * 1.5, top));
+  if (bare) {
+    out.push(...rebarAt(0, v0, w, v1, top));
+    for (const u of cols) for (const v of [v0, v1 - 0.3]) out.push(...box(u, v, u + 0.3, v + 0.3, top, top + 1.0, 'concrete', frame, []));
+    return built(out, [[0, v0, w, v1, top + 1.3]], [w / 2, v0], top + 1.3);
+  }
+  out.push(...flatRoof(0, v0, w, v1, top, { ...C, concrete: frame }));
+  if (R() < 0.18 && v1 - v0 > 6) out.push(...dovecoteAt(w / 2, v1 - 2.2, top, '#7a5a3a'));
+  return built(out, [[0, v0, w, v1, top + STOREY.parapet]], [w / 2, v0], top + STOREY.parapet);
+}
+
+/**
+ * A MAMLUK MOSQUE (a jami' of Cairo) in its piece's frame (its front, −v, toward its forecourt): its front of ablaq,
+ * courses of pale and red stone, its tall portal recessed under its pointed hood, its windows paired in pointed arches
+ * in their recesses, its cresting along its top; its founder's tomb at its front corner under its carved stone dome on
+ * its drum; its minaret of tiers at its other corner: square, then octagonal, then round, a balcony between each, its
+ * pavilion of columns under its bulb and its crescent; a sabil on its forecourt.
+ */
+export function mamlukOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, m = (u0 + u1) / 2, wall = pick(R, C.mamluk), h = 10, pale = C.stone, dark = C.ablaq, stoneDome = C.mamlukStone;
+  // its hall, its front of ablaq, its cresting
+  out.push(...box(u0, v0, u1, v1, 0, h, 'stone', wall, ['top']), ...flatRoof(u0, v0, u1, v1, h, { ...C, concrete: wall, flatroof: dim(wall, 0.9) }));
+  out.push(...ablaqAt(u0, u1, 0, h, v0 - 0.01, 0.55, pale, dark));
+  for (let u = u0 + 0.1; u < u1 - 0.3; u += 0.9) out.push(...box(u, v0, u + 0.45, v0 + 0.4, h + STOREY.parapet, h + STOREY.parapet + 0.7, 'stone', pale));
+  // its portal: proud of its front, its tall niche under its pointed hood, its door at its foot
+  const pw = 5.2, pd = 1.2, ph = h + 3;
+  out.push(...box(m - pw / 2, v0 - pd, m + pw / 2, v0, 0, ph, 'stone', pale, ['+v']), ...ablaqAt(m - pw / 2, m + pw / 2, 0, ph, v0 - pd - 0.01, 0.55, pale, dark));
+  out.push(...archAt(m - 1.5, m + 1.5, 0.02, ph - 3.2, v0 - pd - 0.02, 2.0, '#4a3a2c'), panel(m - 0.9, m + 0.9, 0.02, 3.2, v0 - pd - 0.03, 'timber', '#5a3e2a'));
+  for (let k = 0; k < 5; k++) { const z = ph - 3.2 + k * 0.32, ww = 1.5 - k * 0.24; out.push(panel(m - ww, m + ww, z, z + 0.3, v0 - pd - 0.025, 'stone', k % 2 ? dark : pale)); }
+  // its windows: paired in pointed arches in their tall recesses, along its front and its sides
+  const bays = Math.max(2, Math.round((u1 - u0 - pw) / 2 / 3.2));
+  for (const s of [-1, 1]) for (let i = 0; i < bays; i++) {
+    const c = m + s * (pw / 2 + 1.6 + i * 3.2);
+    if (c - 1.2 < u0 || c + 1.2 > u1) continue;
+    out.push(panel(c - 1.2, c + 1.2, 1.2, h - 1.2, v0 - 0.02, 'recess', dim(wall, 0.75)), ...archAt(c - 0.9, c - 0.1, 3.0, 6.2, v0 - 0.03, 0.4, '#2e2a26'), ...archAt(c + 0.1, c + 0.9, 3.0, 6.2, v0 - 0.03, 0.4, '#2e2a26'));
+  }
+  // its tomb at its front corner: its chamber over the hall, its stepped transition, its drum, its carved dome
+  const [du, dv] = S.dome, dr = Math.min(u1 - u0, v1 - v0) * 0.2, zt = h + 3.5;
+  out.push(...box(du - dr - 0.6, dv - dr - 0.6, du + dr + 0.6, dv + dr + 0.6, h, zt, 'stone', wall, ['top']), ...box(du - dr - 0.6, dv - dr - 0.61, du + dr + 0.6, dv - dr - 0.6, h, zt, 'stone', wall));
+  out.push(...drumAt(du, dv, zt, zt + 1.0, dr + 0.3, 8, 'stone', pale, true), ...drumAt(du, dv, zt + 1.0, zt + 3.0, dr, 16, 'stone', wall));
+  for (let k = 0; k < 8; k++) { const a = (2 * Math.PI * (k + 0.5)) / 8; out.push(F([[du + Math.cos(a - 0.08) * (dr + 0.01), dv + Math.sin(a - 0.08) * (dr + 0.01), zt + 1.4], [du + Math.cos(a + 0.08) * (dr + 0.01), dv + Math.sin(a + 0.08) * (dr + 0.01), zt + 1.4], [du + Math.cos(a + 0.08) * (dr + 0.01), dv + Math.sin(a + 0.08) * (dr + 0.01), zt + 2.6], [du + Math.cos(a - 0.08) * (dr + 0.01), dv + Math.sin(a - 0.08) * (dr + 0.01), zt + 2.6]], [Math.cos(a), Math.sin(a), 0], 'recess', '#2e2a26')); }
+  out.push(...domeAt(du, dv, zt + 3.0, dr, stoneDome, { n: 16, bands: 7, swell: 1.05, role: 'stone', finial: C.gold }));
+  // its minaret of tiers: square, octagonal, round, a balcony between each, its pavilion and its bulb
+  const [mu, mv] = S.minaret, H = Math.max(34, (u1 - u0) * 1.6), r = 2.0, h1 = H * 0.4, h2 = H * 0.68, h3 = H * 0.82;
+  out.push(...box(mu - r, mv - r, mu + r, mv + r, 0, h1, 'stone', wall, ['top']));
+  for (const [nx, ny] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+    const on = (t, z) => [mu + nx * (r + 0.02) + ny * t, mv + ny * (r + 0.02) - nx * t, z], pane = (t0, t1, z0, z1, hex, role) => F([on(t0, z0), on(t1, z0), on(t1, z1), on(t0, z1)], [nx, ny, 0], role, hex);
+    for (let k = 0; k < 3; k++) { const z = h1 * (0.3 + k * 0.22); out.push(pane(-r, r, z, z + 0.5, dark, 'stone')); }
+    out.push(pane(-0.45, 0.45, h1 * 0.78, h1 * 0.92, '#2e2a26', 'recess'));
+  }
+  const balcony = (z, rr, n) => [...drumAt(mu, mv, z - 0.3, z, rr + 0.7, n, 'stone', pale, true), ...drumAt(mu, mv, z, z + 0.9, rr + 0.65, n, 'rail', dim(pale, 0.85))];
+  out.push(...balcony(h1, r * 1.1, 8), ...drumAt(mu, mv, h1, h2, r * 0.95, 8, 'stone', wall));
+  for (let k = 0; k < 8; k++) { const a = (2 * Math.PI * (k + 0.5)) / 8, rr = r * 0.95 * Math.cos(Math.PI / 8) + 0.02, c = [mu + Math.cos(a) * rr, mv + Math.sin(a) * rr], t = [-Math.sin(a) * 0.3, Math.cos(a) * 0.3]; out.push(F([[c[0] - t[0], c[1] - t[1], h1 + 2], [c[0] + t[0], c[1] + t[1], h1 + 2], [c[0] + t[0], c[1] + t[1], h2 - 2], [c[0] - t[0], c[1] - t[1], h2 - 2]], [Math.cos(a), Math.sin(a), 0], 'recess', '#2e2a26')); }
+  out.push(...balcony(h2, r * 0.8, 12), ...drumAt(mu, mv, h2, h3, r * 0.7, 12, 'stone', wall), ...balcony(h3, r * 0.6, 12));
+  for (let k = 0; k < 8; k++) { const a = (2 * Math.PI * k) / 8, c = [mu + Math.cos(a) * r * 0.55, mv + Math.sin(a) * r * 0.55]; out.push(...beam([c[0], c[1], h3], [c[0], c[1], h3 + 2.6], 0.09, 'column', pale)); }
+  out.push(...drumAt(mu, mv, h3 + 2.6, h3 + 3.0, r * 0.7, 12, 'stone', pale, true), ...domeAt(mu, mv, h3 + 3.0, r * 0.6, stoneDome, { n: 10, bands: 4, swell: 1.3, role: 'stone', finial: C.gold }));
+  const Hm = h3 + 3.0 + r * 0.6 * 1.15 + 1.2;
+  // its sabil on its forecourt
+  const [fu, fv] = S.fountain;
+  out.push(...drumAt(fu, fv, 0, 0.7, 1.8, 8, 'stone', pale, true), ...drumAt(fu, fv, 0.7, 1.4, 0.5, 8, 'stone', dark, true));
+  const top = zt + 3.0 + dr * 1.15 + 0.6;
+  return built(out, [[u0, v0 - pd, u1, v1, Math.max(ph, top)], [mu - r - 0.7, mv - r - 0.7, mu + r + 0.7, mv + r + 0.7, Hm]], [m, v0 - pd], Math.max(Hm, top));
+}

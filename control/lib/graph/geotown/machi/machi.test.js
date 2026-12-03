@@ -247,6 +247,25 @@ describe('the machi\'s regions: a piece a role, a region its vocabulary', () => 
     for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
   });
 
+  it('lays an Egyptian town: old houses built to their lanes, blocks of the informal city on their aprons, a Mamluk mosque with its tomb and its minaret at its front corners', () => {
+    // (the region whose sacred place is the Mamluk mosque, found in code)
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].pieces.shrine.sacred === 'mamluk'), Rg = REGIONS[region];
+    const d = designMachi({ plan: 'machi', region, layout: ['HMF', 'TTM', 'FTS'] }, { seed: 2 }), have = new Set(d.lots.map((pl) => pl.type));
+    for (const t of [Rg.pieces.shukuba.street, Rg.pieces.shukuba.ends, Rg.pieces.houses.street]) expect(have.has(t), t).toBe(true);
+    // (an old house built to its lane; a block on its apron, five storeys and more)
+    for (const pl of d.lots.filter((q) => q.type === Rg.pieces.shukuba.street)) expect(pl.plan.body[1]).toBe(0);
+    for (const pl of d.lots.filter((q) => q.type === Rg.pieces.houses.street)) { expect(pl.plan.apron).toBeGreaterThan(0); expect(pl.plan.storeys).toBeGreaterThanOrEqual(5); }
+    // (its tomb's dome on its hall at one front corner, its minaret beside the hall at the other)
+    const [S] = d.shrines, [u0, v0, u1, v1] = S.hall, m = (u0 + u1) / 2;
+    expect(S.kind).toBe('mamluk');
+    expect(S.dome[0]).toBeGreaterThan(u0); expect(S.dome[0]).toBeLessThan(m);
+    expect(S.dome[1]).toBeGreaterThan(v0); expect(S.dome[1]).toBeLessThan((v0 + v1) / 2);
+    expect(S.minaret[0]).toBeGreaterThan(u1);
+    expect(S.minaret[1]).toBeLessThan((v0 + v1) / 2);
+    expect(S.fountain[1]).toBeLessThan(v0);
+    for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
+  });
+
   it('lays a Moroccan medina: riads blank to their lanes along their derbs, souk shops, walled dars, a mosque behind its sahn', () => {
     // (the region whose sacred place is the Maghrebi mosque, found in code)
     const region = Object.keys(REGIONS).find((r) => REGIONS[r].pieces.shrine.sacred === 'jamaa'), Rg = REGIONS[region];
@@ -438,7 +457,7 @@ describe('the machi built: its map stood on the cube\'s land', () => {
   });
 
   it('builds a Moroccan town\'s jamaa under its square minaret, donkeys in its lanes, its petit taxis on its streets only', () => {
-    const region = Object.keys(REGIONS).find((r) => REGIONS[r].taxis > 0), geotown = { plan: 'machi', region, layout: ['FMF', 'TTS'] }, P = assembleGeotownScene({ ...M, geotown });
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].taxis > 0 && !REGIONS[r].tuktuks), geotown = { plan: 'machi', region, layout: ['FMF', 'TTS'] }, P = assembleGeotownScene({ ...M, geotown });
     for (const l of P.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
     const sh = P.anchors.find((a) => a.kind === 'shrine');
     expect(sh.use).toBe('mosque');
@@ -457,6 +476,26 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     expect(at.length).toBe(P.geotown.counts.taxis);
     for (const { pos: [x, y] } of at) expect(streets.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)).toBe(true);
     expect(P.geotown.counts.tuktuks).toBeUndefined();
+  });
+
+  it('builds an Egyptian town\'s Mamluk mosque under its minaret of tiers, its blocks of bare brick, its microbuses on its streets only', () => {
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].microbuses > 0), geotown = { plan: 'machi', region, layout: ['FMF', 'TTS'] }, P = assembleGeotownScene({ ...M, geotown });
+    for (const l of P.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    const sh = P.anchors.find((a) => a.kind === 'shrine');
+    expect(sh.use).toBe('mosque');
+    // (its minaret its own collider, square, standing over its hall and its tomb's dome)
+    const tower = P.colliders.find((c) => c.of.endsWith(':tower')), hall = P.colliders.find((c) => c.of.endsWith(':hall'));
+    expect(tower.max[0] - tower.min[0]).toBeCloseTo(tower.max[1] - tower.min[1], 3);
+    expect(tower.max[2]).toBeGreaterThan(hall.max[2]);
+    // (its blocks of the informal city in bare brick; its beasts the region's donkeys; its tuk-tuks on its aprons)
+    expect(P.faces.some((f) => f.group === 'geotown:brick')).toBe(true);
+    expect(P.colliders.some((c) => c.of === REGIONS[region].beasts.key)).toBe(true);
+    expect(P.geotown.counts.tuktuks).toBeGreaterThan(0);
+    // (each microbus at a street's gutter, none in the old city's lanes)
+    const d = designMachi(geotown, { seed: M.seed }), streets = d.lanes.filter((l) => l.kind === 'street').map((l) => l.rect);
+    const at = P.repeats.find((r) => r.group === 'geotown:microbus-paint').transforms;
+    expect(at.length).toBe(P.geotown.counts.microbuses);
+    for (const { pos: [x, y] } of at) expect(streets.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)).toBe(true);
   });
 
   it('casts the sun\'s shadows from its buildings by day, none at night, and bakes them itself in the form render', () => {

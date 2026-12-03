@@ -140,6 +140,20 @@ blocks stand round it, with a few glass towers, and its frame is mid-rise blocks
 - **Flavour.** Its own flavour (`casablanca`) is the white city: white and cream stone with iron balconies and
   green-tiled trims, glass on its few towers.
 
+### Cairo
+
+`metro: 'egypt'` is a Cairo. The Nile is its west; towers stand along its corniche with the khedival downtown of stone
+blocks behind them. Its frame is mid-rise blocks and main streets, and its outskirts the informal city's blocks, with:
+
+- **The old city.** The `village` segment: houses of three to five storeys on plots a few metres wide along lanes.
+- **Machi.** A share of its neighbourhoods are Egyptian towns (`machi.region: 'egypt'`), half of its outskirts.
+- **Faiths.** Its mosques are mostly the library's `mamluk` (a variant built only where a card or a site names it),
+  some Ottoman; a few churches the basilica; it names no temple.
+- **Flavour.** Its own flavour (`cairo`): buff and sand stone under the dust with balconies and shutters, the glass of
+  its corniche towers, bare red brick.
+- **Landmarks.** The Cairo Tower. The pyramids at Giza are off its edge, and a card's landmarks stand in its core, so it
+  names none of them (a recipe can still ask for `great-pyramid`).
+
 ### Landmarks
 
 `landmarks` (opt-in, any card) names the landmark library's own (city/plan/landmarks.js `LANDMARK_IDS`) for a metro to
@@ -154,6 +168,8 @@ and the readout's `landmarks` gives each one's block and its scale.
 - Mumbai stands the Gateway of India on a site of its own: its basalt arch between its wings, turrets at its corners.
 - Casablanca stands the Hassan II Mosque on a site of its own: its long hall under green tile behind two tiers of
   arches, its square minaret at its corner with its green zellij panels, its lantern and its golden balls.
+- Cairo stands the Cairo Tower on a site of its own: its shaft wrapped in its concrete lattice, the lotus crown turned out
+  round its deck, its mast.
 
 ## Regions: a piece a role, a region its vocabulary
 
@@ -175,6 +191,7 @@ them.
 | `indonesia` | `kampung` houses along their gangs, `ruko` at the ends | `ruko`, `kampung`, `parking`; `ruko`, `kampung`, `parking`, `mansion`, `konbini` | `rumah` walled houses | `tajug`: forecourt and pool, serambi with its bedug, three-tiered roof, brick tower |
 | `india` | `haveli` over their otlas along their gullies, `dukaan` at the ends | `dukaan`, `haveli`, `parking`; `dukaan`, `haveli`, `parking`, `mansion` | `kothi` walled bungalows | `mandir`: torana, stepped kund, pillared mandapa, curving shikhara |
 | `morocco` | `riad` blank to their derbs, `hanout` at the ends | `hanout`, `riad`, `immeuble`, `parking`; `immeuble`, `hanout`, `parking`, `mansion` | `dar` walled houses | `jamaa`: sahn and fountain, arcades, green-tiled naves, square minaret |
+| `egypt` | `bayt` with their ablaq and mashrabiyas, `hanout` at the ends | `imara`, `bayt`, `hanout`, `parking`; `imara`, `hanout`, `parking`, `mansion` | `imara` blocks, `dar` at the ends | `mamluk`: ablaq front, portal, tomb dome, minaret of tiers |
 
 - **Taiwan** (`region: 'taiwan'`, `modern` 0.45):
   - **Old street.** Its covered walk (the tingzaijiao) runs under the shophouses' fronts between their piers, a step
@@ -291,6 +308,25 @@ The region's row carries a developing town's street, so the same pieces read as 
     tile, arcades down its sides, a fountain at its middle; its prayer hall behind, its horseshoe doors onto the court,
     its naves under parallel green-tiled ridges with their gables to the court; its square minaret at the sahn's corner,
     carved panels of lattice over a band of tile, merlons, its lantern under a little green dome and three golden balls.
+- **Egypt** (`region: 'egypt'`, the old city of a Cairo and the informal city round it: wires in loose bundles, half its
+  blocks `unfinished`, its fields the Nile's green):
+  - **Old street:** houses (`bayt`) of three or four storeys built to the lane, their ground storey of ablaq (courses of
+    pale and red stone) with a door in a pointed arch and a shop's opening on some; plaster washed sand or ochre over it,
+    a mashrabiya of turned timber out over the lane on its corbels on each storey, small shuttered windows; a terrace
+    roof, a wind catcher (a malqaf) on some, a satellite dish on others. Their rows keep lanes a shoulder wide (`roji`).
+  - **Souk shops** (`hanout`) where a street ends, under reed shades on a share.
+  - **Rebuilt lots and house lanes:** blocks of the informal city (`imara`) of five to nine storeys on their aprons: a
+    concrete frame (its columns and slabs grey) with red brick laid bare between them (rendered sand on a share), small
+    dark windows, balconies on some storeys, shops behind rolling shutters; satellite dishes on every roof, a dovecote
+    on some, and on the unfinished share its columns standing on past its roof with their rebar. Walled houses (`dar`)
+    end its house lanes.
+  - **Street life:** tuk-tuks in red on the blocks' aprons (the registry's), donkeys in its lanes, scooters, and
+    microbuses (`microbuses`: the city trucks' one-box microvan, the angkot's body, in white) at its streets' gutters,
+    never in its lanes; date palms round it.
+  - **Sacred piece:** a Mamluk mosque (`mamluk`): its front of ablaq with cresting along its top, its tall portal recessed
+    under its pointed hood, its windows paired in pointed arches; its founder's tomb at its front corner under a carved
+    stone dome on its drum; its minaret of tiers at its other corner (square, octagonal, round, a balcony between each,
+    a pavilion of columns under its bulb); a sabil on its forecourt.
 
 ## South-East Asia (Malaysia, the Philippines, Indonesia)
 
@@ -439,10 +475,11 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - India's: `haveliOf`, `dukaanOf`, `kothiOf` and `mandirOf` (with `chhajjaAt`, `jharokhaAt`, `chhatriAt` and
     `shikharaAt`);
   - Morocco's: `riadOf`, `hanoutOf`, `immeubleOf`, `darOf` and `jamaaOf` (with `horseshoeAt`, `tilePentAt` and
-    `dishAt`).
+    `dishAt`);
+  - Egypt's: `baytOf`, `imaraOf` and `mamlukOf` (with `ablaqAt`, `mashrabiyaAt` and `dovecoteAt`).
 - Its vehicles are the vehicle registry's (geotown/cars.js `carModel`): the cycle shelf's scooter (drawn coarse, parked
-  by the hundred), tuk-tuk and tricycle taxi, the city trucks' jeepney and angkot, the family cars' supermini as a
-  petit taxi. Its beasts are the historic miniatures' (`beasts`: a region's kind and its share of a lane's spots).
+  by the hundred), tuk-tuk and tricycle taxi, the city trucks' jeepney and angkot (Egypt's microbus is the angkot's body), the family cars' supermini
+  as a petit taxi. Its beasts are the historic miniatures' (`beasts`: a region's kind and its share of a lane's spots).
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 

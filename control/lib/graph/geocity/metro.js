@@ -345,6 +345,24 @@ function asianMetros() {
       landmarks: ['hassan-ii-mosque'],
       grammar: 'casablanca',
     }),
+    // (a Cairo: the Nile its west, its towers along the corniche, the khedival downtown of Paris-built blocks behind them,
+    // the old city's houses, souks and Mamluk mosques in its frame, the informal city of red brick blocks across its
+    // outskirts; the Cairo Tower over the river. The pyramids at Giza are off its edge, and a card's landmarks stand in its
+    // core, so it names none of them)
+    egypt: card({
+      read: 'an Egyptian metro (a Cairo): the Nile its west, towers along its corniche and the khedival downtown of stone blocks with their balconies behind them; the old city\'s houses with their mashrabiyas, its souks and its Mamluk mosques, a thousand minarets; the informal city of five- to nine-storey blocks of bare red brick across its outskirts, satellite dishes on every roof; the Cairo Tower over the river',
+      water: { sides: ['w'], depth: 360 }, core: [0.3, 0.5], fall: { drop: 8, toward: 'w' }, hills: { height: 10, from: SWELL },
+      heights: { core: { rail: [6, 45], median: [8, 12] }, frame: { rail: [3, 16], median: [5, 7] }, outskirts: { rail: [2, 12], median: [5, 7] } },
+      segments: { core: { podium: 3, tower: 1 }, frame: { midrise: 3, 'main-street': 2, village: 1 }, outskirts: { apartments: 2, village: 2, estate: 1 } },
+      frontage: { frame: { 'main-street': 2, midrise: 1 }, outskirts: { 'main-street': 1, village: 1 } },
+      estate: { form: { slab: 3, tower: 1 }, storeys: [8, 14], sun: 0.4 },
+      village: { plot: [6, 10], gap: [0.5, 0.7], lane: [2, 3.5], every: 4, storeys: [3, 5], old: 0, square: 0.03, hall: [14, 18] },
+      lively: { core: { construction: 0.06, parking: 0.03, vacant: 0.01 }, frame: { construction: 0.06, parking: 0.03, vacant: 0.02 }, outskirts: { construction: 0.06, parking: 0.02, vacant: 0.04 } },
+      machi: { region: 'egypt', share: { frame: 0.3, outskirts: 0.5 } },
+      civic: { worship: { core: 0.4, frame: 0.5, outskirts: 0.5 }, faiths: { mosque: 0.9, church: 0.1, temple: 0 }, variants: { mosque: ['mamluk', 'mamluk', 'ottoman'], church: ['basilica'] } },
+      landmarks: ['cairo-tower'],
+      grammar: 'cairo',
+    }),
     // (a Shenzhen: a tier-one Chinese city, forty years from fishing villages to supertalls. Its CBD by its bay, its towers
     // tapering to spires, twin towers bridged at height (a Tencent's); xiaoqu of thirty- to fifty-storey point towers over
     // a rim of shops; the villages it swallowed kept as urban villages of handshake houses round their ancestral halls;

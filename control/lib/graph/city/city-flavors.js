@@ -344,6 +344,29 @@ export const CITY_FLAVORS = {
     tower: { p: 0.1 },
     street: { centreLine: WHITE_LINE },
   },
+  // (a Cairo: the khedival downtown's stone blocks, buff and sand under the dust, their balconies and their shutters; the
+  // glass of the corniche's towers; the informal city's bare red brick; satellite dishes on every roof. 'middle-east'
+  // rolls the Gulf's, so its faiths are its metro card's)
+  cairo: {
+    label: 'Cairo', locale: 'middle-east',
+    skin: {
+      mix: { glass: [0.08, 1.0, 0], stone: [0.75, 0, 0], brick: [0.15, 0, 0.4] },
+      glass: [['#4a5a62', '#b8bcb8'], ['#52626a', '#9aa0a2'], ['#465660', '#c8c6be']],
+      stone: [['#3e3a34', '#d8c8a6'], ['#3c3832', '#cdb894'], ['#403a32', '#e2d4b6'], ['#3a3630', '#c4ad88'], ['#3e3a34', '#d6c09a']],
+      brick: [['#7a4030', '#a8553a'], ['#7a4434', '#b4603e']],
+      stoneRhythm: ['punched', 'banded'],
+      roof: ['#b8ad98', '#a8a090'],
+    },
+    facade: {
+      balcony: { p: 0.6, types: ['french', 'slab'], bays: ['alt', 'col', 'all'] },
+      kit: [{ item: 'billboard', p: 0.12, minFloors: 4 }],
+      awning: { p: 0.3, tints: ['#2f6aa8', '#c8372d', '#d8d0bf', '#2f8a4c'] },
+      storefront: 0.55,
+    },
+    height: { core: 10, edge: 3.5, slender: 8 },
+    tower: { p: 0.12 },
+    street: { centreLine: WHITE_LINE },
+  },
   'latin-american': {
     label: 'Latin American', locale: 'south-america',
     skin: {
@@ -401,6 +424,7 @@ export const FLAVOR_ALIASES = {
   'sao-paulo': 'latin-american', brazil: 'latin-american', 'buenos-aires': 'latin-american', argentina: 'latin-american', bogota: 'latin-american', colombia: 'latin-american', lima: 'latin-american',
   gulf: 'gulf', dubai: 'gulf', doha: 'gulf', 'abu-dhabi': 'gulf', uae: 'gulf', qatar: 'gulf', riyadh: 'gulf',
   casablanca: 'casablanca', casa: 'casablanca', morocco: 'casablanca', moroccan: 'casablanca', rabat: 'casablanca', marrakech: 'casablanca', fes: 'casablanca', tangier: 'casablanca',
+  cairo: 'cairo', egypt: 'cairo', egyptian: 'cairo', alexandria: 'cairo', giza: 'cairo', luxor: 'cairo',
 };
 
 /** A flavour key from a name, city or country ('Paris', 'nyc', 'Buenos Aires'), or null when unknown. */
@@ -420,7 +444,7 @@ export const LANDMARK_HOME_FLAVOR = {
   'gateway-arch': 'north-american', gateway: 'north-american', 'washington-monument': 'north-american', 'griffith-observatory': 'north-american',
   'cloud-gate': 'north-american', 'chicago-bean': 'north-american', bean: 'north-american',
   'tokyo-tower': 'tokyo', tokyo: 'tokyo', skytree: 'tokyo',
-  'petronas-towers': 'southeast-asia', 'rizal-monument': 'southeast-asia', rizal: 'southeast-asia', monas: 'jakarta', 'gateway-of-india': 'mumbai', 'hassan-ii-mosque': 'casablanca',
+  'petronas-towers': 'southeast-asia', 'rizal-monument': 'southeast-asia', rizal: 'southeast-asia', monas: 'jakarta', 'gateway-of-india': 'mumbai', 'hassan-ii-mosque': 'casablanca', 'cairo-tower': 'cairo',
   'mexican-pyramid': 'latin-american',
 };
 

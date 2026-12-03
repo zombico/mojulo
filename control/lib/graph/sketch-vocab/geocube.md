@@ -250,7 +250,7 @@ A cube that names no domains offers one per terrain and one per interior.
   out at its neighbours, its cross streets said where too steep to walk); its `grade` law reads every street by its rank
   (a local street the pattern's `grade`, a main or a major street its gentler `grades`); `style` over the pattern's
   houses'. `plan: 'machi'` lays the town from its own principles in place of the block patterns' (geotown/machi/: no
-  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea' | 'china' | 'thailand' | 'vietnam' | 'malaysia' | 'philippines' | 'indonesia' | 'india' | 'morocco', layout?, cell? (64 to 160 m, 80),
+  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea' | 'china' | 'thailand' | 'vietnam' | 'malaysia' | 'philippines' | 'indonesia' | 'india' | 'morocco' | 'egypt', layout?, cell? (64 to 160 m, 80),
   modern? (0 to 1, 0.25), hills?, roji?, wires?, margin? }`, composed of PIECES as a neighbourhood of its segments, `layout` rows of letters
   (the first the north row, default `['TTS']`): `T` townhouses (machiya) built to a shared lane both sides (no kerb, no
   walk, a stone gutter each edge), each deep narrow lot its pocket court, back wing, garden and storehouse behind it,
@@ -297,7 +297,10 @@ A cube that names no domains offers one per terrain and one per interior.
   riads blank to their derbs (one carved door in a horseshoe arch under green tile), souk shops on their sills under
   reed shades, its new ones blocks of flats crowded with satellite dishes, walled houses under bougainvillea, donkeys in
   the lanes and petit taxis on its streets, its sacred piece a mosque of the Maghreb (a sahn and fountain, green-tiled
-  naves, a square minaret with its lantern and golden balls); `S` a shrine (its torii
+  naves, a square minaret with its lantern and golden balls); `region: 'egypt'` (the old city of a Cairo and the
+  informal city round it) its old houses with a ground storey of ablaq and mashrabiyas out over the lane, blocks of five
+  to nine storeys of bare red brick in a concrete frame, satellite dishes and dovecotes on their roofs, tuk-tuks, donkeys
+  and white microbuses, its sacred piece a Mamluk mosque (an ablaq front, a carved tomb dome, a minaret of tiers); `S` a shrine (its torii
   where its lane meets it, its approach, lanterns, hall and grove); `R` a road through the paddies; `F` paddies. Every
   two neighbouring lane pieces JOIN, a piece's lane its joins' shape (a straight, a bend, a tee, a crossing; a shrine
   joins one neighbour), its rows of lots turning its corners, narrow roji between them back to the terraced paddies;

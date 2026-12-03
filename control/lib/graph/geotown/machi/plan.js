@@ -236,6 +236,14 @@ export const LOTS = Object.freeze({
   dar: Object.freeze({
     read: 'a walled house (a dar, a villa) of the newer quarters: one or two storeys rendered sand or white behind its wall washed its colour, its gate of painted iron under a little pent of green tile, bougainvillea spilling over its wall, its terrace roof behind its parapet',
     frontage: Object.freeze([10, 16]), yard: Object.freeze([4, 6]), body: Object.freeze([9, 12]), side: 1.2, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
+  }),  // EGYPT's: the old Cairene house with its mashrabiyas, the block of the informal city
+  bayt: Object.freeze({
+    read: 'an old Cairene house (a bayt of al-Darb al-Ahmar, of al-Gamaliya): its ground storey of ablaq, courses of pale and red stone, its door in a pointed arch; two or three storeys of plaster washed sand or ochre over it, a mashrabiya of turned timber out over the lane on each, small windows behind their shutters; a terrace roof behind its parapet, a wind catcher on some',
+    frontage: Object.freeze([6, 11]), body: Object.freeze([11, 15]), storeys: Object.freeze([3, 4]), open: 0.12, wall: true, roji: true,
+  }),
+  imara: Object.freeze({
+    read: 'a block of the informal city (an imara of the ashwa\'iyyat): five to nine storeys of a concrete frame, its columns and slabs grey, red brick laid between them and left bare (rendered sand on some), small dark windows, balconies on some storeys, shops behind rolling shutters at its foot, satellite dishes crowding its roof, a dovecote on some, its columns standing on past its roof with their rebar out of them, waiting for the next storey',
+    frontage: Object.freeze([6, 10]), apron: Object.freeze([0.8, 1.6]), body: Object.freeze([11, 15]), storeys: Object.freeze([5, 9]), open: 0.12, wall: true, forecourt: true,
   }),
 });
 
@@ -284,6 +292,10 @@ export const SACRED = Object.freeze({
   jamaa: Object.freeze({
     read: 'a mosque of the Maghreb (a jamaa): its court (the sahn) behind its gate, arcaded on its sides, its fountain at its middle; its prayer hall of white walls and horseshoe arches under parallel ridges of green tile; its square minaret at its corner, its faces carved in panels of lattice over a band of tile, a crenellated top, its lantern under its little dome and its three golden balls',
     plaza: 0.24, hall: Object.freeze([22, 16]), sahn: 14,
+  }),
+  mamluk: Object.freeze({
+    read: 'a Mamluk mosque of Cairo (a jami\'): its front of ablaq, courses of pale and red stone, its tall portal recessed under its pointed hood, its windows paired in pointed arches, cresting along its top; its founder\'s tomb at its corner under a carved stone dome on its drum; its minaret of tiers at its other corner (square, octagonal, round, a balcony between each, its pavilion of columns under its bulb); a sabil on its forecourt',
+    plaza: 0.36, hall: Object.freeze([22, 18]),
   }),
 });
 
@@ -666,5 +678,41 @@ export const REGIONS = Object.freeze({
     cars: Object.freeze({ supermini: 4, hatchback: 3, sedan: 2, suv: 1 }),
     scooters: 0.35,
     wires: false,
+  }),  egypt: Object.freeze({
+    read: 'an Egyptian town (the old city of a Cairo, its Darb al-Ahmar, its Gamaliya, and the informal city round it): old houses on its lanes, their ground storeys of ablaq, pale and red stone in courses, mashrabiyas of turned timber out over the lane, souk shops at its ends; blocks of five to nine storeys of bare red brick in a concrete frame across its newer streets, their columns standing on past their roofs, satellite dishes and dovecotes on every roof; tuk-tuks on its aprons, microbuses on its streets, donkey carts in its lanes, a Mamluk mosque with its striped front, its carved dome and its minaret of tiers; date palms and green fields along its canals',
+    lane: Object.freeze({ width: [3.2, 4.6], gutter: 0.3, drop: 0.25 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [16, 24] }), roji: Object.freeze({ width: 1.4, every: [20, 34] }),
+    paddy: Object.freeze({ w: [24, 38], d: [16, 26], bund: 0.6, rise: 0.25, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'bayt', ends: 'hanout', rebuilt: Object.freeze({ imara: 4, bayt: 1, hanout: 1, parking: 0.1 }) }),
+      houses: Object.freeze({ street: 'imara', ends: 'dar' }),
+      modern: Object.freeze({ mix: Object.freeze({ imara: 7, hanout: 1, parking: 0.2, mansion: 0.2 }), ends: 'hanout' }),
+      shrine: Object.freeze({ sacred: 'mamluk' }),
+    }),
+    plaster: 0, modern: 0.5,
+    pitch: Object.freeze({ main: 24 }),
+    // (its lanes of packed dust, its streets patched asphalt; wires in loose bundles; half its blocks unfinished, their
+    // columns waiting for the next storey; tuk-tuks waiting on its aprons, microbuses at its streets' gutters,
+    // donkeys standing in its lanes; its fields the Nile's green, not dry)
+    surfaces: Object.freeze({
+      lane: Object.freeze({ cut: 'asphalt', stone: [150, 134, 110], mortar: [120, 106, 86], vary: 22, grit: 0.65, spall: 0.3, pit: 0.3 }),
+      street: Object.freeze({ cut: 'asphalt', stone: [88, 86, 82], mortar: [70, 68, 64], vary: 20, grit: 0.55, spall: 0.35, pit: 0.3 }),
+    }),
+    lines: false, mirrors: false, wireBundle: 4, wireSag: 0.9, stalls: 0.2, unfinished: 0.5, shades: 0.3, tuktuks: 0.25, microbuses: 0.35, beasts: Object.freeze({ key: 'donkey', share: 0.1 }),
+    paint: Object.freeze({
+      ...BASE_PAINT,
+      bayt: ['#d8c4a0', '#c9a87a', '#e0d0b0', '#bfa888', '#d6b890', '#cdbfa4', '#c8b49a'], stone: '#d8c8a6', ablaq: '#a8503a', mashrabiya: ['#4a3426', '#5a3e2a', '#3a2a20', '#2f4a4a'],
+      door: ['#5a3e2a', '#3a2a20', '#4a3426', '#6a4a2a'], iron: '#2a2624', riad: ['#d8c4a0', '#e0d0b0', '#c9a87a', '#e6dcc4'], riadTrim: '#d8c8a6', greenTile: '#8a6a4a',
+      goods: ['#b8372d', '#d8a63c', '#2f5a8a', '#c9783a', '#e8dcc0', '#3a7a5a', '#8a2a4a'],
+      imara: ['#a8553a', '#b4603e', '#9a4a34', '#b86a48', '#a45a40'], imaraRender: ['#d8c8a8', '#e0d4bc', '#cdb89a', '#e6d6b4'], frame: '#9a948a', persienne: ['#6a7a5a', '#8a6a4a', '#2f5a6a', '#b8b0a0'], shutter: '#9aa0a4',
+      dar: ['#e6d6b4', '#efe2c4', '#d8c8a8', '#f2ead8'], gate: ['#2a2624', '#2f5a6a', '#6a4a2a'], bougainvillea: ['#c43a7a', '#d84a8a', '#a82a6a'],
+      mamluk: ['#e2d4b6', '#dccaa6'], mamlukStone: '#d6c29c',
+      sign: ['#c8372d', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6', '#e2742a'], umbrella: ['#c8372d', '#2f6aa8', '#e2a524'], stool: ['#c8372d', '#2f6aa8'], tarp: ['#d8d6cf', '#c8372d', '#2f6aa8', '#2f8a4c'],
+      auto: ['#b8372d', '#c8372d', '#a82a2a', '#26282a', '#2f6aa8'], microbus: ['#f2f2ee', '#eceae4', '#f2f2ee', '#d8d6cf'],
+    }),
+    trees: Object.freeze({ garden: ['date', 'acacia'], shrine: ['date'], sando: ['washingtonia'], grove: ['date'] }),
+    cars: Object.freeze({ sedan: 4, supermini: 3, hatchback: 2, suv: 1 }),
+    scooters: 0.4,
+    wires: true,
   }),
 });

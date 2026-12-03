@@ -184,7 +184,7 @@ function modernPlan(type, w, d, R, south = null) {
     const yd = roll(R, L.yard), bd = Math.min(roll(R, L.body), (1 - L.open) * d - yd - 0.05), sd = L.side, body = [sd, yd, w - sd, yd + bd];
     return { body, yard: yd, storeys: L.storeys, parts: parts([[[0, 0, w, yd], 'stall'], [body, 'house'], [[0, yd, sd, yd + bd], 'gap'], [[w - sd, yd, w, yd + bd], 'gap'], [[0, yd + bd, w, d], 'garden']]), slots: [[w * (R() < 0.5 ? 0.3 : 0.7), yd / 2 + 0.2]] };
   }
-  if (type === 'sangga' || type === 'bahaynabato' || type === 'riad') {
+  if (type === 'sangga' || type === 'bahaynabato' || type === 'riad' || type === 'bayt') {
     const bd = Math.min(roll(R, L.body), (1 - L.open) * d - 0.05), n = typeof L.storeys === 'number' ? L.storeys : L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body: [0, 0, w, bd], storeys: n, parts: parts([[[0, 0, w, bd], 'house'], [[0, bd, w, d], 'service']]), slots: [] };
   }
@@ -451,6 +451,9 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
     // (a Maghrebi mosque: its forecourt, its sahn behind its gate and its fountain on it, its hall behind, its minaret at
     // the sahn's corner on the street)
     if (kind === 'jamaa') { const pd = cell * K.plaza, c0 = pd + 1, h0 = c0 + K.sahn; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], sahn: [m - hw / 2, c0, m + hw / 2, h0], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], minaret: [m + hw / 2 + 3.6, c0 + 3.2], fountain: [m, c0 + K.sahn / 2] }; }
+    // (a Mamluk mosque: its forecourt and its sabil, its hall behind its front, its founder's tomb at its front corner
+    // under its dome, its minaret at the other)
+    if (kind === 'mamluk') { const pd = cell * K.plaza, h0 = pd + 1, dr = Math.min(hw, hd) * 0.2 + 0.6; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], dome: [m - hw / 2 + dr, h0 + dr], minaret: [m + hw / 2 + 2.8, h0 + 2.8], fountain: [m, pd * 0.55] }; }
     if (kind === 'iglesia') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], belfry: [m + hw / 2 + 3.2, h0 + 3.2], monument: [m, pd * 0.5] }; }
     if (kind === 'miao') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], burner: [m, pd * 0.62], lions: [[m - 3.4, h0 - 1.6], [m + 3.4, h0 - 1.6]] }; }
     // (a Buddhist temple: its gate at its mouth, its path on to its pagoda before its hall)
