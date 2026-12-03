@@ -97,10 +97,11 @@ export const KNIGHT_BODY = f({ speed: 4.2, reaction: 0.6, dive: f({ dist: 3.2, d
 
 /** a Praetor's SHIELD, the guard rule (worlds/controllable/combat-melee.js guardMeets) its row's `shield` gives it: a blow
  *  at its front blocked while it stands between its moves (worlds/controllable/boss.js raises it), never a parry (`parry`
- *  below none), a third of its pool a blow and back a fifth of it a second once a second has passed since the last, run dry a
- *  stagger two and a half seconds long (the knight's string and its rest after the finisher take a second and a half:
- *  the break leaves it a blow to land): the knight's three cuts in a row break it, a pause lets it mend */
-export const PRAETOR_SHIELD = f({ move: 0, push: 0.6, stun: 0.25, parry: -1, riposte: 0, stamina: f({ max: 100, cost: 34, regen: 20, break: 2.5 }) });
+ *  below none), half its pool a blow and back a tenth of it a second once a second has passed since the last, run dry a
+ *  stagger four seconds long: the knight's second cut in a row breaks it, his third lands, and the break leaves him a whole
+ *  string more. Fought face on, his blows land about five in six of what they would on a Praetor with none (2026-12-03: a
+ *  third of the pool a blow, a fifth back a second and a 2.5 s break, two in three, every block a clang that took nothing) */
+export const PRAETOR_SHIELD = f({ move: 0, push: 0.6, stun: 0.25, parry: -1, riposte: 0, stamina: f({ max: 100, cost: 50, regen: 10, break: 4 }) });
 
 export const PRAETORS = f({
   // THE FIRST: a hulking brute in banded plate under a black hood, two amber eyes and no face; spiked pauldrons, the gold
@@ -215,7 +216,7 @@ export const PRAETORS = f({
       f({ below: 0.5, moves: f({ 'adder-thrust': 3, 'hide-sweep': 2, 'shield-drive': 1, 'serpent-spit': 2 }), tempo: 2 }),
     ]),
     lines: f({ enter: 'Volgoth, the Second Praetor', phases: f(['The serpent rears']) }),
-    // (his SHIELD: a blow at his front is blocked while he stands between his moves, three blocked break it open; struck
+    // (his SHIELD: a blow at his front is blocked while he stands between his moves, two blocked break it open, and he turns slowly behind it; struck
     // in a move's opening, from his side or from behind, it lands. tasks.js praetorFoe lays it as the guard rule)
     shield: true,
     // (his FINISH: the plate and its fittings painted a cool silver-grey with the drawing's touch of green, baked as metal

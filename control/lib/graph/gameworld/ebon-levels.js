@@ -137,7 +137,8 @@ export const EBON_LEVELS = f({
   watchtower: f({ says: 'a ruined tower climbed a fight a floor: the base, the guard room, the shrine at the top of the stair, the lookout',
     words: ['watchtower', 'tower', 'spire', 'beacon', 'hill', 'ascent', 'summit'], use: 'tower', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'gloaming',
     // (every floor over the base, its floor the base's; the stair long enough to climb a fight's storey: action-levels.js's tower)
-    rooms: { base: { w: 22, d: 22, h: 9 }, stair: { w: 8, d: 16 }, guard: { h: 7 }, lookout: { h: 8 } },
+    // (24 m across: the boss's ring in the lookout, the knight's string's whole travel round it, asks 22.8)
+    rooms: { base: { w: 24, d: 24, h: 9 }, stair: { w: 8, d: 16 }, guard: { h: 7 }, lookout: { h: 8 } },
     tasks: [['base', 'melee'], ['guard', 'gallery'], ['top', 'rest'], ['lookout', 'boss']] }),
   'elven-ruin': f({ says: 'an elven city fallen to ruin: the porch, the colonnade, the court, a shrine, the sunken garden',
     words: ['elf', 'elves', 'elven', 'elvish', 'ruin', 'ruins', 'fallen city', 'garden'], use: 'elven-ruin', cube: GEN7('gothic-night', 'arcane-vault'), mood: 'starlit',
@@ -147,7 +148,8 @@ export const EBON_LEVELS = f({
     rooms: {}, tasks: [['porch', 'duel'], ['nave', 'melee'], ['cloister', 'gallery'], ['shrine', 'rest'], ['altar', 'boss']] }),
   'frost-hold': f({ says: 'a hold on the high pass under snow: the gate, the barracks, the wall-walk, a shrine, the high court',
     words: ['snow', 'snowy', 'winter', 'frost', 'frozen', 'ice', 'pass', 'mountain', 'mountains', 'peak', 'peaks'], use: 'frost-hold', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'snowlight',
-    rooms: {}, tasks: [['gate', 'duel'], ['barracks', 'melee'], ['wall', 'gallery'], ['shrine', 'rest'], ['court', 'boss']] }),
+    // (the barracks 20 m: a pack's ring round the knight's whole string asks 18.8)
+    rooms: { barracks: { w: 20, d: 20 } }, tasks: [['gate', 'duel'], ['barracks', 'melee'], ['wall', 'gallery'], ['shrine', 'rest'], ['court', 'boss']] }),
   'drowned-abbey': f({ says: 'an abbey sunk in the dead marsh: the causeway, the flooded hall, the ossuary, a shrine, the chapter house',
     words: ['marsh', 'marshes', 'fen', 'fens', 'bog', 'swamp', 'mire', 'drowned', 'abbey', 'reaper', 'scythe'], use: 'drowned-abbey', cube: GEN7('gothic-night', 'drowned-shrine'), mood: 'fenlight',
     rooms: {}, tasks: [['causeway', 'gallery'], ['hall', 'melee'], ['ossuary', 'duel'], ['shrine', 'rest'], ['chapter', 'boss']] }),

@@ -11,7 +11,7 @@ import { poleCard } from './feel/cards.js';
 import { MEADOWMARK_HERO, readGameworld } from './index.js';
 import { runSteps } from './runner.js';
 import { gameStages } from './levels.js';
-import { tasksCast } from './tasks.js';
+import { tasksCast, PRAETOR_SHIELD_TURN } from './tasks.js';
 
 const id = PRAETOR_IDS.slice().sort((a, b) => PRAETORS[a].order - PRAETORS[b].order)[0];
 const P = PRAETORS[id];
@@ -129,7 +129,7 @@ describe('a Praetor\'s pace', () => {
 });
 
 // ITS SHIELD (a row's `shield`: PRAETOR_SHIELD, raised by the boss director between its moves): a blow at its front blocked,
-// three in a row break it open; in a move it is down and the blow lands
+// two in a row break it open; in a move it is down and the blow lands; it turns slower than a Praetor without one
 import { PRAETOR_SHIELD } from './praetors.js';
 import { EBON_ARSENAL, lowerArsenal } from './combos.js';
 import { feelRule } from './feel/lower.js';
@@ -146,18 +146,20 @@ describe('a Praetor\'s shield', () => {
     step({}, 4);
     return { w, p: w.byId.p, b: w.byId.b, step, cut: () => { step({ fire: 1 }); step({}, 45); } };
   };
-  it('blocks a blow at its front between its moves; three in a row break it open', () => {
+  it('blocks a blow at its front between its moves; two in a row break it open, and the third lands', () => {
     const D = duel({ first: 60 });
     expect(D.b.guarding).toBe(true);
     D.cut();
     expect(D.b.body.hp).toBe(500);
     expect(D.b.lastGuard).toMatchObject({ kind: 'block', by: 'p' });
-    D.cut(); D.cut();
+    D.cut();
     expect(D.b.lastGuard.kind).toBe('break');
     expect(D.b.guarding).toBe(false);
-    D.step({}, 50);   // (the knight's rest after its finisher: the three cuts were one string)
     D.cut();
     expect(D.b.body.hp).toBeLessThan(500);
+  });
+  it('turns slower than a Praetor without one, so the knight can come round it', () => {
+    expect(PRAETOR_SHIELD_TURN).toBeLessThan(2);
   });
   it('is down through a move: the blow lands', () => {
     const D = duel({ first: 0.1 });

@@ -66,6 +66,9 @@ function doorway(a, b) {
 export const TASKS_GAUNTLET = 'tasks';
 /** how fast a Praetor turns to keep the knight before it between its moves, radians a second (about 230 degrees) */
 const PRAETOR_TURN = 4;
+/** and one behind a tall shield, slower (about 86 degrees a second): the shield's weight, so the knight can come round it, as
+ *  its habit teaches; walking his guard round it at two metres he gains on it, a roll past it puts him at its back */
+export const PRAETOR_SHIELD_TURN = 1.5;
 /** the light a Praetor's guard flashes when it blocks a blow (its body's `blockTint`: cold steel, told from the hit's ember) */
 const PRAETOR_BLOCK_TINT = '#9cc4ff';
 /** the patterns whose blow lands away from the body that throws it (boss/patterns.js): their floor marks kept where a
@@ -185,7 +188,7 @@ function praetorFoe(e, id, k, box = null) {
     collide: { a: r3(0.42 * P.tier), c: r3(H / 2), cz: r3(H / 2) } },
     // (its pace its own walk's, praetors.js praetorPace: the class's speed over a slow walk slid its feet and read as a body
     // that only follows)
-    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...B0, moves, praetor: id, title: '', arm, closes: true, counts: true, marks: 'none', recover: true, faces: PRAETOR_TURN, ...(marked.length ? { marked } : {}), ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
+    rule: { ...e.rule, ...praetorPace(id), collideHeight: H, collideRadius: R, boss: { ...B0, moves, praetor: id, title: '', arm, closes: true, counts: true, marks: 'none', recover: true, faces: P.shield ? PRAETOR_SHIELD_TURN : PRAETOR_TURN, ...(marked.length ? { marked } : {}), ...(field ? { field } : {}), ...(P.shield ? { shield: true } : {}) },
       // (its SHIELD, a Praetor's that carries one: the guard rule's block (worlds/controllable/boss.js raises it between its
       // moves), never a parry (`parry: 0`), three blows blocked and it breaks into a stagger two and a half seconds long)
       ...(P.shield ? { guard: { ...PRAETOR_SHIELD } } : {}),

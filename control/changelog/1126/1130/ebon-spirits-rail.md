@@ -426,3 +426,10 @@
   wind-up and the follow-through wider, the stance deeper, the arm and blade one line at the blow), the two side cuts
   sweep 200° and the first 160° where the default cone is 140°, the overhead 110° and the thrust a narrow 60°, and every
   blow steps or lunges its full travel (combos.js EBON_ARSENAL).
+- Volgoth's shield gives: two blocked blows break it where three did (half its pool a blow, `PRAETOR_SHIELD`), it mends
+  at half the rate (a tenth a second) and a break staggers him four seconds where it was two and a half; and he turns
+  slower behind it than the other two (tasks.js `PRAETOR_SHIELD_TURN`, 1.5 rad/s where they turn 4), so the knight can
+  come round it, as his habit says. Measured face on (the knight cutting for 30 s at a standing Volgoth), the knight's
+  blows land about 84 % of what they would with no shield, where they landed 66 %. (And two Ebon plans outside the
+  demo stood a boss ring too small for the knight's longer string: the watchtower's base and lookout are 24 m across
+  where they were 22, frost-hold's barracks 20 m.)
