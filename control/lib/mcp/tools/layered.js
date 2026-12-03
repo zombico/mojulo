@@ -120,7 +120,7 @@ import { wearPieces } from '@/lib/graph/polygonizer/body-relational-wear';
 import { kitPieces } from '@/lib/graph/polygonizer/body-relational-kit';
 import { authoredKit } from '@/lib/graph/polygonizer/authored-kit';
 import { placeSurfaceOffset, surfaceLocalOffset } from '@/lib/graph/polygonizer/surface-pin';
-import { relationalHeadRecipe } from '@/lib/graph/polygonizer/hero-relational-head';
+import { relationalHeadRecipe, HEAD_BASE } from '@/lib/graph/polygonizer/hero-relational-head';
 import { ONE_SKIN_RUNGS } from '@/lib/graph/polygonizer/hero-one-skin';
 import { heroJewellery, heroHair, heroLockHair, heroFaceHair } from '@/lib/graph/polygonizer/hero-head-layers';
 import { readScalp, hairLevel } from '@/lib/graph/epidermis/dermal-hair';
@@ -414,7 +414,8 @@ function relationalHeadWorn(S, hero) {
   const laws = realisticLawsOf(hero), one = laws >= 2;
   // (and under laws 5 its fit keeps the neck's column, so the normal bake can rebuild the skin's own field; under laws 10
   // the ear raised to the canon; under laws 11 the lids rest on the globes: head-relational-eye.js SEAT)
-  const face = realisticFaceOf(hero), H = relationalHeadOn(S, femaleOf(hero) ? 'female' : 'male', face, { oneSkin: one, rung: one && hero.target ? heroHairLevel(hero) : null, column: one && laws >= 5, ear: laws >= 10, seat: one && laws >= 11 && (laws >= 14 ? 2 : true), teeth: one && laws >= 12, even: one && laws >= 14, squeeze: one && laws >= 15, periorbital: one && laws >= 16 });
+  // (under laws 22 a hero with no face of its own wears the male base's tune, hero-relational-head.js HEAD_BASE)
+  const face = realisticFaceOf(hero), H = relationalHeadOn(S, femaleOf(hero) ? 'female' : 'male', face, { oneSkin: one, rung: one && hero.target ? heroHairLevel(hero) : null, column: one && laws >= 5, seat: one && laws >= 11 && (laws >= 14 ? 2 : true), teeth: one && laws >= 12, ...headLawFlags(laws), base: laws >= 22 });
   // THE FACE'S PIERCINGS on its head (hero-head-layers.js): the composed face's, pinned to the visage, their metals'
   // colours under the palette's own
   if (!face || !H.headFit) return H;
@@ -521,12 +522,24 @@ function jewelleryOf(S, piercings) {
   if (!J) { J = keptOnDisk('jewels', key, () => heroJewellery(S, piercings)); JEWELS.set(key, J); if (JEWELS.size > 16) JEWELS.delete(JEWELS.keys().next().value); }
   return J;
 }
-function relationalHeadOn(S, sex, face = null, { oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false } = {}) {
+/** the relations the laws lay on a face's own (or on none, the pole's): each a law's, in order; undefined where none is
+ * laid on a head without a face. One reading for the head (relationalHeadOn) and the face's fit (withFaceFit). */
+function lawRelations(rel, sex, { ear = false, even = false, squeeze = false, periorbital = false } = {}) {
   // (`ear`, realistic laws 10: the ear raised to the canon, head-relational.js EAR_RAISE, over the face's own relations)
-  const own0 = face ? { relations: face.relations, eyes: face.eyes, ...(face.tune ? { tune: face.tune } : {}) } : {}, own1 = ear ? { ...own0, relations: raisedEar(own0.relations, sex) } : own0, own2 = even ? { ...own1, relations: evenFace(own1.relations, sex) } : own1;
+  const r1 = ear ? raisedEar(rel, sex) : rel, r2 = even ? evenFace(r1, sex) : r1;
   // (`squeeze`, realistic laws 15: the squint slides the brow's mass down, relational-face-rig.js SQUINT_SQUEEZE)
   // (`periorbital`, realistic laws 16: the skin beside each eye brought forward to the canthus, head-relational.js)
-  const own = squeeze || periorbital ? { ...own2, relations: { ...(own2.relations ?? {}), ...(squeeze ? { squeeze: 1 } : {}), ...(periorbital ? { periorbital: 1 } : {}) } } : own2;
+  return squeeze || periorbital ? { ...(r2 ?? {}), ...(squeeze ? { squeeze: 1 } : {}), ...(periorbital ? { periorbital: 1 } : {}) } : r2;
+}
+/** which of the laws' relations a head under these realistic laws takes (lawRelations) */
+const headLawFlags = (laws) => ({ ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16 });
+function relationalHeadOn(S, sex, face = null, { oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, base = false } = {}) {
+  const own0 = face ? { relations: face.relations, eyes: face.eyes, ...(face.tune ? { tune: face.tune } : {}) } : {};
+  const rel = lawRelations(own0.relations, sex, { ear, even, squeeze, periorbital }), own1 = rel === own0.relations ? own0 : { ...own0, relations: rel };
+  // (`base`, realistic laws 22, hero-relational-head.js HEAD_BASE: a head with no face wears its sex's base whole, its
+  // relations and its tune; a face with no tune of its own wears the base's tune)
+  const B = base ? HEAD_BASE[sex] : null;
+  const own = B && !face ? { relations: B.relations, tune: B.tune } : B && !own1.tune ? { ...own1, tune: B.tune } : own1;
   const key = JSON.stringify([S.parts.neck, S.parts.cranium, S.parts.jaw, S.rig.joints, sex, own, oneSkin, rung, ...(column ? ['column'] : []), ...(seat ? [seat === true ? 'seat' : `seat${seat}`] : []), ...(teeth ? ['teeth'] : [])]);
   let d = HEADS.get(key);
   if (d) { HEADS.delete(key); HEADS.set(key, d); }
@@ -1089,8 +1102,14 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * AND THE NECK a person's own (body-relational-builds.js HEAD_NECK, headNeckOf: the head's size ±4 % and the neck's
  * length ±8 % off the face's seed, the neck's width with the head's, a heavy neck's growth held and its fat gone by the
  * neck's middle), where laws 1 to 20 gave every head of a sex one size at a stature and the neck the build's alone, a
- * heavyset neck wider than the head */
-export const REALISTIC_LAWS_VERSION = 21;
+ * heavyset neck wider than the head; 22: the MALE BASE (hero-relational-head.js HEAD_BASE, pinned: the male pole under
+ * the laws' relations, its tune solved for exactly them), worn by a man with no face of its own, and a face's own fit
+ * solved over the relations the laws lay on it (faceFitRelations), where laws 1 to 21 wore the pole's tune solved before
+ * the even face and solved a face's fit over its own relations alone, so the head it was drawn as missed them (a man's
+ * jaw 1.4 mm narrower and his nose's base 1.7 mm wider than his relations named); and the FEMALE BASE beside it (her
+ * pole moved by face-compose.js POLE_22: the mouth wider and finer, the chin broader, the nose more prominent, the
+ * mounds beside the mouth flatter, head-relational.js `midfaceFlat`), her faces rolled over it */
+export const REALISTIC_LAWS_VERSION = 22;
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
@@ -1386,6 +1405,10 @@ const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 
  * stamped, `fit: { tune, of }`, `of` the fingerprint of the relations it was solved for: a face whose words have changed
  * since reads a fit that is not its own and wears the pole's tune until it is minted again. */
 const relationsPrint = (rel) => createHash('sha256').update(JSON.stringify(rel)).digest('hex').slice(0, 16);
+/** the relations a face's fit is solved over: its own (laws 1 to 21), or (laws 22) those the laws lay on them, the head
+ * it is drawn as (lawRelations), so the solved wave meets the relations it wears and its proportions read from its
+ * sex's base (hero-relational-head.js HEAD_BASE) */
+const faceFitRelations = (rel, sex, laws) => (laws >= 22 ? lawRelations(rel, sex, headLawFlags(laws)) : rel);
 const FIT_KEYS = ['eu', 'zy', 'go', 'op', 'g', 'gn', 'n', 'sn', 'prn', 'al', 'mod'];
 /** does this spec wear the realistic face (the realistic body's own head) */
 // (the realistic head: the realistic body's own, or worn by the lofted body: fighter wiring)
@@ -1417,13 +1440,15 @@ const FACES = new Map();
 /** The realistic hero's composed face (composeFace's: relations, eyes, dermis, picks …), or null when it wears none. */
 export function realisticFaceOf(hero) {
   if (hero?.head !== 'relational' || !hero.face || typeof hero.face !== 'object') return null;
-  const f = hero.face, sex = femaleOf(hero) ? 'female' : 'male', laws = realisticLawsOf(hero), key = JSON.stringify([sex, f, laws >= 19 ? 19 : 0]);
+  const f = hero.face, sex = femaleOf(hero) ? 'female' : 'male', laws = realisticLawsOf(hero), key = JSON.stringify([sex, f, laws >= 22 ? 22 : laws >= 19 ? 19 : 0]);
   if (FACES.has(key)) return FACES.get(key);
   const e = f.ethnicity ?? 'western';
   const C = composeFace({ sex, seed: f.seed ?? 1, ...(Array.isArray(e) ? { parents: Object.fromEntries(e.map((x) => [x, 1])) } : { bucket: e }), beauty: f.beauty ?? HERO_FACE.beauty,
     ...(f.age !== undefined ? { age: f.age } : {}), ...(f.character ? { character: f.character } : {}), ...(f.accent !== undefined ? { accent: f.accent } : {}), ...(f.nose !== undefined ? { nose: f.nose } : {}), ...(f.want ? { want: f.want } : {}) , ...(laws >= 19 ? { laws } : {}) });
-  // (its own fit when the stamp is for these relations)
-  if (f.fit?.tune && f.fit.of === relationsPrint(C.relations)) C.tune = f.fit.tune;
+  // (its own fit when the stamp is for these relations: under laws 22 the relations the laws lay on them, faceFitRelations)
+  if (f.fit?.tune && f.fit.of === relationsPrint(faceFitRelations(C.relations, sex, laws))) C.tune = f.fit.tune;
+  // (a laws-22 face with no fit of its own wears its sex's base, hero-relational-head.js HEAD_BASE)
+  else if (laws >= 22 && HEAD_BASE[sex]) C.tune = { ...HEAD_BASE[sex].tune };
   // (a laws-19 face with no fit of its own wears its new pole's tune, face-compose.js POLE_19_TUNE, not the old pole's)
   else if (laws >= 19 && POLE_19_TUNE[sex]) C.tune = { ...POLE_19_TUNE[sex] };
   FACES.set(key, C); if (FACES.size > 64) FACES.delete(FACES.keys().next().value);
@@ -1459,14 +1484,22 @@ export function withFaceFit(spec) {
   // (the face composed under the laws the hero is minted under: its own stamp, else this kernel's, as heroRecord stamps it)
   const laws = (spec.physique && typeof spec.physique === 'object' ? spec.physique.laws : undefined) ?? spec.headLaws ?? REALISTIC_LAWS_VERSION;
   const { fit, ...words } = spec.face, C = realisticFaceOf({ ...spec, form: 'realistic', head: 'relational', face: words, physique: { ...(typeof spec.physique === 'object' ? spec.physique : {}), laws } });
-  if (!C || fit?.of === relationsPrint(C.relations)) return spec;
-  const { tune } = solveTune({ sex: femaleOf(spec) ? 'female' : 'male', relations: C.relations });
-  return { ...spec, face: { ...words, fit: { tune: Object.fromEntries(Object.entries(tune).map(([k, v]) => [k, Math.round(v * 1e6) / 1e6])), of: relationsPrint(C.relations) } } };
+  const sex = femaleOf(spec) ? 'female' : 'male', rel = C ? faceFitRelations(C.relations, sex, laws) : null;
+  if (!C || fit?.of === relationsPrint(rel)) return spec;
+  const { tune } = solveTune({ sex, relations: rel });
+  return { ...spec, face: { ...words, fit: { tune: Object.fromEntries(Object.entries(tune).map(([k, v]) => [k, Math.round(v * 1e6) / 1e6])), of: relationsPrint(rel) } } };
+}
+/** which fit the readout says the face wears: its own stamp (solved at mint), else its sex's base (laws 22), else its pole's */
+function faceFitWorn(hero, C) {
+  const f = hero.face.fit, laws = realisticLawsOf(hero), sex = femaleOf(hero) ? 'female' : 'male';
+  if (f?.tune && C.tune && JSON.stringify(C.tune) === JSON.stringify(f.tune)) return 'its own (solved at mint)';
+  const why = '(minted before the fit, or its words changed since: mint it again to solve its own)';
+  return laws >= 22 && HEAD_BASE[sex] ? `its sex's base ${why}` : `its pole's ${why}`;
 }
 /** the readout's face: what was rolled, so a face liked can be kept by its words or aimed at again */
 function faceReadout(hero) {
   const C = realisticFaceOf(hero); if (!C) return null;
-  return { words: hero.face, ethnicity: hero.face.ethnicity ?? 'western', rolled: C.bucket, ...(C.mixed ? { mixed: C.mixed } : {}), ...(C.hybrid ? { hybrid: C.hybrid } : {}), ancestry: C.ancestry, picks: C.picks, character: C.character, accent: C.accent, hairLevel: heroHairLevel(hero), fit: C.tune ? 'its own (solved at mint)' : 'its pole\'s (minted before the fit, or its words changed since: mint it again to solve its own)',
+  return { words: hero.face, ethnicity: hero.face.ethnicity ?? 'western', rolled: C.bucket, ...(C.mixed ? { mixed: C.mixed } : {}), ...(C.hybrid ? { hybrid: C.hybrid } : {}), ancestry: C.ancestry, picks: C.picks, character: C.character, accent: C.accent, hairLevel: heroHairLevel(hero), fit: faceFitWorn(hero, C),
     shown: `the head\'s shape and its skin (tone, hairline, marks, stubble, the years), its hair, its brows and lashes, a styled beard${C.piercings?.length ? ', its piercings' : ''}` };
 }
 
