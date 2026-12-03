@@ -363,7 +363,9 @@ export const FALLEN_ANGEL_ARSENAL = Object.freeze({ ...BASIC_ARSENAL, art: 'free
  *   bH        the lunging thrust, back + heavy: reach
  */
 export const EBON_ARSENAL = Object.freeze({
-  art: 'realistic',
+  // (the swing performed wide: docs/sword-arts.md `inspired`, the wind-up and the follow-through further from the ready, the
+  // stance deeper, the hips through, the arm and the blade one line at the blow; each move's frames and blow its own)
+  art: 'inspired',
   // (a press remembered 16 frames, chained up to 12 late, a pause from 20 to 60, a 6-frame blend, 40 of rest after a
   // finisher: Artesia's 14, 18, 18 to 54, 5, 36)
   timing: { buffer: 16, late: 12, pause: [20, 60], blend: 6, rest: 40 },
@@ -371,13 +373,16 @@ export const EBON_ARSENAL = Object.freeze({
   poise: { minion: 30, elite: 60, miniboss: 85, boss: 110, regen: 13 },
   weapons: [
     // (the shield arm held where the stance holds it while the knight moves: a shield carried, never pumped)
+    // (each blow's ARC the ground it sweeps round him, the two side cuts 200° across, the first's diagonal 160°, the overhead
+    // 110° and the thrust a narrow 60°, its reach the lunge's: where the default cone is 140°; and each steps or lunges
+    // further into it: the first two cuts a full step, the rest a full lunge)
     { id: 'sword', name: 'Sword and shield', figure: 'drawn', guard: 'shield', offhand: 'still',
       moves: {
-        'cut-1': { swing: 'neutral', role: 'opener', frames: 44, cancel: 34, contact: [0.41, 0.5], travel: { kind: 'step', m: 0.3 }, damage: 1, stamina: 18, poise: 14 },
-        'cut-2': { swing: 'left', role: 'filler', frames: 46, cancel: 36, contact: [0.41, 0.5], travel: { kind: 'step', m: 0.3 }, damage: 1.1, stamina: 18, poise: 14 },
-        'cut-3': { swing: 'right', role: 'finisher', frames: 52, contact: [0.42, 0.5], travel: { kind: 'lunge', m: 0.4 }, damage: 1.3, impact: 2, stamina: 20, poise: 18 },
-        overhead: { swing: 'back', role: 'opener', frames: 78, contact: [0.4, 0.46], travel: { kind: 'lunge', m: 0.5 }, damage: 2.4, impact: 3.5, topple: true, stamina: 32, poise: 32, cooldown: 20 },
-        thrust: { swing: 'forward', role: 'opener', frames: 56, contact: [0.43, 0.5], travel: { kind: 'lunge', m: 0.6 }, damage: 1.6, impact: 1.5, stamina: 24, poise: 20, cooldown: 30 },
+        'cut-1': { swing: 'neutral', role: 'opener', frames: 44, cancel: 34, contact: [0.41, 0.5], arc: 160, travel: { kind: 'step', m: 0.4 }, damage: 1, stamina: 18, poise: 14 },
+        'cut-2': { swing: 'left', role: 'filler', frames: 46, cancel: 36, contact: [0.41, 0.5], arc: 200, travel: { kind: 'step', m: 0.4 }, damage: 1.1, stamina: 18, poise: 14 },
+        'cut-3': { swing: 'right', role: 'finisher', frames: 52, contact: [0.42, 0.5], arc: 200, travel: { kind: 'lunge', m: 0.7 }, damage: 1.3, impact: 2, stamina: 20, poise: 18 },
+        overhead: { swing: 'back', role: 'opener', frames: 78, contact: [0.4, 0.46], arc: 110, travel: { kind: 'lunge', m: 0.7 }, damage: 2.4, impact: 3.5, topple: true, stamina: 32, poise: 32, cooldown: 20 },
+        thrust: { swing: 'forward', role: 'opener', frames: 56, contact: [0.43, 0.5], arc: 60, travel: { kind: 'lunge', m: 0.7 }, damage: 1.6, impact: 1.5, stamina: 24, poise: 20, cooldown: 30 },
       },
       combos: [
         { id: 'three-cuts', name: 'Three cuts', beats: ['L', 'L', 'L'], moves: ['cut-1', 'cut-2', 'cut-3'] },

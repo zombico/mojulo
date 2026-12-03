@@ -24,6 +24,16 @@ describe('the knight against the stylish game', () => {
     expect(TEMPLATE_ARSENALS['ebon-spirits'].timing.rest).toBeGreaterThan(TEMPLATE_ARSENALS['fable-of-artesia'].timing.rest);
   });
 
+  it('its swings cover ground: the wide art, the side cuts sweeping past the default cone, every blow stepping in', () => {
+    const K = TEMPLATE_ARSENALS['ebon-spirits'], M = K.weapons[0].moves;
+    expect(K.art).toBe('inspired');
+    // (the side cuts wider than the default 140° cone, the thrust narrower than any cut: its reach its lunge's)
+    expect(M['cut-2'].arc).toBeGreaterThan(140);
+    expect(M['cut-3'].arc).toBeGreaterThan(140);
+    for (const id of ['cut-1', 'cut-2', 'cut-3', 'overhead']) expect([id, M.thrust.arc < M[id].arc]).toEqual([id, true]);
+    for (const [id, mv] of Object.entries(M)) expect([id, mv.travel.m >= 0.4]).toEqual([id, true]);
+  });
+
   it('its roll is a Souls roll: 24 invincible frames, the tail open; its parry open longer than the stylish game\'s', () => {
     const K = poleCard('ebon-spirits');
     expect(K.dodge.iframes[1] - K.dodge.iframes[0]).toBe(24);

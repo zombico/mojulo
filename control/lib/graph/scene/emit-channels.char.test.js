@@ -1383,3 +1383,6 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // emission over them (the knight's seams, the flask, a flinch's mercy and break-off, the run at the sprint, a bar's whole
 // figures) beside the candidate's crush and saber arts: every fixture that embeds the controllable runtime or the mana-ui
 // kernel. Every other page is the candidate's, byte for byte.
+// Re-pinned 2026-12-03 (1130-ebon-spirits-rail: the guard held): every fixture that embeds the controllable runtime, its
+// platform rule's opt-in `combat.always` (the knight in combat from the first step). No fixture's rule says it, so each
+// page moves only by the runtime's text; every other page is byte-identical.

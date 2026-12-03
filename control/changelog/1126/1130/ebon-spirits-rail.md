@@ -416,3 +416,13 @@
   up and aimed over his head, the knight falling out of the bottom of the frame. Its distance and height stay a person's
   chase (hero-chase.js); the card's own D and h were set in the feel lab's wider view. A third-person card's chase, and
   a building's tall rooms for it, as they were.
+- The knight holds his guard: always in combat (rules-platform.js `combat.always`, levels.js `HOLDS_GUARD`), his sword
+  drawn and his shield up from the first step, moving in his guard at 3 m/s with nothing held and running while F (the
+  pad's LT) is held; the legend says "F run" where it said "Z walk". Where he had run with the blade on his back until a
+  Praetor came within 10 m.
+- His sword is a long blade, 100 cm where an arming sword's is 76 (ebon-levels.js `SWORD_BLADE`, the build's
+  `parts.endLength`), one hand's beside the shield, and his blows reach the further for it (the held strike's reach is
+  the blade's length and the arm's). His swings cover more ground: the kit's art is `inspired` (docs/sword-arts.md: the
+  wind-up and the follow-through wider, the stance deeper, the arm and blade one line at the blow), the two side cuts
+  sweep 200° and the first 160° where the default cone is 140°, the overhead 110° and the thrust a narrow 60°, and every
+  blow steps or lunges its full travel (combos.js EBON_ARSENAL).

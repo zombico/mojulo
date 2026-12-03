@@ -10,7 +10,7 @@ import {
   doorsFor, DOORS,
 } from './rails.js';
 import { POLES } from './feel/cards.js';
-import { shoulderOrbit } from './levels.js';
+import { shoulderOrbit, holdsGuard } from './levels.js';
 import { GENRES, genreCube } from './intent.js';
 import { QUICK_GOALS } from './quick.js';
 import { PENDING, HAND_OFFS } from './genre-forms.js';
@@ -481,6 +481,9 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     expect(shoulderOrbit({ feel: 'ebon-spirits' })).toEqual({ shoulder: POLES['ebon-spirits'].view.off });
     expect(shoulderOrbit({ feel: 'fallen-angel' })).toBe(null);
     expect(shoulderOrbit({})).toBe(null);
+    // (his guard held: always in combat, the sword drawn and the shield up, walked at its own pace; no other game's)
+    expect(holdsGuard({ feel: 'ebon-spirits' })).toMatchObject({ speed: expect.any(Number), stride: expect.any(Number) });
+    expect(holdsGuard({ feel: 'fallen-angel' })).toBe(null);
     const G = readGameworld(P.world);
     expect(G.characters.hero.called).toBe('Warrior');
     expect(G.characters.hero.adornment.wear.headgear).toBe('greatHelm');

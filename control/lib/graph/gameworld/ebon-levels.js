@@ -60,8 +60,11 @@ export const EBON_CAST = f({
 // THE WARRIOR: the player's knight, no one in particular. A grown man on the realistic body under a gambeson the colour of
 // old leather, dark steel plate over it (a knight's suit drawn close: its gorget worn, its trim brass) and a great helm
 // shut over his face, one dark slit at the eyes and a brass bar down from it, so his face is never carried; a straight
-// sword in his right hand and a heater shield on his left arm (the knight's kit, combos.js EBON_ARSENAL: the guard is
+// long sword in his right hand and a heater shield on his left arm (the knight's kit, combos.js EBON_ARSENAL: the guard is
 // the shield's). His skin is the gambeson's colour, so a hand or the neck between the plates reads as the cloth under them. He has no powers: he does what his body does. His walk is heavy and composed
+// (his sword a long blade, 100 cm where an arming sword's is 76 (equipment/compose.js HILTS one-hand): still one hand's,
+// beside the shield, and its blows reach the further for it, world-kinds.js the held strike's reach its length and the arm)
+export const SWORD_BLADE = 100;
 const PLATE = f({ Top: '#3b3128', Bottom: '#2a2520', Panel: '#3b3128', Shoes: '#1e1915', Skin: '#3b3128', Plate: '#6f7479', Iron: '#2f3236', Trim: '#a8843f', Rivet: '#b89a5a', Leather: '#2a211b', Edge: '#8a8f94',
   Helmet: '#6f7479', HelmetTrim: '#a8843f', HelmetVisor: '#050506' });
 export const EBON_HERO = f({
@@ -76,7 +79,7 @@ export const EBON_HERO = f({
   actions: f({ none: true }),
   adornment: f({
     items: f([
-      f({ id: 'sword', slot: 'right', build: f({ item: 'sword', style: 'historical' }), serves: f(['strike']) }),
+      f({ id: 'sword', slot: 'right', build: f({ item: 'sword', style: 'historical', parts: f({ endLength: SWORD_BLADE }) }), serves: f(['strike']) }),
       f({ id: 'shield', slot: 'left', build: f({ item: 'shield', style: 'historical' }), serves: f(['strike']) }),
     ]),
     wear: f({ armor: f({ style: 'knight', wear: f(['gorget']), dials: f({ stylize: 0.4, mass: 0.95, ornament: 1 }) }), headgear: 'greatHelm' }),

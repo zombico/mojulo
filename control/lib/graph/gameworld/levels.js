@@ -1429,7 +1429,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     const cam0 = cam && cam !== 'third-person' ? camera : A.camera ?? camera, camOf = ends.vista && cam0?.rule === 'follow' ? { ...cam0, vista: { at: ends.vista } } : cam0;
     // (AN ACTION HERO, the orbit and a blow: combat's guard and the run's stride, and its weapon sheathed out of combat
     // where the run made the sheathed hero, opts.sheathRef)
-    const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null;
+    const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
     pilotPart = { figures: fighter ? fighter.figures : P.figures, entities: [fighter ? fighter.entity : A.entity], camera: camOf, events, ...(actionOrbit ? { lock: true } : {}) };
     // (first person seats more than one only on a split screen: a view a seat, soul.frame=split)
     seatable = !look || cubeOfWorld(G).cube.soul?.frame === 'split';
@@ -2185,11 +2185,15 @@ export function heldSpecs(G, spec) {
 // null for a world with none, whose hero has the one blow)
 const kitLegend = (G) => { const A = arsenalOfGame(G)?.arsenal; return A ? movesetLegend({ sidearm: A.ranged?.[0]?.name?.toLowerCase() ?? null }) : null; };
 export const actionWall = (rule) => (rule && rule.wall ? { wall: { ...(rule.wall === true ? {} : rule.wall), ground: false } } : {});
-/** a stylish game's hero runs in combat with nothing held (combat.run): the trigger is its sprint, never its run; and
- * the knight's (Ebon Spirits): W runs into the duel as out of it, the walk the walk key's */
-const RUNS_IN_COMBAT = Object.freeze([...STYLISH, 'ebon-spirits']);
-const runsInCombat = (G) => { const f = G?.feel, pole = typeof f === 'string' ? f : f?.pole; return RUNS_IN_COMBAT.includes(pole); };
-function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false } = {}) {
+/** a stylish game's hero runs in combat with nothing held (combat.run): the trigger is its sprint, never its run */
+const RUNS_IN_COMBAT = Object.freeze([...STYLISH]);
+// THE GUARD HELD (the knight's, Ebon Spirits): always in combat (`combat.always`, rules-platform.js), the sword drawn and
+// the shield up, moving in his guard with nothing held, at its own pace (m/s, over its stride); the run (F) held runs
+const HOLDS_GUARD = Object.freeze({ 'ebon-spirits': Object.freeze({ speed: 3, stride: 2 }) });
+const poleOf = (G) => { const f = G?.feel; return typeof f === 'string' ? f : f?.pole; };
+export const holdsGuard = (G) => HOLDS_GUARD[poleOf(G)] ?? null;
+const combatWays = (G) => (holdsGuard(G) ? { stance: holdsGuard(G) } : { run: RUNS_IN_COMBAT.includes(poleOf(G)) });
+function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false, stance = null } = {}) {
   const fig = entity.body.figure, sheathed = sheathRef ? `${fig}-sheathed` : null;
   // (each weapon HELD as its own item, its own hero: runner.js `hero-held-<weapon>`, shown in combat while it is up)
   const held = sheathed && heldRefs ? Object.fromEntries(Object.keys(heldRefs).map((w) => [w, `${fig}-${w}`])) : null;
@@ -2198,7 +2202,7 @@ function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false }
   const clipped = own && own.clips ? { ...own, clips: { ...own.clips, guard: 'walk' } } : own;
   return {
     figures: { ...figures, [fig]: clipped, ...(sheathed ? { [sheathed]: { ...clipped, heroRef: sheathRef } } : {}), ...(held ? Object.fromEntries(Object.entries(held).map(([w, n]) => [n, { ...clipped, heroRef: heldRefs[w] }])) : {}) },
-    entity: { ...entity, body: { ...entity.body, ...(sheathed ? { figure: sheathed } : {}), layers: POSE_LAYERS }, rule: { ...entity.rule, ...actionWall(entity.rule), combat: { ...COMBAT, ...(run ? { run: true } : {}), ...(sheathed ? { drawn: fig, sheathed } : {}), ...(held && Object.keys(held).length ? { held } : {}) } } },
+    entity: { ...entity, body: { ...entity.body, ...(sheathed ? { figure: sheathed } : {}), layers: POSE_LAYERS }, rule: { ...entity.rule, ...actionWall(entity.rule), combat: { ...COMBAT, ...(run ? { run: true } : {}), ...(stance ? { ...stance, always: true } : {}), ...(sheathed ? { drawn: fig, sheathed } : {}), ...(held && Object.keys(held).length ? { held } : {}) } } },
   };
 }
 
@@ -2974,7 +2978,7 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   const brule = { ...(actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, null) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
   const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}) }), moves, startingGrants(G));
   const A = armedPilot(G, { ...P.entities[0], transform: { pos: spawn, heading } }, cam);
-  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null;
+  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
   // the chase faced on the boss: behind the hero on the line from it, low, its look lifted toward it
   const camera = { ...P.camera, ...(actionOrbit ? { steer: 'orbit', ...ACTION_ORBIT } : {}), ...L.camera, face: boss.id };
   const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
@@ -3040,7 +3044,7 @@ function buildingLevelOrder(G, stage, { ref, heroRef, start = null, heroGaits = 
   // (an action hero on the orbit camera moves by the camera, W A S D, and looks with the mouse or the right stick: never
   // the tank's A / D turn)
   const orbiting = cam === 'orbit' && carriesStrike(G);
-  const controls = `${top || orbiting ? `W A S D  move${!pilot && !moves?.gear ? ' · Z  walk' : ''}${orbiting ? ' · mouse / right stick  look' : ''}` : `${walkRun(pilot, moves?.gear ? 'F ' : '')} · A / D  turn`} · Space  ${spaceWord(G)}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}${shotItem(G) ? ` · ${FIRE_LEGEND}` : ''}${movesLegend(moves)}${X?.legend ? ` · ${X.legend}` : ''}${legend ? ` · ${legend}` : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
+  const controls = `${top || orbiting ? `W A S D  move${orbiting && holdsGuard(G) ? ' · F  run' : !pilot && !moves?.gear ? ' · Z  walk' : ''}${orbiting ? ' · mouse / right stick  look' : ''}` : `${walkRun(pilot, moves?.gear ? 'F ' : '')} · A / D  turn`} · Space  ${spaceWord(G)}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}${shotItem(G) ? ` · ${FIRE_LEGEND}` : ''}${movesLegend(moves)}${X?.legend ? ` · ${X.legend}` : ''}${legend ? ` · ${legend}` : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
   // (AN ACTION HERO indoors, the orbit and a blow, as on a trail: it moves in the camera's frame under the orbit that
   // locks on, and where the run made its sheathed twin its blade goes to its back and the fist is in its hands)
   // (and in a tall room it stands back and looks up, so the height is seen: `tall`, controllable/rules-basic.js; a building
@@ -3053,7 +3057,7 @@ function buildingLevelOrder(G, stage, { ref, heroRef, start = null, heroGaits = 
   // (a level that opens in the pit it fights in starts the hero on its sand, tasks.js layTasks `start`)
   const A = armedPilot(G, { ...P.entities[0], transform: { pos: start ? start.slice() : cx ? spawn : steppedIn(plan, spawn, heading), heading } }, cam);
   const camera = top ? { rule: 'overhead', target: 'hero', ...OVERHEAD } : cam === 'fixed' ? { rule: 'fixed', target: 'hero', stations: fixedStations(ends) } : actionOrbit ? orbitChase(G, P.camera, true) : A.camera ?? partyChase(G, P.camera);
-  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, { run: runsInCombat(G) }) : null, figs0 = fighter ? fighter.figures : P.figures;
+  const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null, figs0 = fighter ? fighter.figures : P.figures;
   const pilot0 = { figures: X?.figures ? { ...figs0, ...X.figures } : figs0, entities: [piloted(fighter ? fighter.entity : A.entity), ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}) };
   // the story's share (its quests, its party; its moments bind to a building's start and goal), as a stage's
   const play0 = base.play ?? null, told = storyPart(G, stage, ends, null, pilot0, play0, { story, carryFrom, party, castFigures });

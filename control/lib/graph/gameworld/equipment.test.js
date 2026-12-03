@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readEquipment, resolveEquipment, equipmentOrders, equippedHero, composeHero, HOLD_STAND, readGameworld, gameworldBibleHtml, characterReady, MEADOWMARK, MEADOWMARK_HERO, CLASS_SLOTS } from './index.js';
 import { validateHeroSpec } from '../../mcp/tools/layered.js';
 import { EQUIPMENT_ITEMS } from '../equipment/expand.js';
-import { EBON_CHARACTERS, EBON_HERO } from './ebon-levels.js';
+import { EBON_CHARACTERS, EBON_HERO, SWORD_BLADE } from './ebon-levels.js';
+import { HILTS } from '../equipment/compose.js';
 
 const bad = (e, re) => expect(() => readEquipment(e)).toThrow(re);
 // the hero's staff alone (the example without its filled table), and the example as it stands
@@ -108,6 +109,9 @@ describe('equipment', () => {
     expect(Q.spec.adorn).toEqual({ type: 'armor', ...wear.armor });
     expect(Q.spec.headgear).toBe(wear.headgear);
     expect(Q.carried.map((c) => c.slot).sort()).toEqual(['left', 'right']);
+    // (his sword a long blade, longer than an arming sword's, carried to the hand it is built for)
+    expect(SWORD_BLADE).toBeGreaterThan(HILTS['one-hand'].blade.L);
+    expect(Q.spec.gear.right.parts.endLength).toBe(SWORD_BLADE);
     expect(validateHeroSpec(Q.spec)).toEqual([]);
     expect(composeHero(W).spec).not.toHaveProperty('adorn');
     expect(composeHero(W).spec).not.toHaveProperty('headgear');

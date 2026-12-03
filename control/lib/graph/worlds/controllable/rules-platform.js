@@ -273,12 +273,13 @@ export function buildRulesPlatform(E) {
     // a foe standing within `near` metres (held to `far` once in it), a lock held or a blow being struck puts the body in
     // combat, and it stays `linger` seconds past the last. In combat it WALKS a deliberate guard (`guard`, at `speed` over
     // `stride`) unless the boost is held, its weapon drawn: the body shows `drawn`, out of it `sheathed` (the page swaps the
-    // figure). Absent → no combat, byte-identical.
+    // figure). `always`: in combat from the first step, its guard held (the knight's, gameworld/levels.js HOLDS_GUARD).
+    // Absent → no combat, byte-identical.
     let combatOn = false;
     if (r.combat && world && world.byId) {
       const C = r.combat, p0 = t.pos, R = e.combat ? C.far : C.near;
-      let near = false;
-      for (const id in world.byId) {
+      let near = !!C.always;
+      if (!near) for (const id in world.byId) {
         const x = world.byId[id];
         if (x === e || x.team !== 'foes' || x.gone || x.downed || (x.body && x.body.hp <= 0) || x.hp <= 0) continue;
         if ((x.transform.pos[0] - p0[0]) ** 2 + (x.transform.pos[1] - p0[1]) ** 2 < R * R) { near = true; break; }
