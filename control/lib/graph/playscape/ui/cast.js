@@ -58,7 +58,12 @@ export const CAST_WHEN = Object.freeze({
 // (or on `seen`: a sighting is counted there too; or `broke`: a block's break; or `down`: a fall, what defeat-all's
 // `who` counts; or `journey`: a castle segment's gain, worlds/controllable/held-gates.js)
 // (or on the runner's `runner:` facts: worlds/controllable/runner.js wraps the cast's facts with them)
-export const listensForHits = (events) => !!events && Array.isArray(events.reactions) && events.reactions.some((r) => r && (String(r.on).startsWith('hit:') || r.on === 'seen' || r.on === 'broke' || r.on === 'journey' || r.on === 'down' || String(r.on).startsWith('runner:') || String(r.on).startsWith('heave:')));
+const RUNTIME_FACT = (on) => String(on).startsWith('hit:') || on === 'seen' || on === 'broke' || on === 'journey' || on === 'down' || String(on).startsWith('runner:') || String(on).startsWith('heave:');
+// (a sequence on what the runtime alone says, a script's line or call on a garrison's alarm or a hand on a ledge:
+// worlds/controllable/alarm.js, ledge.js)
+const RUNTIME_SAYS = (on) => /^(alarm|ledge):/.test(String(on));
+export const listensForHits = (events) => !!events && ((Array.isArray(events.reactions) && events.reactions.some((r) => r && RUNTIME_FACT(r.on)))
+  || (Array.isArray(events.sequences) && events.sequences.some((q) => q && q.trigger && RUNTIME_SAYS(q.trigger.on))));
 const TRANSITS_WORDS = 'smoke | hologram | scan | transporter | galvatron';
 export const CAST_THEN = Object.freeze({
   spawn: `wake a character minted asleep (dormant: true) or sent away: { spawn: who | { who, at?: place, face?: degrees, with?: ${TRANSITS_WORDS} } }`,
@@ -68,11 +73,17 @@ export const CAST_THEN = Object.freeze({
   heal: '{ heal: who | { who, by? } } gives back body.hp (no by: all of it)',
   rearm: '{ rearm: who | { who, by? } } rounds for the weapon in its hand: by more in its reserve, or (no by, or no reserve) a full magazine',
   walk: "{ walk: { who, to: place | [places], speed?, then?: 'stay' | 'loop' | 'back', face?, pose?, find? } } a path: straight lines, the world's walls push it out; find: true walks each leg round what stands in the way",
-  glide: '{ glide: { who, to: place | [places], seconds? | speed?, face? } } a body carried along straight lines, its height with it (a point [x, y, z], a spot\'s z; [x, y] keeps the height it has: a ship come in, a pod lowered on its cables, a lift): no ground, walls or gait, each leg eased in and out, over seconds (the whole way) or at speed m/s (4); it holds at the last; arrive fires at each point',
+  form: '{ form: { who, to } } a body with forms takes another (a rigged frame: walker or tank): its own transform clip played over its beat',
+  glide: '{ glide: { who, to: place | [places], seconds? | speed?, face?, walk? } } a body carried along straight lines, its height with it (a point [x, y, z], a spot\'s z; [x, y] keeps the height it has: a ship come in, a pod lowered on its cables, a lift): no ground, walls or gait, each leg eased in and out, over seconds (the whole way) or at speed m/s (4); it holds at the last; arrive fires at each point; walk: true it walks its gait along the way instead, at an even pace, facing where it goes (a rigged frame\'s steps)',
   stop: 'end a walk, or a hold at a spot',
+  rise: '{ rise: who } a body lying knocked out (a level\'s `lying`, a sleeper) gets up off its back, a body to walk again',
+  holster: '{ holster: who } its weapon put away: nothing in its hands (the weapon menu\'s unarmed)',
+  arm: '{ arm: { who, slot, draw? } } a weapon of its loadout (its index or its name) in its hands: picked up if it was not carried; draw: true takes one it carries back in hand',
+  strike: '{ strike: { who, target, push? } } a blow lands: who turns to target, target flinches (its hit shown) and is knocked back push metres (0.45), turned to face who; no hp taken',
+  aim: '{ aim: { who, target? } } it turns to target (a character) and raises its gun at it, a round never fired; no target: it lowers it',
   status: `{ status: { who, is, look?, for?, color? } } the character carries a status: is is any name you give it; look is how it shows on the body as it moves (a preset: ${LOOK_NAMES.join(', ')}; a name in play.looks; or its layers), defaulting to the look called is; for seconds, until lifted, or until the cue ends`,
   lift: '{ lift: who | { who, is? } } take a status off (no is: all of them)',
-  transfigure: '{ transfigure: { who, into, with? } } who becomes into (a character minted asleep): into wakes where who stands and who goes; with: galvatron (default: skin to wire, the form morphs, re-skin) or any transit',
+  transfigure: '{ transfigure: { who, into, with? } } who becomes into (a character minted asleep): into wakes where who stands and who goes; with: galvatron (default: skin to wire, the form morphs, re-skin), any transit, or cut (swapped in a frame: a machine run through its fold\'s poses)',
   puff: `{ puff: who | { who? | at: place, is?, color?, shake?: 0..1 } } a moment at a character's feet or a place: is ${PUFFS.join(', ')} (smoke by default); shake shakes the camera too`,
   shake: '{ shake: k | { k, for? } } the camera shakes, k 0..1 (0.5 a thump, 1 a quake), over for seconds (0.4), dying away',
   explode: `{ explode: who | { who? | at: place, is?, color?, scale? } } an explosion at a character's feet or a place: is a preset (${EXPLOSION_NAMES.join(', ')}), a name in play.explosions, or its parts (blast by default); scale sizes it`,
@@ -224,10 +235,21 @@ export function readCastEffect(k, t, where, ctx = {}) {
   if (k === 'rearm' && o.by !== undefined) { if (!(Number.isInteger(o.by) && o.by > 0)) throw new Error(`${w}.by is how many rounds`); out.by = o.by; }
   if (k === 'heal' && o.by !== undefined) { if (!(Number.isFinite(o.by) && o.by > 0)) throw new Error(`${w}.by is how much hp it gives`); out.by = o.by; }
   if ((k === 'spawn' || k === 'vanish' || k === 'transfigure') && o.with !== undefined) {
-    if (!TRANSITS.includes(o.with)) throw new Error(`${w}.with is how it comes or goes: ${TRANSITS.join(', ')}`);
+    if (!TRANSITS.includes(o.with) && !(k === 'transfigure' && o.with === 'cut')) throw new Error(`${w}.with is how it comes or goes: ${TRANSITS.join(', ')}${k === 'transfigure' ? ', or cut (no transit: the one swapped for the other in a frame)' : ''}`);
     out.with = o.with;
   }
   if (k === 'transfigure') { if (!isStr(o.into) || o.into === who) throw new Error(`${w}.into is the character it becomes (minted asleep)`); out.into = o.into; }
+  if (k === 'arm') {
+    if (!(Number.isInteger(o.slot) && o.slot >= 0) && !isStr(o.slot)) throw new Error(`${w}.slot is the loadout's index or a weapon's name`);
+    out.slot = o.slot;
+    if (o.draw !== undefined) { if (typeof o.draw !== 'boolean') throw new Error(`${w}.draw is true or false`); out.draw = o.draw; }
+  }
+  if (k === 'strike') {
+    if (!isStr(o.target) || o.target === who) throw new Error(`${w}.target is the character the blow lands on`);
+    out.target = o.target;
+    if (o.push !== undefined) { if (!(Number.isFinite(o.push) && o.push >= 0 && o.push <= 3)) throw new Error(`${w}.push is metres, 0 to 3`); out.push = o.push; }
+  }
+  if (k === 'aim' && o.target !== undefined) { if (!isStr(o.target) || o.target === who) throw new Error(`${w}.target is the character it aims at`); out.target = o.target; }
   if (k === 'puff') Object.assign(out, puffOpts(o, w));
   if (k === 'spawn') {
     if (o.at !== undefined) out.at = readPlace(o.at, `${w}.at`);
@@ -285,7 +307,10 @@ export function readCastEffect(k, t, where, ctx = {}) {
     if (o.seconds !== undefined) { if (!(Number.isFinite(o.seconds) && o.seconds >= 0.2 && o.seconds <= 120)) throw new Error(`${w}.seconds is how long the whole way takes, 0.2 to 120`); out.seconds = o.seconds; }
     if (o.speed !== undefined) { if (!(Number.isFinite(o.speed) && o.speed > 0 && o.speed <= 400)) throw new Error(`${w}.speed is metres a second (to 400)`); out.speed = o.speed; }
     if (o.face !== undefined) { if (!Number.isFinite(o.face)) throw new Error(`${w}.face is degrees`); out.face = o.face; }
+    if (o.walk !== undefined) { if (o.walk !== true) throw new Error(`${w}.walk is true: it walks its gait along the way (a body with a walk: a rigged frame's), its height carried`); out.walk = true; }
   }
+  // (a body with forms takes another: a rigged frame folds into its tank form and back, its own clip played)
+  if (k === 'form') { if (!isStr(o.to)) throw new Error(`${w}.to is the form it takes (a rigged frame's: walker or tank)`); out.to = o.to; }
   return out;
 }
 
@@ -307,7 +332,8 @@ const placeAt = (ref, places) => (Array.isArray(ref) ? { at: ref, name: null } :
 export function lowerCastEffect(t, on, frag, places = []) {
   const r = { on, do: 'ctrl', op: t.op, who: t.who };
   if (t.by !== undefined) r.by = t.by;
-  for (const k of ['is', 'for', 'color', 'with', 'into', 'shake', 'k', 'spec', 'scale']) if (t[k] !== undefined) r[k] = t[k];
+  for (const k of ['is', 'for', 'color', 'with', 'into', 'shake', 'k', 'spec', 'scale', 'slot', 'draw', 'target', 'push']) if (t[k] !== undefined) r[k] = t[k];
+  if (t.op === 'form') r.to = t.to;
   if (t.op === 'shake') delete r.who;
   if (BREAK_OPS.includes(t.op)) {
     if (!(t.op === 'dig' && t.who)) delete r.who;
@@ -346,7 +372,7 @@ export function lowerCastEffect(t, on, frag, places = []) {
     if (ps.some((p) => !p)) return frag;
     r.points = ps.map((p) => [p.at[0], p.at[1], Number.isFinite(p.at[2]) ? p.at[2] : null]);
     r.names = t.to.map((x, i) => (Array.isArray(x) ? String(i) : x));
-    for (const k of ['seconds', 'speed']) if (t[k] !== undefined) r[k] = t[k];
+    for (const k of ['seconds', 'speed', 'walk']) if (t[k] !== undefined) r[k] = t[k];
     const face = t.face ?? ps[ps.length - 1].face;
     if (Number.isFinite(face)) r.face = face;
   }

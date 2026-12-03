@@ -170,6 +170,9 @@ ${combat ? `    __engs = { explore: __beatsMakeEngine(), combat: __beatsMakeEngi
 window.addEventListener('pointerdown', __beatsUnlock, true);
 window.addEventListener('touchend', __beatsUnlock, true);
 window.addEventListener('keydown', __beatsUnlock);
+// (and on a key's release: a scene, a call or a menu takes the keydown that would have unlocked it, Enter and Space
+// going to the scene's box; nothing takes a key's release, and the keydown has already given the page its gesture)
+window.addEventListener('keyup', __beatsUnlock, true);
 window.__mojAudioUnlock = () => { if (!__beatsMuted) __beatsUnlock(); };${pieces ? piecesScript(combat, !!mix, !!samples) : ''}${audio.tension ? `
 // THE TENSION (adaptive-music.js, the same closure the tests hold): raised by the level's own events off the bus log
 // (like the stingers: the reducer drains reaction-emitted events internally), leaking back toward calm. Read-only.

@@ -125,6 +125,26 @@ export const PROGRAMS = Object.freeze({
   // layers a base is walked through look unlike each other; the rooms are what a base is stocked for
   'hangar-bay': { reads: 'a crew lobby and a stair, the ready room and the shops along a wing, the hangar off its end with its doors, flight ops at the top', shape: 'core', goal: 'flight-ops', kit: 'bay-military', base: true,
     core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'flight-ops' }, annex: { role: 'hangar', w: 24, d: 30, h: 12, ways: ['+x'] } },
+  // a SEA PEN: the hangar bay's plan, its tall room a covered dock (`pen`) a ship is brought into, its floor the quays round
+  // a basin the level cuts (`basement: { hall, lift }`: the undercroft its water, the floor's opening the basin), its doors
+  // on the sea; harbour ops at the top
+  'sea-pen': { reads: 'the hangar bay\'s plan, its hall a covered dock: quays round a ship\'s basin, its doors on the sea', shape: 'core', goal: 'port-ops', kit: 'bay-military', base: true,
+    core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'port-ops' }, annex: { role: 'pen', w: 52, d: 112, h: 18, ways: ['-y'] } },
+  // a TEST BAY: the hangar bay's plan, its tall room where a prototype is stood and run (`test-bay`, a vehicle parked
+  // in it the level's to name: a walker on its test floor), its walls the instruments that read it and the benches that
+  // build it; the test control room at the top
+  'test-bay': { reads: 'the hangar bay\'s plan, its hall a prototype test bay: the machine on its floor, its instruments and benches round the walls, its doors on the yard', shape: 'core', goal: 'test-control', kit: 'bay-military', base: true,
+    core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'test-control' }, annex: { role: 'test-bay', w: 24, d: 30, h: 12, ways: ['+x'] } },
+  // an ASSEMBLY BAY: the hangar bay's plan, its hall a long assembly line (`line`): the machines in their stations down its
+  // middle (vehicles parked in a line, the level's to name), the work benches in rows from each wall (its `layouts`), doors
+  // at both its ends; the line's control room at the top
+  'assembly-bay': { reads: 'the hangar bay\'s plan, its hall an assembly line: the machines in their stations down its middle, the benches in rows from its walls, doors at both ends', shape: 'core', goal: 'line-control', kit: 'bay-military', base: true,
+    core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'line-control' }, annex: { role: 'line', w: 24, d: 40, h: 12, ways: ['-y', '+y'] } },
+  // an ENGINEERING LAB: the hangar bay's plan, its hall a drawing floor (`drawing-floor`): the drafting desks in islands
+  // (the level's layouts), the design boards along its wall with the test console beside them; the chief engineer's
+  // office at the top
+  engineering: { reads: 'the hangar bay\'s plan, its hall a drawing floor: drafting desks, the design boards along its wall, the console beside them', shape: 'core', goal: 'chief-engineer', kit: 'bay-military', base: true,
+    core: { storeys: 2, wings: 'I', loading: 'single', bays: 3, h: 3.5 }, lobby: { d: 8, h: 4.5 }, roles: { near: 'wc', second: 'ready-room', room: 'shop', far: 'parts', goal: 'chief-engineer' }, annex: { role: 'drawing-floor', w: 20, d: 28, h: 6, ways: ['-y'] } },
   barracks: { reads: 'a duty desk and a stair, bunk rooms both sides of the corridors, the latrine and the day room nearest, the first sergeant\'s office at the top', shape: 'core', goal: 'nco-office', kit: 'bay-everyday', base: true,
     core: { storeys: 2, wings: 'L', loading: 'double', bays: 3, h: 3.2 }, lobby: { d: 6, h: 3.5 }, roles: { near: 'latrine', second: 'day-room', room: 'bunks', far: 'laundry', goal: 'nco-office' } },
   armoury: { reads: 'an issue window off the lobby, the cleaning room, the rack cages along one corridor, the vault at its end', shape: 'core', goal: 'vault', kit: 'bay-military', base: true,
@@ -257,12 +277,14 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
   const use = program.use, P = PROGRAMS[use];
   if (!P) throw new Error(`program: use '${use}' is not one (${PROGRAM_IDS.join(', ')})`);
   // (a building's settings are its plan's: storeys, wings, loading, bays; a house's are its rooms')
-  const settings = P.shape === 'core' ? ['use', 'seed', 'civilization', 'storeys', 'wings', 'loading', 'bays', 'basement', 'fight', 'layouts', 'scale', 'vents', 'windows'] : ['use', 'seed', 'rooms', 'add', 'civilization', 'scale', 'fight', 'layouts', 'vents', 'windows'];
+  const settings = P.shape === 'core' ? ['use', 'seed', 'civilization', 'storeys', 'wings', 'loading', 'bays', 'basement', 'fight', 'layouts', 'bare', 'scale', 'vents', 'windows'] : ['use', 'seed', 'rooms', 'add', 'civilization', 'scale', 'fight', 'layouts', 'bare', 'vents', 'windows'];
   for (const k of Object.keys(program)) if (!settings.includes(k)) throw new Error(`program: '${k}' is not a setting (${settings.join(', ')})`);
   // (designed as a fighting map, opt-in: FIGHT)
   const fight = readFight(program.fight);
   // (a room's floor laid in a figure, opt-in: room-layouts.js)
   const layouts = readLayouts(program.layouts);
+  // (rooms left bare of their stock, by role, opt-in: a hall cleared for a scene; the room's walls, doors and lights stay)
+  const bare = program.bare === undefined ? null : Array.isArray(program.bare) && program.bare.length && program.bare.length <= 8 && program.bare.every((r) => typeof r === 'string' && /^[a-z][a-z-]{0,30}$/.test(r)) ? [...new Set(program.bare)] : (() => { throw new Error("program: bare is the rooms' roles left without their stock, a list of 1 to 8 (a sea pen's hall: ['pen'])"); })();
   // (crawl spaces, opt-in: vents.js; read here so a bad word is refused by name)
   const vents = readVents(program.vents);
   // (glass onto the corridors, opt-in: inner-windows.js)
@@ -278,7 +300,7 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
     const rooms = C.rooms.map((r) => ({ ...r, x: r.x - x0, y: r.y - y0 }));
     // (a link's doorway set along its wall, `along`, is in the plan's frame too)
     const links = fight ? C.links.map(({ alongX, ...l }) => (l.along === undefined ? l : { ...l, along: +(l.along - (alongX ? x0 : y0)).toFixed(6) })) : C.links;
-    return { use, reads: P.reads, rooms, links, ways: C.ways, entry: C.entry, goal: C.goal, front: '-y', language: lang, findings: C.findings, plan: C.plan, ...(C.under ? { under: C.under } : {}), ...(C.lifts ? { lifts: C.lifts } : {}), ...(fight ? { fight } : {}), ...(layouts ? { layouts } : {}), ...(vents ? { vents } : {}), ...(windows ? { windows } : {}) };
+    return { use, reads: P.reads, rooms, links, ways: C.ways, entry: C.entry, goal: C.goal, front: '-y', language: lang, findings: C.findings, plan: C.plan, ...(C.under ? { under: C.under } : {}), ...(C.lifts ? { lifts: C.lifts } : {}), ...(fight ? { fight } : {}), ...(layouts ? { layouts } : {}), ...(bare ? { bare } : {}), ...(vents ? { vents } : {}), ...(windows ? { windows } : {}) };
   }
   const g = kit.grid, need = kit.door.width + 2 * kit.door.frame + kit.wall;   // the wall a doorway needs (stage.js planStage)
   // (scale: the template's rooms laid larger, the plan scale times, its rooms' heights by its root: a party fights in
@@ -407,7 +429,7 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
   const ordered0 = goal ? [...links.filter((l) => l.to !== goal.id), ...links.filter((l) => l.to === goal.id)] : links;
   // (a ring's doorway set along its wall, `along`, in the plan's frame)
   const ordered = fight ? ordered0.map(({ alongX, ...l }) => (l.along === undefined ? l : { ...l, along: +(l.along - (alongX ? x0 : y0)).toFixed(6) })) : ordered0;
-  return { use, reads: P.reads, rooms, links: ordered, entry: entry.id, goal: goal?.id ?? null, front: '-y', language: lang, findings, ...(fight ? { fight } : {}), ...(layouts ? { layouts } : {}), ...(vents ? { vents } : {}), ...(windows ? { windows } : {}) };
+  return { use, reads: P.reads, rooms, links: ordered, entry: entry.id, goal: goal?.id ?? null, front: '-y', language: lang, findings, ...(fight ? { fight } : {}), ...(layouts ? { layouts } : {}), ...(bare ? { bare } : {}), ...(vents ? { vents } : {}), ...(windows ? { windows } : {}) };
 }
 
 /**
@@ -447,6 +469,8 @@ export function withProgram(m) {
       ...(P.fight ? { fight: P.fight } : {}),
       // (its rooms' layouts asked: room-layouts.js, laid by compose-dress.js layProps)
       ...(P.layouts ? { layouts: P.layouts } : {}),
+      // (its rooms left bare of stock, by role: compose-dress.js layProps)
+      ...(P.bare ? { bare: P.bare } : {}),
       // (its crawl spaces asked: vents.js, laid by the stage)
       ...(P.vents ? { vents: P.vents } : {}),
       // (its glass onto the corridors asked: inner-windows.js)

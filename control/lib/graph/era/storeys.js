@@ -534,7 +534,7 @@ export function assembleStoreys(manifest, ctx, plan, assemble) {
     ...g,
     ...(composed ? { compose: composed } : {}),
     ...(formRoom ? { form: { ...g.form, room: formRoom } } : {}),
-    faces, lights, colliders, anchors: [...anchors, ...stairs, ...(plan.lifts ?? []).map((x) => ({ id: `lift-${x.lower}-${x.upper}`, kind: 'lift', room: x.lower, between: [x.lower, x.upper], rect: x.rect.slice(), at: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z0]), to: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z1]), rise: x.rise }))], rooms,
+    faces, lights, colliders, anchors: [...anchors, ...stairs, ...(plan.lifts ?? []).map((x, i, all) => ({ id: `lift-${x.lower}-${x.upper}${all.slice(0, i).some((y) => y.lower === x.lower && y.upper === x.upper) ? `-${i + 1}` : ''}`, kind: 'lift', room: x.lower, between: [x.lower, x.upper], rect: x.rect.slice(), at: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z0]), to: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z1]), rise: x.rise }))], rooms,
     ...(cutouts.length ? { cutouts } : {}),
     ...(g.doors || parts.some(({ P: Q }) => Q.doors) ? { doors: parts.flatMap(({ z, P: Q }) => (Q.doors || []).map((d) => lift(d, z))) } : {}),
     ...(parts.some(({ P: Q }) => Q.items) ? { items: parts.flatMap(({ z, P: Q }) => (Q.items || []).map((it) => lift(it, z))) } : {}),

@@ -384,6 +384,11 @@ describe('the shot camera', () => {
       }
     }
   });
+  it('a set camera: `from` stands the camera at a point or a spot, whatever the frame', () => {
+    const p = sceneProgram({ spots: SPOTS, scenes: [{ id: 's', when: { start: true }, beats: [{ shot: { frame: 'wide', on: ['hero'], from: 'porch' } }, { shot: { on: ['hero'], from: [1, 2, 3] } }, { shot: { on: ['hero'], from: 'nowhere' } }] }] })[0];
+    expect(p.beats.map((b) => b.shot.from)).toEqual([[2, -4], [1, 2, 3], undefined]);
+    expect(() => sceneProgram({ scenes: [{ id: 's', when: { start: true }, beats: [{ shot: { on: ['hero'], from: [1] } }] }] })).toThrow(/from/);
+  });
   it('frames a place: a spot named in a shot is a point, seen from where the pilot stands', () => {
     const p = sceneProgram({ spots: SPOTS, scenes: [{ id: 's', when: { start: true }, beats: [{ shot: { frame: 'wide', on: ['porch'] } }] }] })[0];
     expect(p.beats[0].shot).toEqual({ frame: 'wide', on: [], at: [[2, -4]] });

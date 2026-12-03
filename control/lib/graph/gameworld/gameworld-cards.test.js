@@ -126,12 +126,18 @@ describe('the rail\'s cards', () => {
     // (2026-12-01, 1201-efficiency-study: gameworld-producer 4096 → 4352: the rail step's `doors` (a game made off the
     // rails, a walk through a place) and the pitch written in a new book's first call, two lines a director given a
     // walking game and a designed game re-derived each run; 4225 bytes with them)
+    // (2026-11-30, 1127-serpents-full-rail: gameworld-wcd 4992 → 5120, the sea pen, a base's covered dock a ship is
+    // brought into, one line of the base's buildings; 4930 bytes before, 5041 with it)
+    // (2026-12-01, 1127-serpents-full-rail: gameworld-wcd 5120 → 5376, the test bay, a base's prototype hall a machine is
+    // stood and run in, one line of the base's buildings; 5041 bytes before, 5219 with it)
+    // (2026-12-01, 1127-serpents-full-rail: gameworld-wcd 5376 → 5632, the assembly bay, a base's long hall its machines
+    // stand on a line down, one line of the base's buildings; 5219 bytes before, 5403 with it)
     // (2026-12-02, 1202-credits-abstraction: gameworld-producer 4352 → 4864: the intake's four new kinds of material
     // (script, music, sound, voice) and an item's `by`, the maker the credits name, and material brought later, read
     // with the candidate's rail lines; 4809 bytes together)
     // (the same branch: gameworld-next 5632 → 5760, the readout's `credit` step, asked once ever before the share, one
     // line; 5540 bytes before, 5660 with it)
-    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6272, 'gameworld-foes': 6016, 'gameworld-wcd': 4992, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6272, 'gameworld-foes': 6016, 'gameworld-wcd': 5632, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 

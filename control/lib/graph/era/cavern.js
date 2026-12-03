@@ -15,6 +15,11 @@
  *                 needs no torch (its register 'daylight')
  *     ends        'closed' (the default: the walk ends at the rock both ways) or 'open' (a passage out under a lintel where
  *                 the walk runs out of each end, the day beyond it)
+ *     swept       true: a made floor kept clear (a dock's quays, a hangar's): none of the land's rocks on it (its talus,
+ *                 boulders, pebbles, landmark), no loose stones strewn on its walk, no rocks heaped at its walls' feet
+ *     span        metres the open side's wall stands further out past the walk's edge (0 to 40, none by default): a
+ *                 hall in the rock wider than the walk's own passage (a sea pen, a hangar cut into the cliff), its floor
+ *                 the land's, shaped by the trail's edits
  *     set         its set, the set designer's (era/cavern-set.js): true, a use or { use?, mood? }; none by default
  *
  * It is painted and lit in one COLOUR KEY, the colour theorist's (era/cavern-key.js), solved from the world's palette and
@@ -55,7 +60,7 @@ export function readCavern(v, at = 'trail.ground.cavern') {
   if (v === undefined || v === false) return null;
   if (v === true) v = {};
   if (!isObj(v)) throw new Error(`stage: ${at} is true or { height?, skylight?, formations?, light? }`);
-  for (const k of Object.keys(v)) if (!['height', 'skylight', 'formations', 'light', 'ends', 'cracks', 'set'].includes(k)) throw new Error(`stage: ${at}.${k} is not a cavern setting (height, skylight, formations, light, ends, cracks, set)`);
+  for (const k of Object.keys(v)) if (!['height', 'skylight', 'formations', 'light', 'ends', 'cracks', 'set', 'span', 'swept'].includes(k)) throw new Error(`stage: ${at}.${k} is not a cavern setting (height, skylight, formations, light, ends, cracks, set)`);
   if (v.ends !== undefined && !['closed', 'open'].includes(v.ends)) throw new Error(`stage: ${at}.ends is 'closed' (the walk ends at the rock) or 'open' (a passage out at each end)`);
   const num = (o, k, lo, hi, d, w, words) => { if (o[k] === undefined) return d; if (typeof o[k] !== 'number' || !(o[k] >= lo && o[k] <= hi)) throw new Error(`stage: ${w}.${k} is ${words}`); return o[k]; };
   let skylight = null;
@@ -68,7 +73,9 @@ export function readCavern(v, at = 'trail.ground.cavern') {
   const light = v.light ?? CAVERN.light;
   if (!CAVE_LIGHT_IDS.includes(light)) throw new Error(`stage: ${at}.light is one of ${CAVE_LIGHT_IDS.join(', ')}`);
   const set = readSet(v.set, light, `${at}.set`);
-  return { height: num(v, 'height', 4, 60, CAVERN.height, at, 'metres the crown stands over its rim, 4 to 60'), skylight, formations: num(v, 'formations', 0, 1, CAVERN.formations, at, 'how thick its formations stand, 0 to 1'), light, ends: v.ends ?? 'closed', cracks: num(v, 'cracks', 0, 1, CAVERN.cracks, at, 'how many cracks let the day in, 0 to 1'), ...(set ? { set } : {}) };
+  return { height: num(v, 'height', 4, 60, CAVERN.height, at, 'metres the crown stands over its rim, 4 to 60'), skylight, formations: num(v, 'formations', 0, 1, CAVERN.formations, at, 'how thick its formations stand, 0 to 1'), light, ends: v.ends ?? 'closed', cracks: num(v, 'cracks', 0, 1, CAVERN.cracks, at, 'how many cracks let the day in, 0 to 1'), ...(set ? { set } : {}),
+    ...(v.swept !== undefined ? { swept: (() => { if (typeof v.swept !== 'boolean') throw new Error(`stage: ${at}.swept is true (a made floor kept clear of loose rock) or false`); return v.swept; })() } : {}),
+    ...(v.span !== undefined ? { span: num(v, 'span', 0, 40, 0, at, 'metres its open side\'s wall stands further out past the walk\'s edge, 0 to 40') } : {}) };
 }
 
 /**
@@ -94,7 +101,7 @@ export function encloseCavern(g, C, { gridX, gridY, walkLevel, trailX, edge, D, 
   for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) if (gridX(g, i) < cliffX(gridY(g, j)) - 3) top = Math.max(top, g.z[j * g.nx + i]);
   if (!Number.isFinite(top)) top = Math.max(...g.z);
   for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
-    const x = gridX(g, i), y = gridY(g, j), q = j * g.nx + i, ex = trailX(y) + edge(y) + CAVERN.gap;
+    const x = gridX(g, i), y = gridY(g, j), q = j * g.nx + i, ex = trailX(y) + edge(y) + CAVERN.gap + (C.span ?? 0);
     // (the open side a wall past the walk's edge; each end a wall but for the walk's own notch through it)
     const side = smooth(ex, ex + CAVERN.face, x), end = Math.max(1 - smooth(0, CAVERN.endRun, y), smooth(D - CAVERN.endRun, D, y)) * (1 - walkLevel(x, y));
     // (a pocket's bay kept out of the wall: `bay` 1 in its clearing and its spur)
@@ -391,6 +398,9 @@ export function floorPieces(corners, fields) {
   return out;
 }
 
+// the open side's wall's line at station y: past the walk's edge by the cavern's gap and its span
+const openWall = (site, y) => site.trailX(y) + site.halfWAt(y) + site.fringeAt(y) + CAVERN.gap + (site.cavern?.span ?? 0);
+
 /** Metres to the nearest rock of a list ([{ x, y, r }], each `r` its reach), read off a grid of 2 m cells; and to the
  *  cavern's walls (the far cliff's foot, the open side's wall's), which are rock too. */
 function nearRock(site, rocks) {
@@ -398,7 +408,7 @@ function nearRock(site, rocks) {
   // (a rock sheds scree as it is big: a pebble strewn on the walk none)
   for (const q of rocks.filter((r) => r.r >= SCREE.least)) { const k = key(Math.floor(q.x / C), Math.floor(q.y / C)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(q); }
   return (x, y) => {
-    let best = Math.min(Math.max(0, x - site.cliffX(y) - 0.5), Math.max(0, site.trailX(y) + site.halfWAt(y) + site.fringeAt(y) + CAVERN.gap - x));
+    let best = Math.min(Math.max(0, x - site.cliffX(y) - 0.5), Math.max(0, openWall(site, y) - x));
     const i0 = Math.floor(x / C), j0 = Math.floor(y / C);
     for (let j = j0 - 2; j <= j0 + 2; j++) for (let i = i0 - 2; i <= i0 + 2; i++) for (const q of cells.get(key(i, j)) ?? []) best = Math.min(best, Math.max(0, Math.hypot(x - q.x, y - q.y) - q.r));
     return best;
@@ -408,14 +418,17 @@ function nearRock(site, rocks) {
 // what a floor face lit by the whole day would carry: its tile at its own colour (the page draws tile × fill)
 const FLOOR_WHITE = 0.85;
 export function floorDress(faces, site, st, C, { open = 1, seed = 1, rocks = [] } = {}) {
-  const T = floorTiles(st), gain = 1 / Math.max(0.12, open), near = nearRock(site, rocks), fields = floorFields(site, seed, near), hex = (c) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
+  // (the lamps at their own strength: a tile is drawn at its own colour, which no hour darkens, so the hour's gain that
+  // lifts the lamps over a night palette's rock would lift the floor past white: underground the hour changes nothing)
+  void open;
+  const T = floorTiles(st), gain = 1, near = nearRock(site, rocks), fields = floorFields(site, seed, near), hex = (c) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
   return faces.flatMap((f) => {
     // (the hall's floor only, between the far cliff and the wall raised on its open side, inside its ends: up on the walls'
     // tops and the plateau, under the ceiling, the land is the rock's)
     if (!f.fill || !f.corners || f.lamp || f.texture || !/^isekai:(trail|scree)$/.test(f.group) || !f.normal || f.normal[2] < 0.5) return f;
     const m = [0, 1].map((k) => f.corners.reduce((s, c) => s + c[k], 0) / f.corners.length);
     // (and a pocket's bay in the open side's wall: down on the floor, well under the walls' tops)
-    const mz = f.corners.reduce((s, c) => s + c[2], 0) / f.corners.length, hall = m[0] <= site.trailX(m[1]) + site.halfWAt(m[1]) + site.fringeAt(m[1]) + CAVERN.gap + 1 || mz < C.top - 6;
+    const mz = f.corners.reduce((s, c) => s + c[2], 0) / f.corners.length, hall = m[0] <= openWall(site, m[1]) + 1 || mz < C.top - 6;
     if (m[0] < site.cliffX(m[1]) + 0.5 || !hall || m[1] < CAVERN.endRun * 0.5 || m[1] > site.D - CAVERN.endRun * 0.5) return f;
     // (cut along the floor's fields, so its surfaces meet in rounded lines; each piece its surface's tile, its light the
     // cavern's own at each corner, the tile its colour: what the bake laid under the ceiling is the cavern's light, nothing
@@ -443,7 +456,7 @@ export function wallFeet(site, y) {
     for (let k = 0; k < 60; k++, x += dir * 0.25) { const dz = Math.abs(site.ground(x + dir * 0.25, y) - site.ground(x, y)); if (dz >= 0.12) steep = true; else if (steep) return x; }
     return x;
   };
-  return [footOf(site.cliffX(y) - 3, 1), footOf(site.trailX(y) + site.halfWAt(y) + site.fringeAt(y) + CAVERN.gap + CAVERN.face, -1)];
+  return [footOf(site.cliffX(y) - 3, 1), footOf(openWall(site, y) + CAVERN.face, -1)];
 }
 export function wallRocks(site, C, seed = 1) {
   const out = [], W = WALL_ROCKS;

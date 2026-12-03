@@ -17,7 +17,7 @@
  *
  *   input.dive    an edge: the dive, where the rule's dodge would be let (on the ground, off its cooldown, not mid-move);
  *                 a page that sends none, on a body with `jump: false`: the jump's press is the dive's (the knight's roll
- *                 on Space)
+ *                 on Space); a body hung from a lip (ledge.js) takes the press as its jump instead
  *
  * The boost is the dodge's own trigger, so this module owns `input.boost` on such a body: it is the press's one frame
  * and nothing else (a body that dives this way has no boost to hold), unless the dive says `boost: true`.
@@ -34,12 +34,14 @@ export function buildDive(E) {
     // (the jump's press is the dive's where the body has no jump and the page sends no dive of its own)
     const want = input.dive != null ? !!input.dive : R.jump === false && !!(input.jump || input.jumpHeld);
     const edge = want && !p.divePrev; p.divePrev = want;
-    const go = edge && p.dodgeT == null && !p.fr && !p.downed;
+    // (a body hung from a lip, ledge.js, has the dive's button as its jump: up over the lip, a leap, a kick off)
+    const hung = !!p.ledge, go = edge && !hung && p.dodgeT == null && !p.fr && !p.downed;
     // (`boost: true`: the body keeps its boost, its sprint held and its double tap: the press is an edge of its own even
     // while the sprint is held)
     const keep = R.boost === true;
     if (go) { p.fTapWin = 1; if (keep) p.boostPrev = false; }
-    const out = step(state, { ...input, boost: go ? 1 : keep ? input.boost : 0, ...(R.jump === false ? { jump: 0, jumpHeld: 0 } : {}) }, dt, hooks);
+    const held = want ? 1 : 0;
+    const out = step(state, { ...input, boost: go ? 1 : keep ? input.boost : 0, ...(R.jump === false ? (hung ? { jump: held, jumpHeld: held } : { jump: 0, jumpHeld: 0 }) : {}) }, dt, hooks);
     if (R.clip && p.dodgeT != null) {
       if (p.dodgeDir) p.transform.heading = Math.atan2(p.dodgeDir[1], p.dodgeDir[0]);
       p.locomotion = 'dodge_roll'; p.gaitPhase = Math.min(p.dodgeT, 0.999); p.moving = true;

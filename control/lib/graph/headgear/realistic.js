@@ -76,8 +76,9 @@ export const HEADWEAR = Object.freeze({
     slit: Object.freeze({ lo: -0.012, hi: 0.006, arc: 0.62, proud: 0.0015, thick: 0.0015 }),
     bar: Object.freeze({ half: 0.07, lo: 0.012, proud: 0.0012, thick: 0.002 }),
     group: 'Helmet', trimGroup: 'HelmetTrim', visorGroup: 'HelmetVisor' }),
-  // the bandana: the circlet's band in cloth, wide over the brow, no gem; a knot at the back and two tails hanging from it
-  bandana: Object.freeze({ kind: 'circlet', front: 0.5, back: 0.12, gap: 0.0004, h: 0.034, peak: 1, thick: 0.0016, gem: 0,
+  // the bandana: the circlet's band in cloth over the brow, no gem; a knot at the back and two tails hanging from it. Tied
+  // low and narrow, so it reads as cloth knotted round the head and the hair stands above it, not a rim round a helmet
+  bandana: Object.freeze({ kind: 'circlet', front: 0.36, back: 0.06, gap: 0.0004, h: 0.026, peak: 1, thick: 0.0014, gem: 0,
     tails: Object.freeze({ len: 0.2, w: 0.028, thick: 0.0016, spread: 0.22, back: 0.3, knot: 0.012 }), group: 'Helmet' }),
 });
 
