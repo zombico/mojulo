@@ -340,9 +340,10 @@ const TUKTUK_CHASSIS = Object.freeze({
   cowl: { stations: [{ y: 1.58, z: 0.9, w: 0.24, h: 0.1 }, { y: 1.68, z: 0.92, w: 0.3, h: 0.13 }, { y: 1.78, z: 0.9, w: 0.18, h: 0.1 }] },
   shield: { x: [-0.55, 0.55], outline: [[1.74, 0.33], [1.84, 0.36], [1.84, 1.18], [1.76, 1.2], [1.7, 1.15], [1.7, 0.36]] },
   cab: {
-    roof: [{ y: -0.46, z: 1.6, w: 1.16, h: 0.07 }, { y: -0.2, z: 1.65, w: 1.28, h: 0.1 }, { y: 1.45, z: 1.67, w: 1.3, h: 0.1 }, { y: 1.95, z: 1.66, w: 1.36, h: 0.07 }, { y: 2.04, z: 1.63, w: 1.28, h: 0.03 }],
-    pillars: [[0.6, 1.8, 0.4, 1.8, 1.6], [0.62, 0.85, 0.5, 0.85, 1.62], [0.6, -0.36, 0.5, -0.36, 1.6]],
-    screen: { at: [0, 1.82, 1.4], w: 1.05, h: 0.38 },
+    // (its roof high enough for its driver's head: a seated rider's top clears its underside)
+    roof: [{ y: -0.46, z: 1.75, w: 1.16, h: 0.07 }, { y: -0.2, z: 1.8, w: 1.28, h: 0.1 }, { y: 1.45, z: 1.82, w: 1.3, h: 0.1 }, { y: 1.95, z: 1.81, w: 1.36, h: 0.07 }, { y: 2.04, z: 1.78, w: 1.28, h: 0.03 }],
+    pillars: [[0.6, 1.8, 0.4, 1.8, 1.75], [0.62, 0.85, 0.5, 0.85, 1.77], [0.6, -0.36, 0.5, -0.36, 1.75]],
+    screen: { at: [0, 1.82, 1.48], w: 1.05, h: 0.54 },
     bench: [{ y: -0.3, z: 0.74, w: 1.05, h: 0.12 }, { y: 0.1, z: 0.74, w: 1.1, h: 0.14 }],
     back: [{ y: -0.36, z: 0.98, w: 1.05, h: 0.4 }, { y: -0.3, z: 1.0, w: 1.05, h: 0.42 }],
     body: [{ y: -0.4, z: 0.5, w: 0.9, h: 0.3 }, { y: 0.1, z: 0.5, w: 0.95, h: 0.34 }, { y: 0.5, z: 0.46, w: 0.6, h: 0.24 }],
@@ -351,8 +352,8 @@ const TUKTUK_CHASSIS = Object.freeze({
     // (the tub: its floor pan, its sides arched over the rear wheels and stepping down to the driver's sill; the valance
     // under the roof's flared edge; the grab bars at the doorways and the rail along the bench's back)
     tub: { x: 0.64, inner: 0.5, floor: 0.3, top: 0.88, sill: 0.5, y: [-0.44, 1.7], step: [0.62, 0.84], arch: { y: 0, z: 0.22, r: 0.28 } },
-    valance: { x: 0.65, y: [-0.3, 1.9], z: 1.6, h: 0.09, colour: '#e3bd34' },
-    rails: [{ pts: [[0.58, 0.8, 0.95], [0.58, 0.8, 1.52]], pair: true }, { pts: [[0.58, -0.3, 0.95], [0.58, -0.3, 1.52]], pair: true }, { pts: [[-0.5, -0.28, 1.25], [0.5, -0.28, 1.25]] }],
+    valance: { x: 0.65, y: [-0.3, 1.9], z: 1.75, h: 0.09, colour: '#e3bd34' },
+    rails: [{ pts: [[0.58, 0.8, 0.95], [0.58, 0.8, 1.62]], pair: true }, { pts: [[0.58, -0.3, 0.95], [0.58, -0.3, 1.62]], pair: true }, { pts: [[-0.5, -0.28, 1.25], [0.5, -0.28, 1.25]] }],
   },
   seat: { stations: [{ y: 0.95, z: 0.8, w: 0.32, h: 0.1 }, { y: 1.22, z: 0.8, w: 0.34, h: 0.1 }, { y: 1.38, z: 0.78, w: 0.24, h: 0.08 }], ride: 1.12, z: 0.85 },
   floor: { width: 0.6, outline: [[1.35, 0.3], [1.68, 0.3], [1.68, 0.34], [1.35, 0.34]], feet: 1.55 },

@@ -30,6 +30,10 @@
     and a rail along the bench's back.
   - `cabCanopy` reads each of these from an optional card key (`tub`, `valance`, `rails`). The cab's emission pin is
     re-pinned and the sidecar cab's added (`cycle-shelf.char.test.js`).
+- **Their drivers fit.** The tricycle's roof is raised to clear its driver's head, and so is the tuk-tuk's (the shelf's
+  realistic rider, astride on its own seat, grips and pegs; the e-bike's rider sits its saddle as before). A deep test
+  holds a roofed machine's driver under its roof, one machine for each roof builder (a cab's canopy, a sidecar's cab),
+  picked in code (`cycle-rider.deep.test.js`).
 - **The machi towns park them.** Thailand's tuk-tuks, and the Philippines' tricycles and jeepneys, are now the
   registry's builds in place of hand-built box templates:
   - each is one model a town, tinted a vehicle, through geotown's `carModel` (`cycle:<archetype>`, new: the paint is

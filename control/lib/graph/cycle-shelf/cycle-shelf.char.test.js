@@ -74,15 +74,16 @@ const PINS = {
   'saddle-road': '4b4f4154cd633607',
   'bars-flat-bicycle': 'b73e10ac43dae512',
   'sidecar-touring': 'a5b27b61f6f41019',
-  // (the tricycle taxi's sidecar cab: re-pinned as it was redrawn, no side door, its rounded nose, its open back)
-  'sidecar-cab-tricycle': '560b38c800d5c00c',
+  // (the tricycle taxi's sidecar cab: re-pinned as redrawn (no side door, a rounded nose, an open back) and its roof raised over its driver)
+  'sidecar-cab-tricycle': '75d01185280f6082',
   'column-atv': '7e7075b52e3cbeaa',
   'arms-atv': 'ce809949992e260d',
   'axle-live-trike': 'c91d4a50e66f707f',
   'axle-light-rickshaw': '22d51e79aaaf4541',
   'axle-solid-atv': '94f2fa53b9f18ef4',
-  // (re-pinned: the tuk-tuk's cab took its tub, its valance and its grab rails, and its roof a flared visor)
-  'cab-tuktuk': '96b71199a7dfd5da',
+  // (re-pinned: the tuk-tuk's cab took its tub, its valance and its grab rails, its roof a flared visor, raised over its
+  // driver's head)
+  'cab-tuktuk': '1d71dfddc05a637c',
   'carriage-rickshaw': 'd09e037c123bd2a5',
   'box-cargo': 'a4d329c4f63725d6',
   'cycle:dirtBike': 'b29fc4ae7e2f5ee6',
