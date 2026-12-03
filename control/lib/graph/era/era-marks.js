@@ -55,8 +55,12 @@ export const NEUTRAL_INPUTS = Object.freeze([
   'kibble',
   // (a flying lesson's brief, told on mana-ui before the lesson is flown)
   'lesson', 'speedfx',
-  // (a level's spoken lines shown as comms, scene/channels/comms.js)
-  'comms',
+  // (a level's spoken lines shown as comms, scene/channels/comms.js; its radio calls, the game held, channels/calls.js)
+  'comms', 'calls',
+  // (the sea under a ship a level holds still, channels/controllable/boat-water.js)
+  'shipSea',
+  // (a stage's screens streaming their text, figures and schematics, channels/screens.js)
+  'screens',
   'finds',
   'plumes',
 ]);

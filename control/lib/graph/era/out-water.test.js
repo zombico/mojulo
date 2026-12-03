@@ -59,6 +59,25 @@ describe('a trail\'s water, cut into its land', () => {
     expect(top(layerFaces(st, t.site, [0, 0, 1], null, sea), -1)).toBe(top(layerFaces(st, t.site), -1));
   });
 
+  it('the ends: both ends of the land break off in a cliff to a sea that runs on past them, the walk between kept', () => {
+    const t = trail({ water: { ends: true } }), W = t.site.water, E = W.ends, base = trail(), { D } = t.site;
+    const mid = (D / 2), x = t.site.trailX(mid);
+    // (between the edges the land as it was; past each, under the sea, the far cliff's rock as well as the open side)
+    expect(t.site.ground(x, mid)).toBe(base.site.ground(x, mid));
+    for (const y of [1, D - 1]) for (const xx of [t.site.trailX(y), t.site.cliffX(y) - 6]) expect(t.site.ground(xx, y)).toBeLessThan(E.level);
+    // (the cliff: `drop` metres from the lowest land on its line to the water)
+    expect(Math.min(t.site.ground(x, E.south(x) + 0.5) - E.level, t.site.ground(x, E.north(x) - 0.5) - E.level)).toBeGreaterThan(WATER.ends.drop - 1);
+    const inner = Array.from({ length: Math.floor(D) }, (_, y) => y).filter((y) => y > E.south(t.site.trailX(y)) + 2 && y < E.north(t.site.trailX(y)) - 2);
+    expect(inner.map((y) => t.site.ground(t.site.trailX(y), y))).toEqual(inner.map((y) => base.site.ground(base.site.trailX(y), y)));
+    // (drawn: the sea past both ends to the horizon, a hazard and an anchor at each, nothing growing at its lip)
+    expect(W.faces.some((f) => f.corners.some((c) => c[1] < -100))).toBe(true);
+    expect(W.faces.some((f) => f.corners.some((c) => c[1] > D + 100))).toBe(true);
+    expect(t.site.out.hazards.map((h) => h.id)).toEqual(expect.arrayContaining(['hazard-sea-end-1', 'hazard-sea-end-2']));
+    expect(W.clear(x, E.south(x) - 1)).toBe(true);
+    expect(W.clear(x, mid)).toBe(false);
+    expect(W.coast).toBeUndefined();
+  });
+
   it('a river: beside the walk on the far side, its water never climbing more than a step, off the walk', () => {
     const t = trail({ water: { river: true } }), W = t.site.water, [R] = W.forms, a = W.anchors[0];
     expect(R).toMatchObject({ form: 'river', side: 'far' });
@@ -82,7 +101,9 @@ describe('a trail\'s water, cut into its land', () => {
   });
 
   it('teaches what is wrong', () => {
-    expect(() => readWater({ sea: true })).toThrow(/water\.sea is not a water \(waters: lake, coast, river, falls\)/);
+    expect(() => readWater({ sea: true })).toThrow(/water\.sea is not a water \(waters: lake, coast, river, falls, ends\)/);
+    expect(() => readWater({ coast: true, ends: true })).toThrow(/ends and the coast are not laid together/);
+    expect(() => readWater({ ends: { drop: 80 } })).toThrow(/ends\.drop is the cliff's fall/);
     expect(() => readWater({ lake: { size: 40 } })).toThrow(/lake\.size is the basin's radius/);
     expect(() => readWater({ coast: true, lake: { side: 'open' } })).toThrow(/coast takes the open side/);
     expect(() => readWater({ lake: { side: 'far' }, river: true })).toThrow(/both on the far side/);

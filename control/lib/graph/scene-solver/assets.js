@@ -127,6 +127,7 @@ export const ASSET_CARDS = fz({
     coast: card(['coastal'], { opens: 'opens' }, ['beach', 'coast', 'sea', 'shore']),
     river: card(['temperate', 'tropical', 'wetland'], { opens: 'neutral' }, ['river', 'stream', 'brook', 'creek']),
     falls: card(['montane', 'tropical', 'temperate'], { opens: 'neutral' }, ['waterfall', 'falls', 'cascade']),
+    ends: card(['coastal'], { opens: 'opens' }, ['headland', 'cape', 'island', 'sea cliff']),
   }),
   snow: fz({
     dusting: card(['temperate', 'alpine'], {}, ['frost', 'a dusting of snow', 'early winter']),

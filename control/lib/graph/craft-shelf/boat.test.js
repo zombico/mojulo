@@ -503,9 +503,23 @@ describe('a navy patrol boat', () => {
     expect(lowest(at(0.03))).toBeCloseTo(HR.build.aftDeck.z, 1);
     for (const s of [0.3, 0.6]) expect(lowest(at(s))).toBeCloseTo(H.at(s).sheer - HR.build.deck.thickness, 1);
     const R = HR.build.fittings.rails, st = hull.source.lathes.filter((l) => /^rail_stanchion_r/.test(l.id));
-    expect(st.length).toBe(Math.floor((R.to - R.from) / R.step + 1e-9) + 1);
+    // (every station of the run, but those a brow opens; a stanchion each side of each brow)
+    const L = HR.dims.length, gaps = (HR.build.fittings.brows ?? []).map((b) => [b.at - b.width / 2 / L, b.at + b.width / 2 / L]);
+    const stations = []; for (let s0 = R.from; s0 <= R.to + 1e-9; s0 += R.step) stations.push(s0);
+    expect(st.length).toBe(stations.filter((s0) => !gaps.some(([g0, g1]) => s0 > g0 + 1e-9 && s0 < g1 - 1e-9)).length + 2 * gaps.length);
     expect(hull.source.lathes.filter((l) => /^raft_\d/.test(l.id)).length).toBe(HR.build.fittings.rafts.length);
   });
+  it('opens its guard rail at a brow: no stanchion in it, one each side, its lifelines in a run either side', () => {
+    const sb = Object.keys(A).find((k) => A[k].realm === 'water' && A[k].layout.some((e) => CRAFT_ODM[e.sku]?.build?.fittings?.brows?.length));
+    const M = assembleCraft(sb).manifest, hb = M.items[0], HB = CRAFT_ODM[hb.source.garage.sku], B = HB.build.fittings.brows[0], Hl = hullLines(HB);
+    const y0 = Hl.at(B.at - B.width / 2 / HB.dims.length).y, y1 = Hl.at(B.at + B.width / 2 / HB.dims.length).y;
+    for (const side of ['r', 'l']) {
+      const posts = hb.source.lathes.filter((l) => new RegExp(`^rail_stanchion_${side}`).test(l.id)).map((l) => l.axisFrom[1]);
+      expect(posts.some((y) => y > y0 + 0.05 && y < y1 - 0.05)).toBe(false);
+      expect(hb.source.sweeps.filter((w) => new RegExp(`^lifeline_${side}\\d_1$`).test(w.id)).length).toBe(2);
+    }
+  });
+
   it('its bridge on the deck, its wings out past it to the beam, their guns trained outboard', () => {
     const br = item(lay((r) => r.build.family === 'bridge')[0].id), BR = CRAFT_ODM[br.source.garage.sku];
     const s = (br.at[1] - hull.at[1] + H.L / 2) / H.L;
@@ -549,8 +563,8 @@ describe('a navy patrol boat', () => {
 });
 
 describe('a destroyer', () => {
-  // (a ship: a boat whose upperworks are a stepped superstructure)
-  const DD = Object.keys(A).find((k) => A[k].realm === 'water' && A[k].layout.some((e) => CRAFT_ODM[e.sku]?.build?.family === 'superstructure'));
+  // (a warship: a boat in the escort's role whose upperworks are a stepped superstructure; a supply ship's are too)
+  const DD = Object.keys(A).find((k) => A[k].realm === 'water' && A[k].role === 'escort' && A[k].layout.some((e) => CRAFT_ODM[e.sku]?.build?.family === 'superstructure'));
   const { manifest, readout } = assembleCraft(DD), item = (id) => manifest.items.find((i) => i.id === id), hull = manifest.items[0], HR = CRAFT_ODM[hull.source.garage.sku], H = hullLines(HR);
   const lay = (fam) => A[DD].layout.filter((e) => CRAFT_ODM[e.sku].build?.family === fam);
   const sOf = (it) => (it.at[1] - hull.at[1] + H.L / 2) / H.L, deckAt = (s) => hull.at[2] + H.at(s).sheer - HR.build.deck.thickness;

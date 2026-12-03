@@ -2805,7 +2805,21 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // channels/guide.js)
   if (payload && sketch.manifest.kind === 'geocube' && sketch.manifest.guide && Array.isArray(sketch.manifest.guide.steps) && !payload.guide) payload.guide = sketch.manifest.guide;
   // (and its spoken lines, shown as they are said: gameworld/script.js, channels/comms.js)
-  if (payload && sketch.manifest.kind === 'geocube' && sketch.manifest.comms && sketch.manifest.comms.lines) payload.comms = sketch.manifest.comms;
+  if (payload && sketch.manifest.comms && sketch.manifest.comms.lines && !payload.comms) payload.comms = sketch.manifest.comms;
+  // (and its radio calls, the game held while each is on: gameworld/script.js `calls`, channels/calls.js)
+  if (payload && sketch.manifest.calls && sketch.manifest.calls.calls && !payload.calls) payload.calls = sketch.manifest.calls;
+  // (and the sea under a ship a level holds still, as if it made way: channels/controllable/boat-water.js)
+  if (payload && sketch.manifest.shipSea && sketch.manifest.shipSea.sea && !payload.shipSea) payload.shipSea = sketch.manifest.shipSea;
+  // (a moored ship's deck walked, a level's `moored`: its walk a static face a body stands on, its rails and house
+  // colliders, gameworld/infiltration-level.js; on a land the geocube built, which knows nothing of the ship)
+  if (payload && sketch.manifest.moored && Array.isArray(sketch.manifest.moored.faces)) {
+    payload.faces = [...(payload.faces ?? []), ...sketch.manifest.moored.faces];
+    payload.colliders = [...(payload.colliders ?? []), ...(sketch.manifest.moored.colliders ?? [])];
+  }
+  // (and a level's own distance haze, its sea's air: an open night's, gameworld/infiltration-level.js)
+  if (payload && sketch.manifest.haze && typeof sketch.manifest.haze === 'object' && Number.isFinite(sketch.manifest.haze.density) && typeof sketch.manifest.haze.color === 'string' && !payload.haze) payload.haze = { color: sketch.manifest.haze.color, density: sketch.manifest.haze.density };
+  // (and the groups of its stage no body stands on and no camera is lifted onto: a roof over the play, gameworld/sea-pen.js)
+  if (payload && Array.isArray(sketch.manifest.footless) && sketch.manifest.footless.length && !payload.footless) payload.footless = sketch.manifest.footless.slice();
   // (and its finds, each scan's specimen revealed as it is met: channels/find-reveal.js)
   if (payload && sketch.manifest.kind === 'geocube' && Array.isArray(sketch.manifest.finds) && sketch.manifest.finds.length) payload.finds = sketch.manifest.finds;
   // (and its plumes, a prop's drive lit: channels/plume.js)

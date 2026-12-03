@@ -413,17 +413,26 @@ function buildHull(row, C, opts = {}) {
   }
   // (the weather deck's height at a station: a deck forward of its `from`, an aft deck aft of its `to`, else the gunwale)
   const deckTopAt = (st) => (b.deck && st.s >= b.deck.from ? st.sheer - b.deck.thickness : b.aftDeck && st.s < b.aftDeck.to ? b.aftDeck.z : top(st));
-  // guard rails along both sides of a weather deck: stanchions every `step`, two lifelines through them
+  // guard rails along both sides of a weather deck: stanchions every `step`, two lifelines through them; at a BROW
+  // (`fittings.brows: [{ at, width }]`, a share of the length and metres) the rail opens on both sides for a gangway, a
+  // stanchion each side of the opening and the lifelines in a run either side of it
   if (F.rails) {
-    const R = F.rails, S = [];
-    for (let s = R.from; s <= R.to + 1e-9; s += R.step) S.push(s);
+    const R = F.rails, S0 = [];
+    for (let s = R.from; s <= R.to + 1e-9; s += R.step) S0.push(s);
+    const gaps = (F.brows || []).map((b) => [b.at - b.width / 2 / L, b.at + b.width / 2 / L]);
+    const inGap = (s) => gaps.some(([a, c]) => s > a + 1e-9 && s < c - 1e-9);
+    const S = gaps.length ? [...S0.filter((s) => !inGap(s)), ...gaps.flat()].sort((a, b) => a - b) : S0;
+    // (the runs the lifelines take: broken at each brow)
+    const runs = []; let run = [];
+    for (const s of S) { if (run.length && gaps.some(([a, c]) => run[run.length - 1] <= a + 1e-9 && s >= c - 1e-9)) { runs.push(run); run = []; } run.push(s); }
+    if (run.length) runs.push(run);
     const inset = (st) => Math.max(st.sheerHalf - (g || 0.03) - 0.06, 0.05);
     for (const sx of [1, -1]) {
       for (const [k, s] of S.entries()) {
         const st = H.at(s), x = sx * inset(st), z = deckTopAt(st);
         lathes.push(lathe(`rail_stanchion_${sx > 0 ? 'r' : 'l'}${k}`, [x, st.y, z - 0.01], [x, st.y, z + R.height], [[0, 0.03], [0.04, 0.02], [1, 0.02]], C.chrome, { samples: 8, crossSections: 3 }));
       }
-      for (const [j, f] of [1, 0.5].entries()) sweeps.push(sweep(`lifeline_${sx > 0 ? 'r' : 'l'}${j}`, S.map((s) => { const st = H.at(s); return [sx * inset(st), st.y, deckTopAt(st) + R.height * f]; }), j ? 0.008 : 0.012, C.chrome, { sides: 6 }));
+      for (const [ri, Sr] of runs.entries()) for (const [j, f] of [1, 0.5].entries()) sweeps.push(sweep(`lifeline_${sx > 0 ? 'r' : 'l'}${j}${ri ? `_${ri}` : ''}`, Sr.map((s) => { const st = H.at(s); return [sx * inset(st), st.y, deckTopAt(st) + R.height * f]; }), j ? 0.008 : 0.012, C.chrome, { sides: 6 }));
     }
   }
   // life-raft canisters on their cradles on the deck: `[s, x]` each
