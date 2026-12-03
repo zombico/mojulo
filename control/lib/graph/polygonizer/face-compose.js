@@ -117,6 +117,25 @@ export const POLE_19 = Object.freeze({
   }),
   male: Object.freeze({}),
 });
+/** THE FEMALE BASE'S POLE (realistic laws 22, the operator's reference 2026-12-03: the mouth wide and fine, a thin upper lip
+ * over a fuller lower, a broader softer chin, a more prominent nose, the cheeks beside the mouth flatter), moved over
+ * POLE_19's: what a woman's face is rolled over under laws 22, and (the laws' own laid on) the head a woman with no face
+ * wears (hero-relational-head.js HEAD_BASE). A man's base is his pole as it was. */
+export const POLE_22 = Object.freeze({
+  female: Object.freeze({
+    // the mouth: wider, the lips finer (the upper thin, the lower the fuller), the philtrum finer
+    lipFullness: 1.2, upperVermilion: 0.03, lowerVermilion: 0.054, mouthWidth: 1.9, philtrumVolume: 0.018,
+    // the chin broader and rounder
+    chinWidth: 0.02, chinRound: 0.1,
+    // the nose more prominent: longer from the face, its parts full size, its base and bridge wider
+    noseProjection: 0.35, noseSize: 0, nasalIndex: 0.6, dorsum: -0.2,
+    // the cheeks less puffy: the balloon emptied and set back (the laws' even face fills its lower arm back to 0.15 and sets
+    // it back to 0.04), the jowl and the fold's reach smaller, the midface's mounds beside the mouth flatter
+    // (head-relational.js MIDFACE_FLAT)
+    cheeks: 0.4, lowerCheek: 0.35, jowl: 0.006, foldReach: 0.04, midfaceFlat: 0.6,
+  }),
+  male: Object.freeze({}),
+});
 /** the wave's tune solved for POLE_19's female pole (head-relational.js solveTune): what a laws-19 face wears when it carries
  * no fit of its own, as an older face wears its pole's (hero-relational-head.js HEAD_TUNES) */
 export const POLE_19_TUNE = Object.freeze({
@@ -686,7 +705,7 @@ export function composeFace({ sex = 'female', bucket = 'western', seed = 1, char
     for (let i = 0; i < shapes.length; i++) { r -= w[i]; if (r <= 0) return shapes[i][0]; }
     return shapes.at(-1)[0];
   };
-  const base = { ...RELATIONS, ...RELATION_POLES[sex], ...(laws >= 19 ? POLE_19[sex] : {}) }, off = { ...(B.base || {}) }, picks = {}, eyes = {};
+  const base = { ...RELATIONS, ...RELATION_POLES[sex], ...(laws >= 19 ? POLE_19[sex] : {}), ...(laws >= 22 ? POLE_22[sex] : {}) }, off = { ...(B.base || {}) }, picks = {}, eyes = {};
   let brows = null;
   for (const f of FACE_FEATURES) {
     const rolled = pick(f, f === acc), name = want?.[f] ?? rolled, k = (FACE_SPREAD[0] + d() * (FACE_SPREAD[1] - FACE_SPREAD[0])) * (1 - FACE_BEAUTY.shapes * beauty), S = FACE_SHAPES[f][name];
@@ -811,7 +830,8 @@ export function composeFace({ sex = 'female', bucket = 'western', seed = 1, char
     picks.age = age;
   }
   const held = (key, v) => (FACE_LIMITS[key] ? Math.max(FACE_LIMITS[key][0], Math.min(FACE_LIMITS[key][1], v)) : v);
-  const relations = { ...RELATION_POLES[sex], ...Object.fromEntries(Object.entries(off).map(([key, v]) => [key, held(key, base[key] + v)])) };
+  // (under laws 22 the whole pole the face is rolled over, so a key no shape moves keeps its pole's value, not the old pole's)
+  const relations = { ...RELATION_POLES[sex], ...(laws >= 22 ? { ...POLE_19[sex], ...POLE_22[sex] } : {}), ...Object.fromEntries(Object.entries(off).map(([key, v]) => [key, held(key, base[key] + v)])) };
   const r3 = (v) => Math.round(v * 1000) / 1000;
   return { bucket, ...(mixed ? { mixed: mixed.read } : {}), ...(hybrid ? { hybrid: hybrid.read } : {}), dermis: { ...(tone != null ? { tone } : {}), ...hair, ...(years || {}), ...(marks.length ? { marks } : {}), ...(beard ? { beard: beard.fullness, ...(beard.style !== 'clean' ? { beardStyle: beard.style } : {}) } : {}) }, ...(scalpHint ? { scalp: scalpHint } : {}), ...(piercings.length ? { piercings } : {}), relations, eyes, epidermis: { hair: years?.grey ? { ...grooms, grey: years.grey } : grooms }, picks, proportions, character: at.map(r3), accent: acc, ancestry };
 }

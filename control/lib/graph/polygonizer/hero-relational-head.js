@@ -80,6 +80,12 @@ export const HEAD_BASE = Object.freeze({
     measures: Object.freeze({ 'g-op': 195.3, 'eu-eu': 152.6, 'zy-zy': 137.2, 'go-go': 110, 'n-gn': 118.7, 'n-sn': 56.1, 'al-al': 37.6, 'sn-prn': 19.7, 'g-sn-pg': 178.2, 'nasion depth': 6.3 }),
     index: Object.freeze({ cephalic: 78.1, facial: 86.5, jaw: 80.2, nasal: 67 }),
   }),
+  female: Object.freeze({
+    relations: Object.freeze({ fifths: 0.242, canthalTilt: 0.013, noseSize: 0, noseProjection: 0.35, nasalIndex: 0.6, dorsum: -0.2, nasionDrop: 0.064, jaw: 0.62, gonionDrop: -0.014, masseter: -0.15, chinWidth: 0.02, chinRound: 0.1, third: 0.275, browProjection: 0.009, lipFullness: 1.2, lipProjection: 0.024, upperVermilion: 0.03, lowerCheek: 0.44999999999999996, lowerVermilion: 0.054, mouthWidth: 1.9, philtrumVolume: 0.018, cheeks: 0.4, jowl: 0.006, foldReach: 0.04, midfaceFlat: 0.6, earTop: 1, earBottom: 0, cheekBack: 0.02, malarDepth: 0.056999999999999995, earForward: 0.015, squeeze: 1, periorbital: 1 }),
+    tune: Object.freeze({ eu: 0.007043478260869566, zy: 0.03306521739130436, go: 0.08, op: 0.0108586956521739, g: 0.03169565217391304, gn: 0.010369565217391304, n: -0.012717391304347828, sn: 0.023086956521739133, prn: -0.014869565217391304, al: 0.00391304347826087, mod: -0.08 }),
+    measures: Object.freeze({ 'g-op': 192.7, 'eu-eu': 153, 'zy-zy': 133.1, 'go-go': 83.3, 'n-gn': 108.5, 'n-sn': 49.3, 'al-al': 29.5, 'sn-prn': 18.1, 'g-sn-pg': 174, 'nasion depth': 1.5 }),
+    index: Object.freeze({ cephalic: 79.4, facial: 81.5, jaw: 62.6, nasal: 59.8 }),
+  }),
 });
 
 const ramp = (x) => { const y = Math.max(0, Math.min(1, x)); return y * y * (3 - 2 * y); };

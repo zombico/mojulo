@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import { RELATION_POLES, RELATIONS } from './head-relational.js';
 import { BROW_SHAPES } from '../epidermis/epidermis.js';
-import { composeFace, FACE_SHAPES, FACE_FEATURES, FACE_BUCKETS, FACE_PROPORTIONS, FACE_LIMITS, FACE_GROOMS, FACE_NOSE, FACE_HAIRLINE, FACE_HAIR, FACE_GROOM_SEX, FACE_HAIR_MALE, FACE_BEARD, FACE_BEAUTY, FACE_ASYMMETRY, FACE_AGE, HYBRID_TRAITS, LID_FOLD } from './face-compose.js';
+import { composeFace, POLE_19, POLE_22, FACE_SHAPES, FACE_FEATURES, FACE_BUCKETS, FACE_PROPORTIONS, FACE_LIMITS, FACE_GROOMS, FACE_NOSE, FACE_HAIRLINE, FACE_HAIR, FACE_GROOM_SEX, FACE_HAIR_MALE, FACE_BEARD, FACE_BEAUTY, FACE_ASYMMETRY, FACE_AGE, HYBRID_TRAITS, LID_FOLD } from './face-compose.js';
 import { EYE_SHAPES } from '../epidermis/dermal-looks.js';
 import { readDermis } from '../epidermis/dermal-map.js';
 import { readScalp } from '../epidermis/dermal-hair.js';
@@ -275,5 +275,19 @@ describe('the years on the same roll', () => {
     expect(o.dermis.grey).toBeGreaterThan(m.dermis.grey ?? 0); expect(y.dermis.grey).toBeUndefined();
     expect(o.dermis.age).toBeGreaterThan(m.dermis.age); expect(y.dermis.age).toBeLessThan(m.dermis.age);
     expect(o.dermis.temples).toBeGreaterThan(y.dermis.temples);
+  });
+});
+
+describe('the female base\'s pole (realistic laws 22, POLE_22)', () => {
+  it('a woman\'s face rolled under laws 22 is rolled over it, every key of it carried; under laws 21 as it was', () => {
+    const at = (laws) => composeFace({ sex: 'female', seed: 3, laws });
+    const now = at(22), was = at(21);
+    expect(now.relations.midfaceFlat).toBe(POLE_22.female.midfaceFlat); expect(was.relations).not.toHaveProperty('midfaceFlat');
+    for (const k of Object.keys({ ...POLE_19.female, ...POLE_22.female })) expect(now.relations, k).toHaveProperty(k);
+    // (a key no shape moves keeps its pole's value)
+    const still = Object.keys(POLE_22.female).filter((k) => now.relations[k] === POLE_22.female[k]);
+    expect(still.length).toBeGreaterThan(0);
+    // (a man's base is his pole as it was: his roll the same under 22 as under 21, but for the pole's keys carried whole)
+    expect(POLE_22.male).toEqual({});
   });
 });

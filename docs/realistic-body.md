@@ -139,7 +139,23 @@ face with no fit of its own, or a stale one, wears the base's tune.
 
 Held by tests: `hero-relational-head.test.js` pins the calipers, and a change that moves them fails there. Re-pin only
 knowing every man minted under laws 22 moves with it. `hero-relational-head.deep.test.js` holds the tune to the solver.
-The woman has no base yet: her face has not been looked at this way, and she wears `POLE_19_TUNE` as before.
+The FEMALE BASE (`HEAD_BASE.female`) is built from a reference the operator chose for the mouth and the cheek. It moves
+her pole over `POLE_19`'s by `POLE_22` (`face-compose.js`), and its entry is written by its own solve: the relations, the
+tune and the calipers together. The changes:
+
+- the mouth wider and finer, with a thin upper lip over a fuller lower one;
+- the chin broader and rounder;
+- the nose more prominent;
+- the cheek's fullness kept, so the face does not read gaunt;
+- the mounds beside the mouth's corner flatter, through the `midfaceFlat` relation (`head-relational.js`
+  `MIDFACE_FLAT`; absent, nothing changes).
+
+A slice attribution found that at the corner's height, 30 to 40 mm out from the midline, the cheek's fold and the
+nasolabial pad each carry a quarter to a third of the skin, and the cheek's balloon under 3 %. So the cheek dials do not
+reach that mound; `midfaceFlat` thins those two masses and sets them back.
+
+A woman's face rolled under laws 22 is rolled over `POLE_22`, and every key of her pole is carried. Under laws 19 to 21 a
+key that no shape moved fell back to the old pole's value: `POLE_19`'s masseter was dropped from some faces that way.
 
 ## The correctives
 
