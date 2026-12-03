@@ -51,7 +51,9 @@ describe('the JRPG starter\'s wilds on the page', () => {
       expect(await page.evaluate(() => window.__mojRpg.state().mode)).not.toBe('battle');
       // (the party stood at the pack, a little over the ground and let fall: the fight is met by coming up to it)
       await page.evaluate((a) => { const W = window.__mojCtrl.world, me = W.byId[W.pilotId]; me.transform.pos[0] = a[0]; me.transform.pos[1] = a[1]; me.transform.pos[2] += 2; if (me.vel) me.vel[2] = 0; }, M.play.rpg.encounters[0].at);
-      await page.waitForFunction(() => window.__mojRpg.state().mode === 'battle', { timeout: 30000 });
+      // (the fall and the step into the pack take frames, and a loaded runner drawing in software draws one a second or
+      // slower: the wait is the page's first one's)
+      await page.waitForFunction(() => window.__mojRpg.state().mode === 'battle', { timeout: 120000 });
       // the member whose turn it is picks with the window beside their own bar, held inside the screen
       await page.waitForFunction(() => window.__mojRpg.state().phase === 'command' && document.querySelector('.moj-rpg .mana-anchor[data-key="acmd"]'), { timeout: 60000 });
       // (measured once its place holds from one frame to the next: its first frame is placed by a guessed size, the next
