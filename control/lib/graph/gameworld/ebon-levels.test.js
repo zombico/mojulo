@@ -56,6 +56,7 @@ import { MEADOWMARK_HERO, readGameworld } from './index.js';
 import { gameStages, buildingStage, stageLevelOrder } from './levels.js';
 import { layTasks, tasksCast } from './tasks.js';
 import { PRAETORS } from './praetors.js';
+import { PRIMITIVES } from '../gameroom/primitives.js';
 import { EBON_CAST } from './ebon-levels.js';
 const BLADE = { id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['strike'] };
 const worldOf = (P) => { const H = MEADOWMARK_HERO.characters.hero; return readGameworld(Object.fromEntries(Object.entries({ ...MEADOWMARK_HERO, id: 'ebon-air', feel: 'ebon-spirits', arsenal: 'auto', foes: { ...EBON_CAST }, fights: P.fights,
@@ -113,7 +114,8 @@ describe('a knight\'s arena', () => {
     // (each on its room's floor or up on a perch of it, never on the floor under it; the boss on it)
     for (const t of L.laid) for (const p of t.placed.flat()) expect([t.room, p.at[2] >= t.fight.box.z - 1e-6]).toEqual([t.room, true]);
     const boss = L.laid.find((t) => t.kind === 'boss');
-    for (const p of boss.placed.flat()) expect(p.at[2]).toBe(boss.fight.box.z);
+    // (on its floor, or on its dais where the fight's dressing could lay one: gameroom/fight.js, a low step to be seen on)
+    for (const p of boss.placed.flat()) expect([0, PRIMITIVES.dais.h]).toContain(Math.round((p.at[2] - boss.fight.box.z) * 1000) / 1000);
   }, 120_000);
 });
 

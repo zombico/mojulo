@@ -32,11 +32,25 @@ function lastRoom(plan) {
   return { r: last, entry: walk.length > 2 ? walk[walk.length - 2] : walk[0] };
 }
 
+/** the inward normal of a room's FAR wall, where its great window stands (era/stage.js plotWindows: the wall facing its
+ *  way in; a room with no way in, the one facing its way on; else +y): [nx, ny] */
+function farWallN(plan, id) {
+  const inn = plan.links.find((Lk) => Lk.to === id), out = plan.links.find((Lk) => Lk.from === id);
+  const away = inn ? inn.wall : out ? { '+x': '-x', '-x': '+x', '+y': '-y', '-y': '+y' }[out.wall] : '+y';
+  return { '+x': [-1, 0], '-x': [1, 0], '+y': [0, -1], '-y': [0, 1] }[away];
+}
+/** the axis a set piece is set back along: the room's long one; a square room's BELL (`focus: 'bell'`) the axis from its way
+ *  in, so it hangs on the walk behind the fight, where the long-axis rule would take it to a side wall */
+function setBackAlongX(plan, r, entry) {
+  const w = r.x1 - r.x0, d = r.y1 - r.y0, f = plan.plot && plan.plot[r.id] && plan.plot[r.id].focus;
+  if (f === 'bell' && Math.abs(w - d) < 1e-6) return Math.abs((r.x0 + r.x1) / 2 - entry[0]) > Math.abs((r.y0 + r.y1) / 2 - entry[1]);
+  return w >= d;
+}
 /** Where the tomb stands, before it is built (the floor is laid round it, era/stage.js): the room, the dais's middle
  *  and its footprint across x and y. The same reckoning cryptTomb places it by. */
 export function tombSite(plan) {
   const T = plan.kit.dress.tomb, { r, entry } = lastRoom(plan);
-  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, alongX = r.x1 - r.x0 >= r.y1 - r.y0;
+  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, alongX = setBackAlongX(plan, r, entry);
   const half = alongX ? (r.x1 - r.x0) / 2 : (r.y1 - r.y0) / 2, dl = (alongX ? T.dais.w : T.dais.d) / 2 + 1.2;
   const away = Math.sign(alongX ? cx - entry[0] : cy - entry[1]) || 1, shift = Math.max(0, Math.min(half * 0.45, half - dl));
   return { room: r.id, at: alongX ? [cx + away * shift, cy] : [cx, cy + away * shift], w: alongX ? T.dais.w : T.dais.d, d: alongX ? T.dais.d : T.dais.w };
@@ -44,7 +58,7 @@ export function tombSite(plan) {
 /** The tomb: dais, chest and lid, set back from the way in along the room's long axis. → { faces, corners }. */
 export function cryptTomb(plan) {
   const T = plan.kit.dress.tomb, { r, entry } = lastRoom(plan), out = [];
-  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, alongX = r.x1 - r.x0 >= r.y1 - r.y0;
+  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, alongX = setBackAlongX(plan, r, entry);
   // set back: from the centre, away from the way in, as far as the dais and a walkway round it allow
   const half = alongX ? (r.x1 - r.x0) / 2 : (r.y1 - r.y0) / 2, dl = (alongX ? T.dais.w : T.dais.d) / 2 + 1.2;
   const away = Math.sign(alongX ? cx - entry[0] : cy - entry[1]) || 1, shift = Math.max(0, Math.min(half * 0.45, half - dl));
@@ -374,7 +388,7 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
       const n = runs.length, odd = n % 2 === 1, gold = hexRgb(Pr.gold).map(r5), rank = (i) => Math.floor(Math.abs(runs.indexOf(i) - (n - 1) / 2));
       bayKind = (i) => { const d = rank(i); return odd ? (d === 0 ? 'sigil' : d % 2 ? 'banner' : 'shield') : (d % 2 ? 'shield' : 'banner'); };
       // (no pier stands before a great window: the window wall's middle is its opening)
-      const GW0 = RP0.window, inn0 = GW0 && plan.links.find((Lk) => Lk.to === w.room), Nw0 = inn0 && { '+x': [-1, 0], '-x': [1, 0], '+y': [0, -1], '-y': [0, 1] }[inn0.wall];
+      const GW0 = RP0.window, Nw0 = GW0 && farWallN(plan, w.room);
       const rw0 = GW0 && plan.rooms.find((q) => q.id === w.room), far0 = Nw0 && rw0 && Math.abs(w.F.N[0] - Nw0[0]) < 1e-6 && Math.abs(w.F.N[1] - Nw0[1]) < 1e-6;
       const wu = far0 ? ((rw0.x0 + rw0.x1) / 2 - w.F.o[0]) * w.F.U[0] + ((rw0.y0 + rw0.y1) / 2 - w.F.o[1]) * w.F.U[1] : null;
       const St0 = plan.kit.storeys, mj = (w.ps.length - 1) / 2;
@@ -413,7 +427,7 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
       const RP = plan.plot && plan.plot[w.room], RW = RP && RP.walls && RP.walls.banners ? RP.walls : null;
       if (RW) {
         // (a great window's bay kept bare: the window is the room's backdrop, nothing hangs before it)
-        const GW = RP.window, inn = GW && plan.links.find((Lk) => Lk.to === w.room), Nw = inn && { '+x': [-1, 0], '-x': [1, 0], '+y': [0, -1], '-y': [0, 1] }[inn.wall];
+        const GW = RP.window, Nw = GW && farWallN(plan, w.room);
         const rr = GW && plan.rooms.find((q) => q.id === w.room), onFar = Nw && Math.abs(w.F.N[0] - Nw[0]) < 1e-6 && Math.abs(w.F.N[1] - Nw[1]) < 1e-6;
         const p0 = at(w.F, um, 0, 0), before = onFar && rr && Math.abs((Nw[1] !== 0 ? p0[0] - (rr.x0 + rr.x1) / 2 : p0[1] - (rr.y0 + rr.y1) / 2)) < GW.w / 2 + (u1 - u0) / 2;
         const zHang = Math.min(zs - 0.3, a.top - 1.2);
