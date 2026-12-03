@@ -124,13 +124,17 @@ const AMBUSHER = 'foe-grunt-1';
 /** His moments: he stands among the goblins at the ambush; won, he thanks her (she is silent) and walks on to the road's
  * end; at the harbour village he says where they are. Each finds its place as the world is bound (story.js). */
 // (THE OPENING: the premise in beats, a slideshow played over the game before the coast road, game/flow.js `slides`)
+// (each slide's picture painted from words, matte-paint/story-plate.js: the citadel on its mountain, the world's
+// centre, in every one; its hour the story's, from a kept peace by day to the storm, the night of the crystal, the
+// road away at dusk and the shore at dawn)
+const CITADEL = (at, size) => f({ kind: 'citadel', at, size });
 export const CERES_OPENING = f([
-  f({ say: 'Ceres. A kingdom kept by its dragons, and its dragons kept by the Royal Amber.' }),
-  f({ say: 'Artesia, chief of the royal guard and second in line to the throne, kept its peace.' }),
-  f({ say: 'Then the wizard Olric took the Amber, and with it the dragons.' }),
-  f({ say: 'He shut the prince, her brother, in a prison of crystal, and set a facsimile of him on the throne.' }),
-  f({ say: 'The false prince cast her out of the kingdom.' }),
-  f({ say: 'Now she comes home alone, in an exile\'s cloak, with only her sword: to free the dragons one by one, gather their shards, and reform the Amber.' }),
+  f({ say: 'Ceres. A kingdom kept by its dragons, and its dragons kept by the Royal Amber.', plate: f({ hour: 'day', far: CITADEL(0.15, 0.62), ranks: 2, sea: true, wood: true, dragons: 4 }) }),
+  f({ say: 'Artesia, chief of the royal guard and second in line to the throne, kept its peace.', plate: f({ hour: 'dusk', far: CITADEL(0.35, 0.5), ranks: 2, wood: true, figure: f({ kind: 'guard', at: -0.55, size: 0.42 }) }) }),
+  f({ say: 'Then the wizard Olric took the Amber, and with it the dragons.', plate: f({ hour: 'storm', far: CITADEL(0, 0.66), ranks: 2, glow: 'amber', dragons: 6, ground: 'rock', figure: f({ kind: 'wizard', at: 0.62, size: 0.3 }) }) }),
+  f({ say: 'He shut the prince, her brother, in a prison of crystal, and set a facsimile of him on the throne.', plate: f({ hour: 'night', far: CITADEL(-0.6, 0.36), ranks: 1, crystal: true, glow: 'crystal', ground: 'rock' }) }),
+  f({ say: 'The false prince cast her out of the kingdom.', plate: f({ hour: 'dusk', far: CITADEL(0.1, 0.4), ranks: 2, road: true, wood: true, figure: f({ kind: 'exile', at: -0.15, size: 0.22 }) }) }),
+  f({ say: 'Now she comes home alone, in an exile\'s cloak, with only her sword: to free the dragons one by one, gather their shards, and reform the Amber.', plate: f({ hour: 'dawn', far: CITADEL(0.5, 0.22), ranks: 2, sea: true, ground: 'sand', figure: f({ kind: 'exile', at: -0.45, size: 0.4 }) }) }),
 ]);
 export const CERES_STORY = f([
   f({ id: 'ceres-opening', when: f({ slot: 'opening' }), slides: CERES_OPENING }),

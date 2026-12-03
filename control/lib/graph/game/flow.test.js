@@ -206,7 +206,7 @@ describe('the flow is stepped, and walked headless', () => {
     bad({ slides: [] }, /list of 1 to \d+ slides/);
     bad({ slides: Array.from({ length: FLOW_SLIDES.most + 1 }, () => ({ say: 'x' })) }, /list of 1 to \d+ slides/);
     bad({ slides: [{ say: '' }] }, /\.say is its words/);
-    bad({ slides: [{ say: 'x', music: 'y' }] }, /a slide is \{ say, art\? \}/);
+    bad({ slides: [{ say: 'x', music: 'y' }] }, /a slide is \{ say, art\?, plate\? \}/);
     bad({ slides: [{ say: 'x' }], video: 'a.mp4' }, /a video, a directed scene or a slideshow, one of them/);
     expect(readFlow({ start: 'a', steps: { a: { kind: 'cinematic', slides: [{ say: 'x' }], stage: 'vale', next: 'v' }, v: { kind: 'level', level: 'vale', on: { won: 'a' } } } }, { levels: LEVELS }).join('\n')).toMatch(/a slideshow plays over the game, on no level's page; it has no stage/);
     expect(defaultFlow({ levels: LEVELS.map((ref) => ({ ref })), front: {}, cinematics: { opening: { slides: [{ say: 'x' }] } } }).steps.opening).toMatchObject({ kind: 'cinematic', slides: [{ say: 'x' }] });

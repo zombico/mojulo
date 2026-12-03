@@ -115,7 +115,10 @@ export async function GET(request, { params }) {
       const videos = await flowFilmVideos(resolved.manifest, (r) => SketchRepository.getByRef(r));
       resolved = { ...resolved, manifest: withFlowVideos(resolved.manifest, (film) => videos[film]?.url ?? null).manifest };
     }
-    const html = emitShellFor(resolved);   // the play shell when the manifest says shell: 'play', else the arena's
+    // (its story slides painted from words, flow-plates.js: each pointed at the /story route that paints it)
+    const { withFlowPlates } = await import('@/lib/graph/game/flow-plates');
+    const manifest = withFlowPlates(resolved.manifest, (step, i) => `/api/sketches/${encodeURIComponent(ref)}/story?step=${encodeURIComponent(step)}&i=${i}`);
+    const html = emitShellFor(resolved, { manifest });   // the play shell when the manifest says shell: 'play', else the arena's
     return new Response(html, {
       status: 200,
       headers: {

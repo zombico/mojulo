@@ -4,8 +4,11 @@
  * each build binds every moment again, and one that can no longer find its place is UNPLACED, reported with what is
  * missing, while the rest of the world builds.
  *
- *   story: [{ id,                                (or a GAME SLOT's slideshow: { id, when: { slot }, slides: [{ say, art? }],
- *                                                sets? }, played over the game by its flow, game/flow.js)
+ *   story: [{ id,                                (or a GAME SLOT's slideshow: { id, when: { slot }, slides: [{ say, art?,
+ *                                                plate? }], sets? }, played over the game by its flow, game/flow.js; a
+ *                                                slide's `plate` its picture painted from words: an hour, a far thing (a
+ *                                                citadel…), mountains, the sea, a figure, dragons, a crystal,
+ *                                                matte-paint/story-plate.js)
  *     who?:   [cast id],                         the cast in the moment (characters.cast); the hero is always there
  *     where:  { level, stage?, place? }          the level, its stage (its first by default), the place it is about
  *     stand?: { <who>: place },                  where each of them stands (else the moment's place, else beside the

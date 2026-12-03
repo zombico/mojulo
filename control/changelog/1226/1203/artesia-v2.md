@@ -11,3 +11,21 @@
   - It carries its own mountain (`LANDMARK_FOOTED`), so a horizon stands it at its zone's full height, and it rises
     the highest of the landmarks (`FAR_RISE.citadel`).
   - Additive: no existing landmark's paint or key changes.
+- **A story slide's picture painted from words.** A slide may say `plate` beside `say`
+  (`matte-paint/story-plate.js`), and the picture is composed as a matte painter composes one:
+  - the background from the studio's painters: the sky at an `hour` (day, dawn, dusk, night, storm) with its sun or
+    moon, the weather's clouds, `ranks` of mountains with snow on the back rank, the `sea`, a `far` thing (a citadel,
+    a keep…), a `wood`, the near `ground` and a `road`;
+  - over it, silhouettes rimmed by the light: a `figure` (an exile, a guard, a wizard, a prince), `dragons` wheeling
+    round the summit, a `crystal` prison with the prince inside, and a `glow` at the summit.
+  - The recipe keeps the words. `export_game` paints each plate into `assets/story/` (1280×720) and points the shell's
+    slide at it (reported as `story_plates`); the studio's `/game` page loads each from a new `/story` route that
+    paints it on request.
+  - A slide with its own `art` keeps it, and a game with no plate is unchanged.
+- **The Fable of Artesia's opening is no longer blank.** Its six slides are painted, the citadel in every one:
+  - the kingdom by day under its dragons;
+  - Artesia at her post at dusk;
+  - Olric's storm with the Amber burning at the spire;
+  - the prince in his crystal at night;
+  - the exile on the road away;
+  - her return to the shore at dawn.
