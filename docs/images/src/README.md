@@ -14,6 +14,7 @@ kernel change instead of patched by hand.
 | `../game-items.jpg` | `game-items/run.mjs` | about 1 min (eight items, no database) |
 | `../world-horizon-gen6.jpg`, `../world-horizon-gen7.jpg` | `world-horizon/run.mjs` | about 2 min (a world of zones stamped, one page in two eras, no database) |
 | `../landscape-gen6.jpg`, `../landscape-gen7.jpg` | `landscape-eras/run.mjs` | about 4 min (one landscape minted twice, two World pages) |
+| `../geocube-*.jpg` (valley, orchard, crags, island, town, mars) | `geocube-range/run.mjs` | about 4 min (six scenes, no database) |
 | `../dresser-manual-flow.png`, `../dresser-manual-viewer.png` | `dresser-manual/run.mjs` | about 30 s |
 | `../sheet-metal-sheet.png` | `sheet-metal/run.mjs` | about 15 s |
 
@@ -32,6 +33,7 @@ node docs/images/src/sheet-metal/run.mjs /tmp/mj-sheet-metal
 node docs/images/src/game-items/run.mjs /tmp/mj-game-items
 node docs/images/src/world-horizon/run.mjs /tmp/mj-world-horizon
 node docs/images/src/landscape-eras/run.mjs /tmp/mj-landscape-eras            # [shot]: a camera the page names, default lake
+node docs/images/src/geocube-range/run.mjs /tmp/mj-geocube-range
 ```
 
 Each writes its image into the work directory you give it; copy it into `docs/images/` once you have looked at it.
@@ -127,6 +129,13 @@ camera on the trail an eye's height up, looking along it toward the hold, render
 out and its cube's `era` set to `'gen-6'`, is minted again as the painted render. Both are exported and shot through
 the same named camera on the live page (`captureShot`); the land is the same recipe, so the two differ only in how
 real it is drawn.
+
+**geocube-range.** Six geocube scenes resolved in process in gen-7: three `path` scenes (seed 1) seen an eye's height
+up, and an island's `land`, its `town` and Mars's `land` seen from outside. The cameras are fixed in the runner. They
+were found by walking each world: a scout framed its high-relief places, its water and its town from eight bearings,
+at an eye and raised, kept the views no near slope blocks, and the panels were picked from its contact sheets. Each
+camera renders twice and the second frame is kept, because a town's buildings are on the page only from the second
+frame. No database writes.
 
 ## Helpers
 

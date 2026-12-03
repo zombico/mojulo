@@ -113,7 +113,14 @@ A room to redo, the home you moved into, a house from nothing, a shop or a café
 
 <sub>One zone of a world of zones, in a sixth-generation look and a seventh. The hold on the horizon is the world's heart, two zones away, where it really lies.</sub>
 
-Terrain from a sentence, from the painted look of a sixth-generation console game to the grass, leaves and rock of a seventh. A world of many zones keeps its geography on every skyline: the zones around you stand at their real bearings, in your land's own stone and light, hazier the farther they lie, and a castle or a stronghold sits behind its mountain instead of floating on it. Caverns, islands, planets; caverns, islands, planets; a historic city in its period; cities at real scale in the style of New York, Paris, London or Tokyo. Walk them in the browser, and turn on destruction: glass shatters, brick blasts apart, and what loses its support comes down under its own weight. Give them a score and sound made from scratch, and film them: flythroughs and cutscenes with actors who play a role from a script. More: [destructible environments](docs/rupa.md), [cinematics](docs/cinematics.md).
+| | | |
+|---|---|---|
+| ![A dirt trail winding up a green valley between cracked boulders, a grey cliff on the left and young trees, pale hills far off](docs/images/geocube-valley.jpg) | ![A dry golden meadow with a pale boulder, pink-leaved orchard trees and snowy hills behind](docs/images/geocube-orchard.jpg) | ![A grey limestone escarpment above dry grass, thin autumn trees, a sand-coloured range fading in the haze](docs/images/geocube-crags.jpg) |
+| <sub>A valley trail, walked</sub> | <sub>An orchard in dry grass</sub> | <sub>Limestone crags in autumn</sub> |
+| ![An island from the sea: a banded stone mesa over a red beach, turquoise shallows round it](docs/images/geocube-island.jpg) | ![A small town of tiled roofs and a chapel on a winding street, in a green hollow under a grey cliff](docs/images/geocube-town.jpg) | ![A rust-red mesa streaked with frost on a sandy plain under an orange sky](docs/images/geocube-mars.jpg) |
+| <sub>An island from the sea</sub> | <sub>A town under its cliff</sub> | <sub>Another planet: Mars</sub> |
+
+Terrain from a sentence, from the painted look of a sixth-generation console game to the grass, leaves and rock of a seventh. A world of many zones keeps its geography on every skyline: the zones around you stand at their real bearings, in your land's own stone and light, hazier the farther they lie, and a castle or a stronghold sits behind its mountain instead of floating on it. Caverns, islands, planets; a historic city in its period; cities at real scale in the style of New York, Paris, London or Tokyo. Walk them in the browser, and turn on destruction: glass shatters, brick blasts apart, and what loses its support comes down under its own weight. Give them a score and sound made from scratch, and film them: flythroughs and cutscenes with actors who play a role from a script. More: [destructible environments](docs/rupa.md), [cinematics](docs/cinematics.md).
 
 ### 3D exhibits
 
