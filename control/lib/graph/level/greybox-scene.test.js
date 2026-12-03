@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readGreybox, greyboxBlockFaces, assembleGreyboxScene, GREYBOX_TONES } from './greybox-scene.js';
+import { readGreybox, greyboxBlockFaces, greyboxColliders, assembleGreyboxScene, GREYBOX_TONES } from './greybox-scene.js';
+import { resolveWorldScene } from '../worlds/world-scene.js';
 
 describe('greybox: a level blocked out in boxes, in values', () => {
   const block = { at: [2, 3, 1], size: [4, 2, 3], turn: 90, tone: 'wall' };
@@ -41,5 +42,35 @@ describe('greybox: a level blocked out in boxes, in values', () => {
     expect(() => readGreybox({ blocks: [{ at: [0, 0, 0], size: [1, 0, 1] }] })).toThrow(/size/);
     expect(() => readGreybox({ blocks: [{ ...block, tone: 'grass' }] })).toThrow(/tone/);
     expect(() => readGreybox({ blocks: [block], kit: 'gothic-nave' })).toThrow(/kit/);
+  });
+
+  it('takes a figures map (a model made elsewhere stands in it), and its own scene is the same without one', () => {
+    const m = { kind: 'greybox', blocks: [block] };
+    const figures = { barrel: { meshRef: 'oss-barrel', transform: { pos: [1, 1, 0] } } };
+    expect(readGreybox({ ...m, figures })).toEqual(readGreybox(m));
+    // (the map is resolved where every world's is, worlds/world-scene.js: the blockout's own faces do not move)
+    expect(JSON.stringify(assembleGreyboxScene({ ...m, figures }).faces)).toBe(JSON.stringify(assembleGreyboxScene(m).faces));
+  });
+
+  it('piloted, its blocks stand as boxes the hero is stopped by and stands on; unpiloted, nothing is added', () => {
+    const floor = { at: [0, 0, 0], size: [20, 20, 0.2] };
+    const hero = { id: 'hero', pilotable: true, transform: { pos: [0, -5, 0.2] }, rule: { type: 'platform', collideRadius: 0.3 }, body: { type: 'mesh', shape: 'box', size: [0.5, 0.5, 1.7], color: '#c33' } };
+    expect(assembleGreyboxScene({ kind: 'greybox', blocks: [floor, block] }).colliders).toBeUndefined();
+    const C = assembleGreyboxScene({ kind: 'greybox', blocks: [floor, block], entities: [hero] }).colliders;
+    expect(C[0]).toEqual({ min: [-10, -10, 0], max: [10, 10, 0.2], of: 'floor' });
+    // (turned 90°: the 4 × 2 block's bounds run 2 along x and 4 along y, its base to its top)
+    expect(C[1]).toEqual({ min: [1, 1, 1], max: [3, 5, 4], of: 'wall' });
+    // (turned 45°, a 2 m square's bounds are its diagonal)
+    expect(greyboxColliders(readGreybox({ blocks: [{ at: [0, 0, 0], size: [2, 2, 1], turn: 45 }] }).blocks)[0].max[0]).toBeCloseTo(Math.SQRT2, 3);
+  });
+
+  it('a piloted greybox is a world: its blocks are its blockout, never a shooter\'s cover', async () => {
+    const hero = { id: 'hero', pilotable: true, transform: { pos: [0, 0, 0.2] }, rule: { type: 'platform', collideRadius: 0.3 }, body: { type: 'mesh', shape: 'box', size: [0.5, 0.5, 1.7], color: '#c33' } };
+    const manifest = { kind: 'greybox', blocks: [{ at: [0, 0, 0], size: [10, 10, 0.2] }, block], entities: [hero], camera: { rule: 'follow', target: 'hero', dist: 5, height: 2 } };
+    const { payload } = await resolveWorldScene({ manifest, title: null });
+    expect(payload.entities.map((e) => e.id)).toEqual(['hero']);
+    expect(payload.camera.rule).toBe('follow');
+    expect(payload.colliders.map((c) => c.of)).toEqual(['floor', 'wall']);
+    expect(payload.faces.filter((f) => /^greybox:/.test(f.group))).toHaveLength(10);
   });
 });
