@@ -123,16 +123,17 @@ export const POLE_19 = Object.freeze({
  * wears (hero-relational-head.js HEAD_BASE). A man's base is his pole as it was. */
 export const POLE_22 = Object.freeze({
   female: Object.freeze({
-    // the mouth: wider, the lips finer (the upper thin, the lower the fuller), the philtrum finer
-    lipFullness: 1.2, upperVermilion: 0.03, lowerVermilion: 0.054, mouthWidth: 1.9, philtrumVolume: 0.018,
+    // the mouth: wider, the lips finer (the upper thin, the lower the fuller), the philtrum finer; in proportion to her face
+    // (the operator: the lips a little smaller), its width 1.75 of the nose's base
+    lipFullness: 1.1, upperVermilion: 0.03, lowerVermilion: 0.048, mouthWidth: 1.75, philtrumVolume: 0.018,
     // the chin broader and rounder
     chinWidth: 0.02, chinRound: 0.1,
     // the nose more prominent: longer from the face, its parts full size, its base and bridge wider
     noseProjection: 0.35, noseSize: 0, nasalIndex: 0.6, dorsum: -0.2,
-    // the cheeks less puffy: the balloon emptied and set back (the laws' even face fills its lower arm back to 0.15 and sets
-    // it back to 0.04), the jowl and the fold's reach smaller, the midface's mounds beside the mouth flatter
-    // (head-relational.js MIDFACE_FLAT)
-    cheeks: 0.4, lowerCheek: 0.35, jowl: 0.006, foldReach: 0.04, midfaceFlat: 0.6,
+    // the cheeks less puffy, never gaunt: the balloon's fullness kept, its lower arm less bowed out (the laws' even face
+    // takes it to 0.25: the outer bump between the cheekbone and the jaw softened), the jowl and the fold's reach smaller,
+    // the midface's mounds beside the mouth flatter (head-relational.js MIDFACE_FLAT)
+    cheeks: 0.4, lowerCheek: 0.15, jowl: 0.006, foldReach: 0.04, midfaceFlat: 0.6,
     // the eye forward (the operator: set too far back): the cornea 3 mm nearer the nasion's plane, its frame with it (the
     // rims and the cheekbone read off the cornea), the brow and the bridge kept; the inner corner's pocket closed, the
     // lids meeting past the globe's limb so no dark wedge stands between the white and the corner (head-relational.js

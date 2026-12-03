@@ -81,10 +81,10 @@ export const HEAD_BASE = Object.freeze({
     index: Object.freeze({ cephalic: 78.1, facial: 86.5, jaw: 80.2, nasal: 67 }),
   }),
   female: Object.freeze({
-    relations: Object.freeze({ fifths: 0.242, canthalTilt: 0.013, noseSize: 0, noseProjection: 0.35, nasalIndex: 0.6, dorsum: -0.2, nasionDrop: 0.064, jaw: 0.62, gonionDrop: -0.014, masseter: -0.15, chinWidth: 0.02, chinRound: 0.1, third: 0.275, browProjection: 0.009, lipFullness: 1.2, lipProjection: 0.024, upperVermilion: 0.03, lowerCheek: 0.44999999999999996, lowerVermilion: 0.054, mouthWidth: 1.9, philtrumVolume: 0.018, cheeks: 0.4, jowl: 0.006, foldReach: 0.04, midfaceFlat: 0.6, radix: 0.035, innerClose: 0.02, earTop: 1, earBottom: 0, cheekBack: 0.02, malarDepth: 0.056999999999999995, earForward: 0.015, squeeze: 1, periorbital: 1 }),
-    tune: Object.freeze({ eu: 0.007043478260869566, zy: 0.03267391304347826, go: 0.08, op: 0.01115217391304346, g: 0.03130434782608696, gn: 0.010173913043478262, n: -0.011934782608695654, sn: 0.025043478260869566, prn: -0.014478260869565218, al: 0.0053315217391304345, mod: -0.08 }),
-    measures: Object.freeze({ 'g-op': 192.7, 'eu-eu': 152.9, 'zy-zy': 133.1, 'go-go': 83.1, 'n-gn': 108.5, 'n-sn': 49.3, 'al-al': 29.5, 'sn-prn': 18, 'g-sn-pg': 174.2, 'nasion depth': 1.5 }),
-    index: Object.freeze({ cephalic: 79.3, facial: 81.5, jaw: 62.4, nasal: 59.8 }),
+    relations: Object.freeze({ fifths: 0.242, canthalTilt: 0.013, noseSize: 0, noseProjection: 0.35, nasalIndex: 0.6, dorsum: -0.2, nasionDrop: 0.064, jaw: 0.62, gonionDrop: -0.014, masseter: -0.15, chinWidth: 0.02, chinRound: 0.1, third: 0.275, browProjection: 0.009, lipFullness: 1.1, lipProjection: 0.024, upperVermilion: 0.03, lowerCheek: 0.25, lowerVermilion: 0.048, mouthWidth: 1.75, philtrumVolume: 0.018, cheeks: 0.4, jowl: 0.006, foldReach: 0.04, midfaceFlat: 0.6, radix: 0.035, innerClose: 0.02, earTop: 1, earBottom: 0, cheekBack: 0.02, malarDepth: 0.056999999999999995, earForward: 0.015, squeeze: 1, periorbital: 1 }),
+    tune: Object.freeze({ eu: 0.007043478260869566, zy: 0.03267391304347826, go: 0.07982608695652174, op: 0.023576086956521726, g: 0.03130434782608696, gn: 0.011445652173913046, n: -0.011934782608695654, sn: 0.026217391304347828, prn: -0.014478260869565218, al: 0.0053315217391304345, mod: -0.08 }),
+    measures: Object.freeze({ 'g-op': 192.7, 'eu-eu': 152.9, 'zy-zy': 133.1, 'go-go': 82.6, 'n-gn': 108.4, 'n-sn': 49.3, 'al-al': 29.5, 'sn-prn': 17.9, 'g-sn-pg': 174.4, 'nasion depth': 1.5 }),
+    index: Object.freeze({ cephalic: 79.3, facial: 81.4, jaw: 62.1, nasal: 59.8 }),
   }),
 });
 

@@ -12,10 +12,11 @@
 - Heroes keep the laws they were stamped with, so every head minted before laws 22 is unchanged.
 - The hero readout says which fit a face wears: its own, the base, or its pole's.
 - A realistic woman gets a base of her own, from a reference the operator chose:
-  - the mouth wider, with a thin upper lip over a fuller lower one;
+  - the mouth finer and in proportion to her face, with a thin upper lip over a fuller lower one;
   - the chin broader and softer;
   - the nose more prominent;
-  - the cheeks beside the mouth flatter, while the cheek keeps its fullness.
+  - the cheeks beside the mouth flatter and the outer bump between the cheekbone and the jaw softer, while the cheek
+    keeps its fullness.
   - the eyes set less deep: 3 mm further forward, with the dark pocket at each inner corner closed.
 - A woman with no face wears this base. Her rolled faces are built over it, and every proportion of her starting face
   now carries through to them. Before, a proportion that no feature changed could fall back to her older starting

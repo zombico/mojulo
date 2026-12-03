@@ -143,10 +143,12 @@ The FEMALE BASE (`HEAD_BASE.female`) is built from a reference the operator chos
 her pole over `POLE_19`'s by `POLE_22` (`face-compose.js`), and its entry is written by its own solve: the relations, the
 tune and the calipers together. The changes:
 
-- the mouth wider and finer, with a thin upper lip over a fuller lower one;
+- the mouth finer, in proportion to her face (1.75 times the nose's base across), with a thin upper lip over a fuller
+  lower one;
 - the chin broader and rounder;
 - the nose more prominent;
-- the cheek's fullness kept, so the face does not read gaunt;
+- the cheek's fullness kept, so the face does not read gaunt, with its lower arm less bowed out, so the outer bump
+  between the cheekbone and the jaw is softer;
 - the eye 3 mm forward, its frame with it, while the brow and the bridge stay (`radix` 0.035), and the inner corner's
   pocket closed (`innerClose` 0.02), so no dark wedge stands between the white of the eye and the corner;
 - the mounds beside the mouth's corner flatter, through the `midfaceFlat` relation (`head-relational.js`
