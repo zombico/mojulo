@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { farSignature, farSignatures, FAR_SILHOUETTES } from './far-signature.js';
-import { stampMegaworld } from './megaworld.js';
+import { farSignature, farSignatures, farLaws, FAR_SILHOUETTES, FAR_RISE } from './far-signature.js';
+import { stampMegaworld, readMegaworld } from './megaworld.js';
 import { gameStages } from './levels.js';
 import { GEOCUBE_PRESETS, readGeocube } from '../era/geocube.js';
 
@@ -52,5 +52,47 @@ describe('a zone\'s far signature', () => {
     expect(sil({ kit: 'isekai-bamboo' }).silhouette).toBe('trees');
     // (each zone in its own colours: two kits, two looks)
     expect(sil({ kit: 'airless-plain' }).look.grass).not.toEqual(sil({ kit: 'isekai-meadow' }).look.grass);
+  });
+
+  it('stands as high as its land or its landmark, the higher: what decides whether it is seen from afar', () => {
+    const sig = (manifest, level = 'woods') => farSignature(world, level, [trail(level, manifest)]);
+    const peak = sig({ kit: 'isekai-meadow' });
+    expect(peak.rise).toBe(peak.ridge);
+    // (a mesa land lower than its ridge; a wood its canopy; the sea none)
+    const mesa = sig({ kit: 'airless-plain' });
+    expect(mesa.rise).toBeCloseTo(mesa.ridge * FAR_RISE.mesa, 1);
+    const wood = sig({ kit: 'isekai-bamboo' });
+    expect(wood.rise).toBe(wood.trees[1]);
+    expect(sig({ geocube: { from: presetWhere((c) => c.biocube === 'meadow'), outside: { water: { coast: true } } } }).rise).toBe(0);
+    // (a crypt's ruin does not stand over its land's ridge; a keep over a coast does)
+    expect(farSignature(world, 'crypt', []).rise).toBe(farSignature(world, 'crypt', []).ridge);
+    expect(FAR_RISE.keep).toBeGreaterThan(FAR_RISE.ruin);
+  });
+
+  it('takes a far look the megaworld says over what is read, only with why, and says where one restates it', () => {
+    const say = (far) => stampMegaworld({ id: 'w', levels, megaworld: { ...M, far } });
+    // (the citadel on a mountain its map does not show: a keep standing high, seen from the rings)
+    const W = say({ citadel: { landmark: 'keep', rise: 220, why: 'the citadel stands on a mountain the map does not show' } });
+    const S = farSignature(W, 'citadel', gameStages(W));
+    expect(S).toMatchObject({ landmark: 'keep', rise: 220, said: { sets: ['landmark', 'rise'], why: expect.stringMatching(/mountain/) } });
+    expect(S.said.restates).toBeUndefined();
+    expect(farLaws(W, gameStages(W))).toEqual([expect.objectContaining({ law: 'far-said', ok: true })]);
+    // (seen in another kit's colours; its rise read anew from what it sets when it names none)
+    const D = say({ woods: { look: 'airless-plain', silhouette: 'mesa', why: 'a dead land the war left, past the ridge' } }), w = farSignature(D, 'woods', [trail('woods', { kit: 'isekai-meadow' })]);
+    expect(w.look.grass).toEqual(farSignature(world, 'woods', [trail('woods', { kit: 'airless-plain' })]).look.grass);
+    expect(w.rise).toBeCloseTo(w.ridge * FAR_RISE.mesa, 1);
+    // (one that restates what is read is said to: it advises)
+    const R = say({ woods: { silhouette: 'peak', why: 'the woods are mountains seen from far' } });
+    const law = farLaws(R, [trail('woods', { kit: 'isekai-meadow' })])[0];
+    expect(law).toMatchObject({ ok: false });
+    expect(law.says).toMatch(/restates.*silhouette/);
+    // (refused, by name: no why, a why that says nothing, nothing set, no such zone or kind)
+    const bad = (far, re) => expect(() => readMegaworld({ ...M, far }, levels)).toThrow(re);
+    bad({ citadel: { landmark: 'keep' } }, /\.why says why/);
+    bad({ citadel: { landmark: 'keep', why: 'looks better' } }, /\.why says why/);
+    bad({ citadel: { why: 'the citadel stands on a mountain' } }, /changes nothing/);
+    bad({ nowhere: { rise: 9, why: 'a place far beyond the rings' } }, /no such zone/);
+    bad({ citadel: { silhouette: 'volcano', why: 'the citadel is a volcano here' } }, /\.silhouette is/);
+    expect(() => farSignature(say({ woods: { look: 'plaid', why: 'a land of plaid and tartan' } }), 'woods', [])).toThrow(/neither a kit/);
   });
 });

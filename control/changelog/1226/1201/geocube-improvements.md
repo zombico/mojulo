@@ -352,3 +352,11 @@
 
   A zone with no outdoor ground of its own (a dungeon) stands as its landmark in the world's look. Nothing paints from
   it yet.
+- **How high a zone stands, and its far look said** (`gameworld/far-signature.js`, `gameworld/megaworld.js`):
+  - Each signature carries `rise`: its land's height (a mountain land its ridge, a mesa land lower, a wood its canopy,
+    the sea none) or its landmark's, the higher. Whether a far zone is seen is its rise against its distance and the
+    land between, not a rule.
+  - A designer can say a zone's far look on the megaworld (`far.<zone>: { silhouette?, landmark?, rise?, look?, why }`)
+    where what is read from the level is the wrong choice or makes no sense. A citadel on a mountain its map does not
+    show is the example. `why` is required, a far look that sets nothing is refused, and `farLaws` advises where one
+    only restates what the level reads.

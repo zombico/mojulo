@@ -17,6 +17,10 @@
  *                             // way to the same map (the store written as at any crossing), arriving beside it
  *     end?: <zone>,           // a hub's or an open world's END: the zone whose first win completes the game (a mandala's
  *                             // is its core, a chain's its last zone)
+ *     far?: { <zone>: { silhouette?, landmark?, rise?, look?, why } },   // a zone's FAR LOOK said where what is read from
+ *                             // its level (gameworld/far-signature.js) is the wrong choice or makes no sense; never
+ *                             // a shortcut: `why` says what it is better for, and an override that only restates what
+ *                             // is read is said to (farLaws)
  *   }
  *
  *   MANDALA  each zone joins the next ring's by its sector (the zone at the same share round its ring); the core is the
@@ -48,16 +52,20 @@
  * Pure.
  */
 import { streamOf } from '../city/plan/dice.js';
+import { LANDMARK_KINDS } from '../matte-paint/far-things.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fail = (m) => new Error(`gameworld: megaworld${m}`);
 export const MEGAWORLD_SHAPES = Object.freeze(['mandala', 'chain', 'hub', 'open']);
 export const ATLAS_SLICE = 'atlas';
+/** How a zone's land stands against another's sky (gameworld/far-signature.js reads it from the level). */
+export const FAR_SILHOUETTES = Object.freeze(['mesa', 'sea', 'trees', 'massif', 'crag', 'peak']);
+const FAR_KEYS = ['silhouette', 'landmark', 'rise', 'look', 'why'];
 
 export function readMegaworld(v, levels = {}, at = '') {
   if (v === undefined) return null;
   if (!isObj(v)) throw fail(`${at} is { shape, rings, gates? }: the world's zones in rings, the ways between them`);
-  for (const k of Object.keys(v)) if (!['shape', 'rings', 'gates', 'saves', 'crossings', 'end'].includes(k)) throw fail(`.${k} is not part of it (shape, rings, gates, saves, crossings, end)`);
+  for (const k of Object.keys(v)) if (!['shape', 'rings', 'gates', 'saves', 'crossings', 'end', 'far'].includes(k)) throw fail(`.${k} is not part of it (shape, rings, gates, saves, crossings, end, far)`);
   if (!MEGAWORLD_SHAPES.includes(v.shape)) throw fail(`.shape is ${MEGAWORLD_SHAPES.join(', ')}`);
   if (!Array.isArray(v.rings) || !v.rings.length || v.rings.some((r) => !Array.isArray(r) || !r.length)) throw fail('.rings is a list of rings, each a list of zones (levels), the first where it sets out');
   const zones = v.rings.flat(), seen = new Set();
@@ -88,6 +96,23 @@ export function readMegaworld(v, levels = {}, at = '') {
   // (its save points: the zones that keep one where the party comes in, levels.js stageWays `savePoint`)
   if (v.saves !== undefined && !(Array.isArray(v.saves) && v.saves.every((z) => typeof z === 'string'))) throw fail('.saves is a list of zones, each keeping a save point where the party comes in');
   for (const z of v.saves ?? []) if (!isObj(levels[z])) throw fail(`.saves: '${z}' is no level of this world`);
+  // (a zone's far look said, each with why: what is read from its level is the wrong choice or makes no sense there)
+  if (v.far !== undefined) {
+    if (!isObj(v.far)) throw fail('.far is { <zone>: { silhouette?, landmark?, rise?, look?, why } }: a zone\'s far look where what is read from its level is the wrong choice');
+    const known = new Set([...zones, ...(v.crossings ?? []).flatMap((c) => [c.from, c.to])]);
+    for (const [z, f] of Object.entries(v.far)) {
+      const at = `.far.${z}`;
+      if (!known.has(z)) throw fail(`${at}: no such zone`);
+      if (!isObj(f)) throw fail(`${at} is { silhouette?, landmark?, rise?, look?, why }`);
+      for (const k of Object.keys(f)) if (!FAR_KEYS.includes(k)) throw fail(`${at}.${k} is not part of a far look (${FAR_KEYS.join(', ')})`);
+      if (!(typeof f.why === 'string' && f.why.trim().split(/\s+/).length >= 3)) throw fail(`${at}.why says why what is read from the level is the wrong choice here, in a sentence (the citadel stands on a mountain the map does not show): a far look is said for a better choice, never to save reading`);
+      if (Object.keys(f).length === 1) throw fail(`${at} says why but changes nothing: name the silhouette, landmark, rise or look it sets`);
+      if (f.silhouette !== undefined && !FAR_SILHOUETTES.includes(f.silhouette)) throw fail(`${at}.silhouette is ${FAR_SILHOUETTES.join(', ')}`);
+      if (f.landmark !== undefined && f.landmark !== null && !LANDMARK_KINDS.includes(f.landmark)) throw fail(`${at}.landmark is ${LANDMARK_KINDS.join(', ')} or null (none)`);
+      if (f.rise !== undefined && !(typeof f.rise === 'number' && f.rise >= 0 && f.rise <= 2000)) throw fail(`${at}.rise is how high the zone stands over the world's plane, 0 to 2000 metres`);
+      if (f.look !== undefined && !(typeof f.look === 'string' && f.look.length)) throw fail(`${at}.look is a kit or a geocube preset whose colours the zone is seen in`);
+    }
+  }
   if (v.gates !== undefined) {
     if (!isObj(v.gates)) throw fail('.gates is { <zone>: { key, keyAt } | { needs } }: what opens the way into a zone');
     for (const [z, g] of Object.entries(v.gates)) {

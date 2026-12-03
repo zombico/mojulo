@@ -5,9 +5,11 @@
  * (matte-paint/backdrop.js) paints a neighbour from it, in the neighbour's colours (gameworld/megaworld.js lays where
  * each zone stands).
  *
- *   farSignature(world, level, stages) → { look, green, silhouette, landmark, ridge, trees, snow, water, inside } | null
+ *   farSignature(world, level, stages) → { look, green, silhouette, landmark, ridge, trees, rise, snow, water, inside,
+ *                                        said? } | null
  *   farSignatures(world, stages)       → { <zone>: signature }: every zone of the world's megaworld (an isle reached
  *                                        aboard too); {} for a world without one
+ *   farLaws(world, stages)             → [{ law, ok, says }]: a far look said must change what is read (it advises)
  *
  *   look        the ramps the backdrop paints from, hex dark to light: { rock, grass, far, foliage, sky, roof } (roof:
  *               a landmark's roofs, the kit's paint or fruit, else its rock)
@@ -24,9 +26,17 @@
  *               ruin, a tower), a castle's keep, its goal's place, a town's spire; in that order
  *   ridge       its nearest far ridge's top and `trees` its own trees' heights (metres): the scale the backdrop sizes
  *               its pieces by (planBackdrop's `scale`)
+ *   rise        how high the zone stands over the world's plane (metres): its land's (a mountain land its ridge, a mesa
+ *               land's lower, a wood its canopy, the sea none) or its landmark's (FAR_RISE), the higher. Whether it is
+ *               seen from afar is its rise against its distance and the land between (the horizon's composer)
  *   snow        its land under snow; `water` 'sea' | 'lake' | 'river' | null
  *   inside      true for a zone with no ground of its own outdoors (a building, a dungeon): its look the world's style,
  *               its landmark what stands for it
+ *
+ *   said        a far look the megaworld says (`megaworld.far.<zone>`, megaworld.js): what it sets and why, laid over what
+ *               is read. Said where what is read is the wrong choice or makes no sense (the citadel stands on a mountain
+ *               its map does not show), never to save reading: `why` is required, and farLaws says where one restates
+ *               what is read. `look` names a kit or a geocube preset whose colours the zone is seen in
  *
  * The ground it reads is the zone's first outdoor stage (a trail, a glyph map), its kit resolved as the stage builder
  * resolves it: a geocube's outside look (geocube.js lowerGeocube), else the stage's own kit, else the meadow.
@@ -36,9 +46,15 @@ import { readGameworld, resolveLevel } from './world.js';
 import { readGeocube, lowerGeocube, withGeocube } from '../era/geocube.js';
 import { ISEKAI_STYLES } from '../era/isekai-tiles.js';
 import { lookOf } from '../era/style/looks.js';
-import { landmarkOfPlace } from '../matte-paint/backdrop.js';
+import { landmarkOfPlace, BACKDROP_RANKS } from '../matte-paint/backdrop.js';
+import { GEOCUBE_PRESETS } from '../era/geocube.js';
+import { FAR_SILHOUETTES } from './megaworld.js';
 
-export const FAR_SILHOUETTES = Object.freeze(['mesa', 'sea', 'trees', 'massif', 'crag', 'peak']);
+export { FAR_SILHOUETTES };
+/** How high a landmark stands (metres): as tall as the backdrop paints one (its back rank's lowest × its share), a ruin
+ *  half that; how much of its ridge a mesa land stands to. */
+const PAINTED = BACKDROP_RANKS.back.height[0] * BACKDROP_RANKS.landmark.height;
+export const FAR_RISE = Object.freeze({ keep: PAINTED, tower: PAINTED, ruin: PAINTED / 2, mesa: 0.6 });
 const OUTDOORS = new Set(['trail', 'map']);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const hex = (c) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
@@ -74,13 +90,23 @@ function landmarkOf(L) {
   return L.places?.town ? 'tower' : null;
 }
 
+/** The kit a said `look` names: a written kit, else a geocube preset's outside look. */
+function lookKit(name, at) {
+  if (cardOf(name)) return name;
+  if (GEOCUBE_PRESETS[name]) return lowerGeocube(readGeocube(name), 'outside').kit;
+  throw new Error(`gameworld: megaworld${at}.look '${name}' is neither a kit (${Object.keys(ISEKAI_STYLES).join(', ')}) nor a geocube preset`);
+}
+const r2 = (v) => Math.round(v * 100) / 100;
+const riseOf = (silhouette, ridge, trees, landmark) => r2(Math.max(silhouette === 'sea' ? 0 : silhouette === 'trees' ? trees?.[1] ?? 0 : silhouette === 'mesa' ? (ridge ?? 0) * FAR_RISE.mesa : ridge ?? 0, landmark ? FAR_RISE[landmark] : 0));
+
 /** A zone's far signature (the header). */
 export function farSignature(world, level, stages = []) {
   const G = readGameworld(world), L = G.levels[level];
   if (!L) return null;
   const out = stages.find((s) => s.level === level && OUTDOORS.has(s.section) && s.manifest);
   const gr = out ? groundOf(out.manifest) : styleGround(resolveLevel(world, level).style), st = cardOf(gr.kit) ?? ISEKAI_STYLES['isekai-meadow'];
-  const P = st.palette, ramp = (...ks) => (P[ks.find((k) => P[k])] ?? P.rock).map(hex);
+  const F = world?.megaworld?.far?.[level], saidKit = F && F.look !== undefined ? lookKit(F.look, `.far.${level}`) : null, said = saidKit ? cardOf(saidKit) : null;
+  const P = (said ?? st).palette, ramp = (...ks) => (P[ks.find((k) => P[k])] ?? P.rock).map(hex);
   const airless = !!st.void || st.trail?.wear === 'regolith' || (!st.grass && !P.foliage);
   const green = !!(st.grass && P.foliage) && st.trail?.wear !== 'regolith';
   const silhouette = airless || gr.dunes || gr.biocube === 'desert' ? 'mesa'
@@ -89,12 +115,27 @@ export function farSignature(world, level, stages = []) {
     : gr.biocube === 'upland' ? 'massif'
     : gr.biocube === 'bare' || !st.grass ? 'crag'
     : 'peak';
-  return {
+  const read = {
     look: { rock: ramp('rock'), grass: ramp('grass'), far: ramp('far'), foliage: ramp('foliage', 'grass'), sky: ramp('sky', 'far'), roof: ramp('paint', 'fruit') },
     green, silhouette, landmark: landmarkOf(L),
     ridge: st.layers?.find((l) => !l.skirt)?.height?.[1] ?? null, trees: st.trees?.heights ? [...st.trees.heights] : null,
     snow: green && gr.snow, water: gr.water, inside: !out,
   };
+  read.rise = riseOf(read.silhouette, read.ridge, read.trees, read.landmark);
+  if (!F) return read;
+  // (a far look said: its words over what is read, its rise read anew from them unless it says its own)
+  const { why, look: _l, ...set } = F, sig = { ...read, ...set };
+  if (set.rise === undefined) sig.rise = riseOf(sig.silhouette, sig.ridge, sig.trees, sig.landmark);
+  const restates = Object.keys(set).filter((k) => set[k] === read[k]).concat(saidKit && saidKit === gr.kit ? ['look'] : []);
+  return { ...sig, said: { sets: Object.keys(F).filter((k) => k !== 'why'), why, ...(restates.length ? { restates } : {}) } };
+}
+
+/** The laws over the far looks a megaworld says: each must change what its level reads (they advise). */
+export function farLaws(world, stages = []) {
+  return Object.entries(world?.megaworld?.far ?? {}).map(([z, F]) => {
+    const r = farSignature(world, z, stages)?.said?.restates ?? [];
+    return { law: 'far-said', ok: !r.length, says: r.length ? `${z}'s far look restates what its level reads (${r.join(', ')}): say a far look only where what is read is the wrong choice` : `${z}'s far look changes what is read: ${F.why}` };
+  });
 }
 
 /** Every zone's far signature: the rings' and an isle's reached aboard. */
