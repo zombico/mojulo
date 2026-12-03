@@ -95,7 +95,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   // (the hero's own jumps, where the feel plays its takes: the figure carries the clips its rule's takes play, the card's
   // over feel/lower.js TAKES; without them the page has no clip for a take and the air plays the run)
   const takes = G.feel && readFeel(G.feel).takes ? takesOfCard(feelCard(G.feel)) : null;
-  const W0 = playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), walk: false, id: 'hero', title: name, controls, rule, ...(takes ? { takes } : {}) });
+  const W0 = playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), walk: false, fit: true, id: 'hero', title: name, controls, rule, ...(takes ? { takes } : {}) });
   const hero0 = { ...W0.entities[0], transform: { pos: P.spawn, heading: Math.PI / 2 } };
   // its FOES (cast.js): the level's bestiary stood on the map's spawners, on the lane's rail, by the stage's extra (the
   // runner's foe cast, foes.js hostileCast); what it gives the hero (its stomp, its hit egg) laid over the hero's own
@@ -113,7 +113,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     const F = { ...(typeof G.feel === 'string' ? { pole: G.feel } : G.feel), ...(costar.variant ? { variant: costar.variant } : {}) };
     const ruleC = { ...feelRule(F), move: 'lane', lane: rule.lane, collideHeight: stature };
     const takesC = readFeel(F).takes ? takesOfCard(feelCard(F)) : null;
-    const WC = playerWorld({ heroRef: costar.ref, ...(heroGaits ? { gaits: heroGaits } : {}), walk: false, id: 'costar', title: name, controls, rule: ruleC, ...(takesC ? { takes: takesC } : {}) });
+    const WC = playerWorld({ heroRef: costar.ref, ...(heroGaits ? { gaits: heroGaits } : {}), walk: false, fit: true, id: 'costar', title: name, controls, rule: ruleC, ...(takesC ? { takes: takesC } : {}) });
     const c0 = { ...WC.entities[0], transform: { pos: P.spawn, heading: Math.PI / 2 } };
     costarE = XP ? { ...c0, ...XP, id: 'costar', rule: { ...c0.rule, ...(XP.rule ?? {}), ...ruleC }, body: { ...c0.body, ...(XP.body ?? {}), figure: 'costar' } } : c0;
     costarE = { ...costarE, seat: 'player', pilotRule: costarE.rule, name: costar.name };

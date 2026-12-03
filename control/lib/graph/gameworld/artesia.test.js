@@ -309,6 +309,8 @@ describe('the approach', () => {
     // (the skins its shards cannot reach in the slice are not made: only the storm shard's, the parade and the exile)
     expect(game.wardrobe.map((x) => x.id)).toEqual(Object.keys(W.characters.hero.wardrobe).filter((id) => { const h = W.characters.hero.wardrobe[id].unlock?.has; return !h || h === REGIONS[0].shard; }));
     expect(steps.filter((x) => /-skin-(pilgrim|frostguard|sandrunner)$/.test(x.key))).toEqual([]);
+    // (on every page her run, walk and sprint are fitted to her own legs once her figure is built, player.js heroGaitFit)
+    for (const x of steps.filter((k) => /^level-/.test(k.key))) expect(x.order.manifest.entities.find((e) => e.id === 'hero').rule.gaitFit, x.key).toEqual({ reach: 1 });
   }, 120_000);
 });
 

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 import { playerHero, playerStates, playerWorld, testCourse, PLAYER_CLIPS, LIBRARY_STATES, HERO_GAIT_STRIDE, HERO_WALK_RUN, LIBRARY_BOB, RUN_BOB } from './player.js';
+import { clipTravel } from '../figures/clip-travel.js';
 import { resolveWorldScene } from '../worlds/world-scene.js';
 import { createWorld, stepWorld } from '../worlds/controllable-world.js';
 import { emitThreeWorld } from '../scene/scene-three.js';
@@ -113,6 +114,22 @@ describe('the heroine in a world', () => {
     const { payload } = await resolveWorldScene({ ref: 'sk_takes_test', manifest: W });
     const fig = payload.figures.h;
     for (const [state, clip] of Object.entries(TAKES)) { expect(fig.clips[state]).toBe(fig.clips[clip]); expect(fig.clips[clip].once).toBe(true); }
+  }, 60000);
+
+  it('fitted (`fit`), her run, walk and sprint step by the strides the clips take on her own legs, so no foot slides; unasked, as it was', async () => {
+    const plain = (await scene()).payload.entities[0].rule;
+    expect(plain.gaitFit).toBeUndefined();
+    const W = playerWorld({ hero: HEROINE, id: 'h', fit: true, reach: 1.1, rule: { stamina: true, boostSpeed: 7.5 } });
+    expect(W.entities[0].rule.gaitFit).toEqual({ reach: 1.1 });
+    const { payload } = await resolveWorldScene({ ref: 'sk_fit_test', manifest: W });
+    const fig = payload.figures.h, r = payload.entities[0].rule;
+    // (each gait's planted foot moves over the ground by the share its stride misses the clip's travel: under a hundredth)
+    const slip = (clip, stride, reach = 1) => Math.abs((clipTravel(fig, clip) * reach) / stride - 1);
+    expect(slip(fig.clips.forward, r.stride, 1.1)).toBeLessThan(0.01);
+    expect(slip(fig.clips.walk, r.walkStride)).toBeLessThan(0.01);
+    expect(slip(fig.clips.sprint, r.sprintStride, 1.1)).toBeLessThan(0.01);
+    // (the library's own guess slid her run's planted foot back by more than a third of her pace)
+    expect(slip(fig.clips.forward, plain.stride)).toBeGreaterThan(0.3);
   }, 60000);
 
   it('emits a World page that drives her', async () => {

@@ -18,6 +18,7 @@ import { buildSeatsKernel } from '../../../controls/seats-kernel.js';
 import { touchLayout, touchScript } from './touch.js';
 import { runnerViewScript } from './runner-view.js';
 import { followPullIn } from './follow-pull-in.js';
+import { plantOf, legReach } from './foot-plant.js';
 import { gunplayScript } from './gunplay-view.js';
 import { aimViewScript } from './aim-view-view.js';
 import { carryScript } from './carry-view.js';
@@ -1258,6 +1259,9 @@ function __updateGearLines() {
   const figHasHug = (entities || []).some((e) => e && e.rule && e.rule.cling && e.rule.cling.hug > 0);
   // (a body that lies down, stance.js: its whole-body turn says where it pivots and how high that point rests)
   const figLies = (entities || []).some((e) => e && e.rule && e.rule.stance && e.rule.stance.prone);
+  // a figure whose FEET ARE SET ON THE GROUND under them (`body.plant`, a fitted hero's, playscape/player.js; the view
+  // only, foot-plant.js): none asks ⇒ not a byte
+  const figPlants = (entities || []).some((e) => e && e.body && e.body.type === 'figure-rig' && e.body.plant);
   const figHasForms = Object.values(figures || {}).some((f) => f && f.rig && f.forms);
   // a body with a clip for firing its gun (`fire`) or for a round landing on it (`flinch`), opt-in (a mission's crew):
   // absent, not a byte
@@ -2280,7 +2284,66 @@ const __rigQA = new THREE.Quaternion(), __rigQB = new THREE.Quaternion(), __rigQ
 const __rigPA = [0, 0, 0], __rigPB = [0, 0, 0];
 const __rigV = new THREE.Vector3(), __rigH = new THREE.Vector3(), __rigT = new THREE.Vector3();
 const __RIG_Z = new THREE.Vector3(0, 0, 1), __RIG_ONE = new THREE.Vector3(1, 1, 1);
-const __rigQT = new THREE.Quaternion(), __rigQZ = new THREE.Quaternion();
+const __rigQT = new THREE.Quaternion(), __rigQZ = new THREE.Quaternion();${figPlants ? `
+// FEET ON THE GROUND (\`body.plant\`, foot-plant.js): the legs' bones held back from the loop, each foot lifted or
+// lowered to the ground under it, the hips let down by as much as the lower foot needs, each leg bent to reach (its
+// thigh and shin turned about the hip and the knee, the folds between them half each way); in the air, or a body that
+// tumbles, eased back to the clip's own
+const __plantOf = ${plantOf.toString()};
+const __legReach = ${legReach.toString()};
+const __plV = new THREE.Vector3(), __plA = new THREE.Vector3(), __plB = new THREE.Vector3();
+const __plQ1 = new THREE.Quaternion(), __plQ2 = new THREE.Quaternion(), __plQh = new THREE.Quaternion(), __PL_I = new THREE.Quaternion();
+function __plantRig(e, fig) {
+  if (!(e.body && e.body.plant) || !Array.isArray(fig.bones)) return null;
+  const ix = (id) => fig.bones.findIndex((b) => b.id === id);
+  const sides = ['L', 'R'].map((x) => ({ thigh: ix('thigh' + x), shank: ix('shank' + x), foot: ix('foot' + x), toes: ix('toes' + x), hipFold: ix('hipFold' + x), kneeFold: ix('kneeFold' + x) }));
+  if (sides.some((S) => S.thigh < 0 || S.shank < 0 || S.foot < 0)) return null;
+  const at = {}, q = {}, p = {};
+  for (const S of sides) for (const k in S) if (S[k] >= 0) { at[S[k]] = k; q[S[k]] = new THREE.Quaternion(); p[S[k]] = [0, 0, 0]; }
+  // (a foot's ground more than a third of the hips' height off is a ledge or a hole, not a slope: held there)
+  const hipH = Math.max(0.3, (fig.bones[sides[0].thigh].head || [0, 0, 0.9])[2]);
+  return { sides, at, q, p, k: 0, drop: 0, o: [0, 0], max: hipH / 3 };
+}
+function __plantFeet(e, m, rig, fig, dt) {
+  const P = rig.plant, s = m.scale.z || 1, on = !!e.grounded && !(e.tumble && e.tumble.angle) && !e.castDown && !e.downed;
+  P.k += ((on ? 1 : 0) - P.k) * Math.min(1, (dt || 0) * 10);
+  const d = [0, 0];
+  if (P.k > 1e-3) {
+    m.updateMatrixWorld();
+    for (let i = 0; i < 2; i++) {
+      const A = P.p[P.sides[i].foot];
+      __plV.set(A[0], A[1], A[2]).applyMatrix4(m.matrixWorld);
+      const g = __ground([__plV.x, __plV.y, m.position.z + P.max * s]);
+      d[i] = g == null || !Number.isFinite(g) ? 0 : (g - m.position.z) / s;
+    }
+  }
+  const T = __plantOf(d[0], d[1], P.max), ease = Math.min(1, (dt || 0) * 12);
+  P.drop += (T.drop * P.k - P.drop) * ease;
+  for (let i = 0; i < 2; i++) P.o[i] += (T.t[i] * P.k - P.o[i]) * ease;
+  m.position.z += P.drop * s;
+  for (let i = 0; i < 2; i++) {
+    const S = P.sides[i], H = P.p[S.thigh], K = P.p[S.shank], A = P.p[S.foot];
+    if (Math.abs(P.o[i]) < 1e-5) continue;
+    const R = __legReach(H, K, A, [A[0], A[1], A[2] + P.o[i]]);
+    __plA.set(K[0] - H[0], K[1] - H[1], K[2] - H[2]).normalize(); __plB.set(R.knee[0] - H[0], R.knee[1] - H[1], R.knee[2] - H[2]).normalize();
+    __plQ1.setFromUnitVectors(__plA, __plB);
+    __plA.set(A[0] - K[0], A[1] - K[1], A[2] - K[2]).normalize(); __plB.set(R.ankle[0] - R.knee[0], R.ankle[1] - R.knee[1], R.ankle[2] - R.knee[2]).normalize();
+    __plQ2.setFromUnitVectors(__plA, __plB);
+    P.q[S.thigh].premultiply(__plQ1); P.q[S.shank].premultiply(__plQ2);
+    if (S.hipFold >= 0) { __plQh.copy(__PL_I).slerp(__plQ1, 0.5); P.q[S.hipFold].premultiply(__plQh); }
+    const kx = R.knee[0] - K[0], ky = R.knee[1] - K[1], kz = R.knee[2] - K[2], ax = R.ankle[0] - A[0], ay = R.ankle[1] - A[1], az = R.ankle[2] - A[2];
+    if (S.kneeFold >= 0) { __plQh.copy(__plQ1).slerp(__plQ2, 0.5); P.q[S.kneeFold].premultiply(__plQh); const F = P.p[S.kneeFold]; F[0] += kx; F[1] += ky; F[2] += kz; }
+    if (S.toes >= 0) { const F = P.p[S.toes]; F[0] += ax; F[1] += ay; F[2] += az; }
+    K[0] += kx; K[1] += ky; K[2] += kz; A[0] += ax; A[1] += ay; A[2] += az;
+  }
+  for (const bi in P.at) {
+    const mesh = rig.boneMeshes[bi], rh = fig.bones[bi].head, Q = P.q[bi], X = P.p[bi];
+    if (!mesh) continue;
+    __rigH.set(rh[0], rh[1], rh[2]).applyQuaternion(Q);
+    __rigV.set(X[0] - __rigH.x, X[1] - __rigH.y, X[2] - __rigH.z);
+    mesh.matrix.compose(__rigV, Q, __RIG_ONE);
+  }
+}` : ''}
 const __rigAxis = new THREE.Vector3(), __rigPivot = new THREE.Vector3();${talkJaw ? `
 const __tjHead = new THREE.Quaternion(), __tjQ = new THREE.Quaternion(), __tjAxis = new THREE.Vector3();   // a talking jaw's scratch` : ''}
 ${busterOn ? `// THE ARM CANNON'S SWAP (polygonizer/hero-buster-rig.js: the cannon on a bone of its own, buster<S>): while the buster is
@@ -3118,7 +3181,7 @@ ${figHasLive ? `  const LV = fig.live ? __rigLive(e, rig, dt) : null;
   const TJ = __world.take && fig.face && fig.face.jaws && __world.take.clip.indexOf('talk:') === 0 ? fig.face.jaws[__world.take.clip] : null;
   const tjDeg = TJ ? __rigTrack({ t: TJ.t, w: TJ.d }, Math.min(__world.take.u, 0.999) * TJ.t[TJ.t.length - 1]) || 0 : 0;
   e.talkJaw = tjDeg;   // (where a headless driver reads it)
-` : ''}  for (let bi = 0; bi < fig.bones.length; bi++) {
+` : ''}  ${figPlants ? 'if (rig.plant === undefined) rig.plant = __plantRig(e, fig);\n  ' : ''}for (let bi = 0; bi < fig.bones.length; bi++) {
     const mesh = rig.boneMeshes[bi];
     if (!mesh) continue;
     __rigBone(fig, mix.mode === 'idle' ? (hasIdle ? 'idle' : e.locomotion) : mix.mode, mix.phase, mix.mode === 'idle' && !hasIdle, bi, __rigQA, __rigPA);
@@ -3220,12 +3283,15 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
       mesh.matrix.compose(__rigV, __rigQA, __rigS.setScalar(bs));
       continue;
     }
+` : ''}${figPlants ? `    // (a leg's bone held for the feet on the ground, set after the loop: __plantFeet)
+    if (rig.plant && rig.plant.at[bi] !== undefined) { rig.plant.q[bi].copy(__rigQA); const X = rig.plant.p[bi]; X[0] = __rigPA[0]; X[1] = __rigPA[1]; X[2] = __rigPA[2]; continue; }
 ` : ''}    // M·v = head' + q·(v − restHead)  →  compose(position = head' − q·restHead, q, 1)
     const rh = fig.bones[bi].head;
     __rigH.set(rh[0], rh[1], rh[2]).applyQuaternion(__rigQA);
     __rigV.set(__rigPA[0] - __rigH.x, __rigPA[1] - __rigH.y, __rigPA[2] - __rigH.z);
     mesh.matrix.compose(__rigV, __rigQA, __RIG_ONE);
-  }${moveset ? `
+  }${figPlants ? `
+  if (rig.plant) __plantFeet(e, m, rig, fig, dt);` : ''}${moveset ? `
   __sidearmProps(e, m, rig, fig, AL);` : ''}${figHasFace ? `
   if (fig.face) ${talking ? `{
     // (a line it says: its face's take on the line's clock, while the scene channel plays it)
