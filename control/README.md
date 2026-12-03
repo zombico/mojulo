@@ -2,9 +2,7 @@
 
 **A 3D creative studio for your agent.** Make 3D objects, characters, environments, interactive worlds and even playable games, just by asking, and take them to your desktop: play them, print them, or open them in Godot, Unity, Unreal or Blender.
 
-![An aerial view of a generated New York-style metro: brick walk-ups with wooden water tanks on their roofs, glass and Art Deco towers, and avenues with traffic](https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/metro-new-york-aerial.jpg)
-
-<sub>"Build a New York-style city at real scale."</sub>
+![mojulo, a 3D creative studio for your agent, over a world it made: an island city at dusk, its coast running up from a dark sea to a waterfront and lit towers. Beneath, three steps: your idea, in words, a sketch or a plan; one studio for design, heroes, worlds, music and film; and a game to play, in a browser or your engine](https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/nutshell.png)
 
 You talk to the agent you already use: Claude Code, Codex, the Claude app, ChatGPT, or any MCP host. You bring the taste; it brings the craft. Change anything by asking, and everything that uses it changes too. No API key, no account, no telemetry.
 

@@ -6,6 +6,7 @@ kernel change instead of patched by hand.
 
 | Image | Runner | Takes |
 |---|---|---|
+| `../nutshell.png` | `nutshell/run.mjs` | about 3 min (one island city minted and shot, the banner snapped over it) |
 | `../decor-demo.gif` | `decor-demo/run.mjs` | about 10 min (a real agent session, then the filming); `capture.mjs` alone about 5 min |
 | `../wcd-demo.gif`, `../wcd-demo-*.jpg`, `../wcd-demo-book.png` | `wcd-demo/session.mjs`, `wcd-demo/run.mjs` | about 10 min (a real agent session, then the stills); the cooked base about 15 min |
 | `../interior-demo.gif` | `interior-demo/run.mjs` | about 3 min (three Cycles stills) |
@@ -19,6 +20,7 @@ kernel change instead of patched by hand.
 | `../sheet-metal-sheet.png` | `sheet-metal/run.mjs` | about 15 s |
 
 ```bash
+node docs/images/src/nutshell/run.mjs /tmp/mj-nutshell                       # --bg <image>: the banner over an image you have
 node docs/images/src/decor-demo/run.mjs /tmp/mj-decor
 node docs/images/src/decor-demo/capture.mjs /tmp/mj-decor docs/images/src/decor-demo/session.json   # re-film the committed session
 node docs/images/src/decor-demo/plan.mjs /tmp/mj-decor                                              # the plan alone
@@ -45,12 +47,23 @@ Each writes its image into the work directory you give it; copy it into `docs/im
 - Chrome: the macOS default, or `CHROME_BIN`. World pages need real WebGL.
 - ffmpeg on `PATH`, or `FFMPEG` (the GIF encode, the sheet's crop). Mojulo's own download works:
   `FFMPEG=~/.mojulo/ffmpeg/ffmpeg-darwin-arm64`.
+- For nutshell, a checkout of the mojulo-ai site beside this one (or `--brand <dir>`): the wordmark's dot lattice
+  and the fonts are the site's.
 - Blender for the GIF's Cycles stills: `MOJULO_BLENDER`, or the macOS default.
 - For decor-demo, the `claude` CLI signed in: the runner drives a real Claude Code session and spends real tokens
   (well under a dollar at Sonnet list price).
 - Nothing in `~/.mojulo`: without `MOJULO_DATA_DIR`, each run mints into a fresh data dir under its work directory.
 
 ## What each one does
+
+**nutshell.** The README's opening banner. `landscape.json` is the recipe of a harbour island's city at dusk (the
+`harbour-island` metro on the island cube), kept whole with its palette's seed so it re-renders the same world; it is
+minted, exported and shot from one camera off the island's west shore with `captureWorld` (two frames, so the city's
+buildings are on the page), at the World page's own canvas aspect so the shot has no pillarbox. The sea sits under the
+wordmark, so its white dots have the dark under them, and the coast runs up the right to the waterfront and the lit
+towers. `template.html` lays the banner over it in the mojulo-ai site's look: the wordmark as the brand's white dot
+relief, and one frame in three regions (your idea, one studio, a game to play). Its smallest text is 24px on a 1200px
+canvas, so it still reads where npm shows the README at about 650px.
 
 **decor-demo.** A homeowner's floor plan, as a picture: `plan.mjs` mints `house.json` (a seven-room house) and
 draws it as its own A-101 sheet, cropped to the drawing, so the upload is mojulo's plan of a house the agent never

@@ -40,7 +40,7 @@ export async function captureCopy(worldHtml) {
 }
 
 /** Render a world.html from one camera ({ pos, target, vfov } in the page's world units) to a PNG. */
-export async function captureWorld(worldHtml, outPng, { width, height, dpr = 2, camera }) {
+export async function captureWorld(worldHtml, outPng, { width, height, dpr = 2, camera, frames = 1 }) {
   const file = await captureCopy(worldHtml);
   const browser = await launch(true);
   try {
@@ -51,8 +51,11 @@ export async function captureWorld(worldHtml, outPng, { width, height, dpr = 2, 
     await page.evaluate(() => {
       for (const b of document.querySelectorAll('button')) b.parentElement.style.display = 'none';
       for (const e of document.querySelectorAll('body *')) if (e.children.length === 0 && /drag to orbit|W A S D|scroll/.test(e.textContent)) e.style.display = 'none';
+      // (a hint written across a few spans: the smallest element that holds the whole line)
+      for (const e of document.querySelectorAll('body *')) if (/drag to orbit/.test(e.textContent) && ![...e.children].some((c) => /drag to orbit/.test(c.textContent))) e.style.display = 'none';
     });
-    await page.evaluate((c) => window.__mojCapture.frame(c), camera);
+    // (`frames`: the same camera drawn that many times; a town's buildings are on the page only from the second frame)
+    for (let i = 0; i < frames; i++) await page.evaluate((c) => window.__mojCapture.frame(c), camera);
     await sleep(300);
     await writeFile(outPng, await page.screenshot({ type: 'png' }));
   } finally { await browser.close(); }
