@@ -86,7 +86,12 @@ export const LIGHT_MOODS = Object.freeze({
   gloaming: Object.freeze({ says: 'dusk through the openings: a long low key, a cold fill from the sky, two flames to a room',
     shade: 0.42, grade: { from: 'film', vignette: 0.35 }, room: { torches: 2, key: 3, fill: 0.8, cold: 1.8, vary: 0.4 },
     air: Object.freeze({ gate: '#7c6f96', atmosphere: Object.freeze({ fog: 0.8, dust: 0.3 }), fire: Object.freeze({ embers: true, smoke: true }) }),
-    rooms: { shrine: { torches: 2, key: 2, vary: 0.6, lead: 1.2 }, garden: { torches: 1, key: 4, fill: 0.9, cold: 2.4, vary: 0.3 }, lookout: { torches: 1, key: 4, cold: 2.6, vary: 0.3 } } }),
+    rooms: { shrine: { torches: 2, key: 2, vary: 0.6, lead: 1.2 }, garden: { torches: 1, key: 4, fill: 0.9, cold: 2.4, vary: 0.3 }, lookout: { torches: 2, key: 3, fill: 0.7, vary: 0.4,
+      // (Horthval's duel: the watchtower's lookout, the dusk low through a breach in its far wall, laid long across a
+      // compass rose; amber banners between black iron piers, the alarm bell hung in its frame before the breach;
+      // docs/praetor-arenas.md)
+      window: { w: 7.5, h: 7, strength: 1.6, color: '#ffa860', breach: true }, floor: { border: 1.6, walk: 4, medallion: { r: 6.5, rose: true }, ledgers: 0 },
+      walls: { banners: { cloth: '#b8862e', trim: 'none', device: 'none' }, piers: { gold: '#2a2a2e', out: 0.45 } }, focus: 'bell' } } }),
   'wight-light': Object.freeze({ says: 'the barrow-wights\' pale light: no flame but the shrine\'s, a cold green-blue from the stone, black between',
     shade: 0.22, grade: { from: 'cold', vignette: 0.5 }, room: { torches: 0, fill: 0.5, cold: 2.8, vary: 0.2 },
     air: Object.freeze({ gate: '#4f9c8e', atmosphere: Object.freeze({ fog: 1.1, dust: 0.25 }), fire: Object.freeze({ embers: false, smoke: false, color: Object.freeze({ boron: 1, copper: 0.6 }) }) }),

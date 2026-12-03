@@ -941,12 +941,27 @@ export function buildStageGeometry(plan) {
       // (an outer band pale, a dark line inside it; the spokes alternate the trim's pale stone and the floor's dark; an
       // inner band pale; a dark heart)
       ring(R - band, R, pale); ring(R - band - edge, R - band, line);
-      for (let k = 0; k < sp; k++) {
+      // (a COMPASS ROSE, `medallion.rose`: in place of the spokes and the heart, a dark field and eight points on it, the
+      // four winds long to the band and the four between them short, each point split down its length pale and dark as
+      // a rose is drawn, and a pale boss where they meet)
+      if (M.rose) {
+        const R1 = R - band - edge, field = tone(ftint, 0.5);
+        for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([[cx, cy], at(R1, a0), at(R1, a1), [cx, cy]], tile(ri + 5), field, zm); }
+        const tri = (a, b, c, key, tint, z) => put([a, b, c, a], key, tint, z);
+        for (const long of [false, true]) for (let k = long ? 0 : 1; k < 8; k += 2) {
+          const a = (Math.PI * k) / 4, tip = at(long ? R1 : R1 * 0.62, a), wb = R * (long ? 0.15 : 0.11), z = zm + (long ? 0.002 : 0.001);
+          tri([cx, cy], tip, at(wb, a + Math.PI / 4), trimS.key, pale, z); tri([cx, cy], at(wb, a - Math.PI / 4), tip, tile(ri + k), darkS, z);
+        }
+        for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([[cx, cy], at(R * 0.06, a0), at(R * 0.06, a1), [cx, cy]], trimS.key, pale, zm + 0.003); }
+      }
+      for (let k = 0; k < (M.rose ? 0 : sp); k++) {
         const a0 = (2 * Math.PI * k) / sp, a1 = (2 * Math.PI * (k + 1)) / sp, m = Math.max(2, Math.round(n / sp));
         for (let j = 0; j < m; j++) { const b0 = a0 + ((a1 - a0) * j) / m, b1 = a0 + ((a1 - a0) * (j + 1)) / m; put([at(rIn, b0), at(R - band - edge, b0), at(R - band - edge, b1), at(rIn, b1)], k % 2 ? tile(ri + k) : trimS.key, k % 2 ? darkS : paleS, zm); }
       }
-      ring(rIn - band, rIn, pale);
-      for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([[cx, cy], at(rIn - band, a0), at(rIn - band, a1), [cx, cy]], tile(ri + 5), tone(ftint, 0.4), zm); }
+      if (!M.rose) {
+        ring(rIn - band, rIn, pale);
+        for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([[cx, cy], at(rIn - band, a0), at(rIn - band, a1), [cx, cy]], tile(ri + 5), tone(ftint, 0.4), zm); }
+      }
     }
     // (the LEDGER STONES: the room's dead, set in the fields either side of the walk, beyond the medallion, in two rows
     // across the walk's line; as many as fit before the course, at most its count)
@@ -1365,21 +1380,21 @@ function readPlot(v) {
       // (its FOCUS, `focus`: the set piece a room holds, where the crypt lays one (its last: era/crypt.js cryptTomb), in
       // place of the kit's)
       if (k === 'focus') {
-        if (!['tomb', 'open-tomb', 'altar', 'well', 'obelisk', 'throne', 'gate'].includes(x)) throw new Error(`stage: plot.${id}.focus is 'tomb' | 'open-tomb' | 'altar' | 'well' | 'obelisk' | 'throne' | 'gate' (a pit's): the set piece the room holds`);
+        if (!['tomb', 'open-tomb', 'altar', 'well', 'obelisk', 'throne', 'bell', 'gate'].includes(x)) throw new Error(`stage: plot.${id}.focus is 'tomb' | 'open-tomb' | 'altar' | 'well' | 'obelisk' | 'throne' | 'bell' | 'gate' (a pit's): the set piece the room holds`);
         continue;
       }
       // (a FLOOR DESIGNED, `floor`: the room's floor laid in parts, a medallion inlaid and ledger stones set: floorDesign)
       if (k === 'floor') {
         const F = x === true ? {} : x, num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
         const M = F && F.medallion;
-        if (!F || typeof F !== 'object' || Array.isArray(F) || !num(F.border, 0.6, 4) || !num(F.walk, 1, 8) || !(F.ledgers === undefined || (Number.isInteger(F.ledgers) && F.ledgers >= 0 && F.ledgers <= 12)) || (M !== undefined && !(M && typeof M === 'object' && num(M.r, 2, 10) && (M.spokes === undefined || (Number.isInteger(M.spokes) && M.spokes >= 4 && M.spokes <= 24))))
-          || Object.keys(F).some((q) => !['border', 'walk', 'medallion', 'ledgers'].includes(q))) throw new Error(`stage: plot.${id}.floor is true or { border?: 0.6–4, walk?: 1–8 (metres), medallion?: { r: 2–10, spokes?: 4–24 }, ledgers?: 0–12 }: its floor laid as designed`);
+        if (!F || typeof F !== 'object' || Array.isArray(F) || !num(F.border, 0.6, 4) || !num(F.walk, 1, 8) || !(F.ledgers === undefined || (Number.isInteger(F.ledgers) && F.ledgers >= 0 && F.ledgers <= 12)) || (M !== undefined && !(M && typeof M === 'object' && num(M.r, 2, 10) && (M.spokes === undefined || (Number.isInteger(M.spokes) && M.spokes >= 4 && M.spokes <= 24)) && (M.rose === undefined || M.rose === true) && Object.keys(M).every((q) => ['r', 'spokes', 'rose'].includes(q))))
+          || Object.keys(F).some((q) => !['border', 'walk', 'medallion', 'ledgers'].includes(q))) throw new Error(`stage: plot.${id}.floor is true or { border?: 0.6–4, walk?: 1–8 (metres), medallion?: { r: 2–10, spokes?: 4–24, rose?: true }, ledgers?: 0–12 }: its floor laid as designed (a rose: the medallion a compass rose)`);
         continue;
       }
       // (a GREAT WINDOW, `window`: the far wall's window made large, its light the room's backdrop: plotWindows)
       if (k === 'window') {
         const W = x, num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
-        if (!W || typeof W !== 'object' || Array.isArray(W) || !num(W.w, 0.5, 8) || !num(W.h, 1, 16) || (W.strength !== undefined && !num(W.strength, 0, 6)) || (W.color !== undefined && !(typeof W.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(W.color))) || Object.keys(W).some((q) => !['w', 'h', 'strength', 'color'].includes(q))) throw new Error(`stage: plot.${id}.window is { w: 0.5–8, h: 1–16 (metres), strength?: 0–6, color?: '#rrggbb' }: a great window on its far wall, the room's backdrop`);
+        if (!W || typeof W !== 'object' || Array.isArray(W) || !num(W.w, 0.5, 8) || !num(W.h, 1, 16) || (W.strength !== undefined && !num(W.strength, 0, 6)) || (W.color !== undefined && !(typeof W.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(W.color))) || (W.breach !== undefined && W.breach !== true) || Object.keys(W).some((q) => !['w', 'h', 'strength', 'color', 'breach'].includes(q))) throw new Error(`stage: plot.${id}.window is { w: 0.5–8, h: 1–16 (metres), strength?: 0–6, color?: '#rrggbb', breach?: true }: a great window on its far wall, the room's backdrop (a breach: the wall broken open low, the sun's light long across the floor)`);
         continue;
       }
       const L = PLOT_KEYS[k];
@@ -1457,6 +1472,22 @@ const mixHex = (a, b, t) => rgbHex(hexRgb(a).map((v, k) => v + (hexRgb(b)[k] - v
 /** A plot's moonlit windows (`cold`): a lancet high on the wall facing each such room's way in (its far wall), its slit
  *  aglow and its cold light falling into the room; a great window (`window`) the same, large, and its shaft.
  *  → [{ faces, light, shaft? }] */
+/** a breach's outline in its wall's (u, z): points round an ellipse (half-width a, half-height b) about (u0, z0), each drawn
+ *  in by its seeded die, its foot flat a little over the floor, made convex so it lays as one face */
+function breachOutline(u0, z0, a, b, seed) {
+  let s = 0; for (const ch of String(seed)) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const n = 14, pts = [];
+  for (let k = 0; k < n; k++) {
+    const t = Math.PI * 2 * (k / n) + Math.PI / n, d = 0.78 + 0.22 * hash3(s % 997, k, 307);
+    pts.push([u0 + a * d * Math.cos(t), Math.max(z0 - b * 0.92, z0 + b * d * Math.sin(t))]);
+  }
+  // (the hull, Andrew's monotone chain, counter-clockwise in (u, z))
+  pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const cr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]), lo = [], hi = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of [...pts].reverse()) { while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  return [...lo.slice(0, -1), ...hi.slice(0, -1)].map(([u, z]) => [r5(u), r5(z)]);
+}
 export function plotWindows(plan) {
   if (!plan.plot) return [];
   const out = [], t = plan.kit.torch;
@@ -1481,19 +1512,23 @@ export function plotWindows(plan) {
     const wallAt = { '+x': r.x1, '-x': r.x0, '+y': r.y1, '-y': r.y0 }[away], mid = along ? (r.x0 + r.x1) / 2 : (r.y0 + r.y1) / 2;
     // (a great window, `window`: its own size, from a little over the floor up toward the vault, its light the room's
     // backdrop at its strength and colour; else the moonlit lancet high on the wall)
-    const GW = R.window || null, base = r.z0 ?? 0;
+    const GW = R.window || null, base = r.z0 ?? 0, BR = !!(GW && GW.breach);
     const h = GW ? Math.min(GW.h, r.h - 2) : 2.6, w = GW ? GW.w : 0.7;
-    const z1 = GW ? Math.min(base + r.h - 1, base + 1.6 + h) : Math.min(r.h - 1.2, base + r.h * 0.78), z0 = z1 - h, f = wallAt + (along ? N[1] : N[0]) * 0.02;
+    // (a BREACH, `window.breach`: the wall broken open from a little over the floor, its edge ragged, the sun low through it)
+    const z1 = GW ? Math.min(base + r.h - 1, base + (BR ? 0.7 : 1.6) + h) : Math.min(r.h - 1.2, base + r.h * 0.78), z0 = z1 - h, f = wallAt + (along ? N[1] : N[0]) * 0.02;
     const col = GW && GW.color ? GW.color : PLOT_MOON, power = GW ? (GW.strength ?? 2) * (R.cold || 1) : R.cold;
     const q = (u, z) => (along ? [u, f, z] : [f, u, z]);
-    // the slit: a lancet, its head a point
-    const corners = [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - w * 0.6), q(mid, z1), q(mid - w / 2, z1 - w * 0.6)].map(P);
+    // the slit: a lancet, its head a point; a breach, a broken hole: its outline round an ellipse, each point drawn in or
+    // out by its seeded die, then made convex (the hull), so it reads as stone knocked out and never as a cut shape
+    const corners = BR ? breachOutline(mid, (z0 + z1) / 2, w / 2, h / 2, id).map(([u, z]) => P(q(u, z)))
+      : [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - w * 0.6), q(mid, z1), q(mid - w / 2, z1 - w * 0.6)].map(P);
     const faces = [{ corners, normal: N, outNormal: N, fill: GW ? mixHex(col, '#ffffff', 0.55) : '#cfdcff', group: 'stage:window', emissive: hexRgb(col), emissiveStrength: 2.2, glow: `0 0 12px 4px ${col}` }];
     const at = q(mid, (z0 + z1) / 2).map((v, k) => v + N[k] * (GW ? 2.5 : 1.2));
     // (and a great window's SHAFT, channels/shafts.js: its opening's corners carried down the light's fall, into the room
     // and to its floor, so the upper corners land farther in and the patch lengthens as a high window's does)
     const shaft = GW ? (() => {
-      const D = [N[0] * 1.6, N[1] * 1.6, -1], a = [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - w * 0.6), q(mid - w / 2, z1 - w * 0.6)].map((c) => c.map((v, k) => v + N[k] * 0.05));
+      // (a breach's sun low: its shaft laid long across the floor, toward the room's middle)
+      const run = BR ? 3.2 : 1.6, D = [N[0] * run, N[1] * run, -1], a = [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - (BR ? 0 : w * 0.6)), q(mid - w / 2, z1 - (BR ? 0 : w * 0.6))].map((c) => c.map((v, k) => v + N[k] * 0.05));
       const b = a.map((c) => { const k = (c[2] - base) / -D[2]; return [c[0] + D[0] * k, c[1] + D[1] * k, base + 0.02]; });
       return { a: a.map(P), b: b.map(P), color: hexRgb(col).map((v) => r5(v)), alpha: r5(Math.min(0.6, 0.3 * (GW.strength ?? 2))) };
     })() : null;

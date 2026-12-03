@@ -84,23 +84,23 @@ colours, the bodies in the light, the boss's touch, the lens.
 
 Each new arena takes settings none of these holds.
 
-| Dial | The treasury (Svothrir, the fallen keep) | The king's tomb (Caillus, the barrow) | The pit (Volgoth, the deep hall) |
-| --- | --- | --- |
-| The key light | a great window, cold, on the far wall | an oculus in the vault, cold green, straight down on the ring | a ring of braziers on the first tier, warm, all round the fighters |
-| The room's shape | a long hall, 24 by 34 metres, a 14-metre vault | a square hall, 24 metres a side, raised to 11 metres under the mound | round: a sand pit in a drum of tiers, in a hall 44 metres square and 16 high (its sand about 34 across, room for a charge) |
-| The focus | an obelisk, gilt at its tip | the barrow-king's throne, broad, banded in bronze, empty | the champion's gate across the sand, its portcullis raised |
-| The wall's vocabulary | piers tall and short, banners and carved shields | piers tall and short over the burial niches | the tiers and a colonnade on the top one |
-| The material | dressed ashlar, fine joints | wet rubble, green-grey, soft joints | the hold's dark stone, the sand pale |
-| The colour pair and its metal | violet cloth, gold | bronze on green stone | rust and black iron, a warm palette of its own |
-| The ring on the floor | a medallion of sixteen spokes, a walk to the focus | a medallion of eight spokes under the oculus, ledgers round it | the sand: a kerb, raked rings, stains |
-| The air | ash and dust | the barrow's cold mist | smoke and embers off the braziers |
-| The boss's touch | sparks from a dragged flail | grave dust kicked up by the greatsword's point, a burst where it is driven in | not yet |
+| Dial | The treasury (Svothrir, the fallen keep) | The king's tomb (Caillus, the barrow) | The pit (Volgoth, the deep hall) | The lookout (Horthval, the watchtower) |
+| --- | --- | --- | --- | --- |
+| The key light | a great window, cold, on the far wall | an oculus in the vault, cold green, straight down on the ring | a ring of braziers on the first tier, warm, all round the fighters | the dusk, low and orange, through a breach in the far wall, its light laid long across the floor |
+| The room's shape | a long hall, 24 by 34 metres, a 14-metre vault | a square hall, 24 metres a side, raised to 11 metres under the mound | round: a sand pit in a drum of tiers, in a hall 44 metres square and 16 high (its sand about 34 across, room for a charge) | the tower's top floor, 30 metres square under a 13-metre roof, room for his broad swing and the fronts his hammer rolls out |
+| The focus | an obelisk, gilt at its tip | the barrow-king's throne, broad, banded in bronze, empty | the champion's gate across the sand, its portcullis raised | the tower's alarm bell, bronze, hung high in a frame of black iron before the breach |
+| The wall's vocabulary | piers tall and short, banners and carved shields | piers tall and short over the burial niches | the tiers and a colonnade on the top one | piers standing well out, plain banners between them |
+| The material | dressed ashlar, fine joints | wet rubble, green-grey, soft joints | the hold's dark stone, the sand pale | a weathered hill-stone laid as random ashlar, blocks large and small |
+| The colour pair and its metal | violet cloth, gold | bronze on green stone | rust and black iron, a warm palette of its own | amber cloth, black iron, the bell's bronze |
+| The ring on the floor | a medallion of sixteen spokes, a walk to the focus | a medallion of eight spokes under the oculus, ledgers round it | the sand: a kerb, raked rings, stains | a compass rose, its four winds long and the four between them short |
+| The air | ash and dust | the barrow's cold mist | smoke and embers off the braziers | the dusk's haze, violet |
+| The boss's touch | sparks from a dragged flail | grave dust kicked up by the greatsword's point, a burst where it is driven in | not yet | dust and embers thrown up where the warhammer's head is beaten down on the stone |
 
 ## What is built, and what is not yet
 
-Built (recipe words): a room's size; a great window and its shaft; an oculus and its shaft; a fighting pit (its tiers, sand, braziers and passages) and its gate; the mood's air, fire and grade; a designed floor; a
-wall's banners, piers and rhythm; a room's focus (`tomb`, `open-tomb`, `altar`, `well`, `obelisk`, `throne`); piers over a kit's own niches; a cube's own
-surfaces; a figure's dragged weapon, or its blade's tip in sand. Each dial's other settings above are directions, not words yet: a fire pit as the
+Built (recipe words): a room's size; a great window and its shaft, or a breach (`window.breach`); an oculus and its shaft; a fighting pit (its tiers, sand, braziers and passages) and its gate; the mood's air, fire and grade; a designed floor, its medallion a compass rose (`medallion.rose`); a
+wall's banners, piers and rhythm; a room's focus (`tomb`, `open-tomb`, `altar`, `well`, `obelisk`, `throne`, `bell`); piers over a kit's own niches; a cube's own
+surfaces; a figure's dragged weapon, or its weapon's head on the floor (dust, and embers where it says `spark`). Each dial's other settings above are directions, not words yet: a fire pit as the
 key, the wall vocabularies past piers, banners and tiers, the floor rings past the medallion and the
 boss touches past the dragged flail are each a new word on the shelf that owns it, built the first time an arena asks
 for one.

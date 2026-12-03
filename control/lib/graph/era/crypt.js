@@ -58,7 +58,8 @@ export function cryptTomb(plan) {
     z += T.dais.step;
   }
   // the set piece itself, by its kind (art direction picks one): a closed tomb, an EMPTY one (its lid off and leaning,
-  // the dark inside showing), an altar, a well, or an OBELISK; a plot room may say its own (`focus`: era/stage.js)
+  // the dark inside showing), an altar, a well, an OBELISK, a THRONE or a BELL; a plot room may say its own (`focus`:
+  // era/stage.js)
   const kind = (plan.plot && plan.plot[r.id] && plan.plot[r.id].focus) || T.kind || 'tomb';
   if (kind === 'obelisk') {
     // THE OBELISK: a pedestal on the dais, a needle tapering up out of it (a third of its width lost by the top, its
@@ -90,6 +91,26 @@ export function cryptTomb(plan) {
     for (const sg of [-1, 1]) blk(-sd / 2, sd / 2 - 0.05, sg * (sw / 2 - 0.05), sg * (sw / 2 + 0.28), z, z + seatH + 0.45, 'stage:focus');   // the arms
     const i0 = out.length; blk(-sd / 2 - 0.48, -sd / 2 - 0.02, -sw / 2 - 0.33, sw / 2 + 0.33, z + backH - 0.22, z + backH - 0.08, 'stage:focus-gold');
     for (let k = i0; k < out.length; k++) { out[k].tint = [0.75, 0.52, 0.26]; out[k].emissive = [0.75, 0.52, 0.26]; out[k].emissiveStrength = 0.2; }
+  } else if (kind === 'bell') {
+    // THE BELL: a tower's alarm bell hung in a frame of black iron on the dais, its two posts across the walk and their
+    // beam high, the bell under the beam on its yoke, bronze, its mouth dark, hung over a man's height so the fight is
+    // seen under it; the bell a Praetor's hammer makes the room ring with
+    const side = alongX ? [0, 1] : [1, 0], room = r.h ?? 9, H = Math.min(7.5, Math.max(4.5, room * 0.56)), bw = 2.1, pw = 0.24;
+    const iron = { key: stone.key, scale: stone.scale, tint: [0.13, 0.13, 0.14] };
+    const post = (sg) => { const px = tx + side[0] * sg * bw, py = ty + side[1] * sg * bw; box(out, [px - pw, py - pw, z], [px + pw, py + pw, z + H], { ...iron, group: 'stage:focus' }, 0.5, ['-z']);
+      box(out, [px - pw - 0.12, py - pw - 0.12, z], [px + pw + 0.12, py + pw + 0.12, z + 0.5], { ...iron, group: 'stage:focus' }, 0.5, ['-z']); };
+    post(-1); post(1);
+    const L = bw + pw + 0.35, ext = (a, b) => [Math.min(a, b), Math.max(a, b)];
+    const [bx0, bx1] = ext(tx - side[0] * L - (1 - side[0]) * 0.3, tx + side[0] * L + (1 - side[0]) * 0.3), [by0, by1] = ext(ty - side[1] * L - (1 - side[1]) * 0.3, ty + side[1] * L + (1 - side[1]) * 0.3);
+    box(out, [bx0, by0, z + H - 0.55], [bx1, by1, z + H], { ...iron, group: 'stage:focus-lid' }, 0.5);
+    // (the yoke, and the bell under it: its lip flared, its waist, its shoulder and crown)
+    const top = z + H - 0.55, bh = 2.5, yk = 0.35, z0b = top - yk - bh;
+    box(out, [tx - 0.3, ty - 0.3, top - yk - 0.05], [tx + 0.3, ty + 0.3, top], { ...iron, group: 'stage:focus-lid' }, 0.5);
+    const bronze = { key: null, scale: 1, tint: [0.6, 0.42, 0.22] }, i0 = out.length;
+    lathe(out, [tx, ty], [[1.25, 0], [1.18, 0.16], [0.98, 0.42], [0.84, 0.9], [0.78, 1.5], [0.74, 2.05], [0.6, 2.36], [0.3, 2.5], [0, 2.52]].map(([a, b]) => [a, z0b + b]), 20, bronze, 'stage:focus-gold');
+    for (let k = i0; k < out.length; k++) { out[k].emissive = [0.6, 0.42, 0.22]; out[k].emissiveStrength = 0.16; }
+    const down = [0, 0, -1];
+    out.push({ corners: [...Array(20).keys()].map((k) => P([tx + 1.2 * Math.cos((-k / 20) * 2 * Math.PI), ty + 1.2 * Math.sin((-k / 20) * 2 * Math.PI), z0b + 0.04])), normal: down, outNormal: down, tint: [0.03, 0.025, 0.02], group: 'stage:focus-gold' });
   } else if (kind === 'altar') {
     for (const sg of [-1, 1]) { const ox = alongX ? sg * cw * 0.32 : 0, oy = alongX ? 0 : sg * cd * 0.32; box(out, [tx + ox - (alongX ? 0.2 : cw / 2 - 0.1), ty + oy - (alongX ? cd / 2 - 0.1 : 0.2), z], [tx + ox + (alongX ? 0.2 : cw / 2 - 0.1), ty + oy + (alongX ? cd / 2 - 0.1 : 0.2), z + T.chest.h - 0.14], stone, 0.5, ['-z']); }
     box(out, [tx - cw / 2 - 0.12, ty - cd / 2 - 0.12, z + T.chest.h - 0.14], [tx + cw / 2 + 0.12, ty + cd / 2 + 0.12, z + T.chest.h + 0.04], { ...stone, group: 'stage:focus-lid' }, 0.5);

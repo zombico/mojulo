@@ -84,14 +84,14 @@ const LEG_WORDS = ['support', 'stance', 'stagger', 'heelL', 'heelR'];
 /** THE GROUND A PRAETOR'S WALK COVERS: its walk's metres a cycle at its tier's 1 (the hero door's walk on its row's dials,
  *  measured on its cast's body: hero-motion.js heroLocomotion, the stance foot's travel), so its pace on the field is
  *  its own walk's and its feet never slide (praetorPace). praetors.test.js measures one again; the deep sweep all */
-export const PRAETOR_STRIDE = f({ svothrir: 0.784, volgoth: 0.884, caillus: 0.876, horthval: 0.805, hokkori: 0.805, nekros: 0.805, steelhead: 0.857, morguis: 0.691 });
+export const PRAETOR_STRIDE = f({ svothrir: 0.784, volgoth: 0.884, caillus: 0.876, horthval: 0.794, hokkori: 0.805, nekros: 0.805, steelhead: 0.857, morguis: 0.691 });
 /** a Praetor's pace on the field: { speed, stride } its own walk's at its tier (its cycle's ground over its seconds) */
 export const praetorPace = (id) => {
   const P = rowOf(id), seconds = { ...PRAETOR_WALK, ...(P.walk ?? {}) }.seconds, stride = PRAETOR_STRIDE[id] * P.tier;
   return { speed: Math.round((stride / seconds) * 1000) / 1000, stride: Math.round(stride * 1000) / 1000 };
 };
 /** how far a Praetor's weapon reaches from its middle, metres, where its row says none (a row's `arm`: Svothrir's flail on
- *  its chain and Volgoth's spear 3, Caillus's greatsword 2.6): every blow it does not throw held to it (tasks.js) */
+ *  its chain and Volgoth's spear 3, Caillus's greatsword 2.6, Horthval's warhammer 3): every blow it does not throw held to it (tasks.js) */
 export const PRAETOR_ARM = 2.6;
 export const KNIGHT_BODY = f({ speed: 4.2, reaction: 0.6, dive: f({ dist: 3.2, dur: 0.667, iframes: 0.4 }) });
 
@@ -512,7 +512,7 @@ export const PRAETORS = f({
   // black belt and its gold buckle; a great warhammer over his shoulder. His hammer breaks the floor: fronts rolling out
   // from its blows, stones brought down round the knight. He teaches THE GROUND (Gondul's, the arena's hazards): read
   // the floor, keep moving, never trade blows standing in one place
-  horthval: f({ order: 4, name: 'Horthval', title: 'the Fourth Praetor', arena: 'watchtower', class: 'brute', tier: 1.4,
+  horthval: f({ order: 4, name: 'Horthval', title: 'the Fourth Praetor', arena: 'watchtower', class: 'brute', tier: 1.4, arm: 3,
     reads: 'a horned warlord of the north: bronze horns, a dark mask and amber eyes, heavy pale plate and broad pauldrons, a fur skirt, a great warhammer over his shoulder',
     habit: 'the ground: read the floor, keep moving, never stand and trade',
     look: f({ tell: '#d9a84a', hazard: '#c8643a' }),
@@ -537,12 +537,42 @@ export const PRAETORS = f({
       bake: f({ finish: f({ Plate: 'metal', Fur: f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#6a5f50': f({ sky: f([f([-1, 0.6]), f([0, 0.9]), f([0.6, 1.14]), f([1, 1.2])]), occlusion: 0.9, edge: 0.45, height: 0.1, rise: 0.4, tint: f([1, 0.9, 0.78]) }), '#141214': f({ sky: f([f([-1, 0.8]), f([0, 0.95]), f([1, 1.04])]), occlusion: 0.85, edge: 0.02, height: 0.25, rise: 0.2, tint: f([1, 1, 1]) }) }), strength: 1 }),
       rim: f([1, 0.55, 0.25, 0.55, 3]) }),
     vanish: f({ die: 'fall', is: 'fade', linger: 2.5 }),
+    // HIS GUARD: the warhammer in both hands before him, its haft across his body and its head up by his right shoulder,
+    // feet planted wide and low, the weight down in the floor he means to break
+    stance: f([
+      f({ support: 'both', stance: 2.6, stagger: 0.3, heelR: -12, crouch: 0.32, spine: f({ lean: f(['forward', 0.14]), twist: f(['right', 0.15]) }), hinge: 10, head: f({ pitch: -6 }),
+        armR: A(0.22, 0.5, -0.84), elbowR: 62, armL: A(0, 0.52, -0.85), elbowL: 40 }),
+    ]),
+    // HIS BLOWS, the warhammer two-handed: the Thunder-Blow heaved off his shoulder high over his horns, then beaten down
+    // into the floor; the Skull-Splitter drawn back over his right shoulder, then brought down before him; the Broad Swing
+    // hung low behind his right hip, then swung round flat; the Mountain-Fall gathered low, then driven straight up into the
+    // stone over him; the Earth-Breaker raised at full stretch over his head, then brought down on the floor itself, his
+    // knees bent under it
+    poses: f({
+      quake: f({ wound: f({ crouch: 0.16, spine: f({ arch: 0.3 }), armR: A(0.12, -0.3, 0.95), elbowR: 60, armL: A(-0.02, -0.3, 0.95), elbowL: 66, head: f({ pitch: -12 }) }),
+        struck: f({ crouch: 0.5, spine: f({ lean: f(['forward', 0.6]) }), armR: A(0.08, 0.55, -0.83), elbowR: 4, armL: A(0, 0.55, -0.84), elbowL: 10, kneeL: 60, kneeR: 60, head: f({ pitch: 18 }) }) }),
+      cleave: f({ wound: f({ crouch: 0.18, spine: f({ arch: 0.18, twist: f(['right', 0.35]) }), armR: A(0.4, -0.35, 0.85), elbowR: 80, armL: A(0.15, -0.1, 0.98), elbowL: 90, head: f({ pitch: -8 }) }),
+        struck: f({ crouch: 0.4, spine: f({ lean: f(['forward', 0.5]), twist: f(['left', 0.2]) }), armR: A(0.1, 0.8, -0.59), elbowR: 6, armL: A(0, 0.8, -0.6), elbowL: 12, head: f({ pitch: 12 }) }) }),
+      sweep: f({ wound: f({ crouch: 0.32, spine: f({ twist: f(['right', 0.6]) }), armR: A(0.65, -0.65, -0.4), elbowR: 20, armL: A(0.4, -0.45, -0.8), elbowL: 40, head: f({ pitch: -2 }) }),
+        struck: f({ crouch: 0.38, spine: f({ twist: f(['left', 0.6]), lean: f(['forward', 0.2]) }), armR: A(-0.55, 0.6, -0.58), elbowR: 5, armL: A(-0.6, 0.5, -0.62), elbowL: 15, head: f({ pitch: 4 }) }) }),
+      rain: f({ wound: f({ crouch: 0.34, spine: f({ lean: f(['forward', 0.2]) }), armR: A(0.15, 0.3, -0.94), elbowR: 50, armL: A(0.02, 0.3, -0.95), elbowL: 56, head: f({ pitch: -2 }) }),
+        struck: f({ crouch: 0.16, spine: f({ arch: 0.3 }), armR: A(0.08, 0.1, 0.99), elbowR: 4, armL: A(-0.02, 0.1, 0.99), elbowL: 10, head: f({ pitch: -30 }) }) }),
+      toll: f({ wound: f({ crouch: 0.16, spine: f({ arch: 0.34 }), armR: A(0.05, -0.15, 0.99), elbowR: 25, armL: A(-0.05, -0.15, 0.99), elbowL: 30, head: f({ pitch: -20 }) }),
+        struck: f({ crouch: 0.55, spine: f({ lean: f(['forward', 0.6]) }), armR: A(0.05, 0.4, -0.92), elbowR: 0, armL: A(-0.02, 0.4, -0.92), elbowL: 6, kneeL: 70, kneeR: 70, head: f({ pitch: 20 }) }) }),
+    }),
+    // (his walk a warlord's under a weight: wide, the knees kept bent, each foot set down hard and the body rolled onto it)
+    walk: f({ stepWidth: 0.42, stanceKnee: 36, strideLength: 0.44, swingLift: 28, hipSway: 0.14, pelvisRot: 8, shoulderRot: 12, weightShift: 0.75, lean: 0.16, tilt: 10, seconds: 1.75 }),
+    // (HIS TOUCH: the hammer's head on the lookout's stone: dust where it drags and, where it is beaten down, a burst of
+    // dust and embers thrown up out of it: a figure's `drag` with its tip alone, and its sparks)
+    drag: f({ hand: 'R', tip: true, dust: '#8a8070', spark: '#ffb050' }),
     // (the character door's words, read off the drawing: stout bronze horns off a pale helm, the face a dark mask and two
     // amber lenses; the belt's buckle its own gold group; the fur skirt's hem a dense ring of tufts; the warhammer as drawn,
-    // a massive two-hander: its maul head swelled by its mass and stylize, the haft thickened with it)
+    // a massive two-hander: its maul head swelled by its mass and stylize, the haft thickened with it; gripped as a blade is,
+    // its head leading from the fist, so his blows bring the head down and not the heel, and at rest it lies over his
+    // shoulder as drawn, the wrist turned back under it)
     figure: f({ name: 'Horthval', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.08, shoulders: 1.2, depth: 1.12, waist: 1.12, upperArm: 1.3, forearm: 1.25, thigh: 1.2, calf: 1.15, neck: 1 }),
-      gesture: f(['relaxed', f({ spine: f({ curl: 0 }), hinge: 0, stance: 1.7, shR: f({ yaw: 0, pitch: 20, roll: 40 }), elbowR: 100, wristR: f({ flex: -70, deviation: -20 }) })]),
+      gesture: f(['relaxed', f({ spine: f({ curl: 0 }), hinge: 0, stance: 1.7, shR: f({ yaw: 0, pitch: 20, roll: 40 }), elbowR: 100, wristR: f({ flex: 70, deviation: 20 }) })]),
       adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'R' }), without: f(['tasset', 'cuisse']), dials: f({ stylize: 0.45, mass: 1.15, ornament: 1 }),
         theme: f({ tones: f({ Plate: '#bed596', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658', Buckle: '#d8b25a' }), emissive: f(['Glow']) }),
         with: f([
@@ -554,7 +584,7 @@ export const PRAETORS = f({
         ]) }),
       outfit: f({ type: 'outfit', style: f({ id: 'horthval-fur', dials: f({ stylize: 0.45, fit: 0.85, coverage: 1, ornament: 1 }), language: f({ top: false, bottom: false, focal: 'collar' }), pieces: f([f({ kind: 'tunic', material: 'fur', sleeve: 'none', hem: 'knee', colour: '#6a5f50' }), f({ kind: 'cloak', hang: 'hips', arms: false, hem: 'calf', wrap: 0.45, material: 'wool', colour: '#141214', torn: 0.25, tongues: 7 })]), tones: f({ OutfitSecond: '#141214', OutfitAccent: '#6a5e4e', OutfitTrim: '#b07a3a' }) }) }),
       palette: f({ Skin: '#1a1618', Top: '#1a1618', Bottom: '#1a1618', Shoes: '#141012', Plate: '#bed596', Iron: '#3e443c', Trim: '#b07a3a', Rivet: '#c9a64a', Accent: '#b07a3a', Leather: '#141012', Socket: '#060505', Glow: '#f0b030', Fur: '#6e6658', Buckle: '#d8b25a' }),
-      gear: f({ right: f({ item: 'staff', style: f({ id: 'horthval', dials: f({ stylize: 0.75, mass: 2, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#c4c8bc']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f(['matte', '#8f9a8a']), accent: f(['matte', '#b07a3a']), wrap: f(['matte', '#2a2420']) }) }), parts: f({ hilt: 'long', end: 'maul', shaft: f(['matte', '#c4c8bc']) }) }) }) }) }),
+      gear: f({ right: f({ hold: 'blade', item: 'staff', style: f({ id: 'horthval', dials: f({ stylize: 0.75, mass: 2, focus: 'head', ornament: 0 }), lean: f({ W: 0.95 }), language: f({ blade: 'broad', guard: 'bar', pommel: 'cap', grip: 'cord', staff: f({ head: 'plain', focus: 'head', shaft: f(['matte', '#c4c8bc']) }) }), edge: f({ fuller: 0.2, bevel: 0.6, barbs: 3 }), roles: f({ blade: f({ metal: 'steel', finish: 'mill' }), fittings: f(['matte', '#8f9a8a']), accent: f(['matte', '#b07a3a']), wrap: f(['matte', '#2a2420']) }) }), parts: f({ hilt: 'long', end: 'maul', shaft: f(['matte', '#c4c8bc']) }) }) }) }) }),
   // THE FIFTH: Hokkori, the mage among the knights, wiry and pale: a tall domed helm of metal drawn down over his eyes
   // so his face is a mouth, a grin of gold teeth; a black hood and robe rising high round his throat. He keeps his
   // distance and his spells land where the knight stands: a lock that follows and holds before it fires, a fan of gold

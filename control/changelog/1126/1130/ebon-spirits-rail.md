@@ -430,6 +430,21 @@
   at half the rate (a tenth a second) and a break staggers him four seconds where it was two and a half; and he turns
   slower behind it than the other two (tasks.js `PRAETOR_SHIELD_TURN`, 1.5 rad/s where they turn 4), so the knight can
   come round it, as his habit says. Measured face on (the knight cutting for 30 s at a standing Volgoth), the knight's
-  blows land about 84 % of what they would with no shield, where they landed 66 %. (And two Ebon plans outside the
-  demo stood a boss ring too small for the knight's longer string: the watchtower's base and lookout are 24 m across
-  where they were 22, frost-hold's barracks 20 m.)
+  blows land about 84 % of what they would with no shield, where they landed 66 %. (And frost-hold, a plan outside the
+  demo, stood a pack's ring too small for the knight's longer string: its barracks are 20 m across where they were 18.)
+- Horthval, the Fourth Praetor, fights in his own body: his guard (the warhammer two-handed across him, its head up by
+  his right shoulder, feet planted wide and low), his blows each posed wound and struck (the Thunder-Blow heaved over his
+  horns and beaten into the floor, the Skull-Splitter drawn back over his shoulder, the Broad Swing hung low and swung
+  round flat, the Mountain-Fall driven up into the stone over him, the Earth-Breaker raised at full stretch and brought
+  down on the floor on bent knees), a heavy warlord's walk (his stride measured, 0.794 m a cycle), and his hammer's reach
+  (`arm` 3). His hammer is gripped as a blade is (`hold: 'blade'`), its head leading from the fist, so his blows bring the
+  head down and not the heel; at rest it lies over his shoulder as drawn. His touch: dust where the hammer's head drags
+  and, where it is beaten down on the stone, a burst of dust and embers (a figure's `drag` with its tip, and its new
+  `spark`: flail-drag.js; a drag without `spark` throws none).
+- The watchtower's lookout is the arena formula's fourth room (docs/praetor-arenas.md): 30 metres square under a
+  13-metre roof (the base 30 across, the lookout its twin three storeys up), the dusk low and orange through a breach in
+  its far wall and laid long across the floor (the great window's new `breach`: a broken outline, the wall opened from
+  near the floor, its shaft run long), a compass rose at the fighting centre (a medallion's new `rose`), amber banners
+  between piers of black iron, its walls a weathered hill-stone laid as random ashlar, and the tower's alarm bell hung
+  high in a frame of black iron before the breach (a focus's new `bell`, era/crypt.js). The demo carries it as its fourth
+  level.

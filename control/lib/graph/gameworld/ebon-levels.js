@@ -121,6 +121,9 @@ const BARROW_WALL = f({ bond: 'rubble', stone: [112, 120, 104], mortar: [86, 92,
 // the DEEP HALL'S PALETTE: a hold lit by its own fires, warm where the night's reference is cold: the rock a rust-brown,
 // its accent the iron's red
 const DEEP_PALETTE = f({ intent: 'a hold cut in black rock lit by its own fires', key: 'low', heat: 0.6, weight: 0.65, activity: -0.3, scheme: 'mono-accent', hues: f({ rock: 22, ground: 36, soil: 28, made: 24, sky: 18 }), lock: f({ accent: '#a8401c' }) });
+// the TOWER'S WALL: a hill-stone, weathered warm under the dusk, laid as random ashlar, blocks large and small, its joints
+// open and a little darker than the stone
+const TOWER_WALL = f({ bond: 'ashlar', stone: [126, 118, 106], mortar: [98, 92, 84], rows: 6, cols: 3, radius: 0.12, shadow: 0.2, mortarThick: 0.05, bevel: 0.12, vary: 30, grain: 14 });
 const KEEP_WALL = f({ mortar: [132, 132, 132], rows: 9, cols: 3, mortarThick: 0.04, shadow: 0.15, radius: 0.06, bevel: 0.08, accent: 0.1 });
 
 export const EBON_LEVELS = f({
@@ -135,10 +138,11 @@ export const EBON_LEVELS = f({
     // sand about 34 metres across, room for his charges; the arena formula's third room, docs/praetor-arenas.md)
     rooms: { throne: { w: 44, d: 44, h: 16 } }, tasks: [['gate', 'duel'], ['hall', 'melee'], ['bridge', 'gallery'], ['shrine', 'rest'], ['throne', 'boss']] }),
   watchtower: f({ says: 'a ruined tower climbed a fight a floor: the base, the guard room, the shrine at the top of the stair, the lookout',
-    words: ['watchtower', 'tower', 'spire', 'beacon', 'hill', 'ascent', 'summit'], use: 'tower', cube: GEN7('gothic-night', 'gothic-stone'), mood: 'gloaming',
+    words: ['watchtower', 'tower', 'spire', 'beacon', 'hill', 'ascent', 'summit'], use: 'tower', cube: f({ ...GEN7('gothic-night', 'gothic-stone'), surfaces: f({ wall: TOWER_WALL }) }), mood: 'gloaming',
     // (every floor over the base, its floor the base's; the stair long enough to climb a fight's storey: action-levels.js's tower)
-    // (24 m across: the boss's ring in the lookout, the knight's string's whole travel round it, asks 22.8)
-    rooms: { base: { w: 24, d: 24, h: 9 }, stair: { w: 8, d: 16 }, guard: { h: 7 }, lookout: { h: 8 } },
+    // (the lookout, Horthval's duel, at a Praetor's scale: 30 metres square under a 13-metre roof, room for his broad swing
+    // and the fronts his hammer rolls out; the arena formula's fourth room, docs/praetor-arenas.md)
+    rooms: { base: { w: 30, d: 30, h: 9 }, stair: { w: 8, d: 16 }, guard: { h: 7 }, lookout: { h: 13 } },
     tasks: [['base', 'melee'], ['guard', 'gallery'], ['top', 'rest'], ['lookout', 'boss']] }),
   'elven-ruin': f({ says: 'an elven city fallen to ruin: the porch, the colonnade, the court, a shrine, the sunken garden',
     words: ['elf', 'elves', 'elven', 'elvish', 'ruin', 'ruins', 'fallen city', 'garden'], use: 'elven-ruin', cube: GEN7('gothic-night', 'arcane-vault'), mood: 'starlit',

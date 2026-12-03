@@ -10,8 +10,9 @@
  *   figure.drag  { hand: 'L' | 'R', ball? (the ball's radius, metres on the figure), slack? (the chain's length over the
  *                eye's height above the floor at the first frame: over 1 the ball lies on the floor), links?, iron?
  *                (the chain's and ball's colour), spark? (the sparks' colour) }
- *                or { hand, tip: true, dust? }: no chain, the held weapon's own point (a blade's): where it runs near the
- *                floor at pace it kicks sand (`dust`, its colour) up behind it, and where it is driven down a burst of it
+ *                or { hand, tip: true, dust?, spark? }: no chain, the held weapon's own point (a blade's, a hammer's head): where
+ *                it runs near the floor at pace it kicks sand (`dust`, its colour) up behind it, and where it is driven
+ *                down a burst of it, embers thrown up out of the burst where it says `spark` (their colour)
  *
  * The haft's end is found once on the figure's own geometry: of the corners its hand's bone carries alone (the hand and
  * what it holds), the farthest from the hand's joint, in the rest frame; each frame the hand's bone carries it.
@@ -92,6 +93,7 @@ function __fdBuild(D, sc) {
 }
 // A BLADE'S TIP IN THE SAND (a figure's \`drag: { tip: true, dust? }\`): no chain, the held weapon's own point; where it
 // runs near the floor at pace it kicks the sand up behind it, and where it is driven down onto the floor a burst of it
+// (and, with \`spark\`, embers thrown up out of the burst: a hammer's head on stone)
 const __fdDust = [];
 function __fdPuff(at, v, col, s, life) {
   let p = __fdDust.find((q) => !q.on);
@@ -127,10 +129,13 @@ function __fdTipSand(e, m, rig, dt, S) {
     if (h < 0.25 && vz < -3 && __world.time - S.hit > 0.4) {
       S.hit = __world.time;
       for (let k = 0; k < 18; k++) { const a = __fdRnd() * Math.PI * 2, o = 0.8 + __fdRnd() * 1.6; __fdPuff([T[0], T[1], floor + 0.05], [Math.cos(a) * o, Math.sin(a) * o, 0.6 + __fdRnd() * 1.2], col, (0.35 + __fdRnd() * 0.3) * sc, 1 + __fdRnd() * 0.6); }
+      // (a head of iron brought down on stone (\`spark\`): embers thrown up out of the burst, falling and bouncing)
+      if (S.D.spark) for (let k = 0; k < 30; k++) { const a = __fdRnd() * Math.PI * 2, o = 0.8 + __fdRnd() * 2.4; __fdSpark([T[0], T[1], floor + 0.06], [Math.cos(a) * o, Math.sin(a) * o, 1.6 + __fdRnd() * 3.2], S.D.spark, (0.08 + __fdRnd() * 0.08) * sc, floor); }
     }
   }
   S.last = T;
   if (__fdDust.t !== __world.time) { __fdDust.t = __world.time; __fdDustTick(step); }
+  if (S.D.spark && __fdSparks.t !== __world.time) { __fdSparks.t = __world.time; __fdSparksTick(step, '#ff6a20'); }
 }
 function __flailDrag(e, m, rig, dt) {
   const D0 = rig.fig.drag;

@@ -163,6 +163,24 @@ describe('variety: height and atmosphere', () => {
     expect(of(O, 'stage:niche').length).toBe(of(plain, 'stage:niche').length);
     expect(() => planStage({ ...CRYPT, plot: { [room]: { oculus: { r: 9 } } } })).toThrow(/oculus is/);
   });
+  it('a plot room broken open: a breach its key, its shaft run long; a compass rose its floor; a bell its focus', () => {
+    const room = CRYPT.rooms.at(-1).id, of = (X, g) => X.faces.filter((f) => f.group === g);
+    const win = { w: 5, h: 5, color: '#ffa860' }, G = assembleStageScene({ ...CRYPT, plot: { [room]: { window: win } } });
+    const B = assembleStageScene({ ...CRYPT, plot: { [room]: { window: { ...win, breach: true }, floor: { medallion: { r: 4, rose: true } }, focus: 'bell' } } });
+    // (the breach a broken outline, more corners than the lancet's five; its foot lower; its light lower, its shaft laid flatter across the floor)
+    const hole = (X) => of(X, 'stage:window')[0], run = (X) => { const sh = X.shafts[0]; return Math.hypot(sh.b[2][0] - sh.a[2][0], sh.b[2][1] - sh.a[2][1]) / (sh.a[2][2] - sh.b[2][2]); };
+    expect(hole(B).corners.length).toBeGreaterThan(5);
+    expect(Math.min(...hole(B).corners.map((c) => c[2]))).toBeLessThan(Math.min(...hole(G).corners.map((c) => c[2])));
+    expect(run(B)).toBeGreaterThan(run(G) * 1.5);
+    // (the rose's points in place of the spokes: fewer floor faces than a spoked medallion's, more than none)
+    const spoked = assembleStageScene({ ...CRYPT, plot: { [room]: { floor: { medallion: { r: 4 } } } } });
+    expect(of(B, 'stage:floor').length).toBeLessThan(of(spoked, 'stage:floor').length);
+    // (the bell bronze under its frame, its mouth dark)
+    expect(of(B, 'stage:focus-gold').length).toBeGreaterThan(20);
+    expect(of(B, 'stage:focus-gold').some((f) => f.normal[2] === -1)).toBe(true);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { window: { ...win, breach: 'yes' } } } })).toThrow(/window is/);
+    expect(() => planStage({ ...CRYPT, plot: { [room]: { floor: { medallion: { r: 4, rose: 8 } } } } })).toThrow(/floor is/);
+  });
   it('a fire source takes a pace: its puff slows with it', () => {
     const F = resolveFire({ sources: [{ kind: 'torch', at: [0, 0, 0], pace: 0.4 }] });
     expect(F.sources[0].pace).toBe(0.4);
