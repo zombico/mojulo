@@ -1,4 +1,4 @@
-// geocube-<panel>.jpg: the range of the terrain a geocube makes, six panels from six cubes.
+// geocube-<panel>.jpg: the range of the terrain a geocube makes, six panels from five cubes.
 // Three from inside a world, an eye's height up its path (a valley trail between boulders, a blossom orchard on dry
 // grass, a limestone escarpment in autumn), and three from outside (an island's mesa from the sea, a town under its
 // cliff, a mesa on Mars).
