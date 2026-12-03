@@ -41,7 +41,6 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 14)) {
   );
   process.exit(1);
 }
-const { register } = await import('node:module');
 
 // `npx mojulo init` — one-shot installer. Branch out BEFORE this process
 // configures itself as an stdio MCP server (register loader, chdir, the
@@ -88,14 +87,21 @@ if (firstArg === '--version' || firstArg === '-v') {
 }
 
 // Resolve `@/...` like Next.js does, so the stdio entry can reuse the same
-// server.js + tool modules the Next.js route uses.
-register('./mcp-stdio-loader.mjs', import.meta.url);
+// server.js + tool modules the Next.js route uses. In-thread where Node allows
+// (register-loader.mjs): a boot resolves thousands of modules.
+const { registerMojuloLoader, enableCompileCache } = await import('./register-loader.mjs');
+await registerMojuloLoader();
 
 // User data lives under MOJULO_HOME (default ~/.mojulo). This populates
 // SQLITE_PATH / STORAGE_ROOT / MOJULO_OUTCOMES_DIR /
 // MOJULO_EXPORTS_DIR / MOJULO_MODELS_DIR so the lib
 // code lands user state there instead of a cwd-relative ./data/.
 resolveMojuloPaths();
+
+// Compiled modules kept between starts (each CLI call is a fresh process, and
+// the stdio server starts once per session), in Node's own place for them under
+// the OS temp directory: shared by every MOJULO_HOME, and never inside one.
+enableCompileCache();
 
 // chdir to control/ for packaged-asset paths the lib still reads from cwd,
 // and export the package root for moduleDir (lib/module-dir.js) — the
@@ -146,7 +152,12 @@ if (process.argv[2] === 'script') {
 
 const CLI_COMMANDS = new Set(['orient', 'tools', 'packs', 'help', 'call']);
 if (CLI_COMMANDS.has(process.argv[2]) || process.argv[2]?.startsWith('pack_')) {
-  const { runCli } = await import('./mcp-cli.mjs');
+  const { runCli, cliHost } = await import('./mcp-cli.mjs');
+  // The shell's host and surface, where the caller left them unset and the shell says (Claude Code's):
+  // handoffs, adapters and the session's clientInfo all read these.
+  const { host, surface } = cliHost(process.env);
+  if (host) process.env.MOJULO_HOST ??= host;
+  if (surface) process.env.MOJULO_SURFACE ??= surface;
   process.exit(await runCli(process.argv.slice(2)));
 }
 

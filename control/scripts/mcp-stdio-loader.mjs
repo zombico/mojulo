@@ -141,7 +141,9 @@ function getTransform(filename) {
   return transformSync;
 }
 
-export async function load(url, context, nextLoad) {
+// The load hook's body is synchronous, so the same function serves `module.registerHooks`
+// (in-thread, see register-loader.mjs) and, wrapped, `module.register`'s async chain.
+export function loadSync(url, context, nextLoad) {
   if (url.startsWith('file://') && url.endsWith('.jsx')) {
     const filename = fileURLToPath(url);
     const source = readFileSync(filename, 'utf8');
@@ -150,4 +152,8 @@ export async function load(url, context, nextLoad) {
     return { format: 'module', source: code, shortCircuit: true };
   }
   return nextLoad(url, context);
+}
+
+export async function load(url, context, nextLoad) {
+  return loadSync(url, context, nextLoad);
 }

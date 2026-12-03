@@ -25,6 +25,10 @@
  * 124 --timeout elapsed (coreutils convention).
  */
 
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import fs from 'node:fs';
+
 export const USAGE = `Usage:
   mojulo orient                read this first: what mojulo is, and how to read its
                                tool bodies from a shell (the CLI's initialize)
@@ -258,6 +262,59 @@ async function readStdinText() {
   return text;
 }
 
+/**
+ * The host and surface a CLI call runs as, read from the environment. Pure. `MOJULO_HOST` / `MOJULO_SURFACE` win;
+ * without them, Claude Code's shell is recognised by the `CLAUDECODE=1` it sets, and its surface by
+ * `CLAUDE_CODE_REMOTE` (Claude Code on the web runs in the host's box, anything else on the operator's machine).
+ * Anything else stays unknown (null), as before.
+ */
+export function cliHost(env = {}) {
+  const claudeCode = env.CLAUDECODE === '1';
+  const host = env.MOJULO_HOST || (claudeCode ? 'claude-code' : null);
+  const inferred = !env.MOJULO_HOST && claudeCode;
+  const surface = env.MOJULO_SURFACE || (inferred ? (env.CLAUDE_CODE_REMOTE === 'true' ? 'box' : 'local') : null);
+  return { host, surface };
+}
+
+const CONTENT_EXT = {
+  'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg',
+  'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg',
+};
+
+/**
+ * Where a result's image or audio item is written: named by its bytes, so the same image is one file however often
+ * it returns. Pure. `{ bytes, name }` (bytes a Buffer; null when the item carries no base64 data).
+ */
+export function contentFile(item) {
+  if (typeof item?.data !== 'string' || !item.data) return null;
+  const bytes = Buffer.from(item.data, 'base64');
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  return { bytes, name: `${hash}.${CONTENT_EXT[item.mimeType] || 'bin'}` };
+}
+
+const DASHBOARD_PATH = /"(\/(?:outcomes|api\/sketches|sketches)\/[^"\s]+)"/g;
+
+/**
+ * Over MCP an agent opens a result's links on the dashboard; a CLI caller may have none running. The lines that say
+ * where those links live without it (stderr), or [] when the text names none. Pure. An outcome is a file on disk; a
+ * game, level or sketch is served by `script view` (or written as pages with `--out`, for a box).
+ */
+export function dashboardLinkNote(text, { outcomesDir, cmd = 'mojulo', limit = 4 } = {}) {
+  const found = [...new Set([...String(text).matchAll(DASHBOARD_PATH)].map((m) => m[1]))];
+  if (!found.length) return [];
+  const outcomes = found.filter((p) => p.startsWith('/outcomes/'));
+  const views = found.filter((p) => !p.startsWith('/outcomes/'));
+  const lines = ['mojulo: the paths in this result are the dashboard\'s; if it is not running:'];
+  if (outcomes.length && outcomesDir) {
+    for (const p of outcomes.slice(0, limit)) lines.push(`  ${p} -> ${path.join(outcomesDir, p.slice('/outcomes/'.length))}`);
+    if (outcomes.length > limit) lines.push(`  (and ${outcomes.length - limit} more under ${outcomesDir})`);
+  }
+  if (views.length) {
+    lines.push(`  ${views.slice(0, 2).join(', ')}${views.length > 2 ? ', …' : ''}: \`${cmd} script view\` serves games and levels at http://127.0.0.1:3002 (\`--out <dir>\` writes them as pages, for a box)`);
+  }
+  return lines;
+}
+
 const CONTEXT = { mcpSessionId: 'cli', userId: 'local' };
 let rpcId = 0;
 
@@ -344,6 +401,17 @@ export async function runCli(argv, io = {}) {
   // tool's profile face replaces its own there. Every check is false outside that distribution.
   const profile = await import('@/lib/mcp/plugin-profile');
   await server.ensureToolsRegistered();
+  // What `initialize` would have told the server: the host, from MOJULO_HOST (the stdio entry fills it from
+  // cliHost when Claude Code's shell is recognised), so model tiers, job agents and structured results follow it.
+  const env = io.env ?? process.env;
+  if (env.MOJULO_HOST) {
+    const { getHostProfile } = await import('@/lib/mcp/hosts/registry');
+    const adapterId = getHostProfile(env.MOJULO_HOST)?.adapterId;
+    if (adapterId) {
+      const { rememberClientInfo } = await import('@/lib/mcp/client-bindings');
+      rememberClientInfo(CONTEXT.mcpSessionId, { name: adapterId, version: 'cli' });
+    }
+  }
   const listedPacks = () => packs.installedPacks().filter((pack) => !profile.hiddenInPluginProfile(pack.id));
   const packLine = (pack) => firstLine(packs.packToolEntry(pack, { profile: profile.pluginProfileActive() }).description);
 
@@ -392,9 +460,27 @@ export async function runCli(argv, io = {}) {
     }
     const result = resp?.result || {};
     if (!quiet) {
+      // Text is printed as the tool wrote it. An image or audio item (a UI board, a character's views) becomes a
+      // file the agent can read, named after the text; MCP would have carried it inline.
+      const texts = [];
       for (const item of result.content || []) {
-        if (item?.type === 'text') out(item.text);
+        if (item?.type === 'text') {
+          out(item.text);
+          texts.push(item.text);
+        } else if (item?.type === 'image' || item?.type === 'audio') {
+          const file = contentFile(item);
+          if (!file) continue;
+          const dir = io.filesDir ?? path.join(env.MOJULO_OUTCOMES_DIR || process.env.MOJULO_OUTCOMES_DIR || '.', 'cli');
+          const target = path.join(dir, file.name);
+          fs.mkdirSync(dir, { recursive: true });
+          if (!fs.existsSync(target)) fs.writeFileSync(target, file.bytes);
+          out(`[${item.type}] ${target} (${item.mimeType || 'unknown type'}, ${Math.max(1, Math.round(file.bytes.length / 1024))} KB): read this file to see it`);
+        } else if (item) {
+          out(`[${item.type}] ${JSON.stringify(item)}`);
+        }
       }
+      const outcomesDir = env.MOJULO_OUTCOMES_DIR || process.env.MOJULO_OUTCOMES_DIR;
+      for (const line of dashboardLinkNote(texts.join('\n'), { outcomesDir, cmd: await cliCmd() })) err(line);
     }
     return result.isError ? 1 : 0;
   };
