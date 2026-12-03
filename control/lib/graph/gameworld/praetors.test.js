@@ -217,7 +217,7 @@ describe('a Praetor\'s hands', () => {
   });
 });
 
-import { praetorClips, weaponHand, legsOf, PRAETOR_STANCE, PRAETOR_WALK, PRAETOR_MOVES } from './praetors.js';
+import { praetorClips, weaponHand, legsOf, PRAETOR_STANCE, PRAETOR_MOVES } from './praetors.js';
 import { validateHeroMotion } from '../polygonizer/hero-motion.js';
 import { ATTACK_POSES, mirrorPose } from '../boss/looks.js';
 import { validateHeroClips } from '../polygonizer/hero-gesture.js';
