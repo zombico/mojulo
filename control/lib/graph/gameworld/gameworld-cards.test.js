@@ -137,7 +137,9 @@ describe('the rail\'s cards', () => {
     // with the candidate's rail lines; 4809 bytes together)
     // (the same branch: gameworld-next 5632 → 5760, the readout's `credit` step, asked once ever before the share, one
     // line; 5540 bytes before, 5660 with it)
-    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6272, 'gameworld-foes': 6016, 'gameworld-wcd': 5632, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    // (2026-12-03, 1201-geocube-improvements merged with 1129-rc: gameworld-world 6272 → 6400: the style's `horizon`, a
+    // painted backdrop behind every trail and what it holds, one line; 6179 bytes before, 6378 with it)
+    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6400, 'gameworld-foes': 6016, 'gameworld-wcd': 5632, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 
