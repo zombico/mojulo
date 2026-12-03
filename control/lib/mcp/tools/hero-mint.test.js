@@ -55,6 +55,11 @@ describe('hero-mint: the one way a run mints or remakes a hero', () => {
     expect(heroRemakeOps(order, { hero: { cast: 'male' } })[0].value.form).toBeUndefined();
     expect(heroRemakeOps(order, { hero: { cast: 'male', form: 'tiered' } })[0].value.form).toBe('tiered');
     expect(heroRemakeOps({ ...order, spec: { ...order.spec, form: 'classic' } }, null)[0].value.form).toBe('classic');
+    // (the door's finish words in a spec, the bake and the rim, are the row's: set beside the hero, never in its record)
+    const fin = heroRemakeOps({ ...order, spec: { ...order.spec, bake: { finish: { Plate: 'metal' } }, rim: [0.7, 0.8, 0.9, 0.5, 2] } }, null);
+    expect(fin[0].value).not.toHaveProperty('bake'); expect(fin[0].value).not.toHaveProperty('rim');
+    expect(fin).toContainEqual({ op: 'set', path: '/bake', value: { finish: { Plate: 'metal' } } });
+    expect(fin).toContainEqual({ op: 'set', path: '/rim', value: [0.7, 0.8, 0.9, 0.5, 2] });
     const lit = heroRemakeOps({ ...order, mint: { ...order.mint, toon: { light: true } } }, null);
     expect(lit[1]).toEqual({ op: 'set', path: '/toon', value: { light: true } });
   });

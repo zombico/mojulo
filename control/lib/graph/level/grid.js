@@ -42,6 +42,7 @@
  * Coordinates: column c runs east (+x), row r runs south (−y): the tile (r, c) has its centre at
  * (c + ½, −(r + ½)) × tile on the level's frame, north up. Pure.
  */
+import { cliffRise, MAP_CLIFF } from './map-cliffs.js';
 import { VILLAGE_LOOK_IDS } from '../era/village-look.js';
 import { stitchPlan } from './plan.js';
 
@@ -77,12 +78,13 @@ export function readGrid(g, at = 'grid') {
   // A PLAN (plan.js): the map planned as segments and written in them, stitched into one plain grid first, so every
   // reader of the grid (the page, its ends, the game) reads the same map
   if (g.plan !== undefined) {
-    for (const k of Object.keys(g)) if (!['tile', 'plan', 'segments'].includes(k)) throw new Error(`level: ${at}.${k}: a planned map is written in its plan and its segments (settings: tile, plan, segments), never in rows`);
+    for (const k of Object.keys(g)) if (!['tile', 'plan', 'segments', 'cliffs'].includes(k)) throw new Error(`level: ${at}.${k}: a planned map is written in its plan and its segments (settings: tile, plan, segments, cliffs), never in rows`);
     const S = stitchPlan(g, { at, regionWords: REGION_WORDS.filter((w) => w !== 'name' && w !== 'rise') });
-    return { ...readGrid(S.grid, at), plan: S.plan };
+    return { ...readGrid(g.cliffs === undefined ? S.grid : { ...S.grid, cliffs: g.cliffs }, at), plan: S.plan };
   }
   if (g.segments !== undefined) throw new Error(`level: ${at}.segments are written against a plan (${at}.plan)`);
-  for (const k of Object.keys(g)) if (!['tile', 'rows', 'key', 'regions'].includes(k)) throw new Error(`level: ${at}.${k} is not a grid setting (settings: tile, rows, key, regions, or plan and segments)`);
+  for (const k of Object.keys(g)) if (!['tile', 'rows', 'key', 'regions', 'cliffs'].includes(k)) throw new Error(`level: ${at}.${k} is not a grid setting (settings: tile, rows, key, regions, cliffs, or plan and segments)`);
+  if (g.cliffs !== undefined && typeof g.cliffs !== 'boolean') throw new Error(`level: ${at}.cliffs is true (the land steps as a cliff where its regions' rises stand ${MAP_CLIFF.drop} m apart and no way crosses) or false`);
   const tile = g.tile ?? GRID_TILE.d;
   if (!(Number.isFinite(tile) && tile >= GRID_TILE.lo && tile <= GRID_TILE.hi)) throw new Error(`level: ${at}.tile is a tile's side in metres, ${GRID_TILE.lo} to ${GRID_TILE.hi}`);
   if (!Array.isArray(g.rows) || !g.rows.length || !g.rows.every((r) => typeof r === 'string')) throw new Error(`level: ${at}.rows is the map written as rows of glyphs, north first ('#' a path, '.' open land)`);
@@ -152,7 +154,10 @@ export function readGrid(g, at = 'grid') {
   const at2 = (r, c) => cells[r * cols + c] ?? null;
   // (a TOWN's tiles laid level, `rise.flat`: one per tile, 1 where its region says a town, read wherever the land is)
   const towned = R && cells.some((x) => x.region && R.key[x.region].town !== undefined);
-  return { tile, rows: rows.length, cols, cells, at: at2, ...(R ? { regions: R.key, rise: { tile, cols, rows: rows.length, z: cells.map((x) => (x.region ? R.key[x.region].rise ?? 0 : 0)), ...(towned ? { flat: cells.map((x) => (x.region && R.key[x.region].town !== undefined ? 1 : 0)) } : {}) } } : {}) };
+  const G = { tile, rows: rows.length, cols, cells, at: at2, ...(R ? { regions: R.key, rise: { tile, cols, rows: rows.length, z: cells.map((x) => (x.region ? R.key[x.region].rise ?? 0 : 0)), ...(towned ? { flat: cells.map((x) => (x.region && R.key[x.region].town !== undefined ? 1 : 0)) } : {}) } } : {}) };
+  // (`cliffs`: where two regions' rises stand a cliff's drop apart and no way crosses between them, the land steps
+  // there, a scarp, never eased across both tiles: level/map-cliffs.js, as a sketched map's)
+  return g.cliffs && G.rise ? { ...G, rise: cliffRise(G, G.rise) } : G;
 }
 
 /** What a region may say: its name, its rise (metres, the land's height there over the level's own), whether it is RIDDEN

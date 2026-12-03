@@ -5,7 +5,9 @@
  *   light     the sixth-gen reference both sides share (`reference`), the moon a night outside takes (`moon`), how
  *             thick the outside's air is against the reference's (`outsideFog`), the inside's `shadows` (the
  *             stage's: torch, sun, cells; the gen-6 upgrades by default), the outside's `sky` (zenith, horizon,
- *             fog; the reference's dome and fog colour where it names none), the `sun`'s colour (`{ color }`: a
+ *             fog; the reference's dome and fog colour where it names none; or `stylised`, true or a hue: a light,
+ *             nearly flat sky, cyan-azure over a lavender horizon, era/cube-sky.js; and `clouds`, how light a painted
+ *             cloud is at its lightest, OKLab L, short of the clip), the `sun`'s colour (`{ color }`: a
  *             solved day palette's light; the reference keeps the sun's arc and strength; era/cube-light.js reads it
  *             as the hue the palette's light is solved in, the hour's key where it is absent), the share of its light
  *             the sky gives (`skyShare`, 0–1: the form render's, era/cube-light.js; left out, the look's own, raised
@@ -16,7 +18,15 @@
              stylized, the night reference's deep blue, unless said; realistic, the colour drained by the dark, a pale
              moon, near-neutral greys: era/geocube-hours.js REALISTIC_NIGHT), and the inside's `shade` (0.02–0.6: the share of
  *             the light its shade keeps from its lamps, era/stage.js; low, black shade and lamp-lit pools, its figures lit
- *             by its lamps where they stand)
+ *             by its lamps where they stand), and its outside's `air` (true or { radius?, colour?, sun?, kind?, height?,
+ *             glow?, blur? }, era/cube-air.js: the air clear inside the play's radius and greying the land past it, at
+ *             the land's own value (its `chroma` and `hue` tuned), warmer toward the sun; drawn on its page in either era, a recipe's own `air` over it),
+ *             and its `turn` (true or { shade?, lit?, hold? }: each colour of its outside's land turned by the light, its
+ *             shade away from the sun's hue and its colour held, its lit toward the sun, era/look-facets.js rampFrom;
+ *             absent, every dark end leans to the one `colour.shade` hue), and its `glow` (true or { top?, lift?, bloom? }:
+ *             the land's light stops lifted toward white, its lightest to `top` (0.95 unless said) and the lit stops under it
+ *             eased up by `lift` (0.55), and its pages bloomed where a recipe
+ *             names no finish, scene/page-light.js; `bloom: false` the lift alone)
  *   colour    key colours, each a ramp (look-facets.js rampFrom): stone, floor, trim, accent, grass, foliage, water,
  *             and optionally sand; `shade` is the hue every ramp's dark end leans to (degrees, blue by default)
  *   palette   the color theorist's spec (color-theorist/solve.js) the colours are SOLVED from: with a seed, the colours,
@@ -63,7 +73,7 @@
  *             break into (a trail's `ground.cliff`, era/out-ground.js: { height?, face?, bed?, dip?, joint?, pattern? }), or
  *             false: none, the land open on both sides of every trail it paints (a field, a plain); `water`
  *             (optional): the water cut into the land of every trail it paints (a trail's `ground.water`, era/out-water.js:
- *             { lake?, coast?, river?, falls? }; a trail's own form wins); `dunes` (optional): the land of every trail it
+ *             { lake?, coast?, river?, falls?, ends? }; a trail's own form wins); `dunes` (optional): the land of every trail it
  *             paints laid in sand dunes (a trail's `ground.dunes`, era/out-dunes.js: true | { height?, spacing?, wind?,
  *             repose?, supply?, sinuous? }; a trail's own wins); and
  *             its TERRAINS: the cube's own outside is one (named by `terrain`, 'default' unless named), `terrains`
@@ -100,6 +110,14 @@
  *   box       (optional) the metroidvania box its side levels are dressed in ({ library, tint?, rock? }: a box library of
  *             gameworld/metroidvania/themes.js, its rings tinted toward the cube's colours by `tint`, its crystals the
  *             cube's `outside.crystals`, its boulders `rock`; gameworld/metroidvania/cube.js reads it)
+ *   calm      (optional) what stands near the eye softened on its outside's pages (true or { near?, reach? }: css pixels at
+ *             the eye, 4, running out by `reach` metres, 20; scene/channels/frame-pass.js), so a frame is busiest where
+ *             the play is and never at the camera's feet. Absent, the near as drawn
+ *   frames    (optional) the cameras its games are played through (gameworld/levels.js): `chase` (true or { behind?, eyeH?,
+ *             lead? }: a follow camera on the hero laid higher and farther, looking down on the play about 15°, the hero a
+ *             tenth of the frame across, playscape/hero-chase.js STYLISED_FRAME), `vista` ({ rise?, level? }: an opening
+ *             vista 4 m over the chase looking level toward its place, where the plain one is a 16 m crane looking down).
+ *             Absent, every game's cameras as they were
  *   era       the look's generation (eras.js; gen-6 by default): its light and surface conventions, at any resolution
  *   target    what the level is drawn for (target.js: resolution, framing, error; 1080p third-person by default): how
  *             many pixels a metre covers, so how dense its cast's rings and its surfaces' texels need to be. A hero lit
@@ -171,6 +189,10 @@ import { grittyOf } from '../matte-paint/fabric.js';
 import { oklch, lchOf, hexToRgb, rgbToHex } from '../color-theorist/oklab.js';
 import { hourLight, hourAir, readHour, referenceHour, NIGHT_REGISTERS } from './geocube-hours.js';
 import { cubeLight } from './cube-light.js';
+import { readCubeAir, solveCubeAir } from './cube-air.js';
+import { readTrailFace } from '../local-meru/face-relief.js';
+import { readCubeSky, cloudsUnder, stylisedSky } from './cube-sky.js';
+import { readFinish } from '../scene/page-light.js';
 import { wetOfWeather } from './wetness.js';
 import { townDressOf } from './town-dress.js';
 import { readStyle, styleTownDress, styleReadout } from './arch-style.js';
@@ -407,6 +429,40 @@ export const GEOCUBE_PRESETS = Object.freeze({
       'Quiet surfaces: the shape of a platform is read before its texture.',
     ],
   },
+  // BRIGHT MEADOW: a stylised day's land, every one of its illusions named (the frames and the look read off five reference
+  // frames with the frame law, era/frame-law.js): the stylised-day look's light, a light cyan sky over a lavender horizon,
+  // the air clear inside the play and greying the land past it at the land's own value, each colour turned away from the
+  // sun in its shade, the sunlit cream lifted near white, the near calmed, motes in the air, and a chase that looks down
+  // on the play. Gen-6: the light held in the colour, as these games author theirs
+  'bright-meadow': {
+    id: 'bright-meadow', title: 'Bright meadow', reads: 'A light cyan sky over a meadow greyed into air past the play: sunlit cream, yellow-greens and one turquoise glint', biocube: 'meadow',
+    light: { reference: 'stylised-day', outsideFog: 1, sky: { ...stylisedSky(228), clouds: 0.96 }, air: { motes: true, chroma: 0.07, hue: 260 }, turn: true, glow: true },
+    colour: { stone: '#f8f0de', floor: '#c28e5e', trim: '#fff7e6', accent: '#27c3c6', grass: '#86c64e', foliage: '#3f9d4e', water: '#4cc6ea', sand: '#f4e0ad', shade: 300 },
+    register: { steps: 0, key: 0.66 },
+    contrast: 'wii',
+    surfaces: { wall: QUIET_STONE, floor: QUIET_FLAGS, accent: ROCK },
+    inside: { bones: 'gothic-stone', size: [12, 12, 6], accentWall: '+y' },
+    // (rounded land, open on both sides: a meadow to run over, its far greyed by the air rather than walled by a cliff)
+    outside: { base: 'isekai-meadow', tiers: MERU_BASES, island: MERU_ISLE, land: { ...LAND, crevice: 0.25, ridge: 0.15 }, cliff: false },
+    calm: true,
+    frames: { chase: true, vista: {} },
+    wind: true,
+    why: [
+      'High key: the darks lifted and coloured, the middle values light, a few things near white.',
+      'Depth is colour, not value: the far land taken by a blue-violet air at the land\'s own value, never paled toward white.',
+      'The air begins where the play ends: clear inside it, the seams past it hidden.',
+      'The sky is light and nearly flat: cyan-azure overhead, lavender at the horizon.',
+      'Each colour turns away from the sun in its shade (a green toward blue-green, an earth toward red) and keeps its colour; lit, it turns toward the sun.',
+      'Sunlit cream is near white: the one place the frame reaches the top.',
+      'One turquoise glint, the only cool accent on the land: what matters.',
+      'The frame is busiest where the play is, calm at the camera\'s feet; the air is seen to be there.',
+    ],
+    avoid: [
+      { line: 'Values that only read in colour.', law: 'greyscale-read' },
+      { line: 'Flat black where nothing can be read.', law: 'shade-is-colour' },
+      { line: 'Muddy values with no clear masses.', law: 'value-groups' },
+    ],
+  },
   // THE CHILDREN OF SOL (sol/geocubes.js): the bodies with ground under foot, Mercury to Pluto, the Moon among them (the
   // Earth is every cube above); their ground and their sky, and what hangs in it (era/heavens.js)
   ...SOL_GEOCUBES,
@@ -432,6 +488,7 @@ export const GEOCUBE_BUILDINGS = Object.freeze({
   'theatre-grey': { anchor: 'tiered', uses: [{ use: 'lab', enter: 'door' }, { use: 'workshop', enter: 'walk' }, { use: 'tower', enter: 'walk' }, { use: 'dwelling', enter: 'door' }] },
   'limestone-crags': { anchor: 'tiered', uses: [{ use: 'dwelling', enter: 'door' }, { use: 'shop', enter: 'door' }, { use: 'tavern', enter: 'door' }, { use: 'temple', enter: 'door' }, { use: 'tower', enter: 'walk' }] },
   'sherbet-orchard': { anchor: 'tiered', uses: [{ use: 'dwelling', enter: 'door' }, { use: 'shop', enter: 'door' }, { use: 'tavern', enter: 'door' }, { use: 'tower', enter: 'walk' }] },
+  'bright-meadow': { anchor: 'tiered', uses: [{ use: 'dwelling', enter: 'door' }, { use: 'shop', enter: 'door' }, { use: 'tavern', enter: 'door' }, { use: 'tower', enter: 'walk' }, { use: 'hall', enter: 'walk' }] },
   'toy-hill': { anchor: 'tiered', uses: [{ use: 'dwelling', enter: 'door' }, { use: 'shop', enter: 'door' }, { use: 'tower', enter: 'walk' }, { use: 'hall', enter: 'walk' }] },
   // the children of Sol's: a colony's (sol/geocubes.js)
   ...SOL_GEOCUBE_BUILDINGS,
@@ -479,6 +536,7 @@ export const GEOCUBE_PALETTES = Object.freeze({
   // (the blossom is LOCKED pink: the solve's own foliage is a dark plum, in the land's value group; a pink blossom is
   // lighter than that group, which the value-groups law says, and it is the orchard's point)
   'sherbet-orchard': { intent: 'sherbet pastels: peach ground, pink blossom, a mint accent', key: 'high', heat: 0.6, weight: -0.8, activity: 0.7, scheme: 'analogous', hues: { sky: 215, ground: 70, foliage: 10, rock: 60, soil: 40, accent: '#3fc9a0' }, lock: { foliage: '#e8789a' }, values: { groups: 3 } },
+  'bright-meadow': { intent: 'a bright stylised day: sunlit cream, yellow-green meadow, warm earth and one turquoise glint', key: 'high', heat: 0.35, weight: -0.5, activity: 0.5, scheme: 'complementary', hues: { sky: 228, ground: 120, foliage: 135, rock: 85, soil: 50 }, lock: { accent: '#27c3c6' }, values: { groups: 3 } },
   'city-night': { intent: 'concrete, asphalt and neon under a glowing night sky', key: 'low', heat: -0.3, weight: 0.4, activity: 0.5, scheme: 'mono-accent', hues: { rock: 220 }, lock: { accent: '#ff3d7f' } },
   // the children of Sol's (sol/geocubes.js)
   ...SOL_GEOCUBE_PALETTES,
@@ -500,7 +558,7 @@ export function cubeBuildings(cube) {
 const HEX = /^#[0-9a-f]{6}$/i;
 const COLOURS = ['stone', 'floor', 'trim', 'accent', 'grass', 'foliage', 'water'];
 const WALLS = ['+x', '-x', '+y', '-y'];
-const KEYS = { id: 1, title: 1, reads: 1, era: 1, target: 1, light: 1, colour: 1, register: 1, contrast: 1, surfaces: 1, inside: 1, outside: 1, why: 1, avoid: 1, buildings: 1, palette: 1, materials: 1, matter: 1, wind: 1, grit: 1, biocube: 1, snow: 1, structures: 1, settlements: 1, domains: 1, box: 1 };
+const KEYS = { id: 1, title: 1, reads: 1, era: 1, target: 1, light: 1, colour: 1, register: 1, contrast: 1, surfaces: 1, inside: 1, outside: 1, why: 1, avoid: 1, buildings: 1, palette: 1, materials: 1, matter: 1, wind: 1, grit: 1, biocube: 1, snow: 1, structures: 1, settlements: 1, domains: 1, box: 1, calm: 1, frames: 1 };
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const merge = (a, b) => (isObj(a) && isObj(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in b ? merge(a[k], b[k]) : a[k]])) : b === undefined ? a : b);
 const no = (msg) => { throw new Error(`geocube: ${msg}`); };
@@ -509,7 +567,12 @@ const no = (msg) => { throw new Error(`geocube: ${msg}`); };
 // and a camera that is the page's (an entity's, with a `rule`) is not a still. Absent, the kind is as it was.
 // (and `figureGrade`: the grade its bodies are baked at, figures/figure-grades.js: a level played on the place asks for
 // the play grade, as every other level does; and `farFigures`: its bodies drawn coarse far off, worlds/world-scene.js)
-const LEVEL_KEYS = Object.freeze(['events', 'audio', 'mission', 'game', 'parked', 'figureGrade', 'screen', 'radar', 'farFigures']);
+// (and a designed level's script and scenes: its radio calls and its comms, gameworld/script.js, scene/channels/calls.js
+// and comms.js; its scenes, `play`, playscape/ui/scenes.js: a stealth level stood on a site, gameworld/infiltration-site.js;
+// a ship moored on it, `shipSea`, the boat water under its deck, scene/channels/controllable/boat-water.js, and
+// `moored`, its deck walked: its walk's faces and its rails', house's and gangway's colliders, gameworld/ship-deck.js;
+// and its HUD, `manaHud`, the game's interface in its theme, game/hud-mana.js levelHud, as every designed level's)
+const LEVEL_KEYS = Object.freeze(['events', 'audio', 'mission', 'game', 'parked', 'figureGrade', 'screen', 'radar', 'farFigures', 'calls', 'comms', 'play', 'shipSea', 'moored', 'manaHud']);
 /** The geocube kind's own words (its specimens' and a level's on them); a played land (world-kinds.js) is handed only these. */
 export const GEOCUBE_KEYS = Object.freeze(['kind', 'cube', 'show', 'title', 'walk', 'hour', 'clouds', 'weather', 'seed', 'domain', 'style', 'biocube', 'path', 'trail', 'camera', 'cone', 'air', 'sea', 'words', 'brief', 'shadows', 'occlusion', 'light', 'solid', 'hall', 'buildings', 'wet', 'figures', 'entities', 'skandart', 'fxStyle', 'tallGrass', 'parallax', 'density', 'farGrass', 'floods', 'grade', 'crowns', 'grass', 'hats', ...LEVEL_KEYS]);
 const pageCamera = (c) => !!c && typeof c === 'object' && typeof c.rule === 'string';
@@ -526,8 +589,10 @@ const cubeWater = (O, g = {}) => { const w = O.water !== undefined && O.water !=
 // the dunes its trails are laid in (out-dunes.js), and the trail's own over the cube's (its `false` none)
 const dunesOrNo = (v, at) => { try { readTrailGround({ dunes: v }, 'ground'); } catch (e) { no(`${at}${e.message.replace(/^stage: ground\.dunes/, '')}`); } };
 const cubeDunes = (O, g = {}) => (g.dunes !== undefined ? g.dunes : O.dunes);
+// the cliffs' own relief its trails wear (local-meru/face-relief.js), the trail's own over the cube's (its `false` none)
+const cubeFace = (O, g = {}) => (g.face !== undefined ? g.face : O.face);
 const SLUG = /^[a-z][a-z0-9-]{0,31}$/;
-const TERRAIN_KEYS = ['reads', 'base', 'tiers', 'island', 'land', 'relief', 'ground', 'crystals', 'cliff', 'water', 'colour'];
+const TERRAIN_KEYS = ['reads', 'base', 'tiers', 'island', 'land', 'relief', 'ground', 'crystals', 'cliff', 'water', 'face', 'colour'];
 const DOMAIN_KEYS = ['reads', 'terrain', 'interior', 'hour', 'structures', 'settlement'];
 const SETTLEMENT_KEYS = ['town', 'houses', 'enter', 'doors', 'anchor', 'style'];
 const STRUCTURE_ON = ['summit'];
@@ -575,7 +640,55 @@ export function readGeocube(spec) {
   if (eraError(c.era)) no(eraError(c.era));
   try { readTarget(c.target); } catch (e) { no(e.message); }
   // light
-  only(c.light, ['reference', 'moon', 'outsideFog', 'shadows', 'sky', 'sun', 'rim', 'skyShare', 'night', 'shade', 'heavens', 'interior'], 'light');
+  only(c.light, ['reference', 'moon', 'outsideFog', 'shadows', 'sky', 'sun', 'rim', 'skyShare', 'night', 'shade', 'heavens', 'interior', 'air', 'turn', 'glow'], 'light');
+  // (the light's turn: each colour's shade turned away from the key's hue, its lit toward it, era/look-facets.js rampFrom)
+  if (c.light.turn !== undefined && c.light.turn !== false && c.light.turn !== true) {
+    if (!isObj(c.light.turn)) no('light.turn is true, false, or { shade?, lit?, hold? }: each colour\'s shade turned away from the sun\'s hue, its lit toward it');
+    only(c.light.turn, ['shade', 'lit', 'hold'], 'light.turn');
+    const T = c.light.turn;
+    if (T.shade !== undefined && !(T.shade >= 0 && T.shade <= 90)) no('light.turn.shade is how far the darkest stop turns from the key\'s hue, 0 to 90 degrees');
+    if (T.lit !== undefined && !(T.lit >= 0 && T.lit <= 90)) no('light.turn.lit is how far the lightest stop turns toward the key\'s hue, 0 to 90 degrees (never past it)');
+    if (T.hold !== undefined && !(T.hold >= 0.5 && T.hold <= 1)) no('light.turn.hold is how much of its colour the darkest stop keeps, 0.5 to 1');
+  }
+  // (the light's glow: its lit stops lifted toward white, its pages bloomed)
+  if (c.light.glow !== undefined && c.light.glow !== false && c.light.glow !== true) {
+    if (!isObj(c.light.glow)) no('light.glow is true, false, or { top?, lift?, bloom? }: the sunlit colours lifted toward white and the page\'s brightest things bloomed');
+    only(c.light.glow, ['top', 'lift', 'bloom'], 'light.glow');
+    if (c.light.glow.lift !== undefined && !(c.light.glow.lift >= 0.3 && c.light.glow.lift <= 1)) no('light.glow.lift is how far the light half of a colour is eased toward its top, 0.3 (the middle lit stops near white) to 1 (a plain ramp)');
+    const G = c.light.glow;
+    if (G.top !== undefined && !(G.top >= 0.86 && G.top <= 0.98)) no('light.glow.top is how near white the light lifts a colour\'s lightest stop, 0.86 (a plain ramp\'s) to 0.98');
+    if (G.bloom !== undefined && G.bloom !== false && G.bloom !== true && !isObj(G.bloom)) no('light.glow.bloom is true, false, or { strength?, radius? } (scene/page-light.js readFinish)');
+    if (isObj(G.bloom)) { try { readFinish({ finish: { bloom: G.bloom } }); } catch (e) { no(e.message.replace('light.finish: ', 'light.glow.')); } }
+  }
+  // (the calm: what stands near the eye softened on its pages, the frame pass's near, scene/channels/frame-pass.js)
+  if (c.calm !== undefined && c.calm !== false && c.calm !== true) {
+    if (!isObj(c.calm)) no('calm is true, false, or { near?, reach? }: what stands near the eye softened, so the frame is busiest where the play is');
+    only(c.calm, ['near', 'reach'], 'calm');
+    if (c.calm.near !== undefined && !(c.calm.near > 0 && c.calm.near <= 6)) no('calm.near is how soft the nearest thing is, in css pixels at the eye, above 0 and at most 6');
+    if (c.calm.reach !== undefined && !(c.calm.reach >= 1 && c.calm.reach <= 40)) no('calm.reach is how far from the eye the softening runs out, in metres, 1 to 40');
+  }
+  // (the frames its games are played through: a stylised chase, an opening vista's height; gameworld/levels.js)
+  if (c.frames !== undefined) {
+    if (!isObj(c.frames)) no('frames is { chase?, vista? }: the cameras its games are played through');
+    only(c.frames, ['chase', 'vista'], 'frames');
+    const C = c.frames.chase;
+    if (C !== undefined && C !== true && C !== false) {
+      if (!isObj(C)) no('frames.chase is true, false, or { behind?, eyeH?, lead? }: the chase higher and farther, looking down on the play (playscape/hero-chase.js STYLISED_FRAME)');
+      only(C, ['behind', 'eyeH', 'lead'], 'frames.chase');
+      if (C.behind !== undefined && !(C.behind >= 2 && C.behind <= 20)) no('frames.chase.behind is how far behind the subject the eye stands, 2 to 20 m');
+      if (C.eyeH !== undefined && !(C.eyeH >= 1 && C.eyeH <= 15)) no('frames.chase.eyeH is how high the eye stands over a person\'s chest-high look, 1 to 15 m');
+      if (C.lead !== undefined && !(C.lead >= 0 && C.lead <= 20)) no('frames.chase.lead is how far ahead of the subject the camera looks, 0 to 20 m');
+    }
+    const V = c.frames.vista;
+    if (V !== undefined) {
+      if (!isObj(V)) no('frames.vista is { rise?, level? }: how high an opening vista stands over the chase, and whether it looks level toward the place');
+      only(V, ['rise', 'level'], 'frames.vista');
+      if (V.rise !== undefined && !(V.rise >= 0 && V.rise <= 40)) no('frames.vista.rise is how high the opening vista stands over the chase, 0 to 40 m (16 unless said: a crane; a stylised day stands a few metres up)');
+      if (V.level !== undefined && typeof V.level !== 'boolean') no('frames.vista.level is true (the vista looks toward the place at its own height, the land out to a horizon under the sky) or false (down onto the place, as it was)');
+    }
+  }
+  // (the cube's own air, era/cube-air.js: drawn on its outside's page in either era)
+  if (c.light.air !== undefined) { try { readCubeAir(c.light.air); } catch (e) { no(e.message); } }
   if (c.light.interior !== undefined) { try { readInterior(c.light.interior); } catch (e) { no(e.message); } }
   // (what hangs in its sky, era/heavens.js: no air and the stars by day, the sun's width, a companion world, rings)
   readHeavens(c.light.heavens, no);
@@ -588,8 +701,10 @@ export function readGeocube(spec) {
   const ref = SIXTH_GEN_REFERENCES[resolveLook(c.light.reference)];
   const checks = P ? solveInto(c, P, ref) : null;
   if (c.light.sky !== undefined) {
-    if (!isObj(c.light.sky)) no('light.sky is { zenith, horizon, fog? }: the outside\'s sky, #rrggbb each');
-    only(c.light.sky, ['zenith', 'horizon', 'fog'], 'light.sky');
+    if (!isObj(c.light.sky)) no('light.sky is { zenith, horizon, fog?, clouds? }, or { stylised, clouds? }: the outside\'s sky, #rrggbb each');
+    // (the stylised sky solved in the cube's own sky hue, its palette's where it has one: era/cube-sky.js)
+    try { c.light.sky = readCubeSky(c.light.sky, { hue: Number.isFinite(c.palette?.hues?.sky) ? c.palette.hues.sky : undefined }); } catch (e) { no(e.message); }
+    only(c.light.sky, ['zenith', 'horizon', 'fog', 'clouds'], 'light.sky');
     for (const k of ['zenith', 'horizon']) if (!HEX.test(c.light.sky[k] ?? '')) no(`light.sky.${k} is a #rrggbb colour`);
     if (c.light.sky.fog !== undefined && !HEX.test(c.light.sky.fog)) no('light.sky.fog is a #rrggbb colour');
   }
@@ -670,7 +785,9 @@ export function readGeocube(spec) {
     }
   }
   // outside
-  only(c.outside, ['base', 'tiers', 'island', 'land', 'relief', 'ground', 'crystals', 'massif', 'works', 'rock', 'tiling', 'rubble', 'materials', 'cliff', 'water', 'dunes', 'terrain', 'terrains'], 'outside');
+  only(c.outside, ['base', 'tiers', 'island', 'land', 'relief', 'ground', 'crystals', 'massif', 'works', 'rock', 'tiling', 'rubble', 'materials', 'cliff', 'water', 'dunes', 'face', 'terrain', 'terrains'], 'outside');
+  // (the cliffs' own relief, local-meru/face-relief.js: on every trail it paints, the trail's own over it)
+  if (c.outside.face !== undefined) { try { readTrailFace(c.outside.face, 'outside.face'); } catch (e) { no(e.message.replace(/^stage: /, '')); } }
   if (c.outside.dunes !== undefined) dunesOrNo(c.outside.dunes, 'outside.dunes');
   if (c.outside.cliff !== undefined) cliffOrNo(c.outside.cliff, 'outside.cliff');
   if (c.outside.water !== undefined) waterOrNo(c.outside.water, c.outside.cliff, 'outside.water');
@@ -703,6 +820,7 @@ export function readGeocube(spec) {
       if (t.ground !== undefined && t.ground !== false) groundOrNo(t.ground, `${at}.ground`);
       if (t.cliff !== undefined) cliffOrNo(t.cliff, `${at}.cliff`);
       if (t.water !== undefined) waterOrNo(t.water, t.cliff ?? c.outside.cliff, `${at}.water`);
+      if (t.face !== undefined) { try { readTrailFace(t.face, `${at}.face`); } catch (e) { no(e.message.replace(/^stage: /, '')); } }
       if (t.base !== undefined && (!ISEKAI_STYLES[t.base] || !SWATCHES[t.base])) no(`${at}.base '${t.base}' is not an isekai card (${Object.keys(ISEKAI_STYLES).filter((k) => SWATCHES[k]).join(', ')})`);
       if (t.land !== undefined && t.land !== false) only(t.land, LAND_WORDS, `${at}.land`);
       if (t.colour !== undefined) {
@@ -787,6 +905,24 @@ function solveInto(c, P, ref) {
 const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hexOf = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const shadeHue = (cube) => cube.colour.shade ?? 222;
+// the cube's ramps' options: the dark ends leaning to its shade hue, or, where its light says `turn`, each colour TURNED
+// by the light (era/look-facets.js rampFrom: its shade away from the key's hue, its lit toward it; era/frame-law.js)
+// (measured on the toy hill through the frame law: its greens turn +15° to +27° from lit to shade under these, where the
+// reference frames turn theirs +16° to +31°)
+const TURN = Object.freeze({ shade: 45, lit: 60, hold: 0.9 });
+const hslHue = (hex) => { const [r, g, b] = rgbOf(hex).map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+// the light's GLOW (`light.glow`): how near white the light lifts a colour's lightest stop (HSL lightness; a plain ramp's
+// is 0.86), and the bloom its pages take where a recipe names no finish
+export const GLOW = Object.freeze({ top: 0.95, lift: 0.55, bloom: Object.freeze({ strength: 0.6, radius: 1 }) });
+const glowOf = (cube) => { const G = cube.light.glow; return G === undefined || G === false ? null : { top: GLOW.top, lift: GLOW.lift, ...(G === true ? {} : G) }; };
+function rampOptions(cube) {
+  const shadow = shadeHue(cube), T = cube.light.turn, G = glowOf(cube), hi = G ? { hi: G.top, lift: G.lift } : {};
+  if (T === undefined || T === false) return { shadow, ...hi };
+  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)];
+  const key = cube.light.sun?.color ?? ref.light.key?.color ?? cube.light.moon?.color ?? '#ffffff';
+  return { shadow, ...hi, turn: { key: Math.round(hslHue(key) * 10) / 10, ...TURN, ...(T === true ? {} : T) } };
+}
 /** Each key colour as a ramp of `n` stops, dark to light, every dark end leaning to the cube's shade hue. */
 export function geocubeRamps(cube, n = 5) {
   const shadow = shadeHue(cube);
@@ -852,7 +988,7 @@ function onTerrain(cube, name) {
   if (!t) no(`terrain '${name}' is not one of ${cube.id}'s (terrains: ${geocubeTerrains(cube).map((x) => x.name).join(', ')})`);
   return { ...cube, id: `${cube.id}-${name}`, reads: t.reads ?? cube.reads, colour: { ...cube.colour, ...(t.colour ?? {}) },
     outside: { ...cube.outside, base: t.base ?? cube.outside.base, land: t.land ?? cube.outside.land, ...(t.relief !== undefined ? { relief: t.relief } : {}), ...(t.ground !== undefined ? { ground: t.ground } : {}),
-      ...(t.tiers !== undefined ? { tiers: t.tiers } : {}), ...(t.island !== undefined ? { island: t.island } : {}), ...(t.crystals !== undefined ? { crystals: t.crystals } : {}), ...(t.cliff !== undefined ? { cliff: t.cliff } : {}), ...(t.water !== undefined ? { water: t.water } : {}) } };
+      ...(t.tiers !== undefined ? { tiers: t.tiers } : {}), ...(t.island !== undefined ? { island: t.island } : {}), ...(t.crystals !== undefined ? { crystals: t.crystals } : {}), ...(t.cliff !== undefined ? { cliff: t.cliff } : {}), ...(t.water !== undefined ? { water: t.water } : {}), ...(t.face !== undefined ? { face: t.face } : {}) } };
 }
 
 /** The cube's interiors by name: its own room first. → [{ name, reads, own }]. */
@@ -1057,8 +1193,8 @@ export function expandGeocube(cube, ask, hint) {
 function lowerOutside(cube0, terrain, hour, clouds) {
   const cube = onTerrain(cube0, terrain);
   const base = cube.outside.base, card = ISEKAI_STYLES[base], sw = SWATCHES[base], land0 = sw.land;
-  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)], shadow = shadeHue(cube);
-  const fit = (hex, name) => resample(rampFrom(rgbOf(hex), 7, { shadow }), land0[name].length);
+  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)], shadow = shadeHue(cube), ramp = rampOptions(cube);
+  const fit = (hex, name) => resample(rampFrom(rgbOf(hex), 7, ramp), land0[name].length);
   // at an hour, its light (geocube-hours.js), under clouds (matte-paint/sky.js) at the reference's own hour if it
   // names none; absent both, the cube's own, as it always was
   // (the cube's OWN light, at its reference: what an hour's light is measured against, era/isekai.js hourShift)
@@ -1069,7 +1205,9 @@ function lowerOutside(cube0, terrain, hour, clouds) {
   const S = cube.light.sky, dome = S ? { zenith: rgbOf(S.zenith), horizon: rgbOf(S.horizon) } : ref.air.dome, sky = [dome.zenith, dome.zenith.map((v, k) => (v + dome.horizon[k]) / 2), dome.horizon].map((c) => c.map(Math.round));
   const land = { ...land0, rock: fit(cube.colour.stone, 'rock'), soil: fit(cube.colour.floor, 'soil'), grass: fit(cube.colour.grass, 'grass'),
     foliage: fit(cube.colour.foliage, 'foliage'), far: resample(sky.slice(1).concat([dome.horizon]), land0.far.length), sky: resample(sky, land0.sky.length),
-    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, { shadow }), land0.soil.length) } : {}) };
+    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, rampOptions(cube)), land0.soil.length) } : {}),
+    // (the painted clouds short of the clip, where the cube's sky says how light: era/cube-sky.js)
+    ...(cube.light.sky?.clouds !== undefined && land0.cloud ? { cloud: cloudsUnder(land0.cloud, cube.light.sky.clouds) } : {}) };
   const key = ref.light.key ? { color: ref.light.key.color, elevation: ref.light.key.elevation, azimuth: ref.light.key.azimuth ?? 225 } : { color: cube.light.moon.color, elevation: cube.light.moon.elevation, azimuth: cube.light.moon.azimuth };
   const light = { ...card.light, key, ambient: ref.light.ambient, ...(ref.light.key ? {} : { sunGain: cube.light.moon.gain }) };
   const air = { ...card.air, fog: { color: S?.fog ?? ref.air.fog.color, density: +(ref.air.fog.density * cube.light.outsideFog).toFixed(5) } };
@@ -1088,7 +1226,9 @@ function outsideAt(cube, hour, clouds, { base, card, sw, land0, fit, shadow, own
   const sky = [dome.zenith, dome.zenith.map((v, k) => (v + dome.horizon[k]) / 2), dome.horizon].map((c) => c.map(Math.round));
   const land = { ...land0, rock: fit(cube.colour.stone, 'rock'), soil: fit(cube.colour.floor, 'soil'), grass: fit(cube.colour.grass, 'grass'),
     foliage: fit(cube.colour.foliage, 'foliage'), far: resample(sky.slice(1).concat([dome.horizon]), land0.far.length), sky: resample(sky, land0.sky.length),
-    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, { shadow }), land0.soil.length) } : {}) };
+    ...(cube.colour.sand ? { sand: resample(rampFrom(rgbOf(cube.colour.sand), 7, rampOptions(cube)), land0.soil.length) } : {}),
+    // (the painted clouds short of the clip, where the cube's sky says how light: era/cube-sky.js)
+    ...(cube.light.sky?.clouds !== undefined && land0.cloud ? { cloud: cloudsUnder(land0.cloud, cube.light.sky.clouds) } : {}) };
   // the hour's light and air under the clouds (geocube-hours.js hourAir)
   const moonGain = cube.light.moon?.gain ?? 0.8;
   const light = { ...card.light, key: H.key, ambient: A.ambient, sunGain: Math.round((H.moonlit ? moonGain : card.light.sunGain) * A.gain * 1000) / 1000 };
@@ -1210,6 +1350,62 @@ export function geocubeRegisterOf(manifest) {
  * geocube kind's `cube`, a city's `paint.geocube`), or null when no cube paints it. A hero's cube lights the hero
  * only: none. The live light reads it (scene/live-light.js liveLightDefaults: gen-7 turns it on).
  */
+/** The air the cube a world manifest is painted by names for its outside (era/cube-air.js solveCubeAir: { air, toward,
+ *  readout }), or null: a cube with no `light.air`, an inside, a layered hero. */
+export function geocubeAirOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered' || m.show === 'room' || m.show === 'hall') return null;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return null;
+  const cube = readGeocube(spec);
+  if (cube.light.air === undefined) return null;
+  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)];
+  return solveCubeAir(cube, { sky: ref.air.dome.horizon, key: ref.light.key?.color ?? cube.light.moon?.color ?? null });
+}
+
+/** The bloom the cube a world manifest is painted by asks its pages for (`light.glow`), as a recipe's `light.finish`
+ *  word, or null: a cube with no glow, or one whose glow says `bloom: false`. */
+export function geocubeGlowFinishOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered') return null;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return null;
+  const G = glowOf(readGeocube(spec));
+  if (!G || G.bloom === false) return null;
+  return { bloom: isObj(G.bloom) ? { ...GLOW.bloom, ...G.bloom } : { ...GLOW.bloom } };
+}
+
+/** The calm the cube a world manifest is painted by asks its outside's pages for (`calm`: the frame pass's near), as
+ *  { px, reach } in css pixels and metres, or null. */
+// (measured through the frame law: on the toy hill its chases' near fifth falls to 0.35–0.58 of their middle's detail,
+// where the reference frames' play holds 0.4–0.53)
+export const CALM = Object.freeze({ near: 4, reach: 20 });
+export function geocubeCalmOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered' || m.show === 'room' || m.show === 'hall') return null;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return null;
+  const C = readGeocube(spec).calm;
+  if (C === undefined || C === false) return null;
+  const o = C === true ? {} : C;
+  return { px: o.near ?? CALM.near, reach: o.reach ?? CALM.reach };
+}
+
+/** The frames the cube a world manifest is painted by asks its games for (`frames`): { chase?: { behind, eyeH, lead },
+ *  vista?: { rise, level } } (the chase's numbers playscape/hero-chase.js STYLISED_FRAME's where the cube says `true`), or null. */
+export function geocubeFramesOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered') return null;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return null;
+  const F = readGeocube(spec).frames;
+  if (!F) return null;
+  const chase = F.chase === undefined || F.chase === false ? null : { behind: 7, eyeH: 4.5, lead: 6, ...(F.chase === true ? {} : F.chase) };
+  // (a vista the cube names: a few metres up and level unless it says, the reference frames' first look)
+  const out = { ...(chase ? { chase } : {}), ...(F.vista ? { vista: { rise: 4, level: true, ...F.vista } } : {}) };
+  return Object.keys(out).length ? out : null;
+}
+
 export function geocubeEraOf(manifest) {
   const m = manifest ?? {};
   if (m.kind === 'layered') return null;
@@ -1356,6 +1552,9 @@ export function withGeocube(manifest) {
     const Dn = CW && CW.dir !== undefined && Dn0 !== undefined && Dn0 !== false && !(isObj(Dn0) && Dn0.wind !== undefined) ? { ...(isObj(Dn0) ? Dn0 : {}), wind: CW.dir } : Dn0;
     if (CW && CW.dir === undefined && isObj(Dn0) && Dn0.wind !== undefined) m.wind = { ...CW, dir: Dn0.wind };
     if (Dn !== undefined && Dn !== tr.ground?.dunes) m.trail = { ...(isObj(m.trail) ? m.trail : {}), ground: { ...(isObj(m.trail) ? m.trail.ground ?? {} : {}), dunes: Dn } };
+    // (and its cliffs' relief the cube's under the trail's own)
+    const Fc = cubeFace(O, tr.ground ?? {});
+    if (Fc !== undefined && Fc !== tr.ground?.face) m.trail = { ...(isObj(m.trail) ? m.trail : {}), ground: { ...(isObj(m.trail) ? m.trail.ground ?? {} : {}), face: Fc } };
     return { ...m, kit: m.kit ?? low.kit, ...(own && m.shading === undefined && low.meru?.shading ? { shading: low.meru.shading } : {}), ...(own && m.biocube === undefined && cube.biocube !== undefined ? { biocube: cube.biocube } : {}),
       // (and its snow, era/snow.js: the cube's when the recipe names none)
       ...(own && m.snow === undefined && cube.snow !== undefined ? { snow: cube.snow } : {}),
@@ -1438,17 +1637,28 @@ function withAccent(payload, wall, tile, box = null, must = true) {
 /**
  * THE STILLS the kind may be first seen from (a camera glyph's, gameworld/glyph-words.js), each made from its first
  * camera (its frame of the place): `low` a low eye looking up into it, `overhead` high over what it looks at, looking
- * down, `wide` drawn back and wider, `close` a narrow lens on what it looks at. Laid first, named `still`.
+ * down, `wide` drawn back and wider, `close` a narrow lens on what it looks at, `ground` low's eye looking along the land
+ * and a little up (GROUND_STILL). Laid first, named `still`.
  */
-export const STILLS = Object.freeze(['low', 'overhead', 'wide', 'close']);
-function withStill(payload, still) {
-  const base = payload.cameras[0]?.worldFraming;
-  if (!base) return;
-  const p = base.cameraPosition, t = base.lookAt, d = [t[0] - p[0], t[1] - p[1], t[2] - p[2]], L = Math.hypot(d[0], d[1]) || 1, r2 = (v) => Math.round(v * 100) / 100;
-  const W = still === 'low' ? { cameraPosition: [p[0], p[1], p[2] - 1.2], lookAt: [t[0], t[1], t[2] + 0.25 * L], horizontalFov: 70 }
+export const STILLS = Object.freeze(['low', 'overhead', 'wide', 'close', 'ground']);
+/** The ground still (a stylised day's, read off its reference frames: a low eye looking along the land, up 5–10°). */
+export const GROUND_STILL = Object.freeze({ up: 7, hfov: 70 });
+/** A still's framing from a first camera's (its eye, its look point): → { cameraPosition, lookAt, horizontalFov }. Pure. */
+export function stillFraming(base, still) {
+  const p = base.cameraPosition, t = base.lookAt, d = [t[0] - p[0], t[1] - p[1], t[2] - p[2]], L = Math.hypot(d[0], d[1]) || 1;
+  // (`ground`: low's eye, at a figure's knee, looking along the land and a little up, GROUND_STILL; low looks up a quarter
+  // of the run and sees mostly sky)
+  const up = Math.tan((GROUND_STILL.up * Math.PI) / 180) * L;
+  return still === 'ground' ? { cameraPosition: [p[0], p[1], p[2] - 1.2], lookAt: [t[0], t[1], p[2] - 1.2 + up], horizontalFov: GROUND_STILL.hfov }
+    : still === 'low' ? { cameraPosition: [p[0], p[1], p[2] - 1.2], lookAt: [t[0], t[1], t[2] + 0.25 * L], horizontalFov: 70 }
     : still === 'overhead' ? { cameraPosition: [t[0] - (d[0] / L) * 10, t[1] - (d[1] / L) * 10, t[2] + 42], lookAt: [...t], horizontalFov: 60 }
       : still === 'wide' ? { cameraPosition: [p[0] - (d[0] / L) * 6, p[1] - (d[1] / L) * 6, p[2] + 2.5], lookAt: [...t], horizontalFov: 96 }
         : { cameraPosition: [...p], lookAt: [...t], horizontalFov: 36 };
+}
+function withStill(payload, still) {
+  const base = payload.cameras[0]?.worldFraming;
+  if (!base) return;
+  const r2 = (v) => Math.round(v * 100) / 100, W = stillFraming(base, still);
   payload.cameras = [{ name: 'still', worldFraming: { ...base, cameraPosition: W.cameraPosition.map(r2), lookAt: W.lookAt.map(r2), horizontalFov: W.horizontalFov } }, ...payload.cameras];
 }
 
@@ -1594,7 +1804,8 @@ export function assembleGeocubeScene(manifest, ctx, assemble) {
   // (`skandart` on a cube's path: its snow's drifts, era/skandart-snow.js; the path's alone, and only where snow lies)
   if (manifest.skandart !== undefined && show !== 'path') no('skandart is the path\'s snow drifts (the wind\'s piles in its snow): show \'path\' under a cube\'s snow');
   if (manifest.trail !== undefined && !isObj(manifest.trail)) no('trail is a trail recipe: { run?, heartbeat?, bumpiness?, ground?, rocks?, … }');
-  const ground = { ...(cliff !== undefined ? { cliff } : {}), ...(T0.ground ?? {}), ...(CW.water !== undefined ? { water: CW.water } : {}), ...(DN !== undefined ? { dunes: DN } : {}) };
+  const FC = cubeFace(OT, isObj(T0.ground) ? T0.ground : {});
+  const ground = { ...(cliff !== undefined ? { cliff } : {}), ...(T0.ground ?? {}), ...(CW.water !== undefined ? { water: CW.water } : {}), ...(DN !== undefined ? { dunes: DN } : {}), ...(FC !== undefined ? { face: FC } : {}) };
   const pathTrail = { ...T0, ...(manifest.path ?? {}), ...(Object.keys(ground).length ? { ground } : {}) };
   const land = { ...(low0.meru?.shading ? { shading: low0.meru.shading } : {}), ...(bio !== undefined ? { biocube: bio } : {}), ...(AW ? { wind: AW } : {}) };
   // the PATH: the way through the cube's land, no town and nobody on it (a place to walk, not a game), under its snow
@@ -1609,9 +1820,9 @@ export function assembleGeocubeScene(manifest, ctx, assemble) {
   if (manifest.buildings !== undefined) low.buildings = manifest.buildings;
   // (`grass` and `crowns`: how the path's stage draws its grass and its broadleaves' crowns, era/isekai.js: the form
   // field and its raised ground; the hybrid crown, each leaf bundle round a blob, form/flora-read.js)
-  if ((manifest.grass !== undefined || manifest.crowns !== undefined || manifest.hats !== undefined) && !(low.kind === 'stage' && low.trail !== undefined)) no('grass, crowns and hats are a path\'s stage\'s: show \'path\' or \'town\'');
+  // (`hats` is read and has no effect: no rock wears a hat and no cliff lip a fringe, era/isekai.js)
+  if ((manifest.grass !== undefined || manifest.crowns !== undefined) && !(low.kind === 'stage' && low.trail !== undefined)) no('grass and crowns are a path\'s stage\'s: show \'path\' or \'town\'');
   if (manifest.grass !== undefined) low.grass = manifest.grass;
-  if (manifest.hats !== undefined) low.hats = manifest.hats;
   if (manifest.crowns !== undefined) low.crowns = manifest.crowns;
   // (`wet`: it has just rained, a stage's word: the hard standing films the sky)
   if (manifest.wet !== undefined) low.wet = manifest.wet;

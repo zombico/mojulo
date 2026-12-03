@@ -6,7 +6,8 @@
       "subtitle": "Configure the LLM provider keys mojulo can call and the language of this interface.",
       "tabs": {
         "llm": "LLM Keys",
-        "language": "Language Setting"
+        "language": "Language Setting",
+        "credits": "تیتراژ"
       },
       "form": {
         "addKey": "Add a key",
@@ -44,6 +45,18 @@
         "title": "Language Setting",
         "description": "Choose the language used in the control plane interface.",
         "label": "Interface language"
+      },
+      "credits": {
+        "title": "تیتراژ",
+        "description": "نحوه‌ی ذکر نام شما در بازی‌هایی که می‌سازید. هر بازی جدید این را در دستور ساخت خودش نگه می‌دارد، پس تیتراژش در هر دستگاهی یکسان می‌ماند.",
+        "by": "نام در تیتراژ",
+        "byHint": "یک نام، نام مستعار یا برچسب. بازی‌های شما \"A game by\" را با این نام نشان می‌دهند.",
+        "agent": "برچسب عامل (اختیاری)",
+        "agentHint": "کنار mojulo studio نشان داده می‌شود، مثلاً \"with Claude\". اگر خالی بماند، فقط استودیو.",
+        "save": "ذخیره",
+        "saving": "در حال ذخیره...",
+        "saved": "ذخیره شد",
+        "saveError": "ذخیره ناموفق"
       }
     }
   },

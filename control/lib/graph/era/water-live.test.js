@@ -1,8 +1,8 @@
 // A trail's water drawn as it moves (water-live.js): out-water.js's plan lowered onto the page's own live water, the
-// landscape views' (a river on the surface channel, a sheet jet into a shallows pond), by a gen-7 read on the page
-// alone (worlds/world-scene.js); every other read keeps the painted water, to the byte.
+// landscape views' (a river on the surface channel, a sheet jet into a shallows pond): all of it by a gen-7 read on the
+// page, its falls alone by a gen-6 read (worlds/world-scene.js); an export keeps the painted water, to the byte.
 import { describe, expect, it } from 'vitest';
-import { lowerWaterworks, LIVE } from './water-live.js';
+import { lowerWaterworks, liveBodies, LIVE } from './water-live.js';
 import { outTrailOf } from './out-trail-board.js';
 import { resolveWorldScene } from '../worlds/world-scene.js';
 
@@ -56,11 +56,20 @@ describe('the water lowered live', () => {
   });
 });
 
-describe('the gate: a gen-7 read on the page draws it, every other read keeps the painted water', () => {
+describe('the bodies a read draws live', () => {
+  it('a form read every one; a paint read its falls alone, its river and its lake painted', () => {
+    const plan = [{ form: 'river' }, { form: 'falls' }, { form: 'lake' }];
+    expect(liveBodies(plan, 'form')).toEqual(plan);
+    expect(liveBodies(plan, 'paint')).toEqual([{ form: 'falls' }]);
+    expect(liveBodies([], 'paint')).toEqual([]);
+  });
+});
+
+describe('the gate: a gen-7 read draws it all, a gen-6 read its falls, an export keeps the painted water', () => {
   const manifest = { kind: 'stage', geocube: 'valley-morning', trail: { run: 14, ground: { water: { river: true, falls: true, lake: true } } } };
   const read = async (opts) => (await resolveWorldScene({ ref: 'water-live', title: 'water live', manifest }, opts)).payload;
 
-  it('gen-7: the river, the falls and the lake live, their painted faces gone; the plan and its tags never on a page', async () => {
+  it('gen-7: the river, the falls and the lake live, their painted faces gone; gen-6 its falls; the plan and its tags never on a page', async () => {
     const P = await read({ era: 'gen-7' }), six = await read({ era: 'gen-6' }), paint = await read({ era: 'gen-7', paint: true });
     expect(P.surfaces.length).toBe(2);
     expect(P.jets.length).toBe(1);
@@ -71,8 +80,13 @@ describe('the gate: a gen-7 read on the page draws it, every other read keeps th
       expect(Q.waterworks).toBeUndefined();
       expect(Q.faces.some((f) => f.waterBody)).toBe(false);
     }
-    // (gen-6 and an export: the painted water, no live water at all)
-    for (const Q of [six, paint]) { expect(Q.surfaces).toBeUndefined(); expect(Q.jets).toBeUndefined(); expect(Q.shallows).toBeUndefined(); }
-    expect(paint.faces.filter((f) => f.water).length).toBe(six.faces.filter((f) => f.water).length);
+    // (gen-6: the falls as gen-7 draws them, the sheet, its pool and its brook; the river and the lake painted)
+    expect(six.jets.length).toBe(1);
+    expect(six.shallows.bodies.map((b) => b.id)).toEqual(['falls-1:pool']);
+    expect(six.surfaces.length).toBe(1);
+    expect(six.faces.filter((f) => f.water).length).toBeGreaterThan(P.faces.filter((f) => f.water).length);
+    // (an export: the painted water, no live water at all)
+    expect(paint.surfaces).toBeUndefined(); expect(paint.jets).toBeUndefined(); expect(paint.shallows).toBeUndefined();
+    expect(paint.faces.filter((f) => f.water).length).toBeGreaterThan(six.faces.filter((f) => f.water).length);
   }, 60000);
 });

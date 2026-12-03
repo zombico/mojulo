@@ -23,6 +23,9 @@
  *     setup?: { <sliceName>: <presentation> },
  *     difficulty?: { label?, default?, options: [{ id: 'easy'|'medium'|'max', name, sub? }] },
  *     shell?: 'play',                      // the light shell (play-shell.js); absent: the arena shell
+ *     credits?: { by, studio?, agent? }   // an ARENA game's credit (gameworld/credits.js arenaCredits): who made it, on
+ *                                          // its generated about page; create_game stamps it from the operator's name.
+ *                                          // A light-shell game's credits are its front's roll
  *     front?: { cover?, layout?, tagline?, press?, menu?, credits?, end? }   // the light shell's title over a cover,
  *                                          // its start menu, options, credits and end (play-front.js)
  *     screen?: 'phone' | 'tablet' | 'screen' | { … },   // the screen it is made for (screen.js)
@@ -37,6 +40,10 @@
  *     gameOver?: true,                     // A GAME OVER (the play shell): a level lost ends in the game over screen, the
  *                                          // defeat never kept, continue taking the journey up where it was last kept (a
  *                                          // party RPG's: its last way taken or save point), or the title
+ *     wardrobe?: [{ id, name, unlock? }],  // THE HERO'S WARDROBE (the play shell): outfits the hero is dressed in between
+ *                                          // levels, from the level list (gameworld/hero-wardrobe.js), each worn once its
+ *                                          // `unlock` gate holds (a store gate, as a level's); the choice kept with the
+ *                                          // settings, each level asked for in it (?skin=), never changed within one
  *     naming?: { slice, id?, label?, max?, min? },   // A NAME ASKED (the play shell): a new game asks the player a name
  *                                          // before its first level (flow.js withNaming: the `name` screen, mana-ui's
  *                                          // keyboard), kept in the store by `rename`: a character slice's, or a party
@@ -212,6 +219,24 @@ export function validateGameManifest(manifest) {
     if (manifest.run) errors.push('gameOver is a journey\'s: a run ends on a fall already (run)');
   }
   // A NAME ASKED (flow.js withNaming): whose it is, a character's or a party member's, and how it is asked
+  if (manifest.wardrobe !== undefined) {
+    const W = manifest.wardrobe;
+    if (!Array.isArray(W) || !W.length) errors.push('wardrobe is a list of { id, name, unlock? }: the outfits the pause menu dresses the hero in');
+    else W.forEach((S, i) => {
+      if (!S || typeof S !== 'object' || Array.isArray(S)) { errors.push(`wardrobe[${i}] is { id, name, unlock? }`); return; }
+      for (const k of Object.keys(S)) if (!['id', 'name', 'unlock'].includes(k)) errors.push(`wardrobe[${i}].${k}: a skin takes id, name, unlock`);
+      if (typeof S.id !== 'string' || !S.id) errors.push(`wardrobe[${i}].id is the skin's id`);
+      if (typeof S.name !== 'string' || !S.name) errors.push(`wardrobe[${i}].name is what the pause menu calls it`);
+      // (its unlock a store gate, as a level's: one of has, flag or completed, its slice declared and of its kind)
+      const G = S.unlock, at = `wardrobe[${i}].unlock`;
+      if (G !== undefined) {
+        const forms = G && typeof G === 'object' ? ['flag', 'completed', 'has'].filter((k) => typeof G[k] === 'string' && G[k]) : [];
+        if (forms.length !== 1) errors.push(`${at} must be { flag, equals?, slice? }, { completed: ref, slice? } or { has: item, count?, slice? }`);
+        else if (G.slice !== undefined && !sliceNames.has(G.slice)) errors.push(`${at}.slice '${G.slice}' is not a declared slice`);
+        else if (G.slice !== undefined && kindsByName.get(G.slice) !== { flag: 'flags', has: 'inventory', completed: 'progression' }[forms[0]]) errors.push(`${at}.slice '${G.slice}' is not of the kind its gate reads`);
+      }
+    });
+  }
   if (manifest.naming !== undefined) {
     const N = manifest.naming, slice = (manifest.store?.slices ?? []).find((x) => x.name === N?.slice);
     if (!N || typeof N !== 'object' || Array.isArray(N)) errors.push('naming is { slice, id?, label?, max?, min? }: the name a new game asks of the player');
@@ -358,6 +383,16 @@ export function validateGameManifest(manifest) {
       const stingersOnly = manifest.music && typeof manifest.music === 'object' && Object.keys(manifest.music).every((k) => ['victory', 'defeat', 'menu', 'volume', 'menuVolume'].includes(k));
       const arena = ['menu', 'music', 'setup', 'difficulty'].filter((k) => manifest[k] !== undefined && !(k === 'music' && stingersOnly));
       if (arena.length) errors.push(`shell 'play' has no ${arena.join(', ')}: drop ${arena.length === 1 ? 'it' : 'them'}, or drop shell for the arena shell`);
+    }
+  }
+
+  // CREDITS: an arena game's credit, read by its generated about page (game-resolve.js); a light-shell game rolls its
+  // front's credits instead
+  if (manifest.credits !== undefined) {
+    const C = manifest.credits, name = (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 60;
+    if (manifest.shell === 'play') errors.push("credits is an arena game's credit: a light-shell game rolls front.credits");
+    else if (!C || typeof C !== 'object' || Array.isArray(C) || Object.keys(C).some((k) => !['by', 'studio', 'agent'].includes(k)) || !name(C.by) || (C.agent !== undefined && !name(C.agent)) || (C.studio !== undefined && !(typeof C.studio === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(C.studio)))) {
+      errors.push('credits is { by: <name>, studio?: <x.y.z>, agent?: <label> }: who made the game, on its about page');
     }
   }
 

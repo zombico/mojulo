@@ -5,8 +5,10 @@
  * walls, no gait: it is moved, it does not walk. It holds at the last point (facing `face` there), and says `arrive`
  * at each point as a walk does (the cast's facts read `arrivals`), so a scene's `until: { arrive }` waits for it.
  *
- *   glide { points: [[x, y, z | null]], names?, seconds? | speed?, face? }   (a null z: the body's height as it starts;
- *                         seconds the whole way, else speed m/s, GLIDE.speed)
+ *   glide { points: [[x, y, z | null]], names?, seconds? | speed?, face?, walk? }   (a null z: the body's height as it
+ *                         starts; seconds the whole way, else speed m/s, GLIDE.speed; walk: it walks its gait instead of
+ *                         being carried, at an even pace, facing along each leg, its gaitPhase on a cycle a stride: the
+ *                         body's `stride`, else its rule's, else 2.4 m; its height still carried, no ground snap)
  *   finish                (a skipped scene) every glide lands at its last point, facing, the arrive fact said
  *   stop                  the glide ends where it is
  *
@@ -34,9 +36,17 @@ export function buildGlide(E) {
       if (last) { e.glide = null; e.held = true; if (G.face != null) t.heading = G.face; if (Array.isArray(e.vel)) e.vel = [0, 0, 0]; e.moving = false; return; }
       G.from = p.slice(); G.i++;
     }
-    const p = G.points[G.i], f = G.from, k = Math.min(1, G.u / Math.max(1e-6, G.legs[G.i])), s = k * k * (3 - 2 * k);
+    const p = G.points[G.i], f = G.from, k = Math.min(1, G.u / Math.max(1e-6, G.legs[G.i])), s = G.walk ? k : k * k * (3 - 2 * k);
+    const was = [t.pos[0], t.pos[1]];
     for (let j = 0; j < 3; j++) t.pos[j] = f[j] + (p[j] - f[j]) * s;
     if (Array.isArray(e.vel)) e.vel = [0, 0, 0];
+    // (walked: at an even pace, facing along the leg, its gait's phase on by the ground it covers, a cycle a stride)
+    if (G.walk) {
+      const d = Math.hypot(t.pos[0] - was[0], t.pos[1] - was[1]);
+      if (Math.hypot(p[0] - f[0], p[1] - f[1]) > 1e-6) t.heading = Math.atan2(p[1] - f[1], p[0] - f[0]);
+      e.gaitPhase = (e.gaitPhase || 0) + d / G.stride; e.locomotion = 'forward'; e.moving = true;
+      return;
+    }
     e.moving = false;
   }
   const castOps = E.castOps;
@@ -57,7 +67,7 @@ export function buildGlide(E) {
       const sum = lens.reduce((a, b) => a + b, 0);
       const speed = Number.isFinite(o.seconds) && o.seconds > 0 ? Math.max(1e-6, sum) / o.seconds : Number.isFinite(o.speed) && o.speed > 0 ? o.speed : SPEED;
       e.route = null; e.held = false; e.pose = null;
-      e.glide = { points, names: points.map((_, i) => (Array.isArray(o.names) && typeof o.names[i] === 'string' ? o.names[i] : String(i))), legs: lens.map((l) => l / speed), i: 0, u: 0, from, face: Number.isFinite(o.face) ? o.face * DEG : null };
+      e.glide = { points, names: points.map((_, i) => (Array.isArray(o.names) && typeof o.names[i] === 'string' ? o.names[i] : String(i))), legs: lens.map((l) => l / speed), i: 0, u: 0, from, face: Number.isFinite(o.face) ? o.face * DEG : null, ...(o.walk ? { walk: true, stride: (e.body && e.body.stride > 0 ? e.body.stride : e.rule && e.rule.stride > 0 ? e.rule.stride : 2.4) } : {}) };
     }
   };
   registerBodyOwner('glide', (e, input, dt) => {

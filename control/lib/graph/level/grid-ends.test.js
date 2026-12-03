@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { WAY_BEND } from './path-ranks.js';
 import { gridEnds } from './grid-ends.js';
 import { readGrid, mapStart } from './grid.js';
 import { levelHeight } from '../era/out-tile.js';
@@ -15,13 +16,15 @@ const level = { seed: 7, grid: { tile: 32, rows: ['. T .', '# # #', '. # .', '. 
 describe('a glyph map\'s ends', () => {
   it('sets the hero down at the far end from its goal and ends at the goal\'s door, on the level\'s land', () => {
     const E = gridEnds(level), T = 32;
-    expect(E.spawn.slice(0, 2)).toEqual([1.5 * T, -3.5 * T]);
+    // (its way strays as worn, path-ranks.js WAY_BEND: set down on it, within its stray of its tile's middle)
+    expect(Math.hypot(E.spawn[0] - 1.5 * T, E.spawn[1] + 3.5 * T)).toBeLessThan(WAY_BEND.trace * T + 0.5);
     const G = readGrid(level.grid), x = mapStart(G);
     expect([x.r, x.c]).toEqual([3, 1]);
     expect(E.exitFrom).toMatch(/temple/);
     expect(E.exit[2]).toBeCloseTo(levelHeight(E.exit[0], E.exit[1], { seed: 7, rise: G.rise }), 3);
     expect(E.via.at(-1)).toEqual(E.exit.slice(0, 2));
-    expect(E.heading).toBeCloseTo(Math.PI / 2, 3);
+    // (facing up the way, north, within what its stray turns it)
+    expect(Math.abs(E.heading - Math.PI / 2)).toBeLessThan(0.1);
   });
 
   it('names the way\'s tiles as beats, the side ways\' ends as pockets, each in its region', () => {
@@ -44,9 +47,10 @@ describe('a glyph map\'s ends', () => {
 
   it('walks a bend on its arc, never across the tile\'s corner', () => {
     const E = gridEnds({ seed: 1, grid: { tile: 32, rows: ['. T .', '. # .', '. # #', '. . #'], key: { T: { use: 'temple', goal: true } } } });
-    // (the L at row 2, column 2 opens west and south: its arc round its south-west corner, radius half the tile)
+    // (the L at row 2, column 2 opens west and south: its arc round its south-west corner, radius half the tile, strayed
+    // a little as a worn way is, never so far it cuts the corner)
     const bend = E.beats.find((b) => b.tile[0] === 2 && b.tile[1] === 2).at, corner = [64, -96];
-    expect(Math.hypot(bend[0] - corner[0], bend[1] - corner[1])).toBeCloseTo(16, 0);
+    expect(Math.abs(Math.hypot(bend[0] - corner[0], bend[1] - corner[1]) - 16)).toBeLessThan(WAY_BEND.trace * 32 * 0.6 + 0.3);
   });
 
   it('is the whole chapter: its packs a stage\'s worth in each region past the town, laid along the way, none in the town', () => {

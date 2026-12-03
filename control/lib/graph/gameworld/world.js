@@ -138,6 +138,9 @@
  * `resolveLevel(world, id)` answers the level recipe `layLevel` reads, the town's recipe (its castle in it), the
  * level's whole style, who built what, and its ledger. Pure: the same world resolves the same levels.
  */
+import { readBackdrop as readPaintedBackdrop } from '../matte-paint/backdrop.js';
+import { readInfiltration } from './infiltration-words.js';
+import { readScript } from './script.js';
 import { readMission as readSpaceMission } from '../campaign/mission.js';
 import { readStage } from '../campaign/stage.js';
 import { readLessonBrief } from './lesson-brief.js';
@@ -169,6 +172,7 @@ import { readMainQuest, mainQuestContext } from './main-quest.js';
 import { readGameBrief } from './gmn.js';
 import { readBackdrop } from '../lorecube/backdrop.js';
 import { readIntake } from './intake.js';
+import { readCredits } from './credits.js';
 import { readRail } from './rails.js';
 import { readBox } from './metroidvania/box.js';
 import { isCastle, readCastle, layCastle, segmentsOf } from './metroidvania/castle.js';
@@ -221,6 +225,7 @@ import { readStyleMeter } from './style-meter.js';
 import { readSound } from './sound-sheet.js';
 import { readMusic } from './audio-direction.js';
 import { readGameGrade } from './grade.js';
+import { validateFire } from '../fire/fire.js';
 import { levelFrame, GROUND_CELL } from '../level/ground.js';
 import { sequentialOrder } from '../level/sequential.js';
 import { CAMERAS } from './cameras.js';
@@ -293,6 +298,7 @@ export const WORLD_STYLE = Object.freeze({
   cone: 'its view cone: true or a reach (m)',
   look: 'the look in words ("a grounded frontier of rust plains…", or { intent, seed? }): tunnelled from the kit, the ground drawn in it',
   pixel: 'the pixel look: true (4) or 2 to 8 screen pixels a drawn one',
+  horizon: 'a painted backdrop behind every trail (matte-paint/backdrop.js): true or { peaks, snow, trees, mist, landmark (\'ahead\': the place the walk leads to, on its horizon), falls, lake, planet }',
   scenery: 'the land behind a side strip\'s lane: one of era/geocube-side.js SCENERIES, or a list laid segment by segment',
   // (a spec recolours the kit or the look, and skins the game's HUD; false keeps the kit's own: color-theorist/)
   palette: 'pick_palette\'s spec, or false',
@@ -333,7 +339,7 @@ export const NATIVE = 'native';
 
 const ID = /^[a-z][a-z0-9-]{0,47}$/;
 // mode, review and brief are the workflow's (review.js, compose.js): read there, carried here
-const KEYS = ['id', 'name', 'seed', 'mode', 'review', 'brief', 'gameBrief', 'backdrop', 'intake', 'rail', 'megaworld', 'made', 'missions', 'quick', 'ride', 'intent', 'feel', 'arsenal', 'juice', 'tempo', 'keying', 'grade', 'camera', 'screen', 'hud', 'topology', 'style', 'civilizations', 'levels', 'links', 'start', 'hub', 'characters', 'equipment', 'mechanics', 'battles', 'minigames', 'mounts', 'roll', 'moves', 'foes', 'story', 'quests', 'front', 'ui', 'flow', 'setup', 'wcd', 'qow', 'book', 'errands', 'factions', 'law', 'shops', 'municipal', 'hidden', 'xr', 'mainQuest', 'loop', 'room', 'sound', 'music', 'fights', 'loadout', 'styleMeter', 'trees', ...RESERVED];
+const KEYS = ['id', 'name', 'seed', 'mode', 'review', 'brief', 'gameBrief', 'backdrop', 'intake', 'credits', 'rail', 'megaworld', 'made', 'missions', 'quick', 'ride', 'intent', 'feel', 'arsenal', 'juice', 'tempo', 'keying', 'grade', 'camera', 'screen', 'hud', 'topology', 'style', 'civilizations', 'levels', 'links', 'start', 'hub', 'characters', 'equipment', 'mechanics', 'battles', 'minigames', 'mounts', 'roll', 'moves', 'foes', 'story', 'quests', 'front', 'ui', 'flow', 'setup', 'wcd', 'qow', 'book', 'errands', 'factions', 'law', 'shops', 'municipal', 'hidden', 'xr', 'mainQuest', 'loop', 'room', 'sound', 'music', 'fights', 'loadout', 'styleMeter', 'trees', ...RESERVED];
 /** The recipe's own keys, read here (the chapter registry, chapters.js, gives each its chapter). */
 export const GAMEWORLD_KEYS = Object.freeze([...KEYS]);
 // THE HUD'S LOOK (`hud`): a mana-ui theme preset its levels' HUD wears (mana-ui/theme.js: a bare HUD's parts on the scene
@@ -343,17 +349,19 @@ function readHudLook(v) {
   if (typeof v !== 'string' || !THEMES[v]) throw new Error(`gameworld: hud is the look its HUD wears, a mana-ui theme: ${Object.keys(THEMES).join(', ')}`);
   return v;
 }
-const LEVEL_KEYS = ['name', 'seed', 'style', 'walk', 'ground', 'places', 'scenes', 'opening', 'building', 'city', 'roadway', 'arena', 'deathmatch', 'mash', 'race', 'airspace', 'runner', 'goal', 'foes', 'geotown', 'geocity', 'glyphs', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania', 'segment'];
+const LEVEL_KEYS = ['name', 'seed', 'style', 'walk', 'ground', 'places', 'scenes', 'opening', 'building', 'city', 'roadway', 'arena', 'deathmatch', 'mash', 'race', 'airspace', 'runner', 'goal', 'foes', 'geotown', 'geocity', 'glyphs', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania', 'segment', 'infiltration', 'script'];
 // a glyph-map level (level/grid.js, level/grid-scene.js): its grid and the stage's own words every tile takes
-// a glyph-map level's grid (level/grid.js): its rows, key and regions, or its plan and segments (level/plan.js)
-export const GRID_OF_GLYPHS = Object.freeze(['tile', 'rows', 'key', 'regions', 'plan', 'segments']);
+// a glyph-map level's grid (level/grid.js): its rows, key and regions, or its plan and segments (level/plan.js), and
+// `cliffs` (its regions' steps stood as cliffs, level/map-cliffs.js)
+export const GRID_OF_GLYPHS = Object.freeze(['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs']);
 export const gridOfGlyphs = (g) => Object.fromEntries(GRID_OF_GLYPHS.filter((k) => g[k] !== undefined).map((k) => [k, g[k]]));
 // (`zoned`: a planned map built a segment a page, each segment a zone the player crosses into at the plan's gates:
 // level/zones.js, the world map of linked maps)
 // (`sketch`: the planned map decided in miniature before it is built, level/map-sketch.js: its concept, its segments'
 // ground, heights and marks; read by the miniature, not yet by the build)
 // (`far`: a zoned map's pages see the rest of the map far off, level/far-view.js)
-const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats'];
+// (`backdrop`: the map's painted backdrop, matte-paint/backdrop.js; a world's style.horizon lays it on every map too)
+const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop'];
 // an airspace level (skyscape/airspace.js): the map, its ground and its course, as the airspace kind takes them; its sky
 // (skyscape/sky.js: the weather it is flown in)
 // (its `lesson`: a flying lesson's brief, told before it is flown: gameworld/lesson-brief.js)
@@ -368,7 +376,7 @@ const ROADWAY_LEVEL_KEYS = ['form', 'course', 'dress', 'kit', 'scape', 'mood', '
 // a city level (city/plan/): the plan's own settings, who builds it, and the segments it is entered at and left from
 const CITY_LEVEL_KEYS = ['grammar', 'seed', 'board', 'spine', 'districts', 'sites', 'transit', 'lots', 'segments', 'cars', 'play', 'look', 'paint', 'civilization', 'from', 'to', 'stalker'];
 // (a building use's plan, era/programs.js: storeys, wings, loading and bays for an office, a lab building, a warehouse)
-const BUILDING_KEYS = ['use', 'facility', 'seed', 'rooms', 'add', 'kit', 'geocube', 'goal', 'from', 'civilization', 'ref', 'storeys', 'wings', 'loading', 'bays', 'parked', 'complex', 'plot', 'fight', 'layouts', 'scale', 'vents', 'windows'];
+const BUILDING_KEYS = ['use', 'facility', 'seed', 'rooms', 'add', 'kit', 'geocube', 'goal', 'from', 'civilization', 'ref', 'storeys', 'wings', 'loading', 'bays', 'parked', 'complex', 'plot', 'fight', 'layouts', 'scale', 'vents', 'windows', 'atmosphere', 'fire', 'grade', 'gate'];
 // a building level that is several buildings (network/complex.js): its own, or its dungeon's spaces on it
 const COMPLEX_LEVEL_KEYS = ['buildings', 'campus', 'network', 'yard', 'from', 'to'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -415,6 +423,7 @@ function readStyle(s, at) {
       try { k === 'clouds' ? readClouds(v) : k === 'air' ? readAtmosphere(v) : k === 'finish' ? readFinish({ finish: v }) : readCone(v); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^(light\.finish|clouds|air|cone)\b:?\s*/, `${k}: `)}`); }
       out[k] = v;
     }
+    else if (k === 'horizon') { try { readPaintedBackdrop(v, `${at}.horizon`); } catch (e) { throw new Error(`gameworld: ${e.message.replace(/^stage: /, '')}`); } out.horizon = v; }
     else if (k === 'palette') { try { out.palette = readPaletteSpec(v, `${at}.palette`); } catch (e) { throw new Error(`gameworld: ${e.message}`); } }
     else if (k === 'pixel') { if (!(v === true || (Number.isInteger(v) && v >= 2 && v <= 8))) throw new Error(`gameworld: ${at}.pixel is true or 2 to 8`); out.pixel = v === true ? 4 : v; }
     else if (GROUPS[k]) out[k] = group(k, v, `${at}.${k}`);
@@ -694,6 +703,12 @@ export function readGameworld(W) {
       for (const k of ['title', 'kicker', 'press']) if (O[k] !== undefined && !str(O[k], 60)) throw new Error(`gameworld: ${at}.opening.${k} is words, up to 60 letters`);
       if (O.chapter !== undefined && !(isObj(O.chapter) && Object.keys(O.chapter).every((k) => ['label', 'name'].includes(k)) && ['label', 'name'].every((k) => O.chapter[k] === undefined || str(O.chapter[k], 60)))) throw new Error(`gameworld: ${at}.opening.chapter is { label?: 'Chapter 1', name? (the level's own, unsaid) }`);
     }
+    // (its SCRIPT, gameworld/script.js: its lines said over the play and its radio calls, the game held while each is on;
+    // its tasks numbered as its objectives number them: an infiltration level's, its tasks and its way on)
+    if (L.script !== undefined) {
+      const tasks = L.infiltration ? (Array.isArray(L.infiltration.tasks) ? L.infiltration.tasks.length : 0) + (L.infiltration.exit !== undefined ? 1 : 0) : 0;
+      try { readScript(L.script, { tasks, at: 'script' }); } catch (e) { throw new Error(`gameworld: ${at}.${e.message}`); }
+    }
     if (L.segment !== undefined && L.metroidvania === undefined) throw new Error(`gameworld: ${at}.segment is a metroidvania castle's (beside its \`metroidvania\`): which of its boxes this level is the map of`);
     // the level's own goal (quick.js levelGoalMechanics): quick's goals laid together on a walk's stages or a building's
     // rooms; a quick game's goal is its own (quick.goal), and a building by ref is played as it was made
@@ -817,6 +832,12 @@ export function readGameworld(W) {
       try { M = readMission(L.mission ?? true, 'mission'); } catch (e) { throw new Error(`gameworld: ${at}.${e.message}`); }
       for (const k of ['map', 'sections']) if (M[k] !== undefined) throw new Error(`gameworld: ${at}.mission.${k}: on an industrial level the yard is the map and its design places the phases; drop ${k}`);
       if (!loadoutOf(W)) throw new Error(`gameworld: ${at}.industrial is fought with the guns the world carries, and this world carries none: a quick shooter's arms, a gun in the hero's right hand (an item that serves 'shoot'), or a feel whose template shoots`);
+    } else if (L.infiltration !== undefined) {
+      // an INFILTRATION level (infiltration-level.js): a stealth action game's level, its ground, its cover, its guards on
+      // their rounds and its tasks its own, the operative the infiltration yard's; being seen raises the alarm, never a loss
+      const beside = ['walk', 'building', 'city', 'roadway', 'airspace', 'runner', 'geotown', 'geocity', 'glyphs', 'places', 'ground', 'arena', 'goal', 'foes', 'course', 'obstacles', 'street', 'mission', 'industrial', 'kitchen', 'sidemap', 'metroidvania'].filter((k) => L[k] !== undefined);
+      if (beside.length) throw new Error(`gameworld: ${at}: an infiltration level is its ground, its guards and its tasks alone: no ${beside.join(', ')} beside it`);
+      try { readInfiltration(L.infiltration, 'infiltration'); } catch (e) { throw new Error(`gameworld: ${at}.${e.message}`); }
     } else if (L.mission !== undefined && L.building === undefined) {
       // a mission level: the firing range stretched into sections with tasks (lib/graph/mission), laid from the world's
       // guns; its foes, its tasks and its ground are its own (a mission in a building: the building's branch, below)
@@ -994,6 +1015,26 @@ export function readGameworld(W) {
       if (B.kit !== undefined && !(STAGE_KITS[resolveKitId(B.kit)]?.grid)) throw new Error(`gameworld: ${at}.building.kit '${B.kit}' is not a room kit (${Object.keys(STAGE_KITS).filter((x) => STAGE_KITS[x].grid).join(', ')})`);
       if (B.civilization !== undefined) civ(B.civilization, `${at}.building.civilization`);
       if (B.parked !== undefined) readBuildingParked(B.parked, `${at}.building.parked`);
+      // its AIR (era/stage.js `atmosphere`: the look's haze thickened or thinned, dust hung in the light, the flicker's
+      // pace)
+      if (B.atmosphere !== undefined) {
+        const A = B.atmosphere;
+        if (!isObj(A)) throw new Error(`gameworld: ${at}.building.atmosphere is { fog?: 0.3–3, dust?: 0–1, flicker?: 0.2–2 }`);
+        for (const [k, lo, hi] of [['fog', 0.3, 3], ['dust', 0, 1], ['flicker', 0.2, 2]]) if (A[k] !== undefined && !(typeof A[k] === 'number' && A[k] >= lo && A[k] <= hi)) throw new Error(`gameworld: ${at}.building.atmosphere.${k} is a number from ${lo} to ${hi}`);
+        const odd = Object.keys(A).filter((k) => !['fog', 'dust', 'flicker'].includes(k));
+        if (odd.length) throw new Error(`gameworld: ${at}.building.atmosphere.${odd[0]} is not an air setting (fog, dust, flicker)`);
+      }
+      // its LIVE FIRE (fire/fire.js): its torches burning as fires, their flames, embers and smoke, their light flickering
+      // (the rooms' own torches: no sources of its own)
+      if (B.fire !== undefined && B.fire !== true) {
+        if (!isObj(B.fire) || B.fire.sources !== undefined || B.fire.spread !== undefined) throw new Error(`gameworld: ${at}.building.fire is true or { embers?, smoke?, light?, color? }: its torches burning live (the rooms' own fires, none placed)`);
+        const errs = validateFire(B.fire);
+        if (errs.length) throw new Error(`gameworld: ${at}.building.${errs[0]}`);
+      }
+      // its FOG GATE (`gate`, '#rrggbb'): the colour of the seals its fights raise across their doorways (tasks.js)
+      if (B.gate !== undefined && !(typeof B.gate === 'string' && /^#[0-9a-fA-F]{6}$/.test(B.gate))) throw new Error(`gameworld: ${at}.building.gate is '#rrggbb': the colour of the veil its fights seal their doorways with`);
+      // its own GRADE (gameworld/grade.js words: a preset, dials, or { from, …dials }), over the world's on this level only
+      if (B.grade !== undefined) { try { readGameGrade(B.grade); } catch (e) { throw new Error(`gameworld: ${at}.building.grade: ${e.message}`); } }
       if (L.mission !== undefined) {
         // A MISSION IN THE BUILDING (gameworld/mission-building.js): the firing range's rules, the building's rooms the
         // ground; its foes and its tasks the mission's, placed from the building's plan read as a fighting map
@@ -1168,6 +1209,8 @@ export function readGameworld(W) {
   // nothing on a level: a world without one is unchanged
   // what the creator brought, read before the first goalpost (intake.js): a record, never a page
   if (W.intake !== undefined) readIntake(W.intake);
+  // who made the game (credits.js): read from the recipe, a record, never a page; a world without it rolls as it did
+  if (W.credits !== undefined) readCredits(W.credits);
   // the pitch (rails.js): the template the game starts from and where it departs: a record, never a page
   if (W.rail !== undefined && W.rail !== null) readRail(W.rail);
   if (W.backdrop !== undefined && W.backdrop !== null) { try { readBackdrop(W.backdrop); } catch (e) { throw new Error(`gameworld: backdrop${e.message.replace(/^lorecube: backdrop/, '')}`); } }
@@ -1287,6 +1330,8 @@ export function resolveLevel(world, id) {
   }
   // an industrial level: its yard's words and its mission's, its seed the level's unless the mission names one
   if (L.industrial !== undefined) { const spec = readMission(L.mission ?? true, 'mission'); return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, industrial: { I: readIndustrial(L.industrial, `levels.${id}.industrial`), spec, seed: spec.seed ?? (seed >>> 0) } }; }
+  // an infiltration level: its words as read (levels.js lays it: infiltration-level.js)
+  if (L.infiltration !== undefined) return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, infiltration: L.infiltration };
   // a mission level: its settings as read, its seed the level's unless it names one (levels.js lays it)
   if (L.mission && !L.building) { const spec = readMission(L.mission, 'mission'); return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, mission: { spec, seed: spec.seed ?? (seed >>> 0) } }; }
   // a runner level: the run's settings, its seed the level's unless it names one (levels.js lays it)

@@ -74,7 +74,11 @@ const SCREEN_CSS = `:root{--safe-t:env(safe-area-inset-top,0px);--safe-r:env(saf
 
 const safeColor = (v, fallback) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : fallback);
 
-export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null } = {}) {
+/** A pick option's picture as the page loads it (turn.js `art`): the export's copy where it baked one (`pickArt`, ref → its
+ * file), an image's address as it is, else a sketch's still from the server (game-resolve.js's portrait route). */
+export const pickArtSrc = (art, pickArt = null) => (pickArt && typeof pickArt[art] === 'string' ? pickArt[art] : /[/.:]/.test(art) ? art : `/api/sketches/${encodeURIComponent(art)}/png?inline=1`);
+
+export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null } = {}) {
   if (!manifest || manifest.kind !== 'game') throw new Error("emitPlayShell needs a validated game manifest (kind: 'game')");
   const byRef = new Map(levels.map((l) => [l.ref, l]));
   for (const lv of manifest.levels) {
@@ -120,6 +124,8 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   // carries no key and none of the kernel. Picks are drawn by mana-ui: with no ui said, in the greybox
   const turns = {};
   for (const [id, st] of Object.entries(flow.steps)) if (st.kind === 'level' && TURN_KEYS.some((k) => st[k] !== undefined)) turns[id] = turnOf(st);
+  // (an option's picture, `art`, as the page loads it: pickArtSrc)
+  for (const T of Object.values(turns)) for (const p of T.picks) if (p.from && Array.isArray(p.from.options)) p.from.options = p.from.options.map((o) => (o && o.art ? { ...o, art: pickArtSrc(o.art, pickArt) } : o));
   const hasTurns = Object.keys(turns).length > 0, hasPicks = Object.values(turns).some((t) => t.picks.length);
   if (hasTurns) {
     const errs = readFlow(flow, { levels: levelTable.map((l) => l.ref), consumes: Object.fromEntries(levelTable.map((l) => [l.ref, (l.contract.consumes || []).map((c) => c.slice)])) });
@@ -134,7 +140,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   // the page script's, play-shell-mana.js shellManaScript, never the cfg's)
   // (the pick screen too where the turns ask for picks, or the title asks which save: `slots`; the game over's screen,
   // a game's with gameOver; the name asked, a game's naming)
-  const manaAll = ui ? shellManaConfig(ui, { ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}) }) : null;
+  const manaAll = ui ? shellManaConfig(ui, { ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}), ...(Array.isArray(manifest.wardrobe) && manifest.wardrobe.length ? { wardrobe: true } : {}) }) : null;
   const { sounds: manaSounds = null, soundsK = null, soundsOf = null, ...manaRest } = manaAll || {};
   const cfg = {
     manifest,
@@ -410,6 +416,18 @@ export function playShellRuntime(cfg, K) {
   };
   const isOpen = (lv) => PLAYTEST || (ATLAS ? !!atlasFound()[lv.ref] && K.evalGate(SCHEMA, state, lv.gate) : MAP ? !!K.reachable(SCHEMA, state, LEVELS)[lv.ref] : K.evalGate(SCHEMA, state, lv.gate));
   const needs = (g) => (g.completed ? 'clear ' + levelTitle(g.completed) + ' first' : g.has ? 'needs ' + (g.count > 1 ? g.count + ' × ' : 'a ') + g.has : 'locked');
+  // THE HERO'S WARDROBE (game-manifest.js wardrobe, gameworld/hero-wardrobe.js): the outfits the hero is dressed in
+  // between levels (on the level list, never in one), each open once its gate holds in the store; the one worn kept with
+  // the settings, and each level asked for in it (its address's ?skin=: the page carries that skin alone). A skin whose
+  // gate no longer holds (a new game) is not worn
+  const WARDROBE = Array.isArray(M.wardrobe) && M.wardrobe.length ? M.wardrobe : null;
+  const skinOpen = (S) => PLAYTEST || !S.unlock || K.evalGate(SCHEMA, state, S.unlock);
+  const wornSkin = () => { const S = WARDROBE && WARDROBE.find((x) => x.id === settings.skin); return S && skinOpen(S) ? S.id : null; };
+  const wardrobeRows = () => (WARDROBE ? [{ id: null, name: 'own clothes', open: true, worn: !wornSkin() }, ...WARDROBE.map((S) => ({ id: S.id, name: S.name, open: skinOpen(S), worn: wornSkin() === S.id, ...(skinOpen(S) ? {} : { lock: S.unlock.has ? needs(S.unlock) : 'locked' }) }))] : []);
+  const wear = (id) => { const S = WARDROBE && WARDROBE.find((x) => x.id === id); if (id && !(S && skinOpen(S))) return; settings.skin = id || null; saveSettings(); };
+  const wornName = () => { const id = wornSkin(), S = id && WARDROBE.find((x) => x.id === id); return S ? S.name : 'own clothes'; };
+  // (a level's address in the skin worn)
+  const inSkin = (src) => { const id = WARDROBE && wornSkin(); return id ? src + (src.indexOf('?') >= 0 ? '&' : '?') + 'skin=' + encodeURIComponent(id) : src; };
   const sliceKind = (name) => (SCHEMA.slices.find((s) => s.name === name) || {}).kind;
   const levelTitle = (ref) => (LEVELS.find((l) => l.ref === ref) || {}).title || ref;
 
@@ -441,7 +459,8 @@ export function playShellRuntime(cfg, K) {
     pauseBtn.style.display = playing ? 'block' : 'none';
     app.style.display = playing ? 'none' : 'flex';
     if (front && s !== 'title') $('front').style.display = 'none';
-    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; }
+    // (a screen of the shell's: the keys its own again, the level's frame gone)
+    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; cutLevelSound(); try { window.focus(); } catch (e) { /* none */ } }
     if (STAGE) STAGE.show(!playing);
     renderDebug();
   }
@@ -573,8 +592,18 @@ export function playShellRuntime(cfg, K) {
         el('button', { cls: open ? 'primary' : '', text: 'play', disabled: open ? null : 'disabled', on: () => { if (open) go('pick', { picked: lv.ref }); } }),
       ]));
     });
+    // (the hero's wardrobe, between levels: what is worn, and the way to change it)
+    if (WARDROBE) s.appendChild(el('div', { cls: 'card' }, [el('div', { cls: 'grow' }, [el('div', { cls: 'name', text: 'wardrobe' }), el('div', { cls: 'muted', text: wornName() })]), el('button', { text: 'change', on: () => renderWardrobe() })]));
     if (!PLAYTEST && runLog.length) s.appendChild(el('div', { cls: 'row' }, [resetLink()]));
     if (onOf('back')) s.appendChild(el('div', { cls: 'row' }, [el('button', { cls: 'link', text: 'title', on: () => go('back') })]));
+    app.textContent = '';
+    app.appendChild(s);
+  }
+  function renderWardrobe() {
+    const s = el('div', { cls: 'screen' }, [el('h2', { text: 'wardrobe' })]);
+    for (const r of wardrobeRows()) s.appendChild(el('div', { cls: 'card' }, [el('div', { cls: 'grow' }, [el('div', { cls: 'name', text: r.name }), r.open ? null : el('div', { cls: 'muted', text: r.lock })]),
+      r.worn ? el('span', { cls: 'badge', text: 'worn' }) : el('button', { cls: r.open ? 'primary' : '', text: 'wear', disabled: r.open ? null : 'disabled', on: () => { if (r.open) { wear(r.id); renderWardrobe(); } } })]));
+    s.appendChild(el('div', { cls: 'row' }, [el('button', { text: 'back', on: () => renderLevels() })]));
     app.textContent = '';
     app.appendChild(s);
   }
@@ -603,12 +632,45 @@ export function playShellRuntime(cfg, K) {
   // params a door brings in (the session's, and the door it enters by), in place of the level's own
   // outcome STINGERS (music.victory / music.defeat): played once when a level ends, the level's own sound muted under
   // them; fetched once per session (the render is deterministic), cut short by the next launch
+  // THE GAME'S SOUND, ONE CONTEXT (this page's): started and resumed inside the player's own presses, which land here,
+  // where a host's frame (a claude.ai artifact's, a phone's browser) lets sound start only in one. The screens' score and
+  // the stingers play in it as buffers (fetched as the levels' banks are); a level of this page's own plays through it
+  // too (scene/channels/audio.js, `window.parent.__mojAudio`: its engines out through `bus()`, the level's own channel,
+  // cut as the level ends so nothing it scheduled plays on). A browser without one: the audio elements, as before
+  const AUD = { ctx: null, bus: null, failed: false };
+  function audioCtx() {
+    if (!AUD.ctx && !AUD.failed) { try { const AC = window.AudioContext || window.webkitAudioContext; AUD.ctx = AC ? new AC() : null; } catch (e) { AUD.ctx = null; } if (!AUD.ctx) AUD.failed = true; }
+    if (AUD.ctx && AUD.ctx.state === 'suspended') AUD.ctx.resume().catch(() => {});
+    return AUD.ctx;
+  }
+  window.__mojAudio = { get ctx() { return audioCtx(); }, bus() { const c = audioCtx(); if (!c) return null; if (!AUD.bus) { AUD.bus = c.createGain(); AUD.bus.connect(c.destination); } return AUD.bus; } };
+  function cutLevelSound() { if (AUD.bus) { try { AUD.bus.disconnect(); } catch (e) { /* none */ } AUD.bus = null; } }
+  for (const ev of ['keydown', 'pointerdown', 'touchend']) window.addEventListener(ev, () => { if (AUD.ctx || settings.sfxOn) audioCtx(); }, true);
+  // (and kept awake: a host may start it suspended, or suspend it, out of any press; once the page has been pressed, a
+  // resume outside one sticks, so a context asleep is woken on the second, sound on)
+  setInterval(() => { if (AUD.ctx && settings.sfxOn && AUD.ctx.state !== 'running' && AUD.ctx.state !== 'closed') AUD.ctx.resume().catch(() => {}); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && AUD.ctx && settings.sfxOn) audioCtx(); });
+  // a sound file as a buffer in it, once (null: none, or no context: the audio element then)
+  const bufs = {};
+  const bufOf = (src) => { const c = audioCtx(); if (!c) return Promise.resolve(null); if (!bufs[src]) bufs[src] = fetch(src).then((r) => r.arrayBuffer()).then((a) => new Promise((res, rej) => c.decodeAudioData(a, res, rej))).catch(() => null); return bufs[src]; };
   const STINGERS = cfg.stingers || null, stingerBlob = {};
-  let stingerEl = null;
-  const warmStinger = (src) => { if (src && !stingerBlob[src]) stingerBlob[src] = fetch(src).then((r) => r.blob()).then((b) => URL.createObjectURL(b)).catch(() => null); };
+  let stingerEl = null, stingerSrc = null;
+  const stingerOn = () => !!stingerSrc || !!(stingerEl && !stingerEl.paused && !stingerEl.ended);
+  const warmStinger = (src) => { if (!src) return; if (audioCtx()) { bufOf(src); return; } if (!stingerBlob[src]) stingerBlob[src] = fetch(src).then((r) => r.blob()).then((b) => URL.createObjectURL(b)).catch(() => null); };
   function playStinger(src) {
     if (!src || !settings.sfxOn) return;
     post({ moj: W.audio, on: false, volume: 1 });
+    const c = audioCtx();
+    if (c) {
+      bufOf(src).then((b) => {
+        if (!b) return;
+        screensStop(); if (stingerSrc) { try { stingerSrc.stop(); } catch (e) { /* none */ } }
+        const g = c.createGain(); g.gain.value = 0.6; g.connect(c.destination);
+        const n = c.createBufferSource(); n.buffer = b; n.connect(g); n.onended = () => { if (stingerSrc === n) { stingerSrc = null; if (SCREENS) screensPlay(); } };
+        stingerSrc = n; n.start();
+      });
+      return;
+    }
     warmStinger(src);
     stingerBlob[src].then((url) => { if (!url) return; stingerEl = stingerEl || new Audio(); if (SCREENS && !stingerEl.onended) stingerEl.onended = screensPlay; screensStop(); stingerEl.src = url; stingerEl.volume = 0.6; stingerEl.play().catch(() => {}); });
   }
@@ -645,17 +707,31 @@ export function playShellRuntime(cfg, K) {
   // THE SCREENS' SCORE (music.menu): looped while a screen is up (the title, the menus, the results), stopped as a level
   // launches, held under a stinger; a browser lets it start once the player has pressed something, so a press tries again
   const SCREENS = cfg.screens || null;
-  let screensEl = null, onScreens = false;
+  let screensEl = null, onScreens = false, screensSrc = null, screensWant = 0;
   function screensPlay() {
-    if (!SCREENS || !onScreens || !settings.sfxOn || (stingerEl && !stingerEl.paused && !stingerEl.ended)) return;
+    if (!SCREENS || !onScreens || !settings.sfxOn || stingerOn()) return;
+    const c = audioCtx();
+    if (c) {
+      if (screensSrc) return;
+      const want = ++screensWant;
+      bufOf(SCREENS).then((b) => {
+        if (want !== screensWant || screensSrc || !onScreens || !settings.sfxOn || stingerOn()) return;
+        if (!b) { screensEl = screensEl || Object.assign(new Audio(SCREENS), { loop: true, volume: 0.5 }); screensEl.play().catch(() => {}); return; }
+        const g = c.createGain(); g.gain.value = 0.5; g.connect(c.destination);
+        const n = c.createBufferSource(); n.buffer = b; n.loop = true; n.connect(g); n.start(); screensSrc = n;
+      });
+      return;
+    }
     if (!screensEl) { screensEl = new Audio(SCREENS); screensEl.loop = true; screensEl.volume = 0.5; }
     if (screensEl.paused) screensEl.play().catch(() => {});
   }
-  function screensStop() { if (screensEl) screensEl.pause(); }
+  function screensStop() { screensWant++; if (screensSrc) { try { screensSrc.stop(); } catch (e) { /* none */ } screensSrc = null; } if (screensEl) screensEl.pause(); }
   if (SCREENS) { window.addEventListener('keydown', screensPlay); window.addEventListener('pointerdown', screensPlay); }
   function launch(lv, arrive, carry, stage, picked) {
     onScreens = false; screensStop();
     if (stingerEl) stingerEl.pause();
+    if (stingerSrc) { try { stingerSrc.stop(); } catch (e) { /* none */ } stingerSrc = null; }
+    cutLevelSound();   // (the level before's sound, cut: a new level, a new channel)
     if (STINGERS) { warmStinger(STINGERS.victory); warmStinger(STINGERS.defeat); }
     launches += 1;
     // (a megaworld: the map loaded is the current map; resumed, it is arrived at by the way it was last come in by)
@@ -701,7 +777,7 @@ export function playShellRuntime(cfg, K) {
     clearTimeout(veilHint);
     veilHint = setTimeout(() => { $('veilText').textContent = lv.title + ' · being built for the first time: a big map can take a few minutes'; if (STAGE) STAGE.slow('being built for the first time: a big map can take a few minutes'); if (MANA) MANA.progress(null, 'opening the level: a big one takes a minute or two'); }, 8000);
     veilCap = setTimeout(() => { veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); }, 600000);
-    frame.src = lv.src;
+    frame.src = WARDROBE ? inSkin(lv.src) : lv.src;
   }
   function post(msg) { try { if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); } catch (e) { /* opaque frame */ } }
   const pushPrefs = () => {
@@ -724,7 +800,7 @@ export function playShellRuntime(cfg, K) {
     // the menu asked for from inside the level (Esc there, or the captured mouse let go by it): the pause opens
     if (d.moj === W.menu) { if (!paused && screen === 'level') setPaused(true); return; }
     // the level's first frame drawn: the veil lifts (a level from before game-shown lifts it a moment after it is ready)
-    if (d.moj === W.shown) { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); if (session && !session.t0) session.t0 = performance.now(); turnReady(); signal('shown'); return; }
+    if (d.moj === W.shown) { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); if (session && !session.t0) session.t0 = performance.now(); turnReady(); signal('shown'); if (!paused) focusLevel(); return; }
     // the scene the flow staged here has ended (or the level had none, or it never started): the flow goes on, the page
     // kept when the cinematic hands its stage on to the level
     if (d.moj === W.sceneEnd) { if (turn && turn.s.phase === 'main' && turn.s.sub === 'start' && d.scene === turn.s.trigger.scene) { turnSceneEnd(); return; } const cs = FLOW.steps[at.step]; if (cs && (cs.kind === 'cinematic' || cs.kind === 'cutscene') && d.scene === cs.scene) go('next', { keepPage: !!cs.keep }); return; }
@@ -844,7 +920,13 @@ export function playShellRuntime(cfg, K) {
     if (screen === 'level') post({ moj: W.pause, on });
     if (MANA && screen === 'level') { if (on) MANA.pause(); else MANA.unpause(); }
     else if (on) renderPause();
+    // (the keys the pause's menu's while it is up, the level's again as it closes)
+    if (screen === 'level') { if (on) { try { window.focus(); } catch (e) { /* none */ } } else focusLevel(); }
   }
+  // THE LEVEL HAS THE KEYS while it plays: its frame given the focus as it is shown and as its pause closes, so the
+  // player's keys reach it with no click first (a hero picked on the keys walked nowhere), and its own key presses are
+  // the gesture that starts its sound in a host that delegates no autoplay
+  function focusLevel() { try { frame.focus(); if (frame.contentWindow) frame.contentWindow.focus(); } catch (e) { /* none */ } }
   function renderPause(view) {
     pauseEl.textContent = '';
     const s = el('div', { cls: 'screen' });
@@ -869,6 +951,14 @@ export function playShellRuntime(cfg, K) {
     pauseEl.appendChild(s);
   }
   pauseBtn.addEventListener('click', () => setPaused(!paused));
+  // THE LEVEL'S SOUND unlocked inside the player's own gesture: their keys and taps land on this page, not the level's
+  // frame, and a host that delegates no autoplay (a claude.ai artifact's frame, a phone's browser) lets the level's
+  // audio start only within one; the level's page is this page's own, so its unlock is called here (audio.js
+  // __mojAudioUnlock). Sound off, or no level up, nothing
+  // (and the level given the keys inside that gesture, where a host refuses a focus given outside one: from then on its
+  // own key presses, the gesture a level of another origin starts its own sound by, and its controls)
+  const levelSound = () => { if (screen === 'level' && !paused && document.activeElement !== frame) focusLevel(); if (!settings.sfxOn) return; try { const lw = frame.contentWindow; if (lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* another origin's frame: its own presses unlock it */ } };
+  for (const ev of ['keydown', 'pointerdown', 'touchend']) window.addEventListener(ev, levelSound, true);
   // Esc on the shell's own page (the level's frame not in focus) opens the pause over a level; with the pause up, Esc
   // is the menu's own back (mana-ui's, which resumes), or closes the shell's panel
   window.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.repeat || screen !== 'level') return; if (!paused) setPaused(true); else if (!MANA) setPaused(false); });
@@ -1039,6 +1129,7 @@ export function playShellRuntime(cfg, K) {
     slot: { pick: slotPick, asking: () => !!slotFor, back: () => { slotFor = null; } },
     // (a level is the player's: in play, not paused, no trigger on; a bare HUD draws no button under a mouse)
     playing: () => screen === 'level' && pauseBtn.style.display === 'block' && !paused && !(cfg.bareHud && window.matchMedia && window.matchMedia(cfg.bareHud).matches),
+    ...(WARDROBE ? { wardrobe: { rows: wardrobeRows, wear, worn: wornName } } : {}),
     pause: {
       open: () => setPaused(true),
       resume: () => setPaused(false), restart: relaunch, quit: () => { setPaused(false); session = null; home(); },
@@ -1197,7 +1288,7 @@ export function playShellRuntime(cfg, K) {
   // members of the slice as the store holds it (a party member's tags, level and figures, each figure against the
   // most anyone in the roster has; a carried thing's count)
   function turnRows(p) {
-    if (p.from.options) return p.from.options.map((o) => Object.assign({ id: o.id, name: o.name, about: o.about || '' }, o.gun ? { gun: o.gun } : {}));
+    if (p.from.options) return p.from.options.map((o) => Object.assign({ id: o.id, name: o.name, about: o.about || '' }, o.gun ? { gun: o.gun } : {}, o.art ? { art: o.art } : {}));
     const sl = state[p.from.slice] || {};
     if (sl.roster) {
       const most = {};
@@ -1210,13 +1301,14 @@ export function playShellRuntime(cfg, K) {
   // untap: the pick being asked, drawn by mana-ui (a pick of several is a draft here until it is confirmed)
   function drawPick() {
     const T = turn.T, s = turn.s, p = T.picks[s.at], many = p.max > 1, draft = turn.draft || (turn.draft = []);
-    const short = draft.length < p.min, fresh = turn.shown !== s.at, rows = turnRows(p);
+    const short = draft.length < p.min, fresh = turn.shown !== s.at, rows = turnRows(p), arts = !!p.from.options && rows.length > 0 && rows.every((r) => r.art);
     turn.shown = s.at;
     // (what was chosen before this pick, by the names the rows had)
     const chosen = T.picks.slice(0, s.at).filter((q) => s.picks[q.id] !== undefined).map((q) => { const rs = turnRows(q), v = [].concat(s.picks[q.id]); return { label: q.id, value: v.map((id) => (rs.find((r) => r.id === id) || { name: id }).name).join(', ') }; });
     MANA.pick({
       title: turn.lv.title, ask: p.ask || p.id, hint: p.hint || (many ? 'up to ' + p.max : ''), step: s.at + 1, steps: T.picks.length > 1 ? T.picks.length : 0, chosen,
-      faces: !p.from.options && !!(state[p.from.slice] || {}).roster, many, short, shortWhy: short ? 'pick at least ' + p.min : '', why: s.why || '',
+      // (a roster's faces, or options that each have a picture: side by side, as many columns as there are, to four)
+      faces: arts || (!p.from.options && !!(state[p.from.slice] || {}).roster), columns: arts ? Math.min(4, rows.length) : 3, many, short, shortWhy: short ? 'pick at least ' + p.min : '', why: s.why || '',
       rows: rows.map((r) => Object.assign({ tag: '', about: '', stats: [], mark: draft.indexOf(r.id) >= 0 ? 'picked' : '', then: { emit: 'turn:pick', id: r.id } }, r)),
     }, fresh);
   }

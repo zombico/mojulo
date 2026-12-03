@@ -9,7 +9,7 @@ import { POLES } from './feel/cards.js';
 import { feelRule } from './feel/lower.js';
 
 // WHAT A COURSE'S THINGS ARE: a theme's premise, and the shapes it gives the asks, the tells and the end.
-const poles = Object.keys(POLES), MOMENTUM = poles.find((p) => POLES[p].base === 'pinball'), FOOT = poles.find((p) => !feelRule(p).airJumps && feelRule(p).jumpSpeed < 4);
+const poles = Object.keys(POLES), MOMENTUM = poles.find((p) => POLES[p].base === 'pinball'), FOOT = poles.filter((p) => !feelRule(p).airJumps && !feelRule(p).noJump && feelRule(p).jumpSpeed < 4).sort((a, b) => feelRule(b).jumpSpeed - feelRule(a).jumpSpeed)[0];   // (the highest of the low jumps: a card with no jump has no hurdle to be asked)
 const C = courseOf({ feel: MOMENTUM }, { slots: 6 }), col = C.dress.palette, T = DRESS_THEMES['last-train'];
 const block = (id) => C.blocks.find((b) => b.id === `s1-${id}`);
 const colours = new Set(Object.values(col));

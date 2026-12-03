@@ -6,7 +6,8 @@
       "subtitle": "Konfigureeri LLM-teenusepakkujate võtmed, mida mojulo saab kasutada, ja selle liidese keel.",
       "tabs": {
         "llm": "LLM võtmed",
-        "language": "Keelesätted"
+        "language": "Keelesätted",
+        "credits": "Tiitrid"
       },
       "form": {
         "addKey": "Lisa võti",
@@ -44,6 +45,18 @@
         "title": "Keelesätted",
         "description": "Valige juhtpinna liideses kasutatav keel.",
         "label": "Liidese keel"
+      },
+      "credits": {
+        "title": "Tiitrid",
+        "description": "Kuidas sind sinu tehtud mängudes tiitrites nimetatakse. Iga uus mäng hoiab seda oma retseptis, nii et tiitrid on igas masinas samad.",
+        "by": "Tiitrites nimega",
+        "byHint": "Nimi, varjunimi või silt. Sinu mängud näitavad \"A game by\" koos selle nimega.",
+        "agent": "Agendi silt (valikuline)",
+        "agentHint": "Kuvatakse mojulo studio kõrval, näiteks \"with Claude\". Tühjana ainult stuudio.",
+        "save": "Salvesta",
+        "saving": "Salvestatakse…",
+        "saved": "Salvestatud",
+        "saveError": "Save failed"
       }
     }
   },

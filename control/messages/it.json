@@ -6,7 +6,8 @@
       "subtitle": "Configura le chiavi dei provider LLM che mojulo può chiamare e la lingua di questa interfaccia.",
       "tabs": {
         "llm": "Chiavi LLM",
-        "language": "Impostazione lingua"
+        "language": "Impostazione lingua",
+        "credits": "Crediti"
       },
       "form": {
         "addKey": "Aggiungi una chiave",
@@ -44,6 +45,18 @@
         "title": "Impostazione lingua",
         "description": "Scegli la lingua utilizzata nell'interfaccia del piano di controllo.",
         "label": "Lingua interfaccia"
+      },
+      "credits": {
+        "title": "Crediti",
+        "description": "Come vieni citato nei crediti dei giochi che crei. Ogni nuovo gioco li conserva nella propria ricetta, così i crediti restano uguali su qualsiasi macchina.",
+        "by": "Accreditato come",
+        "byHint": "Un nome, uno pseudonimo o un tag. I tuoi giochi mostrano \"A game by\" con questo nome.",
+        "agent": "Etichetta dell'agente (facoltativa)",
+        "agentHint": "Mostrata accanto a mojulo studio, per esempio \"with Claude\". Se vuota, solo lo studio.",
+        "save": "Salva",
+        "saving": "Salvataggio in corso…",
+        "saved": "Salvato",
+        "saveError": "Salvataggio non riuscito"
       }
     }
   },

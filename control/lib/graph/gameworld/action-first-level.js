@@ -19,7 +19,8 @@
  *   CITADEL_LOOK       the starter's look, each a default the creator changes by name: its rooms raised to the heights
  *                      the ashlar kit was drawn for (`rooms: { <room>: { h } }`) and the gothic night read in the
  *                      seventh generation (`geocube`); its light a mood's (below)
- *   LIGHT_MOODS        a building level's light as one word (tenebrae, moonlit, hellfire, cathedral): its rooms' `plot`,
+ *   LIGHT_MOODS        a building level's light as one word (tenebrae, moonlit, hellfire, cathedral; the knight's ashen,
+ *                      ember, gloaming, wight-light, starlit): its rooms' `plot`,
  *                      its cube's `light.shade` and the world's `grade`; moodOf(mood, rooms) → { plot, shade, grade }
  *   actionStarter({ kit?, boss?, mood? ('tenebrae') }) → { foes, fights, level, grade }: the first level dressed in that
  *                      look (pitch-start.js)
@@ -53,7 +54,9 @@ export function actionFirstLevel({ kit = 'gothic-ashlar', boss = true } = {}) {
 
 /** THE LIGHT MOODS: a building level's light as one word, three writes (each room's `plot`, the cube's `light.shade`, the
  * world's `grade`), each a named reading the creator picks and then changes word by word. A room the mood does not name
- * takes its `room`. A new mood is a row. */
+ * takes its `room`. A mood may name its AIR (`air: { gate, atmosphere, fire }`): its fog gate's colour (the veil its fights
+ * seal their doorways with), the haze thickened or thinned and the dust hung in its light (era/stage.js `atmosphere`), its
+ * torches burning live, their flames in a colour (fire/fire.js), the building's own words. A new mood is a row. */
 export const LIGHT_MOODS = Object.freeze({
   tenebrae: Object.freeze({ says: 'fire in the dark: torches by the way on, each flame its own, the shade black, a moonlit window where the room is tall',
     shade: 0.38, grade: { from: 'tenebrae', vignette: 0.35, exposure: 0.25 }, room: { torches: 3, vary: 0.7, lead: 1.4 },
@@ -67,13 +70,56 @@ export const LIGHT_MOODS = Object.freeze({
   cathedral: Object.freeze({ says: 'high light: the hung lights strong, the fill up, the flames few and steady',
     shade: 0.55, grade: { from: 'film', exposure: 0.3 }, room: { torches: 2, key: 5, fill: 1.5, vary: 0.3 },
     rooms: {} }),
+  // THE KNIGHT'S LIGHT (the Ebon Spirits rail, 1130): a world withering under its Praetors, read in five lights. Dark
+  // Souls 3's muted ground ("a withering beauty"), the torch for the way on, the boss's room keyed brighter than the way
+  // to it so the duel reads; the shrine's flame always lit (`shrine`, the rest's room in every plan)
+  ashen: Object.freeze({ says: 'an ashen grey: a thin cold fill, few flames and steady, the colour drained, a pale key over the duel',
+    shade: 0.4, grade: { from: 'bleach', vignette: 0.35, exposure: 0.25 }, room: { torches: 2, fill: 1.2, cold: 1.4, vary: 0.3, key: 2 },
+    air: Object.freeze({ gate: '#8f8a80', atmosphere: Object.freeze({ fog: 0.9, dust: 0.35 }), fire: Object.freeze({ embers: true, smoke: true }) }),
+    rooms: { shrine: { torches: 4, key: 3, fill: 1.5, vary: 0.6, lead: 1.2 }, solar: { torches: 4, key: 3, fill: 1.5, vary: 0.6, lead: 1.2 }, top: { torches: 4, key: 3, fill: 1.5, vary: 0.6, lead: 1.2 }, tomb: { torches: 3, key: 4, fill: 1.2, cold: 1.8, vary: 0.3 }, throne: { torches: 3, key: 4, fill: 1.2, cold: 1.8, vary: 0.3 }, garden: { torches: 3, key: 4, fill: 1.2, cold: 1.8, vary: 0.3 }, lookout: { torches: 3, key: 4, fill: 1.2, cold: 2, vary: 0.3 }, treasury: { torches: 2, key: 3, fill: 0.9, vary: 0.3, window: { w: 3.6, h: 9, strength: 1.1, color: '#dfe6ef' }, floor: { border: 1.8, walk: 4.5, medallion: { r: 6, spokes: 16 }, ledgers: 8 }, walls: { banners: { cloth: '#9a5ccc', trim: 'none', device: 'none' }, piers: { gold: '#ffd968' } }, focus: 'obelisk' } } }),
+  ember: Object.freeze({ says: 'forge-light from below: many low flames that move, the shade near black, the hall hot, the way on lit',
+    shade: 0.26, grade: { from: 'warm', vignette: 0.5, exposure: 0.15 }, room: { torches: 5, key: 2.5, vary: 0.9, lead: 1.6 },
+    air: Object.freeze({ gate: '#c2642e', atmosphere: Object.freeze({ fog: 0.85, dust: 0.55 }), fire: Object.freeze({ embers: true, smoke: true, light: 1.2 }) }),
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.5, lead: 1.2 }, bridge: { torches: 3, key: 1.5, vary: 1, lead: 2 }, throne: { torches: 0, key: 4, vary: 0.8, lead: 2,
+      // (Volgoth's duel: the hold's fighting pit, a ring of braziers its only light, the champion's gate across the sand)
+      pit: { rows: 4, rise: 1.25, step: 1.1, braziers: 10, colonnade: true, sand: '#d2b484', stone: '#8a7c6c' }, focus: 'gate' } } }),
+  gloaming: Object.freeze({ says: 'dusk through the openings: a long low key, a cold fill from the sky, two flames to a room',
+    shade: 0.42, grade: { from: 'film', vignette: 0.35 }, room: { torches: 2, key: 3, fill: 0.8, cold: 1.8, vary: 0.4 },
+    air: Object.freeze({ gate: '#7c6f96', atmosphere: Object.freeze({ fog: 0.8, dust: 0.3 }), fire: Object.freeze({ embers: true, smoke: true }) }),
+    rooms: { shrine: { torches: 2, key: 2, vary: 0.6, lead: 1.2 }, garden: { torches: 1, key: 4, fill: 0.9, cold: 2.4, vary: 0.3 }, lookout: { torches: 2, key: 3, fill: 0.7, vary: 0.4,
+      // (Horthval's duel: the watchtower's lookout, the dusk low through a breach in its far wall, laid long across a
+      // compass rose; amber banners between black iron piers, the alarm bell hung in its frame before the breach;
+      // docs/praetor-arenas.md)
+      window: { w: 7.5, h: 7, strength: 1.6, color: '#ffa860', breach: true, cast: true }, floor: { border: 1.6, walk: 4, medallion: { r: 6.5, rose: true }, ledgers: 0, lift: 3 },
+      walls: { banners: { cloth: '#b8862e', trim: 'none', device: 'none' }, piers: { gold: '#2a2a2e', out: 0.45 } }, focus: 'bell' } } }),
+  'wight-light': Object.freeze({ says: 'the barrow-wights\' pale light: no flame but the shrine\'s, a cold green-blue from the stone, black between',
+    shade: 0.22, grade: { from: 'cold', vignette: 0.5 }, room: { torches: 0, fill: 0.5, cold: 2.8, vary: 0.2 },
+    air: Object.freeze({ gate: '#4f9c8e', atmosphere: Object.freeze({ fog: 1.1, dust: 0.25 }), fire: Object.freeze({ embers: false, smoke: false, color: Object.freeze({ boron: 1, copper: 0.6 }) }) }),
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.4 }, tomb: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2,
+      // (Caillus's duel: the barrow-king's hall under an oculus of cold green light, a ring on the floor under it, piers
+      // in bronze over the burial niches, the king's throne at the far end; docs/praetor-arenas.md)
+      oculus: { r: 1.8, strength: 1.4, color: '#bfe8d2' }, floor: { border: 1.4, medallion: { r: 6, spokes: 8 }, ledgers: 6 },
+      walls: { piers: { gold: '#b07a3a', out: 0.4 } }, focus: 'throne' }, altar: { torches: 0, key: 3.5, cold: 3.4, vary: 0.2 } } }),
+  starlit: Object.freeze({ says: 'starlight on white stone: a silver fill, the key soft and high, a single flame for the way',
+    shade: 0.4, grade: { from: 'night', vignette: 0.3, exposure: 0.2 }, room: { torches: 1, fill: 1.2, cold: 3, vary: 0.2, key: 2 },
+    air: Object.freeze({ gate: '#9aaed6', atmosphere: Object.freeze({ fog: 0.6, dust: 0.45 }), fire: Object.freeze({ embers: false, smoke: true }) }),
+    rooms: { shrine: { torches: 2, key: 2, vary: 0.5, lead: 1.2 }, garden: { torches: 1, key: 3.5, cold: 3.4, vary: 0.2 } } }),
+  snowlight: Object.freeze({ says: 'snow-light on the high pass: a white cold fill off the snow, the shade a pale blue, one flame for the way, the duel in a hard white key',
+    shade: 0.48, grade: { from: 'cold', vignette: 0.3, exposure: 0.3 }, room: { torches: 1, fill: 1.4, cold: 3.2, vary: 0.2, key: 2.5 },
+    air: Object.freeze({ gate: '#bcd2e0', atmosphere: Object.freeze({ fog: 1, dust: 0.6 }), fire: Object.freeze({ embers: true, smoke: true }) }),
+    rooms: { shrine: { torches: 2, key: 2, vary: 0.6, lead: 1.2 }, court: { torches: 0, key: 4.5, fill: 1.4, cold: 3.6, vary: 0.2 } } }),
+  fenlight: Object.freeze({ says: 'the dead marsh\'s corpse-candles: small flames low and wavering, a green murk off black water, the chapter keyed pale',
+    shade: 0.24, grade: { from: 'cold', vignette: 0.5, exposure: 0.15 }, room: { torches: 3, fill: 0.6, cold: 2.4, vary: 1, lead: 1.2 },
+    air: Object.freeze({ gate: '#5d8f52', atmosphere: Object.freeze({ fog: 1.3, dust: 0.3 }), fire: Object.freeze({ embers: false, smoke: true, color: 'barium' }) }),
+    rooms: { shrine: { torches: 2, key: 1.5, vary: 0.6, lead: 1.2 }, chapter: { torches: 4, key: 3.5, fill: 0.6, cold: 3, vary: 0.9 } } }),
 });
 export const MOOD_IDS = Object.freeze(Object.keys(LIGHT_MOODS));
 /** a mood on a building's rooms → { plot, shade, grade } */
 export function moodOf(mood, rooms) {
   const M = LIGHT_MOODS[mood];
   if (!M) throw new Error(`gameworld: no light mood '${mood}' (${MOOD_IDS.join(', ')})`);
-  return { plot: Object.fromEntries(rooms.map((r) => [r, { ...(M.rooms[r] ?? M.room) }])), shade: M.shade, grade: { ...M.grade } };
+  // (and a mood's AIR, where it names one: the haze and the dust its rooms hang in, their torches burning live)
+  return { plot: Object.fromEntries(rooms.map((r) => [r, { ...(M.rooms[r] ?? M.room) }])), shade: M.shade, grade: { ...M.grade }, ...(M.air ? { air: JSON.parse(JSON.stringify(M.air)) } : {}) };
 }
 
 /** the starter's look (a stylish game's first reading: the creator's to change by name, word by word) */

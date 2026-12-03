@@ -18,6 +18,9 @@ export function buildCombatMelee(E) {
   // stepMelee reads to adjudicate a connect (reach / cone / contact window / damage / topple). Extracted
   // so the PLATFORM strike (player) and the AI melee-seek stamp IDENTICAL numbers from a melee config
   // (`sc` = the active loadout slot or the rule). Pure — same inputs, same block.
+  // the cut string's cuts in turn (an action game's one button: below, THE CUT STRING), the forehand and the backhand
+  // and the overhead to finish
+  const CUT_STRING = ['right', 'left', 'neutral'];
   function meleeSwingSpec(sc, r, swingDir, comboEquipped) {
     const sv = (sc.strikeVerbs && sc.strikeVerbs[swingDir]) || {};
     const contact = sv.strikeContact || sc.strikeContact || r.strikeContact;
@@ -151,6 +154,15 @@ export function buildCombatMelee(E) {
       // opener — the combo's payoff. A killing blow floors it either way
       // (armReaction's kill override).
       const topples = (P.topple != null ? !!P.topple : e.swingClip === 'swing_back') && (P.combo ? !!e.swingCombo : true);
+      // (POISE AS A THRESHOLD, opt-in: a moveset that numbers its blows' poise, `moveset.poise` (an arsenal's, combos.js),
+      // chips the body's poise by the blow's `poise` as ranged fire does; only a break, or the killing blow, reacts: a
+      // grunt shrugs off a light cut and keeps swinging, a heavy breaks it, a toppling blow floors it. The poise waits
+      // its `poiseDelay` after a chip before it refills, combat-hit.js. Absent, every connect breaks it, as it always has)
+      if (P.poise != null) {
+        const dead = tg.body && Number.isFinite(tg.body.hp) && tg.body.hp <= 0;
+        if (Number.isFinite(tg.poise) && tg.staggerT == null) { tg.poise -= P.poise; if (Number.isFinite(tg.poiseDelay)) tg.poiseWait = tg.poiseDelay; }
+        if (dead || (Number.isFinite(tg.poise) && tg.poise <= 0) || !Number.isFinite(tg.poise)) { if (tg.poise <= 0) tg.poiseBreaks = (tg.poiseBreaks || 0) + 1; armReaction(tg, topples ? 'topple' : 'stagger', topples, { launch: P.launch }); }
+      } else
       armReaction(tg, topples ? 'topple' : 'stagger', topples, { launch: P.launch });
       // (a launch that threw its target up: the launcher's rise may follow, combat-melee.js stepMoveset; a SLAM drives a
       // juggled target down into the ground, the landing its knockdown)
@@ -306,9 +318,12 @@ export function buildCombatMelee(E) {
       e.blockT = Math.max(0, e.blockT - dt);
       if (e.guardPush) { const k = G.stun > 0 ? e.blockT / G.stun : 0; e.transform.pos[0] += e.guardPush[0] * k * dt; e.transform.pos[1] += e.guardPush[1] * k * dt; }
     } else e.guardPush = null;
-    const St = G.stamina;
-    if (St) { if (e.guardSt == null) e.guardSt = St.max; if (!e.guarding) e.guardSt = Math.min(St.max, e.guardSt + St.regen * dt); }
-    const can = e.swingT == null && !ctx.dodging && e.staggerT == null && e.grounded !== false && !(e.weapon && e.weapon.charging) && !(St && e.guardSt <= 0 && !e.guarding);
+    // (`stamina.shared`: the guard spends the hero's one pool, the sprint's gauge (`e.boost`, rules-platform.js), never
+    // a pool of its own; an empty gauge raises no guard)
+    const St = G.stamina, shared = !!(St && St.shared);
+    if (St && !shared) { if (e.guardSt == null) e.guardSt = St.max; if (!e.guarding) e.guardSt = Math.min(St.max, e.guardSt + St.regen * dt); }
+    const dry = St && (shared ? !((e.boost ?? 0) > 1e-6) : e.guardSt <= 0);
+    const can = e.swingT == null && !ctx.dodging && !ctx.flinching && e.staggerT == null && e.grounded !== false && !(e.weapon && e.weapon.charging) && !(dry && !e.guarding);
     const want = !!input.guard;
     if (want && !e.guarding && can) { e.guarding = true; e.guardAt = now; }
     // (`blockT` is unset until the guard first blocks: a guard never struck still comes down when let go)
@@ -338,7 +353,8 @@ export function buildCombatMelee(E) {
     // BLOCKED: blockstun, pushed back along the blow, the stamina spent (run dry: the guard broken, a stagger)
     tg.blockT = G.stun; tg.guardPush = [-ux * G.push, -uy * G.push]; tg.blocks = (tg.blocks || 0) + 1;
     let broke = false;
-    if (G.stamina) { tg.guardSt = (tg.guardSt ?? G.stamina.max) - G.stamina.cost; if (tg.guardSt <= 0) { tg.guardSt = 0; broke = true; } }
+    if (G.stamina && G.stamina.shared) { tg.boost = (tg.boost ?? 0) - G.stamina.cost; if (tg.boost <= 1e-6) { tg.boost = 0; tg.boostLock = true; broke = true; } }
+    else if (G.stamina) { tg.guardSt = (tg.guardSt ?? G.stamina.max) - G.stamina.cost; if (tg.guardSt <= 0) { tg.guardSt = 0; broke = true; } }
     tg.lastGuard = { seq: tg.guardSeq, kind: broke ? 'break' : 'block', by: A.id, t: state.time, at: Math.round((state.time - (tg.guardAt ?? state.time)) * 1e4) / 1e4 };
     state.clashes.push({ seq: state.clashSeq++, pos: at, dir: [ux, uy], t: state.time, fxColor: 0xcfe8ff, fxScale: 2.5, n: 16 });
     if (broke) { tg.guarding = false; tg.blockT = 0; tg.guardPush = null; armReaction(tg, 'stagger', true); if (tg.staggerT != null && G.stamina.break > 0) tg.reactDur = G.stamina.break; }
@@ -446,7 +462,10 @@ export function buildCombatMelee(E) {
     // (back is away from the ENGAGED foe, locked on or not; with none, away from where the hero faces)
     const foe0 = hE ? mvFoe(e, world) : null;
     const back = ctx.moveH != null ? Math.cos(ctx.moveH - (foe0 ? headingTo(e, foe0) : t.heading)) < -0.5 : (input.forward || 0) < -0.5;
-    const beat1 = hE ? (back && (T0.bH || (S.node && S.node.next && S.node.next.bH)) ? 'bH' : 'H') : lE ? 'L' : sE ? 'S' : null;
+    // (a beat HANDED IN by a runtime that reads it, `input.beat` (worlds/controllable/saber-arts.js: a held light let go,
+    // down-forward + special, the jump or the dash in the air), taken where the tree has it and no press came)
+    const giv = input.beat && (T0[input.beat] || (S.node && S.node.next && S.node.next[input.beat])) ? input.beat : null;
+    const beat1 = hE ? (back && (T0.bH || (S.node && S.node.next && S.node.next.bH)) ? 'bH' : 'H') : lE ? 'L' : sE ? 'S' : giv;
     // (THE MODIFIER held, `mod` (the right trigger, left Ctrl): a face pressed with it is that face's SPECIAL, `mL` `mH`
     // `mS`, where the tree has one; mS is the MP ability in the sidearm's place)
     const mB = beat1 && beat1 !== 'bH' ? `m${beat1}` : beat1 === 'bH' ? 'mH' : null;
@@ -463,7 +482,8 @@ export function buildCombatMelee(E) {
     // a dodge cancels the live move
     // (a move ended: its own COOLDOWN before it opens a string again, a heavy's; a finisher's REST before any string opens)
     const ended = () => { const m = M.moves[S.move]; if (m && m.cooldown > 0) (S.cool ??= {})[S.move] = now + m.cooldown; if (m && m.role === 'finisher' && M.rest > 0) S.restT = now + M.rest; };
-    if (ctx.dodging && e.swingT != null) { ended(); e.swingT = null; e.mvTravel = null; S.move = null; S.endT = now; }
+    // (and a blow taken, a flinch on the body's own reaction: ctx.flinching, rules-platform.js `flinchClip`)
+    if ((ctx.dodging || ctx.flinching) && e.swingT != null) { ended(); e.swingT = null; e.mvTravel = null; S.move = null; S.endT = now; }
     // the live move: its time, its end
     if (e.swingT != null && S.move) {
       const live = M.moves[S.move];
@@ -489,7 +509,7 @@ export function buildCombatMelee(E) {
     // while the move plays (rules-platform.js reads `mvHang`)
     e.mvHang = e.swingT != null && S.move && M.moves[S.move].air && M.air ? M.air.hang : null;
     // the buffered beat, taken where the tree and the timing allow
-    if (S.buf && !ctx.charging && !ctx.kneeling && !ctx.dodging && (e.grounded || ctx.space || (airborne && M.airTree))) {
+    if (S.buf && !ctx.charging && !ctx.kneeling && !ctx.dodging && !ctx.flinching && (e.grounded || ctx.space || (airborne && M.airTree))) {
       const b = S.buf.beat, N = S.node;
       let next = null, how = null, wait = false;
       if (e.swingT != null) {
@@ -512,9 +532,14 @@ export function buildCombatMelee(E) {
       }
       // (a move that costs MP, the pool short: refused, said)
       if (next && M.moves[next.move].mp > 0 && (e.mp ?? 0) < M.moves[next.move].mp - 1e-9) { say(b, 'dropped', `not enough MP (${Math.floor(e.mp ?? 0)} of ${M.moves[next.move].mp})`); S.buf = null; next = null; }
+      // (THE ONE POOL, opt-in, the moveset's `stamina`: a blow spends the hero's stamina (the sprint's gauge, `e.boost`), a
+      // move's `stamina` of a pool of 100; taken at any stamina above none, as the Souls games take it, the pool run dry
+      // by it and winded; none left: refused, said)
+      if (next && M.stamina && M.moves[next.move].stamina > 0 && r.boostMax > 0 && !((e.boost ?? r.boostMax) > 1e-6)) { say(b, 'dropped', 'out of stamina'); S.buf = null; next = null; }
       if (next) {
         const mv = M.moves[next.move];
         if (mv.mp > 0) e.mp -= mv.mp;
+        if (M.stamina && mv.stamina > 0 && r.boostMax > 0) e.boost = Math.max(0, (e.boost ?? r.boostMax) - (mv.stamina * r.boostMax) / 100);
         if (boosting) { e.boostCut = true; boosting = false; }   // a strike out of the sprint cuts it
         // (a launcher, taken on back + heavy, turns to the foe it was pulled back from, never along the stick)
         const aimA = airborne && e.mvThrown != null && world && world.byId ? world.byId[e.mvThrown] : null;
@@ -531,7 +556,7 @@ export function buildCombatMelee(E) {
         const was = M.moves[S.move], c1 = was ? (was.contact ?? r.strikeContact ?? [0, 0.6])[1] : 0;
         const onPlant = !!(mv.plant && was && was.plant && e.swingT != null && e.swingT <= (c1 + Math.max(c1 + 0.05, 0.94)) / 2);
         e.swingT = 0; e.swingClip = r.moveClips && mv.clip ? (mv.travel && !travels ? `${mv.clip}_still` : onPlant ? `${mv.clip}_on` : mv.clip) : spec.clip;
-        e.strikeParams = { ...spec.params, ...(Wc && Wc.reach != null ? { reach: Wc.reach } : {}), ...(mv.reach ? { reach: mv.reach } : {}), damage: (r.strikeDamage ?? 0) * (Wc && Wc.damage != null ? Wc.damage : 1) * (mv.damage ?? 1), ...(mv.impact != null ? { impact: mv.impact } : {}), topple: !!mv.topple, launch: mv.launch ?? 0, ...(mv.slam ? { slam: mv.slam } : {}), ...(mv.knock ? { knock: mv.knock } : {}) };
+        e.strikeParams = { ...spec.params, ...(Wc && Wc.reach != null ? { reach: Wc.reach } : {}), ...(mv.reach ? { reach: mv.reach } : {}), damage: (r.strikeDamage ?? 0) * (Wc && Wc.damage != null ? Wc.damage : 1) * (mv.damage ?? 1), ...(mv.impact != null ? { impact: mv.impact } : {}), topple: !!mv.topple, launch: mv.launch ?? 0, ...(mv.slam ? { slam: mv.slam } : {}), ...(mv.knock ? { knock: mv.knock } : {}), ...(M.poise ? { poise: mv.poise ?? 0 } : {}) };
         // (an air move's KICK, the air's stickiness: the climb or the fall stopped, the hero lifted a little as it begins, the
         // hang holding it there beside the foe it struck)
         if (mv.air && M.air && !e.grounded) e.vel[2] = M.air.kick;
@@ -587,8 +612,17 @@ export function buildCombatMelee(E) {
       const out = stepMoveset(e, input, dt, world, ctx, boosting);
       swinging = out.swinging; boosting = out.boosting;
     } else if (strikeOn && !tackling) {
-      const fireEdge = !!input.fire && !e.strikePrev;
+      const fireEdge0 = !!input.fire && !e.strikePrev;
       e.strikePrev = !!input.fire;
+      // THE CUT STRING (an action game's ONE attack button: under world or camera movement, rules-platform.js `cutIn`,
+      // or a rule's own `cutString`): each press takes the next cut of the string in turn (CUT_STRING: the forehand, the
+      // backhand, the overhead to finish), whatever the stick holds; a press inside the window after a cut takes the
+      // next, else the first again, and a press made while a cut still swings is kept for the moment it ends, so a
+      // mashed button strings its cuts. The cuts are the variation, the button one. A hero that steers its own facing
+      // keeps the cut by the stick (below)
+      const cutString = Array.isArray((activeCfg && activeCfg.cutString) || r.cutString) ? ((activeCfg && activeCfg.cutString) || r.cutString) : (ctx.cutIn && r.cutString !== false ? CUT_STRING : null);
+      if (cutString && fireEdge0 && e.swingT != null) e.cutQueued = true;
+      const fireEdge = fireEdge0 || (!!cutString && !!e.cutQueued && e.swingT == null);
       // COMBO 1 + MELEE ENFORCEMENT (2026-07-28, supersedes the unbounded 2026-07-27 strings;
       // opt-in `combo:1` on the slot): a combo-1 slot allows a TWO-HIT string — the opener plus
       // exactly ONE follow-up. The opener (whiff or hit) opens the follow-up window
@@ -614,10 +648,12 @@ export function buildCombatMelee(E) {
       // boost/dodge direction pick). sideIn > 0 = right; forward > 0 = W (thrust) / < 0 = S
       // (the great cleave → the topple swing). No direction held = the standing overhead cross.
       // Missing clips degrade to swing_neutral in the renderer (__clipLookup).
-      const swingDir = Math.abs(sideIn) > Math.abs(input.forward)
+      // (a cut string: the next cut in turn, inside the window after the last; else the first)
+      const cutStep = cutString ? ((e.comboT || 0) > 0 && (e.cutStep || 0) < cutString.length - 1 ? (e.cutStep || 0) + 1 : 0) : 0;
+      const swingDir = cutString ? cutString[cutStep] : Math.abs(sideIn) > Math.abs(input.forward)
         ? (sideIn > 0 ? 'right' : 'left')
         : (input.forward < -1e-3 ? 'back' : input.forward > 1e-3 ? 'forward' : 'neutral');
-      const comboClick = comboDepth > 0 && (e.comboT || 0) > 0 && swingDir !== e.lastSwingDir;
+      const comboClick = cutString ? cutStep > 0 : comboDepth > 0 && (e.comboT || 0) > 0 && swingDir !== e.lastSwingDir;
       if (e.swingT == null && fireEdge && (((e.strikeCdT || 0) > 0 && !comboClick) || (e.readyT || 0) > 0)) {
         // spent — the click is eaten: the melee cooldown (combo click excepted), OR the
         // post-switch READY-TIME (which nothing bypasses — a fresh saber can't insta-swing).
@@ -664,6 +700,7 @@ export function buildCombatMelee(E) {
         e.struckThisSwing = {};
         e.strikeParams = spec.params;
         e.lastSwingDir = swingDir;
+        if (cutString) { e.cutStep = cutStep; e.cutQueued = false; }
       } else if (e.swingT != null) {
         const wasCombo = !!e.swingCombo;   // was THIS swing the combo follow-up? (captured before the reset)
         e.swingT += dt / ((activeCfg && activeCfg.strikeDur) ?? r.strikeDur ?? 0.9);
@@ -674,13 +711,16 @@ export function buildCombatMelee(E) {
         if (e.swingT >= 1 || boosting || (!space && !e.grounded && (e.hoverGrace || 0) <= 0)) {
           // COMBO CAP (2026-07-28): the OPENER (not itself a combo step) opens the one follow-up
           // window; the combo FOLLOW-UP opens NOTHING — the string is capped at 2 hits (combo 1).
-          if (e.swingT >= 1 && comboDepth > 0 && !wasCombo) {
+          // (a cut string opens the window after every cut but its last, the string its own length)
+          const strung = cutString && (e.cutStep || 0) < cutString.length - 1;
+          if (e.swingT >= 1 && (cutString ? strung : comboDepth > 0 && !wasCombo)) {
             e.comboT = (activeCfg && activeCfg.comboWindow) ?? r.comboWindow ?? 0.8;
           }
+          if (cutString && !strung) e.cutQueued = false;
           // every swing's end (completed or cancelled — the arm was spent either way) arms the
           // melee cooldown; the combo click bypasses it to land inside the window. A naturally-
           // completed FOLLOW-UP arms the longer enforced `comboCooldown`; everything else the base.
-          const cd = (e.swingT >= 1 && wasCombo) ? comboCooldown : strikeCd;
+          const cd = (e.swingT >= 1 && (cutString ? !strung : wasCombo)) ? comboCooldown : strikeCd;
           if (cd > 0) { e.strikeCdT = cd; e.strikeCdMax = cd; }   // strikeCdMax → the HUD ring drains over the right span
           e.swingT = null; e.swingCombo = false; e.cleaveStepDir = null;
         }

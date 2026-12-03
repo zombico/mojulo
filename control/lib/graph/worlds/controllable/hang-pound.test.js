@@ -10,7 +10,8 @@ import { POLE_IDS, poleCard } from '@/lib/graph/gameworld/feel/cards.js';
 // each chosen from the catalog; absent its takes, none is in the rule.
 
 const DT = 1 / 60;
-const find = (pred) => POLE_IDS.find((id) => pred(poleCard(id)));
+// (a template that jumps: the hang, the landing and the stomp are a jump's; a card with no jump has none)
+const find = (pred) => POLE_IDS.find((id) => !poleCard(id).jump.none && pred(poleCard(id)));
 const hangPole = find((C) => C.jump.hang > 0);
 const heavyPole = find((C) => C.jump.heavy && !C.landing);
 const byFallPole = find((C) => C.landing);

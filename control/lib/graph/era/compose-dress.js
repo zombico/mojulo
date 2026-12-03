@@ -5,7 +5,8 @@
  * the rest as they were.
  *
  *   PIECES        { kind: { class, w, d, h, stack?, solid?, parts: [[u0, u1, v0, v1, z0, z1, surface] | ['prism', u, v,
- *                 r, z0, z1, sides, surface]] } }: a piece in its own frame (u along the wall it backs on, v out from
+ *                 r, z0, z1, sides, surface] | ['glow', u0, u1, v0, v1, z0, z1, colour, strength] (a panel, lit) |
+ *                 ['screen', u0, u1, v0, v1, z0, z1, show] (a screen the page streams: SCREEN_SHOWS)] } }: a piece in its own frame (u along the wall it backs on, v out from
  *                 it, z up, metres), each part painted with a surface of the kit (so a piece takes the composed palette);
  *                 `class` what it is to breakability (playscape/destruct/breakability.js), `stack` how many high it
  *                 stands, `solid: false` for a thing that blocks nothing (a sign)
@@ -17,11 +18,12 @@
  *   layProps(plan) → [{ id, kind, room, at: [x, y], facing, level?, scale?, set?, wall? }]: the default; ids are places
  *                 (`hall/+y/crate-2`, `hall/focus/generator`); a set piece the focus's doorway approach or stair takes
  *                 moves to the nearest clear place, it is not dropped; a great object scaled with its room (`scale`)
- *   propFaces(plan, items, surf) → { faces, anchors }: each item's faces named by its id (`node`), an anchor each (kind
+ *   propFaces(plan, items, surf) → { faces, anchors, screens? }: (screens: [{ at, n, r, w, h, show, seed }], each screen's
+ *                 middle on its glass, its facing, its right as it is seen, its size, what it shows) each item's faces named by its id (`node`), an anchor each (kind
  *                 'prop', its class the form) so a collider stands for it and breakability can take it
  *   dressLaws(plan, items) → laws: no item in a keep-out, every focus's sightline clear, each room's count
  */
-import { box, r5 } from './geom.js';
+import { box, r5, hexRgb } from './geom.js';
 import { STAIR_PROFILES } from '../construction/circulation.js';
 import { STOCK, HOSPITAL_STOCK, HOME_STOCK, homeRole, GREAT, EXTINGUISHER, roleOf, stockLaws, TOWN_STOCK, TOWN_GREAT, HALL_COVER } from './stocking.js';
 import { CELL as ARENA_CELL } from '../arena-map/blocks.js';
@@ -30,6 +32,15 @@ import { resolveFurniture } from '../furnishings/forms.js';
 import { lockedFurnitureFaces } from '../construction/facades.js';
 
 const B = (u0, u1, v0, v1, z0, z1, s) => [u0, u1, v0, v1, z0, z1, s];
+// a lit part (a screen, a readout on it): drawn in its own colour and glowing at `strength`, as a booth's screens are
+// (bay-glass.js), not painted with a surface of the kit
+const G = (u0, u1, v0, v1, z0, z1, colour, strength) => ['glow', u0, u1, v0, v1, z0, z1, colour, strength];
+// a screen (what it shows: 'text' a log scrolling, 'numbers' a table of figures ticking over, 'diagram' a schematic swept):
+// its dark glass drawn lit, and the screen listed for the page to stream on it (scene/channels/screens.js)
+const S = (u0, u1, v0, v1, z0, z1, show) => ['screen', u0, u1, v0, v1, z0, z1, show];
+export const SCREEN_SHOWS = Object.freeze(['text', 'numbers', 'diagram']);
+const SCREEN_GLASS = Object.freeze({ colour: '#06141d', strength: 0.5 });
+const FACING_N = Object.freeze({ '+y': [0, 1, 0], '-y': [0, -1, 0], '+x': [1, 0, 0], '-x': [-1, 0, 0] });
 // a furniture-door piece turned from facing +y to face its way: [xx, xy, yx, yy]
 const TURN = Object.freeze({ '+y': [1, 0, 0, 1], '-y': [-1, 0, 0, -1], '+x': [0, 1, -1, 0], '-x': [0, -1, 1, 0] });
 export const PIECES = Object.freeze({
@@ -69,6 +80,19 @@ export const PIECES = Object.freeze({
   container: { class: 'lockers', w: 6.0, d: 2.4, h: 2.6, parts: [B(0, 6, 0, 2.4, 0.15, 2.45, 'services'), B(0, 6, 0, 2.4, 0, 0.15, 'beam'), B(0, 6, 0, 2.4, 2.45, 2.6, 'beam'), B(0, 0.12, 0, 2.4, 0.15, 2.45, 'beam'), B(5.88, 6, 0, 2.4, 0.15, 2.45, 'trim'),
     ...[1, 2, 3, 4, 5].map((i) => B(i - 0.04, i + 0.04, 2.4, 2.43, 0.2, 2.4, 'beam'))] },
   'radio-console': { class: 'bench', w: 1.8, d: 0.8, h: 1.6, parts: [B(0, 1.8, 0, 0.8, 0.7, 0.75, 'cabinet'), B(0, 0.5, 0, 0.75, 0, 0.7, 'cabinet'), B(1.3, 1.8, 0, 0.75, 0, 0.7, 'cabinet'), B(0.1, 1.7, 0, 0.45, 0.75, 1.55, 'services'), B(0.15, 1.65, 0.45, 0.47, 0.85, 1.45, 'trim')] },
+  // a test console: a desk before a panel, three screens on it streaming (a log scrolling, a table of figures ticking
+  // over, a schematic swept: the page's screens channel): what reads the machine on a test bay's floor
+  'test-console': { class: 'bench', w: 2.4, d: 0.95, h: 2.02, parts: [B(0, 2.4, 0.15, 0.9, 0, 0.9, 'cabinet'), B(0, 2.4, 0.15, 0.95, 0.9, 0.95, 'trim'), B(0, 2.4, 0, 0.12, 0, 2.0, 'services'), B(0, 2.4, 0, 0.14, 1.98, 2.02, 'trim'), S(0.12, 0.82, 0.12, 0.14, 1.12, 1.76, 'text'), S(0.85, 1.55, 0.12, 0.14, 1.12, 1.76, 'numbers'), S(1.58, 2.28, 0.12, 0.14, 1.12, 1.76, 'diagram')] },
+  // a design board: a lit blueprint of a siege walker on its stand (its hull with its sloped front and cockpit slit, the
+  // cupola and the howitzer, four legs knee-jointed, the ground line; its dimension lines in amber, a title block): what
+  // a drawing office is drawing
+  'design-board': { class: 'bench', w: 2.4, d: 0.3, h: 2.35, parts: [B(0, 2.4, 0, 0.3, 0, 0.08, 'trim'), B(0.05, 0.15, 0.05, 0.25, 0, 2.35, 'trim'), B(2.25, 2.35, 0.05, 0.25, 0, 2.35, 'trim'), B(0.1, 2.3, 0.12, 0.18, 0.5, 2.3, 'cabinet'), G(0.15, 2.25, 0.18, 0.2, 0.55, 2.25, '#0c2340', 0.7), G(0.7, 1.62, 0.2, 0.21, 1.76, 1.79, '#8fd3ff', 1.5), G(0.7, 1.75, 0.2, 0.21, 1.45, 1.48, '#8fd3ff', 1.5), G(0.7, 0.73, 0.2, 0.21, 1.45, 1.79, '#8fd3ff', 1.5), G(1.62, 1.655, 0.2, 0.21, 1.48, 1.555, '#8fd3ff', 1.5), G(1.655, 1.69, 0.2, 0.21, 1.555, 1.63, '#8fd3ff', 1.5), G(1.69, 1.725, 0.2, 0.21, 1.63, 1.705, '#8fd3ff', 1.5), G(1.725, 1.76, 0.2, 0.21, 1.705, 1.78, '#8fd3ff', 1.5), G(1.52, 1.66, 0.2, 0.21, 1.62, 1.645, '#d8ecff', 1.3), G(0.95, 1.45, 0.2, 0.21, 1.9, 1.93, '#8fd3ff', 1.5), G(0.95, 0.98, 0.2, 0.21, 1.79, 1.93, '#8fd3ff', 1.5), G(1.42, 1.45, 0.2, 0.21, 1.79, 1.93, '#8fd3ff', 1.5), G(1.45, 2.1, 0.2, 0.21, 1.83, 1.87, '#8fd3ff', 1.5), G(2.1, 2.16, 0.2, 0.21, 1.8, 1.9, '#8fd3ff', 1.5), G(0.8, 0.835, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(0.71, 0.835, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(0.71, 0.745, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(0.62, 0.835, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.0, 1.035, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(0.91, 1.035, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(0.91, 0.945, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(0.82, 1.035, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.36, 1.395, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(1.36, 1.485, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(1.45, 1.485, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(1.36, 1.575, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(1.56, 1.595, 0.2, 0.21, 1.22, 1.45, '#8fd3ff', 1.5), G(1.56, 1.685, 0.2, 0.21, 1.2, 1.235, '#8fd3ff', 1.5), G(1.65, 1.685, 0.2, 0.21, 1.0, 1.22, '#8fd3ff', 1.5), G(1.56, 1.775, 0.2, 0.21, 0.96, 0.99, '#8fd3ff', 1.5), G(0.2, 2.2, 0.2, 0.21, 0.92, 0.93, '#8fd3ff', 0.9), G(0.7, 2.16, 0.2, 0.21, 0.72, 0.735, '#ffb347', 1.4), G(0.7, 0.715, 0.2, 0.21, 0.68, 0.78, '#ffb347', 1.4), G(2.145, 2.16, 0.2, 0.21, 0.68, 0.78, '#ffb347', 1.4), G(0.33, 0.345, 0.2, 0.21, 0.96, 1.93, '#ffb347', 1.4), G(0.29, 0.39, 0.2, 0.21, 0.96, 0.975, '#ffb347', 1.4), G(0.29, 0.39, 0.2, 0.21, 1.915, 1.93, '#ffb347', 1.4), G(1.78, 2.2, 0.2, 0.21, 0.58, 0.6, '#d8ecff', 1.1), G(1.78, 2.2, 0.2, 0.21, 0.64, 0.655, '#d8ecff', 1.1), G(1.78, 1.795, 0.2, 0.21, 0.58, 0.655, '#d8ecff', 1.1)] },
+  // a service lift's doorway on a wall: a steel frame, the dark of its car behind, the call panel lit beside it (its two
+  // leaves a level's own things, a scene opens and shuts them: what a body goes through and is gone; nothing blocks its
+  // frame, the wall behind does)
+  'lift-door': { class: 'bench', w: 2.6, d: 0.25, h: 2.9, solid: false, parts: [B(0, 0.2, 0, 0.25, 0, 2.9, 'trim'), B(2.0, 2.2, 0, 0.25, 0, 2.9, 'trim'), B(0, 2.2, 0, 0.25, 2.6, 2.9, 'trim'),
+    G(0.2, 2.0, 0, 0.02, 0, 2.6, '#06090c', 0.15),
+    B(2.3, 2.55, 0, 0.1, 1.1, 1.55, 'trim'), G(2.36, 2.49, 0.1, 0.12, 1.3, 1.42, '#ffb347', 1.6), G(0.2, 2.0, 0.15, 0.16, 2.62, 2.66, '#7fe3ff', 1.2)] },
   'ops-table': { class: 'set-piece', w: 3.2, d: 1.8, h: 0.95, parts: [B(0.3, 2.9, 0.3, 1.5, 0, 0.85, 'cabinet'), B(0, 3.2, 0, 1.8, 0.85, 0.95, 'paint'), B(0.1, 3.1, 0.1, 1.7, 0.95, 0.97, 'trim')] },
   'mess-table': { class: 'bench', w: 2.4, d: 1.8, h: 0.76, parts: [B(0, 2.4, 0.5, 1.3, 0.72, 0.76, 'cabinet'), B(0.1, 0.18, 0.55, 1.25, 0, 0.72, 'trim'), B(2.22, 2.3, 0.55, 1.25, 0, 0.72, 'trim'),
     B(0, 2.4, 0.05, 0.4, 0.42, 0.46, 'cabinet'), B(0, 2.4, 1.4, 1.75, 0.42, 0.46, 'cabinet'), B(0.1, 0.15, 0.1, 0.35, 0, 0.42, 'trim'), B(2.25, 2.3, 0.1, 0.35, 0, 0.42, 'trim'), B(0.1, 0.15, 1.45, 1.7, 0, 0.42, 'trim'), B(2.25, 2.3, 1.45, 1.7, 0, 0.42, 'trim')] },
@@ -163,6 +187,8 @@ const CLUSTERS = Object.freeze({ arrival: 1, passage: 0, landmark: 2, pocket: 2,
 const CLUTTER = Object.freeze({ even: 0, drama: 0, noir: 1 });
 // a room's clear edge (off its walls' faces, its corners), a sightline's half width, the gap between pieces abreast
 const EDGE = 0.5, SIGHT = 0.8, GAP = 0.08;
+// a stock line along an opening's rim: the walkway kept along the edge, and the lane left between one piece and the next
+const RIM = Object.freeze({ walk: 2.4, lane: 3 });
 // a doorway's way through for a body: as deep into the room as a step and a turn (a layout keeps this clear, not the
 // dressing's whole approach: room-layouts.js)
 const BODY_DOOR = 1.4;
@@ -220,6 +246,8 @@ export function keepOuts(plan) {
     for (const id of [s.lower, s.upper]) out.push({ room: id, kind: 'stair', min: [x0 - 1, y0 - 1], max: [x1 + 1, y1 + 1] });
     for (const p of [s.approach, s.arrival]) if (p) for (const id of [s.lower, s.upper]) out.push({ room: id, kind: 'stair', min: [p[0] - 1.2, p[1] - 1.2], max: [p[0] + 1.2, p[1] + 1.2] });
   }
+  // (a lift's opening, storeys.js placeLifts: nothing stands over the hole in the floor of the room above it)
+  for (const L of plan.lifts || []) { const [x0, y0, x1, y1] = L.rect; out.push({ room: L.upper, kind: 'stair', min: [x0 - 1, y0 - 1], max: [x1 + 1, y1 + 1] }); }
   return out;
 }
 
@@ -258,27 +286,58 @@ export function layProps(plan) {
     for (let lv = 1; lv < high && (lv + 1) * P.h <= plan.rooms.find((x) => x.id === it.room).h - 0.6; lv++) items.push({ ...it, id: `${it.id}@${lv}`, level: lv });
   };
   // a room's stock line: `n` of a piece along its walls (backs to them, the walls in the dice's order, each filled
-  // from its start), or in rows about its middle (aisles between them), as many as stand clear
+  // from its start), or in rows about its middle (aisles between them), or along the RIM of an opening in its floor (a
+  // lift's: a sea pen's basin), a walkway kept at the edge and a lane between each piece; as many as stand clear
+  // (the wall the last row of stock was laid along: a `beside` row is laid on along it, past the last row)
+  let lastSide = null;
   const layStock = (r, kind, n, where, dice) => {
     const P = PIECES[kind];
     let placed = 0;
-    // (a centre line its middle cannot hold, a doorway's sightline across it, lays the rest along the walls)
+    // (a centre line its middle cannot hold, a doorway's sightline across it, lays the rest along the walls; a rim line
+    // with no opening to stand along, or more than its rim holds, the same)
     if (where === 'centre') { placed = layCentre(r, kind, n, dice); if (placed >= n) return; n -= placed; placed = 0; }
+    if (where === 'rim') { placed = layRim(r, kind, n, dice); if (placed >= n) return; n -= placed; placed = 0; }
     {
       // (the walls in the dice's order: a seeded shuffle, never a sort by a random comparator)
-      const sides = [...SIDES];
+      let sides = [...SIDES];
       for (let i = sides.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [sides[i], sides[j]] = [sides[j], sides[i]]; }
+      if (where === 'beside' && lastSide?.room === r.id) sides = [lastSide.side, ...sides.filter((q) => q !== lastSide.side)];
       for (const side of sides) {
         const X = side.endsWith('x'), facing = side.startsWith('-') ? `+${side[1]}` : `-${side[1]}`;
         const v = side.startsWith('-') ? (X ? r.x0 : r.y0) + off + P.d / 2 : (X ? r.x1 : r.y1) - off - P.d / 2;
         for (let u = (X ? r.y0 : r.x0) + EDGE + P.w / 2; placed < n && u <= (X ? r.y1 : r.x1) - EDGE - P.w / 2; u += 0.25) {
           const it = { id: `${r.id}/${side}/${kind}`, kind, room: r.id, at: X ? [r5(v), r5(u)] : [r5(u), r5(v)], facing }, f = footprintOf(it);
           if (!free(r, f.min, f.max)) continue;
-          add(it, P, dice); placed++; u += P.w + GAP - 0.25;
+          add(it, P, dice); placed++; u += P.w + GAP - 0.25; lastSide = { room: r.id, side };
         }
         if (placed >= n) break;
       }
     }
+  };
+  // (the rim: each edge of an opening in the room's floor, in the dice's order, the piece's back to the walkway along
+  // the edge (RIM.walk metres wide) and its face to the room, RIM.lane metres between one and the next)
+  const layRim = (r, kind, n, dice) => {
+    const P = PIECES[kind], holes = (plan.lifts ?? []).filter((L) => L.upper === r.id);
+    let placed = 0;
+    const edges = holes.flatMap((L) => { const [x0, y0, x1, y1] = L.rect; return [['-x', x0, y0, y1], ['+x', x1, y0, y1], ['-y', y0, x0, x1], ['+y', y1, x0, x1]]; });
+    for (let i = edges.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [edges[i], edges[j]] = [edges[j], edges[i]]; }
+    // (the edges taken in turn, a piece to each a round, so every side of the opening has its share; each edge's run
+    // from its start, the next piece a lane past the last)
+    const runs = edges.map(([side, at, a, b]) => ({ side, X: side.endsWith('x'), out: side.startsWith('-') ? -1 : 1, at, u: a + P.w / 2, end: b - P.w / 2 }));
+    let moved = true;
+    while (placed < n && moved) {
+      moved = false;
+      for (const R of runs) {
+        if (placed >= n) break;
+        const v = R.at + R.out * (RIM.walk + P.d / 2), facing = `${R.out > 0 ? '+' : '-'}${R.side[1]}`;
+        for (; R.u <= R.end; R.u += 0.25) {
+          const it = { id: `${r.id}/rim/${kind}`, kind, room: r.id, at: R.X ? [r5(v), r5(R.u)] : [r5(R.u), r5(v)], facing }, f = footprintOf(it);
+          if (!free(r, f.min, f.max)) continue;
+          add(it, P, dice); placed++; moved = true; R.u += P.w + RIM.lane; break;
+        }
+      }
+    }
+    return placed;
   };
   const layCentre = (r, kind, n, dice) => {
     const P = PIECES[kind];
@@ -370,8 +429,16 @@ export function layProps(plan) {
     // a military base's building or a hospital's (plan.use): each room its stock (stocking.js) in place of the register's clusters, and
     // an extinguisher by each of its doorways; a room the tables do not stock (a corridor, a core) holds none of it
     // (a town's building, the vernacular register: its room's role's stock, stocking.js TOWN_STOCK; no extinguisher)
+    // (a room its program leaves bare, by role: none of its stock, nor its extinguishers)
+    if (plan.use && plan.bare && plan.bare.includes(roleOf(r.id))) continue;
     const LO = plan.layouts ? layoutOf(plan.layouts, r.id, roleOf(r.id)) : null;
-    if (LO && layLayout(r, LO)) continue;
+    if (LO && layLayout(r, LO)) {
+      // (a laid room keeps its walls' stock where it stands clear of the figure: a workshop's tool racks round its rows, a
+      // drawing office's boards round its desks; the stock that stands in the room's middle is the figure's to give)
+      const lines = plan.use && !town ? (plan.stock === 'hospital' ? HOSPITAL_STOCK : STOCK)[roleOf(r.id)] : null;
+      if (lines) { const sd = mulberry32(hashOf(`stock|${r.id}`)); for (const [kind, [lo, hi], where] of lines) { const n = lo + Math.floor(sd() * (hi - lo + 1)); if (where === 'wall' || where === 'beside') layStock(r, kind, n, where, sd); } }
+      continue;
+    }
     if (plan.use) {
       // (a home's by its room's part in a home, stocking.js homeRole: upstairs its bedrooms, the basement its storage)
       const home = plan.stock === 'home';
@@ -469,7 +536,7 @@ export function layCover(plan, items = []) {
   };
   for (const r of plan.rooms) {
     const shelf = HALL_COVER[roleOf(r.id)];
-    if (!shelf) continue;
+    if (!shelf || (plan.bare && plan.bare.includes(roleOf(r.id)))) continue;
     const dice = mulberry32(hashOf(`cover|${r.id}`)), [blk, ...lows] = shelf.map(([k]) => k), low = lows[0] ?? null, P = PIECES[blk];
     // (a piece two cells long stands on the edge between them, any other in its cell's middle)
     const long = P.w >= 2 * C - 0.6, half = long ? C / 2 : 0;
@@ -568,7 +635,7 @@ function loadParts(P, L, seed) {
 }
 
 export function propFaces(plan, items, surf) {
-  const faces = [], anchors = [], rooms = new Map(plan.rooms.map((r) => [r.id, r]));
+  const faces = [], anchors = [], screens = [], rooms = new Map(plan.rooms.map((r) => [r.id, r]));
   for (const it of items) {
     const r = rooms.get(it.room), P = PIECES[it.kind];
     if (!r || !P) continue;
@@ -585,7 +652,22 @@ export function propFaces(plan, items, surf) {
       }
     }
     for (const p of P.furniture ? [] : it.load && LOADED[it.kind] ? loadParts(P, LOADED[it.kind], hashOf(`load|${it.id}`)) : P.parts) {
-      if (p[0] === 'prism') {
+      if (p[0] === 'screen') {
+        // (a screen: its glass lit dark, and listed for the page: its face's middle a hair proud of the glass, out the way
+        // the piece faces, its right as it is seen)
+        const [, u0, u1, v0, v1, pz0, pz1, show] = p, [mn, mx] = partBox(it, [u0, u1, v0, v1, pz0, pz1], z0), lit = [], n = FACING_N[it.facing];
+        box(lit, mn.map(r5), mx.map(r5), { scale: 1, group: 'stage:lamp' }, 2);
+        for (const f of lit) out.push({ corners: f.corners, normal: f.normal, outNormal: f.outNormal, fill: SCREEN_GLASS.colour, group: 'stage:lamp', emissive: hexRgb(SCREEN_GLASS.colour), emissiveStrength: SCREEN_GLASS.strength });
+        const c = [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2), half = [0, 1].map((k) => (mx[k] - mn[k]) / 2), r = [-n[1], n[0], 0];
+        const at = [r5(c[0] + n[0] * (half[0] + 0.004)), r5(c[1] + n[1] * (half[1] + 0.004)), r5(c[2])];
+        screens.push({ at, n, r, w: r5(Math.abs(r[0]) * (mx[0] - mn[0]) + Math.abs(r[1]) * (mx[1] - mn[1])), h: r5(mx[2] - mn[2]), show, seed: hashOf(`screen|${it.id}|${screens.length}`) % 100000 });
+      } else if (p[0] === 'glow') {
+        // (a lit part: its faces in its colour, glowing; the lamp group's, as a booth's screens)
+        const [, u0, u1, v0, v1, pz0, pz1, colour, strength] = p, [mn, mx] = partBox(it, [u0, u1, v0, v1, pz0, pz1], z0), lit = [];
+        box(lit, mn.map(r5), mx.map(r5), { scale: 1, group: 'stage:lamp' }, 2);
+        const e = hexRgb(colour);
+        for (const f of lit) out.push({ corners: f.corners, normal: f.normal, outNormal: f.outNormal, fill: colour, group: 'stage:lamp', emissive: e, emissiveStrength: strength });
+      } else if (p[0] === 'prism') {
         const [, cu, cv, rad, pz0, pz1, sides, s] = p, [mn] = partBox(it, [cu, cu, cv, cv, pz0, pz1], z0);
         prism(out, [mn[0], mn[1]], rad * k, z0 + pz0 * k, z0 + pz1 * k, sides, surf(s));
       } else {
@@ -596,7 +678,7 @@ export function propFaces(plan, items, surf) {
     for (const f of out) faces.push({ ...f, node: it.id });
     anchors.push({ id: it.id, kind: 'prop', form: P.class, room: it.room, at: [it.at[0], it.at[1], r5(z0)], ...(P.see ? { see: true } : P.solid === false ? {} : { solid: true }), ...(it.breakable !== undefined ? { breakable: it.breakable } : {}) });
   }
-  return { faces, anchors };
+  return { faces, anchors, ...(screens.length ? { screens } : {}) };
 }
 
 /** The dressing's laws: nothing in a keep-out (a doorway's approach, a stair), every focus's sightline clear, each room's count. */

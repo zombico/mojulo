@@ -52,7 +52,8 @@ import { chapterById, chapterWaves } from './chapters.js';
 import { LENGTHS, LOOSENESS, PASSAGES, BEAT_AS, SHAPES, LAWS as MAIN_QUEST_LAWS } from './main-quest.js';
 import { LOOP_LAYERS, BODY_VERBS } from './core-loop.js';
 import { GOALPOSTS } from './goalposts.js';
-import { INTAKE_KINDS } from './intake.js';
+import { INTAKE_KINDS, INTAKE_KIND_IDS } from './intake.js';
+import { CREDIT_ROLES, CREDIT_DEPTHS } from './credits.js';
 import { DOES_IDS } from '../lorecube/tree.js';
 import { SAMPLE_PAGES, SAMPLE_MAX, DERIVE } from './samples.js';
 import { LOOKS } from '../playscape/elements/elements.js';
@@ -174,6 +175,44 @@ function ledgerCard() {
 // the producer: the seat that faces the creator (the client talks to the producer, the producer to the director). It
 // knows the SHAPE of what mojulo makes (the rails) before any detail, calls the size, says the pitch back and locks it,
 // then hands the director the work. Its intake rows are the table's own
+// the credits (credits.js): who made the game, read from what the studio recorded, never written by hand
+function creditsCard() {
+  return lines(
+    'THE CREDITS — who made the game, read from the recipe. Nothing detects how a thing was made: a contribution is the',
+    'moment the studio kept it, and every page nobody recorded a contribution on is the studio\'s. Two depths:',
+    `  quick      (the default) \`A game by <by>\` and \`Made with: mojulo studio <version>\`: one person with AI made this.`,
+    '  detailed   the contributions as recorded, the studio\'s work in ONE line so it never crowds the roll, then the cast.',
+    '',
+    'WHAT IS READ (detailed, in the roll\'s order):',
+    '  the head     Creative director: the pitch locked, or the creator\'s verdict on a pillar (what game it is, the',
+    '               direction, the hero); else Original concept (the ask was theirs).',
+    '  game design  shared with the studio: the pitch locked, a verdict on what game it is, or a design document placed.',
+    '  brought      each placed intake item, its kind\'s credit, its `by` (else the creator): ' + INTAKE_KIND_IDS.map((k) => INTAKE_KINDS[k].credit).join(', ') + '.',
+    '               What was set aside is not in the game: no credit.',
+    '  supervised   a department\'s line where the creator approved or sent back a part of it (stale or not):',
+    `               ${Object.values(CREDIT_ROLES).join(', ')}.`,
+    '               A chapter with no review of its own (the feel, the motion, the sound, the camera, the score, the main',
+    '               quest) is the studio\'s, unless something brought is placed there. A chat answer is not a credit.',
+    '  the studio   one line: every department the world holds a chapter in.',
+    '',
+    'THE RECORD: credits: { by?, depth?: ' + CREDIT_DEPTHS.join(' | ') + ', agent?, extra?: [{ role, names }], thanks? }',
+    '  by     the creator\'s name, alias or tag; stamped from the operator\'s default when a world is first stored.',
+    '  agent  the operator\'s label beside the studio (\'with Claude\'): never guessed. studio: a run stamps it, never you.',
+    '  extra  lines written by hand (a voice actor, playtesters), rolled after the derived ones; a roll front.credits',
+    '         writes itself is kept as written.',
+    'Set them with design_game({ ref, credits: { by, depth?, …, remember? } }): laid over the recipe\'s own; null drops',
+    'one; remember: true keeps `by` and `agent` as the operator\'s defaults (the Credits tab in Settings is the same).',
+    'The readout\'s `credits` is the roll with each line\'s `from`; `open: [\'by\']` while the creator is unnamed.',
+    '',
+    'ASKED ONCE EVER (next: credit, before share): while no name is kept, ask how they want to be credited, then',
+    'credits: { by, remember: true }. Never ask again once a name is kept.',
+    '',
+    'WHERE IT ROLLS: the game\'s front (its title menu, the end card; a game with credits and no front gets one), the',
+    'export (credits.json beside the game, a Credits section in its README), the bible\'s Credits page. A world without',
+    '`credits` rolls as it always did.',
+  );
+}
+
 function producerCard() {
   return lines(
     'THE PRODUCER — the seat that faces the creator. The creator talks to the producer; the producer hands the director',
@@ -187,9 +226,10 @@ function producerCard() {
     '1 HEAR (next: intake). A game starts from what the creator HAS: ask once for drawings, plans or documents.',
     ...Object.entries(INTAKE_KINDS).map(([id, K]) => `  ${id.padEnd(10)}${K.name} → ${K.door}  (answers: ${K.answers.join(', ')})`),
     '  Write each from what it SAYS, never what it might have meant, then the record:',
-    '  { ref, patch: [{ op: \'set\', path: \'/intake\', value: { items: [{ id, kind, says, placed | aside, answers?, basis? }] } }] }',
-    '  placed: the page it went to; aside: why it has no place yet; basis: stated | inferred (say so). Nothing brought',
-    '  is dropped. Brought nothing: `intake: \'none\'`. Never ask again what a document already said.',
+    '  { ref, patch: [{ op: \'set\', path: \'/intake\', value: { items: [{ id, kind, says, placed | aside, answers?, basis?, by? }] } }] }',
+    '  placed: the page it went to; aside: why it has no place yet; basis: stated | inferred (say so); by: who made it, if',
+    '  not the creator (the credits name them: gameworld-credits). Nothing brought is dropped. Brought nothing: `intake: \'none\'`. Brought',
+    '  later: add it to the items. Never ask again what a document already said.',
     '2 PLACE (next: rail). Read gameworld-rails. A rail is a TEMPLATE, never the game: they are making a stealth action',
     '  game of their own, started from Steel Serpents. The step\'s `nearest` are the rails their words point at; `notYet`',
     '  a type no door makes yet: say it before anything is built; `doors` one made off the rails (no rail fits: go by it).',
@@ -1547,8 +1587,10 @@ function folkCard() {
     'NAMED: named: { \'<level>\' | \'<level>/<node>\': { <role>: [{ name | he + she, say? }] } } names one town\'s people',
     '  in turn by role (the first keeper the first named); say: their own lines (text, a list, pages), in their talk.',
     'DRESS: dress: <wardrobe> | { \'<level>\' | \'<level>/<node>\': <wardrobe> } a place\'s way of dressing over each one\'s cut',
-    '  (coastal, pilgrim, northern, desert, courtly: folk/garb.js WARDROBES), its colours on their coats and aprons.',
-    '  vary: true each one\'s figure their build\'s (a stout one short and full, a lithe one tall and slight) and their own.',
+    '  (coastal, pilgrim, northern, desert, courtly: folk/garb.js WARDROBES), its colours on their coats and aprons, a belt',
+    '  or a sash on everyone, and its own detail and headwear (a desert\'s headscarves, a cold country\'s fur hats).',
+    '  vary: true each one\'s figure their build\'s (a stout one short and full, a lithe one tall and slight) and their own,',
+    '  and on the anime head their own hair (a wider pool of styles, an elder\'s grey) and face (an eye, a shape, their age).',
     'LIFE: by default each one not looked for potters out before its door and back (life: false: they keep still).',
     'THE DAY: day: true | { start?, rate? } gives the level a clock (its hour on the HUD, its sky dark at night) and the',
     '  households, children and watch walk a day on it; the keeper, the elder, the recurring and anyone in a sidequest',
@@ -1573,6 +1615,7 @@ function nextCard() {
     '  play       the game is made: `url`. Its levels are walkable by construction (the hero spawns on each stage\'s ground,',
     '             its exit is the stage\'s own end); whether they can be beaten is the creator\'s to judge in play: nothing',
     '             proved it (`gate: eyes`). `playtest` plays it with every level open and nothing saved; ?level=<ref> opens one.',
+    '  credit     asked once ever, before share: how the creator is credited (gameworld-credits); credits: { by, remember }.',
     '  share      the game is complete: ask the creator how they want to share it before exporting anything. `can` is',
     '             what this host allows per option (here | carry | ask | no); the call that made the game carries the',
     '             whole offer (`share`: each option\'s call and why). Where nothing can leave the host, the recipe is the handoff.',
@@ -2012,6 +2055,7 @@ const CARDS = [
   ['gameworld-studio', 'The studio', 'the book worked a chapter at a time: the departments in waves, a chapter\'s session, the build', 'a big game, many levels, several departments, who does what and in what order, subagents, a team of agents', studioCard],
   ['gameworld-ledger', 'The ledger', 'a game made one unit at a time: a req per chapter or level, its jobs for agents, its received gate, the game built up to the last accepted level', 'one level at a time, requisition, req, remit, precedent, subagents, jobs, author, diverge, critic, probe, received, accepted, composite', ledgerCard],
   ['gameworld-producer', 'The producer', 'the seat that faces the creator: what they brought (drawings, plans, docs), the rail their game starts from and its size, the pitch said back and locked, the hand-off to the director; one question a turn', 'I have a design doc, here are my sketches, turn my notes into a game, I drew a map, my game plan, where do we start, who does what, producer, planner', producerCard],
+  ['gameworld-credits', 'The credits', 'who made the game, read from the recipe: the creator\'s name, what they brought and supervised, the studio\'s work in one line; quick or detailed', 'credit me as, put my name in the credits, who made this game, credits roll, made by, my alias, the credits screen, credit my friend\'s art', creditsCard],
   ['gameworld-main-quest', 'The main quest', 'the game\'s spine: acts of beats, each played as a level, a dungeon, an open world, a gauntlet, an errand; the core loop', 'a long game, an RPG, a campaign, the story from start to end, acts, how long is the game, beginning middle and end, the core loop', mainQuestCard],
   ['gameworld-quick', 'The quick path', `one level and a simple goal in one call: ${Object.keys(QUICK_GOALS).join(', ')}`, 'a simple game, a platformer level, collect coins, reach the exit, survive for a minute, a race against the clock, a kart race against rivals, a stealth level, a rhythm game, drive a car, tower defence, a boulder puzzle, a farm, a turn-based fight, a shooter, a deathmatch with bots, a quick game', quickCard],
   ['gameworld-brief', 'The Game Brief', 'what the game is about, above its genre: the motivations and labours, and the orders they make for the composer', 'what my game is about, the story and its shape, save the princess, storm the citadel, catch them all', briefCard],

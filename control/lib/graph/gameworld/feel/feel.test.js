@@ -136,9 +136,10 @@ describe('the report', () => {
 
 describe('a sprinting feel lowers its dodge onto the sprint\'s key and stamina', async () => {
   const { lowerFeel, feelCard, STAMINA } = await import('./lower.js');
-  it('the dash, its frames and speed, a second of stamina, never the whole gauge; carried, not lost', () => {
-    const L = lowerFeel(feelCard({ pole: 'ebon-spirits', toward: 'fallen-angel', t: 0.4 }));
-    expect(L.rule).toMatchObject({ stamina: true, dodge: true, dodgeBoostCost: STAMINA.dodge, dodgeOverheat: false });
+  it('the dash, its frames and speed, the card\'s share of stamina (a second by default), never the whole gauge; carried, not lost', () => {
+    const C = feelCard({ pole: 'ebon-spirits', toward: 'fallen-angel', t: 0.4 }), L = lowerFeel(C);
+    expect(L.rule).toMatchObject({ stamina: true, dodge: true, dodgeBoostCost: C.stamina?.dodge ?? STAMINA.dodge, dodgeOverheat: false });
+    expect(lowerFeel(feelCard('fallen-angel')).rule.dodgeBoostCost).toBe(STAMINA.dodge);
     expect(L.rule.dodgeDur).toBeGreaterThan(0.1); expect(L.rule.dodgeSpeed).toBeGreaterThan(0);
     expect(L.carried).toContain('dodge');
     expect(L.lost.map((x) => x.field)).not.toContain('dodge');

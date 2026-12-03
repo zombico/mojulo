@@ -102,7 +102,8 @@ describe('normalizeHud — the widget language over events.hud', () => {
   it('the closed lists are what the cards say', () => {
     expect(HUD_SLOTS).toEqual(['top-left', 'top', 'top-right', 'center', 'bottom-left', 'bottom', 'bottom-right']);
     expect(HUD_KINDS).toEqual(['text', 'counter', 'bar', 'clock', 'stars']);
-    expect(MOMENT_KINDS).toEqual(['banner', 'toast', 'title']);
+    // (a place: the location toast, a toast that knows it is a place, its name and a quiet line at the side)
+    expect(MOMENT_KINDS).toEqual(['banner', 'toast', 'title', 'place']);
     expect(TITLE_THEME_IDS).toEqual(['arcade', 'pixel', 'cel', 'cartoon', 'cinematic', 'speed']);
     // every theme is whole: a carve, an entrance, an edge, a colour and a time from the closed lists
     for (const [id, T] of Object.entries(TITLE_THEMES)) {

@@ -516,13 +516,25 @@ export function assembleStoreys(manifest, ctx, plan, assemble) {
   const fires = parts.flatMap(({ z, P: Q }) => (Q.fireSources || []).map((f) => lift(f, z)));
   const mote = parts.map(({ z, P: Q }) => Q.motes && { ...Q.motes, boxes: Q.motes.boxes.map((b) => [b[0], b[1], r5(b[2] + z), b[3], b[4], r5(b[5] + z)]), lights: Q.motes.lights.map((l) => [l[0], l[1], r5(l[2] + z), l[3]]) }).filter(Boolean);
   const lamps = parts.flatMap(({ z, P: Q }) => (Q.flicker ? Q.flicker.lamps.map((l) => lift(l, z)) : []));
+  // (each storey's great windows' shafts, channels/shafts.js: lifted to its storey)
+  const up = (pt, z) => [pt[0], pt[1], r5(pt[2] + z)];
+  const shafts = parts.flatMap(({ z, P: Q }) => (Q.shafts || []).map((sh) => ({ ...sh, a: sh.a.map((pt) => up(pt, z)), b: sh.b.map((pt) => up(pt, z)) })));
+  // (a form room's lamps, every storey's, each lifted to its storey: the page lights its bodies by them where they stand and
+  // throws their shade from them, scene/channels/form.js and channels/controllable; the ground's alone came through
+  // before, so a body upstairs stood in no lamp's light and cast no shade. The sun, a light at no distance, once)
+  const formRoom = g.form && g.form.room && parts.length > 1 ? {
+    ...g.form.room,
+    lights: [...(g.form.room.lights || []), ...parts.slice(1).flatMap(({ z, P: Q }) => (Q.form?.room?.lights || []).filter((l) => !(l.radius >= 1e8)).map((l) => ({ ...l, at: up(l.at, z) })))],
+    ...(parts.some(({ P: Q }) => Q.form?.room?.figures) ? { figures: true } : {}),
+  } : null;
   // (a biocube's indoor fauna, era/biocube-fauna.js: each storey's critters along its own walls, on its floor)
   const critters = (k) => parts.flatMap(({ z, P: Q }) => (Q.fauna && Q.fauna[k] ? Q.fauna[k].runs.map((r) => [...r.slice(0, 5), r5(r[5] + z)]) : []));
   const fauna = parts.find(({ P: Q }) => Q.fauna)?.P.fauna, kinds = fauna ? ['roaches', 'mice'].filter((k) => critters(k).length) : [];
   return {
     ...g,
     ...(composed ? { compose: composed } : {}),
-    faces, lights, colliders, anchors: [...anchors, ...stairs, ...(plan.lifts ?? []).map((x) => ({ id: `lift-${x.lower}-${x.upper}`, kind: 'lift', room: x.lower, between: [x.lower, x.upper], rect: x.rect.slice(), at: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z0]), to: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z1]), rise: x.rise }))], rooms,
+    ...(formRoom ? { form: { ...g.form, room: formRoom } } : {}),
+    faces, lights, colliders, anchors: [...anchors, ...stairs, ...(plan.lifts ?? []).map((x, i, all) => ({ id: `lift-${x.lower}-${x.upper}${all.slice(0, i).some((y) => y.lower === x.lower && y.upper === x.upper) ? `-${i + 1}` : ''}`, kind: 'lift', room: x.lower, between: [x.lower, x.upper], rect: x.rect.slice(), at: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z0]), to: P([(x.rect[0] + x.rect[2]) / 2, (x.rect[1] + x.rect[3]) / 2, x.z1]), rise: x.rise }))], rooms,
     ...(cutouts.length ? { cutouts } : {}),
     ...(g.doors || parts.some(({ P: Q }) => Q.doors) ? { doors: parts.flatMap(({ z, P: Q }) => (Q.doors || []).map((d) => lift(d, z))) } : {}),
     ...(parts.some(({ P: Q }) => Q.items) ? { items: parts.flatMap(({ z, P: Q }) => (Q.items || []).map((it) => lift(it, z))) } : {}),
@@ -534,6 +546,7 @@ export function assembleStoreys(manifest, ctx, plan, assemble) {
     ...(parts.some(({ P: Q }) => Q.barriers) ? { barriers: parts.flatMap(({ s, z, P: Q }) => (Q.barriers || []).map((b) => ({ ...lift(b, z), ...(s > 0 && b.of ? { of: `${b.of}@${s}` } : {}) }))) } : {}),
     ...(mote.length ? { motes: { ...mote[0], count: Math.min(3200, mote.reduce((a, m) => a + m.count, 0)), boxes: mote.flatMap((m) => m.boxes), lights: mote.flatMap((m) => m.lights).slice(0, 48) } } : {}),
     ...(lamps.length ? { flicker: { lamps: lamps.slice(0, 8) } } : {}),
+    ...(shafts.length ? { shafts } : {}),
     ...(kinds.length ? { fauna: { seed: fauna.seed, ...Object.fromEntries(kinds.map((k) => [k, { ...parts.find(({ P: Q }) => Q.fauna && Q.fauna[k]).P.fauna[k], runs: critters(k) }])) } } : {}),
     storeys: plan.storeys.map((st) => ({ index: st.index, z0: st.z0, rooms: [...ids(st.index)] })),
     ...(manifest._program ? { program: manifest._program } : {}),

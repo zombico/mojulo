@@ -34,6 +34,8 @@
  * Pure: the world in, the sheet out. A game with no `music` is asked nothing by a run: its levels are what they were.
  */
 import { readGameworld } from './world.js';
+import { TASKS_GAUNTLET } from './tasks.js';
+import { arenaSealVar } from '../game/wave-gauntlet.js';
 import { gameStages } from './levels.js';
 import { worldFlow } from './game-flow.js';
 import { defaultFlow } from '../game/flow.js';
@@ -106,9 +108,11 @@ function spot(world, G) {
     // (a world of party battles, battles.js: every level fought but its hub, the boss's on its last; played while a fight is
     // up, audio.tension held by rpg.battle: runner.js sheetOf)
     const party = !!G.battles && G.battles.on !== 'board' && id !== G.hub;
-    if (L.foes !== undefined || L.goal?.gauntlet || party) out.push({ id: `fight:${id}`, by: 'foes', for: `the fights of '${id}'`, role: 'battle', loop: true, level: id });
+    // (a building fought room by room, its goal's tasks: its fights, and its boss's own piece where a fight is a boss's)
+    const fought = (L.goal?.tasks ?? []).some((t) => t && t.fight !== undefined), tasksBoss = tasksBossArena(G, id) !== null;
+    if (L.foes !== undefined || L.goal?.gauntlet || party || fought) out.push({ id: `fight:${id}`, by: 'foes', for: `the fights of '${id}'`, role: 'battle', loop: true, level: id });
     // (a side map's boss too: its room's own piece, the fights' before it)
-    if (L.goal?.boss || L.sidemap?.boss || (party && G.battles.boss && i === ids.length - 1)) out.push({ id: `boss:${id}`, by: 'foes', for: `the boss of '${id}'`, role: 'boss', loop: true, level: id });
+    if (L.goal?.boss || L.sidemap?.boss || tasksBoss || (party && G.battles.boss && i === ids.length - 1)) out.push({ id: `boss:${id}`, by: 'foes', for: `the boss of '${id}'`, role: 'boss', loop: true, level: id });
   });
   // the outcomes
   out.push({ id: 'victory', by: 'build', for: 'a level won', role: 'stinger', loop: false }, { id: 'defeat', by: 'build', for: 'a level lost', role: 'stinger', loop: false });
@@ -170,6 +174,14 @@ export function cueSheet(world, { game = null } = {}) {
   return { direction: D, identity, requests: rows, owed, unasked: Object.keys(own).filter((id) => !asked.has(id)) };
 }
 
+/** a building level's boss arena, fought room by room (its goal's tasks, tasks.js): the index among its fights of the one
+ *  whose kind is a boss's, or null */
+function tasksBossArena(G, level) {
+  const T = (G.levels?.[level]?.goal?.tasks ?? []).filter((t) => t && t.fight !== undefined);
+  const k = T.findIndex((t) => G.fights?.[t.fight]?.kind === 'boss');
+  return k < 0 ? null : k;
+}
+
 /**
  * A level's score from the sheet, for its audio: its place under it, its fights (or its boss) coming in with the
  * tension (beats/adaptive-music.js); a side map's boss its own piece, once its room has shut behind the hero (`boss`). Null: a game with no `music`, or a level whose place is silent.
@@ -178,10 +190,11 @@ export function levelScore(world, level, { game = null, sheet = null } = {}) {
   const G = readGameworld(world);
   if (!onScore(G)) return null;
   const S = sheet ?? cueSheet(world, { game }), at = (id) => S.requests.find((r) => r.id === id)?.cue ?? null;
-  // (a side map's boss has its own room: its piece comes in once the room shuts behind the hero, the fights' before it)
-  const room = !!G.levels?.[level]?.sidemap?.boss, boss = room ? at(`boss:${level}`) : null;
+  // (a side map's boss has its own room: its piece comes in once the room shuts behind the hero, the fights' before it;
+  // a building fought room by room, once its boss's arena is sealed: tasks.js's gauntlet, `bossVar`)
+  const arena = tasksBossArena(G, level), room = !!G.levels?.[level]?.sidemap?.boss || arena !== null, boss = room ? at(`boss:${level}`) : null;
   const place = at(`level:${level}`), fight = room ? at(`fight:${level}`) ?? boss : at(`boss:${level}`) ?? at(`fight:${level}`);
   if (!place && !fight) return null;
-  if (place && fight && boss) return { soundtrack: place, combat: fight, boss };
+  if (place && fight && boss) return { soundtrack: place, combat: fight, boss, ...(arena !== null ? { bossVar: arenaSealVar(TASKS_GAUNTLET, arena) } : {}) };
   return place ? { soundtrack: place, ...(fight ? { combat: fight } : {}) } : { soundtrack: fight };
 }

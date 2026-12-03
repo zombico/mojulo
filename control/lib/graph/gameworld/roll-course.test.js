@@ -16,7 +16,7 @@ import { MEADOWMARK_HERO } from './examples.js';
 // Two heroes, chosen from the shelf by what they are: the first on the pinball base, the first on its feet that cannot
 // jump a block.
 const poles = Object.keys(POLES);
-const MOMENTUM = poles.find((p) => POLES[p].base === 'pinball'), FOOT = poles.find((p) => !feelRule(p).airJumps && feelRule(p).jumpSpeed < 4);
+const MOMENTUM = poles.find((p) => POLES[p].base === 'pinball'), FOOT = poles.filter((p) => !feelRule(p).airJumps && !feelRule(p).noJump && feelRule(p).jumpSpeed < 4).sort((a, b) => feelRule(b).jumpSpeed - feelRule(a).jumpSpeed)[0];   // (the highest of the low jumps: a card with no jump has no hurdle to be asked)
 
 describe('the hero\'s pace, measured', () => {
   const P = paceOf(MOMENTUM);

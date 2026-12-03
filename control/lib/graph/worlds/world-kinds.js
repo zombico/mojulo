@@ -70,7 +70,7 @@ import { locomotionClips } from '@/lib/graph/polygonizer/hero-motion';
 import { validateRig, bindLayered, packLayeredRig, rigNodesAt, boneFrames, layeredClip, plantedFoot } from '@/lib/graph/polygonizer/station-loft-rig';
 import { isSwing, SWING_HAND, swingClassOfKeys, swingPhases, swingTiming, swingClass, HELD_SWINGS, MOVE_SWINGS, HELD_STRIKE, swingClipKeys, fitSwing } from '@/lib/graph/polygonizer/hero-swing';
 import { footStrikeKeys } from '@/lib/graph/polygonizer/hero-foot-strike';
-import { swingBody, aimSwingKeys, reachGuard, moveClip, readyClip, strikeMoveClip, strikeReadyClip, aimClip, carryArm, carryClip, SWING_BODY, artTiming } from '@/lib/graph/polygonizer/hero-swing-body';
+import { swingBody, aimSwingKeys, reachGuard, moveClip, readyClip, strikeMoveClip, strikeReadyClip, aimClip, carryArm, carryClip, offhandClip, SWING_BODY, artTiming } from '@/lib/graph/polygonizer/hero-swing-body';
 // A SWING AIMED AT A HEIGHT (a foe's strike zone, foes/zones.js): its strike's arm pitch searched (a bisection, the
 // weapon's tip falling as the pitch falls) until `tipZ` of the keys stands at `aim.height`; at the nearest bound where
 // the height is past what the arm reaches; its own guess where the tip cannot be read
@@ -1058,7 +1058,7 @@ export const WORLD_KINDS = {
         // own verb at the item's class, fitted to the window (fitSwing: the strike as the window opens), at the world's game
         // type when it names one; each knows its blow (`move`). The strike's numbers ride the body (`held`) for the world to
         // arm the rule with. None asked, or nothing held ⇒ as before.
-        let held = null, carried = false;
+        let held = null, carried = false, offStance = null;
         const hg = ctx.swings && gear ? gear.find((x) => x.slot === 'right' && (x.hold === 'blade' || x.hold === 'haft')) : null;
         if (hg) {
           const cls = swingClass({ item: hg.item, mass: hg.trace.dials?.mass ?? 1, share: hg.trace.length / 167.4 }), from = ctx.swings.contact[0];
@@ -1112,6 +1112,11 @@ export const WORLD_KINDS = {
             const arm = carryArm({ R, rigNodesAt, boneFrames, tip });
             if (arm) { carried = true; for (const g of CARRY_GAITS) if (clipsIn[g]) clipsIn = { ...clipsIn, [g]: carryClip(clipsIn[g], arm, layeredClip, R) }; }
           }
+          // (and the OFF ARM held where the stance holds it, a weapon's `offhand: 'still'`: the shield carried, not
+          // pumped with the stride; absent, the off arm swings with the gait as before)
+          // (its stance read here, the arm held below once every carry of the gaits is laid)
+          const rd0 = (ctx.swings.readies ?? [{ clip: 'mv_ready' }]).find((rd) => !rd.strike);
+          if (ctx.swings.offhand === 'still' && rd0 && typeof swings[rd0.clip] === 'function') offStance = swings[rd0.clip](0);
           held = { item: hg.item, class: cls, reach: Math.round((hg.length + 0.65) * 100) / 100, seconds: HELD_STRIKE[cls].seconds, damage: HELD_STRIKE[cls].damage };
         }
         // A FOOT STRIKE fired as a second attack (ctx.swings.fire, a foe's stomp: foes/attacks.js, hero-foot-strike.js
@@ -1134,6 +1139,9 @@ export const WORLD_KINDS = {
           const arm = carryArm({ R, rigNodesAt, boneFrames, tip: q ? gearRestPoint(hb, q) : null });
           if (arm) for (const g of RUN_GAITS) if (clipsIn[g]) clipsIn = { ...clipsIn, [g]: carryClip(clipsIn[g], arm, layeredClip, R) };
         }
+        // THE OFF ARM HELD (a weapon's `offhand: 'still'`, read off its stance above): over every gait, the walk, the run
+        // and the sprint, the off arm where the stance holds it (hero-swing-body.js offhandClip); absent, as it was
+        if (offStance) for (const g of CARRY_GAITS) if (clipsIn[g]) clipsIn = { ...clipsIn, [g]: offhandClip(clipsIn[g], offStance, layeredClip, R) };
         // A MOVESET's body strikes (`swings.moves` with `strike`: the fist's, hero-swing-body.js strikeMoveClip): the punch
         // and boxing solvers' clips on this rig, its footwork over them, and the fist's fighting stance; whatever the hand
         // holds (the fist's hero is the sheathed one)

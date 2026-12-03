@@ -18,6 +18,7 @@ import { SYSTEMS, SYSTEM_IDS } from './systems.js';
 import { CUE_WHEN, CUE_THEN, SAY_AS, lowerCues, ANCHOR_REACH } from './cues.js';
 import { SPOT_POSES } from './cast.js';
 import { MENU_KINDS, MENU_IDS } from './menus.js';
+import { ITEM_KINDS } from './items.js';
 import { SCENE_BEATS, SHOT_FRAMES, SHOT_MOVES } from './scenes.js';
 import { LOOK_NAMES, LOOK_LAYERS } from '../elements/elements.js';
 import { PUFFS } from '../elements/moments.js';
@@ -175,7 +176,8 @@ function cuesCard() {
     '  effects when one does not (a pad that builds for gold: if: { var: \'gold\', gte: 5 }, then: [{ add: \'gold\', by: -5 }, …]).',
     'THINGS FOUND (a walk of memories, a scavenger hunt): each thing opens its menu every time it is used and counts once;',
     '  the counting cue fires on the first one\'s cue:<id> with once: true, never as a second use of the same place; the',
-    '  ending reads the count. One use cue per thing, one counting cue per thing, one ending:',
+    '  ending reads the count; the things need no play.items (an item is what goes in the bag; its kind, card ui-menus).',
+    '  One use cue per thing, one counting cue per thing, one ending:',
     `  ${JSON.stringify(found.cues)}`,
     `  (with its menu: ${JSON.stringify(found.menus)}; lowered, it adds ${Object.keys(lowerCues(found)).join(', ')})`,
     'USE ZONES THAT OVERLAP: one press of the interact key answers ONE place, the one whose centre is nearest the walker.',
@@ -242,8 +244,9 @@ function menusCard() {
     'NO LOOK OF ITS OWN: the world\'s UI guide (play.ui) dresses every menu as it dresses the parts; style keys are refused.',
     'The page draws them over the play and they answer the keys (arrows or W / S, Enter, Esc) and the pad; while one is up',
     'the world and its clock stand still.',
-    'ITEMS: play.items: { <id>: { name?, form?, kind?, about?, use?: effects, value? } }; any word is an item (its name and',
-    '  glyph derived). What is held is counted on the bus, held:<holder>:<item> (the bag, a chest\'s or a counted shop\'s',
+    `ITEMS: play.items: { <id>: { name?, form?, kind?: ${Object.keys(ITEM_KINDS).join(' | ')}, about?, use?: effects, value? } };`,
+    '  kind is thing by default (any other word is refused); a thing found only to open its menu needs no item at all. Any',
+    '  word is an item (its name and glyph derived). What is held is counted on the bus, held:<holder>:<item> (the bag, a chest\'s or a counted shop\'s',
     '  own), so a cue\'s if, a {var} and the HUD read it. shop, chest and inventory are VIEWS: live rows (none held, not',
     '  drawn), accept does the row\'s verb (buy, take, use) and the menu stays up; a guard that fails says why (a toast).',
     '  A collect\'s pickups count into the bag. Cue effects give and use move items too.',
@@ -301,6 +304,7 @@ function scenesCard() {
     `  beats, in order: ${Object.entries(SCENE_BEATS).map(([k, v]) => `${k} (${v})`).join('; ')}`,
     `  frame   ${Object.entries(SHOT_FRAMES).map(([k, v]) => `${k} (${v})`).join('; ')}`,
     `  move    ${Object.entries(SHOT_MOVES).map(([k, v]) => `${k} (${v})`).join('; ')}`,
+    '  from    a set camera: a point [x, y, z?] or a spot it stands at, turning with them (a ship, a walk away)',
     'The words are a slot: a line without say shows a placeholder, [Mayor: line 1]. Write say when the creator asks.',
     'A scene fires scene-end:<id> as it ends, so a cue can follow on ({ on: \'scene-end:<id>\' }).',
     'A choice: { choose: { who?, say?, options: [{ say?, sets?: [flag], beats? }] } } (2 to 4). The question stays in the',

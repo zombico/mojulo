@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readMegaworld, megaworldLinks, megaworldLaws, stampMegaworld, atlasOf, coreOf, ATLAS_SLICE } from './megaworld.js';
+import { readMegaworld, megaworldLinks, megaworldLaws, stampMegaworld, atlasOf, coreOf, worldPlaces, worldBearing, ATLAS_SLICE, WORLD_STEP } from './megaworld.js';
 import { gameStages, gameStore, gameLevels, mapPlan, stageLevelOrder, storyCarried } from './levels.js';
 import { readGameworld } from './world.js';
 import { validateGameManifest } from '../game/game-manifest.js';
@@ -96,5 +96,46 @@ describe('the megaworld', () => {
     expect(Lv.find((l) => l.ref === 'ref-town').exits.filter((x) => x.crossing)).toEqual([expect.objectContaining({ to: 'ref-meadows', crossing: { by: 'ship' } })]);
     expect(Lv.find((l) => l.ref === 'ref-meadows').exits.filter((x) => x.crossing)).toEqual([expect.objectContaining({ to: 'ref-town', crossing: { by: 'ship' } })]);
   });
-});
 
+  it('lays each zone on one world plane: joined zones a step apart, the core at the middle, an isle across the sea', () => {
+    const S = WORLD_STEP, d = (P, a, b) => worldBearing(P, a, b).distance;
+    // (a mandala: concentric, each inner zone beside the outer one it joins, the core at the middle)
+    const big = { shape: 'mandala', rings: [['a', 'b', 'c', 'd'], ['e', 'f'], ['g']] }, P = worldPlaces(big, { seed: 7 });
+    expect(Object.keys(P).sort()).toEqual(big.rings.flat().sort());
+    expect(P.g).toMatchObject({ x: 0, y: 0, ring: 2 });
+    for (const [z, r] of [['a', 2], ['e', 1]]) expect(Math.hypot(P[z].x, P[z].y)).toBeCloseTo(r * S, 1);
+    for (const l of megaworldLinks(big)) {
+      const ring = big.rings.find((r) => r.includes(l.from));
+      expect(d(P, l.from, l.to)).toBeLessThan(1.6 * S);
+      for (const o of ring) expect(d(P, l.from, l.to)).toBeLessThanOrEqual(d(P, o, l.to) + 1e-6);
+    }
+    // (one zone setting out: its inner ring spreads a step either side of its bearing, not round the world)
+    const Q = worldPlaces(M);
+    expect(d(Q, 'town', 'woods')).toBeLessThan(d(Q, 'town', 'citadel'));
+    expect(d(Q, 'woods', 'meadows')).toBeCloseTo(2 * S * Math.sin(0.5), 0);
+    // (a chain bends gently, a step a zone; a hub's spokes and an open ring a step apart)
+    const C = worldPlaces({ shape: 'chain', rings: [['a'], ['b'], ['c'], ['d']] }, { seed: 3 });
+    for (const [a, b] of [['a', 'b'], ['b', 'c'], ['c', 'd']]) expect(d(C, a, b)).toBeCloseTo(S, 1);
+    const legs = [['a', 'b'], ['b', 'c'], ['c', 'd']].map(([a, b]) => worldBearing(C, a, b).bearing);
+    for (let i = 1; i < legs.length; i++) expect(Math.abs(Math.atan2(Math.sin(legs[i] - legs[i - 1]), Math.cos(legs[i] - legs[i - 1])))).toBeLessThanOrEqual(0.25 + 1e-3);
+    const H = worldPlaces({ shape: 'hub', rings: [['h'], ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'i']] });
+    expect(H.h).toMatchObject({ x: 0, y: 0 });
+    expect(d(H, 'a', 'b')).toBeCloseTo(S, 1);
+    expect(d(H, 'h', 'a')).toBeGreaterThan(S);
+    const O = worldPlaces({ shape: 'open', rings: [['a', 'b', 'c']] });
+    for (const [a, b] of [['a', 'b'], ['b', 'c'], ['c', 'a']]) expect(d(O, a, b)).toBeCloseTo(S, 1);
+    // (an isle reached only aboard: two steps out, away from the middle; a crossing between ringed zones moves neither)
+    const I = worldPlaces({ ...M, crossings: [{ from: 'town', to: 'isle', by: 'ship' }, { from: 'woods', to: 'citadel', by: 'airship' }] });
+    expect(I.isle).toMatchObject({ ring: null, by: 'ship' });
+    expect(d(I, 'town', 'isle')).toBeCloseTo(2 * S, 1);
+    expect(Math.hypot(I.isle.x, I.isle.y)).toBeGreaterThan(Math.hypot(I.town.x, I.town.y));
+    expect(I.citadel).toEqual(Q.citadel);
+    // (the seed turns the whole, nothing else: the same seed the same bytes; reciprocal bearings)
+    expect(worldPlaces(big, { seed: 7 })).toEqual(P);
+    const P2 = worldPlaces(big, { seed: 8 });
+    expect(P2.a).not.toEqual(P.a);
+    expect(d(P2, 'a', 'e')).toBeCloseTo(d(P, 'a', 'e'), 1);
+    const there = worldBearing(P, 'a', 'e').bearing, back = worldBearing(P, 'e', 'a').bearing;
+    expect(Math.abs(Math.cos(there - back) + 1)).toBeLessThan(1e-9);
+  });
+});

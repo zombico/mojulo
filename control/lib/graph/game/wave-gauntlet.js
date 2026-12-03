@@ -30,6 +30,28 @@
  *   an arena's `seals`   the same, held only while THAT arena stands: from its beginning (its `enter`, or its first
  *                        wave) to its last wave down. Fights along a level, each sealing its own room's doorways
  *   an arena's `start`   where a death in it puts the player (the gauntlet's `start` unsaid)
+ *   skip                 true: a later arena walked into before its turn begins (those before it, not yet entered,
+ *                        passed by and never woken): a level the player walks as they like, its boss never missed; a
+ *                        fight under way is never left (the arena waiting to be entered is the only one passed)
+ *
+ * THE KNIGHT'S REST (the Ebon Spirits rail, 1130): two more settings, each absent adding nothing.
+ *   rests        [{ at, arena, radius? }]: the shrines along the way, each before the arena it names. Walked into, it
+ *                is the REST: the hp full, the flasks refilled (the `rest` op, worlds/controllable/flask.js), and the
+ *                checkpoint (`gauntlet:rest` { rest }). A death goes back to the last shrine rested at: every arena from
+ *                its own on begun again (their foes put away and stood again, their seals down), the player put at the
+ *                shrine, the flasks refilled; before any rest, the arena's (or the checkpoint's) as above. A boss is
+ *                never behind a shrine it was felled before: a shrine after it is the level's to lay (gameworld's)
+ *   struck       { shake }: each blow the player takes shakes the camera that hard (0..1), a third of a second
+ *   flask        { heal, charges? }: a flask drunk (`flask:drunk`, flask.js) gives back `heal` of the hp, the hp its
+ *                cap; with `charges`, the flasks left counted on the HUD (down at each drink begun, `flask:drink`; full
+ *                again at a rest and at a death)
+ *   an arena's `gate` { color?, w?, h? }: how its seals look, the veil across its doorways (the fog gate): its colour (a
+ *                dark red unsaid) and its size in metres
+ *   an arena's `kin`  ['<entity id>']: the foes it puts away with its own at a death and never wakes or counts (a
+ *                summoner's summons, called by it: worlds/controllable/summon.js), so a duel begun again begins clean
+ *   shortcuts    [{ at, open, back?, radius? }]: the ONE-WAY DOORS, a seal at `at` shut from the start, a walker turned
+ *                away (put `back`); the far side reached (`open`, its zone), it opens for good (`gauntlet:shortcut`
+ *                { shortcut }): the way back to a shrine made short
  *
  * Params:
  *   { id?: 'gauntlet', arenas: [{ waves: [{ foes: ['<entity id>' | { id, at }], after? }], after?, enter? }],
@@ -39,6 +61,7 @@
  *   a foe `{ id, at }`: where it is spawned (a reset stands it there again); a bare id spawns where it stands
  *
  *   gauntletNames(id)           → { seal, exit }   the names it gives its things
+ *   arenaSealVar(id, a)         → the bus var set (1) while arena `a` stands sealed, its seals up
  *   gauntletWaves(p)            → [{ arena, wave, foes }] the waves in order, flat
  *   lowerWaveGauntlet(p, ctx)   → { world, on, emits, audit? }   (game/mechanics.js registers it)
  *
@@ -52,6 +75,8 @@ const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const isVec = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 
 export const gauntletNames = (id) => ({ seal: `${id}-seal`, exit: `${id}-exit` });
+/** the bus var set (1) while arena `a`'s seals stand, from its beginning to its last wave's clear (`${pre}_s${a}` below) */
+export const arenaSealVar = (id, a) => `__wg_${id}_s${a}`;
 
 /** The waves in order, flat: each its arena's index, its own within the arena, and its foes ({ id, at? }). */
 export function gauntletWaves(p) {
@@ -87,10 +112,14 @@ export function lowerWaveGauntlet(p, ctx) {
   const enters = p.arenas.map((A) => A.enter ?? null), entered = enters.some(Boolean);
   enters.forEach((e, a) => { if (e !== null && !(e && isVec(e.at) && (e.radius === undefined || (Number.isFinite(e.radius) && e.radius > 0)))) fail(`arenas[${a}].enter is { at: [x, y, z], radius? }: where the player walks in to begin it`); });
   if (entered && pace === 'timed') fail('a timed gauntlet\'s waves come on the clock: no arena waits to be entered');
+  if (p.skip !== undefined && typeof p.skip !== 'boolean') fail('skip is true or false: whether a later arena walked into before its turn begins (those before it passed by)');
+  if (p.skip && !entered) fail('skip passes arenas by on the way to one walked into: its arenas wait to be entered (enter)');
   const sealsOk = (L) => Array.isArray(L) && !L.some((q) => !(q && isVec(q.at) && (q.back === undefined || isVec(q.back)) && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0))));
   p.arenas.forEach((A, a) => {
     if (A.seals !== undefined && !sealsOk(A.seals)) fail(`arenas[${a}].seals is [{ at: [x, y, z], radius?, back? }]: the ways held while it stands`);
     if (A.start !== undefined && !isVec(A.start)) fail(`arenas[${a}].start is [x, y, z]: where a death in it puts the player`);
+    if (A.kin !== undefined && !(Array.isArray(A.kin) && A.kin.every((k) => typeof k === 'string' && k))) fail(`arenas[${a}].kin is ['<entity id>']: the foes it puts away at a death and never wakes (a summoner's)`);
+    if (A.gate !== undefined && !(A.gate && typeof A.gate === 'object' && (A.gate.color === undefined || /^#[0-9a-fA-F]{6}$/.test(A.gate.color)) && ['w', 'h'].every((k) => A.gate[k] === undefined || (Number.isFinite(A.gate[k]) && A.gate[k] > 0 && A.gate[k] <= 12)))) fail(`arenas[${a}].gate is { color?: '#rrggbb', w?, h? }: how its seals look, the fog gate across its doorways`);
   });
   const seals = p.seals === undefined ? [] : p.seals;
   if (!Array.isArray(seals) || seals.some((q) => !(q && isVec(q.at) && (q.back === undefined || isVec(q.back)) && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0))))) fail('seals is [{ at: [x, y, z], radius?, back? }]: the other ways held while it stands');
@@ -99,6 +128,16 @@ export function lowerWaveGauntlet(p, ctx) {
   if (!['arena', 'fail'].includes(death)) fail("death is 'arena' (begin it again) or 'fail' (the level is lost)");
   if (pace === 'timed' && death === 'arena') fail("a timed gauntlet's waves keep coming: its death fails the level (death: 'fail')");
   const hp0 = Number.isFinite(p.hp) && p.hp > 0 ? p.hp : 100, hits = Number.isFinite(p.hits) && p.hits > 0 ? p.hits : 20;
+  const rests = p.rests === undefined ? [] : p.rests;
+  if (!Array.isArray(rests) || rests.some((q) => !(q && isVec(q.at) && Number.isInteger(q.arena) && q.arena >= 0 && q.arena < p.arenas.length && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0)) && (q.planar === undefined || typeof q.planar === 'boolean')))) fail(`rests is [{ at: [x, y, z], arena: 0..${p.arenas.length - 1}, radius?, planar? }]: the shrines, each before the arena it names`);
+  if (rests.length && death === 'fail') fail("rests are where a death goes back to: a gauntlet whose death fails the level has none (death: 'arena')");
+  // (a blow taken SHAKES the camera, opt-in `struck: { shake }`: k 0..1 a hit, over a third of a second)
+  const ST = p.struck;
+  if (ST !== undefined && !(ST && Number.isFinite(ST.shake) && ST.shake > 0 && ST.shake <= 1 && Object.keys(ST).every((k) => k === 'shake'))) fail('struck is { shake } (0 to 1: how hard the camera shakes at each blow the player takes)');
+  const FL = p.flask;
+  if (FL !== undefined && !(FL && Number.isFinite(FL.heal) && FL.heal > 0 && FL.heal <= 1 && (FL.charges === undefined || (Number.isInteger(FL.charges) && FL.charges > 0)) && Object.keys(FL).every((k) => ['heal', 'charges'].includes(k)))) fail('flask is { heal (the share of the hp a flask drunk gives back, above 0 and at most 1), charges? (the flasks, counted on the HUD) }');
+  const shortcuts = p.shortcuts === undefined ? [] : p.shortcuts;
+  if (!Array.isArray(shortcuts) || shortcuts.some((q) => !(q && isVec(q.at) && isVec(q.open) && (q.back === undefined || isVec(q.back)) && (q.radius === undefined || (Number.isFinite(q.radius) && q.radius > 0))))) fail('shortcuts is [{ at: [x, y, z], open: [x, y, z], back?, radius? }]: a door shut from this side, opened from the far side');
   const N = gauntletNames(id), A = p.arenas.length, pre = `__wg_${id}`, at = `${pre}_arena`, waveV = (k) => `${pre}_d${k}`;
   const waveE = (k) => `gauntlet:wave:${id}:${k}`, clearedE = (k) => `${pre}:cleared:${k}`, clearE = `gauntlet:clear:${id}`;
   const world = { vars: { [at]: 0, [`${pre}_open`]: 0, [`${pre}_down`]: 0, hp: hp0 }, reactions: [], watches: [], sequences: [], hud: [], entities: [], sources: [], initial: [{ type: `${pre}:go` }] };
@@ -111,6 +150,9 @@ export function lowerWaveGauntlet(p, ctx) {
       if (!e) return;
       const zone = `${id}-enter-${a}`;
       world.sources.push({ type: 'zone', zone, at: e.at.slice(), radius: Number.isFinite(e.radius) ? e.radius : 3, planar: true, watch: ctx.player });
+      // (SKIP: walked into before its turn, while an arena before it waits to be entered (none fought now), it is armed:
+      // those before it are passed by, never woken; a level walked as the player likes, its boss never missed)
+      if (p.skip && a) for (let b = 0; b < a; b++) if (enters[b]) world.reactions.push({ on: 'enter', match: { zone }, if: { var: arm, eq: b }, do: 'set', var: arm, to: a });
       world.reactions.push({ on: 'enter', match: { zone }, if: { var: arm, eq: a }, do: 'emit', type: inE(a) }, { on: inE(a), do: 'set', var: arm, to: -1 },
         { on: inE(a), do: 'emit', type: a ? waveE(firstOf(a)) : `${pre}:go` });
     });
@@ -124,7 +166,8 @@ export function lowerWaveGauntlet(p, ctx) {
     world.vars[waveV(k)] = 0;
     // the wave: its arena said, its foes woken (where it names them), its count of downs
     world.reactions.push({ on: waveE(k), do: 'set', var: at, to: x.arena });
-    world.reactions.push({ on: waveE(k), do: 'emit', type: 'wave', n: x.wave + 1, of: p.arenas[x.arena].waves.length, arena: x.arena + 1, arenas: A });
+    world.reactions.push({ on: waveE(k), do: 'emit', type: 'wave', n: x.wave + 1, waves: p.arenas[x.arena].waves.length, arena: x.arena + 1, arenas: A });
+    // (its count is `waves`: `of` is a word of the bus's own (worlds/event-bus.js RESERVED), never carried on an event)
     for (const f of x.foes) {
       world.reactions.push({ on: waveE(k), do: 'ctrl', op: 'spawn', who: f.id, fresh: true, ...(f.at ? { at: f.at.slice() } : {}) });
       world.reactions.push({ on: 'down', match: { entity: f.id }, do: 'inc', var: waveV(k), by: 1 }, { on: 'down', match: { entity: f.id }, do: 'inc', var: `${pre}_down`, by: 1 });
@@ -159,10 +202,62 @@ export function lowerWaveGauntlet(p, ctx) {
   if (p.hold) world.reactions.push({ on: 'down', match: { entity: p.hold }, do: 'emit', type: `gauntlet:fallen:${id}`, what: p.hold });
   // death: the gauntlet's own hp, a hit's cost; at none, the arena (or its checkpoint) begins again, or the level is lost
   world.reactions.push({ on: `hit:${ctx.player}`, do: 'inc', var: 'hp', by: -hits, min: 0 });
+  // (and the camera shaken by it, where the gauntlet says so: a blow taken is felt, cast.js `shake`)
+  if (ST) world.reactions.push({ on: `hit:${ctx.player}`, do: 'ctrl', op: 'shake', k: ST.shake, for: 0.3 });
+  // (a flask drunk: its share of the hp back, the hp its cap)
+  if (FL) world.reactions.push({ on: 'flask:drunk', match: { entity: ctx.player }, do: 'inc', var: 'hp', by: Math.round(FL.heal * hp0 * 100) / 100, max: hp0 });
+  // (the flasks left, counted where the gauntlet knows how many: down at each drink begun, full at a rest and a death)
+  const flasksV = `${pre}_flasks`;
+  if (FL && FL.charges) {
+    world.vars[flasksV] = FL.charges;
+    world.reactions.push({ on: 'flask:drink', match: { entity: ctx.player }, do: 'inc', var: flasksV, by: -1, min: 0 }, { on: 'gauntlet:rest', do: 'set', var: flasksV, to: FL.charges }, { on: 'gauntlet:again', do: 'set', var: flasksV, to: FL.charges });
+  }
   world.watches.push({ type: `${pre}:fell`, when: { var: 'hp', lte: 0 } });
   const out = { world, on: { ...(p.hold ? { [`gauntlet:fallen:${id}`]: { end: 'fail' } } : {}) }, emits: [clearE, 'wave'] };
   if (death === 'fail') out.on[`${pre}:fell`] = { end: 'fail' };
-  else {
+  else if (rests.length) {
+    // (THE REST: a shrine walked into fills the hp, refills the flasks and is the checkpoint)
+    const restV = `${pre}_rest`;
+    world.vars[restV] = -1;
+    rests.forEach((q, j) => {
+      const zone = `${id}-rest-${j + 1}`;
+      world.sources.push({ type: 'zone', zone, at: q.at.slice(), radius: Number.isFinite(q.radius) ? q.radius : 1.6, planar: q.planar !== false, watch: ctx.player });
+      world.reactions.push({ on: 'enter', match: { zone }, do: 'set', var: restV, to: j }, { on: 'enter', match: { zone }, do: 'set', var: 'hp', to: hp0 },
+        { on: 'enter', match: { zone }, do: 'ctrl', op: 'rest', who: ctx.player }, { on: 'enter', match: { zone }, do: 'emit', type: 'gauntlet:rest', rest: j + 1 });
+    });
+    world.hud.push({ on: 'gauntlet:rest', text: 'rested', as: 'toast', ttl: 1.6 });
+    // a death: by the arena it fell in, then by the shrine last rested at (none: the arena's own, or its checkpoint's)
+    for (let a = 0; a < A; a++) {
+      const fellIn = `${pre}:fell:${a}`;
+      world.reactions.push({ on: `${pre}:fell`, if: { var: at, eq: a }, do: 'emit', type: fellIn });
+      const own = cp ? Math.floor(a / cp) * cp : a, ownStart = p.arenas[own].start ?? p.start;
+      // (a death in an arena before the shrine last rested at (a shrine reached out of order, or past a way back): the
+      // arena's own way, as before any rest)
+      const ways = [[[-1, ...rests.map((q, j) => j).filter((j) => rests[j].arena > a)], own, ownStart]]
+        .concat(rests.map((q, j) => [[j], q.arena, q.at]).filter(([, from]) => from <= a));
+      for (const [js, from, startAt] of ways) {
+        const back = `${pre}:back:${a}:${js[0] + 1}`, first = W.findIndex((x) => x.arena === from);
+        for (const j of js) world.reactions.push({ on: fellIn, if: { var: restV, eq: j }, do: 'emit', type: back });
+        W.forEach((x, k) => {
+          if (x.arena < from || x.arena > a) return;
+          for (const f of x.foes) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who: f.id });
+          world.reactions.push({ on: back, do: 'set', var: waveV(k), to: 0 });
+        });
+        for (let b = from; b <= a; b++) for (const who of p.arenas[b].kin ?? []) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who });
+        // (every arena from the shrine's on: its seals down, so the way back to it is open)
+        for (let b = from; b <= a; b++) if (p.arenas[b].seals && p.arenas[b].seals.length) {
+          world.reactions.push({ on: back, do: 'set', var: `${pre}_s${b}`, to: 0 });
+          p.arenas[b].seals.forEach((_, i) => world.reactions.push({ on: back, do: 'toggle', target: `${id}-seal-${b + 1}-${i + 1}`, to: false }));
+        }
+        world.reactions.push({ on: back, do: 'set', var: 'hp', to: hp0 }, { on: back, do: 'ctrl', op: 'rest', who: ctx.player }, { on: back, do: 'emit', type: 'gauntlet:again', arena: from + 1 });
+        if (startAt) world.reactions.push({ on: back, do: 'move', target: ctx.player, to: startAt.slice() });
+        // (an arena entered waits to be walked into again, its seals up only then: the player is at the shrine, outside
+        // it; any other begins after a breath)
+        if (enters[from]) world.reactions.push({ on: back, do: 'set', var: arm, to: from });
+        else world.sequences.push({ id: `${pre}:again:${a}:${js[0] + 1}`, trigger: { on: back }, steps: [{ await: { timer: 2 } }, { do: 'emit', type: waveE(first) }] });
+      }
+    }
+  } else {
     for (let a = 0; a < A; a++) {
       const from = cp ? Math.floor(a / cp) * cp : a, first = W.findIndex((x) => x.arena === from), back = `${pre}:back:${a}`;
       world.reactions.push({ on: `${pre}:fell`, if: { var: at, eq: a }, do: 'emit', type: back });
@@ -172,6 +267,7 @@ export function lowerWaveGauntlet(p, ctx) {
         for (const f of x.foes) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who: f.id });
         world.reactions.push({ on: back, do: 'set', var: waveV(k), to: 0 });
       });
+      for (let b = from; b <= a; b++) for (const who of p.arenas[b].kin ?? []) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who });
       world.reactions.push({ on: back, do: 'set', var: 'hp', to: hp0 }, { on: back, do: 'emit', type: 'gauntlet:again', arena: from + 1 });
       const startAt = p.arenas[from].start ?? p.start;
       if (startAt) world.reactions.push({ on: back, do: 'move', target: ctx.player, to: startAt.slice() });
@@ -202,6 +298,19 @@ export function lowerWaveGauntlet(p, ctx) {
       ...(q.back ? [{ on: 'enter', match: { zone }, if: { var: open, lt: 1 }, do: 'move', target: ctx.player, to: q.back.slice() }] : []));
     if (!j) { if (!p.at) world.reactions.push({ on: endE, do: 'set', var: open, to: 1 }); world.hud.push({ on: sealedE, text: 'sealed: clear the arena', as: 'toast', ttl: 1.4 }); }
   });
+  // the ONE-WAY DOORS: shut from the start, a walker turned away; the far side reached, open for good
+  shortcuts.forEach((q, j) => {
+    const sid = `${id}-short-${j + 1}`, zone = `${id}-short-way-${j + 1}`, far = `${id}-short-far-${j + 1}`, open = `${pre}_short${j + 1}`, shutE = `gauntlet:shut:${id}`;
+    world.vars[open] = 0;
+    world.entities.push({ id: sid, type: 'seal', on: true, position: q.at.slice(), radius: 0.9, color: '#3a3f47', ...(q.back ? { facing: [q.back[0] - q.at[0], q.back[1] - q.at[1]] } : {}) });
+    world.sources.push({ type: 'zone', zone, at: q.at.slice(), radius: Number.isFinite(q.radius) ? q.radius : 2, planar: true, watch: ctx.player },
+      { type: 'zone', zone: far, at: q.open.slice(), radius: Number.isFinite(q.radius) ? q.radius : 2, planar: true, watch: ctx.player });
+    world.reactions.push({ on: 'enter', match: { zone: far }, if: { var: open, lt: 1 }, do: 'emit', type: 'gauntlet:shortcut', shortcut: j + 1 },
+      { on: 'enter', match: { zone: far }, do: 'set', var: open, to: 1 }, { on: 'enter', match: { zone: far }, do: 'toggle', target: sid, to: false },
+      { on: 'enter', match: { zone }, if: { var: open, lt: 1 }, do: 'emit', type: shutE, shortcut: j + 1 },
+      ...(q.back ? [{ on: 'enter', match: { zone }, if: { var: open, lt: 1 }, do: 'move', target: ctx.player, to: q.back.slice() }] : []));
+    if (!j) world.hud.push({ on: 'gauntlet:shortcut', text: 'a shortcut opened', as: 'toast', ttl: 1.8 }, { on: shutE, text: 'it opens from the other side', as: 'toast', ttl: 1.4 });
+  });
   // an ARENA's own ways, sealed while it stands: up at its beginning, down at its last wave's clear
   let heldSaid = seals.length > 0;
   p.arenas.forEach((A, a) => {
@@ -212,7 +321,7 @@ export function lowerWaveGauntlet(p, ctx) {
     world.reactions.push({ on: begin, do: 'set', var: on, to: 1 }, { on: clearedE(lastK), do: 'set', var: on, to: 0 });
     A.seals.forEach((q, j) => {
       const sid = `${id}-seal-${a + 1}-${j + 1}`, zone = `${id}-way-${a + 1}-${j + 1}`;
-      world.entities.push({ id: sid, type: 'seal', on: false, position: q.at.slice(), radius: 0.9, color: '#7a1f1a', ...(q.back ? { facing: [q.back[0] - q.at[0], q.back[1] - q.at[1]] } : {}) });
+      world.entities.push({ id: sid, type: 'seal', on: false, position: q.at.slice(), radius: 0.9, color: A.gate && A.gate.color ? A.gate.color : '#7a1f1a', ...(A.gate && Number.isFinite(A.gate.w) ? { w: A.gate.w } : {}), ...(A.gate && Number.isFinite(A.gate.h) ? { h: A.gate.h } : {}), ...(q.back ? { facing: [q.back[0] - q.at[0], q.back[1] - q.at[1]] } : {}) });
       world.sources.push({ type: 'zone', zone, at: q.at.slice(), radius: Number.isFinite(q.radius) ? q.radius : 2, planar: true, watch: ctx.player });
       world.reactions.push({ on: begin, do: 'toggle', target: sid, to: true }, { on: clearedE(lastK), do: 'toggle', target: sid, to: false },
         { on: 'enter', match: { zone }, if: { var: on, gte: 1 }, do: 'emit', type: heldE, arena: a + 1, way: j + 1 },
@@ -222,7 +331,9 @@ export function lowerWaveGauntlet(p, ctx) {
   });
   world.hud.push(
     { var: 'hp', label: 'HP', as: 'bar', max: hp0 },
-    { on: 'wave', text: 'Arena {event.arena} of {event.arenas} · Wave {event.n} of {event.of}', ttl: 2 },
+    ...(FL && FL.charges ? [{ var: flasksV, label: 'Flasks', as: 'counter', icon: 'potion' }] : []),
+    // (the count said only where there is one to say: a duel, one arena of one wave, says none: its boss bar is the read)
+    ...(W.length > 1 ? [{ on: 'wave', text: 'Arena {event.arena} of {event.arenas} · Wave {event.n} of {event.waves}', ttl: 2 }] : []),
     { on: 'gauntlet:arena', text: 'Arena {event.arena} cleared', as: 'toast', ttl: 2 },
     { on: 'gauntlet:again', text: 'again: arena {event.arena}', as: 'toast', ttl: 2, color: 'harm' },
     ...(p.hold ? [{ on: `gauntlet:fallen:${id}`, text: 'it fell', as: 'toast', ttl: 2, color: 'harm' }] : []),

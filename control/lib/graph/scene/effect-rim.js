@@ -99,7 +99,8 @@ function __stepRim() {
     __rimSeen = n;
     // every character's meshes as they come (not its ink, its status coats or its own field)
     for (const id in B) if (B[id]) B[id].traverse((o) => {
-      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || __rimDone.has(o) || (o.userData && (o.userData.ink || o.userData.coat || o.userData.rim))) return;
+      // (nor a room's shadow copies of it, controllable/index.js roomLit: a copy laid flat on the floor has no rim)
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || __rimDone.has(o) || (o.userData && (o.userData.ink || o.userData.coat || o.userData.rim || o.userData.rlTwin))) return;
       __rimDone.add(o); const F = __rimField(o); __rimDone.add(F.f); __rimFields.push(F);
       // the body marks where it is drawn (the stencil the fields keep out of); its colour is untouched
       for (const bm of Array.isArray(o.material) ? o.material : [o.material]) if (bm && !bm.stencilWrite) Object.assign(bm, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
