@@ -42,6 +42,9 @@
  *                                   no such skin as it is
  *   dressedLater(entities, reactions) → each body that wears figures to come, as it will be dressed (world-scene.js bakes
  *                                   a swing for a figure it wears later as for the one it replaces)
+ *   wardrobeOf(G)                 → the wardrobe the game is made with: every skin but one a megaworld's slice
+ *                                   puts out of reach (its `has` a way's key found only in zones it leaves unbuilt,
+ *                                   megaworld.js `slice`); the world's own wardrobe where nothing is cut
  *   wardrobeMenu(G)               → [{ id, name, unlock? }] the game's wardrobe for its shell's level list, or null
  *
  * Pure. A world whose hero has no wardrobe adds nothing.
@@ -187,8 +190,16 @@ export function dressedLater(entities, reactions) {
 }
 
 /** The game's wardrobe for its shell's level list. */
+export function wardrobeOf(G) {
+  const W = G?.characters?.hero?.wardrobe, cut = Array.isArray(G?.megaworld?.slice) ? new Set(G.megaworld.slice) : null;
+  if (!isObj(W) || !cut) return W;
+  const lies = (key) => (G.links ?? []).filter((l) => l.key === key), out = (key) => { const L = lies(key); return L.length > 0 && L.every((l) => !cut.has(l.keyAt)); };
+  const kept = Object.entries(W).filter(([, S]) => !(typeof S.unlock?.has === 'string' && out(S.unlock.has)));
+  return kept.length === Object.keys(W).length ? W : Object.fromEntries(kept);
+}
+
 export function wardrobeMenu(G) {
-  const W = G?.characters?.hero?.wardrobe;
+  const W = wardrobeOf(G);
   if (!isObj(W)) return null;
   return Object.entries(W).map(([id, S]) => ({ id, name: S.name, ...(S.unlock ? { unlock: S.unlock } : {}) }));
 }

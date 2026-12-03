@@ -44,7 +44,7 @@ import { facilityBuilding } from '../era/facilities.js';
 import { raceHud, RACE_DIAL } from './race-hud.js';
 import { levelHud } from '../game/hud-mana.js';
 import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
-import { ATLAS_SLICE } from './megaworld.js';
+import { ATLAS_SLICE, sliceOf } from './megaworld.js';
 import { farSignatures } from './far-signature.js';
 import { horizonOf, horizonLaws } from './far-horizon.js';
 import { PLAY_GRADE } from '../figures/figure-grades.js';
@@ -241,7 +241,10 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 /** Every stage of every level, the start level first, then the rest in the world's order. */
 export function gameStages(world) {
   const G = readGameworld(world), order = [G.start, ...G.ids.filter((id) => id !== G.start)], out = [], hours = {}, horizons = {};
+  // (a megaworld's slice: only its zones built, the rest on the horizon only, megaworld.js)
+  const cut = sliceOf(G.megaworld);
   for (const level of order) {
+    if (cut && !cut.has(level)) continue;
     const R = resolveLevel(G, level);
     if (R.style?.hour !== undefined) hours[level] = R.style.hour;
     if ((R.style?.horizon ?? G.style?.horizon) !== undefined) horizons[level] = R.style?.horizon ?? G.style?.horizon;
@@ -2189,9 +2192,12 @@ export function mapPlan(G, stages, refs) {
   }
   for (const l of G.links) {
     const a = of(l.from), b = of(l.to);
+    const slice = isPower.has(l.key) ? 'powers' : 'bag';
+    // (a way to a zone not built, a megaworld slice's horizon: no way on its page, but the key that would open it is
+    // still found where it lies, the reward it is)
+    if ((!a.length || !b.length) && l.key && sliceOf(G.megaworld) && !(sliceOf(G.megaworld).has(l.from) && sliceOf(G.megaworld).has(l.to))) { const at = of(l.keyAt); if (at.length) plan[at[at.length - 1]][slice === 'powers' ? 'powers' : 'keys'].push(l.key); continue; }
     if (!a.length || !b.length) continue;
     const last = a[a.length - 1], first = b[0];
-    const slice = isPower.has(l.key) ? 'powers' : 'bag';
     // (a way the story opens, needs: shut on its page and in the shell until the quest's flag is set)
     // (a crossing, by: its way, out and back, taken aboard: the shell shows the trip)
     const aboard = l.by ? { crossing: { by: l.by } } : {};

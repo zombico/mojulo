@@ -54,7 +54,7 @@ import { mechanicsOrders } from './mechanics.js';
 import { equipmentOrders, equippedHero } from './equipment.js';
 import { gearOrders } from './world-gear.js';
 import { wardrobeLooks, lookKey, wearLooks } from './wardrobe.js';
-import { SKINNED_STEP, skinSpec, skinStepKey, wearSkins, wearOpening, wardrobeMenu } from './hero-wardrobe.js';
+import { SKINNED_STEP, skinSpec, skinStepKey, wearSkins, wearOpening, wardrobeMenu, wardrobeOf } from './hero-wardrobe.js';
 import { readRpg } from '../playscape/rpg/rpg.js';
 import { battleBase, battleNaming } from './battles.js';
 import { battlePlan, battleCast as partyCast, roomOf, laidBattles, BATTLE_FOE, foeKindsOf, foeLookOf, foeGearOf, isPeopleLook, battlePeopleRoll, shopsOn, SHOP_KEEPER, hubCast, hubFolkShops } from './battles.js';
@@ -409,7 +409,8 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
   // plays on it; an adopted hero is its row, never remade
   const skinRefs = {};
   const skinBases = steps.filter((st) => SKINNED_STEP(st.key) && st.order?.mint && !st.adopt);
-  for (const [id, S] of Object.entries(G.characters?.hero?.wardrobe ?? {})) for (const base of skinBases) {
+  // (none a slice puts out of reach: its key lies in a zone not built)
+  for (const [id, S] of Object.entries(wardrobeOf(G) ?? {})) for (const base of skinBases) {
     const spec = skinSpec(base.order.spec ?? base.order.mint.spec, S), key = skinStepKey(base.key, id);
     (skinRefs[id] ??= {})[base.ref] = childRef(ref, key);
     steps.push({ key, ref: childRef(ref, key), ready: base.ready, ...(base.waiting ? { waiting: base.waiting } : {}), order: { ...base.order, mint: { ...base.order.mint, title: `${base.order.mint.title} · ${S.name}`, spec }, spec }, print: fingerprint({ of: base.print, skin: id, looks: S.looks }) });
@@ -666,7 +667,7 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     // (and the hero's skins on its figures, the page swapping to the one the shell's wardrobe names: hero-wardrobe.js)
     if (Object.keys(skinRefs).length && L.args?.manifest) L.args = { ...L.args, manifest: wearSkins(L.args.manifest, skinRefs) };
     // (and the story's outfit, worn on its level from the start and cast off at its moment: hero-wardrobe.js `opening`)
-    for (const [id, S] of Object.entries(G.characters?.hero?.wardrobe ?? {})) if (S.opening?.level === s.level && skinRefs[id] && L.args?.manifest) L.args = { ...L.args, manifest: wearOpening(L.args.manifest, id, S.opening.until) };
+    for (const [id, S] of Object.entries(wardrobeOf(G) ?? {})) if (S.opening?.level === s.level && skinRefs[id] && L.args?.manifest) L.args = { ...L.args, manifest: wearOpening(L.args.manifest, id, S.opening.until) };
     // on an epoch's map, a level won goes back to the map
     if (onBoard) L.args = toMap(L.args);
     steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });

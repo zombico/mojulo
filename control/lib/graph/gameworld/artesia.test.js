@@ -1,10 +1,10 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
-import { megaworldLaws } from './megaworld.js';
+import { megaworldLaws, stampMegaworld } from './megaworld.js';
 import { pitchStart } from './pitch-start.js';
 import { castingCall } from './foe-casting.js';
 import { gameworldBibleHtml } from './bible-html.js';
@@ -257,9 +257,13 @@ describe('the approach', () => {
     expect(gameStore(W).slices).toContainEqual({ name: 'pins', kind: 'flags' });
     // (the townsfolk: the harbour village's and the lagoon town's people at their doors, each with its sidequest)
     expect(W.characters.folk).toEqual(islandFolk(CERES_FOLK));
-    // (each region's errands in its own village and town, never all in the first towns alike: their `where`)
-    const G2 = readGameworld(W), st2 = gameStages(G2), plans = st2.map((s) => stageFolk(G2, s));
+    // (each region's errands in its own village and town, never all in the first towns alike: their `where`; the whole
+    // island built, every region's; the slice the rail builds, its own, the rest waiting with their regions)
+    const { slice: _slice, ...island } = W.megaworld;
+    const G2 = readGameworld({ ...W, megaworld: island }), st2 = gameStages(G2), plans = st2.map((s) => stageFolk(G2, s));
     expect(placeSidequests(plans)).toEqual([]);
+    const G3 = readGameworld(W), st3 = gameStages(G3);
+    expect(placeSidequests(st3.map((s) => stageFolk(G3, s))).sort()).toEqual(CERES_FOLK.sidequests.filter((x) => !CERES_SLICE.includes(x.where)).map((x) => x.id).sort());
     for (const R of REGIONS) {
       const mine = CERES_FOLK.sidequests.filter((x) => x.where === R.id).map((x) => x.id).sort();
       expect(mine.length, R.id).toBe(2);
@@ -283,6 +287,28 @@ describe('the approach', () => {
       expect(tm.play.quests.map((q) => q.name)).toContain(quest);
     }
     expect(L0.entities.some((e) => e.id === 'rhayu')).toBe(true);
+  }, 120_000);
+
+  it('is built as its slice: the coast road and Lagoona played to the dragon, the rest of the island on their horizons', () => {
+    const W = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }).world;
+    expect(W.megaworld.slice).toEqual([...CERES_SLICE]);
+    expect(megaworldLaws(W.megaworld).find((l) => l.law === 'slice').says).toMatch(/coast-road, lagoona built.*athlan, letzo, khabar, imperial-city on the horizon only/);
+    const { slice: _s, ...island } = W.megaworld, whole = stampMegaworld({ ...W, megaworld: island });
+    const cut = gameStages(W), all = gameStages(whole);
+    expect([...new Set(cut.map((s) => s.level))]).toEqual([...CERES_SLICE]);
+    // (each built page's horizon the same as the whole island's: the zones not built still stand on it, read from their words)
+    const sky = (st) => st.map((s) => JSON.stringify(s.manifest.level?.backdrop?.slots ?? s.manifest.trail?.backdrop?.slots ?? null));
+    expect(sky(cut)).toEqual(sky(all.filter((s) => CERES_SLICE.includes(s.level))));
+    // (the citadel on every built page's sky, its mountain the island's highest)
+    for (const s of cut.filter((x) => x.section === 'map')) expect((s.manifest.level.backdrop?.slots ?? []).map((x) => x.zone), `${s.level} ${s.node}`).toContain('imperial-city');
+    // (its end the storm drake's lair; the shard freed there still found, the way it opens not built)
+    const steps = runSteps(W, { ref: 'g' }), game = steps.find((x) => x.key === 'game').order;
+    expect(game.final).toBe(steps.find((x) => x.key === `level-${REGIONS[0].id}-${cut.filter((s) => s.level === REGIONS[0].id).length - 1}`).ref);
+    expect(cut.at(-1)).toMatchObject({ level: REGIONS[0].id, section: 'lair' });
+    expect(steps.some((x) => /^level-(athlan|letzo|khabar|imperial-city)/.test(x.key))).toBe(false);
+    // (the skins its shards cannot reach in the slice are not made: only the storm shard's, the parade and the exile)
+    expect(game.wardrobe.map((x) => x.id)).toEqual(Object.keys(W.characters.hero.wardrobe).filter((id) => { const h = W.characters.hero.wardrobe[id].unlock?.has; return !h || h === REGIONS[0].shard; }));
+    expect(steps.filter((x) => /-skin-(pilgrim|frostguard|sandrunner)$/.test(x.key))).toEqual([]);
   }, 120_000);
 });
 

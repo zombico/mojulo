@@ -63,8 +63,9 @@
   - the coast road is the outer ring and Lagoona the shore beyond it;
   - Athlan, Letzo and Khabar are the ring of lands round the middle;
   - the Imperial City is its one-zone core, painted as the `citadel` on its mountain.
-  - Every zone's horizon has the citadel at its true bearing, painted finer than the other landmarks (`BACKDROP_RANKS`
-    `landmark.citadel`), so from anywhere on the island the walk has the castle ahead or beside it.
+  - The citadel is painted finer than the other landmarks (`BACKDROP_RANKS` `landmark.citadel`) and rises 160 m, the
+    island's highest ground (`megaworld.far`), so it stands at its true bearing on the coast road's and Lagoona's sky.
+    From Athlan and Khabar, Letzo's hills hide it.
   - The bible's Regions tab draws a mandala as it draws a chain.
 - **A denser world map** (`worldMapLevel`'s `dense`, its words `DENSE` in `gameworld/world-map.js`): every block
   holds more to do than its walk.
@@ -82,7 +83,11 @@
   - **Machine:**
     - An absent plate adds zero bytes.
     - Flow validation accepts and refuses a plate.
-    - The island composes and its horizon laws pass.
+    - The island composes and its megaworld laws pass. Its horizon laws advise: Lagoona's sky carries reciprocity,
+      depth and overlap notes, as it did before the slice.
+    - The slice builds only its zones, its pages' horizons equal the whole island's, the citadel is on each, the
+      storm shard drops in the lair where the game ends, and a slice that is not joined, misses where the world sets
+      out or keys a gate from outside itself is refused.
     - A dense map's sketch laws (pace, dead air, interest) pass and it is deterministic.
     - A plate's cut-out is laid deterministically, and every name in the Fable's opening settles to a figure the run
       makes.
@@ -90,7 +95,22 @@
       deterministically, and inside it no sky shows.
     - `test:changed` passes.
   - **Eyes:** the person looks at the citadel, the six slides with their cast on their stages, the citadel on
-    Lagoona's skyline and the slice played.
+    Lagoona's skyline and the slice exported and played.
     None of that is claimed here.
-- **Not yet:** the exported game still ships every zone as a level. Exporting the Lagoona slice alone, with the
-  other zones only on its horizon, is the next step.
+- **A megaworld can be built as a slice** (`megaworld.slice` in `gameworld/megaworld.js`): the zones it names are
+  built and played, and the rest stay in the rings only for the world's layout and its horizons.
+  - A zone left out is never built: no pages, no foes of its own, no way on a page to it. Its far look is read from
+    its level's words, so every built page's horizon is the same as the whole world's.
+  - The key a way off the slice opens is still found where it lies: a dragon's shard is still its reward.
+  - The game ends at the slice's deepest zone, on its goal's page: a boss's lair, or a zoned map's page holding its
+    route's end. A whole world's end now lands on that page too, where it landed on the zone's first page.
+  - A skin whose unlock is a key that lies only in zones left out is not made and not on the wardrobe menu
+    (`wardrobeOf` in `gameworld/hero-wardrobe.js`).
+  - The readout's megaworld laws name what is built and what stands on the horizon only.
+  - A slice must hold where the world sets out, be joined through its own zones, and find inside it the keys its
+    gates need; the world says so when it does not.
+- **The Fable is built as its slice** (`CERES_SLICE`): the coast road and Lagoona, played to the Storm Drake's lair.
+  Athlan, Letzo, Khabar and the citadel stand on their horizons. The game makes only the slice's pages, and of the
+  hero's skins only those the slice can unlock (the parade, the tidewalker the storm shard opens, and the exile's
+  cloak). Lagoona's sidequests are placed; the other regions' wait with their regions. `ceresIsland(world, { slice: null })` builds the whole
+  island.

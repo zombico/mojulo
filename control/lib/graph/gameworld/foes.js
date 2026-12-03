@@ -55,6 +55,7 @@
  *
  * Pure and deterministic: no dice (a foe's place is its beat's).
  */
+import { sliceOf } from './megaworld.js';
 import { vehicleEntity, bossRule, bossMind } from '../boss/stand.js';
 import { DRAGONS, DRAGON_RISE, dragonBoss } from '../boss/dragons.js';
 import { VEHICLES } from '../boss/vehicles.js';
@@ -246,8 +247,10 @@ export function readLevelFoes(LF, bestiary, at) {
   return { from: [...from], ...(LF.count !== undefined ? { count: LF.count } : {}), ...(LF.win !== undefined ? { win: LF.win } : {}), ...(LF.density !== undefined ? { density: LF.density } : {}) };
 }
 
-export function fieldedIds(G) {
+export function fieldedIds(G0) {
   const used = new Set();
+  // (only the levels built: a megaworld's slice leaves the rest on the horizon, their foes never met)
+  const cut = sliceOf(G0.megaworld), G = cut ? { ...G0, ids: G0.ids.filter((id) => cut.has(id)), levels: Object.fromEntries(Object.entries(G0.levels).filter(([id]) => cut.has(id))) } : G0;
   for (const id of G.ids) { const LF = G.levels[id].foes; if (LF !== undefined) for (const f of readLevelFoes(LF, G.foes, `levels.${id}`).from) used.add(f); }
   // (and what a level's wave gauntlet wakes: gauntlet.js)
   for (const f of gauntletIds(G)) used.add(f);

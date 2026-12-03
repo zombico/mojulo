@@ -120,7 +120,8 @@ export function farSignature(world, level, stages = []) {
     look: { rock: ramp('rock'), grass: ramp('grass'), far: ramp('far'), foliage: ramp('foliage', 'grass'), sky: ramp('sky', 'far'), roof: ramp('paint', 'fruit') },
     green, silhouette, landmark: landmarkOf(L),
     ridge: st.layers?.find((l) => !l.skirt)?.height?.[1] ?? null, trees: st.trees?.heights ? [...st.trees.heights] : null,
-    snow: green && gr.snow, water: gr.water, inside: !out,
+    // (a zone a slice leaves unbuilt has no stages: it is read from its level's words, and stands outdoors)
+    snow: green && gr.snow, water: gr.water, inside: !out && !(Array.isArray(world?.megaworld?.slice) && !world.megaworld.slice.includes(level)),
   };
   read.rise = riseOf(read.silhouette, read.ridge, read.trees, read.landmark);
   if (!F) return read;

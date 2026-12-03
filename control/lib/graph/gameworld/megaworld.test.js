@@ -138,4 +138,33 @@ describe('the megaworld', () => {
     const there = worldBearing(P, 'a', 'e').bearing, back = worldBearing(P, 'e', 'a').bearing;
     expect(Math.abs(Math.cos(there - back) + 1)).toBeLessThan(1e-9);
   });
+
+  it('builds a slice of it: its zones played, the rest on the horizon only, the key a way off it opens still found', () => {
+    const cut = stampMegaworld({ id: 'w', levels, megaworld: { ...M, slice: ['town', 'meadows'] } });
+    // (every way kept in the world's words; only the slice's zones built)
+    expect(cut.links).toEqual(world.links);
+    const G = readGameworld(cut), stages = gameStages(cut), refs = stages.map((s) => `ref-${s.level}`);
+    expect(stages.map((s) => s.level)).toEqual(['town', 'meadows']);
+    const plan = mapPlan(G, stages, refs);
+    expect(plan[0].on.map((w) => w.to)).toEqual(['ref-meadows']);
+    expect(plan[1].keys).toEqual(['seal']);
+    // (it ends at its deepest zone; the atlas only what is built)
+    expect(coreOf(G.megaworld, stages, refs)).toBe('ref-meadows');
+    expect(atlasOf(G.megaworld, stages, refs).rings).toEqual([['ref-town'], ['ref-meadows']]);
+    expect(megaworldLaws(G.megaworld).find((l) => l.law === 'slice').says).toMatch(/town, meadows built.*woods, citadel on the horizon only/);
+    // (no slice: as it was)
+    expect(gameStages(world)).toHaveLength(4);
+    // (where the world sets out, joined through its own zones, its gates' keys inside it)
+    expect(() => readMegaworld({ ...M, slice: ['woods'] }, levels)).toThrow(/slice holds 'town'/);
+    expect(() => readMegaworld({ ...M, slice: ['town', 'citadel'] }, levels)).toThrow(/citadel not reached through the slice/);
+    expect(() => readMegaworld({ ...M, slice: ['town', 'woods', 'citadel'] }, levels)).toThrow(/key found in 'meadows', outside the slice/);
+    expect(() => readMegaworld({ ...M, slice: ['town', 'moor'] }, levels)).toThrow(/'moor' is no zone/);
+  });
+
+  it('ends a game at its end zone\'s goal: a zoned map\'s page holding the route\'s end, a boss\'s lair', () => {
+    const st = [{ level: 'town', section: 'map' }, { level: 'citadel', section: 'map', zone: 'A', manifest: { level: { grid: { tile: 24, plan: levels.citadel.glyphs.plan } } } }, { level: 'citadel', section: 'map', zone: 'B', manifest: { level: { grid: { tile: 24, plan: levels.citadel.glyphs.plan } } } }];
+    expect(coreOf(M, st, ['t', 'c-a', 'c-b'])).toBe('c-b');
+    expect(coreOf(M, [...st, { level: 'citadel', section: 'lair' }], ['t', 'c-a', 'c-b', 'c-lair'])).toBe('c-lair');
+  });
 });
+

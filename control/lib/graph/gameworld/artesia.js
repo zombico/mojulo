@@ -383,13 +383,20 @@ export function ceresBand(world) {
  * the world, painted on every region's horizon at its bearing (style.horizon, far-horizon.js), so wherever she stands
  * she sees where the story ends. Each region DENSE (world-map.js DENSE): no plains to ride across, and every block more
  * to do than walk it (an ambush at its way in, a secret off it, its folk, its inn, cover round each fight).
- *   ceresIsland(world) → the world laid so (ceresWorld's keys, its levels, megaworld and horizon as above)
+ *   ceresIsland(world, { slice? }) → the world laid so (ceresWorld's keys, its levels, megaworld and horizon as above);
+ *                        `slice` the zones built and played (CERES_SLICE by default: the coast road and Lagoona), the
+ *                        rest of the island on their horizons only (megaworld.js `slice`); null builds every zone
  *   islandFolk(folk)   → CERES_FOLK on the island's maps (a town's named people at its block there)
  */
 // (a region's blocks with no plains: the village, the road, the ruins, the town, the zone past it, the goal)
 const ISLAND_BLOCKS = [0, 1, 2, 5, 4, 6];
+/** The island's vertical slice: where she lands and the first region, played to its dragon; Athlan, Letzo, Khabar and
+ *  the citadel stand on its horizon, not yet built. */
+export const CERES_SLICE = f([APPROACH.id, REGIONS[0].id]);
 export const CERES_ISLAND = f({
-  far: f({ [REGIONS.at(-1).id]: f({ landmark: 'citadel', why: 'the capital on its mountain, the castle at the island\'s centre: the one far thing every region sees, where the story ends' }) }),
+  // (its rise the island's highest, over the coast's ridges: read from a keep's alone it stood lower than the hills
+  // between, hidden from the coast road and Lagoona, where the walk begins)
+  far: f({ [REGIONS.at(-1).id]: f({ landmark: 'citadel', rise: 160, why: 'the capital on its mountain, the castle at the island\'s centre and its highest ground, seen over the coast\'s ridges from where she lands: where the story ends' }) }),
 });
 export function islandRegionLevel(R, { geocube } = {}) {
   if (R.dragon !== undefined && !DRAGONS[R.dragon]) throw new Error(`ceres: ${R.id}'s dragon is one of ${Object.keys(DRAGONS).join(', ')}`);
@@ -399,7 +406,7 @@ export function islandRegionLevel(R, { geocube } = {}) {
 }
 /** The folk on the island's maps: each region's town's named people at its block there (D), its village's as they were. */
 export const islandFolk = (folk) => ({ ...folk, named: Object.fromEntries(Object.entries(folk.named).map(([k, v]) => [k.replace(/\/F$/, '/D'), v])) });
-export function ceresIsland(world = {}) {
+export function ceresIsland(world = {}, { slice = CERES_SLICE } = {}) {
   const W = ceresWorld(world), geocube = W.style?.geocube;
   // (the named folk of each region's town, at its block on the island's maps: the town comes before the zone past it,
   // no plains between, so a chain's F is the island's D)
@@ -411,7 +418,7 @@ export function ceresIsland(world = {}) {
     ...kept, levels,
     ...(folk ? { characters: { ...W.characters, folk } } : {}),
     style: { ...(W.style ?? {}), horizon: W.style?.horizon ?? true },
-    megaworld: { shape: 'mandala', rings: [[APPROACH.id], [REGIONS[0].id], REGIONS.slice(1, -1).map((R) => R.id), [REGIONS.at(-1).id]], gates, far: { ...CERES_ISLAND.far } },
+    megaworld: { shape: 'mandala', rings: [[APPROACH.id], [REGIONS[0].id], REGIONS.slice(1, -1).map((R) => R.id), [REGIONS.at(-1).id]], gates, far: { ...CERES_ISLAND.far }, ...(slice ? { slice: [...slice] } : {}) },
     ...(W.brief?.worldMap ? { brief: { ...W.brief, worldMap: { ...W.brief.worldMap, blocks: levels[REGIONS[0].id].glyphs.plan.route.length } } } : {}),
   });
 }
