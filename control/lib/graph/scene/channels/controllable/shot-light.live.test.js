@@ -101,6 +101,9 @@ describe('the shot light on a side map\'s page', () => {
     // (read just after it is fired: its accent is the rings it leaves at the firing point, here where it hangs, and they
     // fade within a third of a second)
     await frames(3);
+    // (then the page's clock held where it is: the rings fade on the world's clock, so a runner slow to take the screenshot
+    // would read them gone; no frame drawn after this one, the one shown is the one just fired)
+    await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
     const lit = await p.screenshot();
     expect(errors).toEqual([]);
     const [q, l] = await Promise.all([decodeImage(quiet), decodeImage(lit)]);
