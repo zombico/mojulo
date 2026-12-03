@@ -212,6 +212,25 @@ describe('the machi\'s regions: a piece a role, a region its vocabulary', () => 
     expect(my.lots.every((pl) => pl.plan.arcade > 0)).toBe(true);
   });
 
+  it('lays a Javanese town: kampung houses along their gangs, ruko, walled houses, a mosque behind its serambi', () => {
+    // (the region whose sacred place is the tiered mosque, found in code)
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].pieces.shrine.sacred === 'tajug'), Rg = REGIONS[region];
+    const d = designMachi({ plan: 'machi', region, layout: ['HMF', 'TTM', 'FTS'] }, { seed: 2 }), have = new Set(d.lots.map((pl) => pl.type));
+    for (const t of [Rg.pieces.shukuba.street, Rg.pieces.shukuba.ends, Rg.pieces.houses.street]) expect(have.has(t), t).toBe(true);
+    // (a row whose type keeps roji cut by its gangs; one whose type keeps none, uncut)
+    expect(LOTS[Rg.pieces.shukuba.street].roji).toBe(true);
+    expect(d.roji.length).toBeGreaterThan(0);
+    const plain = Object.keys(REGIONS).find((r) => !LOTS[REGIONS[r].pieces.shukuba.street].roji && REGIONS[r].pieces.shukuba.street !== 'machiya');
+    expect(designMachi({ plan: 'machi', region: plain, layout: ['HMF', 'TTM', 'FTS'] }, { seed: 2 }).roji).toEqual([]);
+    // (its serambi before its square hall, its tower and its pool on its forecourt)
+    const [S] = d.shrines, [u0, v0, u1, v1] = S.hall;
+    expect(S.kind).toBe('tajug');
+    expect(u1 - u0).toBeCloseTo(v1 - v0, 6);
+    expect(S.serambi[3]).toBeCloseTo(v0, 6);
+    expect(S.pool[1]).toBeLessThan(S.serambi[1]);
+    for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
+  });
+
   it('keeps Japan\'s vocabulary its own', () => {
     expect(REGIONS.japan.pieces.shukuba.street).toBe('machiya');
     expect(REGIONS.japan.pieces.shrine.sacred).toBe('jinja');
@@ -343,6 +362,21 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     expect(ph.geotown.counts.jeepneys + ph.geotown.counts.tricycles).toBeGreaterThan(0);
     expect(ph.repeats.some((r) => r.group === 'geotown:jeepney-paint' || r.group === 'geotown:tricycle-paint')).toBe(true);
     expect(my.geotown.counts.jeepneys).toBeUndefined();
+  });
+
+  it('builds a Javanese town\'s mosque under its three tiers, its tower its own collider, its angkot on its lanes', () => {
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].angkots > 0), P = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region, layout: ['FMF', 'TTS'] } });
+    for (const l of P.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    const sh = P.anchors.find((a) => a.kind === 'shrine'), g = new Set(P.faces.map((f) => f.group));
+    expect(sh.use).toBe('mosque');
+    for (const k of ['geotown:gold', 'geotown:brick', 'geotown:pot', 'geotown:shutter']) expect(g.has(k), k).toBe(true);
+    // (its tiers: shingle slopes standing at three heights over its hall, its serambi's under them)
+    const roofs = P.faces.filter((f) => f.group === 'geotown:roof' && f.corners.every((c) => c[0] >= sh.box.min[0] - 2 && c[0] <= sh.box.max[0] + 2 && c[1] >= sh.box.min[1] - 2 && c[1] <= sh.box.max[1] + 2));
+    expect(new Set(roofs.map((f) => Math.round(Math.max(...f.corners.map((c) => c[2]))))).size).toBeGreaterThanOrEqual(4);
+    expect(P.colliders.some((c) => c.of.endsWith(':tower'))).toBe(true);
+    expect(P.geotown.counts.angkots).toBeGreaterThan(0);
+    expect(P.repeats.some((r) => r.group === 'geotown:angkot-paint')).toBe(true);
+    expect(P.geotown.counts.jeepneys).toBeUndefined();
   });
 
   it('casts the sun\'s shadows from its buildings by day, none at night, and bakes them itself in the form render', () => {

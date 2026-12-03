@@ -1351,3 +1351,143 @@ export function iglesiaOf(S, Rg, R) {
   return built(out, [[u0 - 1.3, fv - 1.6, u1 + 1.3, v1, top], [bu - 2.75, bv - 2.75, bu + 2.75, bv + 2.75, ct + 1.6], [mu - 1.4, mv - 1.4, mu + 1.4, mv + 1.4, 4.75]], [m, fv - 2], Math.max(top, ct + 1.6));
 }
 
+
+// ── INDONESIA's buildings ──────────────────────────────────────────────────────────────────────────────────────────
+/**
+ * A KAMPUNG HOUSE in its gang (rumah kampung) on its apron: one or two storeys of painted plaster, its door and its
+ * grilled window at its teras under a lean-to of genteng on two posts, its upper storey's window behind its grille, a
+ * low wall along the gang with its potted plants on it; a roof of terracotta genteng, its ridge along the gang or its
+ * gable to it.
+ */
+export function kampungOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, a = P.apron, g = 3.0, uh = 2.8, n = P.storeys, top = g + (n - 1) * uh;
+  const face = pick(R, C.kampung), gr = pick(R, C.grille), tile = pick(R, C.genteng), at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  out.push(...box(0, v0, w, v1, 0, top, 'paint', face, ['top']));
+  // its door and its grilled window; its upper storey's window
+  const du = R() < 0.5 ? 0.5 : w - 1.4, [wa, wb] = du < w / 2 ? [1.9, w - 0.5] : [0.5, w - 1.9];
+  out.push(...at([panel(du, du + 0.9, 0.02, 2.2, -0.02, 'gate', pick(R, ['#5a3e2a', '#6a4a32', '#2f5a46', '#8a3a2a']))]));
+  if (wb - wa > 0.6) out.push(...at([panel(wa, wb, 0.9, 2.1, -0.02, 'glass', C.glass), ...grille(wa - 0.05, wb + 0.05, 0.85, 2.15, 0.08, gr)]));
+  for (let f = 1; f < n; f++) { const z = g + (f - 1) * uh; out.push(...at([panel(0.5, w - 0.5, z + 0.7, z + 2.0, -0.02, 'glass', C.glass), ...grille(0.45, w - 0.45, z + 0.65, z + 2.05, 0.1, gr)])); }
+  // its teras: a lean-to of genteng out over its apron on two posts
+  const p = Math.max(0.8, a - 0.4), zt = 2.75, ze = zt - p * T(16);
+  out.push(...pentRoof({ u0: 0.1, u1: w - 0.1, v: v0, z: zt, p, pitch: 16, hex: tile, ridgeHex: C.gentengRidge, under: '#e8e2d6' }));
+  for (const u of [0.25, w - 0.37]) out.push(...box(u, v0 - p + 0.05, u + 0.12, v0 - p + 0.17, 0, ze, 'pole', '#e8e4da', ['top']));
+  // its low wall along the gang (its opening at the door), its potted plants along its top
+  const o0 = du - 0.2, o1 = du + 1.1;
+  for (const [u0, u1] of [[0, o0], [o1, w]]) if (u1 - u0 > 0.3) {
+    out.push(...box(u0, 0, u1, 0.16, 0, 0.8, 'paint', face));
+    for (let u = u0 + 0.3; u < u1 - 0.2; u += 0.55) if (R() < 0.6) out.push(...box(u - 0.12, 0.02, u + 0.12, 0.14, 0.8, 1.0, 'pot', pick(R, C.pot)), ...box(u - 0.17, 0, u + 0.17, 0.16, 1.0, 1.0 + 0.2 + 0.25 * R(), 'leaf', C.leaf, []));
+  }
+  // its roof: its ridge along the gang, or its gable to it
+  const side = R() < 0.55, pitch = Rg.pitch.main;
+  const RF = side
+    ? gableRoof({ u0: 0, u1: w, v0, v1, z0: top, pitch, of: 0.6, ob: 0.4, os: 0.15, hex: tile, ridgeHex: C.gentengRidge, gableHex: face, under: '#e8e2d6' })
+    : gableRoof({ u0: v0, u1: v1, v0: 0, v1: w, z0: top, pitch, of: 0.35, ob: 0.35, os: 0.5, hex: tile, ridgeHex: C.gentengRidge, gableHex: face, under: '#e8e2d6' });
+  out.push(...(side ? RF.faces : swapUV(RF.faces)));
+  return built(out, [[0, v0, w, v1, RF.top]], [du + 0.45, v0], RF.top);
+}
+
+/**
+ * A RUKO (rumah toko) on its apron: three or four storeys, its shop behind a folding steel gate (folded back on some, the
+ * shop dark behind), a signboard across its first storey, its upper windows behind grilles, an air conditioner and a
+ * balcony on some, a tarp over its apron on some; a flat roof behind its parapet and its water tank, or a gable of genteng.
+ */
+export function rukoOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, g = 3.6, uh = 3.2, n = P.storeys, top = g + (n - 1) * uh, face = pick(R, C.ruko), gr = pick(R, C.grille);
+  const at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) })), zg = g - 0.45;
+  out.push(...box(0, v0, w, v1, 0, top, 'concrete', C.concrete, ['-v', 'top']), ...at([panel(0, w, g, top, 0, 'paint', face), panel(0, w, 0, g, 0, 'concrete', C.concrete)]));
+  if (R() < 0.6) out.push(...at([panel(0.25, w - 0.25, 0.02, zg, -0.01, 'recess', C.recess), panel(0.25, 0.7, 0.02, zg, -0.03, 'shutter', C.shutter), panel(w - 0.7, w - 0.25, 0.02, zg, -0.03, 'shutter', C.shutter)]));
+  else { out.push(...at([panel(0.25, w - 0.25, 0.02, zg, -0.02, 'shutter', C.shutter)])); for (let u = 0.45; u < w - 0.3; u += 0.22) out.push(...at([panel(u - 0.012, u + 0.012, 0.02, zg, -0.03, 'recess', '#6a6e72')])); }
+  out.push(...at(box(0.05, -0.3, w - 0.05, -0.05, g - 0.35, g + 1.0, 'sign', pick(R, C.sign), ['+v'])));
+  if (R() < 0.35) out.push(...at(awningAt(0.1, w - 0.1, P.apron, 2.9, pick(R, C.tarp))));
+  for (let f = 1; f < n; f++) {
+    const z = g + (f - 1) * uh, z0 = f === 1 ? z + 0.8 : z + 0.6;
+    out.push(...at([panel(0.5, w - 0.5, z0, z + 2.3, -0.02, 'glass', C.glass), ...grille(0.45, w - 0.45, z0 - 0.05, z + 2.35, 0.12, gr)]));
+    if (f > 1 && R() < 0.3) out.push(...at([...box(0.1, -0.9, w - 0.1, 0, z - 0.15, z, 'concrete', face, []), ...box(0.1, -0.9, w - 0.1, -0.86, z, z + 1.05, 'rail', gr, ['top'])]));
+    if (R() < 0.45) { const u = R() < 0.5 ? 0.25 : w - 1.05; out.push(...at(box(u, -0.5, u + 0.8, -0.13, z + 0.1, z + 0.65, 'alu', '#e4e6e7'))); }
+  }
+  let H = top + STOREY.parapet;
+  if (R() < 0.35) {
+    const RF = gableRoof({ u0: 0, u1: w, v0, v1, z0: top, pitch: Rg.pitch.main, of: 0.5, ob: 0.4, os: 0, hex: pick(R, C.genteng), ridgeHex: C.gentengRidge, gableHex: C.concrete, under: '#d9d6cf' });
+    out.push(...RF.faces); H = RF.top;
+  } else {
+    out.push(...flatRoof(0, v0, w, v1, top, { ...C, concrete: face }));
+    if (R() < 0.7) out.push(...tankAt(w / 2, v1 - 1.5, top, { ...C, tank: pick(R, C.tandon) }));
+  }
+  return built(out, [[0, v0, w, v1, H]], [w / 2, v0], H);
+}
+
+/** A WALLED HOUSE of a perumahan (rumah tinggal) behind its yard: one or two storeys painted, its windows behind grilles,
+ *  its teras on two columns before its door, its hip roof of genteng; its tall fence of steel bars on a low wall along
+ *  the lane and its sliding gate across its carport. */
+export function rumahOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, uh = 3.1, top = uh * P.storeys, face = pick(R, C.rumah), gr = pick(R, C.grille), fence = pick(R, C.pagar);
+  const pv = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) })), su = P.slots[0][0], mu = (u0 + u1) / 2;
+  out.push(...box(u0, v0, u1, v1, 0, top, 'paint', face, ['top']));
+  // its teras on the side of the yard its car leaves clear; its door under it
+  const tu = su < w / 2 ? (mu + u1) / 2 : (u0 + mu) / 2, th = Math.min(1.25, (u1 - u0) / 4), td = Math.min(1.8, v0 - 0.6);
+  out.push(panel(tu - 0.55, tu + 0.55, 0.02, 2.3, v0 - 0.02, 'gate', '#6a4a32'));
+  out.push(...box(tu - th, v0 - td, tu + th, v0, 2.8, 3.0, 'concrete', face, []));
+  for (const u of [tu - th + 0.05, tu + th - 0.3]) out.push(...box(u, v0 - td + 0.05, u + 0.25, v0 - td + 0.3, 0, 2.8, 'concrete', '#f2efe6', ['top']));
+  for (let f = 0; f < P.storeys; f++) for (const [a, b] of [[u0 + 0.6, tu - th - 0.4], [tu + th + 0.4, u1 - 0.6]]) if (b - a > 0.6) out.push(...pv([panel(a, b, f * uh + 0.9, f * uh + 2.2, -0.02, 'glass', C.glass), ...grille(a - 0.05, b + 0.05, f * uh + 0.85, f * uh + 2.25, 0.1, gr)]));
+  const RF = hipRoof({ u0, u1, v0, v1, z0: top, pitch: 30, o: 0.8, hex: pick(R, C.genteng), ridgeHex: C.gentengRidge, under: '#e8e2d6' });
+  out.push(...RF.faces);
+  // its fence: steel bars on a low wall, its sliding gate across its carport
+  const gw = 3.2, ga = Math.max(0.3, Math.min(w - 0.3 - gw, su - gw / 2));
+  for (const [a, b] of [[0, ga], [ga + gw, w]]) if (b - a > 0.2) {
+    out.push(...box(a, 0, b, 0.2, 0, 0.6, 'paint', face), ...box(a, 0.04, b, 0.16, 1.82, 1.9, 'grille', fence, []));
+    for (let u = a + 0.08; u < b - 0.05; u += 0.14) out.push(panel(u - 0.012, u + 0.012, 0.6, 1.82, 0.08, 'grille', fence));
+  }
+  out.push(...box(ga, 0.04, ga + gw, 0.12, 0.05, 0.25, 'grille', fence, []), ...box(ga, 0.04, ga + gw, 0.12, 1.75, 1.9, 'grille', fence, []));
+  for (let u = ga + 0.1; u < ga + gw - 0.05; u += 0.12) out.push(panel(u - 0.012, u + 0.012, 0.25, 1.75, 0.03, 'grille', fence));
+  return built(out, [[u0, v0, u1, v1, RF.top]], [tu, v0], RF.top);
+}
+
+/**
+ * A JAVANESE MOSQUE (a masjid agung, a Demak) in its piece's frame (its front, −v, toward its forecourt): its square
+ * prayer hall of white walls on its plinth, its doors and its windows; its roof of three tiers stacked into a pyramid
+ * (tajug tumpang tiga), each tier's clerestory rising out of the one below, its vents round it, a mustaka at its crown;
+ * its serambi before it, a veranda of timber columns (soko) under its own hipped roof, its bedug drum hung in its
+ * corner; its brick tower beside them under its own little pyramid; its pool on its forecourt.
+ */
+export function tajugOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, m = (u0 + u1) / 2, vm = (v0 + v1) / 2, white = C.mosque, h = 5.2, dark = '#3a3430';
+  const [su0, sv0, su1, sv1] = S.serambi;
+  out.push(...box(su0 - 0.6, sv0 - 0.6, su1 + 0.6, v1 + 0.6, 0, 0.7, 'marble', '#d8d4cb'));
+  out.push(...box(u0, v0, u1, v1, 0.7, h, 'stucco', white, ['top']));
+  for (let i = 0; i < 3; i++) { const c = u0 + (u1 - u0) * (0.25 + 0.25 * i); out.push(panel(c - 0.8, c + 0.8, 0.7, 3.4, v0 - 0.01, 'gate', C.soko)); }
+  for (const v of [v0 + (v1 - v0) * 0.3, v0 + (v1 - v0) * 0.7]) for (const [u, s] of [[u0, -1], [u1, 1]]) out.push(F([[u + s * 0.01, v - 0.7, 1.8], [u + s * 0.01, v + 0.7, 1.8], [u + s * 0.01, v + 0.7, 3.8], [u + s * 0.01, v - 0.7, 3.8]], [s, 0, 0], 'recess', dark));
+  // its three tiers: each a pyramid of shingle, the next tier's clerestory rising out of its slope, its vents round it
+  const vents = (r, z0, z1) => [panel(m - r + 0.3, m + r - 0.3, z0, z1, vm - r - 0.01, 'recess', dark), F([[m + r - 0.3, vm + r + 0.01, z0], [m - r + 0.3, vm + r + 0.01, z0], [m - r + 0.3, vm + r + 0.01, z1], [m + r - 0.3, vm + r + 0.01, z1]], [0, 1, 0], 'recess', dark),
+    F([[m - r - 0.01, vm + r - 0.3, z0], [m - r - 0.01, vm - r + 0.3, z0], [m - r - 0.01, vm - r + 0.3, z1], [m - r - 0.01, vm + r - 0.3, z1]], [-1, 0, 0], 'recess', dark), F([[m + r + 0.01, vm - r + 0.3, z0], [m + r + 0.01, vm + r - 0.3, z0], [m + r + 0.01, vm + r - 0.3, z1], [m + r + 0.01, vm - r + 0.3, z1]], [1, 0, 0], 'recess', dark)];
+  let z = h, half = Math.min(u1 - u0, v1 - v0) / 2, crown = h;
+  for (const [k, [pitch, o]] of [[28, 1.4], [34, 0.9], [42, 0.7]].entries()) {
+    const RF = hipRoof({ u0: m - half, u1: m + half, v0: vm - half, v1: vm + half, z0: z, pitch, o, hex: C.sirap, ridgeHex: C.sirapRidge, under: C.soko });
+    out.push(...RF.faces); crown = RF.top;
+    if (k === 2) break;
+    const nh = half * 0.5, t = T(pitch), zEm = z - o * t + (half + o - nh) * t, zc = zEm + 1.5;
+    out.push(...box(m - nh, vm - nh, m + nh, vm + nh, zEm - 0.4, zc, 'stucco', white, ['top']), ...vents(nh, zEm + 0.35, zc - 0.35));
+    z = zc; half = nh;
+  }
+  // its mustaka: a crowned finial at the apex
+  out.push(...drumAt(m, vm, crown - 0.2, crown + 0.45, 0.32, 8, 'gold', C.gold, true), ...beam([m, vm, crown + 0.45], [m, vm, crown + 1.9], 0.07, 'gold', C.gold), ...box(m - 0.18, vm - 0.04, m + 0.18, vm + 0.04, crown + 1.2, crown + 1.5, 'gold', C.gold));
+  // its serambi: a grid of soko under a hipped roof, its bedug hung on its stand at a front corner
+  const zs = 3.4;
+  for (let i = 0; i <= 4; i++) for (const v of [sv0 + 0.3, (sv0 + sv1) / 2]) { const u = su0 + 0.3 + ((su1 - su0 - 0.6) * i) / 4; out.push(...box(u - 0.15, v - 0.15, u + 0.15, v + 0.15, 0.7, zs, 'timber', C.soko, ['top'])); }
+  out.push(...hipRoof({ u0: su0, u1: su1, v0: sv0, v1: sv1, z0: zs, pitch: 22, o: 0.9, hex: C.sirap, ridgeHex: C.sirapRidge, under: C.soko }).faces);
+  const bu = su0 + 1.6, bv = sv0 + 1.6;
+  for (const s of [-1, 1]) out.push(...box(bu + s * 0.9 - 0.06, bv - 0.06, bu + s * 0.9 + 0.06, bv + 0.06, 0.7, 2.6, 'timber', C.soko));
+  out.push(...box(bu - 0.96, bv - 0.06, bu + 0.96, bv + 0.06, 2.5, 2.62, 'timber', C.soko), ...beam([bu - 0.7, bv, 1.85], [bu + 0.7, bv, 1.85], 0.42, 'timber', '#7a4a2a'));
+  // its brick tower (a Kudus's): a candi-like shaft of brick in stages, its open lantern, its little pyramid
+  const [tu, tv] = S.minaret, th = 14;
+  out.push(...box(tu - 2.0, tv - 2.0, tu + 2.0, tv + 2.0, 0, 1.2, 'brick', C.bataDark), ...box(tu - 1.6, tv - 1.6, tu + 1.6, tv + 1.6, 1.2, th - 3, 'brick', C.bata, ['top']));
+  for (const zz of [4, 7.5]) out.push(...box(tu - 1.75, tv - 1.75, tu + 1.75, tv + 1.75, zz, zz + 0.35, 'brick', C.bataDark));
+  for (const [cu, cv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(...box(tu + cu * 1.4 - 0.2, tv + cv * 1.4 - 0.2, tu + cu * 1.4 + 0.2, tv + cv * 1.4 + 0.2, th - 3, th, 'brick', C.bata));
+  out.push(...box(tu - 1.6, tv - 1.6, tu + 1.6, tv + 1.6, th - 3, th - 2.85, 'brick', C.bataDark));
+  const TR = hipRoof({ u0: tu - 1.6, u1: tu + 1.6, v0: tv - 1.6, v1: tv + 1.6, z0: th, pitch: 40, o: 0.6, hex: C.sirap, ridgeHex: C.sirapRidge, under: C.soko });
+  out.push(...TR.faces, ...beam([tu, tv, TR.top - 0.1], [tu, tv, TR.top + 0.9], 0.05, 'gold', C.gold));
+  // its pool on its forecourt
+  const [pu, pv0] = S.pool;
+  out.push(...box(pu - 3.2, pv0 - 1.8, pu + 3.2, pv0 + 1.8, 0, 0.5, 'marble', '#d8d4cb'), F([[pu - 2.9, pv0 - 1.5, 0.52], [pu + 2.9, pv0 - 1.5, 0.52], [pu + 2.9, pv0 + 1.5, 0.52], [pu - 2.9, pv0 + 1.5, 0.52]], [0, 0, 1], 'water', '#5a8aa0'));
+  return built(out, [[su0 - 0.6, sv0 - 0.6, su1 + 0.6, v1 + 0.6, crown + 1.9], [tu - 2.0, tv - 2.0, tu + 2.0, tv + 2.0, TR.top + 0.9], [pu - 3.2, pv0 - 1.8, pu + 3.2, pv0 + 1.8, 0.5]], [m, sv0 - 1.5], crown + 1.9);
+}

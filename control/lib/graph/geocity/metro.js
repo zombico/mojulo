@@ -287,6 +287,22 @@ function asianMetros() {
       civic: { worship: { core: 0.6, frame: 0.6, outskirts: 0.6 }, faiths: { church: 0.85, mosque: 0.05, temple: 0.1 }, variants: { church: ['basilica'], temple: ['pagoda'], mosque: ['nusantara'] } },
       grammar: 'manila',
     }),
+    // (a Jakarta: flat ground on the Java Sea, its towers along its golden triangle (a Sudirman, a Thamrin) south of the old
+    // quarter at its bay; kampung kota pressed between the towers and filling the miles past them, one- to three-storey
+    // houses along gangs a shoulder wide round their prayer house; ruko along its streets; apartment towers in compounds)
+    indonesia: card({
+      read: 'an Indonesian metro (a Jakarta): its towers of offices and apartments along its golden triangle on flat ground by the Java Sea, kampung of one- to three-storey houses pressed between them and filling the miles past them along gangs a shoulder wide, ruko along its streets, apartment towers in their compounds, a mosque in every kampung',
+      water: { sides: ['n'], depth: 380 }, core: [0.5, 0.45], fall: { drop: 8, toward: 'n' }, hills: { height: 8, from: SWELL },
+      heights: { core: { rail: [8, 75], median: [16, 38] }, frame: { rail: [2, 45], median: [3, 6] }, outskirts: { rail: [1, 4], median: [2, 3] } },
+      segments: { core: { tower: 4, podium: 2 }, frame: { village: 3, 'main-street': 2, estate: 1, lowrise: 1 }, outskirts: { village: 4, lowrise: 1, estate: 1 } },
+      frontage: { frame: { 'main-street': 1, village: 1, estate: 1 }, outskirts: { 'main-street': 1, village: 2 } },
+      estate: { form: { tower: 4, slab: 1 }, storeys: [24, 40], sun: 0.5 },
+      village: { plot: [6, 9], gap: [0.9, 1.6], lane: [2.2, 3.5], every: 4, storeys: [1, 3], old: 0, square: 0.05, hall: [9, 13] },
+      lively: { core: { construction: 0.08, parking: 0.04, vacant: 0.02 }, frame: { construction: 0.05, parking: 0.03, vacant: 0.03 }, outskirts: { construction: 0.03, parking: 0.02, vacant: 0.05 } },
+      machi: { region: 'indonesia', share: { frame: 0.3, outskirts: 0.5 } },
+      civic: { worship: { core: 0.6, frame: 0.7, outskirts: 0.7 }, faiths: { mosque: 0.85, church: 0.1, temple: 0.05 }, variants: { mosque: ['nusantara'], church: ['basilica'], temple: ['pagoda'] } },
+      grammar: 'jakarta',
+    }),
     // (a Shenzhen: a tier-one Chinese city, forty years from fishing villages to supertalls. Its CBD by its bay, its towers
     // tapering to spires, twin towers bridged at height (a Tencent's); xiaoqu of thirty- to fifty-storey point towers over
     // a rim of shops; the villages it swallowed kept as urban villages of handshake houses round their ancestral halls;

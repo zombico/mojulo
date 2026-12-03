@@ -93,7 +93,8 @@ function cutRow(L, R, Rg, spec, type, endType, ends) {
   if (L < M.frontage[0] - 1e-9) return [];
   let e0 = ends[0] && E ? roll(R, E.frontage) : 0, e1 = ends[1] && E ? roll(R, E.frontage) : 0;
   if (L - e0 - e1 < M.frontage[0]) { e0 = 0; e1 = 0; }
-  const rj = spec.roji && type === 'machiya' ? Rg.roji : null;
+  // (roji between a townhouse's lots, or a row's whose type keeps them: a kampung's gangs)
+  const rj = spec.roji && (type === 'machiya' || M.roji) ? Rg.roji : null;
   let nR = rj ? Math.floor(L / mean(rj.every)) : 0;
   let avail = L - e0 - e1 - nR * (rj?.width ?? 0);
   if (avail < M.frontage[0] * (nR + 1)) { nR = 0; avail = L - e0 - e1; }
@@ -200,7 +201,7 @@ function modernPlan(type, w, d, R, south = null) {
     const a = roll(R, L.apron), bd = Math.min(roll(R, L.body), (1 - L.open) * d - a - 0.05), n = typeof L.storeys === 'number' ? L.storeys : L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body: [0, a, w, a + bd], apron: a, storeys: n, parts: parts([[[0, 0, w, a], 'apron'], [[0, a, w, a + bd], 'house'], [[0, a + bd, w, d], 'service']]), slots: [] };
   }
-  if (type === 'nongfang' || type === 'bungalow') {
+  if (type === 'nongfang' || type === 'bungalow' || type === 'rumah') {
     const yd = roll(R, L.yard), bd = Math.min(roll(R, L.body), (1 - L.open) * d - yd - 0.05), sd = L.side, body = [sd, yd, w - sd, yd + bd], n = L.storeys[0] + Math.floor(R() * (L.storeys[1] - L.storeys[0] + 1));
     return { body, yard: yd, storeys: n, parts: parts([[[0, 0, w, yd], 'stall'], [body, 'house'], [[0, yd, sd, yd + bd], 'gap'], [[w - sd, yd, w, yd + bd], 'gap'], [[0, yd + bd, w, d], 'garden']]), slots: [[w * (R() < 0.5 ? 0.3 : 0.7), yd / 2 + 0.3]] };
   }
@@ -442,6 +443,9 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
     // (a mosque: its paved forecourt, its prayer hall behind, its minaret at its corner, its ablution fountain on its court;
     // a church on its town's plaza: its long nave behind its front, its bell tower beside it, a monument at the plaza's middle)
     if (kind === 'masjid') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], minaret: [m + hw / 2 + 2.6, h0 + 2.6], fountain: [m, pd * 0.6] }; }
+    // (a Javanese mosque: its forecourt and its pool, its serambi out over the court before its square hall, its tower
+    // beside them)
+    if (kind === 'tajug') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], serambi: [m - hw / 2 - 1, h0 - K.serambi, m + hw / 2 + 1, h0], minaret: [m + hw / 2 + 5, h0 - K.serambi - 3], pool: [m, (h0 - K.serambi) * 0.5] }; }
     if (kind === 'iglesia') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], belfry: [m + hw / 2 + 3.2, h0 + 3.2], monument: [m, pd * 0.5] }; }
     if (kind === 'miao') { const pd = cell * K.plaza, h0 = pd + 1; return { ...base, kind, gate: [m, 1.5], plaza: [0, 0, cell, pd], hall: [m - hw / 2, h0, m + hw / 2, h0 + hd], burner: [m, pd * 0.62], lions: [[m - 3.4, h0 - 1.6], [m + 3.4, h0 - 1.6]] }; }
     // (a Buddhist temple: its gate at its mouth, its path on to its pagoda before its hall)

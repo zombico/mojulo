@@ -270,6 +270,10 @@ export const VEHICLES = {
   // route's people carrier, its realistic body the city trucks' hull kit's)
   jeepney: row('jeepney', ['jeepneys', 'jeep taxi', 'philippine jeepney', 'passenger jeep', 'jitney jeep', 'dyipni', 'route jeep', 'manila jeepney'], 'road', 'transit', M, ROAD,
     { physics: 'jeepney', tech: 'truck' }),
+  // (Indonesia's angkot: a one-box microvan on a route, its kerbside doorway open over its step, its benches facing each
+  // other inside, painted its route's colour; its realistic body the city trucks' hull kit's)
+  angkot: row('angkot', ['angkots', 'angkutan kota', 'mikrolet', 'microlet', 'bemo', 'indonesian minibus', 'route van', 'share taxi van', 'microvan taxi'], 'road', 'transit', M, ROAD,
+    { physics: 'angkot', tech: 'truck' }),
   'log-truck': row('log truck', ['logging truck', 'timber truck', 'timber lorry', 'log hauler', 'logger truck', 'pulpwood truck', 'log trailer'], 'road', 'hauler', M, ROAD.concat('watched'),
     { physics: 'logTruck', tech: 'truck' }),
   trailer: row('trailer', ['towed trailer', 'utility trailer'], 'road', 'hauler', M, ['parked'],

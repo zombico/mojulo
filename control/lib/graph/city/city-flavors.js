@@ -285,6 +285,24 @@ export const CITY_FLAVORS = {
     },
     height: { core: 12, edge: 3.6, slender: 9 },
   },
+  // (a Jakarta: glass and pale stone along its golden triangle; its kampung houses' painted plaster under terracotta genteng)
+  jakarta: {
+    label: 'Jakarta', locale: 'southeast-asia', climate: 'tropical',
+    skin: {
+      mix: { glass: [0.2, 1.3, 0], stone: [0.5, 0, 0], brick: [0, 0, 0.15] },
+      glass: [['#4a6470', '#cfd4d6'], ['#3f5a66', '#b9c0c4'], ['#557380', '#dfe2e3'], ['#46606a', '#a9b1b6']],
+      stone: [['#3a4550', '#e8e2d2'], ['#3c4750', '#d6d0c2'], ['#3a4550', '#e2d6bc'], ['#404a52', '#cfd3cc'], ['#3f4852', '#efe9dc']],
+      stoneRhythm: ['grid', 'banded', 'punched'],
+      brick: [['#a8502e', '#f2e6c8'], ['#9a4a2c', '#cfe3d0'], ['#b4603a', '#f0c9a8'], ['#8f4a30', '#d9e6ef'], ['#a8502e', '#e8d27a'], ['#9a4a2c', '#f2efe6']],
+    },
+    facade: {
+      sign: { p: 0.5, palette: NEON },
+      balcony: { p: 0.4, types: ['slab'], bays: ['alt', 'col'] },
+      kit: [{ item: 'water-tank', p: 0.35, minFloors: 3 }, { item: 'billboard', p: 0.15, minFloors: 4 }],
+      awning: { p: 0.25, tints: ['#2f6aa8', '#c8372d', '#2f8a4c'] },
+    },
+    height: { core: 13, edge: 3.6, slender: 9 },
+  },
   'latin-american': {
     label: 'Latin American', locale: 'south-america',
     skin: {
@@ -328,7 +346,8 @@ export const FLAVOR_ALIASES = {
   mediterranean: 'mediterranean', rome: 'mediterranean', italy: 'mediterranean', barcelona: 'mediterranean', spain: 'mediterranean',
   lisbon: 'mediterranean', portugal: 'mediterranean', athens: 'mediterranean', greece: 'mediterranean', naples: 'mediterranean', marseille: 'mediterranean',
   tokyo: 'tokyo', japan: 'tokyo', osaka: 'tokyo', japanese: 'tokyo',
-  'southeast-asia': 'southeast-asia', sea: 'southeast-asia', singapore: 'southeast-asia', jakarta: 'southeast-asia',
+  'southeast-asia': 'southeast-asia', sea: 'southeast-asia', singapore: 'southeast-asia',
+  jakarta: 'jakarta', indonesia: 'jakarta', surabaya: 'jakarta', bandung: 'jakarta', indonesian: 'jakarta',
   seoul: 'seoul', korea: 'seoul', 'south-korea': 'seoul', busan: 'seoul', korean: 'seoul',
   taipei: 'taipei', taiwan: 'taipei', kaohsiung: 'taipei', taichung: 'taipei', taiwanese: 'taipei',
   shanghai: 'shanghai', china: 'shanghai', beijing: 'shanghai', shenzhen: 'shenzhen', guangzhou: 'shenzhen', 'tier-one-china': 'shenzhen', chinese: 'shanghai',

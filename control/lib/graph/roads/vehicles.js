@@ -151,6 +151,8 @@ export const VEHICLES = Object.freeze({
   // (the Philippines' jeepney: a long-nosed jeep's front on a stretched chassis, its body of benches facing each other
   // behind it, a route's people carrier; its benches empty)
   jeepney:       Object.freeze({ words: 'a jeepney, its benches empty', mass: 2600, power: 75, drive: 'rear', share: 0.5, wheelbase: 3.8, track: 1.55, wheelRadius: 0.36, CdA: 3.6, Crr: 0.012, cgH: 1.0, L: 6.4, W: 1.95, H: 2.35, eye: 1.7, grip: 0.82, brakeEff: 0.8, turn: 7.0, band: 0.8, governor: kmh(80) }),
+  // (Indonesia's angkot: a one-box microvan, its benches facing each other behind its open kerbside doorway)
+  angkot:        Object.freeze({ words: 'an angkot, its benches empty', mass: 1150, power: 60, drive: 'rear', share: 0.55, wheelbase: 2.2, track: 1.32, wheelRadius: 0.28, CdA: 1.9, Crr: 0.011, cgH: 0.72, L: 3.95, W: 1.6, H: 1.9, eye: 1.35, grip: 0.86, brakeEff: 0.85, turn: 4.4, band: 0.8, governor: kmh(100) }),
   // (the field's tracked: a light tank and a tracked carrier. `running: 'track'` says what they run on: their wheelbase
   // the track's length on the ground, their track the tracks' centres apart, their wheel a road wheel; Crr a track's;
   // their length the hull's, a tank's gun reaching past it. Drawn and parked; driven when skid steer is built)

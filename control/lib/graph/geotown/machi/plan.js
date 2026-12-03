@@ -193,6 +193,18 @@ export const LOTS = Object.freeze({
   bungalow: Object.freeze({
     read: 'a concrete bungalow behind its wall and its gate: painted, its hipped corrugated roof in red or green or blue, its carport, its grilles',
     frontage: Object.freeze([8, 16]), yard: Object.freeze([4, 6]), body: Object.freeze([8, 10]), side: 1, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
+  }),  // INDONESIA's: the kampung house in its gang, the ruko on the main street, the walled house of the perumahan
+  kampung: Object.freeze({
+    read: 'a kampung house in its gang (a rumah kampung): one or two storeys of painted plaster, its teras under a lean-to before its door behind a low wall lined with potted plants, its windows behind grilles, a roof of terracotta genteng',
+    frontage: Object.freeze([4.5, 7.5]), apron: Object.freeze([1.6, 2.6]), body: Object.freeze([8, 12]), storeys: Object.freeze([1, 2]), open: 0.15, wall: true, forecourt: true, roji: true,
+  }),
+  ruko: Object.freeze({
+    read: 'a ruko (a rumah toko) of three or four storeys: its shop behind a folding steel gate, its paved apron before it for the motorbikes and a car, a signboard across its first storey, its upper windows behind grilles, a flat roof behind its parapet and a water tank on it',
+    frontage: Object.freeze([4.5, 6.5]), apron: Object.freeze([2.6, 4.2]), body: Object.freeze([12, 16]), storeys: Object.freeze([3, 4]), open: 0.12, wall: true, forecourt: true,
+  }),
+  rumah: Object.freeze({
+    read: 'a walled house of a perumahan (a rumah tinggal): one or two storeys painted, its teras on two columns, its carport behind a tall steel fence and its sliding gate, its hip roof of terracotta genteng',
+    frontage: Object.freeze([8, 14]), yard: Object.freeze([4, 6]), body: Object.freeze([8, 11]), side: 1, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
   }),
 });
 
@@ -229,6 +241,10 @@ export const SACRED = Object.freeze({
   iglesia: Object.freeze({
     read: 'a Spanish-colonial church on the town\'s plaza (an iglesia): its front of weathered stone stepping up to a curved pediment, its arched door, its bell tower of tiers beside it, its long nave behind on its buttresses under a corrugated roof, a monument and acacias on the plaza',
     plaza: 0.45, hall: Object.freeze([14, 30]),
+  }),
+  tajug: Object.freeze({
+    read: 'a Javanese mosque (a masjid agung, a Demak): its prayer hall square under a roof of three tiers stacked into a pyramid (a tajug tumpang tiga), its clerestories between them, a mustaka at its crown; its serambi before it, a pillared veranda under its own hipped roof, its bedug drum hung in it; its pool on its forecourt, its brick tower beside it',
+    plaza: 0.4, hall: Object.freeze([16, 16]), serambi: 7,
   }),
 });
 
@@ -506,6 +522,38 @@ export const REGIONS = Object.freeze({
     trees: Object.freeze({ garden: ['coconut', 'schefflera'], shrine: ['acacia'], sando: ['acacia'], grove: ['coconut'] }),
     cars: Object.freeze({ hatchback: 2, sedan: 2, minivan: 2, supermini: 1 }),
     scooters: 0.45,
+    wires: true,
+  }),  indonesia: Object.freeze({
+    read: 'a Javanese town (a Yogyakarta kampung, a Solo, a Jakarta\'s old quarter): painted kampung houses under terracotta genteng along its gang lanes, their teras and their potted plants, alleys a shoulder wide between them; ruko of three and four storeys behind their folding gates on its main streets, minimarts at its corners, walled houses of a perumahan, motorbikes on every apron, warung carts, angkot along its streets, a mosque under its three-tiered roof with its serambi and its bedug, bamboo, coconut palms and paddies round it',
+    lane: Object.freeze({ width: [4.0, 5.5], gutter: 0.4, drop: 0.35 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [16, 24] }), roji: Object.freeze({ width: 1.6, every: [24, 40] }),
+    paddy: Object.freeze({ w: [22, 36], d: [16, 26], bund: 0.6, rise: 0.3, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'kampung', ends: 'ruko', rebuilt: Object.freeze({ ruko: 4, kampung: 1, parking: 0.3 }) }),
+      houses: Object.freeze({ street: 'rumah', ends: 'rumah' }),
+      modern: Object.freeze({ mix: Object.freeze({ ruko: 6, kampung: 3, parking: 0.5, mansion: 0.2 }), ends: 'konbini' }),
+      shrine: Object.freeze({ sacred: 'tajug' }),
+    }),
+    plaster: 0, modern: 0.45,
+    pitch: Object.freeze({ main: 30 }),
+    // (its gangs cast in concrete, patched; its streets asphalt; wires in bundles; warung carts on its aprons; angkot)
+    surfaces: Object.freeze({
+      lane: Object.freeze({ cut: 'asphalt', stone: [118, 116, 110], mortar: [92, 90, 86], vary: 18, grit: 0.5, spall: 0.3, pit: 0.25 }),
+      street: Object.freeze({ cut: 'asphalt', stone: [86, 86, 84], mortar: [68, 68, 66], vary: 18, grit: 0.5, spall: 0.3, pit: 0.25 }),
+    }),
+    lines: false, mirrors: false, wireBundle: 9, wireSag: 0.9, stalls: 0.25, angkots: 0.3,
+    paint: Object.freeze({
+      ...BASE_PAINT,
+      kampung: ['#f2e6c8', '#cfe3d0', '#f0c9a8', '#d9e6ef', '#e8d27a', '#f2efe6', '#c9dca0', '#e6b8b8', '#b8d8d0'], genteng: ['#a8502e', '#9a4a2c', '#b4603a', '#8f4a30'], gentengRidge: '#6e3422',
+      ruko: ['#ece8dc', '#e8dcc0', '#dfe6ec', '#f0e2c8', '#d8d4cc', '#e8d4c8'], rumah: ['#f2efe6', '#efe4cc', '#e2e8dc', '#f0dccc', '#e6e0f0'], pagar: ['#2a2c2e', '#5a4a32', '#e8e4da'],
+      tandon: ['#e2742a', '#2f6aa8', '#d8d6cf'], pot: ['#a8502e', '#2f8a4c', '#e8e4da'], leaf: '#4f8a3c', grille: ['#2a2c2e', '#f2efe6', '#5a4a32'], shutter: '#a9adb0',
+      mosque: '#f4f1ea', sirap: '#4e4038', sirapRidge: '#3a2e26', soko: '#5a3e2a', bata: '#a85a3e', bataDark: '#8a4630', clay: '#a8502e', clayRidge: '#6e3422',
+      sign: ['#c8372d', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6', '#e2742a'], umbrella: ['#c8372d', '#2f6aa8', '#e2a524', '#2f8a4c'], stool: ['#c8372d', '#2f6aa8'], tarp: ['#2f6aa8', '#c8372d', '#e2a524'],
+      angkot: ['#2f6aa8', '#5ab4e0', '#2f8a4c', '#c8372d', '#e2a524', '#e2742a'],
+    }),
+    trees: Object.freeze({ garden: ['coconut', 'schefflera'], shrine: ['banyan'], sando: ['coconut'], grove: ['vulgaris'] }),
+    cars: Object.freeze({ minivan: 4, hatchback: 2, supermini: 1, sedan: 1 }),
+    scooters: 0.75,
     wires: true,
   }),
 });

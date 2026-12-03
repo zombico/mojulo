@@ -24,6 +24,10 @@
  *              the driver's open sides; behind them a long body of benches facing each other, open windows down its
  *              sides between their pillars, its belt and skirt in chrome and painted stripes, a roof the length of it
  *              (its rails, its route board over the screen), its doorway in its back over a step between grab rails
+ *   angkot     Indonesia's angkot (a mikrolet): a one-box microvan on small wheels, its short flat face and its raked
+ *              screen, its cab doors; its kerbside doorway left open behind them over its step, its benches facing each
+ *              other inside, its windows in a band round it, a pale stripe down its sides, its route board over the
+ *              screen, its rear door's window; painted its route's colour
  *
  *   CITY_TRUCK_CLASSES                physics class → its body kind
  *   cityTruckAxles(cls)               → the axles' stations (+y forward, the body centred), the front first
@@ -36,18 +40,18 @@
  * space (+y forward, x across, +x the right side, z up), metres, the wheels' contact at z = 0. Pure and deterministic.
  */
 import { VEHICLES } from '../roads/vehicles.js';
-import { plate, tube, face } from './mil-hull.js';
+import { plate, tube, face, slab } from './mil-hull.js';
 import { chassis } from './civic-kit.js';
 import { straightCab } from './road-haul.js';
 import {
   TC, asianCab, miniCab, vanCab, dropDeck, gateGuard, stakeBed, wingBody, dumpTub, knuckleCrane, bayBody, own, stripes, M, paint, dark, alu,
-  rect, xs, X, Y, Z, neg, guard, lamp, black, seam, CC, C, rake,
+  rect, xs, X, Y, Z, neg, guard, lamp, black, seam, CC, C, rake, glass, sideFace, outline,
 } from './city-truck-kit.js';
 
-export const CITY_TRUCK_CLASSES = Object.freeze({ mediumTruck: 'medium', lightCabover: 'light', wideCabover: 'wide', miniGoods: 'mini', cubeVan: 'cube', beverageTruck: 'beverage', jeepney: 'jeepney' });
+export const CITY_TRUCK_CLASSES = Object.freeze({ mediumTruck: 'medium', lightCabover: 'light', wideCabover: 'wide', miniGoods: 'mini', cubeVan: 'cube', beverageTruck: 'beverage', jeepney: 'jeepney', angkot: 'angkot' });
 
 // (each kind's front axle behind its nose)
-const AHEAD = Object.freeze({ medium: 1.05, light: 0.85, wide: 1.15, mini: 0.6, cube: 0.85, beverage: 1.15, jeepney: 1.1 });
+const AHEAD = Object.freeze({ medium: 1.05, light: 0.85, wide: 1.15, mini: 0.6, cube: 0.85, beverage: 1.15, jeepney: 1.1, angkot: 0.62 });
 /** Where each axle stands (+y forward), the front first. */
 export function cityTruckAxles(cls) {
   const kind = CITY_TRUCK_CLASSES[cls], v = VEHICLES[cls];
@@ -278,13 +282,57 @@ function jeepney(cls) {
   return { faces: out.filter(Boolean), anchors, zones: { floor: zF, tub: { x: hw, y: [yT, yN], z: [0.3, zF] } }, wheelSet: rims(0.2, 0.2, { dual: false, rim: '#d8dadc' }) };
 }
 
-export const CITY_TRUCK_BODIES = Object.freeze({ medium, light: cabover('light', 'flatbed'), wide: cabover('wide', 'wing'), mini, cube, beverage: cabover('beverage', 'bays'), jeepney });
+// ── the angkot ──────────────────────────────────────────────────────────────────
+function angkot(cls) {
+  const v = VEHICLES[cls], r = v.wheelRadius, axles = cityTruckAxles(cls), [yf, yr] = axles, yN = v.L / 2 - 0.03, yT = -v.L / 2 + 0.05, hw = v.W / 2 - 0.006, out = [];
+  const P = (o) => out.push(...plate(o)), ch = (part) => M(part, 'alloy', '#cfd3d6');
+  // its numbers: its belt and its roof; its screen's foot and head; its cab door; its doorway (kerbside, the left: it
+  // drives on the left), its floor
+  const zB = 1.02, zTop = v.H - 0.02, zS0 = zB + 0.02, zS1 = zTop - 0.1, yS1 = yN - 0.62, yd0 = yN - 0.5, yd1 = yN - 1.4, yw0 = yd1 - 0.06, yw1 = yd1 - 1.0, zF = 0.52;
+  chassis(out, { axles, yT, yN: yN - 0.3, r, hw: hw - 0.06, zf: 0.42, sideRails: false, rails: [0.28, 0.34], axleHalf: 0.55 });
+  out.push(...slab({
+    side: [[yT, 0.36], [yN - 0.05, 0.36], [yN, 0.5], [yN - 0.02, zS0], [yS1, zS1], [yS1 - 0.12, zTop], [yT + 0.06, zTop], [yT, zTop - 0.08]],
+    front: [[-hw, 0.36], [hw, 0.36], [hw, zTop - 0.16], [hw - 0.12, zTop], [-hw + 0.12, zTop], [-hw, zTop - 0.16]],
+    plan: [[-hw, yT], [hw, yT], [hw, yN - 0.25], [hw - 0.16, yN], [-hw + 0.16, yN], [-hw, yN - 0.25]],
+    chamfer: 0.05, crease: 8, look: () => paint('body'),
+  }));
+  // (its face: the screen, the small grille and its lamps, the bumper; its route board over the screen)
+  rake(out, [yN - 0.02, zS0], [yS1, zS1], -hw + 0.1, hw - 0.1, 0.04, 0.95);
+  P({ axis: 'y', profile: rect(-0.42, 0.42, 0.62, 0.8), from: yN - 0.01, to: yN + 0.006, look: black('grille') });
+  P({ axis: 'y', profile: rect(-hw + 0.02, hw - 0.02, 0.32, 0.5), from: yN - 0.08, to: yN + 0.02, r: 0.03, seg: 1, look: M('bumper', 'plate', TC.bumper) });
+  P({ axis: 'y', profile: rect(-0.5, 0.5, zS1 - 0.12, zS1 - 0.01), from: yS1 + 0.07, to: yS1 + 0.1, look: own('route.board', '#f4f2ea', 'plate') });
+  for (const s of [-1, 1]) {
+    out.push(...lamp([s * (hw - 0.22), yN + 0.002, 0.74], Y, 0.24, 0.13, 'lamp', 'headlamp'));
+    out.push(...lamp([s * (hw - 0.05), yN - 0.1, 0.62], [s, 0, 0], 0.08, 0.08, 'marker', 'indicator'));
+    for (const y of [yf, yr]) out.push(...guard(y, r, r + 0.05, 0.2, Math.PI - 0.2, ...xs(s, hw - 0.26, hw + 0.004), black('arch')));
+    // (its cab door and its glass; a band of windows behind; on the kerbside its doorway open, dark, over its step)
+    const x = s * (hw + 0.004);
+    outline(out, s, x, [yd1, yd0], [0.42, zTop - 0.08]);
+    sideFace(out, s, x + s * 0.001, [yd1 + 0.07, Math.min(yd0 - 0.06, yS1 + 0.2)], [zB + 0.06, zS1 - 0.04], glass);
+    const panes = s < 0 ? [[yT + 0.18, yw1 - 0.08]] : [[yT + 0.18, (yT + yw0) / 2 - 0.04], [(yT + yw0) / 2 + 0.04, yw0]];
+    for (const [a, b] of panes) if (b - a > 0.2) sideFace(out, s, x + s * 0.001, [a, b], [zB + 0.06, zS1 - 0.04], glass);
+    out.push(face([[x + s * 0.001, yT + 0.08, 0.74], [x + s * 0.001, yd0 - 0.1, 0.74], [x + s * 0.001, yd0 - 0.1, 0.84], [x + s * 0.001, yT + 0.08, 0.84]], own('stripe', '#f2efe6', 'plate'), [s, 0, 0]));
+  }
+  // (the doorway: its dark opening cut through the stripe, its benches inside along the walls, its step and grab rail)
+  out.push(face([[-hw - 0.006, yw0, 0.44], [-hw - 0.006, yw1, 0.44], [-hw - 0.006, yw1, zTop - 0.1], [-hw - 0.006, yw0, zTop - 0.1]], M('doorway', 'seal', '#141516'), neg(X)));
+  P({ axis: 'z', profile: rect(-hw + 0.01, -hw + 0.2, yw1 + 0.05, yw0 - 0.05), from: 0.3, to: 0.34, r: 0.01, seg: 1, look: ch('step') });
+  out.push(...tube([[-hw + 0.04, yw0 - 0.04, zF + 0.15], [-hw + 0.04, yw0 - 0.04, zTop - 0.2]], 0.016, { sides: 8, look: ch('grab.rail') }));
+  for (const s of [-1, 1]) P({ axis: 'z', profile: rect(...xs(s, hw - 0.42, hw - 0.06), yT + 0.2, yw0 - 0.04), from: zF + 0.32, to: zF + 0.4, r: 0.02, seg: 1, look: M('bench', 'rubber', C.seat) });
+  // (its back: the rear door's window, its lamps, its bumper)
+  P({ axis: 'y', profile: rect(-hw + 0.2, hw - 0.2, zB + 0.08, zS1 - 0.04), from: yT - 0.006, to: yT + 0.004, look: M('glass.rear', 'glass', '#2a3640') });
+  for (const s of [-1, 1]) out.push(...lamp([s * (hw - 0.12), yT - 0.003, 0.8], neg(Y), 0.12, 0.26, 'tail', 'taillamp'));
+  P({ axis: 'y', profile: rect(-hw + 0.02, hw - 0.02, 0.32, 0.48), from: yT - 0.06, to: yT + 0.02, r: 0.03, seg: 1, look: M('bumper.rear', 'plate', TC.bumper) });
+  const anchors = [-1, 1].map((s) => ({ id: `post.${s < 0 ? 'L' : 'R'}`, kind: 'post', at: [s * hw, yS1 + 0.2, zS0 + 0.05], out: s < 0 ? neg(X) : X, up: Z }));
+  return { faces: out.filter(Boolean), anchors, zones: { floor: zF, tub: { x: hw, y: [yT, yN], z: [0.3, zF] } }, wheelSet: rims(0.15, 0.15, { dual: false }) };
+}
+
+export const CITY_TRUCK_BODIES = Object.freeze({ medium, light: cabover('light', 'flatbed'), wide: cabover('wide', 'wing'), mini, cube, beverage: cabover('beverage', 'bays'), jeepney, angkot });
 
 const MIRRORS = [['post.L', 'mirror'], ['post.R', 'mirror']];
 const FLAPS = [['flap.L', 'mudFlap', { drop: 0.45 }], ['flap.R', 'mudFlap', { drop: 0.45 }]];
 /** Each city truck's kit (mil-fittings.js cards on its anchors). */
-export const CITY_TRUCK_KITS = Object.freeze(Object.fromEntries(Object.values(CITY_TRUCK_CLASSES).map((k) => [k, Object.freeze([...MIRRORS, ...(k === 'mini' ? [] : FLAPS)])])));
+export const CITY_TRUCK_KITS = Object.freeze(Object.fromEntries(Object.values(CITY_TRUCK_CLASSES).map((k) => [k, Object.freeze([...MIRRORS, ...(k === 'mini' || k === 'angkot' ? [] : FLAPS)])])));
 
 const mono = (c) => Object.freeze({ pattern: 'mono', colours: Object.freeze([c]), marks: Object.freeze({ emblem: false }) });
 /** Each city truck's plain livery: its cab's paint. */
-export const CITY_TRUCK_LIVERY = Object.freeze({ medium: mono('#9e3b26'), light: mono('#eceae4'), wide: mono('#e9e8e2'), mini: mono('#2c5d9e'), cube: mono('#ecebe6'), beverage: mono('#1f5f8b'), jeepney: mono('#c9ccce') });
+export const CITY_TRUCK_LIVERY = Object.freeze({ medium: mono('#9e3b26'), light: mono('#eceae4'), wide: mono('#e9e8e2'), mini: mono('#2c5d9e'), cube: mono('#ecebe6'), beverage: mono('#1f5f8b'), jeepney: mono('#c9ccce'), angkot: mono('#2f6aa8') });

@@ -60,11 +60,12 @@ const GREEN_OF = Object.freeze({
   hanoi: { street: 0.7, median: 0.5, park: 0.9, plaza: 0.55, court: 0.5, stride: 8, walk: 2.2, palms: 0.2, conifers: 0, shrubs: 0.4, trees: ['schefflera', 'beech'], conifer: 'fir', palm: 'coconut' },
   manila: { street: 0.5, median: 0.6, park: 0.85, plaza: 0.55, court: 0.5, stride: 9, walk: 2.2, palms: 0.55, conifers: 0, shrubs: 0.45, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
   'kuala-lumpur': { street: 0.65, median: 0.7, park: 0.9, plaza: 0.6, court: 0.6, stride: 9, walk: 2.2, palms: 0.55, conifers: 0, shrubs: 0.5, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
+  jakarta: { street: 0.5, median: 0.6, park: 0.85, plaza: 0.55, court: 0.5, stride: 9, walk: 2.0, palms: 0.45, conifers: 0, shrubs: 0.5, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
   gulf: { street: 0.5, median: 0.85, park: 0.6, plaza: 0.6, court: 0.3, stride: 10, walk: 2.6, palms: 0.75, conifers: 0, shrubs: 0.3, trees: ['schefflera'], conifer: 'fir', palm: 'date' },
 });
 
 // the flavours whose cities drive on the left (the legacy flavours never said; traffic.js reads it)
-const LEFT_HAND = Object.freeze(['london', 'tokyo', 'bangkok', 'kuala-lumpur']);
+const LEFT_HAND = Object.freeze(['london', 'tokyo', 'bangkok', 'kuala-lumpur', 'jakarta']);
 export function grammarFromFlavor(key) {
   const F = key ? CITY_FLAVORS[key] : null;
   if (key && !F) throw new Error(`city grammar: '${key}' is not a city flavour (${Object.keys(CITY_FLAVORS).join(', ')})`);

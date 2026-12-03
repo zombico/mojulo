@@ -101,6 +101,19 @@ villages the city swallowed. Its pieces are opt-in settings any card may name (g
 - Its own flavour (`shenzhen`) has blue-green and silver curtain walls over pale stone, and towers that taper in
   setbacks. Its boulevards are six lanes with a planted median (a Shennan).
 
+### Jakarta
+
+`metro: 'indonesia'` is a Jakarta. Its towers stand along its golden triangle on flat ground by the Java Sea, with its
+low grain in two kinds:
+
+- **Kampung kota.** The same `village` segment, set small: one- to three-storey houses on six- to nine-metre plots,
+  gangs between them a shoulder wide, a prayer house on the little square at the middle. They fill the frame between
+  the towers and most of the outskirts.
+- **Machi.** A share of its neighbourhoods are Javanese towns (`machi.region: 'indonesia'`).
+- **Frontage.** Its arterials are lined with shop streets, kampung and apartment compounds.
+- **Flavour.** Its own flavour (`jakarta`) puts glass and pale stone on the towers, and painted plaster under
+  terracotta on the kampung houses. It drives on the left.
+
 ## Regions: a piece a role, a region its vocabulary
 
 A layout's letters are roles; a region says what fills them (`REGIONS[region].pieces`): its old street's lot type and
@@ -118,6 +131,7 @@ them.
 | `vietnam` | `nhaco` ochre old tube houses, `nhaong` at the ends | `nhaong`, `vacant`; `nhaong`, `vacant`, `mansion` | `nhavuon` | `chua`: three-door gate, tiered tower, hall with hooked corners |
 | `malaysia` | `straits` shophouses over their five-foot way, `shoplot` at the ends | `shoplot`, `parking`; `shoplot`, `parking`, `mansion`, `konbini` | `teres` link houses | `masjid`: forecourt, portico of pointed arches, green dome, minaret |
 | `philippines` | `bahaynabato` stone-and-timber houses, `pinoy` at the ends | `pinoy`, `vacant`; `pinoy`, `vacant`, `mansion`, `konbini` | `bungalow` | `iglesia`: town plaza, stone front, bell tower, monument |
+| `indonesia` | `kampung` houses along their gangs, `ruko` at the ends | `ruko`, `kampung`, `parking`; `ruko`, `kampung`, `parking`, `mansion`, `konbini` | `rumah` walled houses | `tajug`: forecourt and pool, serambi with its bedug, three-tiered roof, brick tower |
 
 - **Taiwan** (`region: 'taiwan'`, `modern` 0.45):
   - **Old street.** Its covered walk (the tingzaijiao) runs under the shophouses' fronts between their piers, a step
@@ -192,7 +206,7 @@ The region's row carries a developing town's street, so the same pieces read as 
   - **Sacred piece:** a pagoda (`chua`): a three-door gate with its middle bay raised, a tiered tower, and a hall under
     curved tile with its corners hooked up.
 
-## South-East Asia (Malaysia, the Philippines)
+## South-East Asia (Malaysia, the Philippines, Indonesia)
 
 - **Malaysia** (`region: 'malaysia'`, `modern` 0.45):
   - **Old street:** Straits shophouses (`straits`): two storeys over their five-foot way between plastered piers, a
@@ -221,6 +235,24 @@ The region's row carries a developing town's street, so the same pieces read as 
   - **Sacred piece:** a Spanish-colonial church (`iglesia`) on the town's plaza: its stone front stepping up between
     pilasters to a pediment and a cross, an arched door and choir window, the nave on its buttresses under corrugated
     sheet, a bell tower of tiers beside it, a monument and acacias on the plaza.
+- **Indonesia** (`region: 'indonesia'`, `modern` 0.45), a Javanese town (`lines: false`, wires in bundles, warung carts
+  on the aprons):
+  - **Old street:** kampung houses (`kampung`) on their aprons: one or two storeys of painted plaster, a teras under a
+    lean-to of genteng on two posts, a low wall along the gang lined with potted plants, grilled windows, a terracotta
+    roof with its ridge along the lane or its gable to it.
+  - **Gangs:** the kampung row is cut by narrow alleys back to the fields. A lot type's `roji` keeps them in its rows,
+    as the townhouse's do; a row of a type without it is uncut.
+  - **Rebuilt and new lots:** ruko (`ruko`) of three or four storeys behind their parking aprons: a folding steel gate,
+    folded back on some over the dark shop, a signboard across the first storey, grilled upper windows, an air
+    conditioner and a balcony on some, a flat roof with its plastic water tank, or a gable of genteng.
+  - **House lanes:** walled houses of a perumahan (`rumah`): a teras on two columns on the side the car leaves clear, a
+    hip roof of genteng, a tall fence of steel bars on a low wall and a sliding gate across the carport.
+  - **Street life:** motorbikes on every apron and angkot parked along the lanes on the left, as they drive
+    (`angkots`), the registry's angkot, each one tinted its route's colour.
+  - **Sacred piece:** a Javanese mosque (`tajug`): a square prayer hall under three pyramidal tiers of shingle, each
+    tier's clerestory rising out of the one below with its vents, a mustaka at the crown; a serambi of timber columns
+    under its own hipped roof before it, its bedug drum hung in a corner; a brick tower like Kudus's under its own little
+    pyramid; a pool on the forecourt; banyans round it.
 
 ## Contemporary
 
