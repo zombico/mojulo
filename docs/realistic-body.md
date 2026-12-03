@@ -117,6 +117,30 @@ apart. The number is the net's, not the face's: it reads 3.6 to 7.5 as unrelated
 forehead), and 4.7 at the base face's eye width. Her case is held to the band of edges past twice and to an unswung inner
 corner until that share is smooth across the margin; the laws-18 hero is still held to the worst edge as well.
 
+## The male base (realistic laws 22)
+
+Under realistic laws 22 a man's head starts from the MALE BASE (`hero-relational-head.js` `HEAD_BASE.male`), the default
+head as the operator's eyes approved it on the field renders (`/head-study --field`). The base keeps three things:
+
+- its relations: the pole's, with the laws' own laid on (the raised ear, the even face, the squint's squeeze and the
+  lateral periorbital fill);
+- its tune: the wave solved for exactly those relations;
+- its calipers on the field: g-op 195.3, eu-eu 152.6, zy-zy 137.2, go-go 110, n-gn 118.7, n-sn 56.1, al-al 37.6 and
+  sn-prn 19.7 mm; the cephalic index 78.1, facial 86.5, jaw 80.2 and nasal 67.
+
+A man with no face wears the base whole (`layered.js` `relationalHeadOn`, `base`). Under laws 10 to 21 he wore
+`HEAD_TUNES.male`, which was solved before the even face, so his jaw came out 1.4 mm narrower and his nose's base 1.7 mm
+wider than his relations name.
+
+Rolled faces are still offsets over the base (`face-compose.js` composes the pole's relations plus the face's). The
+face's fit (`withFaceFit`) is solved over the relations the laws lay on it (`faceFitRelations`), the head it is drawn
+as, so a composed face meets its proportions; under laws 1 to 21 it was solved over the face's own relations alone. A
+face with no fit of its own, or a stale one, wears the base's tune.
+
+Held by tests: `hero-relational-head.test.js` pins the calipers, and a change that moves them fails there. Re-pin only
+knowing every man minted under laws 22 moves with it. `hero-relational-head.deep.test.js` holds the tune to the solver.
+The woman has no base yet: her face has not been looked at this way, and she wears `POLE_19_TUNE` as before.
+
 ## The correctives
 
 `recipe.correctives`: a list of `{ id, driver: { joint, to, from, full }, d }`.

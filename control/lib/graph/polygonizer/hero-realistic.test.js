@@ -12,6 +12,8 @@ import { heroRemakeOps } from '../../mcp/tools/hero-mint.js';
 import { readDermis, skinBase } from '../epidermis/dermal-map.js';
 import { LASH_CELL0, LOCK_CELL0 } from '../epidermis/hair-strands.js';
 import { raisedEar, evenFace } from './head-relational.js';
+import { HEAD_BASE } from './hero-relational-head.js';
+import { createHash } from 'node:crypto';
 
 const refused = (spec) => { try { heroRecord(spec); return null; } catch (e) { return e.message; } };
 
@@ -180,9 +182,19 @@ describe('the realistic hero at the door', () => {
   it('its face\'s own fit: worn while it is the fit of its words, the pole\'s once they change', () => {
     const spec = withFaceFit({ form: 'realistic', cast: 'male', face: { seed: 4, ethnicity: 'western' } });
     const own = realisticFaceOf(heroRecord(spec)), pole = realisticFaceOf(heroRecord({ ...spec, face: { seed: 4, ethnicity: 'western' } }));
-    expect(own.tune).toEqual(spec.face.fit.tune); expect(pole.tune).toBeUndefined();
+    // (without its own a man wears his base under laws 22, hero-relational-head.js HEAD_BASE; the pole's before)
+    expect(own.tune).toEqual(spec.face.fit.tune); expect(pole.tune).toEqual(HEAD_BASE.male.tune);
+    expect(realisticFaceOf(heroRecord({ ...spec, face: { seed: 4, ethnicity: 'western' }, physique: { laws: 21 } })).tune).toBeUndefined();
     // (a stamp for other words is not worn: the face's words changed since it was solved)
-    expect(realisticFaceOf(heroRecord({ ...spec, face: { ...spec.face, seed: 5 } })).tune).toBeUndefined();
+    expect(realisticFaceOf(heroRecord({ ...spec, face: { ...spec.face, seed: 5 } })).tune).toEqual(HEAD_BASE.male.tune);
+    // (under laws 22 the fit is solved over the relations the laws lay on the face's, the head it is drawn as: a stamp
+    // printed for its bare relations, as laws 21 solved them, is not its own)
+    const laid = (rel) => ({ ...evenFace(raisedEar(rel, 'male'), 'male'), squeeze: 1, periorbital: 1 });
+    const print = (rel) => createHash('sha256').update(JSON.stringify(rel)).digest('hex').slice(0, 16);
+    expect(spec.face.fit.of).toBe(print(laid(pole.relations)));
+    const old = { ...spec.face, fit: { ...spec.face.fit, of: print(pole.relations) } };
+    expect(realisticFaceOf(heroRecord({ ...spec, face: old })).tune).toEqual(HEAD_BASE.male.tune);
+    expect(realisticFaceOf(heroRecord({ ...spec, face: old, physique: { laws: 21 } })).tune).toEqual(spec.face.fit.tune);
     const fitted = expandLayeredManifest({ kind: 'layered', hero: heroRecord(spec) }).recipe;
     expect(fitted.headFit.tune).toEqual(spec.face.fit.tune);
     expect(validateHeroSpec({ form: 'realistic', face: { fit: { tune: { zz: 1 }, of: 'x' } } })[0]).toMatch(/face.fit/);

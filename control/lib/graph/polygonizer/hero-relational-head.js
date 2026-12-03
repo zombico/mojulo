@@ -62,6 +62,26 @@ export const HEAD_TUNES = Object.freeze({
   female: Object.freeze({ eu: 0.007434782608695652, zy: 0.034434782608695653, go: 0.08, op: 0.03375, g: 0.03326086956521739, gn: 0.01418478260869565, n: -0.018195652173913043, sn: 0.03, prn: -0.013695652173913046, al: 0.008804347826086956, mod: -0.08 }),
 });
 
+/**
+ * THE MALE BASE (realistic laws 22, the operator's eyes 2026-12-03, the head-study field sheet of the male pole under
+ * laws 21's relations): the head a man's face is rolled over. `relations` are the pole's with the laws' own laid on (the
+ * ear raised, laws 10, head-relational.js EAR_RAISE; the even face, laws 14, EVEN_FACE; the squint's squeeze, laws 15;
+ * the lateral periorbital fill, laws 16), `tune` the wave's solved for exactly them (solveTune, held to the solver by
+ * hero-relational-head.deep.test.js), and `measures` its calipers on the field (head-field-view.js headMeasures, mm at
+ * the canonical stature), PINNED: a change to the head that moves the base fails hero-relational-head.test.js. A hero with
+ * no face of its own wears it; a composed face is offsets over it, its own tune solved over the same laid-on relations
+ * (layered.js withFaceFit), so its proportions read from the base's. (HEAD_TUNES.male, solved before the even face, wore
+ * a jaw 1.4 mm narrower and a nose's base 1.7 mm wider than these relations name.)
+ */
+export const HEAD_BASE = Object.freeze({
+  male: Object.freeze({
+    relations: Object.freeze({ earTop: 0.75, earBottom: 0.01, cheeks: 0.44999999999999996, cheekBack: 0.06, lowerCheek: 0.6499999999999999, jaw: 0.8, masseter: 0.35, earForward: 0.015, squeeze: 1, periorbital: 1 }),
+    tune: Object.freeze({ eu: 0.007239130434782609, zy: 0.03423913043478261, go: 0.06710869565217392, op: 0.018782608695652177, g: 0.01565217391304348, gn: 0.00039130434782608334, n: 0.03032608695652174, sn: 0.013304347826086957, prn: -0.013695652173913043, al: 0.005584493885869565, mod: -0.08 }),
+    measures: Object.freeze({ 'g-op': 195.3, 'eu-eu': 152.6, 'zy-zy': 137.2, 'go-go': 110, 'n-gn': 118.7, 'n-sn': 56.1, 'al-al': 37.6, 'sn-prn': 19.7, 'g-sn-pg': 178.2, 'nasion depth': 6.3 }),
+    index: Object.freeze({ cephalic: 78.1, facial: 86.5, jaw: 80.2, nasal: 67 }),
+  }),
+});
+
 const ramp = (x) => { const y = Math.max(0, Math.min(1, x)); return y * y * (3 - 2 * y); };
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const rp = (p) => p.map(r6);
