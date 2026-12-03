@@ -250,7 +250,7 @@ A cube that names no domains offers one per terrain and one per interior.
   out at its neighbours, its cross streets said where too steep to walk); its `grade` law reads every street by its rank
   (a local street the pattern's `grade`, a main or a major street its gentler `grades`); `style` over the pattern's
   houses'. `plan: 'machi'` lays the town from its own principles in place of the block patterns' (geotown/machi/: no
-  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea' | 'china' | 'thailand' | 'vietnam' | 'malaysia' | 'philippines' | 'indonesia' | 'india', layout?, cell? (64 to 160 m, 80),
+  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea' | 'china' | 'thailand' | 'vietnam' | 'malaysia' | 'philippines' | 'indonesia' | 'india' | 'morocco', layout?, cell? (64 to 160 m, 80),
   modern? (0 to 1, 0.25), hills?, roji?, wires?, margin? }`, composed of PIECES as a neighbourhood of its segments, `layout` rows of letters
   (the first the north row, default `['TTS']`): `T` townhouses (machiya) built to a shared lane both sides (no kerb, no
   walk, a stone gutter each edge), each deep narrow lot its pocket court, back wing, garden and storehouse behind it,
@@ -293,7 +293,11 @@ A cube that names no domains offers one per terrain and one per interior.
   angkot, its sacred piece a mosque under three pyramidal tiers (its serambi and bedug, a brick tower); `region: 'india'`
   (developing) its old street havelis over their sandstone otlas (chhajjas, a jharokha, merlons) cut by gullies, its new
   ones dukaans behind rolling shutters, kothis behind boundary walls, autos, scooters and cows in the lanes, its sacred
-  piece a mandir (a curving shikhara, a pillared mandapa, a stepped kund); `S` a shrine (its torii
+  piece a mandir (a curving shikhara, a pillared mandapa, a stepped kund); `region: 'morocco'` (a medina) its old street
+  riads blank to their derbs (one carved door in a horseshoe arch under green tile), souk shops on their sills under
+  reed shades, its new ones blocks of flats crowded with satellite dishes, walled houses under bougainvillea, donkeys in
+  the lanes and petit taxis on its streets, its sacred piece a mosque of the Maghreb (a sahn and fountain, green-tiled
+  naves, a square minaret with its lantern and golden balls); `S` a shrine (its torii
   where its lane meets it, its approach, lanterns, hall and grove); `R` a road through the paddies; `F` paddies. Every
   two neighbouring lane pieces JOIN, a piece's lane its joins' shape (a straight, a bend, a tee, a crossing; a shrine
   joins one neighbour), its rows of lots turning its corners, narrow roji between them back to the terraced paddies;

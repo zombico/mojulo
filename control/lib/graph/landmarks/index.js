@@ -4,6 +4,7 @@ import { refacadeBuilding } from './refacade.js';
 import { tianTanBuddhaBuilding } from './tian-tan-buddha.js';
 import { monasBuilding } from './monas.js';
 import { gatewayOfIndiaBuilding } from './gateway-of-india.js';
+import { hassanIIMosqueBuilding } from './hassan-ii-mosque.js';
 
 // vgl seam colour = the darkest swatch already in the palette (no hand-picked ink).
 function darkestHex(palette) {
@@ -2472,7 +2473,7 @@ function rizalMonumentBuilding(b, { L, camHint }) {
   return faces;
 }
 
-export const LANDMARK_SHAPES = new Set(['taj', 'cn-tower', 'skytree', 'rogers-centre', 'skydome', 'colosseum', 'arena', 'great-pyramid', 'louvre-pyramid', 'mexican-pyramid', 'petronas-towers', 'big-ben', 'stonehenge', 'chinatown-gate', 'arc-de-triomphe', 'parthenon', 'griffith-observatory', 'washington-monument', 'parliament-hill', 'mobile-edm-hall', 'eiffel-tower', 'eiffel', 'tokyo-tower', 'tokyo', 'empire-state-building', 'empire-state', 'empire', 'gateway-arch', 'gateway', 'cloud-gate', 'chicago-bean', 'bean', 'statue-of-liberty', 'liberty', 'rizal-monument', 'rizal', 'tian-tan-buddha', 'big-buddha', 'tian-tan', 'monas', 'gateway-of-india']);
+export const LANDMARK_SHAPES = new Set(['taj', 'cn-tower', 'skytree', 'rogers-centre', 'skydome', 'colosseum', 'arena', 'great-pyramid', 'louvre-pyramid', 'mexican-pyramid', 'petronas-towers', 'big-ben', 'stonehenge', 'chinatown-gate', 'arc-de-triomphe', 'parthenon', 'griffith-observatory', 'washington-monument', 'parliament-hill', 'mobile-edm-hall', 'eiffel-tower', 'eiffel', 'tokyo-tower', 'tokyo', 'empire-state-building', 'empire-state', 'empire', 'gateway-arch', 'gateway', 'cloud-gate', 'chicago-bean', 'bean', 'statue-of-liberty', 'liberty', 'rizal-monument', 'rizal', 'tian-tan-buddha', 'big-buddha', 'tian-tan', 'monas', 'gateway-of-india', 'hassan-ii-mosque']);
 
 // Approximate overall height as a multiple of the footprint's MIN side — the silhouette
 // each builder actually reaches (taj finial ≈ 0.88·side; cn-tower mast = 3.72·side;
@@ -2521,6 +2522,7 @@ export const LANDMARK_HEIGHTS = {
   'tian-tan': 0.95,
   monas: 2.9, // the obelisk on its square cup, a smaller cup at its top under the gold flame; tip at 2.9·short side
   'gateway-of-india': 1.45, // the basalt arch between its wings, its turrets' finials at 1.45·short side (its depth)
+  'hassan-ii-mosque': 1.9, // its minaret of 210 m over a hall some 110 m deep: the jamour at 1.9·short side
 };
 
 export function isLandmarkShape(shape) {
@@ -2559,5 +2561,6 @@ export function renderLandmarkBuilding(b, ctx) {
   if (b.shape === 'tian-tan-buddha' || b.shape === 'big-buddha' || b.shape === 'tian-tan') return tianTanBuddhaBuilding(b, ctx);
   if (b.shape === 'monas') return monasBuilding(b, ctx);
   if (b.shape === 'gateway-of-india') return gatewayOfIndiaBuilding(b, ctx);
+  if (b.shape === 'hassan-ii-mosque') return hassanIIMosqueBuilding(b, ctx);
   return null;
 }

@@ -1,7 +1,7 @@
 // Metro refacade builders: shrines. Each entry is (b, { L, camHint, cityBox }) → faces, drawn only for
 // a metro box (b.metro); the stock builder draws everything else. See refacade.js.
 //
-// The mosque (b.mosqueVariant: ottoman | persian | sahelian | nusantara) and the Buddhist temple
+// The mosque (b.mosqueVariant: ottoman | persian | sahelian | nusantara | maghrebi) and the Buddhist temple
 // (b.templeVariant: pagoda | stupa | tibetan) and the Hindu temple (nagara), each composed on the lot's LONG axis in a local frame
 // (a along, c across, front at a = 0 facing −a) so a long thin lot reads as a precinct with its
 // approach, and sized from the footprint and the seeded z1 (which the seeder takes from the SHORT
@@ -509,6 +509,94 @@ function sahelian(b, ctx) {
   return G.faces;
 }
 
+const MAGHREB = { wall: '#efe8d8', wall2: '#ddd4c0', tile: '#2f7a5a', tile2: '#27684c', zellij: '#2f6a8a', panel: '#d8c4a0', panel2: '#b39c78', stone: '#cfae84', stone2: '#bb9a70', dark: '#3a2a20', court: '#ddd6c6', water: '#5a8a86', timber: '#6a4a30', gold: '#d2a63c' };
+
+/** A Maghrebi minaret: a square shaft (its side `mw`) from zb, its faces carved in panels of lattice (the darj wa ktaf)
+ *  over a small window, a band of tile under its merlons; its lantern, its collar of tile, its little dome, and its
+ *  three golden balls (the jamour) on their rod, its crown at zTop. */
+function maghrebMinaret(G, a0, c0, mw, zb, zTop, pal) {
+  const h = (zTop - zb) * 0.76, zs = zb + h, lw = mw * 0.42, lh = (zTop - zb) * 0.1, ac = a0 + mw / 2, cc = c0 + mw / 2;
+  G.boxL(a0, a0 + mw, c0, c0 + mw, zb, zs, { side: pal.stone, top: pal.stone2 });
+  const W = G.wallsL(a0, a0 + mw, c0, c0 + mw, zb);
+  for (const k of ['front', 'back', 'left', 'right']) {
+    const w = W[k];
+    w.proud(mw * 0.14, h * 0.44, mw * 0.86, h * 0.82, mw * 0.02, pal.panel);
+    for (let i = 0; i < 4; i++) { const t = h * (0.48 + i * 0.085); w.rect(mw * 0.2, t, mw * 0.8, t + h * 0.018, pal.panel2, mw * 0.03); }
+    w.recess(mw * 0.42, h * 0.2, mw * 0.58, h * 0.29, mw * 0.03, pal.dark, null);
+    w.proud(0, h * 0.86, mw, h * 0.91, mw * 0.015, pal.zellij);
+  }
+  // (its merlons: four stepped in along each face's top)
+  const md = mw * 0.12, mh = mw * 0.22;
+  for (let i = 0; i < 4; i++) {
+    const s = mw * (i + 0.5) / 4, q = mw * 0.07;
+    G.boxL(a0, a0 + md, c0 + s - q, c0 + s + q, zs, zs + mh, pal.stone); G.boxL(a0 + mw - md, a0 + mw, c0 + s - q, c0 + s + q, zs, zs + mh, pal.stone);
+    G.boxL(a0 + s - q, a0 + s + q, c0, c0 + md, zs, zs + mh, pal.stone); G.boxL(a0 + s - q, a0 + s + q, c0 + mw - md, c0 + mw, zs, zs + mh, pal.stone);
+  }
+  // its lantern, its collar, its dome, its jamour
+  G.boxL(ac - lw / 2, ac + lw / 2, cc - lw / 2, cc + lw / 2, zs, zs + lh, { side: pal.stone, top: pal.stone2 });
+  const L = G.wallsL(ac - lw / 2, ac + lw / 2, cc - lw / 2, cc + lw / 2, zs);
+  for (const k of ['front', 'back', 'left', 'right']) L[k].arch(lw * 0.3, lw * 0.7, lh * 0.15, lh * 0.55, lw * 0.05, pal.dark, null, { seg: 6 });
+  G.boxL(ac - lw * 0.56, ac + lw * 0.56, cc - lw * 0.56, cc + lw * 0.56, zs + lh, zs + lh + lw * 0.12, pal.zellij);
+  const zd = zs + lh + lw * 0.12, dr = lw * 0.48;
+  G.latheL(ac, cc, [[dr, zd], [dr * 0.95, zd + dr * 0.35], [dr * 0.7, zd + dr * 0.75], [dr * 0.3, zd + dr * 0.98], [0, zd + dr * 1.05]], 10, pal.tile);
+  const zr = zd + dr * 1.0, rod = zTop - zr, br = Math.max(rod * 0.08, 0.05);
+  G.latheL(ac, cc, [[br * 0.18, zr], [br * 0.18, zTop - br * 0.2], [0, zTop]], 6, pal.gold);
+  for (const [f, s] of [[0.22, 1], [0.48, 0.8], [0.7, 0.62]]) { const r = br * s, z = zr + rod * f; G.latheL(ac, cc, [[0.001, z - r], [r * 0.8, z - r * 0.6], [r, z], [r * 0.8, z + r * 0.6], [0, z + r]], 8, pal.gold); }
+}
+
+/**
+ * The MAGHREBI mosque (a Koutoubia, a Karaouine, a town's jamaa): along a, its walled court (the sahn) behind its gate
+ * under green tile, galleries down its sides under their own green slopes, its fountain at its middle; its prayer hall
+ * behind, white, its arched doors onto the court, its naves under parallel ridges of green tile running back to its
+ * qibla wall, their gables to the court; its square minaret at the court's front corner standing over all.
+ */
+function maghrebi(b, ctx) {
+  const G = localKit(b, ctx);
+  const { A, C, z0, H } = G;
+  const pal = { ...MAGHREB, ...(b.churchPalette?.wall ? { wall: b.churchPalette.wall } : {}) };
+  const pz = z0 + Math.min(H * 0.01, 0.4), mg = C * 0.03, C0 = mg, C1 = C - mg;
+  const mw = clamp(H * 0.12, C * 0.09, C * 0.17), wh = Math.min(H * 0.16, C * 0.15), t = Math.max(0.3, C * 0.018);
+  const ca0 = mg, ca1 = mg + Math.min((A - 2 * mg) * 0.42, C * 0.6), ha1 = A - mg;
+  G.boxL(0, A, 0, C, z0, pz, { side: pal.wall2, top: pal.court });
+  // ── the prayer hall: its doors onto the court, its naves' ridges back to its qibla wall ──
+  G.boxL(ca1, ha1, C0, C1, pz, pz + wh, { side: pal.wall, top: pal.wall2 });
+  const hw = G.wallsL(ca1, ha1, C0, C1, pz), nd = Math.max(5, Math.round((C1 - C0) / (wh * 0.6)));
+  G.bays(hw.front, hw.len.front, nd, (w, s, bay) => w.arch(s - bay * 0.3, s + bay * 0.3, 0, wh * 0.45, bay * 0.08, pal.dark, null, { seg: 8, rise: bay * 0.38, frame: bay * 0.05 }));
+  for (const k of ['left', 'right']) G.bays(hw[k], hw.len[k], Math.max(3, Math.round(hw.len[k] / (wh * 0.9))), (w, s, bay) => w.arch(s - bay * 0.12, s + bay * 0.12, wh * 0.45, wh * 0.68, bay * 0.04, pal.dark, null, { seg: 6 }));
+  const nr = Math.max(3, Math.round((C1 - C0) / (wh * 0.95))), sw = (C1 - C0) / nr, zE = pz + wh, o = wh * 0.04, zR = zE + (sw / 2) * 0.62, inside = [(ca1 + ha1) / 2, C / 2, zE - 1];
+  for (let k = 0; k < nr; k++) {
+    const c0 = C0 + k * sw, c1 = c0 + sw, cm = (c0 + c1) / 2, tint = k % 2 ? pal.tile2 : pal.tile;
+    G.quadL([[ca1 - o, c0, zE], [ha1 + o, c0, zE], [ha1 + o, cm, zR], [ca1 - o, cm, zR]], tint, inside);
+    G.quadL([[ha1 + o, c1, zE], [ca1 - o, c1, zE], [ca1 - o, cm, zR], [ha1 + o, cm, zR]], tint, inside);
+    G.triL([ca1, c0, zE], [ca1, c1, zE], [ca1, cm, zR], pal.wall, { dir: [-1, 0, 0] });
+    G.triL([ha1, c1, zE], [ha1, c0, zE], [ha1, cm, zR], pal.wall, { dir: [1, 0, 0] });
+  }
+  // ── the court: its walls, its gate under green tile, its galleries, its fountain ──
+  const cwh = wh * 0.72, gw = Math.max(2.4, C * 0.12), cH = C / 2;
+  G.boxL(ca0, ca0 + t, C0, cH - gw / 2, pz, pz + cwh, { side: pal.wall, top: pal.wall2 });
+  G.boxL(ca0, ca0 + t, cH + gw / 2, C1 - mw, pz, pz + cwh, { side: pal.wall, top: pal.wall2 });
+  G.boxL(ca0, ca1, C0, C0 + t, pz, pz + cwh, { side: pal.wall, top: pal.wall2 });
+  G.boxL(ca0 + mw, ca1, C1 - t, C1, pz, pz + cwh, { side: pal.wall, top: pal.wall2 });
+  const gh = cwh * 1.35, ga0 = ca0, ga1 = ca0 + t * 1.6;
+  G.boxL(ga0, ga1, cH - gw * 0.9, cH + gw * 0.9, pz, pz + gh, { side: pal.wall, top: pal.wall2 });
+  G.wallL(ga0, cH - gw * 0.9, pz, [0, 1], [-1, 0]).arch(gw * 0.55, gw * 1.25, 0, gh * 0.48, gw * 0.05, pal.timber, null, { seg: 8, rise: gw * 0.42, frame: gw * 0.08 });
+  G.hipRoof(ga0, ga1 + t * 0.5, cH - gw * 1.05, cH + gw * 1.05, pz + gh, pz + gh + gw * 0.35, pal.tile);
+  const gd = Math.min((C1 - C0) * 0.14, wh * 0.7);
+  for (const [q0, q1, out] of [[C0 + t, C0 + t + gd, -1], [C1 - t - gd, C1 - t, 1]]) {
+    const qi = out < 0 ? q1 : q0, qo = out < 0 ? q0 : q1, a0 = out < 0 ? ca0 + t : ca0 + mw, zt = pz + cwh * 0.95;
+    const np = Math.max(2, Math.round((ca1 - a0) / (gd * 1.1)));
+    for (let i = 0; i <= np; i++) { const a = a0 + ((ca1 - a0 - gd * 0.12) * i) / np; G.boxL(a, a + gd * 0.12, qi - gd * 0.06, qi + gd * 0.06, pz, zt - gd * 0.12, pal.wall); }
+    G.boxL(a0, ca1, Math.min(qi, qo), Math.max(qi, qo), zt - gd * 0.12, zt - gd * 0.05, { side: pal.wall2, top: pal.wall2 });
+    G.quadL([[a0, qo, zt + gd * 0.3], [ca1, qo, zt + gd * 0.3], [ca1, qi - out * gd * 0.15, zt - gd * 0.08], [a0, qi - out * gd * 0.15, zt - gd * 0.08]], pal.tile, { dir: [0, 0, 1] });
+  }
+  const fa = (ca0 + ca1) / 2, fr = Math.min(gd * 0.7, (ca1 - ca0) * 0.12);
+  G.latheL(fa, cH, [[fr, pz], [fr, pz + fr * 0.35], [fr * 0.92, pz + fr * 0.35]], 12, pal.zellij, { capTop: pal.water });
+  G.latheL(fa, cH, [[fr * 0.18, pz + fr * 0.35], [fr * 0.14, pz + fr * 0.8], [fr * 0.4, pz + fr * 0.9], [0, pz + fr * 0.95]], 8, pal.wall);
+  // ── its minaret at the court's front corner ──
+  maghrebMinaret(G, ca0, C1 - mw, mw, pz, z0 + H, pal);
+  return G.faces;
+}
+
 const NUSANTARA = { brick: '#9a5f48', brick2: '#86523f', plaster: '#e4ddcb', plaster2: '#d3cbb7', roof: '#4d4038', roof2: '#43372f', soffit: '#2e2620', timber: '#5d4332', stone: '#9d968a', gold: '#b99a52', dark: '#2a211b', yard: '#bdb6a6' };
 
 function nusantara(b, ctx) {
@@ -972,7 +1060,7 @@ function nagara(b, ctx) {
 export const SHRINES = {
   mosque: (b, ctx) => {
     const v = b.mosqueVariant || 'ottoman';
-    return v === 'persian' ? persian(b, ctx) : v === 'sahelian' ? sahelian(b, ctx) : v === 'nusantara' ? nusantara(b, ctx) : ottoman(b, ctx);
+    return v === 'persian' ? persian(b, ctx) : v === 'sahelian' ? sahelian(b, ctx) : v === 'nusantara' ? nusantara(b, ctx) : v === 'maghrebi' ? maghrebi(b, ctx) : ottoman(b, ctx);
   },
   temple: (b, ctx) => {
     const v = b.templeVariant || 'pagoda';

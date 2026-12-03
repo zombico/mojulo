@@ -7,8 +7,8 @@
   - its new streets dukaans (`dukaan`, new): rolling shutters up or down, signboards and tarpaulins, chhajjas, air
     conditioners, balconies, rebar on the unfinished share;
   - its house lanes kothis (`kothi`, new): a porch on columns behind a boundary wall with piers and an iron gate;
-  - autos in green and yellow (the registry's tuk-tuk), scooters, and cows standing in its lanes (`cows`, the historic
-    miniatures' ox);
+  - autos in green and yellow (the registry's tuk-tuk), scooters, and cows standing in its lanes (`beasts: { key: 'ox' }`,
+    the historic miniatures' ox);
   - its sacred piece a mandir (`mandir`, new): a torana, a stepped kund on its plaza, a pillared mandapa, the sanctum's
     curving shikhara with smaller towers round it, the amalaka, a gold kalasha and a saffron flag.
 - **`metro: 'india'`** (geocity/metro.js), a Mumbai: towers at the end of its peninsula between the sea and its harbour,

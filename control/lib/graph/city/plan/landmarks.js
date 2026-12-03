@@ -26,9 +26,9 @@ export const LANDMARK_ALIASES = Object.freeze(Object.fromEntries(Object.entries(
 /** The sacred and civic buildings a civic site may name, and the variants each is built in. */
 export const SACRED = Object.freeze({
   church: { class: 'religious', key: 'churchVariant', variants: ['basilica', 'orthodox', 'chapel'] },
-  mosque: { class: 'religious', key: 'mosqueVariant', variants: ['ottoman', 'persian', 'sahelian', 'nusantara'] },
   // (a variant the library gained after sites were minted is built only where it is named: `hashed` is how many of the
   // first a site that names none is hashed among, so it keeps the one it had)
+  mosque: { class: 'religious', key: 'mosqueVariant', variants: ['ottoman', 'persian', 'sahelian', 'nusantara', 'maghrebi'], hashed: 4 },
   temple: { class: 'religious', key: 'templeVariant', variants: ['pagoda', 'stupa', 'tibetan', 'nagara'], hashed: 3 },
   rotunda: { class: 'civic', key: 'domeForm', variants: ['hemispheric', 'onion', 'bulbous'] },
 });
@@ -74,7 +74,7 @@ export function sacredMass(kind, rect, variant, siteId, height) {
 function sacredHeight(kind, v, clm) {
   const cl = clm / U;
   const h = kind === 'church' ? (v === 'basilica' ? Math.max(4.2, cl * 1.5) + Math.max(0.34, cl * 0.18) + cl * 0.28 : v === 'orthodox' ? cl * 1.05 + cl * 0.78 + cl * 1.0 + cl * 0.42 : cl * 0.95 + cl * 0.6 + cl * 0.55 + cl * 0.62 * 1.7)
-    : kind === 'mosque' ? (v === 'persian' ? Math.max(4.5, cl * 2.1) + cl * 0.34 + cl * 0.2 : v === 'sahelian' ? Math.max(4, cl * 1.8) + cl * 0.18 + cl * 0.27 : v === 'nusantara' ? cl * 0.82 + cl * 1.2 * 1.15 + cl * 0.18 + cl * 0.24 : Math.max(4, cl * 1.95) + cl * 0.4 + cl * 0.2)
+    : kind === 'mosque' ? (v === 'maghrebi' ? cl * 1.25 : v === 'persian' ? Math.max(4.5, cl * 2.1) + cl * 0.34 + cl * 0.2 : v === 'sahelian' ? Math.max(4, cl * 1.8) + cl * 0.18 + cl * 0.27 : v === 'nusantara' ? cl * 0.82 + cl * 1.2 * 1.15 + cl * 0.18 + cl * 0.24 : Math.max(4, cl * 1.95) + cl * 0.4 + cl * 0.2)
       : kind === 'temple' ? (v === 'nagara' ? cl * 0.08 + cl * 0.14 + cl * 1.5 : v === 'stupa' ? cl * 0.36 + cl * 0.82 + cl * 0.12 + cl * 0.7 + cl * 0.4 : v === 'tibetan' ? Math.max(2.6, cl * 1.0) + cl * 0.42 + cl * 0.14 : cl * 0.16 + cl * 1.4 + cl * 0.9 * 0.9)
         : (() => { const rDrum = cl * 0.4, domeH = v === 'onion' ? rDrum * 1.5 : v === 'bulbous' ? rDrum * 1.2 : rDrum * 0.92; return cl * 0.1 + cl * 0.85 + domeH + cl * 0.3; })();
   return h * U;

@@ -247,6 +247,27 @@ describe('the machi\'s regions: a piece a role, a region its vocabulary', () => 
     for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
   });
 
+  it('lays a Moroccan medina: riads blank to their lanes along their derbs, souk shops, walled dars, a mosque behind its sahn', () => {
+    // (the region whose sacred place is the Maghrebi mosque, found in code)
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].pieces.shrine.sacred === 'jamaa'), Rg = REGIONS[region];
+    const d = designMachi({ plan: 'machi', region, layout: ['HMF', 'TTM', 'FTS'] }, { seed: 2 }), have = new Set(d.lots.map((pl) => pl.type));
+    for (const t of [Rg.pieces.shukuba.street, Rg.pieces.shukuba.ends, Rg.pieces.houses.street]) expect(have.has(t), t).toBe(true);
+    expect(d.roji.length).toBeGreaterThan(0);
+    // (a riad built to its lane: its body from the lane's edge, no apron and no yard before it)
+    for (const pl of d.lots.filter((q) => q.type === Rg.pieces.shukuba.street)) expect(pl.plan.body[1]).toBe(0);
+    // (its sahn between its forecourt and its hall, its fountain on it, its minaret at the sahn's side)
+    const [S] = d.shrines, [, h0] = S.hall, [cu0, c0, cu1, c1] = S.sahn;
+    expect(S.kind).toBe('jamaa');
+    expect(c0).toBeGreaterThan(S.plaza[3]);
+    expect(c1).toBe(h0);
+    expect(S.fountain[1]).toBeGreaterThan(c0);
+    expect(S.fountain[1]).toBeLessThan(c1);
+    expect(S.minaret[0]).toBeGreaterThan(cu1);
+    expect(S.minaret[1]).toBeLessThan(c1);
+    expect((cu0 + cu1) / 2).toBeCloseTo(S.gate[0], 6);
+    for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
+  });
+
   it('keeps Japan\'s vocabulary its own', () => {
     expect(REGIONS.japan.pieces.shukuba.street).toBe('machiya');
     expect(REGIONS.japan.pieces.shrine.sacred).toBe('jinja');
@@ -396,7 +417,7 @@ describe('the machi built: its map stood on the cube\'s land', () => {
   });
 
   it('builds an Indian town\'s mandir under its shikhara, its autos and its cows on its streets', () => {
-    const region = Object.keys(REGIONS).find((r) => REGIONS[r].cows > 0), P = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region, layout: ['FMF', 'TTS'] } });
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].beasts?.key === 'ox'), P = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region, layout: ['FMF', 'TTS'] } });
     for (const l of P.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
     const sh = P.anchors.find((a) => a.kind === 'shrine');
     expect(sh.use).toBe('temple');
@@ -405,15 +426,37 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     const top = (g) => Math.max(...mine.filter((f) => f.group === g).flatMap((f) => f.corners.map((c) => c[2]))) - sh.at[2];
     expect(top('geotown:stone')).toBeGreaterThan(15);
     expect(top('geotown:gold')).toBeGreaterThan(top('geotown:stone') - 1);
-    expect(P.geotown.counts.cows).toBeGreaterThan(0);
-    expect(P.faces.some((f) => f.group === 'geotown:cow')).toBe(true);
+    expect(P.geotown.counts.beasts).toBeGreaterThan(0);
+    expect(P.faces.some((f) => f.group === 'geotown:beast')).toBe(true);
     expect(P.geotown.counts.tuktuks).toBeGreaterThan(0);
     expect(P.geotown.counts.angkots).toBeUndefined();
-    // (a town whose region keeps no cows draws none)
-    const other = Object.keys(REGIONS).find((r) => !REGIONS[r].cows && REGIONS[r].tuktuks > 0);
+    // (a town whose region keeps no beasts draws none)
+    const other = Object.keys(REGIONS).find((r) => !REGIONS[r].beasts && REGIONS[r].tuktuks > 0);
     const Q = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region: other, layout: ['FMF', 'TTS'] } });
-    expect(Q.geotown.counts.cows).toBeUndefined();
-    expect(Q.faces.some((f) => f.group === 'geotown:cow')).toBe(false);
+    expect(Q.geotown.counts.beasts).toBeUndefined();
+    expect(Q.faces.some((f) => f.group === 'geotown:beast')).toBe(false);
+  });
+
+  it('builds a Moroccan town\'s jamaa under its square minaret, donkeys in its lanes, its petit taxis on its streets only', () => {
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].taxis > 0), geotown = { plan: 'machi', region, layout: ['FMF', 'TTS'] }, P = assembleGeotownScene({ ...M, geotown });
+    for (const l of P.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    const sh = P.anchors.find((a) => a.kind === 'shrine');
+    expect(sh.use).toBe('mosque');
+    // (its minaret its own collider, square and tall over its hall; its golden balls over its crown)
+    const tower = P.colliders.find((c) => c.of.endsWith(':tower')), hall = P.colliders.find((c) => c.of.endsWith(':hall'));
+    expect(tower.max[0] - tower.min[0]).toBeCloseTo(tower.max[1] - tower.min[1], 3);
+    expect(tower.max[2] - sh.floor).toBeGreaterThan(2.5 * (hall.max[2] - sh.floor));
+    const gold = P.faces.filter((f) => f.group === 'geotown:gold' && f.corners.every((c) => c[0] >= tower.min[0] && c[0] <= tower.max[0] && c[1] >= tower.min[1] && c[1] <= tower.max[1]));
+    expect(Math.max(...gold.flatMap((f) => f.corners.map((c) => c[2])))).toBeGreaterThan(tower.max[2] - 2.5);
+    // (its beasts the region's donkeys)
+    expect(P.geotown.counts.beasts).toBeGreaterThan(0);
+    expect(P.colliders.some((c) => c.of === REGIONS[region].beasts.key)).toBe(true);
+    // (each petit taxi at a street's gutter, none in the old town's lanes)
+    const d = designMachi(geotown, { seed: M.seed }), streets = d.lanes.filter((l) => l.kind === 'street').map((l) => l.rect);
+    const at = P.repeats.find((r) => r.group === 'geotown:taxi-paint').transforms;
+    expect(at.length).toBe(P.geotown.counts.taxis);
+    for (const { pos: [x, y] } of at) expect(streets.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)).toBe(true);
+    expect(P.geotown.counts.tuktuks).toBeUndefined();
   });
 
   it('casts the sun\'s shadows from its buildings by day, none at night, and bakes them itself in the form render', () => {

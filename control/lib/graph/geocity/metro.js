@@ -328,6 +328,23 @@ function asianMetros() {
       landmarks: ['gateway-of-india'],
       grammar: 'mumbai',
     }),
+    // (a Casablanca: the Atlantic its north, its port and the white city of its Art Deco and its Mauresque round it, the
+    // little old medina by the port, the newer quarters of five-storey blocks past them, the douars at its edge; its
+    // mosques Maghrebi, the Hassan II over the ocean)
+    morocco: card({
+      read: 'a Moroccan metro (a Casablanca): the Atlantic its north, its port and its centre of white Art Deco and Mauresque blocks round it with iron balconies and green-tiled trims, a few glass towers, the old medina\'s riads and souks along derbs a shoulder wide, blocks of five storeys in its newer quarters crowded with satellite dishes, walled villas past them, its mosques with their square minarets',
+      water: { sides: ['n'], depth: 420 }, core: [0.45, 0.76], fall: { drop: 12, toward: 'n' }, hills: { height: 14, from: SWELL },
+      heights: { core: { rail: [6, 50], median: [7, 12] }, frame: { rail: [3, 18], median: [4, 6] }, outskirts: { rail: [1, 12], median: [2, 4] } },
+      segments: { core: { podium: 3, tower: 1 }, frame: { midrise: 3, 'main-street': 2, village: 1, estate: 1 }, outskirts: { estate: 2, lowrise: 2, village: 2 } },
+      frontage: { frame: { 'main-street': 2, midrise: 1 }, outskirts: { 'main-street': 1, village: 1 } },
+      estate: { form: { slab: 3, tower: 1 }, storeys: [5, 14], sun: 0.5 },
+      village: { plot: [6, 10], gap: [0.5, 0.8], lane: [2, 3.5], every: 4, storeys: [2, 3], old: 0, square: 0.03, hall: [12, 16] },
+      lively: { core: { construction: 0.06, parking: 0.03, vacant: 0.01 }, frame: { construction: 0.06, parking: 0.03, vacant: 0.02 }, outskirts: { construction: 0.06, parking: 0.02, vacant: 0.05 } },
+      machi: { region: 'morocco', share: { frame: 0.3, outskirts: 0.4 } },
+      civic: { worship: { core: 0.4, frame: 0.5, outskirts: 0.5 }, faiths: { mosque: 0.92, church: 0.08, temple: 0 }, variants: { mosque: ['maghrebi'], church: ['basilica'] } },
+      landmarks: ['hassan-ii-mosque'],
+      grammar: 'casablanca',
+    }),
     // (a Shenzhen: a tier-one Chinese city, forty years from fishing villages to supertalls. Its CBD by its bay, its towers
     // tapering to spires, twin towers bridged at height (a Tencent's); xiaoqu of thirty- to fifty-storey point towers over
     // a rim of shops; the villages it swallowed kept as urban villages of handshake houses round their ancestral halls;

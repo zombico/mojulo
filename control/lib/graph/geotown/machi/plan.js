@@ -220,6 +220,23 @@ export const LOTS = Object.freeze({
     read: 'a kothi behind its boundary wall: one or two storeys painted cream or peach, its porch on columns before its door, a balcony on its upper storey, its flat roof behind its parapet and its water tank, its wall of piers and its iron gate',
     frontage: Object.freeze([10, 18]), yard: Object.freeze([4, 6]), body: Object.freeze([9, 12]), side: 1.2, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
   }),
+  // MOROCCO's: the riad of the medina behind its blank wall, the souk's shop, the immeuble of the newer quarters, the walled dar
+  riad: Object.freeze({
+    read: 'a riad of the medina (a Fes, a Marrakech house): two or three storeys of lime plaster washed ochre, rose or white, blank to its lane but for its one carved door in a horseshoe arch under a little pent of green tile and a few small windows high behind iron, its life turned inward on its court open to the sky, its roof a terrace behind its parapet, derbs a shoulder wide between them',
+    frontage: Object.freeze([6, 11]), body: Object.freeze([12, 16]), storeys: Object.freeze([2, 3]), open: 0.12, wall: true, roji: true,
+  }),
+  hanout: Object.freeze({
+    read: 'a souk shop (a hanout) on its lane: a cell or two a few metres wide in a plastered front, its timber shutters folded back on its goods (rugs, lamps, pots hung by its door), its sill raised, a reed lattice shading the lane, one or two storeys plain over it',
+    frontage: Object.freeze([3, 6.5]), apron: Object.freeze([0.8, 1.4]), body: Object.freeze([8, 12]), storeys: Object.freeze([1, 2]), open: 0.12, wall: true, forecourt: true,
+  }),
+  immeuble: Object.freeze({
+    read: 'a block of flats (an immeuble) of the ville nouvelle and the newer quarters: four or five storeys of concrete rendered white, cream or ochre, its shops behind rolling shutters under their signs, its balconies, its windows behind shutters, satellite dishes on its roof, its rebar standing out of its roof on the unfinished',
+    frontage: Object.freeze([6, 10]), apron: Object.freeze([1.2, 2.2]), body: Object.freeze([11, 15]), storeys: Object.freeze([4, 5]), open: 0.12, wall: true, forecourt: true,
+  }),
+  dar: Object.freeze({
+    read: 'a walled house (a dar, a villa) of the newer quarters: one or two storeys rendered sand or white behind its wall washed its colour, its gate of painted iron under a little pent of green tile, bougainvillea spilling over its wall, its terrace roof behind its parapet',
+    frontage: Object.freeze([10, 16]), yard: Object.freeze([4, 6]), body: Object.freeze([9, 12]), side: 1.2, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
+  }),
 });
 
 /** A region's sacred places, a row a kind: what its sacred piece holds. */
@@ -263,6 +280,10 @@ export const SACRED = Object.freeze({
   mandir: Object.freeze({
     read: 'a Hindu temple (a mandir) in the Nagara style: its gateway on its paved court, its plinth, its pillared hall (the mandapa) under a stepped pyramid of a roof, its curving tower (the shikhara) over its sanctum, crowned by its ribbed stone disc (the amalaka), its golden finial and its saffron flag; a stepped tank (a kund) on its court, a peepal tree at its edge',
     plaza: 0.38, hall: Object.freeze([12, 20]),
+  }),
+  jamaa: Object.freeze({
+    read: 'a mosque of the Maghreb (a jamaa): its court (the sahn) behind its gate, arcaded on its sides, its fountain at its middle; its prayer hall of white walls and horseshoe arches under parallel ridges of green tile; its square minaret at its corner, its faces carved in panels of lattice over a band of tile, a crenellated top, its lantern under its little dome and its three golden balls',
+    plaza: 0.24, hall: Object.freeze([22, 16]), sahn: 14,
   }),
 });
 
@@ -594,7 +615,7 @@ export const REGIONS = Object.freeze({
       lane: Object.freeze({ cut: 'asphalt', stone: [124, 118, 108], mortar: [96, 90, 82], vary: 22, grit: 0.6, spall: 0.4, pit: 0.35 }),
       street: Object.freeze({ cut: 'asphalt', stone: [84, 84, 82], mortar: [66, 66, 64], vary: 20, grit: 0.55, spall: 0.35, pit: 0.3 }),
     }),
-    lines: false, mirrors: false, wireBundle: 10, wireSag: 0.95, stalls: 0.3, unfinished: 0.3, tuktuks: 0.3, cows: 0.16,
+    lines: false, mirrors: false, wireBundle: 10, wireSag: 0.95, stalls: 0.3, unfinished: 0.3, tuktuks: 0.3, beasts: Object.freeze({ key: 'ox', share: 0.16 }),
     paint: Object.freeze({
       ...BASE_PAINT,
       haveli: ['#e2a08c', '#d68a6a', '#e6be6c', '#7f9fca', '#a4bedc', '#efd6a4', '#e6b088'], haveliTrim: '#f2ece0', sandstone: '#c9965e', jharokha: ['#6a4a32', '#2f5a6a', '#7a3a2a'],
@@ -608,5 +629,42 @@ export const REGIONS = Object.freeze({
     cars: Object.freeze({ hatchback: 4, supermini: 3, sedan: 1, suv: 1 }),
     scooters: 0.8,
     wires: true,
+  }),
+  morocco: Object.freeze({
+    read: 'a Moroccan medina (a Fes, a Marrakech, a Tetouan): riads blank to their lanes behind walls washed ochre, rose and white, each its one carved door in a horseshoe arch under a pent of green tile, derbs a shoulder wide between them; souk shops on its main lanes, their shutters folded back on rugs, lamps and pots under reed shades; blocks of flats of four and five storeys in its newer quarters, satellite dishes crowding every roof, walled houses behind bougainvillea; donkeys in its lanes, petit taxis at its gates, a mosque with its square minaret and its green-tiled roofs; date palms, dry fields and groves round it',
+    lane: Object.freeze({ width: [3.4, 4.8], gutter: 0.35, drop: 0.25 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [16, 24] }), roji: Object.freeze({ width: 1.4, every: [20, 34] }),
+    paddy: Object.freeze({ w: [26, 40], d: [18, 28], bund: 0.6, rise: 0.2, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'riad', ends: 'hanout', rebuilt: Object.freeze({ hanout: 3, riad: 1, immeuble: 1, parking: 0.1 }) }),
+      houses: Object.freeze({ street: 'dar', ends: 'dar' }),
+      modern: Object.freeze({ mix: Object.freeze({ immeuble: 6, hanout: 2, parking: 0.3, mansion: 0.2 }), ends: 'hanout' }),
+      shrine: Object.freeze({ sacred: 'jamaa' }),
+    }),
+    plaster: 0, modern: 0.4,
+    pitch: Object.freeze({ main: 26 }),
+    // (its lanes of packed earth and worn setts, its streets asphalt; no wires strung overhead; reed shades over its souk;
+    // a share of its newer blocks unfinished; donkeys standing in its lanes, petit taxis waiting at their gutters; its
+    // fields dry, wheat and stubble, not paddy)
+    surfaces: Object.freeze({
+      lane: Object.freeze({ cut: 'setts', stone: [176, 150, 118], mortar: [136, 112, 86], rows: 8, cols: 6, vary: 20, grit: 0.5, spall: 0.25, pit: 0.2 }),
+      street: Object.freeze({ cut: 'asphalt', stone: [92, 90, 86], mortar: [72, 70, 66], vary: 18, grit: 0.5, spall: 0.3, pit: 0.25 }),
+    }),
+    lines: false, mirrors: false, stalls: 0.15, unfinished: 0.2, shades: 0.6, taxis: 0.28, beasts: Object.freeze({ key: 'donkey', share: 0.12 }),
+    paint: Object.freeze({
+      ...BASE_PAINT,
+      riad: ['#d9a878', '#e0b48c', '#c98e6a', '#e8c9a4', '#f2ead8', '#d6a08a', '#e6c08c'], riadTrim: '#efe4cc', door: ['#5a3e2a', '#2f5a6a', '#2f6a4a', '#7a3a2a', '#c9a24a'], iron: '#2a2624',
+      greenTile: '#2f7a5a', zellij: '#2f6a8a', minaretPanel: '#d8c4a0', jamaa: ['#f2ece0', '#ead8bc'],
+      goods: ['#b8372d', '#d8a63c', '#2f5a8a', '#8a2a4a', '#c9783a', '#e8dcc0', '#3a7a5a'],
+      immeuble: ['#f2efe6', '#efe2c4', '#e8d4b0', '#f0dcc8', '#e4ddd0'], persienne: ['#c9783a', '#2f6a8a', '#7a8a5a', '#d8d4cc'], shutter: '#9aa0a4',
+      dar: ['#f2e6cc', '#efdcc0', '#e8d8c0', '#f2efe6'], gate: ['#2f6a4a', '#2f5a8a', '#2a2624', '#7a3a2a'], bougainvillea: ['#c43a7a', '#d84a8a', '#a82a6a'],
+      sign: ['#c8372d', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6'], umbrella: ['#c8372d', '#2f6aa8', '#e2a524'], stool: ['#c8372d', '#2f6aa8'], tarp: ['#d8d6cf', '#c8372d', '#2f6aa8'],
+      taxi: ['#c8372d', '#c8372d', '#2f6aa8', '#e2c22a'],
+      water: '#a08a64', rice: '#c2ac70', earth: '#9a7a58',
+    }),
+    trees: Object.freeze({ garden: ['date', 'acacia'], shrine: ['date'], sando: ['washingtonia'], grove: ['date'] }),
+    cars: Object.freeze({ supermini: 4, hatchback: 3, sedan: 2, suv: 1 }),
+    scooters: 0.35,
+    wires: false,
   }),
 });

@@ -322,6 +322,28 @@ export const CITY_FLAVORS = {
     },
     height: { core: 13, edge: 3.4, slender: 9 },
   },
+  // (a Casablanca, the white city: the Art Deco and the Mauresque of its colonial centre, white and cream stone with
+  // iron balconies and green-tiled trims, the glass of its newer business towers, satellite dishes on its roofs;
+  // 'africa' rolls the Sahelian mosque, so its faiths are its metro card's)
+  casablanca: {
+    label: 'Casablanca', locale: 'africa',
+    skin: {
+      mix: { glass: [0.1, 1.0, 0], stone: [0.85, 0, 0], brick: [0, 0, 0.05] },
+      glass: [['#4c626a', '#d8dad6'], ['#435a63', '#c3c8c6'], ['#56707a', '#e6e4dc']],
+      stone: [['#3e3a34', '#f2eee4'], ['#3c3832', '#ece4d2'], ['#403a32', '#f4efe2'], ['#3a3630', '#e2d6bc'], ['#2f5a4a', '#efe8d6']],
+      stoneRhythm: ['punched', 'banded'],
+      roof: ['#d6d0c2', '#c9c2b2'],
+    },
+    facade: {
+      balcony: { p: 0.55, types: ['french', 'slab'], bays: ['alt', 'col'] },
+      kit: [{ item: 'billboard', p: 0.08, minFloors: 4 }],
+      awning: { p: 0.3, tints: ['#2f7a5a', '#c8372d', '#d8d0bf'] },
+      storefront: 0.5,
+    },
+    height: { core: 9, edge: 3.6, slender: 8 },
+    tower: { p: 0.1 },
+    street: { centreLine: WHITE_LINE },
+  },
   'latin-american': {
     label: 'Latin American', locale: 'south-america',
     skin: {
@@ -378,6 +400,7 @@ export const FLAVOR_ALIASES = {
   'latin-american': 'latin-american', 'latin-america': 'latin-american', latam: 'latin-american', 'mexico-city': 'latin-american', mexico: 'latin-american',
   'sao-paulo': 'latin-american', brazil: 'latin-american', 'buenos-aires': 'latin-american', argentina: 'latin-american', bogota: 'latin-american', colombia: 'latin-american', lima: 'latin-american',
   gulf: 'gulf', dubai: 'gulf', doha: 'gulf', 'abu-dhabi': 'gulf', uae: 'gulf', qatar: 'gulf', riyadh: 'gulf',
+  casablanca: 'casablanca', casa: 'casablanca', morocco: 'casablanca', moroccan: 'casablanca', rabat: 'casablanca', marrakech: 'casablanca', fes: 'casablanca', tangier: 'casablanca',
 };
 
 /** A flavour key from a name, city or country ('Paris', 'nyc', 'Buenos Aires'), or null when unknown. */
@@ -397,7 +420,7 @@ export const LANDMARK_HOME_FLAVOR = {
   'gateway-arch': 'north-american', gateway: 'north-american', 'washington-monument': 'north-american', 'griffith-observatory': 'north-american',
   'cloud-gate': 'north-american', 'chicago-bean': 'north-american', bean: 'north-american',
   'tokyo-tower': 'tokyo', tokyo: 'tokyo', skytree: 'tokyo',
-  'petronas-towers': 'southeast-asia', 'rizal-monument': 'southeast-asia', rizal: 'southeast-asia', monas: 'jakarta', 'gateway-of-india': 'mumbai',
+  'petronas-towers': 'southeast-asia', 'rizal-monument': 'southeast-asia', rizal: 'southeast-asia', monas: 'jakarta', 'gateway-of-india': 'mumbai', 'hassan-ii-mosque': 'casablanca',
   'mexican-pyramid': 'latin-american',
 };
 
