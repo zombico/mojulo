@@ -394,4 +394,15 @@
   now a farther zone is painted farther, toward 118 m, never reaching the kit's first ridge. And a zone that cleared the
   land before it by a hair took a slot to show a sliver; now a zone is seen only where it clears that land by half a
   degree.
+- **The horizon rendered, and its air** (`matte-paint/backdrop.js` `planHorizon`): a three-ring megaworld (meadow,
+  snowy uplands, dunes round a citadel on its mountain) was rendered from a zone of each ring, in gen-6 and gen-7.
+  - **Directions hold.** From every zone the citadel's keep stands toward the goal, and the zone it was reached from
+    stands behind it. The same sheet reads the same in both generations.
+  - **Measured.** At most six far zones a page, about 100 KB of painted textures (under 1 MB decoded), lighter than
+    the generic backdrop they replace, and byte-identical on a second read.
+  - **The air thickens with distance.** A far zone's mist now follows its true distance: a zone four steps out takes
+    the page's whole mist, a nearer one its share, never under 30%. The core seen from the ring round it stands as
+    crisp as its keep.
+  - Painted distance past its band runs on over two steps toward 118 m, so even a far corner of a large world stands
+    behind every nearer zone.
 

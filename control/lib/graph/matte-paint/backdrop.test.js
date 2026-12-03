@@ -84,6 +84,16 @@ describe('a composed horizon, painted (planHorizon)', () => {
     expect(mounds.map((m) => m.shape).sort()).toEqual(['mesa', 'peak']);
     expect(mounds.find((m) => m.shape === 'mesa')).toMatchObject({ turn: 0.5, look: { grass: ['#aa6644', '#aa6644', '#aa6644'] } });
     expect(mounds.find((m) => m.shape === 'mesa').distance).toBeGreaterThan(mounds.find((m) => m.shape === 'peak').distance);
+    // (the air thickens with its true distance: the nearer zone crisper, none past the page's own mist, none under its floor)
+    const [nearM, farM] = ['peak', 'mesa'].map((sh) => mounds.find((m) => m.shape === sh).mist);
+    expect(nearM).toBeLessThan(farM);
+    expect(farM).toBeLessThanOrEqual(0.5);
+    expect(planHorizon([slot({ distance: 10 })], { mist: 0.5 })[0].mist).toBeCloseTo(0.5 * BACKDROP_RANKS.horizon.air, 2);
+    // (each zone behind every nearer one, however far: painted distance never stands still past its band)
+    const ds = [2600, 3200, 4400].map((d) => planHorizon([slot({ distance: d })])[0].distance);
+    expect(ds[0]).toBeLessThan(ds[1]);
+    expect(ds[1]).toBeLessThan(ds[2]);
+    expect(ds[2]).toBeLessThan(BACKDROP_RANKS.horizon.beyond);
     // (a wood a tree line, the sea water; a shut way a tower before it, standing on its mountain; a ship's crossing water before its isle)
     expect(planHorizon([slot({ signature: { silhouette: 'trees' } })])[0].kind).toBe('trees');
     expect(planHorizon([slot({ signature: { silhouette: 'sea' } })])[0].kind).toBe('lake');
