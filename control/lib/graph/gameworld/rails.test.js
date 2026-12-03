@@ -2,6 +2,7 @@
 // to the roster (a pole, a quick goal and a pixelizer game each belong to a row), and what a row says of itself (its
 // sizes, how it is seen) is what the tables say, so the producer's shape cannot drift from what is built.
 import { describe, it, expect } from 'vitest';
+import { EBON_CHARACTERS, EBON_SOUND, EBON_MUSIC } from './ebon-levels.js';
 import {
   RAILS, RAIL_IDS, SIZES, SIZE_IDS, NOT_YET, GENERIC_GOALS, SEEN_WORDS,
   railOf, railOfPole, railOfGenre, railsOfGoal, seenOf, railWords, railLacks, railShape, OWN, sizeCall,
@@ -9,6 +10,7 @@ import {
   doorsFor, DOORS,
 } from './rails.js';
 import { POLES } from './feel/cards.js';
+import { shoulderOrbit, holdsGuard } from './levels.js';
 import { GENRES, genreCube } from './intent.js';
 import { QUICK_GOALS } from './quick.js';
 import { PENDING, HAND_OFFS } from './genre-forms.js';
@@ -463,6 +465,31 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     // what the creator wrote wins, and the same pitch lays the same starter
     expect(pitchStart({ ...base, feel: 'ebon-spirits', intent: { from: S.starts, why: 'theirs' }, rail: { from: composed, locked: true } }).world).toMatchObject({ feel: 'ebon-spirits', intent: { why: 'theirs' } });
     expect(JSON.stringify(pitchStart({ ...base, rail: { from: composed, locked: true }, intake: 'none' }))).toBe(JSON.stringify(P));
+  });
+
+  it('a rail with a start of its own lays it where the pitch wrote none: Ebon Spirits\' Warrior, called so on its screens, its sound and its score', () => {
+    const P = pitchStart({ id: 'knight-game', name: 'Knight Game', rail: { from: 'ebon-spirits', locked: true }, intake: 'none' });
+    expect(P.world.characters).toEqual(JSON.parse(JSON.stringify(EBON_CHARACTERS)));
+    // (and its sound, steel and stone, and its score, the orchestra)
+    expect(P.world.sound).toEqual(JSON.parse(JSON.stringify(EBON_SOUND)));
+    expect(P.world.music).toEqual(JSON.parse(JSON.stringify(EBON_MUSIC)));
+    // (its people take blows on their own rigs: the Warrior's flinch his own stagger)
+    expect(P.world.moves).toBe(true);
+    // (on the orbit camera: moved by the camera, turned by the mouse or the right stick)
+    expect(P.world.camera).toBe('orbit');
+    // (framed over the card's shoulder, never lifted by a tall hall; a third-person card's chase as it was)
+    expect(shoulderOrbit({ feel: 'ebon-spirits' })).toEqual({ shoulder: POLES['ebon-spirits'].view.off });
+    expect(shoulderOrbit({ feel: 'fallen-angel' })).toBe(null);
+    expect(shoulderOrbit({})).toBe(null);
+    // (his guard held: always in combat, the sword drawn and the shield up, walked at its own pace; no other game's)
+    expect(holdsGuard({ feel: 'ebon-spirits' })).toMatchObject({ speed: expect.any(Number), stride: expect.any(Number) });
+    expect(holdsGuard({ feel: 'fallen-angel' })).toBe(null);
+    const G = readGameworld(P.world);
+    expect(G.characters.hero.called).toBe('Warrior');
+    expect(G.characters.hero.adornment.wear.headgear).toBe('greatHelm');
+    // (the pitch's own characters win)
+    const own = { direction: { tradition: 'anime' } };
+    expect(pitchStart({ id: 'knight-game', name: 'Knight Game', rail: { from: 'ebon-spirits', locked: true }, intake: 'none', characters: own }).world.characters).toEqual(own);
   });
 
   it('a rail with its own starter lays it: the party RPG\'s round, its town, its wilds, its castle and its core, its steps in its chain', () => {

@@ -97,6 +97,25 @@ describe('a level\'s HUD as a game draws it', () => {
   });
 });
 
+describe('a place said quietly: a location toast', () => {
+  it('is a toast that knows it is a place; mana-ui draws it at the side, its name and its line, and only where there is one', () => {
+    const { widgets, errors } = normalizeHud([{ on: 'objective:begin', text: '{say}', sub: '{where}', as: 'place' }]);
+    expect(errors).toEqual([]);
+    expect(widgets[0]).toMatchObject({ kind: 'toast', place: true, sub: '{where}', slot: 'top-left' });
+    expect(normalizeHud([{ on: 'x', text: 'a', sub: 3, as: 'place' }]).errors.join()).toMatch(/sub is the place's quiet line/);
+    const M = hudToMana([{ on: 'objective:begin', text: '{say}', sub: '{where}', as: 'place' }], { hero: false });
+    expect(M.feed.rows.places).toEqual([{ on: 'objective:begin', text: '{say}', sub: '{where}', ttl: 4 }]);
+    expect(M.spec.hud.children.find((c) => c.props?.at === 'left').children[0]).toMatchObject({ use: 'moments', props: { rows: { bind: 'places' }, as: 'toast' } });
+    // (no banner: nothing across the middle of the screen)
+    expect(JSON.stringify(M.spec)).not.toContain('"as":"banner"');
+    expect(hudToMana(ROWS).feed.rows.places).toBeUndefined();
+    const js = manaHudScript(levelHud('console'), { game: true, rows: [{ on: 'objective:begin', text: '{say}', sub: '{where}', as: 'place' }] });
+    expect(js).toContain('st.places = st.places.slice(-3)');
+    expect(() => new Function(js)).not.toThrow();
+    expect(manaHudScript(levelHud('console'), { game: true, rows: ROWS })).not.toContain('st.places');
+  });
+});
+
 describe('the host carries a level\'s rows', () => {
   it('lowers `rows: events` at emit and parses', () => {
     const js = manaHudScript(levelHud('console'), { game: true, rows: ROWS });
@@ -119,6 +138,25 @@ describe('the host carries a level\'s rows', () => {
     expect(course).not.toContain('#__radar');
   });
   it('none ⇒ not a byte', () => { expect(manaHudScript(null, { rows: ROWS })).toBe(''); });
+  it('says the hero\'s name over its health where the game calls it something, and nothing where it does not', () => {
+    const named = hudToMana(ROWS, { heroName: 'Warrior' }), plain = hudToMana(ROWS);
+    const region = (L) => L.spec.hud.children.find((r) => r.props.at === 'bottom-left' && find(r, 'bar')?.props.variant === 'hp');
+    expect(find(region(named), 'text').props.value).toBe('Warrior');
+    expect(JSON.stringify(region(plain))).not.toContain('Warrior');
+    expect(levelHud('console', { heroName: 'Warrior' }).heroName).toBe('Warrior');
+    expect(levelHud('console')).not.toHaveProperty('heroName');
+    expect(manaHudScript(levelHud('console', { heroName: 'Warrior' }), { game: true, rows: ROWS })).toContain('"value":"Warrior"');
+  });
+  it('keeps the fields its rows say of an event ({event.damage}): the bus logs a type alone, so each is set as a var', () => {
+    const js = manaHudScript(levelHud('console'), { game: true, rows: ROWS });
+    expect(js).toContain('"on":"hit","f":"damage","v":"__mh:hit:damage"');
+    expect(js).toContain("B.reactions.push({ on: h.on, do: 'set', var: h.v, to: 'event.' + h.f })");
+    expect(js).toContain('evOf(bus, ev)');
+    // (rows whose words read no event's fields carry none of it)
+    const plain = manaHudScript(levelHud('console'), { game: true, rows: ROWS.filter((r) => !/\{event\./.test(r.text ?? '')) });
+    expect(plain).not.toContain('evHook');
+    expect(() => new Function(js)).not.toThrow();
+  });
   it('a level steered by a virtual pad: its legend says the thumbs while the pad is up, the keys otherwise', () => {
     const rows = [{ kind: 'legend', slot: 'bottom', text: 'W A S D move' }];
     const plain = JSON.stringify(hudToMana(rows).spec), touch = JSON.stringify(hudToMana(rows, { touch: true }).spec);

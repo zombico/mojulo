@@ -80,7 +80,8 @@ export function audioChannelScript(audio) {
   // the effects' level under the score (audio.sfxLevel, 0..1, opt-in): the cue engine's own master, where the scores play
   // on engines of their own (combat); absent, the stock 0.9
   const sfxGain = combat && Number.isFinite(audio.sfxLevel) ? Math.round(0.9 * audio.sfxLevel * 1000) / 1000 : 0.9;
-  // the boss's piece (audio.boss, with combat): a third engine, changed to for good once the boss's room has shut
+  // the boss's piece (audio.boss, with combat): a third engine, changed to for good once the boss's room has shut (a side
+  // map's camera's), or once the bus var `audio.bossVar` is set (a building level's boss arena sealed: cue-sheet.js)
   const bossOn = combat && !!audio.boss;
   const musicEng = combat ? '(__engs ? __engs[__music.active] : __beatsEng)' : '__beatsEng';
   // the SFX mixer (audio.mix, opt-in): the cues on a bus in a space, ducks dipping the score, a voice cap, a cue placed
@@ -169,6 +170,9 @@ ${combat ? `    __engs = { explore: __beatsMakeEngine(), combat: __beatsMakeEngi
 window.addEventListener('pointerdown', __beatsUnlock, true);
 window.addEventListener('touchend', __beatsUnlock, true);
 window.addEventListener('keydown', __beatsUnlock);
+// (and on a key's release: a scene, a call or a menu takes the keydown that would have unlocked it, Enter and Space
+// going to the scene's box; nothing takes a key's release, and the keydown has already given the page its gesture)
+window.addEventListener('keyup', __beatsUnlock, true);
 window.__mojAudioUnlock = () => { if (!__beatsMuted) __beatsUnlock(); };${pieces ? piecesScript(combat, !!mix, !!samples) : ''}${audio.tension ? `
 // THE TENSION (adaptive-music.js, the same closure the tests hold): raised by the level's own events off the bus log
 // (like the stingers: the reducer drains reaction-emitted events internally), leaking back toward calm. Read-only.
@@ -216,7 +220,8 @@ function __switchTo(to) {
   if (!__engs || __switching || __beatsMuted${pieces ? ' || __piece' : ''}) return;${bossOn ? `
   if (__music.active === 'boss') return;
   const __cw = window.__mojCtrl && window.__mojCtrl.world, __sh = __cw && __cw.camera && __cw.camera._shut;
-  if (__sh && Object.keys(__sh).some((k) => __sh[k] != null)) { __switchTo('boss'); return; }` : ''}
+  if (__sh && Object.keys(__sh).some((k) => __sh[k] != null)) { __switchTo('boss'); return; }${audio.bossVar ? `
+  if (typeof __busState !== 'undefined' && __busState.vars[${JSON.stringify(audio.bossVar)}]) { __switchTo('boss'); return; }   // (the boss's arena sealed: audio.bossVar)` : ''}` : ''}
   const next = __ADAPT.decide(__music, __tension, dt, __TEN, __ADAPT.barSeconds(__AUDIO.combat));
   if (next.to) __switchTo(next.to); else __music = next;` : ''}
 })();
@@ -571,7 +576,7 @@ ${audio.moves ? `// a MOVESET's sounds (audio.moves, beats-world.js; gameworld/c
     }
   })();
 })();
-` : ''}${audio.run ? runAudioScript({ air: !!audio.run.air }) : ''}${audio.director || audio.gates ? bossAudioScript({ director: !!audio.director, gates: !!audio.gates }) : ''}${audio.flight ? flightAudioScript() : ''}${audio.frame ? frameAudioScript() : ''}${audio.foes ? `// a sheet level's FOES (audio.foes, beats-world.js; gameworld/sound-sheet.js): each foe of the bestiary by its id
+` : ''}${audio.run ? runAudioScript({ air: !!audio.run.air }) : ''}${audio.director || audio.gates ? bossAudioScript({ director: !!audio.director, gates: !!audio.gates, wake: !!(audio.director && audio.director.wake) }) : ''}${audio.flight ? flightAudioScript() : ''}${audio.frame ? frameAudioScript() : ''}${audio.foes ? `// a sheet level's FOES (audio.foes, beats-world.js; gameworld/sound-sheet.js): each foe of the bestiary by its id
 // (a body's id is foe-<its id>-<n>) sounds on its attack (a swing begun), on a blow taken and as it falls, each a cue
 // of the level's, placed where it stands. A kind's attacks are held apart (a pack never says one sound at once).
 // Read-only, as the moveset's above. (No backticks: inside an emitted template literal.)

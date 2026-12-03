@@ -233,7 +233,9 @@ function movesOf(rule, name) {
     ...Ws.filter((W) => W.guard && W.guard.clip).map((W) => [W.guard.clip, { clip: W.guard.clip, pose: W.guard.pose }])]).values()];
   // (and the arsenal's sword art: how the blades are swung, hero-swing-body.js SWING_STYLES)
   const art = mine.map((W) => W.moveset.art).find(Boolean);
-  return { moves, readies, ...(aims.length ? { aims } : {}), ...(art ? { art } : {}) };
+  // (and the off arm held still on the move, a weapon's `offhand`: hero-swing-body.js offhandClip)
+  const offhand = mine.map((W) => W.moveset.offhand).find(Boolean);
+  return { moves, readies, ...(aims.length ? { aims } : {}), ...(art ? { art } : {}), ...(offhand ? { offhand } : {}) };
 }
 /** A rig figure's drawn bounds at its own scale (its parts' rest corners, z up): { h, ext } (its height, its longest
  * extent across the ground), or null for a figure with no packed corners. */
@@ -431,7 +433,8 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   const H = manifest?.hero, skinParts = !!(H && H.form === 'realistic' && ((H.physique && typeof H.physique === 'object' ? H.physique.laws : undefined) ?? 1) >= SKIN_PARTS_LAWS && pack.parts?.some((q) => q && q.jnt !== undefined && q.wgt !== undefined));
   // (marked for the halo: its hair's own colour, so the page tells a head's painted hair from its skin by it)
   const haloHair = marks && typeof manifest?.recipe?.palette?.Hair === 'string' ? manifest.recipe.palette.Hair : null;
-  const out = { ...pack, clips, ...(held ? { held } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
+  // (a DRAGGED weapon, `drag`: its chain and ball the page's to swing and drag, controllable/flail-drag.js; absent, nothing)
+  const out = { ...pack, clips, ...(held ? { held } : {}), ...(spec.drag && typeof spec.drag === 'object' ? { drag: { ...spec.drag } } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
   // (its palette, held for the cast rig's value and separation reads, color-theorist/cast-rig.js; never on the page)
   if (manifest && manifest.recipe && manifest.recipe.palette) Object.defineProperty(out, 'palette', { value: manifest.recipe.palette, enumerable: false });
   return out;
@@ -778,9 +781,13 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // the entity-body loop below skips these entries. Runs BEFORE the material/AO/texture channels
   // so they see the decoded faces. The recipe stores only the ref; the decode is LRU-memoized
   // per bound file. No meshRef entries ⇒ every existing payload is untouched.
+  // `solid: true` on a placement stands it as one box collider, its placed bounds (a piloted world's hero is stopped by
+  // it and stands on it: coarse on purpose, a table blocks whole); absent, it is scenery walked through, as it was.
+  const meshColliders = [];
   if (payload && sketch.manifest.figures && typeof sketch.manifest.figures === 'object') {
     for (const [name, rawSpec] of Object.entries(sketch.manifest.figures)) {
       if (!rawSpec || typeof rawSpec !== 'object' || typeof rawSpec.meshRef !== 'string') continue;
+      if (rawSpec.solid !== undefined && typeof rawSpec.solid !== 'boolean') throw new Error(`figures.${name}.solid is true (it stands as a box the hero is stopped by) or false`);
       const { SketchRepository } = await import('@/lib/db/repositories/sketches');
       const src = SketchRepository.getByRef(rawSpec.meshRef);
       if (!src) throw new Error(`figures.${name}: meshRef '${rawSpec.meshRef}' is not a stored sketch`);
@@ -824,6 +831,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // winding would drop faces, so the operator asserts the mesh is a clean solid.
       const tagged = rawSpec.singleSide === true ? meshFaces.map((f) => ({ ...f, singleSide: true })) : meshFaces;
       payload.faces = [...(Array.isArray(payload.faces) ? payload.faces : []), ...tagged];
+      if (rawSpec.solid === true && meshFaces.length) {
+        const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+        for (const f of meshFaces) for (const c of f.corners) for (let k = 0; k < 3; k++) { if (c[k] < lo[k]) lo[k] = c[k]; if (c[k] > hi[k]) hi[k] = c[k]; }
+        const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
+        meshColliders.push({ min: lo.map(r3), max: hi.map(r3), of: `mesh:${name}` });
+      }
     }
   }
 
@@ -962,7 +975,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // (under a sun, a plaza's dress beside its stage: every face that carries its baked light)
       const sunlit = !!payload.form.room.sun;
       const keys = payload.faces.filter((f) => typeof f.texture === 'string' && textures[f.texture] && typeof f.group === 'string' && ((f.group.startsWith('stage:') && f.group !== 'stage:fixture') || (sunlit && f.cornerLight !== undefined))).map((f) => f.texture);
-      const R = payload.form.room, F = formRoomMaps(keys, R.detail !== undefined ? { detail: R.detail } : {});
+      // (a lifted floor's tiles, era/stage.js floorLift: their relief read deeper; the page takes the maps, not the ask)
+      const { lift, ...R } = payload.form.room, F = formRoomMaps(keys, { ...(R.detail !== undefined ? { detail: R.detail } : {}), ...(lift ? { lift } : {}) });
       Object.assign(textures, F.textures);
       payload.form = { ...payload.form, room: { ...R, maps: F.maps, ...(F.reliefSize ? { reliefSize: F.reliefSize } : {}) } };
     }
@@ -1494,6 +1508,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (Array.isArray(sketch.manifest.colliders) && sketch.manifest.colliders.length) payload.colliders = sketch.manifest.colliders;
     // structures (above): a box for each tier and plinth step of each tower, so a walker stands on its terraces
     if (structureColliders.length) payload.colliders = [...(payload.colliders || []), ...structureColliders];
+    // a placed model stood `solid` (the meshRef block above): its box joins them
+    if (meshColliders.length) payload.colliders = [...(payload.colliders || []), ...meshColliders];
     if (parkedColliders.length) payload.colliders = [...(payload.colliders || []), ...parkedColliders];
     // (and the crawl spaces under them, `crawl: true`: veils the runtime's sight reads, worlds/controllable/veil.js `under`)
     if (parkedUnders) payload.veils = [...(payload.veils ?? []), ...parkedUnders];
@@ -1501,7 +1517,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // cover: low walls, crates). Absent ⇒ byte-identical.
     const rolls = sketch.manifest.roll != null ? readRoll(sketch.manifest.roll, { blocks: sketch.manifest.blocks, pickups: pickupsOf(sketch.manifest.game && sketch.manifest.game.mechanics) }) : null;
     let rolledThings = {};
-    if (Array.isArray(sketch.manifest.blocks) && sketch.manifest.blocks.length) {
+    // (a greybox's `blocks` are its blockout, drawn and collided by its own kind, level/greybox-scene.js: never cover)
+    if (sketch.manifest.kind !== 'greybox' && Array.isArray(sketch.manifest.blocks) && sketch.manifest.blocks.length) {
       // a ROLL (below): the blocks its seed may leave out are things of their own, stood by the runtime
       const B = standBlocks(sketch.manifest.blocks, { seed: Number.isInteger(sketch.manifest.seed) ? sketch.manifest.seed : 1, ...(rolls && (rolls.cover || rolls.pattern) ? { rolled: rolledIds(rolls) } : {}) });
       payload.faces = [...(payload.faces || []), ...B.faces];
@@ -2833,7 +2850,21 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // channels/guide.js)
   if (payload && sketch.manifest.kind === 'geocube' && sketch.manifest.guide && Array.isArray(sketch.manifest.guide.steps) && !payload.guide) payload.guide = sketch.manifest.guide;
   // (and its spoken lines, shown as they are said: gameworld/script.js, channels/comms.js)
-  if (payload && sketch.manifest.kind === 'geocube' && sketch.manifest.comms && sketch.manifest.comms.lines) payload.comms = sketch.manifest.comms;
+  if (payload && sketch.manifest.comms && sketch.manifest.comms.lines && !payload.comms) payload.comms = sketch.manifest.comms;
+  // (and its radio calls, the game held while each is on: gameworld/script.js `calls`, channels/calls.js)
+  if (payload && sketch.manifest.calls && sketch.manifest.calls.calls && !payload.calls) payload.calls = sketch.manifest.calls;
+  // (and the sea under a ship a level holds still, as if it made way: channels/controllable/boat-water.js)
+  if (payload && sketch.manifest.shipSea && sketch.manifest.shipSea.sea && !payload.shipSea) payload.shipSea = sketch.manifest.shipSea;
+  // (a moored ship's deck walked, a level's `moored`: its walk a static face a body stands on, its rails and house
+  // colliders, gameworld/infiltration-level.js; on a land the geocube built, which knows nothing of the ship)
+  if (payload && sketch.manifest.moored && Array.isArray(sketch.manifest.moored.faces)) {
+    payload.faces = [...(payload.faces ?? []), ...sketch.manifest.moored.faces];
+    payload.colliders = [...(payload.colliders ?? []), ...(sketch.manifest.moored.colliders ?? [])];
+  }
+  // (and a level's own distance haze, its sea's air: an open night's, gameworld/infiltration-level.js)
+  if (payload && sketch.manifest.haze && typeof sketch.manifest.haze === 'object' && Number.isFinite(sketch.manifest.haze.density) && typeof sketch.manifest.haze.color === 'string' && !payload.haze) payload.haze = { color: sketch.manifest.haze.color, density: sketch.manifest.haze.density };
+  // (and the groups of its stage no body stands on and no camera is lifted onto: a roof over the play, gameworld/sea-pen.js)
+  if (payload && Array.isArray(sketch.manifest.footless) && sketch.manifest.footless.length && !payload.footless) payload.footless = sketch.manifest.footless.slice();
   // (and its finds, each scan's specimen revealed as it is met: channels/find-reveal.js)
   if (payload && sketch.manifest.kind === 'geocube' && Array.isArray(sketch.manifest.finds) && sketch.manifest.finds.length) payload.finds = sketch.manifest.finds;
   // (and its plumes, a prop's drive lit: channels/plume.js)

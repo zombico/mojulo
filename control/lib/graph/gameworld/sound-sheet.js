@@ -215,14 +215,16 @@ const GROUNDS = [
   { test: /swamp|bog|marsh|mire/, step: 'step-mud' }, { test: /autumn|fall-forest/, step: 'step-leaves' }, { test: /quarry|gravel|scree/, step: 'step-gravel' },
 ];
 /** The ground the hero walks: what the place's words say (its kit's name, its weather: snow, sand, mud, leaves,
- *  gravel), a played town's or district's pavement, else grass on a stage grown on a nature, jungle or isekai kit,
- *  stone where it is built. */
+ *  gravel), a played town's or district's pavement, a building's rooms (its `program`) stone, else grass on a stage
+ *  grown on a nature, jungle or isekai kit, stone where it is built. */
 function stepOf(G, manifest) {
   const P = placeOf(G, manifest), words = [P.kit, P.weather].filter(Boolean).join(' ');
   const named = words ? GROUNDS.find((x) => x.test.test(words)) : null;
   if (named) return { step: named.step, why: `${P.kit && named.test.test(P.kit) ? `a ${P.kit} stage` : `${P.weather} weather`}: ${SOUNDS[named.step].label}` };
   // (a played town or district is walked on its pavements, whatever kit the world's other stages grow on)
   if (playedCity(manifest)) return { step: 'step-pavement', why: 'a street: a pavement underfoot, a heel\'s click' };
+  // (a building fought inside, its program's rooms, is stone underfoot, whatever the world's other stages grow on)
+  if (isObj(manifest?.program)) return { step: 'step-concrete', why: 'a building\'s rooms: stone underfoot' };
   const a = (w) => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
   if (GRASS_SHELLS.has(P.shell)) return { step: 'step-grass', why: `${a(P.shell)} stage${P.own ? '' : ` (the world's kit, ${P.kit})`}: grass underfoot` };
   return { step: 'step-concrete', why: P.kit ? `${a(P.shell ?? P.kit)} stage: stone underfoot` : 'stone underfoot' };

@@ -15,6 +15,10 @@
  *       alt?: [{ id, use, serves?: [power ids], build? }],     // alternate uses: a build diff, tied to another power
  *     }],
  *     bodily?: [power ids],                                    // powers the body carries: they need no item
+ *     wear?: { armor?, headgear? },                            // what the body WEARS over its base: an armour build (the
+ *                                                              // hero door's `adorn`, its `type` left off: { style, language?,
+ *                                                              // without?, wear?, dials?, theme? }, armor/expand.js) and a
+ *                                                              // headgear word (headgear/cards.js: a knight's great helm)
  *   }
  *
  * Pure. `readAdornment` reads the shape and refuses what the equipment kernel refuses (every build, every tier and every
@@ -25,6 +29,8 @@
 import { validateGear, GEAR_SLOTS } from '../polygonizer/hero-gear.js';
 import { EQUIPMENT_ITEMS, GEAR_ITEMS } from '../equipment/expand.js';
 import { STAGES } from './actions.js';
+import { validateArmor } from '../armor/expand.js';
+import { HEADGEAR, HEADGEAR_IDS } from '../headgear/cards.js';
 
 const BUILD_KEYS = ['item', 'style', 'dials', 'parts', 'gem', 'seed'];
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
@@ -92,7 +98,8 @@ const powerIds = (v, at) => {
 export function readAdornment(A) {
   if (!isObj(A)) throw err(' is { items, bodily? }');
   if (A.variations !== undefined) throw err('.variations: loadouts are retired; each item is the template of its class in the world\'s equipment table (equipment.js), equipped once the stats exist');
-  for (const k of Object.keys(A)) if (!['items', 'bodily'].includes(k)) throw err(`.${k} is not part of the adornment page (items, bodily)`);
+  for (const k of Object.keys(A)) if (!['items', 'bodily', 'wear'].includes(k)) throw err(`.${k} is not part of the adornment page (items, bodily, wear)`);
+  const wear = A.wear === undefined ? null : readWear(A.wear);
   if (A.bodily !== undefined && !(Array.isArray(A.bodily) && A.bodily.every((x) => typeof x === 'string' && x))) throw err('.bodily is a list of power ids the body carries, which need no item');
   if (!Array.isArray(A.items) || (!A.items.length && !A.bodily?.length)) throw err('.items is a list of { id, slot, build, serves }: the equipment the main loop calls for');
   const seen = new Set();
@@ -127,7 +134,31 @@ export function readAdornment(A) {
     }
     return out;
   });
-  return { items, ...(A.bodily?.length ? { bodily: [...A.bodily] } : {}) };
+  return { items, ...(A.bodily?.length ? { bodily: [...A.bodily] } : {}), ...(wear ? { wear } : {}) };
+}
+
+/** What the body wears over its base (`wear`): an armour build and a headgear word, each judged as the door judges it. */
+function readWear(W) {
+  if (!isObj(W)) throw err('.wear is { armor?, headgear? }: what the body wears over its base');
+  for (const k of Object.keys(W)) if (!['armor', 'headgear'].includes(k)) throw err(`.wear.${k} is not worn (armor, headgear)`);
+  const out = {};
+  if (W.armor !== undefined) {
+    if (!isObj(W.armor) || W.armor.type !== undefined) throw err('.wear.armor is an armour build without its type: { style, language?, without?, wear?, dials?, theme? }');
+    const errs = validateArmor({ type: 'armor', ...W.armor });
+    if (errs.length) throw err(`.wear.armor: ${errs.join('; ')}`);
+    out.armor = structuredClone(W.armor);
+  }
+  if (W.headgear !== undefined) {
+    if (typeof W.headgear !== 'string' || !HEADGEAR[W.headgear]) throw err(`.wear.headgear is a headgear word (${HEADGEAR_IDS.join(', ')})`);
+    out.headgear = W.headgear;
+  }
+  return out;
+}
+
+/** The door's words for what the adornment page wears (`wear`): `adorn` (the armour build) and `headgear`; none, {}. */
+export function wornWords(A) {
+  const W = A?.wear;
+  return W ? { ...(W.armor ? { adorn: { type: 'armor', ...structuredClone(W.armor) } } : {}), ...(W.headgear ? { headgear: W.headgear } : {}) } : {};
 }
 
 /**

@@ -105,6 +105,8 @@ describe('the front the game carries', () => {
   it('rolls the derived lines, the hand-written ones, then the cast; a roll the world writes stays as written', () => {
     const W = world({ characters: { hero: { name: 'Ash' }, cast: { smith: { name: 'Bran' }, nobody: {} } }, credits: { by: 'Fulgren', extra: [{ role: 'Playtesting', names: ['Ana'] }], thanks: 'to everyone' } });
     expect(castOf(W)).toEqual([{ role: 'Starring', names: ['Ash', 'Bran'] }]);
+    // (a hero the game calls by a name of its own is credited by it)
+    expect(castOf(world({ characters: { hero: { called: 'Warrior' } } }))).toEqual([{ role: 'Starring', names: ['Warrior'] }]);
     const F = creditedFront(W, { press: true });
     expect(F.press).toBe(true);
     expect(F.credits.roll).toEqual([

@@ -1360,3 +1360,29 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-11-28 (1126-beastiary-update merged with 1116-rc after #157): the candidate's pins, then this branch's
 // emission over them: every fixture that embeds the controllable runtime (the follow camera's `face`, a standing body's
 // own clock). Every other page is the candidate's, byte for byte.
+// Re-pinned 2026-11-30 (1130-ebon-spirits-rail: the knight's seams): every fixture that embeds the controllable runtime.
+// Each seam is opt-in and no fixture carries one: `noJump` (rules-platform.js), the stamina refill's `boostDelay` and
+// `boostGuardRegen` (rules-platform.js), the roll's `dodgeIframes` window (maneuvers.js), a guard on the one pool
+// (`guard.stamina.shared`) and blows that spend it (`moveset.stamina`), poise as a threshold (`moveset.poise`) and its
+// `poiseDelay` (combat-melee.js, combat-hit.js). The source the page inlines changed; no fixture's play did (the trace pins
+// hold).
+// Re-pinned 2026-12-01 (1130-ebon-spirits-rail merged with 1129-rc after #173): the candidate's pins, then this branch's
+// emission over them: every fixture that embeds the controllable runtime (the knight's seams above, the dive's `boost`,
+// the boss not yet on the field), and the pages this branch's channels reach (the shaft's ray, a steady fire, the mana
+// HUD's event fields). Every other page is the candidate's, byte for byte.
+// Re-pinned 2026-12-02 (1130-ebon-spirits-rail: the run at the sprint): every fixture that embeds the controllable
+// runtime, its platform rule's opt-in `runSprint` (a card's `ground.pace: 'sprint'`: W runs the sprint with nothing held).
+// No fixture's rule says it, so each page moves only by the runtime's text; every other page is byte-identical.
+// Re-pinned 2026-12-02 (1130-ebon-spirits-rail: a blow taken): every fixture that embeds the controllable runtime, its
+// platform rule's opt-in `mercy` and `flinchClip` (a card's `hurt.mercy` and `hurt.flinch`). No fixture's rule says
+// either, and no fixture's body says `hitTint`, so each page moves only by the runtime's text. Again with the melee's
+// break-off on a flinch (combat-melee.js `ctx.flinching`), the same pages for the same reason.
+// Re-pinned 2026-12-02 (1130-ebon-spirits-rail: a bar's figures whole, mana-ui kernel.js `bar`): the pages that embed
+// the mana-ui kernel move by its text alone; none of their bars carries a fractional value, so what they show is the same.
+// Re-pinned 2026-12-02 (1130-ebon-spirits-rail merged with 1129-rc after #180): the candidate's pins, then this branch's
+// emission over them (the knight's seams, the flask, a flinch's mercy and break-off, the run at the sprint, a bar's whole
+// figures) beside the candidate's crush and saber arts: every fixture that embeds the controllable runtime or the mana-ui
+// kernel. Every other page is the candidate's, byte for byte.
+// Re-pinned 2026-12-03 (1130-ebon-spirits-rail: the guard held): every fixture that embeds the controllable runtime, its
+// platform rule's opt-in `combat.always` (the knight in combat from the first step). No fixture's rule says it, so each
+// page moves only by the runtime's text; every other page is byte-identical.

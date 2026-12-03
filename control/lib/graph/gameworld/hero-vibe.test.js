@@ -137,3 +137,19 @@ describe('a vibe\'s gait at the figure\'s own size', () => {
     expect(resolveScaled({ vibe: ['peppy'] }, { scale: 1 })).toEqual(resolveScaled({ vibe: ['peppy'] }));
   });
 });
+
+// THE BASE (the stance's width) and the HERO'S RUN: the feet land apart where a runner's land on one line
+describe('the broad base and the heroic run', () => {
+  it('base widens the walk and the run past the mint\'s line, within what the gait holds; heroic is the athlete\'s stride on it', () => {
+    expect(AXES).toHaveProperty('base');
+    const B = resolveMotion(readMotion({ axes: { base: 1 } })).motion;
+    for (const g of ['walk', 'jog', 'sprint']) expect(B[g].stepWidth).toBeGreaterThan(GAIT_BASE[g].stepWidth + 0.1);
+    expect(resolveMotion(readMotion({ axes: { base: -1 } })).motion.jog.stepWidth).toBeGreaterThanOrEqual(0.02);
+    const H = resolveMotion(readMotion({ vibe: ['heroic'] })).motion, A = resolveMotion(readMotion({ vibe: ['athletic'] })).motion;
+    expect(H.jog.stepWidth).toBe(B.jog.stepWidth);
+    expect(H.jog.strideLength).toBeGreaterThanOrEqual(A.jog.strideLength);
+    expect(validateHeroMotion(H)).toEqual([]);
+    // (a hero with neither: no width of its own, the silhouette's as it was)
+    expect(resolveMotion(readMotion({ vibe: ['athletic'] })).motion.jog.stepWidth).toBeUndefined();
+  });
+});

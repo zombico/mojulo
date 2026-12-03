@@ -1,0 +1,4759 @@
+{
+  "id": "hidden-jericho",
+  "name": "Hidden Jericho",
+  "ui": {
+    "theme": {
+      "from": "night-op"
+    },
+    "colour": "theme",
+    "radar": {
+      "shape": "square",
+      "size": "large",
+      "floor": true
+    }
+  },
+  "seed": 1127,
+  "style": {
+    "kit": "trail-valley"
+  },
+  "feel": "steel-serpents",
+  "start": "supply-boat",
+  "levels": {
+    "supply-boat": {
+      "name": "The supply boat",
+      "opening": {
+        "title": "Hidden Jericho",
+        "kicker": "US Atlantic seaboard · 300 km off the coast of Maine",
+        "chapter": {
+          "label": "Prologue"
+        }
+      },
+      "infiltration": {
+        "ground": {
+          "ship": "supply ship",
+          "speed": 10
+        },
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          0,
+          -32
+        ],
+        "heading": 90,
+        "cover": [
+          {
+            "id": "pipe-run",
+            "at": [
+              0,
+              -8
+            ],
+            "size": [
+              14.6,
+              0.6,
+              0.35
+            ],
+            "z": 0.55,
+            "colour": "#7b6a4f"
+          },
+          {
+            "id": "crate-line",
+            "at": [
+              0,
+              3
+            ],
+            "size": [
+              14.4,
+              1.2,
+              1
+            ],
+            "colour": "#5f6b4a"
+          },
+          {
+            "id": "container",
+            "at": [
+              0,
+              11
+            ],
+            "size": [
+              14.2,
+              6,
+              2.1
+            ],
+            "colour": "#7a3b2e"
+          },
+          {
+            "id": "stack-port",
+            "at": [
+              -4.3,
+              21
+            ],
+            "size": [
+              3.2,
+              6,
+              2.6
+            ],
+            "colour": "#2f5a6b"
+          },
+          {
+            "id": "stack-starboard",
+            "at": [
+              4.3,
+              21
+            ],
+            "size": [
+              3.2,
+              6,
+              2.6
+            ],
+            "colour": "#6b5a2f"
+          }
+        ],
+        "scenery": [
+          {
+            "id": "island",
+            "at": [
+              -180,
+              950,
+              -6
+            ],
+            "size": [
+              700,
+              260,
+              95
+            ],
+            "colour": "#1c2126"
+          },
+          {
+            "id": "keep",
+            "at": [
+              -210,
+              930,
+              93
+            ],
+            "size": [
+              90,
+              60,
+              38
+            ],
+            "colour": "#2b3036"
+          },
+          {
+            "id": "tower-west",
+            "at": [
+              -300,
+              925,
+              93
+            ],
+            "size": [
+              22,
+              22,
+              64
+            ],
+            "colour": "#2b3036"
+          },
+          {
+            "id": "tower-east",
+            "at": [
+              -80,
+              935,
+              93
+            ],
+            "size": [
+              18,
+              18,
+              52
+            ],
+            "colour": "#2b3036"
+          },
+          {
+            "id": "lamp-keep",
+            "at": [
+              -210,
+              899,
+              115
+            ],
+            "size": [
+              30,
+              1,
+              3
+            ],
+            "colour": "#2b3036",
+            "lit": "#c8a24a"
+          },
+          {
+            "id": "lamp-west",
+            "at": [
+              -300,
+              913,
+              150
+            ],
+            "size": [
+              8,
+              1,
+              2
+            ],
+            "colour": "#2b3036",
+            "lit": "#d6b25a"
+          }
+        ],
+        "marks": {
+          "stern": [
+            0,
+            -33,
+            1.6
+          ],
+          "bow": [
+            0,
+            32,
+            1
+          ],
+          "fortress": [
+            -210,
+            930,
+            110
+          ],
+          "package": [
+            0,
+            27,
+            0.5
+          ]
+        },
+        "tasks": [
+          {
+            "act": "call:signal:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "reach": [
+              0,
+              -13
+            ],
+            "radius": 8,
+            "text": "The bow",
+            "where": "Supply boat, forward"
+          },
+          {
+            "reach": [
+              0,
+              1
+            ],
+            "radius": 7.6,
+            "text": "The pipe run",
+            "where": "Midships, under the pipes"
+          },
+          {
+            "reach": [
+              0,
+              18
+            ],
+            "radius": 3.5,
+            "text": "The cargo",
+            "where": "Forward hold, over the top"
+          },
+          {
+            "take": [
+              0,
+              27
+            ],
+            "text": "The package",
+            "where": "At the bow"
+          },
+          {
+            "act": "scene-end:keycard",
+            "text": "The package",
+            "where": "Open it"
+          }
+        ]
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "signal",
+            "on": {
+              "event": "scene-end:opening"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "op-1",
+                "who": "coral",
+                "text": "... This is Coral."
+              },
+              {
+                "id": "op-2",
+                "who": "chandler",
+                "text": "Just testing the signal. Let's go over the objective one more time."
+              },
+              {
+                "id": "op-3",
+                "who": "coral",
+                "text": "Test the base security by infiltrating it. Non-lethal rounds only."
+              },
+              {
+                "id": "op-4",
+                "who": "chandler",
+                "text": "Small update in the mission params. Orders from high up."
+              },
+              {
+                "id": "op-5",
+                "who": "coral",
+                "text": "We're almost at the approach. What's the situation?"
+              },
+              {
+                "id": "op-6",
+                "who": "chandler",
+                "text": "There's a package in the front of the ship. Instructions will be there."
+              }
+            ]
+          },
+          {
+            "id": "lesson-move",
+            "on": {
+              "begin": 2
+            },
+            "after": 0.5,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ls-move-1",
+                "who": "chandler",
+                "text": "[Chandler: the deck is clear. Make your way forward. W A S D to move, the mouse to look.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-crawl",
+            "on": {
+              "begin": 3
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ls-crawl-1",
+                "who": "chandler",
+                "text": "[Chandler: a pipe run across the deck. Too low to crouch under: hold C to lie flat and crawl.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-climb",
+            "on": {
+              "begin": 4
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ls-climb-1",
+                "who": "chandler",
+                "text": "[Chandler: cargo in the way. Run at the low crates to go over them; hold W into the container to climb it.]"
+              },
+              {
+                "id": "ls-climb-2",
+                "who": "chandler",
+                "text": "[Chandler: off its far side you'll hang by your hands. S to let go.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "opening",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "stern",
+                  "bow"
+                ],
+                "move": "orbit"
+              },
+              "for": 5
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "bow",
+                  "fortress"
+                ]
+              },
+              "for": 4
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 3
+            }
+          ]
+        },
+        {
+          "id": "keycard",
+          "when": {
+            "on": "objective:done",
+            "match": {
+              "task": "t5"
+            }
+          },
+          "names": {
+            "coral": "Coral",
+            "chandler": "Chandler"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "It's a keycard..."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "These are the orders from Commander Krait himself: insert the card in each of three research terminals."
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
+    },
+    "hangar-dock": {
+      "name": "The hangar dock",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The hangar dock"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          0,
+          -37.6
+        ],
+        "heading": 90,
+        "guards": [
+          {
+            "wears": "rifleman",
+            "id": "quay-patrol",
+            "kind": "patrol",
+            "at": [
+              16,
+              -30
+            ],
+            "to": [
+              16,
+              25
+            ]
+          },
+          {
+            "wears": "sentry",
+            "id": "head-sentry",
+            "kind": "patrol",
+            "at": [
+              -16,
+              44
+            ],
+            "to": [
+              2,
+              44
+            ],
+            "speed": 1.1
+          },
+          {
+            "wears": "sentry",
+            "id": "head-post",
+            "kind": "post",
+            "at": [
+              0,
+              52
+            ],
+            "facing": [
+              0,
+              30
+            ],
+            "cone": 0.6,
+            "range": 18
+          },
+          {
+            "wears": "sentry",
+            "id": "west-post",
+            "kind": "post",
+            "at": [
+              -16,
+              30
+            ],
+            "facing": [
+              -16,
+              5
+            ],
+            "cone": 0.6,
+            "range": 16
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-patrol",
+            "kind": "patrol",
+            "at": [
+              -16,
+              20
+            ],
+            "to": [
+              -16,
+              -40
+            ]
+          },
+          {
+            "wears": "breacher",
+            "id": "door-sentry",
+            "kind": "post",
+            "at": [
+              -22,
+              4
+            ],
+            "facing": [
+              -10,
+              4
+            ]
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            -24,
+            0
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:arrival:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "reach": [
+              0,
+              45
+            ],
+            "radius": 4,
+            "text": "The head quay",
+            "where": "Sea pen, north end"
+          },
+          {
+            "act": "scene-end:card-reader",
+            "text": "The stair door",
+            "where": "Head quay, card reader"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "sea-pen",
+            "seed": 1,
+            "look": {
+              "construction": "bunker",
+              "palette": "military"
+            },
+            "basement": {
+              "hall": 9,
+              "lift": {
+                "w": 20,
+                "d": 82,
+                "at": [
+                  0.5,
+                  0.45
+                ]
+              }
+            },
+            "ship": {
+              "vehicle": "supply ship",
+              "at": [
+                0,
+                -5.6
+              ],
+              "gangway": {
+                "side": "starboard",
+                "at": -12,
+                "reach": 3.2
+              },
+              "cargo": [
+                {
+                  "id": "pipe-run",
+                  "at": [
+                    0,
+                    -8
+                  ],
+                  "size": [
+                    14.6,
+                    0.6,
+                    0.35
+                  ],
+                  "z": 0.55,
+                  "colour": "#7b6a4f"
+                },
+                {
+                  "id": "crate-line",
+                  "at": [
+                    0,
+                    3
+                  ],
+                  "size": [
+                    14.4,
+                    1.2,
+                    1
+                  ],
+                  "colour": "#5f6b4a"
+                },
+                {
+                  "id": "container",
+                  "at": [
+                    0,
+                    11
+                  ],
+                  "size": [
+                    14.2,
+                    6,
+                    2.1
+                  ],
+                  "colour": "#7a3b2e"
+                },
+                {
+                  "id": "stack-port",
+                  "at": [
+                    -4.3,
+                    21
+                  ],
+                  "size": [
+                    3.2,
+                    6,
+                    2.6
+                  ],
+                  "colour": "#2f5a6b"
+                },
+                {
+                  "id": "stack-starboard",
+                  "at": [
+                    4.3,
+                    21
+                  ],
+                  "size": [
+                    3.2,
+                    6,
+                    2.6
+                  ],
+                  "colour": "#6b5a2f"
+                }
+              ],
+              "wear": {
+                "level": "used",
+                "soil": "ash"
+              }
+            },
+            "parked": true
+          }
+        },
+        "marks": {
+          "stern-deck": [
+            0,
+            -37.6,
+            1
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "arrival",
+            "on": {
+              "event": "scene-end:arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "dk-1",
+                "who": "chandler",
+                "text": "[Chandler: You're in. That's the sea pen under the fortress: the supply runs dock there.]"
+              },
+              {
+                "id": "dk-2",
+                "who": "coral",
+                "text": "[Coral: Guards on the quays. A control room over the head.]"
+              },
+              {
+                "id": "dk-3",
+                "who": "chandler",
+                "text": "[Chandler: The cliff stair is at the back of the head quay. Your card opens it. Get there without being seen.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-sight",
+            "on": {
+              "begin": 2
+            },
+            "after": 1.5,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ls-sight-1",
+                "who": "chandler",
+                "text": "[Chandler: Watch their eyes. A guard sees what's in front of him, not behind. Your radar shows where they look.]"
+              },
+              {
+                "id": "ls-sight-2",
+                "who": "chandler",
+                "text": "[Chandler: Crouch behind the crates and they won't see you over them. C to crouch.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-dart",
+            "on": {
+              "begin": 2
+            },
+            "after": 30,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ls-dart-1",
+                "who": "chandler",
+                "text": "[Chandler: The sentry by the stair won't move. Put him to sleep with a dart, or come up behind him and take him down: E.]"
+              },
+              {
+                "id": "ls-dart-2",
+                "who": "chandler",
+                "text": "[Chandler: Drag a sleeping guard out of sight. If his friends find him, they'll know.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero",
+                  "stern-deck"
+                ],
+                "side": 1
+              },
+              "for": 4
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 3
+            }
+          ]
+        },
+        {
+          "id": "card-reader",
+          "when": {
+            "use": {
+              "at": [
+                47.2,
+                56
+              ],
+              "r": 2,
+              "prompt": "Use the reader"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: The card reads. The stair is open.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
+    },
+    "cliff-yard": {
+      "name": "The cliff yard",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The cliff yard"
+        }
+      },
+      "infiltration": {
+        "ground": {
+          "site": {
+            "cube": "upland-morning",
+            "hour": "night",
+            "buildings": [
+              {
+                "use": "lab-building",
+                "look": {
+                  "construction": "military",
+                  "palette": "military"
+                },
+                "yard": {
+                  "depth": 50,
+                  "fence": false,
+                  "stacks": [
+                    {
+                      "at": [
+                        -8,
+                        -40
+                      ],
+                      "along": "x",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        6,
+                        -18
+                      ],
+                      "along": "y",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        -12,
+                        -12
+                      ],
+                      "along": "x",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        26,
+                        -5
+                      ],
+                      "along": "x",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        25.8,
+                        -27.2
+                      ],
+                      "along": "y",
+                      "half": true
+                    },
+                    {
+                      "at": [
+                        30,
+                        -27.2
+                      ],
+                      "along": "y",
+                      "half": true,
+                      "high": 2
+                    }
+                  ],
+                  "barriers": [
+                    {
+                      "at": [
+                        -2,
+                        -22
+                      ],
+                      "along": "x"
+                    },
+                    {
+                      "at": [
+                        8,
+                        -26
+                      ],
+                      "along": "x"
+                    },
+                    {
+                      "at": [
+                        -10,
+                        -25
+                      ],
+                      "along": "x"
+                    },
+                    {
+                      "at": [
+                        -5,
+                        -15
+                      ],
+                      "along": "x"
+                    },
+                    {
+                      "at": [
+                        3,
+                        -13
+                      ],
+                      "along": "x"
+                    }
+                  ],
+                  "masts": [
+                    [
+                      -6,
+                      -28
+                    ],
+                    [
+                      10,
+                      -8
+                    ],
+                    [
+                      14,
+                      -36
+                    ]
+                  ],
+                  "towers": [
+                    {
+                      "at": [
+                        -18,
+                        -9
+                      ],
+                      "size": [
+                        6,
+                        6
+                      ],
+                      "high": 3,
+                      "stairs": [
+                        {
+                          "way": "-y",
+                          "run": 6,
+                          "wide": 2.4
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "barracks",
+                "look": {
+                  "construction": "military",
+                  "palette": "military"
+                },
+                "storeys": 1,
+                "wings": "I",
+                "bays": 1,
+                "at": [
+                  48,
+                  -25
+                ],
+                "facing": "-x"
+              },
+              {
+                "use": "workshop",
+                "look": {
+                  "construction": "utility",
+                  "palette": "utility"
+                },
+                "at": [
+                  48,
+                  -52
+                ],
+                "facing": "-x"
+              }
+            ],
+            "parked": [
+              {
+                "vehicle": "cargo-truck",
+                "at": [
+                  40,
+                  -42
+                ],
+                "heading": 1.5708
+              },
+              {
+                "vehicle": "cargo-truck",
+                "at": [
+                  40,
+                  -31
+                ],
+                "heading": 1.5708
+              },
+              {
+                "vehicle": "cargo-truck",
+                "at": [
+                  40,
+                  -19
+                ],
+                "heading": 1.5708
+              }
+            ],
+            "tallGrass": [
+              {
+                "at": [
+                  -23,
+                  -40
+                ],
+                "r": 3,
+                "h": 1.2
+              },
+              {
+                "at": [
+                  -23,
+                  -33
+                ],
+                "r": 3,
+                "h": 1.2
+              },
+              {
+                "at": [
+                  -23,
+                  -26
+                ],
+                "r": 3,
+                "h": 1.2
+              },
+              {
+                "at": [
+                  -23,
+                  -19
+                ],
+                "r": 3,
+                "h": 1.2
+              }
+            ],
+            "weather": "rain",
+            "wet": "wet",
+            "ground": {
+              "cliff": {
+                "height": 34,
+                "face": 82,
+                "bed": 2.4,
+                "joint": 3,
+                "pattern": "blocky"
+              },
+              "behind": 20,
+              "edits": [
+                {
+                  "op": "cliff",
+                  "path": [
+                    [
+                      106,
+                      -10
+                    ],
+                    [
+                      106,
+                      150
+                    ]
+                  ],
+                  "height": 24,
+                  "side": "right",
+                  "face": 80,
+                  "reach": 40
+                }
+              ],
+              "room": 80,
+              "water": {
+                "ends": {
+                  "drop": 16
+                }
+              }
+            },
+            "run": 23,
+            "clouds": "weather",
+            "at": {
+              "x": 32.5,
+              "y": 46,
+              "facing": "+x"
+            },
+            "rocks": {
+              "boulders": 16,
+              "landmark": 9
+            }
+          }
+        },
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          -22,
+          -46
+        ],
+        "heading": 90,
+        "guards": [
+          {
+            "id": "apron-patrol",
+            "kind": "patrol",
+            "at": [
+              -16,
+              -34.5
+            ],
+            "to": [
+              11,
+              -34.5
+            ],
+            "wears": "rifleman"
+          },
+          {
+            "id": "barracks-patrol",
+            "kind": "patrol",
+            "at": [
+              34,
+              -40
+            ],
+            "to": [
+              34,
+              -10
+            ],
+            "wears": "rifleman",
+            "look": {
+              "secs": 3
+            }
+          },
+          {
+            "id": "tower-lookout",
+            "kind": "post",
+            "at": [
+              -18,
+              -9
+            ],
+            "facing": [
+              0,
+              -30
+            ],
+            "z": 3.2,
+            "cone": 0.55,
+            "range": 20,
+            "wears": "sentry"
+          },
+          {
+            "id": "wing-door",
+            "kind": "post",
+            "at": [
+              3,
+              -2.6
+            ],
+            "facing": [
+              0,
+              -22
+            ],
+            "cone": 0.7,
+            "range": 14,
+            "wears": "breacher"
+          },
+          {
+            "id": "fence-patrol",
+            "kind": "patrol",
+            "at": [
+              -20,
+              -30
+            ],
+            "to": [
+              -20,
+              -14
+            ],
+            "speed": 1.1,
+            "wears": "sentry"
+          },
+          {
+            "id": "edge-post",
+            "kind": "post",
+            "at": [
+              18,
+              -47
+            ],
+            "facing": [
+              0,
+              -47
+            ],
+            "cone": 0.6,
+            "range": 14,
+            "wears": "sentry"
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            0,
+            -1.6
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:yard-arrival:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "act": "scene-end:wing-door",
+            "text": "The research wing",
+            "where": "Wing door, card reader"
+          }
+        ],
+        "marks": {
+          "apron": [
+            0,
+            -25,
+            1.5
+          ],
+          "wing-door": [
+            0,
+            -1.2,
+            1.4
+          ],
+          "stair-head": [
+            -22,
+            -46,
+            1.4
+          ],
+          "tower": [
+            -18,
+            -9,
+            4.8
+          ],
+          "flank-cliff": [
+            -36,
+            -24,
+            9
+          ],
+          "barracks": [
+            44,
+            -25,
+            2.5
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "yard-arrival",
+            "on": {
+              "event": "scene-end:yard-arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "yd-1",
+                "who": "chandler",
+                "text": "[Chandler: You're on the clifftop. That's the yard: barracks to the east, the motor shed to the west.]"
+              },
+              {
+                "id": "yd-2",
+                "who": "coral",
+                "text": "[Coral: Floodlights on the apron. A tower in the north corner.]"
+              },
+              {
+                "id": "yd-3",
+                "who": "chandler",
+                "text": "[Chandler: The research wing is the long building at the far end. Stay out of the light and get to its door.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-light",
+            "on": {
+              "begin": 1
+            },
+            "after": 4,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ll-1",
+                "who": "chandler",
+                "text": "[Chandler: Out here the floods do their seeing for them. In the light you're a target; in the dark between them, you're nobody.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-ways",
+            "on": {
+              "begin": 1
+            },
+            "after": 16,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "lw-1",
+                "who": "chandler",
+                "text": "[Chandler: There's more than one way across. Up on the roofs: a crate, a container, then the barracks.]"
+              },
+              {
+                "id": "lw-2",
+                "who": "chandler",
+                "text": "[Chandler: On the west side the pipe rack runs to the wing. Get down and crawl under it.]"
+              },
+              {
+                "id": "lw-3",
+                "who": "chandler",
+                "text": "[Chandler: Or go under the edge. There's a shelf below the cliff rail, and gaps in the rail to get down and back up.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "yard-arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "corner",
+                "on": [
+                  "hero",
+                  "apron"
+                ],
+                "side": 1
+              },
+              "for": 4
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "barracks"
+                ]
+              },
+              "for": 3
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 3
+            }
+          ]
+        },
+        {
+          "id": "wing-door",
+          "when": {
+            "use": {
+              "at": [
+                33.7,
+                46
+              ],
+              "r": 2,
+              "prompt": "Use the reader"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Clearance one. The wing's open.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
+    },
+    "research-wing": {
+      "name": "The research wing",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The research wing"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          -7,
+          3.5
+        ],
+        "heading": 90,
+        "guards": [
+          {
+            "wears": "sentry",
+            "id": "lobby-desk",
+            "kind": "post",
+            "at": [
+              6,
+              12
+            ],
+            "facing": [
+              -2,
+              15.8
+            ],
+            "cone": 0.55,
+            "range": 14
+          },
+          {
+            "wears": "rifleman",
+            "id": "core-patrol",
+            "kind": "patrol",
+            "at": [
+              5,
+              24
+            ],
+            "to": [
+              5,
+              37
+            ]
+          },
+          {
+            "wears": "rifleman",
+            "id": "east-patrol",
+            "kind": "patrol",
+            "at": [
+              13,
+              19
+            ],
+            "to": [
+              43,
+              19
+            ]
+          },
+          {
+            "wears": "sentry",
+            "id": "lab-sentry",
+            "kind": "post",
+            "at": [
+              28,
+              9
+            ],
+            "facing": [
+              28,
+              16
+            ],
+            "cone": 0.55,
+            "range": 12
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-patrol",
+            "kind": "patrol",
+            "at": [
+              -13,
+              19
+            ],
+            "to": [
+              -43,
+              19
+            ]
+          },
+          {
+            "wears": "breacher",
+            "id": "hall-patrol",
+            "kind": "patrol",
+            "at": [
+              51,
+              6
+            ],
+            "to": [
+              51,
+              32
+            ]
+          },
+          {
+            "wears": "sentry",
+            "id": "lift-post",
+            "kind": "post",
+            "at": [
+              66,
+              6
+            ],
+            "facing": [
+              56,
+              22
+            ],
+            "cone": 0.6,
+            "range": 16
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            -40,
+            19
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:wing:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "reach": [
+              46,
+              18.8
+            ],
+            "radius": 3,
+            "text": "The instrument hall",
+            "where": "Research wing, east end"
+          },
+          {
+            "act": "scene-end:freight-lift",
+            "text": "The freight lift",
+            "where": "Down to the prototype bays"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "lab-building",
+            "in": "building",
+            "seed": 1,
+            "scale": 2,
+            "basement": true,
+            "look": {
+              "construction": "science",
+              "palette": "science"
+            }
+          }
+        },
+        "marks": {
+          "lobby-door": [
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "wing",
+            "on": {
+              "event": "scene-end:wing-door"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "rw-1",
+                "who": "chandler",
+                "text": "[Chandler: The research wing. Labs on both corridors, the instrument hall at the east end.]"
+              },
+              {
+                "id": "rw-2",
+                "who": "coral",
+                "text": "[Coral: Quieter than the yard. Fewer of them, closer together.]"
+              },
+              {
+                "id": "rw-3",
+                "who": "chandler",
+                "text": "[Chandler: The freight lift in the instrument hall goes down to the prototype bays. That's where you're going.]"
+              }
+            ]
+          },
+          {
+            "id": "lesson-rooms",
+            "on": {
+              "begin": 2
+            },
+            "after": 2,
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "ls-rooms-1",
+                "who": "chandler",
+                "text": "[Chandler: The corridor's a straight line: nowhere to hide in it. Step into a lab and let the patrol pass.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "wing-door",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 4
+            }
+          ]
+        },
+        {
+          "id": "freight-lift",
+          "when": {
+            "use": {
+              "at": [
+                106,
+                28
+              ],
+              "r": 2.5,
+              "prompt": "Call the lift"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Lift's coming up. Prototype bay one is below.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
+    },
+    "prototype-bay-1": {
+      "name": "Prototype bay 1",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "Prototype bay 1"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          -21,
+          0
+        ],
+        "heading": 0,
+        "guards": [
+          {
+            "wears": "sentry",
+            "id": "walker-post",
+            "kind": "post",
+            "at": [
+              7,
+              -20.4
+            ],
+            "facing": [
+              -3,
+              -20.4
+            ],
+            "cone": 0.6,
+            "range": 12
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-patrol",
+            "kind": "patrol",
+            "at": [
+              -22.5,
+              6
+            ],
+            "to": [
+              -22.5,
+              22
+            ]
+          },
+          {
+            "wears": "rifleman",
+            "id": "south-lane",
+            "kind": "patrol",
+            "at": [
+              -18,
+              -7.5
+            ],
+            "to": [
+              18,
+              -7.5
+            ],
+            "speed": 1.1
+          },
+          {
+            "wears": "rifleman",
+            "id": "mid-patrol",
+            "kind": "patrol",
+            "at": [
+              11,
+              -6
+            ],
+            "to": [
+              11,
+              6
+            ],
+            "speed": 0.9
+          },
+          {
+            "wears": "sentry",
+            "id": "north-lane",
+            "kind": "patrol",
+            "at": [
+              -1,
+              25
+            ],
+            "to": [
+              18,
+              25
+            ]
+          },
+          {
+            "wears": "breacher",
+            "id": "door-post",
+            "kind": "post",
+            "at": [
+              22.3,
+              -5
+            ],
+            "facing": [
+              22.3,
+              5
+            ],
+            "cone": 0.55,
+            "range": 13
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            22,
+            -8
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:bay1:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "act": "scene-end:terminal-1",
+            "text": "The test console",
+            "where": "Prototype bay 1, at the walker's cage"
+          },
+          {
+            "act": "scene-end:bay-door",
+            "text": "Prototype bay 2",
+            "where": "Through the bay doors"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "test-bay",
+            "seed": 1,
+            "scale": 2,
+            "look": {
+              "construction": "bunker",
+              "palette": "science"
+            },
+            "parked": [
+              "all-terrain walker"
+            ],
+            "fight": {
+              "cover": true
+            },
+            "cage": true
+          }
+        },
+        "marks": {
+          "bay-door-in": [
+            -22,
+            0,
+            1
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "bay1",
+            "on": {
+              "event": "scene-end:bay-arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "b1-1",
+                "who": "chandler",
+                "text": "[Chandler: Prototype bay one. The first terminal's the test console, at the cage in the middle of the floor.]"
+              },
+              {
+                "id": "b1-2",
+                "who": "coral",
+                "text": "[Coral: There's a machine in the cage. Legs, a frame. No guns.]"
+              },
+              {
+                "id": "b1-3",
+                "who": "chandler",
+                "text": "[Chandler: Leave it be. The card in the console, read what you can, then the bay doors.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "bay-arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 4
+            }
+          ]
+        },
+        {
+          "id": "terminal-1",
+          "when": {
+            "use": {
+              "at": [
+                116,
+                9.4
+              ],
+              "r": 2,
+              "prompt": "Insert the card"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "parked-0",
+                  "hero"
+                ]
+              },
+              "for": 2
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Gait trials. Load on each leg, joint heat, a fault log. It's walking already.]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Card's in. The screen says clearance two. That's all it says.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "id": "bay-door",
+          "when": {
+            "use": {
+              "at": [
+                137.5,
+                36
+              ],
+              "r": 2.5,
+              "prompt": "Use the reader"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Clearance two opens it.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
+    },
+    "prototype-bay-2": {
+      "name": "Prototype bay 2",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "Prototype bay 2"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          0,
+          -37
+        ],
+        "heading": 90,
+        "guards": [
+          {
+            "wears": "rifleman",
+            "id": "line-patrol",
+            "kind": "patrol",
+            "at": [
+              -3.5,
+              -30
+            ],
+            "to": [
+              -3.5,
+              24
+            ]
+          },
+          {
+            "wears": "sentry",
+            "id": "station-post",
+            "kind": "post",
+            "at": [
+              3.5,
+              -6
+            ],
+            "facing": [
+              3.5,
+              2
+            ],
+            "cone": 0.55,
+            "range": 14
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-walk",
+            "kind": "patrol",
+            "at": [
+              -21.6,
+              -30
+            ],
+            "to": [
+              -21.6,
+              26
+            ]
+          },
+          {
+            "wears": "rifleman",
+            "id": "east-walk",
+            "kind": "patrol",
+            "at": [
+              22.5,
+              26
+            ],
+            "to": [
+              22.5,
+              -30
+            ]
+          },
+          {
+            "wears": "breacher",
+            "id": "cross-patrol",
+            "kind": "patrol",
+            "at": [
+              -22,
+              9.3
+            ],
+            "to": [
+              22,
+              9.3
+            ],
+            "speed": 1.1
+          },
+          {
+            "wears": "sentry",
+            "id": "console-sentry",
+            "kind": "post",
+            "at": [
+              4,
+              25
+            ],
+            "facing": [
+              -3,
+              25
+            ],
+            "cone": 0.55,
+            "range": 12
+          },
+          {
+            "wears": "sentry",
+            "id": "door-post",
+            "kind": "post",
+            "at": [
+              -8,
+              36
+            ],
+            "facing": [
+              3,
+              36
+            ],
+            "cone": 0.6,
+            "range": 13
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            -22.5,
+            36
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:bay2:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "act": "scene-end:terminal-2",
+            "text": "The line's diagnostics",
+            "where": "Prototype bay 2, the end of the line"
+          },
+          {
+            "act": "scene-end:far-door",
+            "text": "The service passage",
+            "where": "Through the far doors"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "assembly-bay",
+            "seed": 1,
+            "scale": 2,
+            "look": {
+              "construction": "utility",
+              "palette": "science"
+            },
+            "layouts": {
+              "line": {
+                "layout": "islands",
+                "piece": "bench",
+                "end": "instrument-rack",
+                "per": 2,
+                "lane": 3.2,
+                "margin": 2.6
+              }
+            },
+            "parked": [
+              "field walker",
+              "field walker",
+              "field walker",
+              "field walker"
+            ],
+            "line": true
+          }
+        },
+        "marks": {
+          "line-foot": [
+            0,
+            -34,
+            1
+          ]
+        }
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          }
+        },
+        "calls": [
+          {
+            "id": "bay2",
+            "on": {
+              "event": "scene-end:bay2-arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "b2-1",
+                "who": "chandler",
+                "text": "[Chandler: Prototype bay two. The second terminal's the line's diagnostics, at the far end.]"
+              },
+              {
+                "id": "b2-2",
+                "who": "coral",
+                "text": "[Coral: A line of them. Four. These ones carry guns.]"
+              },
+              {
+                "id": "b2-3",
+                "who": "chandler",
+                "text": "[Chandler: Keep to the benches. The aisle down the line is the one place they can see the whole of.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "bay2-arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 4
+            }
+          ]
+        },
+        {
+          "id": "terminal-2",
+          "when": {
+            "use": {
+              "at": [
+                116,
+                67
+              ],
+              "r": 2,
+              "prompt": "Insert the card"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "parked-3",
+                  "hero"
+                ]
+              },
+              "for": 2
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Weapons calibration. Firing tables, a fire-control fault log. These are going to war.]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Card's in. Clearance three. Still nothing else.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "id": "far-door",
+          "when": {
+            "use": {
+              "at": [
+                119,
+                77.5
+              ],
+              "r": 2.5,
+              "prompt": "Use the reader"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Clearance three opens it. A service passage, going back under the yard.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        }
+      ]
+    },
+    "engineering-lab": {
+      "name": "The engineering lab",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The engineering lab"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          0,
+          -25.5
+        ],
+        "heading": 90,
+        "guards": [
+          {
+            "wears": "rifleman",
+            "id": "board-walk",
+            "kind": "patrol",
+            "at": [
+              2,
+              24.4
+            ],
+            "to": [
+              16,
+              24.4
+            ],
+            "speed": 0.9
+          },
+          {
+            "wears": "sentry",
+            "id": "board-post",
+            "kind": "post",
+            "at": [
+              2,
+              24.4
+            ],
+            "facing": [
+              -10,
+              24.4
+            ],
+            "cone": 0.55,
+            "range": 13
+          },
+          {
+            "wears": "rifleman",
+            "id": "west-lane",
+            "kind": "patrol",
+            "at": [
+              -9.3,
+              -20
+            ],
+            "to": [
+              -9.3,
+              20
+            ]
+          },
+          {
+            "wears": "rifleman",
+            "id": "east-lane",
+            "kind": "patrol",
+            "at": [
+              8.7,
+              20
+            ],
+            "to": [
+              8.7,
+              -20
+            ]
+          },
+          {
+            "wears": "breacher",
+            "id": "cross-patrol",
+            "kind": "patrol",
+            "at": [
+              -18,
+              2.8
+            ],
+            "to": [
+              18,
+              2.8
+            ],
+            "speed": 1.1
+          }
+        ],
+        "alarm": {
+          "found": 30,
+          "detected": 40
+        },
+        "backup": {
+          "count": 2,
+          "from": [
+            -18.6,
+            10
+          ],
+          "wears": "rifleman"
+        },
+        "tasks": [
+          {
+            "act": "call:lab:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
+            "act": "scene-end:terminal-3",
+            "text": "The design boards",
+            "where": "Engineering lab, the north wall"
+          },
+          {
+            "act": "scene-end:hold-up",
+            "text": "Commander Krait",
+            "where": "Engineering lab"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "engineering",
+            "seed": 1,
+            "scale": 2,
+            "look": {
+              "construction": "military",
+              "palette": "utility"
+            },
+            "layouts": {
+              "drawing-floor": {
+                "layout": "islands",
+                "lane": 2.8,
+                "margin": 2.6
+              }
+            }
+          }
+        },
+        "marks": {
+          "boards": [
+            -10,
+            27,
+            1.6
+          ],
+          "card": [
+            -9.3,
+            23.1,
+            0
+          ],
+          "lift": [
+            -18,
+            26.9,
+            1.4
+          ]
+        },
+        "lying": [
+          {
+            "id": "krait",
+            "wears": "rifleman",
+            "at": [
+              -9.3,
+              18.5
+            ],
+            "heading": 200
+          },
+          {
+            "id": "downed-a",
+            "wears": "sentry",
+            "at": [
+              -0.5,
+              24.6
+            ],
+            "heading": 20
+          },
+          {
+            "id": "downed-b",
+            "wears": "rifleman",
+            "at": [
+              -14.5,
+              16.8
+            ],
+            "heading": 250
+          }
+        ],
+        "things": [
+          {
+            "id": "keycard",
+            "at": [
+              -9.3,
+              24.7
+            ],
+            "size": [
+              0.36,
+              0.22,
+              0.04
+            ],
+            "colour": "#ffd54a",
+            "z": 0.02,
+            "hidden": true
+          },
+          {
+            "id": "lift-leaf-a",
+            "at": [
+              -17.345,
+              27.235
+            ],
+            "size": [
+              0.89,
+              0.1,
+              2.6
+            ],
+            "colour": "#5b6570"
+          },
+          {
+            "id": "lift-leaf-b",
+            "at": [
+              -18.255,
+              27.235
+            ],
+            "size": [
+              0.89,
+              0.1,
+              2.6
+            ],
+            "colour": "#5b6570"
+          }
+        ]
+      },
+      "script": {
+        "speakers": {
+          "coral": {
+            "name": "Coral",
+            "colour": "#8fb3c9"
+          },
+          "chandler": {
+            "name": "Chandler",
+            "colour": "#d9a441"
+          },
+          "krait": {
+            "name": "Commander Krait",
+            "colour": "#b8b8b8"
+          }
+        },
+        "calls": [
+          {
+            "id": "lab",
+            "on": {
+              "event": "scene-end:lab-arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "lb-1",
+                "who": "chandler",
+                "text": "[Chandler: The engineering lab. The last terminal's beside the design boards, on the north wall.]"
+              },
+              {
+                "id": "lb-2",
+                "who": "coral",
+                "text": "[Coral: A drawing office. Desks, boards, a few of them walking the floor.]"
+              },
+              {
+                "id": "lb-3",
+                "who": "chandler",
+                "text": "[Chandler: The third card, and you're done. Then out by the stair to the dock.]"
+              }
+            ]
+          },
+          {
+            "id": "spotted",
+            "on": {
+              "event": "alarm:spotted"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-1",
+                "who": "chandler",
+                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
+              }
+            ]
+          },
+          {
+            "id": "alert",
+            "on": {
+              "event": "alarm:found"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-2",
+                "who": "chandler",
+                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
+              }
+            ]
+          },
+          {
+            "id": "stood-down",
+            "on": {
+              "event": "alarm:clear"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "al-3",
+                "who": "chandler",
+                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
+              }
+            ]
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "lab-arrival",
+          "when": {
+            "start": true
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "move": "push"
+              },
+              "for": 4
+            }
+          ]
+        },
+        {
+          "id": "terminal-3",
+          "when": {
+            "use": {
+              "at": [
+                96.7,
+                53.3
+              ],
+              "r": 2,
+              "prompt": "Insert the card"
+            }
+          },
+          "names": {
+            "coral": "Coral"
+          },
+          "beats": [
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "boards"
+                ],
+                "side": 1
+              },
+              "for": 2.5
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: These aren't the ones on the line. Bigger. Four legs, and a howitzer on its back.]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Card's in. Accepted, it says. That's all it says.]"
+              }
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "id": "hold-up",
+          "when": {
+            "on": "scene-end:terminal-3"
+          },
+          "names": {
+            "coral": "Coral",
+            "krait": "Krait"
+          },
+          "beats": [
+            {
+              "do": [
+                {
+                  "vanish": "board-walk"
+                },
+                {
+                  "vanish": "board-post"
+                },
+                {
+                  "vanish": "west-lane"
+                },
+                {
+                  "vanish": "east-lane"
+                },
+                {
+                  "vanish": "cross-patrol"
+                },
+                {
+                  "vanish": "backup-1"
+                },
+                {
+                  "vanish": "backup-2"
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "walk": {
+                    "who": "hero",
+                    "to": [
+                      102.7,
+                      53.3
+                    ],
+                    "face": 90,
+                    "speed": 1.4
+                  }
+                },
+                {
+                  "holster": "hero"
+                }
+              ]
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "boards"
+                ],
+                "side": 1
+              },
+              "for": 2.5
+            },
+            {
+              "wait": 1
+            },
+            {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "krait",
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "do": {
+                "rise": "krait"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "do": {
+                "walk": {
+                  "who": "krait",
+                  "to": [
+                    102.7,
+                    49
+                  ],
+                  "face": 90,
+                  "speed": 1.2
+                }
+              }
+            },
+            {
+              "wait": 2.2
+            },
+            {
+              "do": {
+                "aim": {
+                  "who": "krait",
+                  "target": "hero"
+                }
+              }
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1.5
+            },
+            {
+              "line": {
+                "who": "krait",
+                "say": "[Krait: Freeze. Hand over the key.]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "low",
+                "on": [
+                  "krait"
+                ]
+              },
+              "for": 1.5
+            },
+            {
+              "do": {
+                "walk": {
+                  "who": "hero",
+                  "to": [
+                    102.7,
+                    53.2
+                  ],
+                  "face": -90,
+                  "speed": 1
+                }
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Commander Krait?]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "krait"
+                ],
+                "side": -1
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "krait",
+                "say": "[Krait: Toss me the key, Coral.]"
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: What are you doing here?]"
+              }
+            },
+            {
+              "line": {
+                "who": "krait",
+                "say": "[Krait: Taking what is rightfully ours. Now hand it over!]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "overhead",
+                "on": [
+                  "card"
+                ]
+              },
+              "for": 2.4
+            },
+            {
+              "do": [
+                {
+                  "spawn": {
+                    "who": "keycard"
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "keycard",
+                    "to": [
+                      102.7,
+                      51.1
+                    ],
+                    "seconds": 1.2
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "krait"
+                ],
+                "side": -1
+              },
+              "for": 0.5
+            },
+            {
+              "do": [
+                {
+                  "aim": {
+                    "who": "krait"
+                  }
+                },
+                {
+                  "walk": {
+                    "who": "krait",
+                    "to": [
+                      102.7,
+                      50.5
+                    ],
+                    "face": 90,
+                    "speed": 1.4
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "do": {
+                "walk": {
+                  "who": "hero",
+                  "to": [
+                    102.7,
+                    51.2
+                  ],
+                  "speed": 7
+                }
+              }
+            },
+            {
+              "wait": 0.25
+            },
+            {
+              "do": [
+                {
+                  "strike": {
+                    "who": "hero",
+                    "target": "krait",
+                    "push": 0.7
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.7,
+                      50.8,
+                      1.25
+                    ],
+                    "is": "strike"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.7,
+                    "for": 0.35
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.55
+            },
+            {
+              "do": {
+                "puff": {
+                  "at": [
+                    102.7,
+                    50.3,
+                    0
+                  ],
+                  "is": "dust"
+                }
+              }
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "krait"
+                ],
+                "side": -1
+              },
+              "for": 1
+            },
+            {
+              "do": {
+                "walk": {
+                  "who": "krait",
+                  "to": [
+                    102.7,
+                    50.4
+                  ],
+                  "speed": 5
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": [
+                {
+                  "strike": {
+                    "who": "krait",
+                    "target": "hero",
+                    "push": 0.55
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.7,
+                      50.9,
+                      1.25
+                    ],
+                    "is": "strike"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.7,
+                    "for": 0.35
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.55
+            },
+            {
+              "do": {
+                "walk": {
+                  "who": "hero",
+                  "to": [
+                    102.7,
+                    50.9
+                  ],
+                  "speed": 5
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": [
+                {
+                  "strike": {
+                    "who": "hero",
+                    "target": "krait",
+                    "push": 0.5
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.7,
+                      50.3,
+                      1.25
+                    ],
+                    "is": "strike"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.7,
+                    "for": 0.35
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.55
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "[Coral: Why did you even bring me here?]"
+              }
+            },
+            {
+              "do": [
+                {
+                  "walk": {
+                    "who": "hero",
+                    "to": [
+                      103.5,
+                      50.8
+                    ],
+                    "speed": 3
+                  }
+                },
+                {
+                  "walk": {
+                    "who": "krait",
+                    "to": [
+                      101.9,
+                      50.2
+                    ],
+                    "speed": 3
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.7,
+                      50.5,
+                      0
+                    ],
+                    "is": "dust"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.7
+            },
+            {
+              "do": [
+                {
+                  "strike": {
+                    "who": "krait",
+                    "target": "hero",
+                    "push": 0.6
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.7,
+                      50.5,
+                      1.25
+                    ],
+                    "is": "strike"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.7,
+                    "for": 0.35
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.55
+            },
+            {
+              "line": {
+                "who": "krait",
+                "say": "[Krait: The encryption wipes the keycard data if it isn't assembled in time.]"
+              }
+            },
+            {
+              "do": {
+                "walk": {
+                  "who": "hero",
+                  "to": [
+                    102.6,
+                    50.5
+                  ],
+                  "speed": 5
+                }
+              }
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": [
+                {
+                  "strike": {
+                    "who": "hero",
+                    "target": "krait",
+                    "push": 0.5
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.2,
+                      50.3,
+                      1.25
+                    ],
+                    "is": "strike"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.7,
+                    "for": 0.35
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.55
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "krait"
+                ]
+              },
+              "for": 0.6
+            },
+            {
+              "do": [
+                {
+                  "strike": {
+                    "who": "hero",
+                    "target": "krait",
+                    "push": 0.4
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.2,
+                      50.3,
+                      1.25
+                    ],
+                    "is": "strike"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.7,
+                    "for": 0.35
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.55
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 0.6
+            },
+            {
+              "do": [
+                {
+                  "strike": {
+                    "who": "krait",
+                    "target": "hero",
+                    "push": 0.4
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.5,
+                      50.6,
+                      1.25
+                    ],
+                    "is": "strike"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.7,
+                    "for": 0.35
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.55
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "krait"
+                ],
+                "side": -1
+              },
+              "for": 0.4
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.8,
+                    "for": 0.5
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      102.6,
+                      50.5,
+                      0
+                    ],
+                    "is": "dust"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": [
+                {
+                  "walk": {
+                    "who": "hero",
+                    "to": [
+                      100,
+                      52.2
+                    ],
+                    "face": 160,
+                    "speed": 5
+                  }
+                },
+                {
+                  "walk": {
+                    "who": "krait",
+                    "to": [
+                      94.2,
+                      53.9
+                    ],
+                    "face": -60,
+                    "speed": 5
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "keycard",
+                    "to": [
+                      94.4,
+                      53.75,
+                      1
+                    ],
+                    "speed": 5
+                  }
+                },
+                {
+                  "arm": {
+                    "who": "hero",
+                    "slot": 0,
+                    "draw": true
+                  }
+                }
+              ]
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "krait"
+                ],
+                "side": -1
+              },
+              "for": 2.2
+            },
+            {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "krait",
+                  "hero"
+                ]
+              },
+              "for": 1.2
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "krait"
+                ],
+                "side": -1
+              },
+              "for": 0.2
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "lift-leaf-a",
+                    "to": [
+                      95.55,
+                      55.235
+                    ],
+                    "seconds": 0.9
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "lift-leaf-b",
+                    "to": [
+                      92.85,
+                      55.235
+                    ],
+                    "seconds": 0.9
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "walk": {
+                    "who": "krait",
+                    "to": [
+                      94.2,
+                      55.05
+                    ],
+                    "speed": 3
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "keycard",
+                    "to": [
+                      94.25,
+                      54.9,
+                      1
+                    ],
+                    "speed": 3
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "lift-leaf-a",
+                    "to": [
+                      94.655,
+                      55.235
+                    ],
+                    "seconds": 1.4
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "lift-leaf-b",
+                    "to": [
+                      93.745,
+                      55.235
+                    ],
+                    "seconds": 1.4
+                  }
+                }
+              ]
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "lift-leaf-a"
+                ],
+                "side": -1,
+                "lookH": 0.9
+              },
+              "for": 0.2
+            },
+            {
+              "do": [
+                {
+                  "puff": {
+                    "at": [
+                      100,
+                      52.2,
+                      1.3
+                    ],
+                    "is": "flash"
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      95,
+                      55.155,
+                      1.5
+                    ],
+                    "is": "sparks"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.25
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.4
+            },
+            {
+              "do": [
+                {
+                  "puff": {
+                    "at": [
+                      100,
+                      52.2,
+                      1.3
+                    ],
+                    "is": "flash"
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      93.4,
+                      55.155,
+                      1.1
+                    ],
+                    "is": "sparks"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.25
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.4
+            },
+            {
+              "do": [
+                {
+                  "vanish": "krait"
+                },
+                {
+                  "vanish": "keycard"
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "puff": {
+                    "at": [
+                      100,
+                      52.2,
+                      1.3
+                    ],
+                    "is": "flash"
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      94.4,
+                      55.155,
+                      1.8
+                    ],
+                    "is": "sparks"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.25
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.4
+            },
+            {
+              "wait": 1.8
+            }
+          ]
+        }
+      ]
+    },
+    "aftermath": {
+      "name": "The walker bay",
+      "opening": {
+        "title": "Hidden Jericho",
+        "chapter": {
+          "label": "Prologue",
+          "name": "The walker bay"
+        }
+      },
+      "infiltration": {
+        "night": true,
+        "kit": [
+          "dart"
+        ],
+        "start": [
+          -28,
+          58
+        ],
+        "heading": 0,
+        "guards": [],
+        "tasks": [
+          {
+            "act": "scene-end:aftermath",
+            "text": "The walker bay",
+            "where": "Hidden Jericho"
+          }
+        ],
+        "ground": {
+          "building": {
+            "use": "sea-pen",
+            "seed": 1,
+            "scale": 1.5,
+            "look": {
+              "construction": "bunker",
+              "palette": "military"
+            },
+            "basement": {
+              "hall": 12,
+              "lift": [
+                {
+                  "w": 20,
+                  "d": 118,
+                  "at": [
+                    0.5,
+                    0.42
+                  ]
+                },
+                {
+                  "w": 13,
+                  "d": 13,
+                  "at": [
+                    0.5,
+                    0.93
+                  ]
+                }
+              ]
+            },
+            "ship": {
+              "vehicle": "supply ship",
+              "at": [
+                0,
+                -13.4
+              ],
+              "walked": false,
+              "wear": {
+                "level": "used",
+                "soil": "ash"
+              }
+            },
+            "clear": true
+          }
+        },
+        "things": [
+          {
+            "id": "platform",
+            "at": [
+              0,
+              72
+            ],
+            "size": [
+              12.4,
+              12.4,
+              0.6
+            ],
+            "colour": "#3b4046",
+            "z": -12
+          }
+        ],
+        "machines": [
+          {
+            "id": "siege",
+            "mecha": "siegeWalker",
+            "at": [
+              0,
+              72
+            ],
+            "z": -11.4,
+            "heading": -90,
+            "palette": "arcticWhite",
+            "rig": true
+          },
+          {
+            "id": "sub",
+            "craft": "attackSub",
+            "at": [
+              0,
+              -13.4
+            ],
+            "z": -11.5,
+            "heading": 90,
+            "hidden": true
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "aftermath",
+          "when": {
+            "start": true
+          },
+          "names": {
+            "coral": "Coral",
+            "chandler": "Chandler"
+          },
+          "beats": [
+            {
+              "do": [
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "alarm"
+                }
+              ]
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1.5
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "do": [
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "alarm"
+                }
+              ]
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  96,
+                  166,
+                  24
+                ]
+              },
+              "for": 0.5
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "platform",
+                    "to": [
+                      108,
+                      156,
+                      12.2
+                    ],
+                    "seconds": 7
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      108,
+                      156,
+                      12.5
+                    ],
+                    "seconds": 7
+                  }
+                },
+                {
+                  "sound": "metal-creak"
+                },
+                {
+                  "sound": "falling-debris"
+                },
+                {
+                  "music": "battle"
+                }
+              ]
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "do": [
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "alarm"
+                }
+              ]
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  98,
+                  142,
+                  13.6
+                ],
+                "lookH": 4.5
+              },
+              "for": 0.5
+            },
+            {
+              "do": {
+                "screen": {
+                  "tint": "#8a0c0c",
+                  "for": 0.7
+                }
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "do": [
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "alarm"
+                }
+              ]
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "wait": 1.8
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  80,
+                  121,
+                  16
+                ],
+                "lookH": 4
+              },
+              "for": 0.5
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      [
+                        102,
+                        146,
+                        12.5
+                      ],
+                      [
+                        94,
+                        136,
+                        12.5
+                      ]
+                    ],
+                    "speed": 3.4,
+                    "face": -77,
+                    "walk": true
+                  }
+                },
+                {
+                  "sound": "mech-land-heavy"
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.7
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.9
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "ship"
+                ],
+                "from": [
+                  91,
+                  148,
+                  24
+                ]
+              },
+              "for": 1.2
+            },
+            {
+              "do": [
+                {
+                  "puff": {
+                    "at": [
+                      95.4,
+                      133.4,
+                      20.1
+                    ],
+                    "is": "flash"
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.6,
+                    "for": 0.3
+                  }
+                },
+                {
+                  "sound": "cannon"
+                }
+              ]
+            },
+            {
+              "wait": 0.25
+            },
+            {
+              "do": [
+                {
+                  "explode": {
+                    "at": [
+                      108,
+                      58,
+                      18.5
+                    ],
+                    "is": "blast",
+                    "scale": 3
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 1,
+                    "for": 0.9
+                  }
+                },
+                {
+                  "sound": "huge-explosion"
+                }
+              ]
+            },
+            {
+              "wait": 0.35
+            },
+            {
+              "do": [
+                {
+                  "explode": {
+                    "at": [
+                      108,
+                      76,
+                      17.5
+                    ],
+                    "is": "blast",
+                    "scale": 2.5
+                  }
+                },
+                {
+                  "explode": {
+                    "at": [
+                      108,
+                      94,
+                      16.5
+                    ],
+                    "is": "blast",
+                    "scale": 2
+                  }
+                },
+                {
+                  "sound": "big-explosion"
+                }
+              ]
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": [
+                {
+                  "vanish": {
+                    "who": "ship",
+                    "with": "smoke"
+                  }
+                },
+                {
+                  "spawn": {
+                    "who": "sub"
+                  }
+                },
+                {
+                  "puff": {
+                    "at": [
+                      108,
+                      71,
+                      15.5
+                    ],
+                    "is": "smoke"
+                  }
+                },
+                {
+                  "sound": "falling-debris"
+                },
+                {
+                  "sound": "metal-tear"
+                }
+              ]
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "sub"
+                ],
+                "from": [
+                  114,
+                  134,
+                  16
+                ]
+              },
+              "for": 3
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  78,
+                  150,
+                  16
+                ],
+                "lookH": 4
+              },
+              "for": 0.5
+            },
+            {
+              "do": [
+                {
+                  "form": {
+                    "who": "siege",
+                    "to": "tank"
+                  }
+                },
+                {
+                  "sound": "metal-impact"
+                }
+              ]
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "do": {
+                "sound": "armour-clank"
+              }
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "do": {
+                "sound": "metal-impact"
+              }
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "do": {
+                "sound": "armour-clank"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  86,
+                  119,
+                  17
+                ]
+              },
+              "for": 0.5
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      [
+                        100,
+                        130,
+                        12.5
+                      ],
+                      [
+                        108,
+                        116,
+                        11.3
+                      ]
+                    ],
+                    "speed": 4,
+                    "walk": true
+                  }
+                },
+                {
+                  "sound": "armour-clank"
+                }
+              ]
+            },
+            {
+              "wait": 5.5
+            },
+            {
+              "do": [
+                {
+                  "vanish": "siege"
+                },
+                {
+                  "sound": "water-impact"
+                }
+              ]
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "sub"
+                ],
+                "from": [
+                  115,
+                  135,
+                  17
+                ],
+                "lookH": 10
+              },
+              "for": 0.5
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "sub",
+                    "to": [
+                      108,
+                      44,
+                      -6
+                    ],
+                    "seconds": 10
+                  }
+                },
+                {
+                  "sound": "water-splash"
+                },
+                {
+                  "music": "place"
+                }
+              ]
+            },
+            {
+              "wait": 6
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ]
+              },
+              "for": 1
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "...Chandler. Tell me you saw that."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "I saw it. I'm still not sure I believe it."
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "That was no test frame."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "No. And we've been watching that ship for a month."
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "I was right there. I could have done something."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "Alone, against that? No. You did your job."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "Coral, listen to me. That alarm woke every guard in Jericho, and they'll sweep the dock first."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "You need to get out of there. Now. Take the stair and don't stop."
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "...Moving."
+              }
+            },
+            {
+              "do": {
+                "screen": {
+                  "fade": "out"
+                }
+              }
+            },
+            {
+              "wait": 1.5
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sound": {
+    "style": "realistic"
+  },
+  "music": {
+    "direction": {
+      "style": "field"
+    },
+    "cues": {
+      "level:aftermath": "tension"
+    }
+  },
+  "credits": {
+    "by": "Fulgren",
+    "depth": "quick",
+    "extra": [
+      {
+        "role": "Starring",
+        "names": [
+          "Coral",
+          "Chandler",
+          "Commander Krait"
+        ]
+      }
+    ]
+  }
+}

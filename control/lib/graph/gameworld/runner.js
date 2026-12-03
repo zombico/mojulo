@@ -65,13 +65,15 @@ import { boardLevelOrder, mapLevelOrder, tdLevelOrder, rtsLevelOrder, epochDots,
 import { gauntletCast } from './gauntlet-cast.js';
 import { carriedBlade, genreHero, rowGaits } from './hero-rows.js';
 import { layTasks, tasksCast } from './tasks.js';
+import { PRAETORS } from './praetors.js';
+import { praetorLook } from './ebon-levels.js';
 import { styleMeterOfGame } from './style-meter.js';
 import { gameStages, stageLevelOrder, gameStore, gameLevels, gameLinks, mapPlan, stageEnds, buildingEnds, buildingSpots, stageSpots, stageLane, stageTitle, sheathedSpec, heldSpecs } from './levels.js';
 import { bindStory } from './story.js';
 import { storyCinematics, flowToRefs } from './game-flow.js';
 import { withSetup, setupArt } from './setup.js';
 import { FIGHT_REGISTERS } from '../versus/versus-levels.js';
-import { interfaceLook } from '../playscape/ui/interface-look.js';
+import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
 import { MISSION_LOOK } from './mission-mana.js';
 import { defaultFlow, startInPlay, FLOW_IN_PLAY } from '../game/flow.js';
 import { SIDE_KITS } from '../contest/team-arena.js';
@@ -238,6 +240,8 @@ function shellUiLook(G) {
   // (a game that carries the style meter, a stylish action game: its screens on the game UI runtime whether or not it
   // writes a `ui`, and drawn with no box, game/immersive-ui.js)
   if (styleMeterOfGame(G)) return { ui: { theme: interfaceLook(G).theme, ...(G.ui?.languages ? { languages: G.ui.languages } : {}), ...(G.ui?.language ? { language: G.ui.language } : {}), immersive: true } };
+  // (a rail with a look of its own, Ebon Spirits': its title, pause and results in it, playscape/ui/interface-look.js POLE_LOOKS)
+  if (G.ui === undefined && railLook(G)) return { ui: { theme: interfaceLook(G).theme } };
   if (G.ui === undefined) {
     const look = courseLook(G), ids = G.ids ?? [];
     if (look) return { ui: { theme: look } };
@@ -828,7 +832,7 @@ function goalArgs(G, s, lastOf, ref, { fought = false, ride = null } = {}) {
   // its TASKS (tasks.js): its fights laid in its building's rooms, the wave gauntlet over them the level's end
   if (goal?.tasks) {
     const L = layTasks(G, s.level, s);
-    return L.mechanic ? { goal: () => [{ ...L.mechanic, audit: L.audits[0] }] } : {};
+    return L.mechanic ? { goal: () => [{ ...L.mechanic, audit: L.audits[0] }], ...(L.start ? { start: L.start } : {}) } : {};
   }
   if (goal) {
     const boss = goal.boss ? childRef(ref, 'foe') : null;
@@ -854,6 +858,10 @@ const foeSteps = (G, ref, ready, ids = null) => {
     const entry = bestiaryOf(G)[id], title = `${G.name ?? G.id} ${id}`;
     // (a model made elsewhere is made by no step: it stands on the sketch its model is bound onto)
     if (isModel(entry)) return [];
+    // an EBON PRAETOR (praetors.js): its figure the hero door's, made from its row's words (the person's drawing, read),
+    // its reactions on it, as a castle's boss is made (castleBossStep)
+    // (baked in its arena's light, its finish's door words in its spec: ebon-levels.js praetorLook)
+    if (PRAETORS[id]) { const spec = withReact(true, praetorLook(id).spec), mint = { kind: 'layered', via: 'hero', title, spec }; return [{ key: `foes-${id}`, ref: childRef(ref, `foes-${id}`), ...ready, order: { spec, mint, motion: null }, print: fingerprint({ spec }) }]; }
     // (nor a boss of the boss shelf: its figure is built on the page, gameworld/beast-boss.js)
     if (isDirected(entry)) return [];
     // (a routed rail's foe is made with gaits of its own: foe-families.js)

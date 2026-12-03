@@ -73,7 +73,7 @@
  *             break into (a trail's `ground.cliff`, era/out-ground.js: { height?, face?, bed?, dip?, joint?, pattern? }), or
  *             false: none, the land open on both sides of every trail it paints (a field, a plain); `water`
  *             (optional): the water cut into the land of every trail it paints (a trail's `ground.water`, era/out-water.js:
- *             { lake?, coast?, river?, falls? }; a trail's own form wins); `dunes` (optional): the land of every trail it
+ *             { lake?, coast?, river?, falls?, ends? }; a trail's own form wins); `dunes` (optional): the land of every trail it
  *             paints laid in sand dunes (a trail's `ground.dunes`, era/out-dunes.js: true | { height?, spacing?, wind?,
  *             repose?, supply?, sinuous? }; a trail's own wins); and
  *             its TERRAINS: the cube's own outside is one (named by `terrain`, 'default' unless named), `terrains`
@@ -567,7 +567,12 @@ const no = (msg) => { throw new Error(`geocube: ${msg}`); };
 // and a camera that is the page's (an entity's, with a `rule`) is not a still. Absent, the kind is as it was.
 // (and `figureGrade`: the grade its bodies are baked at, figures/figure-grades.js: a level played on the place asks for
 // the play grade, as every other level does; and `farFigures`: its bodies drawn coarse far off, worlds/world-scene.js)
-const LEVEL_KEYS = Object.freeze(['events', 'audio', 'mission', 'game', 'parked', 'figureGrade', 'screen', 'radar', 'farFigures']);
+// (and a designed level's script and scenes: its radio calls and its comms, gameworld/script.js, scene/channels/calls.js
+// and comms.js; its scenes, `play`, playscape/ui/scenes.js: a stealth level stood on a site, gameworld/infiltration-site.js;
+// a ship moored on it, `shipSea`, the boat water under its deck, scene/channels/controllable/boat-water.js, and
+// `moored`, its deck walked: its walk's faces and its rails', house's and gangway's colliders, gameworld/ship-deck.js;
+// and its HUD, `manaHud`, the game's interface in its theme, game/hud-mana.js levelHud, as every designed level's)
+const LEVEL_KEYS = Object.freeze(['events', 'audio', 'mission', 'game', 'parked', 'figureGrade', 'screen', 'radar', 'farFigures', 'calls', 'comms', 'play', 'shipSea', 'moored', 'manaHud']);
 /** The geocube kind's own words (its specimens' and a level's on them); a played land (world-kinds.js) is handed only these. */
 export const GEOCUBE_KEYS = Object.freeze(['kind', 'cube', 'show', 'title', 'walk', 'hour', 'clouds', 'weather', 'seed', 'domain', 'style', 'biocube', 'path', 'trail', 'camera', 'cone', 'air', 'sea', 'words', 'brief', 'shadows', 'occlusion', 'light', 'solid', 'hall', 'buildings', 'wet', 'figures', 'entities', 'skandart', 'fxStyle', 'tallGrass', 'parallax', 'density', 'farGrass', 'floods', 'grade', 'crowns', 'grass', 'hats', ...LEVEL_KEYS]);
 const pageCamera = (c) => !!c && typeof c === 'object' && typeof c.rule === 'string';

@@ -25,10 +25,12 @@ create_character({ from, as?: 'hero' | 'mascot', height?, units?, up?, entry?, r
 - `entry`: in a zip or a folder holding several models, the one meant (the refusal lists them).
 - `units`: the unit the file's numbers are in (`mm | cm | m | in | ft`). glTF says metres; an OBJ, an STL and a 3MF say nothing. Absent, a character whose height falls outside a figure's 0.3 to 12 m is read in the unit that makes it one, and the readout says so.
 - `up`: the axis the file stands on when it is not its format's own (glTF and OBJ stand on y, STL and 3MF on z). A model lying on its back was written standing on z.
-- `height` (a character): the metres it stands, over its own reading.
+- `height`: the metres it stands, over its own reading. A character is rigged at it; an object's numbers are scaled to it (its unit then moot), the readout's `sizedTo`.
 - `as` (a character): `'hero'` (a person's body) or `'mascot'` (head-heavy, cartoony), over what its proportions say.
 - `rig: 'auto'` (a character): fit it onto the vajra even when its own skeleton reads (a broken rig made over).
 - `licence`: the terms it came under, a word (`'CC0-1.0'`) or `{ name, url?, author? }`. A VRM's own licence block, and the author and licence a glTF exporter writes, are read from the file; a stated one lays over them. The licence travels with the row.
+
+An object read with neither `units` nor `height` is held to a prop's size, its largest side between a hand's 2 cm and a house's 20 m. Outside it, `warnings` says so and names the units that would bring it in (a lantern written at 25 m reads 0.26 m as cm); it is never rescaled for you, since a tower or a ring may be meant. Confirm with the person, then re-import with `units` or `height`.
 
 Not read, each refused with the line that gets it in: FBX, COLLADA (.dae), USD, .blend, PLY, 3DS (export a GLB from the tool that made it: Blender imports them all), Draco- or meshopt-compressed glTF (export without compression), a STEP or other CAD solid (export an STL or a 3MF).
 
@@ -50,7 +52,7 @@ The readout's `gate` is the machine gate: the rig posed through the bends a char
 
 ## Using it
 
-- In a world, an object stands as scenery: `figures: { stool: { meshRef: '<ref>', transform: { pos: [x, y, 0], rotZ?, scale? } } }`.
+- In a world, an object stands as scenery: `figures: { stool: { meshRef: '<ref>', transform: { pos: [x, y, 0], rotZ?, scale? } } }`. `solid: true` stands it as one box, its placed bounds, that a piloted hero is stopped by and stands on (coarse on purpose: a table blocks whole, nobody walks under it); without it the hero walks through. A `greybox` blockout takes both, and a hero (`entities`).
 - A character plays as a body: `figures: { hero: { modelRef: '<ref>', height? } }`, the hero entity's body `{ type: 'figure-rig', figure: 'hero' }`. Its states are the clip library's, retargeted (its own clips in the file are not played yet).
 - `export_model({ ref })` exports it (a character skinned, on the vajra's bones).
 

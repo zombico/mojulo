@@ -7,7 +7,7 @@ import { feelRule } from './lower.js';
 // with an air jump and a cut jump (a short hop), one with neither air jump nor gather, one that gathers before it leaves.
 const airy = POLE_IDS.find((id) => poleCard(id).air?.jumps > 0 && poleCard(id).jump.cut < 1 && poleCard(id).jump.commit === 0);
 const grounded = POLE_IDS.find((id) => !(poleCard(id).air?.jumps > 0) && poleCard(id).jump.commit === 0 && poleCard(id).jump.cut < 1);
-const gathers = POLE_IDS.find((id) => poleCard(id).jump.commit > 1);
+const gathers = POLE_IDS.find((id) => poleCard(id).jump.commit > 1 && !poleCard(id).jump.none);   // (a card with no jump has no arc: ebon-spirits)
 
 describe('the reach of a feel', () => {
   const A = reachOf(airy), G = reachOf(grounded);
@@ -31,7 +31,7 @@ describe('the reach of a feel', () => {
 
   it('a card without an air jump has no air move; one with no cut hops as high as it jumps', () => {
     expect(G.moves.air).toBeUndefined();
-    const noCut = POLE_IDS.find((id) => poleCard(id).jump.cut >= 1);
+    const noCut = POLE_IDS.find((id) => poleCard(id).jump.cut >= 1 && !poleCard(id).jump.none);
     if (noCut) { const N = reachOf(noCut).moves; expect(N.hop.height).toBeCloseTo(N.run.height, 3); }
   });
 

@@ -30,6 +30,8 @@ export const toNative = ([x, y, z]) => [x, -z, y];
 
 /** A figure's height range in metres: a skinned model outside it was written in another unit. */
 export const FIGURE_RANGE = Object.freeze([0.3, 12]);
+/** A prop's range in metres, its largest side: a hand's (a coin, a ring) to a house's. Outside it, it advises. */
+export const PROP_RANGE = Object.freeze([0.02, 20]);
 const UNIT_METRES = Object.freeze({ m: 1, cm: 0.01, mm: 0.001, in: 0.0254, ft: 0.3048 });
 export const UNIT_NAMES = Object.freeze(Object.keys(UNIT_METRES));
 export const unitMetres = (u) => UNIT_METRES[u] ?? null;
@@ -195,6 +197,23 @@ export function inspectModel(glb) {
     images, skins, clips, morphs, extensions: [...(json.extensionsUsed || [])].sort(),
     vrm, licence, warnings: licenceWarnings(licence), rest, units: unitsReading(height, { figure: skins.length > 0 }),
   };
+}
+
+/**
+ * Whether an object (a prop, scenery) reads at a sensible size: its largest side, in metres as read, against a prop's
+ * range, a hand's to a house's. A file written too big or too small (a lantern 25 m tall, a chair 2 mm) is advised with
+ * the units that would bring it in, never rescaled here: the person may mean a tower or a ring.
+ *   propSizeReading(largest) → null (it reads fine) | { largest, readings, fits, basis }
+ */
+export function propSizeReading(largest) {
+  if (!(largest > 0) || (largest >= PROP_RANGE[0] && largest <= PROP_RANGE[1])) return null;
+  const big = largest > PROP_RANGE[1];
+  // read the other way: written in mm or cm, its numbers are too big as metres; too small, it was written in m for a scene in mm
+  const readings = UNIT_NAMES.filter((u) => u !== 'm').map((u) => ({ units: u, largest: r4(largest * UNIT_METRES[u]) }));
+  const fits = big ? readings.filter((r) => r.largest >= PROP_RANGE[0] && r.largest <= PROP_RANGE[1]).map((r) => r.units) : [];
+  const as = fits.length ? `; as ${fits.map((u) => `${u} it is ${readings.find((r) => r.units === u).largest} m`).join(', as ')}` : '';
+  const basis = `its largest side reads ${r4(largest)} m, ${big ? `past a house's ${PROP_RANGE[1]} m` : `under a hand's ${PROP_RANGE[0] * 100} cm`}${as}. If it is that ${big ? 'big' : 'small'}, leave it; else say \`units\` or \`height\` (the metres it stands)`;
+  return { largest: r4(largest), readings, fits, basis };
 }
 
 /**

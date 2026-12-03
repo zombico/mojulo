@@ -108,6 +108,16 @@ export const DRAGON_BODY = Object.freeze({ radius: 2.2, height: 1.2, standoff: 5
  * calls, the hero's distance that starts them, how far round it they arrive (m) and the transit they arrive by. */
 export const SUMMON = Object.freeze({ count: 3, at: 2, every: 4, radius: 14, ring: 1.8, with: 'smoke' });
 const SUMMONS_KEYS = ['foe', 'count', 'bound'];
+/** a summoner's summons' ids (each `<its id>-s<k>`), as many as its entry's `summons` mints */
+export const summonIds = (id, S) => Array.from({ length: S.count ?? SUMMON.count }, (_, k) => `${id}-s${k + 1}`);
+/** a summoner stood with its summons (worlds/controllable/summon.js): its call's rule, and each summons asleep where it
+ *  stands, bound to it unless its entry says not; `standOne(p, more)` stands one foe as the caller's cast does */
+export function standSummoner(p, B, standOne, more = {}) {
+  const S = p.entry.summons, ids = summonIds(p.id, S), n = ids.length, bound = S.bound ?? true;
+  const made = standOne(p, { ...more, rule: { ...(more.rule || {}), summon: { ids, at: Math.min(SUMMON.at, n), every: SUMMON.every, wind: r3(resolveFoe(specOf(p.entry)).attack.timing.startup / 60), radius: SUMMON.radius, ring: SUMMON.ring, with: SUMMON.with } } });
+  ids.forEach((id) => standOne({ id, eid: S.foe, entry: B[S.foe], at: p.at, heading: p.heading }, { dormant: true, rule: { summoned: { by: p.id, bound } } }));
+  return made;
+}
 /** The most modes a foe is defeated through (its own and the entries it `becomes`, in turn). */
 export const MAX_MODES = 4;
 /** An entry's modes: itself, then each entry it `becomes`, in turn (worlds/controllable/vanish.js `body.modes`). */
@@ -538,9 +548,7 @@ export function hostileCast(G, level, ends, { refs, hero = true, hurt = null, ra
     if (!S) { standOne(p, waits(p) ? { dormant: true } : {}); continue; }
     // a SUMMONER (foes/classes/summoner.js): its summons minted with it, asleep where it stands, called a few at a time
     // (worlds/controllable/summon.js); bound, they fall with it
-    const n = S.count ?? SUMMON.count, bound = S.bound ?? true, ids = Array.from({ length: n }, (_, k) => `${p.id}-s${k + 1}`);
-    standOne(p, { rule: { summon: { ids, at: Math.min(SUMMON.at, n), every: SUMMON.every, wind: r3(resolveFoe(specOf(p.entry)).attack.timing.startup / 60), radius: SUMMON.radius, ring: SUMMON.ring, with: SUMMON.with } } });
-    ids.forEach((id) => standOne({ id, eid: S.foe, entry: B[S.foe], at: p.at, heading: p.heading }, { dormant: true, rule: { summoned: { by: p.id, bound } } }));
+    standSummoner(p, B, standOne);
   }
   // on a side strip's rail: each body that stands (a summons sleeps on its summoner) is ON the rail where it was stood,
   // held to the lane in all it does; a rare one (railAmbush) waits behind the lane and comes in

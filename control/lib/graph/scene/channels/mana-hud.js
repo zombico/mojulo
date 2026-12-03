@@ -166,7 +166,7 @@ const TALK_CSS = '#moj-mana-talk{position:fixed;inset:0;pointer-events:none;z-in
 
 export function manaHudScript(hud, { game = false, rows = null, register = null, touch = false, radarMap = null, talk = false, boss = false, shared = null } = {}) {
   // (a level whose HUD is its own rows, `rows: 'events'`: lowered here, where the page emits them, game/hud-mana.js)
-  if (hud && hud.rows === 'events' && !hud.spec) { const L = hudToMana(rows, { register, hero: hud.hero !== false, ...(hud.heroBar === false ? { heroBar: false } : {}), touch, ...(hud.radar ? { radar: hud.radar } : {}), ...(boss ? { boss: true } : {}), style: hud.style === true, vitals: hud.vitals ?? null }); hud = { ...hud, spec: L.spec, feed: { ...L.feed, ...(hud.feed ?? {}) } }; }
+  if (hud && hud.rows === 'events' && !hud.spec) { const L = hudToMana(rows, { register, hero: hud.hero !== false, ...(hud.heroBar === false ? { heroBar: false } : {}), touch, ...(hud.radar ? { radar: hud.radar } : {}), ...(boss ? { boss: true } : {}), style: hud.style === true, vitals: hud.vitals ?? null, ...(typeof hud.heroName === 'string' ? { heroName: hud.heroName } : {}) }); hud = { ...hud, spec: L.spec, feed: { ...L.feed, ...(hud.feed ?? {}) } }; }
   // (a level's radar look, game/hud-mana.js RADAR_LOOK: its size and a square scope's face are this HUD's own CSS, and its
   // floor the plan and the guards of the pilot's floor alone; absent, not one byte)
   const RL = hud && hud.radar ? hud.radar : null, floorRadar = !!(RL && RL.floor);
@@ -195,6 +195,10 @@ export function manaHudScript(hud, { game = false, rows = null, register = null,
   const ways = hud.ways && typeof hud.ways.var === 'string' && Array.isArray(hud.ways.at) ? { var: hud.ways.var, at: hud.ways.at } : null;
   const vit = hud.feed && hud.feed.vitals ? hud.feed.vitals : null;
   const R = hud.feed && hud.feed.rows;
+  // (the event FIELDS its banners and toasts say, `{event.n}`: the bus's log keeps an event's type alone, so each is kept
+  // as a var of its own by a reaction the page adds once; a row on a glob reads the log's event, as it was)
+  const EVF = R ? [...new Map([...(R.banners || []), ...(R.toasts || []).filter((t) => t.on)].filter((w) => typeof w.on === 'string' && !w.on.includes('*'))
+    .flatMap((w) => [...String(w.text).matchAll(/\{event\.(\w+)\}/g)].map((m) => [`${w.on}|${m[1]}`, { on: w.on, f: m[1], v: `__mh:${w.on}:${m[1]}` }]))).values()] : [];
   // (a race's feed, gameworld/race-hud.js: its lights, laps, times and map; any other HUD carries none of it)
   const race = !!(hud.feed && hud.feed.kind === 'race');
   // (`shared`: the page carries the runtime and the theme's sheet once for its HUD and its screens, scene-three's
@@ -232,7 +236,7 @@ export function manaHudScript(hud, { game = false, rows = null, register = null,
   // (laid over the scene's own frame, as the level's widgets were: a letterboxed scene keeps its HUD inside it)
   const root = document.createElement('div'); root.id = 'moj-mana-hud'; (document.getElementById('wrap') || document.body).appendChild(root);
   const F = CFG.feed, of = Math.max(1, Math.round((F.to || 0) - (F.from || 0)));
-  const st = { touch: { on: false, lane: false, held: null, down: [], buttons: [], hint: '' }, course: { metres: 0, of: of, left: of, says: of + ' ' + (F.left || 'm'), short: of + ' ' + (F.leftShort || 'm') }, run: { show: false, at: 1, of: 1 }, gun: { on: false }, focus: { on: false }, radar: { on: false, marks: [], north: 0 }, ring: { on: false, hits: [] }, wheel: { open: false, slots: [], title: '' }, top: {}, hero: { stamina: 1, staminaMax: 1, sprints: !!F.stamina, hp: 1, hpMax: 1, hasHp: false }, coins: { count: 0 }, start: { count: '', sub: '' }, hint: { show: false }, moments: [], v: {}, on: {}, lines: {}${hud.feed && hud.feed.style ? ", style: { on: false, name: '', combo: 0 }" : ''}${vit ? ", halo: { on: false, fill: 0, stocks: 1 }, vit: { hp: 0, max: 1, has: false, ghost: 0 }" : ''} };
+  const st = { touch: { on: false, lane: false, held: null, down: [], buttons: [], hint: '' }, course: { metres: 0, of: of, left: of, says: of + ' ' + (F.left || 'm'), short: of + ' ' + (F.leftShort || 'm') }, run: { show: false, at: 1, of: 1 }, gun: { on: false }, focus: { on: false }, radar: { on: false, marks: [], north: 0 }, ring: { on: false, hits: [] }, wheel: { open: false, slots: [], title: '' }, top: {}, hero: { stamina: 1, staminaMax: 1, sprints: !!F.stamina, hp: 1, hpMax: 1, hasHp: false }, coins: { count: 0 }, start: { count: '', sub: '' }, hint: { show: false }, moments: [], v: {}, on: {}, lines: {}${R && R.places ? ', places: []' : ''}${hud.feed && hud.feed.style ? ", style: { on: false, name: '', combo: 0 }" : ''}${vit ? ", halo: { on: false, fill: 0, stocks: 1 }, vit: { hp: 0, max: 1, has: false, ghost: 0 }" : ''} };
   ${SG ? `// A SCROLL STAGE's corners and its menu (gameworld/scroll-stage/hud.js): the score, the ships, the hull, the gear, the
   // pods' cards, the boss's systems while it is on the screen, READY, the end, the controls in the device's glyphs; the
   // menu over the held stage. Read off the world each frame
@@ -515,15 +519,24 @@ ${race ? `    // (a race's lights: the karts held and the race's clock frozen, t
   let logN = -1, seq = 0; const live = [], prev = {};
   ROWS.lines.forEach(function (k) { st.lines[k] = []; });
   function line(tw, text) { live.push({ k: tw.line, text: text, until: clock + tw.ttl }); st.lines[tw.line] = st.lines[tw.line].concat([{ text: text }]); }
-  function rows(bus, V) {
+  ${EVF.length ? `const EVF = ${JSON.stringify(EVF)};
+  let evHooked = false;
+  function evHook() {   // (once the bus is up: each row's event sets its fields as vars, read back as the row is said)
+    const B = window.__mojBus && window.__mojBus.state; if (evHooked || !B || !Array.isArray(B.reactions)) return;
+    evHooked = true; for (const h of EVF) B.reactions.push({ on: h.on, do: 'set', var: h.v, to: 'event.' + h.f });
+  }
+  function evOf(bus, ev) { const o = Object.assign({}, ev); for (const h of EVF) if (h.on === ev.type && bus.vars[h.v] !== undefined) o[h.f] = bus.vars[h.v]; return o; }
+  ` : ''}function rows(bus, V) {
     for (const k in ROWS.vars) { const raw = V[ROWS.vars[k]]; st.v[k] = raw != null ? raw : 0; }
     for (const g of ROWS.gates) st.on[g.k] = stands(g, V) && (!g.ttl || clock < g.ttl);
     const log = bus.log || [];
     if (logN < 0 || log.length < logN) logN = logN < 0 ? log.length : 0;
     for (let i = logN; i < log.length; i++) {
       const ev = log[i]; if (!ev || !ev.type) continue;
-      for (const b of ROWS.banners) if (glob(ev.type, b.on) && stands(b, V)) st.moments = st.moments.slice(-5).concat([{ id: 'b' + (seq++), text: hudSubst(b.text, V, { event: ev })${R && R.banners.some((b) => b.sub) ? ", ...(b.sub ? { sub: hudSubst(b.sub, V, { event: ev }) } : {})" : ''} }]);
-      for (const tw of ROWS.toasts) if (tw.on && glob(ev.type, tw.on) && stands(tw, V)) line(tw, hudSubst(tw.text, V, { event: ev }));
+      for (const b of ROWS.banners) if (glob(ev.type, b.on) && stands(b, V)) st.moments = st.moments.slice(-5).concat([{ id: 'b' + (seq++), text: hudSubst(b.text, V, { event: ${EVF.length ? 'evOf(bus, ev)' : 'ev'} })${R && R.banners.some((b) => b.sub) ? ", ...(b.sub ? { sub: hudSubst(b.sub, V, { event: ev }) } : {})" : ''} }]);
+      for (const tw of ROWS.toasts) if (tw.on && glob(ev.type, tw.on) && stands(tw, V)) line(tw, hudSubst(tw.text, V, { event: ${EVF.length ? 'evOf(bus, ev)' : 'ev'} }));${R.places ? `
+      // (a place: a location toast, its name and its line, the newest at the side)
+      for (const pl of ROWS.places) if (glob(ev.type, pl.on) && stands(pl, V)) st.places = st.places.slice(-3).concat([{ id: 'p' + (seq++), text: hudSubst(pl.text, V, { event: ev }), sub: pl.sub ? hudSubst(pl.sub, V, { event: ev }) : '' }]);` : ''}
     }
     logN = log.length;
     ROWS.toasts.forEach(function (tw, i) {   // the var toast: fires on a change, seeded silently on its first frame
@@ -630,7 +643,7 @@ ${hud.feed && hud.feed.style ? `    // the style meter (worlds/controllable/styl
 ` : ''}    const V = window.__mojBus && window.__mojBus.state && window.__mojBus.state.vars;
     ${H ? 'if (me) pilot(W, me, V);' : ''}
     if (V && V.coins != null) st.coins.count = V.coins;
-${ways ? '    way(V);\n' : ''}${hud.feed && hud.feed.immersive ? '    if (!bared) bare();\n' : ''}    if (ROWS && V) rows(window.__mojBus.state, V);
+${ways ? '    way(V);\n' : ''}${hud.feed && hud.feed.immersive ? '    if (!bared) bare();\n' : ''}${EVF.length ? '    evHook();\n' : ''}    if (ROWS && V) rows(window.__mojBus.state, V);
 ${vit ? '    if (F.hero) vitals();\n' : ''}    if (cue) {
       const k = Math.floor((clock - cue.t0) / F.cue.every);
       if (k < F.cue.beats.length) st.start.count = F.cue.beats[k];

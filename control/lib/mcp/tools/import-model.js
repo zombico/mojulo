@@ -21,7 +21,7 @@ import path from 'node:path';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { readModelPath } from '@/lib/graph/import/read-path.js';
 import { assessModel } from '@/lib/graph/import/assess.js';
-import { UNIT_NAMES, unitMetres } from '@/lib/graph/import/inspect.js';
+import { UNIT_NAMES, unitMetres, propSizeReading } from '@/lib/graph/import/inspect.js';
 
 const r4 = (x) => Math.round(x * 1e4) / 1e4 + 0;
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
@@ -65,7 +65,10 @@ export async function importModel(input, { door }) {
     }
   }
   // the unit its numbers are in → metres (a figure's own height is read against a figure's range: assess.js)
-  const unitScale = unitMetres(a.units.assumed) ?? 1;
+  // an object stated `height` stands that tall (its file's numbers scaled to it, the unit then moot); else its unit
+  const restH = a.inspect.rest.height;
+  const sized = door === 'solid' && height !== null && restH > 0;
+  const unitScale = sized ? height / restH : unitMetres(a.units.assumed) ?? 1;
   const decided = {
     file: path.basename(read.from.path),
     format: read.from.format,
@@ -74,6 +77,7 @@ export async function importModel(input, { door }) {
     sha256: createHash('sha256').update(readFileSync(read.from.path)).digest('hex'),
     up: read.from.up,
     units: a.units.assumed,
+    ...(sized ? { sizedTo: r4(height) } : {}),
     ...(a.units.ambiguous && units === null ? { unitsRead: a.units.basis } : {}),
     height: r4(door === 'character' ? a.height : a.inspect.rest.height * unitScale),
     class: cls,
@@ -86,7 +90,7 @@ export async function importModel(input, { door }) {
   const sketch = SketchRepository.create({ title: title || `${door === 'character' ? cls : 'model'} · ${decided.file.replace(/\.[a-z0-9]+$/i, '')}`, manifest, ref, folderRef: folderRef ?? null });
   const { bindMeshBytes } = await import('@/lib/mcp/tools/sketch-model-export');
   const note = `imported from ${decided.file}${a.rig.how === 'auto' ? ', rigged onto the vajra' : ''}`;
-  const bound = await bindMeshBytes(sketch, a.glb, { sourcePath: read.from.path, source: 'import', note, scale: unitScale !== 1 ? unitScale : null, sourceUnits: unitScale !== 1 ? a.units.assumed : null });
+  const bound = await bindMeshBytes(sketch, a.glb, { sourcePath: read.from.path, source: 'import', note, scale: unitScale !== 1 ? unitScale : null, sourceUnits: unitScale !== 1 ? (sized ? null : a.units.assumed) : null });
   const urls = {
     url: `/sketches/${encodeURIComponent(sketch.ref)}`,
     worldUrl: `/api/sketches/${encodeURIComponent(sketch.ref)}/world`,
@@ -95,6 +99,9 @@ export async function importModel(input, { door }) {
   const warnings = [...a.inspect.warnings.filter((w) => !(stated && /names no licence/.test(w))), ...read.ledger.notes, ...(a.rig.fit?.notes || [])];
   if (a.units.ambiguous && units === null) warnings.push(`its units: ${a.units.basis}`);
   if (a.class.basis && /between/.test(a.class.basis)) warnings.push(a.class.basis);
+  // an object's size, read when nothing about it was said: advised, never rescaled (a tower or a ring may be meant)
+  const size = door === 'solid' && units === null && height === null ? propSizeReading(Math.max(...a.inspect.rest.size) * unitScale) : null;
+  if (size) warnings.push(`its size: ${size.basis}`);
   const gate = a.rig.gate ? { verdict: a.rig.gate.verdict, torn: pct(a.rig.gate.torn), poses: a.rig.gate.poses.filter((p) => p.torn > 0.01).map((p) => `${p.name} ${pct(p.torn)}${p.worst[0] ? ` (${p.worst[0].bone})` : ''}`) } : null;
   const readout = {
     ...decided,

@@ -51,6 +51,17 @@ describe('the mounts', () => {
     const face = gearRestPoint(g, g.sockets.focal.origin), back = gearRestPoint(g, g.sockets.grip.origin);
     expect(face[0]).toBeLessThan(back[0]);            // the left side is −x: the face further out
   });
+  it('a pole held as a blade (its `hold`) leads with its head from the fist; held as a staff, its head stands up past the hand', () => {
+    const pole = { item: 'staff', style: 'grave', parts: { hilt: 'pole', end: 'blade' } };
+    const head = (hold) => { const { hero: h, R: R4 } = heroOf({ cast: 'male', gear: { right: { ...pole, ...(hold ? { hold } : {}) } } }); const [g] = gearMounts(h, R4);
+      return { g, top: gearRestPoint(g, [0, 0, g.length / (g.k || 1)]), grip: gearRestPoint(g, g.sockets.grip.origin) }; };
+    const staff = head(null), spear = head('blade');
+    expect(staff.g.hold).toBe('haft'); expect(spear.g.hold).toBe('blade');
+    expect(staff.top[2]).toBeGreaterThan(staff.grip[2]);          // a staff's head up past the hand
+    expect(spear.top[1] - spear.grip[1]).toBeGreaterThan(0.3);    // a spear's head forward of the fist
+    expect(validateGear({ right: { ...pole, hold: 'sideways' } }).join()).toMatch(/hold/);
+    expect(validateGear({ right: { ...pole, hold: 'blade' } })).toEqual([]);
+  });
   it('a staff\'s heel and a bow\'s lower tip stay above the floor', () => {
     const { hero: h2, R: R2 } = heroOf({ cast: 'female', gear: { right: { item: 'staff', style: 'druid' }, left: { item: 'bow', style: 'elven' } } });
     const [st, bw] = gearMounts(h2, R2);

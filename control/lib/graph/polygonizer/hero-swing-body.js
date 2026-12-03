@@ -575,6 +575,23 @@ export function carryClip(gait, arm, layeredClip, R) {
   return fn;
 }
 
+/**
+ * THE OFF ARM HELD (a weapon's `offhand: 'still'`, the knight's shield): over a gait, the off arm's angles held where the
+ * fighting stance holds them (`stance`: its ready pose), a shield carried before the body and not pumped with the
+ * stride; a small sway with the step, OFFHAND.sway degrees, so it rides the body and never freezes. The other channels
+ * (the sword arm's carry among them) the gait's own.
+ */
+export const OFFHAND = Object.freeze({ sway: 2, arm: /^(sh|elbow|wrist|forearm|fore|twist)L$/ });
+export function offhandClip(gait, stance, layeredClip, R) {
+  const base = typeof gait === 'function' ? gait : layeredClip(gait, R);
+  const held = Object.fromEntries(Object.entries(stance).filter(([k]) => OFFHAND.arm.test(k)));
+  if (!held.shL) return gait;
+  const fn = (u) => { const p = base(u); return { ...p, ...held, shL: { ...held.shL, pitch: Math.round(((held.shL.pitch ?? 0) + OFFHAND.sway * Math.sin(2 * Math.PI * u)) * 100) / 100 } }; };
+  fn.keys = typeof gait === 'function' ? gait.keys ?? 24 : 24;
+  for (const k of ['once', 'move', 'held', 'air', 'stop', 'rest']) if (typeof gait === 'function' && gait[k] !== undefined) fn[k] = gait[k];
+  return fn;
+}
+
 // (here, beside the body layer, so a page that carries the swing's source, the contest's, carries none of it)
 /**
  * A swing AIMED (`aim`: { pitch, sink?, bend? }, a foe's strike zone, foes/zones.js): the same verb thrown at a height,

@@ -2,7 +2,8 @@
 // floor before it lands, and what a vehicle shows of itself:
 //   a hazard's MARK   from the moment it is shown, its shape on the floor in the boss's tell colour, filling as its landing
 //                     nears; while it lands, the shape in the hazard's colour, bright (a sweep its beam turning across the
-//                     arc it marked, a ring its front rolling out, a strafe each landing as it comes); gone after
+//                     arc it marked, a ring its front rolling out, a strafe each landing as it comes); gone after. None
+//                     for a boss whose blows are read off its body (rule.boss.marks 'none')
 //   a MINE            a small disc and its light: amber while it arms, red once armed
 //   a vehicle's PARTS boxes on the vehicle, placed from its pose each frame: a plate steel, a track dark, a weak spot red
 //                     and beating while it can be hit, dim while something covers it; a broken part gone
@@ -372,7 +373,12 @@ function __bvFrame() {
     if (!m) { m = __bvSide ? __bvSideMark(h) : __bvMark(h); __BV.marks.set(h.id, m); }
     m.h = h;
     const shown = t >= h.tm, lands = t >= h.t0 && t <= h.t1, u = h.t0 > h.tm ? Math.min(1, Math.max(0, (t - h.tm) / (h.t0 - h.tm))) : 1;
-    m.grp.visible = shown;
+    // (a boss whose blows are read off its body, rule.boss.marks 'none': no mark on the floor, its wind-up and its strike
+    // the read)
+    // (save the moves it names, rule.boss.marked: a throw that lands away from it, where its body cannot show the spot)
+    const byB = W.byId[h.by], BB = byB && byB.rule && byB.rule.boss, unmarked = !!(BB && BB.marks === 'none' && !(BB.marked && BB.marked.indexOf(h.move) >= 0));
+    m.grp.visible = shown && !unmarked;
+    if (unmarked) { if (m.fx) m.fx.g.visible = false; continue; }
     if (m.side) {
       // (from the side: its mark filling to its landing; while it lands, the stretch it is on now, bright; a move with a
       // LOOK keeps its mark faint under it, the look the show and the mark the read)

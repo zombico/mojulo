@@ -81,6 +81,21 @@ describe('the recipe solutions the building', () => {
     expect(P.links).toContainEqual({ from: 'kitchen', to: 'yard' });
     expect(P.findings).toContainEqual(expect.objectContaining({ id: 'dropped', room: 'snug' }));
   });
+  it('lays one room alone, its entry and its goal on the ground; a twin a storey up its twin\'s size; two, or none, refused', () => {
+    // (picked in code: a template whose room stands over another, a storey up)
+    const use = Object.keys(PROGRAMS).find((u) => PROGRAMS[u].shape !== 'core' && PROGRAMS[u].rooms.some((r) => typeof r.over === 'string'));
+    const t = PROGRAMS[use].rooms.find((r) => typeof r.over === 'string'), twin = PROGRAMS[use].rooms.find((r) => r.role === t.over);
+    const P = planProgram({ use, rooms: { [twin.role]: { w: 12, d: 16 }, [t.role]: { only: true, h: 9 } } });
+    expect(P.rooms).toEqual([expect.objectContaining({ id: t.role, x: 0, y: 0, w: 12, d: 16, h: 9 })]);
+    expect(P.rooms[0]).not.toHaveProperty('storey');
+    expect([P.entry, P.links]).toEqual([t.role, []]);
+    expect(P.findings).toContainEqual(expect.objectContaining({ id: 'only', room: t.role }));
+    // (a room laid alone is laid as a stage builds it: one room, the walker in it)
+    expect(withProgram({ kind: 'stage', program: { use, rooms: { [t.role]: { only: true, w: 10, d: 10 } } } }).rooms).toHaveLength(1);
+    const two = PROGRAMS[use].rooms.slice(0, 2).map((r) => r.role);
+    expect(() => planProgram({ use, rooms: { [two[0]]: { only: true }, [two[1]]: { only: true } } })).toThrow(/one room is laid alone/);
+    expect(() => planProgram({ use, rooms: { nowhere: { only: true } } })).toThrow(/names no room/);
+  });
   it('a room whose parent was dropped is said, not seated', () => {
     const P = planProgram({ use: 'tavern', seed: 3, rooms: { kitchen: { drop: true } } });
     expect(P.rooms.map((r) => r.id)).not.toContain('cellar');

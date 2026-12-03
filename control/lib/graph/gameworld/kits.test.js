@@ -34,8 +34,9 @@ describe('the kits', () => {
     expect(arsenalFor('fallen-angel').arsenal).toBe(FALLEN_ANGEL_ARSENAL);
     expect(arsenalFor({ pole: 'fable-of-artesia' }).template).toBe('fable-of-artesia');
     expect(arsenalFor({ pole: 'fallen-angel', toward: 'fable-of-artesia', t: 0.8 }).template).toBe('fable-of-artesia');
-    expect(arsenalFor({ pole: 'ebon-spirits', toward: 'fallen-angel', t: 0.4 }).template).toBe('fallen-angel');
-    expect(arsenalFor('ebon-spirits')).toBeNull();
+    // (the nearer template with no kit: the other's; the knight has its own since 1130, ebon-spirits.test.js)
+    expect(arsenalFor({ pole: 'conscription', toward: 'fallen-angel', t: 0.4 }).template).toBe('fallen-angel');
+    expect(arsenalFor('conscription')).toBeNull();
     expect(Object.keys(TEMPLATE_ARSENALS).every((id) => !!poleCard(id))).toBe(true);
   });
   it('a brief for fast slashing with air combos points at the stylish game; its kit is the launcher\'s', () => {

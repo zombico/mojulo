@@ -681,13 +681,14 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   if (WF && WF.fans.some((F) => F.on === 'trail')) ribbon.splice(0, ribbon.length, ...ribbon.flatMap((f) => (f.cls !== 'trail' ? [f] : cutFace(f, f.corners.map((c) => WF.lobe(c[0], c[1])), 'isekai:sand').map((q) => (q.group === 'isekai:sand' ? { ...q, cls: f.cls, tint: st.tint.trail } : q)))));
   // a named stone (the trail's landmark) carries its node on every face
   const named = (fs, it) => (it.node ? fs.map((f) => ({ ...f, node: it.node })) : fs);
-  const rocks = keep ? rockItems(st, site, seed).filter((r) => kept(keep, r.x, r.y, 1.5)) : rockItems(st, site, seed), boulders = rocks.map((it) => { const b = boulderFaces(st, it, seed, broken); return { it, ...b, sides: named(b.sides, it), cap: named(b.cap, it) }; });
+  // (a cavern's swept floor, era/cavern.js `swept`: none of the land's rocks on it, its talus, boulders, pebbles or stones)
+  const rocks = site.cavern?.swept ? [] : keep ? rockItems(st, site, seed).filter((r) => kept(keep, r.x, r.y, 1.5)) : rockItems(st, site, seed), boulders = rocks.map((it) => { const b = boulderFaces(st, it, seed, broken); return { it, ...b, sides: named(b.sides, it), cap: named(b.cap, it) }; });
   // (the CAVES' rocks, era/cave.js caveRocks: the land's own boulders lining their walls and hung from their ceilings, no
   // hat on any; not among the land's rocks, so nothing else stands by them)
   // (and the CAVERN's formations: stalagmites, stalactites and columns, the land's rock, no hat)
   if (site.cavern) for (const it of formations(site, site.cavern, seed)) boulders.push({ it, sides: formationFaces(it, seed, st.tiles.rock.scale).map((f) => ({ ...f, formation: true })), cap: [], rim: [], s: it.r, cave: true });
   // (and its WALL ROCKS: small rocks heaped along every wall's foot, the land's boulders, no hat: era/cavern.js wallRocks)
-  if (site.cavern) for (const w of wallRocks(site, site.cavern, seed)) { const it = { x: w.x, y: w.y, z0: w.z0, size: w.s / st.rubble.unit, v: w.v }; boulders.push({ it, ...boulderFaces(st, it, seed, broken), cave: true }); }
+  if (site.cavern && !site.cavern.swept) for (const w of wallRocks(site, site.cavern, seed)) { const it = { x: w.x, y: w.y, z0: w.z0, size: w.s / st.rubble.unit, v: w.v }; boulders.push({ it, ...boulderFaces(st, it, seed, broken), cave: true }); }
   // (and its DEBRIS, when asked for: talus at its walls' feet and breakdown on its floor, off what already stands there,
   // each heap one of its boulders, era/skandart-land.js)
   const SK = site.cavern ? caveDebris(manifest, site, st, seed, boulders.map((b) => ({ x: b.it.x, y: b.it.y, r: b.it.kind ? b.it.r : (b.it.size ?? 1) * st.rubble.unit * 0.5 }))) : null;
@@ -762,10 +763,11 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   const strewn = [];
   // (a cavern's walk strewn with stones, its edges most: era/cavern.js; a gritty land's are strewn below)
   // (the cave's, every one: no grass hat on a stone underground)
-  if (site.cavern && !broken) strewn.push(...[...strewStones(st, { faces: ribbon, rocks: [], heightAt: site.ground, seed, grit: CAVE_GRIT }),
+  // (and on a gritty cube too: underground the land's rims are the cave's walls, never broken as an island's are)
+  if (site.cavern && !site.cavern.swept) strewn.push(...[...strewStones(st, { faces: ribbon, rocks: [], heightAt: site.ground, seed, grit: CAVE_GRIT }),
     // (and its edge heaped as a dirt trail's is, more and bigger, the walk run into the floor under them: CAVERN_EDGE)
     ...strewEdge(st, { site, heightAt: site.ground, seed, grit: 1, keep, inShare: 0.3, edge: CAVERN_EDGE })].map((b) => ({ ...b, cave: true })));
-  if (broken) {
+  if (broken && !site.cavern) {
     breakRims([...ground.faces, ...ribbon], { grit: broken, seed, dx: site.grid.dx });
     // (a made trail takes no pebbles off its corners: it is kept)
     strewn.push(...strewStones(st, { faces: [...ground.faces, ...(inDirt ? ribbon : ribbon.filter((f) => f.cls !== 'trail'))], rocks: [...boulders], heightAt: site.ground, seed, grit: broken }));
@@ -1026,7 +1028,7 @@ export function assembleIsekaiScene(manifest = {}, ctx = {}) {
   // the land's rock and the rest the sky's far, so the whole skyline sits in the foreground's light; matte-paint/backdrop.js)
   const slotted = !site.cavern && Array.isArray(site.tile ? manifest._backdrop?.words?.slots : manifest.trail?.backdrop?.slots);
   const kinP = slotted ? kinRidges(st).palette : null;
-  const ridges = site.cavern || manifest.tile?.backdrop === false ? [] : layerFaces(slotted ? { ...st, palette: kinP } : st, site, dir, SN ? { line: SN.line, base: zLow, seed } : null, WS?.coast ? SEAWARD : null, skirtTrees);
+  const ridges = site.cavern || manifest.tile?.backdrop === false ? [] : layerFaces(slotted ? { ...st, palette: kinP } : st, site, dir, SN ? { line: SN.line, base: zLow, seed } : null, WS?.coast ? SEAWARD : WS?.ends ? ENDWARD : null, skirtTrees);
   if (st.cumulus && !site.cavern) for (const f of cumulusFaces(st, site, dir, !!broken)) cel.push(f);
   // (the trail's HERO MOUND, `trail.mound` (matte-paint/hero-mound.js): one mountain painted at mid distance as the walk's
   // landmark ahead, an arc of cards round the play past the trail's end, its foot sunk under the near land; the page
@@ -1312,6 +1314,8 @@ function glowFaces(faces, Gl, trees, st) {
 // a coast's sea side: the far layers sink into the sea toward it (1 inland, 0 seaward), so the sea runs on to the
 // horizon (out-water.js)
 const SEAWARD = (a) => 1 - smooth(0.02, 0.32, Math.cos(a));
+// the trail's ends falling to the sea (out-water.js `ends`): the far layers sink toward both ends of the walk
+const ENDWARD = (a) => 1 - smooth(0.55, 0.8, Math.abs(Math.sin(a)));
 export function layerFaces(st, site, dir = [0, 0, 1], snow = null, seaward = null, skirt = null) {
   const out = [], c = [site.W / 2, site.D / 2], base = Math.hypot(site.W, site.D) / 2, far = st.palette.far;
   const hexOf = (stop) => rgbHex(stop.map((v) => v / 255));

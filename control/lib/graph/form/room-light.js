@@ -109,7 +109,10 @@ export function solveRoomLight({ targets, ambient, lights, neutral = false, hued
   // lamp's: the median lamp neutral, so the ramps stand, and a lamp of another colour, an ember or a cold window, shows
   // how it differs)
   const rel = (l) => { const a = rgbOf(l.color).map(decodeSrgb), b = rgbOf(ref.color || '#ffffff').map(decodeSrgb); return hue(a.map((v, k) => v / Math.max(1e-4, b[k]))); };
-  const keys = lights.map((l) => (neutral ? (hued ? rel(l) : [1, 1, 1]) : hue(shown(l))).map((v) => v * keyY * (l.intensity / ref.intensity)));
+  // (a lamp that keeps its OWN hue, `ownHue`: a room's key whose colour is the design's, a pit's braziers (era/pit.js),
+  // its colour as written and not against the building's median lamp, which may be another room's glow)
+  const ownHueOf = (l) => hue(rgbOf(l.color).map(decodeSrgb));
+  const keys = lights.map((l) => (neutral ? (hued ? (l.ownHue ? ownHueOf(l) : rel(l)) : [1, 1, 1]) : hue(shown(l))).map((v) => v * keyY * (l.intensity / ref.intensity)));
   return { ambient: neutral ? S.ambient : hue(amb.map((v) => Math.max(v, 1e-5))).map((v) => v * ambY), keys, bases: S.bases, level: S.level, contrast, own, unreached: S.unreached };
 }
 

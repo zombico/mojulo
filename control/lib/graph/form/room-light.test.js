@@ -47,3 +47,15 @@ describe('a room\'s light solved from its palette', () => {
     for (const k of S.keys) for (const v of k) expect(Number.isFinite(v)).toBe(true);
   });
 });
+
+describe('a lamp that keeps its own hue', () => {
+  it('in a toned room shows its colour as written, not against the median lamp; every other lamp as before', () => {
+    // (the median a red glow: a warm lamp read against it turns cold; the same lamp keeping its own hue stays warm)
+    const lamps = [{ at: [0, 0, 3], color: '#ff3010', intensity: 1, radius: 8 }, { at: [4, 0, 3], color: '#ff3010', intensity: 1, radius: 8 }, { at: [8, 0, 3], color: '#ff8a3c', intensity: 1, radius: 8 }];
+    const solve = (ls) => solveRoomLight({ targets: { wall: '#8090a0', floor: '#c0c8d0' }, ambient: [0.2, 0.2, 0.2], lights: ls, neutral: true, hued: true });
+    const rel = solve(lamps).keys[2], own = solve([...lamps.slice(0, 2), { ...lamps[2], ownHue: true }]).keys[2];
+    expect(rel[2]).toBeGreaterThan(rel[0]);            // against the red median: bluer than red
+    expect(own[0]).toBeGreaterThan(own[1]); expect(own[1]).toBeGreaterThan(own[2]);   // its own: orange
+    expect(solve([...lamps.slice(0, 2), { ...lamps[2], ownHue: true }]).keys.slice(0, 2)).toEqual(solve(lamps).keys.slice(0, 2));
+  });
+});
