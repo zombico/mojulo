@@ -235,7 +235,8 @@ Pointers only; each target carries its own design notes.
   the terraced paddies and the ports, `design.js`; its principles as laws, `laws.js`; its buildings in their lots'
   frames, the townhouse, the storehouse, the free-standing house and the shrine, `build.js`). A geocity lays one in a
   neighbourhood (`geocity/towns.js`); the Asian metro cards (`geocity/metro.js`, a card a region) give a share of their
-  neighbourhoods to urban machi themselves, with apartment estates beside them (`geocity/estate.js`).
+  neighbourhoods to urban machi themselves, with apartment estates beside them (`geocity/estate.js`); a tier-one Chinese
+  card lays urban villages instead (`geocity/village.js`).
 - Quest open worlds: [docs/quest-open-world.md](quest-open-world.md) (the WCD's opposite pole: a geocity's regions
   joined sideways, never gated on the way on; a `design_game` world's `qow`; its principles as laws). The metro it is
   laid on: [geocity/](../control/lib/graph/geocity/) (the geocube's `show: 'geocity'`: major streets first, rings, roads,

@@ -77,8 +77,18 @@
  *     grammar       its city grammar (city/plan/grammars.js: an Earth flavour or a world grammar): its streets' sections,
  *                   its towers, its skins
  *     outskirts     the geotown pattern its outskirts are made of (geotown/pattern.js PATTERNS)
- *     estate        { form?, depth?, run?, tower?, sun?, setback?, storeys? }: its apartment estates' (segments.js `estate`,
- *                   a frame or outskirts segment): over geocity/estate.js ESTATE
+ *     estate        { form?, depth?, run?, tower?, sun?, setback?, storeys?, rim? }: its apartment estates' (segments.js
+ *                   `estate`, a frame or outskirts segment): over geocity/estate.js ESTATE; `rim` ({ storeys, depth },
+ *                   none by default) a strip of shops along the sides an estate fronts its arterials on
+ *     village       { plot?, gap?, lane?, every?, edge?, storeys?, old?, square?, hall? }: its urban villages'
+ *                   (segments.js `village`, a frame or outskirts segment): over geocity/village.js VILLAGE
+ *     frontage      (opt-in) { frame?, outskirts? }: weights over the ring's segments that its blocks on an arterial
+ *                   (and in the outskirts on a collector) are given by, in place of the frame's midrise and main street
+ *                   and the outskirts' edge and main street
+ *     supertall     (opt-in) { from, tiers, step, spire }: a tower of `from` storeys or more tapers in `tiers` tiers, each
+ *                   `step` of its side in from the one under it, and wears a spire `spire` of its height
+ *     skybridge     (opt-in) { share, gap, levels, storeys, width }: the share of its two-tower blocks whose towers stand
+ *                   side by side, `gap` metres apart, bridged at `levels` heights `storeys` deep and `width` metres wide
  *     machi         false (the default) or { region, share: { core?, frame?, outskirts? } 0–1, pieces?: { <ring>: { M, T,
  *                   H } } }: a share of each ring's neighbourhoods laid by the machi in the region's vocabulary
  *                   (geotown/machi/plan.js REGIONS), urban (no paddies), fitted to each, on their own dice
@@ -143,6 +153,7 @@ import { PATTERNS, PATTERN_IDS } from '../geotown/pattern.js';
 import { CROWD_WORDS, PEOPLE_WORDS } from './crowd.js';
 import { REGIONS as MACHI_REGIONS } from '../geotown/machi/plan.js';
 import { ESTATE, ESTATE_FORMS } from './estate.js';
+import { VILLAGE } from './village.js';
 import { SACRED } from '../city/plan/landmarks.js';
 
 export const SIDES = Object.freeze(['n', 'e', 's', 'w']);
@@ -276,6 +287,27 @@ function asianMetros() {
       civic: { worship: { core: 0.6, frame: 0.6, outskirts: 0.6 }, faiths: { church: 0.85, mosque: 0.05, temple: 0.1 }, variants: { church: ['basilica'], temple: ['pagoda'], mosque: ['nusantara'] } },
       grammar: 'manila',
     }),
+    // (a Shenzhen: a tier-one Chinese city, forty years from fishing villages to supertalls. Its CBD by its bay, its towers
+    // tapering to spires, twin towers bridged at height (a Tencent's); xiaoqu of thirty- to fifty-storey point towers over
+    // a rim of shops; the villages it swallowed kept as urban villages of handshake houses round their ancestral halls;
+    // wide boulevards planted down their middles (a Shennan); its hills kept green)
+    shenzhen: card({
+      read: 'a tier-one Chinese metro (a Shenzhen): its supertall core by its bay, towers tapering to spires and twins bridged at height; its frame and outskirts the xiaoqu, thirty- to fifty-storey point towers in rows over a rim of shops, and the urban villages they swallowed, six- to ten-storey houses a hand\'s reach apart round their ancestral halls; boulevards planted down their middles; green hills kept as parks',
+      extent: [5600, 4200], water: { sides: ['s'], depth: 420 }, core: [0.5, 0.24], fall: { drop: 30, toward: 's' }, hills: { height: 45, from: SWELL },
+      arterials: { core: [240, 320], outer: [420, 560], reach: 2200 },
+      rings: { core: 800, frame: 1900 },
+      heights: { core: { rail: [20, 115], median: [24, 46] }, frame: { rail: [8, 55], median: [20, 34] }, outskirts: { rail: [3, 12], median: [5, 8] } },
+      green: { share: 0.14, parks: 2, most: 0.3, weights: { core: 0.6, frame: 1, outskirts: 1.2 }, park: { share: { core: 0.4, frame: 0.5, outskirts: 0.5 }, least: 3000, aspect: 2 } },
+      roads: { lane: 3.25, parking: 2.0, bike: 1.5, lanes: 6, median: { share: 0.8, w: 8 }, oneway: { pairs: 0, lanes: 3 }, streetcar: { spine: false, share: 0, gauge: 1.435, row: 7 } },
+      segments: { core: { tower: 5, podium: 1 }, frame: { estate: 4, village: 2 }, outskirts: { estate: 3, village: 3, lowrise: 1 } },
+      frontage: { frame: { estate: 3, village: 1 }, outskirts: { estate: 2, village: 1 } },
+      estate: { form: { tower: 5, slab: 1 }, storeys: [30, 50], tower: [22, 28], sun: 0.55, rim: { storeys: [2, 3], depth: 14 } },
+      village: { storeys: [6, 10], old: 0.1 },
+      supertall: { from: 60, tiers: 4, step: 0.09, spire: 0.08 },
+      skybridge: { share: 0.6, gap: [18, 30], levels: [1, 3], storeys: [2, 4], width: 14 },
+      civic: { worship: { core: 0.1, frame: 0.2, outskirts: 0.25 }, cemetery: { core: 0, frame: 0, outskirts: 0 }, faiths: { church: 0, mosque: 0, temple: 1 }, variants: { temple: ['pagoda'] } },
+      grammar: 'shenzhen',
+    }),
   };
 }
 
@@ -398,7 +430,9 @@ export const METROS = Object.freeze({
   // their neighbourhoods given in a share to the region's machi, urban (towns.js machiTowns: lanes walled by townhouses
   // and their contemporary rebuilds, back lots, a shrine or a temple); apartment estates in rows facing south
   // (segments.js `estate`), each locale's own height and form; its places of worship its faiths', in the library's
-  // variants its own; its towers and walls its city flavour's (city/city-flavors.js); little lawn, few parks
+  // variants its own; its towers and walls its city flavour's (city/city-flavors.js); little lawn, few parks. And a
+  // tier-one Chinese city (`shenzhen`): urban villages (segments.js `village`) in place of the machi, its estates' rims
+  // of shops, its supertalls' tiers and spires, its towers' skybridges
   ...asianMetros(),
 });
 export const METRO_IDS = Object.freeze(Object.keys(METROS));
@@ -415,7 +449,7 @@ export const EVOKE_IDS = Object.freeze(Object.keys(EVOKES));
 export const PLAY = Object.freeze({ real: null, game: Object.freeze({ pitch: 0.6, depth: 0.8 }) });
 export const DEFAULT_METRO = 'lakeshore';
 // what a recipe may say beside its metro: each a card's setting laid over the card's
-const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat']);
+const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat']);
 // (how the recipe is told, and what it composes, not a setting of its metro)
 const TOLD = Object.freeze(['evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat']);
 // a subway line under an evocation's street (geocity/subway.js): its settings
@@ -423,7 +457,7 @@ const SUBWAY_KEYS = Object.freeze(['along', 'stations', 'plan', 'line', 'depth',
 const CITY_ELEVATIONS = Object.freeze(['deep', 'elevated']);
 
 // (the settings a card may leave out: a metro from a card without them may still say them)
-const OPTIONAL = Object.freeze(['machi', 'estate']);
+const OPTIONAL = Object.freeze(['machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge']);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const no = (msg) => { throw new Error(`geocity: ${msg}`); };
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
@@ -505,11 +539,17 @@ export function readGeocity(spec = {}) {
   if (!isObj(St) || !num(St.collector, 100, 12000) || !(Number.isInteger(St.civic) && St.civic >= 1) || !num(St.school, 0, 1e6)) no('streets is { collector: metres, civic: blocks (a whole number), school: m² }');
   // (the inner city, the frame: its midrises and slabs, and its LOW-RISE fabric: four-storey walk-ups, a walk-up among
   // houses, a main street of shops; the outskirts: its houses, its walk-ups and its garden apartments)
-  const SEG = { core: ['tower', 'podium'], frame: ['midrise', 'slab', 'lowrise', 'apartments', 'main-street', 'estate'], outskirts: ['houses', 'apartments', 'lowrise', 'garden', 'estate'] };
+  const SEG = { core: ['tower', 'podium'], frame: ['midrise', 'slab', 'lowrise', 'apartments', 'main-street', 'estate', 'village'], outskirts: ['houses', 'apartments', 'lowrise', 'garden', 'estate', 'village'] };
   if (!isObj(M.segments)) no('segments is { core, frame, outskirts }, each its segments\' weights');
   for (const [ring, ids] of Object.entries(SEG)) {
     const w = M.segments[ring];
     if (!isObj(w) || Object.keys(w).some((k) => !ids.includes(k)) || !Object.values(w).every((v) => num(v, 0, 100)) || !Object.values(w).some((v) => v > 0)) no(`segments.${ring} is weights over ${ids.join(', ')}, one of them above 0`);
+  }
+  // (its frontage, where it names one: the frame's and the outskirts' arterial blocks, by weights over the ring's own)
+  if (M.frontage !== undefined) {
+    const FS = { frame: SEG.frame, outskirts: [...SEG.outskirts, 'edge', 'main-street'] };
+    if (!isObj(M.frontage) || Object.entries(M.frontage).some(([ring, w]) => !FS[ring] || !isObj(w) || Object.keys(w).some((k) => !FS[ring].includes(k)) || !Object.values(w).every((v) => num(v, 0, 100)) || !Object.values(w).some((v) => v > 0)))
+      no(`frontage is { frame?: weights over ${FS.frame.join(', ')}, outskirts?: weights over ${FS.outskirts.join(', ')} }`);
   }
   if (!isObj(M.lively) || !RING_IDS.every((r) => isObj(M.lively[r]) && ['construction', 'parking', 'vacant'].every((k) => num(M.lively[r][k] ?? 0, 0, 0.5)) && Object.keys(M.lively[r]).every((k) => ['construction', 'parking', 'vacant'].includes(k)))) no('lively is { core, frame, outskirts }, each { construction, parking, vacant } shares 0–0.5');
   // (its places, blocks.js: `false` none; else the share of each ring's neighbourhoods with a place of worship and with a
@@ -610,9 +650,22 @@ export function readGeocity(spec = {}) {
   // (kept only where said, so a metro without estates reads as it did)
   if (M.estate !== undefined) M.estate = { ...ESTATE, ...M.estate };
   const Es = M.estate ?? ESTATE;
-  if (Object.keys(Es).some((k) => !(k in ESTATE)) || !isObj(Es.form) || Object.keys(Es.form).some((k) => !ESTATE_FORMS.includes(k)) || !Object.values(Es.form).every((v) => num(v, 0, 100)) || !Object.values(Es.form).some((v) => v > 0)
+  const okRim = (r) => r === undefined || (isObj(r) && Object.keys(r).every((k) => ['storeys', 'depth'].includes(k)) && rail(r.storeys, 1, 8) && num(r.depth, 6, 30));
+  if (Object.keys(Es).some((k) => !(k in ESTATE) && k !== 'rim') || !okRim(Es.rim) || !isObj(Es.form) || Object.keys(Es.form).some((k) => !ESTATE_FORMS.includes(k)) || !Object.values(Es.form).every((v) => num(v, 0, 100)) || !Object.values(Es.form).some((v) => v > 0)
     || !rail(Es.depth, 8, 30) || !rail(Es.run, 20, 160) || !rail(Es.tower, 12, 50) || !num(Es.sun, 0.3, 2) || !num(Es.setback, 0, 30) || !rail(Es.storeys, 3, 80))
-    no(`estate is { form: weights over ${ESTATE_FORMS.join(', ')}, depth: [lo, hi] 8–30 m, run: [lo, hi] 20–160 m, tower: [lo, hi] 12–50 m, sun: 0.3–2 (a row's gap over its height), setback: 0–30 m, storeys: [lo, hi] 3–80 }`);
+    no(`estate is { form: weights over ${ESTATE_FORMS.join(', ')}, depth: [lo, hi] 8–30 m, run: [lo, hi] 20–160 m, tower: [lo, hi] 12–50 m, sun: 0.3–2 (a row's gap over its height), setback: 0–30 m, storeys: [lo, hi] 3–80, rim?: { storeys: [lo, hi] 1–8, depth: 6–30 m } }`);
+  // (its urban villages, village.js; its supertalls and its skybridges: each kept only where said, as the estate)
+  if (M.village !== undefined) M.village = { ...VILLAGE, ...M.village };
+  const Vg = M.village ?? VILLAGE;
+  if (Object.keys(Vg).some((k) => !(k in VILLAGE)) || !rail(Vg.plot, 5, 30) || !rail(Vg.gap, 0.5, 8) || !rail(Vg.lane, 2, 12) || !Number.isInteger(Vg.every) || !num(Vg.every, 1, 12)
+    || !num(Vg.edge, 0, 12) || !rail(Vg.storeys, 1, 20) || !num(Vg.old, 0, 1) || !num(Vg.square, 0, 0.4) || !rail(Vg.hall, 6, 40))
+    no('village is { plot: [lo, hi] 5–30 m, gap: [lo, hi] 0.5–8 m, lane: [lo, hi] 2–12 m, every: 1–12 plots, edge: 0–12 m, storeys: [lo, hi] 1–20, old: 0–1, square: 0–0.4, hall: [lo, hi] 6–40 m }');
+  const ST = M.supertall;
+  if (ST !== undefined && (!isObj(ST) || Object.keys(ST).some((k) => !['from', 'tiers', 'step', 'spire'].includes(k)) || !num(ST.from, 10, 200) || !Number.isInteger(ST.tiers) || !num(ST.tiers, 1, 6) || !num(ST.step, 0, 0.3) || !num(ST.spire, 0, 0.3)))
+    no('supertall is { from: 10–200 storeys, tiers: 1–6, step: 0–0.3 (a tier\'s inset over its side), spire: 0–0.3 (over its height) }');
+  const SBg = M.skybridge;
+  if (SBg !== undefined && (!isObj(SBg) || Object.keys(SBg).some((k) => !['share', 'gap', 'levels', 'storeys', 'width'].includes(k)) || !num(SBg.share, 0, 1) || !rail(SBg.gap, 8, 80) || !rail(SBg.levels, 1, 4) || !rail(SBg.storeys, 1, 6) || !num(SBg.width, 4, 30)))
+    no('skybridge is { share: 0–1, gap: [lo, hi] 8–80 m, levels: [lo, hi] 1–4, storeys: [lo, hi] 1–6, width: 4–30 m }');
   // (its machi neighbourhoods, towns.js machiTowns: a region's vocabulary, a share of each ring's)
   if (M.machi !== undefined && M.machi !== false) {
     const Mc = M.machi, PIECES = ['M', 'T', 'H'];

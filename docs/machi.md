@@ -80,6 +80,27 @@ older cards):
   Taipei, Shanghai, Bangkok, Hanoi, Manila and Kuala Lumpur, new; their perimeter blocks in pale tile, not brick;
   Bangkok and Kuala Lumpur drive on the left, as Tokyo does.
 
+### A tier-one Chinese city
+
+`metro: 'shenzhen'` is a city forty years from fishing villages to supertalls. It lays no machi; its low grain is the
+villages the city swallowed. Its pieces are opt-in settings any card may name (geocity/metro.js):
+
+- **Urban villages.** The `village` segment (frame and outskirts; geocity/village.js), a chengzhongcun:
+  - the villagers' houses are built plot by plot to six or ten storeys, a hand's reach apart (the handshake buildings);
+  - lanes cross the houses every few plots, and the houses on the village's edge keep shops at their foot;
+  - a square sits at the middle where the block is big enough, with the ancestral hall on its north side.
+  - A card's `village` sets the plot, the gap, the lanes and the storeys.
+- **The estate's rim.** `estate.rim` (`{ storeys, depth }`) puts a strip of shops along the sides an estate fronts its
+  arterials and collectors on (the compound's 底商), with its rows set back behind it.
+- **Frontage.** `frontage` (`{ frame?, outskirts? }`, weights) is what a ring's blocks on an arterial become, in place
+  of the frame's perimeter midrise and the outskirts' edge and main street. Shenzhen's are estates and villages.
+- **Supertalls.** `supertall` (`{ from, tiers, step, spire }`): a tower of `from` storeys or more tapers in tiers, each
+  stepped in from the one under it, and wears a spire. Near, it stands as the setback shape.
+- **Skybridges.** `skybridge` (`{ share, gap, levels, storeys, width }`): a share of the two-tower blocks stand their
+  towers side by side, drawn together to their gap, and bridged at a few heights, as Tencent's towers are.
+- Its own flavour (`shenzhen`) has blue-green and silver curtain walls over pale stone, and towers that taper in
+  setbacks. Its boulevards are six lanes with a planted median (a Shennan).
+
 ## Regions: a piece a role, a region its vocabulary
 
 A layout's letters are roles; a region says what fills them (`REGIONS[region].pieces`): its old street's lot type and

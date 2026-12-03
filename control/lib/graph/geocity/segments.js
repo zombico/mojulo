@@ -12,6 +12,9 @@
  *     slab      the frame's slab on its lawn (the tower in the park, the lower tall): a slab, lawn, its parking lot
  *     estate    an Asian metro's apartment estate (frame or outskirts): rows of slabs or point towers facing south, a
  *               row's sunlight apart from the next, parking and a play court between (estate.js), its own storeys
+ *     village   a Chinese metro's urban village (frame or outskirts): its villagers' six- to ten-storey houses a
+ *               hand's reach apart, lanes across them every few plots, a square and its ancestral hall at its middle
+ *               (village.js), its own storeys
  *   an industrial neighbourhood of the outskirts (design.js `industry`) its own cards: a `works`, a `warehouse`,
  *   `storage`, a tank farm (`tanks`), and its `substation`, each drawn by industry.js
  *   and in any ring, a share of its blocks (the card's `lively`, LIVELY): a `construction` site (its building part risen,
@@ -67,6 +70,10 @@ export const CARDS = Object.freeze({
   // its storeys its own rail (the metro's `estate`), not the ring's
   estate: Object.freeze({ read: 'an apartment estate: rows of residential slabs or point towers facing south, each row its sunlight apart from the next, parking along their north faces, a play court between, set back inside its fence', ring: 'frame',
     surfaces: { building: 0.22, lawn: 0.34, lot: 0.22, plaza: 0.12, planting: 0.1 } }),
+  // (a Chinese metro's: an urban village, its handshake houses packed to their lanes (village.js), its storeys its own
+  // rail (the metro's `village`))
+  village: Object.freeze({ read: 'an urban village: its villagers\' six- to ten-storey houses, each a hand\'s reach from the next, shops at the foot of those on its lanes, lanes across them every few plots, a square and its ancestral hall at its middle', ring: 'frame',
+    surfaces: { building: 0.64, plaza: 0.32, planting: 0.04 } }),
   // THE CITY CHANGING (any ring, a share of its blocks: the card's `lively`): a building going up, a lot of parked cars,
   // a lot waiting
   construction: Object.freeze({ read: 'a building going up: its core and its floors part risen, scaffolding on its faces, a tower crane, hoarding and fencing round it, barriers on the walk', ring: 'any',

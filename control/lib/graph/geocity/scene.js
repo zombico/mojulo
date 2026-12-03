@@ -99,6 +99,7 @@ import { sunLitFaces, skyAt } from '../form/sun-light.js';
 import { TOWN_GLOSS, glazed } from '../form/town-gloss.js';
 import { sacredMass, SACRED } from '../city/plan/landmarks.js';
 import { estateOf, ESTATE } from './estate.js';
+import { villageOf, VILLAGE } from './village.js';
 import { cubeLight } from '../era/cube-light.js';
 import { makeSunShadow } from '../era/sun.js';
 import { readHour } from '../era/geocube-hours.js';
@@ -278,7 +279,7 @@ const TREE = Object.freeze({ pit: 12, verge: 11, kerb: 0.9, corner: 5, walk: 3.2
 // fence's sections and how far inside the block's edge it stands, its ends kept clear, a gate's width, the least run
 const COMPLEX_FENCE = Object.freeze({ path: 1.5, lift: 0.04, run: 2.5, in: 0.3, end: 1.5, gate: 1.6, least: 0.8 });
 const GARDEN_APT = Object.freeze({ long: 40, gap: 9, depth: 12, setback: 4.5, end: 6, storeys: Object.freeze([2, 3]) });
-const FAR_CELL = 160, TALL = Object.freeze(['tower', 'podium', 'midrise', 'slab', 'estate']), DETAILED = Object.freeze(['tower', 'podium', 'midrise', 'slab', 'estate']);
+const FAR_CELL = 160, TALL = Object.freeze(['tower', 'podium', 'midrise', 'slab', 'estate', 'village']), DETAILED = Object.freeze(['tower', 'podium', 'midrise', 'slab', 'estate', 'village']);
 // THE PLACES A CITY KEEPS (segments.js `worship`, `cemetery`; a whole neighbourhood's park): a faith's building at a
 // neighbourhood's size (its footprint, m: `long` from its front, `wide` across; its massing's walls and roof seen from
 // afar; `steps` the forecourt an inner city's lot keeps at its walk, m), a cemetery's measures (its sections between cross walks, its rows and a grave's stride along one, m; the share
@@ -289,6 +290,9 @@ const WORSHIP = Object.freeze({ steps: 4, church: Object.freeze({ long: 34, wide
 // house's where it stands taller)
 const URBAN_FAR = Object.freeze({ walls: Object.freeze(['#c9c4b8', '#b5b1a8', '#d6d1c4', '#a9a59c', '#c2b8a4', '#bcc0c0']), roof: '#6a6d70',
   tall: Object.freeze({ mansion: 2.6, apato: 1.1, villa: 1.5, sangga: 1.4, zijian: 1.5, toutiancuo: 1.5, tukthaew: 1.4, nhaong: 1.7, shoplot: 1.2, qilou: 1.4 }) });
+// (an urban village's ancestral hall, village.js: its walls of grey brick, its roof's tiles, its eave and ridge over its
+// ground (m))
+const HALL = Object.freeze({ walls: '#8e8a82', roof: '#454a4c', eave: 5.5, ridge: 8.5 });
 const CEMETERY = Object.freeze({ section: 28, row: 2.7, grave: 1.4, gap: 0.12, cross: 0.12, ledger: 0.14, chapel: Object.freeze([8, 12]) });
 const CITY_PARK = Object.freeze({ promenade: 6, round: 11, obelisk: 16 });
 // (a place's front: the side it faces its arterial on, else its street, else its south; each side's walk-ward way)
@@ -869,7 +873,7 @@ export function assembleGeocityScene(m, ctx = {}) {
       ts = cuts(span[0], span[1], (span[1] - span[0]) / n).slice(0, -1).map((a, k, arr) => [a, k + 1 < arr.length ? arr[k + 1] : span[1]]);
       const terraces = ts.map(([a, c]) => { const q = piece(a, c); return { q, z: Math.max(...[[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]].map(([x, yy]) => S(x, yy))) + KERB }; });
       const zAt = (x, yy) => { const t = terraces.find((tt) => (longY ? yy <= tt.q[3] + 1e-6 : x <= tt.q[2] + 1e-6)) ?? terraces[terraces.length - 1]; return t.z; };
-      const padHex = b.kind === 'park' ? col.park : ['tower', 'podium', 'square', 'midrise'].includes(b.kind) || (b.kind === 'worship' && b.urban) ? col.plaza : b.kind === 'construction' ? col.site : b.kind === 'parking' ? col.lot : b.kind === 'vacant' ? col.scrub : col.lawn;
+      const padHex = b.kind === 'park' ? col.park : ['tower', 'podium', 'square', 'midrise', 'village'].includes(b.kind) || (b.kind === 'worship' && b.urban) ? col.plaza : b.kind === 'construction' ? col.site : b.kind === 'parking' ? col.lot : b.kind === 'vacant' ? col.scrub : col.lawn;
       const padGroup = IND_GROUND[b.kind]?.[0] ?? (padHex === col.plaza ? 'geocity:paving' : { construction: 'geocity:site', parking: 'geocity:lot', vacant: 'geocity:scrub' }[b.kind] ?? 'geocity:pad');
       // (a block given to the geotown: its block built by the town, the green round it; no pad of the metro's)
       if (b.geotown) { blockTown(b, false); continue; }
@@ -1271,11 +1275,41 @@ export function assembleGeocityScene(m, ctx = {}) {
   /** An ESTATE's layout (estate.js) on its block, and its ground laid: the parking strips along its rows' north faces,
    *  its play courts between them. → its layout */
   function estateGround(b, zc) {
-    const E = estateOf(b.rect, b.storeys.median, d.metro.estate ?? ESTATE, streamOf(seed, 'estate', b.id), resid);
+    // (its rim's sides, where its metro gives it one: its arterials' and collectors', else its south street's)
+    const S0 = b.sides ?? {}, main = ['s', 'e', 'n', 'w'].filter((k) => S0[k]?.kind === 'arterial' || S0[k]?.rank === 'collector');
+    const fronts = main.length ? main : S0.s?.kind === 'street' ? ['s'] : [];
+    const E = estateOf(b.rect, b.storeys.median, d.metro.estate ?? ESTATE, streamOf(seed, 'estate', b.id), resid, fronts);
     for (const q of E.lots) put([[q[0], q[1], zc + 0.02], [q[2], q[1], zc + 0.02], [q[2], q[3], zc + 0.02], [q[0], q[3], zc + 0.02]], 'geocity:lot', col.lot);
     for (const q of E.courts) put([[q[0], q[1], zc + 0.03], [q[2], q[1], zc + 0.03], [q[2], q[3], zc + 0.03], [q[0], q[3], zc + 0.03]], 'geocity:court', col.court);
     counts.estates = (counts.estates ?? 0) + 1;
     return E;
+  }
+
+  /** An URBAN VILLAGE's layout (village.js) on its block, its square paved and its ancestral hall stood on its north side
+   *  facing south over it. → its layout */
+  function villageGround(b, zAt) {
+    const V = villageOf(b.rect, d.metro.village ?? VILLAGE, streamOf(seed, 'village', b.id));
+    if (V.square) { const q = V.square, z = zAt((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) + 0.03; put([[q[0], q[1], z], [q[2], q[1], z], [q[2], q[3], z], [q[0], q[3], z]], 'geocity:paving', col.plaza); }
+    if (V.hall) { const q = V.hall, z = zAt((q[0] + q[2]) / 2, (q[1] + q[3]) / 2); gable(q[0], q[1], q[2], q[3], z, z + HALL.eave, z + HALL.ridge, 'x', HALL.walls, HALL.roof, 'geocity:worship'); }
+    counts.villages = (counts.villages ?? 0) + 1;
+    return V;
+  }
+
+  /** A tower's SUPERTALL tiers (the metro's `supertall`): past its `from` storeys, its shaft in tiers each stepped in from
+   *  the one under it, the lower ones the taller, and its spire. → { tiers: [[x0, y0, x1, y1, z0, z1]], spire } or null */
+  function talled([a0, b0, a1, b1], z0, z1, storeys) {
+    const ST = d.metro.supertall;
+    if (!ST || storeys < ST.from) return null;
+    const n = ST.tiers, side = Math.min(a1 - a0, b1 - b0), H = z1 - z0, f = (i) => 1 - ((n - i) / n) ** 1.6;
+    const tiers = Array.from({ length: n }, (_, i) => { const e = (i * ST.step * side) / 2; return [a0 + e, b0 + e, a1 - e, b1 - e, z0 + H * f(i), z0 + H * f(i + 1)]; });
+    const cx = (a0 + a1) / 2, cy = (b0 + b1) / 2, sp = Math.max(0.8, side * 0.03);
+    return { tiers, spire: ST.spire > 0 ? [cx - sp, cy - sp, cx + sp, cy + sp, z1, z1 + H * ST.spire] : null };
+  }
+  /** A two-tower block's SKYBRIDGES (blocks.js, the metro's `skybridge`), drawn between its towers at their storeys. */
+  function bridged(b, zAt, floorH, wall, frame) {
+    if (!b.bridges) return;
+    const zf = Math.min(...b.towers.map((t) => zAt((t.rect[0] + t.rect[2]) / 2, (t.rect[1] + t.rect[3]) / 2)));
+    for (const br of b.bridges) { const [a0, b0, a1, b1] = br.rect, z0 = zf + br.at * floorH; box(a0, b0, a1, b1, z0, z0 + br.storeys * floorH, wall, frame, 'geocity:tower'); counts.bridges = (counts.bridges ?? 0) + 1; }
   }
 
   /** A block at a building's detail: its masses as lots the facade pipeline wears (city/plan/facades.js), on their
@@ -1292,10 +1326,15 @@ export function assembleGeocityScene(m, ctx = {}) {
     if (b.kind === 'tower') {
       lot(`${b.id}:podium`, inset(0.62), zc, b.podium, office, 'stone', 'mixed');
       b.towers.forEach((t, k) => {
-        const sh = Rb(), [s1, s2, s3] = G.tower.shapes, shape = sh < s1 ? 'setback' : sh < s2 ? 'box' : sh < s3 ? 'podium' : 'cylinder';
-        lot(`${b.id}:t${k}`, t.rect, zAt((t.rect[0] + t.rect[2]) / 2, (t.rect[1] + t.rect[3]) / 2), t.storeys, office, Rb() < G.skin.towerGlass ? 'glass' : 'stone', 'office', { tower: true, shape, shopfront: false });
+        const sh = Rb(), [s1, s2, s3] = G.tower.shapes, z0 = zAt((t.rect[0] + t.rect[2]) / 2, (t.rect[1] + t.rect[3]) / 2);
+        // (a supertall steps back as it rises and wears its spire, the metro's `supertall`)
+        const tall = talled(t.rect, z0, z0 + t.storeys * office, t.storeys), shape = tall ? 'setback' : sh < s1 ? 'setback' : sh < s2 ? 'box' : sh < s3 ? 'podium' : 'cylinder';
+        lot(`${b.id}:t${k}`, t.rect, z0, t.storeys, office, Rb() < G.skin.towerGlass ? 'glass' : 'stone', 'office', { tower: true, shape, shopfront: false });
+        if (tall?.spire) { const [p0, q0, p1, q1, zs0, zs1] = tall.spire; box(p0, q0, p1, q1, zs0, zs1, '#c9ccce', '#c9ccce', 'geocity:tower'); }
         counts.towers++;
       });
+      const [gw, gf] = famOf(glass, b.id);
+      bridged(b, zAt, office, gw, gf);
     } else if (b.kind === 'podium') lot(`${b.id}:podium`, inset(0.8), zc, Math.max(1, Math.round(med)), office, Rb() < 0.5 ? 'stone' : 'glass', 'office');
     else if (b.kind === 'midrise') {
       const dp = Math.min(14, w / 3, h / 3);
@@ -1306,6 +1345,12 @@ export function assembleGeocityScene(m, ctx = {}) {
       // (an estate's rows, estate.js: each building a lot facing south, its ground between them)
       const E = estateGround(b, zc);
       E.masses.forEach((m, k) => lot(`${b.id}:e${k}`, m.rect, zAt((m.rect[0] + m.rect[2]) / 2, (m.rect[1] + m.rect[3]) / 2), m.storeys, resid, 'stone', 'residential', { front: '-y', shopfront: false }));
+      // (its rim of shops along its streets, where its metro gives it one)
+      E.rims.forEach((m, k) => lot(`${b.id}:r${k}`, m.rect, zAt((m.rect[0] + m.rect[2]) / 2, (m.rect[1] + m.rect[3]) / 2), m.storeys, office, 'stone', 'mixed'));
+    } else if (b.kind === 'village') {
+      // (an urban village's houses, village.js: each a lot in its tile, those on its edge with shops at their foot)
+      const V = villageGround(b, zAt), e = (d.metro.village ?? VILLAGE).edge + 0.5;
+      V.houses.forEach((hs, k) => { const q = hs.rect, edge = q[0] <= x0 + e || q[1] <= y0 + e || q[2] >= x1 - e || q[3] >= y1 - e; lot(`${b.id}:h${k}`, q, zAt((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), hs.storeys, resid, 'brick', edge ? 'mixed' : 'residential'); });
     } else if (b.kind === 'slab') {
       const long = Math.max(w, h) * 0.72, dp = Math.min(15, Math.min(w, h) * 0.35), longY = h >= w;
       lot(`${b.id}:slab`, longY ? [cx - dp / 2, cy - long / 2, cx + dp / 2, cy + long / 2] : [cx - long / 2, cy - dp / 2, cx + long / 2, cy + dp / 2], zc, Math.max(1, Math.round(med)), resid, 'stone', 'residential');
@@ -1325,7 +1370,16 @@ export function assembleGeocityScene(m, ctx = {}) {
       frontOf(b, pod, zc, b.podium, office, 'mixed');
       for (const t of b.towers) {
         const [a0, b0, a1, b1] = t.rect, z0 = zAt((a0 + a1) / 2, (b0 + b1) / 2), z1 = z0 + t.storeys * office;
-        const glassy = Rb() < G.skin.towerGlass;
+        const glassy = Rb() < G.skin.towerGlass, tall = talled(t.rect, z0, z1, t.storeys);
+        // (a supertall in its tiers, its spire over them, the metro's `supertall`)
+        if (tall) {
+          for (const [p0, q0, p1, q1, zt0, zt1] of tall.tiers) { box(p0, q0, p1, q1, zt0, zt1, glassy ? g : frame, frame, 'geocity:tower'); if (glassy) for (const f of faces.slice(-4)) f.spec = GLASS_SPEC; }
+          if (tall.spire) { const [p0, q0, p1, q1, zs0, zs1] = tall.spire; box(p0, q0, p1, q1, zs0, zs1, '#c9ccce', '#c9ccce', 'geocity:tower'); }
+          frontOf(b, t.rect, z0, t.storeys, office, 'office', { ground: true });
+          lights(a0, b0, a1, b1, z0, tall.tiers[0][5], office, Rb);
+          counts.towers++;
+          continue;
+        }
         box(a0, b0, a1, b1, z0, z1, glassy ? g : frame, frame, 'geocity:tower');
         // (its shaft's ground floor where it meets the walk: a lobby among shops; its shaft over it the tower's skin)
         frontOf(b, t.rect, z0, t.storeys, office, 'office', { ground: true });
@@ -1334,6 +1388,7 @@ export function assembleGeocityScene(m, ctx = {}) {
         lights(a0, b0, a1, b1, z0, z1, office, Rb);
         counts.towers++;
       }
+      bridged(b, zAt, office, g, frame);
     } else if (b.kind === 'podium') {
       const q = inset(0.8), [, ston] = famOf(stone, b.id), z1 = zc + med * office;
       box(q[0], q[1], q[2], q[3], zc, z1, ston, roofs[strHash(b.id) % roofs.length], 'geocity:podium');
@@ -1366,6 +1421,16 @@ export function assembleGeocityScene(m, ctx = {}) {
       for (const m of E.masses) {
         const [a0, b0, a1, b1] = m.rect, z0 = zAt((a0 + a1) / 2, (b0 + b1) / 2), z1 = z0 + m.storeys * resid;
         box(a0, b0, a1, b1, z0, z1, ston, roof, 'geocity:slab');
+        lights(a0, b0, a1, b1, z0, z1, resid, Rb);
+      }
+      // (its rim of shops along its streets, where its metro gives it one)
+      for (const m of E.rims) { const [a0, b0, a1, b1] = m.rect, z0 = zAt((a0 + a1) / 2, (b0 + b1) / 2); box(a0, b0, a1, b1, z0, z0 + m.storeys * office, ston, roof, 'geocity:shops'); }
+    } else if (b.kind === 'village') {
+      // (an urban village's houses, village.js: each its own tile's shade, its walls a hand's reach from the next)
+      const V = villageGround(b, zAt);
+      for (const hs of V.houses) {
+        const [a0, b0, a1, b1] = hs.rect, z0 = zAt((a0 + a1) / 2, (b0 + b1) / 2), z1 = z0 + hs.storeys * resid, id = `${b.id}:${Math.round(a0)}:${Math.round(b0)}`;
+        box(a0, b0, a1, b1, z0, z1, famOf(brick, id)[1], roofs[strHash(id) % roofs.length], 'geocity:walkup');
         lights(a0, b0, a1, b1, z0, z1, resid, Rb);
       }
     } else if (b.kind === 'construction') { if (Array.isArray(ctx.lots) && !far) ctx.lots.push({ id: b.id, kind: 'construction', rect: [r5(x0), r5(y0), r5(x1), r5(y1)], z: r5(zAt(cx, cy)) }); going(b, { x0, y0, x1, y1, longY, zAt, Rb, far }); }
@@ -3082,7 +3147,7 @@ export function assembleGeocityScene(m, ctx = {}) {
   // lot, a square, else built: how tall it stands in a miniature by its kind), and each shop walked into as a place ──
   let plan = null;
   if (PLAY) {
-    const TALL = { tower: 1, podium: 0.7, slab: 0.55, estate: 0.55, midrise: 0.45 }, KIND = { park: 'park', parking: 'lot', square: 'walk', vacant: 'lot', construction: 'lot' };
+    const TALL = { tower: 1, podium: 0.7, slab: 0.55, estate: 0.55, midrise: 0.45, village: 0.3 }, KIND = { park: 'park', parking: 'lot', square: 'walk', vacant: 'lot', construction: 'lot' };
     const shapes = [{ kind: 'road', r: [lx0, ly0, lx1, ly1].map(r5) }];
     for (const w of d.water) { const q = { s: [0, 0, d.frame.W, ly0], n: [0, ly1, d.frame.W, d.frame.D], w: [0, ly0, lx0, ly1], e: [lx1, ly0, d.frame.W, ly1] }[w.side]; if (q && q[2] > q[0] && q[3] > q[1]) shapes.push({ kind: 'water', r: q.map(r5) }); }
     for (const r of d.regions) for (const b of r.blocks ?? []) { if (!Array.isArray(b.rect)) continue; const k = KIND[b.kind] ?? 'block', tall = k === 'block' ? TALL[b.kind] ?? 0.16 : 0; shapes.push({ kind: k, r: b.rect.map(r5), ...(tall ? { tall } : {}) }); }

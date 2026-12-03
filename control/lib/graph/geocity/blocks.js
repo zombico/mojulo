@@ -31,7 +31,7 @@
  *                   alleys?: [{ id, axis, at, lo, hi, w, ends: [kind, kind] }],
  *                   ledger: { area, streets, blocks, park, surfaces } } }
  *   block: { id, rect, area, kind, ring, sides: { n, e, s, w: { kind, rank? } }, storeys: { median, rail }, podium?, faith?, urban?,
- *            towers?: [{ rect, storeys }], surfaces: { <surface>: m² } }
+ *            towers?: [{ rect, storeys }], bridges?: [{ rect, at, storeys }], surfaces: { <surface>: m² } }
  *
  * Pure: a neighbourhood's dice are its own (`${seed}|blocks-v1|<id>:<layer>`), so a change to one moves no other.
  */
@@ -39,6 +39,7 @@ import { streamOf } from '../city/plan/dice.js';
 import { sectionOf } from '../geotown/pattern.js';
 import { CARDS, segmentShares } from './segments.js';
 import { ESTATE } from './estate.js';
+import { VILLAGE } from './village.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const area = (r) => (r[2] - r[0]) * (r[3] - r[1]);
@@ -52,6 +53,24 @@ const LEAST = 0.6;
 /** A weighted pick on a stream. */
 // (the blocks an inner city's place of worship may take a lot in: its built fabric, never a tower's or its square)
 const URBAN_HOSTS = Object.freeze(['podium', 'midrise', 'main-street', 'lowrise', 'apartments', 'slab']);
+// A pair of towers' SKYBRIDGES (a metro's `skybridge`: { share, gap: [lo, hi], levels: [lo, hi], storeys: [lo, hi], width }):
+// the pair drawn to `gap` metres apart about their side's middle, bridged across it between their facing faces at
+// heights spread up the lower one, each its storeys deep. → [{ rect, at, storeys }] (`at` the storey it stands on, over
+// the towers' foot); none where the towers touch or overlap
+function bridgesOf([A, B], SB, R) {
+  const [p, q] = A.rect[0] <= B.rect[0] && A.rect[2] <= B.rect[0] + 1e-6 ? [A, B] : B.rect[2] <= A.rect[0] + 1e-6 ? [B, A] : A.rect[1] <= B.rect[1] ? [A, B] : [B, A];
+  const alongX = p.rect[2] <= q.rect[0] + 1e-6, gap = alongX ? q.rect[0] - p.rect[2] : q.rect[1] - p.rect[3];
+  if (gap < 6) return [];
+  const lo = Math.max(alongX ? p.rect[1] : p.rect[0], alongX ? q.rect[1] : q.rect[0]), hi = Math.min(alongX ? p.rect[3] : p.rect[2], alongX ? q.rect[3] : q.rect[2]);
+  if (hi - lo < 6) return [];
+  const w = Math.min(SB.width, (hi - lo) * 0.6), mid = (lo + hi) / 2, low = Math.min(p.storeys, q.storeys);
+  const n = Math.max(1, Math.round(SB.levels[0] + (SB.levels[1] - SB.levels[0]) * R()));
+  return Array.from({ length: n }, (_, k) => {
+    const st = Math.max(1, Math.round(SB.storeys[0] + (SB.storeys[1] - SB.storeys[0]) * R())), at = Math.max(2, Math.min(low - st - 1, Math.round(low * (0.25 + 0.6 * (k + 1) / (n + 1)))));
+    const rect = alongX ? [p.rect[2], mid - w / 2, q.rect[0], mid + w / 2] : [mid - w / 2, p.rect[3], mid + w / 2, q.rect[1]];
+    return { rect: rect.map(r3), at, storeys: st };
+  }).filter((x) => x.at + x.storeys < low);
+}
 // (the blocks an alley may cut: the inner city's built fabric, never a tower's, its square or a slab on its lawn)
 const ALLEY_HOSTS = Object.freeze(['podium', 'midrise', 'main-street', 'lowrise', 'apartments']);
 const pick = (R, weights) => { const es = Object.entries(weights).filter(([, w]) => w > 0), t = es.reduce((s, [, w]) => s + w, 0); let u = R() * t; for (const [k, w] of es) { if ((u -= w) < 0) return k; } return es[es.length - 1][0]; };
@@ -148,7 +167,7 @@ export function blocksOf(d) {
     // (an industrial neighbourhood's substation the block farthest from the seat: where its line comes in from the country)
     const farthest = (cs) => cs.slice().sort((p, q) => Math.hypot((q.rect[0] + q.rect[2]) / 2 - d.seat[0], (q.rect[1] + q.rect[3]) / 2 - d.seat[1]) - Math.hypot((p.rect[0] + p.rect[2]) / 2 - d.seat[0], (p.rect[1] + p.rect[3]) / 2 - d.seat[1]))[0] ?? null;
     const civic = ind ? 'substation' : ring === 'core' ? 'square' : ring === 'outskirts' ? 'school' : null, civicAt = ind ? farthest(cells) : civic && cells.length >= M.streets.civic ? calm.find((c) => civic !== 'school' || area(c.rect) >= M.streets.school) : null;
-    const mix = ind ? M.industry.segments : M.segments[ring];
+    const mix = ind ? M.industry.segments : M.segments[ring], FR = ind ? null : M.frontage?.[ring];
     const blocks = cells.map((c) => {
       const kind = c === civicAt ? civic
         // (industry: a warehouse's long side on an arterial, its docks off it; the rest by the metro's weights)
@@ -156,8 +175,11 @@ export function blocksOf(d) {
         : ring === 'core' ? pick(Rs, mix)
           // (the frame's arterial frontage a midrise, or a main street where its mix names one, by their weights: dice only
           // then, so a mix without main streets draws as it did)
-          : ring === 'frame' ? (onLong(c, 'arterial') ? ((mix['main-street'] ?? 0) > 0 && Rs() < mix['main-street'] / (mix['main-street'] + (mix.midrise ?? 0)) ? 'main-street' : 'midrise') : pick(Rs, mix))
-            : onLong(c, 'arterial') ? 'edge' : onLong(c, 'collector') ? 'main-street' : pick(Rs, mix);
+          // (a metro's own `frontage` for a ring, where it names one: its arterials' blocks, and in the outskirts its
+          // collectors' too, by its weights in place of a midrise, an edge or a main street)
+          : FR && (onLong(c, 'arterial') || (ring === 'outskirts' && onLong(c, 'collector'))) ? pick(Rs, FR)
+            : ring === 'frame' ? (onLong(c, 'arterial') ? ((mix['main-street'] ?? 0) > 0 && Rs() < mix['main-street'] / (mix['main-street'] + (mix.midrise ?? 0)) ? 'main-street' : 'midrise') : pick(Rs, mix))
+              : onLong(c, 'arterial') ? 'edge' : onLong(c, 'collector') ? 'main-street' : pick(Rs, mix);
       // the city changing: a share of the blocks (off the civic one) a site, a lot, a vacant lot, on its own dice
       const Rl = streamOf(d.seed, 'blocks', `${r.id}.${c.i}.${c.j}:lively`), u = Rl(), L = M.lively[ring];
       const lively = c === civicAt ? null : u < L.construction ? 'construction' : u < L.construction + L.parking ? 'parking' : u < L.construction + L.parking + L.vacant ? 'vacant' : null;
@@ -240,6 +262,8 @@ export function blocksOf(d) {
       if (CARDS[kind]?.storeys) { rail[0] = CARDS[kind].storeys[0]; rail[1] = CARDS[kind].storeys[1]; median = rail[0]; }
       // (an estate's storeys its own rail, the metro's `estate`: rolled once a block)
       if (kind === 'estate') { [rail[0], rail[1]] = (M.estate ?? ESTATE).storeys; median = Math.round(rail[0] + (rail[1] - rail[0]) * Rb()); }
+      // (an urban village's its own rail, the metro's `village`: each house rolls its own, village.js; its median the middle)
+      if (kind === 'village') { [rail[0], rail[1]] = (M.village ?? VILLAGE).storeys; median = Math.round((rail[0] + rail[1]) / 2); }
       const b = { id, rect, area: a, kind, ring, sides: c.sides, storeys: { median: r3(median), rail }, ...(faith ? { faith } : {}), ...(urban ? { urban: true } : {}), ...(c.whole ? { whole: c.whole } : {}) };
       // a building going up: what it becomes, and how far it has risen
       if (kind === 'construction') { const P0 = CARDS.construction.progress; b.becomes = becomes; b.progress = r3(P0[0] + (P0[1] - P0[0]) * Rb()); }
@@ -247,13 +271,28 @@ export function blocksOf(d) {
         // the podium, and a tower or two on its corners past the block's median (the core's tail)
         const T = CARDS.tower, pod = Math.round(T.podium[0] + (T.podium[1] - T.podium[0]) * Rb()), n = 1 + (Rb() < T.towers.second ? 1 : 0);
         const corners = [[0, 0], [1, 1], [1, 0], [0, 1]], first = Math.floor(Rb() * 4);
+        // (a metro's skybridges, `skybridge`: a share of its two-tower blocks stand their towers side by side along the
+        // block's longer side, not across it, to be bridged; rolled only where the metro says so)
+        const SB = M.skybridge, paired = n === 2 && !!SB && Rb() < SB.share, longX = rect[2] - rect[0] >= rect[3] - rect[1];
+        const cornerOf = (t) => { const c = corners[first]; return t === 0 || !paired ? corners[(first + t * 2) % 4] : longX ? [1 - c[0], c[1]] : [c[0], 1 - c[1]]; };
+        // (a pair's gap, at most a share of its side's length; each tower slim enough to leave it, however small the block)
+        const L = longX ? rect[2] - rect[0] : rect[3] - rect[1], g = paired ? Math.min(SB.gap[0] + (SB.gap[1] - SB.gap[0]) * Rb(), L * 0.3) : 0;
         b.podium = pod;
         b.towers = Array.from({ length: n }, (_, t) => {
-          const [cx, cy] = corners[(first + t * 2) % 4], s = Math.min(T.towers.side[0] + (T.towers.side[1] - T.towers.side[0]) * Rb(), (rect[2] - rect[0]) / 2, (rect[3] - rect[1]) / 2);
+          const [cx, cy] = cornerOf(t), s = Math.min(T.towers.side[0] + (T.towers.side[1] - T.towers.side[0]) * Rb(), (rect[2] - rect[0]) / 2, (rect[3] - rect[1]) / 2, paired ? (L - g) / 2 : Infinity);
           const tx = cx ? rect[2] - s : rect[0], ty = cy ? rect[3] - s : rect[1];
           const storeys = Math.round(Math.min(rail[1], Math.max(pod + 4, median * Math.exp(T.towers.tail * Math.abs(gauss(Rb))))));
           return { rect: [tx, ty, tx + s, ty + s].map(r3), storeys };
         });
+        if (paired) {
+          // (drawn together to their gap about the side's middle, as a pair of towers built as one is)
+          const [i0, i1] = longX ? [0, 2] : [1, 3], mid = (rect[i0] + rect[i1]) / 2;
+          const [P, Q] = b.towers[0].rect[i0] <= b.towers[1].rect[i0] ? b.towers : [b.towers[1], b.towers[0]];
+          const sp = P.rect[i1] - P.rect[i0], sq = Q.rect[i1] - Q.rect[i0];
+          if (Q.rect[i0] - P.rect[i1] > g) { P.rect[i1] = r3(mid - g / 2); P.rect[i0] = r3(mid - g / 2 - sp); Q.rect[i0] = r3(mid + g / 2); Q.rect[i1] = r3(mid + g / 2 + sq); }
+          const br = bridgesOf(b.towers, SB, Rb);
+          if (br.length) b.bridges = br;
+        }
       }
       // its ground: its segment's shares of its area, the remainder to its largest
       const shares = segmentShares(kind, P), keys = Object.keys(shares), surfaces = {};

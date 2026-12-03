@@ -7,9 +7,13 @@
  *
  *   ESTATE           the card's defaults (a metro's `estate` changes them): its forms' weights (`slab` a long plate,
  *                    `tower` a point tower in a row of them), a slab's depth and its run, a tower's sides, `sun` (a row's
- *                    gap over its height), its `setback` inside the block, its storeys' rail
- *   estateOf(rect, storeys, E, R, storey) → { form, masses: [{ rect, storeys }], lots: [rect], courts: [rect] }
- *     rect the block [x0, y0, x1, y1]; storeys its median; R the block's dice; storey a floor's height (m)
+ *                    gap over its height), its `setback` inside the block, its storeys' rail; and (opt-in) its `rim`,
+ *                    { storeys: [lo, hi], depth }: a strip of shops along the sides it fronts its streets on (the
+ *                    Chinese compound's 底商), its rows set back behind it
+ *   estateOf(rect, storeys, E, R, storey, fronts?) → { form, masses: [{ rect, storeys }], lots: [rect], courts: [rect],
+ *                    rims: [{ rect, storeys }] }
+ *     rect the block [x0, y0, x1, y1]; storeys its median; R the block's dice; storey a floor's height (m); fronts the
+ *     sides ('n', 'e', 's', 'w') its rim stands on (none, no rim)
  *
  * Pure: every length in metres, the dice the block's own.
  */
@@ -25,13 +29,18 @@ export const ESTATE = Object.freeze({
 export const ESTATE_FORMS = Object.freeze(['slab', 'tower']);
 // (the least gap between two rows however low they are, and between two buildings along a row; a slab's least run)
 const LEAST = Object.freeze({ gap: 16, apart: 10, run: 28, lot: 6 });
+// (a rim's walk at its street, and the yard behind it before the rows, m)
+const RIM = Object.freeze({ walk: 3, yard: 8 });
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const roll = (R, [lo, hi]) => lo + (hi - lo) * R();
 
-export function estateOf(rect, storeys, E, R, storey) {
-  const S = E.setback, [x0, y0, x1, y1] = [rect[0] + S, rect[1] + S, rect[2] - S, rect[3] - S], iw = x1 - x0, ih = y1 - y0;
-  const out = { form: 'slab', masses: [], lots: [], courts: [] };
+export function estateOf(rect, storeys, E, R, storey, fronts = []) {
+  const S = E.setback, rim = E.rim && fronts.length ? E.rim : null, F = new Set(rim ? fronts : []);
+  // (its rows behind its rim where it has one: the rim's walk, its depth, its yard)
+  const back = (k) => (F.has(k) ? Math.max(S, RIM.walk + rim.depth + RIM.yard) : S);
+  const [x0, y0, x1, y1] = [rect[0] + back('w'), rect[1] + back('s'), rect[2] - back('e'), rect[3] - back('n')], iw = x1 - x0, ih = y1 - y0;
+  const out = { form: 'slab', masses: [], lots: [], courts: [], rims: [] };
   if (iw < 12 || ih < 10) return out;
   const es = Object.entries(E.form).filter(([, w]) => w > 0), t = es.reduce((a, [, w]) => a + w, 0);
   let u = R() * t, form = es[es.length - 1][0];
@@ -59,5 +68,13 @@ export function estateOf(rect, storeys, E, R, storey) {
     if (room >= LEAST.lot + 2) out.lots.push([x0, top + 1, x1, top + 1 + Math.min(14, room * 0.4)].map(r3));
     if (j + 1 < n && room >= 24) { const cw = Math.min(30, iw * 0.4), cd = Math.min(18, room * 0.35), cy = top + room * 0.62; out.courts.push([(x0 + x1 - cw) / 2, cy - cd / 2, (x0 + x1 + cw) / 2, cy + cd / 2].map(r3)); }
   });
+  // its rim: a strip along each side it fronts, the east and west ones stopping short of the north and south ones
+  if (rim) {
+    const w = RIM.walk, dp = rim.depth, st = Math.max(1, Math.round(roll(R, rim.storeys))), [a0, b0, a1, b1] = rect;
+    const yl = F.has('s') ? b0 + w + dp : b0 + w, yh = F.has('n') ? b1 - w - dp : b1 - w;
+    const strips = { s: [a0 + w, b0 + w, a1 - w, b0 + w + dp], n: [a0 + w, b1 - w - dp, a1 - w, b1 - w], w: [a0 + w, yl, a0 + w + dp, yh], e: [a1 - w - dp, yl, a1 - w, yh] };
+    // (each as long as twice its depth at least, else none)
+    for (const k of ['s', 'e', 'n', 'w']) { const q = strips[k], run = k === 's' || k === 'n' ? q[2] - q[0] : q[3] - q[1]; if (F.has(k) && run >= 2 * dp) out.rims.push({ rect: q.map(r3), storeys: st }); }
+  }
   return out;
 }

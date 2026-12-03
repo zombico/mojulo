@@ -55,6 +55,7 @@ const GREEN_OF = Object.freeze({
   seoul: { street: 0.35, median: 0.2, park: 0.85, plaza: 0.45, court: 0.4, stride: 10, walk: 2.6, palms: 0, conifers: 0.15, shrubs: 0.45, trees: ['cherry', 'beech'], conifer: 'pine', palm: 'date' },
   taipei: { street: 0.5, median: 0.5, park: 0.9, plaza: 0.5, court: 0.4, stride: 9, walk: 2.4, palms: 0.25, conifers: 0, shrubs: 0.5, trees: ['schefflera', 'cherry'], conifer: 'fir', palm: 'coconut' },
   shanghai: { street: 0.6, median: 0.45, park: 0.85, plaza: 0.55, court: 0.5, stride: 8, walk: 2.6, palms: 0, conifers: 0.1, shrubs: 0.45, trees: ['beech', 'cherry'], conifer: 'pine', palm: 'date' },
+  shenzhen: { street: 0.75, median: 0.7, park: 0.85, plaza: 0.55, court: 0.5, stride: 8, walk: 2.6, palms: 0.25, conifers: 0.1, shrubs: 0.45, trees: ['beech', 'cherry'], conifer: 'pine', palm: 'date' },
   bangkok: { street: 0.5, median: 0.6, park: 0.9, plaza: 0.5, court: 0.5, stride: 9, walk: 2.2, palms: 0.45, conifers: 0, shrubs: 0.45, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
   hanoi: { street: 0.7, median: 0.5, park: 0.9, plaza: 0.55, court: 0.5, stride: 8, walk: 2.2, palms: 0.2, conifers: 0, shrubs: 0.4, trees: ['schefflera', 'beech'], conifer: 'fir', palm: 'coconut' },
   manila: { street: 0.5, median: 0.6, park: 0.85, plaza: 0.55, court: 0.5, stride: 9, walk: 2.2, palms: 0.55, conifers: 0, shrubs: 0.45, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },

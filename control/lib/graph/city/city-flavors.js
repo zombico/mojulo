@@ -203,6 +203,26 @@ export const CITY_FLAVORS = {
     tower: { h: [60, 180], slender: [5, 9] },
     street: { centreLine: '#e2b53a' },
   },
+  // (a tier-one Chinese city: blue-green and silver curtain walls over pale stone, its towers tapering in setbacks)
+  shenzhen: {
+    label: 'Shenzhen', locale: 'east-asia', climate: 'tropical',
+    skin: {
+      mix: { glass: [0.35, 1.6, 0], stone: [0.45, 0, 0], brick: [0, 0, 0.1] },
+      glass: [['#4f6a78', '#c9ced2'], ['#5b7884', '#e0e3e5'], ['#46606e', '#9aa3a9'], ['#6d8a96', '#d5d9dc'], ['#3f5866', '#b8bec2']],
+      stone: [['#39414a', '#d9d6ce'], ['#3c444c', '#c8c5bd'], ['#384049', '#e4e1d8'], ['#3e454d', '#bab8b2'], ['#3a424a', '#d3cbbb']],
+      stoneRhythm: ['grid', 'banded', 'punched'],
+      brick: TILE,
+    },
+    facade: {
+      sign: { p: 0.55, palette: NEON },
+      blades: { p: 0.3, minFloors: 3, maxFloors: 8, palette: NEON },
+      balcony: { p: 0.35, types: ['slab'], bays: ['alt', 'col'] },
+      kit: [{ item: 'water-tank', p: 0.3, minFloors: 4 }],
+    },
+    height: { core: 16, edge: 5, slender: 10 },
+    tower: { h: [90, 300], slender: [6, 10], shapes: [0.55, 0.8, 0.92] },   // setbacks and spires, few cylinders
+    street: { centreLine: '#e2b53a' },
+  },
   bangkok: {
     label: 'Bangkok', locale: 'southeast-asia', climate: 'tropical',
     skin: {
@@ -311,7 +331,7 @@ export const FLAVOR_ALIASES = {
   'southeast-asia': 'southeast-asia', sea: 'southeast-asia', singapore: 'southeast-asia', jakarta: 'southeast-asia',
   seoul: 'seoul', korea: 'seoul', 'south-korea': 'seoul', busan: 'seoul', korean: 'seoul',
   taipei: 'taipei', taiwan: 'taipei', kaohsiung: 'taipei', taichung: 'taipei', taiwanese: 'taipei',
-  shanghai: 'shanghai', china: 'shanghai', beijing: 'shanghai', shenzhen: 'shanghai', guangzhou: 'shanghai', chinese: 'shanghai',
+  shanghai: 'shanghai', china: 'shanghai', beijing: 'shanghai', shenzhen: 'shenzhen', guangzhou: 'shenzhen', 'tier-one-china': 'shenzhen', chinese: 'shanghai',
   bangkok: 'bangkok', thailand: 'bangkok', thai: 'bangkok', 'chiang-mai': 'bangkok',
   hanoi: 'hanoi', vietnam: 'hanoi', 'ho-chi-minh-city': 'hanoi', saigon: 'hanoi', vietnamese: 'hanoi',
   manila: 'manila', philippines: 'manila', cebu: 'manila', 'quezon-city': 'manila', filipino: 'manila',
