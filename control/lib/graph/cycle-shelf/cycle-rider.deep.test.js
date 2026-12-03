@@ -5,7 +5,7 @@
  * takes half a minute to build, so this is the deep tier.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { CYCLE_ARCHETYPES, assembleCycle } from './index.js';
+import { CYCLE_ARCHETYPES, CYCLE_ODM, assembleCycle } from './index.js';
 import { POSTURES, postureOf, riderOn, solveRider } from './cycle-rider.js';
 import { cycleInstanceFaces } from './cycle-figure.js';
 
@@ -29,6 +29,28 @@ describe('every machine, ridden in its posture', () => {
     const { report } = await solveRider(R, assembleCycle(id).readout.rider, 'mxStand');
     expect(report.reached).toBe(true);
   });
+});
+
+// (the machines with a roof over their rider: a cab's canopy, a sidecar's cab; one of each builder, picked in code)
+const ROOFED = Object.values(Object.keys(CYCLE_ARCHETYPES).reduce((by, id) => {
+  const fam = CYCLE_ARCHETYPES[id].layout.map((e) => CYCLE_ODM[e.sku]).find((r) => r.kind === 'cycle-cab' || (r.kind === 'cycle-sidecar' && r.build.family === 'cab'));
+  if (fam && !by[fam.kind]) by[fam.kind] = id;
+  return by;
+}, {}));
+
+describe('a rider under a roof', () => {
+  it.each(ROOFED)('%s: its driver\'s head clears the roof over it', async (id) => {
+    const rider = assembleCycle(id).readout.rider, { faces } = await riderOn(id, { rider }), bare = await cycleInstanceFaces({ archetype: id });
+    let top = -Infinity;
+    for (const f of faces) for (const p of f.corners) top = Math.max(top, p[2]);
+    // (the head: the rider's points within a quarter metre of its top; what of the machine stands over them)
+    const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    for (const f of faces) for (const p of f.corners) if (p[2] > top - 0.25) for (const k of [0, 1]) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+    let over = Infinity;
+    for (const f of bare.faces) for (const p of f.corners) if (p[2] > top - 0.4 && p[0] >= lo[0] && p[0] <= hi[0] && p[1] >= lo[1] && p[1] <= hi[1]) over = Math.min(over, p[2]);
+    expect(ROOFED.length).toBeGreaterThan(1);
+    expect(over, `${id}: the roof's underside over the head`).toBeGreaterThan(top + 0.03);
+  }, 180000);
 });
 
 describe('a rider drawn', () => {

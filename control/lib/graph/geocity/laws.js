@@ -169,7 +169,7 @@ export function geocityLaws(d) {
   out.push({ law: 'caps', ok: !off.length, value: off.length ? off.map((r) => r.id).join(', ') : Object.entries(rm).filter(([, v]) => v).map(([k, v]) => `${k} ${v.join('–')}`).join(', '), want: 'inside each rail' });
   const depth = M.heights.corridor.depth, thin = built.filter((r) => { const i = interiorOf(r, depth); return i[2] - i[0] <= 0 || i[3] - i[1] <= 0; });
   out.push({ law: 'interior', ok: !thin.length, value: thin.length ? thin.map((r) => r.id).join(', ') : 'every one', want: `> ${depth} m frontages` });
-  const P = M.green.park, asked = built.filter((r) => r.green * P.share[r.ring] >= P.least), want = asked.reduce((s, r) => s + r.green * P.share[r.ring], 0);
+  const P = M.green.park, asked = built.filter((r) => !r.geotown && r.green * P.share[r.ring] >= P.least), want = asked.reduce((s, r) => s + r.green * P.share[r.ring], 0);
   const placed = built.reduce((s, r) => s + (r.parkRect?.area ?? 0), 0);
   const stray = built.filter((r) => r.parkRect && !within(r.parkRect.rect, r.rect));
   out.push({ law: 'parks', ok: !stray.length && placed >= 0.9 * want - 1, value: `${built.filter((r) => r.parkRect).length} parks, ${Math.round(placed / 1e4)} of ${Math.round(want / 1e4)} ha asked${stray.length ? `; ${stray.map((r) => r.id).join(', ')} astray` : ''}`, want: '≥ 90%, inside' });
@@ -187,13 +187,14 @@ export function geocityLaws(d) {
   const whole = lots.filter((b) => !b.id.endsWith('.b'));
   const offPitch = whole.filter((b) => { const R0 = b.whole ?? b.rect, [rx, ry] = isInd(b) ? [M.industry.block, M.industry.block] : rail(b.ring), w = R0[2] - R0[0], h = R0[3] - R0[1]; return w < 0.5 * rx[0] || w > 1.5 * rx[1] || h < 0.5 * ry[0] || h > 1.5 * ry[1]; });
   out.push({ law: 'pitch', ok: offPitch.length <= 0.1 * whole.length, value: `${offPitch.length} of ${whole.length} off their ring's length`, want: '≤ 10%' });
-  const ANY = ['construction', 'parking', 'vacant', 'geotown', 'worship', 'cemetery'], OF = { core: ['tower', 'podium', 'square', ...ANY], frame: ['midrise', 'slab', 'lowrise', 'apartments', 'main-street', ...ANY], outskirts: ['houses', 'main-street', 'edge', 'lowrise', 'apartments', 'garden', 'school', ...ANY] };
+  const ANY = ['construction', 'parking', 'vacant', 'geotown', 'worship', 'cemetery'], OF = { core: ['tower', 'podium', 'square', ...ANY], frame: ['midrise', 'slab', 'lowrise', 'apartments', 'main-street', 'estate', 'village', ...ANY], outskirts: ['houses', 'main-street', 'edge', 'lowrise', 'apartments', 'garden', 'school', 'estate', 'village', ...ANY] };
   OF.industry = ['works', 'warehouse', 'storage', 'tanks', 'substation', ...ANY];
   const wrong = lots.filter((b) => !OF[isInd(b) ? 'industry' : b.ring].includes(b.kind));
   // (an industrial neighbourhood's civic block its substation, every one of them)
   const civicLess = built.filter((r) => (r.industrial ? !r.blocks.some((b) => b.kind === 'substation') : r.builds !== 'frame' && r.blocks.filter((b) => b.kind !== 'park').length >= M.streets.civic && !r.blocks.some((b) => b.kind === 'square' || b.kind === 'school')));
   out.push({ law: 'segments', ok: !wrong.length && civicLess.length <= Math.ceil(0.2 * built.length), value: `${Object.entries(lots.reduce((m, b) => ({ ...m, [b.kind]: (m[b.kind] ?? 0) + 1 }), {})).map(([k, n]) => `${k} ${n}`).join(', ')}${wrong.length ? `; ${wrong.length} off their ring` : ''}${civicLess.length ? `; no civic block in ${civicLess.map((r) => r.id).join(', ')}` : ''}`, want: 'each its ring\'s' });
-  const short = built.filter((r) => r.soft < 0.9 * r.green);
+  // (a neighbourhood given to the geotown keeps its own green by its own laws: a machi's courts and gardens, never a lawn)
+  const short = built.filter((r) => !r.geotown && r.soft < 0.9 * r.green);
   out.push({ law: 'soft', ok: short.length <= Math.ceil(0.2 * built.length), value: `${Math.round(L.green.soft / 1e4)} ha green ground${short.length ? `; ${short.length} short of their quota (${short.slice(0, 5).map((r) => r.id).join(', ')}${short.length > 5 ? '…' : ''})` : ''}`, want: '≥ 90% each, most of them' });
   const towers = lots.flatMap((b) => (b.towers ?? []).map((t) => ({ ...t, b })));
   const badT = towers.filter((t) => t.storeys <= t.b.podium || t.storeys > t.b.storeys.rail[1]);
@@ -203,7 +204,7 @@ export function geocityLaws(d) {
   if (towns.length) {
     const over = towns.filter((r) => !r.geotown.fits).map((r) => r.id), off = towns.flatMap((r) => r.geotown.design.laws.filter((l) => !l.ok).map((l) => `${r.id} ${l.law}`));
     // (a town's own laws are its own advice, read beside it: the metro holds it to standing inside its neighbourhood)
-    out.push({ law: 'geotowns', ok: !over.length, value: `${towns.map((r) => `${r.id} ${r.geotown.design.spec.evoke === 'metro' ? r.geotown.design.spec.grid.join('×') : r.geotown.design.spec.evoke === 'segment' ? `a ${r.geotown.spec.segment ?? 'houses'} segment` : 'a neighbourhood'}`).join(', ')}${over.length ? `; ${over.join(', ')} past their place` : ''}${off.length ? `; their own advice: ${off.join(', ')}` : ''}`, want: 'each inside its neighbourhood or its block' });
+    out.push({ law: 'geotowns', ok: !over.length, value: `${towns.map((r) => `${r.id} ${r.geotown.design.spec.plan === 'machi' ? `a machi of ${r.geotown.design.spec.layout.join('/')}` : r.geotown.design.spec.evoke === 'metro' ? r.geotown.design.spec.grid.join('×') : r.geotown.design.spec.evoke === 'segment' ? `a ${r.geotown.spec.segment ?? 'houses'} segment` : 'a neighbourhood'}`).join(', ')}${over.length ? `; ${over.join(', ')} past their place` : ''}${off.length ? `; their own advice: ${off.join(', ')}` : ''}`, want: 'each inside its neighbourhood or its block' });
   }
   return out;
 }
