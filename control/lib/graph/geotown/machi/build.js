@@ -616,22 +616,6 @@ export function templeOf(S, Rg, R) {
   return built(out, [[u0 - 1.2, v0 - 2.2, u1 + 1.2, v1 + 0.8, RF.top]], [(u0 + u1) / 2, v0 - 3], RF.top);
 }
 
-/** A parked scooter's template (its nose along +y, its middle at the ground's origin): its tinted body and its trim, each
- *  face its corners and its fill (the page tints the pale body by its transform). */
-export function scooterTemplate() {
-  const shade = { up: 1, side: 0.8, down: 0.5 }, tone = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}`;
-  const bx = (x0, x1, y0, y1, z0, z1, hex) => [
-    { corners: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], fill: tone(hex, shade.up) },
-    { corners: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], fill: tone(hex, shade.side) }, { corners: [[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], fill: tone(hex, shade.side) },
-    { corners: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], fill: tone(hex, shade.side) }, { corners: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], fill: tone(hex, shade.side) },
-  ];
-  const W = '#ffffff', K = '#26282b';
-  return {
-    paint: [...bx(-0.21, 0.21, -0.82, -0.2, 0.32, 0.72, W), ...bx(-0.18, 0.18, -0.25, 0.32, 0.24, 0.34, W), ...bx(-0.22, 0.22, 0.3, 0.44, 0.28, 0.98, W), ...bx(-0.09, 0.09, 0.38, 0.5, 0.95, 1.08, W)],
-    trim: [...bx(-0.06, 0.06, -0.86, -0.38, 0, 0.46, K), ...bx(-0.06, 0.06, 0.4, 0.86, 0, 0.46, K), ...bx(-0.17, 0.17, -0.76, -0.16, 0.72, 0.83, K), ...bx(-0.36, 0.36, 0.41, 0.47, 1.04, 1.09, K), ...bx(-0.07, 0.07, 0.44, 0.5, 0.82, 0.92, '#eceadf')],
-  };
-}
-
 // ── KOREA's buildings ─────────────────────────────────────────────────────────────────────────────────────────────────
 /** A red church cross on a roof at (u, v, z): its post and its arm (lit red). */
 const crossAt = (u, v, z, C) => [...box(u - 0.12, v - 0.12, u + 0.12, v + 0.12, z, z + 4.2, 'cross', C.cross), ...box(u - 0.9, v - 0.12, u + 0.9, v + 0.12, z + 2.8, z + 3.1, 'cross', C.cross)];
@@ -1490,4 +1474,190 @@ export function tajugOf(S, Rg, R) {
   const [pu, pv0] = S.pool;
   out.push(...box(pu - 3.2, pv0 - 1.8, pu + 3.2, pv0 + 1.8, 0, 0.5, 'marble', '#d8d4cb'), F([[pu - 2.9, pv0 - 1.5, 0.52], [pu + 2.9, pv0 - 1.5, 0.52], [pu + 2.9, pv0 + 1.5, 0.52], [pu - 2.9, pv0 + 1.5, 0.52]], [0, 0, 1], 'water', '#5a8aa0'));
   return built(out, [[su0 - 0.6, sv0 - 0.6, su1 + 0.6, v1 + 0.6, crown + 1.9], [tu - 2.0, tv - 2.0, tu + 2.0, tv + 2.0, TR.top + 0.9], [pu - 3.2, pv0 - 1.8, pu + 3.2, pv0 + 1.8, 0.5]], [m, sv0 - 1.5], crown + 1.9);
+}
+
+// ── INDIA's buildings ──────────────────────────────────────────────────────────────────────────────────────────────
+/** A hex colour darkened by f (0–1). */
+const dim = (hex, f) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('')}`;
+/** A stone sunshade (a chhajja) out from a front plane v = 0 at z, `p` deep over [u0, u1], its brackets under it. */
+function chhajjaAt(u0, u1, z, p, hex) {
+  const out = box(u0, -p, u1, 0, z - 0.12, z, 'stone', hex, ['+v']);
+  const n = Math.max(2, Math.round((u1 - u0) / 1.3));
+  for (let i = 0; i <= n; i++) { const u = Math.min(u1 - 0.12, Math.max(u0, u0 + ((u1 - u0 - 0.12) * i) / n)); out.push(...box(u, -p * 0.7, u + 0.12, 0, z - 0.45, z - 0.12, 'stone', hex, ['+v'])); }
+  return out;
+}
+/** A jharokha: a balcony window out from a front plane v = 0 over [u - w/2, u + w/2] from z, on its corbel, its lattice
+ *  (jali) screen, its little hipped canopy and its finial. */
+function jharokhaAt(u, z, w, screen, trim) {
+  const u0 = u - w / 2, u1 = u + w / 2, d = 0.75, h = 1.7, out = [];
+  out.push(...box(u0 + 0.15, -d * 0.6, u1 - 0.15, 0, z - 0.45, z, 'stone', trim, ['+v']), ...box(u0, -d, u1, 0, z, z + 0.25, 'stone', trim, ['+v']));
+  for (const [a, b] of [[u0, u0 + 0.14], [u1 - 0.14, u1]]) out.push(...box(a, -d, b, -d + 0.14, z + 0.25, z + h, 'stone', trim));
+  out.push(F([[u0 + 0.14, -d + 0.07, z + 0.25], [u1 - 0.14, -d + 0.07, z + 0.25], [u1 - 0.14, -d + 0.07, z + h], [u0 + 0.14, -d + 0.07, z + h]], [0, -1, 0], 'recess', '#2a2420'));
+  out.push(...grille(u0 + 0.14, u1 - 0.14, z + 0.25, z + 1.0, -d + 0.02, screen));
+  for (const s of [-1, 1]) out.push(F([[u + s * w / 2, -d, z + 0.25], [u + s * w / 2, 0, z + 0.25], [u + s * w / 2, 0, z + h], [u + s * w / 2, -d, z + h]], [s, 0, 0], 'stone', trim));
+  const RF = hipRoof({ u0, u1, v0: -d, v1: 0, z0: z + h, pitch: 38, o: 0.18, hex: trim, ridgeHex: trim, under: '#4a3a30', role: 'stone' });
+  out.push(...RF.faces, ...beam([u, -d / 2, RF.top - 0.1], [u, -d / 2, RF.top + 0.35], 0.04, 'gold', '#d8a63c'));
+  return out;
+}
+/** A chhatri: a little domed pavilion on four posts at (u, v) on a roof at z, its half-width r. */
+function chhatriAt(u, v, z, r, hex) {
+  const out = [];
+  for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(...box(u + su * r - (su > 0 ? 0.16 : 0), v + sv * r - (sv > 0 ? 0.16 : 0), u + su * r + (su < 0 ? 0.16 : 0), v + sv * r + (sv < 0 ? 0.16 : 0), z, z + 1.5, 'stone', hex, ['top']));
+  out.push(...box(u - r - 0.15, v - r - 0.15, u + r + 0.15, v + r + 0.15, z + 1.5, z + 1.72, 'stone', hex), ...domeAt(u, v, z + 1.72, r * 0.9, hex, { n: 10, bands: 4, swell: 1.05, role: 'stone' }));
+  return out;
+}
+
+/**
+ * A HAVELI of the old bazaar on its apron: two or three storeys of lime plaster washed pink, ochre or indigo, a band of
+ * white trim at each floor; its shop open on its plinth (the otla) behind its timber leaves under a stone sunshade (the
+ * chhajja), or its carved arched door; a jharokha out over the lane on its first storey between arched windows behind
+ * their screens, a sunshade over each storey; a parapet of merlons round its flat roof, a domed chhatri on some, a
+ * black water tank on some.
+ */
+export function haveliOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, g = 3.4, uh = 3.0, n = P.storeys, top = g + (n - 1) * uh;
+  const face = pick(R, C.haveli), trim = C.haveliTrim, scr = pick(R, C.jharokha), at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) }));
+  // its otla: a plinth of sandstone over its apron, the shop raised on it
+  out.push(...box(0.05, 0.1, w - 0.05, v0, 0, 0.45, 'stone', C.sandstone, ['+v']));
+  out.push(...box(0, v0, w, v1, 0, top, 'plaster', face, ['top']));
+  if (R() < 0.65) {
+    // (its shop: open on its otla behind its timber leaves folded back, its board over it)
+    out.push(...at([panel(0.3, w - 0.3, 0.45, g - 0.55, -0.01, 'recess', C.recess), panel(0.3, 0.75, 0.45, g - 0.55, -0.03, 'timber', '#6a4a32'), panel(w - 0.75, w - 0.3, 0.45, g - 0.55, -0.03, 'timber', '#6a4a32')]));
+    out.push(...at(box(0.4, -0.12, w - 0.4, -0.02, g - 0.5, g - 0.15, 'sign', pick(R, C.sign), ['+v'])));
+  } else {
+    // (its carved arched door, its grilled window)
+    const du = R() < 0.5 ? 0.5 : w - 1.7;
+    out.push(...at([panel(du - 0.2, du + 1.4, 0.45, 2.95, -0.01, 'stone', C.sandstone), ...archAt(du, du + 1.2, 0.45, 2.4, -0.02, 0.45, '#5a3e2a')]));
+    const [wa, wb] = du < w / 2 ? [2.2, w - 0.5] : [0.5, w - 2.2];
+    if (wb - wa > 0.7) out.push(...at([...archAt(wa, wb, 1.2, 2.4, -0.02, 0.3, C.recess), ...grille(wa, wb, 1.2, 2.4, 0.06, scr)]));
+  }
+  out.push(...at(chhajjaAt(0, w, g - 0.05, 0.7, C.sandstone)));
+  // its storeys: a band of trim at each floor; its jharokha on its first, arched windows behind their screens
+  for (let f = 1; f < n; f++) {
+    const z = g + (f - 1) * uh;
+    out.push(...at([panel(0, w, z - 0.05, z + 0.12, -0.012, 'cornice', trim)]));
+    const jw = Math.min(1.8, w - 1.8), jh = f === 1 && jw >= 1.2 && R() < 0.8;
+    if (jh) out.push(...at(jharokhaAt(w / 2, z + 0.5, jw, scr, trim)));
+    const slots = jh ? [[0.35, w / 2 - jw / 2 - 0.25], [w / 2 + jw / 2 + 0.25, w - 0.35]] : (w >= 4 ? [[0.6, w / 2 - 0.3], [w / 2 + 0.3, w - 0.6]] : [[0.6, w - 0.6]]);
+    for (const [a, b0] of slots) { const b = Math.min(b0, a + 1.0); if (b - a >= 0.45) out.push(...at([...archAt(a, b, z + 0.8, z + 2.1, -0.02, 0.28, C.recess), ...grille(a, b, z + 0.8, z + 2.1, 0.04, scr)])); }
+    if (f < n - 1 || R() < 0.5) out.push(...at(chhajjaAt(0, w, z + uh - 0.1, 0.45, C.sandstone)));
+  }
+  // its parapet of merlons round its flat roof; a chhatri or a tank on some
+  out.push(...flatRoof(0, v0, w, v1, top, { ...C, concrete: face }));
+  for (let u = 0.2; u < w - 0.25; u += 0.6) out.push(...box(u, v0, u + 0.3, v0 + 0.18, top + STOREY.parapet, top + STOREY.parapet + 0.32, 'plaster', trim));
+  let H = top + STOREY.parapet + 0.32;
+  if (w >= 5 && R() < 0.25) { out.push(...chhatriAt(w / 2, v0 + 2.2, top, 1.0, trim)); H = top + 1.72 + 1.2; }
+  else if (R() < 0.5) out.push(...tankAt(w - 1.0, v1 - 1.3, top, C));
+  return built(out, [[0, v0, w, v1, H]], [w / 2, v0], H);
+}
+
+/**
+ * A SHOP-HOUSE (a dukaan) on its apron, built up a storey at a time: three or four storeys painted bright, its shop
+ * behind a rolling shutter (rolled up on some, the shop lit behind) under its signboard and a concrete sunshade, a tarp
+ * over its apron on some; its upper windows behind grilles, a balcony and an air conditioner on some; a flat roof behind
+ * its parapet and a black water tank on it, or on the region's `unfinished` share its top storey bare and its rebar out.
+ */
+export function dukaanOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [, v0, , v1] = P.body, g = 3.4, uh = 3.0, n = P.storeys, top = g + (n - 1) * uh, face = pick(R, C.dukaan), gr = pick(R, C.grille);
+  const at = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) })), zg = g - 0.6, bare = R() < (Rg.unfinished ?? 0), finished = bare ? top - uh : top;
+  out.push(...box(0, v0, w, v1, 0, top, 'block', '#a29f98', ['-v', 'top']), ...at([panel(0, w, g, finished, 0, 'paint', face), panel(0, w, 0, g, 0, 'concrete', C.concrete)]));
+  if (bare) out.push(...at([panel(0, w, finished, top, 0, 'block', '#a8a59e'), panel(0.4, w - 0.4, finished + 0.6, top - 0.4, -0.01, 'recess', '#3a3836')]));
+  // its shutter: rolled up on some, the shop behind; down on the rest, its ribs
+  if (R() < 0.6) out.push(...at([panel(0.2, w - 0.2, 0.02, zg, -0.01, 'recess', C.recess), panel(0.2, w - 0.2, zg - 0.3, zg, -0.03, 'shutter', C.shutter)]));
+  else { out.push(...at([panel(0.2, w - 0.2, 0.02, zg, -0.02, 'shutter', C.shutter)])); for (let z = 0.25; z < zg; z += 0.18) out.push(...at([panel(0.2, w - 0.2, z - 0.012, z + 0.012, -0.03, 'recess', '#6a6e72')])); }
+  out.push(...at(box(0.05, -0.25, w - 0.05, -0.03, zg + 0.05, g - 0.05, 'sign', pick(R, C.sign), ['+v'])), ...at(chhajjaAt(0, w, g + 0.05, 0.6, C.concrete)));
+  if (R() < 0.35) out.push(...at(awningAt(0.1, w - 0.1, P.apron, 2.7, pick(R, C.tarp))));
+  for (let f = 1; f < n; f++) {
+    const z = g + (f - 1) * uh;
+    if (bare && f === n - 1) break;
+    out.push(...at([panel(0.5, w - 0.5, z + 0.75, z + 2.2, -0.02, 'glass', C.glass), ...grille(0.45, w - 0.45, z + 0.7, z + 2.25, 0.12, gr), ...chhajjaAt(0.2, w - 0.2, z + 2.45, 0.4, C.concrete)]));
+    if (R() < 0.35) out.push(...at([...box(0.1, -0.9, w - 0.1, 0, z - 0.15, z, 'concrete', face, []), ...box(0.1, -0.9, w - 0.1, -0.86, z, z + 1.0, 'rail', gr, ['top'])]));
+    if (R() < 0.45) { const u = R() < 0.5 ? 0.25 : w - 1.05; out.push(...at(box(u, -0.5, u + 0.8, -0.13, z + 0.1, z + 0.65, 'alu', '#e4e6e7'))); }
+  }
+  if (bare) { out.push(...rebarAt(0, v0, w, v1, top)); return built(out, [[0, v0, w, v1, top + 1.3]], [w / 2, v0], top + 1.3); }
+  out.push(...flatRoof(0, v0, w, v1, top, { ...C, concrete: face }));
+  if (R() < 0.8) out.push(...tankAt(w / 2, v1 - 1.4, top, C));
+  return built(out, [[0, v0, w, v1, top + STOREY.parapet]], [w / 2, v0], top + STOREY.parapet);
+}
+
+/** A KOTHI behind its yard: one or two storeys painted, its windows behind grilles, its porch slab on two columns before
+ *  its door, a balcony on its upper storey; its flat roof behind its parapet and its black tank; its boundary wall on
+ *  the lane between its piers, their caps, and its iron gate across its car's way. */
+export function kothiOf(pl, Rg, R) {
+  const { w, plan: P } = pl, C = Rg.paint, out = [], [u0, v0, u1, v1] = P.body, uh = 3.2, top = uh * P.storeys, face = pick(R, C.kothi), gr = pick(R, C.grille), wall = pick(R, C.boundary), gate = pick(R, C.gate);
+  const pv = (fs) => fs.map((f) => ({ ...f, c: f.c.map(([u, v, z]) => [u, v0 + v, z]) })), su = P.slots[0][0], mu = (u0 + u1) / 2;
+  out.push(...box(u0, v0, u1, v1, 0, top, 'plaster', face, ['top']));
+  // its porch on the side its car leaves clear, its door under it; its balcony over it on a second storey
+  const tu = su < w / 2 ? (mu + u1) / 2 : (u0 + mu) / 2, th = Math.min(1.5, (u1 - u0) / 4), td = Math.min(2.2, v0 - 0.6);
+  out.push(panel(tu - 0.6, tu + 0.6, 0.02, 2.4, v0 - 0.02, 'gate', '#6a4a32'));
+  out.push(...box(tu - th, v0 - td, tu + th, v0, 2.9, 3.12, 'concrete', C.haveliTrim, []));
+  for (const u of [tu - th + 0.05, tu + th - 0.33]) out.push(...box(u, v0 - td + 0.05, u + 0.28, v0 - td + 0.33, 0, 2.9, 'column', '#f2efe6', ['top']));
+  if (P.storeys > 1) out.push(...box(tu - th, v0 - td, tu + th, v0 - td + 0.08, 3.12, 4.1, 'rail', gr, ['top']), panel(tu - 0.6, tu + 0.6, 3.2, 5.6, v0 - 0.02, 'gate', '#6a4a32'));
+  for (let f = 0; f < P.storeys; f++) for (const [a, b] of [[u0 + 0.6, tu - th - 0.4], [tu + th + 0.4, u1 - 0.6]]) if (b - a > 0.6) out.push(...pv([panel(a, b, f * uh + 0.9, f * uh + 2.2, -0.02, 'glass', C.glass), ...grille(a - 0.05, b + 0.05, f * uh + 0.85, f * uh + 2.25, 0.1, gr), ...chhajjaAt(a - 0.2, b + 0.2, f * uh + 2.5, 0.45, C.haveliTrim)]));
+  out.push(...flatRoof(u0, v0, u1, v1, top, { ...C, concrete: face }));
+  if (R() < 0.85) out.push(...tankAt(u1 - 1.2, v1 - 1.2, top, C));
+  // its boundary wall: plastered panels between piers and their caps, its iron gate across its car's way
+  const gw = 3.2, ga = Math.max(0.3, Math.min(w - 0.3 - gw, su - gw / 2));
+  for (const [a, b] of [[0, ga], [ga + gw, w]]) if (b - a > 0.2) {
+    out.push(...box(a, 0, b, 0.22, 0, 1.5, 'wall', wall));
+    for (let u = a; u <= b - 0.4 + 1e-6; u += Math.max(0.4, (b - a - 0.4) / Math.max(1, Math.round((b - a) / 3)))) out.push(...box(u, -0.05, u + 0.4, 0.27, 0, 1.75, 'wall', wall), ...box(u - 0.04, -0.09, u + 0.44, 0.31, 1.75, 1.85, 'stone', C.haveliTrim));
+  }
+  out.push(...box(ga, 0.06, ga + gw, 0.14, 0.05, 0.2, 'grille', gate, []), ...box(ga, 0.06, ga + gw, 0.14, 1.5, 1.62, 'grille', gate, []));
+  for (let u = ga + 0.1; u < ga + gw - 0.05; u += 0.13) out.push(panel(u - 0.014, u + 0.014, 0.2, 1.5, 0.05, 'grille', gate));
+  return built(out, [[u0, v0, u1, v1, top + STOREY.parapet]], [tu, v0], top + STOREY.parapet);
+}
+
+/** A Nagara shikhara over (u, v) from z: its square base `b` across, `h` tall, curving in as it rises in courses, each
+ *  face's middle projecting (its ratha); its neck, its ribbed amalaka and its golden kalasha. → { faces, top } */
+function shikharaAt(u, v, z, b, h, hex, shade, C) {
+  const out = [], N = 9, half = (t) => (b / 2) * (1 - 0.62 * t ** 1.7);
+  for (let k = 0; k < N; k++) {
+    const t0 = k / N, za = z + h * t0, zb = z + h * ((k + 1) / N) - 0.03, r = half(t0), q = r * 0.42;
+    out.push(...box(u - r, v - r, u + r, v + r, za, zb, 'stone', k % 2 ? shade : hex, k === N - 1 ? [] : ['top']));
+    // (its ratha: each face's middle stood out from it)
+    out.push(...box(u - q, v - r - 0.12, u + q, v + r + 0.12, za, zb, 'stone', hex, ['top']), ...box(u - r - 0.12, v - q, u + r + 0.12, v + q, za, zb, 'stone', hex, ['top']));
+  }
+  const zt = z + h, rn = half(1) * 0.7, ra = half(1) * 1.25;
+  out.push(...drumAt(u, v, zt - 0.03, zt + 0.3, rn, 10, 'stone', shade, true), ...drumAt(u, v, zt + 0.3, zt + 0.75, ra, 16, 'stone', hex, true));
+  for (let i = 0; i < 16; i++) { const a = (2 * Math.PI * i) / 16; out.push(...box(u + Math.cos(a) * ra - 0.05, v + Math.sin(a) * ra - 0.05, u + Math.cos(a) * ra + 0.05, v + Math.sin(a) * ra + 0.05, zt + 0.32, zt + 0.73, 'stone', shade, ['top'])); }
+  out.push(...drumAt(u, v, zt + 0.75, zt + 1.15, ra * 0.35, 8, 'gold', C.gold, true), ...beam([u, v, zt + 1.15], [u, v, zt + 1.6], 0.06, 'gold', C.gold));
+  return { faces: out, top: zt + 1.6 };
+}
+
+/**
+ * A HINDU TEMPLE (a mandir) in the Nagara style in its piece's frame (its front, −v, toward its court): its stone
+ * plinth (the jagati) and its steps; its open pillared hall (the mandapa) under a stepped pyramid of courses; its
+ * sanctum behind, its niches, under its curving shikhara, four small towers at its foot, the saffron flag over its
+ * crown; its gateway (a torana) at the court's mouth; its stepped tank (a kund) on its court.
+ */
+export function mandirOf(S, Rg, R) {
+  const C = Rg.paint, out = [], [u0, v0, u1, v1] = S.hall, m = (u0 + u1) / 2, hex = pick(R, C.mandir), shade = dim(hex, 0.86), zp = 1.2;
+  const vm = v0 + (v1 - v0) * 0.45, sw = Math.min(u1 - u0, v1 - vm) - 1, vs = (vm + 1 + v1) / 2;
+  // its jagati and its steps up from the court
+  out.push(...box(u0 - 1, v0 - 1, u1 + 1, v1 + 1, 0, zp, 'stone', C.mandirStone));
+  for (let k = 0; k < 4; k++) out.push(...box(m - 2.2, v0 - 1 - (4 - k) * 0.4, m + 2.2, v0 - 1, 0, zp * ((k + 1) / 4), 'stone', C.mandirStone, ['+v']));
+  // its mandapa: an open hall of pillars under its slab, a stepped pyramid of courses over it, its little amalaka
+  const zh = zp + 3.6;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const u = u0 + 0.4 + ((u1 - u0 - 1.2) * i) / 3, v = v0 + 0.4 + ((vm - v0 - 1.2) * j) / 2; out.push(...box(u, v, u + 0.4, v + 0.4, zp, zh, 'column', hex, ['top'])); }
+  out.push(...box(u0, v0, u1, vm, zh, zh + 0.45, 'stone', shade));
+  let z = zh + 0.45, a = (u1 - u0) / 2, c = (vm - v0) / 2;
+  const cv = (v0 + vm) / 2;
+  for (let k = 0; k < 6; k++) { out.push(...box(m - a, cv - c, m + a, cv + c, z, z + 0.55, 'stone', k % 2 ? shade : hex)); z += 0.55; a *= 0.84; c *= 0.84; }
+  out.push(...drumAt(m, cv, z, z + 0.4, Math.min(a, c) * 1.2, 14, 'stone', hex, true), ...drumAt(m, cv, z + 0.4, z + 0.75, 0.25, 8, 'gold', C.gold, true));
+  // its sanctum: solid walls and their niches; its shikhara over it, four small towers at its foot, its flag
+  out.push(...box(m - sw / 2, vm, m + sw / 2, v1, zp, zh + 1.2, 'stone', hex));
+  for (const s of [-1, 1]) out.push(F([[m + s * (sw / 2 + 0.01), vs - 0.7, zp + 1], [m + s * (sw / 2 + 0.01), vs + 0.7, zp + 1], [m + s * (sw / 2 + 0.01), vs + 0.7, zp + 3], [m + s * (sw / 2 + 0.01), vs - 0.7, zp + 3]], [s, 0, 0], 'recess', '#3a2a22'));
+  const SH = shikharaAt(m, vs, zh + 1.2, sw * 0.92, Math.max(10, sw * 1.55), hex, shade, C);
+  out.push(...SH.faces);
+  for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(...shikharaAt(m + su * sw * 0.34, vs + sv * sw * 0.34, zh + 1.2, sw * 0.3, sw * 0.6, hex, shade, C).faces);
+  out.push(...beam([m, vs, SH.top - 0.2], [m, vs, SH.top + 3.2], 0.05, 'pole', '#6a4a32'), F([[m, vs, SH.top + 3.1], [m, vs, SH.top + 2.2], [m + 1.6, vs, SH.top + 2.75]], [0, -1, 0], 'tarp', C.saffron));
+  // its torana at the court's mouth
+  const [gu, gv] = S.gate;
+  for (const s of [-1, 1]) out.push(...box(gu + s * 2.4 - 0.3, gv - 0.3, gu + s * 2.4 + 0.3, gv + 0.3, 0, 4.4, 'column', C.mandirStone));
+  out.push(...box(gu - 3.0, gv - 0.35, gu + 3.0, gv + 0.35, 4.4, 5.0, 'stone', C.mandirStone), ...box(gu - 1.2, gv - 0.3, gu + 1.2, gv + 0.3, 5.0, 5.6, 'stone', C.saffron), ...drumAt(gu, gv, 5.6, 6.0, 0.35, 10, 'gold', C.gold, true));
+  // its kund: a stepped tank on its court
+  const [ku, kv] = S.kund;
+  for (let k = 0; k < 3; k++) { const r = 4.2 - k * 0.7; out.push(...box(ku - r, kv - r * 0.75, ku + r, kv + r * 0.75, 0, 0.42 - k * 0.12, 'stone', k % 2 ? C.mandirStone : C.kund)); }
+  out.push(F([[ku - 2.6, kv - 1.95, 0.2], [ku + 2.6, kv - 1.95, 0.2], [ku + 2.6, kv + 1.95, 0.2], [ku - 2.6, kv + 1.95, 0.2]], [0, 0, 1], 'water', '#5a8a86'));
+  return built(out, [[u0 - 1, v0 - 2.6, u1 + 1, v1 + 1, SH.top + 3.2], [gu - 3.0, gv - 0.35, gu + 3.0, gv + 0.35, 6.0], [ku - 4.2, kv - 3.15, ku + 4.2, kv + 3.15, 0.42]], [m, v0 - 2.6], SH.top + 3.2);
 }

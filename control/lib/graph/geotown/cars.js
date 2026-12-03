@@ -60,11 +60,17 @@ export function townFleet(words = TOWN_CARS) {
 }
 
 const MODELS = new Map();
+// a workbench assembly drawn coarse: its sweeps in six sides and every third station of a long path, its lathes in ten
+const thin = (p) => (p.length > 8 ? p.filter((_, i) => i % 3 === 0 || i === p.length - 1) : p);
+const coarsen = (M) => ({ ...M, items: M.items.map((it) => { const s = it.source; return { ...it, source: { ...s,
+  ...(s.lathes ? { lathes: s.lathes.map((l) => ({ ...l, samples: Math.min(l.samples ?? 10, 10) })) } : {}),
+  ...(s.sweeps ? { sweeps: s.sweeps.map((w) => ({ ...w, sides: Math.min(w.sides ?? 6, 6), path: thin(w.path) })) } : {}) } }; }) });
 /** A model compiled once (a card, or a loft by its class): its paint faces pale (the tint paints them) and the rest as
  *  they are, baked under the studio's light, its wheels on their hubs; its roof where an extra stands (a car's top, a
  *  truck's or a van's cab's: the front third's). */
-export function carModel(card) {
-  let m = MODELS.get(card);
+export function carModel(card, { coarse = false } = {}) {
+  const key = coarse ? `${card}~coarse` : card;
+  let m = MODELS.get(key);
   if (m) return m;
   // (a SITE'S MACHINE, `site:<archetype>` (a mixer, a tipper, a loader, an excavator): the construction shelf's assembly
   // at rest, as a city's site draws it, its colours its own: all trim, nothing tinted; its nose along +y as a car's)
@@ -72,7 +78,7 @@ export function carModel(card) {
     const trim = lowerAssemblerFaces(assembleMachine(card.slice(5), { laws: false }).manifest), cs = trim.flatMap((f) => f.corners);
     const xs = cs.map((q) => q[0]), ys = cs.map((q) => q[1]), zs = cs.map((q) => q[2]), top = cs.reduce((a, q) => (q[2] > a[2] ? q : a), cs[0]);
     m = Object.freeze({ card, L: r4(Math.max(...ys) - Math.min(...ys)), W: r4(Math.max(...xs) - Math.min(...xs)), H: r4(Math.max(...zs)), roof: { y: r4(top[1]), z: r4(top[2]) }, paint: [], trim });
-    MODELS.set(card, m);
+    MODELS.set(key, m);
     if (MODELS.size > 32) MODELS.delete(MODELS.keys().next().value);
     return m;
   }
@@ -80,14 +86,16 @@ export function carModel(card) {
   // footprint, its nose along +y as a car's; its paint the faces that change when its palette's paint does (lowered
   // twice, the same faces in the same order), pale for the tint, the rest its own)
   if (card.startsWith('cycle:')) {
-    const lower = (paint) => lowerAssemblerFaces(assembleCycle(card.slice(6), { pose: { stand: 'up' }, colors: { paint } }).manifest);
+    // (`coarse`, a machine parked by the hundred (a town's scooters): its tubes and rings drawn in fewer sides and stations,
+    // its shape the same, about a car's faces rather than a hero's)
+    const lower = (paint) => { const M = assembleCycle(card.slice(6), { pose: { stand: 'up' }, colors: { paint } }).manifest; return lowerAssemblerFaces(coarse ? coarsen(M) : M); };
     const A = lower(PALE), B = lower('#000000'), cs = A.flatMap((f) => f.corners);
     const lo = [0, 1].map((k) => Math.min(...cs.map((q) => q[k]))), hi = [0, 1].map((k) => Math.max(...cs.map((q) => q[k]))), d = [0, 1].map((k) => (lo[k] + hi[k]) / 2);
     const mv = (f) => ({ ...f, corners: f.corners.map(([x, y, z]) => [x - d[0], y - d[1], z]) }), H = Math.max(...cs.map((q) => q[2]));
     const top = cs.reduce((a, q) => (q[2] > a[2] ? q : a), cs[0]);
     m = Object.freeze({ card, L: r4(hi[1] - lo[1]), W: r4(hi[0] - lo[0]), H: r4(H), roof: { y: r4(top[1] - d[1]), z: r4(top[2]) },
       paint: A.filter((f, i) => f.fill !== B[i].fill).map(mv), trim: A.filter((f, i) => f.fill === B[i].fill).map(mv) });
-    MODELS.set(card, m);
+    MODELS.set(key, m);
     if (MODELS.size > 32) MODELS.delete(MODELS.keys().next().value);
     return m;
   }
@@ -124,7 +132,7 @@ export function carModel(card) {
       pivot: G.pivot.map(r4), tip: r4(G.tip - G.closed) });
   }
   m = Object.freeze({ card, L: r4(L), W: r4(W), H: r4(H), roof: { y: r4(top[1]), z: r4(top[2]) }, paint, trim, hubs, ...(gate ? { gate } : {}) });
-  MODELS.set(card, m);
+  MODELS.set(key, m);
   // (a metro's whole fleet, its trucks and rigs among them, kept: a model evicted is compiled again)
   if (MODELS.size > 32) MODELS.delete(MODELS.keys().next().value);
   return m;

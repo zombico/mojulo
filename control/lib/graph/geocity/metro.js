@@ -309,6 +309,25 @@ function asianMetros() {
       landmarks: ['monas'],
       grammar: 'jakarta',
     }),
+    // (a Mumbai: its peninsula between the Arabian Sea and its harbour, its towers at its southern end (a Nariman Point, a
+    // Cuffe Parade) by the old Fort's stone; chawls of four or five storeys round their galleries in its frame, the
+    // informal settlement pressed among them (a Dharavi: one- to four-storey houses on plots a room wide, lanes a
+    // shoulder wide, workshops and a temple at every turn); rehousing and luxury towers in compounds; its temples, its
+    // mosques, its churches)
+    india: card({
+      read: 'an Indian metro (a Mumbai): its towers at the end of its peninsula between the sea and its harbour, chawls of four and five storeys round their galleries in its frame, the informal settlement pressed among them, one- to four-storey houses on plots a room wide along lanes a shoulder wide, towers in compounds past them, its temples, mosques and churches',
+      water: { sides: ['w', 's'], depth: 380 }, core: [0.32, 0.22], fall: { drop: 10, toward: 'w' }, hills: { height: 18, from: SWELL },
+      heights: { core: { rail: [8, 80], median: [16, 36] }, frame: { rail: [2, 45], median: [4, 6] }, outskirts: { rail: [1, 30], median: [2, 4] } },
+      segments: { core: { tower: 4, podium: 2 }, frame: { midrise: 2, slab: 1, village: 2, 'main-street': 2, estate: 1 }, outskirts: { village: 3, estate: 2, lowrise: 1 } },
+      frontage: { frame: { 'main-street': 2, midrise: 1, village: 1 }, outskirts: { 'main-street': 1, village: 2 } },
+      estate: { form: { tower: 4, slab: 1 }, storeys: [20, 45], sun: 0.5 },
+      village: { plot: [5, 7], gap: [0.6, 1.2], lane: [2, 3], every: 4, storeys: [1, 4], old: 0, square: 0.04, hall: [9, 12] },
+      lively: { core: { construction: 0.1, parking: 0.03, vacant: 0.01 }, frame: { construction: 0.07, parking: 0.02, vacant: 0.02 }, outskirts: { construction: 0.05, parking: 0.02, vacant: 0.04 } },
+      machi: { region: 'india', share: { frame: 0.3, outskirts: 0.5 } },
+      civic: { worship: { core: 0.55, frame: 0.65, outskirts: 0.65 }, faiths: { temple: 0.65, mosque: 0.25, church: 0.1 }, variants: { temple: ['nagara'], mosque: ['persian'], church: ['basilica'] } },
+      landmarks: ['gateway-of-india'],
+      grammar: 'mumbai',
+    }),
     // (a Shenzhen: a tier-one Chinese city, forty years from fishing villages to supertalls. Its CBD by its bay, its towers
     // tapering to spires, twin towers bridged at height (a Tencent's); xiaoqu of thirty- to fifty-storey point towers over
     // a rim of shops; the villages it swallowed kept as urban villages of handshake houses round their ancestral halls;

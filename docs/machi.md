@@ -114,6 +114,19 @@ low grain in two kinds:
 - **Flavour.** Its own flavour (`jakarta`) puts glass and pale stone on the towers, and painted plaster under
   terracotta on the kampung houses. It drives on the left.
 
+### Mumbai
+
+`metro: 'india'` is a Mumbai. Its towers stand at the end of its peninsula between the sea and its harbour; its frame
+is chawls (the `midrise` and `slab` segments: galleried blocks of four and five storeys) and its main streets, with:
+
+- **The informal settlement.** The `village` segment set smallest: one- to four-storey houses on plots a room wide,
+  lanes a shoulder wide, a temple on the little square. They press among the chawls and fill most of the outskirts.
+- **Machi.** A share of its neighbourhoods are Indian towns (`machi.region: 'india'`).
+- **Faiths.** Its temples are the library's `nagara` (a variant built only where a card or a site names it), its
+  mosques the Persian, its churches the basilica.
+- **Flavour.** Its own flavour (`mumbai`) puts glass on its towers over the buff stone of its Art Deco and Gothic, and
+  monsoon-stained plaster on its chawls. It drives on the left.
+
 ### Landmarks
 
 `landmarks` (opt-in, any card) names the landmark library's own (city/plan/landmarks.js `LANDMARK_IDS`) for a metro to
@@ -125,6 +138,7 @@ and the readout's `landmarks` gives each one's block and its scale.
 - Jakarta stands Monas, the national monument: its white obelisk on its square cup, under the gold flame.
 - Kuala Lumpur stands the Petronas Towers on a site of their own.
 - Manila stands the Rizal Monument on its square.
+- Mumbai stands the Gateway of India on a site of its own: its basalt arch between its wings, turrets at its corners.
 
 ## Regions: a piece a role, a region its vocabulary
 
@@ -144,6 +158,7 @@ them.
 | `malaysia` | `straits` shophouses over their five-foot way, `shoplot` at the ends | `shoplot`, `parking`; `shoplot`, `parking`, `mansion`, `konbini` | `teres` link houses | `masjid`: forecourt, portico of pointed arches, green dome, minaret |
 | `philippines` | `bahaynabato` stone-and-timber houses, `pinoy` at the ends | `pinoy`, `vacant`; `pinoy`, `vacant`, `mansion`, `konbini` | `bungalow` | `iglesia`: town plaza, stone front, bell tower, monument |
 | `indonesia` | `kampung` houses along their gangs, `ruko` at the ends | `ruko`, `kampung`, `parking`; `ruko`, `kampung`, `parking`, `mansion`, `konbini` | `rumah` walled houses | `tajug`: forecourt and pool, serambi with its bedug, three-tiered roof, brick tower |
+| `india` | `haveli` over their otlas along their gullies, `dukaan` at the ends | `dukaan`, `haveli`, `parking`; `dukaan`, `haveli`, `parking`, `mansion` | `kothi` walled bungalows | `mandir`: torana, stepped kund, pillared mandapa, curving shikhara |
 
 - **Taiwan** (`region: 'taiwan'`, `modern` 0.45):
   - **Old street.** Its covered walk (the tingzaijiao) runs under the shophouses' fronts between their piers, a step
@@ -217,6 +232,26 @@ The region's row carries a developing town's street, so the same pieces read as 
   - **House lanes:** garden houses (`nhavuon`) with their porches.
   - **Sacred piece:** a pagoda (`chua`): a three-door gate with its middle bay raised, a tiered tower, and a hall under
     curved tile with its corners hooked up.
+
+## India
+
+- **India** (`region: 'india'`, a developing town: `lines: false`, wires in bundles, stalls and autos on the aprons,
+  `unfinished` rebar on some roofs):
+  - **Old street:** havelis (`haveli`) of two or three storeys over a sandstone otla, the plinth along the gully nothing
+    stands on: plastered fronts between trim bands, a shop recess under its sign or a carved arched door, a chhajja
+    (a sloped stone eave on brackets) over each storey, a jharokha (a projecting balcony window under its little roof)
+    between arched grilled windows, merlons along the roof, a chhatri or a black water tank on top. Their rows keep
+    narrow gullies back to the fields (`roji`).
+  - **Rebuilt and new lots:** dukaans (`dukaan`) of three or four storeys: a rolling shutter up over the shop or down,
+    a signboard and a tarpaulin, chhajjas, grilled windows, air conditioners, balconies; rebar on the unfinished share,
+    a black tank on the rest.
+  - **House lanes:** kothis (`kothi`), bungalows of one or two storeys behind a boundary wall with its piers and iron
+    gate: a porch on columns, a balcony over it, windows under chhajjas, a flat roof with its tank.
+  - **Street life:** autos (`tuktuks`, the registry's tuk-tuk in green and yellow) on the aprons, scooters, and cows
+    (`cows`, the historic miniatures' pale ox) standing in the lanes.
+  - **Sacred piece:** a Hindu temple (`mandir`) on its jagati behind a torana: a stepped kund on its plaza, a mandapa
+    of pillars under stepped courses, the sanctum's curving shikhara with four smaller towers round it, the ribbed
+    amalaka and gold kalasha on its crown, a saffron flag; banyans round it.
 
 ## South-East Asia (Malaysia, the Philippines, Indonesia)
 
@@ -354,14 +389,18 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   - fronts: `lattice` (koshi), `inuyarai`, `mushiko`, `noren`, `lantern`;
   - buildings: the townhouse, the storehouse, the free-standing house and the shrine's hall;
   - small pieces: `toriiOf` (in its own frame), the stone lantern and the concrete pole;
-  - Taiwan's: `qilouOf`, `toutiancuoOf`, `bieshuOf`, `templeOf` (with `curvedRoof`, `skirtRoof` and `beam`), and
-    `scooterTemplate`;
+  - Taiwan's: `qilouOf`, `toutiancuoOf`, `bieshuOf` and `templeOf` (with `curvedRoof`, `skirtRoof` and `beam`);
   - Korea's: `hanokOf`, `villaOf`, `dandokOf`, `sanggaOf` and `sachalOf`;
   - China's: `siheyuanOf`, `zijianOf`, `nongfangOf` and `siOf`;
   - Thailand's and Vietnam's: `oldRowOf` and `tubeOf` (each styled `'thai'` or `'viet'`), `ruanyokOf`, `nhavuonOf`,
     `vacantOf`, `stallAt`, `watOf` and `chuaOf`;
   - Malaysia's and the Philippines': `straitsOf`, `shoplotOf`, `teresOf`, `bahaynabatoOf`, `pinoyOf`, `bungalowOf`,
-    `masjidOf` and `iglesiaOf` (with `hipRoof` and `domeAt`).
+    `masjidOf` and `iglesiaOf` (with `hipRoof` and `domeAt`);
+  - Indonesia's: `kampungOf`, `rukoOf`, `rumahOf` and `tajugOf`;
+  - India's: `haveliOf`, `dukaanOf`, `kothiOf` and `mandirOf` (with `chhajjaAt`, `jharokhaAt`, `chhatriAt` and
+    `shikharaAt`).
+- Its vehicles are the vehicle registry's (geotown/cars.js `carModel`): the cycle shelf's scooter (drawn coarse, parked
+  by the hundred), tuk-tuk and tricycle taxi, the city trucks' jeepney and angkot.
 - `machi/scene.js` stands the map on the cube's land and returns the geotown's payload. Its answer's `geotown` carries
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 

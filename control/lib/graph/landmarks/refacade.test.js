@@ -20,7 +20,7 @@ const LM = {
   'arc-de-triomphe': [0.24, 1.0], parthenon: [0.34, 2.2], 'griffith-observatory': [0.34, 2.3], 'washington-monument': [0.16, 1.0],
   'parliament-hill': [0.26, 2.6], 'mobile-edm-hall': [0.3, 1.05], 'eiffel-tower': [0.30, 1.0], 'tokyo-tower': [0.26, 1.0],
   'empire-state-building': [0.26, 1.3], 'gateway-arch': [0.36, 2.2], 'cloud-gate': [0.32, 1.55], 'statue-of-liberty': [0.24, 1.0],
-  'rizal-monument': [0.28, 1.1], 'tian-tan-buddha': [0.30, 1.0], monas: [0.30, 1.0],
+  'rizal-monument': [0.28, 1.1], 'tian-tan-buddha': [0.30, 1.0], monas: [0.30, 1.0], 'gateway-of-india': [0.22, 2.33],
 };
 const SUBJECTS = [];
 for (const [shape, [frac, aspect]] of Object.entries(LM)) {
@@ -39,6 +39,7 @@ sacred('mosque-nusantara', 6, 6, cl * 0.82 + cl * 1.2 * 1.15 + cl * 0.18 + cl * 
 sacred('temple-pagoda', 5, 5, cl * 0.16 + cl * 1.4 + cl * 0.9 * 0.9, { shape: 'temple', class: 'religious', templeVariant: 'pagoda' });
 sacred('temple-stupa', 5, 5, cl * 0.36 + cl * 0.82 + cl * 0.12 + cl * 0.7 + cl * 0.4, { shape: 'temple', class: 'religious', templeVariant: 'stupa' });
 sacred('temple-tibetan', 5, 5, Math.max(2.6, cl) + cl * 0.42 + cl * 0.14, { shape: 'temple', class: 'religious', templeVariant: 'tibetan' });
+sacred('temple-nagara', 5, 5, cl * 0.08 + cl * 0.14 + cl * 1.5, { shape: 'temple', class: 'religious', templeVariant: 'nagara' });
 for (const form of ['hemispheric', 'onion', 'bulbous']) {
   const fM = 5, rDrum = fM * 0.4, domeH = form === 'onion' ? rDrum * 1.5 : form === 'bulbous' ? rDrum * 1.2 : rDrum * 0.92;
   sacred(`rotunda-${form}`, 5, 6, fM * 0.1 + fM * 0.85 + domeH + fM * 0.3, { shape: 'rotunda', class: 'civic', domeForm: form });
@@ -114,6 +115,7 @@ const STOCK = {
   'rotunda-bulbous': '27145fa19bdb8fd8',
   'tian-tan-buddha': 'b58c7c0c31563e0a',   // added with the shape: one builder for every city
   'monas': '0b03bfa1fbd69c46',             // added with the shape: one builder for every city
+  'gateway-of-india': 'e1a584c203f64bdf',  // added with the shape: one builder for every city
 };
 
 describe('metro refacade', () => {
@@ -126,11 +128,12 @@ describe('metro refacade', () => {
   // the metro contract is one procedure per builder family (refacade-*.js), plus each shape with its own builder that
   // carries its metro build for every city (OWN): the first subject of each family, chosen from the catalog
   const FAMILIES = { towers: TOWERS, venues: VENUES, monuments: MONUMENTS, sacred: SACRED, shrines: SHRINES };
-  const OWN = new Set(['tian-tan-buddha', 'monas']);
+  const OWN = new Set(['tian-tan-buddha', 'monas', 'gateway-of-india']);
   const familyOf = (s) => (OWN.has(s.id) ? s.id : Object.keys(FAMILIES).find((k) => Object.hasOwn(FAMILIES[k], refacadeKey(s.box.shape))));
   const firstOf = new Map();
   for (const s of SUBJECTS) if ((hasRefacade(s.box.shape) || OWN.has(s.id)) && !firstOf.has(familyOf(s))) firstOf.set(familyOf(s), s);
-  const metro = [...firstOf.values()];
+  // (and a variant a family gained after its first, its own procedure: the nagara temple)
+  const metro = [...firstOf.values(), ...SUBJECTS.filter((s) => s.id === 'temple-nagara')];
   it('samples every refacade family', () => { expect(new Set(metro.map(familyOf))).toEqual(new Set([...Object.keys(FAMILIES), ...OWN])); });
   it.each(metro.map((s) => [s.id, s]))('%s: the metro build stays in its footprint and under its silhouette', (id, s) => {
     const b = { ...s.box, metro: true };

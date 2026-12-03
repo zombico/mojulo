@@ -231,6 +231,22 @@ describe('the machi\'s regions: a piece a role, a region its vocabulary', () => 
     for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
   });
 
+  it('lays an Indian town: havelis over their otlas along their gullies, dukaans, walled kothis, a mandir behind its kund', () => {
+    // (the region whose sacred place is the shikhara temple, found in code)
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].pieces.shrine.sacred === 'mandir'), Rg = REGIONS[region];
+    const d = designMachi({ plan: 'machi', region, layout: ['HMF', 'TTM', 'FTS'] }, { seed: 2 }), have = new Set(d.lots.map((pl) => pl.type));
+    for (const t of [Rg.pieces.shukuba.street, Rg.pieces.shukuba.ends, Rg.pieces.houses.street]) expect(have.has(t), t).toBe(true);
+    expect(d.roji.length).toBeGreaterThan(0);
+    // (its kund on its plaza, its hall behind the plaza, the gate at its mouth)
+    const [S] = d.shrines, [u0, v0, u1] = S.hall;
+    expect(S.kind).toBe('mandir');
+    expect(S.kund[1]).toBeLessThan(S.plaza[3]);
+    expect(v0).toBeGreaterThan(S.plaza[3]);
+    expect(S.gate[1]).toBeLessThan(S.kund[1]);
+    expect((u0 + u1) / 2).toBeCloseTo(S.gate[0], 6);
+    for (const l of designMachi({ plan: 'machi', region }, { seed: 1 }).laws) expect(l.ok, `${region} ${l.law}: ${l.value}`).toBe(true);
+  });
+
   it('keeps Japan\'s vocabulary its own', () => {
     expect(REGIONS.japan.pieces.shukuba.street).toBe('machiya');
     expect(REGIONS.japan.pieces.shrine.sacred).toBe('jinja');
@@ -377,6 +393,27 @@ describe('the machi built: its map stood on the cube\'s land', () => {
     expect(P.geotown.counts.angkots).toBeGreaterThan(0);
     expect(P.repeats.some((r) => r.group === 'geotown:angkot-paint')).toBe(true);
     expect(P.geotown.counts.jeepneys).toBeUndefined();
+  });
+
+  it('builds an Indian town\'s mandir under its shikhara, its autos and its cows on its streets', () => {
+    const region = Object.keys(REGIONS).find((r) => REGIONS[r].cows > 0), P = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region, layout: ['FMF', 'TTS'] } });
+    for (const l of P.geotown.laws) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+    const sh = P.anchors.find((a) => a.kind === 'shrine');
+    expect(sh.use).toBe('temple');
+    // (its shikhara: stone rising well over its hall's mandapa, a gold kalasha on its crown)
+    const mine = P.faces.filter((f) => f.corners.every((c) => c[0] >= sh.box.min[0] - 2 && c[0] <= sh.box.max[0] + 2 && c[1] >= sh.box.min[1] - 2 && c[1] <= sh.box.max[1] + 2));
+    const top = (g) => Math.max(...mine.filter((f) => f.group === g).flatMap((f) => f.corners.map((c) => c[2]))) - sh.at[2];
+    expect(top('geotown:stone')).toBeGreaterThan(15);
+    expect(top('geotown:gold')).toBeGreaterThan(top('geotown:stone') - 1);
+    expect(P.geotown.counts.cows).toBeGreaterThan(0);
+    expect(P.faces.some((f) => f.group === 'geotown:cow')).toBe(true);
+    expect(P.geotown.counts.tuktuks).toBeGreaterThan(0);
+    expect(P.geotown.counts.angkots).toBeUndefined();
+    // (a town whose region keeps no cows draws none)
+    const other = Object.keys(REGIONS).find((r) => !REGIONS[r].cows && REGIONS[r].tuktuks > 0);
+    const Q = assembleGeotownScene({ ...M, geotown: { plan: 'machi', region: other, layout: ['FMF', 'TTS'] } });
+    expect(Q.geotown.counts.cows).toBeUndefined();
+    expect(Q.faces.some((f) => f.group === 'geotown:cow')).toBe(false);
   });
 
   it('casts the sun\'s shadows from its buildings by day, none at night, and bakes them itself in the form render', () => {

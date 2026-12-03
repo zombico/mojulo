@@ -2,7 +2,7 @@
 // a metro box (b.metro); the stock builder draws everything else. See refacade.js.
 //
 // The mosque (b.mosqueVariant: ottoman | persian | sahelian | nusantara) and the Buddhist temple
-// (b.templeVariant: pagoda | stupa | tibetan), each composed on the lot's LONG axis in a local frame
+// (b.templeVariant: pagoda | stupa | tibetan) and the Hindu temple (nagara), each composed on the lot's LONG axis in a local frame
 // (a along, c across, front at a = 0 facing −a) so a long thin lot reads as a precinct with its
 // approach, and sized from the footprint and the seeded z1 (which the seeder takes from the SHORT
 // side). Pure functions of the box: no rng, no Date.
@@ -883,6 +883,92 @@ function tibetan(b, ctx) {
   return G.faces;
 }
 
+const NAGARA = { stone: '#d5a26a', stone2: '#c08d58', pale: '#e3bd8c', dark: '#7d5232', jagati: '#bf9566', step: '#a9845c', gold: '#d2a63c', gold2: '#b38a2e', saffron: '#e5862a', ink: '#3a2618' };
+
+/**
+ * The Hindu temple of the north (the nagara): on its jagati, a pillared mandapa under a stepped roof leads back through
+ * its vestibule to the sanctum, whose curving shikhara rises in ratha courses, smaller towers (urushringas) bundled
+ * against it, the ribbed amalaka and a gold kalasha on its crown, the saffron flag over all.
+ */
+function nagara(b, ctx) {
+  const G = localKit(b, ctx);
+  const { A, C, z0, H } = G;
+  const pal = { ...NAGARA, ...(b.churchPalette?.wall ? { stone: b.churchPalette.wall } : {}) };
+  const cH = C / 2;
+  // a ratha plan: a square of half h, its corners stepped back by n, so its middle bay stands proud on every side
+  const ratha = (ca, h, n = h * 0.24) => [[h, -(h - n)], [h, h - n], [h - n, h - n], [h - n, h], [-(h - n), h], [-(h - n), h - n], [-h, h - n], [-h, -(h - n)], [-(h - n), -(h - n)], [-(h - n), -h], [h - n, -h], [h - n, -(h - n)]]
+    .map(([da, dc]) => { const p = G.F.P(ca + da, cH + dc); return [p[0], p[1]]; });
+  // ── the jagati, its steps up the front ─────────────────────────────────────────────────────────
+  const a0 = A * 0.08, jh = Math.min(H * 0.045, C * 0.09), zj = z0 + jh;
+  G.boxL(a0, A, 0, C, z0, zj, { side: pal.jagati, top: pal.pale });
+  for (let k = 0; k < 3; k++) G.boxL(a0 * (k / 3), a0, cH - C * 0.13, cH + C * 0.13, z0, z0 + jh * ((k + 1) / 3), { side: pal.step, top: pal.pale });
+  // ── the sanctum at the back: its walls on their ratha plan, a moulded base and cornice ─────────
+  const s = Math.min(C * 0.66, (A - a0) * 0.46), as = A - s / 2 - A * 0.03, zw = zj + H * 0.16;
+  G.K.prism(ratha(as, s / 2), zj, zj + H * 0.025, pal.stone2, { cap: pal.stone });
+  G.K.prism(ratha(as, s * 0.47), zj + H * 0.025, zw, (i) => (i % 3 === 0 ? pal.stone : pal.stone2));
+  G.K.prism(ratha(as, s / 2), zw - H * 0.012, zw, pal.dark, { cap: pal.stone2 });
+  // (its niches: a deity's dark recess on the proud middle bay of each side but the front)
+  const nw = s * 0.09, nz0 = zj + H * 0.05, nz1 = zw - H * 0.035, e = s * 0.471;
+  for (const [da, dc, dir] of [[0, e, [0, 1, 0]], [0, -e, [0, -1, 0]], [e, 0, [1, 0, 0]]]) {
+    const along = dc !== 0, P = (u, z) => (along ? [as + u, cH + dc, z] : [as + da, cH + u, z]);
+    G.quadL([P(-nw, nz0), P(nw, nz0), P(nw, nz1), P(-nw, nz1)], pal.ink, { dir });
+  }
+  // ── the shikhara: ratha courses curving in toward its crown, a band every third course ──────────
+  const zt = z0 + H * 0.86, Hs = zt - zw, r0 = s * 0.45, N = 18;
+  // (its profile: near upright at its foot, curving in ever faster toward its crown)
+  const half = (t) => r0 * (1 - 0.04 * t - 0.56 * t * t * t);
+  const spire = (zb, ht, n) => {
+    for (let k = 0; k < n; k++) {
+      const t0 = k / n, t1 = (k + 1) / n;
+      G.K.prism(ratha(as, half(t0)), zb + ht * t0, zb + ht * t1, (i) => (i % 3 === 1 ? pal.pale : k % 3 === 2 ? pal.stone2 : pal.stone), { cap: k === n - 1 ? pal.stone : null });
+      if (k % 6 === 5) G.K.prism(ratha(as, half(t1) * 1.03), zb + ht * t1 - ht * 0.008, zb + ht * t1 + ht * 0.004, pal.stone2, { cap: pal.stone2 });
+    }
+  };
+  // (the urushringas: half-height towers against its sides and its back, so it reads as a bundle of towers)
+  const rm = r0 * 0.46, sh = Hs * 0.5;
+  for (const [da, dc] of [[0, r0 * 0.72], [0, -r0 * 0.72], [r0 * 0.72, 0]]) {
+    const ca = as + da, cc = cH + dc;
+    const pts = (h) => [[h, -h * 0.76], [h, h * 0.76], [h * 0.76, h], [-h * 0.76, h], [-h, h * 0.76], [-h, -h * 0.76], [-h * 0.76, -h], [h * 0.76, -h]].map(([u, v]) => { const p = G.F.P(ca + u, cc + v); return [p[0], p[1]]; });
+    for (let k = 0; k < 6; k++) { const t0 = k / 6, t1 = (k + 1) / 6; G.K.prism(pts(rm * (1 - 0.04 * t0 - 0.56 * t0 * t0 * t0)), zw + sh * t0, zw + sh * t1, k % 2 ? pal.stone2 : pal.stone, { cap: k === 5 ? pal.stone : null }); }
+    const [x, y] = G.F.P(ca, cc), ra = rm * 0.42;
+    G.K.lathe(x, y, [[ra * 0.55, zw + sh], [ra, zw + sh + ra * 0.3], [ra, zw + sh + ra * 0.55], [ra * 0.4, zw + sh + ra * 0.8], [0, zw + sh + ra * 1.2]], 10, (i) => (i % 2 ? pal.stone2 : pal.pale));
+  }
+  spire(zw, Hs, N);
+  // ── its crown: the neck, the ribbed amalaka, the kalasha, the flag ──────────────────────────────
+  const [cx, cy] = G.F.P(as, cH), rt = half(1), ra = rt * 1.25, ah = H * 0.035;
+  G.K.lathe(cx, cy, [[rt * 0.8, zt], [rt * 0.62, zt + ah * 0.35]], 12, pal.stone2);
+  const za = zt + ah * 0.35;
+  G.K.lathe(cx, cy, [[ra * 0.6, za], [ra, za + ah * 0.3], [ra, za + ah * 0.65], [ra * 0.6, za + ah]], 16, (i) => (i % 2 ? pal.stone2 : pal.pale), { capTop: pal.stone });
+  const zk = za + ah, kh = H * 0.05;
+  G.K.lathe(cx, cy, [[ra * 0.25, zk], [ra * 0.45, zk + kh * 0.3], [ra * 0.3, zk + kh * 0.6], [ra * 0.12, zk + kh * 0.75], [0, zk + kh]], 10, (i, k) => (k % 2 ? pal.gold2 : pal.gold));
+  const zf = z0 + H * 0.995, pr = Math.max(0.03, s * 0.008), fa = as - ra * 0.2;
+  G.boxL(fa - pr, fa + pr, cH - pr, cH + pr, zk, zf, pal.dark);
+  G.triL([fa, cH, zf], [fa, cH, zf - (zf - zk) * 0.3], [fa - s * 0.22, cH, zf - (zf - zk) * 0.12], pal.saffron, { dir: [0, -1, 0] });
+  G.triL([fa, cH, zf - (zf - zk) * 0.3], [fa, cH, zf], [fa - s * 0.22, cH, zf - (zf - zk) * 0.12], pal.saffron, { dir: [0, 1, 0] });
+  // ── the vestibule and the mandapa before it: pillars under a stepped roof, its own small crown ──
+  const ma1 = as - s / 2 - s * 0.06, ma0 = a0 + A * 0.04, mw = Math.min(C * 0.56, s * 0.95), mz = zj + H * 0.1;
+  G.boxL(ma1 - s * 0.02, as - s * 0.4, cH - mw * 0.32, cH + mw * 0.32, zj, zw - H * 0.02, { side: pal.stone2, top: pal.stone });
+  G.boxL(ma0, ma1, cH - mw / 2, cH + mw / 2, zj, zj + H * 0.012, { side: pal.stone2, top: pal.pale });
+  const nA = Math.max(3, Math.round((ma1 - ma0) / (mw / 3))), pc = mw * 0.035;
+  for (let i = 0; i < nA; i++) for (const f of [-0.45, -0.15, 0.15, 0.45]) {
+    const a = ma0 + pc * 1.2 + ((ma1 - ma0 - pc * 2.4) * i) / (nA - 1), c = cH + f * mw;
+    if (Math.abs(f) < 0.3 && i > 0 && i < nA - 1) continue;   // (its nave open down the middle)
+    G.boxL(a - pc, a + pc, c - pc, c + pc, zj + H * 0.012, mz, pal.stone);
+  }
+  G.boxL(ma0 - pc, ma1, cH - mw / 2 - pc, cH + mw / 2 + pc, mz, mz + H * 0.018, { side: pal.dark, top: pal.stone2 });
+  // (its stepped roof, the phamsana: slabs drawn in course by course)
+  let z = mz + H * 0.018, la = (ma1 - ma0) / 2 + pc, lc = mw / 2 + pc;
+  const mc = (ma0 + ma1) / 2;
+  for (let k = 0; k < 5; k++) {
+    const t = H * 0.022;
+    G.boxL(mc - la, mc + la, cH - lc, cH + lc, z, z + t, { side: k % 2 ? pal.stone2 : pal.stone, top: pal.stone2 });
+    z += t; la *= 0.82; lc *= 0.82;
+  }
+  const [mx, my] = G.F.P(mc, cH), rr = Math.min(la, lc) * 0.8;
+  G.K.lathe(mx, my, [[rr * 0.6, z], [rr, z + rr * 0.3], [rr, z + rr * 0.55], [rr * 0.45, z + rr * 0.8], [0, z + rr * 1.3]], 12, (i) => (i % 2 ? pal.stone2 : pal.pale));
+  return G.faces;
+}
+
 export const SHRINES = {
   mosque: (b, ctx) => {
     const v = b.mosqueVariant || 'ottoman';
@@ -890,6 +976,6 @@ export const SHRINES = {
   },
   temple: (b, ctx) => {
     const v = b.templeVariant || 'pagoda';
-    return v === 'stupa' ? stupa(b, ctx) : v === 'tibetan' ? tibetan(b, ctx) : pagoda(b, ctx);
+    return v === 'stupa' ? stupa(b, ctx) : v === 'tibetan' ? tibetan(b, ctx) : v === 'nagara' ? nagara(b, ctx) : pagoda(b, ctx);
   },
 };

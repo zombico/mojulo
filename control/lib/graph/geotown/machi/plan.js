@@ -193,7 +193,8 @@ export const LOTS = Object.freeze({
   bungalow: Object.freeze({
     read: 'a concrete bungalow behind its wall and its gate: painted, its hipped corrugated roof in red or green or blue, its carport, its grilles',
     frontage: Object.freeze([8, 16]), yard: Object.freeze([4, 6]), body: Object.freeze([8, 10]), side: 1, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
-  }),  // INDONESIA's: the kampung house in its gang, the ruko on the main street, the walled house of the perumahan
+  }),
+  // INDONESIA's: the kampung house in its gang, the ruko on the main street, the walled house of the perumahan
   kampung: Object.freeze({
     read: 'a kampung house in its gang (a rumah kampung): one or two storeys of painted plaster, its teras under a lean-to before its door behind a low wall lined with potted plants, its windows behind grilles, a roof of terracotta genteng',
     frontage: Object.freeze([4.5, 7.5]), apron: Object.freeze([1.6, 2.6]), body: Object.freeze([8, 12]), storeys: Object.freeze([1, 2]), open: 0.15, wall: true, forecourt: true, roji: true,
@@ -205,6 +206,19 @@ export const LOTS = Object.freeze({
   rumah: Object.freeze({
     read: 'a walled house of a perumahan (a rumah tinggal): one or two storeys painted, its teras on two columns, its carport behind a tall steel fence and its sliding gate, its hip roof of terracotta genteng',
     frontage: Object.freeze([8, 14]), yard: Object.freeze([4, 6]), body: Object.freeze([8, 11]), side: 1, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
+  }),
+  // INDIA's: the haveli of the old bazaar, the concrete shop-house built up a storey at a time, the kothi behind its wall
+  haveli: Object.freeze({
+    read: 'a haveli of the old bazaar (a Jaipur, an Old Delhi, a Jodhpur house): two or three storeys of lime plaster washed pink, ochre or indigo, its shop open on its raised plinth (the otla) under a stone sunshade (the chhajja) on its brackets, a jharokha balcony out over the lane under its little curved roof, arched windows, a parapet round its flat roof, a domed chhatri on some',
+    frontage: Object.freeze([4.5, 8]), apron: Object.freeze([1.0, 1.8]), body: Object.freeze([10, 15]), storeys: Object.freeze([2, 3]), open: 0.12, wall: true, forecourt: true, roji: true,
+  }),
+  dukaan: Object.freeze({
+    read: 'a concrete shop-house of three or four storeys built up a storey at a time: its shop behind a rolling shutter under its signboard and its sunshade, painted bright, its balconies behind grilles, air conditioners, a black water tank on its roof, its rebar standing out of its roof on the unfinished',
+    frontage: Object.freeze([4, 6.5]), apron: Object.freeze([1.4, 2.6]), body: Object.freeze([10, 14]), storeys: Object.freeze([3, 4]), open: 0.12, wall: true, forecourt: true,
+  }),
+  kothi: Object.freeze({
+    read: 'a kothi behind its boundary wall: one or two storeys painted cream or peach, its porch on columns before its door, a balcony on its upper storey, its flat roof behind its parapet and its water tank, its wall of piers and its iron gate',
+    frontage: Object.freeze([10, 18]), yard: Object.freeze([4, 6]), body: Object.freeze([9, 12]), side: 1.2, storeys: Object.freeze([1, 2]), open: 0.12, forecourt: true,
   }),
 });
 
@@ -245,6 +259,10 @@ export const SACRED = Object.freeze({
   tajug: Object.freeze({
     read: 'a Javanese mosque (a masjid agung, a Demak): its prayer hall square under a roof of three tiers stacked into a pyramid (a tajug tumpang tiga), its clerestories between them, a mustaka at its crown; its serambi before it, a pillared veranda under its own hipped roof, its bedug drum hung in it; its pool on its forecourt, its brick tower beside it',
     plaza: 0.4, hall: Object.freeze([16, 16]), serambi: 7,
+  }),
+  mandir: Object.freeze({
+    read: 'a Hindu temple (a mandir) in the Nagara style: its gateway on its paved court, its plinth, its pillared hall (the mandapa) under a stepped pyramid of a roof, its curving tower (the shikhara) over its sanctum, crowned by its ribbed stone disc (the amalaka), its golden finial and its saffron flag; a stepped tank (a kund) on its court, a peepal tree at its edge',
+    plaza: 0.38, hall: Object.freeze([12, 20]),
   }),
 });
 
@@ -523,7 +541,8 @@ export const REGIONS = Object.freeze({
     cars: Object.freeze({ hatchback: 2, sedan: 2, minivan: 2, supermini: 1 }),
     scooters: 0.45,
     wires: true,
-  }),  indonesia: Object.freeze({
+  }),
+  indonesia: Object.freeze({
     read: 'a Javanese town (a Yogyakarta kampung, a Solo, a Jakarta\'s old quarter): painted kampung houses under terracotta genteng along its gang lanes, their teras and their potted plants, alleys a shoulder wide between them; ruko of three and four storeys behind their folding gates on its main streets, minimarts at its corners, walled houses of a perumahan, motorbikes on every apron, warung carts, angkot along its streets, a mosque under its three-tiered roof with its serambi and its bedug, bamboo, coconut palms and paddies round it',
     lane: Object.freeze({ width: [4.0, 5.5], gutter: 0.4, drop: 0.35 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
     row: Object.freeze({ depth: [16, 24] }), roji: Object.freeze({ width: 1.6, every: [24, 40] }),
@@ -554,6 +573,40 @@ export const REGIONS = Object.freeze({
     trees: Object.freeze({ garden: ['coconut', 'schefflera'], shrine: ['banyan'], sando: ['coconut'], grove: ['vulgaris'] }),
     cars: Object.freeze({ minivan: 4, hatchback: 2, supermini: 1, sedan: 1 }),
     scooters: 0.75,
+    wires: true,
+  }),
+  india: Object.freeze({
+    read: 'a north Indian town (the old bazaar of a Jaipur, a Varanasi, an Old Delhi): havelis washed pink, ochre and indigo along its narrow lanes, their shops open on their plinths under stone sunshades, jharokhas out over the lane, galis a shoulder wide between them; concrete shop-houses built up a storey at a time on its main streets behind their rolling shutters and their signboards, black water tanks on every roof, kothis behind their walls, autos, motorbikes and handcarts on every apron, cows in its lanes, wires tangled overhead, a Nagara temple on its court',
+    lane: Object.freeze({ width: [3.6, 5.2], gutter: 0.45, drop: 0.3 }), cell: Object.freeze({ least: 64, most: 160, default: 80 }),
+    row: Object.freeze({ depth: [16, 24] }), roji: Object.freeze({ width: 1.4, every: [22, 38] }),
+    paddy: Object.freeze({ w: [24, 38], d: [16, 26], bund: 0.6, rise: 0.25, fields: 34 }),
+    pieces: Object.freeze({
+      shukuba: Object.freeze({ street: 'haveli', ends: 'dukaan', rebuilt: Object.freeze({ dukaan: 4, haveli: 1, parking: 0.2 }) }),
+      houses: Object.freeze({ street: 'kothi', ends: 'kothi' }),
+      modern: Object.freeze({ mix: Object.freeze({ dukaan: 6, haveli: 1, parking: 0.4, mansion: 0.3 }), ends: 'dukaan' }),
+      shrine: Object.freeze({ sacred: 'mandir' }),
+    }),
+    plaster: 0, modern: 0.5,
+    pitch: Object.freeze({ main: 24 }),
+    // (its lanes of patched concrete and stone, open drains along them; wires in bundles; handcarts on its aprons, a
+    // share of its shop-houses unfinished; autos waiting, cows standing in its lanes)
+    surfaces: Object.freeze({
+      lane: Object.freeze({ cut: 'asphalt', stone: [124, 118, 108], mortar: [96, 90, 82], vary: 22, grit: 0.6, spall: 0.4, pit: 0.35 }),
+      street: Object.freeze({ cut: 'asphalt', stone: [84, 84, 82], mortar: [66, 66, 64], vary: 20, grit: 0.55, spall: 0.35, pit: 0.3 }),
+    }),
+    lines: false, mirrors: false, wireBundle: 10, wireSag: 0.95, stalls: 0.3, unfinished: 0.3, tuktuks: 0.3, cows: 0.16,
+    paint: Object.freeze({
+      ...BASE_PAINT,
+      haveli: ['#e2a08c', '#d68a6a', '#e6be6c', '#7f9fca', '#a4bedc', '#efd6a4', '#e6b088'], haveliTrim: '#f2ece0', sandstone: '#c9965e', jharokha: ['#6a4a32', '#2f5a6a', '#7a3a2a'],
+      dukaan: ['#a2d07a', '#e889b4', '#62c6be', '#f0c84e', '#f2efe6', '#e6dccc', '#c8a4de', '#f09a5a'], kothi: ['#f2e6cc', '#f0d2ba', '#e8e8dc', '#f2dcc0', '#e2ecdc'], boundary: ['#e8dcc4', '#d8c8a8', '#f0e8dc'],
+      tank: '#26282a', grille: ['#2a2c2e', '#3a5a8a', '#5a3a2a', '#2f6a4a'], shutter: '#9aa0a4', gate: ['#2a2c2e', '#3a4a6a', '#5a3a2a'],
+      mandir: ['#f2ece0', '#ead2a4', '#d9a46c'], mandirStone: '#c9965e', saffron: '#f08a24', kund: '#b8a888',
+      sign: ['#d42f2a', '#1f5fa8', '#f2c230', '#2f8a4c', '#f2efe6', '#e2742a', '#8a2a8a'], umbrella: ['#c8372d', '#2f6aa8', '#e2a524', '#f08a24'], stool: ['#c8372d', '#2f6aa8'], tarp: ['#2f6aa8', '#c8372d', '#e2a524', '#d8d6cf'],
+      auto: ['#2f8a4c', '#2a7a44', '#e2c22a', '#26282a'],
+    }),
+    trees: Object.freeze({ garden: ['acacia', 'coconut'], shrine: ['banyan'], sando: ['acacia'], grove: ['acacia'] }),
+    cars: Object.freeze({ hatchback: 4, supermini: 3, sedan: 1, suv: 1 }),
+    scooters: 0.8,
     wires: true,
   }),
 });

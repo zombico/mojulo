@@ -27,7 +27,9 @@ export const LANDMARK_ALIASES = Object.freeze(Object.fromEntries(Object.entries(
 export const SACRED = Object.freeze({
   church: { class: 'religious', key: 'churchVariant', variants: ['basilica', 'orthodox', 'chapel'] },
   mosque: { class: 'religious', key: 'mosqueVariant', variants: ['ottoman', 'persian', 'sahelian', 'nusantara'] },
-  temple: { class: 'religious', key: 'templeVariant', variants: ['pagoda', 'stupa', 'tibetan'] },
+  // (a variant the library gained after sites were minted is built only where it is named: `hashed` is how many of the
+  // first a site that names none is hashed among, so it keeps the one it had)
+  temple: { class: 'religious', key: 'templeVariant', variants: ['pagoda', 'stupa', 'tibetan', 'nagara'], hashed: 3 },
   rotunda: { class: 'civic', key: 'domeForm', variants: ['hemispheric', 'onion', 'bulbous'] },
 });
 export const REF = /^[A-Za-z0-9_-]{1,64}$/;
@@ -61,7 +63,7 @@ export function landmarkMass(id, rect) {
 /** A sacred or civic building's mass on its site (inset as a civic site is), its variant named or hashed off its id. */
 export function sacredMass(kind, rect, variant, siteId, height) {
   const S = SACRED[kind], w = rect.x1 - rect.x0, d = rect.y1 - rect.y0;
-  const v = variant ?? S.variants[strHash(siteId) % S.variants.length];
+  const v = variant ?? S.variants[strHash(siteId) % (S.hashed ?? S.variants.length)];
   const m = { x0: rect.x0 + w * 0.15, y0: rect.y0 + d * 0.15, x1: rect.x1 - w * 0.15, y1: rect.y1 - d * 0.15 };
   // its height the library's own read off its short side (fractal-city seedReligiousPlace / seedCivicDomes), unless named
   const cl = Math.min(m.x1 - m.x0, m.y1 - m.y0);
@@ -73,7 +75,7 @@ function sacredHeight(kind, v, clm) {
   const cl = clm / U;
   const h = kind === 'church' ? (v === 'basilica' ? Math.max(4.2, cl * 1.5) + Math.max(0.34, cl * 0.18) + cl * 0.28 : v === 'orthodox' ? cl * 1.05 + cl * 0.78 + cl * 1.0 + cl * 0.42 : cl * 0.95 + cl * 0.6 + cl * 0.55 + cl * 0.62 * 1.7)
     : kind === 'mosque' ? (v === 'persian' ? Math.max(4.5, cl * 2.1) + cl * 0.34 + cl * 0.2 : v === 'sahelian' ? Math.max(4, cl * 1.8) + cl * 0.18 + cl * 0.27 : v === 'nusantara' ? cl * 0.82 + cl * 1.2 * 1.15 + cl * 0.18 + cl * 0.24 : Math.max(4, cl * 1.95) + cl * 0.4 + cl * 0.2)
-      : kind === 'temple' ? (v === 'stupa' ? cl * 0.36 + cl * 0.82 + cl * 0.12 + cl * 0.7 + cl * 0.4 : v === 'tibetan' ? Math.max(2.6, cl * 1.0) + cl * 0.42 + cl * 0.14 : cl * 0.16 + cl * 1.4 + cl * 0.9 * 0.9)
+      : kind === 'temple' ? (v === 'nagara' ? cl * 0.08 + cl * 0.14 + cl * 1.5 : v === 'stupa' ? cl * 0.36 + cl * 0.82 + cl * 0.12 + cl * 0.7 + cl * 0.4 : v === 'tibetan' ? Math.max(2.6, cl * 1.0) + cl * 0.42 + cl * 0.14 : cl * 0.16 + cl * 1.4 + cl * 0.9 * 0.9)
         : (() => { const rDrum = cl * 0.4, domeH = v === 'onion' ? rDrum * 1.5 : v === 'bulbous' ? rDrum * 1.2 : rDrum * 0.92; return cl * 0.1 + cl * 0.85 + domeH + cl * 0.3; })();
   return h * U;
 }

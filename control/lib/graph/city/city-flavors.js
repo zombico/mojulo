@@ -303,6 +303,25 @@ export const CITY_FLAVORS = {
     },
     height: { core: 13, edge: 3.6, slender: 9 },
   },
+  // (a Mumbai: glass towers over the Art Deco and the Gothic stone of its old Fort, its chawls' monsoon-stained plaster, its
+  // shop signs and water tanks; 'south-asia' gates no library religious place yet: its faiths are its metro card's)
+  mumbai: {
+    label: 'Mumbai', locale: 'south-asia', climate: 'tropical',
+    skin: {
+      mix: { glass: [0.16, 1.3, 0], stone: [0.55, 0, 0], brick: [0, 0, 0.2] },
+      glass: [['#4c626a', '#cfd2cf'], ['#435a63', '#b8bdba'], ['#5a7078', '#dcdcd5'], ['#48606a', '#aeb3b0']],
+      stone: [['#3e3a34', '#e6dcc2'], ['#3c3832', '#d8c9a6'], ['#403a32', '#e9e0cc'], ['#3a3630', '#cdb995'], ['#3e3a34', '#efe6d2']],
+      stoneRhythm: ['banded', 'grid', 'punched'],
+      brick: [['#7c6e5c', '#e3d9c2'], ['#706452', '#d4cbb4'], ['#866f5a', '#e6d2b4'], ['#6c6656', '#cfd8d0'], ['#7c6e5c', '#efe3a8'], ['#6f6250', '#e4c7b8']],
+    },
+    facade: {
+      sign: { p: 0.55, palette: NEON },
+      balcony: { p: 0.45, types: ['slab'], bays: ['alt', 'col'] },
+      kit: [{ item: 'water-tank', p: 0.4, minFloors: 3 }, { item: 'billboard', p: 0.15, minFloors: 4 }],
+      awning: { p: 0.3, tints: ['#2f6aa8', '#c8372d', '#2f8a4c', '#e2a12a'] },
+    },
+    height: { core: 13, edge: 3.4, slender: 9 },
+  },
   'latin-american': {
     label: 'Latin American', locale: 'south-america',
     skin: {
@@ -348,6 +367,7 @@ export const FLAVOR_ALIASES = {
   tokyo: 'tokyo', japan: 'tokyo', osaka: 'tokyo', japanese: 'tokyo',
   'southeast-asia': 'southeast-asia', sea: 'southeast-asia', singapore: 'southeast-asia',
   jakarta: 'jakarta', indonesia: 'jakarta', surabaya: 'jakarta', bandung: 'jakarta', indonesian: 'jakarta',
+  mumbai: 'mumbai', bombay: 'mumbai', india: 'mumbai', indian: 'mumbai', delhi: 'mumbai', bengaluru: 'mumbai', bangalore: 'mumbai', kolkata: 'mumbai', chennai: 'mumbai',
   seoul: 'seoul', korea: 'seoul', 'south-korea': 'seoul', busan: 'seoul', korean: 'seoul',
   taipei: 'taipei', taiwan: 'taipei', kaohsiung: 'taipei', taichung: 'taipei', taiwanese: 'taipei',
   shanghai: 'shanghai', china: 'shanghai', beijing: 'shanghai', shenzhen: 'shenzhen', guangzhou: 'shenzhen', 'tier-one-china': 'shenzhen', chinese: 'shanghai',
@@ -377,7 +397,7 @@ export const LANDMARK_HOME_FLAVOR = {
   'gateway-arch': 'north-american', gateway: 'north-american', 'washington-monument': 'north-american', 'griffith-observatory': 'north-american',
   'cloud-gate': 'north-american', 'chicago-bean': 'north-american', bean: 'north-american',
   'tokyo-tower': 'tokyo', tokyo: 'tokyo', skytree: 'tokyo',
-  'petronas-towers': 'southeast-asia', 'rizal-monument': 'southeast-asia', rizal: 'southeast-asia', monas: 'jakarta',
+  'petronas-towers': 'southeast-asia', 'rizal-monument': 'southeast-asia', rizal: 'southeast-asia', monas: 'jakarta', 'gateway-of-india': 'mumbai',
   'mexican-pyramid': 'latin-american',
 };
 
