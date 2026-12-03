@@ -63,7 +63,7 @@ import { composeExtras } from './stage-figures.js';
 import { stageFolk, folkExtra, folkMintKey, placeSidequests } from './folk-cast.js';
 import { boardLevelOrder, mapLevelOrder, tdLevelOrder, rtsLevelOrder, epochDots, skirmishStages, bookEpochs, epochDraw, MAP_DOTS } from './board-levels.js';
 import { gauntletCast } from './gauntlet-cast.js';
-import { carriedBlade, genreHero, rowGaits } from './hero-rows.js';
+import { carriedBlade, genreHero, rowGaits, rowRun } from './hero-rows.js';
 import { layTasks, tasksCast } from './tasks.js';
 import { PRAETORS } from './praetors.js';
 import { praetorLook } from './ebon-levels.js';
@@ -318,6 +318,10 @@ export function childRef(ref, part) {
 const playJog = (spec) => ((isObj(spec.motion) && 'jog' in spec.motion) || (isObj(spec.clips) && 'jog' in spec.clips) ? spec : { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), jog: true } });
 // the motion page sets /hero/motion whole: it keeps the jog the hero plays on
 const keepJog = (patch) => patch && patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) && !('jog' in op.value) ? { ...op, value: { ...op.value, jog: true } } : op));
+// a hero whose genre row runs it on the door's sprint (hero-rows.js rowRun) carries the sprint, minted and through the
+// motion page; any other as it was
+const playRun = (G, spec) => (rowRun(G) === 'sprint' && !(isObj(spec.motion) && 'sprint' in spec.motion) ? { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), sprint: true } } : spec);
+const keepRun = (G, patch) => (rowRun(G) === 'sprint' && patch ? patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) && !('sprint' in op.value) ? { ...op, value: { ...op.value, sprint: true } } : op)) : patch);
 // a world's `moves`: every person the run makes carries its own reactions (a hit, a stagger, a fall and a rise), in the
 // spec it is minted from and through the motion page (which sets /hero/motion whole); each figure standing for one plays
 // them over the library's (levels.js stageLevelOrder `moves`, by the made ref)
@@ -373,7 +377,7 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
   const fightMoves = G.battles && !adopted ? battleMovesOf(ROLE_OF_CLASS[heroCls] ?? 'frontline', { armed: !!(heroGear?.right || O.mint.args.spec.gear?.right), cls: heroCls, win: (heroCls && G.battles.wins?.[heroCls]) || null }) : null;
   const withFight = (spec) => (fightMoves ? { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), ...fightMoves.motion }, ...(heroGear ? { gear: heroGear } : {}) } : spec);
   const keepFight = (patch) => (fightMoves && patch ? patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) ? { ...op, value: { ...op.value, ...fightMoves.motion } } : op)) : patch);
-  const hero = { spec: withFight(withReact(react, playJog(O.mint.args.spec))), mint: { ...O.mint.args, spec: withFight(withReact(react, playJog(O.mint.args.spec))) }, motion: keepFight(keepReact(react, keepJog(O.motion?.args.patch))) ?? null };
+  const hero = { spec: withFight(withReact(react, playRun(G, playJog(O.mint.args.spec)))), mint: { ...O.mint.args, spec: withFight(withReact(react, playRun(G, playJog(O.mint.args.spec)))) }, motion: keepFight(keepReact(react, keepRun(G, keepJog(O.motion?.args.patch)))) ?? null };
   const steps = [adopted
     ? { key: 'hero', ref: heroRef, ready: true, adopt: true, order: { adopt: heroRef }, print: fingerprint({ adopt: heroRef }) }
     : { key: 'hero', ref: heroRef, ready: true, order: hero, print: fingerprint({ spec: hero.spec, motion: hero.motion, ...lit(hero.mint.toon) }) }];

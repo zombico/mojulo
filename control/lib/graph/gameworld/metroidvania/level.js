@@ -50,6 +50,7 @@ import { GATES, SECRET } from './gates.js';
 import { boxHud, BOX_LOOKS, BOX_MENU_KEY } from './hud.js';
 import { interfaceLook } from '../../playscape/ui/interface-look.js';
 import { hudSounds } from '../../scene/channels/mana-hud-sounds.js';
+import { rowRun } from '../hero-rows.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 /** The world's trees lowered on a box's hero: the runtime's spec, her moveset with the techs' strings in it, and the
@@ -170,7 +171,7 @@ export function boxLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroSt
   const ladders = boxLadders(B).filter((l) => inSpan(l.rule.base[1]));
   const controls = `A / D  run · Space  jump${ladders.length ? ' · W / S  climb' : ''}${written?.dash ? ' · F  dash' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${written?.moveset && written?.strike === 'melee' ? ' · J  cut (press again: the string)' : ''}${T ? ' · T  skills and techs' : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
   const takes = G.feel && readFeel(G.feel).takes ? takesOfCard(feelCard(G.feel)) : null;
-  const W0 = playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), walk: false, fit: true, id: 'hero', title: name, controls, rule, ...(takes ? { takes } : {}) });
+  const W0 = playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), walk: false, fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls, rule, ...(takes ? { takes } : {}) });
   // (her VITALS, an action RPG's and never a run and gun's lives: health on her body, struck by what she meets; MP the
   // moveset's own pool, the arsenal's (combat-melee.js `mp`), filled at a save room and never on its own)
   const V = BOX_VITALS, E0 = W0.entities[0];

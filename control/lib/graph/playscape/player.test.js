@@ -132,6 +132,24 @@ describe('the heroine in a world', () => {
     expect(slip(fig.clips.forward, plain.stride)).toBeGreaterThan(0.3);
   }, 60000);
 
+  it('a row that runs her on the door\'s sprint (`run: \'sprint\'`): her run and strafe play her own sprint, fitted; her stamina\'s sprint stays the library\'s', async () => {
+    const runner = { ...HEROINE, motion: { ...(HEROINE.motion ?? {}), sprint: true } };
+    const W = playerWorld({ hero: runner, id: 'h', gaits: ['sprint'], run: 'sprint', fit: true, rule: { stamina: true, boostSpeed: 7.5 } });
+    expect(W.figures.h.clips).toMatchObject({ forward: 'sprint', strafe: 'sprint', sprint: LIBRARY_STATES['quaternius-ual'].sprint });
+    // (unasked, her own sprint is the stamina's and the library's jog her run, as it was)
+    expect(playerWorld({ hero: runner, id: 'h', gaits: ['sprint'] }).figures.h.clips).toMatchObject({ forward: LIBRARY_STATES['quaternius-ual'].forward, sprint: 'sprint' });
+    const { payload } = await resolveWorldScene({ ref: 'sk_run_sprint', manifest: W });
+    const fig = payload.figures.h, r = payload.entities[0].rule;
+    expect(fig.clips.forward).not.toBe(fig.clips[LIBRARY_STATES['quaternius-ual'].sprint]);
+    expect(fig.clips.sprint).toBe(fig.clips[LIBRARY_STATES['quaternius-ual'].sprint]);
+    expect(r.stride).toBeCloseTo(clipTravel(fig, fig.clips.forward), 3);
+    expect(r.sprintStride).toBeCloseTo(clipTravel(fig, fig.clips.sprint), 3);
+    // (the door's sprint carries itself near a run's pace by its own clock: between 4.5 and 6 m/s)
+    const pace = clipTravel(fig, fig.clips.forward) / fig.clips.forward.s;
+    expect(pace).toBeGreaterThan(4.5);
+    expect(pace).toBeLessThan(6);
+  }, 120000);
+
   it('emits a World page that drives her', async () => {
     const { payload } = await scene();
     const html = emitThreeWorld(payload);

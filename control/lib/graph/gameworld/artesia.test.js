@@ -310,7 +310,15 @@ describe('the approach', () => {
     expect(game.wardrobe.map((x) => x.id)).toEqual(Object.keys(W.characters.hero.wardrobe).filter((id) => { const h = W.characters.hero.wardrobe[id].unlock?.has; return !h || h === REGIONS[0].shard; }));
     expect(steps.filter((x) => /-skin-(pilgrim|frostguard|sandrunner)$/.test(x.key))).toEqual([]);
     // (on every page her run, walk and sprint are fitted to her own legs once her figure is built, player.js heroGaitFit)
-    for (const x of steps.filter((k) => /^level-/.test(k.key))) expect(x.order.manifest.entities.find((e) => e.id === 'hero').rule.gaitFit, x.key).toEqual({ reach: 1 });
+    // (and every page, the lair's too, runs her at her feel's speeds, her run on the door's sprint, her stamina's the library's)
+    const field = steps.find((k) => k.key === 'level-coast-road-0').order.manifest.entities.find((e) => e.id === 'hero').rule;
+    for (const x of steps.filter((k) => /^level-/.test(k.key))) {
+      const m = x.order.manifest, h = m.entities.find((e) => e.id === 'hero');
+      expect(h.rule.gaitFit, x.key).toEqual({ reach: 1 });
+      expect([h.rule.speed, h.rule.stamina, h.rule.boostSpeed], x.key).toEqual([field.speed, true, field.boostSpeed]);
+      expect(m.figures[h.body.figure].clips, x.key).toMatchObject({ forward: 'sprint', strafe: 'sprint', sprint: 'Sprint_Loop' });
+    }
+    for (const x of steps.filter((k) => /^hero(-|$)/.test(k.key) && k.order?.spec?.motion)) expect(x.order.spec.motion, x.key).toHaveProperty('sprint');
   }, 120_000);
 });
 

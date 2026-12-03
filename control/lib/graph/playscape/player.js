@@ -135,12 +135,17 @@ export function heroGaitFit(figure, scale = 1, rule = {}) {
  * them. With one, the library's where it names one: its walk (Z held, a pad's stick tilted), its jog (the run), its
  * idle and its jump; the hero's own clips fill the states the library does not name (its reactions).
  */
-export function playerStates(clipNames, library = null, gaits = []) {
+export function playerStates(clipNames, library = null, gaits = [], run = null) {
   const has = new Set(clipNames), pick = (...xs) => xs.find((x) => has.has(x));
   const forward = pick('jog', 'run', 'walk'), idle = pick('idleRelaxed', 'idle'), leap = pick('leap');
   // a blow taken (hero-react.js and the knocked-out rest): the combat states play the hero's own reactions when it has them
   const hurt = { stagger: pick('stagger', 'hitHigh'), topple: pick('knockedOutDown'), getup: pick('knockedOutUp') };
-  const own = Object.fromEntries(Object.entries({ forward, idle, leap, boost: leap, squat: pick('squat'), turn: pick('walk', 'run'), strafe: forward, ...hurt }).filter(([, v]) => v));
+  const own0 = Object.fromEntries(Object.entries({ forward, idle, leap, boost: leap, squat: pick('squat'), turn: pick('walk', 'run'), strafe: forward, ...hurt }).filter(([, v]) => v));
+  // THE RUN ITS ROW ASKS (`run: 'sprint'`, gameworld/hero-rows.js rowRun): the hero door's sprint, its own gait, plays the
+  // run (forward and strafe); a library's stamina sprint stays the library's, bound after the run (world-scene.js binds
+  // the states in order, so the run keeps the door's clip though the state `sprint` names the library's)
+  const runSprint = run === 'sprint' && (gaits ?? []).includes('sprint') && has.has('sprint');
+  const own = runSprint ? { ...own0, forward: 'sprint', strafe: 'sprint' } : own0;
   if (!library) return own;
   if (!LIBRARY_STATES[library]) throw new Error(`player: no states for the library '${library}' (libraries: ${Object.keys(LIBRARY_STATES).join(', ')})`);
   // A RUN IS SMOOTH: the hero's own calibrated jog (its door's gait, its stride measured so the feet stay planted) wins
@@ -150,6 +155,7 @@ export function playerStates(clipNames, library = null, gaits = []) {
   // (and the hero's OWN SPRINT where its motion carries one, a vibe that moved it (gameworld/hero-vibe.js): its stride, its
   // reach and what its hands carry its own, over the library's)
   const sprintOwn = (gaits ?? []).includes('sprint') && has.has('sprint');
+  if (runSprint) return { ...own, ...L, forward: 'sprint', strafe: 'sprint' };
   return { ...own, ...L, ...(runOwn ? { forward: 'jog', strafe: 'jog' } : {}), ...(sprintOwn ? { sprint: 'sprint' } : {}) };
 }
 
@@ -220,14 +226,14 @@ export function testCourse() {
 }
 
 /** A controllable world with the hero as the pilot. */
-export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 'quaternius-ual', level, controls, title, clips: given, rule, pilot = null, walk: walks = true, takes = null, reach = 1, runSpeed = null, fit = false } = {}) {
+export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 'quaternius-ual', level, controls, title, clips: given, rule, pilot = null, walk: walks = true, takes = null, reach = 1, runSpeed = null, fit = false, run = null } = {}) {
   if (!hero && !heroRef) throw new Error('player: give a hero (inline, as the hero door takes it) or a heroRef');
   // a MASCOT pilot (egocube/mascot-pilot.js): its own clips (no library), its body's capsule, stride and camera
   const library = pilot ? null : lib, clips = pilot ? pilot.clips : given;
   const spec = hero ? playerHero(hero) : null;
   // the hero's own door gaits: given for a stored hero (`gaits`, its `motion` keys), read off an inline one
   const own = (gaits ?? (spec?.motion && typeof spec.motion === 'object' ? Object.keys(spec.motion) : [])).filter((g) => g in HERO_GAIT_STRIDE);
-  const states0 = clips || playerStates(spec ? [...Object.keys(spec.clips), ...own, 'idle', 'walk', 'wave'] : [...own, 'idle', 'walk'], library || null, own);
+  const states0 = clips || playerStates(spec ? [...Object.keys(spec.clips), ...own, 'idle', 'walk', 'wave'] : [...own, 'idle', 'walk'], library || null, own, run);
   // the TAKES (a feel's, gameworld/feel/lower.js): the hero's own jumps, by the runtime's state, played on the platform
   // rule's flight; the figure compiles them onto the hero (world-scene.js heroFigure `jumps`). A mascot keeps its own
   const jumpTakes = takes && !pilot ? takes : null;

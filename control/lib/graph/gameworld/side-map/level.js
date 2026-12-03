@@ -40,6 +40,7 @@ import { starSaberRule, STAR_SABER_ORDER, STAR_SABER_TAKES } from '../star-saber
 import { interfaceLook } from '../../playscape/ui/interface-look.js';
 import { hudSounds } from '../../scene/channels/mana-hud-sounds.js';
 import { settingOf } from './dress.js';
+import { rowRun } from '../hero-rows.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 // (the foes' cues beside the systems' play: its lists joined, the rest the systems')
@@ -95,7 +96,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   // (the hero's own jumps, where the feel plays its takes: the figure carries the clips its rule's takes play, the card's
   // over feel/lower.js TAKES; without them the page has no clip for a take and the air plays the run)
   const takes = G.feel && readFeel(G.feel).takes ? takesOfCard(feelCard(G.feel)) : null;
-  const W0 = playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), walk: false, fit: true, id: 'hero', title: name, controls, rule, ...(takes ? { takes } : {}) });
+  const W0 = playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), walk: false, fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls, rule, ...(takes ? { takes } : {}) });
   const hero0 = { ...W0.entities[0], transform: { pos: P.spawn, heading: Math.PI / 2 } };
   // its FOES (cast.js): the level's bestiary stood on the map's spawners, on the lane's rail, by the stage's extra (the
   // runner's foe cast, foes.js hostileCast); what it gives the hero (its stomp, its hit egg) laid over the hero's own
