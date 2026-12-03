@@ -39,6 +39,21 @@ describe('mint_solid({ kind: \'model\' }): an object made elsewhere', () => {
     expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(0.5, 3);
   });
 
+  it('advises an object read past a house or under a hand, and a stated height stands it that tall', async () => {
+    // (the crate's OBJ says nothing of its unit: read as metres it is 50 m across, and centimetres bring it in)
+    const loose = await mintSolidHandler({ kind: 'model', spec: { from: crate } });
+    expect(loose.import.warnings.join(' ')).toMatch(/its size: its largest side reads 50 m, past a house's 20 m; as cm it is 0\.5 m/);
+    expect(loose.import.stands).toBe('50 × 50 × 50 m');
+    // (said how tall it stands, the file's numbers are scaled to it, and nothing is advised)
+    const sized = await mintSolidHandler({ kind: 'model', spec: { from: crate, height: 0.5 }, ref: 'imp_crate_sized' });
+    expect(sized.import.warnings ?? []).not.toEqual(expect.arrayContaining([expect.stringMatching(/its size/)]));
+    expect(sized.import).toMatchObject({ stands: '0.5 × 0.5 × 0.5 m', height: 0.5, sizedTo: 0.5 });
+    expect(JSON.parse(readFileSync(latestBoundMesh('imp_crate_sized').sidecarPath, 'utf8')).scale_applied).toBeCloseTo(0.01, 6);
+    // (a unit stated is the person's word too: nothing advised)
+    const said = await mintSolidHandler({ kind: 'model', spec: { from: crate, units: 'm' } });
+    expect((said.import.warnings ?? []).join(' ')).not.toMatch(/its size/);
+  });
+
   it('refuses a URL, naming the step that brings the file here', async () => {
     await expect(mintSolidHandler({ kind: 'model', spec: { from: 'https://example.test/a.glb' } })).rejects.toThrow(/is a URL: mojulo reads a file on this machine/);
   });
