@@ -23,7 +23,20 @@ Pointers only; each target carries its own design notes.
   page and in each engine installed and scores each shot. Gates are advisory and need `MOJULO_GODOT` / `MOJULO_BLENDER` /
   `MOJULO_UNREAL` / `MOJULO_UNITY`; CI's `godot` job runs Godot's legs (the handoff, a humanoid's import, the visual
   gate's) on a pinned Godot; the others run locally. No outside engine runs a game: the game runtimes (Godot's,
-  Roblox's, Unity's) are retired, and the web build, on mojulo's own runtime, is the game.
+  Roblox's, Unity's) are retired, and the web build, on mojulo's own runtime, is the game. The frame law
+  ([era/frame-law.js](../control/lib/graph/era/frame-law.js), `scripts/frame-law.mjs`) reads one rendered frame as a
+  look (its values, its colour, its sky, its far against its near, where its detail sits) and holds it to a look's bands
+  for the shot it was taken with; advisory, a look's measure and never its verdict. The stylised day it measures is a set
+  of cube words, each opt-in: the air ([era/cube-air.js](../control/lib/graph/era/cube-air.js)), the sky
+  ([era/cube-sky.js](../control/lib/graph/era/cube-sky.js)), `light.turn` and `light.glow` (`era/look-facets.js`
+  `rampFrom`), `calm` (the frame pass's near) and `frames` (`playscape/hero-chase.js`, `gameworld/levels.js`), worn
+  together by the `bright-meadow` geocube on the `stylised-day` look.
+- A trail's ground and how it is worn: the ribbon (`era/nature.js` `trailFaces`, its lanes cut across for a grade; a
+  glyph map's ways shaped as worn in `era/out-tile.js` `tilePath`, ranked in `level/path-ranks.js`), the grade library
+  (`era/isekai.js` `TRAIL_GRADES`: how each kind of way wears, by surface and rank), its wear in its world
+  ([era/trail-wear.js](../control/lib/graph/era/trail-wear.js) `TRAIL_WEARS`: snow, regolith, dust, sand, loam; prints,
+  puddles, leaves, banks and drifts, `nature.js` `trailBerms`) and a gritty trail's dress (`era/trail-dress.js`:
+  patches, spill, bands, the surface words). All gen-6; the form render reads its own (`form/land-read.js`).
 - The play runtime (mojulo's own engine, every game's: the world step and collision, the character controllers and the
   one jump every feel template tunes, the event bus the mechanics lower onto, navigation, mana-ui, three.js drawing; one
   source for Node and the page, `worlds/controllable/compose.js`), what sits on top, where an agent extends it and its

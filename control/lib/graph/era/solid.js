@@ -39,14 +39,16 @@ export function slabOf(polys, T) {
     // the underside: the same outline a thickness lower, wound the other way (its face looks down)
     under.push(c.map((p) => [p[0], p[1], r3(p[2] - T)]).reverse());
     for (let i = 0; i < c.length; i++) {
-      const a = c[i], b = c[(i + 1) % c.length];
+      const a = c[i], b = c[(i + 1) % c.length], A = poly[i], B = poly[(i + 1) % c.length];
       if (counts.get(key(a, b)) !== 1) continue;
       // a free edge: its band faces level and away from its polygon's middle
       const ex = b[0] - a[0], ey = b[1] - a[1], mx = (a[0] + b[0]) / 2 - m[0], my = (a[1] + b[1]) / 2 - m[1];
       let nx = ey, ny = -ex;
       if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
       const l = Math.hypot(nx, ny) || 1;
-      edges.push({ corners: [a, b, [b[0], b[1], r3(b[2] - T)], [a[0], a[1], r3(a[2] - T)]], out: [r3(nx / l), r3(ny / l), 0] });
+      // (its top edge the polygon's own corners, unrounded: the two then meet at any height they are lifted to, never a
+      // rounding apart where a house stands on a raised floor)
+      edges.push({ corners: [A, B, [b[0], b[1], r3(b[2] - T)], [a[0], a[1], r3(a[2] - T)]], out: [r3(nx / l), r3(ny / l), 0] });
     }
   }
   return { under, edges };

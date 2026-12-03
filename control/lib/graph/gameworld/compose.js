@@ -816,12 +816,10 @@ export function composeGameworld({ prompt, name, id, levels, seed = 1, under = n
     style.geocube = cubeWithLand(style.geocube, { biocube: MAP_FLORA.biocube });
     world.brief.worldMap.grows = `the ${MAP_FLORA.biocube}'s flora (its cube names none): grass on the land, groves beside the ways`;
   }
-  // HOW ITS LAND IS DRAWN (a genre hero row's `land`, hero-rows.js): rocks and cliff lips kept bare (`hats: false`, a
-  // glyph map's word carried to each tile's stage), and the kit's card's own sky and air over the cube's (`sky: 'card'`:
+  // HOW ITS LAND IS DRAWN (a genre hero row's `land`, hero-rows.js): the kit's card's own sky and air over the cube's (`sky: 'card'`:
   // the card's dome ends and its haze colour written as the cube's `light.sky`, its haze density as the cube's share of
   // its reference's, `light.outsideFog`). A world whose row says neither, or with no map or no cube, is as it was
   const land = genre ? GENRE_HERO[genre.id]?.land : null;
-  if (land?.hats === false && world.brief.worldMap) world.levels[world.brief.worldMap.level].glyphs.hats = false;
   if (land?.sky === 'card' && style.geocube !== undefined) {
     const card = ISEKAI_STYLES[style.kit], dome = SWATCHES[style.kit]?.land?.sky, fog = card?.air?.fog;
     const cube = typeof style.geocube === 'string' ? { from: style.geocube } : { ...style.geocube };

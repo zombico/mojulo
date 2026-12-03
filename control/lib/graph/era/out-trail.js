@@ -83,9 +83,9 @@ const C = OUT_TRAIL;
 /** Read a recipe's `trail` and say what is wrong. → { run, heartbeat, bumpiness, beats: [kind] | null, id }. */
 export function readOutTrail(t, depth = 0) {
   if (t === true) t = {};
-  if (!t || typeof t !== 'object' || Array.isArray(t)) throw new Error('stage: trail is { run?, heartbeat?, bumpiness?, width?, beats?, ground?, after?, surface?, rubble?, patches?, match?, rocks? } (or true)');
+  if (!t || typeof t !== 'object' || Array.isArray(t)) throw new Error('stage: trail is { run?, heartbeat?, bumpiness?, width?, beats?, ground?, after?, surface?, rubble?, patches?, match?, rocks?, wear?, mound?, backdrop? } (or true)');
   // (its dress, `surface`, `rubble`, `patches`, is the stage's to draw: era/trail-dress.js reads it)
-  const known = ['id', 'run', 'heartbeat', 'bumpiness', 'width', 'beats', 'ground', 'after', 'bounds', 'surface', 'rubble', 'patches', 'match', 'rocks'];
+  const known = ['id', 'run', 'heartbeat', 'bumpiness', 'width', 'beats', 'ground', 'after', 'bounds', 'surface', 'rubble', 'patches', 'match', 'rocks', 'wear', 'mound', 'backdrop'];
   for (const k of Object.keys(t)) if (!known.includes(k)) throw new Error(`stage: trail.${k} is not a trail setting (settings: ${known.join(', ')})`);
   const num = (k, lo, hi, d, words) => {
     if (t[k] === undefined) return d;

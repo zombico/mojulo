@@ -38,7 +38,7 @@ import { readGrid } from '../level/grid.js';
 
 // a glyph-map level's regions (glyph → name), read as its map reads them; none for another level, or for a grid the
 // world's own read refuses (that read says why)
-const GRID_WORDS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments'];
+const GRID_WORDS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs'];
 function glyphRegions(g) {
   if (!g || typeof g !== 'object' || (!g.regions && !g.plan)) return null;
   let G; try { G = readGrid(Object.fromEntries(GRID_WORDS.filter((k) => g[k] !== undefined).map((k) => [k, g[k]]))); } catch { return null; }

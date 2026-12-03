@@ -17,7 +17,8 @@
 // and sees a frame drawn to the canvas, and every scene hook is told so. A renderer that cannot draw to a half-float
 // target, a camera that is not perspective and an XR session keep the plain frame.
 //
-// A world's finish asks for the bloom (below), which shares the pass and its target.
+// A world's finish asks for the bloom (below), which shares the pass and its target. A cube's calm (era/geocube.js `calm`)
+// asks the same disc for the near: what stands within its reach of the eye softened, its most at the eye.
 // Absent all of them => NOT emitted. `window.__mojFrame` is the probe: { air, soften (css px, live), passes, set({ air?, soften? }) }.
 import { safeJson } from '../emit-util.js';
 import { atmosphereGlsl } from './atmosphere.js';
@@ -31,10 +32,10 @@ const f = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 
 // the composite: each pixel spread over a golden-angle disc by the larger of what asks, a sample counted only as far as
 // its own radius reaches
-const compositeFrag = (air, soften) => `uniform sampler2D tC;
+const compositeFrag = (air, soften, near = null) => `uniform sampler2D tC;
 uniform sampler2D tD;
 uniform vec2 uRes;
-uniform float uLogF, uFrom, uPx, uS, uSoft, uReach;
+uniform float uLogF, uFrom, uPx, uS, uSoft, uReach;${near ? '\nuniform float uNear, uNearR;' : ''}
 uniform vec3 uEye;
 uniform mat4 uProjInv, uCamW;
 varying vec2 vUv;
@@ -56,6 +57,8 @@ ${air ? `    // (the air: the veil's air at the horizon, in its band)
 ${air ? `  float L = z / max( - dv.z, 1e-4 ), gate = clamp( ( z - uFrom ) / max( uFrom * 0.5, 1.0 ), 0.0, 1.0 );
   r = uPx * gate * sqrt( 1.0 - exp( - airDepth( dw * L, uS ) ) );
 ` : ''}${soften ? `  r = max( r, uSoft * clamp( ( z - uReach ) / max( uReach * ${f(FRAME_PASS.span - 1)}, 1.0 ), 0.0, 1.0 ) );
+` : ''}${near ? `  // (the calm: what stands near the eye softened, its most at the eye and none from the near reach out)
+  { float k = 1.0 - clamp( z / max( uNearR, 1e-3 ), 0.0, 1.0 ); r = max( r, uNear * k * k ); }
 ` : ''}  return r;
 }
 void main() {
@@ -75,8 +78,8 @@ void main() {
 
 // the composite with the grade (channels/grade.js) laid last: the softened far (when the air or the crust ask) is what the
 // grade reads, else the frame as drawn
-const gradedFrag = (air, soften) => (air || soften
-  ? compositeFrag(air, soften).replace('void main() {', 'vec4 softened( vec2 vUv ) {').replace('if ( r0 < 0.3 ) { gl_FragColor = c0; return; }', 'if ( r0 < 0.3 ) return c0;').replace('gl_FragColor = vec4( acc / wsum, c0.a );', 'return vec4( acc / wsum, c0.a );') + `vec4 gradeBase( vec2 uv ) { return softened( uv ); }
+const gradedFrag = (air, soften, near = null) => (air || soften || near
+  ? compositeFrag(air, soften, near).replace('void main() {', 'vec4 softened( vec2 vUv ) {').replace('if ( r0 < 0.3 ) { gl_FragColor = c0; return; }', 'if ( r0 < 0.3 ) return c0;').replace('gl_FragColor = vec4( acc / wsum, c0.a );', 'return vec4( acc / wsum, c0.a );') + `vec4 gradeBase( vec2 uv ) { return softened( uv ); }
 `
   : `uniform sampler2D tC;
 uniform vec2 uRes;
@@ -105,8 +108,8 @@ void main() { vec3 c = texture2D( tS, vUv ).rgb * 4.0;
 `;
 // the composite under the bloom: the frame (softened where the air or the crust ask) with the bloom laid over it, then
 // the grade where there is one
-const bloomedFrag = (air, soften, graded) => (air || soften
-  ? compositeFrag(air, soften).replace('void main() {', 'vec4 softened( vec2 vUv ) {').replace('if ( r0 < 0.3 ) { gl_FragColor = c0; return; }', 'if ( r0 < 0.3 ) return c0;').replace('gl_FragColor = vec4( acc / wsum, c0.a );', 'return vec4( acc / wsum, c0.a );')
+const bloomedFrag = (air, soften, graded, near = null) => (air || soften || near
+  ? compositeFrag(air, soften, near).replace('void main() {', 'vec4 softened( vec2 vUv ) {').replace('if ( r0 < 0.3 ) { gl_FragColor = c0; return; }', 'if ( r0 < 0.3 ) return c0;').replace('gl_FragColor = vec4( acc / wsum, c0.a );', 'return vec4( acc / wsum, c0.a );')
   : `uniform sampler2D tC;
 uniform vec2 uRes;
 varying vec2 vUv;
@@ -118,14 +121,16 @@ ${graded ? `${gradeGlsl()}void main() { gl_FragColor = gradeFrame( vUv ); }` : '
 
 /** The frame pass's page source, right after the scene is made; `air` an atmosphereInput (its blur over 0) or null,
  *  `soften` the crust's css pixels or 0. Nothing when neither asks. */
-export function framePassScript({ air = null, soften = 0, grade = null, bloom = null } = {}) {
+export function framePassScript({ air = null, soften = 0, grade = null, bloom = null, near = null } = {}) {
   const A = air && air.blur > 0 ? air : null, S = soften > 0 ? soften : 0, G = grade ? (grade === true ? {} : grade) : null;
   const B = bloom && bloom.levels > 0 && bloom.strength > 0 ? bloom : null;
-  if (!A && !S && !G && !B) return '';
+  // (the calm, a cube's: { px, reach } in css pixels at the eye and world units)
+  const N = near && near.px > 0 && near.reach > 0 ? near : null;
+  if (!A && !S && !G && !B && !N) return '';
   return `
-// --- the frame pass: ${A || S ? 'the far softened' : ''}${A ? ' by the air' : ''}${A && S ? ' and' : ''}${S ? ' past the crust' : ''}${G ? `${A || S ? ', ' : ''}the grade` : ''}${B ? `${A || S || G ? ', ' : ''}the bloom` : ''} (channels/frame-pass.js) ---
+// --- the frame pass: ${A || S ? 'the far softened' : ''}${A ? ' by the air' : ''}${A && S ? ' and' : ''}${S ? ' past the crust' : ''}${N ? `${A || S ? ', ' : ''}the near calmed` : ''}${G ? `${A || S || N ? ', ' : ''}the grade` : ''}${B ? `${A || S || G || N ? ', ' : ''}the bloom` : ''} (channels/frame-pass.js) ---
 (function () {
-  const FP = ${safeJson({ air: A ? { blur: A.blur, from: A.from, sigma: A.sigma } : null, soften: S, reach: FRAME_PASS.reach })};
+  const FP = ${safeJson({ air: A ? { blur: A.blur, from: A.from, sigma: A.sigma } : null, soften: S, reach: FRAME_PASS.reach, ...(N ? { near: N } : {}) })};
   const probe = window.__mojFrame = { air: FP.air ? FP.air.blur : 0, soften: FP.soften, passes: 0,
     set(o) { if (o && Number.isFinite(o.air)) this.air = Math.max(0, o.air); if (o && Number.isFinite(o.soften)) this.soften = Math.max(0, o.soften); return this; } };${G ? gradePageScript(G) : ''}${B ? `
   probe.bloom = ${safeJson({ levels: B.levels, strength: B.strength, radius: B.radius })};` : ''}
@@ -136,9 +141,9 @@ export function framePassScript({ air = null, soften = 0, grade = null, bloom = 
   // (three tone-maps and encodes a target only as it does the canvas when the target is marked as an XR one)
   RT.texture.colorSpace = THREE.SRGBColorSpace; RT.isXRRenderTarget = true;
   const BU = { tC: { value: RT.texture }, tD: { value: RT.depthTexture }, uRes: { value: new THREE.Vector2() }, uLogF: { value: 1 }, uFrom: { value: FP.air ? FP.air.from : 0 }, uPx: { value: 0 },
-    uS: { value: FP.air ? FP.air.sigma : 0 }, uSoft: { value: 0 }, uReach: { value: FP.reach }, uEye: { value: new THREE.Vector3() }, uProjInv: { value: new THREE.Matrix4() }, uCamW: { value: new THREE.Matrix4() }${G ? ', uG0: { value: new THREE.Vector4() }, uG1: { value: new THREE.Vector4() }, uG2: { value: new THREE.Vector4() }, uG3: { value: new THREE.Vector3() }' : ''} };
+    uS: { value: FP.air ? FP.air.sigma : 0 }, uSoft: { value: 0 }, uReach: { value: FP.reach }, uEye: { value: new THREE.Vector3() }, uProjInv: { value: new THREE.Matrix4() }, uCamW: { value: new THREE.Matrix4() }${N ? ', uNear: { value: 0 }, uNearR: { value: FP.near.reach }' : ''}${G ? ', uG0: { value: new THREE.Vector4() }, uG1: { value: new THREE.Vector4() }, uG2: { value: new THREE.Vector4() }, uG3: { value: new THREE.Vector3() }' : ''} };
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: BU, depthTest: false, depthWrite: false, toneMapped: false,
-    vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: ${JSON.stringify(B ? bloomedFrag(A, S, !!G) : G ? gradedFrag(A, S) : compositeFrag(A, S))} }));
+    vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: ${JSON.stringify(B ? bloomedFrag(A, S, !!G, N) : G ? gradedFrag(A, S, N) : compositeFrag(A, S, N))} }));
   q.frustumCulled = false;
   const BS = new THREE.Scene(), BC = new THREE.Camera(), R0 = renderer.render.bind(renderer), sz = new THREE.Vector2();
 ${B ? `  // the bloom's chain: each level half the last, half-float, drawn down then back up (each level added to the one above)
@@ -161,7 +166,7 @@ ${B ? `  // the bloom's chain: each level half the last, half-float, drawn down 
     BU.tB.value = BL[0].texture; BU.uBloom.value = probe.bloom.strength / BNORM;
   };
 ` : ''}  renderer.render = function (s, cam) {
-    if (s !== scene || ${B ? 'false' : G ? '(probe.air <= 0 && probe.soften <= 0 && !grade.on())' : '(probe.air <= 0 && probe.soften <= 0)'} || renderer.getRenderTarget() !== null || !cam.isPerspectiveCamera || (renderer.xr && renderer.xr.isPresenting)) return R0(s, cam);
+    if (s !== scene || ${B || N ? 'false' : G ? '(probe.air <= 0 && probe.soften <= 0 && !grade.on())' : '(probe.air <= 0 && probe.soften <= 0)'} || renderer.getRenderTarget() !== null || !cam.isPerspectiveCamera || (renderer.xr && renderer.xr.isPresenting)) return R0(s, cam);
     renderer.getDrawingBufferSize(sz);
     if (RT.width !== sz.x || RT.height !== sz.y) RT.setSize(sz.x, sz.y);
     // (the scene's hooks see the frame as drawn to the canvas: a hook that stands down for a prepass's target still runs)
@@ -170,7 +175,7 @@ ${B ? `  // the bloom's chain: each level half the last, half-float, drawn down 
     scene.onAfterRender = function (r, sc, c, rt) { return after.call(this, r, sc, c, rt === RT ? null : rt); };
     try { renderer.setRenderTarget(RT); R0(s, cam); } finally { renderer.setRenderTarget(null); scene.onBeforeRender = hook; scene.onAfterRender = after; }
     const dpr = renderer.getPixelRatio(), reach = window.__mojCone ? window.__mojCone.reach : FP.reach;
-    BU.uRes.value.copy(sz); BU.uLogF.value = Math.log2(cam.far + 1); BU.uPx.value = probe.air * dpr; BU.uSoft.value = probe.soften * dpr; BU.uReach.value = reach;
+    BU.uRes.value.copy(sz); BU.uLogF.value = Math.log2(cam.far + 1); BU.uPx.value = probe.air * dpr; BU.uSoft.value = probe.soften * dpr; BU.uReach.value = reach;${N ? ' BU.uNear.value = FP.near.px * dpr;' : ''}
     if (FP.air) { BU.uFrom.value = Math.max(FP.air.from, window.__mojCone ? window.__mojCone.reach : 0); BU.uS.value = scene.fog ? scene.fog.density : FP.air.sigma; }
     BU.uEye.value.setFromMatrixPosition(cam.matrixWorld); BU.uProjInv.value.copy(cam.projectionMatrixInverse); BU.uCamW.value.copy(cam.matrixWorld);
 ${G ? `    __gradeU(BU, (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000);

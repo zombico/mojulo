@@ -32,6 +32,7 @@ import { frameEntity, frameMounts, frameGravity, FRAME_CAMERA, FRAME_WORLD } fro
 import { FRAME_FIELDS, frameField, frameFieldManifest } from '../assault-frame/field.js';
 import { HANGAR_SLICE, PARTS_SLICE, WALLET_SLICE, garageOwned, partPrice } from '../assault-frame/hangar.js';
 import { OPERATION_LEGEND, FRAME_LESSON_TASK } from './frame-goal.js';
+import { landmarkOfPlace } from '../matte-paint/backdrop.js';
 import { frameScore } from './frame-score.js';
 import { frameAudio } from './frame-sound.js';
 import { scriptSequences, readScript } from './script.js';
@@ -44,8 +45,10 @@ import { raceHud, RACE_DIAL } from './race-hud.js';
 import { levelHud } from '../game/hud-mana.js';
 import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
 import { ATLAS_SLICE } from './megaworld.js';
+import { farSignatures } from './far-signature.js';
+import { horizonOf, horizonLaws } from './far-horizon.js';
 import { PLAY_GRADE } from '../figures/figure-grades.js';
-import { PARTY_CHASE } from '../playscape/hero-chase.js';
+import { PARTY_CHASE, STYLISED_FRAME, stylisedChase } from '../playscape/hero-chase.js';
 import { errandLegs, layErrand } from './errand.js';
 import { readGameworld, resolveLevel, looksOfKit } from './world.js';
 import { assembleGeotownScene, GEOTOWN_KEYS } from '../geotown/scene.js';
@@ -60,7 +63,7 @@ import { layLevel } from '../level/index.js';
 import { readGrid } from '../level/grid.js';
 import { assembleStageScene, planStage, stageKit } from '../era/stage.js';
 import { ladderParams, climbSurface, LADDER, LADDER_VARIANTS } from '../playscape/objects/ladder.js';
-import { withGeocube, readGeocube } from '../era/geocube.js';
+import { withGeocube, readGeocube, geocubeFramesOf } from '../era/geocube.js';
 import { playerWorld, traversalStates, HERO_WALK_RUN } from '../playscape/player.js';
 import { resolveEquipment } from './equipment.js';
 import { outTrailOf, outTrailStyle } from '../era/out-trail-board.js';
@@ -237,10 +240,11 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 
 /** Every stage of every level, the start level first, then the rest in the world's order. */
 export function gameStages(world) {
-  const G = readGameworld(world), order = [G.start, ...G.ids.filter((id) => id !== G.start)], out = [], hours = {};
+  const G = readGameworld(world), order = [G.start, ...G.ids.filter((id) => id !== G.start)], out = [], hours = {}, horizons = {};
   for (const level of order) {
     const R = resolveLevel(G, level);
     if (R.style?.hour !== undefined) hours[level] = R.style.hour;
+    if ((R.style?.horizon ?? G.style?.horizon) !== undefined) horizons[level] = R.style?.horizon ?? G.style?.horizon;
     // a kitchen level is one stage: a kitchen room of its own (kitchen-level.js), never laid by a trail
     if (R.kitchen) { out.push({ level, node: 'kitchen', section: 'kitchen', index: 0, label: R.name, kitchen: R.kitchen, manifest: kitchenLevel(G, { ref: level, spec: R.kitchen }).manifest }); continue; }
     // a building level is one stage: its rooms laid from its program (or the building already made, by ref)
@@ -351,7 +355,10 @@ export function gameStages(world) {
       // (a level that builds is solid, era/solid.js: no flat building polygons)
       const manifest = here.length || street || keep._keepOut || looks || painted ? { ...s.manifest, ...(here.length ? { buildings: here } : {}), ...(street ? { town: street } : {}), ...(here.length || street ? { solid: true } : {}), ...keep, ...(looks ? { looks } : {}), ...(painted ? { palette: painted } : {}) } : s.manifest;
       const field = { ...(R.field && first ? { field: R.field } : {}), ...(R.board && first ? { board: R.board } : {}), ...(R.loop && first ? { loop: R.loop } : {}), ...(R.arena && first ? { arena: R.arena } : {}) };
-      out.push({ level, node: s.node, section: s.section, index: i, manifest: withFormGrass(manifest), ...field });
+      // (a painted backdrop the style's `horizon` asks for behind every trail, matte-paint/backdrop.js)
+      const BD = s.section === 'trail' ? (R.style?.horizon ?? G.style?.horizon) : undefined;
+      const manifestB = BD === undefined ? manifest : { ...manifest, trail: { ...(manifest.trail && typeof manifest.trail === 'object' ? manifest.trail : {}), backdrop: BD } };
+      out.push({ level, node: s.node, section: s.section, index: i, manifest: withFormGrass(manifestB), ...field });
     });
     // the insides of the buildings whose scene changes at the door: each a level of its own, after the level's stages,
     // linked by its door (the outside's `door` ↔ the inside's `out`)
@@ -362,12 +369,59 @@ export function gameStages(world) {
       }
     }
   }
+  // (a world's painted horizon on its maps too, a map's own backdrop over it: level/grid-scene.js aims it at the map's
+  // goal)
+  for (const s of out) {
+    if (s.section !== 'map' || s.manifest?.kind !== 'map' || s.manifest.level?.backdrop !== undefined) continue;
+    const H = horizons[s.level];
+    if (H !== undefined) s.manifest = { ...s.manifest, level: { ...s.manifest.level, backdrop: H } };
+  }
+  // (a trail whose painted backdrop asks for the place ahead, `landmark: 'ahead'` (matte-paint/backdrop.js): the next
+  // place the walk leads to painted on its horizon past its exit, a keep for a castle, a tower, a ruin for a crypt)
+  aheadLandmarks(out);
+  // (a megaworld's horizon on each zone's painted backdrop: the rest of its world at their bearings, where geography
+  // lets them be seen, gameworld/far-horizon.js)
+  megaworldHorizons(world, out);
   // the style's hour lights the outside of a stage its level's geocube paints (world.js resolveLevel); an outside stage
   // no cube paints (a section in its own kit, a level with no cube, a building, a city, a track…) is lit as before, and
   // says so (`unlit`: stageLevelOrder's advice). An inside has no outside to light. No hour: every stage as it was
   if (!Object.keys(hours).length) return out;
   const lit = (s) => ((s.section === 'trail' || s.section === 'meru') && s.manifest?.geocube !== undefined) || s.section === 'geotown' || s.section === 'geocity' || (s.section === 'map' && s.manifest?.level?.geocube !== undefined);
   return out.map((s) => (hours[s.level] === undefined || s.section === 'interior' || lit(s) ? s : { ...s, unlit: hours[s.level] }));
+}
+
+/** A megaworld's horizon on every painted backdrop of its zones (a trail's `trail.backdrop`, a map's `level.backdrop`):
+ *  each zone's slots, composed once (gameworld/far-horizon.js horizonOf: the rest of the world at their bearings from its
+ *  way on, seen where they clear the land between), laid as the backdrop's `slots`, so the page stays a pure function
+ *  of its manifest. A backdrop that brings its own slots keeps them; a world without a megaworld, or a page without a
+ *  backdrop, is as it was. A map's frame is aimed at its goal, a trail's along its walk: each the zone's way on. The
+ *  horizon's laws over its zone ride the stage (`horizonLaws`, stageLevelOrder's advice: they never refuse). */
+function megaworldHorizons(world, out) {
+  if (!world?.megaworld) return;
+  const painted = (s) => (s.section === 'trail' ? s.manifest?.trail?.backdrop : s.section === 'map' ? s.manifest?.level?.backdrop : undefined) || null;
+  const open = (s) => { const B = painted(s), words = B === true ? {} : B; return words && typeof words === 'object' && words.slots === undefined ? words : null; };
+  if (!out.some(open)) return;
+  const signatures = farSignatures(world, out), horizons = {};
+  for (const z of Object.keys(signatures)) if (signatures[z]) { const H = horizonOf(world, out, z, { signatures }); if (H) horizons[z] = H; }
+  const laws = horizonLaws(world, out, { signatures, horizons });
+  for (const s of out) {
+    const words = open(s), slots = words ? horizons[s.level]?.slots : null;
+    if (!slots?.length) continue;
+    s.manifest = s.section === 'trail' ? { ...s.manifest, trail: { ...s.manifest.trail, backdrop: { ...words, slots } } } : { ...s.manifest, level: { ...s.manifest.level, backdrop: { ...words, slots } } };
+    s.horizonLaws = laws.filter((l) => l.zone === s.level).map(({ law, ok, says }) => ({ concern: 'horizon', law, holds: ok, says }));
+  }
+}
+
+/** The place each trail stage leads to, painted on its backdrop's horizon where it asks (`landmark: 'ahead'`): the first
+ *  stage after it that is a place (a building, a town, a city), seen as landmarkOfPlace says, straight past its exit. */
+function aheadLandmarks(out) {
+  out.forEach((s, i) => {
+    const B = s.manifest?.trail?.backdrop;
+    if (!B || typeof B !== 'object' || B.landmark !== 'ahead') return;
+    const next = out.slice(i + 1).find((x) => x.section !== 'interior' && x.section !== 'trail') ?? null;
+    const use = next?.building?.use ?? next?.manifest?.buildings?.[0]?.use ?? (next ? next.section : null) ?? s.manifest.buildings?.at(-1)?.use;
+    s.manifest = { ...s.manifest, trail: { ...s.manifest.trail, backdrop: { ...B, landmark: { kind: landmarkOfPlace(use), at: 'exit' } } } };
+  });
 }
 
 /**
@@ -1092,7 +1146,9 @@ export function stageLevelOrder(G, stage, opts = {}) {
   const laid0 = withClimbs(stage, levelOrder(G, stage, opts));
   // a stage the style's hour does not reach (gameStages `unlit`): advice, never a refusal
   const laid = stage.unlit === undefined ? laid0 : { ...laid0, laws: [...(laid0.laws ?? []), { concern: 'hour', law: 'lit', holds: false, says: `style.hour '${stage.unlit}' lights a stage the level's geocube paints; this ${stage.section} stage is not on one, so it is lit as before` }] };
-  const L = opts.moves ? withOwnMoves(laid, opts.moves) : laid;
+  // a megaworld page's horizon (gameStages megaworldHorizons, far-horizon.js horizonLaws): its laws ride along, advising
+  const seen = stage.horizonLaws?.length ? { ...laid, laws: [...(laid.laws ?? []), ...stage.horizonLaws] } : laid;
+  const L = opts.moves ? withOwnMoves(seen, opts.moves) : seen;
   // the screen the game is made for (game/screen.js): each level holds its frame. Absent: no key, every print as it was
   const S = G.screen ? screenLevel(G.screen, L) : L;
   // a game played in a headset (scene/channels/xr.js): each level's page opens a session that plays it. Absent: no key
@@ -1433,7 +1489,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     const moves = heroMoves(G);
     const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), ...(lane || stage.section === 'runner' ? { walk: false } : {}), ...(heroReach(G) !== 1 ? { reach: heroReach(G) } : {}), ...(cityStage(stage) ? { runSpeed: CITY_RUN } : {}), id: 'hero', title: name, controls: G.mechanics?.legend === 'menu' ? '' : `${controls}${written?.dash && written.dash.ground !== false ? ' · F  dash' : written?.sprint ? ' · F  run' : rule?.stamina ? ` · F  sprint (stamina)${rule.dodge ? ' · F F  dodge' : ''}` : ''}${written?.sprintSpeed ? ' · Shift  sprint' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${airKeys(written)}${actionOrbit ? ' · C  lock on' : ''}${movesLegend(moves)}`, ...(rule ? { rule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
     const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
-    const camera = look ? { rule: 'eye', target: 'hero', height: pilot ? pilot.eye : HERO_EYE, mouseLook: true, hideTarget: true }
+    const camera0 = look ? { rule: 'eye', target: 'hero', height: pilot ? pilot.eye : HERO_EYE, mouseLook: true, hideTarget: true }
       : top ? { rule: 'overhead', target: 'hero', ...OVERHEAD }
         // (a strip drawn in a shape family, era/geocube-side.js: framed nearly level, so its sky and far rows are seen)
         : lane ? { rule: 'side', target: 'hero', ...(course ? { band: SIDE_BAND, ends: SIDE_ENDS } : {}), ...(isStrip(stage.manifest) ? sideCameraWords(stage.manifest.cube, stage.manifest.side?.shapes) : {}) }
@@ -1441,11 +1497,13 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
         : steered ? (actionOrbit ? orbitChase(G, P.camera, false) : { ...P.camera, steer: steered })
         : stage.section === 'runner' ? { rule: 'follow', target: 'hero', ...RUNNER_CAMERA }
         : partyChase(G, P.camera);
+    // (the cube's frames, era/geocube.js `frames`: its chase higher and farther, its opening vista nearer the ground)
+    const F = levelFrames(G, stage), camera = framedChase(F, camera0);
     const A = armedPilot(G, { ...P.entities[0], transform: { pos: ends.spawn, heading: ends.heading } }, cam);
     // (an action hero's orbit locks on to a foe, lock.js: C, the middle mouse, a pad's right stick pressed)
     // (THE FIRST LOOK, a sketched map's start page, level/grid-ends.js `vista`: the chase opens high, on the place the level
     // is about, then eases down behind the hero)
-    const cam0 = cam && cam !== 'third-person' ? camera : A.camera ?? camera, camOf = ends.vista && cam0?.rule === 'follow' ? { ...cam0, vista: { at: ends.vista } } : cam0;
+    const cam0 = cam && cam !== 'third-person' ? camera : A.camera ?? camera, camOf = ends.vista && cam0?.rule === 'follow' ? { ...cam0, vista: framedVista(F, ends, cam0) } : cam0;
     // (AN ACTION HERO, the orbit and a blow: combat's guard and the run's stride, and its weapon sheathed out of combat
     // where the run made the sheathed hero, opts.sheathRef)
     const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
@@ -1753,10 +1811,9 @@ const PLAY_LISTS = ['cues', 'menus', 'parts', 'spots', 'routines', 'quests', 'sc
 // A NEW LEVEL'S GRASS (era/isekai.js `grass.form`): a trail stage on an isekai land (its kit, or a geocube's) is made with
 // its field drawn as the form render's grass near and the raised ground beyond, in its own ramp (channels/stage-grass.js),
 // in place of the spiky tufts and cards. Written here, as the level is made, so a stage already stored keeps what it drew;
-// it says only how its grass is drawn: a stage that grows none stays bare. And no grass hat on its rocks (`hats: 'lips'`:
-// the cliff lips' fringe kept), a recipe's own `hats` kept. A recipe's own `grass` is kept
+// it says only how its grass is drawn: a stage that grows none stays bare. A recipe's own `grass` is kept
 const withFormGrass = (m) => (m && m.kind === 'stage' && m.trail !== undefined && m.grass === undefined && (m.geocube !== undefined || /^isekai-/.test(m.kit ?? ''))
-  ? { ...m, grass: { form: true }, ...(m.hats === undefined ? { hats: 'lips' } : {}) } : m);
+  ? { ...m, grass: { form: true } } : m);
 
 function mergePlay(base, extra) {
   if (!base) return extra;
@@ -2844,6 +2901,28 @@ export const DUNGEON_SCALE = 2;
 export const PARTY_FORMATION = Object.freeze([[1.8, 1.2], [1.2, -1.4], [3, -0.2]].map((q) => Object.freeze(q)));
 /** A party RPG's chase (hero-chase.js PARTY_CHASE): a world that fights in party battles plays its people at the play
  * grade, small on screen, from a chase pulled back and up; any other world's chase as it was. */
+/** The FRAMES a level is played through, its cube's (era/geocube.js `frames`): the stage's own cube, else the world
+ * style's; null when neither names any. */
+export function levelFrames(G, stage) {
+  const own = geocubeFramesOf(stage?.manifest ?? {});
+  return own ?? (G?.style?.geocube !== undefined ? geocubeFramesOf({ kind: 'geocube', cube: G.style.geocube }) : null);
+}
+/** A follow camera on the hero laid as the cube's chase (playscape/hero-chase.js stylisedChase), at the subject's own
+ * look height (a mascot's centre, a person's chest), its other words kept (its steering, its lock); any other camera,
+ * and a walker's follow (you are the camera), as it was. */
+export function framedChase(F, camera) {
+  if (!F?.chase || camera?.rule !== 'follow' || camera.target !== 'hero' || (camera.dist ?? 6) < 1) return camera;
+  return { ...camera, ...stylisedChase(camera.lookH ?? STYLISED_FRAME.lookH, { ...STYLISED_FRAME, ...F.chase }) };
+}
+/** A level's FIRST LOOK (the follow rule's `vista`): at the place the level is about, as it was; under the cube's frames
+ * (`frames.vista`), its rise the cube's and, level, its look laid toward the place at the vista eye's own height (the
+ * spawn's ground, the chase's height and the rise), so the land runs out to a horizon under the sky. */
+export function framedVista(F, ends, camera) {
+  const V = F?.vista;
+  if (!V) return { at: ends.vista };
+  const eyeZ = (ends.spawn?.[2] ?? 0) + (camera?.height ?? 3) + V.rise, r3 = (v) => Math.round(v * 1000) / 1000;
+  return { at: V.level ? [ends.vista[0], ends.vista[1], r3(eyeZ)] : ends.vista, rise: V.rise };
+}
 function partyChase(G, camera) {
   const fights = laidBattles(G).battles;
   return fights && fights.on !== 'board' && camera?.rule === 'follow' && camera.target === 'hero' ? { ...camera, ...PARTY_CHASE } : camera;

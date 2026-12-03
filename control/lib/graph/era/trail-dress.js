@@ -12,8 +12,10 @@
  *             'parallax': none stood up as stones (none strewn here, none of the form render's), the trail's pebbles drawn
  *             in its ground's shader instead, fewer (form/land-read.js ROAD_PEBBLES), a page's cheaper road
  *   patches   false, or the patch kinds a gritty dirt trail is worn in (PATCH_KINDS); absent, PATCH_DEFAULT
+ *   wear      how the way is worn in its world (era/trail-wear.js TRAIL_WEARS: earth, snow, regolith, dust, sand, loam);
+ *             absent, the world's own (wearOf)
  *
- *   readTrailDress(trail)   → { surface, rubble, patches, pebbles?, match? } (the recipe's, checked; the defaults where it
+ *   readTrailDress(trail)   → { surface, rubble, patches, pebbles?, match?, wear? } (the recipe's, checked; the defaults where it
  *                             says nothing; `rubble` whether stones are strewn, `pebbles` true where they are the shader's;
  *                             `match` 0 to 1, how near the trail's core dirt sits to its edge's: the form render's, gen-7)
  *
@@ -26,11 +28,12 @@ import { normalizeTileSpec } from './tile-specs.js';
 import { detailKey, layDetail } from '../matte-paint/detail.js';
 import { GRIT_PIXELS } from '../matte-paint/fabric.js';
 import { sandKey } from './sand-tiles.js';
+import { readWear } from './trail-wear.js';
 
 export const TRAIL_SURFACES = Object.freeze(Object.keys(MATERIAL_WORDS).filter((w) => MATERIAL_WORDS[w].on === 'ground'));
 export const PATCH_KINDS = Object.freeze(['worn', 'damp', 'gravel', 'crown', 'puddle']);
 export const PATCH_DEFAULT = Object.freeze(['worn', 'damp', 'gravel']);
-export const TRAIL_DRESS_KEYS = Object.freeze(['surface', 'rubble', 'patches', 'match']);
+export const TRAIL_DRESS_KEYS = Object.freeze(['surface', 'rubble', 'patches', 'match', 'wear']);
 // the outdoor surfaces, laid in the dirt: how far each leans from the dirt toward its own colour; the dirt spilled over
 // its edge at `spill` of a dirt trail's width (the rest of its border is sand worked into it: SAND_BANDS)
 export const IN_DIRT = Object.freeze({ 'stone-road': Object.freeze({ share: 0.45, spill: 0.45 }), gravel: Object.freeze({ share: 0.5, spill: 0.45 }) });
@@ -52,7 +55,8 @@ export function readTrailDress(trail) {
   // the clay turned toward red and darker; 1 the core the edge's own dirt, a worn shade darker; color-theorist/ground.js
   // soilTones)
   if (t.match !== undefined && !(typeof t.match === 'number' && t.match >= 0 && t.match <= 1)) throw new Error('stage: trail.match is how near the trail\'s core dirt sits to its edge\'s, 0 (the two dirts as the colour theorist offers them: the core\'s clay toward red) to 1 (the core the edge\'s own dirt, a shade darker)');
-  return { surface, rubble: t.rubble !== false && t.rubble !== 'parallax', patches, ...(t.rubble === 'parallax' ? { pebbles: true } : {}), ...(t.match ? { match: t.match } : {}) };
+  const wear = readWear(t.wear);
+  return { surface, rubble: t.rubble !== false && t.rubble !== 'parallax', patches, ...(t.rubble === 'parallax' ? { pebbles: true } : {}), ...(t.match ? { match: t.match } : {}), ...(wear ? { wear } : {}) };
 }
 
 // ── patches ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -177,7 +181,7 @@ export function surfaceDress(word, { grit = 0, rock = null } = {}) {
 
 // ── the edge ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the colour under a point: the nearest corner's of the trail's and the fringe's lanes (a 1 m grid of them)
-function colourUnder(lanes) {
+export function colourUnder(lanes) {
   const cells = new Map(), C = 1, cell = (x, y) => `${Math.floor(x / C)},${Math.floor(y / C)}`;
   for (const f of lanes) if ((f.cls === 'trail' || f.cls === 'fringe') && typeof f.fill === 'string') f.corners.forEach((c, k) => { const q = cell(c[0], c[1]); if (!cells.has(q)) cells.set(q, []); cells.get(q).push([c[0], c[1], f.cornerFills?.[k] ?? f.fill]); });
   return (x, y) => {

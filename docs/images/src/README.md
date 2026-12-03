@@ -12,7 +12,9 @@ kernel change instead of patched by hand.
 | `../level-demo.gif` | `level-demo/run.mjs` | about 5 min (two levels made, eight stills) |
 | `../dresser-shop-sheet.png`, `../dresser-pieces.jpg` | `dresser-sheet/run.mjs` | about 30 s |
 | `../game-items.jpg` | `game-items/run.mjs` | about 1 min (eight items, no database) |
+| `../world-horizon-gen6.jpg`, `../world-horizon-gen7.jpg` | `world-horizon/run.mjs` | about 2 min (a world of zones stamped, one page in two eras, no database) |
 | `../landscape-gen6.jpg`, `../landscape-gen7.jpg` | `landscape-eras/run.mjs` | about 4 min (one landscape minted twice, two World pages) |
+| `../geocube-*.jpg` (valley, orchard, crags, island, town, mars) | `geocube-range/run.mjs` | about 4 min (six scenes, no database) |
 | `../dresser-manual-flow.png`, `../dresser-manual-viewer.png` | `dresser-manual/run.mjs` | about 30 s |
 | `../sheet-metal-sheet.png` | `sheet-metal/run.mjs` | about 15 s |
 
@@ -29,7 +31,9 @@ node docs/images/src/dresser-sheet/run.mjs /tmp/mj-dresser
 node docs/images/src/dresser-manual/run.mjs /tmp/mj-manual
 node docs/images/src/sheet-metal/run.mjs /tmp/mj-sheet-metal
 node docs/images/src/game-items/run.mjs /tmp/mj-game-items
+node docs/images/src/world-horizon/run.mjs /tmp/mj-world-horizon
 node docs/images/src/landscape-eras/run.mjs /tmp/mj-landscape-eras            # [shot]: a camera the page names, default lake
+node docs/images/src/geocube-range/run.mjs /tmp/mj-geocube-range
 ```
 
 Each writes its image into the work directory you give it; copy it into `docs/images/` once you have looked at it.
@@ -115,11 +119,23 @@ railgun, a vibroblade) lowered as the workbench lowers them, each drawn on the W
 at a distance that fits its bounds to the tile, then tiled four by two. No database writes; `MOJULO_CHROMIUM` names the
 browser when none is found on its own.
 
+**world-horizon.** A three-ring world of zones stamped in process (`stampMegaworld`, dunes round sandstone gorges
+round a desert stronghold, `megaworld.far.hold` saying its far look) and its first dune zone's map page resolved in
+gen-6 and gen-7. That zone is a glyph map that asks `cliffs`: a bluff region beside its trail stands as a cliff. One
+camera on the trail an eye's height up, looking along it toward the hold, renders each era. No database writes.
+
 **landscape-eras.** `create_sketch { kind: 'geocube', words }` with no seed, so the scene is new and draws in gen-7
 (the form render); the runner stops if the minted cube names another era. The recipe it wrote, words and brief left
 out and its cube's `era` set to `'gen-6'`, is minted again as the painted render. Both are exported and shot through
 the same named camera on the live page (`captureShot`); the land is the same recipe, so the two differ only in how
 real it is drawn.
+
+**geocube-range.** Six geocube scenes resolved in process in gen-7: three `path` scenes (seed 1) seen an eye's height
+up, and an island's `land`, its `town` and Mars's `land` seen from outside. The cameras are fixed in the runner. They
+were found by walking each world: a scout framed its high-relief places, its water and its town from eight bearings,
+at an eye and raised, kept the views no near slope blocks, and the panels were picked from its contact sheets. Each
+camera renders twice and the second frame is kept, because a town's buildings are on the page only from the second
+frame. No database writes.
 
 ## Helpers
 

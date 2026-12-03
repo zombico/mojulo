@@ -53,9 +53,10 @@ describe('the flora on a stage', () => {
     expect(count(bare, 'isekai:grass')).toBe(0);
   });
 
-  it('brings the grass back to a polygon land, as the cube grows it: the tufts, the hats and the lips\' fringes', () => {
+  it('brings the grass back to a polygon land, as the cube grows it: its tufts, never a hat on a rock or a fringe over a lip', () => {
     const bare = stage({ ...M, shading: true }), grown = stage({ ...M, shading: true, biocube: 'meadow' });
-    for (const g of ['isekai:grass', 'isekai:hat', 'isekai:lip']) { expect(count(bare, g)).toBe(0); expect(count(grown, g), g).toBeGreaterThan(0); }
+    expect(count(bare, 'isekai:grass')).toBe(0); expect(count(grown, 'isekai:grass')).toBeGreaterThan(0);
+    for (const g of ['isekai:hat', 'isekai:lip']) { expect(count(bare, g)).toBe(0); expect(count(grown, g), g).toBe(0); }
     expect(grown.liveGrass).toBeDefined();
   });
 

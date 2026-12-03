@@ -11,6 +11,8 @@
 //                 heightfield of it at `cell` m; on a page without the form render, a world that asks for its `cone`,
 //                 the lowest surface in each cell, a city's roads, walks and ground floors) and less than `tall` m: the land, its roads, kerbs and pads stay live
 //                 everywhere, and so does what is higher than anything that stands (the clouds)
+//                 (a painted backdrop's cards, the `isekai:mound` and `isekai:planet` groups (matte-paint/): already a painting,
+//                 never what stands)
 //   its budget    at most `most` tiles carry a card (each its atlas, `bearings` × `texels`): a level whose standing
 //                 plan holds more (a metro) is left as it was, its meshes untouched, and says so
 //                 (`window.__formStructures().skipped`): a card for a tile that large would be too coarse to stand in
@@ -32,7 +34,7 @@ export function farStructuresScript() {
     const FS = ${JSON.stringify(FAR_STRUCTURES)}, CO = window.__mojCone; if (!CO) return;
     // (the painted groups that stand: plain meshes of the page's groups, opaque and shown, not the form's own)
     const formOwn = new Set(__formMeshes), cands = [];
-    scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && !o.geometry.isInstancedBufferGeometry && o.visible && o.userData.g !== undefined && !formOwn.has(o) && o.material && o.material.isMeshBasicMaterial && !o.material.transparent && !String(o.userData.g).startsWith('shell:')) cands.push(o); });
+    scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && !o.geometry.isInstancedBufferGeometry && o.visible && o.userData.g !== undefined && !formOwn.has(o) && o.material && o.material.isMeshBasicMaterial && !o.material.transparent && !String(o.userData.g).startsWith('shell:') && !/^isekai:(mound|planet)$/.test(o.userData.g)) cands.push(o); });
     // (the land's own height at a point, a coarse heightfield: the highest of the form land's corners in each cell; a
     // page without the form render, its lowest surface there, the ground a city's roads, walks and ground floors stand on)
     const LP = POS || (() => { let n = 0; for (const m of cands) n += m.geometry.getAttribute('position').count; const a = new Float32Array(n * 3); let o = 0; for (const m of cands) { const A = m.geometry.getAttribute('position'); for (let v = 0; v < A.count; v++, o += 3) { a[o] = A.getX(v); a[o + 1] = A.getY(v); a[o + 2] = A.getZ(v); } } return a; })();

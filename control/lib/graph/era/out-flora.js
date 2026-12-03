@@ -906,7 +906,8 @@ export const GRASS_PRIMITIVES = Object.freeze({
   'live-field': { where: 'scene/channels/stage-grass.js', read: 'streamed stylized blades round the walker: gust sheen, parting, sway, petals', cost: 'a draw budget, decimated by distance', suits: ['painted', 'cel'] },
   'terrain-field': { where: 'terrain/grass-kernel.js + scene/channels/terrain-grass.js', read: 'patches and clumps by climate, tussock or sward, thinning under wood', cost: 'tiles streamed, levels by screen size', suits: ['natural'] },
   fur: { where: 'polygonizer/field-splats.js', read: 'oriented splats in shells off a surface: moss, fur, a lawn as a pelt', cost: 'splats per area', suits: ['soft', 'toy'] },
-  hats: { where: 'isekai-tiles.js `hat` / `fringe` / `creep`', read: 'grass caps and fringes on stones and lips, creeping edges', cost: 'one card a lip', suits: ['painted', 'cel'] },
+  // (no grass caps on stones and no fringes over lips: era/isekai.js; the trail's creeping edge is what stays of them)
+  creep: { where: 'era/isekai.js trail blend + isekai-tiles.js `creep`', read: 'the grass creeping in over a trail\'s edge', cost: 'one card a trail cell', suits: ['painted', 'cel'] },
   ground: { where: 'landscape/surface-textures.js grassPng', read: 'a flat mat of blade strokes: grass as the ground\'s texture', cost: 'none above the ground', suits: ['far', 'cheap'] },
 });
 

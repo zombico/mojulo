@@ -66,8 +66,9 @@ import { readWeather } from '@/lib/graph/weather/weather';
 // a clock's four seasons, by climate (weather/weather.js CLIMATES)
 const SEASON_CLIMATES = ['spring-blossom', 'temperate', 'autumn', 'alpine'];
 import { airCard } from '@/lib/graph/era/air';
-import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, readGeocube } from '@/lib/graph/era/geocube';
-import { lowerWaterworks } from '@/lib/graph/era/water-live';
+import { cubeMotesInput } from '@/lib/graph/era/cube-air';
+import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, geocubeCalmOf, readGeocube } from '@/lib/graph/era/geocube';
+import { lowerWaterworks, liveBodies } from '@/lib/graph/era/water-live';
 import { readBiocube } from '@/lib/graph/era/biocube';
 import { readHour } from '@/lib/graph/era/geocube-hours';
 import { landRead, formPayload, DRESS_DEFAULT, ROAD_PEBBLES, GRASS_CARDS, TOWN_FLORA } from '@/lib/graph/form/land-read';
@@ -1132,8 +1133,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // (and the form render's own: a page drawn as form takes the default finish where its recipe says nothing of one, so
   // its lamps, its floods and its lit windows spill their light (the bloom) without being asked; `light.finish: false`
   // says otherwise, and a page that is paint is as it was)
+  // (and a cube's glow, era/geocube.js `light.glow`: its pages bloomed in either era where the recipe names no finish)
   { const L = sketch.manifest.light, said = L && typeof L === 'object' && L.finish !== undefined;
-    const fin = payload && !unshaded ? (said ? readFinish(L) : payload.form && (payload.form.land || payload.form.room) ? readFinish({ finish: true }) : null) : null;
+    const cubeGlow = !said && payload && !unshaded ? geocubeGlowFinishOf(sketch.manifest) : null;
+    const fin = payload && !unshaded ? (said ? readFinish(L) : cubeGlow ? readFinish({ finish: cubeGlow }) : payload.form && (payload.form.land || payload.form.room) ? readFinish({ finish: true }) : null) : null;
     if (fin) payload.finish = fin;
     // (a town's glass, form/town-gloss.js: given back the sky it stands under where its finish asks to reflect; on any
     // other page its gloss is dropped and the glass is the wall it was baked as)
@@ -1143,10 +1146,13 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   if (payload && payload.geocube && viewOpts.era !== undefined && payload.geocube.era !== era) payload.geocube = { ...payload.geocube, era };
   // THE WATER, LIVE (era/water-live.js): a 'form' era's read on the page draws a trail's river and falls as they move,
   // the landscape views' own water (the surface channel's river, a sheet jet into a shallows pond), in the place of the
-  // painted sheets it leaves out of the faces (so the form render never reads them). Any other read, a still's paint and
-  // the exports: the painted water. Either way the plan and its tags are the builder's, never a page's
+  // painted sheets it leaves out of the faces (so the form render never reads them). A 'paint' era's read (gen-6) draws its
+  // FALLS so too, as gen-7 draws them now (the sheet off the lip, its mist, its brook and its pool): the falls are the
+  // living water a painted sheet cannot be, and gen-7's grow on from here; its river and its lake stay painted. A still's
+  // paint and the exports: the painted water. Either way the plan and its tags are the builder's, never a page's
   if (payload && payload.waterworks) {
-    const W = !unshaded && viewOpts.paint !== true && ERAS[era]?.surface === 'form' ? lowerWaterworks(payload.waterworks, { sky: payload.sky, bg: payload.bg }) : null;
+    const live = liveBodies(payload.waterworks, ERAS[era]?.surface);
+    const W = !unshaded && viewOpts.paint !== true && live.length ? lowerWaterworks(live, { sky: payload.sky, bg: payload.bg }) : null;
     const drawn = new Set(W ? W.drawn : []);
     payload.faces = payload.faces.filter((f) => !(f.waterBody && drawn.has(f.waterBody))).map((f) => { if (!f.waterBody) return f; const { waterBody: _w, ...rest } = f; return rest; });
     if (W) {
@@ -1347,6 +1353,28 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       const room = payload.form?.room, colour = A.colour ?? (room && Array.isArray(room.ambient) ? roomAirColour(room) : null);
       payload.air = atmosphereInput(A, { base: spawn && Number.isFinite(spawn[2]) ? spawn[2] : 0, sun: inside ? null : sun, unit: payload.metersPerUnit || 1, colour });
     }
+  }
+  // THE CUBE'S AIR (era/cube-air.js): a cube that names its outside's `light.air` is seen through it in either era, its
+  // colour solved at the land's value and warmer toward the sun; a recipe's own `air`, or `sea`, says otherwise. Absent
+  // the word, nothing: every page as it was
+  if (payload && !payload.air && sketch.manifest.kind === 'geocube' && sketch.manifest.air === undefined && sketch.manifest.sea === undefined && !unshaded && viewOpts.paint !== true
+    && !payload.form?.room && !(payload.anchors || []).some((a) => a && a.kind === 'cavern')) {
+    const CA = geocubeAirOf(sketch.manifest);
+    if (CA) {
+      const A = readAtmosphere(CA.air, { where: sketch.manifest.show === 'geocity' ? 'city' : 'outside' });
+      const sun = payload.sky && !payload.sky.space && Array.isArray(payload.sky.sun?.dir) ? payload.sky.sun.dir : null;
+      const spawn = Array.isArray(payload.walk?.spawn) ? payload.walk.spawn : null;
+      payload.air = atmosphereInput(A, { base: spawn && Number.isFinite(spawn[2]) ? spawn[2] : 0, sun, unit: payload.metersPerUnit || 1, colour: A.colour, toward: CA.toward, keepSky: true });
+      if (payload.geocube) payload.geocube = { ...payload.geocube, air: CA.readout };
+      // (its motes, where it names them: sunlit over the play round the walk's spawn, scene/channels/motes.js)
+      if (CA.motes && !payload.motes) payload.motes = cubeMotesInput(CA.motes, { at: spawn && spawn.length === 3 ? spawn : [0, 0, 0], unit: payload.metersPerUnit || 1 });
+    }
+  }
+  // THE CUBE'S CALM (era/geocube.js `calm`): the near softened by the frame pass on its outside's pages, in either era,
+  // in the page's units
+  if (payload && !unshaded && viewOpts.paint !== true && (sketch.manifest.kind === 'geocube' || sketch.manifest.kind === 'stage')) {
+    const N = geocubeCalmOf(sketch.manifest);
+    if (N) payload.near = { px: N.px, reach: Math.round((N.reach / (payload.metersPerUnit || 1)) * 1e4) / 1e4 };
   }
   // THE SEA a gen-7 geocube page is seen through (channels/sea.js): the recipe's `sea`, its land (or its flooded hall, room
   // or cavern) put under water by light alone: the sun's light at a depth colour by colour, the water along the view,

@@ -41,8 +41,8 @@
  * valley's sides, never as a drop into the sky.
  */
 import { VILLAGE_LANGUAGE, villagePlaces, VILLAGE_WAY } from '../era/village-look.js';
-import { readGrid, tileCentre, REGION_WORDS, MAP_WORDS, placeDoors, mapStart } from './grid.js';
-import { pathRanks } from './path-ranks.js';
+import { readGrid, tileCentre, REGION_WORDS, MAP_WORDS, placeDoors, mapStart, mapGoal } from './grid.js';
+import { pathRanks, wayShape } from './path-ranks.js';
 import { mapWater } from './map-water.js';
 import { farRange } from './far-range.js';
 import { tilePath, levelHeight } from '../era/out-tile.js';
@@ -52,6 +52,7 @@ import { readZone, zoneOf, ZONE } from './zones.js';
 import { levelGrid, SKETCH_BIOCUBE, SKETCH_BOULDERS } from './map-sketch.js';
 import { townWorks } from './town-works.js';
 import { farFaces } from './far-view.js';
+import { readBackdrop, landmarkOfPlace } from '../matte-paint/backdrop.js';
 import { guideOf } from './guide.js';
 import { readPlay, playBuild, playLaws, authorityLaws, settlePieces } from './play-layer.js';
 import { readSketch } from './map-sketch.js';
@@ -124,7 +125,7 @@ function playOfPage(lv, G, Z, out, { seed }) {
   for (const S of segs) if (Y[S]) for (const l of authorityLaws(Y[S], { beats, segment: S })) merged.push({ ...l, value: `${S}: ${l.value}` });
   return { laws: merged, readout: { pieces: pieces.map(({ segment: _s, ...p }) => p) } };
 }
-function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null) {
+function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null, lawSeed = 1) {
   const T = G.tile, id = (r, c) => `${r},${c}`, laws = [];
   // (a zone's page holds its own tiles and its apron: zones.js)
   laws.push({ law: 'one-page', ok: cells.length === (Z ? Z.built.size : G.rows * G.cols), value: Z ? `${cells.length} tiles on zone ${Z.id}'s page (${Z.own.size} its own, the rest its apron)` : `${cells.length} tiles on one page` });
@@ -164,7 +165,7 @@ function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null) 
   for (const C of cells) {
     if (C.kind !== 'path' || !walked(C)) continue;
     const o = [C.c * T, -(C.r + 1) * T];
-    for (const P of tilePath(T, C.open)) for (let i = 0; i < P.length; i++) {
+    for (const P of tilePath(T, C.open, { ...wayShape(G, ranks, C), origin: o, seed: lawSeed })) for (let i = 0; i < P.length; i++) {
       const x = o[0] + P[i][0], y = o[1] + P[i][1], z = at(id(C.r, C.c), x, y);
       if (z !== null && inside([x, y, z + 1])) { blocked.push(`row ${C.r + 1} column ${C.c + 1}`); break; }
     }
@@ -180,7 +181,7 @@ function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null) 
     for (const C of cells) {
       if (C.kind !== 'path' || !walked(C)) continue;
       const o = [C.c * T, -(C.r + 1) * T];
-      for (const P of tilePath(T, C.open)) if (P.some(([px, py]) => { const x = o[0] + px, y = o[1] + py, L = sheets.get(`${Math.floor(x)},${Math.floor(y)}`), z = L === undefined ? null : at(id(C.r, C.c), x, y); return z !== null && z < L; })) { wet.push(`row ${C.r + 1} column ${C.c + 1}`); break; }
+      for (const P of tilePath(T, C.open, { ...wayShape(G, ranks, C), origin: o, seed: lawSeed })) if (P.some(([px, py]) => { const x = o[0] + px, y = o[1] + py, L = sheets.get(`${Math.floor(x)},${Math.floor(y)}`), z = L === undefined ? null : at(id(C.r, C.c), x, y); return z !== null && z < L; })) { wet.push(`row ${C.r + 1} column ${C.c + 1}`); break; }
     }
     laws.push({ law: 'paths-dry', ok: !wet.length, value: wet.length ? `a way runs under the water at ${wet.join(', ')}` : `every way beside the water runs on its bank (${MW.bodies.length} bod${MW.bodies.length === 1 ? 'y' : 'ies'}: ${MW.bodies.map((b) => `${b.tiles.length} tiles, ${b.beach} beach and ${b.cliff} cliff shore tiles`).join('; ')})` });
   }
@@ -504,6 +505,9 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   const squareOf = (cell) => [cell.c * T, -(cell.r + 1) * T];
   // (one horizon a map, the first tile's, moved to ring it; one hero tree a region)
   const heroes = heroTiles(G), ringed = Z ? G.cells.find(builds) : G.cells[0];
+  // (THE PAINTED BACKDROP, `backdrop` (matte-paint/backdrop.js): built once by the ringed tile round the whole map (or
+  // the zone), aimed from where the walk sets out toward its goal; a landmark 'ahead' the goal's place)
+  const MBD = mapBackdrop(G, lv, Z, seed);
   const manifestOf = (cell) => {
     const at = squareOf(cell), open = cell.kind === 'path' ? cell.open : [];
     // (a place's building, its door toward the path that reaches it)
@@ -536,7 +540,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     const R0 = ranks?.get(`${cell.r},${cell.c}`);
     // (a TOWN's ways paved in brick and wide enough for a street, unless its region names its own surface)
     const R = R0 && Rg && Rg.town !== undefined ? { ...R0, width: Math.max(R0.width, VILLAGE_WAY.width), edges: Object.fromEntries(Object.entries(R0.edges ?? {}).map(([k, e]) => [k, { ...e, width: Math.max(e.width, VILLAGE_WAY.width) }])), surface: Rg.path?.surface ?? VILLAGE_WAY.surface } : R0;
-    const way = R ? { way: { width: R.width, fringe: R.fringe, edges: R.edges }, ...(R.surface !== 'earth' ? { dress: { surface: R.surface } } : {}) }
+    const way = R ? { way: { width: R.width, fringe: R.fringe, edges: R.edges, rank: R.rank }, ...(R.surface !== 'earth' ? { dress: { surface: R.surface } } : {}) }
       : cell.kind === 'path' && Rg && Rg.town !== undefined ? { dress: { surface: Rg.path?.surface ?? VILLAGE_WAY.surface } } : {};
     // (a TOWN's tile, its region's `town` (era/village-look.js): its buildings in the village's own palette, dressed, the
     // ground round them cleared; its land laid level by the map's rise, level/grid.js)
@@ -548,7 +552,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
       const Rw = ranks?.get(`${cell.r},${cell.c}`), places = villagePlaces(T, cell.open, Math.max(VILLAGE_WAY.width, Rw?.width ?? 0), free, { seed: hashTile(seed, cell.r, cell.c) });
       if (places.length) village.town = { houses: places.length, enter: 0, anchor: VILLAGE_LANGUAGE, places };
     }
-    const raw = { kind: 'stage', ...village, ...(lv.kit !== undefined ? { kit: lv.kit } : cube ? {} : { kit: 'isekai-meadow' }), seed: hashTile(seed, cell.r, cell.c), tile: { size: T, open, origin: at, ...coarse, ...own, ...rocks, ...way, ...(wt ? { water: wt } : {}), solid: true, level: { seed, ...(G.rise ? { rise: G.rise } : {}) } }, ...(building ? { buildings: [building] } : {}), ...words };
+    const raw = { kind: 'stage', ...village, ...(cell === ringed && MBD ? { _backdrop: localBackdrop(MBD, at) } : {}), ...(lv.kit !== undefined ? { kit: lv.kit } : cube ? {} : { kit: 'isekai-meadow' }), seed: hashTile(seed, cell.r, cell.c), tile: { size: T, open, origin: at, ...coarse, ...own, ...rocks, ...way, ...(cell.kind === 'path' && open?.length ? { shape: wayShape(G, ranks, cell) } : {}), ...(wt ? { water: wt } : {}), solid: true, level: { seed, ...(G.rise ? { rise: G.rise } : {}) } }, ...(building ? { buildings: [building] } : {}), ...words };
     // (THE GEOCUBE: the map's cube paints every tile as it paints a trail, era/geocube.js withGeocube: its look, its land
     // drawn as the cube's, its flora; lowered here, so the casters handed between tiles read the same tile the build does)
     return cube ? withGeocube({ ...raw, ...(shifted ?? cube) }) : raw;
@@ -611,7 +615,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // boulder whose collider would stand on a path's line (a walker's width either side) is left drawn and not solid
   const WALKER = 0.3;
   const onPath = [];
-  for (const C of cells) if (C.kind === 'path' && C.open?.length) { const o = [C.c * T, -(C.r + 1) * T]; for (const L of tilePath(T, C.open)) for (const q of L) onPath.push([o[0] + q[0], o[1] + q[1]]); }
+  for (const C of cells) if (C.kind === 'path' && C.open?.length) { const o = [C.c * T, -(C.r + 1) * T]; for (const L of tilePath(T, C.open, C.kind === 'path' ? { ...wayShape(G, ranks, C), origin: o, seed } : null)) for (const q of L) onPath.push([o[0] + q[0], o[1] + q[1]]); }
   if (onPath.length) out.colliders = out.colliders.filter((b) => !(b && /^flora:/.test(b.of ?? '') && onPath.some(([x, y]) => x >= b.min[0] - WALKER && x <= b.max[0] + WALKER && y >= b.min[1] - WALKER && y <= b.max[1] + WALKER)));
   // the map's spawn: where a walk of it starts (grid.js mapStart: the path end farthest from its goal, else its first),
   // at its path's middle
@@ -702,6 +706,38 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     ...(guidance ? { guide: guidance } : {}),
     // (a map is walked: its trees' crowns and leaves are no footing, their trunks and boulders the tiles' colliders)
     footless: FOOTLESS,
-    map: { tile: T, rows: G.rows, cols: G.cols, cells, ...(G.regions ? { regions: regionsOf(G) } : {}), ...(G.plan ? { plan: G.plan, pieces: mapItems(G) } : {}), ...(Z ? { zone: zoneReadout(Z) } : {}), ...(G.sketch ? { sketch: { approved: G.sketch.approved, laid: G.sketch.laid, ...(unlaidHere(G, Z).length ? { unlaid: unlaidHere(G, Z) } : {}), marks: SK.marks } } : {}), laws: [...mapLaws(G, cells, out.faces, out.colliders, Z, MW, ranks), ...(PL ? PL.laws : [])], ...(PL ? { play: PL.readout } : {}), ...(ranks ? { ways: waysReadout(ranks) } : {}), ...(MW ? { water: MW.bodies.map(({ id, tiles, level, beach, cliff }) => ({ id, level: r5(level), tiles, shore: { beach, cliff } })) } : {}) },
+    map: { tile: T, rows: G.rows, cols: G.cols, cells, ...(G.regions ? { regions: regionsOf(G) } : {}), ...(G.plan ? { plan: G.plan, pieces: mapItems(G) } : {}), ...(Z ? { zone: zoneReadout(Z) } : {}), ...(G.sketch ? { sketch: { approved: G.sketch.approved, laid: G.sketch.laid, ...(unlaidHere(G, Z).length ? { unlaid: unlaidHere(G, Z) } : {}), marks: SK.marks } } : {}), laws: [...mapLaws(G, cells, out.faces, out.colliders, Z, MW, ranks, seed), ...(PL ? PL.laws : [])], ...(PL ? { play: PL.readout } : {}), ...(ranks ? { ways: waysReadout(ranks) } : {}), ...(MW ? { water: MW.bodies.map(({ id, tiles, level, beach, cliff }) => ({ id, level: r5(level), tiles, shore: { beach, cliff } })) } : {}) },
   };
+}
+
+/**
+ * A glyph map's PAINTED BACKDROP (`level.backdrop`, matte-paint/backdrop.js): its words read, a landmark 'ahead' the
+ * goal's place (landmarkOfPlace) past the map's edge toward it where the goal lies past the page (none where it stands on it), and its frame on the level's frame: the map's (or the
+ * zone's) middle, ahead from where the walk sets out toward its goal (else its farthest way's end; else north), the
+ * edge of its box that way. → { words, seed, frame: { c, O, u, box } } | null
+ */
+export function mapBackdrop(G, lv, Z, seed) {
+  if (lv.backdrop === undefined || lv.backdrop === false) return null;
+  readBackdrop(lv.backdrop, 'level.backdrop');
+  const T = G.tile, mid = (x) => [(x.c + 0.5) * T, -(x.r + 0.5) * T];
+  const box = Z ? Z.box : [0, -G.rows * T, G.cols * T, 0], c = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  const start = mapStart(G), goal = mapGoal(G), from = start ? mid(start) : c;
+  const ends = G.cells.filter((x) => x.kind === 'path' && x.shape === 'end' && x !== start).map(mid);
+  const to = goal ? mid(goal) : ends.sort((a, b) => Math.hypot(b[0] - from[0], b[1] - from[1]) - Math.hypot(a[0] - from[0], a[1] - from[1]))[0] ?? null;
+  let u = to ? [to[0] - from[0], to[1] - from[1]] : [0, 1];
+  const l = Math.hypot(u[0], u[1]); u = l > 1e-6 ? [u[0] / l, u[1] / l] : [0, 1];
+  // (the box's edge from its middle that way)
+  const t = Math.min(u[0] > 1e-9 ? (box[2] - c[0]) / u[0] : u[0] < -1e-9 ? (box[0] - c[0]) / u[0] : Infinity, u[1] > 1e-9 ? (box[3] - c[1]) / u[1] : u[1] < -1e-9 ? (box[1] - c[1]) / u[1] : Infinity);
+  const r = (v) => Math.round(v * 1000) / 1000;
+  // (a landmark 'ahead' is the goal's place, painted only where the goal lies past the page (a zone's goal in another
+  // zone): a goal built on the page stands there itself; a map with none paints none)
+  const onPage = goal && (!Z || Z.built.has(`${goal.r},${goal.c}`)), W0 = lv.backdrop === true ? {} : lv.backdrop;
+  const words = W0.landmark === 'ahead' ? { ...W0, landmark: goal && !onPage ? { kind: landmarkOfPlace(goal.place?.use), at: 'exit' } : false } : lv.backdrop;
+  return { words, seed: seed | 0, frame: { c: c.map(r), O: [r(c[0] + u[0] * t), r(c[1] + u[1] * t)], u: u.map(r), box: box.map(r) } };
+}
+// (the backdrop handed to the ringed tile, its frame on the tile's own: every point less the tile's square's corner)
+function localBackdrop(M, at) {
+  const sh = (p) => [Math.round((p[0] - at[0]) * 1000) / 1000, Math.round((p[1] - at[1]) * 1000) / 1000];
+  const F = M.frame;
+  return { ...M, frame: { ...F, c: sh(F.c), O: sh(F.O), box: [...sh([F.box[0], F.box[1]]), ...sh([F.box[2], F.box[3]])] } };
 }
