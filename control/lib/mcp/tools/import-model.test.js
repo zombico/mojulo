@@ -11,6 +11,7 @@ import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { latestBoundMesh } from '@/lib/graph/scene/mesh-store.js';
 import { WORLD_KINDS } from '@/lib/graph/worlds/world-kinds.js';
 import { modelPack } from '@/lib/graph/worlds/controllable/model-figure.js';
+import { resolveWorldScene } from '@/lib/graph/worlds/world-scene.js';
 import { person, boxGlb } from '@/lib/graph/import/test-figures.js';
 
 // files on this machine, as a person brings them: a crate as an OBJ in centimetres, a person in a T as a GLB
@@ -39,6 +40,21 @@ describe('mint_solid({ kind: \'model\' }): an object made elsewhere', () => {
     expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(0.5, 3);
   });
 
+  it('advises an object read past a house or under a hand, and a stated height stands it that tall', async () => {
+    // (the crate's OBJ says nothing of its unit: read as metres it is 50 m across, and centimetres bring it in)
+    const loose = await mintSolidHandler({ kind: 'model', spec: { from: crate } });
+    expect(loose.import.warnings.join(' ')).toMatch(/its size: its largest side reads 50 m, past a house's 20 m; as cm it is 0\.5 m/);
+    expect(loose.import.stands).toBe('50 × 50 × 50 m');
+    // (said how tall it stands, the file's numbers are scaled to it, and nothing is advised)
+    const sized = await mintSolidHandler({ kind: 'model', spec: { from: crate, height: 0.5 }, ref: 'imp_crate_sized' });
+    expect(sized.import.warnings ?? []).not.toEqual(expect.arrayContaining([expect.stringMatching(/its size/)]));
+    expect(sized.import).toMatchObject({ stands: '0.5 × 0.5 × 0.5 m', height: 0.5, sizedTo: 0.5 });
+    expect(JSON.parse(readFileSync(latestBoundMesh('imp_crate_sized').sidecarPath, 'utf8')).scale_applied).toBeCloseTo(0.01, 6);
+    // (a unit stated is the person's word too: nothing advised)
+    const said = await mintSolidHandler({ kind: 'model', spec: { from: crate, units: 'm' } });
+    expect((said.import.warnings ?? []).join(' ')).not.toMatch(/its size/);
+  });
+
   it('refuses a URL, naming the step that brings the file here', async () => {
     await expect(mintSolidHandler({ kind: 'model', spec: { from: 'https://example.test/a.glb' } })).rejects.toThrow(/is a URL: mojulo reads a file on this machine/);
   });
@@ -61,5 +77,23 @@ describe('create_character({ from }): a character made elsewhere', () => {
     await expect(createCharacterHandler({ from: block })).rejects.toThrow(/reads as a prop.*mint_solid\(\{ kind: 'model'/);
     await expect(createCharacterHandler({ from: man, spec: { cast: 'male' } })).rejects.toThrow(/takes from, as\?, height\?/);
     await expect(createCharacterHandler({ from: man, as: 'animal' })).rejects.toThrow(/`as: 'hero'`.*`as: 'mascot'`/);
+  });
+});
+
+describe('a model made elsewhere placed in a piloted blockout', () => {
+  it('stands as scenery walked through, or `solid` as a box of its placed bounds the hero is stopped by', async () => {
+    await mintSolidHandler({ kind: 'model', spec: { from: block }, ref: 'imp_block' });
+    const hero = { id: 'hero', pilotable: true, transform: { pos: [0, -4, 0.2] }, rule: { type: 'platform', collideRadius: 0.3 }, body: { type: 'mesh', shape: 'box', size: [0.5, 0.5, 1.7], color: '#c33' } };
+    const level = (prop) => ({ manifest: { kind: 'greybox', blocks: [{ at: [0, 0, 0], size: [10, 10, 0.2] }], entities: [hero], figures: { prop } }, title: null });
+    const placed = { meshRef: 'imp_block', transform: { pos: [2, 1, 0.2], scale: 2 } };
+    const loose = (await resolveWorldScene(level(placed))).payload;
+    expect(loose.faces.some((f) => f.group === 'mesh:prop')).toBe(true);
+    expect(loose.colliders.map((c) => c.of)).toEqual(['floor']);
+    const { colliders } = (await resolveWorldScene(level({ ...placed, solid: true }))).payload;
+    const box = colliders.find((c) => c.of === 'mesh:prop');
+    // (the 1 m cube, scaled twice, stands 2 m every way, on the floor where it was placed)
+    expect(box.max.map((v, k) => v - box.min[k])).toEqual([2, 2, 2]);
+    expect(box.min[2]).toBeCloseTo(0.2, 3);
+    await expect(resolveWorldScene(level({ ...placed, solid: 'yes' }))).rejects.toThrow(/figures\.prop\.solid is true/);
   });
 });
