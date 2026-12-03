@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readBackdrop, planBackdrop, BACKDROP_DEFAULT, BACKDROP_RANKS } from './backdrop.js';
+import { readBackdrop, planBackdrop, planHorizon, sizePiece, paintedAngle, BACKDROP_DEFAULT, BACKDROP_RANKS } from './backdrop.js';
 import { treeLineKey, readTreeLineKey, paintTreeLine } from './tree-line.js';
 import { assembleStageScene } from '../era/stage.js';
 
@@ -64,5 +64,53 @@ describe('a trail\'s backdrop on its page', () => {
     expect([...keys].sort()).toEqual(['heromound', 'treeline']);
     for (const k of P.faces.filter((f) => f.group === 'isekai:mound').map((f) => f.texture)) expect(P.cutouts).toContain(k);
     expect(assembleStageScene({ kind: 'stage', kit: 'isekai-meadow' }).faces.some((f) => f.group === 'isekai:mound')).toBe(false);
+  }, 120000);
+});
+
+describe('a composed horizon, painted (planHorizon)', () => {
+  const look = (g) => ({ rock: ['#222222', '#888888', '#dddddd'], grass: [g, g, g], far: ['#8899aa', '#aabbcc'], foliage: [g, g], sky: ['#3366cc', '#99bbee'], roof: ['#aa3333', '#ee8866'] });
+  const slot = (o) => ({ zone: 'z', role: 'neighbour', turn: 0, distance: 640, rise: 40, angle: Math.atan(0.0625), arc: 0.8, signature: { look: look('#336633'), green: true, silhouette: 'peak', landmark: null, snow: false, water: null, trees: [6, 10] }, ...o, signature: { look: look('#336633'), green: true, silhouette: 'peak', landmark: null, snow: false, water: null, trees: [6, 10], ...o?.signature } });
+
+  it('paints a zone as tall as it stands in the sky, stronger and held under its max', () => {
+    const H = BACKDROP_RANKS.horizon, deg = (a) => (a * 180) / Math.PI;
+    expect(deg(paintedAngle(Math.atan(H.ref)))).toBeCloseTo(H.refAngle, 3);
+    expect(paintedAngle(0.05)).toBeLessThan(paintedAngle(0.2));
+    expect(deg(paintedAngle(1.4))).toBeLessThan(H.max);
+  });
+
+  it('lays each slot as its silhouette at its turn, in its own colours, nearer zones painted nearer', () => {
+    const P = planHorizon([slot({ zone: 'near' }), slot({ zone: 'far', turn: 0.5, distance: 1900, signature: { silhouette: 'mesa', look: look('#aa6644') } })]);
+    const mounds = P.filter((p) => p.kind === 'mound');
+    expect(mounds.map((m) => m.shape).sort()).toEqual(['mesa', 'peak']);
+    expect(mounds.find((m) => m.shape === 'mesa')).toMatchObject({ turn: 0.5, look: { grass: ['#aa6644', '#aa6644', '#aa6644'] } });
+    expect(mounds.find((m) => m.shape === 'mesa').distance).toBeGreaterThan(mounds.find((m) => m.shape === 'peak').distance);
+    // (a wood a tree line, the sea water; a shut way a tower before it, standing on its mountain; a ship's crossing water before its isle)
+    expect(planHorizon([slot({ signature: { silhouette: 'trees' } })])[0].kind).toBe('trees');
+    expect(planHorizon([slot({ signature: { silhouette: 'sea' } })])[0].kind).toBe('lake');
+    const shut = planHorizon([slot({ shut: true })]), tower = shut.find((p) => p.kind === 'landmark');
+    expect(tower).toMatchObject({ what: 'tower' });
+    expect(tower.perch).toBeGreaterThan(0);
+    expect(tower.distance).toBeLessThan(shut.find((p) => p.kind === 'mound').distance);
+    expect(planHorizon([slot({ role: 'crossing', by: 'ship' })]).map((p) => p.kind)).toEqual(['lake', 'mound']);
+    // (an edge is land, never a landmark; the page's own tree line ahead where it asks)
+    expect(planHorizon([slot({ role: 'edge', shut: true })]).some((p) => p.kind === 'landmark')).toBe(false);
+    expect(planHorizon([slot({})], { trees: { heights: [6, 10] } }).at(-1)).toMatchObject({ kind: 'trees', own: true, turn: 0 });
+  });
+
+  it('sizes a piece where it stands: its height from its angle, a mountain broader than it is tall', () => {
+    const [m] = planHorizon([slot({})]), B = sizePiece(m, 100);
+    expect(B.M.height).toBeCloseTo(Math.tan(m.angle) * 100, 1);
+    expect(B.M.width).toBeGreaterThanOrEqual(B.M.height * BACKDROP_RANKS.horizon.breadth - 0.01);
+    expect(sizePiece(planHorizon([slot({ shut: true })]).find((p) => p.kind === 'landmark'), 100).lift).toBeGreaterThan(0);
+  });
+
+  it('is read as a backdrop\'s slots, checked; and drawn on a page in each zone\'s colours', () => {
+    expect(readBackdrop({ slots: [slot({})] }).slots).toHaveLength(1);
+    expect(() => readBackdrop({ slots: [slot({ turn: 9 })] })).toThrow(/turn is/);
+    expect(() => readBackdrop({ slots: [slot({ signature: { silhouette: 'volcano' } })] })).toThrow(/far signature/);
+    const P = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', trail: { backdrop: { slots: [slot({}), slot({ turn: 1.2, signature: { look: look('#aa6644') } })] } } });
+    const keys = P.faces.filter((f) => f.group === 'isekai:mound' && f.texture.startsWith('heromound:')).map((f) => f.texture);
+    expect(keys.some((k) => k.includes('336633'))).toBe(true);
+    expect(keys.some((k) => k.includes('aa6644'))).toBe(true);
   }, 120000);
 });

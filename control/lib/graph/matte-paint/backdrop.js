@@ -18,12 +18,21 @@
  *                         (metres), so the tree line's firs and the mountains are sized from the world's own picture
  *                         (BACKDROP_RANKS.scale) and the strip as tall as its firs need
  *
+ *   planHorizon(slots, { seed, mist, trees })  → the pieces a composed horizon paints (gameworld/far-horizon.js
+ *                         horizonOf's slots, a backdrop's `slots`): each zone at its `turn` from the page's ahead, in its
+ *                         own colours under the page's air (`look`), as tall in the sky as it stands from here (`angle`,
+ *                         painted through BACKDROP_RANKS.horizon) and as wide (`arc`): a mound in its silhouette, a tree
+ *                         line, the sea; its landmark before it (a tower where its way is shut); the water a crossing
+ *                         takes before an isle. The nearer a zone the nearer it is painted, so depth keeps its order
+ *   sizePiece(piece, R)   → a horizon piece in metres where it stands `R` from the page's middle: the pieces
+ *                         planBackdrop makes (a mound's M, a tree line's, a lake's, a landmark's), drawn as they are
+ *
  * Pure: a hash of the seed places every piece.
  */
 import { hash3 } from '../era/dirt.js';
 import { LANDMARK_KINDS, PLANET_KINDS } from './far-things.js';
 
-export const BACKDROP_DEFAULT = Object.freeze({ peaks: 3, snow: true, trees: true, mist: 0.5, landmark: false, falls: false, lake: false, planet: false });
+export const BACKDROP_DEFAULT = Object.freeze({ peaks: 3, snow: true, trees: true, mist: 0.5, landmark: false, falls: false, lake: false, planet: false, slots: false });
 /** How the ranks stand (metres past the land's far edge, the mound's height and breadth, the strip's pixels a metre: the
  *  back rank coarser than the front, the page's cost kept to what it can see). */
 export const BACKDROP_RANKS = Object.freeze({
@@ -41,6 +50,12 @@ export const BACKDROP_RANKS = Object.freeze({
   landmark: Object.freeze({ distance: 8, height: 0.55, width: 0.9, ppm: 5, off: Object.freeze([28, 44]) }),
   lake: Object.freeze({ before: 8, width: 300, height: 2.6, ppm: 4 }),
   planet: Object.freeze({ size: 11, elevation: 24, side: 0.35, px: 160 }),
+  // (a COMPOSED HORIZON's zones, planHorizon: a zone's true height in the sky painted as a painter draws it, stronger and
+  // held under `max`, a ridge one step out (`ref`, its rise over its distance) as tall as the middle rank reads (`refAngle`,
+  // degrees); painted `near` metres past the land's edge one step out (`from` steps), `far` metres `to` steps out; a
+  // mound never narrower than `breadth` times its height; a landmark `landmark` of its zone's height, a core's `core`,
+  // standing on its land (`perch`: up its mountain's shoulder, on a mesa's top))
+  horizon: Object.freeze({ ref: 0.0625, refAngle: 16, max: 30, near: 12, far: 70, from: 0.8, to: 3.8, breadth: 1.8, landmark: 0.55, core: 0.8, before: 4, sea: 10, perch: Object.freeze({ peak: 0.45, crag: 0.45, massif: 0.5, mesa: 0.8 }) }),
 });
 
 /** The landmark a place is seen as from afar: a keep for a castle, a tower for a temple or a town's spire, a ruin for a
@@ -76,7 +91,56 @@ export function readBackdrop(v, at = 'trail.backdrop') {
   }
   if (B.planet !== false && !PLANET_KINDS.includes(B.planet)) throw new Error(`stage: ${at}.planet is ${PLANET_KINDS.join(', ')} or false: a world hung in the sky`);
   if (typeof B.falls !== 'boolean' || typeof B.lake !== 'boolean') throw new Error(`stage: ${at}.falls and .lake are true or false`);
+  // (a composed horizon's slots, gameworld/far-horizon.js: each zone at its turn, in its colours)
+  if (B.slots !== false) {
+    if (!Array.isArray(B.slots) || B.slots.length > 12) throw new Error(`stage: ${at}.slots is a composed horizon's slots (gameworld/far-horizon.js horizonOf), twelve at most`);
+    B.slots.forEach((S, i) => {
+      const num = (k, lo, hi) => { if (!(typeof S?.[k] === 'number' && S[k] >= lo && S[k] <= hi)) throw new Error(`stage: ${at}.slots[${i}].${k} is ${lo} to ${hi}`); };
+      num('turn', -3.15, 3.15); num('distance', 1, 1e6); num('angle', 0, Math.PI / 2); num('arc', 0, Math.PI);
+      const sg = S.signature;
+      if (!sg || !['mesa', 'sea', 'trees', 'massif', 'crag', 'peak'].includes(sg.silhouette) || !sg.look || !['rock', 'grass', 'far'].every((k) => Array.isArray(sg.look[k]) && sg.look[k].every((h) => /^#[0-9a-f]{6}$/.test(h)))) throw new Error(`stage: ${at}.slots[${i}].signature is a zone's far signature (gameworld/far-signature.js): its silhouette and its look's ramps`);
+      if (sg.landmark != null && !LANDMARK_KINDS.includes(sg.landmark)) throw new Error(`stage: ${at}.slots[${i}].signature.landmark is ${LANDMARK_KINDS.join(', ')} or null`);
+    });
+  }
   return B;
+}
+
+/** A zone's height in the sky as the horizon paints it (BACKDROP_RANKS.horizon: stronger, held under its max). */
+export function paintedAngle(a) {
+  const H = BACKDROP_RANKS.horizon, max = (H.max * Math.PI) / 180, k = -Math.log(1 - (H.refAngle / H.max)) / Math.atan(H.ref);
+  return max * (1 - Math.exp(-k * a));
+}
+
+/** A composed horizon's pieces (the header). */
+export function planHorizon(slots, { seed = 1, mist = 0.5, trees = null } = {}) {
+  const H = BACKDROP_RANKS.horizon, STEP = 640, S = (seed | 0) + 9101, out = [], r2 = (v) => Math.round(v * 100) / 100, r4 = (v) => Math.round(v * 1e4) / 1e4;
+  const at = (d) => r2(H.near + (H.far - H.near) * Math.max(0, Math.min(1, (d / STEP - H.from) / (H.to - H.from))));
+  // (far first: a nearer zone paints over a farther one where they share a bearing)
+  [...slots].sort((a, b) => b.distance - a.distance || a.turn - b.turn).forEach((Z, i) => {
+    const sg = Z.signature, D = at(Z.distance), A = r4(paintedAngle(Z.angle)), ppm = D < 30 ? BACKDROP_RANKS.middle.ppm : BACKDROP_RANKS.back.ppm, base = { turn: Z.turn, look: sg.look, seed: 61 + i * 7 + Math.floor(hash3(i, 3, S) * 5) };
+    // (the water a crossing takes, before the isle across it)
+    if (Z.role === 'crossing' && Z.by === 'ship') out.push({ ...base, kind: 'lake', distance: r2(Math.max(3, D - H.sea)), arc: r4(Math.min(Math.PI * 0.6, Z.arc * 1.6)), height: BACKDROP_RANKS.lake.height, ppm: BACKDROP_RANKS.lake.ppm });
+    if (sg.silhouette === 'sea') out.push({ ...base, kind: 'lake', distance: D, arc: Z.arc, height: BACKDROP_RANKS.lake.height, ppm: BACKDROP_RANKS.lake.ppm });
+    else if (sg.silhouette === 'trees') out.push({ ...base, kind: 'trees', distance: D, angle: A, arc: Z.arc, mist: r2(mist * 0.6), ppm });
+    else out.push({ ...base, kind: 'mound', shape: sg.silhouette, distance: D, angle: A, arc: Z.arc, snow: sg.green && sg.snow ? BACKDROP_RANKS.back.snow : 0, mist, ppm });
+    // (its landmark before it: the place that stands up out of it, a tower where the way to it is shut)
+    const what = sg.landmark ?? (Z.shut ? 'tower' : null);
+    const perch = H.perch[sg.silhouette] ?? 0;
+    if (what && Z.role !== 'edge') out.push({ ...base, kind: 'landmark', what, distance: r2(Math.max(2, D - H.before)), angle: r4(A * (Z.role === 'core' ? H.core : H.landmark)), ...(perch ? { perch: r4(A * perch) } : {}), ppm: BACKDROP_RANKS.landmark.ppm, seed: base.seed + 3 });
+  });
+  // (the page's own tree line along its land's edge ahead, a green land's)
+  if (trees) { const R = BACKDROP_RANKS.trees, t = r2(((trees.heights[0] + trees.heights[1]) / 2) * BACKDROP_RANKS.scale.trees); out.push({ kind: 'trees', turn: 0, own: true, distance: R.distance, width: R.width, trees: t, height: r2(t * 1.35), mist: r2(mist * 0.6), ppm: R.ppm, seed: 21 }); }
+  return out;
+}
+
+/** A horizon piece in metres, standing `R` from the page's middle (the header). */
+export function sizePiece(p, R) {
+  const H = BACKDROP_RANKS.horizon, r2 = (v) => Math.round(v * 100) / 100, tall = (a) => r2(Math.tan(a) * R), wide = (arc) => r2(arc * R);
+  if (p.kind === 'mound') { const h = tall(p.angle); return { kind: 'mound', M: { shape: p.shape, side: 0, distance: p.distance, height: h, width: Math.max(wide(p.arc), r2(h * H.breadth)) }, snow: p.snow, mist: p.mist, ppm: p.ppm, seed: p.seed }; }
+  if (p.kind === 'trees') { if (p.own) return p; const h = tall(p.angle); return { kind: 'trees', distance: p.distance, width: wide(p.arc), trees: r2(h / 1.35), height: h, mist: p.mist, ppm: p.ppm, seed: p.seed }; }
+  if (p.kind === 'lake') return { kind: 'lake', distance: p.distance, width: wide(p.arc), height: p.height, ppm: p.ppm, seed: p.seed };
+  const h = tall(p.angle);
+  return { kind: 'landmark', what: p.what, distance: p.distance, off: 0, height: h, width: r2(h * BACKDROP_RANKS.landmark.width), ...(p.perch ? { lift: tall(p.perch) } : {}), ppm: p.ppm, seed: p.seed };
 }
 
 /** The backdrop's pieces, back to front (above). `green`: the world has a green land (snow and trees are its). */

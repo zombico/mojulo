@@ -1,0 +1,86 @@
+/**
+ * THE HORIZON COMPOSED BY BEARING — what one zone of a megaworld sees of the rest: each other zone at its bearing from
+ * here, seen where it clears the land between and is tall enough at its distance to paint, in its own far signature
+ * (gameworld/far-signature.js); the gaps between them the home zone's own land, the world's edge. Where the full map is
+ * real (a megaworld's layout, megaworld.js worldPlaces) whether a far zone is seen is geography: its rise, its distance
+ * and what stands between, never a rule (a high core is seen from everywhere, a low one behind a ridge is not; a hub's
+ * far spokes the same). The painted backdrop (matte-paint/backdrop.js planHorizon) paints the slots.
+ *
+ *   horizonOf(world, stages, zone, { field?, signatures? }) → { zone, ahead, slots, hidden } | null (no megaworld)
+ *     ahead    the world bearing a page looks along (radians from +x, counter-clockwise): the way on (the first way out of
+ *              the zone), else the way it is come by, carried on
+ *     slots    [{ zone, role, bearing, turn, distance, rise, angle, arc, by?, shut?, signature }], at most HORIZON.slots,
+ *              by role (core, neighbour, crossing, beyond, edge) then the taller in the sky first:
+ *                role      core (the world's end), neighbour (a way joins it here), crossing (a way aboard: water or sky
+ *                          between), beyond (no way joins it here), edge (no zone stands there: the home zone's own land)
+ *                turn      the bearing from `ahead`, radians, + to the left
+ *                angle     how high it stands in the sky from here (radians: its rise over its distance); `arc` how wide
+ *                          (a zone's breadth, HORIZON.half steps each side, at its distance)
+ *                shut      the way to it is gated (a key or a story flag): a tower stands for it where it has no landmark
+ *                signature its far look: { look, green, silhouette, landmark, snow, water, trees }
+ *     hidden   [{ zone, role, by }]: a zone not seen, and the zone whose land hides it (by null: too small at its distance)
+ *   `field` the half-angle a page looks over round `ahead` (π: all round)
+ *
+ * Pure: the world's seed turns its layout, nothing else is rolled.
+ */
+import { worldPlaces, worldBearing, megaworldLinks, WORLD_STEP } from './megaworld.js';
+import { farSignatures } from './far-signature.js';
+
+/** The horizon's words: at most `slots` a page; a zone seen only over `floor` degrees; the land between is any zone
+ *  within `between` steps of the line of sight; a zone `half` steps broad each side; an edge laid in a gap of `gap`
+ *  radians or more, `edge` radians wide, standing `edgeAt` steps out as tall as a neighbour's ridge reads (`ref`, a
+ *  ridge's rise over its distance one step out: 40 m at 640). */
+export const HORIZON = Object.freeze({ slots: 6, floor: 0.75, between: 0.5, half: 0.45, gap: 0.6, edge: 0.7, edgeAt: 2.5, ref: 0.0625 });
+const ROLES = ['core', 'neighbour', 'crossing', 'beyond', 'edge'];
+const r4 = (v) => Math.round(v * 1e4) / 1e4 + 0, r1 = (v) => Math.round(v * 10) / 10 + 0;
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const far = (S) => ({ look: S.look, green: S.green, silhouette: S.silhouette, landmark: S.landmark, snow: S.snow, water: S.water, trees: S.trees });
+
+/** The horizon a zone sees (the header). */
+export function horizonOf(world, stages, zone, { field = Math.PI, signatures = null } = {}) {
+  const M = world?.megaworld;
+  if (!M) return null;
+  const P = worldPlaces(M, { seed: world.seed ?? 0 });
+  if (!P[zone]) return null;
+  const F = signatures ?? farSignatures(world, stages), links = megaworldLinks(M);
+  const core = M.shape === 'mandala' || M.shape === 'chain' ? M.rings.at(-1)[0] : M.end ?? null;
+  const joined = (a, b) => links.find((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a));
+  // (ahead: the way on, else the way it is come by carried on)
+  const on = links.find((l) => l.from === zone && !l.by), come = links.find((l) => l.to === zone && !l.by);
+  const ahead = on ? worldBearing(P, zone, on.to).bearing : come ? worldBearing(P, come.from, zone).bearing : 0;
+  const seen = [], hidden = [];
+  for (const z of Object.keys(P)) {
+    if (z === zone || !F[z]) continue;
+    const { bearing, distance: d } = worldBearing(P, zone, z), turn = wrap(bearing - ahead);
+    if (Math.abs(turn) > field) continue;
+    const S = F[z], e = Math.atan2(S.rise, d), l = joined(zone, z);
+    const role = z === core ? 'core' : l?.by ? 'crossing' : l ? 'neighbour' : 'beyond';
+    // (the land between: every zone near the line of sight, short of it, standing as high in the sky as it does here)
+    let by = null, top = 0;
+    for (const y of Object.keys(P)) {
+      if (y === zone || y === z || !F[y]) continue;
+      const dx = P[y].x - P[zone].x, dy = P[y].y - P[zone].y, along = dx * Math.cos(bearing) + dy * Math.sin(bearing), off = Math.abs(dy * Math.cos(bearing) - dx * Math.sin(bearing));
+      if (along <= 0.05 * d || along >= 0.95 * d || off > HORIZON.between * WORLD_STEP) continue;
+      const ey = Math.atan2(F[y].rise, along);
+      if (ey > top) { top = ey; by = y; }
+    }
+    if (e <= top) { hidden.push({ zone: z, role, by }); continue; }
+    if ((e * 180) / Math.PI < HORIZON.floor) { hidden.push({ zone: z, role, by: null }); continue; }
+    seen.push({ zone: z, role, bearing: r4(bearing), turn: r4(turn), distance: r1(d), rise: S.rise, angle: r4(e), arc: r4(2 * Math.atan((HORIZON.half * WORLD_STEP) / d)), ...(l?.by ? { by: l.by } : {}), ...(l && (l.key || l.needs) ? { shut: true } : {}), signature: far(S) });
+  }
+  seen.sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || b.angle - a.angle || (a.zone < b.zone ? -1 : 1));
+  const slots = seen.slice(0, HORIZON.slots);
+  for (const s of seen.slice(HORIZON.slots)) hidden.push({ zone: s.zone, role: s.role, by: null, over: true });
+  // (the world's edge: the gaps no slot covers, the home zone's own land, nearest ahead first, while the budget lasts)
+  const H = F[zone], free = (t) => slots.every((s) => Math.abs(wrap(t - s.turn)) > s.arc / 2 + HORIZON.edge / 2);
+  const n = Math.max(1, Math.round((2 * field) / HORIZON.edge)), turns = Array.from({ length: n }, (_, i) => r4(-field + ((i + 0.5) * 2 * field) / n));
+  if (H) {
+    const d = HORIZON.edgeAt * WORLD_STEP, own = H.silhouette === 'trees' ? (H.green ? 'peak' : 'mesa') : H.silhouette;
+    for (const t of turns.sort((a, b) => Math.abs(a) - Math.abs(b) || a - b)) {
+      if (slots.length >= HORIZON.slots) break;
+      if (!free(t) || (slots.some((s) => s.role === 'edge' && Math.abs(wrap(t - s.turn)) < HORIZON.gap))) continue;
+      slots.push({ zone, role: 'edge', bearing: r4(wrap(ahead + t)), turn: t, distance: r1(d), rise: r1(HORIZON.ref * d), angle: r4(Math.atan(HORIZON.ref)), arc: HORIZON.edge, signature: { ...far(H), silhouette: own, landmark: null } });
+    }
+  }
+  return { zone, ahead: r4(ahead), slots, hidden };
+}

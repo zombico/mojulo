@@ -360,3 +360,16 @@
     where what is read from the level is the wrong choice or makes no sense. A citadel on a mountain its map does not
     show is the example. `why` is required, a far look that sets nothing is refused, and `farLaws` advises where one
     only restates what the level reads.
+- **The horizon composed by bearing** (`gameworld/far-horizon.js` `horizonOf`; `matte-paint/backdrop.js`
+  `planHorizon`, `sizePiece`; a backdrop's `slots`): what one zone of a megaworld sees of the rest.
+  - **Visibility is geography.** Each other zone stands at its bearing from the page's way on. It is seen where its
+    rise clears the land between and it is tall enough at its distance to paint. A low core behind the ring before it
+    is hidden; a citadel on a mountain is seen from every field. A hub's far spokes follow the same rule.
+  - **Edges.** The gaps no zone covers are the home zone's own land.
+  - **Budget.** At most six slots a page: the core first, then the zones a way joins, the ways aboard, the rest, the
+    edges.
+  - **Painting.** Each slot is painted on the backdrop's frame turned toward it: its silhouette in its own colours
+    under the page's own air, as tall as it stands in the sky (painted stronger, held under a max). Its landmark stands
+    on its mountain's shoulder; a tower stands where the way to it is shut, and water before an isle a ship reaches.
+    Nearer zones are painted nearer, so depth keeps its order.
+  - **No change without slots.** A page without slots draws as before. No game lays slots yet.
