@@ -807,6 +807,7 @@ export const LANDMARK_FOOTPRINT = {
   'tian-tan-buddha': { frac: 0.30, aspect: 1.0 }, // round three-tier altar with its front stair, the seated Buddha on top
   'big-buddha': { frac: 0.30, aspect: 1.0 },
   'tian-tan': { frac: 0.30, aspect: 1.0 },
+  monas: { frac: 0.30, aspect: 1.0 },           // the cawan's square cup filling its plot, the obelisk at its middle
 };
 
 // METRO LANDMARKS at their real size (metres). `h` is the overall height (tip, mast or finial); `long`
@@ -843,6 +844,7 @@ export const LANDMARK_REAL = {
   'statue-of-liberty': { h: 93 },
   'rizal-monument': { h: 12.7 },
   'tian-tan-buddha': { h: 44 },                  // the 34 m statue on its lotus (0.715 of the builder's height) over the altar
+  monas: { h: 132 },                            // to the flame's tip; its cawan 45 m square
 };
 export const LANDMARK_REAL_ALIAS = { skydome: 'rogers-centre', eiffel: 'eiffel-tower', tokyo: 'tokyo-tower', 'empire-state': 'empire-state-building', empire: 'empire-state-building', gateway: 'gateway-arch', 'chicago-bean': 'cloud-gate', bean: 'cloud-gate', liberty: 'statue-of-liberty', rizal: 'rizal-monument', 'big-buddha': 'tian-tan-buddha', 'tian-tan': 'tian-tan-buddha' };
 // a metro landmark's short side (u) at its real size; null for a shape with no real entry

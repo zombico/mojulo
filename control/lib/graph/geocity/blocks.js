@@ -10,8 +10,8 @@
  *             number of blocks its ring's block length allows, jittered: square blocks of the grammar's pitch in the core
  *             and the frame (its minor section), the geotown's long blocks in the outskirts (its street's section),
  *             running north and south. A street through the park is cut by it
- *   blocks    the cells the streets leave; the park one block; each block its sides (an arterial, a collector, a local,
- *             the water, the beyond)
+ *   blocks    the cells the streets leave; the park one block (a landmark's site, design.js, the same: its square); each
+ *             block its sides (an arterial, a collector, a local, the water, the beyond)
  *   segments  by ring (segments.js): the core's blocks towers or podiums by weight, a square at its middle; the
  *             frame's with a long side on an arterial mid-rise, the rest mid-rise or slabs; the outskirts' with a long
  *             side on an arterial an edge (its avenue facing it), on a collector a main street (a short end on either is
@@ -113,8 +113,10 @@ export function blocksOf(d) {
     }
     // (an industrial neighbourhood, design.js: its blocks big, its streets the collectors' width for its trucks)
     const ind = !!r.industrial, w = ind ? collectorRow : localRow(ring), sizes = ind ? { x: M.industry.block, y: M.industry.block } : ring === 'outskirts' ? { x: P.block.depth.map((v) => 2 * v), y: P.block.long } : { x: G.block.pitch.map((v) => v - w), y: G.block.pitch.map((v) => v - w) };
-    // the park, fitted to the streets: a strip under a block's least between it and an edge is the park's
-    let pk = r.parkRect ? [...r.parkRect.rect] : null;
+    // the park, fitted to the streets: a strip under a block's least between it and an edge is the park's (and a landmark's
+    // site, design.js, laid as a park is: its streets round it, its ground the core's square that stands its landmark)
+    const site = !r.parkRect && r.landmark ? r.landmark : null;
+    let pk = r.parkRect ? [...r.parkRect.rect] : site ? [...site.rect] : null;
     if (pk) {
       const least = { x: sizes.x[0] * LEAST + w, y: sizes.y[0] * LEAST + w };
       if (pk[0] - x0 < least.x) pk[0] = x0; if (x1 - pk[2] < least.x) pk[2] = x1;
@@ -303,12 +305,19 @@ export function blocksOf(d) {
       b.surfaces = surfaces;
       return b;
     });
-    if (pk) built.push({ id: `${r.id}.park`, rect: pk, area: r3(area(pk)), kind: 'park', ring, sides: {}, storeys: { median: 0, rail: [0, 0] }, surfaces: { park: r3(area(pk)) } });
+    if (pk && !site) built.push({ id: `${r.id}.park`, rect: pk, area: r3(area(pk)), kind: 'park', ring, sides: {}, storeys: { median: 0, rail: [0, 0] }, surfaces: { park: r3(area(pk)) } });
+    if (site) {
+      const a = r3(area(pk)), shares = segmentShares('square', P), keys = Object.keys(shares), surfaces = {};
+      let left = a;
+      for (const s of keys) { surfaces[s] = r3(a * shares[s]); left -= surfaces[s]; }
+      surfaces[keys[0]] = r3(surfaces[keys[0]] + left);
+      built.push({ id: `${r.id}.landmark`, rect: pk, area: a, kind: 'square', ring, sides: {}, storeys: { median: 0, rail: [0, 0] }, landmark: site.id, surfaces });
+    }
 
-    const blocksArea = built.filter((b) => b.kind !== 'park').reduce((s, b) => s + b.area, 0), parkArea = pk ? area(pk) : 0;
+    const blocksArea = built.filter((b) => b.kind !== 'park').reduce((s, b) => s + b.area, 0), parkArea = pk && !site ? area(pk) : 0;
     const surfaces = {};
     for (const b of built) for (const [s, v] of Object.entries(b.surfaces)) surfaces[s] = r3((surfaces[s] ?? 0) + v);
-    out[r.id] = { streets, blocks: built, park: pk, ...(alleys.length ? { alleys } : {}), ledger: { area: r.area, streets: r3(r.area - blocksArea - parkArea), blocks: r3(blocksArea), park: r3(parkArea), surfaces } };
+    out[r.id] = { streets, blocks: built, park: site ? null : pk, ...(alleys.length ? { alleys } : {}), ledger: { area: r.area, streets: r3(r.area - blocksArea - parkArea), blocks: r3(blocksArea), park: r3(parkArea), surfaces } };
   }
   return out;
 }

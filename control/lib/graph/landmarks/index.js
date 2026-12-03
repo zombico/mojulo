@@ -2,6 +2,7 @@ import { litFactor, scaleHex, hexToRgb } from '../polygonizer/vexar.js';
 import { buildStatueFigure, buildRizalFigure } from './statue-figure.js';
 import { refacadeBuilding } from './refacade.js';
 import { tianTanBuddhaBuilding } from './tian-tan-buddha.js';
+import { monasBuilding } from './monas.js';
 
 // vgl seam colour = the darkest swatch already in the palette (no hand-picked ink).
 function darkestHex(palette) {
@@ -2470,7 +2471,7 @@ function rizalMonumentBuilding(b, { L, camHint }) {
   return faces;
 }
 
-export const LANDMARK_SHAPES = new Set(['taj', 'cn-tower', 'skytree', 'rogers-centre', 'skydome', 'colosseum', 'arena', 'great-pyramid', 'louvre-pyramid', 'mexican-pyramid', 'petronas-towers', 'big-ben', 'stonehenge', 'chinatown-gate', 'arc-de-triomphe', 'parthenon', 'griffith-observatory', 'washington-monument', 'parliament-hill', 'mobile-edm-hall', 'eiffel-tower', 'eiffel', 'tokyo-tower', 'tokyo', 'empire-state-building', 'empire-state', 'empire', 'gateway-arch', 'gateway', 'cloud-gate', 'chicago-bean', 'bean', 'statue-of-liberty', 'liberty', 'rizal-monument', 'rizal', 'tian-tan-buddha', 'big-buddha', 'tian-tan']);
+export const LANDMARK_SHAPES = new Set(['taj', 'cn-tower', 'skytree', 'rogers-centre', 'skydome', 'colosseum', 'arena', 'great-pyramid', 'louvre-pyramid', 'mexican-pyramid', 'petronas-towers', 'big-ben', 'stonehenge', 'chinatown-gate', 'arc-de-triomphe', 'parthenon', 'griffith-observatory', 'washington-monument', 'parliament-hill', 'mobile-edm-hall', 'eiffel-tower', 'eiffel', 'tokyo-tower', 'tokyo', 'empire-state-building', 'empire-state', 'empire', 'gateway-arch', 'gateway', 'cloud-gate', 'chicago-bean', 'bean', 'statue-of-liberty', 'liberty', 'rizal-monument', 'rizal', 'tian-tan-buddha', 'big-buddha', 'tian-tan', 'monas']);
 
 // Approximate overall height as a multiple of the footprint's MIN side — the silhouette
 // each builder actually reaches (taj finial ≈ 0.88·side; cn-tower mast = 3.72·side;
@@ -2517,6 +2518,7 @@ export const LANDMARK_HEIGHTS = {
   'tian-tan-buddha': 0.95, // seated bronze Buddha on a lotus over a three-tier round altar; crown at ≈ 0.9·side
   'big-buddha': 0.95,
   'tian-tan': 0.95,
+  monas: 2.9, // the obelisk on its square cup, a smaller cup at its top under the gold flame; tip at 2.9·short side
 };
 
 export function isLandmarkShape(shape) {
@@ -2553,5 +2555,6 @@ export function renderLandmarkBuilding(b, ctx) {
   if (b.shape === 'statue-of-liberty' || b.shape === 'liberty') return statueOfLibertyBuilding(b, ctx);
   if (b.shape === 'rizal-monument' || b.shape === 'rizal') return rizalMonumentBuilding(b, ctx);
   if (b.shape === 'tian-tan-buddha' || b.shape === 'big-buddha' || b.shape === 'tian-tan') return tianTanBuddhaBuilding(b, ctx);
+  if (b.shape === 'monas') return monasBuilding(b, ctx);
   return null;
 }

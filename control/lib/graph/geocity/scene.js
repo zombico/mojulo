@@ -97,7 +97,7 @@ import { registerLevelKind } from '../structure/level.js';
 import { streetcarFaces, STREETCAR, STREETCAR_MODEL, streetcarPool } from './streetcar.js';
 import { sunLitFaces, skyAt } from '../form/sun-light.js';
 import { TOWN_GLOSS, glazed } from '../form/town-gloss.js';
-import { sacredMass, SACRED } from '../city/plan/landmarks.js';
+import { sacredMass, landmarkMass, SACRED } from '../city/plan/landmarks.js';
 import { estateOf, ESTATE } from './estate.js';
 import { villageOf, VILLAGE } from './village.js';
 import { cubeLight } from '../era/cube-light.js';
@@ -1073,9 +1073,11 @@ export function assembleGeocityScene(m, ctx = {}) {
       }
       for (const b of r.blocks.filter((x) => x.kind === 'square')) {
         const [x0, y0, x1, y1] = b.rect, e = Math.min(x1 - x0, y1 - y0) * 0.18, z = S((x0 + x1) / 2, (y0 + y1) / 2) + KERB;
+        // (a landmark's square keeps its benches off its landmark's walls)
+        const lm = b.landmark ? landmarkMass(b.landmark, { x0, y0, x1, y1 }) : null, clear = (px, py) => !lm || px < lm.x0 - 1.5 || px > lm.x1 + 1.5 || py < lm.y0 - 1.5 || py > lm.y1 + 1.5;
         for (const [k, f] of [[[x0 + e - 1.2, null], 'e'], [[x1 - e + 1.2, null], 'w'], [[null, y0 + e - 1.2], 'n'], [[null, y1 - e + 1.2], 's']]) for (let t = 0.2; t < 0.81; t += 0.2) {
           const px = k[0] ?? x0 + e + (x1 - x0 - 2 * e) * t, py = k[1] ?? y0 + e + (y1 - y0 - 2 * e) * t;
-          stamp(`bench:${f}`, [px, py, z], 0);
+          if (clear(px, py)) stamp(`bench:${f}`, [px, py, z], 0);
         }
         for (const [cx, cy] of [[x0 + 2, y0 + 2], [x1 - 2, y0 + 2], [x1 - 2, y1 - 2], [x0 + 2, y1 - 2]]) stamp('bin', [cx, cy, z], 0);
         for (let x = x0 + 2; x <= x1 - 2; x += 4) for (const yy of [y0 + 0.5, y1 - 0.5]) stamp('bollard', [x, yy, z], 0);
@@ -1263,7 +1265,7 @@ export function assembleGeocityScene(m, ctx = {}) {
       if (b.kind === 'park') continue;
       const [x0, y0, x1, y1] = b.rect, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, z = S(cx, cy) + KERB, longY = y1 - y0 >= x1 - x0;
       if (b.geotown) { blockTown(b, true); continue; }
-      if (TALL.includes(b.kind) || b.kind === 'construction' || INDUSTRY_SEGMENTS.includes(b.kind) || CIVIC_SEGMENTS.includes(b.kind)) { building(b, { x0, y0, x1, y1, longY, zAt: () => z, Rb: streamOf(seed, 'scene', b.id), far: true }); continue; }
+      if (TALL.includes(b.kind) || b.kind === 'construction' || INDUSTRY_SEGMENTS.includes(b.kind) || CIVIC_SEGMENTS.includes(b.kind) || b.landmark) { building(b, { x0, y0, x1, y1, longY, zAt: () => z, Rb: streamOf(seed, 'scene', b.id), far: true }); continue; }
       if (b.kind === 'parking' || b.kind === 'vacant') continue;
       // the low fabric as the skyline sees it: a flat mass along each long side, at the block's storeys
       const dp = Math.min(HOUSE_D + SETBACK, (longY ? x1 - x0 : y1 - y0) / 2 - 3), zt = z + Math.max(1, b.storeys.median) * STOREY + 1.5, hex = mix(OUT.walls[strHash(b.id) % OUT.walls.length], col.road, 0.25);
@@ -1394,6 +1396,13 @@ export function assembleGeocityScene(m, ctx = {}) {
       box(q[0], q[1], q[2], q[3], zc, z1, ston, roofs[strHash(b.id) % roofs.length], 'geocity:podium');
       lights(q[0], q[1], q[2], q[3], zc, z1, office, Rb);
       frontOf(b, q, zc, med, office, 'office');
+    } else if (b.kind === 'square' && b.landmark) {
+      // (a square the metro gives a landmark, its `landmarks`: the library's own on its paving in place of its kiosk and
+      // planting, at its real size where the square holds it, its faces lifted onto its ground; its walls a walker's)
+      const m = landmarkMass(b.landmark, { x0, y0, x1, y1 }), U = CITY_METERS_PER_UNIT;
+      sacred.push({ z: zc, box: { x: m.x0 / U, y: m.y0 / U, w: (m.x1 - m.x0) / U, d: (m.y1 - m.y0) / U, z0: 0, z1: m.h / U, kind: 'anchor', metro: true, shape: b.landmark, class: 'landmark', structure: b.landmark, landmark: b.landmark, site: b.id } });
+      colliders.push({ min: P3([m.x0, m.y0, zc]), max: P3([m.x1, m.y1, zc + m.h]), of: b.id });
+      counts.landmarks = (counts.landmarks ?? 0) + 1;
     } else if (b.kind === 'square') {
       const e = Math.min(w, h) * 0.18;
       put([[x0 + e, y0 + e, zc + 0.02], [x1 - e, y0 + e, zc + 0.02], [x1 - e, y1 - e, zc + 0.02], [x0 + e, y1 - e, zc + 0.02]], 'geocity:planting', col.court);

@@ -89,6 +89,9 @@
  *                   `step` of its side in from the one under it, and wears a spire `spire` of its height
  *     skybridge     (opt-in) { share, gap, levels, storeys, width }: the share of its two-tower blocks whose towers stand
  *                   side by side, `gap` metres apart, bridged at `levels` heights `storeys` deep and `width` metres wide
+ *     landmarks     (opt-in) ['<id>', …]: the landmark library's (city/plan/landmarks.js LANDMARK_IDS) it stands, each on a
+ *                   core square, the one nearest the seat that seats it largest, at its real size where the square holds
+ *                   it, scaled down where not (the readout's `landmarks` says by how much)
  *     machi         false (the default) or { region, share: { core?, frame?, outskirts? } 0–1, pieces?: { <ring>: { M, T,
  *                   H } } }: a share of each ring's neighbourhoods laid by the machi in the region's vocabulary
  *                   (geotown/machi/plan.js REGIONS), urban (no paddies), fitted to each, on their own dice
@@ -154,7 +157,7 @@ import { CROWD_WORDS, PEOPLE_WORDS } from './crowd.js';
 import { REGIONS as MACHI_REGIONS } from '../geotown/machi/plan.js';
 import { ESTATE, ESTATE_FORMS } from './estate.js';
 import { VILLAGE } from './village.js';
-import { SACRED } from '../city/plan/landmarks.js';
+import { SACRED, LANDMARK_IDS } from '../city/plan/landmarks.js';
 
 export const SIDES = Object.freeze(['n', 'e', 's', 'w']);
 export const RINGS = Object.freeze({
@@ -273,6 +276,7 @@ function asianMetros() {
       green: { share: 0.12, parks: 1, most: 0.3, weights: { core: 0.4, frame: 1, outskirts: 1.3 }, park: { share: { core: 0.35, frame: 0.5, outskirts: 0.55 }, least: 3000, aspect: 2 } },
       machi: { region: 'malaysia', share: { frame: 0.35, outskirts: 0.55 } },
       civic: { faiths: { church: 0.15, mosque: 0.6, temple: 0.25 }, variants: { mosque: ['nusantara'], temple: ['pagoda'] } },
+      landmarks: ['petronas-towers'],
       grammar: 'kuala-lumpur',
     }),
     // (a Manila: its core on its bay, condominium towers over barangays of lanes; its churches)
@@ -285,6 +289,7 @@ function asianMetros() {
       lively: { core: { construction: 0.09, parking: 0.04, vacant: 0.02 }, frame: { construction: 0.06, parking: 0.03, vacant: 0.05 }, outskirts: { construction: 0.04, parking: 0.02, vacant: 0.06 } },
       machi: { region: 'philippines', share: { frame: 0.45, outskirts: 0.75 } },
       civic: { worship: { core: 0.6, frame: 0.6, outskirts: 0.6 }, faiths: { church: 0.85, mosque: 0.05, temple: 0.1 }, variants: { church: ['basilica'], temple: ['pagoda'], mosque: ['nusantara'] } },
+      landmarks: ['rizal-monument'],
       grammar: 'manila',
     }),
     // (a Jakarta: flat ground on the Java Sea, its towers along its golden triangle (a Sudirman, a Thamrin) south of the old
@@ -301,6 +306,7 @@ function asianMetros() {
       lively: { core: { construction: 0.08, parking: 0.04, vacant: 0.02 }, frame: { construction: 0.05, parking: 0.03, vacant: 0.03 }, outskirts: { construction: 0.03, parking: 0.02, vacant: 0.05 } },
       machi: { region: 'indonesia', share: { frame: 0.3, outskirts: 0.5 } },
       civic: { worship: { core: 0.6, frame: 0.7, outskirts: 0.7 }, faiths: { mosque: 0.85, church: 0.1, temple: 0.05 }, variants: { mosque: ['nusantara'], church: ['basilica'], temple: ['pagoda'] } },
+      landmarks: ['monas'],
       grammar: 'jakarta',
     }),
     // (a Shenzhen: a tier-one Chinese city, forty years from fishing villages to supertalls. Its CBD by its bay, its towers
@@ -465,7 +471,7 @@ export const EVOKE_IDS = Object.freeze(Object.keys(EVOKES));
 export const PLAY = Object.freeze({ real: null, game: Object.freeze({ pitch: 0.6, depth: 0.8 }) });
 export const DEFAULT_METRO = 'lakeshore';
 // what a recipe may say beside its metro: each a card's setting laid over the card's
-const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat']);
+const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'landmarks', 'evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat']);
 // (how the recipe is told, and what it composes, not a setting of its metro)
 const TOLD = Object.freeze(['evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat']);
 // a subway line under an evocation's street (geocity/subway.js): its settings
@@ -473,7 +479,7 @@ const SUBWAY_KEYS = Object.freeze(['along', 'stations', 'plan', 'line', 'depth',
 const CITY_ELEVATIONS = Object.freeze(['deep', 'elevated']);
 
 // (the settings a card may leave out: a metro from a card without them may still say them)
-const OPTIONAL = Object.freeze(['machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge']);
+const OPTIONAL = Object.freeze(['machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'landmarks']);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const no = (msg) => { throw new Error(`geocity: ${msg}`); };
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
@@ -682,6 +688,10 @@ export function readGeocity(spec = {}) {
   const SBg = M.skybridge;
   if (SBg !== undefined && (!isObj(SBg) || Object.keys(SBg).some((k) => !['share', 'gap', 'levels', 'storeys', 'width'].includes(k)) || !num(SBg.share, 0, 1) || !rail(SBg.gap, 8, 80) || !rail(SBg.levels, 1, 4) || !rail(SBg.storeys, 1, 6) || !num(SBg.width, 4, 30)))
     no('skybridge is { share: 0–1, gap: [lo, hi] 8–80 m, levels: [lo, hi] 1–4, storeys: [lo, hi] 1–6, width: 4–30 m }');
+  // (its landmarks, the library's: a few, each once)
+  const LMs = M.landmarks;
+  if (LMs !== undefined && (!Array.isArray(LMs) || LMs.length > 4 || new Set(LMs).size !== LMs.length || LMs.some((x) => !LANDMARK_IDS.includes(x))))
+    no(`landmarks is a list of up to 4 of the library's, each once (${LANDMARK_IDS.join(', ')})`);
   // (its machi neighbourhoods, towns.js machiTowns: a region's vocabulary, a share of each ring's)
   if (M.machi !== undefined && M.machi !== false) {
     const Mc = M.machi, PIECES = ['M', 'T', 'H'];

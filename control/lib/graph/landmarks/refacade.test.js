@@ -20,7 +20,7 @@ const LM = {
   'arc-de-triomphe': [0.24, 1.0], parthenon: [0.34, 2.2], 'griffith-observatory': [0.34, 2.3], 'washington-monument': [0.16, 1.0],
   'parliament-hill': [0.26, 2.6], 'mobile-edm-hall': [0.3, 1.05], 'eiffel-tower': [0.30, 1.0], 'tokyo-tower': [0.26, 1.0],
   'empire-state-building': [0.26, 1.3], 'gateway-arch': [0.36, 2.2], 'cloud-gate': [0.32, 1.55], 'statue-of-liberty': [0.24, 1.0],
-  'rizal-monument': [0.28, 1.1], 'tian-tan-buddha': [0.30, 1.0],
+  'rizal-monument': [0.28, 1.1], 'tian-tan-buddha': [0.30, 1.0], monas: [0.30, 1.0],
 };
 const SUBJECTS = [];
 for (const [shape, [frac, aspect]] of Object.entries(LM)) {
@@ -60,8 +60,8 @@ const hash = (faces) => createHash('sha256').update(JSON.stringify(faces)).diges
 // of their bytes already differed by platform in 2.1.0: V8 rounds sin, cos, atan2 and the rest one way on x64 and another
 // on arm64, and statue-of-liberty's pow changed between Node 22 and 24. STOCK holds the arm64 bytes, STOCK_X64 the x64
 // ones where they differ, and PER_NODE the ones keyed by CPU and Node major: measured the same on Linux and macOS for
-// each, while a runtime nobody measured (Windows, another Node major) skips the byte check. tian-tan-buddha is 3.0's,
-// on dmath: the same bytes everywhere.
+// each, while a runtime nobody measured (Windows, another Node major) skips the byte check. tian-tan-buddha (3.0) and
+// monas are on dmath: the same bytes everywhere.
 const STOCK_X64 = {
   taj: '6b1cdc35de2ba211', 'cn-tower': 'bbb0364ba83013dc', skytree: 'c6eafdcabb7a2116', colosseum: 'cccc857fd627d2c5',
   'petronas-towers': '0b39c72dfa4b9e0d', 'mobile-edm-hall': 'db04e6d124e73264', 'cloud-gate': 'a131bb980626b82c',
@@ -113,6 +113,7 @@ const STOCK = {
   'rotunda-onion': '5faa189a9d631252',
   'rotunda-bulbous': '27145fa19bdb8fd8',
   'tian-tan-buddha': 'b58c7c0c31563e0a',   // added with the shape: one builder for every city
+  'monas': '0b03bfa1fbd69c46',             // added with the shape: one builder for every city
 };
 
 describe('metro refacade', () => {
@@ -122,14 +123,15 @@ describe('metro refacade', () => {
     expect(hash(render(s.box))).toBe(want);
   });
 
-  // the metro contract is one procedure per builder family (refacade-*.js), plus tian-tan-buddha's own builder that
-  // carries its metro build for every city: the first subject of each family, chosen from the catalog
+  // the metro contract is one procedure per builder family (refacade-*.js), plus each shape with its own builder that
+  // carries its metro build for every city (OWN): the first subject of each family, chosen from the catalog
   const FAMILIES = { towers: TOWERS, venues: VENUES, monuments: MONUMENTS, sacred: SACRED, shrines: SHRINES };
-  const familyOf = (s) => (s.id === 'tian-tan-buddha' ? 'tian-tan' : Object.keys(FAMILIES).find((k) => Object.hasOwn(FAMILIES[k], refacadeKey(s.box.shape))));
+  const OWN = new Set(['tian-tan-buddha', 'monas']);
+  const familyOf = (s) => (OWN.has(s.id) ? s.id : Object.keys(FAMILIES).find((k) => Object.hasOwn(FAMILIES[k], refacadeKey(s.box.shape))));
   const firstOf = new Map();
-  for (const s of SUBJECTS) if ((hasRefacade(s.box.shape) || s.id === 'tian-tan-buddha') && !firstOf.has(familyOf(s))) firstOf.set(familyOf(s), s);
+  for (const s of SUBJECTS) if ((hasRefacade(s.box.shape) || OWN.has(s.id)) && !firstOf.has(familyOf(s))) firstOf.set(familyOf(s), s);
   const metro = [...firstOf.values()];
-  it('samples every refacade family', () => { expect(new Set(metro.map(familyOf))).toEqual(new Set([...Object.keys(FAMILIES), 'tian-tan'])); });
+  it('samples every refacade family', () => { expect(new Set(metro.map(familyOf))).toEqual(new Set([...Object.keys(FAMILIES), ...OWN])); });
   it.each(metro.map((s) => [s.id, s]))('%s: the metro build stays in its footprint and under its silhouette', (id, s) => {
     const b = { ...s.box, metro: true };
     const faces = render(b);

@@ -114,6 +114,18 @@ low grain in two kinds:
 - **Flavour.** Its own flavour (`jakarta`) puts glass and pale stone on the towers, and painted plaster under
   terracotta on the kampung houses. It drives on the left.
 
+### Landmarks
+
+`landmarks` (opt-in, any card) names the landmark library's own (city/plan/landmarks.js `LANDMARK_IDS`) for a metro to
+stand. Each takes the core square nearest the seat that seats it largest, in place of its kiosk and planting, built
+by the library at its real size. One that no square holds at its real size is given a site of its own instead, in the
+core neighbourhood nearest the seat that does hold it. Its streets are laid round the site as they are round a park,
+and the readout's `landmarks` gives each one's block and its scale.
+
+- Jakarta stands Monas, the national monument: its white obelisk on its square cup, under the gold flame.
+- Kuala Lumpur stands the Petronas Towers on a site of their own.
+- Manila stands the Rizal Monument on its square.
+
 ## Regions: a piece a role, a region its vocabulary
 
 A layout's letters are roles; a region says what fills them (`REGIONS[region].pieces`): its old street's lot type and

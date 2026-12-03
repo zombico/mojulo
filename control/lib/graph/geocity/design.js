@@ -38,7 +38,8 @@
  *                 `evokes` law holding it to the metro to scale (designed beside it, the same seed)
  *
  *   designGeocity(spec, { seed, field? }) → { spec, seed, metro, grammar, frame, land, seat, section, lines, crossings,
- *     regions (each its `streets`, `blocks`, `ledger`), graph, heights: { reach, nodes, storeysAt }, ledger, evoked?, laws }
+ *     regions (each its `streets`, `blocks`, `ledger`), graph, heights: { reach, nodes, storeysAt }, ledger, landmarks?, evoked?,
+ *     laws }   (`landmarks`: [{ id, block, scale }], the metro's, each on its core square, `scale` 1 at its real size)
  *     (`field`: (x, y) → metres, the natural ground in place of fall and hills)
  *   geocityLand(read, land, seed, field?) → { N, S, range }
  *
@@ -58,6 +59,7 @@ import { waterfrontOf, waterfrontLaws } from './waterfront.js';
 import { terrainField } from '../terrain/terrain-field.js';
 import { profileStreets, climbLift } from '../geotown/profile.js';
 import { assignYards } from './fleets.js';
+import { landmarkMass } from '../city/plan/landmarks.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -133,6 +135,15 @@ export function geocityLand(T, land, seed = 1, field = null) {
 }
 
 // ── 2 the arterials ─────────────────────────────────────────────────────────────────────────────────────────
+/** A landmark's site in a neighbourhood: its footprint at its real size, ringed by the forecourt the library seats it in
+ *  (city/plan/landmarks.js), at the neighbourhood's middle, turned to its longer side; clipped to the neighbourhood. */
+function siteOf(id, rect) {
+  const m = landmarkMass(id, { x0: rect[0], y0: rect[1], x1: rect[2], y1: rect[3] });
+  const fw = (m.x1 - m.x0) / m.scale, fd = (m.y1 - m.y0) / m.scale, short = Math.min(fw, fd);
+  const ring = short >= 66 ? 22 : short / 3, cx = (rect[0] + rect[2]) / 2, cy = (rect[1] + rect[3]) / 2, hw = fw / 2 + ring + 0.5, hd = fd / 2 + ring + 0.5;
+  return [Math.max(rect[0], cx - hw), Math.max(rect[1], cy - hd), Math.min(rect[2], cx + hw), Math.min(rect[3], cy + hd)].map(r3);
+}
+
 /** The arterials along one axis: the spine at the seat, then stepped outward each way to the land's edge, each step
  *  rolled inside the rail at its distance from the seat on its own dice (`${axis}:${dir}:${i}`); a step that would leave
  *  a fringe under FRINGE of its rail's least is not taken (the last neighbourhood runs on to the land's edge). → [{ at, spine? }] sorted. */
@@ -280,6 +291,28 @@ export function designGeocity(spec = {}, { seed = 1, field = null } = {}) {
   // each one after the first drawn toward those already given; their blocks the industrial segments, blocks.js)
   for (const id of industryOf(regions, M, seed)) { const r = regions.find((x) => x.id === id); r.industrial = true; delete r.parkRect; }
   const Bs = blocksOf({ seed, metro: M, grammar: G, spec: T, regions, seat, heights: { storeysAt: Hs.storeysAt } });
+  // (its LANDMARKS, the metro's `landmarks`, in the order named: each of the library's on the core square nearest the seat
+  // that seats it largest; one no square holds at its real size given a site of its own in the core neighbourhood nearest
+  // the seat that does, its streets laid round it as round a park; the square kept, its kiosk and planting its landmark's)
+  const landmarks = [];
+  for (const id of M.landmarks ?? []) {
+    const fit = (q) => landmarkMass(id, { x0: q[0], y0: q[1], x1: q[2], y1: q[3] }).scale;
+    const near = (q) => Math.hypot((q[0] + q[2]) / 2 - seat[0], (q[1] + q[3]) / 2 - seat[1]);
+    const core = regions.filter((r) => r.ring === 'core' && !r.park && !r.geotown && !r.industrial);
+    const free = core.flatMap((r) => Bs[r.id].blocks).filter((b) => b.kind === 'square' && !b.landmark);
+    let at = free.sort((p, q) => fit(q.rect) - fit(p.rect) || near(p.rect) - near(q.rect))[0];
+    if (!at || fit(at.rect) < 1) {
+      const r = core.filter((x) => !x.parkRect && !x.landmark).sort((p, q) => fit(q.rect) - fit(p.rect) || near(p.rect) - near(q.rect))[0];
+      if (r && (!at || fit(r.rect) > fit(at.rect))) {
+        r.landmark = { id, rect: siteOf(id, r.rect) };
+        Bs[r.id] = blocksOf({ seed, metro: M, grammar: G, spec: T, regions: [r], seat, heights: { storeysAt: Hs.storeysAt } })[r.id];
+        at = Bs[r.id].blocks.find((b) => b.landmark === id);
+      }
+    }
+    if (!at) continue;
+    at.landmark = id;
+    landmarks.push({ id, block: at.id, scale: fit(at.rect) });
+  }
   // (profiled: inside each neighbourhood its collectors and locals laid the same, its edges kept on its arterials'
   // ground; the metro's streets' ground its neighbourhood's where one is profiled, its arterials' elsewhere)
   const inner = {};
@@ -324,7 +357,7 @@ export function designGeocity(spec = {}, { seed = 1, field = null } = {}) {
   ledger.streets = r3(regions.reduce((s, r) => s + r.ledger.streets, 0));
 
   const d = { spec: T, seed, metro: M, grammar: G, frame: { W, D }, land: { rect: land, ...L, ...(PFA ? { S } : {}) }, water, seat, section, lines, crossings, regions, graph,
-    heights: { reach: Hs.reach, nodes: Hs.nodes, storeysAt: Hs.storeysAt }, ledger, ...(Object.keys(yards).length ? { yards } : {}) };
+    heights: { reach: Hs.reach, nodes: Hs.nodes, storeysAt: Hs.storeysAt }, ledger, ...(Object.keys(yards).length ? { yards } : {}), ...(landmarks.length ? { landmarks } : {}) };
   // (its streets' profiles: the arterials', each neighbourhood's, and the stairs a stretch past walkable wants)
   if (PFA) d.profile = { arterials: PFA.streets, neighbourhoods: Object.fromEntries(Object.entries(inner).map(([id, Pn]) => [id, Pn.streets])) };
   // (its WATERFRONT, waterfront.js: its shores reclaimed, a boulevard along its main one, its segments out past it)

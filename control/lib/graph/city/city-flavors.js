@@ -377,7 +377,7 @@ export const LANDMARK_HOME_FLAVOR = {
   'gateway-arch': 'north-american', gateway: 'north-american', 'washington-monument': 'north-american', 'griffith-observatory': 'north-american',
   'cloud-gate': 'north-american', 'chicago-bean': 'north-american', bean: 'north-american',
   'tokyo-tower': 'tokyo', tokyo: 'tokyo', skytree: 'tokyo',
-  'petronas-towers': 'southeast-asia', 'rizal-monument': 'southeast-asia', rizal: 'southeast-asia',
+  'petronas-towers': 'southeast-asia', 'rizal-monument': 'southeast-asia', rizal: 'southeast-asia', monas: 'jakarta',
   'mexican-pyramid': 'latin-american',
 };
 
