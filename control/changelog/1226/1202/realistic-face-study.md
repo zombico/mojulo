@@ -16,6 +16,7 @@
   - the chin broader and softer;
   - the nose more prominent;
   - the cheeks beside the mouth flatter, while the cheek keeps its fullness.
+  - the eyes set less deep: 3 mm further forward, with the dark pocket at each inner corner closed.
 - A woman with no face wears this base. Her rolled faces are built over it, and every proportion of her starting face
   now carries through to them. Before, a proportion that no feature changed could fall back to her older starting
   face.

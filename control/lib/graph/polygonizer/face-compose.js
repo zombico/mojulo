@@ -133,6 +133,11 @@ export const POLE_22 = Object.freeze({
     // it back to 0.04), the jowl and the fold's reach smaller, the midface's mounds beside the mouth flatter
     // (head-relational.js MIDFACE_FLAT)
     cheeks: 0.4, lowerCheek: 0.35, jowl: 0.006, foldReach: 0.04, midfaceFlat: 0.6,
+    // the eye forward (the operator: set too far back): the cornea 3 mm nearer the nasion's plane, its frame with it (the
+    // rims and the cheekbone read off the cornea), the brow and the bridge kept; the inner corner's pocket closed, the
+    // lids meeting past the globe's limb so no dark wedge stands between the white and the corner (head-relational.js
+    // `innerClose`)
+    radix: 0.035, innerClose: 0.02,
   }),
   male: Object.freeze({}),
 });
