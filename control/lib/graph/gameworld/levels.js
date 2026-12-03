@@ -45,7 +45,7 @@ import { levelHud } from '../game/hud-mana.js';
 import { interfaceLook } from '../playscape/ui/interface-look.js';
 import { ATLAS_SLICE } from './megaworld.js';
 import { farSignatures } from './far-signature.js';
-import { horizonOf } from './far-horizon.js';
+import { horizonOf, horizonLaws } from './far-horizon.js';
 import { PLAY_GRADE } from '../figures/figure-grades.js';
 import { PARTY_CHASE, STYLISED_FRAME, stylisedChase } from '../playscape/hero-chase.js';
 import { errandLegs, layErrand } from './errand.js';
@@ -374,19 +374,21 @@ export function gameStages(world) {
  *  each zone's slots, composed once (gameworld/far-horizon.js horizonOf: the rest of the world at their bearings from its
  *  way on, seen where they clear the land between), laid as the backdrop's `slots`, so the page stays a pure function
  *  of its manifest. A backdrop that brings its own slots keeps them; a world without a megaworld, or a page without a
- *  backdrop, is as it was. A map's frame is aimed at its goal, a trail's along its walk: each the zone's way on. */
+ *  backdrop, is as it was. A map's frame is aimed at its goal, a trail's along its walk: each the zone's way on. The
+ *  horizon's laws over its zone ride the stage (`horizonLaws`, stageLevelOrder's advice: they never refuse). */
 function megaworldHorizons(world, out) {
   if (!world?.megaworld) return;
   const painted = (s) => (s.section === 'trail' ? s.manifest?.trail?.backdrop : s.section === 'map' ? s.manifest?.level?.backdrop : undefined) || null;
-  if (!out.some(painted)) return;
-  const signatures = farSignatures(world, out), slotsOf = new Map();
+  const open = (s) => { const B = painted(s), words = B === true ? {} : B; return words && typeof words === 'object' && words.slots === undefined ? words : null; };
+  if (!out.some(open)) return;
+  const signatures = farSignatures(world, out), horizons = {};
+  for (const z of Object.keys(signatures)) if (signatures[z]) { const H = horizonOf(world, out, z, { signatures }); if (H) horizons[z] = H; }
+  const laws = horizonLaws(world, out, { signatures, horizons });
   for (const s of out) {
-    const B = painted(s), words = B === true ? {} : B;
-    if (!words || typeof words !== 'object' || words.slots !== undefined) continue;
-    if (!slotsOf.has(s.level)) slotsOf.set(s.level, horizonOf(world, out, s.level, { signatures })?.slots ?? null);
-    const slots = slotsOf.get(s.level);
+    const words = open(s), slots = words ? horizons[s.level]?.slots : null;
     if (!slots?.length) continue;
     s.manifest = s.section === 'trail' ? { ...s.manifest, trail: { ...s.manifest.trail, backdrop: { ...words, slots } } } : { ...s.manifest, level: { ...s.manifest.level, backdrop: { ...words, slots } } };
+    s.horizonLaws = laws.filter((l) => l.zone === s.level).map(({ law, ok, says }) => ({ concern: 'horizon', law, holds: ok, says }));
   }
 }
 
@@ -1124,7 +1126,9 @@ export function stageLevelOrder(G, stage, opts = {}) {
   const laid0 = withClimbs(stage, levelOrder(G, stage, opts));
   // a stage the style's hour does not reach (gameStages `unlit`): advice, never a refusal
   const laid = stage.unlit === undefined ? laid0 : { ...laid0, laws: [...(laid0.laws ?? []), { concern: 'hour', law: 'lit', holds: false, says: `style.hour '${stage.unlit}' lights a stage the level's geocube paints; this ${stage.section} stage is not on one, so it is lit as before` }] };
-  const L = opts.moves ? withOwnMoves(laid, opts.moves) : laid;
+  // a megaworld page's horizon (gameStages megaworldHorizons, far-horizon.js horizonLaws): its laws ride along, advising
+  const seen = stage.horizonLaws?.length ? { ...laid, laws: [...(laid.laws ?? []), ...stage.horizonLaws] } : laid;
+  const L = opts.moves ? withOwnMoves(seen, opts.moves) : seen;
   // the screen the game is made for (game/screen.js): each level holds its frame. Absent: no key, every print as it was
   const S = G.screen ? screenLevel(G.screen, L) : L;
   // a game played in a headset (scene/channels/xr.js): each level's page opens a session that plays it. Absent: no key

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { horizonOf, HORIZON } from './far-horizon.js';
+import { horizonOf, horizonLaws, HORIZON } from './far-horizon.js';
 import { stampMegaworld, worldPlaces, worldBearing } from './megaworld.js';
-import { gameStages } from './levels.js';
+import { gameStages, stageLevelOrder } from './levels.js';
+import { readGameworld } from './world.js';
 import { farSignatures } from './far-signature.js';
 
 // THE HORIZON COMPOSED BY BEARING: what a zone sees of the rest of its world, by geography (rise, distance, the land
@@ -70,4 +71,37 @@ describe('the horizon composed by bearing', () => {
     const kept = gameStages({ ...W, levels: { ...W.levels, a1: { ...W.levels.a1, style: { horizon: { slots: own } } } } }).find((s) => s.level === 'a1' && s.section === 'map');
     expect(kept.manifest.level.backdrop.slots).toEqual(own);
   });
+
+  it('is checked by its laws, which hold over a composed horizon and say where one does not', () => {
+    const W = world(), law = (L, zone, name) => L.find((l) => l.zone === zone && l.law === name);
+    const L = horizonLaws(W, []);
+    // (composed, every zone's horizon holds, but a low core hidden: the law names what hides it, and the way to raise it)
+    for (const l of L.filter((x) => x.law !== 'core-seen')) expect(l.ok, `${l.zone} ${l.law}: ${l.says}`).toBe(true);
+    expect(law(L, 'a1', 'core-seen')).toMatchObject({ ok: false, says: expect.stringMatching(/b1 stands before it.*megaworld\.far\.core, with why/) });
+    expect(law(horizonLaws(world(HIGH), []), 'a1', 'core-seen')).toMatchObject({ ok: true });
+    expect(L.some((l) => l.zone === 'core' && l.law === 'core-seen')).toBe(false);
+    // (the laws read horizons as data: each broken by hand, each says so)
+    const H = Object.fromEntries(ids.map((z) => [z, horizonOf(W, [], z)])), with_ = (z, h) => horizonLaws(W, [], { horizons: { ...H, [z]: { ...H[z], ...h } } });
+    const there = H.a1.slots.find((s) => s.zone === 'b1');
+    // (reciprocal: b1 does not see a1 back, though a way joins them and a1 stands as high; or sees it at the wrong bearing)
+    expect(law(with_('b1', { slots: H.b1.slots.filter((s) => s.zone !== 'a1'), hidden: [...H.b1.hidden, { zone: 'a1', role: 'neighbour', by: 'a2' }] }), 'a1', 'horizon-reciprocal')).toMatchObject({ ok: false, says: expect.stringMatching(/a2 stands before it.*a way joins them/) });
+    expect(law(with_('b1', { slots: H.b1.slots.map((s) => (s.zone === 'a1' ? { ...s, bearing: s.bearing + 0.3 } : s)) }), 'a1', 'horizon-reciprocal').ok).toBe(false);
+    // (depth: a farther zone's keep painted in front of a nearer zone on its bearing; overlap: a lower zone hid behind it)
+    const keep = { ...there, zone: 'b2', distance: there.distance + 40, signature: { ...there.signature, landmark: 'keep' } };
+    expect(law(with_('a1', { slots: [...H.a1.slots, keep] }), 'a1', 'horizon-depth')).toMatchObject({ ok: false, says: expect.stringMatching(/^b2 .* not behind b1/) });
+    expect(law(with_('a1', { slots: [...H.a1.slots, { ...there, zone: 'b2', distance: there.distance * 2, angle: there.angle / 2 }] }), 'a1', 'horizon-overlap')).toMatchObject({ ok: false, says: expect.stringMatching(/b2 hides 100% behind b1/) });
+    // (a farther zone over a nearer one is no overlap: the core's keep over a ring's ridge)
+    expect(law(with_('a1', { slots: [...H.a1.slots, { ...there, zone: 'b2', distance: there.distance * 2, angle: there.angle * 2 }] }), 'a1', 'horizon-overlap').ok).toBe(true);
+  });
+
+  it('rides each painted page of a zone as its advice', () => {
+    const W = { ...world(), style: { horizon: true } }, stages = gameStages(W), a1 = stages.find((s) => s.level === 'a1' && s.section === 'map');
+    expect(a1.horizonLaws.map((l) => l.law)).toEqual(['horizon-reciprocal', 'horizon-depth', 'horizon-overlap', 'core-seen']);
+    expect(a1.horizonLaws.find((l) => l.law === 'core-seen')).toMatchObject({ concern: 'horizon', holds: false });
+    const order = stageLevelOrder(readGameworld(W), a1);
+    expect(order.laws).toEqual(expect.arrayContaining(a1.horizonLaws));
+    // (no horizon on the page: no laws on it)
+    expect(gameStages(world()).some((s) => s.horizonLaws)).toBe(false);
+  });
 });
+

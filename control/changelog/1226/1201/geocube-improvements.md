@@ -378,3 +378,20 @@
   way on is the frame's aim: a map faces its goal, a trail its walk. A backdrop that brings its own `slots` keeps them;
   a world without a megaworld, or without a backdrop, is as it was. Far zones are now painted 48 to 110 m out, past the
   kit's own near skirt and short of its first ridge, so a small one reads as distant land, not a rock at the edge.
+- **The horizon's laws** (`gameworld/far-horizon.js` `horizonLaws`): the machine gate over every zone's horizon. Each
+  law advises and none refuses; a page's own ride its stage's order as `concern: 'horizon'`.
+  - **horizon-reciprocal.** A zone seen from here sees here back at the reverse bearing. One way only is geography
+    where here stands lower, the other's sky is full, or a hill stands before it. Between zones a way joins it does not
+    hold, since the player walks from one with the other on the sky and looks back for it.
+  - **horizon-depth.** Where two slots share a bearing, the nearer zone is painted in front of every piece of the
+    farther (its landmark, the water before it).
+  - **horizon-overlap.** No two slots share more than half the narrower's arc, unless the farther stands over the
+    nearer (the core's keep over a ring's ridge).
+  - **core-seen.** Whether the core stands on this sky, and if not, what hides it. A background is sometimes just a
+    background; a designer who wants it seen says its rise on `megaworld.far`, with why.
+
+  The laws found two faults in the composer, both fixed. Past 3.8 steps every zone was painted at the same distance;
+  now a farther zone is painted farther, toward 118 m, never reaching the kit's first ridge. And a zone that cleared the
+  land before it by a hair took a slot to show a sliver; now a zone is seen only where it clears that land by half a
+  degree.
+

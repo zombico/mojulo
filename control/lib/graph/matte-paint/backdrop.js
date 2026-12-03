@@ -54,10 +54,11 @@ export const BACKDROP_RANKS = Object.freeze({
   // held under `max`, a ridge one step out (`ref`, its rise over its distance) as tall as the middle rank reads (`refAngle`,
   // degrees); painted `near` metres past the land's edge one step out (`from` steps), `far` metres `to` steps out (past
   // a kit's green skirt, before its first blue ridge (isekai-meadow's layers at 45 and 120 m): a far zone stands beyond
-  // the near land, never on it as a rock would); a
+  // the near land, never on it as a rock would), and farther still toward `beyond` metres, never reaching it (each zone
+  // behind every nearer one, horizon-depth); a
   // mound never narrower than `breadth` times its height; a landmark `landmark` of its zone's height, a core's `core`,
   // standing on its land (`perch`: up its mountain's shoulder, on a mesa's top))
-  horizon: Object.freeze({ ref: 0.0625, refAngle: 16, max: 30, near: 48, far: 110, from: 0.8, to: 3.8, breadth: 1.8, landmark: 0.55, core: 0.8, before: 4, sea: 10, perch: Object.freeze({ peak: 0.45, crag: 0.45, massif: 0.5, mesa: 0.8 }) }),
+  horizon: Object.freeze({ ref: 0.0625, refAngle: 16, max: 30, near: 48, far: 110, beyond: 118, from: 0.8, to: 3.8, breadth: 1.8, landmark: 0.55, core: 0.8, before: 4, sea: 10, perch: Object.freeze({ peak: 0.45, crag: 0.45, massif: 0.5, mesa: 0.8 }) }),
 });
 
 /** The landmark a place is seen as from afar: a keep for a castle, a tower for a temple or a town's spire, a ruin for a
@@ -116,7 +117,9 @@ export function paintedAngle(a) {
 /** A composed horizon's pieces (the header). */
 export function planHorizon(slots, { seed = 1, mist = 0.5, trees = null } = {}) {
   const H = BACKDROP_RANKS.horizon, STEP = 640, S = (seed | 0) + 9101, out = [], r2 = (v) => Math.round(v * 100) / 100, r4 = (v) => Math.round(v * 1e4) / 1e4;
-  const at = (d) => r2(H.near + (H.far - H.near) * Math.max(0, Math.min(1, (d / STEP - H.from) / (H.to - H.from))));
+  // (near to far across its band, then on toward `beyond` as steeply as the band ends, never reaching it)
+  const slope = (H.far - H.near) / (H.to - H.from), tail = (H.beyond - H.far) / slope;
+  const at = (d) => { const x = d / STEP; return r2(x <= H.to ? H.near + slope * Math.max(0, x - H.from) : H.beyond - (H.beyond - H.far) * Math.exp(-(x - H.to) / tail)); };
   // (far first: a nearer zone paints over a farther one where they share a bearing)
   [...slots].sort((a, b) => b.distance - a.distance || a.turn - b.turn).forEach((Z, i) => {
     const sg = Z.signature, D = at(Z.distance), A = r4(paintedAngle(Z.angle)), ppm = D < 30 ? BACKDROP_RANKS.middle.ppm : BACKDROP_RANKS.back.ppm, base = { turn: Z.turn, look: sg.look, seed: 61 + i * 7 + Math.floor(hash3(i, 3, S) * 5) };
