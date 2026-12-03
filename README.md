@@ -93,6 +93,10 @@ Swords, staffs, shields and bows in a historical, elven or dwarven style; guns a
 
 <sub>"Come up with some alternate outfits for Artesia. Let's have these be cosmetic, like a skin."</sub>
 
+![Coral, a realistic special-forces operative in a black combat shirt, dark green cargo trousers, boots and a belt of pouches, shown front, three-quarter and back, then low in his crouch walk](docs/images/character-coral.jpg)
+
+<sub>Coral, Steel Serpents' operative, with the moves a stealth game needs: his crouch, his crawl, his climb and his hang from a ledge.</sub>
+
 Heroes in a realistic, cartoon or anime look, with faces that act; hair, clothes, armour and gear fitted to the body; creatures and animals mid-stride. Every character comes rigged and animated, ready for a game or your 3D tools. Bring a model of your own (GLB, VRM, glTF, OBJ, STL) and it is read, measured and rigged as a body or a mascot. More: [the realistic body](docs/realistic-body.md), [garments](docs/garment-principles.md).
 
 Dress them as a costume designer would, in words: the cut, the cloth, the colours and the trim. A hussar jacket with gold frogging, a wool greatcoat and a fur hat, an open robe and a headscarf; piping along the seams, fleurs worked into the braid. A character can keep a whole wardrobe: alternate outfits over the same body, face and hair, so every move they have plays in each. In a game they are cosmetic skins: earned as you play, chosen between levels, and only the one worn is loaded.
