@@ -98,16 +98,24 @@ export function roomAirColour({ ambient, lights = [], void: shade = null }) {
   return [0, 1, 2].map((c) => Math.round(Math.min(1, enc(base[c] + (ambient?.[c] ?? 0) + ROOM_AIR.lamps * mean[c])) * 1e4) / 1e4);
 }
 
+// (a #rrggbb as the eye sees it → linear light, as three's fog colour holds it)
+const linearOf = (hex) => [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return Math.round((v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * 1e4) / 1e4; });
+
 /** The page's input from a read air: its measures in the page's units (`unit` metres a unit), the layer's base (the walk's
  *  ground at its spawn, z), the sun's direction where the page has one (outside), and its own colour where it has one (a
- *  room's: roomAirColour; else the page's fog colour stands). */
-export function atmosphereInput(A, { base = 0, sun = null, unit = 1, colour = null } = {}) {
+ *  room's: roomAirColour; else the page's fog colour stands); `toward` (#rrggbb, a cube's: era/cube-air.js) the air's
+ *  colour toward the sun, outside alone. */
+export function atmosphereInput(A, { base = 0, sun = null, unit = 1, colour = null, toward = null, keepSky = false } = {}) {
   const r5 = (x) => Math.round(x * 1e5) / 1e5, u = unit > 0 ? unit : 1;
   const s = sun && sun.length === 3 ? Math.hypot(...sun) : 0;
   return {
     kind: A.kind, visibility: r5(A.visibility / u), clear: r5(A.clear / u), height: A.height === null ? null : r5(A.height / u), sigma: r5(A.sigma * u),
     base: r5(base), glow: s > 0 ? A.glow : 0, sun: s > 0 ? sun.map((c) => r5(c / s)) : null, band: A.band, blur: A.blur,
     from: r5((A.visibility * ATMOSPHERE.blur.from) / u), sky: r5(ATMOSPHERE.sky / u), ...(colour ? { colour } : {}),
+    // (the air toward the sun, a cube's: its colour there, linear, mixed in by how near the view is to the sun)
+    ...(toward && s > 0 ? { toward: linearOf(toward) } : {}),
+    // (a cube's air keeps the painted sky's cards clear of it, as the dome is)
+    ...(keepSky ? { keepSky: true } : {}),
   };
 }
 
@@ -122,9 +130,11 @@ export function atmosphereGlsl(cfg, eye = 'cameraPosition') {
     : `  float h0 = max( ${eye}.z - ${f(cfg.base)}, 0.0 ), h1 = max( ${eye}.z + r.z - ${f(cfg.base)}, 0.0 ), dh = ( h1 - h0 ) / ${f(H)};
   float e0 = exp( - h0 / ${f(H)} ), mean = abs( dh ) > 1e-4 ? ( e0 - exp( - h1 / ${f(H)} ) ) / dh : e0;
   return s * max( L - ${f(cfg.clear)}, 0.0 ) * mean;`;
-  const colour = cfg.sun && cfg.glow > 0
+  // (toward the sun, a cube's air: its own colour mixed in over the half of the sky that faces the sun, before the glow)
+  const toward = cfg.sun && Array.isArray(cfg.toward) ? `  c = mix( c, vec3( ${cfg.toward.map(f).join(', ')} ), mu * mu );\n` : '';
+  const colour = cfg.sun && (cfg.glow > 0 || toward)
     ? `  float mu = max( dot( r / max( length( r ), 1e-4 ), vec3( ${cfg.sun.map(f).join(', ')} ) ), 0.0 );
-  return c * ( 1.0 + ${f(cfg.glow)} * mu * mu * mu * mu * mu * mu * mu * mu );`
+${toward}  return c * ( 1.0 + ${f(cfg.glow)} * mu * mu * mu * mu * mu * mu * mu * mu );`
     : '  return c;';
   return `float airDepth( vec3 r, float s ) {
   float L = length( r );
@@ -184,7 +194,11 @@ export function atmosphereScript(cfg) {
   const tint = () => { if (AT.colour) scene.fog.color.setRGB(AT.colour[0], AT.colour[1], AT.colour[2], THREE.LinearSRGBColorSpace); };
   tint();
   // (said on the probe: a sky built later, channels/form-sky.js, leaves the fog's colour to the air's own)
-  if (AT.colour) probe.colour = AT.colour;
+  if (AT.colour) probe.colour = AT.colour;${cfg.keepSky ? `
+  // (a cube's air on a painted page: the painted sky's cumulus cards and a backdrop's planet are sky, never land the air
+  // lies over)
+  const clearSky = (o) => { if (o.userData && (o.userData.g === 'isekai:cloud' || o.userData.g === 'isekai:planet') && o.material) for (const m of [].concat(o.material)) { m.fog = false; m.needsUpdate = true; } };
+  scene.traverse(clearSky);` : ''}
   // the sky's veil: the gen-7 dome takes the air at its horizon, in its band (patched before it compiles)
   const SU = { fogColor: { value: scene.fog.color }, fogDensity: { value: AT.sigma } };
   const veil = (o) => {
@@ -204,7 +218,7 @@ export function atmosphereScript(cfg) {
   let first = true;
   scene.onBeforeRender = function (r, s, cam, rt) {
     if (prev) prev.call(this, r, s, cam, rt);
-    if (first) { first = false; tint(); }
+    if (first) { first = false; tint();${cfg.keepSky ? ' scene.traverse(clearSky);' : ''} }
     if (scene.fog) { SU.fogColor.value = scene.fog.color; SU.fogDensity.value = scene.fog.density; }
   };
 })();

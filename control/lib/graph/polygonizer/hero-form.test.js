@@ -45,6 +45,12 @@ describe('the tune resolves like a cast', () => {
     expect(resolveTune({ lengths: 1.1 })).toMatchObject({ torso: 1.1, neck: 1.1, legs: 1.1, stature: 1 });
     expect(resolveTune({ widths: 0.9 })).toMatchObject({ shoulders: 0.9, waist: 0.9, hips: 0.9, depth: 0.9 });
   });
+  it('`hands` sizes the hand about the wrist (the palm and the digits whole) and nothing else; 1 is exact', () => {
+    const cast = { pole: 'male', build: 'brute' }, a = heroPlan({ cast }), b = heroPlan({ cast, tune: { hands: 1.25 } });
+    const reach = (P) => Math.hypot(...[0, 1, 2].map((i) => P.joints.knuckles[i] - P.joints.wrist[i]));
+    expect(reach(b) / reach(a)).toBeCloseTo(1.25, 2);
+    for (const k of Object.keys(a.joints).filter((j) => j !== 'knuckles' && !/thumb|index|middle|ring|pinky|finger|digit/.test(j))) expect([k, b.joints[k]]).toEqual([k, a.joints[k]]);
+  });
   it('the groups cover every key exactly once', () => {
     const all = Object.values(TUNE_GROUPS).flat();
     expect(new Set(all).size).toBe(all.length); expect(all).toEqual([...TUNE_KEYS]);

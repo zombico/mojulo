@@ -11,7 +11,7 @@
  *   assembleModelScene(m, { ref, title, light, toon }) → the studio payload: the bound mesh's faces in metres (the
  *   slot's `scale_applied`: the file's unit into metres), turned and stood on the floor as the studio stands any object
  *
- * Stored manifest: { kind: 'model', units: 'm', import: { file, format, sha256, units, up, height?, class, rig, licence?,
+ * Stored manifest: { kind: 'model', units: 'm', import: { file, format, sha256, units, sizedTo?, up, height?, class, rig, licence?,
  *   … }, facing?, grid?, viewBox?, title? }
  */
 import { readFileSync } from 'node:fs';

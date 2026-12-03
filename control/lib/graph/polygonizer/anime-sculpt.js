@@ -93,13 +93,13 @@ export const ANIME_SCULPT = ratioControls({
   label: 'sculpt',
   groups: {
     placement: ['eyeLevel', 'pronasale', 'dorsumStart', 'stomion'], mouth: ['mouthWidth'], lips: ['flatLips'],
-    nose: ['tipProjection', 'dorsumProjection', 'noseLine'], bridge: ['bridgeRoot'],
+    nose: ['tipProjection', 'dorsumProjection', 'noseLine', 'noseWeight'], bridge: ['bridgeRoot'],
     ear: ['earLevel'], earBack: ['earBack'], napeLift: ['napeLift'], jawLine: ['jawLine'], seatBack: ['seatBack'], fissure: ['fissureHeight', 'canthusSetback'], orbit: ['orbit'], jaw: ['jawHollow'], lid: ['lidWeight', 'lidTail', 'lidCover'], lidAngle: ['lidAngle'], lidFlick: ['lidFlick'],
     iris: ['irisSize', 'irisOval', 'pupil', 'catchlight'],
     brow: ['browThick', 'browGap', 'browLength'], browClear: ['browClear'], browAngle: ['browAngle'], browArch: ['browArch'],
   },
   ranges: { orbit: [0, 0.03], jawHollow: [0, 0.03], flatLips: [0, 1], browClear: [0, 0.5], bridgeRoot: [0, 0.06], earBack: [0, 0.06], napeLift: [0, 0.15], jawLine: [0, 1], seatBack: [0, 0.12], eyeLevel: [-0.03, 0.03], earLevel: [-0.04, 0.04], pronasale: [-0.04, 0.04], dorsumStart: [-0.05, 0.05], stomion: [-0.03, 0.03], lidAngle: [-20, 20], lidFlick: [-30, 60], browAngle: [-25, 25], browArch: [-0.03, 0.05],
-    lidWeight: [0.6, 1.5], lidCover: [0, 1.6], browGap: [0, 2.5], browThick: [0.5, 1.6], catchlight: [0, 1.6], noseLine: [0, 1.5], canthusSetback: [0, 2] },
+    lidWeight: [0.6, 1.5], lidCover: [0, 1.6], browGap: [0, 2.5], browThick: [0.5, 1.6], catchlight: [0, 1.6], noseLine: [0, 1.5], noseWeight: [0.5, 2.5], canthusSetback: [0, 2] },
   offsets: ['orbit', 'jawHollow', 'flatLips', 'browClear', 'bridgeRoot', 'earBack', 'napeLift', 'jawLine', 'seatBack', 'eyeLevel', 'earLevel', 'pronasale', 'dorsumStart', 'stomion', 'lidAngle', 'lidFlick', 'browAngle', 'browArch'],
   zero: ['lidCover', 'browGap', 'catchlight', 'noseLine', 'canthusSetback', 'lidTail'],
   moves: ANIME_SCULPT_MOVES,
@@ -165,7 +165,8 @@ export function sculptBuild(pole, resolved) {
   // (the pyramid's root raised toward the brow, an offset of H; absent at 0)
   if (R.noseShape === 'pyramid' && R.bridgeRoot > 0) out.nose.rootUp = r6(h(R.bridgeRoot));
   // (the pyramid nose draws no line: its shade side's plane carries what the line drew on the round one)
-  if (R.noseLine > 0 && R.noseShape !== 'pyramid') out.noseLine = { ...B.noseLine, top: r6(B.noseLine.top * R.noseLine) }; else delete out.noseLine;
+  // (`noseLine` its length up the nose, `noseWeight` its stroke's width: the shade under and beside the tip read firmer)
+  if (R.noseLine > 0 && R.noseShape !== 'pyramid') out.noseLine = { ...B.noseLine, top: r6(B.noseLine.top * R.noseLine), ...(R.noseWeight !== 1 ? { width: r6(B.noseLine.width * R.noseWeight) } : {}) }; else delete out.noseLine;
   const shape = FISSURE_SHAPES[R.fissureShape ?? B.fissureShape]; delete out.fissureShape;
   out.fissure = { ...B.fissure, ...structuredClone(shape), h: r6((B.fissure.h ?? 1) * R.fissureHeight) };
   out.lidWeight = r6(B.lidWeight * R.lidWeight); out.lidTail = r6(B.lidTail * R.lidTail); out.lidTailAngle = r6(B.lidTailAngle + R.lidAngle); out.lidFlick = r6(B.lidFlick + R.lidFlick);

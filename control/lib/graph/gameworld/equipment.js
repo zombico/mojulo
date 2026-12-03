@@ -24,7 +24,7 @@
  */
 import { EQUIPMENT_ITEMS } from '../equipment/expand.js';
 import { GEAR_SLOTS } from '../polygonizer/hero-gear.js';
-import { readGearBuild, applyDiff, buildAt } from './adornment.js';
+import { readGearBuild, applyDiff, buildAt, wornWords } from './adornment.js';
 import { validateGear } from '../polygonizer/hero-gear.js';
 import { composeHero } from './hero-looks.js';
 import { STAGES } from './actions.js';
@@ -142,5 +142,6 @@ export function equippedHero(G, { stage = STAGES[STAGES.length - 1], composed } 
     carried.push({ id: it.id, slot: it.slot, class: it.build.item });
   }
   const stand = carried.find((c) => c.slot === 'right' && HOLD_STAND[c.class]);
-  return { spec: { ...C.spec, gear, ...(stand ? { gesture: HOLD_STAND[stand.class] } : {}) }, stage, carried };
+  // (and what the page wears over the base: its armour and its headgear, adornment.js `wear`)
+  return { spec: { ...C.spec, ...wornWords(G.characters?.hero?.adornment), gear, ...(stand ? { gesture: HOLD_STAND[stand.class] } : {}) }, stage, carried };
 }

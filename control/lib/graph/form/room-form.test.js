@@ -126,4 +126,23 @@ describe('a room in the form render', () => {
     expect(eraReading({ faces: tiny.faces }, 'gen-7').approximated.map((r) => r.input)).toContain('faces');
     expect(eraReading({ faces: tiny.faces, form: { room: { lights: [] } } }, 'gen-7').approximated.map((r) => r.input)).not.toContain('faces');
   });
+  it('a lifted floor reads its tiles deeper, so their edges turn the light; a lead lamp holds a live slot wherever the eye is', () => {
+    // (one stock tile read from its light, lifted and not: the lifted relief deeper, its normals turned further)
+    const key = Object.keys(formRoomMaps(assembleStageScene(ROOM, { formLit: true }).faces.filter((f) => f.group === 'stage:floor').map((f) => f.texture)).maps).find((k) => formMaterialOf(k)?.read === 'luminance');
+    const flat = formMaterialOf(key), lifted = formRoomMaps([key], { lift: { by: 3, keys: [key] } }).maps[key];
+    expect(lifted.depth).toBeGreaterThanOrEqual(flat.depth);
+    expect(lifted.normal).not.toBe(flat.normal);
+    expect(formRoomMaps([key]).maps[key].normal).toBe(flat.normal);
+    // (the stage asks it of a plot room's floor: its floor's tiles named, the page given maps and not the ask)
+    const id = ROOM.rooms[0].id, L = assembleStageScene({ ...ROOM, plot: { [id]: { floor: { lift: 3 } } } }, { formLit: true });
+    expect(L.form.room.lift).toEqual({ by: 3, keys: expect.arrayContaining([expect.any(String)]) });
+    expect(assembleStageScene(ROOM, { formLit: true }).form.room.lift).toBeUndefined();
+    expect(() => assembleStageScene({ ...ROOM, plot: { [id]: { floor: { lift: 9 } } } }, { formLit: true })).toThrow(/floor is/);
+    // (a lead lamp first in the live set; a page with none emits the pick as it was)
+    expect(readFormLight([{ at: [0, 0, 2], radius: 6, fixture: 'window', lead: true }], [[1, 1, 1]])[0].lead).toBe(true);
+    const tiny = { faces: [{ corners: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], fill: '#808080', group: 'stage:floor' }], inline: true };
+    const room = (lead) => ({ ...tiny, form: { room: { lights: [{ at: [0, 0, 2], key: [2, 1.4, 0.7], radius: 6, live: true, ...(lead ? { lead: true } : {}) }], ambient: [0.05, 0.05, 0.06], fall: 2, maps: {} } } });
+    expect(emitThreeWorld(room(true))).toContain('F.lights[l.i].lead ? -1 : ');
+    expect(emitThreeWorld(room(false))).not.toContain('.lead ? -1');
+  });
 });

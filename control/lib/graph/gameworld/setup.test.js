@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readSetup, setupPicks, withSetup, DIFFICULTY_TIERS } from './setup.js';
+import { readSetup, setupPicks, withSetup, setupArt, DIFFICULTY_TIERS } from './setup.js';
 import { worldFlow, flowStoryboard } from './game-flow.js';
 import { readGameworld } from './world.js';
 import { readFlow } from '../game/flow.js';
@@ -71,5 +71,14 @@ describe('a game\'s set-up', () => {
   it('is the flow chapter\'s, and its card teaches it', () => {
     expect(chaptersOfPath('/setup').map((c) => c.id)).toContain('flow');
     expect(gameworldCards().get('gameworld-flow').body).toMatch(/setup: \{ difficulty\?: true \| \{ ask\?, hint\?, options\?: \[easy \| medium \| max/);
+  });
+});
+
+describe('an option\'s picture naming one of the world\'s heroes', () => {
+  it('is given the ref the hero stands as; any other picture, and a set-up without pictures, as it was', () => {
+    const S = { picks: [{ id: 'pilot', from: { options: [{ id: 'hero', art: 'hero' }, { id: 'costar', art: 'costar' }, { id: 'x', art: 'other-ref' }, 'plain'] } }] };
+    expect(setupArt(S, { hero: 'gb-hero', costar: 'gb-costar' }).picks[0].from.options).toEqual([{ id: 'hero', art: 'gb-hero' }, { id: 'costar', art: 'gb-costar' }, { id: 'x', art: 'other-ref' }, 'plain']);
+    expect(setupArt(S, {}).picks[0].from.options[0].art).toBe('hero');
+    expect(setupArt({ difficulty: true }, { hero: 'h' })).toEqual({ difficulty: true });
   });
 });

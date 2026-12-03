@@ -380,7 +380,9 @@ function railStarterWorld(world, { id, matched }, levels) {
   return out;
 }
 
-export function composeGameworld({ prompt, name, id, levels, seed = 1 } = {}) {
+// `under`: the frame of the world a level is laid into (a main quest's beat, main-quest-lay.js): its camera, which the
+// prompt's own genre would otherwise decide, so a level laid into a side-camera world runs its lane (no climb, no inside)
+export function composeGameworld({ prompt, name, id, levels, seed = 1, under = null } = {}) {
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('gameworld: compose needs a prompt: a few words about the world');
   const P = readPrompt(prompt), rand = mulberry32((seed * 2654435761) >>> 0 || 1);
   const style = { trail: {}, land: {} }, langs = [];
@@ -485,7 +487,7 @@ export function composeGameworld({ prompt, name, id, levels, seed = 1 } = {}) {
   // monitor's screen; written before the levels are laid (a side camera runs a trail's line: no climbs)
   // the form (resonance.js): what the genre's cube asks of the world that the composer can fill, written before the
   // levels are laid (a co-op platformer's side camera, its walks laid without climbs); the hero it asks is the creator's
-  const fills = genre ? composerFills(cubeOfWorld({ intent: { from: genre.id } }).cube) : {};
+  const fills = { ...(genre ? composerFills(cubeOfWorld({ intent: { from: genre.id } }).cube) : {}), ...(under?.camera ? { camera: under.camera } : {}) };
   const frame = genre && (!form || form.hero) ? heroFrameOf(genre.id, null) : null, camera = fills.camera ?? frame?.camera ?? null;
   const world = { id: wid, name: title, seed, mode: 'autonomous', brief: { prompt, read: P.read, unread: P.unread.filter((w) => !tunnelled.has(w) && !feelWords.has(w) && !(genre && leadWords.has(w))), tunnels }, ...(genre ? { intent: { from: genre.id } } : {}), ...(camera ? { camera } : {}), ...(frame || form ? { screen: form?.screen ?? frame?.screen ?? 'screen' } : {}), ...(form?.ride ? { ride: { ...form.ride } } : {}), ...(said ? { feel: said.pole } : {}), juice: 'auto', style, civilizations, levels: {}, links: [] };
   // the words that named the genre are read: they decide the intent
@@ -814,12 +816,10 @@ export function composeGameworld({ prompt, name, id, levels, seed = 1 } = {}) {
     style.geocube = cubeWithLand(style.geocube, { biocube: MAP_FLORA.biocube });
     world.brief.worldMap.grows = `the ${MAP_FLORA.biocube}'s flora (its cube names none): grass on the land, groves beside the ways`;
   }
-  // HOW ITS LAND IS DRAWN (a genre hero row's `land`, hero-rows.js): rocks and cliff lips kept bare (`hats: false`, a
-  // glyph map's word carried to each tile's stage), and the kit's card's own sky and air over the cube's (`sky: 'card'`:
+  // HOW ITS LAND IS DRAWN (a genre hero row's `land`, hero-rows.js): the kit's card's own sky and air over the cube's (`sky: 'card'`:
   // the card's dome ends and its haze colour written as the cube's `light.sky`, its haze density as the cube's share of
   // its reference's, `light.outsideFog`). A world whose row says neither, or with no map or no cube, is as it was
   const land = genre ? GENRE_HERO[genre.id]?.land : null;
-  if (land?.hats === false && world.brief.worldMap) world.levels[world.brief.worldMap.level].glyphs.hats = false;
   if (land?.sky === 'card' && style.geocube !== undefined) {
     const card = ISEKAI_STYLES[style.kit], dome = SWATCHES[style.kit]?.land?.sky, fog = card?.air?.fog;
     const cube = typeof style.geocube === 'string' ? { from: style.geocube } : { ...style.geocube };

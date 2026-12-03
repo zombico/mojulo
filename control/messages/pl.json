@@ -6,7 +6,8 @@
       "subtitle": "Skonfiguruj klucze dostawców LLM, z których może korzystać mojulo, oraz język tego interfejsu.",
       "tabs": {
         "llm": "Klucze LLM",
-        "language": "Ustawienie języka"
+        "language": "Ustawienie języka",
+        "credits": "Napisy końcowe"
       },
       "form": {
         "addKey": "Dodaj klucz",
@@ -44,6 +45,18 @@
         "title": "Ustawienie języka",
         "description": "Wybierz język używany w interfejsie płaszczyzny sterowania.",
         "label": "Język interfejsu"
+      },
+      "credits": {
+        "title": "Napisy końcowe",
+        "description": "Jak jesteś wymieniany w grach, które tworzysz. Każda nowa gra zapisuje to we własnym przepisie, więc jej napisy są takie same na każdym komputerze.",
+        "by": "Wymieniony jako",
+        "byHint": "Imię, pseudonim lub tag. Twoje gry pokazują \"A game by\" z tą nazwą.",
+        "agent": "Etykieta agenta (opcjonalnie)",
+        "agentHint": "Wyświetlana obok mojulo studio, na przykład \"with Claude\". Pusta: tylko studio.",
+        "save": "Zapisz",
+        "saving": "Zapisywanie…",
+        "saved": "Zapisano",
+        "saveError": "Nie udało się zapisać"
       }
     }
   },

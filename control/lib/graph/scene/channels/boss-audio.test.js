@@ -76,6 +76,17 @@ describe('the level\'s rows and the page', () => {
     expect(audioChannelScript(rest)).not.toContain('boss-audio.js');
     expect(bossAudioScript()).toBe('');
   });
+  it('a duel\'s boss (an Ebon Praetor) stings as it wakes; any other boss carries no sting and emits none', () => {
+    const duel = { ...boss('undead'), rule: { boss: { ...boss('undead').rule.boss, praetor: 'p' } } };
+    const A = bossAudio({ entities: [duel] });
+    expect(A.director.wake).toBeTruthy();
+    expect(bossAudio({ entities: [boss('undead')] }).director.wake).toBeUndefined();
+    const R = resolveWorldAudio({ ...A, sfx: { cues: {} } }, { time: 12, ref: 't' });
+    const js = audioChannelScript(R);
+    expect(js).toContain('play(D.wake, at)');
+    expect(() => new Function(js)).not.toThrow();
+    expect(audioChannelScript(resolveWorldAudio({ ...bossAudio({ entities: [boss('undead')] }), sfx: { cues: {} } }, { time: 12, ref: 't' }))).not.toContain('D.wake');
+  });
 });
 
 describe('a game\'s own sound', () => {

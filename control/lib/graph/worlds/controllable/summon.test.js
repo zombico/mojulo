@@ -36,6 +36,16 @@ describe('the call', () => {
     expect(awake(st)).toEqual(['m-s1', 'm-s2']);   // (its cap: two up at once)
   });
 
+  it('asleep behind its door (a fight not yet begun), it calls none however near the hero stands, until it is woken', () => {
+    const st = world();
+    st.byId.m.dormant = true;
+    run(st, 3);
+    expect(awake(st)).toEqual([]);
+    st.byId.m.dormant = false;
+    run(st, 1);
+    expect(awake(st)).toEqual(['m-s1']);
+  });
+
   it('awake, its summons hunt as one pack: a group of their own, their sight shared', () => {
     const st = run(world(), 3);
     const up = awake(st).map((id) => st.byId[id]);

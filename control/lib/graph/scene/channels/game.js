@@ -386,8 +386,10 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
     // steadies says it at the cap${shownOnStart ? `. A level whose seed changes what is there (its roll) watches only
     // once it has started, so the veil never lifts on the level as it was before its roll` : ''}
     ${shownOnStart ? 'st.onStart.push(() => ' : ''}(${warmWatch.toString()})(${safeJson({ ...GAME_WARM, shown: GAME_MSG_SHOWN, loading: GAME_MSG_LOADING })})${shownOnStart ? ')' : ''};
-    // (the grace is 1.5 s the shell could have answered in, not 1.5 s on the clock: awaitShell below)
-    (${awaitShell.toString()})({ started: () => st.started, fallback });
+    // (the grace is 1.5 s the shell could have answered in, not 1.5 s on the clock: awaitShell below; framed with no shell
+    // that answers, an artifact host's frame, a level with an OPENING shows its title screen as it would alone: the press
+    // that starts it is the gesture its sound waits for)
+    (${awaitShell.toString()})({ started: () => st.started, fallback: ${game && game.opening ? '__GAME.opening ? () => __mojOpening(fallback) : fallback' : 'fallback'} });
   } else {${game && game.opening ? `
     // (a level with an OPENING, played on its own: its title screen loads it, and it starts once the player presses;
     // its scenes wait for that start)

@@ -9,7 +9,7 @@
  *   • THE SWAP: at the beat's end the form's rule becomes the entity's rule (and its pilot rule, so a respawn or a
  *     pilot swap keeps the form), and the speed crosses over along the heading: a walker's velocity is a car's
  *     speed and a craft's airspeed (at least its take-off speed, so a jet form flies at once), and back.
- *   • BUSY: a body mid-swing, mid-dodge, mid-tackle, in a clash, reeling or downed does not transform.
+ *   • BUSY: a body mid-swing, mid-dodge, mid-tackle, reeling or downed does not transform.
  *
  * A form may carry `camera` ({ dist, height, lookH }): a follow camera on the body takes it when the body becomes that
  * form (the first form's stand-off is remembered). A flying form burns its jets with its throttle (`thrust`).
@@ -39,8 +39,8 @@ export function buildForms(E) {
     ent.rule = ent.forms[ent.form].rule;   // the pilotable hoist reads this as the pilot rule
   });
 
-  const busy = (e) => e.swingT != null || e.dodgeT != null || e.tackleT != null || e.clashT != null || e.staggerT != null
-    || e.cineT != null || e.downed || e.jumpCharge >= 0;
+  const busy = (e) => e.swingT != null || e.dodgeT != null || e.tackleT != null || e.staggerT != null
+    || e.downed || e.jumpCharge >= 0;
 
   // the world velocity a body has under its rule
   function carried(e) {
@@ -98,7 +98,7 @@ export function buildForms(E) {
     e.thrust = 0;
     e.transformT = null; e.transformVel = null; e.transformFrom = null;
     e.transforming = false; e.transformed = true;
-    if (e.cineT == null) e.invincible = false;
+    e.invincible = false;
   }
 
   // the pilot's B press, or any body's own ask

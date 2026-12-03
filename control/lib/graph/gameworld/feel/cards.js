@@ -31,10 +31,12 @@ export const copy = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v === Infinit
  *            apex), gRise, gFall, cut (the rise's speed times this on release; 1: no cut), hang (frames held at the
  *            apex while the button is held), coyote (frames after walking off an edge a jump still takes), buffer
  *            (frames a press in the air waits for the landing), air (the share of ground control in the air), maxFall,
- *            land (frames the landing shows standing), heavy { fall (m/s), lag (frames without control) }
+ *            land (frames the landing shows standing), heavy { fall (m/s), lag (frames without control) }, none (true:
+ *            no jump at all, the press dropped; the rest kept for a blend toward a template that jumps)
  *   dodge    the directional roll (DODGE): kind (step | roll), frames, speed, iframes [from, to) or null, back
  *            ({ speed, frames }: a roll or a backstep behind the facing, shares of the forward), cancel (out of a move's
- *            recovery). The roll goes along the stick and the body keeps its facing; the stick at rest is a backstep
+ *            recovery), window (true: the runtime holds the invincible frames to `iframes`, not the whole roll). The
+ *            roll goes along the stick and the body keeps its facing; the stick at rest is a backstep
  *   dash     the dash (DASH), or null: kind (dash | boost), frames, speed, iframes, hold ({ min }: the dash lasts while
  *            the button is held, `frames` at most, `min` at least), jump (a jump in a ground dash is a DASH JUMP: it
  *            leaves at once and the air keeps the dash's speed), wall (a wall jump with the dash held kicks at its
@@ -63,8 +65,13 @@ export const copy = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v === Infinit
  *            { push (m/s back), stun (frames of blockstun) }, parry (frames after the press an orange hit is parried;
  *            null: guarding in orange is enough), riposte
  *            (frames a parried attacker is staggered), stamina ({ max, cost (a block), regen (/s, not guarding), break
- *            (frames staggered when it runs out) } or null), perfect ({ window (a dodge's first frames), witch (frames
+ *            (frames staggered when it runs out) }, or { shared: true, cost (a block, of a pool of 100), break }: the
+ *            card's one stamina pool, below, or null), perfect ({ window (a dodge's first frames), witch (frames
  *            the attacker runs at half speed) } or null)
+ *   stamina  the sprint's gauge, the card's one pool where its moves and its guard spend it (lower.js STAMINA the
+ *            defaults), in seconds of sprint: seconds, refill (s from empty), winded (s from empty once run dry),
+ *            dodge (a roll's cost), delay (s after a spend before it refills), guard (its refill's share while
+ *            guarding), unlock (the share it refills to before a winded body sprints and rolls again)
  *   charge   hold and release, or null: kind (heavy: a charged blow | shot: a projectile | spin: the spin dash), levels
  *            (frames held from the press to reach each level), show (frames held before the charge shows: a release
  *            short of it is a plain tap, past it and short of a level it fizzles), stance (once the tap's move ends the
@@ -106,6 +113,8 @@ export const copy = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v === Infinit
  *            step) | stomp { low, high (m: the bounce, the jump held for high), stun (frames squashed) } | bounce { min (m:
  *            the least rebound), restitution, floor (the body's ricochet, as hit.force) }
  *   look     squash (the volume-kept squash and stretch at take-off and landing), smear (m a hand jumps a frame)
+ *   flask    the heal that commits, or absent: charges, heal (the share of the body's most), drink (frames the body is held
+ *            in it), at (the frame its heal lands; a blow before it spills it), walk (the stick's share while drinking)
  */
 export const FEELS = Object.freeze({
   realistic: {
@@ -348,10 +357,52 @@ export const POLES = Object.freeze({
     // dodge), and the glide held once the air jumps are spent: jump, jump, hold)
     set: { ground: { walk: 2.2, run: 7, sprint: 9.5, accel: 60, decel: 80, turn: 1800 }, jump: { commit: 2, height: 1.5, hang: 6 }, air: { jumps: 1, mult: 0.85 }, dash: { ground: false }, hit: { hitstop: { base: 5, perMs: 0.7, max: 16 } }, look: { squash: 0.08, smear: 0.12 }, guard: { parry: 10 } },
     needs: ['melee weapon switching (a moveset a weapon)', 'juggle physics (a floatier air hitstun, combo decay)', 'jump cancel'] },
-  'ebon-spirits': { demo: ['move', 'sprint', 'attack', 'charge', 'dodge', 'guard', 'lock', 'spar'], name: 'Ebon Spirits', after: 'God of War, Dark Souls', base: 'realistic', view: { camera: 'shoulder', D: 3.8, h: 2.3, off: 0.55, pitch: 0.16 }, stage: 'ruins',
-    says: 'offense and defense, leaning to defense: slower deliberate movement, committed blows with a short freeze, a roll with invincible frames, the lock-on, the parry and stamina',
-    set: { ground: { walk: 1.6, run: 4.2, sprint: 6.2, accel: 9, decel: 13, turn: 720 }, jump: { commit: 8, height: 0.5 }, dodge: { kind: 'roll', frames: 26, speed: 5, iframes: [3, 16], back: { speed: 0.7, frames: 0.8 }, cancel: false }, hit: { hitstop: { base: 2, perMs: 0.4, max: 7 } } },
-    needs: ['one stamina pool for rolls, attacks and the sprint', 'heals that commit', 'enemy health and poise'] },
+  // THE KNIGHT (1130, the Ebon Spirits rail): slower and more deliberate than Fallen Angel on every dial, Fable of Artesia
+  // between them. Its numbers from the Souls games' frame data, doubled to 60 fps (FromSoft counts at 30): the medium
+  // roll's 13 invincible frames are 26 here (433 ms), the small shield's parry open about 12; Elden Ring's lock camera
+  // 4 m back, its lock 15 m. No jump (the operator's: a duel on foot). One stamina pool, in seconds of sprint (8 of them:
+  // a Souls pool of 100 at a sprint's 12 a second, back at 45 a second, so full in 2.2 s, half a second after a spend,
+  // a fifth as fast behind the guard): the sprint, the roll (1.6, a Souls roll's 20), the guard's blocks and every blow
+  // spend it. The freeze: short on a light, held on a heavy (God of War's, both bodies on the first contact frame: base +
+  // perMs a unit of the blow's impact, at most 9)
+  'ebon-spirits': { demo: ['move', 'sprint', 'attack', 'charge', 'dodge', 'guard', 'lock', 'spar'], name: 'Ebon Spirits', after: 'God of War, Dark Souls', base: 'realistic', view: { camera: 'shoulder', D: 4, h: 2.3, off: 0.55, pitch: 0.16 }, stage: 'ruins',
+    says: 'offense and defense, leaning to defense: slower deliberate movement, no jump, committed blows on one stamina pool, a short freeze on a light and a held one on a heavy, a roll with invincible frames, the lock-on, the parry',
+    set: {
+      // (`pace: 'sprint'`: W runs the sprint, the heroic run, with nothing held; Z walks)
+      ground: { walk: 1.6, run: 4.2, sprint: 6.2, accel: 9, decel: 13, turn: 720, pace: 'sprint' },
+      // (`none`: no jump at all, the press dropped; its gather and height kept so the template still blends toward a
+      // template that jumps)
+      jump: { commit: 8, height: 0.5, none: true },
+      // (the roll 40 frames, invincible from the 2nd to the 26th, its last 14 open: a roll is committed; `window`: the
+      // runtime holds the invincible frames to the card's window, not the whole roll. The backstep 16 frames)
+      dodge: { kind: 'roll', frames: 40, speed: 4.8, iframes: [2, 26], back: { speed: 0.8, frames: 0.4 }, cancel: false, window: true },
+      lock: { range: 15, turn: 540, strafe: 0.55 },
+      // (the parry open 12 frames after the guard goes up, the parried staggered a second for the riposte; a block spends
+      // the one pool, `shared`, 25 of a Souls 100 a blow, and run dry the guard breaks)
+      guard: { move: 0.35, block: { push: 1.4, stun: 16 }, parry: 12, riposte: 60, stamina: { shared: true, cost: 25, break: 50 }, perfect: null },
+      stamina: { seconds: 8, refill: 2.2, winded: 3, dodge: 1.6, delay: 0.5, guard: 0.2, unlock: 0.3 },
+      // (the string: two committed cuts, 18 frames to the blow, live 4, a long recovery; the heavy's 30 to the blow)
+      moves: {
+        string: [
+          { take: 'jab', startup: 18, snap: 8, active: 4, recovery: 22, wings: { wind: 1.2, after: 1.2 }, lunge: 0.15 },
+          { take: 'cross', startup: 20, snap: 9, active: 4, recovery: 28, wings: { wind: 1.3, after: 1.3 }, lunge: 0.2, finisher: true },
+        ],
+        cancel: 'half', buffer: 12, root: 'stop', air: false,
+      },
+      charge: { kind: 'heavy', levels: [40], show: 30, stance: true, move: 0.2, air: false, at: [
+        { take: 'cross', startup: 30, snap: 14, active: 4, recovery: 30, wings: { wind: 1.5, after: 1.4 }, lunge: 0.35, force: { gain: 2.2 }, tags: ['heavy'], armor: { by: [] } },
+      ] },
+      hit: { hitstop: { base: 3, perMs: 1.5, max: 9 } },
+      // (a blow taken: the knight's own stagger for 20 frames, the stick not his, then a second invincible: `flinch` the
+      // clip his flinch plays, his own where the world's people take blows on their own rigs, gameworld `moves`)
+      // (and felt: the camera shaken, `shake` 0..1, and the knight lit blood-red a moment, `tint`)
+      hurt: { stun: 20, mercy: 60, flinch: 'stagger', shake: 0.45, tint: '#ff3a24' },
+      // (THE FLASK, the heal that commits: three, each four tenths of the body's most, the drink 66 frames, its heal at the
+      // 40th, the walk slowed to three tenths through it; a blow before the 40th spills it. The Souls games' Estus: three
+      // at the start, refilled at a rest. Its timing is ours, the games' own not published)
+      flask: { charges: 3, heal: 0.4, drink: 66, at: 40, walk: 0.3 },
+    },
+    needs: ['a riposte that deals more on a staggered foe', 'hyperarmor on the hero\'s heavies in the runtime'] },
   'cogs-of-combat': { demo: ['move', 'sprint', 'dodge', 'shoot', 'switch'], name: 'Cogs of Combat', after: 'Gears of War', base: 'realistic', view: { camera: 'shoulder', D: 3.2, h: 2.1, off: 0.75, pitch: 0.14 }, stage: 'cover',
     says: 'Ebon Spirits as a hard shooter: heavy bodies, a roadie run, an evade roll, landings that weigh, the guns',
     set: { ground: { walk: 1.6, run: 3.8, sprint: 7, accel: 9, decel: 12, turn: 540 }, jump: { commit: 10, height: 0.4 }, dodge: { kind: 'roll', frames: 22, speed: 6, iframes: null, back: { speed: 0.7, frames: 0.8 }, cancel: false }, landing: { per: 2, max: 10 } },
@@ -412,7 +463,9 @@ export const POLES = Object.freeze({
       // off arm's elbow up, the buster tipped up)
       // (and its FLINCH, hero-jump.js flinch: a blow taken snaps him back, arched, the arms flung up, for `hit.flinch`
       // frames, the stick and the jump not his until it passes: rules-platform.js `flinch`)
-      jumps: { jump_up: 'jumpPoised', jump_fwd: 'jumpPoised', dash: 'dashPoised', hurt: 'flinch' }, hit: { flinch: 20 },
+      // (and his WALL SLIDE, hero-jump.js wallSlide: his back to the wall, the off knee drawn up with its sole to it, the
+      // gun side's leg hanging, held while he clings: rules-platform.js `takes.wall`)
+      jumps: { jump_up: 'jumpPoised', jump_fwd: 'jumpPoised', dash: 'dashPoised', hurt: 'flinch', wall: 'wallSlide' }, hit: { flinch: 20 },
     },
     // (its heroes, gameworld/herobots.js: Galaxy Boy's buster the default; Zero Boy's SABER in its place, his string on the
     // fire press in place, saber.js)
@@ -488,5 +541,8 @@ export function blendPoles(a, b, t) {
   const mix = (x, y) => (typeof x === 'number' && typeof y === 'number' && Number.isFinite(x) && Number.isFinite(y) ? r4(x + (y - x) * u)
     : isObj(x) && isObj(y) ? Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].map((k) => [k, k in x && k in y ? mix(x[k], y[k]) : cp(u < 0.5 ? x[k] : y[k])]).filter(([, v]) => v !== undefined))
     : cp(u < 0.5 ? x : y));
-  return { ...mix(A, B), says: `between ${POLES[a].name} and ${POLES[b].name} (${u})`, pole: u < 0.5 ? a : b, blend: { a, b, t: u } };
+  const M = mix(A, B);
+  // (no jump only where both say none: a blend toward a template that jumps, jumps)
+  if (M.jump && !(A.jump?.none && B.jump?.none)) delete M.jump.none;
+  return { ...M, says: `between ${POLES[a].name} and ${POLES[b].name} (${u})`, pole: u < 0.5 ? a : b, blend: { a, b, t: u } };
 }

@@ -11,6 +11,10 @@ import { createSketchHandler, updateSketchHandler } from '@/lib/mcp/tools/sketch
 import { mintBuilding, mintBuildingHandler } from '@/lib/mcp/tools/building';
 import { mintSchoolComplex } from '@/lib/mcp/tools/scene-school';
 import { buildingNext, OUTCOME_CARDS } from '@/lib/mcp/tools/building-next';
+import { readStructure } from '@/lib/graph/structure/read';
+import { buildingLevel } from '@/lib/graph/structure/level';
+import { playAnchorsOf } from '@/lib/graph/structure/anchors';
+import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
 
 beforeEach(() => {
   closeDb();
@@ -62,6 +66,51 @@ describe('mint_building — the door', () => {
     expect(() => mintBuilding({ title: 'x', manifest: { kind: 'condo-complex' } })).toThrow(/edifice|compose_world/);
     expect(() => mintBuilding({ title: 'x' })).toThrow(/requires \{ title, manifest \}/);
   });
+});
+
+describe('mint_building — a level and a play block are checked where they are written', () => {
+  it('a goal that names no room is refused at the mint and at the edit, listing the rooms; a glyph one room has resolves', async () => {
+    expect(() => mintBuilding({ title: 'h', manifest: { seed: 7, level: { goal: 'nowhere' } }, ref: 'lv-none' }))
+      .toThrow(/level: the goal 'nowhere' names no room: 'top', or a room's tag, role, glyph or name \(\d{3} /);
+    expect(SketchRepository.getByRef('lv-none')).toBeNull();
+    expect(mintBuilding({ title: 'h', manifest: { seed: 7, level: { goal: 'top' } }, ref: 'lv-ok' }).ok).toBe(true);
+    // (a glyph exactly one room of the minted house carries, no tag or role shares, and not the room the walker starts
+    // in, which is refused as a goal: chosen in code)
+    const read = readStructure(SketchRepository.getByRef('lv-ok').manifest), { rooms } = read;
+    const start = read.elements.doors.find((d) => d.tag === buildingLevel(read).door).serves;
+    const lone = rooms.find((r) => r.glyph && r.tag !== start && rooms.filter((x) => x.glyph === r.glyph).length === 1 && !rooms.some((x) => x.role === r.glyph));
+    await updateSketchHandler({ ref: 'lv-ok', patch: [{ op: 'set', path: '/level/goal', value: lone.glyph }] });
+    expect(SketchRepository.getByRef('lv-ok').manifest.level.goal).toBe(lone.glyph);
+    await expect(updateSketchHandler({ ref: 'lv-ok', patch: [{ op: 'set', path: '/level/goal', value: 'nowhere' }] })).rejects.toThrow(/names no room/);
+    // the room the walker starts in, by its tag: refused at the edit, naming the others
+    await expect(updateSketchHandler({ ref: 'lv-ok', patch: [{ op: 'set', path: '/level/goal', value: start }] })).rejects.toThrow(new RegExp(`the goal '${start}' is room ${start} .*the room the walker starts in: the level would end as it begins`));
+    expect(SketchRepository.getByRef('lv-ok').manifest.level.goal).toBe(lone.glyph);   // the refused edit stored nothing
+  }, 120_000);
+
+  it('an item of a kind the game has not is refused at the mint and at the edit, with no play.ui', async () => {
+    const play = { items: { radio: { kind: 'keepsake' } } };
+    expect(() => mintBuilding({ title: 'h', manifest: { seed: 7, play }, ref: 'pl-bad' })).toThrow(/play\.items\['radio'\]\.kind is one of thing/);
+    mintBuilding({ title: 'h', manifest: { seed: 7, play: { items: { radio: { kind: 'thing' } } } }, ref: 'pl-ok' });
+    await expect(updateSketchHandler({ ref: 'pl-ok', patch: [{ op: 'set', path: '/play', value: play }] })).rejects.toThrow(/kind is one of/);
+    expect(SketchRepository.getByRef('pl-ok').manifest.play.items.radio.kind).toBe('thing');
+  }, 120_000);
+
+  it('a cue on a piece of a minted house lowers beside it in the World; one naming a piece it has not is refused', async () => {
+    const minted = mintBuilding({ title: 'h', manifest: { seed: 7, furnish: true, level: { goal: 'top' } }, ref: 'an-house' });
+    // (a piece of the house as minted: chosen in code), and the mint's answer names it
+    const piece = playAnchorsOf({ ...SketchRepository.getByRef('an-house').manifest, play: {} }).find((a) => a.kind === 'prop');
+    expect(minted.anchors.pieces).toContain(piece.id);
+    expect(mintBuilding({ title: 'h', manifest: { seed: 7 }, ref: 'an-plain' }).anchors).toBeUndefined();   // neither a level nor plays
+    const play = { menus: [{ id: 'm1', kind: 'read', title: 'It', text: 'A memory.' }], cues: [{ id: 'touch', when: { use: { anchor: piece.id } }, then: { open: 'm1' } }] };
+    await updateSketchHandler({ ref: 'an-house', patch: [{ op: 'set', path: '/play', value: play }] });
+    const row = SketchRepository.getByRef('an-house');
+    const { payload } = await resolveWorldScene({ ref: row.ref, title: row.title, manifest: row.manifest });
+    const src = JSON.stringify(payload).match(new RegExp(`\\{"type":"zone","zone":"use-${piece.id.replace(/[/@]/g, '\\$&')}"[^}]*\\}`));
+    expect(src).not.toBeNull();
+    expect(JSON.parse(src[0])).toMatchObject({ use: piece.id, planar: false, watch: 'player' });
+    await expect(updateSketchHandler({ ref: 'an-house', patch: [{ op: 'set', path: '/play/cues/0/when/use/anchor', value: 'dresser-1' }] }))
+      .rejects.toThrow(/the anchor 'dresser-1', which this building has not/);
+  }, 300_000);
 });
 
 describe('mint_building — a store, a restaurant, a mall', () => {

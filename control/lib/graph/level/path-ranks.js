@@ -26,6 +26,9 @@
  *   pathRanks(G)               → Map('r,c' → { rank, width, fringe, surface, town, edges: { <side>: { width, fringe } } }) for every path
  *                                tile; { trunk } the trunk's tiles, for a readout
  *   rankWords(v, at)           a region's `path`, checked → { rank?, surface?, width? }
+ *   wayShape(G, ranks, cell)   → a path tile's `shape` ({ wander, half }: era/out-tile.js tilePath): its rank's bend (WAY_BEND;
+ *                                none in a town, whose street's houses stand by a straight way) and its half width, so the
+ *                                page, the map's laws and its ends all lay one way (ranks null: every way a track)
  * Pure.
  */
 import { SIDES, mapStart, mapGoal } from './grid.js';
@@ -37,6 +40,9 @@ export const PATH_RANKS = Object.freeze({
   trace: Object.freeze({ width: 0.9, fringe: 0.75, surface: 'earth' }),
 });
 export const RANK_ORDER = Object.freeze(['trace', 'path', 'track', 'road']);
+/** How far each rank's way strays across its line, a share of the tile (era/out-tile.js tilePath's `wander`): a road is
+ *  laid straight, a trace wanders most. */
+export const WAY_BEND = Object.freeze({ road: 0, track: 0.06, path: 0.075, trace: 0.09 });
 // (how near a building a trunk tile is a town's street, in tiles, across or along)
 export const TOWN_REACH = 1;
 // (the narrowest and widest a region may make a way, metres)
@@ -129,4 +135,10 @@ export function pathRanks(G) {
     me.edges = edges;
   }
   return out;
+}
+
+/** A path tile's way's shape (era/out-tile.js tilePath): its rank's bend, none in a town, and its half width. */
+export function wayShape(G, ranks, cell) {
+  const R = ranks?.get(key(cell.r, cell.c)), Rg = cell.region ? G.regions?.[cell.region] : null;
+  return { wander: Rg && Rg.town !== undefined ? 0 : WAY_BEND[R?.rank ?? 'track'], half: (R?.width ?? PATH_RANKS.track.width) / 2 };
 }

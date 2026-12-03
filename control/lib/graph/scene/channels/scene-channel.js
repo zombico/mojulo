@@ -29,7 +29,7 @@ export const SCENE_CSS = `
 .moj-scene-box{position:fixed;left:50%;transform:translateX(-50%);width:min(720px,calc(100vw - 32px));box-sizing:border-box;background:var(--moj-panel-a,rgba(12,16,26,.92));border:1px solid var(--moj-line,#2a3b58);border-radius:10px;padding:12px 16px 14px;color:var(--moj-ink,#dfe8f8);font:16px/1.45 var(--moj-font,system-ui);z-index:31;display:none;cursor:pointer}
 .moj-scene-who{color:var(--moj-accent,#8fa5c8);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .moj-scene-more{position:absolute;right:12px;bottom:8px;font-size:12px;opacity:.7}
-.moj-scene-on .moj-hud{visibility:hidden}
+.moj-scene-on .moj-hud,.moj-scene-on .moj-hg,.moj-scene-on #moj-mana-hud{visibility:hidden}
 .moj-scene-opts{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .moj-scene-opt{padding:5px 10px;border-radius:6px;border:1px solid transparent;color:var(--moj-ink,#dfe8f8);opacity:.75}
 .moj-scene-opt.sel{border-color:var(--moj-accent,#8fa5c8);background:rgba(143,165,200,.14);opacity:1}

@@ -66,11 +66,12 @@ const PILOT = {
     { id: 'tackle', label: 'tackle', group: 'combat', in: ['ground'], bind: { keyboard: ['Shift'], gamepad: ['north'], xr: ['left.primary'] } },
     { id: 'fire', label: 'fire', group: 'combat', hold: true, in: ARMED, bind: { mouse: ['left'], gamepad: ['rt'], xr: ['right.trigger'], sim: ['button1'] } },
     // an action game's three attacks (a hero with a moveset): light the left click and the pad's left face, heavy the
-    // right click and the top face, special the mouse's forward button and the right face (and Q: not every mouse has a
+    // right click and the top face, special the mouse's forward button and the right face (and Q, and K beside the attack's
+    // J for a run and gun's saber hero, gameworld/star-saber.js Moondragon: not every mouse has a
     // forward button, and a hero with a moveset strafes on A and D, so Q is free of the strafe); the bottom face jumps
     { id: 'light', label: 'light attack', group: 'combat', in: ['melee'], bind: { mouse: ['left'], gamepad: ['west'] } },
     { id: 'heavy', label: 'heavy attack', group: 'combat', in: ['melee'], bind: { mouse: ['right'], gamepad: ['north'] } },
-    { id: 'special', label: 'special', group: 'combat', in: ['melee'], bind: { keyboard: ['KeyQ'], mouse: ['forward'], gamepad: ['east'] } },
+    { id: 'special', label: 'special', group: 'combat', in: ['melee'], bind: { keyboard: ['KeyQ', 'KeyK'], mouse: ['forward'], gamepad: ['east'] } },
     // the guard, held (a hero with a feel's guard: combat-melee.js stepGuard): Shift, the pad's left shoulder (block on L1)
     { id: 'guard', label: 'guard', group: 'combat', hold: true, in: ['melee'], bind: { keyboard: ['Shift'], gamepad: ['lb'] } },
     // the MODIFIER, held (a moveset's specials, gameworld/combos.js mL mH mS): a face pressed with it is that face's
@@ -611,5 +612,10 @@ const FRAME = {
     xr: [], sim: [],
   },
 };
+// THE FLASK'S DRINK (worlds/controllable/flask.js, the knight's heal): its own action, laid on the pilot's scheme only on a
+// page whose hero carries a flask (withDrink), so every other page's scheme keeps its bytes. H on the keyboard, the D-pad's
+// left on a pad: the Souls games' item on the pad's cross, free in the pilot's melee layout.
+export const DRINK = Object.freeze({ id: 'drink', label: 'drink a flask', group: 'combat', in: ['melee'], bind: { keyboard: ['KeyH'], gamepad: ['left'] } });
+export const withDrink = (scheme) => ({ ...scheme, actions: [...scheme.actions, DRINK] });
 export const SCHEMES = { pilot: PILOT, operative: OPERATIVE, cockpit: COCKPIT, frame: FRAME, 'falling-block': FALLING_BLOCK, grid: GRID, board: BOARD, point: POINT, menu: MENU, shell: SHELL, versus: VERSUS, brawl: BRAWL, action: ACTION };
 export const SCHEME_IDS = Object.keys(SCHEMES);

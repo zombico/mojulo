@@ -6,7 +6,7 @@
 // the shot light takes a cel body as a hard rim (its edge turned toward the shot); charging, a cel body is lit up by its
 // charge (its silhouette's band most, flickering faster past a level); a dial inking the bodies alone (`only: 'bodies'`) leaves the world's faces unlined.
 import { describe, it, expect } from 'vitest';
-import { controllableChannelScript, CEL_BODY, FACE_SCREEN, CEL_CHARGE } from './index.js';
+import { controllableChannelScript, CEL_BODY, FACE_SCREEN, CEL_CHARGE, CEL_GALAXY, galaxyGlsl } from './index.js';
 import { emitThreeWorld } from '../../scene-three.js';
 import { shotLightScript, SHOT_LIGHT_CEL } from './shot-light-view.js';
 import { mergeableFigure } from './merged-figure.js';
@@ -22,6 +22,16 @@ describe('the cel body on the page', () => {
   it('a cel figure brings its toon step; a page without one carries none of it', () => {
     expect(controllableChannelScript([hero], null, { body: fig(true) })).toContain('__toonMat');
     expect(controllableChannelScript([hero], null, { body: fig(false) })).not.toContain('__toonMat');
+  });
+  it('GALAXY GEAR: a cel figure with parts marked (`galM`) brings its galaxy (dark, stars inside, a light rim), compiling; a cel figure without, none of it', () => {
+    const marked = { ...fig(true), parts: [part({ colS: u8(9), galM: b64(new Uint8Array(3).fill(255)) })] };
+    const page = controllableChannelScript([hero], null, { body: marked }), plain = controllableChannelScript([hero], null, { body: fig(true) });
+    const G = galaxyGlsl();
+    expect(page).toContain('aToonGal'); expect(page).toContain(G.body);
+    expect(plain).not.toContain('aToonGal'); expect(plain).not.toContain('uGalT');
+    // (the piece anchor's field is the same field read off the piece's own place)
+    expect(galaxyGlsl({ ...CEL_GALAXY, anchor: 'piece' }).body).toContain('vGalL');
+    expect(G.body).toContain('gl_FragCoord');
   });
   it('a cel figure is drawn part by part, never merged', () => {
     expect(mergeableFigure(fig(false))).toBe(true);

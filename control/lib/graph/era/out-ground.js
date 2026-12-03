@@ -17,6 +17,7 @@
 import { JOINT_PATTERNS } from '../polygonizer/landform.js';
 import { readWater } from './out-water.js';
 import { readDunes } from './out-dunes.js';
+import { readTrailFace } from '../local-meru/face-relief.js';
 import { readCaves } from './cave.js';
 import { readCavern } from './cavern.js';
 
@@ -34,11 +35,12 @@ export const GROUND_DIALS = Object.freeze({
   shapes: '{ reveal?, landmark?, pinch?, crossing? }: each beat\'s { share?, reach? }: how much of the amplitude (a crest) or the depth (a dip) it takes, and how far it reaches in metres',
   cliff: '{ height?, face?, bed?, dip?, joint?, pattern? } | false: the kit\'s cliff down the far side (false: none, the land open on both sides of the trail): metres of throw, the face in degrees, its beds\' thickness in metres and their tilt in degrees, its joints\' spacing in metres and their pattern (blocky, columnar, slabby)',
   edits: 'the ground shaped by hand: a list of raise, lower, flatten, cliff, gorge, ridge',
-  water: '{ lake?, coast?, river?, falls? } | false: the water cut into the land (era/out-water.js): a lake beside the walk, the open side falling to the sea, a river beside the walk, water off the far cliff; false: none',
+  water: '{ lake?, coast?, river?, falls?, ends? } | false: the water cut into the land (era/out-water.js): a lake beside the walk, the open side falling to the sea, a river beside the walk, water off the far cliff, both ends breaking off in a cliff to the sea; false: none',
   caves: 'a list of caves cut into the far cliff, each { y, depth?, width?, height?, along? } (era/cave.js): its mouth at station y in the cliff\'s foot, metres into the rock, then along behind the face; its walls the cliff\'s rock, its floor scree, a ceiling under the land',
   cavern: 'true | { height?, skylight?, formations?, light?, cracks?, ends?, set? } (era/cavern.js): the whole trail underground: closed in by its cliffs under a ceiling of their rock, no grass or trees, stalagmites and stalactites, lit by cracks in its ceiling (`cracks` 0 to 1), a skylight (`skylight: { y, r? }`) and its register (`light`: torch, fluorescent, bio or daylight), all in one colour key from the world\'s palette; `ends: \'open\'` a passage out at each end; `set` its beats dressed as a walk\'s rooms (true, \'base\', \'temple\', \'grotto\' or { use, mood }: era/cavern-set.js)',
   behind: 'metres of rock added behind the far cliff, 0 to 80 (a deep cave\'s, a mountain\'s base): the land over the cliff that much deeper',
   room: 'metres of open ground added past the trail\'s far side, 0 to 80 (an outpost\'s ground, a camp\'s): the site that much wider, the trail where it was',
+  face: 'true | { beds?, bulge?, undercut?, grain? }: the cliffs\' own relief (local-meru/face-relief.js, the massif\'s walls at a trail\'s scale): the rock parted into thin beds (0.7–1.5 m), a hard one bulging (0.32 m), a parting recessed, a bed\'s foot undercut (0.36 m), a grain of noise (0.24 m): the cliff\'s faces cut at the partings and their corners pushed, in either era',
   dunes: 'true | { height?, spacing?, wind?, repose?, supply?, sinuous? }: the land laid in wind-blown sand dunes (era/out-dunes.js): a crest\'s metres over its trough (2.8), crest to crest (26), the way the wind blows in degrees (0 across the trail), the slip face\'s angle in degrees (32, sand at rest), how much sand (0.75: crescents where it thins), how far a crest wanders (0.35); the walk keeps a firm street through them',
 });
 /** Each beat's shape on the heartbeat: its share of the amplitude (a crest) or the depth (a dip), and its reach (m).
@@ -130,6 +132,7 @@ export function readGround(g, at = 'trail.ground') {
   if (water?.coast && g.room) throw new Error(`stage: ${at}.room: the coast runs the open side on to the sea; a coast takes no room`);
   if (water?.falls && g.cliff === false) throw new Error(`stage: ${at}.water.falls drop off the far cliff: a trail with no cliff (cliff: false) has none to fall from`);
   readDunes(g.dunes, `${at}.dunes`);
+  readTrailFace(g.face, `${at}.face`);
   return { ...g, ...(edits ? { edits } : {}) };
 }
 

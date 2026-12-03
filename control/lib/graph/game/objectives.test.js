@@ -96,3 +96,15 @@ describe('objectives', () => {
     expect(bad([{ id: 'a', kind: 'reach', text: 'x', at: [0, 0, 0] }, { id: 'a', kind: 'reach', text: 'y', at: [1, 0, 0] }])).toThrow(/named twice/);
   });
 });
+
+describe('a task said as a place', () => {
+  it('say: place: each task\'s words a location toast at the side, its where the line under it; never a banner', () => {
+    const tasks = [{ id: 'hall', kind: 'reach', text: 'The instrument hall', where: 'Research wing, east', at: [3, 0, 0] }];
+    const c = composeMechanics([{ kind: 'objectives', say: 'place', tasks }], { player: 'p', spawn: [0, 0, 0], fall: 'none' }), N = objectiveNames('obj');
+    const told = c.events.hud.find((h) => h.on === 'objective:begin');
+    expect(told).toMatchObject({ as: 'place', text: `{${N.say}}`, sub: `{${N.where}}` });
+    expect(c.events.reactions.some((r) => r.on === 'objective:begin' && r.var === N.where && r.to === 'event.where')).toBe(true);
+    expect(c.events.reactions.find((r) => r.type === 'objective:begin').where).toBe('Research wing, east');
+    expect(() => composeMechanics([{ kind: 'objectives', tasks: [{ ...tasks[0], where: 4 }] }], { player: 'p', spawn: [0, 0, 0], fall: 'none' })).toThrow(/where is the line under a place's name/);
+  });
+});

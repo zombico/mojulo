@@ -5,11 +5,13 @@
  * A hud row is a WIDGET in one of seven SLOTS (the signage slot names, reused verbatim — the
  * corners hold persistent readouts, the centre line holds moments):
  *
- *   readout  { var, label?, slot?, as?: 'text'|'counter'|'bar'|'clock'|'stars', max?, color? }   ('stars': a count as
+ *   readout  { var, label?, slot?, as?: 'text'|'counter'|'bar'|'clock'|'stars', max?, color?, icon? (a counter's) }   ('stars': a count as
  *            stars out of max, the wanted level's)
  *   banner   { on: '<busEventPattern>', text, slot?: 'center', ttl?: 2, color? }
  *   toast    { on, text, as: 'toast', slot?: 'center', ttl?: 0.8, color? }   — a banner that STACKS
  *            { var, as: 'toast', text?: '{delta}', slot?, ttl?, color? }     — fires when the var changes
+ *   place    { on, text, sub?, as: 'place', slot?: 'top-left', ttl?: 4, color? }   — a location toast: a place's name and
+ *            a quiet line under it, at the side (a HUD on mana-ui draws it so; a page's own HUD, its name as a toast)
  *   title    { on, text, as: 'title', theme?, slot?: 'center', ttl?, color?, look?, style?, caps?, edge?, material?,
  *              block?, blockColor? }
  *            — a banner CARVED: its words as 3D letters put on the screen (title-carve.js, the glyph carver's
@@ -48,8 +50,9 @@ import { titleMaterialName, titleMaterial } from './title-material.js';
 
 export const HUD_SLOTS = ['top-left', 'top', 'top-right', 'center', 'bottom-left', 'bottom', 'bottom-right'];
 export const HUD_KINDS = ['text', 'counter', 'bar', 'clock', 'stars'];
-export const MOMENT_KINDS = ['banner', 'toast', 'title'];   // what an `on` row may be `as`
+export const MOMENT_KINDS = ['banner', 'toast', 'title', 'place'];   // what an `on` row may be `as` (a place: a location toast, its name and a quiet `sub` line under it)
 export const TOAST_TTL = 0.8;                        // seconds a damage number lives (default)
+export const PLACE_TTL = 4;                          // seconds a location toast stands (default)
 export const TITLE_TTL = 1.8;                        // seconds a title card stands (default), its entrance and exit inside
 // a title's entrance: slam (scaled down onto the screen, a flash and a jolt), rise (the letters rise one after another and
 // settle), stamp (punched in from the viewer, then a bounce), fade (in slowly, drifting, and out), slide (in from the
@@ -283,6 +286,7 @@ export function normalizeHud(rows, ctx = {}) {
     const slotGiven = r.slot !== undefined;
     if (slotGiven && !HUD_SLOTS.includes(r.slot)) errors.push(`${where}.slot must be one of: ${HUD_SLOTS.join(', ')}`);
     if (r.color !== undefined && !isHudColor(r.color)) errors.push(`${where}.color must be a hex color or one of: harm, value, goal, accent, accent2`);
+    if (r.icon !== undefined && !isStr(r.icon)) errors.push(`${where}.icon is the name of a counter's icon (mana-ui/icons.js: potion, heart, coin…)`);
     const slot = slotGiven && HUD_SLOTS.includes(r.slot) ? r.slot : null;
     const ttlBad = r.ttl !== undefined && !(Number.isFinite(r.ttl) && r.ttl > 0);
     const ttl = (dflt) => (Number.isFinite(r.ttl) && r.ttl > 0 ? r.ttl : dflt);
@@ -324,11 +328,12 @@ export function normalizeHud(rows, ctx = {}) {
         slot, as: kind !== null && HUD_KINDS.includes(kind) ? kind : null,
         max: r.max !== undefined ? r.max : undefined,
         color: isHudColor(r.color) ? r.color : undefined,
+        icon: isStr(r.icon) ? r.icon : undefined,
         ...gate,
       };
       const prev = byVar.get(r.var);
       if (prev) {   // merge: first declared wins per field, later rows fill the gaps
-        for (const k of ['label', 'slot', 'as', 'max', 'color', 'id', 'when']) {
+        for (const k of ['label', 'slot', 'as', 'max', 'color', 'id', 'when', 'icon']) {
           if ((prev[k] === undefined || prev[k] === null) && fields[k] !== undefined && fields[k] !== null) prev[k] = fields[k];
         }
         return;
@@ -356,6 +361,14 @@ export function normalizeHud(rows, ctx = {}) {
         widgets.push({ kind: 'title', on: r.on, text: isStr(r.text) ? r.text : '', slot: slot || 'center', ...d, ...gate });
         return;
       }
+      // (A PLACE: a location toast, where the player is or is bound, said quietly at the side: its name, and under it a
+      // line (`sub`); a toast that knows it is a place, so a HUD that draws places draws it so, and one that draws none
+      // shows its name as a toast)
+      if (k === 'place') {
+        if (r.sub !== undefined && !isStr(r.sub)) errors.push(`${where}.sub is the place's quiet line, a string`);
+        widgets.push({ kind: 'toast', place: true, on: r.on, text: isStr(r.text) ? r.text : '', ...(isStr(r.sub) ? { sub: r.sub } : {}), slot: slot || 'top-left', ttl: ttl(PLACE_TTL), color: isHudColor(r.color) ? r.color : undefined, ...gate });
+        return;
+      }
       // (a banner's second line, `sub`: what it means, under its words, a round's pay under 'Round complete')
       if (r.sub !== undefined && !(k === 'banner' && isStr(r.sub))) errors.push(`${where}.sub is a banner's second line, in words`);
       widgets.push({ kind: k, on: r.on, text: isStr(r.text) ? r.text : '', ...(k === 'banner' && isStr(r.sub) ? { sub: r.sub } : {}), slot: slot || 'center', ttl: ttl(k === 'toast' ? TOAST_TTL : 2), color: isHudColor(r.color) ? r.color : undefined, ...gate });
@@ -372,7 +385,7 @@ export function normalizeHud(rows, ctx = {}) {
   const out = widgets.map((w) => {
     if (w.kind !== 'readout') return strip(w);
     const as = w.as || 'text';
-    return strip({ kind: 'readout', var: w.var, label: w.label !== undefined ? w.label : w.var, slot: w.slot || 'top-left', as, max: w.max, color: w.color, id: w.id, when: w.when });
+    return strip({ kind: 'readout', var: w.var, label: w.label !== undefined ? w.label : w.var, slot: w.slot || 'top-left', as, max: w.max, color: w.color, id: w.id, when: w.when, icon: w.icon });
   });
   return { widgets: out, errors };
 }

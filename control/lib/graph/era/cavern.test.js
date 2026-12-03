@@ -22,6 +22,10 @@ describe('the cavern', () => {
     expect(() => readCavern({ skylight: { r: 4 } })).toThrow(/needs y/);
     expect(() => readCavern({ light: 'neon' })).toThrow(/light is one of/);
     expect(() => readCavern({ ends: 'ajar' })).toThrow(/ends is 'closed'/);
+    expect(readCavern({ span: 12 }).span).toBe(12);
+    expect(readCavern({ swept: true }).swept).toBe(true);
+    expect(() => readCavern({ swept: 'yes' })).toThrow(/swept is true/);
+    expect(() => readCavern({ span: 60 })).toThrow(/span is metres its open side's wall stands/);
     // (its set: the register's use by default, a use named, refused by name)
     expect(readCavern({ set: true }).set).toEqual({ use: 'temple', mood: 'drama' });
     expect(readCavern({ light: 'fluorescent', set: true }).set).toEqual({ use: 'base', mood: 'drama' });
@@ -115,6 +119,28 @@ describe('a cavern in a trail', () => {
     const sk = C.skylight, open = walk.filter((f) => !over(mid(f)));
     expect(open.filter((f) => Math.hypot(mid(f)[0] - sk.x, mid(f)[1] - sk.y) > sk.r).length).toBeLessThan(walk.length * 0.02);
   });
+
+  it('is built on a gritty land as on any: its stones strewn the cave\'s way, no rim of its broken as an island\'s', () => {
+    // (a whole stage built on a gritty land: some 20 s here, past the suite's 30 s on a loaded CI shard, so its own ceiling)
+    const G = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', shading: { grit: 0.7 }, trail: { ground: { cavern: true } } });
+    expect(G.anchors.some((a) => a.kind === 'cavern')).toBe(true);
+    expect(G.faces.filter((f) => GROWS.test(f.group))).toHaveLength(0);
+  }, 120000);
+
+  it('keeps a swept floor clear: no stones strewn on its walk, no rocks heaped at its walls\' feet', () => {
+    const Sw = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', trail: { ground: { cavern: { swept: true } } } });
+    const stones = (Q) => Q.faces.filter((f) => /rock|stone|rubble|boulder/.test(String(f.group)) && !/^isekai:(cliff|ridge)$/.test(f.group)).length;
+    expect(stones(P)).toBeGreaterThan(0);
+    expect(stones(Sw)).toBeLessThan(stones(P) * 0.2);
+  }, 60000);
+
+  it('spans a hall wider than its walk: its open side\'s wall stood further out, the floor under its ceiling', () => {
+    const Ps = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', trail: { ground: { room: 30, cavern: { span: 24 } } } });
+    const Cs = Ps.anchors.find((a) => a.kind === 'cavern');
+    // (the floor's furthest reach out from the far cliff, mid-hall: by the span further, and still under the walls' tops)
+    const reach = (Q, top) => Math.max(...Q.faces.filter((f) => /^isekai:(trail|scree|ground)$/.test(f.group) && f.normal[2] > 0.8 && Math.abs(mid(f)[1] - 36) < 6 && mid(f)[2] < top - 6).map((f) => mid(f)[0]));
+    expect(reach(Ps, Cs.top) - reach(P, C.top)).toBeGreaterThan(12);                // (most of its span: its wall's face eases in)
+  }, 60000);
 
   it('keeps its pockets: a bay in the open side\'s wall, its floor at its mouth\'s', () => {
     const pockets = P.anchors.filter((a) => a.beat === 'pocket');

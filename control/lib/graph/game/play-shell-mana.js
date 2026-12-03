@@ -44,7 +44,7 @@ export function readShellUi(ui, where = 'ui') {
 }
 
 /** The shell's screens as mana-ui draws them. */
-export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver = false, naming = null, slides = false } = {}) {
+export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver = false, naming = null, slides = false, wardrobe = false } = {}) {
   const button = (word, emit) => ({ use: 'button', props: { label: { word } }, on: { accept: { emit } } });
   // the name enters letter by letter in its look's way (theme.js titleLetters; a look that says still: at once); on a
   // staged start screen the stage draws the name, and the menu is words with no window behind (front-stage-page.js)
@@ -70,6 +70,9 @@ export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver
     // the pause over a held level: resume, restart, the controls, the sound, the way out (back resumes); where you are
     // under its name, and what the run stands at beside it (the level, which of how many, the time played)
     pause: { use: 'pause-menu', props: { title: B('pause.title'), sub: B('pause.sub'), items: B('pause.items'), aside: B('pause.aside') } },
+    // the hero's wardrobe, from the level list between levels (a game's wardrobe, gameworld/hero-wardrobe.js): each
+    // outfit, the worn one said, a locked one with what it needs; back to the levels
+    ...(wardrobe ? { wardrobe: { use: 'pause-menu', props: { title: B('wardrobe.title'), sub: B('wardrobe.worn'), items: B('wardrobe.items') } } } : {}),
     // what the level's controls are, as the level says them (its live bindings): each key a cap beside what it does, read,
     // and back
     controls: { use: 'screen', props: { title: B('pause.controlsTitle'), layer: 'modal', place: 'left' }, children: [{ use: 'window', props: { variant: 'ghost' }, children: [{ use: 'stack', children: [
@@ -101,7 +104,7 @@ export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver
     { use: 'text', props: { value: B('story.say'), role: 'body' } },
     { use: 'text', props: { value: B('story.step'), role: 'caption' } },
   ] }] }] };
-  if (picks) screens.pick = { use: PICK, props: { ...Object.fromEntries(['title', 'ask', 'hint', 'step', 'steps', 'chosen', 'rows', 'faces', 'many', 'short', 'shortWhy', 'why'].map((k) => [k, B(`pick.${k}`)])), confirm: { emit: 'turn:confirm' } } };
+  if (picks) screens.pick = { use: PICK, props: { ...Object.fromEntries(['title', 'ask', 'hint', 'step', 'steps', 'chosen', 'rows', 'faces', 'columns', 'many', 'short', 'shortWhy', 'why'].map((k) => [k, B(`pick.${k}`)])), confirm: { emit: 'turn:confirm' } } };
   // what passes over the play: a moment, one at a time (a run's map cleared)
   // and the way into the pause while a level is the player's: a button in the corner, tapped or clicked (it takes no
   // focus: a key or a pad pauses on its own binding); not drawn over a screen, a trigger or a held level
@@ -185,6 +188,8 @@ export function playShellManaRuntime(cfg, api) {
       if (up === 'pick') { up = null; if (api.slot && api.slot.asking()) { api.slot.back(); draw('title'); return; } api.turn.back(); return; }
       // (the pause left by its back: the game resumes)
       if (up === 'pause' || up === 'controls') { up = null; api.pause.resume(); return; }
+      // (the wardrobe left by its back: the level list again, what is worn under it)
+      if (up === 'wardrobe') { up = null; draw('levels'); return; }
       // a back that emptied the stack: the step's back, else the screen it left drawn again
       const was = up;
       up = null;
@@ -197,10 +202,13 @@ export function playShellManaRuntime(cfg, api) {
     if (e.emit === 'slot:pick') { api.slot.pick(e.id); return; }
     if (e.emit === 'turn:confirm') { api.turn.confirm(); return; }
     if (e.emit === 'pause:open') { api.pause.open(); return; }
+    if (e.emit === 'wardrobe:locked') return;
     if (e.emit === 'pause:resume') { api.pause.resume(); return; }
     if (e.emit === 'pause:restart') { api.pause.restart(); return; }
     if (e.emit === 'pause:quit') { api.pause.quit(); return; }
     if (e.emit === 'pause:sound') { api.pause.sound(); fillPause(); view.paint(); return; }
+    if (e.emit === 'wardrobe:open') { fillWardrobe(); open('wardrobe'); return; }
+    if (e.emit === 'wardrobe:wear') { if (api.wardrobe) api.wardrobe.wear(e.skin || null); fillWardrobe(); view.paint(); return; }
     if (e.emit === 'loaded') { hush(() => rt.close()); up = null; view.paint(); return; }
     if (e.emit === 'language') { api.settings().language = e.to; api.saveSettings(); return; }
     if (e.emit === 'options:reset') { api.reset(); api.go('back'); return; }
@@ -213,12 +221,19 @@ export function playShellManaRuntime(cfg, api) {
     u.title = owner ? 'paused · ' + owner : 'paused';
     u.items = [{ label: 'resume', then: { emit: 'pause:resume' } }, { label: 'restart', then: { emit: 'pause:restart' } }, { label: 'controls', then: { open: 'controls' } },
       { label: 'sound: ' + (api.settings().sfxOn ? 'on' : 'off'), then: { emit: 'pause:sound' } }, { label: 'quit to ' + P.homeWord(), then: { emit: 'pause:quit' } }];
+
     u.rows = P.rows().map((r) => ({ keys: r[0], does: r[1] }));
     // (where the run stands: the level's name under the pause's, and beside it which of how many and the time played)
     const at = P.where ? P.where() : null, clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
     u.sub = at && at.title ? at.title : '';
     u.aside = at ? [...(at.of > 1 ? [{ label: 'level', value: at.at + ' / ' + at.of }] : []), ...(Number.isFinite(at.secs) ? [{ label: 'time', value: clock(at.secs) }] : [])] : null;
     if (u.aside && !u.aside.length) u.aside = null;
+  }
+  // (the wardrobe's rows: each outfit a pick, the worn one marked, a locked one saying what it needs and doing nothing)
+  function fillWardrobe() {
+    const A = api.wardrobe;
+    if (!A) return;
+    UI.ui.wardrobe = { title: 'wardrobe', worn: 'wearing: ' + A.worn(), items: A.rows().map((r) => ({ label: r.name + (r.worn ? ' · worn' : r.open ? '' : ' · ' + r.lock), then: r.open ? { emit: 'wardrobe:wear', skin: r.id } : { emit: 'wardrobe:locked' } })) };
   }
   function open(id) { hush(() => { rt.close(); rt.open(id); }); up = id; view.paint(); }
 
@@ -238,6 +253,8 @@ export function playShellManaRuntime(cfg, api) {
     if (name === 'levels') {
       u.levelsTitle = 'levels';
       u.levels = api.levels().map((l) => ({ id: l.ref, name: l.title, about: l.lock || (l.cleared ? 'cleared' : ''), players: '', disabled: !l.open, then: { emit: 'pick', level: l.ref } }));
+      // (and the hero's wardrobe between levels, what is worn under it)
+      if (api.wardrobe) u.levels.push({ id: '__wardrobe', name: 'wardrobe', about: api.wardrobe.worn(), players: '', disabled: false, then: { emit: 'wardrobe:open' } });
     }
     if (name === 'options') u.optionsTitle = 'options';
     if (name === 'credits') u.credits = ((F.credits && F.credits.roll) || []).map((r) => ({ role: r.role, names: r.names.join(' · ') })).concat(F.credits && F.credits.attribution === false ? [] : [{ role: '', names: 'made with mojulo · github.com/zombico/mojulo' }]);

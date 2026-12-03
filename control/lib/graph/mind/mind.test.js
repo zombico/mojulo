@@ -35,8 +35,8 @@ describe('the strategy table', () => {
 
 describe('measuring a body', () => {
   it('reads the verbs from the rule and loadout, never from the mind', () => {
-    expect(actionsOf(PRESETS['arena-max'].body)).toEqual({ melee: true, ranged: true, lob: false, area: true, dash: true, dodge: true, tackle: true, jump: false, contact: false });
-    expect(actionsOf(SWORD)).toMatchObject({ melee: true, ranged: false, dodge: true, tackle: true });
+    expect(actionsOf(PRESETS['arena-max'].body)).toEqual({ melee: true, ranged: true, lob: false, area: true, dash: true, dodge: true, tackle: false, jump: false, contact: false });
+    expect(actionsOf(SWORD)).toMatchObject({ melee: true, ranged: false, dodge: true, tackle: false });   // a mind never charges (no counter)
     expect(actionsOf({ rule: { type: 'ai', loadout: [{ strike: 'melee' }] } }).melee).toBe(false);   // holds a blade, never seeks melee
     expect(actionsOf({ rule: { type: 'ai' }, weapon: { fireClass: 'lob' } })).toMatchObject({ ranged: true, lob: true });
     expect(capabilityOf(PRESETS['practice-dummy'].body)).toMatchObject({ route: true, flier: false, hp: 60 });
@@ -61,8 +61,8 @@ describe('resolveMind', () => {
   it('gives a duelist its whole repertoire, and the ways it switches', () => {
     const minion = resolveMind({ motivation: 'hunt', aggressiveness: 'opportunist' }, PRESETS['champion-boss'].body);
     const boss = resolveMind({ motivation: 'hunt', aggressiveness: 'opportunist', rank: 'boss' }, PRESETS['champion-boss'].body);
-    expect(minion.situations.strike.strategy).toBe('counter');
-    expect(boss.situations.strike.repertoire).toEqual(['counter', 'melee-commit', 'fire-burst']);
+    expect(minion.situations.strike.strategy).toBe('melee-commit');
+    expect(boss.situations.strike.repertoire).toEqual(['melee-commit', 'fire-burst']);
     expect(boss.switches).toEqual(['rotate', 'phase', 'adapt']);
   });
 
@@ -99,13 +99,13 @@ describe('absorbing the arena', () => {
     for (const [tier, axes] of Object.entries(ARENA_TIERS)) expect(tuningOf(axes), tier).toEqual(AI_DIFFICULTY[tier]);
   });
 
-  it('resolves the arena hunter to the arena ladder: weapon rotation, reflexes, the give-up, and the counter at max only', () => {
+  it('resolves the arena hunter to the arena ladder: weapon rotation, reflexes and the give-up, the same at every tier', () => {
     for (const tier of Object.keys(ARENA_TIERS)) {
       const r = resolveMind(PRESETS[`arena-${tier}`].mind, PRESETS[`arena-${tier}`].body);
       expect(r.situations.engage.repertoire, tier).toEqual(['rush', 'skirmish', 'brawl']);
-      expect(r.situations.pressed.repertoire, tier).toEqual(['dodge', 'retreat']);
+      expect(r.situations.pressed.repertoire, tier).toEqual(['dodge']);
       expect(r.situations.lost.repertoire, tier).toEqual(['switch-tools']);
-      expect(r.situations.strike.repertoire.includes('counter'), tier).toBe(tier === 'max');
+      expect(r.situations.strike.repertoire, tier).toEqual(['melee-commit', 'fire-burst']);
     }
   });
 });

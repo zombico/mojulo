@@ -65,6 +65,14 @@ describe('the move set', () => {
     expect(own.entities[0].rule).toMatchObject({ stride: HERO_GAIT_STRIDE.jog });
     expect(own.entities[0].rule.walkSpeed).toBeUndefined();
   });
+  it('a hero whose motion carries a sprint sprints her own over the library\'s, at its stride; one without, the library\'s', () => {
+    expect(playerStates(['idle', 'jog', 'sprint'], 'quaternius-ual', ['jog', 'sprint'])).toMatchObject({ sprint: 'sprint', forward: 'jog' });
+    expect(playerStates(['idle', 'jog'], 'quaternius-ual', ['jog']).sprint).toBe('Sprint_Loop');
+    const W = playerWorld({ heroRef: 'sk_x', gaits: ['walk', 'jog', 'sprint'] });
+    expect(W.figures.hero.clips.sprint).toBe('sprint');
+    expect(W.entities[0].rule).toMatchObject({ stride: HERO_GAIT_STRIDE.jog, sprintStride: HERO_GAIT_STRIDE.sprint });
+    expect(playerWorld({ heroRef: 'sk_x', gaits: ['walk', 'jog'] }).entities[0].rule.sprintStride).toBeUndefined();
+  });
 });
 
 describe('the heroine in a world', () => {

@@ -7,8 +7,6 @@
  * BUILDER CONTRACT (compose.js): import-free inside the function; core helpers destructured from
  * E at build time (core is builder #1). Field ownership: these rules write e.transform, e.vel,
  * e.gaitPhase, e.locomotion, e.moving; follow additionally e.lookAt/e.flipMix; mover e._mt.
- * (follow's cinematic branch reads world.cinematic — stamped by the tackle set piece in all.js;
- * it moves out with the S4 pack, the read here is just a nullable world field.)
  */
 
 export function buildRulesBasic(E) {
@@ -85,26 +83,6 @@ export function buildRulesBasic(E) {
   // byte-identical to before — the offset just rotates in the heading-vertical plane about the target.
   function follow(e, input, dt, world) {
     const r = e.rule;
-    // CINEMATIC (tackle-cinematic.plan.md): while a shove-down set piece runs, frame the PAIR from the
-    // side (ease in on the same lerp); clearing world.cinematic eases the chase back.
-    const cine = world.cinematic;
-    if (cine) {
-      const A = world.byId[cine.a], B = world.byId[cine.b];
-      if (A && B) {
-        const pa = A.transform.pos, pb = B.transform.pos;
-        const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2, mz = (pa[2] + pb[2]) / 2;
-        let ux = pb[0] - pa[0], uy = pb[1] - pa[1]; const ul = Math.hypot(ux, uy) || 1e-6; ux /= ul; uy /= ul;
-        const sx = -uy * cine.side, sy = ux * cine.side;   // the chosen perpendicular (side)
-        // FRAME THE FULL BODIES: pulled back + raised (was 16 / 7, too close — heads clipped) and the
-        // look point lifted to BODY CENTER (was mz+1.5, near the feet) so the whole head-to-toe shove
-        // reads. Tunable per camera (cineDist / cineHeight / cineLookH) for a tighter or wider set piece.
-        const cd = r.cineDist ?? 42, chh = r.cineHeight ?? 15;
-        const want = [mx + sx * cd, my + sy * cd, mz + chh];
-        e.transform.pos = add(e.transform.pos, scl(sub(want, e.transform.pos), smooth(r.lerp ?? 8, dt)));
-        e.lookAt = [mx, my, mz + (r.cineLookH ?? 12)];
-        return;
-      }
-    }
     const tgt = world.byId[r.target];
     if (!tgt) return;
     // TARGET LOCK tracking (lock.js, opt-in `lockTrack: true | { mix, dist, rate }`): while the
@@ -373,7 +351,9 @@ export function buildRulesBasic(E) {
   // (degrees, 50), and the camera never goes under the ground. `move`: hold (stands where it cut, turning with them),
   // track (keeps its place beside them), push (closes in over `for` seconds), pull (opens out from them over `for`
   // seconds, the place round them coming into the frame), orbit (circles at `rate` rad/s). A new
-  // shot cuts; `cut: false` eases in at `lerp`.
+  // shot cuts; `cut: false` eases in at `lerp`. `from` [x, y, z?]: a SET camera, standing there whatever the frame and
+  // turning with them (for what no frame holds: a ship longer than the hall, a walker walking off); with no z it stands
+  // a person's eye over the ground there.
   const FRAMES = { wide: [5, 2.2, 0], low: [1.6, -0.8, 0], profile: [1.2, 0.2, 1], corner: [3, 3.5, 0.5], overhead: [2.5, 0, 0], two: [0.8, 0.35, 0], close: [0.35, 0.1, 0.25] };
   // a place as a subject: a point (`at`), on the ground under it when it gives no height
   const placeOf = (p, world) => {
@@ -393,6 +373,14 @@ export function buildRulesBasic(E) {
     cx /= subs.length; cy /= subs.length; cz = cz / subs.length + (r.lookH ?? (big > 0 ? Math.max(1.4, tall) : 1.4));
     for (const s of subs) spread = Math.max(spread, Math.hypot(s.transform.pos[0] - cx, s.transform.pos[1] - cy));
     e._shotT = (e._shotT || 0) + dt;
+    if (Array.isArray(r.from)) {
+      let z = r.from[2];
+      if (!Number.isFinite(z)) { const g = world.ground ? world.ground([r.from[0], r.from[1], 1e4]) : null; z = (g == null ? 0 : g) + 1.6; }
+      e.transform.pos = [r.from[0], r.from[1], z]; e._shotCut = false;
+      e.transform.heading = Math.atan2(cy - r.from[1], cx - r.from[0]);
+      e.lookAt = [cx, cy, big > 0 && r.lookH == null ? cz - tall * 0.5 : cz];
+      return;
+    }
     // over the shoulder: the first framed past the second's shoulder (the listener's back to the camera, a little aside)
     if (r.frame === 'over' && subs.length >= 2) {
       const A = subs[0].transform.pos, B = subs[1].transform.pos, side = r.side ?? 1, lh = r.lookH ?? 1.4;
@@ -446,14 +434,18 @@ export function buildRulesBasic(E) {
     const place = (y, lift) => {
       const f = fwdXY(y);
       const at = r.frame === 'overhead' ? [cx + f[0] * dist * 0.3, cy + f[1] * dist * 0.3, cz + dist] : [cx + f[0] * dist, cy + f[1] * dist, cz + (r.frame === 'corner' ? Math.max(rise, dist * 0.55) : rise) + lift];
-      // never under the ground: a framing that lands in a hillside is lifted onto it
-      if (world.ground) { const g = world.ground([at[0], at[1], 1e4]); if (g != null && at[2] < g + 0.8) at[2] = g + 0.8; }
+      // never under the ground: a framing that lands in a hillside is lifted onto it; under a roof (what the ground is
+      // read as from the sky stands well over the subjects: a building's roof, a deck overhead) the floor it stands on
+      // is the one just under it, so a shot in a hall is not lifted onto its roof (inside a hill nothing is under it,
+      // and the hill's top stands)
+      if (world.ground) { let g = world.ground([at[0], at[1], 1e4]); if (g != null && g > cz + 2.5) { const u = world.ground([at[0], at[1], at[2] + 1]); if (u != null) g = u; } if (g != null && at[2] < g + 0.8) at[2] = g + 0.8; }
       return at;
     };
     // a CLEAR view: as the shot cuts, the ground (rocks, a bank) sampled along the line to the subjects must stay under
     // it, and no body but the subjects stand in it (the pilot's own frame between the lens and what it frames); else the
     // next of a few places round the framing, a little aside and then higher (by the shot's distance), kept for the shot
     // (a tracking shot looks again each second: the ground it moves over rises and falls, and what was clear may not be)
+    // (under a roof the ground along the line is the floor under it, as the framing's is: the roof is not in the way)
     if (r.move === 'track' && e._shotTry != null && e._shotT - (e._shotChk || 0) >= 1) { e._shotChk = e._shotT; e._shotTry = null; }
     if (e._shotTry == null) {
       e._shotTry = [0, 0];
@@ -465,7 +457,7 @@ export function buildRulesBasic(E) {
         return Math.hypot(at[0] + v[0] * u - c[0], at[1] + v[1] * u - c[1], at[2] + v[2] * u - c[2]) < R;
       });
       if (world.ground || bodies.length) {
-        const clear = (at) => { if (blocked(at)) return false; if (!world.ground) return true; for (let k = 1; k < 8; k++) { const u = k / 8, x = at[0] + (cx - at[0]) * u, y = at[1] + (cy - at[1]) * u, z = at[2] + (cz - at[2]) * u, g = world.ground([x, y, 1e4]); if (g != null && g > z - 0.3) return false; } return true; };
+        const clear = (at) => { if (blocked(at)) return false; if (!world.ground) return true; for (let k = 1; k < 8; k++) { const u = k / 8, x = at[0] + (cx - at[0]) * u, y = at[1] + (cy - at[1]) * u, z = at[2] + (cz - at[2]) * u; let g = world.ground([x, y, 1e4]); if (g != null && g > cz + 2.5) { const f = world.ground([x, y, z + 1]); if (f != null) g = f; } if (g != null && g > z - 0.3) return false; } return true; };
         search: for (const lift of big > 0 ? [0, 0.15 * dist, 0.35 * dist] : [0, 1.5, 3.5]) for (const dy of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) if (clear(place(yaw + dy, lift))) { e._shotTry = [dy, lift]; break search; }
       }
     }

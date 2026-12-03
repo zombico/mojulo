@@ -144,15 +144,32 @@ describe('composed goals: what a level is played for, read from the prompt', () 
     // game contract carries its world's `title` and its own `name` (levels.js withScreens), two lines an order and nothing
     // else: without them every order below prints as it did. b09bbe72 -> 896d5062, 64b2bc96 -> ef6b13c0,
     // cd58ee08 -> 78fbe4d8, b57152eb -> a804ed8f, 610ba5bf -> 5d4a69f7, fd0f2b8d -> a3761537)
-    expect(fingerprint(unladdered(unaudited(orders)))).toBe('896d5062');
-    expect(fingerprint(unladdered(unaudited(ground)))).toBe('ef6b13c0');
+    // (re-pinned 2026-12-02, 1201-geocube-improvements: no rock wears a hat and no cliff lip a fringe (era/isekai.js), so
+    // a new level's trail stage is no longer written with `hats: 'lips'` (levels.js withFormGrass): that one word off each
+    // trail stage's manifest and nothing else. 896d5062 -> 450dda92, ef6b13c0 -> 40cc8558, 78fbe4d8 -> b0741320,
+    // a804ed8f -> 7ba5ed0b, 5d4a69f7 -> ea57649f, a3761537 -> 1de8400f)
+    // (re-pinned 2026-12-02, 1201-geocube-improvements: every kit's trail about 37% wider (era/style/*), so what an order
+    // reads off its built stage, placed beside the walk, moves with it. 450dda92 -> 7a28af6a, 40cc8558 -> 57bad5bf,
+    // b0741320 -> 5361a977, 7ba5ed0b -> 6743f8ab, ea57649f -> d67a1aba, 1de8400f -> bebcbb22)
+    // (re-pinned 2026-12-02, 1201-geocube-improvements: a way worn as its world wears it (era/trail-wear.js) grows the
+    // trail style the gothic-night variant is hashed from, so its kit is named anew, geocube-gothic-night-variant-ef4786
+    // -> -45fea2, and nothing else in the orders moved: 7a28af6a -> 4700aab8, 6743f8ab -> ba937479)
+    expect(fingerprint(unladdered(unaudited(orders)))).toBe('4700aab8');
+    expect(fingerprint(unladdered(unaudited(ground)))).toBe('57bad5bf');
     // (re-pinned 2026-11-07, 1107-action-rpg merging 1105-rc: the hero's figure maps the library's Sprint_Loop as its
     // `sprint` clip (playscape/player.js, the stamina sprint's legs), one more clip in each order's hero figure and nothing
     // else: without it the orders print 3229f9a0 as before, 3229f9a0 -> 71917dd0)
-    expect(fingerprint(unladdered(unaudited(hero)))).toBe('78fbe4d8');   // (3498540d -> 3229f9a0: the play grade, above)
-    expect(fingerprint(unaudited(orders))).toBe('a804ed8f');   // (642958c3 -> aa47dab1: the play grade, above; c97f28f9 -> b57152eb: the cube's box, above)
-    expect(fingerprint(unaudited(ground))).toBe('5d4a69f7');   // (eadb7584 -> b14f4c0f: the play grade, above)
-    expect(fingerprint(unaudited(hero))).toBe('a3761537');   // (4e44b89a -> 2448f711: the play grade; -> 323e54e5: the sprint clip, above)
+    // (re-pinned 2026-12-02, 1130-ebon-spirits-rail: a hero whose motion carries a sprint, this one's vibe moving it,
+    // sprints its own over the library's (playscape/player.js): each level order's hero figure maps `sprint` to its own
+    // clip and its pilot carries `sprintStride` 2.93, and nothing else moved; the hero-less worlds are unchanged.
+    // 78fbe4d8 -> 57dd1bea)
+    // (re-pinned 2026-12-03, 1201-geocube-improvements merging 1129-rc: the wider, worn trails above and the hero's own
+    // sprint together; orders and ground are this branch's, which the sprint leaves alone. 57dd1bea -> 9998cedf,
+    // 799041b1 -> 62a8c262)
+    expect(fingerprint(unladdered(unaudited(hero)))).toBe('9998cedf');   // (3498540d -> 3229f9a0: the play grade, above)
+    expect(fingerprint(unaudited(orders))).toBe('ba937479');   // (642958c3 -> aa47dab1: the play grade, above; c97f28f9 -> b57152eb: the cube's box, above)
+    expect(fingerprint(unaudited(ground))).toBe('d67a1aba');   // (eadb7584 -> b14f4c0f: the play grade, above)
+    expect(fingerprint(unaudited(hero))).toBe('62a8c262');   // (4e44b89a -> 2448f711: the play grade; -> 323e54e5: the sprint clip, above; a3761537 -> 799041b1: its own sprint, above)
   }, 300000);
 
   it('a dungeon is indoors: building levels in a room kit, the goals laid in their rooms, made by the run', () => {
@@ -441,7 +458,8 @@ describe('composed: a party RPG round its town, its castle and its dungeon', () 
     expect(pages.map((m) => (m.play?.rpg?.encounters ?? []).length)).toEqual([0, 1, 1]);
     const exitsOf = (m) => m.game.mechanics.filter((x) => x.kind === 'reach-exit').map((x) => x.exit);
     // (the first block keeps the wilds' save point where the party comes in from the town)
-    expect(pages.map(exitsOf)).toEqual([['gate-e', 'back', 'save'], ['gate-w', 'gate-e'], ['gate-w', 'on']]);
+    // (and each lists its way on first, then the way back it was entered by: levels.js stageWays)
+    expect(pages.map(exitsOf)).toEqual([['gate-e', 'back', 'save'], ['gate-e', 'gate-w'], ['gate-w', 'on']]);
     // (on the wilds, every block a pack stands in rolls them: the first, where the town opens on them, none)
     const field = levelSteps(S).filter((s) => s.key.startsWith(`level-${ids[1]}-`)).map((s) => s.order.manifest.play?.rpg?.random?.sets);
     expect(field.slice(1).every((sets) => Array.isArray(sets) && sets.length > 0)).toBe(true);

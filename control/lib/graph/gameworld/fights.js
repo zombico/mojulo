@@ -53,13 +53,13 @@ export function castRoles(G) {
   const read = ids.map((id) => {
     const c = FOE_CLASSES[B[id].class];
     let ok = !!c; try { resolveFoe(specOf(B[id])); } catch { ok = false; /* an entry the shelf cannot stand plays no role */ }
-    return { id, ok, rank: B[id].rank ?? 'minion', shoots: ['shot', 'lob'].includes(c?.attack?.kind), calls: c?.attack?.kind === 'call', downs: c?.toll?.downs ?? 1, counters: c?.mind?.aggressiveness === 'opportunist' };
+    return { id, ok, rank: B[id].rank ?? 'minion', shoots: ['shot', 'lob'].includes(c?.attack?.kind), calls: c?.attack?.kind === 'call', downs: c?.toll?.downs ?? 1 };
   }).filter((x) => x.ok);
   const melee = read.filter((x) => !x.shoots && !x.calls), low = melee.filter((x) => x.rank === 'minion');
   const grunt = ((low.length ? low : melee).slice().sort((a, b) => a.downs - b.downs)[0] ?? read[0])?.id ?? ids[0];
   const shooter = read.find((x) => x.shoots)?.id ?? grunt;
-  // (the toughest that is cut by a string: the counter that stuffs every swing is left to the casting call)
-  const tough = melee.filter((x) => x.id !== grunt && !x.counters).sort((a, b) => b.downs - a.downs)[0]?.id;
+  // (the toughest that is cut by a string)
+  const tough = melee.filter((x) => x.id !== grunt).sort((a, b) => b.downs - a.downs)[0]?.id;
   const elite = read.find((x) => x.rank === 'elite')?.id ?? tough ?? grunt;
   const boss = read.find((x) => x.rank === 'boss')?.id ?? read.find((x) => x.rank === 'miniboss')?.id ?? elite;
   return { grunt, shooter, elite, boss };
@@ -90,8 +90,11 @@ export const fightWaves = (G, kind, waves = null) => fightCast(G, kind, waves).m
 export function fightPlacements(G, room, waves, { tag = 'f' } = {}) {
   const A = room.anchors, c = A.ring?.at ?? [0, 0, 0], counts = {}, B = bestiaryOf(G ?? {}), R = castRoles(G);
   const cast = waves.map((w) => (Array.isArray(w) ? w : Object.entries(w).map(([eid, n]) => ({ eid, n, role: eid === R.shooter && eid !== R.grunt ? 'shooter' : null }))));
-  const perches = A.foes.filter((s) => (s[2] ?? 0) > 0.5 && !(A.boss && s[0] === A.boss[0] && s[1] === A.boss[1]));
-  const rifts = A.rifts ?? [], ground = rifts.length ? [] : A.foes.filter((s) => (s[2] ?? 0) <= 0.5);
+  // (a spot's height over the room's own floor, the ring's: a room a storey up stands its foes on its floor, not on the
+  // ground under it)
+  const z0 = c[2] ?? 0, up = (s) => (s[2] ?? z0) - z0;
+  const perches = A.foes.filter((s) => up(s) > 0.5 && !(A.boss && s[0] === A.boss[0] && s[1] === A.boss[1]));
+  const rifts = A.rifts ?? [], ground = rifts.length ? [] : A.foes.filter((s) => up(s) <= 0.5);
   // the rifts' spots in turn: the first of each, then the second of each
   const riftSpots = [];
   for (let k = 0; rifts.some((q) => q.spots[k]); k++) for (const q of rifts) if (q.spots[k]) riftSpots.push(q.spots[k]);
@@ -105,7 +108,7 @@ export function fightPlacements(G, room, waves, { tag = 'f' } = {}) {
       if (role === 'boss' && A.boss) at = A.boss;
       else if (role === 'shooter' && free.length) at = free.shift();
       else if (f < floor.length) at = floor[f++];
-      else { const a = (2 * Math.PI * ringed++) / list.length + w * 0.7, d = (A.ring?.r ?? 3) + 1; at = [r3(c[0] + d * Math.cos(a)), r3(c[1] + d * Math.sin(a)), 0]; }
+      else { const a = (2 * Math.PI * ringed++) / list.length + w * 0.7, d = (A.ring?.r ?? 3) + 1; at = [r3(c[0] + d * Math.cos(a)), r3(c[1] + d * Math.sin(a)), z0]; }
       // (the rank its role stands it at, where the entry's own is lower)
       const as = ROLE_RANK[role], rank = as && RANK_ORDER.indexOf(as) > RANK_ORDER.indexOf(B[eid]?.rank ?? 'minion') ? as : null;
       return { id: `foe-${eid}-${tag}${tag === 'f' ? '' : 'f'}${counts[eid]}`, eid, at: at.slice(), heading: r3(Math.atan2(c[1] - at[1], c[0] - at[0])), ...(rank ? { rank } : {}) };

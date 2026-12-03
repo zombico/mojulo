@@ -595,7 +595,8 @@ export const withWaveHand = (keys, twists) => keys.map((k, i) => (i && twists[i 
 
 // ─── The tune ─────────────────────────────────────────────────────────────
 // the body controls by group (a group word is an aggregate over its keys; `arms` over the two arm thicknesses, so the
-// arms' LENGTH is `armLength`, as the legs' is `legs`),
+// arms' LENGTH is `armLength`, as the legs' is `legs`; `hands` the hands' size, palm and digits whole about the wrist,
+// for a body whose arms are thickened past the cast's (a brute's plated forearms), so the hand is the arm's),
 // the lab's exploration limits (comfortable, not a wall) and its three MOVES. A move earns a slot by demonstrated need,
 // never by list; do not quote this list's length. One resolver with the face (ratio-controls.js).
 export const HERO_MOVES = Object.freeze({
@@ -605,19 +606,19 @@ export const HERO_MOVES = Object.freeze({
 });
 export const TUNE = ratioControls({
   label: 'tune',
-  groups: { scale: ['stature'], lengths: ['torso', 'neck', 'legs', 'armLength'], widths: ['shoulders', 'waist', 'hips', 'depth'], head: ['head'], limbs: ['upperArm', 'forearm', 'thigh', 'calf'], neckGirth: ['neckGirth'] },
+  groups: { scale: ['stature'], lengths: ['torso', 'neck', 'legs', 'armLength'], widths: ['shoulders', 'waist', 'hips', 'depth'], head: ['head'], limbs: ['upperArm', 'forearm', 'thigh', 'calf'], neckGirth: ['neckGirth'], hands: ['hands'] },
   aggregates: { arms: ['upperArm', 'forearm'] },
   moves: HERO_MOVES,
   ranges: { stature: [0.85, 1.15], torso: [0.85, 1.15], neck: [0.85, 1.15], legs: [0.85, 1.15], armLength: [0.8, 1.15], head: [0.85, 1.15],
     shoulders: [0.8, 1.25], waist: [0.8, 1.2], hips: [0.85, 1.2], depth: [0.85, 1.2],
-    upperArm: [0.65, 1.5], forearm: [0.65, 1.5], thigh: [0.65, 1.5], calf: [0.65, 1.5], neckGirth: [0.7, 1.3] },
+    upperArm: [0.65, 1.5], forearm: [0.65, 1.5], thigh: [0.65, 1.5], calf: [0.65, 1.5], neckGirth: [0.7, 1.3], hands: [0.8, 1.4] },
 });
 export const { GROUPS: TUNE_GROUPS, KEYS: TUNE_KEYS, AGGREGATE_KEYS: TUNE_AGGREGATE_KEYS, RANGES: TUNE_RANGES, MOVE_NAMES: HERO_MOVE_NAMES } = TUNE;
 /** Resolve a tune spec to every TUNE_KEYS ratio, plus `from` when a move named it (see ratio-controls.js). */
 export const resolveTune = TUNE.resolve;
 /** The controls that came after heroes were stored: a stored tune carries one only when it is moved off 1, so a hero
  * that never names it keeps its record byte for byte (the record seeds the face's tracks: anime-face-tracks faceSeed) */
-export const SPARSE_TUNE_KEYS = Object.freeze(['armLength', 'neckGirth']);
+export const SPARSE_TUNE_KEYS = Object.freeze(['armLength', 'neckGirth', 'hands']);
 /** a resolved tune as a hero record stores it: every control at its value but the sparse ones at 1 */
 export const storedTune = (tune) => Object.fromEntries(Object.entries(tune).filter(([k, v]) => !(SPARSE_TUNE_KEYS.includes(k) && v === 1)));
 /** Error strings for a tune spec (empty = valid). */
@@ -737,7 +738,8 @@ export function heroPlan({ cast = 'canonical', register = 'round', girth = 1, he
   // radial scale: the hero robot's big rounded glove); 1 is exact
   // (and the plan's own `hands`: the hands' size over the cast's, the palm and the digits whole with their joints, a kin's
   // card's word, beast/cards.js; 1 is exact)
-  const handSize = (preset?.hands ?? 1) * (CF?.hands ?? 1) * hands, handPuff = (preset?.puff ?? 1) * (CF?.puff ?? 1);
+  // (and the tune's `hands`: the hand sized to the arm a tune thickened; 1 is exact)
+  const handSize = (preset?.hands ?? 1) * (CF?.hands ?? 1) * hands * TN.hands, handPuff = (preset?.puff ?? 1) * (CF?.puff ?? 1);
   // (a cast's `wristLen`: the hand stood further off the wrist by that share of its length, hero-hand.js; the knuckles out with it)
   J.knuckles = R(add(J.wrist, mul(unit(add(J.wrist, mul(J.elbow, -1))), 0.09 * X * handSize * (1 + (preset?.wristLen ?? 0)))));
   const joints = Object.fromEntries(Object.entries(J).filter(([k]) => !['pelvisHub', 'navel', 'neckHub', 'headBase', 'headTop'].includes(k)));

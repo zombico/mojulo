@@ -692,7 +692,10 @@ export function withBuildings(payload, manifest, ctx = {}) {
   })() : null;
   const offStreet = (x, y) => ST && Math.abs(x - ST.site.trailX(y)) < ST.span.half + 0.2;
   // the street's stretch: from before its first house to past its last, along the trail
-  const streetRange = (ys) => [Math.max(0, Math.min(...ys) - 6), Math.min(ST.site.D, Math.max(...ys) + 6)], planned = [];
+  const streetRange = (ys) => [Math.max(0, Math.min(...ys) - 6), Math.min(ST.site.D, Math.max(...ys) + 6)], planned = [], ward = [];
+  // (a walled town's curtain takes in the civic buildings that stand by its street too, a castle's keep among them, not
+  // its houses alone: those within WARD metres of them)
+  const WARD = 25, wardRange = (ys, more) => { const [y0, y1] = streetRange(ys), near = more.filter((y) => y > y0 - WARD && y < y1 + WARD); return near.length ? streetRange([...ys, ...near]) : [y0, y1]; };
   // the walls a fortified street closes it with (town.walls): true, the town's own, from its building language
   // (out-fortress.js fortOfLanguage); else the fortification named
   const wallsOf = (y0, y1) => streetWalls(ST.site, ST.span, { y0, y1, taken, ground: (x, y) => ground(x, y), fort: manifest.town.walls === true ? fortOfLanguage(ST.L, manifest.town.seed ?? manifest.seed ?? 1) : manifest.town.walls, seed: manifest.town.seed ?? manifest.seed ?? 1 });
@@ -821,6 +824,7 @@ export function withBuildings(payload, manifest, ctx = {}) {
       // kept clear of what grows)
       if (composedOf(b) || E) { const x0 = Math.min(...rects.map((R0) => R0[0])), x1 = Math.max(...rects.map((R0) => R0[2])), y0 = Math.min(...rects.map((R0) => R0[1])), a = F.toWorld([x0 - 1, y0 - YARD]), c = F.toWorld([x1 + 1, y0]); reserved.push([Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[0], c[0]), Math.max(a[1], c[1])].map(r5)); }
       if (ST && String(id).startsWith('town-')) planned.push(T[1]);
+      else if (ST && CIVIC_USES.has(b.use)) ward.push(T[1]);
       // (ITS OWN GROUND, a composed building's that is not set into a slope: it clears a level place on the land a
       // margin wider than itself, its yard before its front, and lays its apron there, era/grade.js; the land eases up
       // or down to it round its edge, and nothing grows on it)
@@ -1324,7 +1328,7 @@ export function withBuildings(payload, manifest, ctx = {}) {
   }
   // (planning: the walls' ground too, era/stage-walls.js)
   if (ctx.planOnly && ST && planned.length && manifest.town.walls) {
-    const [y0, y1] = streetRange(planned);
+    const [y0, y1] = wardRange(planned, ward);
     reserved.push(...wallsOf(y0, y1).keep.map((B) => B.map(r5)));
   }
   if (ctx.planOnly) return { reserved, ...(grades.length ? { grade: grades, placed } : {}) };
@@ -1349,7 +1353,7 @@ export function withBuildings(payload, manifest, ctx = {}) {
       // THE WALLS (town.walls, era/stage-walls.js): the street closed by its fortification, a gatehouse at each end, its
       // curtain and towers behind the houses, painted in the town's paint and light, each a collider (its gates open)
       if (manifest.town.walls) {
-        const Wl = wallsOf(y0, y1), Pw = paintRaw(kitId, manifest.town?.paint);
+        const Wl = wallsOf(...wardRange(doors.map((d) => d.at[1]), anchors.filter((a) => a.kind === 'building' && CIVIC_USES.has(a.use) && !String(a.id).includes('town-')).map((a) => a.at[1]))), Pw = paintRaw(kitId, manifest.town?.paint);
         for (const P of Wl.pieces) {
           // (on a gritty cube, dressed as its houses are: each face its stone's or its render's relief, era/town-dress.js)
           for (const f of P.faces) { const nn = unit(cross(sub3(f.corners[1], f.corners[0]), sub3(f.corners[f.corners.length - 1], f.corners[0]))), F0 = { ...quad(f.corners, 'town:wall', Pw(f.group ?? 'str:stone', Math.min(1, (f.value ?? 0.6) * lit(nn)))), normal: P3(nn), outNormal: P3(nn) }; faces.push(manifest.town.dress ? dressTownFace(F0, f.group ?? 'str:stone', manifest.town.dress) : F0); }

@@ -71,9 +71,9 @@ export function readRadarLook(r) {
   return { ...r };
 }
 
-export function hudToMana(rows, { register = null, hero = true, heroBar = true, touch = false, radar = null, boss = false, style = false, immersive = style, vitals = null } = {}) {
+export function hudToMana(rows, { register = null, hero = true, heroBar = true, touch = false, radar = null, boss = false, style = false, immersive = style, vitals = null, heroName = null } = {}) {
   const { widgets } = normalizeHud(Array.isArray(rows) ? rows : [], register ? { register } : {});
-  const vars = {}, keyOf = new Map(), gates = [], banners = [], toasts = [], lines = {};
+  const vars = {}, keyOf = new Map(), gates = [], banners = [], toasts = [], places = [], lines = {};
   const varKey = (name) => { if (!keyOf.has(name)) { const k = `v${keyOf.size}`; keyOf.set(name, k); vars[k] = name; } return keyOf.get(name); };
   const bySlot = Object.fromEntries(HUD_SLOTS.map((s) => [s, []]));
   // a row that is gated (a part's id, its phases) or timed stands while the host says so
@@ -94,10 +94,12 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
       else if (w.as === 'clock') bySlot[w.slot].push({ use: 'timer', props: { seconds: value, ...(label ? { label } : {}) }, ...gate(w, i) });
       // (money is a coin and a figure, never the word beside a number: the shape is the label)
       else if (w.as === 'counter' && MONEY.test(String(label || w.var).trim())) bySlot[w.slot].push({ use: 'counter', props: { label: '', value, icon: 'coin' }, ...gate(w, i) });
-      else if (w.as === 'counter') { const icon = iconOf(label) ?? iconOf(w.var); bySlot[w.slot].push({ use: 'counter', props: { label, value, ...(icon ? { icon } : {}) }, ...gate(w, i) }); }
+      else if (w.as === 'counter') { const icon = (w.icon ? iconOf(w.icon) : null) ?? iconOf(label) ?? iconOf(w.var); bySlot[w.slot].push({ use: 'counter', props: { label, value, ...(icon ? { icon } : {}) }, ...gate(w, i) }); }
       else bySlot[w.slot].push({ use: 'stat', props: { label, value }, ...gate(w, i) });
     } else if (immersive && (w.kind === 'banner' || w.kind === 'toast')) return;   // (no passing words either: the play says it)
     else if (w.kind === 'banner') banners.push({ on: w.on, text: w.text, ...(w.sub ? { sub: w.sub } : {}), ...cond(w) });
+    // (a place, a location toast: its name and its quiet line at the side, one at a time, standing its seconds)
+    else if (w.kind === 'toast' && w.place) places.push({ on: w.on, text: w.text, ...(w.sub ? { sub: w.sub } : {}), ttl: w.ttl, ...cond(w) });
     else if (w.kind === 'toast') {
       if (!lines[w.slot]) lines[w.slot] = `l${Object.keys(lines).length}`;
       toasts.push({ ...(w.var ? { var: w.var } : { on: w.on }), text: w.text, ttl: w.ttl, line: lines[w.slot], ...cond(w) });
@@ -130,6 +132,8 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
     const align = slot.endsWith('left') ? 'start' : slot.endsWith('right') ? 'end' : 'center', corner = slot.includes('-');
     regions.push({ use: 'region', props: { at: slot, variant: corner && !immersive ? 'scrim' : 'bare' }, children: kids.length === 1 ? kids : [{ use: 'stack', props: { dir: 'column', gap: 'tight', align }, children: kids }] });
   }
+  // (the places at the left, under the corner's parts: a toast each, held its seconds; a HUD with none carries none)
+  if (places.length) regions.push({ use: 'region', props: { at: 'left', variant: 'bare' }, children: [{ use: 'moments', props: { rows: B('places'), as: 'toast', hold: Math.max(...places.map((p) => p.ttl)), read: 1.5 } }] });
   if (hero) {
     // THE PILOT, at the bottom left: the health a strip in cells (the level's health row folded in, else its own), its
     // sprint thin under it, the slow-motion's charge beside them; resting while full
@@ -138,6 +142,8 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
     if (!cluster && heroBar) regions.unshift({ use: 'region', props: { at: 'bottom-left', variant: immersive ? 'bare' : 'scrim', rest: B('hero.rest') }, children: [{ use: 'stack', props: { dir: 'row', gap: 'normal', align: 'center' }, children: [
       { use: 'charge', props: { value: B('focus.value'), state: B('focus.state'), icon: 'clock', label: B('focus.label') }, when: B('focus.on') },
       { use: 'stack', props: { gap: 'tight' }, children: [
+        // (its name over its health, where the game calls the hero something: characters.hero.called)
+        ...(heroName ? [{ use: 'text', props: { value: heroName, role: 'label' } }] : []),
         { use: 'bar', props: { ...hp, variant: 'hp', segments: 4, size: 'large', figures: false }, ...(hpStrip ? hpStrip.gate : { when: B('hero.hasHp') }) },
         { use: 'bar', props: { value: B('hero.stamina'), max: B('hero.staminaMax'), variant: 'stamina', size: 'thin', figures: false }, when: B('hero.sprints') },
       ] },
@@ -162,13 +168,13 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
     { use: 'text', props: { value: B('style.name'), role: 'numeral' } },   // (a numeral: marked as it changes, so the host's motion plays)
     { use: 'text', props: { value: B('style.combo'), role: 'numeral' }, when: B('style.combo') },
   ] }] });
-  return { spec: { screens: {}, hud: { use: 'hud', children: [...layers, ...regions] } }, feed: { rows: { vars, gates, banners, toasts, lines: Object.values(lines) }, ...(hero ? { hero: true, ...(hpStrip ? { hpVar: hpStrip.k } : {}) } : {}), ...(style ? { style: true } : {}), ...(immersive ? { immersive: true } : {}), ...(cluster ? { vitals: { ...vitals, hp: vitHp ? { value: vitHp.value, max: vitHp.max } : { value: 'hero.hp', max: 'hero.hpMax', has: 'hero.hasHp' } } } : {}) } };
+  return { spec: { screens: {}, hud: { use: 'hud', children: [...layers, ...regions] } }, feed: { rows: { vars, gates, banners, toasts, lines: Object.values(lines), ...(places.length ? { places } : {}) }, ...(hero ? { hero: true, ...(hpStrip ? { hpVar: hpStrip.k } : {}) } : {}), ...(style ? { style: true } : {}), ...(immersive ? { immersive: true } : {}), ...(cluster ? { vitals: { ...vitals, hp: vitHp ? { value: vitHp.value, max: vitHp.max } : { value: 'hero.hp', max: 'hero.hpMax', has: 'hero.hasHp' } } } : {}) } };
 }
 
 /** A level's `manaHud` in a look (a mana-ui preset's name, a card's, or a theme object): its rows are the level's own. */
-export function levelHud(theme, { screen = null, radar = null, style = false, ways = null, vitals = null, count = false } = {}) {
+export function levelHud(theme, { screen = null, radar = null, style = false, ways = null, vitals = null, count = false, heroName = null } = {}) {
   const base = typeof theme === 'string' && !THEMES[theme] ? cardTheme(theme) : theme ?? 'console';
   const portrait = !!screen && (screen === 'phone' || screen.pole === 'phone' || screen.orientation === 'portrait');
   const R = readRadarLook(radar);
-  return { rows: 'events', theme: portrait ? (typeof base === 'string' ? { from: base, distance: 'hand' } : { ...base, distance: 'hand' }) : base, ...(R ? { radar: R } : {}), ...(style ? { style: true } : {}), ...(ways ? { ways } : {}), ...(vitals ? { vitals } : {}), ...(count ? { count: true } : {}) };
+  return { rows: 'events', theme: portrait ? (typeof base === 'string' ? { from: base, distance: 'hand' } : { ...base, distance: 'hand' }) : base, ...(R ? { radar: R } : {}), ...(style ? { style: true } : {}), ...(ways ? { ways } : {}), ...(vitals ? { vitals } : {}), ...(count ? { count: true } : {}), ...(heroName ? { heroName } : {}) };
 }

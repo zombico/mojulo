@@ -6,7 +6,8 @@
       "subtitle": "配置 mojulo 可调用的 LLM 提供商密钥，以及此界面的语言。",
       "tabs": {
         "llm": "LLM 密钥",
-        "language": "语言设置"
+        "language": "语言设置",
+        "credits": "制作人员"
       },
       "form": {
         "addKey": "添加密钥",
@@ -44,6 +45,18 @@
         "title": "语言设置",
         "description": "选择在控制平面界面中使用的语言。",
         "label": "界面语言"
+      },
+      "credits": {
+        "title": "制作人员",
+        "description": "你在自己制作的游戏中的署名方式。每个新游戏都会把它保存在自己的配方中，因此在任何机器上署名都相同。",
+        "by": "署名为",
+        "byHint": "名字、别名或标签。你的游戏会显示 \"A game by\" 加上这个名字。",
+        "agent": "智能体标签（可选）",
+        "agentHint": "显示在 mojulo studio 旁边，例如 \"with Claude\"。留空则只显示工作室。",
+        "save": "保存",
+        "saving": "保存中…",
+        "saved": "已保存",
+        "saveError": "保存失败"
       }
     }
   },

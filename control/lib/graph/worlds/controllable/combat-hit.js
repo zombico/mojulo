@@ -180,7 +180,9 @@ export function buildCombatHit(E) {
   // hit into the target's combo (it CONTINUES while the target is stunned / airborne, or links
   // inside `reset` after a stunning hit; else it is a fresh count of 1) and returns the scaled
   // damage. A target with no combo config gets its number straight back.
+  // A body's ARMOR (`rule.armor`, a share: Galaxy Boy's chest, gameworld/galaxy-gear.js) scales what it takes first.
   function comboDamage(tg, dmg) {
+    if (tg.rule && tg.rule.armor > 0 && tg.rule.armor < 1) dmg *= tg.rule.armor;
     const C = tg.comboCfg; if (!C) return dmg;
     const cont = tg.staggerT != null || !!tg.juggle || (!!tg.comboLive && tg.comboT <= C.reset);
     const k = cont ? (tg.comboHits || 0) : 0;
@@ -336,7 +338,9 @@ export function buildCombatHit(E) {
       if (e.staggerT == null && e.comboLive && e.comboT > C.reset) { e.comboLive = false; e.comboHits = 0; e.comboScale = 1; }
     }
     if (e.staggerT == null) {
-      if (e.poise < e.poiseMax) e.poise = Math.min(e.poiseMax, e.poise + (e.poiseRegen || 0) * dt);
+      // (opt-in `poiseDelay`, the body's: a chip's poise waits that long before it refills, Elden Ring's stance)
+      if (e.poiseWait > 0) e.poiseWait = Math.max(0, e.poiseWait - dt);
+      else if (e.poise < e.poiseMax) e.poise = Math.min(e.poiseMax, e.poise + (e.poiseRegen || 0) * dt);
       return false;
     }
     const inKnockdown = e.reactClip === 'topple' || e.reactClip === 'downpause' || e.reactClip === 'getup';
@@ -416,6 +420,7 @@ export function buildCombatHit(E) {
       ent.toppleDur = Number.isFinite(ent.body.toppleDur) ? ent.body.toppleDur : ent.staggerDur * 1.3;       // sec: the topple FALL (hit -> the heap)
       ent.getupDur = Number.isFinite(ent.body.getupDur) ? ent.body.getupDur : ent.staggerDur * 1.4;          // sec: the getup RISE (heap -> back on its feet)
       ent.wakeGuard = Number.isFinite(ent.body.wakeGuard) ? ent.body.wakeGuard : 0;                          // sec of post-knockdown invincibility (R20.4; 0 = none)
+      if (Number.isFinite(ent.body.poiseDelay)) { ent.poiseDelay = ent.body.poiseDelay; ent.poiseWait = 0; }   // sec a chip waits before the refill (opt-in: no field without it)
       ent.downPause = Number.isFinite(ent.body.downPause) ? ent.body.downPause : 2;                           // sec lying TOPPLED + vulnerable before the getup (i-frames start on the RISE)
       // R23 BOOST ARMOR: stun-resist LEVEL while boosting (each level halves incoming stun; lv1 →
       // a full-stun hit no longer breaks poise in one). Read by boostStunFactor at hit time, gated
