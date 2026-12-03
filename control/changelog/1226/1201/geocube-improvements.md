@@ -341,3 +341,14 @@
   gently, a hub's spokes stand round its home, and an open world is one ring. A zone reached only aboard (an isle)
   stands two steps out across the sea or the sky. Only the seed turns the whole. From here a page can read every
   other zone's bearing and distance. No page draws from it yet.
+- **A zone's far signature** (`gameworld/far-signature.js` `farSignature`, `farSignatures`): what a megaworld's zone
+  looks like from another zone's horizon, read from its own level and never written by hand. It reads the zone's first
+  outdoor stage, its kit resolved as the stage builder resolves it, and gives:
+  - the ramps it is painted in;
+  - its silhouette (`FAR_SILHOUETTES`): mesas for an airless or dune world, the sea for a coast, a deep tree line for a
+    forest or grove, a massif for an upland, crags for bare rock, else peaks;
+  - its landmark: a building's (a crypt's ruin, a castle's keep), its goal's place, or a town's spire;
+  - its ridge and tree heights (the scale the backdrop sizes by), its snow and its water.
+
+  A zone with no outdoor ground of its own (a dungeon) stands as its landmark in the world's look. Nothing paints from
+  it yet.
