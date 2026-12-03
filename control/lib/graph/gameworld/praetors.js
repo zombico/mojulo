@@ -84,7 +84,7 @@ const LEG_WORDS = ['support', 'stance', 'stagger', 'heelL', 'heelR'];
 /** THE GROUND A PRAETOR'S WALK COVERS: its walk's metres a cycle at its tier's 1 (the hero door's walk on its row's dials,
  *  measured on its cast's body: hero-motion.js heroLocomotion, the stance foot's travel), so its pace on the field is
  *  its own walk's and its feet never slide (praetorPace). praetors.test.js measures one again; the deep sweep all */
-export const PRAETOR_STRIDE = f({ svothrir: 0.784, volgoth: 0.884, caillus: 0.876, horthval: 0.794, hokkori: 0.805, nekros: 0.805, steelhead: 0.857, morguis: 0.691 });
+export const PRAETOR_STRIDE = f({ svothrir: 0.784, volgoth: 0.781, caillus: 0.876, horthval: 0.794, hokkori: 0.805, nekros: 0.805, steelhead: 0.857, morguis: 0.691 });
 /** a Praetor's pace on the field: { speed, stride } its own walk's at its tier (its cycle's ground over its seconds) */
 export const praetorPace = (id) => {
   const P = rowOf(id), seconds = { ...PRAETOR_WALK, ...(P.walk ?? {}) }.seconds, stride = PRAETOR_STRIDE[id] * P.tier;
@@ -212,8 +212,9 @@ export const PRAETORS = f({
       'serpent-spit': f({ pattern: 'venom', says: 'the hide hood spreads like a cobra\'s; he spits, and where it lands is marked' }),
     }),
     phases: f([
-      f({ moves: f({ 'adder-thrust': 3, 'hide-sweep': 2, 'shield-drive': 1 }), tempo: 2.6 }),
-      f({ below: 0.5, moves: f({ 'adder-thrust': 3, 'hide-sweep': 2, 'shield-drive': 1, 'serpent-spit': 2 }), tempo: 2 }),
+      // (he presses: a breath between his moves where he waited two and a half (2026-12-03), the spit his from the first)
+      f({ moves: f({ 'adder-thrust': 3, 'hide-sweep': 2, 'shield-drive': 1, 'serpent-spit': 1 }), tempo: 1.8 }),
+      f({ below: 0.5, moves: f({ 'adder-thrust': 3, 'hide-sweep': 2, 'shield-drive': 2, 'serpent-spit': 2 }), tempo: 1.4 }),
     ]),
     lines: f({ enter: 'Volgoth, the Second Praetor', phases: f(['The serpent rears']) }),
     // (his SHIELD: a blow at his front is blocked while he stands between his moves, two blocked break it open, and he turns slowly behind it; struck
@@ -243,6 +244,9 @@ export const PRAETORS = f({
     // drawn wide behind him, then swung across at chest height; the Shield Drive set low behind the shield, then driven in
     // with the whole body behind it; the Serpent's Spit reared back, the chin up, then the head struck forward. Every one
     // from the gladiator's sunk hips, never stood up out of them
+    // (every key of them laid over his whole guard, `onStance`: what a key does not say, its hips' depth, its trunk's
+    // hinge, its head, is his guard's, so no blow stands him up out of it)
+    onStance: true,
     poses: f({
       lunge: f({ wound: f({ crouch: 0.6, spine: f({ lean: f(['forward', 0.2]), twist: f(['right', 0.42]) }), armR: A(0.5, -0.45, -0.74), elbowR: 70, armL: A(-0.28, 0.62, -0.73), elbowL: 20, head: f({ pitch: -6 }) }),
         struck: f({ crouch: 0.52, spine: f({ lean: f(['forward', 0.5]), twist: f(['left', 0.3]) }), armR: A(0.1, 0.72, -0.69), elbowR: 0, armL: A(-0.6, 0.25, -0.5), elbowL: 50, head: f({ pitch: -10 }) }) }),
@@ -250,12 +254,14 @@ export const PRAETORS = f({
         struck: f({ crouch: 0.52, spine: f({ twist: f(['left', 0.5]), lean: f(['forward', 0.15]) }), armR: A(-0.42, 0.62, -0.66), elbowR: 6, armL: A(-0.6, -0.2, -0.6), elbowL: 40, head: f({ pitch: 0 }) }) }),
       charge: f({ wound: f({ crouch: 0.6, spine: f({ lean: f(['forward', 0.35]) }), armL: A(-0.15, 0.75, -0.64), elbowL: 15, armR: A(0.4, -0.6, -0.7), elbowR: 60, head: f({ pitch: -10 }) }),
         struck: f({ crouch: 0.52, spine: f({ lean: f(['forward', 0.6]) }), armL: A(-0.1, 0.85, -0.52), elbowL: 10, armR: A(0.45, -0.55, -0.7), elbowR: 70, head: f({ pitch: -14 }) }) }),
-      venom: f({ wound: f({ crouch: 0.4, spine: f({ arch: 0.3 }), armR: A(0.45, 0.3, -0.84), elbowR: 40, armL: A(-0.4, 0.5, -0.77), elbowL: 20, head: f({ pitch: -24 }) }),
+      venom: f({ wound: f({ crouch: 0.52, spine: f({ arch: 0.22 }), armR: A(0.45, 0.3, -0.84), elbowR: 40, armL: A(-0.4, 0.5, -0.77), elbowL: 20, head: f({ pitch: -24 }) }),
         struck: f({ crouch: 0.46, spine: f({ lean: f(['forward', 0.45]) }), armR: A(0.45, 0.35, -0.82), elbowR: 40, armL: A(-0.45, 0.55, -0.3), elbowL: 55, head: f({ pitch: 10 }) }) }),
     }),
     // (his walk a serpent's and a gladiator's: wide-based, the knees deep, low and long and smooth, the body carried level
     // and leaning in, no roll, no hurry)
-    walk: f({ stepWidth: 0.4, stanceKnee: 42, strideLength: 0.52, swingLift: 26, hipSway: 0.05, pelvisRot: 6, shoulderRot: 5, weightShift: 0.4, lean: 0.26, tilt: 14, seconds: 1.45 }),
+    // (2026-12-03: lower, the knees deeper and the trunk further over them, the arms kept in to the shield and the spear,
+    // where at 42° and 0.26 he walked tall between his crouches; a quicker cycle, so the shorter step keeps his pace)
+    walk: f({ stepWidth: 0.42, stanceKnee: 56, strideLength: 0.5, swingLift: 24, armSwing: 2, elbowBase: 55, elbowSwing: 2, hipSway: 0.05, pelvisRot: 6, shoulderRot: 5, weightShift: 0.4, headLevel: 8, lean: 0.38, tilt: 18, seconds: 1.3 }),
     // (the character door's words, read off the drawing and the operator's notes: a lean frame drawn tall and upright, a
     // V of broad silver pauldrons; a bear's head worn over his own (its skull, snout, ears and the upper jaw's fangs over
     // his brow, laid as kit on the head: hand-placed, re-placed if the head's tune changes), the hood its pelt down the
@@ -965,7 +971,9 @@ export function praetorClips(id) {
   const stance = P.stance ? copy(P.stance) : copy(PRAETOR_STANCE).map((k) => (hand === 'left' ? mirrorPose(k) : k));
   const C = windClips(pats, { hand, own: P.poses ? copy(P.poses) : null, rest: stance[0] });
   // (every key of its blows on its stance's feet, where the key does not plant its own)
-  const legs = legsOf(stance[0]), planted = (k) => (LEG_WORDS.some((w) => w in k) ? k : { ...k, ...legs });
+  // (a row ON ITS STANCE, `onStance`: every key over its whole guard, what the key does not say the guard's, its spine's
+  // words one by one, so a key that twists him keeps the guard's lean)
+  const legs = legsOf(stance[0]), planted = (k) => (P.onStance ? { ...copy(stance[0]), ...k, spine: { ...copy(stance[0].spine ?? {}), ...(k.spine ?? {}) } } : LEG_WORDS.some((w) => w in k) ? k : { ...k, ...legs });
   // (its BLOW: its first blow's wind-up and strike through, from its stance and back to it, a swing state's one-shot:
   // wound by a third, struck by two thirds, where its mind's blow lands; the cleave's where it has one)
   const bp = pats.includes('cleave') && C.strike_cleave ? 'cleave' : pats.find((p) => C[`strike_${p}`]);

@@ -358,7 +358,7 @@
   and 5.1 m/s for the first three) over a jog's stride, so its feet slid and it read as a body that only follows the
   knight. Its pace is now its walk's: the ground its walk covers a cycle (praetors.js `PRAETOR_STRIDE`, measured on its
   cast's body as the hero door walks its row's dials), at its tier, over the walk's seconds (`praetorPace`; Svothrir
-  0.62 m/s, Caillus 0.71, Volgoth 0.78), its stride the same ground, so its feet stay planted; it closes on the knight
+  0.62 m/s, Caillus 0.71, Volgoth 0.72), its stride the same ground, so its feet stay planted; it closes on the knight
   with its lunges and charges. A Praetor walked faster is its row's walk words (`seconds`, `strideLength`).
 - A blow is seen, given and taken. The Warrior flinches when he is struck, on his own stagger (the world's `moves`: its
   people take blows on their own rigs), the stick not his for a third of a second, then stands invincible a second, his
@@ -448,3 +448,8 @@
   between piers of black iron, its walls a weathered hill-stone laid as random ashlar, and the tower's alarm bell hung
   high in a frame of black iron before the breach (a focus's new `bell`, era/crypt.js). The demo carries it as its fourth
   level.
+- Volgoth fights from his crouch. Every key of his blows is laid over his whole guard (a Praetor row's new `onStance`:
+  what a key does not say, its hips' depth, its trunk's hinge and lean, its head, is the guard's), so no thrust, sweep,
+  drive or spit stands him up out of it; the spit's rear is lower. He walks lower, the knees deeper and the trunk further
+  over them, at the same pace on a quicker step. He presses: a move every 1.8 seconds where it was 2.6, the spit his from
+  the first, and every 1.4 below half his life.
