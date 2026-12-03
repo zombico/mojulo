@@ -137,8 +137,11 @@ describe('a composed horizon, painted (planHorizon)', () => {
     expect(() => readBackdrop({ slots: [slot({ turn: 9 })] })).toThrow(/turn is/);
     expect(() => readBackdrop({ slots: [slot({ signature: { silhouette: 'volcano' } })] })).toThrow(/far signature/);
     const P = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', trail: { backdrop: { slots: [slot({}), slot({ turn: 1.2, signature: { look: look('#aa6644') } })] } } });
-    const keys = P.faces.filter((f) => f.group === 'isekai:mound' && f.texture.startsWith('heromound:')).map((f) => f.texture);
-    expect(keys.some((k) => k.includes('336633'))).toBe(true);
-    expect(keys.some((k) => k.includes('aa6644'))).toBe(true);
+    // (each zone in its own colours, cast over the page's stone: two zones of two looks, two paintings)
+    const keys = new Set(P.faces.filter((f) => f.group === 'isekai:mound' && f.texture.startsWith('heromound:')).map((f) => f.texture));
+    const same = assembleStageScene({ kind: 'stage', kit: 'isekai-meadow', trail: { backdrop: { slots: [slot({}), slot({ turn: 1.2 })] } } });
+    const sameKeys = new Set(same.faces.filter((f) => f.group === 'isekai:mound' && f.texture.startsWith('heromound:')).map((f) => f.texture));
+    // (the second zone's look changed, its painting changed, and the first's did not)
+    expect([...keys].filter((k) => !sameKeys.has(k))).toHaveLength(1);
   }, 120000);
 });

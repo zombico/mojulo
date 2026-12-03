@@ -86,9 +86,13 @@ describe('the horizon composed by bearing', () => {
     // (reciprocal: b1 does not see a1 back, though a way joins them and a1 stands as high; or sees it at the wrong bearing)
     expect(law(with_('b1', { slots: H.b1.slots.filter((s) => s.zone !== 'a1'), hidden: [...H.b1.hidden, { zone: 'a1', role: 'neighbour', by: 'a2' }] }), 'a1', 'horizon-reciprocal')).toMatchObject({ ok: false, says: expect.stringMatching(/a2 stands before it.*a way joins them/) });
     expect(law(with_('b1', { slots: H.b1.slots.map((s) => (s.zone === 'a1' ? { ...s, bearing: s.bearing + 0.3 } : s)) }), 'a1', 'horizon-reciprocal').ok).toBe(false);
-    // (depth: a farther zone's keep painted in front of a nearer zone on its bearing; overlap: a lower zone hid behind it)
+    // (depth: a farther zone's water, a ship's crossing to it, painted in front of a nearer zone on its bearing; a landmark
+    // never is, drawn behind its own land; overlap: a lower zone hid behind it)
+    const isle = { ...there, zone: 'b2', role: 'crossing', by: 'ship', distance: there.distance + 40 };
+    expect(law(with_('a1', { slots: [...H.a1.slots, isle] }), 'a1', 'horizon-depth')).toMatchObject({ ok: false, says: expect.stringMatching(/^b2 .* not behind b1/) });
     const keep = { ...there, zone: 'b2', distance: there.distance + 40, signature: { ...there.signature, landmark: 'keep' } };
-    expect(law(with_('a1', { slots: [...H.a1.slots, keep] }), 'a1', 'horizon-depth')).toMatchObject({ ok: false, says: expect.stringMatching(/^b2 .* not behind b1/) });
+    expect(law(with_('a1', { slots: [...H.a1.slots, keep] }), 'a1', 'horizon-depth').ok).toBe(true);
+    expect(law(with_('a1', { slots: [...H.a1.slots, keep] }), 'a1', 'horizon-feet').ok).toBe(true);
     expect(law(with_('a1', { slots: [...H.a1.slots, { ...there, zone: 'b2', distance: there.distance * 2, angle: there.angle / 2 }] }), 'a1', 'horizon-overlap')).toMatchObject({ ok: false, says: expect.stringMatching(/b2 hides 100% behind b1/) });
     // (a farther zone over a nearer one is no overlap: the core's keep over a ring's ridge)
     expect(law(with_('a1', { slots: [...H.a1.slots, { ...there, zone: 'b2', distance: there.distance * 2, angle: there.angle * 2 }] }), 'a1', 'horizon-overlap').ok).toBe(true);
@@ -96,7 +100,7 @@ describe('the horizon composed by bearing', () => {
 
   it('rides each painted page of a zone as its advice', () => {
     const W = { ...world(), style: { horizon: true } }, stages = gameStages(W), a1 = stages.find((s) => s.level === 'a1' && s.section === 'map');
-    expect(a1.horizonLaws.map((l) => l.law)).toEqual(['horizon-reciprocal', 'horizon-depth', 'horizon-overlap', 'core-seen']);
+    expect(a1.horizonLaws.map((l) => l.law)).toEqual(['horizon-reciprocal', 'horizon-depth', 'horizon-feet', 'horizon-overlap', 'core-seen']);
     expect(a1.horizonLaws.find((l) => l.law === 'core-seen')).toMatchObject({ concern: 'horizon', holds: false });
     const order = stageLevelOrder(readGameworld(W), a1);
     expect(order.laws).toEqual(expect.arrayContaining(a1.horizonLaws));
