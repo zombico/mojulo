@@ -380,7 +380,9 @@ function railStarterWorld(world, { id, matched }, levels) {
   return out;
 }
 
-export function composeGameworld({ prompt, name, id, levels, seed = 1 } = {}) {
+// `under`: the frame of the world a level is laid into (a main quest's beat, main-quest-lay.js): its camera, which the
+// prompt's own genre would otherwise decide, so a level laid into a side-camera world runs its lane (no climb, no inside)
+export function composeGameworld({ prompt, name, id, levels, seed = 1, under = null } = {}) {
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('gameworld: compose needs a prompt: a few words about the world');
   const P = readPrompt(prompt), rand = mulberry32((seed * 2654435761) >>> 0 || 1);
   const style = { trail: {}, land: {} }, langs = [];
@@ -485,7 +487,7 @@ export function composeGameworld({ prompt, name, id, levels, seed = 1 } = {}) {
   // monitor's screen; written before the levels are laid (a side camera runs a trail's line: no climbs)
   // the form (resonance.js): what the genre's cube asks of the world that the composer can fill, written before the
   // levels are laid (a co-op platformer's side camera, its walks laid without climbs); the hero it asks is the creator's
-  const fills = genre ? composerFills(cubeOfWorld({ intent: { from: genre.id } }).cube) : {};
+  const fills = { ...(genre ? composerFills(cubeOfWorld({ intent: { from: genre.id } }).cube) : {}), ...(under?.camera ? { camera: under.camera } : {}) };
   const frame = genre && (!form || form.hero) ? heroFrameOf(genre.id, null) : null, camera = fills.camera ?? frame?.camera ?? null;
   const world = { id: wid, name: title, seed, mode: 'autonomous', brief: { prompt, read: P.read, unread: P.unread.filter((w) => !tunnelled.has(w) && !feelWords.has(w) && !(genre && leadWords.has(w))), tunnels }, ...(genre ? { intent: { from: genre.id } } : {}), ...(camera ? { camera } : {}), ...(frame || form ? { screen: form?.screen ?? frame?.screen ?? 'screen' } : {}), ...(form?.ride ? { ride: { ...form.ride } } : {}), ...(said ? { feel: said.pole } : {}), juice: 'auto', style, civilizations, levels: {}, links: [] };
   // the words that named the genre are read: they decide the intent

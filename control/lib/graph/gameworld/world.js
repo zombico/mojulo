@@ -170,6 +170,7 @@ import { readMainQuest, mainQuestContext } from './main-quest.js';
 import { readGameBrief } from './gmn.js';
 import { readBackdrop } from '../lorecube/backdrop.js';
 import { readIntake } from './intake.js';
+import { readCredits } from './credits.js';
 import { readRail } from './rails.js';
 import { readBox } from './metroidvania/box.js';
 import { isCastle, readCastle, layCastle, segmentsOf } from './metroidvania/castle.js';
@@ -335,7 +336,7 @@ export const NATIVE = 'native';
 
 const ID = /^[a-z][a-z0-9-]{0,47}$/;
 // mode, review and brief are the workflow's (review.js, compose.js): read there, carried here
-const KEYS = ['id', 'name', 'seed', 'mode', 'review', 'brief', 'gameBrief', 'backdrop', 'intake', 'rail', 'megaworld', 'made', 'missions', 'quick', 'ride', 'intent', 'feel', 'arsenal', 'juice', 'tempo', 'keying', 'grade', 'camera', 'screen', 'hud', 'topology', 'style', 'civilizations', 'levels', 'links', 'start', 'hub', 'characters', 'equipment', 'mechanics', 'battles', 'minigames', 'mounts', 'roll', 'moves', 'foes', 'story', 'quests', 'front', 'ui', 'flow', 'setup', 'wcd', 'qow', 'book', 'errands', 'factions', 'law', 'shops', 'municipal', 'hidden', 'xr', 'mainQuest', 'loop', 'room', 'sound', 'music', 'fights', 'loadout', 'styleMeter', 'trees', ...RESERVED];
+const KEYS = ['id', 'name', 'seed', 'mode', 'review', 'brief', 'gameBrief', 'backdrop', 'intake', 'credits', 'rail', 'megaworld', 'made', 'missions', 'quick', 'ride', 'intent', 'feel', 'arsenal', 'juice', 'tempo', 'keying', 'grade', 'camera', 'screen', 'hud', 'topology', 'style', 'civilizations', 'levels', 'links', 'start', 'hub', 'characters', 'equipment', 'mechanics', 'battles', 'minigames', 'mounts', 'roll', 'moves', 'foes', 'story', 'quests', 'front', 'ui', 'flow', 'setup', 'wcd', 'qow', 'book', 'errands', 'factions', 'law', 'shops', 'municipal', 'hidden', 'xr', 'mainQuest', 'loop', 'room', 'sound', 'music', 'fights', 'loadout', 'styleMeter', 'trees', ...RESERVED];
 /** The recipe's own keys, read here (the chapter registry, chapters.js, gives each its chapter). */
 export const GAMEWORLD_KEYS = Object.freeze([...KEYS]);
 // THE HUD'S LOOK (`hud`): a mana-ui theme preset its levels' HUD wears (mana-ui/theme.js: a bare HUD's parts on the scene
@@ -1172,6 +1173,8 @@ export function readGameworld(W) {
   // nothing on a level: a world without one is unchanged
   // what the creator brought, read before the first goalpost (intake.js): a record, never a page
   if (W.intake !== undefined) readIntake(W.intake);
+  // who made the game (credits.js): read from the recipe, a record, never a page; a world without it rolls as it did
+  if (W.credits !== undefined) readCredits(W.credits);
   // the pitch (rails.js): the template the game starts from and where it departs: a record, never a page
   if (W.rail !== undefined && W.rail !== null) readRail(W.rail);
   if (W.backdrop !== undefined && W.backdrop !== null) { try { readBackdrop(W.backdrop); } catch (e) { throw new Error(`gameworld: backdrop${e.message.replace(/^lorecube: backdrop/, '')}`); } }

@@ -159,6 +159,11 @@ Pointers only; each target carries its own design notes.
   locked pitch stored on its rail's starter level by [gameworld/pitch-start.js](../control/lib/graph/gameworld/pitch-start.js),
   and the first unit proposed to the director by [gameworld/hand-off.js](../control/lib/graph/gameworld/hand-off.js):
   [docs/zero-to-level-one.md](zero-to-level-one.md).
+- The credits (who made a game, read from the recipe, never written by hand): [gameworld/credits.js](../control/lib/graph/gameworld/credits.js)
+  (the roll from the intake's placed material and the creator's verdicts, the studio's work in one line, quick or
+  detailed; on the game's front by the runner), [game/game-credits.js](../control/lib/graph/game/game-credits.js) (a game
+  manifest's own: the export's `credits.json`, an arena game's about page), the operator's kept name in
+  [db/repositories/app-settings.js](../control/lib/db/repositories/app-settings.js); the `gameworld-credits` card.
 - The home producer (someone's own room, home, house, plans or shop, before it is made): [home/producer.js](../control/lib/graph/home/producer.js)
   (`mint_building({ start })`), its rails [home/rails.js](../control/lib/graph/home/rails.js) and what they bring
   [home/intake.js](../control/lib/graph/home/intake.js); the steps are the `home-producer` routing card's.

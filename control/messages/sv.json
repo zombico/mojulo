@@ -6,7 +6,8 @@
       "subtitle": "Konfigurera nycklarna för de LLM-leverantörer som mojulo kan anropa och språket i det här gränssnittet.",
       "tabs": {
         "llm": "LLM-nycklar",
-        "language": "Språkinställning"
+        "language": "Språkinställning",
+        "credits": "Eftertexter"
       },
       "form": {
         "addKey": "Lägg till en nyckel",
@@ -44,6 +45,18 @@
         "title": "Språkinställning",
         "description": "Välj språket som används i kontrollplansgränssnittet.",
         "label": "Gränssnittsspråk"
+      },
+      "credits": {
+        "title": "Eftertexter",
+        "description": "Hur du krediteras i spelen du gör. Varje nytt spel sparar detta i sitt eget recept, så eftertexterna blir desamma på vilken maskin som helst.",
+        "by": "Krediteras som",
+        "byHint": "Ett namn, ett alias eller en tagg. Dina spel visar \"A game by\" med det här namnet.",
+        "agent": "Agentetikett (valfri)",
+        "agentHint": "Visas bredvid mojulo studio, till exempel \"with Claude\". Tom: bara studion.",
+        "save": "Spara",
+        "saving": "Sparar...",
+        "saved": "Sparat",
+        "saveError": "Sparningen misslyckades"
       }
     }
   },

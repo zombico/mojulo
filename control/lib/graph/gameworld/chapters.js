@@ -47,7 +47,7 @@ const C = (id, department, name, { paths = [], parts = [], steps = [], cards = [
 
 /** The book's chapters, in the order a book is written (every chapter after the ones it reads). */
 export const CHAPTERS = Object.freeze([
-  C('intent', 'production', 'What game it is', { paths: ['/id', '/name', '/seed', '/intent', '/brief', '/gameBrief', '/backdrop', '/intake', '/rail', '/quick', '/loop'], parts: ['intent'], cards: ['gameworld-guide', 'gameworld-producer', 'gameworld-brief', 'gameworld-intent', 'gameworld-intent-*', 'gameworld-quick', 'gameworld-rails', 'gameworld-rail-*', 'gameworld-hijack-city', 'gameworld-stylish'], outcome: 'intent' }),
+  C('intent', 'production', 'What game it is', { paths: ['/id', '/name', '/seed', '/intent', '/brief', '/gameBrief', '/backdrop', '/intake', '/credits', '/rail', '/quick', '/loop'], parts: ['intent'], cards: ['gameworld-guide', 'gameworld-producer', 'gameworld-credits', 'gameworld-brief', 'gameworld-intent', 'gameworld-intent-*', 'gameworld-quick', 'gameworld-rails', 'gameworld-rail-*', 'gameworld-hijack-city', 'gameworld-stylish'], outcome: 'intent' }),
   C('world', 'worlds', 'The world', { paths: ['/style', '/civilizations', '/grade'], parts: ['world', 'nature', 'civilizations', 'key', 'tech:*'], cards: ['gameworld-world', 'gameworld-colour'], reads: ['intent'], outcome: 'world' }),
   C('main-quest', 'production', 'The main quest', { paths: ['/mainQuest'], cards: ['gameworld-main-quest'], reads: ['intent', 'world'] }),
   C('levels', 'worlds', 'The levels', { paths: ['/levels', '/missions', '/links', '/start', '/hub', '/topology', '/megaworld', '/wcd', '/qow', '/roll', '/room'], parts: ['level:*'], steps: ['level-*', 'map-*'], cards: ['gameworld-wcd', 'gameworld-course', 'gameworld-mission', 'gameworld-flight', 'gameworld-cockpit', 'gameworld-qow', 'gameworld-roll', 'gameworld-course-dress', 'gameworld-side-scroll', 'gameworld-track-language', 'gameworld-box'], reads: ['world', 'main-quest'], outcome: 'levels' }),
@@ -204,7 +204,8 @@ export function chapterBook(world, { stamps = [] } = {}) {
 /**
  * A chapter's run (design_game { ref, chapter, run: true }): the run's steps cut to the chapter's own and everything
  * their orders name (a level's pilot, the foes and folk that stand in it, a cast member's casting row: a step whose ref
- * an order carries), so a department proofs its chapter without making the whole book. A step that waits on approvals
+ * an order carries; never another level, which a way out names as a link), so a department proofs its chapter without
+ * making the whole book. A step that waits on approvals
  * is made AHEAD of them: ready, with `ahead` the parts it did not wait for, at its own ref from its own order, so the
  * build keeps it when its approvals come and the book has not moved, and remakes it when the book has. The build (the
  * game, its walks) is never a need: the build chapter's run is the whole run.
@@ -220,6 +221,9 @@ export function chapterSteps(steps, id) {
     grew = false;
     for (const s of steps) {
       if (want.has(s.key) || chapterOfStep(s.key) === build) continue;
+      // (another level is never a need: a level's way out names the next by its ref, a link and not a part of it, or
+      // one level's run made the whole chain it is linked into)
+      if (/^level-/.test(s.key) && !(own && own.test(s.key))) continue;
       const quoted = JSON.stringify(s.ref);
       if ([...want].some((k) => text.get(k).includes(quoted))) { want.add(s.key); grew = true; }
     }

@@ -4,6 +4,8 @@ import { folkOfTown } from './folk.js';
 import { settingOfGame, QUICK_FIGURES } from '../gameworld/cast-setting.js';
 import { UNDERLAYERS } from '../gameworld/hero-looks.js';
 import { validateOutfitBuild } from '../outfit/expand.js';
+import { headgearOf } from '../headgear/wear.js';
+import { ANIME_FACE_DEFS } from '../polygonizer/anime-form.js';
 
 // a lot per procedure: two houses, two counters (one uniform, two keepers), a workshop (its apprentice), the tower (its rank)
 const lot = (use, s, band = [2, 3]) => ({ use, route: 'lane', side: 'left', s, band });
@@ -161,12 +163,29 @@ describe('folk bodies: a place\'s wardrobe and each one\'s figure (dress, vary)'
     }
     expect(dressed({ dress: 'northern' })).toEqual(W);
   });
+  it('a wardrobe finishes every one at the waist and puts its headwear on: a desert\'s headscarf over no hair, a cold country\'s fur hat', () => {
+    const grownOf = (W) => W.mints.filter((m) => at(m.of).sheet.facets.age !== 'child');
+    for (const w of ['desert', 'northern']) for (const m of dressed({ dress: w }).mints) expect(m.spec.outfit.pieces.some((P) => P.kind === 'belt' || P.kind === 'sash'), `${w} ${m.of}`).toBe(true);
+    const D = dressed({ dress: 'desert' });
+    for (const m of D.mints.filter((x) => x.spec.outfit.pieces.some((P) => P.kind === 'cloak'))) {
+      expect(m.spec.hair, m.of).toBe('none');
+      expect(m.spec.outfit.pieces.find((P) => P.kind === 'cloak').hood).toMatchObject({ worn: 'up' });
+    }
+    const hats = grownOf(dressed({ dress: 'northern' })).map((m) => m.spec.headgear).filter(Boolean);
+    expect(new Set(hats)).toEqual(new Set(['furHat']));
+    expect(headgearOf('furHat')).toMatchObject({ family: 'hat', fits: ['tiered'] });
+  });
   it('vary: each figure their build\'s and their own, within the tune\'s ranges, and the same on every read', () => {
     const V = dressed({ vary: true }), st = V.mints.map((m) => m.spec.tune.stature);
     expect(new Set(st).size).toBeGreaterThan(1);
     for (const s of st) expect(s >= 0.85 && s <= 1.15).toBe(true);
-    // (only the figure moves: the clothes and the face as they were)
-    for (const m of V.mints) expect({ ...m.spec, tune: null }).toEqual({ ...mint(B, m.key).spec, tune: null });
+    // (only the figure and the head move: the clothes as they were)
+    const rest = (spec) => ({ ...spec, tune: null, hair: null, face: null, palette: { ...spec.palette, Hair: null } });
+    for (const m of V.mints) expect(rest(m.spec)).toEqual(rest(mint(B, m.key).spec));
+    // (and the heads are many: their hair styles and their faces differ across the town, each dial within its range)
+    expect(new Set(V.mints.map((m) => m.spec.hair[0])).size).toBeGreaterThan(1);
+    expect(new Set(V.mints.map((m) => JSON.stringify(m.spec.face))).size).toBe(V.mints.length);
+    for (const m of V.mints) for (const [k, x] of Object.entries(m.spec.face)) { const [, , lo, hi] = ANIME_FACE_DEFS.find((d) => d[0] === k); expect(x >= lo && x <= hi, `${m.of} face.${k}`).toBe(true); }
     expect(dressed({ vary: true })).toEqual(V);
   });
 });

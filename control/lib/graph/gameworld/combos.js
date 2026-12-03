@@ -66,10 +66,12 @@ export const KNOCK_WORDS = Object.freeze(['tap', 'light', 'heavy', 'massive']);
 export const STRIKES = Object.freeze(['jab', 'cross', 'hook', 'uppercut']);
 // (bH: back + heavy, the heavy pressed with the stick pulled away from where the hero faces: the launcher's beat; mL, mH,
 // mS: a face pressed with the MODIFIER held (the right trigger, left Ctrl): the specials, mS the MP ability in the
-// sidearm's place)
-export const BEATS = Object.freeze(['L', 'H', 'S', 'bH', 'mL', 'mH', 'mS', '.']);
-/** beats named and not yet played: a held press (a charge) and a mashed one */
-export const LATER_BEATS = Object.freeze({ 'L+': 'a held light', 'H+': 'a held heavy', 'L*': 'a mashed light', 'H*': 'a mashed heavy' });
+// sidearm's place); L+: the light HELD and let go, a charge (the saber's, worlds/controllable/saber-arts.js); dS: down-forward
+// + special, a rising special's motion; J: the JUMP in the air (the double jump a move); D: the AIR DASH with down held
+// (the four handed to the moveset by a runtime that reads them, saber-arts.js: `input.beat`)
+export const BEATS = Object.freeze(['L', 'H', 'S', 'bH', 'mL', 'mH', 'mS', 'L+', 'dS', 'J', 'D', '.']);
+/** beats named and not yet played: a held heavy and a mashed press */
+export const LATER_BEATS = Object.freeze({ 'H+': 'a held heavy', 'L*': 'a mashed light', 'H*': 'a mashed heavy' });
 const FPS = 60;
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 

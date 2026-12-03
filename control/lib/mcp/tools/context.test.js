@@ -813,7 +813,10 @@ describe('forward_context body ceiling (orientation-diet, routing-card move) —
   // Grown 2026-11-25 (9_160 -> 9_380; measured 9,356 widest cell, studio+mojulo+pedagogical): a MODEL FILE row in the
   // mint dispatch and its word in the opener (a model they already have, by its path: create_character's `from`, mint_solid
   // kind model), which had no route in: an uploaded .glb read as a picture and went to reference_protocol.
-  const MODE_CEILINGS = { studio: 9_380 };
+  // Grown 2026-12-01 (9_380 -> 9_460; measured 9,437 widest cell, studio+mojulo+pedagogical): the HOUSE row's walk through a
+  // building as a game (its level, create_game, card building-level), which had no route in: a director given a quiet
+  // walking game in a home rebuilt the route from the rail list in every run (70% of its planning call's thinking).
+  const MODE_CEILINGS = { studio: 9_460 };
 
   // A representative pulse: a workshop with something in every bucket. The
   // empty-workshop variant is shorter, so this is the honest worst case.

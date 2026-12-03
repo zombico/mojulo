@@ -6,7 +6,8 @@
       "subtitle": "Cấu hình khóa của các nhà cung cấp LLM mà mojulo có thể gọi và ngôn ngữ của giao diện này.",
       "tabs": {
         "llm": "Khóa LLM",
-        "language": "Cài đặt ngôn ngữ"
+        "language": "Cài đặt ngôn ngữ",
+        "credits": "Danh đề"
       },
       "form": {
         "addKey": "Thêm khóa",
@@ -44,6 +45,18 @@
         "title": "Cài đặt ngôn ngữ",
         "description": "Chọn ngôn ngữ được sử dụng trong giao diện mặt phẳng điều khiển.",
         "label": "Ngôn ngữ giao diện"
+      },
+      "credits": {
+        "title": "Danh đề",
+        "description": "Cách bạn được ghi danh trong các trò chơi bạn tạo. Mỗi trò chơi mới lưu thông tin này trong công thức riêng, nên phần danh đề giữ nguyên trên mọi máy.",
+        "by": "Ghi danh là",
+        "byHint": "Một tên, bí danh hoặc thẻ. Trò chơi của bạn hiển thị \"A game by\" kèm tên này.",
+        "agent": "Nhãn tác tử (tùy chọn)",
+        "agentHint": "Hiển thị cạnh mojulo studio, ví dụ \"with Claude\". Để trống thì chỉ có studio.",
+        "save": "Lưu",
+        "saving": "Đang lưu…",
+        "saved": "Đã lưu",
+        "saveError": "Lưu thất bại"
       }
     }
   },

@@ -451,7 +451,8 @@ describe('composed: a party RPG round its town, its castle and its dungeon', () 
     expect(pages.map((m) => (m.play?.rpg?.encounters ?? []).length)).toEqual([0, 1, 1]);
     const exitsOf = (m) => m.game.mechanics.filter((x) => x.kind === 'reach-exit').map((x) => x.exit);
     // (the first block keeps the wilds' save point where the party comes in from the town)
-    expect(pages.map(exitsOf)).toEqual([['gate-e', 'back', 'save'], ['gate-w', 'gate-e'], ['gate-w', 'on']]);
+    // (and each lists its way on first, then the way back it was entered by: levels.js stageWays)
+    expect(pages.map(exitsOf)).toEqual([['gate-e', 'back', 'save'], ['gate-e', 'gate-w'], ['gate-w', 'on']]);
     // (on the wilds, every block a pack stands in rolls them: the first, where the town opens on them, none)
     const field = levelSteps(S).filter((s) => s.key.startsWith(`level-${ids[1]}-`)).map((s) => s.order.manifest.play?.rpg?.random?.sets);
     expect(field.slice(1).every((sets) => Array.isArray(sets) && sets.length > 0)).toBe(true);
