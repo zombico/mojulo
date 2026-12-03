@@ -1473,7 +1473,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // cover: low walls, crates). Absent ⇒ byte-identical.
     const rolls = sketch.manifest.roll != null ? readRoll(sketch.manifest.roll, { blocks: sketch.manifest.blocks, pickups: pickupsOf(sketch.manifest.game && sketch.manifest.game.mechanics) }) : null;
     let rolledThings = {};
-    if (Array.isArray(sketch.manifest.blocks) && sketch.manifest.blocks.length) {
+    // (a greybox's `blocks` are its blockout, drawn and collided by its own kind, level/greybox-scene.js: never cover)
+    if (sketch.manifest.kind !== 'greybox' && Array.isArray(sketch.manifest.blocks) && sketch.manifest.blocks.length) {
       // a ROLL (below): the blocks its seed may leave out are things of their own, stood by the runtime
       const B = standBlocks(sketch.manifest.blocks, { seed: Number.isInteger(sketch.manifest.seed) ? sketch.manifest.seed : 1, ...(rolls && (rolls.cover || rolls.pattern) ? { rolled: rolledIds(rolls) } : {}) });
       payload.faces = [...(payload.faces || []), ...B.faces];

@@ -9,3 +9,7 @@
   Lantern, written 25.7 m tall, reads 0.26 m as cm). It advises and never rescales: a tower or a ring may be meant.
 - `height` stands an imported object that tall (its file's numbers scaled to it, recorded as `sizedTo`). It was read
   for a character only, and an object given one kept its file's size without a word.
+- A greybox can be piloted: `entities`, `camera` and `pilot` (the controllable world's words) put a hero in the
+  blockout, an imported character among them (`figures: { hero: { modelRef } }`). Piloted, its blocks stand as box
+  colliders the hero is stopped by and stands on (a turned block by its bounds), and they stay its blockout, never read
+  as a shooter's cover. An unpiloted greybox renders as it did.

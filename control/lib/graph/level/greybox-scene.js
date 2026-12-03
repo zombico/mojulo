@@ -11,6 +11,10 @@
  *     tone  floor | wall | prop | edge (floor by default)
  *   figures  the world's figures map, read where every world reads it (worlds/world-scene.js): a model made elsewhere
  *            (mint_solid kind 'model') stands in the blockout as scenery by `{ meshRef, transform: { pos, rotZ?, scale? } }`
+ *            and plays as its hero by `{ modelRef }` or `{ heroRef }`
+ *   entities, camera, pilot  a controllable world's (the controllable card): a hero piloted through the blockout. With
+ *            them the blocks stand as colliders, boxes the hero is stopped by and stands on (a turned block by its
+ *            bounds); without them the page is as it was
  *
  * It is not a fight's: any level may be blocked out with it, and a fight is laid on one by its lane like on any other
  * level (versus/versus-levels.js). A block's bottom is not drawn (a level is seen from above its floors).
@@ -18,7 +22,8 @@
  *   GREYBOX_TONES                  the tones' values
  *   readGreybox(manifest)          → { blocks } (throws naming the fault)
  *   greyboxBlockFaces(block)       → the block's faces
- *   assembleGreyboxScene(m, ctx)   → the World page's scene: faces, an overview camera, a walk
+ *   greyboxColliders(blocks)       → a box { min, max } for each block, the bounds of its turned footprint
+ *   assembleGreyboxScene(m, ctx)   → the World page's scene: faces, an overview camera, a walk (and colliders when piloted)
  *
  * Pure: no clock, no dice.
  */
@@ -34,14 +39,14 @@ const SUN = (() => { const v = [-0.35, -0.55, 0.76], L = Math.hypot(...v); retur
 export const GREYBOX_SUN = Object.freeze(SUN.map((v) => r3(v)));
 const shade = (hex, n) => { const s = 0.5 + 0.5 * Math.max(0, n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]); return `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * s).toString(16).padStart(2, '0')).join('')}`; };
 // (`game`: the hosted level's contract a brawl's street carries, so a game's shell runs it: the game channel's)
-const KEYS = ['kind', 'blocks', 'title', 'walk', 'versus', 'brawl', 'game', 'screen', 'figures'];
+const KEYS = ['kind', 'blocks', 'title', 'walk', 'versus', 'brawl', 'game', 'screen', 'figures', 'entities', 'camera', 'pilot'];
 const BLOCK_KEYS = ['at', 'size', 'turn', 'tone'];
 /** the most blocks a greybox takes: a blockout, not a city */
 export const GREYBOX_MAX_BLOCKS = 400;
 
 /** Read a greybox's words; → { blocks } with every block settled (throws naming the fault). */
 export function readGreybox(manifest = {}) {
-  for (const k of Object.keys(manifest)) if (!KEYS.includes(k)) no(`'${k}' is not a setting of the greybox kind (blocks, title, walk, figures)`);
+  for (const k of Object.keys(manifest)) if (!KEYS.includes(k)) no(`'${k}' is not a setting of the greybox kind (blocks, title, walk, figures, entities, camera, pilot)`);
   const blocks = manifest.blocks;
   if (!Array.isArray(blocks) || !blocks.length || blocks.length > GREYBOX_MAX_BLOCKS) no(`blocks is a list of 1 to ${GREYBOX_MAX_BLOCKS} boxes { at: [x, y, z], size: [w, d, h], turn?, tone? }`);
   return {
@@ -75,6 +80,15 @@ export function greyboxBlockFaces(block, k = 0) {
   return quads.map(([normal, corners]) => ({ corners, normal, fill: shade(hex, normal), group, id: `block-${k}` }));
 }
 
+/** A box for each block, { min, max } in world metres: a turned block by the bounds of its footprint, `of` its tone. */
+export function greyboxColliders(blocks) {
+  return blocks.map((b) => {
+    const a = (b.turn * Math.PI) / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+    const hx = (b.size[0] * c + b.size[1] * s) / 2, hy = (b.size[0] * s + b.size[1] * c) / 2;
+    return { min: [r3(b.at[0] - hx), r3(b.at[1] - hy), r3(b.at[2])], max: [r3(b.at[0] + hx), r3(b.at[1] + hy), r3(b.at[2] + b.size[2])], of: b.tone };
+  });
+}
+
 /** The `greybox` world kind: its blocks' faces, a camera over the whole from the south-west, a walk on the floor. */
 export function assembleGreyboxScene(manifest, ctx = {}) {
   const { blocks } = readGreybox(manifest);
@@ -93,5 +107,7 @@ export function assembleGreyboxScene(manifest, ctx = {}) {
     viewBox: { width: 1280, height: 720 }, bg: '#16171b',
     walk: manifest.walk === false ? false : { speed: 6, spawn, minEye: 1.7, gravity: 22, radius: 0.4 },
     greybox: { blocks: blocks.length, extent: [[r3(x0), r3(y0)], [r3(x1), r3(y1)]], floor: r3(zf) },
+    // (piloted: the blocks are what the hero is stopped by and stands on; absent, nothing is added)
+    ...(Array.isArray(manifest.entities) && manifest.entities.length ? { colliders: greyboxColliders(blocks) } : {}),
   };
 }
