@@ -367,7 +367,7 @@ export function industryOf(regions, M, seed) {
 }
 
 // a neighbourhood's lived-in fabric, its blocks of homes (an evocation `at` a ring picks the neighbourhood with the most)
-const FABRIC = new Set(['houses', 'apartments', 'lowrise', 'garden', 'midrise', 'slab']);
+const FABRIC = new Set(['houses', 'apartments', 'lowrise', 'garden', 'midrise', 'slab', 'estate']);
 /** What an evocation centres on, the blocks it draws at a building's detail and the neighbourhoods round them it draws
  *  as massing (the rest of the metro is its skyline). */
 function evokedOf(d, T) {

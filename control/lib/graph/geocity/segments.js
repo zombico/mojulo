@@ -10,6 +10,8 @@
  *     square    the core's square: paved, planted round its edge, a kiosk or a pavilion, the streets round it lit
  *     midrise   the frame's perimeter block: mid-rise round a planted court, a laneway behind, a little parking
  *     slab      the frame's slab on its lawn (the tower in the park, the lower tall): a slab, lawn, its parking lot
+ *     estate    an Asian metro's apartment estate (frame or outskirts): rows of slabs or point towers facing south, a
+ *               row's sunlight apart from the next, parking and a play court between (estate.js), its own storeys
  *   an industrial neighbourhood of the outskirts (design.js `industry`) its own cards: a `works`, a `warehouse`,
  *   `storage`, a tank farm (`tanks`), and its `substation`, each drawn by industry.js
  *   and in any ring, a share of its blocks (the card's `lively`, LIVELY): a `construction` site (its building part risen,
@@ -61,6 +63,10 @@ export const CARDS = Object.freeze({
     surfaces: { building: 0.52, court: 0.3, laneway: 0.12, lot: 0.06 } }),
   slab: Object.freeze({ read: 'a slab on its lawn, the lower tall: lawn across the block, its parking lot beside it', ring: 'frame',
     surfaces: { building: 0.2, lawn: 0.5, lot: 0.22, plaza: 0.08 } }),
+  // the Asian metros' (frame and outskirts): an apartment estate, its rows of slabs or towers facing south (estate.js),
+  // its storeys its own rail (the metro's `estate`), not the ring's
+  estate: Object.freeze({ read: 'an apartment estate: rows of residential slabs or point towers facing south, each row its sunlight apart from the next, parking along their north faces, a play court between, set back inside its fence', ring: 'frame',
+    surfaces: { building: 0.22, lawn: 0.34, lot: 0.22, plaza: 0.12, planting: 0.1 } }),
   // THE CITY CHANGING (any ring, a share of its blocks: the card's `lively`): a building going up, a lot of parked cars,
   // a lot waiting
   construction: Object.freeze({ read: 'a building going up: its core and its floors part risen, scaffolding on its faces, a tower crane, hoarding and fencing round it, barriers on the walk', ring: 'any',

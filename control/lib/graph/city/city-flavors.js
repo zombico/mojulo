@@ -17,6 +17,9 @@
  */
 
 const WHITE_LINE = '#e3e1d8';
+// (an Asian city's walk-ups and perimeter blocks are clad in tile and render, not brick: the brick role's pale tiles)
+// (its body a tile, its trim paler)
+const TILE = [['#cfc8b8', '#ebe7dd'], ['#bdb7a9', '#e0dcd2'], ['#d9d3c6', '#f1eee7'], ['#aea99e', '#d6d2c8'], ['#c7bfad', '#e5e0d3']];
 const NEON = ['#ece8dc', '#d9443a', '#f0c23a', '#3a78c9', '#2f9b63', '#e2711d', '#c83f8a'];
 
 export const CITY_FLAVORS = {
@@ -145,6 +148,123 @@ export const CITY_FLAVORS = {
 
   // Mexico City, São Paulo, Buenos Aires, Bogotá: stucco in earth and pastel colours, exposed brick
   // toward the edge, a rooftop tank on most roofs, glass in the core
+  // THE ASIAN METROS (geocity's cards, a machi region each): the locales' own skins over the two above. Seoul's pale
+  // tiled apartment slabs and glass; Taipei's tiled walk-ups, their iron window cages and water tanks; Shanghai's glass
+  // core over grey render; Bangkok's and Hanoi's stained render, signs and tanks; Manila's condominium glass over
+  // render; Kuala Lumpur's glass and white render
+  seoul: {
+    label: 'Seoul', locale: 'east-asia',
+    skin: {
+      mix: { glass: [0.12, 1.1, 0], stone: [0.75, 0, 0], brick: [0.05, 0, 0.2] },
+      stone: [['#3a424a', '#e3e1da'], ['#3d454d', '#d6d3ca'], ['#394148', '#ece9e1'], ['#40474e', '#c9c6bd'], ['#3b434b', '#dcd6c8']],
+      stoneRhythm: ['banded', 'grid', 'punched'],
+      brick: TILE,
+    },
+    facade: {
+      sign: { p: 0.75, palette: NEON },
+      blades: { p: 0.4, minFloors: 3, maxFloors: 8, palette: NEON },
+      balcony: { p: 0.3, types: ['continuous'], bays: ['all'] },
+      storefront: 0.75,
+    },
+    height: { core: 12, edge: 4, slender: 8 },
+    street: { centreLine: '#e2b53a' },
+  },
+  taipei: {
+    label: 'Taipei', locale: 'east-asia', climate: 'tropical',
+    skin: {
+      mix: { glass: [0.08, 1.0, 0], stone: [0.8, 0, 0], brick: [0, 0, 0] },
+      stone: [['#3b434a', '#c9c3b4'], ['#3e464d', '#b9b6ad'], ['#3a4249', '#d4cfc3'], ['#40474e', '#a9a8a2'], ['#3c444b', '#cdbfa8']],
+      stoneRhythm: ['punched', 'banded'],
+      brick: TILE,
+    },
+    facade: {
+      sign: { p: 0.8, palette: NEON },
+      blades: { p: 0.6, minFloors: 2, maxFloors: 9, palette: NEON },
+      kit: [{ item: 'water-tank', p: 0.6, minFloors: 3 }, { item: 'antenna', p: 0.3, minFloors: 3 }],
+      storefront: 0.8,
+    },
+    height: { core: 9, edge: 4.2 },
+    street: { centreLine: '#e2b53a' },
+  },
+  shanghai: {
+    label: 'Shanghai', locale: 'east-asia',
+    skin: {
+      mix: { glass: [0.15, 1.3, 0], stone: [0.6, 0, 0], brick: [0, 0, 0.1] },
+      stone: [['#39414a', '#cfccc4'], ['#3c444c', '#bdbab3'], ['#384049', '#dad6cc'], ['#3e454d', '#aeaca6'], ['#3a424a', '#c9c0b0']],
+      stoneRhythm: ['grid', 'banded', 'punched'],
+      brick: TILE,
+    },
+    facade: {
+      sign: { p: 0.5, palette: NEON },
+      blades: { p: 0.3, minFloors: 3, maxFloors: 8, palette: NEON },
+      balcony: { p: 0.3, types: ['slab'], bays: ['alt', 'col'] },
+    },
+    height: { core: 14, edge: 4.5, slender: 9 },
+    tower: { h: [60, 180], slender: [5, 9] },
+    street: { centreLine: '#e2b53a' },
+  },
+  bangkok: {
+    label: 'Bangkok', locale: 'southeast-asia', climate: 'tropical',
+    skin: {
+      mix: { glass: [0.1, 1.1, 0], stone: [0.7, 0, 0], brick: [0, 0, 0] },
+      stone: [['#3a4550', '#d6cdb8'], ['#3c4750', '#c4bba5'], ['#3a4550', '#b7b4aa'], ['#404a52', '#d9c4a2'], ['#3f4852', '#c8c6be']],
+      stoneRhythm: ['punched', 'grid'],
+      brick: TILE,
+    },
+    facade: {
+      sign: { p: 0.6, palette: NEON },
+      awning: { p: 0.4, tints: ['#2f6b8a', '#8a3a2a', '#3a6a3a', '#c88a2a'] },
+      kit: [{ item: 'water-tank', p: 0.4, minFloors: 3 }, { item: 'satellite-dish', p: 0.3, minFloors: 3 }],
+      balcony: { p: 0.35, types: ['slab'], bays: ['alt', 'col'] },
+    },
+    height: { core: 11, edge: 3.8 },
+  },
+  hanoi: {
+    label: 'Hanoi', locale: 'southeast-asia', climate: 'tropical',
+    skin: {
+      mix: { glass: [0.05, 0.9, 0], stone: [0.85, 0, 0], brick: [0, 0, 0] },
+      stone: [['#3a4550', '#e0cf9a'], ['#3c4750', '#d8d2c0'], ['#3a4550', '#c9b98e'], ['#404a52', '#b8c2b4'], ['#3f4852', '#e3d9c4']],
+      stoneRhythm: ['punched'],
+      brick: TILE,
+    },
+    facade: {
+      sign: { p: 0.65, palette: NEON },
+      balcony: { p: 0.55, types: ['slab', 'french'], bays: ['all', 'alt'] },
+      kit: [{ item: 'water-tank', p: 0.55, minFloors: 2 }, { item: 'antenna', p: 0.3, minFloors: 3 }],
+      awning: { p: 0.3, tints: ['#2f6b8a', '#8a3a2a', '#3a6a3a'] },
+    },
+    height: { core: 8, edge: 4.2 },
+  },
+  manila: {
+    label: 'Manila', locale: 'southeast-asia', climate: 'tropical',
+    skin: {
+      mix: { glass: [0.14, 1.2, 0], stone: [0.6, 0, 0], brick: [0, 0, 0] },
+      stone: [['#3a4550', '#d8d2c0'], ['#3c4750', '#c3c8c4'], ['#3a4550', '#d6c8ae'], ['#404a52', '#bcb9b1'], ['#3f4852', '#e0dccf']],
+      stoneRhythm: ['grid', 'punched'],
+      brick: TILE,
+    },
+    facade: {
+      sign: { p: 0.5, palette: NEON },
+      balcony: { p: 0.45, types: ['slab'], bays: ['alt', 'col'] },
+      kit: [{ item: 'water-tank', p: 0.35, minFloors: 3 }, { item: 'billboard', p: 0.2, minFloors: 4 }],
+    },
+    height: { core: 12, edge: 3.8, slender: 8 },
+  },
+  'kuala-lumpur': {
+    label: 'Kuala Lumpur', locale: 'southeast-asia', climate: 'tropical',
+    skin: {
+      mix: { glass: [0.16, 1.3, 0], stone: [0.55, 0, 0], brick: [0, 0, 0] },
+      stone: [['#3a4550', '#e6e2d6'], ['#3c4750', '#d2cfc6'], ['#3a4550', '#ddd1b6'], ['#404a52', '#c4cbc8'], ['#3f4852', '#ebe8df']],
+      stoneRhythm: ['grid', 'banded', 'punched'],
+      brick: TILE,
+    },
+    facade: {
+      sign: { p: 0.4, palette: NEON },
+      balcony: { p: 0.4, types: ['slab'], bays: ['alt', 'col'] },
+      awning: { p: 0.25, tints: ['#2f6b8a', '#8a3a2a', '#3a6a3a'] },
+    },
+    height: { core: 12, edge: 3.6, slender: 9 },
+  },
   'latin-american': {
     label: 'Latin American', locale: 'south-america',
     skin: {
@@ -188,8 +308,14 @@ export const FLAVOR_ALIASES = {
   mediterranean: 'mediterranean', rome: 'mediterranean', italy: 'mediterranean', barcelona: 'mediterranean', spain: 'mediterranean',
   lisbon: 'mediterranean', portugal: 'mediterranean', athens: 'mediterranean', greece: 'mediterranean', naples: 'mediterranean', marseille: 'mediterranean',
   tokyo: 'tokyo', japan: 'tokyo', osaka: 'tokyo', japanese: 'tokyo',
-  'southeast-asia': 'southeast-asia', sea: 'southeast-asia', manila: 'southeast-asia', philippines: 'southeast-asia', 'kuala-lumpur': 'southeast-asia',
-  malaysia: 'southeast-asia', bangkok: 'southeast-asia', thailand: 'southeast-asia', singapore: 'southeast-asia', jakarta: 'southeast-asia', 'ho-chi-minh-city': 'southeast-asia',
+  'southeast-asia': 'southeast-asia', sea: 'southeast-asia', singapore: 'southeast-asia', jakarta: 'southeast-asia',
+  seoul: 'seoul', korea: 'seoul', 'south-korea': 'seoul', busan: 'seoul', korean: 'seoul',
+  taipei: 'taipei', taiwan: 'taipei', kaohsiung: 'taipei', taichung: 'taipei', taiwanese: 'taipei',
+  shanghai: 'shanghai', china: 'shanghai', beijing: 'shanghai', shenzhen: 'shanghai', guangzhou: 'shanghai', chinese: 'shanghai',
+  bangkok: 'bangkok', thailand: 'bangkok', thai: 'bangkok', 'chiang-mai': 'bangkok',
+  hanoi: 'hanoi', vietnam: 'hanoi', 'ho-chi-minh-city': 'hanoi', saigon: 'hanoi', vietnamese: 'hanoi',
+  manila: 'manila', philippines: 'manila', cebu: 'manila', 'quezon-city': 'manila', filipino: 'manila',
+  'kuala-lumpur': 'kuala-lumpur', malaysia: 'kuala-lumpur', kl: 'kuala-lumpur', penang: 'kuala-lumpur', malaysian: 'kuala-lumpur',
   'latin-american': 'latin-american', 'latin-america': 'latin-american', latam: 'latin-american', 'mexico-city': 'latin-american', mexico: 'latin-american',
   'sao-paulo': 'latin-american', brazil: 'latin-american', 'buenos-aires': 'latin-american', argentina: 'latin-american', bogota: 'latin-american', colombia: 'latin-american', lima: 'latin-american',
   gulf: 'gulf', dubai: 'gulf', doha: 'gulf', 'abu-dhabi': 'gulf', uae: 'gulf', qatar: 'gulf', riyadh: 'gulf',

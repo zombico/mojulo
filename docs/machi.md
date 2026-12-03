@@ -48,6 +48,37 @@ letters, the first the north row (default `['TTS']`, a post town's street closed
     where three or more fit.
   - Its lanes lie on the metro's streets' ground, so they meet the metro's streets at one height.
   - Its laws are read beside the metro's `geotowns` law. A machi is laid in a neighbourhood, never in one block.
+- **Urban.** `urban: true` lays a machi as a city's neighbourhood rather than a town in its fields:
+  - no band of paddies round it: its frame is its pieces, and every lane piece on the layout's edge opens outward, a
+    port on the frame's edge to meet the city's streets;
+  - what its rows leave inside a block is a back lot (`paddies` of kind `carpark`, `garden` or `scrub`: a coin car park
+    and its cars, a kitchen garden and its tree, a patch waiting for its next building), never paddy;
+  - it may run to more pieces a side than a town (`LAYOUT.urban`).
+
+## Asian metros
+
+The geocity has a metro card for each region, its id the region's (`metro: 'korea'`; geocity/metro.js `METROS`, after the
+older cards):
+
+- **Machi neighbourhoods.** A card's `machi` (`{ region, share: { <ring>: 0–1 }, pieces? }`) gives a share of its
+  frame's and outskirts' neighbourhoods to an urban machi, each on its own dice (geocity/towns.js `machiTowns`):
+  - never a park, never a neighbourhood its industry would take, never one the recipe composes itself;
+  - fitted to its neighbourhood: its cells about the region's least, every piece a lane's by its ring's weights (the
+    frame mostly contemporary streets, the outskirts the old street and its houses among them), a shrine or a temple
+    at its middle where three across and along fit, the strip it leaves paved;
+  - drawn in full only where an evocation centres on it (`evoke: 'neighbourhood', at: '<its id>'`), else as massing:
+    its lots' buildings as concrete boxes, its apartment blocks taller.
+  - A recipe's `machi: false` lays none.
+- **Estates.** The `estate` segment (frame and outskirts; geocity/estate.js): rows of slabs or point towers facing
+  south, each row its sunlight apart from the next (the gap a share of their height), parking along their north faces,
+  a play court between: the Korean danji, the Chinese xiaoqu, the Japanese danchi, the condominium and the flats of
+  Bangkok, Kuala Lumpur and Manila. A card's `estate` sets its forms, its storeys' rail and its sun.
+- **Faiths.** Each card weighs its own faiths and names the library variants they are built in (`civic.variants`):
+  pagodas over East Asia's and Vietnam's temples, a stupa over Thailand's, the nusantara mosque in Malaysia, the
+  basilica in the Philippines.
+- **City flavours.** Each card's towers and walls are its locale's flavour (city/city-flavors.js): Tokyo's, and Seoul,
+  Taipei, Shanghai, Bangkok, Hanoi, Manila and Kuala Lumpur, new; their perimeter blocks in pale tile, not brick;
+  Bangkok and Kuala Lumpur drive on the left, as Tokyo does.
 
 ## Regions: a piece a role, a region its vocabulary
 
@@ -270,6 +301,10 @@ Each is a layer of the design or a law (`machi/laws.js`, advice that never refus
   `plan: 'machi'`, the layout, the pieces and their joins, the ports, the counts, the ledger and the laws.
 
 ## What is next
+
+- Cities: a river through a metro (Seoul's Han, Bangkok's Chao Phraya), elevated expressways and rail over its
+  arterials, the locale's own temple in the city (the machi's sacred buildings) in place of the library's, the local
+  fleets (scooters, tuk-tuks, jeepneys) in its traffic.
 
 - Pieces:
   - a residential `machi` superblock: free-standing houses and small apartments on a bent web of roji, block walls,

@@ -41,7 +41,8 @@ const no = (msg) => { throw new Error(`geotown (machi): ${msg}`); };
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const R3 = (r) => r.map(r3);
 
-export const LAYOUT = Object.freeze({ most: 6, default: Object.freeze(['TTS']) });
+// (an urban machi, a city's neighbourhood, may run to more pieces a side: `urban` its most)
+export const LAYOUT = Object.freeze({ most: 6, urban: 10, default: Object.freeze(['TTS']) });
 // a post town's land is gentler than a suburb's: the default hills lower
 export const MACHI_HILLS = Object.freeze({ ...HILLS, height: 4 });
 // a car's stall inside a free-standing house's gate (m)
@@ -61,9 +62,9 @@ export function readMachi(spec = {}) {
   if (spec.plan !== 'machi') no(`plan is 'machi' (got ${JSON.stringify(spec.plan)})`);
   const region = spec.region ?? 'japan', Rg = REGIONS[region];
   if (!Rg) no(`region is ${Object.keys(REGIONS).map((b) => `'${b}'`).join(', ')} (got ${JSON.stringify(spec.region)})`);
-  const layout = spec.layout ?? LAYOUT.default, letters = Object.keys(PIECE_LETTERS).join('');
-  const bad = () => no(`layout is rows of letters, the first the north row, each a piece: ${Object.entries(PIECE_LETTERS).map(([l, id]) => `${l} ${id}`).join(', ')}; 1 to ${LAYOUT.most} rows of 1 to ${LAYOUT.most}, all as long (got ${JSON.stringify(spec.layout)})`);
-  if (!Array.isArray(layout) || !layout.length || layout.length > LAYOUT.most || layout.some((r) => typeof r !== 'string' || r.length !== layout[0].length || !r.length || r.length > LAYOUT.most || [...r].some((c) => !letters.includes(c)))) bad();
+  const layout = spec.layout ?? LAYOUT.default, letters = Object.keys(PIECE_LETTERS).join(''), most = spec.urban ? LAYOUT.urban : LAYOUT.most;
+  const bad = () => no(`layout is rows of letters, the first the north row, each a piece: ${Object.entries(PIECE_LETTERS).map(([l, id]) => `${l} ${id}`).join(', ')}; 1 to ${most} rows of 1 to ${most}, all as long (got ${JSON.stringify(spec.layout)})`);
+  if (!Array.isArray(layout) || !layout.length || layout.length > most || layout.some((r) => typeof r !== 'string' || r.length !== layout[0].length || !r.length || r.length > most || [...r].some((c) => !letters.includes(c)))) bad();
   if (!layout.some((r) => /[THM]/.test(r))) no('layout holds a piece with lots (T shukuba, H houses, M modern)');
   const C = Rg.cell, cell = spec.cell ?? C.default;
   if (!(typeof cell === 'number' && cell >= C.least && cell <= C.most)) no(`cell is a piece's metres across, ${C.least} to ${C.most}`);
@@ -77,12 +78,13 @@ export function readMachi(spec = {}) {
     if (!(typeof hills.span === 'number' && hills.span >= 100 && hills.span <= 2000)) no('hills.span is the metres the land\'s painting spans, 100 to 2000');
     if (hills.height === 0) hills = null;
   }
-  for (const k of ['roji', 'wires']) if (spec[k] !== undefined && typeof spec[k] !== 'boolean') no(`${k} is true or false`);
+  for (const k of ['roji', 'wires', 'urban']) if (spec[k] !== undefined && typeof spec[k] !== 'boolean') no(`${k} is true or false`);
   const modern = spec.modern ?? Rg.modern;
   if (!(typeof modern === 'number' && modern >= 0 && modern <= 1)) no('modern is the share of the townhouse pieces\' lots rebuilt as contemporary ones, 0 (a preserved district) to 1');
   const margin = spec.margin ?? 30;
   if (!(typeof margin === 'number' && margin >= 0 && margin <= 120)) no('margin is 0 to 120 m');
-  return { plan: 'machi', region, layout: [...layout], cell, modern, hills, roji: spec.roji ?? true, wires: spec.wires ?? Rg.wires, margin };
+  // (an urban machi, a city's neighbourhood: no band of paddies round it, what its rows leave a back lot; its key only when said)
+  return { plan: 'machi', region, layout: [...layout], cell, modern, hills, roji: spec.roji ?? true, wires: spec.wires ?? Rg.wires, margin, ...(spec.urban ? { urban: true } : {}) };
 }
 
 /** A row's frontages along its run: its ends' houses where its street ends, its lots spread to fill exactly, its roji. */
@@ -279,6 +281,15 @@ function paddiesOf(rect, Rg, R, id) {
   return out;
 }
 
+/** An urban machi's BACK LOTS: what its rows leave inside a block, never paddy: a coin car park where a car's stall and
+ *  its aisle fit, else a kitchen garden or a patch of scrub waiting for its next building, by the dice. */
+export const BACKLOTS = Object.freeze(['carpark', 'garden', 'scrub']);
+function backlotsOf(rect, R, id) {
+  const [x0, y0, x1, y1] = rect, w = x1 - x0, d = y1 - y0, u = R();
+  if (w < 2 || d < 2) return [{ id, rect: R3(rect), kind: 'scrub' }];
+  return [{ id, rect: R3(rect), kind: Math.min(w, d) >= 9 && Math.max(w, d) >= 12 && u < 0.45 ? 'carpark' : u < 0.8 ? 'garden' : 'scrub' }];
+}
+
 /** A cell's lane as rects ({ rect, axis }): its east–west run and its north–south arms, centred in its cell. */
 function laneRects(c, h) {
   const [x0, y0, x1, y1] = c.rect, [cx, cy] = c.centre, a = c.arms, out = [];
@@ -328,7 +339,7 @@ function rowsOf(c, lanes, d) {
 }
 
 export function designMachi(spec = {}, { seed = 1, field = null, streets = null } = {}) {
-  const S0 = readMachi(spec), Rg = REGIONS[S0.region], cell = S0.cell, B = Rg.paddy.fields;
+  const S0 = readMachi(spec), Rg = REGIONS[S0.region], cell = S0.cell, B = S0.urban ? 0 : Rg.paddy.fields;
   // ── 1 the layout ──
   const Rn = S0.layout.length, C = S0.layout[0].length, W = r3(2 * B + C * cell), D = r3(2 * B + Rn * cell);
   const frame = { W, D, margin: S0.margin, band: B, cell, cols: C, rows: Rn };
@@ -352,6 +363,8 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
     const js = SIDE_ORDER.filter((s) => joined(c, s));
     c.joins = js;
     c.arms = new Set(js.length === 0 ? ['w', 'e'] : js.length === 1 ? [js[0], OPP[js[0]]] : js);
+    // (an urban machi's lanes run on out of its frame on every side, to meet the city's streets round it)
+    if (S0.urban) for (const s of SIDE_ORDER) if (!nbr(c, s)) c.arms.add(s);
   }
   // ── 3 the lanes: each lane cell's rects; a lane leaving the layout on through the band to the frame's edge, a port ──
   const lanes = [], ports = [];
@@ -360,7 +373,8 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
     if (nbr(c, s)) continue;
     const [cx, cy] = c.centre, [x0, y0, x1, y1] = c.rect;
     const rect = R3({ w: [0, cy - h, x0, cy + h], e: [x1, cy - h, W, cy + h], s: [cx - h, 0, cx + h, y0], n: [cx - h, y1, cx + h, D] }[s]);
-    lanes.push({ rect, axis: s === 'w' || s === 'e' ? 'x' : 'y', kind: 'road', cell: c.id, out: s });
+    // (an urban machi's lanes reach its frame's edge themselves: no road on through a band)
+    if (B > 0) lanes.push({ rect, axis: s === 'w' || s === 'e' ? 'x' : 'y', kind: 'road', cell: c.id, out: s });
     const ends = { w: [[0, cy - h], [0, cy + h]], e: [[W, cy - h], [W, cy + h]], s: [[cx - h, 0], [cx + h, 0]], n: [[cx - h, D], [cx + h, D]] }[s];
     ports.push({ id: `${s}-${c.id}`, side: s, rank: 'lane', width: lw, cell: c.id, from: ends[0].map(r3), to: ends[1].map(r3) });
   }
@@ -448,10 +462,10 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   for (const c of cells) {
     if (c.lane === 'end') continue;
     const cuts = [...lanes.filter((l) => l.cell === c.id && !l.out).map((l) => l.rect), ...rows.filter((r) => r.cell === c.id && r.lots.length).map((r) => r.strip)];
-    lessAll([c.rect], cuts).forEach((r, k) => paddies.push(...paddiesOf(r, Rg, Rp, `${c.id}.${k}`)));
+    lessAll([c.rect], cuts).forEach((r, k) => paddies.push(...(S0.urban ? backlotsOf(r, Rp, `${c.id}.${k}`) : paddiesOf(r, Rg, Rp, `${c.id}.${k}`))));
   }
   const band = [['bs', [0, 0, W, B]], ['bn', [0, D - B, W, D]], ['bw', [0, B, B, D - B]], ['be', [W - B, B, W, D - B]]];
-  for (const [id, r] of band) lessAll([r], lanes.filter((l) => l.out).map((l) => l.rect)).forEach((q, k) => paddies.push(...paddiesOf(q, Rg, Rp, `${id}${k}`)));
+  if (B > 0) for (const [id, r] of band) lessAll([r], lanes.filter((l) => l.out).map((l) => l.rect)).forEach((q, k) => paddies.push(...paddiesOf(q, Rg, Rp, `${id}${k}`)));
   // (the satoyama's edge: the north band's two far corner paddies a bamboo grove)
   const north = paddies.filter((p) => p.id.startsWith('bn') && p.kind === 'paddy' && Math.abs(p.rect[3] - D) < 1e-6).sort((p, q) => p.rect[0] - q.rect[0]);
   if (north.length) { north[0].kind = 'grove'; north[north.length - 1].kind = 'grove'; }
@@ -481,6 +495,7 @@ export function designMachi(spec = {}, { seed = 1, field = null, streets = null 
   for (const p of paddies) {
     if (p.kind === 'grove') { ledger.grove += area(p.rect); continue; }
     if (p.kind === 'bank') { ledger.bund += area(p.rect); continue; }
+    if (BACKLOTS.includes(p.kind)) { ledger[p.kind] += area(p.rect); continue; }
     const [x0, y0, x1, y1] = p.rect, b = Rg.paddy.bund / 2, inner = area([x0 + b, y0 + b, x1 - b, y1 - b]); ledger.paddy += inner; ledger.bund += area(p.rect) - inner;
   }
   for (const k of Object.keys(ledger)) ledger[k] = r3(ledger[k]);

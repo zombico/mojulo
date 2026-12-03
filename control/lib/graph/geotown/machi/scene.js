@@ -23,7 +23,7 @@
  *
  * Metres, the design's frame (x east, y north, z up). Pure; seeded dice only.
  */
-import { designMachi } from './design.js';
+import { designMachi, BACKLOTS } from './design.js';
 import { machiyaOf, ieOf, hallOf, toriiOf, toroAt, poleAt, tenpoOf, parkingOf, apatoOf, mansionOf, konbiniOf, mirrorAt, qilouOf, toutiancuoOf, bieshuOf, templeOf, scooterTemplate, hanokOf, villaOf, dandokOf, sanggaOf, sachalOf, siheyuanOf, zijianOf, nongfangOf, siOf, oldRowOf, tubeOf, ruanyokOf, nhavuonOf, vacantOf, stallAt, watOf, chuaOf, straitsOf, shoplotOf, teresOf, bahaynabatoOf, pinoyOf, bungalowOf, masjidOf, iglesiaOf } from './build.js';
 import { area, less, lessAll } from './rects.js';
 import { readGeocube, geocubeReadout } from '../../era/geocube.js';
@@ -340,6 +340,18 @@ export function assembleMachiScene(m, ctx = {}) {
   for (const p of d.paddies) {
     const [x0, y0, x1, y1] = p.rect, z = p.level;
     if (p.kind === 'bank') { flat(p.rect, z + rise, 'geotown:bund', col.bund); continue; }
+    // (an urban machi's back lot: a coin car park and its cars in a row, a kitchen garden and its tree, scrub)
+    if (BACKLOTS.includes(p.kind)) {
+      tiled(p.rect, z + 0.01, `geotown:${p.kind}`, col[p.kind], 2.5);
+      const Rb = streamOf(seed, 'machi-backlot', p.id), longX = x1 - x0 >= y1 - y0;
+      if (p.kind === 'carpark') for (let s = (longX ? x0 : y0) + 1.6; s + 1.2 < (longX ? x1 : y1) - 0.4; s += 2.6) {
+        if (Rb() < 0.3) continue;
+        const c = longX ? [s, y0 + 2.8] : [x0 + 2.8, s];
+        parkCar(carsAt, { x: c[0], y: c[1], z: z + 0.01, heading: longX ? 0 : -Math.PI / 2, paint: CAR_PAINT_HEX[Math.floor(Rb() * CAR_PAINT_HEX.length)], model: pickCar(fleet, Rb) });
+      }
+      if (p.kind === 'garden' && Math.min(x1 - x0, y1 - y0) >= 3) grow(Rg.trees.garden[0], (x0 + x1) / 2 + (Rb() - 0.5) * (x1 - x0) * 0.5, (y0 + y1) / 2 + (Rb() - 0.5) * (y1 - y0) * 0.5, z, 3.5 + 2.5 * Rb());
+      continue;
+    }
     if (p.kind === 'grove') {
       flat(p.rect, z, 'geotown:grove', col.grove);
       const Rb = streamOf(seed, 'machi-trees', p.id);

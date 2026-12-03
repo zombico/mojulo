@@ -38,6 +38,7 @@
 import { streamOf } from '../city/plan/dice.js';
 import { sectionOf } from '../geotown/pattern.js';
 import { CARDS, segmentShares } from './segments.js';
+import { ESTATE } from './estate.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const area = (r) => (r[2] - r[0]) * (r[3] - r[1]);
@@ -237,6 +238,8 @@ export function blocksOf(d) {
       let median = Math.min(rail[1], Math.max(rail[0], m0));
       for (const [s, v] of Object.entries(c.sides)) if (v.kind === 'arterial' && r.frontage[s]) { median = Math.max(median, r.frontage[s].median); rail[1] = Math.max(rail[1], r.frontage[s].rail[1]); }
       if (CARDS[kind]?.storeys) { rail[0] = CARDS[kind].storeys[0]; rail[1] = CARDS[kind].storeys[1]; median = rail[0]; }
+      // (an estate's storeys its own rail, the metro's `estate`: rolled once a block)
+      if (kind === 'estate') { [rail[0], rail[1]] = (M.estate ?? ESTATE).storeys; median = Math.round(rail[0] + (rail[1] - rail[0]) * Rb()); }
       const b = { id, rect, area: a, kind, ring, sides: c.sides, storeys: { median: r3(median), rail }, ...(faith ? { faith } : {}), ...(urban ? { urban: true } : {}), ...(c.whole ? { whole: c.whole } : {}) };
       // a building going up: what it becomes, and how far it has risen
       if (kind === 'construction') { const P0 = CARDS.construction.progress; b.becomes = becomes; b.progress = r3(P0[0] + (P0[1] - P0[0]) * Rb()); }

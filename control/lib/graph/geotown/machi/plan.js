@@ -21,7 +21,7 @@
  */
 
 /** The settings of a machi plan (the geotown spec's keys when it names `plan`). */
-export const MACHI_KEYS = Object.freeze(['plan', 'region', 'layout', 'cell', 'modern', 'hills', 'roji', 'wires', 'margin']);
+export const MACHI_KEYS = Object.freeze(['plan', 'region', 'layout', 'cell', 'modern', 'hills', 'roji', 'wires', 'margin', 'urban']);
 
 /**
  * The PIECES a machi is composed of, each a cell of its layout (a letter a piece, as a geotown's neighbourhood speaks its

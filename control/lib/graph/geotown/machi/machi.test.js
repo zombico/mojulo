@@ -219,6 +219,30 @@ describe('the machi\'s regions: a piece a role, a region its vocabulary', () => 
   });
 });
 
+describe('the machi urban: a city\'s neighbourhood, no paddies round it', () => {
+  // (every piece a lane's, a shrine among them: the urban fit's concepts on the smallest layout that holds a crossing)
+  const U = { plan: 'machi', urban: true, layout: ['MTH', 'TSM', 'HMT'], cell: 64, hills: false };
+  const d = designMachi(U, { seed: 2 });
+  it('lays no band: its frame its pieces, its lanes out to its edge on every side, its back lots never paddy', () => {
+    expect([d.frame.W, d.frame.D, d.frame.band]).toEqual([3 * 64, 3 * 64, 0]);
+    // (every lane piece on the layout's edge opens outward: a port at each, on the frame's edge)
+    const edge = d.cells.filter((c) => c.lane && c.lane !== 'end').flatMap((c) => ['w', 'e', 's', 'n'].filter((s) => (s === 'w' && c.i === 0) || (s === 'e' && c.i === 2) || (s === 's' && c.j === 0) || (s === 'n' && c.j === 2)));
+    expect(d.ports.length).toBe(edge.length);
+    for (const p of d.ports) expect([p.from[0], p.from[1]].some((v) => v === 0 || v === d.frame.W)).toBe(true);
+    expect(d.paddies.length).toBeGreaterThan(0);
+    expect(new Set(d.paddies.map((p) => p.kind))).toEqual(new Set(d.paddies.map((p) => p.kind).filter((k) => ['carpark', 'garden', 'scrub'].includes(k))));
+    expect(d.ledger.paddy + d.ledger.bund + d.ledger.grove).toBe(0);
+    expect(d.laws.filter((l) => !l.ok)).toEqual([]);
+  });
+  it('runs to more pieces a side than a town, and refuses past them', () => {
+    expect(() => readMachi({ ...U, layout: ['M'.repeat(LAYOUT.most + 1)] })).not.toThrow();
+    expect(() => readMachi({ ...U, layout: ['M'.repeat(LAYOUT.urban + 1)] })).toThrow(/layout is rows/);
+    expect(() => readMachi({ ...U, urban: 'yes' })).toThrow(/urban is true or false/);
+    // (a town that does not say keeps its spec as it was)
+    expect(readMachi({ plan: 'machi' }).urban).toBeUndefined();
+  });
+});
+
 describe('the machi composed into a geocity\'s neighbourhood', () => {
   const SHORE = METRO_IDS.find((id) => METROS[id].water.sides.length === 1);
   const base = designGeocity({ metro: SHORE }, { seed: 3 }), out = base.regions.find((r) => r.builds === 'outskirts' && !r.park && !r.beyond.length);
