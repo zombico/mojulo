@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND, CERES_ELITE } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws } from './megaworld.js';
@@ -249,7 +249,7 @@ describe('the approach', () => {
     }
     expect(gameStore(W).slices).toContainEqual({ name: 'pins', kind: 'flags' });
     // (the townsfolk: the harbour village's and the lagoon town's people at their doors, each with its sidequest)
-    expect(W.characters.folk).toEqual(CERES_FOLK);
+    expect(W.characters.folk).toEqual(islandFolk(CERES_FOLK));
     // (each region's errands in its own village and town, never all in the first towns alike: their `where`)
     const G2 = readGameworld(W), st2 = gameStages(G2), plans = st2.map((s) => stageFolk(G2, s));
     expect(placeSidequests(plans)).toEqual([]);
@@ -258,19 +258,19 @@ describe('the approach', () => {
       expect(mine.length, R.id).toBe(2);
       expect(st2.flatMap((s, i) => (s.level === R.id && plans[i]?.sidequests ? plans[i].sidequests.map((x) => x.id) : [])).sort()).toEqual(mine);
     }
-    // (each region's people by name, its village (A) and its town (F): the names drifting west to east, the priest the
+    // (each region's people by name, its village (A) and its town (D, the island's dense regions: no plains before it): the names drifting west to east, the priest the
     // Amber Sister in every town, a named person's words their own, turning once the region's shard is held)
     const at = (level, node) => plans[st2.findIndex((s) => s.level === level && s.node === node)];
     const person = (P, role) => P.folk.people.find((x) => x.role === role);
     // (a name by the pole the person was rolled: he or she)
     const named = (P, role, he, she) => { const x = person(P, role); expect(x.name).toBe(x.sheet.facets.pole === 'female' ? she : he); return x; };
     named(at('lagoona', 'A'), 'elder', 'Old Gwil', 'Old Gwenna');
-    const lt = at('lagoona', 'F'), nessa = named(lt, 'keeper', 'Nevin', 'Nessa');
+    const lt = at('lagoona', 'D'), nessa = named(lt, 'keeper', 'Nevin', 'Nessa');
     expect(lt.say[nessa.path]).toEqual([{ if: { has: 'storm-shard' }, say: expect.any(String) }, { say: expect.any(String) }]);
     const keeper = person(lt, 'priest');
     expect(keeper).toMatchObject({ recurring: 'amber-keeper', name: keeper.sheet.facets.pole === 'female' ? 'Sister Amberine' : 'Brother Amberin' });
-    named(at('khabar', 'F'), 'keeper', 'Zahir', 'Zarah');
-    for (const [k, quest] of [[`level-${REGIONS[0].id}-0`, 'The harbour beacon'], [`level-${REGIONS[0].id}-4`, 'A blade for the temple']]) {
+    named(at('khabar', 'D'), 'keeper', 'Zahir', 'Zarah');
+    for (const [k, quest] of [[`level-${REGIONS[0].id}-0`, 'The harbour beacon'], [`level-${REGIONS[0].id}-2`, 'A blade for the temple']]) {
       const tm = steps.find((x) => x.key === k).order.manifest;
       expect(tm.entities.filter((e) => /^folk-/.test(e.id)).length).toBeGreaterThan(3);
       expect(tm.play.quests.map((q) => q.name)).toContain(quest);

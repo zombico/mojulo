@@ -47,7 +47,8 @@ export const BACKDROP_RANKS = Object.freeze({
   // metres to the open side, so the near stones ahead do not hide it), its height a share of the back rank's lowest,
   // its breadth of its height; the lake at the back rank's foot, a few metres of water seen edge on; a planet
   // high in the sky, its disc's angular size and its height over the horizon, in degrees)
-  landmark: Object.freeze({ distance: 8, height: 0.55, width: 0.9, ppm: 5, off: Object.freeze([28, 44]) }),
+  // (a citadel, a world's centre, painted finer: its castle's towers read from every zone)
+  landmark: Object.freeze({ distance: 8, height: 0.55, width: 0.9, ppm: 5, citadel: 8, off: Object.freeze([28, 44]) }),
   lake: Object.freeze({ before: 8, width: 300, height: 2.6, ppm: 4 }),
   planet: Object.freeze({ size: 11, elevation: 24, side: 0.35, px: 160 }),
   // (a COMPOSED HORIZON's zones, planHorizon: a zone's true height in the sky painted as a painter draws it, stronger and
@@ -144,7 +145,7 @@ export function planHorizon(slots, { seed = 1, mist = 0.5, trees = null } = {}) 
     const what = Z.role === 'edge' ? null : sg.landmark ?? (Z.shut ? 'tower' : null), own = LANDMARK_FOOTED.includes(what), crest = sg.silhouette !== 'sea';
     const landA = what && own ? r4(A * (H.footed + H.cover)) : A, arc = what && own ? r4(Math.max(Z.arc, Math.tan(A) * BACKDROP_RANKS.landmark.width * H.broad * H.wider)) : Z.arc;
     const lift = !what || !crest ? 0 : own ? H.footed : Math.max(0, landA / A - H.cover);
-    const mark = what ? { ...base, kind: 'landmark', what, distance: r2(crest ? D + H.before : Math.max(2, D - H.before)), angle: r4(A * (own ? 1 : Z.role === 'core' ? H.core : H.landmark)), ...(lift ? { perch: r4(A * lift) } : {}), mist: air, ppm: BACKDROP_RANKS.landmark.ppm, seed: base.seed + 3 } : null;
+    const mark = what ? { ...base, kind: 'landmark', what, distance: r2(crest ? D + H.before : Math.max(2, D - H.before)), angle: r4(A * (own ? 1 : Z.role === 'core' ? H.core : H.landmark)), ...(lift ? { perch: r4(A * lift) } : {}), mist: air, ppm: what === 'citadel' ? BACKDROP_RANKS.landmark.citadel : BACKDROP_RANKS.landmark.ppm, seed: base.seed + 3 } : null;
     if (mark && crest) out.push(mark);
     if (sg.silhouette === 'sea') out.push({ ...base, kind: 'lake', distance: D, arc: Z.arc, height: BACKDROP_RANKS.lake.height, ppm: BACKDROP_RANKS.lake.ppm });
     else if (sg.silhouette === 'trees') out.push({ ...base, kind: 'trees', distance: D, angle: landA, arc, mist: r2(air * 0.6), ppm });

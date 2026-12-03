@@ -70,6 +70,16 @@ export const WORLD_MAP = Object.freeze({ size: 5, tile: 24, opening: 1, first: 3
 /** THE PLAINS (`plains`, a region's open country, gameworld/artesia.js): open blocks between the first zone and the town,
  * a road straight across each (`fill`), and a band camped beside it, off the road, to fight or to ride past (`band`);
  * each RIDDEN (`ride`: the world's horses on its pages, gameworld/levels.js). */
+/** A DENSE map's words (worldMapLevel `dense`): what a block holds beyond its fight (an ambush where the way comes in, a secret off it, the town's folk and its inn, a last fire
+ *  before the climax), the secrets' finds in turn; and its play layer (level/play-layer.js): cover round each fight at a
+ *  share of a tile out, an obstacle by a way tile at this chance, banners at the vistas, a cairn at the climb, fire round
+ *  the climax. */
+export const DENSE = Object.freeze({
+  ambush: 2,
+  secrets: Object.freeze(['a silver ring', 'an old map', 'a sealed letter', 'a pouch of coins', 'a healing draught']),
+  cover: Object.freeze({ count: 3, out: 0.32, shapes: Object.freeze(['barricade', 'crate', 'log', 'wall']) }),
+  litter: Object.freeze({ chance: 0.5, out: 0.3, shapes: Object.freeze(['crate', 'log', 'crate', 'pillar']) }),
+});
 export const PLAINS = Object.freeze({ most: 3, fill: 'through', names: Object.freeze(['the {land} plains', 'the long fields', 'the open downs']), band: Object.freeze({ grunt: 3, harrier: 1 }) });
 // (the blocks' names, by their place on the walk: the first zone's three, the zones between, the goal's)
 const MIDDLE_NAMES = ['the river town', 'the high pass', 'the old outpost', 'the marsh crossing', 'the watchtower'];
@@ -202,7 +212,7 @@ export function wildsLevel({ landscape = 'meadow', at = 0 } = {}) {
 }
 
 /** The world map's level for n levels' worth of world (1 to 6): its plan, its blocks' rows, its scenario. */
-export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', 'harrier', 'elite', 'boss'], town = null, names = null, climax = null, opening = true, plains = 0 } = {}) {
+export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', 'harrier', 'elite', 'boss'], town = null, names = null, climax = null, opening = true, plains = 0, dense = false } = {}) {
   // (`plains`: open blocks laid between the first zone and the town, PLAINS: none unless asked)
   const p = Math.max(0, Math.min(PLAINS.most, plains | 0)), k = WORLD_MAP.first + Math.max(0, Math.min(6, n) - 1) + (n > 1 ? p : 0), size = WORLD_MAP.size, letters = LETTERS.slice(0, k).split('');
   const [A, B, C] = letters, last = letters[k - 1], middles0 = letters.slice(WORLD_MAP.first, -1), F = WORLD_MAP.fills;
@@ -289,11 +299,68 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
     const foes = elite === grunt ? { [grunt]: K.grunt + K.elite } : { [grunt]: K.grunt, [elite]: K.elite };
     beats.splice(i + 1, 0, { id: `${X.toLowerCase()}-${Y.toLowerCase()}-shortcut`, at: Y, tile: gateTile(size, side), kind: 'fight', say: `A band holds the short way from ${key[X].name} up to ${key[Y].name}`, foes, pace: 'tension' });
   }
+  // DENSE (`dense`, DENSE): every block more to do than walk it. Beyond its own beats, an ambush where the way comes
+  // into it, a secret off its way; the town's folk to meet and its inn to rest at; a word in the opening; a last fire
+  // before the climb. Its play layer laid to them: cover round every fight, the way littered, banners at the vistas,
+  // a cairn at the climb, fire round the climax
+  const T = WORLD_MAP.tile;
+  let play = null;
+  if (dense) {
+    const taken = Object.fromEntries(letters.map((S) => [S, findAt(S) ? [findAt(S)] : []]));
+    const free = (S, toward = null) => { const t = landBeside(G[S], taken[S], toward); if (t) taken[S].push(t); return t; };
+    const first = {}, after = {};
+    letters.forEach((S, i) => {
+      const nm = key[S].name, lo = S.toLowerCase(), town0 = middles[0] === S;
+      const put = (to, b) => (to[S] ??= []).push({ at: S, ...b });
+      if (S === A) { const t = free(S); if (t) put(after, { id: `${lo}-meet`, tile: t, kind: 'meet', say: `Someone in ${nm} has a word for you`, pace: 'calm' }); return; }
+      if (S !== last && !town0) put(first, { id: `${lo}-ambush`, tile: inOf(S), kind: 'fight', say: `An ambush where the way comes into ${nm}`, foes: { [grunt]: DENSE.ambush }, pace: 'tension' });
+      if (town0) {
+        const t = free(S); if (t) put(after, { id: `${lo}-meet`, tile: t, kind: 'meet', say: `The folk of ${nm} ask for your help`, pace: 'calm' });
+        const r = free(S); if (r) put(after, { id: `${lo}-rest`, tile: r, kind: 'rest', say: `Rest at the inn in ${nm}`, pace: 'rest' });
+      }
+      const c = free(S, [0, 0]); if (c) put(after, { id: `${lo}-secret`, tile: c, kind: 'secret', say: `Something hidden off the way in ${nm}: ${DENSE.secrets[i % DENSE.secrets.length]}`, item: DENSE.secrets[i % DENSE.secrets.length], pace: 'rest' });
+      if (S === last) { const r = free(S, inOf(S)); if (r) put(first, { id: `${lo}-rest`, tile: r, kind: 'rest', say: `A last fire below ${nm}`, pace: 'rest' }); }
+    });
+    // (each block's own beats keep their order: an ambush after its first beat (the way in), the rest after its last; the
+    // goal's fire before its climb. A block that opens on a peak (a gate's fight) has its ambush before it, the tension
+    // that builds to it, never after it where a breath is owed)
+    for (const S of letters) {
+      if (first[S]) { const j = beats.findIndex((b) => b.at === S); beats.splice(S === last || beats[j].pace === 'peak' ? j : j + 1, 0, ...first[S]); }
+      if (after[S]) { const j = beats.map((b) => b.at).lastIndexOf(S); beats.splice(S === last ? beats.findIndex((b) => b.at === S && b.kind === 'climb') : j + 1, 0, ...after[S]); }
+    }
+    // THE PLAY LAYER, in world metres (a tile's middle on the land; the build settles each piece onto it)
+    const dice = (S, i, k) => { let h = 2166136261; for (const ch of `${S}|${i}|${k}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h / 4294967296; };
+    const r2 = (v) => Math.round(v * 100) / 100 + 0;
+    play = {};
+    for (const S of letters) {
+      const [r0, c0] = P.at[S], mid0 = (t) => [(c0 + t[1] + 0.5) * T, -(r0 + t[0] + 0.5) * T], pieces = [], id = (k) => `${k}-${pieces.filter((x) => x.kind === k).length + 1}`;
+      const piece = (kind, at, of, more = {}) => pieces.push({ id: id(kind), kind, at: [r2(at[0]), r2(at[1]), 0], of, ...more });
+      const mine = beats.filter((b) => b.at === S), beatTiles = new Set();
+      for (const b of mine) {
+        const t = b.tile ?? mid, [x, y] = mid0(t), a0 = dice(S, b.id, 'a') * Math.PI * 2;
+        beatTiles.add(`${t[0]},${t[1]}`);
+        if (b.kind === 'fight' || b.kind === 'climax') for (let k = 0; k < DENSE.cover.count; k++) {
+          const a = a0 + (k * 2 * Math.PI) / DENSE.cover.count, R = T * DENSE.cover.out;
+          piece('cover', [x + R * Math.cos(a), y + R * Math.sin(a)], DENSE.cover.shapes[(k + Math.floor(dice(S, b.id, k) * 4)) % 4], { yaw: r2(((a * 180) / Math.PI + 90) % 360), beat: b.id, why: `something to fight round at ${b.id}` });
+        }
+        if (b.kind === 'climax') for (const k of [0, 1]) { const a = a0 + Math.PI / 3 + k * Math.PI; piece('hazard', [x + T * 0.42 * Math.cos(a), y + T * 0.42 * Math.sin(a)], 'fire', { beat: b.id, why: 'the climax ringed by fire' }); }
+        if (b.kind === 'vista') piece('marker', [x + T * 0.3 * Math.cos(a0), y + T * 0.3 * Math.sin(a0)], 'banner', { beat: b.id, why: 'a banner the walk steers by' });
+        if (b.kind === 'climb') piece('marker', [x + T * 0.3 * Math.cos(a0), y + T * 0.3 * Math.sin(a0)], 'cairn', { beat: b.id, why: 'a cairn where the climb starts' });
+      }
+      // (the way littered between the beats: an obstacle beside a way tile, off its middle, to route round)
+      pathTiles(G[S]).forEach((t, k) => {
+        if (beatTiles.has(`${t[0]},${t[1]}`) || dice(S, k, 'litter') > DENSE.litter.chance) return;
+        const [x, y] = mid0(t), a = Math.PI / 4 + Math.floor(dice(S, k, 'side') * 4) * (Math.PI / 2), R = T * DENSE.litter.out;
+        piece('obstacle', [x + R * Math.cos(a), y + R * Math.sin(a)], DENSE.litter.shapes[Math.floor(dice(S, k, 'shape') * 4) % 4], { yaw: r2(dice(S, k, 'yaw') * 180), why: 'something on the way to go round or over' });
+      });
+      if (pieces.length) play[S] = { pieces };
+    }
+  }
   const written = Object.keys(segments).length ? { segments } : {};
   // THE TERRACES AND THEIR CLIFFS: the opening and the road on the low ground, then a step a block up the walk to the
   // goal's heights; each way a step a tile at most; a cliff where two terraces stand apart and no way joins them
   const steps = Object.fromEntries(letters.map((S, i) => [S, Math.min(9, Math.max(0, i - 1))]));
-  const heights = terraces(readGrid({ tile: WORLD_MAP.tile, plan, ...written }, 'glyphs'), steps);
+  const heights = terraces(readGrid({ tile: T, plan, ...written }, 'glyphs'), steps);
   // (each block approved as laid: its marks the scenario's, its heights its terrace's, its ground its region's until its
   // author writes them)
   const sketch = { scenario: { beats }, cliffs: true, segments: Object.fromEntries(letters.map((S) => [S, { status: 'approved', height: heights[S] }])) };
@@ -302,7 +369,7 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
   const level = {
     name: `The ${landscape} realm`,
     // (`shrubs`: a tile's way is a third of a trail's length, so a third of a trail's bushes stand by it)
-    glyphs: { tile: WORLD_MAP.tile, plan, ...written, sketch, zoned, far: true, shrubs: { count: WORLD_MAP.shrubs } },
+    glyphs: { tile: T, plan, ...written, sketch, zoned, far: true, shrubs: { count: WORLD_MAP.shrubs }, ...(play ? { play } : {}) },
   };
   return { level, zoned };
 }

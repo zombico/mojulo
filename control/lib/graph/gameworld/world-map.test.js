@@ -298,6 +298,26 @@ describe('a region\'s plains (`plains`)', () => {
   });
 });
 
+import { DENSE } from './world-map.js';
+describe('a dense map (`dense`)', () => {
+  it('every block more to do than walk: an ambush, a secret, cover round each fight, litter on the way; its laws hold; none asked, as before', () => {
+    expect(worldMapLevel({ n: 3, dense: false }).level).toEqual(worldMapLevel({ n: 3 }).level);
+    const base = worldMapLevel({ n: 3 }).level.glyphs, { level } = worldMapLevel({ n: 3, dense: true }), g = level.glyphs;
+    expect(worldMapLevel({ n: 3, dense: true }).level).toEqual(level);
+    const beats = g.sketch.scenario.beats, route = g.plan.route;
+    expect(beats.length).toBeGreaterThan(base.sketch.scenario.beats.length);
+    expect(beats.some((b) => b.id.endsWith('-ambush') && b.kind === 'fight')).toBe(true);
+    for (const S of route) expect(beats.filter((b) => b.at === S).length, S).toBeGreaterThan(1);
+    expect(beats.filter((b) => b.kind === 'secret').every((b) => DENSE.secrets.includes(b.item))).toBe(true);
+    expect(base.play).toBeUndefined();
+    const pieces = Object.values(g.play).flatMap((p) => p.pieces);
+    const fights = beats.filter((b) => b.kind === 'fight' || b.kind === 'climax');
+    expect(pieces.filter((p) => p.kind === 'cover').length).toBe(fights.length * DENSE.cover.count);
+    expect(pieces.some((p) => p.kind === 'obstacle')).toBe(true);
+    for (const l of lawsOf(level)) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+  });
+});
+
 // AN APPROACH (approachLevel): one block crossed west to east, the controls taught, an ambush up the road short of the way
 // on, the road on; ridden onto, getting down taught first (the ridden one: artesia.test.js)
 describe('an approach', () => {
