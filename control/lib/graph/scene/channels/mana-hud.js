@@ -232,7 +232,7 @@ export function manaHudScript(hud, { game = false, rows = null, register = null,
   // (laid over the scene's own frame, as the level's widgets were: a letterboxed scene keeps its HUD inside it)
   const root = document.createElement('div'); root.id = 'moj-mana-hud'; (document.getElementById('wrap') || document.body).appendChild(root);
   const F = CFG.feed, of = Math.max(1, Math.round((F.to || 0) - (F.from || 0)));
-  const st = { touch: { on: false, lane: false, held: null, down: [], buttons: [], hint: '' }, course: { metres: 0, of: of, left: of, says: of + ' ' + (F.left || 'm'), short: of + ' ' + (F.leftShort || 'm') }, run: { show: false, at: 1, of: 1 }, gun: { on: false }, focus: { on: false }, radar: { on: false, marks: [], north: 0 }, ring: { on: false, hits: [] }, wheel: { open: false, slots: [], title: '' }, top: {}, hero: { stamina: 1, staminaMax: 1, sprints: !!F.stamina, hp: 1, hpMax: 1, hasHp: false }, coins: { count: 0 }, start: { count: '', sub: '' }, hint: { show: false }, moments: [], v: {}, on: {}, lines: {}${hud.feed && hud.feed.style ? ", style: { on: false, name: '', combo: 0 }" : ''}${vit ? ", halo: { on: false, fill: 0, stocks: 1 }, vit: { hp: 0, max: 1, has: false, ghost: 0 }" : ''} };
+  const st = { touch: { on: false, lane: false, held: null, down: [], buttons: [], hint: '' }, course: { metres: 0, of: of, left: of, says: of + ' ' + (F.left || 'm'), short: of + ' ' + (F.leftShort || 'm') }, run: { show: false, at: 1, of: 1 }, gun: { on: false }, focus: { on: false }, radar: { on: false, marks: [], north: 0 }, ring: { on: false, hits: [] }, wheel: { open: false, slots: [], title: '' }, top: {}, hero: { stamina: 1, staminaMax: 1, sprints: !!F.stamina, hp: 1, hpMax: 1, hasHp: false }, coins: { count: 0 }, start: { count: '', sub: '' }, hint: { show: false }, moments: [], v: {}, on: {}, lines: {}${R && R.places ? ', places: []' : ''}${hud.feed && hud.feed.style ? ", style: { on: false, name: '', combo: 0 }" : ''}${vit ? ", halo: { on: false, fill: 0, stocks: 1 }, vit: { hp: 0, max: 1, has: false, ghost: 0 }" : ''} };
   ${SG ? `// A SCROLL STAGE's corners and its menu (gameworld/scroll-stage/hud.js): the score, the ships, the hull, the gear, the
   // pods' cards, the boss's systems while it is on the screen, READY, the end, the controls in the device's glyphs; the
   // menu over the held stage. Read off the world each frame
@@ -523,7 +523,9 @@ ${race ? `    // (a race's lights: the karts held and the race's clock frozen, t
     for (let i = logN; i < log.length; i++) {
       const ev = log[i]; if (!ev || !ev.type) continue;
       for (const b of ROWS.banners) if (glob(ev.type, b.on) && stands(b, V)) st.moments = st.moments.slice(-5).concat([{ id: 'b' + (seq++), text: hudSubst(b.text, V, { event: ev })${R && R.banners.some((b) => b.sub) ? ", ...(b.sub ? { sub: hudSubst(b.sub, V, { event: ev }) } : {})" : ''} }]);
-      for (const tw of ROWS.toasts) if (tw.on && glob(ev.type, tw.on) && stands(tw, V)) line(tw, hudSubst(tw.text, V, { event: ev }));
+      for (const tw of ROWS.toasts) if (tw.on && glob(ev.type, tw.on) && stands(tw, V)) line(tw, hudSubst(tw.text, V, { event: ev }));${R.places ? `
+      // (a place: a location toast, its name and its line, the newest at the side)
+      for (const pl of ROWS.places) if (glob(ev.type, pl.on) && stands(pl, V)) st.places = st.places.slice(-3).concat([{ id: 'p' + (seq++), text: hudSubst(pl.text, V, { event: ev }), sub: pl.sub ? hudSubst(pl.sub, V, { event: ev }) : '' }]);` : ''}
     }
     logN = log.length;
     ROWS.toasts.forEach(function (tw, i) {   // the var toast: fires on a change, seeded silently on its first frame
@@ -687,6 +689,8 @@ ${race ? `    if (RACE) {
     }
     // (a special weapon's column: the held gun's own energy, in its tint, while it has one; the buster has none)
     const smW = me && me.weapon && me.weapon.energyMax > 0 ? me.weapon : null;
+    // (GALAXY CRUSH's column: the hits it has taken, full a block short of none; empty while it plays)
+    if (SMF.crush && me) st.sm.crush = me.crush ? (me.crush.on ? 0 : Math.round(me.crush.fill * SMF.crush * 1000) / 1000) : 0;
     st.sm.weaponOn = !!smW; if (smW) { st.sm.weapon = Math.max(0, smW.energy ?? smW.energyMax); st.sm.weaponMax = smW.energyMax; }
     const smT = smW && typeof smW.fxColor === 'string' ? smW.fxColor : ''; if (smT !== smTint) { smTint = smT; if (smT) root.style.setProperty('--sm-weapon', smT); else root.style.removeProperty('--sm-weapon'); }
     if (F.sidemap.boss && V) {

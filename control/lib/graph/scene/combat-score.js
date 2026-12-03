@@ -17,7 +17,7 @@
  *              reaction's timings (a reacting body staggers, topples, lies flat, gets up; a killing blow floors it;
  *              without poise the web leaves it standing at 0 hp, and so does the kernel), its shield
  * Absent an armed platform hero (or a mind) and hittable bodies ⇒ null (no key). What stays on the web: the combo's stun, scaling
- * and juggle (`combo` names a world or body that opts in), the clash and the other set pieces, a loadout's other
+ * and juggle (`combo` names a world or body that opts in), the set pieces, a loadout's other
  * slots. A mind's attack runs in the kernel since 0.26.0 (mind-score.js carries the minds).
  */
 import { composeLive } from '../worlds/controllable/compose.js';

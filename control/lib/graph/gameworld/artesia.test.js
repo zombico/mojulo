@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND, CERES_ELITE } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws } from './megaworld.js';
@@ -62,7 +62,9 @@ describe('the land of Ceres', () => {
     expect(P.laid).toMatchObject({ levels: [APPROACH.id, ...REGION_IDS] });
     expect(P.world.feel).toBe('fable-of-artesia');
     expect(readGameworld(P.world).ids).toEqual([APPROACH.id, ...REGION_IDS]);
-    const C = castingCall(P.world);
+    // (the rail's start comes cast, its casting call's patch written: the foes, each level's stand and its beats)
+    expect(castingCall(P.world)).toBeNull();
+    const C = { foes: P.world.foes, levels: Object.fromEntries(Object.entries(P.world.levels).map(([id, L]) => [id, L.foes])) };
     for (const R of REGIONS.slice(0, -1)) {
       expect(C.foes[dragonKind(R.dragon)]).toMatchObject({ rank: 'boss', dragon: R.dragon });
       expect(C.levels[R.id].from).toContain(dragonKind(R.dragon));
@@ -74,15 +76,16 @@ describe('the land of Ceres', () => {
     expect(C.foes['goblin-shield']).toMatchObject({ class: 'guard', attack: 'bash', walk: 'march' });
     expect(C.foes['goblin-shield'].skin.gear.left.item).toBe('shield');
     expect(C.foes['orc-stomper']).toMatchObject({ attack: 'maul', also: 'stomp', walk: 'lumber' });
-    expect([C.foes.grunt.walk, C.foes.elite.walk]).toEqual(['skitter', 'march']);
+    // (the casting call would make the elite a lurker, an opportunist's mind against a hero that plays strings; Ceres pins its
+    // own, the orc captain who patrols and mauls, CERES_ELITE)
+    expect([C.foes.grunt.walk, C.foes.elite.class, C.foes.elite.walk]).toEqual(['skitter', 'patrol', 'march']);
     // (each region meets its own kinds: the roster's count runs on from map to map)
-    const met = (id) => new Set((C.levels[id]?.from ? Object.values(C.patch.filter((o) => o.path.startsWith(`/levels/${id}/glyphs/sketch/scenario`)).map((o) => o.value)) : []).flatMap((v) => (Array.isArray(v) ? v : [v])).flatMap((b) => Object.keys(b?.foes ?? {})));
+    const met = (id) => new Set((P.world.levels[id]?.glyphs?.sketch?.scenario?.beats ?? []).flatMap((b) => Object.keys(b?.foes ?? {})));
     const [a, b] = [met(REGIONS[0].id), met(REGIONS[1].id)];
     expect([...a].some((k) => !b.has(k) && !['grunt', 'harrier', 'elite'].includes(k))).toBe(true);
     // THE BIBLE'S STORY AND REGIONS: the premise, then a card a region in the order played, each its light, its land, its
     // dragon by name, its shard, the key its way in waits on, its plan; the atlas a link away
-    const W = P.world, set = (o, path, v) => { const k = path.split('/').slice(1); let x = o; for (const q of k.slice(0, -1)) x = x[q] ??= {}; x[k.at(-1)] = v; };
-    for (const op of C.patch) set(W, op.path, op.value);
+    const W = P.world;
     const html = gameworldBibleHtml(W), part = html.slice(html.indexOf('id="regions"'), html.indexOf('id="civilizations"'));
     expect(html).toContain('<a href="#regions">Regions</a>');
     expect(part).toContain(CERES.premise.slice(0, 40));
@@ -148,18 +151,24 @@ describe('the crossing from a freed dragon\'s lair to the next region', () => {
 // a quest step saying so
 describe('the approach', () => {
   const L = ceresApproach({ geocube: { from: 'island-noon', palette: { seed: 3 } } }), lv = { grid: { tile: L.glyphs.tile, plan: L.glyphs.plan }, sketch: L.glyphs.sketch };
-  it('one block ridden onto, in its region\'s light: the controls with getting down first, the ambush up the road, the road on', () => {
+  it('one block walked, in its region\'s light: the controls, the ambush in sight up the road, the road on', () => {
     const R0 = REGIONS.find((R) => R.id === APPROACH.region);
     expect(L.glyphs.plan.route).toHaveLength(1);
-    expect(L.glyphs.plan.key.A).toMatchObject({ name: APPROACH.name, ride: 'up' });
+    // (she comes home on foot: no horse on the road, Seimos met later on the plains)
+    expect(L.glyphs.plan.key.A).toMatchObject({ name: APPROACH.name });
+    expect(L.glyphs.plan.key.A.ride).toBeUndefined();
     expect(L.style).toMatchObject({ hour: R0.hour, geocube: { biocube: R0.biocube } });
     const E = gridEnds(lv), G = guideOf(lv, levelGrid(lv));
-    expect(G.lessons.map((x) => x.fact)).toEqual(['dismount', 'move', 'look', 'jump', 'sprint']);
+    expect(G.lessons.map((x) => x.fact)).toEqual(['move', 'look', 'jump', 'sprint']);
     expect(G.steps.map((x) => x.id)).toEqual(['ambush', 'ambush-rest', 'road-on']);
     expect(G.steps.at(-1).say).toBe(`Follow Rhayu to ${REGIONS[0].blocks[0]}`);
-    // (the ambush is a place a story stands its people at, up the road from where she arrives, short of the way on)
+    // (the fights shown as where they are, never as what waits there: the HUD spoils no ambush)
+    expect(G.steps.slice(0, 2).map((x) => x.say)).toEqual(['The coast road', 'The coast road']);
+    // (the ambush is a place a story stands its people at, a tile up the road from where she arrives, in sight of it:
+    // the story opens on it in a scene, so play starts in the fight)
     const ambush = stageSpots(E).find((x) => x.id === 'ambush');
-    expect(ambush.at[0]).toBeGreaterThan(E.spawn[0] + 48);
+    expect(ambush.at[0] - E.spawn[0]).toBeGreaterThan(12);
+    expect(ambush.at[0] - E.spawn[0]).toBeLessThan(30);
     expect(ambush.at[0]).toBeLessThan(E.exit[0]);
   });
 
@@ -174,24 +183,54 @@ describe('the approach', () => {
     // (the opening a slideshow: the flow's, bound to no stage)
     expect(CERES_STORY[0]).toMatchObject({ when: { slot: 'opening' }, slides: CERES_OPENING });
     expect(B.bound).toEqual([
+      { id: 'robe-off', level: APPROACH.id, node: 'A', place: 'ambush' },
       { id: 'rhayu-thanks', level: APPROACH.id, node: 'A', place: 'ambush' },
       { id: 'rhayu-harbour', level: REGIONS[0].id, node: 'A', slot: 'before' },
     ]);
-    expect(B.byStage[`${APPROACH.id}/A`].scenes[0].when).toEqual({ on: 'won:ambush-rest' });
+    // (the encounter the road opens on, a scene: the cloak cast off in it, once; the thanks on the fight's win)
+    const [open, thanks] = B.byStage[`${APPROACH.id}/A`].scenes;
+    expect([open.when, open.if, thanks.when]).toEqual([{ start: true }, { not: 'robe-off' }, { on: 'won:ambush-rest' }]);
+    expect(open.beats.filter((b) => b.do).flatMap((b) => [b.do].flat()).map((d) => Object.keys(d)[0])).toEqual(['walk', 'walk', 'stop', 'emit', 'stop']);
+    expect(open.beats.some((b) => b.do?.emit === 'flag:robe-off')).toBe(true);
     // (the creator's own story wins)
     expect(ceresWorld({ ...W, story: [], quests: [] }).story).toEqual([]);
   }, 60_000);
 
-  it('its page: Seimos ridden from the start, the second wave the one whose falls raise the win, Rhayu standing there', () => {
-    const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world, C = castingCall(W);
-    const set = (o, path, v) => { const k = path.split('/').slice(1); let x = o; for (const q of k.slice(0, -1)) x = x[q] ??= {}; x[k.at(-1)] = v; };
-    for (const op of C.patch) set(W, op.path, op.value);
+  it('its bands: goblins at 50 health, three and four on the coast road, two more in each of Lagoona\'s grunt fights', () => {
+    const W = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }).world;
+    const gob = Object.entries(W.foes).filter(([, e]) => e.skin?.people === 'goblin');
+    expect(gob.length).toBeGreaterThan(0);
+    for (const [id, e] of gob) expect(e.hp, id).toBe(CERES_BAND.hp);
+    // (its elite pinned, whatever the casting call chooses: the orc captain with his spiked staff)
+    expect(W.foes.elite).toEqual(CERES_ELITE);
+    const fights = (id) => W.levels[id].glyphs.sketch.scenario.beats.filter((b) => b.foes).map((b) => b.foes.grunt ?? 0);
+    expect(fights(APPROACH.id).slice(0, 2)).toEqual([...CERES_BAND.ambush]);
+    // (each over the casting call's own count: the climax keeps its dragon alone)
+    expect(fights(REGIONS[0].id).every((n) => n === 0 || n >= 3)).toBe(true);
     const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
-    expect(m.mounts).toEqual([{ beside: 0, coat: CERES.steed.coat, name: CERES.steed.name, call: true, ridden: true }]);
+    const g = m.entities.filter((e) => e.team === 'foes');
+    expect([g.length, g.filter((e) => !e.dormant).length]).toEqual([CERES_BAND.ambush[0] + CERES_BAND.ambush[1], CERES_BAND.ambush[0]]);
+    // (each at its health as the game plays it, over the genre's scaling)
+    expect([...new Set(g.map((e) => e.body.hp))]).toEqual([CERES_BAND.hp]);
+  });
+  it('its page: on foot in the exile\'s cloak, no fairy yet, the cloak cast off at the encounter; the second wave the one whose falls raise the win, Rhayu standing there', () => {
+    const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;
+    const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
+    expect(m.mounts).toBeUndefined();
+    // (its interface in the world's look with nothing laid over play: no vignette darkening the screen's edges)
+    expect(W.ui.theme).toEqual({ from: 'world', overlay: 'none' });
+    // (in the exile's outfit from the start, her own built beside it; cast off on the encounter's flag, with a puff)
+    const hero = m.entities.find((e) => e.pilotable);
+    expect(hero.body.figure).toBe('hero-sheathed-in-exile');
+    expect(hero.rule.combat).toMatchObject({ drawn: 'hero-in-exile', sheathed: 'hero-sheathed-in-exile' });
+    expect(hero.wears).toEqual(['hero', 'hero-sheathed']);
+    expect(m.events.reactions.filter((r) => r.on === 'flag:robe-off').map((r) => r.op)).toEqual(['wear', 'puff']);
+    // (no fairy on the road: Ramba joins at the harbour village)
+    expect(m.play.lights.find((l) => l.who === 'ramba')).toMatchObject({ joins: 'reached-harbour' });
     const rest = m.entities.filter((e) => e.dormant && /^foe-/.test(e.id)).map((e) => e.id);
-    expect(rest).toHaveLength(2);
+    expect(rest).toHaveLength(CERES_BAND.ambush[1]);
     const won = m.play.cues.find((c) => c.id === 'won-ambush-rest');
-    expect(won).toMatchObject({ when: { gte: 2 }, then: { emit: 'won:ambush-rest' } });
+    expect(won).toMatchObject({ when: { gte: CERES_BAND.ambush[1] }, then: { emit: 'won:ambush-rest' } });
     expect(m.play.cues.filter((c) => /^won-foe-/.test(c.id)).map((c) => c.when.down).sort()).toEqual(rest.sort());
     expect(m.entities.some((e) => e.id === 'rhayu')).toBe(true);
     // (the region after it: no horse on its first page, Rhayu at its start)

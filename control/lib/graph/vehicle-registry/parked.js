@@ -26,6 +26,7 @@
  *                                   frame is a dressed one; its collider a box over what its frame takes up.
  *   parkIn(room, words, { seed?, livery?, wear? }) → `parked` entries side by side across a room, noses to its +x
  *                                   (a hangar's doors), as many as it holds; a craft folded, in the air's nearest camo
+ *   parkedSize(word)              → { L, W, H } the floor a parked vehicle takes, its nose along +x
  *   parkable(word, at?)          → { vehicle, class, cycle?, construction? } or { vehicle, craft }, or throws naming why
  *                                   the word cannot stand parked
  *   readBuildingParked(word, at?) → a base building's `parked` read: true (BASE_PARKED), [words], or
@@ -204,6 +205,15 @@ export function paintOfDress(dress) {
   return top ? { pattern: 'mono', colours: [top.toLowerCase()] } : null;
 }
 
+/** The room a parked vehicle takes on the floor, nose along +x: { L (along its nose), W (across it), H }. A craft folded,
+ *  a walker by its frame's envelope at its stance, a site machine by its own, the rest by their class's. */
+export function parkedSize(word) {
+  const r = typeof word === 'string' ? parkable(word) : word;
+  if (r.craft) { const F = craftFootprint(r.craft, { fold: 1 }); return { L: F.max[1] - F.min[1], W: F.max[0] - F.min[0], H: F.max[2] - F.min[2] }; }
+  const v = r.mecha ? mechaFootprint({ archetype: r.mecha }) : r.construction ? conFootprint({ archetype: r.construction }) : PHYSICS[r.class];
+  return { L: v.L, W: v.W, H: v.H };
+}
+
 /** Vehicles side by side across a room ({ x, y, w, d, z }), their noses to its +x, a gap between them; as many as fit. */
 export function parkIn(room, words, { seed = 1, livery, wear } = {}) {
   const rows = words.map((w, k) => parkable(w, `parked[${k}]`));
@@ -213,14 +223,16 @@ export function parkIn(room, words, { seed = 1, livery, wear } = {}) {
     if (r.craft) {
       // (a craft under a roof: its blades and wings folded, its whole folded extent the room it takes; its livery the
       // base's own where the air has it)
-      const F = craftFootprint(r.craft, { fold: 1 }), L = F.max[1] - F.min[1], W = F.max[0] - F.min[0];
+      const { L, W } = parkedSize(r);
       if (L + 2 * gap > room.w || y + W + gap > room.y + room.d) return;
       const air = livery !== undefined && livery !== null ? airLivery(livery) : undefined;
       out.push({ vehicle: r.vehicle, at: [r3(room.x + room.w / 2), r3(y + W / 2), r3(room.z ?? 0)], heading: 0, fold: 1, ...(air !== undefined ? { livery: air } : {}), ...(wear !== undefined ? { wear } : {}), seed: seed + k });
       y += W + gap;
       return;
     }
-    const v = r.construction ? conFootprint({ archetype: r.construction }) : PHYSICS[r.class];
+    // (a walker by its frame's envelope at its stance, as withParked boxes it; a site machine by its own; the rest by
+    // their class's)
+    const v = parkedSize(r);
     if (v.L + 2 * gap > room.w || y + v.W + gap > room.y + room.d) return;
     const field = !!MILITARY_CLASSES[r.class];
     out.push({ vehicle: r.vehicle, at: [r3(room.x + room.w / 2), r3(y + v.W / 2), r3(room.z ?? 0)], heading: 0, ...(field && livery !== undefined && livery !== null ? { livery } : {}), ...(field && wear !== undefined ? { wear } : {}), seed: seed + k });

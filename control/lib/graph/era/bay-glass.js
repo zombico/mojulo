@@ -92,12 +92,12 @@ export function glazeOpening(out, F, u0, u1, z0, z1, G, S) {
   for (let k = 0; k < n; k++) {
     const pa = u0 + ((u1 - u0) * k) / n + m / 2, pb = u0 + ((u1 - u0) * (k + 1)) / n - m / 2, za = z0 + m, zb = z1 - m;
     out.push(pane([at(pa, -L, za), at(pb, -L, za), at(pb, -L, zb), at(pa, -L, zb)], N, S.look, S.group));
-    if (!G.cames) glints(out, F, pa, pb, za, zb, -L + 0.004, k);
+    if (!G.cames && !G.dark) glints(out, F, pa, pb, za, zb, -L + 0.004, k);
     panes.push([pa, pb, za, zb]);
   }
   // the daylight beyond: the sky at the wall's outer face, brighter and bluer up it (a self-lit face: the bake leaves it)
   const sky = { corners: [at(u0, -t - 0.002, z0), at(u1, -t - 0.002, z0), at(u1, -t - 0.002, z1), at(u0, -t - 0.002, z1)].map(P), normal: N.map(r5), outNormal: N.map(r5),
-    fill: G.sky.zenith, cornerFills: [G.sky.horizon, G.sky.horizon, G.sky.zenith, G.sky.zenith], group: 'stage:sky', emissive: hexRgb(G.sky.zenith), emissiveStrength: 1.4 };
+    fill: G.sky.zenith, cornerFills: [G.sky.horizon, G.sky.horizon, G.sky.zenith, G.sky.zenith], group: 'stage:sky', emissive: hexRgb(G.sky.zenith), emissiveStrength: G.skyGlow ?? 1.4 };
   out.push(sky);
   return panes;
 }

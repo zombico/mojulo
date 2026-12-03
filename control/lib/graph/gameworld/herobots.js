@@ -27,6 +27,7 @@
  * Pure.
  */
 import { gameBody } from './game-bodies.js';
+import { TOY_GEAR } from '../armor/toy.js';
 import { HEROBOT_HELM } from '../headgear/cards.js';
 import { ANIME_STYLES } from '../polygonizer/anime-styles.js';
 
@@ -85,23 +86,65 @@ export const HEROBOTS = Object.freeze({
 });
 export const HEROBOT_IDS = Object.freeze(Object.keys(HEROBOTS));
 
+/** GALAXY GEAR's colour (the toy suit's `gear` pieces, armor/toy.js): near-black, a night's blue in it, the stars the page
+ * draws inside it (scene/channels/controllable/index.js CEL_GALAXY); in the palette only where the hero wears gear */
+export const GALAXY_GEAR_COLOUR = '#0b0e1f';
+/** GALAXY GEAR's parts: the boots, the buster and the chest the toy suit's (armor/toy.js TOY_GEAR), the HEAD the helm's: its
+ * shell, ear domes and gem setting in the Galaxy group under a CREST, a blade along its middle line from the brow over
+ * the crown, swept back (station-loft-adorn.js helm `crest`); its window's rims, its V and its gem as they were */
+export const GALAXY_GEAR = Object.freeze([...TOY_GEAR, 'head']);
+/** GALAXY BOY IN FULL GEAR (all of GALAXY_GEAR worn): his suit no longer green under it but a PLUM VIOLET in the gear's
+ * own key: the armour the gear leaves (forearms, knees, brief) a deep plum, the bodysuit a dusty lilac, every rim a pale
+ * lavender as the gear's photon light is, the gem his red; bluer Zero Boy's indigo stays his own */
+export const GALAXY_SUIT = Object.freeze({ Armor: '#3d2268', Cuff: '#dccfff', Chest: '#3d2268', Pec: '#523084', Plaque: '#cdbff2', Top: '#8c78c4', Bottom: '#8c78c4', Shoes: '#3d2268',
+  ArmorHighlight: '#7a5bb0', CuffHighlight: '#f4efff', ChestHighlight: '#7a5bb0', PecHighlight: '#8a68c2' });
+/** THE GALAXY'S TINTS, a hero's gear's galaxy in its own colours (the page's galaxy shader: its deep, its nebula through it,
+ *  its rim; linear rgb): `night` Galaxy Boy's (the galaxy's own), `rose` Astro Girl's full power (a red-black deep, a
+ *  crimson nebula, a rose-white rim; the stars white as ever) */
+export const GALAXY_TINTS = Object.freeze({
+  night: Object.freeze({ deep: Object.freeze([0.02, 0.025, 0.07]), nebula: Object.freeze([0.16, 0.06, 0.26]), rim: Object.freeze([0.86, 0.98, 1.0]) }),
+  rose: Object.freeze({ deep: Object.freeze([0.07, 0.008, 0.018]), nebula: Object.freeze([0.42, 0.04, 0.1]), rim: Object.freeze([1.0, 0.82, 0.88]) }),
+});
+/** A herobot's FULL POWER form (`full`): the gear it wears whole (its own parts: a saber's hero takes no buster), the colours
+ *  its suit turns, the galaxy's tint. Astro Girl's: her boots, chest and helm in a RED galaxy, her stockings rose. Galaxy
+ *  Boy's is his full Galaxy Gear (GALAXY_SUIT, the night galaxy) */
+export const FULL_POWER = Object.freeze({
+  'astro-girl': Object.freeze({ gear: Object.freeze(['boots', 'chest', 'head']), palette: Object.freeze({ Armor: '#5a0f22', Chest: '#5a0f22', Shoes: '#5a0f22', Pec: '#7a1830', Plaque: '#f4c9d2', Cuff: '#ffe1e6',
+    Top: '#c8344f', Bottom: '#e8708f', ArmorHighlight: '#a8324e', ChestHighlight: '#a8324e', PecHighlight: '#b0405a', CuffHighlight: '#fff4f6', Galaxy: '#22060e' }), galaxy: 'rose' }),
+  'galaxy-boy': Object.freeze({ gear: Object.freeze(['boots', 'buster', 'chest', 'head']), galaxy: 'night' }),
+});
+/** The galaxy tint a hero's figure carries (the figure's `galaxy`: world-scene.js hands it to the page), or null: its full
+ *  power's where it is in it */
+export function herobotGalaxy(id, { full = false } = {}) { const F = full && FULL_POWER[id]; return F && F.galaxy !== 'night' ? GALAXY_TINTS[F.galaxy] : null; }
+export const GALAXY_CREST = Object.freeze({ h: 0.055, w: 0.016, peak: 0.42, sweep: 0.55, group: 'Galaxy', edge: Object.freeze({ group: 'Cuff' }) });
+
 /** A herobot as the hero door makes it: the herobot body, the toy suit (its cannon where the hero has one), the hero
- * robot's helm with what grows from it, its colours, what it holds. */
-export function herobotSpec(id) {
-  const H = HEROBOTS[id];
+ * robot's helm with what grows from it, its colours, what it holds. `gear`: the Galaxy Gear pieces it wears (armor/toy.js
+ * TOY_GEAR), drawn in the Galaxy group; none, as it was. `full`: its FULL POWER form (FULL_POWER: the gear whole, its suit's
+ * colours; its galaxy's tint the figure's, herobotGalaxy). */
+export function herobotSpec(id, { gear: gear0 = null, full = false } = {}) {
+  const H = HEROBOTS[id], FP = full ? FULL_POWER[id] : null;
+  if (full && !FP) throw new Error(`herobots: '${id}' has no full power form (${Object.keys(FULL_POWER).join(', ')})`);
+  const gear = FP ? [...FP.gear] : gear0;
   if (!H) throw new Error(`herobots: no hero '${id}' (${HEROBOT_IDS.join(', ')})`);
-  const helm = { ...structuredClone(HEROBOT_HELM), signature: { ...structuredClone(HEROBOT_HELM.signature), ...structuredClone(H.helm ?? {}) } };
+  if (gear != null && !(Array.isArray(gear) && gear.every((g) => GALAXY_GEAR.includes(g)))) throw new Error(`herobots: gear is a list of ${GALAXY_GEAR.join(', ')}`);
+  const helm0 = { ...structuredClone(HEROBOT_HELM), signature: { ...structuredClone(HEROBOT_HELM.signature), ...structuredClone(H.helm ?? {}) } };
+  // (the HEAD's gear: the helm's shell, its ear domes and its gem's setting in the Galaxy group, the crest along its top)
+  const head = Array.isArray(gear) && gear.includes('head'), S0 = helm0.signature;
+  const helm = head ? { ...helm0, group: 'Galaxy', signature: { ...S0, group: 'Galaxy', ...(S0.ears ? { ears: { ...S0.ears, group: 'Galaxy' } } : {}),
+    ...(S0.gem?.setting ? { gem: { ...S0.gem, setting: { ...S0.gem.setting, group: 'Galaxy' } } } : {}), crest: structuredClone(GALAXY_CREST) } } : helm0;
   // (a cast's FACE on the hero's own body: the cast's body tune undone, ratio by ratio, so its stature and build stand)
   const pole = H.cast === 'female' ? 'female' : 'male';
   const keep0 = H.animeStyle && H.keepBody ? Object.fromEntries(Object.entries(ANIME_STYLES[H.animeStyle][pole]?.tune ?? {}).map(([k, v]) => [k, Math.round((1 / v) * 1e4) / 1e4])) : null;
   // (the hero's own body ratios over what keepBody keeps: a heroine's line, ratio by ratio)
   const keep = keep0 || H.tune ? Object.fromEntries([...new Set([...Object.keys(keep0 ?? {}), ...Object.keys(H.tune ?? {})])].map((k) => [k, Math.round((keep0?.[k] ?? 1) * (H.tune?.[k] ?? 1) * 1e4) / 1e4])) : null;
-  const language = { ...(H.language ?? {}), ...(H.cannon ? { cannon: H.cannon } : {}) };
+  const worn = Array.isArray(gear) && gear.length ? [...gear] : null, suit = worn ? worn.filter((g) => TOY_GEAR.includes(g)) : [];
+  const language = { ...(H.language ?? {}), ...(H.cannon ? { cannon: H.cannon } : {}), ...(suit.length ? { gear: suit } : {}) };
   return {
     ...gameBody('herobot', 'hero').spec, hair: 'none', ...(H.cast ? { cast: H.cast } : {}),
     ...(H.animeStyle ? { animeStyle: H.animeStyle } : {}), ...(H.face ? { face: { ...H.face } } : {}), ...(H.sculpt ? { sculpt: { ...H.sculpt } } : {}), ...(keep ? { tune: keep } : {}),
     adorn: { type: 'armor', style: 'herobot', ...(H.dials ? { dials: { ...H.dials } } : {}), ...(Object.keys(language).length ? { language } : {}), with: [helm] },
-    palette: { ...H.palette },
+    palette: { ...H.palette, ...(worn && GALAXY_GEAR.every((g) => worn.includes(g)) ? GALAXY_SUIT : {}), ...(worn ? { Galaxy: GALAXY_GEAR_COLOUR } : {}), ...(FP && FP.palette ? FP.palette : {}) },
     ...(H.gear ? { gear: structuredClone(H.gear) } : {}),
   };
 }

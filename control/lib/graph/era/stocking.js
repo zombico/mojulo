@@ -5,8 +5,11 @@
  * magazine its ammunition; a plant's pump room its pumps and fuel. Every other stage is dressed as it was.
  *
  *   STOCK       { <room role>: [[piece, [least, most], where]] }   a room's role is its id without its number
- *               (`bunks-103` → `bunks`); `where` is `wall` (abreast along its walls, backs to them) or `centre` (in rows
- *               in its middle); how many of each by the room's dice, inside the range, as many as the room holds clear
+ *               (`bunks-103` → `bunks`); `where` is `wall` (abreast along its walls, backs to them), `centre` (in rows
+ *               in its middle) or `rim` (along the edge of an opening in its floor, a walkway kept at the edge and a lane
+ *               between each: a sea pen's basin) or `beside` (along the wall the row before it was laid on, past it: a
+ *               drawing floor's boards beside its console); how many of each by the room's dice, inside the range, as many
+ *               as the room holds clear. A room laid in a figure (room-layouts.js) keeps its `wall` and `beside` rows
  *   GREAT       { <use>: piece }   the great object a use stands at its landmark's focus, in place of its register's
  *   FUEL, AMMO, WEAPONS, EXTINGUISHER   the pieces the laws read
  *   roleOf(id)  → the room's role
@@ -28,6 +31,21 @@ export const STOCK = Object.freeze({
   parts: [['rack', [2, 4], 'wall'], ['crate', [2, 4], 'wall']],
   'flight-ops': [['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   hangar: [['container', [1, 2], 'wall'], ['barrier', [2, 4], 'centre'], ['drum', [3, 5], 'wall'], ['tool-chest', [2, 3], 'wall']],
+  // sea pen: its quays' freight along its walls, barriers on the quays, its fuel; harbour ops its radios
+  pen: [['container', [6, 8], 'wall'], ['container', [8, 10], 'rim'], ['crate', [8, 12], 'rim'], ['rack', [3, 5], 'wall'], ['drum', [6, 9], 'wall'], ['barrier', [6, 9], 'centre'], ['cart', [3, 5], 'centre'], ['sandbags', [2, 3], 'centre']],
+  'port-ops': [['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
+  // test bay: the instruments that read the machine on its floor and the consoles that run it along its walls, the
+  // benches and chests that build it, its parts crated; carts and barriers on the floor round the machine
+  'test-bay': [['container', [2, 3], 'wall'], ['instrument-rack', [4, 6], 'wall'], ['radio-console', [2, 3], 'wall'], ['bench', [3, 4], 'wall'], ['tool-chest', [3, 4], 'wall'], ['crate', [6, 9], 'wall'], ['rack', [2, 3], 'wall'], ['cart', [3, 5], 'centre'], ['barrier', [4, 6], 'centre']],
+  // assembly line: the tools, the parts racked and crated, the instruments along its walls (its floor the line's and its
+  // benches' rows: a program's layouts)
+  line: [['tool-chest', [4, 6], 'wall'], ['rack', [3, 5], 'wall'], ['instrument-rack', [3, 5], 'wall'], ['crate', [4, 6], 'wall'], ['drum', [2, 4], 'wall']],
+  'line-control': [['instrument-rack', [2, 3], 'wall'], ['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
+  // drawing floor: its service lift's doors, the console beside them and the design boards beside that along one wall,
+  // the drawings filed, the parts racked (its floor the drafting desks: a program's layouts)
+  'drawing-floor': [['lift-door', [1, 1], 'wall'], ['test-console', [1, 1], 'beside'], ['design-board', [5, 6], 'beside'], ['filing', [3, 4], 'wall'], ['rack', [2, 3], 'wall']],
+  'chief-engineer': [['desk', [1, 1], 'centre'], ['design-board', [1, 1], 'wall'], ['filing', [2, 3], 'wall']],
+  'test-control': [['instrument-rack', [2, 3], 'wall'], ['radio-console', [1, 2], 'wall'], ['desk', [1, 2], 'centre']],
   // barracks
   bunks: [['bunk', [2, 4], 'wall'], ['footlocker', [2, 4], 'wall'], ['locker', [2, 4], 'wall']],
   'day-room': [['mess-table', [1, 2], 'centre'], ['locker', [1, 2], 'wall']],
@@ -114,6 +132,10 @@ export const HALL_COVER = Object.freeze({
   shed: [['rack', 'store'], ['crate', 'store']],
   // a hangar: its containers, its barriers
   hangar: [['container', 'hangar'], ['barrier', 'hangar']],
+  // a sea pen: its quays' containers and barriers
+  pen: [['container', 'pen'], ['barrier', 'pen']],
+  // a test bay: its parts' containers (walls a body is hidden behind, two cells long, turned by the dice), its barriers
+  'test-bay': [['container', 'test-bay'], ['barrier', 'test-bay']],
   // a generator hall: the plant's switchgear, its own barriers
   'generator-hall': [['switchgear', 'switchgear'], ['barrier', 'generator-hall']],
   // a lab's instrument bay: its racks (a server room's)
@@ -156,7 +178,7 @@ export function stockLaws(plan, items, openings) {
   // every stocked role holds some of its stock
   const T = plan.stock === 'hospital' ? HOSPITAL_STOCK : plan.stock === 'home' ? HOME_STOCK : STOCK;
   const ground = plan.rooms.find((r) => roleOf(r.id) === 'lobby')?.z0 ?? 0, role = (r) => (plan.stock === 'home' ? homeRole(r, ground) : roleOf(r.id));
-  const empty = plan.rooms.filter((r) => T[role(r)] && !(by.get(r.id) ?? []).some((it) => T[role(r)].some(([k]) => k === it.kind))).map((r) => r.id);
+  const empty = plan.rooms.filter((r) => T[role(r)] && !(plan.bare && plan.bare.includes(roleOf(r.id))) && !(by.get(r.id) ?? []).some((it) => T[role(r)].some(([k]) => k === it.kind))).map((r) => r.id);
   out.push({ id: 'stocked', ok: !empty.length, says: empty.length ? `${empty.slice(0, 6).join(', ')}${empty.length > 6 ? ` and ${empty.length - 6} more` : ''}: none of its stock fits` : 'every room holds its stock' });
   return out;
 }

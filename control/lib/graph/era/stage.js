@@ -57,7 +57,7 @@ import { plazaDress } from './plaza-dress.js';
 import { DELFINO_PLAZA } from './style/delfino-plaza.js';
 import { RESEARCH_LAB } from './style/research-lab.js';
 import { labRoom } from './lab.js';
-import { bayRoom, bayLaws, catwalkLayout } from './bay.js';
+import { bayRoom, bayLaws, catwalkLayout, BAY_NIGHT } from './bay.js';
 import { bayKit, bayKitOf, BAY_REGISTERS } from './style/bay-kits.js';
 import { composeForBuild, rolesPinned, beatsPinned } from './compose.js';
 import { roomRoles } from './compose-roles.js';
@@ -788,9 +788,14 @@ export function planStage(m = {}) {
   const time = m.time ?? 'day';
   if (time !== 'day' && time !== 'night') throw new Error(`stage: time must be 'day' or 'night', got ${JSON.stringify(time)}`);
   const N = time === 'night' ? kit.dress && kit.dress.night : null;
-  if (time === 'night' && !(N && kit.sun)) throw new Error(`stage: kit '${kitId}' has no night (its style card carries none)`);
-  const nightRef = N ? { ...ref, light: { ...ref.light, ambient: N.light.ambient, key: { color: N.moon.color, elevation: N.moon.elevation, azimuth: N.moon.azimuth } }, air: { ...ref.air, ...N.air } } : ref;
-  const nightKit = N ? { ...kit, sky: { ...kit.sky, ...N.sky, sunGain: N.moon.gain } } : kit;
+  // (a BAY at night, era/bay.js: no night card and no sun, an interior lit by its own lamps; its windows dark, no day let in)
+  const bayNight = time === 'night' && !N && !!kit.B;
+  if (time === 'night' && !(N && kit.sun) && !bayNight) throw new Error(`stage: kit '${kitId}' has no night (its style card carries none)`);
+  // (a bay at night keeps its reference's light but for its ambient, taken down: the day's even fill is what made a
+  // hall at night read as lit through, bay.js BAY_NIGHT)
+  const nightRef = N ? { ...ref, light: { ...ref.light, ambient: N.light.ambient, key: { color: N.moon.color, elevation: N.moon.elevation, azimuth: N.moon.azimuth } }, air: { ...ref.air, ...N.air } }
+    : bayNight ? { ...ref, light: { ...ref.light, ambient: rgbHex(hexRgb(ref.light.ambient).map((v) => v * BAY_NIGHT.ambient)) } } : ref;
+  const nightKit = N ? { ...kit, sky: { ...kit.sky, ...N.sky, sunGain: N.moon.gain } } : bayNight ? { ...kit, B: { ...kit.B, night: true } } : kit;
   // `decay` (decay.js): how hard each event hit and where; a blackout takes the ambient down and thickens the air
   const Dk = readDecay(m.decay);
   if (Dk && !(kit.dress && kit.dress.decay)) throw new Error(`stage: kit '${kitId}' can't decay (its style card carries no decay)`);
@@ -834,6 +839,8 @@ export function planStage(m = {}) {
   const planned = { kit: nightKit, kitId, ref: dRef, refId, rooms, links, ...(galleries.length ? { galleries } : {}), ...(vents && vents.ducts.length ? { vents } : {}), ...(panes && panes.windows.length ? { windows: panes } : {}), ...(sk ? { skandart: sk } : {}), ...(m._condition ? { condition: m._condition } : {}), ...(m._weathering ? { weathering: m._weathering } : {}), ...(ways.length ? { ways } : {}), ...(m.rhythm ? { rhythm: m.rhythm } : {}), ...(m.coat === false ? { coat: false } : {}), ...(m.daylight ? { daylight: m.daylight } : {}), ...(m.samples ? { samples: m.samples } : {}), ...(wetness ? { wet: wetness } : {}),
     // (its rooms' floors laid in a figure where the program asks: room-layouts.js)
     ...(m._program?.layouts ? { layouts: m._program.layouts } : {}),
+    // (its rooms left bare of their stock, by role)
+    ...(m._program?.bare ? { bare: m._program.bare } : {}),
     // (a military base's building is stocked by its rooms' uses, a hospital's by its own table, a
     // vernacular town's by its uses: stocking.js,
     // compose-dress.js layProps)
@@ -1233,7 +1240,7 @@ export function buildStageGeometry(plan) {
   // (no lamp on the wall over a duct, under two metres and a half: it would light the lid and the floor along it)
   const ductSeat = (l) => (plan.vents?.ducts ?? []).some((d) => d.segments.some((s) => l.at[0] > s.strip.min[0] - 0.4 && l.at[0] < s.strip.max[0] + 0.4 && l.at[1] > s.strip.min[1] - 0.4 && l.at[1] < s.strip.max[1] + 0.4 && l.at[2] < Math.min(...s.parts.map((p) => p.min[2])) + 2.5));
   const lit = plan.vents ? lit0.filter((l) => !ductSeat(l)) : lit0;
-  return { faces, seats: lit, drains, bays: dressBays, columns, houses, pilasters, ...(labs.length ? { labs } : {}), ...(bayRooms.length ? { bayRooms } : {}), ...(props ? { propAnchors: props.anchors } : {}) };
+  return { faces, seats: lit, drains, bays: dressBays, columns, houses, pilasters, ...(labs.length ? { labs } : {}), ...(bayRooms.length ? { bayRooms } : {}), ...(props ? { propAnchors: props.anchors } : {}), ...(props?.screens ? { screens: props.screens } : {}) };
 }
 
 // ── rubble: pooled low-detail rocks fallen into the gutter, in small clusters ─────
@@ -2025,6 +2032,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     // see-through pieces' boxes (compose-dress.js PIECES `see`)
     ...(() => { const B = [...(plan.windows?.barriers ?? []), ...anchors.filter((a) => a.see && a.box).map((a) => ({ min: [a.box.min[0], a.box.min[1], a.box.min[2]], max: a.box.max, kind: 'mesh', of: a.id }))]; return B.length ? { barriers: B } : {}; })(),
     ...(plan.windows ? { windows: plan.windows.windows } : {}),
+    // the screens the page streams (compose-dress.js `screen` parts; scene/channels/screens.js)
+    ...(geom.screens ? { screens: { screens: geom.screens } } : {}),
     ...(plan.vents ? { vents: plan.vents.ducts.map((d) => ({ id: d.id, rooms: d.rooms, segments: d.segments.map((s) => ({ room: s.room, strip: s.strip, hatch: s.hatch })) })), veils: plan.vents.unders } : {}),
     // the program the rooms were laid from (programs.js): its use, way in, goal, language and findings
     ...(manifest._program ? { program: manifest._program } : {}),

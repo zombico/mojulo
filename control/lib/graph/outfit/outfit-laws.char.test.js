@@ -68,6 +68,16 @@ const PINS = {
     'outer': { laws: 'e2904762d48afc71', rings: 'd44c81eabf2e76a1' },
     'panels': { laws: 'ddbf046b2de90e08', rings: 'c5d15f154dfb1b67' },
   },
+  // (2026-12-01: outfit laws 4 hang cloth from the body, not from a tail, body-garment.js legHull `hangFrom`: every
+  // expansion moves by its trace's `laws: 4` and the new field on its skirts and panels; no seeded card hangs cloth over a
+  // tail, so every case keeps version 3's rings byte for byte; the tail law's own test is below)
+  4: {
+    'out': { laws: 'fb6c47041ba42952', rings: '60bedc5fd6405b56' },
+    'tucked': { laws: 'c4ecc32503ad6fa6', rings: '4441eb37826397f3' },
+    'dress': { laws: '642a58cc0c5c0d5d', rings: '0aadf137092351e3' },
+    'outer': { laws: 'aa9c4d3464fb33a0', rings: 'd44c81eabf2e76a1' },
+    'panels': { laws: '7da150cfc20e3aea', rings: 'c5d15f154dfb1b67' },
+  },
 };
 
 const L = (id) => SEEDED_OUTFITS[id].language;
@@ -85,8 +95,8 @@ describe('outfit laws: the update law pin', () => {
   it(`version ${OUTFIT_LAWS_VERSION} carries a pin for every procedure`, () => {
     expect(Object.keys(PINS[OUTFIT_LAWS_VERSION] || {}).sort()).toEqual(Object.keys(PROCEDURES).sort());
   });
-  // (the current version, and versions 2 and 1 for the rows stamped with them: their pins kept, their bytes held)
-  for (const version of [...new Set([OUTFIT_LAWS_VERSION, 2, 1])]) for (const [name, test] of Object.entries(PROCEDURES)) {
+  // (the current version, and versions 3, 2 and 1 for the rows stamped with them: their pins kept, their bytes held)
+  for (const version of [...new Set([OUTFIT_LAWS_VERSION, 3, 2, 1])]) for (const [name, test] of Object.entries(PROCEDURES)) {
     it(`${name}: the laws and the rings are as pinned (laws ${version})`, { timeout: 60000 }, () => {
       const style = Object.keys(SEEDED_OUTFITS).find(test); expect(style, `a seeded card for '${name}'`).toBeTruthy();
       const build = { type: 'outfit', style, ...(version === OUTFIT_LAWS_VERSION ? {} : { laws: version }) };
@@ -98,3 +108,21 @@ describe('outfit laws: the update law pin', () => {
     });
   }
 });
+
+describe('outfit laws 4: cloth hangs from the body, not from a tail', () => {
+  // (the smallest case: an apron, a front panel to the knee, over an open vest's tail on the hip)
+  const language = { top: { family: 'woven', sleeve: 'elbow', hem: 'hip' }, bottom: { family: 'woven', kind: 'trousers', leg: 'long' },
+    outer: { family: 'woven', sleeve: 'none', hem: 'hip', open: true }, panels: [{ at: 'front', length: 'knee', width: 0.75 }], feet: 'boots' };
+  const apron = (laws) => { const parts = expandLayeredManifest({ kind: 'layered', title: 't', hero: heroRecord({ cast: 'female', head: 'anime', outfit: { type: 'outfit', style: 'adventurer', language, laws } }) }).recipe.parts;
+    const P = Object.keys(parts).find((n) => /^panel0.*_panel$/.test(n));
+    // (how far its hem stands off the axis, front of the body: the furthest point of its last ring)
+    const st = parts[P].stations, last = st[st.length - 1];
+    return { name: P, reach: Math.max(...Object.values(last.points).map((q) => Math.hypot(q[0], q[1]))) };
+  };
+  it('an apron over an open vest falls nearer the legs than version 3 held it, off the vest\'s flared hem', { timeout: 60000 }, () => {
+    const v3 = apron(3), v4 = apron(4);
+    expect(v4.name).toBe(v3.name);
+    expect(v4.reach).toBeLessThan(v3.reach - 0.02);
+  });
+});
+

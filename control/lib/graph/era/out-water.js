@@ -8,6 +8,10 @@
  *           shore, the bed falling away under it, a sand shore round it. { side?, at?, size?, depth? }
  *   coast   the open side falls to the sea: the site runs on past its edge, the land eases down to a beach of sand and
  *           the beach into the sea, which runs on to the horizon (no far ridges over it). { beach?, depth? }
+ *   ends    the trail's two ends fall to the sea: a little in from each end of the site the land, the far cliff's rock
+ *           and the open side alike, breaks off in a cliff `drop` metres over a sea that runs on to the horizon past
+ *           it (the far layers sink under it there). An island's headland, a cape: the walk ends at the edge.
+ *           { drop?, depth? }. Not laid with a coast (the two seas would meet at different levels).
  *   river   a river beside the walk, on the far side unless named: its channel cut, its water falling with the land as a
  *           stream's does (never climbing more than a step), shingle on its banks. { side?, width?, off?, depth? }
  *   falls   water off the far cliff: a brook along the cliff top to the lip, the fall down the face, a pool at its foot;
@@ -23,7 +27,7 @@
  *
  *   readWater(w, at)                → the forms as written, checked (false: no water, a cube's refused) | null
  *   layWater(W, ctx)                → the bodies laid on the site's grid (it is cut in place): { forms, wet, sand,
- *                                     level, clear, faces, cameras, anchors, hazards, sea, coast, plan, rivers? (each
+ *                                     level, clear, faces, cameras, anchors, hazards, sea, coast, ends?, plan, rivers? (each
  *                                     river's course: { y0, dy, hw, xr, wl }, its line and its water's level down it,
  *                                     for destructible physics' moving water) }
  *
@@ -50,12 +54,15 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
  *           edge, berm the beach's crest over the sea, ease how far inland the land eases down to the beach
  *   river   width, off its line off the walk's, depth of its channel, step how far its water may climb with the land
  *   falls   width of the fall, pool its plunge pool's radius, brook the cliff-top brook's width
+ *   ends    drop the cliff's fall to the water from the lowest land on its line, depth the sea's under its foot, at how
+ *           far in from the site's end the edge stands, wander how far it wanders either way, face the cliff's angle
  */
 export const WATER = Object.freeze({
   lake: Object.freeze({ size: 7, depth: 1.6, gap: 3, shore: 0.32, bank: 0.3, wander: 0.22 }),
   coast: Object.freeze({ beach: 6, depth: 3, room: 22, berm: 0.55, ease: 4, at: 3 }),
   river: Object.freeze({ width: 3, off: 8, depth: 0.7, step: 1.2, bank: 0.6, shingle: 0.8 }),
   falls: Object.freeze({ width: 2.4, pool: 3.2, poolDepth: 1.2, brook: 1.4, lift: 0.28 }),
+  ends: Object.freeze({ drop: 14, depth: 6, at: 8, wander: 2.5, face: 80 }),
 });
 export const WATER_FORMS = Object.freeze(Object.keys(WATER));
 // underground water: its colour deepened this far toward black, its alpha [lo, hi] (the shallows' and the deeps': its
@@ -72,11 +79,12 @@ const WATER_LIVE = Object.freeze({ bedCell: 0.25, bedMax: 121, basin: 1.15, dry:
 // its edge (era/substrate.js reads its wet ground off it)
 const BANK_REACH = Object.freeze({ lake: 1.7, river: 4 });
 const SIDES = ['open', 'far'];
-const KEYS = { lake: ['side', 'at', 'size', 'depth'], coast: ['beach', 'depth'], river: ['side', 'width', 'off', 'depth'], falls: ['at', 'width'] };
+const KEYS = { lake: ['side', 'at', 'size', 'depth'], coast: ['beach', 'depth'], river: ['side', 'width', 'off', 'depth'], falls: ['at', 'width'], ends: ['drop', 'depth'] };
 const RAILS = { at: [0.15, 0.85, 'a share of the walk, 0.15 to 0.85'], size: [3, 14, 'the basin\'s radius in metres, 3 to 14'], depth: [0.3, 8, 'metres under the water, 0.3 to 8'],
-  beach: [2, 14, 'metres of sand, 2 to 14'], width: [1, 8, 'metres across, 1 to 8'], off: [4, 20, 'metres off the walk\'s line, 4 to 20'] };
+  beach: [2, 14, 'metres of sand, 2 to 14'], width: [1, 8, 'metres across, 1 to 8'], off: [4, 20, 'metres off the walk\'s line, 4 to 20'],
+  drop: [4, 40, 'the cliff\'s fall to the sea in metres, 4 to 40'] };
 
-/** Read a trail's `ground.water` and say what is wrong. → { lake?, coast?, river?, falls? } (each the settings written,
+/** Read a trail's `ground.water` and say what is wrong. → { lake?, coast?, river?, falls?, ends? } (each the settings written,
  *  `{}` for true), false (no water), or null (absent). */
 export function readWater(w, at = 'trail.ground.water') {
   if (w === undefined) return null;
@@ -95,6 +103,7 @@ export function readWater(w, at = 'trail.ground.water') {
     out[k] = { ...o };
   }
   // the coast takes the open side: a lake or a river beside it stands on the far one
+  if (out.coast && out.ends) throw new Error(`stage: ${at}: the ends and the coast are not laid together (their seas would meet at different levels); say one`);
   if (out.coast) for (const f of ['lake', 'river']) if (out[f]?.side === 'open') throw new Error(`stage: ${at}.${f}.side: the coast takes the open side (the sea); a ${f} beside a coast is on the far side`);
   if (out.lake && out.river && sideOf(out, 'lake') === sideOf(out, 'river')) throw new Error(`stage: ${at}: the lake and the river are both on the ${sideOf(out, 'lake')} side; put one on the other (side: 'open' or 'far')`);
   return out;
@@ -190,6 +199,38 @@ export function layWater(Wr, ctx) {
     cameras.push({ name: 'shore', worldFraming: { cameraPosition: [xs, ys, gridSample(g, xs, ys) + 1.7].map(r5), lookAt: [xc(D * 0.6) + 6, D * 0.6, Zs + 1].map(r5), horizontalFov: 75, pictureCenter: [560, 390] } });
     anchors.push({ id: 'coast-1', kind: 'water', water: 'coast', at: [r5(xc(D / 2)), r5(D / 2), r5(Zs)], level: r5(Zs) });
     hazard('hazard-sea-1', 'coast-1', [[xmin, 0, Zs - C.depth], [Wg, D, Zs]], D / 2);
+  }
+
+  // ── the ENDS: the trail's two ends fall to the sea ──
+  let ends = null;
+  if (Wr.ends && under) bodies.push({ form: 'ends', skipped: 'a cavern is closed in by its rock: no sea under it' });
+  if (Wr.ends && !under) {
+    const E = { ...WATER.ends, ...Wr.ends }, gx0 = gridX(g, 0), gx1 = gridX(g, g.nx - 1), gy0 = gridY(g, 0), gy1 = gridY(g, g.ny - 1);
+    // each edge a little in from the site's end, wandering across it (never a ruled line)
+    const yS = (x) => gy0 + E.at + E.wander * (2 * vnoise(x * 0.06, 7.5, S + 1401) - 1), yN = (x) => gy1 - E.at - E.wander * (2 * vnoise(x * 0.06, 9.5, S + 1403) - 1);
+    const past = (x, y) => Math.max(yS(x) - y, y - yN(x));
+    // the sea `drop` under the lowest land on either edge; the face falls from the land's own height at its lip
+    let lo = Infinity; for (let x = gx0; x <= gx1; x += 1) lo = Math.min(lo, pre(x, yS(x)), pre(x, yN(x)));
+    const Ze = lo - E.drop, foot = Ze - E.depth, slope = Math.tan(E.face * Math.PI / 180), cell = Math.abs(gridY(g, 1) - gy0);
+    nodes((q, x, y) => { const v = past(x, y); if (v <= 0) return; const z0 = pre(x, y), run = Math.max(cell * 1.2, (z0 - foot) / slope); lower(q, mix(z0, foot, smooth(0, run, v))); });
+    // the sea: 2 m cells over the grid wherever the ground lies under it, then out to the horizon past each end
+    const alpha = (x, y) => Math.max(0.18, Math.min(0.9, 0.18 + ((Ze - gridSample(g, x, y)) / E.depth) * 0.72));
+    for (let y = gy0; y < gy1 - 1e-9; y += 2) for (let x = Math.floor(gx0); x < gx1 - 1e-9; x += 2) {
+      const xb = Math.min(gx1, x + 2), yb = Math.min(gy1, y + 2), cs = [[x, y], [xb, y], [xb, yb], [x, yb]];
+      if (cs.every(([a, b]) => past(a, b) < -1 || gridSample(g, a, b) > Ze + 0.05)) continue;
+      sheet(cs.map(([a, b]) => [a, b, Ze]), cs.map(([a, b]) => alpha(a, b)));
+    }
+    const F = 1200, deep = [0.9, 0.9, 0.9, 0.9];
+    sheet([[gx0 - F, gy0 - F, Ze], [gx1 + F, gy0 - F, Ze], [gx1 + F, gy0, Ze], [gx0 - F, gy0, Ze]], deep);
+    sheet([[gx0 - F, gy1, Ze], [gx1 + F, gy1, Ze], [gx1 + F, gy1 + F, Ze], [gx0 - F, gy1 + F, Ze]], deep);
+    wetFns.push((x, y) => past(x, y) > 0 && gridSample(g, x, y) < Ze);
+    clearFns.push((x, y) => past(x, y) > -2);
+    bodies.push({ form: 'ends', level: r5(Ze), drop: E.drop, edges: [r5(yS((gx0 + gx1) / 2)), r5(yN((gx0 + gx1) / 2))] });
+    for (const [k, y] of [[1, yS((gx0 + gx1) / 2)], [2, yN((gx0 + gx1) / 2)]]) {
+      anchors.push({ id: `sea-end-${k}`, kind: 'water', water: 'ends', at: [r5(trailX(y)), r5(y), r5(Ze)], level: r5(Ze) });
+      hazard(`hazard-sea-end-${k}`, `sea-end-${k}`, k === 1 ? [[gx0, gy0, foot], [gx1, y, Ze]] : [[gx0, y, foot], [gx1, gy1, Ze]], k === 1 ? D * 0.25 : D);
+    }
+    ends = { level: Ze, south: yS, north: yN };
   }
 
   // ── the RIVER: beside the walk, falling with the land (laid before the falls: a pool on it takes its level) ──
@@ -340,7 +381,7 @@ export function layWater(Wr, ctx) {
     P.pool.bed = { x0: r5(bx), y0: r5(by), dx: cell, dy: cell, nx: nb, ny: nb, depth };
   }
   return {
-    forms: bodies, faces, cameras, anchors, hazards, plan, ...(sea !== null ? { sea, coast: coastLine } : {}),
+    forms: bodies, faces, cameras, anchors, hazards, plan, ...(sea !== null ? { sea, coast: coastLine } : {}), ...(ends ? { ends } : {}),
     ...(rivers.length ? { rivers } : {}),
     wet,
     // where the ground is sand (a shore, a beach, a river's shingle): + inside, − outside, at a point on the ground

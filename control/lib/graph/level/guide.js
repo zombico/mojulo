@@ -9,6 +9,8 @@
  *
  *   guideOf(level, G, Z, { seed }) → { intro?, steps: [{ id, say, kind, at: [x, y, z], radius, fight?, downs?, keys? }], held? } | null
  *     G levelGrid's read, Z zoneOf's (null: the whole map); null where the level has no concept or no beat on the page
+ *     say    the way on in words: a traverse's, a climb's, a meet's who; a fight, a find, a secret or a climax only its
+ *            place (the segment's name, `level.grid.plan.key`: HIDDEN), so the HUD never tells what waits there
  *     says   what is said on reaching it: a meet's or a rest's line, a find's 'Found: <item>'
  *     keys   a beat that teaches (its `teach`, map-sketch.js TEACH): the keys of what it teaches, shown while it is the way on
  *     downs  a scenario's fight: the falls on the page that win it (its own foes and every fight's before it), so it is
@@ -25,6 +27,8 @@ import { readSketch, BEAT_PLACE, TEACH } from './map-sketch.js';
 import { levelHeight } from '../era/out-tile.js';
 
 export const GUIDE = Object.freeze({ reach: 6, fight: 12, find: 4 });
+// the beats the way on names by their place alone: what waits at one is met there, never told ahead
+export const HIDDEN = new Set(['encounter', 'climax', 'find', 'secret']);
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 // (the mark each kind of beat stands at, by preference: map-sketch.js's, the climax's goal before its mark)
 const MARK_OF = BEAT_PLACE;
@@ -40,6 +44,8 @@ export function guideOf(level, G, Z = null, { seed = 1 } = {}) {
   // (the gate on to the walk's next segment, where the page has it: its crossing)
   const onward = (S) => { const i = P.route.indexOf(S), next = i >= 0 ? P.route[i + 1] : null, g = next ? P.gates.find((x) => (x.from === S && x.to === next) || (x.to === S && x.from === next)) : null; if (!g) return null; const [tr, tc] = g.from === S ? g.tiles[0] : g.tiles[1], side = g.from === S ? g.side : { n: 's', s: 'n', e: 'w', w: 'e' }[g.side]; return on(...{ n: [(tc + 0.5) * T, -tr * T], s: [(tc + 0.5) * T, -(tr + 1) * T], w: [tc * T, -(tr + 0.5) * T], e: [(tc + 1) * T, -(tr + 0.5) * T] }[side]); };
   const middle = (S) => { const [r0, c0] = P.segments[S].at; return centre(r0 + (n - 1) / 2, c0 + (n - 1) / 2); };
+  // (a segment's name, the plan's key: where a hidden beat is said to be)
+  const placeOf = (S) => { const nm = level.grid?.plan?.key?.[S]?.name; return typeof nm === 'string' && nm ? nm[0].toUpperCase() + nm.slice(1) : 'Onward'; };
   const steps = [];
   let fallen = 0;
   for (const b of C.journey) {
@@ -52,8 +58,10 @@ export function guideOf(level, G, Z = null, { seed = 1 } = {}) {
     // (what is said on reaching it: a meet's or a rest's line, a find's item; a scenario's beat, by its own mark)
     const item = (K.segments[b.at]?.marks ?? []).find((m) => m.beat === b.id && m.item)?.item;
     const says = b.kind === 'meet' || b.kind === 'rest' ? b.say : item ? `Found: ${item}` : null;
-    // (a meet's way on names who is met, its words before a colon; what they say is said on reaching them)
-    const way = b.kind === 'meet' && b.say.indexOf(':') > 0 ? b.say.slice(0, b.say.indexOf(':')).trim() : b.say;
+    // (a meet's way on names who is met, its words before a colon; what they say is said on reaching them. A fight, a
+    // find, a secret or a climax is shown as WHERE it is, never as what waits there: the HUD says the place and the way
+    // to it, and what is there is met there, unspoiled; its words stay the book's, the journey's `say`)
+    const way = HIDDEN.has(b.kind) ? placeOf(b.at) : b.kind === 'meet' && b.say.indexOf(':') > 0 ? b.say.slice(0, b.say.indexOf(':')).trim() : b.say;
     // (a scenario's fight says how many it stands: the page counts its falls, so a fight whose foes come to the hero,
     // or come later, is won where it is fought and not where its mark is. `downs` the falls on the page that win it)
     const n = fight ? (K.segments[b.at]?.marks ?? []).filter((m) => m.beat === b.id && m.foes).reduce((t, m) => t + (m.foes.count ?? 1), 0) : 0;

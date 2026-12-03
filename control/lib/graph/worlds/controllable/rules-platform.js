@@ -182,7 +182,7 @@ export function buildRulesPlatform(E) {
       }
       e.pounding = !!e.pound;
     }
-    let wmX = 0, wmY = 0, wmMag = 0;
+    let wmX = 0, wmY = 0, wmMag = 0, cutIn = null;
     if (worldMove) {
       const side = clamp(input.strafe + input.turn, -1, 1);
       if (laneMove) {
@@ -193,6 +193,9 @@ export function buildRulesPlatform(E) {
         wmX = wf[0] * input.forward + wr[0] * side; wmY = wf[1] * input.forward + wr[1] * side;
       }
       wmMag = Math.min(1, Math.hypot(wmX, wmY));
+      // (the stick as pressed: a body moved by the world or the camera strikes its cuts in a string on one button,
+      // combat-melee.js THE CUT STRING, its stick its movement alone)
+      cutIn = [input.forward, side];
       turnAmt = 0;
       // (a moveset's move, committed, holds the facing it was taken at: the stick turns the body again once it ends)
       // (and in the air after a launch the hero is turned to the foe it threw, combat-melee.js `mvThrown`)
@@ -441,6 +444,7 @@ export function buildRulesPlatform(E) {
       r, t, space, ascend, descend, eye, speed, boostSpeed, strafe, hasGauge, probe, f, rt, ctl, sideIn, lookMode,
       charging, jumped, dodging: false, tackling: false, kneeling: false, swinging: false, boosting: false,
       activeCfg: null, strideLen: 0, moveH: wmH,   // (the stick's world heading under world or camera movement, else null)
+      cutIn,   // (the stick as pressed, [forward, right], under world or camera movement: its cuts a string; else null)
     };
     runPhase('maneuver', e, input, dt, world, ctx);   // dodge + tackle (ms pack)
     const dodging = ctx.dodging, tackling = ctx.tackling;
@@ -816,6 +820,8 @@ export function buildRulesPlatform(E) {
         const u = dashU(e), k = u < DASH_RISE ? u / DASH_RISE : u < DASH_EASE ? 1 : 1 - (u - DASH_EASE) / (1 - DASH_EASE);
         e.locomotion = 'jump_fwd'; e.gaitPhase = K.fwd[0] * (0.5 + 0.45 * k); e.moving = true;
       }
+      // (a card with a WALL SLIDE of its own, `takes.wall`: that clip held at its middle while the body clings)
+      if (K.wall && e.cling && !e.grounded) { e.locomotion = 'wall'; e.gaitPhase = 0.5; e.moving = true; }
       // (a card with a FLINCH of its own, `takes.hurt`: that clip over the flinch by its share, over anything else)
       if (K.hurt && e.flinchT > 0 && r.flinch > 0) { e.locomotion = 'hurt'; e.gaitPhase = 1 - e.flinchT / r.flinch; e.moving = true; }
     }

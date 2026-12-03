@@ -5,12 +5,12 @@
  */
 export const MIND_TABLE = Object.freeze({
   presets: Object.freeze({
-    "arena-easy": Object.freeze({"idle":["stand"],"notice":["open-fire","close-in"],"engage":["rush","skirmish","brawl"],"strike":["melee-commit","fire-burst"],"pressed":["dodge","retreat"],"lost":["switch-tools"]}),
-    "arena-medium": Object.freeze({"idle":["stand"],"notice":["open-fire","close-in"],"engage":["rush","skirmish","brawl"],"strike":["melee-commit","fire-burst"],"pressed":["dodge","retreat"],"lost":["switch-tools"]}),
-    "arena-max": Object.freeze({"idle":["stand"],"notice":["open-fire","close-in"],"engage":["rush","skirmish","brawl"],"strike":["counter","melee-commit","fire-burst"],"pressed":["dodge","retreat"],"lost":["switch-tools"]}),
+    "arena-easy": Object.freeze({"idle":["stand"],"notice":["open-fire","close-in"],"engage":["rush","skirmish","brawl"],"strike":["melee-commit","fire-burst"],"pressed":["dodge"],"lost":["switch-tools"]}),
+    "arena-medium": Object.freeze({"idle":["stand"],"notice":["open-fire","close-in"],"engage":["rush","skirmish","brawl"],"strike":["melee-commit","fire-burst"],"pressed":["dodge"],"lost":["switch-tools"]}),
+    "arena-max": Object.freeze({"idle":["stand"],"notice":["open-fire","close-in"],"engage":["rush","skirmish","brawl"],"strike":["melee-commit","fire-burst"],"pressed":["dodge"],"lost":["switch-tools"]}),
     "dungeon-guard": Object.freeze({"idle":"post","notice":"close-in","engage":"brawl","strike":"melee-commit","pressed":"dodge","lost":"return-to-post"}),
     "sentry": Object.freeze({"idle":"post","notice":"ignore","engage":"siege","strike":"fire-burst","pressed":"fight-on","lost":"return-to-post"}),
-    "champion-boss": Object.freeze({"idle":["stand"],"notice":["open-fire","close-in"],"engage":["skirmish","brawl"],"strike":["counter","melee-commit","fire-burst"],"pressed":["dodge","retreat"],"lost":["switch-tools"]}),
+    "champion-boss": Object.freeze({"idle":["stand"],"notice":["open-fire","close-in"],"engage":["skirmish","brawl"],"strike":["melee-commit","fire-burst"],"pressed":["dodge"],"lost":["switch-tools"]}),
     "practice-dummy": Object.freeze({"idle":"patrol","notice":"ignore","engage":"hold","strike":"none","pressed":"fight-on","lost":"forget"}),
   }),
   fauna: Object.freeze({

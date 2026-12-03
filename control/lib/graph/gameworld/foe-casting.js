@@ -109,9 +109,6 @@ const BEAST_FLAVORS = ['platformer', 'pinball'];
 /** What says a game fights: a combat of its own, or a mind that hunts, guards or holds ground. */
 const FIGHTS = { combat: ['melee', 'ranged'], motivation: ['hunt', 'guard', 'territorial', 'frag'] };
 
-/** A class whose mind stuffs a raw swing with a charge (mind/vocab.js AGGRESSIVENESS knobs.tackleGuard: beaten only by
- * a roll, never by a string). */
-const counters = (c) => !!AGGRESSIVENESS[resolveFoe({ class: c.id }).mind.mind.aggressiveness]?.knobs?.tackleGuard;
 const reachOf = (c) => (c.attack.kind === 'call' ? 'calls' : ['shot', 'lob', 'spray'].includes(c.attack.kind) ? 'far' : 'near');
 const level = (a) => AGGRESSIVENESS[a]?.level;
 
@@ -228,16 +225,15 @@ export function castingCall(world) {
   if (strings) {
     // A HERO THAT PLAYS STRINGS (the cube's moveset, or the kit its world or its feel's template carries) meets its foes
     // blade to blade: the grunt, the elite and the boss come within the blade's reach on the ground (no flier: a blade
-    // never reaches one) and answer a string by being cut (no counter that stuffs every swing it sees: a mind with
-    // `tackleGuard`, beaten only by a roll). The harrier hurts from afar only where the hero's sidearm answers a shot as
-    // a shot does, straight and at once (an automatic's hitscan, combos.js SIDEARM_MODES `auto`: an arrow's flight and
-    // drop is no answer to a rifle at thirty metres), and then it stands where it is; else it is a flanker on foot. The
-    // boss is cast before the elite, the heaviest such body its own.
+    // never reaches one) and answer a string by being cut. The harrier hurts from afar only where the hero's sidearm
+    // answers a shot as a shot does, straight and at once (an automatic's hitscan, combos.js SIDEARM_MODES `auto`: an
+    // arrow's flight and drop is no answer to a rifle at thirty metres), and then it stands where it is; else it is a
+    // flanker on foot. The boss is cast before the elite, the heaviest such body its own.
     // EACH SWINGS A BLOW OF ITS OWN (a `strike`: a wind-up, a contact, a recovery the hero reads and trades with), from
     // the first foe on: a charge down a line and a touch are a beast's lessons (step aside, stomp it), not the blade's.
     // The elite is such a class a rank up, the grunt's own where no other is left (the bigger one of its kind), never
     // the boss's heavier body. Where the shelf has no such class left, one that meets the blade as before.
-    const meets = (c) => reachOf(c) === 'near' && !counters(c) && !MOVES[c.move]?.rule?.flier;
+    const meets = (c) => reachOf(c) === 'near' && !MOVES[c.move]?.rule?.flier;
     const swings = (c) => meets(c) && c.attack.kind === 'strike';
     const answers = (kit?.ranged ?? []).some((G) => G.mode === 'auto');
     take('grunt', (c) => c.threat <= 3 && swings(c), (c) => c.threat <= 3 && meets(c), (c) => c.threat <= 3 && reachOf(c) !== 'calls');

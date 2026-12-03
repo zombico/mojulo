@@ -1,3 +1,40 @@
+// Re-pinned 2026-12-02 (the outline round a face's marks no more): the two inked fixtures (toon-ink-controllable,
+// toon-ink-fx). A rig part's ink hull takes its outlined faces alone (controllable/index.js __inkRigPart `inkFaces`).
+// Checked: with index.js as it was, every pin held; only those two moved.
+// Re-pinned 2026-12-02 (1129-rc merged into the bestiary branch): every fixture. Each side re-pinned its own emission
+// (this branch: the capture bridge's walker steering a camera-moved body, on every page; the wear op and the cut string,
+// in the controllable runtime; the candidate: the level's sound, a pilot's form, no counter tackle or clash); the merged
+// pages carry both, so neither side's hashes hold. No emission changed beyond the two.
+// Re-pinned 2026-12-02 (one attack button): every fixture that embeds the controllable runtime. A hero moved by the
+// world or the camera strikes a cut string on one button (combat-melee.js CUT_STRING, `cutString`, a press kept while a
+// cut swings). Checked: with combat-melee.js and rules-platform.js as they were, every pin held.
+// Re-pinned 2026-12-02 (every cut by the stick): every fixture that embeds the controllable runtime. Under world or camera
+// movement the platform rule hands the melee the stick as pressed (rules-platform.js `cutIn`; first read against the
+// facing, then as pressed, the same day) and the melee picks its cut from it (combat-melee.js swingDir). Checked: with
+// those two files as they were, every pin held, each time.
+// Re-pinned 2026-12-01 (a character re-dressed in play): every fixture that embeds the controllable runtime. The cast
+// gains `wear` (cast.js: a body's and its combat's figures re-pointed by a map, Ceres's cloak cast off), taken only by a
+// reaction that names it (no fixture's does). Checked: with cast.js as it was, every pin held.
+// Re-pinned 2026-12-02 (the level's engine maker renamed `__beatsMakeEngine`, the ride's own loop keeping `__beatsEngine`):
+// audio and kitchen-sink. Checked: only those two moved.
+// Re-pinned 2026-12-01 (the level's sound through the play shell's context): audio and kitchen-sink. A level of the play
+// shell's own page plays through the shell's context and its own channel in it (`window.parent.__mojAudio`), every engine
+// made by `__beatsMakeEngine()`; a page alone, its own context as before. Checked: only those two moved.
+// Re-pinned 2026-12-01 (the level's sound unlocked from anywhere): the two fixtures with an audio channel (audio, kitchen-sink).
+// A press anywhere on the page (a touch pad's over the world too) unlocks it, and `__mojAudioUnlock` lets the game shell
+// unlock it inside its own gesture. Checked: only those two moved.
+// Re-pinned 2026-12-01 (a pilot's form, and a portrait's picture): every fixture that embeds the controllable runtime, its
+// pilot pick now taking the FORM another pick names (`<pilot>-<pick>` where the level stands one: the Galaxy Boy game's
+// power); and the six that carry mana-ui (brawl, mission, briefing, lesson, seat-lobby, holo), a portrait's `src` and its
+// sheet's .mana-art. Checked: with the runtime change reverted only those six moved; nothing else.
+// Re-pinned 2026-12-01 (1129-rc merged into the Star Saber branch): every fixture that embeds the controllable runtime. Each
+// side re-pinned its own emission (the counter tackle and clash gone; Galaxy Gear, the wall slide, the Star Saber); the
+// merged runtime carries both, so neither side's hashes hold. No emission changed beyond the two.
+// Re-pinned 2026-12-01 (no counter tackle, no clash): every fixture that embeds the controllable runtime. Two swings
+// that meet land as hits (combat-melee.js: no blade lock), a tackle into a swinging body is the plain body-check (no
+// topple, no boost refund, no shove-down cinematic or its follow-camera branch, rules-basic.js), and a mind neither
+// charges a raw swing nor rolls back off a clash (mind.js). Checked: only those eighteen fixtures moved; every other pin
+// held.
 // Re-pinned 2026-11-30 (a briefing's music): the briefing fixture, whose page asks the level's music for its piece as
 // its table comes up and gives it back at the launch (briefing-page.js __bfMusic). Checked: only it moved.
 // Re-pinned 2026-11-30 (a title's words kept whole): the fixtures that carry the mana-ui kernel (brawl, briefing, holo,
@@ -18,6 +55,20 @@
 // Re-pinned 2026-11-29 (a storey is not land): every fixture that embeds the controllable runtime. A surface over a line
 // is land only where nothing stands under the line at its own height (core.js landT). Checked: the pins were green on
 // the merged tree before it, and core.js is the one file the change touches.
+// Re-pinned 2026-12-01 (the Star Saber's beats): every fixture that embeds the controllable runtime. The moveset takes a
+// beat handed in by a runtime (combat-melee.js `input.beat`, worlds/controllable/saber-arts.js), taken only where a
+// moveset's tree has it (no fixture's does), and the special's keys take K (controls/schemes.js, beside the attack's J for
+// a saber hero's Moondragon). Each moves every such hash on its own; with both as they were, every one is back to its pin.
+// Re-pinned 2026-12-01 (Galaxy Gear's buster): every fixture that embeds the controllable runtime. A PIERCING round
+// (combat-ranged.js `pierced`) strikes each body once and flies on, and the buster's tap fires `count` rounds a press
+// (buster.js), each taken only by a round or a buster that names it (no fixture's does). Checked: with combat-ranged.js
+// and buster.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-01 (Galaxy Gear's armor): every fixture that embeds the controllable runtime. A body's `rule.armor`
+// scales the damage it takes (combat-hit.js comboDamage, foe.js's touch), taken only by a rule that names it (no
+// fixture's does). Checked: with combat-hit.js and foe.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-01 (the wall slide's own clip): every fixture that embeds the controllable runtime. The platform rule
+// plays a card's wall slide while the body clings (rules-platform.js `takes.wall`, taken only by a feel card that names
+// one, no fixture's does). Checked: with rules-platform.js as it was, every moved hash is back to its pin.
 // Re-pinned 2026-11-29 (the land is cover): every fixture that embeds the controllable runtime. A round, a shot and a
 // sight line are cut by the world's ground (core.js landT, sightBlocked; combat-ranged.js cutT), in every world with a
 // ground hook. Checked: with core.js and combat-ranged.js as they were, every moved hash is back to its pin.
@@ -155,6 +206,10 @@ import { emitThreeWorld } from './scene-three.js';
 // Then (2026-11-15, merged with the release candidate's stylish action rails): the candidate's style meter, loadout and
 // switch cancel and this theme's runtime lines (the stagger, the clash opt-out, Esc's menu post) each change what a page
 // embeds; neither side's snapshot holds the sum, so every fixture is re-pinned on the merged runtime.
+// (2026-12-01: every fixture re-pinned for the capture bridge's waypoint walker, scene-three.js: a body that moves in the
+// camera's or the world's frame is steered in that frame, its forward and side the target's direction there, where the
+// tank steering it had walked a camera-moved hero off at an angle. Checked: with scene-three.js as it was, every hash
+// is back to its pin.)
 //
 // Re-pinned 2026-10-07 (playscape: movers run rails and ride drives): the controllable runtime the page embeds gained
 // the mover's `path` / `drive: 'ride'` branch and the carry pass's `_ridden` mark. The diff on the `controllable` fixture

@@ -26,6 +26,7 @@ import { LOOK_IDS } from '../cycle-shelf/cycle-looks.js';
 import { CON_ARCHETYPES } from '../construction-shelf/con-archetypes.js';
 import { conFootprint } from '../construction-shelf/con-figure.js';
 import { MECHA_PALETTES } from '../mecha-shelf/index.js';
+import { mechaFootprint } from '../mecha-shelf/mecha-figure.js';
 
 // (the field's bodies the sheet builds: one still waiting for its parts cannot park)
 const FIELD = Object.keys(MILITARY_CLASSES).filter((k) => !UNBUILT[k]).map((k) => rowOfHandle('physics', k));
@@ -102,6 +103,14 @@ describe('parked in a room', () => {
     expect(parkIn({ ...room, d: 6 }, FIELD).length).toBeLessThan(FIELD.length);
     // (a road car takes no livery: its paint is its build's)
     expect(parkIn(room, [ROAD], { livery: 'desert' })[0].livery).toBeUndefined();
+  });
+
+  it('parks a walker by its frame\'s envelope at its stance, inside the room, or leaves it out where it does not fit', () => {
+    const v = mechaFootprint({ archetype: parkable('all-terrain walker').mecha });
+    const [p] = parkIn({ x: 0, y: 0, w: v.L + 4, d: v.W + 4, z: 2 }, ['all-terrain walker']);
+    expect(p).toMatchObject({ vehicle: 'all-terrain-walker', heading: 0 });
+    expect(p.at).toEqual([(v.L + 4) / 2, 1.6 + v.W / 2, 2]);
+    expect(parkIn({ x: 0, y: 0, w: v.L, d: v.W, z: 0 }, ['all-terrain walker'])).toEqual([]);
   });
 });
 

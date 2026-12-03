@@ -85,7 +85,7 @@ export const OBJECTIVE_KINDS = Object.freeze(['take', 'reach', 'clear', 'man', '
 export const BAND_FACTS = Object.freeze(['alt', 'agl', 'speed', 'climb', 'bank', 'heading']);
 const isRange = (v) => Array.isArray(v) && v.length === 2 && v.every((x) => x === null || Number.isFinite(x)) && !(v[0] === null && v[1] === null);
 
-export const objectiveNames = (id) => ({ task: `__${id}`, begun: (k) => `__${id}_in${k}`, retries: `__${id}_retries`, seal: (k) => `${id}-seal-${k}`, left: (k) => `__${id}_left${k}`, downs: (k) => `__${id}_d${k}`, felled: `__${id}_downs`, time: `__${id}_time`, slip: `__${id}_slip`, sink: `__${id}_sink`, say: `__${id}_say` });
+export const objectiveNames = (id) => ({ task: `__${id}`, begun: (k) => `__${id}_in${k}`, retries: `__${id}_retries`, seal: (k) => `${id}-seal-${k}`, left: (k) => `__${id}_left${k}`, downs: (k) => `__${id}_d${k}`, felled: `__${id}_downs`, time: `__${id}_time`, slip: `__${id}_slip`, sink: `__${id}_sink`, say: `__${id}_say`, where: `__${id}_where` });
 export const objectivesOf = (mechanics) => (Array.isArray(mechanics) ? mechanics.find((m) => m && m.kind === 'objectives') ?? null : null);
 
 export function lowerObjectives(p, ctx) {
@@ -103,6 +103,7 @@ export function lowerObjectives(p, ctx) {
     seen.add(t.id);
     if (!OBJECTIVE_KINDS.includes(t.kind)) fail(`${at}.kind is one of ${OBJECTIVE_KINDS.join(', ')}`);
     if (typeof t.text !== 'string' || !t.text) fail(`${at}.text is what the player is told to do`);
+    if (t.where !== undefined && !(typeof t.where === 'string' && t.where)) fail(`${at}.where is the line under a place's name (say: 'place'): where it is, a few words`);
     if ((t.kind === 'take' || t.kind === 'reach') && !isVec(t.at)) fail(`${at}.at is [x, y, z]: where a ${t.kind} is met`);
     if (t.kind === 'scan') {
       if (!isVec(t.at)) fail(`${at}.at is [x, y, z]: the ring's middle`);
@@ -166,7 +167,7 @@ export function lowerObjectives(p, ctx) {
       // (only while it is the task in hand: a section reached out of turn begins nothing)
       world.reactions.push({ on: 'enter', match: { zone }, if: mine, do: 'emit', type: beginE(k) });
     }
-    world.reactions.push({ on: beginE(k), if: { var: begun, eq: 0 }, do: 'emit', type: 'objective:begin', n: k + 1, of: N, task: t.id, text: t.text });
+    world.reactions.push({ on: beginE(k), if: { var: begun, eq: 0 }, do: 'emit', type: 'objective:begin', n: k + 1, of: N, task: t.id, text: t.text, ...(t.where ? { where: t.where } : {}) });
     // (its own foes are woken before the mark is set: every reaction of the begin sees it unbegun)
     if (t.kind === 'clear' || t.kind === 'man') for (const f of t.foes) world.reactions.push({ on: beginE(k), if: { var: begun, eq: 0 }, do: 'ctrl', op: 'spawn', who: f, fresh: true });
     // (its ops: the cast told as it begins, once: a group that comes with it uncounted, an ally let go)
@@ -344,12 +345,16 @@ export function lowerObjectives(p, ctx) {
   // (the words of the task in hand kept as a var, `names.say`, as it begins: the banner shows the var, since a banner is
   // raised off the log, which keeps an event's type and not its words)
   // `say`: seconds the words stand as a banner (3), or 'line': a standing line at the top, the task in hand's words for
-  // as long as it is in hand (a lesson's instruction)
-  const line = p.say === 'line', say = Number.isFinite(p.say) && p.say > 0 ? p.say : 3;
+  // as long as it is in hand (a lesson's instruction), or 'place': a location toast at the side, the task's words a
+  // place's name (where it goes: "The instrument hall") and its `where` the quiet line under it, never an order shouted
+  // across the screen (a stealth level's)
+  const line = p.say === 'line', place = p.say === 'place', say = Number.isFinite(p.say) && p.say > 0 ? p.say : 3;
   world.vars[names.say] = '';
   world.reactions.push({ on: 'objective:begin', do: 'set', var: names.say, to: 'event.text' });
+  if (place) { world.vars[names.where] = ''; world.reactions.push({ on: 'objective:begin', do: 'set', var: names.where, to: 'event.where' }); }
+  const told = line ? { var: names.say, label: '', as: 'text', slot: 'top' } : place ? { on: 'objective:begin', text: `{${names.say}}`, sub: `{${names.where}}`, as: 'place' } : { on: 'objective:begin', text: `{${names.say}}`, ttl: say };
   if (p.quiet !== undefined && typeof p.quiet !== 'boolean') fail('quiet is true: no count of the tasks met on the HUD');
-  world.hud.unshift(...(p.quiet ? [] : [{ var: cur, label: 'Objective', as: 'counter', max: N }]), line ? { var: names.say, label: '', as: 'text', slot: 'top' } : { on: 'objective:begin', text: `{${names.say}}`, ttl: say }, { on: 'objective:sealed', text: 'The way on is sealed', as: 'toast', ttl: 1.2 });
+  world.hud.unshift(...(p.quiet ? [] : [{ var: cur, label: 'Objective', as: 'counter', max: N }]), told, { on: 'objective:sealed', text: 'The way on is sealed', as: 'toast', ttl: 1.2 });
   // (a retry: the player down while a task is in hand begins it again, RETRY; the level is lost only where nothing retries)
   if (p.retry !== undefined) {
     if (p.retry !== true && !(p.retry && typeof p.retry === 'object' && (p.retry.after === undefined || (Number.isFinite(p.retry.after) && p.retry.after > 0 && p.retry.after <= 10)) && (p.retry.say === undefined || (typeof p.retry.say === 'string' && p.retry.say)))) fail('retry is true, or { after?: seconds (up to 10), say? }: the player down begins the task in hand again');

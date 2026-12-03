@@ -77,6 +77,64 @@ describe('a shot on a big subject', () => {
     expect(st.camera._shotTry).not.toEqual([0, 0]);                              // (looked again, and moved aside or up)
   });
 
+  it('under a roof a shot stands on the floor it is on, not on the roof; inside a hill it is still lifted onto the hill', () => {
+    // (a hall: its floor at 5 m, its roof at 17 m; a ground read from over the roof is the roof, from under it the floor)
+    const hall = { ground: ([, , z]) => (z > 17 ? 17 : z >= 5 ? 5 : null) };
+    const W = { id: 'w', rule: { type: 'static' }, body: { type: 'box', size: [0.6, 0.6, 1.8], radius: 0.4 }, transform: { pos: [0, 0, 5], heading: 0 } };
+    const st = E.createWorld({ entities: [W, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'w' }, transform: { pos: [4, 0, 7], heading: Math.PI } }], pilot: 'w', camera: 'cam' });
+    E.castOps(st, [{ op: 'shot', shot: { frame: 'close', on: ['w'] } }]);
+    E.stepWorld(st, {}, 1 / 60, hall);
+    const C = st.camera.transform.pos;
+    expect(C[2]).toBeGreaterThan(5); expect(C[2]).toBeLessThan(9);              // (at a face's height over the floor, under the roof)
+    // (a hill: a single sheet, nothing under it from inside; the framing that lands in it is lifted onto its top)
+    const hill = { ground: ([x, , z]) => { const h = x > 1 ? 30 : 0; return z >= h ? h : null; } };
+    const st2 = E.createWorld({ entities: [{ ...W, transform: { pos: [0, 0, 0], heading: 0 } }, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'w' }, transform: { pos: [4, 0, 2], heading: Math.PI } }], pilot: 'w', camera: 'cam' });
+    E.castOps(st2, [{ op: 'shot', shot: { frame: 'close', on: ['w'] } }]);
+    E.stepWorld(st2, {}, 1 / 60, hill);
+    const C2 = st2.camera.transform.pos;
+    expect(C2[0]).toBeGreaterThan(1); expect(C2[2]).toBeGreaterThanOrEqual(30.8);
+  });
+
+  it('a set camera (`from`) stands where it is put, turning with its subject as it walks off', () => {
+    const W = { id: 'w', rule: { type: 'static' }, body: { type: 'box', size: [5, 4, 10], radius: 4.2, aimH: 8 }, transform: { pos: [0, 0, 0], heading: 0 } };
+    const st = E.createWorld({ entities: [W, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'w' }, transform: { pos: [0, 50, 5], heading: 0 } }], pilot: 'w', camera: 'cam' });
+    E.castOps(st, [{ op: 'shot', shot: { frame: 'corner', on: ['w'], from: [30, -10] } }]);
+    E.stepWorld(st, {}, 1 / 60, flat);
+    expect(st.camera.transform.pos).toEqual([30, -10, 1.6]);                    // (a person's eye over the ground there)
+    expect(st.camera.lookAt[2]).toBeGreaterThan(0); expect(st.camera.lookAt[2]).toBeLessThan(8);   // (at its middle)
+    W.transform.pos = [0, 20, 0]; st.byId.w.transform.pos = [0, 20, 0];
+    E.stepWorld(st, {}, 1 / 60, flat);
+    expect(st.camera.transform.pos).toEqual([30, -10, 1.6]);
+    expect(st.camera.lookAt[1]).toBeCloseTo(20, 5);
+  });
+
+  it('a cut transfigure swaps one body for the next where it stands, with no transit: a machine run through its poses', () => {
+    const fig = (id, extra = {}) => ({ id, rule: { type: 'static' }, body: { type: 'box', size: [2, 2, 2], radius: 1 }, transform: { pos: [0, 0, 0], heading: 0 }, ...extra });
+    const st = E.createWorld({ entities: [fig('a', { transform: { pos: [5, 6, 1], heading: 1 } }), fig('b', { dormant: true }), { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'a' }, transform: { pos: [0, 50, 5], heading: 0 } }], pilot: 'a', camera: 'cam' });
+    E.castOps(st, [{ op: 'transfigure', who: 'a', into: 'b', with: 'cut' }]);
+    expect(st.byId.b.dormant).toBeFalsy(); expect(st.byId.b.transform.pos).toEqual([5, 6, 1]);
+    expect(st.byId.a.transit).toBeFalsy(); expect(st.byId.b.transit).toBeFalsy();
+  });
+
+  it('a glide that walks: an even pace, facing along its leg, the gait on a cycle a stride, its height kept', () => {
+    const W = { id: 'w', rule: { type: 'static' }, body: { type: 'box', size: [2, 2, 2], radius: 1, stride: 4 }, transform: { pos: [0, 0, 5], heading: 0 } };
+    const st = E.createWorld({ entities: [W, { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'w' }, transform: { pos: [0, 50, 5], heading: 0 } }], pilot: 'w', camera: 'cam' });
+    E.castOps(st, [{ op: 'glide', who: 'w', points: [[0, 8, 5]], speed: 2, walk: true }]);
+    for (let i = 0; i < 60; i++) E.stepWorld(st, {}, 1 / 60, flat);
+    const e = st.byId.w;
+    expect(e.transform.pos[1]).toBeCloseTo(2, 1); expect(e.transform.pos[2]).toBe(5);    // (an even 2 m/s, its height carried)
+    expect(e.transform.heading).toBeCloseTo(Math.PI / 2, 5); expect(e.locomotion).toBe('forward');
+    expect(e.gaitPhase).toBeCloseTo(0.5, 1);                                            // (2 m of a 4 m stride)
+  });
+
+  it('a form op asks a body with forms for another; one without is untouched', () => {
+    const fr = (id, extra = {}) => ({ id, rule: { type: 'static' }, body: { type: 'box', size: [2, 2, 2], radius: 1 }, transform: { pos: [0, 0, 0], heading: 0 }, ...extra });
+    const st = E.createWorld({ entities: [fr('a', { forms: { walker: { rule: { type: 'static' } }, tank: { rule: { type: 'static' } } }, form: 'walker', transformDur: 0.5 }), fr('b'), { id: 'cam', isCamera: true, rule: { type: 'follow', target: 'a' }, transform: { pos: [0, 50, 5], heading: 0 } }], pilot: 'a', camera: 'cam' });
+    E.castOps(st, [{ op: 'form', who: 'a', to: 'tank' }, { op: 'form', who: 'b', to: 'tank' }]);
+    for (let i = 0; i < 45; i++) E.stepWorld(st, {}, 1 / 60, flat);
+    expect(st.byId.a.form).toBe('tank'); expect(st.byId.b.form).toBeUndefined();
+  });
+
   it('a corner stands high by an angle at any distance, and far stands it that many times as far off', () => {
     // (two places 60 m apart, framed from the corner: its height over the look point a share of its distance, never
     // the few metres that from a hundred off is level)

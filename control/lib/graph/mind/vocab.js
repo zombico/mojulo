@@ -26,7 +26,7 @@ export const SITUATIONS = Object.freeze({
   notice:  'something perceived: what first?',
   engage:  'in it: what distance, what rhythm?',
   strike:  'which verb, and when?',
-  pressed: 'hit, staggered or clashed: what reflex?',
+  pressed: 'hit or staggered: what reflex?',
   lost:    'the target is gone, unreachable, or the plan stalled: what then?',
 });
 
@@ -45,15 +45,14 @@ export const MOTIVATIONS = Object.freeze({
 
 /**
  * Aggressiveness, least to most, each with the engagement knobs it sets. The knobs are the arena's aggression axis
- * (spacing, juke uptime, escape-roll laziness, knockdowns), now said for any mind. `tackleGuard` is the
- * opportunist's read: it strikes only when the target cannot answer, and stuffs a raw swing with a charge.
+ * (spacing, juke uptime, escape-roll laziness, knockdowns), now said for any mind.
  */
 export const AGGRESSIVENESS = Object.freeze({
   passive:     { level: 0, line: 'never attacks', knobs: null },
   defensive:   { level: 1, line: 'fights only once hurt', knobs: { dodgeCdMul: 3, standoffMul: 1.3, closeMul: 0.55, boostBurstMul: 0.5, boostRestMul: 1.8, noTopple: true } },
   wary:        { level: 2, line: 'keeps its distance; pulls its blows', knobs: { dodgeCdMul: 3, standoffMul: 1.3, closeMul: 0.55, boostBurstMul: 0.5, boostRestMul: 1.8, noTopple: true } },
   bold:        { level: 3, line: 'engages readily, mid range', knobs: { dodgeCdMul: 1.6, standoffMul: 1.12, closeMul: 0.8, boostBurstMul: 0.75, boostRestMul: 1.3 } },
-  opportunist: { level: 4, line: 'full pressure, but strikes only when the target cannot answer', knobs: { dodgeCdMul: 1, standoffMul: 1, closeMul: 1, boostBurstMul: 1, boostRestMul: 1, tackleGuard: true } },
+  opportunist: { level: 4, line: 'full pressure', knobs: { dodgeCdMul: 1, standoffMul: 1, closeMul: 1, boostBurstMul: 1, boostRestMul: 1 } },
   relentless:  { level: 5, line: 'always presses in', knobs: { dodgeCdMul: 0.8, standoffMul: 0.85, closeMul: 1.2, boostBurstMul: 1.2, boostRestMul: 0.8 } },
 });
 
@@ -95,7 +94,7 @@ export const ACTIONS = Object.freeze({
   area:   'a ranged weapon that sprays (fire class area)',
   dash:   'bursts of speed (boost)',
   dodge:  'an evasive roll',
-  tackle: 'a body-check that beats a swing',
+  tackle: 'a body-check that staggers',
   jump:   'leaves the ground',
   contact: 'hurts by touch: it runs into its target (a foe class\'s contact or charge: rule.foe.touch)',
 });

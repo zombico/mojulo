@@ -10,7 +10,7 @@
  *     hurt { by } / heal { by? }   its body.hp, floored at 0 (a fall) and capped at its hpMax (heal with no by: full)
  *     rearm { by? }           rounds for the weapon in its hand: `by` more in its reserve (a reload draws them), or with
  *                         no reserve (an endless reload) or no by, the magazine full
- *     arm { slot, draw? }     a weapon picked up: its loadout slot (an index or its `name`) carried from now (a slot
+ *     arm { slot, draw? }     (draw: true, one carried already: taken back in hand, out of a holster) a weapon picked up: its loadout slot (an index or its `name`) carried from now (a slot
  *                         `held: false` waits for it) and in hand unless draw is false; one carried already: its rounds
  *                         full again
  *     spawn { fresh }         (fresh) the life starts with the loadout it was minted with: the slots it holds at the
@@ -26,13 +26,24 @@
  *                         (turn toward it, step, ground snap, collider push-out); `then` at the last point: 'stay' (hold
  *                         there, take `face` / `pose`), 'loop', 'back' (walk the points back, then stay)
  *     stop                    end a walk or a hold
+ *     holster                 its weapon put away (carry.js's unarmed, where it carries a kit; else kept aside)
+ *     strike { target, push? } a blow lands: it turns to target; target's hit shown (hitFlash: its flinch), knocked
+ *                         back push metres (0.45) along the line and turned to face it; no hp taken (a scene's fight)
+ *     aim { target? }         it turns to target and raises its gun at it (e.aiFire: the page plays its `fire` clip, the
+ *                         weapon up), no round fired (only a mind fires); no target: lowered
+ *     rise                    a body lying knocked out (knockout.js: a level's `lying`, a sleeper) gets up off its back:
+ *                         its sleep ended, its rising played (knockout.js), its rule its own again; never found as a body
+ *     wear { figures }        its body's and its combat's figures each the one `figures` names for it ({ <figure>: <figure> }):
+ *                         an outfit cast off (gameworld/hero-wardrobe.js `opening`); the page shows the new body
  *     status { is, for?, color? }   (color: [r, g, b], or a burning element's colorant) it carries an element (playscape/elements) from now, for `for` seconds or until
  *                         lifted: e.statuses[is] = { t0, until, color? } on the world clock (the page draws it)
  *     lift { is? }            take one status off, or all of them
  *     spawn / vanish { with? }   a TRANSIT the page plays as it comes or goes (smoke, hologram, scan, transporter):
  *                         e.transit = { is, dir: 'in' | 'out', t0 }
+ *     form { to }              a body with forms (forms.js) takes that one: e.wantTransform, its transform clip over its beat
  *     transfigure { into, with? }   who becomes into (minted asleep): into wakes where who stands, facing as it faces,
- *                         who goes; both carry the transit (default galvatron), linked by `to` / `from`
+ *                         who goes; both carry the transit (default galvatron), linked by `to` / `from`; with
+ *                         'cut' none, the one swapped for the other in a frame (a figure run through its poses)
  *     puff { at?, is?, color?, shake?, spec?, scale? }   a moment at a place or at who's feet (state.moments: { is, at,
  *                         t0, color? }, kept 3 s); shake: the camera shakes too; spec: an explosion (its parts, kept
  *                         its dur; a chain is several, scattered and staggered), scale sizing it
@@ -180,15 +191,31 @@ export function buildCast(E) {
       const e = o && state.byId[o.who];
       if (!e || e.isCamera) continue;
       const t = state.time || 0;
+      // (a body with forms takes another: forms.js plays its transform clip over its beat)
+      if (o.op === 'form') { if (e.forms && e.forms[o.to] && e.form !== o.to) e.wantTransform = o.to; continue; }
       if (o.op === 'transfigure') {
         const B = state.byId[o.into];
         if (!B || B === e || B.isCamera || e.gone) continue;
         const is = typeof o.with === 'string' ? o.with : 'galvatron';
         castOps(state, [{ op: 'spawn', who: B.id, at: e.transform.pos.slice(), face: (e.transform.heading || 0) / DEG }, { op: 'vanish', who: e.id }]);
-        e.transit = { is, dir: 'out', t0: t, to: B.id }; B.transit = { is, dir: 'in', t0: t, from: e.id };
+        // (a cut: no transit, the one swapped for the other in a frame: a figure run through its poses, a fold)
+        if (is !== 'cut') { e.transit = { is, dir: 'out', t0: t, to: B.id }; B.transit = { is, dir: 'in', t0: t, from: e.id }; }
         continue;
       }
       if (o.op === 'puff') { puff(state, o, Array.isArray(o.at) ? pt3(o.at, 0) : feet(e)); continue; }
+      // WEAR (gameworld/hero-wardrobe.js `opening`: an outfit worn to a story's moment, then cast off): its body's figure and
+      // its rule's (drawn, sheathed, held: the platform rule sets the body from them each tick) each the one `figures`
+      // names for it; the page shows the new body's warm variant, its gait carried over
+      if (o.op === 'wear') {
+        const M = o.figures && typeof o.figures === 'object' ? o.figures : {}, to = (f) => (f && M[f]) || f;
+        for (const r of [e.rule, e.pilotRule, e.ambientRule]) {
+          const C = r && r.combat; if (!C) continue;
+          C.drawn = to(C.drawn); C.sheathed = to(C.sheathed);
+          if (C.held) for (const k in C.held) C.held[k] = to(C.held[k]);
+        }
+        if (e.body && e.body.figure) e.body.figure = to(e.body.figure);
+        continue;
+      }
       if (o.op === 'beam') {
         if (e.gone || !o.spec) continue;
         // from the hand (forward of it, at chest height), or over the head; at a character's middle, or a point
@@ -266,7 +293,11 @@ export function buildCast(E) {
         if (i < 0 || i >= lo.length || !e.loadoutWeapons[i]) continue;
         const had = !e.loadoutHeld || e.loadoutHeld[i];
         refill(e.loadoutWeapons[i], lo[i].weapon);
-        if (had) continue;
+        if (had) {
+          // (one carried: draw it back in hand, out of the holster)
+          if (o.draw === true) { if (e.carry && e.carry.holstered) { e.carry.holstered = false; e.carry.stash = null; } e.castHolster = null; e.loadoutIdx = i; e.weapon = e.loadoutWeapons[i]; if (e.body && lo[i].figure) e.body.figure = lo[i].figure; }
+          continue;
+        }
         e.loadoutHeld[i] = true;
         if (o.draw !== false && (e.loadoutIdx || 0) !== i) {
           e.loadoutIdx = i; e.weapon = e.loadoutWeapons[i];
@@ -307,6 +338,28 @@ export function buildCast(E) {
           face: Number.isFinite(o.face) ? o.face * DEG : null, pose: typeof o.pose === 'string' ? o.pose : null,
         };
       } else if (o.op === 'stop') { e.route = null; e.held = false; e.moving = false; }
+      else if (o.op === 'holster') {
+        if (e.carry) { if (!e.carry.holstered) { e.carry.holstered = true; e.carry.stash = e.weapon || null; e.weapon = null; } }
+        else if (e.weapon) { e.castHolster = e.weapon; e.weapon = null; }
+      } else if (o.op === 'strike') {
+        const tg = o.target ? state.byId[o.target] : null;
+        if (!tg || tg.gone || !tg.transform) continue;
+        const dx = tg.transform.pos[0] - e.transform.pos[0], dy = tg.transform.pos[1] - e.transform.pos[1], d = Math.hypot(dx, dy) || 1, push = Number.isFinite(o.push) ? o.push : 0.45;
+        e.transform.heading = Math.atan2(dy, dx); tg.transform.heading = Math.atan2(-dy, -dx);
+        tg.hitFlash = state.time; tg.transform.pos[0] += (dx / d) * push; tg.transform.pos[1] += (dy / d) * push;
+      } else if (o.op === 'aim') {
+        const tg = o.target ? state.byId[o.target] : null;
+        if (tg && !e.downed) {
+          e.weapon = e.weapon || { castHeld: true }; e.aiFire = 1; e.castAim = tg.id;
+          e.transform.heading = Math.atan2(tg.transform.pos[1] - e.transform.pos[1], tg.transform.pos[0] - e.transform.pos[0]);
+        } else { e.aiFire = 0; e.castAim = null; }
+      }
+      else if (o.op === 'rise') {
+        if (!e.ko) continue;
+        e.ko = null; e.lies = false; e.downed = false; e.deadAt = null; e.koStun = 0; e.koDrowse = null; e.alarmFound = false; e.koWaker = null;
+        if (e.koVanish) { e.body.vanish = e.koVanish; e.koVanish = null; }
+        e.koRise = { t: 0 }; e.held = true; e.route = null;
+      }
       // (what it drives given a new coat, the next of `tints` that is not the one it wears: a respray)
       else if (o.op === 'repaint') {
         const C = e.mountedOn ? state.byId[e.mountedOn] : e, P = C && C.mount && C.mount.pool, T = Array.isArray(o.tints) ? o.tints.filter(Array.isArray) : [];

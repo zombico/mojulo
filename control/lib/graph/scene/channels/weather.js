@@ -164,7 +164,8 @@ ${cfg.roofs && cfg.roofs.length ? `      // (nothing falls under a roof: a drop 
   // landings: rings on the ground, and discs (a puff, a settling flake or petal)
   const CAP = 320, dummy = new THREE.Object3D(), tmpC = new THREE.Color();
   const inst = (geo) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), CAP); m.count = 0; m.frustumCulled = false; m.raycast = function () {}; m.setColorAt(0, tmpC.setRGB(0, 0, 0)); scene.add(m); return m; };
-  const rings = inst(new THREE.RingGeometry(0.6, 1, 20)), discs = inst(new THREE.CircleGeometry(1, 14));
+  // (a ring a thin line, its band a tenth of its spread: a drop's ripple, never a hoop painted on the ground)
+  const rings = inst(new THREE.RingGeometry(0.9, 1, 28)), discs = inst(new THREE.CircleGeometry(1, 14));
   const ground = (x, y) => (window.__mojGround ? window.__mojGround(x, y) : CFG.ground != null ? CFG.ground : camP[2] - 1.6);
   function land(name, k, t, used) {
     const P = pools[name]; if (!P || P.F.impact === 'none') return;
@@ -179,7 +180,7 @@ ${cfg.surfaceRings ? `    // (a page whose wet surfaces are struck in their own 
 ${cfg.roofs && cfg.roofs.length ? `      // (nor does anything land under a roof: a landing on a floor inside a roof's box is not drawn)
       const gz = ground(q.p[0], q.p[1]);
       if (ROOFS.some((B) => q.p[0] > B[0] && q.p[0] < B[2] && q.p[1] > B[1] && q.p[1] < B[3] && gz < B[4])) continue;
-` : ''}      if (im === 'rings') { s = (0.05 + 0.32 * u) * q.s; b = (1 - u) * 0.55; }
+` : ''}      if (im === 'rings') { s = (0.04 + 0.2 * u) * q.s; b = (1 - u) * 0.3; }
       else if (im === 'crowns') { s = (0.04 + 0.24 * u) * q.s; b = (1 - u) * 0.8; }
       else if (im === 'puffs') { s = (0.1 + 0.55 * u) * q.s; b = (1 - u) * 0.3; }
       else { s = P.F.size * 2.4 * q.s; b = (u < 0.15 ? u / 0.15 : Math.max(0, 1 - (u - 0.15) / 0.85)) * 0.8; }

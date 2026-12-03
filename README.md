@@ -89,7 +89,17 @@ Swords, staffs, shields and bows in a historical, elven or dwarven style; guns a
 
 ### Characters
 
+![One anime heroine, a golden bob and a guard's crimson dress, shown front, three-quarter and back in her own clothes and in six alternate outfits: a crimson parade jacket with gold frogging and a navy cape; an open teal vest over a rolled-sleeve shirt; a pale pilgrim's tunic and tabard with an amber pendant; a slate wool greatcoat and a fur hat; an open desert robe over indigo trousers with a headscarf; a dark hooded travelling cloak](docs/images/character-outfits.jpg)
+
+<sub>"Come up with some alternate outfits for Artesia. Let's have these be cosmetic, like a skin."</sub>
+
+![Coral, a realistic special-forces operative in a black combat shirt, dark green cargo trousers, boots and a belt of pouches, shown front, three-quarter and back, then low in his crouch walk](docs/images/character-coral.jpg)
+
+<sub>Coral, Steel Serpents' operative, with the moves a stealth game needs: his crouch, his crawl, his climb and his hang from a ledge.</sub>
+
 Heroes in a realistic, cartoon or anime look, with faces that act; hair, clothes, armour and gear fitted to the body; creatures and animals mid-stride. Every character comes rigged and animated, ready for a game or your 3D tools. Bring a model of your own (GLB, VRM, glTF, OBJ, STL) and it is read, measured and rigged as a body or a mascot. More: [the realistic body](docs/realistic-body.md), [garments](docs/garment-principles.md).
+
+Dress them as a costume designer would, in words: the cut, the cloth, the colours and the trim. A hussar jacket with gold frogging, a wool greatcoat and a fur hat, an open robe and a headscarf; piping along the seams, fleurs worked into the braid. A character can keep a whole wardrobe: alternate outfits over the same body, face and hair, so every move they have plays in each. In a game they are cosmetic skins: earned as you play, chosen between levels, and only the one worn is loaded.
 
 ### Homes and rooms
 
@@ -137,6 +147,42 @@ Games made with mojulo, each free to play in the browser.
 <b><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Terraformers: Warlords of Mars</a></b><br>
 A mech game in the asteroid belt. Fly an assault frame with your wingman, guard the company's rocks from Rock Hydra's drones and frames, and spend your pay on new parts between missions.<br><br>
 <a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl.jpg" alt="Galaxy Boy and Astro Girl: the two heroes either side of the title" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Galaxy Boy &amp; Astro Girl</a></b><br>
+A side-scrolling run and gun. Pick Galaxy Boy and his arm cannon or Astro Girl and her saber, play them as they start or at full power, and fight through the Demo Level: dash, wall-kick, charge your shot or your cut, and bring down its boss.<br><br>
+<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/fallen-angel-mojulo-demo/"><img src="docs/images/fallen-angel-devils-neon.jpg" alt="Fallen Angel: Lucien, sword raised, surrounded by monsters in the Devil's Neon" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Fallen Angel</a></b><br>
+A 3D brawler. Lucien, an angel cast out, walks into the Devil's Neon, a dive bar whose regulars are monsters underneath. Fight them with your fists and your sword, smash the tables and chairs, and when your meter is full take your Halo form: a statue's skin and wings to glide on.<br><br>
+<a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fallen-angel-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/"><img src="docs/images/fable-of-artesia.jpg" alt="Fable of Artesia: Artesia, her sword drawn, faces the coast road as a goblin closes in" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Fable of Artesia</a></b><br>
+An action adventure. Artesia, chief of the royal guard, comes home from exile with only her sword to free the dragons a wizard has bound. Cut through goblin bands on the coast road, then cross Lagoona: its harbour village, the shore road and the drowned ruins, the plains on horseback, and the storm drake's reef.<br><br>
+<a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a><br>
+<sub>Made with mojulo 3.2.1.</sub>
+</td>
+</tr>
+<tr>
+<td width="360"><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents-hidden-jericho.jpg" alt="Steel Serpents: Coral crouched behind a cargo crate in the hangar, a guard ahead of her with his back turned" width="360"></a></td>
+<td>
+<b><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Steel Serpents: Hidden Jericho</a></b><br>
+A stealth game's prologue. Coral goes in alone, 300 km off the coast of Maine, to find out what the fortress of Hidden Jericho is building under its sea pen. Ride in on the supply boat, keep low and out of the guards' sight, dart the ones in your way, and work down through eight chapters to the walker bay.<br><br>
+<a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Play</a> · <a href="https://github.com/zombico/steel-serpents-mojulo-game-demo">Source</a><br>
 <sub>Made with mojulo 3.2.1.</sub>
 </td>
 </tr>

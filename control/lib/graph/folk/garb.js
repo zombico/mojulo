@@ -21,6 +21,8 @@
  *
  * Pure: a person's dice are their path's, so a town dresses the same on every read and only grows.
  */
+import { ANIME_FACE_MOVES } from '../polygonizer/anime-head.js';
+import { ANIME_FACE_DEFS, ANIME_HAIR_DEFS } from '../polygonizer/anime-form.js';
 const hash = (text) => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; };
 // the n-th die of a person, 0 to 1
 const die = (p, n) => (hash(`${p.path}:${n}`) % 10007) / 10007;
@@ -98,6 +100,42 @@ const WEAR = {
 };
 
 /**
+ * A WARDROBE'S TRIMS AND HEADWEAR: what finishes a person's clothes in a place's way, so no one stands in a plain cut. Every
+ * person is finished with something at the waist (a belt or a sash, in the place's colours), and their dice add the
+ * place's own: a harbour's broad-brimmed hats, a shrine's amber pendant, a cold country's fur hats, a desert's
+ * embroidered yoke and headscarves. The headwear: a hat a headgear card (headgear/cards.js travelerHat, furHat), the
+ * headscarf a hood drawn close over the head (a short cloak's, its hair under it). (A cloth's pattern is the realistic
+ * body's lit export's alone, so the game body's detail is pieces.)
+ *   trimOf(person, wardrobe, language) → { language, pieces, headgear? }   (a hood worn up: bodies.js puts it over no hair)
+ */
+const TRIM_TONES = Object.freeze({
+  sash: { coastal: ['#b8433a', '#2f5a7a', '#d8b24a'], pilgrim: ['#e0bd62', '#c9b48a', '#efe8d8'], northern: ['#7a2e2a', '#c9a24a', '#3a5a4a'], desert: ['#a8322e', '#2e4a8a', '#e0a83a', '#5a2a5a', '#2e6a5a'], courtly: ['#c9a24a', '#5a1e2a', '#24325c'] },
+  scarf: { desert: ['#efe6d2', '#a8322e', '#2e4a8a', '#c98a3a', '#2e6a5a', '#6a3d5a', '#1f1c22'] },
+  braid: { desert: ['#e0a83a', '#efe6d2'] },
+});
+const LEATHER = ['#5e4636', '#3e2e24', '#7a5a3e'];
+const belt = (p, n) => ({ kind: 'belt', at: 'waist', colour: pick(p, n, LEATHER) });
+const sash = (p, n, w) => ({ kind: 'sash', colour: pick(p, n, TRIM_TONES.sash[w]) });
+const braid = (p, n, w, motif) => ({ kind: 'bands', count: 1, at: 0.72, width: 0.08, arc: 0.6, standoff: 0.012, thick: 0.003, colour: pick(p, n, TRIM_TONES.braid[w]), motif, motifColour: pick(p, n + 1, TRIM_TONES.braid[w]), motifMode: 'emblem', motifSize: 0.06 });
+const TRIMS = {
+  coastal: (p, L, w) => ({ language: L, pieces: [die(p, 41) < 0.7 ? belt(p, 42) : sash(p, 42, w)], ...(grown(p) && !isWoman(p) && die(p, 43) < 0.35 ? { headgear: 'travelerHat' } : {}) }),
+  pilgrim: (p, L, w, role) => ({ language: L, pieces: [sash(p, 42, w), ...(grown(p) && (role === 'priest' || role === 'elder' || die(p, 41) < 0.3) ? [{ kind: 'medallion', colour: '#d8902a' }] : [])] }),
+  northern: (p, L) => ({ language: L, pieces: [belt(p, 42)], ...(die(p, 41) < 0.75 ? { headgear: 'furHat' } : {}) }),
+  desert: (p, L, w) => {
+    // (the headscarf on most grown women and some men; the embroidered yoke where no closed robe hides it)
+    const scarf = grown(p) && die(p, 41) < (isWoman(p) ? 0.85 : 0.3), yoke = grown(p) && !(L.outer && !L.outer.open) && die(p, 43) < 0.6;
+    return { language: L, pieces: [sash(p, 42, w), ...(yoke ? [braid(p, 44, w, pick(p, 46, ['diamond', 'star', 'chevron']))] : []),
+      ...(scarf ? [{ kind: 'cloak', colour: pick(p, 47, TRIM_TONES.scarf.desert), hood: { worn: 'up', open: 20, depth: 'shallow', point: 'none' }, wrap: 0.4, hem: { part: 'torso', run: 0.55 } }] : [])],
+    };
+  },
+  courtly: (p, L, w) => ({ language: L, pieces: [isWoman(p) || isChild(p) ? sash(p, 42, w) : belt(p, 42)] }),
+};
+export function trimOf(p, wardrobe, language) {
+  const { language: L, ...rest } = TRIMS[wardrobe](p, language, wardrobe, roleOf(p));
+  return { language: L, ...rest };
+}
+
+/**
  * A PERSON'S FIGURE (folk `vary`): their build read as a body (the sheet's HEIGHT and GIRTH as the tune's stature and
  * widths), stretched past the light tune a hero's build takes, and their own dice on top (a little taller or shorter, a
  * little fuller or slighter), so no two of a street stand alike. Over the tune `tune` (the build's and the sheet's):
@@ -147,3 +185,43 @@ export function stanceOf(p) {
   if (role === 'keeper' || role === 'elder') return { gesture: pick(p, 8, [['relaxed'], ['hand-on-hip']]), idle: 'own' };
   return { gesture: pick(p, 8, STANDS), idle: die(p, 9) < 0.55 ? 'own' : 'library' };
 }
+
+/**
+ * A PERSON'S HEAD (folk `vary`, the anime head): their hair and their face their own dice's, so a street is many faces.
+ * The hair a style from their sex's wider pool (the anime head's families and its generic moves: ANIME_HAIR_MOVES; never
+ * a named character's) at their own length, volume and fringe, an elder's shorter and grey, a seasoned head greying on
+ * some; a moustache on some older men. The face an eye and a shape from the face moves (ANIME_FACE_MOVES), their age's
+ * cast (a youth's younger, an elder's mature) and a little of their own on the head's width, the jaw, the nose and the
+ * eyes' spacing, every dial within its range. Over the head the sheet gave (`hair`, `face`, the palette's Hair):
+ *   headOf(person, { hair, face, Hair }) → { hair, face, Hair } or null (not the anime head)
+ */
+const HAIR_POOL = Object.freeze({
+  male: ['short', 'short', 'spiky', 'messy', 'swept-back', 'swept-bangs', 'short-bangs', 'sleek', 'side-parted', 'long'],
+  female: ['bob', 'hime', 'long', 'blunt-bob', 'side-tail', 'flipped-long', 'side-parted', 'heavy-bangs', 'swept-bangs', 'voluminous', 'peekaboo', 'sleek'],
+});
+// (an elder's: the short and the tidy)
+const ELDER_POOL = Object.freeze({ male: ['short', 'swept-back', 'sleek', 'short-bangs'], female: ['bob', 'hime', 'sleek', 'blunt-bob'] });
+const EYES = [null, 'tsurime', 'tareme', 'large-eyes', 'narrow-eyes'], SHAPES_OF = { male: [null, 'soft', 'sharp', 'strong-chin', 'mature'], female: [null, 'soft', 'sharp', 'button-nose', 'youthful'] };
+const FACE_RANGE = Object.fromEntries(ANIME_FACE_DEFS.map(([k, , lo, hi]) => [k, [lo, hi]])), HAIR_RANGE = Object.fromEntries(ANIME_HAIR_DEFS.map(([k, , lo, hi]) => [k, [lo, hi]]));
+const within = (R, k, x) => r3(Math.min(R[k][1], Math.max(R[k][0], x)));
+const GREY = [0xd6, 0xd2, 0xca];
+const greyed = (hex, t) => { if (!/^#[0-9a-f]{6}$/i.test(hex ?? '')) return hex; const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+  return `#${c.map((v, i) => Math.round(v + (GREY[i] - v) * t).toString(16).padStart(2, '0')).join('')}`; };
+export function headOf(p, { hair, face = {}, Hair } = {}) {
+  const pole = isWoman(p) ? 'female' : 'male', age = p.sheet?.facets?.age ?? 'adult', old = age === 'elder' || age === 'seasoned';
+  // the hair: its style, its own dials, the texture's volume kept (the sheet's), an elder's shorter
+  const style = pick(p, 50, age === 'elder' ? ELDER_POOL[pole] : HAIR_POOL[pole]), v0 = (hair && typeof hair === 'object' && !Array.isArray(hair) ? hair.volume : null) ?? 1;
+  const dials = { volume: within(HAIR_RANGE, 'volume', v0 * (0.96 + die(p, 51) * 0.12)), length: within(HAIR_RANGE, 'length', (age === 'elder' ? 0.85 : 1) * (0.88 + die(p, 52) * 0.24)),
+    fringe: within(HAIR_RANGE, 'fringe', 0.85 + die(p, 53) * 0.3), part: within(HAIR_RANGE, 'part', (die(p, 54) - 0.5) * 0.24) };
+  const moustache = pole === 'male' && old && die(p, 55) < 0.4 ? { moustache: r3(0.45 + die(p, 56) * 0.4) } : {};
+  // the face: an eye, a shape, the age's cast, their own
+  const moves = [pick(p, 60, EYES), pick(p, 61, SHAPES_OF[pole]), age === 'youth' || age === 'child' ? 'youthful' : old ? 'mature' : null].filter(Boolean);
+  const F = { ...face };
+  for (const m of moves) for (const [k, x] of Object.entries(ANIME_FACE_MOVES[m].face)) F[k] = k === 'tilt' ? (F[k] ?? 0) + x : (F[k] ?? 1) * x;
+  for (const [k, n, amt] of [['width', 62, 0.06], ['jaw', 63, 0.1], ['nose', 64, 0.2], ['spacing', 65, 0.05], ['lower', 66, 0.06]]) F[k] = (F[k] ?? 1) * (1 + (die(p, n) - 0.5) * amt * 2);
+  const out = Object.fromEntries(Object.entries(F).map(([k, x]) => [k, within(FACE_RANGE, k, x)]));
+  // the colour: an elder's grey, a seasoned head greying on some
+  const grey = age === 'elder' ? 0.55 + die(p, 57) * 0.35 : age === 'seasoned' && die(p, 58) < 0.4 ? 0.3 + die(p, 59) * 0.2 : 0;
+  return { hair: [style, { ...dials, ...moustache }], face: out, ...(grey && Hair ? { Hair: greyed(Hair, grey) } : {}) };
+}
+

@@ -143,6 +143,8 @@ export const FIXTURE = [
   ['where should the couch and armchairs go in my 14 by 18 living room with one window', 'design_interior'],
   ['show my bedroom as quiet luxury and then as coastal so I can compare', 'design_interior'],
   ['a furnished apartment I can walk through', 'mint_building'],
+  // a walk through a place as a game (no rail fits it): the building's own level, its pieces opened by cues
+  ['a gentle game where you wander my late grandmother\'s flat and picking things up brings back memories', 'mint_building'],
   ['frame the house and give me an IFC model for Revit', 'mint_building'],
   // the structure book's outcomes: drawings and a build, asked for without the word "house" leading
   ['draw me the floor plans, elevations and a section of a two-bedroom cottage', 'mint_building'],

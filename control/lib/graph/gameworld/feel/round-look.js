@@ -112,11 +112,14 @@ export function blastLook(color, kind, B) {
  * fading over `life` seconds. Each swing its arc, in degrees from forward (0) toward up (90): the overhead cross from over
  * the shoulder down in front, the rising cut from low up past the head, the two-handed cleave from behind the head right
  * round to the floor. `radius` a share of the blade's reach, `width` a share of the radius, `core` the white edge's share
- * of the width, `height` the arc's centre a share of the body's height.
+ * of the width, `height` the arc's centre a share of the body's height. Drawn as a CRESCENT (`crescent`: its thickest
+ * mid-sweep, × `width`), its outer edge the arc and its inner drawn in to meet it at both ends, as the saber heroes' cuts.
  */
 export const SLASH_LOOK = Object.freeze({
   arcs: Object.freeze({ neutral: Object.freeze([115, -45]), left: Object.freeze([-75, 70]), back: Object.freeze([165, -95]), forward: Object.freeze([25, -15]), right: Object.freeze([60, -60]), up: Object.freeze([-80, 100]), around: Object.freeze([180, -180]) }),
   radius: 0.85, width: 0.42, core: 0.16, life: 0.16, height: 0.62, lead: 0.12,
+  // (its CRESCENT: the width at its thickest, mid-sweep, × `width`; it tapers to a point at each end)
+  crescent: 0.9,
 });
 /** A swing's arc ([from, to] degrees), the overhead cross's for a swing it does not know. */
 export const slashArc = (swing) => SLASH_LOOK.arcs[swing] || SLASH_LOOK.arcs.neutral;
@@ -130,6 +133,15 @@ export const slashArc = (swing) => SLASH_LOOK.arcs[swing] || SLASH_LOOK.arcs.neu
  * (m); `glow` the bloom's strength; `streaks` along it, running at `speed`; lit at `idle` at rest and `cut` through a cut's
  * contact window.
  */
+/**
+ * THE CUT'S TRAIL (feel/saber.js, a light saber's slash; a steel blade keeps the arc, SLASH_LOOK): the blade kept through a
+ * cut, a ribbon behind it, continuous off it (drawn through a curve, `sub` a span between kept blades): `life` seconds a kept blade lasts (fading as it goes), at most `samples`
+ * kept (a frame's blade each); its newest end the blade's whole
+ * length from `root` (a share of it, the hilt's top), each older end drawn in toward the tip by `taper` × its age^0.7, so
+ * the tail thins to a crescent along the tip's arc. A move cut all round (its `arc` 360: a spin, the Star Saber's Crescent
+ * Cutter) keeps its blade `wheel` seconds, a whole turn's, so its trail closes into a wheel of light.
+ */
+export const SABER_TRAIL = Object.freeze({ life: 0.14, wheel: 0.3, samples: 64, sub: 8, taper: 0.9, root: 0.38 });
 export const SABER_STRAND = Object.freeze({ base: 0.32, length: 1.2, core: 0.035, body: 0.09, halo: 0.42, glow: 0.45, cap: 0.6, streaks: 9, speed: 7, idle: 0.8, cut: 1.3 });
 
 /**

@@ -6,7 +6,8 @@
       "subtitle": "Konfigurasi kunci pembekal LLM yang boleh dipanggil oleh mojulo dan bahasa antara muka ini.",
       "tabs": {
         "llm": "Kunci LLM",
-        "language": "Tetapan Bahasa"
+        "language": "Tetapan Bahasa",
+        "credits": "Kredit"
       },
       "form": {
         "addKey": "Tambahkan kunci",
@@ -44,6 +45,18 @@
         "title": "Tetapan Bahasa",
         "description": "Pilih bahasa yang digunakan dalam antarmuka satah kawalan.",
         "label": "Bahasa Antarmuka"
+      },
+      "credits": {
+        "title": "Kredit",
+        "description": "Cara anda dikreditkan dalam permainan yang anda buat. Setiap permainan baharu menyimpannya dalam resipinya sendiri, jadi kreditnya kekal sama pada mana-mana mesin.",
+        "by": "Dikreditkan sebagai",
+        "byHint": "Nama, alias atau tag. Permainan anda memaparkan \"A game by\" dengan nama ini.",
+        "agent": "Label ejen (pilihan)",
+        "agentHint": "Dipaparkan di sebelah mojulo studio, contohnya \"with Claude\". Jika kosong, studio sahaja.",
+        "save": "Simpan",
+        "saving": "Menyimpan…",
+        "saved": "Disimpan",
+        "saveError": "Penyimpanan gagal"
       }
     }
   },

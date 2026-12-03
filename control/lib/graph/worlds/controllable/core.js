@@ -282,7 +282,7 @@ export function buildCore(E) {
   }
   function stepBodyCollisions(state) {
     const solids = [];
-    for (const e of state.entities) if (e.collideVol && !e.isCamera && !e.gone && e.cineT == null) solids.push(e);   // cinematic suits stand close — skip solidity
+    for (const e of state.entities) if (e.collideVol && !e.isCamera && !e.gone) solids.push(e);
     for (let i = 0; i < solids.length; i++) {
       for (let j = i + 1; j < solids.length; j++) {
         const A = solids[i], B = solids[j];
@@ -455,7 +455,7 @@ export function buildCore(E) {
     // null on pre-collider worlds → lateral blocking is a no-op.
     // AI-attack switch: `spec.ai:'off'` seats the world PASSIVE (ai-ambient suits stand down
     // until input.aiToggle wakes them); anything else — including absent — leaves authored ai live.
-    const state = { entities, byId, camera, pilotId, spectate, aiEnabled: spec.ai !== 'off', aiTuning: null, colliders: normalizeColliders(spec.colliders), match: null, wreckExplodes: null, time: 0, projectiles: [], bursts: [], projSeq: 0, burstSeq: 0, clashes: [], clashSeq: 0, shieldBreaks: 0, cinematic: null };
+    const state = { entities, byId, camera, pilotId, spectate, aiEnabled: spec.ai !== 'off', aiTuning: null, colliders: normalizeColliders(spec.colliders), match: null, wreckExplodes: null, time: 0, projectiles: [], bursts: [], projSeq: 0, burstSeq: 0, clashes: [], clashSeq: 0, shieldBreaks: 0 };
     // SEATS (opt-in `spec.seats: { bodies, drop?, floor?, lives?, pool? }`): the bodies seats 2, 3 and 4 take, in order,
     // each on its pilot rule and its own input (`input.seats[n]`); seat 1 is the pilot above. A seat with no player this
     // frame leaves its body to its AI (`drop: 'ai'`, the default) or holds it still (`'pause'`); a seated body below
@@ -509,7 +509,7 @@ export function buildCore(E) {
   //                   the entity loop (match-over zeroing, ai toggle, pilot swap, carry snapshot)
   //   entityTimers    (e, dt, state) — always tick (the autoloader doctrine: machinery, not attention)
   //   bodyOwners      (e, input, dt, state, world) → truthy while OWNING the body; any owner
-  //                   suppresses the entity's rule + weapon this frame (reaction / clash / cine / drop)
+  //                   suppresses the entity's rule + weapon this frame (reaction / drop / …)
   //   entityAsserts   (e, dt, owns, state) — per-frame asserts after ownership settles (charge
   //                   cancel, spawn guard)
   //   rule            RULES[e.rule.type] — unless owned; owned/no-rule entities run suppressedTicks
@@ -554,7 +554,7 @@ export function buildCore(E) {
     }
     if (hooks.physics) hooks.physics(dt);
     for (const p of PRE_STEPS) { const ov = p.fn(state, input, dt, hooks); if (ov) input = ov; }
-    const world = { byId: state.byId, ground: hooks.ground || null, ...(hooks.surface ? { surface: hooks.surface } : {}), ...(hooks.padAt ? { padAt: hooks.padAt } : {}), colliders: state.colliders || null, ...(state.veils ? { veils: state.veils } : {}), ...(state.seatOf ? { seatOf: state.seatOf } : {}), ...(state.splitView ? { splitView: true } : {}), pilotId: state.pilotId || null, aiEnabled: state.aiEnabled !== false && !(state.match && state.match.over), aiTuning: state.aiTuning || null, get time() { return state.time; }, get cameraYaw() { return state.camera && state.camera.camYaw != null ? state.camera.camYaw : null; }, get cinematic() { return state.cinematic; }, get lock() { return state.lock || null; } };
+    const world = { byId: state.byId, ground: hooks.ground || null, ...(hooks.surface ? { surface: hooks.surface } : {}), ...(hooks.padAt ? { padAt: hooks.padAt } : {}), colliders: state.colliders || null, ...(state.veils ? { veils: state.veils } : {}), ...(state.seatOf ? { seatOf: state.seatOf } : {}), ...(state.splitView ? { splitView: true } : {}), pilotId: state.pilotId || null, aiEnabled: state.aiEnabled !== false && !(state.match && state.match.over), aiTuning: state.aiTuning || null, get time() { return state.time; }, get cameraYaw() { return state.camera && state.camera.camYaw != null ? state.camera.camYaw : null; }, get lock() { return state.lock || null; } };
     for (const e of state.entities) {
       if (e.isCamera) continue;
       for (const t of ENTITY_TIMERS) t.fn(e, dt, state);
@@ -614,7 +614,7 @@ export function buildCore(E) {
       // a space suit switches freely (still blocked mid-swing / mid-dodge / mid-charge). A boost
       // HOVER is stable footing, not a maneuver — boost allowed the swap before the hover lift
       // existed, so a hovering pilot still switches.
-      const busy = cur && (cur.swingT != null || cur.dodgeT != null || cur.tackleT != null || cur.clashT != null || cur.jumpCharge >= 0 || (!(cur.rule && cur.rule.space) && cur.grounded === false && cur.hovering !== true));
+      const busy = cur && (cur.swingT != null || cur.dodgeT != null || cur.tackleT != null || cur.jumpCharge >= 0 || (!(cur.rule && cur.rule.space) && cur.grounded === false && cur.hovering !== true));
       if (pilotables.length > 1 && !busy) {
         const i = pilotables.findIndex((e) => e.id === state.pilotId);
         const next = pilotables[(i + 1) % pilotables.length];

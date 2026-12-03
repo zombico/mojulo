@@ -36,6 +36,10 @@
  * e.koWaker, e.koDragged; on a waker e.koWake ({ id, at, phase, t }); on the pilot p.koDrag (the sleeper's id),
  * p.koActPrev, p.kos, p.kills. It sets `held` on the bodies it moves itself (cast.js's hold: their rule is not run).
  *
+ * A body that LIES (rule.lies: a level's downed soldiers, gameworld/infiltration-level.js `lying`) is knocked out from
+ * the first step, already on its back, and inert: the pilot takes no hold of it, a teammate never finds it, the alarm
+ * never counts it; only a scene gets it up (cast.js `rise`).
+ *
  * Wraps stepWorld, outermost (compose.js lists it last): its before runs first and its after last, so it sees every hurt
  * the step dealt. Import-free (the page runs this source via toString(), compose.js); emitted only into a page whose
  * world has a rule with `knockout`, so every other page keeps every byte.
@@ -105,7 +109,7 @@ export function buildKnockout(E) {
     const K = cfgOf(p); if (!K || !p || p.downed || p.gone || p.koDrag) return null;
     const q = p.transform.pos; let best = null, bd = K.drag.reach;
     for (const e of state.entities) {
-      if (!e.ko || e.gone || e.koDragged || e.koRise) continue;
+      if (!e.ko || e.lies || e.gone || e.koDragged || e.koRise) continue;
       const d = Math.hypot(e.transform.pos[0] - q[0], e.transform.pos[1] - q[1]);
       if (d <= bd && Math.abs(e.transform.pos[2] - q[2]) < 1.2) { bd = d; best = e; }
     }
@@ -134,6 +138,8 @@ export function buildKnockout(E) {
     // BEFORE: what each body's health is (what a blow of the pilot's took is given back after), the bodies it holds
     const hp0 = new Map();
     for (const e of state.entities) if (e !== p && e.body && Number.isFinite(e.body.hp)) hp0.set(e.id, { hp: e.body.hp, downed: !!e.downed });
+    // (the bodies that lie: down from the first step, on their backs already)
+    for (const e of state.entities) if (e.rule && e.rule.lies && !e.liesSet) { e.liesSet = true; E.knockOut(state, e, null, 'lies'); e.lies = true; e.koLay = 1; }
     for (const e of state.entities) if (e.ko || e.koWake || e.koRise) e.held = true;
     // (the slot in hand: a dart is quiet, startle.js's hearing reads it off the live weapon)
     const slots = Array.isArray(p.rule.loadout) ? p.rule.loadout : null, slot = slots ? slots[p.loadoutIdx || 0] : null, SW = slot && slot.weapon;
@@ -214,7 +220,7 @@ export function buildKnockout(E) {
     }
 
     // FOUND: a live teammate that sees a sleeper lying where it lies goes to wake it
-    const sleepers = state.entities.filter((e) => e.ko && !e.gone && !e.koWaker && !e.koDragged);
+    const sleepers = state.entities.filter((e) => e.ko && !e.lies && !e.gone && !e.koWaker && !e.koDragged);
     if (sleepers.length) {
       for (const w of state.entities) {
         if (!isMind(w) || !awake(w) || w.koWake || w.koRise || w.koDrowse || w === p) continue;

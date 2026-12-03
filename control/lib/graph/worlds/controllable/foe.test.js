@@ -174,6 +174,12 @@ describe('body to body', () => {
     st.byId.p.transform.pos = [0, 0, 0]; run(st, Math.floor(STOMP.mercy / DT) - 2);
     expect(st.byId.p.hits).toBe(1);
   });
+  it('a touch knocks the hero back as far as its own stomp says (`knock`), and lifts it by its `hop`', () => {
+    const knockBy = (k) => { const st = world([pilot([0, 0, 0], k ? { rule: { stomp: { ...STOMP, ...k } } } : {}), foe('t', TOUCH, [0.3, 0, 0], Math.PI, still)]); run(st, 1); return st.byId.p; };
+    const near = knockBy(null), far = knockBy({ knock: 1.1, hop: 4.5 });
+    expect(far.transform.pos[0]).toBeLessThan(near.transform.pos[0] - 0.3);
+    expect(far.vel[2]).toBeGreaterThan(near.vel[2]);
+  });
   it('a touch takes its hurt off a body with its own hp, downing it at none; without a hurt, the hp stays', () => {
     const hurtBy = (hurt) => { const st = world([pilot([0, 0, 0], { rule: { stomp: { ...STOMP, ...(hurt ? { hurt } : {}) } } }), foe('t', TOUCH, [0.3, 0, 0], Math.PI, still)]); run(st, 1); return st.byId.p; };
     expect(hurtBy(30).body.hp).toBe(69);
