@@ -90,7 +90,7 @@ Bring an idea, a sketch, a map or a design document. In one session the agent ta
 - **It comes as a game:** a start screen, menus, a HUD, pause, results and the next level. Enemies from grunts to a boss; two to four players on one screen or split screen.
 - **Any kind of game you know**, or one sentence and a whole first game to change.
 
-**Start with these templates**, each free to play in the browser: Terraformers: Warlords of Mars (mech action), Galaxy Boy & Astro Girl (run and gun), Fallen Angel (stylish action), Fable of Artesia (action adventure), Steel Serpents: Hidden Jericho (stealth), Ebon Spirits (a soulslike). Start from one by name: its structure and feel are kept, and the name, the hero, the world and the story are yours. [Play them](https://github.com/zombico/mojulo#start-with-these-templates).
+**Start with these templates**, each a demo level free to play in the browser: Terraformers: Warlords of Mars (mech action), Galaxy Boy & Astro Girl (run and gun), Fallen Angel (stylish action), Fable of Artesia (action adventure), Steel Serpents (stealth), Ebon Spirits (a soulslike). Start from one by name: its structure and feel are kept, and the name, the hero, the world and the story are yours. [Play them](https://github.com/zombico/mojulo#start-with-these-templates).
 
 ## Take it with you
 

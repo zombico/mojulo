@@ -134,55 +134,41 @@ More: [from nothing to a first level](docs/zero-to-level-one.md), [foes](docs/fo
 
 ### Start with these templates
 
-Each of these is a game you can play in the browser, and a template you can start your own from. Ask for one by name: it gives your game its structure, its feel and how it is seen, and the name, the hero, the world and the story are yours. Say where yours departs (its levels, its action, its hero or its world) and the rest is kept.
+Each of these is a demo, a first level you can play in the browser, and a template you can start your own from. Ask for one by name: it gives your game its structure, its feel and how it is seen, and the name, the hero, the world and the story are yours. Say where yours departs (its levels, its action, its hero or its world) and the rest is kept.
 
 <table>
 <tr>
-<td width="360"><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/terraformers-warlords-of-mars.jpg" alt="Terraformers: Warlords of Mars: an assault frame on an asteroid crag" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/terraformers-warlords-of-mars.jpg" alt="Terraformers: Warlords of Mars: an assault frame on an asteroid crag" width="260"></a><br>
 <b><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Terraformers: Warlords of Mars</a></b><br>
-<i>For a mech game.</i> Fly an assault frame with your wingman, guard the company's rocks from Rock Hydra's drones and frames, and spend your pay on new parts between missions. The frame boosts and quick-boosts, and fights in the air as much as on the ground.<br><br>
-<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a>
+<sub><i>Mech action, after Armored Core.</i> A frame built from parts, boost and quick boost, a gun in each hand and a weapon on each shoulder, fought in the air as much as on the ground.<br><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a></sub>
 </td>
-</tr>
-<tr>
-<td width="360"><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl.jpg" alt="Galaxy Boy and Astro Girl: the two heroes either side of the title" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl.jpg" alt="Galaxy Boy and Astro Girl: the two heroes either side of the title" width="260"></a><br>
 <b><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Galaxy Boy &amp; Astro Girl</a></b><br>
-<i>For a side-scrolling run and gun or a metroidvania.</i> Pick Galaxy Boy and his arm cannon or Astro Girl and her saber, and fight through the Demo Level: dash, wall-kick, charge your shot or your cut, and bring down its boss. Powers found open the map.<br><br>
-<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a>
+<sub><i>A side-scrolling run and gun or a metroidvania, after Mega Man X and Metroid.</i> The dash, the wall kick, a charged shot or a charged cut, a boss at the end, powers that open the map.<br><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a></sub>
 </td>
-</tr>
-<tr>
-<td width="360"><a href="https://zombico.github.io/fallen-angel-mojulo-demo/"><img src="docs/images/fallen-angel-devils-neon.jpg" alt="Fallen Angel: Lucien, sword raised, surrounded by monsters in the Devil's Neon" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/fallen-angel-mojulo-demo/"><img src="docs/images/fallen-angel-devils-neon.jpg" alt="Fallen Angel: Lucien, sword raised, surrounded by monsters in the Devil's Neon" width="260"></a><br>
 <b><a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Fallen Angel</a></b><br>
-<i>For stylish action.</i> Lucien, an angel cast out, walks into the Devil's Neon, a dive bar whose regulars are monsters underneath. Long sword strings, launchers and air combos; smash the tables and chairs, and when your meter is full take your Halo form.<br><br>
-<a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fallen-angel-mojulo-demo">Source</a>
+<sub><i>Stylish action, after Devil May Cry and Bayonetta.</i> Long sword strings, launchers and air combos, guns between, a meter that fills to a transformation, rooms that break.<br><a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fallen-angel-mojulo-demo">Source</a></sub>
 </td>
 </tr>
 <tr>
-<td width="360"><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/"><img src="docs/images/fable-of-artesia.jpg" alt="Fable of Artesia: Artesia, her sword drawn, faces the coast road as a goblin closes in" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/"><img src="docs/images/fable-of-artesia.jpg" alt="Fable of Artesia: Artesia, her sword drawn, faces the coast road as a goblin closes in" width="260"></a><br>
 <b><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Fable of Artesia</a></b><br>
-<i>For an action adventure or an action RPG.</i> Artesia, chief of the royal guard, comes home from exile with only her sword to free the dragons a wizard has bound. A world crossed region by region, each in its own light: the coast road, Lagoona's harbour village and drowned ruins, the plains on horseback, the storm drake's reef.<br><br>
-<a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a>
+<sub><i>An action adventure or an action RPG, after A Link to the Past.</i> Sword and shield, a world opened region by region, each in its own light, crossed on foot or on horseback.<br><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a></sub>
 </td>
-</tr>
-<tr>
-<td width="360"><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents-hidden-jericho.jpg" alt="Steel Serpents: Coral crouched behind a cargo crate in the hangar, a guard ahead of him with his back turned" width="360"></a></td>
-<td>
-<b><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Steel Serpents: Hidden Jericho</a></b><br>
-<i>For stealth action.</i> Coral goes in alone, 300 km off the coast of Maine, to find out what the fortress of Hidden Jericho is building under its sea pen. Guards see what is in front of them: keep low, dart the ones in your way, and work down through eight chapters to the walker bay.<br><br>
-<a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Play</a> · <a href="https://github.com/zombico/steel-serpents-mojulo-game-demo">Source</a>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents-hidden-jericho.jpg" alt="Steel Serpents: Coral crouched behind a cargo crate in the hangar, a guard ahead of him with his back turned" width="260"></a><br>
+<b><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Steel Serpents</a></b><br>
+<sub><i>Stealth action, after Metal Gear Solid.</i> Guards who see only what is in front of them; crouch, crawl and climb; darts and takedowns.<br><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Play</a> · <a href="https://github.com/zombico/steel-serpents-mojulo-game-demo">Source</a></sub>
 </td>
-</tr>
-<tr>
-<td width="360"><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/"><img src="docs/images/ebon-spirits-watchtower.jpg" alt="Ebon Spirits: the Warrior faces Horthval under the watchtower's bell, the dusk through the broken wall behind him" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/ebon-spirits-mojulo-demo/"><img src="docs/images/ebon-spirits-watchtower.jpg" alt="Ebon Spirits: the Warrior faces Horthval under the watchtower's bell, the dusk through the broken wall behind him" width="260"></a><br>
 <b><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Ebon Spirits</a></b><br>
-<i>For deliberate action, a soulslike.</i> You are the Warrior, and the Ebon Praetors hold the land. Each level is one arena and one duel: read the Praetor's wind-up, keep your guard and your stamina, and bring down Svothrir, Caillus, Volgoth and Horthval on the watchtower at dusk.<br><br>
-<a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/ebon-spirits-mojulo-demo">Source</a>
+<sub><i>A soulslike, after Dark Souls.</i> Committed blows, the roll and the guard on one stamina bar, bosses read by their wind-ups, one arena and one duel a level.<br><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/ebon-spirits-mojulo-demo">Source</a></sub>
 </td>
 </tr>
 </table>
