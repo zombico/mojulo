@@ -24,7 +24,7 @@
  * Pure. The page that plays it (practice-room-page.js) measures the foe's health on the resolved bodies and lays the HUD.
  */
 import { POLES, STAGES } from './feel/cards.js';
-import { readFeel, feelRule } from './feel/lower.js';
+import { readFeel, feelRule, rollingHero } from './feel/lower.js';
 import { arsenalOfGame, armLevel, heroStrikes } from './arsenal.js';
 import { variesHits, MOVE_SOUND_WORDS } from './sound-sheet.js';
 import { arsenalFor, BASIC_ARSENAL } from './combos.js';
@@ -126,12 +126,15 @@ export function roomHero(G, { refs = {}, cast = 'male', body = null, pos, headin
   const own = typeof refs.hero === 'string' && heroStrikes(G);
   const standIn = { cast, ...(body ?? {}), gear: { right: { item: blade } } };
   const rule0 = { ...feelRule(G.feel), move: 'camera' };
-  const rule = Array.isArray(rule0.strikeContact) ? rule0 : { ...rule0, strikeContact: [...HELD_CONTACT] };
+  const rule1 = Array.isArray(rule0.strikeContact) ? rule0 : { ...rule0, strikeContact: [...HELD_CONTACT] };
+  // (the game's own hero rolls on its own roll clip where its feel names one, the run minting it with it: feel/lower.js
+  // rollingHero; a stand-in keeps the page's tumble)
+  const roll = rollingHero(rule1, null, own), rule = roll.rule;
   // (the hero's figure as a level's: on the library's clips; a stand-in the hero door's spec in the stored hero's place, as
   // the hero door draws one, its blade in hand, and on its back for the sheathed twin)
   // (fitted to its body and on its row's run, as a level plays it: its strides measured on its rig, its feet on the ground)
   const P = playerWorld({ heroRef: own ? refs.hero : 'stand-in', id: 'hero', title, controls: rowRun(G) === 'held' ? ROOM_LEGEND.replace(' · F  sprint', '') : ROOM_LEGEND, rule, fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}) });
-  const fig = 'hero', { heroRef: _r, ...lib } = P.figures[fig], clipped = { ...lib, clips: { ...lib.clips, guard: 'walk' } };
+  const fig = 'hero', { heroRef: _r, ...lib } = P.figures[fig], clipped = { ...lib, clips: { ...lib.clips, guard: 'walk', ...(roll.clips ?? {}) } };
   const drawnFig = own ? { ...clipped, heroRef: refs.hero } : { ...clipped, hero: standIn };
   const sheathFig = own ? (typeof refs.sheathed === 'string' ? { ...clipped, heroRef: refs.sheathed } : null) : { ...clipped, hero: { cast, ...(body ?? {}), gear: { back: { item: blade } } } };
   const figures = { [fig]: drawnFig, ...(sheathFig ? { [`${fig}-sheathed`]: sheathFig } : {}) };

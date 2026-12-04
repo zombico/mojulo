@@ -1067,6 +1067,9 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const heldChargeOn = entities.some((e) => e && e.rule && ((e.rule.moveset && e.rule.moveset.charge) || (Array.isArray(e.rule.weapons) && e.rule.weapons.some((W) => W && W.moveset && W.moveset.charge))));
   // (a body whose weapon guards with the WARD, a magic shield: gameworld/combos.js GUARDS; its light drawn only on such a page)
   const wardOn = entities.some((e) => e && e.rule && Array.isArray(e.rule.weapons) && e.rule.weapons.some((W) => W && W.guard && W.guard.prop === 'ward'));
+  // (a body that rolls on its own roll clip, feel/lower.js rollingHero: the clip blended in at once, so its first moves, a
+  // dive's launch, are not lost under the run it left; only on such a page)
+  const rollClipOn = entities.some((e) => e && e.rule && e.rule.rollClip && e.rule.dive && e.rule.dive.clip);
   // (and its buster's GALAXY SHOT, a round drawn \`look: 'galaxy'\` (gameworld/galaxy-gear.js): a dark starfield orb at its head)
   const galShot = entities.some((e) => e && e.rule && e.rule.buster && Array.isArray(e.rule.buster.levels) && e.rule.buster.levels.some((L) => L && L.look === 'galaxy'));
   // (a FOE'S TRAVELLING ROUND, gameworld/side-map/cast.js: a gun its weapon fires as a round that crosses the room, drawn in
@@ -3174,7 +3177,7 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
   const SC = !e.moving && (mode === 'idle' || mode === e.idleClip) && fig.clips && fig.clips[mode], standing = !!SC && !SC.held && !SC.once && SC.k > 2;
   if (standing) rig.standU = ((rig.standU || 0) + (dt || 0) / (SC.s > 0 ? SC.s : 3)) % 1;
-  const mix = __CW.advanceGaitMix(rig.mix, mode, standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
+  const mix = __CW.advanceGaitMix(rig.mix, mode, standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
   const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
   // head-look-at overlay (renderer-convergence step 2, procedural rung): ease the head bone's
   // yaw toward a tracked entity, clamped to a natural range — a runtime joint override no

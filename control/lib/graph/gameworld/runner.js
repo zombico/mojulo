@@ -88,6 +88,7 @@ import { sheetAudio, sheetBed, onSheet, levelSheet, citySounds, rideSound, rideE
 import { cueSheet, levelScore, onScore, cityScore } from './cue-sheet.js';
 import { settingOfGame, quickFigure, CAST_POOL } from './cast-setting.js';
 import { castingOf, laidCasting, laidJoins } from './casting.js';
+import { feelRule } from './feel/lower.js';
 import { REACT_MOTION, reactStatesOf, beastMovesOf, battleMovesOf, foeBattleMovesOf, ROLE_OF_CLASS, weaponOfClass } from '../egocube/moves.js';
 import { beastLook } from './stage-figures.js';
 import { kinWords, kinBare, isKin } from '../foes/packs.js';
@@ -377,7 +378,12 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
   const fightMoves = G.battles && !adopted ? battleMovesOf(ROLE_OF_CLASS[heroCls] ?? 'frontline', { armed: !!(heroGear?.right || O.mint.args.spec.gear?.right), cls: heroCls, win: (heroCls && G.battles.wins?.[heroCls]) || null }) : null;
   const withFight = (spec) => (fightMoves ? { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), ...fightMoves.motion }, ...(heroGear ? { gear: heroGear } : {}) } : spec);
   const keepFight = (patch) => (fightMoves && patch ? patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) ? { ...op, value: { ...op.value, ...fightMoves.motion } } : op)) : patch);
-  const hero = { spec: withFight(withReact(react, playRun(G, playJog(O.mint.args.spec)))), mint: { ...O.mint.args, spec: withFight(withReact(react, playRun(G, playJog(O.mint.args.spec)))) }, motion: keepFight(keepReact(react, keepRun(G, keepJog(O.motion?.args.patch)))) ?? null };
+  // (and its ROLL's own clip where its feel's roll names one, `dodge.clip` (feel/lower.js rollingHero): minted with it and
+  // kept through the motion page, so a level plays it through the roll; any other hero as it was)
+  const rollClip = (() => { try { return G.feel != null ? feelRule(G.feel).rollClip ?? null : null; } catch { return null; } })();
+  const withRoll = (spec) => (rollClip && !(isObj(spec.motion) && rollClip in spec.motion) ? { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), [rollClip]: true } } : spec);
+  const keepRoll = (patch) => (rollClip && patch ? patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) && !(rollClip in op.value) ? { ...op, value: { ...op.value, [rollClip]: true } } : op)) : patch);
+  const hero = { spec: withRoll(withFight(withReact(react, playRun(G, playJog(O.mint.args.spec))))), mint: { ...O.mint.args, spec: withRoll(withFight(withReact(react, playRun(G, playJog(O.mint.args.spec))))) }, motion: keepRoll(keepFight(keepReact(react, keepRun(G, keepJog(O.motion?.args.patch))))) ?? null };
   const steps = [adopted
     ? { key: 'hero', ref: heroRef, ready: true, adopt: true, order: { adopt: heroRef }, print: fingerprint({ adopt: heroRef }) }
     : { key: 'hero', ref: heroRef, ready: true, order: hero, print: fingerprint({ spec: hero.spec, motion: hero.motion, ...lit(hero.mint.toon) }) }];

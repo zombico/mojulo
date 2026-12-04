@@ -188,7 +188,7 @@ function armedPilot(G, entity, cam) {
   };
 }
 const SNEAK_TUNE = Object.freeze({ team: 'guards', rule: { guardRadius: 10, speed: 3, turnRate: 2.2 }, body: { hittable: false } });
-import { feelRule, readFeel, takesOfCard, feelCard, lowerFeel, feelVayo } from './feel/lower.js';
+import { feelRule, readFeel, takesOfCard, feelCard, lowerFeel, feelVayo, rollingHero } from './feel/lower.js';
 import { POLES } from './feel/cards.js';
 import { reachOf } from './feel/reach.js';
 import { laidCasting, laidJoins } from './casting.js';
@@ -1255,6 +1255,19 @@ export function solidHero(G, manifest) {
   return { ...manifest, entities: E.map((e, j) => (j === i ? { ...e, body: { ...e.body, collide: heroCollide() } } : e)) };
 }
 
+/** A game whose feel's roll names its own clip (`dodge.clip`, feel/lower.js rollingHero): the hero plays it through the roll,
+ * on each figure it is drawn as (drawn and sheathed), where the run minted the hero with it (its door gaits carry the
+ * clip); any other hero, or one made without it, keeps the page's tumble. */
+export function rollingLevel(manifest, heroGaits) {
+  const E = manifest?.entities, i = Array.isArray(E) ? E.findIndex((e) => e?.pilotable) : -1, h = i >= 0 ? E[i] : null;
+  const clip = h?.rule?.rollClip;
+  if (!clip || !Array.isArray(heroGaits) || !heroGaits.includes(clip)) return manifest;
+  const { rule } = rollingHero(h.rule, null, true), C = rule.combat ?? {};
+  const figs = new Set([h.body?.figure, C.drawn, C.sheathed].filter((f) => typeof f === 'string' && manifest.figures?.[f]));
+  return { ...manifest, entities: E.map((e, j) => (j === i ? { ...e, rule } : e)),
+    figures: Object.fromEntries(Object.entries(manifest.figures).map(([k, F]) => [k, figs.has(k) ? { ...F, clips: { ...(F.clips ?? {}), dodge_roll: clip } } : F])) };
+}
+
 function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, guardRefs = null, castMoves = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
@@ -1773,7 +1786,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   const allLaws = [...(course ? [...laws, ...course.laws.map((x) => ({ ...x, id: `course:${x.id}` }))] : laws), ...eyed];
   // (a taken car's drivers, the law's: worlds/controllable/drivers.js reads them off the world)
   if (lawPart?.drivers) manifest = { ...manifest, drivers: lawPart.drivers };
-  manifest = solidHero(G, manifest);
+  manifest = rollingLevel(solidHero(G, manifest), heroGaits);
   return { tool: 'create_sketch', args: { title: name, manifest }, ends, ...(allLaws.length ? { laws: allLaws } : {}), ...(course ? { course: course.plan } : {}) };
 }
 

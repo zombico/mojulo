@@ -116,6 +116,17 @@ describe('hero-jump', () => {
     const dt = 0.01, a = rigNodesAt(R, J.fn(0.05)).nodes.toeBaseL[1], b = rigNodesAt(R, J.fn(0.05 + dt)).nodes.toeBaseL[1];
     expect((a - b) / (dt * J.seconds)).toBeCloseTo(5, 1);
   });
+  it('the dive roll dives first, laid out and reaching, then tucks and rolls', () => {
+    const R = HEROES.female, J = heroJump('diveRoll', R), at = (t) => rigNodesAt(R, J.fn(t)).nodes, kn = R.legs.L.knee ?? 'kneeL';
+    const S = at(0), knee = (n) => Math.hypot(...[0, 1, 2].map((c) => n[kn][c] - n.headTop[c]));
+    // (the dive: the hips lifted off the stand, the body long, both hands reaching out ahead of the head, forward +y)
+    const D = at(0.22);
+    expect(D.pelvisHub[2] - S.pelvisHub[2]).toBeGreaterThan(0.12); expect(knee(D)).toBeGreaterThan(0.9 * knee(S));
+    for (const w of ['wristL', 'wristR']) expect(D[w][1] - D.headTop[1]).toBeGreaterThan(0.3);
+    // (then the tuck: the knees drawn up to the head, after the dive and before the rise)
+    expect(Math.min(...[0.5, 0.54, 0.58].map((t) => knee(at(t))))).toBeLessThan(0.35 * knee(S));
+    expect(J.roll.start).toBeGreaterThan(0.1);
+  });
   it('the left rolls are the right ones mirrored: every joint reflected across the midline, its twin\'s name swapped', () => {
     const R = HEROES.male; const twin = (k) => k.replace(/([LR])$/, (c) => (c === 'L' ? 'R' : 'L'));
     for (const [right, left] of [['rollForward', 'rollForwardLeft'], ['rollSide', 'rollSideLeft']]) {
