@@ -7,7 +7,7 @@ import { swingClipKeys } from './hero-swing.js';
 import { swingBody, SWING_BODY } from './hero-swing-body.js';
 import { STRUCTURED_SWING_BASE } from './hero-gesture.js';
 import { validateRig, rigNodesAt } from './station-loft-rig.js';
-import { aimClip, carryArm, carryClip, CARRY } from './hero-swing-body.js';
+import { aimClip, carryArm, carryClip, CARRY, offhandClip, OFFHAND } from './hero-swing-body.js';
 import { heroStance, reachArm } from './hero-stance.js';
 import { elbowsDown } from './hero-elbow.js';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
@@ -263,6 +263,16 @@ describe('the run with the blade drawn', () => {
     expect(a.elbowR).toBe(arm.elbowR); expect(b.elbowR).toBe(arm.elbowR);
     expect(Math.abs(a.shR.pitch - b.shR.pitch)).toBeLessThanOrEqual(2 * CARRY.sway + 1e-9);
     expect(a.shL.pitch).not.toBeCloseTo(b.shL.pitch, 0);
+  });
+  it('a still off arm (a shield carried): held where the stance holds it over the gait but for a small sway; the sword arm the gait\'s', async () => {
+    const { layeredClip } = await import('./station-loft-rig.js');
+    const R = rig('male', 'sword'), stance = { shL: { pitch: 20, yaw: 30, roll: 10 }, elbowL: 80, shR: { pitch: 5 }, crouch: 0.1 };
+    const gait = layeredClip([{ shL: { pitch: 30 }, elbowL: 10, shR: { pitch: -30 } }, { shL: { pitch: -30 }, elbowL: 40, shR: { pitch: 30 } }], R), C = offhandClip(gait, stance, layeredClip, R);
+    const a = C(0), b = C(0.5);
+    for (const p of [a, b]) { expect(p.elbowL).toBe(80); expect(p.shL).toMatchObject({ yaw: 30, roll: 10 }); expect(Math.abs(p.shL.pitch - 20)).toBeLessThanOrEqual(OFFHAND.sway + 1e-9); }
+    expect(a.shR.pitch).not.toBeCloseTo(b.shR.pitch, 0);
+    // (a stance with no off arm leaves the gait as it was)
+    expect(offhandClip(gait, { shR: { pitch: 5 } }, layeredClip, R)).toBe(gait);
   });
   it('an empty hand (the run with the blade sheathed) is held by the hip, the arm untwisted, no blade said', async () => {
     const { boneFrames } = await import('./station-loft-rig.js');

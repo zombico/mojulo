@@ -2,12 +2,15 @@
 // to the roster (a pole, a quick goal and a pixelizer game each belong to a row), and what a row says of itself (its
 // sizes, how it is seen) is what the tables say, so the producer's shape cannot drift from what is built.
 import { describe, it, expect } from 'vitest';
+import { EBON_CHARACTERS, EBON_SOUND, EBON_MUSIC } from './ebon-levels.js';
 import {
   RAILS, RAIL_IDS, SIZES, SIZE_IDS, NOT_YET, GENERIC_GOALS, SEEN_WORDS,
   railOf, railOfPole, railOfGenre, railsOfGoal, seenOf, railWords, railLacks, railShape, OWN, sizeCall,
   railShapes, railSheet, nearestRails, notYetFor, laidGenre, TUNINGS, readRail, railReport, railMoves, variantOf,
+  doorsFor, DOORS,
 } from './rails.js';
 import { POLES } from './feel/cards.js';
+import { shoulderOrbit, holdsGuard } from './levels.js';
 import { GENRES, genreCube } from './intent.js';
 import { QUICK_GOALS } from './quick.js';
 import { PENDING, HAND_OFFS } from './genre-forms.js';
@@ -270,8 +273,20 @@ describe('the two depths: the shape, then the sheet', () => {
     for (const v of Object.values(NOT_YET)) expect(v.words.length).toBeGreaterThan(0);
   });
 
+  it('a game made at a door of its own (a walk through a place) is said by its words, beside the rails', () => {
+    const walk = 'a quiet walking game in my late grandmother\'s apartment where using an object opens a memory';
+    const [D] = doorsFor(walk);
+    expect(D).toMatchObject({ id: 'walk-a-place', door: DOORS['walk-a-place'].door });
+    expect(D.door).toMatch(/^mint_building with level/);
+    expect(D.cards).toContain('building-level');
+    expect(nearestRails(walk)).toEqual([]);   // no rail's words: the door is the way
+    expect(doorsFor('nothing a door says zzz')).toEqual([]);
+    for (const d of Object.values(DOORS)) expect(d.words.length).toBeGreaterThan(0);
+  });
+
   it('is served as two cards by id: the shape, and a rail\'s sheet', () => {
     const all = railCardById('gameworld-rails');
+    expect(all.body).toMatch(/NOT ON A RAIL[^\n]*\n {2}walk-a-place: a walk through a place/);
     for (const id of [RAIL_IDS[0], RAIL_IDS[RAIL_IDS.length - 1]]) expect(all.body).toContain(RAILS[id].name);
     expect(all.body).toMatch(/TEMPLATE/);
     if (Object.keys(NOT_YET).length) expect(all.body).toContain(Object.values(NOT_YET)[0].name);
@@ -296,6 +311,8 @@ describe('the pitch: a gameworld\'s rail', () => {
     expect(() => readRail({ from: id, size: 'huge' })).toThrow(/size is the size called/);
     expect(() => readRail({ from: id, departs: { story: 'x' } })).toThrow(/is not a tuning/);
     expect(() => readRail({ from: id, departs: { [tuning]: '' } })).toThrow(/is a line/);
+    // a list where the tunings are keyed (the slip seen most): said, with the shape it takes
+    expect(() => readRail({ from: id, departs: ['islands joined by ferries'] })).toThrow(/a line each, keyed by tuning \(not a list\): departs: \{ level: '<how their game leaves it>' \}/);
     expect(() => readRail({ from: id, name: 'x' })).toThrow(/name is not part of a pitch/);
     expect(() => readRail('x')).toThrow(/is \{ from/);
   });
@@ -390,6 +407,19 @@ describe('the producer leads: one question a turn, before the goalposts', () => 
     expect(producerSteps({ intake: 'none' }).find((s) => s.step === 'rail').nearest).toBeUndefined();
   });
 
+  it('when no rail fits and a door does, the rail step says to go by the door, not the nearest rail', () => {
+    const R = producerSteps({ intake: 'none', brief: 'a walking game through her old house, where things bring back memories' }).find((s) => s.step === 'rail');
+    expect(R.nearest).toBeUndefined();
+    expect(R.doors[0].id).toBe('walk-a-place');
+    expect(R.move).toMatch(/^no rail fits its words; a walk through a place is made at a door of its own, not on a rail: mint_building/);
+    expect(R.card).toBe('house-concept');
+    // a rail's words and a door's: the rails lead, the door said beside them
+    const w = railWords(id)[0], B = producerSteps({ intake: 'none', brief: `a ${w} game in a house` }).find((s) => s.step === 'rail');
+    expect(B.nearest.map((r) => r.id)).toContain(id);
+    expect(B.doors[0].id).toBe('walk-a-place');
+    expect(B.move).toMatch(/^place it on a rail/);
+  });
+
   it('the start readout leads with them and says the one question this turn asks', () => {
     const S = startReadout({});
     expect(S.next.map((s) => s.step)).toEqual(['intake', 'rail', 'goalpost']);
@@ -435,6 +465,31 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     // what the creator wrote wins, and the same pitch lays the same starter
     expect(pitchStart({ ...base, feel: 'ebon-spirits', intent: { from: S.starts, why: 'theirs' }, rail: { from: composed, locked: true } }).world).toMatchObject({ feel: 'ebon-spirits', intent: { why: 'theirs' } });
     expect(JSON.stringify(pitchStart({ ...base, rail: { from: composed, locked: true }, intake: 'none' }))).toBe(JSON.stringify(P));
+  });
+
+  it('a rail with a start of its own lays it where the pitch wrote none: Ebon Spirits\' Warrior, called so on its screens, its sound and its score', () => {
+    const P = pitchStart({ id: 'knight-game', name: 'Knight Game', rail: { from: 'ebon-spirits', locked: true }, intake: 'none' });
+    expect(P.world.characters).toEqual(JSON.parse(JSON.stringify(EBON_CHARACTERS)));
+    // (and its sound, steel and stone, and its score, the orchestra)
+    expect(P.world.sound).toEqual(JSON.parse(JSON.stringify(EBON_SOUND)));
+    expect(P.world.music).toEqual(JSON.parse(JSON.stringify(EBON_MUSIC)));
+    // (its people take blows on their own rigs: the Warrior's flinch his own stagger)
+    expect(P.world.moves).toBe(true);
+    // (on the orbit camera: moved by the camera, turned by the mouse or the right stick)
+    expect(P.world.camera).toBe('orbit');
+    // (framed over the card's shoulder, never lifted by a tall hall; a third-person card's chase as it was)
+    expect(shoulderOrbit({ feel: 'ebon-spirits' })).toEqual({ shoulder: POLES['ebon-spirits'].view.off });
+    expect(shoulderOrbit({ feel: 'fallen-angel' })).toBe(null);
+    expect(shoulderOrbit({})).toBe(null);
+    // (his guard held: always in combat, the sword drawn and the shield up, walked at its own pace; no other game's)
+    expect(holdsGuard({ feel: 'ebon-spirits' })).toMatchObject({ speed: expect.any(Number), stride: expect.any(Number) });
+    expect(holdsGuard({ feel: 'fallen-angel' })).toBe(null);
+    const G = readGameworld(P.world);
+    expect(G.characters.hero.called).toBe('Warrior');
+    expect(G.characters.hero.adornment.wear.headgear).toBe('greatHelm');
+    // (the pitch's own characters win)
+    const own = { direction: { tradition: 'anime' } };
+    expect(pitchStart({ id: 'knight-game', name: 'Knight Game', rail: { from: 'ebon-spirits', locked: true }, intake: 'none', characters: own }).world.characters).toEqual(own);
   });
 
   it('a rail with its own starter lays it: the party RPG\'s round, its town, its wilds, its castle and its core, its steps in its chain', () => {

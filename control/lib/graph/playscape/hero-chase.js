@@ -30,3 +30,14 @@ export const HERO_CHASE = chaseFor(FRAME);
  * frame; pulled in once the frame held its time.) */
 export const PARTY_FRAME = Object.freeze({ behind: 7.5, eyeH: 4.4, lookH: 1.1, lead: 2 });
 export const PARTY_CHASE = chaseFor(PARTY_FRAME);
+
+/** A STYLISED DAY's chase (era/geocube.js `frames.chase`, read off its reference frames): higher and farther than a
+ * person's, looking down on the play about 15°, the hero about a tenth of the frame across, low in it, with the play's
+ * edge and the land past it in the top third. The eye 7 m behind and 4.5 m up, looking 6 m ahead of the subject.
+ * `stylisedChase(lookH?)` lays it at a subject's own look height (a mascot's centre, a person's chest), as the follow
+ * rule's settings, the stand-off taken in. */
+export const STYLISED_FRAME = Object.freeze({ behind: 7, eyeH: 4.5, lookH: 1.1, lead: 6 });
+export const STYLISED_CHASE = chaseFor(STYLISED_FRAME);
+export function stylisedChase(lookH = STYLISED_FRAME.lookH, F = STYLISED_FRAME) {
+  return chaseFor({ ...F, lookH, eyeH: F.eyeH - STYLISED_FRAME.lookH + lookH });
+}

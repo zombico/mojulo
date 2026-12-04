@@ -14,13 +14,15 @@
  *     once?: false            (a scene plays the first time its happening comes and its conditions hold, unless false)
  *     names?: { <who>: '<name the box shows>' },
  *     beats: [
- *       { shot: { frame, on: [who], move?, side?, lerp?, cut?, away?, far?, yaw? }, for?: s }   the camera directs (rules-basic `shot`;
+ *       { shot: { frame, on: [who], move?, side?, lerp?, cut?, from?, away?, far?, yaw? }, for?: s }   the camera directs (rules-basic `shot`;
  *                                                  away: a character kept out of it, the camera stood off its line;
  *                                                  far: that many times as far off, 0.5 to 6; yaw: the bearing it
  *                                                  stands on from them, degrees from +x (east) round to +y, the sky's
  *                                                  azimuth: what it looks at past them chosen):
  *                                                  frame: SHOT_FRAMES; on: the characters, or spots, it frames (a
- *                                                  lone spot is seen from where the pilot stands); `for` holds it
+ *                                                  lone spot is seen from where the pilot stands); `for` holds it;
+ *                                                  from: a set camera, a point [x, y, z?] or a spot it stands at,
+ *                                                  turning with them (for what no frame holds: a ship, a walk away)
  *       { do: effect | [effect] }                  the cast and the world, as a cue's then (walk, spawn, say, set…)
  *       { until: a when | [when, …] }              waits for a happening (a walk's arrive, a var, an event); a list of
  *                                                  2 to 4: any one of them
@@ -146,7 +148,7 @@ function readCond(c, at) {
 
 function readShot(s, at) {
   if (!isObj(s)) throw err(`${at}.shot is { frame, on: [who], move?, side?, lerp?, cut? }`);
-  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'away', 'far', 'yaw'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, away, far, yaw)`);
+  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'from', 'away', 'far', 'yaw'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, from, away, far, yaw)`);
   const frame = s.frame ?? 'wide';
   if (!SHOT_FRAMES[frame]) throw err(`${at}.shot.frame is one of ${Object.keys(SHOT_FRAMES).join(', ')}`);
   const on = typeof s.on === 'string' ? [s.on] : s.on;
@@ -160,6 +162,7 @@ function readShot(s, at) {
   // (far: the camera that many times as far off as the frame would stand it, the place round them in the shot)
   if (s.far !== undefined && !(Number.isFinite(s.far) && s.far >= 0.5 && s.far <= 6)) throw err(`${at}.shot.far is how many times as far off the camera stands (0.5 to 6)`);
   if (s.cut !== undefined && typeof s.cut !== 'boolean') throw err(`${at}.shot.cut is true (a cut, the default) or false (eased in)`);
+  if (s.from !== undefined && !(typeof s.from === 'string' && s.from) && !(Array.isArray(s.from) && (s.from.length === 2 || s.from.length === 3) && s.from.every(Number.isFinite))) throw err(`${at}.shot.from is where a set camera stands: a point [x, y, z?] or a spot's id`);
   // (yaw: the bearing the camera stands on from what it frames, degrees from east round to north, the sky's azimuth;
   // the camera's rule takes it in radians)
   if (s.yaw !== undefined && !(Number.isFinite(s.yaw) && s.yaw >= -360 && s.yaw <= 360)) throw err(`${at}.shot.yaw is the bearing it stands on from them, degrees (-360 to 360) from east round to north`);
@@ -365,7 +368,10 @@ export function withSceneCues(play) {
 export function sceneProgram(play) {
   // a spot named in a shot is a point the camera frames (its z, or the ground under it on the page)
   const spots = new Map(((play && play.spots) || []).filter((p) => p && typeof p.id === 'string' && Array.isArray(p.at)).map((p) => [p.id, p.at]));
-  const place = (shot) => {
+  const place = (shot0) => {
+    // a set camera named by a spot stands at it; a spot not on the level leaves the shot to its frame
+    let shot = shot0;
+    if (typeof shot.from === 'string') { const { from, ...rest } = shot; shot = spots.has(from) ? { ...rest, from: spots.get(from) } : rest; }
     const at = shot.on.filter((w) => spots.has(w)).map((w) => spots.get(w));
     if (!at.length) return shot;
     const on = shot.on.filter((w) => !spots.has(w));

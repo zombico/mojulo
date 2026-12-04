@@ -13,7 +13,7 @@ import { createWorld, stepWorld } from '../worlds/controllable-world.js';
 // that does not fight hand to hand)
 const fights = (id) => POLES[id].demo.includes('attack');
 const KITTED = Object.keys(TEMPLATE_ARSENALS).find((id) => STAGES[POLES[id].stage]?.blocks);
-const KITLESS = Object.keys(POLES).find((id) => fights(id) && !TEMPLATE_ARSENALS[id]);
+const KITLESS = Object.keys(POLES).find((id) => fights(id) && !TEMPLATE_ARSENALS[id] && !roomEligible({ feel: id }));
 const UNARMED = Object.keys(POLES).find((id) => !fights(id));
 const pilot = (m) => m.entities.find((e) => e.pilotable);
 const foesOf = (m) => m.entities.filter((e) => e.team === 'foes');

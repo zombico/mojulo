@@ -79,6 +79,7 @@
  */
 import { fractal2, warp2, smoothstep } from '../noise/noise.js';
 import { hash3 } from '../era/dirt.js';
+import { faceRelief } from './face-relief.js';
 
 const f = Object.freeze;
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -624,39 +625,14 @@ export function massifField(M, centre, seed = 1, floor = 0) {
       boulders.push({ x: r3(x), y: r3(y), size: 1 + Math.floor(hash3(q.k * 64 + m, 179, sd + 1907) ** 2.5 * Math.min(5, 1 + q.D / 40)) });
     }
   }
-  // THE FACE: the column parted into thin beds (each lo..hi thick, its hardness its own), from the floor's datum up
-  const FC = M.face, thin = [];
-  for (let z = 0, k = 0; z < 420; k++) { const t = FC.beds[0] + (FC.beds[1] - FC.beds[0]) * hash3(k, 11, sd + 1101); thin.push({ z0: z, t, hard: 0.35 + 0.65 * hash3(k, 13, sd + 1103) }); z += t; }
-  const bedAt = (h) => { let lo = 0, hi = thin.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (thin[m].z0 <= h) lo = m; else hi = m - 1; } return thin[lo]; };
-  const partings = (lo, hi) => {
-    const out = [];
-    for (const b of thin) { const a = floor + b.z0, m = a + b.t / 2; if (a > hi) break; if (a > lo) out.push(r3(a)); if (m > lo && m < hi) out.push(r3(m)); }
-    return out;
-  };
-  const still = !FC.bulge && !FC.undercut && !FC.grain;
+  // THE FACE (local-meru/face-relief.js, at the massif's own scale): the column parted into thin beds, each its hardness,
+  // and a wall's corners pushed along the wall out of the rock
   // THE DETAIL'S REACH: inside the horizon's escarpments (and FAR_FADE short of them) a wall is pushed and cut at every thin
   // bed; past it, where the field is only ever seen across it, a wall stands as its bands do, cut coarser
   const HZr = M.horizon.count ? M.horizon.radius - M.horizon.depth[1] - 20 : Infinity, FAR_FADE = 40;
   const nearness = (x, y) => (HZr === Infinity ? 1 : 1 - smoothstep(HZr - FAR_FADE, HZr, Math.hypot(x - cx, y - cy)));
   const far = (x, y) => HZr !== Infinity && Math.hypot(x - cx, y - cy) > HZr - FAR_FADE;
-  const warp = (x, y, z) => {
-    if (still) return [0, 0];
-    const nr = nearness(x, y);
-    if (nr <= 0) return [0, 0];
-    // (the wall's way out of the rock and how much of a wall it is here: the rock's slope over a few metres)
-    const S = 3, gx = (rock(x + S, y) - rock(x - S, y)) / (2 * S), gy = (rock(x, y + S) - rock(x, y - S)) / (2 * S), g = Math.hypot(gx, gy);
-    const w = smoothstep(0.9, 2.6, g);
-    if (w <= 0) return [0, 0];
-    const h = z - floor, b = bedAt(h), u = Math.min(1, Math.max(0, (h - b.z0) / b.t));
-    // (a hard bed bulges at its middle; its parting recesses; its foot is cut in under it; the bulge wanders along the wall)
-    // (and the country's own swing over a few hundred metres: one jebel massive and smooth, the next ledged bed on bed)
-    const along = (0.55 + 0.45 * wn(x, y, 38, 1201 + (b.z0 | 0))) * (0.45 + 0.55 * smoothstep(-0.6, 0.6, wn(x, y, 260, 1207)));
-    const bulge = FC.bulge * b.hard * along * (4 * u * (1 - u) - 0.45), under = FC.undercut * b.hard * (1 - u) ** 6;
-    const grain = FC.grain * (0.6 * fractal2((x + y) / 11, h / 7, { seed: sd + 1301, octaves: 2 })[0] + 0.4 * fractal2((x - y) / 6, h / 4, { seed: sd + 1303, octaves: 2 })[0]);
-    // (the floor and a cap are no wall: their corners stay where the land has them, the slope's weight easing to none)
-    const d = (bulge - under + grain) * w * nr, ox = -gx / g, oy = -gy / g;
-    return [r3(ox * d), r3(oy * d)];
-  };
+  const { partings, warp } = faceRelief(M.face, { seed: sd, floor, rock, nearness });
   // (on the rock itself: inside a block's outline, not down a cut's floor or its aprons)
   const inside = (x, y) => {
     const [wx, wy] = M.warp.strength ? warp2(x, y, warpW) : [x, y];

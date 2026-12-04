@@ -261,3 +261,15 @@ describe('fire: in worlds', () => {
     await expect(resolveWorldScene({ ref: 'sk_fire_bad', title: 'x', manifest: { kind: 'dungeon', ...DUNGEON, fire: { sources: [{ kind: 'pyre', at: [0, 0] }] } } })).rejects.toThrow(/kind must be one of/);
   }, 120000);   // a live terrain world is a heavy resolve
 });
+
+describe('a steady fire', () => {
+  it('its light leaves out the said share of its flames\' flutter: said, read and lowered into the page; unsaid, not a byte', () => {
+    expect(validateFire({ sources: [{ kind: 'torch', at: [0, 0, 1] }], steady: 0.8 })).toEqual([]);
+    expect(validateFire({ sources: [{ kind: 'torch', at: [0, 0, 1] }], steady: 2 })[0]).toMatch(/steady must be a number from 0/);
+    const R = resolveFire({ sources: [{ kind: 'torch', at: [0, 0, 1] }], steady: 0.8 }), plain = resolveFire({ sources: [{ kind: 'torch', at: [0, 0, 1] }] });
+    expect(R.steady).toBe(0.8);
+    expect(plain).not.toHaveProperty('steady');
+    expect(fireChannelScript(firePageChannel(R))).toContain('(kk[i] + (__fireK.light(i, T) - kk[i]) * 0.2)');
+    expect(fireChannelScript(firePageChannel(plain))).not.toContain('kk[i] + (__fireK.light');
+  });
+});

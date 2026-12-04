@@ -6,7 +6,8 @@
       "subtitle": "Configureer de sleutels van de LLM-providers die mojulo kan aanroepen en de taal van deze interface.",
       "tabs": {
         "llm": "LLM-sleutels",
-        "language": "Taalinstelling"
+        "language": "Taalinstelling",
+        "credits": "Credits"
       },
       "form": {
         "addKey": "Een sleutel toevoegen",
@@ -44,6 +45,18 @@
         "title": "Taalinstelling",
         "description": "Kies de taal die in de interface van het besturingsvlak wordt gebruikt.",
         "label": "Interfacetaal"
+      },
+      "credits": {
+        "title": "Credits",
+        "description": "Hoe je genoemd wordt in de games die je maakt. Elke nieuwe game bewaart dit in zijn eigen recept, zodat de credits op elke machine hetzelfde blijven.",
+        "by": "Genoemd als",
+        "byHint": "Een naam, alias of tag. Je games tonen \"A game by\" met deze naam.",
+        "agent": "Agentlabel (optioneel)",
+        "agentHint": "Getoond naast mojulo studio, bijvoorbeeld \"with Claude\". Leeg: alleen de studio.",
+        "save": "Opslaan",
+        "saving": "Bezig met opslaan…",
+        "saved": "Opgeslagen",
+        "saveError": "Opslaan mislukt"
       }
     }
   },

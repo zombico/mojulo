@@ -52,12 +52,13 @@ import { DEEP_FORGE, FUNGAL_GROTTO, DROWNED_SHRINE, ARCANE_VAULT } from './style
 import { carveFaces } from './carve.js';
 import { CRYPT, CRYPT_SOBER } from './style/crypt.js';
 import { CATACOMB } from './style/catacomb.js';
+import { pitOf, readPit } from './pit.js';
 import { kitWithArt, artForBuild } from './art-direction.js';
 import { plazaDress } from './plaza-dress.js';
 import { DELFINO_PLAZA } from './style/delfino-plaza.js';
 import { RESEARCH_LAB } from './style/research-lab.js';
 import { labRoom } from './lab.js';
-import { bayRoom, bayLaws, catwalkLayout } from './bay.js';
+import { bayRoom, bayLaws, catwalkLayout, BAY_NIGHT } from './bay.js';
 import { bayKit, bayKitOf, BAY_REGISTERS } from './style/bay-kits.js';
 import { composeForBuild, rolesPinned, beatsPinned } from './compose.js';
 import { roomRoles } from './compose-roles.js';
@@ -788,9 +789,14 @@ export function planStage(m = {}) {
   const time = m.time ?? 'day';
   if (time !== 'day' && time !== 'night') throw new Error(`stage: time must be 'day' or 'night', got ${JSON.stringify(time)}`);
   const N = time === 'night' ? kit.dress && kit.dress.night : null;
-  if (time === 'night' && !(N && kit.sun)) throw new Error(`stage: kit '${kitId}' has no night (its style card carries none)`);
-  const nightRef = N ? { ...ref, light: { ...ref.light, ambient: N.light.ambient, key: { color: N.moon.color, elevation: N.moon.elevation, azimuth: N.moon.azimuth } }, air: { ...ref.air, ...N.air } } : ref;
-  const nightKit = N ? { ...kit, sky: { ...kit.sky, ...N.sky, sunGain: N.moon.gain } } : kit;
+  // (a BAY at night, era/bay.js: no night card and no sun, an interior lit by its own lamps; its windows dark, no day let in)
+  const bayNight = time === 'night' && !N && !!kit.B;
+  if (time === 'night' && !(N && kit.sun) && !bayNight) throw new Error(`stage: kit '${kitId}' has no night (its style card carries none)`);
+  // (a bay at night keeps its reference's light but for its ambient, taken down: the day's even fill is what made a
+  // hall at night read as lit through, bay.js BAY_NIGHT)
+  const nightRef = N ? { ...ref, light: { ...ref.light, ambient: N.light.ambient, key: { color: N.moon.color, elevation: N.moon.elevation, azimuth: N.moon.azimuth } }, air: { ...ref.air, ...N.air } }
+    : bayNight ? { ...ref, light: { ...ref.light, ambient: rgbHex(hexRgb(ref.light.ambient).map((v) => v * BAY_NIGHT.ambient)) } } : ref;
+  const nightKit = N ? { ...kit, sky: { ...kit.sky, ...N.sky, sunGain: N.moon.gain } } : bayNight ? { ...kit, B: { ...kit.B, night: true } } : kit;
   // `decay` (decay.js): how hard each event hit and where; a blackout takes the ambient down and thickens the air
   const Dk = readDecay(m.decay);
   if (Dk && !(kit.dress && kit.dress.decay)) throw new Error(`stage: kit '${kitId}' can't decay (its style card carries no decay)`);
@@ -834,6 +840,8 @@ export function planStage(m = {}) {
   const planned = { kit: nightKit, kitId, ref: dRef, refId, rooms, links, ...(galleries.length ? { galleries } : {}), ...(vents && vents.ducts.length ? { vents } : {}), ...(panes && panes.windows.length ? { windows: panes } : {}), ...(sk ? { skandart: sk } : {}), ...(m._condition ? { condition: m._condition } : {}), ...(m._weathering ? { weathering: m._weathering } : {}), ...(ways.length ? { ways } : {}), ...(m.rhythm ? { rhythm: m.rhythm } : {}), ...(m.coat === false ? { coat: false } : {}), ...(m.daylight ? { daylight: m.daylight } : {}), ...(m.samples ? { samples: m.samples } : {}), ...(wetness ? { wet: wetness } : {}),
     // (its rooms' floors laid in a figure where the program asks: room-layouts.js)
     ...(m._program?.layouts ? { layouts: m._program.layouts } : {}),
+    // (its rooms left bare of their stock, by role)
+    ...(m._program?.bare ? { bare: m._program.bare } : {}),
     // (a military base's building is stocked by its rooms' uses, a hospital's by its own table, a
     // vernacular town's by its uses: stocking.js,
     // compose-dress.js layProps)
@@ -906,6 +914,75 @@ export function buildStageGeometry(plan) {
       panel(out, o, alongY ? A : B, alongY ? la : lb, alongY ? B : A, alongY ? lb : la, [0, 0, 1], { ...sf, uvOf: (p) => [p[0] / sf.scale, p[1] / sf.scale] }, base.cell);
     }
   };
+  // A FLOOR'S INLAYS (a room's designed floor, its plot's `floor`): laid a few millimetres over the floor, flat, so the
+  // floor stays one clear plane to fight on. A MEDALLION at the room's middle (where its fight stands): an outer band of
+  // the darker course, spokes of the floor's own stone alternating worn and dark between it and an inner band, a dark
+  // heart; LEDGER STONES set in the fields either side of the walk, dark slabs in a lighter frame, the room's dead
+  const floorDesign = (r, ri, RF) => {
+    const F = RF === true ? {} : RF, base = surf('floor'), trimS = surf('trim'), sc = ft.scale ?? 2, N = [0, 0, 1];
+    const tile = (v) => (ft.family ? `${ft.family}-${VARIANTS[((v % 4) + 4) % 4]}` : base.key);
+    // (each layer a little over the one under it: the courses, then the walk, then the medallion, then the stones)
+    const put = (corners, key, tint, z = 0.006, scale = sc) => out.push({ corners: corners.map((c) => P([c[0], c[1], z])), normal: N, outNormal: N, texture: key, textureLit: true, uv: corners.map((c) => [r5(c[0] / scale), r5(c[1] / scale)]), tint, group: 'stage:floor' });
+    const rect = (x0, y0, x1, y1, key, tint, z, scale) => { if (x1 - x0 > 1e-6 && y1 - y0 > 1e-6) put([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], key, tint, z, scale); };
+    const tone = (tint, k) => tint.map((v) => Math.round(Math.min(1, v * k) * 1e5) / 1e5);
+    const ftint = base.tint, ttint = trimS.tint || base.tint;
+    // (its walk runs from its way in to the wall facing it, where a great window stands: across the room when the way in
+    // is in a long wall; with no way in, down its long axis)
+    const inn = plan.links.find((Lk) => Lk.to === r.id), fx0 = r.x0 + B, fx1 = r.x1 - B, fy0 = r.y0 + B, fy1 = r.y1 - B;
+    const alongY = inn ? inn.wall === '-y' || inn.wall === '+y' : r.y1 - r.y0 >= r.x1 - r.x0;
+    // (the COURSE round its walls: a dark band of the trim's stone, laid along each wall; nobody walks there)
+    const bw = Math.min(F.border ?? 1.6, (fx1 - fx0) / 4, (fy1 - fy0) / 4), course = tone(ttint, 0.62);
+    rect(fx0, fy0, fx1, fy0 + bw, trimS.key, course, 0.004); rect(fx0, fy1 - bw, fx1, fy1, trimS.key, course, 0.004);
+    rect(fx0, fy0 + bw, fx0 + bw, fy1 - bw, trimS.key, course, 0.004); rect(fx1 - bw, fy0 + bw, fx1, fy1 - bw, trimS.key, course, 0.004);
+    // (the WALK: a runner of the trim's stone down the room's long axis, from its way in to its far wall, worn pale, edged
+    // either side with a dark line)
+    // (the walk laid in the floor's own stone in larger slabs, worn paler; its edging the trim's, dark)
+    const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, ww = (F.walk ?? 4) / 2, edge = 0.16, walkT = tone(ftint, 1.06), line = tone(ttint, 0.45), wk = tile(ri + 7);
+    if (alongY) { rect(cx - ww, fy0, cx + ww, fy1, wk, walkT, 0.005, sc * 1.3); rect(cx - ww - edge, fy0, cx - ww, fy1, trimS.key, line, 0.005); rect(cx + ww, fy0, cx + ww + edge, fy1, trimS.key, line, 0.005); }
+    else { rect(fx0, cy - ww, fx1, cy + ww, wk, walkT, 0.005, sc * 1.3); rect(fx0, cy - ww - edge, fx1, cy - ww, trimS.key, line, 0.005); rect(fx0, cy + ww, fx1, cy + ww + edge, trimS.key, line, 0.005); }
+    const M = F.medallion === undefined ? { r: Math.min(6, (Math.min(r.x1 - r.x0, r.y1 - r.y0) - 4) / 2) } : F.medallion;
+    if (M && M.r >= 2) {
+      const R = M.r, n = 48, sp = M.spokes ?? 12, at = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)], zm = 0.007;
+      const ring = (r0, r1, tint) => { for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([at(r0, a0), at(r1, a0), at(r1, a1), at(r0, a1)], trimS.key, tint, zm); } };
+      const rIn = R * 0.4, band = Math.max(0.35, R * 0.085), pale = tone(ttint, 1.25), darkS = tone(ftint, 0.55), paleS = tone(ttint, 1.05);
+      // (an outer band pale, a dark line inside it; the spokes alternate the trim's pale stone and the floor's dark; an
+      // inner band pale; a dark heart)
+      ring(R - band, R, pale); ring(R - band - edge, R - band, line);
+      // (a COMPASS ROSE, `medallion.rose`: in place of the spokes and the heart, a dark field and eight points on it, the
+      // four winds long to the band and the four between them short, each point split down its length pale and dark as
+      // a rose is drawn, and a pale boss where they meet)
+      if (M.rose) {
+        const R1 = R - band - edge, field = tone(ftint, 0.5);
+        for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([[cx, cy], at(R1, a0), at(R1, a1), [cx, cy]], tile(ri + 5), field, zm); }
+        const tri = (a, b, c, key, tint, z) => put([a, b, c, a], key, tint, z);
+        for (const long of [false, true]) for (let k = long ? 0 : 1; k < 8; k += 2) {
+          const a = (Math.PI * k) / 4, tip = at(long ? R1 : R1 * 0.62, a), wb = R * (long ? 0.15 : 0.11), z = zm + (long ? 0.002 : 0.001);
+          tri([cx, cy], tip, at(wb, a + Math.PI / 4), trimS.key, pale, z); tri([cx, cy], at(wb, a - Math.PI / 4), tip, tile(ri + k), darkS, z);
+        }
+        for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([[cx, cy], at(R * 0.06, a0), at(R * 0.06, a1), [cx, cy]], trimS.key, pale, zm + 0.003); }
+      }
+      for (let k = 0; k < (M.rose ? 0 : sp); k++) {
+        const a0 = (2 * Math.PI * k) / sp, a1 = (2 * Math.PI * (k + 1)) / sp, m = Math.max(2, Math.round(n / sp));
+        for (let j = 0; j < m; j++) { const b0 = a0 + ((a1 - a0) * j) / m, b1 = a0 + ((a1 - a0) * (j + 1)) / m; put([at(rIn, b0), at(R - band - edge, b0), at(R - band - edge, b1), at(rIn, b1)], k % 2 ? tile(ri + k) : trimS.key, k % 2 ? darkS : paleS, zm); }
+      }
+      if (!M.rose) {
+        ring(rIn - band, rIn, pale);
+        for (let i = 0; i < n; i++) { const a0 = (2 * Math.PI * i) / n, a1 = (2 * Math.PI * (i + 1)) / n; put([[cx, cy], at(rIn - band, a0), at(rIn - band, a1), [cx, cy]], tile(ri + 5), tone(ftint, 0.4), zm); }
+      }
+    }
+    // (the LEDGER STONES: the room's dead, set in the fields either side of the walk, beyond the medallion, in two rows
+    // across the walk's line; as many as fit before the course, at most its count)
+    const L = F.ledgers ?? 4, Rm = M && M.r ? M.r : 0, sw = 1.3, sl = 2.5, fw = 0.14;
+    // (P across the walk, W along it; the stones lie along the walk, their long side with it)
+    const Pmax = (alongY ? fx1 - fx0 : fy1 - fy0) / 2 - bw - sw / 2 - 0.5, Wrow = Math.min(3.6, (alongY ? fy1 - fy0 : fx1 - fx0) / 2 - bw - sl / 2 - 0.5);
+    const slots = [];
+    for (let j = 0; slots.length < L; j++) { const P0 = Math.max(Rm, ww) + 1.6 + sw / 2 + j * (sw + 1.4); if (P0 > Pmax) break; for (const sp of [-1, 1]) for (const sw2 of [-1, 1]) if (slots.length < L) slots.push([sp * P0, sw2 * Wrow]); }
+    slots.forEach(([Pq, Wq], k) => {
+      const c = alongY ? [cx + Pq, cy + Wq] : [cx + Wq, cy + Pq], hx = (alongY ? sw : sl) / 2, hy = (alongY ? sl : sw) / 2;
+      rect(c[0] - hx, c[1] - hy, c[0] + hx, c[1] + hy, trimS.key, tone(ttint, 1.15), 0.008);
+      rect(c[0] - hx + fw, c[1] - hy + fw, c[0] + hx - fw, c[1] + hy - fw, tile(ri + k), tone(ftint, 0.42), 0.009);
+    });
+  };
   // A FLOOR LAID BY A PLAN (a kit's `floorPlan`, era/laws.js 'floor-is-laid'): a room's floor is not one field of tile
   // but parts, each laid for what it is. A BORDER course runs round the room along its walls (its slabs' long side
   // along the wall, a tone darker: nobody walks there); the WALK runs down the room's long axis (larger slabs laid
@@ -913,9 +990,9 @@ export function buildStageGeometry(plan) {
   // lines, and along the room they keep a wall's rhythm (era/wall-rhythm.js): the second kind of bay is the first
   // with its slabs turned a quarter, the same stone laid the other way. A recipe's `rhythm: 'same'` lays every bay
   // alike. Every part's shade has a cause (era/floor-shades.js)
-  const planRect = (r, ri, X0, Y0, X1, Y1) => {
-    const FP = kit.floorPlan, base = surf('floor'), sc = ft.scale ?? 2, alongY = r.y1 - r.y0 >= r.x1 - r.x0;
-    const shaded = (cause, v) => ({ ...base, key: `${ft.family}-${VARIANTS[((v % 4) + 4) % 4]}`, tint: shadeTint(base.tint, cause) });
+  const planRect = (r, ri, X0, Y0, X1, Y1, FP = kit.floorPlan) => {
+    const base = surf('floor'), sc = ft.scale ?? 2, alongY = r.y1 - r.y0 >= r.x1 - r.x0;
+    const shaded = (cause, v) => ({ ...base, key: ft.family ? `${ft.family}-${VARIANTS[((v % 4) + 4) % 4]}` : base.key, tint: shadeTint(base.tint, cause) });
     // (the floor's own edge is the junction band's, off the wall: the border is measured from there)
     const fx0 = r.x0 + B, fx1 = r.x1 - B, fy0 = r.y0 + B, fy1 = r.y1 - B;
     // THE PARTS LAID OVER THE REST, each a rectangle the rest is cut round: a THRESHOLD inside each doorway (the feet
@@ -960,7 +1037,12 @@ export function buildStageGeometry(plan) {
       if (alongY) put(side ? c + ww : ix0, l0, side ? ix1 : c - ww, l1, S, sc, turned); else put(l0, side ? c + ww : iy0, l1, side ? iy1 : c - ww, S, sc, turned);
     }
   };
+  // A ROOM'S FLOOR DESIGNED (its plot's `floor`, floorDesign below): laid by the floor plan's parts whatever its kit says,
+  // a course round its walls, its walk from its way in to its far wall, a threshold at each doorway
+  const roomFloor = (r) => (plan.plot && plan.plot[r.id] && plan.plot[r.id].floor) || null;
+  const designPlan = (RF) => { const F = RF === true ? {} : RF; return { border: { w: F.border ?? 1.6, shade: 'unwalked' }, walk: { w: F.walk ?? 4, scale: 1.5, shade: 'worn' }, threshold: { margin: 0.6, depth: 1.8, scale: 1.4, shade: 'worn' }, fields: { relaid: 0.12, damp: 0.12 } }; };
   const floorRect = (r, ri, X0, Y0, X1, Y1) => {
+    if (roomFloor(r) && !Fd?.runner) return planRect(r, ri, X0, Y0, X1, Y1, designPlan(roomFloor(r)));
     if (kit.floorPlan && !Fd?.runner) return planRect(r, ri, X0, Y0, X1, Y1);
     if (Fd && Fd.runner) return zonedRect(r, X0, Y0, X1, Y1);
     if (Fd) { const base = surf('floor'), sf = { ...base, key: Fd.field.key, scale: Fd.field.scale }; return panel(out, [X0, Y0, 0], [1, 0, 0], X1 - X0, [0, 1, 0], Y1 - Y0, [0, 0, 1], { ...sf, uvOf: (p) => [p[0] / sf.scale, p[1] / sf.scale] }, base.cell); }
@@ -1040,6 +1122,7 @@ export function buildStageGeometry(plan) {
     // the floor field stops at the junction band (or runs to the edge on an open side)
     const inset = (side) => (r.open.includes(side) ? 0 : B);
     floorRect(r, ri, r.x0 + inset('-x'), r.y0 + inset('-y'), r.x1 - inset('+x'), r.y1 - inset('+y'));
+    if (roomFloor(r)) floorDesign(r, ri, roomFloor(r));
     const nave = kit.shell === 'nave';
     if (plaza) {
       // open to the sky: no ceiling; each closed side is a row of house fronts over a raised pavement step
@@ -1233,7 +1316,7 @@ export function buildStageGeometry(plan) {
   // (no lamp on the wall over a duct, under two metres and a half: it would light the lid and the floor along it)
   const ductSeat = (l) => (plan.vents?.ducts ?? []).some((d) => d.segments.some((s) => l.at[0] > s.strip.min[0] - 0.4 && l.at[0] < s.strip.max[0] + 0.4 && l.at[1] > s.strip.min[1] - 0.4 && l.at[1] < s.strip.max[1] + 0.4 && l.at[2] < Math.min(...s.parts.map((p) => p.min[2])) + 2.5));
   const lit = plan.vents ? lit0.filter((l) => !ductSeat(l)) : lit0;
-  return { faces, seats: lit, drains, bays: dressBays, columns, houses, pilasters, ...(labs.length ? { labs } : {}), ...(bayRooms.length ? { bayRooms } : {}), ...(props ? { propAnchors: props.anchors } : {}) };
+  return { faces, seats: lit, drains, bays: dressBays, columns, houses, pilasters, ...(labs.length ? { labs } : {}), ...(bayRooms.length ? { bayRooms } : {}), ...(props ? { propAnchors: props.anchors } : {}), ...(props?.screens ? { screens: props.screens } : {}) };
 }
 
 // ── rubble: pooled low-detail rocks fallen into the gutter, in small clusters ─────
@@ -1275,10 +1358,52 @@ function nearestWallNormal(plan, [x, y]) {
 /** Resolve the recipe's lights: 'auto' seats a torch on the kit's seats; an array is taken as authored. */
 export const PLOT_KEYS = { torches: [0, 12, true], fill: [0, 3], key: [0, 6], lead: [0, 4], vary: [0, 1], cold: [0, 4] };
 function readPlot(v) {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('stage: plot is { <room id>: { torches?, fill?, key?, lead?, vary?, cold? } }');
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('stage: plot is { <room id>: { torches?, fill?, key?, lead?, vary?, cold?, window?, floor?, walls? } }');
   for (const [id, R] of Object.entries(v)) {
     if (!R || typeof R !== 'object' || Array.isArray(R)) throw new Error(`stage: plot.${id} is { torches?, fill?, key?, lead?, vary?, cold? }`);
     for (const [k, x] of Object.entries(R)) {
+      // (an OCULUS, `oculus: { r?, strength?, color? }`: a round opening in its vault, its key light straight down: plotWindows)
+      if (k === 'oculus') {
+        const O = x, num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
+        if (!O || typeof O !== 'object' || Array.isArray(O) || !num(O.r, 0.5, 5) || !num(O.strength, 0.2, 4) || !(O.color === undefined || (typeof O.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(O.color))) || Object.keys(O).some((q) => !['r', 'strength', 'color'].includes(q)))
+          throw new Error(`stage: plot.${id}.oculus is { r?: 0.5–5 (metres), strength?: 0.2–4, color?: '#rrggbb' }: a round opening in its vault, its key light straight down`);
+        continue;
+      }
+      // (its WALLS dressed, `walls: { banners: { cloth?, trim?, gold?, device?: 'crescent' | 'none' }, piers? }`: banners hung
+      // in its bays in place of a crypt's niches: era/crypt.js wallBanner)
+      if (k === 'walls') {
+        const hex = (v) => v === undefined || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)), Bn = x && x.banners, Pr = x && x.piers;
+        // (and its walls in RHYTHM, `piers: true | { w?, out?, gold? }`: piers tall and short by turns, each wall's middle bay
+        // a sigil, banners and carved shields either side of it: era/crypt.js WALL_PIERS)
+        const num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
+        if (Pr !== undefined && !(Pr === true || (Pr && typeof Pr === 'object' && !Array.isArray(Pr) && num(Pr.w, 0.5, 2) && num(Pr.out, 0.1, 0.9) && hex(Pr.gold) && Object.keys(Pr).every((q) => ['w', 'out', 'gold'].includes(q)))))
+          throw new Error(`stage: plot.${id}.walls.piers is true or { w?: 0.5–2, out?: 0.1–0.9 (metres), gold?: '#rrggbb' }: its walls in rhythm, piers at its bay lines`);
+                if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((q) => q !== 'banners' && q !== 'piers') || (Bn === undefined && Pr === undefined) || !(Bn === undefined || Bn === true || (Bn && typeof Bn === 'object' && hex(Bn.cloth) && (Bn.trim === 'none' || hex(Bn.trim)) && hex(Bn.gold) && (Bn.device === undefined || ['crescent', 'none'].includes(Bn.device)) && Object.keys(Bn).every((q) => ['cloth', 'trim', 'gold', 'device'].includes(q)))))
+          throw new Error(`stage: plot.${id}.walls is { banners: true | { cloth?, trim?: '#rrggbb' | 'none', gold?: '#rrggbb', device?: 'crescent' | 'none' }, piers? }: banners hung in its bays in place of niches`);
+        continue;
+      }
+      // (a fighting PIT, `pit`: the room a colosseum, its sand ringed by tiers, braziers its key: era/pit.js)
+      if (k === 'pit') { readPit(x, `plot.${id}.pit`); continue; }
+      // (its FOCUS, `focus`: the set piece a room holds, where the crypt lays one (its last: era/crypt.js cryptTomb), in
+      // place of the kit's)
+      if (k === 'focus') {
+        if (!['tomb', 'open-tomb', 'altar', 'well', 'obelisk', 'throne', 'bell', 'gate'].includes(x)) throw new Error(`stage: plot.${id}.focus is 'tomb' | 'open-tomb' | 'altar' | 'well' | 'obelisk' | 'throne' | 'bell' | 'gate' (a pit's): the set piece the room holds`);
+        continue;
+      }
+      // (a FLOOR DESIGNED, `floor`: the room's floor laid in parts, a medallion inlaid and ledger stones set: floorDesign)
+      if (k === 'floor') {
+        const F = x === true ? {} : x, num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
+        const M = F && F.medallion;
+        if (!F || typeof F !== 'object' || Array.isArray(F) || !num(F.border, 0.6, 4) || !num(F.walk, 1, 8) || !(F.ledgers === undefined || (Number.isInteger(F.ledgers) && F.ledgers >= 0 && F.ledgers <= 12)) || !num(F.lift, 1, 4) || (M !== undefined && !(M && typeof M === 'object' && num(M.r, 2, 10) && (M.spokes === undefined || (Number.isInteger(M.spokes) && M.spokes >= 4 && M.spokes <= 24)) && (M.rose === undefined || M.rose === true) && Object.keys(M).every((q) => ['r', 'spokes', 'rose'].includes(q))))
+          || Object.keys(F).some((q) => !['border', 'walk', 'medallion', 'ledgers', 'lift'].includes(q))) throw new Error(`stage: plot.${id}.floor is true or { border?: 0.6–4, walk?: 1–8 (metres), medallion?: { r: 2–10, spokes?: 4–24, rose?: true }, ledgers?: 0–12, lift?: 1–4 }: its floor laid as designed (a rose: the medallion a compass rose; lift: its tiles' relief that many times as deep, so their edges catch the light, the form render's)`);
+        continue;
+      }
+      // (a GREAT WINDOW, `window`: the far wall's window made large, its light the room's backdrop: plotWindows)
+      if (k === 'window') {
+        const W = x, num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
+        if (!W || typeof W !== 'object' || Array.isArray(W) || !num(W.w, 0.5, 8) || !num(W.h, 1, 16) || (W.strength !== undefined && !num(W.strength, 0, 6)) || (W.color !== undefined && !(typeof W.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(W.color))) || (W.breach !== undefined && W.breach !== true) || (W.cast !== undefined && W.cast !== true) || Object.keys(W).some((q) => !['w', 'h', 'strength', 'color', 'breach', 'cast'].includes(q))) throw new Error(`stage: plot.${id}.window is { w: 0.5–8, h: 1–16 (metres), strength?: 0–6, color?: '#rrggbb', breach?: true, cast?: true }: a great window on its far wall, the room's backdrop (a breach: the wall broken open low, the sun's light long across the floor; cast: what stands in its light throws its shadow on the floor, live)`);
+        continue;
+      }
       const L = PLOT_KEYS[k];
       if (!L) throw new Error(`stage: plot.${id}.${k} is not a setting (torches: how many wall torches it keeps; fill: what each gives; key: the gain on what hangs over its floor; lead: its way on lit; vary: how far its flames differ; cold: a moonlit window high on its far wall)`);
       if (!(typeof x === 'number' && x >= L[0] && x <= L[1] && (!L[2] || Number.isInteger(x)))) throw new Error(`stage: plot.${id}.${k} is ${L[2] ? 'a whole number' : 'a number'} from ${L[0]} to ${L[1]}`);
@@ -1352,24 +1477,80 @@ function plotLit(plan, lights) {
 const PLOT_EMBER = '#ff5a1e', PLOT_BRIGHT = '#ffc46a', PLOT_MOON = '#8ea9ef';
 const mixHex = (a, b, t) => rgbHex(hexRgb(a).map((v, k) => v + (hexRgb(b)[k] - v) * t));
 /** A plot's moonlit windows (`cold`): a lancet high on the wall facing each such room's way in (its far wall), its slit
- *  aglow and its cold light falling into the room. → [{ faces, light }] */
+ *  aglow and its cold light falling into the room; a great window (`window`) the same, large, and its shaft.
+ *  → [{ faces, light, shaft? }] */
+/** A plot room's floor LIFTED (`plot.<room>.floor.lift`): the tiles its floor wears, their relief read that many times as
+ *  deep by the form render (form/room-form.js), so a joint sinks and a tile's edge turns the light. A tile is read once a
+ *  page, so one a lifted floor wears is lifted wherever the page lays it. → { lift: { by, keys } } | null */
+function floorLift(plan, faces) {
+  const asks = plan.plot ? Object.entries(plan.plot).filter(([, R]) => R && R.floor && R.floor.lift) : [];
+  if (!asks.length) return null;
+  const by = Math.max(...asks.map(([, R]) => R.floor.lift)), rooms = new Set(asks.map(([id]) => id));
+  const keys = [...new Set(faces.filter((f) => f.group === 'stage:floor' && typeof f.texture === 'string' && (() => { const c = f.corners, r = roomAt(plan, [c.reduce((s, p) => s + p[0], 0) / c.length, c.reduce((s, p) => s + p[1], 0) / c.length, c.reduce((s, p) => s + p[2], 0) / c.length + 0.1]); return r !== null && rooms.has(r); })()).map((f) => f.texture))].sort();
+  return keys.length ? { lift: { by, keys } } : null;
+}
+/** a breach's outline in its wall's (u, z): points round an ellipse (half-width a, half-height b) about (u0, z0), each drawn
+ *  in by its seeded die, its foot flat a little over the floor, made convex so it lays as one face */
+function breachOutline(u0, z0, a, b, seed) {
+  let s = 0; for (const ch of String(seed)) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const n = 14, pts = [];
+  for (let k = 0; k < n; k++) {
+    const t = Math.PI * 2 * (k / n) + Math.PI / n, d = 0.78 + 0.22 * hash3(s % 997, k, 307);
+    pts.push([u0 + a * d * Math.cos(t), Math.max(z0 - b * 0.92, z0 + b * d * Math.sin(t))]);
+  }
+  // (the hull, Andrew's monotone chain, counter-clockwise in (u, z))
+  pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const cr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]), lo = [], hi = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of [...pts].reverse()) { while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  return [...lo.slice(0, -1), ...hi.slice(0, -1)].map(([u, z]) => [r5(u), r5(z)]);
+}
 export function plotWindows(plan) {
   if (!plan.plot) return [];
   const out = [], t = plan.kit.torch;
   for (const [id, R] of Object.entries(plan.plot)) {
-    if (!R.cold) continue;
+    if (!R.cold && !R.window && !R.oculus) continue;
     const r = plan.rooms.find((q) => q.id === id), inn = plan.links.find((L) => L.to === id);
+    // (an OCULUS, `oculus`: a round opening in the vault over the room's middle, the sky seen through it, its light
+    // straight down on the floor below as the room's key, and its shaft falling through the air to its pool)
+    if (R.oculus) {
+      const O = R.oculus, base0 = r.z0 ?? 0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, zc = base0 + r.h - 0.04, rad = O.r ?? 1.6, n = 20;
+      const col = O.color ?? PLOT_MOON, power = (O.strength ?? 1.6) * (R.cold || 1), down = [0, 0, -1];
+      const ring = Array.from({ length: n }, (_, k) => P([cx + rad * Math.cos((2 * Math.PI * k) / n), cy - rad * Math.sin((2 * Math.PI * k) / n), zc]));
+      const faces = [{ corners: ring, normal: down, outNormal: down, fill: mixHex(col, '#ffffff', 0.55), group: 'stage:window', emissive: hexRgb(col), emissiveStrength: 2.2, glow: `0 0 12px 4px ${col}` }];
+      const sq = rad * 0.86, a = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P([cx + u * sq, cy + v * sq, zc - 0.05])), b = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P([cx + u * sq * 1.3, cy + v * sq * 1.3, base0 + 0.02]));
+      const shaft = { a, b, color: hexRgb(col).map((v) => r5(v)), alpha: r5(Math.min(0.6, 0.3 * (O.strength ?? 1.6))) };
+      out.push({ faces, light: { at: P([cx, cy, base0 + r.h - 1.2]), n: down, color: col, intensity: r5(t.intensity * power), radius: r5(Math.max(t.radius, r.h * 1.6, Math.max(r.x1 - r.x0, r.y1 - r.y0) * 0.5)), fixture: 'window', room: id }, shaft });
+      if (!R.window && !R.cold) continue;
+    }
     // (the far wall: the one facing the way in; a room with no way in, the one facing its way on)
     const away = inn ? inn.wall : (() => { const L = plan.links.find((k) => k.from === id); return L ? { '+x': '-x', '-x': '+x', '+y': '-y', '-y': '+y' }[L.wall] : '+y'; })();
     const N = { '+x': [-1, 0, 0], '-x': [1, 0, 0], '+y': [0, -1, 0], '-y': [0, 1, 0] }[away], along = away === '+y' || away === '-y';
     const wallAt = { '+x': r.x1, '-x': r.x0, '+y': r.y1, '-y': r.y0 }[away], mid = along ? (r.x0 + r.x1) / 2 : (r.y0 + r.y1) / 2;
-    const h = 2.6, w = 0.7, z1 = Math.min(r.h - 1.2, (r.z0 ?? 0) + r.h * 0.78), z0 = z1 - h, f = wallAt + (along ? N[1] : N[0]) * 0.02;
+    // (a great window, `window`: its own size, from a little over the floor up toward the vault, its light the room's
+    // backdrop at its strength and colour; else the moonlit lancet high on the wall)
+    const GW = R.window || null, base = r.z0 ?? 0, BR = !!(GW && GW.breach);
+    const h = GW ? Math.min(GW.h, r.h - 2) : 2.6, w = GW ? GW.w : 0.7;
+    // (a BREACH, `window.breach`: the wall broken open from a little over the floor, its edge ragged, the sun low through it)
+    const z1 = GW ? Math.min(base + r.h - 1, base + (BR ? 0.7 : 1.6) + h) : Math.min(r.h - 1.2, base + r.h * 0.78), z0 = z1 - h, f = wallAt + (along ? N[1] : N[0]) * 0.02;
+    const col = GW && GW.color ? GW.color : PLOT_MOON, power = GW ? (GW.strength ?? 2) * (R.cold || 1) : R.cold;
     const q = (u, z) => (along ? [u, f, z] : [f, u, z]);
-    // the slit: a lancet, its head a point
-    const corners = [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - w * 0.6), q(mid, z1), q(mid - w / 2, z1 - w * 0.6)].map(P);
-    const faces = [{ corners, normal: N, outNormal: N, fill: '#cfdcff', group: 'stage:window', emissive: hexRgb(PLOT_MOON), emissiveStrength: 2.2, glow: `0 0 12px 4px ${PLOT_MOON}` }];
-    const at = q(mid, (z0 + z1) / 2).map((v, k) => v + N[k] * 1.2);
-    out.push({ faces, light: { at: P(at), n: N, color: PLOT_MOON, intensity: r5(t.intensity * R.cold), radius: r5(Math.max(t.radius, ((z0 + z1) / 2) * 1.5)), fixture: 'window', room: id } });
+    // the slit: a lancet, its head a point; a breach, a broken hole: its outline round an ellipse, each point drawn in or
+    // out by its seeded die, then made convex (the hull), so it reads as stone knocked out and never as a cut shape
+    const corners = BR ? breachOutline(mid, (z0 + z1) / 2, w / 2, h / 2, id).map(([u, z]) => P(q(u, z)))
+      : [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - w * 0.6), q(mid, z1), q(mid - w / 2, z1 - w * 0.6)].map(P);
+    const faces = [{ corners, normal: N, outNormal: N, fill: GW ? mixHex(col, '#ffffff', 0.55) : '#cfdcff', group: 'stage:window', emissive: hexRgb(col), emissiveStrength: 2.2, glow: `0 0 12px 4px ${col}` }];
+    const at = q(mid, (z0 + z1) / 2).map((v, k) => v + N[k] * (GW ? 2.5 : 1.2));
+    // (and a great window's SHAFT, channels/shafts.js: its opening's corners carried down the light's fall, into the room
+    // and to its floor, so the upper corners land farther in and the patch lengthens as a high window's does)
+    const shaft = GW ? (() => {
+      // (a breach's sun low: its shaft laid long across the floor, toward the room's middle)
+      const run = BR ? 3.2 : 1.6, D = [N[0] * run, N[1] * run, -1], a = [q(mid - w / 2, z0), q(mid + w / 2, z0), q(mid + w / 2, z1 - (BR ? 0 : w * 0.6)), q(mid - w / 2, z1 - (BR ? 0 : w * 0.6))].map((c) => c.map((v, k) => v + N[k] * 0.05));
+      const b = a.map((c) => { const k = (c[2] - base) / -D[2]; return [c[0] + D[0] * k, c[1] + D[1] * k, base + 0.02]; });
+      // (`cast`: the page draws the light's fall and darkens the floor where what stands in it blocks it, channels/shafts.js)
+      return { a: a.map(P), b: b.map(P), color: hexRgb(col).map((v) => r5(v)), alpha: r5(Math.min(0.6, 0.3 * (GW.strength ?? 2))), ...(GW.cast ? { cast: true } : {}) };
+    })() : null;
+    out.push({ faces, light: { at: P(at), n: N, color: col, intensity: r5(t.intensity * power), radius: r5(Math.max(t.radius, ((z0 + z1) / 2) * 1.5, GW ? Math.max(r.x1 - r.x0, r.y1 - r.y0) * 0.55 : 0)), fixture: 'window', room: id, ...(GW && GW.cast ? { lead: true } : {}) }, ...(shaft ? { shaft } : {}) });
   }
   return out;
 }
@@ -1826,7 +2007,9 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
   const skV = plan.skandart && plan.skandart.amount > 0 && plan.skandart.card.vessels
     ? skandartVessels(plan, skandartStamps(plan, geom).vessels, { amount: plan.skandart.amount, seed: Number.isFinite(manifest.seed) ? manifest.seed : 1, card: plan.skandart.card.vessels, read: ctx.formLit ? skandartRead(manifest.target !== undefined ? readTarget(manifest.target).screenPx : RESOLUTIONS[DEFAULT_TARGET.resolution]) : skandartRead() })
     : null;
-  const base0 = [...(dress ? carveFaces(shell.filter((f) => !dress.cut(f)), dress.carve) : shell), ...sampleFaces(plan), ...stageRubble(plan, drains), ...dressFaces, ...grown, ...doorFaces(plan, ends), ...(taken ? taken.faces : []), ...(skV ? skV.faces : [])];
+  // (a room made a fighting pit, its plot's `pit`: its tiers, sand and braziers, lit with the room: era/pit.js)
+  const pit = plan.plot && Object.values(plan.plot).some((R) => R && R.pit) ? pitOf(plan) : null;
+  const base0 = [...(pit ? pit.faces : []), ...(dress ? carveFaces(shell.filter((f) => !dress.cut(f)), dress.carve) : shell), ...sampleFaces(plan), ...stageRubble(plan, drains), ...dressFaces, ...grown, ...doorFaces(plan, ends), ...(taken ? taken.faces : []), ...(skV ? skV.faces : [])];
   const base = windSpec ? base0.flatMap((f) => (hung(f) ? splitCard(f, Sw.grid[0], Sw.grid[1]) : [f])) : base0;
   // the night's placed lights (plaza-night.js): lanterns, the basin's glow, lit windows, baked like the torches
   // a composed room's light plot (compose-plot.js): the shell's lamps the fill, a key over each room's focus
@@ -1834,10 +2017,10 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
   const lights = plotLit(plan, [...(plotted ? plotted.lights : placed), ...(dress && dress.night ? dress.night.lights : []), ...(dress && dress.lights ? dress.lights : [])]);
   // live fire (`manifest.fire`): a dressing's braziers stand by its portal and light the room like the torches do
   const live = !!manifest.fire, Fk = live && plan.kit.dress && plan.kit.dress.fire, portalBay = (geom.bays || []).find((b) => b.portal);
-  const braziers = Fk && Fk.braziers && portalBay ? [-1, 1].map((sg) => {
+  const braziers = [...(Fk && Fk.braziers && portalBay ? [-1, 1].map((sg) => {
     const Bz = Fk.braziers, u = (portalBay.u0 + portalBay.u1) / 2 + (sg * Bz.apart) / 2;
     return { at: P(onWall(portalBay.F, u, Bz.out, Bz.z)), n: portalBay.F.N, color: Bz.color, intensity: Bz.intensity, radius: Bz.radius, fixture: 'brazier', size: Bz.size };
-  }) : [];
+  }) : []), ...(pit ? pit.braziers : [])];
   const key = plan.ref.light.key, daylight = plan.kit.sun && key;
   const sun = daylight ? (() => {
     const dir = sunDir(key.elevation, key.azimuth ?? 225), sk = plan.kit.sky;
@@ -1931,7 +2114,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
   const lookAt = !look ? [(r0.x0 + r0.x1) / 2, r0.y1, 1.8]
     : plan.links[0].wall.endsWith('y') ? [look[0], look[1], 1.8] : [look[1], look[0], 1.8];
   const air = plan.ref.air;
-  const faces = [...(dress && dress.night ? lit.map(dress.night.relight) : lit), ...fixtures, ...(dress ? dress.after : []), ...plotWindows(plan).flatMap((w) => w.faces)];
+  const windows = plotWindows(plan), shafts = windows.filter((w) => w.shaft).map((w) => w.shaft);
+  const faces = [...(dress && dress.night ? lit.map(dress.night.relight) : lit), ...fixtures, ...(dress ? dress.after : []), ...windows.flatMap((w) => w.faces)];
   const Fk2 = plan.kit.dress && plan.kit.dress.decay && plan.kit.dress.decay.flicker;
   const flickerLamps = !plan.decay || !Fk2 ? [] : [
     ...geom.seats.filter((l) => l.flicker).map((l) => ({ at: l.at, radius: l.radius, share: Fk2.of, base: 1, mode: l.flicker.mode, seed: l.flicker.seed })),
@@ -1954,6 +2138,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     .map((a) => ({ id: a.id, kind: a.kind, room: a.room ?? roomAt(plan, a.at), ...a, ...(bounds[a.id] ? { box: bounds[a.id], node: a.id } : {}) }));
   // `ceilings: true` (a gameworld hero with the wall or the swinger): each room's ceiling a collider, unless open to the sky
   const colliders = stageColliders(plan, geom, anchors, { ceilings: manifest.ceilings === true && plan.kit.shell !== 'plaza' });
+  // (a pit's tiers solid to walk into, its passages' sides walls: era/pit.js)
+  if (pit) colliders.push(...pit.colliders);
   // (a vent's front walls and lid: its lid over a body lying, under one standing)
   for (const d of plan.vents?.ducts ?? []) for (const s of d.segments) for (const b of s.parts) colliders.push({ min: b.min, max: b.max, of: `vent:${d.id}:${b.part}` });
   // a set's audience (stands.js, opt-in): tiers and people facing the open side, stamped as instanced repeats
@@ -1978,7 +2164,7 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     // (a composed room's axes, mood, rooms' roles and what its plot reached: compose.js)
     ...(plan.compose ? { compose: { ...plan.compose, ...(plotted ? { plot: plotted.plot, report: composeReport(plan, formLit ? formLit.faces : null, { unreached: formLit?.light.unreached, plot: plotted.plot, tuned: tuner?.record }) } : {}) } } : {}),
     ...(geom.bayRooms ? { bay: { rooms: geom.bayRooms.map((R) => ({ id: R.r.id, roof: R.roof, surfaces: R.surfaces, walkways: R.walkways, ...(R.crane ? { crane: true } : {}) })), laws: bayLaws(geom.bayRooms, geom.faces, plan.kit) } } : {}),
-    ...(formLit ? { form: { room: { ...(plan.shade !== undefined ? { figures: true } : {}), lights: [...readFormLight(formLamps, formLit.light.keys), ...(formLit.light.sun ? [{ at: formLit.light.sun.dir.map((v) => r5(v * 1e6)), key: formLit.light.sun.key, radius: 1e9, live: true }] : [])], ...(formLit.light.sun ? { sun: { ground: formLit.light.sun.ground, ...(liveDay ? { live: true } : {}) } } : {}), ...((formLit.light.sun && plan.samples) || (plan.wet && isRoomWet) ? { reflect: { env: { zenith: formLit.light.ambient.map((v) => r5(v * 0.3)), horizon: formLit.light.ambient.map((v) => r5(v * 0.7)), ground: formLit.light.ambient.map((v) => r5(v * 0.35)) }, ...(plan.wet && isRoomWet ? { wet: { ...plan.wet, pools: 0, rain: 0, seed: r5(((manifest.seed ?? 1) * 7.31) % 50), groups: [...WET_GROUPS, ...looseGroups()], damp: true } } : {}),   // (under a roof: no rain falls and no hollow fills; a spot may pool)
+    ...(formLit ? { form: { room: { ...(plan.shade !== undefined ? { figures: true } : {}), ...(floorLift(plan, raw) || {}), lights: [...readFormLight(formLamps, formLit.light.keys), ...(formLit.light.sun ? [{ at: formLit.light.sun.dir.map((v) => r5(v * 1e6)), key: formLit.light.sun.key, radius: 1e9, live: true }] : [])], ...(formLit.light.sun ? { sun: { ground: formLit.light.sun.ground, ...(liveDay ? { live: true } : {}) } } : {}), ...((formLit.light.sun && plan.samples) || (plan.wet && isRoomWet) ? { reflect: { env: { zenith: formLit.light.ambient.map((v) => r5(v * 0.3)), horizon: formLit.light.ambient.map((v) => r5(v * 0.7)), ground: formLit.light.ambient.map((v) => r5(v * 0.35)) }, ...(plan.wet && isRoomWet ? { wet: { ...plan.wet, pools: 0, rain: 0, seed: r5(((manifest.seed ?? 1) * 7.31) % 50), groups: [...WET_GROUPS, ...looseGroups()], damp: true } } : {}),   // (under a roof: no rain falls and no hollow fills; a spot may pool)
       surfaces: Object.fromEntries([...(plan.wet && isRoomWet ? [...WET_GROUPS, ...looseGroups()].map((g) => [g, { rough: 0.82 }]) : []), ...[...new Set((plan.samples || []).map((q) => q.of))].map((of) => [`stage:sample-${of}`, { rough: SAMPLES[of].rough, metal: SAMPLES[of].metal, ...(SAMPLES[of].clear ? { clear: SAMPLES[of].clear } : {}), ...(SAMPLES[of].film ? { film: SAMPLES[of].film } : {}) }])]),
       // (its pools, for what a footfall does in one: where each lies, its outline's own waves, how its liquid answers)
       pools: (plan.samples || []).map((q, i) => ({ q, i })).filter(({ q }) => SAMPLES[q.of].pool).map(({ q, i }) => ({ group: `stage:sample-${q.of}`, at: q.at, r: r5((q.size ?? 3) / 2), ph: [1, 2, 3].map((j) => r5(hash3(i, j, 4441) * 2 * Math.PI)),
@@ -1990,6 +2176,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     title: ctx.title || manifest.title || `mojulo stage · ${lookOfReference(plan.refId).replace('-', ' ')}`,
     bg: daylight ? rgbHex(air.dome.horizon.map((v) => v / 255)) : airDim(air.fog.color),
     haze: { color: airDim(air.fog.color), density: plan.atmosphere && plan.atmosphere.fog ? +(air.fog.density * plan.atmosphere.fog).toFixed(5) : air.fog.density },
+    // a great window's light through the air (channels/shafts.js); none ⇒ no key
+    ...(shafts.length ? { shafts } : {}),
     // dust hanging in the air (channels/motes.js), lit by the lights near it; about one mote per two cubic metres at full
     // a biocube's fauna under a roof (era/biocube-fauna.js placeIndoorFauna): the kinds that live indoors, along the
     // rooms' walls (channels/fauna.js); nothing grows under a roof, so its flora is not laid. None ⇒ no key
@@ -2025,6 +2213,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     // see-through pieces' boxes (compose-dress.js PIECES `see`)
     ...(() => { const B = [...(plan.windows?.barriers ?? []), ...anchors.filter((a) => a.see && a.box).map((a) => ({ min: [a.box.min[0], a.box.min[1], a.box.min[2]], max: a.box.max, kind: 'mesh', of: a.id }))]; return B.length ? { barriers: B } : {}; })(),
     ...(plan.windows ? { windows: plan.windows.windows } : {}),
+    // the screens the page streams (compose-dress.js `screen` parts; scene/channels/screens.js)
+    ...(geom.screens ? { screens: { screens: geom.screens } } : {}),
     ...(plan.vents ? { vents: plan.vents.ducts.map((d) => ({ id: d.id, rooms: d.rooms, segments: d.segments.map((s) => ({ room: s.room, strip: s.strip, hatch: s.hatch })) })), veils: plan.vents.unders } : {}),
     // the program the rooms were laid from (programs.js): its use, way in, goal, language and findings
     ...(manifest._program ? { program: manifest._program } : {}),

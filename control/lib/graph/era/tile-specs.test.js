@@ -89,7 +89,7 @@ describe('proportions: the rails over a room kit', () => {
     expect(() => planStage({ ...R, proportions: { column: { r: 0.3 } } })).toThrow(/has no column \(its parts: bay, plinth/);
     expect(() => planStage({ kind: 'stage', kit: 'island-plaza', ...ROOMS['island-plaza'], proportions: { pilaster: { w: 0.5 } } })).toThrow(/has no pilaster \(its parts: bay\)/);
     expect(() => planStage({ ...R, proportions: { plinth: { colour: 1 } } })).toThrow(/not a plinth number/);
-    expect(() => planStage({ kind: 'stage', kit: 'island-plaza', rooms: ROOMS['island-plaza'].rooms })).toThrow(/lit by the sun; give it a look with one \(desert-dusk, island-noon, jungle-haze\)/);
+    expect(() => planStage({ kind: 'stage', kit: 'island-plaza', rooms: ROOMS['island-plaza'].rooms })).toThrow(/lit by the sun; give it a look with one \(desert-dusk, island-noon, jungle-haze, stylised-day\)/);
     expect(planStage({ ...R, proportions: { bay: 5, plinth: { h: 0.9 } } }).kit.plinth).toEqual({ ...STAGE_KITS['gothic-stone'].plinth, h: 0.9 });
   });
 

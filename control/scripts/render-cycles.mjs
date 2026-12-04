@@ -44,13 +44,14 @@ for (const id of pick) {
   const tris = faces.reduce((n, f) => n + f.corners.length - 2, 0);
   const pts = faces.flatMap((f) => f.corners);
   const lo = [0, 1, 2].map((i) => pts.reduce((m, p) => Math.min(m, p[i]), Infinity)), hi = [0, 1, 2].map((i) => pts.reduce((m, p) => Math.max(m, p[i]), -Infinity));
-  const mid = lo.map((v, i) => (v + hi[i]) / 2), L = hi[1] - lo[1];
+  // (framed on its longest reach: a cab's width or a roof's height can outrun its length)
+  const mid = lo.map((v, i) => (v + hi[i]) / 2), L = Math.max(hi[1] - lo[1], hi[0] - lo[0], (hi[2] - lo[2]) * 1.4);
   faces.push({ corners: [[mid[0] - L * 3, mid[1] - L * 3, -0.002], [mid[0] + L * 3, mid[1] - L * 3, -0.002], [mid[0] + L * 3, mid[1] + L * 3, -0.002], [mid[0] - L * 3, mid[1] + L * 3, -0.002]], fill: '#9aa0a4' });
   const cams = {
-    side: [mid[0] + L * 1.9, mid[1], mid[2] + L * 0.05],
-    quarter: [mid[0] + L * 1.25, mid[1] + L * 1.05, mid[2] + L * 0.45],
-    front: [mid[0] + L * 0.12, mid[1] + L * 1.9, mid[2] + L * 0.12],
-    rear: [mid[0] - L * 0.9, mid[1] - L * 1.4, mid[2] + L * 0.4],
+    side: [mid[0] + L * 2.2, mid[1], mid[2] + L * 0.05],
+    quarter: [mid[0] + L * 1.6, mid[1] + L * 1.35, mid[2] + L * 0.6],
+    front: [mid[0] + L * 0.12, mid[1] + L * 2.2, mid[2] + L * 0.12],
+    rear: [mid[0] - L * 1.15, mid[1] - L * 1.8, mid[2] + L * 0.5],
     top: [mid[0] + L * 0.02, mid[1] - L * 0.05, mid[2] + L * 1.8],
   };
   const fail = readout.laws.laws.filter((l) => !l.ok).map((l) => l.id);

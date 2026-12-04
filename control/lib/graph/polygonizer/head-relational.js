@@ -292,6 +292,12 @@ const MM_V = 1 / 230;   // a millimetre in head heights
 /** the nasolabial pad (each side): its beads out from the alare, the midpoint and the cheilion, and back from them, and
  * its radii, in V */
 const NASOLABIAL = Object.freeze({ out: [0, 0.035, 0.035], back: [0.07, 0.057, 0.037], r: [0.02, 0.024, 0.018] });
+/** THE FLATTER MIDFACE (realistic laws 22, the female base: the `midfaceFlat` relation, 0 or absent none, 1 full): the two
+ * masses that make the mound beside the mouth's corner from the 3/4 (the slice study's attribution: at the corner's
+ * height 30–40 mm out the fold and the nasolabial pad each carry a quarter to a third of the skin, the cheek's balloon
+ * under 3 %, so the cheek dials cannot reach it) thinned and set back: the pad's radii × `pad` and its middle `padBack`
+ * further back, the fold's middle bead's radius `foldR` and `foldBack` further back, in V */
+const MIDFACE_FLAT = Object.freeze({ pad: 0.45, padBack: 0.006, foldR: 0.007, foldBack: 0.006 });
 /** the jaw's border: its beads' radii (chin's corner, the body, ahead of the gonion), how far the body's middle flares
  * out past the line between them, and how far the floor of the mouth's middle is raised, in V */
 const JAW_BORDER = Object.freeze({ r: [0.02, 0.022, 0.02], flare: 0.01, floorLift: 0.025, from: 0.3 });
@@ -660,14 +666,16 @@ export function coreVajras(P, rel = RELATIONS) {
     // against the lip; its middle rides the zygomaticus up and back while the cheek bunches forward over it (so a smile
     // deepens the fold; riding the bulge, it stood forward as a knob), its foot the jaw. Its foot is the
     // jowl (`jowl`, its radius) and runs `foldReach` below the corner
-    soft(`fold${s}`, at(P[`al${s}`], { x: Math.sign(ch.x) * 0.03, y: -0.095, z: -0.006 }), { x: ch.x + Math.sign(ch.x) * 0.04, y: ch.y - 0.03, z: ch.z + 0.006 }, { x: ch.x + Math.sign(ch.x) * 0.012, y: ch.y - 0.03, z: ch.z - R.foldReach }, [0.006, 0.012, R.jowl], [null, [`zyg${s}`], J]);
+    // (its middle thinner and set back under the `midfaceFlat` relation, MIDFACE_FLAT: 0 or absent, as it was)
+    const mf = R.midfaceFlat ? MIDFACE_FLAT : null, k_ = R.midfaceFlat || 0;
+    soft(`fold${s}`, at(P[`al${s}`], { x: Math.sign(ch.x) * 0.03, y: -0.095, z: -0.006 }), { x: ch.x + Math.sign(ch.x) * 0.04, y: mf ? ch.y - 0.03 - mf.foldBack * k_ : ch.y - 0.03, z: ch.z + 0.006 }, { x: ch.x + Math.sign(ch.x) * 0.012, y: ch.y - 0.03, z: ch.z - R.foldReach }, [0.006, mf ? 0.012 + (mf.foldR - 0.012) * k_ : 0.012, R.jowl], [null, [`zyg${s}`], J]);
     // THE NASOLABIAL PAD — the cheek's fat beside the fold, from beside the wing's base down to beside the mouth's corner:
     // the cheek's side of the fold comes forward to meet the lip there, so the fold is a soft valley between two masses
     // (with nothing there the triangle between the wing, the balloon's arm and the corner fell ~13 mm behind the lip's
     // front, flat, and the lip stood out of it as a muzzle with a hard turn along its edge). It rides the smile as the
     // fold does, so the fold deepens as the cheek bunches.
     const nl = NASOLABIAL, al = P[`al${s}`], sx = Math.sign(ch.x);
-    soft(`nasolabial${s}`, { x: al.x + sx * nl.out[0], y: al.y - nl.back[0], z: al.z - 0.005 }, { x: (al.x + ch.x) / 2 + sx * nl.out[1], y: (al.y + ch.y) / 2 - nl.back[1], z: (al.z + ch.z) / 2 }, { x: ch.x + sx * nl.out[2], y: ch.y - nl.back[2], z: ch.z + 0.01 }, nl.r, [null, [`zyg${s}`], corner]);
+    soft(`nasolabial${s}`, { x: al.x + sx * nl.out[0], y: al.y - nl.back[0], z: al.z - 0.005 }, { x: (al.x + ch.x) / 2 + sx * nl.out[1], y: mf ? (al.y + ch.y) / 2 - nl.back[1] - mf.padBack * k_ : (al.y + ch.y) / 2 - nl.back[1], z: (al.z + ch.z) / 2 }, { x: ch.x + sx * nl.out[2], y: ch.y - nl.back[2], z: ch.z + 0.01 }, mf ? nl.r.map((q) => q * (1 + (mf.pad - 1) * k_)) : nl.r, [null, [`zyg${s}`], corner]);
     V.push({ name: `zygomaticus${s}`, a: inX(at(mid(malar, zy, 0.35), { y: -0.03, z: -0.01 }), 0.03), c: at(mid(malar, ch, 0.5), { y: -0.025 }), b: at(md, { y: -0.02 }), r: [0.018, 0.016, 0.014], group: 'soft', muscle: true, balloon: true, drive: [null, [`zyg${s}`], corner] });
     // THE LATERAL PERIORBITAL FILL (realistic laws 16, the `periorbital` relation: 0 or absent, none): the tissue over the
     // lateral orbital rim, from beside the brow's outer end down past the outer canthus into the cheek under the lower

@@ -378,8 +378,7 @@ on, and one boss alone on the last, won by clearing it.
 
 A hero that plays strings (the cube's moveset, or a kit its world or its feel's template carries) meets foes that swing
 a blow from the first one on: the grunt, the flanker and the elite are cast from the classes that strike, never one
-that charges down a line or hurts by a touch, and never a mind whose counter a string cannot answer; the elite is such a
-class a rank up. A people's rank and file stands at its lineage's smallest build, its elite and boss at their own
+that charges down a line or hurts by a touch; the elite is such a class a rank up. A people's rank and file stands at its lineage's smallest build, its elite and boss at their own
 roll, and a people that swings a blow carries its lineage's arm (`PEOPLE_ARMS`: a cudgel for the rank and file, a
 spiked club for its leaders, from the armory). What a foe holds clears its body as a hero's held gear does
 (`polygonizer/hero-hold.js`): a kin's head girthier than a person's (a bull's skull and muzzle) is measured off its own

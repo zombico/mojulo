@@ -170,7 +170,11 @@ function placeCumulus(L, cover, half, wind, seed) {
 export const GROUND_SKY = Object.freeze({
   half: 12000,
   // (each weather's cumulus: the flight sky's layer it lays, and its cover from the recipe's own cover 0…1)
-  kinds: Object.freeze({ clear: Object.freeze({ from: 'fair', cover: [0.03, 0.07] }), fair: Object.freeze({ from: 'fair', cover: [0.1, 0.34] }), haze: Object.freeze({ from: 'haze', cover: [0.05, 0.12] }) }),
+  // (and under weather: an overcast's heaped cloud laid thick, the fair layer's cumulus crowding the sky; a storm's the
+  // storm sky's towering cumulonimbus, the rain's and the downpour's: matte-paint/sky.js CLOUDS_OF_WEATHER, so rain falls
+  // from cloud, never from a clear sky)
+  kinds: Object.freeze({ clear: Object.freeze({ from: 'fair', cover: [0.03, 0.07] }), fair: Object.freeze({ from: 'fair', cover: [0.1, 0.34] }), haze: Object.freeze({ from: 'haze', cover: [0.05, 0.12] }),
+    overcast: Object.freeze({ from: 'fair', cover: [0.4, 0.62] }), storm: Object.freeze({ from: 'storm', cover: [0.18, 0.34] }) }),
 });
 export function groundCumulus({ kind = 'clear', cover = 0.5, seed = 1 } = {}) {
   const G = GROUND_SKY.kinds[kind];

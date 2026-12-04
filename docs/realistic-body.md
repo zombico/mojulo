@@ -117,6 +117,71 @@ apart. The number is the net's, not the face's: it reads 3.6 to 7.5 as unrelated
 forehead), and 4.7 at the base face's eye width. Her case is held to the band of edges past twice and to an unswung inner
 corner until that share is smooth across the margin; the laws-18 hero is still held to the worst edge as well.
 
+## The male base (realistic laws 22)
+
+Under realistic laws 22 a man's head starts from the MALE BASE (`hero-relational-head.js` `HEAD_BASE.male`), the default
+head as the operator's eyes approved it on the field renders (`/head-study --field`). The base keeps three things:
+
+- its relations: the pole's, with the laws' own laid on (the raised ear, the even face, the squint's squeeze and the
+  lateral periorbital fill);
+- its tune: the wave solved for exactly those relations;
+- its calipers on the field: g-op 195.3, eu-eu 152.6, zy-zy 137.2, go-go 110, n-gn 118.7, n-sn 56.1, al-al 37.6 and
+  sn-prn 19.7 mm; the cephalic index 78.1, facial 86.5, jaw 80.2 and nasal 67.
+
+A man with no face wears the base whole (`layered.js` `relationalHeadOn`, `base`). Under laws 10 to 21 he wore
+`HEAD_TUNES.male`, which was solved before the even face, so his jaw came out 1.4 mm narrower and his nose's base 1.7 mm
+wider than his relations name.
+
+Rolled faces are still offsets over the base (`face-compose.js` composes the pole's relations plus the face's). The
+face's fit (`withFaceFit`) is solved over the relations the laws lay on it (`faceFitRelations`), the head it is drawn
+as, so a composed face meets its proportions; under laws 1 to 21 it was solved over the face's own relations alone. A
+face with no fit of its own, or a stale one, wears the base's tune.
+
+Held by tests: `hero-relational-head.test.js` pins the calipers, and a change that moves them fails there. Re-pin only
+knowing every man minted under laws 22 moves with it. `hero-relational-head.deep.test.js` holds the tune to the solver.
+The FEMALE BASE (`HEAD_BASE.female`) is built from a reference the operator chose for the mouth and the cheek. It moves
+her pole over `POLE_19`'s by `POLE_22` (`face-compose.js`), and its entry is written by its own solve: the relations, the
+tune and the calipers together. The changes:
+
+- the mouth finer, in proportion to her face (1.75 times the nose's base across), with a thin upper lip over a fuller
+  lower one;
+- the chin broader and rounder;
+- the nose more prominent;
+- the cheek's fullness kept, so the face does not read gaunt, with its lower arm less bowed out, so the outer bump
+  between the cheekbone and the jaw is softer;
+- the eye 3 mm forward, its frame with it, while the brow and the bridge stay (`radix` 0.035), and the inner corner's
+  pocket closed (`innerClose` 0.02), so no dark wedge stands between the white of the eye and the corner;
+- the mounds beside the mouth's corner flatter, through the `midfaceFlat` relation (`head-relational.js`
+  `MIDFACE_FLAT`; absent, nothing changes).
+
+A slice attribution found that at the corner's height, 30 to 40 mm out from the midline, the cheek's fold and the
+nasolabial pad each carry a quarter to a third of the skin, and the cheek's balloon under 3 %. So the cheek dials do not
+reach that mound; `midfaceFlat` thins those two masses and sets them back.
+
+A woman's face rolled under laws 22 is rolled over `POLE_22`, and every key of her pole is carried. Under laws 19 to 21 a
+key that no shape moved fell back to the old pole's value: `POLE_19`'s masseter was dropped from some faces that way.
+
+### The rolls centred on the bases
+
+Under laws 22 each sex's base is the average face its rolls vary around (`face-compose.js` `ROLL_CENTRE_22`). Before,
+the shapes' picks leaned one way: most women drew the apple or the full cheek, so the average woman's cheek sat about
+0.1 fuller than her base's, and a man's lower cheek about 0.1 less bowed than his. Now a rolled face's offsets are
+measured from their mean, which has three parts:
+
+- the shapes: their mean pull per sex, pooled over the base buckets (the buckets with an ancestry) as the picks fall,
+  times the mean of a shape's share and the beauty's scale;
+- the nose axis: its short and long sides are not mirror images, so a nose rolled about 0 pulled the nose smaller on
+  average. The axis now has its own centre (`noseAxisCentre`);
+- the proportions: their dice were centred already.
+
+A bucket keeps what is its people's: its own offsets (`base`), its nose's mean and its weights' lean. Pooled, the
+buckets sit about the base, and each sits where its people do. The lid channels a shape sets are not offsets and are
+not centred. No die changes, so a seed keeps its picks; only the relations move. Under laws 21 and before, nothing is
+centred.
+
+Held by tests: `face-compose.test.js` checks a face against the same face under laws 21, and
+`face-compose.deep.test.js` holds the table to the sampler and the rolled average to the base.
+
 ## The correctives
 
 `recipe.correctives`: a list of `{ id, driver: { joint, to, from, full }, d }`.
@@ -224,7 +289,10 @@ worn on a body segment (a clasp, a bracer, a satchel) rides the tailor's cloth o
 on the relational head (`headgear/realistic.js`, hero laws 23): a band traced round the skull over the hair with a gem
 pinned at its front, or a crown fitted over the hair (each meridian bridged, then cleared crest by crest) with its ribbon,
 a brim, and the wizard's cone; one part a colour, pinned to the head's skin where the head bone alone carries it. The
-hair is kept under them. It depicts adults: a child or chibi cast asked of it is that cast's stylized
+hair is kept under them. The great helm (`greatHelm`) is the one that shuts the head in: such a crown with no brim, its
+band low at the nape, set flush on a plate wrapped all the way round from the brow to under the chin (held flat across
+the face, the ears inside it), a dark slit across the eyes and a brass bar down from it; the face is never seen. A
+gameworld hero wears it, and armour, from its adornment page's `wear` (`gameworld/adornment.js`). It depicts adults: a child or chibi cast asked of it is that cast's stylized
 figure instead, its colours keyed the same.
 
 The relational head (`head: 'relational'`, `hero-relational-head.js`) replaces the landmark head's parts with its own.

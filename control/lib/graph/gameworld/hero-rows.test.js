@@ -215,12 +215,13 @@ describe('how the genre\'s hero plays', () => {
     expect(world.screen).toBeNull();
     expect(G.screen).toBeUndefined();
   });
-  it('her land is drawn as its kit\'s card draws it: bare rocks on every zone, the card\'s sky and air over the cube\'s; another genre\'s is as it was', () => {
+  it('her land is drawn under its kit\'s card\'s sky and air over the cube\'s; another genre\'s is as it was', () => {
     const map = world.levels[world.brief.worldMap.level];
-    expect(map.glyphs.hats).toBe(false);
+    // (no rock wears a hat anywhere now, era/isekai.js: the row no longer writes one off)
+    expect(map.glyphs.hats).toBeUndefined();
     expect(world.style.geocube.light.sky).toEqual({ zenith: expect.stringMatching(/^#[0-9a-f]{6}$/), horizon: expect.stringMatching(/^#[0-9a-f]{6}$/), fog: expect.stringMatching(/^#[0-9a-f]{6}$/) });
     expect(world.style.geocube.light.outsideFog).toBeLessThan(1);
-    for (const s of gameStages(G)) expect(s.manifest.level.hats).toBe(false);
+    for (const s of gameStages(G)) expect(s.manifest.level.hats).toBeUndefined();
     const other = Object.keys(GENRES).find((g) => !GENRE_HERO[g]?.land);
     const O = composeGameworld({ prompt: `a ${GENRES[other].words[0]}`, seed: 3 });
     expect(O.style?.geocube?.light?.sky).toBeUndefined();
@@ -230,7 +231,7 @@ describe('how the genre\'s hero plays', () => {
     const e = { id: 'foe-1', team: 'foes', rule: { speed: 3.6, mind: { rank: 'minion', aggressiveness: 'bold', skill: 'regular' } }, body: { hp: 8 } };
     const F = GENRE_HERO['action-rpg'].foes, made = rowFoe(G, e);
     expect(made.rule.topple).toBe(false);
-    expect(made.rule.clash).toBe(false);
+    expect('clash' in made.rule).toBe(false);
     expect(made.rule.mind).toMatchObject({ aggressiveness: F.aggressiveness, skill: F.skill, rank: 'minion' });
     expect(made.rule.speed).toBeGreaterThan(e.rule.speed);
     expect(made.body.hp).toBeGreaterThan(e.body.hp);

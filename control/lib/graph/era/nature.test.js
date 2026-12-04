@@ -75,7 +75,7 @@ describe('the trail-valley stage', () => {
   it('principle 4 — the trail is a ribbon on its centreline, not the ground grid', () => {
     const ribbon = trailFaces(NATURE_TRAIL, site).filter((f) => f.cls === 'trail');
     expect(ribbon.length).toBeGreaterThan(100);
-    for (const f of ribbon) for (const c of f.corners) expect(site.trailDist(c[0], c[1])).toBeLessThan(site.halfWAt(c[1]) + 0.05);
+    for (const f of ribbon) for (const c of f.corners) expect(site.trailDist(c[0], c[1])).toBeLessThan(site.halfWAt(c[1]) + 0.08);   // (a wide trail's chord on a bend)
   });
   it('principle 9 — the far ridges are flat silhouettes mixed toward the fog', () => {
     const ridge = scene.faces.filter((f) => f.group === 'trail:ridge');

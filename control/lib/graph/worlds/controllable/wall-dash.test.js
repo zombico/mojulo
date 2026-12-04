@@ -77,6 +77,25 @@ describe('the wall', () => {
     expect(tops[0]).toBeGreaterThan(z0);
   });
 
+  it('a card with a wall slide of its own (`takes.wall`) holds its clip\'s middle while it clings, and leaves it on the kick; one without plays its jump', () => {
+    const own = POLE_IDS.find((id) => { const C = poleCard(id); return C.cling && C.jumps && C.jumps.wall; });
+    const RO = shippedRule({ pole: own, takes: true });
+    expect(RO.takes.wall).toBe(true);
+    expect(RW.takes.wall).toBeUndefined();
+    for (const [rule, wall] of [[RO, true], [RW, false]]) {
+      const w = mk(rule), p = w.byId.p, seen = [];
+      run(w, () => ({}), 6);
+      for (let f = 0; f < 80; f++) { stepWorld(w, { forward: 1, jump: f === 10, jumpHeld: f >= 10 && f < 40 }, DT, WALL); seen.push({ cling: !!p.cling, grounded: p.grounded, loc: p.locomotion, ph: p.gaitPhase }); }
+      const held = seen.filter((x) => x.cling && !x.grounded);
+      expect(held.length).toBeGreaterThan(5);
+      for (const x of held) { if (wall) { expect(x.loc).toBe('wall'); expect(x.ph).toBe(0.5); } else expect(x.loc).not.toBe('wall'); }
+      if (!wall) continue;
+      // (a jump on it: kicked off, the jump's take again)
+      stepWorld(w, { forward: 1, jump: true, jumpHeld: true }, DT, WALL);
+      expect(p.cling).toBeFalsy();
+      expect(p.locomotion).not.toBe('wall');
+    }
+  });
   it('let go, it still kicks within its grace; past it, the jump is the air jump\'s or none', () => {
     const { w } = onWall();
     run(w, () => ({}), 1);   // let go: off the wall, the grace counting

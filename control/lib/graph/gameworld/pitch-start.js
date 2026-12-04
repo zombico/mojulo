@@ -22,12 +22,14 @@
  *              'blaze-gunner' (Blaze Gunner's: its stages on a screen that scrolls on its own, blaze-gunner.js) or
  *              'warlords-of-mars' (Warlords of Mars's: its operations on Mars in an assault frame, warlords-of-mars.js) or
  *              'compose' (a first reading of the genre the rail starts from, compose.js, one level; a rail's own
- *              starter words where it has them: the party RPG's round, its levels)
+ *              starter words where it has them: the party RPG's round, its levels; a rail's own hero where it has
+ *              one: Ebon Spirits' Warrior, its sound and its score, RAIL_STARTS)
  *     unlaid   a rail with no starter the book lays yet, or a size that is not the designed game's: said, the pitch
  *              answered and not stored
  *
  * Pure: the same pitch lays the same starter.
  */
+import { castingCall } from './foe-casting.js';
 import { readRail, railOf, railSheet, variantOf } from './rails.js';
 import { platformerStart } from './platformer-game.js';
 import { hijackCityStart } from './hijack-city.js';
@@ -36,7 +38,7 @@ import { wolfSquadronStart } from './wolf-squadron.js';
 import { blazeGunnerStart } from './blaze-gunner.js';
 import { rebelStormStart } from './rebel-storm.js';
 import { warlordsOfMarsStart } from './warlords-of-mars.js';
-import { ceresWorld } from './artesia.js';
+import { ceresWorld, ceresBand } from './artesia.js';
 import { composeGameworld } from './compose.js';
 import { GENRES, readGenre } from './intent.js';
 import { actionStarter } from './action-first-level.js';
@@ -44,10 +46,16 @@ import { vampireSonataStart } from './metroidvania/vampire-sonata.js';
 import { xenoJagerStart } from './metroidvania/xeno-jager.js';
 import { levelPlan, planOfWords } from './action-levels.js';
 import { STYLISH } from './style-meter.js';
+import { EBON_CHARACTERS, EBON_SOUND, EBON_MUSIC } from './ebon-levels.js';
 import { TEMPLATE_ARSENALS } from './combos.js';
 import { ACTION_OUTFITS } from '../outfit/styles.js';
 import { HAIR_STYLE_NAMES, HAIR_KEYS } from '../polygonizer/humanoid-hair.js';
 
+/** what a rail starts with of its own (its pole's), each laid where the pitch wrote none: Ebon Spirits' Warrior, a knight
+ * in a great helm, and its sound and score (ebon-levels.js) */
+// (its people take blows on their own rigs, `moves`: the Warrior's flinch his own stagger, feel/cards.js `hurt.flinch`)
+// (and played on the orbit camera: W A S D move by the camera, the mouse or the right stick turn it, levels.js)
+const RAIL_STARTS = Object.freeze({ 'ebon-spirits': Object.freeze({ characters: EBON_CHARACTERS, sound: EBON_SOUND, music: EBON_MUSIC, moves: true, camera: 'orbit' }) });
 /** the box starters a box variant names (rails.js variants' `box.game`) */
 const BOX_STARTS = Object.freeze({ 'vampire-sonata': vampireSonataStart, xenojager: xenoJagerStart });
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -58,6 +66,19 @@ const SAYS = 'a starter first level, laid so the pitch is kept: the rail\'s own 
 // the words that name a genre to the composer: the first of its words the reader takes for it alone
 const genrePrompt = (genre) => (GENRES[genre]?.words ?? []).map((w) => `a ${w} game`).find((p) => readGenre(p)?.id === genre) ?? null;
 
+/** A world with its casting call's patch written (foe-casting.js castingCall: its foes, each level's stand and beats); a
+ * world the call has nothing for, as it is. */
+function withCast(W) {
+  const C = castingCall(W);
+  if (!C) return W;
+  const out = structuredClone(W);
+  for (const op of C.patch) {
+    const k = op.path.split('/').slice(1).map((x) => x.replace(/~1/g, '/').replace(/~0/g, '~'));
+    let x = out; for (const q of k.slice(0, -1)) x = x[q] ??= {};
+    if (op.op === 'remove') delete x[k.at(-1)]; else x[k.at(-1)] = op.value;
+  }
+  return out;
+}
 export function pitchStart(world, { title } = {}) {
   if (!isObj(world) || world.levels !== undefined || !isObj(world.rail) || world.rail.locked !== true) return null;
   const P = readRail(world.rail), R = railOf(P.from), S = railSheet(P.from, P.variant ?? null);
@@ -139,12 +160,17 @@ export function pitchStart(world, { title } = {}) {
     const W = { ...ground, camera: 'orbit', foes: A.foes, fights: A.fights, levels: { [planId]: A.level }, grade: A.grade, ...(TEMPLATE_ARSENALS[R.handles.pole] ? { arsenal: { from: R.handles.pole } } : {}), styleMeter: 'auto', ...withFeel, ...named, ...intent };
     return { world: W, laid: { by: 'action', from: S.starts, levels: Object.keys(W.levels), says: SAYS } };
   }
-  const W0 = { ...starter, ...withFeel, ...named, ...intent };
+  // (a rail with a start of its own, Ebon Spirits' Warrior, its sound and its score: laid where the pitch wrote none)
+  const RS = RAIL_STARTS[R.handles.pole] ?? {}, cast = Object.fromEntries(Object.entries(RS).filter(([k]) => world[k] === undefined).map(([k, v]) => [k, structuredClone(v)]));
+  const W0 = { ...starter, ...cast, ...withFeel, ...named, ...intent };
   // (a VARIANT's street words on each street the starter lays: the heroes' tuning on a beat-em-up's, rails.js variants)
   const V = P.variant ? variantOf(R, P.variant) : null;
   const W1 = V?.street ? { ...W0, levels: Object.fromEntries(Object.entries(W0.levels).map(([k, L]) => [k, isObj(L?.street) ? { ...L, street: { ...V.street, ...L.street } } : L])) } : W0;
   // (Fable of Artesia's game, CERES: the composed world, its one map replaced by the world's regions on a megaworld
   // chain, artesia.js)
-  const W = R.id === 'fable-of-artesia' ? ceresWorld(W1) : W1;
+  // (and its foes cast: Ceres's fights are designed, its goblin band stood on them as a composed world's are, foe-casting.js
+  // castingCall: the call's patch written, where design_game's readout would otherwise offer it as a next step)
+  // (and its bands over the cast: goblins that fall to two blows, more of them, artesia.js ceresBand)
+  const W = R.id === 'fable-of-artesia' ? ceresBand(withCast(ceresWorld(W1))) : W1;
   return { world: W, laid: { by: 'compose', from: S.starts, ...(V ? { variant: V.id } : {}), levels: Object.keys(W.levels), says: SAYS } };
 }

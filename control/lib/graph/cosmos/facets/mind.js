@@ -35,7 +35,7 @@ export const MIND = Object.freeze({
     skill: { values: AXES.skill },
     perception: {
       values: {
-        sight: { status: 'built', lowers: MIND_RULE, note: 'a facing cone for the counter and a line of sight to fire' },
+        sight: { status: 'built', lowers: MIND_RULE, note: 'a facing cone and a line of sight to fire' },
         memory: { status: 'built', lowers: MIND_RULE, note: 'a last-seen record: it goes there, searches, then forgets' },
       },
     },

@@ -37,7 +37,7 @@ export function chapterPages(world, id) {
 }
 
 // the readout's next moves, each by the chapter it is (gameworld-next's step ids); a move naming parts is each part's
-const MOVE = { req: 'build', composite: 'build', play: 'build', playthrough: 'build', room: 'feel', worldmap: 'levels', share: 'build', run: 'build', rerun: 'build', compile: 'build', adornment: 'adornment', intent: 'intent', target: 'intent', feel: 'feel', juice: 'feel', foes: 'foes', story: 'story', advice: 'intent', colour: 'world', front: 'interface' };
+const MOVE = { req: 'build', composite: 'build', play: 'build', playthrough: 'build', room: 'feel', worldmap: 'levels', share: 'build', run: 'build', rerun: 'build', compile: 'build', adornment: 'adornment', intent: 'intent', target: 'intent', feel: 'feel', juice: 'feel', foes: 'foes', story: 'story', advice: 'intent', colour: 'world', front: 'interface', credit: 'intent' };
 /** The chapter a next move is, or null (a review names parts: each its own; a wait names its chapter; a form ask its
  * field, which is a chapter's id). */
 export function chapterOfMove(move) {
@@ -52,7 +52,7 @@ export function chapterOfMove(move) {
 export const MOVE_STEPS = Object.freeze([...Object.keys(MOVE), 'goalpost', 'wait', 'form', 'review', 'advised']);
 
 // the readout's sections and advice, each by its chapter
-const SECTION = { intent: 'intent', composed: 'intent', concept: 'intent', feel: 'feel', juice: 'feel', numbers: 'systems', story: 'story', audits: 'build', fight: 'cast', first_frame: 'build', resonance: 'build', comparison: 'intent', compile: 'build', errand_proof: 'story', gauntlet_proof: 'levels', mainQuest: 'main-quest', loop: 'intent', goalposts: 'build' };
+const SECTION = { intent: 'intent', composed: 'intent', concept: 'intent', feel: 'feel', juice: 'feel', numbers: 'systems', story: 'story', audits: 'build', fight: 'cast', first_frame: 'build', resonance: 'build', comparison: 'intent', compile: 'build', errand_proof: 'story', gauntlet_proof: 'levels', mainQuest: 'main-quest', loop: 'intent', goalposts: 'build', credits: 'intent' };
 const ADVICE = { authorship: 'intent', sameness: 'intent', questions: 'intent', land: 'world', wcd: 'levels', qow: 'levels', mainQuest: 'main-quest', loop: 'intent' };
 // where a chapter's parts are drawn: its bible (the character book's chapters in the character bible, the foes in the cast sheet)
 // (equipment: a game that fights with guns has them played in its combat book, the gym; else the character bible)

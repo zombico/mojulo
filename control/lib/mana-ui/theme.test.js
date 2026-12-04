@@ -135,3 +135,15 @@ describe('the stage: more than one kind of excitement, and a show of them', () =
   });
 });
 
+
+// A LOAD'S FIGURE (the theme's `progress`): unsaid, a look reads and writes as it did; 'bar' hides the loader's share done
+describe('a load shown by its bar alone', () => {
+  it('a look that says progress bar hides the loader\'s figure; one that says nothing reads and writes as before', () => {
+    const plain = readTheme({ from: 'grim' }), bar = readTheme({ from: 'grim', progress: 'bar' });
+    expect(plain).not.toHaveProperty('progress');
+    expect(bar.progress).toBe('bar');
+    expect(themeCss(bar)).toContain('.mana-loader .mana-num{display:none}');
+    expect(themeCss(plain)).not.toContain('.mana-loader .mana-num');
+    expect(() => readTheme({ from: 'grim', progress: 'percent' })).toThrow(/progress is one of: figure, bar/);
+  });
+});

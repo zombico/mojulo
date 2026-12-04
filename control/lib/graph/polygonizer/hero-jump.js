@@ -23,7 +23,9 @@
  * reaching down only late in the fall), `dashPoised` (its ground dash, never off the floor: leaning in, streamlined,
  * the off knee forward with its foot swept back, the gun side's foot back on its toes, the arms on a clock face: the
  * gun's forearm at 4 o'clock, the off arm's at 7) and
- * `flinch` (a run-and-gun hero's blow taken: snapped back, arched, the arms flung up, the knees giving) and
+ * `flinch` (a run-and-gun hero's blow taken: snapped back, arched, the arms flung up, the knees giving),
+ * `wallSlide` (a run-and-gun hero's slide down a wall: the back to it, the off knee drawn up and bent with its sole to
+ * the wall, the gun side's leg hanging, the off hand flat to the wall behind) and
  * `runningJump` (a hurdler's leap out of the sprint and back into it: the lead leg out straight, the trail leg round at
  * the side, the trunk diving over the lead, the opposite arm reaching; its planted feet slide back at the run's `speed`,
  * so it plays between sprint cycles, the engine carrying the body on at that speed), and the ROLLS: `rollForward` (a
@@ -180,6 +182,71 @@ const BASE = {
       STAND,
       { t: 0.1, pose: { hinge: -20, spine: { sagittal: -0.35 }, shL: { pitch: -45, roll: -25 }, shR: { pitch: -30, roll: 25 }, elbowL: 45, elbowR: 50, ...legs(20, 35), head: { pitch: -25 } }, sink: 0.12, heel: 10, ground: 1 },
       { t: 0.7, pose: { hinge: -16, spine: { sagittal: -0.3 }, shL: { pitch: -40, roll: -22 }, shR: { pitch: -26, roll: 22 }, elbowL: 48, elbowR: 54, ...legs(22, 38), head: { pitch: -20 } }, sink: 0.13, heel: 5, ground: 1 },
+      end(),
+    ],
+  },
+  // THE WALL SLIDE, a run-and-gun hero's (a feel card's `jumps.wall`, held at its middle while the body clings,
+  // rules-platform.js): the back to the wall, the knee away from the gun arm (the left) drawn up and bent hard so its
+  // foot tucks back under the hip, the sole flat to the wall behind; the gun side's leg hanging nearly straight below
+  // it; the off hand reaching back, flat to the wall at the hip; the gun arm bent at the chest, free to fire out from
+  // the wall. Into it from the stand and back out to it, as a flight (the runtime plays its held middle alone).
+  wallSlide: {
+    seconds: 1.0,
+    keys: [
+      STAND,
+      { t: 0.2, pose: { hinge: 2, shL: { pitch: -18, roll: -24 }, elbowL: 16, shR: { pitch: 35 }, elbowR: 80, ...legs2(46, 124, 6, 10), head: { pitch: 4 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.8, pose: { hinge: 2, shL: { pitch: -18, roll: -24 }, elbowL: 16, shR: { pitch: 35 }, elbowR: 80, ...legs2(46, 124, 6, 10), head: { pitch: 4 } }, sink: 0, heel: 0, ground: 0 },
+      end(),
+    ],
+  },
+  // THE RISING CUT (the Star Saber's Moondragon, gameworld/star-saber.js: an uppercut with the saber): a crouch, the saber
+  // arm low and back by the hip; then the drive up off the floor, the arm sweeping up past the face to straight overhead,
+  // the trunk leaning back a little into the rise, the knee away from the saber arm (the left) driven up and the other leg
+  // trailing straight below, the free fist tucked at the chest, the chin up; held up through the rise, back to the stand
+  saberUppercut: {
+    seconds: 0.8,
+    keys: [
+      STAND,
+      { t: 0.16, pose: { hinge: 22, shL: { pitch: 20 }, elbowL: 100, shR: { pitch: -45, roll: 10 }, elbowR: 25, ...legs(40, 70), head: { pitch: 10 } }, sink: 0.18, heel: 0, ground: 1 },
+      { t: 0.28, pose: { hinge: 10, shL: { pitch: 35 }, elbowL: 115, shR: { pitch: 60, roll: 5 }, elbowR: 20, ...legs2(55, 70, 8, 28), head: { pitch: 0 } }, sink: 0, heel: 25, ground: 0 },
+      { t: 0.44, pose: { hinge: -6, spine: { sagittal: -0.12 }, shL: { pitch: 45 }, elbowL: 125, shR: { pitch: 165, roll: 0 }, elbowR: 8, ...legs2(85, 105, -8, 22), head: { pitch: -15 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.62, pose: { hinge: -6, spine: { sagittal: -0.12 }, shL: { pitch: 45 }, elbowL: 125, shR: { pitch: 165, roll: 0 }, elbowR: 8, ...legs2(85, 105, -8, 22), head: { pitch: -15 } }, sink: 0, heel: 0, ground: 0 },
+      end(),
+    ],
+  },
+  // THE DIVING CUT (the Star Saber's Lightning Step): a WIND-UP held in the air, coiled (the knees drawn up, the saber arm
+  // pulled back high over the shoulder, the free arm forward for balance, the eyes on the mark), then the strike: the
+  // trunk pitched into the dive, the saber arm driving forward and down along it, the legs trailing back; held through
+  // the dive, back to the stand at its end
+  saberDive: {
+    seconds: 1.0,
+    keys: [
+      STAND,
+      // (the wind-up, a BACKHAND's: the saber arm raised along where she will dash so its ELBOW leads, the forearm folded
+      // right back over it, the blade pointing behind her; the knees drawn up)
+      { t: 0.1, pose: { hinge: 6, shL: { pitch: 30 }, elbowL: 30, shR: { pitch: 75, roll: 5 }, elbowR: 70, ...legs(35, 55), head: { pitch: 8 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.2, pose: { hinge: 12, shL: { pitch: 50 }, elbowL: 40, shR: { pitch: 150, roll: 10 }, elbowR: 140, ...legs(70, 110), head: { pitch: 15 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.28, pose: { hinge: 16, shL: { pitch: 55 }, elbowL: 35, shR: { pitch: 160, roll: 10 }, elbowR: 150, ...legs(78, 120), head: { pitch: 18 } }, sink: 0, heel: 0, ground: 0 },
+      // (the lunge: the body streams out along the dash, the elbow still leading it, the blade still back)
+      { t: 0.45, pose: { hinge: 8, shL: { pitch: 30 }, elbowL: 90, shR: { pitch: 165, roll: 8 }, elbowR: 145, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
+      // (the BACKHAND: the forearm whipping out round the leading elbow, the blade sweeping from behind her to ahead,
+      // the free arm pulled back against it)
+      { t: 0.56, pose: { hinge: 8, shL: { pitch: -20 }, elbowL: 60, shR: { pitch: 170, roll: 4 }, elbowR: 85, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.66, pose: { hinge: 8, shL: { pitch: -35 }, elbowL: 45, shR: { pitch: 175, roll: 0 }, elbowR: 5, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
+      // (and led with: the blade out ahead along the dash through the rest of it)
+      { t: 0.72, pose: { hinge: 8, shL: { pitch: -35 }, elbowL: 45, shR: { pitch: 175, roll: 0 }, elbowR: 5, ...legs2(-8, 35, -22, 50), head: { pitch: -35 } }, sink: 0, heel: 0, ground: 0 },
+      end(),
+    ],
+  },
+  // THE TUCK AND SPIN (the Star Saber's Crescent Cutter): balled up, the knees pulled to the chest and the trunk curled over
+  // them, the chin in, the free arm hugging the shins, the saber arm held straight out so its blade is the spoke of the
+  // wheel the body turns in (the runtime turns her end over end); held through the spin, opened at its end
+  saberTuck: {
+    seconds: 0.7,
+    keys: [
+      STAND,
+      { t: 0.32, pose: { hinge: 35, spine: { sagittal: 0.3 }, ...legs(105, 140), shL: { pitch: 70 }, elbowL: 115, shR: { pitch: 85 }, elbowR: 5, head: { pitch: 25 } }, sink: 0, heel: 0, ground: 0 },
+      { t: 0.68, pose: { hinge: 35, spine: { sagittal: 0.3 }, ...legs(105, 140), shL: { pitch: 70 }, elbowL: 115, shR: { pitch: 85 }, elbowR: 5, head: { pitch: 25 } }, sink: 0, heel: 0, ground: 0 },
       end(),
     ],
   },

@@ -310,6 +310,9 @@ describe('an approach', () => {
     expect(beats[0].teach).toEqual(['move', 'look', 'jump', 'sprint']);
     expect(beats.find((b) => b.id === APPROACH.rest)).toMatchObject({ after: ambush, opens: true, tile });
     expect(approachLevel({ name: 'the old road', ridden: true }).level.glyphs.sketch.scenario.beats[0].teach[0]).toBe('dismount');
+    // (in sight: the ambush a tile up from the arrival, for a story that opens on it; the far half's otherwise)
+    expect(tile[1]).toBe(WORLD_MAP.size - 2);
+    expect(approachLevel({ name: 'the old road', inSight: true }).tile).toEqual([tile[0], 1]);
     expect(() => readSketch(level.glyphs.sketch, readGrid({ tile: level.glyphs.tile, plan: level.glyphs.plan }).plan)).not.toThrow();
   });
 });

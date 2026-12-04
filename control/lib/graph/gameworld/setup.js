@@ -17,12 +17,23 @@
  *   readSetup(setup, where?)     → errors[] (teaching)
  *   setupPicks(setup)            → the turn's picks it makes, the difficulty first ([] for none)
  *   withSetup(flow, setup)       → the flow, each of its level steps that says no picks of its own asking these
+ *   setupArt(setup, refs)        → the set-up, an option's picture that names one of the world's heroes (`art: 'hero'`
+ *                                  or `'costar'`, SETUP_ART) the ref it was made or adopted as (`refs`: { hero, costar })
  *
  * Pure. A world that says no set-up adds nothing.
  */
 import { readTurn, PICK_KEEPS } from '../game/turn.js';
 
 export const SETUP_KEYS = Object.freeze(['difficulty', 'picks']);
+/** The words an option's picture (turn.js `art`) may name one of the world's own heroes by: the runner gives it the ref. */
+export const SETUP_ART = Object.freeze(['hero', 'costar']);
+
+/** The set-up with each option's picture that names a hero of the world (SETUP_ART) the ref it stands as; else as it was. */
+export function setupArt(setup, refs = {}) {
+  if (!setup || !Array.isArray(setup.picks)) return setup;
+  const ref = (a) => (SETUP_ART.includes(a) && typeof refs[a] === 'string' ? refs[a] : a);
+  return { ...setup, picks: setup.picks.map((p) => (p && p.from && Array.isArray(p.from.options) ? { ...p, from: { ...p.from, options: p.from.options.map((o) => (o && typeof o === 'object' && typeof o.art === 'string' ? { ...o, art: ref(o.art) } : o)) } } : p)) };
+}
 /** The engine's tiers, each as a game says it when it says no words of its own. */
 export const DIFFICULTY_TIERS = Object.freeze({
   easy: Object.freeze({ name: 'Easy', about: 'Foes are slow to act and keep their distance.' }),

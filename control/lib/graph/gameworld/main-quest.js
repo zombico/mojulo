@@ -38,7 +38,7 @@ import { readGrid } from '../level/grid.js';
 
 // a glyph-map level's regions (glyph → name), read as its map reads them; none for another level, or for a grid the
 // world's own read refuses (that read says why)
-const GRID_WORDS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments'];
+const GRID_WORDS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs'];
 function glyphRegions(g) {
   if (!g || typeof g !== 'object' || (!g.regions && !g.plan)) return null;
   let G; try { G = readGrid(Object.fromEntries(GRID_WORDS.filter((k) => g[k] !== undefined).map((k) => [k, g[k]]))); } catch { return null; }
@@ -206,6 +206,7 @@ export const LAWS = Object.freeze([
   { law: 'varied', says: 'no two acts in a row are played as the same structure in the same place' },
   { law: 'buildable-first', says: 'the first beat can be made now: built, and played as a level the world holds or laid from its own words' },
   { law: 'periods-drawn', says: 'a period past the first is one the time facet draws (a chapter overlay); an era is not built yet' },
+  { law: 'planned-ready', says: 'a beat planned and not made yet (built: false) whose level the world now holds is made once its built: false is dropped (it is never dropped for you)' },
 ]);
 const SAYS = Object.fromEntries(LAWS.map((l) => [l.law, l.says]));
 
@@ -243,6 +244,9 @@ export function mainQuestLaws(Q, C = mainQuestContext()) {
   const first = parts[0].beats[0];
   // (a beat with no structure named is laid its own level at a run: main-quest-lay.js)
   law('buildable-first', first.built && (!first.as || (first.as.kind === 'level' && C.levels.includes(first.as.at))), `the first beat '${first.id}' is ${!first.built ? 'planned, not built' : first.as.kind !== 'level' ? `played as a ${first.as.kind}, not a level` : `a level the world does not hold ('${first.as.at}')`}`);
+  // a planned beat whose level has since been laid: it stays planned (a run never makes it) until its built: false goes
+  const ready = beats.filter((B) => !B.built && B.as && B.as.kind === 'level' && C.levels.includes(B.as.at)).map((B) => `'${B.id}' (level ${B.as.at})`);
+  if (beats.some((B) => !B.built)) law('planned-ready', !ready.length, `${ready.join(', ')} ${ready.length === 1 ? 'is' : 'are'} planned on a level the world holds now: drop ${ready.length === 1 ? 'its' : 'their'} built: false to have ${ready.length === 1 ? 'it' : 'them'} made`);
   if (Q.periods.length > 1) {
     const eras = Q.periods.slice(1).filter((p) => p.passage === 'eras').map((p) => p.id);
     law('periods-drawn', !eras.length, `${eras.join(', ')} ${eras.length === 1 ? 'asks' : 'ask'} for eras (time.passage=eras), which the time facet does not draw yet`);

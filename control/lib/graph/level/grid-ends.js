@@ -26,6 +26,7 @@
  */
 import { readGrid, placeDoors } from './grid.js';
 import { mapWay, mapItems } from './map-items.js';
+import { pathRanks, wayShape } from './path-ranks.js';
 import { levelHeight, tilePath } from '../era/out-tile.js';
 import { readZone, zoneOf } from './zones.js';
 import { levelGrid, readSketch, beatTile, LOOK } from './map-sketch.js';
@@ -38,9 +39,13 @@ export function gridEnds(level) {
   // (its approved segments' sketch lowered, map-sketch.js: the land the page lays)
   const G = levelGrid(level, 'level.grid'), T = G.tile, L = { seed: level.seed ?? 1, ...(G.rise ? { rise: G.rise } : {}) };
   const on = (x, y) => [r3(x), r3(y), r3(levelHeight(x, y, L))];
+  // (a path tile's ways as its page lays them: shaped by its rank, path-ranks.js wayShape; a junction's fillets are no
+  // tile's middle)
+  const ranks = level.ways === 'one' ? null : pathRanks(G);
+  const waysOf = (x) => tilePath(T, x.open, { ...wayShape(G, ranks, x), origin: [x.c * T, -(x.r + 1) * T], seed: L.seed }).filter((P) => !P.fillet);
   // (a tile's middle on its path: the path's point nearest its centre; an L's path is an arc, its centre off it)
   const mid = (x) => {
-    const P = x.kind === 'path' ? tilePath(T, x.open).flat() : [], o = [x.c * T, -(x.r + 1) * T];
+    const P = x.kind === 'path' ? waysOf(x).flat() : [], o = [x.c * T, -(x.r + 1) * T];
     const q = P.reduce((m, p) => (!m || Math.hypot(p[0] - T / 2, p[1] - T / 2) < Math.hypot(m[0] - T / 2, m[1] - T / 2) ? p : m), null) ?? [T / 2, T / 2];
     return on(o[0] + q[0], o[1] + q[1]);
   };
@@ -56,7 +61,7 @@ export function gridEnds(level) {
   // (a bend is walked along its arc: its quarter points too, in the order the way enters it)
   const along = (x, i) => {
     if (x.kind !== 'path' || x.shape !== 'L') return [mid(x)];
-    const A = tilePath(T, x.open)[0], o = [x.c * T, -(x.r + 1) * T], from = way[i - 1];
+    const A = waysOf(x)[0], o = [x.c * T, -(x.r + 1) * T], from = way[i - 1];
     const P = from && (Math.hypot(A[0][0] + o[0] - (from.c + 0.5) * T, A[0][1] + o[1] + (from.r + 0.5) * T) > Math.hypot(A.at(-1)[0] + o[0] - (from.c + 0.5) * T, A.at(-1)[1] + o[1] + (from.r + 0.5) * T)) ? [...A].reverse() : A;
     return [0.25, 0.5, 0.75].map((t) => { const q = P[Math.round(t * (P.length - 1))]; return on(o[0] + q[0], o[1] + q[1]); });
   };

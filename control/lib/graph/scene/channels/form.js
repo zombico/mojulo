@@ -282,6 +282,8 @@ const ENV_BODY = `
 export function formScript(cfg, { resample = false } = {}) {
   // (the beats' code only in a room with a beat: a room without one is byte for byte as it was)
   const NB = cfg.lights.filter((l) => l.beat).length;
+  // (a `lead` lamp, a great window that casts: first in the live set wherever the eye is, so the relief catches it)
+  const LEAD = cfg.lights.some((l) => l.lead);
   return `
 // --- form: a room's surfaces as material over its baked light (gen-7) ---
 const __mojForm = (function () {
@@ -470,7 +472,7 @@ ${cfg.reflect && cfg.sun ? `    // (a built thing out of doors is closed and dra
   const eye = new THREE.Vector3(), tmp = new THREE.Vector3();
   let lastPick = -1, lastT = -1;
   const pick = () => {
-    const want = lamps.map((l) => [l, ${cfg.sun ? 'l.r > 1e8 ? -1 : ' : ''}l.at.distanceToSquared(eye)]).sort((a, b) => a[1] - b[1] || a[0].i - b[0].i).slice(0, slots.length).map(([l]) => l);
+    const want = lamps.map((l) => [l, ${cfg.sun ? 'l.r > 1e8 ? -1 : ' : ''}${LEAD ? 'F.lights[l.i].lead ? -1 : ' : ''}l.at.distanceToSquared(eye)]).sort((a, b) => a[1] - b[1] || a[0].i - b[0].i).slice(0, slots.length).map(([l]) => l);
     const held = new Set(slots.map((s) => s.next || s.lamp));
     const free = slots.filter((s) => !(s.next || s.lamp) || !want.includes(s.next || s.lamp));
     for (const l of want) if (!held.has(l)) { const s = free.shift(); if (s) s.next = l; }

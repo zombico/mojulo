@@ -96,7 +96,7 @@ describe('the board world kind', () => {
 });
 
 describe('a board over a level\'s own ground', () => {
-  const battle = { figures: false, deploy: ['A1:D2'], party: [{ id: 'ayla', class: 'fighter' }, { id: 'bram', class: 'mage' }], foes: [{ id: 'g', foe: 'goblin', at: 'F6' }] };
+  const battle = { figures: false, deploy: ['A1:D2'], party: [{ id: 'ayla', class: 'fighter' }, { id: 'bram', class: 'mage' }], foes: [{ id: 'g', foe: 'goblin', at: 'G6' }] };
   const lay = async (manifest) => (await resolveWorldScene({ manifest, title: null })).payload;
 
   it('lies over a geocube\'s trail and a nature kit\'s alike, the level\'s own keys standing, no walking and no camera body', async () => {

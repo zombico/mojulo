@@ -60,6 +60,8 @@ const OUTDOOR = /^(isekai|nature|trail|map):/;
 export function placed(payload, F, node, { band = null, backdrop = true, outdoorOnly = false } = {}) {
   const inBand = (x, y) => !band || (x >= band[0] && x <= band[1] && y >= 0 && y <= band[2]);
   const keepFace = (f) => {
+    // (a painted backdrop's cards, matte-paint/: built by one tile for the whole map, kept whole wherever they stand)
+    if (f.group && /^isekai:(mound|planet)$/.test(f.group)) return true;
     if (f.group && BACKDROP.test(f.group)) return backdrop;
     // (only the outdoor dress is the band's: a building, its structure and its town are kept whole wherever they reach)
     if (outdoorOnly && !(f.group && OUTDOOR.test(f.group))) return true;

@@ -51,11 +51,24 @@ const GREEN_OF = Object.freeze({
   mediterranean: { street: 0.55, median: 0.5, park: 0.7, plaza: 0.6, court: 0.5, stride: 9, walk: 2.2, palms: 0.35, conifers: 0, shrubs: 0.4, trees: ['beech'], conifer: 'pine', palm: 'date' },
   'southeast-asia': { street: 0.6, median: 0.6, park: 0.9, plaza: 0.6, court: 0.6, stride: 9, walk: 2.2, palms: 0.5, conifers: 0, shrubs: 0.45, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
   'latin-american': { street: 0.55, median: 0.6, park: 0.85, plaza: 0.7, court: 0.5, stride: 9, walk: 2.2, palms: 0.25, conifers: 0, shrubs: 0.4, trees: ['schefflera', 'cherry'], conifer: 'fir', palm: 'coconut' },
+  // (the Asian metros': Seoul's and Shanghai's planes and ginkgo-less streets thin, Taipei's and the tropics' figs, palms)
+  seoul: { street: 0.35, median: 0.2, park: 0.85, plaza: 0.45, court: 0.4, stride: 10, walk: 2.6, palms: 0, conifers: 0.15, shrubs: 0.45, trees: ['cherry', 'beech'], conifer: 'pine', palm: 'date' },
+  taipei: { street: 0.5, median: 0.5, park: 0.9, plaza: 0.5, court: 0.4, stride: 9, walk: 2.4, palms: 0.25, conifers: 0, shrubs: 0.5, trees: ['schefflera', 'cherry'], conifer: 'fir', palm: 'coconut' },
+  shanghai: { street: 0.6, median: 0.45, park: 0.85, plaza: 0.55, court: 0.5, stride: 8, walk: 2.6, palms: 0, conifers: 0.1, shrubs: 0.45, trees: ['beech', 'cherry'], conifer: 'pine', palm: 'date' },
+  shenzhen: { street: 0.75, median: 0.7, park: 0.85, plaza: 0.55, court: 0.5, stride: 8, walk: 2.6, palms: 0.25, conifers: 0.1, shrubs: 0.45, trees: ['beech', 'cherry'], conifer: 'pine', palm: 'date' },
+  bangkok: { street: 0.5, median: 0.6, park: 0.9, plaza: 0.5, court: 0.5, stride: 9, walk: 2.2, palms: 0.45, conifers: 0, shrubs: 0.45, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
+  hanoi: { street: 0.7, median: 0.5, park: 0.9, plaza: 0.55, court: 0.5, stride: 8, walk: 2.2, palms: 0.2, conifers: 0, shrubs: 0.4, trees: ['schefflera', 'beech'], conifer: 'fir', palm: 'coconut' },
+  manila: { street: 0.5, median: 0.6, park: 0.85, plaza: 0.55, court: 0.5, stride: 9, walk: 2.2, palms: 0.55, conifers: 0, shrubs: 0.45, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
+  'kuala-lumpur': { street: 0.65, median: 0.7, park: 0.9, plaza: 0.6, court: 0.6, stride: 9, walk: 2.2, palms: 0.55, conifers: 0, shrubs: 0.5, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
+  jakarta: { street: 0.5, median: 0.6, park: 0.85, plaza: 0.55, court: 0.5, stride: 9, walk: 2.0, palms: 0.45, conifers: 0, shrubs: 0.5, trees: ['schefflera'], conifer: 'fir', palm: 'coconut' },
+  mumbai: { street: 0.55, median: 0.5, park: 0.8, plaza: 0.5, court: 0.45, stride: 9, walk: 2.0, palms: 0.4, conifers: 0, shrubs: 0.4, trees: ['schefflera', 'beech'], conifer: 'fir', palm: 'coconut' },
+  casablanca: { street: 0.55, median: 0.7, park: 0.7, plaza: 0.55, court: 0.4, stride: 10, walk: 2.2, palms: 0.6, conifers: 0, shrubs: 0.35, trees: ['acacia', 'schefflera'], conifer: 'fir', palm: 'washingtonia' },
+  cairo: { street: 0.55, median: 0.7, park: 0.7, plaza: 0.55, court: 0.4, stride: 10, walk: 2.2, palms: 0.5, conifers: 0, shrubs: 0.35, trees: ['acacia', 'schefflera'], conifer: 'fir', palm: 'date' },
   gulf: { street: 0.5, median: 0.85, park: 0.6, plaza: 0.6, court: 0.3, stride: 10, walk: 2.6, palms: 0.75, conifers: 0, shrubs: 0.3, trees: ['schefflera'], conifer: 'fir', palm: 'date' },
 });
 
 // the flavours whose cities drive on the left (the legacy flavours never said; traffic.js reads it)
-const LEFT_HAND = Object.freeze(['london', 'tokyo']);
+const LEFT_HAND = Object.freeze(['london', 'tokyo', 'bangkok', 'kuala-lumpur', 'jakarta', 'mumbai']);
 export function grammarFromFlavor(key) {
   const F = key ? CITY_FLAVORS[key] : null;
   if (key && !F) throw new Error(`city grammar: '${key}' is not a city flavour (${Object.keys(CITY_FLAVORS).join(', ')})`);

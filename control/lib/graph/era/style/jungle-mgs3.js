@@ -45,7 +45,7 @@ export const JUNGLE_MGS3 = Object.freeze({
   lumps: { octaves: [[0.42, 0.11], [0.2, 0.32], [0.07, 0.9]], banks: { h: 0.55, w: 3.2 } },
   site: { w: 40, d: 64, cell: 1 },
   focus: [{ name: 'trailhead', y: 7, r: 10 }, { name: 'fig-gate', y: 30, r: 10, gate: true }],
-  trail: { width: 1.9, fringe: 0.8, sway: [5, 0.08, 2.4, 0.19], x: 0.5, widthVary: 0.28, fringeVary: 0.6, dice: 3 },
+  trail: { width: 2.6, fringe: 0.8, sway: [5, 0.08, 2.4, 0.19], x: 0.5, widthVary: 0.28, fringeVary: 0.6, dice: 3 },
   cliff: { x: 3, talus: 2.5 },
   landform: { cell: 0.5, back: 12, throw: 9, face: 72, bed: 1.8, joint: 2.2, retreat: 0.3, scree: 0.25, keep: [7, 11], apronMin: 0.06 },
   rubble: { rock: 'granite', tone: '#9a9a80', unit: 1.4, maxScree: 160, boulders: 5, variants: 8, gate: { sizes: [1.6, 1.3], off: 2.6 }, pebbles: { perMetre: 1.2, size: [0.07, 0.18] } },

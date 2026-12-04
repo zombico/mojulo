@@ -92,6 +92,9 @@
  *                              from it or asks. It suggests and refuses nothing
  *   notYetFor(text)            → [{ id, name, like, waits, matched }] the types not made yet whose own words the text uses:
  *                              said to the person before anything is built
+ *   doorsFor(text)             → [{ id, name, like, door, cards, matched }] the games made at a door of their own, not on
+ *                              a rail (a walk through a place), whose words the text uses: where to go when no rail fits
+ *   DOORS                      those games: a row each, its words, its route in tools and the cards for each step
  *
  * THE PITCH — a gameworld's `rail`: the template the person's game starts from and where their game departs from it.
  * A record the producer keeps, never a page: it lays nothing on a level, and a world without one is unchanged.
@@ -296,6 +299,18 @@ export const RAIL_IDS = Object.freeze(Object.keys(RAILS));
 /** Game types built apart that no door makes a game from yet: said to the person, never offered as a rail. */
 export const NOT_YET = Object.freeze({});
 
+// THE DOORS — games made at a door of their own rather than on a rail: their route is a chain of tools any agent can walk,
+// so they are named where a rail would be (the producer's rail step, the rails card) when the ask's words point at them
+export const DOORS = Object.freeze({
+  'walk-a-place': Object.freeze({
+    name: 'a walk through a place',
+    like: 'a quiet walk through a home or a building, its things opened as they are found (a walking game, a memory walk, an exploration of rooms)',
+    words: Object.freeze(['walk', 'walking', 'wander', 'wandering', 'explore', 'exploring', 'exploration', 'memory', 'memories', 'walking-simulator', 'apartment', 'flat', 'home', 'house', 'cottage', 'rooms']),
+    door: "mint_building with level: { goal } (its rooms and pieces are the cues' anchors, said in its answer); a play block of read menus opened by use cues on its pieces, each counted once; a quiet score if wanted (create_beats); create_game from the level; export_game",
+    cards: Object.freeze(['house-concept', 'house-layout', 'building-level', 'play-guide', 'ui-menus', 'ui-cues']),
+  }),
+});
+
 const fail = (m) => new Error(`gameworld: rail${m}`);
 
 export function railOf(id) {
@@ -410,6 +425,7 @@ export function railShapes() {
   return {
     rails: RAIL_IDS.map((id) => `${id}: ${railShape(id)}`),
     notYet: Object.entries(NOT_YET).map(([id, N]) => `${id}: ${N.name}: ${N.like}. Not a game yet: ${N.waits}.`),
+    doors: Object.entries(DOORS).map(([id, D]) => `${id}: ${D.name}: ${D.like}. ${D.door} (cards ${D.cards.join(', ')}).`),
   };
 }
 
@@ -485,6 +501,13 @@ export function nearestRails(text, n = 3) {
     .filter((r) => r.matched.length).sort(byMatch).slice(0, n);
 }
 
+export function doorsFor(text) {
+  const t = norm(text);
+  return Object.entries(DOORS)
+    .map(([id, D]) => ({ id, name: D.name, like: D.like, door: D.door, cards: [...D.cards], matched: D.words.filter((w) => t.includes(` ${w} `)) }))
+    .filter((r) => r.matched.length).sort(byMatch);
+}
+
 export function notYetFor(text) {
   const t = norm(text);
   return Object.entries(NOT_YET)
@@ -512,7 +535,7 @@ export function readRail(v) {
   if (v.variant !== undefined && !RAILS[v.from].variants?.[v.variant]) throw pitchFail(`.variant is one of ${v.from}'s variants: ${Object.keys(RAILS[v.from].variants ?? {}).join(', ') || 'it has none'}`);
   if (v.size !== undefined && !SIZES[v.size]) throw pitchFail(`.size is the size called: ${SIZE_IDS.join(', ')}`);
   if (v.departs !== undefined) {
-    if (!isObj(v.departs)) throw pitchFail(`.departs is { ${Object.keys(TUNINGS).map((k) => `${k}?`).join(', ')} }: where their game leaves the template, a line each`);
+    if (!isObj(v.departs)) throw pitchFail(`.departs is { ${Object.keys(TUNINGS).map((k) => `${k}?`).join(', ')} }: where their game leaves the template, a line each, keyed by tuning${Array.isArray(v.departs) ? ' (not a list)' : ''}: departs: { ${Object.keys(TUNINGS)[0]}: '<how their game leaves it>' }`);
     for (const [k, w] of Object.entries(v.departs)) {
       if (!TUNINGS[k]) throw pitchFail(`.departs.${k} is not a tuning (${Object.keys(TUNINGS).join(', ')})`);
       if (typeof w !== 'string' || !w.trim()) throw pitchFail(`.departs.${k} is a line: ${TUNINGS[k]}, as their game has it`);

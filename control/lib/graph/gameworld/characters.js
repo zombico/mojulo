@@ -30,6 +30,8 @@
  *     hero?: {
  *       ref?,                                    // a hero made on its own (create_character), adopted: the run makes
  *                                              // none and pins this one; its own looks and motion play
+ *       called?,                                 // what the game's screens call the hero ("Warrior"): its label over
+ *                                              // its health, its mints' titles
  *       looks?: { body?, head?, hair?, colour?, underlayer?, base? },
  *       motion?,                                 // the feel (hero-vibe.js): vibe words, axes, custom clips
  *       actions?,                                // what it can do (actions.js)
@@ -50,6 +52,7 @@
  * Pure. `readCharacters` reads the shape alone (the world reader calls it, so it never reads the world back);
  * `resolveDirection(G)` hands the world's direction down onto a read world.
  */
+import { readHeroWardrobe } from './hero-wardrobe.js';
 import { readActorDials } from '../playscape/ui/scene-script.js';
 import { kitCard, languageCard, hasKitCard, hasLanguageCard } from './style-guide.js';
 import { poleOf } from '../era/style/pole.js';
@@ -110,7 +113,7 @@ const NOT_LOOKS = Object.freeze({
  * the systems numbered from the actions (mechanics.js): their stats and their HUD.
  * They share the world's `review` field with the world's own parts. */
 export const CHARACTER_PART_IDS = Object.freeze(['characters:direction', ...Object.keys(LOOKS_ELEMENTS).map((k) => `hero:${k}`), 'hero:base', 'hero:motion', 'hero:actions', 'hero:adornment', 'equipment', 'mechanics:stats', 'mechanics:hud']);
-const HERO_KEYS = ['ref', 'name', 'looks', 'motion', 'actions', 'adornment', 'actor'];
+const HERO_KEYS = ['ref', 'name', 'called', 'looks', 'motion', 'actions', 'adornment', 'actor', 'wardrobe'];
 const KEYS = ['direction', 'hero', 'costar', 'cast', 'casting', 'folk'];
 // the CO-STAR's page: a second hero the player may play in the hero's place (a run and gun's pair)
 const COSTAR_KEYS = ['ref', 'name', 'variant'];
@@ -293,7 +296,7 @@ export function readCharacters(C) {
     if (!isObj(C.hero)) throw err(`hero is { ${HERO_KEYS.join(', ')} }`);
     for (const k of Object.keys(C.hero)) {
       if (!HERO_KEYS.includes(k)) throw err(`hero.${k} is not part of the hero's page (${HERO_KEYS.join(', ')})${NOT_LOOKS[k] ? `; ${NOT_LOOKS[k]}` : LOOKS_ELEMENTS[k] ? `; ${k} is a looks page (hero.looks.${k})` : ''}`);
-      if (k !== 'looks' && k !== 'ref' && k !== 'name' && C.hero[k] !== undefined && !isObj(C.hero[k])) throw err(`hero.${k} is an object`);
+      if (k !== 'looks' && k !== 'ref' && k !== 'name' && k !== 'called' && C.hero[k] !== undefined && !isObj(C.hero[k])) throw err(`hero.${k} is an object`);
     }
     if (C.hero.ref !== undefined && !(typeof C.hero.ref === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(C.hero.ref))) throw err('hero.ref is the sketch ref of a hero made with create_character (the run adopts it and makes none)');
     out.hero = {};
@@ -304,11 +307,18 @@ export function readCharacters(C) {
       if (C.hero.ref === undefined) throw err(`hero.name '${C.hero.name}' is found by design_game, which writes its ref beside it; a world read without it names hero.ref`);
       out.hero.name = C.hero.name;
     }
+    // (what the game's screens call the hero, as the co-star's `name` is: its label over the health, its mints' titles)
+    if (C.hero.called !== undefined) {
+      if (typeof C.hero.called !== 'string' || !C.hero.called.trim() || C.hero.called.trim().length > 24) throw err('hero.called is what the game calls the hero, in words (24 letters at most): "Warrior"');
+      out.hero.called = C.hero.called.trim();
+    }
     if (C.hero.looks !== undefined) out.hero.looks = readLooks(C.hero.looks);
     if (C.hero.motion !== undefined) out.hero.motion = readMotion(C.hero.motion);
     if (C.hero.actions !== undefined) out.hero.actions = readActions(C.hero.actions);
     if (C.hero.adornment !== undefined) out.hero.adornment = readAdornment(C.hero.adornment);
     if (C.hero.actor !== undefined) out.hero.actor = actorOf(C.hero.actor, 'hero.actor');
+    // (the outfits the player may dress the hero in, cosmetic: hero-wardrobe.js)
+    if (C.hero.wardrobe !== undefined) out.hero.wardrobe = readHeroWardrobe(C.hero.wardrobe, (m) => err(`hero.${m}`));
   }
   // THE CO-STAR (a run and gun's pair): a second hero made on its own and adopted (`ref`), its `name` the screens say, the
   // feel's `variant` it plays (feel/cards.js: how it plays, a saber in place of the buster); a level laid with it stands

@@ -23,7 +23,20 @@ Pointers only; each target carries its own design notes.
   page and in each engine installed and scores each shot. Gates are advisory and need `MOJULO_GODOT` / `MOJULO_BLENDER` /
   `MOJULO_UNREAL` / `MOJULO_UNITY`; CI's `godot` job runs Godot's legs (the handoff, a humanoid's import, the visual
   gate's) on a pinned Godot; the others run locally. No outside engine runs a game: the game runtimes (Godot's,
-  Roblox's, Unity's) are retired, and the web build, on mojulo's own runtime, is the game.
+  Roblox's, Unity's) are retired, and the web build, on mojulo's own runtime, is the game. The frame law
+  ([era/frame-law.js](../control/lib/graph/era/frame-law.js), `scripts/frame-law.mjs`) reads one rendered frame as a
+  look (its values, its colour, its sky, its far against its near, where its detail sits) and holds it to a look's bands
+  for the shot it was taken with; advisory, a look's measure and never its verdict. The stylised day it measures is a set
+  of cube words, each opt-in: the air ([era/cube-air.js](../control/lib/graph/era/cube-air.js)), the sky
+  ([era/cube-sky.js](../control/lib/graph/era/cube-sky.js)), `light.turn` and `light.glow` (`era/look-facets.js`
+  `rampFrom`), `calm` (the frame pass's near) and `frames` (`playscape/hero-chase.js`, `gameworld/levels.js`), worn
+  together by the `bright-meadow` geocube on the `stylised-day` look.
+- A trail's ground and how it is worn: the ribbon (`era/nature.js` `trailFaces`, its lanes cut across for a grade; a
+  glyph map's ways shaped as worn in `era/out-tile.js` `tilePath`, ranked in `level/path-ranks.js`), the grade library
+  (`era/isekai.js` `TRAIL_GRADES`: how each kind of way wears, by surface and rank), its wear in its world
+  ([era/trail-wear.js](../control/lib/graph/era/trail-wear.js) `TRAIL_WEARS`: snow, regolith, dust, sand, loam; prints,
+  puddles, leaves, banks and drifts, `nature.js` `trailBerms`) and a gritty trail's dress (`era/trail-dress.js`:
+  patches, spill, bands, the surface words). All gen-6; the form render reads its own (`form/land-read.js`).
 - The play runtime (mojulo's own engine, every game's: the world step and collision, the character controllers and the
   one jump every feel template tunes, the event bus the mechanics lower onto, navigation, mana-ui, three.js drawing; one
   source for Node and the page, `worlds/controllable/compose.js`), what sits on top, where an agent extends it and its
@@ -146,6 +159,11 @@ Pointers only; each target carries its own design notes.
   locked pitch stored on its rail's starter level by [gameworld/pitch-start.js](../control/lib/graph/gameworld/pitch-start.js),
   and the first unit proposed to the director by [gameworld/hand-off.js](../control/lib/graph/gameworld/hand-off.js):
   [docs/zero-to-level-one.md](zero-to-level-one.md).
+- The credits (who made a game, read from the recipe, never written by hand): [gameworld/credits.js](../control/lib/graph/gameworld/credits.js)
+  (the roll from the intake's placed material and the creator's verdicts, the studio's work in one line, quick or
+  detailed; on the game's front by the runner), [game/game-credits.js](../control/lib/graph/game/game-credits.js) (a game
+  manifest's own: the export's `credits.json`, an arena game's about page), the operator's kept name in
+  [db/repositories/app-settings.js](../control/lib/db/repositories/app-settings.js); the `gameworld-credits` card.
 - The home producer (someone's own room, home, house, plans or shop, before it is made): [home/producer.js](../control/lib/graph/home/producer.js)
   (`mint_building({ start })`), its rails [home/rails.js](../control/lib/graph/home/rails.js) and what they bring
   [home/intake.js](../control/lib/graph/home/intake.js); the steps are the `home-producer` routing card's.
@@ -229,6 +247,14 @@ Pointers only; each target carries its own design notes.
 - Hijack City (the open city's crime game, a starter for a GTA-like: the `hijack-city` rail and its starter,
   [gameworld/hijack-city.js](../control/lib/graph/gameworld/hijack-city.js), the `open-city-crime` genre):
   [docs/hijack-city.md](hijack-city.md).
+- Machi, towns from Asian principles (the geotown's `plan: 'machi'`, not its North American plot of yards and lawns):
+  [docs/machi.md](machi.md), [geotown/machi/](../control/lib/graph/geotown/machi/) (pieces, lots, surfaces and regions
+  as rows, `plan.js`; a layout of pieces whose lanes join their neighbours, rows round the corners, the lots' own plans,
+  the terraced paddies and the ports, `design.js`; its principles as laws, `laws.js`; its buildings in their lots'
+  frames, the townhouse, the storehouse, the free-standing house and the shrine, `build.js`). A geocity lays one in a
+  neighbourhood (`geocity/towns.js`); the Asian metro cards (`geocity/metro.js`, a card a region) give a share of their
+  neighbourhoods to urban machi themselves, with apartment estates beside them (`geocity/estate.js`); a tier-one Chinese
+  card lays urban villages instead (`geocity/village.js`).
 - Quest open worlds: [docs/quest-open-world.md](quest-open-world.md) (the WCD's opposite pole: a geocity's regions
   joined sideways, never gated on the way on; a `design_game` world's `qow`; its principles as laws). The metro it is
   laid on: [geocity/](../control/lib/graph/geocity/) (the geocube's `show: 'geocity'`: major streets first, rings, roads,

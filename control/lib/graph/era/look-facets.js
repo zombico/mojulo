@@ -71,11 +71,30 @@ const mixHue = (a, b, t) => { const d = ((b - a + 540) % 360) - 180; return (a +
  * A ramp of n stops round a colour, shadow to light: the darkest a cool colour (leaning `cool` of the way toward
  * `shadow`, a hue), never black; the middle the colour itself; the lightest warmed toward `light` (a hue) and paled.
  * `sat` scales its saturation.
+ *
+ * `turn` ({ key, shade, lit, hold }, a stylised day's: era/frame-law.js `shade-turns`): the ramp TURNED by the light
+ * instead. Its dark stops turn AWAY from the key's hue (`key`, HSL degrees) by up to `shade` degrees at the darkest (a
+ * green toward blue-green, a warm earth toward red), keeping `hold` of its saturation; its light stops turn toward the
+ * key by up to `lit` degrees at the lightest, never past it (a green toward yellow-green, a warm earth toward gold). Every colour's shade its own, never one hue for all. Absent, the ramp as it was.
  */
-export function rampFrom(rgb, n = 5, { shadow = 222, light = 48, sat = 1, cool = 0.6, lo = 0.13, hi = 0.86 } = {}) {
+export function rampFrom(rgb, n = 5, { shadow = 222, light = 48, sat = 1, cool = 0.6, lo = 0.13, hi = 0.86, turn = null, lift = 1 } = {}) {
   const [h, s0] = toHsl(rgb), s = clamp(s0 * sat, 0.04, 1), [, , l0] = toHsl(rgb);
+  // (`lift` under 1 eases the light half up: its middle stops nearer `hi`, so a face lit short of the full sun still
+  // reaches near the top: a stylised day's glow, era/geocube.js `light.glow`. At 1, the ramp as it was)
+  const up = (u) => (lift === 1 ? u : Math.pow(u, lift));
+  // (turned: which way is away from the key, for this colour)
+  const away = turn ? ((((h - turn.key + 540) % 360) - 180) >= 0 ? 1 : -1) : 0;
   return Array.from({ length: n }, (_, i) => {
-    const t = n === 1 ? 0.5 : i / (n - 1), l = t <= 0.5 ? lo + (l0 - lo) * (t / 0.5) : l0 + (hi - l0) * ((t - 0.5) / 0.5);
+    const t = n === 1 ? 0.5 : i / (n - 1), l = t <= 0.5 ? lo + (l0 - lo) * (t / 0.5) : l0 + (hi - l0) * up((t - 0.5) / 0.5);
+    if (turn) {
+      // (toward the key by `lit` degrees at the lightest, never past it; away from it by `shade` at the darkest)
+      const toKey = Math.min(turn.lit, Math.abs(((h - turn.key + 540) % 360) - 180));
+      const hue = ((t < 0.5 ? h + away * turn.shade * (1 - t / 0.5) : h - away * toKey * ((t - 0.5) / 0.5)) + 360) % 360;
+      // (its colour held into the shade by `hold`, and into the light better than a plain ramp keeps it: a lit stylised
+      // colour is a bright colour, not a pale one)
+      const sat2 = t < 0.5 ? clamp(s * (turn.hold + (1 - turn.hold) * (t / 0.5)), 0.08, 1) : s * (1 - (t - 0.5) * 0.35);
+      return toRgb([hue, sat2, clamp(l, 0.06, 0.95)]);
+    }
     const hue = t < 0.5 ? mixHue(h, shadow, cool * (1 - t / 0.5)) : mixHue(h, light, (t - 0.5) * 0.4);
     const sat2 = t < 0.5 ? clamp(s * (0.55 + 0.45 * (t / 0.5)), 0.08, 1) : s * (1 - (t - 0.5) * 0.7);
     return toRgb([hue, sat2, clamp(l, 0.06, 0.95)]);

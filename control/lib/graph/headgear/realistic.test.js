@@ -100,8 +100,28 @@ describe('headwear on the realistic head', () => {
     expect(reach(T.M)).toBeGreaterThan(Math.max(...T.made.crown[0]) + 0.5 * HEADWEAR.travelerHat.brim.len);
     expect(Math.max(...Wz.M.vertices.map((p) => p[2]))).toBeGreaterThan(top + 0.6 * HEADWEAR.wizardHat.cone.len);
   });
+  it('the great helm: the head and hair shut in, the plate round the whole head from under the chin, a dark slit and a bar on it; the same twice', () => {
+    const W = HEADWEAR.greatHelm, ears = [[0.08, 0, 1.6], [-0.08, 0, 1.6]], cloud = { ...H.cloud, ears };
+    const B = buildHeadwear(cloud, { ...H, face }, W), law = headwearGaps({ ...H, cloud, made: B.made });
+    expect(law.through).toBe(0);
+    expect(volumes(B.M).every((v) => v > 0)).toBe(true);
+    // (the plate under the chin and all the way round: in front of the face, beside the ears and behind the head)
+    const plate = inGroup(B.M, W.group);
+    expect(Math.min(...plate.map((p) => p[2]))).toBeLessThan(face.chin);
+    const at = (fn) => plate.some((p) => p[2] > face.chin && p[2] < face.nasion && fn(p));
+    expect(at((p) => p[1] > 0.09) && at((p) => p[1] < -0.07) && at((p) => p[0] > 0.085) && at((p) => p[0] < -0.085)).toBe(true);
+    // (the ears inside it: none of the plate's points beside them in under their reach)
+    expect(plate.filter((p) => Math.abs(p[2] - 1.6) < 0.01 && Math.abs(p[1]) < 0.01).every((p) => Math.abs(p[0]) > 0.08)).toBe(true);
+    // (the slit dark across the eyes, the bar down the middle under it, both in front of the plate)
+    const slit = inGroup(B.M, W.visorGroup), bar = inGroup(B.M, W.trimGroup).filter((p) => p[2] < face.nasion - 0.02 && p[1] > 0);
+    expect(Math.max(...slit.map((p) => p[2]))).toBeLessThan(face.nasion + 0.01);
+    expect(Math.min(...slit.map((p) => p[2]))).toBeGreaterThan(face.nasion - 0.02);
+    expect(bar.length).toBeGreaterThan(0);
+    expect(Math.max(...bar.map((p) => Math.abs(p[0])))).toBeLessThan(0.02);
+    expect(JSON.stringify(buildHeadwear(cloud, { ...H, face }, W).M.vertices)).toBe(JSON.stringify(B.M.vertices));
+  });
   it('the cards lower to the headwear word on the realistic body from the hero laws 23, and refuse it before', () => {
-    for (const id of ['circlet', 'bandana', 'travelerHat', 'wizardHat']) {
+    for (const id of ['circlet', 'bandana', 'travelerHat', 'wizardHat', 'greatHelm']) {
       const worn = withHeadgear({ form: 'realistic', palette: { Helmet: '#112233' } }, 'realistic', id);
       expect(worn.headwear).toBe(id);
       expect(worn.hair).toBeUndefined();

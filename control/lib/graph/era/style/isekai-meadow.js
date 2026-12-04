@@ -4,7 +4,7 @@
  * machine checks live in isekai.test.js. Draft agreed with the operator 10-04.
  *
  * The site, the trail, the cliff's geology and the grass placement are the nature trail's (nature.js reads the same
- * fields); what differs is how everything is DRAWN: a locked palette, pixel-locked rocks and cliffs, hats.
+ * fields); what differs is how everything is DRAWN: a locked palette, pixel-locked rocks and cliffs.
  */
 import { SWATCHES } from './swatches.js';
 
@@ -15,7 +15,7 @@ export const ISEKAI_MEADOW = Object.freeze({
     'A locked palette: every colour on the ground, the trees and the far layers sits on one of the card\'s ramps; light moves a colour along its ramp, never off it.',
     'Rocks and cliffs are pixel-locked: drawn only in their ramp\'s stops, unlit, the light in the choice of tile — a lit tile or a shade tile per facet, by the sun and its cast shadow.',
     'Shadows are a colour: the darkest stop of every ramp is a cool teal or blue, never black.',
-    'Things that stand in the grass wear a hat: a boulder\'s top is a grass cap with a ragged fringe hanging round its rim; every cliff lip hangs the same fringe over its face.',
+    'A rock is rock to its top and a cliff lip is the land\'s edge: no grass cap on a stone and no fringe hung over a lip, so each reads right from every side.',
     'Big flat shapes: a boulder is a few broad facets lofted to a flat top; a cliff is its geology\'s benches and faces, banded by strata, not noise.',
     'The sky is the brightest thing, then the far layers, then the sunlit grass, then the shade.',
     'Depth by painted layers: each far ridge owns its colour from the far ramp; the haze is thin.',
@@ -52,7 +52,7 @@ export const ISEKAI_MEADOW = Object.freeze({
   // width wanders ± `wander` of itself at `freq` a metre; strips every `step` m, a tile every `scale` m along the trail,
   // `lift` m over the ground (over the ribbon's 5 cm)
   trailBlend: { width: 0.32, wander: 0.3, freq: 0.3, step: 0.75, scale: 1.6, lift: { bleed: 0.054, over: 0.057 } },
-  trail: { width: 2.2, fringe: 0.8, sway: [6, 0.07, 3, 0.17], x: 0.5, widthVary: 0.22, fringeVary: 0.55, dice: 1 },
+  trail: { width: 3, fringe: 0.8, sway: [6, 0.07, 3, 0.17], x: 0.5, widthVary: 0.22, fringeVary: 0.55, dice: 1 },
   lumps: { octaves: [[0.5, 0.06], [0.18, 0.2], [0.05, 0.7]], banks: { h: 0.25, w: 2.4 } },
   cliff: { x: 2.5, talus: 3 },
   slope: { rock: 0.6 },

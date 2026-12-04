@@ -44,6 +44,8 @@ export const CYCLE_PALETTES = {
   ebikeGrey: { paint: '#5a6068', trim: '#2a2d31', glass: '#2a3640', rubber: '#1c1d1f', chrome: '#b6bbc0', light: '#f4f0e4' },
   // an auto rickshaw's green body and yellow roof are its paint (one colour a machine: the roof its trim's dark)
   tuktukGreen: { paint: '#2f8a45', trim: '#1f2224', glass: '#2a3640', rubber: '#18191b', chrome: '#b8bdc2', light: '#f4f0e4' },
+  // a Philippine tricycle's town colour, its machine painted to match its cab
+  trikeRed: { paint: '#b8312a', trim: '#24262a', glass: '#2a3640', rubber: '#18191b', chrome: '#c3c8cc', light: '#f4f0e4' },
   // a pedicab's blue frame and its hood
   rickshawBlue: { paint: '#2b5aa0', trim: '#232527', glass: '#2a3640', rubber: '#1c1d1f', chrome: '#b6bbc0', light: '#f4f0e4' },
   // the looks' palettes (cycle-looks.js)

@@ -341,6 +341,135 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **Their lines:** each says one thing before the region's dragon is freed and another once its shard is held.
   - **Every town's priest** is the Amber's keeper, Brother Amberin or Sister Amberine as the game's dice roll them
     (`recurring` takes `he` + `she`, as a named person does).
+- **Level 1 built and walked alone** (the fixes making Lagoona's first region its own game):
+  - **A level's run takes no linked level** (`gameworld/chapters.js` `chapterSteps`): a chain's level names the next
+    by its ref (a way out, a gate), so one level's run had taken the whole chain and every town's folk (113 of 123
+    steps for the coast road). Another level is never a need.
+  - **A skin's hero steps made as the hero they copy** (`design-game.js` `HERO_STEP`, `made.js` `MADE_KEY`): the
+    wardrobe's steps had fallen through to the gear door.
+  - **Rhayu made:** in the anime head's words (a stout build, short hair). `tune: 'stout'` and `crew` were refused
+    there, so he was never made.
+  - **The walk steers a camera-moved body in the camera's frame** (`scene/scene-three.js`, the capture bridge's
+    waypoint walker): a body that moves in the camera's or the world's frame (`rule.move`) takes the target's direction
+    there as its forward and side, read each tick. The tank steering the walker had (turn to it, then go) walked a
+    camera-moved hero off at an angle wherever the camera did not face its way, so only levels laid along the camera
+    were proved. Every page's capture bridge carries it, so the emission pins moved (re-pinned, dated).
+  - **A zone page's way on first** (`gameworld/levels.js` `stageWays`): its gates that lead on along the region's
+    route come first, the nearest first, then the ways back, so the walk that proves it (its first way out) takes the
+    way on and never the gate it was entered by.
+  - **An exported skin downloads only when worn** (`scene/channels/controllable/index.js` `poolFigureBuffers`): with
+    skins in the bank, a buffer is pooled only where the hero's own figures use it; a skin's clothes stay in its own
+    files, never in the pool every page fetches.
+- **Ceres opens on foot, in an exile's cloak** (the first playtest):
+  - **A skin worn as the story's opening** (`hero-wardrobe.js` `opening: { level, until }`, `wearOpening`; `runner.js`):
+    a skin can be the outfit a level starts the hero in, whatever the wardrobe holds. The pilot plays its copies
+    (`<figure>-in-<skin>`), and the hero's own figures are built beside them (`wears`). On the story flag `until`, the
+    level re-dresses the hero in their own outfit with a puff of smoke.
+  - **A cast op that re-dresses** (`worlds/controllable/cast.js` op `wear { figures }`): a character's body and its
+    combat figures follow the map, in place, mid-play. The page builds each figure a character `wears` before play, so
+    the change is instant (`scene/channels/controllable/index.js`).
+  - **The coast road opens on a scene; play starts in the fight:**
+    - Artesia comes home alone with her sword, in the exile skin: no horse and no fairy yet. Ramba joins at the harbour
+      village.
+    - The level opens on the encounter (the `robe-off` moment, `when: { start: true }`, once). She walks up the road in
+      the cloak; Rhayu cries for help, goblins on him; she casts off the cloak mid-scene (`emit: 'flag:robe-off'`), and
+      the camera is handed back in her own outfit, in front of the fight. The goblin up first is held on its mark while
+      the scene plays (a walk that stays) and handed back to its mind as it ends.
+    - The ambush stands a tile up from where she arrives, in sight of it (`world-map.js` `approachLevel` `inSight`).
+    - Carried in already cast off (the road walked back to), she wears her own from the start (`flag-carried:<until>`).
+    - **Her swings after the cloak** (`hero-wardrobe.js` `dressedLater`, `worlds/world-scene.js`): a figure is baked its
+      swings by the body that fights in it, read off what that body wears and draws. Her own outfit, worn only once the
+      cloak is cast off, matched no body, so it was baked none, and every strike after the cast-off played no attack. A
+      body that wears figures to come is now read again as it will be dressed (its `wear` reaction's map), so what it
+      wears later is baked as what it wears now.
+  - **No vignette over play** (`artesia.js` `ceresWorld` `ui.theme`): Ceres's interface keeps the world's look (the
+    storybook preset an action RPG starts from) without its overlay. That vignette is drawn whenever the HUD is up,
+    which in an action game is always, so it darkened the screen's edges throughout play.
+  - **The rail casts its foes** (`pitch-start.js`): the Fable of Artesia rail now applies its casting call when it
+    pitches the world. Its levels had no foes, so the ambush on the coast road stood empty and nothing happened.
+- **The posed cape on a library's clips** (`polygonizer/cape-poses.js` `posedCapePacked`, `worlds/world-scene.js`
+  heroFigure), after the posed coat's principles on the fallen-angel rail:
+  - **The fault:** a cape or a cloak (`cloak`, `fit: 'cape'`) hangs on strings of its own bones, and an outside
+    library's clip knows none of them. The retarget hung each on the bone nearest it (`rig-tpose.js` tposeFrames), and
+    on Artesia all of them rode the neck through their neighbours: in play her cape was a board that nodded with her
+    head, the same in every pose.
+  - **The law:** each library clip carries a cape by its family, as a posed coat's hinges are set (`coat-poses.js`
+    coatFamily). It is framed from the trunk (the torso, else the pelvis, the neck or the head), so it turns with the
+    chest and never the head, and it is swung back about its top by its family's angle (`CAPE_POSE`): 3° at a stand, 10°
+    behind a gait, 24° off the legs on a run, 14° in a fight, 30° flown on a jump. The whole cape turns as one piece,
+    since a body drawn as rigid parts (every hero but a realistic one skin) opens a gap wherever two strings turn apart.
+  - **Kept:** a hero's own clips (their baked flow) and a hero with no cape, byte for byte.
+  - **Ceres:** the exile's cloak is worn off the arms (`arms: false`, as her own cape is), so they swing outside it
+    rather than through it, where the cloth on them had torn into shards at her sides.
+- **One attack button: the cut string** (`worlds/controllable/combat-melee.js` CUT_STRING, `cutString`): a hero moved by
+  the world or the camera (an action game's, Artesia) strikes on one button, its presses running a string of cuts in
+  turn: the forehand, the backhand, the overhead to finish, whatever the stick holds. A press inside the window after a
+  cut takes the next, a pause starts the string again, and a press made while a cut still swings is kept for its end, so
+  a mashed button strings its cuts. The cuts are the variation, never a choice. Before, under such movement every held
+  direction struck the thrust and the string was capped at two. A rule may name its own string (`cutString`), or none
+  (`false`); a hero that steers its own facing keeps the cut by the stick.
+- **A sword that cuts what it is made to cut** (`worlds/held-strike.js` `armHeld`, `BLOW_OF`): a foe's health is the
+  hero's blows it takes times a blow (`foes/vocab.js` HERO.blow), but a plain held strike (no moveset to weigh its
+  blows) landed its class's raw damage: a sword's 2 against a goblin's 60, thirty cuts a goblin, and a string never
+  felled one. A plain held strike now lands the hero's blow by its class (a normal blade's cut one blow, a light's half,
+  a heavy's one and a half). A moveset weighs its own, as it did.
+- **A foe's own toughness** (`foes/resolve.js` `downs`, a bestiary entry's `downs`): the hero's blows it takes to fall,
+  1 to 20, over its class's at its rank. Absent, the class's. And a bestiary entry's `hp` (`gameworld/foes.js`
+  standFoe): its health as the game plays it, a number the designer names, over the class's, the rank's and the
+  genre's.
+- **Ceres's bands** (`artesia.js` `ceresBand`, `CERES_BAND`; `world-map.js` `approachLevel` `waves`): its goblins stand
+  at 50 health (three cuts of her sword, a whole string), the coast road's ambush stands three and four more come after
+  them, and each of Lagoona's fights with grunts stands two more of them. Its elite is pinned (`CERES_ELITE`): the orc
+  captain with his spiked staff, whatever the casting call would choose (the candidate's casting now picks an unskinned
+  lurker for that role).
+- **The outline round a face's marks no more** (`scene/channels/controllable/index.js` `__inkRigPart`): a figure's ink
+  hull on the page took every face of a part, the marks too (an eye's lenses, the strokes, the mouth's interior), so the
+  eyes wore shards of ink and the mouth a doubled line. It now takes a part's outlined faces alone (`inkFaces`), as the
+  rig preview and the GLB's baked ink do.
+- **A firmer nose stroke** (`polygonizer/anime-sculpt.js` `noseWeight`): the anime face's sculpt names the nose line's
+  weight (0.5 to 2.5), beside its length (`noseLine`). Artesia's line is a little longer and heavier (1.3, 1.8), so the
+  shade under and beside her nose reads.
+- **The HUD tells where, not what** (the second playtest: never spoil what is coming):
+  - **The way on** (`level/guide.js` `HIDDEN`): a fight, a find, a secret or a climax is shown as the place it is in
+    (the segment's name, with the bearing and the metres), never as what waits there. "An ambush on the coast road" is
+    "The coast road"; "The first zone's captain holds the drowned ruins" is "The drowned ruins". Its words stay the
+    book's (the journey's `say`). A traverse, a climb, a vista and a meet keep theirs.
+  - **No count of who is coming** (`gameworld/foes.js`): the wave a fight's falls wake comes without its banner ("2
+    more are coming"); they are seen as they come.
+  - **A scene hides the whole HUD** (`scene/channels/scene-channel.js`): the game UI's HUD (its hearts, its radar, its
+    objective: the HUD grammar's `.moj-hg` and mana-ui's `#moj-mana-hud`) steps aside while a scene plays, as the page's
+    own did. Never the talk box, which is a mana-ui root of its own (its choices are pressed in the scene).
+- **The hero's wardrobe: cosmetic skins** (`gameworld/hero-wardrobe.js`; `characters.hero.wardrobe`):
+  - **The word:** `{ <id>: { name, unlock?, looks } }`. A skin's looks are an outfit build, colours, hair and a headgear
+    word over the hero's own, never the body. So its rig is the hero's, and every clip the hero plays (the library's,
+    retargeted by bone) plays on it.
+  - **The run:** it makes a copy of each hero the levels play (drawn, sheathed, each weapon held) in each skin. Each
+    level carries the skins' figures beside the hero's, and the pilot maps each of its own figures to them (`skins`).
+  - **Worn before a level, never in one** (`wornSkin`): a level is made in the skin worn. Its figures are the hero's own
+    names pointed at the skin's bodies, and every other skin is left out, so the page plays its hero as ever and
+    carries one outfit. `resolveWorldScene` takes `skin`, and the world route `?skin=`; none worn, the hero's own and no
+    skin at all.
+  - **An export** (`skinBakes`) bakes every skin's figures to their own files under `assets/figures/`, shared by every
+    level. They are never fetched up front: the page's loader takes the worn skin's files in place of the hero's, from
+    its address.
+  - **The shell:** a wardrobe on the level list (plain and mana-ui), between levels. Each skin is worn once its
+    `unlock` gate holds in the store (the gate a level takes, checked by the game manifest). The one worn is kept with
+    the settings, and each level is asked for in it.
+  - **Ceres (`ARTESIA_WARDROBE`):** six skins for Artesia over her own body, face and golden bob.
+    - Parade Dress, from the start.
+    - Tidewalker, Pilgrim, Frostguard and Sandrunner, each once its region's shard is carried.
+    - Exile, once Ramba falls.
+- **Outfit laws 4: cloth hangs from the body, not from a tail** (`outfit/principles.js`, `outfit/expand.js`,
+  `polygonizer/body-garment.js` `legHull` `hangFrom`):
+  - **The fault:** a skirt, a coat's skirt or a drape panel took the widest ring it falls from off everything beneath it.
+    That included a tail worn above, such as a vest's, a waistcoat's, or a top worn out. A tail's flared hem stands
+    wider than the hips, so the cloth held out from it all the way down: an apron over an open vest stood off the legs
+    as a board, and a knee coat over a waistcoat belled from the waist.
+  - **The law:** under laws 4 the hips' ring is the body's and the legs' garments'. A tail lifts the cloth over its own
+    heights only, and under its hem the cloth falls back in at 45°.
+  - **Rows minted under laws 1 to 3 keep their bytes:** the pins of version 3 are now held beside 2 and 1. Version 4's
+    seeded cards keep version 3's rings, since none hangs cloth over a tail. A law test pins the apron over an open
+    vest falling nearer the legs.
 - **A place's wardrobe and each one's figure** (`folk/garb.js` `WARDROBES`, `figureOf`; folk `dress`, `vary`):
   - **`dress`:** names how a place dresses over each person's role cut, for every town or by place (a level, or a level
     and its node). The wardrobes are coastal, pilgrim, northern, desert and courtly. Each sets the sleeves, hems and legs,
@@ -348,6 +477,22 @@ silent, a fixed chain of regions each opened by the dragon freed in the one befo
   - **`vary: true`:** a person's build reads as their body. A stout one is short and full, a lithe one tall and slight.
     Their own dice add up to 4% of height and 7% of girth. It stays within the tune's ranges and is the same on every
     read.
+  - **Trims and headwear** (`trimOf`): a wardrobe finishes every person at the waist (a belt or a sash, in its colours)
+    and adds its own detail by their dice:
+    - a harbour's broad-brimmed hats;
+    - a shrine's amber pendants;
+    - a cold country's fur hats (a new headgear card, `furHat`: a deep fur crown and a thick band turned up round it,
+      on the game body);
+    - a desert's embroidered yoke and headscarves (a hood drawn close over no hair).
+
+    A cloth's pattern shows only on the realistic body's lit export, so the game body's detail is all pieces.
+  - **Heads** (`headOf`, under `vary`, on the anime head): each person's hair and face are their own dice's.
+    - **Hair:** a style from their sex's wider pool (the head's families and its generic moves, never a named
+      character's), at their own length, volume, fringe and part. An elder's is shorter and grey, and some seasoned
+      heads are greying. Some older men wear a moustache.
+    - **Face:** an eye and a shape from the face moves, their age's cast (a youth's younger, an elder's mature), and a
+      little of their own on the head's width, the jaw, the nose, the eyes' spacing and the lower face, each dial
+      within its range.
   - **Absent, both add nothing:** the bodies are byte for byte as before.
   - **Ceres:**
     - each region dresses its own way: Lagoona coastal, Athlan pilgrim, Letzo northern, Khabar desert, the capital

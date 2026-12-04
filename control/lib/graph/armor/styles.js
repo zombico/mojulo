@@ -31,7 +31,7 @@
 //             only where a level names `materials` (a geocube's), under that level's own overrides and age
 
 import { validateMaterialRef } from '../polygonizer/materials.js';
-import { TOY_WORDS } from './toy.js';
+import { TOY_WORDS, TOY_GEAR } from './toy.js';
 
 export const ARMOR_FAMILIES = Object.freeze(['plate', 'lamellar', 'hardsuit', 'toy', 'leather', 'mail']);
 export const PAULDRONS = Object.freeze(['spaulder', 'bell']);
@@ -187,6 +187,7 @@ export function validateArmorCard(card, at = 'style') {
   }
   if (card.family === 'lamellar' && L.crest !== undefined && !['crescent', 'kuwagata', 'sun'].includes(L.crest)) errs.push(`${at}.language.crest: one of crescent, kuwagata, sun`);
   if (card.family === 'toy') for (const [k, vs] of Object.entries(TOY_WORDS)) if (L[k] !== undefined && !vs.includes(L[k])) errs.push(`${at}.language.${k}: one of ${vs.join(', ')}`);
+  if (card.family === 'toy' && L.gear !== undefined && !(Array.isArray(L.gear) && L.gear.every((g) => TOY_GEAR.includes(g)))) errs.push(`${at}.language.gear: a list of ${TOY_GEAR.join(', ')} (the pieces drawn in the Galaxy group)`);
   if (card.family === 'leather') {
     if (L.cut !== undefined && !['jerkin', 'cuirass'].includes(L.cut)) errs.push(`${at}.language.cut: one of jerkin, cuirass`);
     if (L.studs !== undefined && !(Number.isInteger(L.studs) && L.studs >= 0 && L.studs <= 3)) errs.push(`${at}.language.studs: an integer 0–3 (rows of rivets across the field)`);

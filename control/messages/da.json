@@ -6,7 +6,8 @@
       "subtitle": "Konfigurer nøglerne til de LLM-udbydere, mojulo kan kalde, og sproget i denne grænseflade.",
       "tabs": {
         "llm": "LLM-nøgler",
-        "language": "Sprogindstilling"
+        "language": "Sprogindstilling",
+        "credits": "Krediteringer"
       },
       "form": {
         "addKey": "Tilføj en nøgle",
@@ -44,6 +45,18 @@
         "title": "Sprogindstilling",
         "description": "Vælg sproget brugt i kontrolplangrænsefladen.",
         "label": "Grænsefladesprog"
+      },
+      "credits": {
+        "title": "Krediteringer",
+        "description": "Sådan krediteres du i de spil, du laver. Hvert nyt spil gemmer dette i sin egen opskrift, så krediteringerne forbliver de samme på enhver maskine.",
+        "by": "Krediteret som",
+        "byHint": "Et navn, et alias eller et tag. Dine spil viser \"A game by\" efterfulgt af dette navn.",
+        "agent": "Agentetiket (valgfri)",
+        "agentHint": "Vises ved siden af mojulo studio, for eksempel \"with Claude\". Tom: kun studiet.",
+        "save": "Gem",
+        "saving": "Gemmer…",
+        "saved": "Gemt",
+        "saveError": "[TODO: Save failed...]"
       }
     }
   },

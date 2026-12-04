@@ -153,3 +153,24 @@ describe('the cues a game names by ref (its outcomes\' stingers)', () => {
     expect(quiet.find((s) => s.key === 'game').order.music).toEqual({ victory: 'gw-cue-victory', menu: 'gw-cue-menu' });
   });
 });
+
+// A BUILDING FOUGHT ROOM BY ROOM with a boss's fight (tasks.js, the Ebon Spirits rail's): its fights' piece and its
+// boss's own, changed to once the boss's arena is sealed (`bossVar`, the gauntlet's var for that arena)
+describe('a building\'s boss has its own piece, on its arena sealed', () => {
+  it('requests the fights and the boss; the score changes to the boss on the boss arena\'s seal var', async () => {
+    const { ebonLevelPlan, EBON_CAST } = await import('./ebon-levels.js');
+    const { MEADOWMARK_HERO } = await import('./index.js');
+    const { arenaSealVar } = await import('../game/wave-gauntlet.js');
+    const P = ebonLevelPlan('fallen-keep'), H = MEADOWMARK_HERO.characters.hero;
+    const W = Object.fromEntries(Object.entries({ ...MEADOWMARK_HERO, id: 'ebon-score', music: {}, feel: 'ebon-spirits', arsenal: 'auto', foes: EBON_CAST, fights: P.fights, levels: { lv: P.level }, start: undefined, links: undefined,
+      characters: { ...MEADOWMARK_HERO.characters, hero: { ...H, adornment: { items: [{ id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['strike'] }] } } } }).filter(([, v]) => v !== undefined));
+    const ids = cueSheet(W, { game: 5 }).requests.map((r) => r.id);
+    expect(ids).toEqual(expect.arrayContaining(['fight:lv', 'boss:lv']));
+    const S = levelScore(W, 'lv', { game: 5 });
+    const fights = P.level.goal.tasks.filter((t) => t.fight !== undefined);
+    expect(S.bossVar).toBe(arenaSealVar('tasks', fights.findIndex((t) => P.fights[t.fight].kind === 'boss')));
+    const audio = resolveWorldAudio(S, { ref: 'lv', mechanics: ['hp-pool'] });
+    expect(audio.bossVar).toBe(S.bossVar);
+    expect(() => resolveWorldAudio({ soundtrack: S.soundtrack, combat: S.combat, bossVar: 'x' }, { ref: 'lv' })).toThrow(/bossVar/);
+  });
+});

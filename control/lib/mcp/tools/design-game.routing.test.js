@@ -25,6 +25,18 @@ const made = (ref) => SketchRepository.getByRef(ref).manifest.made ?? {};
 const WORLD = { id: 'yard', seed: 3, mode: 'autonomous', levels: { yard: { walk: { nodes: { a: { trail: true } } } } }, foes: { grunt: { class: 'walker' } } };
 
 describe('design_game: the routing', () => {
+  it('takes the record and the pitch in the call that makes the book: one call, no patch after it', async () => {
+    const { foes: _f, ...bare } = WORLD;
+    const { RAIL_IDS, RAILS } = await import('@/lib/graph/gameworld/rails.js');
+    // (a rail a designed game starts from: chosen in code)
+    const from = RAIL_IDS.find((k) => RAILS[k].sizes.includes('designed'));
+    const out = await designGameHandler({ ref: 'one-call', world: { ...bare, id: 'one-call', intake: 'none', rail: { from, size: 'designed', departs: { level: 'islands joined by ferries' } } } });
+    expect(out.intake).toEqual({ none: true });
+    expect(out.rail).toMatchObject({ from });
+    expect(out.next.some((n) => n.step === 'intake' || n.step === 'rail')).toBe(false);
+    expect(SketchRepository.getByRef('one-call').manifest.rail.departs).toEqual({ level: 'islands joined by ferries' });
+  });
+
   it('says a book that stands on an intent has no ask, the ask leading; an ask given answers it', async () => {
     const ref = 'yard';
     let out = await designGameHandler({ ref, world: WORLD });

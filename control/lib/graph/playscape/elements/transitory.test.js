@@ -49,6 +49,14 @@ describe('transits in the engine', () => {
     CW.castOps(w, [{ op: 'puff', at: [0, 0] }]);
     expect(w.moments).toHaveLength(1);
   });
+
+  it('wear re-dresses a character in place: its body and its combat figures follow the map, the rest stays', () => {
+    const w = CW.createWorld({ entities: [{ id: 'hero', rule: { type: 'walk', combat: { drawn: 'hero-in-x', sheathed: 'hero-sheathed-in-x', held: { bow: 'hero-held-bow' } } }, transform: { pos: [0, 0, 0] }, body: { type: 'none', figure: 'hero-sheathed-in-x' } }] });
+    CW.castOps(w, [{ op: 'wear', who: 'hero', figures: { 'hero-in-x': 'hero', 'hero-sheathed-in-x': 'hero-sheathed' } }]);
+    const e = w.byId.hero;
+    expect(e.body.figure).toBe('hero-sheathed');
+    expect(e.rule.combat).toMatchObject({ drawn: 'hero', sheathed: 'hero-sheathed', held: { bow: 'hero-held-bow' } });
+  });
 });
 
 describe('transits in the cues', () => {

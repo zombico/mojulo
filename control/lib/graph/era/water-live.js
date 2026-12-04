@@ -1,7 +1,8 @@
 /**
  * WATER LIVE — a trail's water drawn as it moves: out-water.js's plan lowered onto the page's own live water, composed
- * as the landscape views compose theirs (landscape/waterfall-view.js). A gen-7 read on the World page draws it
- * (worlds/world-scene.js); every other read, the stills' painted sheets and the exports, keeps the painted water.
+ * as the landscape views compose theirs (landscape/waterfall-view.js). A gen-7 read on the World page draws all of it,
+ * a gen-6 read its falls alone (`liveBodies`: the falls as gen-7 draws them now; gen-7's grow on from there), the rest
+ * painted (worlds/world-scene.js); the stills' painted sheets and the exports keep the painted water.
  *
  *   river   the surface channel's river (scene/channels/surface.js): its ripples and streaks running downstream along
  *           its line, lanes along its banks, foam where they gather, in the aqua look's river (materials/aqua-look.js)
@@ -12,6 +13,7 @@
  *   lake    still water: a shallows pond in its own carved bed, a breeze's faint ripples on it, rings where it is
  *           waded or rained on, a few leaves at rest on it, in the lake look tinted by the cube's water
  *
+ *   liveBodies(plan, surface)          → the bodies a read in that surface model ('form' | 'paint') draws live
  *   lowerWaterworks(plan, { sky, bg }) → { surfaces?, shallows?, jets?, drawn: [ids] } (each body drawn live, its id in
  *                                        `drawn`: the painted faces carrying it, `waterBody`, are left out)
  *
@@ -58,6 +60,10 @@ function riverSurface(line, half, { flow, amp, lam, fill, sun }) {
 
 // a river's current from its bed's fall per metre: the slowest on the level, the fastest at `steep`
 const current = (fall, length) => { const F = LIVE.flow, s = length > 0 ? fall / length : 0; return F.min + (F.max - F.min) * Math.min(1, s / F.steep); };
+
+/** The bodies a read draws live: a form read (gen-7) every one; a paint read (gen-6) its falls (the sheet, its brook and
+ *  its pool), as gen-7 draws them now; its river and its lake stay painted. */
+export const liveBodies = (plan = [], surface = 'paint') => (surface === 'form' ? plan : plan.filter((P) => P.form === 'falls'));
 
 export function lowerWaterworks(plan = [], { sky = null, bg = null } = {}) {
   const sun = sky?.sun?.dir ? sky.sun.dir.map((v) => r4(v * 100)) : [40, -60, 90];

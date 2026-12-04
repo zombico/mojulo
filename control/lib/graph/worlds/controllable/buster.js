@@ -18,7 +18,13 @@
  *                down to this share of the body's height under its muzzle, so a short foe is met by a tap), muzzle? ({ right, up, ahead }: shares of the
  *                body's height, the cannon arm's end raised level, measured off its figure; `moves` { <locomotion>: the
  *                same, the shoulder where that move's clip holds it }), tap: ROUND, levels: [{ at, ...ROUND }] }
- *   ROUND        { speed (m/s), size (m, its radius), life (s), damage, impact, color, hit? }
+ *   ROUND        { speed (m/s), size (m, its radius), life (s), damage, impact, color, hit?, pierce?, count?, look? }
+ *   pierce       a PIERCING round: each body it meets struck once, the round flying on through it (combat-ranged.js
+ *                `pierced`) till a wall or its life ends it
+ *   count        rounds a press of the tap (2: a DOUBLE SHOT, the second a beat behind the first and a hand below it);
+ *                `max` then counts presses, not rounds
+ *   look         the page's drawing where it is not the glowing ball: 'galaxy' (Galaxy Gear's: a dark starfield orb in
+ *                its colour's halo)
  *   hit          its HITBOX, not its drawing (gameworld/feel/lower.js BUSTER_HIT): { r (m, the radius it meets a body with),
  *                tall? (m, the half height of a tall capsule over its centre) }; none, its size
  *
@@ -39,13 +45,13 @@
 export function buildBuster(E) {
   const step = E.stepWorld, fwdXY = E.fwdXY, pointInEgg = E.pointInEgg;
   // one round of a level (0 the tap), from the muzzle (or the chest) along the facing
-  function fire(state, e, lv, B) {
+  function fire(state, e, lv, B, k = 0) {
     // (the muzzle of what the body plays now, where the figure measured one: a dash's sunk and leaning shoulder, a jump's)
     const at = lv ? B.levels[lv - 1] : B.tap, f = fwdXY(e.transform.heading), r = e.rule, M0 = B.muzzle, H = r.collideHeight || 1.7;
     const M = M0 && M0.moves && M0.moves[e.locomotion] ? M0.moves[e.locomotion] : M0;
     // (from the MUZZLE where the figure measured one, world-scene.js: the cannon arm's end, raised level along the facing,
     // on its own side of the body (the right of the facing for a right arm, whichever way it faces); else from the chest)
-    const ahead = M ? M.ahead * H + at.size : (r.collideRadius || 0.3) + 0.15 + at.size, up = (M ? M.up * H : H * (B.chest || 0.7)) - (r.eye || 0), side = M ? M.right * H : 0;
+    const ahead = (M ? M.ahead * H + at.size : (r.collideRadius || 0.3) + 0.15 + at.size) - k * 0.45, up = (M ? M.up * H : H * (B.chest || 0.7)) - (r.eye || 0) - k * 0.12, side = M ? M.right * H : 0;
     const from = [e.transform.pos[0] + f[0] * ahead + f[1] * side, e.transform.pos[1] + f[1] * ahead - f[0] * side, e.transform.pos[2] + up];
     if (!state.projectiles) { state.projectiles = []; state.bursts = []; state.projSeq = 0; state.burstSeq = 0; }
     state.projectiles.push({
@@ -56,6 +62,7 @@ export function buildBuster(E) {
       ...(B.low ? { projLow: Math.max(0, (M ? M.up * H : H * (B.chest || 0.7)) - B.low * H) } : {}),
       born: state.time, age: 0, armTime: 0, fuse: at.life, noGround: true,
       fxColor: at.color != null ? at.color : null, fxScale: at.size, smokeTrail: false, pellet: true, busterLv: lv,
+      ...(at.pierce ? { pierced: {}, flyZ: from[2] } : {}), ...(at.look === 'galaxy' ? { galaxy: true } : {}),   // (`galaxy`, not `look`: a round's `look` is a thrown shell's)
     });
     e.lastShot = { mode: 'launch', t: state.time, from, to: null, charged: lv > 0 };
     e.busterShots = (e.busterShots || 0) + 1;
@@ -92,7 +99,8 @@ export function buildBuster(E) {
         if (held && !prev) {
           let out = 0;
           for (const p of state.projectiles || []) if (p.owner === e.id && p.busterLv === 0) out++;
-          if (out < (B.max || 3) && !(e.flinchT > 0)) fire(state, e, 0, B);   // (no tap while it flinches: rules-platform.js)
+          const n = Math.max(1, Math.round(B.tap.count || 1));
+          if (out < (B.max || 3) * n && !(e.flinchT > 0)) for (let k = 0; k < n; k++) fire(state, e, 0, B, k);   // (no tap while it flinches: rules-platform.js)
           // (the press's own frame is a frame held: let go L frames after the press, a level of L frames fires, the action
           // lab's beat; a frame sooner, it fizzles)
           e.busterOn = true; e.busterT = d;
@@ -112,6 +120,8 @@ export function buildBuster(E) {
       if (dz) p.pos[2] += dz;
     }
     const out = step(state, input, dt, hooks);
+    // (a PIERCING round flies on at the height it left at: moved to a body's height to meet it, it goes back to its line)
+    for (const p of state.projectiles || []) if (p.pierced && p.flyZ != null) p.pos[2] = p.flyZ;
     // (a SHOOTABLE round of a foe's, a thrown rock: a buster's round that meets it breaks it in the air, both gone, a
     // burst where they met; the full charge goes on through it)
     const ps = state.projectiles;

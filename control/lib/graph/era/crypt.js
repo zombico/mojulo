@@ -32,11 +32,25 @@ function lastRoom(plan) {
   return { r: last, entry: walk.length > 2 ? walk[walk.length - 2] : walk[0] };
 }
 
+/** the inward normal of a room's FAR wall, where its great window stands (era/stage.js plotWindows: the wall facing its
+ *  way in; a room with no way in, the one facing its way on; else +y): [nx, ny] */
+function farWallN(plan, id) {
+  const inn = plan.links.find((Lk) => Lk.to === id), out = plan.links.find((Lk) => Lk.from === id);
+  const away = inn ? inn.wall : out ? { '+x': '-x', '-x': '+x', '+y': '-y', '-y': '+y' }[out.wall] : '+y';
+  return { '+x': [-1, 0], '-x': [1, 0], '+y': [0, -1], '-y': [0, 1] }[away];
+}
+/** the axis a set piece is set back along: the room's long one; a square room's BELL (`focus: 'bell'`) the axis from its way
+ *  in, so it hangs on the walk behind the fight, where the long-axis rule would take it to a side wall */
+function setBackAlongX(plan, r, entry) {
+  const w = r.x1 - r.x0, d = r.y1 - r.y0, f = plan.plot && plan.plot[r.id] && plan.plot[r.id].focus;
+  if (f === 'bell' && Math.abs(w - d) < 1e-6) return Math.abs((r.x0 + r.x1) / 2 - entry[0]) > Math.abs((r.y0 + r.y1) / 2 - entry[1]);
+  return w >= d;
+}
 /** Where the tomb stands, before it is built (the floor is laid round it, era/stage.js): the room, the dais's middle
  *  and its footprint across x and y. The same reckoning cryptTomb places it by. */
 export function tombSite(plan) {
   const T = plan.kit.dress.tomb, { r, entry } = lastRoom(plan);
-  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, alongX = r.x1 - r.x0 >= r.y1 - r.y0;
+  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, alongX = setBackAlongX(plan, r, entry);
   const half = alongX ? (r.x1 - r.x0) / 2 : (r.y1 - r.y0) / 2, dl = (alongX ? T.dais.w : T.dais.d) / 2 + 1.2;
   const away = Math.sign(alongX ? cx - entry[0] : cy - entry[1]) || 1, shift = Math.max(0, Math.min(half * 0.45, half - dl));
   return { room: r.id, at: alongX ? [cx + away * shift, cy] : [cx, cy + away * shift], w: alongX ? T.dais.w : T.dais.d, d: alongX ? T.dais.d : T.dais.w };
@@ -44,7 +58,7 @@ export function tombSite(plan) {
 /** The tomb: dais, chest and lid, set back from the way in along the room's long axis. → { faces, corners }. */
 export function cryptTomb(plan) {
   const T = plan.kit.dress.tomb, { r, entry } = lastRoom(plan), out = [];
-  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, alongX = r.x1 - r.x0 >= r.y1 - r.y0;
+  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, alongX = setBackAlongX(plan, r, entry);
   // set back: from the centre, away from the way in, as far as the dais and a walkway round it allow
   const half = alongX ? (r.x1 - r.x0) / 2 : (r.y1 - r.y0) / 2, dl = (alongX ? T.dais.w : T.dais.d) / 2 + 1.2;
   const away = Math.sign(alongX ? cx - entry[0] : cy - entry[1]) || 1, shift = Math.max(0, Math.min(half * 0.45, half - dl));
@@ -58,9 +72,60 @@ export function cryptTomb(plan) {
     z += T.dais.step;
   }
   // the set piece itself, by its kind (art direction picks one): a closed tomb, an EMPTY one (its lid off and leaning,
-  // the dark inside showing), an altar, or a well
-  const kind = T.kind || 'tomb';
-  if (kind === 'altar') {
+  // the dark inside showing), an altar, a well, an OBELISK, a THRONE or a BELL; a plot room may say its own (`focus`:
+  // era/stage.js)
+  const kind = (plan.plot && plan.plot[r.id] && plan.plot[r.id].focus) || T.kind || 'tomb';
+  if (kind === 'obelisk') {
+    // THE OBELISK: a pedestal on the dais, a needle tapering up out of it (a third of its width lost by the top, its
+    // height the room's to fill, at most nine metres), a pyramidion on it in gilt, as a Praetor marks the hall he holds
+    const b0 = Math.min(cw, cd) * 0.3, b1 = b0 * 0.62, room = (r.h ?? 9), H = Math.min(9, Math.max(4, room * 0.5)), ped = 0.9, pw = b0 + 0.28;
+    box(out, [tx - pw, ty - pw, z], [tx + pw, ty + pw, z + ped], { ...stone, group: 'stage:focus-lid' }, 0.5, ['-z']);
+    box(out, [tx - pw - 0.1, ty - pw - 0.1, z + ped], [tx + pw + 0.1, ty + pw + 0.1, z + ped + 0.12], { ...stone, group: 'stage:focus-lid' }, 0.5, ['-z']);
+    const zb = z + ped + 0.12, zt = zb + H, q = (pts, n, surf) => out.push({ corners: pts.map((p) => P(p)), normal: n, outNormal: n, texture: surf.key, textureLit: true, uv: pts.map((p) => [r5((p[0] + p[1]) / surf.scale), r5(p[2] / surf.scale)]), tint: surf.tint, group: surf.group });
+    const sides = [[[1, 0, 0], [0, 1, 0]], [[0, 1, 0], [-1, 0, 0]], [[-1, 0, 0], [0, -1, 0]], [[0, -1, 0], [1, 0, 0]]];
+    for (const [nrm, t] of sides) {
+      const c = (b, zz, sgn) => [tx + nrm[0] * b + t[0] * b * sgn, ty + nrm[1] * b + t[1] * b * sgn, zz];
+      const tilt = (b0 - b1) / H, nl = Math.hypot(1, tilt), n = [r5(nrm[0] / nl), r5(nrm[1] / nl), r5(tilt / nl)];
+      q([c(b0, zb, -1), c(b0, zb, 1), c(b1, zt, 1), c(b1, zt, -1)], n, { ...stone, group: 'stage:focus' });
+      // (the pyramidion: each face a triangle to the point, gilt)
+      const tip = [tx, ty, zt + b1 * 1.7], i0 = out.length;
+      q([c(b1, zt, -1), c(b1, zt, 1), tip], n, { ...stone, group: 'stage:focus-gold' });
+      for (let k = i0; k < out.length; k++) { out[k].tint = [0.91, 0.76, 0.35]; out[k].emissive = [0.91, 0.76, 0.35]; out[k].emissiveStrength = 0.22; }
+    }
+  } else if (kind === 'throne') {
+    // THE THRONE: a high seat of stone on the dais, facing the way in, its back a tall slab rising over the seat in two
+    // steps, its arms blocks, its back crowned with a bronze band; a king's, empty
+    const dir = alongX ? [-away, 0] : [0, -away], side = alongX ? [0, 1] : [1, 0], sw = 2.1, sd = 1.3, seatH = 0.8, backH = Math.min(2.9, (r.h ?? 6) * 0.3);
+    const at2 = (f, s2, zz) => [tx + dir[0] * f + side[0] * s2, ty + dir[1] * f + side[1] * s2, zz];
+    const blk = (f0, f1, s0, s1, z0, z1, g) => { const A = at2(f0, s0, z0), B = at2(f1, s1, z1); box(out, [Math.min(A[0], B[0]), Math.min(A[1], B[1]), z0], [Math.max(A[0], B[0]), Math.max(A[1], B[1]), z1], { ...stone, group: g }, 0.5, ['-z']); };
+    blk(-sd / 2, sd / 2, -sw / 2, sw / 2, z, z + seatH, 'stage:focus');                                   // the seat
+    blk(-sd / 2 - 0.45, -sd / 2, -sw / 2 - 0.3, sw / 2 + 0.3, z, z + backH, 'stage:focus-lid');             // the back, broad
+    for (const sg of [-1, 1]) blk(-sd / 2 - 0.5, -sd / 2 - 0.05, sg * (sw / 2 + 0.3), sg * (sw / 2 + 0.62), z, z + backH * 0.72, 'stage:focus');   // its wings
+    blk(-sd / 2 - 0.4, -sd / 2 - 0.05, -sw / 2 + 0.1, sw / 2 - 0.1, z + backH, z + backH + 0.35, 'stage:focus-lid'); // its crown
+    for (const sg of [-1, 1]) blk(-sd / 2, sd / 2 - 0.05, sg * (sw / 2 - 0.05), sg * (sw / 2 + 0.28), z, z + seatH + 0.45, 'stage:focus');   // the arms
+    const i0 = out.length; blk(-sd / 2 - 0.48, -sd / 2 - 0.02, -sw / 2 - 0.33, sw / 2 + 0.33, z + backH - 0.22, z + backH - 0.08, 'stage:focus-gold');
+    for (let k = i0; k < out.length; k++) { out[k].tint = [0.75, 0.52, 0.26]; out[k].emissive = [0.75, 0.52, 0.26]; out[k].emissiveStrength = 0.2; }
+  } else if (kind === 'bell') {
+    // THE BELL: a tower's alarm bell hung in a frame of black iron on the dais, its two posts across the walk and their
+    // beam high, the bell under the beam on its yoke, bronze, its mouth dark, hung over a man's height so the fight is
+    // seen under it; the bell a Praetor's hammer makes the room ring with
+    const side = alongX ? [0, 1] : [1, 0], room = r.h ?? 9, H = Math.min(7.5, Math.max(4.5, room * 0.56)), bw = 2.1, pw = 0.24;
+    const iron = { key: stone.key, scale: stone.scale, tint: [0.13, 0.13, 0.14] };
+    const post = (sg) => { const px = tx + side[0] * sg * bw, py = ty + side[1] * sg * bw; box(out, [px - pw, py - pw, z], [px + pw, py + pw, z + H], { ...iron, group: 'stage:focus' }, 0.5, ['-z']);
+      box(out, [px - pw - 0.12, py - pw - 0.12, z], [px + pw + 0.12, py + pw + 0.12, z + 0.5], { ...iron, group: 'stage:focus' }, 0.5, ['-z']); };
+    post(-1); post(1);
+    const L = bw + pw + 0.35, ext = (a, b) => [Math.min(a, b), Math.max(a, b)];
+    const [bx0, bx1] = ext(tx - side[0] * L - (1 - side[0]) * 0.3, tx + side[0] * L + (1 - side[0]) * 0.3), [by0, by1] = ext(ty - side[1] * L - (1 - side[1]) * 0.3, ty + side[1] * L + (1 - side[1]) * 0.3);
+    box(out, [bx0, by0, z + H - 0.55], [bx1, by1, z + H], { ...iron, group: 'stage:focus-lid' }, 0.5);
+    // (the yoke, and the bell under it: its lip flared, its waist, its shoulder and crown)
+    const top = z + H - 0.55, bh = 2.5, yk = 0.35, z0b = top - yk - bh;
+    box(out, [tx - 0.3, ty - 0.3, top - yk - 0.05], [tx + 0.3, ty + 0.3, top], { ...iron, group: 'stage:focus-lid' }, 0.5);
+    const bronze = { key: null, scale: 1, tint: [0.6, 0.42, 0.22] }, i0 = out.length;
+    lathe(out, [tx, ty], [[1.25, 0], [1.18, 0.16], [0.98, 0.42], [0.84, 0.9], [0.78, 1.5], [0.74, 2.05], [0.6, 2.36], [0.3, 2.5], [0, 2.52]].map(([a, b]) => [a, z0b + b]), 20, bronze, 'stage:focus-gold');
+    for (let k = i0; k < out.length; k++) { out[k].emissive = [0.6, 0.42, 0.22]; out[k].emissiveStrength = 0.16; }
+    const down = [0, 0, -1];
+    out.push({ corners: [...Array(20).keys()].map((k) => P([tx + 1.2 * Math.cos((-k / 20) * 2 * Math.PI), ty + 1.2 * Math.sin((-k / 20) * 2 * Math.PI), z0b + 0.04])), normal: down, outNormal: down, tint: [0.03, 0.025, 0.02], group: 'stage:focus-gold' });
+  } else if (kind === 'altar') {
     for (const sg of [-1, 1]) { const ox = alongX ? sg * cw * 0.32 : 0, oy = alongX ? 0 : sg * cd * 0.32; box(out, [tx + ox - (alongX ? 0.2 : cw / 2 - 0.1), ty + oy - (alongX ? cd / 2 - 0.1 : 0.2), z], [tx + ox + (alongX ? 0.2 : cw / 2 - 0.1), ty + oy + (alongX ? cd / 2 - 0.1 : 0.2), z + T.chest.h - 0.14], stone, 0.5, ['-z']); }
     box(out, [tx - cw / 2 - 0.12, ty - cd / 2 - 0.12, z + T.chest.h - 0.14], [tx + cw / 2 + 0.12, ty + cd / 2 + 0.12, z + T.chest.h + 0.04], { ...stone, group: 'stage:focus-lid' }, 0.5);
   } else if (kind === 'well') {
@@ -192,6 +257,108 @@ export function accentWall(plan, pilasters, tombAt) {
 
 /** The repeating element: a burial niche (a loculus) centred in every bare bay, the same on every wall, in tiers where
  *  the wall is tall; a niche holds an urn now and then. The accent wall carries none: it breaks the repeat. */
+/** A WALL HUNG WITH BANNERS (a room's plot `walls: { banners }`, in place of its niches): in a bay, a cloth hung from a
+ *  crossbar under the string course, its hem cut in a swallowtail, a pale trim down its sides (or none), a device on it
+ *  (the crescent, a Praetor's sign; or none). Flat cloth stood a hand off the wall, seen from both sides. */
+export function wallBanner(out, F, um, span, zTop, zFloor, Bn, cloth0 = null) {
+  const bw = Math.min(1.7, span * 0.5), zT = zTop, bl = Math.min(6.5, Math.max(2, zT - zFloor - 1.6)), tail = Math.min(1, bl * 0.16), zB = zT - bl;
+  const off = 0.14, cloth = hexRgb(Bn.cloth ?? '#3a2248').map(r5), trim = hexRgb(Bn.trim === 'none' ? '#000000' : Bn.trim ?? '#c9a64a').map(r5), dev = hexRgb(Bn.device === 'none' ? '#000000' : Bn.gold ?? '#d9b44a').map(r5);
+  // (drawn as the room's other surfaces are, a tile under a tint: the form page lights a textured face as it lights its
+  // walls; the cloth a fine weave, the trim's stone at a small scale, tinted the banner's colours)
+  const tex = cloth0 && cloth0.key, sc = 0.5;
+  // (the gold, the device and the trim, catching what light there is: a faint glow of their own, as gilt thread does
+  // in a dark hall; the cloth lit as the wall it hangs on)
+  const N = F.N.map(r5), face = (pts, tint, group, d = off) => out.push({ corners: pts.map(([u, z]) => P(at(F, u, d, z))), normal: N, outNormal: N, tint, group, doubleSided: true,
+    ...(tex ? { texture: tex, textureLit: true, uv: pts.map(([u, z]) => [r5(u / sc), r5(z / sc)]) } : {}),
+    ...(group !== 'stage:banner' ? { emissive: tint, emissiveStrength: group === 'stage:banner-device' ? 0.4 : 0.16 } : {}) });
+  const u0 = um - bw / 2, u1 = um + bw / 2;
+  // (the crossbar, dark iron, a little wider than the cloth, its finials knobbed)
+  const iron = { key: null, scale: 1, tint: [0.12, 0.11, 0.1], group: 'stage:motif' };
+  wallBox(out, F, u0 - 0.22, u1 + 0.22, zT, zT + 0.07, off + 0.06, iron, 0.5);
+  wallBox(out, F, u0 - 0.3, u0 - 0.2, zT - 0.04, zT + 0.11, off + 0.08, iron, 0.5); wallBox(out, F, u1 + 0.2, u1 + 0.3, zT - 0.04, zT + 0.11, off + 0.08, iron, 0.5);
+  // (the cloth to the hem, the swallowtail's two points below it)
+  face([[u0, zB + tail], [u1, zB + tail], [u1, zT], [u0, zT]], cloth, 'stage:banner');
+  face([[u0, zB], [um, zB + tail], [u0, zB + tail]], cloth, 'stage:banner'); face([[um, zB + tail], [u1, zB], [u1, zB + tail]], cloth, 'stage:banner');
+  // (its trim: down its sides and under the bar)
+  const t = Math.min(0.1, bw * 0.07);
+  if (Bn.trim !== 'none') {
+    face([[u0, zB + 0.02], [u0 + t, zB + 0.06], [u0 + t, zT], [u0, zT]], trim, 'stage:banner-trim', off + 0.008);
+    face([[u1 - t, zB + 0.06], [u1, zB + 0.02], [u1, zT], [u1 - t, zT]], trim, 'stage:banner-trim', off + 0.008);
+    face([[u0, zT - 0.22], [u1, zT - 0.22], [u1, zT - 0.12], [u0, zT - 0.12]], trim, 'stage:banner-trim', off + 0.008);
+  }
+  // (the device: a crescent, its horns to one side, and its dot; or none)
+  if (Bn.device !== 'none') {
+    const R = bw * 0.27, th = R * 0.36, cz = zT - Math.min(bl * 0.38, 2.2), n = 18, a0 = 0.65, a1 = 2 * Math.PI - 0.65;
+    for (let k = 0; k < n; k++) {
+      const b0 = a0 + ((a1 - a0) * k) / n, b1 = a0 + ((a1 - a0) * (k + 1)) / n, w = (b) => th * (0.35 + 0.65 * Math.sin(((b - a0) / (a1 - a0)) * Math.PI));
+      const pt = (b, rr) => [um - Math.cos(b) * rr, cz + Math.sin(b) * rr];
+      face([pt(b0, R - w(b0) / 2), pt(b0, R + w(b0) / 2), pt(b1, R + w(b1) / 2), pt(b1, R - w(b1) / 2)], dev, 'stage:banner-device', off + 0.016);
+    }
+    const dr = R * 0.22, m = 10;
+    for (let k = 0; k < m; k++) { const b0 = (2 * Math.PI * k) / m, b1 = (2 * Math.PI * (k + 1)) / m; face([[um, cz], [um + dr * Math.cos(b0), cz + dr * Math.sin(b0)], [um + dr * Math.cos(b1), cz + dr * Math.sin(b1)]], dev, 'stage:banner-device', off + 0.016); }
+  }
+}
+
+// A HALL'S WALLS IN RHYTHM (a room's plot `walls: { piers }`, with its banners): on each of its walls a PIER at every
+// bay line, tall and short by turns out from the middle, the two that frame the middle bay tall;
+// the middle bay the house's SIGIL (a framed panel, its crescent in gold), the bays either side of it banners, the next
+// carved SHIELDS, and so on out, each wall symmetric about its middle, so a wall never runs one thing bay after bay; the
+// bay before a great window kept bare (the window is that wall's middle)
+export const WALL_PIERS = Object.freeze({ w: 1.1, out: 0.46, minor: Object.freeze({ w: 0.72, out: 0.24 }), gold: '#e8c25a' });
+/** the gold of a pier's ring, a sigil's crescent, a shield's boss: lit a little of its own, as gilt is in a dark hall */
+function gilt(out, i0, tint, strength) { for (let q = i0; q < out.length; q++) { out[q].tint = tint; out[q].emissive = tint; out[q].emissiveStrength = strength; out[q].group = 'stage:motif-gold'; } }
+/** a crescent (its horns to one side) and its dot, laid flat on wall F `d` proud of it, centred at (um, cz) */
+function crescentOn(out, F, um, cz, R, d, tint, strength) {
+  const N = F.N.map(r5), th = R * 0.36, n = 20, a0 = 0.65, a1 = 2 * Math.PI - 0.65, i0 = out.length;
+  const face = (pts) => out.push({ corners: pts.map(([u, z]) => P(at(F, u, d, z))), normal: N, outNormal: N, tint, group: 'stage:motif-gold', doubleSided: true });
+  for (let k = 0; k < n; k++) {
+    const b0 = a0 + ((a1 - a0) * k) / n, b1 = a0 + ((a1 - a0) * (k + 1)) / n, w = (b) => th * (0.35 + 0.65 * Math.sin(((b - a0) / (a1 - a0)) * Math.PI));
+    const pt = (b, rr) => [um - Math.cos(b) * rr, cz + Math.sin(b) * rr];
+    face([pt(b0, R - w(b0) / 2), pt(b0, R + w(b0) / 2), pt(b1, R + w(b1) / 2), pt(b1, R - w(b1) / 2)]);
+  }
+  const dr = R * 0.22, m = 10;
+  for (let k = 0; k < m; k++) { const b0 = (2 * Math.PI * k) / m, b1 = (2 * Math.PI * (k + 1)) / m; face([[um, cz], [um + dr * Math.cos(b0), cz + dr * Math.sin(b0)], [um + dr * Math.cos(b1), cz + dr * Math.sin(b1)]]); }
+  gilt(out, i0, tint, strength);
+}
+/** A PIER at a bay line (u) of wall F: a moulded base in two steps, its shaft, and a capital in three courses over a gilt
+ *  ring; a tall one rises to the wall's head (`top`) with an engaged column on its face, a short one to the string
+ *  course (`mid`), its capital in two */
+export function wallPier(out, F, u, tall, zFloor, top, mid, Pr, stone, gold) {
+  const W = tall ? Pr.w : Pr.minor.w, O = tall ? Pr.out : Pr.minor.out, h = (w, o, z0, z1) => wallBox(out, F, u - w / 2, u + w / 2, z0, z1, o, stone, 0.5);
+  const capH = tall ? 0.62 : 0.4, capZ = Math.max(zFloor + 2.4, (tall ? top : mid) - capH);
+  h(W + 0.3, O + 0.12, 0, zFloor + 0.42); h(W + 0.14, O + 0.06, zFloor + 0.42, zFloor + 0.66);
+  h(W, O, zFloor + 0.66, capZ);
+  if (tall) h(W * 0.46, O + 0.1, zFloor + 0.66, capZ);
+  const i0 = out.length; h(W + 0.05, O + 0.03, capZ - 0.12, capZ - 0.04); gilt(out, i0, gold, 0.18);
+  const courses = tall ? [[0.1, 0.06], [0.22, 0.12], [0.36, 0.2]] : [[0.08, 0.05], [0.18, 0.1]], ch = capH / courses.length;
+  courses.forEach(([dw, dout], k) => h(W + dw, O + dout, capZ + k * ch, capZ + (k + 1) * ch));
+}
+/** THE SIGIL in a hall's middle bay: a panel of dark stone in a moulded frame, the house's crescent on it in gold */
+export function wallSigil(out, F, um, span, zLo, zHi, stone, dark, gold) {
+  const w = Math.min(2.6, span * 0.62), hgt = Math.min(4.2, (zHi - zLo) * 0.62), cz = zLo + (zHi - zLo) * 0.55, z0 = cz - hgt / 2, z1 = cz + hgt / 2, f = 0.16;
+  wallBox(out, F, um - w / 2 - f, um + w / 2 + f, z0 - f, z1 + f, 0.12, stone, 0.5);
+  wallBox(out, F, um - w / 2, um + w / 2, z0, z1, 0.14, { ...stone, tint: dark, group: 'stage:motif' }, 0.5);
+  // (its head a gable: two courses stepped in over the frame)
+  wallBox(out, F, um - w / 2 - f - 0.1, um + w / 2 + f + 0.1, z1 + f, z1 + f + 0.16, 0.18, stone, 0.5);
+  wallBox(out, F, um - w * 0.3, um + w * 0.3, z1 + f + 0.16, z1 + f + 0.3, 0.16, stone, 0.5);
+  crescentOn(out, F, um, cz, Math.min(w, hgt) * 0.3, 0.16, gold, 0.4);
+}
+/** A carved SHIELD in a bay: a heater shield of pale stone stood off the wall, its rim gilt and proud, a gilt crescent its
+ *  boss */
+export function wallShield(out, F, um, cz, stone, gold) {
+  const N = F.N.map(r5), W = 0.68, Hh = 1.55, d = 0.12;
+  const outline = [[-W, 0], [-W, -0.68], [-0.57, -1], [-0.35, -1.28], [0, -Hh], [0.35, -1.28], [0.57, -1], [W, -0.68], [W, 0]].map(([x, z]) => [um + x, cz + 0.75 + z]);
+  const ctr = [um, cz], face = (pts, dd, tint) => out.push({ corners: pts.map(([u, z]) => P(at(F, u, dd, z))), normal: N, outNormal: N, tint, group: 'stage:motif', doubleSided: true,
+    ...(stone.key ? { texture: stone.key, textureLit: true, uv: pts.map(([u, z]) => [r5(u / 0.6), r5(z / 0.6)]) } : {}) });
+  const field = [0.58, 0.55, 0.5];
+  for (let k = 0; k < outline.length; k++) face([ctr, outline[k], outline[(k + 1) % outline.length]], d, field);
+  // (its rim: a gilt band round the edge, a hand proud of the pale field)
+  const r0 = out.length;
+  for (let k = 0; k < outline.length; k++) { const a = outline[k], b = outline[(k + 1) % outline.length], ia = [a[0] + (ctr[0] - a[0]) * 0.12, a[1] + (ctr[1] - a[1]) * 0.12], ib = [b[0] + (ctr[0] - b[0]) * 0.12, b[1] + (ctr[1] - b[1]) * 0.12]; face([a, b, ib, ia], d + 0.03, gold); }
+  gilt(out, r0, gold, 0.16);
+  crescentOn(out, F, um, cz + 0.05, 0.34, d + 0.05, gold, 0.3);
+}
+
 export function cryptNiches(plan, pilasters, accent, anchors = null, holes = null) {
   const N = plan.kit.dress.niches, pw = plan.kit.pilaster.w, out = [];
   const trimT = plan.kit.tiles.trim, trim = { key: trimT.family ? `${trimT.family}-a` : trimT.key, scale: trimT.scale, tint: plan.kit.tint.trim, group: 'stage:motif' };
@@ -210,6 +377,28 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
     const bays = N.rhythm ? Array.from({ length: Math.max(0, w.ps.length - 1) }, (_, i) => i).filter(bare) : null;
     const order = bays && bays.length ? wallOrder(bays.length, { order: plan.rhythm ?? N.rhythm.order ?? null, pick: hash3(wi, bays.length, 4409) }) : null;
     wi++;
+    // (a hall's long walls in rhythm, its plot's `walls.piers`: WALL_PIERS above; its piers laid here, its bays below)
+    const RP0 = plan.plot && plan.plot[w.room], RW0 = RP0 && RP0.walls, Pr = RW0 && RW0.piers ? { ...WALL_PIERS, ...(RW0.piers === true ? {} : RW0.piers) } : null;
+    let bayKind = null;
+    if (Pr) {
+      // (piers alone, no banners: the bays keep the kit's own (its niches), the piers their relief between them)
+      const runs = Array.from({ length: Math.max(0, w.ps.length - 1) }, (_, i) => i).filter((i) => w.ps[i + 1].k === w.ps[i].k + 1 && !doorIn(plan, w.F, w.ps[i].u + pw / 2, w.ps[i + 1].u - pw / 2));
+      // (symmetric about the wall's middle: an odd wall's middle bay its sigil, an even wall's middle the pier between its
+      // two middle bays, which hang banners)
+      const n = runs.length, odd = n % 2 === 1, gold = hexRgb(Pr.gold).map(r5), rank = (i) => Math.floor(Math.abs(runs.indexOf(i) - (n - 1) / 2));
+      bayKind = (i) => { const d = rank(i); return odd ? (d === 0 ? 'sigil' : d % 2 ? 'banner' : 'shield') : (d % 2 ? 'shield' : 'banner'); };
+      // (no pier stands before a great window: the window wall's middle is its opening)
+      const GW0 = RP0.window, Nw0 = GW0 && farWallN(plan, w.room);
+      const rw0 = GW0 && plan.rooms.find((q) => q.id === w.room), far0 = Nw0 && rw0 && Math.abs(w.F.N[0] - Nw0[0]) < 1e-6 && Math.abs(w.F.N[1] - Nw0[1]) < 1e-6;
+      const wu = far0 ? ((rw0.x0 + rw0.x1) / 2 - w.F.o[0]) * w.F.U[0] + ((rw0.y0 + rw0.y1) / 2 - w.F.o[1]) * w.F.U[1] : null;
+      const St0 = plan.kit.storeys, mj = (w.ps.length - 1) / 2;
+      w.ps.forEach((p, j) => {
+        if (doorIn(plan, w.F, p.u - Pr.w, p.u + Pr.w)) return;
+        if (wu !== null && Math.abs(p.u - wu) < GW0.w / 2 + Pr.w) return;
+        const d = Math.round(Math.abs(j - mj) - (odd ? 0.5 : 0)), mid = St0 ? plan.kit.plinth.h + (p.top - plan.kit.plinth.h) * St0.at : p.top * 0.6;
+        wallPier(out, w.F, p.u, d % 2 === 0, 0, p.top, mid, Pr, trim, gold);
+      });
+    }
     for (let i = 0; i + 1 < w.ps.length; i++) {
       const a = w.ps[i], b = w.ps[i + 1];
       if (b.k !== a.k + 1) continue;   // a doorway lies between: not a bare run
@@ -232,6 +421,27 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
           wallBox(out, w.F, au1, au1 + Ar.frame, zj, zt, Ar.out, trim, 0.5, true);
           if (!lesser) wallBox(out, w.F, au0 - Ar.frame - 0.06, au1 + Ar.frame + 0.06, zj - 0.1, zj, Ar.out + 0.03, trim, 0.5, true);   // the impost it springs from
         }
+      }
+      // (a room hung with BANNERS, its plot's `walls`: a banner in each full bay of its rhythm, a lesser bay bare; no
+      // niche, no sealed slot: a room that is not a crypt)
+      const RP = plan.plot && plan.plot[w.room], RW = RP && RP.walls && RP.walls.banners ? RP.walls : null;
+      if (RW) {
+        // (a great window's bay kept bare: the window is the room's backdrop, nothing hangs before it)
+        const GW = RP.window, Nw = GW && farWallN(plan, w.room);
+        const rr = GW && plan.rooms.find((q) => q.id === w.room), onFar = Nw && Math.abs(w.F.N[0] - Nw[0]) < 1e-6 && Math.abs(w.F.N[1] - Nw[1]) < 1e-6;
+        const p0 = at(w.F, um, 0, 0), before = onFar && rr && Math.abs((Nw[1] !== 0 ? p0[0] - (rr.x0 + rr.x1) / 2 : p0[1] - (rr.y0 + rr.y1) / 2)) < GW.w / 2 + (u1 - u0) / 2;
+        const zHang = Math.min(zs - 0.3, a.top - 1.2);
+        if (bayKind && before) continue;
+        if (bayKind) {
+          // (in rhythm: the middle bay its sigil, then banners and shields by turns out from it)
+          const k = bayKind(i), gold = hexRgb(Pr.gold).map(r5), su0 = a.u + Pr.w / 2, su1 = b.u - Pr.w / 2;
+          if (k === 'sigil') wallSigil(out, w.F, um, su1 - su0, plan.kit.plinth.h + 0.8, zHang, trim, [0.06, 0.055, 0.06], gold);
+          else if (k === 'banner' && RW.banners) wallBanner(out, w.F, um, su1 - su0, zHang, plan.kit.plinth.h, RW.banners, trim);
+          else if (k === 'shield') wallShield(out, w.F, um, plan.kit.plinth.h + (zHang - plan.kit.plinth.h) * 0.62, trim, gold);
+          continue;
+        }
+        if (RW.banners && !lesser && !before) wallBanner(out, w.F, um, u1 - u0, zHang, plan.kit.plinth.h, RW.banners, trim);
+        continue;
       }
       // (an upper register of SEALED slots, a kit's `storeys.loculi`: the lower wall's own slot, closed with a slab and
       // out of reach; a lesser bay has fewer)
