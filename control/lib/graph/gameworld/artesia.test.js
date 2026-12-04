@@ -228,7 +228,7 @@ describe('the approach', () => {
     expect(ceresWorld({ ...W, story: [], quests: [] }).story).toEqual([]);
   }, 60_000);
 
-  it('its bands: goblins at 50 health, three and four on the coast road, two more in each of Lagoona\'s grunt fights', () => {
+  it('its bands: goblins at a minion\'s health in the kit\'s strings, three and four on the coast road, two more in each of Lagoona\'s grunt fights', async () => {
     const W = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }).world;
     const gob = Object.entries(W.foes).filter(([, e]) => e.skin?.people === 'goblin');
     expect(gob.length).toBeGreaterThan(0);
@@ -242,8 +242,10 @@ describe('the approach', () => {
     const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
     const g = m.entities.filter((e) => e.team === 'foes');
     expect([g.length, g.filter((e) => !e.dormant).length]).toEqual([CERES_BAND.ambush[0] + CERES_BAND.ambush[1], CERES_BAND.ambush[0]]);
-    // (each at its health as the game plays it, over the genre's scaling)
-    expect([...new Set(g.map((e) => e.body.hp))]).toEqual([CERES_BAND.hp]);
+    // (each at its health as the game plays it: armed with the room's kit, one whole string of it, the band's three cuts
+    // on the kit's scale, over the genre's scaling)
+    const { arsenalOfGame, foeHealth } = await import('./arsenal.js'), { genreHero } = await import('./hero-rows.js');
+    expect([...new Set(g.map((e) => e.body.hp))]).toEqual([Math.round(foeHealth('minion', arsenalOfGame(W).arsenal) * (genreHero(W)?.foes?.hp ?? 1))]);
   });
   it('its page: on foot in the exile\'s cloak, no fairy yet, the cloak cast off at the encounter; the second wave the one whose falls raise the win, Rhayu standing there', () => {
     const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;
@@ -402,6 +404,18 @@ describe('Amara in Ceres\'s cast', () => {
     expect(AMARA.looks.body.register).toBe(RAMBA.looks.body.register);
     expect(AMARA.looks.underlayer.pieces.map((p) => p.kind)).toContain('wings');
     expect(AMARA.looks.colour.palette.Hair).not.toBe(AMARA.looks.underlayer.style.tones.Bottom);   // her hair stands apart from her amber
+  });
+});
+describe('Ceres fights as the practice room does', () => {
+  it('its levels take the feel\'s kit, the room\'s arsenal (the cuts, the held spin, the ward), unless the creator writes one', async () => {
+    const { arsenalOfGame } = await import('./arsenal.js');
+    const W = ceresWorld({ id: 'c', seed: 2, feel: 'fable-of-artesia' }), A = arsenalOfGame(W);
+    expect(W.arsenal).toBe('auto');
+    expect(A).toMatchObject({ from: 'feel', template: 'fable-of-artesia' });
+    const sword = A.arsenal.weapons[0];
+    expect(sword.guard).toBe('ward');
+    expect(JSON.stringify(sword)).toMatch(/spin/);
+    expect(ceresWorld({ id: 'c', seed: 2, feel: 'fable-of-artesia', arsenal: false }).arsenal).toBe(false);
   });
 });
 describe('Ceres drawn with a thin outline', () => {

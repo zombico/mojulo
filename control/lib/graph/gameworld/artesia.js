@@ -373,7 +373,9 @@ export const ARTESIA_WARDROBE = deepFreeze({
  * CERES'S BANDS: an action game's fodder, cut through in strings. Its goblins stand at 50 health (`hp`,
  * gameworld/foes.js: three cuts of her sword, a whole string, the forehand, the backhand and the overhead), the coast
  * road's ambush stands three and four more come after them, and each of Lagoona's fights with grunts stands two more of
- * them. Its elite is pinned (CERES_ELITE): the goblins' orc captain with his spiked staff, a patrol that mauls, whatever
+ * them. Armed with the room's kit (ceresWorld's `arsenal`), a goblin's health is measured in the kit's strings
+ * (arsenal.js armLevel, foeHealth): one whole string, the same three cuts on the kit's scale; the 50 stands where the
+ * creator writes no arsenal. Its elite is pinned (CERES_ELITE): the goblins' orc captain with his spiked staff, a patrol that mauls, whatever
  * the casting call would choose. Laid over the casting call (pitch-start.js).
  */
 export const CERES_BAND = Object.freeze({ hp: 50, ambush: Object.freeze([3, 4]), more: 2 });
@@ -441,6 +443,9 @@ export function ceresWorld(world = {}) {
   const { levels: _l, links: _k, start: _s, megaworld: _m, ...kept } = world;
   return stampMegaworld({
     ...kept, ...(geocube !== world.style?.geocube ? { style: { ...world.style, geocube } } : {}), levels,
+    // (her arsenal the practice room's: the feel's kit (combos.js ARTESIA_ARSENAL: the sword's cuts and its held spin,
+    // the ward, the bow), so every level plays what the room plays; the creator's own arsenal wins)
+    arsenal: world.arsenal ?? 'auto',
     // (Rhayu in the cast, his moments and the quest they make, where the world has its people: the creator's own win;
     // and the heroine's wardrobe on a hero the run makes, ARTESIA_WARDROBE, never on an adopted row)
     ...(world.characters ? { characters: { ...world.characters, ...(world.characters.hero && world.characters.hero.wardrobe === undefined && !world.characters.hero.ref ? { hero: { ...world.characters.hero, wardrobe: ARTESIA_WARDROBE } } : {}), ...(world.characters.direction ? { direction: { outline: true, ...world.characters.direction } } : {}), cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),

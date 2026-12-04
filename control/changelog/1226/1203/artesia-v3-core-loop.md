@@ -47,6 +47,12 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
     a tile to the crest 9 m over the beach, down to the road and the ambush, then the way on east.
   - **The fight is walked into.** The ambush is up the road out of sight of the beach, and `robe-off` starts as she
     comes within 20 m of it, no longer at the level's start.
+- **Ceres's levels fight as the practice room does.** A Fable of Artesia game was laid with no `arsenal`, so its
+  levels fought with the body's one blow while the room played the feel's kit. `ceresWorld` now writes
+  `arsenal: 'auto'` where the creator wrote none. Every level plays the room's kit: the cuts and their strings, the held
+  spin, the thrust, the specials, the ward as her guard and the bow. Its goblins' health is the kit's: one minion's
+  string, times the genre's share for harder foes (12, where the room's lone foe stands at 8). The band's 50 stands
+  only where the creator writes no arsenal.
 - In progress: the ward held back until the faerie gives it, the smoke, the heart piece at the cart, the glider kept for later.
 - **Gates.**
   - **Machine:**
@@ -58,5 +64,7 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
     - Artesia's roll takes twice its first cut's time, reaches about 2.3 m and names `diveRoll`. The dive roll is laid out with
       both hands ahead and the hips lifted before the knees tuck to the head. It holds the floor and the speed laws on
       every rig.
+    - A Ceres world takes the feel's kit (`from: 'feel'`, the ward its sword's guard, the spin in its moves) unless the
+      creator writes an arsenal; the coast road's goblins stand at the kit's minion health.
     - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.
