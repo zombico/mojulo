@@ -42,8 +42,10 @@ export const USAGE = `Usage:
   mojulo <pack_id> --json <v>   call the pack with pack-level args, as the MCP call
                                takes them ({"manual": …} or {"tool": …, "args": {…}})
   mojulo <pack_id> <tool> [args]   invoke a member through its pack
-  mojulo script <name> [args]  run a shipped worker script from the package root
-                               (bake-world-gi | blender-bake | export-blender; needs Blender)
+  mojulo script <name> [args]  run a shipped worker script from the package root:
+                               recipes --out|--in <dir>, pack-data / unpack-data <file> (carry the
+                               work to the next session), view (games and levels without the
+                               dashboard), bake-world-gi | blender-bake | export-blender (Blender)
 
   [args] forms (combinable; flags win over --json):
     --json <v>       arguments as inline JSON object, @file.json, or - (stdin)
@@ -262,20 +264,6 @@ async function readStdinText() {
   return text;
 }
 
-/**
- * The host and surface a CLI call runs as, read from the environment. Pure. `MOJULO_HOST` / `MOJULO_SURFACE` win;
- * without them, Claude Code's shell is recognised by the `CLAUDECODE=1` it sets, and its surface by
- * `CLAUDE_CODE_REMOTE` (Claude Code on the web runs in the host's box, anything else on the operator's machine).
- * Anything else stays unknown (null), as before.
- */
-export function cliHost(env = {}) {
-  const claudeCode = env.CLAUDECODE === '1';
-  const host = env.MOJULO_HOST || (claudeCode ? 'claude-code' : null);
-  const inferred = !env.MOJULO_HOST && claudeCode;
-  const surface = env.MOJULO_SURFACE || (inferred ? (env.CLAUDE_CODE_REMOTE === 'true' ? 'box' : 'local') : null);
-  return { host, surface };
-}
-
 const CONTENT_EXT = {
   'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg',
   'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg',
@@ -401,8 +389,8 @@ export async function runCli(argv, io = {}) {
   // tool's profile face replaces its own there. Every check is false outside that distribution.
   const profile = await import('@/lib/mcp/plugin-profile');
   await server.ensureToolsRegistered();
-  // What `initialize` would have told the server: the host, from MOJULO_HOST (the stdio entry fills it from
-  // cliHost when Claude Code's shell is recognised), so model tiers, job agents and structured results follow it.
+  // What `initialize` would have told the server: the host, from MOJULO_HOST as the agent declared it (never sniffed
+  // from a host's own markers, hosts/handoff.js), so model tiers, job agents and structured results follow it.
   const env = io.env ?? process.env;
   if (env.MOJULO_HOST) {
     const { getHostProfile } = await import('@/lib/mcp/hosts/registry');

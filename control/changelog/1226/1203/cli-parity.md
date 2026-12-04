@@ -6,8 +6,8 @@
   board, a character's views) were dropped, so the agent was told to show an image it never got. The CLI now writes
   each one under `<outcomes>/cli/` (named by its content) and names the file after the result's text, to be read.
 - **The CLI knows its host.** `MOJULO_HOST` now sets the session's host the way `initialize` does over MCP, so model
-  tiers, a requirement's job agents and structured results follow it. Claude Code's shell is recognised without it
-  (`CLAUDECODE=1`), and Claude Code on the web as the box (`MOJULO_SURFACE=box`); a variable that is set wins.
+  tiers, a requirement's job agents and structured results follow it. The agent declares it, as before; a host's own
+  environment markers are not read.
 - **Dashboard links get a way in.** A result that names dashboard paths (`/outcomes/…`, `/api/sketches/…`,
   `/sketches/…`) adds a note on stderr: the file on disk for an outcome, `mojulo script view` for a game or level (its
   `--out` in a box). The result's own text is unchanged.

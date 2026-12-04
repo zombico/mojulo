@@ -21,7 +21,7 @@ You talk to the agent you already use: Claude Code, Codex, the Claude app, ChatG
 /plugin install mojulo@mojulo
 ```
 
-Claude Code installs mojulo itself, and the plugin adds a skill for each way in ([plugins/mojulo](plugins/mojulo/README.md)). In the Claude app it is under **Customize > Plugins**.
+Claude Code installs mojulo itself, and the plugin adds a skill for each way in ([plugins/mojulo](plugins/mojulo/README.md)). The Claude app's plugin directory (**Customize > Plugins**) lists an earlier mojulo, 3.0, which cannot be updated there yet: for this version, add this repository's marketplace as above. With both installed, this one wins, and your work in `~/.mojulo/` carries over.
 
 **Any other agent** (Codex, Claude Desktop, Hermes, any MCP host):
 

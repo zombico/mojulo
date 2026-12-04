@@ -21,7 +21,7 @@ describe('pack-data', () => {
     const said = JSON.parse(execFileSync(process.execPath, [path.join(process.cwd(), 'scripts', 'pack-data.mjs'), '--out', out], { env: { ...process.env, MOJULO_HOME: d, MOJULO_DATA_DIR: path.join(d, 'data'), SQLITE_PATH: db, MOJULO_OUTCOMES_DIR: path.join(d, 'out') } }).toString());
     w.close();
     expect(said).toMatchObject({ file: out, rows: { sketches: 5 } });
-    expect(said.restore).toMatch(/mojulo-lite\.db/);
+    expect(said.restore).toMatch(/unpack-data <this file>/);
     const back = path.join(d, 'back.db');
     writeFileSync(back, gunzipSync(readFileSync(out)));
     const r = new Database(back, { readonly: true });

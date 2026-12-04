@@ -13,7 +13,6 @@ import {
   cliInvocation,
   resolveCallArguments,
   runCli,
-  cliHost,
   contentFile,
   dashboardLinkNote,
 } from './mcp-cli.mjs';
@@ -218,17 +217,6 @@ describe('resolveCallArguments', () => {
 // runCli end-to-end against the real registry (in-memory DB). Vitest resolves
 // `@/` via its own alias, so no loader registration is needed here.
 // ---------------------------------------------------------------------------
-
-describe('cliHost', () => {
-  it('takes MOJULO_HOST / MOJULO_SURFACE as given, recognises Claude Code\'s shell, else stays unknown', () => {
-    expect(cliHost({ MOJULO_HOST: 'chatgpt', MOJULO_SURFACE: 'box', CLAUDECODE: '1' })).toEqual({ host: 'chatgpt', surface: 'box' });
-    expect(cliHost({ CLAUDECODE: '1', CLAUDE_CODE_REMOTE: 'true' })).toEqual({ host: 'claude-code', surface: 'box' });
-    expect(cliHost({ CLAUDECODE: '1' })).toEqual({ host: 'claude-code', surface: 'local' });
-    // A host named by hand keeps its surface unknown unless it is named too.
-    expect(cliHost({ MOJULO_HOST: 'claude-code', CLAUDECODE: '1', CLAUDE_CODE_REMOTE: 'true' })).toEqual({ host: 'claude-code', surface: null });
-    expect(cliHost({})).toEqual({ host: null, surface: null });
-  });
-});
 
 describe('contentFile', () => {
   it('names an image by its bytes and type; nothing without data', () => {

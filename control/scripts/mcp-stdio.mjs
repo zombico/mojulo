@@ -135,7 +135,7 @@ console.info = console.error;
 // where scripts/ sits inside the npx cache (house-compose-language). Allowlisted to the
 // ones that ship in `files`; the child inherits stdio and the paths env resolved above.
 // `script` is one more reserved word on the bin.
-const SCRIPT_COMMANDS = ['bake-world-gi', 'blender-bake', 'export-blender', 'visual-gate', 'pack-data', 'view'];
+const SCRIPT_COMMANDS = ['bake-world-gi', 'blender-bake', 'export-blender', 'visual-gate', 'pack-data', 'unpack-data', 'recipes', 'view'];
 if (process.argv[2] === 'script') {
   const name = process.argv[3];
   if (!SCRIPT_COMMANDS.includes(name)) {
@@ -152,12 +152,7 @@ if (process.argv[2] === 'script') {
 
 const CLI_COMMANDS = new Set(['orient', 'tools', 'packs', 'help', 'call']);
 if (CLI_COMMANDS.has(process.argv[2]) || process.argv[2]?.startsWith('pack_')) {
-  const { runCli, cliHost } = await import('./mcp-cli.mjs');
-  // The shell's host and surface, where the caller left them unset and the shell says (Claude Code's):
-  // handoffs, adapters and the session's clientInfo all read these.
-  const { host, surface } = cliHost(process.env);
-  if (host) process.env.MOJULO_HOST ??= host;
-  if (surface) process.env.MOJULO_SURFACE ??= surface;
+  const { runCli } = await import('./mcp-cli.mjs');
   process.exit(await runCli(process.argv.slice(2)));
 }
 
