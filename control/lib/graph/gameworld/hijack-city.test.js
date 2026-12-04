@@ -80,9 +80,10 @@ describe('Hijack City', () => {
     expect(hijackCityWorld({ district: 'downtown' })).toEqual(hijackCityWorld());
     // (a car park of it built as the dump, where the bin round empties its truck: jobsified.js; a working dock; an office
     // tower walked into, a temp's desk: temp-agency.js; and its
-    // museum across from the start, geocity/museum.js, none where it asks for none)
-    expect(hijackCityWorld().levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], museum: { ...HIJACK_MUSEUM } });
-    expect(hijackCityWorld({ museum: false }).levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER] });
+    // museum across from the start, geocity/museum.js, none where it asks for none; its pavements to its cast alone,
+    // geocity/crowd.js `none`)
+    expect(hijackCityWorld().levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], museum: { ...HIJACK_MUSEUM }, crowd: 'none' });
+    expect(hijackCityWorld({ museum: false }).levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], crowd: 'none' });
     expect(() => hijackCityWorld({ district: 'uptown' })).toThrow(/district is/);
     // (each district's neighbourhood its ring's, and lived in: the inner city's walk-ups and low-rises among its
     // midrises, the suburbs' houses and garden apartments)
