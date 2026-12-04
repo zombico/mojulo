@@ -1,0 +1,48 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { cliTree, cmd, MIN_VERSION } from './plugin-cli.mjs';
+import { STARTS, readCard } from './plugin-skills.mjs';
+
+const MCP_JSON = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../plugins/mojulo/.claude-plugin/plugin.json'), 'utf8'));
+const V = '9.9.9';
+
+// The CLI shape is what the plugin directory takes from an organization that is not Verified: only Markdown, JSON and
+// a PNG, and no server. These hold that line, and that it says the same as the MCP shape it is made from.
+describe('the Claude plugin\'s CLI shape', () => {
+  const tree = cliTree(V);
+
+  it('holds no server, package, lockfile, hook or script: Markdown, JSON, a license and a PNG icon', () => {
+    for (const p of Object.keys(tree)) expect(p).toMatch(/(\.md|\.json|^LICENSE|\/icon\.png)$/);
+    expect(Object.keys(tree).some((p) => /package(-lock)?\.json$|hooks|node_modules/.test(p))).toBe(false);
+    const plugin = JSON.parse(tree['plugins/mojulo/.claude-plugin/plugin.json']);
+    expect(plugin).not.toHaveProperty('mcpServers');
+    expect(plugin).toMatchObject({ name: MCP_JSON.name, version: V, description: MCP_JSON.description });
+    expect(tree['plugins/mojulo/.claude-plugin/icon.png'].subarray(1, 4).toString()).toBe('PNG');
+  });
+
+  it('runs every start from the shell at its own version, and prefers the MCP tools when the session has them', () => {
+    for (const start of STARTS) {
+      const skill = tree[`plugins/mojulo/skills/${start.name}/SKILL.md`];
+      const { entry } = readCard(start.cards[0]);
+      expect(skill).toContain(`${cmd(V)} help ${entry}`);
+      expect(skill).toContain(`mcp__plugin_mojulo_mojulo__${entry}`);
+      expect(skill).not.toContain('ToolSearch');
+    }
+    const main = tree['plugins/mojulo/skills/mojulo/SKILL.md'];
+    expect(main).toContain(`${cmd(V)} call <tool>`);
+    expect(main).toContain('script recipes --out');
+    expect(main.match(/^description: .*$/m)[0])
+      .toBe(readFileSync(resolve(import.meta.dirname, '../../plugins/mojulo/skills/mojulo/SKILL.md'), 'utf8').match(/^description: .*$/m)[0]);
+  });
+
+  it('tells the person plainly that it runs mojulo from npm', () => {
+    expect(tree['plugins/mojulo/README.md']).toContain(`npx -y mojulo@${V}`);
+  });
+
+  it('refuses a version whose CLI the skills would overstate, and one that is not a release', () => {
+    expect(() => cliTree('3.2.0')).toThrow(new RegExp(`before ${MIN_VERSION}`));
+    expect(() => cliTree('3.2.1-rc.1')).toThrow(/not a release/);
+    expect(() => cliTree(MIN_VERSION)).not.toThrow();
+  });
+});

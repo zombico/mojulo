@@ -207,7 +207,9 @@ the tarball into an empty temp dir, boots the dashboard; the npx cache reuses ol
 fresh-install breakage), commit, tag `vX.Y.Z`, push the tag; the workflow slices that section. The Claude plugin
 installs only what its lockfile names, and the lockfile needs the published tarball's hash: `npm publish` before the
 tag, then `node control/scripts/plugin-lock.mjs` and commit its two files, since the tag's version check refuses a
-lockfile for another version.
+lockfile for another version. The plugin's CLI shape (skills only, what the Claude plugin directory takes from an
+unverified organization) lives on the `claude-marketplace` branch: after `npm publish`, write it into a worktree of
+that branch with `node control/scripts/plugin-cli.mjs --out <worktree>`, commit and push.
 
 ## Data and native landmines
 

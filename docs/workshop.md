@@ -33,12 +33,20 @@ is not declared, the step names the box as a possibility and the agent asks wher
 
 ## The paths
 
-1. **Local** (recommended). Install mojulo on the laptop and carry the work over. In the box, run
-   `npx mojulo script pack-data`; in the repo, `node scripts/pack-data.mjs`. It writes the database as one gzipped
-   file, whole and checked. On the laptop, gunzip it into the data folder as `mojulo-lite.db` (an install:
-   `~/.mojulo/data`; the repo: `control/data`), with the old one moved aside and nothing running. From then on every
-   change shows on the next reload or the next export, and nothing is zipped again. Code made in the box travels by
-   git: push there, pull here.
+1. **Local** (recommended). Install mojulo on the laptop and carry the work over, one of two ways:
+   - **The recipes, as text.** In the box, `npx mojulo script recipes --out <dir>` (`--ref <ref>` for one game and
+     every level it made) writes each sketch as `<dir>/<ref>.json`, a few KB each, diffable: commit them, or hand them
+     over as files. On the laptop, `npx mojulo script recipes --in <dir>` mints them under their own refs (a ref that
+     already holds another recipe is reported, and `--replace` writes over it). Recipes regenerate on every read, so
+     the levels and exports come back byte for byte. Folders, uploads, bound meshes and every other table stay behind.
+   - **The whole database.** In the box, `npx mojulo script pack-data`; in the repo, `node scripts/pack-data.mjs`. It
+     writes the database as one gzipped file, whole and checked. On the laptop, `npx mojulo script unpack-data <file>`
+     (the repo: `node scripts/unpack-data.mjs`) checks it and puts it in place, the old one moved aside; nothing may be
+     running on it.
+
+   From then on every change shows on the next reload or the next export. Code made in the box travels by git: push
+   there, pull here. The same two carry work from one box to the next (Claude Code on the web keeps only the repo, so
+   the recipes folder belongs in it).
 2. **Desktop download**. Keep building in the box. Each look is `export_game { ref, target: 'desktop' }`, zipped and
    downloaded, then `npm install && npm start` in the folder. The checks still run in the box every time. Every look is
    a new download.
