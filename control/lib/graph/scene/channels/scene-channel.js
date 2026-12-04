@@ -5,7 +5,8 @@
  *
  * Each frame, after the bus settles: the runner hears the bus log since the last frame, steps (its events go to the
  * bus, its camera ops to the cast), and the page draws the letterbox bars and the text box. While a scene plays the
- * player's input is held through the menus' freeze (`window.__mojMenuOpen`). Space, Enter, E or a click advance a line;
+ * player's input is held through the menus' freeze (`window.__mojMenuOpen`), and the foes with it: the world's AI switch
+ * (`aiEnabled`) is off until the scene ends, then given back as the scene found it. Space, Enter, E or a click advance a line;
  * holding the key skips, as does Esc. A choice lists its answers under the question: the arrows (or W/S) move, a number
  * picks, Space/Enter/E or a click takes one.
  *
@@ -63,6 +64,7 @@ const __scnHint = document.createElement('div'); __scnHint.className = 'moj-scen
 const __scnWho = __scnBox.querySelector('.moj-scene-who'), __scnSay = __scnBox.querySelector('.moj-scene-say'), __scnMore = __scnBox.querySelector('.moj-scene-more'), __scnOpts = __scnBox.querySelector('.moj-scene-opts');
 const __SCN_KEYS = { Space: 1, Enter: 1, KeyE: 1 }, __SCN_MOVE = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 };
 let __scnSeen = 0, __scnNext = false, __scnHeld = false, __scnSkip = false, __scnHolding = false, __scnShown = '', __scnMove = 0, __scnPick = -1;
+let __scnAi = null;   // (the world's AI switch as the scene found it, given back as it ends)
 window.addEventListener('keydown', (ev) => {
   if (!__scnHolding) return;
   const digit = /^Digit[1-4]$/.test(ev.code) ? +ev.code.slice(5) - 1 : -1;
@@ -161,6 +163,11 @@ function __stepScenes(dtSec) {
   // the player's input is held while a scene plays (the menus' freeze); given back when it ends
   if (v.on) window.__mojMenuOpen = true; else if (__scnHolding) window.__mojMenuOpen = false;
   if (v.on !== __scnHolding) document.body.classList.toggle('moj-scene-on', v.on);   // the level's HUD steps aside
+  // and the foes hold too: the world's AI switch is off while a scene plays (no mind seeks, swings or fires; the scene's
+  // own walks and blows are the cast's, and play on), and given back as the scene found it when it ends
+  const __scnW = window.__mojCtrl && window.__mojCtrl.world;
+  if (__scnW && v.on && !__scnHolding) { __scnAi = __scnW.aiEnabled; __scnW.aiEnabled = false; }
+  else if (__scnW && !v.on && __scnHolding && __scnAi !== null) { __scnW.aiEnabled = __scnAi; __scnAi = null; }
   if (!v.on) __scnHeld = false;
   __scnHolding = v.on;
 }
