@@ -140,7 +140,20 @@ export function describe(start) {
   return taken.length ? `${text} ${taken.join(', ')}.` : start.lead;
 }
 
-export function startSkill(start) {
+/**
+ * How a skill reaches the tools, per plugin shape. The MCP shape (this folder's plugin) loads the server's deferred
+ * tools; the CLI shape (scripts/plugin-cli.mjs) runs them from the shell. `preamble(entry)` opens a start skill,
+ * `unavailable` closes its Always list.
+ */
+export const MCP_ACCESS = Object.freeze({
+  preamble: (entry) => [
+    `Claude Code defers the mojulo tools' schemas: load the entry tool first with ToolSearch, \`select:${TOOL_PREFIX}${entry}\`,`,
+    'and any other tool below the same way (or by a keyword search).',
+  ],
+  unavailable: '- When the mojulo tools are not available (a claude.ai chat does not start local MCP servers): say that mojulo runs as a local MCP server in Claude Code, or in a Cowork session on their computer, where this plugin starts it. Install nothing.',
+});
+
+export function startSkill(start, access = MCP_ACCESS) {
   const cards = start.cards.map(readCard);
   const entry = cards[0].entry;
   return [
@@ -153,8 +166,7 @@ export function startSkill(start) {
     '',
     `# ${start.title}`,
     '',
-    `Claude Code defers the mojulo tools' schemas: load the entry tool first with ToolSearch, \`select:${TOOL_PREFIX}${entry}\`,`,
-    'and any other tool below the same way (or by a keyword search).',
+    ...access.preamble(entry),
     '',
     ...start.steps.map((s, i) => `${i + 1}. ${s}`),
     '',
@@ -168,7 +180,7 @@ export function startSkill(start) {
     '- Iterate on the stored recipe in place; a recipe is a starter, never minted again to change it.',
     '- Two gates: the machine gate is measured, the eyes gate is the person looking. Say which ran; never claim the eyes gate passed. Give the person the page or the file path from the result.',
     '- Unsure which tool fits? `forward_context` is the routing index.',
-    '- When the mojulo tools are not available (a claude.ai chat does not start local MCP servers): say that mojulo runs as a local MCP server in Claude Code, or in a Cowork session on their computer, where this plugin starts it. Install nothing.',
+    access.unavailable,
     '',
   ].join('\n');
 }
