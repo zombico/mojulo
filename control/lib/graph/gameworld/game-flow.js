@@ -16,7 +16,8 @@
  *                              to say: no flow of its own, no cinematics and no set-up); a world's `setup` (setup.js)
  *                              is asked on every level step that asks nothing of its own. `flow: 'play'` (flow.js FLOW_IN_PLAY) is
  *                              the default STARTED IN PLAY: an opening cutscene (the story's opening moment where it has
- *                              one, else the empty slot), then straight into the game
+ *                              one, else the empty slot), then straight into the game; a world that names its own `front` starts at
+ *                              its title instead, and its New Game plays the opening, then the first level
  *   flowToRefs(flow, refOf)  → { flow, missing: [level id] }: its levels as a game's refs (refOf(id) → ref | null)
  *   flowStoryboard(flow, { scripted? }) → [{ step, kind, what, department, waits, goes }]: the steps in the order the start reaches
  *                              them, each with the department its content comes from and what it waits on; a cinematic
@@ -60,7 +61,7 @@ function flowAsSaid(G) {
   const game = { levels: ids, ...(G.front !== undefined ? { front: G.front } : {}), ...(isObj(G.quick) && G.quick.run ? { run: { length: G.quick.run } } : {}) };
   // (STARTED IN PLAY, `flow: 'play'`: the story's opening moment, where it has one, is what the opening cutscene plays;
   // its ending stays where a game plays it)
-  if (play) { const { opening, ...rest } = cinematics; return { flow: startInPlay(defaultFlow({ ...game, cinematics: rest }), opening ?? {}), source: 'play' }; }
+  if (play) { const { opening, ...rest } = cinematics; return { flow: startInPlay(defaultFlow({ ...game, cinematics: rest }), opening ?? {}, { title: isObj(G.front) }), source: 'play' }; }
   return { flow: defaultFlow({ ...game, cinematics }), source: 'default' };
 }
 

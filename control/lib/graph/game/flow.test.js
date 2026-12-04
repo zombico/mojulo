@@ -248,6 +248,29 @@ describe('the flow is stepped, and walked headless', () => {
     expect(Object.values(fr.steps).some((s) => s.idle?.go === 'opening')).toBe(false);
   });
 
+  it('title first: a world with its own front starts at its title; its New Game plays the opening, then the first level', () => {
+    const fronted = { levels: LEVELS, front: { menu: ['continue', 'play', 'levels'] } }, pressed = { levels: LEVELS, front: { press: true } };
+    const F = startInPlay(defaultFlow(fronted), { slides: [{ say: 'Once.' }] }, { title: true });
+    expect(readFlow(F, { levels: LEVELS })).toEqual([]);
+    expect(F.start).toBe('title');
+    expect(F.steps.title.on).toEqual({ play: 'opening', continue: '$continue', levels: 'levels' });
+    expect(F.steps.opening).toEqual({ kind: 'cutscene', slides: [{ say: 'Once.' }], next: '$first' });
+    // a first boot: the title, then (play) the opening, then the first level; a save's continue skips the opening
+    const fresh = shell(LEVELS);
+    expect(walk(F, fresh.ctx, fresh.S, ['play', 'next'])).toEqual(['title', 'opening', 'play(vale)']);
+    const saved = shell(LEVELS); saved.S.cleared.add('vale');
+    expect(walk(F, saved.ctx, saved.S, ['continue'])).toEqual(['title', 'play(gate)']);
+    // (an attract, "press start", stands before the title; nothing idles back to the opening)
+    const A = startInPlay(defaultFlow(pressed), {}, { title: true });
+    expect(readFlow(A, { levels: LEVELS })).toEqual([]);
+    expect(A.start).toBe('attract');
+    expect(Object.values(A.steps).some((s) => s.idle?.go === 'opening')).toBe(false);
+    // a name asked: after the opening, before the first level
+    expect(withNaming(F).steps.opening.next).toBe('naming');
+    // a game with no title to start at plays as started in play
+    expect(startInPlay(defaultFlow({ levels: ['vale'] }), {}, { title: false }).start).toBe('opening');
+  });
+
   it('a name asked as a game begins: the name screen before the first level, from the title or a start-in-play opening', () => {
     const titled = { levels: LEVELS, front: { end: { text: 'done' } }, cinematics: { prologue: { scene: 'p', stage: 'vale' } } };
     // the title's new game: the name, then where it went (the prologue); back to the title

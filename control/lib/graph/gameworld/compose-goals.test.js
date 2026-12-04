@@ -166,10 +166,13 @@ describe('composed goals: what a level is played for, read from the prompt', () 
     // (re-pinned 2026-12-03, 1201-geocube-improvements merging 1129-rc: the wider, worn trails above and the hero's own
     // sprint together; orders and ground are this branch's, which the sprint leaves alone. 57dd1bea -> 9998cedf,
     // 799041b1 -> 62a8c262)
-    expect(fingerprint(unladdered(unaudited(hero)))).toBe('9998cedf');   // (3498540d -> 3229f9a0: the play grade, above)
+    // (re-pinned 2026-12-04, 1203-artesia-v2: a gameworld's hero is fitted to its body (playscape/player.js `fit`: its
+    // pilot's rule carries `gaitFit: { reach }`, its body `plant: true`, the strides measured on its rig as the scene is
+    // built); with those two keys taken off every order prints as it did. 9998cedf -> 04923360, 62a8c262 -> 78c0344b)
+    expect(fingerprint(unladdered(unaudited(hero)))).toBe('04923360');   // (3498540d -> 3229f9a0: the play grade, above)
     expect(fingerprint(unaudited(orders))).toBe('ba937479');   // (642958c3 -> aa47dab1: the play grade, above; c97f28f9 -> b57152eb: the cube's box, above)
     expect(fingerprint(unaudited(ground))).toBe('d67a1aba');   // (eadb7584 -> b14f4c0f: the play grade, above)
-    expect(fingerprint(unaudited(hero))).toBe('62a8c262');   // (4e44b89a -> 2448f711: the play grade; -> 323e54e5: the sprint clip, above; a3761537 -> 799041b1: its own sprint, above)
+    expect(fingerprint(unaudited(hero))).toBe('78c0344b');   // (4e44b89a -> 2448f711: the play grade; -> 323e54e5: the sprint clip, above; a3761537 -> 799041b1: its own sprint, above)
   }, 300000);
 
   it('a dungeon is indoors: building levels in a room kit, the goals laid in their rooms, made by the run', () => {

@@ -758,7 +758,7 @@ function flowCard() {
     '  start: a step, or alts: [{ when: \'unseen\', go: \'opening\' }, \'title\'] (an opening on a first boot)',
     `flow: '${FLOW_IN_PLAY}'   the default STARTED IN PLAY: an opening cutscene (the story\'s opening moment, else the empty`,
     '  slot), then straight into the game, no attract, title or prologue first; the title is where quitting goes. A',
-    '  game laid from a sentence says it.',
+    '  game laid from a sentence says it. With the world\'s own front, the title first: its New Game plays the opening.',
     'A LEVEL STEP IS A TURN: before it loads the player may be asked things, and a scene may play as play starts or ends.',
     '  level  { …, picks?: [{ id, from: { slice } | { options: [id | { id, name?, about? }] }, min?, max?, ask?, hint? }],',
     '           start?: { scene | video, skip?, once? }, end?: { scene | video, skip?, when?: won | lost | left } }',

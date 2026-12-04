@@ -707,7 +707,8 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
       // STARTED IN PLAY (flow.js startInPlay): the flow this game's own front, levels, links and map make, begun at an
       // opening cutscene (the story's opening moment where it has one, else the empty slot) and straight into the game
       const { opening, ...rest } = cinematics;
-      flow = startInPlay(defaultFlow({ ...game0, cinematics: rest }), opening ?? {});
+      // (a world that names its own front starts at that title, and its New Game plays the opening: title first)
+      flow = startInPlay(defaultFlow({ ...game0, cinematics: rest }), opening ?? {}, { title: isObj(G.front) });
     } else if (G.flow) {
       const m = flowToRefs(G.flow, firstRef);
       // (a cutscene made of a directed scene is staged as a cinematic is: on the stage its moment is bound to)
@@ -1061,7 +1062,7 @@ function worldSteps(world, G, ref, composite) {
     // (and a flow of its own, game-flow.js: its levels the refs of their first stages, as a world with a book carries it;
     // one that names a level this game has not got is left out, the game playing as it always has)
     const ownFlow = isObj(G.flow) ? flowToRefs(G.flow, (level) => { const k = C.stages.findIndex((st) => st.level === level); return k >= 0 ? C.refs[k] : null; }) : null;
-    const flow0 = G.flow === FLOW_IN_PLAY ? startInPlay(defaultFlow(game0)) : ownFlow && !ownFlow.missing.length ? ownFlow.flow : null;
+    const flow0 = G.flow === FLOW_IN_PLAY ? startInPlay(defaultFlow(game0), {}, { title: isObj(G.front) }) : ownFlow && !ownFlow.missing.length ? ownFlow.flow : null;
     // (THE SET-UP, setup.js: what is asked before a level loads)
     const flowS = G.setup ? withSetup(flow0 ?? defaultFlow(game0), setupArt(G.setup, { hero: G.characters?.hero?.ref ?? heroRefOf(world, ref), costar: G.characters?.costar?.ref })) : flow0;
     const game = flowS ? { ...game0, flow: flowS } : game0;
