@@ -47,6 +47,52 @@ The game ships with a title screen, a pause, a save and continue (the level's ow
 moments it is done), and a HUD drawn as a game draws one: the money in hand, the stars, the health in cells under the
 radar, the gun in hand while it is drawn.
 
+## Opened in beats
+
+An open city that hands over everything on the first frame is a wall of choices before the player has a reason for any
+of them. Hijack City opens in beats instead (`unlocks`, [unlocks.js](../control/lib/graph/gameworld/unlocks.js),
+`HIJACK_UNLOCKS`):
+
+| When | Vince calls, and this appears |
+| --- | --- |
+| the start | Vince, where the light stands; TaskFu's fares on the phone; the factions' contacts once the first job is done |
+| the pick-up paid | Jobsified with its plain rounds (bins, the bus, sweeping, the courier, the mail); the respray and the gun shop on the map |
+| hot goods paid | the forger on the map; the licensed jobs (the heavy call, dig and load, groundskeeping) and the emergency calls |
+| the rush paid | Placeholder Staffing, CityLine 311 and the movers |
+
+A beat is `{ after, open, from?, says? }`: the errand whose pay opens it, and what it opens. That can be a phone app, a
+job by its id, a shop (`respray`, `guns`, `forger`) or a faction. Its contact calls with its words as it pays
+(`lowerCall`, its flag `unlock-<after>` saved with the rest).
+
+Until then, a gated app is no tab on the phone, a gated job is not listed and cannot be taken, and a gated shop is not
+on the map (walked into, it serves). A faction a beat names has its contact opened by the beat, not by the first job.
+
+Where a level has beats, its map follows the play (`city-map.js`, each mark's `when` and `unless`, read by the page each
+frame). A job's stops are marked while it is taken, until it is paid. Where a contact gives a job is marked while it is
+open and untaken. Factions' contacts and turf are marked once they open. Hijack City marks no walk-in shop
+(`ui.map.shops: false`).
+
+What no beat names is open from the start. `hijackCityWorld({ unlocks: false })` is the whole city at once, as it was.
+
+## On foot
+
+The hero goes on foot as a person does (`foot: 'person'`, [foot.js](../control/lib/graph/gameworld/foot.js)), not as an
+arcade runner at full speed the frame a key goes down:
+
+| | A person (`foot`) | The arcade run (`foot: false`) |
+| --- | --- | --- |
+| W | a jog, 3.8 m/s | the city's run, 5.5 m/s |
+| Shift held, going forward | a sprint, 6.5 m/s, on the sprint's own clip | nothing |
+| Z held | a walk, 1.5 m/s | the library's walk |
+| starting and stopping | about half a second up to the jog, a third of a second to a stop | at full speed or still the same frame |
+| A / D | a turn that builds in a fifth of a second, about 150° a second standing and a little over half that at a sprint | the same rate at every pace, snapped on |
+
+The clips keep pace with the ground at every speed, so a start reads as a few quickening steps and a stop as a few
+slowing ones. The police run at 0.92 of the city's run (`LAW.chase.run`, about 5 m/s): they catch a jogging hero, and a
+sprinting one gets away. The runtime is the platform rule's (`accel`, `decel`, `turnRun`, `turnAccel`, `sprintClip`:
+[rules-platform.js](../control/lib/graph/worlds/controllable/rules-platform.js)); any world can say `foot`, and its
+numbers can be named one by one over the preset (`foot: { sprint: 7, turnRun: 1.2 }`).
+
 ## Grow it
 
 The starter's `HIJACK_GROWS` names what a person changes first, each a key of the world:
@@ -75,6 +121,10 @@ The starter's `HIJACK_GROWS` names what a person changes first, each a key of th
   `geocity.museum`): its name and its three wings' collections, things minted in mojulo, each a ref on a plinth, one a
   wing life-size in its hall (`exhibits`); `false` for none. Its inside is a page of its own, entered and left by its
   door: [docs/museum.md](museum.md).
+- **foot**: how the hero goes on foot: `'person'`, or its jog, sprint and walk, how fast it reaches its pace and sheds
+  it, its turn at rest and at a sprint; `foot: false` on the starter for the arcade run.
+- **unlocks**: the order the city opens in: each beat an errand paid and what it opens (an app, a job, a shop, a
+  faction), with what its contact says; `unlocks: false` on the starter for all of it from the start.
 - **sound**: the street's bed under the score (`sound.bed`): `block` by default (horns, a car alarm and a siren a few
   blocks off, a gate, a bottle breaking somewhere: no birds, no wind), `boulevard` (horns, a bus's doors, a bicycle
   bell, a tram's) or `city` (the played city's own, with its pigeons and sparrows); `sfx-shelf/beds.js`.

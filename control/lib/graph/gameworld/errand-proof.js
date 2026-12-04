@@ -87,12 +87,15 @@ export function proveErrands(world, manifests) {
       // (one taken at a faction's HQ: checked in there, its call come)
       const Hq = Tk ? null : mechs.find((m) => m.kind === 'offer' && m.id === E.id && m.hq);
       if (Hq) Object.assign(papers, { [`flag-${Hq.flag}`]: 1, ...(Hq.after ? { [`flag-${Hq.after}`]: 1 } : {}) });
+      // (one a beat of the open world opens, unlocks.js: its beat's call come, the errand it waits on paid; the beats'
+      // order is the world's to hold, readUnlocks refusing one that can never open)
+      if (Tk?.open) papers[`flag-${Tk.open}`] = 1;
       // (a dig: the operator's scoops and tips given, a truck's worth, the page's to say)
       const dig = mode === 'dig' ? Array.from({ length: Sh.loads }, () => [{ type: `shift:scoop:${E.id}` }, { type: `shift:tip:${E.id}` }]).flat() : [];
       const r = visit(H, store, { ...bag, ...papers }, mode === 'dig' ? [] : mode === 'collect' ? [...walk, unload] : walk, [...events, ...dig]);
       const proved = mode === 'desk' ? r.log.includes(`flag:on-${E.id}`) : r.log.includes(`errand:done:${E.id}`), where = mode === 'haul' ? (Sh.site.to ?? 'site') : mode === 'collect' ? (Sh.unload ? 'dump' : Sh.yard ?? 'depot') : mode === 'dig' ? 'tipper' : mode === 'sweep' ? 'last heap' : mode === 'mow' ? 'lawn' : mode === 'desk' ? 'door' : 'last stop';
       bag = r.bag;
-      return { errand: E.id, proved, legs: [{ item: mode, level: E.giver, bag: { ...bag } }], assumed: [mode === 'desk' ? 'the hero works the shift at the desk inside: the building\'s own page' : `the hero gets into the ${Sh.vehicle ?? 'vehicle'} (${Sh.cabs[0]}): the proof cannot drive`, ...(Tk?.needs ? [`the hero holds the ${Tk.needs.name ?? Tk.needs.item}, bought at the forger`] : []), ...(Hq ? [`the hero has checked in at the ${Hq.name ?? Hq.hq} HQ`] : [])], arrives: [],
+      return { errand: E.id, proved, legs: [{ item: mode, level: E.giver, bag: { ...bag } }], assumed: [mode === 'desk' ? 'the hero works the shift at the desk inside: the building\'s own page' : `the hero gets into the ${Sh.vehicle ?? 'vehicle'} (${Sh.cabs[0]}): the proof cannot drive`, ...(Tk?.needs ? [`the hero holds the ${Tk.needs.name ?? Tk.needs.item}, bought at the forger`] : []), ...(Tk?.open ? [`its beat has called (${Tk.open.replace(/^unlock-/, '')} paid): the job is on the phone`] : []), ...(Hq ? [`the hero has checked in at the ${Hq.name ?? Hq.hq} HQ`] : [])], arrives: [],
         says: proved ? mode === 'desk' ? `walked to the ${Sh.yard ?? 'office'} and clocked in: its shift is the building's own page (Deskwork)` : `driven: ${mode === 'sweep' ? `${Sh.stops.length} heaps swept` : mode === 'mow' ? `${Math.ceil(Sh.stops.length * (Sh.goal ?? 0.85))} of the lawn's ${Sh.stops.length} cells cut in a round` : mode === 'dig' ? `${Sh.loads} bucketfuls scooped and tipped (given: the operator's)` : mode === 'haul' ? 'to the ' + where : mode === 'collect' ? `${Sh.load} piles held at and emptied at the ${where}` : `${Sh.stops.length} stops held at in order`}: paid` : `the ${where} did not pay: ${r.log.filter((t) => typeof t === 'string' && t.startsWith('flag:stop-')).length} piles or stops made` };
     }
     const legs = [], assumed = [], missing = [];

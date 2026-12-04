@@ -75,6 +75,7 @@ import { scrollHud } from './scroll-stage/hud.js';
 import { TRAVERSAL_MOVES, HERO_MOVES } from './actions.js';
 import { RIDE_H } from './ride.js';
 import { fixedStations, uprightCamera, UPRIGHT, STEERED } from './cameras.js';
+import { unlockGate, UNLOCK_SAY } from './unlocks.js';
 import { SHOOT, PERSON, shoulderOf, STREET_LAY } from './quick.js';
 import { kitchenLevel } from './kitchen-level.js';
 import { HOLDER } from './mechanics.js';
@@ -190,6 +191,7 @@ const SNEAK_TUNE = Object.freeze({ team: 'guards', rule: { guardRadius: 10, spee
 import { feelRule, readFeel, takesOfCard, feelCard, lowerFeel, feelVayo } from './feel/lower.js';
 import { POLES } from './feel/cards.js';
 import { reachOf } from './feel/reach.js';
+import { footRule } from './foot.js';
 import { laidCasting, laidJoins } from './casting.js';
 import { readCourse, courseAt, coursePlan, courseLaws, joinLaw, lowerCourse, slabOf } from './course.js';
 import { courseCube, courseColours, skinCourse } from './course-skin.js';
@@ -1314,7 +1316,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // the doors of its buildings whose scene changes there (stage-buildings.js): each a `door` mechanic, its inside a level
   const doorMechs = (ends.doors ?? []).map(({ inside: _i, ...d }) => ({ kind: 'door', ...d }));
   // a MAP world: the stage's one exit becomes its ways out (each a named reach-exit), and its arrivals move the pilot
-  const ways = map ? stageWays(stage, ends, map, G.ui?.phone?.apps, G.factions, G.law ? { ...G.law, bag: !!G.errands?.length } : null, { bag: !!G.errands?.length || !!G.municipal || !!G.hidden, shops: G.shops ?? null, errands: G.errands ?? null, municipal: G.municipal ?? null, hidden: G.hidden ?? null, seed: G.seed ?? 1 }) : null;
+  const ways = map ? stageWays(stage, ends, map, G.ui?.phone?.apps, G.factions, G.law ? { ...G.law, bag: !!G.errands?.length } : null, { bag: !!G.errands?.length || !!G.municipal || !!G.hidden, shops: G.shops ?? null, errands: G.errands ?? null, municipal: G.municipal ?? null, hidden: G.hidden ?? null, unlocks: G.unlocks ?? null, seed: G.seed ?? 1 }) : null;
   // (a glyph map with no way on, a megaworld's core: its goal stays its own, reaching it the level's win, no exit taken)
   // (a zone holding the walk's goal keeps it too: reaching it is the game's end, its gates travel)
   // (but a zone that goes on into a boss's lair, ./lair.js, gives its goal up: its goal is the way in)
@@ -1477,7 +1479,10 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     // the world's feel (feel/lower.js): its template's card lowered over the hero's platform rule, the camera's way of
     // moving kept; no feel, the hero's own rule as it was
     const written = G.feel ? feelRule(G.feel) : null;
-    const rule0 = written ? { ...written, ...(camRule ?? {}) } : camRule, struck = strikeWindow(G, rule0);
+    // (how the hero goes on foot, foot.js: a person's pace and weight laid over the feel's, its sprint on its own clip;
+    // none, the rule as it was)
+    const footed = footRule(G.foot);
+    const rule0 = footed ? { ...(written ?? {}), ...footed, sprintClip: true, ...(camRule ?? {}) } : written ? { ...written, ...(camRule ?? {}) } : camRule, struck = strikeWindow(G, rule0);
     // (a feel that asks for its takes: the hero plays its own jumps on the rule's flight, feel/lower.js TAKES)
     // (the card's own jumps over them where it names any: a run-and-gun hero's poised jump, feel/lower.js takesOfCard)
     const takes = G.feel && readFeel(G.feel).takes ? takesOfCard(feelCard(G.feel)) : null;
@@ -1487,7 +1492,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     const rule = heroStature && !pilot ? { ...(rule1 ?? {}), collideHeight: heroStature } : rule1;
     // (a mascot pilot, egocube/mascot-pilot.js: its own clips, capsule, stride, camera and eye)
     const moves = heroMoves(G);
-    const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), ...(lane || stage.section === 'runner' ? { walk: false } : {}), ...(heroReach(G) !== 1 ? { reach: heroReach(G) } : {}), ...(cityStage(stage) ? { runSpeed: CITY_RUN } : {}), id: 'hero', title: name, controls: G.mechanics?.legend === 'menu' ? '' : `${controls}${written?.dash && written.dash.ground !== false ? ' · F  dash' : written?.sprint ? ' · F  run' : rule?.stamina ? ` · F  sprint (stamina)${rule.dodge ? ' · F F  dodge' : ''}` : ''}${written?.sprintSpeed ? ' · Shift  sprint' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${airKeys(written)}${actionOrbit ? ' · C  lock on' : ''}${movesLegend(moves)}`, ...(rule ? { rule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
+    const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), ...(lane || stage.section === 'runner' ? { walk: false } : {}), ...(heroReach(G) !== 1 ? { reach: heroReach(G) } : {}), ...(cityStage(stage) ? { runSpeed: CITY_RUN } : {}), id: 'hero', title: name, controls: G.mechanics?.legend === 'menu' ? '' : `${controls}${written?.dash && written.dash.ground !== false ? ' · F  dash' : written?.sprint ? ' · F  run' : rule?.stamina ? ` · F  sprint (stamina)${rule.dodge ? ' · F F  dodge' : ''}` : ''}${written?.sprintSpeed || footed ? ' · Shift  sprint' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${airKeys(written)}${actionOrbit ? ' · C  lock on' : ''}${movesLegend(moves)}`, ...(rule ? { rule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
     const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
     const camera0 = look ? { rule: 'eye', target: 'hero', height: pilot ? pilot.eye : HERO_EYE, mouseLook: true, hideTarget: true }
       : top ? { rule: 'overhead', target: 'hero', ...OVERHEAD }
@@ -2314,6 +2319,8 @@ function heldWays(G, stage, ends, plan, mechanics) {
 // where the party comes in, its reach, and how far from it one who saved is set down again
 export const SAVE_POINT = Object.freeze({ exit: 'save', event: 'save-here', aside: 3, reach: 2, back: 2.5, ask: 'Save your journey here?' });
 function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law = null, city = {}) {
+  // (the open world's beats, unlocks.js: the flag that opens a thing, by its own word first, null for one open from the start)
+  const gate = unlockGate(city.unlocks), opensOn = (...w) => { const f = gate(...w); return f ? { open: f } : {}; };
   // (a glyph map's ends carry its ways as a trail's do, level/grid-ends.js: a zone of a megaworld)
   // (a town's and a district's walk carries them too: its far end the way on, its start the way back, levels.js geotownEnds)
   if (stage.manifest.trail === undefined && !['map', 'geotown', 'geocity'].includes(stage.section)) throw new Error(`levels: a map world's stages are trails, glyph maps, towns or districts, whose ends and pockets carry its ways; '${stage.level}/${stage.node}' is a climb`);
@@ -2437,7 +2444,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
     // (a task is on each app its tags put it on, phone-ui.js taskApps; the first task of an app carries its subscribing)
     const subbed = new Set(), tasks = appJobs.map((J) => {
       const on = taskApps(J, fus), subs = on.filter((a) => !subbed.has(a)); subs.forEach((a) => subbed.add(a));
-      return { kind: 'task', id: J.id ?? 'errand', app: on[0], flag: `took-${J.id ?? 'errand'}`, name: appTitle(on[0], fus), ...(on.length > 1 ? { apps: on } : {}), ...(J.tags ? { tags: J.tags } : {}),
+      return { kind: 'task', id: J.id ?? 'errand', app: on[0], flag: `took-${J.id ?? 'errand'}`, name: appTitle(on[0], fus), ...(on.length > 1 ? { apps: on } : {}), ...(J.tags ? { tags: J.tags } : {}), ...opensOn(J.id ?? 'errand', ...on),
         ...(subs.length === 1 && subs[0] === on[0] ? { subscribe: true } : subs.length ? { subscribe: subs.map((a) => ({ app: a, name: appTitle(a, fus) })) } : {}) };
     });
     offers.push(...tasks);
@@ -2461,7 +2468,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
           // are laid below; told by a call when the errand it waits on pays)
           if (S.given) { atHq.push({ L, S }); return; }
           const on = taskApps(L, fus).length ? taskApps(L, fus) : [JOBSIFIED], subs = on.filter((a) => !subbed.has(a)); subs.forEach((a) => subbed.add(a));
-          offers.push({ kind: 'task', id: L.id, app: on[0], flag: `took-${L.id}`, name: appTitle(on[0], fus), ...(on.length > 1 ? { apps: on } : {}), ...(L.tags ? { tags: L.tags } : {}),
+          offers.push({ kind: 'task', id: L.id, app: on[0], flag: `took-${L.id}`, name: appTitle(on[0], fus), ...(on.length > 1 ? { apps: on } : {}), ...(L.tags ? { tags: L.tags } : {}), ...opensOn(L.id, ...on),
             // (a job that asks for a licence, where the world's forger sells one: taken only with it)
             ...(paperOf(S) && city.shops?.forger ? { needs: { item: paperOf(S).item, name: paperOf(S).name } } : {}),
             ...(subs.length === 1 && subs[0] === on[0] ? { subscribe: true } : subs.length ? { subscribe: subs.map((a) => ({ app: a, name: appTitle(a, fus) })) } : {}) });
@@ -2577,7 +2584,8 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
         // (opened by the level's first job done, a contact's or an app's: a side is offered to someone who has worked, and
         // taken only by the player's say: errand-mechanics.js lowerJoin)
         const first = givers[0]?.jobs[0]?.id ?? appJobs[0]?.id ?? null;
-        offers.push({ kind: 'join', faction: F.id, at: at.at.slice(), radius: ERRAND_DRIVE.reach, name: F.name, says: F.says, ...(first ? { after: `done-${first}` } : {}), others: factions.filter((o) => o.id !== F.id).map((o) => o.id), colour: F.colour, turf: r, place: at.card });
+        // (a faction a beat opens, unlocks.js: its contact opened by that beat's call instead)
+        offers.push({ kind: 'join', faction: F.id, at: at.at.slice(), radius: ERRAND_DRIVE.reach, name: F.name, says: F.says, ...(gate(F.id) ? { after: gate(F.id) } : first ? { after: `done-${first}` } : {}), others: factions.filter((o) => o.id !== F.id).map((o) => o.id), colour: F.colour, turf: r, place: at.card });
       }
       // (the acts after every contact stands: an act's place is never where someone stands, and clear of them)
       for (const F of factions) {
@@ -2652,7 +2660,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
       const Q = city.municipal.requests.find((r) => r.id === S.id), K = REQUEST_KINDS[Q.kind];
       mechanics.push({ kind: 'request', id: Q.id, job: Q.kind, name: K.thing, title: K.name, from: Q.from, says: Q.says.replace('{where}', S.where), thanks: K.thanks, where: S.where, done: K.done, spots: S.spots, yard: S.yard,
         material: { ...K.material }, order: { ...MUNICIPAL.order }, reward: [{ item: 'coin', n: Q.reward }], after: `took-${Q.id}`, fix: { hold: { ...K.hold }, tap: { ...K.tap } }, ...(hall ? { hall: hall.at.slice() } : {}) });
-      mechanics.push({ kind: 'task', id: Q.id, app: MUNICIPAL.app, flag: `took-${Q.id}`, name: MUNICIPAL.appName, ...(k === 0 ? { subscribe: true } : {}), ...(city.shops?.forger ? { needs: { item: PAPERS[MUNICIPAL.papers].item, name: PAPERS[MUNICIPAL.papers].name } } : {}) });
+      mechanics.push({ kind: 'task', id: Q.id, app: MUNICIPAL.app, flag: `took-${Q.id}`, name: MUNICIPAL.appName, ...(k === 0 ? { subscribe: true } : {}), ...opensOn(Q.id, MUNICIPAL.app), ...(city.shops?.forger ? { needs: { item: PAPERS[MUNICIPAL.papers].item, name: PAPERS[MUNICIPAL.papers].name } } : {}) });
     });
   }
   if (city.shops && city.bag && cityStage(stage) && (ends.parked?.length ?? 0) > 0) {
@@ -2660,7 +2668,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
     const pick = (list, lo) => list.filter((q) => d2(q, ends.spawn) >= lo).sort((a, b) => d2(a, ends.spawn) - d2(b, ends.spawn) || a[0] - b[0] || a[1] - b[1])[0] ?? null;
     if (city.shops.guns) {
       const at = pick((ends.places ?? []).map((q) => q.at).filter((q) => taken.every((t) => d2(t, q) > SHOP_AT.apart)), SHOP_AT.guns);
-      if (at) mechanics.push({ kind: 'gunshop', at: at.slice(), price: city.shops.guns.price, rounds: city.shops.guns.rounds });
+      if (at) mechanics.push({ kind: 'gunshop', at: at.slice(), price: city.shops.guns.price, rounds: city.shops.guns.rounds, ...opensOn('guns') });
     }
     // (the forger, shops.js: a shop front a drive off, no one standing at it and no job sending the player there, its
     // papers a licence a driving job may ask for, PAPERS)
@@ -2671,13 +2679,19 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
       const asked = mechanics.filter((m) => m.kind === 'task' && m.needs), kinds = Object.keys(PAPERS).filter((k) => asked.some((m) => m.needs.item === PAPERS[k].item));
       const several = kinds.some((k) => k !== 'licence');
       const paper = (k) => ({ item: PAPERS[k].item, name: PAPERS[k].name, price: k === 'licence' ? city.shops.forger.price : PAPERS[k].price, ...(PAPERS[k].says ? { says: PAPERS[k].says } : {}) });
-      if (at && several) mechanics.push({ kind: 'forger', at: at.slice(), papers: kinds.map(paper), asks: Object.fromEntries(asked.map((m) => [m.id, kinds.findIndex((k) => PAPERS[k].item === m.needs.item)])) });
-      else if (at) mechanics.push({ kind: 'forger', at: at.slice(), price: city.shops.forger.price, item: FORGED.item, name: FORGED.name });
+      if (at && several) mechanics.push({ kind: 'forger', at: at.slice(), papers: kinds.map(paper), asks: Object.fromEntries(asked.map((m) => [m.id, kinds.findIndex((k) => PAPERS[k].item === m.needs.item)])), ...opensOn('forger') });
+      else if (at) mechanics.push({ kind: 'forger', at: at.slice(), price: city.shops.forger.price, item: FORGED.item, name: FORGED.name, ...opensOn('forger') });
     }
     if (city.shops.respray) {
       const parked = ends.parked ?? [], at = pick(roadPosts(ends.roads ?? [], ends).filter((q) => parked.every((c) => d2(c.at, q) > SHOP_AT.clear) && taken.every((t) => d2(t, q) > SHOP_AT.apart)), SHOP_AT.respray);
-      if (at) mechanics.push({ kind: 'respray', at: at.slice(), price: city.shops.respray.price });
+      if (at) mechanics.push({ kind: 'respray', at: at.slice(), price: city.shops.respray.price, ...opensOn('respray') });
     }
+  }
+  // THE OPEN WORLD'S BEATS (unlocks.js): each a call as its errand pays, its words said, its flag what the things it opens
+  // wait on (the phone's apps and tasks, the map's marks: phone-ui.js, city-map.js); laid where its errand is
+  for (const B of city.unlocks ?? []) {
+    if (!mechanics.some((m) => m.id === B.after && ['offer', 'call', 'task', 'shift', 'deliver'].includes(m.kind))) continue;
+    mechanics.push({ kind: 'call', id: B.flag, flag: B.flag, on: `errand:done:${B.after}`, ...(B.from ? { from: B.from } : {}), ...(B.says ? { says: B.says, ttl: UNLOCK_SAY } : {}), opens: B.open.slice() });
   }
   // THE STREET'S HEALTH (game/vitals-mechanics.js): a driven city where something can hurt the player (its law, a
   // faction's fight): blows cost it, quiet mends it, and at none the player is wasted, billed and set down at the start

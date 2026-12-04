@@ -1386,3 +1386,6 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-12-03 (1130-ebon-spirits-rail: the guard held): every fixture that embeds the controllable runtime, its
 // platform rule's opt-in `combat.always` (the knight in combat from the first step). No fixture's rule says it, so each
 // page moves only by the runtime's text; every other page is byte-identical.
+// Re-pinned 2026-12-04 (1204-hijack-city-improvements: a person on foot): every fixture that embeds the controllable
+// runtime, its platform rule's opt-in `turnRun`, `turnAccel` and `sprintClip` (gameworld/foot.js). No fixture's rule
+// says them, so each page moves only by the runtime's text; every other page is byte-identical.

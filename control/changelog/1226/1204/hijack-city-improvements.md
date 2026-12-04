@@ -1,0 +1,20 @@
+### Hijack City: the open world disclosed as it is earned, and a hero who moves like a person
+
+- **`unlocks`, a gameworld word: the open world disclosed as it is earned.** Each beat names the errand that opens it
+  and what it opens: a phone app, a job, a shop or a faction (`unlocks: [{ after: 'pickup', open: ['jobsified',
+  'respray'], from: 'Vince', says: '…' }]`). As that errand pays, its contact calls with the words, and what it opens
+  appears. A gated app is off the phone, a gated job is off its app and cannot be taken, and a gated shop is off the
+  map. Anything no beat names is open from the start; a world without `unlocks` plays as it did.
+- **The map follows the play where a level has unlocks.** A job's stops are marked while it is taken, and where it is
+  taken while it is open and untaken. A faction's contact and its turf are marked once the contact opens (it was marked
+  from the first frame, though it could not be joined). The shops show once they are opened.
+- **Hijack City opens in beats.** It starts with Vince and TaskFu's fares. After the pick-up comes Jobsified's plain
+  rounds, the respray and the gun shop; after hot goods, the forger, the licensed jobs and the emergency calls; after
+  the rush, the staffing app, CityLine 311 and the movers. Its map no longer marks every walk-in shop.
+- **`foot`, a gameworld word: how the hero goes on foot.** `foot: 'person'` (or its numbers one by one) gives the hero a
+  jog on the key, a sprint with Shift on the sprint's own clip, and a walk with Z. It takes a few steps to reach its
+  pace and a few to stop, and its turn builds instead of snapping and widens as it speeds up. The platform rule gains
+  the opt-in `turnRun`, `turnAccel` and `sprintClip`; a rule without them moves as it did.
+- **Hijack City's hero moves like a person.** It jogs at 3.8 m/s where it used to run at 5.5 from the first frame, and
+  sprints at 6.5 with Shift. The police catch a jogging hero, and a sprinting one gets away. `hijackCityWorld({ foot:
+  false })` is the arcade run.

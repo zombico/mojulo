@@ -62,7 +62,7 @@ const ONE_RADAR_CSS = '.moj-hg .mana-place[data-at=bottom-right]{display:none!im
 export function mapPage(M, ui, spec, css) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.className = 'moj-map'; (document.getElementById('wrap') || document.body).appendChild(root);
-  const S = { map: { shapes: M.shapes, all: M.markers, near: [], you: { x: 0.5, y: 0.5 }, focus: { x: 0.5, y: 0.5 }, heading: 0, north: 0, zoom: 1, view: M.views[0], key: M.key } };
+  const S = { map: { shapes: M.shapes.filter((m) => !m.when), all: M.markers.filter((m) => !m.when), near: [], you: { x: 0.5, y: 0.5 }, focus: { x: 0.5, y: 0.5 }, heading: 0, north: 0, zoom: 1, view: M.views[0], key: M.key } };
   const rt = ui.runtime(spec, { read: (p) => ui.readPath(S, p), act: function () {}, now: () => performance.now() / 1000 });
   // (its legend says the keys that work it)
   rt.glyphs({ keys: { tabNext: 'V', up: '+', down: '−', back: 'M', left: '← ↑', right: '→ ↓', accept: 'P' } }); rt.input('keys');
@@ -93,6 +93,7 @@ export function mapPage(M, ui, spec, css) {
     window.__mojPins = PN.list.map((q) => q.slice()); sig = ''; read();
   }
   const reach = 1 / (2 * M.zoom) * 1.45;   // what the corner can show round the pilot, its corners included
+  const gated = M.markers.some((m) => m.when || m.unless) || M.shapes.some((m) => m.when || m.unless);
   function read() {
     const C = window.__mojCtrl, W = C && C.world, me = W && W.pilotId ? W.byId[W.pilotId] : null;
     if (!me) return;
@@ -108,7 +109,11 @@ export function mapPage(M, ui, spec, css) {
     if (M.foes) { const side = ((me.riderId && W.byId[me.riderId]) || me).team; for (const e of W.entities) { if (!e || e === me || e.id === me.riderId || !e.transform || e.isCamera || e.dormant || e.downed || e.gone || !e.team || e.team === side || !e.body || !e.body.hittable) continue; moving.push({ x: r4(X(e.transform.pos[0])), y: r4(Y(e.transform.pos[1])), kind: 'foe', label: 'A foe', named: false }); } }
     if (M.cars) for (const e of W.entities) { if (!e.mount || !e.mount.cab || e.gone || e === me || !e.mount.pool) continue; moving.push({ x: r4(X(e.transform.pos[0])), y: r4(Y(e.transform.pos[1])), kind: 'poi', icon: M.icons.car, label: 'A car', named: false }); }
     if (M.pins) { PN.list.forEach((q, i) => moving.push({ x: r4(X(q[0])), y: r4(Y(q[1])), kind: 'item', icon: 'pin', label: 'Pin ' + (i + 1) })); if (open && PN.cursor) moving.push({ x: r4(X(PN.cursor[0])), y: r4(Y(PN.cursor[1])), kind: 'goal', icon: 'plus', label: 'P: pin here' }); }
-    const all = M.markers.concat(moving.slice(1), [moving[0]]);
+    // (a level disclosed as it is earned, gameworld/unlocks.js: a mark waits on its bus var, `when`, and goes on another,
+    // `unless`; a map with neither shows all it has, as it always did)
+    const V = window.__mojBus && window.__mojBus.state ? window.__mojBus.state.vars || {} : {}, seen = (m) => (!m.when || Number(V[m.when]) >= 1) && !(m.unless && Number(V[m.unless]) >= 1);
+    const marks = gated ? M.markers.filter(seen) : M.markers, shapes = gated ? M.shapes.filter(seen) : M.shapes, gk = gated ? M.markers.map((m) => (seen(m) ? 1 : 0)).join('') + M.shapes.map((m) => (seen(m) ? 1 : 0)).join('') : '';
+    const all = marks.concat(moving.slice(1), [moving[0]]);
     const near = all.filter((m) => m.you || m.kind === 'goal' || (Math.abs(m.x - you.x) < reach && Math.abs(m.y - you.y) < reach));
     // (what she looks at: the place whose bearing is nearest the camera's line, inside a narrow cone, never one at her feet)
     let spot = '', hint = '';
@@ -130,10 +135,10 @@ export function mapPage(M, ui, spec, css) {
       }
     }
     const view = M.views[vi], cur = M.pins && open && PN.cursor ? { x: r4(X(PN.cursor[0])), y: r4(Y(PN.cursor[1])) } : null, focus = view === 'follow' || zoom > 1 ? cur || you : { x: 0.5, y: 0.5 };
-    const next = JSON.stringify([you, heading, near.length, all.length, view, zoom, goal && goal.at, cur, M.pins ? PN.list.length : 0, spot, hint, M.foes ? moving.filter((m) => m.kind === 'foe').map((m) => [Math.round(m.x * 400), Math.round(m.y * 400)]) : 0]);
+    const next = JSON.stringify([gk, you, heading, near.length, all.length, view, zoom, goal && goal.at, cur, M.pins ? PN.list.length : 0, spot, hint, M.foes ? moving.filter((m) => m.kind === 'foe').map((m) => [Math.round(m.x * 400), Math.round(m.y * 400)]) : 0]);
     if (next === sig) return;
     sig = next;
-    S.map = { shapes: M.shapes, all, near, you, focus, heading, north: 0, zoom: view === 'follow' ? Math.max(zoom, M.zoom / 2) : zoom, view, key: M.key, ...(M.names ? { spot, spotHint: hint, spotOn: !!spot } : {}) };
+    S.map = { shapes, all, near, you, focus, heading, north: 0, zoom: view === 'follow' ? Math.max(zoom, M.zoom / 2) : zoom, view, key: M.key, ...(M.names ? { spot, spotHint: hint, spotOn: !!spot } : {}) };
   }
   function show(on) {
     if (on === open) return;
