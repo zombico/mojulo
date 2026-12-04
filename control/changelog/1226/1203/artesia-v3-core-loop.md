@@ -64,6 +64,13 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
 - **Ceres's goblins are a band** on every level they stand on: two at a time, aware within 20 m, ringed at 6 m. On the
   coast road they face Rhayu, the merchant they hold, until she comes. Before, they faced the spawn with a 30 m cone, so
   she came over the crest unseen and they stood. Once seen, all of them swung at once.
+- **Characters may keep their baked light on a seventh-generation land** (`characters.direction.light: 'baked' |
+  'rig'`, `characters.js` `LIGHTS`). With `'baked'` each level carries `castLight: false` (`runner.js` `levelBaked`),
+  and the form page lights none of its bodies with the cast rig (`world-scene.js`). They stand as the sixth generation
+  draws them, their ink with them, on land in the form render. `'rig'` or absent: the cast rig, as before.
+- **Ceres's look: its land in the seventh generation, its people anime as the sixth draws them** (`artesia.js`
+  `CERES_ERA`). Its cube is on gen-7 unless the creator names an era. Its characters are baked and inked unless the
+  creator says otherwise.
 - In progress: the ward held back until the faerie gives it, the smoke, the heart piece at the cart, the glider kept for later.
 - **Gates.**
   - **Machine:**
@@ -81,5 +88,8 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       groups (the ambush and the second wave), two attackers each, aware within 20 m, each facing Rhayu. On the
       runtime headless: from 25 m behind them nothing; from 19 m the fight turns on her, two press in and the third holds
       the ring at about 6.5 m.
+    - Ceres's cube and every region's is on gen-7 (a creator's era wins), its direction `light: 'baked'` and inked; a
+      baked world's level carries `castLight: false`; a direction's `light` refuses what is not 'baked' or 'rig'. The
+      coast road's page built so draws no figure under the cast rig, the ink kept.
     - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.

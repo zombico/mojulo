@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, COAST_COVE, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, COAST_COVE, CERES_ERA, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws, stampMegaworld } from './megaworld.js';
@@ -424,6 +424,23 @@ describe('Ceres fights as the practice room does', () => {
     expect(sword.guard).toBe('ward');
     expect(JSON.stringify(sword)).toMatch(/spin/);
     expect(ceresWorld({ id: 'c', seed: 2, feel: 'fable-of-artesia', arsenal: false }).arsenal).toBe(false);
+  });
+});
+describe('Ceres\'s look: its land in the seventh generation, its people anime as the sixth draws them', () => {
+  it('its cube on gen-7 unless the creator names an era; its characters baked and inked unless the creator says', async () => {
+    const { levelBaked } = await import('./runner.js');
+    const W = ceresWorld({ id: 'c', seed: 2, style: { geocube: { from: 'island-noon', palette: { intent: 'x' } } }, characters: { direction: { tradition: 'anime', body: 'game' } } });
+    expect(W.style.geocube.era).toBe(CERES_ERA);
+    for (const R of REGIONS) expect(W.levels[R.id].style.geocube.era).toBe(CERES_ERA);
+    expect(ceresWorld({ id: 'c', seed: 2, style: { geocube: 'island-noon' } }).style.geocube).toEqual({ from: 'island-noon', era: CERES_ERA });
+    expect(ceresWorld({ id: 'c', seed: 2, style: { geocube: { from: 'island-noon', era: 'gen-6' } } }).style.geocube.era).toBe('gen-6');
+    const G = readGameworld(W);
+    expect(G.characters.direction).toMatchObject({ light: 'baked', outline: { width: expect.any(Number) } });
+    // (a level of it lights none of its bodies with the form's rig: castLight false; a world with the rig keeps none)
+    const args = { manifest: { kind: 'map', entities: [] } };
+    expect(levelBaked(G, args).manifest.castLight).toBe(false);
+    expect(levelBaked(readGameworld(ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', light: 'rig' } } })), args)).toBe(args);
+    expect(() => readGameworld(ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', light: 'flat' } } }))).toThrow(/direction\.light/);
   });
 });
 describe('Ceres drawn with a thin outline', () => {

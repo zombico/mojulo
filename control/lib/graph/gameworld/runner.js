@@ -680,7 +680,7 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     for (const [id, S] of Object.entries(wardrobeOf(G) ?? {})) if (S.opening?.level === s.level && skinRefs[id] && L.args?.manifest) L.args = { ...L.args, manifest: wearOpening(L.args.manifest, id, S.opening.until) };
     // on an epoch's map, a level won goes back to the map
     if (onBoard) L.args = toMap(L.args);
-    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });
+    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: levelInked(G, levelLit(G, levelBaked(G, L.args))), print: levelPrint(G, levelInked(G, levelLit(G, levelBaked(G, L.args))), hostile), ...(L.laws ? { laws: L.laws } : {}) });
   });
   // (the game made of the accepted levels only, when the ledger names them: composedStages; none accepted, no game yet)
   const C = composedStages(stages, levelRefs, map, onBoard ? undefined : composite);
@@ -935,6 +935,13 @@ export const levelInked = (G, args) => {
   const O = G?.characters?.direction?.outline, m = args?.manifest;
   return O && m && Array.isArray(m.entities) && !m.toon?.ink ? { ...args, manifest: { ...m, toon: { ...(m.toon ?? {}), ink: { only: 'bodies', lines: false, color: O.colour, widthAbs: O.width } } } } : args;
 };
+// a level whose characters keep their BAKED light (characters.js `direction.light: 'baked'`): its page lights none of
+// its bodies with the form's cast rig (`castLight: false`, world-scene.js), so on a seventh-generation land they stand as
+// the sixth draws them; a level that says its own castLight keeps it; on a painted land it changes nothing on the page
+export const levelBaked = (G, args) => {
+  const m = args?.manifest;
+  return G?.characters?.direction?.light === 'baked' && m && Array.isArray(m.entities) && m.castLight === undefined ? { ...args, manifest: { ...m, castLight: false } } : args;
+};
 export const levelLit = (G, args) => {
   const m = args?.manifest;
   return familyOf(G) && m && m.kind === 'map' && m.level?.geocube !== undefined && m.castLight === undefined ? { ...args, manifest: { ...m, castLight: { cube: m.level.geocube, ...(m.level.hour !== undefined ? { hour: m.level.hour } : {}) } } } : args;
@@ -1056,7 +1063,7 @@ function worldSteps(world, G, ref, composite) {
     // (its foes stand beside its goal's cast; the walker is first person, so it is hit under its eye)
     const GA = goalArgs(G, s, lastOf, ref, { ride: BR.ride }), hostile = hostileOf(G, s, foeRefs, false, lastOf[s.level] === s.index);
     const L = stageLevelOrder(W, s, { ref: levelRefs[i], heroRef: null, ...(BR.ride && drives(s) ? { ride: BR.ride } : {}), ...(s.section === 'street' ? { foeRefs } : {}), ...GA, ...(hostile ? { extra: composeExtras(GA.goalCast, hostile) } : {}), ...(map ? { map: map[i] } : {}), ...cityRefsOf(stages, levelRefs, s), ...sheetOf(G, s, runScore), ...gunnerRefOf(G, ref) });
-    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ...settled([...ground, `level:${s.level}`]), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });
+    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ...settled([...ground, `level:${s.level}`]), order: levelInked(G, levelLit(G, levelBaked(G, L.args))), print: levelPrint(G, levelInked(G, levelLit(G, levelBaked(G, L.args))), hostile), ...(L.laws ? { laws: L.laws } : {}) });
   });
   const C = composedStages(stages, levelRefs, map, composite);
   if (C.stages.length) {

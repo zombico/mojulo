@@ -442,8 +442,14 @@ export function ceresIsland(world = {}, { slice = CERES_SLICE } = {}) {
   });
 }
 
+// CERES'S LOOK: its land drawn in the seventh generation (era/eras.js gen-7, the form render: its rock, its grass, its
+// sky and water as material under the cube's light), its people as the sixth draws them, anime, their light baked into
+// them and a thin ink round each (characters.js `direction.light: 'baked'`, `outline`); the creator's own era and
+// direction win
+export const CERES_ERA = 'gen-7';
+const eraCube = (G) => (G === undefined || G === null ? G : typeof G === 'string' ? { from: G, era: CERES_ERA } : G.era === undefined ? { ...G, era: CERES_ERA } : G);
 export function ceresWorld(world = {}) {
-  const geocube = seededCube(world);
+  const geocube = eraCube(seededCube(world));
   const levels = { [APPROACH.id]: ceresApproach({ geocube }), ...Object.fromEntries(REGIONS.map((R, i) => [R.id, regionLevel(R, i, { geocube })])) };
   const gates = Object.fromEntries(REGIONS.slice(1).map((R, i) => { const prev = REGIONS[i]; return [R.id, prev.shard ? { key: prev.shard, keyAt: prev.id } : {}]; }).filter(([, g]) => g.key));
   const { levels: _l, links: _k, start: _s, megaworld: _m, ...kept } = world;
@@ -454,7 +460,7 @@ export function ceresWorld(world = {}) {
     arsenal: world.arsenal ?? 'auto',
     // (Rhayu in the cast, his moments and the quest they make, where the world has its people: the creator's own win;
     // and the heroine's wardrobe on a hero the run makes, ARTESIA_WARDROBE, never on an adopted row)
-    ...(world.characters ? { characters: { ...world.characters, ...(world.characters.hero && world.characters.hero.wardrobe === undefined && !world.characters.hero.ref ? { hero: { ...world.characters.hero, wardrobe: ARTESIA_WARDROBE } } : {}), ...(world.characters.direction ? { direction: { outline: true, ...world.characters.direction } } : {}), cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
+    ...(world.characters ? { characters: { ...world.characters, ...(world.characters.hero && world.characters.hero.wardrobe === undefined && !world.characters.hero.ref ? { hero: { ...world.characters.hero, wardrobe: ARTESIA_WARDROBE } } : {}), ...(world.characters.direction ? { direction: { outline: true, light: 'baked', ...world.characters.direction } } : {}), cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
     // (the interface in the world's own look, with no vignette over play: the storybook preset darkens the screen's
     // edges whenever the HUD is up, and in an action game it is always up)
     ui: { ...(world.ui ?? {}), theme: world.ui?.theme ?? { from: 'world', overlay: 'none' } },

@@ -1177,7 +1177,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // (the cube and the hour a form page's land is lit by: the cast rig's, for the hero that walks it, below)
   let formCast = null;
   // (a world that is no form page may ask the cast rig for its bodies all the same, `castLight: { cube, hour? }`: a
-  // practice room's hero drawn as a level's form page draws it, the skinned body under one light; absent, nothing)
+  // practice room's hero drawn as a level's form page draws it, the skinned body under one light; absent, nothing;
+  // `false`, a form page's bodies left out of it, their light baked as the sixth generation draws them)
   const CL = sketch.manifest.castLight;
   if (payload && !unshaded && viewOpts.paint !== true && CL && typeof CL === 'object' && !Array.isArray(CL) && CL.cube !== undefined) formCast = { cube: readGeocube(CL.cube), ...(CL.hour !== undefined ? { hour: readHour(CL.hour) } : {}) };
   // (a place with no sky, a cave (`castLight: { cave: { fire, key, ambient, tint, floor, wall, toLight } }`, a boss's lair):
@@ -1230,7 +1231,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (TG) { const PR = read?.grassMap?.patches ?? TG.patches; payload.veils = veilsOf(PR, (x, y) => read?.grassMap?.at?.(x, y)?.z ?? 0); payload.tallGrassRead = PR; }
     // (a town's lawns drawn near the eye only, form/land-read.js TOWN_FLORA)
     if (read && town && payload.form.land.grass) payload.form.land.grass = { ...payload.form.land.grass, reach: TOWN_FLORA.grass };
-    if (read) formCast = { cube, ...(M.hour !== undefined ? { hour: readHour(M.hour) } : {}) };
+    // (unless its bodies keep their baked light, `castLight: false`: the land alone in the form's light)
+    if (read && CL !== false) formCast = { cube, ...(M.hour !== undefined ? { hour: readHour(M.hour) } : {}) };
     // (a map's far range, level/far-range.js, stands hundreds of metres out: its own haze, the page's fog thinned over it
     // and less of the sky's air, so its mountains read through a morning's haze; channels/form-land.js)
     if (read && formMap) payload.form.land.haze = MAP_HAZE;
