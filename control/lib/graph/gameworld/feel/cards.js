@@ -487,7 +487,8 @@ export const POLES = Object.freeze({
   'fable-of-artesia': { demo: ['move', 'sprint', 'jump', 'glide', 'attack', 'charge', 'dodge', 'guard', 'lock', 'spar'], name: 'Fable of Artesia', after: 'The Legend of Zelda', base: 'action', gear: 'glide', view: { camera: 'third-person', D: 4.5, h: 2.4 }, stage: 'field',
     says: 'the action-adventure\'s sword and shield, between the knight and the stylish game: a ready run, a consequential jump (a metre and a fifth clear, carried from the run: gaps and ledges are play), a three-cut string with a short freeze, the charged spin, a side hop and a backflip on the lock, the shield up and its perfect guard',
     set: {
-      ground: { walk: 1.8, run: 5.5, sprint: 7.5, accel: 30, decel: 40, turn: 1080 },
+      // (`solid`: the hero is stopped against a foe and never walks through it, gameworld/struck.js)
+      ground: { walk: 1.8, run: 5.5, sprint: 7.5, accel: 30, decel: 40, turn: 1080, solid: true },
       // (a jump that counts in 3D: 1.2 m clear, a third over the first card's and under the stylish game's, its flight 0.6
       // of a second, a softer pull than the action base's so the arc reads without floating; a run's jump crosses 3.25 m of
       // gap: feel/reach.js)

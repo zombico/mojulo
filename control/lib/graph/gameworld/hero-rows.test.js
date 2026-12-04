@@ -195,9 +195,9 @@ describe('her belt and her cape, on the game body', () => {
 
 describe('how the genre\'s hero plays', () => {
   const world = composeGameworld({ prompt: 'an anime action rpg like zelda', name: 'Artesia' }), G = readGameworld(world);
-  it('runs on the door\'s sprint (not its jog), carries its row\'s blade; a world with no row keeps its gaits, its run and its gear', () => {
+  it('runs on the held run (not its jog), carries its row\'s blade; a world with no row keeps its gaits, its run and its gear', () => {
     expect(rowGaits(G, ['walk', 'jog', 'sprint'])).toEqual(['walk', 'sprint']);
-    expect(rowRun(G)).toBe('sprint');
+    expect(rowRun(G)).toBe('held');
     expect(rowRun({ intent: { from: 'no-such-genre' } })).toBe(null);
     expect(rowGaits({ intent: { from: 'no-such-genre' } }, ['walk', 'jog'])).toEqual(['walk', 'jog']);
     expect(rowGaits(G, null)).toBe(null);

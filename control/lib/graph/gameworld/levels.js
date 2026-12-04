@@ -81,6 +81,7 @@ import { HOLDER } from './mechanics.js';
 import { readScreen, screenPayload } from '../game/screen.js';
 import { cubeOfWorld } from './intent.js';
 import { genreHero, rowRun } from './hero-rows.js';
+import { solidOf, heroCollide } from './struck.js';
 import { movesetLegend } from './input-map.js';
 import { quickFigure } from './cast-setting.js';
 import { jobQuests, contactName } from './city-guide.js';
@@ -504,7 +505,8 @@ function heroFeel(G) {
   if (!G.feel) return { written: null, takes: null };
   return { written: feelRule(G.feel), takes: readFeel(G.feel).takes ? takesOfCard(feelCard(G.feel)) : null };
 }
-const feelKeys = (written, rule) => `${written?.dash && written.dash.ground !== false ? ' · F  dash' : written?.sprint ? ' · F  run' : rule?.stamina ? ` · F  sprint (stamina)${rule.dodge ? ' · F F  dodge' : ''}` : ''}${written?.sprintSpeed ? ' · Shift  sprint' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${airKeys(written)}`;
+// (a hero on the held run, `held`, runs the sprint with nothing held: F adds nothing, so only its dodge is said)
+const feelKeys = (written, rule, held = false) => `${written?.dash && written.dash.ground !== false ? ' · F  dash' : written?.sprint ? ' · F  run' : rule?.stamina ? `${held ? '' : ' · F  sprint (stamina)'}${rule.dodge ? ' · F F  dodge' : ''}` : ''}${written?.sprintSpeed ? ' · Shift  sprint' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${airKeys(written)}`;
 const movesLegend = (moves) => (moves && moves.gear ? ' · F  swing (in the air), zip (on the ground)' : '');
 
 /** A city segment's create_sketch call: its manifest with the levels of its neighbours by ref, and in a map the world's
@@ -1242,6 +1244,17 @@ function withHudLook(G, pilotPart, play) {
     play: bare && Array.isArray(play?.parts) ? { ...play, parts: play.parts.filter((p) => !(p.part === 'readout' && p.id === 'level')) } : play,
   };
 }
+/** A game whose bodies are SOLID (its feel's `ground.solid`, gameworld/struck.js): where a foe stands solid, the hero is
+ * too, its own egg, so it is stopped against the foe (core.js stepBodyCollisions) and never walks through it. A hero that
+ * already says its body's collision keeps it. */
+export function solidHero(G, manifest) {
+  const E = manifest?.entities;
+  if (!Array.isArray(E) || !E.length || !solidOf(G)) return manifest;
+  const i = E.findIndex((e) => e?.pilotable), h = E[i];
+  if (!h || !h.body || h.body.type === 'none' || h.body.collide || !E.some((e, j) => j !== i && e?.body?.collide)) return manifest;
+  return { ...manifest, entities: E.map((e, j) => (j === i ? { ...e, body: { ...e.body, collide: heroCollide() } } : e)) };
+}
+
 function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, guardRefs = null, castMoves = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
@@ -1499,7 +1512,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     // (a mascot pilot, egocube/mascot-pilot.js: its own clips, capsule, stride, camera and eye; any other hero's strides
     // measured on its own body once it is built, player.js `fit`)
     const moves = heroMoves(G);
-    const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), ...(lane || stage.section === 'runner' ? { walk: false } : {}), ...(heroReach(G) !== 1 ? { reach: heroReach(G) } : {}), ...(cityStage(stage) ? { runSpeed: CITY_RUN } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls: G.mechanics?.legend === 'menu' ? '' : `${controls}${feelKeys(written, rule)}${actionOrbit ? ' · C  lock on' : ''}${movesLegend(moves)}`, ...(rule ? { rule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
+    const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), ...(lane || stage.section === 'runner' ? { walk: false } : {}), ...(heroReach(G) !== 1 ? { reach: heroReach(G) } : {}), ...(cityStage(stage) ? { runSpeed: CITY_RUN } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls: G.mechanics?.legend === 'menu' ? '' : `${controls}${feelKeys(written, rule, rowRun(G) === 'held')}${actionOrbit ? ' · C  lock on' : ''}${movesLegend(moves)}`, ...(rule ? { rule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
     const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
     const camera0 = look ? { rule: 'eye', target: 'hero', height: pilot ? pilot.eye : HERO_EYE, mouseLook: true, hideTarget: true }
       : top ? { rule: 'overhead', target: 'hero', ...OVERHEAD }
@@ -1760,6 +1773,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   const allLaws = [...(course ? [...laws, ...course.laws.map((x) => ({ ...x, id: `course:${x.id}` }))] : laws), ...eyed];
   // (a taken car's drivers, the law's: worlds/controllable/drivers.js reads them off the world)
   if (lawPart?.drivers) manifest = { ...manifest, drivers: lawPart.drivers };
+  manifest = solidHero(G, manifest);
   return { tool: 'create_sketch', args: { title: name, manifest }, ends, ...(allLaws.length ? { laws: allLaws } : {}), ...(course ? { course: course.plan } : {}) };
 }
 
@@ -2292,7 +2306,8 @@ const RUNS_IN_COMBAT = Object.freeze([...STYLISH]);
 const HOLDS_GUARD = Object.freeze({ 'ebon-spirits': Object.freeze({ speed: 3, stride: 2 }) });
 const poleOf = (G) => { const f = G?.feel; return typeof f === 'string' ? f : f?.pole; };
 export const holdsGuard = (G) => HOLDS_GUARD[poleOf(G)] ?? null;
-const combatWays = (G) => (holdsGuard(G) ? { stance: holdsGuard(G) } : { run: RUNS_IN_COMBAT.includes(poleOf(G)) });
+// (and a hero on the held run, its row's `run: 'held'`, runs in a fight as out of one)
+export const combatWays = (G) => (holdsGuard(G) ? { stance: holdsGuard(G) } : { run: RUNS_IN_COMBAT.includes(poleOf(G)) || rowRun(G) === 'held' });
 function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false, stance = null } = {}) {
   const fig = entity.body.figure, sheathed = sheathRef ? `${fig}-sheathed` : null;
   // (each weapon HELD as its own item, its own hero: runner.js `hero-held-<weapon>`, shown in combat while it is up)
@@ -3099,7 +3114,7 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   // (the world's feel on the hero, as in the field: heroFeel)
   const { written, takes } = heroFeel(G);
   const brule = { ...(written ?? {}), ...(actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, written) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
-  const controls = `${walkRun(pilot, '')} · A / D  turn · Space  jump${feelKeys(written, brule)}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}`;
+  const controls = `${walkRun(pilot, '')} · A / D  turn · Space  jump${feelKeys(written, brule, rowRun(G) === 'held')}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}`;
   const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
   const A = armedPilot(G, { ...P.entities[0], transform: { pos: spawn, heading } }, cam);
   const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
@@ -3177,7 +3192,7 @@ function buildingLevelOrder(G, stage, { ref, heroRef, start = null, heroGaits = 
   // (the world's feel on the hero, as in the field: heroFeel)
   const { written, takes } = heroFeel(G);
   const brule = { ...(written ?? {}), ...(top ? { move: 'world', moveYaw: OVERHEAD.yaw } : actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, written) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
-  const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls: `${controls}${feelKeys(written, brule)}`, ...(Object.keys(brule).length ? { rule: brule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
+  const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls: `${controls}${feelKeys(written, brule, rowRun(G) === 'held')}`, ...(Object.keys(brule).length ? { rule: brule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
   const inputs = [...(P.events?.inputs ?? []), ...(mechanics?.inputs ?? []), ...(X?.inputs ?? [])];
   const events = { ...(P.events || {}), ...(inputs.length > (P.events?.inputs?.length ?? 0) ? { inputs } : {}) };
   // (a level that opens in the pit it fights in starts the hero on its sand, tasks.js layTasks `start`)

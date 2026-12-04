@@ -46,7 +46,8 @@
  *   GENRE_HERO      { <genre>: { id, says, garment, reads: [..], looks, carry?, run?, foes?, hud?, items?, juice?, screen?, land? } }
  *   rowFoe(G, e)          → a game's foe entity under its genre row's `foes` (how hard its foes are)
  *   rowGaits(G, gaits)    → a hero's own gaits its level plays on, less the jog where its row runs another run (`run`)
- *   rowRun(G)             → 'sprint' where the row runs its hero on the door's sprint, else null
+ *   rowRun(G)             → 'sprint' where the row runs its hero on the door's sprint, 'held' on the held run (the
+ *                           sprint with nothing held, in a fight too), else null
  *   carriedBlade(G, gear) → a hero's gear with its row's blade (`carry.blade`: build words over the blade in the hand)
  *   genreHero(G)    → the row of a read world's genre (its intent's), or null
  *
@@ -120,10 +121,9 @@ export const GENRE_HERO = fz({
         "side": "R"}},
     },
     carry: { sheath: 'hip', blade: { parts: { endLength: 58 } } },
-    // (she runs on the hero door's sprint, its own gait: upright, leaning in, the arms pumping, a long flight, about her
-    // card's run by its own clock; her own calibrated jog read as a schoolgirl's dash, and the library's jog crouches and
-    // lunges. Her stamina's sprint stays the library's)
-    run: 'sprint',
+    // (she runs on the held run: the library's sprint, at her card's sprint, with nothing held, in a fight and out of
+    // one; no second run to switch to, and no guard walk in a fight)
+    run: 'held',
     // (her HUD: hearts, a compass with the goal on it, the actions on their controls: scene/channels/hud-grammar.js)
     hud: 'grammar',
     // (her blows leave no trail: a swing's trail off, scene/juice-style.js `trail`, the rest of the juice the game's own)
@@ -149,11 +149,12 @@ export const genreHero = (G) => GENRE_HERO[G?.intent?.from] ?? null;
 /** A hero's own door gaits as its levels take them (playscape/player.js playerStates: its own jog wins over a library's
  * bouncing run), less the jog where its genre row runs another run (`run`: 'library', the library's; 'sprint', the door's
  * sprint). */
-export const rowGaits = (G, gaits) => (Array.isArray(gaits) && ['library', 'sprint'].includes(genreHero(G)?.run) ? gaits.filter((g) => g !== 'jog') : gaits);
+export const rowGaits = (G, gaits) => (Array.isArray(gaits) && ['library', 'sprint', 'held'].includes(genreHero(G)?.run) ? gaits.filter((g) => g !== 'jog') : gaits);
 
 /** The run a genre row asks its hero's levels to play (`run: 'sprint'`: the hero door's sprint, its own gait, as the run;
+ * `run: 'held'`: the held run, the library's sprint at the sprint's speed with nothing held, in a fight too;
  * playscape/player.js `run`), or null for the run as it was. */
-export const rowRun = (G) => (genreHero(G)?.run === 'sprint' ? 'sprint' : null);
+export const rowRun = (G) => (['sprint', 'held'].includes(genreHero(G)?.run) ? genreHero(G).run : null);
 
 /** A game's foe as its genre row makes it (`foes`: { topple?, aggressiveness?, skill?, hp?, speed? }): never floored,
  * its temper and its skill the row's (a boss keeps its own mind), its health and its speed scaled. Any other world's

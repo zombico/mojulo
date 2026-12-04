@@ -280,13 +280,33 @@ export function buildCore(E) {
     if (mY && Y.vel) { const vn = Y.vel[0] * nx + Y.vel[1] * ny; if (vn < 0) { Y.vel[0] -= vn * nx; Y.vel[1] -= vn * ny; } }
     if (mX && X.vel) { const vn = X.vel[0] * nx + X.vel[1] * ny; if (vn > 0) { X.vel[0] -= vn * nx; X.vel[1] -= vn * ny; } }
   }
+  // two bodies that STAND (`body.collide.ground`, a hero and its foes on foot): while their heights overlap they meet as
+  // two upright columns of their eggs' widths, pushed apart on the ground plane only, so a tall body never rides up a
+  // short one's egg and over it
+  function groundContact(A, B) {
+    const va = A.collideVol, vb = B.collideVol, pa = A.transform.pos, pb = B.transform.pos;
+    const za = pa[2] + va.cz, zb = pb[2] + vb.cz;
+    if (za + va.c <= zb - vb.c || za - va.c >= zb + vb.c) return;
+    let dx = pb[0] - pa[0], dy = pb[1] - pa[1], d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 1e-6) { dx = 1; dy = 0; d = 1e-6; }
+    const ux = dx / d, uy = dy / d, pen = va.a + vb.a - d;
+    if (pen <= 0) return;
+    const mA = moverOf(A), mB = moverOf(B);
+    if (!mA && !mB) return;
+    const wA = mA ? (mB ? 0.5 : 1) : 0, wB = mB ? (mA ? 0.5 : 1) : 0;
+    pa[0] -= ux * pen * wA; pa[1] -= uy * pen * wA; pb[0] += ux * pen * wB; pb[1] += uy * pen * wB;
+    if (mA && A.vel) { const vn = A.vel[0] * ux + A.vel[1] * uy; if (vn > 0) { A.vel[0] -= vn * ux; A.vel[1] -= vn * uy; } }
+    if (mB && B.vel) { const vn = B.vel[0] * ux + B.vel[1] * uy; if (vn < 0) { B.vel[0] -= vn * ux; B.vel[1] -= vn * uy; } }
+  }
   function stepBodyCollisions(state) {
     const solids = [];
-    for (const e of state.entities) if (e.collideVol && !e.isCamera && !e.gone) solids.push(e);
+    // (a body that is DOWN no longer stands in the way: a felled foe is stepped over, never walked into)
+    for (const e of state.entities) if (e.collideVol && !e.isCamera && !e.gone && !e.downed) solids.push(e);
     for (let i = 0; i < solids.length; i++) {
       for (let j = i + 1; j < solids.length; j++) {
         const A = solids[i], B = solids[j];
         if (A.collideVol.box || B.collideVol.box) { boxContact(A, B); continue; }
+        if (A.collideVol.ground || B.collideVol.ground) { groundContact(A, B); continue; }
         const pa = A.transform.pos, pb = B.transform.pos;
         let dx = pb[0] - pa[0], dy = pb[1] - pa[1], dz = (pb[2] + B.collideVol.cz) - (pa[2] + A.collideVol.cz);
         let dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
