@@ -9,7 +9,7 @@
 // (the stored rows are never written).
 //
 //   MOJULO_DATA_DIR=… node scripts/spikes/painted-air/spike.mjs --game <ref> [--level coast-road-0] [--only airy,today]
-//     [--out <dir>] [--no-shots]
+//     [--out <dir>] [--no-shots] [--own]   (--own: the hero in her own clothes, no story outfit worn from the start)
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -18,7 +18,7 @@ import { register } from 'node:module';
 register('../../mcp-stdio-loader.mjs', import.meta.url);
 (await import('../../mojulo-paths.mjs')).resolveMojuloPaths();
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const game = arg('--game'), level = arg('--level', 'coast-road-0'), only = arg('--only', null)?.split(','), shots = !process.argv.includes('--no-shots');
+const game = arg('--game'), level = arg('--level', 'coast-road-0'), only = arg('--only', null)?.split(','), shots = !process.argv.includes('--no-shots'), own = process.argv.includes('--own');
 const out = path.resolve(arg('--out', 'painted-air'));
 if (!game) { console.error('painted-air: --game <ref> (a stored game)'); process.exit(2); }
 
@@ -63,6 +63,8 @@ for (const [id, V] of Object.entries(VARIANTS)) {
   L.style = { ...(L.style ?? {}), geocube: V.cube(L.style?.geocube ?? W.style?.geocube), ...(V.hour ? { hour: V.hour } : {}) };
   if (V.ink !== null) W.characters = { ...(W.characters ?? {}), direction: { ...(W.characters?.direction ?? {}), outline: V.ink } };
   if (V.ink === false) { const { outline: _o, ...d } = W.characters.direction; W.characters.direction = d; }
+  // (her own clothes: no wardrobe outfit worn from a level's start, hero-wardrobe.js `opening`)
+  if (own && W.characters?.hero?.wardrobe) W.characters.hero.wardrobe = Object.fromEntries(Object.entries(W.characters.hero.wardrobe).map(([k, S]) => { const { opening: _op, ...rest } = S; return [k, rest]; }));
   lend = V.register;
   const st = runSteps(W, { ref: game }).find((k) => k.key === `level-${level}`);
   if (!st) { console.error(`painted-air: no step level-${level}`); process.exit(2); }
