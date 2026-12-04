@@ -37,3 +37,7 @@
   It was only a staged title's (`front.stage`), so Hijack City downloaded its whole level after Start. The cap
   (`WARM_MAX`, 30 MB) now counts the files as they cross the wire, compressed, where it counted them raw and refused a
   level of 15 MB compressed as 60. A browser that asks to save data warms nothing.
+- **Vince is met across the district.** The hero starts at one end of the district's widest stretch between two shops,
+  and Vince stands at the shop farthest from it: about 900 m away, a kilometre's drive, where he stood a short drive
+  from the evoked corner. A geocity's `start: 'far'` and an errand's `meet: 'far'` place them; `hijackCityWorld({ vince:
+  'near' })` keeps the old layout.

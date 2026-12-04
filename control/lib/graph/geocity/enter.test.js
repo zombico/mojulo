@@ -16,6 +16,9 @@ describe('a metro\'s shops walked into', () => {
     expect(readGeocity(geocity).shops).toBeUndefined();
     expect(readGeocity({ ...geocity, shops: true }).shops.near).toBe(SLOT.near);
     expect(() => readGeocity({ ...geocity, shops: { cards: [] } })).toThrow(/shops.cards/);
+    // (its start, gameworld/levels.js geocityEnds: 'far' alone)
+    expect(() => readGeocity({ ...geocity, start: 'far' })).not.toThrow();
+    expect(() => readGeocity({ ...geocity, start: 'middle' })).toThrow(/start is 'far'/);
   });
   it('its rows of shops are entered, by its law, on fewer templates than shops', () => {
     expect(shops.length).toBeGreaterThan(0);

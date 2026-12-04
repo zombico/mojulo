@@ -16,7 +16,7 @@
  *                          (a Northeast metro's frame: brick walk-ups, low-rises and main streets among its midrises),
  *                          `suburbs` (its outskirts: colonials, garden apartments, walk-ups); each a geocity whose
  *                          evocation stands `at` its ring (geocity/design.js: the ring's most lived-in neighbourhood)
- *   hijackCityWorld({ name?, seed?, locale?, district?, register?, hour?, people?, unlocks?, foot?, crowd? }) → the starter gameworld (`locale` where it is,
+ *   hijackCityWorld({ name?, seed?, locale?, district?, register?, hour?, people?, unlocks?, foot?, crowd?, vince? }) → the starter gameworld (`locale` where it is,
  *                          gameworld/locales.js: its register, district, light, sky, air and grade, each word named
  *                          over it winning; `district` a HIJACK_DISTRICTS word, downtown by default; `register` its outskirts' pattern, geotown/pattern.js, the district's
  *                          own unless named, a San Francisco one laying it on the hill city in its fog): a hero, the
@@ -171,7 +171,7 @@ export const HIJACK_ENTER = Object.freeze(['arcade', 'house', 'library', 'aquari
 export const HIJACK_MINIGAMES = Object.freeze([Object.freeze({ game: 'blocks', where: 'inside' }), Object.freeze({ game: 'match', where: 'inside' }),
   // (a line cast off the dock's quay, past the crane: its keeper an old hand at the water's edge)
   Object.freeze({ game: 'fishing', where: 'quay' })]);
-export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, foot = 'person', crowd = 'none' } = {}) {
+export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, foot = 'person', crowd = 'none', vince = 'far' } = {}) {
   // (`locale`: where it is, gameworld/locales.js: its suburbs' register, the part of town it stands in, its light, sky,
   // air and grade; every word the person names over it wins. None: the starter as it always was)
   const L = locale === null ? null : localeOf(locale), word = named ?? L?.district ?? 'downtown', register = own ?? L?.register ?? null;
@@ -189,6 +189,12 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
   if (district.museum === undefined) delete district.museum;
   // (its pavements: none walk them but its cast, geocity/crowd.js `none`; a crowd word puts its people back, null the city's own)
   if (crowd) district.crowd = crowd;
+  // (its start at one end of the district's widest stretch of shops and Vince at the other, about 900 m across: met by a
+  // drive across town, geocity/metro.js `start`, errand.js `meet`; `vince: 'near'` the start in the middle, Vince a short
+  // drive off)
+  if (vince !== 'far' && vince !== 'near') throw new Error(`hijackCityWorld: vince is 'far' (across the district from the start) or 'near' (a short drive off), not '${vince}'`);
+  const far = vince === 'far';
+  if (far) district.start = 'far';
   return {
     id: 'hijack-city', name, seed, mode: 'autonomous', screen: 'screen',
     // (the seventh generation: the sun's shadows, the actors' and the buildings' light; gen-6 for a lighter page; a fair
@@ -209,7 +215,7 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
     levels: { district: { name: 'The district', seed, geocity: district } },
     topology: 'interconnected',
     errands: [
-      ...MISSIONS.map((m) => ({ id: m.id, name: m.name, contact: 'vince', giver: 'district', reward: [{ item: 'coin', n: m.reward }], offer: m.offer, list: [{ item: m.item, at: 'district' }], mission: { ...m.mission } })),
+      ...MISSIONS.map((m) => ({ id: m.id, name: m.name, contact: 'vince', ...(far ? { meet: 'far' } : {}), giver: 'district', reward: [{ item: 'coin', n: m.reward }], offer: m.offer, list: [{ item: m.item, at: 'district' }], mission: { ...m.mission } })),
       // (side work on the phone: fares, as many as are driven)
       { id: 'fare', giver: 'district', repeat: true, reward: [{ item: 'coin', n: 12 }], list: [{ item: 'passenger', at: 'district' }], app: 'taskfu' },
       // (the city's driving jobs on Jobsified, jobsified.js: a garbage truck's bin round from the works yard and back,

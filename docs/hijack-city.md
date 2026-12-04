@@ -63,6 +63,12 @@ of them. Hijack City opens in beats instead (`unlocks`, [unlocks.js](../control/
 | hot goods paid | the forger on the map; the licensed jobs (the heavy call, dig and load, groundskeeping) and the emergency calls |
 | the rush paid | Placeholder Staffing, CityLine 311 and the movers |
 
+Vince is met across the district: the hero starts at one end of its widest stretch between two shops and Vince stands
+at the shop farthest from there, about 900 m off in a straight line and a kilometre by road (`vince: 'far'`, the
+default; the district's `start: 'far'`, [metro.js](../control/lib/graph/geocity/metro.js), and his jobs' `meet: 'far'`,
+[errand.js](../control/lib/graph/gameworld/errand.js)). `vince: 'near'` puts the start back on the evoked corner and
+Vince a short drive off. The district is about a kilometre across, so a farther meeting needs a bigger city.
+
 A beat is `{ after, open, from?, says? }`: the errand whose pay opens it, and what it opens. That can be a phone app, a
 job by its id, a shop (`respray`, `guns`, `forger`) or a faction. Its contact calls with its words as it pays
 (`lowerCall`, its flag `unlock-<after>` saved with the rest).

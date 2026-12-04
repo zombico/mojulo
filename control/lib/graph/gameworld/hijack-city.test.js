@@ -82,8 +82,8 @@ describe('Hijack City', () => {
     // tower walked into, a temp's desk: temp-agency.js; and its
     // museum across from the start, geocity/museum.js, none where it asks for none; its pavements to its cast alone,
     // geocity/crowd.js `none`)
-    expect(hijackCityWorld().levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], museum: { ...HIJACK_MUSEUM }, crowd: 'none' });
-    expect(hijackCityWorld({ museum: false }).levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], crowd: 'none' });
+    expect(hijackCityWorld().levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], museum: { ...HIJACK_MUSEUM }, crowd: 'none', start: 'far' });
+    expect(hijackCityWorld({ museum: false }).levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], crowd: 'none', start: 'far' });
     expect(() => hijackCityWorld({ district: 'uptown' })).toThrow(/district is/);
     // (each district's neighbourhood its ring's, and lived in: the inner city's walk-ups and low-rises among its
     // midrises, the suburbs' houses and garden apartments)
@@ -97,6 +97,16 @@ describe('Hijack City', () => {
       expect(d.laws.filter((l) => !l.ok).map((l) => l.law), word).toEqual([]);
     }
     expect(Object.keys(HIJACK_DISTRICTS)).toEqual(['downtown', 'inner-city', 'suburbs']);
+  });
+
+  it('meets Vince across the district: its start at one end of its widest stretch of shops, his jobs met far; `vince: \'near\'` as it was', () => {
+    const W = hijackCityWorld(), near = hijackCityWorld({ vince: 'near' });
+    expect(W.levels.district.geocity.start).toBe('far');
+    for (const e of W.errands.filter((x) => x.contact === 'vince')) expect(e.meet).toBe('far');
+    expect(near.levels.district.geocity.start).toBeUndefined();
+    expect(near.errands.some((e) => e.meet)).toBe(false);
+    expect(() => readGameworld(W)).not.toThrow();
+    expect(() => hijackCityWorld({ vince: 'moon' })).toThrow(/vince is/);
   });
 
   it('stands in a locale by its word: its suburbs, its light, its sky, its air and its grade; the person\'s own words win; none is the starter as it was', () => {

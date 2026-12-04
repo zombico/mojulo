@@ -803,13 +803,32 @@ const CITY_GROUND = /^geocity:(walk|road|bike|crossing|ground|court|lot|pad|pavi
 // the lanes a kerb keeps out of: the traffic's, never a streetcar's tracks (geocity/flow.js `:tram`): its cars run past
 // what is parked, as they did before the tracks were lanes, and a street a line runs down still parks at its kerbs
 const kerbLanes = (P) => (P.flow?.lanes ?? []).filter((L) => !String(L.line ?? '').endsWith(':tram'));
+// THE WIDEST STRETCH of a district's shops: of the two shops farthest apart, the one nearer `from` (each its door's `at`
+// and its way out, `N`); none without two. Pure.
+function widestEnd(shops, from) {
+  let best = null, d = -1;
+  for (let i = 0; i < shops.length; i++) for (let j = i + 1; j < shops.length; j++) {
+    const h = Math.hypot(shops[i].at[0] - shops[j].at[0], shops[i].at[1] - shops[j].at[1]);
+    if (h > d + 1e-9) { d = h; best = [shops[i], shops[j]]; }
+  }
+  if (!best) return null;
+  const near = (a) => Math.hypot(a.at[0] - from[0], a.at[1] - from[1]);
+  return near(best[0]) <= near(best[1]) ? best[0] : best[1];
+}
 function geocityEnds(manifest) {
   const own = Object.fromEntries(Object.entries(manifest).filter(([k]) => GEOCITY_KEYS.includes(k) && !CITY_PLAY_KEYS.includes(k))), parked = [], streets = [], shopfronts = [], yards = [], emptyLots = [], dumpAt = [], dockAt = [], rampsAt = [], parks = [], P = assembleGeocityScene(own, { play: true, parked, streets, shopfronts, yards, lots: emptyLots, dumpAt, dockAt, rampsAt, parks });
   const route = (P.route ?? []).map((p) => [p[0], p[1], p[2] ?? 0]);
   if (route.length < 2) throw new Error('levels: the district lays no walk to set the hero down on');
   const ground = groundSampler(P.faces ?? [], CITY_GROUND), on = (p) => { const z = ground(p[0], p[1]); return [r3(p[0]), r3(p[1]), r3(z ?? p[2])]; };
-  const spawn = on(route[0]), far = route.reduce((m, p, i) => (Math.hypot(p[0] - spawn[0], p[1] - spawn[1]) > Math.hypot(route[m][0] - spawn[0], route[m][1] - spawn[1]) ? i : m), 0);
-  const exit = on(route[far]), heading = r3(Math.atan2(route[1][1] - route[0][1], route[1][0] - route[0][0]));
+  const spawn0 = on(route[0]), far = route.reduce((m, p, i) => (Math.hypot(p[0] - spawn0[0], p[1] - spawn0[1]) > Math.hypot(route[m][0] - spawn0[0], route[m][1] - spawn0[1]) ? i : m), 0);
+  const exit = on(route[far]);
+  // (its START `far`, geocity/metro.js `start`: the hero set down before the shop at one end of the widest stretch between
+  // two of its shops (of the pair, the end nearer the walk's own start), facing out to its street, so a contact met `far`
+  // (errand.js `meet`) stands across the district from it; unsaid, the corner of the block it is evoked on)
+  const shopsAt = () => { const w = (P.anchors ?? []).filter((a) => a.kind === 'shop' && Array.isArray(a.at) && Array.isArray(a.N) && a.store?.card); return w.length ? w : shopfronts; };
+  const farStart = manifest.geocity?.start === 'far' ? widestEnd(shopsAt(), spawn0) : null;
+  const spawn = farStart ? on([farStart.at[0] + farStart.N[0] * 2.4, farStart.at[1] + farStart.N[1] * 2.4, farStart.at[2]]) : spawn0;
+  const heading = farStart ? r3(Math.atan2(farStart.N[1], farStart.N[0])) : r3(Math.atan2(route[1][1] - route[0][1], route[1][0] - route[0][0]));
   const beats = [];
   let last = route[0];
   for (const p of route.slice(1, far)) if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= 12) { beats.push({ beat: 'along', at: on(p) }); last = p; }
@@ -2394,8 +2413,10 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
         const who = J.contact ?? GIVER.contact, id = J.id ?? 'errand', had = givers.find((g) => g.contact === who);
         if (had) { had.jobs.push({ id, says: J.offer ?? GIVER.says, repeat: J.repeat === true }); continue; }
         const ok = (p) => stood.every((q) => d2(p.at, q) >= GIVER.apart);
-        // (a short drive off: the nearest that far; where the district has none so far, the farthest it has)
-        const far = pool.filter((p) => near(p) >= GIVER.off && ok(p)), at = far.length ? far.reduce((m, p) => (near(p) < near(m) - 1e-9 ? p : m)) : pool.filter(ok).reduce((m, p) => (!m || near(p) > near(m) + 1e-9 ? p : m), null);
+        // (a short drive off: the nearest that far; where the district has none so far, the farthest it has; a contact met
+        // `far`, errand.js `meet`, the farthest it has, across the district from the start)
+        const farthest = () => pool.filter(ok).reduce((m, p) => (!m || near(p) > near(m) + 1e-9 ? p : m), null);
+        const far = J.meet === 'far' ? [] : pool.filter((p) => near(p) >= GIVER.off && ok(p)), at = far.length ? far.reduce((m, p) => (near(p) < near(m) - 1e-9 ? p : m)) : farthest();
         if (!at) continue;
         pool.splice(pool.indexOf(at), 1); stood.push(at.at);
         givers.push({ id: `giver-${who}`, contact: who, at: at.at.slice(), heading: r3(Math.atan2(at.N[1], at.N[0])), place: at.card, jobs: [{ id, says: J.offer ?? GIVER.says, repeat: J.repeat === true }] });
