@@ -58,7 +58,7 @@
  * Pure: numbers and words in, a recipe out.
  */
 import { readPlan, fillSegment, gateTile, MID } from '../level/plan.js';
-import { readGrid, SIDES } from '../level/grid.js';
+import { readGrid, SIDES, tileCentre } from '../level/grid.js';
 
 // (`fills`: the first zone's two blocks, the zones after in turn, the goal's: level/block-fills.js)
 export const WORLD_MAP = Object.freeze({ size: 5, tile: 24, opening: 1, first: 3, wide: 3,
@@ -163,16 +163,30 @@ function terraces(G, steps) {
  * lock-on and the dodge (`after` the first), the way on held until both are won. Then the road on (`on`: what the way
  * on is said to be, a story's follow).
  *
- *   approachLevel({ name, town?, ridden?, foe?, on?, inSight?, waves? }) → { level, ambush: <beat id>, tile }   the level
+ *   approachLevel({ name, town?, ridden?, foe?, on?, inSight?, waves?, teach?, layout? }) → { level, ambush: <beat id>, tile, crest? }   the level
  *                                             recipe, the ambush's beat id (a story's place: levels.js stageSpots) and
  *                                             its tile. `inSight`: the ambush a tile up from where she arrives, in
  *                                             sight of it, for a story that opens on it in a scene (play starts in the
  *                                             fight, the lessons in it). `waves`: how many stand in the ambush and how
  *                                             many come after it ([1, 2]: a lesson; a band an action game cuts through)
+ *                                             `teach`: the arrival's lessons (the guide's verbs; absent, as above)
+ *   `layout` (opt-in; absent, the road straight across as above): the block WRITTEN, a story's own ground —
+ *     { rows, height, crest?, say?, ledge? }   rows: its ways, a glyph row a tile ('#' a way, '.' open land, '~' water),
+ *                                             the gates as the lone block's (west and east, the middle row); height:
+ *                                             a digit a tile (steps of SKETCH.step metres), stood as cliffs where no way
+ *                                             crosses; crest: [row, col] of a VISTA beat (`crest`, said `say`), the high
+ *                                             place the arrival sets out facing and a story's moment can name; ledge:
+ *                                             [row, col] of a low rock across the way there, the jump's lesson
  */
-export const APPROACH = Object.freeze({ ambush: 'ambush', rest: 'ambush-rest', road: 'road-on' });
-export function approachLevel({ name = 'the road', town = null, ridden = false, foe = 'grunt', on = null, inSight = false, waves = [1, 2] } = {}) {
-  const size = WORLD_MAP.size, m = MID(size), S = 'A';
+export const APPROACH = Object.freeze({ ambush: 'ambush', rest: 'ambush-rest', road: 'road-on', crest: 'crest' });
+const LEDGE = Object.freeze({ scale: 0.75, north: 0.25 });   // (the jump's rock: 0.8 m high, a quarter tile north of its tile's middle, across a way north)
+function readApproachLayout(L, size) {
+  const rowsOf = (v, re, what) => { if (!Array.isArray(v) || v.length !== size || v.some((r) => typeof r !== 'string' || r.replace(/\s+/g, '').length !== size || !re.test(r.replace(/\s+/g, '')))) throw new Error(`world-map: approachLevel layout.${what} is ${size} rows of ${size} glyphs`); return v.map((r) => r.replace(/\s+/g, '').split('').join(' ')); };
+  const tileOf = (t, what) => { if (t === undefined) return null; if (!(Array.isArray(t) && t.length === 2 && t.every((x) => Number.isInteger(x) && x >= 0 && x < size))) throw new Error(`world-map: approachLevel layout.${what} is [row, col], a tile of the block`); return [...t]; };
+  return { rows: rowsOf(L.rows, /^[#.~]+$/, 'rows'), height: rowsOf(L.height, /^[0-9]+$/, 'height'), crest: tileOf(L.crest, 'crest'), ledge: tileOf(L.ledge, 'ledge'), say: typeof L.say === 'string' ? L.say : null };
+}
+export function approachLevel({ name = 'the road', town = null, ridden = false, foe = 'grunt', on = null, inSight = false, waves = [1, 2], teach = null, layout = null } = {}) {
+  const size = WORLD_MAP.size, m = MID(size), S = 'A', W = layout ? readApproachLayout(layout, size) : null;
   const plan = { size, rows: [S], route: [S], key: { [S]: { name, fill: 'through', ...(town ? { town } : {}), ...(ridden ? { ride: 'up' } : {}) } } };
   const L = PLACE_LIGHT[name];
   if (L) plan.key[S] = { ...plan.key[S], palette: { shift: { ...L.shift } } };
@@ -181,14 +195,18 @@ export function approachLevel({ name = 'the road', town = null, ridden = false, 
   // tile up from it)
   const tile = [m, inSight ? 1 : size - 2], cap = name[0].toUpperCase() + name.slice(1);
   const beats = [
-    { id: 'controls', at: S, kind: 'arrival', say: cap, teach: [...(ridden ? ['dismount'] : []), 'move', 'look', 'jump', 'sprint'], pace: 'calm' },
+    { id: 'controls', at: S, kind: 'arrival', say: cap, teach: [...(ridden ? ['dismount'] : []), ...(teach ?? ['move', 'look', 'jump', 'sprint'])], pace: 'calm', ...(W?.crest ? { faces: APPROACH.crest } : {}) },
+    ...(W?.crest ? [{ id: APPROACH.crest, at: S, tile: W.crest, kind: 'vista', say: W.say ?? `Over ${name}`, pace: 'calm' }] : []),
     { id: APPROACH.ambush, at: S, tile, kind: 'fight', say: `An ambush on ${name}`, foes: { [foe]: waves[0] }, teach: 'strike', pace: 'tension' },
     { id: APPROACH.rest, at: S, tile, kind: 'fight', say: `More come on ${name}`, foes: { [foe]: waves[1] }, teach: ['lock', 'dodge'], pace: 'peak', opens: true, after: APPROACH.ambush },
     { id: APPROACH.road, at: S, tile: out, kind: 'traverse', say: on ?? `On along ${name}`, pace: 'calm' },
   ];
-  const heights = terraces(readGrid({ tile: WORLD_MAP.tile, plan }, 'glyphs'), { [S]: 0 });
+  const heights = W ? { [S]: W.height } : terraces(readGrid({ tile: WORLD_MAP.tile, plan }, 'glyphs'), { [S]: 0 });
   const sketch = { scenario: { beats }, cliffs: true, segments: { [S]: { status: 'approved', height: heights[S] } } };
-  return { level: { name: cap, glyphs: { tile: WORLD_MAP.tile, plan, sketch, zoned: [], far: true, shrubs: { count: WORLD_MAP.shrubs } } }, ambush: APPROACH.ambush, tile };
+  // (the jump's rock: across the way north out of its tile, a little short of its far edge, settled on the land)
+  const ledge = W?.ledge ? (() => { const [x, y] = tileCentre({ tile: WORLD_MAP.tile }, W.ledge[0], W.ledge[1]); return { id: 'jump-ledge', kind: 'obstacle', of: 'ledge', at: [x, y + LEDGE.north * WORLD_MAP.tile, 0], yaw: 0, scale: LEDGE.scale, why: 'the jump\'s lesson: a low rock across the way' }; })() : null;
+  const glyphs = { tile: WORLD_MAP.tile, plan, ...(W ? { segments: { [S]: { rows: W.rows } } } : {}), sketch, ...(ledge ? { play: { [S]: { pieces: [ledge] } } } : {}), zoned: [], far: true, shrubs: { count: WORLD_MAP.shrubs } };
+  return { level: { name: cap, glyphs }, ambush: APPROACH.ambush, tile, ...(W?.crest ? { crest: W.crest } : {}) };
 }
 
 /** A PARTY RPG'S WILDS: the blocks walked out from the town, in turn; the second of a round's wilds on is its own

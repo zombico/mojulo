@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, COAST_COVE, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws, stampMegaworld } from './megaworld.js';
@@ -150,8 +150,8 @@ describe('the crossing from a freed dragon\'s lair to the next region', () => {
 // at its far end (the first fight taught), and won, he thanks her (she is silent) and leads her on to the harbour village,
 // a quest step saying so
 describe('the approach', () => {
-  const L = ceresApproach({ geocube: { from: 'island-noon', palette: { seed: 3 } } }), lv = { grid: { tile: L.glyphs.tile, plan: L.glyphs.plan }, sketch: L.glyphs.sketch };
-  it('one block walked, in its region\'s light: the controls, the ambush in sight up the road, the road on', () => {
+  const L = ceresApproach({ geocube: { from: 'island-noon', palette: { seed: 3 } } }), lv = { grid: { tile: L.glyphs.tile, plan: L.glyphs.plan, segments: L.glyphs.segments }, sketch: L.glyphs.sketch, play: L.glyphs.play };
+  it('one block walked, in its region\'s light: ashore in the cove, the crest, the ambush walked into, the road on', () => {
     const R0 = REGIONS.find((R) => R.id === APPROACH.region);
     expect(L.glyphs.plan.route).toHaveLength(1);
     // (she comes home on foot: no horse on the road, Seimos met later on the plains)
@@ -160,16 +160,47 @@ describe('the approach', () => {
     expect(L.style).toMatchObject({ hour: R0.hour, geocube: { biocube: R0.biocube } });
     const E = gridEnds(lv), G = guideOf(lv, levelGrid(lv));
     expect(G.lessons.map((x) => x.fact)).toEqual(['move', 'look', 'jump', 'sprint']);
-    expect(G.steps.map((x) => x.id)).toEqual(['ambush', 'ambush-rest', 'road-on']);
+    expect(G.steps.map((x) => x.id)).toEqual(['crest', 'ambush', 'ambush-rest', 'road-on']);
     expect(G.steps.at(-1).say).toBe(`Follow Rhayu to ${REGIONS[0].blocks[0]}`);
     // (the fights shown as where they are, never as what waits there: the HUD spoils no ambush)
-    expect(G.steps.slice(0, 2).map((x) => x.say)).toEqual(['The coast road', 'The coast road']);
-    // (the ambush is a place a story stands its people at, a tile up the road from where she arrives, in sight of it:
-    // the story opens on it in a scene, so play starts in the fight)
+    expect(G.steps.slice(1, 3).map((x) => x.say)).toEqual(['The coast road', 'The coast road']);
+    // (the cove written: the ways and heights as COAST_COVE says, the arrival set out facing the crest, the jump's rock
+    // on the cove floor)
+    expect(L.glyphs.segments.A.rows).toEqual([...COAST_COVE.rows]);
+    expect(L.glyphs.sketch.segments.A.height).toEqual([...COAST_COVE.height]);
+    expect(L.glyphs.sketch.scenario.beats[0].faces).toBe('crest');
+    expect(L.glyphs.play.A.pieces).toMatchObject([{ kind: 'obstacle', of: 'ledge' }]);
+    // (the ambush is a place a story stands its people at, on the road below the crest, far up the way from the beach
+    // and out of sight of it: she walks into it)
+    const H = (t) => +COAST_COVE.height[t[0]].split(' ')[t[1]], spawnTile = [2, 0];
+    expect(H(COAST_COVE.crest) - H(spawnTile)).toBe(3);   // (9 m over the beach)
     const ambush = stageSpots(E).find((x) => x.id === 'ambush');
-    expect(ambush.at[0] - E.spawn[0]).toBeGreaterThan(12);
-    expect(ambush.at[0] - E.spawn[0]).toBeLessThan(30);
+    expect(ambush.at[0] - E.spawn[0]).toBeGreaterThan(50);
     expect(ambush.at[0]).toBeLessThan(E.exit[0]);
+  });
+
+  it('the cove is closed: from the beach the only way up is the cut, a step a tile, to the crest', () => {
+    const rows = COAST_COVE.rows.map((r) => r.split(' ')), hs = COAST_COVE.height.map((r) => r.split(' ').map(Number)), n = rows.length;
+    // (ground walked: any tile not water; a step is one height at most between neighbours, more a scarp)
+    const seen = new Set(['2,0']), todo = [[2, 0]];
+    while (todo.length) {
+      const [r, c] = todo.pop();
+      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const R = r + dr, C = c + dc;
+        if (R < 0 || C < 0 || R >= n || C >= n || rows[R][C] === '~' || seen.has(`${R},${C}`) || Math.abs(hs[R][C] - hs[r][c]) > 1) continue;
+        seen.add(`${R},${C}`); todo.push([R, C]);
+      }
+    }
+    // (the cove's floor at the beach's height; every tile reached above it is reached by the cut, [1,1])
+    const cove = [...seen].filter((k) => hs[k.split(',')[0]][k.split(',')[1]] === 0);
+    expect(cove.sort()).toEqual(['2,0', '2,1', '3,1', '4,1']);
+    // (the one step up out of it is onto the cut: every other edge of the cove floor is water or a scarp)
+    const ups = [];
+    for (const k of cove) { const [r, c] = k.split(',').map(Number); for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const R = r + dr, C = c + dc; if (R >= 0 && C >= 0 && R < n && C < n && rows[R][C] !== '~' && hs[R][C] === 1) ups.push(`${R},${C}`); } }
+    expect(ups).toEqual(['1,1']);
+    expect(seen.has('1,1') && seen.has(COAST_COVE.crest.join())).toBe(true);
+    // (every way tile is reached: the walk goes beach, cut, crest, road, ambush, way on)
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (rows[r][c] === '#') expect(seen.has(`${r},${c}`), `${r},${c}`).toBe(true);
   });
 
   it('Rhayu is in the cast and his story binds: at the ambush on its win, then at the harbour village; the quest on his flag', () => {
@@ -187,9 +218,10 @@ describe('the approach', () => {
       { id: 'rhayu-thanks', level: APPROACH.id, node: 'A', place: 'ambush' },
       { id: 'rhayu-harbour', level: REGIONS[0].id, node: 'A', slot: 'before' },
     ]);
-    // (the encounter the road opens on, a scene: the cloak cast off in it, once; the thanks on the fight's win)
+    // (the encounter walked into, a scene as she comes within 20 m of the ambush: the cloak cast off in it, once; the
+    // thanks on the fight's win)
     const [open, thanks] = B.byStage[`${APPROACH.id}/A`].scenes;
-    expect([open.when, open.if, thanks.when]).toEqual([{ start: true }, { not: 'robe-off' }, { on: 'won:ambush-rest' }]);
+    expect([open.when.enter.r, open.if, thanks.when]).toEqual([20, { not: 'robe-off' }, { on: 'won:ambush-rest' }]);
     expect(open.beats.filter((b) => b.do).flatMap((b) => [b.do].flat()).map((d) => Object.keys(d)[0])).toEqual(['walk', 'walk', 'stop', 'emit', 'stop']);
     expect(open.beats.some((b) => b.do?.emit === 'flag:robe-off')).toBe(true);
     // (the creator's own story wins)

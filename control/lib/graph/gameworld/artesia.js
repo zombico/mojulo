@@ -141,11 +141,11 @@ export const CERES_OPENING = f([
 ]);
 export const CERES_STORY = f([
   f({ id: 'ceres-opening', when: f({ slot: 'opening' }), slides: CERES_OPENING }),
-  // (the encounter, a scene the coast road opens on: she walks up the road in the exile's cloak; a man beset by goblins
-  // cries out; she casts off the cloak, her own colours under it (`flag:robe-off`, the coast road's opening outfit cast
-  // off on it, hero-wardrobe.js `opening`), and play begins in the fight. The goblin up first is held on its mark while
-  // the scene plays and handed back to its mind as it ends; once cast off, never again)
-  f({ id: 'robe-off', who: ['rhayu'], where: f({ level: APPROACH.id, place: 'ambush' }), stand: f({ rhayu: 'ambush' }), when: f({ start: true }), if: f({ not: 'robe-off' }), beats: f([
+  // (the encounter, a fight she walks into: down from the crest toward the smoke in the exile's cloak, within 20 m of it a
+  // man beset by goblins cries out; she casts off the cloak, her own colours under it (`flag:robe-off`, the coast road's
+  // opening outfit cast off on it, hero-wardrobe.js `opening`), and the fight is on. The goblin up first is held on its
+  // mark while the scene plays and handed back to its mind as it ends; once cast off, never again)
+  f({ id: 'robe-off', who: ['rhayu'], where: f({ level: APPROACH.id, place: 'ambush' }), stand: f({ rhayu: 'ambush' }), when: f({ reach: 20 }), if: f({ not: 'robe-off' }), beats: f([
     f({ do: f([f({ walk: f({ who: AMBUSHER, to: 'ambush', then: 'stay' }) }), f({ walk: f({ who: 'hero', to: 'ambush', speed: 1.6, then: 'stay' }) })]) }),
     f({ shot: f({ frame: 'wide', on: f(['hero']), move: 'track' }), for: 4 }),
     f({ do: f({ stop: 'hero' }) }),
@@ -317,10 +317,21 @@ export const CERES_FOLK = f({ named: CERES_NAMED, dress: f({ lagoona: 'coastal',
     thanks: 'With this, the false prince\'s word can be proved false.' }),
 ]) });
 
-/** The approach as a gameworld level: one block, walked onto, its ambush in sight (the story opens on it) and the road
- * on; Lagoona's light and cube. */
+/**
+ * THE COVE (the coast road written, world-map.js approachLevel `layout`): she comes ashore on a beach in a small cove,
+ * cliffs all round and the horizon hidden; a cut climbs its north side a step a tile, a low rock across it for the jump,
+ * to the crest 9 m over the beach, from which the smoke at the ambush shows below on the road; down to it, and the way on
+ * east. Rows north first; the west column a bay (a map's edge has no open sea).
+ */
+export const COAST_COVE = f({
+  rows: f(['~ # # # .', '~ # . # .', '# # . # #', '~ . . . .', '~ . . . .']),
+  height: f(['0 2 3 2 2', '0 1 3 2 2', '0 0 2 2 2', '0 0 2 2 2', '0 0 2 2 2']),
+  crest: f([0, 2]), say: 'The crest over the coast road', ledge: f([2, 1]),
+});
+/** The approach as a gameworld level: the cove, the crest, the ambush walked into out of sight of the beach, and the
+ * road on; Lagoona's light and cube. */
 export function ceresApproach({ geocube } = {}) {
-  const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, inSight: true, waves: CERES_BAND.ambush, on: `Follow Rhayu to ${HARBOUR}` });
+  const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, waves: CERES_BAND.ambush, on: `Follow Rhayu to ${HARBOUR}`, layout: COAST_COVE });
   const cube = regionCube(geocube, R);
   return { ...level, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }
