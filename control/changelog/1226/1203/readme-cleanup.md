@@ -19,5 +19,7 @@
   - The export section opens on the game bible and on targeted changes: only what a change touches is remade and comes back for review, hand edits are left alone, and a re-handoff replaces only mojulo's own folder.
   - "More than games" opens on homes and rooms, then a new "Useful things": `docs/images/everyday-objects.jpg` (a wall hook, a phone stand, a lidded box, a Raspberry Pi case, a storage bin, a bolt with its nut and washer, meshing gears, a motor and its pulley), each an OpenSCAD solid from the recipe book or a few lines over the mechanical library, remade by `docs/images/src/everyday-objects/run.mjs`. Exhibits follow.
   - Get started no longer suggests a plywood chest of drawers or a sword and shield; it suggests a case for a Raspberry Pi.
+  - The body-types paragraph, here and on the npm page, no longer names heroic or chibi.
+  - Contributing is one line pointing at CONTRIBUTING.md; the recipe-book pitch and the maintainer's stance live there.
   - The Steel Serpents alt text calls Coral "him", as his recipe does.
   - The npm page follows the same order, in words.

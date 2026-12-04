@@ -103,7 +103,7 @@ Faces are generated, not picked from a library. The anime head is drawn as that 
 
 <sub>Male and female, then both recast as saikyo, each at its own height.</sub>
 
-A body type changes the skeleton, not just the surface. Heroic is long legs, broad shoulders and narrow hips. Saikyo is hulking but lean: big arms, a full chest and a blocked core, sweeping lats, strong legs, its muscles laid on the body from a card of masses you can dial from a few shapes to every head of every muscle. A chibi's skeleton shrinks while its skull does not. Everything else reads the new skeleton (the flesh, the balance, the rig, the clothes, the animation), so a costume fits the hero and the chibi alike and every move plays in each. Realistic bodies take dials for bulk, tone, weight and height, and no two people of one height share one head. A mascot is designed backwards from what it stands for; creatures walk on four legs, as centaurs, as dragons.
+A body type changes the skeleton, not just the surface. Saikyo is hulking but lean: big arms, a full chest and a blocked core, sweeping lats, strong legs, its muscles laid on the body from a card of masses you can dial from a few shapes to every head of every muscle. Everything else reads the new skeleton (the flesh, the balance, the rig, the clothes, the animation), so a costume fits every body and every move plays in each. Realistic bodies take dials for bulk, tone, weight and height, and no two people of one height share one head. A mascot is designed backwards from what it stands for; creatures walk on four legs, as centaurs, as dragons.
 
 <table>
 <tr>
@@ -268,7 +268,7 @@ Mojulo's runners, functions and capabilities come from the creator's own study o
 
 ## Contributing
 
-One maintainer, no SLA. The easy contribution is a [recipe book](control/book/) entry: a folder with a card and a recipe, with no change to core. Bug reports with a pasted recipe (they reproduce exactly), correctness fixes, translations and tests are welcome; concept PRs that change how mojulo works will likely sit, and forks are the open door. Full stance: [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

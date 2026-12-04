@@ -78,7 +78,7 @@ The same recipe makes the same world on any machine; change one layer and the la
 ## Characters
 
 - **Faces are generated, not picked.** An anime head drawn as that tradition draws one; a realistic head built from its parts, each feature one of a few named shapes chosen to agree on one character. Say what matters ("a soft chin, a classical nose") and the rest is rolled around it; the same seed is the same face every time. Realistic faces go to your engine ready to act.
-- **Body types change the skeleton:** heroic, saikyo (hulking but lean, its muscles dialled from a few shapes to every head), chibi. The flesh, the rig, the clothes and the animation all read it, so a costume fits every body and every move plays in each.
+- **Body types change the skeleton:** saikyo, for one, is hulking but lean, its muscles dialled from a few shapes to every head. The flesh, the rig, the clothes and the animation all read it, so a costume fits every body and every move plays in each.
 - **The rest from words too:** a wardrobe of outfits designed as a costume designer would, creatures mid-stride. Rigged and animated. Bring a model of your own and it is rigged as a body or a mascot.
 
 ## Gameplay
