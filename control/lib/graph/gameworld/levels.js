@@ -129,7 +129,7 @@ import { seatCraft, craftPilot } from '../skyscape/craft.js';
 import { battleRoster, laidBattles, PARTY_SLICE, BAG_SLICE, BAG_START } from './battles.js';
 import { chestsPer, CHEST_SLICE } from './chests.js';
 import { mergeExtras, libraryFigure, fieldFigure, stand } from './stage-figures.js';
-import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf } from './foes.js';
+import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf, bandFaces } from './foes.js';
 import { LAIR, lairBossOf, withoutLairBoss, lairStage, lairArena } from './lair.js';
 import { streetLevel } from './brawl-cast.js';
 import { readTheme } from '../../mana-ui/theme.js';
@@ -1689,6 +1689,8 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   if (ways?.savePoint) extraPlay = mergePlay(extraPlay, ways.savePoint.play);
   let play;
   ({ pilotPart, play } = storyPart(G, stage, ends, lane, pilotPart, extraPlay ? mergePlay(mechanics?.play ?? {}, extraPlay) : mechanics?.play ?? null, { story, carryFrom, party, lights, castFigures }));
+  // (a band's foes turned to the one the story stands among them, foes.js bandFaces: none named, as they stood)
+  if (pilotPart.entities) { const faced = bandFaces(G, stage.level, pilotPart.entities); if (faced !== pilotPart.entities) pilotPart = { ...pilotPart, entities: faced }; }
   // (a level on lives shows them, not the hp bar, and no level badge: the lives and coins counters say the run; and the
   // hero's body takes no hp from the stats, so no health bar stands for it either)
   if (G.mechanics?.lives && play) {

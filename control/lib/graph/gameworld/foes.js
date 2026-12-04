@@ -45,6 +45,10 @@
  *                                         after another (a scenario beat's `after`) minted asleep, its cues waking it; the foes' figures and
  *                                         entities, and a hittable pilot (`hurt`: what a foe's touch takes off its body's
  *                                         own hp, onBody's); null when nothing stands
+ *   BAND, readBand(b, at)               → a level's band (`levels.<id>.foes.band`: true or { attackers?, aware?, ring?,
+ *                                         faces? }): how its foes fight as one, below
+ *   bandFaces(G, level, entities)       → the entities with the band's foes turned to the one it holds (`faces`, a cast
+ *                                         member the story stands among them), or as they were
  *   stompOf(G)                          → the hero's stomp where foes stand: { low, high, blow, mercy }
  *   withFoeWin(G, level, ends, mechanics)   → a stage won by clearing it: its exit's reach replaced by every foe on it down
  *   withFoeHits(mechanics)              → a level's mechanics with the hero's hp taking each hit (fail-on-death `hits`):
@@ -154,7 +158,7 @@ function readSummons(v, at, id, F) {
   if (v.bound !== undefined && typeof v.bound !== 'boolean') throw new Error(`${at}.bound is true (they fall with it) or false (they fight on)`);
   return { foe: v.foe, ...(v.count !== undefined ? { count: v.count } : {}), ...(v.bound !== undefined ? { bound: v.bound } : {}) };
 }
-const LEVEL_KEYS = ['from', 'count', 'win', 'density'];
+const LEVEL_KEYS = ['from', 'count', 'win', 'density', 'band'];
 /** ENEMY DENSITY, a trail's: foes per free beat of a stage (its beats but the trailhead and the exit), as a number 0 … 4
  * or a word; per trail node as { <node>: density }, a node it does not name standing the even one. Below one the beats
  * are skipped evenly, above it the extra foes stand round a beat (as `count` laps them). `count` is a total, density a
@@ -245,7 +249,50 @@ export function readLevelFoes(LF, bestiary, at) {
     if (isObj(LF.density)) { if (!Object.keys(LF.density).length) throw new Error(`gameworld: ${at}.foes.density is a rate or { <trail node>: rate }, at least one node`); for (const [n, v] of Object.entries(LF.density)) readRate(v, `${at}.foes.density.${n}`); }
     else readRate(LF.density, `${at}.foes.density`);
   }
-  return { from: [...from], ...(LF.count !== undefined ? { count: LF.count } : {}), ...(LF.win !== undefined ? { win: LF.win } : {}), ...(LF.density !== undefined ? { density: LF.density } : {}) };
+  return { from: [...from], ...(LF.count !== undefined ? { count: LF.count } : {}), ...(LF.win !== undefined ? { win: LF.win } : {}), ...(LF.density !== undefined ? { density: LF.density } : {}), ...(LF.band !== undefined ? { band: readBand(LF.band, `${at}.foes.band`) } : {}) };
+}
+
+/**
+ * A BAND (`levels.<id>.foes.band`): a level's foes fighting as one, so a crowd never swamps the hero. Each fight (a
+ * scenario beat's foes, or the level's where its foes name no beat) is a group (worlds/controllable/group.js): only
+ * `attackers` of it press in at a time (its attack tokens, dealt to those nearest the hero), the rest holding a ring
+ * round her at `ring` metres, spaced apart, until one falls and the next comes in; each is aware of her all round
+ * within `aware` metres (mind.js `near`: whichever way it faces, a clear line still needed), and what one sees the whole
+ * fight sees (`shareSight`). Unwoken, a fight holds where it stands. `faces`: a cast member the story stands among them
+ * (a merchant they hold), each foe within twice the ring of it turned to it as the level starts. `true` is the band's
+ * defaults; absent, every foe its own mind, as it always was.
+ */
+export const BAND = Object.freeze({ attackers: 2, aware: 20, ring: 6 });
+const BAND_KEYS = ['attackers', 'aware', 'ring', 'faces'];
+export function readBand(b, at) {
+  if (b === true) return { ...BAND };
+  if (!isObj(b)) throw new Error(`gameworld: ${at} is true (the band's defaults: ${JSON.stringify(BAND)}) or { ${BAND_KEYS.join('?, ')}? }`);
+  for (const k of Object.keys(b)) if (!BAND_KEYS.includes(k)) throw new Error(`gameworld: ${at}.${k} is not a band's setting (${BAND_KEYS.join(', ')})`);
+  if (b.attackers !== undefined && !(Number.isInteger(b.attackers) && b.attackers >= 1)) throw new Error(`gameworld: ${at}.attackers is how many press in at a time, a whole number from 1`);
+  for (const k of ['aware', 'ring']) if (b[k] !== undefined && !(Number.isFinite(b[k]) && b[k] > 0)) throw new Error(`gameworld: ${at}.${k} is metres, over 0`);
+  if (b.faces !== undefined && !(typeof b.faces === 'string' && b.faces)) throw new Error(`gameworld: ${at}.faces is a cast member's id`);
+  return { ...BAND, ...b };
+}
+/** A band's conduct on each of a stage's foes (stood by hostileCast): each fight a group, each foe aware all round. */
+function bandEntities(entities, band, level, beatOf) {
+  return entities.map((e) => {
+    if (e.team !== 'foes' || !e.rule?.mind || e.rule.mind.group !== undefined) return e;
+    const id = `band-${level}-${beatOf[e.id] ?? 'level'}`;
+    const group = { id, plan: [{ pattern: 'encircle', radius: band.ring }], attackers: band.attackers, shareSight: true, travel: 'hold', spacing: 2.5 };
+    return { ...e, rule: { ...e.rule, mind: { ...e.rule.mind, group }, near: { r: band.aware, back: 0 }, sightRange: Math.max(e.rule.sightRange ?? 0, band.aware) } };
+  });
+}
+/** The band's foes turned to the one it holds (its `faces`, a cast member stood among them), as the level starts. */
+export function bandFaces(G, level, entities) {
+  const LF = G.levels?.[level]?.foes, who = isObj(LF) && isObj(LF.band) ? LF.band.faces : undefined;
+  const held = who ? entities.find((e) => e.id === who) : null;
+  if (!held) return entities;
+  const q = held.transform.pos, near = 2 * readBand(LF.band, `levels.${level}.foes.band`).ring;
+  return entities.map((e) => {
+    if (e.team !== 'foes' || !e.transform?.pos) return e;
+    const p = e.transform.pos, dx = q[0] - p[0], dy = q[1] - p[1];
+    return Math.hypot(dx, dy) <= near ? { ...e, transform: { ...e.transform, heading: r3(Math.atan2(dy, dx)) } } : e;
+  });
 }
 
 export function fieldedIds(G0) {
@@ -575,6 +622,9 @@ export function hostileCast(G, level, ends, { refs, hero = true, hurt = null, ra
       e.transform = wait ? { ...e.transform, pos: [RAIL.back, at[1], r3(at[2] - RAIL.drop)], heading: 0 } : { ...e.transform, pos: at };
     }
   }
+  // (a BAND: each fight a group, each foe aware all round, readBand)
+  const band = readLevelFoes(G.levels[level].foes, G.foes, `levels.${level}`).band;
+  if (band) entities.splice(0, entities.length, ...bandEntities(entities, band, level, Object.fromEntries(P.filter((p) => p.beat).map((p) => [p.id, p.beat]))));
   // the hero takes their hits: hittable (a person's egg over its feet, or under the eye a first-person walker walks at);
   // a hero with legs stomps them (worlds/controllable/foe.js)
   const pilot = { ...(hero ? { rule: { stomp: { ...stompOf(G), ...(hurt > 0 ? { hurt } : {}) } } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 } } };

@@ -246,6 +246,14 @@ describe('the approach', () => {
     // on the kit's scale, over the genre's scaling)
     const { arsenalOfGame, foeHealth } = await import('./arsenal.js'), { genreHero } = await import('./hero-rows.js');
     expect([...new Set(g.map((e) => e.body.hp))]).toEqual([Math.round(foeHealth('minion', arsenalOfGame(W).arsenal) * (genreHero(W)?.foes?.hp ?? 1))]);
+    // (a band: each wave a group, two pressing in at a time, each aware of her within 20 m whichever way it faces)
+    for (const e of g) expect(e.rule).toMatchObject({ mind: { group: { attackers: CERES_BAND.band.attackers, shareSight: true } }, near: { r: CERES_BAND.band.aware, back: 0 } });
+    expect([...new Set(g.map((e) => e.rule.mind.group.id))]).toEqual([`band-${APPROACH.id}-ambush`, `band-${APPROACH.id}-ambush-rest`]);
+    // (and turned to Rhayu, the merchant they hold, as the level starts)
+    const rh = m.entities.find((e) => e.id === 'rhayu').transform.pos;
+    for (const e of g) { const p = e.transform.pos, to = Math.atan2(rh[1] - p[1], rh[0] - p[0]), off = Math.atan2(Math.sin(to - e.transform.heading), Math.cos(to - e.transform.heading)); expect(Math.abs(off)).toBeLessThan(0.01); }
+    // (a level whose foes write their own band keeps it; every other level of Ceres's with foes is a band)
+    for (const [id, Lv] of Object.entries(W.levels)) if (Lv.foes !== undefined) expect(Lv.foes.band, id).toMatchObject(CERES_BAND.band);
   });
   it('its page: on foot in the exile\'s cloak, no fairy yet, the cloak cast off at the encounter; the second wave the one whose falls raise the win, Rhayu standing there', () => {
     const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;

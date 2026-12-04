@@ -284,6 +284,14 @@ many pressing in at a time as may be up). A summoner does not call a summoner.
 | takes a killing blow (`down: 'revive'`) | keeps it from dying while it stands: the blow fells it (knocked down, up at half its health, as a mode's defeat), and only both felled together finishes them, each falling once |
 | drops under its `swap` share | holds the field alone while the other leaves in smoke and comes back, as hurt as it left |
 
+### A band: a level's foes as one
+
+A level's `foes.band` (true, or `{ attackers, aware, ring, faces }`, `gameworld/foes.js` `readBand`) makes each of its
+fights a group (`group.js`) so a crowd never swamps the hero. Only `attackers` press in at a time (the group's attack
+tokens). The rest hold a ring round the hero at `ring` metres until one falls. Each is aware of the hero all round
+within `aware` metres (the mind's `near`), and what one sees the fight sees. `faces` turns the foes near a cast member
+the story stands among them to face it as the level starts. Absent, each foe is its own mind.
+
 ### On a street: the idioms in a beat-em-up
 
 A beat-em-up's street (`brawl/brawl-crowd.js`) plays the same relations in its own crowd. A foe there is a crowd type,

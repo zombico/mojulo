@@ -53,6 +53,17 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   spin, the thrust, the specials, the ward as her guard and the bow. Its goblins' health is the kit's: one minion's
   string, times the genre's share for harder foes (12, where the room's lone foe stands at 8). The band's 50 stands
   only where the creator writes no arsenal.
+- **A band: a level's foes fight as one** (`gameworld/foes.js` `readBand`, `levels.<id>.foes.band`: true or
+  `{ attackers?, aware?, ring?, faces? }`). Each fight is a group on the runtime's own group mind
+  (`worlds/controllable/group.js`):
+  - Only `attackers` press in at a time. The rest ring her at `ring` metres, spaced apart, until one falls.
+  - Each foe is aware of her all round within `aware` metres. What one sees, the whole fight sees.
+  - `faces` turns the foes near a cast member the story stands among them to face it as the level starts
+    (`bandFaces`).
+  - Absent, every foe keeps its own mind and no bytes move.
+- **Ceres's goblins are a band** on every level they stand on: two at a time, aware within 20 m, ringed at 6 m. On the
+  coast road they face Rhayu, the merchant they hold, until she comes. Before, they faced the spawn with a 30 m cone, so
+  she came over the crest unseen and they stood. Once seen, all of them swung at once.
 - In progress: the ward held back until the faerie gives it, the smoke, the heart piece at the cart, the glider kept for later.
 - **Gates.**
   - **Machine:**
@@ -66,5 +77,9 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       every rig.
     - A Ceres world takes the feel's kit (`from: 'feel'`, the ward its sword's guard, the spin in its moves) unless the
       creator writes an arsenal; the coast road's goblins stand at the kit's minion health.
+    - A band reads and refuses its words, and turns its foes to the one it holds. Ceres's coast road goblins are two
+      groups (the ambush and the second wave), two attackers each, aware within 20 m, each facing Rhayu. On the
+      runtime headless: from 25 m behind them nothing; from 19 m the fight turns on her, two press in and the third holds
+      the ring at about 6.5 m.
     - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.

@@ -378,14 +378,20 @@ export const ARTESIA_WARDROBE = deepFreeze({
  * creator writes no arsenal. Its elite is pinned (CERES_ELITE): the goblins' orc captain with his spiked staff, a patrol that mauls, whatever
  * the casting call would choose. Laid over the casting call (pitch-start.js).
  */
-export const CERES_BAND = Object.freeze({ hp: 50, ambush: Object.freeze([3, 4]), more: 2 });
+// (and how they fight: as a band, foes.js readBand, on every level they stand on: two press in at a time, the rest
+// ringed round her and spaced, each aware of her within 20 m whichever way it faces, what one sees the fight sees; on
+// the coast road turned to Rhayu, the merchant they hold, until she comes)
+export const CERES_BAND = Object.freeze({ hp: 50, ambush: Object.freeze([3, 4]), more: 2, band: Object.freeze({ attackers: 2, aware: 20, ring: 6 }), holds: 'rhayu' });
 export const CERES_ELITE = deepFreeze({ class: 'patrol', rank: 'elite', skin: { people: 'orc', gear: { right: { item: 'staff', style: 'grave', parts: { hilt: 'arm', end: 'spiked' }, laws: 2 } }, pack: { style: 'raiders', colourway: 'bone' } }, attack: 'maul', walk: 'march' });
 export function ceresBand(world) {
   const cast = world.foes ? Object.fromEntries(Object.entries(world.foes).map(([id, e]) => [id, e && e.skin?.people === 'goblin' && e.hp === undefined ? { ...e, hp: CERES_BAND.hp } : e])) : world.foes;
   const foes = cast && cast.elite ? { ...cast, elite: structuredClone(CERES_ELITE) } : cast;
   const R = REGIONS[0].id, L = world.levels?.[R], beats = L?.glyphs?.sketch?.scenario?.beats;
   const more = Array.isArray(beats) ? beats.map((b) => (b.foes?.grunt && b.kind !== 'climax' ? { ...b, foes: { ...b.foes, grunt: b.foes.grunt + CERES_BAND.more } } : b)) : null;
-  const levels = more ? { ...world.levels, [R]: { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: more } } } } } : world.levels;
+  const levels0 = more ? { ...world.levels, [R]: { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: more } } } } } : world.levels;
+  // (each level's foes a band, unless it writes its own; the coast road's turned to the one they hold)
+  const banded = (id, LF) => (LF === undefined || (LF && typeof LF === 'object' && LF.band !== undefined) ? LF : { ...(LF === true ? {} : LF), band: { ...CERES_BAND.band, ...(id === APPROACH.id ? { faces: CERES_BAND.holds } : {}) } });
+  const levels = levels0 ? Object.fromEntries(Object.entries(levels0).map(([id, Lv]) => [id, Lv && Lv.foes !== undefined ? { ...Lv, foes: banded(id, Lv.foes) } : Lv])) : levels0;
   return { ...world, ...(foes ? { foes } : {}), ...(levels ? { levels } : {}) };
 }
 
