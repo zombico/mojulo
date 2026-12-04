@@ -320,13 +320,13 @@ export const CERES_FOLK = f({ named: CERES_NAMED, dress: f({ lagoona: 'coastal',
 /**
  * THE COVE (the coast road written, world-map.js approachLevel `layout`): she comes ashore on a beach in a small cove,
  * cliffs all round and the horizon hidden; a cut climbs its north side a step a tile, a low rock across it for the jump,
- * to the crest 9 m over the beach, from which the smoke at the ambush shows below on the road; down to it, and the way on
+ * to the crest 9 m over the beach, from which the smoke of the goblins' campfire (`camp`) shows below on the road; down to it, and the way on
  * east. Rows north first; the west column a bay (a map's edge has no open sea).
  */
 export const COAST_COVE = f({
   rows: f(['~ # # # .', '~ # . # .', '# # . # #', '~ . . . .', '~ . . . .']),
   height: f(['0 2 3 2 2', '0 1 3 2 2', '0 0 2 2 2', '0 0 2 2 2', '0 0 2 2 2']),
-  crest: f([0, 2]), say: 'The crest over the coast road', ledge: f([2, 1]),
+  crest: f([0, 2]), say: 'The crest over the coast road', ledge: f([2, 1]), camp: true,
 });
 /** The approach as a gameworld level: the cove, the crest, the ambush walked into out of sight of the beach, and the
  * road on; Lagoona's light and cube. */

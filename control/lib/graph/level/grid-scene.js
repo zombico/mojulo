@@ -54,7 +54,7 @@ import { townWorks } from './town-works.js';
 import { farFaces } from './far-view.js';
 import { readBackdrop, landmarkOfPlace } from '../matte-paint/backdrop.js';
 import { guideOf } from './guide.js';
-import { readPlay, playBuild, playLaws, authorityLaws, settlePieces } from './play-layer.js';
+import { readPlay, playBuild, playLaws, authorityLaws, settlePieces, playFires } from './play-layer.js';
 import { readSketch } from './map-sketch.js';
 import { withGeocube } from '../era/geocube.js';
 
@@ -123,7 +123,8 @@ function playOfPage(lv, G, Z, out, { seed }) {
   // (each block's suggestions kept, and its casting against the scenario's)
   const beats = lv.sketch?.scenario?.beats ?? null;
   for (const S of segs) if (Y[S]) for (const l of authorityLaws(Y[S], { beats, segment: S })) merged.push({ ...l, value: `${S}: ${l.value}` });
-  return { laws: merged, readout: { pieces: pieces.map(({ segment: _s, ...p }) => p) } };
+  // (a fire marker burns where it was settled: the page's fire channel lights it, worlds/world-scene.js)
+  return { laws: merged, readout: { pieces: pieces.map(({ segment: _s, ...p }) => p) }, fires: playFires(settlePieces(pieces, ground)) };
 }
 function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null, lawSeed = 1) {
   const T = G.tile, id = (r, c) => `${r},${c}`, laws = [];
@@ -698,6 +699,8 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     cameras: [],
     ...(LG ? { liveGrass: LG } : {}),
     ...(PLT ? { plants: PLT } : {}),
+    // (the play layer's fires: placed sources that light the page on their own, no `fire` on the manifest asked)
+    ...(PL?.fires.length ? { fireSources: PL.fires, fireLit: true } : {}),
     ...(FA ? { fauna: FA } : {}),
     ...(HD ? { faunaUnits: HD } : {}),
     walk: { ...(R.walk || {}), spawn: [r5(sx), r5(sy), r5(gz + (R.walk?.minEye ?? 1.7))] },

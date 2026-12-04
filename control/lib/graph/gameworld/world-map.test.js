@@ -12,6 +12,7 @@ import { readGrid } from '../level/grid.js';
 import { readSketch, sketchLaws, levelGrid } from '../level/map-sketch.js';
 import { mapWay, mapItems } from '../level/map-items.js';
 import { walkFrom } from '../level/grid.js';
+import { readPlay } from '../level/play-layer.js';
 import { FOE_CLASSES } from '../foes/index.js';
 import { SIGHTS } from '../mind/vocab.js';
 import { FLOW_IN_PLAY, readFlow, walkFlow } from '../game/flow.js';
@@ -334,6 +335,20 @@ describe('an approach', () => {
     expect(tile[1]).toBe(WORLD_MAP.size - 2);
     expect(approachLevel({ name: 'the old road', inSight: true }).tile).toEqual([tile[0], 1]);
     expect(() => readSketch(level.glyphs.sketch, readGrid({ tile: level.glyphs.tile, plan: level.glyphs.plan }).plan)).not.toThrow();
+  });
+
+  it('a written one\'s camp: a campfire and crates in the ambush\'s tile, each read by the play layer; none unless asked', () => {
+    const n = WORLD_MAP.size, rows = Array.from({ length: n }, (_, r) => (r === Math.floor(n / 2) ? '#'.repeat(n) : '.'.repeat(n))), height = Array.from({ length: n }, () => '0'.repeat(n));
+    const { level, tile } = approachLevel({ name: 'the old road', layout: { rows, height, camp: true } }), T = WORLD_MAP.tile;
+    const pieces = level.glyphs.play.A.pieces;
+    expect(pieces.map((p) => p.kind)).toContain('marker');
+    expect(pieces.find((p) => p.kind === 'marker')).toMatchObject({ of: 'campfire', beat: APPROACH.ambush });
+    // (every piece in the ambush's tile)
+    for (const p of pieces) { expect(Math.floor(p.at[0] / T)).toBe(tile[1]); expect(Math.floor(-p.at[1] / T)).toBe(tile[0]); }
+    const P = readGrid({ tile: T, plan: level.glyphs.plan, segments: level.glyphs.segments }).plan;
+    expect(readPlay(level.glyphs.play, P).A.pieces).toHaveLength(pieces.length);
+    expect(approachLevel({ name: 'the old road', layout: { rows, height } }).level.glyphs.play).toBeUndefined();
+    expect(() => approachLevel({ layout: { rows, height, camp: 'yes' } })).toThrow(/camp is true/);
   });
 });
 

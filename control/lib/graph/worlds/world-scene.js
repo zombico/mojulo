@@ -1478,7 +1478,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // (and a status a body is born under: a foe's base state)
   const bornAlight = Array.isArray(sketch.manifest.entities) && sketch.manifest.entities.some((e) => e && e.body && e.body.born && e.body.born.statuses && Object.keys(e.body.born.statuses).length);
   const bodyFire = payload && (sketch.manifest.play || bornAlight) ? (await import('@/lib/graph/playscape/elements/body-fire.js')).bodyFires(sketch.manifest.play, sketch.manifest.entities) : [];
-  if (payload && (sketch.manifest.fire || bodyFire.length)) {
+  // (a page that lights its own, a glyph map's play layer's fire markers, level/play-layer.js: `fireLit`, no `fire` asked)
+  if (payload && (sketch.manifest.fire || bodyFire.length || payload.fireLit)) {
     const { validateFire, resolveFire, firePageChannel } = await import('@/lib/graph/fire/fire.js');
     const errs = validateFire(sketch.manifest.fire);
     if (errs.length) throw new Error(`fire is invalid — see get_view_vocab({ id: 'dungeon' }) or ({ id: 'terrain' }), "Fire":\n- ${errs.join('\n- ')}`);
@@ -1486,7 +1487,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     const r = resolveFire(sketch.manifest.fire || {}, placed, { explicit: !payload.fireSourcesAll, spread: payload.fireSpread || null });
     if (r) payload.fire = firePageChannel(r, { terrainAir: !!payload.terrain, day: payload.sky && Number.isFinite(payload.sky.day) ? payload.sky.day : 0 });
   }
-  if (payload) { delete payload.fireSources; delete payload.fireSourcesAll; delete payload.fireSpread; }
+  if (payload) { delete payload.fireSources; delete payload.fireSourcesAll; delete payload.fireSpread; delete payload.fireLit; }
   if (payload && Array.isArray(sketch.manifest.entities) && sketch.manifest.entities.length) {
     payload.entities = sketch.manifest.entities;
     if (sketch.manifest.camera && sketch.manifest.camera.rule) payload.camera = sketch.manifest.camera;

@@ -176,14 +176,24 @@ function terraces(G, steps) {
  *                                             a digit a tile (steps of SKETCH.step metres), stood as cliffs where no way
  *                                             crosses; crest: [row, col] of a VISTA beat (`crest`, said `say`), the high
  *                                             place the arrival sets out facing and a story's moment can name; ledge:
- *                                             [row, col] of a low rock across the way there, the jump's lesson
+ *                                             [row, col] of a low rock across the way there, the jump's lesson;
+ *     camp?: true                              THE CAMP at the ambush: a campfire burning off the way (a play marker,
+ *                                             level/play-layer.js: its smoke the thing seen from the crest) and crates
+ *                                             spilled round it, the fight's cover
  */
 export const APPROACH = Object.freeze({ ambush: 'ambush', rest: 'ambush-rest', road: 'road-on', crest: 'crest' });
-const LEDGE = Object.freeze({ scale: 0.75, north: 0.25 });   // (the jump's rock: 0.8 m high, a quarter tile north of its tile's middle, across a way north)
+const LEDGE = Object.freeze({ scale: 0.75, north: 0.25 });
+// (the camp: each piece [kind, of, dx, dy, yaw, scale?] from the ambush tile's middle, metres: the fire in its south-west
+// quarter, off the way that comes down from the north and leaves east; the crates spilled beyond it, one on its side)
+const CAMP = Object.freeze([
+  ['marker', 'campfire', -5, -5, 0], ['obstacle', 'crate', -8.5, -3.5, 20], ['obstacle', 'crate', -7.6, -7.8, 55, 0.8],
+  ['cover', 'crate', -3.8, -9, 10], ['cover', 'log', -9.5, -6.5, 80, 0.8],
+]);   // (the jump's rock: 0.8 m high, a quarter tile north of its tile's middle, across a way north)
 function readApproachLayout(L, size) {
   const rowsOf = (v, re, what) => { if (!Array.isArray(v) || v.length !== size || v.some((r) => typeof r !== 'string' || r.replace(/\s+/g, '').length !== size || !re.test(r.replace(/\s+/g, '')))) throw new Error(`world-map: approachLevel layout.${what} is ${size} rows of ${size} glyphs`); return v.map((r) => r.replace(/\s+/g, '').split('').join(' ')); };
   const tileOf = (t, what) => { if (t === undefined) return null; if (!(Array.isArray(t) && t.length === 2 && t.every((x) => Number.isInteger(x) && x >= 0 && x < size))) throw new Error(`world-map: approachLevel layout.${what} is [row, col], a tile of the block`); return [...t]; };
-  return { rows: rowsOf(L.rows, /^[#.~]+$/, 'rows'), height: rowsOf(L.height, /^[0-9]+$/, 'height'), crest: tileOf(L.crest, 'crest'), ledge: tileOf(L.ledge, 'ledge'), say: typeof L.say === 'string' ? L.say : null };
+  if (L.camp !== undefined && typeof L.camp !== 'boolean') throw new Error('world-map: approachLevel layout.camp is true (a campfire and its crates at the ambush) or false');
+  return { rows: rowsOf(L.rows, /^[#.~]+$/, 'rows'), height: rowsOf(L.height, /^[0-9]+$/, 'height'), crest: tileOf(L.crest, 'crest'), ledge: tileOf(L.ledge, 'ledge'), say: typeof L.say === 'string' ? L.say : null, camp: L.camp === true };
 }
 export function approachLevel({ name = 'the road', town = null, ridden = false, foe = 'grunt', on = null, inSight = false, waves = [1, 2], teach = null, layout = null } = {}) {
   const size = WORLD_MAP.size, m = MID(size), S = 'A', W = layout ? readApproachLayout(layout, size) : null;
@@ -205,7 +215,9 @@ export function approachLevel({ name = 'the road', town = null, ridden = false, 
   const sketch = { scenario: { beats }, cliffs: true, segments: { [S]: { status: 'approved', height: heights[S] } } };
   // (the jump's rock: across the way north out of its tile, a little short of its far edge, settled on the land)
   const ledge = W?.ledge ? (() => { const [x, y] = tileCentre({ tile: WORLD_MAP.tile }, W.ledge[0], W.ledge[1]); return { id: 'jump-ledge', kind: 'obstacle', of: 'ledge', at: [x, y + LEDGE.north * WORLD_MAP.tile, 0], yaw: 0, scale: LEDGE.scale, why: 'the jump\'s lesson: a low rock across the way' }; })() : null;
-  const glyphs = { tile: WORLD_MAP.tile, plan, ...(W ? { segments: { [S]: { rows: W.rows } } } : {}), sketch, ...(ledge ? { play: { [S]: { pieces: [ledge] } } } : {}), zoned: [], far: true, shrubs: { count: WORLD_MAP.shrubs } };
+  const camp = W?.camp ? (() => { const [x, y] = tileCentre({ tile: WORLD_MAP.tile }, tile[0], tile[1]); return CAMP.map(([kind, of, dx, dy, yaw, scale], i) => ({ id: i ? `camp-${of}-${i}` : 'camp-fire', kind, of, at: [x + dx, y + dy, 0], yaw, ...(scale ? { scale } : {}), beat: APPROACH.ambush, why: i ? 'the camp\'s spill: cover round the fight' : 'the camp\'s fire: its smoke seen from the crest' })); })() : [];
+  const pieces = [...(ledge ? [ledge] : []), ...camp];
+  const glyphs = { tile: WORLD_MAP.tile, plan, ...(W ? { segments: { [S]: { rows: W.rows } } } : {}), sketch, ...(pieces.length ? { play: { [S]: { pieces } } } : {}), zoned: [], far: true, shrubs: { count: WORLD_MAP.shrubs } };
   return { level: { name: cap, glyphs }, ambush: APPROACH.ambush, tile, ...(W?.crest ? { crest: W.crest } : {}) };
 }
 

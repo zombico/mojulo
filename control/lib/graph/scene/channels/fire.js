@@ -1,5 +1,5 @@
 import { safeJson } from '../emit-util.js';
-import { fireKernel, fireLightRGB, firePropParts, FIRE_KIND_LIGHT, FIRE_PROP_COLORS, NEVER } from '../../fire/fire.js';
+import { fireKernel, fireLightRGB, firePropParts, FIRE_KIND_LIGHT, FIRE_PROP_COLORS, FIRE_PLUME, NEVER } from '../../fire/fire.js';
 
 // In-page script: the FIRE channel (opt-in `fire` on any world; fire/fire.js). Only emitted with `fire`.
 //   · the kernel (fireKernel, inlined) gives every fire's flamelets, embers and smoke as functions of time; the air
@@ -34,6 +34,8 @@ export function fireChannelScript(cfg) {
   // on the flow (rupa-vayo, worlds/controllable/vayo-air.js): a blast's air leans, flares, strains and blows out the fires,
   // a block's by its physics. None ⇒ byte-identical (and none in a world built in its own units)
   const gusts = !!cfg.gusts && !u;
+  // a fire whose smoke stands as a column (`plume`, fire.js FIRE_PLUME): a camp seen from afar. None ⇒ byte-identical
+  const plumed = cfg.sources.some((x) => Number.isFinite(x.plume));
   const props = cfg.sources.map((x) => (x.follow ? [] : firePropParts(x))).map((parts) => (u ? parts.map((p) => ({ ...p, ...(p.a ? { a: p.a.map((v) => v * k), b: p.b.map((v) => v * k), r0: p.r0 * k, r1: p.r1 * k } : {}), ...(p.at ? { at: p.at.map((v) => v * k) } : {}), ...(p.r ? { r: p.r * k } : {}) })) : parts));
   return `
 // --- fire (opt-in \`fire\`) ---
@@ -71,7 +73,24 @@ const __fireRupaAir = (x, y, z, t) => { const C = window.__mojCtrl, W = C && C.w
 const __fireGust = (base) => (x, y, z, t) => { const w = base ? base(x, y, z, t) : null, C = window.__mojCtrl, W = C && C.world, o = [w ? w[0] || 0 : 0, w ? w[1] || 0 : 0, w ? w[2] || 0 : 0];
   if (!(C && C.air && W && W.vayoAir && W.vayoAir.gusts.length)) return o;
   const g = C.air.gustAt(W, [x, y, z]); return [o[0] + g[0], o[1] + g[1], o[2] + g[2]]; };
-` : ''}const __fireK = ${follow ? '__fireFollow(' : ''}${u ? '__fireUnit(' : ''}(${fireKernel.toString()})(FIRE, ${gusts ? '__fireGust(' : ''}__fireWind ? (x, y, z, t) => __fireWind.field.at(x, y, 1.2, t) : ${blocks ? '__fireRupaAir' : 'null'}${gusts ? ')' : ''}, __fireWorld)${u ? `, ${k})` : ''}${follow ? ')' : ''};
+` : ''}${plumed ? `// A PLUME (a source's \`plume\`, fire.js FIRE_PLUME): its smoke a column, puffs let go off the flame tops rising until
+// they stand \`plume\` m up, widening and leaning downwind as they go, thinning out at the top; beside the kernel's own
+const __FPL = ${safeJson(FIRE_PLUME)};
+function __firePlume(K) {
+  const h = (i, j, m) => { const x = Math.sin(i * 3.7 + j * 12.9898 + m * 78.233) * 43758.5453; return x - Math.floor(x); };
+  return { ...K, smoke: (i, t) => {
+    const out = K.smoke(i, t), s = K.src(i), H = s.plume; if (!H) return out;
+    const c = K.centre(i, t); if (!c) return out;
+    const life = H / __FPL.rise, j1 = Math.floor(t * __FPL.rate);
+    for (let j = j1; j > j1 - life * __FPL.rate; j--) {
+      const age = t - j / __FPL.rate; if (age < 0 || age > life) continue;
+      const q = age / life, sway = 0.5 + 2 * q;
+      out.push(c[0] + __FPL.lean * H * q * q + (h(i, j, 1) - 0.5) * sway, c[1] + 0.4 * __FPL.lean * H * q + (h(i, j, 2) - 0.5) * sway, c[2] + s.L + __FPL.rise * age,
+        1 + __FPL.widen * H * q + 0.4 * h(i, j, 3), __FPL.alpha * Math.min(1, age / 0.8) * (1 - q * q));
+    }
+    return out; } };
+}
+` : ''}const __fireK = ${follow ? '__fireFollow(' : ''}${u ? '__fireUnit(' : ''}${plumed ? '__firePlume(' : ''}(${fireKernel.toString()})(FIRE, ${gusts ? '__fireGust(' : ''}__fireWind ? (x, y, z, t) => __fireWind.field.at(x, y, 1.2, t) : ${blocks ? '__fireRupaAir' : 'null'}${gusts ? ')' : ''}, __fireWorld)${plumed ? ')' : ''}${u ? `, ${k})` : ''}${follow ? ')' : ''};
 // every fire the kernel draws: the standing ones (FIRE.sources, with their props) and the grass fires' fronts
 const __fireN = __fireK.N, __FNP = __fireK.NP, __fireAll = Array.from({ length: __fireN }, (_, i) => __fireK.src(i));
 // a fire's light: its kind's warm yellow, or as much of its colorant's lines as the flame is coloured (fire.js fireLightRGB)
@@ -217,7 +236,7 @@ const __fireQuads = (cap, mat) => {
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; scene.add(m); return { g, m, cap };
 };
 const __fireEmb = __fireQuads(Math.max(1, __fireAll.reduce((n, s) => n + s.embers * (s.path ? 6 : 3), 0)), new THREE.ShaderMaterial({ vertexShader: __fireLDV + 'attribute vec4 color; varying vec4 vC; varying vec2 vUv; void main() { vC = color; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\\n#include <logdepthbuf_vertex>\\n}', fragmentShader: __fireLDF + 'varying vec4 vC; varying vec2 vUv; void main() {\\n#include <logdepthbuf_fragment>\\n float e = 1.0 - abs(vUv.x); gl_FragColor = vec4(vC.rgb * e * e, 1.0); }', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-const __fireSmk = __fireQuads(Math.max(1, __fireAll.reduce((n, s) => n + Math.ceil(s.smoke * 4.5) + 2, 0)), new THREE.ShaderMaterial({ uniforms: { tMap: { value: __fireSmokeTex } }, vertexShader: __fireLDV + 'attribute vec4 color; varying vec4 vC; varying vec2 vUv; void main() { vC = color; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\\n#include <logdepthbuf_vertex>\\n}', fragmentShader: __fireLDF + 'uniform sampler2D tMap; varying vec4 vC; varying vec2 vUv; void main() {\\n#include <logdepthbuf_fragment>\\n gl_FragColor = vec4(vC.rgb, vC.a * texture2D(tMap, vUv).a); }', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+const __fireSmk = __fireQuads(Math.max(1, __fireAll.reduce((n, s) => n + Math.ceil(s.smoke * 4.5) + 2${plumed ? ' + (s.plume ? __FPL.puffs : 0)' : ''}, 0)), new THREE.ShaderMaterial({ uniforms: { tMap: { value: __fireSmokeTex } }, vertexShader: __fireLDV + 'attribute vec4 color; varying vec4 vC; varying vec2 vUv; void main() { vC = color; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\\n#include <logdepthbuf_vertex>\\n}', fragmentShader: __fireLDF + 'uniform sampler2D tMap; varying vec4 vC; varying vec2 vUv; void main() {\\n#include <logdepthbuf_fragment>\\n gl_FragColor = vec4(vC.rgb, vC.a * texture2D(tMap, vUv).a); }', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
 __fireEmb.m.renderOrder = 9; __fireSmk.m.renderOrder = 6;
 
 const __fv = new THREE.Vector3(), __fr = new THREE.Vector3(), __fu = new THREE.Vector3(), __fside = new THREE.Vector3(), __fsph = new THREE.Sphere(), __ffr = new THREE.Frustum(), __fpm = new THREE.Matrix4();

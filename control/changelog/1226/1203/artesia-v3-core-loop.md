@@ -71,7 +71,15 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
 - **Ceres's look: its land in the seventh generation, its people anime as the sixth draws them** (`artesia.js`
   `CERES_ERA`). Its cube is on gen-7 unless the creator names an era. Its characters are baked and inked unless the
   creator says otherwise.
-- In progress: the ward held back until the faerie gives it, the smoke, the heart piece at the cart, the glider kept for later.
+- **A fire a level designer places** (`level/play-layer.js`): a play marker `of: 'campfire'` or `'brazier'` is a real
+  fire on a glyph map's page, its flames, light and stones in the gold pillar's place, settled on the land. The page
+  lights it with no `fire` on the manifest (`fireLit`).
+- **A fire's smoke may stand as a column** (`fire.sources[].plume`: 4 to 40 m, `fire/fire.js` `FIRE_PLUME`). Slow puffs
+  rise from the flame, widening and leaning downwind, and thin out near the top. Absent, the page carries none of it. A
+  fire marker's smoke is a dark plume (18 m for a campfire), seen over the trees.
+- **The goblins' camp at the coast road's ambush** (`approachLevel` layout `camp: true`, on in `COAST_COVE`): a
+  campfire off the way, and crates and a log spilled round it for cover. Its smoke is what the crest shows below.
+- In progress: the ward held back until the faerie gives it, the heart piece at the cart, the glider kept for later.
 - **Gates.**
   - **Machine:**
     - Held past its charge and let go, the spin sweeps ahead, behind and beside. Let go early, only the cut. Back +
@@ -91,5 +99,12 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
     - Ceres's cube and every region's is on gen-7 (a creator's era wins), its direction `light: 'baked'` and inked; a
       baked world's level carries `castLight: false`; a direction's `light` refuses what is not 'baked' or 'rig'. The
       coast road's page built so draws no figure under the cast rig, the ink kept.
-    - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved.
+    - A fire marker builds no pillar and hands the page one fire source on the land, with its plume; a map with none
+      hands none. A plume is refused past 4 to 40 m, and a page with none carries none of its script. Run, the column's
+      puffs reach the plume's height over the flame and no higher. The coast road's camp is one campfire and its crates,
+      all in the ambush's tile, all read by the play layer; an approach without `camp` lays none.
+    - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved. With the smoke: 178
+      files, 18 byte pins, all passing.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.
+    The coast road's page, shot by the hover bot (not the person's eyes): the dark column stands between the trees from
+    the crest, and plainly from the road down to the camp. Each smoke puff shows a faint square edge on the gen-7 page.

@@ -169,7 +169,11 @@ describe('the approach', () => {
     expect(L.glyphs.segments.A.rows).toEqual([...COAST_COVE.rows]);
     expect(L.glyphs.sketch.segments.A.height).toEqual([...COAST_COVE.height]);
     expect(L.glyphs.sketch.scenario.beats[0].faces).toBe('crest');
-    expect(L.glyphs.play.A.pieces).toMatchObject([{ kind: 'obstacle', of: 'ledge' }]);
+    expect(L.glyphs.play.A.pieces[0]).toMatchObject({ kind: 'obstacle', of: 'ledge' });
+    // (the smoke: the goblins' campfire at the ambush, its crates spilled round it, all of the ambush's beat)
+    const camp = L.glyphs.play.A.pieces.filter((p) => p.beat === 'ambush');
+    expect(camp.filter((p) => p.kind === 'marker').map((p) => p.of)).toEqual(['campfire']);
+    expect(camp.filter((p) => p.of === 'crate').length).toBeGreaterThanOrEqual(2);
     // (the ambush is a place a story stands its people at, on the road below the crest, far up the way from the beach
     // and out of sight of it: she walks into it)
     const H = (t) => +COAST_COVE.height[t[0]].split(' ')[t[1]], spawnTile = [2, 0];
