@@ -427,10 +427,12 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   // (read lit, a body whose colour is its palette's own (no painted texture) says how each of its materials answers the
   // light: color-theorist/cast-response.js; the page reads a corner's class off its colour)
   const response = lit && !pack.paintTex && manifest && manifest.recipe && manifest.recipe.palette ? (await import('@/lib/graph/color-theorist/cast-response.js')).castResponse(manifest.recipe.palette) : null;
-  // ONE SKIN (realistic laws 17): a realistic hero minted under them is drawn on the page as one skin, each part a skinned
-  // mesh on one skeleton, every corner carried by the bones it is weighed to (controllable/index.js `skinParts`); drawn as
-  // rigid parts, one bone a part, its layers stepped past each other at every joint, the cloth's sawtooth. Before: as it was
-  const H = manifest?.hero, skinParts = !!(H && H.form === 'realistic' && ((H.physique && typeof H.physique === 'object' ? H.physique.laws : undefined) ?? 1) >= SKIN_PARTS_LAWS && pack.parts?.some((q) => q && q.jnt !== undefined && q.wgt !== undefined));
+  // ONE SKIN (realistic laws 17; the hero laws 24 for every other hero, polygonizer/hero-form.js): a hero minted under
+  // them is drawn on the page as one skin, each part a skinned mesh on one skeleton, every corner carried by the bones it
+  // is weighed to (controllable/index.js `skinParts`), its toon ink skinned with it; drawn as rigid parts, one bone a
+  // part, its layers stepped past each other at every joint: a cape's sawtooth, a seat's panel broken open over the legs
+  // at the hip. Before: as it was
+  const H = manifest?.hero, skinParts = !!(H && (H.form === 'realistic' ? ((H.physique && typeof H.physique === 'object' ? H.physique.laws : undefined) ?? 1) >= SKIN_PARTS_LAWS : (H.laws ?? 1) >= SKIN_HERO_LAWS) && pack.parts?.some((q) => q && q.jnt !== undefined && q.wgt !== undefined));
   // (marked for the halo: its hair's own colour, so the page tells a head's painted hair from its skin by it)
   const haloHair = marks && typeof manifest?.recipe?.palette?.Hair === 'string' ? manifest.recipe.palette.Hair : null;
   // (a DRAGGED weapon, `drag`: its chain and ball the page's to swing and drag, controllable/flail-drag.js; absent, nothing)
@@ -444,6 +446,8 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
 const HALO_MARKS = Object.freeze({ Hair: 1, HairHighlight: 1, HairAlt: 1, Brow: 1, Lash: 1, Skin: 2, Lip: 2, Lid: 2, EarInner: 2, Nostrils: 2 });
 /** the realistic laws from which a hero is drawn as one skin on the page */
 const SKIN_PARTS_LAWS = 17;
+/** the hero laws (every hero but the realistic one) from which the page draws a hero as one skin (hero-form.js) */
+const SKIN_HERO_LAWS = 24;
 
 /**
  * A level's sketch as it is played: a city segment's level reads its city by ref (city/plan/ref.js), merged before it is

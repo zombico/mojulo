@@ -199,14 +199,13 @@ function pageFullPart(rest, skin = null) {
   const qz = (v, lo, st) => { if (!st) return 0; const q = Math.round((v - lo) / st); return q <= 0 ? 0 : q >= 65535 ? 65535 : q; };
   const n8 = (v) => { const q = Math.round(v * 127); return q < -127 ? -127 : q > 127 ? 127 : q; };
   const seen = new Map(), idx = new (nV > 65535 ? Uint32Array : Uint16Array)(nV), Q = [], C = [], UQ = [], NQ = [], rows = [], JQ = [], WQ = [], HQ = [];
-  const w8 = (v) => { const q = Math.round(v * 255); return q < 0 ? 0 : q > 255 ? 255 : q; };
   for (let i = 0; i < nV; i++) {
     const a = [qz(pos[3 * i], o[0], sp[0]), qz(pos[3 * i + 1], o[1], sp[1]), qz(pos[3 * i + 2], o[2], sp[2]), col[3 * i], col[3 * i + 1], col[3 * i + 2]];
     if (uv) a.push(qz(uv[2 * i], uo[0], us[0]), qz(uv[2 * i + 1], uo[1], us[1]));
     if (nrm) a.push(n8(nrm[3 * i]), n8(nrm[3 * i + 1]), n8(nrm[3 * i + 2]));
     a.push(rowOf[i]);
     if (HC) a.push(HC[i]);
-    if (J) a.push(J[4 * i], J[4 * i + 1], J[4 * i + 2], J[4 * i + 3], w8(W[4 * i]), w8(W[4 * i + 1]), w8(W[4 * i + 2]), w8(W[4 * i + 3]));
+    if (J) a.push(J[4 * i], J[4 * i + 1], J[4 * i + 2], J[4 * i + 3], ...weights255(W, 4 * i));
     const key = a.join(',');
     let u = seen.get(key);
     if (u === undefined) {
@@ -235,6 +234,14 @@ function pageFullPart(rest, skin = null) {
   }
   return out;
 }
+// a corner's four weights as bytes that sum to 255 (the rounding's remainder on its largest): the skin is bound at the
+// identity, so a corner whose bytes summed to 254 was drawn 0.4% nearer the figure's origin, half a centimetre at the
+// shoulders, and a cape's lining, rounded the other way, came through its cloth in flecks
+function weights255(W, o) {
+  const q = [0, 1, 2, 3].map((k) => { const v = Math.round(W[o + k] * 255); return v < 0 ? 0 : v > 255 ? 255 : v; }), sum = q[0] + q[1] + q[2] + q[3];
+  if (sum > 0 && sum !== 255) { let m = 0; for (let k = 1; k < 4; k++) if (q[k] > q[m]) m = k; q[m] = Math.max(0, Math.min(255, q[m] + 255 - sum)); }
+  return q;
+}
 function pagePart(p, skin = false) {
   if (!p || (p.jnt === undefined && p.wgt === undefined)) return p;
   const { jnt: _j, wgt: _w, ...rest } = p;
@@ -245,7 +252,7 @@ function pagePart(p, skin = false) {
     // (a part not welded keeps its corners, its weights a byte each as a welded one's are)
     if (typeof p.wgt !== 'string') return p;
     const wb = Buffer.from(p.wgt, 'base64'), W = new Float32Array(wb.buffer.slice(wb.byteOffset, wb.byteOffset + wb.length)), Q = new Uint8Array(W.length);
-    for (let i = 0; i < W.length; i++) { const q = Math.round(W[i] * 255); Q[i] = q < 0 ? 0 : q > 255 ? 255 : q; }
+    for (let i = 0; i + 3 < W.length; i += 4) Q.set(weights255(W, i), i);
     return { ...rest, jnt: p.jnt, wq: Buffer.from(Q.buffer).toString('base64') };
   }
   // (a part that carries its paint's place, its normals or a face's rows and nothing else laid per corner: welded and
@@ -1219,8 +1226,9 @@ function __updateGearLines() {
   // off where a part's own mesh is read (the toon ink's hulls, a headset's hands). None mergeable ⇒ byte-identical
   const figMerge = !xr && !toonInk && Object.values(figures || {}).some(mergeableFigure);
   // ONE SKIN A HERO (world-scene.js heroFigure `skinParts`, realistic laws 17): its parts skinned on one skeleton, each corner
-  // carried by its own bones; not where a part's own mesh is read (the toon ink's hull, a headset's hands)
-  const figSkinParts = !xr && !toonInk && Object.values(figures || {}).some((f) => f && f.skinParts === true);
+  // carried by its own bones; not where a part's own mesh is read (a headset's hands). The toon ink rides it: each skinned
+  // part's shell skinned on the same bones (__inkRigPart)
+  const figSkinParts = !xr && Object.values(figures || {}).some((f) => f && f.skinParts === true);
   // (a figure with a pose twin, figure-grades.js: cut in while a close shot is on it; none, not a byte)
   const figPose = figMerge && Object.values(figures || {}).some((f) => f && typeof f.pose === 'string' && mergeableFigure(f));
   // (a figure with a far twin, merged-figure.js farFigureScript: drawn coarse far off; none, not a byte)
@@ -1333,17 +1341,37 @@ function __inkRigPart(mesh, geo, fig, scale, lim) {
   const idx = idx0 && cut ? idx0.subarray(0, Math.min(idx0.length, lim * 3)) : idx0;
   let pos = !idx0 && cut ? pa.subarray(0, Math.min(pa.length, lim * 9)) : pa;
   if (idx) { pos = new Float32Array(idx.length * 3); for (let i = 0; i < idx.length; i++) { const k = idx[i] * 3; pos[i * 3] = pa[k]; pos[i * 3 + 1] = pa[k + 1]; pos[i * 3 + 2] = pa[k + 2]; } }
-  if (pos.length < 9) return;${figHasHeld ? `
+  if (pos.length < 9) return;${figSkinParts ? `
+  // (a part drawn as ONE SKIN: its ink a skinned shell on the same bones, each corner weighed as the vertex it was cut from,
+  // so the outline bends with the cloth it rings; drawn rigid, it stood in the rest pose while the skin moved away from it)
+  const SKI = mesh.isSkinnedMesh ? geo.getAttribute('skinIndex') : null, SKW = SKI ? geo.getAttribute('skinWeight') : null;
+  const put = (into, e, F, C) => {
+    if (!SKI) { into.add(e.hull);${toonInk.lines === false ? '' : ' into.add(e.lines);'} return; }
+    const g = e.hull.geometry, P = g.getAttribute('position').array, n = P.length / 3, J = new Uint16Array(n * 4), W = new Float32Array(n * 4);
+    const vtx = (c) => { const i = C ? C[c] : c; return idx ? idx[i] : i; };
+    for (let t = 0; t < n; t += 3) {
+      // (the shell keeps each triangle's corners, its winding turned to face out; a degenerate one, left at the origin, takes
+      // one vertex's weights at all three corners, so it stays a point)
+      let flat = true; for (let c = 0; c < 9; c++) if (P[t * 3 + c] !== 0) { flat = false; break; }
+      const same = P[t * 3 + 3] === F[t * 3 + 3] && P[t * 3 + 4] === F[t * 3 + 4] && P[t * 3 + 5] === F[t * 3 + 5], ord = flat ? [0, 0, 0] : same ? [0, 1, 2] : [0, 2, 1];
+      for (let k = 0; k < 3; k++) { const v = vtx(t + ord[k]), o = (t + k) * 4;
+        J[o] = SKI.getX(v); J[o + 1] = SKI.getY(v); J[o + 2] = SKI.getZ(v); J[o + 3] = SKI.getW(v);
+        W[o] = SKW.getX(v); W[o + 1] = SKW.getY(v); W[o + 2] = SKW.getZ(v); W[o + 3] = SKW.getW(v); }
+    }
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4));
+    const h = new THREE.SkinnedMesh(g, e.hullMat); h.renderOrder = e.hull.renderOrder; h.userData.ink = true; h.raycast = function () {}; h.frustumCulled = false;
+    into.add(h); (mesh.userData.inkSkins || (mesh.userData.inkSkins = [])).push(h);
+  };` : ''}${figHasHeld ? `
   // (a part holding a saber drawn only to cut: its held triangles inked in a hull of their own, shown with the saber)
   const HA = geo.getAttribute('aToonHeld');
   if (HA) {
-    const held = (i) => HA.getX(idx ? idx[i] : i) > 0.5, a = [], b = [];
-    for (let t = 0; t < pos.length / 9; t++) { const dst = held(t * 3) || held(t * 3 + 1) || held(t * 3 + 2) ? b : a; for (let k = 0; k < 9; k++) dst.push(pos[t * 9 + k]); }
+    const held = (i) => HA.getX(idx ? idx[i] : i) > 0.5, a = [], b = [], ca = [], cb = [];
+    for (let t = 0; t < pos.length / 9; t++) { const hb = held(t * 3) || held(t * 3 + 1) || held(t * 3 + 2), dst = hb ? b : a, cs = hb ? cb : ca; for (let k = 0; k < 9; k++) dst.push(pos[t * 9 + k]); cs.push(t * 3, t * 3 + 1, t * 3 + 2); }
     if (b.length) {
       const r = __inkFigRadius(fig), q = Math.max(r * 1.5e-3, 1e-6), width = __INKRIG.widthAbs != null ? __INKRIG.widthAbs / (scale > 0 ? scale : 1) : __INKRIG.width * r;
-      const ink = (P, into) => { if (P.length < 9) return; const F = new Float32Array(P), e = __inkBuild(F, __inkGeoNormals(F, __inkCentroid(F)), width, __INKRIG.crease, q, __INKRIG.color); into.add(e.hull);${toonInk.lines === false ? '' : ' into.add(e.lines);'} };
+      const ink = (P, C, into) => { if (P.length < 9) return; const F = new Float32Array(P), e = __inkBuild(F, __inkGeoNormals(F, __inkCentroid(F)), width, __INKRIG.crease, q, __INKRIG.color); ${figSkinParts ? 'put(into, e, F, C);' : `into.add(e.hull);${toonInk.lines === false ? '' : ' into.add(e.lines);'}`} };
       const hold = new THREE.Group(); mesh.add(hold); mesh.userData.heldInk = hold;
-      ink(a, mesh); ink(b, hold);
+      ink(a, ca, mesh); ink(b, cb, hold);
       mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = 1; mesh.material.polygonOffsetUnits = 1; mesh.material.needsUpdate = true;
       return;
     }
@@ -1351,7 +1379,7 @@ function __inkRigPart(mesh, geo, fig, scale, lim) {
   const r = __inkFigRadius(fig), q = Math.max(r * 1.5e-3, 1e-6);
   const width = __INKRIG.widthAbs != null ? __INKRIG.widthAbs / (scale > 0 ? scale : 1) : __INKRIG.width * r;
   const e = __inkBuild(pos, __inkGeoNormals(pos, __inkCentroid(pos)), width, __INKRIG.crease, q, __INKRIG.color);
-  mesh.add(e.hull);${toonInk.lines === false ? '' : ' mesh.add(e.lines);'}
+  ${figSkinParts ? 'put(mesh, e, pos, null);' : `mesh.add(e.hull);${toonInk.lines === false ? '' : ' mesh.add(e.lines);'}`}
   mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = 1; mesh.material.polygonOffsetUnits = 1; mesh.material.needsUpdate = true;
 }` : '';
   const rimPatchBlock = figHasRim ? `
@@ -2039,7 +2067,7 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
     for (let i = 0; i < boneMeshes.length; i++) if (!boneMeshes[i]) { const bn = new THREE.Bone(); bn.matrixAutoUpdate = false; group.add(bn); boneMeshes[i] = bn; }
     group.updateMatrixWorld(true);
     const sk = new THREE.Skeleton(boneMeshes, boneMeshes.map(() => new THREE.Matrix4()));
-    for (const m of __skinned) m.bind(sk);
+    for (const m of __skinned) { m.bind(sk); if (m.userData.inkSkins) for (const h of m.userData.inkSkins) h.bind(sk); }
   }
 ` : ''}  scene.add(group);${bodyScaled ? `
   if (b.scale > 0) group.scale.setScalar(b.scale);` : ''}

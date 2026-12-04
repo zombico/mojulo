@@ -31,11 +31,12 @@ const CASES = {
 // (and for the hero laws 21, hero-form.js FORM_BODY: each record carries the new laws; a beast-kin keeps its own body,
 // so no plan moves; and for the hero laws 22, hero-form.js ANIME_FRAME, the same: each record its stamp, no plan; and
 // 2026-11-14 for the hero laws 23, hero-cloth.js, the cloth on strings read where the rig is packed: each record its
+// stamp, no plan; and 2026-12-04 for the hero laws 24, the hero drawn as one skin on the World page: each record its
 // stamp, no plan)
 const PINS = {
-  plantigrade: ['0f6992bc14df181b', 'd7f91ee2a0c8ebed'], digitigrade: ['63bf3866217d3073', '075b0200012951a1'],
-  coil: ['a965be18ab899e03', '3f1e7c335efbfed4'], ridged: ['5f1cb2dd6d5eb32c', '21c75f71c17b6632'],
-  frame: ['6276f1cc105bfaae', 'e2804beb1c150914'], winged: ['6c140d5ee1a938f3', '4f1319463ecd6e2f'],
+  plantigrade: ['d424799d530bbddc', 'd7f91ee2a0c8ebed'], digitigrade: ['c6788c08142b77fd', '075b0200012951a1'],
+  coil: ['a5d57a0da7ef9728', '3f1e7c335efbfed4'], ridged: ['d5bbe69600c703c8', '21c75f71c17b6632'],
+  frame: ['91b9202cef65d4b3', 'e2804beb1c150914'], winged: ['46758c8fd77639fb', '4f1319463ecd6e2f'],
 };
 
 describe('the kin presets compose what their cards made', () => {

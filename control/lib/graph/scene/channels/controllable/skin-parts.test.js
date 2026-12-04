@@ -28,14 +28,16 @@ describe('one skin a hero', () => {
     const I = dec(p.idx, Uint16Array);
     expect(I[0]).toBe(I[1]);
     expect(I[2]).not.toBe(I[0]);
-    expect([W[I[2] * 4], W[I[2] * 4 + 1]]).toEqual([128, 128]);
+    // (a corner's bytes sum to 255, the rounding's remainder on its largest: index.js weights255; two halves were 128 and
+    // 128 before it, a byte over)
+    expect([W[I[2] * 4], W[I[2] * 4 + 1]]).toEqual([127, 128]);
     expect(p.jnt).toBeUndefined();
   });
   it('a part the bank does not weld keeps its corners, its bones and its weights a byte each', () => {
     const raw = { ...part(), corrective: 'AAAA' }, { figs } = pageFigures({ a: fig({ skinParts: true, parts: [raw, null] }) }), p = figs.a.parts[0];
     expect(p.full).toBeUndefined();
     expect(p.jnt).toBe(raw.jnt);
-    expect(Array.from(dec(p.wq, Uint8Array).slice(8, 12))).toEqual([128, 128, 0, 0]);
+    expect(Array.from(dec(p.wq, Uint8Array).slice(8, 12))).toEqual([127, 128, 0, 0]);   // (summing to 255: weights255)
     expect(p.wgt).toBeUndefined();
   });
   it('a part marked by what it is (the halo\'s hair and skin) keeps its marks, welded with its corners', () => {
