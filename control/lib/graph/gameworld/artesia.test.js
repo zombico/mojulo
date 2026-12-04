@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, COAST_COVE, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, COAST_COVE, CERES_DAY, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws, stampMegaworld } from './megaworld.js';
@@ -121,7 +121,7 @@ describe('one palette for Ceres', () => {
   });
 });
 
-import { withGeocube } from '../era/geocube.js';
+import { withGeocube, readGeocube } from '../era/geocube.js';
 describe('a region under snow (Letzo\'s)', () => {
   it('a map\'s tile under a snowy cube carries its snow onto its polygon land; under a cube with none, none', () => {
     const snowy = withGeocube({ kind: 'stage', geocube: { from: 'island-noon', snow: 'cover' }, tile: { r: 0, c: 0 } });
@@ -404,13 +404,28 @@ describe('Amara in Ceres\'s cast', () => {
     expect(AMARA.looks.colour.palette.Hair).not.toBe(AMARA.looks.underlayer.style.tones.Bottom);   // her hair stands apart from her amber
   });
 });
-describe('Ceres drawn with a thin outline', () => {
-  it('the characters\' direction carries the outline, the creator\'s own word over it', async () => {
+describe('Ceres drawn in the sixth generation, as far as it goes', () => {
+  it('the characters carry no ink line by default: the rim parts them; the creator\'s own word still inks them', async () => {
     const { OUTLINE } = await import('./characters.js');
     const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
-    expect(readGameworld(W).characters.direction.outline).toEqual({ colour: OUTLINE.colour, width: OUTLINE.width });
-    const off = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game', outline: false } } });
-    expect(readGameworld(off).characters.direction.outline).toBeUndefined();
+    expect(readGameworld(W).characters.direction.outline).toBeUndefined();
+    const inked = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game', outline: true } } });
+    expect(readGameworld(inked).characters.direction.outline).toEqual({ colour: OUTLINE.colour, width: OUTLINE.width });
     expect(() => readGameworld(ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', outline: { width: 1 } } } }))).toThrow(/direction\.outline\.width/);
+  });
+  it('its cube wears the stylised day\'s words under the creator\'s, on gen-6, its palette and land its own', () => {
+    const geo = { from: 'island-noon', palette: { intent: 'x', seed: 5 }, light: { outsideFog: 0.375 } };
+    const W = ceresWorld({ seed: 1, style: { geocube: geo } }), C = readGeocube(W.levels[APPROACH.id].style.geocube);
+    expect(C.era).toBe('gen-6');
+    expect(C.light).toMatchObject({ reference: 'stylised-day', outsideFog: 0.375, turn: true, glow: true, rim: { ...CERES_DAY.light.rim } });
+    expect(C).toMatchObject({ contrast: 'wii', calm: true, wind: true, biocube: REGIONS[0].biocube });
+    expect(W.levels[APPROACH.id].style.geocube.palette).toEqual({ ...geo.palette, shift: { ...REGIONS[0].shift } });
+    // (the creator's own light and words win, key by key)
+    const own = ceresWorld({ seed: 1, style: { geocube: { ...geo, light: { reference: 'island-noon', rim: { strength: 0.3, power: 3 } }, calm: false } } }).style.geocube;
+    expect(own.light).toMatchObject({ reference: 'island-noon', rim: { strength: 0.3, power: 3 }, turn: true });
+    expect(own.calm).toBe(false);
+    // (a world with no cube is left without one; a preset named is read as its own)
+    expect(ceresWorld({ seed: 1 }).style?.geocube).toBeUndefined();
+    expect(ceresWorld({ seed: 1, style: { geocube: 'island-noon' } }).style.geocube).toMatchObject({ from: 'island-noon', contrast: 'wii' });
   });
 });

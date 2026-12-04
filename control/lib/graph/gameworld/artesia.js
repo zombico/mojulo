@@ -24,6 +24,7 @@
  *   CERES_STORY, CERES_QUESTS   the opening and Rhayu's moments, the quest
  *                           they make
  *   CERES_FOLK            the townsfolk every region's village and town are peopled with, and a sidequest a town
+ *   CERES_DAY             the stylised day's words Ceres's cube is drawn with, every one a sixth-generation word
  *   ceresApproach(geocube?) → the approach's gameworld level, in Lagoona's light and on its cube
  *   ceresWorld(world)     → the world laid as Ceres: the approach then its regions for its levels, the chain for its
  *                           links, Rhayu in its cast and his story, under every key the creator wrote but its levels and
@@ -347,6 +348,27 @@ function seededCube(world) {
   return { ...G, palette: { ...G.palette, seed: seedOf(world.seed ?? 1) } };
 }
 /**
+ * CERES'S DAY: Ceres is drawn in the sixth generation (era/eras.js gen-6: the light held in the colour, painted), as
+ * far as the sixth goes: the stylised day's words (era/geocube.js `bright-meadow`, a gen-6 cube) laid under the
+ * world's own cube, its palette, its land and its hour kept. The stylised-day light and its light, nearly flat sky; the
+ * air past the play, greying the far at the land's own value, motes in it; each colour turned away from the sun in its
+ * shade; the sunlit cream glowing; the wii contrast and a high key; the near calmed; the chase looking down on the play
+ * and the vista framed; the wind. And the cast's light: baked from the land's light with a soft, wide rim in the sky's
+ * horizon (era/cast-light.js), the rim that parts a figure from the land where an ink line did. Every key the creator
+ * wrote wins, each of the light's on its own.
+ */
+export const CERES_DAY = f({
+  light: f({ reference: 'stylised-day', sky: f({ zenith: '#73cbf0', horizon: '#a8c8e6', fog: '#afc0d0', clouds: 0.96 }), air: f({ motes: true, chroma: 0.07, hue: 260 }), turn: true, glow: true, rim: f({ strength: 0.7, power: 1.4 }) }),
+  contrast: 'wii', register: f({ steps: 0, key: 0.66 }), calm: true, frames: f({ chase: true, vista: f({}) }), wind: true,
+});
+const thaw = (o) => JSON.parse(JSON.stringify(o));
+function ceresCube(world) {
+  const S = seededCube(world);
+  if (S === undefined || S === null) return S;
+  const G = typeof S === 'string' ? { from: S } : S, { light, ...day } = thaw(CERES_DAY);
+  return { ...day, ...G, light: { ...light, ...(G.light ?? {}) } };
+}
+/**
  * ARTESIA'S WARDROBE (hero-wardrobe.js): six outfits the player dresses her in from the pause menu, cosmetic, each over
  * her own body, face and golden bob (a hood or a fur hat over the hair where it is worn). The guard's parade dress from
  * the start; each region's own once its dragon is freed (its shard carried, the bag's); the exile's once Ramba falls
@@ -435,7 +457,7 @@ export function ceresIsland(world = {}, { slice = CERES_SLICE } = {}) {
 }
 
 export function ceresWorld(world = {}) {
-  const geocube = seededCube(world);
+  const geocube = ceresCube(world);
   const levels = { [APPROACH.id]: ceresApproach({ geocube }), ...Object.fromEntries(REGIONS.map((R, i) => [R.id, regionLevel(R, i, { geocube })])) };
   const gates = Object.fromEntries(REGIONS.slice(1).map((R, i) => { const prev = REGIONS[i]; return [R.id, prev.shard ? { key: prev.shard, keyAt: prev.id } : {}]; }).filter(([, g]) => g.key));
   const { levels: _l, links: _k, start: _s, megaworld: _m, ...kept } = world;
@@ -443,7 +465,7 @@ export function ceresWorld(world = {}) {
     ...kept, ...(geocube !== world.style?.geocube ? { style: { ...world.style, geocube } } : {}), levels,
     // (Rhayu in the cast, his moments and the quest they make, where the world has its people: the creator's own win;
     // and the heroine's wardrobe on a hero the run makes, ARTESIA_WARDROBE, never on an adopted row)
-    ...(world.characters ? { characters: { ...world.characters, ...(world.characters.hero && world.characters.hero.wardrobe === undefined && !world.characters.hero.ref ? { hero: { ...world.characters.hero, wardrobe: ARTESIA_WARDROBE } } : {}), ...(world.characters.direction ? { direction: { outline: true, ...world.characters.direction } } : {}), cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
+    ...(world.characters ? { characters: { ...world.characters, ...(world.characters.hero && world.characters.hero.wardrobe === undefined && !world.characters.hero.ref ? { hero: { ...world.characters.hero, wardrobe: ARTESIA_WARDROBE } } : {}), ...(world.characters.direction ? { direction: { ...world.characters.direction } } : {}), cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
     // (the interface in the world's own look, with no vignette over play: the storybook preset darkens the screen's
     // edges whenever the HUD is up, and in an action game it is always up)
     ui: { ...(world.ui ?? {}), theme: world.ui?.theme ?? { from: 'world', overlay: 'none' } },
