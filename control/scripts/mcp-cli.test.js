@@ -13,6 +13,8 @@ import {
   cliInvocation,
   resolveCallArguments,
   runCli,
+  contentFile,
+  dashboardLinkNote,
 } from './mcp-cli.mjs';
 import { PACKS, SPINE } from '@/lib/mcp/packs';
 
@@ -216,6 +218,30 @@ describe('resolveCallArguments', () => {
 // `@/` via its own alias, so no loader registration is needed here.
 // ---------------------------------------------------------------------------
 
+describe('contentFile', () => {
+  it('names an image by its bytes and type; nothing without data', () => {
+    const data = Buffer.from('not really a png').toString('base64');
+    const a = contentFile({ type: 'image', data, mimeType: 'image/png' });
+    expect(a.name).toMatch(/^[0-9a-f]{16}\.png$/);
+    expect(a.bytes.toString()).toBe('not really a png');
+    expect(contentFile({ type: 'image', data, mimeType: 'image/png' }).name).toBe(a.name);
+    expect(contentFile({ type: 'audio', data, mimeType: 'audio/x-unknown' }).name).toMatch(/\.bin$/);
+    expect(contentFile({ type: 'image', mimeType: 'image/png' })).toBeNull();
+  });
+});
+
+describe('dashboardLinkNote', () => {
+  it('maps outcomes to disk and sends games and levels to the view; nothing when no path is named', () => {
+    const text = JSON.stringify({ preview_url: '/outcomes/g1/game.html', play: { url: '/api/sketches/g1/game' }, again: '/outcomes/g1/game.html' });
+    const lines = dashboardLinkNote(text, { outcomesDir: '/home/x/out', cmd: 'mojulo' });
+    expect(lines[0]).toMatch(/dashboard/);
+    expect(lines).toContain('  /outcomes/g1/game.html -> /home/x/out/g1/game.html');
+    expect(lines.filter((l) => l.includes('/outcomes/g1/game.html'))).toHaveLength(1);
+    expect(lines.at(-1)).toMatch(/\/api\/sketches\/g1\/game: `mojulo script view`.*--out <dir>/);
+    expect(dashboardLinkNote(JSON.stringify({ version: '3.2.0' }), { outcomesDir: '/x' })).toEqual([]);
+  });
+});
+
 function capture(extra = {}) {
   const lines = { out: [], err: [] };
   return {
@@ -252,6 +278,17 @@ describe('runCli', () => {
         },
       },
       handler: (input) => JSON.stringify(input),
+    });
+    server.registerTool({
+      name: '__cli_test_image',
+      description: 'test-only tool answering text and an image, as a UI board does',
+      listed: false,
+      handler: () => ({
+        content: [
+          { type: 'text', text: JSON.stringify({ ok: true, preview_url: '/outcomes/t/board.html' }) },
+          { type: 'image', data: Buffer.from('board pixels').toString('base64'), mimeType: 'image/png' },
+        ],
+      }),
     });
     server.registerTool({
       name: '__cli_test_slow',
@@ -459,6 +496,35 @@ describe('runCli', () => {
     const badJson = capture();
     expect(await runCli(['call', 'version', '--json', '{nope'], badJson.io)).toBe(2);
     expect(badJson.lines.err.join('\n')).toMatch(/not valid JSON/);
+  });
+
+  it('call writes a result\'s image to a file and names it after the text; dashboard paths get a note', async () => {
+    const { mkdtempSync, readFileSync, rmSync } = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'mojulo-cli-files-'));
+    try {
+      const { lines, io } = capture({ filesDir: dir, env: { MOJULO_OUTCOMES_DIR: '/data/outcomes' } });
+      expect(await runCli(['call', '__cli_test_image'], io)).toBe(0);
+      expect(JSON.parse(lines.out[0])).toEqual({ ok: true, preview_url: '/outcomes/t/board.html' });
+      const [, file] = lines.out[1].match(/^\[image\] (\S+) \(image\/png, 1 KB\): read this file/) || [];
+      expect(file && path.dirname(file)).toBe(dir);
+      expect(readFileSync(file, 'utf8')).toBe('board pixels');
+      expect(lines.err).toContain(`  /outcomes/t/board.html -> ${path.join('/data/outcomes', 't/board.html')}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('MOJULO_HOST gives the CLI session the host\'s clientInfo, as initialize would', async () => {
+    const { getClientInfo, _resetClientBindingsForTests } = await import('@/lib/mcp/client-bindings');
+    try {
+      const { io } = capture({ env: { MOJULO_HOST: 'claude-code' } });
+      expect(await runCli(['call', 'version', '--quiet'], io)).toBe(0);
+      expect(getClientInfo('cli')).toEqual({ name: 'claude-code', version: 'cli' });
+    } finally {
+      _resetClientBindingsForTests();
+    }
   });
 
   it('usage errors print USAGE to stderr and exit 2', async () => {

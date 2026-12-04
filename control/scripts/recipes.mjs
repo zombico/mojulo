@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+/**
+ * recipes.mjs — the studio's recipes as a folder of JSON files, one per sketch, and back. The text sibling of
+ * pack-data / unpack-data: a recipe is a few hundred bytes to a few KB, regenerates on every read, and diffs, so a
+ * folder of them can live in a git repository (Claude Code on the web keeps nothing but the repo), be handed over as
+ * files, or be uploaded to the next box.
+ *
+ * Usage (from control/; an install: npx mojulo script recipes):
+ *   node scripts/recipes.mjs --out <dir> [--ref <ref>]…   write each sketch as <dir>/<ref>.json (all, or the refs named
+ *                                                           and every ref they made: `<ref>-…`, a game's levels)
+ *   node scripts/recipes.mjs --in <dir> [--replace]        mint each file's recipe under its own ref; one that already
+ *                                                           exists with another recipe is left and reported unless
+ *                                                           --replace (a revision, as update_sketch makes)
+ * Prints one JSON line.
+ *
+ * What a file does not carry: folders (a restored sketch lands at the root), uploads and bound meshes (pack-data names
+ * them), plans, game projects and every other table (pack-data carries the whole database). Kernels are a
+ * compatibility promise over minted recipes, so a recipe written by an older version restores and renders the same.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+
+export const RECIPE_FORMAT = 'mojulo-recipe-v1';
+const REF = /^[A-Za-z0-9_-]{1,128}$/;
+
+/** The refs to write: every ref, or each named ref and the refs it made (`<ref>-…`). Pure. */
+export function selectRefs(allRefs, named = []) {
+  if (!named.length) return [...allRefs];
+  return allRefs.filter((r) => named.some((n) => r === n || r.startsWith(`${n}-`)));
+}
+
+/** One sketch as its file's JSON (2-space, newline-terminated, keys in a fixed order). Pure. */
+export function recipeFile(sketch, version) {
+  return `${JSON.stringify({
+    format: RECIPE_FORMAT,
+    written_by: version,
+    ref: sketch.ref,
+    title: sketch.title,
+    minted_version: sketch.mintedVersion ?? null,
+    manifest: sketch.manifest,
+  }, null, 2)}\n`;
+}
+
+/** A file's recipe, or throws saying why it is not one. Pure. */
+export function parseRecipeFile(text, name = 'file') {
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch (err) {
+    throw new Error(`${name}: not JSON (${err.message})`);
+  }
+  if (doc?.format !== RECIPE_FORMAT) throw new Error(`${name}: not a ${RECIPE_FORMAT} file`);
+  if (!REF.test(doc.ref || '')) throw new Error(`${name}: ref missing or not a ref`);
+  if (typeof doc.title !== 'string' || !doc.title) throw new Error(`${name}: title missing`);
+  if (!doc.manifest || typeof doc.manifest !== 'object' || Array.isArray(doc.manifest)) throw new Error(`${name}: manifest missing`);
+  return { ref: doc.ref, title: doc.title, manifest: doc.manifest };
+}
+
+/** Write the selected sketches to `dir`. `repo` is SketchRepository; `allRefs` every ref in the store. */
+export function exportRecipes({ dir, refs = [], allRefs, repo, version }) {
+  fs.mkdirSync(dir, { recursive: true });
+  const written = [];
+  for (const ref of selectRefs(allRefs, refs)) {
+    if (!REF.test(ref)) continue;
+    const sketch = repo.getByRef(ref);
+    if (!sketch) continue;
+    fs.writeFileSync(path.join(dir, `${ref}.json`), recipeFile(sketch, version));
+    written.push(ref);
+  }
+  const missing = refs.filter((n) => !written.some((r) => r === n || r.startsWith(`${n}-`)));
+  return { dir, written, ...(missing.length ? { missing } : {}) };
+}
+
+/** Mint each recipe file in `dir` under its own ref. Files in name order, so a run reads the same twice. */
+export function importRecipes({ dir, replace = false, repo }) {
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+  const result = { dir, created: [], updated: [], unchanged: [], conflicts: [], skipped: [] };
+  for (const file of files) {
+    let recipe;
+    try {
+      recipe = parseRecipeFile(fs.readFileSync(path.join(dir, file), 'utf8'), file);
+    } catch (err) {
+      result.skipped.push(err.message);
+      continue;
+    }
+    const existing = repo.getByRef(recipe.ref);
+    if (!existing) {
+      repo.create(recipe);
+      result.created.push(recipe.ref);
+    } else if (existing.title === recipe.title && JSON.stringify(existing.manifest) === JSON.stringify(recipe.manifest)) {
+      result.unchanged.push(recipe.ref);
+    } else if (replace) {
+      repo.update(recipe);
+      result.updated.push(recipe.ref);
+    } else {
+      result.conflicts.push(recipe.ref);
+    }
+  }
+  for (const key of ['updated', 'unchanged', 'conflicts', 'skipped']) if (!result[key].length) delete result[key];
+  if (result.conflicts) result.says = 'these refs hold another recipe here: --replace writes the file\'s over them';
+  return result;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  const { values } = parseArgs({
+    options: {
+      out: { type: 'string' }, in: { type: 'string' }, ref: { type: 'string', multiple: true }, replace: { type: 'boolean', default: false },
+    },
+  });
+  if (Boolean(values.out) === Boolean(values.in)) {
+    process.stderr.write('Usage: recipes --out <dir> [--ref <ref>]…  |  recipes --in <dir> [--replace]\n');
+    process.exit(2);
+  }
+  const { registerMojuloLoader } = await import('./register-loader.mjs');
+  await registerMojuloLoader();
+  const { resolveMojuloPaths } = await import('./mojulo-paths.mjs');
+  const invokeCwd = process.env.MOJULO_INVOKE_CWD || process.cwd();
+  resolveMojuloPaths();
+  process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  try {
+    const { SketchRepository } = await import('@/lib/db/repositories/sketches');
+    if (values.out) {
+      const { getDb } = await import('@/lib/db');
+      const { getServerVersion } = await import('@/lib/server-version');
+      const allRefs = getDb().prepare('SELECT ref FROM sketches ORDER BY id').all().map((r) => r.ref);
+      const out = exportRecipes({ dir: path.resolve(invokeCwd, values.out), refs: values.ref ?? [], allRefs, repo: SketchRepository, version: getServerVersion() });
+      process.stdout.write(`${JSON.stringify(out)}\n`);
+    } else {
+      process.stdout.write(`${JSON.stringify(importRecipes({ dir: path.resolve(invokeCwd, values.in), replace: values.replace, repo: SketchRepository }))}\n`);
+    }
+    process.exit(0);
+  } catch (err) {
+    process.stderr.write(`recipes: ${err.message}\n`);
+    process.exit(1);
+  }
+}
