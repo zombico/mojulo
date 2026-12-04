@@ -32,3 +32,8 @@
 - **On `foot`, the cast moves as the hero does.** Its people (the dockers, the police, a taken car's drivers) walk under
   their walk's pace and jog over it, each gait on its own measured stride, where they played the library's walk at
   every pace and slid at a chase's speed. Its contacts are drawn whole at the play grade, not sampled to a crowd's.
+- **Every web export's title warms its first level.** While the title is up, the play shell fetches the first level's
+  page and the files it loads into the browser's cache, so Start plays from the cache instead of beginning a download.
+  It was only a staged title's (`front.stage`), so Hijack City downloaded its whole level after Start. The cap
+  (`WARM_MAX`, 30 MB) now counts the files as they cross the wire, compressed, where it counted them raw and refused a
+  level of 15 MB compressed as 60. A browser that asks to save data warms nothing.

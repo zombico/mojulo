@@ -78,7 +78,7 @@ const safeColor = (v, fallback) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}
  * file), an image's address as it is, else a sketch's still from the server (game-resolve.js's portrait route). */
 export const pickArtSrc = (art, pickArt = null) => (pickArt && typeof pickArt[art] === 'string' ? pickArt[art] : /[/.:]/.test(art) ? art : `/api/sketches/${encodeURIComponent(art)}/png?inline=1`);
 
-export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null } = {}) {
+export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null, warm = null } = {}) {
   if (!manifest || manifest.kind !== 'game') throw new Error("emitPlayShell needs a validated game manifest (kind: 'game')");
   const byRef = new Map(levels.map((l) => [l.ref, l]));
   for (const lv of manifest.levels) {
@@ -162,6 +162,9 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
     // THE STAGE (front-stage-page.js): the start screen laid out by its card from the plates export_game baked; a
     // front with no stage, or a page no export baked one for, carries no key and none of its sheet or code
     ...(stageCard ? { stage: stageConfig(stageCard, frontStage.plates || [], { title: manifest.title, treatment: manifest.front.stage.treatment || 'cutout', three: frontStage.three || null, warm: frontStage.warm || null, background: frontStage.background || null }) } : {}),
+    // THE RAMP WITHOUT A STAGE (export_game): the first level's page and the files it fetches, brought into the
+    // browser's cache while the screens are up, so play starts from it; a staged front warms them itself; absent, no key
+    ...(Array.isArray(warm) && warm.length && !stageCard ? { warm } : {}),
     flow,
     ...(hasTurns ? { turns } : {}),
     // (a bare HUD look draws no pause button under a mouse: the media a mana-ui shell asks, said only by such a game)
@@ -1076,6 +1079,16 @@ export function playShellRuntime(cfg, K) {
     app.textContent = '';
     app.appendChild(el('div', { cls: 'screen center' }, kids));
   }
+
+  // ---- the ramp (cfg.warm, export_game): once the screens have had their start, the first level's files fetched whole,
+  // a few at a time, into the browser's cache; never when the browser asks to save data. A fetch, not a prefetch link:
+  // every browser keeps a fetched file for the page that asks for it next ----
+  if (cfg.warm) setTimeout(() => {
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+    const q = cfg.warm.slice(), one = () => { const u = q.shift(); if (!u) return; fetch(u).then((r) => r.arrayBuffer()).catch(() => {}).then(one); };
+    for (let k = 0; k < 3; k++) one();
+  }, 1500);
 
   // ---- the stage (front-stage-page.js), when the export baked one: behind every screen but a level ----
   const STAGE = cfg.stage && typeof __mojStage === 'function' ? __mojStage(cfg) : null;

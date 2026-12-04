@@ -39,6 +39,15 @@ describe('emitPlayShell', () => {
     expect(() => new Function(s)).not.toThrow();   // parses standalone
   });
 
+  it('the ramp without a stage: the first level\'s files warmed while the screens are up (cfg.warm); absent, no key', () => {
+    const warm = ['levels/run-1.html', 'assets/geometry/repeats-0.json'];
+    expect(script(emitPlayShell(GAME, LEVELS, { warm }))).toContain(`"warm":${JSON.stringify(warm)}`);
+    expect(script(emitShellFor({ manifest: GAME, levels: LEVELS }, { warm }))).toContain(`"warm":${JSON.stringify(warm)}`);
+    expect(script(emitPlayShell(GAME, LEVELS))).not.toContain('"warm"');
+    // (fetched whole, a few at a time, never when the browser saves data)
+    expect(playShellRuntime.toString()).toMatch(/cfg\.warm[\s\S]*saveData[\s\S]*arrayBuffer/);
+  });
+
   it('deterministic: no dice, no clock, the same page for the same game', () => {
     const src = playShellRuntime.toString();
     expect(src).not.toMatch(/Math\.random|Date\.now|new Date/);
