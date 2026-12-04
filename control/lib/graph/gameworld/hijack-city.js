@@ -190,10 +190,11 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
   return {
     id: 'hijack-city', name, seed, mode: 'autonomous', screen: 'screen',
     // (the seventh generation: the sun's shadows, the actors' and the buildings' light; gen-6 for a lighter page; a fair
-    // sky, a haze thick enough that the far blocks pale a kilometre off, the finish over the bake (one tone curve, the
-    // sky in the glass, the lamps' bloom) and the view cone, so the street's kit, its trees and its traffic are drawn as
-    // far as they read)
-    style: { kit: 'trail-valley', geocube: { from: L ? L.cube : 'valley-morning', era: 'gen-7' }, ...(hour ? { hour } : {}), clouds: L?.clouds ?? 'fair', air: N ? JSON.parse(JSON.stringify(N.air)) : L?.air ? JSON.parse(JSON.stringify(L.air)) : hill ? { ...HILL_AIR } : { kind: 'haze', visibility: 3500 }, finish: true, cone: true },
+    // sky, the finish over the bake (one tone curve, the sky in the glass, the lamps' bloom) and the view cone, so the
+    // street's kit, its trees and its traffic are drawn as far as they read. Its air the cube's own, its fog and its sky
+    // as the cube draws its own pages (era/geocube.js), where a locale, the hill city or the night names none: a thin
+    // haze of the page's own washed the bay into a wall of sky)
+    style: { kit: 'trail-valley', geocube: { from: L ? L.cube : 'valley-morning', era: 'gen-7' }, ...(hour ? { hour } : {}), clouds: L?.clouds ?? 'fair', ...(N ? { air: JSON.parse(JSON.stringify(N.air)) } : L?.air ? { air: JSON.parse(JSON.stringify(L.air)) } : hill ? { air: { ...HILL_AIR } } : {}), finish: true, cone: true },
     // (a locale's colour grade over every frame, grade.js)
     ...(N?.grade ?? L?.grade ? { grade: N?.grade ?? L.grade } : {}),
     characters: {

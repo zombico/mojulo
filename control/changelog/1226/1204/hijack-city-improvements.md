@@ -1,4 +1,4 @@
-### Hijack City: the open world disclosed as it is earned, and a hero who moves like a person
+### Hijack City: the open world disclosed as it is earned, a hero who moves like a person, the cube's own sky and fog
 
 - **`unlocks`, a gameworld word: the open world disclosed as it is earned.** Each beat names the errand that opens it
   and what it opens: a phone app, a job, a shop or a faction (`unlocks: [{ after: 'pickup', open: ['jobsified',
@@ -18,3 +18,7 @@
 - **Hijack City's hero moves like a person.** It jogs at 3.8 m/s where it used to run at 5.5 from the first frame, and
   sprints at 6.5 with Shift. The police catch a jogging hero, and a sprinting one gets away. `hijackCityWorld({ foot:
   false })` is the arcade run.
+- **Hijack City's district takes its cube's own air and sky.** Where no locale, hill city or night names an air, it no
+  longer lays a thin haze of its own over the cube's fog. Seen from over the district, that haze had washed the bay into
+  a wall of sky: the frame law read 85 % of a vista as sky, against 31 % under the cube's fog. At street level the two
+  read alike. A locale's air (Los Angeles's smog, Miami's sea haze, San Francisco's mist) and the night's are kept.

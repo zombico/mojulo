@@ -151,8 +151,13 @@ this costs a frame. The moving traffic casts into the actors' map (`flow.js` `ca
 only: on a downtown street about 1 % more draws a frame and 7 % more triangles.
 
 Its style asks the district for its sky as it asks for its hour (`world.js` `skyOfStyle`, carried onto the geocube):
-`clouds: 'fair'`, an `air` of haze that pales the far blocks a kilometre off, the `finish` (one tone curve, the sky in
-the glass, the lamps' bloom) and the view `cone`. Under the cone the street's kit is drawn as far as it reads, and
+`clouds: 'fair'`, the `finish` (one tone curve, the sky in the glass, the lamps' bloom) and the view `cone`. Its air
+and its sky are its cube's own, its fog the one the cube draws its own pages in ([geocube.js](../control/lib/graph/era/geocube.js)),
+unless a locale, the hill city or the night names an air (a smog, a sea haze, a mist). Seen from over the district, a
+thin haze of the page's own used to wash the bay into a wall of sky (the frame law read 85 % of a vista as sky, the
+cube's fog 31 %); at street level the two read alike. The cube's land-value air (`light.air`) is a stylised day's,
+measured on a meadow: on the valley cube's city it greys the far and the sky's horizon dark, so the district does not
+ask for it. Under the cone the street's kit is drawn as far as it reads, and
 traffic past 110 m is drawn as each vehicle's outline, cut on the page from its own model
 (`scene/channels/flow.js`, `FLOW_LOD`).
 

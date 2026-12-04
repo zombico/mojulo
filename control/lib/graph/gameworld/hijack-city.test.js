@@ -41,8 +41,11 @@ describe('Hijack City', () => {
   });
 
   it('asks its district for its sky, its air, its finish and its view cone, carried as its hour is; a style that names none adds nothing', () => {
-    const W = hijackCityWorld(), m = gameStages(readGameworld(W))[0].manifest;
+    const W = hijackCityWorld({ locale: 'los-angeles' }), m = gameStages(readGameworld(W))[0].manifest;
     expect(m).toMatchObject({ kind: 'geocube', show: 'geocity', clouds: W.style.clouds, air: W.style.air, cone: W.style.cone, light: { finish: W.style.finish } });
+    // (a district no locale, hill or night airs: its cube's own air and sky, as the cube draws its pages)
+    const D = hijackCityWorld();
+    expect(D.style).not.toHaveProperty('air');
     const { clouds: _c, air: _a, finish: _f, cone: _k, ...bare } = W.style;
     const m0 = gameStages(readGameworld({ ...W, style: { ...bare, hour: 'dusk' } }))[0].manifest;
     for (const k of ['clouds', 'air', 'cone', 'light']) expect(m0[k], k).toBeUndefined();
