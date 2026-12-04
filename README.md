@@ -1,16 +1,12 @@
-# Mojulo
+![mojulo, a 3D creative studio for your agent, over a world it made: an island city at dusk, its coast running up from a dark sea to a waterfront and lit towers. Beneath, three steps: your idea, in words, a sketch or a plan; one studio for design, heroes, worlds, music and film; and a game to play, in a browser or your engine](docs/images/nutshell.png)
 
 [![npm](https://img.shields.io/npm/v/mojulo)](https://www.npmjs.com/package/mojulo)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![node](https://img.shields.io/badge/node-%E2%89%A522.14-brightgreen)](control/package.json)
 
-**A 3D creative studio for your agent.** Make 3D objects, characters, environments, interactive worlds and even playable games, just by asking, and take them to your desktop: play them, print them, or open them in Godot, Unity, Unreal or Blender.
+Make a game with your agent, from the idea to a first level you play. Mojulo turns the agent you already use into a studio: it designs the game with you, makes its heroes, its worlds, its music and its cutscenes, and hands you a level that runs in your browser, or the assets, animation and levels your team opens in Godot, Unity, Unreal or Blender. The same studio makes the smaller things too: an object to 3D-print, a character, a room, a city at real scale.
 
-![An aerial view of a generated New York-style metro: brick walk-ups with wooden water tanks on their roofs, glass and Art Deco towers, and avenues with traffic](docs/images/metro-new-york-aerial.jpg)
-
-<sub>"Build a New York-style city at real scale."</sub>
-
-You talk to the agent you already use: Claude Code, Codex, the Claude app, ChatGPT, or any MCP host. You bring the taste; it brings the craft. Change anything by asking, and everything that uses it changes too. No API key, no account, no telemetry.
+You bring the idea, in words, a sketch or a plan; it brings the craft. Change anything by asking, and everything that uses it changes too, and what you make stays yours. It works in Claude Code, Codex, the Claude app, ChatGPT or any MCP host. No API key, no account, no telemetry.
 
 ## Get started
 
@@ -31,7 +27,7 @@ npx mojulo init
 
 You need **Node 22.14+**. `init` finds the agents on your machine, asks once for each, and opens the dashboard at `http://localhost:3001`. Use the plugin or `init`, not both. In ChatGPT: [Mojulo for ChatGPT](plugins/mojulo-chatgpt/README.md).
 
-Then start a fresh agent session and ask for something: **"build a plywood chest of drawers"**, **"a longsword and a shield"**, **"a lake in the hills at sunset"**, **"make me a kart racer"**. Or ask **"what is this?"** for a tour: with nothing in mind yet, it offers five ways to start (a character, a game, an object, a 3D exhibit, or a home or a room).
+Then start a fresh agent session and ask for something: **"a case for my Raspberry Pi"**, **"a lake in the hills at sunset"**, **"make me a kart racer"**. Or ask **"what is this?"** for a tour: with nothing in mind yet, it offers five ways to start (a character, a game, an object, a 3D exhibit, or a home or a room).
 
 Nothing on your machine at all? In the Claude app, Grok chat, Google AI Studio or Meta Muse, tell the agent: *Open a Linux box and install the mojulo npm package in it.* In ChatGPT, say the same in work mode. [More on where it runs.](#where-it-runs)
 
@@ -67,55 +63,24 @@ Open the dashboard on its own with `npx -y mojulo-ui`.
 
 ---
 
-## What you can make
-
-Start small and go as far as you like: an object, the gear a hero carries, the hero, a place to put them in, a world that moves, a game to play in it.
-
-### 3D objects
-
-![A plywood chest of drawers pulled apart into its pieces: the two sides, the top and bottom, the divider, the back, four drawer boxes with their fronts, the drawer slides and the screws, each floating where it fits](docs/images/dresser-pieces.jpg)
-
-<sub>"Build a plywood chest of drawers, 900 wide, four drawers."</sub>
-
-Anything you can describe, at its real size, down to the pieces it is made of: furniture you can build, with its cut list, hardware and assembly order; a bracket for your shelf; a Raspberry Pi case. Print it at true size, or keep it as an OpenSCAD program you go on editing.
-
-### Game items
-
-![Eight game items on a dark ground: a longsword, a staff with a sapphire in a branching head, a heater shield, a recurve bow; a long-barrelled revolver with a walnut grip, a white pulse rifle with blue lights, a railgun with a scope and bipod, a vibroblade with a glowing edge](docs/images/game-items.jpg)
-
-<sub>"A longsword, a mage's staff, a shield and a bow" · "a revolver, a pulse rifle, a railgun and a vibroblade."</sub>
-
-Swords, staffs, shields and bows in a historical, elven or dwarven style; guns and knives, modern or from the future, in the finish you name. Karts, supercars, aircraft, spacecraft, boats, trains and walking mecha. The props that fill a level.
-
-### Characters
-
-![One anime heroine, a golden bob and a guard's crimson dress, shown front, three-quarter and back in her own clothes and in six alternate outfits: a crimson parade jacket with gold frogging and a navy cape; an open teal vest over a rolled-sleeve shirt; a pale pilgrim's tunic and tabard with an amber pendant; a slate wool greatcoat and a fur hat; an open desert robe over indigo trousers with a headscarf; a dark hooded travelling cloak](docs/images/character-outfits.jpg)
-
-<sub>"Come up with some alternate outfits for Artesia. Let's have these be cosmetic, like a skin."</sub>
-
-![Coral, a realistic special-forces operative in a black combat shirt, dark green cargo trousers, boots and a belt of pouches, shown front, three-quarter and back, then low in his crouch walk](docs/images/character-coral.jpg)
-
-<sub>Coral, Steel Serpents' operative, with the moves a stealth game needs: his crouch, his crawl, his climb and his hang from a ledge.</sub>
-
-Heroes in a realistic, cartoon or anime look, with faces that act; hair, clothes, armour and gear fitted to the body; creatures and animals mid-stride. Every character comes rigged and animated, ready for a game or your 3D tools. Bring a model of your own (GLB, VRM, glTF, OBJ, STL) and it is read, measured and rigged as a body or a mascot. More: [the realistic body](docs/realistic-body.md), [garments](docs/garment-principles.md).
-
-Dress them as a costume designer would, in words: the cut, the cloth, the colours and the trim. A hussar jacket with gold frogging, a wool greatcoat and a fur hat, an open robe and a headscarf; piping along the seams, fleurs worked into the braid. A character can keep a whole wardrobe: alternate outfits over the same body, face and hair, so every move they have plays in each. In a game they are cosmetic skins: earned as you play, chosen between levels, and only the one worn is loaded.
-
-### Homes and rooms
-
-![A homeowner uploads their floor plan and asks, in their own words, for ideas for living in it. The house is built from the picture, and the living room, the dining room and the big bedroom are designed; asked for sage green walls and the sofa facing the windows, the living room is repainted and rearranged, shown from eye level before and after; then a walkthrough of the three rooms is filmed](docs/images/decor-demo.gif)
-
-<sub>"We just moved in, here's our floor plan! Some ideas for how we could live in it?"</sub>
-
-A room to redo, the home you moved into, a house from nothing, a shop or a café to fit out. Send a picture of your floor plan and you get your house built to the inch, each room designed in a style and a palette with furniture at true size. Ask for sage green walls and you see the room before and after. Bigger buildings are planned before they are built: a multi-level base, an office, a torch-lit dungeon ([the long tour](docs/tour.md#a-facility-planned-before-it-is-built) shows one).
-
-### Worlds
+## Worlds
 
 | | |
 |---|---|
 | ![A sandstone draw in the look of a sixth-generation console game: a sandy trail between flat-shaded boulders, a dark red bluff rising on the right, and far ahead a domed desert stronghold on its stepped butte, hazy pink against a mauve range](docs/images/world-horizon-gen6.jpg) | ![The same draw in the look of a seventh-generation console game: dry grass and wildflowers, cracked boulders, the bluff's banded red rock in sun, and the stronghold on its butte standing in the haze over the dunes](docs/images/world-horizon-gen7.jpg) |
 
 <sub>One zone of a world of zones, in a sixth-generation look and a seventh. The hold on the horizon is the world's heart, two zones away, where it really lies.</sub>
+
+A world is generated in layers, and each layer reads the ones before it, so the whole agrees without anyone holding it together by hand.
+
+- **The look comes from a sentence.** "A cold stone night lit by fire", "sherbet pastels: peach ground, pink blossom, a mint accent." Its colours are worked out from what you say, around any colour you name.
+- **The hour moves the light, never the paint.** The same land at dawn, at noon and at dusk.
+- **The ground is read from the shape of the land.** The trail is path, the shore is sand, a stream's banks are wet, a steep face is bare rock and the foot of a cliff is scree, and the rock beneath breaks through the soil where that rock would: limestone as pavement, sandstone as flats.
+- **What lives there keeps to its ground.** Trees, grass, shrubs and flowers, moss, rock plants on the scree, animals where they belong, all painted in the world's own colours.
+- **Towns stand on that land, at that hour.** Streets laid on the slope, each plot levelled, buildings in the place's style: an American street, a Japanese post town, a Moroccan medina, a Javanese kampung, a whole city at real scale.
+- **Zones see each other.** A world of many zones keeps its geography on every skyline. Each zone's far look is read from its own level, so the hold two zones away stands at its real bearing, in its own stone and light, and only where it rises clear of the land between.
+
+The same recipe makes the same world on any machine. Change one layer and the layers that read it follow.
 
 | | | |
 |---|---|---|
@@ -124,89 +89,99 @@ A room to redo, the home you moved into, a house from nothing, a shop or a café
 | ![An island from the sea: a banded stone mesa over a red beach, turquoise shallows round it](docs/images/geocube-island.jpg) | ![A small town of tiled roofs and a chapel on a winding street, in a green hollow under a grey cliff](docs/images/geocube-town.jpg) | ![A rust-red mesa streaked with frost on a sandy plain under an orange sky](docs/images/geocube-mars.jpg) |
 | <sub>An island from the sea</sub> | <sub>A town under its cliff</sub> | <sub>Another planet: Mars</sub> |
 
-Terrain from a sentence, from the painted look of a sixth-generation console game to the grass, leaves and rock of a seventh. A world of many zones keeps its geography on every skyline: the zones around you stand at their real bearings, in your land's own stone and light, hazier the farther they lie, and a castle or a stronghold sits behind its mountain instead of floating on it. Caverns, islands, planets; a historic city in its period; cities at real scale in the style of New York, Paris, London or Tokyo. Walk them in the browser, and turn on destruction: glass shatters, brick blasts apart, and what loses its support comes down under its own weight. Give them a score and sound made from scratch, and film them: flythroughs and cutscenes with actors who play a role from a script. More: [destructible environments](docs/rupa.md), [cinematics](docs/cinematics.md).
+Caverns, islands, planets, a historic city in its period. Walk them in the browser, and turn on destruction: glass shatters, brick blasts apart, and what loses its support comes down under its own weight. Give them a score and sound made from scratch, and film them: flythroughs and cutscenes with actors who play a role from a script. More: [destructible environments](docs/rupa.md), [cinematics](docs/cinematics.md).
 
-### 3D exhibits
+## Characters
 
-A concept to show a class or a gallery, fitted to who comes and how long they have: one exhibit, a guided tour, or a gallery of rooms. Science demos run on real laws; your knowledge stays yours, and nothing is claimed for you.
+![Thirteen generated heads in two rows. The anime row, cel-shaded with ink outlines, each dressed for their part: a heroine with long pink hair in a mustard sundress, a lead with dark hair in a green adventurer's tunic, a rival with a sleek purple bob in a duelist's dark red cape, a princess with a black hime cut in ivory and gold, a stoic with short white hair in a navy warden's coat, a kid with messy golden hair and a single upright strand in a blue tee, and a fighter with tall blue spiked hair in an orange gi. The realistic row, each in their own clothes: a western man of 38 with a short crop in a dark suit, an east Asian woman of 27 with long dark hair in a white blouse, an African man of 45 in a black leather jacket, a Latin woman of 33 with shoulder-length black hair in a yellow sundress, a south Asian man of 24 with a full beard in a grey sweatshirt, and a Mediterranean woman of 46 with long brown hair in a high-collared white shirt](docs/images/character-heads.jpg)
 
----
+<sub>Anime heads from a word or two each (heroine, lead, rival, princess, stoic, kid, and a lead with spiked hair), dressed for the part; realistic faces rolled from a seed, a people and an age.</sub>
 
-## Games: from an idea to a first level you play
+Faces are generated, not picked from a library. The anime head is drawn as that tradition draws one: the line of the nose, the band of the lid, the block of the brow, the light in the eye. The realistic head is built from its parts: the brow, the eye sockets, the cheekbones, the nose, the lips, a jaw on its hinge, the ears, and the teeth and tongue inside. Each feature takes one of a few named shapes (a chin pointed, soft, heart-shaped or strong; a nose button, fine, soft or classical), and they are chosen to agree on one character, from soft to angular and from delicate to strong, around the average face of a man or a woman. Say what matters ("a soft chin, a classical nose, thick brows") and the rest is rolled around it. The same seed gives the same face every time; another seed gives a stranger. Realistic faces go to your engine and your 3D tools ready to act: expressions and their blends, a glance, a blink, the mouth shaped to the words.
 
-Bring an idea, a sketch, a map or a design document. In one session the agent takes it to a first level: who is in it, what the player does again and again, the level built, how it feels. Every level is played through to its win by the machine before you get it; whether it is the game you want is yours to say, by playing it.
+![Four bodies side by side at their own heights, facing front: a man and a woman, then the same pair recast as saikyo, hulking but lean, with big arms, a full chest and a blocked core](docs/images/body-types.jpg)
 
-- **Start from a kind of game you know.** A platformer, a side-scrolling run and gun or beat-em-up, a metroidvania, a party RPG or an action RPG, a stealth mission, a first-person or arena shooter, flight and space combat, mech action, racing, fighting, sports, rhythm, puzzle, farming, tower defence, strategy, a board game, a pen-and-paper RPG with its printed game book. It is a template; the game is yours. [What can be made today](docs/tool-surface/hillclimb.md#the-genre-probes).
-- **Or say it in one sentence** and get a whole first game to change: "a split screen deathmatch for four friends", "a stealth game: sneak past the guards to reach the exit".
-- **It comes as a game:** a start screen, menus, a HUD, pause, results between levels and the next level after. Enemies from grunts to a boss; two to four players on one screen or split screen.
-- **Take it where you need it.** Play it in the browser, ship it to the web or as a desktop app that runs offline. For a team, its levels, characters and animation open in Godot, Unity, Unreal or Blender, and handing it over again after a change keeps the team's own work in the scene.
+<sub>Male and female, then both recast as saikyo, each at its own height.</sub>
 
-More: [from nothing to a first level](docs/zero-to-level-one.md), [foes](docs/foes.md), [local multiplayer](docs/local-multiplayer-principles.md).
-
-## Made with mojulo
-
-Games made with mojulo, each free to play in the browser.
+A body type changes the skeleton, not just the surface. Saikyo is hulking but lean: big arms, a full chest and a blocked core, sweeping lats, strong legs, its muscles laid on the body from a card of masses you can dial from a few shapes to every head of every muscle. Everything else reads the new skeleton (the flesh, the balance, the rig, the clothes, the animation), so a costume fits every body and every move plays in each. Realistic bodies take dials for bulk, tone, weight and height, and no two people of one height share one head. A mascot is designed backwards from what it stands for; creatures walk on four legs, as centaurs, as dragons.
 
 <table>
 <tr>
-<td width="360"><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/terraformers-warlords-of-mars.jpg" alt="Terraformers: Warlords of Mars: an assault frame on an asteroid crag" width="360"></a></td>
-<td>
+<td width="50%"><img src="docs/images/character-outfits.jpg" alt="One anime heroine, a golden bob and a guard's crimson dress, shown front, three-quarter and back in her own clothes and in six alternate outfits: a crimson parade jacket with gold frogging and a navy cape; an open teal vest over a rolled-sleeve shirt; a pale pilgrim's tunic and tabard with an amber pendant; a slate wool greatcoat and a fur hat; an open desert robe over indigo trousers with a headscarf; a dark hooded travelling cloak"></td>
+<td width="50%"><img src="docs/images/character-coral.jpg" alt="Coral, a realistic special-forces operative in a black combat shirt, dark green cargo trousers, boots and a belt of pouches, shown front, three-quarter and back, then low in his crouch walk"></td>
+</tr>
+<tr>
+<td><sub>A wardrobe: Artesia's alternate outfits, over the same body, face and hair.</sub></td>
+<td><sub>Moves: Coral's crouch, crawl, climb and ledge hang, what a stealth game needs.</sub></td>
+</tr>
+</table>
+
+The rest is generated the same way, from words. Dress a character as a costume designer would: the cut, the cloth, the colours and the trim, a hussar jacket with gold frogging, a wool greatcoat and a fur hat. A character can keep a whole wardrobe, and in a game each outfit is a cosmetic skin, earned as you play. Every character comes rigged and animated, ready for a game or your 3D tools. Bring a model of your own (GLB, VRM, glTF, OBJ, STL) and it is read, measured and rigged as a body or a mascot. More: [the realistic body](docs/realistic-body.md), [garments](docs/garment-principles.md).
+
+## Gameplay
+
+Bring an idea, a sketch, a map or a design document. In one session the agent takes it to a first level: who is in it, what the player does again and again, the level built, how it feels.
+
+**How it feels decides what game it is.** Feel is numbers: how fast the hero reaches top speed, how long a jump gathers before it leaves the ground, how long it hangs at the top, how far you can steer in the air, how long after running off a ledge you can still jump, how long a roll keeps you safe. Tune them one way and you have a platformer: no gather, instant turns, a jump cut short when you let go, a moment's grace off every edge. Tune them another and it is a soulslike: no jump at all, every blow committed for a third of a second, a roll that keeps you safe for most of its length, one stamina pool for running, guarding and swinging, three flasks drunk slowly. A stealth game walks carefully and rolls slowly with no safety in it; an action game hits top speed at once and freezes both bodies on a hit.
+
+**The level follows the feel.** Every jump the hero can make is measured by playing the hero's own movement, and the level's gaps and ledges are sized from those measures, each one teaching the move it needs. Make the jump heavier and the course is laid again for it. Every level is played through to its win by the machine before you get it; whether it is the game you want is yours to say, by playing it.
+
+- **It comes as a game:** a start screen, menus, a HUD, pause, results between levels and the next level after. Enemies from grunts to a boss; two to four players on one screen or split screen.
+- **Any kind of game you know:** a platformer, a side-scrolling run and gun or beat-em-up, a metroidvania, a party RPG or an action RPG, a stealth mission, a first-person or arena shooter, flight and space combat, mech action, racing, fighting, sports, rhythm, puzzle, farming, tower defence, strategy, a board game, a pen-and-paper RPG with its printed game book. [What can be made today](docs/tool-surface/hillclimb.md#the-genre-probes).
+- **Or say it in one sentence** and get a whole first game to change: "a split screen deathmatch for four friends", "a stealth game: sneak past the guards to reach the exit".
+
+More: [from nothing to a first level](docs/zero-to-level-one.md), [foes](docs/foes.md), [local multiplayer](docs/local-multiplayer-principles.md).
+
+### Start with these templates
+
+Each of these is a demo, a first level you can play in the browser, and a template you can start your own from. Ask for one by name: it gives your game its structure, its feel and how it is seen, and the name, the hero, the world and the story are yours. Say where yours departs (its levels, its action, its hero or its world) and the rest is kept.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/terraformers-warlords-of-mars.jpg" alt="Terraformers: Warlords of Mars: an assault frame on an asteroid crag" width="260"></a><br>
 <b><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Terraformers: Warlords of Mars</a></b><br>
-A mech game in the asteroid belt. Fly an assault frame with your wingman, guard the company's rocks from Rock Hydra's drones and frames, and spend your pay on new parts between missions.<br><br>
-<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a><br>
-<sub>Made with mojulo 3.2.1.</sub>
+<sub><i>Mech action, after Armored Core.</i> A frame built from parts, boost and quick boost, a gun in each hand and a weapon on each shoulder, fought in the air as much as on the ground.<br><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a></sub>
 </td>
-</tr>
-<tr>
-<td width="360"><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl.jpg" alt="Galaxy Boy and Astro Girl: the two heroes either side of the title" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl.jpg" alt="Galaxy Boy and Astro Girl: the two heroes either side of the title" width="260"></a><br>
 <b><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Galaxy Boy &amp; Astro Girl</a></b><br>
-A side-scrolling run and gun. Pick Galaxy Boy and his arm cannon or Astro Girl and her saber, play them as they start or at full power, and fight through the Demo Level: dash, wall-kick, charge your shot or your cut, and bring down its boss.<br><br>
-<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a><br>
-<sub>Made with mojulo 3.2.1.</sub>
+<sub><i>A side-scrolling run and gun or a metroidvania, after Mega Man X and Metroid.</i> The dash, the wall kick, a charged shot or a charged cut, a boss at the end, powers that open the map.<br><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a></sub>
 </td>
-</tr>
-<tr>
-<td width="360"><a href="https://zombico.github.io/fallen-angel-mojulo-demo/"><img src="docs/images/fallen-angel-devils-neon.jpg" alt="Fallen Angel: Lucien, sword raised, surrounded by monsters in the Devil's Neon" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/fallen-angel-mojulo-demo/"><img src="docs/images/fallen-angel-devils-neon.jpg" alt="Fallen Angel: Lucien, sword raised, surrounded by monsters in the Devil's Neon" width="260"></a><br>
 <b><a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Fallen Angel</a></b><br>
-A 3D brawler. Lucien, an angel cast out, walks into the Devil's Neon, a dive bar whose regulars are monsters underneath. Fight them with your fists and your sword, smash the tables and chairs, and when your meter is full take your Halo form: a statue's skin and wings to glide on.<br><br>
-<a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fallen-angel-mojulo-demo">Source</a><br>
-<sub>Made with mojulo 3.2.1.</sub>
+<sub><i>Stylish action, after Devil May Cry and Bayonetta.</i> Long sword strings, launchers and air combos, guns between, a meter that fills to a transformation, rooms that break.<br><a href="https://zombico.github.io/fallen-angel-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fallen-angel-mojulo-demo">Source</a></sub>
 </td>
 </tr>
 <tr>
-<td width="360"><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/"><img src="docs/images/fable-of-artesia.jpg" alt="Fable of Artesia: Artesia, her sword drawn, faces the coast road as a goblin closes in" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/"><img src="docs/images/fable-of-artesia.jpg" alt="Fable of Artesia: Artesia, her sword drawn, faces the coast road as a goblin closes in" width="260"></a><br>
 <b><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Fable of Artesia</a></b><br>
-An action adventure. Artesia, chief of the royal guard, comes home from exile with only her sword to free the dragons a wizard has bound. Cut through goblin bands on the coast road, then cross Lagoona: its harbour village, the shore road and the drowned ruins, the plains on horseback, and the storm drake's reef.<br><br>
-<a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a><br>
-<sub>Made with mojulo 3.2.1.</sub>
+<sub><i>An action adventure or an action RPG, after A Link to the Past.</i> Sword and shield, a world opened region by region, each in its own light, crossed on foot or on horseback.<br><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a></sub>
 </td>
-</tr>
-<tr>
-<td width="360"><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents-hidden-jericho.jpg" alt="Steel Serpents: Coral crouched behind a cargo crate in the hangar, a guard ahead of her with his back turned" width="360"></a></td>
-<td>
-<b><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Steel Serpents: Hidden Jericho</a></b><br>
-A stealth game's prologue. Coral goes in alone, 300 km off the coast of Maine, to find out what the fortress of Hidden Jericho is building under its sea pen. Ride in on the supply boat, keep low and out of the guards' sight, dart the ones in your way, and work down through eight chapters to the walker bay.<br><br>
-<a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Play</a> · <a href="https://github.com/zombico/steel-serpents-mojulo-game-demo">Source</a><br>
-<sub>Made with mojulo 3.2.1.</sub>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents-hidden-jericho.jpg" alt="Steel Serpents: Coral crouched behind a cargo crate in the hangar, a guard ahead of him with his back turned" width="260"></a><br>
+<b><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Steel Serpents</a></b><br>
+<sub><i>Stealth action, after Metal Gear Solid.</i> Guards who see only what is in front of them; crouch, crawl and climb; darts and takedowns.<br><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Play</a> · <a href="https://github.com/zombico/steel-serpents-mojulo-game-demo">Source</a></sub>
 </td>
-</tr>
-<tr>
-<td width="360"><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/"><img src="docs/images/ebon-spirits-watchtower.jpg" alt="Ebon Spirits: the Warrior faces Horthval under the watchtower's bell, the dusk through the broken wall behind him" width="360"></a></td>
-<td>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/ebon-spirits-mojulo-demo/"><img src="docs/images/ebon-spirits-watchtower.jpg" alt="Ebon Spirits: the Warrior faces Horthval under the watchtower's bell, the dusk through the broken wall behind him" width="260"></a><br>
 <b><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Ebon Spirits</a></b><br>
-A dark-fantasy action game. You are the Warrior, a knight in a great helm, and the Ebon Praetors hold the land. Each level is one arena and one duel: read the Praetor's wind-up, keep your guard and your stamina, and bring down Svothrir in the treasury, Caillus in the barrow-king's tomb, Volgoth in the fighting pit and Horthval on the watchtower at dusk.<br><br>
-<a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/ebon-spirits-mojulo-demo">Source</a><br>
-<sub>Made with mojulo 3.2.1.</sub>
+<sub><i>A soulslike, after Dark Souls.</i> Committed blows, the roll and the guard on one stamina bar, bosses read by their wind-ups, one arena and one duel a level.<br><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/ebon-spirits-mojulo-demo">Source</a></sub>
 </td>
 </tr>
 </table>
 
+<sub>Each made with mojulo 3.2.1.</sub>
+
 ---
 
 ## Take it with you
+
+Your game comes with its **game bible**, the book it is made from, open in the browser: the cover and the levels in the order they are played, the world map, the look of the land with a colour key for every palette, who lives there and what they build, a page for each level, the characters, the feel, the foes, the sound and the score. It is the design document your team works from, and it always matches the game, because both are read from the same recipe.
+
+Changes are targeted. Each part of the bible carries your approval; change one thing and only what it touches is remade and comes back for another look, while everything you approved and did not touch stays as it was. What you changed by hand is left as you left it. Hand the game to your engine again and only mojulo's own folder is replaced: your scenes and project settings stay as you set them up.
 
 | | What you get |
 |---|---|
@@ -217,6 +192,28 @@ A dark-fantasy action game. You are the Warrior, a knight in a great helm, and t
 | **Watch and hear it** | Flythroughs, turntables and films as video; music and sound effects as audio. |
 
 Every export says plainly what did not make the trip. Whether it looks good is your call: nothing in mojulo claims a person has looked.
+
+## More than games
+
+### Homes and rooms
+
+![A homeowner uploads their floor plan and asks, in their own words, for ideas for living in it. The house is built from the picture, and the living room, the dining room and the big bedroom are designed; asked for sage green walls and the sofa facing the windows, the living room is repainted and rearranged, shown from eye level before and after; then a walkthrough of the three rooms is filmed](docs/images/decor-demo.gif)
+
+<sub>"We just moved in, here's our floor plan! Some ideas for how we could live in it?"</sub>
+
+A room to redo, the home you moved into, a house from nothing, a shop or a café to fit out. Send a picture of your floor plan and you get your house built to the inch, each room designed in a style and a palette with furniture at true size. Ask for sage green walls and you see the room before and after. Bigger buildings are planned before they are built: a multi-level base, an office, a torch-lit dungeon ([the long tour](docs/tour.md#a-facility-planned-before-it-is-built) shows one).
+
+### Useful things
+
+![Eight useful things drawn as printable solids: a screw-on wall hook, a phone stand with a cable slot, a box with its lid beside it, a Raspberry Pi case with its standoffs; a storage bin, an M8 bolt with its nut and a washer, a pair of meshing spur gears, a stepper motor with a timing pulley on its shaft](docs/images/everyday-objects.jpg)
+
+<sub>A wall hook, a phone stand, a box with a lid, a Raspberry Pi case; a storage bin, a bolt, nut and washer, meshing gears, a motor and its pulley.</sub>
+
+The things around a house or a workshop: a hook for the hall, a stand for your phone, a case for a board, a bin for the drawer, a bracket, a spare part, a gear train. Say what it is for and the sizes that matter, and you get a solid at true size in millimetres, with real screw threads, holes cut for the bolts that go in them, and lids that fit their boxes. Change one measurement and the rest follows. Print it as STL or 3MF, or take it into your CAD tool.
+
+### 3D exhibits
+
+A concept to show a class or a gallery, fitted to who comes and how long they have: one exhibit, a guided tour, or a gallery of rooms. Science demos run on real laws; your knowledge stays yours, and nothing is claimed for you.
 
 ## Where it runs
 
@@ -257,7 +254,7 @@ Mojulo's runners, functions and capabilities come from the creator's own study o
 
 ## Contributing
 
-One maintainer, no SLA. The easy contribution is a [recipe book](control/book/) entry: a folder with a card and a recipe, with no change to core. Bug reports with a pasted recipe (they reproduce exactly), correctness fixes, translations and tests are welcome; concept PRs that change how mojulo works will likely sit, and forks are the open door. Full stance: [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
