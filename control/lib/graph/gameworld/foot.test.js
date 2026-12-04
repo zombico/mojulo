@@ -7,6 +7,7 @@ import { FOOT, readFoot, footRule } from './foot.js';
 import { hijackCityWorld } from './hijack-city.js';
 import { readGameworld } from './world.js';
 import { gameStages, stageLevelOrder } from './levels.js';
+import { standFoe } from './foes.js';
 import { composeLive } from '../worlds/controllable/compose.js';
 
 const CW = composeLive(), DT = 1 / 60;
@@ -35,6 +36,21 @@ describe('foot: how the hero goes on foot', () => {
   it('Hijack City goes on foot as a person, read by the book; foot: false is the arcade run', () => {
     expect(readGameworld(hijackCityWorld()).foot).toEqual(FOOT.person);
     expect(hijackCityWorld({ foot: false })).not.toHaveProperty('foot');
+  });
+
+  it('its people walk under their walk\'s pace and jog over it, each on its measured stride; a world not on foot, the one walk', () => {
+    const W = hijackCityWorld(), entry = W.foes.docker;
+    const stood = (G) => { const part = { figures: {}, entities: [] }, e = standFoe(G, part, { id: 'd', eid: 'docker', entry, at: [0, 0, 0], heading: 0 }, { ref: 'docker-ref' }); return { e, F: part.figures[e.body.figure] }; };
+    const on = stood(readGameworld(W)), off = stood(readGameworld(hijackCityWorld({ foot: false })));
+    expect(on.e.rule.gaitFit).toBe(true);
+    expect(on.F.clips.walk).not.toBe(on.F.clips.forward);
+    expect(off.e.rule).not.toHaveProperty('gaitFit');
+    expect(off.F.clips.forward).toBe('Walk_Loop');
+  });
+
+  it('keeps its pavements to its cast: no crowd walks them (`crowd: null` the city\'s own)', () => {
+    expect(Object.values(readGameworld(hijackCityWorld()).levels)[0].geocity.crowd).toBe('none');
+    expect(Object.values(readGameworld(hijackCityWorld({ crowd: null })).levels)[0].geocity).not.toHaveProperty('crowd');
   });
 
   it('swings both arms: the hero it pilots plays its run as minted (`arms: \'swing\'`), the arcade run as it was', () => {

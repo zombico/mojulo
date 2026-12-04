@@ -33,6 +33,11 @@ describe('a crowd in sixes', () => {
     expect(ask('square')).toBeGreaterThanOrEqual(ask('houses'));
   });
 
+  it('none: its pavements empty, no person rolled and none walking', () => {
+    expect(crowdSets({ crowd: 'none' })).toBe(0);
+    expect(sixesOf(areas(6), { crowd: 'none', rand })).toEqual([]);
+  });
+
   it('is busy in the core and the frame, quiet in the outskirts, unless named', () => {
     expect(crowdOf({ at: 'core' })).toBe('busy');
     expect(crowdOf({ at: 'outskirts' })).toBe('quiet');

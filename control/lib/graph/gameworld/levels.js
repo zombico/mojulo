@@ -1560,8 +1560,9 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // laid beside the systems' own, never over it)
   let extraPlay = null, blocks = null, posts = null, pads = null;
   // (a job's GIVER stands where the stage laid it: the hero door's person, rolled by the world's keys on its job's own
-  // path, at the crowd grade and standing; none without a hero to meet them)
-  const giverPart = heroRef && ways?.givers?.length ? ways.givers.reduce((part, g) => stand(part, g.id, { hero: quickFigure(G, null, 'farmhand', undefined, { path: `giver/${g.contact}` }).spec, grade: 'play', crowd: true, budget: GIVER.budget, stand: true }, g.at.slice(), g.heading), { figures: {}, entities: [] }) : null;
+  // path, at the crowd grade and standing; none without a hero to meet them; a world on foot draws them whole, at the play
+  // grade the hero is, never resampled to a crowd's)
+  const giverPart = heroRef && ways?.givers?.length ? ways.givers.reduce((part, g) => stand(part, g.id, { hero: quickFigure(G, null, 'farmhand', undefined, { path: `giver/${g.contact}` }).spec, grade: 'play', ...(G.foot ? {} : { crowd: true, budget: GIVER.budget }), stand: true }, g.at.slice(), g.heading), { figures: {}, entities: [] }) : null;
   // (AN ENCOUNTER's crew, stood asleep where the stage laid them: encounterCast)
   const encPart = ways?.encounter ? encounterCast(G, ways.encounter, foeRefs, !!heroRef) : null;
   // (THE LAW's police, stood asleep and away at the start: policeCast)

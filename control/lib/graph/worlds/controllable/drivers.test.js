@@ -57,6 +57,15 @@ describe('a taken car\'s driver', () => {
     expect(d.drv).toBe(null);
   });
 
+  it('runs off on its own run at its measured stride where its gait is fitted (gaitFit), else on the sprint', () => {
+    const go = (rule) => { const st = world({ gun: true }), d = st.byId['driver-flee-1']; Object.assign(d.rule, rule); press(st); run(st, 2.4); const p0 = d.gaitPhase; run(st, 1); return { loco: d.locomotion, cycles: d.gaitPhase - p0 }; };
+    const fit = go({ gaitFit: true, stride: 2.4 }), as = go({});
+    expect(fit.loco).toBe('forward');
+    expect(fit.cycles).toBeCloseTo(4.8 / 2.4, 1);
+    expect(as.loco).toBe('sprint');
+    expect(as.cycles).toBeCloseTo(4.8 / 1.6, 1);
+  });
+
   it('with no gun out: out to fight, the taker not in; down, it is gone a little later and the car is free', () => {
     const st = world(), d = st.byId['driver-fight-1'], P = st.byId.hero;
     const ev = press(st);

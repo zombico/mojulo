@@ -381,7 +381,9 @@ function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } 
   // (and a thrower's THROW, a card's: its `throw` state the throw it was made with, foes/attacks.js; worlds/controllable/mind.js
   // plays it before its round leaves)
   const throwWord = isThrow(f.attack.way) ? f.attack.way : null;
-  const gait = gaitRouted(G) ? foeGaitOf(entry) : null, walked0 = (F) => (gait ? walkedOn(F) : F);
+  // (and a world whose people go on FOOT as persons, foot.js: its people walk under their walk's pace and jog over it,
+  // each gait on its own measured stride, as a routed rail's do; none, as it was)
+  const gait = gaitRouted(G) ? foeGaitOf(entry) : null, walked0 = (F) => (gait || G?.foot ? walkedOn(F) : F);
   const walked = (F) => { const W = walked0(F); return throwWord ? { ...W, moves: { ...(W.moves ?? {}), throw: throwWord } } : W; };
   const had = part.figures[id];
   if (figure) {
@@ -496,7 +498,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   const T = tune ?? {}, weapon = T.weapon ?? f.entity.weapon;
   const e = {
     id: p.id, team: T.team ?? 'foes',
-    rule: { ...f.entity.rule, ...b.rule, ...loadout, ...(zoned && (f.entity.rule.loadout ?? []).some((l) => l.swing) ? zoned.rule : {}), ...(more.rule || {}), ...(T.rule || {}), ...(gaitRouted(G) && !figure ? { gaitFit: true } : {}),
+    rule: { ...f.entity.rule, ...b.rule, ...loadout, ...(zoned && (f.entity.rule.loadout ?? []).some((l) => l.swing) ? zoned.rule : {}), ...(more.rule || {}), ...(T.rule || {}), ...((gaitRouted(G) || G?.foot) && !figure ? { gaitFit: true } : {}),
       // (a routed beast's own move POSED: its brace, its dive and its stun each a state, worlds/controllable/foe.js)
       ...(gaitRouted(G) && !figure && f.entity.rule.foe && !isPeople(p.entry) && !isModel(p.entry) ? { foe: { ...f.entity.rule.foe, poses: true } } : {}) },
     ...(weapon ? { weapon: { ...weapon } } : {}),

@@ -431,6 +431,19 @@ people a level rolls follow its crowd (gameworld/runner.js `crowdSets`), and eve
 roll, so no two in a six are alike. The scene's readout says what it laid (`counts.crowd`: the word, the sixes, the
 rolls).
 
+Hijack City walks none of them (`crowd: 'none'`, its own default: no one rolled, no one walking). Its streets are its
+cast's: the contacts, the dockers, the police and the drivers of the cars it takes. The quick crowd's people are sampled
+down to a crowd's budget and read as blotches up close; `hijackCityWorld({ crowd: 'busy' })` (or any crowd word) puts
+them back, and `crowd: null` takes the city's own.
+
+### The cast on foot
+
+On `foot`, the cast moves as the hero does. Its contacts are drawn whole, at the play grade the hero is, not sampled to
+a crowd's budget. Its people (the dockers, the police, a taken car's drivers) walk under their walk's own pace and jog
+over it, each gait on its own stride measured off the clip (`foes.js` `walkedOn`, `foe-families.js` `gaitFit`), as a
+routed rail's foes do. Off `foot` they play the library's walk at every pace, which at a chase's 5 m/s reads as a
+slide.
+
 ### Realistic people
 
 A district's `people: 'realistic'` (`hijackCityWorld({ people: 'realistic' })`; `geocity/crowd.js` `PEOPLE_WORDS`,

@@ -7,7 +7,7 @@
  * (`sets`): a quiet district one six of people, a busy one two, a packed one three, every six on its pavements six of
  * one set, so no two of a six are alike.
  *
- *   CROWDS            { quiet, busy, packed }: { sets (sixes of people rolled), most (sixes walking), per (m of walk a
+ *   CROWDS            { quiet, busy, packed, none }: { sets (sixes of people rolled), most (sixes walking), per (m of walk a
  *                     six is asked for) }
  *   SIX               6
  *   KIND_WEIGHT       how much a block's kind asks of its walk (a square, shops, offices, homes)
@@ -30,6 +30,8 @@ export const CROWDS = Object.freeze({
   quiet: Object.freeze({ sets: 1, most: 4, per: 220 }),
   busy: Object.freeze({ sets: 2, most: 8, per: 150 }),
   packed: Object.freeze({ sets: 3, most: 12, per: 100 }),
+  // (none: its pavements empty, no person rolled and none walking: a district whose people are its cast alone)
+  none: Object.freeze({ sets: 0, most: 0, per: Infinity }),
 });
 export const CROWD_WORDS = Object.freeze(Object.keys(CROWDS));
 export const KIND_WEIGHT = Object.freeze({ square: 2, tower: 1.6, podium: 1.5, 'main-street': 1.5, worship: 1.2, park: 1.1, midrise: 1, lowrise: 0.9, apartments: 0.8, slab: 0.7, houses: 0.5, edge: 0.7, school: 0.8 });
