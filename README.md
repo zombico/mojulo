@@ -27,7 +27,7 @@ npx mojulo init
 
 You need **Node 22.14+**. `init` finds the agents on your machine, asks once for each, and opens the dashboard at `http://localhost:3001`. Use the plugin or `init`, not both. In ChatGPT: [Mojulo for ChatGPT](plugins/mojulo-chatgpt/README.md).
 
-Then start a fresh agent session and ask for something: **"build a plywood chest of drawers"**, **"a longsword and a shield"**, **"a lake in the hills at sunset"**, **"make me a kart racer"**. Or ask **"what is this?"** for a tour: with nothing in mind yet, it offers five ways to start (a character, a game, an object, a 3D exhibit, or a home or a room).
+Then start a fresh agent session and ask for something: **"a case for my Raspberry Pi"**, **"a lake in the hills at sunset"**, **"make me a kart racer"**. Or ask **"what is this?"** for a tour: with nothing in mind yet, it offers five ways to start (a character, a game, an object, a 3D exhibit, or a home or a room).
 
 Nothing on your machine at all? In the Claude app, Grok chat, Google AI Studio or Meta Muse, tell the agent: *Open a Linux box and install the mojulo npm package in it.* In ChatGPT, say the same in work mode. [More on where it runs.](#where-it-runs)
 
@@ -107,18 +107,16 @@ A body type changes the skeleton, not just the surface. Heroic is long legs, bro
 
 <table>
 <tr>
-<td width="33%"><img src="docs/images/character-outfits.jpg" alt="One anime heroine, a golden bob and a guard's crimson dress, shown front, three-quarter and back in her own clothes and in six alternate outfits: a crimson parade jacket with gold frogging and a navy cape; an open teal vest over a rolled-sleeve shirt; a pale pilgrim's tunic and tabard with an amber pendant; a slate wool greatcoat and a fur hat; an open desert robe over indigo trousers with a headscarf; a dark hooded travelling cloak"></td>
-<td width="33%"><img src="docs/images/game-items.jpg" alt="Eight game items on a dark ground: a longsword, a staff with a sapphire in a branching head, a heater shield, a recurve bow; a long-barrelled revolver with a walnut grip, a white pulse rifle with blue lights, a railgun with a scope and bipod, a vibroblade with a glowing edge"></td>
-<td width="33%"><img src="docs/images/character-coral.jpg" alt="Coral, a realistic special-forces operative in a black combat shirt, dark green cargo trousers, boots and a belt of pouches, shown front, three-quarter and back, then low in his crouch walk"></td>
+<td width="50%"><img src="docs/images/character-outfits.jpg" alt="One anime heroine, a golden bob and a guard's crimson dress, shown front, three-quarter and back in her own clothes and in six alternate outfits: a crimson parade jacket with gold frogging and a navy cape; an open teal vest over a rolled-sleeve shirt; a pale pilgrim's tunic and tabard with an amber pendant; a slate wool greatcoat and a fur hat; an open desert robe over indigo trousers with a headscarf; a dark hooded travelling cloak"></td>
+<td width="50%"><img src="docs/images/character-coral.jpg" alt="Coral, a realistic special-forces operative in a black combat shirt, dark green cargo trousers, boots and a belt of pouches, shown front, three-quarter and back, then low in his crouch walk"></td>
 </tr>
 <tr>
 <td><sub>A wardrobe: Artesia's alternate outfits, over the same body, face and hair.</sub></td>
-<td><sub>Gear: swords, staffs, shields and bows; guns and blades, modern or from the future.</sub></td>
 <td><sub>Moves: Coral's crouch, crawl, climb and ledge hang, what a stealth game needs.</sub></td>
 </tr>
 </table>
 
-The rest is generated the same way, from words. Dress a character as a costume designer would: the cut, the cloth, the colours and the trim, a hussar jacket with gold frogging, a wool greatcoat and a fur hat. A character can keep a whole wardrobe, and in a game each outfit is a cosmetic skin, earned as you play. Arm them in a historical, elven or dwarven style, or with guns in the finish you name; give them karts, aircraft, spacecraft or walking mecha. Every character comes rigged and animated, ready for a game or your 3D tools. Bring a model of your own (GLB, VRM, glTF, OBJ, STL) and it is read, measured and rigged as a body or a mascot. More: [the realistic body](docs/realistic-body.md), [garments](docs/garment-principles.md).
+The rest is generated the same way, from words. Dress a character as a costume designer would: the cut, the cloth, the colours and the trim, a hussar jacket with gold frogging, a wool greatcoat and a fur hat. A character can keep a whole wardrobe, and in a game each outfit is a cosmetic skin, earned as you play. Every character comes rigged and animated, ready for a game or your 3D tools. Bring a model of your own (GLB, VRM, glTF, OBJ, STL) and it is read, measured and rigged as a body or a mascot. More: [the realistic body](docs/realistic-body.md), [garments](docs/garment-principles.md).
 
 ## Gameplay
 
@@ -218,6 +216,14 @@ Every export says plainly what did not make the trip. Whether it looks good is y
 <sub>"We just moved in, here's our floor plan! Some ideas for how we could live in it?"</sub>
 
 A room to redo, the home you moved into, a house from nothing, a shop or a café to fit out. Send a picture of your floor plan and you get your house built to the inch, each room designed in a style and a palette with furniture at true size. Ask for sage green walls and you see the room before and after. Bigger buildings are planned before they are built: a multi-level base, an office, a torch-lit dungeon ([the long tour](docs/tour.md#a-facility-planned-before-it-is-built) shows one).
+
+### Useful things
+
+![Eight useful things drawn as printable solids: a screw-on wall hook, a phone stand with a cable slot, a box with its lid beside it, a Raspberry Pi case with its standoffs; a storage bin, an M8 bolt with its nut and a washer, a pair of meshing spur gears, a stepper motor with a timing pulley on its shaft](docs/images/everyday-objects.jpg)
+
+<sub>A wall hook, a phone stand, a box with a lid, a Raspberry Pi case; a storage bin, a bolt, nut and washer, meshing gears, a motor and its pulley.</sub>
+
+The things around a house or a workshop: a hook for the hall, a stand for your phone, a case for a board, a bin for the drawer, a bracket, a spare part, a gear train. Say what it is for and the sizes that matter, and you get a solid at true size in millimetres, with real screw threads, holes cut for the bolts that go in them, and lids that fit their boxes. Change one measurement and the rest follows. Print it as STL or 3MF, or take it into your CAD tool.
 
 ### 3D exhibits
 

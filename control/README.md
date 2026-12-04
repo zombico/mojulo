@@ -19,8 +19,7 @@ You need **Node.js 22.14+** ([nodejs.org](https://nodejs.org), or ask your agent
 Then start a fresh session and ask:
 
 ```
-build a plywood chest of drawers, 900 wide, four drawers
-a longsword, a shield and a bow
+a case for my Raspberry Pi 4
 make me a hero in an anime style
 a lake in the hills at sunset
 here's our floor plan, some ideas for living in it?
@@ -80,7 +79,7 @@ The same recipe makes the same world on any machine; change one layer and the la
 
 - **Faces are generated, not picked.** An anime head drawn as that tradition draws one; a realistic head built from its parts, each feature one of a few named shapes chosen to agree on one character. Say what matters ("a soft chin, a classical nose") and the rest is rolled around it; the same seed is the same face every time. Realistic faces go to your engine ready to act.
 - **Body types change the skeleton:** heroic, saikyo (hulking but lean, its muscles dialled from a few shapes to every head), chibi. The flesh, the rig, the clothes and the animation all read it, so a costume fits every body and every move plays in each.
-- **The rest from words too:** a wardrobe of outfits designed as a costume designer would, gear in a historical, elven or dwarven style or guns in the finish you name, vehicles and mecha, creatures mid-stride. Rigged and animated. Bring a model of your own and it is rigged as a body or a mascot.
+- **The rest from words too:** a wardrobe of outfits designed as a costume designer would, creatures mid-stride. Rigged and animated. Bring a model of your own and it is rigged as a body or a mascot.
 
 ## Gameplay
 
@@ -108,6 +107,7 @@ Every export says plainly what did not make the trip. Whether it looks good is y
 ## More than games
 
 - **Homes and rooms.** A room to redo, your house from a picture of its floor plan built to the inch, a house from nothing, a shop or a café, each room designed with furniture at true size.
+- **Useful things.** A wall hook, a phone stand, a case for a board, a storage bin, a bolt and its nut, a gear train: a solid at true size in millimetres with real threads and fits, ready to print or to open in your CAD tool.
 - **3D exhibits.** A concept to show a class or a gallery, fitted to who comes and how long they have.
 
 ## Where it runs
