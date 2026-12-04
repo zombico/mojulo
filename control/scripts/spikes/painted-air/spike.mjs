@@ -1,12 +1,11 @@
-// THE PAINTED AIR (a spike): a game's first level drawn in an airy, painterly, rim-lit look, on the seventh generation
-// or held on the sixth with every stylised-day word the sixth carries, balanced against how its characters are inked. One level of a stored game, built a few ways (VARIANTS: the cube, its
+// THE PAINTED AIR (a spike): a game's first level drawn in an airy, painterly, rim-lit look on the seventh generation,
+// balanced against how its characters are inked. One level of a stored game, built a few ways (VARIANTS: the cube, its
 // hour, the cast's register and the ink), each written as a walkable World page and a capture page, then shot by the
 // hover bot: the hero from four sides at the spawn (the rim reads against the light), and the land from the spawn and
 // from above. The machine gate: the pages build and the shots are taken. The look is the operator's.
 //
 // Every word here is a recipe's own (era/geocube.js: `from`, `era`, `light.rim`, `glow`, `air`; a character's
-// `direction.outline`; a hero row's `fxStyle.register`; a world's `shadows` and `occlusion`, the live light gen-6 opts
-// into, scene/live-light.js). The register is lent to the hero's rows in this process only
+// `direction.outline`; a hero row's `fxStyle.register`). The register is lent to the hero's rows in this process only
 // (the stored rows are never written).
 //
 //   MOJULO_DATA_DIR=… node scripts/spikes/painted-air/spike.mjs --game <ref> [--level coast-road-0] [--only airy,today]
@@ -31,29 +30,12 @@ const AIRY = (cube) => ({
   light: { rim: { strength: 0.95, power: 2 } },
   ...(cube?.biocube ? { biocube: cube.biocube === 'coast' ? 'meadow' : cube.biocube } : {}),
 });
-// THE SIXTH GENERATION, as far as it goes: the game's own cube (its palette, its biocube, its land) with the stylised
-// day's words laid over it, each one a gen-6 word (the bright meadow is a gen-6 cube): the stylised-day light, its light
-// flat sky, the air past the play with its motes, each colour turned in its shade, the sunlit cream glowing, the wii
-// contrast, the high key, the near calmed, the chase and vista frames, the wind; the cast baked-plus-rim under a soft
-// wide rim, no ink
-const SIXTH = (cube) => {
-  const { era: _e, ...c } = cube ?? {};
-  return {
-    ...c,
-    light: { ...(c.light ?? {}), reference: 'stylised-day', sky: { zenith: '#73cbf0', horizon: '#a8c8e6', fog: '#afc0d0', clouds: 0.96 }, air: { motes: true, chroma: 0.07, hue: 260 }, turn: true, glow: true, rim: { strength: 0.7, power: 1.4 } },
-    contrast: 'wii', register: { steps: 0, key: 0.66 }, calm: true, frames: { chase: true, vista: {} }, wind: true,
-  };
-};
 const VARIANTS = {
   today: { says: 'the game\'s own cube on gen-7, the ink as it is', cube: (c) => ({ ...c, era: 'gen-7' }), register: null, ink: null },
   airy: { says: 'the bright meadow\'s air, a strong soft rim, the cast cel-lit, a thin soft ink', cube: AIRY, hour: 'afternoon', register: 'anime', ink: { colour: '#4a3a52', width: 0.0035 } },
   'airy-bare': { says: 'the same, no ink: the rim alone edges the cast', cube: AIRY, hour: 'afternoon', register: 'anime', ink: false },
   // (a softer rim, wider and fainter, so the edge reads as light round the figure and not a drawn line)
   'airy-soft': { says: 'no ink, a softer wider rim', cube: (c) => ({ ...AIRY(c), light: { rim: { strength: 0.7, power: 1.4 } } }), hour: 'afternoon', register: 'anime', ink: false },
-  six: { says: 'the game\'s own cube on gen-6 as it is, no ink', cube: (c) => c, ink: false },
-  'six-day': { says: 'gen-6, the stylised day\'s words over the game\'s own cube, a soft rim, no ink', cube: SIXTH, hour: 'afternoon', ink: false },
-  // (the live light over paint, gen-6's to opt into: the static world's shadow map at its hour, contact occlusion)
-  'six-live': { says: 'the same, with the hour\'s shadow map and contact occlusion over the paint', cube: SIXTH, hour: 'afternoon', ink: false, live: { shadows: { actors: true, hour: true }, occlusion: true } },
 };
 
 const { SketchRepository } = await import('@/lib/db/repositories/sketches');
@@ -90,7 +72,6 @@ for (const [id, V] of Object.entries(VARIANTS)) {
   if (!st) { console.error(`painted-air: no step level-${level}`); process.exit(2); }
   const manifest = structuredClone(st.order.manifest ?? st.order.args?.manifest);
   // (a figure a row of this database was minted without lends no clip it lacks: the stored skins may predate a motion)
-  if (V.live) Object.assign(manifest, V.live);
   for (const [k, F] of Object.entries(manifest.figures ?? {})) if (/-in-/.test(k) && F.clips?.dodge_roll) { F.clips = { ...F.clips }; delete F.clips.dodge_roll; }
   const { payload } = await resolveWorldScene({ ref: `${game}-level-${level}`, manifest }, {});
   lend = null;

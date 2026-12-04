@@ -47,16 +47,6 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
     a tile to the crest 9 m over the beach, down to the road and the ambush, then the way on east.
   - **The fight is walked into.** The ambush is up the road out of sight of the beach, and `robe-off` starts as she
     comes within 20 m of it, no longer at the level's start.
-- **Ceres is drawn in the sixth generation, as far as it goes** (`artesia.js` `CERES_DAY`). The stylised day's words,
-  each a gen-6 word (the `bright-meadow` cube is gen-6), are laid under the world's own cube: the stylised-day light,
-  its light flat sky, the air past the play with its motes, colour turned in the shade, the sunlit cream glowing, the
-  `wii` contrast and a high key, the near calmed, the chase and vista frames, the wind. Its palette, its land and its
-  hours stay its own, and every key the creator wrote wins, each of the light's on its own. The cast is lit
-  baked-plus-rim under a soft, wide rim in the sky's horizon (0.7, power 1.4), and Ceres's characters carry no ink line
-  by default: the rim parts them from the land. A creator's `outline` still inks them.
-- **The painted-air spike** (`scripts/spikes/painted-air/spike.mjs`) builds a stored game's first level a few ways
-  and shoots them with the hover bot: the seventh generation's airy look and the sixth's (`six`, `six-day`,
-  `six-live`, the last with the hour's shadow map and contact occlusion, the live light gen-6 opts into).
 - In progress: the ward held back until the faerie gives it, the smoke, the heart piece at the cart, the glider kept for later.
 - **Gates.**
   - **Machine:**
@@ -68,7 +58,5 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
     - Artesia's roll takes twice its first cut's time, reaches about 2.3 m and names `diveRoll`. The dive roll is laid out with
       both hands ahead and the hips lifted before the knees tuck to the head. It holds the floor and the speed laws on
       every rig.
-    - Ceres's cube reads on gen-6 with the stylised-day light, the `wii` contrast, calm and wind, its palette its own,
-      the creator's light winning key by key; its characters are not inked unless the creator says so.
     - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.
