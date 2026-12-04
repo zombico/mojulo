@@ -89,6 +89,7 @@ arcade runner at full speed the frame a key goes down:
 | Z held | a walk, 1.5 m/s | the library's walk |
 | starting and stopping | about half a second up to the jog, a third of a second to a stop | at full speed or still the same frame |
 | A / D | a turn that builds in a fifth of a second, about 150° a second standing and a little over half that at a sprint | the same rate at every pace, snapped on |
+| the arms | both swing with the stride at every pace (the figure's `arms: 'swing'`) | the right arm carried low at its side at a run, as a fighter's is |
 
 The clips keep pace with the ground at every speed, so a start reads as a few quickening steps and a stop as a few
 slowing ones. The police run at 0.92 of the city's run (`LAW.chase.run`, about 5 m/s): they catch a jogging hero, and a

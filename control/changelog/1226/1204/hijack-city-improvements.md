@@ -18,6 +18,10 @@
 - **Hijack City's hero moves like a person.** It jogs at 3.8 m/s where it used to run at 5.5 from the first frame, and
   sprints at 6.5 with Shift. The police catch a jogging hero, and a sprinting one gets away. `hijackCityWorld({ foot:
   false })` is the arcade run.
+- **Both arms swing when a person runs.** A piloted hero's jog and sprint used to carry the right arm low at its side, as
+  a fighter carries a sheathed blade, with only the left arm swinging. A hero on `foot` now runs on its gait as minted,
+  both arms swinging with the stride. The word is the figure's `arms: 'swing'`, which `foot` sets on the hero it pilots.
+  A figure without it, and a hero with a blade in hand, run as they did.
 - **Hijack City's district takes its cube's own air and sky.** Where no locale, hill city or night names an air, it no
   longer lays a thin haze of its own over the cube's fog. Seen from over the district, that haze had washed the bay into
   a wall of sky: the frame law read 85 % of a vista as sky, against 31 % under the cube's fog. At street level the two

@@ -1,10 +1,12 @@
 // HOW THE HERO GOES ON FOOT (foot.js): the word read and refused, its rule, and the body that rule moves (rules-platform.js
 // `accel`, `turnRun`, `turnAccel`, `sprintClip`): a pace reached in steps, a turn that builds and widens with speed, the
-// sprint on its own clip; a rule without them as it was. The whole starter laid is the e2e tier's (jobsified.e2e).
+// sprint on its own clip, both arms swinging with the run (the figure's `arms`, world-scene.js); a rule without them as
+// it was. The whole starter laid is the e2e tier's (jobsified.e2e).
 import { describe, it, expect } from 'vitest';
 import { FOOT, readFoot, footRule } from './foot.js';
 import { hijackCityWorld } from './hijack-city.js';
 import { readGameworld } from './world.js';
+import { gameStages, stageLevelOrder } from './levels.js';
 import { composeLive } from '../worlds/controllable/compose.js';
 
 const CW = composeLive(), DT = 1 / 60;
@@ -33,6 +35,12 @@ describe('foot: how the hero goes on foot', () => {
   it('Hijack City goes on foot as a person, read by the book; foot: false is the arcade run', () => {
     expect(readGameworld(hijackCityWorld()).foot).toEqual(FOOT.person);
     expect(hijackCityWorld({ foot: false })).not.toHaveProperty('foot');
+  });
+
+  it('swings both arms: the hero it pilots plays its run as minted (`arms: \'swing\'`), the arcade run as it was', () => {
+    const hero = (foot) => { const W = hijackCityWorld({ locale: 'los-angeles', foot }), G = readGameworld(W); return stageLevelOrder(G, gameStages(W)[0], { ref: 'x', heroRef: 'h', title: 't' }).args.manifest.figures.hero; };
+    expect(hero('person').arms).toBe('swing');
+    expect(hero(false)).not.toHaveProperty('arms');
   });
 });
 

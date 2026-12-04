@@ -1512,7 +1512,10 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     // (AN ACTION HERO, the orbit and a blow: combat's guard and the run's stride, and its weapon sheathed out of combat
     // where the run made the sheathed hero, opts.sheathRef)
     const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
-    pilotPart = { figures: fighter ? fighter.figures : P.figures, entities: [fighter ? fighter.entity : A.entity], camera: camOf, events, ...(actionOrbit ? { lock: true } : {}) };
+    // (a hero on foot as a person, foot.js: its run swings both arms, the figure it plays `arms: 'swing'`; none, as it was)
+    const figs0 = fighter ? fighter.figures : P.figures, ent = fighter ? fighter.entity : A.entity, fn = ent.body?.figure;
+    const figures = footed && fn && figs0?.[fn] ? { ...figs0, [fn]: { ...figs0[fn], arms: 'swing' } } : figs0;
+    pilotPart = { figures, entities: [ent], camera: camOf, events, ...(actionOrbit ? { lock: true } : {}) };
     // (first person seats more than one only on a split screen: a view a seat, soul.frame=split)
     seatable = !look || cubeOfWorld(G).cube.soul?.frame === 'split';
   } else {
