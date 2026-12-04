@@ -63,35 +63,52 @@ Other MCP hosts: register the same `npx -y mojulo` stdio command.
 - **For a game, a home or an exhibit, a few questions first.** One at a time, only what you alone can answer, then it says back what it will make before it makes anything.
 - **Look, play, change it by asking.** Everything that uses what you changed changes with it.
 
-## What you can make
+## Worlds
 
-Start small and go as far as you like.
+A world is generated in layers, and each layer reads the ones before it, so the whole agrees without anyone holding it together by hand.
 
-- **3D objects.** Anything you can describe, at its real size, down to the pieces it is made of: a chest of drawers you can build, with its cut list, hardware list and assembly order; a bracket for your shelf; a Raspberry Pi case. Print it at true size as STL or 3MF.
-- **Game items.** Swords, staffs, shields and bows in a historical, elven or dwarven style; guns and knives, modern or from the future; karts, supercars, aircraft, spacecraft, boats, trains and walking mecha; the props that fill a level.
-- **Characters.** Heroes in a realistic, cartoon or anime look, with faces that act; hair, clothes, armour and gear fitted to the body; creatures and animals mid-stride. Rigged and animated. Bring a model of your own and it is rigged as a body or a mascot.
-- **Homes and rooms.** A room to redo, your house from a picture of its floor plan built to the inch, a house from nothing, a shop or a café, each room designed with furniture at true size.
-- **Worlds.** Terrain from a sentence in the look of a sixth- or seventh-generation console game, a historic city in its period, cities at real scale in the style of New York, Paris, London or Tokyo. Walk them in the browser, break them, score them and film them.
-- **3D exhibits.** A concept to show a class or a gallery, fitted to who comes and how long they have.
+- **The look comes from a sentence**, its colours worked out from what you say, around any colour you name.
+- **The hour moves the light, never the paint:** the same land at dawn, at noon and at dusk.
+- **The ground is read from the shape of the land:** the trail is path, the shore sand, a steep face bare rock, the foot of a cliff scree, the rock beneath breaking through the soil where it would.
+- **What lives there keeps to its ground:** trees, grass, flowers, rock plants on the scree, animals where they belong, in the world's own colours.
+- **Towns stand on that land, at that hour:** streets laid on the slope, buildings in the place's style, up to a whole city at real scale.
+- **Zones see each other:** each zone's far look is read from its own level, so what you see on the horizon stands where it really lies.
 
-## Games: from an idea to a first level you play
+The same recipe makes the same world on any machine; change one layer and the layers that read it follow. Walk them in the browser, break them, score them and film them.
 
-Bring an idea, a sketch, a map or a design document. In one session the agent takes it to a first level: who is in it, what the player does again and again, the level built, how it feels. Every level is played through to its win by the machine before you get it; whether it is the game you want is yours to say, by playing it.
+## Characters
 
-- **Start from a kind of game you know:** a platformer, a side-scrolling run and gun or beat-em-up, a metroidvania, a party or action RPG, a stealth mission, a first-person or arena shooter, flight and space combat, mech action, racing, fighting, sports, rhythm, puzzle, farming, tower defence, strategy, a board game, a pen-and-paper RPG. It is a template; the game is yours.
-- **Or say it in one sentence** and get a whole first game to change.
+- **Faces are generated, not picked.** An anime head drawn as that tradition draws one; a realistic head built from its parts, each feature one of a few named shapes chosen to agree on one character. Say what matters ("a soft chin, a classical nose") and the rest is rolled around it; the same seed is the same face every time. Realistic faces go to your engine ready to act.
+- **Body types change the skeleton:** heroic, saikyo (hulking but lean, its muscles dialled from a few shapes to every head), chibi. The flesh, the rig, the clothes and the animation all read it, so a costume fits every body and every move plays in each.
+- **The rest from words too:** a wardrobe of outfits designed as a costume designer would, gear in a historical, elven or dwarven style or guns in the finish you name, vehicles and mecha, creatures mid-stride. Rigged and animated. Bring a model of your own and it is rigged as a body or a mascot.
+
+## Gameplay
+
+Bring an idea, a sketch, a map or a design document. In one session the agent takes it to a first level you play.
+
+- **How it feels decides what game it is.** Top speed, how long a jump gathers, how long it hangs, how far you steer in the air, how long a roll keeps you safe: tune them one way for a platformer, another for a soulslike with no jump, committed blows and one stamina pool.
+- **The level follows the feel.** Every jump the hero can make is measured by playing its own movement, and the gaps and ledges are sized from it. Every level is played through to its win by the machine before you get it; whether it is the game you want is yours to say.
 - **It comes as a game:** a start screen, menus, a HUD, pause, results and the next level. Enemies from grunts to a boss; two to four players on one screen or split screen.
-- **Ship it** to the web or as a desktop app that runs offline, or hand its levels, characters and animation to a team's Godot, Unity, Unreal or Blender project.
+- **Any kind of game you know**, or one sentence and a whole first game to change.
+
+**Start with these templates**, each free to play in the browser: Terraformers: Warlords of Mars (mech action), Galaxy Boy & Astro Girl (run and gun), Fallen Angel (stylish action), Fable of Artesia (action adventure), Steel Serpents: Hidden Jericho (stealth), Ebon Spirits (a soulslike). Start from one by name: its structure and feel are kept, and the name, the hero, the world and the story are yours. [Play them](https://github.com/zombico/mojulo#start-with-these-templates).
 
 ## Take it with you
 
+Your game comes with its **game bible**, the book it is made from: the levels in order, the world map, the look of the land, the characters, the feel, the foes, the sound and the score, always in step with the game. Changes are targeted: change one thing and only what it touches is remade and comes back for another look; what you approved and did not touch stays as it was, and hand-made changes are left alone. Hand it to your engine again and only mojulo's own folder is replaced.
+
 - **Play it** in the browser, as a game folder for any web host, or as a desktop app that runs offline.
-- **Open it in your engine:** a Godot 4, Unity 6, Unreal 5 or Blender project with each level's materials, light, markers and cameras. Hand it over again after a change and your team's own work in the scene is kept.
+- **Open it in your engine:** a Godot 4, Unity 6, Unreal 5 or Blender project with each level's materials, light, markers and cameras.
 - **Use it in 3D tools:** `.glb` with rigs and animation, and OpenUSD, at true scale.
 - **Print it:** STL or 3MF at true size in millimetres, ready for your slicer.
 - **Watch and hear it:** flythroughs, turntables and films as video; music and sound effects as audio.
 
 Every export says plainly what did not make the trip. Whether it looks good is your call: nothing in mojulo claims a person has looked.
+
+## More than games
+
+- **Homes and rooms.** A room to redo, your house from a picture of its floor plan built to the inch, a house from nothing, a shop or a café, each room designed with furniture at true size.
+- **3D exhibits.** A concept to show a class or a gallery, fitted to who comes and how long they have.
 
 ## Where it runs
 

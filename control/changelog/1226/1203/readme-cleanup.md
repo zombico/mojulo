@@ -12,3 +12,10 @@
   (`landscape.json`), minted, shot from one camera, and the banner snapped over it in the mojulo-ai site's look.
 - The README media runners' `captureWorld` takes `frames` (the same camera drawn that many times, so a city's buildings
   are on the page) and hides the World page's orbit hint when it is written across several spans.
+- **The README is laid out as worlds, characters, then gameplay.** The 3D objects section is set aside, and homes, rooms and exhibits move to a short "More than games" after the export.
+  - Worlds opens the page and is told as procedural generation in layers, each reading the one before: the look from a sentence, the hour's light, the ground read from the land, what grows on it, towns on it, zones seen on each other's skylines.
+  - Characters shows two heads side by side (`docs/images/character-heads.jpg`: Artesia minted from her hero row with an anime head, Coral from his recipe with a realistic one). It says how faces are generated and shows one body recast as male, female, heroic, saikyo and chibi at their heights (`docs/images/body-types.jpg`, from the body-study panels). Outfits, gear and moves become one smaller row.
+  - Gameplay says how a feel's numbers make the game (a platformer's, a soulslike's) and how each level is sized from the hero's measured jumps. "Made with mojulo" becomes "Start with these templates": each game is a template a new game starts from, keeping its structure and feel while its name, hero, world and story are the person's.
+  - The export section opens on the game bible and on targeted changes: only what a change touches is remade and comes back for review, hand edits are left alone, and a re-handoff replaces only mojulo's own folder.
+  - The Steel Serpents alt text calls Coral "him", as his recipe does.
+  - The npm page follows the same order, in words.
