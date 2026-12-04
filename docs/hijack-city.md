@@ -50,6 +50,12 @@ The game ships with a title screen, a pause, a save and continue (the level's ow
 moments it is done), and a HUD drawn as a game draws one: the money in hand, the stars, the health in cells under the
 radar, the gun in hand while it is drawn.
 
+The radar and the map (M) find the way ([map-channel.js](../control/lib/graph/scene/channels/map-channel.js)): the route
+to where the guide points is drawn along the streets, found on the page round the map's blocks, lots, parks and water;
+the goal past the radar's rim is held on the rim the way it lies, its distance on the radar's bezel and by its name on
+the map; north rides the rim; you are the large arrow with a ring pinging out from it; and only the six cars nearest you
+are marked, never every one parked in the city.
+
 ## Opened in beats
 
 An open city that hands over everything on the first frame is a wall of choices before the player has a reason for any

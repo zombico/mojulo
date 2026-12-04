@@ -59,6 +59,10 @@
 // beat handed in by a runtime (combat-melee.js `input.beat`, worlds/controllable/saber-arts.js), taken only where a
 // moveset's tree has it (no fixture's does), and the special's keys take K (controls/schemes.js, beside the attack's J for
 // a saber hero's Moondragon). Each moves every such hash on its own; with both as they were, every one is back to its pin.
+// Re-pinned 2026-12-04 (a map's route): every fixture that embeds the mana-ui runtime. A map draws a `route` shape kind
+// in the look's accent (kernel.js MAP_KINDS, css.js), and the radar idiom takes a `label` (idioms-hud.js radar-corner),
+// each taken only by a map that draws one (no fixture's does). Checked: with kernel.js, css.js and idioms-hud.js as they
+// were, every moved hash is back to its pin.
 // Re-pinned 2026-12-01 (Galaxy Gear's buster): every fixture that embeds the controllable runtime. A PIERCING round
 // (combat-ranged.js `pierced`) strikes each body once and flies on, and the buster's tap fires `count` rounds a press
 // (buster.js), each taken only by a round or a buster that names it (no fixture's does). Checked: with combat-ranged.js

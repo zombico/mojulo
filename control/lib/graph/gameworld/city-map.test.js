@@ -74,6 +74,50 @@ describe('the city\'s map', () => {
   });
 });
 
+// THE PAGE'S FINDING (scene/channels/map-channel.js mapPage, run on a stub page): the way to the goal along the streets,
+// the goal's distance, the goal past the radar's rim held on it, north on the rim, and the few cars nearest her alone
+describe('the map finds the way', () => {
+  it('routes round a block to the goal, says how far, holds the goal on the radar\'s rim and marks only the nearest cars', () => {
+    const G = globalThis, saved = {}, names = ['window', 'document', 'requestAnimationFrame'];
+    for (const k of names) saved[k] = G[k];
+    const el = () => ({ classList: { toggle() {} }, appendChild() {}, set textContent(_) {}, set className(_) {} });
+    G.document = { createElement: el, head: el(), body: el(), getElementById: () => null };
+    G.requestAnimationFrame = () => 0;
+    // (a street grid 100 m a side: a wall of block from the top down to 20 m short of the bottom, her west of it, the goal east)
+    const M = { box: [0, 0], side: 100, views: ['plan'], corner: 'follow', zoom: 2, icons: CITY_MAP.icons, key: [], cars: true, markers: [],
+      shapes: [{ kind: 'road', x: 0, y: 0, w: 1, h: 1 }, { kind: 'block', x: 0.4, y: 0, w: 0.2, h: 0.8 }] };
+    const car = (i, x) => ({ id: `car${i}`, mount: { cab: true, pool: true }, transform: { pos: [x, 45, 0] } });
+    const me = { id: 'hero', transform: { pos: [20, 50, 0], heading: 0 } };
+    const W = { pilotId: 'hero', byId: { hero: me }, entities: [me, ...Array.from({ length: 10 }, (_, i) => car(i, 21 + i))] };
+    try {
+      G.window = { addEventListener() {}, __mojCtrl: { world: W }, __mojGuide: { view: () => ({ goal: { say: 'Meet Vince', at: [80, 50, 0] } }) } };
+      const ui = { runtime: () => ({ glyphs() {}, input() {}, open() {}, close() {} }), mount() {}, readPath: () => undefined };
+      const api = mapPage(M, ui, {}, '');
+      api.open();
+      const S = api.state.map, way = S.shapes.filter((q) => q.kind === 'route');
+      expect(way.length).toBeGreaterThanOrEqual(3);
+      // (never through the block: round it, by the gap at its foot)
+      const e = 0.002;
+      for (const q of way) expect(q.x < 0.6 - e && q.x + q.w > 0.4 + e && q.y < 0.8 - e && q.y + q.h > 0).toBe(false);
+      expect(way.some((q) => q.y + q.h > 0.8)).toBe(true);
+      // (its ends hers and the goal's)
+      const ends = way.flatMap((q) => [[q.x, q.y], [q.x + q.w, q.y + q.h]]), near = (x, y) => ends.some(([a, b]) => Math.hypot(a - x, b - y) < 0.03);
+      expect(near(0.2, 0.5)).toBe(true); expect(near(0.8, 0.5)).toBe(true);
+      // (how far, on the radar and by the goal's words)
+      expect(S.dist).toBe('60 m');
+      expect(S.all.find((m) => m.kind === 'goal').label).toBe('Meet Vince · 60 m');
+      // (the goal past the radar's rim held on it, the way it lies; north on the rim above her)
+      const rim = 0.42 / M.zoom, g = S.radar.find((m) => m.kind === 'goal'), n = S.radar.find((m) => m.label === 'N');
+      expect(Math.hypot(g.x - 0.2, g.y - 0.5)).toBeCloseTo(rim, 3); expect(g.x).toBeGreaterThan(0.2);
+      expect(n.x).toBe(0.2); expect(n.y).toBeCloseTo(0.5 - rim, 4);
+      // (six cars, the nearest)
+      const cars = S.all.filter((m) => m.icon === CITY_MAP.icons.car);
+      expect(cars).toHaveLength(6);
+      expect(Math.max(...cars.map((m) => m.x))).toBeCloseTo(0.26, 3);
+    } finally { for (const k of names) { if (saved[k] === undefined) delete G[k]; else G[k] = saved[k]; } }
+  });
+});
+
 describe('mana-ui once a page, and legends that say their keys', () => {
   it('a page with the HUD and a screen carries the runtime once; each host names it; the HUD alone carries its own', async () => {
     const { emitThreeWorld } = await import('../scene/scene-three.js');

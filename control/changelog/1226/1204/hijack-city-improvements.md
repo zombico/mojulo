@@ -41,3 +41,10 @@
   and Vince stands at the shop farthest from it: about 900 m away, a kilometre's drive, where he stood a short drive
   from the evoked corner. A geocity's `start: 'far'` and an errand's `meet: 'far'` place them; `hijackCityWorld({ vince:
   'near' })` keeps the old layout.
+- **The radar and the map find the way.** A played city's map draws the route to where the guide points, along its
+  streets (a mana-ui map's new `route` shape kind), on the radar and on the map opened with M. The goal says how far it
+  is: on a pill on the radar's bezel and after its name on the map. Past the radar's edge it is held on the rim, pointing
+  the way it lies, with north marked on the rim too. You are a larger arrow with a ring pinging out from it. Only the six
+  cars nearest you are marked, where every parked car in the city buried the map. The radar is larger and sits clear of
+  the health strip, and a zoomed map stops at the city's edge. Markers on any map were measured by the map's own box,
+  so on the radar they shrank to specks; they now take the screen's size.
