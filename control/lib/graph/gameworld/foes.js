@@ -90,6 +90,7 @@ import { fieldOf } from './casting.js';
 import { settingOfGame } from './cast-setting.js';
 import { rowFoe } from './hero-rows.js';
 import { FOE_WALKS } from './foe-families.js';
+import { struckBody, struckMoves } from './struck.js';
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon', 'downs', 'hp'];
@@ -460,7 +461,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     const e = {
       id: p.id, team: T.team ?? 'foes',
       rule: { ...moving, standoff: DRAGON_BODY.standoff, collideHeight: DRAGON_BODY.height, collideRadius: DRAGON_BODY.radius, boss: bossRule(row, { seed: 1, first: 2.5, figures: { [DRAGON_RISE.look]: risen }, ...(more.arena ? { arena: { ...more.arena } } : {}) }), mind: { ...(f.entity.rule.mind ?? {}), ...bossMind(row), rank: 'boss' } },
-      body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: DRAGON_BODY.radius, egg: { ...DRAGON_BODY.egg }, hpBar: 'none' },
+      body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: DRAGON_BODY.radius, egg: { ...DRAGON_BODY.egg }, hpBar: 'none', ...struckBody(G) },
       transform: { pos: p.at, heading: p.heading ?? 0 },
     };
     part.entities.push(e);
@@ -477,6 +478,8 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   // page builds each body its own rig from one pack; a game's own figure, made per body, keeps the body's name)
   const fig = !figure && p.eid ? `foe-${p.eid}` : p.id;
   const b = figureFor(G, C, part, fig, p.eid, p.entry, f, { ref, figure });
+  // (a STRUCK game's foe reels on its hit, never its broken guard: gameworld/struck.js struckMoves)
+  if (part.figures[fig]) part.figures[fig] = struckMoves(G, part.figures[fig]);
   // its MODES (`becomes`): each a figure of its own on the same stick figure, its health and its class's rule; only the
   // last, layer 0, dies (worlds/controllable/vanish.js), so the death is the last's
   const B = G ? bestiaryOf(G) : null, chain = B && p.eid && p.entry.becomes !== undefined ? modeChain(B, p.eid) : null;
@@ -506,7 +509,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     // (its hp bar over it only while the hero targets it, clear of its body: the World page's foe bars)
     // (and a rim of light round it while it is the one targeted, in the world's accent: the page's target rim)
     // (its base STATES, born in: foes/states.js, carried by layer 0 and so by every mode it wears)
-    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', targetRim: C.rim, ...(gaitRouted(G) ? { targetRimOn: 'lock' } : {}), ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...(T.body || {}) },
+    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', targetRim: C.rim, ...(gaitRouted(G) ? { targetRimOn: 'lock' } : {}), ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...struckBody(G), ...(T.body || {}) },
     transform: { pos: p.at, heading: p.heading },
     ...(more.dormant ? { dormant: true } : {}),
     // (one kept away until it is brought, and where it may be set down then: the law's police, levels.js policeCast)

@@ -503,7 +503,8 @@ export const POLES = Object.freeze({
         ],
         cancel: 4, buffer: 10, root: 'stop', air: false,
       },
-      hit: { hitstop: { base: 3, perMs: 0.5, max: 10 }, stun: { model: 'rule', base: 0.45, decay: 0.85, min: 0.12 } },
+      // (`struck`: a foe a blow lands on flashes red and is jolted back along the blow, over its reel: gameworld/struck.js)
+      hit: { hitstop: { base: 3, perMs: 0.5, max: 10 }, stun: { model: 'rule', base: 0.45, decay: 0.85, min: 0.12 }, struck: true },
       charge: { kind: 'heavy', levels: [45], show: 30, stance: true, move: 0.35, air: false, at: [
         { take: 'cross', startup: 10, snap: 3, active: 6, recovery: 24, wings: { wind: 1.8, after: 1.6 }, lunge: 0.2, force: { gain: 10, lift: 10 }, tags: ['heavy', 'spin'], armor: { by: ['heavy'] } },
       ] },

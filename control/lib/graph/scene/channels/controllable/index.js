@@ -1262,6 +1262,16 @@ function __updateGearLines() {
   const figHasSquash = (entities || []).some((e) => e && e.rule && e.rule.takes && e.rule.takes.squash > 0);
   // a body that flashes when struck (its body's `hitTint`, an Ebon Praetor's): emitted only when some body says it
   const figHitTint = (entities || []).some((e) => e && e.body && typeof e.body.hitTint === 'string');
+  // (and WASHED that colour, its body's `hitWash` (0..1, gameworld/struck.js), so a green goblin struck red reads red,
+  // never olive: a lit body's own colour (its vertex colours and map with it) dimmed by the wash and the tint given back
+  // as light; an unlit one's (a toon figure's, its colour all a multiplier on its corners') multiplied by the tint
+  // cubed and brightened, which keeps the tint's own channel and starves the others, green skin and dark leather alike
+  // turned red; held whole the first two frames and gone with the flash, the starved channels given back last so the
+  // fade runs through a darker red, never through olive; emitted only when some body says it)
+  const figHitWash = figHitTint && (entities || []).some((e) => e && e.body && e.body.hitWash > 0);
+  // a body that JOLTS when struck (its body's `jolt`, gameworld/struck.js): the whole figure snapped back from the blow and
+  // eased home, over what it was playing; emitted only when some body says it
+  const figJolt = (entities || []).some((e) => e && e.body && e.body.jolt && typeof e.body.jolt === 'object');
   // a hero's WALL SLIDE drawn against its wall (rules-platform.js `takes.wall`, its hug measured off the figure,
   // worlds/world-scene.js): while it clings the body is drawn that much nearer the wall. No rule carries one ⇒ not a byte
   const figHasHug = (entities || []).some((e) => e && e.rule && e.rule.cling && e.rule.cling.hug > 0);
@@ -2828,6 +2838,26 @@ ${figHasHeroJuice ? `    if (rj.J.hero) __rjHero(rj, e, F, d);
   }
   __rjPools(d);
 }
+` : ''}${figJolt ? `// STRUCK (a body's \`jolt\`: { s, deg, back }, gameworld/struck.js): a blow landed on it (its hitFlash) snaps the whole
+// figure back from the one who struck it, tilted \`deg\` about its feet and set \`back\` metres along the blow, at once (in a
+// twenty-fifth of a second) and eased home over \`s\` seconds, so a hit is seen to land as the tint shows it. Seen only: the
+// body's place and its mind are the engine's. Never on a body down. → { q, d } in the figure's own frame, or null
+const __jtH = new THREE.Vector3(), __jtAx = new THREE.Vector3();
+function __rigJolt(e, rig) {
+  const J = e.body.jolt, t = __world.time - e.hitFlash, S = J.s > 0 ? J.s : 0.3;
+  if (!(e.hitFlash >= 0) || t < 0 || t >= S || e.downed) return null;
+  const k = t < 0.04 ? t / 0.04 : Math.pow(1 - (t - 0.04) / Math.max(1e-3, S - 0.04), 2);
+  // the blow's way: from the one who struck it, else straight back from its facing
+  const A = e.lastHitBy != null ? __world.byId[e.lastHitBy] : null, h = e.transform.heading || 0;
+  let px = A && A.transform ? e.transform.pos[0] - A.transform.pos[0] : -Math.cos(h), py = A && A.transform ? e.transform.pos[1] - A.transform.pos[1] : -Math.sin(h);
+  const pl = Math.hypot(px, py); if (pl < 1e-6) { px = -Math.cos(h); py = -Math.sin(h); } else { px /= pl; py /= pl; }
+  // (into the figure's frame: it faces +y, turned by its heading and the rig's yaw)
+  const th = h + rig.yaw, c = Math.cos(th), sn = Math.sin(th), lx = c * px + sn * py, ly = -sn * px + c * py;
+  const R = rig.jt || (rig.jt = { q: new THREE.Quaternion(), d: [0, 0, 0] });
+  R.q.setFromAxisAngle(__jtAx.set(-ly, lx, 0), (J.deg > 0 ? J.deg : 12) * Math.PI / 180 * k);
+  const b = (J.back > 0 ? J.back : 0.1) * k; R.d[0] = lx * b; R.d[1] = ly * b;
+  return R;
+}
 ` : ''}${figHasLive ? `// THE LIVE VEHICLE (car-designer/racer.js \`live\`): the drive rule's facts, exaggerated, as bone overlays. Springs
 // per rig (rig.lv): the lean out of a turn, the pitch (a squat on the throttle, a dive on the brake), the bounce of a
 // landing (a damped spring), an engine's idle shiver; the front wheels' steer, the steering wheel's turn, a mast's
@@ -3203,6 +3233,7 @@ ${camera && camera.rule === 'side-map' ? `  // (on a side map, a body with nothi
     }
   }
 ${figHasLive ? `  const LV = fig.live ? __rigLive(e, rig, dt) : null;
+` : ''}${figJolt ? `  const JT = e.body && e.body.jolt ? __rigJolt(e, rig) : null;
 ` : ''}${figHasLayers ? `  const PL = e.body && e.body.layers ? __poseLayers(e, fig, dt) : null;
 ` : ''}${busterOn ? `  const BS = __busterSwap(e, fig, rig, dt), BA = __busterArm(e, fig, rig, dt);
 ` : ''}${talkJaw ? `  // (a line it says on the landmark head: its jaw's degrees on the line's clock, while the scene channel plays it)
@@ -3311,6 +3342,8 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
       mesh.matrix.compose(__rigV, __rigQA, __rigS.setScalar(bs));
       continue;
     }
+` : ''}${figJolt ? `    // (STRUCK: the whole body tilted about its feet away from the blow and set back along it, __rigJolt)
+    if (JT) { __jtH.set(__rigPA[0], __rigPA[1], __rigPA[2]).applyQuaternion(JT.q); __rigPA[0] = __jtH.x + JT.d[0]; __rigPA[1] = __jtH.y + JT.d[1]; __rigPA[2] = __jtH.z; __rigQA.premultiply(JT.q); }
 ` : ''}${figPlants ? `    // (a leg's bone held for the feet on the ground, set after the loop: __plantFeet)
     if (rig.plant && rig.plant.at[bi] !== undefined) { rig.plant.q[bi].copy(__rigQA); const X = rig.plant.p[bi]; X[0] = __rigPA[0]; X[1] = __rigPA[1]; X[2] = __rigPA[2]; continue; }
 ` : ''}    // M·v = head' + q·(v − restHead)  →  compose(position = head' − q·restHead, q, 1)
@@ -3355,12 +3388,13 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
     // and hides the blow; an unlit one's colour turned to it and brightened, its own given back after)
     if (k > 0) { const c = (rig.__tints || (rig.__tints = {}))[hex] || (rig.__tints[hex] = new THREE.Color(hex));
       each((mt) => { if (mt.emissive) { if (mt.userData.em0 == null) mt.userData.em0 = mt.emissive.getHex(); mt.emissive.copy(c).multiplyScalar(k * 0.3); }
-        else { if (mt.userData.co0 == null) mt.userData.co0 = mt.color.getHex(); mt.color.setRGB(1 + k * (3 * c.r - 1), 1 + k * (3 * c.g - 1), 1 + k * (3 * c.b - 1)); } });
+        else { if (mt.userData.co0 == null) mt.userData.co0 = mt.color.getHex(); mt.color.setRGB(1 + k * (3 * c.r - 1), 1 + k * (3 * c.g - 1), 1 + k * (3 * c.b - 1)); } });${figHitWash ? `
+      if (e.body.hitWash > 0 && !(kb > 0)) { const tw = __world.time - e.hitFlash, w = Math.min(1, e.body.hitWash) * (tw < 0.08 ? 1 : Math.max(0, 1 - (tw - 0.08) / 0.12)); each((mt) => { if (!mt.color) return; if (mt.userData.co0 == null) mt.userData.co0 = mt.color.getHex(); if (mt.emissive) { mt.color.setHex(mt.userData.co0).multiplyScalar(1 - w); mt.emissive.copy(c).multiplyScalar(Math.max(k * 0.3, w)); } else { const q = (x) => 1 + (x >= 0.5 ? w : Math.pow(w, 0.4)) * (6 * x * x * x - 1); mt.color.setRGB(q(c.r), q(c.g), q(c.b)); } }); }` : ''}
       rig.__tinted = true;
       // (drawn whole while it flashes: a blow taken leaves the body invincible, and its shimmer would hide the flash; the
       // shimmer takes up after it)
       if (e.invincible) each((mt) => { mt.opacity = 1; mt.transparent = false; }); }
-    else if (rig.__tinted) { each((mt) => { if (mt.emissive && mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); if (!mt.emissive && mt.userData.co0 != null) mt.color.setHex(mt.userData.co0); }); rig.__tinted = false; }
+    else if (rig.__tinted) { each((mt) => { if (mt.emissive && mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); if (${figHitWash ? '' : '!mt.emissive && '}mt.userData.co0 != null) mt.color.setHex(mt.userData.co0); }); rig.__tinted = false; }
   }` : ''}
 }
 // CONSOLIDATED weapon toggle (R15): a loadout slot may name a show tag instead of a per-weapon
