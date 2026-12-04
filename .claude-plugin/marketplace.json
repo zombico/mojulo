@@ -1,0 +1,18 @@
+{
+  "name": "mojulo",
+  "description": "The mojulo plugin, published by Franz Ombico from the zombico/mojulo repository: skills that run mojulo, a 3D creative studio, from your terminal.",
+  "owner": {
+    "name": "Franz Ombico",
+    "url": "https://mojulo.ai"
+  },
+  "plugins": [
+    {
+      "name": "mojulo",
+      "source": "./plugins/mojulo",
+      "description": "Turn Claude into a 3D creative studio: 3D objects, characters, environments, interactive worlds and even playable games, made by asking and kept on your machine. Play them in the browser or on your desktop, print them as STL/3MF, or open them in Godot, Unity, Unreal or Blender. No account, no external telemetry.",
+      "author": {
+        "name": "Franz Ombico"
+      }
+    }
+  ]
+}

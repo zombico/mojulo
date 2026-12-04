@@ -1,0 +1,29 @@
+# Mojulo for Claude
+
+Turn Claude into a 3D creative studio: 3D objects, characters, environments, interactive worlds and even playable
+games, made by asking and kept on your machine. Play them in the browser or on your desktop, print them as STL or
+3MF, or open them in Godot, Unity, Unreal or Blender. No account, no external telemetry.
+
+## How it runs
+
+This plugin is skills only. When you ask for something, Claude runs mojulo 3.2.1 from npm in your terminal
+(`npx -y mojulo@3.2.1 …`), asking you before each command. npm downloads it the first time; your work is kept
+in `~/.mojulo/` on your computer. It needs Claude Code (or a Cowork session) and Node.js 22 or later; a claude.ai
+chat has no terminal, so there Claude will tell you it cannot run.
+
+Start by asking for a character, a game, an object, a 3D exhibit, or a home or a room.
+
+## Mojulo as tools
+
+Mojulo's own plugin runs it as a local MCP server instead (no command per step, and a dashboard to see your work):
+
+```
+/plugin marketplace add zombico/mojulo
+/plugin install mojulo@mojulo
+```
+
+Both keep your work in the same place, `~/.mojulo/`.
+
+## More
+
+Source, license (Apache-2.0) and the full guide: https://github.com/zombico/mojulo
