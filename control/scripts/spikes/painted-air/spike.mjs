@@ -34,6 +34,8 @@ const VARIANTS = {
   today: { says: 'the game\'s own cube on gen-7, the ink as it is', cube: (c) => ({ ...c, era: 'gen-7' }), register: null, ink: null },
   airy: { says: 'the bright meadow\'s air, a strong soft rim, the cast cel-lit, a thin soft ink', cube: AIRY, hour: 'afternoon', register: 'anime', ink: { colour: '#4a3a52', width: 0.0035 } },
   'airy-bare': { says: 'the same, no ink: the rim alone edges the cast', cube: AIRY, hour: 'afternoon', register: 'anime', ink: false },
+  // (a softer rim, wider and fainter, so the edge reads as light round the figure and not a drawn line)
+  'airy-soft': { says: 'no ink, a softer wider rim', cube: (c) => ({ ...AIRY(c), light: { rim: { strength: 0.7, power: 1.4 } } }), hour: 'afternoon', register: 'anime', ink: false },
 };
 
 const { SketchRepository } = await import('@/lib/db/repositories/sketches');
