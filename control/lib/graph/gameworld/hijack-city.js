@@ -108,6 +108,10 @@ export const HIJACK_BEAT = 2;
 /** How many stars are hidden round the district (gameworld/hidden-stars.js): found by looking, kept in the bag. */
 export const HIJACK_HIDDEN = 10;
 
+/** How its hero goes on foot (gameworld/foot.js): a person, its jog and its sprint quicker than the preset's, so the
+ *  athlete's long stride (its `reach`) is run at a pace that carries it, its legs turning over as a runner's do. */
+export const HIJACK_FOOT = Object.freeze({ from: 'person', jog: 4.8, sprint: 7.5 });
+
 export const HIJACK_SHIFTS = Object.freeze([
   Object.freeze({ id: 'bin-round', name: 'Bin round', vehicle: 'garbage', repeat: true, reward: Object.freeze([Object.freeze({ item: 'coin', n: 40 })]) }),
   Object.freeze({ id: 'heavy-haul', name: 'Heavy vehicle call', vehicle: 'heavy', repeat: true, reward: Object.freeze([Object.freeze({ item: 'coin', n: 60 })]) }),
@@ -171,7 +175,7 @@ export const HIJACK_ENTER = Object.freeze(['arcade', 'house', 'library', 'aquari
 export const HIJACK_MINIGAMES = Object.freeze([Object.freeze({ game: 'blocks', where: 'inside' }), Object.freeze({ game: 'match', where: 'inside' }),
   // (a line cast off the dock's quay, past the crane: its keeper an old hand at the water's edge)
   Object.freeze({ game: 'fishing', where: 'quay' })]);
-export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, foot = 'person', crowd = 'none', vince = 'far', grass = false } = {}) {
+export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, foot = HIJACK_FOOT, crowd = 'none', vince = 'far', grass = false } = {}) {
   // (`locale`: where it is, gameworld/locales.js: its suburbs' register, the part of town it stands in, its light, sky,
   // air and grade; every word the person names over it wins. None: the starter as it always was)
   const L = locale === null ? null : localeOf(locale), word = named ?? L?.district ?? 'downtown', register = own ?? L?.register ?? null;
@@ -211,7 +215,9 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
     ...(N?.grade ?? L?.grade ? { grade: N?.grade ?? L.grade } : {}),
     characters: {
       direction: { tradition: 'western' },
-      hero: { looks: { body: { cast: 'male' }, underlayer: { type: 'outfit', style: 'streetwear' } }, motion: { vibe: ['bold', 'athletic'] }, actions: { idiom: 'city-stalker-like' } },
+      // (streetwear with its trousers TAPERED, not wide, outfit/principles.js TROUSER_CUTS; an athlete's run carried compact,
+      // its arms swung short, hero-vibe.js `arms`)
+      hero: { looks: { body: { cast: 'male' }, underlayer: { type: 'outfit', style: 'streetwear', language: { bottom: { cut: 'tapered', fit: 'eased' } } } }, motion: { vibe: ['bold', 'athletic', 'compact'] }, actions: { idiom: 'city-stalker-like' } },
     },
     // (on foot a person: a jog on the key, Shift to sprint, a few steps to its pace and to a stop, a turn that builds
     // and widens with speed; gameworld/foot.js)

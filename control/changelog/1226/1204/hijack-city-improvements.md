@@ -68,3 +68,10 @@
   cars nearest you are marked, where every parked car in the city buried the map. The radar is larger and sits clear of
   the health strip, and a zoomed map stops at the city's edge. Markers on any map were measured by the map's own box,
   so on the radar they shrank to specks; they now take the screen's size.
+- **The hero's run covers ground.** On foot the hero jogs at 4.8 m/s and sprints at 7.5, from 3.8 and 6.5
+  (`HIJACK_FOOT`). Its run and sprint step by the distance their clips actually travel (a platform rule's `gaitFit:
+  'run'`, measured off the packed clips by `gaitFit`'s new `sprints` option), so the feet no longer slide ahead of the
+  ground. Its arms swing short: a new `arms` motion axis (tight to loose) and the `compact` vibe word on it take an
+  athletic jog's arm swing from about 61° to 42°, and its sprint's from 70° to 48°.
+- **The hero's trousers are tapered.** It wears streetwear with the card's wide trousers cut tapered and eased
+  (`language: { bottom: … }` over the style card); the streetwear card itself is unchanged.

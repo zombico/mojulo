@@ -1988,10 +1988,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           }
           // A FOE'S GAIT FITTED TO ITS BODY (`rule.gaitFit`, a routed rail's foes, gameworld/foe-families.js): its run and
           // its walk measured off the clips this figure plays them with (figures/clip-travel.js) at the body's scale, so its
-          // feet plant where the clip plants them, walking or running. None asks ⇒ as it was
+          // feet plant where the clip plants them, walking or running. None asks ⇒ as it was. (`'run'`, a hero on foot,
+          // gameworld/levels.js: its run and its sprint measured, the walk the library's own)
           if ((payload.entities || []).some((e) => e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name)) {
             const { gaitFit } = await import('@/lib/graph/gameworld/foe-families.js'), F = payload.figures[name] ?? figure;
-            payload.entities = payload.entities.map((e) => (e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, ...gaitFit(F, e.body.scale ?? 1) } } : e));
+            payload.entities = payload.entities.map((e) => (e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, ...gaitFit(F, e.body.scale ?? 1, e.rule.gaitFit === 'run' ? { walks: false, sprints: true } : undefined) } } : e));
           }
           continue;
         }

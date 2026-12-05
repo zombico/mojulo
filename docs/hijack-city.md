@@ -94,21 +94,24 @@ What no beat names is open from the start. `hijackCityWorld({ unlocks: false })`
 
 ## On foot
 
-The hero goes on foot as a person does (`foot: 'person'`, [foot.js](../control/lib/graph/gameworld/foot.js)), not as an
-arcade runner at full speed the frame a key goes down:
+The hero goes on foot as a person does ([foot.js](../control/lib/graph/gameworld/foot.js)), not as an arcade runner at
+full speed the frame a key goes down. Its numbers are a person's with a quicker jog and sprint (`HIJACK_FOOT`), so the
+athlete's long stride is run at a pace that carries it; `foot: 'person'` is the preset's 3.8 and 6.5 m/s:
 
 | | A person (`foot`) | The arcade run (`foot: false`) |
 | --- | --- | --- |
-| W | a jog, 3.8 m/s | the city's run, 5.5 m/s |
-| Shift held, going forward | a sprint, 6.5 m/s, on the sprint's own clip | nothing |
+| W | a jog, 4.8 m/s | the city's run, 5.5 m/s |
+| Shift held, going forward | a sprint, 7.5 m/s, on the sprint's own clip | nothing |
 | Z held | a walk, 1.5 m/s | the library's walk |
 | starting and stopping | about half a second up to the jog, a third of a second to a stop | at full speed or still the same frame |
 | A / D | a turn that builds in a fifth of a second, about 150° a second standing and a little over half that at a sprint | the same rate at every pace, snapped on |
-| the arms | both swing with the stride at every pace (the figure's `arms: 'swing'`) | the right arm carried low at its side at a run, as a fighter's is |
+| the arms | both swing with the stride at every pace (the figure's `arms: 'swing'`), carried compact: short of a sprinter's pump (the `compact` vibe) | the right arm carried low at its side at a run, as a fighter's is |
 
 The clips keep pace with the ground at every speed, so a start reads as a few quickening steps and a stop as a few
-slowing ones. The police run at 0.92 of the city's run (`LAW.chase.run`, about 5 m/s): they catch a jogging hero, and a
-sprinting one gets away. The runtime is the platform rule's (`accel`, `decel`, `turnRun`, `turnAccel`, `sprintClip`:
+slowing ones. The run's and the sprint's strides are measured off the clips the page packs (the rule's `gaitFit: 'run'`,
+[foe-families.js](../control/lib/graph/gameworld/foe-families.js) `gaitFit`), so a foot plants where it lands rather
+than sliding ahead of the ground. The police run at 0.92 of the city's run (`LAW.chase.run`, about 5 m/s): they gain on a
+jogging hero slowly, and a sprinting one gets away. The runtime is the platform rule's (`accel`, `decel`, `turnRun`, `turnAccel`, `sprintClip`:
 [rules-platform.js](../control/lib/graph/worlds/controllable/rules-platform.js)); any world can say `foot`, and its
 numbers can be named one by one over the preset (`foot: { sprint: 7, turnRun: 1.2 }`).
 
@@ -117,7 +120,9 @@ numbers can be named one by one over the preset (`foot: { sprint: 7, turnRun: 1.
 The starter's `HIJACK_GROWS` names what a person changes first, each a key of the world:
 
 - **name**: the game's own title (the rail's name is ours; the game's is theirs).
-- **characters**: the hero (create_character words: body, clothes, how it moves).
+- **characters**: the hero (create_character words: body, clothes, how it moves): a male cast in streetwear, its
+  trousers tapered (`language: { bottom: { cut: 'tapered' } }` over the card's wide ones), moving `bold`, `athletic` and
+  `compact` (a runner's stride, its arms swung short).
 - **levels**: the district by a word, `HIJACK_DISTRICTS` (`hijackCityWorld({ district })`): `downtown` (the starter's
   own: the metro's core, its towers, podiums and square, the frame round it), `inner-city` (a Northeast metro's frame: brick walk-ups, four-storey low-rises and main streets among its
   midrises) or `suburbs` (its outskirts: colonials, garden apartments, walk-ups); its suburbs' register

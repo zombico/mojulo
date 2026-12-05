@@ -56,6 +56,12 @@ describe('Hijack City', () => {
     expect(() => readGameworld({ ...W, style: { ...W.style, finish: { glow: 1 } } })).toThrow(/style\.finish/);
   });
 
+  it('its hero wears streetwear with tapered trousers, not wide, and runs compact: an athlete\'s run, its arms swung short', () => {
+    const H = readGameworld(hijackCityWorld()).characters.hero;
+    expect(H.looks.underlayer).toMatchObject({ style: 'streetwear', language: { bottom: { cut: 'tapered' } } });
+    expect(H.motion.vibe).toEqual(expect.arrayContaining(['athletic', 'compact']));
+  });
+
   it('its parks grow no grass field (geocity grass: false), the groundskeeping job\'s lawns its own; grass: true grows it', () => {
     const geo = (W) => Object.values(W.levels)[0].geocity;
     expect(geo(hijackCityWorld()).grass).toBe(false);

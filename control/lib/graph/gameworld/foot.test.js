@@ -4,7 +4,7 @@
 // it was. The whole starter laid is the e2e tier's (jobsified.e2e).
 import { describe, it, expect } from 'vitest';
 import { FOOT, readFoot, footRule } from './foot.js';
-import { hijackCityWorld } from './hijack-city.js';
+import { hijackCityWorld, HIJACK_FOOT } from './hijack-city.js';
 import { readGameworld } from './world.js';
 import { gameStages, stageLevelOrder } from './levels.js';
 import { standFoe } from './foes.js';
@@ -33,8 +33,12 @@ describe('foot: how the hero goes on foot', () => {
     expect(footRule(null)).toBeNull();
   });
 
-  it('Hijack City goes on foot as a person, read by the book; foot: false is the arcade run', () => {
-    expect(readGameworld(hijackCityWorld()).foot).toEqual(FOOT.person);
+  it('Hijack City goes on foot as a person, quicker than the preset, read by the book; foot: false is the arcade run', () => {
+    const F = readGameworld(hijackCityWorld()).foot;
+    expect(F).toEqual({ ...FOOT.person, jog: HIJACK_FOOT.jog, sprint: HIJACK_FOOT.sprint });
+    expect(F.jog).toBeGreaterThan(FOOT.person.jog);
+    expect(F.sprint).toBeGreaterThan(FOOT.person.sprint);
+    expect(readGameworld(hijackCityWorld({ foot: 'person' })).foot).toEqual(FOOT.person);
     expect(hijackCityWorld({ foot: false })).not.toHaveProperty('foot');
   });
 
@@ -57,6 +61,12 @@ describe('foot: how the hero goes on foot', () => {
     const hero = (foot) => { const W = hijackCityWorld({ locale: 'los-angeles', foot }), G = readGameworld(W); return stageLevelOrder(G, gameStages(W)[0], { ref: 'x', heroRef: 'h', title: 't' }).args.manifest.figures.hero; };
     expect(hero('person').arms).toBe('swing');
     expect(hero(false)).not.toHaveProperty('arms');
+  });
+
+  it('its hero runs and sprints on the strides its clips travel (`gaitFit: \'run\'`), so its feet plant at any pace', () => {
+    const rule = (foot) => { const W = hijackCityWorld({ locale: 'los-angeles', foot }), G = readGameworld(W); return stageLevelOrder(G, gameStages(W)[0], { ref: 'x', heroRef: 'h', title: 't' }).args.manifest.entities.find((e) => e.body?.figure === 'hero')?.rule; };
+    expect(rule(undefined)).toMatchObject({ gaitFit: 'run', sprintClip: true, speed: HIJACK_FOOT.jog, sprintSpeed: HIJACK_FOOT.sprint });
+    expect(rule(false) ?? {}).not.toHaveProperty('gaitFit');
   });
 });
 

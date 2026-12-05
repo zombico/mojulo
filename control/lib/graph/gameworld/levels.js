@@ -1498,10 +1498,11 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     // the world's feel (feel/lower.js): its template's card lowered over the hero's platform rule, the camera's way of
     // moving kept; no feel, the hero's own rule as it was
     const written = G.feel ? feelRule(G.feel) : null;
-    // (how the hero goes on foot, foot.js: a person's pace and weight laid over the feel's, its sprint on its own clip;
-    // none, the rule as it was)
+    // (how the hero goes on foot, foot.js: a person's pace and weight laid over the feel's, its sprint on its own clip,
+    // its run's and its sprint's strides measured off the clips the page packs, `gaitFit: 'run'` (worlds/world-scene.js),
+    // so its feet plant where they land at any pace; none, the rule as it was)
     const footed = footRule(G.foot);
-    const rule0 = footed ? { ...(written ?? {}), ...footed, sprintClip: true, ...(camRule ?? {}) } : written ? { ...written, ...(camRule ?? {}) } : camRule, struck = strikeWindow(G, rule0);
+    const rule0 = footed ? { ...(written ?? {}), ...footed, sprintClip: true, gaitFit: 'run', ...(camRule ?? {}) } : written ? { ...written, ...(camRule ?? {}) } : camRule, struck = strikeWindow(G, rule0);
     // (a feel that asks for its takes: the hero plays its own jumps on the rule's flight, feel/lower.js TAKES)
     // (the card's own jumps over them where it names any: a run-and-gun hero's poised jump, feel/lower.js takesOfCard)
     const takes = G.feel && readFeel(G.feel).takes ? takesOfCard(feelCard(G.feel)) : null;
