@@ -49,8 +49,9 @@ export function warmWatch(W) {
     if (t0 === null) { t0 = t; say({ moj: W.loading, progress: W.progress, step: 'warming up' }); }
     if (last !== null) { D.push(t - last); if (D.length > W.frames) D.shift(); }
     last = t;
-    // (a land still placing its grass, form-land.js __formReady, is not warm however steady its frames: up to landMost)
-    const land = window.__formReady !== false;
+    // (a land still placing its grass, form-land.js __formReady, is not warm however steady its frames: up to landMost;
+    // nor a page whose shaders are still being built ahead, its frames not drawn, scene-three.js __mojLoop)
+    const land = window.__formReady !== false && window.__mojCompiling !== true;
     if ((land && ((D.length === W.frames && Math.max(...D) <= W.ratio * Math.min(...D) + W.slack) || t - t0 > W.most)) || t - t0 > W.landMost) { say({ moj: W.shown }); return; }
     requestAnimationFrame(tick);
   };

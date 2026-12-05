@@ -2154,18 +2154,27 @@ if (_capture) {
 });${compileAhead ? `
 // COMPILED AHEAD: a game's world is whole by here, so its shaders are built before its first frame and off the page's
 // thread, where that frame built every one on the thread at once and a slow driver held the page past the browser's
-// patience (its "page unresponsive"). Every program is asked for at once (three's compile); with the browser's parallel
-// compile they are polled until done, without it each link is waited for in a task of its own, so the page answers in
-// between. A compile not done in 20 s starts the loop and draws the rest as it comes
+// patience (its "page unresponsive"). Every program is asked for at once (three's compile) and polled until done with
+// the browser's parallel compile. Without it the loop starts as it always did: the first link asked about waits on every
+// program queued before it, the page's thread held as long as the first frame would hold it, and longer (a software
+// GL's). A compile not done in 20 s starts the loop and draws the rest as it comes
+// The world steps from its first frame all the same, only its drawing held until then (what waits on it, a script or a
+// test, finds it stepping); the shell's veil waits for a drawn frame (window.__mojCompiling: channels/game.js warmWatch)
 function __mojLoop(fn) {
-  let on = false, left; const go = () => { if (!on) { on = true; renderer.setAnimationLoop(fn); } };
+  const par = renderer.extensions.has('KHR_parallel_shader_compile') ? renderer.extensions.get('KHR_parallel_shader_compile') : null;
+  if (!par) { renderer.setAnimationLoop(fn); return; }
+  const draw = renderer.render; let left, on = false; window.__mojCompiling = true;
+  // (held, a render asked for is none; a channel that wraps the render meanwhile wraps the hold, which draws once done)
+  const hold = function () { if (on) return draw.apply(this, arguments); };
+  renderer.render = hold;
+  const go = () => { if (!on) { on = true; if (renderer.render === hold) renderer.render = draw; window.__mojCompiling = false; } };
+  renderer.setAnimationLoop(fn);
   try { left = [...renderer.compile(scene, camera)]; } catch (e) { go(); return; }
-  const gl = renderer.getContext(), par = renderer.extensions.get('KHR_parallel_shader_compile'), t0 = performance.now();
+  const gl = renderer.getContext(), t0 = performance.now();
   const prog = (m) => { const p = renderer.properties.get(m).currentProgram; return p && p.program; };
   (function poll() {
-    if (par) left = left.filter((m) => { const p = prog(m); return !!p && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR); });
-    else { const p = left.length ? prog(left.shift()) : null; if (p) gl.getProgramParameter(p, gl.LINK_STATUS); }
-    if (!left.length || performance.now() - t0 > 20000) go(); else setTimeout(poll, par ? 10 : 0);
+    left = left.filter((m) => { const p = prog(m); return !!p && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR); });
+    if (!left.length || performance.now() - t0 > 20000) go(); else setTimeout(poll, 10);
   })();
 }` : ''}
 </script>

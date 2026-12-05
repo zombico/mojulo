@@ -30,3 +30,7 @@
   block whose sidewalk runs all round it is walked, its sixes spread over the city (the nearest its middle first, then
   each the farthest from those before), and it holds twice its crowd's most from the same rolled people. Hijack's
   downtown walks 96 people on 16 blocks from the parks to the towers, where it walked 48 on six.
+- **A city played wide sends its jobs all over it.** A job's stops were drawn from the district's walked-in shops, and
+  played with `round: 2` those stand along three of its streets. The bin round laid 6 of its 8 piles, and the bus
+  route, the ambulance and fire calls, the courier run and the mail round laid none. Played wide, its shopfronts are its
+  places as well, so every Jobsified job is laid again, its stops across the city.

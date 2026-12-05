@@ -864,7 +864,10 @@ function geocityEnds(manifest) {
   // (a district with no shop walked into, a downtown's towers and podiums: each SHOPFRONT the same, the kerb before a shop
   // bay's door, its tenant's store named; never a till)
   const walkedIn = (P.anchors ?? []).filter((a) => a.kind === 'shop' && Array.isArray(a.at) && Array.isArray(a.N) && a.store?.card).map((a) => ({ id: a.id.replace(/^shop-/, ''), card: a.store.card, at: a.at, N: a.N }));
-  const shops = walkedIn.length ? walkedIn : shopfronts;
+  // (a city played wide, `round` over 1: its shops walked into stand along a few of its streets, so its shopfronts are its
+  // places as well, a job's stops laid over the whole of it rather than heaped on those few)
+  const wide = (manifest.geocity?.round ?? 1) > 1;
+  const shops = walkedIn.length ? (wide ? [...walkedIn, ...shopfronts] : walkedIn) : shopfronts;
   Object.defineProperty(out, 'places', { value: shops.map((a) => ({ id: a.id, card: a.card, at: on([a.at[0] + a.N[0] * 2.4, a.at[1] + a.N[1] * 2.4, a.at[2]]), N: [r3(a.N[0]), r3(a.N[1])] })), enumerable: false });
   // (its DEPOTS: each yard the district keeps vehicles in (geocity/fleets.js YARDS), its middle on the ground, how far it
   // reaches, and each of its vehicles a hero may get into (one of `parked`, the same entry) by its role: a driving job's
