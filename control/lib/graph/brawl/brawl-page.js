@@ -75,9 +75,10 @@ export function brawlPageSource() {
   return `${fight}\n${brawlControls()}${brawl}\n// ── brawl-yard.client.js ──\nconst stepBrawlYard = (() => {\n${client}\nreturn stepBrawlYard;\n})();`;
 }
 
-/** The yard's fighters: one of each archetype, each with its style's name. */
-export const BRAWL_ROSTER = Object.freeze(Object.keys(ARCHETYPES).map((a, i) => ({
-  id: a, name: a.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), style: BRAWL_STYLES[a] ? a : 'all-rounder',
+/** The yard's fighters: one of each archetype the brawl has a style for (a fight's charge archetype has none: its
+ * specials are held, a brawl's are not), each with its style's name. */
+export const BRAWL_ROSTER = Object.freeze(Object.keys(ARCHETYPES).filter((a) => BRAWL_STYLES[a]).map((a, i) => ({
+  id: a, name: a.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), style: a,
   color: ['#e8502a', '#2a8ae8', '#e8b82a', '#7a4ae8'][i % 4], recipe: { ...solveFighter({ id: a, archetype: a }).recipe, archetype: a },
 })));
 

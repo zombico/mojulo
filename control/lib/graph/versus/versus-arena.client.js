@@ -61,7 +61,10 @@ fitOverlay();
 controls.enabled = false;
 __ctrlOwnsCamera = true;   // the page's loop leaves the camera to the fight
 const VFOV = 38;
-const cam = { x: 0, dist: 5.8 };
+const cam = { x: 0, dist: 4.6, lift: 0 };
+/** THE FIGHT'S FRAME: the camera in close, the fighters' feet near the foot of the picture (little floor between the
+ * lens and the lane), the frame lifting after a jump so a body in the air stays in the picture */
+const FIGHT_FRAME = Object.freeze({ feet: 0.86, near: [3.6, 6, 2.2], far: [4.6, 9, 2.8], rise: 0.6 });
 
 // ── bodies ───────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -769,8 +772,8 @@ function post(msg) { if (hosted) window.parent.postMessage(msg, '*'); }
  * (`params.portraits`: its `character` and `recipe`) stood in its guard, its head seen from its front
  * three-quarter under the select's light, alone on a clear ground (the tile's colour shows through); one a frame, drawn by the page's own renderer into a
  * target of its own (never a second context), read back and said to the shell
- * (VERSUS_PORTRAIT). `px` its side, `span` the height it shows (m), `at` how far up the head its middle is, `turn` off the face toward the camera's side (deg), `grade` a canvas filter */
-const PORTRAIT = Object.freeze({ px: 160, fov: 24, span: 0.4, at: 0.1, turn: 28, lift: 0.03, grade: 'contrast(1.18) saturate(1.2) brightness(0.94)' });
+ * (VERSUS_PORTRAIT). `px` its side, `span` the height it shows (m), `at` how far up the head its middle is, `turn` off the face toward the camera's side (deg), `grade` a canvas filter, `arms` the sitter's arms (let down) */
+const PORTRAIT = Object.freeze({ px: 160, fov: 24, span: 0.4, at: 0.1, turn: 28, lift: 0.03, grade: 'contrast(1.18) saturate(1.2) brightness(0.94)', arms: Object.freeze({ armF: [10, 16], armB: [6, 12] }) });
 const PCAM = new THREE.PerspectiveCamera(PORTRAIT.fov, 1, 0.05, 400);
 PCAM.up.set(0, 0, 1);
 const portraitDone = new Set();
@@ -806,7 +809,9 @@ function shootPortrait(S) {
   const hid = bodies.map((b) => [b, b.group.visible]);
   for (const [b] of hid) { b.group.visible = false; if (b.shadow) b.shadow.visible = false; }
   B.group.visible = true;
-  placeFighter(B, p, F, drawnPose(m, 0));
+  // (its guard, the arms let down: a high guard, peekaboo's, would cover the face the tile shows)
+  const guard = drawnPose(m, 0), pose = { ...guard.pose, ...PORTRAIT.arms };
+  placeFighter(B, p, F, { pose, J: rigJoints(F.body, pose) });
   if (B.shadow) B.shadow.visible = false;
   B.group.updateMatrixWorld(true);
   const { base, top } = portraitHead(B), up = new THREE.Vector3(0, 0, 1), L = base.distanceTo(top);
@@ -942,7 +947,8 @@ function frameCamera() {
   const sep = Math.abs(s.p[0].x - s.p[1].x) / 1000;
   // the genre's framing: a body near half the picture's height, both in frame with room to move (on a set, nearer: a
   // fighter near two thirds of it, shown as it was made)
-  const framed = NEAR ? Math.max(3.6, Math.min(6, (sep + 2.2) / (2 * tanH))) : Math.max(5.8, Math.min(9, (sep + 3.4) / (2 * tanH)));
+  const [lo, hi, room] = NEAR ? FIGHT_FRAME.near : FIGHT_FRAME.far;
+  const framed = Math.max(lo, Math.min(hi, (sep + room) / (2 * tanH)));
   // (never further back than the room the level leaves on the camera's side: a walled alley's camera comes in close)
   const want = LANE.back ? Math.min(framed, LANE.back - 0.3) : framed;
   cam.dist += (want - cam.dist) * 0.12;
@@ -954,8 +960,12 @@ function frameCamera() {
   const shake = match.shake > 0 ? Math.sin(match.t * 2.3) * match.shake * 0.006 : 0;
   if (camera.fov !== VFOV) { camera.fov = VFOV; camera.updateProjectionMatrix(); }
   // (framed in the lane's frame, then set in the world's)
-  camera.position.copy(STAGE.localToWorld(CAM_AT.set(cam.x + shake, PLANE - cam.dist, FLOOR + (NEAR ? 1.1 : 1.25) + cam.dist * 0.05)));
-  camera.lookAt(STAGE.localToWorld(CAM_TO.set(cam.x + shake, PLANE, FLOOR + (NEAR ? 0.95 : 1.05))));
+  // (the look's height puts the lane's floor FIGHT_FRAME.feet down the picture; a body high in a jump lifts it)
+  const air = Math.max(0, ...s.p.map((p) => p.y / 1000)) - 0.3;
+  cam.lift += (Math.max(0, air) * FIGHT_FRAME.rise - cam.lift) * 0.12;
+  const look = (2 * FIGHT_FRAME.feet - 1) * cam.dist * Math.tan((VFOV * Math.PI) / 360) + cam.lift;
+  camera.position.copy(STAGE.localToWorld(CAM_AT.set(cam.x + shake, PLANE - cam.dist, FLOOR + look + 0.15 + cam.dist * 0.03)));
+  camera.lookAt(STAGE.localToWorld(CAM_TO.set(cam.x + shake, PLANE, FLOOR + look)));
 }
 const CAM_AT = new THREE.Vector3(), CAM_TO = new THREE.Vector3();
 

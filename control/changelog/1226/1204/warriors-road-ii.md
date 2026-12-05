@@ -192,11 +192,27 @@
   - The select's arena draws each portrait once, one fighter at a time (`versus-arena.client.js` `PORTRAIT`): the
     fighter stands in its guard, its head seen from a front three-quarter under the select's light, alone (the arena
     put out of sight, no sky, no fog). It is drawn into a target of its own, once the fighter's skin has loaded (a map not yet loaded draws nothing where its
-    cut-outs are kept).
+    cut-outs are kept). Its arms are let down for the picture, so a guard held up at the face (a peekaboo) leaves the
+    face clear.
   - The arena sends each portrait back to the game page as a picture (`VERSUS_PORTRAIT`). The game keeps it for its
     life and darkens the tile's foot under the name.
   - A fighter with no body of its own, or one not yet drawn, keeps its initials.
 - **Open seats on the select.** A versus game's `slots` says how many fighters its select keeps a tile for: its
   roster's, then an open seat for each fighter still to come. An open seat is a dashed tile with a question mark and
   SOON under it, drawn and never picked; the cursor walks the roster alone. With no `slots`, or a count the roster
-  already fills, the page is as before. Warrior's Road II keeps four: June Lee, Ray, Kenneth and one to come.
+  already fills, the page is as before. Warrior's Road II keeps four: June Lee, Ray, Kenneth and Kylie.
+- **Kylie, a drill sergeant: the charge archetype and military combatives.** The fourth fighter is an imported model
+  played by two new words:
+  - The `charge` archetype (`versus-solver.js`): a charged shot (`boom`, back held, then forward) and a charged flip kick
+    (`flash`, down held, then up). She sits back holding down-back and answers every jump.
+    - The anti-air law now reads a special's own `rps`, not its id. A charged reversal answers jumps as a dragon punch
+      does, so her stand.H stays her own kick.
+  - The `combatives` tradition (`versus-traditions.js`): the peekaboo guard, both fists at the cheekbones and the chin tucked, standing square.
+    - Its moves are straight punches thrown from the guard: the peek jab (fast, +1 on block) and the cross.
+    - The push kick (a teep that drives the foe back), the leg kick, the sweep, and an elbow and a flying knee in the air.
+    - The rear fist stays at the head through her punches.
+- **The fight camera comes in close.** The fighters' feet now sit near the foot of the picture, with little floor
+  between the lens and the lane (`versus-arena.client.js` `FIGHT_FRAME`):
+  - The camera comes in to 4.6 m, from 5.8 m.
+  - It aims so the lane's floor sits 86% of the way down the picture.
+  - It lifts after a jump, so a body high in the air stays in the picture.

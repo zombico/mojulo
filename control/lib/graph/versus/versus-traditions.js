@@ -1,6 +1,6 @@
 /**
  * versus traditions — the ways a body has been taught to strike: boxing, karate, taekwondo, Muay Thai, kung fu,
- * capoeira, savate, and the street's brawling (a page module: the page compiles fighters with it).
+ * capoeira, savate, military combatives, and the street's brawling (a page module: the page compiles fighters with it).
  *
  * A tradition is a GUARD (how it stands: where the hands are, how low, how wide; its crouch), a RHYTHM (how it moves
  * standing still: a boxer's bounce, a capoeirista's ginga), its STANCE against the genre's (degrees onto the style's
@@ -57,6 +57,11 @@ const CAP_LOW = tr(POSES.crouch, { torso: 36, armF: [60, 170], armB: [-10, -20],
 
 // ── savate: upright and bladed, the hands mid-high, the shoe as a weapon ────────────────────────────────────
 const SAV = { torso: 6, head: 0, armF: [46, 142], armB: [20, 162], legF: [10, 6, 92], legB: [-16, -10, 84], hands: [0.7, 0.3] };
+
+// ── military combatives: a PEEKABOO guard, both fists up at the cheekbones and the elbows in over the ribs, the chin
+// tucked and the weight forward on bent knees; taught to end a fight: straight punches, the push kick, knees, elbows ─
+const PEEK = { torso: 18, head: 14, armF: [48, 180], armB: [40, 178], legF: [22, 4, 88], legB: [-16, -24, 76], hip: [0, -40], hands: [0.3, 0.15] };
+const PEEK_LOW = tr(POSES.crouch, { torso: 32, head: 22, armF: [50, 182], armB: [42, 180], hands: [0.3, 0.15] });
 
 // ── the brawler: hunched and square, fists low and wide, nothing taught ─────────────────────────────────────
 const BRAWL = { torso: 18, head: 14, armF: [30, 118], armB: [12, 118], legF: [12, 4, 84], legB: [-12, -8, 80], hands: [0.9, 0.6] };
@@ -353,6 +358,26 @@ const TRADITION_LIST = {
         load: tr(POSES.crouch, { legF: [56, 0, 100] }),
         strike: tr(POSES.crouch, { torso: 16, legF: [70, 76, 120], sway: 25 }),
         follow: tr(POSES.crouch, { legF: [56, 10, 100] }),
+      },
+    },
+  },
+  combatives: {
+    says: 'military combatives: the peekaboo guard, both fists at the cheekbones, chin tucked; straight punches, the push kick, knees and elbows, taught to end it',
+    guard: PEEK, crouch: PEEK_LOW, rhythm: { bounce: 0.5, rock: 0.4 }, stance: { open: -10, hips: -8, tilt: 0 },
+    normals: { 'stand.L': 'peek-jab', 'stand.M': 'cross', 'stand.H': 'push-kick', 'crouch.L': 'crouch-jab', 'crouch.M': 'leg-kick', 'crouch.H': 'sweep', 'air.L': 'air-punch', 'air.M': 'air-elbow', 'air.H': 'flying-knee' },
+    families: ['knee', 'elbow', 'jab', 'straight', 'hook', 'uppercut'],
+    moves: {
+      'peek-jab': {
+        stance: 'stand', limb: 'fistF', tempo: 0.95, says: 'a jab from the peekaboo: straight out from the cheek and straight back to it',
+        load: tr(PEEK, { armF: [56, 160], twist: 6 }),
+        strike: tr(PEEK, { torso: 22, head: 16, armF: [88, 92], hip: [30, -40], twist: 12, hands: [0.2, 0.15] }),
+        follow: tr(PEEK, { torso: 20, armF: [74, 120], hip: [20, -40], twist: 8 }),
+      },
+      'push-kick': {
+        stance: 'stand', limb: 'toeF', tempo: 1.1, push: 340, says: 'a push kick: the lead heel into the gut to drive them back out to the shot\'s range, the guard kept up',
+        load: tr(PEEK, { torso: 6, legF: [88, -30, 110] }),
+        strike: tr(PEEK, { torso: -10, head: 4, legF: [90, 88, 160], legB: [-4, -8, 88], hip: [40, -10] }),
+        follow: tr(PEEK, { torso: 0, legF: [76, -10, 110] }),
       },
     },
   },

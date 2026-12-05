@@ -6,6 +6,8 @@ import { lawsFor } from './versus-laws.js';
 import { runVersus } from './versus-match.js';
 import { versusBody } from './versus-rig.js';
 import { BTN, traced, recordInput, readCommand } from './versus-input.js';
+import { SPECIALS } from './versus-library.js';
+import { TRADITIONS, FAMILIES } from './versus-traditions.js';
 
 const Z = { x: 0, y: 0, b: 0 };
 const all = solveFighter({ id: 'kata', archetype: 'all-rounder' }).recipe;
@@ -185,6 +187,17 @@ describe('versus: the solver and the laws', () => {
     expect(recipe.normals['stand.L'].family).toBe('knee');
     expect(notes.some((n) => n.startsWith('no reversal'))).toBe(true);
     expect(() => solveFighter({ archetype: 'tank' })).toThrow(/archetype/);
+  });
+
+  it('a reversal special answers jumps: a charge fighter keeps its own stand.H, no anti-air normal put in for it', () => {
+    // (the archetype whose reversal is a charge: held down, then up)
+    const [charger] = Object.entries(ARCHETYPES).find(([, a]) => Object.values(a.specials).some((id) => SPECIALS[id]?.rps === 'reversal' && SPECIALS[id].motion[0] === '['));
+    const own = Object.keys(TRADITIONS).find((t) => !FAMILIES[TRADITIONS[t].normals['stand.H']].antiAir);
+    const { recipe, notes } = solveFighter({ id: 'c', archetype: charger, tradition: own });
+    expect(recipe.normals['stand.H'].family).toBe(TRADITIONS[own].normals['stand.H']);
+    expect(notes.some((n) => n.startsWith('no reversal'))).toBe(false);
+    // (a charge fighter's specials are held, then let go: it keeps how long it has held)
+    expect(compileFighter(recipe).charge).toBe(true);
   });
 
   it('each archetype solves to a fighter whose laws hold', () => {

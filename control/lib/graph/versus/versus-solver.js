@@ -5,7 +5,7 @@
  * slots from the library and closes the rock-paper-scissors loop the archetype leaves open, writing down what each
  * word did. The recipe it returns is an ordinary recipe (versus-compile.js): the designer edits any slot after.
  *
- *   intent = { id, name?, archetype: 'all-rounder' | 'rushdown' | 'zoner' | 'grappler', tradition?, cast?, signature?: [words] }
+ *   intent = { id, name?, archetype: 'all-rounder' | 'rushdown' | 'zoner' | 'grappler' | 'charge', tradition?, cast?, signature?: [words] }
  *   tradition: how the fighter was taught to strike (versus-traditions.js: boxing, karate, taekwondo, muay-thai, kung-fu,
  *              capoeira, savate, brawler): its guard, and its punches and kicks in every slot, its stance moved its way;
  *              without one, the archetype's lean of the genre's own moves
@@ -28,6 +28,7 @@
  */
 
 import { FAMILIES, TRADITIONS } from './versus-traditions.js';
+import { SPECIALS } from './versus-library.js';
 import { STANCE_DIALS } from './versus-compile.js';
 
 export const ARCHETYPES = Object.freeze({
@@ -48,6 +49,12 @@ export const ARCHETYPES = Object.freeze({
     cast: 'heroic', lean: 'long', stance: { open: 50, hips: 32, tilt: 12 },
     specials: { neutral: 'fireball', forward: 'rising', back: 'spin' }, super: 'super-fireball',
     movement: { hp: 950, walk: { f: 46, b: 40 } },
+  },
+  charge: {
+    says: 'a charged shot and a charged flip kick: sits back holding down-back, owns the ground, every jump answered',
+    cast: 'heroic', lean: 'mixed', stance: { open: 40, hips: 24, tilt: 6 },
+    specials: { neutral: 'boom', forward: 'flash' }, super: 'super-fireball',
+    movement: { walk: { f: 46, b: 44 } },
   },
   grappler: {
     says: 'a command throw and a big body: walks in slowly, one read takes a third of the bar',
@@ -127,13 +134,15 @@ export function solveFighter(intent = {}) {
   if (words.includes('heavy')) { mv.hp = (mv.hp ?? 1000) + 100; mv.walk = { f: (mv.walk?.f ?? 52) - 6, b: (mv.walk?.b ?? 40) - 4 }; notes.push('heavy: +100 health, slower walk'); }
   if (words.includes('light')) { mv.hp = (mv.hp ?? 1000) - 80; mv.walk = { f: (mv.walk?.f ?? 52) + 6, b: (mv.walk?.b ?? 40) + 4 }; notes.push('light: -80 health, quicker walk'); }
 
-  // close the loop: an answer to a jump (a tradition's own standing anti-air if it throws one)
-  if (!Object.values(specials).includes('rising') && !FAMILIES[normals['stand.H']].antiAir) {
+  // close the loop: an answer to a jump (a reversal special, the rising uppercut or the charged flip kick; else a
+  // tradition's own standing anti-air if it throws one)
+  const rpsOf = (id) => SPECIALS[id]?.rps;
+  if (!Object.values(specials).some((id) => rpsOf(id) === 'reversal') && !FAMILIES[normals['stand.H']].antiAir) {
     const aa = (trad ? trad.families : []).find((f) => FAMILIES[f].stance === 'stand' && FAMILIES[f].antiAir) ?? 'uppercut';
     notes.push(`no reversal: stand.H ${normals['stand.H']} → ${aa}, the anti-air`);
     normals['stand.H'] = aa;
   }
-  if (!Object.values(specials).includes('fireball')) notes.push('no fireball: the screen is crossed on foot; a jump-in is the approach');
+  if (!Object.values(specials).some((id) => rpsOf(id) === 'projectile')) notes.push('no fireball: the screen is crossed on foot; a jump-in is the approach');
   notes.push('throw: every fighter throws (L + M, or T)');
 
   const superId = words.includes('fire') && arch.super !== 'super-fireball' && !Object.values(specials).includes('grab') ? 'super-fireball' : arch.super;

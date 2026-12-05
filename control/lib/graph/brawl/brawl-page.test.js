@@ -8,6 +8,7 @@ import { brawlLevel } from './brawl-levels.js';
 import { brawlChannelScript } from '../scene/channels/brawl.js';
 import { emitThreeWorld } from '../scene/scene-three.js';
 import { ARCHETYPES } from '../versus/versus-solver.js';
+import { BRAWL_STYLES } from './brawl-moves.js';
 
 // THE BRAWL PAGE: the fight's modules, the controls, the brawl's own each in a scope of its own, the yard's client. It
 // parses as one block; no brawl export takes a name the fight's modules already declare; absent, a page carries none.
@@ -37,7 +38,9 @@ describe('brawl page: the yard\'s data and the channel', () => {
   it('the yard reads its belt, a fighter of each archetype, the dummies and its screen', () => {
     const D = brawlYardData(world.brawl);
     expect(D.belt).toEqual(world.brawl.belt);
-    expect(BRAWL_ROSTER.map((r) => r.id)).toEqual(Object.keys(ARCHETYPES));
+    // (each archetype the brawl has a style for: a fight's charge archetype, held specials, has none)
+    expect(BRAWL_ROSTER.map((r) => r.id)).toEqual(Object.keys(ARCHETYPES).filter((a) => BRAWL_STYLES[a]));
+    expect(BRAWL_ROSTER.length).toBeLessThan(Object.keys(ARCHETYPES).length);
     expect(D.dummies).toEqual([{ mode: 'walk' }]);
     expect(Object.keys(D.yard.spec.screens)).toEqual(['moves', 'settings']);
   });

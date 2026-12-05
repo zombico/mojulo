@@ -43,6 +43,18 @@ describe('versus: a tradition is how a fighter stands and strikes', () => {
     expect(pelvisY(F.poses.guard, F)).toBeLessThan(pelvisY(POSES.guard, F));
   });
 
+  it('a high guard (a peekaboo) holds both fists at the head, higher than the genre guard holds them, the rear one kept there through its jab', () => {
+    const high = WORDS.find((t) => TRADITIONS[t].guard.armB && TRADITIONS[t].guard.armB[1] >= 170);
+    const F = fighter({ tradition: high }), at = (pose) => rigJoints(F.body, pose);
+    const G = at(F.poses.guard), genre = at(POSES.guard);
+    for (const k of ['fistF', 'fistB']) {
+      expect(G[k][1]).toBeGreaterThan(Math.max(G.shoulder[1], genre[k][1]));
+      expect(G[k][1]).toBeLessThan(G.head[1] + 80);
+    }
+    const jab = F.moves['stand.L'], J = at(jab.frames[jab.startup].pose);
+    expect(J.fistB[1]).toBeGreaterThan(J.shoulder[1]);
+  });
+
   it('a fighter without a tradition is the genre\'s own: nothing added to what it compiles to', () => {
     const G = fighter({});
     for (const k of ['tradition', 'poses', 'rhythm']) expect(G).not.toHaveProperty(k);
