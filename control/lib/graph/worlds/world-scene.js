@@ -109,6 +109,7 @@ import { lowerFaunaUnits } from '@/lib/graph/worlds/fauna-units';
 import { declaredUnits, metersPerUnitFor } from '@/lib/graph/scene/world-units';
 import { optionalPackModule } from '@/lib/graph/content-pack';
 import { wieldsFigure, armHeld, FIST } from '@/lib/graph/worlds/held-strike';
+import { readPixelLook, isPixelLens } from '@/lib/graph/scene/pixel-lens';
 
 // a lifted piece's name, said on the page ("lift the couch"): its kind's word, from its id's last part (`living/+y/sofa-2`)
 const heaveName = (id, a) => String(a?.piece ?? id.split('/').pop() ?? id).replace(/@\d+/g, '').replace(/-\d+$/, '').replace(/-/g, ' ');
@@ -2693,11 +2694,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   }
 
   // the PIXEL look (`pixel`: 2 to 8, how many screen pixels a drawn one covers): the page draws small and blows it up
-  // without smoothing. Absent: the page's own resolution, every byte as it was.
+  // without smoothing; or the pixel LENS (`pixel: { lines?, colors?, palette?, outline?, snap? }`, scene/pixel-lens.js):
+  // whole-number scale, one palette, the bodies outlined, the camera in whole pixels. Absent: every byte as it was.
   if (payload && sketch.manifest.pixel !== undefined && sketch.manifest.pixel !== false) {
-    const k = sketch.manifest.pixel === true ? 4 : sketch.manifest.pixel;
-    if (!(Number.isInteger(k) && k >= 2 && k <= 8)) throw new Error(`pixel is true or 2 to 8 (screen pixels a drawn one covers), not ${JSON.stringify(sketch.manifest.pixel)}`);
-    payload.pixel = { scale: k };
+    const k = readPixelLook(sketch.manifest.pixel);
+    payload.pixel = isPixelLens(k) ? { lens: k, scale: 4 } : { scale: k };
   }
 
   // the ENDLESS RUNNER (worlds/controllable/runner.js): the pilot runs on its own down lanes, the rows laid ahead of it
