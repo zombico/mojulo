@@ -108,6 +108,16 @@
   - A turning back kick joins the library (`back-kick`; taekwondo may swap it in). The back is turned, the trunk pitched
     over the standing leg, the heel driven out behind in a line at the foe. The hips come over the lead foot and past it
     as the body turns, so the foot it turns on stays within a few centimetres of where it stood.
+  - A standing rear-leg kick is thrown as a switch kick (`versus-compile.js` `switchKick`), so the leg that kicks is
+    the far one and the camera sees the front of the body behind it (the hips and the chest turn toward it). From
+    either side of the screen the kicking leg is the far one and the standing leg the near one.
+    - The keys are mirrored, front for rear.
+    - Over three frames added to the startup, the hips settle over the front foot and the rear foot steps up beside it.
+    - The front leg then kicks round from the same standing spot, so the reach is as it was.
+    - Coming home, the kicking foot comes down in front, the rear foot steps back over three frames added to the
+      recovery, and the hips settle between the feet.
+    - A foot is down on every frame.
+    - A spinning kick, which turns its back, is thrown as before; a family may say `switch: false`.
   - The sim's boxes see a turned body as the side sees it (`versus-rig.js` `seenJoints`): a spin shortens a joint's
     reach before or behind the hips by the turn's cosine, so the back kick's heel lands in front. A spinning move's
     boxes are narrower mid-turn than they were; at contact (360 degrees) they are as before.

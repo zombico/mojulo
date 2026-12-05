@@ -6,7 +6,8 @@
 import { describe, it, expect } from 'vitest';
 import { TRADITIONS, FAMILIES, traditionRests } from './versus-traditions.js';
 import { POSES } from './versus-library.js';
-import { compileFighter, compileNormal, strikeBody } from './versus-compile.js';
+import { compileFighter, compileNormal, strikeBody, switchKick } from './versus-compile.js';
+import { PLANT } from './versus-balance.js';
 import { solveFighter } from './versus-solver.js';
 import { fighterSpec } from './versus-sheet.js';
 import { rigJoints, seenJoints, lerpPose } from './versus-rig.js';
@@ -189,6 +190,26 @@ describe('versus: every strike moves as a body', () => {
     // and an unturned body is seen as it is
     expect(seenJoints(own, 0)).toBe(own);
     expect(seenJoints(own, 360)).toBe(own);
+  });
+
+  it('a rear-leg kick is thrown as a switch kick: the far leg kicks, the rear foot stepping up beside the front first, a foot always down', () => {
+    const F = fighter({}), sole = (J, s) => Math.min(J[`ankle${s}`][1], J[`toe${s}`][1]);
+    const [id, fam] = Object.entries(FAMILIES).find(([, f]) => switchKick(f) && !f.through && !f.straight);
+    const m = compileNormal(F.body, 'stand.H', { family: id }), R = rigJoints(F.body, POSES.guard);
+    // (the side view's front leg is the round body's far one, versus-figure.js: the front of the body is seen behind it)
+    expect(m.switch).toBe(true);
+    expect(m.limb).toBe(fam.limb.replace(/B$/, 'F'));
+    const J = (f) => rigJoints(F.body, m.frames[f].pose);
+    for (let f = 1; f <= m.total; f++) expect(Math.min(sole(J(f), 'F'), sole(J(f), 'B')), `f${f}`).toBeLessThanOrEqual(PLANT.down);
+    // the front foot holds where it stood until the rear foot is down beside it
+    const landed = [...Array(m.startup).keys()].slice(1).find((f) => Math.abs(J(f).toeB[0] - R.toeF[0]) < 1 && sole(J(f), 'B') <= PLANT.down);
+    expect(landed).toBeLessThan(m.startup);
+    for (let f = 1; f <= landed; f++) { expect(Math.abs(J(f).toeF[0] - R.toeF[0]), `f${f}`).toBeLessThan(1); expect(sole(J(f), 'F')).toBeLessThanOrEqual(PLANT.down); }
+    // and it comes home to its own guard, the rear foot behind
+    for (const s of ['F', 'B']) expect(Math.abs(J(m.total)[`toe${s}`][0] - R[`toe${s}`][0]), s).toBeLessThan(1);
+    // a spinning kick turns its back instead, and a lead-leg kick is the far leg already
+    expect(switchKick(Object.values(FAMILIES).find((f) => f.stance === 'stand' && (f.strike.spin ?? 0) >= 90 && /B$/.test(f.limb)))).toBeNull();
+    expect(switchKick(Object.values(FAMILIES).find((f) => f.stance === 'stand' && /^(toe|ankle)F$/.test(f.limb)))).toBeNull();
   });
 
   it('the hips turn into a kick: a lead leg opens the far hip forward, a rear leg turns them over', () => {

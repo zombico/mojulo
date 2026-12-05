@@ -45,7 +45,7 @@ import { VERSUS_CASTS, versusBody, rigJoints, seenJoints, lerpPose, stoopPose, s
 import { POSES, STRENGTHS, NORMAL_SLOTS, LIMB_SLOTS, THROW, SPECIALS, SPECIAL_SLOTS, COMMAND_SLOTS, SUPERS, SUPER_COST, WEAPONS, WEAPON_HURT, PRIORITY, PRIORITY_MAX, STATES, STATE_IDS } from './versus-library.js';
 import { FAMILIES, TRADITIONS, traditionRests } from './versus-traditions.js';
 import { readElement } from './versus-fx.js';
-import { plantPose, downFeet, stepOf, stepAt } from './versus-balance.js';
+import { plantPose, downFeet, stepOf, stepAt, PLANT } from './versus-balance.js';
 
 // movement defaults (mm per frame, frames)
 export const MOVEMENT = Object.freeze({
@@ -66,6 +66,31 @@ const accel = (t) => t * t;
 const FOLLOW_SHARE = 0.4;
 // and where a kick's landing is (the knee coming down folded before the foot steps back into the guard)
 const LAND_SHARE = 0.7;
+// a SWITCH KICK: a standing rear-leg kick is thrown by the far leg, the one the camera sees the front of the body behind
+// (the round body's lead side is the far one, versus-figure.js): its keys mirrored, front leg for rear, and the rear foot
+// stepping up beside the front foot first (`frames` added to its startup: the hips shifting over the front foot over
+// `shift` frames, then the rear foot lifted up beside it, the front foot holding the weight), the front leg then kicking
+// round from where the front foot stood (the rear foot beside it, the hips' width apart, so its reach is as it was);
+// coming home, the kicking foot down in front first, the rear foot steps back and the hips settle between them.
+const SWITCH = Object.freeze({ frames: 3, shift: 2 });
+// the side view mirrored, front for rear: the legs, the arms, their across (`hands`, `feet`), and the turns, which go
+// toward the camera for a far leg where they went away from it for a near one
+const MIRROR_TURNS = ['sway', 'twist', 'spin'];
+function mirrorKey(p) {
+  if (!p) return p;
+  const out = { ...p };
+  for (const [a, b] of [['legF', 'legB'], ['armF', 'armB']]) { out[a] = p[b]; out[b] = p[a]; if (out[a] === undefined) delete out[a]; if (out[b] === undefined) delete out[b]; }
+  for (const k of ['hands', 'feet']) if (p[k]) out[k] = [p[k][1], p[k][0]];
+  for (const k of MIRROR_TURNS) if (p[k] !== undefined) out[k] = -p[k];
+  return out;
+}
+/** a family thrown as a switch kick (a standing rear-leg kick, not a spinning one: a body turned its back shows itself
+ * as it turns; a turn carried on past contact is mirrored with the rest), or null */
+export function switchKick(fam) {
+  if (fam.stance !== 'stand' || fam.switch === false || !/^(toe|ankle)B$/.test(fam.limb ?? '')) return null;
+  if ([fam.load, fam.strike, fam.follow].some((p) => p && Math.abs(p.spin ?? 0) >= 90)) return null;
+  return { ...fam, limb: fam.limb.replace(/B$/, 'F'), switch: true, load: mirrorKey(fam.load), strike: mirrorKey(fam.strike), ...(fam.follow ? { follow: mirrorKey(fam.follow) } : {}), ...(fam.land ? { land: mirrorKey(fam.land) } : {}) };
+}
 // a push box's half-width in trunk radii in the air (a body in flight is pushed as a column about its pelvis)
 const PUSH_HALF = 1.45;
 // on the ground two bodies stop where their trunks would touch, as the round body stands them, and this much apart (mm)
@@ -149,7 +174,7 @@ function layFrames(body, m, shape, weapon = null, rests = REST_POSES) {
   const lastActive = m.startup + m.active - 1;
   const n = m.total;
   const frames = [null];
-  const loadAt = Math.max(1, Math.round((m.startup - 1) * 0.6));
+  const loadAt = Math.max(m.switch ? SWITCH.frames + 2 : 1, Math.round((m.startup - 1) * 0.6));
   const blade = m.armed ? weapon : null;
   // an armed swing's arm and blade stay out through the whole recovery: the blade's reach is punished at its tip
   const limbOut = blade ? n : lastActive + Math.ceil(m.recovery / 3);
@@ -158,10 +183,30 @@ function layFrames(body, m, shape, weapon = null, rests = REST_POSES) {
   const kick = KICK_LIMB.exec(m.limb ?? ''), keys = [shape.load, shape.strike, shape.follow, shape.land, shape.after];
   const plant = { down: downFeet(body, rest, keys), ...(kick ? { free: [kick[2]], lean: true } : {}) };
   // (a strike that would be pulled back off its mark by its feet steps into it instead: versus-balance.js stepOf)
-  const step = m.stance !== 'air' && !m.travel ? stepOf(body, rest, shape.strike, plant) : null;
+  let step = m.stance !== 'air' && !m.travel ? stepOf(body, rest, shape.strike, plant) : null;
+  // a switch kick's rear foot steps up beside the front one over its first frames and back home over its last, lifted
+  // as it moves, the front foot held down meanwhile (its slide-up, if it has one, less the step it has already made)
+  const sw = m.switch ? SWITCH.frames + SWITCH.shift : 0, back = n - sw;
+  let swDx = 0, swHip = 0;
+  if (sw) {
+    const JR = rigJoints(body, rest);
+    swDx = Math.max(0, JR.toeF[0] - JR.toeB[0]);
+    if (step?.side === 'B') step = step.dx > swDx ? { ...step, dx: step.dx - swDx } : null;
+    // (the hips over the front foot alone: where they stand while the rear foot is in the air)
+    swHip = plantPose(body, rest, rest, { down: ['F', 'B'], step: { B: [swDx / 2, PLANT.up * 2] } }).hip[0];
+  }
+  // (the step's share and the hips' share over the front foot: the hips first, then the foot, and home the other way)
+  const swStep = (f) => (f <= sw ? (f <= SWITCH.shift ? 0 : ease((f - SWITCH.shift) / (sw - SWITCH.shift))) : f < back ? 1 : f > n - SWITCH.shift ? 0 : ease((n - SWITCH.shift - f) / (sw - SWITCH.shift)));
+  const swShift = (f) => (f <= sw ? ease(Math.min(1, f / SWITCH.shift)) : f <= n - SWITCH.shift ? 1 : ease((n - f) / SWITCH.shift));
+  const switchAt = (f) => {
+    const w = swStep(f);
+    return [swDx * w, (f < sw || f > back) ? Math.min(PLANT.lift, swDx * 0.25) * Math.sin(Math.PI * w) : 0];
+  };
+  const held = sw ? { ...plant, down: ['F', 'B'], free: [], lean: false } : null;
   for (let f = 1; f <= n; f++) {
     let pose;
-    if (f < m.startup) pose = f <= loadAt ? lerpPose(rest, shape.load, ease(f / loadAt)) : lerpPose(shape.load, shape.strike, accel((f - loadAt) / (m.startup - loadAt)));
+    if (f <= sw) pose = rest;
+    else if (f < m.startup) pose = f <= loadAt ? lerpPose(rest, shape.load, ease((f - sw) / (loadAt - sw))) : lerpPose(shape.load, shape.strike, accel((f - loadAt) / (m.startup - loadAt)));
     else if (f <= lastActive) pose = shape.strike;
     else {
       // the recovery's keys: past contact to the follow, down through the landing (if it has them), home
@@ -169,15 +214,24 @@ function layFrames(body, m, shape, weapon = null, rests = REST_POSES) {
       const keys = [[0, shape.strike]];
       if (shape.follow) keys.push([Math.min(span - 1, Math.max(1, Math.round(span * FOLLOW_SHARE))), shape.follow]);
       if (shape.land) keys.push([Math.min(span - 1, Math.max(keys[keys.length - 1][0] + 1, Math.round(span * LAND_SHARE))), shape.land]);
-      keys.push([span, home]);
+      // (a switch kick is home before its rear foot steps back, and holds there while it does)
+      keys.push([sw ? Math.max(keys[keys.length - 1][0] + 1, span - sw) : span, home]);
       let i = 1;
       while (i < keys.length - 1 && k > keys[i][0]) i++;
       const [k0, a] = keys[i - 1], [k1, b] = keys[i];
-      pose = lerpPose(a, b, ease((k - k0) / Math.max(1, k1 - k0)));
+      pose = lerpPose(a, b, ease(Math.min(1, (k - k0) / Math.max(1, k1 - k0))));
     }
     // (standing where it stood: a foot down stays down, its leg reaching it, the weight kept over the feet; a move that
     // travels carries its feet over the floor, a slide or a lunge, and stands where it goes)
-    if (m.stance !== 'air' && !m.travel) pose = plantPose(body, pose, rest, { ...plant, step: stepAt(step, f, { startup: m.startup, lastActive, total: n }) });
+    if (m.stance !== 'air' && !m.travel) {
+      let at = stepAt(step, f, { startup: m.startup, lastActive, total: n });
+      if (sw) {
+        const [dx, lift] = switchAt(f), o = at?.B ?? [0, 0];
+        at = { ...(at ?? {}), B: [o[0] + dx, o[1] + lift] };
+        if (f <= sw || f >= back) pose = { ...pose, hip: [(pose.hip?.[0] ?? 0) + swHip * swShift(f), pose.hip?.[1] ?? 0] };
+      }
+      pose = plantPose(body, pose, rest, { ...(sw && (f <= sw || f >= back) ? held : plant), step: at });
+    }
     // (its boxes as the side sees the body: a spin's turn shortens or turns over its reach)
     const J = seenJoints(rigJoints(body, pose), pose.spin);
     const out = f >= loadAt && f <= limbOut;
@@ -457,7 +511,7 @@ const kneeBent = (leg, d) => [leg[0] + d, leg[1] - d * 1.6, ...leg.slice(2)];
  *     the camera; a rear-leg kick turns them over, away from it), and a rear-leg kick swings its arm down against
  *     the leg; coming home, its knee comes down folded (a `land` key) before the foot steps back into the guard.
  *     A turn or an arm the family authored is kept; an authored standing leg keeps its line, bent at least
- *     as far.
+ *     as far. (A rear-leg kick comes here already mirrored as a switch kick, by compileNormal: switchKick.)
  *   a punch: the drive is the body's, on top of whatever the arm does. The body coils back in the load; at the
  *     strike its hips drive forward and down onto the bending lead knee, and a rear hand brings the back knee in and
  *     its heel up.
@@ -606,7 +660,8 @@ function readStrings(list, moves, id) {
 export function compileNormal(body, slot, { family, strength, tune, hero } = {}, weapon = null, rests = REST_POSES) {
   if (hero !== undefined) return compileHeroNormal(body, slot, { hero, strength, tune }, rests);
   if (!FAMILIES[family]) throw new Error(`versus: ${slot} family '${family}' is not one of ${Object.keys(FAMILIES).join(', ')}`);
-  const fam = strikeBody(FAMILIES[family], rests);
+  // (a rear-leg kick thrown as a switch kick, the far leg kicking; but not on a limbs scheme's button, which names its limb)
+  const fam = strikeBody((LIMB_SLOTS.includes(slot) ? null : switchKick(FAMILIES[family])) ?? FAMILIES[family], rests);
   const [stance, letter] = slot.split('.');
   if (fam.stance !== stance) throw new Error(`versus: ${slot} wants a ${stance} family; '${family}' is a ${fam.stance} move`);
   const T = readTune(tune, slot);
@@ -624,6 +679,7 @@ export function compileNormal(body, slot, { family, strength, tune, hero } = {},
   m.startup = Math.max(3, Math.round(st.startup * tempo) + tax + blade.startup);
   m.active = st.active;
   m.recovery = Math.max(4, Math.round(st.recovery * tempo) + tax + blade.recovery);
+  if (fam.switch) { m.switch = true; m.startup += SWITCH.frames; m.recovery += SWITCH.frames; }
   // (a family may hit harder than its strength, push further, or carry the body in: a haymaker, a teep, a charge)
   m.damage = Math.round(st.damage * (armed ? weapon.damage : 1) * (fam.damage ?? 1));
   m.hitstop = st.hitstop;

@@ -3,6 +3,7 @@
 // frame it is not turned about the vertical (the pelvis on the sim's, each elbow and knee folded as the stick's, a toe on
 // the floor where the sim stands it), so what the arena draws is the move as it was keyed.
 import { describe, it, expect } from 'vitest';
+import { PLANT } from './versus-balance.js';
 import { TRADITIONS, FAMILIES, traditionRests } from './versus-traditions.js';
 import { NORMAL_FAMILIES } from './versus-library.js';
 import { compileFighter, compileNormal } from './versus-compile.js';
@@ -91,10 +92,13 @@ describe('versus traditions, swept', () => {
       if (fam.stance === 'air' || !/^(toe|ankle|knee)/.test(fam.limb)) continue;
       const m = compileNormal(F.body, `${fam.stance}.M`, { family: id }, null, traditionRests(homeOf[id]) ?? undefined);
       // the kicking foot below the standing one: the body stands on the kick
-      const S = fam.limb.slice(-1), U = S === 'F' ? 'B' : 'F';
+      // (the leg the move kicks with: a rear-leg kick is thrown by the front leg, a switch kick)
+      const S = m.limb.slice(-1), U = S === 'F' ? 'B' : 'F';
       let under = 0;
       for (let f = 1; f <= m.total; f++) {
         const J = rigJoints(F.body, m.frames[f].pose), low = (X) => Math.min(J[`ankle${X}`][1], J[`toe${X}`][1]);
+        // (not while the standing foot is itself in the air, stepping: a switch kick's step up, the kicking foot down)
+        if (m.switch && low(U) > PLANT.down) continue;
         under = Math.max(under, low(U) - low(S));
       }
       if (under > H * 0.03) lifted.push(`${id} ${Math.round(under)}mm under`);
