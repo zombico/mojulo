@@ -236,7 +236,8 @@ import { readClouds } from '../matte-paint/sky.js';
 import { readAtmosphere } from '../scene/channels/atmosphere.js';
 import { readCone } from '../scene/channels/view-cone.js';
 import { readFinish } from '../scene/page-light.js';
-import { readGeocube, cubeStreetLook } from '../era/geocube.js';
+import { readGeocube, cubeStreetLook, cubeInEra } from '../era/geocube.js';
+import { readEra } from '../era/eras.js';
 import { PROGRAM_IDS } from '../era/programs.js';
 import { STRUCTURE_RAILS, hasStructureRails } from '../era/out-structures.js';
 import { civilizationGrammar } from '../city/plan/civilization.js';
@@ -361,7 +362,7 @@ export const gridOfGlyphs = (g) => Object.fromEntries(GRID_OF_GLYPHS.filter((k) 
 // ground, heights and marks; read by the miniature, not yet by the build)
 // (`far`: a zoned map's pages see the rest of the map far off, level/far-view.js)
 // (`backdrop`: the map's painted backdrop, matte-paint/backdrop.js; a world's style.horizon lays it on every map too)
-const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop'];
+const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop', 'era', 'crowns', 'wet'];
 // an airspace level (skyscape/airspace.js): the map, its ground and its course, as the airspace kind takes them; its sky
 // (skyscape/sky.js: the weather it is flown in)
 // (its `lesson`: a flying lesson's brief, told before it is flown: gameworld/lesson-brief.js)
@@ -613,6 +614,26 @@ function differences(base, top, scope, at) {
     else if (!same(base[k], v)) out.push({ scope, at, key: k, world: base[k] ?? null, local: v });
   }
   return out;
+}
+
+/**
+ * A NEW glyph-map level is drawn in the seventh generation, as a new geocube scene and a new map sketch are
+ * (era/geocube.js stampMapEra): its `glyphs.era` written `gen-7` where the style's geocube paints it (no kit) and it names
+ * no era. New is a level the stored world (`prior`) does not hold, so a level already made keeps the render it was made
+ * in (a world re-sent whole keeps each held level's era where the new one names none); `era: 'gen-6'` asks for the
+ * painted render. Stamped by design_game when it makes a world or is sent one whole.
+ */
+export function stampGlyphEra(world, prior = null) {
+  if (!isObj(world) || !isObj(world.levels)) return world;
+  let levels = null;
+  for (const [id, L] of Object.entries(world.levels)) {
+    if (!isObj(L) || !isObj(L.glyphs) || L.glyphs.era !== undefined || L.glyphs.kit !== undefined) continue;
+    if ((L.style?.geocube ?? world.style?.geocube) === undefined) continue;
+    const held = isObj(prior?.levels) && Object.hasOwn(prior.levels, id), was = held ? prior.levels[id]?.glyphs?.era : undefined;
+    if (held && was === undefined) continue;
+    (levels ??= { ...world.levels })[id] = { ...L, glyphs: { ...L.glyphs, era: held ? was : 'gen-7' } };
+  }
+  return levels ? { ...world, levels } : world;
 }
 
 /** Read a gameworld and say what is wrong. → { id, name, seed, style, civilizations, civIds, levels, ids, links, start }. */
@@ -877,6 +898,11 @@ export function readGameworld(W) {
       if (!isObj(L.glyphs)) throw new Error(`gameworld: ${at}.glyphs is { rows, key?, regions?, tile?, kit?, … } (a level written as a glyph grid: level/grid.js)`);
       for (const k of Object.keys(L.glyphs)) if (!GLYPHS_LEVEL_KEYS.includes(k)) throw new Error(`gameworld: ${at}.glyphs.${k} is not a glyph map's setting (settings: ${GLYPHS_LEVEL_KEYS.join(', ')})`);
       try { readGrid(gridOfGlyphs(L.glyphs), 'glyphs'); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^level: /, '')}`); }
+      // (its era: the render its map is drawn in, the cube that paints it read in it; a kit's map has no cube to read)
+      if (L.glyphs.era !== undefined) {
+        try { readEra(L.glyphs.era); } catch (e) { throw new Error(`gameworld: ${at}.glyphs.${e.message}`); }
+        if (L.glyphs.kit !== undefined || (L.style?.geocube ?? W.style?.geocube) === undefined) throw new Error(`gameworld: ${at}.glyphs.era reads the cube that paints the map in an era: a map built by ${L.glyphs.kit !== undefined ? `its kit ('${L.glyphs.kit}')` : 'the meadow kit'} has none (paint it with the style's geocube)`);
+      }
       // (the play layer, level/play-layer.js: level design's pieces on each block; a foe of the level's bestiary)
       if (L.glyphs.play !== undefined) {
         const P0 = readGrid(gridOfGlyphs(L.glyphs), 'glyphs').plan;
@@ -1304,12 +1330,13 @@ export function resolveLevel(world, id) {
   }
   // a glyph-map level: the map's level as the map kind takes it (level/grid-scene.js), its seed the level's
   if (L.glyphs) {
-    const { tile, rows, key, regions, plan, segments, kit = 'isekai-meadow', ...words } = L.glyphs;
+    const { tile, rows, key, regions, plan, segments, kit = 'isekai-meadow', era, ...words } = L.glyphs;
     const grid = gridOfGlyphs(L.glyphs);
     // (the style's geocube paints the map, every tile lowered under it, level/grid-scene.js: its terrain and its hour with
     // it; a map's own kit or cube wins)
+    // (its era, the map's own: the cube that paints it read in that render, a cube naming its own era keeping it)
     const painted = style.geocube !== undefined && L.glyphs.kit === undefined && words.geocube === undefined;
-    const cube = painted ? { geocube: cubeInPalette(style.geocube, style.palette), ...(style.terrain !== undefined ? { terrain: style.terrain } : {}), ...(style.hour !== undefined ? { hour: style.hour } : {}) } : {};
+    const cube = painted ? { geocube: era !== undefined ? cubeInEra(cubeInPalette(style.geocube, style.palette), era) : cubeInPalette(style.geocube, style.palette), ...(style.terrain !== undefined ? { terrain: style.terrain } : {}), ...(style.hour !== undefined ? { hour: style.hour } : {}) } : {};
     return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, glyphs: { ...(painted ? {} : { kit }), seed: seed >>> 0, grid, ...cube, ...words } };
   }
   // a side map level: its zone chain as written (levels.js lays it on the level's geocube for the world's hero)

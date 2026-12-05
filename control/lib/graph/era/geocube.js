@@ -1479,6 +1479,12 @@ export function geocubeMatterOf(manifest) {
  *  lit by the cube's light): the cube's own path (the scene door's) and the island's trail. */
 export const FORM_SCENE_SHOWS = Object.freeze(['path', 'trail']);
 /**
+ * THE SCENE'S STAGE WORDS: what a geocube scene hands the stage it lowers to as written (its grass, its broadleaves'
+ * crowns, its ground wet from rain), and what a glyph map hands each of its tiles (level/grid-scene.js), so a word a
+ * scene learns reaches the map's tiles with no second edit.
+ */
+export const SCENE_STAGE_WORDS = Object.freeze(['grass', 'crowns', 'wet']);
+/**
  * A NEW geocube scene is drawn in the seventh generation: its cube's `era` written `gen-7` where it names none (a preset
  * id read as `{ from: <id> }`). New is a scene with no seed yet: a path or a trail draws its seed at its first mint
  * (sketch-mint.js newTrailSeed, after this), so a row already minted, or one restored from its export, carries its seed
@@ -1487,8 +1493,27 @@ export const FORM_SCENE_SHOWS = Object.freeze(['path', 'trail']);
 export function stampSceneEra(manifest) {
   const m = manifest;
   if (m?.kind !== 'geocube' || !FORM_SCENE_SHOWS.includes(m.show) || m.seed !== undefined || m.cube === undefined || m.cube === null) return m;
-  if (typeof m.cube === 'string') return { ...m, cube: { from: m.cube, era: 'gen-7' } };
-  return typeof m.cube === 'object' && m.cube.era === undefined ? { ...m, cube: { ...m.cube, era: 'gen-7' } } : m;
+  const cube = cubeInEra(m.cube, 'gen-7');
+  return cube === m.cube ? m : { ...m, cube };
+}
+
+/** A cube spec read in an era: a preset id as `{ from: <id>, era }`, a cube naming none given it; one naming its own kept. */
+export function cubeInEra(cube, era) {
+  if (typeof cube === 'string') return { from: cube, era };
+  return cube && typeof cube === 'object' && !Array.isArray(cube) && cube.era === undefined ? { ...cube, era } : cube;
+}
+
+/**
+ * A NEW glyph map is drawn in the seventh generation, as a new scene is: the map's own cube (`level.geocube`, a map
+ * sketch's) given `era: 'gen-7'` where it names none. Stamped at its first mint only (sketch-mint.js), so a map already
+ * minted keeps the era it renders in; a cube that names its era (`era: 'gen-6'`, the painted render) keeps it. A map
+ * built by a kit has no cube to stamp.
+ */
+export function stampMapEra(manifest) {
+  const m = manifest, L = m?.level;
+  if (m?.kind !== 'map' || !L || typeof L !== 'object' || !L.grid || L.kit !== undefined || L.geocube === undefined || L.geocube === null) return m;
+  const geocube = cubeInEra(L.geocube, 'gen-7');
+  return geocube === L.geocube ? m : { ...m, level: { ...L, geocube } };
 }
 
 const readHourOf = (v) => { try { return readHour(v); } catch (err) { return no(err.message); } };
@@ -1822,12 +1847,11 @@ export function assembleGeocubeScene(manifest, ctx, assemble) {
   // field and its raised ground; the hybrid crown, each leaf bundle round a blob, form/flora-read.js)
   // (`hats` is read and has no effect: no rock wears a hat and no cliff lip a fringe, era/isekai.js)
   if ((manifest.grass !== undefined || manifest.crowns !== undefined) && !(low.kind === 'stage' && low.trail !== undefined)) no('grass and crowns are a path\'s stage\'s: show \'path\' or \'town\'');
-  if (manifest.grass !== undefined) low.grass = manifest.grass;
-  if (manifest.crowns !== undefined) low.crowns = manifest.crowns;
   // (`wet`: it has just rained, a stage's word: the hard standing films the sky)
-  if (manifest.wet !== undefined) low.wet = manifest.wet;
+  // (SCENE_STAGE_WORDS: what a scene hands its stage as written; a glyph map hands its tiles the same, level/grid-scene.js)
+  for (const w of SCENE_STAGE_WORDS) if (manifest[w] !== undefined) low[w] = manifest[w];
   // (and where it names a weather and no wetness, the weather's own: rain is raining, era/wetness.js)
-  else if (manifest.buildings !== undefined && wetOfWeather(manifest.weather)) low.wet = wetOfWeather(manifest.weather);
+  if (manifest.wet === undefined && manifest.buildings !== undefined && wetOfWeather(manifest.weather)) low.wet = wetOfWeather(manifest.weather);
   // (the day its buildings' shells are baked under, read by the form render: the cube's light at the hour, era/cube-light.js)
   const dayLight = ctx.formLit && manifest.buildings !== undefined ? (({ sun, ambient }) => ({ sun: sun.linear, ambient: ambient.linear, dir: sun.dir }))(cubeLight(cube, manifest.hour !== undefined ? { hour: readHour(manifest.hour) } : {})) : null;
   const payload = assemble({ ...low, ...(manifest.walk !== undefined ? { walk: manifest.walk } : {}) }, { ...ctx, ...(dayLight ? { dayLight } : {}), title, ...(show === 'trail' ? { route: true } : {}) });

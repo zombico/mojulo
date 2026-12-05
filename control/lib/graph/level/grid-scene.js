@@ -14,7 +14,9 @@
  * its rise in the one land: grid.js).
  *
  * THE GEOCUBE (`geocube`, with its `terrain`, `hour` and `clouds`): every tile lowered under it as a trail is
- * (era/geocube.js withGeocube), so the map is painted in the cube's look, its era its page's.
+ * (era/geocube.js withGeocube), so the map is painted in the cube's look, its era its page's. A new map's cube is read in
+ * gen-7 where it names no era (era/geocube.js stampMapEra; a gameworld's glyph level, gameworld/world.js stampGlyphEra).
+ * Its tiles take a geocube scene's stage words as a scene's stage does (era/geocube.js SCENE_STAGE_WORDS: `crowns`, `wet`).
  * THE WAYS (`ways`: 'ranked', the default, or 'one'): each path tile's rank solved from the network (path-ranks.js: a
  * road, a track, a path, a trace), its width, verge and dress; read out on `map.ways`. 'one': the kit's one width.
  * THE WATER (a grid's `~`, an approved sketch's `w`): bodies across the tiles, each at one level, their edges a beach or
@@ -56,7 +58,7 @@ import { readBackdrop, landmarkOfPlace } from '../matte-paint/backdrop.js';
 import { guideOf } from './guide.js';
 import { readPlay, playBuild, playLaws, authorityLaws, settlePieces, playFires } from './play-layer.js';
 import { readSketch } from './map-sketch.js';
-import { withGeocube } from '../era/geocube.js';
+import { withGeocube, SCENE_STAGE_WORDS } from '../era/geocube.js';
 
 // the words a map's geocube is asked with, on its level (era/geocube.js withGeocube: the cube, the outside's terrain, the
 // hour it is lit at, the clouds round its dome)
@@ -225,7 +227,8 @@ function mapLaws(G, cells, faces, colliders, Z = null, MW = null, ranks = null, 
 }
 // the stage words a tile takes from its level, and from its region over them (grid.js REGION_WORDS less the map's own:
 // its name, rise, ways and shore)
-const STAGE_WORDS = REGION_WORDS.filter((w) => !MAP_WORDS.includes(w));
+// (and a geocube scene's stage words, era/geocube.js SCENE_STAGE_WORDS: the crowns, the wet, the grass, the level's own)
+const STAGE_WORDS = [...new Set([...REGION_WORDS.filter((w) => !MAP_WORDS.includes(w)), ...SCENE_STAGE_WORDS])];
 const isShift = (p) => !!p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length === 1 && p.shift && typeof p.shift === 'object';
 const hashTile = (seed, r, c) => ((Math.imul((seed | 0) + 17, 2654435761) ^ Math.imul(r + 31, 40503) ^ Math.imul(c + 7, 22541)) >>> 0) % 100000;
 
@@ -286,8 +289,9 @@ function oneGrass(list, bare = null) {
 function onePlants(list) {
   if (!list.length) return null;
   const mv = (at) => (q) => ({ ...q, x: r5(q.x + at[0]), y: r5(q.y + at[1]) });
-  const { form, kinds, bushKinds } = list[0].p;
-  return { form, kinds, bushKinds,
+  // (and how its crowns are read, the level's own `crowns`: every tile's the same, era/isekai.js readCrowns)
+  const { form, kinds, bushKinds, crowns, flock } = list[0].p;
+  return { form, kinds, bushKinds, ...(crowns !== undefined ? { crowns } : {}), ...(flock !== undefined ? { flock } : {}),
     trees: list.flatMap(({ p, at }) => (p.trees ?? []).map(mv(at))), bushes: list.flatMap(({ p, at }) => (p.bushes ?? []).map(mv(at))),
     shrubs: list.flatMap(({ p, at }) => (p.shrubs ?? []).map(mv(at))), clear: list.flatMap(({ p, at }) => (p.clear ?? []).map(([x, y, r]) => [r5(x + at[0]), r5(y + at[1]), r])) };
 }

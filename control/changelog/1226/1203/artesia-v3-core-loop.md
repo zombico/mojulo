@@ -79,6 +79,11 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   fire marker's smoke is a dark plume (18 m for a campfire), seen over the trees.
 - **The goblins' camp at the coast road's ambush** (`approachLevel` layout `camp: true`, on in `COAST_COVE`): a
   campfire off the way, and crates and a log spilled round it for cover. Its smoke is what the crest shows below.
+- A glyph map takes a geocube scene's stage words, so its trees can be realistic. The words a scene hands its stage are
+  one shared list, `crowns` and `wet` among them. A map level, or a gameworld's glyph level, now names `crowns` and the
+  map's trees grow full instead of the airy "young" crown. A new map is drawn in gen-7, as a new scene is: a map
+  sketch's cube, and a new glyph level in a world a geocube paints (its `glyphs.era`, written by design_game), where
+  none is named. A map already made keeps its render, and `era: 'gen-6'` asks for the painted one.
 - In progress: the ward held back until the faerie gives it, the heart piece at the cart, the glider kept for later.
 - **Gates.**
   - **Machine:**
@@ -103,6 +108,10 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       hands none. A plume is refused past 4 to 40 m, and a page with none carries none of its script. Run, the column's
       puffs reach the plume's height over the flame and no higher. The coast road's camp is one campfire and its crates,
       all in the ambush's tile, all read by the play layer; an approach without `camp` lays none.
+    - Each tile of a map is handed the map's `crowns` and `wet`, a region's over the level's, and the map's plants carry
+      the reading. A new map sketch's cube, and a new glyph level's, is stamped gen-7, and its page reads gen-7. A kit's
+      map, a cube that names its era, and a level the stored world already holds are left as they are. An era on a map
+      no cube paints is refused.
     - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved. With the smoke: 178
       files, 18 byte pins, all passing.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.
