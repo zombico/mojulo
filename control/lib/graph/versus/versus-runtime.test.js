@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { versusSource, VERSUS_PAGE_MODULES } from './versus-page.js';
 import { compileFighter } from './versus-compile.js';
 import { solveFighter } from './versus-solver.js';
@@ -13,6 +16,19 @@ const canvas = () => {
   const g = new Proxy(function () {}, { get: (_t, k) => (k === 'width' ? 0 : g), set: () => true, apply: () => g });
   return g;
 };
+
+describe('versus page: its modules', () => {
+  // (a module the page inlines reads its imports' names from the modules before it: one it imports that the page leaves
+  // out, or puts after it, is a name the page never declares, and the arena throws as it compiles its fighters)
+  it('every module the page inlines finds what it imports in a module before it', () => {
+    const here = dirname(fileURLToPath(import.meta.url)), list = [...VERSUS_PAGE_MODULES, 'versus-runtime.client.js'];
+    const missing = list.flatMap((f, i) => [...readFileSync(join(here, f), 'utf8').matchAll(/^import [^;]*? from '\.\/(versus-[\w-]+\.js)';/gm)]
+      .map((m) => m[1]).filter((dep) => !list.slice(0, i).includes(dep)).map((dep) => `${f} → ${dep}`));
+    // (a game's kind is read into its rules before the page has them: the page never calls kindRules)
+    expect(missing).toEqual(['versus-core.js → versus-kinds.js']);
+    expect(() => load()).not.toThrow();
+  });
+});
 
 describe('versus runtime: the overlay keeps the match\'s time, not the screen\'s', () => {
   const F = compileFighter(solveFighter({ id: 'kata', archetype: 'all-rounder' }).recipe);

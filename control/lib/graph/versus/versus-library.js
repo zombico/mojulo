@@ -39,7 +39,7 @@
 const P = (base, over = {}) => ({ ...base, ...over });
 
 export const POSES = {};
-POSES.guard = { torso: 10, head: 0, armF: [35, 150], armB: [15, 165], legF: [18, 4, 90], legB: [-18, -12, 82] };
+POSES.guard = { torso: 10, head: 0, armF: [35, 150], armB: [15, 165], legF: [18, 4, 90], legB: [-16, -22, 82] };
 POSES.crouch = { torso: 26, head: 5, armF: [45, 150], armB: [25, 165], legF: [70, -10, 90], legB: [38, -62, 70] };
 POSES.walkA = P(POSES.guard, { legF: [26, 10, 90], legB: [-10, -22, 80] });
 POSES.walkB = P(POSES.guard, { legF: [8, -4, 90], legB: [-26, -4, 84] });

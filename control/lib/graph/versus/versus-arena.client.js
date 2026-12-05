@@ -469,7 +469,13 @@ const NEAR = !!RING || AV.view === 'near';
 function makePlayed(skin) {
   const pack = skin.pack, group = new THREE.Group();
   const bones = pack.bones.map(() => { const o = new THREE.Bone(); o.matrixAutoUpdate = false; group.add(o); return o; });
-  let n = 0; for (const P of pack.parts) if (P) n += P.faces * 3;
+  // (an INDEXED part, a body brought in from a file (versus-character.js modelBody): its corners shared, its triangles an
+  // index; a part without one is its triangles' corners in turn)
+  const indexed = pack.parts.some((P) => P && P.idx);
+  const P32 = pack.parts.map((P) => (P ? decodeF32(P.pos) : null));
+  let n = 0; for (const pp of P32) if (pp) n += pp.length / 3;
+  const index = indexed ? new Uint32Array(pack.parts.reduce((t, P) => t + (P ? P.faces * 3 : 0), 0)) : null;
+  let io = 0;
   const painted = !!(pack.paintTex && pack.parts.some((P) => P && P.uv));
   const pos = new Float32Array(n * 3), col = new Uint8Array(n * 3), jnt = new Uint16Array(n * 4), wgt = new Float32Array(n * 4), uv = painted ? new Float32Array(n * 2) : null;
   // (a LIT body, the export's: each corner's normal, and the relief's tangent where it has its normal map)
@@ -478,9 +484,10 @@ function makePlayed(skin) {
   // (a TOON body, the character light's: each corner's lit tone and its shade tone, stepped by the arena's key)
   const toon = !!pack.toon && pack.parts.every((P) => !P || P.colShade), colS = toon ? new Uint8Array(n * 3) : null;
   let o = 0;
-  for (const P of pack.parts) {
+  for (const [pi, P] of pack.parts.entries()) {
     if (!P) continue;
-    const pp = decodeF32(P.pos), c = decodeU8(P.col), j = decodeU8(P.jnt), w = decodeF32(P.wgt), m = pp.length / 3;
+    const pp = P32[pi], c = decodeU8(P.col), j = decodeU8(P.jnt), w = decodeF32(P.wgt), m = pp.length / 3;
+    if (index) { if (P.idx) { const ix = new Uint32Array(decodeU8(P.idx).buffer); for (let k = 0; k < ix.length; k++) index[io++] = o + ix[k]; } else for (let k = 0; k < m; k++) index[io++] = o + k; }
     pos.set(pp, o * 3); col.set(c, o * 3); jnt.set(j, o * 4); wgt.set(w, o * 4);
     if (colS) colS.set(decodeU8(P.colShade), o * 3);
     if (nrm && P.nrm) nrm.set(decodeF32(P.nrm), o * 3);
@@ -493,6 +500,7 @@ function makePlayed(skin) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(jnt, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(wgt, 4));
+  if (index) geo.setIndex(new THREE.BufferAttribute(index, 1));
   if (uv) geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   if (nrm) geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
   if (tan) geo.setAttribute('tangent', new THREE.BufferAttribute(tan, 4));
@@ -587,7 +595,7 @@ function clipMatrix(pack, clip, phase, bi, out) {
  * (versus-figure.js), as the posed character's parts do, skinned; a hand's bones (the wrist's, the fingers') as its
  * guard clip holds them on its forearm, so a fist stays a fist */
 function placeFromPose(B, p, F, drawn) {
-  const pack = B.skin.pack, S = figureSegments(B.skin.base, poseFigure(B.skin.base, p, F, drawn).N), guard = pack.clips.guard;
+  const pack = B.skin.pack, S = figureSegments(B.skin.base, poseFigure(B.skin.base, p, F, drawn).N, pack.swing ? { swing: true } : undefined), guard = pack.clips.guard;
   const fore = {};
   if (guard) for (let bi = 0; bi < B.bones.length; bi++) if (/^foreArm[LR]$/.test(pack.bones[bi].id)) fore[pack.bones[bi].id] = clipMatrix(pack, guard, 1, bi, new THREE.Matrix4()).invert();
   for (let bi = 0; bi < B.bones.length; bi++) {
@@ -702,20 +710,56 @@ function defaults() {
   return { fighters: [a.recipe, b.recipe], names: [a.name, b.name], colors: [a.color, a.id === b.id ? '#e8e8e8' : b.color], characters: [a.character || null, b.character || null], schemes: ['modern', 'modern'], mode: 'cpu', level: 1, seed: 1 };
 }
 
+// a body's key: the same pick is the same body, kept across a select's moves and into its fight
+const bodyKey = (params, i) => `${(params.characters && params.characters[i]) || ''}|${params.colors[i]}|${params.fighters[i].id}`;
+function dropBody(B) {
+  STAGE.remove(B.group, B.shadow);
+  if (B.mesh) { B.mesh.geometry.dispose(); B.mesh.material.dispose(); }
+}
+let shown = false;
 function begin(params) {
   lastParams = params;
-  for (const B of bodies) STAGE.remove(B.group, B.shadow);
+  // SELECT (a versus game's character and stage select, versus-play.client.js): the two picks stood on the lane, idling
+  // under the fight's light, framed as the select frames them; no fight is stepped and the shell keeps the keys
+  const select = params.mode === 'select';
+  const keys = params.colors.map((_, i) => bodyKey(params, i));
+  bodies.forEach((B, i) => { if (B.key !== keys[i]) dropBody(B); });
   const fighters = params.fighters.map((r) => compileFighter(r));
   const rules = hostedRules(AV.rules, params.rules, Math.round(LANE.half * 1000));
-  match = newMatch({ fighters, names: params.names, colors: params.colors, schemes: params.schemes, mode: params.mode, level: params.level, cpu: params.cpu, rules, seed: params.seed ?? 1 });
+  match = newMatch({ fighters, names: params.names, colors: params.colors, schemes: params.schemes, mode: select ? 'versus' : params.mode, level: params.level, cpu: params.cpu, rules, seed: params.seed ?? 1 });
   if (FX) match.noSparks = true;
   // (the lab draws training's readouts: the canvas keeps the dummy's line)
   if (LAB) { match.lab = true; LAB.runs = []; LAB.key = null; LAB.move = null; Object.assign(LAB.state.lab, { inputs: [], frames: [], advantage: '' }); }
   bodies = params.colors.map((c, i) => {
+    if (bodies[i] && bodies[i].key === keys[i]) return bodies[i];
     const skin = skinOf(params.characters && params.characters[i]);
-    return skin ? (skin.pack.played ? makePlayed(skin) : makeCharacter(skin)) : makeBody(c, fighters[i]);
+    const B = skin ? (skin.pack.played ? makePlayed(skin) : makeCharacter(skin)) : makeBody(c, fighters[i]);
+    B.key = keys[i];
+    return B;
   });
-  phase = 'fight';
+  shown = false;
+  phase = select ? 'select' : 'fight';
+}
+
+/** THE SELECT'S FRAME: the camera square to the lane and level, the taller pick's feet 70% down the picture and its head
+ * 14% from the top (a body over half the picture, as a fighting game's select shows its fighters), the two picks each at
+ * the middle of its half, facing each other; nearer where the level leaves the camera less room behind it */
+const SELECT_FRAME = Object.freeze({ feet: 0.7, head: 0.14, spread: 0.5 });
+function selectFrame() {
+  const aspect = (OW || 16) / (OH || 9), t = Math.tan((VFOV * Math.PI) / 360), S = SELECT_FRAME;
+  const tall = (Math.max(...match.ctx.fighters.map((F) => (F.body && F.body.height) || 1800)) / 1000) * 1.04;
+  let d = tall / (2 * (S.feet - S.head)) / t;
+  if (LANE.back) d = Math.min(d, LANE.back - 0.3);
+  const dt = d * t;
+  return { d, eye: (2 * S.feet - 1) * dt, x: Math.min(dt * aspect * S.spread, LANE.half - 0.4) };
+}
+function frameSelect() {
+  const f = selectFrame();
+  match.s.p[0].x = -f.x * 1000; match.s.p[1].x = f.x * 1000;
+  if (RIG) RIG.follow(0);
+  if (camera.fov !== VFOV) { camera.fov = VFOV; camera.updateProjectionMatrix(); }
+  camera.position.copy(STAGE.localToWorld(CAM_AT.set(0, PLANE - f.d, FLOOR + f.eye)));
+  camera.lookAt(STAGE.localToWorld(CAM_TO.set(0, PLANE, FLOOR + f.eye)));
 }
 
 function post(msg) { if (hosted) window.parent.postMessage(msg, '*'); }
@@ -737,6 +781,8 @@ function tick() {
     if (!hosted || ++waited > 90) begin(defaults());
     return;
   }
+  // (the select's picks breathe in their stance: the clock runs, the fight does not)
+  if (phase === 'select') { match.t++; return; }
   if (phase === 'paused') {
     // the menu is the seat's that opened it: only that player's controller moves it
     const own = (k) => inp[pauseBy][k], items = pauseItems();
@@ -827,6 +873,13 @@ function draw() {
   g2.setTransform(ODPR, 0, 0, ODPR, 0, 0);
   g2.clearRect(0, 0, OW, OH);
   if (!match) { vsOutlined(g2, 'GET READY', OW / 2, OH / 2, 40, '#fff'); return; }
+  if (phase === 'select') {
+    frameSelect();
+    for (let i = 0; i < 2; i++) placeFighter(bodies[i], match.s.p[i], match.ctx.fighters[i], drawnPose(match, i));
+    // (the shell draws its screen over the picture once the picks stand in it)
+    if (!shown) { shown = true; post({ moj: VERSUS_SELECT_SHOWN }); }
+    return;
+  }
   frameCamera();
   const s = match.s;
   const at = drawnAt(s, match.ctx);

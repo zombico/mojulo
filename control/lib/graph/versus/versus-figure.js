@@ -439,10 +439,32 @@ function figFrame(a, b, pole) {
   return [d, s, fv.cross(d, s)];
 }
 
-/** Each segment's turn from rest to posed: { R (3×3, rows), from (its rest start), at (its posed start) }. */
-export function figureSegments(base, N) {
+// a limb's segment and the one it hangs from (`swing`: turned as its parent turns, then swung onto its posed line)
+const FIG_CHAIN = Object.fromEntries(FIG_SIDES.flatMap((S) => [[`upperArm${S}`, 'torso'], [`foreArm${S}`, `upperArm${S}`], [`thigh${S}`, 'pelvis'], [`shin${S}`, `thigh${S}`], [`foot${S}`, `shin${S}`]]));
+const mat3 = (A, B) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]));
+const turn3 = (R, v) => [0, 1, 2].map((i) => R[i][0] * v[0] + R[i][1] * v[1] + R[i][2] * v[2]);
+/** the least turn taking the unit line a onto b (Rodrigues; opposite lines turned about any line across them) */
+function swing3(a, b) {
+  const c = fv.dot(a, b);
+  if (c < -0.9999) { const ax = fv.unit(fv.cross(a, Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])); return [0, 1, 2].map((i) => [0, 1, 2].map((j) => 2 * ax[i] * ax[j] - (i === j ? 1 : 0))); }
+  const v = fv.cross(a, b), k = 1 / (1 + c), X = [[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]], X2 = mat3(X, X);
+  return [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? 1 : 0) + X[i][j] + X2[i][j] * k));
+}
+
+/**
+ * Each segment's turn from rest to posed: { R (3×3, rows), from (its rest start), at (its posed start) }.
+ * `swing`: each limb turned as the segment it hangs from turns, then swung the least way onto its posed line (FIG_CHAIN),
+ * its twist its parent's: for a body whose rest is not the fight's own (one brought in from a file, its arms down at its
+ * sides), whose limbs the frames' poles would turn half round as a forearm comes up to guard, its elbow's skin torn flat.
+ */
+export function figureSegments(base, N, { swing = false } = {}) {
   const PR = figPoles(base), PP = figPoles(N), out = {};
   for (const [k, [a, b, pole]] of Object.entries(FIG_SEGMENTS)) {
+    if (swing && FIG_CHAIN[k]) {
+      const P = out[FIG_CHAIN[k]], d = turn3(P.R, fv.unit(fv.sub(base[b], base[a])));
+      out[k] = { R: mat3(swing3(d, fv.unit(fv.sub(N[b], N[a]))), P.R), from: base[a], at: N[a] };
+      continue;
+    }
     const Fr = figFrame(base[a], base[b], PR[pole]), Fp = figFrame(N[a], N[b], PP[pole]);
     // R = Fp · Frᵀ (the frames as columns)
     const R = [0, 1, 2].map((i) => [0, 1, 2].map((j) => Fp[0][i] * Fr[0][j] + Fp[1][i] * Fr[1][j] + Fp[2][i] * Fr[2][j]));

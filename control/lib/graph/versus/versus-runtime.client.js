@@ -399,6 +399,9 @@ function poseOf(p, F, t, rules) {
 
 // ── the overlay ──────────────────────────────────────────────────────────────────────────────────────────────
 
+// the word an arena hosted for a select says once its picks stand in the picture (versus-arena.client.js), so the shell
+// draws its screen over it
+const VERSUS_SELECT_SHOWN = 'versus-select-shown';
 const VS_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 /** A fighter's weapon in 2D: the blade (and butt) as an inked stroke, at `sx(x)`, `sy(y)` (rig mm → px). */
 function drawBlade(g, F, J, sx, sy, S) {

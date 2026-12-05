@@ -1,0 +1,109 @@
+### Warrior's Road II: the fighting rail themed, its arenas real places, its select in the round
+
+- **A house game for the fighting rail.** `design_game({ quick: { goal: 'fight', house: 'warriors-road' } })` makes
+  Warrior's Road II: the fight's own words (its roster, arenas, rounds) with the house's laid under them. The house
+  brings its name, its look and its words, its two arenas in real places, the bodies of any fighter it rolls, and one
+  light in every arena. It is the fighting rail's variant (`rails.js`, `mojulo-fighter` → `warriors-road`), so a pitch
+  that asks for it, or for a realistic fighting game in real places, is laid on it. Its register is western
+  (realistic faces, every body lit); naming another register is refused, with the reason.
+- **Its fighters' bodies.** A fighter the house rolls from a sheet takes the realistic body with the jacked physique
+  for a man, and the Saikyo body's female (every muscle drawn) under the realistic head for a woman. A fighter the
+  person brings (one made with create_character) is drawn as they made it.
+- **Two arenas in real places, a new kind of fight level.** `{ kind: 'place', place: 'casablanca' | 'rome' }`
+  (`versus/versus-places.js`, a place a row) lays the fight on the geocube's side strip. The place's stage, built in
+  3D, fills most of the picture: a set behind the lane and its paving under the fight. Behind it the place's backdrop
+  is painted in layers for depth and texture, seen through the set's openings and over its top.
+  - Casablanca: a whitewashed medina wall in bays of horseshoe arches over a dado of zellige, with stepped merlons and
+    a tall gate under a frame of tile, on a marble esplanade. Through the arches: the Atlantic at noon, the beach and
+    palms, and the great mosque's prayer hall and square minaret on the sea.
+  - Rome: a travertine arcade of round arches, with pilasters, an entablature and a balustrade, over dark cobbles.
+    Through it: the campagna in dry gold, umbrella pines and the Colosseum's broken oval.
+  - Every face is painted under the place's cube, and the page adds no light.
+- **Each place lit as a dark level is lit, and advanced light when asked.** Ebon Spirits' levels are lit by a mood's
+  grade, the form render's finish (the tone curve and the bloom), the air with its motes, live fires and occlusion. A
+  place now carries the same, as its `look` (`versus-places.js`), each part in words the World page already reads:
+  - Casablanca: a warm frame, a little rich, its whitewash and sun blooming, salt hanging over the esplanade, and a
+    torch on a bracket each side of the gate.
+  - Rome: a film's frame warmed, its corners dark, the travertine glowing, dust hanging over the cobbles, and a brazier
+    on its legs each side of the middle.
+  - The fires flicker, throw embers and smoke, and light the wall they stand by. They light the painted set alone,
+    never a fighter, so the fight stays fair.
+  - A place level's `light` says how much: absent, the place's look at the page's tier (by the screen it is made for);
+    `'advanced'`, all of it at the full tier (the maps, the occlusion and the bloom's whole chain at their size);
+    `'plain'`, the painted strip alone with no live light; or `{ tier?, grade?, finish?, air?, fire?, occlusion? }`,
+    each part the place's own unless said, `false` for none. Anything else is refused by name: a sun, a light of its
+    own, a fire placed by hand.
+  - A set may stand its own fires (`SIDE_SETS` `fires`), handed to the page as the strip's fire sources. A set
+    without fires, and every strip without a set, is drawn byte for byte as before.
+- **Each place's walls weathered as a stage's are.** A set's faces were one colour each; a set may now say its
+  `weather` (`SIDE_SETS`), the three things that make the geocube's stage and town walls read real:
+  - Cells: its upright walls cut into cells near the lane, so a wall's foot and its head are different corners (and
+    the page's occlusion and contrast find them).
+  - Grime by its causes, corner by corner (as the dungeon's walls, `era/dirt.js`): the damp rising at its foot, the
+    rain's streaks hanging from its merlons or its cornice, the soot over its torches and braziers, and each bay's own
+    lime or stone.
+  - Its walls dressed with relief, as a town's are (`era/town-dress.js`): Casablanca's whitewash a lime render fallen
+    away here and there to the ochre earth under it; Rome's travertine ashlar in courses over a rusticated base.
+  - Its floor too (`weather.floor`): the paving's ground cut into cells on the slabs' own grid near the lane, the lane
+    walked pale where the fighters stand, dust and damp gathered along the wall's foot, broad stains, ash round the
+    braziers and under the torches. Casablanca's esplanade is marble slabs, each its own; Rome's floor is basalt setts
+    in courses (the city's sampietrini) with sand in their joints, between its bands of travertine.
+  - A set without weather, and every strip without a set, is drawn byte for byte as before. The training ground (a
+    greybox) is untouched.
+- **A fighter brought in from a file fights in its own body.** A body imported with `create_character({ from })` (a
+  `model` row with its rigged .glb bound) is now a fighter, where the fight refused it before (`versus-character.js`).
+  - It is measured off its own bones, as a made character is. It is drawn as it was made: its own normals, lit by the
+    fight's one key like every body; its own image (its cut-outs kept, so lashes and hair cards stay cards); and its
+    corners shared as an index, so a detailed body carries about a third of the bytes.
+  - Its limbs are posed from the segment each hangs from (`versus-figure.js` `figureSegments(…, { swing: true })`). A
+    rest that is not the fight's own (arms down at the sides) therefore never turns a forearm half round as it comes up
+    to guard. A fighter made by mojulo is posed as before.
+  - It fights with a tradition's moves, as any body that is not a hero does. Its hands stay open, since a file's
+    fingers ride their hand.
+  - The model reader (`scene/rig-import.js`) takes two new options. `indexed` shares corners. `maps` keeps the file's
+    one image, with each corner's place on it.
+  - Fix to the reader: a joint hung under no humanoid joint (a flat skeleton, which is how mojulo's own GLB export
+    hangs its fingers and its folds) rides its own hand, if it is a finger, or else its nearest humanoid joint. It used
+    to ride the hips, which tore a model's hands and elbows as soon as it moved.
+- **A fighter's moves stand on its feet.** A key's hip drive used to slide both feet across the floor with the hips, lift a
+  foot a few centimetres off it, or put the weight well outside the feet. Every grounded frame of a move is now stood
+  where its rest stands (`versus-balance.js` `plantPose`, applied in `versus-compile.js`).
+  - A foot down stays down: its leg is solved to reach it, the knee forward. A drive onto planted feet is a lunge.
+  - The weight is kept over the feet. A kick's trunk leans against the kick first, then the hips go over the standing
+    foot.
+  - A long strike steps into its blow rather than lose its reach (`stepOf`): a two-footed lunge lifts its front foot and
+    sets it down ahead; a kick slides its standing foot up under the drive. Every normal's reach is within about 1% of
+    what it was, except rear-leg roundhouses, which gain 6 to 21% because their hips now really come over the front foot.
+  - A move that travels (a slide, a rush) and an air move are drawn as before.
+  - A knee keyed bent backwards is read bent forward as far, its foot where the key put it (`versus-rig.js` `limitPose`,
+    `RIG_LIMITS.knee` from 0 where it allowed −10). The guard's rear knee is bent a little where it was locked back.
+  - `poseBalance` / `moveBalance` read a pose's centre of mass, its base, its margin and its bends. A law test and a sweep of
+    every family hold the library to them: no foot slides but a kick's slide-up, no knee bends back, and the weight
+    never leaves the feet.
+- **One light for every fighter, in every arena.** A house game is `fair`: no arena carries a sun of its own (the
+  greybox training ground included), so its bodies are lit by the fight's one key the same way in Casablanca, in Rome
+  and in training. A game without a house lights its bodies as it did.
+- **The side strip's new words** (`era/geocube-side.js`; a strip that names none is drawn byte for byte as before):
+  - Two sceneries: `corniche` (the open ocean with no islands, a beach, palms) and `campagna` (a re-key: the hills in
+    dry gold, umbrella pines).
+  - Two groves to draw them: a palm and an umbrella pine.
+  - A set, `side.set: 'medina' | 'piazza'` (`SIDE_SETS`, a set a row): the place's stage in 3D at its true size,
+    between the lane and the land, with its floor's paving.
+  - A far landmark, `side.landmark: { kind: 'minaret' | 'amphitheatre', at? }` (`SIDE_LANDMARKS`, a landmark a row),
+    drawn flat in the strip's shapes at a far row's depth and in its air.
+  - `side.fore: false`, which lays no foreground, for a camera that stands nearer the lane than the side camera.
+- **A fight with arenas now shows its fighters at character select.**
+  - The two picks stand in an arena in 3D, under the fight's own light. Each stands at the middle of its half and is
+    taller than half the screen, as a fighting game's select shows them.
+  - Each has a name plate under its feet. The roster is a row of tiles along the foot, and the bodies change as the
+    cursor moves.
+  - Stage select shows each arena the same way, with the picks standing in it.
+  - A face-off (the two names, with VS between them) holds for a moment, then the fight starts in the same arena with
+    no second load.
+  - A game with no arenas keeps its flat select.
+- **A fight game's skin, words and roll.**
+  - A fight game may carry its own skin and words: its sides' colours, its accent, and what its screens say. A house
+    game carries its house's; the title shows its tagline under the name.
+  - Its credits (the world's derived roll, and its fighters starring) are on the game row as `front.credits`. The
+    title shows them a line at a time along the foot, and `export_game` writes them beside the page as
+    `credits.json`.

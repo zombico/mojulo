@@ -26,6 +26,7 @@ import { lawStamp } from './versus-laws.js';
 import { DEFAULT_ROSTER, DEFAULT_STAGES } from './versus-roster.js';
 import { ARENA_PLANE } from './versus-arena.js';
 import { readLane } from './versus-lane.js';
+import { houseLook, FIGHT_HOUSE_IDS } from '../gameworld/warriors-road.js';
 import { MSG_READY, MSG_INIT, MSG_OUTCOME, CONTRACT_VERSION } from '../game/level-contract.js';
 import { buildControlsKernel } from '../controls/controls-kernel.js';
 import { SCHEMES as CONTROL_SCHEMES } from '../controls/schemes.js';
@@ -40,7 +41,7 @@ const SRC = moduleDir(import.meta.url, 'lib/graph/versus');
 
 // the order matters: each module only uses names from the ones before it
 export const VERSUS_PAGE_MODULES = Object.freeze([
-  'versus-rig.js', 'versus-library.js', 'versus-traditions.js', 'versus-react.js', 'versus-fx.js', 'versus-compile.js', 'versus-movelist.js', 'versus-input.js', 'versus-core.js', 'versus-cpu.js',
+  'versus-rig.js', 'versus-balance.js', 'versus-library.js', 'versus-traditions.js', 'versus-react.js', 'versus-fx.js', 'versus-compile.js', 'versus-movelist.js', 'versus-input.js', 'versus-core.js', 'versus-cpu.js',
 ]);
 
 // the runtime reads its players through the controls kernel (controls/): the kernel, the families it reads, the versus
@@ -90,12 +91,15 @@ export function versusGameData(manifest = {}) {
   const look = manifest.rules?.kind && FIGHT_KINDS[manifest.rules.kind] ? FIGHT_KINDS[manifest.rules.kind].look : null;
   // arenas: scapeshift stage worlds carrying the fight channel, hosted in a frame (`src`: their World page)
   const arenas = (manifest.arenas ?? []).map((a) => ({ ref: a.ref, name: a.name ?? a.ref, ...(a.says ? { says: a.says } : {}), ...(a.lab ? { lab: true } : {}), src: a.src ?? `/api/sketches/${encodeURIComponent(a.ref)}/world?hud=0` }));
-  return { title: manifest.title ?? 'Versus', roster, stages, rules, ...(look ? { look } : {}), ...(arenas.length ? { arenas } : {}), wire: VERSUS_WIRE };
+  // a HOUSE game's skin, words and tagline (gameworld/warriors-road.js houseLook), and the roll its title shows
+  const house = manifest.house ? houseLook(manifest.house) : null;
+  const roll = Array.isArray(manifest.front?.credits?.roll) ? manifest.front.credits.roll.map((r) => ({ role: r.role, names: [...r.names] })) : null;
+  return { title: manifest.title ?? 'Versus', roster, stages, rules, ...(look ? { look } : {}), ...(arenas.length ? { arenas } : {}), ...(house ?? {}), ...(roll && roll.length ? { credits: roll } : {}), wire: VERSUS_WIRE };
 }
 
 const rulesOf = (r) => readRules(r);
 
-const MANIFEST_KEYS = ['kind', 'engine', 'title', 'roster', 'stages', 'arenas', 'rules', 'theme'];
+const MANIFEST_KEYS = ['kind', 'engine', 'title', 'house', 'roster', 'stages', 'arenas', 'rules', 'theme', 'front'];
 
 /**
  * The gate a versus manifest pays at mint and on every edit: → { ok, errors, laws }. `laws` is each fighter's stamp
@@ -105,6 +109,8 @@ export function readVersusManifest(manifest = {}) {
   const errors = [];
   for (const k of Object.keys(manifest)) if (!MANIFEST_KEYS.includes(k)) errors.push(`${k}: a versus game takes ${MANIFEST_KEYS.join(', ')}`);
   if (manifest.roster !== undefined && (!Array.isArray(manifest.roster) || !manifest.roster.length)) errors.push('roster is a list of fighters (intents, or { recipe })');
+  if (manifest.house !== undefined && !FIGHT_HOUSE_IDS.includes(manifest.house)) errors.push(`house is a house game: ${FIGHT_HOUSE_IDS.join(' | ')}`);
+  if (manifest.front !== undefined && !(manifest.front && typeof manifest.front === 'object' && !Array.isArray(manifest.front))) errors.push('front is { credits: { roll: [{ role, names }] } }');
   try { readRules(manifest.rules); } catch (e) { errors.push(e.message.replace(/^versus: /, '')); }
   const ids = new Set();
   const laws = [];
@@ -153,7 +159,7 @@ export function emitVersusPage(manifest = {}, { title } = {}) {
 <title>${escapeHtml(data.title)}</title>
 <style>
   html, body { margin: 0; height: 100%; background: #0c0a10; overflow: hidden; }
-  canvas { display: block; touch-action: none; }
+  canvas { display: block; touch-action: none; position: fixed; inset: 0; z-index: 1; }
 </style>
 </head>
 <body>

@@ -156,13 +156,17 @@ describe('versus: the round body\'s joints and its own parts', () => {
 
   it('the side view\'s bends are held as poses become joints: a knee one way and not past its fold, the ankle, the neck, the shoulder', () => {
     expect(limitPose(POSES.guard)).toBe(POSES.guard);
-    const bad = limitPose({ torso: 0, head: 80, armB: [-90, -60], legF: [10, 40, 200], legB: [90, -100, 90] });
+    const key = { torso: 0, head: 80, armB: [-90, -60], legF: [10, 40, 200], legB: [90, -100, 90] }, bad = limitPose(key);
     expect(bad.head).toBe(RIG_LIMITS.neck);
     // (an arm thrown behind the back stops there, its forearm carried with it)
     expect(bad.armB).toEqual([RIG_LIMITS.shoulder, RIG_LIMITS.shoulder + 30]);
-    expect(bad.legF[0] - bad.legF[1]).toBe(RIG_LIMITS.knee[0]);
+    // (a knee bent back is read bent forward as far, on the body's own legs, the ankle where the key put it)
+    const ankle = (l, b) => [b.thigh * Math.sin(l[0] * Math.PI / 180) + (b.shin + b.ankle) * Math.sin(l[1] * Math.PI / 180), -b.thigh * Math.cos(l[0] * Math.PI / 180) - (b.shin + b.ankle) * Math.cos(l[1] * Math.PI / 180)];
+    expect(bad.legF[0] - bad.legF[1]).toBeCloseTo(key.legF[1] - key.legF[0], 6);
+    const own = limitPose(key, F.body).legF;
+    ankle(own, F.body).forEach((v, i) => expect(v).toBeCloseTo(ankle(key.legF, F.body)[i], 6));
     expect(bad.legB[0] - bad.legB[1]).toBe(RIG_LIMITS.knee[1]);
-    expect(bad.legF[2] - bad.legF[1]).toBe(RIG_LIMITS.ankle[1]);
+    expect(bad.legF[2] - bad.legF[1]).toBeCloseTo(RIG_LIMITS.ankle[1], 9);
     expect(rigJoints(F.body, bad)).toEqual(rigJoints(F.body, limitPose(bad)));
   });
 

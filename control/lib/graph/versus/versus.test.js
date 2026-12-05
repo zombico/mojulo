@@ -110,10 +110,11 @@ describe('versus: the loop', () => {
   });
 
   it('a low must be blocked crouching, a jump-in standing', () => {
-    let { ctx, s } = fight(900);
+    // (inside the crouching kick's reach: a body standing over its one foot down, versus-balance.js)
+    let { ctx, s } = fight(800);
     const standing = run(s, ctx, 30, (k) => [{ x: 0, y: -1, b: tap(k, 0, BTN.M) }, { x: 1, y: 0, b: 0 }]);
     expect(standing.events.some(([, e]) => e.t === 'hit')).toBe(true);
-    ({ ctx, s } = fight(900));
+    ({ ctx, s } = fight(800));
     const crouched = run(s, ctx, 30, (k) => [{ x: 0, y: -1, b: tap(k, 0, BTN.M) }, { x: 1, y: -1, b: 0 }]);
     expect(crouched.events.some(([, e]) => e.t === 'block')).toBe(true);
 

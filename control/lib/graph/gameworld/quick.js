@@ -213,6 +213,7 @@ import { solveFighter } from '../versus/versus-solver.js';
 import { compileFighter } from '../versus/versus-compile.js';
 import { readRules } from '../versus/versus-core.js';
 import { fighterSpec, defaultFighters } from '../versus/versus-sheet.js';
+import { houseOf, houseQuick, FIGHT_HOUSE_IDS } from './warriors-road.js';
 import { readMeet, meetManifest } from '../contest/meet-arena.js';
 import { readHolo, holoManifest, HOLO_LIFTS } from '../tabletop/holo-arena.js';
 import { readKit, kitSportOf, SPORT_KITS } from '../sportswear/kits.js';
@@ -316,7 +317,7 @@ export const FARM = Object.freeze({ cost: 2, price: 6, gold: 6, rate: 4, start: 
 export const DEFEND = Object.freeze({ cost: 5, gold: 10, bounty: 2, perWave: [3, 5, 7, 9, 11, 13], hp: 3 });
 // the field scores a rhythm game runs to (each a steady tempo, beats-world's audio.beat)
 export const RHYTHM_MOODS = Object.freeze(['wayfarer', 'expedition', 'tavern', 'village', 'plains', 'forest', 'highlands', 'desert']);
-const KEYS = ['to', 'mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes'];
+const KEYS = ['to', 'mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes', 'house'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fail = (m) => new Error(`gameworld: quick${m}`);
 
@@ -1345,7 +1346,7 @@ export function brawlArenas(Q, { title, roster, cast } = {}) {
 }
 
 // what a fight takes (a versus game is its own simulation: no hero, trail, building, ride or run)
-const FIGHT_KEYS = ['goal', 'roster', 'arenas', 'rounds', 'timer', 'rules', 'strikes', 'register', 'theme', 'camera', 'screen'];
+const FIGHT_KEYS = ['goal', 'house', 'roster', 'arenas', 'rounds', 'timer', 'rules', 'strikes', 'register', 'theme', 'camera', 'screen'];
 /** how a fight's fighters strike (`strikes`): 'own', a boxer's own punches solved on its rig (versus-hero.js; stamped at
  * mint on a fight made now; every other fighter its style's or tradition's keyed moves), or 'tradition', the fight's
  * keyed moves for all (a fight minted before carries none, and strikes so) */
@@ -1356,6 +1357,7 @@ function readFight(Q) {
     if (!FIGHT_KEYS.includes(k)) throw fail(`.${k}: a fight takes ${FIGHT_KEYS.join(', ')} (its fighters are its roster)`);
   }
   if (Q.camera !== undefined && Q.camera !== 'side') throw fail('.fight is seen from the side (camera side)');
+  if (Q.house !== undefined && !FIGHT_HOUSE_IDS.includes(Q.house)) throw fail(`.house is a fight's house game, its name, look, arenas and bodies laid under the fight's own words: ${FIGHT_HOUSE_IDS.join(' | ')}`);
   if (Q.strikes !== undefined && !FIGHT_STRIKES.includes(Q.strikes)) throw fail(".strikes is 'own' (a boxer throws its own punches, solved on its rig) or 'tradition' (the fight's keyed moves for all)");
   if (Q.register !== undefined && !FIGHT_REGISTERS.includes(Q.register)) throw fail(`.register is the game's one look: ${FIGHT_REGISTERS.join(' (cel) | ')} (lit), its fighters drawn in it and lit by one light`);
   if (Q.roster !== undefined) {
@@ -1416,7 +1418,7 @@ export function fightArenas(Q, { title, roster } = {}) {
     ...(isLab(words.level) ? { lab: true } : {}),
     // (each arena a fight level: the one it names, else a stage of its words, the arena as it always was; every one in
     // the game's register)
-    manifest: fightLevel(words.level ?? { kind: 'stage', ...words }, { title: `${title ?? 'versus'} · ${name ?? id}`, ...(roster ? { roster } : {}), ...(rules ? { rules } : {}), ...(Q.register ? { register: Q.register } : {}) }),
+    manifest: fightLevel(words.level ?? { kind: 'stage', ...words }, { title: `${title ?? 'versus'} · ${name ?? id}`, ...(roster ? { roster } : {}), ...(rules ? { rules } : {}), ...(Q.register ? { register: Q.register } : {}), ...(Q.house !== undefined ? { fair: true } : {}) }),
   }));
 }
 
@@ -1428,18 +1430,28 @@ const fightRules = (Q) => (Q.rounds || Q.timer || Q.rules ? { ...(Q.rules ?? {})
 
 /** A fight's game: the versus manifest the play route serves (versus/versus-page.js); `roster` its characters, `arenas`
  * its levels' refs. */
-export function quickVersus(Q, { title, theme, arenas, roster } = {}) {
+export function quickVersus(Q, { title, theme, arenas, roster, front } = {}) {
   return {
     kind: 'game', engine: 'versus', title,
+    // (a house game's id, warriors-road.js: its page draws in the house's skin and says its words)
+    ...(Q.house !== undefined ? { house: Q.house } : {}),
     ...(roster ? { roster } : {}),
     ...(arenas && arenas.length ? { arenas } : {}),
     ...(fightRules(Q) ? { rules: fightRules(Q) } : {}),
     ...(theme ? { theme } : {}),
+    // (its credits, gameworld/credits.js creditedFront: the roll its title shows and an export writes beside it)
+    ...(front && front.credits ? { front: { credits: front.credits } } : {}),
   };
 }
 
 /** A quick game's gameworld: the creator's own settings (id, name, seed, style …) kept, one level written. */
-export function quickWorld({ quick: asked, id, name, seed, style, ...rest } = {}) {
+export function quickWorld({ quick: asked0, id, name: named0, seed, style, ...rest } = {}) {
+  // a fight's HOUSE game (warriors-road.js: Warrior's Road II): its register and its arenas laid under the fight's own
+  // words, and its name the game's unless the world names its own
+  const housed = isObj(asked0) && asked0.goal === 'fight' && asked0.house !== undefined && FIGHT_HOUSE_IDS.includes(asked0.house);
+  let asked = asked0;
+  if (housed) { try { asked = houseQuick(asked0); } catch (e) { throw fail(e.message); } }
+  const name = named0 ?? (housed ? houseOf(asked0.house).name : undefined);
   // a vehicle word is read through the vehicle registry first (vehicle-registry/doors.js): a word it names is written as
   // its key in the table this door reads (`ride: 'sedan'` is stored as `ride: 'car'`), so the recipe is the legacy key's
   const read = quickVehicleWords(asked).quick;
@@ -1460,7 +1472,7 @@ export function quickWorld({ quick: asked, id, name, seed, style, ...rest } = {}
   // (a BRAWL's one look is the western, lit, unless it names another: its bodies are the muscular ones under the western
   // head, quick.js brawlBody, never the anime head's)
   const brawl = isObj(tiered) && (tiered.goal === 'brawl' || tiered.goal === 'rungun') && !brawlByDesign(tiered, !!(rest.foes && Object.keys(rest.foes).length)) && tiered.register === undefined ? { ...tiered, register: 'western' } : null;
-  const struck = fight ? { ...tiered, ...(tiered.strikes === undefined ? { strikes: 'own' } : {}), ...(tiered.arenas === undefined ? { arenas: [{ ...TRAINING_ARENA, level: { ...TRAINING_ARENA.level } }] } : register && Array.isArray(tiered.arenas) && !tiered.arenas.some((a) => isLab(a?.level)) ? { arenas: [...tiered.arenas, { ...TRAINING_ARENA, level: { ...TRAINING_ARENA.level } }] } : {}), ...(register ? { register } : {}) } : brawl ?? tiered;
+  const struck = fight ? { ...tiered, ...(tiered.strikes === undefined ? { strikes: 'own' } : {}), ...(tiered.arenas === undefined ? { arenas: [{ ...TRAINING_ARENA, level: { ...TRAINING_ARENA.level } }] } : (register || tiered.house !== undefined) && Array.isArray(tiered.arenas) && !tiered.arenas.some((a) => isLab(a?.level)) ? { arenas: [...tiered.arenas, { ...TRAINING_ARENA, level: { ...TRAINING_ARENA.level } }] } : {}), ...(register ? { register } : {}) } : brawl ?? tiered;
   const given = camo ? { ...struck, livery: camo } : struck;
   // the camera is the world's setting, not the goal's: it moves up to the world, where both run paths read it
   // (and the screen it is made for, beside it: game/screen.js)

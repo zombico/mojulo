@@ -110,9 +110,29 @@ level writes as its `style.scenery`. Each is the same family of shapes under the
 | coast | the sea to the horizon, islands on it; the terrace a beach of sand | light on the waves |
 | dunes (a re-key) | the three rows in warm sand, a beach, cacti for groves | the clouds |
 | snowfield (a re-key) | the three rows under snow, the terrace snow, the groves' crowns frosted | the clouds, the frosted crowns |
+| corniche | the open ocean to the horizon with no islands; the terrace a beach, palms for groves | light on the waves, the palms' fronds |
+| campagna (a re-key) | the three rows in dry gold, umbrella pines for groves | the clouds, the pines' crowns |
 
 A RE-KEY (`SCENE_KEYS`) is a scenery with no drawing of its own: the same rows and pieces with its land (`sand`,
-`snow`), its terrace's turf and its groves (`blossom`, `cactus`, `frost`) named.
+`snow`), its terrace's turf and its groves (`blossom`, `cactus`, `frost`, `palm`, `pine`) named.
+
+A strip may also stand a LANDMARK far behind its lane (`side.landmark: { kind, at? }`, `SIDE_LANDMARKS`): a place's one
+giant thing (a minaret on the sea, an amphitheatre's broken oval), drawn flat in the strip's shapes at a far row's depth
+and in its air, the focal piece the stretch is remembered by. And it may build a SET (`side.set`, `SIDE_SETS`) between
+its lane and its land: a place's stage in 3D at its true size (a medina wall of arches, a travertine arcade), with its
+floor's paving, filling the picture's middle while the land and the landmark are seen through its openings and over it.
+A set may stand fires (its row's `fires`, a pair mirrored about its middle: the gate's torches, the cobbles' braziers),
+handed to the page as the strip's fire sources and drawn live only where the world asks for `fire`. And it may say its
+WEATHER (the row's `weather`), what a stage's walls have and a painted set lacks: its upright faces cut into cells near
+the lane, each corner's colour taken down by its causes (the damp rising at its foot, the rain's streaks hanging from
+its top, the soot over its fires, each bay's own lime or stone) and its walls laid with a dressed tile as relief, as a
+town's are (`era/town-dress.js`): a lime render fallen away to the earth under it, or ashlar on a rusticated base. Its
+FLOOR's weather (`weather.floor`) does the same for its paving's ground: cells on the slabs' own grid near the lane, the
+lane walked pale, dust and damp along the wall's foot, broad stains, ash round each fire's foot, and the paving's tile
+(a slab each, or setts in their courses, whose joints then stand for the paving's own: `joints: false`).
+The fight's place arenas (Casablanca, Rome:
+`versus/versus-places.js`) are a strip each, a scenery and a landmark, each lit by its look (a grade, a finish, the
+cube's air and motes, its set's fires, occlusion) in the World page's own words, none of them a light on a body.
 
 Where the scenery changes a HEADLAND stands on each row, a cape passed and never a seam, and a forest thins toward its
 ends. Jumping Giuseppe's first level runs through all four, a trail each (`PLATFORMER_SCENERY`). A new scenery is a row

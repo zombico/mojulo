@@ -520,6 +520,9 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
     const { withCharacters } = await import('@/lib/graph/versus/versus-character');
     await write('game.html', emitVersusPage(await withCharacters(manifest), { title: sketch.title }));
     await writeRecipe('recipe/game.json', manifest);
+    // (its roll, as data beside it: game/game-credits.js)
+    const rolledV = gameCredits(manifest);
+    if (rolledV) await write('credits.json', `${JSON.stringify(rolledV, null, 2)}\n`);
     await write('README.md', buildReadme({ manifest, ref, hash, files, engine: 'versus' }));
     const totalBytes = files.reduce((n, f) => n + f.bytes, 0);
     return withHandoff({

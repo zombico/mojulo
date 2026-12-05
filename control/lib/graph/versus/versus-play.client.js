@@ -37,6 +37,12 @@ const MODES = [
   { id: 'watch', name: 'CPU vs CPU', says: 'watch the roster fight itself' },
 ];
 const WIRE = VERSUS.wire;
+// THE GAME'S SKIN AND WORDS (a house game's, the rail's: gameworld/warriors-road.js): its sides' colours, its accent, its
+// ink and the words its screens say; a game that names none is drawn as it always was
+const SKIN = { p1: '#ff4a3a', p2: '#3a9aff', accent: '#ffd23a', ink: '#0c0a10', glow: '#7affd2', ...(VERSUS.skin || {}) };
+const WORDS = { choose: 'CHOOSE YOUR FIGHTER', stage: 'STAGE SELECT', press: 'PRESS START', vs: 'VS', ready: 'READY', mode: 'MODE SELECT', ...(VERSUS.words || {}) };
+// how long the face-off holds before the fight (frames)
+const VERSUS_HOLD = 150;
 
 const game = {
   screen: 'title', t: 0, mode: 'versus', modeIx: 0, level: 1,
@@ -65,24 +71,52 @@ function startMatch() {
   game.screen = 'fight';
 }
 
-// ── an arena, hosted ─────────────────────────────────────────────────────────────────────────────────────────
+// ── an arena, hosted ────────────────────────────────────────────────────────────────────────────────────
 
-function hostArena(P) {
+// THE SELECT IN THE ROUND (a game with arenas): character select stands the two picks in an arena's World page, hosted
+// in a frame UNDER this canvas (the canvas draws its screen over the picture, the frame takes no keys), the arena told
+// the picks in its `select` mode (versus-arena.client.js); stage select shows each arena so, the picks in it; once the
+// stage is chosen the same frame is told the fight, raised over the canvas and given the keys. Training and a rematch
+// open their arena straight in the fight.
+const showroom = () => ARENAS.find((a) => !a.lab) || ARENAS[0];
+function openFrame(arena, select) {
   closeArena();
-  // (training is fought in the game's LAB, the training ground, whatever stage is picked)
-  const arena = (P.mode === 'training' && ARENAS.find((a) => a.lab)) || ARENAS[game.stageIx];
   const frame = document.createElement('iframe');
   frame.src = arena.src;
   frame.title = arena.name;
   frame.setAttribute('allow', 'gamepad; autoplay');
-  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#000';
+  frame.style.cssText = `position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:${select ? 0 : 3}${select ? ';pointer-events:none' : ''}`;
+  if (select) frame.tabIndex = -1;
   document.body.appendChild(frame);
-  const params = { fighters: [P.a.recipe, P.b.recipe], names: P.names, colors: P.colors, schemes: P.schemes, mode: P.mode, level: P.level, rules: P.rules, seed: P.seed };
-  // a character fights in its own body where the arena has it (versus-arena.client.js)
-  if (P.a.character || P.b.character) params.characters = [P.a.character || null, P.b.character || null];
-  host = { frame, params, names: P.names };
-  frame.addEventListener('load', () => frame.focus());
+  host = { frame, arena, select, ready: false, shown: false, sent: null, params: null, names: null };
+  if (!select) frame.addEventListener('load', () => frame.focus());
+  return host;
+}
+
+function hostArena(P) {
+  // (training is fought in the game's LAB, the training ground, whatever stage is picked)
+  const arena = (P.mode === 'training' && ARENAS.find((a) => a.lab)) || ARENAS[game.stageIx];
+  openFrame(arena, false);
+  fightIn(host, P);
   game.screen = 'arena';
+}
+
+/** the fight's params from the picks (a character fights in its own body where the arena has it) */
+function fightParams(P, mode) {
+  const params = { fighters: [P.a.recipe, P.b.recipe], names: P.names, colors: P.colors, schemes: P.schemes, mode, level: P.level, rules: P.rules, seed: P.seed };
+  if (P.a.character || P.b.character) params.characters = [P.a.character || null, P.b.character || null];
+  return params;
+}
+function sendInit(h, params) {
+  h.frame.contentWindow.postMessage({ moj: WIRE.init, contractVersion: WIRE.version, params: { versus: params }, seed: params.seed }, '*');
+}
+/** the frame told the fight: raised over the canvas, given the keys (a loaded select frame at once, a new one on ready) */
+function fightIn(h, P) {
+  h.select = false;
+  h.params = fightParams(P, P.mode);
+  h.names = P.names;
+  h.frame.style.zIndex = '3'; h.frame.style.pointerEvents = 'auto'; h.frame.tabIndex = 0;
+  if (h.ready) { sendInit(h, h.params); h.frame.focus(); }
 }
 
 function closeArena() {
@@ -91,13 +125,32 @@ function closeArena() {
   window.focus();
 }
 
+// the select's frame kept in step with the screen: the showroom on character select, the stage under the cursor on stage
+// select (once it has rested there), the picks told again whenever they change
+let stageRest = 0;
+function syncSelect() {
+  if (!ARENAS.length) return;
+  const on = game.screen === 'select' || game.screen === 'stage' || game.screen === 'versus';
+  if (!on) return;
+  let want = host && host.select ? host.arena : showroom();
+  if (game.screen === 'stage' || game.screen === 'versus') want = ++stageRest > 18 || game.screen === 'versus' ? STAGES[game.stageIx] : want;
+  if (!host || !host.select || host.arena !== want) openFrame(want, true);
+  if (!host.ready) return;
+  const P = picks(), key = `${game.pick[0].ix}|${game.pick[1].ix}`;
+  if (host.sent !== key) { host.sent = key; sendInit(host, fightParams(P, 'select')); }
+}
+const selectShown = () => !!(host && host.select && host.shown);
+
 window.addEventListener('message', (e) => {
   if (!host || e.source !== host.frame.contentWindow || !e.data || typeof e.data !== 'object') return;
   const msg = e.data;
   if (msg.moj === WIRE.ready) {
-    host.frame.contentWindow.postMessage({ moj: WIRE.init, contractVersion: WIRE.version, params: { versus: host.params }, seed: host.params.seed }, '*');
+    host.ready = true;
+    if (host.select) { host.sent = null; syncSelect(); return; }
+    sendInit(host, host.params);
     host.frame.focus();
   }
+  if (msg.moj === VERSUS_SELECT_SHOWN && host.select) host.shown = true;
   if (msg.moj === WIRE.outcome) {
     const env = msg.envelope || {};
     const names = host.names;
@@ -129,6 +182,7 @@ function tickMenus(inp) {
       }
       if (any('ok')) { game.mode = MODES[game.modeIx].id; blip('ok'); toSelect(); }
       if (any('back')) game.screen = 'title';
+      if (host && host.select) closeArena();
       break;
     case 'select': {
       // versus: each player picks their own side; any other mode: player 1 picks both, left then right
@@ -145,17 +199,24 @@ function tickMenus(inp) {
       }
       if (inp[0].back || inp[1].back) {
         const last = game.pick[1].locked ? 1 : game.pick[0].locked ? 0 : -1;
-        if (last >= 0) game.pick[last].locked = false; else game.screen = 'mode';
+        if (last >= 0) game.pick[last].locked = false; else { game.screen = 'mode'; if (host && host.select) closeArena(); }
       }
       // (training goes from the select straight to the game's lab, the training ground: no stage to pick)
-      if (game.pick[0].locked && game.pick[1].locked) { if (game.mode === 'training' && ARENAS.some((a) => a.lab)) startMatch(); else game.screen = 'stage'; }
+      if (game.pick[0].locked && game.pick[1].locked) { if (game.mode === 'training' && ARENAS.some((a) => a.lab)) startMatch(); else { game.screen = 'stage'; stageRest = 0; } }
       break;
     }
     case 'stage':
-      if (any('left')) { game.stageIx = (game.stageIx + STAGES.length - 1) % STAGES.length; blip('menu'); }
-      if (any('right')) { game.stageIx = (game.stageIx + 1) % STAGES.length; blip('menu'); }
-      if (any('ok')) { blip('ok'); startMatch(); }
+      if (any('left')) { game.stageIx = (game.stageIx + STAGES.length - 1) % STAGES.length; blip('menu'); stageRest = 0; }
+      if (any('right')) { game.stageIx = (game.stageIx + 1) % STAGES.length; blip('menu'); stageRest = 0; }
+      // (with arenas, the face-off first: the two in the chosen arena, then the fight in the same frame)
+      if (any('ok')) { blip('ok'); if (ARENAS.length) { game.screen = 'versus'; game.vsT = 0; } else startMatch(); }
       if (any('back')) { game.pick[1].locked = false; game.screen = 'select'; }
+      break;
+    case 'versus':
+      // THE FACE-OFF: held a beat over the chosen arena, then that frame fights (a frame that never comes: a fresh one)
+      game.vsT++;
+      if (game.vsT >= VERSUS_HOLD && host && host.select && host.ready && host.arena === STAGES[game.stageIx]) { const P = picks(); game.result = null; fightIn(host, P); game.screen = 'arena'; }
+      else if (game.vsT > VERSUS_HOLD * 5) startMatch();
       break;
     case 'pause': {
       // the menu is the seat's that opened it: only that player's controller moves it
@@ -317,9 +378,9 @@ function drawMenuBackdrop() {
   for (let k = -10; k < 30; k++) { const x = ((k * 140 + game.t * 0.6) % (W + 400)) - 200; g.beginPath(); g.moveTo(x, 0); g.lineTo(x - 400, H); g.stroke(); }
 }
 
-function drawSelect() {
+function drawSelectFlat() {
   drawMenuBackdrop();
-  vsOutlined(g, 'CHOOSE YOUR FIGHTER', W / 2, 54, Math.min(46, W / 16), '#fff');
+  vsOutlined(g, WORDS.choose, W / 2, 54, Math.min(46, W / 16), '#fff');
   const n = ROSTER.length;
   const cell = Math.min(170, (W - 80) / n);
   const x0 = W / 2 - (cell * n) / 2;
@@ -345,10 +406,78 @@ function drawSelect() {
     vsText(g, r.archetype || '', side, H * 0.46 + 24, 14, '#ffd23a', 'center', 600);
     const cpuSide = (game.mode === 'cpu' && i === 1) || game.mode === 'watch';
     vsText(g, cpuSide ? `CPU · ${game.mode === 'watch' ? 'veteran' : VS_LEVELS[game.level]}` : `▲ ${SCHEMES[P.scheme].toUpperCase()} ▼`, side, H * 0.46 + 46, 15, cpuSide ? '#aaa' : '#7affd2', 'center', 700);
-    if (P.locked) vsText(g, 'READY', side, H * 0.12, 20, '#7affd2');
+    if (P.locked) vsText(g, WORDS.ready, side, H * 0.12, 20, SKIN.glow);
   }
   vsText(g, schemeHelp(), W / 2, H - 56, 14, 'rgba(255,255,255,0.8)', 'center', 600);
   vsText(g, '1P: WASD move · J/K/L light/medium/heavy · U special · I throw     2P: arrows · 1/2/3 · 4 special · 5 throw (or , . / ; \')', W / 2, H - 30, 13, 'rgba(255,255,255,0.6)', 'center', 500);
+}
+
+// the select's bands over the picture: the top's ink for the header, each side's colour at its edge, the foot's ink for
+// the roster, so the picture's middle holds the two picks clear
+function selectBands() {
+  let gr = g.createLinearGradient(0, 0, 0, H * 0.2);
+  gr.addColorStop(0, vsRgba(SKIN.ink, 0, 0.88)); gr.addColorStop(1, vsRgba(SKIN.ink, 0, 0));
+  g.fillStyle = gr; g.fillRect(0, 0, W, H * 0.2);
+  gr = g.createLinearGradient(0, H * 0.62, 0, H * 0.8);
+  gr.addColorStop(0, vsRgba(SKIN.ink, 0, 0)); gr.addColorStop(1, vsRgba(SKIN.ink, 0, 0.92));
+  g.fillStyle = gr; g.fillRect(0, H * 0.62, W, H * 0.18);
+  g.fillStyle = vsRgba(SKIN.ink, 0, 0.92); g.fillRect(0, H * 0.8, W, H * 0.2);
+  for (const [x0, col] of [[0, SKIN.p1], [W, SKIN.p2]]) {
+    gr = g.createLinearGradient(x0, 0, x0 ? W * 0.84 : W * 0.16, 0);
+    gr.addColorStop(0, vsRgba(col, 0, 0.28)); gr.addColorStop(1, vsRgba(col, 0, 0));
+    g.fillStyle = gr; g.fillRect(x0 ? W * 0.84 : 0, 0, W * 0.16, H);
+  }
+}
+const initials = (name) => name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+
+// CHARACTER SELECT IN THE ROUND (a fighting game's select): the two picks stand in the arena over the picture's middle,
+// each at the middle of its half, a body over half the picture; each one's name plate under its feet (its name, its
+// style, its scheme or its CPU); the roster a grid of tiles centred along the foot, each player's cursor its colour; the
+// header over all
+function drawSelect() {
+  if (!ARENAS.length) { drawSelectFlat(); return; }
+  if (!selectShown()) {
+    drawMenuBackdrop();
+    g.globalAlpha = 0.5 + 0.3 * Math.sin(game.t / 12);
+    for (const x of [W * 0.25, W * 0.75]) vsText(g, '\u2026', x, H * 0.42, 40, '#fff');
+    g.globalAlpha = 1;
+  }
+  selectBands();
+  vsOutlined(g, WORDS.choose, W / 2, H * 0.07, Math.min(44, W / 18), '#fff');
+  vsText(g, seatOfPlayer(0)?.label ?? '1P', W * 0.04, H * 0.07, 16, SKIN.p1, 'left', 900);
+  vsText(g, game.mode === 'versus' ? (seatOfPlayer(1)?.label ?? '2P') : 'CPU', W * 0.96, H * 0.07, 16, SKIN.p2, 'right', 900);
+  // the name plates
+  for (let i = 0; i < 2; i++) {
+    const P = game.pick[i], r = ROSTER[P.ix], x = W * (i ? 0.75 : 0.25), y = H * 0.725, col = i ? SKIN.p2 : SKIN.p1;
+    g.fillStyle = vsRgba(col, -0.3, 0.8);
+    const pw = Math.min(W * 0.36, 380);
+    g.beginPath(); g.moveTo(x - pw / 2 + 14, y - 26); g.lineTo(x + pw / 2, y - 26); g.lineTo(x + pw / 2 - 14, y + 26); g.lineTo(x - pw / 2, y + 26); g.closePath(); g.fill();
+    vsOutlined(g, r.name.toUpperCase(), x, y - 2, Math.min(34, W / 26), '#fff');
+    if (r.archetype) vsText(g, r.archetype, x, y + 42, 14, SKIN.accent, 'center', 700);
+    const cpuSide = (game.mode === 'cpu' && i === 1) || game.mode === 'watch';
+    vsText(g, cpuSide ? `CPU \u00b7 ${game.mode === 'watch' ? 'veteran' : VS_LEVELS[game.level]}` : `\u25b2 ${SCHEMES[P.scheme].toUpperCase()} \u25bc`, x, y + 62, 13, cpuSide ? '#bbb' : SKIN.glow, 'center', 700);
+    if (P.locked) vsOutlined(g, WORDS.ready, x, H * 0.17, Math.min(30, W / 30), SKIN.glow);
+  }
+  // the roster: tiles in rows of up to six, centred along the foot
+  const n = ROSTER.length, cols = Math.min(n, 6), rows = Math.ceil(n / cols);
+  const c = Math.min(76, (W * 0.56) / cols, (H * 0.15) / rows), gap = 6;
+  const x0 = W / 2 - (cols * (c + gap) - gap) / 2, y0 = H * 0.815;
+  ROSTER.forEach((r, k) => {
+    const row = Math.floor(k / cols), inRow = Math.min(cols, n - row * cols);
+    const x = x0 + ((cols - inRow) * (c + gap)) / 2 + (k % cols) * (c + gap), y = y0 + row * (c + gap);
+    const gr = g.createLinearGradient(0, y, 0, y + c);
+    gr.addColorStop(0, vsRgba(r.color, -0.1, 0.95)); gr.addColorStop(1, vsRgba(r.color, -0.6, 0.95));
+    g.fillStyle = gr; g.fillRect(x, y, c, c);
+    vsOutlined(g, initials(r.name), x + c / 2, y + c * 0.42, c * 0.36, '#fff');
+    vsText(g, r.name.length > 10 ? r.name.slice(0, 9) + '\u2026' : r.name, x + c / 2, y + c * 0.82, Math.max(9, c * 0.15), '#fff', 'center', 700);
+    for (let i = 0; i < 2; i++) {
+      if (game.pick[i].ix !== k) continue;
+      const inset = i ? 5 : 1;
+      g.strokeStyle = i ? SKIN.p2 : SKIN.p1; g.lineWidth = game.pick[i].locked ? 5 : 3;
+      g.strokeRect(x + inset, y + inset, c - inset * 2, c - inset * 2);
+    }
+  });
+  vsText(g, schemeHelp(), W / 2, H - 12, 12, 'rgba(255,255,255,0.7)', 'center', 600);
 }
 
 function schemeHelp() {
@@ -371,7 +500,7 @@ function drawTitle() {
   const px = (b) => ({ x: (b[0] / 100) * W, y: (b[1] / 100) * H, w: (b[2] / 100) * W, h: (b[3] / 100) * H });
   const champ = ROSTER[0], B = px(Fr.subjects[0]), side = Fr.subjects[0][0] + Fr.subjects[0][2] / 2 < 50 ? -1 : 1;
   // the ground: the champion's side of the cut its colour, the other dark, the cut a line of ink, wiped on
-  g.fillStyle = '#0c0a10'; g.fillRect(0, 0, W, H);
+  g.fillStyle = SKIN.ink; g.fillRect(0, 0, W, H);
   const tilt = Math.tan((14 * Math.PI) / 180) * H / 2, wipe = ease(beat('ground'), 600);
   g.save(); g.beginPath(); g.rect(0, 0, W * wipe, H); g.clip();
   const edge = side > 0 ? W : 0, grd = g.createLinearGradient(edge, 0, W / 2, 0);
@@ -397,6 +526,11 @@ function drawTitle() {
     g.fillText(c, x, T.y + T.h / 2 + (1 - p) * size * 0.16);
     x += widths[i];
   });
+  // the house's tagline under the name (gameworld/warriors-road.js), in its accent
+  if (VERSUS.tagline) {
+    g.globalAlpha = ease(beat('title') + name.length * 38 + 200);
+    vsText(g, VERSUS.tagline.toUpperCase(), T.x + T.w / 2, T.y + T.h + Math.min(28, H * 0.04), Math.min(22, W / 40), SKIN.accent, 'center', 800);
+  }
   // the champion, turned to the open side, standing on its box's floor
   const p = ease(beat('subject')), scale = (B.h * 0.92) / ((champ.F.body && champ.F.body.height) || 1800);
   g.globalAlpha = p;
@@ -404,19 +538,50 @@ function drawTitle() {
   // the menu: plain words, the prompt breathing once it has entered
   const M = px(Fr.menu.box), mp = ease(beat('menu')), al = Fr === L.tall ? 'center' : 'left', mx = al === 'center' ? M.x + M.w / 2 : M.x;
   g.globalAlpha = mp * (TITLE_STILL ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(game.t / 40)));
-  vsText(g, 'PRESS START', mx, M.y + Math.min(M.h * 0.3, 40), Math.min(30, W / 18), '#fff', al, 900);
+  vsText(g, WORDS.press, mx, M.y + Math.min(M.h * 0.3, 40), Math.min(30, W / 18), '#fff', al, 900);
   g.globalAlpha = mp * 0.6;
   vsText(g, 'Enter / Space / J / a gamepad\'s A', mx, M.y + Math.min(M.h * 0.3, 40) + 32, 13, '#fff', al, 500);
+  // the roll (the game's credits), a line at a time along the foot, as an arcade's attract shows it
+  if (VERSUS.credits && VERSUS.credits.length && !TITLE_STILL) {
+    const per = 240, k = Math.floor(game.t / per) % VERSUS.credits.length, f = (game.t % per) / per, r = VERSUS.credits[k];
+    g.globalAlpha = mp * Math.min(1, f * 6, (1 - f) * 6) * 0.85;
+    vsText(g, `${r.role.toUpperCase()}  \u00b7  ${r.names.join(', ')}`, W / 2, H - Math.min(28, H * 0.05), Math.min(15, W / 60), '#fff', 'center', 700);
+  }
   g.globalAlpha = 1;
 }
 
 function drawStageSelect() {
-  drawMenuBackdrop();
-  const st = STAGES[game.stageIx];
+  const st = STAGES[game.stageIx], round = selectShown();
+  if (!round) drawMenuBackdrop();
   if (!ARENAS.length) drawStage(st, { scale: Math.min(W / 6000, H / 3600), camX: 0, cx: W / 2, ground: H * 0.8 }, game.t);
-  vsOutlined(g, 'STAGE SELECT', W / 2, 54, Math.min(46, W / 16), '#fff');
-  vsOutlined(g, `◀  ${st.name.toUpperCase()}  ▶`, W / 2, H * 0.4, Math.min(56, W / 14), '#ffd23a');
-  if (st.says) vsText(g, st.says, W / 2, H * 0.4 + 50, 16, 'rgba(255,255,255,0.8)', 'center', 600);
+  if (ARENAS.length) selectBands();
+  vsOutlined(g, WORDS.stage, W / 2, ARENAS.length ? H * 0.07 : 54, Math.min(44, W / 18), '#fff');
+  const y = ARENAS.length ? H * 0.86 : H * 0.4;
+  vsOutlined(g, `\u25c0  ${st.name.toUpperCase()}  \u25b6`, W / 2, y, Math.min(52, W / 15), SKIN.accent);
+  if (st.says) vsText(g, st.says, W / 2, y + 40, 16, 'rgba(255,255,255,0.85)', 'center', 600);
+  // (where it sits among the stages: a dot a stage)
+  STAGES.forEach((_, k) => { g.fillStyle = k === game.stageIx ? SKIN.accent : 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(W / 2 + (k - (STAGES.length - 1) / 2) * 18, y + (st.says ? 70 : 44), 4, 0, Math.PI * 2); g.fill(); });
+}
+
+// THE FACE-OFF: the two in the chosen arena, their names at their sides, VS between them rising in, the arena's name under
+function drawFaceOff() {
+  const k = Math.min(1, game.vsT / 24), e = 1 - Math.pow(1 - k, 3), R = [ROSTER[game.pick[0].ix], ROSTER[game.pick[1].ix]];
+  if (!selectShown()) drawMenuBackdrop();
+  selectBands();
+  for (let i = 0; i < 2; i++) {
+    const side = i ? 1 : -1, col = i ? SKIN.p2 : SKIN.p1;
+    g.save(); g.globalAlpha = 0.85 * e;
+    g.fillStyle = vsRgba(col, -0.35, 0.75);
+    const x0 = W / 2 + side * W * 0.5, x1 = W / 2 + side * (W * 0.5 - W * 0.42 * e);
+    g.beginPath(); g.moveTo(x0, H * 0.66); g.lineTo(x1 + side * 30, H * 0.66); g.lineTo(x1, H * 0.8); g.lineTo(x0, H * 0.8); g.closePath(); g.fill();
+    g.restore();
+    vsOutlined(g, R[i].name.toUpperCase(), W * (i ? 0.75 : 0.25), H * 0.73, Math.min(46, W / 20), '#fff');
+  }
+  const size = Math.min(150, W / 7) * (2 - e);
+  g.globalAlpha = e;
+  vsOutlined(g, WORDS.vs, W / 2, H * 0.44, size, SKIN.accent);
+  g.globalAlpha = 1;
+  vsText(g, STAGES[game.stageIx].name.toUpperCase(), W / 2, H * 0.9, 18, 'rgba(255,255,255,0.9)', 'center', 800);
 }
 
 const drawResultBackdrop = () => (match && !ARENAS.length ? drawFight() : drawMenuBackdrop());
@@ -445,7 +610,7 @@ function frame(now) {
         game.screen = game.mode === 'cpu' && s.winner !== 0 ? 'continue' : 'result';
         game.cont = 10 * 60; game.resultIx = 0;
       }
-    } else tickMenus(inp);
+    } else { tickMenus(inp); syncSelect(); }
   }
   if (ticked) endInputFrame();
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -453,9 +618,10 @@ function frame(now) {
   const R = game.result;
   switch (game.screen) {
     case 'title': drawTitle(); break;
-    case 'mode': drawMenuBackdrop(); drawPanel('MODE SELECT', MODES.map((m) => (m.id === 'cpu' ? `${m.name}  ◀ ${VS_LEVELS[game.level]} ▶` : m.name)), game.modeIx, MODES[game.modeIx].says); break;
+    case 'mode': drawMenuBackdrop(); drawPanel(WORDS.mode, MODES.map((m) => (m.id === 'cpu' ? `${m.name}  ◀ ${VS_LEVELS[game.level]} ▶` : m.name)), game.modeIx, MODES[game.modeIx].says); break;
     case 'select': drawSelect(); break;
     case 'stage': drawStageSelect(); break;
+    case 'versus': drawFaceOff(); break;
     case 'fight': drawFight(); break;
     case 'arena': break;
     case 'pause': drawFight(); drawPanel(`PAUSED · ${seatOfPlayer(game.pauseBy)?.label ?? `P${game.pauseBy + 1}`}`, ['Resume', 'Character select', 'Mode select'], game.pauseIx, 'B toggles the boxes · M mutes'); break;

@@ -16,6 +16,9 @@
  *   the DRESS        what makes the land behind the lane a place (docs/side-strip-principles.md, lifted from a running
  *                    course's dress): the terrace in slices, A a grove and B open ground, in the walls' order; tufts
  *                    over it; clouds low over the range; a small tower where the lane goes
+ *   the LANDMARK     (opt-in, `side.landmark`: SIDE_LANDMARKS) a place's one giant thing far behind the lane, at a far
+ *                    row's depth and in its air (a minaret on the sea, an amphitheatre)
+ *   (`side.fore: false` lays no foreground: a camera nearer the lane than the side camera stands among it)
  *   the SHAPES       (opt-in, a cube's or the strip's own: SHAPE_FAMILIES) one family of silhouettes for the whole
  *                    strip, flat and facing the camera, and a camera nearly level so the sky is in the frame
  *   the LIGHT        the cube's outside card (geocube.js lowerGeocube → its look card): the key, its ambient, its fog
@@ -33,6 +36,7 @@ import { readGeocube, lowerGeocube, geocubeRamps } from './geocube.js';
 import { outTrailStyle } from './out-trail-board.js';
 import { sunDir } from './sun.js';
 import { hash3, vnoise } from './dirt.js';
+import { dressTownFace, DETAIL_MEAN } from './town-dress.js';
 import { r5, hexRgb, rgbHex } from './geom.js';
 import { rhythmFaults } from './wall-rhythm.js';
 
@@ -61,6 +65,9 @@ export const SHAPE_FAMILIES = Object.freeze({ scoops: 'every shape a dome or a c
  *   coast    the sea to the horizon, islands on it, light on the waves; the terrace a beach of sand
  *   dunes    (a re-key: no new drawing) the orchard's three rows in sand, the terrace a beach, cacti for groves
  *   snowfield (a re-key) the three rows under snow, the terrace snow, the groves' crowns frosted
+ *   corniche the open ocean to the horizon (the coast's sea, no islands on it), the terrace a beach, palms for groves:
+ *            a city's seafront on the Atlantic
+ *   campagna (a re-key) the three rows in dry gold, umbrella pines for groves: the hills round a southern city in summer
  * A RE-KEY is a row of SCENE_KEYS: what its rows' land is (`land`: sand or snow over the cube's own), its terrace's turf
  * and its groves (`grove`: blossom, cactus, frost); docs/backdrop-variations.md "Re-key a row".
  */
@@ -71,15 +78,65 @@ export const SCENERIES = Object.freeze({
   coast: 'the sea to the horizon, islands on it, a beach of sand',
   dunes: 'the hills in sand, a beach, cacti for groves',
   snowfield: 'the hills under snow, the terrace snow, the groves frosted',
+  corniche: 'the open ocean to the horizon, a beach, palms for groves',
+  campagna: 'the hills in dry gold, umbrella pines for groves',
 });
 // (which of the scoops' rows each scenery keeps: 0 the range, 1 the far hills, 2 the near hills)
-const SCENE_ROWS = Object.freeze({ orchard: [0, 1, 2], lake: [0, 1], forest: [0, 1], coast: [], dunes: [0, 1, 2], snowfield: [0, 1, 2] });
+const SCENE_ROWS = Object.freeze({ orchard: [0, 1, 2], lake: [0, 1], forest: [0, 1], coast: [], dunes: [0, 1, 2], snowfield: [0, 1, 2], corniche: [], campagna: [0, 1, 2] });
 /** THE RE-KEYS: a scenery's colours over the cube's own (`land` its rows' hills, `turf` its terrace, `grove` what stands
  * in its groves); unsaid, the cube's grass and blossom */
 export const SCENE_KEYS = Object.freeze({
   coast: Object.freeze({ turf: 'sand' }),
   dunes: Object.freeze({ land: 'sand', turf: 'sand', grove: 'cactus' }),
   snowfield: Object.freeze({ land: 'snow', turf: 'snow', grove: 'frost' }),
+  corniche: Object.freeze({ turf: 'sand', grove: 'palm' }),
+  campagna: Object.freeze({ land: 'sand', grove: 'pine' }),
+});
+/**
+ * THE LANDMARKS a strip may stand far behind its lane (`side.landmark`: { kind, at? }, `at` metres along the lane, its
+ * middle by default): a place's one giant thing, the focal piece the stretch is remembered by
+ * (docs/side-scroll-backgrounds.md "a focal piece and quiet around it"), drawn flat in the strip's shapes, at the depth
+ * of a far row and taken into the air with it, painted as tall in the frame as a painter would stand it there.
+ *   minaret       a square tower of a great mosque on the sea: its shaft in panels of tile, a gallery, a lantern under a
+ *                 dome and its finial, the prayer hall long and low beside it under green tile (Hassan II's, Casablanca)
+ *   amphitheatre  an amphitheatre's oval wall: three storeys of arches and an attic over them, its outer ring broken
+ *                 down on one side to the storey under it (the Colosseum, Rome)
+ * A new landmark is a row and its drawing.
+ */
+/**
+ * THE SETS a strip may build between its lane and its land (`side.set`: one of SIDE_SETS): the place's playable stage,
+ * in 3D and at its true size, the picture's middle. Its wall stands behind the lane with its openings, its floor laid in
+ * its paving under the fight; the land, the sea and the landmark are seen through its openings and over its top, the
+ * depth behind it. Every face is baked under the strip's key, as the rest of it is.
+ *   medina  a whitewashed wall in bays (a horseshoe arch open to what is beyond, or a blind bay with a grille and a
+ *           lantern) on a dado of zellige, Moroccan stepped merlons along its top, a tall gate under a tiled frame at
+ *           its middle; an esplanade of pale marble in squares, bordered in tile (Casablanca)
+ *   piazza  a travertine arcade: round arches on piers, a pilaster up each pier, the entablature over them and a
+ *           balustrade on top; a floor of dark cobbles (Rome)
+ * A new set is a row and its drawing.
+ */
+export const SIDE_SETS = Object.freeze({
+  medina: Object.freeze({ reads: 'a whitewashed medina wall in bays of horseshoe arches over zellige, stepped merlons, a gate; a marble esplanade', x: -5, deep: 0.55, h: 3.0, bay: 3.2, gate: Object.freeze({ w: 4.6, h: 5.4 }),
+    // (its fires, a pair mirrored about the set's middle: a torch on a bracket each side of the gate)
+    fires: Object.freeze([Object.freeze({ kind: 'torch', y: 2.75, out: 0.35, z: 2.4 })]),
+    // (its weather: a lime render over the rammed earth, fallen away in patches to its ochre; damp at its foot, streaks under its merlons)
+    weather: Object.freeze({ top: 3.0, foot: 0.9, damp: 0.2, dampTint: Object.freeze([0.88, 0.8, 0.64]), streak: Object.freeze({ every: 0.8, len: 1.3, dark: 0.14 }), soot: 0.55, vary: 0.04,
+      dress: Object.freeze({ cut: 'render', under: 0.7, loss: 0.08, rows: 6, cols: 2, metres: 3, wear: Object.freeze({ grit: 0.16, spall: 0.12, pit: 0.08 }) }),
+      // (its floor: marble slabs, each its own; the lane walked pale, dust along the wall's foot, ash under the torches)
+      floor: Object.freeze({ cell: 1.2, wear: 0.06, foot: 1.5, dust: 0.12, mottle: 0.07, ash: 0.35, dress: Object.freeze({ rows: 1, cols: 1, metres: 1.2, tool: 'none', vary: 14, wear: Object.freeze({ grit: 0.18, spall: 0.1, pit: 0.06 }) }) }) }) }),
+  piazza: Object.freeze({ reads: 'a travertine arcade of round arches, pilasters and a balustrade over them; a floor of dark cobbles', x: -5.5, deep: 0.8, h: 4.6, bay: 3.6,
+    // (a brazier on its legs out on the cobbles each side of the middle)
+    fires: Object.freeze([Object.freeze({ kind: 'brazier', y: 5.4, out: 1.3, z: 1.0 })]),
+    // (its weather: travertine ashlar, its base rusticated; damp and green at its foot, streaks under its cornice)
+    weather: Object.freeze({ top: 3.75, foot: 1.2, damp: 0.3, dampTint: Object.freeze([0.76, 0.8, 0.66]), streak: Object.freeze({ every: 0.7, len: 1.8, dark: 0.2 }), soot: 0.35, vary: 0.05,
+      dress: Object.freeze({ rows: 5, cols: 2, metres: 2.4, base: 1.15 }),
+      // (its floor: basalt setts in courses (the city's sampietrini), worn smooth down the lane, dust and damp along the
+      // arcade's foot, ash round the braziers; the setts' own joints, so the paving draws its bands alone)
+      floor: Object.freeze({ cell: 1, wear: 0.1, foot: 1.6, dust: 0.16, mottle: 0.09, ash: 0.6, joints: false, dress: Object.freeze({ cut: 'setts', rows: 10, cols: 8, metres: 1.2, vary: 24, wear: Object.freeze({ grit: 0.45, spall: 0.35, pit: 0.25 }) }) }) }) }),
+});
+export const SIDE_LANDMARKS = Object.freeze({
+  minaret: Object.freeze({ reads: 'a great mosque\'s square minaret on the sea, its prayer hall beside it', x: -62, w: 3, h: 17 }),
+  amphitheatre: Object.freeze({ reads: 'an amphitheatre\'s oval wall in three storeys of arches and an attic, broken down on one side', x: -56, w: 46, h: 19 }),
 });
 // (snow: the land's own colour taken most of the way to a cool white)
 const SNOW_RGB = Object.freeze([246, 248, 255]);
@@ -181,6 +238,9 @@ function readSide(m) {
   if (!(Number.isFinite(S.length) && S.length > 0)) no('side.length is the lane\'s metres');
   if (!Array.isArray(S.boxes) || !S.boxes.length) no('side.boxes are the course\'s boxes');
   if (S.scenery !== undefined) for (const v of [S.scenery].flat()) if (!SCENERIES[v]) no(`side.scenery is one of ${Object.keys(SCENERIES).join(', ')}, or a list of them laid on the strip's segments`);
+  if (S.fore !== undefined && S.fore !== false) no('side.fore is false (no low shapes before the lane: a camera that stands among them), or left out');
+  if (S.set !== undefined && !SIDE_SETS[S.set]) no(`side.set is one of ${Object.keys(SIDE_SETS).join(', ')}: the place's stage built between the lane and the land`);
+  if (S.landmark !== undefined && !(isObj(S.landmark) && SIDE_LANDMARKS[S.landmark.kind] && Object.keys(S.landmark).every((k) => k === 'kind' || k === 'at') && (S.landmark.at === undefined || Number.isFinite(S.landmark.at)))) no(`side.landmark is { kind: ${Object.keys(SIDE_LANDMARKS).join(' | ')}, at?: metres along the lane }`);
   for (const b of S.boxes) if (!Array.isArray(b.min) || !Array.isArray(b.max) || b.min.length !== 3 || b.max.length !== 3) no('a side box is { min: [x, y, z], max: [x, y, z], role? }');
   return S;
 }
@@ -332,6 +392,379 @@ function cactus(out, look, { x, y, z, h, group }) {
   capsule(y - w * 2.1, z + h * 0.42, z + h * 0.72, w * 0.62); quad(out, [[x - 0.01, y - w * 2.1, z + h * 0.36], [x - 0.01, y, z + h * 0.36], [x - 0.01, y, z + h * 0.48], [x - 0.01, y - w * 2.1, z + h * 0.48]], FACE.px, body, group);
   capsule(y + w * 2.0, z + h * 0.55, z + h * 0.85, w * 0.55); quad(out, [[x - 0.01, y, z + h * 0.5], [x - 0.01, y + w * 2.0, z + h * 0.5], [x - 0.01, y + w * 2.0, z + h * 0.6], [x - 0.01, y, z + h * 0.6]], FACE.px, body, group);
 }
+// a palm in the scoops' family: a slim trunk leaning and curving up in rings, its crown a burst of fronds, each a long
+// leaf arched out and drooping, under a round cluster of dates; the fronds lit toward the key on the upper side
+function palm(out, look, { x, y, z, h, lean = 0, haze = 0, group, crown = group }) {
+  const { at, lit } = look, veil = (hex) => (haze ? look.hazed(hex, haze) : hex), tw = 0.13 + h * 0.012, n = 7;
+  const top = [y + lean * h * 0.35, z + h];
+  const P = (u) => [y + lean * h * 0.35 * u * u, z + h * u];
+  for (let i = 0; i < n; i++) {
+    const [ya, za] = P(i / n), [yb, zb] = P((i + 1) / n), w = tw * (1 - 0.25 * (i / n));
+    quad(out, [[x, ya - w, za - (i ? 0 : 0.3)], [x, ya + w, za - (i ? 0 : 0.3)], [x, yb + w * 0.92, zb], [x, yb - w * 0.92, zb]], FACE.px, veil(lit(at('soil', i % 2 ? 0.42 : 0.36), FACE.px)), group);
+  }
+  const body = veil(lit(at('foliage', 0.4), FACE.top)), light = veil(look.sunlit(lit(at('foliage', 0.56), FACE.top), SCOOPS.light.gain * 0.4));
+  // (the fronds: out to each side and up, arched and drooping, the near ones longer)
+  const fronds = [[-1, 0.15, 1.0], [-1, 0.55, 0.85], [-1, -0.25, 0.9], [1, 0.1, 1.0], [1, 0.6, 0.8], [1, -0.3, 0.92], [0.15, 1, 0.55]];
+  fronds.forEach(([dy, up, k], f) => {
+    const len = h * 0.36 * k, m = 8, upper = [], lower = [];
+    for (let j = 0; j <= m; j++) {
+      const t = j / m, along = len * t, rise = len * (up * t - 0.75 * t * t * (1 - up * 0.4)), w = 0.28 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * k + 0.02;
+      const cy = top[0] + dy * along, cz = top[1] + rise;
+      upper.push([x + 0.02 + f * 0.003, cy, cz + w]); lower.push([x + 0.02 + f * 0.003, cy, cz - w * 0.6]);
+    }
+    // (a strip of quads along the leaf: each convex, however the leaf arches)
+    for (let j = 0; j < m; j++) quad(out, [lower[j], lower[j + 1], upper[j + 1], upper[j]], FACE.px, f % 3 === 1 ? light : body, crown);
+  });
+  disc(out, x + 0.05, top[0], top[1] - 0.12, 0.26, veil(lit(at('accent', 0.4), FACE.px)), group);
+}
+// an umbrella pine in the scoops' family: a bare trunk leaning, forking under the crown, the crown one broad flat dome
+// with its shaded underside, a lit cap toward the key
+function umbrellaPine(out, look, { x, y, z, h, r, lean = 0, haze = 0, group, crown = group }) {
+  const { at, lit } = look, veil = (hex) => (haze ? look.hazed(hex, haze) : hex), tw = 0.12 + h * 0.016, ty = y + lean * h * 0.4, cz = z + h;
+  quad(out, [[x, y - tw, z - 0.3], [x, y + tw, z - 0.3], [x, ty + tw * 0.7, cz - r * 0.2], [x, ty - tw * 0.7, cz - r * 0.2]], FACE.px, veil(lit(at('soil', 0.34), FACE.px)), group);
+  for (const d of [-1, 1]) quad(out, [[x, ty - tw * 0.5, cz - r * 0.3], [x, ty + tw * 0.5, cz - r * 0.3], [x, ty + d * r * 0.45 + tw * 0.4, cz - 0.05], [x, ty + d * r * 0.45 - tw * 0.4, cz - 0.05]], FACE.px, veil(lit(at('soil', 0.3), FACE.px)), group);
+  const under = veil(lit(at('foliage', 0.3), FACE.top)), body = veil(lit(at('foliage', 0.44), FACE.top)), cap = veil(look.sunlit(lit(at('foliage', 0.58), FACE.top), SCOOPS.light.gain * 0.5));
+  out.push({ corners: arcPts(x + 0.02, ty, cz + 0.05, r * 1.02, Math.PI, 2 * Math.PI, 12, r * 0.22).map((p) => p.map(r5)), normal: FACE.px, fill: under, group: crown });
+  dome(out, x + 0.03, ty, cz, r, r * 0.48, cz - 0.01, body, crown);
+  dome(out, x + 0.04, ty + SCOOPS.light.side * r * 0.2, cz + r * 0.16, r * 0.55, r * 0.26, cz + r * 0.15, cap, crown);
+}
+// THE SET (SIDE_SETS): the place's stage between the lane and the land, built as boxes and arches seen from the camera's
+// side (their fronts, their tops, their reveals and their ends), then its floor's paving over the lane's run
+/** → the set's fires ({ kind, at }), its faces pushed onto `out`, weathered where its row says how (weatherSet) */
+function setFaces(out, look, opts) {
+  const n0 = out.length, B = buildSet(out, look, opts), T = SIDE_SETS[opts.kind];
+  if (T.weather) out.push(...weatherSet(out.splice(n0), look, T, { ...opts, ...B }));
+  return B.fires;
+}
+// the set built: → { fires, walls: the fills of its wall faces (what its dress is laid on) }
+function buildSet(out, look, { kind, y0, y1, seed, xNear, z0 }) {
+  const T = SIDE_SETS[kind], { at, lit } = look, G = 'side:set', wx = T.x, bx = wx - T.deep, Z = z0;
+  const nrm = (v) => { const l = Math.hypot(...v); return v.map((c) => c / l); };
+  const front = (ya, yb, za, zb, rgb, x = wx, k = 1) => { if (yb - ya > 1e-4 && zb - za > 1e-4) quad(out, [[x, ya, za], [x, yb, za], [x, yb, zb], [x, ya, zb]], FACE.px, lit(rgb, FACE.px, k), G); };
+  const top = (ya, yb, z, rgb, xa = bx, xb = wx) => quad(out, [[xb, ya, z], [xb, yb, z], [xa, yb, z], [xa, ya, z]], FACE.top, lit(rgb, FACE.top), G);
+  const end = (y, n, za, zb, rgb, xa = bx, xb = wx) => quad(out, [[xa, y, za], [xb, y, za], [xb, y, zb], [xa, y, zb]], n, lit(rgb, n, 0.9), G);
+  // an ARCH through the wall: the spandrels between its curve and `zt`, its intrados (the reveal under the curve), its
+  // jambs' reveals; the opening itself left open, so what is beyond is seen through it
+  const arch = (yc, r, zs, zt, rgb, reveal, { horseshoe = 0 } = {}) => {
+    const n = 12, a0 = -horseshoe, a1 = Math.PI + horseshoe, P = arcPts(wx, yc, zs, r, a0, a1, n);
+    for (let i = 0; i < n; i++) {
+      const [, ya, za] = P[i], [, yb, zb] = P[i + 1];
+      // (the spandrel: from the curve up to the wall's top, a convex quad a segment; under the springing a horseshoe's
+      // lip from the curve out to the jamb)
+      if (za >= zs - 1e-6 && zb >= zs - 1e-6) quad(out, [[wx, ya, za], [wx, yb, zb], [wx, yb, zt], [wx, ya, zt]], FACE.px, lit(rgb, FACE.px), G);
+      else { const yj = ya < yc ? yc - r : yc + r; quad(out, [[wx, ya, za], [wx, yb, zb], [wx, yj, Math.max(zb, za)], [wx, yj, Math.min(za, zb)]], FACE.px, lit(rgb, FACE.px), G); }
+      const am = (a0 + ((a1 - a0) * (i + 0.5)) / n), nn = nrm([0, -Math.cos(am), -Math.sin(am)]);
+      quad(out, [[wx, ya, za], [wx, yb, zb], [bx, yb, zb], [bx, ya, za]], nn, lit(reveal, nn, 0.85), G);
+    }
+    const zl = zs - Math.sin(horseshoe) * r;
+    for (const [y, nn] of [[yc - r, FACE.py], [yc + r, FACE.ny]]) quad(out, [[wx, y, Z], [bx, y, Z], [bx, y, zl], [wx, y, zl]], nn, lit(reveal, nn, 0.8), G);
+  };
+  const order = sliceOrder(Math.ceil((y1 - y0) / T.bay), seed + 131);
+  const mid = (y0 + y1) / 2;
+  // (its fires, mirrored about its middle: the page's fire channel lights them where the world asks for fire)
+  const fires = (T.fires || []).flatMap((f) => [-1, 1].map((s) => ({ kind: f.kind, at: [r5(wx + f.out), r5(mid + s * f.y), r5(Z + f.z)] })));
+  if (kind === 'medina') {
+    const lime = [247, 241, 228], wash = (t) => at('stone', t).map((v, i) => lerp(v, lime[i], 0.72)), wall = wash(0.9), shade = wash(0.62), tileA = at('foliage', 0.4), tileB = at('accent', 0.55), tileC = at('stone', 0.94), dark = at('stone', 0.12), dado = 0.85;
+    // the gate's bay at the middle, the others A (an arch) and B (a blind bay) in the walls' order
+    const gate = { y0: mid - T.gate.w / 2, y1: mid + T.gate.w / 2 };
+    const zellige = (ya, yb) => {
+      front(ya, yb, Z, Z + dado, tileC, wx + 0.003);
+      const q = 0.24;
+      for (let y = Math.ceil(ya / q) * q, k = 0; y < yb - q + 1e-6; y += q, k++) for (let r = 0; r < 3; r++) if ((k + r) % 2 === 0) front(y + 0.02, y + q - 0.02, Z + 0.1 + r * q + 0.02, Z + 0.1 + (r + 1) * q - 0.02, (k + r) % 4 === 0 ? tileA : tileB, wx + 0.006);
+      front(ya, yb, Z + dado - 0.06, Z + dado, tileA, wx + 0.007);
+    };
+    const merlons = (ya, yb, zt) => {
+      for (let y = ya + 0.1; y + 0.5 < yb; y += 0.75) {
+        front(y, y + 0.5, zt, zt + 0.28, wall, wx); front(y + 0.1, y + 0.4, zt + 0.28, zt + 0.46, wall, wx);
+        out.push({ corners: [[wx, y + 0.18, zt + 0.46], [wx, y + 0.32, zt + 0.46], [wx, y + 0.25, zt + 0.58]].map((p) => p.map(r5)), normal: FACE.px, fill: lit(wall, FACE.px), group: G });
+        top(y, y + 0.5, zt + 0.28, shade, wx - 0.3, wx); top(y + 0.1, y + 0.4, zt + 0.46, shade, wx - 0.3, wx);
+      }
+    };
+    let y = y0, b = 0;
+    while (y < y1) {
+      if (y < gate.y1 && y + T.bay > gate.y0) {
+        // (the bay before the gate is cut short, so the gate stands at the middle)
+        const ya = y, yb = gate.y0;
+        if (yb - ya > 0.3) { front(ya, yb, Z, Z + T.h, wall); top(ya, yb, Z + T.h, shade); zellige(ya, yb); merlons(ya, yb, Z + T.h); }
+        // THE GATE: a tall block, its great horseshoe arch under a frame of tile, merlons on top
+        const G0 = gate.y0, G1 = gate.y1, gh = T.gate.h, r = 1.25, gc = mid, zs = Z + 2.7;
+        front(G0, gc - r, Z, Z + gh, wall, wx + 0.25); front(gc + r, G1, Z, Z + gh, wall, wx + 0.25);
+        quad(out, [[wx + 0.25, G0, Z + gh], [wx + 0.25, G1, Z + gh], [bx, G1, Z + gh], [bx, G0, Z + gh]], FACE.top, lit(shade, FACE.top), G);
+        for (const [yy, nn] of [[G0, FACE.ny], [G1, FACE.py]]) end(yy, nn, Z, Z + gh, shade, bx, wx + 0.25);
+        // (the gate stands a little proud of the wall)
+        const gx = wx + 0.25, P = arcPts(gx, gc, zs, r, -0.35, Math.PI + 0.35, 14);
+        for (let i = 0; i < 14; i++) {
+          const [, ya2, za2] = P[i], [, yb2, zb2] = P[i + 1];
+          if (za2 >= zs - 1e-6 && zb2 >= zs - 1e-6) quad(out, [[gx, ya2, za2], [gx, yb2, zb2], [gx, yb2, Z + gh], [gx, ya2, Z + gh]], FACE.px, lit(wall, FACE.px), G);
+          else { const yj = ya2 < gc ? gc - r : gc + r; quad(out, [[gx, ya2, za2], [gx, yb2, zb2], [gx, yj, Math.max(za2, zb2)], [gx, yj, Math.min(za2, zb2)]], FACE.px, lit(wall, FACE.px), G); }
+          const am = -0.35 + ((Math.PI + 0.7) * (i + 0.5)) / 14, nn = nrm([0, -Math.cos(am), -Math.sin(am)]);
+          quad(out, [[gx, ya2, za2], [gx, yb2, zb2], [bx, yb2, zb2], [bx, ya2, za2]], nn, lit(shade, nn, 0.85), G);
+        }
+        // (its frame of tile, the alfiz: bands up each side and across over the arch)
+        front(gc - r - 0.42, gc - r - 0.16, Z + 0.9, zs + r + 0.55, tileA, gx + 0.004); front(gc + r + 0.16, gc + r + 0.42, Z + 0.9, zs + r + 0.55, tileA, gx + 0.004);
+        front(gc - r - 0.42, gc + r + 0.42, zs + r + 0.3, zs + r + 0.55, tileA, gx + 0.004);
+        front(gc - r - 0.36, gc + r + 0.36, zs + r + 0.68, zs + r + 1.05, tileB, gx + 0.004);
+        for (let k = 0; k < 5; k++) front(G0 + 0.15 + k * (G1 - G0 - 0.3) / 5 + 0.12, G0 + 0.15 + (k + 1) * (G1 - G0 - 0.3) / 5 - 0.12, Z + gh, Z + gh + 0.4, wall, gx);
+        y = G1; b++; continue;
+      }
+      const ya = Math.max(y, y < gate.y0 ? y : gate.y1), yb = Math.min(y + T.bay, y < gate.y0 ? gate.y0 : y1 + T.bay), w = yb - ya;
+      if (w < 0.3) { y = yb; b++; continue; }
+      // (most bays an arch, open to what is beyond; a blind bay between them in the walls' order, never two together)
+      const kind2 = order[b % order.length] === 'B' && b % 3 === 1 ? 'B' : 'A', yc = (ya + yb) / 2;
+      top(ya, yb, Z + T.h, shade);
+      merlons(ya, yb, Z + T.h);
+      if (kind2 === 'A' && w > 2.6) {
+        // an arch open to the sea: the piers either side with their dado, the spandrels over it
+        const r = 0.95, zs = Z + 1.85;
+        front(ya, yc - r, Z, Z + T.h, wall); front(yc + r, yb, Z, Z + T.h, wall);
+        zellige(ya, yc - r); zellige(yc + r, yb);
+        arch(yc, r, zs, Z + T.h, wall, shade, { horseshoe: 0.3 });
+        front(yc - r - 0.2, yc + r + 0.2, zs + r + 0.12, zs + r + 0.3, tileA, wx + 0.004);
+      } else {
+        // a blind bay: its window grille and a lantern by it
+        front(ya, yb, Z, Z + T.h, wall); zellige(ya, yb);
+        front(yc - 0.45, yc + 0.45, Z + 1.5, Z + 2.5, dark, wx + 0.004);
+        for (let k = 1; k < 4; k++) front(yc - 0.45 + k * 0.225 - 0.025, yc - 0.45 + k * 0.225 + 0.025, Z + 1.5, Z + 2.5, tileB, wx + 0.008);
+        front(yc - 0.45, yc + 0.45, Z + 1.95, Z + 2.0, tileB, wx + 0.008);
+        poly3(out, wx + 0.006, [[yc - 0.5, Z + 2.5], [yc + 0.5, Z + 2.5], [yc, Z + 2.85]], lit(tileA, FACE.px), G);
+        const ly = yc + 1.1, lz = Z + 2.3;
+        front(ly - 0.12, ly + 0.12, lz - 0.32, lz, at('accent', 0.75), wx + 0.12);
+        poly3(out, wx + 0.125, [[ly - 0.14, lz], [ly + 0.14, lz], [ly, lz + 0.18]], lit(at('accent', 0.4), FACE.px), G);
+      }
+      y = yb; b++;
+    }
+    // the ESPLANADE: pale marble squares, a border of tile along the wall's foot and a band of it every few squares
+    const pave = { base: wash(0.84), joint: wash(0.66) };
+    paving(out, look, { xa: bx, xb: xNear, ya: y0, yb: y1, z: Z, ...pave, step: 1.2, band: at('soil', 0.5), every: 5, fine: T.weather?.floor?.joints !== false });
+    return { fires, pave, wx, walls: [lit(wall, FACE.px)], stone: at('sand', T.weather?.dress?.under ?? 0.5).map((v, i) => lerp(v, [214, 168, 112][i], 0.5)).map((v, i) => lerp(v, wall[i], 0.3)), render: wall };
+  }
+  // THE PIAZZA's arcade: a pier between each pair of arches, its pilaster and capital, the entablature, the balustrade
+  const trav = at('stone', 0.78), shade = at('stone', 0.6), trim = at('trim', 0.74), arch0 = 2.3, r = 1.1, ent = Z + arch0 + r + 0.35, bal = ent + 0.45;
+  for (let y = y0; y < y1; y += T.bay) {
+    const yc = y + T.bay / 2;
+    front(y, yc - r, Z, ent, trav); front(yc + r, y + T.bay, Z, ent, trav);
+    arch(yc, r, Z + arch0, ent, trav, shade);
+    // (the archivolt round the arch, a keystone at its crown)
+    poly3(out, wx + 0.004, [[yc - 0.14, Z + arch0 + r - 0.05], [yc + 0.14, Z + arch0 + r - 0.05], [yc + 0.18, Z + arch0 + r + 0.3], [yc - 0.18, Z + arch0 + r + 0.3]], lit(trim, FACE.px), G);
+    // the pilaster up the pier, its base and its capital
+    const py = y, pw = 0.32;
+    front(py - pw, py + pw, Z, ent - 0.1, trim, wx + 0.12);
+    for (const [yy, nn] of [[py - pw, FACE.ny], [py + pw, FACE.py]]) quad(out, [[wx, yy, Z], [wx + 0.12, yy, Z], [wx + 0.12, yy, ent - 0.1], [wx, yy, ent - 0.1]], nn, lit(shade, nn, 0.9), G);
+    front(py - pw - 0.08, py + pw + 0.08, Z, Z + 0.3, trim, wx + 0.16);
+    front(py - pw - 0.1, py + pw + 0.1, ent - 0.32, ent - 0.1, trim, wx + 0.18);
+    front(yc - r - 0.1, yc - r + 0.12, Z + arch0 - 0.16, Z + arch0, trim, wx + 0.01); front(yc + r - 0.12, yc + r + 0.1, Z + arch0 - 0.16, Z + arch0, trim, wx + 0.01);
+    // the balustrade: its plinth, its balusters, its rail
+    front(y, y + T.bay, ent, ent + 0.12, trim, wx + 0.05);
+    for (let k = 0; k < 9; k++) { const by = y + 0.3 + k * ((T.bay - 0.6) / 8); front(by - 0.07, by + 0.07, ent + 0.12, bal + 0.25, trav, wx - 0.05); disc(out, wx - 0.04, by, ent + 0.42, 0.1, lit(trav, FACE.px), G); }
+    front(y, y + T.bay, bal + 0.25, bal + 0.4, trim, wx + 0.05);
+  }
+  // the entablature: the frieze and its cornice across the whole arcade, the cornice's top and its rail's
+  front(y0, y1, ent - 0.1, ent, trim, wx + 0.2);
+  top(y0, y1, ent, shade, bx, wx + 0.2);
+  top(y0, y1, bal + 0.4, shade, wx - 0.2, wx + 0.05);
+  // the COBBLES: dark basalt in small squares, the joints paler
+  // (the setts basalt, the cube's rock taken toward its grey; sand in their joints)
+  const pave = { base: at('rock', 0.34).map((v, i) => lerp(v, [84, 83, 82][i], 0.6)), joint: at('rock', 0.55).map((v, i) => lerp(v, [168, 158, 140][i], 0.5)) };
+  paving(out, look, { xa: bx, xb: xNear, ya: y0, yb: y1, z: Z, ...pave, step: 0.5, band: at('stone', 0.74), every: 16, fine: T.weather?.floor?.joints !== false });
+  return { fires, pave, wx, walls: [lit(trav, FACE.px)], stone: trav };
+}
+
+/**
+ * THE SET'S WEATHER (a row's `weather`), what a stage's walls have and a painted set lacks (era/dirt.js, era/town-dress.js):
+ *   cells    its upright faces cut into cells of `cell` metres near the lane (within `reach` of its middle), so what
+ *            follows has corners to land on (and the page's occlusion and contrast with them)
+ *   grime    each corner's colour taken down by its causes: the DAMP rising at its foot (`foot` metres, `damp` deep,
+ *            toward `dampTint`), the rain's STREAKS hanging from its top (`top`; in stripes `streak.every` metres apart,
+ *            `streak.len` long), the SOOT over each of its fires (`soot`), and each bay's own lime or stone (`vary`)
+ *   dress    its walls laid with a dressed tile as relief (matte-paint/dressed.js, as a town's walls are): a lime render
+ *            fallen away to the stone under it (`cut: 'render'`, `loss`) or ashlar, a rusticated course to `base` metres
+ * Pure: the lattice's hash and noise, no dice.
+ */
+const SET_CELL = 0.6, SET_REACH = 26;
+// HEADROOM: a dressed face's colour is lifted by 1/DETAIL_MEAN before the tile's relief (matte-paint/detail.js), so a
+// face paler than that clips and its grime with it (a whitewash, a marble floor). Its colours taken down together, in
+// linear light, till its palest corner lifts to white exactly: its clean corner drawn as it was, its grime kept
+const lin1 = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), srgb1 = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+function headroom(f) {
+  const all = [f.fill, ...f.cornerFills].map((h) => hexRgb(h).map(lin1)), top = Math.max(...all.flat());
+  if (top <= DETAIL_MEAN) return f;
+  const k = DETAIL_MEAN / top, down = (h) => rgbHex(hexRgb(h).map((v) => srgb1(lin1(v) * k)));
+  return { ...f, fill: down(f.fill), cornerFills: f.cornerFills.map(down) };
+}
+function weatherSet(faces, look, T, { y0, y1, seed, z0: Z, fires, walls, stone, render, pave, wx }) {
+  const W = T.weather, mid = (y0 + y1) / 2, out = [], wallSet = new Set(walls);
+  // (an upright rectangle in a plane of x, cut into cells: each cell's corners its parent's, in the parent's winding)
+  const cells = (f) => {
+    const C = f.corners, x = C[0][0];
+    if (C.length !== 4 || !C.every((c) => Math.abs(c[0] - x) < 1e-6)) return [f];
+    const ys = C.map((c) => c[1]), zs = C.map((c) => c[2]), ya = Math.min(...ys), yb = Math.max(...ys), za = Math.min(...zs), zb = Math.max(...zs);
+    if (!C.every((c) => (Math.abs(c[1] - ya) < 1e-6 || Math.abs(c[1] - yb) < 1e-6) && (Math.abs(c[2] - za) < 1e-6 || Math.abs(c[2] - zb) < 1e-6))) return [f];
+    if (Math.abs((ya + yb) / 2 - mid) > SET_REACH) return [f];
+    const nu = Math.max(1, Math.round((yb - ya) / SET_CELL)), nv = Math.max(1, Math.round((zb - za) / SET_CELL));
+    if (nu * nv === 1) return [f];
+    const uv = C.map((c) => [Math.abs(c[1] - ya) < 1e-6 ? 0 : 1, Math.abs(c[2] - za) < 1e-6 ? 0 : 1]), res = [];
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const Y = (u) => ya + ((i + u) * (yb - ya)) / nu, Zz = (v) => za + ((j + v) * (zb - za)) / nv;
+      res.push({ ...f, corners: uv.map(([u, v]) => [x, r5(Y(u)), r5(Zz(v))]) });
+    }
+    return res;
+  };
+  // the grime at a corner: a multiplier on its colour
+  const ramp = (t) => Math.max(0, Math.min(1, t));
+  const grime = (c, bayK) => {
+    let m = [bayK, bayK, bayK];
+    const h = c[2] - Z, damp = W.damp * ramp(1 - h / W.foot) ** 1.5;
+    m = m.map((v, i) => v * (1 - damp + damp * W.dampTint[i]));
+    const d = W.top - c[2];
+    if (d >= -1e-6) {
+      const stripe = ramp((vnoise(c[1] / W.streak.every, 0.5, seed + 211) - 0.42) * 3), k = W.streak.dark * stripe * Math.exp(-d / W.streak.len);
+      m = m.map((v) => v * (1 - k));
+    }
+    for (const F of fires) {
+      const dz = c[2] - F.at[2];
+      if (dz < -0.3) continue;
+      const w = 0.3 + 0.22 * Math.max(0, dz), dy = c[1] - F.at[1], dx = Math.abs(c[0] - F.at[0]);
+      const k = W.soot * Math.exp(-(dy * dy) / (w * w)) * Math.exp(-Math.max(0, dz) / 1.6) * Math.exp(-dx / 1.1);
+      m = m.map((v, i) => v * (1 - k * [0.78, 0.8, 0.82][i]));
+    }
+    return m;
+  };
+  const tint = (hex, m) => rgbHex(hexRgb(hex).map((v, i) => Math.min(1, v * m[i])));
+  // its dress: the wall's tile and, under `base`, its rusticated course (town-dress.js's keys, its laying)
+  const D = W.dress, mortar = stone.map((v) => Math.round(v * 0.68)), wear = { grit: 0.55, spall: 0.55, pit: 0.33, ...(D.wear ?? {}) };
+  const dress = {
+    'set:wall': { spec: { gen: 'dressed', ...(D.cut ? { cut: D.cut, render: render.map(Math.round), loss: D.loss } : { tool: 'tooled' }), stone: stone.map(Math.round), mortar, rows: D.rows, cols: D.cols, ...wear, seed: seed % 997 + 23 }, metres: D.metres },
+    ...(D.base ? { 'set:base': { spec: { gen: 'dressed', stone: stone.map((v) => Math.round(v * 0.92)), mortar, rows: 2, cols: 2, tool: 'pitched', ...wear, seed: seed % 997 + 31 }, metres: 1.6 } } : {}),
+  };
+  const floor = W.floor ? floorWeather(W.floor, { Z, mid, seed, fires, pave, wx, damp: W.dampTint }) : null;
+  for (const f0 of faces) {
+    if (floor && f0.group === 'side:paving') { out.push(...floor(f0)); continue; }
+    if (f0.group !== 'side:set') { out.push(f0); continue; }
+    const isWall = wallSet.has(f0.fill);
+    for (const f of isWall ? cells(f0) : [f0]) {
+      const cy = f.corners.reduce((a, c) => a + c[1], 0) / f.corners.length, cz = f.corners.reduce((a, c) => a + c[2], 0) / f.corners.length;
+      const bayK = 1 + W.vary * (hash3(Math.floor((cy - y0) / T.bay), 7, seed + 17) - 0.5) * 2;
+      const g = { ...f, cornerFills: f.corners.map((c) => tint(f.fill, grime(c, bayK))) };
+      out.push(isWall ? dressTownFace(headroom(g), D.base && cz < Z + D.base ? 'set:base' : 'set:wall', dress) : g);
+    }
+  }
+  return out;
+}
+
+/**
+ * THE FLOOR'S WEATHER (a set's `weather.floor`): its paving's ground cut into cells of `cell` metres near the lane, each
+ * corner taken down or lifted by its causes (the lane WALKED pale and smooth by `wear`, the DUST and damp gathered along
+ * the wall's foot over `foot` metres, broad STAINS of `mottle`, the ASH round each fire's foot), each cell dressed with
+ * its paving's tile as relief (a slab each, or the setts in their courses) laid world-locked as a floor. Its joints and
+ * bands stay as they were drawn. → (face) → the faces it becomes
+ */
+function floorWeather(F, { Z, mid, seed, fires, pave, wx, damp }) {
+  const ramp = (t) => Math.max(0, Math.min(1, t)), tint = (hex, m) => rgbHex(hexRgb(hex).map((v, i) => Math.min(1, v * m[i])));
+  const D = F.dress, wear = { grit: 0.4, spall: 0.3, pit: 0.2, ...(D.wear ?? {}) };
+  const dress = { 'set:floor': { spec: { gen: 'dressed', ...(D.cut ? { cut: D.cut } : {}), face: 'floor', stone: pave.base.map(Math.round), mortar: pave.joint.map(Math.round), rows: D.rows, cols: D.cols,
+    ...(D.tool ? { tool: D.tool } : {}), ...(D.vary !== undefined ? { vary: D.vary } : {}), ...wear, seed: seed % 997 + 61 }, metres: D.metres, floor: true } };
+  const grime = (c) => {
+    // (the lane: walked pale where the fighters stand, most at its middle)
+    const lane = F.wear * ramp(1 - Math.abs(c[0]) / 1.8) * ramp(1 - Math.max(0, Math.abs(c[1] - mid) - 8) / 4);
+    let m = [1 + lane, 1 + lane, 1 + lane * 0.9];
+    // (the wall's foot: dust and the damp's colour gathered into it)
+    const foot = F.dust * ramp(1 - (c[0] - wx) / F.foot) ** 1.4;
+    m = m.map((v, i) => v * (1 - foot + foot * (damp ? damp[i] : 0.85) * 0.85));
+    // (stains, broad and soft)
+    const st = F.mottle * (vnoise(c[0] / 2.6, c[1] / 2.6, seed + 307) - 0.5) * 2;
+    m = m.map((v) => v * (1 + st));
+    // (ash round each fire's foot: a brazier's on the ground under it, a torch's dropped at the wall's foot)
+    for (const f of fires) {
+      const dx = c[0] - f.at[0], dy = c[1] - f.at[1], r = Math.hypot(dx, dy), k = F.ash * Math.exp(-(r * r) / 0.5);
+      m = m.map((v) => v * (1 - k));
+    }
+    return m;
+  };
+  return (f) => {
+    const C = f.corners;
+    // (only the paving's ground, the one face under its joints; the joints and bands as they were)
+    if (C.length !== 4 || Math.abs(C[0][2] - (Z + 0.001)) > 1e-6) return [f];
+    const xs = C.map((c) => c[0]), ys = C.map((c) => c[1]), xa = Math.min(...xs), xb = Math.max(...xs), ya = Math.max(Math.min(...ys), mid - SET_REACH), yb = Math.min(Math.max(...ys), mid + SET_REACH);
+    const z = C[0][2], out = [];
+    // (the ground past the lane's reach kept whole, either end)
+    for (const [a, b] of [[Math.min(...ys), ya], [yb, Math.max(...ys)]]) if (b - a > 1e-6) out.push({ ...f, corners: [[xa, r5(a), z], [xb, r5(a), z], [xb, r5(b), z], [xa, r5(b), z]] });
+    // (the cells on the floor's own grid, a slab's: world-locked, so a cell's edge is a joint)
+    const g = F.cell, ys0 = [ya, ...Array.from({ length: Math.max(0, Math.ceil(yb / g) - Math.floor(ya / g) + 1) }, (_, k) => (Math.floor(ya / g) + k) * g).filter((v) => v > ya + 1e-6 && v < yb - 1e-6), yb];
+    const xs0 = [xa, ...Array.from({ length: Math.max(0, Math.ceil(xb / g) - Math.floor(xa / g) + 1) }, (_, k) => (Math.floor(xa / g) + k) * g).filter((v) => v > xa + 1e-6 && v < xb - 1e-6), xb];
+    for (let i = 0; i + 1 < xs0.length; i++) for (let j = 0; j + 1 < ys0.length; j++) {
+      const cs = [[xs0[i], ys0[j], z], [xs0[i + 1], ys0[j], z], [xs0[i + 1], ys0[j + 1], z], [xs0[i], ys0[j + 1], z]].map((p) => p.map(r5));
+      const cell = { ...f, corners: cs, cornerFills: cs.map((c) => tint(f.fill, grime(c))) };
+      out.push(dressTownFace(headroom(cell), 'set:floor', dress));
+    }
+    return out;
+  };
+}
+// a flat convex polygon facing the camera, at x
+function poly3(out, x, pts, fill, group) { out.push({ corners: pts.map(([y, z]) => [x, y, z].map(r5)), normal: FACE.px, fill, group }); }
+// a FLOOR's paving over the lane's run: its colour laid a hair over the run's top, its joints over that in squares of
+// `step`, and every `every` joints a band of `band` (a border of tile, a line of travertine)
+function paving(out, look, { xa, xb, ya, yb, z, base, joint, step, band, every, fine = true }) {
+  const { lit } = look, G = 'side:paving', L1 = z + 0.001, L2 = z + 0.002, jw = Math.min(0.025, step * 0.03);
+  quad(out, [[xa, ya, L1], [xb, ya, L1], [xb, yb, L1], [xa, yb, L1]], FACE.top, lit(base, FACE.top), G);
+  // (`fine: false`: the joints left to the floor's dressed tile, the bands drawn alone)
+  for (let k = 0, x = Math.floor(xa / step + 1 + 1e-9) * step; x < xb; x += step, k++) { if (!fine && k % every !== every - 1) continue; const w = k % every === every - 1 ? jw * 3 : jw; quad(out, [[x - w, ya, L2], [x + w, ya, L2], [x + w, yb, L2], [x - w, yb, L2]], FACE.top, lit(k % every === every - 1 ? band : joint, FACE.top), G); }
+  for (let k = 0, y = Math.ceil(ya / step) * step; y < yb; y += step, k++) { if (!fine && Math.round(y / step) % every !== 0) continue; const w = Math.round(y / step) % every === 0 ? jw * 3 : jw; quad(out, [[xa, y - w, L2], [xb, y - w, L2], [xb, y + w, L2], [xa, y + w, L2]], FACE.top, lit(Math.round(y / step) % every === 0 ? band : joint, FACE.top), G); }
+}
+// THE LANDMARK (SIDE_LANDMARKS): flat, facing the camera, at its row's depth, every colour taken into the air there
+function landmarkFaces(out, look, { kind, at: ly, base, scoops }) {
+  const L = SIDE_LANDMARKS[kind], x = L.x, { at, lit } = look, haze = 0.42, air = (hex) => (scoops ? look.aired(hex, haze) : look.hazed(hex, haze));
+  const face = (y0, y1, z0, z1, rgb, k = 1, dx = 0) => quad(out, [[x + dx, y0, z0], [x + dx, y1, z0], [x + dx, y1, z1], [x + dx, y0, z1]], FACE.px, air(lit(rgb, FACE.px, k)), 'side:landmark');
+  const poly = (pts, rgb, k = 1, dx = 0) => out.push({ corners: pts.map(([yy, zz]) => [x + dx, yy, zz].map(r5)), normal: FACE.px, fill: air(lit(rgb, FACE.px, k)), group: 'side:landmark' });
+  const z0 = base - 6;
+  if (kind === 'minaret') {
+    const w = L.w, H = L.h, my = ly + 4, stone = at('stone', 0.66), lightS = at('stone', 0.78), tile = at('foliage', 0.42), dark = at('stone', 0.16), sill = base;
+    // the prayer hall, long and low to the minaret's side, its arcade dark, its roof green tile
+    const hy0 = my - 28, hy1 = my - w;
+    face(hy0, hy1, z0, sill + 5.2, stone, 0.95);
+    for (let y = hy0 + 1.2; y < hy1 - 1.4; y += 2.4) { face(y, y + 1.3, sill + 0.4, sill + 3.2, dark, 1, 0.01); poly(arcPts(0, y + 0.65, sill + 3.2, 0.65, 0, Math.PI, 6).map(([, a, b]) => [a, b]), dark, 1, 0.01); }
+    poly([[hy0 - 0.4, sill + 5.2], [hy1 + 0.2, sill + 5.2], [hy1 - 2, sill + 7.4], [hy0 + 2, sill + 7.4]], tile, 1.05, 0.02);
+    // the shaft: stone, its edges lighter toward the key, a long panel of tile and windows in pairs down it
+    face(my - w / 2, my + w / 2, z0, sill + H, stone);
+    face(my + w * 0.3, my + w / 2, z0, sill + H, lightS, 1, 0.005);
+    face(my - w * 0.32, my + w * 0.32, sill + H * 0.5, sill + H * 0.9, tile, 1, 0.01);
+    for (let z = sill + H * 0.56; z < sill + H * 0.86; z += H * 0.1) for (const d of [-0.12, 0.12]) { face(my + d * w - 0.14, my + d * w + 0.14, z, z + H * 0.05, dark, 1, 0.02); poly(arcPts(0, my + d * w, z + H * 0.05, 0.14, 0, Math.PI, 4).map(([, a, b]) => [a, b]), dark, 1, 0.02); }
+    for (let z = sill + H * 0.14; z < sill + H * 0.46; z += H * 0.11) face(my - 0.16, my + 0.16, z, z + H * 0.05, dark, 1, 0.01);
+    // its gallery, a lantern under a dome, its finial
+    face(my - w * 0.6, my + w * 0.6, sill + H, sill + H + 0.5, lightS, 1, 0.02);
+    face(my - w * 0.6, my + w * 0.6, sill + H + 0.5, sill + H + 0.8, tile, 1, 0.02);
+    face(my - w * 0.27, my + w * 0.27, sill + H + 0.8, sill + H + 4.2, stone, 1, 0.02);
+    face(my - w * 0.27, my + w * 0.27, sill + H + 2.6, sill + H + 3.4, tile, 1, 0.03);
+    dome(out, x + 0.03, my, sill + H + 4.2, w * 0.27, w * 0.32, sill + H + 4.19, air(lit(tile, FACE.px)), 'side:landmark');
+    face(my - 0.05, my + 0.05, sill + H + 4.2 + w * 0.3, sill + H + 7, at('accent', 0.7), 1, 0.04);
+    for (const [dz, r] of [[5.1, 0.24], [5.8, 0.2], [6.4, 0.15]]) disc(out, x + 0.05, my, sill + H + dz, r, air(lit(at('accent', 0.72), FACE.px)), 'side:landmark');
+    return;
+  }
+  // the AMPHITHEATRE: its oval wall seen side on, three storeys of arches and the attic over them; the outer ring broken
+  // down on its left to the second storey in steps, the inner ring's arches seen through the break
+  const W = L.w, H = L.h, y0 = ly - W / 2, y1 = ly + W / 2, sz = base, st = H / 4, stone = at('stone', 0.64), shade = at('stone', 0.5), dark = at('stone', 0.14), trim = at('trim', 0.7);
+  const broken = (y) => (y < y0 + W * 0.22 ? sz + st * (1.2 + 1.6 * (y - y0) / (W * 0.22)) : sz + H);
+  // the inner ring behind, lower: its arches dark
+  face(y0 + 2, y0 + W * 0.3, z0, sz + st * 2.6, shade, 0.9, -0.3);
+  for (let y = y0 + 2.6; y < y0 + W * 0.3 - 1.4; y += 2.2) face(y, y + 1.1, sz + st * 1.5, sz + st * 2.3, dark, 1, -0.29);
+  // the outer wall: its top stepped where it is broken
+  // (a slice a step: a face is a convex polygon, so the stepped top is laid as steps)
+  for (let k = 0; k < 6; k++) { const ya = y0 + (W * 0.22 * k) / 6, yb = y0 + (W * 0.22 * (k + 1)) / 6; face(ya, yb, z0, broken(ya + 0.01), stone); }
+  face(y0 + W * 0.22, y1, z0, sz + H, stone);
+  // the arches of each storey, piers between them; a cornice over each; the attic's windows in every other bay
+  const bays = 16, bw = W / bays;
+  for (let s2 = 0; s2 < 3; s2++) {
+    const za = sz + st * s2 + st * 0.18, zb = sz + st * (s2 + 1) - st * 0.22;
+    face(y0, y1, sz + st * (s2 + 1) - 0.22, sz + st * (s2 + 1), trim, 1, 0.01);
+    for (let b = 0; b < bays; b++) {
+      const yc = y0 + (b + 0.5) * bw, r = bw * 0.3;
+      if (broken(yc) < zb + r) continue;
+      face(yc - r, yc + r, za, zb - r, dark, 1, 0.02);
+      poly(arcPts(0, yc, zb - r, r, 0, Math.PI, 6).map(([, a, c]) => [a, c]), dark, 1, 0.02);
+    }
+  }
+  for (let b = 1; b < bays; b += 2) { const yc = y0 + (b + 0.5) * bw; if (broken(yc) >= sz + H - 0.01) face(yc - bw * 0.14, yc + bw * 0.14, sz + st * 3.35, sz + st * 3.7, dark, 1, 0.02); }
+  face(y0 + W * 0.22, y1, sz + H - 0.3, sz + H, trim, 1, 0.01);
+}
 // a soft shadow on the ground under a thing, laid down the lane from the light: a flat ellipse, a step darker than the land
 function contact(out, look, x, y, z, r) {
   const { at, lit } = look, L = SCOOPS.light, n = 10, cy = y - L.side * r * 0.5;
@@ -425,6 +858,8 @@ export function assembleSideStrip(m, ctx = {}) {
         if (scoops) contact(faces, look, x, y, landAt(y), lerp(SCOOPS.crown.r[0], SCOOPS.crown.r[1], k));
         const grove = scoops ? SCENE_KEYS[sceneryAt(y)]?.grove ?? 'blossom' : null;
         if (grove === 'cactus') cactus(faces, look, { x, y, z: landAt(y), h: lerp(1.2, 2.6, k), group: 'side:grove' });
+        else if (grove === 'palm') palm(faces, look, { x, y, z: landAt(y), h: lerp(3.2, 5.6, k), lean: (rnd(60 + i) - 0.5) * 0.8, haze: Dr.tree.haze, group: 'side:grove', crown: 'side:blossom' });
+        else if (grove === 'pine') umbrellaPine(faces, look, { x, y, z: landAt(y), h: lerp(3.4, 5.4, k), r: lerp(1.5, 2.4, k), lean: (rnd(60 + i) - 0.5) * 0.5, haze: Dr.tree.haze, group: 'side:grove', crown: 'side:canopy' });
         else if (scoops) scoopTree(faces, look, { x, y, z: landAt(y), r: lerp(SCOOPS.crown.r[0], SCOOPS.crown.r[1], k), trunk: lerp(Dr.tree.trunk[0], Dr.tree.trunk[1], rnd(40 + i)), tone: 0.06 + 0.16 * (rnd(50 + i) - 0.5), haze: Dr.tree.haze, group: 'side:grove', crown: 'side:blossom', frost: grove === 'frost' });
         else tree(faces, look, { x, y, z: landAt(y), r: lerp(Dr.tree.r[0], Dr.tree.r[1], k), h: lerp(Dr.tree.h[0], Dr.tree.h[1], k), trunk: lerp(Dr.tree.trunk[0], Dr.tree.trunk[1], rnd(40 + i)), tone: 0.08 + 0.14 * (rnd(50 + i) - 0.5), haze: Dr.tree.haze, group: 'side:grove' });
       }
@@ -538,6 +973,9 @@ export function assembleSideStrip(m, ctx = {}) {
     const w = lerp(Cl.w[0], Cl.w[1], hash3(k, 26, seed + 87)), h = lerp(Cl.h[0], Cl.h[1], hash3(k, 27, seed + 87)), z = base + lerp(Cl.z[0], Cl.z[1], hash3(k, 28, seed + 87));
     for (const [u0, u1, v0, v1, t] of [[0, 1, 0, 0.45, 0.8], [0.14, 0.8, 0.4, 0.78, 1], [0.34, 0.62, 0.72, 1, 1]]) quad(faces, [[Cl.x, y + u0 * w, z + v0 * h], [Cl.x, y + u1 * w, z + v0 * h], [Cl.x, y + u1 * w, z + v1 * h], [Cl.x, y + u0 * w, z + v1 * h]], FACE.px, look.hazed(cloudAt(t), 0.25), 'side:clouds');
   }
+  // THE LANDMARK far behind the lane (SIDE_LANDMARKS), at a far row's depth and in its air
+  const setFires = S.set ? setFaces(faces, look, { kind: S.set, y0: y0 - 12, y1: y1 + 12, seed, xNear: Math.max(...runs.map((r) => r.x1)), z0: lo }) : null;
+  if (S.landmark) landmarkFaces(faces, look, { ...S.landmark, at: S.landmark.at ?? S.length / 2, base: lo - (scoops ? 3 : 3), scoops });
   const Tw = Dr.tower, ty = S.length + Tw.past, tz = landAt(ty), tx = T.back + 1.5, twr = { y: r5(ty), z: r5(tz), top: r5(tz + Tw.h + Tw.roof) };
   quad(faces, [[tx, ty - Tw.w / 2, tz - 1], [tx, ty + Tw.w / 2, tz - 1], [tx, ty + Tw.w / 2, tz + Tw.h], [tx, ty - Tw.w / 2, tz + Tw.h]], FACE.px, lit(at('stone', 0.6), FACE.px), 'side:tower');
   quad(faces, [[tx + 0.05, ty - Tw.w * 0.62, tz + Tw.h - 0.5], [tx + 0.05, ty + Tw.w * 0.62, tz + Tw.h - 0.5], [tx + 0.05, ty + Tw.w * 0.62, tz + Tw.h], [tx + 0.05, ty - Tw.w * 0.62, tz + Tw.h]], FACE.px, lit(at('trim', 0.75), FACE.px), 'side:tower');
@@ -546,7 +984,7 @@ export function assembleSideStrip(m, ctx = {}) {
 
   // the FOREGROUND: a few low hummocks before the lane, each held under the hero's feet line in the frame (foreTop)
   const F = SIDE.fore, fore = [];
-  for (let y = y0 + 4, k = 0; y < y1 - 4; k++) {
+  for (let y = y0 + 4, k = 0; S.fore !== false && y < y1 - 4; k++) {
     y += lerp(F.every[0], F.every[1], hash3(k, 17, seed + 71));
     const len = lerp(F.len[0], F.len[1], hash3(k, 18, seed + 71)), cap = foreTop(topNear(runs, y, len), F.x, cam), peak = cap - 0.25 * hash3(k, 19, seed + 71);
     const pts = Array.from({ length: 5 }, (_, i) => { const u = i / 4; return [y + u * len, lerp(cap - 1.1, peak, Math.sin(u * Math.PI))]; });
@@ -569,6 +1007,8 @@ export function assembleSideStrip(m, ctx = {}) {
     haze: { color: st.air.fog.color, density: st.air.fog.density },
     sky: { zenith: sky[0], horizon: sky[sky.length - 1], day: 1, stars: 0, seed: 1, ...(st.sun ? { sun: { dir: look.sun.map(r5), size: st.sun.size, glow: st.sun.glow } } : {}) },
     pack: true,
+    // (a set's fires, where it stands any: lit only where the world asks for `fire`, the page's fire channel; the page drops them otherwise)
+    ...(setFires && setFires.length ? { fireSources: setFires } : {}),
     // (a shaped strip's backdrop moves: its clouds drift, its blossom breathes; channels/ambient.js)
     ...(scoops ? { ambient: { groups: Object.fromEntries(Object.entries(SCOOPS.motion).filter(([g]) => faces.some((f) => f.group === g))) } } : {}),
   };
@@ -608,9 +1048,11 @@ function sceneryFaces(faces, look, { stretches, base0, lo, seed, ramp: palRamp, 
       const by = (ya + Math.min(yb, ya + 60)) / 2, bx = -26, hull = aired(lit(ramp('trim', 0.6), FACE.px), 0.25), sail = aired('#fffaf2', 0.2);
       faces.push({ corners: [[bx, by - 1.6, wz + 0.5], [bx, by + 1.6, wz + 0.5], [bx, by + 1.0, wz - 0.05], [bx, by - 1.0, wz - 0.05]].map((p) => p.map(r5)), normal: FACE.px, fill: hull, group: 'side:boat' });
       faces.push({ corners: [[bx + 0.01, by - 0.1, wz + 0.55], [bx + 0.01, by + 1.2, wz + 0.55], [bx + 0.01, by - 0.1, wz + 2.6]].map((p) => p.map(r5)), normal: FACE.px, fill: sail, group: 'side:boat' });
-    } else if (st.scene === 'coast') {
+    } else if (st.scene === 'coast' || st.scene === 'corniche') {
       sheet(ya, yb, Wt.sea, 'side:water');
       glints(ya, yb, -11, -70, 2.4, q * 1000 + 500);
+      // (the corniche's is the open ocean: no islands on it)
+      if (st.scene === 'corniche') return;
       // (islands on the sea: low domes of the far land, a lit cap on each)
       for (let y = ya, k = 0; y < yb; k++) {
         y += lerp(30, 60, hash3(k, 71, seed + 93));

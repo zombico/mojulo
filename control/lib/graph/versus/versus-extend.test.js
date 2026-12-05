@@ -325,10 +325,12 @@ describe('versus extend: a stance that stoops (a beast\'s head carried low)', ()
       expect(top(low, 'stand')).toBeLessThan(top(plain, 'stand') - 40);
       expect(top(low, 'crouch')).toBeLessThan(top(plain, 'crouch') - 100);
       expect(front(low, 'stand')).toBeLessThanOrEqual(front(plain, 'stand') + 30);
-      // (a move's own poses are its own: the mid and heavy normals, the air's and the specials land where they did; the
-      // lights, thrown from the rest, start from the sunk shoulder: the trade a hunched beast makes, a smaller target for
-      // a shorter jab; the grab reaches from the chest, a little further)
-      for (const slot of ['stand.M', 'stand.H', 'crouch.M', 'crouch.H', 'air.M', 'special.back.M']) expect(low.moves[slot].reach, slot).toBe(plain.moves[slot].reach);
+      // (a move's own poses are its own, stood on the feet its rest stands on (versus-balance.js): the air's and a
+      // special that travels land where they did, the mid and heavy normals within a step of it; the lights, thrown from
+      // the rest, start from the sunk shoulder: the trade a hunched beast makes, a smaller target for a shorter jab; the
+      // grab reaches from the chest, a little further)
+      for (const slot of ['air.M', 'special.back.M']) expect(low.moves[slot].reach, slot).toBe(plain.moves[slot].reach);
+      for (const slot of ['stand.M', 'stand.H', 'crouch.M', 'crouch.H']) { expect(low.moves[slot].reach, slot).toBeGreaterThan(plain.moves[slot].reach * 0.9); expect(low.moves[slot].reach, slot).toBeLessThan(plain.moves[slot].reach * 1.05); }
       for (const slot of ['stand.L', 'crouch.L']) { expect(low.moves[slot].reach).toBeLessThan(plain.moves[slot].reach); expect(low.moves[slot].reach).toBeGreaterThan(plain.moves[slot].reach * 0.88); }
       expect(low.moves.throw.reach).toBeLessThan(plain.moves.throw.reach * 1.06);
       // (the body drawn stands its rests: the poses it carries are the stooped ones)

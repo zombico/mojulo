@@ -79,7 +79,8 @@ describe('versus: a strike carries weight', () => {
     const fam = FAMILIES[withFollow];
     const F = compileFighter({ ...solveFighter({ id: 'x' }).recipe, normals: { ...solveFighter({ id: 'x' }).recipe.normals, 'stand.H': { family: withFollow } } });
     const m = F.moves['stand.H'], lastActive = m.startup + m.active - 1;
-    const near = (a, b) => Math.abs((a.torso ?? 0) - (b.torso ?? 0)) + Math.abs(a.armB[0] - b.armB[0]) + Math.abs(a.legB[0] - b.legB[0]);
+    // (the trunk and the arms as the family keys them: the legs stand where the feet are planted, versus-balance.js)
+    const near = (a, b) => Math.abs((a.torso ?? 0) - (b.torso ?? 0)) + Math.abs(a.armB[0] - b.armB[0]) + Math.abs(a.armF[0] - b.armF[0]);
     const passes = m.frames.slice(lastActive + 1).some((fr) => near(fr.pose, fam.follow) < 1);
     expect(passes).toBe(true);
     expect(near(m.frames[m.total].pose, POSES.guard)).toBeLessThan(1);

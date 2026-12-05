@@ -295,7 +295,10 @@ Pointers only; each target carries its own design notes.
   ([versus/versus-lane.js](../control/lib/graph/versus/versus-lane.js): where it runs, its walls, its floor, the camera's
   room); [versus/versus-levels.js](../control/lib/graph/versus/versus-levels.js) turns each kind of level into a world
   recipe and its lane (a new kind of level is a row); the runtime draws in the lane's frame. Blockouts:
-  [level/greybox-scene.js](../control/lib/graph/level/greybox-scene.js).
+  [level/greybox-scene.js](../control/lib/graph/level/greybox-scene.js). Real places (a place a row, the geocube's side
+  strip as a backdrop in layers): [versus/versus-places.js](../control/lib/graph/versus/versus-places.js). A house game
+  laid under a fight's words (Warrior's Road II, the fighting rail's variant):
+  [gameworld/warriors-road.js](../control/lib/graph/gameworld/warriors-road.js).
 - The cast rig (the one light every body is drawn under, in both eras): [color-theorist/cast-rig.js](../control/lib/graph/color-theorist/cast-rig.js)
   (the key the world's solved sun, the sky over the floor's bounce, the horizon's rim, a body's own gains) and the page's
   material, [scene/channels/cast-rig.js](../control/lib/graph/scene/channels/cast-rig.js) (the sky and the rim in the body's

@@ -45,6 +45,7 @@ import { VERSUS_CASTS, versusBody, rigJoints, lerpPose, stoopPose, segmentBox, p
 import { POSES, STRENGTHS, NORMAL_SLOTS, LIMB_SLOTS, THROW, SPECIALS, SPECIAL_SLOTS, COMMAND_SLOTS, SUPERS, SUPER_COST, WEAPONS, WEAPON_HURT, PRIORITY, PRIORITY_MAX, STATES, STATE_IDS } from './versus-library.js';
 import { FAMILIES, TRADITIONS, traditionRests } from './versus-traditions.js';
 import { readElement } from './versus-fx.js';
+import { plantPose, downFeet, stepOf, stepAt } from './versus-balance.js';
 
 // movement defaults (mm per frame, frames)
 export const MOVEMENT = Object.freeze({
@@ -153,6 +154,11 @@ function layFrames(body, m, shape, weapon = null, rests = REST_POSES) {
   // an armed swing's arm and blade stay out through the whole recovery: the blade's reach is punished at its tip
   const limbOut = blade ? n : lastActive + Math.ceil(m.recovery / 3);
   const pr = m.profile;
+  // a kick's leg strikes from the floor or off it, and its trunk leans against it (versus-balance.js plantPose)
+  const kick = KICK_LIMB.exec(m.limb ?? ''), keys = [shape.load, shape.strike, shape.follow, shape.land, shape.after];
+  const plant = { down: downFeet(body, rest, keys), ...(kick ? { free: [kick[2]], lean: true } : {}) };
+  // (a strike that would be pulled back off its mark by its feet steps into it instead: versus-balance.js stepOf)
+  const step = m.stance !== 'air' && !m.travel ? stepOf(body, rest, shape.strike, plant) : null;
   for (let f = 1; f <= n; f++) {
     let pose;
     if (f < m.startup) pose = f <= loadAt ? lerpPose(rest, shape.load, ease(f / loadAt)) : lerpPose(shape.load, shape.strike, accel((f - loadAt) / (m.startup - loadAt)));
@@ -169,6 +175,9 @@ function layFrames(body, m, shape, weapon = null, rests = REST_POSES) {
       const [k0, a] = keys[i - 1], [k1, b] = keys[i];
       pose = lerpPose(a, b, ease((k - k0) / Math.max(1, k1 - k0)));
     }
+    // (standing where it stood: a foot down stays down, its leg reaching it, the weight kept over the feet; a move that
+    // travels carries its feet over the floor, a slide or a lunge, and stands where it goes)
+    if (m.stance !== 'air' && !m.travel) pose = plantPose(body, pose, rest, { ...plant, step: stepAt(step, f, { startup: m.startup, lastActive, total: n }) });
     const J = rigJoints(body, pose);
     const out = f >= loadAt && f <= limbOut;
     let hurt = hurtOf(body, J, out ? m.limb : null);
