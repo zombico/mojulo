@@ -186,6 +186,8 @@ import { INTEREST } from '../playscape/objects/laws.js';
 import { composeLook } from './tunnel-land.js';
 import { readPaletteSpec, solvePalette, scriptShift } from '../color-theorist/solve.js';
 import { paletteLook } from '../color-theorist/look.js';
+import { pixelPalette } from '../color-theorist/adapters.js';
+import { readPixelLook, isPixelLens } from '../scene/pixel-lens.js';
 import { STARTER_BLOCKS } from '../era/tech-blocks.js';
 import { readBlock, FINISHES } from '../era/blocks.js';
 import { readCharacters } from './characters.js';
@@ -297,7 +299,7 @@ export const WORLD_STYLE = Object.freeze({
   finish: 'its finish: true (tone, sky in glass, bloom)',
   cone: 'its view cone: true or a reach (m)',
   look: 'the look in words ("a grounded frontier of rust plains…", or { intent, seed? }): tunnelled from the kit, the ground drawn in it',
-  pixel: 'the pixel look: true (4) or 2 to 8 screen pixels a drawn one',
+  pixel: 'the pixel look: true (4) or 2 to 8 screen pixels a drawn one; or the lens { lines?, colors?, palette? (\'auto\' | \'world\' | colours), outline?, snap? } ({}: 320×180, 32 colours read from the level, bodies outlined, the camera in whole pixels)',
   horizon: 'a painted backdrop behind every trail (matte-paint/backdrop.js): true or { peaks, snow, trees, mist, landmark (\'ahead\': the place the walk leads to, on its horizon), falls, lake, planet }',
   scenery: 'the land behind a side strip\'s lane: one of era/geocube-side.js SCENERIES, or a list laid segment by segment',
   // (a spec recolours the kit or the look, and skins the game's HUD; false keeps the kit's own: color-theorist/)
@@ -425,9 +427,15 @@ function readStyle(s, at) {
     }
     else if (k === 'horizon') { try { readPaintedBackdrop(v, `${at}.horizon`); } catch (e) { throw new Error(`gameworld: ${e.message.replace(/^stage: /, '')}`); } out.horizon = v; }
     else if (k === 'palette') { try { out.palette = readPaletteSpec(v, `${at}.palette`); } catch (e) { throw new Error(`gameworld: ${e.message}`); } }
-    else if (k === 'pixel') { if (!(v === true || (Number.isInteger(v) && v >= 2 && v <= 8))) throw new Error(`gameworld: ${at}.pixel is true or 2 to 8`); out.pixel = v === true ? 4 : v; }
+    else if (k === 'pixel') { try { out.pixel = readPixelLook(v, `${at}.pixel`); } catch (e) { throw new Error(`gameworld: ${e.message}`); } }
     else if (GROUPS[k]) out[k] = group(k, v, `${at}.${k}`);
     else out[k] = v;
+  }
+  // the pixel lens drawn in the world's palette (`palette: 'world'`): the color theorist's ramps at the lens's size,
+  // written here so the recipe holds the colours the page draws in (scene/pixel-lens.js)
+  if (isPixelLens(out.pixel) && out.pixel.palette === 'world') {
+    if (!isObj(out.palette)) throw new Error(`gameworld: ${at}.pixel.palette 'world' draws in the world's palette: give ${at}.palette (pick_palette's spec), or leave it 'auto'`);
+    out.pixel = { ...out.pixel, palette: pixelPalette(solvePalette(out.palette), out.pixel.colors) };
   }
   return out;
 }

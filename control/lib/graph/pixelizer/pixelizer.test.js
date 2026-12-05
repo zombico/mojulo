@@ -4,6 +4,7 @@ import { validatePixelRecipe, resolveFrame, emitPixelSvg, reflectCellsEW } from 
 import { RED_ROBOT_RECIPE } from './test-fixtures/red-robot.recipe.js';
 import { PLATFORMER_RECIPE } from './test-fixtures/platformer.recipe.js';
 import { CRIMSON_DUSK_RECIPE } from './test-fixtures/crimson-dusk.recipe.js';
+import { cellChar } from './quantize.js';
 
 const tinyRecipe = (over = {}) => ({
   kind: 'pixel-map',
@@ -222,5 +223,54 @@ describe('16bit register + layered lattices', () => {
     const { grid } = resolveFrame(r, 0);
     expect(grid[0][0]).toBe('#00ff00'); // top layer opaque cell
     expect(grid[0][1]).toBe('#ff0000'); // top layer transparent -> base shows
+  });
+});
+
+describe('32bit register: 61 colors, the shared cell alphabet', () => {
+  const ramp = (n) => Array.from({ length: n }, (_, i) => `#00${(i + 1).toString(16).padStart(2, '0')}00`);
+  const alphabet = Array.from({ length: 61 }, (_, i) => cellChar(i + 1)).join(''); // quantize's writer, read back here
+  const swatch = (register, palette, row) => ({
+    kind: 'pixel-map',
+    register,
+    size: [row.length, 1],
+    background: null,
+    sprites: { s: { size: [row.length, 1], palette, cells: [row] } },
+    placements: [{ id: 's', sprite: 's', cell: [0, 0] }],
+  });
+
+  it('reads every char quantize writes: 1-9, a-z, A-Z to palette[0..60]', () => {
+    const r = swatch('32bit', ramp(61), alphabet);
+    expect(validatePixelRecipe(r)).toEqual([]);
+    const { grid } = resolveFrame(r, 0);
+    grid[0].forEach((c, i) => expect(c).toBe(ramp(61)[i]));
+    expect(grid[0][alphabet.indexOf('a')]).toBe(ramp(61)[9]);
+    expect(grid[0][alphabet.indexOf('Z')]).toBe(ramp(61)[60]);
+  });
+
+  it('carries the budget to the tile bank too', () => {
+    const r = {
+      kind: 'pixel-map',
+      register: '32bit',
+      size: [2, 1],
+      background: null,
+      tiles: { tileSize: [2, 1], bank: { t: { size: [2, 1], palette: ramp(61), cells: ['qZ'] } }, legend: { x: 't' }, rows: ['x'] },
+      sprites: {},
+      placements: [],
+    };
+    expect(validatePixelRecipe(r)).toEqual([]);
+    expect(resolveFrame(r, 0).grid[0]).toEqual([ramp(61)[25], ramp(61)[60]]);
+  });
+
+  it('refuses a 62nd color, and the lower tiers refuse chars beyond their budget', () => {
+    expect(validatePixelRecipe(swatch('32bit', ramp(62), '1')).some((e) => e.includes('palette must hold 1-61'))).toBe(true);
+    expect(validatePixelRecipe(swatch('16bit', ramp(15), 'g')).some((e) => e.includes('outside palette budget 1-15'))).toBe(true);
+    // uppercase names 36-61 in the shared alphabet, never hex 10-15
+    expect(validatePixelRecipe(swatch('16bit', ramp(15), 'A')).some((e) => e.includes('outside palette budget 1-15'))).toBe(true);
+    expect(validatePixelRecipe(swatch('32bit', ramp(61), '#')).some((e) => e.includes('char "#"'))).toBe(true);
+    expect(validatePixelRecipe(swatch('64bit', ramp(3), '1')).some((e) => e.includes('8bit/16bit/32bit'))).toBe(true);
+  });
+
+  it('a 16bit screen relabelled 32bit paints the same bytes: the alphabet agrees on 1-9a-f', () => {
+    expect(emitPixelSvg({ ...CRIMSON_DUSK_RECIPE, register: '32bit' }, 0)).toBe(emitPixelSvg(CRIMSON_DUSK_RECIPE, 0));
   });
 });
