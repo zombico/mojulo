@@ -92,9 +92,15 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
 - **The ward waits for Ramba.** A world's loadout can hold gear back on a story flag (`loadout.held: { guard: <flag> }`):
   until the flag is set or carried in, the guard does not go up, so neither its pose nor its prop shows. Ceres holds
   Artesia's ward on `freed-ramba`: the old soldier gives back her guard when she frees him. Ramba joins on that flag,
-  no longer on reaching the harbour village. Amara, freed later in Letzo's ice, brings back her magic. The practice
-  room keeps the ward to try.
-- In progress: the drowned ruins, the goblin chief and his lantern (Ramba's rescue), the heart pieces. No glider: the hero has none today (her page lowers no glide), and no way
+  no longer on reaching the harbour village. Whoever joins on the held guard's flag gives it: the ward's light takes
+  that light's colour, so Artesia's ward is Ramba's blue where it was lavender. Amara, freed later in Letzo's ice, brings
+  back her magic. The practice room keeps the ward to try, lavender as before.
+- **Ramba freed where the drowned ruins' captain falls.** When the captain of Lagoona's ruins is beaten, a short scene
+  plays: Ramba, waiting at the captain's spot, knows his commander ("They told me you were dead"), says she has her
+  guard back, and joins as her light. It sets `freed-ramba`, which ends the quest and lets her raise the ward. A story
+  moment that names a place and no stage now binds to the first page of its level that holds the place, so a moment
+  at a fight on a zoned map's later page (the shore road and the ruins share one) needs no stage id.
+- In progress: the drowned ruins laid out by hand, the captain's lantern lit Ramba's blue, the heart pieces. No glider: the hero has none today (her page lowers no glide), and no way
   in the world needs one.
 - **Gates.**
   - **Machine:**
@@ -124,11 +130,13 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       the reading. A new map sketch's cube, and a new glyph level's, is stamped gen-7, and its page reads gen-7. A kit's
       map, a cube that names its era, and a level the stored world already holds are left as they are. An era on a map
       no cube paints is refused.
-    - Ceres's cast has no Rhayu and its story binds the cloak's flag alone; the quest to free Ramba is on from the start
-      and nothing sets its flag yet (the rescue is next). The coast road's hero holds the guard on `flag-freed-ramba`,
+    - Ceres's cast has no Rhayu. Its story binds the cloak's flag on the coast road and Ramba's rescue on Lagoona's
+      shore road and ruins page (`B+C`), on the captain's fight won, setting `freed-ramba`; the quest to free Ramba is
+      on from the start and nothing it waits on is left unset. The coast road's hero holds the guard on `flag-freed-ramba`,
       and Ramba's light waits on the same flag.
     - A loadout reads and refuses `held`, and one that only holds gear back carries every weapon as before. A held guard
-      puts the flag's var on the pilot and in the play, carried in. The page hears the guard's press only once the var
+      puts the flag's var on the pilot and in the play, carried in. The guard's giver (the cast member who joins on its
+      flag, with a glow) tints the ward; a page with no giver draws it lavender, its bytes unchanged. The page hears the guard's press only once the var
       is set, and a page with no held guard carries none of it. The coast road's built order holds the guard on
       `flag-freed-ramba`.
     - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved. With the smoke: 178

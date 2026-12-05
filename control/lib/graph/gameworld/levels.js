@@ -2002,8 +2002,10 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
 export function withHeldGear(G, pilotPart, play) {
   const held = heldGear(G), pilot0 = pilotPart?.entities?.[0];
   if (!held?.guard || !pilot0?.rule?.guard) return { pilotPart, play };
+  // (the guard is GIVEN by whoever joins on its flag: a light of the cast's, its glow the ward's light, Ramba's blue)
+  const giver = Object.values(G.characters?.cast ?? {}).find((m) => m?.joins === held.guard && m.glow?.colour);
   return {
-    pilotPart: { ...pilotPart, entities: [{ ...pilot0, rule: { ...pilot0.rule, guardHeld: flagVar(held.guard) } }, ...pilotPart.entities.slice(1)] },
+    pilotPart: { ...pilotPart, entities: [{ ...pilot0, rule: { ...pilot0.rule, guardHeld: flagVar(held.guard), ...(giver ? { guardTint: giver.glow.colour } : {}) } }, ...pilotPart.entities.slice(1)] },
     play: { ...(play ?? {}), held: [...new Set([...(play?.held ?? []), held.guard])], carry: STORY_SLICE },
   };
 }

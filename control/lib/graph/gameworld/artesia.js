@@ -119,6 +119,9 @@ export const RAMBA = f({ name: 'Ramba', glow: f({ colour: '#8cc8ff', size: 0.08 
 // the hero door's pages
 export const AMARA = f({ name: 'Amara', glow: f({ colour: '#ffb43c', size: 0.08 }), joins: 'freed-amara', motion: f({ vibe: f(['light']) }), looks: {body: {cast: {pole: 'female', build: 'chibi'}, register: 'lowpoly', tune: {stature: 0.45}}, head: {expression: {blink: 0.08, smile: 0.55, open: 0.1, brow: -0.15}, face: {eyeWidth: 1.05, eyeHeight: 1.08, iris: 1.04}}, hair: {hair: ['side-tail']}, colour: {palette: {Skin: '#f6e2cc', Hair: '#e98aa3', Top: '#fff3dc', Bottom: '#e3972f'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.45, fit: 0.6, coverage: 0.9, ornament: 2}, language: {top: {family: 'knit', sleeve: 'short', hem: 'hip', fit: 'fitted'}, bottom: {kind: 'skirt', family: 'woven', leg: 'mini', cut: 'aline'}, feet: 'boots', tuck: true, focal: 'belt'}, tones: {Top: '#fff3dc', Bottom: '#e3972f', Trim: '#d9a441', Button: '#d9a441', Buckle: '#d9a441', Leather: '#8a5a2b', Shoes: '#8a5a2b'}}, pieces: [{kind: 'sash', colour: 'trim'}, {kind: 'bracers', colour: 'trim'}, {kind: 'wings', colour: 'accent', spar: 'trim', span: 0.55, rise: 0.45, sweep: 0.2}], intent: {palette: {base: '#fff3dc', secondary: '#e3972f', trim: '#d9a441', accent: '#f8e6b0', leather: '#8a5a2b', metal: '#d9a441'}, symmetry: 'symmetric'}}} });
 const HARBOUR = REGIONS[0].blocks[0], RUINS = REGIONS[0].blocks[2];
+// (the drowned ruins' captain: the fight that holds Lagoona's first zone's way out on the island's map, world-map.js
+// worldMapLevel's gate fight, its foe the region's elite)
+const RUINS_CAPTAIN = 'gate-fight';
 // (THE OPENING: the story's one beat, a slideshow played over the game before the coast road, game/flow.js `slides`:
 // Artesia returns from exile, and her first order of business is to free Ramba. Each slide's picture painted from words,
 // matte-paint/story-plate.js: the citadel on its mountain, the world's centre, in both; the shore at dawn, then the road
@@ -135,10 +138,20 @@ export const CERES_STORY = f([
   // casts it off, her own colours under it (`flag:robe-off`, the coast road's opening outfit cast off on it,
   // hero-wardrobe.js `opening`), and the fight is on; no scene, the lesson goes on. Once cast off, never again)
   f({ id: 'robe-off', where: f({ level: APPROACH.id, place: 'ambush' }), when: f({ reach: 20 }), if: f({ not: 'robe-off' }), beats: f([f({ do: f({ emit: 'flag:robe-off' }) })]) }),
+  // (RAMBA FREED, her first order done: the goblin captain who holds the drowned ruins (Lagoona's first zone's gate
+  // fight, the elite with his spiked staff) has kept the old soldier shut in a lantern; the captain down, the lantern
+  // breaks, and his blue light, waiting where the captain stood, knows her. He joins her (`freed-ramba`, his `joins`)
+  // and gives back her guard, the ward held on the same flag)
+  f({ id: 'ramba-freed', who: ['ramba'], where: f({ level: REGIONS[0].id, place: RUINS_CAPTAIN }), stand: f({ ramba: RUINS_CAPTAIN }), when: f({ won: RUINS_CAPTAIN }), sets: f([RAMBA.joins]), beats: f([
+    f({ shot: f({ frame: 'close', on: f(['hero']) }), for: 1.2 }),
+    f({ line: f({ who: 'ramba', say: 'Commander? Commander Artesia! They told me you were dead.' }) }),
+    f({ line: f({ who: 'ramba', say: 'That brute kept me in his lantern since the dragons turned. I am yours again, as I ever was.' }) }),
+    f({ line: f({ who: 'ramba', say: 'And your guard with me. Raise it, Commander: the ward is back.' }) }),
+  ]) }),
 ]);
 // (her first order of business, from the start: Ramba freed from the goblins in the drowned ruins, Lagoona's first zone)
 export const CERES_QUESTS = f([
-  f({ id: 'free-ramba', name: 'Free Ramba', steps: f([f({ log: `Free Ramba from the goblins in ${RUINS}`, done: RAMBA.joins })]) }),
+  f({ id: 'free-ramba', name: 'Free Ramba', steps: f([f({ log: `Free Ramba from the goblins in ${RUINS}`, done: RAMBA.joins, moments: f(['ramba-freed']) })]) }),
 ]);
 // THE TOWNSFOLK (characters.folk, gameworld/folk-cast.js): every region's village and town peopled by their trades (an
 // inn, a temple, a smithy, a shop: world-map.js), each keeper at their door; and a sidequest a town, its giver and its

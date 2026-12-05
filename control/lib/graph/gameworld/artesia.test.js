@@ -209,7 +209,7 @@ describe('the approach', () => {
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (rows[r][c] === '#') expect(seen.has(`${r},${c}`), `${r},${c}`).toBe(true);
   });
 
-  it('its story: the opening, the cloak cast off at the camp, and from the start the quest to free Ramba; Rhayu in no cast', () => {
+  it('its story: the opening, the cloak cast off at the camp, the quest to free Ramba from the start, done where the ruins\' captain falls; Rhayu in no cast', () => {
     const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;
     expect(W.characters.cast.rhayu).toBeUndefined();
     expect(Object.keys(W.characters.cast)).toEqual(expect.arrayContaining(['casval', 'olric', 'ramba', 'amara']));
@@ -218,13 +218,20 @@ describe('the approach', () => {
     expect(() => readGameQuests(W.quests, W.story)).not.toThrow();
     const B = bindStory(G, gameStages(G), { layout: { stageEnds, stageSpots, stageLane } });
     expect(B.unplaced).toEqual([]);
-    // (the quest on from the start, done when Ramba is freed: the flag his rescue will set, none sets it yet)
+    // (the quest on from the start, done when Ramba is freed: the flag his rescue sets)
     expect(CERES_QUESTS[0].starts).toBeUndefined();
-    expect(B.unset).toEqual([{ quest: 'free-ramba', step: 1, flag: RAMBA.joins }]);
+    expect(B.unset).toEqual([]);
     // (the opening a slideshow: the flow's, bound to no stage; she returns from exile, her first order Ramba)
     expect(CERES_STORY[0]).toMatchObject({ when: { slot: 'opening' }, slides: CERES_OPENING });
     expect(CERES_OPENING.map((x) => x.say).join(' ')).toMatch(/returns from exile.*free Ramba/);
-    expect(B.bound).toEqual([{ id: 'robe-off', level: APPROACH.id, node: 'A', place: 'ambush' }]);
+    // (and Ramba freed where the drowned ruins' captain falls: on the shore road and the ruins' page, the zone's second)
+    expect(B.bound).toEqual([
+      { id: 'robe-off', level: APPROACH.id, node: 'A', place: 'ambush' },
+      { id: 'ramba-freed', level: REGIONS[0].id, node: 'B+C', place: 'gate-fight' },
+    ]);
+    const freed = B.byStage[`${REGIONS[0].id}/B+C`].scenes.find((x) => x.id === 'ramba-freed');
+    expect(freed).toMatchObject({ when: { on: 'won:gate-fight' }, sets: [RAMBA.joins] });
+    expect(freed.beats.filter((b) => b.line).map((b) => b.line.who)).toEqual(['ramba', 'ramba', 'ramba']);
     // (the cloak cast off as she comes within 20 m of the camp, once, and no scene: the flag only)
     const [open] = B.byStage[`${APPROACH.id}/A`].scenes;
     expect([open.when.enter.r, open.if]).toEqual([20, { not: 'robe-off' }]);
@@ -272,6 +279,7 @@ describe('the approach', () => {
     // (no fairy on the road: Ramba joins once freed, and gives back her guard, the ward, held on his flag till then)
     expect(m.play.lights.find((l) => l.who === 'ramba')).toMatchObject({ joins: 'freed-ramba' });
     expect(hero.rule.guardHeld).toBe('flag-freed-ramba');
+    expect(hero.rule.guardTint).toBe(RAMBA.glow.colour);   // (the ward his to give, its light his blue)
     expect(W.loadout).toEqual({ held: { guard: RAMBA.joins } });
     const rest = m.entities.filter((e) => e.dormant && /^foe-/.test(e.id)).map((e) => e.id);
     expect(rest).toHaveLength(CERES_BAND.ambush[1]);

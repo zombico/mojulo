@@ -1067,6 +1067,8 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const heldChargeOn = entities.some((e) => e && e.rule && ((e.rule.moveset && e.rule.moveset.charge) || (Array.isArray(e.rule.weapons) && e.rule.weapons.some((W) => W && W.moveset && W.moveset.charge))));
   // (a body whose weapon guards with the WARD, a magic shield: gameworld/combos.js GUARDS; its light drawn only on such a page)
   const wardOn = entities.some((e) => e && e.rule && Array.isArray(e.rule.weapons) && e.rule.weapons.some((W) => W && W.guard && W.guard.prop === 'ward'));
+  // (and its light TINTED by whoever gave the guard, a pilot's \`guardTint\` (gameworld/levels.js withHeldGear): else lavender)
+  const wardTint = wardOn && entities.some((e) => e && e.rule && typeof e.rule.guardTint === 'string');
   // (a body that rolls on its own roll clip, feel/lower.js rollingHero: the clip blended in at once, so its first moves, a
   // dive's launch, are not lost under the run it left; only on such a page)
   const rollClipOn = entities.some((e) => e && e.rule && e.rule.rollClip && e.rule.dive && e.rule.dive.clip);
@@ -3078,12 +3080,12 @@ ${wardOn ? `  if (P.ward) P.ward.g.visible = kind === 'ward';
     P.shield.g.position.copy(gL).addScaledVector(dL, -0.12).addScaledVector(n, 0.07);
     __spX.crossVectors(dL, n).normalize(); __spM.makeBasis(dL, n, __spX); P.shield.g.quaternion.setFromRotationMatrix(__spM);
   ${wardOn ? `} else if (kind === 'ward') {
-    // THE WARD (a blade's guard 'ward', a magic shield): a disc of translucent lavender light held before the body at
+    // THE WARD (a blade's guard 'ward', a magic shield): a disc of translucent light (lavender, or the colour of whoever gave it) held before the body at
     // the chest, square to where it faces, never strapped to the arm (so nothing is animated with the arm): a rim, a
     // slow six-sided ring turning in it. It opens over a tenth of a second as the guard comes up, breathes while held,
     // and flares while a blow is blocked on it
     if (!P.ward) {
-      const g = new THREE.Group(), face = new THREE.Group(), mat = (op) => new THREE.MeshBasicMaterial({ color: 0xc8b2f2, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide });
+      const g = new THREE.Group(), face = new THREE.Group(), mat = (op) => new THREE.MeshBasicMaterial({ color: ${wardTint ? `(e.rule && e.rule.guardTint) || 0xc8b2f2` : '0xc8b2f2'}, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide });
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.42, 40), mat(0.2)), rim = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.012, 6, 48), mat(0.7)), ring = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.28, 6), mat(0.45));
       [disc, rim, ring].forEach((o) => { o.raycast = function () {}; o.renderOrder = 5; face.add(o); });
       face.rotation.x = -Math.PI / 2;   // (the disc's face, +z, turned to the body's forward, +y)

@@ -38,6 +38,19 @@ describe('the gear held back', () => {
     expect(free).toContain("guard: __k('guard')");
   });
 
+  it('the guard is given by whoever joins on its flag: the ward\'s light their glow; none, the lavender as it was', () => {
+    const giving = { ...G, characters: { cast: { amara: { joins: 'freed-amara', glow: { colour: '#ffb43c' } }, mayor: { joins: 'freed-amara' } } } };
+    const P = { entities: [pilot({ guard: { move: 0.5 } })] };
+    expect(withHeldGear(giving, P, null).pilotPart.entities[0].rule.guardTint).toBe('#ffb43c');
+    expect(withHeldGear(G, P, null).pilotPart.entities[0].rule.guardTint).toBeUndefined();
+    const ward = { guard: { move: 0.5 }, moveset: { moves: {} }, weapons: [{ id: 'sword', moveset: { moves: {} }, guard: { clip: 'mv_guard_sword', pose: 'shield', prop: 'ward' } }] };
+    const tinted = controllableChannelScript([pilot({ ...ward, guardHeld: 'flag-freed-amara', guardTint: '#ffb43c' })], null, {});
+    const plain = controllableChannelScript([pilot({ ...ward, guardHeld: 'flag-freed-amara' })], null, {});
+    expect(tinted).toContain('color: (e.rule && e.rule.guardTint) || 0xc8b2f2');
+    expect(plain).toContain('color: 0xc8b2f2');
+    expect(plain).not.toContain('guardTint');
+  });
+
   it('Artesia\'s ward waits for Ramba, freed from the goblin chief\'s lantern; the creator\'s own loadout wins', () => {
     expect(ceresWorld({ seed: 2 }).loadout).toEqual({ held: { guard: 'freed-ramba' } });
     expect(ceresWorld({ seed: 2, loadout: { slots: { melee: 1 } } }).loadout).toEqual({ slots: { melee: 1 } });
