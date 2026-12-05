@@ -766,11 +766,11 @@ function frameSelect() {
 function post(msg) { if (hosted) window.parent.postMessage(msg, '*'); }
 
 /** THE ROSTER'S PORTRAITS (the select's tiles, versus-play.client.js): each character the shell asks for in select
- * (`params.portraits`: its `character` and `recipe`) stood in its guard, head and shoulders seen from its front
- * three-quarter under the select's light and the arena behind it; one a frame, drawn by the page's own renderer into a
+ * (`params.portraits`: its `character` and `recipe`) stood in its guard, its head seen from its front
+ * three-quarter under the select's light, alone on a clear ground (the tile's colour shows through); one a frame, drawn by the page's own renderer into a
  * target of its own (never a second context), read back and said to the shell
- * (VERSUS_PORTRAIT). `px` its side, `span` the height it shows (m), `turn` off the face toward the camera's side (deg), `grade` a canvas filter */
-const PORTRAIT = Object.freeze({ px: 160, fov: 24, span: 0.52, turn: 32, lift: 0.05, grade: 'contrast(1.18) saturate(1.2) brightness(0.94)' });
+ * (VERSUS_PORTRAIT). `px` its side, `span` the height it shows (m), `at` how far up the head its middle is, `turn` off the face toward the camera's side (deg), `grade` a canvas filter */
+const PORTRAIT = Object.freeze({ px: 160, fov: 24, span: 0.4, at: 0.1, turn: 28, lift: 0.03, grade: 'contrast(1.18) saturate(1.2) brightness(0.94)' });
 const PCAM = new THREE.PerspectiveCamera(PORTRAIT.fov, 1, 0.05, 400);
 PCAM.up.set(0, 0, 1);
 const portraitDone = new Set();
@@ -810,7 +810,7 @@ function shootPortrait(S) {
   if (B.shadow) B.shadow.visible = false;
   B.group.updateMatrixWorld(true);
   const { base, top } = portraitHead(B), up = new THREE.Vector3(0, 0, 1), L = base.distanceTo(top);
-  const centre = base.clone().addScaledVector(up, L * 0.12), q = STAGE.getWorldQuaternion(new THREE.Quaternion()), a = (PORTRAIT.turn * Math.PI) / 180;
+  const centre = base.clone().addScaledVector(up, L * PORTRAIT.at), q = STAGE.getWorldQuaternion(new THREE.Quaternion()), a = (PORTRAIT.turn * Math.PI) / 180;
   const dir = new THREE.Vector3(Math.cos(a) * (p.face > 0 ? 1 : -1), -Math.sin(a), 0).applyQuaternion(q);
   const dist = PORTRAIT.span / 2 / Math.tan((PORTRAIT.fov * Math.PI) / 360);
   PCAM.position.copy(centre).addScaledVector(dir, dist).addScaledVector(up, PORTRAIT.lift);
@@ -820,11 +820,22 @@ function shootPortrait(S) {
   const n = PORTRAIT.px * 2, bound = renderer.getRenderTarget();
   PRT = PRT || Object.assign(new THREE.WebGLRenderTarget(n, n), { isXRRenderTarget: true });
   PRT.texture.colorSpace = THREE.SRGBColorSpace;
+  // (the sitter alone on a clear ground: everything drawn but its body put out of sight, the lights kept; no sky, no fog)
+  const away = [];
+  scene.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.visible) away.push(o); });
+  B.group.traverse((o) => { const k = away.indexOf(o); if (k >= 0) away.splice(k, 1); });
+  for (const o of away) o.visible = false;
+  const sky = scene.background, fog = scene.fog, clear = renderer.getClearColor(new THREE.Color()), clearA = renderer.getClearAlpha();
+  scene.background = null; scene.fog = null;
+  renderer.setClearColor(0x000000, 0);
   renderer.setRenderTarget(PRT);
   renderer.render(scene, PCAM);
   const px = new Uint8Array(n * n * 4);
   renderer.readRenderTargetPixels(PRT, 0, 0, n, n, px);
   renderer.setRenderTarget(bound);
+  renderer.setClearColor(clear, clearA);
+  scene.background = sky; scene.fog = fog;
+  for (const o of away) o.visible = true;
   const big = document.createElement('canvas');
   big.width = big.height = n;
   const img = big.getContext('2d').createImageData(n, n);
