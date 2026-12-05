@@ -144,6 +144,40 @@ export async function modelBody(ref) {
   return pack;
 }
 
+/**
+ * A BODY'S CHEST, off its own mesh at rest (facing +y, z up, metres): the farthest its trunk stands before the pelvis →
+ * neck line between `CHEST_BAND` of the way up it, inside `CHEST_BAND[2]` of the shoulders' half-width (the arms hang
+ * outside it), so the figure keeps its arms out of a bust (versus-figure.js characterBase, FIG_CHEST). Millimetres
+ * kept; → metres, or null for a body with no trunk to read.
+ */
+export const CHEST_BAND = Object.freeze([0.55, 0.95, 0.85]);
+export function chestFront(bones, parts) {
+  const by = Object.fromEntries((bones ?? []).map((b) => [b.id, b]));
+  const P = (by.pelvis ?? by.lumbar)?.head, N = by.neck?.head ?? by.torso?.tail, sL = by.upperArmL?.head, sR = by.upperArmR?.head;
+  if (!P || !N || !sL || !sR || !(N[2] > P[2])) return null;
+  const tall = N[2] - P[2], halfW = Math.abs(sR[0] - sL[0]) / 2 * CHEST_BAND[2], x0 = (sL[0] + sR[0]) / 2;
+  const z0 = P[2] + tall * CHEST_BAND[0], z1 = P[2] + tall * CHEST_BAND[1];
+  let front = 0;
+  for (const part of parts ?? []) {
+    if (!part?.pos) continue;
+    const pos = f32Of(part.pos);
+    for (let i = 0; i + 2 < pos.length; i += 3) {
+      const z = pos[i + 2];
+      if (z < z0 || z > z1 || Math.abs(pos[i] - x0) > halfW) continue;
+      front = Math.max(front, pos[i + 1] - (P[1] + (N[1] - P[1]) * (z - P[2]) / tall));
+    }
+  }
+  return front > 0 ? Math.round(front * 1000) / 1000 : null;
+}
+// a part's positions: packed (base64 float32) or an array
+function f32Of(v) {
+  if (typeof v !== 'string') return v;
+  const b = Buffer.from(v, 'base64');
+  return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+}
+// the body with its measured chest, when it has one
+const withChest = (body) => { const chest = chestFront(body.bones, body.parts); return chest ? { ...body, chest } : body; };
+
 /** What a stored row is to the fight, said when it is not a fighter (create_character's words for what it is). */
 function notAFighter(manifest, where, ref, joints) {
   const at = `versus: ${where}.hero.ref '${ref}'`, two = 'a fighter stands on two legs and fights with two arms (a hero, a mascot or a two-legged creature: create_character)';
@@ -296,7 +330,7 @@ export async function characterBody(manifest, { fight = null, register = null, r
     const pack = ref ? await modelBody(ref) : null;
     if (!pack) return null;
     // (`swing`: its limbs posed from the segment each hangs from, its rest its own: versus-figure.js figureSegments)
-    return { played: true, lit: true, swing: true, bones: pack.bones, parts: pack.parts, clips: {}, ...(pack.paintTex ? { paintTex: pack.paintTex } : {}) };
+    return withChest({ played: true, lit: true, swing: true, bones: pack.bones, parts: pack.parts, clips: {}, ...(pack.paintTex ? { paintTex: pack.paintTex } : {}) });
   }
   const { expandLayeredManifest } = await layered();
   const { WORLD_KINDS } = await import('../worlds/world-kinds.js');
@@ -308,7 +342,7 @@ export async function characterBody(manifest, { fight = null, register = null, r
   // (a fight game's register draws every body its one way, from the lit export: versus-arena.client.js)
   if (fight && !register && m?.hero && resolveCharacterLight(m, {})) {
     const toon = await toonBody(m, fight, WORLD_KINDS, expandLayeredManifest);
-    if (toon) return toon;
+    if (toon) return withChest(toon);
   }
   // (a played body as an engine gets it, the lit export's: its albedo unshaded, each corner's normal, the skin's relief
   // and its full-size atlas, for the arena to light as it moves; the posed figure as before)
@@ -319,10 +353,10 @@ export async function characterBody(manifest, { fight = null, register = null, r
   const bones = fig.bones.map(({ id, head, tail }) => ({ id, head, tail }));
   if (fight && fig.parts.some((p) => p?.jnt)) {
     const clips = Object.fromEntries(Object.entries(fig.clips ?? {}).filter(([k]) => fight.includes(k)).map(([k, c]) => [k, { k: c.k, b: c.b, ...(c.once ? { once: true } : {}), ...(c.s ? { s: c.s } : {}) }]));
-    return { played: true, ...(fig.parts.some((p) => p?.nrm) ? { lit: true } : {}), bones, parts: fig.parts.map((p) => (p?.pos ? { pos: p.pos, col: p.col, jnt: p.jnt, wgt: p.wgt, faces: p.faces, ...(p.uv ? { uv: p.uv } : {}), ...(p.nrm ? { nrm: p.nrm } : {}), ...(p.tan ? { tan: p.tan } : {}) } : null)), clips,
-      ...(fig.paintTex ? { paintTex: fig.paintTex } : {}), ...(fig.normalTex ? { normalTex: fig.normalTex } : {}), ...(fig.ormTex ? { ormTex: fig.ormTex } : {}) };
+    return withChest({ played: true, ...(fig.parts.some((p) => p?.nrm) ? { lit: true } : {}), bones, parts: fig.parts.map((p) => (p?.pos ? { pos: p.pos, col: p.col, jnt: p.jnt, wgt: p.wgt, faces: p.faces, ...(p.uv ? { uv: p.uv } : {}), ...(p.nrm ? { nrm: p.nrm } : {}), ...(p.tan ? { tan: p.tan } : {}) } : null)), clips,
+      ...(fig.paintTex ? { paintTex: fig.paintTex } : {}), ...(fig.normalTex ? { normalTex: fig.normalTex } : {}), ...(fig.ormTex ? { ormTex: fig.ormTex } : {}) });
   }
-  return { bones, parts: fig.parts.map((p) => (p?.pos ? { pos: p.pos, col: p.col } : null)) };
+  return withChest({ bones, parts: fig.parts.map((p) => (p?.pos ? { pos: p.pos, col: p.col } : null)) });
 }
 
 /** A toon body: the character light baked with every palette group's step forced lit, then forced in shade (no highlight,

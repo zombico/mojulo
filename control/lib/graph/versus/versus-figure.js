@@ -88,8 +88,10 @@ export function figureBase(body) {
   return B;
 }
 
-/** A skeleton from a packed rig's bones (the layered hero's, or a creature's): its own joints, at rest. */
-export function characterBase(bones) {
+/** A skeleton from a packed rig's bones (the layered hero's, or a creature's): its own joints, at rest; `chest` the
+ * front of its trunk measured off its own mesh (versus-character.js chestFront: metres before the pelvis → neck line, in
+ * the chest's band), for its arms to keep out of a chest deeper than the trunk FIG_BULK draws (a woman's bust). */
+export function characterBase(bones, { chest = null } = {}) {
   const by = Object.fromEntries(bones.map((b) => [b.id, b]));
   const pick = (...ids) => ids.map((id) => by[id]).find(Boolean);
   const B = {};
@@ -116,6 +118,7 @@ export function characterBase(bones) {
     if (!B[k]) throw new Error(`versus: the character's rig has no ${k} to fight with`);
   }
   if (!B.navel) B.navel = fv.mul(fv.add(B.pelvisHub, B.neckHub), 0.5);
+  if (Number.isFinite(chest) && chest > 0) B.chest = chest;
   return B;
 }
 
@@ -143,10 +146,19 @@ export const FIG_LIMITS = Object.freeze({ elbow: 150, knee: 155, spine: 60 });
  * as shares of the shoulders' half-width: the trunk an ellipse (its half-width, its half-depth), a limb's radius, a
  * leg's, the head's (a share of its own length); `skin` the depth two parts may touch to before they are moved */
 export const FIG_BULK = Object.freeze({ trunkW: 0.75, trunkD: 0.52, limb: 0.3, leg: 0.38, head: 0.45, skin: 0.012 });
-/** A skeleton's bulk in metres (FIG_BULK). */
+/** A MEASURED CHEST (a skeleton's `chest`, characterBase): an arm's line is kept before it by the forearm's own half-depth
+ * (`arm`, a share of the limb's bulk), the trunk's front grown to it from `band[0]` of the way up the pelvis → neck line to
+ * `band[1]` and held above (under the bust the trunk is as FIG_BULK draws it) */
+export const FIG_CHEST = Object.freeze({ arm: 0.5, band: Object.freeze([0.5, 0.64]) });
+/** A skeleton's bulk in metres (FIG_BULK), and `front`, how far its measured chest stands before the trunk's ellipse
+ * for an arm (0 without a measure, or a chest the ellipse already keeps an arm before). */
 export function figureBulk(base) {
   const sh = fv.len(fv.sub(base.shoulderR, base.shoulderL)) / 2, B = FIG_BULK;
-  return { trunkW: sh * B.trunkW, trunkD: sh * B.trunkD, limb: sh * B.limb, leg: sh * B.leg, head: fv.len(fv.sub(base.headTop, base.headBase)) * B.head, skin: B.skin };
+  const bulk = { trunkW: sh * B.trunkW, trunkD: sh * B.trunkD, limb: sh * B.limb, leg: sh * B.leg, head: fv.len(fv.sub(base.headTop, base.headBase)) * B.head, skin: B.skin };
+  // (the ellipse keeps an arm's line this far before the trunk's line: its half-depth and the limb's bulk read in its depth)
+  const kept = bulk.trunkD + (bulk.limb - bulk.skin) * bulk.trunkD / bulk.trunkW;
+  bulk.front = base.chest ? Math.max(0, base.chest + bulk.limb * FIG_CHEST.arm - kept) : 0;
+  return bulk;
 }
 // a skeleton's limb lengths and their least reaches, once a skeleton
 const FIG_KITS = new WeakMap();
@@ -372,7 +384,13 @@ export function figurePose(base, J, { face = 1, air = false, blade = 1, stance =
     T.headTop = fv.add(T.headBase, fv.mul(hd, len('headBase', 'headTop')));
     T.chestFwd = figRotX(tilted(figRotZ([0, 1, 0], c)), -lean);
     const up = fv.unit(fv.sub(T.neckHub, P)), across = fv.unit(fv.sub(T.shoulderR, T.shoulderL)), fwd = fv.unit(fv.cross(up, across)), lat = fv.unit(fv.cross(fwd, up));
-    T.in = (v) => { const d = fv.sub(v, P); return [fv.dot(d, lat), fv.dot(d, fwd) * stretch, fv.dot(d, up)]; };
+    // (a measured chest deeper than the ellipse: its front grown by `front` in the chest's band, so what is before it
+    // reads as before the ellipse by as much as it is before the chest)
+    const tall = fv.len(fv.sub(T.neckHub, P)), [b0, b1] = FIG_CHEST.band;
+    const ahead = (f, u) => { const e = bulk.front * Math.max(0, Math.min(1, (u / tall - b0) / (b1 - b0))); return f > e ? f - e : f > 0 ? 0 : f; };
+    T.in = bulk.front > 0
+      ? (v) => { const d = fv.sub(v, P), u = fv.dot(d, up); return [fv.dot(d, lat), ahead(fv.dot(d, fwd), u) * stretch, u]; }
+      : (v) => { const d = fv.sub(v, P); return [fv.dot(d, lat), fv.dot(d, fwd) * stretch, fv.dot(d, up)]; };
     T.axis = [T.in(P), T.in(T.neckHub)];
     return T;
   };

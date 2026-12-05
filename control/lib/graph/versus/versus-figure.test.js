@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { heroRecord, expandLayeredManifest } from '@/lib/mcp/tools/layered.js';
 import { validateRig } from '@/lib/graph/polygonizer/station-loft-rig.js';
-import { figureBase, characterBase, figurePose, figureSegments, segmentOf, figureBulk, FIG_LIMITS } from './versus-figure.js';
+import { figureBase, characterBase, figurePose, figureSegments, segmentOf, figureBulk, FIG_LIMITS, FIG_CHEST } from './versus-figure.js';
 import { rigJoints, RIG_LIMITS, limitPose } from './versus-rig.js';
 import { POSES } from './versus-library.js';
 import { compileFighter } from './versus-compile.js';
@@ -227,5 +227,33 @@ describe('versus: the round body\'s joints and its own parts', () => {
     // (touching to the skin's depth, and a few millimetres of a pose whose hand nothing frees)
     expect(arm * 1000).toBeLessThan(B.skin * 1000 + 10);
     expect(legs * 1000).toBeLessThan(B.skin * 1000 + 5);
+  });
+
+  it('a measured chest deeper than its trunk keeps its forearms before it; one the trunk already keeps, or none, changes nothing', () => {
+    const B0 = figureBulk(BASE), kept = B0.trunkD + (B0.limb - B0.skin) * B0.trunkD / B0.trunkW;
+    // (a bust: the chest's front well before what the trunk's ellipse keeps an arm before)
+    const chest = kept * 1.4, deep = { ...BASE, chest }, B = figureBulk(deep);
+    expect(B.front).toBeGreaterThan(0);
+    expect(figureBulk({ ...BASE, chest: kept * 0.5 }).front).toBe(0);
+    // how deep each forearm's line lies inside the chest in the chest's band (mm): the trunk's ellipse with its front grown
+    // to the chest, its surface (the arm's line inside it is an arm through the bust)
+    const inside = (N) => {
+      const up = unit(sub(N.neckHub, N.pelvisHub)), tall = Math.hypot(...sub(N.neckHub, N.pelvisHub)), across = unit(sub(N.shoulderR, N.shoulderL)), fwd = unit(cross(up, across)), lat = unit(cross(fwd, up));
+      let worst = 0;
+      for (const S of ['L', 'R']) for (let i = 0; i <= 20; i++) {
+        const v = N[`elbow${S}`].map((c, k) => c + (N[`fist${S}`][k] - c) * i / 20), d = sub(v, N.pelvisHub), u = dot(d, up) / tall;
+        if (u < FIG_CHEST.band[1] || u > 1) continue;
+        const f = dot(d, fwd), ahead = f > chest - B.trunkD ? f - (chest - B.trunkD) : Math.min(f, 0);
+        worst = Math.max(worst, (B.trunkW - Math.hypot(dot(d, lat), ahead * B.trunkW / B.trunkD)) * 1000);
+      }
+      return worst;
+    };
+    const guard = (base) => figurePose(base, rigJoints(F.body, POSES.guard), { stance: F.stance, hands: [0.5, 0] });
+    // (a guard whose rear hand comes to the centre line: without the measure its forearm lies inside the bust)
+    expect(inside(guard(BASE))).toBeGreaterThan(10);
+    expect(inside(guard(deep))).toBe(0);
+    // (absent, or a chest the trunk already keeps: the same figure to the bit)
+    expect(guard({ ...BASE, chest: kept * 0.5 })).toEqual(guard(BASE));
+    expect(characterBase(BONES, { chest: 0 })).toEqual(characterBase(BONES));
   });
 });

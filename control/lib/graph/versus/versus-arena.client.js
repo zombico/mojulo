@@ -176,7 +176,7 @@ function skinOf(ref) {
   if (!pack) return null;
   // (a posed body rides the figure's segments; a played one samples its clips, and rides the segments where it has no
   // clip for what the fight is doing: its hands, the fingers' and the wrist's, kept as its guard holds them)
-  return SKINS[ref] || (SKINS[ref] = { pack, base: characterBase(pack.bones), seg: pack.bones.map((b) => segmentOf(b.id)), ...(pack.played ? { hand: pack.bones.map((b) => /^foreArm[LR]$/.test(segmentOf(b.id)) && !/^(foreArm|elbowFold)[LR]?$/.test(b.id)) } : {}) });
+  return SKINS[ref] || (SKINS[ref] = { pack, base: characterBase(pack.bones, { chest: pack.chest }), seg: pack.bones.map((b) => segmentOf(b.id)), ...(pack.played ? { hand: pack.bones.map((b) => /^foreArm[LR]$/.test(segmentOf(b.id)) && !/^(foreArm|elbowFold)[LR]?$/.test(b.id)) } : {}) });
 }
 const REST_KEY = new THREE.Vector3(0.35, -0.55, 0.75).normalize();     // the pack's baked light (station-loft-rig.js)
 // the arena's: from the camera's side, above (the lane's frame turned into the world's: the shader's normals are world)

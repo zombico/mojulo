@@ -178,3 +178,12 @@
 - **The house woman's legs are a fighter's.** Her calves come to the man's share of her height, 28% round where they
   stood at 22%, and her thighs a little fuller (`tune` `thigh` 1.12, `calf` 1.3). A thigh past that balloons into a
   barrel ending over the knee (the body-study sheet at 1.45).
+- **Arms clear a bust.** Each fighter's chest is measured off its own body at rest: how far the trunk stands before the
+  pelvis → neck line in the chest's band (`versus-character.js` `chestFront`, carried on the body as `chest`). Where
+  the chest stands deeper than the round figure's trunk, the trunk's front grows to it from under the bust up
+  (`versus-figure.js` `FIG_CHEST`). A forearm crossing it is carried out across the plane, or the chest turned, until
+  its line stands a forearm's half-depth before the chest.
+  - June Lee's chest stands 195 mm before her spine (11.6% of her height), where Ray's and Kenneth's stand 173 mm
+    (9.4%). Her guard's rear forearm lay in her bust, and is carried 105 mm further forward.
+  - The men's forearms ride 38 mm further forward too: their line had lain at their chest's surface.
+  - A body with no measure, or one whose chest the trunk already keeps, is posed as before, to the bit.
