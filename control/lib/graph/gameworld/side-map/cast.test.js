@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { sideMapPlaced, sideMapEnds, grownFoe, sideFoe, travellingWeapon, FACING_IN, FOE_STATURE, FOE_SHOT } from './cast.js';
 import { sideMapOf } from './scene.js';
 import { platformerGame, SIDE_MAP_FOES } from '../platformer-game.js';
+import { BOTS, DRONES } from '../bots.js';
 import { OPENING_FOES } from './opening.js';
 import { gameStages, stageLevelOrder } from '../levels.js';
 import { readGameworld } from '../world.js';
@@ -44,17 +45,16 @@ describe('the side map\'s foes', () => {
     const tall = { ...e, rule: { ...e.rule, collideHeight: 1.5 } };
     expect(grownFoe(tall, 1.67)).toBe(tall);
   });
-  it('the side scroller\'s bestiary: the herobot on animals and the mascot critters, read by a world', () => {
+  it('the side scroller\'s bestiary: the bots and the drones, read by a world', () => {
     const G = galaxy();
     expect(Object.keys(G.foes)).toEqual(Object.keys(SIDE_MAP_FOES));
-    // (a robot the herobot, a critter the mascot; a HEAVY a robot plated over, at the elite rank)
-    const oozes = (e) => [e.skin.ooze].flat();
-    expect(Object.values(G.foes).every((e) => ['herobot', 'mascot'].includes(oozes(e)[0]))).toBe(true);
+    // (every foe a machine of the bots' language: a humanoid bot or a drone; a HEAVY a bot plated over, at the elite rank)
+    expect(Object.values(G.foes).every((e) => BOTS[e.skin.bot] || DRONES[e.skin.drone])).toBe(true);
     const heavy = Object.values(G.foes).filter((e) => e.rank === 'elite');
     expect(heavy.length).toBeGreaterThan(0);
-    for (const e of heavy) expect(oozes(e)).toEqual(['herobot', 'transmetal']);
-    // (a robot is destroyed, its pieces flung; a critter squashed as a platformer's are)
-    for (const e of Object.values(G.foes)) expect(e.vanish?.die === 'destroy').toBe(oozes(e)[0] === 'herobot');
+    for (const e of heavy) expect(BOTS[e.skin.bot].heavy).toBe(true);
+    // (a machine is destroyed, its pieces flung)
+    for (const e of Object.values(G.foes)) expect(e.vanish?.die).toBe('destroy');
     expect(G.levels.first.foes.from).toEqual(OPENING_FOES);
   });
   it('through the foe cast: on the rail, in the hero\'s cel light, and the hero stomps', () => {
@@ -74,6 +74,9 @@ describe('the side map\'s foes', () => {
       expect(f.body.egg.cz + f.body.egg.c).toBeGreaterThanOrEqual(f.rule.collideHeight * 0.9);
     }
     expect(m.entities[0].rule.stomp).toBeDefined();
+    // (a bot made through the hero door, on the library; a drone its groundforce card drawn in the cel, nothing minted)
+    expect(m.figures['foe-patrol']).toMatchObject({ heroRef: 'gb-foes-patrol', light: 'cel' });
+    expect(m.figures['foe-wasp']).toMatchObject({ unit: { kind: 'wasp', cel: true, span: DRONES.wasp.span }, light: 'cel' });
     // (no foe cast, no foes: the level as it was)
     expect(stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl' }).args.manifest.entities.some((e) => e.team === 'foes')).toBe(false);
   });

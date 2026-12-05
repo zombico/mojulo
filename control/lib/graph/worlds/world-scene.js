@@ -2115,7 +2115,9 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
         // Absent ⇒ none is resolved, byte-identical.
         if (rawSpec.unit && typeof rawSpec.unit === 'object') {
           const { unitFigure } = await import('@/lib/graph/groundforce/index.js');
-          payload.figures[name] = unitFigure(rawSpec.unit.kind, rawSpec.unit.form === true ? { form: true, setting: { sky: payload.sky ?? null } } : {});
+          // (`cel`: in a side map's cel, at its `span`, in its `palette`, a foe's drone, gameworld/bot-spec.js droneUnit)
+          const U = rawSpec.unit;
+          payload.figures[name] = unitFigure(U.kind, U.cel === true ? { cel: true, ...(U.span !== undefined ? { span: U.span } : {}), ...(U.palette ? { palette: U.palette } : {}) } : U.form === true ? { form: true, setting: { sky: payload.sky ?? null } } : {});
           continue;
         }
         // CYCLE bodies (cycle-shelf/: the vehicle registry's realistic build of a machine ridden astride): a figures-map

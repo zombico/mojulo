@@ -23,16 +23,16 @@
  *   openingSideMap({ premise?, boss? }) → the zone chain (readSideMap's words), its last room holding `boss` (a roster
  *                      id) where one is named
  *   OPENING_PREMISE
- *   OPENING_FOES       the foes it meets, spawner by spawner (side-map/cast.js lays them in turn): the rooftops' walker
- *                      (stomp it or shoot it), the yard's three kinds (a walker, a gun whose round is jumped, a hopper met
- *                      in the air), the market's charger across the dash's floors and a swooper, then the gauntlet's
- *                      five, the two heavies apart and the bunker last
+ *   OPENING_FOES       the bots it meets, spawner by spawner (side-map/cast.js lays them in turn; platformer-game.js
+ *                      SIDE_MAP_FOES): the rooftops' patrol bot (stomp it or shoot it), the yard's three kinds (a patrol,
+ *                      a gunner whose round is jumped, a spring bot met in the air), the market's rammer across the
+ *                      dash's floors and a wasp drone, then the gauntlet's five, the two heavies apart and the bunker last
  *
  * Pure: words in, words out.
  */
 export const OPENING_PREMISE = 'Galaxy Boy lands on the city\'s rooftops and fights his way to the tower at its heart';
 
-export const OPENING_FOES = Object.freeze(['hardhat', 'hardhat', 'shellgun', 'hopfrog', 'ram', 'batwing', 'hardhat', 'shellgun', 'ironhorn', 'batwing', 'bunker']);
+export const OPENING_FOES = Object.freeze(['patrol', 'patrol', 'gunner', 'spring', 'rammer', 'wasp', 'patrol', 'gunner', 'bulldozer', 'wasp', 'bunker']);
 
 /** The run and gun's opening stage as a zone chain. */
 export function openingSideMap({ premise = OPENING_PREMISE, boss } = {}) {

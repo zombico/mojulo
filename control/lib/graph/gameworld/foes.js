@@ -70,6 +70,7 @@ import { isThrow } from '../foes/attacks.js';
 import { HERO } from '../foes/vocab.js';
 import { dressOrders } from '../foes/dress.js';
 import { isModelSkin } from '../foes/model.js';
+import { droneUnit } from './bot-spec.js';
 import { LEVEL_GOAL, PERSON } from './quick.js';
 import { gauntletIds } from './gauntlet.js';
 import { taskFoeIds } from './fights.js';
@@ -277,6 +278,10 @@ export const isPeople = (entry) => entry?.skin?.people !== undefined;
 export const isDressed = (entry) => entry?.skin?.dress !== undefined;
 export const dressOf = (G, id, entry) => dressOrders(entry.skin, { seed: peopleSeed(G.seed, id), tradition: settingOfGame(G).tradition ?? null, title: `${G.name ?? G.id} ${id}` });
 export const isModel = (entry) => isModelSkin(entry?.skin);
+/** A BOT of the run and gun's (gameworld/bots.js): a humanoid made through the hero door (`skin.bot`), or a drone drawn on
+ * the page from its groundforce card (`skin.drone`). */
+export const isBot = (entry) => entry?.skin?.bot !== undefined;
+export const isDrone = (entry) => entry?.skin?.drone !== undefined;
 
 const freeBeats = (ends) => (ends?.beats ?? []).filter((b) => b.beat !== 'exit' && b.beat !== 'trailhead');
 // A SNEAK's stage (`ends.sneak`, levels.js levelOrder: a stage with guards): a foe stands on no guard's post and on no beat
@@ -394,6 +399,16 @@ function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } 
     part.figures[id] = had ?? walked(gait ? { ...modelFigure(ref, f.measured.height), castLit: true } : modelFigure(ref, f.measured.height));
     return peopleBody(f.measured.height, f.scale);
   }
+  if (isBot(entry)) {
+    // a BOT (gameworld/bots.js), made through the hero door: on the library as any made person is, at the hero's height
+    part.figures[id] = had ?? walked(libraryFigure(ref));
+    return peopleBody(f.measured.height, f.scale);
+  }
+  if (isDrone(entry)) {
+    // a DRONE (gameworld/bots.js): its groundforce card drawn on the page in the cel at its span, nothing minted
+    part.figures[id] = had ?? { unit: droneUnit(entry.skin.drone) };
+    return beastBody(f.measured, f.scale);
+  }
   if (isDressed(entry)) {
     // a person dressed as a crew's (foes/dress.js), made through the hero door: on the library as any made person is
     part.figures[id] = had ?? walked(libraryFigure(ref));
@@ -491,14 +506,14 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   // each direction's verb, the swing aimed at the zone, the step in with it and, low, the string from side to side)
   const zoned = gaitRouted(G) && !figure ? zonedSlot(b.rule.collideHeight, f.scale) : null;
   // (a BEAST's blow at its zone too: its bite measured off its head on the page, gameworld/foe-blade.js; its way its card's)
-  const beastZone = zoned && f.strike && !isPeople(p.entry) && !isModel(p.entry) ? { zone: zoned.slot.zone, bite: 'head' } : null;
+  const beastZone = zoned && f.strike && !isPeople(p.entry) && !isModel(p.entry) && !isBot(p.entry) && !isDrone(p.entry) ? { zone: zoned.slot.zone, bite: 'head' } : null;
   const loadout = f.entity.rule.loadout ? { loadout: f.entity.rule.loadout.map((slot) => ({ ...slot, figure: fig, ...(zoned && slot.swing ? zoned.slot : {}), ...(beastZone && slot.strike === 'melee' && !slot.swing ? beastZone : {}) })) } : {};
   const T = tune ?? {}, weapon = T.weapon ?? f.entity.weapon;
   const e = {
     id: p.id, team: T.team ?? 'foes',
     rule: { ...f.entity.rule, ...b.rule, ...loadout, ...(zoned && (f.entity.rule.loadout ?? []).some((l) => l.swing) ? zoned.rule : {}), ...(more.rule || {}), ...(T.rule || {}), ...(gaitRouted(G) && !figure ? { gaitFit: true } : {}),
       // (a routed beast's own move POSED: its brace, its dive and its stun each a state, worlds/controllable/foe.js)
-      ...(gaitRouted(G) && !figure && f.entity.rule.foe && !isPeople(p.entry) && !isModel(p.entry) ? { foe: { ...f.entity.rule.foe, poses: true } } : {}) },
+      ...(gaitRouted(G) && !figure && f.entity.rule.foe && !isPeople(p.entry) && !isModel(p.entry) && !isBot(p.entry) && !isDrone(p.entry) ? { foe: { ...f.entity.rule.foe, poses: true } } : {}) },
     ...(weapon ? { weapon: { ...weapon } } : {}),
     // (its hp bar over it only while the hero targets it, clear of its body: the World page's foe bars)
     // (and a rim of light round it while it is the one targeted, in the world's accent: the page's target rim)

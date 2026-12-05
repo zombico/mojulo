@@ -35,7 +35,7 @@ on a shelf is a row, pointing at primitives that already exist.
 | --- | --- | --- | --- |
 | Behaviour | how it moves and attacks | `class` (`foes/classes/`) | a class card |
 | Attack | which blow of its class's kind, and how its body throws it | `attack` (`foes/attacks.js`) | a card |
-| Skin | what it looks like | `skin` (a species, a people: `egocube/ancestry.js` lineages, or a model made elsewhere: `foes/model.js`) | a lineage, a card, or a bound model |
+| Skin | what it looks like | `skin` (a species, a people: `egocube/ancestry.js` lineages, a model made elsewhere: `foes/model.js`, or a bot or a drone: `foes/bot.js`) | a lineage, a card, or a bound model |
 | Modes | the forms it is defeated through | `body.modes` (`worlds/controllable/vanish.js`) | a mode |
 | States | what it is born under | `states` (`foes/states.js` FOE_STATES) | a row |
 | Death | how layer 0 is destroyed | `vanish` (`gameworld/vanish.js`: `die`, `sever`, `by`, `inside`) | a row, or a foe's own `by` |
@@ -167,6 +167,14 @@ It plays the clip library's states as any person on the field does, and every sh
 its own clips, its non-base-colour maps, a JPEG without the optional `sharp` worker (its material's colour then). A model
 with no skin, or missing a humanoid bone, is refused naming what is missing. Rigid per bone on the page, as every rig foe
 is; a heavy model is drawn at its own triangle count, so keep a crowd's under budget (principle 8).
+
+### Skin: a bot or a drone
+
+`skin: { bot }` is one of the run and gun's humanoid bots (`gameworld/bots.js`: the hero's body, its suit simplified,
+its face a shut metal helm with one lens or two in the signal, a warm role colour, a gimmick that shows its class). It is
+made through the hero door (`foes-<id>`) and stands on the library at the hero's height, two-legged, walking and hopping.
+`skin: { drone }` is a rail shooter's drone (`groundforce/` card) drawn on the page in the side map's cel at its span,
+on wings and with nothing minted. Either skin is alone: it takes no species, ooze or people beside it.
 
 ### Skin: a person dressed as a crew
 

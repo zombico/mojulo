@@ -31,6 +31,7 @@ import { MOVES, TOPOLOGIES } from './vocab.js';
 import { foeClass } from './index.js';
 import { peopleBody } from './people.js';
 import { modelBody } from './model.js';
+import { botBody } from './bot.js';
 import { isKin } from './packs.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -47,7 +48,8 @@ export { TOPOLOGIES };
 const BY_SUPPORT = Object.freeze({ four: 'quadruped', two: 'biped', wingwalk: 'winged', fins: 'finned', none: 'limbless' });
 export function topologyOf(b) {
   if (b.people !== undefined) return isKin(b.people) ? 'kin' : 'person';
-  if (b.model !== undefined) return 'person';
+  if (b.model !== undefined || b.bot !== undefined) return 'person';
+  if (b.drone !== undefined) return 'winged';
   return b.wings ? 'winged' : b.swimmer && b.support !== 'four' ? 'finned' : BY_SUPPORT[b.support] ?? 'limbless';
 }
 
@@ -75,6 +77,15 @@ export const fitOfPeople = (classId, skin) => fitWith(foeClass(classId), peopleB
 export function checkFitPeople(classId, skin) {
   const f = fitOfPeople(classId, skin);
   if (!f.ok) throw new Error(`foe: a ${classId} does not fit a ${skin.people} (${f.misses.join('; ')})`);
+  return f;
+}
+
+/** A bot's fit (./bot.js): a humanoid bot on two legs at the hero's height, a drone on wings. */
+export const fitOfBot = (classId, skin) => fitWith(foeClass(classId), botBody(skin));
+
+export function checkFitBot(classId, skin) {
+  const f = fitOfBot(classId, skin);
+  if (!f.ok) throw new Error(`foe: a ${classId} does not fit the ${skin.bot ? `bot '${skin.bot}'` : `drone '${skin.drone}'`} (${f.misses.join('; ')})`);
   return f;
 }
 

@@ -262,7 +262,9 @@ Pointers only; each target carries its own design notes.
 - Foes: [docs/foes.md](foes.md) (layer 0, the skeleton under every foe, and the shelves over it: behaviour, skin,
   modes, states, death; a new thing on a shelf is a row, never a foe special-cased). Their book is the cast sheet
   (`/bible?book=foes`, [gameworld/foe-cast-html.js](../control/lib/graph/gameworld/foe-cast-html.js)), and a world with
-  none is proposed a cast by the casting call ([foe-casting.js](../control/lib/graph/gameworld/foe-casting.js)).
+  none is proposed a cast by the casting call ([foe-casting.js](../control/lib/graph/gameworld/foe-casting.js)). The run
+  and gun's foes are bots ([gameworld/bots.js](../control/lib/graph/gameworld/bots.js), made by `bot-spec.js`, skinned by
+  `foes/bot.js`): humanoid bots on the hero's body and the rail shooter's drones in the side map's cel.
 - Capital ships and stations: [fleet/](../control/lib/graph/fleet/) (the fleet's industrial-realism language, its classes and
   station kinds as rows, a builder laying each as blocks of matter; a ship read as one shape, a wedge, a concept solid
   or blobs on an anchor, `forms.js`, its volume cut into blocks and its surface clipped to them; the structures, a

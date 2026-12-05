@@ -1,4 +1,4 @@
-### Galaxy Boy: the character select halved, the mode in a popup, and an opening stage over a city by night
+### Galaxy Boy: the character select halved, the mode in a popup, an opening stage over a city by night, and its foes made bots
 
 The run and gun's character select (Galaxy Boy and Astro Girl) read as a form: two small faces in a box, a detail panel
 beside them, then a second screen with two words for the power.
@@ -47,3 +47,26 @@ beside them, then a second screen with two words for the power.
   lamps and the key that light the play, only by its windows and the city's glow. The skyline's tone is solved to hold
   this, darker and duller step by step from the place's own, and the law advises where it still does not hold. The
   painting's air is the cube's horizon itself, so its distance agrees with the sky behind it.
+
+**The run and gun's foes are bots: one visual language, lit as the hero is.**
+
+- **The bestiary is bots and drones** (`gameworld/bots.js`, `bot-spec.js`; the side scroller's `SIDE_MAP_FOES`, in
+  place of the animals made robots). A HUMANOID BOT stands on the hero's own body and proportions. Its toy suit is
+  simplified to the barrel, the balls, the forearms and the boots. Its head is the hero's helm SHUT, no face of a
+  person's: a dark faceplate with one big lens (MONO, a sentry's: it watches and aims) or two (DUO, a worker's: it
+  goes), lit in the signal, which flares as it winds up. Every bot wears one livery: a warm role colour on its plates
+  (never the heroes' blue), a pale steel chest, a gunmetal suit and a pale trim, so it stands off the night. Its
+  GIMMICK shows what it does. The patrol bot (a walker) has a beacon fin lit along its crown. The gunner (a turret)
+  has a fixed arm cannon with its bore lit. The rammer (a charger) has horns swept forward off a heavy brow. The
+  spring bot (a hopper) has springing antennae, lit. The heavies (the bulldozer and the bunker) are the rammer and the
+  gunner at the elite rank, in a brute's build, plated in pale steel over a chest of their colour.
+- **The rail shooter's drones join them** (Warlords of Mars' wasp and gnat, `groundforce/`), brought down to a side
+  map's size: a swooper is a drone. A ground unit may now be drawn in the side map's CEL (`unitFigure(kind, { cel,
+  span, palette })`: its lit and shaded bakes, its sensor eye the signal), at the span asked, in the bots' livery. A
+  figure's `unit` words carry it (`cel`, `span`, `palette`). Unsaid, a unit is drawn as it was.
+- **New skins on the foe shelf** (`foes/bot.js`): `skin: { bot }` stands a bot on two legs at the hero's height, made
+  through the hero door as a dressed grunt is. `skin: { drone }` flies on wings at its span, its card drawn on the
+  page with nothing minted. Each is checked against its class as any body is (a drone does not charge along a floor).
+- **A helm may have one eye** (the helm's `visor: 'mono'`: one lens, bigger, centred, on an optional dark `track`). A
+  **toy suit may wear a fixed gun** (`language.gun`: the arm cannon as the suit's own piece, which no buster swap puts
+  away, a foe's; `cannon` stays the hero's buster). Unsaid, neither adds a byte.
