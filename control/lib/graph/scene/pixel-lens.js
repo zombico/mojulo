@@ -92,7 +92,9 @@ export function pixelLensBlock(lens) {
 const __pxL = window.__mojPixel = { lines: ${L.lines}, colors: ${L.colors}, k: 1, w: 0, h: 0, set: 0, palette: ${fixed ? JSON.stringify(fixed) : 'null'}, auto: ${fixed ? 'false' : 'true'}, frames: 0 };
 canvas.style.imageRendering = 'pixelated';
 const __pxRaw = renderer.render.bind(renderer), __pxLayer = 30, __pxN = 61;
-const __pxRT = () => new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, type: THREE.HalfFloatType });
+// (the scene is drawn at twice the lens's size and each drawn pixel is the mean of its four, one linear tap at their
+// shared corner: a fine texture, grass or gravel, reads as its colour instead of a speckle of every texel it aliases to)
+const __pxRT = () => new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType });
 const __pxScene = __pxRT(), __pxMask = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 const __pxMaskMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const __pxU = { tScene: { value: __pxScene.texture }, tMask: { value: __pxMask.texture }, uSize: { value: new THREE.Vector2(1, 1) },
@@ -178,7 +180,7 @@ function __pxFit() {
   const k = Math.max(1, Math.round(ch * dpr / __pxL.lines)), w = Math.max(1, Math.floor(cw * dpr / k)), h = Math.max(1, Math.floor(ch * dpr / k));
   renderer.setPixelRatio(1); renderer.setSize(w, h, false);
   canvas.style.width = (w * k / dpr) + 'px'; canvas.style.height = (h * k / dpr) + 'px';
-  __pxScene.setSize(w, h); __pxMask.setSize(w, h); __pxU.uSize.value.set(w, h);
+  __pxScene.setSize(2 * w, 2 * h); __pxMask.setSize(w, h); __pxU.uSize.value.set(w, h);
   Object.assign(__pxL, { k, w, h });
   if (camera.isPerspectiveCamera) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
 }

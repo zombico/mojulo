@@ -13,6 +13,8 @@ which plays as before.
   colours and the set never takes them. `palette: 'world'` draws in the world's `style.palette` instead (the color
   theorist's ramps, written into the recipe), and a list of colours is used as given. Colours are matched by eye
   (OKLab), with no dithering.
+- **Fine textures read as their colour.** The scene is drawn at twice the lens's size and each drawn pixel is the mean
+  of its four, so grass, gravel and asphalt no longer break into a speckle of every texel they alias to.
 - **Characters outlined, the set not.** A one-pixel outline in the palette's darkest colour runs round every body, so
   the hero and the foes read on busy ground.
 - **The camera moves in whole pixels**, so the level does not shimmer as it scrolls.
