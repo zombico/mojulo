@@ -19,6 +19,9 @@ describe('a metro\'s shops walked into', () => {
     // (its start, gameworld/levels.js geocityEnds: 'far' alone)
     expect(() => readGeocity({ ...geocity, start: 'far' })).not.toThrow();
     expect(() => readGeocity({ ...geocity, start: 'middle' })).toThrow(/start is 'far'/);
+    // (its grass: false grows none on its soft ground, worlds/world-scene.js; any other word refused)
+    expect(() => readGeocity({ ...geocity, grass: false })).not.toThrow();
+    expect(() => readGeocity({ ...geocity, grass: 'short' })).toThrow(/grass is false/);
   });
   it('its rows of shops are entered, by its law, on fewer templates than shops', () => {
     expect(shops.length).toBeGreaterThan(0);

@@ -171,7 +171,7 @@ export const HIJACK_ENTER = Object.freeze(['arcade', 'house', 'library', 'aquari
 export const HIJACK_MINIGAMES = Object.freeze([Object.freeze({ game: 'blocks', where: 'inside' }), Object.freeze({ game: 'match', where: 'inside' }),
   // (a line cast off the dock's quay, past the crane: its keeper an old hand at the water's edge)
   Object.freeze({ game: 'fishing', where: 'quay' })]);
-export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, foot = 'person', crowd = 'none', vince = 'far' } = {}) {
+export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, foot = 'person', crowd = 'none', vince = 'far', grass = false } = {}) {
   // (`locale`: where it is, gameworld/locales.js: its suburbs' register, the part of town it stands in, its light, sky,
   // air and grade; every word the person names over it wins. None: the starter as it always was)
   const L = locale === null ? null : localeOf(locale), word = named ?? L?.district ?? 'downtown', register = own ?? L?.register ?? null;
@@ -189,6 +189,10 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
   if (district.museum === undefined) delete district.museum;
   // (its pavements: none walk them but its cast, geocity/crowd.js `none`; a crowd word puts its people back, null the city's own)
   if (crowd) district.crowd = crowd;
+  // (its parks and verges grow no grass field, geocity/metro.js `grass`: placing it over the whole district held the page
+  // as it opened; the groundskeeping job's long grass is its own and stays. `grass: true` grows it)
+  if (grass !== true && grass !== false) throw new Error(`hijackCityWorld: grass is true or false, not '${grass}'`);
+  if (!grass) district.grass = false;
   // (its start at one end of the district's widest stretch of shops and Vince at the other, about 900 m across: met by a
   // drive across town, geocity/metro.js `start`, errand.js `meet`; `vince: 'near'` the start in the middle, Vince a short
   // drive off)

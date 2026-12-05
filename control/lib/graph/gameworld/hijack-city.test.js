@@ -1,7 +1,7 @@
 // Hijack City (hijack-city.js): the open city's crime game as a rail and its starter. One case per concept: the starter
 // is a world the book reads, a locked pitch lays it and the creator's words win, a brief's words find it.
 import { describe, it, expect } from 'vitest';
-import { hijackCityWorld, hijackCityStart, HIJACK_CITY, HIJACK_GROWS, HIJACK_DISTRICTS, HIJACK_DISTRICT, HIJACK_NIGHT, HIJACK_MUSEUM, HIJACK_ENTER, HIJACK_BEAT } from './hijack-city.js';
+import { hijackCityWorld, hijackCityStart, HIJACK_CITY, HIJACK_GROWS, HIJACK_DISTRICTS, HIJACK_DISTRICT, HIJACK_NIGHT, HIJACK_MUSEUM, HIJACK_ENTER, HIJACK_BEAT, HIJACK_SHIFTS } from './hijack-city.js';
 import { designGeocity } from '../geocity/design.js';
 import { pitchStart } from './pitch-start.js';
 import { readGameworld } from './world.js';
@@ -56,6 +56,16 @@ describe('Hijack City', () => {
     expect(() => readGameworld({ ...W, style: { ...W.style, finish: { glow: 1 } } })).toThrow(/style\.finish/);
   });
 
+  it('its parks grow no grass field (geocity grass: false), the groundskeeping job\'s lawns its own; grass: true grows it', () => {
+    const geo = (W) => Object.values(W.levels)[0].geocity;
+    expect(geo(hijackCityWorld()).grass).toBe(false);
+    expect(geo(hijackCityWorld({ grass: true }))).not.toHaveProperty('grass');
+    expect(() => hijackCityWorld({ grass: 'some' })).toThrow(/grass is true or false/);
+    const m = gameStages(readGameworld(hijackCityWorld()))[0].manifest;
+    expect(m.geocity.grass).toBe(false);
+    expect(HIJACK_SHIFTS.some((J) => J.vehicle === 'groundskeeper')).toBe(true);
+  });
+
   it('its district\'s outskirts read in a register a person names: the West Coast\'s unless named, a tropical coast\'s by one word', () => {
     expect(Object.values(hijackCityWorld().levels)[0].geocity.outskirts).toBe('west-coast');
     const W = hijackCityWorld({ register: 'tropical' });
@@ -82,8 +92,8 @@ describe('Hijack City', () => {
     // tower walked into, a temp's desk: temp-agency.js; and its
     // museum across from the start, geocity/museum.js, none where it asks for none; its pavements to its cast alone,
     // geocity/crowd.js `none`)
-    expect(hijackCityWorld().levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], museum: { ...HIJACK_MUSEUM }, crowd: 'none', start: 'far' });
-    expect(hijackCityWorld({ museum: false }).levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], crowd: 'none', start: 'far' });
+    expect(hijackCityWorld().levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], museum: { ...HIJACK_MUSEUM }, crowd: 'none', grass: false, start: 'far' });
+    expect(hijackCityWorld({ museum: false }).levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], crowd: 'none', grass: false, start: 'far' });
     expect(() => hijackCityWorld({ district: 'uptown' })).toThrow(/district is/);
     // (each district's neighbourhood its ring's, and lived in: the inner city's walk-ups and low-rises among its
     // midrises, the suburbs' houses and garden apartments)

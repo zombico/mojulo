@@ -130,6 +130,9 @@
  *                   highways driven, gameworld/jobsified.js's dock
  *     start         'far': its played start at one end of the widest stretch between two of its shops (gameworld/levels.js
  *                   geocityEnds), a contact met `far` across it; unsaid, the corner of the block it is evoked on
+ *     grass         false: its soft ground (parks, medians, lawns) grows no grass, the land's material alone under it
+ *                   (worlds/world-scene.js: the land read asked for none; scene/channels/form-grass.js); a mowing job's
+ *                   long grass is its own and stays (scene/channels/job-stops.js). Unsaid, it grows it
  *     dump          true: one of its car parks near the eye, the farthest from its works yard, built as a dump (a tipping
  *                   hall open to its street): where a driving job's garbage truck unloads, gameworld/jobsified.js
  *     shops         true | { cards?: [a seeded store card's id…], near?: metres }: its rows of shops walked into, each
@@ -527,7 +530,7 @@ export const EVOKE_IDS = Object.freeze(Object.keys(EVOKES));
 export const PLAY = Object.freeze({ real: null, game: Object.freeze({ pitch: 0.6, depth: 0.8 }) });
 export const DEFAULT_METRO = 'lakeshore';
 // what a recipe may say beside its metro: each a card's setting laid over the card's
-const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'landmarks', 'evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start']);
+const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'landmarks', 'evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start', 'grass']);
 // (how the recipe is told, and what it composes, not a setting of its metro)
 const TOLD = Object.freeze(['evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start']);
 // a subway line under an evocation's street (geocity/subway.js): its settings
@@ -810,5 +813,7 @@ export function readGeocity(spec = {}) {
   // (its START, gameworld/levels.js geocityEnds: 'far', the hero set down at one end of the widest stretch between two of
   // its shops; unsaid, at the corner of the block it is evoked on)
   if (spec.start !== undefined && spec.start !== 'far') no("start is 'far': the hero set down at one end of the district's widest stretch between two shops");
+  // (its GRASS, read by the page's land, worlds/world-scene.js: false, none grown; unsaid, grown)
+  if (spec.grass !== undefined && spec.grass !== false) no('grass is false: its soft ground grows no grass (unsaid, it does)');
   return { metro: M, grammar, pattern, hills, evoke, play, geotowns, ...(under ? { under } : {}), ...(shops ? { shops } : {}), ...(spec.dump === true ? { dump: true } : {}), ...(spec.beat > 0 ? { beat: spec.beat } : {}), ...(spec.dock === true ? { dock: true } : {}), ...(museum ? { museum } : {}), ...(office ? { office } : {}), ...(cityhall ? { cityhall } : {}), ...(enter?.length ? { enter: [...enter] } : {}), ...(subway ? { subway } : {}), ...(spec.at !== undefined ? { at: spec.at } : {}), ...(spec.along !== undefined ? { along: spec.along } : {}), ...(profile ? { profile } : {}), ...(slope ? { slope } : {}) };
 }

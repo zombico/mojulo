@@ -53,6 +53,10 @@
   has drawn), up to a minute (`GAME_WARM.landMost`), so the title's music waits for the grass too. And a game's shaders
   are built before its first frame, with the browser's parallel compile where it has one and a program at a time where
   it has not, where the first frame built every one at once (`scene-three.js` `__mojLoop`).
+- **Hijack City grows no grass field.** Its parks, medians and lawns are the land's material alone (`hijackCityWorld({
+  grass })`, false by default; `true` grows it), read as a city's new word, `grass: false` (`geocity/metro.js`, read by
+  `worlds/world-scene.js`, which asks the land read for none). The groundskeeping job's long grass is its own
+  (`job-stops.js`) and stays, mown as before.
 - **Vince is met across the district.** The hero starts at one end of the district's widest stretch between two shops,
   and Vince stands at the shop farthest from it: about 900 m away, a kilometre's drive, where he stood a short drive
   from the evoked corner. A geocity's `start: 'far'` and an errand's `meet: 'far'` place them; `hijackCityWorld({ vince:

@@ -49,8 +49,9 @@ law, their district). A brief's words ("a GTA-like", "steal cars", "a wanted lev
 The game ships with a title screen, a pause, a save and continue (the level's own save: what was done, kept at the
 moments it is done), and a HUD drawn as a game draws one: the money in hand, the stars, the health in cells under the
 radar, the gun in hand while it is drawn. The title opens the level behind it while it is up (the shell's `preload`): its corner reads
-`loading the game · N%`, then `ready`, its music starts only then, and Start shows the street already built. The
-land's grass is placed in short slices, so the page answers while it opens, and `ready` waits for it.
+`loading the game · N%`, then `ready`, its music starts only then, and Start shows the street already built. Its parks
+and verges grow no grass field (`grass: false`; `hijackCityWorld({ grass: true })` grows it), so the level opens without
+placing one; the groundskeeping job's long grass is its own and is mown as before.
 
 The radar and the map (M) find the way ([map-channel.js](../control/lib/graph/scene/channels/map-channel.js)): the route
 to where the guide points is drawn along the streets, found on the page round the map's blocks, lots, parks and water;
