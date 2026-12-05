@@ -46,6 +46,13 @@
  *                                             (a REGION of a chain, gameworld/artesia.js: `names` its blocks' names by
  *                                             their place on the walk, `climax` the foes its climax stands (its dragon),
  *                                             `opening: false` come into with nothing taught; each absent, as before)
+ *                                             `written`: { <block letter>: { rows, height, top?, say? } } a block
+ *                                             WRITTEN as an approach's layout is (rows its ways, height a digit a
+ *                                             tile over its terrace, its gates at 0 so its neighbours meet them, each
+ *                                             way a step a tile at most); `top` [row, col] a VISTA at its high place,
+ *                                             said `say`, after its fight (a story's end can stand there). Not the
+ *                                             village's or the town's, which lay their own. `captain`: the foes
+ *                                             who stand with the first zone's captain ({ grunt: 2 }), its guard
  *   wildsLevel({ landscape?, at? })           → a PARTY RPG's wilds (compose.js, a turn-based round's second ring):
  *                                             the same blocks, a stretch of them walked out from the town, a block a
  *                                             page (zoned), each laid by its template; a pack on each block's way past the first
@@ -59,6 +66,7 @@
  */
 import { readPlan, fillSegment, gateTile, MID } from '../level/plan.js';
 import { readGrid, SIDES, tileCentre } from '../level/grid.js';
+import { SKETCH } from '../level/map-sketch.js';
 
 // (`fills`: the first zone's two blocks, the zones after in turn, the goal's: level/block-fills.js)
 export const WORLD_MAP = Object.freeze({ size: 5, tile: 24, opening: 1, first: 3, wide: 3,
@@ -242,7 +250,23 @@ export function wildsLevel({ landscape = 'meadow', at = 0 } = {}) {
 }
 
 /** The world map's level for n levels' worth of world (1 to 6): its plan, its blocks' rows, its scenario. */
-export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', 'harrier', 'elite', 'boss'], town = null, names = null, climax = null, opening = true, plains = 0, dense = false } = {}) {
+// (a block WRITTEN on a world map: an approach's rows and heights (readApproachLayout's), its gates the plan's at the
+// block's own terrace (0) and its ways climbing a step a tile at most, so its heights stand on the terrace the walk gave it)
+function readWrittenBlock(L, size, S, sides) {
+  const where = `world-map: worldMapLevel written.${S}`;
+  if (!L || typeof L !== 'object' || Array.isArray(L)) throw new Error(`${where} is { rows, height, top?, say? }`);
+  const extra = Object.keys(L).filter((k) => !['rows', 'height', 'top', 'say'].includes(k));
+  if (extra.length) throw new Error(`${where}.${extra[0]} is not a written block's word (rows, height, top, say)`);
+  const W = readApproachLayout({ rows: L.rows, height: L.height, crest: L.top, say: L.say }, size), G = gridOf(W.rows), H = W.height.map((r) => r.split(/\s+/).map(Number));
+  for (const sd of [sides.in, sides.out].filter(Boolean)) { const [r, c] = gateTile(size, sd); if (G[r][c] !== '#' || H[r][c] !== 0) throw new Error(`${where}: its gate on the ${sd} side, [${r}, ${c}], is a way ('#') at height 0, where its neighbour meets it`); }
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+    const r2 = r + dr, c2 = c + dc;
+    if (r2 < size && c2 < size && G[r][c] === '#' && G[r2][c2] === '#' && Math.abs(H[r][c] - H[r2][c2]) > 1) throw new Error(`${where}: the ways at [${r}, ${c}] and [${r2}, ${c2}] stand ${Math.abs(H[r][c] - H[r2][c2])} steps apart; a way climbs a step a tile at most`);
+  }
+  if (W.crest && G[W.crest[0]][W.crest[1]] !== '#') throw new Error(`${where}.top [${W.crest}] is a way tile ('#'), its high place walked to`);
+  return { rows: W.rows, H, top: W.crest, say: W.say };
+}
+export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', 'harrier', 'elite', 'boss'], town = null, names = null, climax = null, opening = true, plains = 0, dense = false, written: writ = null, captain = null } = {}) {
   // (`plains`: open blocks laid between the first zone and the town, PLAINS: none unless asked)
   const p = Math.max(0, Math.min(PLAINS.most, plains | 0)), k = WORLD_MAP.first + Math.max(0, Math.min(6, n) - 1) + (n > 1 ? p : 0), size = WORLD_MAP.size, letters = LETTERS.slice(0, k).split('');
   const [A, B, C] = letters, last = letters[k - 1], middles0 = letters.slice(WORLD_MAP.first, -1), F = WORLD_MAP.fills;
@@ -260,9 +284,18 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
   for (const S of letters) { const L = PLACE_LIGHT[key[S].name]; if (L) key[S] = { ...key[S], palette: { shift: { ...L.shift } } }; }
   const rows = layout(k), joins = joinsOf(rows, letters);
   const plan = { size, rows, route: letters, ...(joins.length ? { joins } : {}), key }, P = readPlan(plan);
+  // (the blocks WRITTEN, `written`: read against the plan's gates; not the village's, nor the town's, which lay their own)
+  const W = Object.fromEntries(Object.entries(writ ?? {}).map(([S, L]) => {
+    if (!letters.includes(S)) throw new Error(`world-map: worldMapLevel written.${S} is not a block (blocks: ${letters.join(', ')})`);
+    const town0 = letters.slice(WORLD_MAP.first, -1).filter((x) => !(key[x]?.ride))[0];
+    if (S === A || S === town0) throw new Error(`world-map: worldMapLevel written.${S} is ${S === A ? 'the village' : 'the town'}, laid by its own street and houses`);
+    return [S, readWrittenBlock(L, size, S, P.sides[S])];
+  }));
+  if (captain !== null && !(captain && typeof captain === 'object' && !Array.isArray(captain) && Object.entries(captain).every(([r, k]) => roles.includes(r) && Number.isInteger(k) && k >= 1 && k <= 6))) throw new Error(`world-map: worldMapLevel captain is the foes who stand with the captain, { <role>: 1..6 } (roles: ${roles.join(', ')})`);
   // THE BLOCKS' ROWS: each its template's ways; the village's street run across it with its hall and a house beside it,
   // a town's houses and its tavern round its ways; the rest as laid (their authors' to write)
-  const segments = {}, G = Object.fromEntries(letters.map((S) => [S, gridOf(fillSegment(P, S).rows)])), m = MID(size);
+  const segments = {}, G = Object.fromEntries(letters.map((S) => [S, gridOf(W[S] ? W[S].rows : fillSegment(P, S).rows)])), m = MID(size);
+  for (const S of Object.keys(W)) segments[S] = { rows: [...W[S].rows] };
   const besideWay = (S, words) => {
     const g = G[S], key2 = {}, taken = [];
     words.forEach(([glyph, use]) => { const t = landBeside(g, taken); if (!t) return; g[t[0]][t[1]] = glyph; taken.push(t); key2[glyph] = { use }; });
@@ -277,7 +310,7 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
   if (middles.length) { const S = middles[0], kk = besideWay(S, town ? [['t', 'tavern'], ['p', 'temple'], ['w', 'workshop'], ['s', 'shop'], ['h', 'dwelling']] : [['t', 'tavern'], ['h', 'dwelling']]); segments[S] = { rows: rowsOf(G[S]), key: kk }; }
   // (THE SETTLEMENTS' LOOK, `town` (era/village-look.js): the village's block and the town's a region that says it, their
   // land laid level, their buildings in a palette of their own and dressed, their ground cleared; absent, as laid)
-  if (town) for (const S of Object.keys(segments)) key[S] = { ...key[S], town };
+  if (town) for (const S of Object.keys(segments)) if (!W[S]) key[S] = { ...key[S], town };   // (a written block is no settlement)
   // THE SCENARIO, beat by beat on the blocks' own tiles (map-sketch.js): the first zone's teaching order, then each
   // zone's fight and its breath, the climb and the climax
   const inOf = (S) => gateTile(size, P.sides[S].in), outOf = (S) => gateTile(size, P.sides[S].out), mid = [m, m];
@@ -307,7 +340,7 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
     { id: 'climb', at: C, tile: inOf(C), kind: 'climb', say: `Climb to ${key[C].name}`, pace: 'tension' },
     { id: 'gate-fight', at: C, tile: mid, kind: 'climax', say: `What holds ${key[C].name} waits at its heart`, foes: climax ?? { [boss]: 1 }, pace: 'peak' });
   else {
-    beats.push({ id: 'gate-fight', at: C, tile: heart(C), kind: 'fight', say: `The first zone's captain holds ${key[C].name}`, foes: { [elite]: 1 }, pace: 'peak', opens: true },
+    beats.push({ id: 'gate-fight', at: C, tile: heart(C), kind: 'fight', say: `The first zone's captain holds ${key[C].name}`, foes: { [elite]: 1, ...(captain ?? {}) }, pace: 'peak', opens: true },
       ...(findAt(C) ? [{ id: 'ruins-find', at: C, tile: findAt(C), kind: 'find', say: `The captain's spoils in ${key[C].name}: a healing draught`, item: 'healing draught', pace: 'rest' }] : []));
     // (THE PLAINS: open land a road runs straight across, ridden; a band beside the road, off it, fought or ridden past:
     // it holds no way shut)
@@ -321,6 +354,11 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
     beats.push(
       { id: 'climb', at: last, tile: inOf(last), kind: 'climb', say: `Climb to ${key[last].name}`, pace: 'tension' },
       { id: 'climax', at: last, tile: mid, kind: 'climax', say: `What holds ${key[last].name} waits before its keep`, foes: climax ?? { [boss]: 1 }, pace: 'peak' });
+  }
+  // (a written block's HIGH PLACE, its `top`: a vista after the block's own beats, walked to past its fight)
+  for (const S of Object.keys(W)) if (W[S].top) {
+    const j = beats.map((b) => b.at).lastIndexOf(S), nm = key[S].name;
+    beats.splice(j + 1, 0, { id: `${S.toLowerCase()}-top`, at: S, tile: [...W[S].top], kind: 'vista', say: W[S].say ?? `Over ${nm}`, pace: 'calm' });
   }
   // A SHORTCUT COSTS MORE: each side way's band at its gate in the later block, after that block's first beat (so the
   // walk's own beats keep their order and their pace), off the walk's way
@@ -391,6 +429,8 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
   // goal's heights; each way a step a tile at most; a cliff where two terraces stand apart and no way joins them
   const steps = Object.fromEntries(letters.map((S, i) => [S, Math.min(9, Math.max(0, i - 1))]));
   const heights = terraces(readGrid({ tile: T, plan, ...written }, 'glyphs'), steps);
+  // (a written block's own heights over its terrace: its gates at it, its climb above)
+  for (const S of Object.keys(W)) heights[S] = heights[S].map((r, i) => r.split(' ').map((z, j) => Math.min(SKETCH.steps, Number(z) + W[S].H[i][j])).join(' '));
   // (each block approved as laid: its marks the scenario's, its heights its terrace's, its ground its region's until its
   // author writes them)
   const sketch = { scenario: { beats }, cliffs: true, segments: Object.fromEntries(letters.map((S) => [S, { status: 'approved', height: heights[S] }])) };

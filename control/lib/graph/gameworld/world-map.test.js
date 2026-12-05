@@ -361,3 +361,33 @@ describe('a world map\'s towns, with their look', () => {
     expect(uses(worldMapLevel({ n: 3 }).level)).toEqual(['dwelling', 'dwelling', 'hall', 'tavern']);
   });
 });
+
+// A BLOCK WRITTEN on a world map (`written`), as an approach's layout is: its ways and its heights over the terrace the
+// walk gave it, its gates at that terrace so its neighbours meet them, a vista at its top after its fight; and the band
+// that stands with the first zone's captain (`captain`)
+describe('a block written on the world map', () => {
+  const RUINS = { rows: ['. . . # .', '. . . # .', '# # # # .', '. . # . .', '. . # . .'], height: ['0 0 1 3 2', '0 0 1 2 2', '0 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0'], top: [0, 3], say: 'The top' };
+  it('its rows its ways, its heights over its terrace, its top a vista after its fight; the captain\'s band beside him', () => {
+    const { level } = worldMapLevel({ n: 4, opening: false, written: { C: RUINS }, captain: { grunt: 2 } });
+    const L0 = worldMapLevel({ n: 4, opening: false }).level, g = level.glyphs;
+    expect(g.segments.C.rows).toEqual(RUINS.rows);
+    expect(g.plan.key.C.town).toBeUndefined();
+    const z = (lv) => lv.glyphs.sketch.segments.C.height.map((r) => r.split(' ').map(Number));
+    expect(z(level).map((r, i) => r.map((v, j) => v - z(L0)[i][j]))).toEqual(RUINS.height.map((r) => r.split(' ').map(Number)));
+    const beats = g.sketch.scenario.beats, ids = beats.filter((b) => b.at === 'C').map((b) => b.id);
+    expect(beats.find((b) => b.id === 'c-top')).toMatchObject({ kind: 'vista', tile: [0, 3], say: 'The top' });
+    expect(ids.indexOf('c-top')).toBeGreaterThan(ids.indexOf('gate-fight'));
+    expect(beats.find((b) => b.id === 'gate-fight').foes).toEqual({ elite: 1, grunt: 2 });
+    // (none written, none asked: the map as it was)
+    expect(L0.glyphs.sketch.scenario.beats.find((b) => b.id === 'gate-fight').foes).toEqual({ elite: 1 });
+  });
+  it('refuses a gate off the way or off its terrace, a way that climbs two steps, the village, a top off the way', () => {
+    const w = (C, more = {}) => () => worldMapLevel({ n: 4, opening: false, written: { C }, ...more });
+    expect(w({ ...RUINS, rows: ['. . . # .', '. . . # .', '. # # # .', '. . # . .', '. . # . .'] })).toThrow(/its gate on the w side, \[2, 0\], is a way/);
+    expect(w({ ...RUINS, height: ['0 0 1 3 2', '0 0 1 2 2', '1 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0'] })).toThrow(/is a way \('#'\) at height 0/);
+    expect(w({ ...RUINS, height: ['0 0 1 3 2', '0 0 1 3 2', '0 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0'] })).toThrow(/stand 2 steps apart/);
+    expect(w({ ...RUINS, top: [0, 0] })).toThrow(/top \[0,0\] is a way tile/);
+    expect(() => worldMapLevel({ n: 4, opening: false, written: { A: RUINS } })).toThrow(/written\.A is the village/);
+    expect(w(RUINS, { captain: { dragon: 1 } })).toThrow(/captain is the foes who stand with the captain/);
+  });
+});

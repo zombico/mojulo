@@ -401,9 +401,25 @@ export const CERES_ISLAND = f({
   // between, hidden from the coast road and Lagoona, where the walk begins)
   far: f({ [REGIONS.at(-1).id]: f({ landmark: 'citadel', rise: 160, why: 'the capital on its mountain, the castle at the island\'s centre and its highest ground, seen over the coast\'s ridges from where she lands: where the story ends' }) }),
 });
+/**
+ * THE DROWNED RUINS (Lagoona's third block, the demo's end, world-map.js worldMapLevel `written`): the way in from the
+ * shore road on the west to the old temple floor at the block's heart, where the goblins' captain stands with two of
+ * his band (the captain carries Ramba in a lantern, the rescue's place); from the floor a stair of ways climbs a step a
+ * tile north-east to the ruins' top, 9 m over the floor, the lagoon town and the storm reef on its horizon; the way on
+ * leaves south. Rows north first.
+ */
+export const LAGOONA_RUINS = f({
+  rows: f(['. . . # .', '. . . # .', '# # # # .', '. . # . .', '. . # . .']),
+  height: f(['0 0 1 3 2', '0 0 1 2 2', '0 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0']),
+  top: f([0, 3]), say: 'The top of the drowned ruins',
+});
+/** the blocks a region writes on the island's map, by their letter there, and the band that stands with its captain */
+const ISLAND_WRITTEN = f({ [REGIONS[0].id]: f({ C: LAGOONA_RUINS }) });
+const ISLAND_CAPTAIN = f({ [REGIONS[0].id]: f({ grunt: 2 }) });
 export function islandRegionLevel(R, { geocube } = {}) {
   if (R.dragon !== undefined && !DRAGONS[R.dragon]) throw new Error(`ceres: ${R.id}'s dragon is one of ${Object.keys(DRAGONS).join(', ')}`);
-  const { level } = worldMapLevel({ n: 4, plains: 0, dense: true, town: 'storybook', names: ISLAND_BLOCKS.map((j) => R.blocks[j]), opening: false, ...(R.dragon ? { climax: { [dragonKind(R.dragon)]: 1 } } : {}) });
+  const { level } = worldMapLevel({ n: 4, plains: 0, dense: true, town: 'storybook', names: ISLAND_BLOCKS.map((j) => R.blocks[j]), opening: false, ...(R.dragon ? { climax: { [dragonKind(R.dragon)]: 1 } } : {}),
+    ...(ISLAND_WRITTEN[R.id] ? { written: ISLAND_WRITTEN[R.id] } : {}), ...(ISLAND_CAPTAIN[R.id] ? { captain: ISLAND_CAPTAIN[R.id] } : {}) });
   const cube = regionCube(geocube, R);
   return { ...level, name: R.name, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }

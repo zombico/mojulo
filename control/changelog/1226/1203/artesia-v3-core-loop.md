@@ -100,7 +100,15 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   guard back, and joins as her light. It sets `freed-ramba`, which ends the quest and lets her raise the ward. A story
   moment that names a place and no stage now binds to the first page of its level that holds the place, so a moment
   at a fight on a zoned map's later page (the shore road and the ruins share one) needs no stage id.
-- In progress: the drowned ruins laid out by hand, the captain's lantern lit Ramba's blue, the heart pieces. No glider: the hero has none today (her page lowers no glide), and no way
+- **The drowned ruins written.** A world map's block can be written as the coast road's cove was
+  (`worldMapLevel({ written: { <block>: { rows, height, top?, say? } } })`): its ways, and its heights over the terrace
+  the walk gave it, with its gates on that terrace so the blocks beside it meet them. Each way climbs a step a tile at
+  most, and `top` is a vista at its high place, after its fight. Lagoona's ruins are written so: the way in from the shore
+  road to the old temple floor at the block's heart, where the captain stands with two of his band (`captain`), then a
+  stair of ways up to the top, 9 m over the floor, and the way on south.
+- In progress: the captain's fight as written (today the family's monster and Ceres's two more goblins still join it),
+  his lantern lit Ramba's blue, the heart pieces. Found 12-05: a gen-7 page ships the painted map it hides (about a
+  quarter of the coast road's page), and draws it until its own land is up. No glider: the hero has none today (her page lowers no glide), and no way
   in the world needs one.
 - **Gates.**
   - **Machine:**
