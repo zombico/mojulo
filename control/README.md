@@ -81,6 +81,12 @@ The same recipe makes the same world on any machine; change one layer and the la
 - **Body types change the skeleton:** saikyo, for one, is hulking but lean, its muscles dialled from a few shapes to every head. The flesh, the rig, the clothes and the animation all read it, so a costume fits every body and every move plays in each.
 - **The rest from words too:** a wardrobe of outfits designed as a costume designer would, creatures mid-stride. Rigged and animated. Bring a model of your own and it is rigged as a body or a mascot.
 
+## How characters move
+
+- **One stick under every body:** named joints with the ranges a body has (a shoulder in a wide cone, an elbow folding only forward), the skin bound to its bones by name, so a move made once plays on every body and the skeleton goes with the model to your engine.
+- **Directed in conversation:** a pose or a move is words ("raise his right knee", "make the roll slower"), written into the recipe; the same words make the same move every time.
+- **Templates are saved tunings:** each template's feel is a card of numbers in the code (speeds, how long a roll is safe, how a blow winds up and recovers). Your game sets its own numbers over it or blends two, and the cards are open to retune.
+
 ## Gameplay
 
 Bring an idea, a sketch, a map or a design document. In one session the agent takes it to a first level you play.

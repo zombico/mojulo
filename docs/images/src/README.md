@@ -14,6 +14,7 @@ kernel change instead of patched by hand.
 | `../dresser-shop-sheet.png`, `../dresser-pieces.jpg` | `dresser-sheet/run.mjs` | about 30 s |
 | `../game-items.jpg` | `game-items/run.mjs` | about 1 min (eight items, no database) |
 | `../everyday-objects.jpg` | `everyday-objects/run.mjs` | about 1 min (eight OpenSCAD solids, no database) |
+| `../stick-rig.jpg` | `stick-rig/run.mjs` | about 10 s (the rig drawn from its own joints and ranges, no database) |
 | `../world-horizon-gen6.jpg`, `../world-horizon-gen7.jpg` | `world-horizon/run.mjs` | about 2 min (a world of zones stamped, one page in two eras, no database) |
 | `../landscape-gen6.jpg`, `../landscape-gen7.jpg` | `landscape-eras/run.mjs` | about 4 min (one landscape minted twice, two World pages) |
 | `../geocube-*.jpg` (valley, orchard, crags, island, town, mars) | `geocube-range/run.mjs` | about 4 min (six scenes, no database) |
@@ -35,6 +36,7 @@ node docs/images/src/dresser-manual/run.mjs /tmp/mj-manual
 node docs/images/src/sheet-metal/run.mjs /tmp/mj-sheet-metal
 node docs/images/src/game-items/run.mjs /tmp/mj-game-items
 node docs/images/src/everyday-objects/run.mjs /tmp/mj-everyday-objects
+node docs/images/src/stick-rig/run.mjs /tmp/mj-stick-rig
 node docs/images/src/world-horizon/run.mjs /tmp/mj-world-horizon
 node docs/images/src/landscape-eras/run.mjs /tmp/mj-landscape-eras            # [shot]: a camera the page names, default lake
 node docs/images/src/geocube-range/run.mjs /tmp/mj-geocube-range
