@@ -14,3 +14,5 @@
 - **Shown** (`alarm-view.js`): SPOTTED in a cold white at the top, its bar draining over the window, the seconds left to
   put him down, a pale edge, and a mark over the guard who saw you.
 - **Steel Serpents**: every chapter with guards turns the reflex on.
+- A geocube level carries the world clock (`tempo` among the geocube kind's keys): a stealth level laid on a site, the
+  cliff yard's, slows for its reflex as a building's does.
