@@ -107,3 +107,7 @@ beside them, then a second screen with two words for the power.
   held, root and fifth, and lighter, the kick is softer, and the melodic voices are worn by tape
   (`beats/club-score.js`, its `low` and `tape` words). It replaces the acid techno of `drive` on the opening stage.
 - The book's foe pages no longer crash on a bot or drone foe (`gameworld/foe-cast.js`).
+- The Drake is a longer fight: its health rises from 420 to 750, near twice Bulwark's (`gameworld/bosses.js`).
+- Astro Girl's double jump (Crescent Cutter) is one an airtime. A wall she catches after it no longer gives it back;
+  only the ground does. A platform rule's new word `airJumpsGround` keeps a wall's cling from refilling the air jumps
+  (`worlds/controllable/rules-platform.js`); absent, a cling refills them as before.

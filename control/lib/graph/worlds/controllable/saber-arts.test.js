@@ -106,6 +106,24 @@ describe('the Star Saber\'s arts', () => {
     let k = 0, most = -1e9; while ((h.ssDash || h.ssRecover) && k++ < 120) { step(st, {}); most = Math.max(most, h.transform.pos[1]); }
     expect(most).toBeLessThan(2.0 - 0.29); expect(most).toBeGreaterThan(1.0);
   });
+  it('Crescent Cutter is ONE double jump an airtime: a wall caught after it never gives it back, the ground does', () => {
+    // (a wall across the way at x 3, the hero facing it: run, jump, double jump, push into the wall till it holds her)
+    const rule = (ground) => ({ ...starSaberRule(base, ['crescent']), ...(ground ? {} : { airJumpsGround: undefined }), type: 'platform', eye: 0, collideRadius: 0.3, collideHeight: 1.67 });
+    const play = (ground) => {
+      const st = E.createWorld({ colliders: [{ min: [3, -20, 0], max: [3.6, 20, 30] }], entities: [{ id: 'hero', pilotable: true, rule: rule(ground), transform: { pos: [0, 0, 0], heading: 0 }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.7], hp: 100 } }], pilot: 'hero' }), h = st.byId.hero;
+      step(st, {}, 6); step(st, { forward: 1, jump: 1, jumpHeld: 1 }); step(st, { forward: 1, jumpHeld: 1 }, 10); step(st, { forward: 1 }, 2);
+      step(st, { forward: 1, jump: 1, jumpHeld: 1 }); const used = h.airJumpsUsed;
+      let clung = false; for (let i = 0; i < 90 && !h.grounded; i++) { step(st, { forward: 1 }); if (h.cling) { clung = true; break; } }
+      return { used, clung, after: h.airJumpsUsed ?? 0, st, h };
+    };
+    const one = play(true);
+    expect(one.used).toBe(1); expect(one.clung).toBe(true);
+    expect(one.after).toBe(1);   // the wall held her: still spent
+    for (let i = 0; i < 240 && !one.h.grounded; i++) step(one.st, {});
+    step(one.st, {}, 2); expect(one.after && one.h.airJumpsUsed).toBe(0);   // the ground gives it back
+    expect(play(false).after).toBe(0);   // (without the word, the wall gave it back)
+    expect(starSaberRule(base, ['mastery']).airJumpsGround).toBeUndefined();
+  });
   it('Moonsault: after an air dash, a jump with no air jump left; without it, none', () => {
     for (const [ab, rises] of [[['moonsault'], true], [['mastery'], false]]) {
       const st = world(ab), h = st.byId.hero; step(st, {}, 10);

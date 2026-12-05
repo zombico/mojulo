@@ -1198,6 +1198,9 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // Re-pinned 2026-12-04 (Galaxy Boy's character select): the game UI runtime's sheet and kernel the page inlines gain the
 // grid's halves, the window's popup and the pick screen's popup (a pick asked over the one before it); every fixture
 // that inlines mana-ui (brawl, mission, briefing, lesson, seat-lobby, holo) re-pinned with it.
+// Re-pinned 2026-12-05 (Astro Girl's one double jump): the platform rule's `airJumpsGround` (a wall's cling never gives
+// the air jumps back, only the ground) in the controllable runtime the page inlines; no fixture's rule says it, so each
+// plays as it did. The eighteen fixtures that embed the controllable runtime re-pinned with it.
 describe('emitThreeWorld characterization (byte-level pin over the fixture matrix)', () => {
   it.each(EMIT_FIXTURES.map(([name]) => name))('%s emits byte-identically', (name) => {
     const [, opts] = EMIT_FIXTURES.find(([n]) => n === name);
