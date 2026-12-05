@@ -25,7 +25,7 @@ export function pickPaletteHandler(input = {}) {
     const K = solvePalette({ ...spec, seed: seed + i }), failing = K.checks.filter((c) => !c.ok), near = nearestRecent(K, recent);
     return {
       palette: K.spec, id: K.id, read: K.read, roles: K.roles, light: K.light, shadow: K.shadow, fog: K.fog, ui: K.ui, cover: coverPalette(K),
-      pixel: { '8bit': pixelPalette(K, 3), '16bit': pixelPalette(K, 15) },
+      pixel: { '8bit': pixelPalette(K, 3), '16bit': pixelPalette(K, 15), '32bit': pixelPalette(K, 61) },
       checks: `${K.checks.length - failing.length} of ${K.checks.length} laws hold`,
       ...(failing.length ? { failing: failing.map(({ law, want, value }) => ({ law, want, value })) } : {}),
       ...(near ? { nearest: { ...near, of: recent.length, says: near.distance === 0 ? 'this palette was written lately' : near.distance < 0.04 ? 'a near-twin of one written lately: another seed moves away' : 'its own' } } : {}),

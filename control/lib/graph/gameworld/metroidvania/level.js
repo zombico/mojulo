@@ -208,7 +208,7 @@ export function boxLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroSt
   const events = { ...ev, sources: [...(ev.sources ?? []), { type: 'zone', zone: SIDE_FALL, at: [0, 0, LIMBO], half: [1e6, 1e6, 200], watch: 'hero' }],
     ...(ways?.arrive.length ? { reactions: [...(ev.reactions ?? []), ...ways.arrive.map((a) => ({ on: `arrive:${a.from}`, do: 'move', target: 'hero', to: a.at }))] } : {}) };
   const manifest = {
-    ...manifest0, ...(T ? { trees: T.spec } : {}), title: name, figures: drawnFigures, entities: [hero1, ...foes, ...ladders], camera, events,
+    ...manifest0, ...(T ? { trees: T.spec } : {}), title: name, ...(G.style?.pixel ? { pixel: G.style.pixel } : {}), figures: drawnFigures, entities: [hero1, ...foes, ...ladders], camera, events,
     game: { levelRef: ref, mechanics: [...(reach ? [reach] : []), ...(ways?.exits ?? []), ...lives, ...(ways ? [{ kind: 'journey', slice: JOURNEY_SLICE }] : [])], fall: 'none',
       ...(ways?.arrive.length ? { arrive: ways.arrive.map((a) => a.from) } : {}) },
     ...(mechanics?.play || X?.play ? { play: { ...(mechanics?.play ?? {}), ...(X?.play ?? {}) } } : {}),
