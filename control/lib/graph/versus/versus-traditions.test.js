@@ -6,10 +6,10 @@
 import { describe, it, expect } from 'vitest';
 import { TRADITIONS, FAMILIES, traditionRests } from './versus-traditions.js';
 import { POSES } from './versus-library.js';
-import { compileFighter, strikeBody } from './versus-compile.js';
+import { compileFighter, compileNormal, strikeBody } from './versus-compile.js';
 import { solveFighter } from './versus-solver.js';
 import { fighterSpec } from './versus-sheet.js';
-import { rigJoints, lerpPose } from './versus-rig.js';
+import { rigJoints, seenJoints, lerpPose } from './versus-rig.js';
 import { reactionPose } from './versus-react.js';
 import { figureBase, figurePose } from './versus-figure.js';
 
@@ -155,6 +155,40 @@ describe('versus: every strike moves as a body', () => {
     const free = { ...fam, strike: { ...fam.strike, legB: POSES.guard.legB } };
     const J = rigJoints(F.body, strikeBody(free).strike), G = rigJoints(F.body, POSES.guard);
     expect(Math.abs(J.ankleB[0] - J.pelvis[0])).toBeLessThan(Math.abs(G.ankleB[0] - G.pelvis[0]));
+  });
+
+  it('a thrust kick stands in a line: the head, the hips and the heel, the trunk leaning away from the leg', () => {
+    // (one kick a procedure: one thrown facing them, one with the back turned)
+    const F = fighter({}), deg = (v) => Math.atan2(v[0], v[1]) * 180 / Math.PI;
+    for (const turned of [false, true]) {
+      const [id, fam] = Object.entries(FAMILIES).find(([, f]) => f.line && f.stance === 'stand' && !!f.strike.spin === turned);
+      const t = Object.keys(TRADITIONS).find((w) => TRADITIONS[w].moves[id]);
+      const m = compileNormal(F.body, 'stand.H', { family: id }, null, t ? traditionRests(t) : undefined);
+      const J = rigJoints(F.body, m.frames[m.startup].pose), end = J[fam.limb];
+      const trunk = deg([J.neck[0] - J.pelvis[0], J.neck[1] - J.pelvis[1]]), leg = deg([end[0] - J.pelvis[0], end[1] - J.pelvis[1]]);
+      expect(Math.abs(((trunk - leg) + 540) % 360 - 180), id).toBeGreaterThanOrEqual(155);
+      // (the trunk leans away from the leg, which the side sees on the far side of the hips from the head)
+      expect(Math.sign(J.neck[0] - J.pelvis[0]), id).toBe(-Math.sign(end[0] - J.pelvis[0]));
+    }
+  });
+
+  it('a kick with its back turned lands at the turn (180): the side sees its heel go at the foe, the foot it turns on kept where it stood', () => {
+    const F = fighter({});
+    const [id, fam] = Object.entries(FAMILIES).find(([, f]) => f.stance === 'stand' && Math.abs(Math.cos((f.strike.spin ?? 0) * Math.PI / 180) + 1) < 1e-9);
+    const m = compileNormal(F.body, 'stand.H', { family: id }), S = fam.limb.slice(-1), U = S === 'F' ? 'B' : 'F';
+    const seen = (f) => seenJoints(rigJoints(F.body, m.frames[f].pose), m.frames[f].pose.spin);
+    // its own frame keys the heel out behind it; seen turned, it is out in front, and so is the hit
+    const own = rigJoints(F.body, m.frames[m.startup].pose), J = seen(m.startup);
+    expect(own[fam.limb][0]).toBeLessThan(own.pelvis[0]);
+    expect(J[fam.limb][0] - J.pelvis[0]).toBeGreaterThan(F.body.thigh);
+    expect(m.frames[m.startup].hit[2]).toBeGreaterThan(J.pelvis[0] + F.body.thigh);
+    expect(m.reach).toBeGreaterThan(F.body.height * 0.5);
+    // the standing foot, as the side sees it, stays near where it stood through the turn and the kick
+    const R = rigJoints(F.body, POSES.guard);
+    for (let f = 1; f < m.startup + m.active; f++) expect(Math.abs(seen(f)[`ankle${U}`][0] - R[`ankle${U}`][0]), `f${f}`).toBeLessThan(F.body.foot * 0.25);
+    // and an unturned body is seen as it is
+    expect(seenJoints(own, 0)).toBe(own);
+    expect(seenJoints(own, 360)).toBe(own);
   });
 
   it('the hips turn into a kick: a lead leg opens the far hip forward, a rear leg turns them over', () => {

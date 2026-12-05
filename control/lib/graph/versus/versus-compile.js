@@ -41,7 +41,7 @@
  * plain data (no functions), so a page can compile in the browser from the stored recipe.
  */
 
-import { VERSUS_CASTS, versusBody, rigJoints, lerpPose, stoopPose, segmentBox, pointsBox, roundBox, weaponLine, STRIKE_SEGMENTS } from './versus-rig.js';
+import { VERSUS_CASTS, versusBody, rigJoints, seenJoints, lerpPose, stoopPose, segmentBox, pointsBox, roundBox, weaponLine, STRIKE_SEGMENTS } from './versus-rig.js';
 import { POSES, STRENGTHS, NORMAL_SLOTS, LIMB_SLOTS, THROW, SPECIALS, SPECIAL_SLOTS, COMMAND_SLOTS, SUPERS, SUPER_COST, WEAPONS, WEAPON_HURT, PRIORITY, PRIORITY_MAX, STATES, STATE_IDS } from './versus-library.js';
 import { FAMILIES, TRADITIONS, traditionRests } from './versus-traditions.js';
 import { readElement } from './versus-fx.js';
@@ -178,7 +178,8 @@ function layFrames(body, m, shape, weapon = null, rests = REST_POSES) {
     // (standing where it stood: a foot down stays down, its leg reaching it, the weight kept over the feet; a move that
     // travels carries its feet over the floor, a slide or a lunge, and stands where it goes)
     if (m.stance !== 'air' && !m.travel) pose = plantPose(body, pose, rest, { ...plant, step: stepAt(step, f, { startup: m.startup, lastActive, total: n }) });
-    const J = rigJoints(body, pose);
+    // (its boxes as the side sees the body: a spin's turn shortens or turns over its reach)
+    const J = seenJoints(rigJoints(body, pose), pose.spin);
     const out = f >= loadAt && f <= limbOut;
     let hurt = hurtOf(body, J, out ? m.limb : null);
     const W = blade ? weaponLine(J, blade) : null;
@@ -423,7 +424,7 @@ export function libraryOf(recipe = {}) {
  */
 export function reachTax(body, fam) {
   if (fam.stance === 'air') return 0;
-  const J = rigJoints(body, fam.strike);
+  const J = seenJoints(rigJoints(body, fam.strike), fam.strike.spin);
   const [a, b] = STRIKE_SEGMENTS[fam.limb];
   const reach = segmentBox(J[a], J[b], body.limbR * 1.5)[2];
   return Math.max(0, Math.round((reach - body.height * 0.48) / (body.height * 0.09)));
@@ -432,6 +433,15 @@ export function reachTax(body, fam) {
 // ── the body behind a strike ─────────────────────────────────────────────────────────────────────────────────
 
 const KICK_LIMB = /^(toe|ankle|knee)([FB])$/, HAND_LIMB = /^(fist|elbow)([FB])$/;
+// a thrust kick in a LINE (a family's `line`): the trunk set against the leg so the head, the hips and the heel stand
+// within `bend` of one straight line (180), the head kept toward the target by `head` of the trunk's lean
+const KICK_LINE = Object.freeze({ bend: 160, head: 0.45 });
+// where a leg points, pelvis to ankle (degrees: 0 down, +90 forward), from its thigh's and shin's lines in the body's
+// own proportion (a thigh to a shin and its ankle)
+const legLine = (leg) => {
+  const r = Math.PI / 180, x = 0.47 * Math.sin(leg[0] * r) + 0.53 * Math.sin(leg[1] * r), y = 0.47 * Math.cos(leg[0] * r) + 0.53 * Math.cos(leg[1] * r);
+  return Math.atan2(x, y) / r;
+};
 const sameKey = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // a knee bent by d degrees: the thigh forward, the shin back (the foot stays under it)
 const kneeBent = (leg, d) => [leg[0] + d, leg[1] - d * 1.6, ...leg.slice(2)];
@@ -441,7 +451,8 @@ const kneeBent = (leg, d) => [leg[0] + d, leg[1] - d * 1.6, ...leg.slice(2)];
  * one by lowBody, a jumping one by airBody). Standing:
  *   a kick: THE KNEE LEADS. Its load is raised to a chamber at least the strike's height, the shin folded under it,
  *     and after contact it re-chambers before the foot comes down (unless it swings `through`, or is a `straight`-leg
- *     kick that rises with the knee locked). The trunk leans away from a high kick, the head kept on the target. The
+ *     kick that rises with the knee locked). The trunk leans away from a high kick, the head kept on the target; a
+ *     thrust kick (`line`) leans it until the head, the hips and the heel stand in a line (KICK_LINE). The
  *     weight comes over the standing leg (its foot under the hips, flat, the knee giving), the hips turn into the kick (a lead-leg kick opens the far hip forward, toward
  *     the camera; a rear-leg kick turns them over, away from it), and a rear-leg kick swings its arm down against
  *     the leg; coming home, its knee comes down folded (a `land` key) before the foot steps back into the guard.
@@ -479,6 +490,13 @@ export function strikeBody(fam, rests = REST_POSES) {
         // standing foot, and the body would stand on it)
         follow[K] = [follow[K][0], Math.min(follow[K][1], follow[K][0] - 110), follow[K][2] ?? 90];
       }
+    }
+    // a thrust kick in a line: the trunk leans away from the leg until the head, the hips and the heel line up (a side
+    // kick's lean back, a back kick's pitch over the standing leg, its heel driven out behind)
+    if (fam.line) {
+      const a = legLine(strike[K]);
+      strike.torso = Math.round(-a + Math.sign(a) * (180 - KICK_LINE.bend));
+      strike.head = Math.round(strike.torso * KICK_LINE.head);
     }
     // the weight comes over the standing leg: its foot under the hips, flat, the knee giving under the kick (an
     // authored standing leg keeps its line, and gives at least as much)

@@ -182,11 +182,14 @@ export function plantPose(body, pose, rest, { free = [], lean = false, down = []
     let by = com[0] < x0 + m ? x0 + m - com[0] : com[0] > x1 - m ? x1 - m - com[0] : 0;
     if (Math.abs(by) < 0.5) break;
     if (lean) {
-      // (a kick's reach is its leg's: the trunk leans against it first, as far as PLANT.lean, the head kept level)
-      const t0 = out.torso ?? 0, h0 = out.head ?? t0;
+      // (a kick's reach is its leg's: the trunk leans against it first, as far as PLANT.lean, the head kept level; only
+      // against it, never toward: a weight behind the standing foot, a rear-leg kick's on its front foot, is the hips' to
+      // carry over it, the trunk still leaning back from the leg)
+      const t0 = out.torso ?? 0, h0 = out.head ?? t0, kick = free.find((s) => !hold[s]);
+      const away = kick ? -Math.sign(Jp[`toe${kick}`][0] - Jp.pelvis[0]) || -1 : 0;
       const per = centreOfMass(body, rigJoints(body, { ...out, torso: t0 + 1, head: h0 + 1 }))[0] - com[0];
       const room = PLANT.lean - Math.abs(t0 - (pose.torso ?? 0));
-      if (Math.abs(per) > 1e-6 && room > 0) {
+      if (Math.abs(per) > 1e-6 && room > 0 && Math.sign(by / per) !== -away) {
         const turn = balClamp(by / per, -room, room);
         trunk = { torso: t0 + turn, head: h0 + turn * 0.5 };
         out = { ...out, ...trunk };

@@ -98,6 +98,19 @@
     the floor in a crouch).
   - Every elbow and knee is within 4 degrees of the stick's on every frame of every family (a law test and the
     traditions sweep hold it), short of locking by a few degrees as the stick allows.
+- **A kick on one leg stands as a fighter stands on one leg.**
+  - A kick's trunk leans only away from its leg. A rear-leg round kick stands on the front foot, so the weight has to
+    come forward: the hips now carry it there while the trunk leans back (20 to 30 degrees at contact, where the
+    balance used to pitch it upright, `versus-balance.js` `plantPose`).
+  - A thrust kick says `line` (the side kick, the chassé): its trunk leans away from the leg until the head, the hips
+    and the heel stand within 20 degrees of one straight line (`versus-compile.js` `KICK_LINE`), where they stood at
+    143 and 151 degrees. The head is kept toward the target.
+  - A turning back kick joins the library (`back-kick`; taekwondo may swap it in). The back is turned, the trunk pitched
+    over the standing leg, the heel driven out behind in a line at the foe. The hips come over the lead foot and past it
+    as the body turns, so the foot it turns on stays within a few centimetres of where it stood.
+  - The sim's boxes see a turned body as the side sees it (`versus-rig.js` `seenJoints`): a spin shortens a joint's
+    reach before or behind the hips by the turn's cosine, so the back kick's heel lands in front. A spinning move's
+    boxes are narrower mid-turn than they were; at contact (360 degrees) they are as before.
 - **One light for every fighter, in every arena.** A house game is `fair`: no arena carries a sun of its own (the
   greybox training ground included), so its bodies are lit by the fight's one key the same way in Casablanca, in Rome
   and in training. A game without a house lights its bodies as it did.

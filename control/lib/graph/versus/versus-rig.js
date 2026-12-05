@@ -196,6 +196,20 @@ export const STRIKE_SEGMENTS = Object.freeze({
  */
 export const ROUND_REST = Object.freeze({ hands: Object.freeze([0.75, 0.3]), feet: Object.freeze([1, 1]) });
 
+/**
+ * THE TURNED BODY AS THE SIDE SEES IT. A pose's `spin` turns the whole body about the vertical through its pelvis (the
+ * round body draws it so, versus-figure.js); its joints are its own frame's. What the sim's boxes see is the side view
+ * of that turned body: each joint's reach before or behind the pelvis shortened by the turn's cosine, so a body with its
+ * back turned (180) strikes behind itself, toward the foe. An unturned body is its own joints.
+ */
+export function seenJoints(J, spin = 0) {
+  const c = Math.cos((spin ?? 0) * DEG);
+  if (!spin || Math.abs(c - 1) < 1e-12) return J;
+  const x0 = J.pelvis[0], out = {};
+  for (const [k, q] of Object.entries(J)) out[k] = [x0 + (q[0] - x0) * c, q[1]];
+  return out;
+}
+
 /** Interpolate two poses (t 0..1), angle by angle; `air` and `hip` blend too. */
 export function lerpPose(a, b, t) {
   const mix = (x, y) => x + (y - x) * t;

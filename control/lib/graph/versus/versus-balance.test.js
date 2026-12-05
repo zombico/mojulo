@@ -64,6 +64,16 @@ describe('versus balance: the weight, the feet, the bends', () => {
     expect(r.base[1] - r.base[0]).toBeLessThan(body.foot * 1.5);
   });
 
+  it('a kick off the front foot leans back from its leg all the same: the hips carry the weight over the foot, the trunk never pitches toward the leg', () => {
+    // (a rear-leg round kick: the standing foot is in front, so the weight must come forward; the hips take it there)
+    const kick = { ...POSES.guard, torso: -10, legB: [100, 106, 120] };
+    const p = plantPose(body, kick, POSES.guard, { free: ['B'], lean: true }), J = rigJoints(body, p), R = rigJoints(body, POSES.guard);
+    expect(p.torso).toBeLessThanOrEqual(kick.torso + 1e-9);
+    expect(p.hip[0]).toBeGreaterThan(0);
+    expect(J.toeF[0]).toBeCloseTo(R.toeF[0], 6);
+    expect(poseBalance(body, p).margin).toBeGreaterThan(0);
+  });
+
   it('a fighter\'s grounded normals never slide a foot but a kick\'s slide-up: where one moves it is lifted, and the weight stays over the feet', () => {
     const F = compileFighter(solveFighter({ id: 'k', archetype: 'all-rounder' }).recipe);
     // (one per procedure: a punch driven from the hips, a standing kick, a crouching kick)

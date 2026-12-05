@@ -10,8 +10,11 @@
  * shoulder over), with the kinetic chain keyed on the round body (versus-library.js). A spinning move turns its back in
  * the load (180°) and completes the turn AT CONTACT (360°): the body turned whole about the vertical would carry the
  * striking foot off the line the hitbox is on, so the hit lands square, and the follow carries the turn on past it.
+ * A kick thrown with the back turned (the library's back kick) lands at the turn itself (180°): it is keyed in the
+ * body's own frame, heel out behind, and the sim's boxes see the turned body (versus-rig.js seenJoints).
  * A kick that swings through the target (a Thai kick, a meia-lua) says `through`: it does not re-chamber; a kick
- * that rises with the knee locked (the axe kick) says `straight`: it does not chamber at all.
+ * that rises with the knee locked (the axe kick) says `straight`: it does not chamber at all. A thrust kick (a side kick, a
+ * chassé) says `line`: its trunk leans away from the leg until the head, the hips and the heel stand in a line.
  * Its `normals` fill every slot
  * (stand, crouch, air × L, M, H); its `families` are the ones a signature word may swap in (its own, and the shared
  * ones it also throws).
@@ -148,7 +151,7 @@ const TRADITION_LIST = {
     says: 'taekwondo: side-on and bouncing, the hands low, the legs do the work: cut kicks, side kicks, the axe, the spins',
     guard: TKD, crouch: TKD_LOW, rhythm: { bounce: 1, rock: 0 }, stance: { open: 15, hips: 14, tilt: -3 },
     normals: { 'stand.L': 'cut-kick', 'stand.M': 'side-kick', 'stand.H': 'axe-kick', 'crouch.L': 'crouch-jab', 'crouch.M': 'low-side-kick', 'crouch.H': 'spin-sweep', 'air.L': 'air-kick', 'air.M': 'flying-side-kick', 'air.H': 'tornado-kick' },
-    families: ['front-kick', 'roundhouse', 'jab', 'straight', 'low-kick'],
+    families: ['front-kick', 'roundhouse', 'back-kick', 'jab', 'straight', 'low-kick'],
     moves: {
       'cut-kick': {
         stance: 'stand', limb: 'toeF', tempo: 0.9, says: 'a cut kick: the lead leg lifts and slices out before they can close',
@@ -157,7 +160,7 @@ const TRADITION_LIST = {
         follow: tr(TKD, { legF: [66, -10, 100] }),
       },
       'side-kick': {
-        stance: 'stand', limb: 'ankleF', tempo: 1.05, says: 'a side kick (yop chagi): the body turns side-on, the heel drives out in a line',
+        stance: 'stand', limb: 'ankleF', tempo: 1.05, line: true, says: 'a side kick (yop chagi): the body turns side-on, the heel drives out in a line',
         load: tr(TKD, { torso: -6, legF: [112, -10, 120], sway: 40, twist: 10 }),
         strike: tr(TKD, { torso: -32, head: -14, legF: [94, 94, 180], legB: [6, -14, 80], armF: [40, 110], armB: [-30, 30], sway: 85, twist: 20, feet: [0, 1] }),
         follow: tr(TKD, { torso: -20, legF: [108, -14, 120], sway: 60, twist: 10 }),
@@ -332,7 +335,7 @@ const TRADITION_LIST = {
         follow: tr(SAV, { legF: [100, -24, 100], sway: 45 }),
       },
       chasse: {
-        stance: 'stand', limb: 'ankleF', tempo: 1.05, says: 'a chassé: the sole of the shoe driven out side-on, the long stop-hit',
+        stance: 'stand', limb: 'ankleF', tempo: 1.05, line: true, says: 'a chassé: the sole of the shoe driven out side-on, the long stop-hit',
         load: tr(SAV, { torso: -4, legF: [122, -4, 130], sway: 40, twist: 10 }),
         strike: tr(SAV, { torso: -30, legF: [84, 84, 175], legB: [8, -14, 80], sway: 85, twist: 20, feet: [0, 1] }),
         follow: tr(SAV, { torso: -16, legF: [106, -16, 130], sway: 55, twist: 10 }),
