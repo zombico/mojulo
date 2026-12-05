@@ -195,3 +195,7 @@
   - The arena sends each portrait back to the game page as a picture (`VERSUS_PORTRAIT`). The game keeps it for its
     life and darkens the tile's foot under the name.
   - A fighter with no body of its own, or one not yet drawn, keeps its initials.
+- **Open seats on the select.** A versus game's `slots` says how many fighters its select keeps a tile for: its
+  roster's, then an open seat for each fighter still to come. An open seat is a dashed tile with a question mark and
+  SOON under it, drawn and never picked; the cursor walks the roster alone. With no `slots`, or a count the roster
+  already fills, the page is as before. Warrior's Road II keeps four: June Lee, Ray, Kenneth and one to come.

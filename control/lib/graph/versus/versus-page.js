@@ -94,12 +94,17 @@ export function versusGameData(manifest = {}) {
   // a HOUSE game's skin, words and tagline (gameworld/warriors-road.js houseLook), and the roll its title shows
   const house = manifest.house ? houseLook(manifest.house) : null;
   const roll = Array.isArray(manifest.front?.credits?.roll) ? manifest.front.credits.roll.map((r) => ({ role: r.role, names: [...r.names] })) : null;
-  return { title: manifest.title ?? 'Versus', roster, stages, rules, ...(look ? { look } : {}), ...(arenas.length ? { arenas } : {}), ...(house ?? {}), ...(roll && roll.length ? { credits: roll } : {}), wire: VERSUS_WIRE };
+  // (the select's tiles, the roster's and the OPEN seats past it a game keeps for fighters still to come: SELECT_SLOTS)
+  const slots = Number.isInteger(manifest.slots) && manifest.slots > roster.length ? Math.min(SELECT_SLOTS, manifest.slots) : 0;
+  return { title: manifest.title ?? 'Versus', roster, stages, rules, ...(look ? { look } : {}), ...(arenas.length ? { arenas } : {}), ...(house ?? {}), ...(roll && roll.length ? { credits: roll } : {}), ...(slots ? { slots } : {}), wire: VERSUS_WIRE };
 }
 
 const rulesOf = (r) => readRules(r);
 
-const MANIFEST_KEYS = ['kind', 'engine', 'title', 'house', 'roster', 'stages', 'arenas', 'rules', 'theme', 'front'];
+const MANIFEST_KEYS = ['kind', 'engine', 'title', 'house', 'roster', 'stages', 'arenas', 'rules', 'theme', 'front', 'slots'];
+/** the most tiles a select draws: `slots` is how many the game keeps, its roster's first and OPEN seats after them (a
+ * fighter still to come: drawn, never picked) */
+export const SELECT_SLOTS = 12;
 
 /**
  * The gate a versus manifest pays at mint and on every edit: → { ok, errors, laws }. `laws` is each fighter's stamp
@@ -111,6 +116,7 @@ export function readVersusManifest(manifest = {}) {
   if (manifest.roster !== undefined && (!Array.isArray(manifest.roster) || !manifest.roster.length)) errors.push('roster is a list of fighters (intents, or { recipe })');
   if (manifest.house !== undefined && !FIGHT_HOUSE_IDS.includes(manifest.house)) errors.push(`house is a house game: ${FIGHT_HOUSE_IDS.join(' | ')}`);
   if (manifest.front !== undefined && !(manifest.front && typeof manifest.front === 'object' && !Array.isArray(manifest.front))) errors.push('front is { credits: { roll: [{ role, names }] } }');
+  if (manifest.slots !== undefined && !(Number.isInteger(manifest.slots) && manifest.slots >= 1 && manifest.slots <= SELECT_SLOTS)) errors.push(`slots is how many fighters the select keeps a tile for, 1 to ${SELECT_SLOTS}: the roster's, then open seats for fighters still to come`);
   try { readRules(manifest.rules); } catch (e) { errors.push(e.message.replace(/^versus: /, '')); }
   const ids = new Set();
   const laws = [];

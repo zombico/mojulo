@@ -208,6 +208,21 @@ describe('versus: the inlined pages', () => {
     expect(() => new Function(`let stepFight; ${versusChannelScript(data)}`)).not.toThrow();
   });
 
+  it('a game keeps open seats on its select for fighters still to come: drawn past the roster, never picked; none, nothing', async () => {
+    const { versusGameData, readVersusManifest, emitVersusPage, SELECT_SLOTS } = await import('./versus-page.js');
+    const roster = [{ id: 'a', archetype: 'all-rounder' }, { id: 'b', archetype: 'rushdown' }];
+    expect(versusGameData({ roster, slots: 4 }).slots).toBe(4);
+    // (a count the roster already fills, or none: no key at all)
+    expect(versusGameData({ roster, slots: 2 })).not.toHaveProperty('slots');
+    expect(versusGameData({ roster })).not.toHaveProperty('slots');
+    expect(readVersusManifest({ roster, slots: 4 }).ok).toBe(true);
+    for (const bad of [0, 2.5, SELECT_SLOTS + 1, '4']) expect(readVersusManifest({ roster, slots: bad }).errors.join(' ')).toMatch(/^slots is/);
+    // (the select draws a seat for each tile past the roster; the cursor walks the roster alone)
+    const html = emitVersusPage({ roster, slots: 4 });
+    expect(html).toContain('if (!r) { drawOpenSeat(x, y, c); continue; }');
+    expect(html).toContain('P.ix = (P.ix + 1) % ROSTER.length');
+  });
+
   it('the select asks its arena for each character\'s portrait and draws it in its tile, its initials until one comes', async () => {
     const { emitVersusPage, versusArenaData } = await import('./versus-page.js');
     const { versusChannelScript } = await import('../scene/channels/versus.js');

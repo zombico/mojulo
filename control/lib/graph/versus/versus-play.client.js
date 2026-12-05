@@ -40,7 +40,7 @@ const WIRE = VERSUS.wire;
 // THE GAME'S SKIN AND WORDS (a house game's, the rail's: gameworld/warriors-road.js): its sides' colours, its accent, its
 // ink and the words its screens say; a game that names none is drawn as it always was
 const SKIN = { p1: '#ff4a3a', p2: '#3a9aff', accent: '#ffd23a', ink: '#0c0a10', glow: '#7affd2', ...(VERSUS.skin || {}) };
-const WORDS = { choose: 'CHOOSE YOUR FIGHTER', stage: 'STAGE SELECT', press: 'PRESS START', vs: 'VS', ready: 'READY', mode: 'MODE SELECT', ...(VERSUS.words || {}) };
+const WORDS = { choose: 'CHOOSE YOUR FIGHTER', stage: 'STAGE SELECT', press: 'PRESS START', vs: 'VS', ready: 'READY', mode: 'MODE SELECT', soon: 'SOON', ...(VERSUS.words || {}) };
 // how long the face-off holds before the fight (frames)
 const VERSUS_HOLD = 150;
 
@@ -464,13 +464,15 @@ function drawSelect() {
     vsText(g, cpuSide ? `CPU \u00b7 ${game.mode === 'watch' ? 'veteran' : VS_LEVELS[game.level]}` : `\u25b2 ${SCHEMES[P.scheme].toUpperCase()} \u25bc`, x, y + 62, 13, cpuSide ? '#bbb' : SKIN.glow, 'center', 700);
     if (P.locked) vsOutlined(g, WORDS.ready, x, H * 0.17, Math.min(30, W / 30), SKIN.glow);
   }
-  // the roster: tiles in rows of up to six, centred along the foot
-  const n = ROSTER.length, cols = Math.min(n, 6), rows = Math.ceil(n / cols);
+  // the roster: tiles in rows of up to six, centred along the foot; past it the game's OPEN seats (VERSUS.slots), a
+  // fighter still to come, drawn and never picked
+  const n = Math.max(ROSTER.length, VERSUS.slots || 0), cols = Math.min(n, 6), rows = Math.ceil(n / cols);
   const c = Math.min(76, (W * 0.56) / cols, (H * 0.15) / rows), gap = 6;
   const x0 = W / 2 - (cols * (c + gap) - gap) / 2, y0 = H * 0.815;
-  ROSTER.forEach((r, k) => {
-    const row = Math.floor(k / cols), inRow = Math.min(cols, n - row * cols);
+  for (let k = 0; k < n; k++) {
+    const r = ROSTER[k], row = Math.floor(k / cols), inRow = Math.min(cols, n - row * cols);
     const x = x0 + ((cols - inRow) * (c + gap)) / 2 + (k % cols) * (c + gap), y = y0 + row * (c + gap);
+    if (!r) { drawOpenSeat(x, y, c); continue; }
     const gr = g.createLinearGradient(0, y, 0, y + c);
     gr.addColorStop(0, vsRgba(r.color, -0.1, 0.95)); gr.addColorStop(1, vsRgba(r.color, -0.6, 0.95));
     g.fillStyle = gr; g.fillRect(x, y, c, c);
@@ -489,8 +491,15 @@ function drawSelect() {
       g.strokeStyle = i ? SKIN.p2 : SKIN.p1; g.lineWidth = game.pick[i].locked ? 5 : 3;
       g.strokeRect(x + inset, y + inset, c - inset * 2, c - inset * 2);
     }
-  });
+  }
   vsText(g, schemeHelp(), W / 2, H - 12, 12, 'rgba(255,255,255,0.7)', 'center', 600);
+}
+// an OPEN seat: a dark tile, its edge dashed, a question mark where a fighter will stand
+function drawOpenSeat(x, y, c) {
+  g.fillStyle = vsRgba(SKIN.ink, 0.08, 0.9); g.fillRect(x, y, c, c);
+  g.save(); g.setLineDash([5, 4]); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; g.strokeRect(x + 2, y + 2, c - 4, c - 4); g.restore();
+  vsOutlined(g, '?', x + c / 2, y + c * 0.42, c * 0.42, 'rgba(255,255,255,0.55)');
+  vsText(g, WORDS.soon, x + c / 2, y + c * 0.82, Math.max(9, c * 0.15), 'rgba(255,255,255,0.5)', 'center', 700);
 }
 
 function schemeHelp() {
