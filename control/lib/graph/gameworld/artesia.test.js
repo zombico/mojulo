@@ -533,10 +533,10 @@ describe('Ceres\'s demo runs on to the storm dragon', () => {
     expect(m.game.wins).toContainEqual({ type: 'grant', slice: 'bag', item: R.shard, count: 1 });
     // (its blows twice a goblin's touch; its name a banner as she first comes into the lair; her hearts and her draught
     // on its key as on the way here, so she can drink it mid-fight)
-    const { BOSS_BLOW } = await import('./foes.js');
+    const { bossBlowCost } = await import('./foes.js');
     const touch = m.game.mechanics.find((x) => x.kind === 'fail-on-death').hits;
-    expect(m.events.reactions).toContainEqual({ on: `hit:${hero.id}`, match: { by: 'foe-boss-1' }, do: 'inc', var: 'hp', by: touch - BOSS_BLOW, min: 0 });
-    expect(BOSS_BLOW).toBe(2 * touch);
+    expect(m.events.reactions).toContainEqual({ on: `hit:${hero.id}`, match: { by: 'foe-boss-1' }, do: 'inc', var: 'hp', by: touch - bossBlowCost(), min: 0 });
+    expect(bossBlowCost()).toBe(2 * touch);
     expect(m.events.hud).toContainEqual({ on: 'boss:met:foe-boss-1', text: boss.rule.boss.name, slot: 'center', ttl: 2.6 });
     expect(m.events.grammar).toBeTruthy();
     expect(m.manaHud).toBeUndefined();

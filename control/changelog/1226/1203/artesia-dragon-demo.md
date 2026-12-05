@@ -25,7 +25,7 @@
 - **An ending after the dragon.** Clearing the storm drake's lair plays Ceres's ending, two slides in the story's
   `ending` slot (`CERES_ENDING`): the drake climbing free into the storm, then the road on to the citadel and the end
   of the demo. Then the end card, "The storm drake is free" (`CERES_FRONT.end`), and the credits.
-- **The dragon is felt.** A counting boss's blow takes twice a foe's touch (`BOSS_BLOW`, `bossBlow`), matched on the
+- **The dragon is felt.** A counting boss's blow takes twice a foe's touch (`bossBlowCost`, `bossBlow`), matched on the
   boss that dealt it. A boss met down a cave run says so on the bus the first time she comes in (`boss:met:<id>`, from
   `castFacts`), and its name is a banner then (`bossEntrance`). Bosses not met say nothing new.
 - **Her hearts and her draught in the lair.** The lair now carries her inventory and her HUD as the field's levels do
