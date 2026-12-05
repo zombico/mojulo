@@ -309,6 +309,16 @@ describe('faceListToMesh', () => {
       expect(out[0]).toBe(a); expect(out[1]).toBe(b);         // both first-on-plane → untouched
     });
 
+    it('never climbs a surface tiled at a slant: its stack is a few steps however many tiles chain their bounds', () => {
+      // a strip of diamonds, each touching the next, every tile's bounds overlapping its neighbour's (as a cave's round
+      // floor tiles in rings): uncapped, each one stepped up off the last, the strip rising a step a tile
+      const tiles = Array.from({ length: 400 }, (_, i) => ({ corners: [[i, 0, 0], [i + 1, 0, 1], [i, 0, 2], [i - 1, 0, 1]], fill: '#888' }));
+      const out = decollideFaces(tiles);
+      const top = Math.max(...out.map(zOf));
+      expect(top).toBeGreaterThan(0);
+      expect(top).toBeLessThan(10 * Math.SQRT2 * 5e-4);       // a handful of sub-pixel steps, not 400
+    });
+
     it('is idempotent — a second pass moves nothing further', () => {
       const once = decollideFaces([plane(), plane()]);
       const twice = decollideFaces(once);

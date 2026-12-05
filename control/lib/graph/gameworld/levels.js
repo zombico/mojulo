@@ -130,8 +130,8 @@ import { seatCraft, craftPilot } from '../skyscape/craft.js';
 import { battleRoster, laidBattles, PARTY_SLICE, BAG_SLICE, BAG_START } from './battles.js';
 import { chestsPer, CHEST_SLICE } from './chests.js';
 import { mergeExtras, libraryFigure, fieldFigure, stand } from './stage-figures.js';
-import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf, bandFaces } from './foes.js';
-import { LAIR, lairBossOf, withoutLairBoss, lairStage, lairArena } from './lair.js';
+import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf, bandFaces, withFoeHits } from './foes.js';
+import { LAIR, LAIR_RUN, lairBossOf, withoutLairBoss, lairStage, lairArena, readLairRun } from './lair.js';
 import { streetLevel } from './brawl-cast.js';
 import { readTheme } from '../../mana-ui/theme.js';
 import { armLevel, heroStrikes, arsenalOfGame } from './arsenal.js';
@@ -266,14 +266,15 @@ export function gameStages(world) {
       // its own; a page in the order of its first segment's)
       // (a climax whose boss is fought by the boss director, a beast of the boss shelf: taken off the climax, fought in its
       // own LAIR, a page more after the last, ./lair.js)
-      const { zoned, ...glyphs0 } = R.glyphs, lairBoss = lairBossOf(G, glyphs0), glyphs = lairBoss ? withoutLairBoss(glyphs0, lairBoss) : glyphs0, P = readGrid(glyphs.grid, 'glyphs').plan, order = [...P.route, ...Object.keys(P.segments).filter((S) => !P.route.includes(S))];
+      // (and its lair's CAVE RUN, `lair`, lair.js readLairRun: the lair's alone, never the map pages')
+      const { zoned, lair: lairRun, ...glyphs0 } = R.glyphs, lairBoss = lairBossOf(G, glyphs0), glyphs = lairBoss ? withoutLairBoss(glyphs0, lairBoss) : glyphs0, P = readGrid(glyphs.grid, 'glyphs').plan, order = [...P.route, ...Object.keys(P.segments).filter((S) => !P.route.includes(S))];
       const groups = Array.isArray(zoned) ? zoned : [], pageOf = (S) => groups.find((g) => g.includes(S)) ?? [S], pages = [];
       for (const S of order) { const g = pageOf(S); if (!pages.includes(g)) pages.push(g); }
       // (a page is titled by its places' names, the plan's key: 'The village', 'The meadow road and the old ruins'; a
       // place the key leaves unnamed, the page's letters as before)
       const named = (g) => { const ns = g.map((S) => (glyphs.grid?.plan?.key ?? P.key)?.[S]?.name); if (!ns.every((x) => typeof x === 'string' && x)) return null; const t = ns.length > 1 ? `${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}` : ns[0]; return t[0].toUpperCase() + t.slice(1); };
       pages.forEach((g, index) => { const zone = g.length > 1 ? g : g[0], label = named(g); out.push({ level, node: g.join('+'), section: 'map', index, zone, ...(label ? { label } : {}), manifest: { kind: 'map', level: { ...glyphs, zone } } }); });
-      if (lairBoss) out.push(lairStage(level, pages.length, lairBoss, G));
+      if (lairBoss) out.push(lairStage(level, pages.length, lairBoss, G, lairRun ? readLairRun(lairRun, `levels.${level}.glyphs.lair`) : null));
       continue;
     }
     if (R.glyphs) { out.push({ level, node: 'map', section: 'map', index: 0, manifest: { kind: 'map', level: R.glyphs } }); continue; }
@@ -1285,7 +1286,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     return { tool: 'create_sketch', args: { title: manifest.title, manifest: { ...manifest, game: { ...manifest.game, levelRef: ref } } },
       ends: { spawn: M.anchors.spawn.slice(), heading: M.heading, exit: M.anchors.exit.slice(), exitFrom: M.anchors.exit.slice(), beats: M.sections.map((S) => ({ beat: S.id, at: S.entry.slice() })), planar: true }, ...(laws.length ? { laws } : {}) };
   }
-  if (stage.section === 'lair') return lairLevelOrder(G, stage, { ref, heroRef, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, audio, map });
+  if (stage.section === 'lair') return lairLevelOrder(G, stage, { ref, heroRef, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, audio, map, ...(stage.run ? { extra } : {}) });
   if (stage.section === 'building' && stage.mission) return buildingMissionOrder(G, stage, { ref, heroRef, heroGaits, pilot, title, gunnerRef });
   if (stage.section === 'building' || stage.section === 'interior') return buildingLevelOrder(G, stage, { ref, heroRef, start: stage.section === 'interior' ? null : start, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, goal: stage.section === 'interior' ? null : goal, goalCast: stage.section === 'interior' ? null : goalCast, extra, legend, story, carryFrom, party, castFigures, audio: stage.section === 'interior' ? null : audio });
   const ends = stage.section === 'infiltration' ? infiltrationEnds(stage.infiltration) : stage.section === 'roadway' ? roadwayEnds(stage.manifest) : stage.section === 'airspace' ? (stage.frame && stage.manifest.kind === 'geocube' ? frameFieldEnds(stage) : airspaceEnds(stage.manifest)) : stage.section === 'runner' ? runnerEnds() : stage.section === 'obstacles' ? obstacleEnds(stage.manifest) : stage.section === 'mission' ? missionEnds(stage.manifest) : stageEnds(stage.manifest);
@@ -3135,12 +3136,18 @@ export function buildingEnds(stage, lowered = withBuildingLevel({ ...stage.manif
  * stood toward its back wall (foes.js standFoe: the director's), the chase held behind the hero on the line from it,
  * low, its look lifted toward it (`face`); won by bringing the boss down.
  */
-function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, sheathRef = null, heldRefs = null, audio = null, map = null } = {}) {
-  const name = title ?? stage.label ?? `${G.name ?? G.id} · ${stage.level}`, L = LAIR, B = bestiaryOf(G);
+function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, sheathRef = null, heldRefs = null, audio = null, map = null, extra = null } = {}) {
+  const name = title ?? stage.label ?? `${G.name ?? G.id} · ${stage.level}`, B = bestiaryOf(G);
+  // (a CAVE RUN, lair.js LAIR_RUN: she comes in at its mouth, the boss at the lair's south facing the way in)
+  const run = stage.run ?? null, L = run ? { ...LAIR, hero: LAIR_RUN.hero, boss: LAIR_RUN.boss } : LAIR;
   const spawn = [L.hero[0], L.hero[1], L.drop], heading = Math.atan2(L.boss[1] - L.hero[1], L.boss[0] - L.hero[0]);
-  // the boss, as the director stands it (its figure built on the page from its row)
+  // the boss, as the director stands it (its figure built on the page from its row), each of its blows that lands a hit
+  // on the hero (`counts`: the level's hp takes it, as a foe's touch); on a cave run kept to the lair, its room: no move
+  // till she comes in, and its name and health on the HUD only from then (`meet`)
   const part = { figures: {}, entities: [] };
-  const boss = standFoe(G, part, { id: 'foe-boss-1', eid: stage.boss, entry: B[stage.boss], at: [...L.boss], heading: Math.atan2(L.hero[1] - L.boss[1], L.hero[0] - L.boss[0]) }, { more: { arena: lairArena() } });
+  const boss = standFoe(G, part, { id: 'foe-boss-1', eid: stage.boss, entry: B[stage.boss], at: [...L.boss], heading: Math.atan2(L.hero[1] - L.boss[1], L.hero[0] - L.boss[0]) }, { more: { arena: lairArena(), counts: true, ...(run ? { room: [...LAIR_RUN.room], guard: LAIR_RUN.guard, meet: true } : {}) } });
+  // (the run's band in its hall, stood as a map's fight is, foes.js hostileCast: its band, its waves, the hero hittable)
+  const X = run && extra ? extra({ spawn, heading, encounters: Object.entries(run.run).map(([kind, count]) => ({ kind, count, at: [...LAIR_RUN.hall, L.drop], segment: 'hall', beat: 'lair-hall' })) }) : null;
   // the hero: the world's own pilot, armed as on a trail (an action hero's orbit and blow)
   const moves = heroMoves(G), cam = G.camera ?? null, actionOrbit = cam === 'orbit' && carriesStrike(G);
   // (the world's feel on the hero, as in the field: heroFeel)
@@ -3148,18 +3155,25 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   const brule = { ...(written ?? {}), ...(actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, written) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
   const controls = `${walkRun(pilot, '')} · A / D  turn · Space  jump${feelKeys(written, brule)}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}`;
   const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
-  const A = armedPilot(G, { ...P.entities[0], transform: { pos: spawn, heading } }, cam);
+  // (she is hit where she stands, the boss's blows landing on her body as a foe's do: hostileCast's pilot's on a run, its
+  // body alone where she fights the boss by itself)
+  const XP = X?.pilot ?? { body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: PERSON.c } } };
+  const P0 = P.entities[0], A = armedPilot(G, { ...P0, rule: { ...P0.rule, ...(XP.rule ?? {}) }, body: { ...P0.body, ...(XP.body ?? {}) }, transform: { pos: spawn, heading } }, cam);
   const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
   // the chase faced on the boss: behind the hero on the line from it, low, its look lifted toward it
-  const camera = { ...P.camera, ...(actionOrbit ? { steer: 'orbit', ...ACTION_ORBIT } : {}), ...L.camera, face: boss.id };
+  // (on a cave run, only while she stands in the lair, `faceIn`: scene/channels/controllable/face-in.js)
+  const camera = { ...P.camera, ...(actionOrbit ? { steer: 'orbit', ...ACTION_ORBIT } : {}), ...L.camera, ...(run ? { faceIn: { id: boss.id, y: LAIR_RUN.room.slice(0, 2) } } : { face: boss.id }) };
   const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
-  const game = { levelRef: ref, mechanics: [{ kind: 'defeat-all', who: 'foe-*', count: 1, label: 'Down' }], fall: { mode: 'respawn' } };
+  // (won by the boss down: on a cave run its band in the hall is not the page's to clear; its niche's find picked up into
+  // the bag. Lost as a fight in the field is, foes.js withFoeHits: the level's hp, each hit she takes its share)
+  const game = { levelRef: ref, mechanics: withFoeHits([{ kind: 'defeat-all', who: run ? 'foe-boss-*' : 'foe-*', count: 1, label: 'Down' }, ...(run?.find ? [{ kind: 'collect', into: 'bag', pickups: [{ item: run.find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }] }] : [])], { bar: !!genreHero(G) }), fall: { mode: 'respawn' } };
   // (the keys its world's ways keep here, levels.js mapPlan: GRANTED as the boss is brought down, the game channel's
   // `wins`, into the bag; a freed dragon's shard, the next region's way in: artesia.js. A lair that keeps none, as before)
   const keys = map?.keys ?? [];
   if (keys.length) Object.assign(game, { wins: keys.map((item) => ({ type: 'grant', slice: 'bag', item, count: 1 })), produces: { events: [{ type: 'grant', slice: 'bag' }] } });
-  let manifest = armLevel(G, { ...stage.manifest, title: name, ...(mechanics?.play ? { play: mechanics.play } : {}), ...(audio ? { audio } : {}),
-    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures }, entities: [fighter ? fighter.entity : A.entity, ...part.entities], camera, events, ...(actionOrbit ? { lock: true } : {}),
+  const play = X?.play ? mergePlay(mechanics?.play, X.play) : mechanics?.play;
+  let manifest = armLevel(G, { ...stage.manifest, title: name, ...(play ? { play } : {}), ...(audio ? { audio } : {}),
+    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures, ...(X?.figures ?? {}) }, entities: [fighter ? fighter.entity : A.entity, ...part.entities, ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}),
     game, ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf() });
   if (!manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, vitals: vitalsOf(G) }) };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends: { spawn, heading, exit: spawn.slice() } };

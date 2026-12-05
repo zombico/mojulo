@@ -138,6 +138,7 @@
  * `resolveLevel(world, id)` answers the level recipe `layLevel` reads, the town's recipe (its castle in it), the
  * level's whole style, who built what, and its ledger. Pure: the same world resolves the same levels.
  */
+import { readLairRun } from './lair.js';
 import { readBackdrop as readPaintedBackdrop } from '../matte-paint/backdrop.js';
 import { readInfiltration } from './infiltration-words.js';
 import { readScript } from './script.js';
@@ -362,7 +363,7 @@ export const gridOfGlyphs = (g) => Object.fromEntries(GRID_OF_GLYPHS.filter((k) 
 // ground, heights and marks; read by the miniature, not yet by the build)
 // (`far`: a zoned map's pages see the rest of the map far off, level/far-view.js)
 // (`backdrop`: the map's painted backdrop, matte-paint/backdrop.js; a world's style.horizon lays it on every map too)
-const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop', 'era', 'crowns', 'wet'];
+const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop', 'era', 'crowns', 'wet', 'lair'];
 // an airspace level (skyscape/airspace.js): the map, its ground and its course, as the airspace kind takes them; its sky
 // (skyscape/sky.js: the weather it is flown in)
 // (its `lesson`: a flying lesson's brief, told before it is flown: gameworld/lesson-brief.js)
@@ -914,6 +915,12 @@ export function readGameworld(W) {
       }
       if (L.glyphs.sketch !== undefined) {
         try { readSketch(L.glyphs.sketch, readGrid(gridOfGlyphs(L.glyphs), 'glyphs').plan, 'glyphs.sketch'); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^level: /, '')}`); }
+      }
+      // (`lair`: its boss's lair reached through a short cave run, gameworld/lair.js readLairRun; a zoned map's, whose
+      // climax a lair's boss holds)
+      if (L.glyphs.lair !== undefined) {
+        readLairRun(L.glyphs.lair, `${at}.glyphs.lair`);
+        if (!L.glyphs.zoned) throw new Error(`gameworld: ${at}.glyphs.lair is a zoned map's (its lair a page after its last): zone it (glyphs.zoned)`);
       }
       if (L.glyphs.zoned !== undefined) {
         const Z = L.glyphs.zoned, groups = Z === true ? [] : Array.isArray(Z) && Z.every((g) => Array.isArray(g) && g.length > 1 && g.every((x) => typeof x === 'string')) ? Z : null;

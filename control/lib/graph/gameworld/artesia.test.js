@@ -314,8 +314,10 @@ describe('the approach', () => {
       expect(pm.game.mechanics).toContainEqual({ kind: 'pins', slice: 'pins' });
     }
     expect(gameStore(W).slices).toContainEqual({ name: 'pins', kind: 'flags' });
-    // (the townsfolk: the harbour village's and the lagoon town's people at their doors, each with its sidequest)
-    expect(W.characters.folk).toEqual(islandFolk(CERES_FOLK));
+    // (the townsfolk: the harbour village's people at their doors with its errand; the demo goes from the ruins straight
+    // on to the storm reef, so the lagoon town, its people and theirs are not on it, ISLAND_DEMO)
+    expect(W.characters.folk).toEqual(islandFolk(CERES_FOLK, [REGIONS[0].id]));
+    expect(W.characters.folk.named[`${REGIONS[0].id}/D`]).toBeUndefined();
     // (each region's errands in its own village and town, never all in the first towns alike: their `where`; the whole
     // island built, every region's; the slice the rail builds, its own, the rest waiting with their regions)
     const { slice: _slice, ...island } = W.megaworld;
@@ -324,8 +326,8 @@ describe('the approach', () => {
     const G3 = readGameworld(W), st3 = gameStages(G3);
     expect(placeSidequests(st3.map((s) => stageFolk(G3, s))).sort()).toEqual(CERES_FOLK.sidequests.filter((x) => !CERES_SLICE.includes(x.where)).map((x) => x.id).sort());
     for (const R of REGIONS) {
-      const mine = CERES_FOLK.sidequests.filter((x) => x.where === R.id).map((x) => x.id).sort();
-      expect(mine.length, R.id).toBe(2);
+      const mine = W.characters.folk.sidequests.filter((x) => x.where === R.id).map((x) => x.id).sort();
+      expect(mine.length, R.id).toBe(R.id === REGIONS[0].id ? 1 : 2);
       expect(st2.flatMap((s, i) => (s.level === R.id && plans[i]?.sidequests ? plans[i].sidequests.map((x) => x.id) : [])).sort()).toEqual(mine);
     }
     // (each region's people by name, its village (A) and its town (D, the island's dense regions: no plains before it): the names drifting west to east, the priest the
@@ -495,4 +497,38 @@ describe('Ceres\'s places seen from afar', () => {
     expect(say.at(-1).say).toMatch(/lantern that burns blue/);
     expect(say.find((p) => p.if?.flag === RAMBA.joins).say).toMatch(/blue light has gone out/);
   });
+});
+
+// ALL THE WAY TO THE DRAGON (ISLAND_DEMO, ISLAND_LAIR): the demo's Lagoona the harbour village, the shore road, the
+// drowned ruins and on to the storm reef, the lagoon town and the flats on the horizon; under the reef a cave run, a band
+// of goblins in its hall and a find in its niche, and the storm dragon in its lair, fought to be won or lost
+describe('Ceres\'s demo runs on to the storm dragon', () => {
+  it('the ruins straight on to the storm reef, a cave run under it, and the dragon in its lair', async () => {
+    const { ISLAND_DEMO, ISLAND_LAIR } = await import('./artesia.js');
+    const { LAIR_RUN, lairRunWalls } = await import('./lair.js');
+    const W = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }).world, R = REGIONS[0];
+    const plan = W.levels[R.id].glyphs.plan;
+    expect(plan.route.map((l) => plan.key[l].name)).toEqual(ISLAND_DEMO[R.id].map((j) => R.blocks[j]));
+    expect(W.levels[R.id].glyphs.lair).toEqual({ ...ISLAND_LAIR[R.id], run: { ...ISLAND_LAIR[R.id].run } });
+    const steps = runSteps(W, { ref: 'g' }), lair = steps.filter((x) => x.order?.manifest?.kind === 'dungeon');
+    expect(lair.map((x) => x.key)).toEqual([`level-${R.id}-${ISLAND_DEMO[R.id].length - 1}`]);
+    const m = lair[0].order.manifest;
+    expect(m.chambers.map((c) => c.id)).toEqual(['lair', 'mouth', 'hall', 'niche']);
+    expect(m.colliders).toEqual(lairRunWalls());
+    // (she comes in at the mouth; the band stands in the hall; the dragon waits at the lair's back, met there)
+    const hero = m.entities.find((e) => e.pilotable), boss = m.entities.find((e) => e.id === 'foe-boss-1');
+    expect(hero.transform.pos.slice(0, 2)).toEqual(LAIR_RUN.hero);
+    expect(hero.body).toMatchObject({ hittable: true });
+    const band = m.entities.filter((e) => /^foe-grunt-/.test(e.id));
+    expect(band.length).toBe(ISLAND_LAIR[R.id].run.grunt);
+    for (const e of band) expect(Math.hypot(e.transform.pos[0] - LAIR_RUN.hall[0], e.transform.pos[1] - LAIR_RUN.hall[1])).toBeLessThan(LAIR_RUN.chambers.find((c) => c.id === 'hall').radius);
+    expect(boss.rule.boss).toMatchObject({ room: LAIR_RUN.room, meet: true, counts: true });
+    expect(m.camera.faceIn).toEqual({ id: 'foe-boss-1', y: LAIR_RUN.room.slice(0, 2) });
+    expect(m.camera.face).toBeUndefined();
+    // (won by the dragon down, not the band; lost as the field's fights are; the find picked up; the shard granted)
+    expect(m.game.mechanics).toContainEqual({ kind: 'defeat-all', who: 'foe-boss-*', count: 1, label: 'Down' });
+    expect(m.game.mechanics.find((x) => x.kind === 'fail-on-death')).toMatchObject({ hits: expect.any(Number) });
+    expect(m.game.mechanics.find((x) => x.kind === 'collect').pickups).toEqual([{ item: ISLAND_LAIR[R.id].find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }]);
+    expect(m.game.wins).toContainEqual({ type: 'grant', slice: 'bag', item: R.shard, count: 1 });
+  }, 120_000);
 });

@@ -436,21 +436,42 @@ export function spotted(level, spots) {
 /** the blocks a region writes on the island's map, by their letter there, and the band that stands with its captain */
 const ISLAND_WRITTEN = f({ [REGIONS[0].id]: f({ C: LAGOONA_RUINS }) });
 const ISLAND_CAPTAIN = f({ [REGIONS[0].id]: f({ grunt: 2 }) });
-export function islandRegionLevel(R, { geocube } = {}) {
+/**
+ * THE DEMO'S ROUTE (a region the slice plays, `demo`): from the drowned ruins straight on to the storm reef and its dragon,
+ * the lagoon town and the reed flats left on the horizon. Its blocks the region's by their place in `R.blocks`: the
+ * harbour village, the shore road, the ruins, the reef (the goal, its dragon the climax, fought in its lair).
+ */
+export const ISLAND_DEMO = f({ [REGIONS[0].id]: f([0, 1, 2, 6]) });
+/** THE STORM REEF'S CAVE (a glyph level's `lair`, gameworld/lair.js): the storm drake's lair reached through a short cave
+ * under the reef, three goblins in its hall and a healing draught in the niche off it. */
+export const ISLAND_LAIR = f({ [REGIONS[0].id]: f({ run: f({ grunt: 3 }), find: 'healing draught' }) });
+export function islandRegionLevel(R, { geocube, demo = false } = {}) {
   if (R.dragon !== undefined && !DRAGONS[R.dragon]) throw new Error(`ceres: ${R.id}'s dragon is one of ${Object.keys(DRAGONS).join(', ')}`);
-  const { level } = worldMapLevel({ n: 4, plains: 0, dense: true, town: 'storybook', names: ISLAND_BLOCKS.map((j) => R.blocks[j]), opening: false, ...(R.dragon ? { climax: { [dragonKind(R.dragon)]: 1 } } : {}),
+  const route = demo && ISLAND_DEMO[R.id] ? ISLAND_DEMO[R.id] : ISLAND_BLOCKS;
+  const { level } = worldMapLevel({ n: route.length - 2, plains: 0, dense: true, town: 'storybook', names: route.map((j) => R.blocks[j]), opening: false, ...(R.dragon ? { climax: { [dragonKind(R.dragon)]: 1 } } : {}),
     ...(ISLAND_WRITTEN[R.id] ? { written: ISLAND_WRITTEN[R.id] } : {}), ...(ISLAND_CAPTAIN[R.id] ? { captain: ISLAND_CAPTAIN[R.id] } : {}) });
   const cube = regionCube(geocube, R);
-  return { ...spotted(level, CERES_SPOTS[R.id]), name: R.name, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
+  const L = spotted(level, CERES_SPOTS[R.id]);
+  return { ...L, ...(ISLAND_LAIR[R.id] ? { glyphs: { ...L.glyphs, lair: structuredClone(ISLAND_LAIR[R.id]) } } : {}), name: R.name, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }
-/** The folk on the island's maps: each region's town's named people at its block there (D), its village's as they were. */
-export const islandFolk = (folk) => ({ ...folk, named: Object.fromEntries(Object.entries(folk.named).map(([k, v]) => [k.replace(/\/F$/, '/D'), v])) });
+/** The folk on the island's maps: each region's town's named people at its block there (D), its village's as they were;
+ * a region on the demo's route (`demo`, its ids) has no town, so its town's folk and the errands they give or take are
+ * not there. */
+export const islandFolk = (folk, demo = []) => {
+  const gone = (k) => demo.some((id) => k === `${id}/F`);
+  const named = Object.fromEntries(Object.entries(folk.named).filter(([k]) => !gone(k)).map(([k, v]) => [k.replace(/\/F$/, '/D'), v]));
+  // (an errand on such a region stands only if everyone it names is in its village)
+  const here = (q) => !demo.includes(q.where) || [q.giver, ...(q.steps ?? []).map((x) => x.talk)].every((w) => !w || named[`${q.where}/A`]?.[w]);
+  return { ...folk, named, ...(Array.isArray(folk.sidequests) && demo.length ? { sidequests: folk.sidequests.filter(here) } : {}) };
+};
 export function ceresIsland(world = {}, { slice = CERES_SLICE } = {}) {
   const W = ceresWorld(world), geocube = W.style?.geocube;
   // (the named folk of each region's town, at its block on the island's maps: the town comes before the zone past it,
   // no plains between, so a chain's F is the island's D)
-  const folk = W.characters?.folk?.named ? islandFolk(W.characters.folk) : null;
-  const levels = { ...W.levels, ...Object.fromEntries(REGIONS.map((R) => [R.id, islandRegionLevel(R, { geocube })])) };
+  // (the slice's regions on the demo's route, ISLAND_DEMO)
+  const demo = slice ? REGIONS.filter((R) => slice.includes(R.id) && ISLAND_DEMO[R.id]).map((R) => R.id) : [];
+  const folk = W.characters?.folk?.named ? islandFolk(W.characters.folk, demo) : null;
+  const levels = { ...W.levels, ...Object.fromEntries(REGIONS.map((R) => [R.id, islandRegionLevel(R, { geocube, demo: demo.includes(R.id) })])) };
   const gates = W.megaworld.gates;
   const { links: _k, start: _s, topology: _t, ...kept } = W;
   return stampMegaworld({

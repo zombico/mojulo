@@ -508,7 +508,11 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   // A DRAGON (`dragon`): a human boss of the director's, its fight boss/dragons.js's, its body on four legs its primary
   // form and its rise the risen form's figure swapped onto it (both built on the page, `dragon`, world-scene.js); its
   // class's rule moving it between its moves but never its class's weapon (its idioms are all it does: a dragon swings
-  // no sword); `more.arena` ({ center, r }) the ground its rise's event burns
+  // no sword); `more.arena` ({ center, r }) the ground its rise's event burns; `more.room` the span it is kept to (no move
+  // till the pilot is in it, worlds/controllable/boss.js) and `more.guard` the metres from where it stands it guards (a
+  // target farther is not its business, mind.js: a lair's cave run, lair.js); `more.counts` each of its blows that lands a
+  // hit (the level's hp takes it, worlds/controllable/boss.js `counts`: a lair's); `more.meet` off the HUD till the pilot
+  // first comes into its room
   if (typeof p.entry.dragon === 'string') {
     const id = p.entry.dragon, fig = p.eid ? `foe-${p.eid}` : p.id, risen = `${fig}-risen`, row = dragonBoss(id), T = tune ?? {};
     part.figures[fig] = { dragon: { id, form: 'primary' } };
@@ -516,7 +520,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     const { loadout: _lo, meleeCombo: _mc, meleeSeek: _ms, ...moving } = f.entity.rule;
     const e = {
       id: p.id, team: T.team ?? 'foes',
-      rule: { ...moving, standoff: DRAGON_BODY.standoff, collideHeight: DRAGON_BODY.height, collideRadius: DRAGON_BODY.radius, boss: bossRule(row, { seed: 1, first: 2.5, figures: { [DRAGON_RISE.look]: risen }, ...(more.arena ? { arena: { ...more.arena } } : {}) }), mind: { ...(f.entity.rule.mind ?? {}), ...bossMind(row), rank: 'boss' } },
+      rule: { ...moving, standoff: DRAGON_BODY.standoff, collideHeight: DRAGON_BODY.height, collideRadius: DRAGON_BODY.radius, boss: { ...bossRule(row, { seed: 1, first: 2.5, figures: { [DRAGON_RISE.look]: risen }, ...(more.arena ? { arena: { ...more.arena } } : {}) }), ...(more.room ? { room: [...more.room] } : {}), ...(more.counts ? { counts: true } : {}), ...(more.meet ? { meet: true } : {}) }, ...(more.guard ? { post: [...p.at], guardRadius: more.guard } : {}), mind: { ...(f.entity.rule.mind ?? {}), ...bossMind(row), rank: 'boss', ...(more.guard ? { motivation: 'guard' } : {}) } },
       body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: DRAGON_BODY.radius, egg: { ...DRAGON_BODY.egg }, hpBar: 'none', ...struckBody(G) },
       transform: { pos: p.at, heading: p.heading ?? 0 },
     };
