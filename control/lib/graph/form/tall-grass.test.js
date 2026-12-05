@@ -39,7 +39,7 @@ describe('a painted field (elsewhere: paint)', () => {
     expect(readTallGrass({ patches: [{ at: [0, 0] }], elsewhere: 'lawn' }).elsewhere).toBe('none');
     expect(readTallGrass({ patches: [{ at: [0, 0] }], elsewhere: 'meadow' }).elsewhere).toBe('meadow');   // (the land's meadow, never tall)
     const { formGrassScript } = await import('../scene/channels/form-grass.js'), { farFieldScript } = await import('../scene/channels/far-field.js');
-    expect(formGrassScript({ stand: true, paint: true })).toContain('if (FD && FD.paint) return;');
+    expect(formGrassScript({ stand: true, paint: true })).toContain('if (FD && FD.paint) continue;');
     expect(formGrassScript({ stand: true })).not.toContain('FD.paint');
     expect(farFieldScript({ paint: true })).toContain('uFarR.value = live ? 0.5 : 1e6');
     expect(farFieldScript()).toContain('uFarR.value = live ? CO.reach : 1e6');

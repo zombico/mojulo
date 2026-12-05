@@ -95,8 +95,11 @@ export function buildDrivers(E) {
         q[0] += R.away[0] * step2; q[1] += R.away[1] * step2;
         const g = hooks && hooks.ground ? hooks.ground([q[0], q[1], feetOf(e) + 1]) : null;
         if (g != null && Math.abs(g - feetOf(e)) < 1) q[2] = g + ((e.rule && e.rule.eye) || 0);
-        e.transform.heading = Math.atan2(R.away[1], R.away[0]); e.held = true; e.moving = true; e.locomotion = 'sprint';
-        e.gaitPhase = (e.gaitPhase || 0) + step2 / 1.6;
+        // (a body whose run is fitted to it, `rule.gaitFit`'s measured stride, gameworld/foe-families.js: off on its own run
+        // at its own stride, so its feet keep the ground; otherwise the sprint, as it was)
+        const fit = e.rule && e.rule.gaitFit && e.rule.stride > 0 ? e.rule.stride : 0;
+        e.transform.heading = Math.atan2(R.away[1], R.away[0]); e.held = true; e.moving = true; e.locomotion = fit ? 'forward' : 'sprint';
+        e.gaitPhase = (e.gaitPhase || 0) + step2 / (fit || 1.6);
         if (R.t >= S.runFor) away(e);
         continue;
       }

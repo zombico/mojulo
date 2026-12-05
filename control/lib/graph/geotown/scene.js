@@ -195,7 +195,7 @@ export function coloursOf(cube) {
 }
 
 /** The kit's structure paint, re-pointed to the cube's ramps (a stage's town street's, geocube.js CUBE_STREET_PAINT). */
-function housePaint(kitId) {
+export function housePaint(kitId) {
   const has = (n) => { try { madeRamp(kitId, n); return true; } catch { return false; } };
   try {
     const P = structurePaint(kitId, { swatches: Object.fromEntries(Object.entries(CUBE_STREET_PAINT).filter(([, n]) => has(n))) });

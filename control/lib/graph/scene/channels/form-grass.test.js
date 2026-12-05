@@ -41,7 +41,19 @@ describe('form grass', () => {
   it('the field: the grass and the drifts placed once over the map, in tiles, nothing following the eye, nothing dithered', () => {
     const src = formGrassScript();
     expect(STILL_FIELD.tile).toBeGreaterThan(0);
-    expect(src).toContain('const stand = (tg, R, mat, kind = \'grass\') => {');
+    expect(src).toContain('const stand = async (tg, R, mat, kind = \'grass\') => {');
+    // (built in slices, the page given back between them by a message, never one long task; a grid cell with no cover
+    // near it passed before its dice: every plant asks the cover for its chance)
+    expect(src).toContain('await (async function () {');
+    expect(src).toMatch(/const breathe = async \(\) => \{ if \(performance\.now\(\) - tB < 40\) return; await new Promise\(\(r\) => \{ const c = new MessageChannel\(\);/);
+    expect(src).toContain('const each = async (sp, salt, fn) => {');
+    expect(src).toContain('if (!near(Math.floor((i * sp - x0) / Gm.cell), Math.floor(((i + 1) * sp - x0) / Gm.cell), b0, b1)) continue;');
+    expect(src).not.toMatch(/\.forEach\(\(T0?, ti\) =>/);
+    // (a tile hidden while the field is placed, drawn whole otherwise before the cone picks; all shown once placed, before
+    // the cone's hook takes them)
+    expect(src).toContain('m.receiveShadow = true; m.visible = false; scene.add(m);');
+    expect(src.indexOf('for (const T of TILES) T.m.visible = true;')).toBeLessThan(src.indexOf('scene.onBeforeRender = function'));
+    for (const m of src.matchAll(/(?<!await )\beach\((?!sp)/g)) throw new Error('an each not awaited at ' + m.index);
     // (no grid that walks with the camera, no carpet, no far forms: what is placed is placed once)
     expect(src).not.toContain('cameraPosition.xy / uSp');
     expect(src).not.toContain('form-grass-patch');

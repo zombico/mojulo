@@ -47,6 +47,16 @@ describe('the foe families: the rails whose foes walk as their bodies do', () =>
     expect(gaitFit({ bones: BONES, clips: { forward: F.clips.forward, walk: F.clips.forward } })).not.toHaveProperty('walkStride');
   });
 
+  it('a hero on foot: its sprint measured off its own clip too (`sprints`), the walk left to the rule (`walks: false`)', () => {
+    const F = { bones: BONES, clips: { forward: { ...slid(1.6), s: 0.6 }, sprint: { ...slid(2.4), s: 0.5 }, walk: { ...slid(1), s: 1 } } };
+    const G = gaitFit(F, 1, { walks: false, sprints: true });
+    expect(G.stride).toBeCloseTo(1.6, 1);
+    expect(G.sprintStride).toBeCloseTo(2.4, 1);
+    expect(G).not.toHaveProperty('walkStride');
+    // (unasked, a foe's as it was: no sprint stride)
+    expect(gaitFit(F)).not.toHaveProperty('sprintStride');
+  });
+
   it('on the runtime: under its walk\'s pace it walks, at its walk\'s stride; over it, it runs; without the words, the one gait', () => {
     const E = composeLive(), DT = 1 / 30;
     const pacer = Object.values(FOE_CLASSES).find((c) => c.move === 'pace'), f = resolveFoe({ class: pacer.id });

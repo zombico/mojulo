@@ -91,7 +91,8 @@ export const STAGE_LIFT = Object.freeze({ step: 1, fleck: 0.3, lower: 0.25, drop
 const FORM_FIELD = () => `
 {
 // --- a stage's grass as the form render's, in the stage's ramp (channels/stage-grass.js FORM_FIELD) ---
-(function () {
+// (async: its field placed in slices, form-grass.js, the page given back between them; the far lift after it)
+(async function () {
   const LG = window.__mojStageLG, TW = window.__mojTerrain; if (!LG || !TW) return;
   const G = LG.grid, Zs = TW.stageHeights, M = TW.stageMask, CX = G.nx - 1, CY = G.ny - 1, c = G.cell;
   let zlo = 1e9, zhi = -1e9; for (let i = 0; i < Zs.length; i++) { if (Zs[i] < zlo) zlo = Zs[i]; if (Zs[i] > zhi) zhi = Zs[i]; }

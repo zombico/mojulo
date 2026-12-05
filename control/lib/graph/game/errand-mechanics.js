@@ -193,7 +193,7 @@ export function lowerOffer(p, ctx) {
 
 /** THE CALL (an emitter): a job offered BY PHONE, by a giver already met. When its event comes (`on`: the job before it
  * done), its flag is set, once (its quest begins, its legs open), and the caller's words are said.
- *   { id, flag, on: '<event type>', from?, says? } */
+ *   { id, flag, on: '<event type>', from?, says?, ttl? } */
 export function lowerCall(p, ctx) {
   const at0 = `call[${ctx.i}]`, fail = (m) => { throw new Error(`${at0}: ${m}`); };
   if (typeof p.id !== 'string' || !WORD.test(p.id)) fail('id is the job\'s name, lower-case');
@@ -204,7 +204,8 @@ export function lowerCall(p, ctx) {
     world: {
       vars: { [v]: 0 },
       reactions: [{ on: p.on, if: { var: v, eq: 0 }, do: 'emit', type: call }, { on: call, do: 'set', var: v, to: 1 }, { on: call, do: 'emit', type: `flag:${p.flag}` }],
-      hud: typeof p.says === 'string' && p.says ? [{ on: call, as: 'toast', text: `${who}${p.says}`, ttl: 4 }] : [],
+      // (`ttl`: the seconds its words stay up, 4 unless said: a beat of the open world's says more, gameworld/unlocks.js)
+      hud: typeof p.says === 'string' && p.says ? [{ on: call, as: 'toast', text: `${who}${p.says}`, ttl: Number.isFinite(p.ttl) && p.ttl > 0 ? p.ttl : 4 }] : [],
     },
     emits: [call],
   };
@@ -229,19 +230,24 @@ export function lowerTask(p, ctx) {
   // (a task that asks for papers, `needs`: { item, name } (a licence, gameworld/shops.js FORGED): taken only while the bag
   // holds them; without, the app says what it asks for)
   const N = p.needs && typeof p.needs.item === 'string' ? p.needs : null, held = N ? heldVar(BAG, N.item) : null;
+  // (a task a beat of the open world opens, `open`: the flag of the call that opens it, gameworld/unlocks.js. Until it is
+  // set the phone does not list it and its take goes nowhere)
+  if (p.open !== undefined && (typeof p.open !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(p.open))) fail('open is the flag that opens it (unlock-pickup)');
+  const O = p.open ? `flag-${p.open}` : null, take = O ? `${took}:open` : `app:take:${p.id}`;
   return {
     world: {
-      vars: { [v]: 0, ...Object.fromEntries(apps.map((a) => [`flag-sub-${a}`, 0])), ...(N ? { [held]: 0 } : {}) },
+      vars: { [v]: 0, ...Object.fromEntries(apps.map((a) => [`flag-sub-${a}`, 0])), ...(N ? { [held]: 0 } : {}), ...(O ? { [O]: 0 } : {}) },
       reactions: [
         ...subs.map((s) => ({ on: `app:sub:${s.app}`, do: 'set', var: `flag-sub-${s.app}`, to: 1 })),
-        ...(N ? [{ on: `app:take:${p.id}`, if: { var: v, eq: 0 }, do: 'emit', type: `${took}:try` }, { on: `${took}:try`, if: { var: held, gte: 1 }, do: 'emit', type: took }, { on: `${took}:try`, if: { var: held, eq: 0 }, do: 'emit', type: `task:needs:${p.id}` }]
-          : [{ on: `app:take:${p.id}`, if: { var: v, eq: 0 }, do: 'emit', type: took }]),
+        ...(O ? [{ on: `app:take:${p.id}`, if: { var: O, gte: 1 }, do: 'emit', type: take }] : []),
+        ...(N ? [{ on: take, if: { var: v, eq: 0 }, do: 'emit', type: `${took}:try` }, { on: `${took}:try`, if: { var: held, gte: 1 }, do: 'emit', type: took }, { on: `${took}:try`, if: { var: held, eq: 0 }, do: 'emit', type: `task:needs:${p.id}` }]
+          : [{ on: take, if: { var: v, eq: 0 }, do: 'emit', type: took }]),
         { on: took, do: 'set', var: v, to: 1 }, { on: took, do: 'emit', type: `flag:${p.flag}` },
       ],
       hud: [...subs.map((s) => ({ on: `app:sub:${s.app}`, as: 'toast', text: `${s.name ?? s.app}: subscribed. Tasks come to your phone.`, ttl: 3.2 })), { on: took, as: 'toast', text: `${name}: task taken`, ttl: 3.2 },
         ...(N ? [{ on: `task:needs:${p.id}`, as: 'toast', text: `${name}: this one needs a ${N.name ?? N.item.replace(/-/g, ' ')}`, ttl: 3.2 }] : [])],
     },
-    emits: [took],
+    emits: [took, ...(O ? [take] : [])],
   };
 }
 

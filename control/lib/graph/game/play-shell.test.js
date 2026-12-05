@@ -39,6 +39,35 @@ describe('emitPlayShell', () => {
     expect(() => new Function(s)).not.toThrow();   // parses standalone
   });
 
+  it('the ramp without a stage: the first level\'s files warmed while the screens are up (cfg.warm); absent, no key', () => {
+    const warm = ['levels/run-1.html', 'assets/geometry/repeats-0.json'];
+    expect(script(emitPlayShell(GAME, LEVELS, { warm }))).toContain(`"warm":${JSON.stringify(warm)}`);
+    expect(script(emitShellFor({ manifest: GAME, levels: LEVELS }, { warm }))).toContain(`"warm":${JSON.stringify(warm)}`);
+    expect(script(emitPlayShell(GAME, LEVELS))).not.toContain('"warm"');
+    // (fetched whole, a few at a time, never when the browser saves data)
+    expect(playShellRuntime.toString()).toMatch(/cfg\.warm[\s\S]*saveData[\s\S]*arrayBuffer/);
+  });
+
+  it('the level opened ahead (cfg.preload): the warm list\'s level built and held behind the title, the music waiting for it; absent, no key nor tag', () => {
+    const warm = ['levels/run-1.html', 'assets/geometry/repeats-0.json'];
+    const on = emitPlayShell(GAME, LEVELS, { warm, preload: true }), off = emitPlayShell(GAME, LEVELS, { warm });
+    expect(script(on)).toContain('"preload":true');
+    expect(script(on)).toContain('"hold":"game-hold"');
+    expect(on).toContain('<div id="preTag"></div>');
+    expect(script(emitShellFor({ manifest: GAME, levels: LEVELS }, { warm, preload: true }))).toContain('"preload":true');
+    for (const k of ['"preload"', '"hold"', 'id="preTag"']) expect(off).not.toContain(k);
+    // (a preload without a warm list has no level to open)
+    expect(script(emitPlayShell(GAME, LEVELS, { preload: true }))).not.toContain('"preload"');
+    const src = playShellRuntime.toString();
+    // (held once it says it is ready; its music waits for its first steady frame; launched, it is revealed and given its
+    // init; never opened when the browser saves data; the screens' keys never unlock a held level's sound)
+    expect(src).toMatch(/W\.ready\) \{ pre\.ready = true; post\(\{ moj: W\.hold \}\)/);
+    expect(src).toMatch(/if \(pre && !pre\.used && !pre\.shown\) return;/);
+    expect(src).toMatch(/pre\.src === src\) \{ preUse\(\); return; \}/);
+    expect(src).toMatch(/cfg\.preload[\s\S]*saveData/);
+    expect(src).toMatch(/const levelSound = \(\) => \{ if \(pre && !pre\.used\) return;/);
+  });
+
   it('deterministic: no dice, no clock, the same page for the same game', () => {
     const src = playShellRuntime.toString();
     expect(src).not.toMatch(/Math\.random|Date\.now|new Date/);
