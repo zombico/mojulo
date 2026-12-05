@@ -503,7 +503,9 @@ export function buildRulesPlatform(E) {
     const bn = Math.hypot(bf, bs) || 1;
     // STOP-AND-CHARGE (and the kneel, the melee strike, the dodge) root the
     // entity's normal drive — the dodge substitutes its own committed dash.
-    const halt = charging || kneeling || swinging || dodging || tackling ? 0 : 1;
+    // (AIR CARRY, opt-in `airCarry`: a swing in the air roots nothing: the jump's drift, the air's steer and a dash's line
+    // go on under the cut, so a hero falling to the right still falls to the right through it; on the ground it plants)
+    const halt = charging || kneeling || (swinging && !(r.airCarry && !space && !e.grounded)) || dodging || tackling ? 0 : 1;
     let fwdMove = 0, sideMove = 0;   // the ground planar step this frame (drives the ground locomotion phase)
     if (space) {
       // 6DoF NEWTONIAN drift: accelerate along the full look basis (fwd3 = heading + pitch) + a

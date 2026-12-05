@@ -1,3 +1,7 @@
+// Re-pinned 2026-12-05 (a foe gun winds up, its tell rising; a saber's cut in the air carries the drift): every fixture
+// that embeds the controllable runtime. The page runs combat-ranged.js's, tell.js's and rules-platform.js's source, which
+// gained the `windup` branch (a gun without one fires as it did) and the `airCarry` word (a rule without it roots as it
+// did). Checked: with combat-ranged.js and tell.js as they were, every pin held.
 // Re-pinned 2026-12-02 (the outline round a face's marks no more): the two inked fixtures (toon-ink-controllable,
 // toon-ink-fx). A rig part's ink hull takes its outlined faces alone (controllable/index.js __inkRigPart `inkFaces`).
 // Checked: with index.js as it was, every pin held; only those two moved.

@@ -87,3 +87,8 @@ beside them, then a second screen with two words for the power.
   (`FOE_WIND` in `side-map/cast.js`, unless the gun names its own), on top of its rounds already travelling slower
   than the hero runs. `dodgeFaults` measures the law against its `DODGE` numbers: rounds must travel (no hitscan),
   be slow enough, be wound up, and leave a gap between a volley's rounds. The opening stage's foes pass it.
+- Astro Girl's cuts in the air no longer stall her. A new platform-rule word, `airCarry`
+  (`worlds/controllable/rules-platform.js`), lets a swing in the air keep the drift she jumped or fell with, her air
+  steering and any dash she is in; on the ground a cut still plants her feet. The saber's rule carries it
+  (`feel/saber.js`), so her Fully Powered double jump (Crescent Cutter's spinning cut) carries her pace through the
+  spin instead of resetting it.

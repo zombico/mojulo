@@ -61,6 +61,21 @@ describe('the Star Saber\'s arts', () => {
     const s2 = world(['mastery']), h2 = s2.byId.hero; step(s2, {}, 10); step(s2, { jump: 1, jumpHeld: 1 }); step(s2, { jumpHeld: 1 }, 12); step(s2, {}, 2); step(s2, { jump: 1, jumpHeld: 1 });
     expect(h2.airJumpsUsed ?? 0).toBe(0);
   });
+  it('Crescent Cutter carries her drift: run, jump, let the stick go, double jump: she flies on as fast, never reset', () => {
+    // (→ how far along the lane she goes over the 12 frames after the double jump)
+    const flight = (carry) => {
+      const st = E.createWorld({ entities: [{ id: 'hero', pilotable: true, rule: { ...starSaberRule(base, ['crescent']), ...(carry ? {} : { airCarry: undefined }), type: 'platform', eye: 0, collideRadius: 0.3, collideHeight: 1.67, move: 'lane', lane: [[0, -50], [0, 500]] }, transform: { pos: [0, 0, 0], heading: Math.PI / 2 }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.7], hp: 100 } }], pilot: 'hero' }), h = st.byId.hero;
+      step(st, { strafe: 1 }, 30); step(st, { strafe: 1, jump: 1, jumpHeld: 1 }); step(st, { jumpHeld: 1 }, 12);
+      const y0 = h.transform.pos[1]; step(st, {}, 2); const before = h.transform.pos[1] - y0;
+      step(st, { jump: 1, jumpHeld: 1 }); expect(h.airJumpsUsed).toBe(1);
+      const y1 = h.transform.pos[1]; step(st, { jumpHeld: 1 }, 12);
+      return { before, after: (h.transform.pos[1] - y1) / 12 };
+    };
+    const carried = flight(true), rooted = flight(false);
+    expect(carried.before).toBeGreaterThan(0.05);   // (she was flying forward before it)
+    expect(carried.after).toBeCloseTo(carried.before / 2, 2);   // the spin keeps her pace
+    expect(rooted.after).toBeLessThan(carried.after * 0.5);   // (without the word, the spin's swing stalled her)
+  });
   it('Lightning Step: an air dash with down held is a dash across the screen in ONE STRAIGHT LINE, the diagonal from her to the ground a span ahead, her body along it, cutting through what it passes, then its recovery', () => {
     const foe = { id: 'f', team: 'foes', transform: { pos: [0, 6, 0], heading: 0 }, rule: { type: 'platform', eye: 0, speed: 0 }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.4], hittable: true, radius: 0.4, hp: 500 } };
     const st = world(['lightning'], [foe]), h = st.byId.hero; step(st, {}, 10);
