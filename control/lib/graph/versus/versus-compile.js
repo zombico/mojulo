@@ -68,9 +68,10 @@ const FOLLOW_SHARE = 0.4;
 const LAND_SHARE = 0.7;
 // a SWITCH KICK: a standing rear-leg kick is thrown by the far leg, the one the camera sees the front of the body behind
 // (the round body's lead side is the far one, versus-figure.js): its keys mirrored, front leg for rear, and the rear foot
-// stepping up beside the front foot first (`frames` added to its startup: the hips shifting over the front foot over
-// `shift` frames, then the rear foot lifted up beside it, the front foot holding the weight), the front leg then kicking
-// round from where the front foot stood (the rear foot beside it, the hips' width apart, so its reach is as it was);
+// stepping up behind the front foot first (over the first `shift` + `frames` of its startup: the hips shifting over the front foot over
+// `shift` frames, then the rear foot lifted up behind it, the front foot holding the weight), the front leg then kicking
+// round from where the front foot stood (the rear foot stepped up behind it as far as keeps the hips where they were, so
+// its reach is as it was);
 // coming home, the kicking foot down in front first, the rear foot steps back and the hips settle between them.
 const SWITCH = Object.freeze({ frames: 3, shift: 2 });
 // the side view mirrored, front for rear: the legs, the arms, their across (`hands`, `feet`), and the turns, which go
@@ -187,13 +188,19 @@ function layFrames(body, m, shape, weapon = null, rests = REST_POSES) {
   // (a family that says `glide` slides its step along the floor, a boxer's step-in: the foot never off it, so the weight
   // is never left on the other foot alone while it moves)
   if (step && shape.glide) step = { ...step, slide: true };
-  // a switch kick's rear foot steps up beside the front one over its first frames and back home over its last, lifted
-  // as it moves, the front foot held down meanwhile (its slide-up, if it has one, less the step it has already made)
+  // a switch kick's rear foot steps up behind the front one over its first frames and back home over its last, lifted
+  // as it moves, the front foot held down meanwhile (its slide-up, if it has one, less the step it has already made).
+  // It steps up as far as keeps the hips where they stood at the strike, standing on it: no further, or the kick would
+  // land a step ahead of the near leg's, out of reach of a body close in (at most up beside the front foot)
   const sw = m.switch ? SWITCH.frames + SWITCH.shift : 0, back = n - sw;
   let swDx = 0, swHip = 0;
   if (sw) {
-    const JR = rigJoints(body, rest);
-    swDx = Math.max(0, JR.toeF[0] - JR.toeB[0]);
+    const JR = rigJoints(body, rest), hip0 = rest.hip?.[0] ?? 0;
+    const struck = (dx) => plantPose(body, shape.strike, rest, { ...plant, step: { B: [dx, 0] } }).hip?.[0] ?? hip0;
+    let lo = 0, hi = Math.max(0, JR.toeF[0] - JR.toeB[0]);
+    if (struck(hi) <= hip0) lo = hi;
+    else for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (struck(mid) > hip0) hi = mid; else lo = mid; }
+    swDx = Math.round(lo);
     if (step?.side === 'B') step = step.dx > swDx ? { ...step, dx: step.dx - swDx } : null;
     // (the hips over the front foot alone: where they stand while the rear foot is in the air)
     swHip = plantPose(body, rest, rest, { down: ['F', 'B'], step: { B: [swDx / 2, PLANT.up * 2] } }).hip[0];
@@ -682,7 +689,9 @@ export function compileNormal(body, slot, { family, strength, tune, hero } = {},
   m.startup = Math.max(3, Math.round(st.startup * tempo) + tax + blade.startup);
   m.active = st.active;
   m.recovery = Math.max(4, Math.round(st.recovery * tempo) + tax + blade.recovery);
-  if (fam.switch) { m.switch = true; m.startup += SWITCH.frames; m.recovery += SWITCH.frames; }
+  // (a switch kick's step up and back is laid inside the kick's own frames: it costs a frame only where its startup or
+  // its recovery is too short to hold the step, so a kick keeps the frame data it had thrown by the near leg)
+  if (fam.switch) { m.switch = true; m.startup = Math.max(m.startup, SWITCH.frames + SWITCH.shift + 3); m.recovery = Math.max(m.recovery, SWITCH.frames + SWITCH.shift + 4); }
   // (a family may hit harder than its strength, push further, or carry the body in: a haymaker, a teep, a charge)
   m.damage = Math.round(st.damage * (armed ? weapon.damage : 1) * (fam.damage ?? 1));
   m.hitstop = st.hitstop;

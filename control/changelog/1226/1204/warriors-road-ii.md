@@ -114,8 +114,11 @@
     the far one and the camera sees the front of the body behind it (the hips and the chest turn toward it). From
     either side of the screen the kicking leg is the far one and the standing leg the near one.
     - The keys are mirrored, front for rear.
-    - Over three frames added to the startup, the hips settle over the front foot and the rear foot steps up beside it.
-    - The front leg then kicks round from the same standing spot, so the reach is as it was.
+    - Over the first frames of the startup, the hips settle over the front foot and the rear foot steps up behind it.
+      It steps only as far as keeps the hips where they stood, so the front leg's kick lands where the rear leg's did,
+      with the same reach and the same near edge.
+    - The step costs no frames: the kick keeps its frame data. Frames are added only when a kick is too short to hold
+      the step.
     - Coming home, the kicking foot comes down in front, the rear foot steps back over three frames added to the
       recovery, and the hips settle between the feet.
     - A foot is down on every frame.

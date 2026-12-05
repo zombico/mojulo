@@ -230,7 +230,7 @@ describe('versus: every strike moves as a body', () => {
     expect(seenJoints(own, 360)).toBe(own);
   });
 
-  it('a rear-leg kick is thrown as a switch kick: the far leg kicks, the rear foot stepping up beside the front first, a foot always down', () => {
+  it('a rear-leg kick is thrown as a switch kick: the far leg kicks, the rear foot stepping up behind the front first, a foot always down', () => {
     const F = fighter({}), sole = (J, s) => Math.min(J[`ankle${s}`][1], J[`toe${s}`][1]);
     const [id, fam] = Object.entries(FAMILIES).find(([, f]) => switchKick(f) && !f.through && !f.straight);
     const m = compileNormal(F.body, 'stand.H', { family: id }), R = rigJoints(F.body, POSES.guard);
@@ -239,12 +239,22 @@ describe('versus: every strike moves as a body', () => {
     expect(m.limb).toBe(fam.limb.replace(/B$/, 'F'));
     const J = (f) => rigJoints(F.body, m.frames[f].pose);
     for (let f = 1; f <= m.total; f++) expect(Math.min(sole(J(f), 'F'), sole(J(f), 'B')), `f${f}`).toBeLessThanOrEqual(PLANT.down);
-    // the front foot holds where it stood until the rear foot is down beside it
-    const landed = [...Array(m.startup).keys()].slice(1).find((f) => Math.abs(J(f).toeB[0] - R.toeF[0]) < 1 && sole(J(f), 'B') <= PLANT.down);
+    // the front foot holds where it stood until the rear foot is down, stepped up behind it
+    const up = m.frames[m.startup].pose, B = rigJoints(F.body, up).toeB[0];
+    expect(B).toBeGreaterThan(R.toeB[0] + 50);
+    expect(B).toBeLessThanOrEqual(R.toeF[0]);
+    const landed = [...Array(m.startup).keys()].slice(1).find((f) => Math.abs(J(f).toeB[0] - B) < 1 && sole(J(f), 'B') <= PLANT.down);
     expect(landed).toBeLessThan(m.startup);
+    // standing on it, the hips are where they stood: the kick lands where the near leg's would, not a step ahead
+    expect(Math.abs((up.hip?.[0] ?? 0) - (POSES.guard.hip?.[0] ?? 0))).toBeLessThan(20);
     for (let f = 1; f <= landed; f++) { expect(Math.abs(J(f).toeF[0] - R.toeF[0]), `f${f}`).toBeLessThan(1); expect(sole(J(f), 'F')).toBeLessThanOrEqual(PLANT.down); }
     // and it comes home to its own guard, the rear foot behind
     for (const s of ['F', 'B']) expect(Math.abs(J(m.total)[`toe${s}`][0] - R[`toe${s}`][0]), s).toBeLessThan(1);
+    // and the step costs no frames: the kick's frame data is the near leg's (a limbs scheme's button kicks with the leg
+    // it names), so a game balanced on its kicks stays balanced
+    const near = compileNormal(F.body, 'stand.4', { family: id, strength: 'H' });
+    expect(near.switch).toBeUndefined();
+    expect([m.startup, m.active, m.recovery]).toEqual([near.startup, near.active, near.recovery]);
     // a spinning kick turns its back instead, and a lead-leg kick is the far leg already
     expect(switchKick(Object.values(FAMILIES).find((f) => f.stance === 'stand' && (f.strike.spin ?? 0) >= 90 && /B$/.test(f.limb)))).toBeNull();
     expect(switchKick(Object.values(FAMILIES).find((f) => f.stance === 'stand' && /^(toe|ankle)F$/.test(f.limb)))).toBeNull();
