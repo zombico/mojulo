@@ -25,14 +25,18 @@
 
 const FACINGS = ['W', 'E'];
 const TRACK_PROPS = ['facing', 'sprite', 'cell'];
-const REGISTERS = { '8bit': 3, '16bit': 15 }; // colors + transparent per raster — the era IS the budget (matches cutscene.js)
+// colors + transparent per raster: the era IS the budget (the same table as cutscene.js). 32bit is the practical
+// 8bpp working set: 61 is every char the cell alphabet can name.
+const REGISTERS = { '8bit': 3, '16bit': 15, '32bit': 61 };
+// the cell alphabet cutscene.js and quantize.js share; its first 15 are the hex digits the 8bit/16bit tiers always read
+const PIXEL_CELLS = '123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 const isInt = (n) => Number.isInteger(n);
 const isHexColor = (c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
 const isCellPair = (v) => Array.isArray(v) && v.length === 2 && isInt(v[0]) && isInt(v[1]);
 
-/** Cell char → 1-based palette index: '1'-'9' then 'a'-'f' (hex; the snes tier needs 15). */
-const charIdx = (ch) => parseInt(ch, 16);
+/** Cell char → 1-based palette index: '1'-'9' → 1-9, 'a'-'z' → 10-35, 'A'-'Z' → 36-61; 0 if not in the alphabet. */
+const charIdx = (ch) => PIXEL_CELLS.indexOf(ch) + 1;
 
 const budgetOf = (recipe) => REGISTERS[recipe?.register ?? '8bit'];
 
@@ -219,7 +223,7 @@ function blit(grid, raster, ox, oy, cells) {
     for (let x = 0; x < w; x++) {
       const ch = cells[y][x];
       if (ch === '.') continue;
-      grid[oy + y][ox + x] = raster.palette[charIdx(ch) - 1]; // '1' → palette[0], 'f' → palette[14]
+      grid[oy + y][ox + x] = raster.palette[charIdx(ch) - 1]; // '1' → palette[0], 'f' → palette[14], 'Z' → palette[60]
     }
   }
 }
