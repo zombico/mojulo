@@ -430,7 +430,7 @@ describe('Ceres fights as the practice room does', () => {
   });
 });
 describe('Ceres\'s look: its land in the seventh generation, its people anime as the sixth draws them', () => {
-  it('its cube on gen-7 unless the creator names an era; its characters baked and inked unless the creator says', async () => {
+  it('its cube on gen-7 unless the creator names an era; its characters baked, unlined, unless the creator says', async () => {
     const { levelBaked } = await import('./runner.js');
     const W = ceresWorld({ id: 'c', seed: 2, style: { geocube: { from: 'island-noon', palette: { intent: 'x' } } }, characters: { direction: { tradition: 'anime', body: 'game' } } });
     expect(W.style.geocube.era).toBe(CERES_ERA);
@@ -438,7 +438,8 @@ describe('Ceres\'s look: its land in the seventh generation, its people anime as
     expect(ceresWorld({ id: 'c', seed: 2, style: { geocube: 'island-noon' } }).style.geocube).toEqual({ from: 'island-noon', era: CERES_ERA });
     expect(ceresWorld({ id: 'c', seed: 2, style: { geocube: { from: 'island-noon', era: 'gen-6' } } }).style.geocube.era).toBe('gen-6');
     const G = readGameworld(W);
-    expect(G.characters.direction).toMatchObject({ light: 'baked', outline: { width: expect.any(Number) } });
+    expect(G.characters.direction).toMatchObject({ light: 'baked' });
+    expect(G.characters.direction.outline).toBeUndefined();
     // (a level of it lights none of its bodies with the form's rig: castLight false; a world with the rig keeps none)
     const args = { manifest: { kind: 'map', entities: [] } };
     expect(levelBaked(G, args).manifest.castLight).toBe(false);
@@ -446,13 +447,13 @@ describe('Ceres\'s look: its land in the seventh generation, its people anime as
     expect(() => readGameworld(ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', light: 'flat' } } }))).toThrow(/direction\.light/);
   });
 });
-describe('Ceres drawn with a thin outline', () => {
-  it('the characters\' direction carries the outline, the creator\'s own word over it', async () => {
+describe('Ceres drawn with no outline', () => {
+  it('its characters carry no ink (the pastel look: the baked anime bodies on the form\'s land); the creator\'s own word inks them', async () => {
     const { OUTLINE } = await import('./characters.js');
     const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
-    expect(readGameworld(W).characters.direction.outline).toEqual({ colour: OUTLINE.colour, width: OUTLINE.width });
-    const off = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game', outline: false } } });
-    expect(readGameworld(off).characters.direction.outline).toBeUndefined();
+    expect(readGameworld(W).characters.direction.outline).toBeUndefined();
+    const on = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game', outline: true } } });
+    expect(readGameworld(on).characters.direction.outline).toEqual({ colour: OUTLINE.colour, width: OUTLINE.width });
     expect(() => readGameworld(ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', outline: { width: 1 } } } }))).toThrow(/direction\.outline\.width/);
   });
 });

@@ -69,8 +69,8 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   and the form page lights none of its bodies with the cast rig (`world-scene.js`). They stand as the sixth generation
   draws them, their ink with them, on land in the form render. `'rig'` or absent: the cast rig, as before.
 - **Ceres's look: its land in the seventh generation, its people anime as the sixth draws them** (`artesia.js`
-  `CERES_ERA`). Its cube is on gen-7 unless the creator names an era. Its characters are baked and inked unless the
-  creator says otherwise.
+  `CERES_ERA`). Its cube is on gen-7 unless the creator names an era. Its characters are baked, with no outline: the
+  baked anime bodies, unlined on the form's land, read as one soft pastel look. A creator's `outline: true` inks them.
 - **A fire a level designer places** (`level/play-layer.js`): a play marker `of: 'campfire'` or `'brazier'` is a real
   fire on a glyph map's page, its flames, light and stones in the gold pillar's place, settled on the land. The page
   lights it with no `fire` on the manifest (`fireLit`).
@@ -112,9 +112,10 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       groups (the ambush and the second wave), two attackers each, aware within 20 m. On the
       runtime headless: from 25 m behind them nothing; from 19 m the fight turns on her, two press in and the third holds
       the ring at about 6.5 m.
-    - Ceres's cube and every region's is on gen-7 (a creator's era wins), its direction `light: 'baked'` and inked; a
+    - Ceres's cube and every region's is on gen-7 (a creator's era wins), its direction `light: 'baked'` and unlined; a
       baked world's level carries `castLight: false`; a direction's `light` refuses what is not 'baked' or 'rig'. The
-      coast road's page built so draws no figure under the cast rig, the ink kept.
+      coast road's page built so draws no figure under the cast rig and no ink. Shot by the hover bot (not the person's
+      eyes): the hero's dark silhouette edge is gone and she sits softer on the land.
     - A fire marker builds no pillar and hands the page one fire source on the land, with its plume; a map with none
       hands none. A plume is refused past 4 to 40 m, and a page with none carries none of its script. Run, the column's
       puffs reach the plume's height over the flame and no higher. The coast road's camp is one campfire and its crates,
