@@ -179,8 +179,16 @@ The cake is `control/lib/graph/gameworld/side-map/cake.js` (the materials), `tex
 
 31. **Five layers.** The foreground, below the hero's feet and darkest; the lane; the near place; the far landmark; the
     sky. Each layer back is quieter and nearer the sky's colour, and the lane is the sharpest thing in the frame.
+    The far layer may be a painting (`backdrop: 'skyline'`, matte-paint/skyline.js): a city by night drawn in code,
+    hung far behind the open zones (`open: true`) on cards cut out at the sky.
+    A backdrop stands apart from the play and is lit by its distance (the law `backdrop-apart`): a step of value off
+    the lane it is seen behind, duller than the lit play, nearer the horizon's colour the farther it stands, never lit
+    by the lamps and the key that light the play.
 32. **The lane is a thing.** It has a front face, and the face is designed: a bridge's arches, a gantry's lamps, a
     ledge's strata. A gap is the place's own break: a bridge that fell, a shaft cut through.
+    A map may build its tops as layers that cohere (`ground: 'layered'`): the path on top, the segment it stands for
+    seen from the side (a fascia proud of the face, its nose lit, a shadow line under it), the rest of the platform
+    below, recessed into shade, and a post in the fascia's matter down each wall a hero kicks off.
 33. **Play and place are opposite hues.** What the hero stands on, fights and climbs is on one side of the colour wheel
     and the place on the other. A stage picks which way round.
 34. **Something moves beside the way**, and light comes from sources that are seen: a lamp, a furnace, a window.

@@ -1,4 +1,4 @@
-### Galaxy Boy's character select: two halves, the power in a popup, a techier look that fades
+### Galaxy Boy: the character select halved, the mode in a popup, and an opening stage over a city by night
 
 The run and gun's character select (Galaxy Boy and Astro Girl) read as a form: two small faces in a box, a detail panel
 beside them, then a second screen with two words for the power.
@@ -16,3 +16,34 @@ beside them, then a second screen with two words for the power.
 - **Regular Galaxy Boy has no air dash.** Where the game stands his full power form, the Regular hero goes in without
   Galaxy Gear (`galaxyGearRule(rule, [])`): the ground dash and the dash jump are his, the boots' air dash is Fully
   Powered's alone.
+
+**The run and gun's opening stage: over a city by night, its ground in layers, a painted skyline behind.**
+
+- **A new first level, the opening stage** (`side-map/opening.js`, the run and gun's level 0 now): Galaxy Boy lands on
+  a city's rooftops and goes through it to the tower at its heart, its boss on the tower's crown. Each zone asks one
+  thing of the moves a Regular hero has, never the air dash: the run and the jump over the gaps between roofs, the
+  buster against its first three kinds of foe, a cascade down the fire stairs, the dash's gaps in a neon market, the
+  wall kick up a lift shaft under a rising frame, a landing where the tower is revealed, the gauntlet across the sky
+  bridges, the tower's face climbed storey by storey, and a tight one-way drop into the boss's room. Its foes are named
+  spawner by spawner (`OPENING_FOES`), the heavies apart and the bunker last. In this game a climb is narrow (a chimney
+  kicked up) or wide (a tower's storeys crossed and back), never between, and a chute is tight. Every law holds, and
+  the bot plays it to its end on the Regular hero's reach.
+- **A zone may stand outdoors** (`open: true`): no back wall, the cube's sky behind it, whatever its place.
+- **The ground in layers** (a side map's `ground: 'layered'`): each top a hero stands on is built as the foreground's
+  layers. The path is the walking surface, out to the fascia's nose. The segment it stands for is a fascia proud of the
+  face, its nose lit, its joints on the cap's module, a shadow line under it and its ends wrapping the corners. The rest
+  of the platform is the face below, recessed and falling into shade. Each wall a hero kicks off carries a post in the
+  fascia's matter down its edge. Unsaid, a top is one face, as it was.
+- **A painted skyline** (a side map's `backdrop: 'skyline'`, `matte-paint/skyline.js`): a city by night painted in
+  code to a PNG its key alone describes. Three rows of towers, the near darkest; setbacks, spires, masts with their red
+  lamps, water tanks and signs; windows lit in the city's lights, whole floors together. It hangs far behind every open
+  zone on cards cut out at the sky, as many as the zone's width asks, each its own painting. Where it hangs, an indoor
+  zone is backed across its whole frame and an open zone below its roofs, so the far city never shows through.
+  Unsaid, no card, texture or cutout is added.
+- **The backdrop stands apart from the play, lit by its distance** (the side map's law `backdrop-apart`,
+  `matte-paint/skyline.js` APART). Each row of the painted skyline stands a step of value off the lane it is seen
+  behind, so the far city never reads as one with what the hero stands on. It is duller than the lit play, since
+  distance takes its colour, and the farther a row, the nearer the cube's own horizon colour. It is never lit by the
+  lamps and the key that light the play, only by its windows and the city's glow. The skyline's tone is solved to hold
+  this, darker and duller step by step from the place's own, and the law advises where it still does not hold. The
+  painting's air is the cube's horizon itself, so its distance agrees with the sky behind it.

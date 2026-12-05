@@ -4,8 +4,14 @@
  * reach by the side map's layout. The words are keyed in the cosmos cube: the form a level form of space
  * (`space.levelForm=side-map`), its fills reality's (`reality.fill`, fills.js).
  *
- *   sidemap: { premise?, fill?, crates?, boss?, zones: [ZONE, …] }
+ *   sidemap: { premise?, fill?, crates?, boss?, ground?, backdrop?, zones: [ZONE, …] }
  *     premise   one sentence: who goes through this place, and toward what
+ *     ground    'layered': every top a hero stands on built as the foreground's layers (scene.js): the PATH (the walking
+ *               surface), the SEGMENT it stands for seen from the side (a fascia proud of the face, its nose lit, a
+ *               shadow line under it), the REMAINDER of the platform below (recessed, falling into shade), and the
+ *               WALLS a hero kicks off (a post in the fascia's matter down each). Unsaid, one face, as it was
+ *     backdrop  'skyline': a painted city by night (matte-paint/skyline.js) hung far behind every open zone, its sky the
+ *               cube's
  *     fill      the closed parts' fill where a zone names none (fills.js)
  *     crates    true: breakable crates on its runs (crates.js), hopped or shot apart; the level breaks `objects`
  *     boss      the boss its last room holds (a roster id, gameworld/bosses.js; the world checks it): stood there, its fall
@@ -23,9 +29,10 @@
  *     place     the place it is (a word: the gate, the factory floor), and `fill` its closed parts' own
  *     spawners  the places foes come from along it (a count); `pillars` over a gap (a count); `ceiling` true: a held one
  *     reveal    true: the next place is shown off as it is reached
+ *     open      true: it stands outdoors, no back wall: the cube's sky behind it, its backdrop's layers (and the map's)
  *
- *   readSideMap(v, at?) → the chain as read: { premise?, fill?, crates?, zones: [{ kind: 'run' | 'room', … }] }; throws, teaching
- *   SIDE_MAP_KEYS, ZONE_KEYS, RUN_AXES, BEATS, CLIMBS, DROPS
+ *   readSideMap(v, at?) → the chain as read: { premise?, fill?, crates?, ground?, backdrop?, zones: [{ kind: 'run' | 'room', … }] }; throws, teaching
+ *   SIDE_MAP_KEYS, ZONE_KEYS, RUN_AXES, BEATS, CLIMBS, DROPS, GROUNDS, BACKDROPS
  *
  * Pure.
  */
@@ -33,8 +40,11 @@ import { TEACH } from '../course.js';
 import { FILLS } from './fills.js';
 import { VISTA_IDS } from './vista.js';
 
-export const SIDE_MAP_KEYS = Object.freeze(['premise', 'fill', 'crates', 'boss', 'zones']);
-export const ZONE_KEYS = Object.freeze(['run', 'screens', 'room', 'teach', 'beat', 'climb', 'rises', 'drop', 'place', 'fill', 'spawners', 'pillars', 'ceiling', 'reveal', 'vista']);
+export const SIDE_MAP_KEYS = Object.freeze(['premise', 'fill', 'crates', 'boss', 'ground', 'backdrop', 'zones']);
+/** how the tops are built (`ground`) and what hangs behind the open zones (`backdrop`) */
+export const GROUNDS = Object.freeze(['layered']);
+export const BACKDROPS = Object.freeze(['skyline']);
+export const ZONE_KEYS = Object.freeze(['run', 'screens', 'room', 'teach', 'beat', 'climb', 'rises', 'drop', 'place', 'fill', 'spawners', 'pillars', 'ceiling', 'reveal', 'vista', 'open']);
 export const RUN_AXES = Object.freeze(['across', 'up', 'down']);
 /** the beats that teach nothing new (a zone's `teach` is the first level's own words) */
 export const BEATS = Object.freeze({
@@ -96,7 +106,7 @@ function readZone(z, at) {
     if (d === 'chute' && out.beat === undefined && out.teach === undefined) out.beat = 'commit';
   }
   for (const k of ['spawners', 'pillars']) if (z[k] !== undefined) { if (!(Number.isInteger(z[k]) && z[k] >= 0)) throw new Error(`side map: ${at}.${k} is a count (0 or more)`); out[k] = z[k]; }
-  for (const k of ['ceiling', 'reveal']) if (z[k] !== undefined) { if (typeof z[k] !== 'boolean') throw new Error(`side map: ${at}.${k} is true or false`); if (z[k]) out[k] = true; }
+  for (const k of ['ceiling', 'reveal', 'open']) if (z[k] !== undefined) { if (typeof z[k] !== 'boolean') throw new Error(`side map: ${at}.${k} is true or false`); if (z[k]) out[k] = true; }
   if (z.place !== undefined) { if (!(typeof z.place === 'string' && z.place.trim())) throw new Error(`side map: ${at}.place is the place it is, a word (the gate, the factory floor)`); out.place = z.place.trim(); }
   if (z.fill !== undefined) { if (!FILLS[z.fill]) throw new Error(`side map: ${at}.fill is ${list(FILLS)} (what its closed parts are painted as)`); out.fill = z.fill; }
   return out;
@@ -111,6 +121,8 @@ export function readSideMap(v, at = 'sidemap') {
   if (v.premise !== undefined) { if (!(typeof v.premise === 'string' && v.premise.trim())) throw new Error(`side map: ${at}.premise is one sentence: who goes through this place, and toward what`); out.premise = v.premise.trim(); }
   if (v.fill !== undefined) { if (!FILLS[v.fill]) throw new Error(`side map: ${at}.fill is ${list(FILLS)}`); out.fill = v.fill; }
   if (v.crates !== undefined) { if (typeof v.crates !== 'boolean') throw new Error(`side map: ${at}.crates is true or false (breakable crates on its runs)`); if (v.crates) out.crates = true; }
+  if (v.ground !== undefined) { if (!GROUNDS.includes(v.ground)) throw new Error(`side map: ${at}.ground is ${GROUNDS.join(' | ')} (the tops built as the foreground's layers: path, segment, remainder, walls)`); out.ground = v.ground; }
+  if (v.backdrop !== undefined) { if (!BACKDROPS.includes(v.backdrop)) throw new Error(`side map: ${at}.backdrop is ${BACKDROPS.join(' | ')} (a painted far backdrop behind the open zones)`); out.backdrop = v.backdrop; }
   out.zones = v.zones.map((z, i) => readZone(z, `${at}.zones[${i}]`));
   if (v.boss !== undefined) {
     if (!(typeof v.boss === 'string' && /^[a-z][a-z0-9-]*$/.test(v.boss))) throw new Error(`side map: ${at}.boss is a boss's id (a short lower-case name: the roster's)`);

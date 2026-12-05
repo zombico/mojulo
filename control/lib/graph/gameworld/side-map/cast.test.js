@@ -7,7 +7,8 @@
 import { describe, it, expect } from 'vitest';
 import { sideMapPlaced, sideMapEnds, grownFoe, sideFoe, travellingWeapon, FACING_IN, FOE_STATURE, FOE_SHOT } from './cast.js';
 import { sideMapOf } from './scene.js';
-import { platformerGame, SIDE_MAP_FOES, SIDE_MAP_FIRST_FOES } from '../platformer-game.js';
+import { platformerGame, SIDE_MAP_FOES } from '../platformer-game.js';
+import { OPENING_FOES } from './opening.js';
 import { gameStages, stageLevelOrder } from '../levels.js';
 import { readGameworld } from '../world.js';
 import { hostileCast } from '../foes.js';
@@ -54,7 +55,7 @@ describe('the side map\'s foes', () => {
     for (const e of heavy) expect(oozes(e)).toEqual(['herobot', 'transmetal']);
     // (a robot is destroyed, its pieces flung; a critter squashed as a platformer's are)
     for (const e of Object.values(G.foes)) expect(e.vanish?.die === 'destroy').toBe(oozes(e)[0] === 'herobot');
-    expect(G.levels.first.foes.from).toEqual(SIDE_MAP_FIRST_FOES);
+    expect(G.levels.first.foes.from).toEqual(OPENING_FOES);
   });
   it('through the foe cast: on the rail, in the hero\'s cel light, and the hero stomps', () => {
     const G = galaxy(), [stage] = gameStages(G);

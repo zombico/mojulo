@@ -53,7 +53,7 @@
  * Pure: words in, a recipe out.
  */
 import { firstLevel, firstLevelSegments, FIRST_LEVEL_DIMENSIONS } from './first-level.js';
-import { firstSideMap } from './side-map/first.js';
+import { openingSideMap, OPENING_FOES } from './side-map/opening.js';
 import { POLES, variantsOf } from './feel/cards.js';
 import { feelSuggestion } from './feel/suggest.js';
 import { STEERED } from './cameras.js';
@@ -212,9 +212,10 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     feel: { pole, takes: true, ...(variant && variant !== variantsOf(pole)[0] ? { variant } : {}) },
     camera: camera ?? D.camera,
     mechanics: { lives: 3, coins: true, legend: 'menu' },
-    // (the run and gun's first level is a SIDE MAP, side-map/first.js: its zones, climbs and boss's room seen from the
-    // side; the mascot platformer's the strip of trails it always was)
-    levels: { [level]: sideMap ? { name: name ?? 'Demo Level', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: firstSideMap({ boss: 'bulwark' }), foes: { from: [...SIDE_MAP_FIRST_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
+    // (the run and gun's first level is a SIDE MAP, its OPENING STAGE (side-map/opening.js): over a city by night, its
+    // zones, climbs and boss's room seen from the side, its foes in their order; the mascot platformer's the strip of
+    // trails it always was)
+    levels: { [level]: sideMap ? { name: name ?? 'Demo Level', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: openingSideMap({ boss: 'bulwark' }), foes: { from: [...OPENING_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
     // (a side map's foes: the side scroller's bestiary)
     ...(sideMap ? { foes: structuredClone({ ...SIDE_MAP_FOES }) } : {}),
     // (its SOUND and its MUSIC: the sound sheet solved from what it is, the run and gun's own voices among them, and the
