@@ -9,6 +9,8 @@
 - **Its fighters' bodies.** A fighter the house rolls from a sheet takes the realistic body with the jacked physique
   for a man, and the Saikyo body's female (every muscle drawn) under the realistic head for a woman. A fighter the
   person brings (one made with create_character) is drawn as they made it.
+  - The woman's head is tuned down (0.91) and her neck carried thick into the traps (1.3), so she stands about 7.3
+    heads tall as the men do (she stood 6.66, a big head on a thin neck over a heroic shoulder).
 - **Two arenas in real places, a new kind of fight level.** `{ kind: 'place', place: 'casablanca' | 'rome' }`
   (`versus/versus-places.js`, a place a row) lays the fight on the geocube's side strip. The place's stage, built in
   3D, fills most of the picture: a set behind the lane and its paving under the fight. Behind it the place's backdrop

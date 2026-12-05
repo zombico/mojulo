@@ -42,7 +42,9 @@ export const WARRIORS_ROAD = row({
   // woman's the Saikyo body's female under the realistic head, the lofted body's codename: polygonizer/fighter-wiring)
   bodies: row({
     male: row({ form: 'realistic', physique: 'jacked' }),
-    female: row({ head: 'relational', animeBody: 'mizuki', muscleShirt: row({ definition: 1 }) }),
+    // (her head down to the men's count, about 7.3 heads, and her neck carried into the traps: the Saikyo frame under the
+    // realistic head stood at 6.66 heads, a big head perched on a thin neck over a heroic shoulder)
+    female: row({ head: 'relational', animeBody: 'mizuki', muscleShirt: row({ definition: 1 }), tune: row({ head: 0.91, neckGirth: 1.3 }) }),
   }),
 });
 

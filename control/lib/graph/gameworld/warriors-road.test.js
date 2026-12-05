@@ -43,7 +43,7 @@ describe('a fight\'s house game: Warrior\'s Road II', () => {
 
   it('rolls a man the realistic body jacked, a woman the Saikyo female under the realistic head; nothing for a non-person', () => {
     expect(houseBody(WARRIORS_ROAD_ID, asHero('male'))).toMatchObject({ form: 'realistic', physique: 'jacked' });
-    expect(houseBody(WARRIORS_ROAD_ID, asHero({ pole: 'female' }))).toMatchObject({ head: 'relational', animeBody: 'mizuki' });
+    expect(houseBody(WARRIORS_ROAD_ID, asHero({ pole: 'female' }))).toMatchObject({ head: 'relational', animeBody: 'mizuki', tune: { head: 0.91, neckGirth: 1.3 } });
     expect(houseBody(WARRIORS_ROAD_ID, { create: { as: 'beast' } })).toBeNull();
     // (a copy: the row is never handed out to be changed)
     const b = houseBody(WARRIORS_ROAD_ID, asHero('male'));
