@@ -1,7 +1,7 @@
 // CERES (gameworld/artesia.js): the world of Fable of Artesia, the rail's game, a megaworld chain of regions, each its own light,
 // each opened by the shard freed from the dragon of the one before.
 import { describe, it, expect } from 'vitest';
-import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RHAYU, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, COAST_COVE, CERES_ERA, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
+import { CERES, REGIONS, REGION_IDS, REGION_PLAINS, regionLevel, regionCube, ceresWorld, dragonKind, APPROACH, RAMBA, CERES_STORY, CERES_QUESTS, CERES_OPENING, CERES_FOLK, ceresApproach, COAST_COVE, CERES_ERA, CERES_BAND, CERES_ELITE, islandFolk, ceresIsland, CERES_ISLAND, CERES_SLICE } from './artesia.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { readGameworld } from './world.js';
 import { megaworldLaws, stampMegaworld } from './megaworld.js';
@@ -145,10 +145,10 @@ describe('the crossing from a freed dragon\'s lair to the next region', () => {
   });
 });
 
-// THE APPROACH (artesia.js APPROACH, world-map.js approachLevel): the game's first page, one block. Artesia comes up the
-// coast road in Seimos's saddle and gets down (the controls taught, dismount first), the goblins have the merchant Rhayu
-// at its far end (the first fight taught), and won, he thanks her (she is silent) and leads her on to the harbour village,
-// a quest step saying so
+// THE APPROACH (artesia.js APPROACH, world-map.js approachLevel): the game's first page, one block, a lesson a step.
+// Artesia comes ashore in the cove (the controls taught), climbs the cut to the crest, casts off her cloak at the goblins'
+// camp (the first fight taught) and goes on to the harbour village; her first order of business, the quest from the
+// start, is to free Ramba
 describe('the approach', () => {
   const L = ceresApproach({ geocube: { from: 'island-noon', palette: { seed: 3 } } }), lv = { grid: { tile: L.glyphs.tile, plan: L.glyphs.plan, segments: L.glyphs.segments }, sketch: L.glyphs.sketch, play: L.glyphs.play };
   it('one block walked, in its region\'s light: ashore in the cove, the crest, the ambush walked into, the road on', () => {
@@ -163,7 +163,7 @@ describe('the approach', () => {
     const E = gridEnds(lv), G = guideOf(lv, levelGrid(lv));
     expect(G.lessons.map((x) => x.fact)).toEqual(['move', 'look', 'jump', 'sprint']);
     expect(G.steps.map((x) => x.id)).toEqual(['crest', 'ambush', 'ambush-rest', 'road-on']);
-    expect(G.steps.at(-1).say).toBe(`Follow Rhayu to ${REGIONS[0].blocks[0]}`);
+    expect(G.steps.at(-1).say).toBe(`On to ${REGIONS[0].blocks[0]}`);
     // (the fights shown as where they are, never as what waits there: the HUD spoils no ambush)
     expect(G.steps.slice(1, 3).map((x) => x.say)).toEqual(['The coast road', 'The coast road']);
     // (the cove written: the ways and heights as COAST_COVE says, the arrival set out facing the crest, the jump's rock
@@ -209,27 +209,26 @@ describe('the approach', () => {
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (rows[r][c] === '#') expect(seen.has(`${r},${c}`), `${r},${c}`).toBe(true);
   });
 
-  it('Rhayu is in the cast and his story binds: at the ambush on its win, then at the harbour village; the quest on his flag', () => {
+  it('its story: the opening, the cloak cast off at the camp, and from the start the quest to free Ramba; Rhayu in no cast', () => {
     const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;
-    expect(W.characters.cast.rhayu).toEqual(RHAYU);
+    expect(W.characters.cast.rhayu).toBeUndefined();
+    expect(Object.keys(W.characters.cast)).toEqual(expect.arrayContaining(['casval', 'olric', 'ramba', 'amara']));
     expect(W.story).toEqual(CERES_STORY); expect(W.quests).toEqual(CERES_QUESTS);
     const G = readGameworld(W);
     expect(() => readGameQuests(W.quests, W.story)).not.toThrow();
-    const B = bindStory(G, gameStages(G), { castRefs: { rhayu: 'r' }, layout: { stageEnds, stageSpots, stageLane } });
-    expect(B.unplaced).toEqual([]); expect(B.unset).toEqual([]);
-    // (the opening a slideshow: the flow's, bound to no stage)
+    const B = bindStory(G, gameStages(G), { layout: { stageEnds, stageSpots, stageLane } });
+    expect(B.unplaced).toEqual([]);
+    // (the quest on from the start, done when Ramba is freed: the flag his rescue will set, none sets it yet)
+    expect(CERES_QUESTS[0].starts).toBeUndefined();
+    expect(B.unset).toEqual([{ quest: 'free-ramba', step: 1, flag: RAMBA.joins }]);
+    // (the opening a slideshow: the flow's, bound to no stage; she returns from exile, her first order Ramba)
     expect(CERES_STORY[0]).toMatchObject({ when: { slot: 'opening' }, slides: CERES_OPENING });
-    expect(B.bound).toEqual([
-      { id: 'robe-off', level: APPROACH.id, node: 'A', place: 'ambush' },
-      { id: 'rhayu-thanks', level: APPROACH.id, node: 'A', place: 'ambush' },
-      { id: 'rhayu-harbour', level: REGIONS[0].id, node: 'A', slot: 'before' },
-    ]);
-    // (the encounter walked into, a scene as she comes within 20 m of the ambush: the cloak cast off in it, once; the
-    // thanks on the fight's win)
-    const [open, thanks] = B.byStage[`${APPROACH.id}/A`].scenes;
-    expect([open.when.enter.r, open.if, thanks.when]).toEqual([20, { not: 'robe-off' }, { on: 'won:ambush-rest' }]);
-    expect(open.beats.filter((b) => b.do).flatMap((b) => [b.do].flat()).map((d) => Object.keys(d)[0])).toEqual(['walk', 'walk', 'stop', 'emit', 'stop']);
-    expect(open.beats.some((b) => b.do?.emit === 'flag:robe-off')).toBe(true);
+    expect(CERES_OPENING.map((x) => x.say).join(' ')).toMatch(/returns from exile.*free Ramba/);
+    expect(B.bound).toEqual([{ id: 'robe-off', level: APPROACH.id, node: 'A', place: 'ambush' }]);
+    // (the cloak cast off as she comes within 20 m of the camp, once, and no scene: the flag only)
+    const [open] = B.byStage[`${APPROACH.id}/A`].scenes;
+    expect([open.when.enter.r, open.if]).toEqual([20, { not: 'robe-off' }]);
+    expect(open.beats).toEqual([{ do: { emit: 'flag:robe-off' } }]);
     // (the creator's own story wins)
     expect(ceresWorld({ ...W, story: [], quests: [] }).story).toEqual([]);
   }, 60_000);
@@ -255,13 +254,10 @@ describe('the approach', () => {
     // (a band: each wave a group, two pressing in at a time, each aware of her within 20 m whichever way it faces)
     for (const e of g) expect(e.rule).toMatchObject({ mind: { group: { attackers: CERES_BAND.band.attackers, shareSight: true } }, near: { r: CERES_BAND.band.aware, back: 0 } });
     expect([...new Set(g.map((e) => e.rule.mind.group.id))]).toEqual([`band-${APPROACH.id}-ambush`, `band-${APPROACH.id}-ambush-rest`]);
-    // (and turned to Rhayu, the merchant they hold, as the level starts)
-    const rh = m.entities.find((e) => e.id === 'rhayu').transform.pos;
-    for (const e of g) { const p = e.transform.pos, to = Math.atan2(rh[1] - p[1], rh[0] - p[0]), off = Math.atan2(Math.sin(to - e.transform.heading), Math.cos(to - e.transform.heading)); expect(Math.abs(off)).toBeLessThan(0.01); }
     // (a level whose foes write their own band keeps it; every other level of Ceres's with foes is a band)
     for (const [id, Lv] of Object.entries(W.levels)) if (Lv.foes !== undefined) expect(Lv.foes.band, id).toMatchObject(CERES_BAND.band);
   });
-  it('its page: on foot in the exile\'s cloak, no fairy yet, the cloak cast off at the encounter; the second wave the one whose falls raise the win, Rhayu standing there', () => {
+  it('its page: on foot in the exile\'s cloak, no fairy and no guard yet, the cloak cast off at the camp, the second wave asleep till its turn', () => {
     const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;
     const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
     expect(m.mounts).toBeUndefined();
@@ -273,26 +269,27 @@ describe('the approach', () => {
     expect(hero.rule.combat).toMatchObject({ drawn: 'hero-in-exile', sheathed: 'hero-sheathed-in-exile' });
     expect(hero.wears).toEqual(['hero', 'hero-sheathed']);
     expect(m.events.reactions.filter((r) => r.on === 'flag:robe-off').map((r) => r.op)).toEqual(['wear', 'puff']);
-    // (no fairy on the road: Ramba joins at the harbour village)
-    expect(m.play.lights.find((l) => l.who === 'ramba')).toMatchObject({ joins: 'reached-harbour' });
+    // (no fairy on the road: Ramba joins once freed, and gives back her guard, the ward, held on his flag till then)
+    expect(m.play.lights.find((l) => l.who === 'ramba')).toMatchObject({ joins: 'freed-ramba' });
+    expect(hero.rule.guardHeld).toBe('flag-freed-ramba');
+    expect(W.loadout).toEqual({ held: { guard: RAMBA.joins } });
     const rest = m.entities.filter((e) => e.dormant && /^foe-/.test(e.id)).map((e) => e.id);
     expect(rest).toHaveLength(CERES_BAND.ambush[1]);
-    const won = m.play.cues.find((c) => c.id === 'won-ambush-rest');
-    expect(won).toMatchObject({ when: { gte: CERES_BAND.ambush[1] }, then: { emit: 'won:ambush-rest' } });
-    expect(m.play.cues.filter((c) => /^won-foe-/.test(c.id)).map((c) => c.when.down).sort()).toEqual(rest.sort());
-    expect(m.entities.some((e) => e.id === 'rhayu')).toBe(true);
-    // (the region after it: no horse on its first page, Rhayu at its start)
+    // (no moment waits on the fight's win now that Rhayu is parked: no win counted)
+    expect((m.play.cues ?? []).some((c) => /^won-/.test(c.id))).toBe(false);
+    expect(m.entities.some((e) => e.id === 'rhayu')).toBe(false);
+    // (the region after it: no horse on its first page)
     // (the game opens on the premise, a slideshow over it, then the coast road)
     const game = steps.find((x) => x.order?.flow?.steps?.opening).order;
     expect(game.flow.start).toBe('opening');
     expect(game.flow.steps.opening).toMatchObject({ kind: 'cutscene', slides: [...CERES_OPENING] });
-    // (its people the game's own, each settled to the figure the run makes of them: Artesia, in her exile's cloak, Olric
-    // and Casval, cut out of them when painted)
+    // (its people the game's own, each settled to the figure the run makes of them: Artesia, in her exile's cloak, cut
+    // out of it when painted)
     const people = game.flow.steps.opening.slides.flatMap((x) => [x.plate?.figure, x.plate?.crystal]).filter((G) => G?.who);
     expect(people.map((G) => G.ref)).toEqual(people.map((G) => steps.find((st) => st.ref === G.ref)?.ref));
-    expect(people.map((G) => G.ref.replace(/^g-/, ''))).toEqual(['hero-equipped', 'cast-olric', 'cast-casval', 'hero-equipped-skin-exile', 'hero-equipped-skin-exile']);
-    // (each stood on a stage built in 3D: Olric in the castle's hall, Casval's crystal in its dungeon, Artesia outside)
-    expect(CERES_OPENING.map((x) => x.plate.stage ?? null)).toEqual([null, 'meadow', 'hall', 'dungeon', 'road', 'shore']);
+    expect(people.map((G) => G.ref.replace(/^g-/, ''))).toEqual(['hero-equipped-skin-exile', 'hero-equipped-skin-exile']);
+    // (each stood on a stage built in 3D: the shore she lands on, the road home)
+    expect(CERES_OPENING.map((x) => x.plate.stage ?? null)).toEqual(['shore', 'road']);
     const L0 = steps.find((x) => x.key === `level-${REGIONS[0].id}-0`).order.manifest;
     expect(L0.mounts).toBeUndefined();
     // (every map page its region's map on M and its radar, in the game's look, gameworld/city-map.js planMap)
@@ -334,7 +331,7 @@ describe('the approach', () => {
       expect(tm.entities.filter((e) => /^folk-/.test(e.id)).length).toBeGreaterThan(3);
       expect(tm.play.quests.map((q) => q.name)).toContain(quest);
     }
-    expect(L0.entities.some((e) => e.id === 'rhayu')).toBe(true);
+    expect(L0.entities.some((e) => e.id === 'rhayu')).toBe(false);
   }, 120_000);
 
   it('is built as its slice: the coast road and Lagoona played to the dragon, the rest of the island on their horizons', () => {

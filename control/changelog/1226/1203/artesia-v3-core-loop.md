@@ -61,9 +61,9 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   - `faces` turns the foes near a cast member the story stands among them to face it as the level starts
     (`bandFaces`).
   - Absent, every foe keeps its own mind and no bytes move.
-- **Ceres's goblins are a band** on every level they stand on: two at a time, aware within 20 m, ringed at 6 m. On the
-  coast road they face Rhayu, the merchant they hold, until she comes. Before, they faced the spawn with a 30 m cone, so
-  she came over the crest unseen and they stood. Once seen, all of them swung at once.
+- **Ceres's goblins are a band** on every level they stand on: two at a time, aware within 20 m, ringed at 6 m.
+  Before, they faced the spawn with a 30 m cone, so she came over the crest unseen and they stood. Once seen, all of
+  them swung at once.
 - **Characters may keep their baked light on a seventh-generation land** (`characters.direction.light: 'baked' |
   'rig'`, `characters.js` `LIGHTS`). With `'baked'` each level carries `castLight: false` (`runner.js` `levelBaked`),
   and the form page lights none of its bodies with the cast rig (`world-scene.js`). They stand as the sixth generation
@@ -85,11 +85,16 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   sketch's cube, and a new glyph level in a world a geocube paints (its `glyphs.era`, written by design_game), where
   none is named. A map already made keeps its render, and `era: 'gen-6'` asks for the painted one.
 - The coast road's trees are the realistic crown: fewer and fuller, so the smoke stands clear from the crest.
-- The ward waits for Amara. A world's loadout can hold gear back on a story flag (`loadout.held: { guard: <flag> }`):
+- **The opening, simplified to its lessons.** The story's one beat: Artesia returns from exile, and her first order of
+  business is to free Ramba. The opening is two slides (the shore at dawn, the road home) where it was the premise in
+  six. The merchant Rhayu is parked: in no cast, with no moment, the coast road's band facing no one. The cloak is cast
+  off at the camp with no scene, and the quest "Free Ramba" is on from the start, done on `freed-ramba`.
+- **The ward waits for Ramba.** A world's loadout can hold gear back on a story flag (`loadout.held: { guard: <flag> }`):
   until the flag is set or carried in, the guard does not go up, so neither its pose nor its prop shows. Ceres holds
-  Artesia's ward on `freed-amara`, so the coast road and Lagoona are fought with the sword alone until Amara is freed
-  from Letzo's ice. The practice room keeps the ward to try.
-- In progress: the heart piece at the cart. No glider: the hero has none today (her page lowers no glide), and no way
+  Artesia's ward on `freed-ramba`: the old soldier gives back her guard when she frees him. Ramba joins on that flag,
+  no longer on reaching the harbour village. Amara, freed later in Letzo's ice, brings back her magic. The practice
+  room keeps the ward to try.
+- In progress: the drowned ruins, the goblin chief and his lantern (Ramba's rescue), the heart pieces. No glider: the hero has none today (her page lowers no glide), and no way
   in the world needs one.
 - **Gates.**
   - **Machine:**
@@ -104,7 +109,7 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
     - A Ceres world takes the feel's kit (`from: 'feel'`, the ward its sword's guard, the spin in its moves) unless the
       creator writes an arsenal; the coast road's goblins stand at the kit's minion health.
     - A band reads and refuses its words, and turns its foes to the one it holds. Ceres's coast road goblins are two
-      groups (the ambush and the second wave), two attackers each, aware within 20 m, each facing Rhayu. On the
+      groups (the ambush and the second wave), two attackers each, aware within 20 m. On the
       runtime headless: from 25 m behind them nothing; from 19 m the fight turns on her, two press in and the third holds
       the ring at about 6.5 m.
     - Ceres's cube and every region's is on gen-7 (a creator's era wins), its direction `light: 'baked'` and inked; a
@@ -118,10 +123,13 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       the reading. A new map sketch's cube, and a new glyph level's, is stamped gen-7, and its page reads gen-7. A kit's
       map, a cube that names its era, and a level the stored world already holds are left as they are. An era on a map
       no cube paints is refused.
+    - Ceres's cast has no Rhayu and its story binds the cloak's flag alone; the quest to free Ramba is on from the start
+      and nothing sets its flag yet (the rescue is next). The coast road's hero holds the guard on `flag-freed-ramba`,
+      and Ramba's light waits on the same flag.
     - A loadout reads and refuses `held`, and one that only holds gear back carries every weapon as before. A held guard
       puts the flag's var on the pilot and in the play, carried in. The page hears the guard's press only once the var
       is set, and a page with no held guard carries none of it. The coast road's built order holds the guard on
-      `flag-freed-amara`.
+      `flag-freed-ramba`.
     - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved. With the smoke: 178
       files, 18 byte pins, all passing.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.

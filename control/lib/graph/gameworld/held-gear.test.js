@@ -38,8 +38,8 @@ describe('the gear held back', () => {
     expect(free).toContain("guard: __k('guard')");
   });
 
-  it('Artesia\'s ward waits for Amara, freed in Letzo\'s ice; the creator\'s own loadout wins', () => {
-    expect(ceresWorld({ seed: 2 }).loadout).toEqual({ held: { guard: 'freed-amara' } });
+  it('Artesia\'s ward waits for Ramba, freed from the goblin chief\'s lantern; the creator\'s own loadout wins', () => {
+    expect(ceresWorld({ seed: 2 }).loadout).toEqual({ held: { guard: 'freed-ramba' } });
     expect(ceresWorld({ seed: 2, loadout: { slots: { melee: 1 } } }).loadout).toEqual({ slots: { melee: 1 } });
   });
 });
