@@ -191,8 +191,6 @@ export const SIDE_MAP_FOES = Object.freeze({
 export const SIDE_MAP_FIRST_FOES = Object.freeze(['hardhat', 'hardhat', 'hopfrog', 'shellgun', 'ram', 'batwing', 'hardhat', 'ironhorn', 'shellgun', 'batwing', 'bunker', 'prickle']);
 
 /** How each way of playing is said on the co-star's pick. */
-/** How each FULL POWER form is said on the pick: every power the game would hand out, from the start. */
-const FULL_ABOUT = 'Every power from the start: Galaxy Boy in all his Galaxy Gear (the air dash, the Galaxy Shot, Galaxy Crush); Astro Girl in her red galaxy with every Star Saber ability.';
 const COSTAR_ABOUT = Object.freeze({ buster: 'The arm cannon: tap to shoot, hold to charge.', saber: 'The saber: press to cut, again for the string.' });
 
 /** The rail's game in a dimension: the words to write on a gameworld (see the header). */
@@ -229,15 +227,17 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     style: { geocube: PLATFORMER_CUBE },
     // (the frame graded vivid: a mascot platformer is saturated, scene/channels/grade.js)
     grade: 'vivid',
-    ui: { theme: sideMap ? SIDE_MAP_LOOK : PLATFORMER_LOOK },
+    // (a side map's look keeps its own colours, the navy and cyan of a robot hero's visor, over the world's palette)
+    ui: { theme: sideMap ? SIDE_MAP_LOOK : PLATFORMER_LOOK, ...(sideMap ? { colour: 'theme' } : {}) },
     front, flow,
     // (the CHARACTER SELECT: the co-star's pick, asked as a game starts and before each level after: who goes, the hero or
     // the co-star; setup.js, the page's `pilot`)
-    // (each its picture: the hero left, the co-star right, the runner giving `hero` and `costar` the refs they stand as,
-    // setup.js setupArt); then, where either has a FULL POWER form (herobots.js FULL_POWER), the POWER it goes in: as it
-    // starts, or every power the game would hand out (side-map/level.js stands the form: `<pilot>-full`)
-    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', hint: 'Who goes into the level', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name, art: 'hero' }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name, art: 'costar' }] } },
-      ...(FULL_POWER[heroId] || FULL_POWER[costarId] ? [{ id: 'power', ask: 'Choose your power', hint: 'Regular, or every power from the start', from: { options: [{ id: 'regular', name: 'Regular', about: 'As the hero starts: powers are earned.' }, { id: 'full', name: 'Full Power', about: FULL_ABOUT }] } }] : [])] } } : {}),
+    // (each its picture: the hero left, the co-star right, the screen halved between them, the runner giving `hero` and
+    // `costar` the refs they stand as, setup.js setupArt); then, where either has a FULL POWER form (herobots.js
+    // FULL_POWER), the POWER it goes in, asked in a popup over the heroes (`as: 'popup'`), its words alone: Regular, as
+    // it starts, or Fully Powered, every power the game would hand out (side-map/level.js stands the form: `<pilot>-full`)
+    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name, art: 'hero' }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name, art: 'costar' }] } },
+      ...(FULL_POWER[heroId] || FULL_POWER[costarId] ? [{ id: 'power', ask: 'Select Mode', as: 'popup', from: { options: [{ id: 'regular', name: 'Regular' }, { id: 'full', name: 'Fully Powered' }] } }] : [])] } } : {}),
   };
   return { dimension, level, words, turn: PLATFORMER_TURN[dimension], says: `${POLES[pole].name} as ${D.after}: ${D.says}${C ? `, ${H.name} and ${C.name} its co-stars` : ''}`,
     ...(C ? { costar: { herobot: costarId, name: C.name, variant: C.variant } } : {}) };

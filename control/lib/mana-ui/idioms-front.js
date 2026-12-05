@@ -72,9 +72,9 @@ export const FRONT_IDIOMS = {
     example: { title: 'Play', modes: { bind: 'modes' } },
   },
   'pick-screen': {
-    kind: 'screen', about: 'one choice before a level (a difficulty, a character, a squad, a kit), one screen a choice: what is asked and how far along the choices it is, what was chosen before it, the rows beside the one in focus (its words, its figures); `faces` lays the rows as a grid of faces (`columns` of them), a row with `art` its picture, large; a row that cannot be taken says why; a choice of several marks its rows and is confirmed',
-    reads: 'title, ask, hint, step, steps, chosen: [{ label, value }], rows: [{ id, name, tag?, gun? (drawn as its wireframe), art? (its picture, an image address), about?, stats?: [{ label, value, max }], mark?, disabled?, why?, then }], faces, columns, many, short, shortWhy, why, confirm', emits: 'a row\'s then; confirm on continue (a choice of several)',
-    params: ['title', 'ask', 'hint', 'step', 'steps', 'chosen', 'rows', 'faces', 'columns', 'many', 'short', 'shortWhy', 'why', 'confirm'],
+    kind: 'screen', about: 'one choice before a level (a difficulty, a character, a squad, a kit), one screen a choice: what is asked and how far along the choices it is, what was chosen before it, the rows beside the one in focus (its words, its figures); `faces` lays the rows as a grid of faces (`columns` of them), a row with `art` its picture, large; a row that cannot be taken says why; a choice of several marks its rows and is confirmed; `halves` a choice of two with pictures (a hero or a co-star): the frame shared between them, each side its picture whole with its name and words, chosen by its side; `popup` the question of a pick asked in a modal over the pick before it (`under`: that pick\'s rows, its choice marked, drawn behind and not to be moved through), its rows the modal\'s',
+    reads: 'title, ask, hint, step, steps, chosen: [{ label, value }], rows: [{ id, name, tag?, gun? (drawn as its wireframe), art? (its picture, an image address), about?, stats?: [{ label, value, max }], mark?, disabled?, why?, then }], faces, halves, columns, many, short, shortWhy, why, popup, popupHint, under: [{ name, art?, mark? }], confirm', emits: 'a row\'s then; confirm on continue (a choice of several)',
+    params: ['title', 'ask', 'hint', 'step', 'steps', 'chosen', 'rows', 'faces', 'halves', 'columns', 'many', 'short', 'shortWhy', 'why', 'popup', 'popupHint', 'under', 'confirm'],
     node: screen({ title: P('title'), place: 'full' }, [{ use: 'stack', props: { gap: 'loose' }, children: [
       // what is asked, and how far along the choices this one is
       { use: 'stack', props: { dir: 'row', align: 'apart', fit: 'wrap' }, children: [
@@ -85,7 +85,19 @@ export const FRONT_IDIOMS = {
       { use: 'each', props: { dir: 'row', rows: P('chosen'), row: { use: 'badge', props: { value: { format: '{label} · {value}' }, variant: 'muted' } } } },
       // why the game sent the player back here (a load that failed, a choice that cannot stand)
       { use: 'text', props: { value: P('why'), role: 'label', tone: 'miss' }, when: P('why') },
-      { use: 'split', props: { ratio: 'even' }, children: [
+      // (behind a popup: the pick before it as it was, its choice marked, still and not moved through)
+      { use: 'each', when: P('popup'), props: { dir: 'row', rows: P('under'), row: { use: 'window', children: [{ use: 'stack', props: { align: 'center', gap: 'normal' }, children: [
+        { use: 'portrait', props: { name: I('name'), size: 'xl', src: I('art'), caption: false }, when: I('art') },
+        txt(I('name'), 'display'),
+        { use: 'badge', props: { value: I('mark'), variant: 'strong' }, when: I('mark') },
+      ] }] } } },
+      // (a choice of two halves the frame: each side its picture, its name and its words, taken by its side)
+      { use: 'grid', id: 'rows', when: P('halves'), props: { variant: 'halves', cells: P('rows'), columns: 2, cell: { use: 'stack', props: { align: 'center', gap: 'normal' }, children: [
+        { use: 'portrait', props: { name: I('name'), size: 'xl', src: I('art'), caption: false } },
+        txt(I('name'), 'display'),
+        { use: 'text', props: { value: I('about') }, when: I('about') },
+      ] } }, on: { accept: I('then') } },
+      { use: 'stack', unless: P('popup'), children: [{ use: 'split', unless: P('halves'), props: { ratio: 'even' }, children: [
         { use: 'window', props: { title: { word: 'choose' } }, children: [
           { use: 'list', id: 'rows', unless: P('faces'), props: { rows: P('rows'), row: { use: 'stack', props: { dir: 'row', align: 'apart' }, children: [
             // (a row that is a gun is drawn as its wireframe beside its name: a picture before a word)
@@ -112,9 +124,16 @@ export const FRONT_IDIOMS = {
           { use: 'text', props: { value: { pick: 'rows.about' } }, when: { pick: 'rows.about' } },
           { use: 'each', props: { rows: { pick: 'rows.stats' }, row: { use: 'bar', props: { label: I('label'), value: I('value'), max: I('max') } } }, when: { pick: 'rows.stats' }, unless: { frame: 'portrait' } },
         ] }] },
-      ] },
-      { use: 'stack', props: { dir: 'row' }, children: [{ use: 'button', props: { label: { word: 'continue' }, disabled: P('short'), why: P('shortWhy') }, when: P('many'), on: { accept: P('confirm') } }, back] },
-    ] }]),
+      ] }] },
+      { use: 'stack', props: { dir: 'row' }, unless: P('popup'), children: [{ use: 'button', props: { label: { word: 'continue' }, disabled: P('short'), why: P('shortWhy') }, when: P('many'), on: { accept: P('confirm') } }, back] },
+    ] },
+    // THE POPUP: a pick asked over the one before it, its question, its rows (each its name and what it means); back
+    // closes it onto the pick under it
+    { use: 'window', props: { variant: 'popup' }, when: P('popup'), children: [{ use: 'stack', props: { gap: 'normal' }, children: [
+      txt(P('popup'), 'title'),
+      { use: 'text', props: { value: P('popupHint'), role: 'label' }, when: P('popupHint') },
+      { use: 'list', id: 'rows', props: { rows: P('rows'), row: { use: 'stack', props: { gap: 'tight', align: 'start' }, children: [txt(I('name'), 'heading'), { use: 'text', props: { value: I('about'), role: 'caption' }, when: I('about') }] } }, on: { accept: I('then') } },
+    ] }] }]),
     example: { title: 'The Vale', ask: 'Choose your squad', hint: 'Two go in. The rest hold the gate.', step: 2, steps: 3, chosen: [{ label: 'Difficulty', value: 'Hard' }], rows: { bind: 'pick.rows' }, faces: true, many: true, short: { bind: 'pick.short' }, shortWhy: 'Pick at least one', why: '', confirm: { emit: 'pick:confirm' } },
   },
   'character-select': {

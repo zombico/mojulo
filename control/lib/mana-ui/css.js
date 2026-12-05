@@ -194,6 +194,18 @@ export function manaCss(scope = '.mana-root') {
     `${s} .mana-window .mana-window:not([data-variant=ghost]){border-width:${v('rule-w')};border-radius:calc(${v('radius')} * .6);padding:${u(9)} ${u(12)}}`,
     `${s} .mana-window[data-variant=inset]{border-style:dashed}`,
     `${s} .mana-window[data-variant=ghost]{background:transparent;border-color:transparent;padding:0}`,
+    // a POPUP: over its screen at the centre, all under it dimmed, arriving with a pop
+    `${s} .mana-window[data-variant=popup]{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:20;max-width:min(90%,${u(900)});padding:${u(24)} ${u(48)};border-color:${v('accent')};box-shadow:0 0 0 100vmax color-mix(in srgb,${v('shade')} 60%,transparent),0 0 ${u(36)} color-mix(in srgb,${v('accent')} 50%,transparent);animation:mana-popup calc(${v('dur')} * 1.6) cubic-bezier(.2,1.4,.4,1) both}`,
+    `${s} .mana-window[data-variant=popup]{min-width:min(90%,${u(560)});text-align:start}`,
+    `${s} .mana-window[data-variant=popup]>.mana-stack>.mana-text[data-role=title]{color:${v('accent')};text-transform:${v('case')};letter-spacing:.06em;text-align:center}`,
+    // (and the pick behind it: each of its options a still half, the one chosen lit)
+    `${s} .mana-each[data-dir=row]:has(>.mana-window .mana-portrait[data-size=xl]){gap:${u(18)};flex:1}`,
+    `${s} .mana-each[data-dir=row]>.mana-window:has(.mana-portrait[data-size=xl]){flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(${u(560)},68vh);text-align:center}`,
+    `${s} .mana-each[data-dir=row]>.mana-window:has(.mana-portrait[data-size=xl]):not(:has(.mana-badge)){opacity:.4;filter:saturate(.5)}`,
+    `${s} .mana-each[data-dir=row]>.mana-window:has(.mana-badge){outline:${v('rule-w')} solid ${v('accent')};box-shadow:0 0 ${u(28)} color-mix(in srgb,${v('accent')} 45%,transparent)}`,
+    `${s} .mana-each[data-dir=row]>.mana-window .mana-text[data-role=display]{font-size:${ts(TYPE.title)};margin:0}`,
+    `${s} .mana-each[data-dir=row]>.mana-window .mana-portrait[data-size=xl] :is(.mana-art,.mana-ph){width:auto;height:min(${u(400)},44vh);aspect-ratio:4/5;max-width:100%}`,
+    `@keyframes mana-popup{from{opacity:0;scale:.82}to{opacity:1;scale:1}}`,
     `${s} .mana-stack{display:flex;flex-direction:column;gap:${u(12)};min-width:0}`,
     `${s} .mana-stack[data-dir=row]{flex-direction:row;align-items:center}`,
     `${s} .mana-stack[data-fit=wrap]{flex-wrap:wrap}`, `@container (max-width:640px){${s} .mana-stack[data-dir=row][data-fit=stack]{flex-direction:column;align-items:stretch}}`,
@@ -248,6 +260,15 @@ export function manaCss(scope = '.mana-root') {
     `${s} .mana-more{font-size:${t('caption')};color:${v('mid')};text-align:center}`,
     `${s} .mana-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:${u(6)}}`,
     `${s} .mana-cell{border:${v('rule-w')} solid ${v('soft')};min-height:${u(51)};padding:${u(6)} ${u(9)} ${u(6)} ${pl(24)};font-size:${t('body')}}`,
+    // HALVES (a choice of two, a hero beside a co-star): the frame shared between them, each side a stage of its own; the
+    // side in focus lit in the accent and glowing at its rim, the other held back, dimmed; the picture whole, its height
+    // the frame's
+    `${s} .mana-grid[data-variant=halves]{gap:${u(18)};flex:1;min-height:0;align-items:stretch}`,
+    `${s} .mana-grid[data-variant=halves]>.mana-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:${u(18)};min-height:min(${u(560)},68vh);border-color:${v('line')};background:linear-gradient(180deg,transparent,color-mix(in srgb,${v('accent2')} 10%,transparent));opacity:.5;filter:saturate(.55);transition:opacity ${v('dur')} ${v('ease')},filter ${v('dur')} ${v('ease')},box-shadow ${v('dur')} ${v('ease')};text-align:center;cursor:pointer}`,
+    `${s} .mana-grid[data-variant=halves]>.mana-cell[data-st=focus]{opacity:1;filter:none;translate:none;color:${v('ink')};border-color:${v('accent')};background:linear-gradient(180deg,color-mix(in srgb,${v('accent')} 6%,transparent),color-mix(in srgb,${v('accent')} 20%,transparent));box-shadow:0 0 0 1px ${v('accent')},0 0 ${u(28)} color-mix(in srgb,${v('accent')} 45%,transparent),inset 0 0 ${u(40)} color-mix(in srgb,${v('accent')} 18%,transparent)}`,
+    `${s} .mana-grid[data-variant=halves]>.mana-cell::before{content:none!important}`,
+    `${s} .mana-grid[data-variant=halves] .mana-portrait[data-size=xl] :is(.mana-art,.mana-ph){width:auto;height:min(${u(400)},44vh);aspect-ratio:4/5;max-width:100%}`,
+    `${s} .mana-grid[data-variant=halves] .mana-text[data-role=display]{font-size:${ts(TYPE.title)};margin:0}`,
     `${s} .mana-tree{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(${u(165)},1fr));gap:${u(28)}}`,
     `${s} .mana-tier{display:flex;flex-direction:column;gap:${u(12)};justify-content:center}`,
     `${s} .mana-node{border:${v('rule-w')} solid ${v('line')};font-size:${t('body')};background:${v('paper')}}`,

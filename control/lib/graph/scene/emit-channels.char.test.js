@@ -1191,6 +1191,9 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // lands a clanging hero's blow on a foe mid-swing (the spark kept, no lock, no block: the foe is not defending), and a
 // guard raised before its first block comes down when let go (`blockT` unset read as none). A hero without `clang` and a
 // guard that has blocked run as before; every fixture that embeds the controllable runtime re-pinned with it.
+// Re-pinned 2026-12-04 (Galaxy Boy's character select): the game UI runtime's sheet and kernel the page inlines gain the
+// grid's halves, the window's popup and the pick screen's popup (a pick asked over the one before it); every fixture
+// that inlines mana-ui (brawl, mission, briefing, lesson, seat-lobby, holo) re-pinned with it.
 describe('emitThreeWorld characterization (byte-level pin over the fixture matrix)', () => {
   it.each(EMIT_FIXTURES.map(([name]) => name))('%s emits byte-identically', (name) => {
     const [, opts] = EMIT_FIXTURES.find(([n]) => n === name);

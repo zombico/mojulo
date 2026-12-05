@@ -110,6 +110,11 @@ describe('a turn, stepped', () => {
   it('a pick kept for the game is asked once: held by the save it is never asked again, and back steps past it', () => {
     const K = turnOf({ ...STEP, picks: [{ ...STEP.picks[0], keep: 'game' }, STEP.picks[1]] });
     expect(readTurn({ kind: 'level', picks: [{ id: 'a', keep: 'run', from: { options: ['x', 'y'] } }] }).join('\n')).toMatch(/keep is how long the choice lasts: level .* or game/);
+    // (a pick asked as a popup over the one before it: never the first, and carried by the turn)
+    expect(readTurn({ kind: 'level', picks: [{ id: 'a', from: { options: ['x', 'y'] } }, { id: 'b', as: 'popup', from: { options: ['p', 'q'] } }] })).toEqual([]);
+    expect(readTurn({ kind: 'level', picks: [{ id: 'a', as: 'popup', from: { options: ['x', 'y'] } }] }).join('\n')).toMatch(/the first pick has none/);
+    expect(readTurn({ kind: 'level', picks: [{ id: 'a', from: { options: ['x', 'y'] } }, { id: 'b', as: 'modal', from: { options: ['p', 'q'] } }] }).join('\n')).toMatch(/as is how the pick is asked: screen .* or popup/);
+    expect(turnOf({ kind: 'level', picks: [{ id: 'a', from: { options: ['x', 'y'] } }, { id: 'b', as: 'popup', from: { options: ['p', 'q'] } }] }).picks[1].as).toBe('popup');
     // a first turn asks both, and says which choice lasts
     const first = walkTurn(K, [{ pick: 'hard' }, { pick: 'ash' }], {}, ctx).at(-1);
     expect(keptPicks(K, first)).toEqual({ difficulty: 'hard' });
