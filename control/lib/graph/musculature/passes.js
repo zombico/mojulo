@@ -82,6 +82,9 @@ export function densify(P0, { around, rings, grain = 0.011, domes = [] }) {
   const P = bindOf(P0), Q = resamplePart(P, () => 1, { around, rings }), cage = smoothCage(P);
   let stations = Q.stations.map((x) => ({ ...x, points: Object.fromEntries(Q.slots.map((sl, j) => [sl, cage(x.u, j / around).map(r6)])) }));
   const blend = { ...Q.bind.blend, ...smoothShares(P, Q, around) }, own = { [Q.bind.bone]: 1 }, origins = {}, caps = { ...Q.caps };
+  // (a painted part's dome bands wear its end band's paint: keyed by ring pair, a dome's own bands had none and fell back
+  // to the part's group, a tank's bare shoulder capped in the top's cloth; unpainted, nothing added)
+  const bands = Q.bandGroups ? { ...Q.bandGroups } : null;
   const centre = (x) => scl(Q.slots.reduce((a, sl) => add(a, x.points[sl]), [0, 0, 0]), 1 / Q.slots.length);
   for (const end of domes) {
     const pole = Q.caps?.[end]; if (!pole) continue;
@@ -103,9 +106,13 @@ export function densify(P0, { around, rings, grain = 0.011, domes = [] }) {
     }
     // (the pole at the dome's apex: a flat cap's, on its ring's centre, would fold the fan back down under the dome)
     caps[end] = add(C, up).map(r6); origins[end] = C; blend[end] = blend[E.id] ?? own;
+    if (bands) {
+      const N1 = end === 'back' ? stations[1] : stations[stations.length - 2], row = bands[end === 'back' ? `${E.id}-${N1.id}` : `${N1.id}-${E.id}`];
+      if (row) { const chain = [E, ...dome]; for (let k = 0; k + 1 < chain.length; k++) bands[end === 'back' ? `${chain[k + 1].id}-${chain[k].id}` : `${chain[k].id}-${chain[k + 1].id}`] = [...row]; }
+    }
     stations = end === 'back' ? [...dome.reverse(), ...stations] : [...stations, ...dome];
   }
-  const out = { ...Q, stations, ...(Q.caps ? { caps } : {}), bind: { ...Q.bind, blend } };
+  const out = { ...Q, stations, ...(Q.caps ? { caps } : {}), ...(bands ? { bandGroups: bands } : {}), bind: { ...Q.bind, blend } };
   ORIGIN.set(out, origins);
   return out;
 }
