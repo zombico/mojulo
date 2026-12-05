@@ -1399,7 +1399,17 @@ export const FACE_ETHNICITIES = Object.freeze(Object.keys(FACE_BUCKETS));
 /** the ethnicities a roll draws from when none is named: every base population, and the mixed */
 const BASE_ETHNICITIES = Object.keys(FACE_BUCKETS).filter((k) => FACE_BUCKETS[k].ancestry);
 export const ROLLED_ETHNICITIES = Object.freeze([...BASE_ETHNICITIES, 'mixed']);
-const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 'beauty', 'age', 'fit', 'scalp', 'stylize'];
+const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 'beauty', 'age', 'fit', 'scalp', 'stylize', 'forehead', 'ears', 'brow'];
+/** the realistic face's direct shapes, each −1 … 1 over the rolled face (absent, the roll as it was): `forehead` the
+ * frontal bulb forward (+, toward the brow's line in three-quarter view) or back (−), by up to FACE_FOREHEAD_REACH head heights (~9 mm);
+ * `ears` the ear's size, × (1 + FACE_EARS_REACH · ears) about its middle (head-relational.js earPart's `earSize`); `brow`
+ * the brow ridge, softer and flatter (−) or stronger (+): its peak's projection by FACE_BROW_REACH.projection head heights
+ * (~1.4 mm, as the deep-set eye's) and its radius by FACE_BROW_REACH.radius */
+const FACE_FOREHEAD_REACH = 0.04, FACE_EARS_REACH = 0.3, FACE_BROW_REACH = Object.freeze({ projection: 0.006, radius: 0.25 });
+function shapedRelations(rel, f) {
+  if (f.forehead === undefined && f.ears === undefined && f.brow === undefined) return rel;
+  return { ...rel, ...(f.brow !== undefined ? { browProjection: (rel.browProjection ?? RELATIONS.browProjection) + FACE_BROW_REACH.projection * f.brow, brow: Math.max(0.3, (rel.brow ?? RELATIONS.brow) + FACE_BROW_REACH.radius * f.brow) } : {}), ...(f.forehead !== undefined ? { forehead: (rel.forehead ?? 0) + FACE_FOREHEAD_REACH * f.forehead } : {}), ...(f.ears !== undefined ? { earSize: 1 + FACE_EARS_REACH * f.ears } : {}) };
+}
 /** THE FACE'S OWN FIT (head-relational.js solveTune: the skin's masses tuned so it lands on its composed relations, as the
  * studies show it; the pole's tune serves a face near its pole, close but not exact). Solved once at mint (~45 s) and
  * stamped, `fit: { tune, of }`, `of` the fingerprint of the relations it was solved for: a face whose words have changed
@@ -1427,6 +1437,9 @@ function realisticFaceErrors(f) {
   if (f.character !== undefined && !(Array.isArray(f.character) && f.character.length === 2 && f.character.every((v) => Number.isFinite(v) && v >= -1 && v <= 1))) errs.push('face.character: [soft −1 … angular 1, delicate −1 … strong 1]');
   if (f.accent !== undefined && f.accent !== false && !FACE_SHAPES[f.accent]) errs.push(`face.accent: false or a feature (${FACE_FEATURES.join(', ')})`);
   if (f.nose !== undefined && !(Number.isFinite(f.nose) && f.nose >= -1 && f.nose <= 1)) errs.push('face.nose: −1 (short and flat) … 1 (long and pointed)');
+  if (f.forehead !== undefined && !(Number.isFinite(f.forehead) && f.forehead >= -1 && f.forehead <= 1)) errs.push('face.forehead: −1 (sloping back from the brow) … 1 (full, forward over the brow)');
+  if (f.brow !== undefined && !(Number.isFinite(f.brow) && f.brow >= -1 && f.brow <= 1)) errs.push('face.brow: −1 (a soft, flat brow ridge) … 1 (a strong one), over the rolled face\'s');
+  if (f.ears !== undefined && !(Number.isFinite(f.ears) && f.ears >= -1 && f.ears <= 1)) errs.push('face.ears: −1 (small) … 1 (large), the ear\'s size over the rolled face\'s');
   if (f.beauty !== undefined && !(Number.isFinite(f.beauty) && f.beauty >= 0 && f.beauty <= 1)) errs.push('face.beauty: 0 (every roll at its full reach) … 1 (the population\'s mean)');
   if (f.age !== undefined && !(Number.isFinite(f.age) && f.age >= FACE_AGE.range[0] && f.age <= FACE_AGE.range[1])) errs.push(`face.age: years, ${FACE_AGE.range.join(' … ')} (the roll is the person at ${FACE_AGE.prime})`);
   // (the scalp's cut by word, in place of the one the face rolls: a style, or a groom on one)
@@ -1445,6 +1458,8 @@ export function realisticFaceOf(hero) {
   const e = f.ethnicity ?? 'western';
   const C = composeFace({ sex, seed: f.seed ?? 1, ...(Array.isArray(e) ? { parents: Object.fromEntries(e.map((x) => [x, 1])) } : { bucket: e }), beauty: f.beauty ?? HERO_FACE.beauty,
     ...(f.age !== undefined ? { age: f.age } : {}), ...(f.character ? { character: f.character } : {}), ...(f.accent !== undefined ? { accent: f.accent } : {}), ...(f.nose !== undefined ? { nose: f.nose } : {}), ...(f.want ? { want: f.want } : {}) , ...(laws >= 19 ? { laws } : {}) });
+  // (the direct shapes over the roll, before the fit is read: a stamp is for the relations they make)
+  C.relations = shapedRelations(C.relations, f);
   // (its own fit when the stamp is for these relations: under laws 22 the relations the laws lay on them, faceFitRelations)
   if (f.fit?.tune && f.fit.of === relationsPrint(faceFitRelations(C.relations, sex, laws))) C.tune = f.fit.tune;
   // (a laws-22 face with no fit of its own wears its sex's base, hero-relational-head.js HEAD_BASE)

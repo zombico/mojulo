@@ -1080,7 +1080,10 @@ const EAR_FOLD = -0.22, EAR_LOBE = -0.26, EAR_LOBE_FREE = 14, EAR_LOBE_ATTACHED 
 export function earPart(P, rel, s, baseX) {
   const R = { ...RELATIONS, ...rel };
   const sg = s === 'L' ? -1 : 1;
-  const zEye = P[`eye${s}`].z, zSa = zEye + R.earTop * (P.g.z - zEye), zSba = P.sn.z + R.earBottom;
+  const zEye = P[`eye${s}`].z;
+  let zSa = zEye + R.earTop * (P.g.z - zEye), zSba = P.sn.z + R.earBottom;
+  // (`earSize`, opt-in, not in RELATIONS: the ear scaled about its own middle, its width with its height; absent, as it was)
+  if (Number.isFinite(rel?.earSize) && rel.earSize !== 1) { const mid = (zSa + zSba) / 2; zSa = mid + (zSa - mid) * rel.earSize; zSba = mid + (zSba - mid) * rel.earSize; }
   const t = (R.earTilt * Math.PI) / 180, ct = DM.cos(t), st = DM.sin(t);
   const Hear = (zSa - zSba) / ct;                                   // the outline's unit height, along the leaning axis
   // THE EAR'S THREE PIECES, each a flat frame, meeting along shared lines: the CONCHA lies on the head (the bowl's
