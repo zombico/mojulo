@@ -120,13 +120,13 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   - **A captain on a map** (`world-map.js` `captain`, the foe kind `captain`): where a world map names the first zone's
     captain's band, the gate fight is `{ captain: 1, ...band }`, as written. The casting call stands the captain as the
     elite's body at a mini-boss's rank, so his health and poise are a mini-boss's. A map with no `captain` is as it was.
-  - **A lantern on a held weapon** (a foe entry's `lantern: '#rrggbb'`, on a foe that holds a weapon; its figure's
-    `lantern`, `scene/channels/controllable/lantern.js`): a small iron lantern on a short chain from the weapon's
-    higher end (a staff's head held up), swinging as the hand moves, a light of that colour burning in it with a soft
-    glow. When its bearer falls it breaks, and its light goes up out of it in motes. A page whose figures carry none
-    carries none of its script.
+  - **A lantern hung behind a shoulder** (a foe entry's `lantern: '#rrggbb'`; its figure's `lantern`,
+    `scene/channels/controllable/lantern.js`): a small iron lantern on a short chain from a hook behind the shoulder
+    away from its weapon hand, so its swings never meet it, swinging as the body moves, a light of that colour burning
+    in it with a soft glow. When its bearer falls it breaks, and its light goes up out of it in motes. A page whose
+    figures carry none carries none of its script.
   - **Lagoona's drowned ruins**: the captain, Ceres's orc with the spiked staff at a mini-boss's health (72 where an
-    elite has 42 on the built page), with his two goblins and nothing more; the lantern on his staff burns Ramba's blue,
+    elite has 42 on the built page), with his two goblins and nothing more; the lantern behind his shoulder burns Ramba's blue,
     and breaks as he falls, as Ramba is freed.
 - In progress: the heart pieces. Found 12-05: a gen-7 page ships the painted map it hides (about a
   quarter of the coast road's page), and draws it until its own land is up. No glider: the hero has none today (her page lowers no glide), and no way
