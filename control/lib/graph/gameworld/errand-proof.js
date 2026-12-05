@@ -47,9 +47,10 @@ function visit(manifest, store, bag, walk, events = []) {
   const pump = (list) => { B.processEvents(s, list); let w = B.watchEvents(s); while (w.length) { B.processEvents(s, w); w = B.watchEvents(s); } };
   pump([]);
   for (const e of events) pump([e]);
-  // (a point to HOLD at, { at, hold: <job id> }: arrived, the key held down 2 s on the bus's timers, then let go)
+  // (a point to HOLD at, { at, hold: <job id>, secs? }: arrived, the key held down on the bus's timers past the job's own
+  // hold, `secs` (jobsified.js SHIFTS: a fire's 3 s), and never under 2 s, then let go)
   // (a point is [x, y, z], or { at, hold }: an array has an .at of its own, so it is told apart by being one)
-  const holds = new Map(walk.filter((w) => !Array.isArray(w) && w?.hold).map((w) => [w.at, w.hold]));
+  const holds = new Map(walk.filter((w) => !Array.isArray(w) && w?.hold).map((w) => [w.at, { job: w.hold, ticks: Math.max(20, Math.ceil(((w.secs ?? 0) + 0.5) * 10)) }]));
   const pts = [spawn, ...walk.map((w) => (Array.isArray(w) ? w : w.at)), spawn];
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.4));
@@ -59,8 +60,8 @@ function visit(manifest, store, bag, walk, events = []) {
       prev = z.prev; pump(z.events);
       if (s.log.some((r) => typeof r.type === 'string' && r.type.startsWith('errand:done:'))) break;
     }
-    const job = holds.get(b);
-    if (job) { pump([{ type: `shift:hold:${job}` }]); for (let k = 0; k < 20; k++) pump(B.tickTimers(s, 0.1)); pump([{ type: `shift:let:${job}` }]); }
+    const H = holds.get(b);
+    if (H) { pump([{ type: `shift:hold:${H.job}` }]); for (let k = 0; k < H.ticks; k++) pump(B.tickTimers(s, 0.1)); pump([{ type: `shift:let:${H.job}` }]); }
   }
   return { bag: Object.fromEntries(Object.entries(s.vars).filter(([k]) => k.startsWith('held:bag:'))), log: s.log.map((r) => r.type) };
 }
@@ -81,7 +82,7 @@ export function proveErrands(world, manifests) {
       // (a desk's is on foot: walked to its building's door)
       const events = [...(Tk ? [{ type: `app:sub:${Tk.app}` }, { type: `app:take:${E.id}` }] : []), ...(Sh.mode === 'desk' ? [] : [{ type: 'mounted', rider: 'hero', mount: Sh.cabs[0] }])];
       const mode = Sh.mode ?? 'route', unload = Sh.unload?.at ?? Sh.depot;
-      const walk = mode === 'dig' ? [] : mode === 'desk' ? [Sh.depot] : mode === 'mow' ? Sh.stops.slice(0, Math.ceil(Sh.stops.length * (Sh.goal ?? 0.85))).map((q) => q.at) : mode === 'sweep' ? Sh.stops.map((q) => q.at) : mode === 'haul' ? [Sh.site.at] : mode === 'collect' ? Sh.stops.slice(0, Sh.load).map((q) => ({ at: q.at, hold: E.id })) : Sh.stops.map((q) => ({ at: q.at, hold: E.id }));
+      const walk = mode === 'dig' ? [] : mode === 'desk' ? [Sh.depot] : mode === 'mow' ? Sh.stops.slice(0, Math.ceil(Sh.stops.length * (Sh.goal ?? 0.85))).map((q) => q.at) : mode === 'sweep' ? Sh.stops.map((q) => q.at) : mode === 'haul' ? [Sh.site.at] : mode === 'collect' ? Sh.stops.slice(0, Sh.load).map((q) => ({ at: q.at, hold: E.id, secs: Sh.hold })) : Sh.stops.map((q) => ({ at: q.at, hold: E.id, secs: Sh.hold }));
       // (a job that asks for papers, a licence: held, as if bought at the forger)
       const papers = Tk?.needs?.item ? { [`held:bag:${Tk.needs.item}`]: 1 } : {};
       // (one taken at a faction's HQ: checked in there, its call come)

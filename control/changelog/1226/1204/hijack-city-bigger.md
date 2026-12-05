@@ -33,4 +33,6 @@
 - **A city played wide sends its jobs all over it.** A job's stops were drawn from the district's walked-in shops, and
   played with `round: 2` those stand along three of its streets. The bin round laid 6 of its 8 piles, and the bus
   route, the ambulance and fire calls, the courier run and the mail round laid none. Played wide, its shopfronts are its
-  places as well, so every Jobsified job is laid again, its stops across the city.
+  places as well, so every Jobsified job is laid again, its stops across the city, and the ambulance and fire calls
+  with them (the wide city has their station). The errand proof holds each stop for its job's own hold (a fire's 3 s),
+  where it held every one for 2 s.

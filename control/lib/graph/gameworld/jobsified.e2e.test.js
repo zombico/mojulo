@@ -151,8 +151,9 @@ describe('Hijack City\'s driving jobs, laid', () => {
   it('each is on Jobsified; the guide leads each when it is taken; the errand proof drives each to its pay', () => {
     expect(phoneUi(level).apps.map((a) => [a.name, a.tasks.map((t) => t.id)])).toEqual([['TaskFu', ['fare']], ['Jobsified', ['bin-round', 'heavy-haul', 'bus-route', 'street-sweeping', 'groundskeeping', 'dig-and-load', 'movers', ...['ambulance-calls', 'fire-calls'].filter((id) => job(id)), 'courier-run', 'mail-round']], ['Placeholder Staffing', ['office-temp']], ['CityLine 311', ['pothole', 'fence', 'park-litter']]]);
     const g = cityGuide(level);
-    // (the delivery orders' two: taken at the HQ, its first truck; its call come, the HQ)
-    expect(g.rounds.map((r) => g.steps[r.at].id)).toEqual(['clock-bin-round', 'clock-heavy-haul-1', 'clock-bus-route', 'clock-street-sweeping', 'clock-groundskeeping', 'clock-dig-and-load', 'clock-office-temp', 'clock-movers', 'clock-materials-1', 'hq-materials', 'clock-courier-run', 'clock-mail-round', 'order-pothole', 'order-fence', 'order-park-litter']);
+    // (the delivery orders' two: taken at the HQ, its first truck; its call come, the HQ; the emergency calls where the
+    // district has the station they are laid from)
+    expect(g.rounds.map((r) => g.steps[r.at].id)).toEqual(['clock-bin-round', 'clock-heavy-haul-1', 'clock-bus-route', 'clock-street-sweeping', 'clock-groundskeeping', 'clock-dig-and-load', 'clock-office-temp', 'clock-movers', 'clock-materials-1', 'hq-materials', ...['ambulance-calls', 'fire-calls'].filter((id) => job(id)).map((id) => `clock-${id}`), 'clock-courier-run', 'clock-mail-round', 'order-pothole', 'order-fence', 'order-park-litter']);
     const P = proveErrands(world, lastStageManifests(steps));
     for (const id of ['bin-round', 'heavy-haul', 'bus-route', 'street-sweeping', 'groundskeeping', 'dig-and-load', 'office-temp', 'materials', 'courier-run', 'mail-round', ...['ambulance-calls', 'fire-calls'].filter((x) => job(x))]) expect(P.find((x) => x.errand === id), JSON.stringify(P.find((x) => x.errand === id))).toMatchObject({ proved: true });
   });
