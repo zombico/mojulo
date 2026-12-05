@@ -5,7 +5,7 @@
 // the hero stomps; the side scroller's bestiary is the herobot's language on animals and the game's mascot critters, a
 // world reads it; the same map, the same foes.
 import { describe, it, expect } from 'vitest';
-import { sideMapPlaced, sideMapEnds, grownFoe, sideFoe, travellingWeapon, FACING_IN, FOE_STATURE, FOE_SHOT } from './cast.js';
+import { sideMapPlaced, sideMapEnds, grownFoe, sideFoe, travellingWeapon, dodgeFaults, DODGE, FOE_WIND, FACING_IN, FOE_STATURE, FOE_SHOT } from './cast.js';
 import { sideMapOf } from './scene.js';
 import { platformerGame, SIDE_MAP_FOES } from '../platformer-game.js';
 import { BOTS, DRONES } from '../bots.js';
@@ -94,5 +94,21 @@ describe('the side map\'s foes', () => {
     expect(travellingWeapon(shot, 1)).toBe(shot);
     const e = { id: 'f', team: 'foes', rule: { collideHeight: 0.5 }, body: { scale: 1 }, weapon: { fireClass: 'sight', damage: 10 } };
     expect(sideFoe(e, 1.67).weapon.eye).toBeCloseTo(FOE_SHOT.eye * FOE_STATURE * 1.67, 2);
+  });
+  it('everything is dodgeable: the opening\'s foes\' rounds travel, slow, wound up, a volley with gaps; a hitscan flagged', () => {
+    const G = galaxy(), [stage] = gameStages(G);
+    const refs = Object.fromEntries(Object.keys(G.foes).map((k) => [k, `gb-foes-${k}`]));
+    const extra = (ends) => hostileCast(G, stage.level, ends, { refs, hero: true });
+    const m = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', extra }).args.manifest;
+    const armed = m.entities.filter((e) => e.team === 'foes' && e.weapon);
+    expect(armed.length).toBeGreaterThan(0);
+    expect(dodgeFaults(m.entities)).toEqual([]);
+    for (const e of armed) expect(e.weapon.windup).toBeGreaterThanOrEqual(DODGE.windup);
+    expect(travellingWeapon({ fireClass: 'sight' }, 1).windup).toBe(FOE_WIND);
+    expect(travellingWeapon({ fireClass: 'sight', windup: 1 }, 1).windup).toBe(1);
+    const says = dodgeFaults([{ id: 'x', team: 'foes', weapon: { fireClass: 'sight' } }, { id: 'y', team: 'foes', weapon: { ...travellingWeapon({ fireClass: 'sight' }, 1), burst: 3, burstRof: 20 } }, { id: 'h', team: 'heroes', weapon: { fireClass: 'sight' } }]);
+    expect(says.some((s) => s.startsWith('x:') && /hitscan/.test(s))).toBe(true);
+    expect(says.some((s) => s.startsWith('y:') && /gap/.test(s))).toBe(true);
+    expect(says.some((s) => s.startsWith('h:'))).toBe(false);
   });
 });

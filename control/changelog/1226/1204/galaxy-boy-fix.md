@@ -81,3 +81,9 @@ beside them, then a second screen with two words for the power.
   charges faster and further. The bunker lobs mortar rounds in pairs that burst where they land. The wasp weaves high
   and dives from far, and the gnat dives often, short and quick. The bot still plays the opening stage through them to
   the boss.
+- Everything a foe does is dodgeable (side-map principle 39). A foe's gun can now wind up (`windup` in
+  `worlds/controllable/combat-ranged.js`): each shot waits that long, and the foe's tell (a bot's lit eyes, `tell.js`)
+  rises while it waits. A volley winds up once, then fires at its rate. On the side map every foe gun winds up
+  (`FOE_WIND` in `side-map/cast.js`, unless the gun names its own), on top of its rounds already travelling slower
+  than the hero runs. `dodgeFaults` measures the law against its `DODGE` numbers: rounds must travel (no hitscan),
+  be slow enough, be wound up, and leave a gap between a volley's rounds. The opening stage's foes pass it.

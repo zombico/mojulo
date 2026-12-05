@@ -20,7 +20,9 @@
  *   bossPlace(layout, id) → { id, at, heading, zone, span }   the last room's boss: in from its far wall, on its floor,
  *                  facing in; `span` its room's floor between its walls
  *   grownFoe(entity, stature) → the entity at the side map's game scale (FOE_STATURE)
- *   sideFoe(entity, stature) → grown, and its gun's rounds TRAVELLING (travellingWeapon: FOE_SHOT, FOE_LOB), dodged
+ *   sideFoe(entity, stature) → grown, and its gun's rounds TRAVELLING (travellingWeapon: FOE_SHOT, FOE_LOB), wound up
+ *                  first (FOE_WIND), dodged
+ *   dodgeFaults(entities) → [says]   where a foe's harm is not dodgeable (DODGE: it travels, slow enough, wound up)
  *
  * Pure: no dice. The same map, the same foes.
  */
@@ -57,14 +59,38 @@ export function grownFoe(e, stature) {
  * `cooldown` s), FOE_LOB an arc (a lobber's); each flies over and under z = 0 (`noGround`, the map's floors its colliders)
  * and through the foes before it (`passTeam`), in its colour (the page draws it in the shot's look, index.js).
  */
+/** A foe gun's WIND-UP on a side map (s, combat-ranged.js `windup`): every shot is meant this long first, its tell (the
+ * bot's lit eyes, tell.js) rising the while, so no round leaves unannounced. A gun's own `windup` stands. */
+export const FOE_WIND = 0.6;
 export const FOE_SHOT = Object.freeze({ speed: 7, size: 0.2, life: 3.2, cooldown: 1.6, eye: 0.55, color: 0xff4a1a });
 export const FOE_LOB = Object.freeze({ speed: 9, angle: 50, gravity: 14, size: 0.2, splash: 0.6, life: 3, cooldown: 2.4, eye: 0.7, color: 0xffa030 });
 const round = (w, R, H, lob) => ({
   ...w, fireClass: 'lob', lobAngle: lob ? R.angle : 0, projectileSpeed: R.speed, projectileGravity: lob ? R.gravity : 0, projRadius: R.size,
   splashRadius: lob ? R.splash : 0, fuse: R.life, cooldown: R.cooldown, armTime: 0.1, smokeTrail: false, eye: w.eye > 0 ? w.eye : r3(R.eye * H),
   ...(w.cooldown > 0 ? { cooldown: w.cooldown } : {}),
-  fxColor: R.color, fxScale: R.size, noGround: true, passTeam: true, foeRound: true,
+  fxColor: R.color, fxScale: R.size, noGround: true, passTeam: true, foeRound: true, windup: w.windup > 0 ? w.windup : FOE_WIND,
 });
+
+/**
+ * EVERYTHING IS DODGEABLE (the side map's foes, principle 39): a foe's harm MAKES ITS WAY to the hero and is SEEN coming.
+ * A round travels (never a hitscan line: a beam, where one comes, shows its line before it burns), slower than the hero
+ * runs, and is wound up first (its tell rising); a volley's rounds come apart, a gap between each to slip through.
+ *   DODGE        { speed (m/s, the fastest round), windup (s, the least), gap (s, the least between a volley's rounds) }
+ *   dodgeFaults(entities) → [says]   each foe's gun that breaks it, by its id; none, every shot is dodgeable
+ */
+export const DODGE = Object.freeze({ speed: 10, windup: 0.4, gap: 0.15 });
+export function dodgeFaults(entities) {
+  const out = [];
+  for (const e of entities ?? []) {
+    const w = e?.team === 'foes' ? e.weapon : null;
+    if (!w) continue;
+    if (w.fireClass !== 'lob') { out.push(`${e.id}: its gun strikes at once (a hitscan line): a round must travel`); continue; }
+    if (!(w.projectileSpeed <= DODGE.speed)) out.push(`${e.id}: its round flies ${w.projectileSpeed} m/s, past the ${DODGE.speed} a hero outruns`);
+    if (!(w.windup >= DODGE.windup)) out.push(`${e.id}: its shot is wound up ${w.windup ?? 0} s, under the ${DODGE.windup} s it must be seen coming`);
+    if (w.burst > 1 && !(1 / (w.burstRof || 8) >= DODGE.gap)) out.push(`${e.id}: its volley's rounds ${(1 / (w.burstRof || 8)).toFixed(2)} s apart, under ${DODGE.gap} s: no gap to slip through`);
+  }
+  return out;
+}
 /** A foe's gun as a side map fires it: its hitscan a travelling round, its lob a real arc; a body with none, as it was. */
 export function travellingWeapon(w, height) {
   if (!w || w.foeRound) return w;

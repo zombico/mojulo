@@ -240,6 +240,13 @@ The cake is `control/lib/graph/gameworld/side-map/cake.js` (the materials), `tex
     SIDE_JAMB): segments on the same module, chunky notches that never pass the kicking plane, a string course every few
     courses, a bracket under each rest.
 
+39. **Everything is dodgeable.** A foe's harm makes its way to the hero and is seen coming. A round travels, never a
+    hitscan line, and slower than the hero runs, so it is jumped, dashed past or outrun; every shot is wound up first,
+    the foe's tell (a bot's lit eyes) rising the while; a volley's rounds come apart, with a gap to slip through; a
+    charge braces before it comes, a dive circles before it falls; and a beam, where one comes, shows its line before it
+    burns. The law is measured: `dodgeFaults` and its `DODGE` numbers (`control/lib/graph/gameworld/side-map/cast.js`),
+    the wind-up a foe gun's `windup` (`worlds/controllable/combat-ranged.js`) and its tell `tell.js`.
+
 The look is dealt over a laid map by `control/lib/graph/gameworld/side-map/dress.js`: the setting a premise names, a
 place a zone, the palette, the bays, the peeks, the threads, the marks, the foreshadowing and the backdrop, as data the
 build paints from.
