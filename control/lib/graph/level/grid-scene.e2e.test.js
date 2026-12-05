@@ -1,6 +1,7 @@
 import { pageLight, shadowToLight } from '../scene/page-light.js';
 import { describe, it, expect } from 'vitest';
 import { resolveWorldScene } from '../worlds/world-scene.js';
+import { emitThreeWorld } from '../scene/scene-three.js';
 
 // A GLYPH MAP built whole through the kit's own builder (the map world kind): a crossing, a bend, an end and a building
 // on one page, and its laws, measured on the page as built, say it is one walkable level.
@@ -54,6 +55,11 @@ describe('a glyph map, built', () => {
     const far = P7.faces.filter((f) => f.group === 'isekai:ridge');
     expect(Math.max(...far.flatMap((f) => f.corners.map((c) => Math.hypot(c[0] - 36, c[1] + 24))))).toBeGreaterThan(500);
     expect(P7.faces.some((f) => f.group === 'isekai:cloud')).toBe(false);
+    // (and its page ships one map: none of the painted groups the form draws in their place, the payload keeping them for
+    // what reads faces on the server; the world waits for the form land, its only ground, scene-three.js formDrops)
+    const page7 = emitThreeWorld({ ...P7, inline: true });
+    for (const g of [...P7.form.land.hides, ...P7.form.land.far]) expect(page7.includes(`"name":"${g}"`)).toBe(false);
+    expect(P7.faces.some((f) => f.group === 'isekai:ground')).toBe(true);
     // (gen-6: the painted read, its first tile's far ring round the map, no form)
     const { payload: P6 } = await resolveWorldScene({ ref: 'glyph-gen6', manifest: { kind: 'map', level: level('gen-6') } });
     expect(P6.form).toBeUndefined();

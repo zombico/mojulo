@@ -6689,7 +6689,7 @@ ${distort ? distortViewScript(weightless ? { weightless } : {}) : ''}${rupa ? sm
 ${hangarHook}  __msHookParams();${seats && seats.join === 'lobby' ? `
   if (__SEATS.open) { __SEATS = __SK.step(__SEATS, __seatFrame()); __seatStrip(); }   // (the lobby's seats, taken while the world is held)` : ''}
   if (dt > 0 && !window.__mojFreeze${landHold ? ' && window.__formReady' : ''}) {   // a menu up freezes the world (interact-channel)${landHold ? `
-    // (and a lean land, form.land.lean: the world waits for the form render's land, the only ground on the page)` : ''}
+    // (and a form land: the world waits for the form render's land, the only ground the page sends, scene-three.js)` : ''}
     ${commanderStep}__CW.stepWorld(__world, inputOverride || ${seats ? '__withSeats(__readInput())' : '__readInput()'}, dt, { ground: __ground${driveSurface ? ', surface: __surface' : ''}${driveSurface && driveSurface.pads ? ', padAt: __pad' : ''} });${tempo ? `
     const wdt = dt * __CW.tempoScale(__world);   // the world clock: the bodies and their effects on the world's step, the camera on the real one
     // a moment that fires cues the live shoot plan's shot waiting on it (on: 'tempo:<what fired it>'): the impact cam
