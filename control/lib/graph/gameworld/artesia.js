@@ -19,6 +19,7 @@
  *                           approachLevel), a lesson a step: ashore in the cove (the controls taught), up the cut to the
  *                           crest, down to the goblins' camp (the first fight taught), and on to Lagoona
  *   CERES_OPENING         the opening in two slides: Artesia returns from exile; her first order, to free Ramba
+ *   CERES_ENDING          the demo's close in two slides: the storm drake freed; the road on, the end of the demo
  *   RHAYU, CASVAL, OLRIC, RAMBA, AMARA   the merchant (parked: in no cast for now), the prince, the court mage and the
  *                           two fairies, cast members in words (the hero door's pages)
  *   CERES_STORY, CERES_QUESTS   the opening, the cloak cast off at the camp, and the quest from the start: free Ramba
@@ -133,8 +134,16 @@ export const CERES_OPENING = f([
   f({ say: 'Cast out of Ceres by a false prince, Artesia returns from exile.', plate: f({ hour: 'dawn', far: CITADEL(0.5, 0.22), ranks: 2, sea: true, ground: 'sand', stage: 'shore', figure: f({ kind: 'guard', at: -0.45, size: 0.44, who: 'hero' }) }) }),
   f({ say: 'Her first order of business: free Ramba, the old soldier of her guard, taken by the goblins of the coast.', plate: f({ hour: 'dawn', far: CITADEL(0.1, 0.4), ranks: 2, road: true, wood: true, stage: 'road', figure: f({ kind: 'guard', at: -0.15, size: 0.26, who: 'hero', view: 'back-three-quarter' }) }) }),
 ]);
+// (THE ENDING: the demo's close, a slideshow played after the storm drake's lair is cleared and before the end card,
+// game/flow.js: the drake loosed into the storm over the sea, Artesia watching from the shore; then the road on to the
+// citadel, the rest of the journey still to come)
+export const CERES_ENDING = f([
+  f({ say: 'The chains break. The storm drake, first of the bound dragons of Ceres, climbs free into the storm.', plate: f({ hour: 'storm', far: CITADEL(0.35, 0.18), ranks: 2, sea: true, ground: 'rock', stage: 'shore', dragons: 1, figure: f({ kind: 'guard', at: -0.4, size: 0.4, who: 'hero', view: 'back-three-quarter' }) }) }),
+  f({ say: 'The road to the citadel goes on. This is the end of the demo: thank you for playing.', plate: f({ hour: 'dusk', far: CITADEL(0.1, 0.4), ranks: 2, road: true, wood: true, stage: 'road', figure: f({ kind: 'guard', at: -0.15, size: 0.26, who: 'hero', view: 'back-three-quarter' }) }) }),
+]);
 export const CERES_STORY = f([
   f({ id: 'ceres-opening', when: f({ slot: 'opening' }), slides: CERES_OPENING }),
+  f({ id: 'ceres-ending', when: f({ slot: 'ending' }), slides: CERES_ENDING }),
   // (she starts in her own outfit: no cloak worn home and cast off, 12-05; the exile's outfit is one she earns, below)
   // (RAMBA FREED, her first order done: the goblin captain who holds the drowned ruins (Lagoona's first zone's gate
   // fight, the elite with his spiked staff) has kept the old soldier shut in a lantern; the captain down, the lantern
@@ -497,6 +506,7 @@ export const CERES_FRONT = Object.freeze({
   tagline: 'Free the bound dragons of Ceres',
   menu: Object.freeze(['continue', 'play', 'levels', 'options', 'credits']),
   credits: Object.freeze({}),
+  end: Object.freeze({ text: 'The storm drake is free' }),
   stage: Object.freeze({ composition: 'hero-pose', subjects: Object.freeze(['hero']) }),
 });
 const eraCube = (G) => (G === undefined || G === null ? G : typeof G === 'string' ? { from: G, era: CERES_ERA } : G.era === undefined ? { ...G, era: CERES_ERA } : G);

@@ -16,7 +16,8 @@
  *   a boss kept to its ROOM (rule.boss.room, [y0, y1, z0, z1]: a castle's boss on its lane) takes no move while the pilot
  *                 is out of it, its first `first` seconds after the pilot comes in, and stands on its room's floor (the
  *                 height it stood at, `bossS.floor`) unless a flight takes it up; one MET there (rule.boss.meet) is not on
- *                 the HUD (state.bosses) till the pilot first comes into its room (a lair reached down a cave run)
+ *                 the HUD (state.bosses) till the pilot first comes into its room (a lair reached down a cave run), and
+ *                 says so then on the bus, `boss:met:<id>` (its entrance)
  *   a human boss  (rule.boss.kind 'human', its mind a boss's: rank and phases, mind.js) fights as its mind fights between
  *                 its moves; every `tempo` seconds of its phase it takes one of the phase's moves by weight, and while the
  *                 move's tell and hazards run it is planted, facing the aim (its rule held for the step), a charge carried
@@ -579,6 +580,21 @@ export function buildBoss(E) {
       return s;
     };
   })(E.createWorld);
+
+  // the bus hears a boss MET (`meet`) the first time the pilot comes into its room (castFacts, wrapped): `boss:met:<id>`,
+  // its entrance (a HUD's banner of its name); a boss not met so says nothing
+  const baseFacts = E.castFacts;
+  if (baseFacts) E.castFacts = function castFacts(state, prev) {
+    const out = baseFacts(state, prev);
+    if (!state.bossHazards) return out;
+    for (const e of state.entities) {
+      if (!(e.rule && e.rule.boss && e.rule.boss.meet && e.bossS)) continue;
+      const key = '__met:' + e.id, was = prev ? prev[key] : undefined, cur = !!e.bossS.met;
+      out.prev[key] = cur;
+      if (was === false && cur) out.events.push({ type: 'boss:met:' + e.id, entity: e.id });
+    }
+    return out;
+  };
 
   E.stepWorld = function stepWithBoss(state, input, dt, hooks) {
     if (!state.bossHazards) return step(state, input, dt, hooks);

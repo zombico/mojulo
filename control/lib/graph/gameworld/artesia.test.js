@@ -531,13 +531,25 @@ describe('Ceres\'s demo runs on to the storm dragon', () => {
     expect(m.game.mechanics.find((x) => x.kind === 'fail-on-death')).toMatchObject({ hits: expect.any(Number) });
     expect(m.game.mechanics.find((x) => x.kind === 'collect').pickups).toEqual([{ item: ISLAND_LAIR[R.id].find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }]);
     expect(m.game.wins).toContainEqual({ type: 'grant', slice: 'bag', item: R.shard, count: 1 });
+    // (its blows twice a goblin's touch; its name a banner as she first comes into the lair; her hearts and her draught
+    // on its key as on the way here, so she can drink it mid-fight)
+    const { BOSS_BLOW } = await import('./foes.js');
+    const touch = m.game.mechanics.find((x) => x.kind === 'fail-on-death').hits;
+    expect(m.events.reactions).toContainEqual({ on: `hit:${hero.id}`, match: { by: 'foe-boss-1' }, do: 'inc', var: 'hp', by: touch - BOSS_BLOW, min: 0 });
+    expect(BOSS_BLOW).toBe(2 * touch);
+    expect(m.events.hud).toContainEqual({ on: 'boss:met:foe-boss-1', text: boss.rule.boss.name, slot: 'center', ttl: 2.6 });
+    expect(m.events.grammar).toBeTruthy();
+    expect(m.manaHud).toBeUndefined();
+    expect(m.game.mechanics).toContainEqual({ kind: 'bag', slice: 'bag' });
+    expect(m.play.items['healing draught']).toMatchObject({ kind: 'consumable' });
+    expect(m.play.cues).toContainEqual({ id: 'quick-item', when: { on: 'quick-item' }, then: { use: 'healing draught' } });
   }, 120_000);
 });
 
 // CERES'S START SCREEN (CERES_FRONT): press any key, then the title with Artesia posed large and its menu; New Game plays
 // the opening
 describe('Ceres opens on its start screen', () => {
-  it('an attract screen, then the title over Artesia, before any level; the creator\'s own front wins', async () => {
+  it('an attract screen, then the title over Artesia, before any level; the ending and its end card after the lair; the creator\'s own front wins', async () => {
     const { CERES_FRONT } = await import('./artesia.js');
     const W = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }).world;
     expect(W.front).toEqual(CERES_FRONT);
@@ -545,6 +557,12 @@ describe('Ceres opens on its start screen', () => {
     expect(g.front).toMatchObject({ press: CERES_FRONT.press, tagline: CERES_FRONT.tagline, menu: [...CERES_FRONT.menu], stage: { composition: 'hero-pose' } });
     expect(g.flow.start).toBe('attract');
     expect(g.flow.steps.title.on).toMatchObject({ play: 'opening', continue: '$continue', levels: 'levels' });
+    // (the dragon's lair cleared: the ending's two slides, then the end card that says so)
+    const { CERES_ENDING } = await import('./artesia.js');
+    expect(g.front.end).toEqual({ text: CERES_FRONT.end.text });
+    expect(g.flow.steps.play.on.won[0]).toEqual({ when: 'complete', go: 'ending' });
+    expect(g.flow.steps.ending).toMatchObject({ kind: 'cinematic', next: 'end' });
+    expect(g.flow.steps.ending.slides.map((x) => x.say)).toEqual(CERES_ENDING.map((x) => x.say));
     expect(ceresWorld({ id: 'c', seed: 2, front: { press: true } }).front).toEqual({ press: true });
   }, 120_000);
 });

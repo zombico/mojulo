@@ -130,7 +130,7 @@ import { seatCraft, craftPilot } from '../skyscape/craft.js';
 import { battleRoster, laidBattles, PARTY_SLICE, BAG_SLICE, BAG_START } from './battles.js';
 import { chestsPer, CHEST_SLICE } from './chests.js';
 import { mergeExtras, libraryFigure, fieldFigure, stand } from './stage-figures.js';
-import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf, bandFaces, withFoeHits } from './foes.js';
+import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf, bandFaces, withFoeHits, bossBlow, bossEntrance } from './foes.js';
 import { LAIR, LAIR_RUN, lairBossOf, withoutLairBoss, lairStage, lairArena, readLairRun } from './lair.js';
 import { streetLevel } from './brawl-cast.js';
 import { readTheme } from '../../mana-ui/theme.js';
@@ -3163,17 +3163,26 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   // the chase faced on the boss: behind the hero on the line from it, low, its look lifted toward it
   // (on a cave run, only while she stands in the lair, `faceIn`: scene/channels/controllable/face-in.js)
   const camera = { ...P.camera, ...(actionOrbit ? { steer: 'orbit', ...ACTION_ORBIT } : {}), ...L.camera, ...(run ? { faceIn: { id: boss.id, y: LAIR_RUN.room.slice(0, 2) } } : { face: boss.id }) };
-  const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
+  // (its blows weighed, twice a foe's touch, foes.js bossBlow; met down a cave run, its name a banner as she comes in)
+  const hero = fighter ? fighter.entity : A.entity;
   // (won by the boss down: on a cave run its band in the hall is not the page's to clear; its niche's find picked up into
   // the bag. Lost as a fight in the field is, foes.js withFoeHits: the level's hp, each hit she takes its share)
   const game = { levelRef: ref, mechanics: withFoeHits([{ kind: 'defeat-all', who: run ? 'foe-boss-*' : 'foe-*', count: 1, label: 'Down' }, ...(run?.find ? [{ kind: 'collect', into: 'bag', pickups: [{ item: run.find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }] }] : [])], { bar: !!genreHero(G) }), fall: { mode: 'respawn' } };
+  // (her items and her HUD as on the way here, a field level's: the quick item on its key and the bag, inventory.js, so
+  // a draught is drunk mid-fight; her hearts, hud-grammar.js, where her genre's row asks)
+  const inv = heroRef && !pilot ? rowInventory(G, game.mechanics) : null;
+  if (inv?.mechanics.length) game.mechanics = [...game.mechanics, ...inv.mechanics];
+  const grammar = heroRef && !pilot ? levelGrammar(G, game.mechanics, { quick: inv?.quick ?? null, theme: interfaceLook(G).theme }) : null;
+  const inputs = [...(P.events?.inputs ?? []), ...(mechanics?.inputs ?? []), ...(inv?.inputs ?? [])];
+  const events = { ...(P.events || {}), ...(inputs.length ? { inputs } : {}), ...(grammar ? { grammar } : {}),
+    reactions: [...(P.events?.reactions ?? []), bossBlow(hero.id, boss)], ...(run ? { hud: [...(P.events?.hud ?? []), bossEntrance(boss)] } : {}) };
   // (the keys its world's ways keep here, levels.js mapPlan: GRANTED as the boss is brought down, the game channel's
   // `wins`, into the bag; a freed dragon's shard, the next region's way in: artesia.js. A lair that keeps none, as before)
   const keys = map?.keys ?? [];
   if (keys.length) Object.assign(game, { wins: keys.map((item) => ({ type: 'grant', slice: 'bag', item, count: 1 })), produces: { events: [{ type: 'grant', slice: 'bag' }] } });
-  const play = X?.play ? mergePlay(mechanics?.play, X.play) : mechanics?.play;
+  const play0 = X?.play ? mergePlay(mechanics?.play, X.play) : mechanics?.play, play = inv ? mergePlay(play0, inv.play) : play0;
   let manifest = armLevel(G, { ...stage.manifest, title: name, ...(play ? { play } : {}), ...(audio ? { audio } : {}),
-    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures, ...(X?.figures ?? {}) }, entities: [fighter ? fighter.entity : A.entity, ...part.entities, ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}),
+    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures, ...(X?.figures ?? {}) }, entities: [hero, ...part.entities, ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}),
     game, ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf() });
   if (!manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, vitals: vitalsOf(G) }) };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends: { spawn, heading, exit: spawn.slice() } };

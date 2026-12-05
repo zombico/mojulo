@@ -680,6 +680,15 @@ export function withFoeHits(mechanics, { bar = false } = {}) {
   return [...mechanics.slice(0, -1), death, ...mechanics.slice(-1)];
 }
 
+/** A BOSS'S BLOW, weighed: what each of a counting boss's blows (`counts`) that lands on the hero takes of the level's
+ * hp, twice a foe's touch (LEVEL_GOAL.hit), so a boss is felt as the worst thing in the level. `bossBlow(player, boss)`
+ * the bus reaction that takes the rest over the touch the hit already cost (fail-on-death's `hits`), matched on the
+ * boss that dealt it (the hit's `by`); and its ENTRANCE, `bossEntrance(boss)`: its name as a banner the first time the
+ * pilot comes into its room (a boss MET there, `meet`: worlds/controllable/boss.js `boss:met:<id>`). */
+export const BOSS_BLOW = 2 * LEVEL_GOAL.hit;
+export function bossBlow(player, boss) { return { on: `hit:${player}`, match: { by: boss.id }, do: 'inc', var: 'hp', by: -(BOSS_BLOW - LEVEL_GOAL.hit), min: 0 }; }
+export function bossEntrance(boss) { return { on: `boss:met:${boss.id}`, text: boss.rule.boss.name, slot: 'center', ttl: 2.6 }; }
+
 /** The TARGET RIM's colour (the World page's rim of light round the foe the hero targets): the world's accent, its
  * juice's trail palette, rounded; a world with none, a warm white. */
 export function targetRimOf(G) {

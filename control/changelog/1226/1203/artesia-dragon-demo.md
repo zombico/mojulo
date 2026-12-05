@@ -22,3 +22,14 @@
 - **A start screen before anything loads.** Ceres opens on "Press any key", then its title: Artesia posed large on the
   hero-pose card, the game's name set huge behind her, its tagline and its menu (Continue, New Game, Levels, Options,
   Credits). New Game plays the opening (`CERES_FRONT`, the light shell's `front`). The creator's own front wins.
+- **An ending after the dragon.** Clearing the storm drake's lair plays Ceres's ending, two slides in the story's
+  `ending` slot (`CERES_ENDING`): the drake climbing free into the storm, then the road on to the citadel and the end
+  of the demo. Then the end card, "The storm drake is free" (`CERES_FRONT.end`), and the credits.
+- **The dragon is felt.** A counting boss's blow takes twice a foe's touch (`BOSS_BLOW`, `bossBlow`), matched on the
+  boss that dealt it. A boss met down a cave run says so on the bus the first time she comes in (`boss:met:<id>`, from
+  `castFacts`), and its name is a banner then (`bossEntrance`). Bosses not met say nothing new.
+- **Her hearts and her draught in the lair.** The lair now carries her inventory and her HUD as the field's levels do
+  (inventory.js, hud-grammar.js): her hearts, the quick item on its key and the bag. The draught in the niche can be
+  drunk mid-fight. Before this, the lair drew a plain health bar and had no quick key.
+- **A title menu in title case.** The light shell's title menu draws its entries capitalized (Start, Levels, Options,
+  Credits) by CSS alone; the entries' words, which the flow and its tests read, are unchanged.

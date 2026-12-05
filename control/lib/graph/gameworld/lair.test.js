@@ -114,7 +114,7 @@ describe('a boss\'s lair', () => {
     expect(() => readLairRun({ run: { grunt: 1 }, find: ' ' }, 'x')).toThrow(/x\.find is the item/);
   });
 
-  it('on a run its boss guards the lair and waits there: no move, and not on the HUD, till she first comes into its room', () => {
+  it('on a run its boss guards the lair and waits there: no move, and not on the HUD, till she first comes into its room, its entrance said once', () => {
     const part = { figures: {}, entities: [] };
     const e = standFoe(GD, part, { id: 'foe-boss-1', eid: 'boss', entry: GD.foes.boss, at: [...LAIR_RUN.boss], heading: Math.PI / 2 }, { more: { arena: lairArena(), counts: true, room: [...LAIR_RUN.room], guard: LAIR_RUN.guard, meet: true } });
     expect(e.rule.boss).toMatchObject({ room: LAIR_RUN.room, meet: true, counts: true });
@@ -122,16 +122,24 @@ describe('a boss\'s lair', () => {
     const E = composeLive(), hooks = { ground: () => 0 };
     const pilot = { id: 'p', pilotable: true, team: 'hero', rule: { type: 'platform', speed: 5, eye: 0, jumpSpeed: 0 }, body: { type: 'mesh', hittable: true, egg: { a: 0.35, c: 0.9, cz: 0.9 } }, transform: { pos: [0, 60, 0], heading: -Math.PI / 2 } };
     const s = E.createWorld({ camera: { rule: 'follow', target: 'p' }, entities: [pilot, { ...e, transform: { pos: [...LAIR_RUN.boss], heading: Math.PI / 2 } }] });
-    for (let k = 0; k < 20; k++) E.stepWorld(s, {}, 0.05, hooks);
+    // (its entrance said on the bus the first time she comes in, `boss:met:<id>`, and never again)
+    const met = []; let prev = null;
+    const step = () => { E.stepWorld(s, {}, 0.05, hooks); const F = E.castFacts(s, prev); prev = F.prev; met.push(...F.events.filter((x) => x.type === 'boss:met:foe-boss-1')); };
+    for (let k = 0; k < 20; k++) step();
+    expect(met).toEqual([]);
     expect(s.bosses?.['foe-boss-1']).toBeUndefined();
     expect(Math.hypot(s.byId['foe-boss-1'].transform.pos[0] - LAIR_RUN.boss[0], s.byId['foe-boss-1'].transform.pos[1] - LAIR_RUN.boss[1])).toBeLessThan(0.5);
     s.byId.p.transform.pos = [0, 10, 0];
-    for (let k = 0; k < 2; k++) E.stepWorld(s, {}, 0.05, hooks);
+    for (let k = 0; k < 2; k++) step();
     expect(s.bosses['foe-boss-1']).toMatchObject({ hp: e.body.hp });
+    expect(met).toEqual([{ type: 'boss:met:foe-boss-1', entity: 'foe-boss-1' }]);
     // (met once, it stays on the HUD)
     s.byId.p.transform.pos = [0, 60, 0];
-    for (let k = 0; k < 2; k++) E.stepWorld(s, {}, 0.05, hooks);
+    for (let k = 0; k < 2; k++) step();
+    s.byId.p.transform.pos = [0, 10, 0];
+    for (let k = 0; k < 2; k++) step();
     expect(s.bosses['foe-boss-1']).toBeDefined();
+    expect(met.length).toBe(1);
   });
 
   it('the chase faces the boss only while she stands in its room (`faceIn`), and a page that never asks carries none of it', () => {
