@@ -61,7 +61,8 @@ describe('foot: how the hero goes on foot', () => {
     const hero = (foot) => { const W = hijackCityWorld({ locale: 'los-angeles', foot }), G = readGameworld(W); return stageLevelOrder(G, gameStages(W)[0], { ref: 'x', heroRef: 'h', title: 't' }).args.manifest.figures.hero; };
     expect(hero('person').arms).toBe('swing');
     expect(hero(false)).not.toHaveProperty('arms');
-  });
+    // (two reads of the city's stages, each some seconds since it is played two rings wide, hijack-city.js `round: 2`)
+  }, 90_000);
 
   it('its hero runs and sprints on the strides its clips travel (`gaitFit: \'run\'`), so its feet plant at any pace', () => {
     const rule = (foot) => { const W = hijackCityWorld({ locale: 'los-angeles', foot }), G = readGameworld(W); return stageLevelOrder(G, gameStages(W)[0], { ref: 'x', heroRef: 'h', title: 't' }).args.manifest.entities.find((e) => e.body?.figure === 'hero')?.rule; };
