@@ -120,6 +120,10 @@
       recovery, and the hips settle between the feet.
     - A foot is down on every frame.
     - A spinning kick, which turns its back, is thrown as before; a family may say `switch: false`.
+  - Taekwondo's side kick drives the hips over the standing foot at contact (`hip`), so the heel lands past the cut
+    kick's toe: 1189 mm where it reached 1029, the style's longest kick short of a spin, at 8 frames where it was 7 (the
+    reach tax's frame). It hits with the heel, a foot's length behind where a toe kick lands, and stood short of the cut
+    kick it should outreach.
   - The sim's boxes see a turned body as the side sees it (`versus-rig.js` `seenJoints`): a spin shortens a joint's
     reach before or behind the hips by the turn's cosine, so the back kick's heel lands in front. A spinning move's
     boxes are narrower mid-turn than they were; at contact (360 degrees) they are as before.

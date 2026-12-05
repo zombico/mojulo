@@ -160,9 +160,11 @@ const TRADITION_LIST = {
         follow: tr(TKD, { legF: [66, -10, 100] }),
       },
       'side-kick': {
-        stance: 'stand', limb: 'ankleF', tempo: 1.05, line: true, says: 'a side kick (yop chagi): the body turns side-on, the heel drives out in a line',
+        stance: 'stand', limb: 'ankleF', tempo: 1.05, line: true, says: 'a side kick (yop chagi): the body turns side-on, the hips drive over and the heel out in a line',
         load: tr(TKD, { torso: -6, legF: [112, -10, 120], sway: 40, twist: 10 }),
-        strike: tr(TKD, { torso: -32, head: -14, legF: [94, 94, 180], legB: [6, -14, 80], armF: [40, 110], armB: [-30, 30], sway: 85, twist: 20, feet: [0, 1] }),
+        // (the hips driven over the standing foot toward the target, as the turn throws them: the heel lands past the cut
+        // kick's toe, the style's longest kick short of a spin; it pays a frame for the reach, versus-compile.js reachTax)
+        strike: tr(TKD, { hip: [160, 0], torso: -32, head: -14, legF: [94, 94, 180], legB: [6, -14, 80], armF: [40, 110], armB: [-30, 30], sway: 85, twist: 20, feet: [0, 1] }),
         follow: tr(TKD, { torso: -20, legF: [108, -14, 120], sway: 60, twist: 10 }),
       },
       'axe-kick': {
