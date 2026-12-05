@@ -85,8 +85,12 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   sketch's cube, and a new glyph level in a world a geocube paints (its `glyphs.era`, written by design_game), where
   none is named. A map already made keeps its render, and `era: 'gen-6'` asks for the painted one.
 - The coast road's trees are the realistic crown: fewer and fuller, so the smoke stands clear from the crest.
-- In progress: the ward held back until Amara gives it, the heart piece at the cart. No glider: the hero has none today (her page
-  lowers no glide), and no way in the world needs one.
+- The ward waits for Amara. A world's loadout can hold gear back on a story flag (`loadout.held: { guard: <flag> }`):
+  until the flag is set or carried in, the guard does not go up, so neither its pose nor its prop shows. Ceres holds
+  Artesia's ward on `freed-amara`, so the coast road and Lagoona are fought with the sword alone until Amara is freed
+  from Letzo's ice. The practice room keeps the ward to try.
+- In progress: the heart piece at the cart. No glider: the hero has none today (her page lowers no glide), and no way
+  in the world needs one.
 - **Gates.**
   - **Machine:**
     - Held past its charge and let go, the spin sweeps ahead, behind and beside. Let go early, only the cut. Back +
@@ -114,6 +118,10 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       the reading. A new map sketch's cube, and a new glyph level's, is stamped gen-7, and its page reads gen-7. A kit's
       map, a cube that names its era, and a level the stored world already holds are left as they are. An era on a map
       no cube paints is refused.
+    - A loadout reads and refuses `held`, and one that only holds gear back carries every weapon as before. A held guard
+      puts the flag's var on the pilot and in the play, carried in. The page hears the guard's press only once the var
+      is set, and a page with no held guard carries none of it. The coast road's built order holds the guard on
+      `flag-freed-amara`.
     - `test:changed` passes: 215 files, 19 byte pins among them, so no other page's bytes moved. With the smoke: 178
       files, 18 byte pins, all passing.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.

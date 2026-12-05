@@ -107,6 +107,7 @@ import { obstacleStage, obstacleEnds } from './roll-course.js';
 import { courseCamera, COURSE_NEAR, COURSE_TALL_FOV } from './course-view.js';
 import { SPACING, beatPosts, coverBlocks, blindBlocks, concernLaws, jumpHeight, raisePickups, loopOn, loopBlocks, arenaOn, arenaLayout } from './lay-concerns.js';
 import { sceneFlags, sceneNeeds, FLAGS_READY, flagVar } from '../playscape/ui/scenes.js';
+import { heldGear } from './carried.js';
 import { storyScene, levelQuests, questRaises, storyActors, wonEvent } from './story.js';
 import { withBuildingLevel, PROBE } from '../structure/level.js';
 import { complexRoute, complexLaws } from '../network/complex.js';
@@ -1989,7 +1990,22 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     const asks = sceneNeeds({ scenes: play.scenes });
     if (asks.flags.length || asks.items.length || asks.done.length) play = { ...play, ...(storyCarried(G) ? { carry: STORY_SLICE } : {}), ...(carryFrom && (asks.items.length || asks.done.length) ? { carryFrom } : {}) };
   }
-  return { pilotPart, play };
+  return withHeldGear(G, pilotPart, play);
+}
+
+/**
+ * THE GEAR HELD BACK (carried.js `loadout.held`): the hero's guard waits on its flag, a var the page reads as she acts
+ * (the pilot's `rule.guardHeld`: the guard's press heard only once it is set, controllable/index.js), the flag a var of
+ * the play's (`held`) carried in with the story's. A hero with no guard, or a world that holds nothing back: as it was.
+ * → { pilotPart, play }
+ */
+export function withHeldGear(G, pilotPart, play) {
+  const held = heldGear(G), pilot0 = pilotPart?.entities?.[0];
+  if (!held?.guard || !pilot0?.rule?.guard) return { pilotPart, play };
+  return {
+    pilotPart: { ...pilotPart, entities: [{ ...pilot0, rule: { ...pilot0.rule, guardHeld: flagVar(held.guard) } }, ...pilotPart.entities.slice(1)] },
+    play: { ...(play ?? {}), held: [...new Set([...(play?.held ?? []), held.guard])], carry: STORY_SLICE },
+  };
 }
 
 /** A stage's places by name: its start (the spawn), its exit, its pockets and landmarks in trail order (pocket,

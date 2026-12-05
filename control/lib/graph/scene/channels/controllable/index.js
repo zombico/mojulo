@@ -1265,6 +1265,9 @@ function __updateGearLines() {
   const moveset = (entities || []).some((e) => e && e.rule && e.rule.moveset);
   // a guard (combat-melee.js stepGuard, a feel card's lowered): the guard held, read only where a body carries one
   const guards = (entities || []).some((e) => e && e.rule && e.rule.guard);
+  // (and HELD BACK until a story flag, a pilot's `guardHeld` (gameworld/carried.js loadout.held): its press heard only once
+  // the flag's bus var is set, so its pose and its prop are never raised before. None held ⇒ not a byte of it)
+  const guardHeld = (entities || []).map((e) => e && e.pilotable && e.rule && e.rule.guard && typeof e.rule.guardHeld === 'string' ? e.rule.guardHeld : null).find(Boolean) || null;
   // a hero's SQUASH AND STRETCH on its own jumps (rules-platform.js takes: `takes.squash`, a feel card's look): the rig
   // scaled about its feet by the rule's `e.squash`. No rule carries one ⇒ not a byte of it
   const figHasSquash = (entities || []).some((e) => e && e.rule && e.rule.takes && e.rule.takes.squash > 0);
@@ -4145,7 +4148,7 @@ function __readInput() {
     fire: __fireDown || (__pad && (${moveset ? '__pad.light' : '__pad.fire'}) && !__veh) ? 1 : 0,   // left mouse or RT (weapon subsystem; RT is throttle in a vehicle)${moveset ? `
     heavy: __heavyDown || (__pad && __pad.heavy) ? 1 : 0, special: __specialDown || __k('special') || (__pad && __pad.special) ? 1 : 0,   // a moveset's heavy and special beats (the special on its key too)
     mod: __k('modifier') || (__pad && __pad.mod) ? 1 : 0,   // the modifier held (left Ctrl, the right trigger): a moveset's specials` : ''}${guards ? `
-    guard: __k('guard') || (__pad && __pad.guard) ? 1 : 0,   // the guard held (Shift, the left shoulder)` : ''}${flasks ? `
+    guard: ${guardHeld ? `!(window.__mojBus && window.__mojBus.state.vars[${JSON.stringify(guardHeld)}] >= 1) ? 0 : ` : ''}__k('guard') || (__pad && __pad.guard) ? 1 : 0,   // the guard held (Shift, the left shoulder)${guardHeld ? '; not yet the hero\'s until its flag is set' : ''}` : ''}${flasks ? `
     drink: __k('drink') || (__pad && __pad.drink) ? 1 : 0,   // a flask drunk (H, the D-pad's left)` : ''}
     cycle, slot,                     // weapon cycling (platform rule, opt-in loadout)
     swap,                            // suit switcher (T): transfer the pilot between pilotable suits

@@ -459,6 +459,9 @@ export function ceresWorld(world = {}) {
     // (her arsenal the practice room's: the feel's kit (combos.js ARTESIA_ARSENAL: the sword's cuts and its held spin,
     // the ward, the bow), so every level plays what the room plays; the creator's own arsenal wins)
     arsenal: world.arsenal ?? 'auto',
+    // (her ward held back for Amara: no guard until the fairy is freed in Letzo's ice and joins her, `freed-amara`, so the
+    // coast road and Lagoona are fought with the sword alone; the creator's own loadout wins)
+    loadout: world.loadout ?? { held: { guard: AMARA.joins } },
     // (Rhayu in the cast, his moments and the quest they make, where the world has its people: the creator's own win;
     // and the heroine's wardrobe on a hero the run makes, ARTESIA_WARDROBE, never on an adopted row)
     ...(world.characters ? { characters: { ...world.characters, ...(world.characters.hero && world.characters.hero.wardrobe === undefined && !world.characters.hero.ref ? { hero: { ...world.characters.hero, wardrobe: ARTESIA_WARDROBE } } : {}), ...(world.characters.direction ? { direction: { outline: true, light: 'baked', ...world.characters.direction } } : {}), cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),

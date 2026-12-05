@@ -305,14 +305,18 @@ function setsOf(sc) {
 }
 
 // a play with flags to keep: scenes, quests (quests.js) whose steps are flags, a party (party.js) who join on one
-const hasStory = (play) => !!play && (play.scenes !== undefined || play.quests !== undefined || play.party !== undefined || play.lights !== undefined || play.library !== undefined);
+const hasStory = (play) => !!play && (play.scenes !== undefined || play.quests !== undefined || play.party !== undefined || play.lights !== undefined || play.library !== undefined || play.held !== undefined);
 
 // a pack won on a page that carries flags stays won (playscape/rpg/rpg.js wonFlag): its flag, set as it falls and carried
 const wonFlags = (play) => (typeof play?.carry === 'string' && Array.isArray(play?.rpg?.encounters) ? play.rpg.encounters.filter((e) => isObj(e) && Array.isArray(e.at) && typeof e.id === 'string').map((e) => wonFlag(e.id)) : []);
 
-/** Every flag the scenes read or set, the quests read, the party joins on, and the packs won here. */
+// the flags the hero's gear is held back on (gameworld/carried.js `loadout.held`: the guard until a fairy gives it), read
+// by the page as the hero acts: a var each, carried in like any flag
+const heldFlags = (play) => (Array.isArray(play?.held) ? play.held.filter((f) => typeof f === 'string' && f) : []);
+
+/** Every flag the scenes read or set, the quests read, the party joins on, the hero's gear waits on, and the packs won here. */
 export function sceneFlags(play) {
-  const out = new Set([...questFlags(play), ...libraryFlags(play), ...partyFlags(play), ...lightFlags(play), ...wonFlags(play)]);
+  const out = new Set([...questFlags(play), ...libraryFlags(play), ...partyFlags(play), ...lightFlags(play), ...wonFlags(play), ...heldFlags(play)]);
   for (const sc of readScenes(play)) { for (const c of sc.if) if (c.flag) out.add(c.flag); for (const f of setsOf(sc)) out.add(f); }
   return [...out].sort();
 }
