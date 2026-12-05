@@ -69,7 +69,8 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
       const t = thread(c, vars, W), job = c.jobs.filter((j) => Number(vars[j.took]) >= 1).pop();
       return { id: 'c:' + c.id, icon: 'person', name: c.name, state: job && !(job.done && Number(vars[job.done]) >= 1) ? job.name : '', lines: t.map((m) => ({ who: m.call ? m.who + ' · call' : m.who, text: m.text })) };
     });
-    const pages = apps.map((a) => ({ label: a.name, empty: '', rows: tasks(a, vars, W).map((r) => Object.assign({ icon: r.id.indexOf('sub:') === 0 ? 'star' : 'box' }, r)) }));
+    // (an app on the phone once a beat of the open world opens one of its tasks, gameworld/unlocks.js: always, with none)
+    const pages = apps.filter((a) => a.tasks.some((T) => !T.open || Number(vars[T.open]) >= 1)).map((a) => ({ label: a.name, empty: '', rows: tasks(a, vars, W).map((r) => Object.assign({ icon: r.id.indexOf('sub:') === 0 ? 'star' : 'box' }, r)) }));
     // (the board of the faction the hero is with, after the apps: one at a time)
     (G.factions || []).forEach((f) => { if (Number(vars[f.in]) >= 1) pages.push({ label: f.name, empty: '', rows: board(f, vars, W).map((r) => Object.assign({ icon: r.id.indexOf('side:') === 0 ? 'star' : 'box' }, r)) }); });
     // (the contacts' tab where the level has someone to meet; the apps' after it)

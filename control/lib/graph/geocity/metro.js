@@ -101,6 +101,8 @@
  *     evoke         'metro' (the default: every block to scale), 'skyline' (the whole metro, its tall buildings and its
  *                   water only), 'neighbourhood' (one at a building's detail, `at` its id), 'corridor' (an arterial's
  *                   frontage at detail, `along` its id), 'segment' (one block at detail, `at` its id): EVOKES
+ *     round         1 (unsaid) or 2: how many rings of neighbourhoods round a neighbourhood evocation are played, built
+ *                   at a block's scale (the eight round it, or the twenty-four): a larger city to drive
  *     at, along     what an evocation centres on (by default the core's neighbourhood or tower block nearest the seat,
  *                   the spine that runs from the shore inland)
  *     play          'real' (lengths to scale: a metro you could drive for an hour) or 'game' (what a walker covers
@@ -128,6 +130,23 @@
  *                   containers, its warehouse and its trucks' bays), a ramp up from it to the shore's highway, and ramps
  *                   from every land highway down to its streets at each arterial it crosses (highways.js rampsOf): the
  *                   highways driven, gameworld/jobsified.js's dock
+ *     start         'far': its played start at one end of the widest stretch between two of its shops (gameworld/levels.js
+ *                   geocityEnds), a contact met `far` across it; unsaid, the corner of the block it is evoked on
+ *     junctions     'road': at every crossing of two arterials the road wins: an east-west street's walks, its median,
+ *                   its streetcar row and its bike lane cut at the crossing street's kerbs, the carriageway between laid
+ *                   as road, its traffic level through it (scene.js, flow.js). Unsaid, its walks run over its crossings
+ *     ramps         'diamond': its land highways' ramps laid as an interchange (highways.js diamondsOf): at each arterial
+ *                   a highway crosses, an off ramp landing before it and an on ramp leaving after it each side, each foot
+ *                   on a slip road paved to the crossing street's kerb; one that will not fit (too long, across another
+ *                   street or deck, over another ramp, low over a side street) left out and said. Unsaid, a `dock`'s
+ *                   ramps as they were (one each side, its foot on the walk)
+ *     suburbs       'geotown': its played outskirts blocks' houses in its outskirts pattern's own words (suburbs.js): each a
+ *                   house type of the pattern's (its language, dress, storeys, porch and bay), no two neighbours alike, one
+ *                   house to a lot; each type at each width and facing spoken once and stood as a repeat. Unsaid, the
+ *                   metro's own gabled pairs
+ *     grass         false: its soft ground (parks, medians, lawns) grows no grass, the land's material alone under it
+ *                   (worlds/world-scene.js: the land read asked for none; scene/channels/form-grass.js); a mowing job's
+ *                   long grass is its own and stays (scene/channels/job-stops.js). Unsaid, it grows it
  *     dump          true: one of its car parks near the eye, the farthest from its works yard, built as a dump (a tipping
  *                   hall open to its street): where a driving job's garbage truck unloads, gameworld/jobsified.js
  *     shops         true | { cards?: [a seeded store card's id…], near?: metres }: its rows of shops walked into, each
@@ -525,9 +544,9 @@ export const EVOKE_IDS = Object.freeze(Object.keys(EVOKES));
 export const PLAY = Object.freeze({ real: null, game: Object.freeze({ pitch: 0.6, depth: 0.8 }) });
 export const DEFAULT_METRO = 'lakeshore';
 // what a recipe may say beside its metro: each a card's setting laid over the card's
-const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'landmarks', 'evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat']);
+const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'landmarks', 'evoke', 'at', 'along', 'round', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start', 'grass', 'junctions', 'ramps', 'suburbs']);
 // (how the recipe is told, and what it composes, not a setting of its metro)
-const TOLD = Object.freeze(['evoke', 'at', 'along', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat']);
+const TOLD = Object.freeze(['evoke', 'at', 'along', 'round', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start', 'junctions', 'ramps', 'suburbs']);
 // a subway line under an evocation's street (geocity/subway.js): its settings
 const SUBWAY_KEYS = Object.freeze(['along', 'stations', 'plan', 'line', 'depth', 'gap', 'tunnels', 'elevation']);
 const CITY_ELEVATIONS = Object.freeze(['deep', 'elevated']);
@@ -569,6 +588,10 @@ export function readGeocity(spec = {}) {
   if (!(play in PLAY)) no(`play is ${Object.keys(PLAY).join(' or ')}`);
   if (spec.at !== undefined && !['neighbourhood', 'segment'].includes(evoke)) no('at is what a neighbourhood or a segment evocation centres on');
   if (spec.along !== undefined && evoke !== 'corridor') no('along is the arterial a corridor evocation runs along');
+  if (spec.round !== undefined && (evoke !== 'neighbourhood' || !(spec.round === 1 || spec.round === 2))) no('round is 1 or 2: how many rings of neighbourhoods round a neighbourhood evocation are played, built at a block\'s scale (1, the eight round it, unless said)');
+  if (spec.junctions !== undefined && spec.junctions !== 'road') no('junctions is \'road\': at every crossing of two arterials the road wins, each walk, median and lane band cut at the crossing street\'s kerbs and the box paved (unsaid, an east-west street\'s walks run over its crossings)');
+  if (spec.suburbs !== undefined && spec.suburbs !== 'geotown') no('suburbs is \'geotown\': its played outskirts\' houses each a house type of its outskirts pattern\'s, as a geotown builds them (suburbs.js)');
+  if (spec.ramps !== undefined && spec.ramps !== 'diamond') no('ramps is \'diamond\': each land highway\'s crossing an off ramp before it and an on ramp after it each side, each foot on a slip road to the crossing street (highways.js diamondsOf)');
   if (spec.at !== undefined && typeof spec.at !== 'string') no('at is a neighbourhood\'s id (\'D3\'), a ring\'s (core, frame, outskirts: its neighbourhood nearest the seat) or a block\'s (\'D3.2.1\')');
   if (['core', 'frame', 'outskirts'].includes(spec.at) && evoke !== 'neighbourhood') no('at as a ring (core, frame, outskirts) is a neighbourhood evocation\'s');
   if (spec.along !== undefined && typeof spec.along !== 'string') no('along is an arterial\'s id (\'ns-3\')');
@@ -805,5 +828,10 @@ export function readGeocity(spec = {}) {
   // (BEAT PATROLS, `beat`: that many of the law's cars cruising its streets before anyone is wanted, flow.js; a carjack
   // within their sight is seen, gameworld/law.js)
   if (spec.beat !== undefined && !(Number.isInteger(spec.beat) && spec.beat >= 0 && spec.beat <= 6)) no('beat is 0 to 6: the patrol cars cruising its streets');
-  return { metro: M, grammar, pattern, hills, evoke, play, geotowns, ...(under ? { under } : {}), ...(shops ? { shops } : {}), ...(spec.dump === true ? { dump: true } : {}), ...(spec.beat > 0 ? { beat: spec.beat } : {}), ...(spec.dock === true ? { dock: true } : {}), ...(museum ? { museum } : {}), ...(office ? { office } : {}), ...(cityhall ? { cityhall } : {}), ...(enter?.length ? { enter: [...enter] } : {}), ...(subway ? { subway } : {}), ...(spec.at !== undefined ? { at: spec.at } : {}), ...(spec.along !== undefined ? { along: spec.along } : {}), ...(profile ? { profile } : {}), ...(slope ? { slope } : {}) };
+  // (its START, gameworld/levels.js geocityEnds: 'far', the hero set down at one end of the widest stretch between two of
+  // its shops; unsaid, at the corner of the block it is evoked on)
+  if (spec.start !== undefined && spec.start !== 'far') no("start is 'far': the hero set down at one end of the district's widest stretch between two shops");
+  // (its GRASS, read by the page's land, worlds/world-scene.js: false, none grown; unsaid, grown)
+  if (spec.grass !== undefined && spec.grass !== false) no('grass is false: its soft ground grows no grass (unsaid, it does)');
+  return { metro: M, grammar, pattern, hills, evoke, play, geotowns, ...(under ? { under } : {}), ...(shops ? { shops } : {}), ...(spec.dump === true ? { dump: true } : {}), ...(spec.beat > 0 ? { beat: spec.beat } : {}), ...(spec.dock === true ? { dock: true } : {}), ...(museum ? { museum } : {}), ...(office ? { office } : {}), ...(cityhall ? { cityhall } : {}), ...(enter?.length ? { enter: [...enter] } : {}), ...(subway ? { subway } : {}), ...(spec.at !== undefined ? { at: spec.at } : {}), ...(spec.round > 1 ? { round: spec.round } : {}), ...(spec.junctions ? { junctions: spec.junctions } : {}), ...(spec.ramps ? { ramps: spec.ramps } : {}), ...(spec.suburbs ? { suburbs: spec.suburbs } : {}), ...(spec.along !== undefined ? { along: spec.along } : {}), ...(profile ? { profile } : {}), ...(slope ? { slope } : {}) };
 }

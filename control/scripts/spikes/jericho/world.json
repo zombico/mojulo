@@ -556,7 +556,8 @@
         ],
         "alarm": {
           "found": 30,
-          "detected": 40
+          "detected": 40,
+          "reflex": true
         },
         "backup": {
           "count": 2,
@@ -1277,7 +1278,8 @@
         ],
         "alarm": {
           "found": 30,
-          "detected": 40
+          "detected": 40,
+          "reflex": true
         },
         "backup": {
           "count": 2,
@@ -1649,7 +1651,8 @@
         ],
         "alarm": {
           "found": 30,
-          "detected": 40
+          "detected": 40,
+          "reflex": true
         },
         "backup": {
           "count": 2,
@@ -1960,7 +1963,8 @@
         ],
         "alarm": {
           "found": 30,
-          "detected": 40
+          "detected": 40,
+          "reflex": true
         },
         "backup": {
           "count": 2,
@@ -2323,7 +2327,8 @@
         ],
         "alarm": {
           "found": 30,
-          "detected": 40
+          "detected": 40,
+          "reflex": true
         },
         "backup": {
           "count": 2,
@@ -2667,7 +2672,8 @@
         ],
         "alarm": {
           "found": 30,
-          "detected": 40
+          "detected": 40,
+          "reflex": true
         },
         "backup": {
           "count": 2,

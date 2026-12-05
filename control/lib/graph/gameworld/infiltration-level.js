@@ -27,6 +27,7 @@
  *   infiltrationStage(G, P)            → its stage manifest: the floor, its walls and its cover
  *   infiltrationEnds(P)                → { spawn, heading, exit, exitFrom, beats, planar } (levels.js reads a stage's ends)
  *   infiltrationMechanics(P)           → the level's mechanics: its tasks and the exit on the objectives mechanic
+ *   reflexMoment(P)       → the world clock's moment a level's `alarm.reflex` lays, or null
  *   infiltrationCast(G, P, { refs?, stunt?, moves? }) → { figures, entities, camera, events, fxStyle, figureGrade, castLight, legend }
  *     moves   the made hero's own clips for its moves, where it was made with them (none, the yard's fallbacks):
  *             { vault?, roll?, climb?, toss?: '<clip>', crouch?: { idle, walk }, prone?: { idle, crawl }, stunt?: true }
@@ -305,6 +306,16 @@ function nightSky(P) {
 
 /** The cast: the yard's operative at the level's start, each guard the yard's guard on its own round, the backup
  *  asleep where it comes from (see the header). */
+/** THE REFLEX's moment on the world clock (world-clock.js; fired by the alarm, alarm.js `reflex`, never by the clock
+ *  itself, so it is no preset a game names): the world near still for its window, cold and drained, the edges closing in
+ *  and the channels split, the camera and the hands on real time to put the watcher down. */
+export const REFLEX_MOMENT = Object.freeze({ on: 'spotted', scale: 0.15, hold: 3, ramp: 0.15, look: Object.freeze({ saturation: 0.3, contrast: 1.15, vignette: 0.5, aberration: 2.5, warmth: -0.2 }) });
+/** A level whose alarm has `reflex` lays REFLEX_MOMENT as its tempo, its hold the level's window; none, null. */
+export function reflexMoment(P) {
+  const R = P?.alarm?.reflex;
+  if (!R) return null;
+  return { ...REFLEX_MOMENT, look: { ...REFLEX_MOMENT.look }, ...(Number.isFinite(R.hold) ? { hold: R.hold } : {}) };
+}
 // the hero's own moves a level may name (infiltration-room.js): a clip each, the crouch's and the crawl's a pair
 // (and `stunt`: true where it was made with the ledge's own poses, hang, shimmy, pullUp and slide: playscape/player.js
 // STUNT_CLIPS, stuntStates)

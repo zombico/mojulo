@@ -45,9 +45,9 @@ export const HUD_IDIOMS = {
   },
   'radar-corner': {
     kind: 'hud', about: 'the map in a corner as a radar: the ground round you from above, the way you face up, what is near by its icon (bottom left)',
-    reads: 'shapes: [{ kind, x, y, w, h }], markers: [{ x, y, kind?, icon?, you?, heading? }], focus: { x, y }, heading, zoom', emits: '—',
-    params: ['shapes', 'markers', 'focus', 'heading', 'zoom'],
-    node: region('bottom-left', [{ use: 'map', props: { shapes: P('shapes'), markers: P('markers'), view: 'follow', focus: P('focus'), heading: P('heading'), zoom: P('zoom'), size: 'corner' } }]),
+    reads: 'shapes: [{ kind, x, y, w, h }], markers: [{ x, y, kind?, icon?, you?, heading? }], focus: { x, y }, heading, zoom, label? (a word on it: the way to the goal)', emits: '—',
+    params: ['shapes', 'markers', 'focus', 'heading', 'zoom', 'label'],
+    node: region('bottom-left', [{ use: 'map', props: { shapes: P('shapes'), markers: P('markers'), view: 'follow', focus: P('focus'), heading: P('heading'), zoom: P('zoom'), label: P('label'), size: 'corner' } }]),
     example: { shapes: { bind: 'map.shapes' }, markers: { bind: 'map.markers' }, focus: { bind: 'map.focus' }, heading: { bind: 'map.heading' }, zoom: 4 },
   },
   'minimap-corner': {

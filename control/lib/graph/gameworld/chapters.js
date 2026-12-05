@@ -55,7 +55,7 @@ export const CHAPTERS = Object.freeze([
   // (and its co-star, characters.costar: a second hero the player may play, adopted as the hero is)
   C('hero', 'characters', 'The hero', { paths: ['/characters/hero', '/characters/costar'], parts: ['hero:body', 'hero:head', 'hero:hair', 'hero:colour', 'hero:base'], steps: ['hero', 'costar'], cards: ['gameworld-looks'], reads: ['direction'], outcome: 'characters' }),
   C('motion', 'play', 'The motion', { paths: ['/characters/hero/motion', '/moves', '/keying'], parts: ['hero:motion'], cards: ['gameworld-motion'], reads: ['hero'], outcome: 'characters' }),
-  C('feel', 'play', 'The feel and the juice', { paths: ['/feel', '/arsenal', '/juice', '/tempo', '/fights', '/loadout', '/styleMeter', '/trees'], cards: ['gameworld-feel', 'gameworld-juice'], reads: ['intent', 'motion'] }),
+  C('feel', 'play', 'The feel and the juice', { paths: ['/feel', '/foot', '/arsenal', '/juice', '/tempo', '/fights', '/loadout', '/styleMeter', '/trees'], cards: ['gameworld-feel', 'gameworld-juice'], reads: ['intent', 'motion'] }),
   C('actions', 'play', 'The actions', { paths: ['/characters/hero/actions'], parts: ['hero:actions'], cards: ['gameworld-actions', 'gameworld-heroes'], reads: ['intent', 'hero', 'main-quest'], outcome: 'characters' }),
   C('adornment', 'characters', 'The adornment', { paths: ['/characters/hero/adornment'], parts: ['hero:adornment'], steps: ['hero-equipped', 'hero-sheathed'], cards: ['gameworld-adornment'], reads: ['hero', 'actions'], outcome: 'characters' }),
   C('systems', 'play', 'The systems', { paths: ['/mechanics'], parts: ['mechanics:*'], steps: ['systems'], cards: ['gameworld-systems'], reads: ['hero', 'actions', 'motion'], outcome: 'systems' }),
@@ -69,7 +69,7 @@ export const CHAPTERS = Object.freeze([
   // the game's sounds (sound-sheet.js): solved from its weapon, its ground and its foes, each a shelf word, the newest
   // voices first; every level of a game with a `sound` of its own hears it (a quick game's too, with `sfx: 'sheet'`)
   C('sound', 'play', 'The sound', { paths: ['/sound'], cards: ['gameworld-sound'], reads: ['intent', 'feel', 'equipment', 'foes', 'levels', 'audio-direction'] }),
-  C('story', 'cinematics', 'The story', { paths: ['/story', '/quests', '/errands', '/factions', '/shops', '/municipal', '/hidden'], parts: ['story', 'quests'], cards: ['gameworld-story'], reads: ['cast', 'levels', 'main-quest'], outcome: 'story' }),
+  C('story', 'cinematics', 'The story', { paths: ['/story', '/quests', '/errands', '/factions', '/shops', '/municipal', '/hidden', '/unlocks'], parts: ['story', 'quests'], cards: ['gameworld-story'], reads: ['cast', 'levels', 'main-quest'], outcome: 'story' }),
   // (a block's play layer: `/levels/<id>/glyphs/play`, a block a unit, `play:<level>/<segment>`)
   C('play-layer', 'level-design', 'The level design', { paths: ['/levels/*/glyphs/play'], parts: ['play:*'], reads: ['levels', 'foes', 'cast', 'motion', 'actions'] }),
   C('camera', 'cinematics', 'The camera', { paths: ['/camera', '/xr'], reads: ['intent', 'levels'] }),

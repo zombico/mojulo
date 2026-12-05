@@ -144,8 +144,13 @@ export function formGrassScript({ ramp = false, stand = false, paint = false, re
       return g;
     }
     // (the FIELD: every tuft and every drift plant placed once, over the whole map: the sward's lengths and seams, the
-    // cover, the claims, the trail; nothing that follows the eye)
-    (function () {
+    // cover, the claims, the trail; nothing that follows the eye). Placed in SLICES: the page is given back between rows
+    // of the grid and tiles of a stand (\`breathe\`), so a big field is built over many short tasks, the grass coming up
+    // as it is placed, where one task held the page past the browser's patience (its "page unresponsive")
+    await (async function () {
+      // (given back by a message, not a timer: a hidden tab's timers are slowed to a second or more, its messages are not)
+      let tB = performance.now();
+      const breathe = async () => { if (performance.now() - tB < 40) return; await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); tB = performance.now(); };
       const SF = ${JSON.stringify(STILL_FIELD)}, PG = ${JSON.stringify(Number.isFinite(thin) ? { ...POV_GRASS, thin } : POV_GRASS)}, GH = ${JSON.stringify(GRASS_HEIGHT)}, [nx, ny] = Gm.size, cAt = (i, j) => (Math.min(ny - 1, Math.max(0, j)) * nx + Math.min(nx - 1, Math.max(0, i))) * 4;
       const zT = (q) => Gm.z[0] + ((gpx[q] * 256 + gpx[q + 1]) / 65535) * Gm.z[1], dpx = Dr ? bytes(Dr.px) : null;
       const zAt = (x, y) => { const u = (x - Gm.origin[0]) / Gm.cell, v = (y - Gm.origin[1]) / Gm.cell, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j;
@@ -170,18 +175,28 @@ export function formGrassScript({ ramp = false, stand = false, paint = false, re
       const covAt = (x, y) => { const wx = x + (vn(x / GE.cell + 11.3, y / GE.cell) - 0.5) * 2 * GE.wander, wy = y + (vn(x / GE.cell, y / GE.cell + 23.7) - 0.5) * 2 * GE.wander;
         const u = (wx - x0) / Gm.cell, v = (wy - y0) / Gm.cell, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j;
         return (cT(i, j) * (1 - f) + cT(i + 1, j) * f) * (1 - g) + (cT(i, j + 1) * (1 - f) + cT(i + 1, j + 1) * f) * g; };
+      // (where the cover is NEAR: a cell of the map within the edge's wander of a cell with any cover, and a cell to spare.
+      // Every plant asks the cover for its chance and none grows where it reads nought, so a grid cell with none near is
+      // passed before its dice are cast: the same plants, where a paved city cast every cell's over the whole map)
+      const NR = Math.ceil(GE.wander / Gm.cell) + 1, NEAR = new Uint8Array(nx * ny);
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (gpx[(j * nx + i) * 4 + 2]) {
+        for (let b = Math.max(0, j - NR - 1); b <= Math.min(ny - 1, j + NR); b++) NEAR.fill(1, b * nx + Math.max(0, i - NR - 1), b * nx + Math.min(nx - 1, i + NR) + 1); }
+      const near = (a0, a1, b0, b1) => { a0 = Math.max(0, a0); a1 = Math.min(nx - 1, a1); b0 = Math.max(0, b0); b1 = Math.min(ny - 1, b1);
+        for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) if (NEAR[b * nx + a]) return true; return false; };
       // (every cell of a grid sp apart over the map: its point, a little off its place by its dice, and the map there)
-      const each = (sp, salt, fn) => { for (let j = Math.floor(y0 / sp); j * sp <= Y1; j++) for (let i = Math.floor(x0 / sp); i * sp <= X1; i++) {
+      const each = async (sp, salt, fn) => { for (let j = Math.floor(y0 / sp); j * sp <= Y1; j++) { await breathe(); const b0 = Math.floor((j * sp - y0) / Gm.cell), b1 = Math.floor(((j + 1) * sp - y0) / Gm.cell); for (let i = Math.floor(x0 / sp); i * sp <= X1; i++) {
+        if (!near(Math.floor((i * sp - x0) / Gm.cell), Math.floor(((i + 1) * sp - x0) / Gm.cell), b0, b1)) continue;
         const x = (i + hb(i * 1.7 + salt, j * 2.3)) * sp, y = (j + hb(j * 3.1, i * 0.7 + salt)) * sp; if (x < x0 || y < y0 || x > X1 || y > Y1) continue;
         const q = cAt(Math.round((x - x0) / Gm.cell), Math.round((y - y0) / Gm.cell));
-        fn(x, y, { cov: covAt(x, y), sw: gpx[q + 3] / 255, dr: dpx ? [dpx[q], dpx[q + 1], dpx[q + 2], dpx[q + 3]].map((v) => v / 255) : [0, 0, 0, 0] }, (a, b) => hb(i * a + salt, j * b)); } };
+        fn(x, y, { cov: covAt(x, y), sw: gpx[q + 3] / 255, dr: dpx ? [dpx[q], dpx[q + 1], dpx[q + 2], dpx[q + 3]].map((v) => v / 255) : [0, 0, 0, 0] }, (a, b) => hb(i * a + salt, j * b)); } } };
       // (a stand: a shape instanced at its rows, each row its root and height, its turn and its tone; in tiles of SF.tile m,
       // each its own mesh round its rows, so what is behind the eye is not drawn: the same field, only culled)
       const KEEP = Math.fround(PG.keep);
-      const stand = (tg, R, mat, kind = 'grass') => {
-        const by = new Map(); for (let r = 0; r < R.length; r += 6) { const k = Math.floor(R[r] / SF.tile) + ',' + Math.floor(R[r + 1] / SF.tile); let L = by.get(k); if (!L) by.set(k, (L = [])); for (let c = 0; c < 6; c++) L.push(R[r + c]); }
+      const stand = async (tg, R, mat, kind = 'grass') => {
+        const by = new Map(); for (let r = 0; r < R.length; r += 6) { if (r % 24576 === 0) await breathe(); const k = Math.floor(R[r] / SF.tile) + ',' + Math.floor(R[r + 1] / SF.tile); let L = by.get(k); if (!L) by.set(k, (L = [])); for (let c = 0; c < 6; c++) L.push(R[r + c]); }
         tg.computeBoundingBox(); const top = tg.boundingBox.max.z;
-        by.forEach((L0) => {
+        for (const L0 of by.values()) {
+          await breathe();
           // (a tile's rows in the order of their dice, so a tile past the thinning draws its first rows only: those kept)
           const nR = L0.length / 6, ord = Array.from({ length: nR }, (_, i) => i).sort((a, b) => L0[a * 6 + 5] - L0[b * 6 + 5]), L = new Float32Array(L0.length);
           ord.forEach((o, i) => { for (let c = 0; c < 6; c++) L[i * 6 + c] = L0[o * 6 + c]; });
@@ -191,8 +206,8 @@ export function formGrassScript({ ramp = false, stand = false, paint = false, re
           g.setAttribute('aRoot', new THREE.InterleavedBufferAttribute(IB, 4, 0)); g.setAttribute('aTurn', new THREE.InterleavedBufferAttribute(IB, 2, 4)); g.instanceCount = L.length / 6;
           const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let r = 0; r < L.length; r += 6) for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], L[r + c]); hi[c] = Math.max(hi[c], L[r + c] + (c === 2 ? top * L[r + 3] + 1 : 1)); }
           g.boundingSphere = new THREE.Box3(new THREE.Vector3(lo[0] - 1, lo[1] - 1, lo[2] - 1), new THREE.Vector3(...hi)).getBoundingSphere(new THREE.Sphere());
-          const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); __formMeshes.push(m); TILES.push({ m, s: g.boundingSphere, kind, g, n: nR, half });
-        });
+          const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.visible = false; scene.add(m); __formMeshes.push(m); TILES.push({ m, s: g.boundingSphere, kind, g, n: nR, half });
+        }
         return R.length / 6; };
       // (a plant's height as the mode has it: in POV gone past its own distance, short of R, the further the more gone)
       const ROOT = 'uniform float uPovR;\\nattribute vec4 aRoot;\\nattribute vec2 aTurn;\\n';
@@ -211,13 +226,13 @@ ${ramp ? `      // (a blade in the host's ramp: unlit, the stop its height picks
             .replace('#include <color_fragment>', '#include <color_fragment>\\n  { float dk = step( 1.5, vBt ), t = clamp( ( vBt - 2.0 * dk ) * vTone, 0.0, 0.999 ); vec2 w = vLit > 0.5 ? uWin.xy : uWin.zw; diffuseColor.rgb = uRamp[ int( clamp( floor( w.x + t * ( w.y - w.x + 1.0 ) ) - dk, 0.0, 7.0 ) ) ]; }');
         };
         rm.customProgramCacheKey = () => 'form-grass-ramp-' + T.id + (windU() ? '-wind' : ''); return rm; };
-` : ''}      GTIERS.forEach((${stand ? 'T0' : 'T'}, ti) => {${stand ? `
+` : ''}      for (const [ti, ${stand ? 'T0' : 'T'}] of GTIERS.entries()) {${stand ? `
         // (a land's tall grass: the tall clump its patches', form/tall-grass.js standOf; the short sward round them thinned, fieldOf)
         const ST = Gm.stand && T0.sward === 'tall' ? Gm.stand : null, FD = Gm.field && T0.sward === 'short' ? Gm.field : null, T = ST ? { ...T0, id: 'stand', scale: T0.scale * ST.scale, spacing: ST.spacing, clump: { ...T0.clump, ...ST.clump } } : FD ? { ...T0, id: 'field', clump: { ...T0.clump, ...FD.clump } } : T0;${paint ? `
         // (a painted field, tall-grass.js \`paint\`: no short sward built; the far field paints it on the ground from the eye)
-        if (FD && FD.paint) return;` : ''}` : ''}
+        if (FD && FD.paint) continue;` : ''}` : ''}
         const tg = clumpGeometry(T.clump, ti * 31, T.spacing), R = [];
-        each(T.spacing * SF.spread[T.sward], ti, (x, y, m, h) => {
+        await each(T.spacing * SF.spread[T.sward], ti, (x, y, m, h) => {
           const dL = Math.abs(m.sw - SL[T.sward]) / SL.band; if (dL >= 1) return;
           if (m.dr.reduce((a, v, c) => a + v * replace.getComponent(c), 0) >= 0.5) return;
           if (h(5.3, 1.9) >= m.cov * (T.sward === 'short' ? 2 : 1.2)) return;
@@ -244,8 +259,8 @@ ${ramp ? `      // (a blade in the host's ramp: unlit, the stop its height picks
             .replace('#include <color_fragment>', '#include <color_fragment>\\n  float dk = step( 1.5, vBt );\\n  diffuseColor.rgb *= mix( 0.45, 1.1, vBt - 2.0 * dk ) * vTone * mix( 1.0, ' + TWIN.shade.toFixed(3) + ', dk );');
         };
         bm.customProgramCacheKey = () => 'form-grass-' + T.id + (windU() ? '-wind' : '');
-        window.__formGrass = (window.__formGrass || 0) + stand(tg, R, ${ramp ? 'rampBlade(T)' : 'bm'}${stand ? ", ST ? 'stand' : 'grass'" : ''}) * tg.index.count / 3;
-      });
+        window.__formGrass = (window.__formGrass || 0) + (await stand(tg, R, ${ramp ? 'rampBlade(T)' : 'bm'}${stand ? ", ST ? 'stand' : 'grass'" : ''})) * tg.index.count / 3;
+      }
       // (a plant's material: a drift's or a weed's, its own colours, lit as one, bending in the wind)
       const plantMat = () => {
         const dm = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide });
@@ -263,39 +278,42 @@ ${ramp ? `      // (a blade in the host's ramp: unlit, the stop its height picks
       };
       // the drifts: each kind's grown form (its near one) on its near grid, over all its ground, one plant a cell by the
       // cell's dice against the forms' weights, grown where the kind's channel is past a half, eased in from its seam
-      if (Dr) Dr.kinds.forEach((K, k) => {
+      if (Dr) for (const [k, K] of Dr.kinds.entries()) {
         let w0 = 0;
         const CL = DT[K.id === 'flowers' ? 'flowers' : K.stands ? 'stands' : 'among'];
-        K.forms.forEach((Fm, fi) => {
+        for (const [fi, Fm] of K.forms.entries()) {
           const w = [w0, fi === K.forms.length - 1 ? 1.01 : w0 + Fm.w]; w0 += Fm.w;
           const L = Fm, tg = new THREE.InstancedBufferGeometry(), R = [];
           tg.setAttribute('position', new THREE.Float32BufferAttribute(L.p, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(L.c, 3));
           tg.setAttribute('normal', new THREE.Float32BufferAttribute(L.p.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
-          each(CL.spacing, 40 + k * 7, (x, y, m, h) => {
+          await each(CL.spacing, 40 + k * 7, (x, y, m, h) => {
             const inD = m.dr[k], pick = h(17.13, 5.71); if (inD < 0.5 || pick < w[0] || pick >= w[1]) return;
             if (h(29.1, 7.7) >= CL.keep * Math.min(1, m.cov * 1.3)) return;
             R.push(x, y, zAt(x, y), (K.heights[0] + (K.heights[1] - K.heights[0]) * h(3.3, 0.7)) * (0.45 + 0.55 * sm(0.5, 0.85, inD)) * (K.id === 'flowers' ? 1 - 0.4 * m.sw : 1), h(2.9, 4.1) * 6.2832, h(0.3, 7.7));
           });
           const dm = plantMat();
-          window.__formDrift = (window.__formDrift || 0) + stand(tg, R, dm) * L.p.length / 9;
-        });
-      });
+          window.__formDrift = (window.__formDrift || 0) + (await stand(tg, R, dm)) * L.p.length / 9;
+        }
+      }
       // the WEEDS (form/grass-drifts.js weedForms): a few of the grass's cells, gathered in loose patches, a weed each of
       // any kind and variant by the cell's dice; none where a drift has the ground
       const Wd = Gm.weeds;
-      if (Wd) { let w0 = 0; Wd.forms.forEach((Fm, fi) => {
+      if (Wd) { let w0 = 0; for (const [fi, Fm] of Wd.forms.entries()) {
         const w = [w0, fi === Wd.forms.length - 1 ? 1.01 : w0 + Fm.w]; w0 += Fm.w;
         const tg = new THREE.InstancedBufferGeometry(), R = [];
         tg.setAttribute('position', new THREE.Float32BufferAttribute(Fm.p, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(Fm.c, 3));
         tg.setAttribute('normal', new THREE.Float32BufferAttribute(Fm.p.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
-        each(Wd.spacing, 90, (x, y, m, h) => {
+        await each(Wd.spacing, 90, (x, y, m, h) => {
           const pick = h(13.7, 2.9); if (pick < w[0] || pick >= w[1] || m.dr.some((v) => v >= 0.5)) return;
           const patch = vn(x / Wd.cell + 31.7, y / Wd.cell + 7.3);
           if (h(23.1, 4.3) >= Wd.share * 3 * patch * patch * Math.min(1, m.cov * 1.3)) return;
           R.push(x, y, zAt(x, y), tipAt(m.sw) * tall(x, y) * (Wd.heights[0] + (Wd.heights[1] - Wd.heights[0]) * h(3.1, 9.7)), h(2.9, 4.1) * 6.2832, h(0.3, 7.7));
         });
-        window.__formWeeds = (window.__formWeeds || 0) + stand(tg, R, plantMat()) * Fm.p.length / 9;
-      }); }
+        window.__formWeeds = (window.__formWeeds || 0) + (await stand(tg, R, plantMat())) * Fm.p.length / 9;
+      } }
+      // (a tile is hidden while the field is placed, where it would be drawn whole before its mode and the cone's frustum
+      // pick what is drawn, below; placed, every one is shown as it was)
+      for (const T of TILES) T.m.visible = true;
       // the STRANDS (POV, past the real grass): the FAR MAP, a strand a cell of the grass map, its height its section's
       // tips' (a standing drift's its own), its colour slot and its dice, read by the far field (channels/far-field.js),
       // no geometry. A strand is the colour of what grows where it stands: the grass's, a standing

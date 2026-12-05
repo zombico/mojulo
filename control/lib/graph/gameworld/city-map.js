@@ -16,6 +16,8 @@
  *   CITY_MAP                         the defaults
  *   readMapUi(v, where?)             → errors[] (teaching)
  *   cityMap(plan, manifest, ui?)     → { shapes, markers, box, side, corner, views, zoom, icons, key, cars } | null
+ *       a level disclosed as it is earned (gameworld/unlocks.js): each shape and marker may wait on a bus var (`when`,
+ *       shown once it is set) and be put away by one (`unless`), the page reading them each frame
  *       plan: a scene's ({ box: [x0, y0, x1, y1], shapes: [{ kind, r: [x0, y0, x1, y1], tall? }], places: [{ at, kind, card }] });
  *       manifest: the level's (its jobs' stops: city-guide.js jobsOf)
  *   planMap(level, ui?)              → the same, of a PLANNED MAP (a world map, level/plan.js: gameworld/world-map.js) |
@@ -67,16 +69,29 @@ export function cityMap(plan, manifest, ui = undefined) {
   const shapes = plan.shapes.filter((q) => Array.isArray(q.r)).map((q) => ({ kind: q.kind, x: r4(X(q.r[0])), y: r4(Y(q.r[3])), w: r4((q.r[2] - q.r[0]) / side), h: r4((q.r[3] - q.r[1]) / side), ...(q.tall ? { tall: q.tall } : {}) }));
   // (the factions' TURF, factions.js: each a wash of its colour over its part of the district; its contact where it is joined)
   const sides = (manifest?.game?.mechanics ?? []).filter((m) => m?.kind === 'join' && Array.isArray(m.turf));
-  for (const F of sides) shapes.push({ kind: 'turf', tint: F.colour, x: r4(X(F.turf[0])), y: r4(Y(F.turf[3])), w: r4((F.turf[2] - F.turf[0]) / side), h: r4((F.turf[3] - F.turf[1]) / side) });
+  // A LEVEL DISCLOSED AS IT IS EARNED (gameworld/unlocks.js: a beat's call, `opens`): what is marked follows the play,
+  // each mark with the bus var it waits on (`when`) and the one that puts it away (`unless`), read by the page each frame
+  // (scene/channels/map-channel.js): a job's stops while it is taken (a one-off's until it is paid), where a contact
+  // gives it while it is open and untaken (an app's is taken on the phone: unmarked), a faction's contact and turf once
+  // it opens, a shop once it is opened. Elsewhere, every mark from the start, as it always was
+  const disclosed = (manifest?.game?.mechanics ?? []).some((m) => m?.kind === 'call' && Array.isArray(m.opens));
+  const gate = (when, unless) => (disclosed ? { ...(when ? { when } : {}), ...(unless ? { unless } : {}) } : {});
+  const joinGate = (F) => gate(F.after ? `join-open-${F.faction}` : null, null);
+  for (const F of sides) shapes.push({ kind: 'turf', tint: F.colour, x: r4(X(F.turf[0])), y: r4(Y(F.turf[3])), w: r4((F.turf[2] - F.turf[0]) / side), h: r4((F.turf[3] - F.turf[1]) / side), ...joinGate(F) });
   const markers = [];
   if ((U.shops ?? CITY_MAP.shops) !== false) for (const p of plan.places ?? []) markers.push({ x: r4(X(p.at[0])), y: r4(Y(p.at[1])), kind: 'poi', icon: icons.shop, label: shopName(p.card), named: false });
   // (each job's stops, over the shops they stand at: the last drawn is on top)
-  for (const J of jobsOf(manifest?.game?.mechanics)) for (const s of J.steps) markers.push({ x: r4(X(s.at[0])), y: r4(Y(s.at[1])), kind: 'item', icon: icons.job, label: `${J.name}: ${s.say}` });
-  for (const F of sides) markers.push({ x: r4(X(F.at[0])), y: r4(Y(F.at[1])), kind: 'npc', icon: 'person', label: `${F.name}: join here` });
+  for (const J of jobsOf(manifest?.game?.mechanics)) for (const s of J.steps) {
+    if (disclosed && s.take && (J.app || !s.at)) continue;
+    const took = J.starts ? `flag-${J.starts}` : null, paid = J.repeat ? null : `flag-done-${J.id}`;
+    markers.push({ x: r4(X(s.at[0])), y: r4(Y(s.at[1])), kind: 'item', icon: icons.job, label: `${J.name}: ${s.say}`, ...(s.take ? gate(J.open ? `flag-${J.open}` : null, took) : gate(took, paid)) });
+  }
+  for (const F of sides) markers.push({ x: r4(X(F.at[0])), y: r4(Y(F.at[1])), kind: 'npc', icon: 'person', label: `${F.name}: join here`, ...joinGate(F) });
   // (the city's shops, game/shop-mechanics.js: the respray, the gun shop)
-  for (const m of manifest?.game?.mechanics ?? []) if ((m?.kind === 'respray' || m?.kind === 'gunshop') && Array.isArray(m.at)) markers.push({ x: r4(X(m.at[0])), y: r4(Y(m.at[1])), kind: 'poi', icon: m.kind === 'respray' ? icons.respray : icons.guns, label: m.kind === 'respray' ? `Respray (${m.price})` : `Gun shop: rounds (${m.price})` });
+  const opened = (m) => gate(m.open ? `flag-${m.open}` : null, null);
+  for (const m of manifest?.game?.mechanics ?? []) if ((m?.kind === 'respray' || m?.kind === 'gunshop') && Array.isArray(m.at)) markers.push({ x: r4(X(m.at[0])), y: r4(Y(m.at[1])), kind: 'poi', icon: m.kind === 'respray' ? icons.respray : icons.guns, label: m.kind === 'respray' ? `Respray (${m.price})` : `Gun shop: rounds (${m.price})`, ...opened(m) });
   // (the forger, shops.js: where papers are bought)
-  for (const m of manifest?.game?.mechanics ?? []) if (m?.kind === 'forger' && Array.isArray(m.at)) markers.push({ x: r4(X(m.at[0])), y: r4(Y(m.at[1])), kind: 'poi', icon: icons.shop, label: `Forger: ${m.name ?? 'papers'} (${m.price})` });
+  for (const m of manifest?.game?.mechanics ?? []) if (m?.kind === 'forger' && Array.isArray(m.at)) markers.push({ x: r4(X(m.at[0])), y: r4(Y(m.at[1])), kind: 'poi', icon: icons.shop, label: `Forger: ${m.name ?? 'papers'} (${m.price})`, ...opened(m) });
   const radius = U.radius ?? CITY_MAP.radius, cars = (U.cars ?? CITY_MAP.cars) !== false;
   return {
     box: [r4(ox), r4(oy)], side: r4(side), shapes, markers,

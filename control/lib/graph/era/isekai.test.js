@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
 import { assembleStageScene, STAGE_PAGE_BUDGET } from './stage.js';
 import { isekaiGround, boulderFaces, layerFaces, cumulusFaces, ALLOT } from './isekai.js';
@@ -165,6 +166,8 @@ describe('the isekai meadow, live (`wind`)', () => {
     const page = stageGrassScript({ ...F.liveGrass, wind: F.liveGrass.wind });
     expect(page).toContain("userData.g = 'far-lift'");
     expect(page).not.toContain('THE FAR GRASS');
+    // (and it parses as a page's script: the field placed in slices awaits only inside its own async block, form-grass.js)
+    expect(() => execFileSync(process.execPath, ['--input-type=module', '--check'], { input: page, stdio: ['pipe', 'pipe', 'pipe'] })).not.toThrow();
     // (the same field otherwise: its grid, its mask, its ramp; the static floor unchanged)
     expect(F.liveGrass.grid).toEqual(LG.grid);
     expect(JSON.stringify(F.faces)).toBe(JSON.stringify(W.faces));

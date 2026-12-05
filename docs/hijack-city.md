@@ -1,5 +1,8 @@
 # Hijack City: a starter for a GTA-like
 
+Play the starter as exported: [zombico.github.io/hijack-city-mojulo-demo](https://zombico.github.io/hijack-city-mojulo-demo/)
+(its source, the `export_game` folder: [zombico/hijack-city-mojulo-demo](https://github.com/zombico/hijack-city-mojulo-demo)).
+
 Hijack City is the open city's crime game, as a rail (`hijack-city`) and a starter. A person who wants their own
 GTA-like starts from it, renames it and changes it; it is a template, never their game. Every piece in it is a word of
 the gameworld that the book already reads, so growing it is editing words, not writing code.
@@ -45,14 +48,103 @@ law, their district). A brief's words ("a GTA-like", "steal cars", "a wanted lev
 
 The game ships with a title screen, a pause, a save and continue (the level's own save: what was done, kept at the
 moments it is done), and a HUD drawn as a game draws one: the money in hand, the stars, the health in cells under the
-radar, the gun in hand while it is drawn.
+radar, the gun in hand while it is drawn. The title opens the level behind it while it is up (the shell's `preload`): its corner reads
+`loading the game · N%`, then `ready`, its music starts only then, and Start shows the street already built. Its parks
+and verges grow no grass field (`grass: false`; `hijackCityWorld({ grass: true })` grows it), so the level opens without
+placing one; the groundskeeping job's long grass is its own and is mown as before.
+
+The radar and the map (M) find the way ([map-channel.js](../control/lib/graph/scene/channels/map-channel.js)): the route
+to where the guide points is drawn along the streets, found on the page round the map's blocks, lots, parks and water;
+the goal past the radar's rim is held on the rim the way it lies, its distance on the radar's bezel and by its name on
+the map; north rides the rim; you are the large arrow with a ring pinging out from it; and only the six cars nearest you
+are marked, never every one parked in the city.
+
+## Opened in beats
+
+An open city that hands over everything on the first frame is a wall of choices before the player has a reason for any
+of them. Hijack City opens in beats instead (`unlocks`, [unlocks.js](../control/lib/graph/gameworld/unlocks.js),
+`HIJACK_UNLOCKS`):
+
+| When | Vince calls, and this appears |
+| --- | --- |
+| the start | Vince, where the light stands; TaskFu's fares on the phone; the factions' contacts once the first job is done |
+| the pick-up paid | Jobsified with its plain rounds (bins, the bus, sweeping, the courier, the mail); the respray and the gun shop on the map |
+| hot goods paid | the forger on the map; the licensed jobs (the heavy call, dig and load, groundskeeping) and the emergency calls |
+| the rush paid | Placeholder Staffing, CityLine 311 and the movers |
+
+Vince is met across the district: the hero starts at one end of its widest stretch between two shops and Vince stands
+at the shop farthest from there, about 900 m off in a straight line and a kilometre by road (`vince: 'far'`, the
+default; the district's `start: 'far'`, [metro.js](../control/lib/graph/geocity/metro.js), and his jobs' `meet: 'far'`,
+[errand.js](../control/lib/graph/gameworld/errand.js)). `vince: 'near'` puts the start back on the evoked corner and
+Vince a short drive off.
+
+The district is played wide, not all downtown (`round: 2`, [metro.js](../control/lib/graph/geocity/metro.js)): the 24
+neighbourhoods round the evoked one, where it was the eight. Downtown is evoked at the core's inland neighbourhood
+(`at: 'B2'`), so a drive crosses the core's towers and square, the frame's slabs, the outskirts' houses and schools, the
+industrial edge and its cemetery, down to the docks: about 1080 × 780 m. The walk-ins its own neighbourhood cannot host
+stand on the played blocks nearest it, so every one asked for stands.
+
+Its roads win at their crossings (`junctions: 'road'`): an east-west arterial's walks and bands stop at the crossing
+street's kerbs, and the box between is road, its traffic level through it. Its highways meet the streets at interchanges
+(`ramps: 'diamond'`, [highways.js](../control/lib/graph/geocity/highways.js) `diamondsOf`): at each crossing an off ramp
+lands before it and an on ramp leaves after it on each side, the way the traffic runs, each foot on a slip road paved
+to the crossing street. A ramp that will not fit there (too long, across another street or deck below clearance, over
+another ramp, low over a side street) is left out, and the `ramps` law says how many and why. The shore highway keeps
+the dock's ramp alone. The traffic does not drive the ramps yet; the player can.
+
+Its suburbs' houses are its town's own (`suburbs: 'geotown'`, [suburbs.js](../control/lib/graph/geocity/suburbs.js)):
+each house on a played outskirts block is one of its outskirts pattern's house types (in Los Angeles a ranch, a Spanish
+revival, a two-storey; in San Francisco an Italianate, a Queen Anne), with its own language, colour, storeys, porch and
+bay, never the same type as its neighbour. They stand in place of the metro's plain gabled pairs, one house to a lot.
+Each type at each width and facing is built once and placed wherever a house takes it, so a suburb of a few hundred
+houses carries a couple of dozen designs. It costs less than the pairs did: the inner city falls from 177k faces to
+141k. A whole geotown in the district would weigh far more, since each brings its own trees and cars.
+
+A beat is `{ after, open, from?, says? }`: the errand whose pay opens it, and what it opens. That can be a phone app, a
+job by its id, a shop (`respray`, `guns`, `forger`) or a faction. Its contact calls with its words as it pays
+(`lowerCall`, its flag `unlock-<after>` saved with the rest).
+
+Until then, a gated app is no tab on the phone, a gated job is not listed and cannot be taken, and a gated shop is not
+on the map (walked into, it serves). A faction a beat names has its contact opened by the beat, not by the first job.
+
+Where a level has beats, its map follows the play (`city-map.js`, each mark's `when` and `unless`, read by the page each
+frame). A job's stops are marked while it is taken, until it is paid. Where a contact gives a job is marked while it is
+open and untaken. Factions' contacts and turf are marked once they open. Hijack City marks no walk-in shop
+(`ui.map.shops: false`).
+
+What no beat names is open from the start. `hijackCityWorld({ unlocks: false })` is the whole city at once, as it was.
+
+## On foot
+
+The hero goes on foot as a person does ([foot.js](../control/lib/graph/gameworld/foot.js)), not as an arcade runner at
+full speed the frame a key goes down. Its numbers are a person's with a quicker jog and sprint (`HIJACK_FOOT`), so the
+athlete's long stride is run at a pace that carries it; `foot: 'person'` is the preset's 3.8 and 6.5 m/s:
+
+| | A person (`foot`) | The arcade run (`foot: false`) |
+| --- | --- | --- |
+| W | a jog, 4.8 m/s | the city's run, 5.5 m/s |
+| Shift held, going forward | a sprint, 7.5 m/s, on the sprint's own clip | nothing |
+| Z held | a walk, 1.5 m/s | the library's walk |
+| starting and stopping | about half a second up to the jog, a third of a second to a stop | at full speed or still the same frame |
+| A / D | a turn that builds in a fifth of a second, about 150° a second standing and a little over half that at a sprint | the same rate at every pace, snapped on |
+| the arms | both swing with the stride at every pace (the figure's `arms: 'swing'`), carried compact: short of a sprinter's pump (the `compact` vibe) | the right arm carried low at its side at a run, as a fighter's is |
+
+The clips keep pace with the ground at every speed, so a start reads as a few quickening steps and a stop as a few
+slowing ones. The run's and the sprint's strides are measured off the clips the page packs (the rule's `gaitFit: 'run'`,
+[foe-families.js](../control/lib/graph/gameworld/foe-families.js) `gaitFit`), so a foot plants where it lands rather
+than sliding ahead of the ground. The police run at 0.92 of the city's run (`LAW.chase.run`, about 5 m/s): they gain on a
+jogging hero slowly, and a sprinting one gets away. The runtime is the platform rule's (`accel`, `decel`, `turnRun`, `turnAccel`, `sprintClip`:
+[rules-platform.js](../control/lib/graph/worlds/controllable/rules-platform.js)); any world can say `foot`, and its
+numbers can be named one by one over the preset (`foot: { sprint: 7, turnRun: 1.2 }`).
 
 ## Grow it
 
 The starter's `HIJACK_GROWS` names what a person changes first, each a key of the world:
 
 - **name**: the game's own title (the rail's name is ours; the game's is theirs).
-- **characters**: the hero (create_character words: body, clothes, how it moves).
+- **characters**: the hero (create_character words: body, clothes, how it moves): a male cast in streetwear, its
+  trousers tapered (`language: { bottom: { cut: 'tapered' } }` over the card's wide ones), moving `bold`, `athletic` and
+  `compact` (a runner's stride, its arms swung short).
 - **levels**: the district by a word, `HIJACK_DISTRICTS` (`hijackCityWorld({ district })`): `downtown` (the starter's
   own: the metro's core, its towers, podiums and square, the frame round it), `inner-city` (a Northeast metro's frame: brick walk-ups, four-storey low-rises and main streets among its
   midrises) or `suburbs` (its outskirts: colonials, garden apartments, walk-ups); its suburbs' register
@@ -75,6 +167,10 @@ The starter's `HIJACK_GROWS` names what a person changes first, each a key of th
   `geocity.museum`): its name and its three wings' collections, things minted in mojulo, each a ref on a plinth, one a
   wing life-size in its hall (`exhibits`); `false` for none. Its inside is a page of its own, entered and left by its
   door: [docs/museum.md](museum.md).
+- **foot**: how the hero goes on foot: `'person'`, or its jog, sprint and walk, how fast it reaches its pace and sheds
+  it, its turn at rest and at a sprint; `foot: false` on the starter for the arcade run.
+- **unlocks**: the order the city opens in: each beat an errand paid and what it opens (an app, a job, a shop, a
+  faction), with what its contact says; `unlocks: false` on the starter for all of it from the start.
 - **sound**: the street's bed under the score (`sound.bed`): `block` by default (horns, a car alarm and a siren a few
   blocks off, a gate, a bottle breaking somewhere: no birds, no wind), `boulevard` (horns, a bus's doors, a bicycle
   bell, a tram's) or `city` (the played city's own, with its pigeons and sparrows); `sfx-shelf/beds.js`.
@@ -101,8 +197,13 @@ this costs a frame. The moving traffic casts into the actors' map (`flow.js` `ca
 only: on a downtown street about 1 % more draws a frame and 7 % more triangles.
 
 Its style asks the district for its sky as it asks for its hour (`world.js` `skyOfStyle`, carried onto the geocube):
-`clouds: 'fair'`, an `air` of haze that pales the far blocks a kilometre off, the `finish` (one tone curve, the sky in
-the glass, the lamps' bloom) and the view `cone`. Under the cone the street's kit is drawn as far as it reads, and
+`clouds: 'fair'`, the `finish` (one tone curve, the sky in the glass, the lamps' bloom) and the view `cone`. Its air
+and its sky are its cube's own, its fog the one the cube draws its own pages in ([geocube.js](../control/lib/graph/era/geocube.js)),
+unless a locale, the hill city or the night names an air (a smog, a sea haze, a mist). Seen from over the district, a
+thin haze of the page's own used to wash the bay into a wall of sky (the frame law read 85 % of a vista as sky, the
+cube's fog 31 %); at street level the two read alike. The cube's land-value air (`light.air`) is a stylised day's,
+measured on a meadow: on the valley cube's city it greys the far and the sky's horizon dark, so the district does not
+ask for it. Under the cone the street's kit is drawn as far as it reads, and
 traffic past 110 m is drawn as each vehicle's outline, cut on the page from its own model
 (`scene/channels/flow.js`, `FLOW_LOD`).
 
@@ -371,6 +472,21 @@ rolled, twelve walking); a district in the core or the frame is busy and one in 
 people a level rolls follow its crowd (gameworld/runner.js `crowdSets`), and every six on the pavement is six of one
 roll, so no two in a six are alike. The scene's readout says what it laid (`counts.crowd`: the word, the sixes, the
 rolls).
+
+Hijack City walks its city's own crowd: busy in the core and the frame, quiet in the outskirts. Played wide, its
+people walk the whole of it (`geocity/crowd.js` `wide`): every played block with a sidewalk all round, the groups spread
+over the city, twice as many as a single neighbourhood's. Its people are the
+quick crowd's, sampled down to a crowd's budget, so they read coarser up close than its cast (the contacts, the dockers,
+the police and the drivers of the cars it takes), who are drawn whole. `hijackCityWorld({ crowd: 'busy' })` (or any crowd
+word) sets it, and `crowd: 'none'` keeps its pavements to its cast alone.
+
+### The cast on foot
+
+On `foot`, the cast moves as the hero does. Its contacts are drawn whole, at the play grade the hero is, not sampled to
+a crowd's budget. Its people (the dockers, the police, a taken car's drivers) walk under their walk's own pace and jog
+over it, each gait on its own stride measured off the clip (`foes.js` `walkedOn`, `foe-families.js` `gaitFit`), as a
+routed rail's foes do. Off `foot` they play the library's walk at every pace, which at a chase's 5 m/s reads as a
+slide.
 
 ### Realistic people
 

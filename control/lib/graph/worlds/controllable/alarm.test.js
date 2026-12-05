@@ -105,3 +105,38 @@ describe('the alarm', () => {
     expect(w.alarm).toBeUndefined();
   });
 });
+
+describe('the alarm: the reflex', () => {
+  // (the same guard 6 m off, the intruder in sight from the start; the world clock's `spotted` moment slowing the world)
+  const TEMPO = { moments: [{ on: 'spotted', scale: 0.2, hold: 1, ramp: 0.1 }] };
+  const reflexWorld = (near = 8) => {
+    const w = world();
+    for (const id of ['g', 'g2', 'b']) w.byId[id].rule.alarm = { ...ALARM, reflex: { near, hold: 1 } };
+    return E.createWorld({ entities: w.entities, tempo: TEMPO });
+  };
+  it('a close glimpse raises nothing yet: the window opens on that watcher and the world slows', () => {
+    const w = reflexWorld(); const S = run(w, 0.2);
+    expect(S).toMatchObject({ phase: 'clear', call: null, reflexes: 1 });
+    expect(S.reflex).toMatchObject({ by: 'g', of: 1 });
+    expect(w.tempo.playing?.on).toBe('spotted');
+    expect(w.tempo.scale).toBeLessThan(0.5);
+  });
+  it('the watcher put down in the window: nothing is raised, and the clock eases back', () => {
+    const w = reflexWorld(); run(w, 0.3);
+    w.byId.g.downed = true; w.byId.g.body.hp = 0;
+    const S = run(w, 0.5);
+    expect(S).toMatchObject({ phase: 'clear', call: null, reflex: null, reflexCuts: 1 });
+    expect(w.tempo.scale).toBe(1);
+  });
+  it('its seconds out, the watcher saw the intruder plainly: a threat detected and its call begun', () => {
+    const w = reflexWorld(); const S = run(w, 1.05);
+    expect(S.reflex).toBeNull();
+    expect(S).toMatchObject({ phase: 'detected', cause: 'seen' });
+    expect(S.call).toMatchObject({ by: 'g' });
+  });
+  it('a watcher past its reach glimpses as ever: no window', () => {
+    const w = reflexWorld(4); const S = run(w, 0.2);
+    expect(S.reflexes ?? 0).toBe(0);
+    expect(S.phase).toBe('detected');
+  });
+});

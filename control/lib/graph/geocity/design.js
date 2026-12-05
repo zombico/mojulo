@@ -54,7 +54,7 @@ import { roadKinds, layoutOf } from './roads.js';
 import { townsOf, blockTownsOf } from './towns.js';
 import { isSoft } from './segments.js';
 import { streamOf } from '../city/plan/dice.js';
-import { highwaysOf, highwayLaws, highwayPlan, corridorHalf, rampsOf, RAMP } from './highways.js';
+import { highwaysOf, highwayLaws, highwayPlan, corridorHalf, rampsOf, diamondsOf, rampsLaw, RAMP } from './highways.js';
 import { waterfrontOf, waterfrontLaws } from './waterfront.js';
 import { terrainField } from '../terrain/terrain-field.js';
 import { profileStreets, climbLift } from '../geotown/profile.js';
@@ -208,7 +208,7 @@ export function designGeocity(spec = {}, { seed = 1, field = null } = {}) {
   // so no block is cut under or against the deck; the right-of-way's walks wide under it)
   for (const p of highwayPlan(M, { lines, water, seat, frame: { W, D } })) {
     // (a district with a dock, its highways driven: room each side for a ramp, highways.js RAMP)
-    const l = lines.find((x) => x.id === p.along), c = r3(corridorHalf(M.highways.lanes) + (T.dock ? RAMP.room : 0));
+    const l = lines.find((x) => x.id === p.along), c = r3(corridorHalf(M.highways.lanes) + (T.dock || T.ramps ? RAMP.room : 0));
     if (!l || l.half >= c) continue;
     Object.assign(l, { half: c, rect: l.axis === 'ns' ? [r3(l.at - c), land[1], r3(l.at + c), land[3]] : [land[0], r3(l.at - c), land[2], r3(l.at + c)] });
   }
@@ -379,8 +379,10 @@ export function designGeocity(spec = {}, { seed = 1, field = null } = {}) {
       const g = Wm?.segments.find((x) => along >= x.a0 && along <= x.a1) ?? Wm?.segments.reduce((m, x) => (!m || Math.abs((x.a0 + x.a1) / 2 - along) < Math.abs((m.a0 + m.a1) / 2 - along) ? x : m), null);
       if (g) { g.kind = 'port'; delete g.shore; delete g.piers; }
     }
-    if (T.dock && d.highways) d.ramps = rampsOf(d);
-    const told = ['evoke', 'at', 'along', 'play', 'under', 'subway'];
+    // (`ramps: 'diamond'`: each crossing's interchange, its slip roads with it, what would not fit said)
+    if (T.ramps === 'diamond' && d.highways) { const X = diamondsOf(d, { dock: !!T.dock }); d.ramps = X.ramps; d.slips = X.slips; d.laws.push(rampsLaw(d, X)); }
+    else if (T.dock && d.highways) d.ramps = rampsOf(d);
+    const told = ['evoke', 'at', 'along', 'round', 'play', 'under', 'subway'];
     const ref = designGeocity(Object.fromEntries(Object.entries(spec).filter(([k]) => !told.includes(k))), { seed, field });
     d.laws.push(evokesLaw(d, ref));
   }
@@ -407,8 +409,10 @@ function evokedOf(d, T) {
   const no = (msg) => { throw new Error(`geocity: ${msg}`); };
   const near = (p) => Math.hypot(p[0] - d.seat[0], p[1] - d.seat[1]), mid = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
   const built = d.regions.filter((r) => !r.park), byId = new Map(d.regions.map((r) => [r.id, r]));
-  const round = (rs) => { const keys = new Set(rs.flatMap((r) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => `${r.i + a}:${r.j + b}`)))); return d.regions.filter((r) => keys.has(`${r.i}:${r.j}`)).map((r) => r.id); };
-  const out = { evoke: T.evoke, play: T.play };
+  // (the rings round it played at a block's scale: one, the eight round it; `round: 2` the twenty-four)
+  const K = T.round ?? 1, span = Array.from({ length: 2 * K + 1 }, (_, n) => n - K);
+  const round = (rs) => { const keys = new Set(rs.flatMap((r) => span.flatMap((a) => span.map((b) => `${r.i + a}:${r.j + b}`)))); return d.regions.filter((r) => keys.has(`${r.i}:${r.j}`)).map((r) => r.id); };
+  const out = { evoke: T.evoke, play: T.play, ...(T.round > 1 ? { round: T.round } : {}) };
   if (T.evoke === 'skyline') return { ...out, blocks: [], regions: [] };
   if (T.evoke === 'neighbourhood') {
     // (`at` a neighbourhood's id, or a RING's word: the neighbourhood that builds as it nearest the seat, none industrial;
