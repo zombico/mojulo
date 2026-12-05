@@ -26,7 +26,9 @@
  *   WALK_OVER                a body walks under this share over its walk's own pace, and runs above it
  *   foeGaitOf(entry)         → { fly, brace? }: the gait words its figure is made with (a flier's flight, where its class
  *                              flies; its gathering, where its own move braces)
- *   gaitFit(figure, scale?)  → { stride?, walkStride?, walkPace? }: a packed figure's run and walk measured off their clips
+ *   gaitFit(figure, scale?, { walks?, sprints? }) → { stride?, sprintStride?, walkStride?, walkPace? }: a packed figure's run
+ *                            and walk measured off their clips (and its sprint, `sprints`: a hero's on foot; `walks: false`
+ *                            keeps the walk the rule has)
  *                              (figures/clip-travel.js) at its body's scale, the rule's words the runtime steps by
  *
  * Pure.
@@ -139,10 +141,12 @@ export function foeGaitOf(entry) {
   return { fly: !!(M?.rule?.flier || M?.needs?.includes('wings') || c?.fits?.wings === true), ...(['rush', 'hop'].includes(c?.move) ? { brace: true } : {}) };
 }
 
-export function gaitFit(figure, scale = 1) {
+export function gaitFit(figure, scale = 1, { walks = true, sprints = false } = {}) {
   const C = figure?.clips ?? {}, run = C.forward ? clipTravel(figure, C.forward) : null;
-  const walk = C.walk && C.walk !== C.forward ? clipTravel(figure, C.walk) : null, s = scale > 0 ? scale : 1;
+  const walk = walks && C.walk && C.walk !== C.forward ? clipTravel(figure, C.walk) : null, s = scale > 0 ? scale : 1;
+  // (a hero's Shift sprint on its own clip, `sprints`: its stride measured too, the platform rule's sprintStride)
+  const dash = sprints && C.sprint && C.sprint !== C.forward ? clipTravel(figure, C.sprint) : null;
   // (its walk's own pace: the walk's stride over its cycle's seconds; under WALK_OVER of it the body walks)
   const pace = walk ? (walk * s) / Math.max(0.2, C.walk.s ?? 1) : 0;
-  return { ...(run ? { stride: r4(run * s) } : {}), ...(walk ? { walkStride: r4(walk * s), walkPace: r4(WALK_OVER * pace) } : {}) };
+  return { ...(run ? { stride: r4(run * s) } : {}), ...(dash ? { sprintStride: r4(dash * s) } : {}), ...(walk ? { walkStride: r4(walk * s), walkPace: r4(WALK_OVER * pace) } : {}) };
 }

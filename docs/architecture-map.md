@@ -258,7 +258,8 @@ Pointers only; each target carries its own design notes.
 - Quest open worlds: [docs/quest-open-world.md](quest-open-world.md) (the WCD's opposite pole: a geocity's regions
   joined sideways, never gated on the way on; a `design_game` world's `qow`; its principles as laws). The metro it is
   laid on: [geocity/](../control/lib/graph/geocity/) (the geocube's `show: 'geocity'`: major streets first, rings, roads,
-  evocations at game scale, the street's kit near the camera only).
+  evocations at game scale, the street's kit near the camera only; a played suburb's houses in its town's own types,
+  `geocity/suburbs.js`, each design a shared repeat).
 - Foes: [docs/foes.md](foes.md) (layer 0, the skeleton under every foe, and the shelves over it: behaviour, skin,
   modes, states, death; a new thing on a shelf is a row, never a foe special-cased). Their book is the cast sheet
   (`/bible?book=foes`, [gameworld/foe-cast-html.js](../control/lib/graph/gameworld/foe-cast-html.js)), and a world with

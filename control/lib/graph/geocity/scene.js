@@ -5,7 +5,8 @@
  * detail is an evocation's (later).
  *
  *   water      a plane along each shore, under the land's lowest, out to the horizon
- *   streets    the arterials (a road between two walks, a kerb over it, an east-west one over a crossing), each
+ *   streets    the arterials (a road between two walks, a kerb over it, an east-west one over a crossing, or the road winning
+ *              at every crossing where `junctions: 'road'`), each
  *              neighbourhood's ground under its blocks on the streets' ground (its collectors and locals), a walk round
  *              every block, all draped on the land in cells along them
  *   blocks     each a PAD in TERRACES along its long side, each terrace level over the walk at its highest corner, a
@@ -49,6 +50,7 @@
  * Metres, the design's frame (x east, y north, z up). Pure; seeded dice only.
  */
 import { WALKINS, pickWalkins } from './walkins.js';
+import { suburbsOf } from './suburbs.js';
 import { MUSEUM, pickMuseum } from './museum.js';
 import { readCone } from '../scene/channels/view-cone.js';
 import { designGeocity } from './design.js';
@@ -751,7 +753,7 @@ export function assembleGeocityScene(m, ctx = {}) {
 
   // ── the arterials, each by its own cross-section (roads.js): a road between two walks; its spacer a planted median
   // (or the streetcars' right-of-way) over a kerb; a bike lane painted; a north-south one between the east-west ones'
-  // rights-of-way, an east-west one over the crossings ──
+  // rights-of-way, an east-west one over the crossings (or cut at them, `junctions: 'road'`) ──
   const sec = d.section, NS = d.lines.filter((l) => l.axis === 'ns'), EW = d.lines.filter((l) => l.axis === 'ew'), [lx0, ly0, lx1, ly1] = d.land.rect;
   const runsOf = (spans, lo, hi) => { const out = []; let at = lo; for (const [a, b] of spans.slice().sort((p, q) => p[0] - q[0])) { if (a > at) out.push([at, a]); at = Math.max(at, b); } if (hi > at) out.push([at, hi]); return out; };
   const runsNS = runsOf(EW.map((l) => [l.at - l.half, l.at + l.half]), ly0, ly1), runsEW = runsOf(NS.map((l) => [l.at - l.half, l.at + l.half]), lx0, lx1);
@@ -760,22 +762,29 @@ export function assembleGeocityScene(m, ctx = {}) {
   // the street's road carried across to the arterial's (never a street run into a walk), and nothing stood in it
   const MOUTHS = mouthsOf(d);
   const minus = ([p, q], cuts) => { let out = [[p, q]]; for (const [a, b] of cuts) out = out.flatMap(([u, v]) => (b <= u || a >= v ? [[u, v]] : [...(a > u ? [[u, a]] : []), ...(b < v ? [[b, v]] : [])])); return out.filter(([u, v]) => v - u > 0.05); };
+  // (`junctions: 'road'`: at a crossing the road wins: an east-west street's walks and its bands cut at the crossing
+  // street's kerbs, the carriageway between them laid as road, its corners still walk)
+  const JUNCT = d.spec.junctions === 'road', kerbsNS = NS.map((l) => [l.at - l.road / 2, l.at + l.road / 2]);
+  // (`ramps: 'diamond'`, highways.js diamondsOf: each ramp's SLIP ROAD cut out of the walks it runs over and laid as road)
+  const SLIPS = (d.slips ?? []).map((x) => x.rect), unslip = (q) => { let out = [q]; for (const h of SLIPS) out = out.flatMap((r) => (h[0] >= r[2] || h[2] <= r[0] || h[1] >= r[3] || h[3] <= r[1] ? [r] : [[r[0], r[1], h[0], r[3]], [h[2], r[1], r[2], r[3]], [Math.max(r[0], h[0]), r[1], Math.min(r[2], h[2]), h[1]], [Math.max(r[0], h[0]), h[3], Math.min(r[2], h[2]), r[3]]].filter((c) => c[2] - c[0] > 0.05 && c[3] - c[1] > 0.05))); return out; };
+  const laid = SLIPS.length ? (q, ...rest) => { for (const c of unslip(q)) drape(c, ...rest); } : drape;
   for (const l of d.lines) {
-    const R2 = l.road / 2, M = MOUTHS.get(l.id) ?? [];
+    const R2 = l.road / 2, M = MOUTHS.get(l.id) ?? [], X = JUNCT && l.axis === 'ew' ? kerbsNS : [];
     for (const [p, q] of l.axis === 'ns' ? runsNS : [[lx0, lx1]]) {
       drape(across(l, -R2, R2, p, q), 'geocity:road', col.road);
       for (const side of [-1, 1]) {
         const cuts = M.filter((m) => m.side === side).map((m) => [m.lo, m.hi]), [o0, o1] = side > 0 ? [R2, l.half] : [-l.half, -R2];
-        for (const [u, v] of minus([p, q], cuts)) drape(across(l, o0, o1, u, v), 'geocity:walk', col.walk, KERB);
-        for (const [u, v] of cuts) if (v > p && u < q) drape(across(l, o0, o1, Math.max(u, p), Math.min(v, q)), 'geocity:road', col.road);
+        for (const [u, v] of minus([p, q], [...cuts, ...X])) laid(across(l, o0, o1, u, v), 'geocity:walk', col.walk, KERB);
+        for (const [u, v] of [...cuts, ...X]) if (v > p && u < q) drape(across(l, o0, o1, Math.max(u, p), Math.min(v, q)), 'geocity:road', col.road);
       }
-      for (const b of l.bands) {
-        if (b.kind === 'median') drape(across(l, b.from, b.to, p, q), 'geocity:median', col.lawn, KERB);
-        else if (b.kind === 'streetcar-row') drape(across(l, b.from, b.to, p, q), 'geocity:streetcar-row', col.row, 0.06);
-        else if (b.kind === 'bike') drape(across(l, b.from, b.to, p, q), 'geocity:bike', col.bike, 0.03);
+      for (const b of l.bands) for (const [u, v] of X.length ? minus([p, q], X) : [[p, q]]) {
+        if (b.kind === 'median') laid(across(l, b.from, b.to, u, v), 'geocity:median', col.lawn, KERB);
+        else if (b.kind === 'streetcar-row') drape(across(l, b.from, b.to, u, v), 'geocity:streetcar-row', col.row, 0.06);
+        else if (b.kind === 'bike') drape(across(l, b.from, b.to, u, v), 'geocity:bike', col.bike, 0.03);
       }
     }
   }
+  for (const q of SLIPS) drape(q, 'geocity:road', col.road);
 
   // ── each neighbourhood: its ground (its streets), a walk round each block, each block's terraced pad and buildings ──
   const glass = G.skin.glass, stone = G.skin.stone, brick = G.skin.brick, roofs = G.skin.roof, office = G.floorH.office, resid = G.floorH.residential;
@@ -800,7 +809,7 @@ export function assembleGeocityScene(m, ctx = {}) {
   if (hallBlock) { hallBlock.kind = 'cityhall'; delete hallBlock.becomes; delete hallBlock.towers; }
   // its WALK-INS (walkins.js): the next blocks after the museum's and city hall's, each built as its civic building, walked into the same way
   const walkins = [];
-  for (const { use, block } of d.spec.enter?.length && E ? pickWalkins(d.regions.flatMap((r) => r.blocks), E.blocks, d.spec.enter, [museumBlock, hallBlock].filter(Boolean)) : []) { block.kind = 'walkin'; block.walkin = use; delete block.becomes; delete block.towers; }
+  for (const { use, block } of d.spec.enter?.length && E ? pickWalkins(d.regions.flatMap((r) => r.blocks), E.blocks, d.spec.enter, [museumBlock, hallBlock].filter(Boolean), E.round > 1 ? d.regions.filter((r) => massed.has(r.id)).flatMap((r) => r.blocks.map((b) => b.id)) : null) : []) { block.kind = 'walkin'; block.walkin = use; delete block.becomes; delete block.towers; }
   // (a facade-detail lot's skin, its walls varied: worn in the other of stone and brick on some, where its grammar builds
   // the other at all; its wall's paint its own, WALL_VARY)
   const builds = (m) => (G.skin.mix?.[m] ?? [1]).some((w) => w > 0) && (G.skin[m] ?? []).length;
@@ -816,6 +825,9 @@ export function assembleGeocityScene(m, ctx = {}) {
   // geotown's primitives in a side's frame and painted by the town's colours; their trees grown as the street's, their
   // cars the fleet's; read by the seventh generation, the ground under every hard thing claimed from the grass
   const BACKS_ON = !!E && E.evoke !== 'skyline', townCol = BACKS_ON ? townColoursOf(cube) : null, townP = BACKS_ON ? PATTERNS[d.metro.outskirts] ?? PATTERNS['bay-and-gable'] : null, backClaims = [];
+  // (`suburbs: 'geotown'`: a played outskirts block's houses each a house type of its outskirts pattern's, suburbs.js;
+  // each type at each width and facing one template, stood wherever a house takes it)
+  const SUBURB = BACKS_ON && d.spec.suburbs === 'geotown' ? suburbsOf({ pattern: townP, cube, seed, colours: townCol, shade: (hex, n) => (formB ? hex : shadeHex(hex, n, LIGHT)) }) : null, subStamps = new Map();
   const counts2 = { yards: 0, fences: 0, parks: 0 };
   const SIDE_AXES = { w: [[0, 1], [1, 0]], e: [[0, 1], [-1, 0]], s: [[1, 0], [0, 1]], n: [[1, 0], [0, -1]] };
   // (a side's frame: its origin, its u and v in the world; a block's own frame where `s` is null, u along x and v along y)
@@ -2200,7 +2212,7 @@ export function assembleGeocityScene(m, ctx = {}) {
       // port's down into the port), a fascia under its edges, a barrier along its outer one, columns where it stands
       // high; the ground's own height at its foot, read here; driven by the runtime's ray down, as any surface is
       for (const r of rampsOn.filter((x) => x.highway === h.id)) {
-        const Pr = (u, o) => (ax ? [u, r.at + o] : [r.at + o, u]), [fx, fy] = Pr(r.u1, 0), z0 = deckAt(h, r.u0), z1 = S(fx, fy) + KERB, hw2 = r.w / 2, n = Math.max(2, Math.ceil(Math.abs(r.u1 - r.u0) / 8));
+        const Pr = (u, o) => (ax ? [u, r.at + o] : [r.at + o, u]), [fx, fy] = Pr(r.u1, 0), z0 = deckAt(h, r.u0), z1 = S(fx, fy) + (r.slip ? 0 : KERB), hw2 = r.w / 2, n = Math.max(2, Math.ceil(Math.abs(r.u1 - r.u0) / 8));
         const zr = (u) => z0 + ((z1 - z0) * (u - r.u0)) / (r.u1 - r.u0), outer = r.side > 0 ? hw2 : -hw2;
         for (let k = 0; k < n; k++) {
           const ua = r.u0 + ((r.u1 - r.u0) * k) / n, ub = r.u0 + ((r.u1 - r.u0) * (k + 1)) / n, [a, b, c, e] = [Pr(ua, -hw2), Pr(ub, -hw2), Pr(ub, hw2), Pr(ua, hw2)];
@@ -2212,6 +2224,8 @@ export function assembleGeocityScene(m, ctx = {}) {
         for (let u = r.u0 + Math.sign(r.u1 - r.u0) * 12; Math.sign(r.u1 - r.u0) * (r.u1 - u) > 0; u += Math.sign(r.u1 - r.u0) * 24) {
           const [x, y] = Pr(u, 0), zb = S(x, y), zt = zr(u) - 0.9;
           if (zt - zb < 2.2) continue;
+          // (a diamond's column never in a carriageway it stands over: a crossing street's)
+          if (r.slip && d.lines.some((l) => Math.abs((l.axis === 'ns' ? x : y) - l.at) < l.road / 2 + 0.8)) continue;
           put([[x - 0.6, y - 0.6, zb], [x + 0.6, y - 0.6, zb], [x + 0.6, y - 0.6, zt], [x - 0.6, y - 0.6, zt]], 'geocity:highway-side', conc, [0, -1, 0]);
           put([[x + 0.6, y + 0.6, zb], [x - 0.6, y + 0.6, zb], [x - 0.6, y + 0.6, zt], [x + 0.6, y + 0.6, zt]], 'geocity:highway-side', conc, [0, 1, 0]);
         }
@@ -2388,6 +2402,22 @@ export function assembleGeocityScene(m, ctx = {}) {
     const houses = (s, u0, u1) => {
       const PAIR = OUT.house.pair, GAP = OUT.house.gap, len = u1 - u0, n = Math.max(1, Math.floor((len + GAP) / (PAIR + GAP))), f = (len - (n - 1) * GAP) / n, dpt = Math.min(HOUSE_D, deep / 2 - SETBACK - 4);
       if (dpt < 6) return;
+      // (in its town's words, `suburbs: 'geotown'`: one house to a lot, its type its own, never its neighbour's)
+      if (SUBURB && dpt >= SUBURB.DEPTH && SUBURB.fit(f)) {
+        const w = SUBURB.fit(f), R = streamOf(seed, 'suburbs', `${b.id}:${s}`);
+        rows.push({ s, kind: 'houses', v0: SETBACK + SUBURB.DEPTH, plots: Array.from({ length: n }, (_, k) => { const a = u0 + k * (f + GAP); return [k ? a - GAP / 2 : u0, k + 1 < n ? a + f + GAP / 2 : u1]; }) });
+        let prev = null;
+        for (let k = 0; k < n; k++) {
+          const u = u0 + k * (f + GAP), type = (prev = SUBURB.pick(R, prev)), D = SUBURB.design(type, w, s), q = rectOf(s, u + f / 2 - w / 2, u + f / 2 + w / 2, SETBACK, SETBACK + D.depth);
+          const [x, y] = at(s, u + f / 2, SETBACK), z0 = zAt((q[0] + q[2]) / 2, (q[1] + q[3]) / 2);
+          plinth(q[0], q[1], q[2], q[3], z0, '#8a8478', 'geocity:house');
+          if (!subStamps.has(D.key)) subStamps.set(D.key, { template: D.faces, transforms: [] });
+          subStamps.get(D.key).transforms.push({ pos: P3([x, y, z0]) });
+          hold(q[0], q[1], q[2], q[3], z0, z0 + D.top, `${holder}:house`);
+          counts.houses++; counts.buildings++; counts.suburbs = (counts.suburbs ?? 0) + 1;
+        }
+        return;
+      }
       // (each house of a pair its own plot, half the pair and half the gap beside it)
       rows.push({ s, kind: 'houses', v0: SETBACK + dpt, plots: Array.from({ length: n }, (_, k) => { const a = u0 + k * (f + GAP), m = a + f / 2; return [[k ? a - GAP / 2 : u0, m], [m, k + 1 < n ? a + f + GAP / 2 : u1]]; }).flat() });
       for (let k = 0; k < n; k++) {
@@ -2888,7 +2918,7 @@ export function assembleGeocityScene(m, ctx = {}) {
   }
   // ── the TRAFFIC (flow.js): every arterial's travel lanes driven by the fleets' vehicles, a signal at each crossing; the
   // page steps a lane and draws its vehicles only near the camera (scene/channels/flow.js); its kerbs kept clear ──
-  const F = E?.evoke === 'skyline' || m.flow === false ? null : flowOf(d, { seed, near: NEAR, kerb: KERB });
+  const F = E?.evoke === 'skyline' || m.flow === false ? null : flowOf(d, { seed, near: NEAR, kerb: d.spec.junctions === 'road' ? 0 : KERB });
   if (F) { laws.push(...flowLaws(F)); counts.flow = { lanes: F.lanes.length, vehicles: F.cars.length, signals: F.signals.length }; }
   // ── THE ROOFTOPS AND MASTS (rooftop.js): each low or mid-rise flat roof its air handlers, a cell site, dishes, a mast, a
   // satellite dish by its dice; the cell towers on the ground; the aviation lights over the tallest and on each tower ──
@@ -2943,6 +2973,9 @@ export function assembleGeocityScene(m, ctx = {}) {
       const reach = walkOf(r) + 2 * DOWNTOWN.park + 0.8, a0 = al.at - al.w / 2 - 0.6, a1 = al.at + al.w / 2 + 0.6, edge = e ? al.hi : al.lo, [u0, u1] = e ? [edge, edge + reach] : [edge - reach, edge];
       boxes.push(al.axis === 'ew' ? [u0, a0, u1, a1] : [a0, u0, a1, u1]);
     });
+    counts.mouths = boxes.length;
+    // (and a diamond's ramps and slip roads, highways.js: nothing stood on them, nothing under a ramp's low end)
+    for (const r of (d.ramps ?? []).filter((x) => x.slip)) { const h = (d.highways ?? []).find((x) => x.id === r.highway), lo = Math.min(r.u0, r.u1, ...r.slip) - 0.8, hi = Math.max(r.u0, r.u1, ...r.slip) + 0.8, a = r.at - r.w / 2 - 0.6, b = r.at + r.w / 2 + 0.6; if (h) boxes.push(h.axis === 'x' ? [lo, a, hi, b] : [a, lo, b, hi]); }
     const inMouth = (x, y) => boxes.some((q) => x > q[0] && x < q[2] && y > q[1] && y < q[3]), FLAT = new Set(['bar', 'dash', 'line', 'yellow', 'rail', 'wire', 'manhole', 'stain']);
     if (boxes.length) {
       for (const [k, list] of stamps) if (!FLAT.has(k.split(':')[0])) stamps.set(k, list.filter((t) => !inMouth(t.pos[0], t.pos[1])));
@@ -2950,7 +2983,6 @@ export function assembleGeocityScene(m, ctx = {}) {
       const kept = vehicles.filter((v) => !inMouth(v.pos[0], v.pos[1]));
       if (kept.length < vehicles.length) { counts.vehicles -= vehicles.length - kept.length; vehicles.length = 0; vehicles.push(...kept); }
     }
-    counts.mouths = boxes.length;
   }
   // (the kit's repeats, each drawn near the camera only; the skyline draws none. Its heavy templates, a vehicle's model,
   // a site's machine, a crane, a shop's inside, ride COMPACT: scene-three.js `compact`, three eighths of the bytes)
@@ -3008,6 +3040,9 @@ export function assembleGeocityScene(m, ctx = {}) {
     // (the streetcars the traffic runs on its tracks, flow.js: the metro's streetcar pooled, streetcar.js)
     if (F && F.kinds.some((k) => k.model === STREETCAR_MODEL)) for (const r of streetcarPool()) repeats.push({ ...r, near: NEAR, occlude: false, compact: true, ...kit });
     for (const [arch, transforms] of [...machines].sort(([a], [b]) => a.localeCompare(b))) repeats.push({ group: `geocity:machine-${arch}`, template: siteFaces(LIGHT, `m:${arch}`, () => assembleMachine(arch, { laws: false })), transforms, near: NEAR, occlude: false, compact: true, ...kit });
+    // (its suburbs' houses, suburbs.js: each template a type, a width and a facing, seen at any distance, as a house is)
+    const subLit = formB && subStamps.size ? formFront() : null;
+    for (const [key, { template, transforms }] of [...subStamps].sort(([a], [b]) => a.localeCompare(b))) repeats.push({ group: `geocity:suburb-${key.replace(/:/g, '-')}`, template: subLit ? subLit(template) : template, transforms, occlude: false, ...kit });
     // (its industry's pieces, industry.js: the tall ones seen across their district, the rest near the camera)
     if (indStamps.size) {
       const IT = industryTemplates(LIGHT);
@@ -3132,6 +3167,10 @@ export function assembleGeocityScene(m, ctx = {}) {
     // its kind; the district's sixes stacked where they are asked, nearest its middle first; each six six different
     // people of one rolled set)
     const railed = new Set(fores.map((f) => f.block)), areas = [], rings = new Map();
+    // (a city played wide, `round: 2`: every played block's walk walked, not its evoked neighbourhood's alone; its sixes
+    // spread over it, crowd.js `wide`)
+    const WIDE = !!E && E.round > 1, WIDE_WALK = 0.9, onWalk = WIDE ? drawnGround(faces, ['geocity:walk', 'geocity:paving', 'geocity:promenade', 'geocity:quay', 'geocity:platform']) : null;
+    if (WIDE) for (const r of d.regions) if (massed.has(r.id) && !r.geotown) for (const b of r.blocks ?? []) if (!detail.has(b.id) && !b.urban && Array.isArray(b.rect) && !walked.some((w) => w.id === b.id)) walked.push({ id: b.id, rect: b.rect });
     const mids = walked.map((b) => [(b.rect[0] + b.rect[2]) / 2, (b.rect[1] + b.rect[3]) / 2]), mid = mids.length ? mids.reduce((a, m) => [a[0] + m[0] / mids.length, a[1] + m[1] / mids.length], [0, 0]) : [0, 0];
     const kindOf = new Map(d.regions.flatMap((r) => (r.blocks ?? []).map((b) => [b.id, b.kind])));
     for (const b of walked) {
@@ -3140,11 +3179,14 @@ export function assembleGeocityScene(m, ctx = {}) {
       if (x1 - x0 < 12 || y1 - y0 < 12) continue;
       const corners = [[x0 - k, y0 - k], [x1 + k, y0 - k], [x1 + k, y1 + k], [x0 - k, y1 + k], [x0 - k, y0 - k]], pts = [];
       for (let i = 0; i + 1 < corners.length; i++) { const [a, c] = [corners[i], corners[i + 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(1, Math.round(L / PEOPLE.stride)); for (let j = 0; j < n; j++) pts.push([a[0] + ((c[0] - a[0]) * j) / n, a[1] + ((c[1] - a[1]) * j) / n]); }
+      // (a block of a city played wide walked only where its ring keeps to a walk, WIDE_WALK of it: never round a block
+      // whose side is an alley, a lawn or a lot)
+      if (WIDE && !detail.has(b.id) && pts.filter(([x, y]) => onWalk.at(x, y, S(x, y) + KERB, 1)).length < WIDE_WALK * pts.length) continue;
       rings.set(b.id, [...pts, pts[0]].map(([x, y]) => P3([x, y, S(x, y) + KERB])));
-      areas.push({ id: b.id, length: 2 * (x1 - x0 + y1 - y0), kind: kindOf.get(b.id) ?? 'midrise', rank: Math.hypot((x0 + x1) / 2 - mid[0], (y0 + y1) / 2 - mid[1]) });
+      areas.push({ id: b.id, length: 2 * (x1 - x0 + y1 - y0), kind: kindOf.get(b.id) ?? 'midrise', rank: Math.hypot((x0 + x1) / 2 - mid[0], (y0 + y1) / 2 - mid[1]), ...(WIDE ? { at: [(x0 + x1) / 2, (y0 + y1) / 2] } : {}) });
     }
     const crowd = crowdOf({ crowd: d.metro.crowd, at: d.spec.at });
-    for (const six of sixesOf(areas, { crowd, rand: (id) => streamOf(seed, 'people', id) })) {
+    for (const six of sixesOf(areas, { crowd, rand: (id) => streamOf(seed, 'people', id), ...(WIDE ? { wide: true } : {}) })) {
       const ring = rings.get(six.area);
       for (const m of six.members) walkerLoops.push({ block: six.area, path: m.reverse ? ring.slice().reverse() : ring, speed: r5(PEOPLE.speed * m.speed), start: m.start, person: m.person });
     }

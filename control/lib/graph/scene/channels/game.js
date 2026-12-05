@@ -1,4 +1,4 @@
-import { CONTRACT_VERSION as GAME_CONTRACT_VERSION, MSG_INIT as GAME_MSG_INIT, MSG_OUTCOME as GAME_MSG_OUTCOME, MSG_READY as GAME_MSG_READY, MSG_DOOR as GAME_MSG_DOOR, MSG_SAVE as GAME_MSG_SAVE, MSG_SHOWN as GAME_MSG_SHOWN, MSG_CARD_DONE as GAME_MSG_CARD_DONE, MSG_SCENE_END as GAME_MSG_SCENE_END, MSG_LOADING as GAME_MSG_LOADING } from '../../game/level-contract.js';
+import { CONTRACT_VERSION as GAME_CONTRACT_VERSION, MSG_INIT as GAME_MSG_INIT, MSG_HOLD as GAME_MSG_HOLD, MSG_OUTCOME as GAME_MSG_OUTCOME, MSG_READY as GAME_MSG_READY, MSG_DOOR as GAME_MSG_DOOR, MSG_SAVE as GAME_MSG_SAVE, MSG_SHOWN as GAME_MSG_SHOWN, MSG_CARD_DONE as GAME_MSG_CARD_DONE, MSG_SCENE_END as GAME_MSG_SCENE_END, MSG_LOADING as GAME_MSG_LOADING } from '../../game/level-contract.js';
 import { FONTS } from '../../game/hud-widgets.js';
 import { safeJson } from '../emit-util.js';
 import { openingScript, resultsScript } from './game-screens.js';
@@ -37,8 +37,9 @@ export function awaitShell({ started, fallback, wait = 1500, tick = 100, slack =
 import { rankOf, levelRank } from '../../game/rank.js';
 /** When a level is WARM, so the shell's veil lifts (MSG_SHOWN): `frames` frames in a row each no slower than `ratio` ×
  *  the quickest of them plus `slack` ms (steady, whatever the machine's own speed); at the latest `most` ms after its
- *  first frame. The shell is told it is warming up from that first frame (MSG_LOADING at `progress`). */
-export const GAME_WARM = Object.freeze({ frames: 8, ratio: 2, slack: 20, most: 20000, progress: 95 });
+ *  first frame. A land that has not drawn (form-land.js `__formReady` false: its grass still being placed) holds it, up to
+ *  `landMost` ms. The shell is told it is warming up from that first frame (MSG_LOADING at `progress`). */
+export const GAME_WARM = Object.freeze({ frames: 8, ratio: 2, slack: 20, most: 20000, landMost: 60000, progress: 95 });
 // (inlined by its source: the page's own frames watched until they steady, then the shell told)
 export function warmWatch(W) {
   const say = (m) => { try { window.parent.postMessage(m, '*'); } catch (e) { /* opaque parent */ } };
@@ -48,7 +49,9 @@ export function warmWatch(W) {
     if (t0 === null) { t0 = t; say({ moj: W.loading, progress: W.progress, step: 'warming up' }); }
     if (last !== null) { D.push(t - last); if (D.length > W.frames) D.shift(); }
     last = t;
-    if ((D.length === W.frames && Math.max(...D) <= W.ratio * Math.min(...D) + W.slack) || t - t0 > W.most) { say({ moj: W.shown }); return; }
+    // (a land still placing its grass, form-land.js __formReady, is not warm however steady its frames: up to landMost)
+    const land = window.__formReady !== false;
+    if ((land && ((D.length === W.frames && Math.max(...D) <= W.ratio * Math.min(...D) + W.slack) || t - t0 > W.most)) || t - t0 > W.landMost) { say({ moj: W.shown }); return; }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -374,6 +377,8 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
     if (__GAME.opening && __GAME.opening.chapter) st.onStart.push(function () { __mojChapterCard(); });` : ''}
     window.addEventListener('message', (e) => {
       const d = e.data;
+      // (opened ahead behind the shell's title, play-shell.js cfg.preload: held, it waits for its init however long)
+      if (d && d.moj === '${GAME_MSG_HOLD}') { window.__mojHeld = true; return; }
       if (!d || d.moj !== '${GAME_MSG_INIT}') return;
       if (d.contractVersion !== __CV) { console.error('game: shell contract v' + d.contractVersion + ' ≠ level v' + __CV + ' — running presets'); fallback(); return; }
       __applyStyle(d.theme);   // presentation sidecar (unversioned): the shell's skin reaches the level
@@ -389,7 +394,7 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
     // (the grace is 1.5 s the shell could have answered in, not 1.5 s on the clock: awaitShell below; framed with no shell
     // that answers, an artifact host's frame, a level with an OPENING shows its title screen as it would alone: the press
     // that starts it is the gesture its sound waits for)
-    (${awaitShell.toString()})({ started: () => st.started, fallback: ${game && game.opening ? '__GAME.opening ? () => __mojOpening(fallback) : fallback' : 'fallback'} });
+    (${awaitShell.toString()})({ started: () => st.started || !!window.__mojHeld, fallback: ${game && game.opening ? '__GAME.opening ? () => __mojOpening(fallback) : fallback' : 'fallback'} });
   } else {${game && game.opening ? `
     // (a level with an OPENING, played on its own: its title screen loads it, and it starts once the player presses;
     // its scenes wait for that start)

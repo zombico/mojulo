@@ -16,18 +16,21 @@
  *                          (a Northeast metro's frame: brick walk-ups, low-rises and main streets among its midrises),
  *                          `suburbs` (its outskirts: colonials, garden apartments, walk-ups); each a geocity whose
  *                          evocation stands `at` its ring (geocity/design.js: the ring's most lived-in neighbourhood)
- *   hijackCityWorld({ name?, seed?, locale?, district?, register?, hour?, people? }) → the starter gameworld (`locale` where it is,
+ *   hijackCityWorld({ name?, seed?, locale?, district?, register?, hour?, people?, unlocks?, foot?, crowd?, vince? }) → the starter gameworld (`locale` where it is,
  *                          gameworld/locales.js: its register, district, light, sky, air and grade, each word named
  *                          over it winning; `district` a HIJACK_DISTRICTS word, downtown by default; `register` its outskirts' pattern, geotown/pattern.js, the district's
  *                          own unless named, a San Francisco one laying it on the hill city in its fog): a hero, the
  *                          district (a car park of it built as the dump, the shore before it a dock, its highways given
  *                          ramps), four story missions for one contact (the last
  *                          the end), a repeated fare, Jobsified's driving jobs (HIJACK_SHIFTS), two
- *                          crews, the law, the shops, the look, sound and music. A plain value: the same words give
+ *                          crews, the law, the shops, the look, sound and music, opened in beats (HIJACK_UNLOCKS), its hero
+ *                          going on foot as a person does (`foot`, gameworld/foot.js; false for the arcade run). A plain value: the same words give
  *                          the same world
  *   hijackCityStart(world) → null | { world, says }: a locked pitch from the rail with no level yet, laid with the
  *                          starter under it; every key the creator wrote wins (gameworld/pitch-start.js)
  *   HIJACK_GROWS           the words the starter is grown by, each a key of the gameworld: what a person changes first
+ *   HIJACK_UNLOCKS         the beats the city opens in (gameworld/unlocks.js): its apps, jobs and shops, each opened as
+ *                          one of Vince's jobs pays; `hijackCityWorld({ unlocks: false })` has all of it from the start
  *
  * Pure: no dice; its locales' table (gameworld/locales.js) its one import.
  */
@@ -44,7 +47,15 @@ export const HIJACK_DISTRICT = Object.freeze({
   extent: Object.freeze([1800, 1500]), water: Object.freeze({ sides: Object.freeze(['s']), depth: 200 }), core: Object.freeze([0.5, 0.2]),
   // (downtown: the metro's core, its towers, its podiums and its square, the frame round it; the suburbs are a district
   // of their own)
-  evoke: 'neighbourhood', at: 'core', shops: true,
+  // (played wide, `round: 2`, from the core's inland neighbourhood: its towers and its square, the frame's slabs round
+  // them, the outskirts' houses and schools, the industrial edge with its works, the cemetery, down to the docks; never
+  // all downtown)
+  evoke: 'neighbourhood', at: 'B2', round: 2, shops: true,
+  // (its roads before its walks at every crossing, and its highways' ramps laid as interchanges onto slip roads:
+  // geocity/metro.js `junctions`, `ramps`)
+  junctions: 'road', ramps: 'diamond',
+  // (its suburbs' houses in its outskirts pattern's own types, geocity/suburbs.js: each its porch, its roof, its colour)
+  suburbs: 'geotown',
   // (one line of streetcar track through it, its streetcars running on it: geocity/roads.js `most`, geocity/flow.js)
   roads: Object.freeze({ streetcar: Object.freeze({ most: 1 }) }),
   // (its outskirts' register: a West Coast tract of stucco ranches under palms, geotown/pattern.js; the downtown the
@@ -56,7 +67,7 @@ export const HIJACK_DISTRICT = Object.freeze({
 export const HIJACK_HILL_DISTRICT = Object.freeze({
   metro: Object.freeze({ from: 'bayside', rings: Object.freeze({ core: 350, frame: 700 }) }),
   extent: Object.freeze([2200, 1800]), water: Object.freeze({ sides: Object.freeze(['n', 'e']), depth: 220 }), core: Object.freeze([0.8, 0.8]),
-  evoke: 'neighbourhood', at: 'B3', shops: true, outskirts: 'san-francisco',
+  evoke: 'neighbourhood', at: 'B3', round: 2, shops: true, outskirts: 'san-francisco', junctions: 'road', ramps: 'diamond', suburbs: 'geotown',
 });
 /** The registers that lay the hill city's district, and the air each is seen through (the fog off the ocean). */
 export const HIJACK_HILL_REGISTERS = Object.freeze(['san-francisco', 'sunset']);
@@ -65,7 +76,7 @@ const HILL_AIR = Object.freeze({ kind: 'mist' });
 // (a Northeast metro cut small for a district: its harbour east, its core by it, its frame and outskirts inland; it
 // holds every law of the metro's at its game scale, evoked at either ring)
 const NORTHEAST_CUT = Object.freeze({ metro: Object.freeze({ from: 'northeast', rings: Object.freeze({ core: 350, frame: 900 }) }), extent: Object.freeze([3000, 2400]),
-  water: Object.freeze({ sides: Object.freeze(['e']), depth: 200 }), core: Object.freeze([0.85, 0.5]), evoke: 'neighbourhood', shops: true,
+  water: Object.freeze({ sides: Object.freeze(['e']), depth: 200 }), core: Object.freeze([0.85, 0.5]), evoke: 'neighbourhood', round: 2, shops: true, junctions: 'road', ramps: 'diamond', suburbs: 'geotown',
   roads: Object.freeze({ streetcar: Object.freeze({ most: 1 }) }) });
 /** The districts a Hijack City may stand in, by a word: its streets, its buildings and its traffic each its ring's. */
 export const HIJACK_DISTRICTS = Object.freeze({
@@ -105,6 +116,10 @@ export const HIJACK_BEAT = 2;
 /** How many stars are hidden round the district (gameworld/hidden-stars.js): found by looking, kept in the bag. */
 export const HIJACK_HIDDEN = 10;
 
+/** How its hero goes on foot (gameworld/foot.js): a person, its jog and its sprint quicker than the preset's, so the
+ *  athlete's long stride (its `reach`) is run at a pace that carries it, its legs turning over as a runner's do. */
+export const HIJACK_FOOT = Object.freeze({ from: 'person', jog: 4.8, sprint: 7.5 });
+
 export const HIJACK_SHIFTS = Object.freeze([
   Object.freeze({ id: 'bin-round', name: 'Bin round', vehicle: 'garbage', repeat: true, reward: Object.freeze([Object.freeze({ item: 'coin', n: 40 })]) }),
   Object.freeze({ id: 'heavy-haul', name: 'Heavy vehicle call', vehicle: 'heavy', repeat: true, reward: Object.freeze([Object.freeze({ item: 'coin', n: 60 })]) }),
@@ -126,10 +141,24 @@ export const HIJACK_SHIFTS = Object.freeze([
   Object.freeze({ id: 'mail-round', name: 'Mail round', vehicle: 'mail', repeat: true, reward: Object.freeze([Object.freeze({ item: 'coin', n: 35 })]) }),
 ]);
 
+/** THE CITY OPENED IN BEATS (gameworld/unlocks.js): the player starts with Vince and TaskFu's fares, and each of Vince's
+ *  first three jobs paid has him call with more: the plain rounds on Jobsified, the respray and the gun shop; then the
+ *  forger, the licensed jobs and the emergency calls; then the staffing app, the city's 311 line and the movers. What a
+ *  beat opens is off the phone and the map until it does. */
+export const HIJACK_UNLOCKS = Object.freeze([
+  Object.freeze({ after: 'pickup', open: Object.freeze(['jobsified', 'respray', 'guns']), from: 'Vince',
+    says: 'Not bad. You want steady money between jobs: Jobsified is on your phone now. And if the law gets on you, the respray garage and the gun shop are on your map.' }),
+  Object.freeze({ after: 'hot-goods', open: Object.freeze(['forger', 'heavy-haul', 'dig-and-load', 'groundskeeping', 'ambulance-calls', 'fire-calls']), from: 'Vince',
+    says: 'Clean work. The better jobs want papers: I know a forger, he is on your map. Jobsified has heavy work and the emergency calls now.' }),
+  Object.freeze({ after: 'rush', open: Object.freeze(['placeholder', 'cityline', 'movers']), from: 'Vince',
+    says: 'She got her medicine. I owe you. Lying low between jobs? A temp agency and the city\'s 311 line are on your phone. Nobody checks papers twice.' }),
+]);
+
 /** What a person changes first, each a key of the gameworld (the gameworld-hijack-city card says how). */
 export const HIJACK_GROWS = Object.freeze({
   name: 'the game\'s own title',
   characters: 'the hero: its body, its clothes, how it moves (create_character words)',
+  foot: 'how the hero goes on foot (`foot`, gameworld/foot.js): \'person\', or its jog, sprint and walk, how fast it reaches its pace and sheds it, its turn at rest and at a sprint; `hijackCityWorld({ foot: false })` for the arcade run',
   style: 'where it is, by a locale (`hijackCityWorld({ locale })`, gameworld/locales.js: los-angeles, miami, san-francisco, boston, toronto: its suburbs, light, sky, air and grade together), or its own `geocube`, `hour`, `clouds`, `air`',
   levels: 'the district: one of HIJACK_DISTRICTS (downtown, the inner city\'s walk-ups and main streets, the suburbs), its outskirts\' register (`geocity.outskirts`: west-coast, tropical, san-francisco, sunset, northeast, bay-and-gable, old-town), another metro (`geocity.metro.from`: lakeshore, northeast, bayside), where in it (`geocity.at`: a neighbourhood or a ring), its size, its water, another district beside it, its museum (`geocity.museum`, `hijackCityWorld({ museum })`: its name and its three wings\' collections, things minted in mojulo; false for none)',
   errands: 'the story: the contact, the missions (`mission`: heat, clean, time, final), the side work (TaskFu\'s fares, Jobsified\'s driving jobs: `vehicle`, gameworld/jobsified.js)',
@@ -137,6 +166,7 @@ export const HIJACK_GROWS = Object.freeze({
   law: 'the police: how many stars, how many per star, cars, when they come armed, the fine',
   shops: 'the respray garage, the gun shop and the forger (a fake ID: the heavy machinery licence the heavy vehicle call asks for), their prices',
   ui: 'the look of the menus and the HUD (a theme card)',
+  unlocks: 'the order the city opens in (`unlocks`: each beat an errand paid and what it opens, apps, jobs, shops, factions; `hijackCityWorld({ unlocks: false })` for all of it from the start)',
   music: 'the score: walking (shady lo-fi, `music.cues[\'level:district\']`), the screens (its mirror, vibrant), the chase, the tension; the street\'s bed (`sound.bed`: block, boulevard, city)',
 });
 
@@ -153,7 +183,7 @@ export const HIJACK_ENTER = Object.freeze(['arcade', 'house', 'library', 'aquari
 export const HIJACK_MINIGAMES = Object.freeze([Object.freeze({ game: 'blocks', where: 'inside' }), Object.freeze({ game: 'match', where: 'inside' }),
   // (a line cast off the dock's quay, past the crane: its keeper an old hand at the water's edge)
   Object.freeze({ game: 'fishing', where: 'quay' })]);
-export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null } = {}) {
+export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, foot = HIJACK_FOOT, crowd = null, vince = 'far', grass = false } = {}) {
   // (`locale`: where it is, gameworld/locales.js: its suburbs' register, the part of town it stands in, its light, sky,
   // air and grade; every word the person names over it wins. None: the starter as it always was)
   const L = locale === null ? null : localeOf(locale), word = named ?? L?.district ?? 'downtown', register = own ?? L?.register ?? null;
@@ -169,30 +199,51 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
   const hour = when ?? L?.hour ?? null, N = isNight(hour) ? L?.night ?? HIJACK_NIGHT : null;
   const district = { ...JSON.parse(JSON.stringify(base)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], ...(L?.city ? JSON.parse(JSON.stringify(L.city)) : {}), ...(register ? { outskirts: register } : {}), ...(N ? { lamps: N.lamps } : {}), ...(people ? { people, ...(locale ? { mix: locale } : {}) } : {}), museum: museum === false ? undefined : { ...HIJACK_MUSEUM, ...(museum ?? {}) } };
   if (district.museum === undefined) delete district.museum;
+  // (its pavements walked by its city's own crowd, geocity/crowd.js crowdOf: busy in the core and the frame, quiet in the
+  // outskirts; a crowd word its own, `none` its cast alone)
+  if (crowd) district.crowd = crowd;
+  // (its parks and verges grow no grass field, geocity/metro.js `grass`: placing it over the whole district held the page
+  // as it opened; the groundskeeping job's long grass is its own and stays. `grass: true` grows it)
+  if (grass !== true && grass !== false) throw new Error(`hijackCityWorld: grass is true or false, not '${grass}'`);
+  if (!grass) district.grass = false;
+  // (its start at one end of the district's widest stretch of shops and Vince at the other, about 900 m across: met by a
+  // drive across town, geocity/metro.js `start`, errand.js `meet`; `vince: 'near'` the start in the middle, Vince a short
+  // drive off)
+  if (vince !== 'far' && vince !== 'near') throw new Error(`hijackCityWorld: vince is 'far' (across the district from the start) or 'near' (a short drive off), not '${vince}'`);
+  const far = vince === 'far';
+  if (far) district.start = 'far';
   return {
     id: 'hijack-city', name, seed, mode: 'autonomous', screen: 'screen',
     // (the seventh generation: the sun's shadows, the actors' and the buildings' light; gen-6 for a lighter page; a fair
-    // sky, a haze thick enough that the far blocks pale a kilometre off, the finish over the bake (one tone curve, the
-    // sky in the glass, the lamps' bloom) and the view cone, so the street's kit, its trees and its traffic are drawn as
-    // far as they read)
-    style: { kit: 'trail-valley', geocube: { from: L ? L.cube : 'valley-morning', era: 'gen-7' }, ...(hour ? { hour } : {}), clouds: L?.clouds ?? 'fair', air: N ? JSON.parse(JSON.stringify(N.air)) : L?.air ? JSON.parse(JSON.stringify(L.air)) : hill ? { ...HILL_AIR } : { kind: 'haze', visibility: 3500 }, finish: true, cone: true },
+    // sky, the finish over the bake (one tone curve, the sky in the glass, the lamps' bloom) and the view cone, so the
+    // street's kit, its trees and its traffic are drawn as far as they read. Its air the cube's own, its fog and its sky
+    // as the cube draws its own pages (era/geocube.js), where a locale, the hill city or the night names none: a thin
+    // haze of the page's own washed the bay into a wall of sky)
+    style: { kit: 'trail-valley', geocube: { from: L ? L.cube : 'valley-morning', era: 'gen-7' }, ...(hour ? { hour } : {}), clouds: L?.clouds ?? 'fair', ...(N ? { air: JSON.parse(JSON.stringify(N.air)) } : L?.air ? { air: JSON.parse(JSON.stringify(L.air)) } : hill ? { air: { ...HILL_AIR } } : {}), finish: true, cone: true },
     // (a locale's colour grade over every frame, grade.js)
     ...(N?.grade ?? L?.grade ? { grade: N?.grade ?? L.grade } : {}),
     characters: {
       direction: { tradition: 'western' },
-      hero: { looks: { body: { cast: 'male' }, underlayer: { type: 'outfit', style: 'streetwear' } }, motion: { vibe: ['bold', 'athletic'] }, actions: { idiom: 'city-stalker-like' } },
+      // (streetwear with its trousers TAPERED, not wide, outfit/principles.js TROUSER_CUTS; an athlete's run carried compact,
+      // its arms swung short, hero-vibe.js `arms`)
+      hero: { looks: { body: { cast: 'male' }, underlayer: { type: 'outfit', style: 'streetwear', language: { bottom: { cut: 'tapered', fit: 'eased' } } } }, motion: { vibe: ['bold', 'athletic', 'compact'] }, actions: { idiom: 'city-stalker-like' } },
     },
+    // (on foot a person: a jog on the key, Shift to sprint, a few steps to its pace and to a stop, a turn that builds
+    // and widens with speed; gameworld/foot.js)
+    ...(foot ? { foot } : {}),
     levels: { district: { name: 'The district', seed, geocity: district } },
     topology: 'interconnected',
     errands: [
-      ...MISSIONS.map((m) => ({ id: m.id, name: m.name, contact: 'vince', giver: 'district', reward: [{ item: 'coin', n: m.reward }], offer: m.offer, list: [{ item: m.item, at: 'district' }], mission: { ...m.mission } })),
+      ...MISSIONS.map((m) => ({ id: m.id, name: m.name, contact: 'vince', ...(far ? { meet: 'far' } : {}), giver: 'district', reward: [{ item: 'coin', n: m.reward }], offer: m.offer, list: [{ item: m.item, at: 'district' }], mission: { ...m.mission } })),
       // (side work on the phone: fares, as many as are driven)
       { id: 'fare', giver: 'district', repeat: true, reward: [{ item: 'coin', n: 12 }], list: [{ item: 'passenger', at: 'district' }], app: 'taskfu' },
       // (the city's driving jobs on Jobsified, jobsified.js: a garbage truck's bin round from the works yard and back,
       // driven again for more; a district with no works yard lays none of it)
       ...HIJACK_SHIFTS.map((J) => ({ ...J, giver: 'district', ...(J.reward ? { reward: J.reward.map((r) => ({ ...r })) } : {}) })),
     ],
-    ui: { theme: { from: 'downtown', icons: 'solid' }, colour: 'theme' },
+    // (its map marks what the play has opened: no walk-in shop marked, the jobs as they are taken; unlocks.js)
+    ui: { theme: { from: 'downtown', icons: 'solid' }, colour: 'theme', ...(unlocks ? { map: { shops: false } } : {}) },
+    ...(unlocks ? { unlocks: HIJACK_UNLOCKS.map((B) => ({ ...B, open: [...B.open] })) } : {}),
     factions: {
       reds: { name: 'The Reds', colour: '#c0392b', turf: 'north', rivals: ['dockers'], says: 'You ride with the Reds now.', board: [
         { id: 'torch', name: 'Send a message', act: { verb: 'torch', target: 'car', on: 'dockers', fight: true }, reward: [{ item: 'coin', n: 50 }], says: 'Docker cars keep parking on our side. Fix that.' },

@@ -9,13 +9,14 @@ import { GAME_WARM, warmWatch } from './game.js';
 import { MSG_LOADING, MSG_SHOWN } from '../../game/level-contract.js';
 
 // (the page's frames: each the time it is drawn at, played to the watch as requestAnimationFrame would)
-function play(times) {
+function play(times, { landAt = null } = {}) {
   const said = [], queue = [];
   globalThis.window = { parent: { postMessage: (m) => said.push(m) } };
+  if (landAt !== null) globalThis.window.__formReady = false;
   globalThis.requestAnimationFrame = (f) => queue.push(f);
   warmWatch({ ...GAME_WARM, shown: MSG_SHOWN, loading: MSG_LOADING });
   let i = 0;
-  while (queue.length && i < times.length) queue.shift()(times[i++]);
+  while (queue.length && i < times.length) { if (landAt !== null && times[i] >= landAt) globalThis.window.__formReady = true; queue.shift()(times[i++]); }
   return { said, at: i };
 }
 afterEach(() => { delete globalThis.window; delete globalThis.requestAnimationFrame; });
@@ -35,6 +36,15 @@ describe('a level warm before its veil lifts', () => {
     const { said, at } = play(times);
     expect(said.at(-1)).toEqual({ moj: MSG_SHOWN });
     expect(at).toBeGreaterThan(5 + GAME_WARM.frames);
+  });
+  it('held while its land is still placing its grass (form-land.js __formReady false), however steady; shown once it has drawn, or at landMost', () => {
+    const { said, at } = play(steady(0, 400, 50), { landAt: 5000 });
+    expect(said.at(-1)).toEqual({ moj: MSG_SHOWN });
+    expect(steady(0, 400, 50)[at - 1]).toBeGreaterThanOrEqual(5000);
+    const never = steady(0, 2000, 50), late = play(never, { landAt: 1e9 });
+    expect(late.said.at(-1)).toEqual({ moj: MSG_SHOWN });
+    expect(never[late.at - 1]).toBeGreaterThan(GAME_WARM.landMost);
+    expect(GAME_WARM.landMost).toBeGreaterThan(GAME_WARM.most);
   });
   it('shown at the cap when it never steadies', () => {
     const times = Array.from({ length: 400 }, (_, k) => k * 100 + (k % 2 ? 90 : 0));

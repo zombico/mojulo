@@ -31,6 +31,7 @@ export const AXES = Object.freeze({
   confidence: 'timid ↔ bold: the carriage upright or hunched, the head, the stride, the arm carry',
   reach: 'short ↔ long: how far the legs open and how much ground a stride takes, in the run above all; an evocative read (an athlete\'s bound), not a measured one',
   base: 'narrow ↔ broad: how far apart the feet land, the walk\'s and the run\'s (a runner\'s one line, a fighter\'s or an armoured body\'s broad base)',
+  arms: 'tight ↔ loose: how far the arms swing, the run\'s above all (a distance runner\'s compact carry, close to the ribs, against a sprinter\'s full pump)',
 });
 
 /** Words for how someone moves, each a vector over the axes. A creator's own word that is not here goes to the brief. */
@@ -65,6 +66,8 @@ export const VIBES = Object.freeze({
   // landing about a hand and a half apart where a runner's land on one line)
   heroic:    { reach: 1, energy: 0.5, confidence: 0.6, base: 1 },
   broad:     { base: 1 },
+  // (a distance runner's carry: the arms close, swung short, the run's ground taken by the legs)
+  compact:   { arms: -0.8 },
 });
 
 /** The dials' ranges, so no axis pushes one past what the gait can hold: [min, max] (seconds are per gait, below). */
@@ -107,6 +110,13 @@ export const AXIS_SPANS = Object.freeze({
     walk:   { stepWidth: 0.15 },
     jog:    { stepWidth: 0.19 },
     sprint: { stepWidth: 0.16 },
+  },
+  // (the arms' swing alone: at −1 an athletic run's pump of about 150° each cycle (the arm forward its swing and back half
+  // again, figure-posing.js sprint) comes down to about 90°, a distance runner's; people jog at about 64° … 105° sprinting)
+  arms: {
+    walk:   { armSwing: 12 },
+    jog:    { armSwing: 24 },
+    sprint: { armSwing: 34 },
   },
   reach: {
     walk:   { strideLength: 0.08 },

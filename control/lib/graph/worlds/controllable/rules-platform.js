@@ -218,6 +218,16 @@ export function buildRulesPlatform(E) {
       turnAmt = input.lookDX * lookSens;
       t.heading = (t.heading + turnAmt) % TAU;
       t.pitch = clamp((t.pitch || 0) + input.lookDY * lookSens, -HALF_PI + 0.05, HALF_PI - 0.05);
+    } else if (r.turnAccel > 0 || r.turnRun > 0) {
+      // A PERSON'S TURN (opt-in `turnAccel`, `turnRun`: a city hero's, gameworld/foot.js): the tank turn as a body turns.
+      // Its rate falls from `turn` at rest to `turnRun` at the sprint's speed (the drive's pace, else the run's), so a
+      // sprint carves a wide arc where a standing body pivots; and the turn's own speed builds toward the keys' and
+      // settles back at `turnAccel` rad/s², never a snap from still to spinning (`e.turnW`). Absent → the tank turn below
+      const top = r.sprintSpeed > 0 ? r.sprintSpeed : speed, v = e.drive ? Math.hypot(e.drive[0], e.drive[1]) : 0;
+      const rate = r.turnRun > 0 ? turnRate + (r.turnRun - turnRate) * clamp(v / Math.max(1e-6, top), 0, 1) : turnRate, want = -input.turn * rate;
+      if (r.turnAccel > 0) { const w = e.turnW || 0, k = r.turnAccel * dt; e.turnW = w + clamp(want - w, -k, k); turnAmt = e.turnW * dt; }
+      else turnAmt = want * dt;
+      t.heading = (t.heading + turnAmt) % TAU;
     } else { turnAmt = -input.turn * turnRate * dt; t.heading = (t.heading + turnAmt) % TAU; }   // tank: A=left, D=right (heading+ is a LEFT turn)
 
     // grounded = resting on the surface under the feet, not rising. In SPACE there is no surface —
@@ -705,7 +715,8 @@ export function buildRulesPlatform(E) {
     // body side-STEPS when strafing, walks when going fore/aft — same `speed`, so the cadence matches)
     // and its signed distance drives the phase (back-walk + left/right side-steps play it opposite ways).
     // (a sprint's stride the run's half again, `sprintStride`, so its legs cycle as a sprint's, never a run's spun up)
-    const strideLen = (boosting || runSprint) && sprints ? (r.sprintStride ?? (r.stride ?? 2.4) * 1.45) : (r.stride ?? 2.4);
+    // (and a person's Shift sprint on its own legs, opt-in `sprintClip` (gameworld/foot.js): the sprint's stride and clip, below)
+    const strideLen = ((boosting || runSprint) && sprints) || (r.sprintClip && e.sprinting) ? (r.sprintStride ?? (r.stride ?? 2.4) * 1.45) : (r.stride ?? 2.4);
     // the directional flight clip: dominant axis picks side vs fore/aft
     // side dashes are DIRECTIONAL (bs > 0 = right): the flying-kick clips. Bodies baked before
     // the split fall back boost_right/left → boost_side → forward in the renderer.
@@ -863,7 +874,7 @@ export function buildRulesPlatform(E) {
     e.thrustYaw = boosting ? Math.atan2(bs / bn, bf / bn) : 0;
 
     // (a sprint on the ground plays the body's own `sprint` clip, the run's where it has none: the page falls back)
-    if ((boosting || runSprint) && sprints && e.locomotion === 'forward') e.locomotion = 'sprint';
+    if (((boosting || runSprint) && sprints || (r.sprintClip && e.sprinting)) && e.locomotion === 'forward') e.locomotion = 'sprint';
     // (a FLINCH played on the body's own reaction, `flinchClip` (a card's `hurt.flinch`, no takes): that clip over the
     // flinch by its share, over anything else; with takes, their `hurt` above)
     if (r.flinchClip && !r.takes && e.flinchT > 0 && r.flinch > 0) { e.locomotion = r.flinchClip; e.gaitPhase = 1 - e.flinchT / r.flinch; e.moving = true; }

@@ -191,6 +191,17 @@ describe('jobs across the district (errands on a played district: its shops thei
     expect(gs[0].transform.pos.slice(0, 2)).toEqual(o.at.slice(0, 2));
     expect(level.figures[gs[0].body.figure]).toMatchObject({ grade: 'play', crowd: true, stand: true });
   });
+  it('a contact met far stands across the district: the start at one end of its widest stretch of shops (geocity `start`), the giver at the far shop (errand `meet`)', () => {
+    const FAR = { ...JOBS, id: 'jobs-far', levels: { district: { ...JOBS.levels.district, geocity: { ...CITY, start: 'far' } } }, errands: [{ ...JOBS.errands[0], contact: 'fixer', meet: 'far' }, JOBS.errands[1]] };
+    const Ef = stageEnds(gameStages(readGameworld(FAR))[0].manifest);
+    const far = runSteps(FAR, { ref: 'gw' }).find((x) => x.key.startsWith('level-')).order.manifest, o = far.game.mechanics.find((m) => m.kind === 'offer');
+    // (the start moved off the evoked corner, onto a kerb; the giver the shop farthest from it, across the district)
+    expect(Ef.spawn.slice(0, 2)).not.toEqual(E.spawn.slice(0, 2));
+    const widest = Math.max(...Ef.places.flatMap((p) => Ef.places.map((q) => d(p.at, q.at))));
+    expect(d(o.at, Ef.spawn)).toBeCloseTo(Math.max(...Ef.places.map((p) => d(p.at, Ef.spawn))), 3);
+    expect(d(o.at, Ef.spawn)).toBeGreaterThan(widest * 0.6);
+    expect(d(o.at, Ef.spawn)).toBeGreaterThan(d(M.find((m) => m.kind === 'offer').at, E.spawn) * 2);
+  });
   it('two contacts are two givers, apart, each met for their own first job; the phone is laid off them', async () => {
     const two = runSteps({ ...JOBS, id: 'jobs2', errands: [JOBS.errands[0], { ...JOBS.errands[1], contact: 'dispatch' }] }, { ref: 'gw' }).find((x) => x.key.startsWith('level-')).order.manifest;
     const offers = two.game.mechanics.filter((m) => m.kind === 'offer');

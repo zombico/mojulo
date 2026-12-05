@@ -59,6 +59,19 @@
 // beat handed in by a runtime (combat-melee.js `input.beat`, worlds/controllable/saber-arts.js), taken only where a
 // moveset's tree has it (no fixture's does), and the special's keys take K (controls/schemes.js, beside the attack's J for
 // a saber hero's Moondragon). Each moves every such hash on its own; with both as they were, every one is back to its pin.
+// Re-pinned 2026-12-05 (a level that keeps the page answering): every fixture with a controllable or a game. A game's
+// shaders are compiled before its first frame (scene-three.js __mojLoop, its loop started through it), and its warm
+// watch waits for a land still placing its grass (channels/game.js warmWatch, GAME_WARM.landMost); no fixture here has
+// a form land, so form-land.js and form-grass.js (the field placed in slices) move none. Checked: with scene-three.js,
+// game.js, form-grass.js and form-land.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-05 (a level opened ahead): the game, kitchen-sink and kitchen-sink-capture fixtures, the pages that
+// carry the level's handshake (channels/game.js). Its listener now hears the shell's `game-hold` (level-contract.js
+// MSG_HOLD) and waits for the shell past its fallback; a shell that opens no level ahead never sends it. Checked: with
+// game.js and level-contract.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-04 (a map's route): every fixture that embeds the mana-ui runtime. A map draws a `route` shape kind
+// in the look's accent (kernel.js MAP_KINDS, css.js), and the radar idiom takes a `label` (idioms-hud.js radar-corner),
+// each taken only by a map that draws one (no fixture's does). Checked: with kernel.js, css.js and idioms-hud.js as they
+// were, every moved hash is back to its pin.
 // Re-pinned 2026-12-01 (Galaxy Gear's buster): every fixture that embeds the controllable runtime. A PIERCING round
 // (combat-ranged.js `pierced`) strikes each body once and flies on, and the buster's tap fires `count` rounds a press
 // (buster.js), each taken only by a round or a buster that names it (no fixture's does). Checked: with combat-ranged.js
@@ -1386,3 +1399,6 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-12-03 (1130-ebon-spirits-rail: the guard held): every fixture that embeds the controllable runtime, its
 // platform rule's opt-in `combat.always` (the knight in combat from the first step). No fixture's rule says it, so each
 // page moves only by the runtime's text; every other page is byte-identical.
+// Re-pinned 2026-12-04 (1204-hijack-city-improvements: a person on foot): every fixture that embeds the controllable
+// runtime, its platform rule's opt-in `turnRun`, `turnAccel` and `sprintClip` (gameworld/foot.js). No fixture's rule
+// says them, so each page moves only by the runtime's text; every other page is byte-identical.
