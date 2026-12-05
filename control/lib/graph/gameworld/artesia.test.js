@@ -337,16 +337,17 @@ describe('the approach', () => {
     // (a name by the pole the person was rolled: he or she)
     const named = (P, role, he, she) => { const x = person(P, role); expect(x.name).toBe(x.sheet.facets.pole === 'female' ? she : he); return x; };
     named(at('lagoona', 'A'), 'elder', 'Old Gwil', 'Old Gwenna');
-    const lt = at('lagoona', 'D'), nessa = named(lt, 'keeper', 'Nevin', 'Nessa');
-    expect(lt.say[nessa.path]).toEqual([{ if: { has: 'storm-shard' }, say: expect.any(String) }, { say: expect.any(String) }]);
+    // (the demo's Lagoona ends at the storm reef: no town there, ISLAND_DEMO; a town's people read in Khabar's)
+    expect(at('lagoona', 'D')?.folk ?? null).toBeNull();
+    const lt = at('khabar', 'D'), zarah = named(lt, 'keeper', 'Zahir', 'Zarah');
+    expect(lt.say[zarah.path]).toEqual([{ if: { has: REGIONS.find((R) => R.id === 'khabar').shard }, say: expect.any(String) }, { say: expect.any(String) }]);
     const keeper = person(lt, 'priest');
     expect(keeper).toMatchObject({ recurring: 'amber-keeper', name: keeper.sheet.facets.pole === 'female' ? 'Sister Amberine' : 'Brother Amberin' });
-    named(at('khabar', 'D'), 'keeper', 'Zahir', 'Zarah');
-    for (const [k, quest] of [[`level-${REGIONS[0].id}-0`, 'The harbour beacon'], [`level-${REGIONS[0].id}-2`, 'A blade for the temple']]) {
-      const tm = steps.find((x) => x.key === k).order.manifest;
-      expect(tm.entities.filter((e) => /^folk-/.test(e.id)).length).toBeGreaterThan(3);
-      expect(tm.play.quests.map((q) => q.name)).toContain(quest);
-    }
+    const tm = steps.find((x) => x.key === `level-${REGIONS[0].id}-0`).order.manifest;
+    expect(tm.entities.filter((e) => /^folk-/.test(e.id)).length).toBeGreaterThan(3);
+    expect(tm.play.quests.map((q) => q.name)).toContain('The harbour beacon');
+    // (the lagoon town's errand waits with its town, off the demo's route)
+    expect(steps.filter((x) => x.key.startsWith(`level-${REGIONS[0].id}-`)).flatMap((x) => x.order?.manifest?.play?.quests ?? []).map((q) => q.name)).not.toContain('A blade for the temple');
     expect(L0.entities.some((e) => e.id === 'rhayu')).toBe(false);
   }, 120_000);
 
