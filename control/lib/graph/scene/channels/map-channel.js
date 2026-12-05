@@ -10,8 +10,8 @@
  * and P (or Enter) setting a pin there, or lifting the one under it; each raised on the bus for the pins mechanic to
  * keep (game/mechanics.js), carried back in as the next page opens (window.__mojPinsIn), and handed to the compass
  * (window.__mojPins). And SPOTTING (`names`): in play, the place she looks at (a block's name where it stands, inside
- * a narrow cone of the camera's line and 40 m off at least) named under the reticle with its distance; P pins it, or
- * lifts its pin.
+ * a narrow cone of the camera's line and 40 m off at least, and a place within a block a beat names, `spots`, 15 m off
+ * at least, in her own block too) named under the reticle with its distance; P pins it, or lifts its pin.
  */
 import { manaUi, manaUiSource } from '../../../mana-ui/kernel.js';
 import { manaCss } from '../../../mana-ui/css.js';
@@ -74,7 +74,8 @@ export function mapPage(M, ui, spec, css) {
   // corner, their bearings on the compass (window.__mojPins, scene/channels/hud-grammar.js)
   const PN = { list: [], k: {}, read: false, cursor: null, step: M.side / 48, near: M.side / 60, spot: null };
   // SPOTTING (`M.names`): the places to be seen from afar, each block's name where it stands, in the world's metres
-  const SP = M.names ? M.markers.map((m) => ({ label: m.label, at: [M.box[0] + m.x * M.side, M.box[1] + (1 - m.y) * M.side] })) : [];
+  // (and the places within a block its beats name, `M.spots`: seen from 15 m off, in her own block too)
+  const SP = M.names ? [...M.markers.map((m) => ({ label: m.label, at: [M.box[0] + m.x * M.side, M.box[1] + (1 - m.y) * M.side] })), ...(M.spots || []).map((q) => ({ label: q.label, at: q.at, near: true }))] : [];
   let viewV = null;
   const snap = (v) => Math.round(v / 2) * 2;
   function pinsIn() {
@@ -119,8 +120,8 @@ export function mapPage(M, ui, spec, css) {
       let best = null, bd = Infinity;
       for (const q of SP) {
         const dx = q.at[0] - p[0], dy = q.at[1] - p[1], d = Math.hypot(dx, dy);
-        // (never the block she stands in, nor one at her feet)
-        if (d < 40 || (M.block && Math.abs(dx) < M.block / 2 && Math.abs(dy) < M.block / 2)) continue;
+        // (never the block she stands in, nor one at her feet; a place within a block from 15 m off, her own block's too)
+        if (q.near ? d < 15 : (d < 40 || (M.block && Math.abs(dx) < M.block / 2 && Math.abs(dy) < M.block / 2))) continue;
         const a = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - yaw), Math.cos(Math.atan2(dy, dx) - yaw)));
         if (a < Math.max(0.05, Math.atan2(12, d)) && a < bd) { bd = a; best = { q, d }; }
       }

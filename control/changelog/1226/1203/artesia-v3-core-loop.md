@@ -128,6 +128,17 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   - **Lagoona's drowned ruins**: the captain, Ceres's orc with the spiked staff at a mini-boss's health (72 where an
     elite has 42 on the built page), with his two goblins and nothing more; the lantern behind his shoulder burns Ramba's blue,
     and breaks as he falls, as Ramba is freed.
+- **Seen, pinned, gone to: a place within a block spotted from afar.**
+  - **A beat's `spot`** (`level/map-sketch.js`): the name its place is seen by, a few words (at most 40 letters) on a
+    beat with a tile, never a secret's. A planned map lays each one where its tile stands (`city-map.js` `planMap`,
+    its `spots`, in the world's metres); a map whose beats name none is as it was.
+  - **Spotting takes them** (`scene/channels/map-channel.js`): a spot under the reticle is named with its distance from
+    15 m off, in the block she stands in too (a block's name still waits for 40 m and another block), and P pins it.
+  - **Ceres's spots** (`artesia.js` `CERES_SPOTS`): the goblins' camp below the coast road's crest, the captain of the
+    drowned ruins, and the ruins' top. The single-block coast road had nothing to spot before; now its camp is named
+    from the crest.
+  - **The harbour village tells of it**: a villager says the ruins' captain carries a lantern that burns blue, and once
+    Ramba is freed, that the blue light has gone out of the ruins.
 - In progress: the heart pieces. Found 12-05: a gen-7 page ships the painted map it hides (about a
   quarter of the coast road's page), and draws it until its own land is up. No glider: the hero has none today (her page lowers no glide), and no way
   in the world needs one.

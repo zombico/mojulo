@@ -30,7 +30,7 @@
  *
  * Pure: the same world, the same Ceres.
  */
-import { worldMapLevel, approachLevel } from './world-map.js';
+import { worldMapLevel, approachLevel, APPROACH as APPROACH_BEATS } from './world-map.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { stampMegaworld } from './megaworld.js';
 
@@ -172,7 +172,11 @@ const CERES_NAMED = f({
   'lagoona/A': f({
     elder: who(['Old Gwil', 'Old Gwenna'], SH.lagoona, 'The storm has kept the boats in for a season. My grandmother never saw the like.', 'Clear skies over the point. I had forgotten the sea could be that blue.'),
     innkeeper: who(['Tobin', 'Tamsin'], SH.lagoona, 'The Salt Gull has rooms to spare while the boats are idle. Cheap, too.', 'Full house tonight! Every boat came in heavy. Mind the fish smell.'),
-    townie: who(['Corlan', 'Carys'], SH.lagoona, 'Nets need mending even when no one fishes. Keeps the hands honest.', 'Out at first light tomorrow. First time since the drake turned.'),
+    // (the harbour village's word of the drowned ruins' captain and the blue light in his lantern, Ramba's; once he is
+    // freed, the light gone out of them)
+    townie: f({ he: 'Corlan', she: 'Carys', say: f([f({ if: f({ has: SH.lagoona }), say: 'Out at first light tomorrow. First time since the drake turned.' }),
+      f({ if: f({ flag: RAMBA.joins }), say: 'The blue light has gone out of the ruins. Whatever burned in that lantern, I hope it is free.' }),
+      f({ say: 'Goblins in the drowned ruins, and their captain carries a lantern that burns blue. No oil I know burns that colour.' })]) }),
   }),
   'lagoona/F': f({
     innkeeper: who(['Merrick', 'Meri'], SH.lagoona, 'The Tidewater, at your service. Nothing comes up the road from inland any more.', 'Wagons from inland again! I nearly wept at the sight of fresh bread.'),
@@ -314,9 +318,9 @@ export const COAST_COVE = f({
  * road on; Lagoona's light and cube, its trees the realistic crown. */
 export function ceresApproach({ geocube } = {}) {
   const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, waves: CERES_BAND.ambush, on: `On to ${HARBOUR}`, layout: COAST_COVE });
-  const cube = regionCube(geocube, R);
+  const cube = regionCube(geocube, R), L = spotted(level, CERES_SPOTS[APPROACH.id]);
   // (its trees grown full, the realistic crown, not the airy young one: fewer and broader, so the crest sees the smoke)
-  return { ...level, glyphs: { ...level.glyphs, crowns: 'realistic' }, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
+  return { ...L, glyphs: { ...L.glyphs, crowns: 'realistic' }, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }
 
 /** The world laid as Ceres: its regions its levels, a megaworld chain their ways, each region past the first shut until
@@ -413,6 +417,22 @@ export const LAGOONA_RUINS = f({
   height: f(['0 0 1 3 2', '0 0 1 2 2', '0 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0']),
   top: f([0, 3]), say: 'The top of the drowned ruins',
 });
+/**
+ * SEEN, PINNED, GONE TO (a beat's `spot`, level/map-sketch.js): the places Ceres names under the reticle when she looks at
+ * them from afar, so each goal is seen before it is reached and pinned to be walked to: the goblins' camp below the
+ * coast road's crest (its smoke), the captain on the drowned ruins' temple floor (his lantern's blue), the ruins' top.
+ *   spotted(level, { [beat]: name }) → the level, its beats' `spot` written (a beat it does not hold refused)
+ */
+export const CERES_SPOTS = f({
+  [APPROACH.id]: f({ [APPROACH_BEATS.ambush]: "The goblins' camp" }),
+  [REGIONS[0].id]: f({ [RUINS_CAPTAIN]: 'The captain of the ruins', 'c-top': 'The top of the ruins' }),
+});
+export function spotted(level, spots) {
+  if (!spots) return level;
+  const sketch = level.glyphs.sketch, beats = sketch.scenario.beats;
+  for (const id of Object.keys(spots)) if (!beats.some((b) => b.id === id)) throw new Error(`ceres: no beat '${id}' to spot on ${level.name}`);
+  return { ...level, glyphs: { ...level.glyphs, sketch: { ...sketch, scenario: { ...sketch.scenario, beats: beats.map((b) => (spots[b.id] ? { ...b, spot: spots[b.id] } : b)) } } } };
+}
 /** the blocks a region writes on the island's map, by their letter there, and the band that stands with its captain */
 const ISLAND_WRITTEN = f({ [REGIONS[0].id]: f({ C: LAGOONA_RUINS }) });
 const ISLAND_CAPTAIN = f({ [REGIONS[0].id]: f({ grunt: 2 }) });
@@ -421,7 +441,7 @@ export function islandRegionLevel(R, { geocube } = {}) {
   const { level } = worldMapLevel({ n: 4, plains: 0, dense: true, town: 'storybook', names: ISLAND_BLOCKS.map((j) => R.blocks[j]), opening: false, ...(R.dragon ? { climax: { [dragonKind(R.dragon)]: 1 } } : {}),
     ...(ISLAND_WRITTEN[R.id] ? { written: ISLAND_WRITTEN[R.id] } : {}), ...(ISLAND_CAPTAIN[R.id] ? { captain: ISLAND_CAPTAIN[R.id] } : {}) });
   const cube = regionCube(geocube, R);
-  return { ...level, name: R.name, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
+  return { ...spotted(level, CERES_SPOTS[R.id]), name: R.name, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }
 /** The folk on the island's maps: each region's town's named people at its block there (D), its village's as they were. */
 export const islandFolk = (folk) => ({ ...folk, named: Object.fromEntries(Object.entries(folk.named).map(([k, v]) => [k.replace(/\/F$/, '/D'), v])) });

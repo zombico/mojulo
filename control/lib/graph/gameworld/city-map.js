@@ -22,7 +22,8 @@
  *                                      null: the whole map, whichever of its pages it is opened on; its blocks the land
  *                                      (a ridden one open country), its ways the roads, its places' buildings, its water;
  *                                      each block named where it stands (a town a house, the walk's goal a star), the
- *                                      names written on the opened map (`names`); the foes awake on it (`foes`), its
+ *                                      names written on the opened map (`names`), and the places its beats name to be seen from
+ *                                      afar (`spots`, a beat's `spot`); the foes awake on it (`foes`), its
  *                                      corner the page's one radar; `pins` (a region's id, levels.js) the player's own
  *                                      marks set on it (scene/channels/map-channel.js)
  * Pure.
@@ -117,9 +118,16 @@ export function planMap(level, ui = undefined) {
     const K = keyOf(S), at = [(seg.at[1] + n / 2) * T, -(seg.at[0] + n / 2) * T];
     return { x: r4(X(at[0])), y: r4(Y(at[1])), kind: 'poi', icon: K.town !== undefined ? 'home' : K.goal !== undefined ? 'star' : 'pin', label: K.name ?? S };
   });
+  // the places SEEN FROM AFAR within the blocks (a beat's `spot`, level/map-sketch.js): each named where its tile stands,
+  // in the world's metres
+  const beats = Array.isArray(level.sketch?.scenario?.beats) ? level.sketch.scenario.beats : [];
+  const spots = beats.filter((b) => typeof b?.spot === 'string' && Array.isArray(b.tile) && P.segments[b.at]).map((b) => {
+    const [r0, c0] = P.segments[b.at].at;
+    return { label: b.spot, at: [r4((c0 + b.tile[1] + 0.5) * T), r4(-(r0 + b.tile[0] + 0.5) * T)] };
+  });
   const radius = U.radius ?? CITY_MAP.radius;
   return {
-    box: [r4(ox), r4(oy)], side: r4(side), block: n * T, shapes, markers, names: true, foes: true, ...(typeof U.pins === 'string' ? { pins: U.pins } : {}),
+    box: [r4(ox), r4(oy)], side: r4(side), block: n * T, shapes, markers, ...(spots.length ? { spots } : {}), names: true, foes: true, ...(typeof U.pins === 'string' ? { pins: U.pins } : {}),
     corner: U.corner === undefined ? CITY_MAP.corner : U.corner, views: [...(U.views ?? CITY_MAP.views)],
     zoom: r4(Math.max(1, Math.min(16, side / (2 * radius)))), icons, cars: false,
     key: [{ icon: icons.goal, name: 'Where to go' }, { icon: 'home', name: 'A town' }, { icon: 'star', name: 'The keep' }, { icon: 'pin', name: 'A place' }, { icon: 'skull', name: 'A foe' }, ...(typeof U.pins === 'string' ? [{ icon: 'pin', name: 'Your pin' }] : [])],

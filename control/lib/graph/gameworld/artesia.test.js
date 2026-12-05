@@ -472,3 +472,27 @@ describe('Ceres drawn with no outline', () => {
     expect(() => readGameworld(ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', outline: { width: 1 } } } }))).toThrow(/direction\.outline\.width/);
   });
 });
+
+// SEEN, PINNED, GONE TO (CERES_SPOTS, a beat's `spot`): each goal of the slice named from afar before it is reached: the
+// goblins' camp below the coast road's crest, the drowned ruins' captain and their top; the map's spots where they stand
+describe('Ceres\'s places seen from afar', () => {
+  it('the coast road\'s camp, the ruins\' captain and their top named on their beats, and on the map', async () => {
+    const { CERES_SPOTS, spotted, islandRegionLevel } = await import('./artesia.js');
+    const { planMap } = await import('./city-map.js');
+    const spotsOf = (L) => Object.fromEntries(L.glyphs.sketch.scenario.beats.filter((b) => b.spot).map((b) => [b.id, b.spot]));
+    expect(spotsOf(ceresApproach())).toEqual({ ...CERES_SPOTS[APPROACH.id] });
+    const lagoona = islandRegionLevel(REGIONS[0]);
+    expect(spotsOf(lagoona)).toEqual({ ...CERES_SPOTS[REGIONS[0].id] });
+    // (none a secret's; each on the map, its tile's middle in the world's metres)
+    expect(lagoona.glyphs.sketch.scenario.beats.filter((b) => b.spot).every((b) => b.tile && b.kind !== 'secret')).toBe(true);
+    const M = planMap({ grid: { tile: lagoona.glyphs.tile, plan: lagoona.glyphs.plan, ...(lagoona.glyphs.segments ? { segments: lagoona.glyphs.segments } : {}) }, sketch: lagoona.glyphs.sketch });
+    expect(M.spots.map((s) => s.label).sort()).toEqual(Object.values(CERES_SPOTS[REGIONS[0].id]).sort());
+    // (a beat the level does not hold refused)
+    expect(() => spotted(lagoona, { nowhere: 'x' })).toThrow(/no beat 'nowhere'/);
+  });
+  it('the harbour village tells of the captain\'s blue lantern, and that its light is gone once Ramba is freed', () => {
+    const say = CERES_FOLK.named['lagoona/A'].townie.say;
+    expect(say.at(-1).say).toMatch(/lantern that burns blue/);
+    expect(say.find((p) => p.if?.flag === RAMBA.joins).say).toMatch(/blue light has gone out/);
+  });
+});
