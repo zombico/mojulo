@@ -1123,8 +1123,10 @@ function groundSampler(faces, groups = /:(top|ground)$/) {
   };
 }
 
-// a racer's chase camera: close and low behind a kart-sized machine
-export const RACER_CAMERA = Object.freeze({ dist: 5.2, height: 2, lead: 1.5, lookH: 0.5 });
+// a racer's chase camera: close and low behind a kart-sized machine (`standOff: 0`: the eye stands where these put it; a
+// follow camera is otherwise drawn 3 m nearer its look point, scene/channels/controllable/follow-pull-in.js, which put
+// the eye in the driver's helmet)
+export const RACER_CAMERA = Object.freeze({ dist: 5.2, height: 2, lead: 1.5, lookH: 0.5, standOff: 0 });
 // a supercar's chase: low and close behind, the road ahead filling the frame (a car's length and a half back)
 export const SUPERCAR_CAMERA = Object.freeze({ dist: 8.5, height: 2.7, lead: 5, lookH: 0.9 });
 

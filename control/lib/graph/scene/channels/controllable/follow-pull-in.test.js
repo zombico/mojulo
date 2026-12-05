@@ -7,6 +7,7 @@ import { followPullIn } from './follow-pull-in.js';
 import { HERO_CHASE } from '../../../playscape/hero-chase.js';
 import { emitThreeWorld } from '../../scene-three.js';
 import { EMIT_FIXTURES } from '../../emit-fixtures.js';
+import { RACER_CAMERA } from '../../../gameworld/levels.js';
 
 // the page's pull-in before the stand-off was the subject's: 3 m, floored at 0.15 of the follow distance
 const legacy = (full, hitD) => Math.max(0.15, Math.min(1, (hitD - 3) / full));
@@ -96,5 +97,18 @@ describe('follow camera pull-in', () => {
     const wall = 11.5;   // a wall 1.5 m behind the hero
     expect(followPullIn(full, wall, lead, 1, 0.3, 1.7, 0.03, 0) * full).toBeCloseTo(wall - 0.53, 6);
     expect(followPullIn(full, full, lead, 1, 0.3, 1.7, 0.03, undefined)).toBe(followPullIn(full, full, lead, 1, 0.3, 1.7, 0.03));   // absent: as before
+  });
+
+  it('a racer\'s chase stands where its numbers put it, and a driven pilot\'s look point past a barrier pulls nothing in', () => {
+    // (the kart race's chase: 5.2 m back, read 3 m nearer by the default stand-off, put the eye in the driver's helmet)
+    expect(RACER_CAMERA.standOff).toBe(0);
+    const { full, hz, lead } = chase(RACER_CAMERA);
+    expect(followPullIn(full, full, lead, hz, 0.6, 0, 0.1, RACER_CAMERA.standOff)).toBe(1);
+    // the page skips what stands between the look point and the body for a pilot that drives (the look leads the
+    // machine, so one scraping a barrier has its look point past it); on foot, as it was
+    const page = (rule) => emitThreeWorld({ faces: [], entities: [{ id: 'car', pilotable: true, rule, body: { type: 'box' }, transform: { pos: [0, 0, 0], heading: 0 } }], camera: { rule: 'follow', target: 'car', dist: 5 } });
+    const skip = 'if (tg0 && hit.distance < Math.hypot(look[0] - tg0.transform.pos[0], look[1] - tg0.transform.pos[1]) - 0.15) continue;';
+    expect(page({ type: 'drive', vehicle: 'car' })).toContain(skip);
+    expect(page({ type: 'walk' })).not.toContain(skip);
   });
 });
