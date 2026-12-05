@@ -158,6 +158,8 @@ describe('the approach', () => {
     expect(L.glyphs.plan.key.A).toMatchObject({ name: APPROACH.name });
     expect(L.glyphs.plan.key.A.ride).toBeUndefined();
     expect(L.style).toMatchObject({ hour: R0.hour, geocube: { biocube: R0.biocube } });
+    // (its trees the realistic crown, fewer and fuller, the crest's view of the smoke open)
+    expect(L.glyphs.crowns).toBe('realistic');
     const E = gridEnds(lv), G = guideOf(lv, levelGrid(lv));
     expect(G.lessons.map((x) => x.fact)).toEqual(['move', 'look', 'jump', 'sprint']);
     expect(G.steps.map((x) => x.id)).toEqual(['crest', 'ambush', 'ambush-rest', 'road-on']);

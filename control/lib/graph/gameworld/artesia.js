@@ -329,11 +329,12 @@ export const COAST_COVE = f({
   crest: f([0, 2]), say: 'The crest over the coast road', ledge: f([2, 1]), camp: true,
 });
 /** The approach as a gameworld level: the cove, the crest, the ambush walked into out of sight of the beach, and the
- * road on; Lagoona's light and cube. */
+ * road on; Lagoona's light and cube, its trees the realistic crown. */
 export function ceresApproach({ geocube } = {}) {
   const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, waves: CERES_BAND.ambush, on: `Follow Rhayu to ${HARBOUR}`, layout: COAST_COVE });
   const cube = regionCube(geocube, R);
-  return { ...level, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
+  // (its trees grown full, the realistic crown, not the airy young one: fewer and broader, so the crest sees the smoke)
+  return { ...level, glyphs: { ...level.glyphs, crowns: 'realistic' }, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }
 
 /** The world laid as Ceres: its regions its levels, a megaworld chain their ways, each region past the first shut until

@@ -84,7 +84,9 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   map's trees grow full instead of the airy "young" crown. A new map is drawn in gen-7, as a new scene is: a map
   sketch's cube, and a new glyph level in a world a geocube paints (its `glyphs.era`, written by design_game), where
   none is named. A map already made keeps its render, and `era: 'gen-6'` asks for the painted one.
-- In progress: the ward held back until the faerie gives it, the heart piece at the cart, the glider kept for later.
+- The coast road's trees are the realistic crown: fewer and fuller, so the smoke stands clear from the crest.
+- In progress: the ward held back until Amara gives it, the heart piece at the cart. No glider: the hero has none today (her page
+  lowers no glide), and no way in the world needs one.
 - **Gates.**
   - **Machine:**
     - Held past its charge and let go, the spin sweeps ahead, behind and beside. Let go early, only the cut. Back +
