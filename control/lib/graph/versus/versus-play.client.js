@@ -137,9 +137,14 @@ function syncSelect() {
   if (!host || !host.select || host.arena !== want) openFrame(want, true);
   if (!host.ready) return;
   const P = picks(), key = `${game.pick[0].ix}|${game.pick[1].ix}`;
-  if (host.sent !== key) { host.sent = key; sendInit(host, fightParams(P, 'select')); }
+  if (host.sent !== key) { host.sent = key; sendInit(host, { ...fightParams(P, 'select'), portraits: portraitsWanted() }); }
 }
 const selectShown = () => !!(host && host.select && host.shown);
+// THE ROSTER'S PORTRAITS: each character's head and shoulders, drawn by the select's arena (versus-arena.client.js) and
+// kept for the game's life; a fighter without a body of its own, or one not drawn yet, shows its initials
+const PORTRAITS = {};
+const portraitsWanted = () => ROSTER.filter((r) => r.character && !PORTRAITS[r.character]).map((r) => ({ character: r.character, recipe: r.recipe }));
+const portraitOf = (r) => { const im = r.character && PORTRAITS[r.character]; return im && im.complete && im.naturalWidth ? im : null; };
 
 window.addEventListener('message', (e) => {
   if (!host || e.source !== host.frame.contentWindow || !e.data || typeof e.data !== 'object') return;
@@ -151,6 +156,7 @@ window.addEventListener('message', (e) => {
     host.frame.focus();
   }
   if (msg.moj === VERSUS_SELECT_SHOWN && host.select) host.shown = true;
+  if (msg.moj === VERSUS_PORTRAIT && typeof msg.ref === 'string' && typeof msg.url === 'string' && /^data:image\//.test(msg.url)) { const im = new Image(); im.src = msg.url; PORTRAITS[msg.ref] = im; }
   if (msg.moj === WIRE.outcome) {
     const env = msg.envelope || {};
     const names = host.names;
@@ -468,7 +474,14 @@ function drawSelect() {
     const gr = g.createLinearGradient(0, y, 0, y + c);
     gr.addColorStop(0, vsRgba(r.color, -0.1, 0.95)); gr.addColorStop(1, vsRgba(r.color, -0.6, 0.95));
     g.fillStyle = gr; g.fillRect(x, y, c, c);
-    vsOutlined(g, initials(r.name), x + c / 2, y + c * 0.42, c * 0.36, '#fff');
+    const pic = portraitOf(r);
+    if (pic) {
+      // (the portrait over its colour, its foot darkened under the name)
+      g.drawImage(pic, x, y, c, c);
+      const foot = g.createLinearGradient(0, y + c * 0.6, 0, y + c);
+      foot.addColorStop(0, vsRgba(r.color, -0.6, 0)); foot.addColorStop(1, vsRgba(r.color, -0.7, 0.92));
+      g.fillStyle = foot; g.fillRect(x, y + c * 0.6, c, c * 0.4);
+    } else vsOutlined(g, initials(r.name), x + c / 2, y + c * 0.42, c * 0.36, '#fff');
     vsText(g, r.name.length > 10 ? r.name.slice(0, 9) + '\u2026' : r.name, x + c / 2, y + c * 0.82, Math.max(9, c * 0.15), '#fff', 'center', 700);
     for (let i = 0; i < 2; i++) {
       if (game.pick[i].ix !== k) continue;

@@ -739,6 +739,7 @@ function begin(params) {
   });
   shown = false;
   phase = select ? 'select' : 'fight';
+  if (select && Array.isArray(params.portraits)) portraitAsk = params.portraits.filter((a) => a && a.character && !portraitDone.has(a.character));
 }
 
 /** THE SELECT'S FRAME: the camera square to the lane and level, the taller pick's feet 70% down the picture and its head
@@ -763,6 +764,102 @@ function frameSelect() {
 }
 
 function post(msg) { if (hosted) window.parent.postMessage(msg, '*'); }
+
+/** THE ROSTER'S PORTRAITS (the select's tiles, versus-play.client.js): each character the shell asks for in select
+ * (`params.portraits`: its `character` and `recipe`) stood in its guard, head and shoulders seen from its front
+ * three-quarter under the select's light and the arena behind it; one a frame, drawn by the page's own renderer into a
+ * target of its own (never a second context), read back and said to the shell
+ * (VERSUS_PORTRAIT). `px` its side, `span` the height it shows (m), `turn` off the face toward the camera's side (deg), `grade` a canvas filter */
+const PORTRAIT = Object.freeze({ px: 160, fov: 24, span: 0.52, turn: 32, lift: 0.05, grade: 'contrast(1.18) saturate(1.2) brightness(0.94)' });
+const PCAM = new THREE.PerspectiveCamera(PORTRAIT.fov, 1, 0.05, 400);
+PCAM.up.set(0, 0, 1);
+const portraitDone = new Set();
+let portraitAsk = [], PRT = null;
+// a body's head, posed, in the world: its head bone's two ends (a played body's), or the top of its box
+function portraitHead(B) {
+  const ids = B.played ? B.skin.pack.bones.map((b) => b.id) : [], hi = ids.indexOf('head');
+  if (hi >= 0) {
+    const H = B.skin.pack.bones[hi], at = (v) => new THREE.Vector3(v[0], v[1], v[2]).applyMatrix4(B.bones[hi].matrix).applyMatrix4(B.group.matrixWorld);
+    return { base: at(H.head), top: at(H.tail) };
+  }
+  const box = new THREE.Box3().setFromObject(B.group, true), c = box.getCenter(new THREE.Vector3()), h = box.max.z - box.min.z;
+  return { base: new THREE.Vector3(c.x, c.y, box.max.z - h * 0.13), top: new THREE.Vector3(c.x, c.y, box.max.z) };
+}
+// a character to portray, its body made and kept out of sight until its pictures (its skin's maps) have loaded: a map
+// not yet loaded draws nothing where its cut-outs are kept
+function sitter(ask) {
+  const skin = skinOf(ask.character);
+  if (!skin || !ask.recipe) return null;
+  const F = compileFighter(ask.recipe);
+  const m = newMatch({ fighters: [F, F], names: ['', ''], colors: ['#888888', '#888888'], schemes: ['modern', 'modern'], mode: 'versus', rules: hostedRules(AV.rules, {}, Math.round(LANE.half * 1000)), seed: 1 });
+  const B = skin.pack.played ? makePlayed(skin) : makeCharacter(skin);
+  B.group.visible = false;
+  if (B.shadow) B.shadow.visible = false;
+  return { ask, F, m, B, waited: 0 };
+}
+const sitterReady = (S) => {
+  const mats = S.B.mesh ? [].concat(S.B.mesh.material) : [];
+  return mats.every((mt) => ['map', 'normalMap', 'roughnessMap'].every((k) => !mt[k] || mt[k].version > 0));
+};
+function shootPortrait(S) {
+  const { F, m, B } = S, p = m.s.p[0];
+  const hid = bodies.map((b) => [b, b.group.visible]);
+  for (const [b] of hid) { b.group.visible = false; if (b.shadow) b.shadow.visible = false; }
+  B.group.visible = true;
+  placeFighter(B, p, F, drawnPose(m, 0));
+  if (B.shadow) B.shadow.visible = false;
+  B.group.updateMatrixWorld(true);
+  const { base, top } = portraitHead(B), up = new THREE.Vector3(0, 0, 1), L = base.distanceTo(top);
+  const centre = base.clone().addScaledVector(up, L * 0.12), q = STAGE.getWorldQuaternion(new THREE.Quaternion()), a = (PORTRAIT.turn * Math.PI) / 180;
+  const dir = new THREE.Vector3(Math.cos(a) * (p.face > 0 ? 1 : -1), -Math.sin(a), 0).applyQuaternion(q);
+  const dist = PORTRAIT.span / 2 / Math.tan((PORTRAIT.fov * Math.PI) / 360);
+  PCAM.position.copy(centre).addScaledVector(dir, dist).addScaledVector(up, PORTRAIT.lift);
+  PCAM.lookAt(centre);
+  // (into a target of its own, twice its side, tone-mapped and encoded as the canvas is (the frame pass's mark: three does
+  // so for a target only when it is an XR one), read back and halved)
+  const n = PORTRAIT.px * 2, bound = renderer.getRenderTarget();
+  PRT = PRT || Object.assign(new THREE.WebGLRenderTarget(n, n), { isXRRenderTarget: true });
+  PRT.texture.colorSpace = THREE.SRGBColorSpace;
+  renderer.setRenderTarget(PRT);
+  renderer.render(scene, PCAM);
+  const px = new Uint8Array(n * n * 4);
+  renderer.readRenderTargetPixels(PRT, 0, 0, n, n, px);
+  renderer.setRenderTarget(bound);
+  const big = document.createElement('canvas');
+  big.width = big.height = n;
+  const img = big.getContext('2d').createImageData(n, n);
+  // (the target's rows run up from the bottom)
+  for (let r = 0; r < n; r++) img.data.set(px.subarray((n - 1 - r) * n * 4, (n - r) * n * 4), r * n * 4);
+  big.getContext('2d').putImageData(img, 0, 0);
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = PORTRAIT.px;
+  const cg = cv.getContext('2d');
+  cg.imageSmoothingQuality = 'high';
+  // (the frame's grade is the frame pass's, which a target of its own does not take: a little of it laid back)
+  if ('filter' in cg) cg.filter = PORTRAIT.grade;
+  cg.drawImage(big, 0, 0, PORTRAIT.px, PORTRAIT.px);
+  dropBody(B);
+  for (const [b, v] of hid) { b.group.visible = v; if (b.shadow) b.shadow.visible = true; }
+  return cv.toDataURL('image/png');
+}
+// one asked portrait at a time, once the picks stand: its sitter made, then shot once its maps have loaded (or after
+// four seconds, as it is)
+let posing = null;
+function nextPortrait() {
+  if (!posing) {
+    const ask = portraitAsk.shift();
+    if (!ask || portraitDone.has(ask.character)) return;
+    portraitDone.add(ask.character);
+    try { posing = sitter(ask); } catch (e) { posing = null; }
+    return;
+  }
+  if (!sitterReady(posing) && ++posing.waited < 240) return;
+  const S = posing;
+  posing = null;
+  let url = null;
+  try { url = shootPortrait(S); } catch (e) { url = null; dropBody(S.B); }
+  if (url) post({ moj: VERSUS_PORTRAIT, ref: S.ask.character, url });
+}
 
 if (hosted) {
   window.addEventListener('message', (e) => {
@@ -877,7 +974,7 @@ function draw() {
     frameSelect();
     for (let i = 0; i < 2; i++) placeFighter(bodies[i], match.s.p[i], match.ctx.fighters[i], drawnPose(match, i));
     // (the shell draws its screen over the picture once the picks stand in it)
-    if (!shown) { shown = true; post({ moj: VERSUS_SELECT_SHOWN }); }
+    if (!shown) { shown = true; post({ moj: VERSUS_SELECT_SHOWN }); } else if (portraitAsk.length || posing) nextPortrait();
     return;
   }
   frameCamera();

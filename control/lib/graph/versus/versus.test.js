@@ -208,6 +208,20 @@ describe('versus: the inlined pages', () => {
     expect(() => new Function(`let stepFight; ${versusChannelScript(data)}`)).not.toThrow();
   });
 
+  it('the select asks its arena for each character\'s portrait and draws it in its tile, its initials until one comes', async () => {
+    const { emitVersusPage, versusArenaData } = await import('./versus-page.js');
+    const { versusChannelScript } = await import('../scene/channels/versus.js');
+    const html = emitVersusPage({ title: 't', arenas: [{ ref: 'sk_a', name: 'A' }] });
+    // (the shell: asked in the select's init, taken only as a picture, drawn where it has one)
+    expect(html).toContain('portraits: portraitsWanted()');
+    expect(html).toMatch(/msg\.moj === VERSUS_PORTRAIT[^\n]*data:image/);
+    expect(html).toMatch(/const pic = portraitOf\(r\);[\s\S]{0,400}initials\(r\.name\)/);
+    // (the arena: its sitters shot once their maps have loaded, each said back by its character's ref)
+    const arena = versusChannelScript(versusArenaData({ plane: 6, half: 8 }));
+    expect(arena).toContain('sitterReady(posing)');
+    expect(arena).toMatch(/post\(\{ moj: VERSUS_PORTRAIT, ref: S\.ask\.character, url \}\)/);
+  });
+
   it('its title is laid out by the champion front card: the card\'s frames and beats, read from the shelf', async () => {
     const { emitVersusPage } = await import('./versus-page.js');
     const { FRONT_CARDS } = await import('../playscape/ui/front-cards/loader.js');

@@ -187,3 +187,11 @@
     (9.4%). Her guard's rear forearm lay in her bust, and is carried 105 mm further forward.
   - The men's forearms ride 38 mm further forward too: their line had lain at their chest's surface.
   - A body with no measure, or one whose chest the trunk already keeps, is posed as before, to the bit.
+- **Portraits on character select.** Each roster tile shows the fighter's head and shoulders in place of its initials.
+  - The select's arena draws each portrait once, one fighter at a time (`versus-arena.client.js` `PORTRAIT`): the
+    fighter stands in its guard, seen from a front three-quarter under the select's light with the arena behind it. It
+    is drawn into a target of its own, once the fighter's skin has loaded (a map not yet loaded draws nothing where its
+    cut-outs are kept).
+  - The arena sends each portrait back to the game page as a picture (`VERSUS_PORTRAIT`). The game keeps it for its
+    life and darkens the tile's foot under the name.
+  - A fighter with no body of its own, or one not yet drawn, keeps its initials.
