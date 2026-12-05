@@ -133,7 +133,9 @@ import { LAIR, lairBossOf, withoutLairBoss, lairStage, lairArena } from './lair.
 import { streetLevel } from './brawl-cast.js';
 import { readTheme } from '../../mana-ui/theme.js';
 import { armLevel, heroStrikes, arsenalOfGame } from './arsenal.js';
-import { readInfiltration, infiltrationStage, infiltrationEnds, infiltrationMechanics, infiltrationCast } from './infiltration-level.js';
+import { readInfiltration, infiltrationStage, infiltrationEnds, infiltrationMechanics, infiltrationCast, reflexMoment } from './infiltration-level.js';
+// the reflex's sting on a stealth level's sheet (sfx-shelf: the alarm's two notes), as its window opens
+const REFLEX_STING = 'alarm';
 import { missionPlan, missionStage, missionEnds, missionMechanics, missionCast, missionUi, missionBuildingCube, shooterHudUi } from './mission-level.js';
 import { buildingMissionPlan } from './mission-building.js';
 
@@ -1707,6 +1709,14 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // destructible physics, weightless (matter.g 0), its blows at a space fight's power (FLEET_POWER: a fighter's bolt
   // dents armour and holes a hull's thin plate, a torpedo breaches a reactor's casing)
   if (X?.fleet?.length) manifest = { ...manifest, fleet: X.fleet, destruction: 'physical', matter: { ...(manifest.matter ?? {}), g: 0, power: FLEET_POWER } };
+  // THE REFLEX (alarm.js `reflex`, infiltration-level.js reflexMoment): a stealth level whose guards give the hero seconds
+  // when they see it up close lays the world clock's `spotted` moment beside the game's own, and its sting on its sheet
+  const reflex = stage.section === 'infiltration' ? reflexMoment(stage.infiltration) : null;
+  if (reflex) {
+    manifest = { ...manifest, tempo: { moments: [...(manifest.tempo?.moments ?? []).filter((m) => m.on !== 'spotted'), reflex] } };
+    const sheet = manifest.audio?.sfx?.sheet;
+    if (sheet) manifest = { ...manifest, audio: { ...manifest.audio, sfx: { ...manifest.audio.sfx, sheet: { ...sheet, events: { ...(sheet.events ?? {}), 'alarm:reflex': REFLEX_STING } } } } };
+  }
   // ONE HUD (game/hud-mana.js): a world whose screens are the game UI runtime's (its `ui`) has its levels' own rows
   // drawn there too, in the same look, by the page's HUD host; a course's HUD is already its own (course-hud.js), and
   // a mission's is its own channel's (mission-mana.js)

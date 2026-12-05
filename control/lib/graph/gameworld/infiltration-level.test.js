@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readInfiltration, infiltrationStage, infiltrationEnds, infiltrationMechanics, infiltrationCast, INFILTRATION } from './infiltration-level.js';
+import { readInfiltration, infiltrationStage, infiltrationEnds, infiltrationMechanics, infiltrationCast, reflexMoment, INFILTRATION } from './infiltration-level.js';
 
 // THE INFILTRATION LEVEL: a stealth level's words read, its ground, its tasks and its cast laid
 const G = { id: 'steel-serpents', name: 'Steel Serpents', feel: 'steel-serpents' };
@@ -154,5 +154,19 @@ describe('an infiltration level on a ship\'s deck', () => {
     // (made with the ledge's poses: its hang and its shimmy its own, its climb still the pull up it names)
     expect(clips({ refs, moves: { ...moves, stunt: true } })).toMatchObject({ hang: 'hang', shimmy: 'shimmy', mantle: 'climbUp', slide: 'slide' });
     expect(clips({ refs, moves })).not.toMatchObject({ hang: 'hang' });
+  });
+
+  it("gives the hero a reflex where its alarm asks: its guards' alarm carries it, the level's moment slows the world for its window", () => {
+    const P = readInfiltration({ ...SPEC, alarm: { found: 20, reflex: true } });
+    expect(P.alarm).toEqual({ found: 20, reflex: {} });
+    const C = infiltrationCast(G, P);
+    expect(C.entities.find((e) => e.id === 'dock-1').rule.alarm).toMatchObject({ found: 20, reflex: {} });
+    expect(reflexMoment(P)).toMatchObject({ on: 'spotted', hold: 3 });
+    expect(reflexMoment(P).scale).toBeLessThan(0.5);
+    expect(reflexMoment(readInfiltration({ ...SPEC, alarm: { reflex: { near: 5, hold: 2 } } }))).toMatchObject({ hold: 2 });
+    // (none asked, none laid; a reflex malformed is refused, teaching)
+    expect(reflexMoment(readInfiltration(SPEC))).toBeNull();
+    expect(() => readInfiltration({ ...SPEC, alarm: { reflex: { hold: 40 } } })).toThrow(/reflex is true or/);
+    expect(() => readInfiltration({ ...SPEC, alarm: { reflex: 'yes' } })).toThrow(/reflex is true or/);
   });
 });
