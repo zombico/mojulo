@@ -13,3 +13,6 @@ beside them, then a second screen with two words for the power.
 - **The galaxy look is techier and fades.** The `galaxy` theme card: plates cut at the corners and lined in cyan, a fine
   grid in them and tech crests on their rims, the focus bracketed and glowing, a starfield behind the menus, the title
   tracking in, and screens that fade one into the next where they shuttered.
+- **Regular Galaxy Boy has no air dash.** Where the game stands his full power form, the Regular hero goes in without
+  Galaxy Gear (`galaxyGearRule(rule, [])`): the ground dash and the dash jump are his, the boots' air dash is Fully
+  Powered's alone.
