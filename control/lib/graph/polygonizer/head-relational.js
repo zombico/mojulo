@@ -317,6 +317,9 @@ const ALAR_CREASE = 0.3;
 /** the temporal lines: their beads [share of the euryon's half-width out, height over the eye] (above the brow's outer end,
  * the forehead's middle height, high and back), each bead's radius, how far proud of the front bulb's skin each stands,
  * and how broadly the ridge is joined to the skin, in V */
+/** the temple fill's beads (`temple`), each off the brow's outer end (fz: out from the plumb line, forward, up; v-me),
+ * tapering in and back to its top so it lands on the forehead's side, and their radii */
+const TEMPLE_FILL = Object.freeze({ a: [0, 0, 0.04], c: [-0.008, -0.003, 0.085], b: [-0.03, -0.02, 0.13], r: [0.022, 0.022, 0.018] });
 const TEMPORAL_LINE = Object.freeze({ at: [[0.8, 0.07], [0.74, 0.17], [0.7, 0.3]], r: [0.03, 0.035, 0.03], prom: [0.004, 0.006, 0.004], join: 0.04 });
 /** the brow arch's shape: its peak's place out from the eye's centre (V, + out) and its outer end's radius */
 const BROW_SHAPE = Object.freeze({ peakOut: 0, tail: 0.025 });
@@ -685,6 +688,15 @@ export function coreVajras(P, rel = RELATIONS) {
     if (R.periorbital) {
       const ex = P[`ex${s}`], sx = Math.sign(ex.x), k = R.periorbital, rim = (dx, y, z) => ({ x: ex.x + sx * dx, y: ex.y + y, z: ex.z + z });
       soft(`periorbital${s}`, rim(0.012, -0.03, 0.03), rim(0.01, -0.022 + 0.004 * k, -0.008), rim(-0.012, -0.012, -0.055), [0.016, 0.02 * k, 0.02]);
+    }
+    // THE TEMPLE FILL (realistic laws 23 on her, the `temple` relation: 0 or absent, none; its share scales the beads'
+    // radii): the tissue over the frontal bone's side, from just above the brow's outer end up and in to the forehead
+    // (TEMPLE_FILL, off fz: out, forward, up), so from 3/4 the far edge climbs from the eye's side to the forehead in
+    // one slope. Without it the periorbital fill and the brow's corner stood ~10 mm proud of the forehead's side, which
+    // turned back within 2 cm above them, and her far edge read as an L
+    if (R.temple) {
+      const T = TEMPLE_FILL, fz = P[`fz${s}`], sx = Math.sign(fz.x), o = (d) => ({ x: fz.x + sx * d[0], y: fz.y + d[1], z: fz.z + d[2] });
+      soft(`templeFill${s}`, o(T.a), o(T.c), o(T.b), T.r.map((r) => r * R.temple));
     }
     // THE MEDIAL TENT (the `tent` relation: 0 or absent, none): the flesh TENTED from the nose's root across the inner
     // corner into the upper lid's inner third, as a low, flat root carries it (the East Asian face): the skin between the
