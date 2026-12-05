@@ -185,6 +185,23 @@ Each of these is a demo, a first level you can play in the browser, and a templa
 
 <sub>Each made with mojulo 3.2.1.</sub>
 
+## In pixels
+
+| | |
+|---|---|
+| ![A kart race seen from behind the player's kart: a grey track between olive grass, rival karts ahead with their drivers, low-poly trees and a pale sky](docs/images/kart-race-3d.jpg) | ![The same race in pixel art: the frame drawn in large square pixels from one small palette, every kart and driver ringed in a dark outline, the grass flat greens](docs/images/kart-race-pixel.png) |
+
+<sub>A kart race asked for in one sentence, then in pixels: the same race a moment apart. It plays the same; only the picture changes.</sub>
+
+Any game or world can be drawn as pixel art. Ask for it in pixels and you get the look a pixel artist would call right, not a blurry shrink of the picture:
+
+- **320×180, every pixel the same size.** The frame is scaled up by a whole number, so pixels stay square and even at any window size.
+- **One small palette, held.** Thirty-two colours by default, read from what the level draws and then kept, so nothing flickers between colours. The scenery and the characters get their own colours, so a hero never fades into the ground. Or use your world's palette, or one you bring.
+- **Characters outlined.** A one-pixel dark line runs round every character and vehicle, so they read on busy ground.
+- **No shimmer.** Fine textures read as their colour, and where the view scrolls the camera moves in whole pixels.
+
+Ask for more lines, fewer colours or no outline and the same game is drawn again. Characters can also be drawn straight to pixel sprites, in the colour limits of the 8-bit, 16-bit or 32-bit eras.
+
 ---
 
 ## Take it with you
