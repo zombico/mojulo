@@ -184,6 +184,9 @@ function layFrames(body, m, shape, weapon = null, rests = REST_POSES) {
   const plant = { down: downFeet(body, rest, keys), ...(kick ? { free: [kick[2]], lean: true } : {}) };
   // (a strike that would be pulled back off its mark by its feet steps into it instead: versus-balance.js stepOf)
   let step = m.stance !== 'air' && !m.travel ? stepOf(body, rest, shape.strike, plant) : null;
+  // (a family that says `glide` slides its step along the floor, a boxer's step-in: the foot never off it, so the weight
+  // is never left on the other foot alone while it moves)
+  if (step && shape.glide) step = { ...step, slide: true };
   // a switch kick's rear foot steps up beside the front one over its first frames and back home over its last, lifted
   // as it moves, the front foot held down meanwhile (its slide-up, if it has one, less the step it has already made)
   const sw = m.switch ? SWITCH.frames + SWITCH.shift : 0, back = n - sw;

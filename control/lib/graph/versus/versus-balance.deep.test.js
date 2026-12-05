@@ -30,8 +30,9 @@ describe('versus balance, swept', () => {
         const A = rigJoints(F.body, prev), J = rigJoints(F.body, pose);
         for (const s of ['F', 'B']) {
           // (a foot on the floor never slides: where it moves, it is lifted)
-          // (a kick's standing foot slides up under the drive: nothing else bears the weight while it moves)
-          if (kick || sole(R, s) > PLANT.down) continue;
+          // (a kick's standing foot slides up under the drive: nothing else bears the weight while it moves; a family that
+          // says `glide` slides its front foot in on purpose, a boxer's step-in)
+          if (kick || (fam.glide && s === 'F') || sole(R, s) > PLANT.down) continue;
           const up = Math.max(sole(A, s), sole(J, s)) - sole(R, s), dx = Math.abs(J[`toe${s}`][0] - A[`toe${s}`][0]);
           if (up < PLANT.up && dx > 1 + 4 * Math.max(0, up)) slid.push(`${id} f${f} ${s} ${Math.round(dx)}mm at ${Math.round(up)}mm up`);
         }

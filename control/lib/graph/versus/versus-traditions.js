@@ -16,6 +16,8 @@
  * A kick that swings through the target (a Thai kick, a meia-lua) says `through`: it does not re-chamber; a kick
  * that rises with the knee locked (the axe kick) says `straight`: it does not chamber at all. A thrust kick (a side kick, a
  * chassé) says `line`: its trunk leans away from the leg until the head, the hips and the heel stand in a line.
+ * A strike that steps in (its hips driven past where the planted feet can carry them) lifts the stepping foot; one that
+ * says `glide` slides it along the floor instead (a boxer's step-in), so the weight is never left on the other foot alone.
  * Its `normals` fill every slot
  * (stand, crouch, air × L, M, H); its `families` are the ones a signature word may swap in (its own, and the shared
  * ones it also throws).
@@ -66,8 +68,10 @@ const PEEK_LOW = tr(POSES.crouch, { torso: 32, head: 22, armF: [50, 182], armB: 
 
 // ── Mexican-style boxing: a high, tight guard walked forward flat-footed, the gloves at the temples and the elbows in
 // over the liver, leaning in and squarer than the out-boxer's, the head rolling under; it goes to the body and comes
-// back up to the chin ─────────────────────────────────────────────────────────────────────────────────────────
-const MEX = { torso: 22, head: 16, armF: [40, 168], armB: [30, 176], legF: [18, 2, 88], legB: [-12, -20, 78], hip: [0, -30], hands: [0.4, 0.12] };
+// back up to the chin. Its feet: both knees soft, the rear heel up on the ball of the foot (the push that starts every
+// punch), the weight between the feet; a punch steps in on the jab, turns on the ball of a foot on the hook and the
+// uppercut (the heel coming up), and the weight goes from one foot onto the other, never only the hips sliding ─────
+const MEX = { torso: 22, head: 16, armF: [40, 168], armB: [30, 176], legF: [22, 2, 90], legB: [-6, -37, 58], hip: [0, -60], hands: [0.4, 0.12] };
 const MEX_LOW = tr(POSES.crouch, { torso: 34, head: 22, armF: [40, 172], armB: [30, 178], hands: [0.4, 0.12] });
 
 // ── the brawler: hunched and square, fists low and wide, nothing taught ─────────────────────────────────────
@@ -391,20 +395,26 @@ const TRADITION_LIST = {
   'mexican-boxing': {
     says: 'Mexican-style boxing: the high guard walked forward, the head rolling under, punches in bunches: the liver hook, then the uppercut to the chin',
     guard: MEX, crouch: MEX_LOW, rhythm: { bounce: 0.35, rock: 0.7 }, stance: { open: -4, hips: -4, tilt: 6 },
-    normals: { 'stand.L': 'jab', 'stand.M': 'liver-hook', 'stand.H': 'rear-uppercut', 'crouch.L': 'crouch-jab', 'crouch.M': 'shovel-hook', 'crouch.H': 'crouch-uppercut', 'air.L': 'air-punch', 'air.M': 'overhand', 'air.H': 'superman-punch' },
+    normals: { 'stand.L': 'step-jab', 'stand.M': 'liver-hook', 'stand.H': 'rear-uppercut', 'crouch.L': 'crouch-jab', 'crouch.M': 'shovel-hook', 'crouch.H': 'crouch-uppercut', 'air.L': 'air-punch', 'air.M': 'overhand', 'air.H': 'superman-punch' },
     families: ['jab', 'straight', 'hook', 'uppercut', 'cross', 'lead-hook'],
     moves: {
+      'step-jab': {
+        stance: 'stand', limb: 'fistF', tempo: 0.8, glide: true, says: 'a jab stepped in behind: the rear ball of the foot pushes, the lead foot slides in as the hand lands, the rear foot follows',
+        load: tr(MEX, { armF: [52, 150], legB: [-10, -34, 50], hip: [10, -64], twist: 6 }),
+        strike: tr(MEX, { torso: 26, head: 18, armF: [88, 92], legF: [30, 6, 90], legB: [-20, -36, 48], hip: [200, -70], twist: 12, hands: [0.2, 0.12] }),
+        follow: tr(MEX, { torso: 24, armF: [76, 116], legF: [28, 4, 90], legB: [-16, -34, 52], hip: [70, -66], twist: 8 }),
+      },
       'liver-hook': {
-        stance: 'stand', limb: 'fistF', tempo: 1.05, says: 'the liver hook: a dip to the lead side, then the lead hand hooked up under the elbow into the body',
-        load: tr(MEX, { torso: 32, head: 24, armF: [30, 120], legF: [26, 10, 80], hip: [20, -110], sway: 22, twist: 24 }),
-        strike: tr(MEX, { torso: 44, head: 32, armF: [34, 98], legF: [28, 12, 78], hip: [50, -140], sway: -30, twist: -48, hands: [0, 0.15] }),
-        follow: tr(MEX, { torso: 40, head: 28, armF: [32, 116], hip: [40, -120], sway: -34, twist: -56 }),
+        stance: 'stand', limb: 'fistF', tempo: 1.05, says: 'the liver hook: a dip onto the lead knee, then the lead hand hooked up under the elbow into the body as the lead heel turns out on its ball',
+        load: tr(MEX, { torso: 32, head: 24, armF: [30, 120], legF: [30, 6, 90], legB: [-8, -34, 56], hip: [30, -120], sway: 22, twist: 24 }),
+        strike: tr(MEX, { torso: 44, head: 32, armF: [34, 98], legF: [34, 4, 74], legB: [-6, -36, 60], hip: [50, -140], sway: -30, twist: -48, hands: [0, 0.15] }),
+        follow: tr(MEX, { torso: 40, head: 28, armF: [32, 116], legF: [32, 4, 80], legB: [-8, -34, 58], hip: [40, -120], sway: -34, twist: -56 }),
       },
       'rear-uppercut': {
-        stance: 'stand', limb: 'fistB', tempo: 1.1, says: 'an uppercut to the chin: the knees dip and drive up, the rear fist rising close in front of the body, no higher than the eyes',
-        load: tr(MEX, { torso: 32, head: 24, armB: [8, 70], hip: [20, -110], sway: 14, twist: 16 }),
-        strike: tr(MEX, { torso: 22, head: 12, armB: [104, 150], legB: [-22, -18, 66], hip: [90, -10], sway: -34, twist: -50, hands: [0.4, 0.05] }),
-        follow: tr(MEX, { torso: 20, head: 10, armB: [110, 160], hip: [80, 0], sway: -34, twist: -54 }),
+        stance: 'stand', limb: 'fistB', tempo: 1.1, says: 'an uppercut to the chin: the weight sits on the rear knee, then the rear foot drives up onto its ball and the hips turn it through onto the lead leg, the fist rising close in front of the body, no higher than the eyes',
+        load: tr(MEX, { torso: 32, head: 24, armB: [8, 70], legF: [20, 0, 90], legB: [-4, -44, 64], hip: [-30, -130], sway: 14, twist: 16 }),
+        strike: tr(MEX, { torso: 22, head: 12, armB: [104, 150], legF: [30, 8, 90], legB: [-22, -26, 36], hip: [90, -30], sway: -34, twist: -50, hands: [0.4, 0.05] }),
+        follow: tr(MEX, { torso: 20, head: 10, armB: [110, 160], legF: [28, 6, 90], legB: [-20, -28, 42], hip: [80, -30], sway: -34, twist: -54 }),
       },
     },
   },

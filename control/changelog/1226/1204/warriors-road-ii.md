@@ -221,6 +221,12 @@
     - Standing: the jab, the liver hook (a dip to the lead side, then the lead hand hooked into the body) and an uppercut to the chin (the knees drive it up; it stops at the eyes).
     - Crouching: the crouch jab, the shovel hook and the crouch uppercut. In the air: the overhand and the superman punch.
   - With rushdown he walks forward at 60 and takes the rising uppercut reversal, a punch rush, the leaping overhead and the flurry super.
+  - **His footwork.** Both knees are soft and the rear heel is up on the ball of the foot. The weight goes from one foot onto the other; it is never only the hips sliding.
+    - The jab is a step-in: the lead foot slides forward as the hand lands, 5 frames.
+    - The liver hook dips onto the lead knee as the lead heel turns out.
+    - The uppercut sits on the rear knee, then drives up off the rear toes onto the lead leg.
+  - A family that says `glide` slides its step along the floor instead of lifting the foot (`versus-compile.js`), so
+    the weight is never left on one foot while the other moves.
 - **A tradition that throws no kicks throws no kicking special** (`versus-solver.js`). A kicking special is swapped for
   one with the same rock-paper-scissors role and motion thrown with the hands, and the notes say so: rushdown's
   spinning kick becomes the rush for a boxer. With no such special, the kick is kept and said.

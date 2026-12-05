@@ -72,6 +72,15 @@ describe('versus: a tradition is how a fighter stands and strikes', () => {
     expect(solveFighter({ id: 'x', archetype: arch, tradition: kicker }).recipe.specials[at].id).toBe(kick);
   });
 
+  it('a strike that glides steps in along the floor: the stepping foot moves forward and never leaves it', () => {
+    const [t, slot] = WORDS.flatMap((w) => Object.entries(TRADITIONS[w].normals).map(([k, f]) => [w, k, f])).find(([, , f]) => FAMILIES[f].glide);
+    const F = fighter({ tradition: t }), m = F.moves[slot], J = (f) => rigJoints(F.body, m.frames[f].pose);
+    const [restX, restY] = rigJoints(F.body, F.poses.guard).toeF, toes = m.frames.slice(1).map((_, i) => J(i + 1).toeF);
+    expect(Math.max(...toes.map((p) => p[0]))).toBeGreaterThan(restX + 20);
+    // (its sole as low as it stood, every frame: a lifted step, however low, rises off it)
+    for (const p of toes) expect(Math.abs(p[1] - restY)).toBeLessThan(2);
+  });
+
   it('a fighter without a tradition is the genre\'s own: nothing added to what it compiles to', () => {
     const G = fighter({});
     for (const k of ['tradition', 'poses', 'rhythm']) expect(G).not.toHaveProperty(k);
