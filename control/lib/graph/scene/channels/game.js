@@ -37,8 +37,9 @@ export function awaitShell({ started, fallback, wait = 1500, tick = 100, slack =
 import { rankOf, levelRank } from '../../game/rank.js';
 /** When a level is WARM, so the shell's veil lifts (MSG_SHOWN): `frames` frames in a row each no slower than `ratio` ×
  *  the quickest of them plus `slack` ms (steady, whatever the machine's own speed); at the latest `most` ms after its
- *  first frame. The shell is told it is warming up from that first frame (MSG_LOADING at `progress`). */
-export const GAME_WARM = Object.freeze({ frames: 8, ratio: 2, slack: 20, most: 20000, progress: 95 });
+ *  first frame. A land that has not drawn (form-land.js `__formReady` false: its grass still being placed) holds it, up to
+ *  `landMost` ms. The shell is told it is warming up from that first frame (MSG_LOADING at `progress`). */
+export const GAME_WARM = Object.freeze({ frames: 8, ratio: 2, slack: 20, most: 20000, landMost: 60000, progress: 95 });
 // (inlined by its source: the page's own frames watched until they steady, then the shell told)
 export function warmWatch(W) {
   const say = (m) => { try { window.parent.postMessage(m, '*'); } catch (e) { /* opaque parent */ } };
@@ -48,7 +49,9 @@ export function warmWatch(W) {
     if (t0 === null) { t0 = t; say({ moj: W.loading, progress: W.progress, step: 'warming up' }); }
     if (last !== null) { D.push(t - last); if (D.length > W.frames) D.shift(); }
     last = t;
-    if ((D.length === W.frames && Math.max(...D) <= W.ratio * Math.min(...D) + W.slack) || t - t0 > W.most) { say({ moj: W.shown }); return; }
+    // (a land still placing its grass, form-land.js __formReady, is not warm however steady its frames: up to landMost)
+    const land = window.__formReady !== false;
+    if ((land && ((D.length === W.frames && Math.max(...D) <= W.ratio * Math.min(...D) + W.slack) || t - t0 > W.most)) || t - t0 > W.landMost) { say({ moj: W.shown }); return; }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

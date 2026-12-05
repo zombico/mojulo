@@ -44,6 +44,15 @@
   reveals the level already built and hands it the run's settings, where it began the download after Start. A browser
   that asks to save data, and a staged title (`front.stage`), open nothing ahead; a level that has not shown in 90 s is
   given up and the title plays on.
+- **A level no longer holds the page while it opens.** A land's grass, its drifts and its weeds were placed over the
+  whole map in one task, about 50 s of it on Hijack City's map in a test browser, so the browser offered to close the
+  page ("page unresponsive"), behind the title once it opened the level ahead. The field (`form-grass.js`) now passes
+  the grid's cells with no cover near them before casting their dice, the same plants (a paved city has few), and is
+  placed in slices of about 40 ms, the page given back between them by a message, which a hidden tab does not slow.
+  A level is not called shown (`warmWatch`) while its land is still placing it (`__formReady`, now false until the land
+  has drawn), up to a minute (`GAME_WARM.landMost`), so the title's music waits for the grass too. And a game's shaders
+  are built before its first frame, with the browser's parallel compile where it has one and a program at a time where
+  it has not, where the first frame built every one at once (`scene-three.js` `__mojLoop`).
 - **Vince is met across the district.** The hero starts at one end of the district's widest stretch between two shops,
   and Vince stands at the shop farthest from it: about 900 m away, a kilometre's drive, where he stood a short drive
   from the evoked corner. A geocity's `start: 'far'` and an errand's `meet: 'far'` place them; `hijackCityWorld({ vince:
