@@ -134,6 +134,23 @@ describe('the Star Saber\'s arts', () => {
       expect(h.vel[2] > v0 + 3).toBe(rises);
     }
   });
+  it('with the double jump, Moonsault is that one jump: never after the double jump, and no double jump after it', () => {
+    const rises = (st, h) => { const v0 = h.vel[2]; step(st, { jump: 1, jumpHeld: 1 }); return h.vel[2] > v0 + 3; };
+    // (jump, double jump, the dash Moonsault gives back, then the jump: nothing)
+    let st = world(['crescent', 'moonsault']), h = st.byId.hero; step(st, {}, 10);
+    step(st, { jump: 1, jumpHeld: 1 }); step(st, { jumpHeld: 1 }, 8); step(st, {}, 2);
+    expect(rises(st, h)).toBe(true); expect(h.airJumpsUsed).toBe(1);
+    step(st, {}, 2); step(st, { boost: 1 }); step(st, {}, 10);
+    expect(h.transform.pos[2]).toBeGreaterThan(0.6); expect(h.ssAir.dashed).toBe(true);
+    expect(rises(st, h)).toBe(false);
+    // (jump, air dash, the jump: Moonsault's backflip, then no double jump)
+    st = world(['crescent', 'moonsault']); h = st.byId.hero; step(st, {}, 10);
+    step(st, { jump: 1, jumpHeld: 1 }); step(st, { jumpHeld: 1 }, 8); step(st, { boost: 1 }); step(st, {}, 10);
+    expect(h.transform.pos[2]).toBeGreaterThan(0.6);
+    expect(rises(st, h)).toBe(true); expect(h.ssAir.ms).toBe(true); expect(h.airJumpsUsed).toBe(1);
+    step(st, {}, 8); expect(h.grounded).toBe(false);
+    expect(rises(st, h)).toBe(false);
+  });
   it('Stardust Crusade: a cut turns back a foe\'s round it meets, now hers', () => {
     const foe = { id: 'f', team: 'foes', transform: { pos: [0, 8, 0], heading: -Math.PI / 2 }, rule: { type: 'platform', eye: 0, speed: 0 }, body: { type: 'mesh', shape: 'box', size: [0.6, 0.6, 1.4], hittable: true, hp: 100 } };
     const st = world(['stardust'], [foe]), h = st.byId.hero; step(st, {}, 10);

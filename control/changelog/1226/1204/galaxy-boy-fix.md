@@ -111,3 +111,6 @@ beside them, then a second screen with two words for the power.
 - Astro Girl's double jump (Crescent Cutter) is one an airtime. A wall she catches after it no longer gives it back;
   only the ground does. A platform rule's new word `airJumpsGround` keeps a wall's cling from refilling the air jumps
   (`worlds/controllable/rules-platform.js`); absent, a cling refills them as before.
+- With the double jump, her Moonsault (the backflip jump after an air dash) is that one jump instead: it comes only
+  before the double jump and spends it, so neither follows the other in one airtime (`worlds/controllable/saber-arts.js`).
+  A Moonsault without the double jump plays as before.
