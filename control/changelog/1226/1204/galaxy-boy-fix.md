@@ -92,3 +92,18 @@ beside them, then a second screen with two words for the power.
   steering and any dash she is in; on the ground a cut still plants her feet. The saber's rule carries it
   (`feel/saber.js`), so her Fully Powered double jump (Crescent Cutter's spinning cut) carries her pace through the
   spin instead of resetting it.
+- The opening stage now ends on a real boss. Bulwark becomes a mini boss: a room's new `mini` word
+  (`side-map/zones.js`) holds one before the end. Its room shuts behind the hero, and its far doorway is a gate that
+  stays a wall until the mini boss falls (a camera zone's `gate`, `side-map/play.js`; `worlds/controllable/sidemap.js`;
+  drawn by `shutter-view.js`). The HUD's boss bar is the mini boss's while the hero is near it (`side-map/hud.js`,
+  `mana-hud.js`). Past it, a terrace, a climb up a mast and a sky dock lead to the summit and the Drake, a robot
+  dragon: a new worker-bot card (`workbots/` `drake`), crimson, built vertical-heavy with its weight in its feet,
+  thighs and pelvis. It paces its half of the room and breathes fire in volleys of three aimed rounds with a gap
+  between each (the rock throw's new `fire`, `count`, `gap`, `from` and `color` words, `worlds/controllable/foe.js`).
+  The tell rises as it lifts its head (`tell.js`), so the breath obeys principle 39. A boss with `roll.fire: false`
+  carries no gun.
+- A side map's `start` is what its intro card says. The opening stage says "Mission Start" instead of its boss's name.
+- The run and gun's level music is a new club mood, `heroic`: lo-fi techno with drive's build and drop. Its bass is
+  held, root and fifth, and lighter, the kick is softer, and the melodic voices are worn by tape
+  (`beats/club-score.js`, its `low` and `tape` words). It replaces the acid techno of `drive` on the opening stage.
+- The book's foe pages no longer crash on a bot or drone foe (`gameworld/foe-cast.js`).

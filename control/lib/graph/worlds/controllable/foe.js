@@ -114,6 +114,9 @@ export function buildFoe(E) {
   // rising from its feet to its hand over its head: e.foeRock { t, lift, ground, hand }, the page's), then throws it at
   // the hero in an ARC (a launch at `angle` up, its speed what lands it where the hero stands under `g`), a round of the
   // world's (state.projectiles) that bursts where it lands, `shootable` (a hero's round breaks it in the air, buster.js)
+  // A FIRE BREATH (`fire: true`, a dragon's): the same wind-up and the same aimed arc, the round a glowing one of fire
+  // (`color`) from its mouth (`from`, a share of its height, before it) in place of a rock over its head; `count` rounds
+  // a volley, `gap` s apart, each aimed afresh at where the hero is (absent: one)
   function rockStep(e, r, dt, world) {
     const K = r.foe.rock, t = e.transform, H = r.collideHeight ?? 1.7;
     if (!e.foeRock) {
@@ -122,11 +125,11 @@ export function buildFoe(E) {
       const P = nearestPilot(e, world), f = fwdXY(t.heading);
       if (!P || ((P.p.transform.pos[0] - t.pos[0]) * f[0] + (P.p.transform.pos[1] - t.pos[1]) * f[1]) <= 1) return false;
       const foot = t.pos[2] - eyeOf(r), ahead = (r.collideRadius ?? 0.5) + (K.reach ?? 0.6);
-      e.foeRock = { t: 0, lift: K.lift, ground: [t.pos[0] + f[0] * ahead, t.pos[1] + f[1] * ahead, foot + K.size], hand: [t.pos[0] + f[0] * ahead * 0.5, t.pos[1] + f[1] * ahead * 0.5, foot + H * 1.02] };
+      e.foeRock = { t: 0, lift: K.lift, n: 0, ground: [t.pos[0] + f[0] * ahead, t.pos[1] + f[1] * ahead, foot + K.size], hand: K.fire ? [t.pos[0] + f[0] * ahead, t.pos[1] + f[1] * ahead, foot + H * (K.from ?? 0.8)] : [t.pos[0] + f[0] * ahead * 0.5, t.pos[1] + f[1] * ahead * 0.5, foot + H * 1.02] };
     }
-    const R = e.foeRock;
+    const R = e.foeRock, N = Math.max(1, K.count ?? 1), gap = K.gap ?? 0.3;
     R.t += dt; e.moving = false; e.aiFire = 0; e.locomotion = 'lift';
-    if (!R.thrown && R.t >= K.lift) {
+    if (!R.thrown && R.t >= K.lift + (R.n || 0) * gap) {
       const P = nearestPilot(e, world);
       if (P) {
         const q = P.p.transform.pos, tgt = [q[0], q[1], q[2] - ((P.p.rule && P.p.rule.eye) || 0) + 0.6], from = R.hand;
@@ -135,11 +138,11 @@ export function buildFoe(E) {
         const v = den > 0 ? Math.sqrt((g * d * d) / den) : Math.sqrt(g * d);
         // (the round waits on the body, `foeRockShot`, for the step's own state: stepWithFoes launches it)
         e.foeRockShot = { owner: e.id, pos: from.slice(), vel: [(dx / d) * v * Math.cos(a), (dy / d) * v * Math.cos(a), v * Math.sin(a)], gravity: g, splashRadius: K.splash ?? 0.9, projRadius: K.size,
-          prox: 0, damage: K.damage ?? 10, impact: 0, born: (world && world.time) || 0, age: 0, armTime: 0.15, fuse: 5, noGround: true, passTeam: true, fxColor: 0x8a7a66, fxScale: K.size, smokeTrail: false, rock: true, shootable: true };
+          prox: 0, damage: K.damage ?? 10, impact: 0, born: (world && world.time) || 0, age: 0, armTime: 0.15, fuse: 5, noGround: true, passTeam: true, fxColor: K.fire ? (K.color ?? 0xff7a1a) : 0x8a7a66, fxScale: K.size, smokeTrail: false, ...(K.fire ? { foeRound: true } : { rock: true }), shootable: true };
       }
-      R.thrown = true;
+      R.n = (R.n || 0) + 1; if (R.n >= N) R.thrown = true;
     }
-    if (R.t >= K.lift + (K.hold ?? 0.35)) { e.foeRock = null; e.foeRockT = 0; }
+    if (R.t >= K.lift + (N - 1) * gap + (K.hold ?? 0.35)) { e.foeRock = null; e.foeRockT = 0; }
     return true;
   }
 

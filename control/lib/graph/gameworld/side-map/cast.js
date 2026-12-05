@@ -19,6 +19,7 @@
  *                  boss?: bossPlace's }
  *   bossPlace(layout, id) → { id, at, heading, zone, span }   the last room's boss: in from its far wall, on its floor,
  *                  facing in; `span` its room's floor between its walls
+ *   miniPlaces(layout) → [bossPlace's]   each mini boss's (a room's `mini`), in its own room; `ends.minis`
  *   grownFoe(entity, stature) → the entity at the side map's game scale (FOE_STATURE)
  *   sideFoe(entity, stature) → grown, and its gun's rounds TRAVELLING (travellingWeapon: FOE_SHOT, FOE_LOB), wound up
  *                  first (FOE_WIND), dodged
@@ -114,16 +115,20 @@ export function sideMapPlaced(layout, from) {
 
 /** What the foe cast reads of a side map: its placements, the hero's spawn, no trail beats, the lane's length. */
 export function sideMapEnds(layout, from, { spawn, boss = null }) {
-  const s1 = Math.max(...layout.swept.map((r) => r.s1));
-  return { placed: sideMapPlaced(layout, from), spawn, beats: [], rail: { length: r3(s1) }, ...(boss ? { boss: bossPlace(layout, boss) } : {}) };
+  const s1 = Math.max(...layout.swept.map((r) => r.s1)), minis = miniPlaces(layout);
+  return { placed: sideMapPlaced(layout, from), spawn, beats: [], rail: { length: r3(s1) }, ...(boss ? { boss: bossPlace(layout, boss) } : {}), ...(minis.length ? { minis } : {}) };
 }
+
+/** Where each MINI BOSS stands (a room's `mini`, zones.js): as the boss does in the last room, in its own, in from its
+ * far wall (its gate), facing the way in. */
+export const miniPlaces = (layout) => layout.zones.filter((Z) => Z.kind === 'room' && Z.mini).map((Z) => bossPlace(layout, Z.mini, Z));
 
 /** Where the last room's boss stands: BOSS_BACK m in from its far wall, on its floor, facing the way in. */
 export const BOSS_BACK = 3;
 /** a room's walls (layout.js `room`): their thickness along the lane */
 const ROOM_WALL = 0.6;
-export function bossPlace(layout, id) {
-  const Z = layout.zones.at(-1), s = r3(Z.rect[1] - BOSS_BACK);
+export function bossPlace(layout, id, Z = layout.zones.at(-1)) {
+  const s = r3(Z.rect[1] - BOSS_BACK);
   const F = layout.solids.find((r) => r.zone === Z.i && r.role === 'floor' && s >= r.s0 && s <= r.s1);
   // (`span`: its room's floor between its walls, along the lane: what a boss that moves crosses)
   return { id, at: [0, s, r3(F ? F.z1 : Z.exit[1])], heading: FACING_IN, zone: Z.i, span: [r3(Z.rect[0] + ROOM_WALL), r3(Z.rect[1] - ROOM_WALL)] };

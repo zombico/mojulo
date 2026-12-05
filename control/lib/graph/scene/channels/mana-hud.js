@@ -282,7 +282,7 @@ export function manaHudScript(hud, { game = false, rows = null, register = null,
   // lives under it, the keys at first; the intro card, the start menu and GAME OVER over the held level
   const SMF = F.sidemap, SMK = ${json({ keys: manaControls().keys, pad: manaControls().pad })};
   st.sm = { lives: SMF.lives, livesWord: '×' + SMF.lives, energy: SMF.energy || 0, weaponOn: false, weapon: 0, weaponMax: 1, bossOn: false, boss: SMF.boss ? SMF.boss.hp : 0, ready: !SMF.intro, keysOn: true, keys: SMF.keys, moments: [], weapons: [], gate: '', keep: 'Weapons' };
-  let smLives = -1, smReady = SMF.intro ? -1 : 2.4, smKeys = 8, smBoss = null, smOn = false, smOff = -1, smTint = null, smUp = null, smQuiet = false, smIntro = -1, smOver = -1;
+  let smLives = -1, smReady = SMF.intro ? -1 : 2.4, smKeys = 8, smBoss = null, smOn = false, smOff = -1,${SM.minis ? ' smMini = null, smMiniOff = -1, smMiniDone = {},' : ''} smTint = null, smUp = null, smQuiet = false, smIntro = -1, smOver = -1;
   if (SMF.intro && SMF.intro.hue) root.style.setProperty('--sm-hue', SMF.intro.hue);
   // (a screen up holds the level as a level's own menus do: no input to the pilot, the world and its clock stopped, and
   // the shell's Esc menu not asked for over it, scene-three's .moj-menu-hud)
@@ -711,7 +711,21 @@ ${race ? `    if (RACE) {
       if (!smOn && Bo && me && !Bo.dormant && Math.hypot(Bo.transform.pos[0] - me.transform.pos[0], Bo.transform.pos[1] - me.transform.pos[1]) < 24) { smOn = true; st.sm.moments = st.sm.moments.concat([{ id: 'boss', text: F.sidemap.boss.name, weight: 'decisive' }]); }
       if (smOn && st.sm.boss <= 0 && smOff < 0) smOff = clock + 1.5;
       st.sm.bossOn = smOn && (smOff < 0 || clock < smOff);
-    }` : ''}
+    }${SM.minis ? `
+    // (a MINI BOSS's column in the boss's place while it fights: the first still standing that the hero is near, its name
+    // said as it comes in, gone a moment after it falls; the bar's top its own health, the boss's again after)
+    if (smMini == null || (smMiniOff >= 0 && clock > smMiniOff)) {
+      if (smMiniOff >= 0) { smMiniOff = -1; smMini = null; }
+      for (let k = 0; k < SMF.minis.length && smMini == null; k++) {
+        const Mo = W && W.byId ? W.byId[SMF.minis[k].id] : null;
+        if (!smMiniDone[k] && Mo && me && !Mo.downed && !Mo.gone && Math.hypot(Mo.transform.pos[0] - me.transform.pos[0], Mo.transform.pos[1] - me.transform.pos[1]) < 24) { smMini = k; st.sm.moments = st.sm.moments.concat([{ id: 'mini-' + k, text: SMF.minis[k].name, weight: 'decisive' }]); }
+      }
+    }
+    if (smMini != null) {
+      const Mo = W && W.byId ? W.byId[SMF.minis[smMini].id] : null, hp = Mo && Mo.body && Number.isFinite(Mo.body.hp) && !Mo.downed && !Mo.gone ? Math.max(0, Mo.body.hp) : 0;
+      st.sm.boss = hp; st.sm.bossMax = SMF.minis[smMini].hp; st.sm.bossOn = true;
+      if (hp <= 0 && smMiniOff < 0) { smMiniOff = clock + 1.5; smMiniDone[smMini] = true; }
+    } else st.sm.bossMax = SMF.boss ? SMF.boss.hp : 1;` : ''}` : ''}
 ${BX ? `    // (the box's: her vitals; what is found said as it is taken; the room she stands in, a new region named as she crosses
     // into it and a boss as she comes into its room; the boss's bar while it stands; what she holds)
     if (me && me.body) { st.bx.hpMax = me.hpMax || 1; st.bx.hp = Math.max(0, Number.isFinite(me.body.hp) ? me.body.hp : st.bx.hpMax); const MP = me.rule && me.rule.moveset && me.rule.moveset.mp; st.bx.mpMax = MP ? MP.max : 1; st.bx.mp = MP ? Math.max(0, me.mp == null ? MP.max : me.mp) : 0; }

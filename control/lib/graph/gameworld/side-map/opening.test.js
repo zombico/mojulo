@@ -23,15 +23,16 @@ const regular = { ...full, moves: Object.fromEntries(Object.entries(full.moves).
 
 describe('the run and gun\'s opening stage', () => {
   it('teaches in the first level\'s order, its climbs narrow or wide and its chute tight', () => {
-    const M = readSideMap(openingSideMap({ boss: 'bulwark' }));
+    const M = readSideMap(openingSideMap({ boss: 'drake' }));
     expect(M.zones.filter((z) => z.teach).map((z) => z.teach)).toEqual(TEACH.filter((t) => ['basic', 'meet', 'advanced', 'gauntlet', 'boss'].includes(t)));
     expect(M.zones[0]).toMatchObject({ beat: 'rest', open: true });
     expect(M.zones.filter((z) => z.climb).map((z) => z.climb).every((c) => ['chimney', 'tower', 'atrium'].includes(c))).toBe(true);
     expect(M.zones.find((z) => z.drop === 'chute')).toMatchObject({ beat: 'commit' });
-    expect(M).toMatchObject({ ground: 'layered', backdrop: 'skyline', boss: 'bulwark' });
+    expect(M).toMatchObject({ ground: 'layered', backdrop: 'skyline', boss: 'drake', start: 'Mission Start' });
+    expect(M.zones.find((z) => z.mini)).toMatchObject({ kind: 'room', mini: 'bulwark' });
   });
   it('laid for Galaxy Boy, it holds every law and asks no air dash; the bot plays it to its end without one', () => {
-    const map = openingSideMap({ boss: 'bulwark' }), L = layoutSideMap(map, { reach: regular, stature: 1.67 }), D = dressSideMap(L, map, { seed: 1 }), P = paintSideMap(L, D, { seed: 1 });
+    const map = openingSideMap({ boss: 'drake' }), L = layoutSideMap(map, { reach: regular, stature: 1.67 }), D = dressSideMap(L, map, { seed: 1 }), P = paintSideMap(L, D, { seed: 1 });
     expect(sideMapLaws(L, regular, { dress: D, paint: P }).filter((l) => !l.holds).map((l) => `${l.id}: ${l.says}`)).toEqual([]);
     expect(L.gaps.filter((g) => g.teaches === 'airDash')).toEqual([]);
     const R = playSideMap(L, regular, { stature: 1.67 });

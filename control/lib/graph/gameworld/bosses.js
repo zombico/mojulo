@@ -64,5 +64,13 @@ export const BOSSES = Object.freeze({
   // it stops, picks a rock up off the floor and throws it at the hero in an ARC (`roll.rock`, foe.js rockStep: dodged,
   // or shot apart in the air); its health `hp` (a short fight: the tap's 28 or so)
   bulwark: { name: 'Bulwark', theme: 'plant', workbot: 'bulwark', tier: 2.2, class: 'turret', hue: '#f2b316', signal: '#ff5a2a', tell: 'its eyes flare as it draws its breath', weapon: null, hp: 280, shot: { eye: 0.3, cooldown: 1.4 }, roll: { speed: 1.4, touch: 1, rock: { every: 5, lift: 0.9, hold: 0.35, angle: 50, g: 14, size: 0.55, damage: 10, splash: 1.1 } } },
+  // THE OPENING STAGE's BOSS (Bulwark its mini boss, side-map/opening.js): the DRAKE, a robot dragon on its hind legs, a
+  // WORKBOT (workbots/ `drake`: heavy at the bottom, its fins lit in the signal), three times the hero's height. Its
+  // pattern, every part of it seen coming: it STOMPS across its half of the room and back (`roll`: its pace, `keep` m
+  // of the room by its door never walked into, its touch a blow, no gun of its own: `fire: false`), and every few
+  // seconds it plants its feet and BREATHES FIRE: its fins and eyes brightening through a long wind-up, then a volley
+  // of fireballs (`roll.rock` with `fire`, foe.js rockStep), each aimed afresh at where the hero is, a gap between each,
+  // arcing down and bursting where they land: keep moving, or shoot them apart in the air
+  drake: { name: 'Drake', theme: 'tower', workbot: 'drake', tier: 3.2, class: 'turret', hue: '#a82c3c', signal: '#ff8a1a', tell: 'its back fins glow as it draws its breath', weapon: null, hp: 420, roll: { speed: 1.1, touch: 1, fire: false, keep: 7, rock: { fire: true, every: 3.4, lift: 1.1, hold: 0.5, angle: 35, g: 12, size: 0.42, damage: 8, splash: 1.2, count: 3, gap: 0.5, from: 0.78, reach: 1.6, color: 0xff8a1a } } },
 });
 export const BOSS_IDS = Object.freeze(Object.keys(BOSSES));

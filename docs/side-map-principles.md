@@ -232,6 +232,16 @@ The cake is `control/lib/graph/gameworld/side-map/cake.js` (the materials), `tex
     light and ink as every body on the map. Every bot in this
     world has a face: two eyes and a mouth at least.
 
+    A level can hold a MINI BOSS before its boss: a room's `mini` (a roster id, never the last zone; `side-map/zones.js`).
+    Its room shuts behind the hero as the boss's does, and its far doorway is a GATE that stays a wall while the mini
+    boss stands and opens for good once it falls (a camera zone's `gate`, `side-map/play.js`; the runtime in
+    `worlds/controllable/sidemap.js`). The HUD's boss bar is the mini boss's while the hero faces it; the level's end is
+    still the boss's fall. The opening stage's mini boss is Bulwark; its boss is the Drake, a robot dragon built
+    vertical-heavy (big clawed feet, huge thighs, a wide pelvis, a small chest up top; `workbots/` `drake`). Its harm is a
+    fire breath: three aimed rounds with a gap between each, its back fins glowing as it lifts its head (its `roll.rock`
+    with `fire`, `worlds/controllable/foe.js`). A map's `start` is what its intro card says ('Mission Start') in place of
+    its boss's name and line.
+
     Its path is designed from the top down by `control/lib/graph/gameworld/side-map/path.js`, on the bay grid the back
     wall's pillars and seams stand on: a profile by what the run is and where it leads, a word for each pillar and each
     seam, one step height for the whole run; the `varied` law holds that no run is one smooth floor for more than a

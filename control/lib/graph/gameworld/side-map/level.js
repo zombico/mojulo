@@ -77,8 +77,10 @@ function sideMapHudOf(G, stage, words) {
  * out and the hero back at the zone's checkpoint (the lives mechanic's `energy`). */
 export const SIDE_ENERGY = Object.freeze({ max: BOSS_TICKS, hit: 4 });
 // a world's intro card: its boss's words in the roster (its name in its hue, its tell, what it gives), where its last
-// room holds one
-const introOf = (stage) => { const id = stage.manifest.sidemap?.boss, R = id && BOSSES[id]; return R ? { world: `The ${R.theme}`, name: R.name, line: `Watch for it: ${R.tell}.`, gives: R.weapon, hue: R.hue } : null; };
+// room holds one; a map that says its `start` ('Mission Start') says that alone, in its boss's hue
+const introOf = (stage) => { const M = stage.manifest.sidemap, id = M?.boss, R = id && BOSSES[id];
+  if (M?.start) return { name: M.start, ...(R ? { hue: R.hue } : {}) };
+  return R ? { world: `The ${R.theme}`, name: R.name, line: `Watch for it: ${R.tell}.`, gives: R.weapon, hue: R.hue } : null; };
 const bossOf = (X) => { const m = (X?.mechanics ?? []).find((x) => x && x.kind === 'defeat-all' && x.bar); return m ? { id: m.bar.of, name: m.bar.label ?? m.label ?? '', hp: m.bar.hp } : null; };
 
 export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, title, mechanics = null, extra = null, audio = null, foeFrom = [] } = {}) {
@@ -180,7 +182,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     ...(audio ? { audio } : {}),
     // ITS HUD (hud.js), where the game's screens are the game UI runtime's (its `ui`): the 8-bit action platformer's
     // columns of ticks, the lives and the boss's energy, READY, the keys at first; in the game's look
-    ...(G.ui !== undefined ? { manaHud: sideMapHudOf(G, stage, { lives: G.mechanics?.lives ?? 3, energy: G.mechanics?.lives ? SIDE_ENERGY.max : 0, boss: bossOf(X), intro: introOf(stage), keys: `${controls}${hero.rule?.crush ? ' · B  Galaxy Crush' : ''} · ${MENU_KEY}  menu`, continues: !!G.mechanics?.lives, ...(hero.rule?.crush ? { crush: Math.max(1, Math.round(hero.rule.crush.hits ?? 8)) } : {}) }) } : {}),
+    ...(G.ui !== undefined ? { manaHud: sideMapHudOf(G, stage, { lives: G.mechanics?.lives ?? 3, energy: G.mechanics?.lives ? SIDE_ENERGY.max : 0, boss: bossOf(X), ...(X?.minis?.length ? { minis: X.minis } : {}), intro: introOf(stage), keys: `${controls}${hero.rule?.crush ? ' · B  Galaxy Crush' : ''} · ${MENU_KEY}  menu`, continues: !!G.mechanics?.lives, ...(hero.rule?.crush ? { crush: Math.max(1, Math.round(hero.rule.crush.hits ?? 8)) } : {}) }) } : {}),
   };
   return { tool: 'create_sketch', args: { title: name, manifest }, laws: M.laws.map((l) => ({ ...l, id: `sidemap:${l.id}` })) };
 }

@@ -4,7 +4,7 @@
  * reach by the side map's layout. The words are keyed in the cosmos cube: the form a level form of space
  * (`space.levelForm=side-map`), its fills reality's (`reality.fill`, fills.js).
  *
- *   sidemap: { premise?, fill?, crates?, boss?, ground?, backdrop?, zones: [ZONE, …] }
+ *   sidemap: { premise?, fill?, crates?, boss?, start?, ground?, backdrop?, zones: [ZONE, …] }
  *     premise   one sentence: who goes through this place, and toward what
  *     ground    'layered': every top a hero stands on built as the foreground's layers (scene.js): the PATH (the walking
  *               surface), the SEGMENT it stands for seen from the side (a fascia proud of the face, its nose lit, a
@@ -16,6 +16,8 @@
  *     crates    true: breakable crates on its runs (crates.js), hopped or shot apart; the level breaks `objects`
  *     boss      the boss its last room holds (a roster id, gameworld/bosses.js; the world checks it): stood there, its fall
  *               the level's end (side-map/boss-cast.js)
+ *     start     what the level says as it starts, alone on its intro card ('Mission Start'), in place of its boss's
+ *               words
  *   ZONE (a RUN or a ROOM, never both):
  *     run       'across' | 'up' | 'down': a run, one screen thick, scrolling along its axis
  *     screens   its length in screens (a run's; at least one)
@@ -30,6 +32,9 @@
  *     spawners  the places foes come from along it (a count); `pillars` over a gap (a count); `ceiling` true: a held one
  *     reveal    true: the next place is shown off as it is reached
  *     open      true: it stands outdoors, no back wall: the cube's sky behind it, its backdrop's layers (and the map's)
+ *     mini      a room before the last's: the MINI BOSS it holds (a roster id; the world checks it): its door shuts behind
+ *               the hero as the boss's does, and its far wall is a GATE, held shut till the room is clear (play.js), the
+ *               way on past it
  *
  *   readSideMap(v, at?) → the chain as read: { premise?, fill?, crates?, ground?, backdrop?, zones: [{ kind: 'run' | 'room', … }] }; throws, teaching
  *   SIDE_MAP_KEYS, ZONE_KEYS, RUN_AXES, BEATS, CLIMBS, DROPS, GROUNDS, BACKDROPS
@@ -40,11 +45,11 @@ import { TEACH } from '../course.js';
 import { FILLS } from './fills.js';
 import { VISTA_IDS } from './vista.js';
 
-export const SIDE_MAP_KEYS = Object.freeze(['premise', 'fill', 'crates', 'boss', 'ground', 'backdrop', 'zones']);
+export const SIDE_MAP_KEYS = Object.freeze(['premise', 'fill', 'crates', 'boss', 'start', 'ground', 'backdrop', 'zones']);
 /** how the tops are built (`ground`) and what hangs behind the open zones (`backdrop`) */
 export const GROUNDS = Object.freeze(['layered']);
 export const BACKDROPS = Object.freeze(['skyline']);
-export const ZONE_KEYS = Object.freeze(['run', 'screens', 'room', 'teach', 'beat', 'climb', 'rises', 'drop', 'place', 'fill', 'spawners', 'pillars', 'ceiling', 'reveal', 'vista', 'open']);
+export const ZONE_KEYS = Object.freeze(['run', 'screens', 'room', 'teach', 'beat', 'climb', 'rises', 'drop', 'place', 'fill', 'spawners', 'pillars', 'ceiling', 'reveal', 'vista', 'open', 'mini']);
 export const RUN_AXES = Object.freeze(['across', 'up', 'down']);
 /** the beats that teach nothing new (a zone's `teach` is the first level's own words) */
 export const BEATS = Object.freeze({
@@ -109,6 +114,12 @@ function readZone(z, at) {
   for (const k of ['ceiling', 'reveal', 'open']) if (z[k] !== undefined) { if (typeof z[k] !== 'boolean') throw new Error(`side map: ${at}.${k} is true or false`); if (z[k]) out[k] = true; }
   if (z.place !== undefined) { if (!(typeof z.place === 'string' && z.place.trim())) throw new Error(`side map: ${at}.place is the place it is, a word (the gate, the factory floor)`); out.place = z.place.trim(); }
   if (z.fill !== undefined) { if (!FILLS[z.fill]) throw new Error(`side map: ${at}.fill is ${list(FILLS)} (what its closed parts are painted as)`); out.fill = z.fill; }
+  if (z.mini !== undefined) {
+    if (out.kind !== 'room') throw new Error(`side map: ${at}.mini is a room's word: the mini boss it holds ({ room: [w, h], mini: <roster id> })`);
+    if (!(typeof z.mini === 'string' && /^[a-z][a-z0-9-]*$/.test(z.mini))) throw new Error(`side map: ${at}.mini is a boss's id (a short lower-case name: the roster's)`);
+    if (out.teach === 'boss') throw new Error(`side map: ${at} teaches the boss (the last room's) or holds a mini boss (mini), not both`);
+    out.mini = z.mini;
+  }
   return out;
 }
 
@@ -129,5 +140,8 @@ export function readSideMap(v, at = 'sidemap') {
     if (!(out.zones.at(-1).kind === 'room' && out.zones.at(-1).teach === 'boss')) throw new Error(`side map: ${at}.boss stands in its last zone, a room that teaches the boss ({ room: [w, h], teach: 'boss' })`);
     out.boss = v.boss;
   }
+  if (v.start !== undefined) { if (!(typeof v.start === 'string' && v.start.trim())) throw new Error(`side map: ${at}.start is what the level says as it starts (a few words: 'Mission Start')`); out.start = v.start.trim(); }
+  // (a mini boss's room has a way on past it: never the last zone)
+  if (out.zones.at(-1).mini !== undefined) throw new Error(`side map: ${at}.zones' last is a mini boss's room, whose gate leads nowhere: a mini boss stands before the end`);
   return out;
 }

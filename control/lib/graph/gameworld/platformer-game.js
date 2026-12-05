@@ -213,14 +213,14 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     // (the run and gun's first level is a SIDE MAP, its OPENING STAGE (side-map/opening.js): over a city by night, its
     // zones, climbs and boss's room seen from the side, its foes in their order; the mascot platformer's the strip of
     // trails it always was)
-    levels: { [level]: sideMap ? { name: name ?? 'Demo Level', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: openingSideMap({ boss: 'bulwark' }), foes: { from: [...OPENING_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
+    levels: { [level]: sideMap ? { name: name ?? 'Demo Level', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: openingSideMap({ boss: 'drake' }), foes: { from: [...OPENING_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
     // (a side map's foes: the side scroller's bestiary)
     ...(sideMap ? { foes: structuredClone({ ...SIDE_MAP_FOES }) } : {}),
     // (its SOUND and its MUSIC: the sound sheet solved from what it is, the run and gun's own voices among them, and the
     // cue sheet's score, electronic: a robot side scroller's driving synths; sound-sheet.js, cue-sheet.js)
-    // (its level scored DRIVE, the club's acid techno: a run and gun runs against the clock, never the lo-fi its place
-    // alone would ask for; its fights rave and its boss peak, as the sheet suggests)
-    ...(sideMap ? { sound: {}, music: { direction: { style: 'club' }, cues: { [`level:${level}`]: 'drive' } } } : {}),
+    // (its level scored HEROIC, the club's lo-fi techno: a hero's run, warm and light on the bass, never the acid's chase
+    // nor the lo-fi its place alone would ask for; its fights rave and its boss peak, as the sheet suggests)
+    ...(sideMap ? { sound: {}, music: { direction: { style: 'club' }, cues: { [`level:${level}`]: 'heroic' } } } : {}),
     // (made for a screen on its side: a lane is read across its width, a chase camera needs it; game/screen.js)
     screen: 'screen',
     style: { geocube: PLATFORMER_CUBE },

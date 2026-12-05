@@ -38,6 +38,10 @@ export const CLUB_MOODS = {
   drift: { tempo: [92, 104], drums: 'half', charts: [['i', 'bVI', 'bIII', 'bVII'], ['i', 'iv', 'bVI', 'bVII'], ['i', 'IV', 'i', 'IV']], bass: ['fm-bass', 'reese-bass'], lead: ['fm-bell', 'trance-pluck', 'fm-keys'], stab: ['fm-keys', 'rhodes'], arp: ['fm-bell', 'trance-pluck'], pad: ['poly-strings', 'string-machine'], kit: ['drum-machine-88', 'drum-machine-bright'], riff: 'long', says: 'a slow electronic drift: exploring, night, a lab at rest' },
   deep: { tempo: [118, 124], drums: 'house', charts: [['i', 'IV', 'i', 'IV'], ['i', 'bVII', 'bVI', 'bVII'], ['i', 'bIII', 'bVII', 'IV']], bass: ['fm-bass', 'reese-bass'], lead: ['rhodes', 'fm-keys', 'trance-pluck'], stab: ['rhodes', 'fm-keys', 'rave-stab'], arp: ['trance-pluck', 'fm-bell'], pad: ['poly-strings', 'string-machine'], kit: ['drum-machine-909', 'drum-machine-88'], riff: 'house', says: 'deep house: a hub, a menu, a city at night' },
   drive: { tempo: [126, 132], drums: 'techno', charts: [['i', 'i', 'i', 'i'], ['i', 'i', 'bII', 'i'], ['i', 'bVII', 'i', 'bVI']], bass: ['acid-bass'], lead: ['trance-pluck', 'rave-stab', 'fm-keys'], stab: ['rave-stab', 'fm-brass'], arp: ['trance-pluck', 'fm-bell'], pad: ['string-machine', 'poly-strings'], kit: ['drum-machine-909', 'drum-machine-bright'], riff: 'acid', says: 'acid techno: a chase, a race, a run against the clock' },
+  // HEROIC lo-fi techno: drive's build and drop, light underneath (`low`, the kick and bass that share of their weight;
+  // the bass held, root and fifth, never the acid's sixteenths), a rising minor-epic chart and a brass riff over it, the
+  // melodic voices worn by tape (`tape`): a hero's run, bright and warm, not a chase's squelch
+  heroic: { tempo: [120, 124], drums: 'techno', low: 0.6, tape: true, charts: [['i', 'bVI', 'bIII', 'bVII'], ['bVI', 'bVII', 'i', 'i'], ['i', 'bVII', 'bVI', 'bVII']], bass: ['fm-bass'], lead: ['fm-brass', 'trance-pluck', 'fm-bell'], stab: ['fm-keys', 'rhodes'], arp: ['fm-bell', 'trance-pluck'], pad: ['string-machine', 'poly-strings'], kit: ['drum-machine-88'], riff: 'long', says: 'heroic lo-fi techno: a hero\'s run, a warm pulse with a brass riff over it, light on the bass' },
   rave: { tempo: [136, 140], drums: 'rave', charts: [['i', 'bVI', 'bIII', 'bVII'], ['i', 'bVI', 'bVII', 'i'], ['i', 'bII', 'bVI', 'bVII']], bass: ['reese-bass', 'wobble-bass'], lead: ['supersaw-lead', 'hoover'], stab: ['hoover', 'rave-stab'], arp: ['trance-pluck'], pad: ['poly-strings', 'string-machine'], kit: ['drum-machine-909', 'drum-machine-bright'], riff: 'offbeat', says: 'a rave: a fight, the arena' },
   peak: { tempo: [145, 150], drums: 'rave', charts: [['i', 'bVI', 'bIII', 'bVII'], ['i', 'bII', 'bVI', 'bVII']], bass: ['acid-bass', 'reese-bass'], lead: ['supersaw-lead'], stab: ['hoover', 'rave-stab'], arp: ['trance-pluck'], pad: ['poly-strings'], kit: ['drum-machine-909'], riff: 'acid', says: 'the peak: the boss, the finale' },
   // the soft end (softScore): no build and drop, tape and dust instead of the pump. keys = the chords (colour).
@@ -71,7 +75,7 @@ function bassBar(kind, R, motif) {
 
 /**
  * A club cue as a beats-composition recipe.
- *   mood      one of CLUB_MOODS: drift, deep, drive, rave, peak
+ *   mood      one of CLUB_MOODS (CLUB_MOOD_NAMES)
  *   seed      the cue's seed (a non-negative integer; fresh per cue)
  *   identity  the game's scoreIdentity (or its seed); omitted, the cue takes one from its own seed
  *   cast      who plays each job (casting.js): ground = bass, lead = riff, colour = stabs, motion = arp, pad, kit
@@ -97,6 +101,8 @@ export function clubScore(mood, { seed, identity, cast } = {}) {
   const q = (b, step) => r3(b * 4 + step / 4);   // a bar and a sixteenth → quarters
   const hum = (v) => r3(Math.max(0.05, Math.min(0.9, v + (R() - 0.5) * 0.08)));
   const parts = [];
+  // (`low`: the kick's and the bass's share of their weight; `tape`, the melodic voices worn: soft-end colour, the pump kept)
+  const low = M.low ?? 1, worn = M.tape ? { chain: [{ type: 'tape', wow: 0.25, flutter: 0.18, drive: 0.15, tone: 6000 }], tone: 0.72 } : {};
 
   // DRUMS: the kick on its own row (the others duck under it), hats, the clap, a crash on each drop, a snare roll in
   // the bar before drop B
@@ -104,7 +110,7 @@ export function clubScore(mood, { seed, identity, cast } = {}) {
   const kick = [], hats = [], clap = [];
   for (let b = 0; b < BARS; b++) {
     if (on(b, BREAK)) continue;
-    for (const s of half ? [0, 10] : [0, 4, 8, 12]) kick.push([q(b, s), 'C2', 0.25, hum(0.85)]);
+    for (const s of half ? [0, 10] : [0, 4, 8, 12]) kick.push([q(b, s), 'C2', 0.25, hum(0.85 * low)]);
     if (b >= 4) for (const s of half ? [8] : [4, 12]) clap.push([q(b, s), 'D#2', 0.25, hum(0.7)]);
     if (M.drums === 'house') for (const s of [2, 6, 10, 14]) hats.push([q(b, s), 'A#2', 0.25, hum(0.5)]);
     else for (let s = half ? 0 : 0; s < 16; s += half ? 2 : 1) hats.push([q(b, s), 'F#2', 0.25, hum(s % 4 === 2 ? 0.6 : 0.32)]);
@@ -121,18 +127,18 @@ export function clubScore(mood, { seed, identity, cast } = {}) {
     if (on(b, BREAK)) continue;
     const root = 36 + chordAt(b).root;   // C2 octave: the bass register
     const row = b % 4 === 3 && M.riff !== 'long' ? bassBar(M.riff, R, id.motif + b) : bar0;   // every fourth bar turns
-    for (const [s, d, len, v] of row) bassEv.push([q(b, s), nameOf(root + d), r3(len / 4 * 0.9), hum(v)]);
+    for (const [s, d, len, v] of row) bassEv.push([q(b, s), nameOf(root + d), r3(len / 4 * 0.9), hum(v * low)]);
   }
-  parts.push({ name: 'bass', instrument: voice.bass, events: bassEv, duck: { by: 'kick', depth: 8 } });
+  parts.push({ name: 'bass', instrument: voice.bass, events: bassEv, duck: { by: 'kick', depth: 8 }, ...worn });
 
   // STABS: chords on the off-beats in the drops; ducked
-  parts.push({ name: 'stabs', instrument: voice.stab, chordVoice: 'upper', rhythm: [0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0], vel: 0.55, octave: 4, bars: [[DROPS[0], BREAK[0]], [DROPS[1], 28]], duck: { by: 'kick', depth: 6 } });
+  parts.push({ name: 'stabs', instrument: voice.stab, chordVoice: 'upper', rhythm: [0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0], vel: 0.55, octave: 4, bars: [[DROPS[0], BREAK[0]], [DROPS[1], 28]], duck: { by: 'kick', depth: 6 }, ...worn });
 
   // ARP: sixteenths up the chord from the first drop through the break
-  parts.push({ name: 'arp', instrument: voice.arp, chordVoice: 'arp', arp: R.pick(['up', 'updown']), rhythm: Array.from({ length: 16 }, (_, s) => (s % 4 === 0 ? 0.55 : 0.4)), vel: 0.45, octave: 4, bars: [DROPS[0], BARS] });
+  parts.push({ name: 'arp', instrument: voice.arp, chordVoice: 'arp', arp: R.pick(['up', 'updown']), rhythm: Array.from({ length: 16 }, (_, s) => (s % 4 === 0 ? 0.55 : 0.4)), vel: 0.45, octave: 4, bars: [DROPS[0], BARS], ...worn });
 
   // PAD: held chords from the break on; ducked
-  parts.push({ name: 'pad', instrument: voice.pad, chordVoice: 'upper', rhythm: 'whole', hold: 0.95, vel: 0.6, octave: 4, bars: [BREAK[0], BARS], duck: { by: 'kick', depth: 5 } });
+  parts.push({ name: 'pad', instrument: voice.pad, chordVoice: 'upper', rhythm: 'whole', hold: 0.95, vel: 0.6, octave: 4, bars: [BREAK[0], BARS], duck: { by: 'kick', depth: 5 }, ...worn });
 
   // LEAD: a two-bar riff on the motif's rhythm, chord tones on the strong steps, through drop B
   const RR = rngOf('club-riff', id.seed, id.motif, seed);
@@ -149,7 +155,7 @@ export function clubScore(mood, { seed, identity, cast } = {}) {
       prev = next;
     }
   }
-  parts.push({ name: 'lead', instrument: voice.lead, events: leadEv });
+  parts.push({ name: 'lead', instrument: voice.lead, events: leadEv, ...worn });
 
   // FX: a riser through the break into drop B, an impact on each drop
   parts.push({ name: 'riser', cue: [{ type: 'riser', bars: 4 }], events: [`${BREAK[0]}:0:0`] });

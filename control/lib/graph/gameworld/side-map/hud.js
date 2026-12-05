@@ -33,7 +33,10 @@
  *     lives      the lives the level starts with
  *     energy     the hero's ticks (SIDE_ENERGY.max), 0 for none (its column then the lives)
  *     boss       { id, name, hp } the boss stood in its last room (boss-cast.js), or null
- *     intro      { world, name, line, gives, hue } a world's intro card (the boss roster's words), or null
+ *     intro      { world?, name, line?, gives?, hue? } a world's intro card (the boss roster's words; a map's `start` its
+ *                name alone), or null
+ *     minis      [{ id, name, hp }] its MINI BOSSES (side-map/boss-cast.js): each one's column in the boss's place while it
+ *                fights, its top its own health (`bossMax`)
  *     keys       the level's controls line ('A / D  run · Space  jump · …'), drawn as key caps
  *     continues  the level offers a continue at GAME OVER
  *     slots      how many weapons the game has to win (the menu's rows: the buster and the rest locked till won)
@@ -72,7 +75,7 @@ const weaponColumn = { use: 'bar', props: { value: B('weapon'), max: B('weaponMa
 const crushColumn = (hits) => ({ use: 'bar', id: 'crush', props: { value: B('crush'), max: hits, variant: 'mp', segments: hits, figures: false } });
 
 /** The spec it draws (see the header). */
-export function sideMapHudSpec({ lives = 3, energy = 0, boss = null, intro = null, continues = false, crush = 0 } = {}) {
+export function sideMapHudSpec({ lives = 3, energy = 0, boss = null, intro = null, continues = false, crush = 0, minis = false } = {}) {
   const cols = [heroColumn(lives, energy), weaponColumn, ...(crush > 0 ? [crushColumn(crush)] : [])];
   const screens = {
     // THE START MENU: the weapons left, the columns and the lives right
@@ -99,9 +102,9 @@ export function sideMapHudSpec({ lives = 3, energy = 0, boss = null, intro = nul
     ...(intro ? {
       // A WORLD'S INTRO CARD: a band across the screen, the boss's name in its hue
       intro: { use: 'screen', props: { place: 'full', legend: 'none', press: 'any' }, children: [col([
-        T(intro.world, 'label'),
+        ...(intro.world ? [T(intro.world, 'label')] : []),
         T(intro.name, 'display'),
-        T(intro.line, 'heading'),
+        ...(intro.line ? [T(intro.line, 'heading')] : []),
         row([...(intro.gives ? [{ use: 'badge', props: { value: `Gives · ${intro.gives}`, variant: 'muted' } }] : [])]),
         { use: 'button', props: { label: 'Go' }, on: { accept: { emit: 'sm:go' } } },
       ], { gap: 'normal', align: 'start' })] },
@@ -110,9 +113,10 @@ export function sideMapHudSpec({ lives = 3, energy = 0, boss = null, intro = nul
   return { screens, hud: { use: 'hud', children: [
     // THE COLUMNS: the hero's at the top left (its special weapon's beside it), the boss's at the top right while it fights
     { use: 'region', props: { at: 'top-left', variant: 'bare' }, children: [row(cols, { gap: 'tight', align: 'start' })] },
-    ...(boss ? [{ use: 'region', props: { at: 'top-right', variant: 'bare' }, when: B('bossOn'), children: [{ use: 'bar', props: { value: B('boss'), max: boss.hp, variant: 'boss', figures: false } }] }] : []),
+    // (a level with MINI BOSSES: the column's top the one fighting's, `bossMax`)
+    ...(boss || minis ? [{ use: 'region', props: { at: 'top-right', variant: 'bare' }, when: B('bossOn'), children: [{ use: 'bar', props: { value: B('boss'), max: minis ? B('bossMax') : boss.hp, variant: 'boss', figures: false } }] }] : []),
     // (the boss's name across the top as it comes in, one moment)
-    ...(boss ? [{ use: 'region', props: { at: 'top', variant: 'bare' }, children: [{ use: 'moments', props: { rows: B('moments'), as: 'banner', hold: 2.2, read: 0.6 } }] }] : []),
+    ...(boss || minis ? [{ use: 'region', props: { at: 'top', variant: 'bare' }, children: [{ use: 'moments', props: { rows: B('moments'), as: 'banner', hold: 2.2, read: 0.6 } }] }] : []),
     // READY, flashing in the middle, the lives left under it
     { use: 'region', props: { at: 'center', variant: 'bare' }, when: B('ready'), children: [col([T('Ready', 'display'), T(B('livesWord'), 'heading')], { align: 'center', gap: 'tight' })] },
     // the keys, for the first seconds
@@ -159,14 +163,15 @@ const SIDE_MAP_HUD_CSS = [
 ].join('\n');
 
 /** A side map level's `manaHud` (see the header). */
-export function sideMapHud({ theme, lives = 3, energy = 0, boss = null, intro = null, keys = '', continues = false, slots = 8, crush = 0 } = {}) {
+export function sideMapHud({ theme, lives = 3, energy = 0, boss = null, intro = null, keys = '', continues = false, slots = 8, crush = 0, minis = null } = {}) {
   const C = Number.isFinite(crush) && crush > 0 ? Math.round(crush) : 0;
   const B0 = boss && typeof boss.id === 'string' && Number.isFinite(boss.hp) && boss.hp > 0 ? { id: boss.id, name: String(boss.name || ''), hp: boss.hp } : null;
   const N0 = intro && typeof intro.name === 'string' && intro.name ? { world: String(intro.world || ''), name: intro.name, line: String(intro.line || ''), gives: String(intro.gives || ''), hue: /^#[0-9a-f]{6}$/i.test(intro.hue || '') ? intro.hue : null } : null;
   const L = Math.max(1, Math.round(lives)), E = Math.max(0, Math.round(energy));
+  const M0 = (Array.isArray(minis) ? minis : []).filter((m) => m && typeof m.id === 'string' && Number.isFinite(m.hp) && m.hp > 0).map((m) => ({ id: m.id, name: String(m.name || ''), hp: m.hp }));
   return {
-    spec: sideMapHudSpec({ lives: L, energy: E, boss: B0, intro: N0, continues: !!continues, ...(C ? { crush: C } : {}) }),
+    spec: sideMapHudSpec({ lives: L, energy: E, boss: B0, intro: N0, continues: !!continues, ...(C ? { crush: C } : {}), ...(M0.length ? { minis: true } : {}) }),
     theme, css: SIDE_MAP_HUD_CSS,
-    feed: { sidemap: { lives: L, ...(E ? { energy: E } : {}), ...(B0 ? { boss: B0 } : {}), ...(N0 ? { intro: N0 } : {}), ...(continues ? { continues: true } : {}), ...(C ? { crush: C } : {}), slots: Math.max(1, Math.round(slots)), menuKey: MENU_KEY, keys: keyRowsOf(keys) } },
+    feed: { sidemap: { lives: L, ...(E ? { energy: E } : {}), ...(B0 ? { boss: B0 } : {}), ...(M0.length ? { minis: M0 } : {}), ...(N0 ? { intro: N0 } : {}), ...(continues ? { continues: true } : {}), ...(C ? { crush: C } : {}), slots: Math.max(1, Math.round(slots)), menuKey: MENU_KEY, keys: keyRowsOf(keys) } },
   };
 }
