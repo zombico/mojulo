@@ -76,7 +76,29 @@ Vince is met across the district: the hero starts at one end of its widest stret
 at the shop farthest from there, about 900 m off in a straight line and a kilometre by road (`vince: 'far'`, the
 default; the district's `start: 'far'`, [metro.js](../control/lib/graph/geocity/metro.js), and his jobs' `meet: 'far'`,
 [errand.js](../control/lib/graph/gameworld/errand.js)). `vince: 'near'` puts the start back on the evoked corner and
-Vince a short drive off. The district is about a kilometre across, so a farther meeting needs a bigger city.
+Vince a short drive off.
+
+The district is played wide, not all downtown (`round: 2`, [metro.js](../control/lib/graph/geocity/metro.js)): the 24
+neighbourhoods round the evoked one, where it was the eight. Downtown is evoked at the core's inland neighbourhood
+(`at: 'B2'`), so a drive crosses the core's towers and square, the frame's slabs, the outskirts' houses and schools, the
+industrial edge and its cemetery, down to the docks: about 1080 × 780 m. The walk-ins its own neighbourhood cannot host
+stand on the played blocks nearest it, so every one asked for stands.
+
+Its roads win at their crossings (`junctions: 'road'`): an east-west arterial's walks and bands stop at the crossing
+street's kerbs, and the box between is road, its traffic level through it. Its highways meet the streets at interchanges
+(`ramps: 'diamond'`, [highways.js](../control/lib/graph/geocity/highways.js) `diamondsOf`): at each crossing an off ramp
+lands before it and an on ramp leaves after it on each side, the way the traffic runs, each foot on a slip road paved
+to the crossing street. A ramp that will not fit there (too long, across another street or deck below clearance, over
+another ramp, low over a side street) is left out, and the `ramps` law says how many and why. The shore highway keeps
+the dock's ramp alone. The traffic does not drive the ramps yet; the player can.
+
+Its suburbs' houses are its town's own (`suburbs: 'geotown'`, [suburbs.js](../control/lib/graph/geocity/suburbs.js)):
+each house on a played outskirts block is one of its outskirts pattern's house types (in Los Angeles a ranch, a Spanish
+revival, a two-storey; in San Francisco an Italianate, a Queen Anne), with its own language, colour, storeys, porch and
+bay, never the same type as its neighbour. They stand in place of the metro's plain gabled pairs, one house to a lot.
+Each type at each width and facing is built once and placed wherever a house takes it, so a suburb of a few hundred
+houses carries a couple of dozen designs. It costs less than the pairs did: the inner city falls from 177k faces to
+141k. A whole geotown in the district would weigh far more, since each brings its own trees and cars.
 
 A beat is `{ after, open, from?, says? }`: the errand whose pay opens it, and what it opens. That can be a phone app, a
 job by its id, a shop (`respray`, `guns`, `forger`) or a faction. Its contact calls with its words as it pays

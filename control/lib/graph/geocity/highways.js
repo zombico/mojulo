@@ -21,6 +21,11 @@
  *                  (design.js `dock`): at each arterial a land highway crosses, one each side, beside its deck, from the
  *                  deck's top (u0, z0) down to the street (u1, z1) short of the crossing, the way its traffic runs on
  *                  that side; and one from the shore's highway down into the port, on its water side. Driven both ways
+ *   DIAMOND        a diamond's numbers: the slip road's lead to its crossing, the longest ramp laid, the clearance over a mouth
+ *   diamondsOf(d, { dock? }) → { ramps, slips, refused }: `ramps: 'diamond'`'s ramps (see it below): an off ramp and an
+ *                  on ramp each side of each crossing, each foot on a slip road to the crossing street's kerb; those that
+ *                  would not fit left out and said why
+ *   rampsLaw(d, { ramps, refused }) → { law: 'ramps', ok, value }: each foot on its slip road, none over another
  *   highwayLaws(d, hs) → [{ law, ok, value }]: each no steeper than it climbs, clear of the ground under it, a flyover
  *                  clear of the deck it crosses, its corridor clear of every block (no neighbourhood within its deck and
  *                  its clearance)
@@ -192,6 +197,89 @@ export function highwayLaws(d, hs) {
 // A RAMP between a deck and the ground beside it (m): its width, the room the corridor keeps for it each side of the
 // deck, its grade, how far short of a crossing it lands, and how much of the deck's barrier is left open where it meets
 export const RAMP = Object.freeze({ w: 7.5, room: 8, grade: 0.075, short: 14, open: 50 });
+
+// A DIAMOND's numbers (m, `ramps: 'diamond'`): the slip road's lead from a ramp's foot to the crossing street's kerb, the
+// longest ramp laid (a deck too high for it there is left without one), and the clearance kept over a side street's mouth
+export const DIAMOND = Object.freeze({ lead: 24, most: 260, clear: HIGHWAY.clear });
+
+/** Where a neighbourhood's streets and alleys meet an arterial, on its side (+1 its +across side): [{ lo, hi }] along it. */
+function mouthsOn(d, lineId, side) {
+  const out = [];
+  for (const r of d.regions ?? []) {
+    if (r.park) continue;
+    for (const st of r.streets ?? []) for (const [a, b] of st.runs ?? []) for (const [end, s] of [[a, st.axis === 'ns' ? 's' : 'w'], [b, st.axis === 'ns' ? 'n' : 'e']]) {
+      const sd = r.sides?.[s], edge = st.axis === 'ns' ? (s === 's' ? r.rect[1] : r.rect[3]) : (s === 'w' ? r.rect[0] : r.rect[2]);
+      if (sd?.kind !== 'arterial' || sd.street !== lineId || Math.abs(end - edge) > 0.5 || (s === 's' || s === 'w' ? 1 : -1) !== side) continue;
+      out.push({ lo: st.at - st.w / 2, hi: st.at + st.w / 2 });
+    }
+    for (const al of r.alleys ?? []) al.ends.forEach((k, e) => {
+      const s = al.axis === 'ew' ? (e ? 'e' : 'w') : (e ? 'n' : 's'), sd = r.sides?.[s];
+      if (k === 'arterial' && sd?.kind === 'arterial' && sd.street === lineId && (s === 's' || s === 'w' ? 1 : -1) === side) out.push({ lo: al.at - al.w / 2, hi: al.at + al.w / 2 });
+    });
+  }
+  return out;
+}
+
+/** A highway's ramps as a DIAMOND at each arterial it crosses (`ramps: 'diamond'`): each side an off ramp landing before
+ *  the crossing and an on ramp rising after it, the way its traffic runs on that side, each foot on a SLIP ROAD paved from
+ *  it to the crossing street's kerb (so a ramp meets a road, never a walk); its length its rise over its grade. One is left
+ *  out (said, `refused`) where it would be longer than DIAMOND.most, leave the deck's run, cross another arterial or
+ *  another deck, overlap a ramp or a slip already laid on its side, or stand lower than the clearance over a side street's
+ *  mouth. The shore's highway keeps its port's ramp alone (`dock`). → { ramps, slips: [{ id, line, rect }], refused } */
+export function diamondsOf(d, { dock = false } = {}) {
+  const ramps = [], slips = [], refused = [], hws = d.highways ?? [], ground = (x, y) => (typeof d.land?.S === 'function' ? d.land.S(x, y) : 0) ?? 0;
+  const taken = new Map(), clash = (key, a, b) => (taken.get(key) ?? []).some(([p, q]) => b > p - 2 && a < q + 2), take = (key, a, b) => taken.set(key, [...(taken.get(key) ?? []), [a, b]]);
+  // (the port's first: the dock's way down, the old ramp kept)
+  const port = dock ? rampsOf(d).filter((r) => r.port) : [];
+  for (const r of port) { ramps.push(r); take(`${r.highway}:${r.side}`, Math.min(r.u0, r.u1), Math.max(r.u0, r.u1)); }
+  for (const h of hws) {
+    if (h.water || h.role === 'shore' || h.boulevard) continue;
+    const line = (d.lines ?? []).find((l) => l.id === h.along), half = h.w / 2, off = half + RAMP.room / 2, P = (u, o) => (h.axis === 'x' ? [u, h.at + o] : [h.at + o, u]);
+    const perp = (d.lines ?? []).filter((l) => (h.axis === 'x' ? l.axis === 'ns' : l.axis === 'ew'));
+    const decks = hws.filter((x) => x !== h && x.axis !== h.axis && !x.water);
+    for (const c of perp.filter((l) => l.at > h.lo + 40 && l.at < h.hi - 40).sort((a, b) => a.at - b.at)) for (const sg of [1, -1]) for (const kind of ['off', 'on']) {
+      // (its traffic keeps right: on the +across side it runs toward -u; an off ramp lands before the crossing, an on
+      // ramp leaves after it)
+      const dir = sg > 0 ? -1 : 1, away = kind === 'off' ? -dir : dir, kerb = c.at + away * (c.road / 2), foot = kerb + away * DIAMOND.lead;
+      const [xf, yf] = P(foot, sg * off), zg = ground(xf, yf);
+      let len = Math.max(40, (deckAt(h, foot + away * 40) - zg) / RAMP.grade);
+      for (let k = 0; k < 10; k++) len = Math.max(40, (deckAt(h, foot + away * len) - zg) / RAMP.grade);
+      const top = foot + away * len, lo = Math.min(kerb, top), hi = Math.max(kerb, top), id = `ramp-${h.id}-${Math.round(c.at)}-${sg > 0 ? 'p' : 'n'}-${kind}`;
+      const zr = (u) => deckAt(h, top) + ((zg - deckAt(h, top)) * (u - top)) / (foot - top), under = (u) => zr(u) - HIGHWAY.depth / 2 - ground(...P(u, sg * off));
+      const why = len > DIAMOND.most ? 'longer than a ramp is laid'
+        : top < h.lo + 10 || top > h.hi - 10 ? 'off the deck\'s run'
+        // (over another arterial only clear of its traffic; another deck crossed only clear above or below it)
+        : perp.some((l) => l !== c && l.at + l.half > lo && l.at - l.half < hi && (l.at + l.half > Math.min(kerb, foot) && l.at - l.half < Math.max(kerb, foot) || under(l.at) < DIAMOND.clear)) ? 'across another arterial'
+        : decks.some((x) => x.at + x.w / 2 + HIGHWAY.side > lo && x.at - x.w / 2 - HIGHWAY.side < hi && !(zr(x.at) + DIAMOND.clear <= deckAt(x, h.at) - HIGHWAY.depth || zr(x.at) - HIGHWAY.depth >= deckAt(x, h.at) + DIAMOND.clear)) ? 'through another deck'
+        : clash(`${h.id}:${sg}`, lo, hi) ? 'over a ramp already laid'
+        : line && mouthsOn(d, line.id, sg).some((m) => { const u = Math.min(Math.max((m.lo + m.hi) / 2, Math.min(foot, top)), Math.max(foot, top)); return m.hi > Math.min(foot, top) && m.lo < Math.max(foot, top) && under(u) < DIAMOND.clear; }) ? 'low over a side street'
+        : null;
+      if (why) { refused.push({ id, why }); continue; }
+      take(`${h.id}:${sg}`, lo, hi);
+      ramps.push({ id, highway: h.id, axis: h.axis, at: r3(h.at + sg * off), side: sg, u0: r2(top), u1: r2(foot), z0: r2(deckAt(h, top)), z1: r2(zg), w: RAMP.w, kind, crossing: c.id, slip: [r2(Math.min(kerb, foot)), r2(Math.max(kerb, foot))] });
+      // (its slip road: the ramp's own width, from its foot to the crossing street's kerb, in the highway's frame)
+      const [a, b] = [P(Math.min(kerb, foot), sg * off - RAMP.w / 2), P(Math.max(kerb, foot), sg * off + RAMP.w / 2)];
+      slips.push({ id, line: line?.id ?? null, rect: [r2(Math.min(a[0], b[0])), r2(Math.min(a[1], b[1])), r2(Math.max(a[0], b[0])), r2(Math.max(a[1], b[1]))] });
+    }
+  }
+  return { ramps, slips, refused };
+}
+
+/** THE RAMPS LAW (`ramps: 'diamond'`): every ramp's foot on its slip road, no two ramps on a side of a deck overlapping,
+ *  each clear over the side streets under it; its value how many were laid and why the rest were not. */
+export function rampsLaw(d, { ramps, refused }) {
+  const bad = [];
+  const land = ramps.filter((r) => !r.port);
+  for (const r of land) {
+    if (!r.slip || r.u1 < r.slip[0] - 1e-6 || r.u1 > r.slip[1] + 1e-6) bad.push(`${r.id} off its slip road`);
+    const lo = Math.min(r.u0, r.u1), hi = Math.max(r.u0, r.u1);
+    if (land.some((q) => q !== r && q.highway === r.highway && q.side === r.side && Math.min(q.u0, q.u1) < hi && Math.max(q.u0, q.u1) > lo)) bad.push(`${r.id} over another ramp`);
+  }
+  const why = {};
+  for (const x of refused) why[x.why] = (why[x.why] ?? 0) + 1;
+  const said = Object.entries(why).map(([k, n]) => `${n} ${k}`).join(', ');
+  return { law: 'ramps', ok: !bad.length, value: bad.length ? bad.slice(0, 3).join('; ') : `${land.length} ramps, each on a slip road to its crossing${said ? `; left out: ${said}` : ''}`, want: 'each ramp\'s foot on a road, none over another' };
+}
 
 export function rampsOf(d) {
   const out = [], hws = d.highways ?? [], ground = (x, y) => (typeof d.land?.S === 'function' ? d.land.S(x, y) : 0) ?? 0;

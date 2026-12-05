@@ -54,12 +54,22 @@ describe('Hijack City', () => {
     expect(() => readGameworld({ ...W, style: { ...W.style, clouds: 'drizzly' } })).toThrow(/style\.clouds/);
     expect(() => readGameworld({ ...W, style: { ...W.style, air: 'smog' } })).toThrow(/style\.air/);
     expect(() => readGameworld({ ...W, style: { ...W.style, finish: { glow: 1 } } })).toThrow(/style\.finish/);
-  });
+    // (two stages read whole, each a city played two rings wide: `round: 2`)
+  }, 90_000);
 
   it('its hero wears streetwear with tapered trousers, not wide, and runs compact: an athlete\'s run, its arms swung short', () => {
     const H = readGameworld(hijackCityWorld()).characters.hero;
     expect(H.looks.underlayer).toMatchObject({ style: 'streetwear', language: { bottom: { cut: 'tapered' } } });
     expect(H.motion.vibe).toEqual(expect.arrayContaining(['athletic', 'compact']));
+  });
+
+  it('plays wide (`round: 2`): not all downtown, its core, its frame, its outskirts\' houses and its industrial edge each a stretch of it', () => {
+    const d = designGeocity(Object.values(hijackCityWorld().levels)[0].geocity, { seed: 2 }), played = d.regions.filter((r) => d.evoked.regions.includes(r.id));
+    const rings = new Set(played.map((r) => r.builds ?? r.ring));
+    for (const ring of ['core', 'frame', 'outskirts']) expect(rings.has(ring)).toBe(true);
+    expect(played.some((r) => r.industrial)).toBe(true);
+    expect(played.length).toBeGreaterThan(9);
+    expect(d.laws.filter((l) => !l.ok && l.law === 'yards')).toEqual([]);
   });
 
   it('its parks grow no grass field (geocity grass: false), the groundskeeping job\'s lawns its own; grass: true grows it', () => {

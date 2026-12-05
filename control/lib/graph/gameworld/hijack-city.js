@@ -47,7 +47,15 @@ export const HIJACK_DISTRICT = Object.freeze({
   extent: Object.freeze([1800, 1500]), water: Object.freeze({ sides: Object.freeze(['s']), depth: 200 }), core: Object.freeze([0.5, 0.2]),
   // (downtown: the metro's core, its towers, its podiums and its square, the frame round it; the suburbs are a district
   // of their own)
-  evoke: 'neighbourhood', at: 'core', shops: true,
+  // (played wide, `round: 2`, from the core's inland neighbourhood: its towers and its square, the frame's slabs round
+  // them, the outskirts' houses and schools, the industrial edge with its works, the cemetery, down to the docks; never
+  // all downtown)
+  evoke: 'neighbourhood', at: 'B2', round: 2, shops: true,
+  // (its roads before its walks at every crossing, and its highways' ramps laid as interchanges onto slip roads:
+  // geocity/metro.js `junctions`, `ramps`)
+  junctions: 'road', ramps: 'diamond',
+  // (its suburbs' houses in its outskirts pattern's own types, geocity/suburbs.js: each its porch, its roof, its colour)
+  suburbs: 'geotown',
   // (one line of streetcar track through it, its streetcars running on it: geocity/roads.js `most`, geocity/flow.js)
   roads: Object.freeze({ streetcar: Object.freeze({ most: 1 }) }),
   // (its outskirts' register: a West Coast tract of stucco ranches under palms, geotown/pattern.js; the downtown the
@@ -59,7 +67,7 @@ export const HIJACK_DISTRICT = Object.freeze({
 export const HIJACK_HILL_DISTRICT = Object.freeze({
   metro: Object.freeze({ from: 'bayside', rings: Object.freeze({ core: 350, frame: 700 }) }),
   extent: Object.freeze([2200, 1800]), water: Object.freeze({ sides: Object.freeze(['n', 'e']), depth: 220 }), core: Object.freeze([0.8, 0.8]),
-  evoke: 'neighbourhood', at: 'B3', shops: true, outskirts: 'san-francisco',
+  evoke: 'neighbourhood', at: 'B3', round: 2, shops: true, outskirts: 'san-francisco', junctions: 'road', ramps: 'diamond', suburbs: 'geotown',
 });
 /** The registers that lay the hill city's district, and the air each is seen through (the fog off the ocean). */
 export const HIJACK_HILL_REGISTERS = Object.freeze(['san-francisco', 'sunset']);
@@ -68,7 +76,7 @@ const HILL_AIR = Object.freeze({ kind: 'mist' });
 // (a Northeast metro cut small for a district: its harbour east, its core by it, its frame and outskirts inland; it
 // holds every law of the metro's at its game scale, evoked at either ring)
 const NORTHEAST_CUT = Object.freeze({ metro: Object.freeze({ from: 'northeast', rings: Object.freeze({ core: 350, frame: 900 }) }), extent: Object.freeze([3000, 2400]),
-  water: Object.freeze({ sides: Object.freeze(['e']), depth: 200 }), core: Object.freeze([0.85, 0.5]), evoke: 'neighbourhood', shops: true,
+  water: Object.freeze({ sides: Object.freeze(['e']), depth: 200 }), core: Object.freeze([0.85, 0.5]), evoke: 'neighbourhood', round: 2, shops: true, junctions: 'road', ramps: 'diamond', suburbs: 'geotown',
   roads: Object.freeze({ streetcar: Object.freeze({ most: 1 }) }) });
 /** The districts a Hijack City may stand in, by a word: its streets, its buildings and its traffic each its ring's. */
 export const HIJACK_DISTRICTS = Object.freeze({
