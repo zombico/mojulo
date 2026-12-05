@@ -26,9 +26,9 @@
   longer lays a thin haze of its own over the cube's fog. Seen from over the district, that haze had washed the bay into
   a wall of sky: the frame law read 85 % of a vista as sky, against 31 % under the cube's fog. At street level the two
   read alike. A locale's air (Los Angeles's smog, Miami's sea haze, San Francisco's mist) and the night's are kept.
-- **`crowd: 'none'`, a district's crowd word: its pavements empty.** No person is rolled and none walks. Hijack City
-  takes it by default: its quick crowd was sampled down to a crowd's budget and read as blotches up close.
-  `hijackCityWorld({ crowd: 'busy' })` puts the crowd back.
+- **`crowd: 'none'`, a district's crowd word: its pavements empty.** No person is rolled and none walks, its cast
+  alone on its pavements. Hijack City walks its city's own crowd (busy in the core and the frame, quiet in the
+  outskirts); `hijackCityWorld({ crowd: 'none' })` keeps its pavements to its cast.
 - **On `foot`, the cast moves as the hero does.** Its people (the dockers, the police, a taken car's drivers) walk under
   their walk's pace and jog over it, each gait on its own measured stride, where they played the library's walk at
   every pace and slid at a chase's speed. Its contacts are drawn whole at the play grade, not sampled to a crowd's.

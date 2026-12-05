@@ -473,10 +473,10 @@ people a level rolls follow its crowd (gameworld/runner.js `crowdSets`), and eve
 roll, so no two in a six are alike. The scene's readout says what it laid (`counts.crowd`: the word, the sixes, the
 rolls).
 
-Hijack City walks none of them (`crowd: 'none'`, its own default: no one rolled, no one walking). Its streets are its
-cast's: the contacts, the dockers, the police and the drivers of the cars it takes. The quick crowd's people are sampled
-down to a crowd's budget and read as blotches up close; `hijackCityWorld({ crowd: 'busy' })` (or any crowd word) puts
-them back, and `crowd: null` takes the city's own.
+Hijack City walks its city's own crowd: busy in the core and the frame, quiet in the outskirts. Its people are the
+quick crowd's, sampled down to a crowd's budget, so they read coarser up close than its cast (the contacts, the dockers,
+the police and the drivers of the cars it takes), who are drawn whole. `hijackCityWorld({ crowd: 'busy' })` (or any crowd
+word) sets it, and `crowd: 'none'` keeps its pavements to its cast alone.
 
 ### The cast on foot
 

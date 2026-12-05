@@ -52,9 +52,9 @@ describe('foot: how the hero goes on foot', () => {
     expect(off.F.clips.forward).toBe('Walk_Loop');
   });
 
-  it('keeps its pavements to its cast: no crowd walks them (`crowd: null` the city\'s own)', () => {
-    expect(Object.values(readGameworld(hijackCityWorld()).levels)[0].geocity.crowd).toBe('none');
-    expect(Object.values(readGameworld(hijackCityWorld({ crowd: null })).levels)[0].geocity).not.toHaveProperty('crowd');
+  it('walks its city\'s own crowd on its pavements (`crowd: \'none\'` its cast alone)', () => {
+    expect(Object.values(readGameworld(hijackCityWorld()).levels)[0].geocity).not.toHaveProperty('crowd');
+    expect(Object.values(readGameworld(hijackCityWorld({ crowd: 'none' })).levels)[0].geocity.crowd).toBe('none');
   });
 
   it('swings both arms: the hero it pilots plays its run as minted (`arms: \'swing\'`), the arcade run as it was', () => {
