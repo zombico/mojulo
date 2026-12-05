@@ -156,3 +156,9 @@
   file:// with no server. An arena the store has lost is left out and named in the answer's `skipped`.
   - A frame the browser refuses the gamepad (an arena opened from file://) plays on the keys; the refusal used to stop
     the fight at GET READY.
+- **A place's floor has no court lines.** The esplanade and the cobbles used to rule a band of tile or travertine every
+  few slabs both ways, so a line ran along the lane under the fighters and others crossed the fight toward the camera,
+  as a court's markings do (a centre line is the training room's alone). A floor now draws one border along its wall's
+  foot (`SIDE_SETS` `border`: Casablanca's zellige, Rome's travertine gutter) and nothing across the fight
+  (`era/geocube-side.js` `paving`), and Casablanca's marble is laid by its dress in a running bond, each slab its own
+  tone, where it was a ruled grid of squares.

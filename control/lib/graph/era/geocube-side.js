@@ -116,15 +116,16 @@ export const SCENE_KEYS = Object.freeze({
  * A new set is a row and its drawing.
  */
 export const SIDE_SETS = Object.freeze({
-  medina: Object.freeze({ reads: 'a whitewashed medina wall in bays of horseshoe arches over zellige, stepped merlons, a gate; a marble esplanade', x: -5, deep: 0.55, h: 3.0, bay: 3.2, gate: Object.freeze({ w: 4.6, h: 5.4 }),
+  medina: Object.freeze({ reads: 'a whitewashed medina wall in bays of horseshoe arches over zellige, stepped merlons, a gate; a marble esplanade', x: -5, deep: 0.55, h: 3.0, bay: 3.2, gate: Object.freeze({ w: 4.6, h: 5.4 }), border: 0.45,
     // (its fires, a pair mirrored about the set's middle: a torch on a bracket each side of the gate)
     fires: Object.freeze([Object.freeze({ kind: 'torch', y: 2.75, out: 0.35, z: 2.4 })]),
     // (its weather: a lime render over the rammed earth, fallen away in patches to its ochre; damp at its foot, streaks under its merlons)
     weather: Object.freeze({ top: 3.0, foot: 0.9, damp: 0.2, dampTint: Object.freeze([0.88, 0.8, 0.64]), streak: Object.freeze({ every: 0.8, len: 1.3, dark: 0.14 }), soot: 0.55, vary: 0.04,
       dress: Object.freeze({ cut: 'render', under: 0.7, loss: 0.08, rows: 6, cols: 2, metres: 3, wear: Object.freeze({ grit: 0.16, spall: 0.12, pit: 0.08 }) }),
-      // (its floor: marble slabs, each its own; the lane walked pale, dust along the wall's foot, ash under the torches)
-      floor: Object.freeze({ cell: 1.2, wear: 0.06, foot: 1.5, dust: 0.12, mottle: 0.07, ash: 0.35, dress: Object.freeze({ rows: 1, cols: 1, metres: 1.2, tool: 'none', vary: 14, wear: Object.freeze({ grit: 0.18, spall: 0.1, pit: 0.06 }) }) }) }) }),
-  piazza: Object.freeze({ reads: 'a travertine arcade of round arches, pilasters and a balustrade over them; a floor of dark cobbles', x: -5.5, deep: 0.8, h: 4.6, bay: 3.6,
+      // (its floor: marble slabs in a running bond, each its own tone; the lane walked pale, dust along the wall's foot,
+      // ash under the torches; the slabs' own joints, so the paving draws its border alone)
+      floor: Object.freeze({ cell: 1.2, wear: 0.06, foot: 1.5, dust: 0.12, mottle: 0.09, ash: 0.35, joints: false, dress: Object.freeze({ rows: 3, cols: 2, metres: 2.4, tool: 'none', vary: 18, wear: Object.freeze({ grit: 0.22, spall: 0.12, pit: 0.06 }) }) }) }) }),
+  piazza: Object.freeze({ reads: 'a travertine arcade of round arches, pilasters and a balustrade over them; a floor of dark cobbles', x: -5.5, deep: 0.8, h: 4.6, bay: 3.6, border: 0.5,
     // (a brazier on its legs out on the cobbles each side of the middle)
     fires: Object.freeze([Object.freeze({ kind: 'brazier', y: 5.4, out: 1.3, z: 1.0 })]),
     // (its weather: travertine ashlar, its base rusticated; damp and green at its foot, streaks under its cornice)
@@ -533,9 +534,10 @@ function buildSet(out, look, { kind, y0, y1, seed, xNear, z0 }) {
       }
       y = yb; b++;
     }
-    // the ESPLANADE: pale marble squares, a border of tile along the wall's foot and a band of it every few squares
+    // the ESPLANADE: pale marble slabs (laid by its floor's dress in a running bond), a border of zellige along the wall's
+    // foot and none across the fight
     const pave = { base: wash(0.84), joint: wash(0.66) };
-    paving(out, look, { xa: bx, xb: xNear, ya: y0, yb: y1, z: Z, ...pave, step: 1.2, band: at('soil', 0.5), every: 5, fine: T.weather?.floor?.joints !== false });
+    paving(out, look, { xa: bx, xb: xNear, ya: y0, yb: y1, z: Z, ...pave, step: 1.2, band: tileA, border: T.border, fine: T.weather?.floor?.joints !== false });
     return { fires, pave, wx, walls: [lit(wall, FACE.px)], stone: at('sand', T.weather?.dress?.under ?? 0.5).map((v, i) => lerp(v, [214, 168, 112][i], 0.5)).map((v, i) => lerp(v, wall[i], 0.3)), render: wall };
   }
   // THE PIAZZA's arcade: a pier between each pair of arches, its pilaster and capital, the entablature, the balustrade
@@ -565,7 +567,8 @@ function buildSet(out, look, { kind, y0, y1, seed, xNear, z0 }) {
   // the COBBLES: dark basalt in small squares, the joints paler
   // (the setts basalt, the cube's rock taken toward its grey; sand in their joints)
   const pave = { base: at('rock', 0.34).map((v, i) => lerp(v, [84, 83, 82][i], 0.6)), joint: at('rock', 0.55).map((v, i) => lerp(v, [168, 158, 140][i], 0.5)) };
-  paving(out, look, { xa: bx, xb: xNear, ya: y0, yb: y1, z: Z, ...pave, step: 0.5, band: at('stone', 0.74), every: 16, fine: T.weather?.floor?.joints !== false });
+  // (a gutter of travertine along the arcade's foot, none across the fight)
+  paving(out, look, { xa: bx, xb: xNear, ya: y0, yb: y1, z: Z, ...pave, step: 0.5, band: at('stone', 0.74), border: T.border, fine: T.weather?.floor?.joints !== false });
   return { fires, pave, wx, walls: [lit(trav, FACE.px)], stone: trav };
 }
 
@@ -702,13 +705,19 @@ function floorWeather(F, { Z, mid, seed, fires, pave, wx, damp }) {
 // a flat convex polygon facing the camera, at x
 function poly3(out, x, pts, fill, group) { out.push({ corners: pts.map(([y, z]) => [x, y, z].map(r5)), normal: FACE.px, fill, group }); }
 // a FLOOR's paving over the lane's run: its colour laid a hair over the run's top, its joints over that in squares of
-// `step`, and every `every` joints a band of `band` (a border of tile, a line of travertine)
-function paving(out, look, { xa, xb, ya, yb, z, base, joint, step, band, every, fine = true }) {
-  const { lit } = look, G = 'side:paving', L1 = z + 0.001, L2 = z + 0.002, jw = Math.min(0.025, step * 0.03);
+// `step` (`fine: false`: none, the floor's dressed tile lays its own), and a border of `band` `border` metres wide along
+// the wall's foot, its inner edge a joint. A real floor's lines: nothing is ruled across the fight or along its middle
+// (a line there reads as a court's marking, the training room's)
+function paving(out, look, { xa, xb, ya, yb, z, base, joint, step, band, border = 0, fine = true }) {
+  const { lit } = look, G = 'side:paving', L1 = z + 0.001, L2 = z + 0.002, jw = Math.min(0.025, step * 0.03), xe = xa + border;
   quad(out, [[xa, ya, L1], [xb, ya, L1], [xb, yb, L1], [xa, yb, L1]], FACE.top, lit(base, FACE.top), G);
-  // (`fine: false`: the joints left to the floor's dressed tile, the bands drawn alone)
-  for (let k = 0, x = Math.floor(xa / step + 1 + 1e-9) * step; x < xb; x += step, k++) { if (!fine && k % every !== every - 1) continue; const w = k % every === every - 1 ? jw * 3 : jw; quad(out, [[x - w, ya, L2], [x + w, ya, L2], [x + w, yb, L2], [x - w, yb, L2]], FACE.top, lit(k % every === every - 1 ? band : joint, FACE.top), G); }
-  for (let k = 0, y = Math.ceil(ya / step) * step; y < yb; y += step, k++) { if (!fine && Math.round(y / step) % every !== 0) continue; const w = Math.round(y / step) % every === 0 ? jw * 3 : jw; quad(out, [[xa, y - w, L2], [xb, y - w, L2], [xb, y + w, L2], [xa, y + w, L2]], FACE.top, lit(Math.round(y / step) % every === 0 ? band : joint, FACE.top), G); }
+  if (border > 0) {
+    quad(out, [[xa, ya, L2], [xe, ya, L2], [xe, yb, L2], [xa, yb, L2]], FACE.top, lit(band, FACE.top), G);
+    quad(out, [[xe, ya, L2], [xe + jw, ya, L2], [xe + jw, yb, L2], [xe, yb, L2]], FACE.top, lit(joint, FACE.top), G);
+  }
+  if (!fine) return;
+  for (let x = Math.floor(xe / step + 1 + 1e-9) * step; x < xb; x += step) quad(out, [[x - jw, ya, L2], [x + jw, ya, L2], [x + jw, yb, L2], [x - jw, yb, L2]], FACE.top, lit(joint, FACE.top), G);
+  for (let y = Math.ceil(ya / step) * step; y < yb; y += step) quad(out, [[xe, y - jw, L2], [xb, y - jw, L2], [xb, y + jw, L2], [xe, y + jw, L2]], FACE.top, lit(joint, FACE.top), G);
 }
 // THE LANDMARK (SIDE_LANDMARKS): flat, facing the camera, at its row's depth, every colour taken into the air there
 function landmarkFaces(out, look, { kind, at: ly, base, scoops }) {
