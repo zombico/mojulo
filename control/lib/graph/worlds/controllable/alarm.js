@@ -17,6 +17,11 @@
  *     every?: 6,        seconds between the searchers' new places in the sweep
  *     backup?: [ids],   the team's bodies minted asleep (`dormant`), sent at the call from `from` and gone again at clear
  *     from?: [x, y, z]  where backup comes from (the first backup's own place when not said)
+ *     reflex?: { near?: 6, hold?: 3 }   THE REFLEX: a watcher that glimpses the intruder within `near` metres while the
+ *                       team is calm raises nothing yet: the world clock's `spotted` moment fires (world-clock.js, the
+ *                       world slowed, the camera and the player's hands on real time) and the intruder has `hold` real
+ *                       seconds to put that watcher down. Down in time, nothing is raised and the clock eases back; the
+ *                       seconds out, it is as if it saw the intruder plainly: THREAT DETECTED and its call begun at once
  *   }
  *
  * What raises it (THREAT DETECTED): a glimpse (a fresh sighting, before it is sure); a sound or a blow from what a
@@ -27,8 +32,10 @@
  *
  * State: state.alarm[team] = { phase: 'clear' | 'detected' | 'found', left (s), full (s), at ([x, y, z] the last known
  * place), cause ('glimpse' | 'sound' | 'body' | 'seen'), call: { by, t, of } | null, backup (sent), calls (made),
- * downs (calls cut), sweeps (the searchers spread), jammed (seconds a call waited in chaff) }. The bus hears its turns (castFacts, wrapped: alarm:<phase>,
- * alarm:spotted, alarm:call, alarm:cut, alarm:sweep, alarm:backup). A page draws it (scene/channels/controllable/alarm-view.js). Per watcher: e.alarmSee (seconds it
+ * downs (calls cut), sweeps (the searchers spread), jammed (seconds a call waited in chaff), reflex: { by, t, of, at? } |
+ * null (the window open: its watcher, real seconds gone, real seconds it lasts, the clock's real time it opened at), reflexes (opened), reflexCuts (its watcher
+ * put down in time) }. The bus hears its turns (castFacts, wrapped: alarm:<phase>,
+ * alarm:spotted, alarm:call, alarm:cut, alarm:sweep, alarm:backup, alarm:reflex, alarm:reflex-cut). A page draws it (scene/channels/controllable/alarm-view.js). Per watcher: e.alarmSee (seconds it
  * has kept the intruder in sight), e.alarmGain (its sight's gain), e.alarmSt (its startle last step).
  *
  * Wraps stepWorld (after alert.js in compose.js, so its before runs first and its after last). Import-free (the page runs
@@ -65,6 +72,11 @@ export function buildAlarm(E) {
         else if (S.phase === 'detected') { S.left = S.full; S.cause = cause; if (at) S.at = at.slice(); }
       };
       let anySees = false;
+      // (THE REFLEX's dials; its window is timed on the world clock's own real seconds where there is one, whatever
+      // order the two wrap the step in, else on the step's)
+      const R = C.reflex ? { near: C.reflex.near ?? 6, hold: C.reflex.hold ?? 3 } : null;
+      const realNow = () => (state.tempo ? state.tempo.real : null);
+      const held = (e) => !!(S.reflex && S.reflex.by === e.id);
       list.forEach((e) => {
         const i = watchers.indexOf(e);
         if (!live(e)) { e.alarmSee = 0; return; }
@@ -73,8 +85,13 @@ export function buildAlarm(E) {
         e.alarmSee = sees ? (e.alarmSee || 0) + dt : 0;
         if (sees) {
           anySees = true;
-          if ((e.sightings || 0) > sights[i]) raise('glimpse', ls.pos);
-          if (e.alarmSee >= (C.confirm ?? 0.6)) {
+          if ((e.sightings || 0) > sights[i]) {
+            // (close and calm: the reflex's window opens on this watcher, the world slowed, in place of the glimpse)
+            const near = R && S.phase === 'clear' && !S.reflex && pilot && Math.hypot(pilot.transform.pos[0] - e.transform.pos[0], pilot.transform.pos[1] - e.transform.pos[1]) <= R.near;
+            if (near) { S.reflex = { by: e.id, t: 0, of: R.hold, ...(realNow() != null ? { at: realNow() } : {}) }; S.reflexes = (S.reflexes || 0) + 1; if (E.tempoMoment) E.tempoMoment(state, 'spotted', { a: pilot.id, b: e.id }); }
+            else if (!held(e)) raise('glimpse', ls.pos);
+          }
+          if (e.alarmSee >= (C.confirm ?? 0.6) && !held(e)) {
             if (S.phase === 'found') { S.left = S.full; S.at = ls.pos.slice(); S.cause = 'seen'; }
             else if (!S.call) S.call = { by: e.id, t: 0, of: C.radio ?? 2.5 };
           }
@@ -94,6 +111,18 @@ export function buildAlarm(E) {
           o.alarmFound = true; raise('body', o.transform.pos);
         }
       });
+      // THE REFLEX'S WINDOW: its watcher put down in it, nothing is raised and the clock eases back; the alarm raised
+      // meanwhile by another, it is over; its seconds out, the watcher saw the intruder plainly and calls at once
+      if (S.reflex) {
+        const by = state.byId[S.reflex.by];
+        if (!by || !live(by)) { S.reflex = null; S.reflexCuts = (S.reflexCuts || 0) + 1; if (E.tempoEnd) E.tempoEnd(state, 'spotted'); }
+        else if (S.phase !== 'clear') { S.reflex = null; if (E.tempoEnd) E.tempoEnd(state, 'spotted'); }
+        else if ((S.reflex.t = S.reflex.at != null && realNow() != null ? realNow() - S.reflex.at : S.reflex.t + dt) >= S.reflex.of) {
+          S.reflex = null;
+          raise('seen', by.lastSeen ? by.lastSeen.pos : pilot ? pilot.transform.pos : null);
+          if (!S.call) S.call = { by: by.id, t: 0, of: C.radio ?? 2.5 };
+        }
+      }
       // THE CALL: it takes its seconds; the caller downed first, it is never made (it stays a threat detected)
       if (S.call) {
         const by = state.byId[S.call.by];
@@ -156,16 +185,17 @@ export function buildAlarm(E) {
   // THE BUS HEARS IT (the castFacts the events channel reads, wrapped): `alarm:detected`, `alarm:found` and `alarm:clear`
   // as the phase turns (its team, the phase it left, its cause), `alarm:spotted` once as calm is broken by a sighting,
   // `alarm:call` as a call starts (its caller), `alarm:cut`
-  // as a caller is downed first, `alarm:sweep` each time the searchers spread again, `alarm:backup` as backup is sent: a
+  // as a caller is downed first, `alarm:reflex` as the reflex's window opens (its watcher) and `alarm:reflex-cut` as that
+  // watcher is put down in it, `alarm:sweep` each time the searchers spread again, `alarm:backup` as backup is sent: a
   // page's sound and music take them (the alert sting, the radio, the siren; the score's tension)
   const baseFacts = E.castFacts;
   if (baseFacts) E.castFacts = function castFactsWithAlarm(state, prev) {
     const out = baseFacts(state, prev);
     if (!state.alarm) return out;
     // (a bus already running that has not yet heard this alarm hears it from rest: its first turn is heard)
-    const was = prev ? prev.__alarm || {} : null, cur = {}, REST = { phase: 'clear', call: false, downs: 0, sweeps: 0, backup: false };
+    const was = prev ? prev.__alarm || {} : null, cur = {}, REST = { phase: 'clear', call: false, downs: 0, sweeps: 0, backup: false, reflexes: 0, reflexCuts: 0 };
     for (const team of Object.keys(state.alarm)) {
-      const S = state.alarm[team], c = cur[team] = { phase: S.phase, call: !!S.call, downs: S.downs || 0, sweeps: S.sweeps || 0, backup: !!S.backup };
+      const S = state.alarm[team], c = cur[team] = { phase: S.phase, call: !!S.call, downs: S.downs || 0, sweeps: S.sweeps || 0, backup: !!S.backup, reflexes: S.reflexes || 0, reflexCuts: S.reflexCuts || 0 };
       const w = was && (was[team] || REST);
       if (!w) continue;
       if (c.phase !== w.phase) out.events.push({ type: 'alarm:' + c.phase, team, from: w.phase, ...(S.cause ? { cause: S.cause } : {}) });
@@ -176,6 +206,9 @@ export function buildAlarm(E) {
       if (c.downs > w.downs) out.events.push({ type: 'alarm:cut', team });
       if (c.sweeps > w.sweeps) out.events.push({ type: 'alarm:sweep', team });
       if (c.backup && !w.backup) out.events.push({ type: 'alarm:backup', team });
+      // (the reflex: its window opening on a watcher, and that watcher put down in it)
+      if (c.reflexes > (w.reflexes || 0)) out.events.push({ type: 'alarm:reflex', team, ...(S.reflex ? { entity: S.reflex.by } : {}) });
+      if (c.reflexCuts > (w.reflexCuts || 0)) out.events.push({ type: 'alarm:reflex-cut', team });
     }
     out.prev.__alarm = cur;
     return out;

@@ -163,8 +163,12 @@ export function readInfiltration(v, at = 'infiltration') {
   });
   let alarm = null;
   if (v.alarm !== undefined) {
-    if (!isObj(v.alarm) || Object.keys(v.alarm).some((k) => !ALARM_KEYS.includes(k) || !Number.isFinite(v.alarm[k]) || v.alarm[k] < 0)) fail(`.alarm is { ${ALARM_KEYS.join(', ')} }: the garrison's numbers (seconds, a gain, metres)`);
-    alarm = { ...v.alarm };
+    // (`reflex`: true or { near?, hold? }, alarm.js: a watcher that sees the intruder up close gives it seconds in slow time
+    // to put it down before the alarm; the rest are the garrison's numbers)
+    const { reflex, ...nums } = isObj(v.alarm) ? v.alarm : {};
+    if (!isObj(v.alarm) || Object.keys(nums).some((k) => !ALARM_KEYS.includes(k) || !Number.isFinite(nums[k]) || nums[k] < 0)) fail(`.alarm is { ${ALARM_KEYS.join(', ')}, reflex? }: the garrison's numbers (seconds, a gain, metres)`);
+    if (reflex !== undefined && reflex !== true && !(isObj(reflex) && Object.keys(reflex).every((k) => ['near', 'hold'].includes(k) && Number.isFinite(reflex[k]) && reflex[k] > 0 && reflex[k] <= (k === 'hold' ? 10 : 20)))) fail('.alarm.reflex is true or { near?: metres (to 20), hold?: seconds (to 10) }: a guard that sees the hero this close gives it the seconds, in slow time, to put it down before the alarm');
+    alarm = { ...nums, ...(reflex ? { reflex: reflex === true ? {} : { ...reflex } } : {}) };
   }
   let backup = null;
   if (v.backup !== undefined) {
