@@ -16,7 +16,9 @@
  * torso shows: a dark one goes into the night), a pale trim (`Cuff`), so a bot's colour says it is a foe, and which, and
  * stands off a night's dark (the side map's contrast); a heavy plated in pale steel over a chest of its role colour and a
  * dark suit between.
- * THE GIMMICK says what it does, in its silhouette and its lit parts, each the class's move made visible:
+ * THE SHAPE tells one from another beside its colour (its suit's pieces, its bulk, its helm, its brief or skirt), and THE
+ * GIMMICK says what it does, in its silhouette and its lit parts, each the class's move made visible; its PATTERN is how
+ * it fights (below, at the roster):
  *
  *   walker   PATROL   duo; a beacon fin along its crown, lit (it goes its round)
  *   turret   GUNNER   mono on a scanning track; its arm a cannon, its bore lit (it aims, and fires)
@@ -28,8 +30,8 @@
  *
  *   BOT_FACES   { duo, mono }   the helm's words for each face (polygonizer/station-loft-adorn.js `helm`)
  *   BOT_LIVERY  the colours every bot shares
- *   BOTS        { <id>: { name, class, face, hue, signal, helm?, language?, heavy?, reads } }
- *   DRONES      { <id>: { name, class, unit, span, hue, reads } }   `unit` the groundforce card, `span` its metres across
+ *   BOTS        { <id>: { name, class, face, hue, signal, helm?, language?, mass?, heavy?, pattern?, reads } }
+ *   DRONES      { <id>: { name, class, unit, span, hue, pattern?, reads } }   `unit` the groundforce card, `span` its metres across
  *   BOT_HEIGHT  a bot's standing height (m): the hero's (Galaxy Boy's, on the herobot body)
  *   the spec a bot is made from: ./bot-spec.js (botSpec, botFaceFaults, droneUnit)
  *
@@ -59,21 +61,55 @@ const BEACON = Object.freeze({ crest: Object.freeze({ h: 0.09, w: 0.022, peak: 0
 const HORNS = Object.freeze({ horns: Object.freeze({ u: 0.72, a: 0.75, len: 0.13, r: 0.022, out: 1.1, up: 0.25, back: -0.9, bend: 0.25, group: 'Pec' }), brow: Object.freeze({ group: 'Armor' }) });
 const ANTENNAE = Object.freeze({ horns: Object.freeze({ u: 0.9, a: 0.55, len: 0.12, r: 0.008, out: 0.25, up: 1, back: 0.1, bend: 0.4, squash: Object.freeze([1, 1]), group: BOT_SIGNAL }) });
 
+// THE SHAPES: each bot's silhouette its own beside its colour, in the toy suit's words (armor/toy.js TOY_WORDS) and the
+// helm's: `language` the pieces it wears (the BRIEF its hips', a brief or a flared skirt), `mass` how far its volumes swell
+// (armor dials: 0.5 … 2), `helm` the helm's shape and its gimmick
+//   patrol   the plain one: the barrel, the balls, the brief, a round helm under its beacon
+//   gunner   top-heavy: big balls and a skirt flared under it like a gun's platform, its helm boxy and flat-topped
+//   rammer   swollen all over, knee caps and a neck guard, its helm low and wide under its horns
+//   spring   slight: no balls, no forearms, bare slim arms, knee caps for springs, a small domed helm
+// THE PATTERNS: what each does in a fight, its class's move tuned (`foe`: the move's own words, worlds/controllable/foe.js)
+// and its gun (`weapon`: the foe's gun's words, combat-ranged.js; a side map fires it as travelling rounds, side-map/cast.js)
+//   patrol   walks its stretch and fires a slow round ahead of it as it goes: jump it, or stomp it
+//   gunner   holds and fires a BURST of three: the third is the one jumped late into
+//   rammer   braces, then charges: a long brace, read and stepped over
+//   spring   bounds high and slow: under it, or over it on its way down
+//   bulldozer the rammer heavier: a shorter brace, a faster, longer charge
+//   bunker   lobs MORTAR rounds in pairs, arcs that burst where they land: keep moving
+//   wasp     weaves high and dives from far
+//   gnat     dives often, short and quick: one of a swarm
+const ROUND = Object.freeze({ crown: 0.95 });
+const BOXY = Object.freeze({ n: 3.4, crown: 0.45 });
+const LOW = Object.freeze({ n: 2.7, crown: 0.6, scale: 1.1 });
+const SMALL = Object.freeze({ crown: 1, scale: 0.92 });
+
 export const BOTS = Object.freeze({
-  patrol: Object.freeze({ name: 'Patrol bot', class: 'walker', face: 'duo', hue: '#f0a531', signal: '#ffd166', helm: BEACON, reads: 'two lit lenses, amber plates, a beacon fin lit along its crown: it walks its round' }),
-  gunner: Object.freeze({ name: 'Gunner bot', class: 'turret', face: 'mono', hue: '#e8502a', signal: '#ff6a3a', language: Object.freeze({ gun: 'R' }), reads: 'one lens on a track, orange plates, its right arm a fixed cannon, its bore lit: it aims and fires' }),
-  rammer: Object.freeze({ name: 'Rammer bot', class: 'charger', face: 'mono', hue: '#d23042', signal: '#ff4d5e', helm: HORNS, reads: 'one lens under a heavy brow, two red horns swept forward, red plates: it lowers its head and charges' }),
-  spring: Object.freeze({ name: 'Spring bot', class: 'hopper', face: 'duo', hue: '#e9c53a', signal: '#fff07a', helm: ANTENNAE, reads: 'two lit lenses, yellow plates, two springing antennae lit: it bounds' }),
+  patrol: Object.freeze({ name: 'Patrol bot', class: 'walker', face: 'duo', hue: '#f0a531', signal: '#ffd166', helm: Object.freeze({ ...ROUND, ...BEACON }),
+    pattern: Object.freeze({ foe: Object.freeze({ fire: true }), weapon: Object.freeze({ fireClass: 'sight', cooldown: 2.4 }), range: 11 }),
+    reads: 'two lit lenses, amber plates, a brief, a beacon fin lit along its round crown: it walks its round and fires ahead' }),
+  gunner: Object.freeze({ name: 'Gunner bot', class: 'turret', face: 'mono', hue: '#e8502a', signal: '#ff6a3a', helm: BOXY, language: Object.freeze({ gun: 'R', brief: 'skirt' }), mass: 1.25,
+    pattern: Object.freeze({ weapon: Object.freeze({ burst: 3, burstRof: 5, cooldown: 2.4 }) }),
+    reads: 'one lens on a track in a boxy helm, orange plates, big shoulders over a flared skirt, its right arm a fixed cannon: it fires in bursts of three' }),
+  rammer: Object.freeze({ name: 'Rammer bot', class: 'charger', face: 'mono', hue: '#d23042', signal: '#ff4d5e', helm: Object.freeze({ ...LOW, ...HORNS }), language: Object.freeze({ knees: 'cap', collar: 'band' }), mass: 1.45,
+    pattern: Object.freeze({ foe: Object.freeze({ rush: Object.freeze({ speed: 9, run: 14 }) }) }),
+    reads: 'one lens under a heavy brow in a low wide helm, two red horns swept forward, swollen plates, knee caps and a neck guard: it braces and charges' }),
+  spring: Object.freeze({ name: 'Spring bot', class: 'hopper', face: 'duo', hue: '#e9c53a', signal: '#fff07a', helm: Object.freeze({ ...SMALL, ...ANTENNAE }), language: Object.freeze({ pauldron: 'none', arms: 'none', knees: 'cap' }), mass: 0.8,
+    pattern: Object.freeze({ foe: Object.freeze({ hop: Object.freeze({ period: 1.15, air: 0.7, height: 1.6 }) }) }),
+    reads: 'two lit lenses in a small domed helm, two springing antennae lit, slight and bare-armed, knee caps for springs: it bounds high' }),
   // HEAVIES: the rammer and the gunner plated, at the elite rank in a brute's build
-  bulldozer: Object.freeze({ name: 'Bulldozer bot', class: 'charger', face: 'mono', hue: '#d23042', signal: '#ff4d5e', helm: HORNS, heavy: true, reads: 'the rammer plated in steel, in a brute\'s build' }),
-  bunker: Object.freeze({ name: 'Bunker bot', class: 'turret', face: 'mono', hue: '#e8502a', signal: '#ff6a3a', language: Object.freeze({ gun: 'R' }), heavy: true, reads: 'the gunner plated in steel, in a brute\'s build, a heavier cannon' }),
+  bulldozer: Object.freeze({ name: 'Bulldozer bot', class: 'charger', face: 'mono', hue: '#d23042', signal: '#ff4d5e', helm: Object.freeze({ ...LOW, ...HORNS }), language: Object.freeze({ knees: 'cap', collar: 'band' }), mass: 1.6, heavy: true,
+    pattern: Object.freeze({ foe: Object.freeze({ rush: Object.freeze({ speed: 12, run: 20, stun: 1.1 }) }) }),
+    reads: 'the rammer plated in steel, in a brute\'s build: a faster, longer charge' }),
+  bunker: Object.freeze({ name: 'Bunker bot', class: 'turret', face: 'mono', hue: '#e8502a', signal: '#ff6a3a', helm: BOXY, language: Object.freeze({ gun: 'R', brief: 'skirt', collar: 'band' }), mass: 1.45, heavy: true,
+    pattern: Object.freeze({ weapon: Object.freeze({ fireClass: 'lob', burst: 2, burstRof: 3, cooldown: 3 }) }),
+    reads: 'the gunner plated in steel, in a brute\'s build, a neck guard: it lobs mortar rounds in pairs' }),
 });
 export const BOT_IDS = Object.freeze(Object.keys(BOTS));
 
 export const DRONES = Object.freeze({
   // the strike drone: a swept delta, its engine burning aft, its red eye in its nose: it weaves overhead and dives
-  wasp: Object.freeze({ name: 'Wasp drone', class: 'swooper', unit: 'wasp', span: 1.4, hue: '#e8502a', reads: 'a swept orange delta, steel fins, its eye lit in its nose: it dives' }),
+  wasp: Object.freeze({ name: 'Wasp drone', class: 'swooper', unit: 'wasp', span: 1.4, hue: '#e8502a', pattern: Object.freeze({ foe: Object.freeze({ dive: Object.freeze({ altitude: 3.4, radius: 11, speed: 11 }) }) }), reads: 'a swept orange delta, steel fins, its eye lit in its nose: it dives' }),
   // the swarm drone: a lens of armour on a horseshoe of plasma, its eye across its nose
-  gnat: Object.freeze({ name: 'Gnat drone', class: 'swooper', unit: 'gnat', span: 1.2, hue: '#f0a531', reads: 'an amber lens on a ring of plasma, a steel dome, its eye lit across its nose: one of a swarm' }),
+  gnat: Object.freeze({ name: 'Gnat drone', class: 'swooper', unit: 'gnat', span: 1.2, hue: '#f0a531', pattern: Object.freeze({ foe: Object.freeze({ dive: Object.freeze({ altitude: 2.4, radius: 7, cooldown: 1.1 }) }) }), reads: 'an amber lens on a ring of plasma, a steel dome, its eye lit across its nose: one of a swarm' }),
 });
 export const DRONE_IDS = Object.freeze(Object.keys(DRONES));

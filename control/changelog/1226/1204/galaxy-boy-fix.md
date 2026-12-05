@@ -70,3 +70,14 @@ beside them, then a second screen with two words for the power.
 - **A helm may have one eye** (the helm's `visor: 'mono'`: one lens, bigger, centred, on an optional dark `track`). A
   **toy suit may wear a fixed gun** (`language.gun`: the arm cannon as the suit's own piece, which no buster swap puts
   away, a foe's; `cannon` stays the hero's buster). Unsaid, neither adds a byte.
+- **Each bot is told apart by its shape, not its colour alone.** Its suit's pieces, its bulk (the suit's `mass`), its
+  helm's shape and its hips (the brief, or a flared skirt) are its own. The patrol bot is the plain one: the brief and a
+  round helm. The gunner is top-heavy, with big shoulders over a skirt like a gun's platform and a boxy, flat-topped
+  helm. The rammer is swollen all over, with knee caps, a neck guard and a low, wide helm. The spring bot is slight and
+  bare-armed, with knee caps for springs and a small domed helm.
+- **Each fights in a pattern of its own** (a bot's or a drone's `pattern`: its class's move tuned and its gun; the stand
+  step's `machinePattern`). The patrol bot fires a slow round ahead of it as it walks. The gunner fires bursts of
+  three. The rammer braces long, then charges. The spring bot bounds high and slow. The bulldozer braces shorter and
+  charges faster and further. The bunker lobs mortar rounds in pairs that burst where they land. The wasp weaves high
+  and dives from far, and the gnat dives often, short and quick. The bot still plays the opening stage through them to
+  the boss.

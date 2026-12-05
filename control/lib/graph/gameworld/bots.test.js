@@ -5,7 +5,7 @@
 // the foe shelf stands a bot on two legs and a drone on wings, and refuses a skin it does not know.
 import { describe, it, expect } from 'vitest';
 import { BOTS, BOT_IDS, BOT_FACE_IDS, DRONES, DRONE_IDS, BOT_SIGNAL } from './bots.js';
-import { botSpec, botHelm, botFaceFaults, droneUnit } from './bot-spec.js';
+import { botSpec, botHelm, botFaceFaults, droneUnit, machinePattern } from './bot-spec.js';
 import { toySuit } from '../armor/toy.js';
 import { unitFigure } from '../groundforce/index.js';
 import { resolveFoe } from '../foes/resolve.js';
@@ -31,6 +31,28 @@ describe('the bots', () => {
     expect(P[BOT_SIGNAL]).toBe(BOTS[id].signal);
     // (warm: its hue on the red-yellow side, a > 0 or b > 0 and never the heroes' blue, b < 0 with a <= 0)
     expect(b > 0 || a > 0).toBe(true);
+  });
+  it('one bot\'s shape differs from another\'s beside its colour: its pieces, its bulk, its helm', () => {
+    // (one bot per class, its colours taken off: what is left must still tell them apart)
+    const ids = [...new Set(BOT_IDS.filter((id) => !BOTS[id].heavy).map((id) => BOTS[id].class))].map((c) => BOT_IDS.find((id) => BOTS[id].class === c && !BOTS[id].heavy));
+    const shapeOf = (id) => { const S = botSpec(id), { visorGroup: _v, ...helm } = S.adorn.with[0].signature; return JSON.stringify({ language: S.adorn.language, dials: S.adorn.dials, helm }); };
+    expect(new Set(ids.map(shapeOf)).size).toBe(ids.length);
+    // (and the brief: a walker wears one, unless its shape says a skirt)
+    expect(botSpec(ids.find((id) => BOTS[id].class === 'walker')).adorn.language.brief).toBeUndefined();
+  });
+  it('fights in its own pattern: its move\'s words over its class\'s, its gun\'s over its class\'s or its own', () => {
+    const at = (cls) => BOT_IDS.find((id) => BOTS[id].class === cls && !BOTS[id].heavy);
+    const stood = (id) => { const entry = { class: BOTS[id].class, skin: { bot: id } }; return machinePattern(entry, resolveFoe(entry)); };
+    // (a walker that fires as it walks: a gun of its own, its move told to fire)
+    const W = stood(at('walker'));
+    expect(W.rule.foe).toMatchObject({ move: 'pace', fire: true }); expect(W.weapon.fireClass).toBe('sight'); expect(W.weapon.damage).toBeGreaterThan(0);
+    // (a hopper's hop higher, its other words its class's)
+    const H = stood(at('hopper')), base = resolveFoe({ class: 'hopper', skin: { bot: at('hopper') } }).entity.rule.foe.hop;
+    expect(H.rule.foe.hop.height).toBeGreaterThan(base.height); expect(Object.keys(H.rule.foe.hop).sort()).toEqual(Object.keys({ ...base, ...BOTS[at('hopper')].pattern.foe.hop }).sort());
+    // (a turret's burst over its class's gun)
+    expect(stood(at('turret')).weapon).toMatchObject({ burst: 3 });
+    // (no pattern for a body that is no machine)
+    expect(machinePattern({ class: 'walker', skin: { species: 'frog' } }, resolveFoe({ class: 'walker' }))).toBeNull();
   });
   it('a gunner\'s cannon is fixed: the suit\'s own piece, not a buster', () => {
     const fixed = toySuit({ ornament: 1 }, {}, { gun: 'R' }).kit.map((k) => k.id), buster = toySuit({ ornament: 1 }, {}, { cannon: 'R' }).kit.map((k) => k.id);

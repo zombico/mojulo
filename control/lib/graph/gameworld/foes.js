@@ -70,7 +70,7 @@ import { isThrow } from '../foes/attacks.js';
 import { HERO } from '../foes/vocab.js';
 import { dressOrders } from '../foes/dress.js';
 import { isModelSkin } from '../foes/model.js';
-import { droneUnit } from './bot-spec.js';
+import { droneUnit, machinePattern } from './bot-spec.js';
 import { LEVEL_GOAL, PERSON } from './quick.js';
 import { gauntletIds } from './gauntlet.js';
 import { taskFoeIds } from './fights.js';
@@ -508,10 +508,12 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   // (a BEAST's blow at its zone too: its bite measured off its head on the page, gameworld/foe-blade.js; its way its card's)
   const beastZone = zoned && f.strike && !isPeople(p.entry) && !isModel(p.entry) && !isBot(p.entry) && !isDrone(p.entry) ? { zone: zoned.slot.zone, bite: 'head' } : null;
   const loadout = f.entity.rule.loadout ? { loadout: f.entity.rule.loadout.map((slot) => ({ ...slot, figure: fig, ...(zoned && slot.swing ? zoned.slot : {}), ...(beastZone && slot.strike === 'melee' && !slot.swing ? beastZone : {}) })) } : {};
-  const T = tune ?? {}, weapon = T.weapon ?? f.entity.weapon;
+  // (a machine's PATTERN, gameworld/bots.js: its move's words and its gun over its class's, under a game type's own tune)
+  const MP = machinePattern(p.entry, f);
+  const T = tune ?? {}, weapon = T.weapon ?? MP?.weapon ?? f.entity.weapon;
   const e = {
     id: p.id, team: T.team ?? 'foes',
-    rule: { ...f.entity.rule, ...b.rule, ...loadout, ...(zoned && (f.entity.rule.loadout ?? []).some((l) => l.swing) ? zoned.rule : {}), ...(more.rule || {}), ...(T.rule || {}), ...(gaitRouted(G) && !figure ? { gaitFit: true } : {}),
+    rule: { ...f.entity.rule, ...(MP?.rule ?? {}), ...b.rule, ...loadout, ...(zoned && (f.entity.rule.loadout ?? []).some((l) => l.swing) ? zoned.rule : {}), ...(more.rule || {}), ...(T.rule || {}), ...(gaitRouted(G) && !figure ? { gaitFit: true } : {}),
       // (a routed beast's own move POSED: its brace, its dive and its stun each a state, worlds/controllable/foe.js)
       ...(gaitRouted(G) && !figure && f.entity.rule.foe && !isPeople(p.entry) && !isModel(p.entry) && !isBot(p.entry) && !isDrone(p.entry) ? { foe: { ...f.entity.rule.foe, poses: true } } : {}) },
     ...(weapon ? { weapon: { ...weapon } } : {}),

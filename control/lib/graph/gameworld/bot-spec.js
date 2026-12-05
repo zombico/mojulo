@@ -8,6 +8,7 @@
  *   botFaceFaults(spec) → [says]   a face that shows a person's (a window), or whose eyes are not one or two lenses in
  *                     the signal
  *   droneUnit(id)    → the figure's `unit` words: { kind, cel: true, span, palette } (groundforce/ unitFigure)
+ *   machinePattern(entry, f) → { rule?, weapon? }   a bot's or a drone's pattern over its class's foe
  *
  * Pure.
  */
@@ -26,8 +27,9 @@ export function botHelm(id) {
   return { ...structuredClone(HEROBOT_HELM), signature: { ...structuredClone(keep), ...structuredClone(BOT_FACES[B.face].helm), ...structuredClone(B.helm ?? {}) } };
 }
 
-// the suit's pieces a bot keeps: the barrel, the balls, the forearms and the boots; the rest off (fewer, cleaner shapes)
-const SIMPLE = Object.freeze({ knees: 'none', collar: 'none', brief: 'none' });
+// the suit's pieces a bot keeps unless its shape says otherwise: the barrel, the balls, the forearms, the boots and the
+// brief; the knees and the collar off (fewer, cleaner shapes)
+const SIMPLE = Object.freeze({ knees: 'none', collar: 'none' });
 
 /** A bot as the hero door makes it. */
 export function botSpec(id) {
@@ -43,7 +45,7 @@ export function botSpec(id) {
   };
   return {
     ...spec, ...(B.heavy ? { cast: { pole: 'male', build: 'brute' } } : {}), hair: 'none',
-    adorn: { type: 'armor', style: 'herobot', dials: { ornament: 1 }, language: { ...SIMPLE, ...(B.language ?? {}) }, with: [botHelm(id)] }, palette,
+    adorn: { type: 'armor', style: 'herobot', dials: { ornament: 1, ...(B.mass ? { mass: B.mass } : {}) }, language: { ...SIMPLE, ...(B.language ?? {}) }, with: [botHelm(id)] }, palette,
   };
 }
 
@@ -67,4 +69,21 @@ export function droneUnit(id) {
   if (!D) throw new Error(`bots: no drone '${id}' (${DRONE_IDS.join(', ')})`);
   const L = BOT_LIVERY;
   return { kind: D.unit, cel: true, span: D.span, palette: { hull: D.hue, hull2: L.steel, accent: L.trim, dark: L.dark } };
+}
+
+/** A machine's PATTERN as the foe it stands (gameworld/foes.js standFoe): its row's `pattern` over its class's resolved
+ * entity (`f`, foes/resolve.js): `rule` its move's words merged into its own (`foe`, each move's object over the class's)
+ * and its `range`; `weapon` its gun's words over its class's gun, or a gun of its own (a slow round, its class's damage)
+ * where its class has none. Null for an entry that is no machine, or a machine with no pattern. */
+export function machinePattern(entry, f) {
+  const sk = entry?.skin, R = sk?.bot !== undefined ? BOTS[sk.bot] : sk?.drone !== undefined ? DRONES[sk.drone] : null, P = R?.pattern;
+  if (!P) return null;
+  const base = f.entity.rule.foe ?? {};
+  const foe = P.foe ? Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(P.foe)])].map((k) => {
+    const a = base[k], b = P.foe[k];
+    return [k, b === undefined ? a : a && typeof a === 'object' && typeof b === 'object' ? { ...a, ...b } : b];
+  })) : null;
+  const rule = { ...(foe ? { foe } : {}), ...(P.range ? { range: P.range } : {}) };
+  const weapon = P.weapon ? { ...(f.entity.weapon ?? { fireClass: 'sight', damage: f.toll.damage }), ...P.weapon } : null;
+  return { ...(Object.keys(rule).length ? { rule } : {}), ...(weapon ? { weapon } : {}) };
 }
