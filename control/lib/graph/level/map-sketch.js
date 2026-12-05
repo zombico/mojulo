@@ -94,7 +94,7 @@ const fail = (m) => new Error(`level: ${m}`);
 
 // THE SCENARIO (`scenario`, in place of a concept): the level beat by beat, each beat whole in one place: where it stands
 // (its segment, and its tile there), what it is, its one line, its foes or its find, what it teaches, how it feels (its
-// `pace`), whether winning it opens the page's ways out (`opens`) and whether it comes only once another is won (`after`). Read into the concept (the journey) and a mark per
+// `pace`), whether winning it opens the page's ways out (`opens`) and whether it comes only once another is won (`after`), whether its foes stand as written (`own`). Read into the concept (the journey) and a mark per
 // beat on its tile (its `beat` the id), so what reads a concept and its marks reads it unchanged, and nothing pairs a
 // beat with a mark by its kind or its order.
 export const SCENARIO_KINDS = Object.freeze(['arrival', 'vista', 'meet', 'fight', 'traverse', 'find', 'rest', 'secret', 'climb', 'climax']);
@@ -106,7 +106,7 @@ function readScenario(sc, segs, n, segments, at) {
   for (const k of Object.keys(sc)) if (!['pitch', 'beats'].includes(k)) throw fail(`${at}.${k} is not a scenario's word (pitch, beats)`);
   if (sc.pitch !== undefined && typeof sc.pitch !== 'string') throw fail(`${at}.pitch is the level in a sentence`);
   if (!Array.isArray(sc.beats) || !sc.beats.length) throw fail(`${at}.beats is the level's beats in order: [{ id, at, tile?, kind, say, foes?, item?, teach?, faces?, pace?, opens?, after? }]`);
-  const KEYS = ['id', 'at', 'tile', 'kind', 'say', 'foes', 'item', 'teach', 'faces', 'pace', 'opens', 'after'];
+  const KEYS = ['id', 'at', 'tile', 'kind', 'say', 'foes', 'item', 'teach', 'faces', 'pace', 'opens', 'after', 'own'];
   sc.beats.forEach((b, i) => {
     const w = `${at}.beats[${i}]`;
     if (!isObj(b)) throw fail(`${w} is { id, at, tile?, kind, say, … }`);
@@ -119,6 +119,9 @@ function readScenario(sc, segs, n, segments, at) {
     if (b.item !== undefined && (typeof b.item !== 'string' || !['find', 'secret'].includes(b.kind))) throw fail(`${w}.item is a find's (or a secret's): what is picked up, in words`);
     if (b.pace !== undefined && !PACES.includes(b.pace)) throw fail(`${w}.pace is ${PACES.join(', ')}: how the beat feels`);
     if (b.opens !== undefined && (b.opens !== true || !b.foes)) throw fail(`${w}.opens is true on a beat with foes: winning it opens its page's ways out`);
+    // (a fight AS WRITTEN, `own`: its foes are the ones it names, and nothing the casting call or a world adds joins it,
+    // gameworld/foe-casting.js a family's extras, artesia.js ceresBand)
+    if (b.own !== undefined && (b.own !== true || !b.foes)) throw fail(`${w}.own is true on a beat with foes: its foes as written, nothing added to them`);
     // (a fight that COMES when another is won: its foes are not there until then, gameworld/foes.js hostileCast)
     if (b.after !== undefined) {
       const first = sc.beats.slice(0, i).find((x) => isObj(x) && x.id === b.after);

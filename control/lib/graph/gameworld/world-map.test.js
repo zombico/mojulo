@@ -377,9 +377,11 @@ describe('a block written on the world map', () => {
     const beats = g.sketch.scenario.beats, ids = beats.filter((b) => b.at === 'C').map((b) => b.id);
     expect(beats.find((b) => b.id === 'c-top')).toMatchObject({ kind: 'vista', tile: [0, 3], say: 'The top' });
     expect(ids.indexOf('c-top')).toBeGreaterThan(ids.indexOf('gate-fight'));
-    expect(beats.find((b) => b.id === 'gate-fight').foes).toEqual({ elite: 1, grunt: 2 });
+    // (the captain a mini-boss with his band, the fight as written: nothing joins it)
+    expect(beats.find((b) => b.id === 'gate-fight')).toMatchObject({ foes: { captain: 1, grunt: 2 }, own: true });
     // (none written, none asked: the map as it was)
     expect(L0.glyphs.sketch.scenario.beats.find((b) => b.id === 'gate-fight').foes).toEqual({ elite: 1 });
+    expect(L0.glyphs.sketch.scenario.beats.find((b) => b.id === 'gate-fight').own).toBeUndefined();
   });
   it('refuses a gate off the way or off its terrace, a way that climbs two steps, the village, a top off the way', () => {
     const w = (C, more = {}) => () => worldMapLevel({ n: 4, opening: false, written: { C }, ...more });

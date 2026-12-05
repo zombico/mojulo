@@ -97,10 +97,10 @@ import { FOE_WALKS } from './foe-families.js';
 import { struckBody, struckMoves, solidOf, foeCollide } from './struck.js';
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
-const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon', 'downs', 'hp'];
+const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon', 'downs', 'hp', 'lantern'];
 // the entry as the foe resolver takes it (its disposal is the gameworld's: vanish.js; what it calls, the bestiary's; a
 // boss of the boss shelf it stands as, its own)
-const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, walk, hp, ...spec }) => spec;
+const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, walk, hp, lantern, ...spec }) => spec;
 /** A foe that stands as a BOSS OF THE BOSS SHELF (`vehicle`: a row of boss/vehicles.js drawn as a beast, the hydra; or
  * `dragon`: one of boss/dragons.js, its fight on four legs and then risen): the director fights it
  * (worlds/controllable/boss.js), its figure built by the page (gameworld/beast-boss.js), its own class and skin only what
@@ -204,7 +204,9 @@ export function readBestiary(F) {
     // (how it walks, a person's or a kin's: one of the walk styles, gameworld/foe-families.js FOE_WALKS)
     if (e.walk !== undefined && !FOE_WALKS[e.walk]) throw new Error(`${at}.walk is how it walks: ${Object.keys(FOE_WALKS).join(', ')}`);
     if (e.hp !== undefined && !(Number.isFinite(e.hp) && e.hp > 0 && e.hp <= 100000)) throw new Error(`${at}.hp is its health as the game plays it, a number over 0`);
-    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.downs !== undefined ? { downs: e.downs } : {}), ...(e.hp !== undefined ? { hp: e.hp } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.walk !== undefined ? { walk: e.walk } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) };
+    // (a LANTERN hung behind its shoulder, the light in it this colour: scene/channels/controllable/lantern.js)
+    if (e.lantern !== undefined && !(typeof e.lantern === 'string' && /^#[0-9a-f]{6}$/i.test(e.lantern))) throw new Error(`${at}.lantern is the colour of the light in a lantern hung behind its shoulder ('#rrggbb')`);
+    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.downs !== undefined ? { downs: e.downs } : {}), ...(e.hp !== undefined ? { hp: e.hp } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.walk !== undefined ? { walk: e.walk } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) , ...(e.lantern !== undefined ? { lantern: e.lantern } : {}) };
   }
   // (what a summoner calls: read once every entry is known)
   for (const [id, e] of Object.entries(F)) {
@@ -428,7 +430,14 @@ const walkedOn = (F) => {
   return F.clips?.turn && !F.clips.walk ? { ...F, clips: { ...F.clips, walk: F.clips.turn } } : F;
 };
 
-function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } = {}) {
+// (a foe that carries a LANTERN behind its shoulder, its entry's `lantern`: its figure says it, behind the shoulder away
+// from its weapon hand, and the page hangs it)
+function figureFor(G, C, part, id, eid, entry, f, opts = {}) {
+  const had = part.figures[id], out = figureFor0(G, C, part, id, eid, entry, f, opts);
+  if (entry.lantern && !had && part.figures[id]) part.figures[id] = { ...part.figures[id], lantern: { colour: entry.lantern, side: entry.skin?.gear?.right ? 'L' : 'R' } };
+  return out;
+}
+function figureFor0(G, C, part, id, eid, entry, f, { ref = null, figure = null } = {}) {
   // (and a thrower's THROW, a card's: its `throw` state the throw it was made with, foes/attacks.js; worlds/controllable/mind.js
   // plays it before its round leaves)
   const throwWord = isThrow(f.attack.way) ? f.attack.way : null;

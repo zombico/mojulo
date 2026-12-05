@@ -249,7 +249,14 @@ describe('the approach', () => {
     const fights = (id) => W.levels[id].glyphs.sketch.scenario.beats.filter((b) => b.foes).map((b) => b.foes.grunt ?? 0);
     expect(fights(APPROACH.id).slice(0, 2)).toEqual([...CERES_BAND.ambush]);
     // (each over the casting call's own count: the climax keeps its dragon alone)
-    expect(fights(REGIONS[0].id).every((n) => n === 0 || n >= 3)).toBe(true);
+    const own = (id) => W.levels[id].glyphs.sketch.scenario.beats.filter((b) => b.foes && !b.own).map((b) => b.foes.grunt ?? 0);
+    expect(own(REGIONS[0].id).every((n) => n === 0 || n >= 3)).toBe(true);
+    // (but the drowned ruins' captain as written: a mini-boss, the same orc, and his two, nothing joining them, no
+    // family monster and no two more)
+    const gate = W.levels[REGIONS[0].id].glyphs.sketch.scenario.beats.find((b) => b.id === 'gate-fight');
+    expect([gate.foes, gate.own]).toEqual([{ captain: 1, grunt: 2 }, true]);
+    expect(W.foes.captain).toEqual({ ...CERES_ELITE, rank: 'miniboss', lantern: RAMBA.glow.colour });
+    expect(W.levels[REGIONS[0].id].foes.from).toContain('captain');
     const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
     const g = m.entities.filter((e) => e.team === 'foes');
     expect([g.length, g.filter((e) => !e.dormant).length]).toEqual([CERES_BAND.ambush[0] + CERES_BAND.ambush[1], CERES_BAND.ambush[0]]);

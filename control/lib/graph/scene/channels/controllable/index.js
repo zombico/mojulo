@@ -1,4 +1,5 @@
 import { flailDragScript } from './flail-drag.js';
+import { lanternScript } from './lantern.js';
 import { b64, safeJson } from '../../emit-util.js';
 import { packRigMesh } from '../../../figures/rig-bake.js';
 import { emissionSource } from '../../../worlds/controllable/compose.js';
@@ -1252,6 +1253,9 @@ function __updateGearLines() {
   // a DRAGGED FLAIL (flail-drag.js: a figure's `drag`, its weapon's chain and ball the page's, swung, dragged and
   // sparking) — emitted only when some figure says one.
   const figDrag = Object.values(figures || {}).some((f) => f && f.drag);
+  // a LANTERN hung behind a shoulder (lantern.js: a figure's `lantern`, swung, glowing, broken into motes when its bearer
+  // falls) — emitted only when some figure carries one.
+  const figLantern = Object.values(figures || {}).some((f) => f && f.lantern);
   // and its FIDELITY (car-designer/juice.js RIG_FIDELITIES: a voxel venue's cubes, a banded one's cel discs, the seventh
   // generation's bloom) — emitted only when some figure's juice names one.
   const figHasJuiceFid = figHasJuice && Object.values(figures || {}).some((f) => f && f.rig && f.juice && f.juice.fidelity);
@@ -3470,7 +3474,7 @@ function __applyWeaponShow(e, rigFig) {
 // (only when the mesh is first hidden), so it fires once per break. Bodies with no shield are untouched.
 // The reverse edge re-shows it: respawnEntity reforges the shield (shieldBroken back to false), so a
 // fresh life spawns in carrying its shield again instead of fighting the rest of the match bare.
-${figDrag ? flailDragScript() : ''}function __applyShieldBreak(e, rigFig) {
+${figDrag ? flailDragScript() : ''}${figLantern ? lanternScript() : ''}function __applyShieldBreak(e, rigFig) {
   if (rigFig.__shieldMesh === undefined) {   // cache once (null when the body has no shield bone)
     const si = rigFig.fig.bones.findIndex((b) => b.id === 'shield');
     rigFig.__shieldMesh = si >= 0 ? rigFig.boneMeshes[si] : null;
@@ -3546,7 +3550,7 @@ ${orbSync}  // POLYGOMER body (platformer.plan.md P2): a rig-less baked mesh. Fa
     return;
   }
   const rigFig = m.userData && m.userData.rigFig;
-  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt); __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''} return; }
+  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt); __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''}${figLantern ? ' __lantern(e, m, rigFig, dt);' : ''} return; }
   const fig = m.userData && m.userData.fig;
   if (fig) {
     m.rotation.set(0, 0, e.transform.heading + fig.yaw);

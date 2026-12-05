@@ -52,7 +52,10 @@
  *                                             way a step a tile at most); `top` [row, col] a VISTA at its high place,
  *                                             said `say`, after its fight (a story's end can stand there). Not the
  *                                             village's or the town's, which lay their own. `captain`: the foes
- *                                             who stand with the first zone's captain ({ grunt: 2 }), its guard
+ *                                             who stand with the first zone's captain ({ grunt: 2 }), its guard;
+ *                                             the captain then a MINI-BOSS (the foe kind `captain`: the elite's body
+ *                                             at a mini-boss's rank, foe-casting.js) and the fight as written, `own`
+ *                                             (nothing joins it)
  *   wildsLevel({ landscape?, at? })           → a PARTY RPG's wilds (compose.js, a turn-based round's second ring):
  *                                             the same blocks, a stretch of them walked out from the town, a block a
  *                                             page (zoned), each laid by its template; a pack on each block's way past the first
@@ -340,7 +343,7 @@ export function worldMapLevel({ n = 3, landscape = 'meadow', roles = ['grunt', '
     { id: 'climb', at: C, tile: inOf(C), kind: 'climb', say: `Climb to ${key[C].name}`, pace: 'tension' },
     { id: 'gate-fight', at: C, tile: mid, kind: 'climax', say: `What holds ${key[C].name} waits at its heart`, foes: climax ?? { [boss]: 1 }, pace: 'peak' });
   else {
-    beats.push({ id: 'gate-fight', at: C, tile: heart(C), kind: 'fight', say: `The first zone's captain holds ${key[C].name}`, foes: { [elite]: 1, ...(captain ?? {}) }, pace: 'peak', opens: true },
+    beats.push({ id: 'gate-fight', at: C, tile: heart(C), kind: 'fight', say: `The first zone's captain holds ${key[C].name}`, foes: captain ? { captain: 1, ...captain } : { [elite]: 1 }, ...(captain ? { own: true } : {}), pace: 'peak', opens: true },
       ...(findAt(C) ? [{ id: 'ruins-find', at: C, tile: findAt(C), kind: 'find', say: `The captain's spoils in ${key[C].name}: a healing draught`, item: 'healing draught', pace: 'rest' }] : []));
     // (THE PLAINS: open land a road runs straight across, ridden; a band beside the road, off it, fought or ridden past:
     // it holds no way shut)

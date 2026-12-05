@@ -114,8 +114,21 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
   most, and `top` is a vista at its high place, after its fight. Lagoona's ruins are written so: the way in from the shore
   road to the old temple floor at the block's heart, where the captain stands with two of his band (`captain`), then a
   stair of ways up to the top, 9 m over the floor, and the way on south.
-- In progress: the captain's fight as written (today the family's monster and Ceres's two more goblins still join it),
-  his lantern lit Ramba's blue, the heart pieces. Found 12-05: a gen-7 page ships the painted map it hides (about a
+- **The captain's fight as written, and Ramba in his lantern.**
+  - **A fight as written** (`level/map-sketch.js` a beat's `own: true`, on a beat with foes): its foes are the ones it
+    names. A routed family's own foes (`foe-casting.js` extras) and Ceres's two more goblins (`ceresBand`) pass it by.
+  - **A captain on a map** (`world-map.js` `captain`, the foe kind `captain`): where a world map names the first zone's
+    captain's band, the gate fight is `{ captain: 1, ...band }`, as written. The casting call stands the captain as the
+    elite's body at a mini-boss's rank, so his health and poise are a mini-boss's. A map with no `captain` is as it was.
+  - **A lantern on a held weapon** (a foe entry's `lantern: '#rrggbb'`, on a foe that holds a weapon; its figure's
+    `lantern`, `scene/channels/controllable/lantern.js`): a small iron lantern on a short chain from the weapon's
+    higher end (a staff's head held up), swinging as the hand moves, a light of that colour burning in it with a soft
+    glow. When its bearer falls it breaks, and its light goes up out of it in motes. A page whose figures carry none
+    carries none of its script.
+  - **Lagoona's drowned ruins**: the captain, Ceres's orc with the spiked staff at a mini-boss's health (72 where an
+    elite has 42 on the built page), with his two goblins and nothing more; the lantern on his staff burns Ramba's blue,
+    and breaks as he falls, as Ramba is freed.
+- In progress: the heart pieces. Found 12-05: a gen-7 page ships the painted map it hides (about a
   quarter of the coast road's page), and draws it until its own land is up. No glider: the hero has none today (her page lowers no glide), and no way
   in the world needs one.
 - **Gates.**

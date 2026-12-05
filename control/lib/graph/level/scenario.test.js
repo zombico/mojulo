@@ -43,6 +43,10 @@ describe('a scenario read', () => {
     bad({ id: 'a', at: 'A', kind: 'fight', say: 'x', tile: [0, 0] }, /is a fight: its foes/);
     bad({ id: 'a', at: 'A', kind: 'find', say: 'x', item: 'y' }, /a find stands on a tile/);
     bad({ id: 'a', at: 'A', kind: 'traverse', say: 'x', opens: true }, /opens is true on a beat with foes/);
+    bad({ id: 'a', at: 'A', kind: 'traverse', say: 'x', own: true }, /own is true on a beat with foes/);
+    bad({ id: 'a', at: 'A', kind: 'fight', say: 'x', tile: [0, 0], foes: { bandit: 2 }, own: 'yes' }, /own is true on a beat with foes/);
+    // (a fight as written, `own`, reads)
+    expect(() => readSketch({ scenario: { beats: [{ id: 'a', at: 'A', kind: 'fight', say: 'x', tile: [0, 0], foes: { bandit: 2 }, own: true }] } }, G.plan)).not.toThrow();
     bad({ id: 'a', at: 'A', kind: 'traverse', say: 'x', pace: 'frantic' }, /pace is calm, tension, peak, rest/);
     bad({ id: 'a', at: 'A', kind: 'dance', say: 'x' }, /kind is arrival, vista, meet, fight/);
     expect(() => readSketch({ scenario, concept: { journey: [] } }, G.plan)).toThrow(/a scenario or as a concept, not both/);

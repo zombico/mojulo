@@ -356,10 +356,10 @@ export const ARTESIA_WARDROBE = deepFreeze({
  * CERES'S BANDS: an action game's fodder, cut through in strings. Its goblins stand at 50 health (`hp`,
  * gameworld/foes.js: three cuts of her sword, a whole string, the forehand, the backhand and the overhead), the coast
  * road's ambush stands three and four more come after them, and each of Lagoona's fights with grunts stands two more of
- * them. Armed with the room's kit (ceresWorld's `arsenal`), a goblin's health is measured in the kit's strings
+ * them, but a fight as written (`own`: the drowned ruins' captain and the two with him). Armed with the room's kit (ceresWorld's `arsenal`), a goblin's health is measured in the kit's strings
  * (arsenal.js armLevel, foeHealth): one whole string, the same three cuts on the kit's scale; the 50 stands where the
  * creator writes no arsenal. Its elite is pinned (CERES_ELITE): the goblins' orc captain with his spiked staff, a patrol that mauls, whatever
- * the casting call would choose. Laid over the casting call (pitch-start.js).
+ * the casting call would choose; the drowned ruins' captain the same orc at a mini-boss's rank (the map's `captain`). Laid over the casting call (pitch-start.js).
  */
 // (and how they fight: as a band, foes.js readBand, on every level they stand on: two press in at a time, the rest
 // ringed round her and spaced, each aware of her within 20 m whichever way it faces, what one sees the fight sees; on
@@ -367,9 +367,11 @@ export const CERES_BAND = Object.freeze({ hp: 50, ambush: Object.freeze([3, 4]),
 export const CERES_ELITE = deepFreeze({ class: 'patrol', rank: 'elite', skin: { people: 'orc', gear: { right: { item: 'staff', style: 'grave', parts: { hilt: 'arm', end: 'spiked' }, laws: 2 } }, pack: { style: 'raiders', colourway: 'bone' } }, attack: 'maul', walk: 'march' });
 export function ceresBand(world) {
   const cast = world.foes ? Object.fromEntries(Object.entries(world.foes).map(([id, e]) => [id, e && e.skin?.people === 'goblin' && e.hp === undefined ? { ...e, hp: CERES_BAND.hp } : e])) : world.foes;
-  const foes = cast && cast.elite ? { ...cast, elite: structuredClone(CERES_ELITE) } : cast;
+  // (the elite pinned, and the drowned ruins' captain the same orc at a mini-boss's rank, Ramba shut in the lantern hung
+  // behind his shoulder: its light Ramba's blue, broken when the captain falls)
+  const foes = cast && cast.elite ? { ...cast, elite: structuredClone(CERES_ELITE), ...(cast.captain ? { captain: { ...structuredClone(CERES_ELITE), rank: 'miniboss', lantern: RAMBA.glow.colour } } : {}) } : cast;
   const R = REGIONS[0].id, L = world.levels?.[R], beats = L?.glyphs?.sketch?.scenario?.beats;
-  const more = Array.isArray(beats) ? beats.map((b) => (b.foes?.grunt && b.kind !== 'climax' ? { ...b, foes: { ...b.foes, grunt: b.foes.grunt + CERES_BAND.more } } : b)) : null;
+  const more = Array.isArray(beats) ? beats.map((b) => (b.foes?.grunt && b.kind !== 'climax' && !b.own ? { ...b, foes: { ...b.foes, grunt: b.foes.grunt + CERES_BAND.more } } : b)) : null;
   const levels0 = more ? { ...world.levels, [R]: { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: more } } } } } : world.levels;
   // (each level's foes a band, unless it writes its own)
   const banded = (id, LF) => (LF === undefined || (LF && typeof LF === 'object' && LF.band !== undefined) ? LF : { ...(LF === true ? {} : LF), band: { ...CERES_BAND.band } });
