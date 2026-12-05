@@ -83,6 +83,7 @@ import { pageLight, shadowToLight, skyEnv, BLOOM_LEVELS } from './page-light.js'
 import { collectHotFaces, hotFacesScript } from './channels/hot-faces.js';
 import { hydraulicsScript } from './channels/hydraulics.js';
 import { flamesScript } from './channels/flames.js';
+import { pixelLensBlock } from './pixel-lens.js';
 import { crystalChannelScript } from './channels/crystal.js';
 import { resolveAquaLook } from '../materials/aqua-look.js';
 import { metalChannelScript, metalChannelInputs } from './channels/metal.js';
@@ -1010,6 +1011,8 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // a level whose seats join by lobby (channels/seat-lobby.js): who plays, before the level starts; never on a capture run
   // a split screen (a world's seats.frame: a view a seat, channels/controllable/index.js __splitViews)
   const splitScreen = !!(seats && seats.frame === 'split' && Array.isArray(entities) && entities.some((e) => e && e.pilotable));
+  // the pixel lens (scene/pixel-lens.js) over a page with one view; a split page keeps the plain pixel look
+  const pixelLens = !!(pixel && pixel.lens) && !splitScreen;
   const seatLobbyBlock = hasControllableSeatsLobby(seats, entities) && !capture ? seatLobbyScript({ max: Math.min(4, seats.max ?? (seats.turns ? 2 : seats.bodies.length + 1 + Object.keys(seats.crew || {}).length), seats.turns ? 4 : seats.bodies.length + 1 + Object.keys(seats.crew || {}).length) }) : '';
   // a flown craft's speed in the world round it (scene/channels/speed-fx.js): speed lines in the air, dust in space
   const speedfxBlock = speedfx && !capture ? speedFxScript(speedfx) : '';
@@ -1263,7 +1266,8 @@ scene.add(__eQuad${i});${fxDepth ? ` __fxQuads.push(__eQuad${i});` : ''}
   // THE PIXEL BUDGET: a page played live (the controllable channel: its pilot is the page's own pick), never a capture
   // (its frame is its size), a headset's (its own) or the pixel look's (its own density). Every other page keeps its bytes
   const pixelBudget = !!(hasControllable && !capture && !xrCfg && !pixel);
-  const controllableBlock = hasControllable ? controllableChannelScript(entityList, camera, packedFigures, { exposeBodies: !!capture || talkFaces || !!fxNorm || !!(fire && Array.isArray(fire.sources) && fire.sources.some((x) => x.follow && Number.isFinite(x.char))) || (hasEvents && events.cast === true && (statusElements(events).length > 0 || transitKinds(events).length > 0 || bodiesWanted(events))) || (hasEvents && (events.wreck === true || events.layer0 === true || Array.isArray(events.arrive))), pilot, spectate, ai, colliders, breakables, breakPieces, ...(loose ? { loose } : {}), ...(heave ? { heave } : {}), ...(drivers ? { drivers } : {}), ...(shipSea ? { shipSea } : {}), ...(rupa ? { rupa } : {}), hangar, match, shadows, smoke, wreckExplodes, tutorial, aiDifficulty, lock, commander, key: shadowKey, toonInk: toonInkCfg, driveSurface, ...(screen ? { touch: true, ...(courseTouch ? { courseTouch } : {}), ...(manaHudBlock ? { touchView: 'mana' } : {}) } : {}), ...(runner ? { runner } : {}), ...(roll ? { roll, rollWaits: !!game } : {}), ...(seats ? { seats, ...(hasEvents && Array.isArray(events.sources) && events.sources.some((x) => x && x.seatUse) ? { seatUses: true } : {}) } : {}), gearGranted: !!(game && game.powers && Object.values(game.powers.grants || {}).some((g) => g && g.gear)), ...(game && game.powers && Object.values(game.powers.grants || {}).some((g) => g && g.vayo) ? { vayoGranted: true } : {}), ...(formSun ? { formSun, ...(form && form.land ? { formLand: true } : {}) } : {}), ...(form && form.land && form.land.lean ? { landHold: true } : {}), ...(tempo ? { tempo } : {}), ...(keying ? { keying } : {}), ...(styleMeter ? { styleMeter } : {}), ...(xrCfg ? { xr: true } : {}), ...(hasEvents && events.rpg && typeof events.rpg === 'object' ? { acts: true } : {}), ...(hasEvents && events.rpg && typeof events.rpg === 'object' && events.rpg.rules?.stage === 'backdrop' ? { backdrop: true } : {}), ...(hasEvents && triggersIn(events) ? { trigger: true } : {}), ...(hasEvents && walksFinding(events) ? { routeFind: true } : {}), ...(hasEvents && glides(events) ? { glide: true } : {}), ...(!capture && Object.values(packedFigures || {}).some((f) => f && f.wake) ? { wake: { air: !(form && form.land && form.land.sky && form.land.sky.void) } } : {}), ...(hasEvents && events.fxStyle && typeof events.fxStyle === 'object' && events.fxStyle.flow ? { flow: true } : {}), ...(fire && fire.gusts && Array.isArray(fire.sources) && fire.sources.length ? { gusts: true } : {}), ...(knock ? { knock } : carriesKnock(entityList, events, game) ? { knock: { attacks: true } } : {}), ...(stillBodies ? { stills: true } : {}), ...(form && form.room && form.room.place ? { place: form.room.place } : {}), ...(Array.isArray(veils) && veils.length ? { veils } : {}), ...(Array.isArray(barriers) && barriers.length ? { barriers } : {}), ...(heldGates && typeof heldGates === 'object' ? { heldGates } : {}), ...(trees && typeof trees === 'object' ? { trees } : {}), ...(explored && typeof explored === 'object' ? { explored } : {}), ...(stairZones ? { stairs: stairZones } : {}), ...(form && form.room && form.room.figures ? { roomLit: true } : {})  }) : '';
+  const compileAhead = !!(hasControllable && !capture && !xrCfg);   // (a game's shaders built before its first frame: __mojLoop)
+  const controllableBlock = hasControllable ? controllableChannelScript(entityList, camera, packedFigures, { exposeBodies: !!capture || pixelLens || talkFaces || !!fxNorm || !!(fire && Array.isArray(fire.sources) && fire.sources.some((x) => x.follow && Number.isFinite(x.char))) || (hasEvents && events.cast === true && (statusElements(events).length > 0 || transitKinds(events).length > 0 || bodiesWanted(events))) || (hasEvents && (events.wreck === true || events.layer0 === true || Array.isArray(events.arrive))), pilot, spectate, ai, colliders, breakables, breakPieces, ...(loose ? { loose } : {}), ...(heave ? { heave } : {}), ...(drivers ? { drivers } : {}), ...(shipSea ? { shipSea } : {}), ...(rupa ? { rupa } : {}), hangar, match, shadows, smoke, wreckExplodes, tutorial, aiDifficulty, lock, commander, key: shadowKey, toonInk: toonInkCfg, driveSurface, ...(screen ? { touch: true, ...(courseTouch ? { courseTouch } : {}), ...(manaHudBlock ? { touchView: 'mana' } : {}) } : {}), ...(runner ? { runner } : {}), ...(roll ? { roll, rollWaits: !!game } : {}), ...(seats ? { seats, ...(hasEvents && Array.isArray(events.sources) && events.sources.some((x) => x && x.seatUse) ? { seatUses: true } : {}) } : {}), gearGranted: !!(game && game.powers && Object.values(game.powers.grants || {}).some((g) => g && g.gear)), ...(game && game.powers && Object.values(game.powers.grants || {}).some((g) => g && g.vayo) ? { vayoGranted: true } : {}), ...(formSun ? { formSun, ...(form && form.land ? { formLand: true } : {}) } : {}), ...(form && form.land && form.land.lean ? { landHold: true } : {}), ...(tempo ? { tempo } : {}), ...(keying ? { keying } : {}), ...(styleMeter ? { styleMeter } : {}), ...(xrCfg ? { xr: true } : {}), ...(hasEvents && events.rpg && typeof events.rpg === 'object' ? { acts: true } : {}), ...(hasEvents && events.rpg && typeof events.rpg === 'object' && events.rpg.rules?.stage === 'backdrop' ? { backdrop: true } : {}), ...(hasEvents && triggersIn(events) ? { trigger: true } : {}), ...(hasEvents && walksFinding(events) ? { routeFind: true } : {}), ...(hasEvents && glides(events) ? { glide: true } : {}), ...(!capture && Object.values(packedFigures || {}).some((f) => f && f.wake) ? { wake: { air: !(form && form.land && form.land.sky && form.land.sky.void) } } : {}), ...(hasEvents && events.fxStyle && typeof events.fxStyle === 'object' && events.fxStyle.flow ? { flow: true } : {}), ...(fire && fire.gusts && Array.isArray(fire.sources) && fire.sources.length ? { gusts: true } : {}), ...(knock ? { knock } : carriesKnock(entityList, events, game) ? { knock: { attacks: true } } : {}), ...(stillBodies ? { stills: true } : {}), ...(form && form.room && form.room.place ? { place: form.room.place } : {}), ...(Array.isArray(veils) && veils.length ? { veils } : {}), ...(Array.isArray(barriers) && barriers.length ? { barriers } : {}), ...(heldGates && typeof heldGates === 'object' ? { heldGates } : {}), ...(trees && typeof trees === 'object' ? { trees } : {}), ...(explored && typeof explored === 'object' ? { explored } : {}), ...(stairZones ? { stairs: stairZones } : {}), ...(form && form.room && form.room.figures ? { roomLit: true } : {})  }) : '';
   // the headset: on a page with a controllable channel it drives the pilot (channels/xr.js `ctrl`), else it walks
   // (and on a pilot whose figure carries its hands, hero-xr-hands.js, the hands on the controllers)
   // (a page with a mana-ui surface, a party's battles: its screens on a panel in the headset, the controllers its own)
@@ -1427,7 +1431,7 @@ const wrap = document.getElementById('wrap'), canvas = document.getElementById('
 // precision and the decals z-fight (shimmer). The log buffer restores precision across
 // the range so the proud faces win cleanly from any orbit distance.
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: ${pixel ? 'false' : 'true'}, logarithmicDepthBuffer: true${backdropUrl || hasTour ? ', alpha: true' : ''}${layered || (hasControllable && form && form.room && form.room.figures) ? ', stencil: true' : ''} });
-${pixel ? `// THE PIXEL LOOK (cosmos reality.medium=pixel): drawn at a ${Math.round(Number(pixel.scale))}th of the page's size and blown up
+${pixelLens ? pixelLensBlock(pixel.lens) : pixel ? `// THE PIXEL LOOK (cosmos reality.medium=pixel): drawn at a ${Math.round(Number(pixel.scale))}th of the page's size and blown up
 // without smoothing, so each drawn pixel is a block on screen
 renderer.setPixelRatio(1 / ${Math.round(Number(pixel.scale))}); canvas.style.imageRendering = 'pixelated';` : pixelBudget ? `// THE PIXEL BUDGET (a game page): the screen's density capped at 1.5, then held to the frame's time: a second of slow
 // frames (over 24 ms) takes it down a quarter, to three quarters at the least; a few seconds of quick ones (under 13 ms)
@@ -2130,7 +2134,7 @@ if (_capture) {
   __mojStep(${shootBlock ? '__shClock(_freeze)' : '_freeze'});
   updateCutaway(); ${prePass}renderer.render(scene, camera);
   ${prePass ? `controls.addEventListener('change', () => { ${prePass}renderer.render(scene, camera); });` : "controls.addEventListener('change', () => renderer.render(scene, camera));"}
-} else renderer.setAnimationLoop((t) => {
+} else ${compileAhead ? '__mojLoop' : 'renderer.setAnimationLoop'}((t) => {
   // paused (shell menu): hold the last frame; the clocked channels resume where they froze
   // (__pauseOffset rebases __mojStep's clock so movers/effects don't jump the gap).
   if (__mojPaused) { if (__pausedAt === null) __pausedAt = t; ${prePass}renderer.render(scene, camera); return; }
@@ -2147,7 +2151,32 @@ if (_capture) {
   updateCutaway(); ${splitScreen ? `__splitViews(() => { ${prePass}renderer.render(scene, camera); });   // (a view a seat: channels/controllable/index.js)` : `${prePass}renderer.render(scene, camera);`}${hasControllable ? `
   window.__mojCost.tick(__cB - __cA, performance.now() - __cB);` : ''}${pixelBudget ? `
   __budget(t);` : ''}
-});
+});${compileAhead ? `
+// COMPILED AHEAD: a game's world is whole by here, so its shaders are built before its first frame and off the page's
+// thread, where that frame built every one on the thread at once and a slow driver held the page past the browser's
+// patience (its "page unresponsive"). Every program is asked for at once (three's compile) and polled until done with
+// the browser's parallel compile. Without it the loop starts as it always did: the first link asked about waits on every
+// program queued before it, the page's thread held as long as the first frame would hold it, and longer (a software
+// GL's). A compile not done in 20 s starts the loop and draws the rest as it comes
+// The world steps from its first frame all the same, only its drawing held until then (what waits on it, a script or a
+// test, finds it stepping); the shell's veil waits for a drawn frame (window.__mojCompiling: channels/game.js warmWatch)
+function __mojLoop(fn) {
+  const par = renderer.extensions.has('KHR_parallel_shader_compile') ? renderer.extensions.get('KHR_parallel_shader_compile') : null;
+  if (!par) { renderer.setAnimationLoop(fn); return; }
+  const draw = renderer.render; let left, on = false; window.__mojCompiling = true;
+  // (held, a render asked for is none; a channel that wraps the render meanwhile wraps the hold, which draws once done)
+  const hold = function () { if (on) return draw.apply(this, arguments); };
+  renderer.render = hold;
+  const go = () => { if (!on) { on = true; if (renderer.render === hold) renderer.render = draw; window.__mojCompiling = false; } };
+  renderer.setAnimationLoop(fn);
+  try { left = [...renderer.compile(scene, camera)]; } catch (e) { go(); return; }
+  const gl = renderer.getContext(), t0 = performance.now();
+  const prog = (m) => { const p = renderer.properties.get(m).currentProgram; return p && p.program; };
+  (function poll() {
+    left = left.filter((m) => { const p = prog(m); return !!p && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR); });
+    if (!left.length || performance.now() - t0 > 20000) go(); else setTimeout(poll, 10);
+  })();
+}` : ''}
 </script>
 </body></html>
 `;

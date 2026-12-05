@@ -10,7 +10,8 @@
  *   interiorPalette(contract, card)  → a room's 60-30-10 { walls, trim, upholstery, rug, casework, accent } (interior/styles.js)
  *   artPalette(contract)             → a room stage's `art.palette` ramps and torch (era/art-direction.js)
  *   toneRamps(contract, names)       → a stage tone's ramps by the preset's own names, and where its middle light sits (era/tone.js)
- *   pixelPalette(contract, budget)   → a pixelizer palette at a register's budget (3 / 15 / 61 colours, darkest roles first)
+ *   pixelPalette(contract, budget)   → a pixelizer palette at a register's budget (3 / 15 / 61 colours, darkest roles first;
+ *                                      32 the pixel lens's default; any other size the roles' middles first)
   *   lookCard(card, contract)         → a sixth-gen reference card (era/sixth-gen.js) in the palette: its palette, light and air
  *   skinDirection(contract, shading) → a character's skin and light in the game's art direction: the dermis's `shade`
  *                                      (its depth by the key and the weight, its colour the palette's fill, its bands the
@@ -155,10 +156,20 @@ export function toneRamps(K, names) {
 const PIXEL_PICKS = {
   3: [['ground', 0], ['ground', 3], ['accent', 2]],
   15: [['ground', 0], ['ground', 2], ['ground', 4], ['foliage', 1], ['foliage', 3], ['sky', 2], ['sky', 4], ['rock', 1], ['rock', 3], ['soil', 1], ['soil', 3], ['made', 2], ['accent', 1], ['accent', 3], ['accent2', 2]],
+  // the pixel lens's default (scene/pixel-lens.js): the size of the palettes pixel artists use most; the land's roles
+  // as ramps (ground whole, foliage and rock four stops), the sky three, every other role its middle or a pair
+  32: [['sky', 0], ['sky', 2], ['sky', 4], ['cloud', 2], ['ground', 0], ['ground', 1], ['ground', 2], ['ground', 3], ['ground', 4],
+    ['foliage', 0], ['foliage', 1], ['foliage', 2], ['foliage', 3], ['soil', 1], ['soil', 3], ['rock', 0], ['rock', 1], ['rock', 2], ['rock', 3],
+    ['bark', 1], ['bark', 3], ['made', 1], ['made', 2], ['made', 3], ['rope', 2], ['accent', 1], ['accent', 2], ['accent', 3], ['accent2', 1], ['accent2', 3], ['far', 2], ['light']],
 };
+// any other budget under the whole set: every role's middle, the light, then each role's ends, then the stops between
+const PIXEL_ORDER = [2, 'light', 0, 4, 1, 3];
 /** A pixelizer palette (pixelizer/cutscene.js budgets) from the palette: '#rrggbb' × at most `budget`, no repeats. */
 export function pixelPalette(K, budget) {
-  const picks = PIXEL_PICKS[budget] ?? [...Object.keys(K.roles).flatMap((r) => [0, 1, 2, 3, 4].map((i) => [r, i])), ['light']];
+  const roles = Object.keys(K.roles);
+  const picks = PIXEL_PICKS[budget] ?? (budget >= roles.length * 5 + 1
+    ? [...roles.flatMap((r) => [0, 1, 2, 3, 4].map((i) => [r, i])), ['light']]
+    : PIXEL_ORDER.flatMap((i) => (i === 'light' ? [['light']] : roles.map((r) => [r, i]))));
   const out = [...new Set(picks.map(([r, i]) => (r === 'light' ? K.light : K.roles[r][i])))];
   return out.slice(0, budget);
 }

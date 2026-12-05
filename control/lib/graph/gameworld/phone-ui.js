@@ -30,7 +30,9 @@
  *   phoneBoard(faction, vars, W)   → a faction's board as the flags stand: its standing, then its postings at it
  *   phoneThread(contact, vars, W)  → [{ who, text, call? }]: a contact's thread as the flags stand, oldest first
  *   phoneTasks(app, vars, W)       → an app's rows as the flags stand: its one row to subscribe by, or its tasks
- *                                    [{ id, name, state, lines: [{ who, text }] }] (id 'sub:<app>' | 'task:<id>')
+ *                                    [{ id, name, state, lines: [{ who, text }] }] (id 'sub:<app>' | 'task:<id>'); a
+ *                                    task a beat of the open world has not opened (`open`, gameworld/unlocks.js) unlisted
+ *   phoneOpen(app, vars)           → whether the app is on the phone yet: any of its tasks open
  * Pure.
  */
 import { jobsOf, contactName, appName } from './city-guide.js';
@@ -98,7 +100,7 @@ export function phoneUi(manifest, ui = undefined) {
     // (what it pays: its hand-in's, or a driving job's own, a shift's: jobsified.js)
     const hand = J.steps[J.steps.length - 1], D = M.find((m) => (m?.kind === 'deliver' || m?.kind === 'shift') && (m.id ?? 'errand') === J.id);
     const task = { id: J.id, name: J.name, took: `flag-${J.starts}`, ...(hand?.flag ? { done: `flag-${hand.flag}` } : {}), repeat: J.repeat, ...(J.tags?.length ? { tags: J.tags.slice() } : {}),
-      pays: (D?.reward ?? []).map((r) => `${r.n ?? 1} ${String(r.item).replace(/-/g, ' ')}`).join(', '), ...(J.needs ? { needs: J.needs.name ?? J.needs.item, has: `held:bag:${J.needs.item}` } : {}), steps: J.steps.filter((x) => !x.take).map((x) => ({ say: x.say, ...(x.flag ? { var: `flag-${x.flag}` } : {}) })) };
+      pays: (D?.reward ?? []).map((r) => `${r.n ?? 1} ${String(r.item).replace(/-/g, ' ')}`).join(', '), ...(J.open ? { open: `flag-${J.open}` } : {}), ...(J.needs ? { needs: J.needs.name ?? J.needs.item, has: `held:bag:${J.needs.item}` } : {}), steps: J.steps.filter((x) => !x.take).map((x) => ({ say: x.say, ...(x.flag ? { var: `flag-${x.flag}` } : {}) })) };
     // (a task is on each app its tags put it on, the same task: taken on one, it is taken)
     for (const id of J.apps ?? [J.app]) {
       let A = apps.find((a) => a.id === id);
@@ -136,8 +138,10 @@ export function phoneThread(C, vars, W) {
  * what it asks step by step, what it pays and where it stands (open, active, paid). Inlined by the page. */
 export function phoneTasks(A, vars, W) {
   const on = (v) => !!v && Number(vars[v]) >= 1;
+  // (a task a beat of the open world has not opened yet, `open`, gameworld/unlocks.js: not listed; an app with none open
+  // is no tab at all, phoneOpen)
   if (!on(A.sub)) return [{ id: 'sub:' + A.id, name: W.subscribe, state: '', lines: [{ who: A.name, text: W.pitch }].concat(A.tags && A.tags.length ? [{ who: W.carries, text: A.tags.join(' · ') }] : []) }];
-  return A.tasks.map((T) => {
+  return A.tasks.filter((T) => !T.open || on(T.open)).map((T) => {
     const took = on(T.took), done = on(T.done), lines = [{ who: W.task, text: T.steps.map((s, i) => (i ? s.say[0].toLowerCase() + s.say.slice(1) : s.say)).join(', then ') }];
     if (T.tags && T.tags.length) lines.push({ who: W.tags, text: T.tags.join(' · ') });
     if (T.pays) lines.push({ who: W.pays, text: T.pays + (T.repeat ? ' each time' : '') });
@@ -145,6 +149,12 @@ export function phoneTasks(A, vars, W) {
     if (took) { const next = T.steps.find((s) => !on(s.var)); if (next && !(done && !T.repeat)) lines.push({ who: A.name, text: W.next + next.say }); }
     return { id: 'task:' + T.id, name: T.name, state: !took ? W.open : done && !T.repeat ? W.paid : W.active, lines };
   });
+}
+
+/** Whether an app is on the phone yet: one of its tasks open (a task with no `open` always is; gameworld/unlocks.js).
+ * Inlined by the page. */
+export function phoneOpen(A, vars) {
+  return A.tasks.some((T) => !T.open || Number(vars[T.open]) >= 1);
 }
 
 /** A faction's board as the flags stand: the hero's standing with it, then what it posts at that standing (a posting

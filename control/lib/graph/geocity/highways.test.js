@@ -110,3 +110,46 @@ describe('a district with a dock: a port on its shore, its highways given ramps'
     expect(rampsOf({ highways: [] })).toEqual([]);
   });
 });
+
+describe('ramps as interchanges (`ramps: \'diamond\'`): each on a slip road to its crossing', () => {
+  const D = designGeocity({ evoke: 'neighbourhood', dock: true, ramps: 'diamond' }, { seed: 2 });
+  it('lays off ramps before a crossing and on ramps after it, the way the traffic runs, each foot on its slip road to the crossing street\'s kerb', async () => {
+    const { RAMP, DIAMOND } = await import('./highways.js');
+    const land = D.ramps.filter((r) => !r.port);
+    expect(land.length).toBeGreaterThan(0);
+    expect(new Set(land.map((r) => r.kind))).toEqual(new Set(['off', 'on']));
+    for (const r of land) {
+      const h = D.highways.find((x) => x.id === r.highway), c = D.lines.find((l) => l.id === r.crossing);
+      expect(h.role === 'shore' || h.boulevard).toBeFalsy();
+      // (its foot at the slip road's far end, the near end the crossing street's kerb)
+      const kerb = [c.at - c.road / 2, c.at + c.road / 2];
+      expect(r.slip.some((u) => kerb.some((k) => Math.abs(u - k) < 0.02))).toBe(true);
+      expect(r.slip.some((u) => Math.abs(u - r.u1) < 0.02)).toBe(true);
+      expect(r.slip[1] - r.slip[0]).toBeCloseTo(DIAMOND.lead, 1);
+      // (the traffic keeps right: on the +across side it runs toward -u; an off ramp comes down the way it runs, toward
+      // its crossing, and an on ramp climbs the way it runs, away from it)
+      const run = r.side > 0 ? -1 : 1, down = Math.sign(r.u1 - r.u0);
+      expect(down).toBe(r.kind === 'off' ? run : -run);
+      expect(Math.sign(c.at - r.u1)).toBe(r.kind === 'off' ? run : -run);
+      expect(Math.abs(r.u1 - r.u0)).toBeLessThanOrEqual(DIAMOND.most);
+      expect(r.w).toBe(RAMP.w);
+    }
+    // (none over another on a side of a deck; the law says it and why the rest were left out)
+    const law = D.laws.find((l) => l.law === 'ramps');
+    expect(law.ok, law.value).toBe(true);
+    expect(law.value).toMatch(/left out/);
+    expect(D.slips).toHaveLength(land.length);
+    expect(D.ramps.filter((r) => r.port)).toHaveLength(1);
+    expect(() => readGeocity({ evoke: 'neighbourhood', ramps: 'cloverleaf' })).toThrow(/ramps is 'diamond'/);
+  });
+
+  it('draws each slip road as road where the walk was, and each ramp\'s foot at the road\'s height', () => {
+    const P = assembleGeocityScene({ kind: 'geocube', cube: 'valley-morning', show: 'geocity', seed: 2, geocity: { evoke: 'neighbourhood', dock: true, ramps: 'diamond' } });
+    const inside = (f, x, y) => { const c = f.corners; let w = false; for (let i = 0, j = c.length - 1; i < c.length; j = i++) if ((c[i][1] > y) !== (c[j][1] > y) && x < ((c[j][0] - c[i][0]) * (y - c[i][1])) / (c[j][1] - c[i][1]) + c[i][0]) w = !w; return w; };
+    for (const s of D.slips.slice(0, 4)) {
+      const x = (s.rect[0] + s.rect[2]) / 2, y = (s.rect[1] + s.rect[3]) / 2;
+      expect(P.faces.some((f) => f.group === 'geocity:walk' && inside(f, x, y))).toBe(false);
+      expect(P.faces.some((f) => f.group === 'geocity:road' && inside(f, x, y))).toBe(true);
+    }
+  });
+});

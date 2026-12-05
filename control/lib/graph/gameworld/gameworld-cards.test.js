@@ -139,7 +139,9 @@ describe('the rail\'s cards', () => {
     // line; 5540 bytes before, 5660 with it)
     // (2026-12-03, 1201-geocube-improvements merged with 1129-rc: gameworld-world 6272 → 6400: the style's `horizon`, a
     // painted backdrop behind every trail and what it holds, one line; 6179 bytes before, 6378 with it)
-    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6400, 'gameworld-foes': 6016, 'gameworld-wcd': 5632, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    // (2026-12-05, 1205-steel-serpents-spotter: gameworld-world 6400 → 6656: the candidate's pixel lens (1205-pixelizer-
+    // revitalize) wrote style.pixel's object form into the card's style line, 6559 bytes, red on 1129-rc itself)
+    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6656, 'gameworld-foes': 6016, 'gameworld-wcd': 5632, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 

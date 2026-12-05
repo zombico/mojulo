@@ -7,7 +7,7 @@
 // a park's path, a round on the clock over the park's own long grass; each is on
 // Jobsified; the guide leads them, and the errand proof drives each on the bus to its pay.
 import { describe, it, expect } from 'vitest';
-import { hijackCityWorld } from './hijack-city.js';
+import { hijackCityWorld, HIJACK_UNLOCKS } from './hijack-city.js';
 import { runSteps } from './runner.js';
 import { cityGuide, jobQuests } from './city-guide.js';
 import { phoneUi } from './phone-ui.js';
@@ -151,8 +151,9 @@ describe('Hijack City\'s driving jobs, laid', () => {
   it('each is on Jobsified; the guide leads each when it is taken; the errand proof drives each to its pay', () => {
     expect(phoneUi(level).apps.map((a) => [a.name, a.tasks.map((t) => t.id)])).toEqual([['TaskFu', ['fare']], ['Jobsified', ['bin-round', 'heavy-haul', 'bus-route', 'street-sweeping', 'groundskeeping', 'dig-and-load', 'movers', ...['ambulance-calls', 'fire-calls'].filter((id) => job(id)), 'courier-run', 'mail-round']], ['Placeholder Staffing', ['office-temp']], ['CityLine 311', ['pothole', 'fence', 'park-litter']]]);
     const g = cityGuide(level);
-    // (the delivery orders' two: taken at the HQ, its first truck; its call come, the HQ)
-    expect(g.rounds.map((r) => g.steps[r.at].id)).toEqual(['clock-bin-round', 'clock-heavy-haul-1', 'clock-bus-route', 'clock-street-sweeping', 'clock-groundskeeping', 'clock-dig-and-load', 'clock-office-temp', 'clock-movers', 'clock-materials-1', 'hq-materials', 'clock-courier-run', 'clock-mail-round', 'order-pothole', 'order-fence', 'order-park-litter']);
+    // (the delivery orders' two: taken at the HQ, its first truck; its call come, the HQ; the emergency calls where the
+    // district has the station they are laid from)
+    expect(g.rounds.map((r) => g.steps[r.at].id)).toEqual(['clock-bin-round', 'clock-heavy-haul-1', 'clock-bus-route', 'clock-street-sweeping', 'clock-groundskeeping', 'clock-dig-and-load', 'clock-office-temp', 'clock-movers', 'clock-materials-1', 'hq-materials', ...['ambulance-calls', 'fire-calls'].filter((id) => job(id)).map((id) => `clock-${id}`), 'clock-courier-run', 'clock-mail-round', 'order-pothole', 'order-fence', 'order-park-litter']);
     const P = proveErrands(world, lastStageManifests(steps));
     for (const id of ['bin-round', 'heavy-haul', 'bus-route', 'street-sweeping', 'groundskeeping', 'dig-and-load', 'office-temp', 'materials', 'courier-run', 'mail-round', ...['ambulance-calls', 'fire-calls'].filter((x) => job(x))]) expect(P.find((x) => x.errand === id), JSON.stringify(P.find((x) => x.errand === id))).toMatchObject({ proved: true });
   });
@@ -233,5 +234,21 @@ describe('a taken car\'s drivers, and the beat', () => {
     // (a fighter's fists a pursuer's: it seeks and swings)
     expect(level.entities.find((x) => x.id === level.drivers.fight[0]).rule.type).toBe('ai');
     expect(level.geocity.beat).toBe(HIJACK_BEAT);
+  });
+});
+
+describe('the city opened in beats (unlocks.js)', () => {
+  it('each beat a call as its errand pays, what it opens waiting on its flag: the phone\'s tasks, the map\'s shops', () => {
+    const calls = M.filter((m) => m.kind === 'call' && m.opens);
+    expect(calls.map((c) => c.on)).toEqual(HIJACK_UNLOCKS.map((B) => `errand:done:${B.after}`));
+    for (const c of calls) expect(c).toMatchObject({ from: 'Vince', says: expect.any(String) });
+    // (TaskFu's fares open from the start; every Jobsified task waits on a beat, the plain rounds on the first)
+    expect(M.find((m) => m.kind === 'task' && m.id === 'fare').open).toBeUndefined();
+    for (const t of M.filter((m) => m.kind === 'task' && m.app === 'jobsified')) expect(t.open, t.id).toMatch(/^unlock-/);
+    expect(M.find((m) => m.kind === 'task' && m.id === 'bin-round').open).toBe('unlock-pickup');
+    expect(M.find((m) => m.kind === 'task' && m.id === 'heavy-haul').open).toBe('unlock-hot-goods');
+    expect(M.filter((m) => m.kind === 'task' && m.app === MUNICIPAL.app).every((t) => t.open === 'unlock-rush')).toBe(true);
+    expect(M.find((m) => m.kind === 'respray').open).toBe('unlock-pickup');
+    expect(M.find((m) => m.kind === 'forger').open).toBe('unlock-hot-goods');
   });
 });

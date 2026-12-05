@@ -1001,7 +1001,11 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   // kit, its trees or the traffic, every one of them drawn instanced, which crossed the line back from a car every second
   // or two at speed and threw the eye forward each time; on foot it is as it was)
   const carCam = entities.some((e) => e && e.mount && e.mount.cab);
-  const camSkips = `${carCam ? "        if (typeof __camDrv !== 'undefined' && __camDrv && ho.isInstancedMesh) continue;\n" : ''}${freeRun ? '        if (__frSkip(hit)) continue;\n' : ''}${aimView ? `        // (the aim held, aim-view.js: a camera back from the eye must not be pulled in on what the eye alone draws, the
+  // (a pilot that drives, a race's: its chase looks ahead of the machine, so one scraping a barrier has its look point
+  // past it, and the ray back from there met the barrier at once and threw the eye into the driver's helmet; what
+  // stands between the look point and the body is skipped, as the aim's is below)
+  const driveLead = !aimView && entities.some((e) => e && e.pilotable && e.rule && e.rule.type === 'drive');
+  const camSkips = `${carCam ? "        if (typeof __camDrv !== 'undefined' && __camDrv && ho.isInstancedMesh) continue;\n" : ''}${freeRun ? '        if (__frSkip(hit)) continue;\n' : ''}${driveLead ? "        { const tg0 = __world.byId[c.rule.target]; if (tg0 && hit.distance < Math.hypot(look[0] - tg0.transform.pos[0], look[1] - tg0.transform.pos[1]) - 0.15) continue; }\n" : ''}${aimView ? `        // (the aim held, aim-view.js: a camera back from the eye must not be pulled in on what the eye alone draws, the
         // hands and the gun before it, hidden now: a thing not drawn hides nothing)
         { let v = ho, drawn = true; while (v) { if (v.visible === false) { drawn = false; break; } v = v.parent; } if (!drawn) continue; }
         // (nor on what stands between the look point and the body: the look leads the body, so a body run up against a

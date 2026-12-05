@@ -42,6 +42,11 @@ export const RESULTS = ['success', 'fail', 'abort'];
 export const MSG_READY = 'game-ready';
 export const MSG_INIT = 'game-init';
 export const MSG_OUTCOME = 'game-outcome';
+// a level OPENED AHEAD (play-shell.js cfg.preload: the first level built behind the title while it is up): the shell
+// answers its game-ready with a hold, so it waits for game-init rather than starting on its presets once the shell's
+// grace is spent; its world built and drawn the while, its play and its sound not begun.
+//   shell → level  { moj: MSG_HOLD }
+export const MSG_HOLD = 'game-hold';
 // a DOOR crossed (non-terminal): the level leaves through one of its door ends, carrying what its session has
 // gathered so far (an envelope whose result is 'transit'); the shell applies it, then loads the level the door
 // links to, entered at the door it pairs with (game-init params.__entry: { door }).

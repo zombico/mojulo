@@ -308,6 +308,21 @@ describe('an evocation, at game scale', () => {
     expect(() => designGeocity({ metro: SHORE, evoke: 'neighbourhood', at: 'Z9' }, { seed: 3 })).toThrow(/is not a neighbourhood/);
   });
 
+  it('plays a wider city by `round`: the twenty-four neighbourhoods round its own, not the eight; unsaid, as it was', () => {
+    const one = designGeocity({ metro: SHORE, evoke: 'neighbourhood' }, { seed: 3 }), two = designGeocity({ metro: SHORE, evoke: 'neighbourhood', round: 2 }, { seed: 3 });
+    const at = one.regions.find((r) => r.id === one.evoked.at), within = (d, k) => d.regions.filter((r) => Math.abs(r.i - at.i) <= k && Math.abs(r.j - at.j) <= k).map((r) => r.id).sort();
+    expect(one.evoked.regions.slice().sort()).toEqual(within(one, 1));
+    expect(two.evoked.regions.slice().sort()).toEqual(within(two, 2));
+    expect(two.evoked.regions.length).toBeGreaterThan(one.evoked.regions.length);
+    // (its own neighbourhood the same at detail; absent, no word in the read)
+    expect(two.evoked.blocks).toEqual(one.evoked.blocks);
+    expect(one.evoked).not.toHaveProperty('round');
+    expect(readGeocity({ metro: SHORE, evoke: 'neighbourhood' })).not.toHaveProperty('round');
+    expect(law(two, 'evokes').ok).toBe(true);
+    expect(() => readGeocity({ evoke: 'neighbourhood', round: 3 })).toThrow(/round is 1 or 2/);
+    expect(() => readGeocity({ evoke: 'corridor', round: 2 })).toThrow(/round is 1 or 2/);
+  });
+
   it('keeps the metro to scale\'s measures, and the law says when it does not', () => {
     for (const evoke of ['skyline', 'neighbourhood', 'corridor', 'segment']) expect(law(designGeocity({ metro: SHORE, evoke }, { seed: 3 }), 'evokes').ok).toBe(true);
     const g = designGeocity({ metro: SHORE, evoke: 'segment' }, { seed: 3 }), other = designGeocity({ metro: SHORE, heights: { core: { median: [8, 12] } } }, { seed: 3 });

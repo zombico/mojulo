@@ -51,6 +51,10 @@ describe('an errand read', () => {
     bad([{ ...EGGS, list: [{ item: 'pelt', at: 'farm', from: { foe: 'walker' } }] }], /fields no 'walker'/);
     bad([{ ...EGGS, list: [{ item: 'eggs', at: 'market', count: 2, min: 3 }] }], /min is how many/);
     bad([EGGS, { ...EGGS, id: 'other' }], /one item, one errand/);
+    // (a contact met far, `meet`: a contact's, and only 'far'; carried onto its hand-in leg)
+    bad([{ ...EGGS, meet: 'far' }], /it names a contact/);
+    bad([{ ...EGGS, contact: 'fixer', meet: 'near' }], /\.meet is 'far'/);
+    expect(readGameworld(withErrands([{ ...EGGS, contact: 'fixer', meet: 'far' }])).errands[0].meet).toBe('far');
   });
 
   it('advises: a leg out of reach behind a key never found, two legs in one level, a cargo with nothing to lose', () => {
