@@ -80,6 +80,24 @@
   - `poseBalance` / `moveBalance` read a pose's centre of mass, its base, its margin and its bends. A law test and a sweep of
     every family hold the library to them: no foot slides but a kick's slide-up, no knee bends back, and the weight
     never leaves the feet.
+- **A fighter in 3D bends as its stick figure bends.** The round body used to put each hand and foot exactly on the
+  stick's, but its shoulders and hips are not where the stick's are (the chest and hips turn, a hip joint sits below
+  the pelvis, a model's limbs are its own length). So its limbs folded to reach: a jab's elbow stayed bent about 80°
+  where the stick's was straight, a kick's knee about 50°. Now each limb bends as the stick's limb bends and points the
+  same way from its own root (`versus-figure.js` `figurePose`).
+  - A jab straightens and a kick extends, whatever the turn; the fist or the foot lands off the sim's by its root's
+    offset (the hitboxes are the sim's, as they were).
+  - A foot on the floor stands where the sim stands it, carried by its hip's offset at the stance's turn, so it never
+    slides as the hips turn over it. A foot off the floor is laid by its leg's bend; a foot between, as high as it is.
+  - A standing leg bends as the stick's through a kick or a straight too. As the hips turn over a planted foot, the
+    foot turns on its ball as a fighter's does, the toe where it stood: a leg the turn leaves too long rises onto the
+    ball, its heel up; one it leaves too short pivots, its heel swung out. The body rises or sinks only by what the foot
+    cannot reach (a low sweep with its hips turned square sinks some 4 cm onto its leg).
+  - A body whose legs are not the stick's length rises or sinks until its standing legs bend as the stick's do, and a
+    foot its own length is turned until its toe is as high as the sim's (a model's long foot no longer goes through
+    the floor in a crouch).
+  - Every elbow and knee is within 4 degrees of the stick's on every frame of every family (a law test and the
+    traditions sweep hold it), short of locking by a few degrees as the stick allows.
 - **One light for every fighter, in every arena.** A house game is `fair`: no arena carries a sun of its own (the
   greybox training ground included), so its bodies are lit by the fight's one key the same way in Casablanca, in Rome
   and in training. A game without a house lights its bodies as it did.

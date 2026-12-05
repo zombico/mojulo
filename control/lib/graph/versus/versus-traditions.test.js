@@ -99,14 +99,18 @@ describe('versus: a strike carries weight', () => {
     expect(m.frames[m.total].pose.spin % 360).toBe(0);
   });
 
-  it('a hook swings the hand across to the centre line in the round; the side view never sees it', () => {
+  it('a hook swings the hand across to the centre line in the round; the side view sees only its line', () => {
     const [, hook] = Object.entries(FAMILIES).find(([, f]) => f.limb === 'fistF' && f.strike.hands && f.strike.hands[0] <= 0);
     const F = fighter({}), base = figureBase(F.body), J = rigJoints(F.body, hook.strike);
     const across = figurePose(base, J, { face: 1, hands: hook.strike.hands }), plain = figurePose(base, J, { face: 1 });
     // (bladed, the lead shoulder is already near the centre line: the hook ends on it)
     expect(across.wristL[0]).toBeCloseTo(0, 6);
     expect(Math.abs(plain.wristL[0])).toBeGreaterThan(0.02);
-    expect(across.wristL[1]).toBeCloseTo(plain.wristL[1], 3);
+    // (the arm bent as the stick's either way, pointing as the stick's: across, its reach goes into the depth)
+    const fold = (N) => { const u = N.shoulderL.map((v, i) => v - N.elbowL[i]), w = N.wristL.map((v, i) => v - N.elbowL[i]); return Math.acos((u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / Math.hypot(...u) / Math.hypot(...w)); };
+    const line = (N) => Math.atan2(N.wristL[2] - N.shoulderL[2], N.wristL[1] - N.shoulderL[1]);
+    expect(fold(across)).toBeCloseTo(fold(plain), 6);
+    expect(line(across)).toBeCloseTo(line(plain), 6);
     expect(lerpPose(hook.strike, POSES.guard, 0.5).hands[0]).toBeCloseTo((hook.strike.hands[0] + 0.75) / 2, 6);
   });
 });

@@ -15,6 +15,12 @@ const BASE = figureBase(F.body);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const side = (p) => [p[1] * 1000, p[2] * 1000];   // the plane: forward, up (mm)
 const near2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// a joint's fold (degrees, 0 straight), in the round or on the sim's plane; a limb in the round stops short of locking by its
+// reach's last thousandth
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const fold = (a, j, b) => { const u = sub3(a, j), w = sub3(b, j); return 180 - Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / Math.hypot(...u) / Math.hypot(...w)))) * 180 / Math.PI; };
+const two = (p) => [0, p[0], p[1]];
+const SOFT = 2 * Math.acos(0.999) * 180 / Math.PI;
 // every pose the fight shows: the states, and every frame of every move
 const POSE_LIST = [...Object.values(POSES), ...Object.values(F.moves).flatMap((m) => m.frames.slice(1).map((f) => f.pose))];
 // a hero's rig as its pack carries it
@@ -22,36 +28,47 @@ const R = validateRig(expandLayeredManifest({ kind: 'layered', hero: heroRecord(
 const BONES = R.bones.map((b) => ({ id: b.id, head: R.joints[b.head], tail: R.joints[b.tail] }));
 
 describe('versus: the fighter in 3D', () => {
-  it('seen from the side it is the sim\'s figure: the hands, the feet and the trunk where the boxes are, both ways it faces', () => {
-    // (a toe is the sim's, or its foot is held at the ankle's limit against the shin as it is drawn: RIG_LIMITS)
-    const ankle = (N, S) => {
-      const sd = [N[`knee${S}`][1] - N[`ankle${S}`][1], N[`knee${S}`][2] - N[`ankle${S}`][2]], fd = [N[`toe${S}`][1] - N[`ankle${S}`][1], N[`toe${S}`][2] - N[`ankle${S}`][2]];
-      const a = (Math.atan2(sd[1], sd[0]) - Math.atan2(fd[1], fd[0])) * 180 / Math.PI;
-      return Math.atan2(Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)) * 180 / Math.PI;
-    };
-    const atLimit = (b) => RIG_LIMITS.ankle.some((v) => Math.abs(b - (180 - v)) < 0.01);
-    let worst = 0, held = 0, toes = 0;
+  it('seen from the side it is the sim\'s figure: the trunk where the boxes are, every elbow and knee bent as the stick bends it, a foot on the floor where the sim stands it, both ways it faces', () => {
+    // (the stick's bend, as the round body holds it: no further than FIG_LIMITS, and short of locking by its reach's
+    // last thousandth)
+    const asked = (a, j, b, most) => Math.min(most, Math.max(SOFT, fold(two(a), two(j), two(b))));
+    const G = rigJoints(F.body, POSES.guard);
+    let worst = 0, bend = 0, toe = 0;
     for (const pose of POSE_LIST) {
       const J = rigJoints(F.body, pose);
       for (const face of [1, -1]) {
-        const N = figurePose(BASE, J, { face, air: !!pose.air });
+        const N = figurePose(BASE, J, { face, air: !!pose.air }), R = figurePose(BASE, G, { face });
         const lead = face > 0 ? 'L' : 'R', rear = lead === 'L' ? 'R' : 'L';
         for (const [S, X] of [[lead, 'F'], [rear, 'B']]) {
-          worst = Math.max(worst, near2(side(N[`wrist${S}`]), J[`hand${X}`]));
-          toes++;
-          const off = near2(side(N[`toe${S}`]), J[`toe${X}`]);
-          if (off < 2) continue;
-          // (and never far: a sixth of the foot)
-          expect(off).toBeLessThan(F.body.foot / 6);
-          expect(atLimit(ankle(N, S)), `a toe ${off.toFixed(1)} mm off the sim's with its ankle not at its limit`).toBe(true);
-          held++;
+          bend = Math.max(bend, Math.abs(fold(N[`shoulder${S}`], N[`elbow${S}`], N[`wrist${S}`]) - asked(J.shoulder, J[`elbow${X}`], J[`hand${X}`], FIG_LIMITS.elbow)));
+          bend = Math.max(bend, Math.abs(fold(N[`hip${S}`], N[`knee${S}`], N[`ankle${S}`]) - asked(J.pelvis, J[`knee${X}`], J[`ankle${X}`], FIG_LIMITS.knee)));
+          // (a foot on the floor where the sim stands it, by its hip's offset as the guard stands: it never slides)
+          if (pose.air || Math.min(J[`ankle${X}`][1], J[`toe${X}`][1]) > 40) continue;
+          toe = Math.max(toe, near2([side(N[`toe${S}`])[0] - side(R[`toe${S}`])[0], side(N[`toe${S}`])[1]], [J[`toe${X}`][0] - G[`toe${X}`][0], J[`toe${X}`][1]]));
         }
         worst = Math.max(worst, near2(side(N.pelvisHub), J.pelvis));
       }
     }
     expect(worst).toBeLessThan(2);   // mm
-    // (a hold is the exception: about one toe in twenty, measured 5.2% when it was written)
-    expect(held / toes).toBeLessThan(0.08);
+    expect(bend).toBeLessThan(0.5);  // degrees
+    expect(toe).toBeLessThan(2);     // mm
+  });
+
+  it('turned by its own channels it still bends as the stick bends: a standing leg rises and turns on the ball of its foot as the hips turn over it', () => {
+    let bend = 0, stand = 0;
+    for (const pose of POSE_LIST) {
+      const J = rigJoints(F.body, pose), N = figurePose(BASE, J, { air: !!pose.air, stance: F.stance, twist: pose.twist ?? 0, sway: pose.sway ?? 0, tilt: pose.tilt ?? 0, ...(pose.hands ? { hands: pose.hands } : {}) });
+      for (const [S, X] of [['L', 'F'], ['R', 'B']]) {
+        bend = Math.max(bend, Math.abs(fold(N[`shoulder${S}`], N[`elbow${S}`], N[`wrist${S}`]) - Math.min(FIG_LIMITS.elbow, Math.max(SOFT, fold(two(J.shoulder), two(J[`elbow${X}`]), two(J[`hand${X}`]))))));
+        const knee = Math.abs(fold(N[`hip${S}`], N[`knee${S}`], N[`ankle${S}`]) - Math.min(FIG_LIMITS.knee, Math.max(SOFT, fold(two(J.pelvis), two(J[`knee${X}`]), two(J[`ankle${X}`])))));
+        const sole = Math.min(J[`ankle${X}`][1], J[`toe${X}`][1]);
+        if (pose.air || sole >= 120) bend = Math.max(bend, knee); else if (sole <= 40) stand = Math.max(stand, knee);
+      }
+    }
+    expect(bend).toBeLessThan(0.5);
+    // (its toe stays where it stood while the hip turns away from the guard's: the body rises on it, and between two feet
+    // each turns on its ball, its heel up or swung out, a degree at a time; 0.9 degrees at most when it was written)
+    expect(stand).toBeLessThan(2);
   });
 
   it('keeps every bone its length', () => {
@@ -139,9 +156,9 @@ describe('versus: the stance, and the side tilt', () => {
       // the trunk leans toward the screen: the neck nearer the camera than the pelvis
       expect(Math.sign(tilted.neckHub[0] - tilted.pelvisHub[0])).toBe(face);
     }
-    // and the side view stays the sim's: the hands where the boxes are
+    // and the side view stays the sim's: the arms bent as the stick's
     const J = rigJoints(F.body, POSES.guard), N = pose({ open: 60, hips: 40, tilt: 20 });
-    expect(Math.hypot(N.wristL[1] * 1000 - J.handF[0], N.wristL[2] * 1000 - J.handF[1])).toBeLessThan(2);
+    expect(fold(N.shoulderL, N.elbowL, N.wristL)).toBeCloseTo(fold(two(J.shoulder), two(J.elbowF), two(J.handF)), 1);
   });
 });
 

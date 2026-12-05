@@ -1,8 +1,7 @@
 // Every family of every tradition, swept (the law tests pick one move per procedure; this walks them all): each
-// compiles on its own tradition's guard, holds its fighter's laws, and seen from the side its round body is the sim's
-// figure on every frame it is not turned about the vertical (the hands and the pelvis on the sim's points; the feet too,
-// or turned off them a little by the ankle held against the shin as it is drawn, and on a kick's active frames within a
-// few millimetres), so what the arena draws hitting is where the hitbox is.
+// compiles on its own tradition's guard, holds its fighter's laws, and its round body bends as the stick bends on every
+// frame it is not turned about the vertical (the pelvis on the sim's, each elbow and knee folded as the stick's, a toe on
+// the floor where the sim stands it), so what the arena draws is the move as it was keyed.
 import { describe, it, expect } from 'vitest';
 import { TRADITIONS, FAMILIES, traditionRests } from './versus-traditions.js';
 import { NORMAL_FAMILIES } from './versus-library.js';
@@ -10,7 +9,7 @@ import { compileFighter, compileNormal } from './versus-compile.js';
 import { solveFighter } from './versus-solver.js';
 import { lawsFor } from './versus-laws.js';
 import { rigJoints } from './versus-rig.js';
-import { figureBase, figurePose } from './versus-figure.js';
+import { figureBase, figurePose, FIG_LIMITS } from './versus-figure.js';
 import { newVersus, stepVersus } from './versus-core.js';
 import { cpuPad, newCpuMemory } from './versus-cpu.js';
 
@@ -26,41 +25,51 @@ describe('versus traditions, swept', () => {
     }
   });
 
-  it('every family\'s frames, seen from the side, are the sim\'s figure wherever the body is not turned about the vertical', () => {
+  it('every family\'s frames bend in the round as the stick bends wherever the body is not turned about the vertical', () => {
     const F = compileFighter(solveFighter({ id: 'k' }).recipe), base = figureBase(F.body);
-    const worst = {}, striking = {}, toes = {};
+    const sub = (a, b) => a.map((v, i) => v - b[i]), two = (p) => [0, p[0], p[1]];
+    const fold = (a, j, b) => { const u = sub(a, j), w = sub(b, j); return 180 - Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / Math.hypot(...u) / Math.hypot(...w)))) * 180 / Math.PI; };
+    // (the stick's fold as the round body holds it: within FIG_LIMITS, short of locking by its reach's last thousandth)
+    const SOFT = 2 * Math.acos(0.999) * 180 / Math.PI, asked = (a, j, b, most) => Math.min(most, Math.max(SOFT, fold(two(a), two(j), two(b))));
+    const worst = {}, rises = {}, bends = {}, toes = {};
     for (const [id, fam] of Object.entries(FAMILIES)) {
       const t = homeOf[id], rests = traditionRests(t) ?? undefined;
       const stance = t ? solveFighter({ id: 'k', tradition: t }).recipe.stance : F.stance;
       const m = compileNormal(F.body, `${fam.stance}.M`, { family: id }, null, rests);
+      const G = rigJoints(F.body, m.frames[m.total].pose);
       for (let f = 1; f <= m.total; f++) {
         const pose = m.frames[f].pose;
         if (Math.round((pose.spin ?? 0) % 360) !== 0 || Math.round(pose.bank ?? 0) !== 0) continue;
         const J = rigJoints(F.body, pose);
         for (const face of [1, -1]) {
-          const N = figurePose(base, J, { face, air: !!pose.air, stance, twist: pose.twist ?? 0, sway: pose.sway ?? 0, tilt: pose.tilt ?? 0, ...(pose.hands ? { hands: pose.hands } : {}), ...(pose.feet ? { feet: pose.feet } : {}) });
+          const ch = { face, stance, twist: pose.twist ?? 0, sway: pose.sway ?? 0, tilt: pose.tilt ?? 0, ...(pose.hands ? { hands: pose.hands } : {}), ...(pose.feet ? { feet: pose.feet } : {}) };
+          const N = figurePose(base, J, { ...ch, air: !!pose.air }), R = figurePose(base, G, { face, stance });
           const lead = face > 0 ? 'L' : 'R', rear = lead === 'L' ? 'R' : 'L';
-          let w = near2(side(N.pelvisHub), J.pelvis);
-          // (a toe is the sim's, or turned off it by the ankle held against the shin as it is drawn, versus-figure.js: a
-          // foot never folded up into it; on a kick's active frames its striking toe stays within a few millimetres)
-          const active = f >= m.startup && f < m.startup + m.active;
+          // (the pelvis forward where the sim's is; its height rises as the hips turn over a standing foot, below)
+          worst[id] = Math.max(worst[id] ?? 0, Math.abs(side(N.pelvisHub)[0] - J.pelvis[0]));
+          rises[id] = Math.max(rises[id] ?? 0, Math.abs(side(N.pelvisHub)[1] - J.pelvis[1]));
           for (const [S, X] of [[lead, 'F'], [rear, 'B']]) {
-            w = Math.max(w, near2(side(N[`wrist${S}`]), J[`hand${X}`]));
-            const off = near2(side(N[`toe${S}`]), J[`toe${X}`]);
-            toes[id] = Math.max(toes[id] ?? 0, off);
-            if (active && (m.limb === `toe${X}` || m.limb === `ankle${X}`)) striking[id] = Math.max(striking[id] ?? 0, off);
+            const b = Math.max(Math.abs(fold(N[`shoulder${S}`], N[`elbow${S}`], N[`wrist${S}`]) - asked(J.shoulder, J[`elbow${X}`], J[`hand${X}`], FIG_LIMITS.elbow)),
+              Math.abs(fold(N[`hip${S}`], N[`knee${S}`], N[`ankle${S}`]) - asked(J.pelvis, J[`knee${X}`], J[`ankle${X}`], FIG_LIMITS.knee)));
+            bends[id] = Math.max(bends[id] ?? 0, b);
+            // (a toe on the floor, at home and now, where the sim stands it: by its hip's offset as the move's home stands)
+            if (pose.air || Math.min(J[`ankle${X}`][1], J[`toe${X}`][1]) > 40 || Math.min(G[`ankle${X}`][1], G[`toe${X}`][1]) > 40) continue;
+            toes[id] = Math.max(toes[id] ?? 0, near2([side(N[`toe${S}`])[0] - side(R[`toe${S}`])[0], side(N[`toe${S}`])[1]], [J[`toe${X}`][0] - G[`toe${X}`][0], J[`toe${X}`][1]]));
           }
-          worst[id] = Math.max(worst[id] ?? 0, w);
         }
       }
     }
-    const off = Object.entries(worst).filter(([, w]) => w >= 2).map(([id, w]) => `${id} ${Math.round(w)}mm`);
-    expect(off).toEqual([]);
-    // (8 mm: a kick's trunk leans against it, versus-balance.js, and a round body whose hips turn far into a low kick on
-    // a trunk held up reaches the side view's toe a few millimetres short, on a limb some 80 mm thick)
-    expect(Object.entries(striking).filter(([, w]) => w >= 8).map(([id, w]) => `${id} ${Math.round(w)}mm`)).toEqual([]);
-    expect(Object.entries(toes).filter(([, w]) => w >= F.body.foot / 5).map(([id, w]) => `${id} ${Math.round(w)}mm`)).toEqual([]);
-    expect(Object.keys(worst).length).toBe(Object.keys(FAMILIES).length);
+    const over = (o, lim, unit) => Object.entries(o).filter(([, w]) => w >= lim).map(([id, w]) => `${id} ${w.toFixed(1)}${unit}`);
+    expect(over(worst, 2, 'mm')).toEqual([]);
+    // (a hip turned over its standing foot is the foot's to follow, rising onto its ball or pivoting on it, and the body
+    // rises or sinks by what the foot does not reach: a low sweep with its hips turned square sinks onto its leg, by
+    // 43 mm at most when it was written)
+    expect(over(rises, 50, 'mm')).toEqual([]);
+    // (3.8 degrees at most when it was written: a foot turning a degree at a time, the body taking the rest between two)
+    expect(over(bends, 4, '°')).toEqual([]);
+    // (a foot held at the ankle's limit against the shin turns its toe a little off: 6.5 mm at most when it was written)
+    expect(over(toes, 8, 'mm')).toEqual([]);
+    expect(Object.keys(bends).length).toBe(Object.keys(FAMILIES).length);
     expect(Object.keys(NORMAL_FAMILIES).every((f) => FAMILIES[f] === NORMAL_FAMILIES[f])).toBe(true);
   });
 
