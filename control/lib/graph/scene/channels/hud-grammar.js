@@ -14,8 +14,7 @@
  *                             keys are the controls screen's. The level's key reminders are not drawn either
  *   bottom-right  THE MAP     a round scope that turns with the hero: the foes awake and the way on (gameworld/radar.js),
  *                             where the page's own radar was put away
- *   over the world  THE STAMINA as a ring by the hero's shoulder, shown only while it is spent, harm when nearly winded;
- *                             THE LOCK as brackets over the locked foe's head with its health thin under them, in place
+ *   over the world  THE LOCK as brackets over the locked foe's head with its health thin under them, in place
  *                             of the page's own diamond. Both on mana-ui's anchors, at points the page's camera projects
  * The hearts empty by quarters: a hit takes part of a heart, and the heart shows it.
  *
@@ -68,10 +67,13 @@ const region = (at, children, extra = {}, bare = false) => ({ use: 'region', pro
 export function hudGrammarSpec(g) {
   const G = readHudGrammar(g);
   return { screens: {}, hud: { use: 'hud', children: [
-    // (over the world, at the points the page projects: the stamina ring by the hero, the lock over its foe)
-    { use: 'anchors', props: { variant: 'bare', rows: B('ring'), row: { use: 'charge', props: { value: I('value'), state: I('state') } } } },
+    // (over the world, at the point the page projects: the lock over its foe)
     { use: 'anchors', props: { variant: 'bare', rows: B('lock'), row: { use: 'stack', props: { gap: 'tight', align: 'center' }, children: [{ use: 'reticle', props: { shape: 'bracket' } }, { use: 'bar', props: { value: I('hp'), max: I('hpMax'), variant: 'hp', size: 'thin', figures: false } }] } } },
-    region('top-left', [{ use: 'pips', props: { value: B('hearts'), max: B('heartsMax'), shape: 'heart' } }], {}, true),
+    // (the hearts, and under them the stamina while it is spent: a thin bar, gone once it is full again)
+    region('top-left', [{ use: 'stack', props: { gap: 'tight' }, children: [
+      { use: 'pips', props: { value: B('hearts'), max: B('heartsMax'), shape: 'heart' } },
+      { use: 'bar', props: { value: B('stamina'), max: 100, variant: 'stamina', size: 'thin', figures: false }, when: B('spent') },
+    ] }], {}, true),
     region('top', [{ use: 'stack', props: { gap: 'tight', align: 'center' }, children: [
       { use: 'compass', props: { heading: B('heading'), markers: B('markers') } },
       { use: 'text', props: { value: B('objective'), role: 'label' }, when: B('objective') },
@@ -90,10 +92,9 @@ const HOST_CSS = '.moj-hg{position:absolute;inset:0;pointer-events:none;z-index:
   // (a level's passing words off the aim: to the foot's left, on no glow, haloed dark so grass does not eat them)
   + '.moj-hud-center:has(.moj-w-toast){top:auto;bottom:16%;left:7%;transform:none;align-items:flex-start}'
   + '.moj-w-toast{font-size:18px!important;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.7)!important;color:#fff!important}'
-  // (the ring and the lock on no plate; the ring small by the shoulder, harm when nearly spent)
+  // (the lock on no plate; the stamina under the hearts as wide as five of them)
   + '.moj-hg .mana-anchor>*{background:none!important;padding:0!important}'
-  + '.moj-hg .mana-anchor .mana-ring{width:34px;height:34px}'
-  + '.moj-hg .mana-anchor .mana-charge[data-state=active] .mana-ring::before{background:conic-gradient(var(--mana-harm) calc(var(--r,0) * 1turn),transparent 0)}'
+  + '.moj-hg .mana-place[data-at=top-left] .mana-bar{width:150px}.moj-hg .mana-place[data-at=top-left] .mana-bar .mana-track{width:150px;min-width:0}'
   + '.moj-hg .mana-anchor .mana-reticle{font-size:44px;color:var(--mana-accent)}'
   + '.moj-hg .mana-anchor .mana-bar{width:64px}.moj-hg .mana-anchor .mana-bar .mana-track{width:64px;min-width:0}'
   + '.moj-hg .mana-minimap[data-scope=yes]{width:min(22vh,190px);height:min(22vh,190px)}'
@@ -109,7 +110,7 @@ const HOST_CSS = '.moj-hg{position:absolute;inset:0;pointer-events:none;z-index:
 export function hudGrammarPage(cfg, ui, spec, css) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.className = 'moj-hg'; (document.getElementById('wrap') || document.body).appendChild(root);
-  const S = { hud: { hearts: cfg.hearts.max, heartsMax: cfg.hearts.max, stamina: 100, spent: false, heading: 0, markers: [], objective: cfg.objective || '', slots: [], moments: [], ring: [], lock: [], radar: [], north: 0, radarOn: false } };
+  const S = { hud: { hearts: cfg.hearts.max, heartsMax: cfg.hearts.max, stamina: 100, spent: false, heading: 0, markers: [], objective: cfg.objective || '', slots: [], moments: [], lock: [], radar: [], north: 0, radarOn: false } };
   // (a point of the world on the HUD, 0..1 of its frame, or null behind the camera)
   let pv = null;
   const onScreen = (x, y, z) => { if (typeof camera === 'undefined' || typeof THREE === 'undefined') return null; pv = pv || new THREE.Vector3(); camera.updateMatrixWorld(); pv.set(x, y, z).project(camera); if (pv.z >= 1) return null; const r = (v) => Math.round(v * 1000) / 1000; return { x: r(pv.x * 0.5 + 0.5), y: r(-pv.y * 0.5 + 0.5) }; };
@@ -145,10 +146,8 @@ export function hudGrammarPage(cfg, ui, spec, css) {
       // (its stamina, where it sprints on one: shown while it is spent)
       const max = me.rule && me.rule.stamina ? (me.rule.boostMax || 0) : 0;
       if (max > 0) { const f = Math.max(0, Math.min(1, (me.boost == null ? max : me.boost) / max)); S.hud.stamina = Math.round(f * 100); S.hud.spent = f < 0.995; }
-      // the ring by the hero's shoulder while spent, nearly gone in harm; the lock over its foe's head
-      const p = me.transform.pos, h = (me.rule && me.rule.collideHeight) || 1.7, sh = S.hud.spent ? onScreen(p[0], p[1], p[2] + h * 0.85) : null;
-      const ring = sh ? [{ x: Math.min(0.97, sh.x + 0.045), y: sh.y, value: Math.round(S.hud.stamina / 5) / 20, state: S.hud.stamina < 25 ? 'active' : 'cooling' }] : [];
-      if (JSON.stringify(ring) !== JSON.stringify(S.hud.ring)) S.hud.ring = ring;
+      // the lock over its foe's head
+      const p = me.transform.pos;
       // (the lock over its foe's drawn top, as the runtime measures it for its own bar, controllable/index.js __foeTopOf;
       // its health as the runtime keeps a foe's, on its body)
       const L = W.lock, tg = L && L.target ? W.byId[L.target] : null, top = tg ? (typeof __foeTopOf === 'function' ? __foeTopOf(tg) : 1) : 0;

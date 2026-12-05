@@ -133,7 +133,7 @@ export function roomHero(G, { refs = {}, cast = 'male', body = null, pos, headin
   // (the hero's figure as a level's: on the library's clips; a stand-in the hero door's spec in the stored hero's place, as
   // the hero door draws one, its blade in hand, and on its back for the sheathed twin)
   // (fitted to its body and on its row's run, as a level plays it: its strides measured on its rig, its feet on the ground)
-  const P = playerWorld({ heroRef: own ? refs.hero : 'stand-in', id: 'hero', title, controls: rowRun(G) === 'held' ? ROOM_LEGEND.replace(' · F  sprint', '') : ROOM_LEGEND, rule, fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}) });
+  const P = playerWorld({ heroRef: own ? refs.hero : 'stand-in', id: 'hero', title, controls: ROOM_LEGEND, rule, fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}) });
   const fig = 'hero', { heroRef: _r, ...lib } = P.figures[fig], clipped = { ...lib, clips: { ...lib.clips, guard: 'walk', ...(roll.clips ?? {}) } };
   const drawnFig = own ? { ...clipped, heroRef: refs.hero } : { ...clipped, hero: standIn };
   const sheathFig = own ? (typeof refs.sheathed === 'string' ? { ...clipped, heroRef: refs.sheathed } : null) : { ...clipped, hero: { cast, ...(body ?? {}), gear: { back: { item: blade } } } };

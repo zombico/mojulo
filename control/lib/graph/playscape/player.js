@@ -157,7 +157,8 @@ export function playerStates(clipNames, library = null, gaits = [], run = null) 
   // reach and what its hands carry its own, over the library's)
   const sprintOwn = (gaits ?? []).includes('sprint') && has.has('sprint');
   if (runSprint) return { ...own, ...L, forward: 'sprint', strafe: 'sprint' };
-  // THE HELD RUN (`run: 'held'`): the library's sprint is the run, forward and aside, and the sprint; no second run
+  // THE HELD RUN (`run: 'held'`): the library's sprint plays the run, forward and aside, at the run's pace, and the
+  // sprint held over it at the sprint's (its stamina's, where the card has one): one stride, two paces
   if (run === 'held') return { ...own0, ...L, forward: L.sprint, strafe: L.sprint };
   return { ...own, ...L, ...(runOwn ? { forward: 'jog', strafe: 'jog' } : {}), ...(sprintOwn ? { sprint: 'sprint' } : {}) };
 }
@@ -272,7 +273,7 @@ export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 
       id, pilotable: true,
       // a person, not a suit: a jog of under 4 m/s, a hop of about a metre, a short wind-up; the stride is the run
       // cycle's length at that speed, so the feet keep pace with the ground
-      rule: { type: 'platform', speed: pace.speed, ...(walk ? { walkSpeed: walk.speed, walkStride: walk.stride } : {}), turn: 2.6, jumpSpeed: 6.5, jumpWindup: library ? 0.15 : 0.08, stride: pace.stride, ...(states.sprint === 'sprint' ? { sprintStride: HERO_GAIT_STRIDE.sprint } : {}), ...(fit && !pilot ? { gaitFit: { reach } } : {}), ...(run === 'held' && !pilot ? { runSprint: true } : {}), eye: 0, collideRadius: pilot ? pilot.rule.collideRadius : 0.3, collideHeight: pilot ? pilot.rule.collideHeight : 1.7, step: 0.3, ...(rule || {}) },
+      rule: { type: 'platform', speed: pace.speed, ...(walk ? { walkSpeed: walk.speed, walkStride: walk.stride } : {}), turn: 2.6, jumpSpeed: 6.5, jumpWindup: library ? 0.15 : 0.08, stride: pace.stride, ...(states.sprint === 'sprint' ? { sprintStride: HERO_GAIT_STRIDE.sprint } : {}), ...(fit && !pilot ? { gaitFit: { reach } } : {}), eye: 0, collideRadius: pilot ? pilot.rule.collideRadius : 0.3, collideHeight: pilot ? pilot.rule.collideHeight : 1.7, step: 0.3, ...(rule || {}) },
       // (fitted, its feet set on the ground under them as it is drawn: scene/channels/controllable/foot-plant.js)
       body: { type: 'figure-rig', figure: id, ...(fit && !pilot ? { plant: true } : {}) },
       transform: { pos: [0, -4, 0], heading: Math.PI / 2 },

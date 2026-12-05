@@ -1386,3 +1386,7 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-12-03 (1130-ebon-spirits-rail: the guard held): every fixture that embeds the controllable runtime, its
 // platform rule's opt-in `combat.always` (the knight in combat from the first step). No fixture's rule says it, so each
 // page moves only by the runtime's text; every other page is byte-identical.
+// Re-pinned 2026-12-05 (1203-artesia-v3: smoke out of the prepass): `creases`, `creases-outline`, `occlusion` and
+// `occlusion-creases`, the fixtures that carry the creases' prepass. Its water test (a translucent sheet drawn so the bed
+// under it is hidden) now asks for the plain material a painted sheet is drawn in, so a particle's shader (a fire's smoke
+// and embers, translucent by their vertex alpha too) is hidden for it instead of standing as rectangles; nothing else moved.

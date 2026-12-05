@@ -47,7 +47,7 @@
  *   rowFoe(G, e)          → a game's foe entity under its genre row's `foes` (how hard its foes are)
  *   rowGaits(G, gaits)    → a hero's own gaits its level plays on, less the jog where its row runs another run (`run`)
  *   rowRun(G)             → 'sprint' where the row runs its hero on the door's sprint, 'held' on the held run (the
- *                           sprint with nothing held, in a fight too), else null
+ *                           library's sprint at the run's pace, in a fight too), else null
  *   carriedBlade(G, gear) → a hero's gear with its row's blade (`carry.blade`: build words over the blade in the hand)
  *   genreHero(G)    → the row of a read world's genre (its intent's), or null
  *
@@ -121,8 +121,8 @@ export const GENRE_HERO = fz({
         "side": "R"}},
     },
     carry: { sheath: 'hip', blade: { parts: { endLength: 58 } } },
-    // (she runs on the held run: the library's sprint, at her card's sprint, with nothing held, in a fight and out of
-    // one; no second run to switch to, and no guard walk in a fight)
+    // (she runs on the held run: the library's sprint at her card's run, in a fight and out of one, no guard walk in a
+    // fight; her sprint held over it, on her stamina)
     run: 'held',
     // (her HUD: hearts, a compass with the goal on it, the actions on their controls: scene/channels/hud-grammar.js)
     hud: 'grammar',
@@ -152,7 +152,7 @@ export const genreHero = (G) => GENRE_HERO[G?.intent?.from] ?? null;
 export const rowGaits = (G, gaits) => (Array.isArray(gaits) && ['library', 'sprint', 'held'].includes(genreHero(G)?.run) ? gaits.filter((g) => g !== 'jog') : gaits);
 
 /** The run a genre row asks its hero's levels to play (`run: 'sprint'`: the hero door's sprint, its own gait, as the run;
- * `run: 'held'`: the held run, the library's sprint at the sprint's speed with nothing held, in a fight too;
+ * `run: 'held'`: the held run, the library's sprint at the run's pace, in a fight too, the sprint held over it;
  * playscape/player.js `run`), or null for the run as it was. */
 export const rowRun = (G) => (['sprint', 'held'].includes(genreHero(G)?.run) ? genreHero(G).run : null);
 

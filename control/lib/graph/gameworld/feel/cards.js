@@ -487,9 +487,13 @@ export const POLES = Object.freeze({
   'fable-of-artesia': { demo: ['move', 'sprint', 'jump', 'glide', 'attack', 'charge', 'dodge', 'guard', 'lock', 'spar'], name: 'Fable of Artesia', after: 'The Legend of Zelda', base: 'action', gear: 'glide', view: { camera: 'third-person', D: 4.5, h: 2.4 }, stage: 'field',
     says: 'the action-adventure\'s sword and shield, between the knight and the stylish game: a ready run, a consequential jump (a metre and a fifth clear, carried from the run: gaps and ledges are play), a three-cut string with a short freeze, the charged spin, a side hop and a backflip on the lock, the shield up and its perfect guard',
     set: {
-      // (`solid`: the hero is stopped against a foe and never walks through it, gameworld/struck.js; `sprint` is her one
-      // run forward on the held run, 5.625 m/s, three quarters of the 7.5 it was, so it nearly meets her run aside)
-      ground: { walk: 1.8, run: 5.5, sprint: 5.625, accel: 30, decel: 40, turn: 1080, solid: true },
+      // (`solid`: the hero is stopped against a foe and never walks through it, gameworld/struck.js; her run 5.5 m/s every
+      // way, her sprint 7.5 held on F, on her stamina)
+      ground: { walk: 1.8, run: 5.5, sprint: 7.5, accel: 30, decel: 40, turn: 1080, solid: true },
+      // (her STAMINA, the sprint's and the roll's: five seconds of sprint, a roll a quarter of it (four from full, none
+      // winded), a breath of 0.6 s after a spend before it refills over three; run dry, she is winded until it is back
+      // to 0.3: feel/lower.js STAMINA, rules-platform.js `boostDelay`)
+      stamina: { seconds: 5, refill: 3, winded: 4.5, dodge: 1.25, delay: 0.6, unlock: 0.3 },
       // (a jump that counts in 3D: 1.2 m clear, a third over the first card's and under the stylish game's, its flight 0.6
       // of a second, a softer pull than the action base's so the arc reads without floating; a run's jump crosses 3.25 m of
       // gap: feel/reach.js)

@@ -48,9 +48,9 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > court emits byte-identically 1`] = `"8026850a42a3b5ed1f7dcd96e2bdc4c48e5c6144e5e89cf02c90c35432027a26"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > creases emits byte-identically 1`] = `"4f1365bb6b518b506720b1b682499dcc10bd43a0b99d78921cdbb70b40ecac0d"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > creases emits byte-identically 1`] = `"90267751283e398fbc4e1c22013ddbfbb40eab94ec4dbfd279d56691ae98c1e5"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > creases-outline emits byte-identically 1`] = `"2e950d8a9483296da44b9cf126e5194fabfb5b63e2a06c09bcaa121f9508b3ec"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > creases-outline emits byte-identically 1`] = `"37e88dabee515e85b5fdfa73c83b4f8e12b562392b530d61575cc4111750409f"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > crystal emits byte-identically 1`] = `"20b43b592642eebb6b7d9512814e5517bdc7cdb8ae8bd40270787cdde4a0b1b8"`;
 
@@ -116,9 +116,9 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > movers emits byte-identically 1`] = `"81724fb085f6305f35aa87891114ec2341bd88c9ab3b8de15f366110c9a98389"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > occlusion emits byte-identically 1`] = `"881adde262f3ae02df2e30807f8ae5e5aecd23d0295070eb25ab8669c68d7a74"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > occlusion emits byte-identically 1`] = `"c284643522aebb2f79440061dd3e0daace5e33c1a5cae6c0bff4b9fc04fa8170"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > occlusion-creases emits byte-identically 1`] = `"ae4f0a87d6d1b0ceff292b15adbf3747f7b00e1af2d98adc927c1e6c593f73e6"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > occlusion-creases emits byte-identically 1`] = `"275aec5f5aa8dd86aa25ff8b2548dab910392a2c501f6d84c32abdf0b47f84a8"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > physics emits byte-identically 1`] = `"a4c13282616d059650ad4e4008a67fb0674bb231924e6ecf318cc083d28173ed"`;
 

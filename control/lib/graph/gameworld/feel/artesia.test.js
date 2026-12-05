@@ -19,6 +19,16 @@ describe('the Zelda-like template', () => {
     expect(Z.air).toBeNull(); expect(Z.dash).toBeNull();
   });
 
+  it('sprints over her run on F, on a stamina her rolls spend: a quarter a roll, none when winded', () => {
+    const R = feelRule('fable-of-artesia');
+    expect(R.stamina).toBe(true); expect(R.runSprint).toBeUndefined();
+    expect(R.boostSpeed).toBeGreaterThan(R.speed * 1.3);
+    // (a roll a quarter of the pool, so four from full; never the overheat that dumps it: the roll waits for the cost)
+    expect(R.dodgeBoostCost / R.boostMax).toBeCloseTo(0.25, 3); expect(R.dodgeOverheat).toBe(false);
+    // (a breath after a spend before it refills, so the bar is seen to empty and fill)
+    expect(R.boostDelay).toBeGreaterThan(0);
+  });
+
   it('is what a Zelda-like brief or an adventure points at', () => {
     expect(suggestFeels('a zelda-like with a sword and shield')[0].pole).toBe('fable-of-artesia');
     expect(feelSuggestion({ intent: { from: 'top-down-adventure' } })).toMatchObject({ feel: 'fable-of-artesia', from: 'genre' });

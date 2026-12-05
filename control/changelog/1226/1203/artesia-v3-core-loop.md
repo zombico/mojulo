@@ -35,9 +35,16 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
     Only pages whose hero rolls through its clip emit this (`rollClipOn`).
   - **Artesia's card**: the roll over 44 frames where it took 22, at 4.93 m/s, reaching about 2.3 m where it reached
     1.5. Its invincible frames stay the same share of it.
-- **Her run is three quarters of what it was.** The held run, her one run forward, is the card's sprint at 5.625 m/s
-  in place of 7.5, near her run aside (5.5). Her running jump now carries what `feel/reach.js` measured for it, at
-  her run's speed.
+- **Her run, and a sprint over it on her stamina.** The held run (`run: 'held'`, `gameworld/hero-rows.js`) is the
+  library's sprint clip at the card's run, 5.5 m/s every way, in a fight and out of one (no guard walk). It no longer
+  runs at the sprint with nothing held (`runSprint` is gone from it). F held sprints at 7.5 m/s on her stamina, and
+  F F rolls on it.
+  - **Artesia's stamina** (the card's `stamina`): five seconds of sprint, a roll a quarter of it (four from full, none
+    while winded), a breath of 0.6 s after a spend before it refills over three seconds; run dry, she is winded until
+    it is back to 0.3. The legend says "F sprint (stamina)" again, in a level and in the practice room.
+  - **The stamina bar** (`scene/channels/hud-grammar.js`): a thin bar under the hearts while the pool is spent, gone
+    once it is full, in place of the ring by her shoulder. A HUD with no stamina draws none.
+  - Her running jump carries what `feel/reach.js` measured for it, at her run's speed.
 - **The coast road is a cove she comes ashore in.**
   - **An approach's `layout`** (`gameworld/world-map.js` `approachLevel`): its block written, `{ rows, height, crest?,
     say?, ledge? }`. The ways and water are a glyph a tile, the heights a digit a tile (cliffs where no way crosses). The
@@ -45,8 +52,7 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
     `teach` names the arrival's lessons. Absent, the road straight across as before, its bytes unchanged.
   - **Artesia's cove** (`artesia.js` `COAST_COVE`): a beach in a bay, closed by cliffs, a cut up its north side a step
     a tile to the crest 9 m over the beach, down to the road and the ambush, then the way on east.
-  - **The fight is walked into.** The ambush is up the road out of sight of the beach, and `robe-off` starts as she
-    comes within 20 m of it, no longer at the level's start.
+  - **The fight is walked into.** The ambush is up the road out of sight of the beach.
 - **Ceres's levels fight as the practice room does.** A Fable of Artesia game was laid with no `arsenal`, so its
   levels fought with the body's one blow while the room played the feel's kit. `ceresWorld` now writes
   `arsenal: 'auto'` where the creator wrote none. Every level plays the room's kit: the cuts and their strings, the held
@@ -87,8 +93,9 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
 - The coast road's trees are the realistic crown: fewer and fuller, so the smoke stands clear from the crest.
 - **The opening, simplified to its lessons.** The story's one beat: Artesia returns from exile, and her first order of
   business is to free Ramba. The opening is two slides (the shore at dawn, the road home) where it was the premise in
-  six. The merchant Rhayu is parked: in no cast, with no moment, the coast road's band facing no one. The cloak is cast
-  off at the camp with no scene, and the quest "Free Ramba" is on from the start, done on `freed-ramba`.
+  six. The merchant Rhayu is parked: in no cast, with no moment, the coast road's band facing no one. She starts in her own
+  outfit, as she plays: no cloak worn home and cast off (`robe-off` is gone, and the opening's slides show her in it;
+  the exile's outfit is one she earns). The quest "Free Ramba" is on from the start, done on `freed-ramba`.
 - **The ward waits for Ramba.** A world's loadout can hold gear back on a story flag (`loadout.held: { guard: <flag> }`):
   until the flag is set or carried in, the guard does not go up, so neither its pose nor its prop shows. Ceres holds
   Artesia's ward on `freed-ramba`: the old soldier gives back her guard when she frees him. Ramba joins on that flag,
@@ -116,7 +123,7 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       heavy no longer spins. Held, the hero steps at under half the walk.
     - Artesia's sword lowers its guard as the ward (the shield's pose, the prop `ward`); a plain blade keeps the shield.
     - The coast road is the cove as written: from the beach the one way up is the cut, every way reached, the crest 9 m
-      over the beach, the ambush beyond it on the road. `robe-off` starts within 20 m of the ambush.
+      over the beach, the ambush beyond it on the road.
     - Artesia's roll takes twice its first cut's time, reaches about 2.3 m and names `diveRoll`. The dive roll is laid out with
       both hands ahead and the hips lifted before the knees tuck to the head. It holds the floor and the speed laws on
       every rig.
@@ -138,8 +145,7 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       the reading. A new map sketch's cube, and a new glyph level's, is stamped gen-7, and its page reads gen-7. A kit's
       map, a cube that names its era, and a level the stored world already holds are left as they are. An era on a map
       no cube paints is refused.
-    - Ceres's cast has no Rhayu. Its story binds the cloak's flag on the coast road and Ramba's rescue on Lagoona's
-      shore road and ruins page (`B+C`), on the captain's fight won, setting `freed-ramba`; the quest to free Ramba is
+    - Ceres's cast has no Rhayu. Its story binds Ramba's rescue on Lagoona's shore road and ruins page (`B+C`), on the captain's fight won, setting `freed-ramba`; the quest to free Ramba is
       on from the start and nothing it waits on is left unset. The coast road's hero holds the guard on `flag-freed-ramba`,
       and Ramba's light waits on the same flag.
     - A loadout reads and refuses `held`, and one that only holds gear back carries every weapon as before. A held guard
@@ -151,4 +157,6 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
       files, 18 byte pins, all passing.
   - **Eyes:** the person holds the sword in the practice room and lets go, and raises the ward, and rolls. Not claimed here.
     The coast road's page, shot by the hover bot (not the person's eyes): the dark column stands between the trees from
-    the crest, and plainly from the road down to the camp. Each smoke puff shows a faint square edge on the gen-7 page.
+    the crest, and plainly from the road down to the camp. Each smoke puff showed a faint square edge on the gen-7 page: the creases and occlusion prepass took any
+    translucent mesh with vertex alpha for water and drew its quad (`scene/channels/creases.js`). It now takes only a
+    painted sheet on the plain material, never a particle's shader, so the smoke and the embers stand as they are drawn.

@@ -226,16 +226,13 @@ describe('the approach', () => {
     expect(CERES_OPENING.map((x) => x.say).join(' ')).toMatch(/returns from exile.*free Ramba/);
     // (and Ramba freed where the drowned ruins' captain falls: on the shore road and the ruins' page, the zone's second)
     expect(B.bound).toEqual([
-      { id: 'robe-off', level: APPROACH.id, node: 'A', place: 'ambush' },
       { id: 'ramba-freed', level: REGIONS[0].id, node: 'B+C', place: 'gate-fight' },
     ]);
     const freed = B.byStage[`${REGIONS[0].id}/B+C`].scenes.find((x) => x.id === 'ramba-freed');
     expect(freed).toMatchObject({ when: { on: 'won:gate-fight' }, sets: [RAMBA.joins] });
     expect(freed.beats.filter((b) => b.line).map((b) => b.line.who)).toEqual(['ramba', 'ramba', 'ramba']);
-    // (the cloak cast off as she comes within 20 m of the camp, once, and no scene: the flag only)
-    const [open] = B.byStage[`${APPROACH.id}/A`].scenes;
-    expect([open.when.enter.r, open.if]).toEqual([20, { not: 'robe-off' }]);
-    expect(open.beats).toEqual([{ do: { emit: 'flag:robe-off' } }]);
+    // (no cloak cast off on the way: she starts in her own outfit, so the approach has no moment)
+    expect(B.byStage[`${APPROACH.id}/A`]?.scenes ?? []).toEqual([]);
     // (the creator's own story wins)
     expect(ceresWorld({ ...W, story: [], quests: [] }).story).toEqual([]);
   }, 60_000);
@@ -264,18 +261,18 @@ describe('the approach', () => {
     // (a level whose foes write their own band keeps it; every other level of Ceres's with foes is a band)
     for (const [id, Lv] of Object.entries(W.levels)) if (Lv.foes !== undefined) expect(Lv.foes.band, id).toMatchObject(CERES_BAND.band);
   });
-  it('its page: on foot in the exile\'s cloak, no fairy and no guard yet, the cloak cast off at the camp, the second wave asleep till its turn', () => {
+  it('its page: on foot in her own outfit, no fairy and no guard yet, the second wave asleep till its turn', () => {
     const P = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }), W = P.world;
     const steps = runSteps(W, { ref: 'g' }), m = steps.find((x) => x.key === `level-${APPROACH.id}-0`).order.manifest;
     expect(m.mounts).toBeUndefined();
     // (its interface in the world's look with nothing laid over play: no vignette darkening the screen's edges)
     expect(W.ui.theme).toEqual({ from: 'world', overlay: 'none' });
-    // (in the exile's outfit from the start, her own built beside it; cast off on the encounter's flag, with a puff)
+    // (in her own outfit from the start, as she plays: no outfit worn home and cast off)
     const hero = m.entities.find((e) => e.pilotable);
-    expect(hero.body.figure).toBe('hero-sheathed-in-exile');
-    expect(hero.rule.combat).toMatchObject({ drawn: 'hero-in-exile', sheathed: 'hero-sheathed-in-exile' });
-    expect(hero.wears).toEqual(['hero', 'hero-sheathed']);
-    expect(m.events.reactions.filter((r) => r.on === 'flag:robe-off').map((r) => r.op)).toEqual(['wear', 'puff']);
+    expect(hero.body.figure).toBe('hero-sheathed');
+    expect(hero.rule.combat).toMatchObject({ drawn: 'hero', sheathed: 'hero-sheathed' });
+    expect(hero.wears).toBeUndefined();
+    expect(m.events?.reactions?.filter((r) => r.on === 'flag:robe-off') ?? []).toEqual([]);
     // (no fairy on the road: Ramba joins once freed, and gives back her guard, the ward, held on his flag till then)
     expect(m.play.lights.find((l) => l.who === 'ramba')).toMatchObject({ joins: 'freed-ramba' });
     expect(hero.rule.guardHeld).toBe('flag-freed-ramba');
@@ -291,11 +288,11 @@ describe('the approach', () => {
     const game = steps.find((x) => x.order?.flow?.steps?.opening).order;
     expect(game.flow.start).toBe('opening');
     expect(game.flow.steps.opening).toMatchObject({ kind: 'cutscene', slides: [...CERES_OPENING] });
-    // (its people the game's own, each settled to the figure the run makes of them: Artesia, in her exile's cloak, cut
-    // out of it when painted)
+    // (its people the game's own, each settled to the figure the run makes of them: Artesia in her own outfit, cut out of
+    // it when painted)
     const people = game.flow.steps.opening.slides.flatMap((x) => [x.plate?.figure, x.plate?.crystal]).filter((G) => G?.who);
     expect(people.map((G) => G.ref)).toEqual(people.map((G) => steps.find((st) => st.ref === G.ref)?.ref));
-    expect(people.map((G) => G.ref.replace(/^g-/, ''))).toEqual(['hero-equipped-skin-exile', 'hero-equipped-skin-exile']);
+    expect(people.map((G) => G.ref.replace(/^g-/, ''))).toEqual(['hero-equipped', 'hero-equipped']);
     // (each stood on a stage built in 3D: the shore she lands on, the road home)
     expect(CERES_OPENING.map((x) => x.plate.stage ?? null)).toEqual(['shore', 'road']);
     const L0 = steps.find((x) => x.key === `level-${REGIONS[0].id}-0`).order.manifest;
@@ -364,14 +361,15 @@ describe('the approach', () => {
     expect(steps.filter((x) => /-skin-(pilgrim|frostguard|sandrunner)$/.test(x.key))).toEqual([]);
     // (on every page her run, walk and sprint are fitted to her own legs once her figure is built, player.js heroGaitFit)
     // (and every page, the lair's too, runs her at her feel's speeds on the held run: the library's sprint her run, aside and
-    // her sprint, in a fight and out of one)
+    // her sprint, in a fight and out of one; the sprint held over the run, faster, on her stamina, never the run itself)
     const field = steps.find((k) => k.key === 'level-coast-road-0').order.manifest.entities.find((e) => e.id === 'hero').rule;
     for (const x of steps.filter((k) => /^level-/.test(k.key))) {
       const m = x.order.manifest, h = m.entities.find((e) => e.id === 'hero');
       expect(h.rule.gaitFit, x.key).toEqual({ reach: 1 });
       expect([h.rule.speed, h.rule.stamina, h.rule.boostSpeed], x.key).toEqual([field.speed, true, field.boostSpeed]);
       expect(m.figures[h.body.figure].clips, x.key).toMatchObject({ forward: 'Sprint_Loop', strafe: 'Sprint_Loop', sprint: 'Sprint_Loop' });
-      expect(h.rule.runSprint, x.key).toBe(true);
+      expect(h.rule.runSprint, x.key).toBeUndefined();
+      expect(h.rule.boostSpeed, x.key).toBeGreaterThan(h.rule.speed);
     }
   }, 120_000);
 });

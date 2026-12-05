@@ -18,9 +18,11 @@ describe('a level\'s HUD grammar drawn as a game\'s', () => {
   it('what is held at the top right and never what the body does; the map a scope; the stamina and the lock over the world', () => {
     const g = levelGrammar(G, MECH), spec = hudGrammarSpec(g), C = spec.hud.children;
     expect(() => manaUi.readSpec(spec)).not.toThrow();
-    // (the stamina ring and the lock on the anchors, the hearts alone at the top left, what is held at the top right, the
-    // radar at the bottom right; nothing at the foot's middle)
-    expect(C.filter((c) => c.use === 'anchors')).toHaveLength(2);
+    // (the lock on the anchors, the hearts at the top left with the stamina under them while it is spent, what is held at
+    // the top right, the radar at the bottom right; nothing at the foot's middle)
+    expect(C.filter((c) => c.use === 'anchors')).toHaveLength(1);
+    const vitals = JSON.stringify(C.find((c) => c.props && c.props.at === 'top-left'));
+    expect(vitals).toContain('"variant":"stamina"'); expect(vitals).toContain('"when":{"bind":"hud.spent"}');
     expect(C.filter((c) => c.use === 'region').map((c) => c.props.at)).toEqual(['top-left', 'top', 'top-right', 'bottom-right']);
     expect(JSON.stringify(C.find((c) => c.props && c.props.at === 'bottom-right'))).toContain('"scope":true');
     const js = hudGrammarScript(g);
@@ -28,8 +30,12 @@ describe('a level\'s HUD grammar drawn as a game\'s', () => {
     expect(js).toContain('.moj-c-lock');
     // (the hearts by quarters: a hit takes part of a heart)
     expect(js).toContain('Math.ceil((hp / cfg.hearts.per) * 4) / 4');
-    const rt = manaUi.runtime(spec, { read: (p) => manaUi.readPath({ hud: { hearts: 3.25, heartsMax: 5, slots: [], ring: [], lock: [], moments: [] } }, p) });
+    const rt = manaUi.runtime(spec, { read: (p) => manaUi.readPath({ hud: { hearts: 3.25, heartsMax: 5, stamina: 100, spent: false, slots: [], lock: [], moments: [] } }, p) });
     expect(rt.view()).toContain('♥♥♥<span class="mana-pip-part" style="--f:0.25"><b>♥</b>♡</span>♡');
+    // (the stamina bar only while it is spent)
+    expect(rt.view()).not.toContain('mana-bar');
+    const spent = manaUi.runtime(spec, { read: (p) => manaUi.readPath({ hud: { hearts: 5, heartsMax: 5, stamina: 40, spent: true, slots: [], lock: [], moments: [] } }, p) });
+    expect(spent.view()).toContain('mana-bar');
   });
 });
 
