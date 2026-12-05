@@ -31,5 +31,11 @@
 - **Her hearts and her draught in the lair.** The lair now carries her inventory and her HUD as the field's levels do
   (inventory.js, hud-grammar.js): her hearts, the quick item on its key and the bag. The draught in the niche can be
   drunk mid-fight. Before this, the lair drew a plain health bar and had no quick key.
-- **A title menu in title case.** The light shell's title menu draws its entries capitalized (Start, Levels, Options,
-  Credits) by CSS alone; the entries' words, which the flow and its tests read, are unchanged.
+- **The boss's bar on the hearts HUD.** The action-adventure's HUD (hud-grammar.js) takes `boss: true`: the level's
+  boss, its name and its health with a mark between its phases, across the foot once it is on the field's HUD. Clear of
+  the compass and the objective at the top, where the old HUD's boss bar overlapped them on a narrow window. The lair
+  asks for it; no other level's page changes.
+- **A hearts-HUD level fills its window.** A World page sized its frame to its studio size (1120 × 780, narrowed to the
+  window's width) unless it was a mission or a mech frame, so in a short window, the game shell's iframe included, the
+  foot of the page was cut off: the bottom of the view, the minimap, the boss's bar. A level whose HUD is the grammar
+  lays it over the window as a mission does, and now fills the window as a mission does.

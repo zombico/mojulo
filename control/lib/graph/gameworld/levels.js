@@ -3169,10 +3169,10 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   // the bag. Lost as a fight in the field is, foes.js withFoeHits: the level's hp, each hit she takes its share)
   const game = { levelRef: ref, mechanics: withFoeHits([{ kind: 'defeat-all', who: run ? 'foe-boss-*' : 'foe-*', count: 1, label: 'Down' }, ...(run?.find ? [{ kind: 'collect', into: 'bag', pickups: [{ item: run.find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }] }] : [])], { bar: !!genreHero(G) }), fall: { mode: 'respawn' } };
   // (her items and her HUD as on the way here, a field level's: the quick item on its key and the bag, inventory.js, so
-  // a draught is drunk mid-fight; her hearts, hud-grammar.js, where her genre's row asks)
+  // a draught is drunk mid-fight; her hearts, hud-grammar.js, where her genre's row asks, and the boss's bar with them)
   const inv = heroRef && !pilot ? rowInventory(G, game.mechanics) : null;
   if (inv?.mechanics.length) game.mechanics = [...game.mechanics, ...inv.mechanics];
-  const grammar = heroRef && !pilot ? levelGrammar(G, game.mechanics, { quick: inv?.quick ?? null, theme: interfaceLook(G).theme }) : null;
+  const grammar = heroRef && !pilot ? levelGrammar(G, game.mechanics, { quick: inv?.quick ?? null, theme: interfaceLook(G).theme, boss: true }) : null;
   const inputs = [...(P.events?.inputs ?? []), ...(mechanics?.inputs ?? []), ...(inv?.inputs ?? [])];
   const events = { ...(P.events || {}), ...(inputs.length ? { inputs } : {}), ...(grammar ? { grammar } : {}),
     reactions: [...(P.events?.reactions ?? []), bossBlow(hero.id, boss)], ...(run ? { hud: [...(P.events?.hud ?? []), bossEntrance(boss)] } : {}) };

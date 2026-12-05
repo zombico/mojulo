@@ -127,7 +127,7 @@ export const FRONT_CSS = [
   '#front .fx-tag{color:var(--dim);font-size:clamp(14px,2vw,18px)}',
   '#front .fx-hide{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
   '#front .fx-menu{display:flex;flex-direction:column;gap:6px;min-width:min(240px,80vw)}',
-  '#front .fx-menu button{text-transform:capitalize;text-align:center;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(4px)}',
+  '#front .fx-menu button{text-align:center;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(4px)}',
   '#front .fx-menu button.on{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}',
   '#front .fx-press{letter-spacing:.2em;text-transform:uppercase;font-size:14px;color:var(--ink);animation:fx-blink 1.6s ease-in-out infinite;background:color-mix(in srgb,var(--panel) 70%,transparent);padding:8px 16px;border-radius:999px}',
   '@keyframes fx-blink{50%{opacity:.35}}',

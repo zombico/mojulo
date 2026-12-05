@@ -872,6 +872,9 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // (a frame's level, played: its page fills the window, as a mission's does: its HUD over the window, its reticle the
   // window's middle, where a studio's fixed height taller than the window would push the view's middle below it)
   const framePlayed = (Array.isArray(entities) ? entities : []).some((e) => e && e.pilotable && e.rule && e.rule.type === 'frame');
+  // (a level whose HUD is the action-adventure's grammar, channels/hud-grammar.js, lays it over the window as a mission
+  // does: its page fills the window too, so the foot of the HUD, its map and a boss's bar, is never under the fold)
+  const grammarHud = !!(events && events.grammar);
   const formLandBlock = form && form.land ? formLandScript(form.land, form.flora || null, { capture, ...(fightPage ? { fights: true } : {}), ...(stillStones ? { still: true } : {}) }) : '';
   // (a page without the form render: the view cone and its far structures when the world asks, channels/far-structures.js)
   const skyBlock2 = !formLandBlock && formSky ? `\n// --- the gen-7 sky over a page without the form render (channels/form-sky.js) ---\n(function () {\n  const D = ${safeJson(formSkyInput(formSky))};${formSkyScript({ capture, cumulus: !!(formSky.cumulus && formSky.cumulus.n) })}})();\n` : '';
@@ -1356,7 +1359,7 @@ ${spin ? `  /* ?spin=1 is the EMBED read (a preview pane iframes this page): fil
 ` : ''}${hasTour ? `  /* a TOUR (exhibit/tour.js) is an exhibit: it fills the window it is shown in, a phone's or a kiosk's, so its plate is
      always on screen (an authored studio size taller than a phone would put the plate below the fold) */
   html,body{height:100%}#wrap{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto}
-` : ''}${(mission || framePlayed) && !capture && !screen ? `  /* a MISSION (channels/mission.js) is played, and its HUD and screens are laid over the window: the page fills it, as
+` : ''}${(mission || framePlayed || grammarHud) && !capture && !screen ? `  /* a MISSION (channels/mission.js) is played, and its HUD and screens are laid over the window: the page fills it, as
      a toured page does, where its game names no screen of its own (a screen holds its own frame, below) */
   html,body{height:100%;overflow:hidden}#wrap{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto}
 ` : ''}${screen ? `  /* the SCREEN the game is made for (game/screen.js): the page fills its window and #wrap holds the frame inside

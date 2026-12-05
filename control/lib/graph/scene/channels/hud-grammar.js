@@ -25,9 +25,10 @@
  * it: the HUD layer's top-left readouts (the hp, an item's count), the legend line, the radar, the stamina gauge.
  *
  *   events.grammar: { hearts: { var, per, max }, slots: [{ id, name, keys?, pad?, var? | label? }], goal?: [x, y], objective?,
- *                     places?: [{ name, box: [x0, y0, x1, y1] }], theme? }
+ *                     places?: [{ name, box: [x0, y0, x1, y1] }], theme?, boss? }
  *                   (`theme`: the look it is drawn in, a mana-ui theme: the game's interface look; none, the greybox)   (a PLACE CARD as the hero comes into each: its name, once on arriving)
  *                   (a slot's `label`: its count is the level's var the HUD row of that label reads)
+ *                   (`boss: true`: the level's boss, its name and health bar across the foot once it is on the field's HUD)
  *   readHudGrammar(g, at?)   → the word read (throws naming the field), or null for none
  *   hudGrammarSpec(g)        → the mana-ui spec it draws
  *   hudGrammarScript(g)      → the page's script (emitted only where a level has the word: absent, zero bytes)
@@ -53,10 +54,11 @@ export function readHudGrammar(g, at = 'events.grammar') {
   g.slots.forEach((s, i) => { if (!isObj(s) || typeof s.id !== 'string' || typeof s.name !== 'string' || !s.name) no(`.slots[${i}] is { id, name, keys?, pad?, var?, label? }`); });
   if (g.goal !== undefined && !(Array.isArray(g.goal) && g.goal.length >= 2 && g.goal.slice(0, 2).every(Number.isFinite))) no('.goal is [x, y], where the level\'s way ends');
   if (g.objective !== undefined && typeof g.objective !== 'string') no('.objective is a line');
+  if (g.boss !== undefined && typeof g.boss !== 'boolean') no('.boss is true or false: a bar for the level\'s boss');
   if (g.theme !== undefined) { try { readTheme(g.theme); } catch (e) { no(`.theme: ${e.message}`); } }
   if (g.places !== undefined && !(Array.isArray(g.places) && g.places.every((p) => isObj(p) && typeof p.name === 'string' && p.name && Array.isArray(p.box) && p.box.length === 4 && p.box.every(Number.isFinite)))) no('.places is a list of { name, box: [x0, y0, x1, y1] }');
   return { hearts: { var: H.var, per: H.per, max: H.max }, slots: g.slots.map((s) => ({ id: s.id, name: s.name, ...(s.keys ? { keys: String(s.keys) } : {}), ...(s.pad ? { pad: String(s.pad) } : {}), ...(typeof s.var === 'string' ? { var: s.var } : {}), ...(typeof s.label === 'string' ? { label: s.label } : {}), ...(typeof s.icon === 'string' ? { icon: s.icon } : {}) })),
-    ...(g.goal ? { goal: [g.goal[0], g.goal[1]] } : {}), ...(g.objective ? { objective: g.objective } : {}), ...(g.places?.length ? { places: g.places.map((p) => ({ name: p.name, box: [...p.box] })) } : {}), ...(g.theme !== undefined ? { theme: g.theme } : {}) };
+    ...(g.goal ? { goal: [g.goal[0], g.goal[1]] } : {}), ...(g.objective ? { objective: g.objective } : {}), ...(g.boss === true ? { boss: true } : {}), ...(g.places?.length ? { places: g.places.map((p) => ({ name: p.name, box: [...p.box] })) } : {}), ...(g.theme !== undefined ? { theme: g.theme } : {}) };
 }
 
 const B = (p) => ({ bind: `hud.${p}` }), I = (f) => ({ item: f });
@@ -81,6 +83,11 @@ export function hudGrammarSpec(g) {
     ] }], {}, true),
     ...(G.slots.some((s) => !BODY.includes(s.id)) ? [region('top-right', [{ use: 'each', props: { dir: 'row', rows: B('slots'), row: { use: 'slot', props: { name: I('name'), key: I('key'), count: I('count'), active: I('active'), disabled: I('disabled') } } } }], {}, true)] : []),
     region('bottom-right', [{ use: 'minimap', props: { shape: 'round', scope: true, markers: B('radar'), north: B('north') } }], { when: B('radarOn') }, true),
+    // (a level's BOSS, `boss`: its name and its health across the foot, clear of the compass and the line under it, once
+    // it is on the field's HUD, worlds/controllable/boss.js `state.bosses`; a level that asks for none, none)
+    ...(G.boss ? [region('bottom', [{ use: 'stack', props: { gap: 'tight', align: 'center' }, children: [
+      { use: 'text', props: { value: B('boss.name'), role: 'heading' } },
+      { use: 'bar', props: { value: B('boss.hp'), max: B('boss.hpMax'), variant: 'boss', segments: B('boss.phases') } }] }], { when: B('boss.on') }, true)] : []),
   ] } };
 }
 
@@ -110,7 +117,7 @@ const HOST_CSS = '.moj-hg{position:absolute;inset:0;pointer-events:none;z-index:
 export function hudGrammarPage(cfg, ui, spec, css) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.className = 'moj-hg'; (document.getElementById('wrap') || document.body).appendChild(root);
-  const S = { hud: { hearts: cfg.hearts.max, heartsMax: cfg.hearts.max, stamina: 100, spent: false, heading: 0, markers: [], objective: cfg.objective || '', slots: [], moments: [], lock: [], radar: [], north: 0, radarOn: false } };
+  const S = { hud: { hearts: cfg.hearts.max, heartsMax: cfg.hearts.max, stamina: 100, spent: false, heading: 0, markers: [], objective: cfg.objective || '', slots: [], moments: [], lock: [], radar: [], north: 0, radarOn: false, boss: { on: false } } };
   // (a point of the world on the HUD, 0..1 of its frame, or null behind the camera)
   let pv = null;
   const onScreen = (x, y, z) => { if (typeof camera === 'undefined' || typeof THREE === 'undefined') return null; pv = pv || new THREE.Vector3(); camera.updateMatrixWorld(); pv.set(x, y, z).project(camera); if (pv.z >= 1) return null; const r = (v) => Math.round(v * 1000) / 1000; return { x: r(pv.x * 0.5 + 0.5), y: r(-pv.y * 0.5 + 0.5) }; };
@@ -174,6 +181,8 @@ export function hudGrammarPage(cfg, ui, spec, css) {
     }
     const slots = cfg.slots.filter((s) => cfg.body.indexOf(s.id) < 0).map((s) => { const n = s.var ? Number(vars[s.var]) : NaN; return { name: s.name, key: (pad ? s.pad : s.keys) || '', count: Number.isFinite(n) ? String(n) : '', active: s.id === 'weapon', disabled: s.var ? !(n > 0) : false }; });
     if (JSON.stringify(slots) !== JSON.stringify(S.hud.slots)) S.hud.slots = slots;
+    // (the boss standing, met: its name and health)
+    if (cfg.boss && W) { const Bs = W.bosses || {}, k = Object.keys(Bs).find((id) => !Bs[id].down), b = k ? Bs[k] : null, nb = b ? { on: true, name: b.name, hp: Math.max(0, b.hp), hpMax: b.hpMax || 1, phases: Math.max(1, b.phases || 1) } : { on: false }; if (JSON.stringify(nb) !== JSON.stringify(S.hud.boss)) S.hud.boss = nb; }
     requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
