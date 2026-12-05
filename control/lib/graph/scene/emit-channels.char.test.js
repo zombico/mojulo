@@ -59,6 +59,11 @@
 // beat handed in by a runtime (combat-melee.js `input.beat`, worlds/controllable/saber-arts.js), taken only where a
 // moveset's tree has it (no fixture's does), and the special's keys take K (controls/schemes.js, beside the attack's J for
 // a saber hero's Moondragon). Each moves every such hash on its own; with both as they were, every one is back to its pin.
+// Re-pinned 2026-12-05 (shaders compiled ahead only with the browser's parallel compile): every fixture with a
+// controllable or a game. __mojLoop (scene-three.js) starts the loop as it always did where the browser has no
+// KHR_parallel_shader_compile, and with it holds only the drawing, the world stepping from its first frame; the warm
+// watch (channels/game.js) waits for a drawn frame (window.__mojCompiling). Checked: with scene-three.js and game.js as
+// they were, every moved hash is back to its pin.
 // Re-pinned 2026-12-05 (a level that keeps the page answering): every fixture with a controllable or a game. A game's
 // shaders are compiled before its first frame (scene-three.js __mojLoop, its loop started through it), and its warm
 // watch waits for a land still placing its grass (channels/game.js warmWatch, GAME_WARM.landMost); no fixture here has

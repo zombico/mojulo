@@ -50,9 +50,11 @@
   the grid's cells with no cover near them before casting their dice, the same plants (a paved city has few), and is
   placed in slices of about 40 ms, the page given back between them by a message, which a hidden tab does not slow.
   A level is not called shown (`warmWatch`) while its land is still placing it (`__formReady`, now false until the land
-  has drawn), up to a minute (`GAME_WARM.landMost`), so the title's music waits for the grass too. And a game's shaders
-  are built before its first frame, with the browser's parallel compile where it has one and a program at a time where
-  it has not, where the first frame built every one at once (`scene-three.js` `__mojLoop`).
+  has drawn), up to a minute (`GAME_WARM.landMost`), so the title's music waits for the grass too. A stage's grass drawn
+  as the form render's (`stage-grass.js`) places its field the same way. And where the browser compiles shaders in
+  parallel, a game's are built before its first frame, where the first frame built every one at once (`scene-three.js`
+  `__mojLoop`): the world steps from the start and only its drawing waits, up to 20 s, and the level is not called
+  shown until a frame is drawn. Without parallel compile (a software GL's), the loop starts as it did.
 - **Hijack City grows no grass field.** Its parks, medians and lawns are the land's material alone (`hijackCityWorld({
   grass })`, false by default; `true` grows it), read as a city's new word, `grass: false` (`geocity/metro.js`, read by
   `worlds/world-scene.js`, which asks the land read for none). The groundskeeping job's long grass is its own
