@@ -150,3 +150,9 @@
   - Its credits (the world's derived roll, and its fighters starring) are on the game row as `front.credits`. The
     title shows them a line at a time along the foot, and `export_game` writes them beside the page as
     `credits.json`.
+- **An exported fight plays on its own.** `export_game` used to write a fight with arenas as one `game.html` whose arenas
+  were the dashboard's pages, so the folder sat at its title with no arena behind it. Each arena is now baked beside the
+  game under `levels/` (its fighters' bodies carried in it) and the fight frames it there, so the folder plays from
+  file:// with no server. An arena the store has lost is left out and named in the answer's `skipped`.
+  - A frame the browser refuses the gamepad (an arena opened from file://) plays on the keys; the refusal used to stop
+    the fight at GET READY.

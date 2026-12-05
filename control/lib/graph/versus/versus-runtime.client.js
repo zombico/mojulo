@@ -41,7 +41,9 @@ function pollSeats() {
   const reads = { keyboard: kbRead }, frame = {};
   const wants = (fam, rd) => __VS_CTL.held(__VS_BIND, 'start', fam, rd) || __VS_CTL.held(__VS_BIND, 'light', fam, rd);
   frame.keyboard = { join: wants('keyboard', kbRead) || kbRead('Space') };
-  const ps = navigator.getGamepads ? navigator.getGamepads() : [];
+  // (a frame the policy refuses the gamepad, an arena opened from file:// say, throws here: it plays on the keys)
+  let ps = [];
+  try { ps = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { ps = []; }
   for (let k = 0; k < ps.length; k++) {
     const p = ps[k];
     if (!p || !p.connected) continue;

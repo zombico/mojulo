@@ -86,7 +86,8 @@ async function emitWorldPage(sketch, role, { cdn = false, era, reads = null } = 
   // (an airspace level ships as the /world route serves it, live: its weather's sky and clouds, its country's cover, plan
   // and buildings under their shaders, its sea and its lights at night, all inline; else its country baked to faces and
   // no sky. Every other kind as it was)
-  const live = sketch.manifest?.kind === 'airspace';
+  // (a fight's arena too, which the route serves live: its fighters' bodies are carried in its fight channel)
+  const live = sketch.manifest?.kind === 'airspace' || role === 'arena';
   const { payload, kind } = await resolveWorldScene(sketch, { ...(era ? { era } : {}), ...(live ? { live: true } : {}) });
   // (what the era drew short of built, era/era-marks.js: each surface a gen-7 page draws as paint)
   if (era && reads && payload) for (const r of eraReading(payload, era).approximated) reads.set(r.input, r.how);
@@ -104,7 +105,7 @@ async function emitWorldPage(sketch, role, { cdn = false, era, reads = null } = 
   const exteriorView = sketch.manifest?.view === 'exterior';
   const walk = role === 'level'
     ? true
-    : role === 'menu' && !exteriorView && (payload.walk || WALK_KINDS.has(kind));
+    : (role === 'menu' || role === 'arena') && !exteriorView && (payload.walk || WALK_KINDS.has(kind));
   return emitThreeWorld({
     ...payload,
     wireframe: false,
@@ -518,7 +519,17 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   if (manifest.engine === 'versus') {
     const { emitVersusPage } = await import('@/lib/graph/versus/versus-page');
     const { withCharacters } = await import('@/lib/graph/versus/versus-character');
-    await write('game.html', emitVersusPage(await withCharacters(manifest), { title: sketch.title }));
+    // (each arena is a World page of its own the fight frames, served by the dashboard: baked beside the game under
+    // levels/, so the folder plays with no server behind it. An arena the store has lost is left out, said in `skipped`)
+    const arenas = [], lostArenas = [];
+    for (const a of manifest.arenas ?? []) {
+      const arena = SketchRepository.getByRef(a.ref);
+      if (!arena) { lostArenas.push(a.ref); continue; }
+      await write(LEVEL_SRC(a.ref), await emitWorldPage(arena, 'arena', { cdn }));
+      arenas.push({ ...a, src: LEVEL_SRC(a.ref) });
+    }
+    const played = manifest.arenas ? { ...manifest, arenas } : manifest;
+    await write('game.html', emitVersusPage(await withCharacters(played), { title: sketch.title }));
     await writeRecipe('recipe/game.json', manifest);
     // (its roll, as data beside it: game/game-credits.js)
     const rolledV = gameCredits(manifest);
@@ -529,7 +540,10 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
       ok: true, ref, engine: 'versus', dir,
       preview_url: `${outcomeUrlFor(ref)}game.html`,
       files, total_bytes: totalBytes,
-      note: 'Single-file versus fighter: game.html plays anywhere, file:// included, two players on one keyboard or two pads.',
+      note: arenas.length
+        ? `A versus fighter: game.html and its ${arenas.length} arena page${arenas.length > 1 ? 's' : ''} under levels/ play anywhere, file:// included, two players on one keyboard or two pads.`
+        : 'Single-file versus fighter: game.html plays anywhere, file:// included, two players on one keyboard or two pads.',
+      ...(lostArenas.length ? { skipped: lostArenas.map((r) => `arena '${r}' is not in the store: left out`) } : {}),
     }, context, { kind: 'page', name: 'game.html', path: path.join(dir, 'game.html'), dir, bytes: totalBytes, download_url: `${outcomeUrlFor(ref)}game.html`, recipe: 'recipe/' });
   }
 

@@ -94,6 +94,27 @@ describe('export_game — pixelizer branch', () => {
   });
 });
 
+describe('export_game — versus branch', () => {
+  it("bakes each arena's World page under levels/ and points the fight at it; an arena the store lost is said", async () => {
+    // (any World stands in for an arena here: the export ships the page the dashboard frames)
+    const floor = [{ corners: [[-50, -50, 0], [50, -50, 0], [50, 50, 0], [-50, 50, 0]], fill: '#565' }];
+    SketchRepository.create({ title: 'eg arena', ref: 'sk_eg_vs_arena', manifest: { kind: 'controllable', faces: floor, entities: [] } });
+    SketchRepository.create({
+      title: 'Toy Fight', ref: 'sk_eg_vs',
+      manifest: { kind: 'game', engine: 'versus', title: 'Toy Fight', arenas: [{ ref: 'sk_eg_vs_arena', name: 'Yard' }, { ref: 'sk_eg_vs_gone' }] },
+    });
+    const result = await exportGameHandler({ ref: 'sk_eg_vs' });
+    expect(result.ok).toBe(true);
+    const names = result.files.map((f) => f.file);
+    expect(names).toContain('levels/sk_eg_vs_arena.html');
+    expect(names).not.toContain('levels/sk_eg_vs_gone.html');
+    expect(result.skipped).toEqual([expect.stringMatching(/sk_eg_vs_gone/)]);
+    const page = readFileSync(path.join(result.dir, 'game.html'), 'utf8');
+    expect(page).toContain('"src":"levels/sk_eg_vs_arena.html"');
+    expect(page).not.toContain('/api/sketches/');
+  });
+});
+
 describe('export_game — world/level games', () => {
   it('mapRef levels: ships the map recipe once and hoists shared geometry into one file', async () => {
     const floor = [
