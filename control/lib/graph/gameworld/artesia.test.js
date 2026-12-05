@@ -224,6 +224,8 @@ describe('the approach', () => {
     // (the opening a slideshow: the flow's, bound to no stage; she returns from exile, her first order Ramba)
     expect(CERES_STORY[0]).toMatchObject({ when: { slot: 'opening' }, slides: CERES_OPENING });
     expect(CERES_OPENING.map((x) => x.say).join(' ')).toMatch(/returns from exile.*free Ramba/);
+    // (no cloak in it: she is in her own outfit, and her silhouette, should she not be cut out, the guard's)
+    expect(CERES_OPENING.map((x) => [x.plate.figure.kind, x.plate.figure.wear ?? null])).toEqual([['guard', null], ['guard', null]]);
     // (and Ramba freed where the drowned ruins' captain falls: on the shore road and the ruins' page, the zone's second)
     expect(B.bound).toEqual([
       { id: 'ramba-freed', level: REGIONS[0].id, node: 'B+C', place: 'gate-fight' },

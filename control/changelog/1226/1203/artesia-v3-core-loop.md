@@ -94,7 +94,8 @@ dealt with, and a reward that shows the next. The combat stays as the practice r
 - **The opening, simplified to its lessons.** The story's one beat: Artesia returns from exile, and her first order of
   business is to free Ramba. The opening is two slides (the shore at dawn, the road home) where it was the premise in
   six. The merchant Rhayu is parked: in no cast, with no moment, the coast road's band facing no one. She starts in her own
-  outfit, as she plays: no cloak worn home and cast off (`robe-off` is gone, and the opening's slides show her in it;
+  outfit, as she plays: no cloak worn home and cast off (`robe-off` is gone, and the opening's slides show her in it,
+  her silhouette where she cannot be cut out the guard's, a swordswoman in a short cape, never the hooded cloak;
   the exile's outfit is one she earns). The quest "Free Ramba" is on from the start, done on `freed-ramba`.
 - **The ward waits for Ramba.** A world's loadout can hold gear back on a story flag (`loadout.held: { guard: <flag> }`):
   until the flag is set or carried in, the guard does not go up, so neither its pose nor its prop shows. Ceres holds

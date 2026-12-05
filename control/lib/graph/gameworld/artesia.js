@@ -125,12 +125,13 @@ const RUINS_CAPTAIN = 'gate-fight';
 // (THE OPENING: the story's one beat, a slideshow played over the game before the coast road, game/flow.js `slides`:
 // Artesia returns from exile, and her first order of business is to free Ramba. Each slide's picture painted from words,
 // matte-paint/story-plate.js: the citadel on its mountain, the world's centre, in both; the shore at dawn, then the road
-// home. Artesia in her own outfit, as she plays, cut out of the figure the run makes of her, story-plate-cast.js)
+// home. Artesia in her own outfit, as she plays, cut out of the figure the run makes of her, story-plate-cast.js; where
+// she cannot be cut out, the guard's silhouette, a swordswoman in a short cape, never the exile's hooded cloak)
 // (the premise told whole, the kingdom, the Amber, Olric and the crystal, is parked with the story's staging for now)
 const CITADEL = (at, size) => f({ kind: 'citadel', at, size });
 export const CERES_OPENING = f([
-  f({ say: 'Cast out of Ceres by a false prince, Artesia returns from exile.', plate: f({ hour: 'dawn', far: CITADEL(0.5, 0.22), ranks: 2, sea: true, ground: 'sand', stage: 'shore', figure: f({ kind: 'exile', at: -0.45, size: 0.44, who: 'hero' }) }) }),
-  f({ say: 'Her first order of business: free Ramba, the old soldier of her guard, taken by the goblins of the coast.', plate: f({ hour: 'dawn', far: CITADEL(0.1, 0.4), ranks: 2, road: true, wood: true, stage: 'road', figure: f({ kind: 'exile', at: -0.15, size: 0.26, who: 'hero', view: 'back-three-quarter' }) }) }),
+  f({ say: 'Cast out of Ceres by a false prince, Artesia returns from exile.', plate: f({ hour: 'dawn', far: CITADEL(0.5, 0.22), ranks: 2, sea: true, ground: 'sand', stage: 'shore', figure: f({ kind: 'guard', at: -0.45, size: 0.44, who: 'hero' }) }) }),
+  f({ say: 'Her first order of business: free Ramba, the old soldier of her guard, taken by the goblins of the coast.', plate: f({ hour: 'dawn', far: CITADEL(0.1, 0.4), ranks: 2, road: true, wood: true, stage: 'road', figure: f({ kind: 'guard', at: -0.15, size: 0.26, who: 'hero', view: 'back-three-quarter' }) }) }),
 ]);
 export const CERES_STORY = f([
   f({ id: 'ceres-opening', when: f({ slot: 'opening' }), slides: CERES_OPENING }),
