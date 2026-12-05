@@ -1,6 +1,7 @@
 /**
  * versus traditions — the ways a body has been taught to strike: boxing, karate, taekwondo, Muay Thai, kung fu,
- * capoeira, savate, military combatives, and the street's brawling (a page module: the page compiles fighters with it).
+ * capoeira, savate, military combatives, Mexican-style boxing, and the street's brawling (a page module: the page compiles
+ * fighters with it).
  *
  * A tradition is a GUARD (how it stands: where the hands are, how low, how wide; its crouch), a RHYTHM (how it moves
  * standing still: a boxer's bounce, a capoeirista's ginga), its STANCE against the genre's (degrees onto the style's
@@ -62,6 +63,12 @@ const SAV = { torso: 6, head: 0, armF: [46, 142], armB: [20, 162], legF: [10, 6,
 // tucked and the weight forward on bent knees; taught to end a fight: straight punches, the push kick, knees, elbows ─
 const PEEK = { torso: 18, head: 14, armF: [48, 180], armB: [40, 178], legF: [22, 4, 88], legB: [-16, -24, 76], hip: [0, -40], hands: [0.3, 0.15] };
 const PEEK_LOW = tr(POSES.crouch, { torso: 32, head: 22, armF: [50, 182], armB: [42, 180], hands: [0.3, 0.15] });
+
+// ── Mexican-style boxing: a high, tight guard walked forward flat-footed, the gloves at the temples and the elbows in
+// over the liver, leaning in and squarer than the out-boxer's, the head rolling under; it goes to the body and comes
+// back up to the chin ─────────────────────────────────────────────────────────────────────────────────────────
+const MEX = { torso: 22, head: 16, armF: [40, 168], armB: [30, 176], legF: [18, 2, 88], legB: [-12, -20, 78], hip: [0, -30], hands: [0.4, 0.12] };
+const MEX_LOW = tr(POSES.crouch, { torso: 34, head: 22, armF: [40, 172], armB: [30, 178], hands: [0.4, 0.12] });
 
 // ── the brawler: hunched and square, fists low and wide, nothing taught ─────────────────────────────────────
 const BRAWL = { torso: 18, head: 14, armF: [30, 118], armB: [12, 118], legF: [12, 4, 84], legB: [-12, -8, 80], hands: [0.9, 0.6] };
@@ -378,6 +385,26 @@ const TRADITION_LIST = {
         load: tr(PEEK, { torso: 6, legF: [88, -30, 110] }),
         strike: tr(PEEK, { torso: -10, head: 4, legF: [90, 88, 160], legB: [-4, -8, 88], hip: [40, -10] }),
         follow: tr(PEEK, { torso: 0, legF: [76, -10, 110] }),
+      },
+    },
+  },
+  'mexican-boxing': {
+    says: 'Mexican-style boxing: the high guard walked forward, the head rolling under, punches in bunches: the liver hook, then the uppercut to the chin',
+    guard: MEX, crouch: MEX_LOW, rhythm: { bounce: 0.35, rock: 0.7 }, stance: { open: -4, hips: -4, tilt: 6 },
+    normals: { 'stand.L': 'jab', 'stand.M': 'liver-hook', 'stand.H': 'rear-uppercut', 'crouch.L': 'crouch-jab', 'crouch.M': 'shovel-hook', 'crouch.H': 'crouch-uppercut', 'air.L': 'air-punch', 'air.M': 'overhand', 'air.H': 'superman-punch' },
+    families: ['jab', 'straight', 'hook', 'uppercut', 'cross', 'lead-hook'],
+    moves: {
+      'liver-hook': {
+        stance: 'stand', limb: 'fistF', tempo: 1.05, says: 'the liver hook: a dip to the lead side, then the lead hand hooked up under the elbow into the body',
+        load: tr(MEX, { torso: 32, head: 24, armF: [30, 120], legF: [26, 10, 80], hip: [20, -110], sway: 22, twist: 24 }),
+        strike: tr(MEX, { torso: 44, head: 32, armF: [34, 98], legF: [28, 12, 78], hip: [50, -140], sway: -30, twist: -48, hands: [0, 0.15] }),
+        follow: tr(MEX, { torso: 40, head: 28, armF: [32, 116], hip: [40, -120], sway: -34, twist: -56 }),
+      },
+      'rear-uppercut': {
+        stance: 'stand', limb: 'fistB', tempo: 1.1, says: 'an uppercut to the chin: the knees dip and drive up, the rear fist rising close in front of the body, no higher than the eyes',
+        load: tr(MEX, { torso: 32, head: 24, armB: [8, 70], hip: [20, -110], sway: 14, twist: 16 }),
+        strike: tr(MEX, { torso: 22, head: 12, armB: [104, 150], legB: [-22, -18, 66], hip: [90, -10], sway: -34, twist: -50, hands: [0.4, 0.05] }),
+        follow: tr(MEX, { torso: 20, head: 10, armB: [110, 160], hip: [80, 0], sway: -34, twist: -54 }),
       },
     },
   },

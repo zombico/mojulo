@@ -200,7 +200,7 @@
 - **Open seats on the select.** A versus game's `slots` says how many fighters its select keeps a tile for: its
   roster's, then an open seat for each fighter still to come. An open seat is a dashed tile with a question mark and
   SOON under it, drawn and never picked; the cursor walks the roster alone. With no `slots`, or a count the roster
-  already fills, the page is as before. Warrior's Road II keeps four: June Lee, Ray, Kenneth and Kylie.
+  already fills, the page is as before. Warrior's Road II keeps five: June Lee, Ray, Kenneth, Kylie and Mayor.
 - **Kylie, a drill sergeant: the charge archetype and military combatives.** The fourth fighter is an imported model
   played by two new words:
   - The `charge` archetype (`versus-solver.js`): a charged shot (`boom`, back held, then forward) and a charged flip kick
@@ -216,3 +216,11 @@
   - The camera comes in to 4.6 m, from 5.8 m.
   - It aims so the lane's floor sits 86% of the way down the picture.
   - It lifts after a jump, so a body high in the air stays in the picture.
+- **Mayor, a Mexican-style boxer: the rushdown archetype and `mexican-boxing`.** The fifth fighter is an imported model:
+  - The `mexican-boxing` tradition (`versus-traditions.js`): a high, tight guard walked forward, leaning in and squarer than the out-boxer's, with the head rolling under (the rhythm's rock over its bounce). Its normals:
+    - Standing: the jab, the liver hook (a dip to the lead side, then the lead hand hooked into the body) and an uppercut to the chin (the knees drive it up; it stops at the eyes).
+    - Crouching: the crouch jab, the shovel hook and the crouch uppercut. In the air: the overhand and the superman punch.
+  - With rushdown he walks forward at 60 and takes the rising uppercut reversal, a punch rush, the leaping overhead and the flurry super.
+- **A tradition that throws no kicks throws no kicking special** (`versus-solver.js`). A kicking special is swapped for
+  one with the same rock-paper-scissors role and motion thrown with the hands, and the notes say so: rushdown's
+  spinning kick becomes the rush for a boxer. With no such special, the kick is kept and said.

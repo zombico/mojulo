@@ -5,7 +5,8 @@
 // sweep over every family is versus-traditions.deep.test.js.
 import { describe, it, expect } from 'vitest';
 import { TRADITIONS, FAMILIES, traditionRests } from './versus-traditions.js';
-import { POSES } from './versus-library.js';
+import { POSES, SPECIALS } from './versus-library.js';
+import { ARCHETYPES } from './versus-solver.js';
 import { compileFighter, compileNormal, strikeBody, switchKick } from './versus-compile.js';
 import { PLANT } from './versus-balance.js';
 import { solveFighter } from './versus-solver.js';
@@ -53,6 +54,22 @@ describe('versus: a tradition is how a fighter stands and strikes', () => {
     }
     const jab = F.moves['stand.L'], J = at(jab.frames[jab.startup].pose);
     expect(J.fistB[1]).toBeGreaterThan(J.shoulder[1]);
+  });
+
+  it('a tradition that throws no kicks throws no kicking special: the same role and motion thrown with the hands', () => {
+    const KICKED = /^(toe|ankle|knee)/;
+    const handed = (id) => Object.values(SPECIALS).some((sp) => sp.rps === SPECIALS[id].rps && sp.motion === SPECIALS[id].motion && !KICKED.test(sp.limb));
+    const [arch, a] = Object.entries(ARCHETYPES).find(([, x]) => Object.values(x.specials).some((id) => KICKED.test(SPECIALS[id].limb) && handed(id)));
+    const [at, kick] = Object.entries(a.specials).find(([, id]) => KICKED.test(SPECIALS[id].limb) && handed(id));
+    const { recipe, notes } = solveFighter({ id: 'x', archetype: arch, tradition: PUNCHER });
+    const to = recipe.specials[at].id;
+    expect(KICKED.test(SPECIALS[to].limb)).toBe(false);
+    expect(SPECIALS[to]).toMatchObject({ rps: SPECIALS[kick].rps, motion: SPECIALS[kick].motion });
+    expect(notes.join(' ')).toMatch(new RegExp(`${PUNCHER} throws no kicks: ${at} ${kick}`));
+    // (the genre's own fighter, and a tradition that kicks, keep the kick)
+    expect(solveFighter({ id: 'x', archetype: arch }).recipe.specials[at].id).toBe(kick);
+    const kicker = WORDS.find((t) => Object.values(TRADITIONS[t].normals).some((f) => KICKED.test(FAMILIES[f].limb)));
+    expect(solveFighter({ id: 'x', archetype: arch, tradition: kicker }).recipe.specials[at].id).toBe(kick);
   });
 
   it('a fighter without a tradition is the genre\'s own: nothing added to what it compiles to', () => {

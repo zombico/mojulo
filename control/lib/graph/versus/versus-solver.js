@@ -134,6 +134,19 @@ export function solveFighter(intent = {}) {
   if (words.includes('heavy')) { mv.hp = (mv.hp ?? 1000) + 100; mv.walk = { f: (mv.walk?.f ?? 52) - 6, b: (mv.walk?.b ?? 40) - 4 }; notes.push('heavy: +100 health, slower walk'); }
   if (words.includes('light')) { mv.hp = (mv.hp ?? 1000) - 80; mv.walk = { f: (mv.walk?.f ?? 52) + 6, b: (mv.walk?.b ?? 40) + 4 }; notes.push('light: -80 health, quicker walk'); }
 
+  // a tradition that throws no kicks throws no kicking special: one with the same role and motion thrown with the hands
+  // in its place (a boxer's rush is the elbow's, never the spinning kick's), else the kick kept and said
+  const KICKED = /^(toe|ankle|knee)/;
+  if (trad && ![...Object.values(trad.normals), ...trad.families].some((f) => KICKED.test(FAMILIES[f].limb))) {
+    for (const [at, id] of Object.entries(specials)) {
+      const sp = SPECIALS[id];
+      if (!sp || !KICKED.test(sp.limb)) continue;
+      const to = Object.keys(SPECIALS).find((k) => SPECIALS[k].rps === sp.rps && SPECIALS[k].motion === sp.motion && !KICKED.test(SPECIALS[k].limb) && !Object.values(specials).includes(k));
+      if (to) { specials[at] = to; notes.push(`${intent.tradition} throws no kicks: ${at} ${id} → ${to}`); }
+      else notes.push(`${intent.tradition} throws no kicks, but no special of ${id}'s role is thrown with the hands: ${id} kept`);
+    }
+  }
+
   // close the loop: an answer to a jump (a reversal special, the rising uppercut or the charged flip kick; else a
   // tradition's own standing anti-air if it throws one)
   const rpsOf = (id) => SPECIALS[id]?.rps;
