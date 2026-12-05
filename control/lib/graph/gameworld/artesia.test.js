@@ -293,9 +293,9 @@ describe('the approach', () => {
     expect((m.play.cues ?? []).some((c) => /^won-/.test(c.id))).toBe(false);
     expect(m.entities.some((e) => e.id === 'rhayu')).toBe(false);
     // (the region after it: no horse on its first page)
-    // (the game opens on the premise, a slideshow over it, then the coast road)
+    // (a new game opens on the premise, a slideshow over it, then the coast road: its start screen's New Game, CERES_FRONT)
     const game = steps.find((x) => x.order?.flow?.steps?.opening).order;
-    expect(game.flow.start).toBe('opening');
+    expect([game.flow.start, game.flow.steps.title.on.play]).toEqual(['attract', 'opening']);
     expect(game.flow.steps.opening).toMatchObject({ kind: 'cutscene', slides: [...CERES_OPENING] });
     // (its people the game's own, each settled to the figure the run makes of them: Artesia in her own outfit, cut out of
     // it when painted)
@@ -531,5 +531,20 @@ describe('Ceres\'s demo runs on to the storm dragon', () => {
     expect(m.game.mechanics.find((x) => x.kind === 'fail-on-death')).toMatchObject({ hits: expect.any(Number) });
     expect(m.game.mechanics.find((x) => x.kind === 'collect').pickups).toEqual([{ item: ISLAND_LAIR[R.id].find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }]);
     expect(m.game.wins).toContainEqual({ type: 'grant', slice: 'bag', item: R.shard, count: 1 });
+  }, 120_000);
+});
+
+// CERES'S START SCREEN (CERES_FRONT): press any key, then the title with Artesia posed large and its menu; New Game plays
+// the opening
+describe('Ceres opens on its start screen', () => {
+  it('an attract screen, then the title over Artesia, before any level; the creator\'s own front wins', async () => {
+    const { CERES_FRONT } = await import('./artesia.js');
+    const W = pitchStart({ id: 'g', name: 'Ceres', rail: { from: 'fable-of-artesia', locked: true } }).world;
+    expect(W.front).toEqual(CERES_FRONT);
+    const g = runSteps(W, { ref: 'g' }).find((x) => x.key === 'game').order;
+    expect(g.front).toMatchObject({ press: CERES_FRONT.press, tagline: CERES_FRONT.tagline, menu: [...CERES_FRONT.menu], stage: { composition: 'hero-pose' } });
+    expect(g.flow.start).toBe('attract');
+    expect(g.flow.steps.title.on).toMatchObject({ play: 'opening', continue: '$continue', levels: 'levels' });
+    expect(ceresWorld({ id: 'c', seed: 2, front: { press: true } }).front).toEqual({ press: true });
   }, 120_000);
 });

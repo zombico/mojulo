@@ -19,3 +19,6 @@
   boxes, so a floor tiled in rings, or tiles turned at a slant, chained a step a tile. A lair's flat floor rose 3 m into a
   bowl no foot could climb into. A stack now climbs at most `STAGGER_MAX` steps: real stacks are a few deep, and only
   pages that had the runaway change.
+- **A start screen before anything loads.** Ceres opens on "Press any key", then its title: Artesia posed large on the
+  hero-pose card, the game's name set huge behind her, its tagline and its menu (Continue, New Game, Levels, Options,
+  Credits). New Game plays the opening (`CERES_FRONT`, the light shell's `front`). The creator's own front wins.

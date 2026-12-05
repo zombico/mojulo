@@ -488,6 +488,17 @@ export function ceresIsland(world = {}, { slice = CERES_SLICE } = {}) {
 // them (characters.js `direction.light: 'baked'`), with no ink round them: unlined, the baked anime bodies on the form's
 // land read as one soft pastel look; the creator's own era and direction win (`outline: true` inks them)
 export const CERES_ERA = 'gen-7';
+// CERES'S START SCREEN (game/play-front.js, the light shell's front): an attract screen first, any key or button; then
+// the title, Artesia posed large on the hero-pose card (game/front-stage.js: a picture baked at export, so the screen is
+// up before any level loads) with the game's name set huge behind her, its tagline, and its menu; New Game plays the
+// opening. The creator's own front wins
+export const CERES_FRONT = Object.freeze({
+  press: 'Press any key',
+  tagline: 'Free the bound dragons of Ceres',
+  menu: Object.freeze(['continue', 'play', 'levels', 'options', 'credits']),
+  credits: Object.freeze({}),
+  stage: Object.freeze({ composition: 'hero-pose', subjects: Object.freeze(['hero']) }),
+});
 const eraCube = (G) => (G === undefined || G === null ? G : typeof G === 'string' ? { from: G, era: CERES_ERA } : G.era === undefined ? { ...G, era: CERES_ERA } : G);
 export function ceresWorld(world = {}) {
   const geocube = eraCube(seededCube(world));
@@ -509,6 +520,7 @@ export function ceresWorld(world = {}) {
     // (the interface in the world's own look, with no vignette over play: the storybook preset darkens the screen's
     // edges whenever the HUD is up, and in an action game it is always up)
     ui: { ...(world.ui ?? {}), theme: world.ui?.theme ?? { from: 'world', overlay: 'none' } },
+    front: world.front ?? structuredClone(CERES_FRONT),
     // (Seimos, on every ridden page: a region's plains)
     mounts: world.mounts ?? [{ coat: CERES.steed.coat, name: CERES.steed.name, call: true }],
     // (the approach first, its way on open: the road into Lagoona)
