@@ -166,3 +166,15 @@
   foot (`SIDE_SETS` `border`: Casablanca's zellige, Rome's travertine gutter) and nothing across the fight
   (`era/geocube-side.js` `paving`), and Casablanca's marble is laid by its dress in a running bond, each slab its own
   tone, where it was a ruled grid of squares.
+- **The house's own fighter: June Lee.** The rail brings a fighter of its own (`warriors-road.js` `fighters`), first in a
+  game whose person names no roster, the genre's seats rolled after her; a roster the person names is theirs whole.
+  - June Lee is taekwondo at the genre's middle, where a fast, light kicker would be quick and fragile: the
+    all-rounder's 1000 health and walk, every normal's damage the genre's (30, 60, 90).
+  - Her lights are slower than a boxer's jab and reach further (the cut kick, 6 frames, 1131 mm on her). Her side kick
+    is her best button, the longest mid poke, and it shoves on block (`push` 260) to set her back at her range. The axe
+    kick is her overhead.
+  - Her low poke is short, her weakness up close. Her answer to a jump is the all-rounder's rising special.
+  - She is rolled from a sheet into a character in the house's female body, as any woman the house rolls.
+- **The house woman's legs are a fighter's.** Her calves come to the man's share of her height, 28% round where they
+  stood at 22%, and her thighs a little fuller (`tune` `thigh` 1.12, `calf` 1.3). A thigh past that balloons into a
+  barrel ending over the knee (the body-study sheet at 1.45).

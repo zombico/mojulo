@@ -27,6 +27,25 @@ describe('a fight\'s house game: Warrior\'s Road II', () => {
     expect(() => quickWorld({ id: 'w', quick: { goal: 'fight', house: 'nope' } })).toThrow(/house/);
   });
 
+  it('its own fighters lead a roster the person does not name (June Lee first, the seats after); a named roster wins', async () => {
+    const { fightFighters } = await import('./quick.js');
+    const { solveFighter } = await import('../versus/versus-solver.js');
+    const Q = houseQuick({ goal: 'fight', house: WARRIORS_ROAD_ID });
+    expect(Q.roster[0]).toEqual(JSON.parse(JSON.stringify(WARRIORS_ROAD.fighters[0])));
+    expect(Q.roster.length).toBe(4);
+    // (each the fight's roster words: June rolled a woman from her sheet, her taekwondo and her tune her fight's)
+    const [june] = fightFighters(Q, 1);
+    expect(june).toMatchObject({ id: 'june', name: 'June Lee', roll: { facets: { pole: 'female', archetype: 'hero' } }, over: { style: 'all-rounder', tradition: 'taekwondo', tune: { 'stand.M': { push: 260 } } } });
+    // (the genre's middle: the all-rounder's health and feet, the side kick her longest mid poke)
+    const { recipe } = solveFighter({ archetype: june.over.style, tradition: june.over.tradition, tune: june.over.tune });
+    expect(recipe.hp ?? 1000).toBe(1000);
+    expect(recipe).toMatchObject({ normals: { 'stand.L': { family: 'cut-kick' }, 'stand.M': { family: 'side-kick' }, 'stand.H': { family: 'axe-kick' } } });
+    const own = ['grappler'];
+    expect(houseQuick({ goal: 'fight', house: WARRIORS_ROAD_ID, roster: own }).roster).toBe(own);
+    // (the quick door carries it)
+    expect(quickWorld({ id: 'w', quick: { goal: 'fight', house: WARRIORS_ROAD_ID } }).quick.roster[0].name).toBe('June Lee');
+  });
+
   it('its arenas are fight levels the loader reads', () => {
     for (const a of WARRIORS_ROAD.arenas) expect(readFightLevel(a.level).kind).toBe(a.level.kind);
   });
@@ -43,7 +62,7 @@ describe('a fight\'s house game: Warrior\'s Road II', () => {
 
   it('rolls a man the realistic body jacked, a woman the Saikyo female under the realistic head; nothing for a non-person', () => {
     expect(houseBody(WARRIORS_ROAD_ID, asHero('male'))).toMatchObject({ form: 'realistic', physique: 'jacked' });
-    expect(houseBody(WARRIORS_ROAD_ID, asHero({ pole: 'female' }))).toMatchObject({ head: 'relational', animeBody: 'mizuki', tune: { head: 0.91, neckGirth: 1.3 } });
+    expect(houseBody(WARRIORS_ROAD_ID, asHero({ pole: 'female' }))).toMatchObject({ head: 'relational', animeBody: 'mizuki', tune: { head: 0.91, neckGirth: 1.3, thigh: 1.12, calf: 1.3 } });
     expect(houseBody(WARRIORS_ROAD_ID, { create: { as: 'beast' } })).toBeNull();
     // (a copy: the row is never handed out to be changed)
     const b = houseBody(WARRIORS_ROAD_ID, asHero('male'));

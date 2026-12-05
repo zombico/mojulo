@@ -8,10 +8,11 @@
  * writes wins: their own name, arenas or rounds over the house's.
  *
  *   WARRIORS_ROAD_ID, WARRIORS_ROAD_NAME
- *   WARRIORS_ROAD          the house row: { name, register, tagline, skin, words, arenas, bodies }
+ *   WARRIORS_ROAD          the house row: { name, register, tagline, skin, words, arenas, bodies, fighters }
  *   FIGHT_HOUSES           the houses a fight may name ({ <id>: row }); a new house is a row
  *   houseOf(id)            → the row, or throws naming the houses
- *   houseQuick(Q)          → the quick fight's words with the house's laid under the person's (register, arenas)
+ *   houseQuick(Q)          → the quick fight's words with the house's laid under the person's (register, arenas, and
+ *                          a roster where they name none: the house's own fighters first, the genre's seats after)
  *   houseBody(house, created) → the hero door's words for a fighter the run rolls (its sheet's create order): a man's
  *                          the realistic body, jacked; a woman's the Saikyo body's female (the anime frame's, every muscle
  *                          drawn) under the realistic head; null for a sheet that is not a person
@@ -44,9 +45,23 @@ export const WARRIORS_ROAD = row({
     male: row({ form: 'realistic', physique: 'jacked' }),
     // (her head down to the men's count, about 7.3 heads, and her neck carried into the traps: the Saikyo frame under the
     // realistic head stood at 6.66 heads, a big head perched on a thin neck over a heroic shoulder)
-    female: row({ head: 'relational', animeBody: 'mizuki', muscleShirt: row({ definition: 1 }), tune: row({ head: 0.91, neckGirth: 1.3 }) }),
+    // (and her legs a fighter's: her calves to the man's share of her height, 28% round where they stood at 22%, her
+    // thighs a little fuller; a thigh past this balloons into a barrel ending over the knee)
+    female: row({ head: 'relational', animeBody: 'mizuki', muscleShirt: row({ definition: 1 }), tune: row({ head: 0.91, neckGirth: 1.3, thigh: 1.12, calf: 1.3 }) }),
   }),
+  // ITS OWN FIGHTERS, the house's cast (each a roster entry as the fight reads it, versus/versus-sheet.js fighterSpec:
+  // rolled from a sheet into a character in the house's body), first in a game whose person names no roster:
+  //   june  June Lee, taekwondo at the genre's middle (the all-rounder's health and feet, every normal's damage the
+  //         genre's): the fast, light kicker's opposite. Her lights are slower than a boxer's jab and reach further; her
+  //         side kick is her best button, the longest mid poke, and it shoves on block (push) to set her back at her range;
+  //         the axe kick her overhead; her low poke short, her weakness up close; her answer to a jump the all-rounder's
+  //         rising special
+  fighters: Object.freeze([
+    row({ id: 'june', name: 'June Lee', pole: 'female', archetype: 'hero', style: 'all-rounder', tradition: 'taekwondo', tune: row({ 'stand.M': row({ push: 260 }) }) }),
+  ]),
 });
+// the seats after the house's own, as the genre fills a roster (versus-sheet.js defaultFighters' roles), each rolled
+const SEATS = Object.freeze(['frontline', 'flanker', 'caster', 'support']);
 
 export const FIGHT_HOUSES = Object.freeze({ [WARRIORS_ROAD_ID]: WARRIORS_ROAD });
 export const FIGHT_HOUSE_IDS = Object.freeze(Object.keys(FIGHT_HOUSES));
@@ -66,7 +81,8 @@ export function houseQuick(Q) {
   if (!isObj(Q) || Q.house === undefined) return Q;
   const H = houseOf(Q.house);
   if (Q.register !== undefined && Q.register !== H.register) throw new Error(`.register: ${H.name} is drawn ${H.register} (realistic faces, every body lit): leave register out`);
-  return { ...Q, register: H.register, ...(Q.arenas === undefined ? { arenas: clone(H.arenas) } : {}) };
+  const roster = Q.roster === undefined && H.fighters?.length ? [...clone(H.fighters), ...SEATS.slice(H.fighters.length).map((role) => ({ role }))] : null;
+  return { ...Q, register: H.register, ...(Q.arenas === undefined ? { arenas: clone(H.arenas) } : {}), ...(roster ? { roster } : {}) };
 }
 
 export function houseBody(house, created) {
