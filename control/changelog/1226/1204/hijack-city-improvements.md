@@ -37,6 +37,13 @@
   It was only a staged title's (`front.stage`), so Hijack City downloaded its whole level after Start. The cap
   (`WARM_MAX`, 30 MB) now counts the files as they cross the wire, compressed, where it counted them raw and refused a
   level of 15 MB compressed as 60. A browser that asks to save data warms nothing.
+- **An exported game's title opens its first level ahead.** `export_game` asks its shell for `preload`: the first level
+  is opened behind the title, hidden, and held there (the shell's `game-hold`, `level-contract.js` `MSG_HOLD`) so it
+  downloads and builds its world while the title is up, a tag in the title's corner reading `loading the game · N%`,
+  then `ready`. The title's music waits for the level to be shown, so it no longer plays through a long load, and Start
+  reveals the level already built and hands it the run's settings, where it began the download after Start. A browser
+  that asks to save data, and a staged title (`front.stage`), open nothing ahead; a level that has not shown in 90 s is
+  given up and the title plays on.
 - **Vince is met across the district.** The hero starts at one end of the district's widest stretch between two shops,
   and Vince stands at the shop farthest from it: about 900 m away, a kilometre's drive, where he stood a short drive
   from the evoked corner. A geocity's `start: 'far'` and an errand's `meet: 'far'` place them; `hijackCityWorld({ vince:

@@ -1,4 +1,4 @@
-import { CONTRACT_VERSION as GAME_CONTRACT_VERSION, MSG_INIT as GAME_MSG_INIT, MSG_OUTCOME as GAME_MSG_OUTCOME, MSG_READY as GAME_MSG_READY, MSG_DOOR as GAME_MSG_DOOR, MSG_SAVE as GAME_MSG_SAVE, MSG_SHOWN as GAME_MSG_SHOWN, MSG_CARD_DONE as GAME_MSG_CARD_DONE, MSG_SCENE_END as GAME_MSG_SCENE_END, MSG_LOADING as GAME_MSG_LOADING } from '../../game/level-contract.js';
+import { CONTRACT_VERSION as GAME_CONTRACT_VERSION, MSG_INIT as GAME_MSG_INIT, MSG_HOLD as GAME_MSG_HOLD, MSG_OUTCOME as GAME_MSG_OUTCOME, MSG_READY as GAME_MSG_READY, MSG_DOOR as GAME_MSG_DOOR, MSG_SAVE as GAME_MSG_SAVE, MSG_SHOWN as GAME_MSG_SHOWN, MSG_CARD_DONE as GAME_MSG_CARD_DONE, MSG_SCENE_END as GAME_MSG_SCENE_END, MSG_LOADING as GAME_MSG_LOADING } from '../../game/level-contract.js';
 import { FONTS } from '../../game/hud-widgets.js';
 import { safeJson } from '../emit-util.js';
 import { openingScript, resultsScript } from './game-screens.js';
@@ -374,6 +374,8 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
     if (__GAME.opening && __GAME.opening.chapter) st.onStart.push(function () { __mojChapterCard(); });` : ''}
     window.addEventListener('message', (e) => {
       const d = e.data;
+      // (opened ahead behind the shell's title, play-shell.js cfg.preload: held, it waits for its init however long)
+      if (d && d.moj === '${GAME_MSG_HOLD}') { window.__mojHeld = true; return; }
       if (!d || d.moj !== '${GAME_MSG_INIT}') return;
       if (d.contractVersion !== __CV) { console.error('game: shell contract v' + d.contractVersion + ' ≠ level v' + __CV + ' — running presets'); fallback(); return; }
       __applyStyle(d.theme);   // presentation sidecar (unversioned): the shell's skin reaches the level
@@ -389,7 +391,7 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
     // (the grace is 1.5 s the shell could have answered in, not 1.5 s on the clock: awaitShell below; framed with no shell
     // that answers, an artifact host's frame, a level with an OPENING shows its title screen as it would alone: the press
     // that starts it is the gesture its sound waits for)
-    (${awaitShell.toString()})({ started: () => st.started, fallback: ${game && game.opening ? '__GAME.opening ? () => __mojOpening(fallback) : fallback' : 'fallback'} });
+    (${awaitShell.toString()})({ started: () => st.started || !!window.__mojHeld, fallback: ${game && game.opening ? '__GAME.opening ? () => __mojOpening(fallback) : fallback' : 'fallback'} });
   } else {${game && game.opening ? `
     // (a level with an OPENING, played on its own: its title screen loads it, and it starts once the player presses;
     // its scenes wait for that start)
