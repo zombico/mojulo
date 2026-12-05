@@ -1,7 +1,7 @@
 // A DISTRICT'S CROWD IN SIXES (crowd.js): six different people a six; an area asks for sixes by its walk and its kind;
 // sixes stacked where asked, nearest first, to the crowd's most; a played district's walkers in whole sixes.
 import { describe, it, expect } from 'vitest';
-import { PEOPLE_WORDS, peopleOf, sixesOf, crowdOf, crowdSets, CROWDS, SIX } from './crowd.js';
+import { PEOPLE_WORDS, peopleOf, sixesOf, crowdOf, crowdSets, CROWDS, SIX, WIDE } from './crowd.js';
 import { streamOf } from '../city/plan/dice.js';
 import { assembleGeocityScene } from './scene.js';
 
@@ -31,6 +31,21 @@ describe('a crowd in sixes', () => {
     // (a quiet walk asks for less than a square's)
     const ask = (kind) => sixesOf(areas(1, 300, kind), { crowd: 'packed', rand }).length;
     expect(ask('square')).toBeGreaterThanOrEqual(ask('houses'));
+  });
+
+  it('walks a city played wide all over (`wide`): its areas spread, the nearest first, its most WIDE.most times as many', () => {
+    // (a 10 × 10 grid of blocks 100 m apart, ranked by their distance from its middle)
+    const grid = Array.from({ length: 100 }, (_, i) => { const at = [(i % 10) * 100, Math.floor(i / 10) * 100]; return { id: `g${i}`, length: 600, kind: 'square', at, rank: Math.hypot(at[0] - 450, at[1] - 450) }; });
+    const near = sixesOf(grid, { crowd: 'busy', rand }), wide = sixesOf(grid, { crowd: 'busy', rand, wide: true });
+    expect(wide.length).toBe(CROWDS.busy.most * WIDE.most);
+    const spanOf = (S) => { const ps = S.map((s) => grid.find((g) => g.id === s.area).at); return Math.max(...ps.map((p) => p[0])) - Math.min(...ps.map((p) => p[0])); };
+    expect(spanOf(near)).toBeLessThanOrEqual(300);
+    expect(spanOf(wide)).toBe(900);
+    // (one six an area before any takes a second; the first, the nearest the middle)
+    expect(new Set(wide.map((s) => s.area)).size).toBe(wide.length);
+    expect(wide[0].area).toBe(near[0].area);
+    // (unsaid, as it was: no `at` read)
+    expect(sixesOf(areas(6), { crowd: 'busy', rand })).toEqual(sixesOf(areas(6).map((a) => ({ ...a, at: [0, 0] })), { crowd: 'busy', rand }));
   });
 
   it('none: its pavements empty, no person rolled and none walking', () => {

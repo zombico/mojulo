@@ -25,3 +25,8 @@
   facing is built once and placed as a repeat, so the houses of a played city share a few dozen designs, and every
   house keeps its collider. The scene is lighter for it: Hijack's downtown goes from 57k to 50k faces, the inner city
   from 177k to 141k, and the suburbs from 98k to 78k. Hijack City takes it in all three districts.
+- **A city played wide is walked all over.** Its crowd walked the evoked neighbourhood's own blocks alone, stacked on
+  the few nearest its middle, so a city played two rings wide was empty past them. Played with `round: 2`, every played
+  block whose sidewalk runs all round it is walked, its sixes spread over the city (the nearest its middle first, then
+  each the farthest from those before), and it holds twice its crowd's most from the same rolled people. Hijack's
+  downtown walks 96 people on 16 blocks from the parks to the towers, where it walked 48 on six.

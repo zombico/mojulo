@@ -17,9 +17,10 @@
  *   PEOPLE_WORDS, peopleOf(spec) → who its people are: 'quick' (the hero door's quick figures, the crowd grade) or
  *                       'realistic' (gameworld/street-cast.js streetSix: the realistic body and face, the realistic crowd
  *                       grade, a near figure and a far one); its own (`people`), else 'quick'
- *   sixesOf(areas, { crowd, seed, rand }) → [{ area, set, members: [{ person, reverse, speed, start }] }]: each area
- *                       { id, length, kind, rank (nearest first) } asked its sixes; `person` an index into the rolled
- *                       people (set × 6 + its place in the six)
+ *   sixesOf(areas, { crowd, seed, rand, wide? }) → [{ area, set, members: [{ person, reverse, speed, start }] }]: each area
+ *                       { id, length, kind, rank (nearest first), at? } asked its sixes; `person` an index into the rolled
+ *                       people (set × 6 + its place in the six). `wide` (a city played wide): its areas spread over it
+ *                       (each its `at`), its most WIDE.most times as many
  *
  * Pure: the area's own dice (`rand(id)`, a seeded stream), so one area's sixes move no other's.
  */
@@ -38,6 +39,23 @@ export const KIND_WEIGHT = Object.freeze({ square: 2, tower: 1.6, podium: 1.5, '
 // (a six's members: two pairs walking side by side, two on their own; each pair its pace, each single its own)
 const SHAPE = Object.freeze([[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0]]);
 
+// a city played wide (geocity `round: 2`): its crowd's most so many times a neighbourhood's (its play some three times
+// the ground; the same people rolled, so no more figures)
+export const WIDE = Object.freeze({ most: 2 });
+
+// areas (each its `a.at`) in a spread order: the first (nearest the middle), then each the farthest from those taken
+function spreadOf(asked) {
+  if (asked.length < 3) return asked;
+  const left = asked.slice(1), out = [asked[0]], near = left.map((q) => Math.hypot(q.a.at[0] - asked[0].a.at[0], q.a.at[1] - asked[0].a.at[1]));
+  while (left.length) {
+    let k = 0;
+    for (let i = 1; i < left.length; i++) if (near[i] > near[k] + 1e-9) k = i;
+    const [q] = left.splice(k, 1); near.splice(k, 1); out.push(q);
+    for (let i = 0; i < left.length; i++) near[i] = Math.min(near[i], Math.hypot(left[i].a.at[0] - q.a.at[0], left[i].a.at[1] - q.a.at[1]));
+  }
+  return out;
+}
+
 export function crowdOf(spec = {}) {
   if (spec.crowd !== undefined) return spec.crowd;
   return spec.at === 'outskirts' ? 'quiet' : 'busy';
@@ -46,19 +64,22 @@ export const crowdSets = (spec = {}) => CROWDS[crowdOf(spec)].sets;
 export const PEOPLE_WORDS = Object.freeze(['quick', 'realistic']);
 export const peopleOf = (spec = {}) => spec.people ?? 'quick';
 
-export function sixesOf(areas, { crowd = 'busy', rand }) {
-  const C = CROWDS[crowd], out = [];
+export function sixesOf(areas, { crowd = 'busy', rand, wide = false }) {
+  const C = CROWDS[crowd], out = [], most = wide ? C.most * WIDE.most : C.most;
   // (each area its asking: its walk by its kind, in sixes, the part past a whole six by its own dice)
-  const asked = areas.map((a) => {
+  let asked = areas.map((a) => {
     const R = rand(a.id), want = (a.length * (KIND_WEIGHT[a.kind] ?? 1)) / C.per;
     return { a, R, n: Math.floor(want) + (R() < want - Math.floor(want) ? 1 : 0) };
   }).sort((p, q) => p.a.rank - q.a.rank);
+  // (a city played WIDE, `wide`: its areas taken spread over it, the nearest its middle first, then each the one farthest
+  // from all taken before it, so its sixes walk the whole of it, never stacked round its middle)
+  if (wide) asked = spreadOf(asked.filter((q) => q.n > 0));
   // (stacked where they are asked, nearest first, a six to each area in turn until the district holds its most)
   let placed = 0;
-  for (let round = 0; placed < C.most; round++) {
+  for (let round = 0; placed < most; round++) {
     let any = false;
     for (const q of asked) {
-      if (placed >= C.most) break;
+      if (placed >= most) break;
       if (round >= q.n) continue;
       any = true;
       const set = placed % C.sets, base = q.R(), members = [];

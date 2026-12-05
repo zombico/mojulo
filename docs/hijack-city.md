@@ -473,7 +473,9 @@ people a level rolls follow its crowd (gameworld/runner.js `crowdSets`), and eve
 roll, so no two in a six are alike. The scene's readout says what it laid (`counts.crowd`: the word, the sixes, the
 rolls).
 
-Hijack City walks its city's own crowd: busy in the core and the frame, quiet in the outskirts. Its people are the
+Hijack City walks its city's own crowd: busy in the core and the frame, quiet in the outskirts. Played wide, its
+people walk the whole of it (`geocity/crowd.js` `wide`): every played block with a sidewalk all round, the groups spread
+over the city, twice as many as a single neighbourhood's. Its people are the
 quick crowd's, sampled down to a crowd's budget, so they read coarser up close than its cast (the contacts, the dockers,
 the police and the drivers of the cars it takes), who are drawn whole. `hijackCityWorld({ crowd: 'busy' })` (or any crowd
 word) sets it, and `crowd: 'none'` keeps its pavements to its cast alone.

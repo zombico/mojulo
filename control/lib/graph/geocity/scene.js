@@ -3167,6 +3167,10 @@ export function assembleGeocityScene(m, ctx = {}) {
     // its kind; the district's sixes stacked where they are asked, nearest its middle first; each six six different
     // people of one rolled set)
     const railed = new Set(fores.map((f) => f.block)), areas = [], rings = new Map();
+    // (a city played wide, `round: 2`: every played block's walk walked, not its evoked neighbourhood's alone; its sixes
+    // spread over it, crowd.js `wide`)
+    const WIDE = !!E && E.round > 1, WIDE_WALK = 0.9, onWalk = WIDE ? drawnGround(faces, ['geocity:walk', 'geocity:paving', 'geocity:promenade', 'geocity:quay', 'geocity:platform']) : null;
+    if (WIDE) for (const r of d.regions) if (massed.has(r.id) && !r.geotown) for (const b of r.blocks ?? []) if (!detail.has(b.id) && !b.urban && Array.isArray(b.rect) && !walked.some((w) => w.id === b.id)) walked.push({ id: b.id, rect: b.rect });
     const mids = walked.map((b) => [(b.rect[0] + b.rect[2]) / 2, (b.rect[1] + b.rect[3]) / 2]), mid = mids.length ? mids.reduce((a, m) => [a[0] + m[0] / mids.length, a[1] + m[1] / mids.length], [0, 0]) : [0, 0];
     const kindOf = new Map(d.regions.flatMap((r) => (r.blocks ?? []).map((b) => [b.id, b.kind])));
     for (const b of walked) {
@@ -3175,11 +3179,14 @@ export function assembleGeocityScene(m, ctx = {}) {
       if (x1 - x0 < 12 || y1 - y0 < 12) continue;
       const corners = [[x0 - k, y0 - k], [x1 + k, y0 - k], [x1 + k, y1 + k], [x0 - k, y1 + k], [x0 - k, y0 - k]], pts = [];
       for (let i = 0; i + 1 < corners.length; i++) { const [a, c] = [corners[i], corners[i + 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(1, Math.round(L / PEOPLE.stride)); for (let j = 0; j < n; j++) pts.push([a[0] + ((c[0] - a[0]) * j) / n, a[1] + ((c[1] - a[1]) * j) / n]); }
+      // (a block of a city played wide walked only where its ring keeps to a walk, WIDE_WALK of it: never round a block
+      // whose side is an alley, a lawn or a lot)
+      if (WIDE && !detail.has(b.id) && pts.filter(([x, y]) => onWalk.at(x, y, S(x, y) + KERB, 1)).length < WIDE_WALK * pts.length) continue;
       rings.set(b.id, [...pts, pts[0]].map(([x, y]) => P3([x, y, S(x, y) + KERB])));
-      areas.push({ id: b.id, length: 2 * (x1 - x0 + y1 - y0), kind: kindOf.get(b.id) ?? 'midrise', rank: Math.hypot((x0 + x1) / 2 - mid[0], (y0 + y1) / 2 - mid[1]) });
+      areas.push({ id: b.id, length: 2 * (x1 - x0 + y1 - y0), kind: kindOf.get(b.id) ?? 'midrise', rank: Math.hypot((x0 + x1) / 2 - mid[0], (y0 + y1) / 2 - mid[1]), ...(WIDE ? { at: [(x0 + x1) / 2, (y0 + y1) / 2] } : {}) });
     }
     const crowd = crowdOf({ crowd: d.metro.crowd, at: d.spec.at });
-    for (const six of sixesOf(areas, { crowd, rand: (id) => streamOf(seed, 'people', id) })) {
+    for (const six of sixesOf(areas, { crowd, rand: (id) => streamOf(seed, 'people', id), ...(WIDE ? { wide: true } : {}) })) {
       const ring = rings.get(six.area);
       for (const m of six.members) walkerLoops.push({ block: six.area, path: m.reverse ? ring.slice().reverse() : ring, speed: r5(PEOPLE.speed * m.speed), start: m.start, person: m.person });
     }
