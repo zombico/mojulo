@@ -422,9 +422,6 @@ export function landRead(P0, C, { hour, dress = DRESS_DEFAULT, grass: withGrass 
     tones, dirtBase, STONES, stonePack, stoneBase, GCELL, grassMap, driftKinds, weedKinds, ROW, SEG, brush, dress, moss,
     // (the layers' tiling, a cube's `outside.tiling`: 'stochastic', each tile sampled at offsets a slow noise picks)
     tiling: C.outside?.tiling === 'stochastic' ? 'stochastic' : null, MAT,
-    // (a massif's land, a frame's field, LEAN: its painted groups never sent, the form's meshes the page's ground,
-    // scene/scene-three.js; a world on it waits for them, controllable landHold)
-    lean: !!C.outside?.massif,
     // (an airless cube, its heavens' void: its sky holds no air, channels/form-sky.js)
     airless: !!(C.light && C.light.heavens && C.light.heavens.void),
     // the rock's relief (form/rock-relief.js): the cliff's ledges and cracks as a map the page displaces its faces by

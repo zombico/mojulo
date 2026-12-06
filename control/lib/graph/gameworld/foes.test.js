@@ -2,7 +2,7 @@
 // they stand, and nothing laid where none is named. Placement is tested on a stage's own ends (its beats), the runner on
 // the hero sample: a bestiary alone mints nothing, a level that stands foes mints one beast per entry it fields.
 import { describe, it, expect } from 'vitest';
-import { readBestiary, readLevelFoes, foePlacements, hostileCast, withFoeHits, withFoeWin, fieldedIds, stompOf, SWARM, ROOM_FOES, DENSITY_WORDS, MAX_DENSITY } from './foes.js';
+import { readBestiary, readLevelFoes, foePlacements, hostileCast, readBand, bandFaces, BAND, withFoeHits, withFoeWin, fieldedIds, stompOf, SWARM, ROOM_FOES, DENSITY_WORDS, MAX_DENSITY } from './foes.js';
 import { GRUNT_STYLES } from '../cosmos/packs/comic-hero/grunts.js';
 import { FEELS } from './feel/cards.js';
 import { MADE_KEY } from './made.js';
@@ -397,5 +397,25 @@ describe('the run', () => {
     const lost = cast([mark('pair', 2, { after: 'elsewhere' })]);
     expect(lost.play).toBeUndefined();
     expect(lost.entities.some((e) => e.dormant)).toBe(false);
+  });
+});
+
+describe('a band: a level\'s foes fighting as one', () => {
+  it('reads true as its defaults and refuses what is not a band\'s', () => {
+    expect(readBand(true, 'b')).toEqual({ ...BAND });
+    expect(readBand({ attackers: 1, faces: 'rhayu' }, 'b')).toEqual({ ...BAND, attackers: 1, faces: 'rhayu' });
+    expect(() => readBand({ attackers: 0 }, 'b')).toThrow(/attackers/);
+    expect(() => readBand({ ring: -1 }, 'b')).toThrow(/ring/);
+    expect(() => readBand({ size: 3 }, 'b')).toThrow(/not a band's setting/);
+    expect(() => readLevelFoes({ band: 2 }, undefined, 'levels.x')).toThrow(/foes\.band/);
+  });
+  it('turns the foes near the one it holds to face it, and leaves the rest and a world without one as they were', () => {
+    const G = { levels: { a: { foes: { band: { faces: 'held' } } }, b: { foes: true } } };
+    const E = [{ id: 'held', transform: { pos: [0, 0, 0], heading: 0 } }, { id: 'f1', team: 'foes', transform: { pos: [2, 0, 0], heading: 0 } }, { id: 'f2', team: 'foes', transform: { pos: [0, -3, 0], heading: 0 } }, { id: 'far', team: 'foes', transform: { pos: [40, 0, 0], heading: 0 } }];
+    const out = bandFaces(G, 'a', E);
+    expect(out.find((e) => e.id === 'f1').transform.heading).toBeCloseTo(Math.PI, 3);
+    expect(out.find((e) => e.id === 'f2').transform.heading).toBeCloseTo(Math.PI / 2, 3);
+    expect(out.find((e) => e.id === 'far').transform.heading).toBe(0);
+    expect(bandFaces(G, 'b', E)).toBe(E);
   });
 });

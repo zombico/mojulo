@@ -4,10 +4,14 @@
  * each build binds every moment again, and one that can no longer find its place is UNPLACED, reported with what is
  * missing, while the rest of the world builds.
  *
- *   story: [{ id,                                (or a GAME SLOT's slideshow: { id, when: { slot }, slides: [{ say, art? }],
- *                                                sets? }, played over the game by its flow, game/flow.js)
+ *   story: [{ id,                                (or a GAME SLOT's slideshow: { id, when: { slot }, slides: [{ say, art?,
+ *                                                plate? }], sets? }, played over the game by its flow, game/flow.js; a
+ *                                                slide's `plate` its picture painted from words: an hour, a far thing (a
+ *                                                citadel…), mountains, the sea, a figure, dragons, a crystal,
+ *                                                matte-paint/story-plate.js)
  *     who?:   [cast id],                         the cast in the moment (characters.cast); the hero is always there
- *     where:  { level, stage?, place? }          the level, its stage (its first by default), the place it is about
+ *     where:  { level, stage?, place? }          the level, its stage (its first by default, or the first holding its
+ *                                                place), the place it is about
  *     stand?: { <who>: place },                  where each of them stands (else the moment's place, else beside the
  *                                                start), placed in that stage for the level's whole run
  *     when, if?, sets?, once?, beats             a scene's (playscape/ui/scenes.js): what starts it, its conditions,
@@ -217,8 +221,14 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
       continue;
     }
     const lv = stages.filter((s) => s.level === m.where.level);
+    const holding = (list, name) => list.find((s) => {
+      if (s.section === 'building' || s.section === 'interior' || s.section === 'city' || s.section === 'roadway' || s.section === 'airspace') return false;
+      try { return !!placeIn(stageSpots(stageEnds(s.manifest), G.camera === 'side' && s.manifest.trail !== undefined ? stageLane(s) : null), name); } catch { return false; }
+    }) ?? null;
     if (!lv.length) { unplaced.push({ id: m.id, why: `no level '${m.where.level}' (levels: ${[...new Set(stages.map((s) => s.level))].join(', ')})` }); continue; }
-    const stage = m.where.stage ? lv.find((s) => s.node === m.where.stage) : lv[0];
+    // (no stage named: the first; or, where it names a place the first has not, the first stage of a walk that has it, so
+    // a moment at a fight on a level's later page (a zoned map's) needs no stage id the zoning makes)
+    const stage = m.where.stage ? lv.find((s) => s.node === m.where.stage) : (m.where.place ? holding(lv, m.where.place) : null) ?? lv[0];
     if (!stage) { unplaced.push({ id: m.id, why: `the level '${m.where.level}' has no stage '${m.where.stage}' (stages: ${lv.map((s) => s.node).join(', ')})` }); continue; }
     // a building level (or a building's inside) lays its rooms from a program at read: its places are its way in, its
     // goal room, its boss's spot and its rooms on the way (levels.js buildingEnds, buildingSpots), handed in by the layout

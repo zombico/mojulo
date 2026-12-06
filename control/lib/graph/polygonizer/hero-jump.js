@@ -29,8 +29,9 @@
  * `runningJump` (a hurdler's leap out of the sprint and back into it: the lead leg out straight, the trail leg round at
  * the side, the trunk diving over the lead, the opposite arm reaching; its planted feet slide back at the run's `speed`,
  * so it plays between sprint cycles, the engine carrying the body on at that speed), and the ROLLS: `rollForward` (a
- * combat roll over the right shoulder), `rollSide` (a tucked barrel roll to the right) and their mirrors
- * `rollForwardLeft`, `rollSideLeft`.
+ * combat roll over the right shoulder), `diveRoll` (a dive, laid out in the air, into the combat roll's tuck: the
+ * action-adventure's roll), `rollSide` (a tucked barrel roll to the right) and their mirrors `rollForwardLeft`,
+ * `rollSideLeft`.
  * Pure and deterministic.
  */
 import { rigNodesAt } from './station-loft-rig.js';
@@ -295,6 +296,35 @@ const BASE = {
       { ...end(), pitchBody: 360 },
     ],
   },
+  // THE DIVE ROLL (the action-adventure's: Zelda's roll): out of the run the body DIVES first, launched long and low, laid
+  // out in the air with the arms reaching ahead, and only as the hands meet the floor does it TUCK and roll over the
+  // right shoulder, coming up on its feet into the run. Its air is `rise` (metres over the floor solve, the dive's height:
+  // a roll's floor solve alone would set the laid-out body on the ground); the tuck and the roll are the combat roll's
+  diveRoll: {
+    seconds: 1.6, roll: 'forward', side: 'right',
+    keys: [
+      { ...STAND, pitchBody: 0 },
+      // the gather: down over the front foot, the arms drawn back to throw
+      { t: 0.07, pose: { hinge: 32, spine: { sagittal: 0.08 }, ...arms(-20, 25), ...legs2(30, 50, -5, 20), head: { pitch: 4 } }, sink: 0.24, heel: 10, ground: 1, pitchBody: 0 },
+      // the launch: the legs drive the body up and ahead, the arms thrown forward, the trunk tipping into the dive
+      { t: 0.17, pose: { hinge: 12, spine: { sagittal: -0.05 }, ...arms(120, 12), ...legs2(10, 15, -20, 25), head: { pitch: 18 } }, sink: 0, heel: 30, ground: 0, pitchBody: 35, rise: 0.18 },
+      // the DIVE: laid out long and low, the arms straight ahead of the head, the legs trailing straight, the gaze ahead
+      { t: 0.27, pose: { hinge: 0, spine: { sagittal: -0.12 }, ...arms(165, 6), ...legs(-8, 8), neck: { pitch: 10 }, head: { pitch: 22 } }, sink: 0, heel: 0, ground: 0, pitchBody: 68, rise: 0.3 },
+      // coming down, still laid out, the hands leading to the floor
+      { t: 0.35, pose: { hinge: 8, spine: { sagittal: 0.05 }, ...arms(140, 10), ...legs(0, 20), neck: { pitch: -5 }, head: { pitch: 0 } }, sink: 0, heel: 0, ground: 0, pitchBody: 86, rollBody: -10, rise: 0.15 },
+      // the hands meet the floor: the arms give, the chin goes in, the hips start to fold
+      { t: 0.42, pose: { hinge: 30, spine: { sagittal: 0.25 }, ...arms(110, 22), ...legs(30, 60), neck: { pitch: -30, yaw: -15 }, head: { pitch: -35, yaw: -12 } }, sink: 0, heel: 0, ground: 0, pitchBody: 104, rollBody: -30, rise: 0.03 },
+      // the TUCK, over the right shoulder (the combat roll's)
+      { t: 0.5, pose: { hinge: 50, spine: { sagittal: 0.55 }, ...legs(60, 130), ...arms(60, 100), neck: { pitch: -40, yaw: -30 }, head: { pitch: -45, yaw: -25 } }, sink: 0, heel: 0, ground: 0, pitchBody: 150, rollBody: -60, rise: 0 },
+      { t: 0.59, pose: { hinge: 70, spine: { sagittal: 0.55 }, ...legs(60, 132), ...arms(60, 100), neck: { pitch: -40, yaw: -30 }, head: { pitch: -45, yaw: -25 } }, sink: 0, heel: 0, ground: 0, pitchBody: 250, rollBody: -30 },
+      { t: 0.68, pose: { hinge: 58, spine: { sagittal: 0.45 }, ...legs(58, 132), ...arms(65, 80), neck: { pitch: -40, yaw: -30 }, head: { pitch: -45, yaw: -25 } }, sink: 0, heel: 0, ground: 0, pitchBody: 330, rollBody: -10 },
+      // up on the feet, low, and rising into the run
+      { t: 0.76, pose: { hinge: 45, spine: { sagittal: 0.15 }, ...legs(50, 120), ...arms(70, 20), head: { pitch: -5 } }, sink: 0.32, heel: 0, ground: 0, pitchBody: 360 },
+      { t: 0.82, pose: { hinge: 40, spine: { sagittal: 0.1 }, ...arms(60, 25) }, sink: 0.32, heel: 0, ground: 1, pitchBody: 360 },
+      { t: 0.91, pose: { hinge: 18, ...arms(30, 25), head: { pitch: 4 } }, sink: 0.12, heel: 0, ground: 1, pitchBody: 360 },
+      { ...end(), pitchBody: 360 },
+    ],
+  },
   rollSide: {
     seconds: 1.35, roll: 'side', side: 'right',
     keys: [
@@ -395,9 +425,11 @@ export function keyedClip(J, R, opts = {}) {
   const paths = [...new Set(flat.flatMap((f) => Object.keys(f)))];
   // the jump's own channels: `sink`, and per side `ground`, `foot`, `heel` (a key's `groundL` over its `ground`, …)
   // (and `out<S>`, metres a planted toe sits out from its rest place: a stance's, hero-stance.js)
-  const own = (k, p) => { if (p === '$sink') return k.sink; if (p === '$pitchBody' || p === '$rollBody') return k[p.slice(1)] ?? 0; const [, ch, S] = p.match(/^\$(ground|foot|heel|out)([LR])$/); return k[`${ch}${S}`] ?? k[ch] ?? 0; };
+  const own = (k, p) => { if (p === '$sink') return k.sink; if (p === '$pitchBody' || p === '$rollBody' || p === '$rise') return k[p.slice(1)] ?? 0; const [, ch, S] = p.match(/^\$(ground|foot|heel|out)([LR])$/); return k[`${ch}${S}`] ?? k[ch] ?? 0; };
   const outs = J.keys.some((k) => ['out', 'outL', 'outR'].some((c) => k[c] !== undefined));
-  const OWN = ['$sink', '$pitchBody', '$rollBody', ...['ground', 'foot', 'heel', ...(outs ? ['out'] : [])].flatMap((c) => ['L', 'R'].map((S) => `$${c}${S}`))];
+  // (a roll's `rise`, metres over its floor solve: a dive's air; only a clip that writes it reads it, so every other keeps its bytes)
+  const rises = !!J.roll && J.keys.some((k) => k.rise !== undefined);
+  const OWN = ['$sink', '$pitchBody', '$rollBody', ...(rises ? ['$rise'] : []), ...['ground', 'foot', 'heel', ...(outs ? ['out'] : [])].flatMap((c) => ['L', 'R'].map((S) => `$${c}${S}`))];
   const curves = Object.fromEntries([...paths, ...OWN].map((p) => [p, curve(J.keys.map((k, i) => ({ t: k.t, v: OWN.includes(p) ? own(k, p) : (flat[i][p] ?? 0) })))]));
   const rest = R.joints; const sides = Object.keys(R.legs);
   const legOf = Object.fromEntries(sides.map((S) => { const L = R.legs[S]; return [S, { L, reach: REACH * (len(sub(rest[L.knee], rest[L.hip])) + len(sub(rest[L.hock], rest[L.knee]))), heel: sub(rest[L.hock], rest[L.toeBase]), floor: rest[L.toeBase][2] }]; }));
@@ -466,7 +498,7 @@ export function keyedClip(J, R, opts = {}) {
     if (!J.roll || noRoll) return out;
     // the ROLL: the posed body turned about the navel, then set down so its lowest part (each joint with the flesh round
     // it) rests on the floor
-    return { ...out, body: { ...turnAt(t), up: upOf(t) } };
+    return { ...out, body: { ...turnAt(t), up: upOf(t) + (rises ? Math.max(0, curves.$rise(t)) : 0) } };
   };
   // the air: where `ground` crosses ½ going down and coming back up (the first take-off, the last touch-down)
   const g = Array.from({ length: M + 1 }, (_, i) => Math.max(curves.$groundL(i / M), curves.$groundR(i / M)));   // a foot down

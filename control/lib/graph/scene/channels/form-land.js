@@ -636,6 +636,7 @@ ${form.structures === false ? '' : farStructuresScript()}
   scene.traverse((o) => { if (o.isDirectionalLight && o !== sunLight) o.intensity = 0; });
   // (the land and the sun stand still: its map drawn once, not every frame, as the live light's hour map is)
   sunLight.shadow.autoUpdate = false; sunLight.shadow.needsUpdate = true;
+  window.__formMeshes = __formMeshes;   // (the page's ground, what a walk and the hover bot cast at: channels/walk.js, scene-three.js)
   window.__formReady = true;
 })();
 `;

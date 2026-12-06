@@ -1419,3 +1419,10 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-12-04 (1204-hijack-city-improvements: a person on foot): every fixture that embeds the controllable
 // runtime, its platform rule's opt-in `turnRun`, `turnAccel` and `sprintClip` (gameworld/foot.js). No fixture's rule
 // says them, so each page moves only by the runtime's text; every other page is byte-identical.
+// Re-pinned 2026-12-05 (1203-artesia-v3: smoke out of the prepass): `creases`, `creases-outline`, `occlusion` and
+// `occlusion-creases`, the fixtures that carry the creases' prepass. Its water test (a translucent sheet drawn so the bed
+// under it is hidden) now asks for the plain material a painted sheet is drawn in, so a particle's shader (a fire's smoke
+// and embers, translucent by their vertex alpha too) is hidden for it instead of standing as rectangles; nothing else moved.
+// Re-pinned 2026-12-06 (1203-artesia-v3 merged with 1129-rc): every fixture that embeds the controllable runtime, its text
+// now both lines' (the candidate's person on foot beside this branch's boss met on the bus and its hero's gait fit), and
+// the creases' fixtures as this branch pinned them. Every other page is the candidate's, byte for byte.

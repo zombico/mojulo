@@ -1,4 +1,6 @@
 import { flailDragScript } from './flail-drag.js';
+import { lanternScript } from './lantern.js';
+import { faceInScript } from './face-in.js';
 import { b64, safeJson } from '../../emit-util.js';
 import { packRigMesh } from '../../../figures/rig-bake.js';
 import { emissionSource } from '../../../worlds/controllable/compose.js';
@@ -18,6 +20,7 @@ import { buildSeatsKernel } from '../../../controls/seats-kernel.js';
 import { touchLayout, touchScript } from './touch.js';
 import { runnerViewScript } from './runner-view.js';
 import { followPullIn } from './follow-pull-in.js';
+import { plantOf, legReach } from './foot-plant.js';
 import { gunplayScript } from './gunplay-view.js';
 import { aimViewScript } from './aim-view-view.js';
 import { carryScript } from './carry-view.js';
@@ -198,14 +201,13 @@ function pageFullPart(rest, skin = null) {
   const qz = (v, lo, st) => { if (!st) return 0; const q = Math.round((v - lo) / st); return q <= 0 ? 0 : q >= 65535 ? 65535 : q; };
   const n8 = (v) => { const q = Math.round(v * 127); return q < -127 ? -127 : q > 127 ? 127 : q; };
   const seen = new Map(), idx = new (nV > 65535 ? Uint32Array : Uint16Array)(nV), Q = [], C = [], UQ = [], NQ = [], rows = [], JQ = [], WQ = [], HQ = [];
-  const w8 = (v) => { const q = Math.round(v * 255); return q < 0 ? 0 : q > 255 ? 255 : q; };
   for (let i = 0; i < nV; i++) {
     const a = [qz(pos[3 * i], o[0], sp[0]), qz(pos[3 * i + 1], o[1], sp[1]), qz(pos[3 * i + 2], o[2], sp[2]), col[3 * i], col[3 * i + 1], col[3 * i + 2]];
     if (uv) a.push(qz(uv[2 * i], uo[0], us[0]), qz(uv[2 * i + 1], uo[1], us[1]));
     if (nrm) a.push(n8(nrm[3 * i]), n8(nrm[3 * i + 1]), n8(nrm[3 * i + 2]));
     a.push(rowOf[i]);
     if (HC) a.push(HC[i]);
-    if (J) a.push(J[4 * i], J[4 * i + 1], J[4 * i + 2], J[4 * i + 3], w8(W[4 * i]), w8(W[4 * i + 1]), w8(W[4 * i + 2]), w8(W[4 * i + 3]));
+    if (J) a.push(J[4 * i], J[4 * i + 1], J[4 * i + 2], J[4 * i + 3], ...weights255(W, 4 * i));
     const key = a.join(',');
     let u = seen.get(key);
     if (u === undefined) {
@@ -234,6 +236,14 @@ function pageFullPart(rest, skin = null) {
   }
   return out;
 }
+// a corner's four weights as bytes that sum to 255 (the rounding's remainder on its largest): the skin is bound at the
+// identity, so a corner whose bytes summed to 254 was drawn 0.4% nearer the figure's origin, half a centimetre at the
+// shoulders, and a cape's lining, rounded the other way, came through its cloth in flecks
+function weights255(W, o) {
+  const q = [0, 1, 2, 3].map((k) => { const v = Math.round(W[o + k] * 255); return v < 0 ? 0 : v > 255 ? 255 : v; }), sum = q[0] + q[1] + q[2] + q[3];
+  if (sum > 0 && sum !== 255) { let m = 0; for (let k = 1; k < 4; k++) if (q[k] > q[m]) m = k; q[m] = Math.max(0, Math.min(255, q[m] + 255 - sum)); }
+  return q;
+}
 function pagePart(p, skin = false) {
   if (!p || (p.jnt === undefined && p.wgt === undefined)) return p;
   const { jnt: _j, wgt: _w, ...rest } = p;
@@ -244,7 +254,7 @@ function pagePart(p, skin = false) {
     // (a part not welded keeps its corners, its weights a byte each as a welded one's are)
     if (typeof p.wgt !== 'string') return p;
     const wb = Buffer.from(p.wgt, 'base64'), W = new Float32Array(wb.buffer.slice(wb.byteOffset, wb.byteOffset + wb.length)), Q = new Uint8Array(W.length);
-    for (let i = 0; i < W.length; i++) { const q = Math.round(W[i] * 255); Q[i] = q < 0 ? 0 : q > 255 ? 255 : q; }
+    for (let i = 0; i + 3 < W.length; i += 4) Q.set(weights255(W, i), i);
     return { ...rest, jnt: p.jnt, wq: Buffer.from(Q.buffer).toString('base64') };
   }
   // (a part that carries its paint's place, its normals or a face's rows and nothing else laid per corner: welded and
@@ -1058,6 +1068,16 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const crushOn = entities.some((e) => e && e.rule && e.rule.crush);
   // (Astro Girl's STAR SABER, worlds/controllable/saber-arts.js: its arts' runtime and its charge's glow, only where a body carries it)
   const starSaberOn = entities.some((e) => e && e.rule && e.rule.starSaber);
+  // (THE HELD CHARGE, worlds/controllable/held-charge.js: the light held and let go, an action-adventure's spin attack;
+  // only where a body's moveset carries its charge, gameworld/combos.js)
+  const heldChargeOn = entities.some((e) => e && e.rule && ((e.rule.moveset && e.rule.moveset.charge) || (Array.isArray(e.rule.weapons) && e.rule.weapons.some((W) => W && W.moveset && W.moveset.charge))));
+  // (a body whose weapon guards with the WARD, a magic shield: gameworld/combos.js GUARDS; its light drawn only on such a page)
+  const wardOn = entities.some((e) => e && e.rule && Array.isArray(e.rule.weapons) && e.rule.weapons.some((W) => W && W.guard && W.guard.prop === 'ward'));
+  // (and its light TINTED by whoever gave the guard, a pilot's \`guardTint\` (gameworld/levels.js withHeldGear): else lavender)
+  const wardTint = wardOn && entities.some((e) => e && e.rule && typeof e.rule.guardTint === 'string');
+  // (a body that rolls on its own roll clip, feel/lower.js rollingHero: the clip blended in at once, so its first moves, a
+  // dive's launch, are not lost under the run it left; only on such a page)
+  const rollClipOn = entities.some((e) => e && e.rule && e.rule.rollClip && e.rule.dive && e.rule.dive.clip);
   // (and its buster's GALAXY SHOT, a round drawn \`look: 'galaxy'\` (gameworld/galaxy-gear.js): a dark starfield orb at its head)
   const galShot = entities.some((e) => e && e.rule && e.rule.buster && Array.isArray(e.rule.buster.levels) && e.rule.buster.levels.some((L) => L && L.look === 'galaxy'));
   // (a FOE'S TRAVELLING ROUND, gameworld/side-map/cast.js: a gun its weapon fires as a round that crosses the room, drawn in
@@ -1224,8 +1244,9 @@ function __updateGearLines() {
   // off where a part's own mesh is read (the toon ink's hulls, a headset's hands). None mergeable ⇒ byte-identical
   const figMerge = !xr && !toonInk && Object.values(figures || {}).some(mergeableFigure);
   // ONE SKIN A HERO (world-scene.js heroFigure `skinParts`, realistic laws 17): its parts skinned on one skeleton, each corner
-  // carried by its own bones; not where a part's own mesh is read (the toon ink's hull, a headset's hands)
-  const figSkinParts = !xr && !toonInk && Object.values(figures || {}).some((f) => f && f.skinParts === true);
+  // carried by its own bones; not where a part's own mesh is read (a headset's hands). The toon ink rides it: each skinned
+  // part's shell skinned on the same bones (__inkRigPart)
+  const figSkinParts = !xr && Object.values(figures || {}).some((f) => f && f.skinParts === true);
   // (a figure with a pose twin, figure-grades.js: cut in while a close shot is on it; none, not a byte)
   const figPose = figMerge && Object.values(figures || {}).some((f) => f && typeof f.pose === 'string' && mergeableFigure(f));
   // (a figure with a far twin, merged-figure.js farFigureScript: drawn coarse far off; none, not a byte)
@@ -1239,6 +1260,11 @@ function __updateGearLines() {
   // a DRAGGED FLAIL (flail-drag.js: a figure's `drag`, its weapon's chain and ball the page's, swung, dragged and
   // sparking) — emitted only when some figure says one.
   const figDrag = Object.values(figures || {}).some((f) => f && f.drag);
+  // a LANTERN hung behind a shoulder (lantern.js: a figure's `lantern`, swung, glowing, broken into motes when its bearer
+  // falls) — emitted only when some figure carries one.
+  const figLantern = Object.values(figures || {}).some((f) => f && f.lantern);
+  // (the chase facing its foe only in its room, the camera's `faceIn`: face-in.js; absent, none of it)
+  const faceIn = !!(camera && camera.faceIn);
   // and its FIDELITY (car-designer/juice.js RIG_FIDELITIES: a voxel venue's cubes, a banded one's cel discs, the seventh
   // generation's bloom) — emitted only when some figure's juice names one.
   const figHasJuiceFid = figHasJuice && Object.values(figures || {}).some((f) => f && f.rig && f.juice && f.juice.fidelity);
@@ -1254,16 +1280,32 @@ function __updateGearLines() {
   const moveset = (entities || []).some((e) => e && e.rule && e.rule.moveset);
   // a guard (combat-melee.js stepGuard, a feel card's lowered): the guard held, read only where a body carries one
   const guards = (entities || []).some((e) => e && e.rule && e.rule.guard);
+  // (and HELD BACK until a story flag, a pilot's `guardHeld` (gameworld/carried.js loadout.held): its press heard only once
+  // the flag's bus var is set, so its pose and its prop are never raised before. None held ⇒ not a byte of it)
+  const guardHeld = (entities || []).map((e) => e && e.pilotable && e.rule && e.rule.guard && typeof e.rule.guardHeld === 'string' ? e.rule.guardHeld : null).find(Boolean) || null;
   // a hero's SQUASH AND STRETCH on its own jumps (rules-platform.js takes: `takes.squash`, a feel card's look): the rig
   // scaled about its feet by the rule's `e.squash`. No rule carries one ⇒ not a byte of it
   const figHasSquash = (entities || []).some((e) => e && e.rule && e.rule.takes && e.rule.takes.squash > 0);
   // a body that flashes when struck (its body's `hitTint`, an Ebon Praetor's): emitted only when some body says it
   const figHitTint = (entities || []).some((e) => e && e.body && typeof e.body.hitTint === 'string');
+  // (and WASHED that colour, its body's `hitWash` (0..1, gameworld/struck.js), so a green goblin struck red reads red,
+  // never olive: a lit body's own colour (its vertex colours and map with it) dimmed by the wash and the tint given back
+  // as light; an unlit one's (a toon figure's, its colour all a multiplier on its corners') multiplied by the tint
+  // cubed and brightened, which keeps the tint's own channel and starves the others, green skin and dark leather alike
+  // turned red; held whole the first two frames and gone with the flash, the starved channels given back last so the
+  // fade runs through a darker red, never through olive; emitted only when some body says it)
+  const figHitWash = figHitTint && (entities || []).some((e) => e && e.body && e.body.hitWash > 0);
+  // a body that JOLTS when struck (its body's `jolt`, gameworld/struck.js): the whole figure snapped back from the blow and
+  // eased home, over what it was playing; emitted only when some body says it
+  const figJolt = (entities || []).some((e) => e && e.body && e.body.jolt && typeof e.body.jolt === 'object');
   // a hero's WALL SLIDE drawn against its wall (rules-platform.js `takes.wall`, its hug measured off the figure,
   // worlds/world-scene.js): while it clings the body is drawn that much nearer the wall. No rule carries one ⇒ not a byte
   const figHasHug = (entities || []).some((e) => e && e.rule && e.rule.cling && e.rule.cling.hug > 0);
   // (a body that lies down, stance.js: its whole-body turn says where it pivots and how high that point rests)
   const figLies = (entities || []).some((e) => e && e.rule && e.rule.stance && e.rule.stance.prone);
+  // a figure whose FEET ARE SET ON THE GROUND under them (`body.plant`, a fitted hero's, playscape/player.js; the view
+  // only, foot-plant.js): none asks ⇒ not a byte
+  const figPlants = (entities || []).some((e) => e && e.body && e.body.type === 'figure-rig' && e.body.plant);
   const figHasForms = Object.values(figures || {}).some((f) => f && f.rig && f.forms);
   // a body with a clip for firing its gun (`fire`) or for a round landing on it (`flinch`), opt-in (a mission's crew):
   // absent, not a byte
@@ -1335,17 +1377,37 @@ function __inkRigPart(mesh, geo, fig, scale, lim) {
   const idx = idx0 && cut ? idx0.subarray(0, Math.min(idx0.length, lim * 3)) : idx0;
   let pos = !idx0 && cut ? pa.subarray(0, Math.min(pa.length, lim * 9)) : pa;
   if (idx) { pos = new Float32Array(idx.length * 3); for (let i = 0; i < idx.length; i++) { const k = idx[i] * 3; pos[i * 3] = pa[k]; pos[i * 3 + 1] = pa[k + 1]; pos[i * 3 + 2] = pa[k + 2]; } }
-  if (pos.length < 9) return;${figHasHeld ? `
+  if (pos.length < 9) return;${figSkinParts ? `
+  // (a part drawn as ONE SKIN: its ink a skinned shell on the same bones, each corner weighed as the vertex it was cut from,
+  // so the outline bends with the cloth it rings; drawn rigid, it stood in the rest pose while the skin moved away from it)
+  const SKI = mesh.isSkinnedMesh ? geo.getAttribute('skinIndex') : null, SKW = SKI ? geo.getAttribute('skinWeight') : null;
+  const put = (into, e, F, C) => {
+    if (!SKI) { into.add(e.hull);${toonInk.lines === false ? '' : ' into.add(e.lines);'} return; }
+    const g = e.hull.geometry, P = g.getAttribute('position').array, n = P.length / 3, J = new Uint16Array(n * 4), W = new Float32Array(n * 4);
+    const vtx = (c) => { const i = C ? C[c] : c; return idx ? idx[i] : i; };
+    for (let t = 0; t < n; t += 3) {
+      // (the shell keeps each triangle's corners, its winding turned to face out; a degenerate one, left at the origin, takes
+      // one vertex's weights at all three corners, so it stays a point)
+      let flat = true; for (let c = 0; c < 9; c++) if (P[t * 3 + c] !== 0) { flat = false; break; }
+      const same = P[t * 3 + 3] === F[t * 3 + 3] && P[t * 3 + 4] === F[t * 3 + 4] && P[t * 3 + 5] === F[t * 3 + 5], ord = flat ? [0, 0, 0] : same ? [0, 1, 2] : [0, 2, 1];
+      for (let k = 0; k < 3; k++) { const v = vtx(t + ord[k]), o = (t + k) * 4;
+        J[o] = SKI.getX(v); J[o + 1] = SKI.getY(v); J[o + 2] = SKI.getZ(v); J[o + 3] = SKI.getW(v);
+        W[o] = SKW.getX(v); W[o + 1] = SKW.getY(v); W[o + 2] = SKW.getZ(v); W[o + 3] = SKW.getW(v); }
+    }
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4));
+    const h = new THREE.SkinnedMesh(g, e.hullMat); h.renderOrder = e.hull.renderOrder; h.userData.ink = true; h.raycast = function () {}; h.frustumCulled = false;
+    into.add(h); (mesh.userData.inkSkins || (mesh.userData.inkSkins = [])).push(h);
+  };` : ''}${figHasHeld ? `
   // (a part holding a saber drawn only to cut: its held triangles inked in a hull of their own, shown with the saber)
   const HA = geo.getAttribute('aToonHeld');
   if (HA) {
-    const held = (i) => HA.getX(idx ? idx[i] : i) > 0.5, a = [], b = [];
-    for (let t = 0; t < pos.length / 9; t++) { const dst = held(t * 3) || held(t * 3 + 1) || held(t * 3 + 2) ? b : a; for (let k = 0; k < 9; k++) dst.push(pos[t * 9 + k]); }
+    const held = (i) => HA.getX(idx ? idx[i] : i) > 0.5, a = [], b = [], ca = [], cb = [];
+    for (let t = 0; t < pos.length / 9; t++) { const hb = held(t * 3) || held(t * 3 + 1) || held(t * 3 + 2), dst = hb ? b : a, cs = hb ? cb : ca; for (let k = 0; k < 9; k++) dst.push(pos[t * 9 + k]); cs.push(t * 3, t * 3 + 1, t * 3 + 2); }
     if (b.length) {
       const r = __inkFigRadius(fig), q = Math.max(r * 1.5e-3, 1e-6), width = __INKRIG.widthAbs != null ? __INKRIG.widthAbs / (scale > 0 ? scale : 1) : __INKRIG.width * r;
-      const ink = (P, into) => { if (P.length < 9) return; const F = new Float32Array(P), e = __inkBuild(F, __inkGeoNormals(F, __inkCentroid(F)), width, __INKRIG.crease, q, __INKRIG.color); into.add(e.hull);${toonInk.lines === false ? '' : ' into.add(e.lines);'} };
+      const ink = (P, C, into) => { if (P.length < 9) return; const F = new Float32Array(P), e = __inkBuild(F, __inkGeoNormals(F, __inkCentroid(F)), width, __INKRIG.crease, q, __INKRIG.color); ${figSkinParts ? 'put(into, e, F, C);' : `into.add(e.hull);${toonInk.lines === false ? '' : ' into.add(e.lines);'}`} };
       const hold = new THREE.Group(); mesh.add(hold); mesh.userData.heldInk = hold;
-      ink(a, mesh); ink(b, hold);
+      ink(a, ca, mesh); ink(b, cb, hold);
       mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = 1; mesh.material.polygonOffsetUnits = 1; mesh.material.needsUpdate = true;
       return;
     }
@@ -1353,7 +1415,7 @@ function __inkRigPart(mesh, geo, fig, scale, lim) {
   const r = __inkFigRadius(fig), q = Math.max(r * 1.5e-3, 1e-6);
   const width = __INKRIG.widthAbs != null ? __INKRIG.widthAbs / (scale > 0 ? scale : 1) : __INKRIG.width * r;
   const e = __inkBuild(pos, __inkGeoNormals(pos, __inkCentroid(pos)), width, __INKRIG.crease, q, __INKRIG.color);
-  mesh.add(e.hull);${toonInk.lines === false ? '' : ' mesh.add(e.lines);'}
+  ${figSkinParts ? 'put(mesh, e, pos, null);' : `mesh.add(e.hull);${toonInk.lines === false ? '' : ' mesh.add(e.lines);'}`}
   mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = 1; mesh.material.polygonOffsetUnits = 1; mesh.material.needsUpdate = true;
 }` : '';
   const rimPatchBlock = figHasRim ? `
@@ -1651,7 +1713,7 @@ window.__mojCommanderPorts = __mojCmd;   // headless verification: ports + curre
   // (a tempo whose moments carry a look: the page lays it over the grade)
   const tempoLook = !!(tempo && Array.isArray(tempo.moments) && tempo.moments.some((m) => m && m.look));
   return `
-const __CW = ${emissionSource({ ...(runner ? { runner: true } : {}), ...(heave ? { heave: true } : {}), ...(drivers ? { drivers: true } : {}), ...(roll ? { roll: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.hitstop) ? { hitstop: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.foe) ? { foe: true } : {}), ...(entities.some((e) => e && e.body && e.body.vanish) ? { vanish: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.summon) ? { summon: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.pair) ? { pair: true } : {}), ...(xr ? { sweep: true } : {}), ...(entities.some((e) => e && e.mount) ? { mount: true } : {}), ...(tempo ? { clock: true } : {}), ...(styleMeter ? { style: true } : {}) , ...(gunplay ? { gunplay: true } : {}), ...(throwing ? { throwing: true } : {}), ...(boardOn ? { board: true } : {}), ...(aimView ? { aimView: true } : {}), ...(freeRun ? { freeRun: true } : {}), ...(carry ? { carry: true } : {}), ...(flasks ? { flask: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.dive) ? { dive: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.takedown) ? { takedown: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.startle) ? { startle: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.alert) ? { alert: true } : {}), ...(alarm ? { alarm: true } : {}), ...(knockout ? { knockout: true } : {}), ...(ghost ? { ghost: true } : {}), ...(veilsOn ? { veil: true } : {}), ...(barriersOn ? { barrier: true } : {}), ...(bossOn ? { bossLib: true, boss: true, mines: true } : minesOn ? { mines: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.stance) ? { stance: true } : {}), ...(mission ? { mission: true } : {}), ...(turretOn ? { turret: true } : {}), ...(steerOn ? { steer: true } : {}), ...(hoverOn ? { hover: true } : {}), ...(heldOn ? { heldGates: true } : {}), ...(treesOn ? { trees: true } : {}), ...(exploredOn ? { explore: true } : {}), ...(railOn ? { rail: true } : {}), ...(sfOn ? { starfighter: true } : {}), ...(frameOn ? { frame: true } : {}), ...(boatOn ? { boat: true } : {}), ...(busterOn ? { buster: true } : {}), ...(crushOn ? { crush: true } : {}), ...(starSaberOn ? { saberArts: true } : {}), ...(camera && camera.rule === 'side-map' ? { sidemap: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.ledge) ? { ledge: true } : {}), ...(scrollOn ? { scroll: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && e.rule.arsenal) ? { scrollPods: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && (e.rule.type === 'scroll-foe' || e.rule.type === 'scroll-mover')) ? { scrollFoes: true } : {}), ...(rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? { rupa: true } : {}), ...(trigger ? { trigger: true } : {}), ...(gusts ? { vayoAir: true } : {}), ...(vayoOn ? { vayoMove: true } : {}), ...(knock ? { knock: true } : {}), ...(loose ? { loose: true } : {}), ...(routeFind ? { routeFind: true } : {}), ...(glide ? { glide: true } : {}) })};
+const __CW = ${emissionSource({ ...(runner ? { runner: true } : {}), ...(heave ? { heave: true } : {}), ...(drivers ? { drivers: true } : {}), ...(roll ? { roll: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.hitstop) ? { hitstop: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.foe) ? { foe: true } : {}), ...(entities.some((e) => e && e.body && e.body.vanish) ? { vanish: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.summon) ? { summon: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.pair) ? { pair: true } : {}), ...(xr ? { sweep: true } : {}), ...(entities.some((e) => e && e.mount) ? { mount: true } : {}), ...(tempo ? { clock: true } : {}), ...(styleMeter ? { style: true } : {}) , ...(gunplay ? { gunplay: true } : {}), ...(throwing ? { throwing: true } : {}), ...(boardOn ? { board: true } : {}), ...(aimView ? { aimView: true } : {}), ...(freeRun ? { freeRun: true } : {}), ...(carry ? { carry: true } : {}), ...(flasks ? { flask: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.dive) ? { dive: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.takedown) ? { takedown: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.startle) ? { startle: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.alert) ? { alert: true } : {}), ...(alarm ? { alarm: true } : {}), ...(knockout ? { knockout: true } : {}), ...(ghost ? { ghost: true } : {}), ...(veilsOn ? { veil: true } : {}), ...(barriersOn ? { barrier: true } : {}), ...(bossOn ? { bossLib: true, boss: true, mines: true } : minesOn ? { mines: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.stance) ? { stance: true } : {}), ...(mission ? { mission: true } : {}), ...(turretOn ? { turret: true } : {}), ...(steerOn ? { steer: true } : {}), ...(hoverOn ? { hover: true } : {}), ...(heldOn ? { heldGates: true } : {}), ...(treesOn ? { trees: true } : {}), ...(exploredOn ? { explore: true } : {}), ...(railOn ? { rail: true } : {}), ...(sfOn ? { starfighter: true } : {}), ...(frameOn ? { frame: true } : {}), ...(boatOn ? { boat: true } : {}), ...(busterOn ? { buster: true } : {}), ...(crushOn ? { crush: true } : {}), ...(starSaberOn ? { saberArts: true } : {}), ...(heldChargeOn ? { heldCharge: true } : {}), ...(camera && camera.rule === 'side-map' ? { sidemap: true } : {}), ...(entities.some((e) => e && e.rule && e.rule.ledge) ? { ledge: true } : {}), ...(scrollOn ? { scroll: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && e.rule.arsenal) ? { scrollPods: true } : {}), ...(scrollOn && entities.some((e) => e && e.rule && (e.rule.type === 'scroll-foe' || e.rule.type === 'scroll-mover')) ? { scrollFoes: true } : {}), ...(rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? { rupa: true } : {}), ...(trigger ? { trigger: true } : {}), ...(gusts ? { vayoAir: true } : {}), ...(vayoOn ? { vayoMove: true } : {}), ...(knock ? { knock: true } : {}), ...(loose ? { loose: true } : {}), ...(routeFind ? { routeFind: true } : {}), ...(glide ? { glide: true } : {}) })};
 const __world = __CW.createWorld({ entities: ${safeJson(entities)}, camera: ${safeJson(camera)}, pilot: ${safeJson(pilot)}${spectate ? ', spectate: true' : ''}${seats ? `, seats: ${safeJson(seats)}` : ''}, ai: ${safeJson(ai)}, colliders: ${safeJson(colliders)}${breakables ? `, breakables: ${safeJson(breakables)}` : ''}${loose ? `, loose: ${safeJson(loose)}` : ''}${heave ? `, heave: ${safeJson(heave)}` : ''}${drivers ? `, drivers: ${safeJson(drivers)}` : ''}${rupa && (breakables || rupa.scars || rupa.ground || panelsOn) ? `, rupa: ${safeJson(rupa)}` : ''}, match: ${safeJson(match)}${wreckExplodes ? `, wreckExplodes: ${safeJson(wreckExplodes)}` : ''}${tutorial ? `, tutorial: ${safeJson(tutorial)}` : ''}${aiDifficulty ? `, aiDifficulty: ${safeJson(aiDifficulty)}` : ''}${lock ? `, lock: ${safeJson(lock)}` : ''}${runner ? `, runner: ${safeJson(runner)}` : ''}${tempo ? `, tempo: ${safeJson(tempo)}` : ''}${styleMeter ? `, styleMeter: ${safeJson(styleMeter)}` : ''}${gusts ? ', vayoAir: true' : ''}${knock ? `, knock: ${safeJson(knock)}` : ''}${roll ? `, roll: ${safeJson(roll)}` : ''}${veilsOn ? `, veils: ${safeJson(veils)}` : ''}${barriersOn ? `, barriers: ${safeJson(barriers)}` : ''}${heldOn ? `, heldGates: ${safeJson(heldGates)}` : ''}${treesOn ? `, trees: ${safeJson(trees)}` : ''}${exploredOn ? `, explored: ${safeJson({ ...explored, map: undefined })}` : ''} });${hasLooks ? `
 // (what a member wears, seen: its looks by armour, kept on its entity for its body's variants and the RPG channel's dress)
 for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.looks.by).map((e) => [e.id, e.looks]))}) if (__world.byId[__l[0]]) __world.byId[__l[0]].looks = __l[1];` : ''}${hasWears ? `
@@ -1843,6 +1905,9 @@ ${figHasSignal ? `  if (g.userData.toonSig) e.tellNow = g.userData.toonSig.value
     }${starSaberOn ? ` else if (e.saberCharge > 0 && e.rule.strikeFx) {   // (the Star Saber's charge: the body lit in its blade's colour, Astro Mastery)
       const c = __toonC.set(e.rule.strikeFx.color), on = 0.6 + 0.4 * Math.sin(2 * Math.PI * __world.time * (e.saberCharge >= 1 ? 6 : 3));
       Cg.set(c.r, c.g, c.b, e.saberCharge * on);
+    }` : ''}${heldChargeOn ? ` else if (e.heldCharge > 0) {   // (THE HELD CHARGE, held-charge.js: the sword held, the body lit as it readies, quicker once ready)
+      const c = __toonC.set(e.rule.strikeFx && e.rule.strikeFx.color != null ? e.rule.strikeFx.color : 0xfff0c0), on = 0.6 + 0.4 * Math.sin(2 * Math.PI * __world.time * (e.heldCharge >= 1 ? 6 : 3));
+      Cg.set(c.r, c.g, c.b, e.heldCharge * on);
     }` : ''} else Cg.w = 0;
   }
 }
@@ -2041,7 +2106,7 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
     for (let i = 0; i < boneMeshes.length; i++) if (!boneMeshes[i]) { const bn = new THREE.Bone(); bn.matrixAutoUpdate = false; group.add(bn); boneMeshes[i] = bn; }
     group.updateMatrixWorld(true);
     const sk = new THREE.Skeleton(boneMeshes, boneMeshes.map(() => new THREE.Matrix4()));
-    for (const m of __skinned) m.bind(sk);
+    for (const m of __skinned) { m.bind(sk); if (m.userData.inkSkins) for (const h of m.userData.inkSkins) h.bind(sk); }
   }
 ` : ''}  scene.add(group);${bodyScaled ? `
   if (b.scale > 0) group.scale.setScalar(b.scale);` : ''}
@@ -2286,7 +2351,66 @@ const __rigQA = new THREE.Quaternion(), __rigQB = new THREE.Quaternion(), __rigQ
 const __rigPA = [0, 0, 0], __rigPB = [0, 0, 0];
 const __rigV = new THREE.Vector3(), __rigH = new THREE.Vector3(), __rigT = new THREE.Vector3();
 const __RIG_Z = new THREE.Vector3(0, 0, 1), __RIG_ONE = new THREE.Vector3(1, 1, 1);
-const __rigQT = new THREE.Quaternion(), __rigQZ = new THREE.Quaternion();
+const __rigQT = new THREE.Quaternion(), __rigQZ = new THREE.Quaternion();${figPlants ? `
+// FEET ON THE GROUND (\`body.plant\`, foot-plant.js): the legs' bones held back from the loop, each foot lifted or
+// lowered to the ground under it, the hips let down by as much as the lower foot needs, each leg bent to reach (its
+// thigh and shin turned about the hip and the knee, the folds between them half each way); in the air, or a body that
+// tumbles, eased back to the clip's own
+const __plantOf = ${plantOf.toString()};
+const __legReach = ${legReach.toString()};
+const __plV = new THREE.Vector3(), __plA = new THREE.Vector3(), __plB = new THREE.Vector3();
+const __plQ1 = new THREE.Quaternion(), __plQ2 = new THREE.Quaternion(), __plQh = new THREE.Quaternion(), __PL_I = new THREE.Quaternion();
+function __plantRig(e, fig) {
+  if (!(e.body && e.body.plant) || !Array.isArray(fig.bones)) return null;
+  const ix = (id) => fig.bones.findIndex((b) => b.id === id);
+  const sides = ['L', 'R'].map((x) => ({ thigh: ix('thigh' + x), shank: ix('shank' + x), foot: ix('foot' + x), toes: ix('toes' + x), hipFold: ix('hipFold' + x), kneeFold: ix('kneeFold' + x) }));
+  if (sides.some((S) => S.thigh < 0 || S.shank < 0 || S.foot < 0)) return null;
+  const at = {}, q = {}, p = {};
+  for (const S of sides) for (const k in S) if (S[k] >= 0) { at[S[k]] = k; q[S[k]] = new THREE.Quaternion(); p[S[k]] = [0, 0, 0]; }
+  // (a foot's ground more than a third of the hips' height off is a ledge or a hole, not a slope: held there)
+  const hipH = Math.max(0.3, (fig.bones[sides[0].thigh].head || [0, 0, 0.9])[2]);
+  return { sides, at, q, p, k: 0, drop: 0, o: [0, 0], max: hipH / 3 };
+}
+function __plantFeet(e, m, rig, fig, dt) {
+  const P = rig.plant, s = m.scale.z || 1, on = !!e.grounded && !(e.tumble && e.tumble.angle) && !e.castDown && !e.downed;
+  P.k += ((on ? 1 : 0) - P.k) * Math.min(1, (dt || 0) * 10);
+  const d = [0, 0];
+  if (P.k > 1e-3) {
+    m.updateMatrixWorld();
+    for (let i = 0; i < 2; i++) {
+      const A = P.p[P.sides[i].foot];
+      __plV.set(A[0], A[1], A[2]).applyMatrix4(m.matrixWorld);
+      const g = __ground([__plV.x, __plV.y, m.position.z + P.max * s]);
+      d[i] = g == null || !Number.isFinite(g) ? 0 : (g - m.position.z) / s;
+    }
+  }
+  const T = __plantOf(d[0], d[1], P.max), ease = Math.min(1, (dt || 0) * 12);
+  P.drop += (T.drop * P.k - P.drop) * ease;
+  for (let i = 0; i < 2; i++) P.o[i] += (T.t[i] * P.k - P.o[i]) * ease;
+  m.position.z += P.drop * s;
+  for (let i = 0; i < 2; i++) {
+    const S = P.sides[i], H = P.p[S.thigh], K = P.p[S.shank], A = P.p[S.foot];
+    if (Math.abs(P.o[i]) < 1e-5) continue;
+    const R = __legReach(H, K, A, [A[0], A[1], A[2] + P.o[i]]);
+    __plA.set(K[0] - H[0], K[1] - H[1], K[2] - H[2]).normalize(); __plB.set(R.knee[0] - H[0], R.knee[1] - H[1], R.knee[2] - H[2]).normalize();
+    __plQ1.setFromUnitVectors(__plA, __plB);
+    __plA.set(A[0] - K[0], A[1] - K[1], A[2] - K[2]).normalize(); __plB.set(R.ankle[0] - R.knee[0], R.ankle[1] - R.knee[1], R.ankle[2] - R.knee[2]).normalize();
+    __plQ2.setFromUnitVectors(__plA, __plB);
+    P.q[S.thigh].premultiply(__plQ1); P.q[S.shank].premultiply(__plQ2);
+    if (S.hipFold >= 0) { __plQh.copy(__PL_I).slerp(__plQ1, 0.5); P.q[S.hipFold].premultiply(__plQh); }
+    const kx = R.knee[0] - K[0], ky = R.knee[1] - K[1], kz = R.knee[2] - K[2], ax = R.ankle[0] - A[0], ay = R.ankle[1] - A[1], az = R.ankle[2] - A[2];
+    if (S.kneeFold >= 0) { __plQh.copy(__plQ1).slerp(__plQ2, 0.5); P.q[S.kneeFold].premultiply(__plQh); const F = P.p[S.kneeFold]; F[0] += kx; F[1] += ky; F[2] += kz; }
+    if (S.toes >= 0) { const F = P.p[S.toes]; F[0] += ax; F[1] += ay; F[2] += az; }
+    K[0] += kx; K[1] += ky; K[2] += kz; A[0] += ax; A[1] += ay; A[2] += az;
+  }
+  for (const bi in P.at) {
+    const mesh = rig.boneMeshes[bi], rh = fig.bones[bi].head, Q = P.q[bi], X = P.p[bi];
+    if (!mesh) continue;
+    __rigH.set(rh[0], rh[1], rh[2]).applyQuaternion(Q);
+    __rigV.set(X[0] - __rigH.x, X[1] - __rigH.y, X[2] - __rigH.z);
+    mesh.matrix.compose(__rigV, Q, __RIG_ONE);
+  }
+}` : ''}
 const __rigAxis = new THREE.Vector3(), __rigPivot = new THREE.Vector3();${talkJaw ? `
 const __tjHead = new THREE.Quaternion(), __tjQ = new THREE.Quaternion(), __tjAxis = new THREE.Vector3();   // a talking jaw's scratch` : ''}
 ${busterOn ? `// THE ARM CANNON'S SWAP (polygonizer/hero-buster-rig.js: the cannon on a bone of its own, buster<S>): while the buster is
@@ -2743,6 +2867,26 @@ ${figHasHeroJuice ? `    if (rj.J.hero) __rjHero(rj, e, F, d);
   }
   __rjPools(d);
 }
+` : ''}${figJolt ? `// STRUCK (a body's \`jolt\`: { s, deg, back }, gameworld/struck.js): a blow landed on it (its hitFlash) snaps the whole
+// figure back from the one who struck it, tilted \`deg\` about its feet and set \`back\` metres along the blow, at once (in a
+// twenty-fifth of a second) and eased home over \`s\` seconds, so a hit is seen to land as the tint shows it. Seen only: the
+// body's place and its mind are the engine's. Never on a body down. → { q, d } in the figure's own frame, or null
+const __jtH = new THREE.Vector3(), __jtAx = new THREE.Vector3();
+function __rigJolt(e, rig) {
+  const J = e.body.jolt, t = __world.time - e.hitFlash, S = J.s > 0 ? J.s : 0.3;
+  if (!(e.hitFlash >= 0) || t < 0 || t >= S || e.downed) return null;
+  const k = t < 0.04 ? t / 0.04 : Math.pow(1 - (t - 0.04) / Math.max(1e-3, S - 0.04), 2);
+  // the blow's way: from the one who struck it, else straight back from its facing
+  const A = e.lastHitBy != null ? __world.byId[e.lastHitBy] : null, h = e.transform.heading || 0;
+  let px = A && A.transform ? e.transform.pos[0] - A.transform.pos[0] : -Math.cos(h), py = A && A.transform ? e.transform.pos[1] - A.transform.pos[1] : -Math.sin(h);
+  const pl = Math.hypot(px, py); if (pl < 1e-6) { px = -Math.cos(h); py = -Math.sin(h); } else { px /= pl; py /= pl; }
+  // (into the figure's frame: it faces +y, turned by its heading and the rig's yaw)
+  const th = h + rig.yaw, c = Math.cos(th), sn = Math.sin(th), lx = c * px + sn * py, ly = -sn * px + c * py;
+  const R = rig.jt || (rig.jt = { q: new THREE.Quaternion(), d: [0, 0, 0] });
+  R.q.setFromAxisAngle(__jtAx.set(-ly, lx, 0), (J.deg > 0 ? J.deg : 12) * Math.PI / 180 * k);
+  const b = (J.back > 0 ? J.back : 0.1) * k; R.d[0] = lx * b; R.d[1] = ly * b;
+  return R;
+}
 ` : ''}${figHasLive ? `// THE LIVE VEHICLE (car-designer/racer.js \`live\`): the drive rule's facts, exaggerated, as bone overlays. Springs
 // per rig (rig.lv): the lean out of a turn, the pitch (a squat on the throttle, a dive on the brake), the bounce of a
 // landing (a damped spring), an engine's idle shiver; the front wheels' steer, the steering wheel's turn, a mast's
@@ -2904,7 +3048,8 @@ function __sidearmProps(e, m, rig, fig, AL) {
   if (P.bow) P.bow.g.visible = kind === 'bow';
   if (P.guns) P.guns.g.visible = kind === 'guns';
   if (P.shield) P.shield.g.visible = kind === 'shield';
-  if (rig.muzzle && rig.muzzle.userData.sidearm && kind !== 'guns') rig.muzzle = null;   // (the shot's flash from the gun that fired)
+${wardOn ? `  if (P.ward) P.ward.g.visible = kind === 'ward';
+` : ''}  if (rig.muzzle && rig.muzzle.userData.sidearm && kind !== 'guns') rig.muzzle = null;   // (the shot's flash from the gun that fired)
   if (!kind || P.hL < 0 || P.hR < 0 || P.fL < 0 || P.fR < 0) return;
   // each hand's grip: a hand's length past the wrist along the forearm
   const at = (h, f, out, k) => { const bh = fig.bones[h].head, bf = fig.bones[f].head; __spV[k].set(bh[0], bh[1], bh[2]).applyMatrix4(rig.boneMeshes[h].matrix); __spV[k + 1].set(bf[0], bf[1], bf[2]).applyMatrix4(rig.boneMeshes[f].matrix); __spD.subVectors(__spV[k], __spV[k + 1]).normalize(); out.copy(__spV[k]).addScaledVector(__spD, 0.07); return __spD.clone(); };
@@ -2947,7 +3092,23 @@ function __sidearmProps(e, m, rig, fig, AL) {
     if (n.lengthSq() < 1e-6) n.set(0, 1, 0);
     P.shield.g.position.copy(gL).addScaledVector(dL, -0.12).addScaledVector(n, 0.07);
     __spX.crossVectors(dL, n).normalize(); __spM.makeBasis(dL, n, __spX); P.shield.g.quaternion.setFromRotationMatrix(__spM);
-  } else {
+  ${wardOn ? `} else if (kind === 'ward') {
+    // THE WARD (a blade's guard 'ward', a magic shield): a disc of translucent light (lavender, or the colour of whoever gave it) held before the body at
+    // the chest, square to where it faces, never strapped to the arm (so nothing is animated with the arm): a rim, a
+    // slow six-sided ring turning in it. It opens over a tenth of a second as the guard comes up, breathes while held,
+    // and flares while a blow is blocked on it
+    if (!P.ward) {
+      const g = new THREE.Group(), face = new THREE.Group(), mat = (op) => new THREE.MeshBasicMaterial({ color: ${wardTint ? `(e.rule && e.rule.guardTint) || 0xc8b2f2` : '0xc8b2f2'}, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide });
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.42, 40), mat(0.2)), rim = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.012, 6, 48), mat(0.7)), ring = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.28, 6), mat(0.45));
+      [disc, rim, ring].forEach((o) => { o.raycast = function () {}; o.renderOrder = 5; face.add(o); });
+      face.rotation.x = -Math.PI / 2;   // (the disc's face, +z, turned to the body's forward, +y)
+      let top = 0; for (const b of fig.bones) top = Math.max(top, b.head[2]);
+      g.add(face); m.add(g); P.ward = { g, disc, rim, ring, z: 0.68 * (top || 1.6) };
+    }
+    const Wd = P.ward, t = __world.time || 0, k = Math.min(1, Math.max(0, (t - (e.guardAt != null ? e.guardAt : t - 1)) / 0.1)), hit = e.blockT > 0 ? 1 : 0;
+    Wd.g.position.set(0, 0.45, Wd.z); Wd.g.scale.setScalar(0.5 + 0.5 * k * (2 - k));
+    Wd.disc.material.opacity = 0.18 + 0.04 * Math.sin(t * 5) + 0.3 * hit; Wd.rim.material.opacity = 0.7 + 0.3 * hit; Wd.ring.rotation.z = t * 1.2;
+  ` : ''}} else {
     if (!P.guns) { const g = new THREE.Group(), L = __spGun(), Rg = __spGun(); g.add(L); g.add(Rg); m.add(g); P.guns = { g, L, R: Rg }; }
     const G = P.guns;
     const place = (o, grip, d) => { __spZ.set(0, 0, 1).addScaledVector(d, -d.z).normalize(); __spX.crossVectors(d, __spZ).normalize(); __spM.makeBasis(__spX, d, __spZ); o.quaternion.setFromRotationMatrix(__spM); o.position.copy(grip); };
@@ -3034,7 +3195,7 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
   const SC = !e.moving && (mode === 'idle' || mode === e.idleClip) && fig.clips && fig.clips[mode], standing = !!SC && !SC.held && !SC.once && SC.k > 2;
   if (standing) rig.standU = ((rig.standU || 0) + (dt || 0) / (SC.s > 0 ? SC.s : 3)) % 1;
-  const mix = __CW.advanceGaitMix(rig.mix, mode, standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
+  const mix = __CW.advanceGaitMix(rig.mix, mode, standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
   const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
   // head-look-at overlay (renderer-convergence step 2, procedural rung): ease the head bone's
   // yaw toward a tracked entity, clamped to a natural range — a runtime joint override no
@@ -3118,13 +3279,14 @@ ${camera && camera.rule === 'side-map' ? `  // (on a side map, a body with nothi
     }
   }
 ${figHasLive ? `  const LV = fig.live ? __rigLive(e, rig, dt) : null;
+` : ''}${figJolt ? `  const JT = e.body && e.body.jolt ? __rigJolt(e, rig) : null;
 ` : ''}${figHasLayers ? `  const PL = e.body && e.body.layers ? __poseLayers(e, fig, dt) : null;
 ` : ''}${busterOn ? `  const BS = __busterSwap(e, fig, rig, dt), BA = __busterArm(e, fig, rig, dt);
 ` : ''}${talkJaw ? `  // (a line it says on the landmark head: its jaw's degrees on the line's clock, while the scene channel plays it)
   const TJ = __world.take && fig.face && fig.face.jaws && __world.take.clip.indexOf('talk:') === 0 ? fig.face.jaws[__world.take.clip] : null;
   const tjDeg = TJ ? __rigTrack({ t: TJ.t, w: TJ.d }, Math.min(__world.take.u, 0.999) * TJ.t[TJ.t.length - 1]) || 0 : 0;
   e.talkJaw = tjDeg;   // (where a headless driver reads it)
-` : ''}  for (let bi = 0; bi < fig.bones.length; bi++) {
+` : ''}  ${figPlants ? 'if (rig.plant === undefined) rig.plant = __plantRig(e, fig);\n  ' : ''}for (let bi = 0; bi < fig.bones.length; bi++) {
     const mesh = rig.boneMeshes[bi];
     if (!mesh) continue;
     __rigBone(fig, mix.mode === 'idle' ? (hasIdle ? 'idle' : e.locomotion) : mix.mode, mix.phase, mix.mode === 'idle' && !hasIdle, bi, __rigQA, __rigPA);
@@ -3226,12 +3388,17 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
       mesh.matrix.compose(__rigV, __rigQA, __rigS.setScalar(bs));
       continue;
     }
+` : ''}${figJolt ? `    // (STRUCK: the whole body tilted about its feet away from the blow and set back along it, __rigJolt)
+    if (JT) { __jtH.set(__rigPA[0], __rigPA[1], __rigPA[2]).applyQuaternion(JT.q); __rigPA[0] = __jtH.x + JT.d[0]; __rigPA[1] = __jtH.y + JT.d[1]; __rigPA[2] = __jtH.z; __rigQA.premultiply(JT.q); }
+` : ''}${figPlants ? `    // (a leg's bone held for the feet on the ground, set after the loop: __plantFeet)
+    if (rig.plant && rig.plant.at[bi] !== undefined) { rig.plant.q[bi].copy(__rigQA); const X = rig.plant.p[bi]; X[0] = __rigPA[0]; X[1] = __rigPA[1]; X[2] = __rigPA[2]; continue; }
 ` : ''}    // M·v = head' + q·(v − restHead)  →  compose(position = head' − q·restHead, q, 1)
     const rh = fig.bones[bi].head;
     __rigH.set(rh[0], rh[1], rh[2]).applyQuaternion(__rigQA);
     __rigV.set(__rigPA[0] - __rigH.x, __rigPA[1] - __rigH.y, __rigPA[2] - __rigH.z);
     mesh.matrix.compose(__rigV, __rigQA, __RIG_ONE);
-  }${moveset ? `
+  }${figPlants ? `
+  if (rig.plant) __plantFeet(e, m, rig, fig, dt);` : ''}${moveset ? `
   __sidearmProps(e, m, rig, fig, AL);` : ''}${figHasFace ? `
   if (fig.face) ${talking ? `{
     // (a line it says: its face's take on the line's clock, while the scene channel plays it)
@@ -3267,12 +3434,13 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
     // and hides the blow; an unlit one's colour turned to it and brightened, its own given back after)
     if (k > 0) { const c = (rig.__tints || (rig.__tints = {}))[hex] || (rig.__tints[hex] = new THREE.Color(hex));
       each((mt) => { if (mt.emissive) { if (mt.userData.em0 == null) mt.userData.em0 = mt.emissive.getHex(); mt.emissive.copy(c).multiplyScalar(k * 0.3); }
-        else { if (mt.userData.co0 == null) mt.userData.co0 = mt.color.getHex(); mt.color.setRGB(1 + k * (3 * c.r - 1), 1 + k * (3 * c.g - 1), 1 + k * (3 * c.b - 1)); } });
+        else { if (mt.userData.co0 == null) mt.userData.co0 = mt.color.getHex(); mt.color.setRGB(1 + k * (3 * c.r - 1), 1 + k * (3 * c.g - 1), 1 + k * (3 * c.b - 1)); } });${figHitWash ? `
+      if (e.body.hitWash > 0 && !(kb > 0)) { const tw = __world.time - e.hitFlash, w = Math.min(1, e.body.hitWash) * (tw < 0.08 ? 1 : Math.max(0, 1 - (tw - 0.08) / 0.12)); each((mt) => { if (!mt.color) return; if (mt.userData.co0 == null) mt.userData.co0 = mt.color.getHex(); if (mt.emissive) { mt.color.setHex(mt.userData.co0).multiplyScalar(1 - w); mt.emissive.copy(c).multiplyScalar(Math.max(k * 0.3, w)); } else { const q = (x) => 1 + (x >= 0.5 ? w : Math.pow(w, 0.4)) * (6 * x * x * x - 1); mt.color.setRGB(q(c.r), q(c.g), q(c.b)); } }); }` : ''}
       rig.__tinted = true;
       // (drawn whole while it flashes: a blow taken leaves the body invincible, and its shimmer would hide the flash; the
       // shimmer takes up after it)
       if (e.invincible) each((mt) => { mt.opacity = 1; mt.transparent = false; }); }
-    else if (rig.__tinted) { each((mt) => { if (mt.emissive && mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); if (!mt.emissive && mt.userData.co0 != null) mt.color.setHex(mt.userData.co0); }); rig.__tinted = false; }
+    else if (rig.__tinted) { each((mt) => { if (mt.emissive && mt.userData.em0 != null) mt.emissive.setHex(mt.userData.em0); if (${figHitWash ? '' : '!mt.emissive && '}mt.userData.co0 != null) mt.color.setHex(mt.userData.co0); }); rig.__tinted = false; }
   }` : ''}
 }
 // CONSOLIDATED weapon toggle (R15): a loadout slot may name a show tag instead of a per-weapon
@@ -3315,7 +3483,7 @@ function __applyWeaponShow(e, rigFig) {
 // (only when the mesh is first hidden), so it fires once per break. Bodies with no shield are untouched.
 // The reverse edge re-shows it: respawnEntity reforges the shield (shieldBroken back to false), so a
 // fresh life spawns in carrying its shield again instead of fighting the rest of the match bare.
-${figDrag ? flailDragScript() : ''}function __applyShieldBreak(e, rigFig) {
+${figDrag ? flailDragScript() : ''}${figLantern ? lanternScript() : ''}${faceIn ? faceInScript() : ''}function __applyShieldBreak(e, rigFig) {
   if (rigFig.__shieldMesh === undefined) {   // cache once (null when the body has no shield bone)
     const si = rigFig.fig.bones.findIndex((b) => b.id === 'shield');
     rigFig.__shieldMesh = si >= 0 ? rigFig.boneMeshes[si] : null;
@@ -3391,7 +3559,7 @@ ${orbSync}  // POLYGOMER body (platformer.plan.md P2): a rig-less baked mesh. Fa
     return;
   }
   const rigFig = m.userData && m.userData.rigFig;
-  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt); __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''} return; }
+  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt); __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''}${figLantern ? ' __lantern(e, m, rigFig, dt);' : ''} return; }
   const fig = m.userData && m.userData.fig;
   if (fig) {
     m.rotation.set(0, 0, e.transform.heading + fig.yaw);
@@ -3995,7 +4163,7 @@ function __readInput() {
     fire: __fireDown || (__pad && (${moveset ? '__pad.light' : '__pad.fire'}) && !__veh) ? 1 : 0,   // left mouse or RT (weapon subsystem; RT is throttle in a vehicle)${moveset ? `
     heavy: __heavyDown || (__pad && __pad.heavy) ? 1 : 0, special: __specialDown || __k('special') || (__pad && __pad.special) ? 1 : 0,   // a moveset's heavy and special beats (the special on its key too)
     mod: __k('modifier') || (__pad && __pad.mod) ? 1 : 0,   // the modifier held (left Ctrl, the right trigger): a moveset's specials` : ''}${guards ? `
-    guard: __k('guard') || (__pad && __pad.guard) ? 1 : 0,   // the guard held (Shift, the left shoulder)` : ''}${flasks ? `
+    guard: ${guardHeld ? `!(window.__mojBus && window.__mojBus.state.vars[${JSON.stringify(guardHeld)}] >= 1) ? 0 : ` : ''}__k('guard') || (__pad && __pad.guard) ? 1 : 0,   // the guard held (Shift, the left shoulder)${guardHeld ? '; not yet the hero\'s until its flag is set' : ''}` : ''}${flasks ? `
     drink: __k('drink') || (__pad && __pad.drink) ? 1 : 0,   // a flask drunk (H, the D-pad's left)` : ''}
     cycle, slot,                     // weapon cycling (platform rule, opt-in loadout)
     swap,                            // suit switcher (T): transfer the pilot between pilotable suits
@@ -6534,7 +6702,7 @@ ${distort ? distortViewScript(weightless ? { weightless } : {}) : ''}${rupa ? sm
 ${hangarHook}  __msHookParams();${seats && seats.join === 'lobby' ? `
   if (__SEATS.open) { __SEATS = __SK.step(__SEATS, __seatFrame()); __seatStrip(); }   // (the lobby's seats, taken while the world is held)` : ''}
   if (dt > 0 && !window.__mojFreeze${landHold ? ' && window.__formReady' : ''}) {   // a menu up freezes the world (interact-channel)${landHold ? `
-    // (and a lean land, form.land.lean: the world waits for the form render's land, the only ground on the page)` : ''}
+    // (and a form land: the world waits for the form render's land, the only ground the page sends, scene-three.js)` : ''}
     ${commanderStep}__CW.stepWorld(__world, inputOverride || ${seats ? '__withSeats(__readInput())' : '__readInput()'}, dt, { ground: __ground${driveSurface ? ', surface: __surface' : ''}${driveSurface && driveSurface.pads ? ', padAt: __pad' : ''} });${tempo ? `
     const wdt = dt * __CW.tempoScale(__world);   // the world clock: the bodies and their effects on the world's step, the camera on the real one
     // a moment that fires cues the live shoot plan's shot waiting on it (on: 'tempo:<what fired it>'): the impact cam

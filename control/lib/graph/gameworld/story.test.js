@@ -375,7 +375,7 @@ describe('the story in a building level (structure rails merged in)', () => {
 });
 
 // A FIGHT WON (`when: { won: '<beat id>' }`): a moment that starts as a planned map's scenario fight is won, its foes all
-// down (levels.js storyPart counts them and raises the event; the approach's Rhayu, artesia.test.js, binds it on a page)
+// down (levels.js storyPart counts them and raises the event)
 describe('a moment on a fight won', () => {
   const at = (m) => ({ id: 'm', where: { level: 'gate' }, beats: [{ line: { who: 'hero', say: 'Done.' } }], ...m });
   it('is a beat id alone in when, and starts on that fight\'s win', async () => {

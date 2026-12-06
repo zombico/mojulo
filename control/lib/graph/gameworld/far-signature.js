@@ -52,9 +52,10 @@ import { FAR_SILHOUETTES } from './megaworld.js';
 
 export { FAR_SILHOUETTES };
 /** How high a landmark stands (metres): as tall as the backdrop paints one (its back rank's lowest × its share), a ruin
- *  half that, a stronghold squatter; how much of its ridge a mesa land stands to. */
+ *  half that, a stronghold squatter, a citadel (a castle on its mountain, a world's centre) the tallest; how much of its
+ *  ridge a mesa land stands to. */
 const PAINTED = BACKDROP_RANKS.back.height[0] * BACKDROP_RANKS.landmark.height;
-export const FAR_RISE = Object.freeze({ keep: PAINTED, tower: PAINTED, ruin: PAINTED / 2, stronghold: PAINTED * 0.8, mesa: 0.6 });
+export const FAR_RISE = Object.freeze({ keep: PAINTED, tower: PAINTED, ruin: PAINTED / 2, stronghold: PAINTED * 0.8, citadel: PAINTED * 2, mesa: 0.6 });
 const OUTDOORS = new Set(['trail', 'map']);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const hex = (c) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
@@ -119,7 +120,8 @@ export function farSignature(world, level, stages = []) {
     look: { rock: ramp('rock'), grass: ramp('grass'), far: ramp('far'), foliage: ramp('foliage', 'grass'), sky: ramp('sky', 'far'), roof: ramp('paint', 'fruit') },
     green, silhouette, landmark: landmarkOf(L),
     ridge: st.layers?.find((l) => !l.skirt)?.height?.[1] ?? null, trees: st.trees?.heights ? [...st.trees.heights] : null,
-    snow: green && gr.snow, water: gr.water, inside: !out,
+    // (a zone a slice leaves unbuilt has no stages: it is read from its level's words, and stands outdoors)
+    snow: green && gr.snow, water: gr.water, inside: !out && !(Array.isArray(world?.megaworld?.slice) && !world.megaworld.slice.includes(level)),
   };
   read.rise = riseOf(read.silhouette, read.ridge, read.trees, read.landmark);
   if (!F) return read;

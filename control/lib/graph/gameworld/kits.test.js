@@ -6,7 +6,7 @@ import { composeLive } from '../worlds/controllable/compose.js';
 
 // THE TEMPLATES' KITS (combos.js TEMPLATE_ARSENALS, arsenalFor): a game template's starter arsenal, found from a game's
 // feel. The stylish game's is the practice room's launcher, juggle and air strings; the action-adventure's is deliberate,
-// keeps to the ground, and turns back + heavy into the spin attack.
+// keeps to the ground, and turns the light held and let go into the spin attack.
 describe('the kits', () => {
   it('the stylish game keeps the launcher, the juggle and the air strings, swung freestyle', () => {
     const A = readArsenal(FALLEN_ANGEL_ARSENAL), M = lowerArsenal(A)[0].moveset;
@@ -15,15 +15,21 @@ describe('the kits', () => {
     expect(M.tree.bH.move).toBe('launcher');
     expect(M.airTree.L.next.L.next.L.move).toBe('air-slam');
   });
-  it('the action-adventure keeps to the ground: no juggle, no air string, back + heavy the spin attack; deliberate, swung inspired', () => {
+  it('the action-adventure keeps to the ground: no juggle, no air string, the light held and let go the spin attack; deliberate, swung inspired', () => {
     const A = readArsenal(ARTESIA_ARSENAL), [W] = lowerArsenal(A), M = W.moveset;
     expect(A.art).toBe('inspired');
     expect(A.juggle).toBeUndefined();
     expect(M.airTree).toBeUndefined();
     expect(M.air).toBeUndefined();
     expect(Object.values(M.moves).some((m) => m.launch > 0 || m.air)).toBe(false);
-    expect(M.tree.bH.move).toBe('spin');
+    expect(M.tree['L+'].move).toBe('spin');
+    expect(M.tree.bH).toBeUndefined();
+    expect(M.charge).toEqual({ at: 0.75, show: 0.5, move: 0.35 });
     expect(M.moves.spin).toMatchObject({ arc: 360, spin: 1 });
+    // (her guard the ward, a magic shield: the shield's pose, the page's light in place of a shield on the arm)
+    expect(W.guard).toEqual({ clip: 'mv_guard_sword', pose: 'shield', prop: 'ward' });
+    // (a plain blade still carries the wooden shield; a stylish one's parry none)
+    expect(lowerArsenal(readArsenal(BASIC_ARSENAL))[0].guard).toMatchObject({ pose: 'shield', prop: 'shield' });
     // (deliberate: a press remembered longer, a string that plays further before it chains, a longer rest)
     const S = lowerArsenal(readArsenal(FALLEN_ANGEL_ARSENAL))[0].moveset;
     expect(M.buffer).toBeGreaterThan(S.buffer);
@@ -65,14 +71,34 @@ const room = (foes, { hitstop = null, kit = ARTESIA_ARSENAL, guard = null, sidea
   return { w, p, log, run };
 };
 describe('the spin attack', () => {
-  it('back + heavy sweeps all round: foes ahead, behind and beside struck once each, none thrown up, the hero turned once through it and back', () => {
+  // (the light held: its press the first cut, as ever; held past the charge's `at` and let go, the spin)
+  const HOLD = Math.ceil(ARTESIA_ARSENAL.charge.at * 60) + 2;
+  it('the light held and let go sweeps all round: foes ahead, behind and beside struck, none thrown up, the hero turned once through it and back', () => {
     const A = room([[1.2, 0, 0], [-1.2, 0, 0], [0, 1.2, 0]]);
-    let turned = 0;
-    A.run((i) => { turned = Math.max(turned, Math.abs(Math.sin(A.p.transform.heading))); return i < 3 ? { heavy: 1, forward: -1 } : {}; }, 60);
-    expect(A.log[0]).toMatch(/bH taken: an opener: spin/);
-    for (const id of ['f0', 'f1', 'f2']) { expect(A.w.byId[id].hits, id).toBe(1); expect(A.w.byId[id].juggle ?? null).toBeNull(); }
+    let turned = 0, glow = 0;
+    A.run((i) => { turned = Math.max(turned, Math.abs(Math.sin(A.p.transform.heading))); glow = Math.max(glow, A.p.heldCharge || 0); return i < HOLD ? { fire: 1 } : {}; }, HOLD + 60);
+    expect(A.log[0]).toMatch(/L taken: an opener: cut-1/);
+    expect(A.log.some((x) => /L\+ taken: an opener: spin/.test(x))).toBe(true);
+    expect(glow).toBe(1);
+    // (the one ahead met the first cut and the spin; behind and beside, the spin alone)
+    expect(A.w.byId.f0.hits).toBe(2);
+    for (const id of ['f1', 'f2']) expect(A.w.byId[id].hits, id).toBe(1);
+    for (const id of ['f0', 'f1', 'f2']) expect(A.w.byId[id].juggle ?? null).toBeNull();
     expect(turned).toBeGreaterThan(0.9);
     expect(Math.cos(A.p.transform.heading)).toBeGreaterThan(0.99);
+  });
+  it('let go before it is ready, only the cut; back + heavy is the heavy\'s, not the spin', () => {
+    const A = room([[1.2, 0, 0], [-1.2, 0, 0]]);
+    A.run((i) => (i < HOLD - 20 ? { fire: 1 } : {}), HOLD + 40);
+    expect(A.log.some((x) => /spin/.test(x))).toBe(false);
+    expect(A.w.byId.f1.hits || 0).toBe(0);
+    const B = room([[1.2, 0, 0]]);
+    B.run((i) => (i < 3 ? { heavy: 1, forward: -1 } : {}), 60);
+    expect(B.log[0]).not.toMatch(/spin/);
+  });
+  it('the sword held out is stepped slowly once it shows', () => {
+    const go = (hold) => { const A = room([]); A.run(() => ({ forward: 1, ...(hold ? { fire: 1 } : {}) }), 40); const y0 = A.p.transform.pos[0]; A.run(() => ({ forward: 1, ...(hold ? { fire: 1 } : {}) }), 20); return A.p.transform.pos[0] - y0; };
+    expect(go(true)).toBeLessThan(go(false) * 0.5);
   });
 });
 describe('a press through the hitstop', () => {

@@ -42,6 +42,7 @@ import { sameness, grounding, authorship, compareWorlds, REFERENCES } from '@/li
 import { intentReport, cubeOfWorld } from '@/lib/graph/gameworld/intent.js';
 import { compilerGaps, formGaps } from '@/lib/graph/gameworld/resonance.js';
 import { AUDIT_STEP } from '@/lib/graph/gameworld/runner.js';
+import { stampGlyphEra } from '@/lib/graph/gameworld/world.js';
 import { chapterBook, chapterSteps, CHAPTERS, unitOf, levelStep, chaptersOfPath } from '@/lib/graph/gameworld/chapters.js';
 import { applyManifestPatch } from './manifest-patch.js';
 import { chapterView } from '@/lib/graph/gameworld/chapter-view.js';
@@ -912,8 +913,9 @@ export async function designGameHandler(input, context = {}) {
   // the recipe
   if (world !== undefined) {
     if (!isObj(world)) throw new Error('design_game: world is the gameworld recipe { id, name?, levels, characters?, equipment?, mechanics?, mode?, brief? … }');
-    const manifest = { kind: GAMEWORLD_KIND, ...world };
     const exists = ref && SketchRepository.getByRef(ref);
+    // (a glyph-map level new to the world is drawn in gen-7 where a geocube paints it, gameworld/world.js stampGlyphEra)
+    const manifest = { kind: GAMEWORLD_KIND, ...stampGlyphEra(world, exists && isGameworldKind(exists.manifest?.kind) ? exists.manifest : null) };
     if (exists) {
       if (!isGameworldKind(exists.manifest?.kind)) throw new Error(`design_game: '${ref}' is a '${exists.manifest?.kind}', not a gameworld`);
       // the runner's record stays with the recipe unless the new one brings its own; the same recipe again writes nothing

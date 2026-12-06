@@ -2,7 +2,7 @@
 // sentence opens on it, and a creator's own pages take it away. And the row's outfit as the hero door builds it: the
 // clothing words it is made of, each on its concept (outfit-plan.js, body-garment.js, outfit/styles.js).
 import { describe, it, expect } from 'vitest';
-import { GENRE_HERO, genreHero, rowGaits, carriedBlade, rowFoe } from './hero-rows.js';
+import { GENRE_HERO, genreHero, rowGaits, rowRun, carriedBlade, rowFoe } from './hero-rows.js';
 import { arsenalOfGame } from './arsenal.js';
 import { sheetAudio, STEP_GAIN } from './sound-sheet.js';
 import { heroDesign } from './hero-design.js';
@@ -195,8 +195,10 @@ describe('her belt and her cape, on the game body', () => {
 
 describe('how the genre\'s hero plays', () => {
   const world = composeGameworld({ prompt: 'an anime action rpg like zelda', name: 'Artesia' }), G = readGameworld(world);
-  it('runs the library\'s run, carries its row\'s blade; a world with no row keeps its gaits and its gear', () => {
+  it('runs on the held run (not its jog), carries its row\'s blade; a world with no row keeps its gaits, its run and its gear', () => {
     expect(rowGaits(G, ['walk', 'jog', 'sprint'])).toEqual(['walk', 'sprint']);
+    expect(rowRun(G)).toBe('held');
+    expect(rowRun({ intent: { from: 'no-such-genre' } })).toBe(null);
     expect(rowGaits({ intent: { from: 'no-such-genre' } }, ['walk', 'jog'])).toEqual(['walk', 'jog']);
     expect(rowGaits(G, null)).toBe(null);
     expect(carriedBlade(G, { right: { item: 'sword', laws: 2 } }).right.parts).toEqual(GENRE_HERO['action-rpg'].carry.blade.parts);

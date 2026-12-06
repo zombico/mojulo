@@ -44,7 +44,7 @@ import { facilityBuilding } from '../era/facilities.js';
 import { raceHud, RACE_DIAL } from './race-hud.js';
 import { levelHud } from '../game/hud-mana.js';
 import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
-import { ATLAS_SLICE } from './megaworld.js';
+import { ATLAS_SLICE, sliceOf } from './megaworld.js';
 import { farSignatures } from './far-signature.js';
 import { horizonOf, horizonLaws } from './far-horizon.js';
 import { PLAY_GRADE } from '../figures/figure-grades.js';
@@ -81,7 +81,11 @@ import { kitchenLevel } from './kitchen-level.js';
 import { HOLDER } from './mechanics.js';
 import { readScreen, screenPayload } from '../game/screen.js';
 import { cubeOfWorld } from './intent.js';
-import { genreHero } from './hero-rows.js';
+import { genreHero, rowRun } from './hero-rows.js';
+// (a game whose levels are one JOURNEY, its genre row's `journey`: no level's own end card, "level complete" (game-screens.js,
+// `complete: false`); a level left by its way on goes straight to the next, and the game is complete only on its end card)
+const journey = (G) => genreHero(G)?.journey === true;
+import { solidOf, heroCollide } from './struck.js';
 import { movesetLegend } from './input-map.js';
 import { quickFigure } from './cast-setting.js';
 import { jobQuests, contactName } from './city-guide.js';
@@ -107,6 +111,7 @@ import { obstacleStage, obstacleEnds } from './roll-course.js';
 import { courseCamera, COURSE_NEAR, COURSE_TALL_FOV } from './course-view.js';
 import { SPACING, beatPosts, coverBlocks, blindBlocks, concernLaws, jumpHeight, raisePickups, loopOn, loopBlocks, arenaOn, arenaLayout } from './lay-concerns.js';
 import { sceneFlags, sceneNeeds, FLAGS_READY, flagVar } from '../playscape/ui/scenes.js';
+import { heldGear } from './carried.js';
 import { storyScene, levelQuests, questRaises, storyActors, wonEvent } from './story.js';
 import { withBuildingLevel, PROBE } from '../structure/level.js';
 import { complexRoute, complexLaws } from '../network/complex.js';
@@ -129,8 +134,8 @@ import { seatCraft, craftPilot } from '../skyscape/craft.js';
 import { battleRoster, laidBattles, PARTY_SLICE, BAG_SLICE, BAG_START } from './battles.js';
 import { chestsPer, CHEST_SLICE } from './chests.js';
 import { mergeExtras, libraryFigure, fieldFigure, stand } from './stage-figures.js';
-import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf } from './foes.js';
-import { LAIR, lairBossOf, withoutLairBoss, lairStage, lairArena } from './lair.js';
+import { standFoe, foePlacements, readLevelFoes, bestiaryOf, stompOf, targetRimOf, bandFaces, withFoeHits, bossBlow, bossEntrance } from './foes.js';
+import { LAIR, LAIR_RUN, lairBossOf, withoutLairBoss, lairStage, lairArena, readLairRun } from './lair.js';
 import { streetLevel } from './brawl-cast.js';
 import { readTheme } from '../../mana-ui/theme.js';
 import { armLevel, heroStrikes, arsenalOfGame } from './arsenal.js';
@@ -190,7 +195,7 @@ function armedPilot(G, entity, cam) {
   };
 }
 const SNEAK_TUNE = Object.freeze({ team: 'guards', rule: { guardRadius: 10, speed: 3, turnRate: 2.2 }, body: { hittable: false } });
-import { feelRule, readFeel, takesOfCard, feelCard, lowerFeel, feelVayo } from './feel/lower.js';
+import { feelRule, readFeel, takesOfCard, feelCard, lowerFeel, feelVayo, rollingHero } from './feel/lower.js';
 import { POLES } from './feel/cards.js';
 import { reachOf } from './feel/reach.js';
 import { footRule } from './foot.js';
@@ -245,7 +250,10 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 /** Every stage of every level, the start level first, then the rest in the world's order. */
 export function gameStages(world) {
   const G = readGameworld(world), order = [G.start, ...G.ids.filter((id) => id !== G.start)], out = [], hours = {}, horizons = {};
+  // (a megaworld's slice: only its zones built, the rest on the horizon only, megaworld.js)
+  const cut = sliceOf(G.megaworld);
   for (const level of order) {
+    if (cut && !cut.has(level)) continue;
     const R = resolveLevel(G, level);
     if (R.style?.hour !== undefined) hours[level] = R.style.hour;
     if ((R.style?.horizon ?? G.style?.horizon) !== undefined) horizons[level] = R.style?.horizon ?? G.style?.horizon;
@@ -265,14 +273,15 @@ export function gameStages(world) {
       // its own; a page in the order of its first segment's)
       // (a climax whose boss is fought by the boss director, a beast of the boss shelf: taken off the climax, fought in its
       // own LAIR, a page more after the last, ./lair.js)
-      const { zoned, ...glyphs0 } = R.glyphs, lairBoss = lairBossOf(G, glyphs0), glyphs = lairBoss ? withoutLairBoss(glyphs0, lairBoss) : glyphs0, P = readGrid(glyphs.grid, 'glyphs').plan, order = [...P.route, ...Object.keys(P.segments).filter((S) => !P.route.includes(S))];
+      // (and its lair's CAVE RUN, `lair`, lair.js readLairRun: the lair's alone, never the map pages')
+      const { zoned, lair: lairRun, ...glyphs0 } = R.glyphs, lairBoss = lairBossOf(G, glyphs0), glyphs = lairBoss ? withoutLairBoss(glyphs0, lairBoss) : glyphs0, P = readGrid(glyphs.grid, 'glyphs').plan, order = [...P.route, ...Object.keys(P.segments).filter((S) => !P.route.includes(S))];
       const groups = Array.isArray(zoned) ? zoned : [], pageOf = (S) => groups.find((g) => g.includes(S)) ?? [S], pages = [];
       for (const S of order) { const g = pageOf(S); if (!pages.includes(g)) pages.push(g); }
       // (a page is titled by its places' names, the plan's key: 'The village', 'The meadow road and the old ruins'; a
       // place the key leaves unnamed, the page's letters as before)
       const named = (g) => { const ns = g.map((S) => (glyphs.grid?.plan?.key ?? P.key)?.[S]?.name); if (!ns.every((x) => typeof x === 'string' && x)) return null; const t = ns.length > 1 ? `${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}` : ns[0]; return t[0].toUpperCase() + t.slice(1); };
       pages.forEach((g, index) => { const zone = g.length > 1 ? g : g[0], label = named(g); out.push({ level, node: g.join('+'), section: 'map', index, zone, ...(label ? { label } : {}), manifest: { kind: 'map', level: { ...glyphs, zone } } }); });
-      if (lairBoss) out.push(lairStage(level, pages.length, lairBoss, G));
+      if (lairBoss) out.push(lairStage(level, pages.length, lairBoss, G, lairRun ? readLairRun(lairRun, `levels.${level}.glyphs.lair`) : null));
       continue;
     }
     if (R.glyphs) { out.push({ level, node: 'map', section: 'map', index: 0, manifest: { kind: 'map', level: R.glyphs } }); continue; }
@@ -497,6 +506,15 @@ function withMoves(P, moves, grants = []) {
 const walkRun = (pilot, extra = '') => (pilot || /\bF\s/.test(extra ?? '') ? 'W / S  run' : HERO_WALK_RUN);
 // (the air's own keys a feel gives: an air dash alone on F, `dash.ground: false`, and the glide held on the jump)
 export const airKeys = (R) => `${R?.dash?.ground === false ? ' · F in the air  air dash' : ''}${R?.glideFall > 0 ? ` · Space held in the air  glide${R.glideSpent ? ' (once the air jumps are spent)' : ''}` : ''}`;
+// THE WORLD'S FEEL ON ITS HERO (feel/lower.js), as every level that plays the hero lowers it, the field's, a lair's and a
+// building's alike: its card's rule (`written`: its ground speeds, its sprint and stamina, its air) and its own jumps
+// (`takes`, its card's where it names any); a world with no feel, neither. And the keys it adds to the hero's legend.
+// (Before 2026-12-03 a lair and a building played the hero on the platform rule's defaults: a slower run, no sprint)
+function heroFeel(G) {
+  if (!G.feel) return { written: null, takes: null };
+  return { written: feelRule(G.feel), takes: readFeel(G.feel).takes ? takesOfCard(feelCard(G.feel)) : null };
+}
+const feelKeys = (written, rule, footed = null) => `${written?.dash && written.dash.ground !== false ? ' · F  dash' : written?.sprint ? ' · F  run' : rule?.stamina ? ` · F  sprint (stamina)${rule.dodge ? ' · F F  dodge' : ''}` : ''}${written?.sprintSpeed || footed ? ' · Shift  sprint' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${airKeys(written)}`;
 const movesLegend = (moves) => (moves && moves.gear ? ' · F  swing (in the air), zip (on the ground)' : '');
 
 /** A city segment's create_sketch call: its manifest with the levels of its neighbours by ref, and in a map the world's
@@ -1258,6 +1276,30 @@ function withHudLook(G, pilotPart, play) {
     play: bare && Array.isArray(play?.parts) ? { ...play, parts: play.parts.filter((p) => !(p.part === 'readout' && p.id === 'level')) } : play,
   };
 }
+/** A game whose bodies are SOLID (its feel's `ground.solid`, gameworld/struck.js): where a foe stands solid, the hero is
+ * too, its own egg, so it is stopped against the foe (core.js stepBodyCollisions) and never walks through it. A hero that
+ * already says its body's collision keeps it. */
+export function solidHero(G, manifest) {
+  const E = manifest?.entities;
+  if (!Array.isArray(E) || !E.length || !solidOf(G)) return manifest;
+  const i = E.findIndex((e) => e?.pilotable), h = E[i];
+  if (!h || !h.body || h.body.type === 'none' || h.body.collide || !E.some((e, j) => j !== i && e?.body?.collide)) return manifest;
+  return { ...manifest, entities: E.map((e, j) => (j === i ? { ...e, body: { ...e.body, collide: heroCollide() } } : e)) };
+}
+
+/** A game whose feel's roll names its own clip (`dodge.clip`, feel/lower.js rollingHero): the hero plays it through the roll,
+ * on each figure it is drawn as (drawn and sheathed), where the run minted the hero with it (its door gaits carry the
+ * clip); any other hero, or one made without it, keeps the page's tumble. */
+export function rollingLevel(manifest, heroGaits) {
+  const E = manifest?.entities, i = Array.isArray(E) ? E.findIndex((e) => e?.pilotable) : -1, h = i >= 0 ? E[i] : null;
+  const clip = h?.rule?.rollClip;
+  if (!clip || !Array.isArray(heroGaits) || !heroGaits.includes(clip)) return manifest;
+  const { rule } = rollingHero(h.rule, null, true), C = rule.combat ?? {};
+  const figs = new Set([h.body?.figure, C.drawn, C.sheathed].filter((f) => typeof f === 'string' && manifest.figures?.[f]));
+  return { ...manifest, entities: E.map((e, j) => (j === i ? { ...e, rule } : e)),
+    figures: Object.fromEntries(Object.entries(manifest.figures).map(([k, F]) => [k, figs.has(k) ? { ...F, clips: { ...(F.clips ?? {}), dodge_roll: clip } } : F])) };
+}
+
 function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, guardRefs = null, castMoves = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
@@ -1275,7 +1317,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     return { tool: 'create_sketch', args: { title: manifest.title, manifest: { ...manifest, game: { ...manifest.game, levelRef: ref } } },
       ends: { spawn: M.anchors.spawn.slice(), heading: M.heading, exit: M.anchors.exit.slice(), exitFrom: M.anchors.exit.slice(), beats: M.sections.map((S) => ({ beat: S.id, at: S.entry.slice() })), planar: true }, ...(laws.length ? { laws } : {}) };
   }
-  if (stage.section === 'lair') return lairLevelOrder(G, stage, { ref, heroRef, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, audio, map });
+  if (stage.section === 'lair') return lairLevelOrder(G, stage, { ref, heroRef, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, audio, map, ...(stage.run ? { extra } : {}) });
   if (stage.section === 'building' && stage.mission) return buildingMissionOrder(G, stage, { ref, heroRef, heroGaits, pilot, title, gunnerRef });
   if (stage.section === 'building' || stage.section === 'interior') return buildingLevelOrder(G, stage, { ref, heroRef, start: stage.section === 'interior' ? null : start, heroGaits, heroStature, pilot, mechanics, title, sheathRef, heldRefs, goal: stage.section === 'interior' ? null : goal, goalCast: stage.section === 'interior' ? null : goalCast, extra, legend, story, carryFrom, party, castFigures, audio: stage.section === 'interior' ? null : audio });
   const ends = stage.section === 'infiltration' ? infiltrationEnds(stage.infiltration) : stage.section === 'roadway' ? roadwayEnds(stage.manifest) : stage.section === 'airspace' ? (stage.frame && stage.manifest.kind === 'geocube' ? frameFieldEnds(stage) : airspaceEnds(stage.manifest)) : stage.section === 'runner' ? runnerEnds() : stage.section === 'obstacles' ? obstacleEnds(stage.manifest) : stage.section === 'mission' ? missionEnds(stage.manifest) : stageEnds(stage.manifest);
@@ -1357,7 +1399,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   const placed = [...(ways ? [...placed0.filter((m) => m.kind !== 'reach-exit' || keepsGoal).map(kept), ...(held ?? ways.mechanics)] : placed0), ...finds];
   // what the game lets break stays broken (the aftermath mechanic: the breaks kept in the world's aftermath slice)
   const after = mechanics?.destruction && mechanics.destruction !== 'none' ? [{ kind: 'aftermath', slice: AFTERMATH_SLICE }] : [];
-  const game = { levelRef: ref, mechanics: [...doorMechs, ...(lane ? placed.map((m) => onLane(m, lane)) : placed), ...after], fall: { mode: 'respawn' }, ...(ways && ways.arrive.length ? { arrive: ways.arrive.map((a) => a.from) } : {}), ...(stage.section === 'mission' ? { complete: false } : {}) };
+  const game = { levelRef: ref, mechanics: [...doorMechs, ...(lane ? placed.map((m) => onLane(m, lane)) : placed), ...after], fall: { mode: 'respawn' }, ...(ways && ways.arrive.length ? { arrive: ways.arrive.map((a) => a.from) } : {}), ...(stage.section === 'mission' || journey(G) ? { complete: false } : {}) };
   // THE LEVEL'S OWN SAVE (a played city with jobs: one long level, scene/channels/game.js `save`): what it keeps, and the
   // moments it is kept at; the game's shell holds it and hands it back on a continue
   if (ways?.save) game.save = ways.save;
@@ -1504,7 +1546,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     const camRule = look || shoulder ? { turnMode: 'look' } : top ? { move: 'world', moveYaw: OVERHEAD.yaw } : lane ? { move: 'lane', lane: lane.line } : steered ? { move: 'camera' } : undefined;
     // the world's feel (feel/lower.js): its template's card lowered over the hero's platform rule, the camera's way of
     // moving kept; no feel, the hero's own rule as it was
-    const written = G.feel ? feelRule(G.feel) : null;
+    const { written, takes } = heroFeel(G);
     // (how the hero goes on foot, foot.js: a person's pace and weight laid over the feel's, its sprint on its own clip,
     // its run's and its sprint's strides measured off the clips the page packs, `gaitFit: 'run'` (worlds/world-scene.js),
     // so its feet plant where they land at any pace; none, the rule as it was)
@@ -1512,14 +1554,14 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     const rule0 = footed ? { ...(written ?? {}), ...footed, sprintClip: true, gaitFit: 'run', ...(camRule ?? {}) } : written ? { ...written, ...(camRule ?? {}) } : camRule, struck = strikeWindow(G, rule0);
     // (a feel that asks for its takes: the hero plays its own jumps on the rule's flight, feel/lower.js TAKES)
     // (the card's own jumps over them where it names any: a run-and-gun hero's poised jump, feel/lower.js takesOfCard)
-    const takes = G.feel && readFeel(G.feel).takes ? takesOfCard(feelCard(G.feel)) : null;
     const rule1 = struck ? { ...(rule0 ?? {}), ...struck } : rule0;
     // (the hero collides as tall as it stands, `heroStature`, the run's read of its made body; a mascot pilot keeps its
     // own capsule; none read, the person's 1.7 m as before)
     const rule = heroStature && !pilot ? { ...(rule1 ?? {}), collideHeight: heroStature } : rule1;
-    // (a mascot pilot, egocube/mascot-pilot.js: its own clips, capsule, stride, camera and eye)
+    // (a mascot pilot, egocube/mascot-pilot.js: its own clips, capsule, stride, camera and eye; any other hero's strides
+    // measured on its own body once it is built, player.js `fit`)
     const moves = heroMoves(G);
-    const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), ...(lane || stage.section === 'runner' ? { walk: false } : {}), ...(heroReach(G) !== 1 ? { reach: heroReach(G) } : {}), ...(cityStage(stage) ? { runSpeed: CITY_RUN } : {}), id: 'hero', title: name, controls: G.mechanics?.legend === 'menu' ? '' : `${controls}${written?.dash && written.dash.ground !== false ? ' · F  dash' : written?.sprint ? ' · F  run' : rule?.stamina ? ` · F  sprint (stamina)${rule.dodge ? ' · F F  dodge' : ''}` : ''}${written?.sprintSpeed || footed ? ' · Shift  sprint' : ''}${written?.buster ? ' · J  fire (hold: charge)' : ''}${airKeys(written)}${actionOrbit ? ' · C  lock on' : ''}${movesLegend(moves)}`, ...(rule ? { rule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
+    const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), ...(lane || stage.section === 'runner' ? { walk: false } : {}), ...(heroReach(G) !== 1 ? { reach: heroReach(G) } : {}), ...(cityStage(stage) ? { runSpeed: CITY_RUN } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls: G.mechanics?.legend === 'menu' ? '' : `${controls}${feelKeys(written, rule, footed)}${actionOrbit ? ' · C  lock on' : ''}${movesLegend(moves)}`, ...(rule ? { rule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
     const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
     const camera0 = look ? { rule: 'eye', target: 'hero', height: pilot ? pilot.eye : HERO_EYE, mouseLook: true, hideTarget: true }
       : top ? { rule: 'overhead', target: 'hero', ...OVERHEAD }
@@ -1687,6 +1729,8 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   if (ways?.savePoint) extraPlay = mergePlay(extraPlay, ways.savePoint.play);
   let play;
   ({ pilotPart, play } = storyPart(G, stage, ends, lane, pilotPart, extraPlay ? mergePlay(mechanics?.play ?? {}, extraPlay) : mechanics?.play ?? null, { story, carryFrom, party, lights, castFigures }));
+  // (a band's foes turned to the one the story stands among them, foes.js bandFaces: none named, as they stood)
+  if (pilotPart.entities) { const faced = bandFaces(G, stage.level, pilotPart.entities); if (faced !== pilotPart.entities) pilotPart = { ...pilotPart, entities: faced }; }
   // (a level on lives shows them, not the hp bar, and no level badge: the lives and coins counters say the run; and the
   // hero's body takes no hp from the stats, so no health bar stands for it either)
   if (G.mechanics?.lives && play) {
@@ -1792,6 +1836,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   const allLaws = [...(course ? [...laws, ...course.laws.map((x) => ({ ...x, id: `course:${x.id}` }))] : laws), ...eyed];
   // (a taken car's drivers, the law's: worlds/controllable/drivers.js reads them off the world)
   if (lawPart?.drivers) manifest = { ...manifest, drivers: lawPart.drivers };
+  manifest = rollingLevel(solidHero(G, manifest), heroGaits);
   return { tool: 'create_sketch', args: { title: name, manifest }, ends, ...(allLaws.length ? { laws: allLaws } : {}), ...(course ? { course: course.plan } : {}) };
 }
 
@@ -1992,7 +2037,24 @@ function storyPart(G, stage, ends, lane, pilotPart, basePlay, { story = null, ca
     const asks = sceneNeeds({ scenes: play.scenes });
     if (asks.flags.length || asks.items.length || asks.done.length) play = { ...play, ...(storyCarried(G) ? { carry: STORY_SLICE } : {}), ...(carryFrom && (asks.items.length || asks.done.length) ? { carryFrom } : {}) };
   }
-  return { pilotPart, play };
+  return withHeldGear(G, pilotPart, play);
+}
+
+/**
+ * THE GEAR HELD BACK (carried.js `loadout.held`): the hero's guard waits on its flag, a var the page reads as she acts
+ * (the pilot's `rule.guardHeld`: the guard's press heard only once it is set, controllable/index.js), the flag a var of
+ * the play's (`held`) carried in with the story's. A hero with no guard, or a world that holds nothing back: as it was.
+ * → { pilotPart, play }
+ */
+export function withHeldGear(G, pilotPart, play) {
+  const held = heldGear(G), pilot0 = pilotPart?.entities?.[0];
+  if (!held?.guard || !pilot0?.rule?.guard) return { pilotPart, play };
+  // (the guard is GIVEN by whoever joins on its flag: a light of the cast's, its glow the ward's light, Ramba's blue)
+  const giver = Object.values(G.characters?.cast ?? {}).find((m) => m?.joins === held.guard && m.glow?.colour);
+  return {
+    pilotPart: { ...pilotPart, entities: [{ ...pilot0, rule: { ...pilot0.rule, guardHeld: flagVar(held.guard), ...(giver ? { guardTint: giver.glow.colour } : {}) } }, ...pilotPart.entities.slice(1)] },
+    play: { ...(play ?? {}), held: [...new Set([...(play?.held ?? []), held.guard])], carry: STORY_SLICE },
+  };
 }
 
 /** A stage's places by name: its start (the spawn), its exit, its pockets and landmarks in trail order (pocket,
@@ -2233,9 +2295,12 @@ export function mapPlan(G, stages, refs) {
   }
   for (const l of G.links) {
     const a = of(l.from), b = of(l.to);
+    const slice = isPower.has(l.key) ? 'powers' : 'bag';
+    // (a way to a zone not built, a megaworld slice's horizon: no way on its page, but the key that would open it is
+    // still found where it lies, the reward it is)
+    if ((!a.length || !b.length) && l.key && sliceOf(G.megaworld) && !(sliceOf(G.megaworld).has(l.from) && sliceOf(G.megaworld).has(l.to))) { const at = of(l.keyAt); if (at.length) plan[at[at.length - 1]][slice === 'powers' ? 'powers' : 'keys'].push(l.key); continue; }
     if (!a.length || !b.length) continue;
     const last = a[a.length - 1], first = b[0];
-    const slice = isPower.has(l.key) ? 'powers' : 'bag';
     // (a way the story opens, needs: shut on its page and in the shell until the quest's flag is set)
     // (a crossing, by: its way, out and back, taken aboard: the shell shows the trip)
     const aboard = l.by ? { crossing: { by: l.by } } : {};
@@ -2321,7 +2386,8 @@ const RUNS_IN_COMBAT = Object.freeze([...STYLISH]);
 const HOLDS_GUARD = Object.freeze({ 'ebon-spirits': Object.freeze({ speed: 3, stride: 2 }) });
 const poleOf = (G) => { const f = G?.feel; return typeof f === 'string' ? f : f?.pole; };
 export const holdsGuard = (G) => HOLDS_GUARD[poleOf(G)] ?? null;
-const combatWays = (G) => (holdsGuard(G) ? { stance: holdsGuard(G) } : { run: RUNS_IN_COMBAT.includes(poleOf(G)) });
+// (and a hero on the held run, its row's `run: 'held'`, runs in a fight as out of one)
+export const combatWays = (G) => (holdsGuard(G) ? { stance: holdsGuard(G) } : { run: RUNS_IN_COMBAT.includes(poleOf(G)) || rowRun(G) === 'held' });
 function actionHero(entity, figures, sheathRef, heldRefs = null, { run = false, stance = null } = {}) {
   const fig = entity.body.figure, sheathed = sheathRef ? `${fig}-sheathed` : null;
   // (each weapon HELD as its own item, its own hero: runner.js `hero-held-<weapon>`, shown in combat while it is up)
@@ -2932,7 +2998,7 @@ function buildingMissionOrder(G, stage, { ref, heroRef, heroGaits = null, pilot 
   } else {
     // A HERO: its own walker armed with the mission's guns, over its shoulder where the camera says
     const controls = `${walkRun(pilot, '')} · A / D  turn · Space  jump · ${MX.legend}`;
-    const PW = playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), id: 'hero', title: name, controls });
+    const PW = playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls });
     const plan = withProgram(stage.manifest), A = armedPilot(G, { ...PW.entities[0], transform: { pos: steppedIn(plan, spawn, heading), heading } }, cam);
     const p0 = A.entity, me = { ...p0, ...MX.pilot, rule: { ...p0.rule, ...MX.pilot.rule, ...(felt ?? {}) }, body: { ...p0.body, ...MX.pilot.body } };
     const camera = A.camera ?? PW.camera;
@@ -3128,29 +3194,53 @@ export function buildingEnds(stage, lowered = withBuildingLevel({ ...stage.manif
  * stood toward its back wall (foes.js standFoe: the director's), the chase held behind the hero on the line from it,
  * low, its look lifted toward it (`face`); won by bringing the boss down.
  */
-function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, sheathRef = null, heldRefs = null, audio = null, map = null } = {}) {
-  const name = title ?? stage.label ?? `${G.name ?? G.id} · ${stage.level}`, L = LAIR, B = bestiaryOf(G);
+function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, sheathRef = null, heldRefs = null, audio = null, map = null, extra = null } = {}) {
+  const name = title ?? stage.label ?? `${G.name ?? G.id} · ${stage.level}`, B = bestiaryOf(G);
+  // (a CAVE RUN, lair.js LAIR_RUN: she comes in at its mouth, the boss at the lair's south facing the way in)
+  const run = stage.run ?? null, L = run ? { ...LAIR, hero: LAIR_RUN.hero, boss: LAIR_RUN.boss } : LAIR;
   const spawn = [L.hero[0], L.hero[1], L.drop], heading = Math.atan2(L.boss[1] - L.hero[1], L.boss[0] - L.hero[0]);
-  // the boss, as the director stands it (its figure built on the page from its row)
+  // the boss, as the director stands it (its figure built on the page from its row), each of its blows that lands a hit
+  // on the hero (`counts`: the level's hp takes it, as a foe's touch); on a cave run kept to the lair, its room: no move
+  // till she comes in, and its name and health on the HUD only from then (`meet`)
   const part = { figures: {}, entities: [] };
-  const boss = standFoe(G, part, { id: 'foe-boss-1', eid: stage.boss, entry: B[stage.boss], at: [...L.boss], heading: Math.atan2(L.hero[1] - L.boss[1], L.hero[0] - L.boss[0]) }, { more: { arena: lairArena() } });
+  const boss = standFoe(G, part, { id: 'foe-boss-1', eid: stage.boss, entry: B[stage.boss], at: [...L.boss], heading: Math.atan2(L.hero[1] - L.boss[1], L.hero[0] - L.boss[0]) }, { more: { arena: lairArena(), counts: true, ...(run ? { room: [...LAIR_RUN.room], guard: LAIR_RUN.guard, meet: true } : {}) } });
+  // (the run's band in its hall, stood as a map's fight is, foes.js hostileCast: its band, its waves, the hero hittable)
+  const X = run && extra ? extra({ spawn, heading, encounters: Object.entries(run.run).map(([kind, count]) => ({ kind, count, at: [...LAIR_RUN.hall, L.drop], segment: 'hall', beat: 'lair-hall' })) }) : null;
   // the hero: the world's own pilot, armed as on a trail (an action hero's orbit and blow)
   const moves = heroMoves(G), cam = G.camera ?? null, actionOrbit = cam === 'orbit' && carriesStrike(G);
-  const controls = `${walkRun(pilot, '')} · A / D  turn · Space  jump${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}`;
-  const brule = { ...(actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, null) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
-  const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}) }), moves, startingGrants(G));
-  const A = armedPilot(G, { ...P.entities[0], transform: { pos: spawn, heading } }, cam);
+  // (the world's feel on the hero, as in the field: heroFeel)
+  const { written, takes } = heroFeel(G);
+  const brule = { ...(written ?? {}), ...(actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, written) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
+  const controls = `${walkRun(pilot, '')} · A / D  turn · Space  jump${feelKeys(written, brule)}${carriesStrike(G) ? ` · ${STRIKE_LEGEND}` : ''}`;
+  const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
+  // (she is hit where she stands, the boss's blows landing on her body as a foe's do: hostileCast's pilot's on a run, its
+  // body alone where she fights the boss by itself)
+  const XP = X?.pilot ?? { body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: PERSON.c } } };
+  const P0 = P.entities[0], A = armedPilot(G, { ...P0, rule: { ...P0.rule, ...(XP.rule ?? {}) }, body: { ...P0.body, ...(XP.body ?? {}) }, transform: { pos: spawn, heading } }, cam);
   const fighter = actionOrbit && A.entity.body?.type === 'figure-rig' ? actionHero(A.entity, P.figures, sheathRef, heldRefs, combatWays(G)) : null;
   // the chase faced on the boss: behind the hero on the line from it, low, its look lifted toward it
-  const camera = { ...P.camera, ...(actionOrbit ? { steer: 'orbit', ...ACTION_ORBIT } : {}), ...L.camera, face: boss.id };
-  const events = { ...(P.events || {}), ...(mechanics?.inputs?.length ? { inputs: [...(P.events?.inputs ?? []), ...mechanics.inputs] } : {}) };
-  const game = { levelRef: ref, mechanics: [{ kind: 'defeat-all', who: 'foe-*', count: 1, label: 'Down' }], fall: { mode: 'respawn' } };
+  // (on a cave run, only while she stands in the lair, `faceIn`: scene/channels/controllable/face-in.js)
+  const camera = { ...P.camera, ...(actionOrbit ? { steer: 'orbit', ...ACTION_ORBIT } : {}), ...L.camera, ...(run ? { faceIn: { id: boss.id, y: LAIR_RUN.room.slice(0, 2) } } : { face: boss.id }) };
+  // (its blows weighed, twice a foe's touch, foes.js bossBlow; met down a cave run, its name a banner as she comes in)
+  const hero = fighter ? fighter.entity : A.entity;
+  // (won by the boss down: on a cave run its band in the hall is not the page's to clear; its niche's find picked up into
+  // the bag. Lost as a fight in the field is, foes.js withFoeHits: the level's hp, each hit she takes its share)
+  const game = { levelRef: ref, mechanics: withFoeHits([{ kind: 'defeat-all', who: run ? 'foe-boss-*' : 'foe-*', count: 1, label: 'Down' }, ...(run?.find ? [{ kind: 'collect', into: 'bag', pickups: [{ item: run.find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }] }] : [])], { bar: !!genreHero(G) }), fall: { mode: 'respawn' }, ...(journey(G) ? { complete: false } : {}) };
+  // (her items and her HUD as on the way here, a field level's: the quick item on its key and the bag, inventory.js, so
+  // a draught is drunk mid-fight; her hearts, hud-grammar.js, where her genre's row asks, and the boss's bar with them)
+  const inv = heroRef && !pilot ? rowInventory(G, game.mechanics) : null;
+  if (inv?.mechanics.length) game.mechanics = [...game.mechanics, ...inv.mechanics];
+  const grammar = heroRef && !pilot ? levelGrammar(G, game.mechanics, { quick: inv?.quick ?? null, theme: interfaceLook(G).theme, boss: true }) : null;
+  const inputs = [...(P.events?.inputs ?? []), ...(mechanics?.inputs ?? []), ...(inv?.inputs ?? [])];
+  const events = { ...(P.events || {}), ...(inputs.length ? { inputs } : {}), ...(grammar ? { grammar } : {}),
+    reactions: [...(P.events?.reactions ?? []), bossBlow(hero.id, boss)], ...(run ? { hud: [...(P.events?.hud ?? []), bossEntrance(boss)] } : {}) };
   // (the keys its world's ways keep here, levels.js mapPlan: GRANTED as the boss is brought down, the game channel's
   // `wins`, into the bag; a freed dragon's shard, the next region's way in: artesia.js. A lair that keeps none, as before)
   const keys = map?.keys ?? [];
   if (keys.length) Object.assign(game, { wins: keys.map((item) => ({ type: 'grant', slice: 'bag', item, count: 1 })), produces: { events: [{ type: 'grant', slice: 'bag' }] } });
-  let manifest = armLevel(G, { ...stage.manifest, title: name, ...(mechanics?.play ? { play: mechanics.play } : {}), ...(audio ? { audio } : {}),
-    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures }, entities: [fighter ? fighter.entity : A.entity, ...part.entities], camera, events, ...(actionOrbit ? { lock: true } : {}),
+  const play0 = X?.play ? mergePlay(mechanics?.play, X.play) : mechanics?.play, play = inv ? mergePlay(play0, inv.play) : play0;
+  let manifest = armLevel(G, { ...stage.manifest, title: name, ...(play ? { play } : {}), ...(audio ? { audio } : {}),
+    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures, ...(X?.figures ?? {}) }, entities: [hero, ...part.entities, ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}),
     game, ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf() });
   if (!manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, vitals: vitalsOf(G) }) };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends: { spawn, heading, exit: spawn.slice() } };
@@ -3212,8 +3302,10 @@ function buildingLevelOrder(G, stage, { ref, heroRef, start = null, heroGaits = 
   // (and in a tall room it stands back and looks up, so the height is seen: `tall`, controllable/rules-basic.js; a building
   // with no room over seven metres, as it was)
   const actionOrbit = cam === 'orbit' && carriesStrike(G);
-  const brule = { ...(top ? { move: 'world', moveYaw: OVERHEAD.yaw } : actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, null) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
-  const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), id: 'hero', title: name, controls, ...(Object.keys(brule).length ? { rule: brule } : {}) }), moves, startingGrants(G));
+  // (the world's feel on the hero, as in the field: heroFeel)
+  const { written, takes } = heroFeel(G);
+  const brule = { ...(written ?? {}), ...(top ? { move: 'world', moveYaw: OVERHEAD.yaw } : actionOrbit ? { move: 'camera' } : {}), ...(strikeWindow(G, written) ?? {}), ...(heroStature && !pilot ? { collideHeight: heroStature } : {}) };
+  const P = withMoves(playerWorld({ heroRef, ...(heroGaits ? { gaits: heroGaits } : {}), ...(pilot ? { pilot } : {}), fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}), id: 'hero', title: name, controls: `${controls}${feelKeys(written, brule)}`, ...(Object.keys(brule).length ? { rule: brule } : {}), ...(takes ? { takes } : {}) }), moves, startingGrants(G));
   const inputs = [...(P.events?.inputs ?? []), ...(mechanics?.inputs ?? []), ...(X?.inputs ?? [])];
   const events = { ...(P.events || {}), ...(inputs.length > (P.events?.inputs?.length ?? 0) ? { inputs } : {}) };
   // (a level that opens in the pit it fights in starts the hero on its sand, tasks.js layTasks `start`)

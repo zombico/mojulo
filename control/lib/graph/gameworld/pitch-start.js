@@ -38,7 +38,7 @@ import { wolfSquadronStart } from './wolf-squadron.js';
 import { blazeGunnerStart } from './blaze-gunner.js';
 import { rebelStormStart } from './rebel-storm.js';
 import { warlordsOfMarsStart } from './warlords-of-mars.js';
-import { ceresWorld, ceresBand } from './artesia.js';
+import { ceresIsland, ceresBand } from './artesia.js';
 import { composeGameworld } from './compose.js';
 import { GENRES, readGenre } from './intent.js';
 import { actionStarter } from './action-first-level.js';
@@ -166,11 +166,12 @@ export function pitchStart(world, { title } = {}) {
   // (a VARIANT's street words on each street the starter lays: the heroes' tuning on a beat-em-up's, rails.js variants)
   const V = P.variant ? variantOf(R, P.variant) : null;
   const W1 = V?.street ? { ...W0, levels: Object.fromEntries(Object.entries(W0.levels).map(([k, L]) => [k, isObj(L?.street) ? { ...L, street: { ...V.street, ...L.street } } : L])) } : W0;
-  // (Fable of Artesia's game, CERES: the composed world, its one map replaced by the world's regions on a megaworld
-  // chain, artesia.js)
+  // (Fable of Artesia's game, CERES: the composed world, its one map replaced by the world's regions on an island, a
+  // mandala round the castle on its mountain at its core, each region dense, artesia.js ceresIsland; built as its slice,
+  // the coast road and Lagoona, the rest of the island on their horizons: CERES_SLICE)
   // (and its foes cast: Ceres's fights are designed, its goblin band stood on them as a composed world's are, foe-casting.js
   // castingCall: the call's patch written, where design_game's readout would otherwise offer it as a next step)
   // (and its bands over the cast: goblins that fall to two blows, more of them, artesia.js ceresBand)
-  const W = R.id === 'fable-of-artesia' ? ceresBand(withCast(ceresWorld(W1))) : W1;
+  const W = R.id === 'fable-of-artesia' ? ceresBand(withCast(ceresIsland(W1))) : W1;
   return { world: W, laid: { by: 'compose', from: S.starts, ...(V ? { variant: V.id } : {}), levels: Object.keys(W.levels), says: SAYS } };
 }

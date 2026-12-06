@@ -206,7 +206,7 @@ describe('the flow is stepped, and walked headless', () => {
     bad({ slides: [] }, /list of 1 to \d+ slides/);
     bad({ slides: Array.from({ length: FLOW_SLIDES.most + 1 }, () => ({ say: 'x' })) }, /list of 1 to \d+ slides/);
     bad({ slides: [{ say: '' }] }, /\.say is its words/);
-    bad({ slides: [{ say: 'x', music: 'y' }] }, /a slide is \{ say, art\? \}/);
+    bad({ slides: [{ say: 'x', music: 'y' }] }, /a slide is \{ say, art\?, plate\? \}/);
     bad({ slides: [{ say: 'x' }], video: 'a.mp4' }, /a video, a directed scene or a slideshow, one of them/);
     expect(readFlow({ start: 'a', steps: { a: { kind: 'cinematic', slides: [{ say: 'x' }], stage: 'vale', next: 'v' }, v: { kind: 'level', level: 'vale', on: { won: 'a' } } } }, { levels: LEVELS }).join('\n')).toMatch(/a slideshow plays over the game, on no level's page; it has no stage/);
     expect(defaultFlow({ levels: LEVELS.map((ref) => ({ ref })), front: {}, cinematics: { opening: { slides: [{ say: 'x' }] } } }).steps.opening).toMatchObject({ kind: 'cinematic', slides: [{ say: 'x' }] });
@@ -246,6 +246,29 @@ describe('the flow is stepped, and walked headless', () => {
     const fr = startInPlay(defaultFlow({ ...shapes.fronted, cinematics: { ...shapes.fronted.cinematics, opening: { scene: 'o', stage: 'vale' } } }));
     expect(fr.steps.title.on.play).toBe('$first');
     expect(Object.values(fr.steps).some((s) => s.idle?.go === 'opening')).toBe(false);
+  });
+
+  it('title first: a world with its own front starts at its title; its New Game plays the opening, then the first level', () => {
+    const fronted = { levels: LEVELS, front: { menu: ['continue', 'play', 'levels'] } }, pressed = { levels: LEVELS, front: { press: true } };
+    const F = startInPlay(defaultFlow(fronted), { slides: [{ say: 'Once.' }] }, { title: true });
+    expect(readFlow(F, { levels: LEVELS })).toEqual([]);
+    expect(F.start).toBe('title');
+    expect(F.steps.title.on).toEqual({ play: 'opening', continue: '$continue', levels: 'levels' });
+    expect(F.steps.opening).toEqual({ kind: 'cutscene', slides: [{ say: 'Once.' }], next: '$first' });
+    // a first boot: the title, then (play) the opening, then the first level; a save's continue skips the opening
+    const fresh = shell(LEVELS);
+    expect(walk(F, fresh.ctx, fresh.S, ['play', 'next'])).toEqual(['title', 'opening', 'play(vale)']);
+    const saved = shell(LEVELS); saved.S.cleared.add('vale');
+    expect(walk(F, saved.ctx, saved.S, ['continue'])).toEqual(['title', 'play(gate)']);
+    // (an attract, "press start", stands before the title; nothing idles back to the opening)
+    const A = startInPlay(defaultFlow(pressed), {}, { title: true });
+    expect(readFlow(A, { levels: LEVELS })).toEqual([]);
+    expect(A.start).toBe('attract');
+    expect(Object.values(A.steps).some((s) => s.idle?.go === 'opening')).toBe(false);
+    // a name asked: after the opening, before the first level
+    expect(withNaming(F).steps.opening.next).toBe('naming');
+    // a game with no title to start at plays as started in play
+    expect(startInPlay(defaultFlow({ levels: ['vale'] }), {}, { title: false }).start).toBe('opening');
   });
 
   it('a name asked as a game begins: the name screen before the first level, from the title or a start-in-play opening', () => {

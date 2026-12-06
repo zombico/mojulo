@@ -166,6 +166,13 @@ describe('what a glyph map hands its tiles', () => {
     await expect(assembleGridScene({ level: { ...level(['# #']), hour: 'dusk' } }, {}, { buildStage: tileStage(() => 0) })).rejects.toThrow(/name the level's geocube/);
   });
 
+  it('hands every tile a geocube scene\'s stage words (SCENE_STAGE_WORDS: its crowns, its wet), a region\'s over the level\'s', async () => {
+    const { kit: _k, ...lv } = level(['# #']);
+    const got = await handed({ ...lv, geocube: 'valley-morning', crowns: 'realistic', wet: 0.4 });
+    for (const m of got.values()) { expect(m.crowns).toBe('realistic'); expect(m.wet).toBe(0.4); }
+    for (const m of (await handed({ ...lv, geocube: 'valley-morning' })).values()) { expect(m.crowns).toBeUndefined(); expect(m.wet).toBeUndefined(); }
+  });
+
   it('each path tile its way: its rank\'s width and dress, its edges; `ways: \'one\'` the kit\'s one width', async () => {
     const lv = level(['h # #', '. . #'], { h: { use: 'dwelling' } });
     const got = await handed(lv), m = at(got, 0, 1);
@@ -196,6 +203,13 @@ describe('what a glyph map hands its tiles', () => {
     expect(P.plants.trees.map((t) => [t.x, t.y])).toEqual([[2, 3 - T], [2 + T, 3 - T]]);
     expect(P.plants.clear).toEqual([[2, 3 - T, 0.7], [2 + T, 3 - T, 0.7]]);
     expect((await assembleGridScene({ level: level(['# #']) }, {}, { buildStage: tileStage(() => 0) })).plants).toBeUndefined();
+  });
+
+  it('carries how its tiles\' crowns are read onto the map\'s plants (era/isekai.js readCrowns); none read, none written', async () => {
+    const crowned = (m) => tileStage(() => 0, () => ({ plants: { form: 'blob', kinds: null, bushKinds: null, crowns: 'realistic', trees: [], bushes: [], shrubs: [], clear: [] } }))(m);
+    expect((await assembleGridScene({ level: level(['# #']) }, {}, { buildStage: crowned })).plants.crowns).toBe('realistic');
+    const plain = (m) => tileStage(() => 0, () => ({ plants: { form: 'blob', kinds: null, bushKinds: null, trees: [], bushes: [], shrubs: [], clear: [] } }))(m);
+    expect('crowns' in (await assembleGridScene({ level: level(['# #']) }, {}, { buildStage: plain })).plants).toBe(false);
   });
 });
 

@@ -346,18 +346,26 @@ export function castingCall(world) {
       // each map its own kinds, never every map the same first few)
       const beats = G.levels[id].glyphs.sketch.scenario.beats, first = beats[0]?.at;
       scenarios[id] = beats.map((b) => {
-        if (b.kind !== 'fight' || !b.foes || b.at === first || /shortcut/.test(b.id)) return b;
+        if (b.kind !== 'fight' || !b.foes || b.at === first || /shortcut/.test(b.id) || b.own) return b;
         const xid = extras[met++ % extras.length], X = family.extras.find((x) => x.id === xid);
         return { ...b, foes: { ...b.foes, [X.id]: X.count ?? 1 } };
       });
     }
   }
-  // A DRAGON NAMED ON A MAP (a beat's `dragon-<id>`, a region's climax: artesia.js): cast as that dragon of the boss
+  // A DRAGON NAMED ON A MAP, and a captain (a beat's `dragon-<id>`, a region's climax: artesia.js): cast as that dragon of the boss
   // shelf, standing as the boss stands (its class and rank), fought in its lair (lair.js); on that map's level beside its
   // roles. A map that names none, as before
   for (const id of mapped) {
     const kinds = (scenarios[id] ?? G.levels[id].glyphs.sketch.scenario.beats).flatMap((b) => Object.keys(b.foes ?? {}));
     for (const kind of kinds) {
+      // (A CAPTAIN on a map, world-map.js `captain`: the elite's body at a mini-boss's rank, its health and its poise a
+      // mini-boss's, on that map's level beside its roles)
+      if (kind === 'captain' && !foes.captain && (foes.elite || foes.grunt)) {
+        const E = foes.elite ?? foes.grunt;
+        foes.captain = { ...E, rank: 'miniboss' };
+        if (levels[id] && !levels[id].from.includes(kind)) levels[id] = { ...levels[id], from: [...levels[id].from, kind] };
+        continue;
+      }
       const m = /^dragon-([a-z]+)$/.exec(kind);
       if (!m || !DRAGONS[m[1]] || foes[kind]) continue;
       foes[kind] = { class: foes.boss?.class ?? 'brute', rank: 'boss', dragon: m[1] };

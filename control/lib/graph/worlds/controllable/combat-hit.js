@@ -439,7 +439,8 @@ export function buildCombatHit(E) {
       const hz = cv.box[2] ?? 1;
       ent.collideVol = { box: [cv.box[0], cv.box[1]], a: Math.max(cv.box[0], cv.box[1]), c: hz, cz: 0 };
     } else if (cv && typeof cv === 'object' && Number.isFinite(cv.a) && cv.a > 0 && Number.isFinite(cv.c) && cv.c > 0) {
-      ent.collideVol = { a: cv.a, c: cv.c, cz: Number.isFinite(cv.cz) ? cv.cz : cv.c };
+      // (`ground`: a body that stands, met as an upright column on the ground plane: core.js groundContact)
+      ent.collideVol = { a: cv.a, c: cv.c, cz: Number.isFinite(cv.cz) ? cv.cz : cv.c, ...(cv.ground === true ? { ground: true } : {}) };
     } else if (Number.isFinite(cv) && cv > 0) {
       ent.collideVol = { a: cv, c: cv, cz: 0 };
     }

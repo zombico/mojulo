@@ -54,7 +54,7 @@ import { mechanicsOrders } from './mechanics.js';
 import { equipmentOrders, equippedHero } from './equipment.js';
 import { gearOrders } from './world-gear.js';
 import { wardrobeLooks, lookKey, wearLooks } from './wardrobe.js';
-import { SKINNED_STEP, skinSpec, skinStepKey, wearSkins, wearOpening, wardrobeMenu } from './hero-wardrobe.js';
+import { SKINNED_STEP, skinSpec, skinStepKey, wearSkins, wearOpening, wardrobeMenu, wardrobeOf } from './hero-wardrobe.js';
 import { readRpg } from '../playscape/rpg/rpg.js';
 import { battleBase, battleNaming } from './battles.js';
 import { battlePlan, battleCast as partyCast, roomOf, laidBattles, BATTLE_FOE, foeKindsOf, foeLookOf, foeGearOf, isPeopleLook, battlePeopleRoll, shopsOn, SHOP_KEEPER, hubCast, hubFolkShops } from './battles.js';
@@ -63,7 +63,7 @@ import { composeExtras } from './stage-figures.js';
 import { stageFolk, folkExtra, folkMintKey, placeSidequests } from './folk-cast.js';
 import { boardLevelOrder, mapLevelOrder, tdLevelOrder, rtsLevelOrder, epochDots, skirmishStages, bookEpochs, epochDraw, MAP_DOTS } from './board-levels.js';
 import { gauntletCast } from './gauntlet-cast.js';
-import { carriedBlade, genreHero, rowGaits } from './hero-rows.js';
+import { carriedBlade, genreHero, rowGaits, rowRun } from './hero-rows.js';
 import { layTasks, tasksCast } from './tasks.js';
 import { PRAETORS } from './praetors.js';
 import { praetorLook } from './ebon-levels.js';
@@ -76,6 +76,7 @@ import { FIGHT_REGISTERS } from '../versus/versus-levels.js';
 import { interfaceLook, railLook } from '../playscape/ui/interface-look.js';
 import { MISSION_LOOK } from './mission-mana.js';
 import { defaultFlow, startInPlay, FLOW_IN_PLAY } from '../game/flow.js';
+import { castPlates } from '../game/flow-plates.js';
 import { SIDE_KITS } from '../contest/team-arena.js';
 import { sportTeams } from './sport-concept.js';
 import { resolveSport } from '../contest/sports.js';
@@ -88,6 +89,7 @@ import { sheetAudio, sheetBed, onSheet, levelSheet, citySounds, rideSound, rideE
 import { cueSheet, levelScore, onScore, cityScore } from './cue-sheet.js';
 import { settingOfGame, quickFigure, CAST_POOL } from './cast-setting.js';
 import { castingOf, laidCasting, laidJoins } from './casting.js';
+import { feelRule } from './feel/lower.js';
 import { REACT_MOTION, reactStatesOf, beastMovesOf, battleMovesOf, foeBattleMovesOf, ROLE_OF_CLASS, weaponOfClass } from '../egocube/moves.js';
 import { beastLook } from './stage-figures.js';
 import { kinWords, kinBare, isKin } from '../foes/packs.js';
@@ -319,6 +321,10 @@ export function childRef(ref, part) {
 const playJog = (spec) => ((isObj(spec.motion) && 'jog' in spec.motion) || (isObj(spec.clips) && 'jog' in spec.clips) ? spec : { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), jog: true } });
 // the motion page sets /hero/motion whole: it keeps the jog the hero plays on
 const keepJog = (patch) => patch && patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) && !('jog' in op.value) ? { ...op, value: { ...op.value, jog: true } } : op));
+// a hero whose genre row runs it on the door's sprint (hero-rows.js rowRun) carries the sprint, minted and through the
+// motion page; any other as it was
+const playRun = (G, spec) => (rowRun(G) === 'sprint' && !(isObj(spec.motion) && 'sprint' in spec.motion) ? { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), sprint: true } } : spec);
+const keepRun = (G, patch) => (rowRun(G) === 'sprint' && patch ? patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) && !('sprint' in op.value) ? { ...op, value: { ...op.value, sprint: true } } : op)) : patch);
 // a world's `moves`: every person the run makes carries its own reactions (a hit, a stagger, a fall and a rise), in the
 // spec it is minted from and through the motion page (which sets /hero/motion whole); each figure standing for one plays
 // them over the library's (levels.js stageLevelOrder `moves`, by the made ref)
@@ -374,7 +380,12 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
   const fightMoves = G.battles && !adopted ? battleMovesOf(ROLE_OF_CLASS[heroCls] ?? 'frontline', { armed: !!(heroGear?.right || O.mint.args.spec.gear?.right), cls: heroCls, win: (heroCls && G.battles.wins?.[heroCls]) || null }) : null;
   const withFight = (spec) => (fightMoves ? { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), ...fightMoves.motion }, ...(heroGear ? { gear: heroGear } : {}) } : spec);
   const keepFight = (patch) => (fightMoves && patch ? patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) ? { ...op, value: { ...op.value, ...fightMoves.motion } } : op)) : patch);
-  const hero = { spec: withFight(withReact(react, playJog(O.mint.args.spec))), mint: { ...O.mint.args, spec: withFight(withReact(react, playJog(O.mint.args.spec))) }, motion: keepFight(keepReact(react, keepJog(O.motion?.args.patch))) ?? null };
+  // (and its ROLL's own clip where its feel's roll names one, `dodge.clip` (feel/lower.js rollingHero): minted with it and
+  // kept through the motion page, so a level plays it through the roll; any other hero as it was)
+  const rollClip = (() => { try { return G.feel != null ? feelRule(G.feel).rollClip ?? null : null; } catch { return null; } })();
+  const withRoll = (spec) => (rollClip && !(isObj(spec.motion) && rollClip in spec.motion) ? { ...spec, motion: { ...(isObj(spec.motion) ? spec.motion : {}), [rollClip]: true } } : spec);
+  const keepRoll = (patch) => (rollClip && patch ? patch.map((op) => (op.op === 'set' && op.path === '/hero/motion' && isObj(op.value) && !(rollClip in op.value) ? { ...op, value: { ...op.value, [rollClip]: true } } : op)) : patch);
+  const hero = { spec: withRoll(withFight(withReact(react, playRun(G, playJog(O.mint.args.spec))))), mint: { ...O.mint.args, spec: withRoll(withFight(withReact(react, playRun(G, playJog(O.mint.args.spec))))) }, motion: keepRoll(keepFight(keepReact(react, keepRun(G, keepJog(O.motion?.args.patch))))) ?? null };
   const steps = [adopted
     ? { key: 'hero', ref: heroRef, ready: true, adopt: true, order: { adopt: heroRef }, print: fingerprint({ adopt: heroRef }) }
     : { key: 'hero', ref: heroRef, ready: true, order: hero, print: fingerprint({ spec: hero.spec, motion: hero.motion, ...lit(hero.mint.toon) }) }];
@@ -410,7 +421,8 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
   // plays on it; an adopted hero is its row, never remade
   const skinRefs = {};
   const skinBases = steps.filter((st) => SKINNED_STEP(st.key) && st.order?.mint && !st.adopt);
-  for (const [id, S] of Object.entries(G.characters?.hero?.wardrobe ?? {})) for (const base of skinBases) {
+  // (none a slice puts out of reach: its key lies in a zone not built)
+  for (const [id, S] of Object.entries(wardrobeOf(G) ?? {})) for (const base of skinBases) {
     const spec = skinSpec(base.order.spec ?? base.order.mint.spec, S), key = skinStepKey(base.key, id);
     (skinRefs[id] ??= {})[base.ref] = childRef(ref, key);
     steps.push({ key, ref: childRef(ref, key), ready: base.ready, ...(base.waiting ? { waiting: base.waiting } : {}), order: { ...base.order, mint: { ...base.order.mint, title: `${base.order.mint.title} · ${S.name}`, spec }, spec }, print: fingerprint({ of: base.print, skin: id, looks: S.looks }) });
@@ -667,10 +679,10 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     // (and the hero's skins on its figures, the page swapping to the one the shell's wardrobe names: hero-wardrobe.js)
     if (Object.keys(skinRefs).length && L.args?.manifest) L.args = { ...L.args, manifest: wearSkins(L.args.manifest, skinRefs) };
     // (and the story's outfit, worn on its level from the start and cast off at its moment: hero-wardrobe.js `opening`)
-    for (const [id, S] of Object.entries(G.characters?.hero?.wardrobe ?? {})) if (S.opening?.level === s.level && skinRefs[id] && L.args?.manifest) L.args = { ...L.args, manifest: wearOpening(L.args.manifest, id, S.opening.until) };
+    for (const [id, S] of Object.entries(wardrobeOf(G) ?? {})) if (S.opening?.level === s.level && skinRefs[id] && L.args?.manifest) L.args = { ...L.args, manifest: wearOpening(L.args.manifest, id, S.opening.until) };
     // on an epoch's map, a level won goes back to the map
     if (onBoard) L.args = toMap(L.args);
-    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });
+    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ready: ready.systems.ready, ...waits(ready.systems), order: levelInked(G, levelLit(G, levelBaked(G, L.args))), print: levelPrint(G, levelInked(G, levelLit(G, levelBaked(G, L.args))), hostile), ...(L.laws ? { laws: L.laws } : {}) });
   });
   // (the game made of the accepted levels only, when the ledger names them: composedStages; none accepted, no game yet)
   const C = composedStages(stages, levelRefs, map, onBoard ? undefined : composite);
@@ -703,7 +715,8 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
       // STARTED IN PLAY (flow.js startInPlay): the flow this game's own front, levels, links and map make, begun at an
       // opening cutscene (the story's opening moment where it has one, else the empty slot) and straight into the game
       const { opening, ...rest } = cinematics;
-      flow = startInPlay(defaultFlow({ ...game0, cinematics: rest }), opening ?? {});
+      // (a world that names its own front starts at that title, and its New Game plays the opening: title first)
+      flow = startInPlay(defaultFlow({ ...game0, cinematics: rest }), opening ?? {}, { title: isObj(G.front) });
     } else if (G.flow) {
       const m = flowToRefs(G.flow, firstRef);
       // (a cutscene made of a directed scene is staged as a cinematic is: on the stage its moment is bound to)
@@ -711,6 +724,14 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
       if (!m.missing.length) flow = { ...m.flow, steps: Object.fromEntries(Object.entries(m.flow.steps).map(([id, st]) => [id, staged(st)])) };
     }
     if (!flow && Object.keys(cinematics).length) flow = defaultFlow({ ...game0, cinematics });
+    // (a story slide's plate that names a character of the game, `who`, settled to the sketch the run makes of it: the
+    // hero equipped (or as made), in a wardrobe skin it `wear`s, or a cast member; cut out of it when painted,
+    // game/flow-plates.js castPlates)
+    if (flow) flow = castPlates(flow, (who, wear) => {
+      const base = steps.some((st) => st.key === 'hero-equipped') ? 'hero-equipped' : 'hero';
+      const key = who === 'hero' ? (wear ? skinStepKey(base, wear) : base) : `cast-${who}`;
+      return steps.find((st) => st.key === key)?.ref ?? (who === 'hero' && !wear ? heroRef : null);
+    });
     // THE SET-UP (setup.js): what is asked before a level loads, on every level step that asks nothing of its own
     // (an option's picture naming one of the world's heroes, `art: 'hero'`, the ref it stands as)
     if (G.setup) flow = withSetup(flow ?? defaultFlow(game0), setupArt(G.setup, { hero: heroRef, costar: costar?.ref }));
@@ -924,6 +945,13 @@ export const levelInked = (G, args) => {
   const O = G?.characters?.direction?.outline, m = args?.manifest;
   return O && m && Array.isArray(m.entities) && !m.toon?.ink ? { ...args, manifest: { ...m, toon: { ...(m.toon ?? {}), ink: { only: 'bodies', lines: false, color: O.colour, widthAbs: O.width } } } } : args;
 };
+// a level whose characters keep their BAKED light (characters.js `direction.light: 'baked'`): its page lights none of
+// its bodies with the form's cast rig (`castLight: false`, world-scene.js), so on a seventh-generation land they stand as
+// the sixth draws them; a level that says its own castLight keeps it; on a painted land it changes nothing on the page
+export const levelBaked = (G, args) => {
+  const m = args?.manifest;
+  return G?.characters?.direction?.light === 'baked' && m && Array.isArray(m.entities) && m.castLight === undefined ? { ...args, manifest: { ...m, castLight: false } } : args;
+};
 export const levelLit = (G, args) => {
   const m = args?.manifest;
   return familyOf(G) && m && m.kind === 'map' && m.level?.geocube !== undefined && m.castLight === undefined ? { ...args, manifest: { ...m, castLight: { cube: m.level.geocube, ...(m.level.hour !== undefined ? { hour: m.level.hour } : {}) } } } : args;
@@ -1045,7 +1073,7 @@ function worldSteps(world, G, ref, composite) {
     // (its foes stand beside its goal's cast; the walker is first person, so it is hit under its eye)
     const GA = goalArgs(G, s, lastOf, ref, { ride: BR.ride }), hostile = hostileOf(G, s, foeRefs, false, lastOf[s.level] === s.index);
     const L = stageLevelOrder(W, s, { ref: levelRefs[i], heroRef: null, ...(BR.ride && drives(s) ? { ride: BR.ride } : {}), ...(s.section === 'street' ? { foeRefs } : {}), ...GA, ...(hostile ? { extra: composeExtras(GA.goalCast, hostile) } : {}), ...(map ? { map: map[i] } : {}), ...cityRefsOf(stages, levelRefs, s), ...sheetOf(G, s, runScore), ...gunnerRefOf(G, ref) });
-    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ...settled([...ground, `level:${s.level}`]), order: levelInked(G, levelLit(G, L.args)), print: levelPrint(G, levelInked(G, levelLit(G, L.args)), hostile), ...(L.laws ? { laws: L.laws } : {}) });
+    steps.push({ key: `level-${s.level}-${s.index}`, ref: levelRefs[i], ...settled([...ground, `level:${s.level}`]), order: levelInked(G, levelLit(G, levelBaked(G, L.args))), print: levelPrint(G, levelInked(G, levelLit(G, levelBaked(G, L.args))), hostile), ...(L.laws ? { laws: L.laws } : {}) });
   });
   const C = composedStages(stages, levelRefs, map, composite);
   if (C.stages.length) {
@@ -1057,7 +1085,7 @@ function worldSteps(world, G, ref, composite) {
     // (and a flow of its own, game-flow.js: its levels the refs of their first stages, as a world with a book carries it;
     // one that names a level this game has not got is left out, the game playing as it always has)
     const ownFlow = isObj(G.flow) ? flowToRefs(G.flow, (level) => { const k = C.stages.findIndex((st) => st.level === level); return k >= 0 ? C.refs[k] : null; }) : null;
-    const flow0 = G.flow === FLOW_IN_PLAY ? startInPlay(defaultFlow(game0)) : ownFlow && !ownFlow.missing.length ? ownFlow.flow : null;
+    const flow0 = G.flow === FLOW_IN_PLAY ? startInPlay(defaultFlow(game0), {}, { title: isObj(G.front) }) : ownFlow && !ownFlow.missing.length ? ownFlow.flow : null;
     // (THE SET-UP, setup.js: what is asked before a level loads)
     const flowS = G.setup ? withSetup(flow0 ?? defaultFlow(game0), setupArt(G.setup, { hero: G.characters?.hero?.ref ?? heroRefOf(world, ref), costar: G.characters?.costar?.ref })) : flow0;
     const game = flowS ? { ...game0, flow: flowS } : game0;

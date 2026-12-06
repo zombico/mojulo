@@ -26,6 +26,11 @@
  *       shading?: 'painted' | 'cel' | 'graphic' | 'chiaroscuro' | 'none',  // how the skin's shade is painted in the
  *                                              // world's palette (color-theorist/adapters.js skinDirection; painted
  *                                              // when the world has a palette and this is absent)
+ *       outline?: true | { colour?, width? },    // a thin ink round each body on the levels (OUTLINE)
+ *       light?: 'baked' | 'rig',                 // how the bodies are lit on a level drawn in the form render (the seventh
+ *                                              // generation): 'baked', their light in their colour as the sixth draws
+ *                                              // them, the land alone in the form's light (the level's `castLight:
+ *                                              // false`); 'rig' (absent), the form page's cast rig (LIGHTS)
  *     },
  *     hero?: {
  *       ref?,                                    // a hero made on its own (create_character), adopted: the run makes
@@ -79,7 +84,10 @@ export const FROM = Object.freeze({
   world: 'the world\'s direction: its kit\'s ramps, its pole and its building ornament',
   custom: 'the creator\'s own direction, standing alone',
 });
-const DIRECTION_KEYS = ['tradition', 'from', 'motif', 'primary', 'secondary', 'palette', 'bridge', 'shading', 'body', 'outline'];
+const DIRECTION_KEYS = ['tradition', 'from', 'motif', 'primary', 'secondary', 'palette', 'bridge', 'shading', 'body', 'outline', 'light'];
+/** How the characters are lit on a form (gen-7) level (`direction.light`): their light baked in, as gen-6 draws them, or
+ * the form page's cast rig (color-theorist/cast-rig.js), the default. */
+export const LIGHTS = Object.freeze({ baked: 'their light baked into their colour, as the sixth generation draws them, on a land of either era', rig: 'the form page\'s cast rig: the land\'s sun, fill and rim on the skinned body (the default)' });
 /** the OUTLINE the characters are drawn with on the game's levels (`direction.outline`): a thin ink round each body's
  * silhouette (its parts each their own, as line art), the world's own faces left as painted; its colour, a near-black
  * a little warm so it sits in a painted world, and its width (m) */
@@ -168,6 +176,11 @@ function readDirection(d) {
     if (o.colour !== undefined && !isHex(o.colour)) throw err('direction.outline.colour is the ink\'s colour (#rrggbb)');
     if (o.width !== undefined && !(Number.isFinite(o.width) && o.width >= OUTLINE.widths[0] && o.width <= OUTLINE.widths[1])) throw err(`direction.outline.width is the ink's width, ${OUTLINE.widths[0]}–${OUTLINE.widths[1]} m`);
     out.outline = { colour: (o.colour ?? OUTLINE.colour).toLowerCase(), width: o.width ?? OUTLINE.width };
+  }
+  // light: how the bodies are lit on a form level (LIGHTS)
+  if (d.light !== undefined) {
+    if (!LIGHTS[d.light]) throw err(`direction.light is how the characters are lit on a level of the form render: ${Object.entries(LIGHTS).map(([k, v]) => `'${k}' (${v})`).join(', or ')}`);
+    out.light = d.light;
   }
   // the body the game puts in it (game-bodies.js): a rail, the game's own ('game'), or { rail, style?, muscle? }
   if (d.body !== undefined) { try { out.body = readBodyWord(d.body, 'direction.body'); } catch (e) { throw err(e.message); } }

@@ -32,6 +32,7 @@
 import { lowerIdioms, compose } from '../worlds/game-idioms.js';
 import { resolveObject } from './objects/index.js';
 import { HERO_CHASE } from './hero-chase.js';
+import { clipTravel } from '../figures/clip-travel.js';
 
 /** The move set's own clips. A wind-up crouch (the platform rule plays it for `jumpWindup` seconds, its phase the
  *  depth) and the flight (held for the whole jump: legs tucked, arms thrown up). */
@@ -110,18 +111,42 @@ export const HERO_WALK_RUN = 'W / S  run · Z  walk';
 export const HERO_GAIT_STRIDE = Object.freeze({ jog: 1.72, walk: 1.14, sprint: 2.93 });
 
 /**
+ * A HERO'S GAIT FITTED TO ITS BODY (`rule.gaitFit`, asked by `playerWorld({ fit: true })`; world-scene.js applies it
+ * once the figure is built): the run (`forward`), the walk and the sprint its figure plays, each measured off the clip on
+ * its own rig (figures/clip-travel.js), at its body's scale, so its planted foot keeps pace with the ground whatever its
+ * legs. The library's strides above are one mannequin's guess; a heroine's legs carry its jog nearly 5 m a cycle. The
+ * run's and the sprint's times the hero's `reach`; the walk only where the rule walks (`walkStride`), the sprint only
+ * where it sprints. A clip whose feet never plant says nothing, and the rule keeps its own.
+ */
+export function heroGaitFit(figure, scale = 1, rule = {}) {
+  const C = figure?.clips ?? {}, s = scale > 0 ? scale : 1, reach = rule.gaitFit?.reach > 0 ? rule.gaitFit.reach : 1;
+  const r4 = (v) => Math.round(v * 1e4) / 1e4, m = (clip) => (clip && typeof clip === 'object' ? clipTravel(figure, clip) : null);
+  const run = m(C.forward);
+  const walk = rule.walkStride != null && C.walk !== C.forward ? m(C.walk) : null;
+  const sprints = !!(rule.stamina || rule.sprintSpeed || rule.sprint || rule.runSprint);
+  // (a sprint on the run's own clip, the held run's, strides as the run does)
+  const sprint = sprints ? (C.sprint === C.forward ? run : m(C.sprint)) : null;
+  return { ...(run ? { stride: r4(run * s * reach) } : {}), ...(walk ? { walkStride: r4(walk * s) } : {}), ...(sprint ? { sprintStride: r4(sprint * s * reach) } : {}) };
+}
+
+/**
  * Which clip plays each runtime state. Without a library, the hero's own by the clips it has (forward jogs, runs or
  * walks, idle idles relaxed, leap and boost hold the jump's flight, squat winds up; stagger, topple and getup its
  * reactions, a cast member's moves), its own door GAITS (`gaits`: its calibrated `jog` and `walk`, hero-motion.js) among
  * them. With one, the library's where it names one: its walk (Z held, a pad's stick tilted), its jog (the run), its
  * idle and its jump; the hero's own clips fill the states the library does not name (its reactions).
  */
-export function playerStates(clipNames, library = null, gaits = []) {
+export function playerStates(clipNames, library = null, gaits = [], run = null) {
   const has = new Set(clipNames), pick = (...xs) => xs.find((x) => has.has(x));
   const forward = pick('jog', 'run', 'walk'), idle = pick('idleRelaxed', 'idle'), leap = pick('leap');
   // a blow taken (hero-react.js and the knocked-out rest): the combat states play the hero's own reactions when it has them
   const hurt = { stagger: pick('stagger', 'hitHigh'), topple: pick('knockedOutDown'), getup: pick('knockedOutUp') };
-  const own = Object.fromEntries(Object.entries({ forward, idle, leap, boost: leap, squat: pick('squat'), turn: pick('walk', 'run'), strafe: forward, ...hurt }).filter(([, v]) => v));
+  const own0 = Object.fromEntries(Object.entries({ forward, idle, leap, boost: leap, squat: pick('squat'), turn: pick('walk', 'run'), strafe: forward, ...hurt }).filter(([, v]) => v));
+  // THE RUN ITS ROW ASKS (`run: 'sprint'`, gameworld/hero-rows.js rowRun): the hero door's sprint, its own gait, plays the
+  // run (forward and strafe); a library's stamina sprint stays the library's, bound after the run (world-scene.js binds
+  // the states in order, so the run keeps the door's clip though the state `sprint` names the library's)
+  const runSprint = run === 'sprint' && (gaits ?? []).includes('sprint') && has.has('sprint');
+  const own = runSprint ? { ...own0, forward: 'sprint', strafe: 'sprint' } : own0;
   if (!library) return own;
   if (!LIBRARY_STATES[library]) throw new Error(`player: no states for the library '${library}' (libraries: ${Object.keys(LIBRARY_STATES).join(', ')})`);
   // A RUN IS SMOOTH: the hero's own calibrated jog (its door's gait, its stride measured so the feet stay planted) wins
@@ -131,6 +156,10 @@ export function playerStates(clipNames, library = null, gaits = []) {
   // (and the hero's OWN SPRINT where its motion carries one, a vibe that moved it (gameworld/hero-vibe.js): its stride, its
   // reach and what its hands carry its own, over the library's)
   const sprintOwn = (gaits ?? []).includes('sprint') && has.has('sprint');
+  if (runSprint) return { ...own, ...L, forward: 'sprint', strafe: 'sprint' };
+  // THE HELD RUN (`run: 'held'`): the library's sprint plays the run, forward and aside, at the run's pace, and the
+  // sprint held over it at the sprint's (its stamina's, where the card has one): one stride, two paces
+  if (run === 'held') return { ...own0, ...L, forward: L.sprint, strafe: L.sprint };
   return { ...own, ...L, ...(runOwn ? { forward: 'jog', strafe: 'jog' } : {}), ...(sprintOwn ? { sprint: 'sprint' } : {}) };
 }
 
@@ -201,14 +230,14 @@ export function testCourse() {
 }
 
 /** A controllable world with the hero as the pilot. */
-export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 'quaternius-ual', level, controls, title, clips: given, rule, pilot = null, walk: walks = true, takes = null, reach = 1, runSpeed = null } = {}) {
+export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 'quaternius-ual', level, controls, title, clips: given, rule, pilot = null, walk: walks = true, takes = null, reach = 1, runSpeed = null, fit = false, run = null } = {}) {
   if (!hero && !heroRef) throw new Error('player: give a hero (inline, as the hero door takes it) or a heroRef');
   // a MASCOT pilot (egocube/mascot-pilot.js): its own clips (no library), its body's capsule, stride and camera
   const library = pilot ? null : lib, clips = pilot ? pilot.clips : given;
   const spec = hero ? playerHero(hero) : null;
   // the hero's own door gaits: given for a stored hero (`gaits`, its `motion` keys), read off an inline one
   const own = (gaits ?? (spec?.motion && typeof spec.motion === 'object' ? Object.keys(spec.motion) : [])).filter((g) => g in HERO_GAIT_STRIDE);
-  const states0 = clips || playerStates(spec ? [...Object.keys(spec.clips), ...own, 'idle', 'walk', 'wave'] : [...own, 'idle', 'walk'], library || null, own);
+  const states0 = clips || playerStates(spec ? [...Object.keys(spec.clips), ...own, 'idle', 'walk', 'wave'] : [...own, 'idle', 'walk'], library || null, own, run);
   // the TAKES (a feel's, gameworld/feel/lower.js): the hero's own jumps, by the runtime's state, played on the platform
   // rule's flight; the figure compiles them onto the hero (world-scene.js heroFigure `jumps`). A mascot keeps its own
   const jumpTakes = takes && !pilot ? takes : null;
@@ -222,6 +251,8 @@ export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 
   // (`runSpeed`: the least a place asks its runner to run, a city's: under it the run is quickened, its stride the clip's,
   // so the legs turn over faster and the feet still keep pace; a hero already that fast runs as it does)
   const pace = runSpeed > pace1.speed && !pilot ? { speed: runSpeed, stride: pace1.stride } : pace1;
+  // (`fit`: the strides measured on the hero's own rig once its figure is built, heroGaitFit, these the fallback; and its
+  // feet set on the ground under them as it is drawn, `body.plant`)
   // a hero on a library RUNS on the keys and WALKS with Z held, and on a pad walks with the stick tilted and runs with it
   // pushed (the platform rule's `walkSpeed`): the library's walk at its own pace, the run at the game's speed (a mascot
   // keeps its own clips and runs)
@@ -242,8 +273,9 @@ export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 
       id, pilotable: true,
       // a person, not a suit: a jog of under 4 m/s, a hop of about a metre, a short wind-up; the stride is the run
       // cycle's length at that speed, so the feet keep pace with the ground
-      rule: { type: 'platform', speed: pace.speed, ...(walk ? { walkSpeed: walk.speed, walkStride: walk.stride } : {}), turn: 2.6, jumpSpeed: 6.5, jumpWindup: library ? 0.15 : 0.08, stride: pace.stride, ...(states.sprint === 'sprint' ? { sprintStride: HERO_GAIT_STRIDE.sprint } : {}), eye: 0, collideRadius: pilot ? pilot.rule.collideRadius : 0.3, collideHeight: pilot ? pilot.rule.collideHeight : 1.7, step: 0.3, ...(rule || {}) },
-      body: { type: 'figure-rig', figure: id },
+      rule: { type: 'platform', speed: pace.speed, ...(walk ? { walkSpeed: walk.speed, walkStride: walk.stride } : {}), turn: 2.6, jumpSpeed: 6.5, jumpWindup: library ? 0.15 : 0.08, stride: pace.stride, ...(states.sprint === 'sprint' ? { sprintStride: HERO_GAIT_STRIDE.sprint } : {}), ...(fit && !pilot ? { gaitFit: { reach } } : {}), eye: 0, collideRadius: pilot ? pilot.rule.collideRadius : 0.3, collideHeight: pilot ? pilot.rule.collideHeight : 1.7, step: 0.3, ...(rule || {}) },
+      // (fitted, its feet set on the ground under them as it is drawn: scene/channels/controllable/foot-plant.js)
+      body: { type: 'figure-rig', figure: id, ...(fit && !pilot ? { plant: true } : {}) },
       transform: { pos: [0, -4, 0], heading: Math.PI / 2 },
     }],
     camera: { rule: 'follow', target: id, ...(pilot ? pilot.camera : HERO_CHASE) },

@@ -7,7 +7,7 @@ import { safeJson } from '../emit-util.js';
 // city, a hub or terrain — the caller only picks spawn + speed (scale). The vendored
 // PointerLockControls addon is y-up, so we drive yaw (about world +Z) and pitch by hand instead.
 // `cfg`: { speed, spawn:[x,y,z] }. `center`: scene centroid (spawn faces it on entry).
-export function walkModeScript(cfg, center) {
+export function walkModeScript(cfg, center, { formLand = false } = {}) {
   const climbs = Array.isArray(cfg.climbs) && cfg.climbs.length > 0;
   return `
 // --- first-person traversal (z-up): WALK (gravity + wall collision) and FLY (free 6DOF) ---
@@ -44,7 +44,10 @@ function sampleBob(phase){
 }
 const WALK_CODES = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight'];
 // collide/ground against every opaque fill (incl. the x-ray outer walls, which live outside \`solids\`)
-const walkColliders = solids.concat(xrayGroups.map((g) => g.fill));
+const walkColliders = solids.concat(xrayGroups.map((g) => g.fill));${formLand ? `
+// (and on a form page the form land's meshes, the only ground it sends, channels/form-land.js: joined once it is up;
+// its grass tiles, instanced, never stood on)
+const __walkOn = () => (window.__formMeshes && !walkColliders.__form ? (walkColliders.push(...window.__formMeshes.filter((m) => !m.geometry.isInstancedBufferGeometry)), walkColliders.__form = true) : 0, walkColliders);` : ''}
 const walkDown = new THREE.Raycaster(), walkAhead = new THREE.Raycaster();
 const flyBtn = document.createElement('button'); flyBtn.textContent = 'fly';
 const walkBtn = document.createElement('button'); walkBtn.textContent = 'walk';
@@ -90,7 +93,7 @@ function stepClimb(dt){
 // world z of the nearest solid surface straight below (x,y) from height zFrom, or null if nothing underfoot
 function groundBelow(x, y, zFrom){
   walkDown.set(new THREE.Vector3(x, y, zFrom), new THREE.Vector3(0, 0, -1));
-  const hit = walkDown.intersectObjects(walkColliders, false)[0];
+  const hit = walkDown.intersectObjects(${formLand ? '__walkOn()' : 'walkColliders'}, false)[0];
   return hit ? hit.point.z : null;
 }
 function enterFirstPerson(mode){
@@ -153,7 +156,7 @@ function walkSlide(dx, dy){
     let allow = d;
     for (const zo of [0, -walkEye * 0.6]) {
       walkAhead.set(new THREE.Vector3(camera.position.x, camera.position.y, camera.position.z + zo), dir);
-      const hit = walkAhead.intersectObjects(walkColliders, false)[0];
+      const hit = walkAhead.intersectObjects(${formLand ? '__walkOn()' : 'walkColliders'}, false)[0];
       if (hit) allow = Math.min(allow, Math.max(0, hit.distance - WALK.radius));
     }
     camera.position.x += dir.x * allow; camera.position.y += dir.y * allow;

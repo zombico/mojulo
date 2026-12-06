@@ -31,6 +31,19 @@ describe('far things (matte-paint/far-things.js)', () => {
     const P = paintFarThing({ what: 'planet', kind: 'moon', seed: 2, px: 64, sun: [1, 0] }), lum = (x) => { const i = (32 * 64 + x) * 4; return P.rgba[i] + P.rgba[i + 1] + P.rgba[i + 2]; };
     expect(lum(52)).toBeGreaterThan(lum(12));
   });
+
+  it('a citadel is a castle on its own mountain: the spire its highest thing and roofed, the mountain broad at its foot', () => {
+    const p = paintFarThing({ what: 'landmark', kind: 'citadel', seed: 2, W: 30, H: 30, ppm: 2, ...R, sun: [0.4, 0.8, 0] });
+    let topY = -1, topX = -1;
+    for (let y = 0; y < p.H && topY < 0; y++) for (let x = 0; x < p.W; x++) if (p.rgba[(y * p.W + x) * 4 + 3]) { topY = y; topX = x; break; }
+    const i = (topY * p.W + topX) * 4;
+    expect(topY).toBeLessThan(p.H * 0.3);
+    // (its spire's cap in the roofs' red, redder than it is blue)
+    expect(p.rgba[i]).toBeGreaterThan(p.rgba[i + 2]);
+    const row = (y) => { let n = 0; for (let x = 0; x < p.W; x++) if (p.rgba[(y * p.W + x) * 4 + 3]) n++; return n / p.W; };
+    expect(row(p.H - 2)).toBeGreaterThan(0.6);
+    expect(row(Math.round(p.H * 0.3))).toBeLessThan(0.4);
+  });
 });
 
 describe('a backdrop\'s far things (matte-paint/backdrop.js)', () => {

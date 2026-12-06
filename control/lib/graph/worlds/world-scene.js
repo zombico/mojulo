@@ -428,14 +428,17 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   // (read lit, a body whose colour is its palette's own (no painted texture) says how each of its materials answers the
   // light: color-theorist/cast-response.js; the page reads a corner's class off its colour)
   const response = lit && !pack.paintTex && manifest && manifest.recipe && manifest.recipe.palette ? (await import('@/lib/graph/color-theorist/cast-response.js')).castResponse(manifest.recipe.palette) : null;
-  // ONE SKIN (realistic laws 17): a realistic hero minted under them is drawn on the page as one skin, each part a skinned
-  // mesh on one skeleton, every corner carried by the bones it is weighed to (controllable/index.js `skinParts`); drawn as
-  // rigid parts, one bone a part, its layers stepped past each other at every joint, the cloth's sawtooth. Before: as it was
-  const H = manifest?.hero, skinParts = !!(H && H.form === 'realistic' && ((H.physique && typeof H.physique === 'object' ? H.physique.laws : undefined) ?? 1) >= SKIN_PARTS_LAWS && pack.parts?.some((q) => q && q.jnt !== undefined && q.wgt !== undefined));
+  // ONE SKIN (realistic laws 17; the hero laws 24 for every other hero, polygonizer/hero-form.js): a hero minted under
+  // them is drawn on the page as one skin, each part a skinned mesh on one skeleton, every corner carried by the bones it
+  // is weighed to (controllable/index.js `skinParts`), its toon ink skinned with it; drawn as rigid parts, one bone a
+  // part, its layers stepped past each other at every joint: a cape's sawtooth, a seat's panel broken open over the legs
+  // at the hip. Before: as it was
+  const H = manifest?.hero, skinParts = !!(H && (H.form === 'realistic' ? ((H.physique && typeof H.physique === 'object' ? H.physique.laws : undefined) ?? 1) >= SKIN_PARTS_LAWS : (H.laws ?? 1) >= SKIN_HERO_LAWS) && pack.parts?.some((q) => q && q.jnt !== undefined && q.wgt !== undefined));
   // (marked for the halo: its hair's own colour, so the page tells a head's painted hair from its skin by it)
   const haloHair = marks && typeof manifest?.recipe?.palette?.Hair === 'string' ? manifest.recipe.palette.Hair : null;
-  // (a DRAGGED weapon, `drag`: its chain and ball the page's to swing and drag, controllable/flail-drag.js; absent, nothing)
-  const out = { ...pack, clips, ...(held ? { held } : {}), ...(spec.drag && typeof spec.drag === 'object' ? { drag: { ...spec.drag } } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
+  // (a DRAGGED weapon, `drag`: its chain and ball the page's to swing and drag, controllable/flail-drag.js; a LANTERN hung
+  // behind a shoulder, `lantern`, controllable/lantern.js; absent, nothing)
+  const out = { ...pack, clips, ...(held ? { held } : {}), ...(spec.drag && typeof spec.drag === 'object' ? { drag: { ...spec.drag } } : {}), ...(spec.lantern && typeof spec.lantern === 'object' ? { lantern: { ...spec.lantern } } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
   // (its palette, held for the cast rig's value and separation reads, color-theorist/cast-rig.js; never on the page)
   if (manifest && manifest.recipe && manifest.recipe.palette) Object.defineProperty(out, 'palette', { value: manifest.recipe.palette, enumerable: false });
   return out;
@@ -445,6 +448,8 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
 const HALO_MARKS = Object.freeze({ Hair: 1, HairHighlight: 1, HairAlt: 1, Brow: 1, Lash: 1, Skin: 2, Lip: 2, Lid: 2, EarInner: 2, Nostrils: 2 });
 /** the realistic laws from which a hero is drawn as one skin on the page */
 const SKIN_PARTS_LAWS = 17;
+/** the hero laws (every hero but the realistic one) from which the page draws a hero as one skin (hero-form.js) */
+const SKIN_HERO_LAWS = 24;
 
 /**
  * A level's sketch as it is played: a city segment's level reads its city by ref (city/plan/ref.js), merged before it is
@@ -1174,7 +1179,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // (the cube and the hour a form page's land is lit by: the cast rig's, for the hero that walks it, below)
   let formCast = null;
   // (a world that is no form page may ask the cast rig for its bodies all the same, `castLight: { cube, hour? }`: a
-  // practice room's hero drawn as a level's form page draws it, the skinned body under one light; absent, nothing)
+  // practice room's hero drawn as a level's form page draws it, the skinned body under one light; absent, nothing;
+  // `false`, a form page's bodies left out of it, their light baked as the sixth generation draws them)
   const CL = sketch.manifest.castLight;
   if (payload && !unshaded && viewOpts.paint !== true && CL && typeof CL === 'object' && !Array.isArray(CL) && CL.cube !== undefined) formCast = { cube: readGeocube(CL.cube), ...(CL.hour !== undefined ? { hour: readHour(CL.hour) } : {}) };
   // (a place with no sky, a cave (`castLight: { cave: { fire, key, ambient, tint, floor, wall, toLight } }`, a boss's lair):
@@ -1228,7 +1234,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (TG) { const PR = read?.grassMap?.patches ?? TG.patches; payload.veils = veilsOf(PR, (x, y) => read?.grassMap?.at?.(x, y)?.z ?? 0); payload.tallGrassRead = PR; }
     // (a town's lawns drawn near the eye only, form/land-read.js TOWN_FLORA)
     if (read && town && payload.form.land.grass) payload.form.land.grass = { ...payload.form.land.grass, reach: TOWN_FLORA.grass };
-    if (read) formCast = { cube, ...(M.hour !== undefined ? { hour: readHour(M.hour) } : {}) };
+    // (unless its bodies keep their baked light, `castLight: false`: the land alone in the form's light)
+    if (read && CL !== false) formCast = { cube, ...(M.hour !== undefined ? { hour: readHour(M.hour) } : {}) };
     // (a map's far range, level/far-range.js, stands hundreds of metres out: its own haze, the page's fog thinned over it
     // and less of the sky's air, so its mountains read through a morning's haze; channels/form-land.js)
     if (read && formMap) payload.form.land.haze = MAP_HAZE;
@@ -1474,7 +1481,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // (and a status a body is born under: a foe's base state)
   const bornAlight = Array.isArray(sketch.manifest.entities) && sketch.manifest.entities.some((e) => e && e.body && e.body.born && e.body.born.statuses && Object.keys(e.body.born.statuses).length);
   const bodyFire = payload && (sketch.manifest.play || bornAlight) ? (await import('@/lib/graph/playscape/elements/body-fire.js')).bodyFires(sketch.manifest.play, sketch.manifest.entities) : [];
-  if (payload && (sketch.manifest.fire || bodyFire.length)) {
+  // (a page that lights its own, a glyph map's play layer's fire markers, level/play-layer.js: `fireLit`, no `fire` asked)
+  if (payload && (sketch.manifest.fire || bodyFire.length || payload.fireLit)) {
     const { validateFire, resolveFire, firePageChannel } = await import('@/lib/graph/fire/fire.js');
     const errs = validateFire(sketch.manifest.fire);
     if (errs.length) throw new Error(`fire is invalid — see get_view_vocab({ id: 'dungeon' }) or ({ id: 'terrain' }), "Fire":\n- ${errs.join('\n- ')}`);
@@ -1482,7 +1490,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     const r = resolveFire(sketch.manifest.fire || {}, placed, { explicit: !payload.fireSourcesAll, spread: payload.fireSpread || null });
     if (r) payload.fire = firePageChannel(r, { terrainAir: !!payload.terrain, day: payload.sky && Number.isFinite(payload.sky.day) ? payload.sky.day : 0 });
   }
-  if (payload) { delete payload.fireSources; delete payload.fireSourcesAll; delete payload.fireSpread; }
+  if (payload) { delete payload.fireSources; delete payload.fireSourcesAll; delete payload.fireSpread; delete payload.fireLit; }
   if (payload && Array.isArray(sketch.manifest.entities) && sketch.manifest.entities.length) {
     payload.entities = sketch.manifest.entities;
     if (sketch.manifest.camera && sketch.manifest.camera.rule) payload.camera = sketch.manifest.camera;
@@ -1989,11 +1997,13 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           }
           // A FOE'S GAIT FITTED TO ITS BODY (`rule.gaitFit`, a routed rail's foes, gameworld/foe-families.js): its run and
           // its walk measured off the clips this figure plays them with (figures/clip-travel.js) at the body's scale, so its
-          // feet plant where the clip plants them, walking or running. None asks ⇒ as it was. (`'run'`, a hero on foot,
-          // gameworld/levels.js: its run and its sprint measured, the walk the library's own)
+          // feet plant where the clip plants them, walking or running. A HERO'S (`rule.gaitFit: { reach }`, playerWorld's
+          // `fit`): its run, walk and sprint so (playscape/player.js heroGaitFit). (`'run'`, a hero on foot,
+          // gameworld/levels.js: its run and its sprint measured, the walk the library's own.) None asks ⇒ as it was
           if ((payload.entities || []).some((e) => e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name)) {
-            const { gaitFit } = await import('@/lib/graph/gameworld/foe-families.js'), F = payload.figures[name] ?? figure;
-            payload.entities = payload.entities.map((e) => (e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, ...gaitFit(F, e.body.scale ?? 1, e.rule.gaitFit === 'run' ? { walks: false, sprints: true } : undefined) } } : e));
+            const [{ gaitFit }, { heroGaitFit }] = await Promise.all([import('@/lib/graph/gameworld/foe-families.js'), import('@/lib/graph/playscape/player.js')]), F = payload.figures[name] ?? figure;
+            const fitOf = (e) => (typeof e.rule.gaitFit === 'object' ? heroGaitFit(F, e.body.scale ?? 1, e.rule) : gaitFit(F, e.body.scale ?? 1, e.rule.gaitFit === 'run' ? { walks: false, sprints: true } : undefined));
+            payload.entities = payload.entities.map((e) => (e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, ...fitOf(e) } } : e));
           }
           continue;
         }

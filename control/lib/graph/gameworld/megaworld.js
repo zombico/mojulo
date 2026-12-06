@@ -17,6 +17,11 @@
  *                             // way to the same map (the store written as at any crossing), arriving beside it
  *     end?: <zone>,           // a hub's or an open world's END: the zone whose first win completes the game (a mandala's
  *                             // is its core, a chain's its last zone)
+ *     slice?: [<zone>, …],    // the zones BUILT and played (a vertical slice): the first ring's zone among them, each
+ *                             // joined to it through the others; the rest stand in the rings for the world's layout
+ *                             // and are seen on its horizons only (their far looks read from their levels' words),
+ *                             // never built: a way to one is no way on its page (levels.js mapPlan), though the key
+ *                             // that opens it is still found. The game ends at the slice's deepest zone
  *     far?: { <zone>: { silhouette?, landmark?, rise?, look?, why } },   // a zone's FAR LOOK said where what is read from
  *                             // its level (gameworld/far-signature.js) is the wrong choice or makes no sense; never
  *                             // a shortcut: `why` says what it is better for, and an override that only restates what
@@ -32,9 +37,12 @@
  *   megaworldLinks(M)              → the links it lowers to: [{ from, to, kind, key?, keyAt?, needs? }]
  *   megaworldLaws(M)               → [{ law, ok, says }]: it advises, as WCD's own laws do
  *   stampMegaworld(world)          → the world with its links, topology, start and hub laid; a world without one, itself
+ *   sliceOf(M)                     → the zones a slice builds (a Set), or null where every zone is built
  *   atlasOf(M, stages, refs)       → the game manifest's `atlas`: { slice, rings: [[level ref]] }
  *   coreOf(M, stages, refs)        → the game's end as a level ref, the level whose first win completes it: a mandala's
- *                                    core, a chain's last zone, a hub's or an open world's `end`; else null
+ *                                    core, a chain's last zone, a hub's or an open world's `end`, a slice's deepest
+ *                                    zone where that is not in it; else null. Its goal's page: a boss's lair, a zoned
+ *                                    map's page holding its route's end, else its first
  *   worldPlaces(M, { seed? })      → { <zone>: { x, y, ring, by? } }: where each zone stands on one world plane, metres
  *                                    (below), so a page reads the others' bearings and distances from its own
  *   worldBearing(P, from, to)      → { bearing, distance }: radians from +x, counter-clockwise; metres
@@ -53,6 +61,7 @@
  */
 import { streamOf } from '../city/plan/dice.js';
 import { LANDMARK_KINDS } from '../matte-paint/far-things.js';
+import { readGrid } from '../level/grid.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fail = (m) => new Error(`gameworld: megaworld${m}`);
@@ -65,7 +74,7 @@ const FAR_KEYS = ['silhouette', 'landmark', 'rise', 'look', 'why'];
 export function readMegaworld(v, levels = {}, at = '') {
   if (v === undefined) return null;
   if (!isObj(v)) throw fail(`${at} is { shape, rings, gates? }: the world's zones in rings, the ways between them`);
-  for (const k of Object.keys(v)) if (!['shape', 'rings', 'gates', 'saves', 'crossings', 'end', 'far'].includes(k)) throw fail(`.${k} is not part of it (shape, rings, gates, saves, crossings, end, far)`);
+  for (const k of Object.keys(v)) if (!['shape', 'rings', 'gates', 'saves', 'crossings', 'end', 'far', 'slice'].includes(k)) throw fail(`.${k} is not part of it (shape, rings, gates, saves, crossings, end, far, slice)`);
   if (!MEGAWORLD_SHAPES.includes(v.shape)) throw fail(`.shape is ${MEGAWORLD_SHAPES.join(', ')}`);
   if (!Array.isArray(v.rings) || !v.rings.length || v.rings.some((r) => !Array.isArray(r) || !r.length)) throw fail('.rings is a list of rings, each a list of zones (levels), the first where it sets out');
   const zones = v.rings.flat(), seen = new Set();
@@ -122,8 +131,24 @@ export function readMegaworld(v, levels = {}, at = '') {
       if (g.key !== undefined && !seen.has(g.keyAt)) throw fail(`.gates.${z}.keyAt is the zone its key is found in`);
     }
   }
+  // (its slice: the zones built, the way from where it sets out to each through built zones only, a key found in it)
+  if (v.slice !== undefined) {
+    if (!Array.isArray(v.slice) || !v.slice.length || v.slice.some((z) => typeof z !== 'string')) throw fail('.slice is a list of zones, the ones built and played (a vertical slice); the rest stand on the horizon only');
+    const cut = new Set(v.slice);
+    for (const z of v.slice) if (!seen.has(z)) throw fail(`.slice: '${z}' is no zone of its rings`);
+    if (cut.size !== v.slice.length) throw fail('.slice names a zone twice');
+    if (!cut.has(v.rings[0][0])) throw fail(`.slice holds '${v.rings[0][0]}', where the world sets out`);
+    const ways = megaworldLinks(v).filter((l) => cut.has(l.from) && cut.has(l.to)), got = new Set([v.rings[0][0]]);
+    for (let moved = true; moved;) { moved = false; for (const l of ways) for (const [a, b] of [[l.from, l.to], [l.to, l.from]]) if (got.has(a) && !got.has(b)) { got.add(b); moved = true; } }
+    const cutOff = v.slice.filter((z) => !got.has(z));
+    if (cutOff.length) throw fail(`.slice: ${cutOff.join(', ')} not reached through the slice's own zones: a slice is joined`);
+    for (const z of v.slice) { const g = v.gates?.[z]; if (g?.key !== undefined && !cut.has(g.keyAt)) throw fail(`.slice: the way into '${z}' opens with a key found in '${g.keyAt}', outside the slice`); }
+  }
   return v;
 }
+
+/** The zones a slice builds, or null where every zone is built. */
+export const sliceOf = (M) => (Array.isArray(M?.slice) ? new Set(M.slice) : null);
 
 /** The links it lowers to, in ring order. */
 export function megaworldLinks(M) {
@@ -220,6 +245,9 @@ export function megaworldLaws(M) {
     const inside = Object.values(M.gates ?? {}).filter((g) => g.key).every((g) => depth.get(g.keyAt) < R.length - 1);
     laws.push({ law: 'keys-inside', ok: inside, says: inside ? 'every key is found on the way in, none past the core' : 'a key lies in the core, past what it opens' });
   }
+  // (a slice: what is built and what stands on the horizon only)
+  const cut = sliceOf(M);
+  if (cut) { const rest = R.flat().filter((z) => !cut.has(z)); laws.push({ law: 'slice', ok: true, says: `a slice: ${M.slice.join(', ')} built and played${rest.length ? `; ${rest.join(', ')} on the horizon only` : ''}` }); }
   return laws;
 }
 
@@ -242,8 +270,20 @@ export function atlasOf(M, stages, refs) {
 /** The game's final level, its first win completing the game: a mandala's core, a chain's last zone, a hub's or an open
  * world's `end`; none said, none. */
 export function coreOf(M, stages, refs) {
-  const end = M?.shape === 'mandala' || M?.shape === 'chain' ? M.rings.at(-1)[0] : M?.end ?? null;
+  const cut = sliceOf(M), whole = M?.shape === 'mandala' || M?.shape === 'chain' ? M.rings.at(-1)[0] : M?.end ?? null;
+  // (a slice that stops short of the world's end ends at its deepest zone: the last in ring order)
+  const end = cut && !cut.has(whole) ? M.rings.flat().filter((z) => cut.has(z)).at(-1) : whole;
   if (!end) return null;
-  const i = stages.findIndex((s) => s.level === end && s.section !== 'interior');
-  return i < 0 ? null : refs[i];
+  // (its GOAL's page, where its win is had: a boss's lair; on a zoned map the page holding its route's last segment, a
+  // page's win at a gate being travel; else its first)
+  const own = stages.map((s, i) => (s.level === end && s.section !== 'interior' ? i : -1)).filter((i) => i >= 0);
+  if (!own.length) return null;
+  const lair = own.find((i) => stages[i].section === 'lair');
+  if (lair !== undefined) return refs[lair];
+  const zoned = own.filter((i) => stages[i].zone !== undefined);
+  if (zoned.length) {
+    const last = readGrid(stages[zoned[0]].manifest.level.grid, 'glyphs').plan.route.at(-1), at = zoned.find((i) => [stages[i].zone].flat().includes(last));
+    if (at !== undefined) return refs[at];
+  }
+  return refs[own[0]];
 }

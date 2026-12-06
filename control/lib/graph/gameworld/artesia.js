@@ -16,22 +16,22 @@
  *   regionCube(geocube, R) → the region's cube: the world's, with its land (biocube, snow) and its palette moved
  *   regionLevel(R, i, { geocube? }) → the region's gameworld level (its world map, its names, its climax, its hour, its cube)
  *   APPROACH              the game's first page, before the first region: one block, the coast road (world-map.js
- *                           approachLevel). Artesia comes up it on Seimos and gets down (the controls taught), goblins
- *                           have the merchant Rhayu at the road's far end (the first fight taught), and he leads her on
- *                           to Lagoona's harbour village (the story and its quest, below)
- *   CERES_OPENING         the premise in six slides: the game's opening, played over it before the coast road
- *   RHAYU, CASVAL, OLRIC, RAMBA, AMARA   the merchant, the prince, the court mage and the two fairies, cast members in words (the hero door's pages)
- *   CERES_STORY, CERES_QUESTS   the opening and Rhayu's moments, the quest
- *                           they make
+ *                           approachLevel), a lesson a step: ashore in the cove (the controls taught), up the cut to the
+ *                           crest, down to the goblins' camp (the first fight taught), and on to Lagoona
+ *   CERES_OPENING         the opening in two slides: Artesia returns from exile; her first order, to free Ramba
+ *   CERES_ENDING          the demo's close in two slides: the storm drake freed; the road on, the end of the demo
+ *   RHAYU, CASVAL, OLRIC, RAMBA, AMARA   the merchant (parked: in no cast for now), the prince, the court mage and the
+ *                           two fairies, cast members in words (the hero door's pages)
+ *   CERES_STORY, CERES_QUESTS   the opening, the cloak cast off at the camp, and the quest from the start: free Ramba
  *   CERES_FOLK            the townsfolk every region's village and town are peopled with, and a sidequest a town
  *   ceresApproach(geocube?) → the approach's gameworld level, in Lagoona's light and on its cube
  *   ceresWorld(world)     → the world laid as Ceres: the approach then its regions for its levels, the chain for its
- *                           links, Rhayu in its cast and his story, under every key the creator wrote but its levels and
+ *                           links, its cast and its story, under every key the creator wrote but its levels and
  *                           links (pitch-start.js, the rail's starter)
  *
  * Pure: the same world, the same Ceres.
  */
-import { worldMapLevel, approachLevel } from './world-map.js';
+import { worldMapLevel, approachLevel, APPROACH as APPROACH_BEATS } from './world-map.js';
 import { DRAGONS } from '../boss/dragons.js';
 import { stampMegaworld } from './megaworld.js';
 
@@ -85,9 +85,10 @@ export function regionLevel(R, i = 0, { geocube } = {}) {
   return { ...level, name: R.name, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }
 
-// THE APPROACH: the game begins with Artesia's return, up the coast road to Lagoona's harbour village on Seimos
-export const APPROACH = f({ id: 'coast-road', name: 'the coast road', says: 'the coast road into Lagoona: Artesia walks home in an exile\'s cloak, her sword her only company, and finds goblins on the road', region: 'lagoona' });
-// (the merchant the goblins hold on the road, in words: a stout man in a merchant's russet; the hero's tradition makes him)
+// THE APPROACH: the game begins with Artesia's return, ashore in a cove and up the coast road to Lagoona's harbour village
+export const APPROACH = f({ id: 'coast-road', name: 'the coast road', says: 'the coast road into Lagoona: Artesia walks home, her sword her only company, and finds goblins on the road', region: 'lagoona' });
+// (the merchant, in words: a stout man in a merchant's russet; the hero's tradition makes him. Parked for now: in no cast,
+// no moment of his, the opening simplified to its lessons)
 // (stout and cropped, in the anime head's own words: a stout build, the short family; `tune: 'stout'` and `crew` were
 // the realistic body's and refused on Ceres's anime head, so he was never made)
 export const RHAYU = f({ name: 'Rhayu', looks: f({ body: f({ cast: f({ pole: 'male', build: 'stout' }) }), hair: f({ hair: f({ style: 'short' }) }), colour: f({ palette: f({ Top: '#9a5b2e' }) }) }) });
@@ -106,11 +107,11 @@ export const CASVAL = f({ name: 'Casval', motion: f({ vibe: f(['calm']) }), look
 export const OLRIC = f({ name: 'Olric', motion: f({ vibe: f(['calm']) }), looks: {body: {cast: 'male', tune: {legs: 1.1, shoulders: 0.98, waist: 0.96, head: 1, neck: 1.02, depth: 0.94, upperArm: 0.9, forearm: 0.92}}, head: {sculpt: {browAngle: -0.15}, expression: {blink: 0.3, smile: 0.12, open: 0, brow: -0.1}, face: {cheekVolume: 0.9, lowerCheekVolume: 0.86, chin: 0.86, chinProjection: 1.08, jawDepth: 0.95, lower: 1.08, eyeHeight: 0.8, eyeWidth: 1.02, iris: 0.92, nose: 1.1}}, hair: {hair: ['swept-back', {shapes: {replace: [], carrots: [{at: [180, 45], dir: [0, 0.35, 1], length: 0.8, base: 0.42, sink: 0.2, curve: 0}, {at: [180, 45], dir: [0, 0.35, 1], length: 0.4, base: 0.6, sink: 0.12, curve: 0, coat: {color: '#c9a24a'}}], bananas: [{at: [180, 45], dir: [0.55, 0.35, 1], length: 0.72, width: 0.24, flat: 0.7, bend: 0.5}, {at: [180, 45], dir: [0.275, 0.826, 1], length: 0.72, width: 0.24, flat: 0.7, bend: 0.5}, {at: [180, 45], dir: [-0.275, 0.826, 1], length: 0.72, width: 0.24, flat: 0.7, bend: 0.5}, {at: [180, 45], dir: [-0.55, 0.35, 1], length: 0.72, width: 0.24, flat: 0.7, bend: 0.5}, {at: [180, 45], dir: [-0.275, -0.126, 1], length: 0.72, width: 0.24, flat: 0.7, bend: 0.5}, {at: [180, 45], dir: [0.275, -0.126, 1], length: 0.72, width: 0.24, flat: 0.7, bend: 0.5}]}}]}, colour: {palette: {Skin: '#efdcc4', Hair: '#c8b4e4', Top: '#4a2a78', Bottom: '#4a2a78'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.35, fit: 0.4, coverage: 1, ornament: 2}, language: {top: {family: 'woven', sleeve: 'long', hem: 'hip', fit: 'fitted', collar: 'turtle'}, bottom: {kind: 'skirt', family: 'woven', leg: 'maxi', cut: 'aline'}, outer: {family: 'woven', sleeve: 'long', hem: 'maxi', open: false, front: 'double', lapel: 'shawl', shoulder: 'natural', waist: 'straight', fit: 'eased', hands: 'suitGloves'}, feet: 'shoes', tuck: false, focal: 'collar', panels: [{at: 'front', length: 'maxi', width: 0.22}, {at: 'sides', length: 'maxi', width: 0.3}]}, tones: {Top: '#4a2a78', Bottom: '#4a2a78', Outer: '#1b1622', Trim: '#c9a24a', Button: '#c9a24a', Buckle: '#c9a24a', Leather: '#4a3a2e', Shoes: '#141018', Panel: '#4a2a78', Gloves: '#4a2a78', Piping: '#efe9dc'}}, pieces: [{kind: 'mantle', colour: 'secondary', drop: 0.11, open: 24}, {kind: 'bands', count: 2, at: 0.34, gap: 0.36, width: 0.18, arc: 0.8, standoff: 0.002, thick: 0.003, colour: 'secondary', motif: 'fleur', motifColour: 'trim', motifMode: 'emblem', motifSize: 0.08}, {kind: 'belt', at: 'waist', width: 2.6, drop: 0.2, tall: false, buckle: false, motif: 'fleur', clasp: {r: 0.04}}, {kind: 'gloves', colour: 'secondary'}], intent: {palette: {base: '#1b1622', secondary: '#4a2a78', trim: '#c9a24a', accent: '#d8b24a', leather: '#4a3a2e', metal: '#c9a24a'}, symmetry: 'symmetric'}, detail: [{prim: 'binding', role: 'panelEdge', group: 'Piping'}]}} });
 // RAMBA, Casval's own fairy, sent to guard Artesia the night the crystal closed: a soldier's fairy, blunt and protective,
 // who calls her "Commander" and dies taking Olric's strike for her in Athlan. On the field he is a cool blue-white light at
-// her shoulder (his `glow`; he joins her at the harbour village, `reached-harbour`, never on the road she comes home by alone; his light goes out on `ramba-falls`); this is the figure a close-up shows: the fairy folk are chibi, at a fairy's size (his pieces and his
+// her shoulder (his `glow`; he joins her once freed from the goblin chief's lantern in the drowned ruins, `freed-ramba`, her first order of business, and gives her back her guard, the ward; his light goes out on `ramba-falls`); this is the figure a close-up shows: the fairy folk are chibi, at a fairy's size (his pieces and his
 // stride with him), on the light register. A stout old soldier: a big head on a short round body, an ice-white crop and a curled handlebar moustache, a steel-
 // blue tunic over ice-white sleeves, silver pauldrons and bracers, a belt painted at the hips, pale ice-blue
 // wings. In words, the hero door's pages
-export const RAMBA = f({ name: 'Ramba', glow: f({ colour: '#8cc8ff', size: 0.08 }), joins: 'reached-harbour', leaves: 'ramba-falls', motion: f({ vibe: f(['alert']) }), looks: {body: {cast: {pole: 'male', build: 'chibi'}, register: 'lowpoly', tune: {stature: 0.4, waist: 1.2, depth: 1.2, legs: 1.15}}, head: {sculpt: {browAngle: 0.2}, expression: {blink: 0.1, smile: 0, open: 0, brow: -0.25}, face: {chin: 1.05, chinProjection: 1.06, eyeHeight: 0.86, jawAngle: 0.92}}, hair: {hair: ['short', {spikes: 1, volume: 1.06, moustache: {length: 0.55, width: 0.21, droop: 0.22, curl: 0.6, lift: 0.04}}]}, colour: {palette: {Skin: '#f3e6d6', Hair: '#e4f0ff', Top: '#e8f1fa', Bottom: '#3d5a80'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.4, fit: 0.6, coverage: 1, ornament: 2}, language: {top: {family: 'knit', sleeve: 'long', hem: 'hip', fit: 'fitted'}, bottom: {family: 'woven', leg: 'long', cut: 'tapered', into: 'boots', fit: 'fitted'}, outer: {family: 'woven', sleeve: 'none', hem: 'tunic', open: false, collar: true, shoulder: 'natural', waist: 'suppressed', fit: 'fitted'}, feet: 'boots', tuck: true, focal: 'belt'}, tones: {Top: '#e8f1fa', Bottom: '#3d5a80', Outer: '#3d5a80', Trim: '#c5ccd6', Button: '#c5ccd6', Buckle: '#c5ccd6', Leather: '#2b3a52', Shoes: '#2b3a52'}}, pieces: [{kind: 'pauldron', plain: true, colour: 'trim', size: 0.55, pair: true}, {kind: 'bracers', colour: 'trim'}, {kind: 'belt', painted: true, window: [1.3, 2]}, {kind: 'wings', colour: 'accent', spar: 'trim', span: 0.55, rise: 0.45, sweep: 0.2}], intent: {palette: {base: '#3d5a80', secondary: '#e8f1fa', trim: '#c5ccd6', accent: '#cfe6ff', leather: '#2b3a52', metal: '#c5ccd6'}, symmetry: 'symmetric'}}} });
+export const RAMBA = f({ name: 'Ramba', glow: f({ colour: '#8cc8ff', size: 0.08 }), joins: 'freed-ramba', leaves: 'ramba-falls', motion: f({ vibe: f(['alert']) }), looks: {body: {cast: {pole: 'male', build: 'chibi'}, register: 'lowpoly', tune: {stature: 0.4, waist: 1.2, depth: 1.2, legs: 1.15}}, head: {sculpt: {browAngle: 0.2}, expression: {blink: 0.1, smile: 0, open: 0, brow: -0.25}, face: {chin: 1.05, chinProjection: 1.06, eyeHeight: 0.86, jawAngle: 0.92}}, hair: {hair: ['short', {spikes: 1, volume: 1.06, moustache: {length: 0.55, width: 0.21, droop: 0.22, curl: 0.6, lift: 0.04}}]}, colour: {palette: {Skin: '#f3e6d6', Hair: '#e4f0ff', Top: '#e8f1fa', Bottom: '#3d5a80'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.4, fit: 0.6, coverage: 1, ornament: 2}, language: {top: {family: 'knit', sleeve: 'long', hem: 'hip', fit: 'fitted'}, bottom: {family: 'woven', leg: 'long', cut: 'tapered', into: 'boots', fit: 'fitted'}, outer: {family: 'woven', sleeve: 'none', hem: 'tunic', open: false, collar: true, shoulder: 'natural', waist: 'suppressed', fit: 'fitted'}, feet: 'boots', tuck: true, focal: 'belt'}, tones: {Top: '#e8f1fa', Bottom: '#3d5a80', Outer: '#3d5a80', Trim: '#c5ccd6', Button: '#c5ccd6', Buckle: '#c5ccd6', Leather: '#2b3a52', Shoes: '#2b3a52'}}, pieces: [{kind: 'pauldron', plain: true, colour: 'trim', size: 0.55, pair: true}, {kind: 'bracers', colour: 'trim'}, {kind: 'belt', painted: true, window: [1.3, 2]}, {kind: 'wings', colour: 'accent', spar: 'trim', span: 0.55, rise: 0.45, sweep: 0.2}], intent: {palette: {base: '#3d5a80', secondary: '#e8f1fa', trim: '#c5ccd6', accent: '#cfe6ff', leather: '#2b3a52', metal: '#c5ccd6'}, symmetry: 'symmetric'}}} });
 // AMARA, Artesia's own fairy, bonded to her since childhood: quick and warm, she teases her, and she fights. Sealed in
 // Letzo's ice by Olric when Artesia was cast out; freed, she brings back Artesia's magic. On the field she is an amber-gold
 // light at her shoulder (her `glow`, joining on `freed-amara`); this is the figure a close-up shows, a chibi of the fairy folk on the light register (a little
@@ -118,49 +119,46 @@ export const RAMBA = f({ name: 'Ramba', glow: f({ colour: '#8cc8ff', size: 0.08 
 // tail, big eyes and a smile, a cream top over an amber skirt and tights, gold bracers and sash, pale gold wings. In words,
 // the hero door's pages
 export const AMARA = f({ name: 'Amara', glow: f({ colour: '#ffb43c', size: 0.08 }), joins: 'freed-amara', motion: f({ vibe: f(['light']) }), looks: {body: {cast: {pole: 'female', build: 'chibi'}, register: 'lowpoly', tune: {stature: 0.45}}, head: {expression: {blink: 0.08, smile: 0.55, open: 0.1, brow: -0.15}, face: {eyeWidth: 1.05, eyeHeight: 1.08, iris: 1.04}}, hair: {hair: ['side-tail']}, colour: {palette: {Skin: '#f6e2cc', Hair: '#e98aa3', Top: '#fff3dc', Bottom: '#e3972f'}}, underlayer: {type: 'outfit', style: {id: 'designed', dials: {stylize: 0.45, fit: 0.6, coverage: 0.9, ornament: 2}, language: {top: {family: 'knit', sleeve: 'short', hem: 'hip', fit: 'fitted'}, bottom: {kind: 'skirt', family: 'woven', leg: 'mini', cut: 'aline'}, feet: 'boots', tuck: true, focal: 'belt'}, tones: {Top: '#fff3dc', Bottom: '#e3972f', Trim: '#d9a441', Button: '#d9a441', Buckle: '#d9a441', Leather: '#8a5a2b', Shoes: '#8a5a2b'}}, pieces: [{kind: 'sash', colour: 'trim'}, {kind: 'bracers', colour: 'trim'}, {kind: 'wings', colour: 'accent', spar: 'trim', span: 0.55, rise: 0.45, sweep: 0.2}], intent: {palette: {base: '#fff3dc', secondary: '#e3972f', trim: '#d9a441', accent: '#f8e6b0', leather: '#8a5a2b', metal: '#d9a441'}, symmetry: 'symmetric'}}} });
-const HARBOUR = REGIONS[0].blocks[0];
-// (the ambush's first goblin, as the casting call names it: the coast road's one awake foe, levels.js foe ids)
-const AMBUSHER = 'foe-grunt-1';
-/** His moments: he stands among the goblins at the ambush; won, he thanks her (she is silent) and walks on to the road's
- * end; at the harbour village he says where they are. Each finds its place as the world is bound (story.js). */
-// (THE OPENING: the premise in beats, a slideshow played over the game before the coast road, game/flow.js `slides`)
+const HARBOUR = REGIONS[0].blocks[0], RUINS = REGIONS[0].blocks[2];
+// (the drowned ruins' captain: the fight that holds Lagoona's first zone's way out on the island's map, world-map.js
+// worldMapLevel's gate fight, its foe the region's elite)
+const RUINS_CAPTAIN = 'gate-fight';
+// (THE OPENING: the story's one beat, a slideshow played over the game before the coast road, game/flow.js `slides`:
+// Artesia returns from exile, and her first order of business is to free Ramba. Each slide's picture painted from words,
+// matte-paint/story-plate.js: the citadel on its mountain, the world's centre, in both; the shore at dawn, then the road
+// home. Artesia in her own outfit, as she plays, cut out of the figure the run makes of her, story-plate-cast.js; where
+// she cannot be cut out, the guard's silhouette, a swordswoman in a short cape, never the exile's hooded cloak)
+// (the premise told whole, the kingdom, the Amber, Olric and the crystal, is parked with the story's staging for now)
+const CITADEL = (at, size) => f({ kind: 'citadel', at, size });
 export const CERES_OPENING = f([
-  f({ say: 'Ceres. A kingdom kept by its dragons, and its dragons kept by the Royal Amber.' }),
-  f({ say: 'Artesia, chief of the royal guard and second in line to the throne, kept its peace.' }),
-  f({ say: 'Then the wizard Olric took the Amber, and with it the dragons.' }),
-  f({ say: 'He shut the prince, her brother, in a prison of crystal, and set a facsimile of him on the throne.' }),
-  f({ say: 'The false prince cast her out of the kingdom.' }),
-  f({ say: 'Now she comes home alone, in an exile\'s cloak, with only her sword: to free the dragons one by one, gather their shards, and reform the Amber.' }),
+  f({ say: 'Cast out of Ceres by a false prince, Artesia returns from exile.', plate: f({ hour: 'dawn', far: CITADEL(0.5, 0.22), ranks: 2, sea: true, ground: 'sand', stage: 'shore', figure: f({ kind: 'guard', at: -0.45, size: 0.44, who: 'hero' }) }) }),
+  f({ say: 'Her first order of business: free Ramba, the old soldier of her guard, taken by the goblins of the coast.', plate: f({ hour: 'dawn', far: CITADEL(0.1, 0.4), ranks: 2, road: true, wood: true, stage: 'road', figure: f({ kind: 'guard', at: -0.15, size: 0.26, who: 'hero', view: 'back-three-quarter' }) }) }),
+]);
+// (THE ENDING: the demo's close, a slideshow played after the storm drake's lair is cleared and before the end card,
+// game/flow.js: the drake loosed into the storm over the sea, Artesia watching from the shore; then the road on to the
+// citadel, the rest of the journey still to come)
+export const CERES_ENDING = f([
+  f({ say: 'The chains break. The storm drake, first of the bound dragons of Ceres, climbs free into the storm.', plate: f({ hour: 'storm', far: CITADEL(0.35, 0.18), ranks: 2, sea: true, ground: 'rock', stage: 'shore', dragons: 1, figure: f({ kind: 'guard', at: -0.4, size: 0.4, who: 'hero', view: 'back-three-quarter' }) }) }),
+  f({ say: 'The road to the citadel goes on. This is the end of the demo: thank you for playing.', plate: f({ hour: 'dusk', far: CITADEL(0.1, 0.4), ranks: 2, road: true, wood: true, stage: 'road', figure: f({ kind: 'guard', at: -0.15, size: 0.26, who: 'hero', view: 'back-three-quarter' }) }) }),
 ]);
 export const CERES_STORY = f([
   f({ id: 'ceres-opening', when: f({ slot: 'opening' }), slides: CERES_OPENING }),
-  // (the encounter, a scene the coast road opens on: she walks up the road in the exile's cloak; a man beset by goblins
-  // cries out; she casts off the cloak, her own colours under it (`flag:robe-off`, the coast road's opening outfit cast
-  // off on it, hero-wardrobe.js `opening`), and play begins in the fight. The goblin up first is held on its mark while
-  // the scene plays and handed back to its mind as it ends; once cast off, never again)
-  f({ id: 'robe-off', who: ['rhayu'], where: f({ level: APPROACH.id, place: 'ambush' }), stand: f({ rhayu: 'ambush' }), when: f({ start: true }), if: f({ not: 'robe-off' }), beats: f([
-    f({ do: f([f({ walk: f({ who: AMBUSHER, to: 'ambush', then: 'stay' }) }), f({ walk: f({ who: 'hero', to: 'ambush', speed: 1.6, then: 'stay' }) })]) }),
-    f({ shot: f({ frame: 'wide', on: f(['hero']), move: 'track' }), for: 4 }),
-    f({ do: f({ stop: 'hero' }) }),
-    f({ shot: f({ frame: 'wide', on: f(['rhayu', AMBUSHER]) }), for: 1 }),
-    f({ line: f({ who: 'rhayu', say: 'Help! Someone, help me! They will have my cart and my neck!' }) }),
+  f({ id: 'ceres-ending', when: f({ slot: 'ending' }), slides: CERES_ENDING }),
+  // (she starts in her own outfit: no cloak worn home and cast off, 12-05; the exile's outfit is one she earns, below)
+  // (RAMBA FREED, her first order done: the goblin captain who holds the drowned ruins (Lagoona's first zone's gate
+  // fight, the elite with his spiked staff) has kept the old soldier shut in a lantern; the captain down, the lantern
+  // breaks, and his blue light, waiting where the captain stood, knows her. He joins her (`freed-ramba`, his `joins`)
+  // and gives back her guard, the ward held on the same flag)
+  f({ id: 'ramba-freed', who: ['ramba'], where: f({ level: REGIONS[0].id, place: RUINS_CAPTAIN }), stand: f({ ramba: RUINS_CAPTAIN }), when: f({ won: RUINS_CAPTAIN }), sets: f([RAMBA.joins]), beats: f([
     f({ shot: f({ frame: 'close', on: f(['hero']) }), for: 1.2 }),
-    f({ do: f({ emit: 'flag:robe-off' }) }),
-    f({ shot: f({ frame: 'low', on: f(['hero']), move: 'push' }), for: 1.6 }),
-    f({ do: f({ stop: AMBUSHER }) }),
-  ]) }),
-  f({ id: 'rhayu-thanks', who: ['rhayu'], where: f({ level: APPROACH.id, place: 'ambush' }), stand: f({ rhayu: 'ambush' }), when: f({ won: 'ambush-rest' }), sets: ['met-rhayu'], beats: f([
-    f({ line: f({ who: 'rhayu', say: 'Gone, all of them. I owe you my life, and my cart.' }) }),
-    f({ line: f({ who: 'rhayu', say: `I am Rhayu, a merchant of ${HARBOUR}. Goblins never came down the coast before the dragons turned.` }) }),
-    f({ line: f({ who: 'rhayu', say: 'The village is just along the road. Come, I will take you there.' }) }),
-    f({ do: f({ walk: f({ who: 'rhayu', to: 'exit', find: true }) }) }),
-  ]) }),
-  f({ id: 'rhayu-harbour', who: ['rhayu'], where: f({ level: REGIONS[0].id }), stand: f({ rhayu: 'start' }), when: f({ slot: 'before' }), sets: ['reached-harbour'], beats: f([
-    f({ line: f({ who: 'rhayu', say: `Here we are: ${HARBOUR}. Rest a while. The road on is no safer than the one behind us.` }) }),
+    f({ line: f({ who: 'ramba', say: 'Commander? Commander Artesia! They told me you were dead.' }) }),
+    f({ line: f({ who: 'ramba', say: 'That brute kept me in his lantern since the dragons turned. I am yours again, as I ever was.' }) }),
+    f({ line: f({ who: 'ramba', say: 'And your guard with me. Raise it, Commander: the ward is back.' }) }),
   ]) }),
 ]);
+// (her first order of business, from the start: Ramba freed from the goblins in the drowned ruins, Lagoona's first zone)
 export const CERES_QUESTS = f([
-  f({ id: 'the-road-in', name: 'The road in', starts: 'met-rhayu', steps: f([f({ log: `Follow Rhayu to ${HARBOUR}`, done: 'reached-harbour', moments: ['rhayu-harbour'] })]) }),
+  f({ id: 'free-ramba', name: 'Free Ramba', steps: f([f({ log: `Free Ramba from the goblins in ${RUINS}`, done: RAMBA.joins, moments: f(['ramba-freed']) })]) }),
 ]);
 // THE TOWNSFOLK (characters.folk, gameworld/folk-cast.js): every region's village and town peopled by their trades (an
 // inn, a temple, a smithy, a shop: world-map.js), each keeper at their door; and a sidequest a town, its giver and its
@@ -183,7 +181,11 @@ const CERES_NAMED = f({
   'lagoona/A': f({
     elder: who(['Old Gwil', 'Old Gwenna'], SH.lagoona, 'The storm has kept the boats in for a season. My grandmother never saw the like.', 'Clear skies over the point. I had forgotten the sea could be that blue.'),
     innkeeper: who(['Tobin', 'Tamsin'], SH.lagoona, 'The Salt Gull has rooms to spare while the boats are idle. Cheap, too.', 'Full house tonight! Every boat came in heavy. Mind the fish smell.'),
-    townie: who(['Corlan', 'Carys'], SH.lagoona, 'Nets need mending even when no one fishes. Keeps the hands honest.', 'Out at first light tomorrow. First time since the drake turned.'),
+    // (the harbour village's word of the drowned ruins' captain and the blue light in his lantern, Ramba's; once he is
+    // freed, the light gone out of them)
+    townie: f({ he: 'Corlan', she: 'Carys', say: f([f({ if: f({ has: SH.lagoona }), say: 'Out at first light tomorrow. First time since the drake turned.' }),
+      f({ if: f({ flag: RAMBA.joins }), say: 'The blue light has gone out of the ruins. Whatever burned in that lantern, I hope it is free.' }),
+      f({ say: 'Goblins in the drowned ruins, and their captain carries a lantern that burns blue. No oil I know burns that colour.' })]) }),
   }),
   'lagoona/F': f({
     innkeeper: who(['Merrick', 'Meri'], SH.lagoona, 'The Tidewater, at your service. Nothing comes up the road from inland any more.', 'Wagons from inland again! I nearly wept at the sight of fresh bread.'),
@@ -310,12 +312,24 @@ export const CERES_FOLK = f({ named: CERES_NAMED, dress: f({ lagoona: 'coastal',
     thanks: 'With this, the false prince\'s word can be proved false.' }),
 ]) });
 
-/** The approach as a gameworld level: one block, walked onto, its ambush in sight (the story opens on it) and the road
- * on; Lagoona's light and cube. */
+/**
+ * THE COVE (the coast road written, world-map.js approachLevel `layout`): she comes ashore on a beach in a small cove,
+ * cliffs all round and the horizon hidden; a cut climbs its north side a step a tile, a low rock across it for the jump,
+ * to the crest 9 m over the beach, from which the smoke of the goblins' campfire (`camp`) shows below on the road; down to it, and the way on
+ * east. Rows north first; the west column a bay (a map's edge has no open sea).
+ */
+export const COAST_COVE = f({
+  rows: f(['~ # # # .', '~ # . # .', '# # . # #', '~ . . . .', '~ . . . .']),
+  height: f(['0 2 3 2 2', '0 1 3 2 2', '0 0 2 2 2', '0 0 2 2 2', '0 0 2 2 2']),
+  crest: f([0, 2]), say: 'The crest over the coast road', ledge: f([2, 1]), camp: true,
+});
+/** The approach as a gameworld level: the cove, the crest, the ambush walked into out of sight of the beach, and the
+ * road on; Lagoona's light and cube, its trees the realistic crown. */
 export function ceresApproach({ geocube } = {}) {
-  const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, inSight: true, waves: CERES_BAND.ambush, on: `Follow Rhayu to ${HARBOUR}` });
-  const cube = regionCube(geocube, R);
-  return { ...level, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
+  const R = REGIONS.find((x) => x.id === APPROACH.region), { level } = approachLevel({ name: APPROACH.name, ridden: false, waves: CERES_BAND.ambush, on: `On to ${HARBOUR}`, layout: COAST_COVE });
+  const cube = regionCube(geocube, R), L = spotted(level, CERES_SPOTS[APPROACH.id]);
+  // (its trees grown full, the realistic crown, not the airy young one: fewer and broader, so the crest sees the smoke)
+  return { ...L, glyphs: { ...L.glyphs, crowns: 'realistic' }, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
 }
 
 /** The world laid as Ceres: its regions its levels, a megaworld chain their ways, each region past the first shut until
@@ -348,40 +362,175 @@ export const ARTESIA_WARDROBE = deepFreeze({
   "sandrunner": {"name": "Sandrunner", "unlock": {"has": "ember-shard", "slice": "bag"}, "looks": {"underlayer": {"type": "outfit", "style": {"id": "designed", "dials": {"stylize": 0.4, "fit": 0.5, "coverage": 1, "ornament": 2}, "language": {"top": {"family": "woven", "sleeve": "long", "hem": "tunic", "fit": "eased"}, "bottom": {"family": "woven", "leg": "long", "cut": "wide", "fit": "eased"}, "outer": {"family": "woven", "sleeve": "threeQuarter", "hem": "midi", "open": true, "fit": "eased"}, "feet": "shoes", "tuck": false, "focal": "belt"}, "tones": {"Top": "#d8c39a", "Bottom": "#2e4a8a", "Outer": "#efe6d2", "Trim": "#e0a83a", "Button": "#e0a83a", "Buckle": "#e0a83a", "Leather": "#6a4a32", "Shoes": "#6a4a32"}}, "pieces": [{"kind": "sash", "colour": "accent"}, {"kind": "bands", "count": 1, "at": 0.72, "width": 0.08, "arc": 0.6, "standoff": 0.012, "thick": 0.003, "colour": "trim", "motif": "diamond", "motifColour": "#efe6d2", "motifMode": "emblem", "motifSize": 0.05}, {"kind": "wraps", "colour": "secondary"}, {"kind": "cloak", "colour": "#2e4a8a", "hood": {"worn": "up", "open": 20, "depth": "shallow", "point": "none"}, "wrap": 0.4, "hem": {"part": "torso", "run": 0.55}}], "intent": {"palette": {"base": "#d8c39a", "secondary": "#2e4a8a", "trim": "#e0a83a", "accent": "#a8322e", "leather": "#6a4a32", "metal": "#e0a83a"}, "symmetry": "symmetric"}, "laws": 4}, "colour": {"palette": {"Top": "#d8c39a", "Bottom": "#2e4a8a"}}, "hair": "none"}},
   // (the cast-out's, once Ramba falls: a dark hooded cloak lined in plum, off the arms so they swing outside it, a leather
   // jacket)
-  "exile": {"name": "Exile", "unlock": {"flag": "ramba-falls", "slice": "story"}, "opening": {"level": "coast-road", "until": "robe-off"}, "looks": {"underlayer": {"type": "outfit", "style": {"id": "designed", "dials": {"stylize": 0.35, "fit": 0.6, "coverage": 1, "ornament": 2}, "language": {"top": {"family": "knit", "sleeve": "long", "hem": "hip", "fit": "fitted"}, "bottom": {"family": "woven", "leg": "long", "cut": "tapered", "into": "boots", "fit": "fitted"}, "outer": {"family": "woven", "sleeve": "long", "hem": "hip", "open": true, "fit": "fitted", "cloth": "leather"}, "feet": "boots", "tuck": true, "focal": "belt"}, "tones": {"Top": "#3a3440", "Bottom": "#2a2430", "Outer": "#5a4434", "Trim": "#8a7a6a", "Button": "#8a7a6a", "Buckle": "#8a7a6a", "Leather": "#3a2a24", "Shoes": "#2a2024"}}, "pieces": [{"kind": "cloak", "colour": "secondary", "hem": "calf", "hood": {"worn": "up", "point": "short", "depth": "deep"}, "wrap": 0.55, "lining": "#6a3a5a", "arms": false}, {"kind": "belt", "at": "waist", "width": 2.2, "drop": 0.4, "tall": false, "buckle": true}, {"kind": "bracers", "colour": "leather"}], "intent": {"palette": {"base": "#5a4434", "secondary": "#2e2836", "trim": "#8a7a6a", "accent": "#6a3a5a", "leather": "#3a2a24", "metal": "#8a7a6a"}, "symmetry": "asymmetric", "side": "R"}, "laws": 4}, "colour": {"palette": {"Top": "#3a3440", "Bottom": "#2a2430"}}}},
+  "exile": {"name": "Exile", "unlock": {"flag": "ramba-falls", "slice": "story"}, "looks": {"underlayer": {"type": "outfit", "style": {"id": "designed", "dials": {"stylize": 0.35, "fit": 0.6, "coverage": 1, "ornament": 2}, "language": {"top": {"family": "knit", "sleeve": "long", "hem": "hip", "fit": "fitted"}, "bottom": {"family": "woven", "leg": "long", "cut": "tapered", "into": "boots", "fit": "fitted"}, "outer": {"family": "woven", "sleeve": "long", "hem": "hip", "open": true, "fit": "fitted", "cloth": "leather"}, "feet": "boots", "tuck": true, "focal": "belt"}, "tones": {"Top": "#3a3440", "Bottom": "#2a2430", "Outer": "#5a4434", "Trim": "#8a7a6a", "Button": "#8a7a6a", "Buckle": "#8a7a6a", "Leather": "#3a2a24", "Shoes": "#2a2024"}}, "pieces": [{"kind": "cloak", "colour": "secondary", "hem": "calf", "hood": {"worn": "up", "point": "short", "depth": "deep"}, "wrap": 0.55, "lining": "#6a3a5a", "arms": false}, {"kind": "belt", "at": "waist", "width": 2.2, "drop": 0.4, "tall": false, "buckle": true}, {"kind": "bracers", "colour": "leather"}], "intent": {"palette": {"base": "#5a4434", "secondary": "#2e2836", "trim": "#8a7a6a", "accent": "#6a3a5a", "leather": "#3a2a24", "metal": "#8a7a6a"}, "symmetry": "asymmetric", "side": "R"}, "laws": 4}, "colour": {"palette": {"Top": "#3a3440", "Bottom": "#2a2430"}}}},
 });
 
 /**
  * CERES'S BANDS: an action game's fodder, cut through in strings. Its goblins stand at 50 health (`hp`,
  * gameworld/foes.js: three cuts of her sword, a whole string, the forehand, the backhand and the overhead), the coast
  * road's ambush stands three and four more come after them, and each of Lagoona's fights with grunts stands two more of
- * them. Its elite is pinned (CERES_ELITE): the goblins' orc captain with his spiked staff, a patrol that mauls, whatever
- * the casting call would choose. Laid over the casting call (pitch-start.js).
+ * them, but a fight as written (`own`: the drowned ruins' captain and the two with him). Armed with the room's kit (ceresWorld's `arsenal`), a goblin's health is measured in the kit's strings
+ * (arsenal.js armLevel, foeHealth): one whole string, the same three cuts on the kit's scale; the 50 stands where the
+ * creator writes no arsenal. Its elite is pinned (CERES_ELITE): the goblins' orc captain with his spiked staff, a patrol that mauls, whatever
+ * the casting call would choose; the drowned ruins' captain the same orc at a mini-boss's rank (the map's `captain`). Laid over the casting call (pitch-start.js).
  */
-export const CERES_BAND = Object.freeze({ hp: 50, ambush: Object.freeze([3, 4]), more: 2 });
+// (and how they fight: as a band, foes.js readBand, on every level they stand on: two press in at a time, the rest
+// ringed round her and spaced, each aware of her within 20 m whichever way it faces, what one sees the fight sees; on
+export const CERES_BAND = Object.freeze({ hp: 50, ambush: Object.freeze([3, 4]), more: 2, band: Object.freeze({ attackers: 2, aware: 20, ring: 6 }) });
 export const CERES_ELITE = deepFreeze({ class: 'patrol', rank: 'elite', skin: { people: 'orc', gear: { right: { item: 'staff', style: 'grave', parts: { hilt: 'arm', end: 'spiked' }, laws: 2 } }, pack: { style: 'raiders', colourway: 'bone' } }, attack: 'maul', walk: 'march' });
 export function ceresBand(world) {
   const cast = world.foes ? Object.fromEntries(Object.entries(world.foes).map(([id, e]) => [id, e && e.skin?.people === 'goblin' && e.hp === undefined ? { ...e, hp: CERES_BAND.hp } : e])) : world.foes;
-  const foes = cast && cast.elite ? { ...cast, elite: structuredClone(CERES_ELITE) } : cast;
+  // (the elite pinned, and the drowned ruins' captain the same orc at a mini-boss's rank, Ramba shut in the lantern hung
+  // behind his shoulder: its light Ramba's blue, broken when the captain falls)
+  const foes = cast && cast.elite ? { ...cast, elite: structuredClone(CERES_ELITE), ...(cast.captain ? { captain: { ...structuredClone(CERES_ELITE), rank: 'miniboss', lantern: RAMBA.glow.colour } } : {}) } : cast;
   const R = REGIONS[0].id, L = world.levels?.[R], beats = L?.glyphs?.sketch?.scenario?.beats;
-  const more = Array.isArray(beats) ? beats.map((b) => (b.foes?.grunt && b.kind !== 'climax' ? { ...b, foes: { ...b.foes, grunt: b.foes.grunt + CERES_BAND.more } } : b)) : null;
-  const levels = more ? { ...world.levels, [R]: { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: more } } } } } : world.levels;
+  const more = Array.isArray(beats) ? beats.map((b) => (b.foes?.grunt && b.kind !== 'climax' && !b.own ? { ...b, foes: { ...b.foes, grunt: b.foes.grunt + CERES_BAND.more } } : b)) : null;
+  const levels0 = more ? { ...world.levels, [R]: { ...L, glyphs: { ...L.glyphs, sketch: { ...L.glyphs.sketch, scenario: { ...L.glyphs.sketch.scenario, beats: more } } } } } : world.levels;
+  // (each level's foes a band, unless it writes its own)
+  const banded = (id, LF) => (LF === undefined || (LF && typeof LF === 'object' && LF.band !== undefined) ? LF : { ...(LF === true ? {} : LF), band: { ...CERES_BAND.band } });
+  const levels = levels0 ? Object.fromEntries(Object.entries(levels0).map(([id, Lv]) => [id, Lv && Lv.foes !== undefined ? { ...Lv, foes: banded(id, Lv.foes) } : Lv])) : levels0;
   return { ...world, ...(foes ? { foes } : {}), ...(levels ? { levels } : {}) };
 }
 
+/**
+ * CERES AS AN ISLAND: the same kingdom, its regions round the capital rather than strung on a road. A mandala: the coast
+ * road where she lands and Lagoona on the island's rim, the three inland regions in a ring round the capital, each
+ * opening off Lagoona and still shut until the shard before it is held, and the Imperial City at its core: a CASTLE ON ITS MOUNTAIN (far-things.js `citadel`), the highest thing in
+ * the world, painted on every region's horizon at its bearing (style.horizon, far-horizon.js), so wherever she stands
+ * she sees where the story ends. Each region DENSE (world-map.js DENSE): no plains to ride across, and every block more
+ * to do than walk it (an ambush at its way in, a secret off it, its folk, its inn, cover round each fight).
+ *   ceresIsland(world, { slice? }) → the world laid so (ceresWorld's keys, its levels, megaworld and horizon as above);
+ *                        `slice` the zones built and played (CERES_SLICE by default: the coast road and Lagoona), the
+ *                        rest of the island on their horizons only (megaworld.js `slice`); null builds every zone
+ *   islandFolk(folk)   → CERES_FOLK on the island's maps (a town's named people at its block there)
+ */
+// (a region's blocks with no plains: the village, the road, the ruins, the town, the zone past it, the goal)
+const ISLAND_BLOCKS = [0, 1, 2, 5, 4, 6];
+/** The island's vertical slice: where she lands and the first region, played to its dragon; Athlan, Letzo, Khabar and
+ *  the citadel stand on its horizon, not yet built. */
+export const CERES_SLICE = f([APPROACH.id, REGIONS[0].id]);
+export const CERES_ISLAND = f({
+  // (its rise the island's highest, over the coast's ridges: read from a keep's alone it stood lower than the hills
+  // between, hidden from the coast road and Lagoona, where the walk begins)
+  far: f({ [REGIONS.at(-1).id]: f({ landmark: 'citadel', rise: 160, why: 'the capital on its mountain, the castle at the island\'s centre and its highest ground, seen over the coast\'s ridges from where she lands: where the story ends' }) }),
+});
+/**
+ * THE DROWNED RUINS (Lagoona's third block, the demo's end, world-map.js worldMapLevel `written`): the way in from the
+ * shore road on the west to the old temple floor at the block's heart, where the goblins' captain stands with two of
+ * his band (the captain carries Ramba in a lantern, the rescue's place); from the floor a stair of ways climbs a step a
+ * tile north-east to the ruins' top, 9 m over the floor, the lagoon town and the storm reef on its horizon; the way on
+ * leaves south. Rows north first.
+ */
+export const LAGOONA_RUINS = f({
+  rows: f(['. . . # .', '. . . # .', '# # # # .', '. . # . .', '. . # . .']),
+  height: f(['0 0 1 3 2', '0 0 1 2 2', '0 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0']),
+  top: f([0, 3]), say: 'The top of the drowned ruins',
+});
+/**
+ * SEEN, PINNED, GONE TO (a beat's `spot`, level/map-sketch.js): the places Ceres names under the reticle when she looks at
+ * them from afar, so each goal is seen before it is reached and pinned to be walked to: the goblins' camp below the
+ * coast road's crest (its smoke), the captain on the drowned ruins' temple floor (his lantern's blue), the ruins' top.
+ *   spotted(level, { [beat]: name }) → the level, its beats' `spot` written (a beat it does not hold refused)
+ */
+export const CERES_SPOTS = f({
+  [APPROACH.id]: f({ [APPROACH_BEATS.ambush]: "The goblins' camp" }),
+  [REGIONS[0].id]: f({ [RUINS_CAPTAIN]: 'The captain of the ruins', 'c-top': 'The top of the ruins' }),
+});
+export function spotted(level, spots) {
+  if (!spots) return level;
+  const sketch = level.glyphs.sketch, beats = sketch.scenario.beats;
+  for (const id of Object.keys(spots)) if (!beats.some((b) => b.id === id)) throw new Error(`ceres: no beat '${id}' to spot on ${level.name}`);
+  return { ...level, glyphs: { ...level.glyphs, sketch: { ...sketch, scenario: { ...sketch.scenario, beats: beats.map((b) => (spots[b.id] ? { ...b, spot: spots[b.id] } : b)) } } } };
+}
+/** the blocks a region writes on the island's map, by their letter there, and the band that stands with its captain */
+const ISLAND_WRITTEN = f({ [REGIONS[0].id]: f({ C: LAGOONA_RUINS }) });
+const ISLAND_CAPTAIN = f({ [REGIONS[0].id]: f({ grunt: 2 }) });
+/**
+ * THE DEMO'S ROUTE (a region the slice plays, `demo`): from the drowned ruins straight on to the storm reef and its dragon,
+ * the lagoon town and the reed flats left on the horizon. Its blocks the region's by their place in `R.blocks`: the
+ * harbour village, the shore road, the ruins, the reef (the goal, its dragon the climax, fought in its lair).
+ */
+export const ISLAND_DEMO = f({ [REGIONS[0].id]: f([0, 1, 2, 6]) });
+/** THE STORM REEF'S CAVE (a glyph level's `lair`, gameworld/lair.js): the storm drake's lair reached through a short cave
+ * under the reef, three goblins in its hall and a healing draught in the niche off it. */
+export const ISLAND_LAIR = f({ [REGIONS[0].id]: f({ run: f({ grunt: 3 }), find: 'healing draught' }) });
+export function islandRegionLevel(R, { geocube, demo = false } = {}) {
+  if (R.dragon !== undefined && !DRAGONS[R.dragon]) throw new Error(`ceres: ${R.id}'s dragon is one of ${Object.keys(DRAGONS).join(', ')}`);
+  const route = demo && ISLAND_DEMO[R.id] ? ISLAND_DEMO[R.id] : ISLAND_BLOCKS;
+  const { level } = worldMapLevel({ n: route.length - 2, plains: 0, dense: true, town: 'storybook', names: route.map((j) => R.blocks[j]), opening: false, ...(R.dragon ? { climax: { [dragonKind(R.dragon)]: 1 } } : {}),
+    ...(ISLAND_WRITTEN[R.id] ? { written: ISLAND_WRITTEN[R.id] } : {}), ...(ISLAND_CAPTAIN[R.id] ? { captain: ISLAND_CAPTAIN[R.id] } : {}) });
+  const cube = regionCube(geocube, R);
+  const L = spotted(level, CERES_SPOTS[R.id]);
+  return { ...L, ...(ISLAND_LAIR[R.id] ? { glyphs: { ...L.glyphs, lair: structuredClone(ISLAND_LAIR[R.id]) } } : {}), name: R.name, style: { hour: R.hour, ...(cube ? { geocube: cube } : {}) } };
+}
+/** The folk on the island's maps: each region's town's named people at its block there (D), its village's as they were;
+ * a region on the demo's route (`demo`, its ids) has no town, so its town's folk and the errands they give or take are
+ * not there. */
+export const islandFolk = (folk, demo = []) => {
+  const gone = (k) => demo.some((id) => k === `${id}/F`);
+  const named = Object.fromEntries(Object.entries(folk.named).filter(([k]) => !gone(k)).map(([k, v]) => [k.replace(/\/F$/, '/D'), v]));
+  // (an errand on such a region stands only if everyone it names is in its village)
+  const here = (q) => !demo.includes(q.where) || [q.giver, ...(q.steps ?? []).map((x) => x.talk)].every((w) => !w || named[`${q.where}/A`]?.[w]);
+  return { ...folk, named, ...(Array.isArray(folk.sidequests) && demo.length ? { sidequests: folk.sidequests.filter(here) } : {}) };
+};
+export function ceresIsland(world = {}, { slice = CERES_SLICE } = {}) {
+  const W = ceresWorld(world), geocube = W.style?.geocube;
+  // (the named folk of each region's town, at its block on the island's maps: the town comes before the zone past it,
+  // no plains between, so a chain's F is the island's D)
+  // (the slice's regions on the demo's route, ISLAND_DEMO)
+  const demo = slice ? REGIONS.filter((R) => slice.includes(R.id) && ISLAND_DEMO[R.id]).map((R) => R.id) : [];
+  const folk = W.characters?.folk?.named ? islandFolk(W.characters.folk, demo) : null;
+  const levels = { ...W.levels, ...Object.fromEntries(REGIONS.map((R) => [R.id, islandRegionLevel(R, { geocube, demo: demo.includes(R.id) })])) };
+  const gates = W.megaworld.gates;
+  const { links: _k, start: _s, topology: _t, ...kept } = W;
+  return stampMegaworld({
+    ...kept, levels,
+    ...(folk ? { characters: { ...W.characters, folk } } : {}),
+    style: { ...(W.style ?? {}), horizon: W.style?.horizon ?? true },
+    megaworld: { shape: 'mandala', rings: [[APPROACH.id], [REGIONS[0].id], REGIONS.slice(1, -1).map((R) => R.id), [REGIONS.at(-1).id]], gates, far: { ...CERES_ISLAND.far }, ...(slice ? { slice: [...slice] } : {}) },
+    ...(W.brief?.worldMap ? { brief: { ...W.brief, worldMap: { ...W.brief.worldMap, blocks: levels[REGIONS[0].id].glyphs.plan.route.length } } } : {}),
+  });
+}
+
+// CERES'S LOOK: its land drawn in the seventh generation (era/eras.js gen-7, the form render: its rock, its grass, its
+// sky and water as material under the cube's light), its people as the sixth draws them, anime, their light baked into
+// them (characters.js `direction.light: 'baked'`), with no ink round them: unlined, the baked anime bodies on the form's
+// land read as one soft pastel look; the creator's own era and direction win (`outline: true` inks them)
+export const CERES_ERA = 'gen-7';
+// CERES'S START SCREEN (game/play-front.js, the light shell's front): an attract screen first, any key or button; then
+// the title, Artesia posed large on the hero-pose card (game/front-stage.js: a picture baked at export, so the screen is
+// up before any level loads) with the game's name set huge behind her, its tagline, and its menu; New Game plays the
+// opening. The creator's own front wins
+export const CERES_FRONT = Object.freeze({
+  press: 'Press any key',
+  tagline: 'Free the bound dragons of Ceres',
+  menu: Object.freeze(['continue', 'play', 'levels', 'options', 'credits']),
+  credits: Object.freeze({}),
+  end: Object.freeze({ text: 'The storm drake is free' }),
+  stage: Object.freeze({ composition: 'hero-pose', subjects: Object.freeze(['hero']) }),
+});
+const eraCube = (G) => (G === undefined || G === null ? G : typeof G === 'string' ? { from: G, era: CERES_ERA } : G.era === undefined ? { ...G, era: CERES_ERA } : G);
 export function ceresWorld(world = {}) {
-  const geocube = seededCube(world);
+  const geocube = eraCube(seededCube(world));
   const levels = { [APPROACH.id]: ceresApproach({ geocube }), ...Object.fromEntries(REGIONS.map((R, i) => [R.id, regionLevel(R, i, { geocube })])) };
   const gates = Object.fromEntries(REGIONS.slice(1).map((R, i) => { const prev = REGIONS[i]; return [R.id, prev.shard ? { key: prev.shard, keyAt: prev.id } : {}]; }).filter(([, g]) => g.key));
   const { levels: _l, links: _k, start: _s, megaworld: _m, ...kept } = world;
   return stampMegaworld({
     ...kept, ...(geocube !== world.style?.geocube ? { style: { ...world.style, geocube } } : {}), levels,
-    // (Rhayu in the cast, his moments and the quest they make, where the world has its people: the creator's own win;
+    // (her arsenal the practice room's: the feel's kit (combos.js ARTESIA_ARSENAL: the sword's cuts and its held spin,
+    // the ward, the bow), so every level plays what the room plays; the creator's own arsenal wins)
+    arsenal: world.arsenal ?? 'auto',
+    // (her ward held back for Ramba: no guard until the old soldier is freed from the goblin chief's lantern and gives it
+    // back, `freed-ramba`, so the coast road and the way to the drowned ruins are fought with the sword alone; Amara,
+    // freed later in Letzo's ice, brings back her magic; the creator's own loadout wins)
+    loadout: world.loadout ?? { held: { guard: RAMBA.joins } },
+    // (the cast, the story and its quest, where the world has its people (Rhayu parked, in none): the creator's own win;
     // and the heroine's wardrobe on a hero the run makes, ARTESIA_WARDROBE, never on an adopted row)
-    ...(world.characters ? { characters: { ...world.characters, ...(world.characters.hero && world.characters.hero.wardrobe === undefined && !world.characters.hero.ref ? { hero: { ...world.characters.hero, wardrobe: ARTESIA_WARDROBE } } : {}), ...(world.characters.direction ? { direction: { outline: true, ...world.characters.direction } } : {}), cast: { rhayu: RHAYU, casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
+    ...(world.characters ? { characters: { ...world.characters, ...(world.characters.hero && world.characters.hero.wardrobe === undefined && !world.characters.hero.ref ? { hero: { ...world.characters.hero, wardrobe: ARTESIA_WARDROBE } } : {}), ...(world.characters.direction ? { direction: { light: 'baked', ...world.characters.direction } } : {}), cast: { casval: CASVAL, olric: OLRIC, ramba: RAMBA, amara: AMARA, ...(world.characters.cast ?? {}) }, folk: world.characters.folk ?? CERES_FOLK }, story: world.story ?? CERES_STORY, quests: world.quests ?? CERES_QUESTS } : {}),
     // (the interface in the world's own look, with no vignette over play: the storybook preset darkens the screen's
     // edges whenever the HUD is up, and in an action game it is always up)
     ui: { ...(world.ui ?? {}), theme: world.ui?.theme ?? { from: 'world', overlay: 'none' } },
+    front: world.front ?? structuredClone(CERES_FRONT),
     // (Seimos, on every ridden page: a region's plains)
     mounts: world.mounts ?? [{ coat: CERES.steed.coat, name: CERES.steed.name, call: true }],
     // (the approach first, its way on open: the road into Lagoona)

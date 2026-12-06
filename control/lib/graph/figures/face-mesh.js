@@ -371,6 +371,12 @@ function planeKey(normal, c0, distQ) {
 // camera distance (the trade is a slightly wider hairline where unrelated faces share an edge).
 const STAGGER_EPS = 5e-4;
 
+// The most steps a stack climbs. Overlap is read off footprint bounds, so on a surface tiled in rings or at a slant (a
+// cave's round floor, a turned plaza) each tile's bounds overlap its neighbour's, and an uncapped stagger climbs a step a
+// tile across the whole surface: thousands of hairs, metres in all (a lair's flat floor rose 3 m into a bowl no foot
+// could climb into). Real stacks (a decal on a floor, a mark on the decal) are a few deep; past this they share its step.
+const STAGGER_MAX = 6;
+
 // Two in-plane axes for a unit normal — a stable basis to project a face's footprint into 2D.
 function planeBasis(n) {
   const ref = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
@@ -432,6 +438,7 @@ export function decollideFaces(faces = [], { eps = STAGGER_EPS } = {}) {
     if (!list) { list = []; buckets.set(key, list); }
     let ord = 0; // one step above the highest face this one actually overlaps (0 if it overlaps none)
     for (const placed of list) if (aabbOverlap(aabb, placed.aabb, tol)) ord = Math.max(ord, placed.ord + 1);
+    ord = Math.min(ord, STAGGER_MAX);
     list.push({ aabb, ord });
     if (ord === 0) return f; // tiles/touches/first-on-plane → byte-for-byte unchanged
     const lift = ord * faceScale(c) * eps;

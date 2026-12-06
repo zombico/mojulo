@@ -1,7 +1,7 @@
 // THE LOADOUT (carried.js): what the hero carries of the arsenal. One kit with two melee weapons and a sidearm, chosen
 // from the templates in code: the carried weapons in slot order, a pick over the start, a world with no loadout unchanged.
 import { describe, it, expect } from 'vitest';
-import { readLoadout, loadoutOf, carriedOf, LOADOUT_SLOTS } from './carried.js';
+import { readLoadout, loadoutOf, carriedOf, heldGear, LOADOUT_SLOTS } from './carried.js';
 import { TEMPLATE_ARSENALS } from './combos.js';
 import { armLevel } from './arsenal.js';
 import { GAMEWORLD_KEYS } from './world.js';
@@ -34,6 +34,15 @@ describe('the loadout', () => {
     expect(all.entities[0].rule.weapons.length).toBe(A.weapons.length);
     expect(one.entities[0].rule.weapons.length).toBe(1);
     expect(JSON.stringify(armLevel({ arsenal: KIT, loadout: undefined }, M))).toBe(JSON.stringify(all));
+  });
+  it('holds gear back on a story flag (`held`), changing nothing of what is carried', () => {
+    const G = { loadout: { held: { guard: 'freed-amara' } } };
+    expect(readLoadout(G.loadout, A)).toBe(G.loadout);
+    expect(heldGear(G)).toEqual({ guard: 'freed-amara' });
+    expect(heldGear({})).toBeNull();
+    expect(loadoutOf(G, A)).toBeNull();
+    expect(carriedOf(G, A)).toBe(A);
+    for (const [bad, says] of [[{ held: {} }, /held is \{ guard/], [{ held: { glider: 'x' } }, /held has no 'glider'/], [{ held: { guard: 'Freed Amara' } }, /held\.guard is a story flag/]]) expect(() => readLoadout(bad, A)).toThrow(says);
   });
   it('says what it takes', () => {
     for (const [bad, says] of [[[], /is \{ slots/], [{ gear: 1 }, /has no 'gear'/], [{ slots: { melee: 0 } }, /slots is/], [{ start: { melee: [W1, W1] } }, /each once/], [{ start: { melee: ['axe'] } }, /no weapon of the arsenal/], [{ slots: { melee: 1 }, start: { melee: [W1, W2] } }, /for 1 slot/], [{ start: { sidearm: 'cannon' } }, /sidearm is/]]) expect(() => readLoadout(bad, A), JSON.stringify(bad)).toThrow(says);

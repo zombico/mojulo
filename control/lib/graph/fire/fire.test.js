@@ -273,3 +273,23 @@ describe('a steady fire', () => {
     expect(fireChannelScript(firePageChannel(plain))).not.toContain('kk[i] + (__fireK.light');
   });
 });
+
+// A PLUME (a source's `plume`): a camp's smoke a column seen over the trees from afar; the page draws it beside the
+// kernel's own puffs, and a page with none carries none of it
+import { FIRE_PLUME } from './fire.js';
+describe('a plume', () => {
+  it('stands its smoke a column as tall as asked, rising and thinning out at the top; none, nothing changes', () => {
+    expect(validateFire({ sources: [{ kind: 'campfire', at: [0, 0, 0], plume: 18 }] })).toEqual([]);
+    expect(validateFire({ sources: [{ kind: 'campfire', at: [0, 0, 0], plume: FIRE_PLUME.max + 1 }] })[0]).toMatch(/plume must be metres/);
+    const R = resolveFire({}, [{ kind: 'campfire', at: [0, 0, 0], plume: 18 }]), plain = resolveFire({}, [{ kind: 'campfire', at: [0, 0, 0] }]);
+    expect(R.sources[0].plume).toBe(18); expect(plain.sources[0]).not.toHaveProperty('plume');
+    const page = fireChannelScript(firePageChannel(R));
+    expect(page).toContain('function __firePlume(K)');
+    expect(fireChannelScript(firePageChannel(plain))).not.toContain('__firePlume');
+    // (the column, run: puffs climbing to the plume's height above the flame, none past it)
+    const plume = new Function(`${page.slice(page.indexOf('const __FPL'), page.indexOf('const __fireK ='))};return __firePlume;`)();
+    const K = plume(fireKernel(firePageChannel(R), null, null));
+    const zs = []; const sm = K.smoke(0, 30); for (let o = 0; o + 4 < sm.length; o += 5) zs.push(sm[o + 2]);
+    expect(Math.max(...zs)).toBeGreaterThan(12); expect(Math.max(...zs)).toBeLessThanOrEqual(18 + R.sources[0].L + 0.5);
+  });
+});

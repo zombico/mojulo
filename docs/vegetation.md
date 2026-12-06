@@ -388,7 +388,9 @@ stage says `crowns: { form: 'realistic', flock: false }`.
   tree's (`grain`, written into its material's source, so a tree's source is as it was), and none of its leaf-card
   clumps are kept. The rosette (hosta, fern) and the needled habits keep their own look.
 - **Where it is drawn.** `crowns` is read by form/flora-read.js `readCrowns` for a geocube's path and town (their stage),
-  its `geotown` and its `geocity` (their street trees, a geocity's composed towns too). A geotown or a geocity plants its
+  its `geotown` and its `geocity` (their street trees, a geocity's composed towns too), and a glyph map's tiles (the map
+  level's `crowns`, or a gameworld glyph level's: era/geocube.js `SCENE_STAGE_WORDS` is what a scene and a map both hand
+  their stage, so the map's plants carry the one reading). A geotown or a geocity plants its
   own trees where it found them room, `plants.apart: false`: none moved or shrunk by the stage's trees-apart rule, a
   realistic one still raised to its headroom, and a geotown's room is measured by the realistic crown's own reach. A
   realistic tree stands at its scene's own height (no re-ranking into its species' range), so a residential street is

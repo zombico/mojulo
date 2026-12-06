@@ -45,6 +45,10 @@
  *                                         after another (a scenario beat's `after`) minted asleep, its cues waking it; the foes' figures and
  *                                         entities, and a hittable pilot (`hurt`: what a foe's touch takes off its body's
  *                                         own hp, onBody's); null when nothing stands
+ *   BAND, readBand(b, at)               → a level's band (`levels.<id>.foes.band`: true or { attackers?, aware?, ring?,
+ *                                         faces? }): how its foes fight as one, below
+ *   bandFaces(G, level, entities)       → the entities with the band's foes turned to the one it holds (`faces`, a cast
+ *                                         member the story stands among them), or as they were
  *   stompOf(G)                          → the hero's stomp where foes stand: { low, high, blow, mercy }
  *   withFoeWin(G, level, ends, mechanics)   → a stage won by clearing it: its exit's reach replaced by every foe on it down
  *   withFoeHits(mechanics)              → a level's mechanics with the hero's hp taking each hit (fail-on-death `hits`):
@@ -55,6 +59,7 @@
  *
  * Pure and deterministic: no dice (a foe's place is its beat's).
  */
+import { sliceOf } from './megaworld.js';
 import { vehicleEntity, bossRule, bossMind } from '../boss/stand.js';
 import { DRAGONS, DRAGON_RISE, dragonBoss } from '../boss/dragons.js';
 import { VEHICLES } from '../boss/vehicles.js';
@@ -90,12 +95,13 @@ import { fieldOf } from './casting.js';
 import { settingOfGame } from './cast-setting.js';
 import { rowFoe } from './hero-rows.js';
 import { FOE_WALKS } from './foe-families.js';
+import { struckBody, struckMoves, solidOf, foeCollide } from './struck.js';
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
-const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon', 'downs', 'hp'];
+const ENTRY_KEYS = ['class', 'rank', 'skill', 'skin', 'attack', 'also', 'walk', 'vanish', 'states', 'summons', 'pair', 'becomes', 'vehicle', 'dragon', 'downs', 'hp', 'lantern'];
 // the entry as the foe resolver takes it (its disposal is the gameworld's: vanish.js; what it calls, the bestiary's; a
 // boss of the boss shelf it stands as, its own)
-const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, walk, hp, ...spec }) => spec;
+const specOf = ({ vanish, states, summons, pair, becomes, vehicle, dragon, walk, hp, lantern, ...spec }) => spec;
 /** A foe that stands as a BOSS OF THE BOSS SHELF (`vehicle`: a row of boss/vehicles.js drawn as a beast, the hydra; or
  * `dragon`: one of boss/dragons.js, its fight on four legs and then risen): the director fights it
  * (worlds/controllable/boss.js), its figure built by the page (gameworld/beast-boss.js), its own class and skin only what
@@ -153,7 +159,7 @@ function readSummons(v, at, id, F) {
   if (v.bound !== undefined && typeof v.bound !== 'boolean') throw new Error(`${at}.bound is true (they fall with it) or false (they fight on)`);
   return { foe: v.foe, ...(v.count !== undefined ? { count: v.count } : {}), ...(v.bound !== undefined ? { bound: v.bound } : {}) };
 }
-const LEVEL_KEYS = ['from', 'count', 'win', 'density'];
+const LEVEL_KEYS = ['from', 'count', 'win', 'density', 'band'];
 /** ENEMY DENSITY, a trail's: foes per free beat of a stage (its beats but the trailhead and the exit), as a number 0 … 4
  * or a word; per trail node as { <node>: density }, a node it does not name standing the even one. Below one the beats
  * are skipped evenly, above it the extra foes stand round a beat (as `count` laps them). `count` is a total, density a
@@ -199,7 +205,9 @@ export function readBestiary(F) {
     // (how it walks, a person's or a kin's: one of the walk styles, gameworld/foe-families.js FOE_WALKS)
     if (e.walk !== undefined && !FOE_WALKS[e.walk]) throw new Error(`${at}.walk is how it walks: ${Object.keys(FOE_WALKS).join(', ')}`);
     if (e.hp !== undefined && !(Number.isFinite(e.hp) && e.hp > 0 && e.hp <= 100000)) throw new Error(`${at}.hp is its health as the game plays it, a number over 0`);
-    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.downs !== undefined ? { downs: e.downs } : {}), ...(e.hp !== undefined ? { hp: e.hp } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.walk !== undefined ? { walk: e.walk } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) };
+    // (a LANTERN hung behind its shoulder, the light in it this colour: scene/channels/controllable/lantern.js)
+    if (e.lantern !== undefined && !(typeof e.lantern === 'string' && /^#[0-9a-f]{6}$/i.test(e.lantern))) throw new Error(`${at}.lantern is the colour of the light in a lantern hung behind its shoulder ('#rrggbb')`);
+    out[id] = { class: e.class, ...(e.rank !== undefined ? { rank: e.rank } : {}), ...(e.skill !== undefined ? { skill: e.skill } : {}), ...(e.skin !== undefined ? { skin: e.skin } : {}), ...(e.attack !== undefined ? { attack: e.attack } : {}), ...(e.downs !== undefined ? { downs: e.downs } : {}), ...(e.hp !== undefined ? { hp: e.hp } : {}), ...(e.also !== undefined ? { also: e.also } : {}), ...(e.walk !== undefined ? { walk: e.walk } : {}), ...(e.vehicle !== undefined ? { vehicle: e.vehicle } : {}), ...(e.dragon !== undefined ? { dragon: e.dragon } : {}), ...(vanish !== undefined ? { vanish } : {}), ...(states !== undefined && Object.keys(states).length ? { states } : {}) , ...(e.lantern !== undefined ? { lantern: e.lantern } : {}) };
   }
   // (what a summoner calls: read once every entry is known)
   for (const [id, e] of Object.entries(F)) {
@@ -244,11 +252,56 @@ export function readLevelFoes(LF, bestiary, at) {
     if (isObj(LF.density)) { if (!Object.keys(LF.density).length) throw new Error(`gameworld: ${at}.foes.density is a rate or { <trail node>: rate }, at least one node`); for (const [n, v] of Object.entries(LF.density)) readRate(v, `${at}.foes.density.${n}`); }
     else readRate(LF.density, `${at}.foes.density`);
   }
-  return { from: [...from], ...(LF.count !== undefined ? { count: LF.count } : {}), ...(LF.win !== undefined ? { win: LF.win } : {}), ...(LF.density !== undefined ? { density: LF.density } : {}) };
+  return { from: [...from], ...(LF.count !== undefined ? { count: LF.count } : {}), ...(LF.win !== undefined ? { win: LF.win } : {}), ...(LF.density !== undefined ? { density: LF.density } : {}), ...(LF.band !== undefined ? { band: readBand(LF.band, `${at}.foes.band`) } : {}) };
 }
 
-export function fieldedIds(G) {
+/**
+ * A BAND (`levels.<id>.foes.band`): a level's foes fighting as one, so a crowd never swamps the hero. Each fight (a
+ * scenario beat's foes, or the level's where its foes name no beat) is a group (worlds/controllable/group.js): only
+ * `attackers` of it press in at a time (its attack tokens, dealt to those nearest the hero), the rest holding a ring
+ * round her at `ring` metres, spaced apart, until one falls and the next comes in; each is aware of her all round
+ * within `aware` metres (mind.js `near`: whichever way it faces, a clear line still needed), and what one sees the whole
+ * fight sees (`shareSight`). Unwoken, a fight holds where it stands. `faces`: a cast member the story stands among them
+ * (a merchant they hold), each foe within twice the ring of it turned to it as the level starts. `true` is the band's
+ * defaults; absent, every foe its own mind, as it always was.
+ */
+export const BAND = Object.freeze({ attackers: 2, aware: 20, ring: 6 });
+const BAND_KEYS = ['attackers', 'aware', 'ring', 'faces'];
+export function readBand(b, at) {
+  if (b === true) return { ...BAND };
+  if (!isObj(b)) throw new Error(`gameworld: ${at} is true (the band's defaults: ${JSON.stringify(BAND)}) or { ${BAND_KEYS.join('?, ')}? }`);
+  for (const k of Object.keys(b)) if (!BAND_KEYS.includes(k)) throw new Error(`gameworld: ${at}.${k} is not a band's setting (${BAND_KEYS.join(', ')})`);
+  if (b.attackers !== undefined && !(Number.isInteger(b.attackers) && b.attackers >= 1)) throw new Error(`gameworld: ${at}.attackers is how many press in at a time, a whole number from 1`);
+  for (const k of ['aware', 'ring']) if (b[k] !== undefined && !(Number.isFinite(b[k]) && b[k] > 0)) throw new Error(`gameworld: ${at}.${k} is metres, over 0`);
+  if (b.faces !== undefined && !(typeof b.faces === 'string' && b.faces)) throw new Error(`gameworld: ${at}.faces is a cast member's id`);
+  return { ...BAND, ...b };
+}
+/** A band's conduct on each of a stage's foes (stood by hostileCast): each fight a group, each foe aware all round. */
+function bandEntities(entities, band, level, beatOf) {
+  return entities.map((e) => {
+    if (e.team !== 'foes' || !e.rule?.mind || e.rule.mind.group !== undefined) return e;
+    const id = `band-${level}-${beatOf[e.id] ?? 'level'}`;
+    const group = { id, plan: [{ pattern: 'encircle', radius: band.ring }], attackers: band.attackers, shareSight: true, travel: 'hold', spacing: 2.5 };
+    return { ...e, rule: { ...e.rule, mind: { ...e.rule.mind, group }, near: { r: band.aware, back: 0 }, sightRange: Math.max(e.rule.sightRange ?? 0, band.aware) } };
+  });
+}
+/** The band's foes turned to the one it holds (its `faces`, a cast member stood among them), as the level starts. */
+export function bandFaces(G, level, entities) {
+  const LF = G.levels?.[level]?.foes, who = isObj(LF) && isObj(LF.band) ? LF.band.faces : undefined;
+  const held = who ? entities.find((e) => e.id === who) : null;
+  if (!held) return entities;
+  const q = held.transform.pos, near = 2 * readBand(LF.band, `levels.${level}.foes.band`).ring;
+  return entities.map((e) => {
+    if (e.team !== 'foes' || !e.transform?.pos) return e;
+    const p = e.transform.pos, dx = q[0] - p[0], dy = q[1] - p[1];
+    return Math.hypot(dx, dy) <= near ? { ...e, transform: { ...e.transform, heading: r3(Math.atan2(dy, dx)) } } : e;
+  });
+}
+
+export function fieldedIds(G0) {
   const used = new Set();
+  // (only the levels built: a megaworld's slice leaves the rest on the horizon, their foes never met)
+  const cut = sliceOf(G0.megaworld), G = cut ? { ...G0, ids: G0.ids.filter((id) => cut.has(id)), levels: Object.fromEntries(Object.entries(G0.levels).filter(([id]) => cut.has(id))) } : G0;
   for (const id of G.ids) { const LF = G.levels[id].foes; if (LF !== undefined) for (const f of readLevelFoes(LF, G.foes, `levels.${id}`).from) used.add(f); }
   // (and what a level's wave gauntlet wakes: gauntlet.js)
   for (const f of gauntletIds(G)) used.add(f);
@@ -382,7 +435,14 @@ const walkedOn = (F) => {
   return F.clips?.turn && !F.clips.walk ? { ...F, clips: { ...F.clips, walk: F.clips.turn } } : F;
 };
 
-function figureFor(G, C, part, id, eid, entry, f, { ref = null, figure = null } = {}) {
+// (a foe that carries a LANTERN behind its shoulder, its entry's `lantern`: its figure says it, behind the shoulder away
+// from its weapon hand, and the page hangs it)
+function figureFor(G, C, part, id, eid, entry, f, opts = {}) {
+  const had = part.figures[id], out = figureFor0(G, C, part, id, eid, entry, f, opts);
+  if (entry.lantern && !had && part.figures[id]) part.figures[id] = { ...part.figures[id], lantern: { colour: entry.lantern, side: entry.skin?.gear?.right ? 'L' : 'R' } };
+  return out;
+}
+function figureFor0(G, C, part, id, eid, entry, f, { ref = null, figure = null } = {}) {
   // (and a thrower's THROW, a card's: its `throw` state the throw it was made with, foes/attacks.js; worlds/controllable/mind.js
   // plays it before its round leaves)
   const throwWord = isThrow(f.attack.way) ? f.attack.way : null;
@@ -465,7 +525,11 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   // A DRAGON (`dragon`): a human boss of the director's, its fight boss/dragons.js's, its body on four legs its primary
   // form and its rise the risen form's figure swapped onto it (both built on the page, `dragon`, world-scene.js); its
   // class's rule moving it between its moves but never its class's weapon (its idioms are all it does: a dragon swings
-  // no sword); `more.arena` ({ center, r }) the ground its rise's event burns
+  // no sword); `more.arena` ({ center, r }) the ground its rise's event burns; `more.room` the span it is kept to (no move
+  // till the pilot is in it, worlds/controllable/boss.js) and `more.guard` the metres from where it stands it guards (a
+  // target farther is not its business, mind.js: a lair's cave run, lair.js); `more.counts` each of its blows that lands a
+  // hit (the level's hp takes it, worlds/controllable/boss.js `counts`: a lair's); `more.meet` off the HUD till the pilot
+  // first comes into its room
   if (typeof p.entry.dragon === 'string') {
     const id = p.entry.dragon, fig = p.eid ? `foe-${p.eid}` : p.id, risen = `${fig}-risen`, row = dragonBoss(id), T = tune ?? {};
     part.figures[fig] = { dragon: { id, form: 'primary' } };
@@ -473,8 +537,8 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     const { loadout: _lo, meleeCombo: _mc, meleeSeek: _ms, ...moving } = f.entity.rule;
     const e = {
       id: p.id, team: T.team ?? 'foes',
-      rule: { ...moving, standoff: DRAGON_BODY.standoff, collideHeight: DRAGON_BODY.height, collideRadius: DRAGON_BODY.radius, boss: bossRule(row, { seed: 1, first: 2.5, figures: { [DRAGON_RISE.look]: risen }, ...(more.arena ? { arena: { ...more.arena } } : {}) }), mind: { ...(f.entity.rule.mind ?? {}), ...bossMind(row), rank: 'boss' } },
-      body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: DRAGON_BODY.radius, egg: { ...DRAGON_BODY.egg }, hpBar: 'none' },
+      rule: { ...moving, standoff: DRAGON_BODY.standoff, collideHeight: DRAGON_BODY.height, collideRadius: DRAGON_BODY.radius, boss: { ...bossRule(row, { seed: 1, first: 2.5, figures: { [DRAGON_RISE.look]: risen }, ...(more.arena ? { arena: { ...more.arena } } : {}) }), ...(more.room ? { room: [...more.room] } : {}), ...(more.counts ? { counts: true } : {}), ...(more.meet ? { meet: true } : {}) }, ...(more.guard ? { post: [...p.at], guardRadius: more.guard } : {}), mind: { ...(f.entity.rule.mind ?? {}), ...bossMind(row), rank: 'boss', ...(more.guard ? { motivation: 'guard' } : {}) } },
+      body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: DRAGON_BODY.radius, egg: { ...DRAGON_BODY.egg }, hpBar: 'none', ...struckBody(G) },
       transform: { pos: p.at, heading: p.heading ?? 0 },
     };
     part.entities.push(e);
@@ -491,6 +555,8 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
   // page builds each body its own rig from one pack; a game's own figure, made per body, keeps the body's name)
   const fig = !figure && p.eid ? `foe-${p.eid}` : p.id;
   const b = figureFor(G, C, part, fig, p.eid, p.entry, f, { ref, figure });
+  // (a STRUCK game's foe reels on its hit, never its broken guard: gameworld/struck.js struckMoves)
+  if (part.figures[fig]) part.figures[fig] = struckMoves(G, part.figures[fig]);
   // its MODES (`becomes`): each a figure of its own on the same stick figure, its health and its class's rule; only the
   // last, layer 0, dies (worlds/controllable/vanish.js), so the death is the last's
   const B = G ? bestiaryOf(G) : null, chain = B && p.eid && p.entry.becomes !== undefined ? modeChain(B, p.eid) : null;
@@ -522,7 +588,7 @@ export function standFoe(G, part, p, { ref = null, figure = null, more = {}, tun
     // (its hp bar over it only while the hero targets it, clear of its body: the World page's foe bars)
     // (and a rim of light round it while it is the one targeted, in the world's accent: the page's target rim)
     // (its base STATES, born in: foes/states.js, carried by layer 0 and so by every mode it wears)
-    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', targetRim: C.rim, ...(gaitRouted(G) ? { targetRimOn: 'lock' } : {}), ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...(T.body || {}) },
+    body: { type: 'figure-rig', figure: fig, hittable: true, hp: f.toll.hp, poise: 2, radius: b.rule.collideRadius, egg: b.egg, hpBar: 'target', targetRim: C.rim, ...(gaitRouted(G) ? { targetRimOn: 'lock' } : {}), ...(f.scale !== 1 ? { scale: f.scale } : {}), vanish: vanishOf(G, last), ...(modes ? { modes } : {}), ...(p.entry && p.entry.states ? { born: stateBirth(p.entry.states, { height: 2 * b.egg.cz }) } : {}), ...struckBody(G), ...(solidOf(G) ? { collide: foeCollide(b.rule.collideRadius, 2 * b.egg.cz) } : {}), ...(T.body || {}) },
     transform: { pos: p.at, heading: p.heading },
     ...(more.dormant ? { dormant: true } : {}),
     // (one kept away until it is brought, and where it may be set down then: the law's police, levels.js policeCast)
@@ -588,6 +654,9 @@ export function hostileCast(G, level, ends, { refs, hero = true, hurt = null, ra
       e.transform = wait ? { ...e.transform, pos: [RAIL.back, at[1], r3(at[2] - RAIL.drop)], heading: 0 } : { ...e.transform, pos: at };
     }
   }
+  // (a BAND: each fight a group, each foe aware all round, readBand)
+  const band = readLevelFoes(G.levels[level].foes, G.foes, `levels.${level}`).band;
+  if (band) entities.splice(0, entities.length, ...bandEntities(entities, band, level, Object.fromEntries(P.filter((p) => p.beat).map((p) => [p.id, p.beat]))));
   // the hero takes their hits: hittable (a person's egg over its feet, or under the eye a first-person walker walks at);
   // a hero with legs stomps them (worlds/controllable/foe.js)
   const pilot = { ...(hero ? { rule: { stomp: { ...stompOf(G), ...(hurt > 0 ? { hurt } : {}) } } } : {}), body: { hittable: true, radius: 0.5, egg: { ...PERSON, cz: hero ? PERSON.c : PERSON.c - 1.7 } } };
@@ -629,6 +698,16 @@ export function withFoeHits(mechanics, { bar = false } = {}) {
   const death = { kind: 'fail-on-death', startHp: LEVEL_GOAL.hp, hits: LEVEL_GOAL.hit, ...(bar ? { bar: true } : {}) };
   return [...mechanics.slice(0, -1), death, ...mechanics.slice(-1)];
 }
+
+/** A BOSS'S BLOW, weighed: what each of a counting boss's blows (`counts`) that lands on the hero takes of the level's
+ * hp, twice a foe's touch (LEVEL_GOAL.hit, `bossBlowCost()`), so a boss is felt as the worst thing in the level. `bossBlow(player, boss)`
+ * the bus reaction that takes the rest over the touch the hit already cost (fail-on-death's `hits`), matched on the
+ * boss that dealt it (the hit's `by`); and its ENTRANCE, `bossEntrance(boss)`: its name as a banner the first time the
+ * pilot comes into its room (a boss MET there, `meet`: worlds/controllable/boss.js `boss:met:<id>`). */
+// (read when asked, not as the module loads: quick.js, which holds LEVEL_GOAL, imports this module in turn)
+export const bossBlowCost = () => 2 * LEVEL_GOAL.hit;
+export function bossBlow(player, boss) { return { on: `hit:${player}`, match: { by: boss.id }, do: 'inc', var: 'hp', by: -(bossBlowCost() - LEVEL_GOAL.hit), min: 0 }; }
+export function bossEntrance(boss) { return { on: `boss:met:${boss.id}`, text: boss.rule.boss.name, slot: 'center', ttl: 2.6 }; }
 
 /** The TARGET RIM's colour (the World page's rim of light round the foe the hero targets): the world's accent, its
  * juice's trail palette, rounded; a world with none, a warm white. */
