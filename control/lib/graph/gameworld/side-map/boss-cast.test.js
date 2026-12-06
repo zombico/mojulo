@@ -66,21 +66,21 @@ describe('the side map\'s boss', () => {
     expect(step.order.spec.palette.Pec).toBe(dress.palette.boss);
     expect(bossFaceFaults(step.order.spec)).toEqual([]);
   });
-  it('level 0\'s boss is a GIANT WORKER BOT (a workbot card, not the hero\'s family), gives nothing, a short fight: one shot low across the room', () => {
-    const G = galaxy(), [stage] = gameStages(G), B = BOSSES[G.levels.first.sidemap.boss];
-    expect(G.levels.first.sidemap.boss).toBe('bulwark');
+  it('level 0\'s MINI BOSS is a GIANT WORKER BOT (a workbot card, not the hero\'s family), gives nothing, a short fight: one shot low across the room', () => {
+    const G = galaxy(), [stage] = gameStages(G), B = BOSSES.bulwark;
+    expect(G.levels.first.sidemap.zones.some((z) => z.mini === 'bulwark')).toBe(true);
     expect(B.tier).toBeGreaterThanOrEqual(2);
     expect(B.weapon).toBeNull();
     const extra = (ends) => sideMapBossCast(G, ends, { refs: { bulwark: 'gb-foe-bulwark' }, stature: 1.67 });
     const m = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', extra }).args.manifest;
-    const boss = m.entities.find((e) => e.id === 'boss-bulwark');
+    const boss = m.entities.find((e) => e.id === 'mini-bulwark');
     // (its body its card's rig at the tier's height: nothing minted, the hero door refuses it)
     expect(m.figures[boss.body.figure].workbot).toEqual({ card: B.workbot });
     expect(boss.body.scale * workbotHeight({ card: B.workbot })).toBeCloseTo(1.67 * B.tier, 2);
     expect(() => bossSpec('bulwark')).toThrow(/worker bot/);
     // (it ROLLS its room on its treads: from where it stands toward the way in, turning at the near side, firing ahead
     // of it, its touch a blow; it never reaches the doorway; its exhausts steam)
-    const place = bossPlace(sideMapOf({ ...stage.manifest, feel: G.feel, stature: 1.67 }).layout, 'bulwark');
+    const L0 = sideMapOf({ ...stage.manifest, feel: G.feel, stature: 1.67 }).layout, place = bossPlace(L0, 'bulwark', L0.zones.find((Z) => Z.mini === 'bulwark'));
     expect(boss.rule.foe).toMatchObject({ move: 'pace', fire: true, touch: B.roll.touch });
     const [far, near] = boss.rule.foe.ends;
     expect(far[1]).toBeGreaterThan(near[1]);
@@ -96,5 +96,26 @@ describe('the side map\'s boss', () => {
     expect(boss.weapon.eye).toBeLessThan(1.67 * 0.8);
     // (a robot: it comes apart as it falls)
     expect(boss.body.vanish).toMatchObject({ die: 'dismantle', sever: 'all' });
+  });
+  it('level 0 ENDS on the DRAKE: Bulwark a mini boss whose fall opens its gate, the Drake the last room\'s; the intro only its start', () => {
+    const G = galaxy(), [stage] = gameStages(G), M = G.levels.first.sidemap, D = BOSSES.drake;
+    expect(M.boss).toBe('drake'); expect(M.start).toBe('Mission Start');
+    const extra = (ends) => sideMapBossCast(G, ends, { refs: {}, stature: 1.67 });
+    const m = stageLevelOrder(G, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', extra }).args.manifest;
+    const L = sideMapOf({ ...stage.manifest, feel: G.feel, stature: 1.67 }).layout, room = L.zones.find((Z) => Z.mini === 'bulwark');
+    const mini = m.entities.find((e) => e.id === 'mini-bulwark'), boss = m.entities.find((e) => e.id === 'boss-drake');
+    // (each in its own room: the mini boss's before the last, the Drake's the last; the Drake taller, its fall the end)
+    expect(mini.transform.pos[1]).toBeGreaterThan(room.rect[0]); expect(mini.transform.pos[1]).toBeLessThan(room.rect[1]);
+    expect(boss.transform.pos[1]).toBeGreaterThan(L.zones.at(-1).rect[0]);
+    expect(boss.rule.collideHeight).toBeGreaterThan(mini.rule.collideHeight);
+    expect(m.game.mechanics.filter((x) => x.kind === 'defeat-all').map((x) => x.who)).toEqual(['boss-drake*']);
+    // (its breath a fire volley off its rock throw: aimed, apart, wound up by its lift; no gun)
+    expect(boss.weapon ?? null).toBeNull();
+    expect(boss.rule.foe.rock).toMatchObject({ fire: true, count: D.roll.rock.count, gap: D.roll.rock.gap });
+    // (the HUD: Mission Start, no boss words; the mini boss its bar while it stands)
+    const F = m.manaHud.feed.sidemap;
+    expect(F.intro).toMatchObject({ name: 'Mission Start' }); expect(F.intro.world).toBeFalsy();
+    expect(F.minis).toEqual([{ id: 'mini-bulwark', name: BOSSES.bulwark.name, hp: BOSSES.bulwark.hp }]);
+    expect(F.boss).toMatchObject({ name: D.name, hp: D.hp });
   });
 });

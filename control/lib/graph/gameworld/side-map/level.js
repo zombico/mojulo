@@ -77,8 +77,10 @@ function sideMapHudOf(G, stage, words) {
  * out and the hero back at the zone's checkpoint (the lives mechanic's `energy`). */
 export const SIDE_ENERGY = Object.freeze({ max: BOSS_TICKS, hit: 4 });
 // a world's intro card: its boss's words in the roster (its name in its hue, its tell, what it gives), where its last
-// room holds one
-const introOf = (stage) => { const id = stage.manifest.sidemap?.boss, R = id && BOSSES[id]; return R ? { world: `The ${R.theme}`, name: R.name, line: `Watch for it: ${R.tell}.`, gives: R.weapon, hue: R.hue } : null; };
+// room holds one; a map that says its `start` ('Mission Start') says that alone, in its boss's hue
+const introOf = (stage) => { const M = stage.manifest.sidemap, id = M?.boss, R = id && BOSSES[id];
+  if (M?.start) return { name: M.start, ...(R ? { hue: R.hue } : {}) };
+  return R ? { world: `The ${R.theme}`, name: R.name, line: `Watch for it: ${R.tell}.`, gives: R.weapon, hue: R.hue } : null; };
 const bossOf = (X) => { const m = (X?.mechanics ?? []).find((x) => x && x.kind === 'defeat-all' && x.bar); return m ? { id: m.bar.of, name: m.bar.label ?? m.label ?? '', hp: m.bar.hp } : null; };
 
 export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroGaits = null, heroStature = null, pilot = null, title, mechanics = null, extra = null, audio = null, foeFrom = [] } = {}) {
@@ -87,8 +89,20 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   const manifest0 = { ...stage.manifest, ...(G.feel ? { feel: G.feel } : {}), stature };
   const M = sideMapOf(manifest0), L = M.layout, P = sideMapPlay(L, { stature, target: 'hero' });
   const s0 = Math.min(...L.swept.map((r) => r.s0)), s1 = Math.max(...L.swept.map((r) => r.s1));
+  // FULL POWER (the character select's POWER pick, `power: 'full'`, platformer-game.js; herobots.js FULL_POWER): the hero
+  // and the co-star each stood again in their full power form (`hero-full`, `costar-full`) beside the others in the
+  // player's seat, the page taking the form the pick names (`<pilot>-<power>`): its look the full form's (the gear whole,
+  // its galaxy's tint) and its play every power the game would hand out (Galaxy Gear's parts it wears; a saber's every
+  // Star Saber ability). Which herobot each is: the co-star by its name, the hero by the way it plays (its feel's variant)
+  const full = (G.setup?.picks ?? []).some((p) => p && p.id === 'power' && Array.isArray(p.from?.options) && p.from.options.some((o) => (typeof o === 'string' ? o : o?.id) === 'full'));
+  const variant0 = (typeof G.feel === 'object' && G.feel?.variant) || variantsOf(typeof G.feel === 'string' ? G.feel : G.feel?.pole)?.[0];
+  const herobotOf = (who) => (who === 'costar' ? Object.keys(HEROBOTS).find((k) => HEROBOTS[k].name === costar?.name) : Object.keys(HEROBOTS).find((k) => HEROBOTS[k].variant === variant0 && FULL_POWER[k]));
   // the hero: the feel's rule on the lane, as tall as it stands
-  const written = G.feel ? feelRule(G.feel) : null;
+  // (REGULAR, where the game stands Galaxy Boy's full power form: he goes in without Galaxy Gear, galaxy-gear.js, so his
+  // boots' AIR DASH is the full form's alone; the ground dash his own)
+  const heroBot = full && heroRef ? herobotOf('hero') : null;
+  const written0 = G.feel ? feelRule(G.feel) : null;
+  const written = written0 && heroBot && FULL_POWER[heroBot]?.gear.includes('boots') ? galaxyGearRule(written0, []) : written0;
   const rule = { ...(written ?? {}), move: 'lane', lane: [[0, r3(s0 - 20)], [0, r3(s1 + 20)]], collideHeight: stature };
   // (with a co-star the J key says both ways it plays: the hero's and the co-star's)
   const controls = `A / D  run · Space  jump${written?.dash ? ' · F  dash' : ''}${costar && heroRef ? ' · J  fire or cut (hold: charge)' : written?.buster ? ' · J  fire (hold: charge)' : ''}${!(costar && heroRef) && written?.moveset && written?.strike === 'melee' ? ' · J  saber (press again: the string)' : ''}${L.ladders.length ? ' · W / S  climb' : ''}${mechanics?.legend ? ` · ${mechanics.legend}` : ''}`;
@@ -119,14 +133,6 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     costarE = { ...costarE, seat: 'player', pilotRule: costarE.rule, name: costar.name };
     costarFig = WC.figures;
   }
-  // FULL POWER (the character select's POWER pick, `power: 'full'`, platformer-game.js; herobots.js FULL_POWER): the hero
-  // and the co-star each stood again in their full power form (`hero-full`, `costar-full`) beside the others in the
-  // player's seat, the page taking the form the pick names (`<pilot>-<power>`): its look the full form's (the gear whole,
-  // its galaxy's tint) and its play every power the game would hand out (Galaxy Gear's parts it wears; a saber's every
-  // Star Saber ability). Which herobot each is: the co-star by its name, the hero by the way it plays (its feel's variant)
-  const full = (G.setup?.picks ?? []).some((p) => p && p.id === 'power' && Array.isArray(p.from?.options) && p.from.options.some((o) => (typeof o === 'string' ? o : o?.id) === 'full'));
-  const variant0 = (typeof G.feel === 'object' && G.feel?.variant) || variantsOf(typeof G.feel === 'string' ? G.feel : G.feel?.pole)?.[0];
-  const herobotOf = (who) => (who === 'costar' ? Object.keys(HEROBOTS).find((k) => HEROBOTS[k].name === costar?.name) : Object.keys(HEROBOTS).find((k) => HEROBOTS[k].variant === variant0 && FULL_POWER[k]));
   const fullEs = [], fullFigs = {};
   for (const who of full && heroRef ? ['hero', ...(costar ? ['costar'] : [])] : []) {
     const hb = herobotOf(who);
@@ -178,7 +184,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     ...(audio ? { audio } : {}),
     // ITS HUD (hud.js), where the game's screens are the game UI runtime's (its `ui`): the 8-bit action platformer's
     // columns of ticks, the lives and the boss's energy, READY, the keys at first; in the game's look
-    ...(G.ui !== undefined ? { manaHud: sideMapHudOf(G, stage, { lives: G.mechanics?.lives ?? 3, energy: G.mechanics?.lives ? SIDE_ENERGY.max : 0, boss: bossOf(X), intro: introOf(stage), keys: `${controls}${hero.rule?.crush ? ' · B  Galaxy Crush' : ''} · ${MENU_KEY}  menu`, continues: !!G.mechanics?.lives, ...(hero.rule?.crush ? { crush: Math.max(1, Math.round(hero.rule.crush.hits ?? 8)) } : {}) }) } : {}),
+    ...(G.ui !== undefined ? { manaHud: sideMapHudOf(G, stage, { lives: G.mechanics?.lives ?? 3, energy: G.mechanics?.lives ? SIDE_ENERGY.max : 0, boss: bossOf(X), ...(X?.minis?.length ? { minis: X.minis } : {}), intro: introOf(stage), keys: `${controls}${hero.rule?.crush ? ' · B  Galaxy Crush' : ''} · ${MENU_KEY}  menu`, continues: !!G.mechanics?.lives, ...(hero.rule?.crush ? { crush: Math.max(1, Math.round(hero.rule.crush.hits ?? 8)) } : {}) }) } : {}),
   };
   return { tool: 'create_sketch', args: { title: name, manifest }, laws: M.laws.map((l) => ({ ...l, id: `sidemap:${l.id}` })) };
 }

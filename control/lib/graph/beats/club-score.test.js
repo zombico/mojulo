@@ -129,7 +129,7 @@ describe('club: reached as a score style', () => {
     expect(parseFieldSpec('club:drive')).toEqual({ mood: 'drive', style: 'club' });
     expect(parseFieldSpec({ score: { mood: 'rave', game: 3 } })).toEqual({ mood: 'rave', style: 'club', game: 3 });
     expect(parseFieldSpec('field:plains')).toEqual({ mood: 'plains' });
-    expect(() => parseFieldSpec('club:plains')).toThrow(/club moods: drift, deep, drive, rave, peak, ambient, chill, lofi/);
+    expect(() => parseFieldSpec('club:plains')).toThrow(new RegExp(`club moods: ${CLUB_MOOD_NAMES.join(', ')}`));
     expect(() => parseFieldSpec({ score: { mood: 'disco' } })).toThrow(/or the club moods/);
     expect(fieldCue({ mood: 'deep', style: 'club', seed: 4 })).toEqual(clubScore('deep', { seed: 4 }));
   });
@@ -139,5 +139,18 @@ describe('club: reached as a score style', () => {
     expect(a.soundtrack).toMatchObject({ kind: 'beats-composition', loop: true });
     expect(a.palette).toBe('synth');
   });
+});
 
+describe('heroic: lo-fi techno, light on the bass', () => {
+  it('drive\'s form with the low end lighter (a held bass, a softer kick) and its melodic voices worn by tape; drive as it was', () => {
+    const P = (c, n) => c.parts.find((p) => p.name === n), mean = (ev) => ev.reduce((t, e) => t + e[3], 0) / ev.length;
+    const H = clubScore('heroic', { seed: 5, identity: 9 }), D = clubScore('drive', { seed: 5, identity: 9 });
+    expect(P(H, 'bass').events.length).toBeLessThan(P(D, 'bass').events.length / 4);
+    expect(mean(P(H, 'bass').events)).toBeLessThan(mean(P(D, 'bass').events) * 0.75);
+    expect(mean(P(H, 'kick').events)).toBeLessThan(mean(P(D, 'kick').events) * 0.75);
+    for (const n of ['lead', 'stabs', 'arp', 'pad', 'bass']) expect(P(H, n).chain?.[0]?.type).toBe('tape');
+    expect(P(H, 'kick').chain).toBeUndefined();
+    // (the acid's own parts carry no tape: an absent word adds nothing)
+    for (const p of D.parts) expect(p.chain).toBeUndefined();
+  });
 });

@@ -43,7 +43,14 @@ describe('the zone chain', () => {
     expect(one({ run: 'across', screens: 2, beat: 'nap' })).toThrow(new RegExp(Object.keys(BEATS)[0]));
     expect(one({ run: 'across', screens: 2, fill: 'lava' })).toThrow(new RegExp(FILL_IDS.join(' \\| ')));
     expect(one({ run: 'across', screens: 2, depth: 3 })).toThrow(/not a zone's word/);
-    expect(() => readSideMap({ zones: [] })).toThrow(/at least one/);
+    expect(() => readSideMap({ zones: [] })).toThrow(/at least one/);    // (a mini boss: a room's word, a roster id, never with the boss's teach, never the last zone; a start, some words)
+    const room = { room: [1, 1] }, last = { room: [1, 1], teach: 'boss' };
+    expect(one({ run: 'across', screens: 2, mini: 'bulwark' })).toThrow(/a room's word/);
+    expect(one({ room: [1, 1], mini: 'Big Bot' })).toThrow(/a boss's id/);
+    expect(one({ room: [1, 1], mini: 'bulwark', teach: 'boss' })).toThrow(/not both/);
+    expect(() => readSideMap({ zones: [room, { room: [1, 1], mini: 'bulwark' }] })).toThrow(/before the end/);
+    expect(readSideMap({ zones: [{ room: [1, 1], mini: 'bulwark' }, last], start: ' Mission Start ' })).toMatchObject({ start: 'Mission Start', zones: [{ mini: 'bulwark' }, {}] });
+    expect(() => readSideMap({ zones: [last], start: '  ' })).toThrow(/as it starts/);
   });
   it('its words are the cube\'s: the form a level form of space, its fills reality\'s', () => {
     const reg = capabilityRegistry();

@@ -178,7 +178,7 @@ export function buildManaUi() {
   const COMPONENTS = {
     // layout
     screen: { group: 'layout', about: 'a screen on the stack: what one back leaves; `seats` > 1 gives each couch seat its own cursor; its legend bar is drawn from what it holds unless it names one (`legend: none` for none); `press: any` takes any face or shoulder button as accept (press start)', props: { title: [T], layer: [['overlay', 'modal'], 'modal'], place: [['center', 'left', 'right', 'full', 'top', 'bottom', 'sheet'], 'center'], seats: [N, 1], legend: [['auto', 'none'], 'auto'], press: [['focus', 'any'], 'focus'] }, children: true, verbs: ['back'] },
-    window: { group: 'layout', about: 'a framed panel', props: { title: [T], variant: [['plain', 'inset', 'ghost'], 'plain'] }, children: true },
+    window: { group: 'layout', about: 'a framed panel; `popup` one over its screen at the centre, what is under it dimmed (words that pop up as a choice is made)', props: { title: [T], variant: [['plain', 'inset', 'ghost', 'popup'], 'plain'] }, children: true },
     stack: { group: 'layout', about: 'children in a column or a row; `fill` a row that takes its place\'s width, its children sharing it (two fighters\' bars); `fit` what a row does when it runs out of width: wrap onto a second line, or stack as a column in a narrow frame', props: { dir: [['column', 'row'], 'column'], gap: [['tight', 'normal', 'loose'], 'normal'], align: [['stretch', 'start', 'center', 'end', 'apart'], 'stretch'], fill: [B, false], fit: [['fixed', 'wrap', 'stack'], 'fixed'] }, children: true },
     split: { group: 'layout', about: 'two panes: the first a list, the second its detail', props: { ratio: [['narrow', 'even', 'wide'], 'narrow'] }, children: true },
     tabs: { group: 'layout', about: 'tabs, one open, [ and ] turn them: tab children, or `pages` (a list) drawn by `page` and named by their `label` field', props: { pages: [L], page: [ND], label: [T, 'label'] }, children: 'tab' },
@@ -238,7 +238,7 @@ export function buildManaUi() {
     statuses: { group: 'enemy', about: 'the statuses on someone (a word, or { name, turns })', props: { rows: [L, [], true] } },
     // inputs and collections
     list: { group: 'input', about: 'rows to move through and pick; `visible` scrolls a long list; `menu` sets its rows at a title\'s size (a title screen\'s, a hub\'s)', props: { rows: [L, [], true], row: [ND], empty: [T], visible: [N, 0], variant: [['plain', 'menu'], 'plain'] }, verbs: ['accept'] },
-    grid: { group: 'input', about: 'cells in columns, moved through in two directions (an inventory, a roster)', props: { cells: [L, [], true], cell: [ND], columns: [N, 4], empty: [T] }, verbs: ['accept'] },
+    grid: { group: 'input', about: 'cells in columns, moved through in two directions (an inventory, a roster); `halves` two cells that share the frame between them, each a side to choose (a hero beside a co-star)', props: { cells: [L, [], true], cell: [ND], columns: [N, 4], empty: [T], variant: [['plain', 'halves'], 'plain'] }, verbs: ['accept'] },
     tree: { group: 'input', about: 'nodes laid in tiers by what they require (a skill or tech tree): { id, requires?, state: learned | available | locked }', props: { nodes: [L, [], true], node: [ND], label: [T, 'name'] }, verbs: ['accept'] },
     carousel: { group: 'input', about: 'one item at a time, left and right turn it (a bound value is set by the item\'s id)', props: { items: [L, [], true], item: [ND], value: [A] }, verbs: ['accept', 'change'] },
     button: { group: 'input', about: 'a thing to press; `why` the reason a disabled one cannot be (shown while it has the focus or the pointer, and as it is pressed)', props: { label: [T, '', true], disabled: [B, false], why: [T] }, verbs: ['accept'] },
@@ -1029,7 +1029,7 @@ export function buildManaUi() {
             register(n, key, n.props.cells, scope);
             if (!p.cells.length) return ['div', { class: cls, 'data-empty': 'yes' }, ['span', { class: 'mana-text', 'data-role': 'caption' }, p.empty || W('nothingHere')]];
             const cols = clamp(Math.floor(p.columns) || 1, 1, 16), sel = clamp(U.sel[key] || 0, 0, p.cells.length - 1), fresh = freshOf(key, p.cells);
-            return ['div', { class: cls, style: `--cols:${cols}` }, ...p.cells.map((item, i) => {
+            return ['div', { class: cls, style: `--cols:${cols}`, 'data-variant': p.variant === 'halves' ? 'halves' : null }, ...p.cells.map((item, i) => {
               const sc = { ...scope, item }, off = isObj(item) && !!item.disabled;
               const fi = focusable({ kind: 'cell', n, key, i, g: { key, r: Math.floor(i / cols), c: i % cols }, scope: sc, off });
               const body = n.props.cell ? draw(n.props.cell, `${key}.${i}`, sc) : ['span', { class: 'mana-text' }, isObj(item) ? words(item.label ?? item.name ?? item.id) : words(item)];

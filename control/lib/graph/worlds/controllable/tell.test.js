@@ -18,6 +18,13 @@ describe('the tell', () => {
     expect(at(1)).toBeGreaterThan(at(1.5));
     expect(at(0)).toBe(1);
   });
+  it('a throw or a breath wound up (foe.js rockStep): rising through its lift', () => {
+    const at = (t) => tellOf(foe({ foeRock: { t, lift: 1, thrown: false } }), 1);
+    expect(at(0)).toBeCloseTo(TELL.rest, 6);
+    expect(at(0.8)).toBeGreaterThan(at(0.4));
+    expect(at(1)).toBe(1);
+    expect(tellOf(foe({ foeRock: { t: 1.2, lift: 1, thrown: true } }), 1)).toBe(TELL.rest);
+  });
   it('a flash at the shot, then the ember', () => {
     const f = foe({ lastShot: { t: 1 } });
     expect(tellOf(f, 1.05)).toBe(1);

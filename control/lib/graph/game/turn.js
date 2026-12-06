@@ -13,7 +13,7 @@
  * What a level step says of its turn (all optional; a step that says none plays as it always has):
  *
  *   picks: [{ id, from: { slice: '<a slice the level consumes>' } | { options: ['<id>' | { id, name?, about?, gun?, art? }, …] },
- *            min?, max?, ask?, hint?, keep? }]
+ *            min?, max?, ask?, hint?, keep?, as? }]
  *          what the player chooses before the level loads, in order; `id` is the name the choice lands under in the
  *          session; from a slice the choice is which of its members go in (the contract's consumes pick), from
  *          options it is the game's own words (a difficulty, a mode; an option may say its name and what it means, and
@@ -21,7 +21,9 @@
  *          have one are laid side by side as faces);
  *          min (1; 0: may be passed) to max (1); ask: the question as the screen says it (its id when not said),
  *          hint: a line under it; keep: how long the choice lasts, `level` (asked before every level: the default)
- *          or `game` (asked once, then held by the save: a difficulty)
+ *          or `game` (asked once, then held by the save: a difficulty); as: how it is asked, `screen` (its own: the
+ *          default) or `popup` (a modal over the pick before it, that pick's choice in sight behind: a hero picked, then
+ *          the power it goes in)
  *   start: { scene | video, skip?, once? }
  *          MAIN'S START TRIGGER: a scene the level has (scripted motion, talking) or a video, played as the level's
  *          first frame shows, control held; once (true): never again in this save, and never on a retry
@@ -67,7 +69,8 @@ export const TURN_PHASES = Object.freeze(['untap', 'upkeep', 'main', 'cleanup', 
 export const TURN_OUTCOMES = Object.freeze(['won', 'lost', 'left']);
 export const TURN_KEYS = Object.freeze(['picks', 'start', 'end']);
 
-const PICK_KEYS = ['id', 'from', 'min', 'max', 'ask', 'hint', 'keep'];
+const PICK_KEYS = ['id', 'from', 'min', 'max', 'ask', 'hint', 'keep', 'as'];
+export const PICK_AS = Object.freeze(['screen', 'popup']);
 export const PICK_KEEPS = Object.freeze(['level', 'game']);
 // (an option may say what gun it is: the pick draws it as its wireframe, mana-ui's guns.js)
 const OPTION_KEYS = ['id', 'name', 'about', 'gun', 'art'];
@@ -104,6 +107,8 @@ export function readTurn(step, { consumes = null, scenes = null, where = 'step' 
           if (consumes && !consumes.includes(f.slice)) errors.push(`${at}.from.slice '${f.slice}' is not a slice the level consumes (${consumes.join(', ') || 'it consumes none'}): the level would never hear the choice`);
         } else if (f.options.length < 2 || !f.options.every(optionOk) || new Set(f.options.map(optionId)).size !== f.options.length) errors.push(`${at}.from.options is two or more words, each once (a word, or { id, name?, about? }): with one there is nothing to pick`);
         for (const k of ['ask', 'hint']) if (p[k] !== undefined && !isStr(p[k])) errors.push(`${at}.${k} is words: ${k === 'ask' ? 'the question as the screen says it' : 'a line under the question'}`);
+        if (p.as !== undefined && !PICK_AS.includes(p.as)) errors.push(`${at}.as is how the pick is asked: screen (its own) or popup (a modal over the pick before it)`);
+        if (p.as === 'popup' && i === 0) errors.push(`${at}.as popup is asked over the pick before it: the first pick has none (say it on its own screen)`);
         if (p.keep !== undefined && !PICK_KEEPS.includes(p.keep)) errors.push(`${at}.keep is how long the choice lasts: level (asked before every level) or game (asked once, then held by the save)`);
         const min = p.min === undefined ? 1 : p.min, max = p.max === undefined ? 1 : p.max;
         if (p.min !== undefined && !whole(p.min, 0)) errors.push(`${at}.min is how few may be picked, 0 or more (0: the pick may be passed)`);
@@ -141,7 +146,7 @@ export function turnOf(step) {
   const trigger = (t, more) => (isObj(t) ? { ...(t.scene !== undefined ? { scene: t.scene } : { video: t.video }), skip: t.skip !== false, ...more(t) } : null);
   return {
     picks: (Array.isArray(s.picks) ? s.picks : []).map((p) => ({
-      id: p.id, min: p.min === undefined ? 1 : p.min, max: p.max === undefined ? 1 : p.max, ...(p.ask !== undefined ? { ask: p.ask } : {}), ...(p.hint !== undefined ? { hint: p.hint } : {}), ...(p.keep === 'game' ? { keep: 'game' } : {}),
+      id: p.id, min: p.min === undefined ? 1 : p.min, max: p.max === undefined ? 1 : p.max, ...(p.ask !== undefined ? { ask: p.ask } : {}), ...(p.hint !== undefined ? { hint: p.hint } : {}), ...(p.keep === 'game' ? { keep: 'game' } : {}), ...(p.as === 'popup' ? { as: 'popup' } : {}),
       // (an option said in full: its id, its name, what it means)
       from: isObj(p.from) && Array.isArray(p.from.options) ? { options: p.from.options.map((o) => (isObj(o) ? { name: o.id, ...o } : { id: o, name: o })) } : p.from,
     })),

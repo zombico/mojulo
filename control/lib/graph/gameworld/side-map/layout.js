@@ -315,11 +315,14 @@ export function layoutSideMap(map, { reach, stature }) {
       solid(c, c + wR, zb, z, i, 'floor');
       solid(c, c + wR, top - wall, top, i, 'ceiling');
       solid(c, c + wall, z + door, top - wall, i, 'wall');
-      solid(c + wR - wall, c + wR, z, top - wall, i, 'wall');
+      // (a MINI BOSS's room, `mini`: its far wall a doorway as its near one is, a GATE across it till the room is clear)
+      solid(c + wR - wall, c + wR, Z.mini ? z + door : z, top - wall, i, 'wall');
       rect(out.open, c + wall, c + wR - wall, z, top - wall, i);
       rect(out.open, c, c + wall, z, z + door, i);
+      if (Z.mini) rect(out.open, c + wR - wall, c + wR, z, z + door, i);
       rect(out.swept, c, c + wR, zb, top, i);
-      if (Z.teach === 'boss') out.doors.push({ zone: i, at: [r3(c), r3(z)], kind: 'shutter', why: 'the boss\'s room: its door shuts behind', span: [r3(c), r3(c + wall)], top: r3(z + door) });
+      if (Z.teach === 'boss' || Z.mini) out.doors.push({ zone: i, at: [r3(c), r3(z)], kind: 'shutter', why: Z.mini ? 'the mini boss\'s room: its door shuts behind' : 'the boss\'s room: its door shuts behind', span: [r3(c), r3(c + wall)], top: r3(z + door) });
+      if (Z.mini) out.doors.push({ zone: i, at: [r3(c + wR - wall), r3(z)], kind: 'gate', why: 'the mini boss\'s room: its gate opens once it falls', span: [r3(c + wR - wall), r3(c + wR)], top: r3(z + door) });
       out.checkpoints.push({ zone: i, at: [r3(c + wall + 1), r3(z)] });
       return { rect: [c, c + wR, zb, top], exit: [c + wR, z], lock: null };
     },
@@ -328,7 +331,7 @@ export function layoutSideMap(map, { reach, stature }) {
   let s = 0, z = 0;
   M.zones.forEach((Z, i) => {
     const F = LAY[Z.kind === 'room' ? 'room' : Z.run](Z, i, s, z);
-    out.zones.push({ i, kind: Z.kind, ...(Z.run ? { run: Z.run } : {}), rect: F.rect.map(r3), exit: F.exit.map(r3), lock: F.lock, ...(Z.teach ? { teach: Z.teach } : {}), ...(Z.beat ? { beat: Z.beat } : {}), ...(Z.climb ? { climb: Z.climb } : {}), ...(Z.drop ? { drop: Z.drop } : {}) });
+    out.zones.push({ i, kind: Z.kind, ...(Z.mini ? { mini: Z.mini } : {}), ...(Z.run ? { run: Z.run } : {}), rect: F.rect.map(r3), exit: F.exit.map(r3), lock: F.lock, ...(Z.teach ? { teach: Z.teach } : {}), ...(Z.beat ? { beat: Z.beat } : {}), ...(Z.climb ? { climb: Z.climb } : {}), ...(Z.drop ? { drop: Z.drop } : {}) });
     [s, z] = F.exit;
   });
   // a zone's solids never stand in another zone's open space, nor over another zone's solids: each is cut to what is

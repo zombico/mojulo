@@ -14,7 +14,9 @@
  *                up behind the target once it is past `at`: `_shut` records when, by zone, and the target is never let
  *                back past `s` (the page's shutter comes down there); the shutter is a wall while it is shut (a collider:
  *                slid on and kicked off). A fall in a shut room puts the target back before its door (`backOut` m), the
- *                door open, and the room's foes as they stood when it shut, whole: the fight from its start
+ *                door open, and the room's foes as they stood when it shut, whole: the fight from its start. A `gate` zone (a mini
+ *                boss's room: { s, w, z0, z1 }, its far doorway) is a wall till the room has shut and no foe stands in it,
+ *                then open for good (`_open`, the time it opened by zone): the way on
  *   the FALL     a target wholly under the frame's bottom (its feet `stature` under it) has fallen out: it is taken out of
  *                the level to LIMBO (`limbo`, metres down, where a catch zone stands: the lives mechanic's `falls` counts it
  *                there, game/mechanics.js), the frame held, and `respawn` seconds later it is back at the zone's
@@ -30,7 +32,7 @@
  *
  * Import-free (the page runs this source, compose.js); emitted only into a page whose camera is a side map's, so every
  * other page keeps every byte. Field ownership: the camera's e._zoneAt, e._zoneC, e._zoneT, e._riseAt, e._riseZ, e._fell,
- * e._cut, e._falls, e._shut, e._roomOf, e._shutWalls, e.frame; the world's sideFalls (from the camera's count, before each step); the target's fellOut.
+ * e._cut, e._falls, e._shut, e._roomOf, e._shutWalls, e._open, e._gateWalls, e.frame; the world's sideFalls (from the camera's count, before each step); the target's fellOut.
  */
 
 export function buildSideMap(E) {
@@ -131,10 +133,15 @@ export function buildSideMap(E) {
 
   // THE SHUTTER IS A WALL: a shut room's door a solid box (its colliders, `of` shutter:<zone>) while it is shut, so a body
   // slides on it and kicks off it as off any wall; gone again when the room opens (a fall in it)
+  // THE GATE (a mini boss's room's far doorway, a zone's `gate`: { s, w, z0, z1 }) a wall too (`of` gate:<zone>) from the
+  // start, till the room has shut behind the hero and no foe stands in it: then open for good (`_open`, the time it
+  // opened by zone; the page's gate goes up), the way on
   const step0 = E.stepWorld;
   E.stepWorld = function stepWithShutters(state, input, dt, hooks) {
     const out = step0(state, input, dt, hooks), cam = state.camera, Zs = cam && cam.rule && cam.rule.type === 'side-map' && cam.rule.zones;
-    if (!Zs || !(cam._shut || cam._shutWalls)) return out;
+    if (!Zs) return out;
+    const gates = Zs.some((Z) => Z && Z.gate);
+    if (!(cam._shut || cam._shutWalls || gates)) return out;
     const sh = cam._shut || {}, on = cam._shutWalls || (cam._shutWalls = {});
     if (!state.colliders) state.colliders = [];
     for (let k = 0; k < Zs.length; k++) {
@@ -142,6 +149,23 @@ export function buildSideMap(E) {
       if (!S) continue;
       if (sh[k] != null && !on[k]) { state.colliders.push({ min: [-1.5, S.s - S.w, S.z0], max: [1.5, S.s, S.z1], of: 'shutter:' + k }); on[k] = true; }
       else if (sh[k] == null && on[k]) { state.colliders = state.colliders.filter((c) => c.of !== 'shutter:' + k); on[k] = false; }
+    }
+    if (gates) {
+      const op = cam._open || (cam._open = {}), gw = cam._gateWalls || (cam._gateWalls = {});
+      for (let k = 0; k < Zs.length; k++) {
+        const Z = Zs[k], G = Z.gate;
+        if (!G || op[k] != null) continue;
+        if (!gw[k]) { state.colliders.push({ min: [-1.5, G.s, G.z0], max: [1.5, G.s + G.w, G.z1], of: 'gate:' + k }); gw[k] = true; }
+        // (clear: the room shut behind the hero, and no foe standing in it)
+        if (sh[k] == null) continue;
+        let left = false;
+        for (const b of state.entities) {
+          const q = b && b.transform && b.transform.pos;
+          if (!q || b.team !== 'foes' || b.downed || b.gone || !inRect(Z, q[1], q[2] - ((b.rule && b.rule.eye) || 0))) continue;
+          left = true; break;
+        }
+        if (!left) { op[k] = state.time || 0; state.colliders = state.colliders.filter((c) => c.of !== 'gate:' + k); gw[k] = false; }
+      }
     }
     return out;
   };

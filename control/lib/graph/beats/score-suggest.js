@@ -76,14 +76,14 @@ const DRIFT_WORDS = /underwater|ocean|\breef|abyss|\bvoid\b|cosmos|nebula|\bzen\
 const STREET_WORDS = /\balley|\bgang|\bcrime|criminal|\bheist|hustl|underworld|\bnoir\b|sketchy|\bshady|back street|\bthug/;
 const BUSTLE_WORDS = /vibrant|bustl|boulevard|street fair|block party|carnival|night market|\bplaza\b/;
 export const REACH = {
-  tech: ['drift', 'deep', 'drive', 'ambient'],
+  tech: ['drift', 'deep', 'drive', 'heroic', 'ambient'],
   cozy: ['chill', 'lofi', 'ambient', 'deep', 'drive'],
   drift: ['ambient', 'drift', 'chill'],
-  any: ['ambient', 'chill', 'lofi', 'drift', 'deep', 'drive'],
+  any: ['ambient', 'chill', 'lofi', 'drift', 'deep', 'drive', 'heroic'],
   street: ['shady', 'drive'],
   bustle: ['vibrant', 'drive'],
 };
-export const CLUB_PLANE = { ambient: [0.2, 0.05], chill: [0.4, 0.2], lofi: [0.55, 0.4], drift: [-0.1, 0.25], deep: [0.2, 0.5], drive: [0, 0.7], rave: [-0.3, 0.85], peak: [-0.5, 0.95], shady: [-0.25, 0.25], vibrant: [0.65, 0.3] };
+export const CLUB_PLANE = { ambient: [0.2, 0.05], chill: [0.4, 0.2], lofi: [0.55, 0.4], drift: [-0.1, 0.25], deep: [0.2, 0.5], drive: [0, 0.7], heroic: [0.5, 0.65], rave: [-0.3, 0.85], peak: [-0.5, 0.95], shady: [-0.25, 0.25], vibrant: [0.65, 0.3] };
 const placeText = (c) => [c.base, c.kind, c.theme, c.title].filter((x) => typeof x === 'string').join(' ').toLowerCase();
 /** The electronic kind of scene its words say: 'drift', 'cozy', 'tech', or null (the orchestra's). */
 export function sceneFlavour(context = {}) {
