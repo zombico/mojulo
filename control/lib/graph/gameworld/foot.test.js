@@ -67,7 +67,8 @@ describe('foot: how the hero goes on foot', () => {
   it('its hero runs and sprints on the strides its clips travel (`gaitFit: \'run\'`), so its feet plant at any pace', () => {
     const rule = (foot) => { const W = hijackCityWorld({ locale: 'los-angeles', foot }), G = readGameworld(W); return stageLevelOrder(G, gameStages(W)[0], { ref: 'x', heroRef: 'h', title: 't' }).args.manifest.entities.find((e) => e.body?.figure === 'hero')?.rule; };
     expect(rule(undefined)).toMatchObject({ gaitFit: 'run', sprintClip: true, speed: HIJACK_FOOT.jog, sprintSpeed: HIJACK_FOOT.sprint });
-    expect(rule(false) ?? {}).not.toHaveProperty('gaitFit');
+    // the arcade run keeps the body's own fit (`gaitFit: { reach }`, playerWorld `fit: true`), never the clips' run
+    expect(rule(false)?.gaitFit).toEqual({ reach: expect.any(Number) });
   });
 });
 
