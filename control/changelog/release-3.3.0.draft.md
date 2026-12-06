@@ -3,39 +3,40 @@ DRAFT, not a theme file: changelog.mjs reads only <MMYY>/<MMDD>/ folders, so thi
 and does not ship (package.json `files` names no changelog). Refresh it after the last merges into 1129-rc, then use it
 at the release and delete it.
 
-State when drafted (2026-12-06, 1129-rc at 9cd78b84): 66 theme files since 3.2.0 (1126/ and 1226/). The tool list is
-the one 3.2.0 shipped: no tool added, retired or renamed, so AWAITING_RELEASE and LISTED_AT_RELEASE stay empty and
+State when drafted (2026-12-06, 1129-rc at 9cd78b84): 66 theme files since 3.2.0 (1126/ and 1226/). It is a minor
+release, not a patch: new games, new words and stored rows that render differently. The tool list is the one 3.2.0
+shipped: no tool added, retired or renamed, so AWAITING_RELEASE and LISTED_AT_RELEASE stay empty and
 `node scripts/plugin-agents.mjs --check` passes. Nothing under plugins/mojulo/ has changed since v3.2.0, so plugin.json
-keeps 3.2.0 until the release (a change there before then needs `3.2.1-rc.N`: `check-plugin-version --since v3.2.0`).
+keeps 3.2.0 until the release (a change there before then needs `3.3.0-rc.N`: `check-plugin-version --since v3.2.0`).
 
-At the release (CLAUDE.md "Release", plus what 3.2.1 adds):
+At the release (CLAUDE.md "Release", plus what 3.3.0 adds):
 1. Refresh this draft against what merged since 2026-12-06 (`node scripts/changelog.mjs` prints all of it).
-2. `node scripts/changelog.mjs --release 3.2.1`, then move the body of the new `## [3.2.1]` section into a new
-   CHANGELOG-3.2.1.md ("# 3.2.1 development log", the shape of CHANGELOG-3.1.md: CHANGELOG-3.2.md is an archive and
-   takes nothing new) and put the section below (from "## [3.2.1]") in its place. Point CHANGELOG.md's preamble and
-   CLAUDE.md's "Where truth lives" at CHANGELOG-3.2.1.md beside the others.
+2. `node scripts/changelog.mjs --release 3.3.0`, then move the body of the new `## [3.3.0]` section into a new
+   CHANGELOG-3.3.md ("# 3.3 development log", the shape of CHANGELOG-3.1.md: CHANGELOG-3.2.md is an archive and
+   takes nothing new) and put the section below (from "## [3.3.0]") in its place. Point CHANGELOG.md's preamble and
+   CLAUDE.md's "Where truth lives" at CHANGELOG-3.3.md beside the others.
 3. Version pins, as the 3.2.0 release commit did: control/package.json and its lockfile, control/ui-package (version
-   and its `mojulo` dependency), glama.json, server.json (both), plugin.json (3.2.0 → 3.2.1), the plugin README's
+   and its `mojulo` dependency), glama.json, server.json (both), plugin.json (3.2.0 → 3.3.0), the plugin README's
    `mojulo@` / `mojulo-ui@` pins and its "mojulo 3.2.0" line, plugins/mojulo-chatgpt (README, work-box.md, runner.mjs
    DEFAULT_VERSION), CLAUDE.md's version line.
 4. AWAITING_RELEASE and LISTED_AT_RELEASE: re-check that they are still empty, then `node scripts/plugin-agents.mjs`.
 5. `npm run smoke:tarball`; `npm publish` (core, then the dashboard package); `node scripts/plugin-lock.mjs` and commit
-   its two files (the tag's version check refuses a lockfile for another version); tag v3.2.1 and push the tag.
-6. The plugin's CLI shape, first released with 3.2.1 (plugin-cli.mjs refuses any version before it): after
+   its two files (the tag's version check refuses a lockfile for another version); tag v3.3.0 and push the tag.
+6. The plugin's CLI shape, first released with 3.3.0 (plugin-cli.mjs refuses any version before it): after
    `npm publish`, `node control/scripts/plugin-cli.mjs --out <worktree of claude-marketplace>`, commit and push there.
 7. Measure the published install the way docs/tech-requirements.md measured 3.1.1. 3.2.0 was never measured: its
    "re-measure at its release" paragraph and the plugin README's "about twice that size … measured again when 3.2.0 is
-   published" still stand. Replace both with 3.2.1's figures.
+   published" still stand. Replace both with 3.3.0's figures.
 -->
 
-## [3.2.1] - YYYY-MM-DD
+## [3.3.0] - YYYY-MM-DD
 
-3.2.1 is the first patch of the 3.2 studio, a week of work on the games a person reaches from its rails: new and
-remade games on the rails, the world's light and its towns across Asia and North Africa, the hero's body as it moves,
-and work that carries from one session to the next. The detailed log behind this summary, theme by theme, is
-[CHANGELOG-3.2.1.md](CHANGELOG-3.2.1.md).
+3.3 builds on the 3.2 studio with the games a person reaches from its rails: new and remade games on the rails, the
+world's light and its towns across Asia and North Africa, the hero's body as it moves, and work that carries from one
+session to the next. The detailed log behind this summary, theme by theme, is
+[CHANGELOG-3.3.md](CHANGELOG-3.3.md).
 
-### Upgrading from 3.2.0
+### Upgrading from 3.2
 
 - **No tool was added, retired or renamed**, and no new Node requirement or required dependency.
 - **The Claude plugin in a second shape.** Besides the MCP plugin, a CLI shape (skills that run `npx mojulo call …`,

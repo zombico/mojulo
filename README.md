@@ -183,7 +183,7 @@ Each of these is a demo, a first level you can play in the browser, and a templa
 </tr>
 </table>
 
-<sub>Each made with mojulo 3.2.1.</sub>
+<sub>Each made with mojulo 3.3.0.</sub>
 
 ## In pixels
 

@@ -42,7 +42,7 @@ describe('the Claude plugin\'s CLI shape', () => {
 
   it('refuses a version whose CLI the skills would overstate, and one that is not a release', () => {
     expect(() => cliTree('3.2.0')).toThrow(new RegExp(`before ${MIN_VERSION}`));
-    expect(() => cliTree('3.2.1-rc.1')).toThrow(/not a release/);
+    expect(() => cliTree('3.3.0-rc.1')).toThrow(/not a release/);
     expect(() => cliTree(MIN_VERSION)).not.toThrow();
   });
 });

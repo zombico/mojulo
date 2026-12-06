@@ -31,7 +31,7 @@ const MCP_TOOL_PREFIX = 'mcp__plugin_mojulo_mojulo__';
 
 // The first version whose CLI keeps up with MCP (images as files, the host declared, dashboard links, recipes carried
 // between sessions). An earlier pin would run, but the skills would promise what it does not do.
-export const MIN_VERSION = '3.2.1';
+export const MIN_VERSION = '3.3.0';
 
 const newer = (a, b) => {
   const [x, y] = [a, b].map((v) => v.split(/[.-]/).slice(0, 3).map(Number));

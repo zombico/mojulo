@@ -7,7 +7,7 @@ package or lockfile, no hooks. Its listing is the earlier 3.0, which predates th
   its server, the start skills from the routing cards, the main skill's description. Its skills have Claude run
   `npx -y mojulo@<version> call …` with `MOJULO_HOST=claude-code`, each command shown to the person, and call
   mojulo's MCP tools instead when the session has them. It holds Markdown, JSON and a PNG icon only, and passes
-  `claude plugin validate --strict --profile directory`. It refuses a version before 3.2.1, whose CLI the skills
+  `claude plugin validate --strict --profile directory`. It refuses a version before 3.3.0, whose CLI the skills
   describe. The tree is published on its own branch (`claude-marketplace`), never kept beside the MCP shape.
 - **The README** says the Claude app's plugin directory lists 3.0 and that this version comes from this repository's
   marketplace (`/plugin marketplace add zombico/mojulo`); with both installed, the marketplace's copy wins.
