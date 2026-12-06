@@ -47,6 +47,24 @@ describe('the saber', () => {
     const at = hit.zs.findIndex((z, i) => z !== plain.zs[i]);
     expect(hit.zs.slice(at + H, at + H + 20)).toEqual(plain.zs.slice(at, at + 20));
   });
+  it('a cut in the air never stalls the drift: falling forward, still falling forward through it; on the ground it plants', () => {
+    const rule = { ...feelRule({ pole: 'galaxy-boy', takes: true, variant: 'saber' }), eye: 0, collideRadius: 0.3, collideHeight: 1.7 };
+    expect(rule.airCarry).toBe(true);
+    // (run, jump, cut in the air at frame 30, the stick held the whole way: → where she is across the frames)
+    const run = (R, cutAt, jumpAt = 2) => {
+      const w = createWorld({ entities: [{ id: 'p', pilotable: true, rule: { type: 'platform', ...R }, transform: { pos: [0, 0, 0], heading: Math.PI / 2 } }] });
+      const p = w.byId.p, xy = [];
+      for (let i = 0; i < 60; i++) { stepWorld(w, { strafe: 1, forward: 1, jump: i === jumpAt ? 1 : 0, jumpHeld: i < 30 ? 1 : 0, fire: i === cutAt ? 1 : 0 }, 1 / 60, { ground: () => 0 }); xy.push(Math.hypot(p.transform.pos[0], p.transform.pos[1])); }
+      return xy;
+    };
+    const plain = run(rule, -1), cut = run(rule, 30), rooted = run({ ...rule, airCarry: undefined }, 30);
+    expect(plain[59]).toBeGreaterThan(plain[20] + 0.5);   // (she drifts on through the air)
+    expect(cut[40] - cut[30]).toBeCloseTo(plain[40] - plain[30], 3);   // the cut carries the drift
+    expect(rooted[40] - rooted[30]).toBeLessThan((plain[40] - plain[30]) * 0.5);   // (without the word, the swing roots it)
+    // (on the ground a cut plants her, as it did: no jump, the cut at frame 30)
+    const ground = run(rule, 30, -1);
+    expect(ground[40] - ground[31]).toBeLessThan(1e-6);
+  });
   it('its damage on the buster\'s scale: a cut over a tap, the string over a full charge', () => {
     const cuts = SABER_COMBOS.combos[0].moves.map((id) => SABER_STRIKE.damage * (SABER_COMBOS.moves[id].damage ?? 1));
     expect(cuts[0]).toBeGreaterThan(BLOW * BUSTER_DAMAGE[0]);

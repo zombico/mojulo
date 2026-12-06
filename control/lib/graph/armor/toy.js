@@ -19,7 +19,8 @@
 // none (`bodice`: the barrel cut fuller and higher, over a heroine's chest, which the barrel sinks into),
 // arms football | none, legs cone | none, knees cap | none, collar band | none, brief brief | skirt | none (`skirt`: in
 // the brief's place a short flared skirt off the hips, its hem in the trim: a heroine's silhouette), cannon none | R | L
-// (the arm cannon on that arm: never at the card's default, a run and gun's hero names it).
+// (the arm cannon on that arm: never at the card's default, a run and gun's hero names it), gun none | R | L (the same
+// cannon worn FIXED, a piece of the suit and never a buster: the page never puts it away, a foe's; gameworld/bots.js).
 // gear (a list of TOY_GEAR: the pieces drawn in the GALAXY group, a run and gun hero's earned armour, gameworld/herobots.js:
 // each named piece's volume in `Galaxy` in place of its own group, its trim kept; the page draws it dark with stars inside
 // and a light rim, scene/channels/controllable/index.js CEL_GALAXY).
@@ -28,7 +29,7 @@ import { r4 } from './plate.js';
 export const TOY_ORDER = Object.freeze([[0.0, 'chest'], [0.1, 'boot'], [0.2, 'forearm'], [0.3, 'pauldron'], [0.45, 'brief'], [0.55, 'knee'],
   [0.65, 'collar'], [0.8, 'thighRim'], [0.9, 'plaque']]);
 export const TOY_WORDS = Object.freeze({ pauldron: ['ball', 'none'], chest: ['barrel', 'bodice', 'none'], arms: ['football', 'none'], legs: ['cone', 'none'],
-  knees: ['cap', 'none'], collar: ['band', 'none'], brief: ['brief', 'skirt', 'none'], cannon: ['none', 'R', 'L'] });
+  knees: ['cap', 'none'], collar: ['band', 'none'], brief: ['brief', 'skirt', 'none'], cannon: ['none', 'R', 'L'], gun: ['none', 'R', 'L'] });
 /** the pieces the `gear` word can name: the boots (the boot and its sole), the buster (the arm cannon), the chest */
 export const TOY_GEAR = Object.freeze(['boots', 'buster', 'chest']);
 // (the piece of the kit each gear word draws in the Galaxy group, by the kit's piece ids)
@@ -122,11 +123,14 @@ export function toySuit(dials, ctx = {}, lang = {}) {
     chest: () => { lay('chest', has('chest') ? (lang.chest === 'bodice' ? GEAR.bodice : GEAR.chest) : lang.chest === 'bodice' ? PIECES.bodice : PIECES.chest, false); if (has('chest')) lay('shoulderPlate', GEAR.shoulderPlate, true); },
     boot: () => { lay('boot', has('boots') ? GEAR.boot : PIECES.boot, true); lay('sole', has('boots') ? GEAR.sole : PIECES.sole, true); if (has('boots')) lay('bootFin', GEAR.bootFin, true); },
     forearm: () => {
-      const C = lang.cannon === 'R' || lang.cannon === 'L' ? lang.cannon : null;
+      // (a fixed GUN, `gun`: the cannon under its own id, `gun<S>`, so it rides the hand as the suit does and no buster
+      // swap puts it away, polygonizer/hero-buster-rig.js)
+      const fixed = !(lang.cannon === 'R' || lang.cannon === 'L') && (lang.gun === 'R' || lang.gun === 'L');
+      const C = lang.cannon === 'R' || lang.cannon === 'L' ? lang.cannon : fixed ? lang.gun : null;
       if (!C) { lay('forearm', PIECES.forearm, true); return; }
       // (the cannon's arm: its forearm with no cuff at the wrist, the barrel carried on out of it; the other arm as ever)
       const q = massed(orn < 1 ? bare(PIECES.forearm) : PIECES.forearm, mass), seamless = massed(bare(PIECES.forearm), mass), c = massed(has('buster') ? GEAR.cannon : CANNON, mass);
-      kit.push({ id: 'forearmR', ...(C === 'R' ? seamless : q) }, { id: 'forearmL', ...mirror(C === 'L' ? seamless : q) }, { id: `buster${C}`, ...(C === 'L' ? mirror(c) : c) });
+      kit.push({ id: 'forearmR', ...(C === 'R' ? seamless : q) }, { id: 'forearmL', ...mirror(C === 'L' ? seamless : q) }, { id: `${fixed ? 'gun' : 'buster'}${C}`, ...(C === 'L' ? mirror(c) : c) });
       // (the buster's VANE along the outside of the cannon arm's forearm)
       if (has('buster')) { const v = massed(GEAR.busterFin, mass); kit.push({ id: `busterFin${C}`, ...(C === 'L' ? mirror(v) : v) }); }
     },

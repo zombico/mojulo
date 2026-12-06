@@ -865,6 +865,8 @@ export function readGameworld(W) {
       try { readSideMap(L.sidemap); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^side map:\s*sidemap\.?/, 'sidemap.').replace(/^side map:\s*/, '')}`); }
       // (its boss one of the roster's: gameworld/bosses.js)
       if (L.sidemap.boss !== undefined && !BOSS_IDS.includes(L.sidemap.boss)) throw new Error(`gameworld: ${at}.sidemap.boss is a boss of the roster (${BOSS_IDS.join(', ')})`);
+      // (and each mini boss's: a room's `mini`)
+      L.sidemap.zones.forEach((z, k) => { if (z?.mini !== undefined && !BOSS_IDS.includes(z.mini)) throw new Error(`gameworld: ${at}.sidemap.zones[${k}].mini is a boss of the roster (${BOSS_IDS.join(', ')})`); });
     } else if (L.metroidvania !== undefined) {
       // a METROIDVANIA level (metroidvania/box.js): one box of screens entered from the left, its walk spiralling ring by
       // ring to a core, its gates held until the hero holds what opens them; built as the geocube's `show: 'metroidvania'`

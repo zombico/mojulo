@@ -55,10 +55,14 @@ export function buildSaberArts(E) {
     if (A.rise && spEdge && e.grounded && e.swingT == null && down(input) && forward(e, input)) {
       e.vel[2] = A.rise.speed; e.grounded = false; e.coyote = 1; e.launchedBy = 'rise'; e.ssRise = A.rise.guard; e.ssPend = 'dS';   // (the blow's lift, not the legs': no jump let go cuts it)
     }
-    // MOONSAULT's jump: after an air dash, the jump pressed with no air jump left: a backflip up
+    // MOONSAULT's jump: after an air dash, the jump pressed with no air jump left: a backflip up. Where the air jumps
+    // are one an airtime (`airJumpsGround`: Crescent Cutter's), it is that one jump instead: only before the double
+    // jump, and spending it (no double jump after it, none after the double jump)
     const jEdge = !!(input && input.jump) && !e.ssJump; e.ssJump = !!(input && input.jump);
-    if (A.moonsault && air0 && jEdge && e.ssAir.dashed && !e.ssAir.ms && (e.airJumpsUsed ?? 0) >= (R.airJumps ?? 0)) {
+    const msOk = R.airJumpsGround ? (e.airJumpsUsed ?? 0) === 0 : (e.airJumpsUsed ?? 0) >= (R.airJumps ?? 0);
+    if (A.moonsault && air0 && jEdge && e.ssAir.dashed && !e.ssAir.ms && msOk) {
       e.ssAir.ms = true; e.vel[2] = (R.jumpSpeed ?? 8.5) * A.moonsault.jump; e.ssTumble = { t: 0, of: A.moonsault.flip, turns: -1 };
+      if (R.airJumpsGround) e.airJumpsUsed = R.airJumps ?? 0;
     }
     const used0 = e.airJumpsUsed ?? 0, dashes0 = e.airDashes ?? 0, dashT0 = e.dashT || 0;
     const out = step(state, beat ? { ...input, beat } : input, dt, hooks);

@@ -92,7 +92,7 @@ import { beastLook } from './stage-figures.js';
 import { kinWords, kinBare, isKin } from '../foes/packs.js';
 import { brawlCast, brawlBodies, withBodies, brawlStreet, withStreetBodies } from './brawl-cast.js';
 import { gaitRouted, foeGaitOf, foeWalkOf, familyOf } from './foe-families.js';
-import { fieldedIds, bestiaryOf, foeLook, foeThrowOf, foePlacements, hostileCast, withFoeHits, withFoeWin, onBody, peopleRollOf, isPeople, isModel, isDirected, isDressed, dressOf } from './foes.js';
+import { fieldedIds, bestiaryOf, foeLook, foeThrowOf, foePlacements, hostileCast, withFoeHits, withFoeWin, onBody, peopleRollOf, isPeople, isModel, isBot, isDrone, isDirected, isDressed, dressOf } from './foes.js';
 import { rideBuild, rideRule } from './ride.js';
 import { carsExtra } from './cars.js';
 import { shiftRoles, issuedOf, operatedOf } from './jobsified.js';
@@ -114,6 +114,7 @@ import { solvePalette } from '../color-theorist/solve.js';
 import { gameTheme } from '../color-theorist/adapters.js';
 import { BOSSES } from './bosses.js';
 import { bossSpec } from './boss-spec.js';
+import { botSpec } from './bot-spec.js';
 import { sideMapOf } from './side-map/scene.js';
 import { sideMapBossCast } from './side-map/boss-cast.js';
 import { castleFigure, figuredBosses } from './metroidvania/bosses.js';
@@ -858,6 +859,14 @@ const foeSteps = (G, ref, ready, ids = null) => {
     const entry = bestiaryOf(G)[id], title = `${G.name ?? G.id} ${id}`;
     // (a model made elsewhere is made by no step: it stands on the sketch its model is bound onto)
     if (isModel(entry)) return [];
+    // (nor a drone: its figure is its groundforce card, drawn on the page, bot-spec.js droneUnit)
+    if (isDrone(entry)) return [];
+    // a BOT (bots.js): the hero door's, made from its row (bot-spec.js botSpec), its reactions on it, as a dressed grunt is
+    if (isBot(entry)) {
+      const gaitsB = gaitRouted(G), thrownB = foeThrowOf(entry), spec0 = withReact(true, botSpec(entry.skin.bot));
+      const spec = gaitsB || thrownB ? { ...spec0, motion: { ...(spec0.motion ?? {}), ...(gaitsB ? foeWalkOf(entry) : {}), ...(thrownB ? { [thrownB]: true } : {}) } } : spec0;
+      return [{ key: `foes-${id}`, ref: childRef(ref, `foes-${id}`), ...ready, order: { spec, mint: { kind: 'layered', via: 'hero', title, spec }, motion: null }, print: fingerprint({ spec }) }];
+    }
     // an EBON PRAETOR (praetors.js): its figure the hero door's, made from its row's words (the person's drawing, read),
     // its reactions on it, as a castle's boss is made (castleBossStep)
     // (baked in its arena's light, its finish's door words in its spec: ebon-levels.js praetorLook)

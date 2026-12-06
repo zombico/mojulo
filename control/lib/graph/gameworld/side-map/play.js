@@ -5,10 +5,12 @@
  *
  *   sideMapPlay(layout, { stature, target? }) → {
  *     camera     { rule: 'side-map', target, screen, dist, tilt, lookH, stature, zones: [{ rect, lock, hold?, rise?,
- *                checkpoint, shut? }] }   each zone's rectangle, the axis its frame holds, held where a door shuts behind it
+ *                checkpoint, shut?, gate? }] }   each zone's rectangle, the axis its frame holds, held where a door shuts behind it
  *                (a chute's foot, a boss's room), rising at the layout's pace, its checkpoint; a boss's room its SHUT
  *                ({ s, w, z0, z1, at }: its doorway's inner face, its width, its foot and top, and where the target must
- *                be past to close it, SHUT_IN in): the runtime walls it up behind the hero, the page brings its shutter down
+ *                be past to close it, SHUT_IN in): the runtime walls it up behind the hero, the page brings its shutter down;
+ *                a mini boss's room its GATE too ({ s, w, z0, z1 }: its far doorway's inner face, its width, its foot and
+ *                top): a wall till the room has shut and no foe stands in it, then open for good, the page's gate up
  *     ladders    [climbable entity]  a layout's ladder as the climb takes it: its normal toward the camera (the hero's
  *                back to it), stepped off at its lip onto the floor beyond, climbed at LADDER_RATE
  *     catch      { type: 'zone', zone: SIDE_FALL, … }  the zone in limbo a fall out of the frame is counted in (the lives
@@ -39,9 +41,12 @@ export function sideMapPlay(layout, { stature, target = 'hero' } = {}) {
   const zones = L.zones.map((Z) => {
     const R = L.rises.find((r) => r.zone === Z.i), cp = L.checkpoints.find((c) => c.zone === Z.i);
     // (a room's door that SHUTS: a boss's, its shutter coming down across the way in once the target is SHUT_IN past it)
-    const D = L.doors.find((d) => d.zone === Z.i && d.span);
+    const D = L.doors.find((d) => d.zone === Z.i && d.span && d.kind === 'shutter');
     const shut = D ? { s: D.span[1], w: r3(D.span[1] - D.span[0]), z0: D.at[1], z1: D.top, at: r3(D.span[1] + SHUT_IN) } : null;
-    return { rect: Z.rect, lock: Z.lock, ...(held.has(Z.i) ? { hold: true } : {}), ...(R ? { rise: R.pace } : {}), ...(cp ? { checkpoint: cp.at } : {}), ...(shut ? { shut } : {}) };
+    // (a mini boss's room's GATE: its far doorway, held shut while a foe stands in the room)
+    const G = L.doors.find((d) => d.zone === Z.i && d.kind === 'gate');
+    const gate = G ? { s: G.span[0], w: r3(G.span[1] - G.span[0]), z0: G.at[1], z1: G.top } : null;
+    return { rect: Z.rect, lock: Z.lock, ...(held.has(Z.i) ? { hold: true } : {}), ...(R ? { rise: R.pace } : {}), ...(cp ? { checkpoint: cp.at } : {}), ...(shut ? { shut } : {}), ...(gate ? { gate } : {}) };
   });
   const ladders = L.ladders.map((l, i) => {
     const base = [0, l.foot[0], l.foot[1]], length = r3(l.lip[1] - l.foot[1]);

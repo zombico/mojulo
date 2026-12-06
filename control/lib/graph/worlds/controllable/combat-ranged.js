@@ -287,6 +287,8 @@ export function buildCombatRanged(E) {
       // (`loaded`: a weapon carried with fewer rounds in it than it holds, a gun bought empty; absent, full)
       ammo: Number.isFinite(w.loaded) ? Math.max(0, Math.min(magazine, Math.round(w.loaded))) : magazine, cooldownT: 0, reloading: false, reloadT: 0, prevFire: false, shots: 0,
       burstLeft: 0,                       // rounds still owed to the current trigger pull
+      // WIND-UP (opt-in, a foe's gun: `windup` s): how long its trigger has been meant (`windT`); see stepWeapon
+      ...(w.windup > 0 ? { windup: w.windup, windT: 0 } : {}),
       energy: Number.isFinite(w.energyMax ?? w.energy) && (w.energyMax ?? w.energy) > 0 ? (w.energyMax ?? w.energy) : 0,
       energyLock: false,
       charging: false, chargeT: 0, chargeFrac: 0, chargeReady: false, chargeCount: 0, chargedShots: 0,
@@ -366,6 +368,16 @@ export function buildCombatRanged(E) {
     // `e.boosting` is settled by the movement rule earlier this frame (pilot + ai). Auto suppression
     // weapons (MG / vulcan, fireClass 'area') keep streaming; lob + semi beams hold fire until the
     // thrust ends. A committed burst simply pauses and resumes off-boost (cooldownT still ticks).
+    // WIND-UP (opt-in, `windup` s: a foe's gun, so every shot is SEEN coming): the trigger must be meant that long (held,
+    // or pulled on alternate frames as a foe's move works it) before a round leaves, its tell rising the while (tell.js);
+    // meant no longer, the wind-up starts again; a volley in flight is never held. The frame it is wound, the trigger
+    // counts as pulled afresh. Absent, every shot as before
+    if (w.windup > 0 && !(w.burstLeft > 0)) {
+      const meant = !!input.fire || !!w.prevFire, was = w.windT || 0;
+      w.windT = meant ? was + dt : 0;
+      if (w.windT < w.windup) { w.prevFire = !!input.fire; return; }
+      if (was < w.windup) w.prevFire = false;
+    }
     const fireHeld = !!input.fire;
     const edge = fireHeld && !w.prevFire;
     const release = !fireHeld && !!w.prevFire;
@@ -442,6 +454,7 @@ export function buildCombatRanged(E) {
       if (mst) mst.shots += 1;   // score screen: every ranged round fired (accuracy denominator)
       breakGuards(e);   // a round leaving spends any protection (spawn shield / wake guard / dodge i-frames)
       if (!w.auto && !forcedShot) w.burstLeft -= 1;
+      if (w.windup > 0 && !(w.burstLeft > 0)) w.windT = 0;   // (the volley out: the next is wound up again)
       w.cooldownT = w.auto ? 1 / (w.rof || 10)
         : (w.burstLeft > 0 ? 1 / (w.burstRof || 8) : (w.cooldown || 0.5));
       const t = e.transform;

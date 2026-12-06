@@ -41,7 +41,8 @@ import { readSideMap } from './zones.js';
 import { layoutSideMap } from './layout.js';
 import { dressSideMap } from './dress.js';
 import { sideMapLaws } from './laws.js';
-import { paintSideMap, backdropOf } from './paint.js';
+import { paintSideMap, backdropOf, wallSurfaces, SIDE_CAP } from './paint.js';
+import { skylineKey, skylineTexture, skylineRows, solveSkyline } from '../../matte-paint/skyline.js';
 import { vistaOf, VISTA_MOTION } from './vista.js';
 import { lightSideMap, sideMapTextures } from './light.js';
 import { doodadsOf } from './doodads.js';
@@ -79,11 +80,19 @@ export function sideMapOf(m) {
   const dress = dressSideMap(layout, R.map, { seed: R.seed, cube: R.cube }), paint = paintSideMap(layout, dress, { seed: R.seed });
   // (its crates, where the chain asks for them: on the layout, so its play, its bot and its laws see them, crates.js)
   if (R.read.crates) layout.crates = cratesOf(layout, dress, { stature: R.stature });
-  return { layout, dress, paint, laws: sideMapLaws(layout, R.reach, { dress, paint }), reach: R.reach, stature: R.stature, cube: R.cube, light: R.light };
+  // (its painted skyline, `backdrop: 'skyline'`: its tone solved to stand apart from the play, its light its distance's)
+  const skyline = R.read.backdrop === 'skyline' ? skylineOf(dress, R.cube) : null;
+  return { layout, dress, paint, laws: sideMapLaws(layout, R.reach, { dress, paint, ...(skyline ? { skyline } : {}) }), ...(skyline ? { skyline } : {}), reach: R.reach, stature: R.stature, cube: R.cube, light: R.light, ...(R.read.ground ? { ground: R.read.ground } : {}), ...(R.read.backdrop ? { backdrop: R.read.backdrop } : {}) };
 }
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const FACE = { top: [0, 0, 1], px: [1, 0, 0], ny: [0, -1, 0], py: [0, 1, 0] };
+const FACE = { top: [0, 0, 1], px: [1, 0, 0], ny: [0, -1, 0], py: [0, 1, 0], down: [0, 0, -1] };
+/** The layered ground (the side map's `ground: 'layered'`): the SEGMENT's height (the fascia a top stands for, seen from
+ *  the side), how far it stands proud of the face, its lit nose's height; a wall's POST, its width into the solid. */
+export const SIDE_GROUND = Object.freeze({ fascia: 0.55, over: 0.14, nose: 0.07, post: 0.32 });
+/** The painted skyline (the side map's `backdrop: 'skyline'`): its depth behind the lane, its card's reach under and over
+ *  the frame's middle (shares of a frame's height at its depth), its paint's pixels a metre, a card's widest. */
+export const SIDE_SKYLINE = Object.freeze({ x: -90, under: 0.75, over: 0.6, ppm: 7, card: 110 });
 // a quad facing n, its corners anticlockwise seen from its normal's side
 const quad = (out, corners, n, fill, group) => {
   const [a, b, c] = corners, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -103,6 +112,41 @@ function lightOf(cube) {
   return { st, lit };
 }
 
+/** The painted skyline's paint: the city's stone at night, the horizon's air, the lights its windows are lit in, its
+ *  tone solved against the lanes it is seen behind (matte-paint/skyline.js APART), and its rows as painted. */
+function skylineOf(D, cube) {
+  const sky = lightOf(cube).st.palette.sky, air = rgbHex(sky[sky.length - 1].map((v) => v / 255));
+  const lanes = D.zones.filter((z) => !z.indoor).map((z) => ({ zone: z.zone, key: z.key }));
+  const glow = ['#ffcf6a', mixHex(D.palette.play, '#ffffff', 0.35), '#5ee7ff'];
+  const tone = solveSkyline({ tone: mixHex(mixHex(D.palette.place, '#1a2350', 0.5), '#000000', 0.55), air, glow, lanes });
+  return { tone, air, glow, horizon: air, lanes, rows: skylineRows({ tone, air, glow }) };
+}
+
+/** The painted skyline's cards (`backdrop: 'skyline'`): behind each open zone, wide enough for anywhere along it the
+ *  camera stands, cut where the next open zone's begins, as many cards as its width asks, each its own painting. */
+function skylineFaces(L, D, { seed = 1, paint }) {
+  const K = SIDE_SKYLINE, W = L.screen.width, H = L.screen.height, C = L.camera, f = (C.dist - K.x) / C.dist, out = [], { tone, glow, air } = paint;
+  const open = D.zones.filter((z) => !z.indoor);
+  open.forEach((z, j) => {
+    const Z = L.zones[z.zone], lane = (Z.i ? L.zones[Z.i - 1].exit : [0, 0])[1], zc = lane + C.lookH, prev = open[j - 1], next = open[j + 1];
+    // (a climb's frame rises through it: its card reaches over the frame at its top as well)
+    const zTop = Z.run === 'up' ? Math.max(zc, Z.exit[1] + C.lookH) : zc;
+    let s0 = Z.rect[0] + W / 2 - (W / 2) * f - 2, s1 = Z.rect[1] - W / 2 + (W / 2) * f + 2;
+    if (prev) s0 = Math.max(s0, (L.zones[prev.zone].rect[1] + Z.rect[0]) / 2);
+    if (next) s1 = Math.min(s1, (Z.rect[1] + L.zones[next.zone].rect[0]) / 2);
+    const z0 = r5(zc - H * f * K.under), z1 = r5(zTop + H * f * K.over), n = Math.max(1, Math.ceil((s1 - s0) / K.card)), w = (s1 - s0) / n;
+    for (let k = 0; k < n; k++) {
+      const a = r5(s0 + k * w), b = r5(s0 + (k + 1) * w);
+      const key = skylineKey({ seed: seed * 977 + z.zone * 31 + k, W: b - a, H: z1 - z0, ppm: K.ppm, tone, air, glow });
+      // (a hair apart in depth zone to zone: two cards never share a plane)
+      const x = r5(K.x - 0.05 * (j % 2));
+      out.push({ corners: [[x, a, z0], [x, b, z0], [x, b, z1], [x, a, z1]], normal: FACE.px, fill: '#ffffff', texture: key, uv: [[0, 0], [1, 0], [1, 1], [0, 1]], group: 'sidemap:skyline' });
+    }
+  });
+  return out;
+}
+const skylineTextures = (faces) => Object.fromEntries([...new Set(faces.filter((f) => f.group === 'sidemap:skyline').map((f) => f.texture))].sort().map((k) => [k, skylineTexture(k)]));
+
 /** The `geocube` kind's `show: 'sidemap'`. */
 export function assembleSideMap(m, ctx = {}) {
   const D0 = sideMapOf(m), { layout: L, dress: D } = D0, flat = D0.light === 'flat', L0 = lightOf(D0.cube), st = L0.st, faces = [];
@@ -116,6 +160,13 @@ export function assembleSideMap(m, ctx = {}) {
   // and a header down to a little under its open top, its pillars standing between; the vista stands beyond it)
   for (const r of L.swept) {
     const z = Z[r.zone];
+    // (an open zone, `open`: no back wall, the sky behind it; under its lowest floor the dark of the block it stands on,
+    // so nothing far shows through below the roofs)
+    if (z && !z.indoor && D0.backdrop) {
+      const lo = Math.min(...L.open.filter((o) => o.zone === r.zone).map((o) => o.z0));
+      if (Number.isFinite(lo)) face(faces, BACK - 0.01 * (r.zone % 2), r.s0 - ms, r.s1 + ms, Math.min(...L.zones.map((q) => q.rect[2])) - L.screen.height, lo, lit(z.void, FACE.px), 'sidemap:back');
+      continue;
+    }
     if (!z?.indoor) continue;
     const x = BACK - 0.01 * (r.zone % 2), c = lit(z.void, FACE.px);
     if (!z.vista) { face(faces, x, r.s0 - ms, r.s1 + ms, r.z0 - mz, r.z1 + mz, c, 'sidemap:back'); continue; }
@@ -123,17 +174,52 @@ export function assembleSideMap(m, ctx = {}) {
     face(faces, x, r.s0 - ms, r.s1 + ms, r.z0 - mz, Math.min(r.z1 + mz, lo + VISTA_FRAME.parapet), c, 'sidemap:back');
     face(faces, x, r.s0 - ms, r.s1 + ms, Math.max(r.z0 - mz, hi - VISTA_FRAME.header), r.z1 + mz, c, 'sidemap:back');
   }
+  // (a map with a far backdrop: an indoor zone with no vista backed across its whole frame in its void, a hair behind its
+  // wall, so the far city never shows through where its swept parts leave a corner open)
+  if (D0.backdrop) for (const z of Z) if (z.indoor && !z.vista) { const [a, b, c, d] = L.zones[z.zone].rect; face(faces, BACK - 0.03, a - ms, b + ms, c - mz, d + mz, lit(z.void, FACE.px), 'sidemap:back'); }
   // the closed parts: the face toward the camera and the ends in the zone's key, the top a lit edge
+  // (layered, `ground: 'layered'`: a top a hero stands on is the foreground's layers, the PATH its walking surface out to
+  // the fascia's nose, the SEGMENT it stands for a fascia proud of the face (its nose lit, its joints on the cap's
+  // module, a shadow line under it, its ends wrapping the corners), the REMAINDER the face below, recessed, falling into
+  // shade with depth (light.js); each WALL a hero kicks off a post down its edge in the fascia's matter, so the floors and
+  // the walls are one terrain)
+  const layered = D0.ground === 'layered', G = SIDE_GROUND, xf = HALF + G.over;
+  const tops = layered ? new Set(L.solids.filter((r) => r.role !== 'ceiling' && r.role !== 'wall' && !L.solids.some((o) => o !== r && Math.abs(o.z0 - r.z1) < 0.05 && Math.min(o.s1, r.s1) - Math.max(o.s0, r.s0) > 0.3))) : null;
   for (const r of L.solids) {
     const z = Z[r.zone], g = `sidemap:${z.family}`;
+    if (tops?.has(r)) {
+      const zf = Math.max(r.z0, r.z1 - G.fascia), seg = mixHex(z.edge, z.key, 0.45), joint = mixHex(z.key, '#000000', 0.5);
+      face(faces, HALF, r.s0, r.s1, r.z0, zf, lit(z.key, FACE.px), g);
+      quad(faces, [[-HALF, r.s0, r.z1], [xf, r.s0, r.z1], [xf, r.s1, r.z1], [-HALF, r.s1, r.z1]], FACE.top, lit(z.edge, FACE.top), 'sidemap:edge');
+      face(faces, xf, r.s0, r.s1, zf, r.z1 - G.nose, lit(seg, FACE.px), 'sidemap:edge');
+      face(faces, xf, r.s0, r.s1, r.z1 - G.nose, r.z1, lit(z.edge, FACE.px), 'sidemap:edge');
+      if (zf > r.z0) quad(faces, [[HALF, r.s0, zf], [xf, r.s0, zf], [xf, r.s1, zf], [HALF, r.s1, zf]], FACE.down, lit(z.key, FACE.px, 0.3), g);
+      for (const [s, n] of [[r.s0, FACE.ny], [r.s1, FACE.py]]) {
+        quad(faces, [[HALF, s, zf], [xf, s, zf], [xf, s, r.z1], [HALF, s, r.z1]], n, lit(seg, FACE.px, 0.8), 'sidemap:edge');
+        quad(faces, [[-HALF, s, r.z0], [HALF, s, r.z0], [HALF, s, r.z1], [-HALF, s, r.z1]], n, lit(z.key, FACE.px, 0.78), g);
+      }
+      // (its joints on the cap's module, the level's own grid: a rock's on its rhythm)
+      const m = SIDE_CAP.module[z.family] ?? 1.5;
+      for (let u = Math.ceil(r.s0 / m) * m; u < r.s1 - 0.05; u += m) if (u > r.s0 + 0.05) face(faces, xf + 0.004, u - 0.03, u + 0.03, zf, r.z1 - G.nose, lit(joint, FACE.px), 'sidemap:paint-joint');
+      continue;
+    }
     face(faces, HALF, r.s0, r.s1, r.z0, Math.max(r.z0, r.z1 - LIT), lit(z.key, FACE.px), g);
     face(faces, HALF, r.s0, r.s1, Math.max(r.z0, r.z1 - LIT), r.z1, lit(z.edge, FACE.px), 'sidemap:edge');
     quad(faces, [[-HALF, r.s0, r.z1], [HALF, r.s0, r.z1], [HALF, r.s1, r.z1], [-HALF, r.s1, r.z1]], FACE.top, lit(z.edge, FACE.top), 'sidemap:edge');
     for (const [s, n] of [[r.s0, FACE.ny], [r.s1, FACE.py]]) quad(faces, [[-HALF, s, r.z0], [HALF, s, r.z0], [HALF, s, r.z1], [-HALF, s, r.z1]], n, lit(z.key, FACE.px, 0.78), g);
   }
+  // (each wall's post, layered: down its edge toward the camera, in the fascia's matter, its side to the open)
+  if (layered) for (const W0 of wallSurfaces(L)) {
+    const r = W0.solid, z = Z[r.zone], seg = mixHex(z.edge, z.key, 0.45), a = W0.dir > 0 ? W0.e - G.post : W0.e, b = W0.dir > 0 ? W0.e : W0.e + G.post;
+    face(faces, xf, a, b, W0.z0, W0.z1, lit(seg, FACE.px), 'sidemap:edge');
+    face(faces, xf + 0.004, W0.dir > 0 ? b - G.nose : a, W0.dir > 0 ? b : a + G.nose, W0.z0, W0.z1, lit(z.edge, FACE.px), 'sidemap:edge');
+    quad(faces, [[HALF, W0.e, W0.z0], [xf, W0.e, W0.z0], [xf, W0.e, W0.z1], [HALF, W0.e, W0.z1]], W0.dir > 0 ? FACE.py : FACE.ny, lit(seg, FACE.px, 0.8), 'sidemap:edge');
+  }
   // an outdoor zone's backdrop (paint.js backdropOf): its layers at their depth, hazed toward the cube's horizon
-  const horizon = rgbHex(st.palette.sky[st.palette.sky.length - 1].map((v) => v / 255));
-  for (const B of backdropOf(L, D, { seed: m.seed ?? 1 })) for (const r of B.rects) face(faces, B.x, r.s0, r.s1, r.z0, r.z1, mixHex(lit(Z[B.zone].key, FACE.px), horizon, B.haze), `sidemap:${B.layer}`);
+  // (a painted skyline behind, `backdrop: 'skyline'`: it stands for the far range)
+  const horizon = rgbHex(st.palette.sky[st.palette.sky.length - 1].map((v) => v / 255)), skyline = D0.backdrop === 'skyline';
+  if (skyline) faces.push(...skylineFaces(L, D, { seed: m.seed ?? 1, paint: D0.skyline }));
+  for (const B of backdropOf(L, D, { seed: m.seed ?? 1 })) if (!(skyline && B.layer === 'range')) for (const r of B.rects) face(faces, B.x, r.s0, r.s1, r.z0, r.z1, mixHex(lit(Z[B.zone].key, FACE.px), horizon, B.haze), `sidemap:${B.layer}`);
   // each zone's VISTA (vista.js): its far wall and its things at their depths, a box's front, top and ends (hazed in their
   // own colours: the light pass keeps them as they are)
   const vistaMotion = {};
@@ -158,6 +244,7 @@ export function assembleSideMap(m, ctx = {}) {
   // the closed parts painted (paint.js): each mark on the face, a layer over the last
   // (a cap's mark on the walking surface itself: level on the top, a hair over it)
   for (const k of D0.paint.marks) {
+    if (layered && !k.top && !k.side && k.what.startsWith('cap')) continue;
     if (k.top) { const zt = k.z1 + 0.003 * k.layer; quad(faces, [[-HALF, k.s0, zt], [HALF, k.s0, zt], [HALF, k.s1, zt], [-HALF, k.s1, zt]], FACE.top, lit(k.fill, FACE.top), `sidemap:paint-${k.what}`); continue; }
     // (a jamb's mark on a wall's face into the open, the surface the hero kicks off: a hair proud of it)
     if (k.side) { const n = FACE[k.side], ss = k.s0 + n[1] * 0.003 * k.layer; quad(faces, [[-HALF, ss, k.z0], [HALF, ss, k.z0], [HALF, ss, k.z1], [-HALF, ss, k.z1]], n, lit(k.fill, FACE.px, 0.85), `sidemap:paint-${k.what}`); continue; }
@@ -237,7 +324,8 @@ export function assembleSideMap(m, ctx = {}) {
   const litFaces = flat ? faces : lightSideMap(faces, L, D, D0.cube, { sky: rgbHex(st.palette.sky[st.palette.sky.length - 1].map((v) => v / 255)), casters: shadowCasters(L, { doodads: doodadsOf(L, D), crates: L.crates ?? [], half: HALF }) });
   const payload = {
     faces: litFaces,
-    ...(litFaces !== faces ? { textures: sideMapTextures(litFaces) } : {}),
+    ...(litFaces !== faces || skyline ? { textures: { ...(litFaces !== faces ? sideMapTextures(litFaces) : {}), ...skylineTextures(litFaces) } } : {}),
+    ...(skyline ? { cutouts: [...new Set(litFaces.filter((f) => f.group === 'sidemap:skyline').map((f) => f.texture))].sort() } : {}),
     lights: [],
     cameras: [{ name: 'side-map', worldFraming: { cameraPosition: [r5(C.dist), r5(s0), r5(look + C.dist * C.tilt)], lookAt: [0, r5(s0), r5(look)], horizontalFov: r5(hfov) } }],
     viewBox: m.viewBox || { width: 1280, height: 720 },

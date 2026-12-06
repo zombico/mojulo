@@ -64,7 +64,7 @@ describe('a side map level', () => {
   it('it hears the game: the rail writes a sound and an electronic score, and the level carries them; a game with none, none', () => {
     const W = galaxy(), [stage] = gameStages(W);
     expect(W.sound).toEqual({});
-    expect(W.music).toEqual({ direction: { style: 'club' }, cues: { 'level:first': 'drive' } });
+    expect(W.music).toEqual({ direction: { style: 'club' }, cues: { 'level:first': 'heroic' } });
     const audio = { sfx: { sheet: { style: 'mouth' } } };
     expect(stageLevelOrder(W, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl', audio }).args.manifest.audio).toEqual(audio);
     expect(stageLevelOrder(W, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl' }).args.manifest.audio).toBeUndefined();
@@ -97,6 +97,8 @@ describe('a side map level', () => {
     const gb = by['hero-full'].pilotRule, ag = by['costar-full'].pilotRule;
     expect(gb.buster.levels.at(-1).pierce).toBe(true); expect(gb.crush).toBeDefined(); expect(gb.dash.air).toBeDefined();
     expect(by.hero.pilotRule.crush).toBeUndefined();
+    // (Regular Galaxy Boy goes in without his boots: the ground dash his own, the air dash the full form's alone)
+    expect(by.hero.pilotRule.dash).toBeDefined(); expect(by.hero.pilotRule.dash.air).toBeUndefined();
     expect(ag.starSaber.abilities.length).toBeGreaterThan(5); expect(ag.buster).toBeUndefined();
     expect(by['costar-full'].name).toBe('Astro Girl · Full Power');
     // (their figures the full forms, inline, in the cel light; hers in her red galaxy)
