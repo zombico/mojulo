@@ -543,6 +543,10 @@ describe('Ceres\'s demo runs on to the storm dragon', () => {
     expect(m.game.mechanics).toContainEqual({ kind: 'bag', slice: 'bag' });
     expect(m.play.items['healing draught']).toMatchObject({ kind: 'consumable' });
     expect(m.play.cues).toContainEqual({ id: 'quick-item', when: { on: 'quick-item' }, then: { use: 'healing draught' } });
+    // (one journey: no level says "complete" on its own; the game says so on its end card, after the dragon)
+    const pages = steps.map((x) => x.order?.manifest ?? x.order?.args?.manifest).filter((x) => x?.game?.levelRef);
+    expect(pages.length).toBe(ISLAND_DEMO[R.id].length + 1);
+    for (const p of pages) expect(p.game.complete, p.game.levelRef).toBe(false);
   }, 120_000);
 });
 

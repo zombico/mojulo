@@ -126,6 +126,9 @@ export const GENRE_HERO = fz({
     run: 'held',
     // (her HUD: hearts, a compass with the goal on it, the actions on their controls: scene/channels/hud-grammar.js)
     hud: 'grammar',
+    // (her levels one JOURNEY: a level left by its way on says no "level complete", the next one loads, and the game says
+    // it is complete only at its end, the end card after its last level and its ending: levels.js `complete: false`)
+    journey: true,
     // (her blows leave no trail: a swing's trail off, scene/juice-style.js `trail`, the rest of the juice the game's own)
     juice: { trail: 0 },
     // (her land under its kit's card's own sky and air, where the cube's solved sky is duller and its haze thicker:

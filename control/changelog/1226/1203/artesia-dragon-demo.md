@@ -39,3 +39,7 @@
   window's width) unless it was a mission or a mech frame, so in a short window, the game shell's iframe included, the
   foot of the page was cut off: the bottom of the view, the minimap, the boss's bar. A level whose HUD is the grammar
   lays it over the window as a mission does, and now fills the window as a mission does.
+- **One journey, complete only at its end.** The action-adventure's hero row says its levels are one journey
+  (`journey`): no level shows its own "level complete" card (`complete: false`, as a mission's). A level left by its way
+  on goes straight to the next as it loads, and the game says it is complete only on its end card, after its last level
+  and its ending. Ceres plays from the coast road to the storm drake with no card between.

@@ -81,6 +81,9 @@ import { HOLDER } from './mechanics.js';
 import { readScreen, screenPayload } from '../game/screen.js';
 import { cubeOfWorld } from './intent.js';
 import { genreHero, rowRun } from './hero-rows.js';
+// (a game whose levels are one JOURNEY, its genre row's `journey`: no level's own end card, "level complete" (game-screens.js,
+// `complete: false`); a level left by its way on goes straight to the next, and the game is complete only on its end card)
+const journey = (G) => genreHero(G)?.journey === true;
 import { solidOf, heroCollide } from './struck.js';
 import { movesetLegend } from './input-map.js';
 import { quickFigure } from './cast-setting.js';
@@ -1368,7 +1371,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   const placed = [...(ways ? [...placed0.filter((m) => m.kind !== 'reach-exit' || keepsGoal).map(kept), ...(held ?? ways.mechanics)] : placed0), ...finds];
   // what the game lets break stays broken (the aftermath mechanic: the breaks kept in the world's aftermath slice)
   const after = mechanics?.destruction && mechanics.destruction !== 'none' ? [{ kind: 'aftermath', slice: AFTERMATH_SLICE }] : [];
-  const game = { levelRef: ref, mechanics: [...doorMechs, ...(lane ? placed.map((m) => onLane(m, lane)) : placed), ...after], fall: { mode: 'respawn' }, ...(ways && ways.arrive.length ? { arrive: ways.arrive.map((a) => a.from) } : {}), ...(stage.section === 'mission' ? { complete: false } : {}) };
+  const game = { levelRef: ref, mechanics: [...doorMechs, ...(lane ? placed.map((m) => onLane(m, lane)) : placed), ...after], fall: { mode: 'respawn' }, ...(ways && ways.arrive.length ? { arrive: ways.arrive.map((a) => a.from) } : {}), ...(stage.section === 'mission' || journey(G) ? { complete: false } : {}) };
   // THE LEVEL'S OWN SAVE (a played city with jobs: one long level, scene/channels/game.js `save`): what it keeps, and the
   // moments it is kept at; the game's shell holds it and hands it back on a continue
   if (ways?.save) game.save = ways.save;
@@ -3167,7 +3170,7 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   const hero = fighter ? fighter.entity : A.entity;
   // (won by the boss down: on a cave run its band in the hall is not the page's to clear; its niche's find picked up into
   // the bag. Lost as a fight in the field is, foes.js withFoeHits: the level's hp, each hit she takes its share)
-  const game = { levelRef: ref, mechanics: withFoeHits([{ kind: 'defeat-all', who: run ? 'foe-boss-*' : 'foe-*', count: 1, label: 'Down' }, ...(run?.find ? [{ kind: 'collect', into: 'bag', pickups: [{ item: run.find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }] }] : [])], { bar: !!genreHero(G) }), fall: { mode: 'respawn' } };
+  const game = { levelRef: ref, mechanics: withFoeHits([{ kind: 'defeat-all', who: run ? 'foe-boss-*' : 'foe-*', count: 1, label: 'Down' }, ...(run?.find ? [{ kind: 'collect', into: 'bag', pickups: [{ item: run.find, at: [...LAIR_RUN.niche, 0], radius: 1.6 }] }] : [])], { bar: !!genreHero(G) }), fall: { mode: 'respawn' }, ...(journey(G) ? { complete: false } : {}) };
   // (her items and her HUD as on the way here, a field level's: the quick item on its key and the bag, inventory.js, so
   // a draught is drunk mid-fight; her hearts, hud-grammar.js, where her genre's row asks, and the boss's bar with them)
   const inv = heroRef && !pilot ? rowInventory(G, game.mechanics) : null;
