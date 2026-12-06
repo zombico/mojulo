@@ -82,6 +82,7 @@ import { resolveSport } from '../contest/sports.js';
 import { STADIUM_PRESETS } from '../stadium/stadium-words.js';
 import { LANE_KITS } from '../broadcast/broadcast-package.js';
 import { SPORT_KITS } from '../sportswear/kits.js';
+import { houseBody } from './warriors-road.js';
 import { quickGuns, LEVEL_GOAL, levelGoalMechanics, levelGoalCast, quickVersus, fightArenas, fightFighters, brawlStreets, brawlCrowd, brawlBody, brawlSetup, brawlGuns, BRAWL_SCENES, brawlArenas, brawlHeroes, readHeroes, heroFighters, heroAdvice, heroFront, powerLabel, castWaves, BRAWL_STREET, brawlByDesign, brawlAsStreets, withStreetScenes, sportArenas, sportSlots, sportKitOf, sportWords, sportConceptOf, tabletopArenas, goalMechanics, goalAudio, guardPosts, defendCast, farmCast, workCast, battleCast, shootCast, deathmatchCast, deathmatchLegend, bagPlay, raceCast, quickRideRule, quickTransformer, quickRacers, quickSupercars, quickStore } from './quick.js';
 import { sheetAudio, sheetBed, onSheet, levelSheet, citySounds, rideSound, rideEvents, rideTop } from './sound-sheet.js';
 import { cueSheet, levelScore, onScore, cityScore } from './cue-sheet.js';
@@ -1252,7 +1253,10 @@ function quickSteps(world, G, ref, lookup) {
       // (a designed hero's look, its hair and what hangs loose on it, laid over the brawler's body: quick.js readHeroes)
       // (and its own words, the hero door's: create_character's spec over all of it)
       const seat = heroes && !Q.roster ? heroes.team[roster.length % heroes.team.length] : null;
-      const bodyOf = Q.goal === 'brawl' ? brawlBody(egocubeCreate(rollStored(manifest)), false, seat?.look ?? null, seat?.spec ?? null) : null;
+      // (a HOUSE fight's body, warriors-road.js houseBody: a man's the realistic body jacked, a woman's the Saikyo body's
+      // female under the realistic head)
+      const bodyOf = Q.goal === 'brawl' ? brawlBody(egocubeCreate(rollStored(manifest)), false, seat?.look ?? null, seat?.spec ?? null)
+        : Q.house !== undefined ? houseBody(Q.house, egocubeCreate(rollStored(manifest))) : null;
       steps.push({ key, ref: charRef, ready: true, order: { egocube: sheetRef, title: `${title} · ${name}`, ...(bodyOf ? { spec: bodyOf } : {}) }, print: fingerprint({ roll, ...(bodyOf ? { spec: bodyOf } : {}) }) });
       roster.push({ ...own, hero: { ref: charRef }, ...over, ...strikesOf(moves, over) });
       playable.push({ id: own.id, name, ...(over?.style ? { about: over.style } : {}) });
@@ -1303,7 +1307,10 @@ function quickSteps(world, G, ref, lookup) {
     }
     const arenas = fightArenas(Q, { title, roster }).map((a) => ({ ...a, key: `level-arena-${a.id}`, ref: childRef(ref, `level-arena-${a.id}`) }));
     const levels = arenas.map((a) => ({ key: a.key, ref: a.ref, ready: true, order: { title: a.manifest.title, manifest: a.manifest }, print: fingerprint(a.manifest) }));
-    const game = quickVersus(Q, { title, theme: Q.theme ?? paletteTheme(G), arenas: arenas.map((a) => ({ ref: a.ref, name: a.name, ...(a.lab ? { lab: true } : {}) })), roster });
+    // (its credits: the world's derived roll (creditedFront), its fighters starring where the world names no cast)
+    const starring = roster.map((r) => r.name ?? r.id).filter((n) => typeof n === 'string' && n.trim());
+    const front = creditedFront(world, G.front ?? (Q.house !== undefined && starring.length ? { credits: { roll: [{ role: 'Starring', names: [...new Set(starring)] }] } } : undefined));
+    const game = quickVersus(Q, { title, theme: Q.theme ?? paletteTheme(G), arenas: arenas.map((a) => ({ ref: a.ref, name: a.name, ...(a.lab ? { lab: true } : {}) })), roster, front });
     // (a side-view fight across an upright screen: advised, never refused)
     const upright = G.screen ? readScreen(G.screen).orientation === 'portrait' : false;
     const laws = upright ? [{ concern: 'screen', law: 'frame-fits', holds: false, says: 'a side-view fight across an upright screen leaves the two fighters a sliver of the stage: a fight reads better on a tablet or a screen' }] : null;

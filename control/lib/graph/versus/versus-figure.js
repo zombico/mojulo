@@ -60,6 +60,11 @@ const FIG_DEG = Math.PI / 180;
 const FIG_STANCE = { open: 45, hips: 28, tilt: 8 };
 // how far past square a strike may turn them (the far side's range: a roundhouse turns the hips over)
 const FIG_TURN = { hips: 100, chest: 60 };
+// a foot as high as this off the floor (mm) stands on it, and as high as this is free of it (its leg laid by its bend)
+const FIG_FREE = [40, 120];
+// how far a foot on the floor pivots on its ball, either way (degrees), for its knee to bend as the stick's does as the
+// hips turn over it
+const FIG_PIVOT = 60;
 
 /** A skeleton to the stick figure's own lengths (its body, versus-rig.js versusBody, mm), arms hanging. */
 export function figureBase(body) {
@@ -83,8 +88,10 @@ export function figureBase(body) {
   return B;
 }
 
-/** A skeleton from a packed rig's bones (the layered hero's, or a creature's): its own joints, at rest. */
-export function characterBase(bones) {
+/** A skeleton from a packed rig's bones (the layered hero's, or a creature's): its own joints, at rest; `chest` the
+ * front of its trunk measured off its own mesh (versus-character.js chestFront: metres before the pelvis → neck line, in
+ * the chest's band), for its arms to keep out of a chest deeper than the trunk FIG_BULK draws (a woman's bust). */
+export function characterBase(bones, { chest = null } = {}) {
   const by = Object.fromEntries(bones.map((b) => [b.id, b]));
   const pick = (...ids) => ids.map((id) => by[id]).find(Boolean);
   const B = {};
@@ -111,6 +118,7 @@ export function characterBase(bones) {
     if (!B[k]) throw new Error(`versus: the character's rig has no ${k} to fight with`);
   }
   if (!B.navel) B.navel = fv.mul(fv.add(B.pelvisHub, B.neckHub), 0.5);
+  if (Number.isFinite(chest) && chest > 0) B.chest = chest;
   return B;
 }
 
@@ -131,17 +139,26 @@ function figReach(root, target, l1, l2, pole) {
 /** THE ROUND BODY'S JOINT LIMITS (degrees): the elbow's and the knee's fold (0 straight), the spine's twist (the
  * shoulder line against the hip line about the trunk). The side view's own bends are the rig's (versus-rig.js
  * RIG_LIMITS). The figure keeps them in depth, the one way the side view never sees: a hand or a foot set further from
- * its shoulder or its hip across the plane, the hips turned with the chest, never off the sim's points (a turn either
- * side of the limit is taken only when the limbs reach nowhere inside it). */
+ * its shoulder or its hip across the plane, the hips turned with the chest, each limb bent as the stick bends it (a turn
+ * either side of the limit is taken only when the limbs reach nowhere inside it). */
 export const FIG_LIMITS = Object.freeze({ elbow: 150, knee: 155, spine: 60 });
 /** THE BODY'S BULK, for its parts not to pass through each other: from its own skeleton (a character's or the sim's),
  * as shares of the shoulders' half-width: the trunk an ellipse (its half-width, its half-depth), a limb's radius, a
  * leg's, the head's (a share of its own length); `skin` the depth two parts may touch to before they are moved */
 export const FIG_BULK = Object.freeze({ trunkW: 0.75, trunkD: 0.52, limb: 0.3, leg: 0.38, head: 0.45, skin: 0.012 });
-/** A skeleton's bulk in metres (FIG_BULK). */
+/** A MEASURED CHEST (a skeleton's `chest`, characterBase): an arm's line is kept before it by the forearm's own half-depth
+ * (`arm`, a share of the limb's bulk), the trunk's front grown to it from `band[0]` of the way up the pelvis → neck line to
+ * `band[1]` and held above (under the bust the trunk is as FIG_BULK draws it) */
+export const FIG_CHEST = Object.freeze({ arm: 0.5, band: Object.freeze([0.5, 0.64]) });
+/** A skeleton's bulk in metres (FIG_BULK), and `front`, how far its measured chest stands before the trunk's ellipse
+ * for an arm (0 without a measure, or a chest the ellipse already keeps an arm before). */
 export function figureBulk(base) {
   const sh = fv.len(fv.sub(base.shoulderR, base.shoulderL)) / 2, B = FIG_BULK;
-  return { trunkW: sh * B.trunkW, trunkD: sh * B.trunkD, limb: sh * B.limb, leg: sh * B.leg, head: fv.len(fv.sub(base.headTop, base.headBase)) * B.head, skin: B.skin };
+  const bulk = { trunkW: sh * B.trunkW, trunkD: sh * B.trunkD, limb: sh * B.limb, leg: sh * B.leg, head: fv.len(fv.sub(base.headTop, base.headBase)) * B.head, skin: B.skin };
+  // (the ellipse keeps an arm's line this far before the trunk's line: its half-depth and the limb's bulk read in its depth)
+  const kept = bulk.trunkD + (bulk.limb - bulk.skin) * bulk.trunkD / bulk.trunkW;
+  bulk.front = base.chest ? Math.max(0, base.chest + bulk.limb * FIG_CHEST.arm - kept) : 0;
+  return bulk;
 }
 // a skeleton's limb lengths and their least reaches, once a skeleton
 const FIG_KITS = new WeakMap();
@@ -151,7 +168,7 @@ function figKit(base) {
   const L = (a, b) => fv.len(fv.sub(base[b], base[a]));
   K = Object.fromEntries(FIG_SIDES.map((S) => {
     const upper = L(`shoulder${S}`, `elbow${S}`), fore = L(`elbow${S}`, `wrist${S}`), thigh = L(`hip${S}`, `knee${S}`), shin = L(`knee${S}`, `ankle${S}`);
-    return [S, { upper, fore, thigh, shin, arm: upper + fore, leg: thigh + shin, armLeast: figLeast(upper, fore, FIG_LIMITS.elbow) * 1.01, legLeast: figLeast(thigh, shin, FIG_LIMITS.knee) * 1.01 }];
+    return [S, { upper, fore, thigh, shin, arm: upper + fore, leg: thigh + shin, legLeast: figLeast(thigh, shin, FIG_LIMITS.knee) * 1.01 }];
   }));
   FIG_KITS.set(base, K);
   return K;
@@ -175,6 +192,8 @@ function figSegDist(p1, q1, p2, q2) {
   return fv.len(fv.sub(fv.add(p1, fv.mul(d1, sA)), fv.add(p2, fv.mul(d2, tA))));
 }
 const figLerp = (a, b, t) => fv.add(a, fv.mul(fv.sub(b, a), t));
+// which way a heel rises about its ball: +1 for a foot whose toe is ahead of its ankle (the figure's +y)
+const sg0 = (ankle, toe) => (toe[1] >= ankle[1] ? 1 : -1);
 
 /**
  * The skeleton posed by the sim's joints J (versus-rig.js rigJoints, mm), facing `face` (+1 toward +x), airborne or
@@ -182,14 +201,16 @@ const figLerp = (a, b, t) => fv.add(a, fv.mul(fv.sub(b, a), t));
  * pose's own round-body channels (degrees): `twist` the chest further toward the camera, `sway` the hips, `tilt` the
  * trunk further to the camera's side, `spin` the whole body about the vertical through the pelvis (toward the camera first),
  * `bank` the whole body about its forward line (its top toward the camera); a body that `lie`s rests on its lowest
- * point. Held within FIG_LIMITS, and its limbs kept out of its trunk, its head, its thighs and each other (FIG_BULK),
- * both in depth. → { <node>: [x, y, z] } in metres, the figure's frame, plus `fistL/R`, `heelL/R`.
+ * point. Each limb bends as the stick's does, from its own root: a foot on the floor stands where the sim's stands (by
+ * its hip's offset at the stance's turn), a hand or a foot off it lands by its root's offset. Held within FIG_LIMITS,
+ * and its limbs kept out of its trunk, its head, its thighs and each other (FIG_BULK), both in depth. → { <node>: [x, y, z] } in metres, the figure's frame, plus `fistL/R`, `heelL/R`.
  */
 export function figurePose(base, J, { face = 1, air = false, blade = 1, stance = FIG_STANCE, twist = 0, sway = 0, tilt = 0, spin = 0, bank = 0, lie = false, hands = ROUND_REST.hands, feet = ROUND_REST.feet } = {}) {
   const sg = face > 0 ? 1 : -1, lead = sg > 0 ? 'L' : 'R';
   const at = (p) => [0, p[0] / 1000, p[1] / 1000];
   const sideOf = (S) => (S === lead ? 'F' : 'B');
-  const P = at(J.pelvis), O = base.pelvisHub;
+  let P = at(J.pelvis);
+  const O = base.pelvisHub;
   const N = {};
   // the trunk along the sim's pelvis → neck, the chest turned toward the camera about it (the camera is the figure's
   // right when it faces +x: a turn toward it brings the far, lead shoulder forward)
@@ -203,12 +224,9 @@ export function figurePose(base, J, { face = 1, air = false, blade = 1, stance =
   const trunkAt = (k, chest) => fv.add(P, figRotX(tilted(figRotZ(fv.sub(base[k], O), chest)), -lean));
   const hipAt = (S, hips) => fv.add(P, figRotZ(fv.sub(base[`hip${S}`], O), hips));
   const len = (a, b) => fv.len(fv.sub(base[b], base[a])), K = figKit(base);
-  // the targets: each wrist on the sim's hand (its depth a share of its shoulder's); each ankle joint up the sim's shin
+  // the targets: each wrist by its arm's bend (its depth a share of its shoulder's); each ankle joint up the sim's shin
   // from its heel point by the rest ankle's height (the sim's leg runs hip, knee, heel), the toe on from the heel
-  // (a hand at full stretch keeps only the depth its arm still reaches)
-  const armLen = (S) => K[S].arm;
-  // (and a hand folded in closer than the elbow folds, FIG_LIMITS, takes the depth it needs)
-  const armLeast = (S) => K[S].armLeast, legLeast = (S) => K[S].legLeast;
+  const armLen = (S) => K[S].arm, legLeast = (S) => K[S].legLeast;
   // a point's depth set at `want` (its x), as far as a limb of reach `l` from `root` allows it and no nearer than
   // `least` to it: the side view (its y and z) is kept
   const inDepth = (p, root, want, l, least, outward) => {
@@ -218,13 +236,39 @@ export function figurePose(base, J, { face = 1, air = false, blade = 1, stance =
     if (Math.abs(dx) < need) dx = (dx < 0 || (dx === 0 && outward < 0) ? -1 : 1) * Math.min(room, need);
     return [root[0] + dx, p[1], p[2]];
   };
-  const wristAt = (S, sh, dx = 0) => inDepth(at(J[`hand${sideOf(S)}`]), sh, sh[0] * hands[S === lead ? 0 : 1] + dx, armLen(S), armLeast(S), sh[0]);
+  // THE STICK'S BENDS (each limb's own fold and line, the sim's): a limb in the round bends at its elbow or its knee as
+  // the stick's does and points from its own root (the shoulder, the hip, where the turned trunk carries them) the way
+  // the stick's points, its depth taken out of its side-view reach; so a jab straightens and a kick extends, whatever the
+  // turn. The hand or the foot lands off the sim's by its root's offset (the sim's boxes are the fight's, as they were)
+  const bendOf = (a, b, c) => { const u = fv.unit(fv.sub(a, b)), w = fv.unit(fv.sub(c, b)); return 180 - Math.acos(Math.max(-1, Math.min(1, fv.dot(u, w)))) / FIG_DEG; };
+  const bentEnd = (root, a, b, c, l1, l2, fold, want) => {
+    const cl = Math.min((l1 + l2) * 0.999, Math.max(Math.abs(l1 - l2) * 1.001 + 1e-6, figLeast(l1, l2, Math.min(bendOf(a, b, c), fold))));
+    const v = [0, c[1] - a[1], c[2] - a[2]], u = fv.len(v) > 1e-9 ? fv.mul(v, 1 / fv.len(v)) : [0, 0, -1];
+    const dx = Math.max(-cl * 0.95, Math.min(cl * 0.95, want - root[0])), sl = Math.sqrt(cl * cl - dx * dx);
+    return [root[0] + dx, root[1] + u[1] * sl, root[2] + u[2] * sl];
+  };
+  const wristAt = (S, sh, dx = 0) => { const X = sideOf(S); return bentEnd(sh, at(J.shoulder), at(J[`elbow${X}`]), at(J[`hand${X}`]), K[S].upper, K[S].fore, FIG_LIMITS.elbow, sh[0] * hands[S === lead ? 0 : 1] + dx); };
   const foot = Object.fromEntries(FIG_SIDES.map((S) => {
     const X = sideOf(S), shin = fv.unit(fv.sub(at(J[`ankle${X}`]), at(J[`knee${X}`]))), h = base[`ankle${S}`][2];
-    return [S, { heel: at(J[`ankle${X}`]), lift: fv.mul(shin, -h), h }];
+    const sole = Math.min(J[`ankle${X}`][1], J[`toe${X}`][1]);
+    return [S, { heel: at(J[`ankle${X}`]), lift: fv.mul(shin, -h), h, down: Math.max(0, Math.min(1, (FIG_FREE[1] - sole) / (FIG_FREE[1] - FIG_FREE[0]))) }];
   }));
   const legLen = (S) => K[S].leg;
-  const ankleAt = (S, hip, dx = 0) => inDepth(fv.add([0, foot[S].heel[1], foot[S].heel[2]], foot[S].lift), hip, hip[0] * feet[S === lead ? 0 : 1] + dx, K[S].leg, legLeast(S), hip[0]);
+  // (a foot on the floor stays where the sim stands it, carried by its hip's offset at the stance's own turn, so it never
+  // slides as the hips turn over; a foot off it is laid by its leg's bend from the hip, a kick's or a jump's; between,
+  // as high as it is)
+  const simEnd = (S) => fv.add([0, foot[S].heel[1], foot[S].heel[2]], foot[S].lift);
+  const restHip = (S) => hipAt(S, rad(blade * stance.hips));
+  const ankleAt = (S, hip, dx = 0) => {
+    const X = sideOf(S), want = hip[0] * feet[S === lead ? 0 : 1] + dx, g = air || lie ? 0 : foot[S].down, e = simEnd(S);
+    const free = g < 1 ? bentEnd(hip, at(J.pelvis), at(J[`knee${X}`]), e, K[S].thigh, K[S].shin, FIG_LIMITS.knee, want) : null;
+    if (g <= 0) return free;
+    const r = restHip(S), planted = inDepth([0, e[1] + r[1] - at(J.pelvis)[1], e[2]], hip, want, K[S].leg, legLeast(S), hip[0]);
+    if (g >= 1) return planted;
+    // (a foot between the floor and free: on the line between the two, at the reach its leg's bend has)
+    const mid = figLerp(free, planted, g), c = Math.min(K[S].leg * 0.999, figLeast(K[S].thigh, K[S].shin, Math.min(FIG_LIMITS.knee, bendOf(at(J.pelvis), at(J[`knee${X}`]), e))));
+    return fv.add(hip, fv.mul(fv.unit(fv.sub(mid, hip)), c));
+  };
   // the turns, in degrees toward the camera: each as far as the blade asks and back as far as its limbs need, at most
   // past square by the far side's own range. A turn reaches when its limbs reach their points; of the turns that reach,
   // the hips' and the chest's are taken together nearest what is asked, no further apart than the spine twists
@@ -276,6 +320,54 @@ export function figurePose(base, J, { face = 1, air = false, blade = 1, stance =
     if (pick) { hipDeg = pick.h; chestDeg = pick.c; }
   }
   const hips = rad(hipDeg);
+  const footOf = (S, L) => {
+    // the foot is rigid (its own bones): turned about the ankle to point at the sim's toe, the heel under the ankle; never
+    // folded up into the shin as it is drawn (versus-rig.js RIG_LIMITS, its drawn-up end: the drawn knee is not the sim's
+    // where the hips turn, so a foot the sim holds may still fold against the drawn shin). A pointed toe stays on the
+    // sim's toe, a kick's hit
+    const off = fv.sub(L.end, simEnd(S)), rf = fv.sub(base[`toe${S}`], base[`ankle${S}`]), toe2 = fv.add(at(J[`toe${sideOf(S)}`]), [0, off[1], off[2] + base[`toe${S}`][2]]), d = fv.sub(toe2, L.end);
+    // (a foot its own length, not the stick's, is turned until its toe is as high as the sim's: a longer foot aimed
+    // along the stick's would put its toe through the floor)
+    const fl = Math.hypot(rf[1], rf[2]), rise = Math.asin(Math.max(-1, Math.min(1, d[2] / fl)));
+    let ft = (d[1] >= 0 ? rise : Math.PI - rise) - Math.atan2(rf[2], rf[1]);
+    {
+      const sd = fv.sub(L.mid, L.end), fd = figRotX(rf, ft), ps = Math.atan2(sd[2], sd[1]), pf = Math.atan2(fd[2], fd[1]);
+      // (the bend between the shin and the foot, 90 standing, past 180 a toe pointed past the shin's line)
+      let bend = Math.atan2(Math.sin(ps - pf), Math.cos(ps - pf)) / FIG_DEG;
+      if (bend < -90) bend += 360;
+      const least = 180 - RIG_LIMITS.ankle[1];
+      if (bend < least) ft += (bend - least) * FIG_DEG;
+    }
+    return { ft, toe: fv.add(L.end, figRotX(rf, ft)), heel: fv.add(L.end, figRotX([0, 0, -foot[S].h], ft)) };
+  };
+  // (a body whose legs are not the stick's, or whose hips turn over a foot, rises or sinks until its legs on the floor
+  // bend as the stick's do, its feet where they stood: as far as the leg that asks the most, the others rising onto
+  // their balls. A turn of the hips is the feet's to follow before the body's: a leg it leaves too long rises onto its
+  // ball, one it leaves too short pivots its foot about the ball, its heel swung out, and the body takes the rest)
+  if (!air && !lie) {
+    let r = -Infinity;
+    for (const S of FIG_SIDES) {
+      if (foot[S].down < 1) continue;
+      const X = sideOf(S), hip = hipAt(S, hips), rh = restHip(S), A0 = ankleAt(S, hip);
+      const c = Math.min(K[S].leg * 0.999, figLeast(K[S].thigh, K[S].shin, Math.min(FIG_LIMITS.knee, bendOf(at(J.pelvis), at(J[`knee${X}`]), simEnd(S)))));
+      const need = (h, A) => { const d = fv.sub(A, h); return Math.sqrt(Math.max(0, c * c - d[0] * d[0] - d[1] * d[1])) + d[2]; };
+      const asks = need(rh, ankleAt(S, rh));
+      // (too long, the heel rises about the ball across the foot; too short, it swings out about the vertical through it:
+      // the body takes what the foot does not reach)
+      let n = need(hip, A0);
+      if (n !== asks) {
+        const T0 = footOf(S, figReach(hip, A0, K[S].thigh, K[S].shin, [0, 1, 0])).toe, up = n < asks, v = fv.sub(A0, T0);
+        let best = n;
+        for (let k = 1; best !== asks && k <= FIG_PIVOT; k++) for (const kk of up ? [k] : [k, -k]) {
+          const m = need(hip, fv.add(T0, up ? figRotX(v, -sg0(A0, T0) * kk * FIG_DEG) : figRotZ(v, kk * FIG_DEG)));
+          best = up ? Math.max(best, Math.min(asks, m)) : Math.min(best, Math.max(asks, m));
+        }
+        n = best;
+      }
+      r = Math.max(r, n);
+    }
+    if (r > -Infinity) P = fv.add(P, [0, 0, r]);
+  }
   N.pelvisHub = P;
   // THE BODY'S OWN PARTS (FIG_BULK): the trunk an ellipse about its axis (read in its frame, its depth stretched to its
   // width), the head, the limbs capsules; how deep a limb passes into what is already placed
@@ -292,7 +384,13 @@ export function figurePose(base, J, { face = 1, air = false, blade = 1, stance =
     T.headTop = fv.add(T.headBase, fv.mul(hd, len('headBase', 'headTop')));
     T.chestFwd = figRotX(tilted(figRotZ([0, 1, 0], c)), -lean);
     const up = fv.unit(fv.sub(T.neckHub, P)), across = fv.unit(fv.sub(T.shoulderR, T.shoulderL)), fwd = fv.unit(fv.cross(up, across)), lat = fv.unit(fv.cross(fwd, up));
-    T.in = (v) => { const d = fv.sub(v, P); return [fv.dot(d, lat), fv.dot(d, fwd) * stretch, fv.dot(d, up)]; };
+    // (a measured chest deeper than the ellipse: its front grown by `front` in the chest's band, so what is before it
+    // reads as before the ellipse by as much as it is before the chest)
+    const tall = fv.len(fv.sub(T.neckHub, P)), [b0, b1] = FIG_CHEST.band;
+    const ahead = (f, u) => { const e = bulk.front * Math.max(0, Math.min(1, (u / tall - b0) / (b1 - b0))); return f > e ? f - e : f > 0 ? 0 : f; };
+    T.in = bulk.front > 0
+      ? (v) => { const d = fv.sub(v, P), u = fv.dot(d, up); return [fv.dot(d, lat), ahead(fv.dot(d, fwd), u) * stretch, u]; }
+      : (v) => { const d = fv.sub(v, P); return [fv.dot(d, lat), fv.dot(d, fwd) * stretch, fv.dot(d, up)]; };
     T.axis = [T.in(P), T.in(T.neckHub)];
     return T;
   };
@@ -308,34 +406,42 @@ export function figurePose(base, J, { face = 1, air = false, blade = 1, stance =
   };
   // the legs first (the arms keep out of the thighs): the knee to its thigh's front, the foot turned by the sim's foot angle; a leg
   // into the other moved out across the plane
-  const STEP = 0.015;
+  const STEP = 0.015, aimed = {};
   for (const S of FIG_SIDES) {
     const out = S === 'R' ? 1 : -1;
     N[`hip${S}`] = hipAt(S, hips);
     // (the knee bends toward the front of its own thigh, the sim's: forward as the thigh hangs, up as it is raised)
     const th = J[`knee${sideOf(S)}`], tl = Math.hypot(th[0] - J.pelvis[0], th[1] - J.pelvis[1]) || 1;
     const hip = N[`hip${S}`], l1 = K[S].thigh, l2 = K[S].shin, pole = [out * 0.15, -(th[1] - J.pelvis[1]) / tl, (th[0] - J.pelvis[0]) / tl];
-    const legOf = (dx) => { const end = ankleAt(S, hip, dx), L = figReach(hip, end, l1, l2, pole); return { L, deep: into(figLerp(hip, L.mid, 0.3), L.mid, bulk.leg) + into(L.mid, L.end, bulk.leg * 0.85) }; };
+    const legOf = (dx) => { const end = ankleAt(S, hip, dx), L = figReach(hip, end, l1, l2, pole); return { L, end, deep: into(figLerp(hip, L.mid, 0.3), L.mid, bulk.leg) + into(L.mid, L.end, bulk.leg * 0.85) }; };
     let leg = legOf(0);
     for (let k = 1; leg.deep > 0 && k <= 20; k++) { const n = legOf(out * k * STEP); if (n.deep < leg.deep) leg = n; }
+    // (where it reached for: a foot the leg falls short of is in the air, a foot turned onto its ball is not)
+    aimed[S] = leg.end;
+    let ft0 = footOf(S, leg.L);
+    // (a foot flat on the floor turns on its ball as the hips turn over it, the toe where it stood, until the knee bends
+    // as the stick's does: a leg too long for the bend rises onto the ball, its heel up; one too short pivots, its heel
+    // swung out about the toe; each a degree at a time to FIG_PIVOT)
+    if (!air && !lie && foot[S].down >= 1) {
+      const X = sideOf(S), c = Math.min((l1 + l2) * 0.999, figLeast(l1, l2, Math.min(FIG_LIMITS.knee, bendOf(at(J.pelvis), at(J[`knee${X}`]), simEnd(S)))));
+      const A0 = leg.L.end, T0 = ft0.toe, gap = (A) => fv.len(fv.sub(A, hip)) - c, rise = gap(A0) > 0;
+      // (rising, the heel goes up about the ball across the foot; pivoting, about the vertical through it)
+      const turn = (k) => fv.add(T0, rise ? figRotX(fv.sub(A0, T0), -sg0(A0, T0) * k * FIG_DEG) : figRotZ(fv.sub(A0, T0), k * FIG_DEG));
+      let best = { k: 0, m: Math.abs(gap(A0)) };
+      for (let k = 1; best.m > 1e-4 && k <= FIG_PIVOT; k++) for (const kk of rise ? [k] : [k, -k]) {
+        const A = turn(kk), m = Math.abs(gap(A));
+        if (m < best.m - 1e-9) best = { k: kk, A, m };
+      }
+      if (best.k) {
+        const L = figReach(hip, best.A, l1, l2, pole), ft = ft0.ft + (rise ? -sg0(A0, T0) * best.k * FIG_DEG : 0);
+        leg = { L, deep: leg.deep };
+        aimed[S] = best.A;
+        ft0 = { ft, toe: T0, heel: fv.add(L.end, figRotX([0, 0, -foot[S].h], ft)) };
+      }
+    }
     N[`knee${S}`] = leg.L.mid; N[`ankle${S}`] = leg.L.end;
     placed.push([figLerp(hip, leg.L.mid, 0.3), leg.L.mid, bulk.leg], [leg.L.mid, leg.L.end, bulk.leg * 0.85]);
-    // the foot is rigid (its own bones): turned about the ankle to point at the sim's toe, the heel under the ankle; never
-    // folded up into the shin as it is drawn (versus-rig.js RIG_LIMITS, its drawn-up end: the drawn knee is not the sim's
-    // where the hips turn, so a foot the sim holds may still fold against the drawn shin). A pointed toe stays on the
-    // sim's toe, a kick's hit
-    const rf = fv.sub(base[`toe${S}`], base[`ankle${S}`]), toe2 = at(J[`toe${sideOf(S)}`]), d = fv.sub(toe2, leg.L.end);
-    let ft = Math.atan2(d[2], d[1]) - Math.atan2(rf[2], rf[1]);
-    {
-      const sd = fv.sub(leg.L.mid, leg.L.end), fd = figRotX(rf, ft), ps = Math.atan2(sd[2], sd[1]), pf = Math.atan2(fd[2], fd[1]);
-      // (the bend between the shin and the foot, 90 standing, past 180 a toe pointed past the shin's line)
-      let bend = Math.atan2(Math.sin(ps - pf), Math.cos(ps - pf)) / FIG_DEG;
-      if (bend < -90) bend += 360;
-      const least = 180 - RIG_LIMITS.ankle[1];
-      if (bend < least) ft += (bend - least) * FIG_DEG;
-    }
-    N[`toe${S}`] = fv.add(leg.L.end, figRotX(rf, ft));
-    N[`heel${S}`] = fv.add(leg.L.end, figRotX([0, 0, -foot[S].h], ft));
+    N[`toe${S}`] = ft0.toe; N[`heel${S}`] = ft0.heel;
   }
   // the arms on a trunk, the lead first: the elbow down and out; a hand, a forearm or an elbow into the trunk, the head,
   // a thigh or the other arm moved across the plane (the hand's depth, nearest first), or the elbow turned out about the
@@ -385,7 +491,7 @@ export function figurePose(base, J, { face = 1, air = false, blade = 1, stance =
   for (const S of FIG_SIDES) for (const k of ['elbow', 'wrist', 'fist']) N[`${k}${S}`] = arms[`${k}${S}`];
   // a leg too short for the sim's spot (a character shorter in the leg than the sim's figure) leaves its foot in the
   // air: grounded, the body sinks by the least such gap so the nearer foot stands
-  const gaps = FIG_SIDES.map((S) => N[`ankle${S}`][2] - ankleAt(S, N[`hip${S}`])[2]);
+  const gaps = FIG_SIDES.map((S) => N[`ankle${S}`][2] - aimed[S][2]);
   const dz = air || lie ? 0 : -Math.max(0, Math.min(...gaps));
   if (dz) for (const k of Object.keys(N)) N[k] = [N[k][0], N[k][1], N[k][2] + dz];
   // the whole body turned: about the vertical (a spin), about its forward line (a roll onto a side)
@@ -439,10 +545,32 @@ function figFrame(a, b, pole) {
   return [d, s, fv.cross(d, s)];
 }
 
-/** Each segment's turn from rest to posed: { R (3×3, rows), from (its rest start), at (its posed start) }. */
-export function figureSegments(base, N) {
+// a limb's segment and the one it hangs from (`swing`: turned as its parent turns, then swung onto its posed line)
+const FIG_CHAIN = Object.fromEntries(FIG_SIDES.flatMap((S) => [[`upperArm${S}`, 'torso'], [`foreArm${S}`, `upperArm${S}`], [`thigh${S}`, 'pelvis'], [`shin${S}`, `thigh${S}`], [`foot${S}`, `shin${S}`]]));
+const mat3 = (A, B) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]));
+const turn3 = (R, v) => [0, 1, 2].map((i) => R[i][0] * v[0] + R[i][1] * v[1] + R[i][2] * v[2]);
+/** the least turn taking the unit line a onto b (Rodrigues; opposite lines turned about any line across them) */
+function swing3(a, b) {
+  const c = fv.dot(a, b);
+  if (c < -0.9999) { const ax = fv.unit(fv.cross(a, Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])); return [0, 1, 2].map((i) => [0, 1, 2].map((j) => 2 * ax[i] * ax[j] - (i === j ? 1 : 0))); }
+  const v = fv.cross(a, b), k = 1 / (1 + c), X = [[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]], X2 = mat3(X, X);
+  return [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? 1 : 0) + X[i][j] + X2[i][j] * k));
+}
+
+/**
+ * Each segment's turn from rest to posed: { R (3×3, rows), from (its rest start), at (its posed start) }.
+ * `swing`: each limb turned as the segment it hangs from turns, then swung the least way onto its posed line (FIG_CHAIN),
+ * its twist its parent's: for a body whose rest is not the fight's own (one brought in from a file, its arms down at its
+ * sides), whose limbs the frames' poles would turn half round as a forearm comes up to guard, its elbow's skin torn flat.
+ */
+export function figureSegments(base, N, { swing = false } = {}) {
   const PR = figPoles(base), PP = figPoles(N), out = {};
   for (const [k, [a, b, pole]] of Object.entries(FIG_SEGMENTS)) {
+    if (swing && FIG_CHAIN[k]) {
+      const P = out[FIG_CHAIN[k]], d = turn3(P.R, fv.unit(fv.sub(base[b], base[a])));
+      out[k] = { R: mat3(swing3(d, fv.unit(fv.sub(N[b], N[a]))), P.R), from: base[a], at: N[a] };
+      continue;
+    }
     const Fr = figFrame(base[a], base[b], PR[pole]), Fp = figFrame(N[a], N[b], PP[pole]);
     // R = Fp · Frᵀ (the frames as columns)
     const R = [0, 1, 2].map((i) => [0, 1, 2].map((j) => Fp[0][i] * Fr[0][j] + Fp[1][i] * Fr[1][j] + Fp[2][i] * Fr[2][j]));

@@ -215,7 +215,16 @@ export const RAILS = Object.freeze({
     lacks: list(['no genre cube of its own: a designed game names its feel over the shooter\'s cube']) }),
   // ── one fight, one run ──
   'mojulo-fighter': row({ name: 'Mojulo Fighter', like: 'a one-on-one fighting game from the side: a roster, arenas, rounds',
-    handles: row({ pole: 'mojulo-fighter', genres: list(['versus-fighter']), quick: list(['fight']) }), sizes: list(['quick']), level1: 'a fight: two fighters, best of its rounds' }),
+    handles: row({ pole: 'mojulo-fighter', genres: list(['versus-fighter']), quick: list(['fight']) }), sizes: list(['quick']), level1: 'a fight: two fighters, best of its rounds',
+    variants: row({
+      // its house game: realistic faces on fighting bodies, arenas in real places under one light (warriors-road.js; a
+      // quick fight's `house`)
+      'warriors-road': row({ name: 'Warrior\'s Road II', like: 'a one-on-one fighting game in real places: Casablanca and Rome, realistic fighters on jacked and Saikyo bodies, every arena under one light',
+        level1: 'a fight in Casablanca or Rome: the person\'s two fighters, best of its rounds',
+        words: list(['warriors road', 'warrior\'s road', 'warriors road ii', 'realistic fighting game', 'fighting game in real places']),
+        ask: row({ step: 'fighters', does: 'ASK FIRST: who fights (a sentence each, or ones made with create_character): theirs to bring; the house rolls a pair if they have none', card: 'gameworld-quick' }),
+        quick: "house: 'warriors-road'" }),
+    }) }),
   'commuter-rail-runner': row({ name: 'Commuter Rail Runner', like: 'an endless runner: three lanes, ever faster, jump, slide, coins',
     handles: row({ pole: 'commuter-rail-runner', genres: list(['endless-runner']), quick: list(['runner']) }), sizes: list(['quick', 'designed']), level1: 'a run: as far as it goes before the crash' }),
   // ── down a street, side on: named for their type ──
@@ -440,7 +449,7 @@ function chainOf(R, size, from, V = null) {
   // (a variant asks its own question first, before anything is made, and its quick door carries its words)
   if (size === 'quick') return [
     ...(V?.ask ? [{ ...V.ask }] : []),
-    ...H.quick.map((g) => ({ step: 'make', does: V?.quick ? `design_game({ quick: { goal: '${g}', ${V.quick} } }): its streets, made in a call` : `design_game({ quick: { goal: '${g}' } }): one level, made in a call`, card: V?.ask?.card ?? `gameworld-quick-${g}` })),
+    ...H.quick.map((g) => ({ step: 'make', does: V?.quick ? `design_game({ quick: { goal: '${g}', ${V.quick} } }): ${V.street ? 'its streets' : 'its game'}, made in a call` : `design_game({ quick: { goal: '${g}' } }): one level, made in a call`, card: V?.ask?.card ?? `gameworld-quick-${g}` })),
     { step: 'play', does: 'the person plays it: the eyes gate is theirs' },
   ];
   const level1 = V?.level1 ?? R.level1, street = V?.street ? ` (its street: ${Object.entries(V.street).map(([k, v]) => `${k}: '${v}'`).join(', ')})` : '';

@@ -164,6 +164,16 @@ describe('import: what a model holds, read once', () => {
     expect(i.warnings.join(' ')).toMatch(/non-commercial/);
   });
 
+  it('reads a file mojulo once stamped with its strictest terms as its maker\'s own work, warning of nothing', () => {
+    const withMeta = (meta) => { const { json, bin } = parseGlb(cmFigure()); return packGlb({ ...json, extensions: { VRMC_vrm: { specVersion: '1.0', meta } } }, bin); };
+    const old = inspectModel(withMeta({ name: 'June', authors: ['mojulo'], licenseUrl: 'https://vrm.dev/licenses/1.0/', allowRedistribution: false, modification: 'prohibited', commercialUsage: 'personalNonProfit' }));
+    expect(old.licence).toMatchObject({ own: true, basis: 'mojulo' });
+    expect(old.warnings).toEqual([]);
+    // (someone else's file with those terms still says so)
+    const theirs = inspectModel(withMeta({ name: 'X', authors: ['someone'], allowRedistribution: false, modification: 'prohibited', commercialUsage: 'personalNonProfit' }));
+    expect(theirs.warnings.join(' ')).toMatch(/redistributed/);
+  });
+
   it('reads a figure\'s height every way its numbers could be meant, and says which fit', () => {
     expect(unitsReading(1.8, { figure: true })).toMatchObject({ assumed: 'm' });
     const cm = unitsReading(180, { figure: true });

@@ -118,6 +118,26 @@ function sampleImage(img, u, v) {
   const x = Math.min(img.W - 1, Math.floor(fx * img.W)), y = Math.min(img.H - 1, Math.floor(fy * img.H)), q = (y * img.W + x) * 4;
   return [toLinear(img.px[q] / 255), toLinear(img.px[q + 1] / 255), toLinear(img.px[q + 2] / 255)];
 }
+/** The one image a model's skinned corners are painted with (`used`: the image of each textured primitive, -1 for one
+ * with none), as a data URL, with the texel a corner with none reads (its whitest, opaque and near white: one not white
+ * enough, and the colour is sampled as always). → { url, white: [u, v], alphaMask? } | null */
+function paintOf(bytes, images, used, masked) {
+  const imgs = [...used].filter((i) => i >= 0);
+  if (imgs.length !== 1) return null;
+  const im = modelImages(bytes)[imgs[0]];
+  if (!im?.mime) return null;
+  let white = [0.5, 0.5];
+  if (used.has(-1)) {
+    const d = images?.[imgs[0]] ?? (im.mime === 'image/png' ? decodePng(`data:image/png;base64,${Buffer.from(im.bytes).toString('base64')}`) : null);
+    if (!d) return null;
+    let best = -1, at = 0;
+    for (let q = 0; q < d.W * d.H; q++) { const m = Math.min(d.px[q * 4], d.px[q * 4 + 1], d.px[q * 4 + 2], d.px[q * 4 + 3]); if (m > best) { best = m; at = q; } }
+    if (best < 235) return null;
+    white = [r4(((at % d.W) + 0.5) / d.W), r4(1 - (Math.floor(at / d.W) + 0.5) / d.H)];
+  }
+  return { url: `data:${im.mime};base64,${Buffer.from(im.bytes).toString('base64')}`, white, ...(masked ? { alphaMask: true } : {}) };
+}
+
 /** The images a model's materials colour by, as bytes: { <image index>: { mime, bytes } } (a caller decodes what this
  * module does not: decodeModelImages). */
 export function modelImages(bytes) {
@@ -254,7 +274,7 @@ export function shapeVrmMap(json, bin, skin, J, parent) {
   return { map };
 }
 
-export function importRig(bytes, { height = null, images = null, lit = false } = {}) {
+export function importRig(bytes, { height = null, images = null, lit = false, maps = false, indexed = false } = {}) {
   const { json, bin } = parseGlb(bytes);
   const skin = json.skins?.[0];
   if (!skin) throw new Error('rig-import: the model has no skin (no skeleton it moves by): a rigged humanoid is what is worn as a foe');
@@ -309,12 +329,26 @@ export function importRig(bytes, { height = null, images = null, lit = false } =
   const ORDER = ['hips', 'spine', 'chest', 'upperChest', 'neck', 'head', ...['left', 'right'].flatMap((s) => ['Shoulder', 'UpperArm', 'LowerArm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot', 'Toes'].map((b) => s + b))];
   const boneOfVrm = {};
   for (const v of ORDER) if (nodeOf[v] !== undefined) { const id = idOf(v); if (!ids.includes(id)) ids.push(id); boneOfVrm[v] = ids.indexOf(id); }
-  // each joint's bone: its own, else the nearest humanoid joint above it's (a finger its hand's); above the hips, the hips'
-  const boneOfNode = (n) => { for (let p = n; p >= 0; p = parent[p]) { const v = vrm.get(p); if (v && boneOfVrm[v] !== undefined) return boneOfVrm[v]; } return boneOfVrm.hips; };
+  // each joint's bone: its own, else the nearest humanoid joint above it's (a finger its hand's). A joint under no humanoid
+  // joint at all (a FLAT skeleton, every joint hung on the armature's root, as mojulo's own export hangs them): a finger
+  // its side's hand, by its humanoid name; any other its nearest humanoid joint at rest (a crease's, an elbow's fold, the
+  // forearm's); none near, the hips'
+  const humanAt = Object.entries(boneOfVrm).map(([v, bi]) => ({ bi, at: [G[nodeOf[v]][12], G[nodeOf[v]][13], G[nodeOf[v]][14]] }));
+  const nearOf = (n) => {
+    const fing = /^(left|right)(Thumb|Index|Middle|Ring|Little)/.exec(vrm.get(n) ?? '');
+    if (fing && boneOfVrm[`${fing[1]}Hand`] !== undefined) return boneOfVrm[`${fing[1]}Hand`];
+    const p = [G[n][12], G[n][13], G[n][14]];
+    let best = boneOfVrm.hips, d = Infinity;
+    for (const h of humanAt) { const e = len(sub(h.at, p)); if (e < d - 1e-9) { d = e; best = h.bi; } }
+    return best;
+  };
+  const boneOfNode = (n) => { for (let p = n; p >= 0; p = parent[p]) { const v = vrm.get(p); if (v && boneOfVrm[v] !== undefined) return boneOfVrm[v]; } return nearOf(n); };
   const skins = (json.skins || []).map((sk) => { const js = sk === skin ? J : jointsOf(sk); return { J: js, bone: js.map((j) => boneOfNode(j.node)) }; });
 
   // 2. the rest: every vertex skinned by its own weights
   const tris = [];   // { p: [3][3], n: [3][3] | null, w: [3] Map(bone → weight), col: [3][3] }
+  const used = new Set();
+  let masked = false;
   const ledger = { how, bones: {}, riders: 0, triangles: 0, colour: new Set(), undecoded: [], dropped: [] };
   // a mesh with no skin under one of the skeleton's joints moves wholly with that joint (glTF's rigid attachment: a
   // robot of parts, each hung on its bone)
@@ -342,6 +376,9 @@ export function importRig(bytes, { height = null, images = null, lit = false } =
       const UV = tex && A[`TEXCOORD_${texInfo.texCoord ?? 0}`] !== undefined ? readAccessor(json, bin, A[`TEXCOORD_${texInfo.texCoord ?? 0}`]) : null;
       const C0 = A.COLOR_0 !== undefined ? readAccessor(json, bin, A.COLOR_0) : null, cw = C0 ? json.accessors[A.COLOR_0].type === 'VEC4' ? 4 : 3 : 0;
       ledger.colour.add(UV ? 'texture' : C0 ? 'vertex' : 'factor');
+      // (`maps`: the texture kept as the file draws it, each corner's own place on it, its colour then its factor and its
+      // vertex colour alone; the file's one image, its cut-out where a material masks)
+      if (maps) { used.add(UV ? img : -1); if (UV && mat.alphaMode === 'MASK') masked = true; }
       const count = json.accessors[A.POSITION].count;
       const vert = new Array(count);
       const at = (i) => {
@@ -358,8 +395,10 @@ export function importRig(bytes, { height = null, images = null, lit = false } =
         if (!(ws > 0)) { pos = xf(G[ni], p); w.set(boneOfVrm.hips, 1); ws = 1; }
         let c = [fac[0], fac[1], fac[2]];
         if (C0) c = [c[0] * C0[i * cw], c[1] * C0[i * cw + 1], c[2] * C0[i * cw + 2]];
+        const c0 = c;
         if (UV) { const s = sampleImage(tex, UV[i * 2], UV[i * 2 + 1]); c = [c[0] * s[0], c[1] * s[1], c[2] * s[2]]; }
-        return (vert[i] = { p: mul(pos, 1 / ws), n: N ? unit(nrm) : null, w, c });
+        // (the page's texture reads v up from its foot: the file's down from its head)
+        return (vert[i] = { p: mul(pos, 1 / ws), n: N ? unit(nrm) : null, w, c, ...(maps ? { c0, uv: UV ? [UV[i * 2], 1 - UV[i * 2 + 1]] : null } : {}) });
       };
       const idx = prim.indices !== undefined ? readAccessor(json, bin, prim.indices) : Array.from({ length: count }, (_, i) => i);
       for (let t = 0; t + 2 < idx.length; t += 3) tris.push([at(idx[t]), at(idx[t + 1]), at(idx[t + 2])]);
@@ -387,15 +426,20 @@ export function importRig(bytes, { height = null, images = null, lit = false } =
   for (const v of ORDER) if (boneOfVrm[v] !== undefined && !restHead[boneOfVrm[v]]) { restHead[boneOfVrm[v]] = place(jat(v)); ledger.bones[ids[boneOfVrm[v]]] = J[jointOf.get(nodeOf[v])].name; }
   // (`lit`: the parts in their own colour under no light, each corner's normal beside it, for the page's cast rig to light
   // as any lit body is, worlds/world-scene.js; absent, shaded by the studio key as always)
-  const parts = ids.map(() => ({ pos: [], col: [], jnt: [], wgt: [], faces: 0, ...(lit ? { nrm: [] } : {}) }));
+  // (`maps`: the file's image when every textured corner reads the one, a corner with none on its whitest texel; else
+  // none, each corner's colour sampled as always. `indexed`: each part's corners shared, its triangles an index)
+  const paint = maps ? paintOf(bytes, images, used, masked) : null;
+  const parts = ids.map(() => ({ pos: [], col: [], jnt: [], wgt: [], faces: 0, ...(lit ? { nrm: [] } : {}), ...(paint ? { uv: [] } : {}), ...(indexed ? { idx: [], of: new Map() } : {}) }));
   for (const T of tris) {
     const sum = new Map(); for (const c of T) for (const [b, w] of c.w) sum.set(b, (sum.get(b) || 0) + w);
     const bi = [...sum].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0], P = parts[bi];
     const p = T.map((c) => place(c.p)), fn = unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
     P.faces++; ledger.triangles++;
     T.forEach((c, k) => {
-      const n = c.n ? unit(turn(c.n)) : fn, shade = lit ? 1 : 0.55 + 0.45 * Math.max(0, dot(n, KEY));
-      P.pos.push(...p[k]); P.col.push(c.c[0] * shade, c.c[1] * shade, c.c[2] * shade);
+      if (P.of) { const had = P.of.get(c), at = P.pos.length / 3; P.idx.push(had ?? at); if (had !== undefined) return; P.of.set(c, at); }
+      const n = c.n ? unit(turn(c.n)) : fn, shade = lit ? 1 : 0.55 + 0.45 * Math.max(0, dot(n, KEY)), cc = paint ? c.c0 : c.c;
+      P.pos.push(...p[k]); P.col.push(cc[0] * shade, cc[1] * shade, cc[2] * shade);
+      if (P.uv) P.uv.push(...(c.uv ?? paint.white));
       if (P.nrm) P.nrm.push(...n);
       const top = [...c.w].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 4), ws = top.reduce((t, e) => t + e[1], 0) || 1;
       while (top.length < 4) top.push([0, 0]);
@@ -426,8 +470,9 @@ export function importRig(bytes, { height = null, images = null, lit = false } =
   const pack = {
     rig: true, layered: true,
     bones: ids.map((id, i) => ({ id, head: restHead[i].map(r4), tail: tail[i].map(r4) })),
-    parts: parts.map((P) => (P.faces ? { pos: b64f32(P.pos), col: b64u8(P.col), faces: P.faces, jnt: Buffer.from(Uint8Array.from(P.jnt).buffer).toString('base64'), wgt: b64f32(P.wgt), ...(P.nrm ? { nrm: b64f32(P.nrm) } : {}) } : null)),
-    clips: {}, figH: r4(mx),
+    parts: parts.map((P) => (P.faces ? { pos: b64f32(P.pos), col: b64u8(P.col), faces: P.faces, jnt: Buffer.from(Uint8Array.from(P.jnt).buffer).toString('base64'), wgt: b64f32(P.wgt), ...(P.nrm ? { nrm: b64f32(P.nrm) } : {}),
+      ...(P.uv ? { uv: b64f32(P.uv) } : {}), ...(P.idx ? { idx: Buffer.from(Uint32Array.from(P.idx).buffer).toString('base64') } : {}) } : null)),
+    clips: {}, figH: r4(mx), ...(paint ? { paintTex: { url: paint.url, white: paint.white, ...(paint.alphaMask ? { alphaMask: true } : {}) } } : {}),
   };
   return { pack, ledger: { ...ledger, colour: [...ledger.colour].sort(), joints: J.length } };
 }

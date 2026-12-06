@@ -5,11 +5,13 @@
 // sweep over every family is versus-traditions.deep.test.js.
 import { describe, it, expect } from 'vitest';
 import { TRADITIONS, FAMILIES, traditionRests } from './versus-traditions.js';
-import { POSES } from './versus-library.js';
-import { compileFighter, strikeBody } from './versus-compile.js';
+import { POSES, SPECIALS } from './versus-library.js';
+import { ARCHETYPES } from './versus-solver.js';
+import { compileFighter, compileNormal, strikeBody, switchKick } from './versus-compile.js';
+import { PLANT } from './versus-balance.js';
 import { solveFighter } from './versus-solver.js';
 import { fighterSpec } from './versus-sheet.js';
-import { rigJoints, lerpPose } from './versus-rig.js';
+import { rigJoints, seenJoints, lerpPose } from './versus-rig.js';
 import { reactionPose } from './versus-react.js';
 import { figureBase, figurePose } from './versus-figure.js';
 
@@ -40,6 +42,43 @@ describe('versus: a tradition is how a fighter stands and strikes', () => {
     // a lower guard stands lower: its idle boxes come down with it
     expect(F.idle.stand.hurt[0][3]).toBeLessThan(G.idle.stand.hurt[0][3]);
     expect(pelvisY(F.poses.guard, F)).toBeLessThan(pelvisY(POSES.guard, F));
+  });
+
+  it('a high guard (a peekaboo) holds both fists at the head, higher than the genre guard holds them, the rear one kept there through its jab', () => {
+    const high = WORDS.find((t) => TRADITIONS[t].guard.armB && TRADITIONS[t].guard.armB[1] >= 170);
+    const F = fighter({ tradition: high }), at = (pose) => rigJoints(F.body, pose);
+    const G = at(F.poses.guard), genre = at(POSES.guard);
+    for (const k of ['fistF', 'fistB']) {
+      expect(G[k][1]).toBeGreaterThan(Math.max(G.shoulder[1], genre[k][1]));
+      expect(G[k][1]).toBeLessThan(G.head[1] + 80);
+    }
+    const jab = F.moves['stand.L'], J = at(jab.frames[jab.startup].pose);
+    expect(J.fistB[1]).toBeGreaterThan(J.shoulder[1]);
+  });
+
+  it('a tradition that throws no kicks throws no kicking special: the same role and motion thrown with the hands', () => {
+    const KICKED = /^(toe|ankle|knee)/;
+    const handed = (id) => Object.values(SPECIALS).some((sp) => sp.rps === SPECIALS[id].rps && sp.motion === SPECIALS[id].motion && !KICKED.test(sp.limb));
+    const [arch, a] = Object.entries(ARCHETYPES).find(([, x]) => Object.values(x.specials).some((id) => KICKED.test(SPECIALS[id].limb) && handed(id)));
+    const [at, kick] = Object.entries(a.specials).find(([, id]) => KICKED.test(SPECIALS[id].limb) && handed(id));
+    const { recipe, notes } = solveFighter({ id: 'x', archetype: arch, tradition: PUNCHER });
+    const to = recipe.specials[at].id;
+    expect(KICKED.test(SPECIALS[to].limb)).toBe(false);
+    expect(SPECIALS[to]).toMatchObject({ rps: SPECIALS[kick].rps, motion: SPECIALS[kick].motion });
+    expect(notes.join(' ')).toMatch(new RegExp(`${PUNCHER} throws no kicks: ${at} ${kick}`));
+    // (the genre's own fighter, and a tradition that kicks, keep the kick)
+    expect(solveFighter({ id: 'x', archetype: arch }).recipe.specials[at].id).toBe(kick);
+    const kicker = WORDS.find((t) => Object.values(TRADITIONS[t].normals).some((f) => KICKED.test(FAMILIES[f].limb)));
+    expect(solveFighter({ id: 'x', archetype: arch, tradition: kicker }).recipe.specials[at].id).toBe(kick);
+  });
+
+  it('a strike that glides steps in along the floor: the stepping foot moves forward and never leaves it', () => {
+    const [t, slot] = WORDS.flatMap((w) => Object.entries(TRADITIONS[w].normals).map(([k, f]) => [w, k, f])).find(([, , f]) => FAMILIES[f].glide);
+    const F = fighter({ tradition: t }), m = F.moves[slot], J = (f) => rigJoints(F.body, m.frames[f].pose);
+    const [restX, restY] = rigJoints(F.body, F.poses.guard).toeF, toes = m.frames.slice(1).map((_, i) => J(i + 1).toeF);
+    expect(Math.max(...toes.map((p) => p[0]))).toBeGreaterThan(restX + 20);
+    // (its sole as low as it stood, every frame: a lifted step, however low, rises off it)
+    for (const p of toes) expect(Math.abs(p[1] - restY)).toBeLessThan(2);
   });
 
   it('a fighter without a tradition is the genre\'s own: nothing added to what it compiles to', () => {
@@ -79,7 +118,8 @@ describe('versus: a strike carries weight', () => {
     const fam = FAMILIES[withFollow];
     const F = compileFighter({ ...solveFighter({ id: 'x' }).recipe, normals: { ...solveFighter({ id: 'x' }).recipe.normals, 'stand.H': { family: withFollow } } });
     const m = F.moves['stand.H'], lastActive = m.startup + m.active - 1;
-    const near = (a, b) => Math.abs((a.torso ?? 0) - (b.torso ?? 0)) + Math.abs(a.armB[0] - b.armB[0]) + Math.abs(a.legB[0] - b.legB[0]);
+    // (the trunk and the arms as the family keys them: the legs stand where the feet are planted, versus-balance.js)
+    const near = (a, b) => Math.abs((a.torso ?? 0) - (b.torso ?? 0)) + Math.abs(a.armB[0] - b.armB[0]) + Math.abs(a.armF[0] - b.armF[0]);
     const passes = m.frames.slice(lastActive + 1).some((fr) => near(fr.pose, fam.follow) < 1);
     expect(passes).toBe(true);
     expect(near(m.frames[m.total].pose, POSES.guard)).toBeLessThan(1);
@@ -98,14 +138,18 @@ describe('versus: a strike carries weight', () => {
     expect(m.frames[m.total].pose.spin % 360).toBe(0);
   });
 
-  it('a hook swings the hand across to the centre line in the round; the side view never sees it', () => {
+  it('a hook swings the hand across to the centre line in the round; the side view sees only its line', () => {
     const [, hook] = Object.entries(FAMILIES).find(([, f]) => f.limb === 'fistF' && f.strike.hands && f.strike.hands[0] <= 0);
     const F = fighter({}), base = figureBase(F.body), J = rigJoints(F.body, hook.strike);
     const across = figurePose(base, J, { face: 1, hands: hook.strike.hands }), plain = figurePose(base, J, { face: 1 });
     // (bladed, the lead shoulder is already near the centre line: the hook ends on it)
     expect(across.wristL[0]).toBeCloseTo(0, 6);
     expect(Math.abs(plain.wristL[0])).toBeGreaterThan(0.02);
-    expect(across.wristL[1]).toBeCloseTo(plain.wristL[1], 3);
+    // (the arm bent as the stick's either way, pointing as the stick's: across, its reach goes into the depth)
+    const fold = (N) => { const u = N.shoulderL.map((v, i) => v - N.elbowL[i]), w = N.wristL.map((v, i) => v - N.elbowL[i]); return Math.acos((u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / Math.hypot(...u) / Math.hypot(...w)); };
+    const line = (N) => Math.atan2(N.wristL[2] - N.shoulderL[2], N.wristL[1] - N.shoulderL[1]);
+    expect(fold(across)).toBeCloseTo(fold(plain), 6);
+    expect(line(across)).toBeCloseTo(line(plain), 6);
     expect(lerpPose(hook.strike, POSES.guard, 0.5).hands[0]).toBeCloseTo((hook.strike.hands[0] + 0.75) / 2, 6);
   });
 });
@@ -150,6 +194,70 @@ describe('versus: every strike moves as a body', () => {
     const free = { ...fam, strike: { ...fam.strike, legB: POSES.guard.legB } };
     const J = rigJoints(F.body, strikeBody(free).strike), G = rigJoints(F.body, POSES.guard);
     expect(Math.abs(J.ankleB[0] - J.pelvis[0])).toBeLessThan(Math.abs(G.ankleB[0] - G.pelvis[0]));
+  });
+
+  it('a thrust kick stands in a line: the head, the hips and the heel, the trunk leaning away from the leg', () => {
+    // (one kick a procedure: one thrown facing them, one with the back turned)
+    const F = fighter({}), deg = (v) => Math.atan2(v[0], v[1]) * 180 / Math.PI;
+    for (const turned of [false, true]) {
+      const [id, fam] = Object.entries(FAMILIES).find(([, f]) => f.line && f.stance === 'stand' && !!f.strike.spin === turned);
+      const t = Object.keys(TRADITIONS).find((w) => TRADITIONS[w].moves[id]);
+      const m = compileNormal(F.body, 'stand.H', { family: id }, null, t ? traditionRests(t) : undefined);
+      const J = rigJoints(F.body, m.frames[m.startup].pose), end = J[fam.limb];
+      const trunk = deg([J.neck[0] - J.pelvis[0], J.neck[1] - J.pelvis[1]]), leg = deg([end[0] - J.pelvis[0], end[1] - J.pelvis[1]]);
+      expect(Math.abs(((trunk - leg) + 540) % 360 - 180), id).toBeGreaterThanOrEqual(155);
+      // (the trunk leans away from the leg, which the side sees on the far side of the hips from the head)
+      expect(Math.sign(J.neck[0] - J.pelvis[0]), id).toBe(-Math.sign(end[0] - J.pelvis[0]));
+    }
+  });
+
+  it('a kick with its back turned lands at the turn (180): the side sees its heel go at the foe, the foot it turns on kept where it stood', () => {
+    const F = fighter({});
+    const [id, fam] = Object.entries(FAMILIES).find(([, f]) => f.stance === 'stand' && Math.abs(Math.cos((f.strike.spin ?? 0) * Math.PI / 180) + 1) < 1e-9);
+    const m = compileNormal(F.body, 'stand.H', { family: id }), S = fam.limb.slice(-1), U = S === 'F' ? 'B' : 'F';
+    const seen = (f) => seenJoints(rigJoints(F.body, m.frames[f].pose), m.frames[f].pose.spin);
+    // its own frame keys the heel out behind it; seen turned, it is out in front, and so is the hit
+    const own = rigJoints(F.body, m.frames[m.startup].pose), J = seen(m.startup);
+    expect(own[fam.limb][0]).toBeLessThan(own.pelvis[0]);
+    expect(J[fam.limb][0] - J.pelvis[0]).toBeGreaterThan(F.body.thigh);
+    expect(m.frames[m.startup].hit[2]).toBeGreaterThan(J.pelvis[0] + F.body.thigh);
+    expect(m.reach).toBeGreaterThan(F.body.height * 0.5);
+    // the standing foot, as the side sees it, stays near where it stood through the turn and the kick
+    const R = rigJoints(F.body, POSES.guard);
+    for (let f = 1; f < m.startup + m.active; f++) expect(Math.abs(seen(f)[`ankle${U}`][0] - R[`ankle${U}`][0]), `f${f}`).toBeLessThan(F.body.foot * 0.25);
+    // and an unturned body is seen as it is
+    expect(seenJoints(own, 0)).toBe(own);
+    expect(seenJoints(own, 360)).toBe(own);
+  });
+
+  it('a rear-leg kick is thrown as a switch kick: the far leg kicks, the rear foot stepping up behind the front first, a foot always down', () => {
+    const F = fighter({}), sole = (J, s) => Math.min(J[`ankle${s}`][1], J[`toe${s}`][1]);
+    const [id, fam] = Object.entries(FAMILIES).find(([, f]) => switchKick(f) && !f.through && !f.straight);
+    const m = compileNormal(F.body, 'stand.H', { family: id }), R = rigJoints(F.body, POSES.guard);
+    // (the side view's front leg is the round body's far one, versus-figure.js: the front of the body is seen behind it)
+    expect(m.switch).toBe(true);
+    expect(m.limb).toBe(fam.limb.replace(/B$/, 'F'));
+    const J = (f) => rigJoints(F.body, m.frames[f].pose);
+    for (let f = 1; f <= m.total; f++) expect(Math.min(sole(J(f), 'F'), sole(J(f), 'B')), `f${f}`).toBeLessThanOrEqual(PLANT.down);
+    // the front foot holds where it stood until the rear foot is down, stepped up behind it
+    const up = m.frames[m.startup].pose, B = rigJoints(F.body, up).toeB[0];
+    expect(B).toBeGreaterThan(R.toeB[0] + 50);
+    expect(B).toBeLessThanOrEqual(R.toeF[0]);
+    const landed = [...Array(m.startup).keys()].slice(1).find((f) => Math.abs(J(f).toeB[0] - B) < 1 && sole(J(f), 'B') <= PLANT.down);
+    expect(landed).toBeLessThan(m.startup);
+    // standing on it, the hips are where they stood: the kick lands where the near leg's would, not a step ahead
+    expect(Math.abs((up.hip?.[0] ?? 0) - (POSES.guard.hip?.[0] ?? 0))).toBeLessThan(20);
+    for (let f = 1; f <= landed; f++) { expect(Math.abs(J(f).toeF[0] - R.toeF[0]), `f${f}`).toBeLessThan(1); expect(sole(J(f), 'F')).toBeLessThanOrEqual(PLANT.down); }
+    // and it comes home to its own guard, the rear foot behind
+    for (const s of ['F', 'B']) expect(Math.abs(J(m.total)[`toe${s}`][0] - R[`toe${s}`][0]), s).toBeLessThan(1);
+    // and the step costs no frames: the kick's frame data is the near leg's (a limbs scheme's button kicks with the leg
+    // it names), so a game balanced on its kicks stays balanced
+    const near = compileNormal(F.body, 'stand.4', { family: id, strength: 'H' });
+    expect(near.switch).toBeUndefined();
+    expect([m.startup, m.active, m.recovery]).toEqual([near.startup, near.active, near.recovery]);
+    // a spinning kick turns its back instead, and a lead-leg kick is the far leg already
+    expect(switchKick(Object.values(FAMILIES).find((f) => f.stance === 'stand' && (f.strike.spin ?? 0) >= 90 && /B$/.test(f.limb)))).toBeNull();
+    expect(switchKick(Object.values(FAMILIES).find((f) => f.stance === 'stand' && /^(toe|ankle)F$/.test(f.limb)))).toBeNull();
   });
 
   it('the hips turn into a kick: a lead leg opens the far hip forward, a rear leg turns them over', () => {

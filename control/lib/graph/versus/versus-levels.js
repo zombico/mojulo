@@ -11,11 +11,15 @@
  *              `rooftop` (a raised floor), `turned` (off the level's centre, at 35°); and `training`, the training
  *              ground: its middle a floor and a back wall ruled in a metre grid, the centre a bold band, a wall at each
  *              of the lane's ends banded light, the camera near (FIGHT_VIEWS: the fighters shown as they were made)
+ *     place    a real place (versus-places.js FIGHT_PLACES: casablanca, rome), its backdrop the geocube's side strip in
+ *              layers, painted under its cube's card, the lane on a paved floor before it
  *
  *   readFightLevel(level)                  → { kind, words } (throws naming the fault)
- *   fightLevel(level, { roster?, rules?, title?, register? }) → the world manifest the fight is played on: the level's
- *                                            recipe with `versus` (its lane, the roster, the rules, the game's register
- *                                            and, on a greybox, the sun it is shaded by); a stage's is arenaManifest's
+ *   fightLevel(level, { roster?, rules?, title?, register?, fair? }) → the world manifest the fight is played on: the
+ *                                            level's recipe with `versus` (its lane, the roster, the rules, the game's
+ *                                            register and, on a greybox, the sun it is shaded by, unless the game is
+ *                                            `fair`: every level's bodies under the one key, whatever its room is shaded
+ *                                            by); a stage's is arenaManifest's
  *   FIGHT_REGISTERS                        a fight game's one look (versus-arena.client.js): 'anime' its bodies cel,
  *                                            'western' lit, every body the one way under one light that casts
  *   GREYBOX_PRESETS, greyboxPreset(id)     the presets: { reads, blocks, lane, view? }
@@ -27,6 +31,7 @@
 import { arenaManifest, readArena } from './versus-arena.js';
 import { readLane, laneOf, lanePoint } from './versus-lane.js';
 import { readGreybox, GREYBOX_SUN } from '../level/greybox-scene.js';
+import { placeLevel } from './versus-places.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
@@ -139,6 +144,11 @@ export const FIGHT_LEVELS = Object.freeze({
       return { manifest, lane: P.lane, ...(view && view !== 'genre' ? { view } : {}) };
     },
   }),
+  place: Object.freeze({
+    reads: 'a real place (casablanca, rome): its stage in 3D before its backdrop in layers, lit by its look (grade, bloom, air, fires; light: advanced | plain | { tier, … })',
+    words: ['place', 'title', 'light'],
+    build(words) { return placeLevel(words); },
+  }),
 });
 export const FIGHT_LEVEL_KINDS = Object.freeze(Object.keys(FIGHT_LEVELS));
 
@@ -157,7 +167,7 @@ export function readFightLevel(level, where = 'level') {
 }
 
 /** The world manifest a fight is played on: the level's recipe with its `versus` block (the lane, the roster, the rules). */
-export function fightLevel(level, { roster, rules, title, register } = {}) {
+export function fightLevel(level, { roster, rules, title, register, fair = false } = {}) {
   const { kind, words } = readFightLevel(level);
   if (register !== undefined && !FIGHT_REGISTERS.includes(register)) throw new Error(`versus: a fight's register is ${FIGHT_REGISTERS.join(' | ')}`);
   // (a stage is the arena as it always was: its recipe arenaManifest's, byte for byte, the game's register beside it)
@@ -166,6 +176,7 @@ export function fightLevel(level, { roster, rules, title, register } = {}) {
     return register ? { ...m, versus: { ...m.versus, register } } : m;
   }
   const { manifest, lane, view } = FIGHT_LEVELS[kind].build({ ...words, ...(title && !words.title ? { title } : {}) });
-  // (a greybox is shaded by one sun: under a register the fight's key is it, so the room and the bodies share a light)
-  return { ...manifest, versus: { lane, ...(view ? { view } : {}), ...(roster ? { roster } : {}), ...(rules ? { rules } : {}), ...(register ? { register, ...(manifest.kind === 'greybox' ? { sun: [...GREYBOX_SUN] } : {}) } : {}) } };
+  // (a greybox is shaded by one sun: under a register the fight's key is it, so the room and the bodies share a light;
+  // a FAIR game's bodies are lit by the one key in every level, its rooms shaded as they are)
+  return { ...manifest, versus: { lane, ...(view ? { view } : {}), ...(roster ? { roster } : {}), ...(rules ? { rules } : {}), ...(register ? { register, ...(manifest.kind === 'greybox' && !fair ? { sun: [...GREYBOX_SUN] } : {}) } : {}) } };
 }

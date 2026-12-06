@@ -68,6 +68,7 @@ export const DERMIS_DIALS = Object.freeze({
   lines: '0 … 1 (the face\'s lines: the forehead\'s, the frown, crow\'s feet, the nasolabial fold, under the eyes)',
   dirt: '0 … 1 (grime in the cavities and in blotches: the road\'s)',
   paint: `a war paint: null, or { pattern: eyes | stripes | band | chin | mask, colour: a word (woad, soot, ochre, chalk, blood) or a hex, amount 0 … 1 }`,
+  lipstick: 'a lip colour: a hex, or { colour: hex, amount 0 … 1 (absent 0.85), gloss 0 … 1 (absent 0.3) } (painted over the lips\' own colour; absent, the lips as the skin makes them)',
   grey: '0 … 1 (the share of the hair gone grey: each strand silver or its own colour, the beard\'s first, the body\'s last; absent 0)',
   hairColour: `an egocube hair colour (${Object.keys(HAIR_COLOURS).join(', ')}) or a hex`,
   seed: 'an integer',
@@ -196,6 +197,11 @@ export function readDermis(spec = 'male') {
   if (D.sex !== 'male' && D.sex !== 'female') throw new Error(`dermis: sex '${D.sex}' (male | female)`);
   if (!(HAIR_COLOURS[D.hairColour] || /^#[0-9a-f]{6}$/i.test(D.hairColour))) throw new Error(`dermis: hairColour '${D.hairColour}' (${DERMIS_DIALS.hairColour})`);
   if (!Number.isInteger(D.seed)) throw new Error('dermis: seed is an integer');
+  if (D.lipstick !== undefined) {
+    const L = typeof D.lipstick === 'string' ? { colour: D.lipstick } : D.lipstick, in01 = (v) => v === undefined || (Number.isFinite(v) && v >= 0 && v <= 1);
+    if (!L || typeof L !== 'object' || !/^#[0-9a-f]{6}$/i.test(L.colour) || Object.keys(L).some((k) => !['colour', 'amount', 'gloss'].includes(k)) || !in01(L.amount) || !in01(L.gloss))
+      throw new Error(`dermis: lipstick ${JSON.stringify(D.lipstick)} (${DERMIS_DIALS.lipstick})`);
+  }
   if (D.paint !== null) {
     const P = D.paint;
     if (!P || typeof P !== 'object' || !PAINT_PATTERNS.includes(P.pattern)) throw new Error(`dermis: paint { pattern: ${PAINT_PATTERNS.join(' | ')}, colour, amount }`);
@@ -488,6 +494,8 @@ export function dermisAt(A, D, { detail = true } = {}) {
   // the extensor skin darker on a deeper skin (its folds)
   c = tint(c, [0.82, 0.8, 0.8], Math.max(w('knee'), w('elbow'), w('knuckles') * 0.8) * (0.15 + 0.6 * mel) * Z);
   if (w('lip')) c = mixc(c, mulc(base0, [0.8 - 0.1 * mel, 0.48 + 0.05 * mel, 0.5 + 0.05 * mel]), w('lip') * 0.75);
+  const stick = D.lipstick === undefined ? null : typeof D.lipstick === 'string' ? { colour: D.lipstick } : D.lipstick;
+  if (stick && w('lip')) c = mixc(c, hexLin(stick.colour), w('lip') * (stick.amount ?? 0.85));
   if (w('nail')) c = mixc(c, mixc(NAIL, base0, 0.3), w('nail') * 0.8);
   // the mottle: a low wash of luminance and a finer one of blood (no skin is one colour), more with age
   const m1 = ringNoise(A, 60, seed) - 0.5, m2 = ringNoise(A, 14, seed + 11) - 0.5;
@@ -504,7 +512,7 @@ export function dermisAt(A, D, { detail = true } = {}) {
   let rough = 0.52 + 0.06 * D.age;
   const tzone = Math.max(w('nose'), w('forehead') * near(ad(A.around, 0), 0.08), w('chin') * 0.8);
   rough -= tzone * 0.18 * D.oil;
-  rough = mix1(rough, 0.34, w('lip')); rough = mix1(rough, 0.22, w('nail'));
+  rough = mix1(rough, 0.34, w('lip')); if (stick && w('lip')) rough = mix1(rough, 0.34 - 0.24 * (stick.gloss ?? 0.3), w('lip')); rough = mix1(rough, 0.22, w('nail'));
   rough = mix1(rough, 0.66, Math.max(GLABROUS(R), w('elbow') * 0.8, w('knee') * 0.8, w('heel')));
   // ── thinness (the subsurface's reach) ──
   let tr = A.part === 'trunk' || A.part === 'pelvis' ? 0.1 : 0.15;

@@ -21,10 +21,10 @@
  * pelvis at its standing height plus `hip`, and the sim adds the jump. `hip[0]` shifts the body forward.
  *
  * JOINT LIMITS (RIG_LIMITS): a pose is read within the bends a body makes before its joints are laid, whatever its keys
- * or a blend between them say: a knee bends one way and not past a fold, an ankle neither folds the foot up into the shin
+ * or a blend between them say: a knee and an elbow bend one way, never back past straight, and not past a fold, an ankle neither folds the foot up into the shin
  * nor past a pointed toe, the head turns on the neck only so far off the trunk, an arm reaches only so far behind the
  * back (the forearm carried with it). The side view's own: the bends seen in
- * the round (the elbow, the spine's twist) are the figure's (versus-figure.js FIG_LIMITS).
+ * the round (the spine's twist, an elbow out of the plane) are the figure's (versus-figure.js FIG_LIMITS).
  *
  * Bodies are lengths from a height and a cast (the hero door's cast words: heroic, brute, lithe, stout, ...), so the
  * same pose reaches further on a longer arm and the solved boxes follow. Pure, no dice; floats in, the compiler
@@ -69,13 +69,19 @@ export function versusBody(cast = 'heroic', over = {}) {
 
 const DEG = Math.PI / 180;
 
-/** THE SIDE VIEW'S JOINT LIMITS (degrees): the knee's bend (thigh − shin: 0 straight, + folded) from a hair past
- * straight to its fold; the ankle (foot − shin: 90 standing) from a pointed toe to the foot drawn up; the head off the
- * trunk either way; the shoulder (the upper arm off the trunk's downward line, + forward) no further behind the back */
-export const RIG_LIMITS = Object.freeze({ knee: Object.freeze([-10, 155]), ankle: Object.freeze([10, 120]), neck: 55, shoulder: -45 });
+/** THE SIDE VIEW'S JOINT LIMITS (degrees): the knee's bend (thigh − shin: 0 straight, + folded) from straight, never back
+ * past it, to its fold (a key that bends it back is read bent forward as far, the foot where the key put it: a knee
+ * folds one way, the leg's own plane, which the side view sees); the ankle (foot − shin: 90 standing) from a pointed toe
+ * to the foot drawn up; the head off the trunk either way; the shoulder (the upper arm off the trunk's downward line, +
+ * forward) no further behind the back. An elbow is not held here: an arm turns in its shoulder, so a forearm the side
+ * view sees bent back is one folded out of its plane, which the figure solves (versus-figure.js) */
+export const RIG_LIMITS = Object.freeze({ knee: Object.freeze([0, 155]), ankle: Object.freeze([10, 120]), neck: 55, shoulder: -45 });
 const clampTo = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
-/** A pose held within RIG_LIMITS: → the same pose when it is (no copy), else a copy with the bends held. */
-export function limitPose(pose) {
+/** A pose held within RIG_LIMITS: → the same pose when it is (no copy), else a copy with the bends held. A body (its
+ * thigh and its shin to the sole) lays a knee bent back on its own legs; without one, on the canonical body's. */
+const CANON_LEG = Object.freeze([RIG_RATIO.thigh, RIG_RATIO.shin + RIG_RATIO.ankle]);
+export function limitPose(pose, body = null) {
+  const legLengths = body ? [body.thigh, body.shin + body.ankle] : CANON_LEG;
   let out = pose;
   const set = (k, v) => { if (out === pose) out = { ...pose }; out[k] = v; };
   const torso = pose.torso ?? 0, head = pose.head ?? torso;
@@ -89,10 +95,19 @@ export function limitPose(pose) {
     }
     const leg = pose[`leg${side}`];
     if (!leg) continue;
-    const [thigh, shin0, foot0 = 90] = leg;
+    let [thigh, shin0, foot0 = 90] = leg;
+    if (thigh - shin0 < RIG_LIMITS.knee[0]) {
+      // (bent back: the knee across the hip-to-ankle line, the ankle where it was)
+      const [L1, L2] = legLengths, D = [L1 * Math.sin(thigh * DEG) + L2 * Math.sin(shin0 * DEG), -L1 * Math.cos(thigh * DEG) - L2 * Math.cos(shin0 * DEG)];
+      const at = Math.atan2(D[0], -D[1]) / DEG;
+      thigh = at - (thigh - at);
+      const K = [L1 * Math.sin(thigh * DEG), -L1 * Math.cos(thigh * DEG)];
+      shin0 = Math.atan2(D[0] - K[0], -(D[1] - K[1])) / DEG;
+      set(`leg${side}`, [thigh, shin0, ...leg.slice(2)]);
+    }
     const shin = thigh - clampTo(thigh - shin0, RIG_LIMITS.knee);
     const foot = shin + clampTo(foot0 - shin, RIG_LIMITS.ankle);
-    if (shin !== shin0 || foot !== foot0) set(`leg${side}`, leg.length > 2 || foot !== foot0 ? [thigh, shin, foot] : [thigh, shin]);
+    if (shin !== shin0 || foot !== foot0 || thigh !== leg[0]) set(`leg${side}`, leg.length > 2 || foot !== foot0 ? [thigh, shin, foot] : [thigh, shin]);
   }
   return out;
 }
@@ -100,7 +115,8 @@ export function limitPose(pose) {
  * A REST STOOPED (a stance's `stoop`, degrees: a beast's head carried low, versus-compile.js): the knees bent by 0.7 of it,
  * the trunk and the head hinged forward by 0.35 of it over hips sat back by as far as the hinge carries the neck, so the
  * head comes down without coming forward (the hurt box shorter, its front where it was, the fists where they were). A
- * rest only (the stand, the crouch, the walk): a move's own poses are its own, so what lands is unchanged. 0: the pose.
+ * rest only (the stand, the crouch, the walk): a move's own poses are its own, stood on the feet the rest stands on
+ * (versus-balance.js plantPose), so what lands is within a step of where it was. 0: the pose.
  */
 export function stoopPose(pose, stoop, body) {
   if (!pose || !(stoop > 0)) return pose;
@@ -118,7 +134,7 @@ const along = (p, d, len) => [p[0] + d[0] * len, p[1] + d[1] * len];
 
 /** The joints of a body in a pose: { pelvis, neck, head, shoulder, elbowF, handF, fistF, …, kneeF, ankleF, toeF, … }. */
 export function rigJoints(body, pose0) {
-  const pose = limitPose(pose0);
+  const pose = limitPose(pose0, body);
   const hip = pose.hip ?? [0, 0];
   const pelvis = [hip[0], body.pelvis + hip[1]];
   const J = { pelvis };
@@ -179,6 +195,20 @@ export const STRIKE_SEGMENTS = Object.freeze({
  * own (`hands: [lead, rear]`, `feet: [lead, rear]`; 0 the centre line, below 0 across it): the side view never sees it.
  */
 export const ROUND_REST = Object.freeze({ hands: Object.freeze([0.75, 0.3]), feet: Object.freeze([1, 1]) });
+
+/**
+ * THE TURNED BODY AS THE SIDE SEES IT. A pose's `spin` turns the whole body about the vertical through its pelvis (the
+ * round body draws it so, versus-figure.js); its joints are its own frame's. What the sim's boxes see is the side view
+ * of that turned body: each joint's reach before or behind the pelvis shortened by the turn's cosine, so a body with its
+ * back turned (180) strikes behind itself, toward the foe. An unturned body is its own joints.
+ */
+export function seenJoints(J, spin = 0) {
+  const c = Math.cos((spin ?? 0) * DEG);
+  if (!spin || Math.abs(c - 1) < 1e-12) return J;
+  const x0 = J.pelvis[0], out = {};
+  for (const [k, q] of Object.entries(J)) out[k] = [x0 + (q[0] - x0) * c, q[1]];
+  return out;
+}
 
 /** Interpolate two poses (t 0..1), angle by angle; `air` and `hip` blend too. */
 export function lerpPose(a, b, t) {
