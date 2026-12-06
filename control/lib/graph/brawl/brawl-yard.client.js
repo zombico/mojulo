@@ -245,7 +245,7 @@ function skinOf(ref) {
   if (!pack || !pack.parts) return null;
   // (a played body samples its clips, and rides the segments where it has none for what the yard is doing: its hands,
   // the fingers' and the wrist's, kept as its guard holds them)
-  return SKINS[ref] || (SKINS[ref] = { pack, base: characterBase(pack.bones), seg: pack.bones.map((b) => segmentOf(b.id)), ...(pack.played ? { hand: pack.bones.map((b) => /^foreArm[LR]$/.test(segmentOf(b.id)) && !/^(foreArm|elbowFold)[LR]?$/.test(b.id)) } : {}) });
+  return SKINS[ref] || (SKINS[ref] = { pack, base: characterBase(pack.bones, { chest: pack.chest }), seg: pack.bones.map((b) => segmentOf(b.id)), ...(pack.played ? { hand: pack.bones.map((b) => /^foreArm[LR]$/.test(segmentOf(b.id)) && !/^(foreArm|elbowFold)[LR]?$/.test(b.id)) } : {}) });
 }
 const REST_KEY = new THREE.Vector3(0.35, -0.55, 0.75).normalize();
 // the yard's key: from the camera's side and above, in the belt's frame turned into the world's

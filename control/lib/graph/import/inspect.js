@@ -121,6 +121,9 @@ function licenceOf(json) {
   const ex = json.extensions || {};
   if (ex.VRMC_vrm?.meta) {
     const m = ex.VRMC_vrm.meta;
+    // (mojulo's own export once named itself the author and wrote the strictest terms over a person's own work; that
+    // stamp is read as what it is, its maker's own: scene-gltf.js VRM_META)
+    if (Array.isArray(m.authors) && m.authors.length === 1 && m.authors[0] === 'mojulo') return { title: m.name ?? null, own: true, basis: 'mojulo' };
     return {
       title: m.name ?? null, author: Array.isArray(m.authors) ? m.authors.join(', ') : null, url: m.licenseUrl ?? null,
       commercial: m.commercialUsage ?? null, redistribution: m.allowRedistribution ?? null, modification: m.modification ?? null,
@@ -143,9 +146,10 @@ function licenceOf(json) {
   return { ...out, basis: 'asset' };
 }
 
-function licenceWarnings(lic) {
+export function licenceWarnings(lic) {
   const w = [];
   if (!lic) return ['the file names no licence: say where it came from and under what terms (`licence`), so its exports carry it'];
+  if (lic.own) return [];
   if (lic.commercial && /personal|nonprofit|disallow/i.test(String(lic.commercial))) w.push(`its licence limits commercial use (${lic.commercial})`);
   if (lic.redistribution === false) w.push('its licence does not allow it to be redistributed: an exported game carrying it is for its maker, not for sharing');
   if (lic.modification && /prohibited/i.test(String(lic.modification))) w.push(`its licence does not allow it to be modified (${lic.modification}): rigging it is a modification`);

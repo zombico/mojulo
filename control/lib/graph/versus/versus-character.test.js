@@ -3,7 +3,7 @@
 // nothing at all for a roster without one; two characters walked into each other stop with their bodies apart.
 import { describe, it, expect } from 'vitest';
 import { heroRecord } from '@/lib/mcp/tools/layered.js';
-import { resolveCharacters, bodyDials, characterBody, snoutStoop } from './versus-character.js';
+import { resolveCharacters, bodyDials, characterBody, snoutStoop, chestFront, CHEST_BAND } from './versus-character.js';
 import { beastWords } from '../beast/tiered.js';
 import { characterBase, figurePose, figureSegments, segmentOf } from './versus-figure.js';
 import { newVersus, stepVersus } from './versus-core.js';
@@ -123,6 +123,21 @@ describe('versus: a character as a fighter', () => {
     expect(over).toMatchObject({ archetype: 'zoner', name: 'Kai' });
     expect(plain).toMatchObject({ archetype: 'all-rounder', name: 'c' });
     expect(plain).not.toHaveProperty('reads');
+  });
+});
+
+describe('versus: a body\'s chest', () => {
+  // a trunk of bones (facing +y, z up) and a box of corners: a front at `y` across the chest's band, the arms outside it
+  const BONES = [{ id: 'pelvis', head: [0, 0, 1], tail: [0, 0, 1.1] }, { id: 'neck', head: [0, 0, 1.5], tail: [0, 0, 1.6] }, { id: 'upperArmL', head: [-0.2, 0, 1.45], tail: [-0.2, 0, 1.2] }, { id: 'upperArmR', head: [0.2, 0, 1.45], tail: [0.2, 0, 1.2] }];
+  const at = (u) => 1 + 0.5 * u;
+  const pos = (pts) => Buffer.from(new Float32Array(pts.flat()).buffer).toString('base64');
+  it('reads the trunk\'s front before the pelvis → neck line in the chest\'s band, not the belly under it nor an arm beside it', () => {
+    const mid = (CHEST_BAND[0] + CHEST_BAND[1]) / 2;
+    const parts = [{ pos: pos([[0, 0.19, at(mid)], [0.05, 0.1, at(mid)], [0, 0.3, at(CHEST_BAND[0] - 0.1)], [0.25, 0.4, at(mid)]]) }, null];
+    expect(chestFront(BONES, parts)).toBe(0.19);
+    // (a body with nothing in the band, or no trunk to read, has no chest)
+    expect(chestFront(BONES, [{ pos: pos([[0, 0.3, at(0.2)]]) }])).toBeNull();
+    expect(chestFront(BONES.slice(2), parts)).toBeNull();
   });
 });
 

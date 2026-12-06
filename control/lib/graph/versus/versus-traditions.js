@@ -1,6 +1,7 @@
 /**
  * versus traditions — the ways a body has been taught to strike: boxing, karate, taekwondo, Muay Thai, kung fu,
- * capoeira, savate, and the street's brawling (a page module: the page compiles fighters with it).
+ * capoeira, savate, military combatives, Mexican-style boxing, and the street's brawling (a page module: the page compiles
+ * fighters with it).
  *
  * A tradition is a GUARD (how it stands: where the hands are, how low, how wide; its crouch), a RHYTHM (how it moves
  * standing still: a boxer's bounce, a capoeirista's ginga), its STANCE against the genre's (degrees onto the style's
@@ -10,8 +11,13 @@
  * shoulder over), with the kinetic chain keyed on the round body (versus-library.js). A spinning move turns its back in
  * the load (180°) and completes the turn AT CONTACT (360°): the body turned whole about the vertical would carry the
  * striking foot off the line the hitbox is on, so the hit lands square, and the follow carries the turn on past it.
+ * A kick thrown with the back turned (the library's back kick) lands at the turn itself (180°): it is keyed in the
+ * body's own frame, heel out behind, and the sim's boxes see the turned body (versus-rig.js seenJoints).
  * A kick that swings through the target (a Thai kick, a meia-lua) says `through`: it does not re-chamber; a kick
- * that rises with the knee locked (the axe kick) says `straight`: it does not chamber at all.
+ * that rises with the knee locked (the axe kick) says `straight`: it does not chamber at all. A thrust kick (a side kick, a
+ * chassé) says `line`: its trunk leans away from the leg until the head, the hips and the heel stand in a line.
+ * A strike that steps in (its hips driven past where the planted feet can carry them) lifts the stepping foot; one that
+ * says `glide` slides it along the floor instead (a boxer's step-in), so the weight is never left on the other foot alone.
  * Its `normals` fill every slot
  * (stand, crouch, air × L, M, H); its `families` are the ones a signature word may swap in (its own, and the shared
  * ones it also throws).
@@ -54,6 +60,19 @@ const CAP_LOW = tr(POSES.crouch, { torso: 36, armF: [60, 170], armB: [-10, -20],
 
 // ── savate: upright and bladed, the hands mid-high, the shoe as a weapon ────────────────────────────────────
 const SAV = { torso: 6, head: 0, armF: [46, 142], armB: [20, 162], legF: [10, 6, 92], legB: [-16, -10, 84], hands: [0.7, 0.3] };
+
+// ── military combatives: a PEEKABOO guard, both fists up at the cheekbones and the elbows in over the ribs, the chin
+// tucked and the weight forward on bent knees; taught to end a fight: straight punches, the push kick, knees, elbows ─
+const PEEK = { torso: 18, head: 14, armF: [48, 180], armB: [40, 178], legF: [22, 4, 88], legB: [-16, -24, 76], hip: [0, -40], hands: [0.3, 0.15] };
+const PEEK_LOW = tr(POSES.crouch, { torso: 32, head: 22, armF: [50, 182], armB: [42, 180], hands: [0.3, 0.15] });
+
+// ── Mexican-style boxing: a high, tight guard walked forward flat-footed, the gloves at the temples and the elbows in
+// over the liver, leaning in and squarer than the out-boxer's, the head rolling under; it goes to the body and comes
+// back up to the chin. Its feet: both knees soft, the rear heel up on the ball of the foot (the push that starts every
+// punch), the weight between the feet; a punch steps in on the jab, turns on the ball of a foot on the hook and the
+// uppercut (the heel coming up), and the weight goes from one foot onto the other, never only the hips sliding ─────
+const MEX = { torso: 22, head: 16, armF: [40, 168], armB: [30, 176], legF: [22, 2, 90], legB: [-6, -37, 58], hip: [0, -60], hands: [0.4, 0.12] };
+const MEX_LOW = tr(POSES.crouch, { torso: 34, head: 22, armF: [40, 172], armB: [30, 178], hands: [0.4, 0.12] });
 
 // ── the brawler: hunched and square, fists low and wide, nothing taught ─────────────────────────────────────
 const BRAWL = { torso: 18, head: 14, armF: [30, 118], armB: [12, 118], legF: [12, 4, 84], legB: [-12, -8, 80], hands: [0.9, 0.6] };
@@ -148,7 +167,7 @@ const TRADITION_LIST = {
     says: 'taekwondo: side-on and bouncing, the hands low, the legs do the work: cut kicks, side kicks, the axe, the spins',
     guard: TKD, crouch: TKD_LOW, rhythm: { bounce: 1, rock: 0 }, stance: { open: 15, hips: 14, tilt: -3 },
     normals: { 'stand.L': 'cut-kick', 'stand.M': 'side-kick', 'stand.H': 'axe-kick', 'crouch.L': 'crouch-jab', 'crouch.M': 'low-side-kick', 'crouch.H': 'spin-sweep', 'air.L': 'air-kick', 'air.M': 'flying-side-kick', 'air.H': 'tornado-kick' },
-    families: ['front-kick', 'roundhouse', 'jab', 'straight', 'low-kick'],
+    families: ['front-kick', 'roundhouse', 'back-kick', 'jab', 'straight', 'low-kick'],
     moves: {
       'cut-kick': {
         stance: 'stand', limb: 'toeF', tempo: 0.9, says: 'a cut kick: the lead leg lifts and slices out before they can close',
@@ -157,9 +176,11 @@ const TRADITION_LIST = {
         follow: tr(TKD, { legF: [66, -10, 100] }),
       },
       'side-kick': {
-        stance: 'stand', limb: 'ankleF', tempo: 1.05, says: 'a side kick (yop chagi): the body turns side-on, the heel drives out in a line',
+        stance: 'stand', limb: 'ankleF', tempo: 1.05, line: true, says: 'a side kick (yop chagi): the body turns side-on, the hips drive over and the heel out in a line',
         load: tr(TKD, { torso: -6, legF: [112, -10, 120], sway: 40, twist: 10 }),
-        strike: tr(TKD, { torso: -32, head: -14, legF: [94, 94, 180], legB: [6, -14, 80], armF: [40, 110], armB: [-30, 30], sway: 85, twist: 20, feet: [0, 1] }),
+        // (the hips driven over the standing foot toward the target, as the turn throws them: the heel lands past the cut
+        // kick's toe, the style's longest kick short of a spin; it pays a frame for the reach, versus-compile.js reachTax)
+        strike: tr(TKD, { hip: [160, 0], torso: -32, head: -14, legF: [94, 94, 180], legB: [6, -14, 80], armF: [40, 110], armB: [-30, 30], sway: 85, twist: 20, feet: [0, 1] }),
         follow: tr(TKD, { torso: -20, legF: [108, -14, 120], sway: 60, twist: 10 }),
       },
       'axe-kick': {
@@ -332,7 +353,7 @@ const TRADITION_LIST = {
         follow: tr(SAV, { legF: [100, -24, 100], sway: 45 }),
       },
       chasse: {
-        stance: 'stand', limb: 'ankleF', tempo: 1.05, says: 'a chassé: the sole of the shoe driven out side-on, the long stop-hit',
+        stance: 'stand', limb: 'ankleF', tempo: 1.05, line: true, says: 'a chassé: the sole of the shoe driven out side-on, the long stop-hit',
         load: tr(SAV, { torso: -4, legF: [122, -4, 130], sway: 40, twist: 10 }),
         strike: tr(SAV, { torso: -30, legF: [84, 84, 175], legB: [8, -14, 80], sway: 85, twist: 20, feet: [0, 1] }),
         follow: tr(SAV, { torso: -16, legF: [106, -16, 130], sway: 55, twist: 10 }),
@@ -348,6 +369,52 @@ const TRADITION_LIST = {
         load: tr(POSES.crouch, { legF: [56, 0, 100] }),
         strike: tr(POSES.crouch, { torso: 16, legF: [70, 76, 120], sway: 25 }),
         follow: tr(POSES.crouch, { legF: [56, 10, 100] }),
+      },
+    },
+  },
+  combatives: {
+    says: 'military combatives: the peekaboo guard, both fists at the cheekbones, chin tucked; straight punches, the push kick, knees and elbows, taught to end it',
+    guard: PEEK, crouch: PEEK_LOW, rhythm: { bounce: 0.5, rock: 0.4 }, stance: { open: -10, hips: -8, tilt: 0 },
+    normals: { 'stand.L': 'peek-jab', 'stand.M': 'cross', 'stand.H': 'push-kick', 'crouch.L': 'crouch-jab', 'crouch.M': 'leg-kick', 'crouch.H': 'sweep', 'air.L': 'air-punch', 'air.M': 'air-elbow', 'air.H': 'flying-knee' },
+    families: ['knee', 'elbow', 'jab', 'straight', 'hook', 'uppercut'],
+    moves: {
+      'peek-jab': {
+        stance: 'stand', limb: 'fistF', tempo: 0.95, says: 'a jab from the peekaboo: straight out from the cheek and straight back to it',
+        load: tr(PEEK, { armF: [56, 160], twist: 6 }),
+        strike: tr(PEEK, { torso: 22, head: 16, armF: [88, 92], hip: [30, -40], twist: 12, hands: [0.2, 0.15] }),
+        follow: tr(PEEK, { torso: 20, armF: [74, 120], hip: [20, -40], twist: 8 }),
+      },
+      'push-kick': {
+        stance: 'stand', limb: 'toeF', tempo: 1.1, push: 340, says: 'a push kick: the lead heel into the gut to drive them back out to the shot\'s range, the guard kept up',
+        load: tr(PEEK, { torso: 6, legF: [88, -30, 110] }),
+        strike: tr(PEEK, { torso: -10, head: 4, legF: [90, 88, 160], legB: [-4, -8, 88], hip: [40, -10] }),
+        follow: tr(PEEK, { torso: 0, legF: [76, -10, 110] }),
+      },
+    },
+  },
+  'mexican-boxing': {
+    says: 'Mexican-style boxing: the high guard walked forward, the head rolling under, punches in bunches: the liver hook, then the uppercut to the chin',
+    guard: MEX, crouch: MEX_LOW, rhythm: { bounce: 0.35, rock: 0.7 }, stance: { open: -4, hips: -4, tilt: 6 },
+    normals: { 'stand.L': 'step-jab', 'stand.M': 'liver-hook', 'stand.H': 'rear-uppercut', 'crouch.L': 'crouch-jab', 'crouch.M': 'shovel-hook', 'crouch.H': 'crouch-uppercut', 'air.L': 'air-punch', 'air.M': 'overhand', 'air.H': 'superman-punch' },
+    families: ['jab', 'straight', 'hook', 'uppercut', 'cross', 'lead-hook'],
+    moves: {
+      'step-jab': {
+        stance: 'stand', limb: 'fistF', tempo: 0.8, glide: true, says: 'a jab stepped in behind: the rear ball of the foot pushes, the lead foot slides in as the hand lands, the rear foot follows',
+        load: tr(MEX, { armF: [52, 150], legB: [-10, -34, 50], hip: [10, -64], twist: 6 }),
+        strike: tr(MEX, { torso: 26, head: 18, armF: [88, 92], legF: [30, 6, 90], legB: [-20, -36, 48], hip: [200, -70], twist: 12, hands: [0.2, 0.12] }),
+        follow: tr(MEX, { torso: 24, armF: [76, 116], legF: [28, 4, 90], legB: [-16, -34, 52], hip: [70, -66], twist: 8 }),
+      },
+      'liver-hook': {
+        stance: 'stand', limb: 'fistF', tempo: 1.05, says: 'the liver hook: a dip onto the lead knee, then the lead hand hooked up under the elbow into the body as the lead heel turns out on its ball',
+        load: tr(MEX, { torso: 32, head: 24, armF: [30, 120], legF: [30, 6, 90], legB: [-8, -34, 56], hip: [30, -120], sway: 22, twist: 24 }),
+        strike: tr(MEX, { torso: 44, head: 32, armF: [34, 98], legF: [34, 4, 74], legB: [-6, -36, 60], hip: [50, -140], sway: -30, twist: -48, hands: [0, 0.15] }),
+        follow: tr(MEX, { torso: 40, head: 28, armF: [32, 116], legF: [32, 4, 80], legB: [-8, -34, 58], hip: [40, -120], sway: -34, twist: -56 }),
+      },
+      'rear-uppercut': {
+        stance: 'stand', limb: 'fistB', tempo: 1.1, says: 'an uppercut to the chin: the weight sits on the rear knee, then the rear foot drives up onto its ball and the hips turn it through onto the lead leg, the fist rising close in front of the body, no higher than the eyes',
+        load: tr(MEX, { torso: 32, head: 24, armB: [8, 70], legF: [20, 0, 90], legB: [-4, -44, 64], hip: [-30, -130], sway: 14, twist: 16 }),
+        strike: tr(MEX, { torso: 22, head: 12, armB: [104, 150], legF: [30, 8, 90], legB: [-22, -26, 36], hip: [90, -30], sway: -34, twist: -50, hands: [0.4, 0.05] }),
+        follow: tr(MEX, { torso: 20, head: 10, armB: [110, 160], legF: [28, 6, 90], legB: [-20, -28, 42], hip: [80, -30], sway: -34, twist: -54 }),
       },
     },
   },

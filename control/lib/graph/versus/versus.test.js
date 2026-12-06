@@ -6,6 +6,8 @@ import { lawsFor } from './versus-laws.js';
 import { runVersus } from './versus-match.js';
 import { versusBody } from './versus-rig.js';
 import { BTN, traced, recordInput, readCommand } from './versus-input.js';
+import { SPECIALS } from './versus-library.js';
+import { TRADITIONS, FAMILIES } from './versus-traditions.js';
 
 const Z = { x: 0, y: 0, b: 0 };
 const all = solveFighter({ id: 'kata', archetype: 'all-rounder' }).recipe;
@@ -110,10 +112,11 @@ describe('versus: the loop', () => {
   });
 
   it('a low must be blocked crouching, a jump-in standing', () => {
-    let { ctx, s } = fight(900);
+    // (inside the crouching kick's reach: a body standing over its one foot down, versus-balance.js)
+    let { ctx, s } = fight(800);
     const standing = run(s, ctx, 30, (k) => [{ x: 0, y: -1, b: tap(k, 0, BTN.M) }, { x: 1, y: 0, b: 0 }]);
     expect(standing.events.some(([, e]) => e.t === 'hit')).toBe(true);
-    ({ ctx, s } = fight(900));
+    ({ ctx, s } = fight(800));
     const crouched = run(s, ctx, 30, (k) => [{ x: 0, y: -1, b: tap(k, 0, BTN.M) }, { x: 1, y: -1, b: 0 }]);
     expect(crouched.events.some(([, e]) => e.t === 'block')).toBe(true);
 
@@ -186,6 +189,17 @@ describe('versus: the solver and the laws', () => {
     expect(() => solveFighter({ archetype: 'tank' })).toThrow(/archetype/);
   });
 
+  it('a reversal special answers jumps: a charge fighter keeps its own stand.H, no anti-air normal put in for it', () => {
+    // (the archetype whose reversal is a charge: held down, then up)
+    const [charger] = Object.entries(ARCHETYPES).find(([, a]) => Object.values(a.specials).some((id) => SPECIALS[id]?.rps === 'reversal' && SPECIALS[id].motion[0] === '['));
+    const own = Object.keys(TRADITIONS).find((t) => !FAMILIES[TRADITIONS[t].normals['stand.H']].antiAir);
+    const { recipe, notes } = solveFighter({ id: 'c', archetype: charger, tradition: own });
+    expect(recipe.normals['stand.H'].family).toBe(TRADITIONS[own].normals['stand.H']);
+    expect(notes.some((n) => n.startsWith('no reversal'))).toBe(false);
+    // (a charge fighter's specials are held, then let go: it keeps how long it has held)
+    expect(compileFighter(recipe).charge).toBe(true);
+  });
+
   it('each archetype solves to a fighter whose laws hold', () => {
     for (const archetype of Object.keys(ARCHETYPES)) {
       const F = compileFighter(solveFighter({ id: archetype, archetype }).recipe);
@@ -205,6 +219,35 @@ describe('versus: the inlined pages', () => {
     const data = versusArenaData({ plane: 6, half: 8 });
     expect(data.wire).toMatchObject({ ready: 'game-ready', init: 'game-init', outcome: 'game-outcome' });
     expect(() => new Function(`let stepFight; ${versusChannelScript(data)}`)).not.toThrow();
+  });
+
+  it('a game keeps open seats on its select for fighters still to come: drawn past the roster, never picked; none, nothing', async () => {
+    const { versusGameData, readVersusManifest, emitVersusPage, SELECT_SLOTS } = await import('./versus-page.js');
+    const roster = [{ id: 'a', archetype: 'all-rounder' }, { id: 'b', archetype: 'rushdown' }];
+    expect(versusGameData({ roster, slots: 4 }).slots).toBe(4);
+    // (a count the roster already fills, or none: no key at all)
+    expect(versusGameData({ roster, slots: 2 })).not.toHaveProperty('slots');
+    expect(versusGameData({ roster })).not.toHaveProperty('slots');
+    expect(readVersusManifest({ roster, slots: 4 }).ok).toBe(true);
+    for (const bad of [0, 2.5, SELECT_SLOTS + 1, '4']) expect(readVersusManifest({ roster, slots: bad }).errors.join(' ')).toMatch(/^slots is/);
+    // (the select draws a seat for each tile past the roster; the cursor walks the roster alone)
+    const html = emitVersusPage({ roster, slots: 4 });
+    expect(html).toContain('if (!r) { drawOpenSeat(x, y, c); continue; }');
+    expect(html).toContain('P.ix = (P.ix + 1) % ROSTER.length');
+  });
+
+  it('the select asks its arena for each character\'s portrait and draws it in its tile, its initials until one comes', async () => {
+    const { emitVersusPage, versusArenaData } = await import('./versus-page.js');
+    const { versusChannelScript } = await import('../scene/channels/versus.js');
+    const html = emitVersusPage({ title: 't', arenas: [{ ref: 'sk_a', name: 'A' }] });
+    // (the shell: asked in the select's init, taken only as a picture, drawn where it has one)
+    expect(html).toContain('portraits: portraitsWanted()');
+    expect(html).toMatch(/msg\.moj === VERSUS_PORTRAIT[^\n]*data:image/);
+    expect(html).toMatch(/const pic = portraitOf\(r\);[\s\S]{0,400}initials\(r\.name\)/);
+    // (the arena: its sitters shot once their maps have loaded, each said back by its character's ref)
+    const arena = versusChannelScript(versusArenaData({ plane: 6, half: 8 }));
+    expect(arena).toContain('sitterReady(posing)');
+    expect(arena).toMatch(/post\(\{ moj: VERSUS_PORTRAIT, ref: S\.ask\.character, url \}\)/);
   });
 
   it('its title is laid out by the champion front card: the card\'s frames and beats, read from the shelf', async () => {

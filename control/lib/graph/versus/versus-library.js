@@ -39,7 +39,7 @@
 const P = (base, over = {}) => ({ ...base, ...over });
 
 export const POSES = {};
-POSES.guard = { torso: 10, head: 0, armF: [35, 150], armB: [15, 165], legF: [18, 4, 90], legB: [-18, -12, 82] };
+POSES.guard = { torso: 10, head: 0, armF: [35, 150], armB: [15, 165], legF: [18, 4, 90], legB: [-16, -22, 82] };
 POSES.crouch = { torso: 26, head: 5, armF: [45, 150], armB: [25, 165], legF: [70, -10, 90], legB: [38, -62, 70] };
 POSES.walkA = P(POSES.guard, { legF: [26, 10, 90], legB: [-10, -22, 80] });
 POSES.walkB = P(POSES.guard, { legF: [8, -4, 90], legB: [-26, -4, 84] });
@@ -105,6 +105,16 @@ export const NORMAL_FAMILIES = Object.freeze({
     load: P(POSES.guard, { torso: 0, legB: [52, -40, 80], legF: [4, 0, 90], sway: 20 }),
     strike: P(POSES.guard, { torso: -24, head: -5, legB: [102, 108, 120], legF: [0, 0, 90], armB: [-20, 80], sway: -60, twist: -25, feet: [1, 0.2] }),
     follow: P(POSES.guard, { torso: -16, legB: [70, -20, 90], legF: [0, 0, 90], armB: [0, 110], sway: -50, twist: -20 }),
+  },
+  'back-kick': {
+    // (its back turned to them: keyed in the body's own frame, the trunk pitched over the standing leg and the heel driven
+    // out behind it, then turned whole (spin 180) so the heel goes at the foe, the boxes seeing it so: seenJoints)
+    stance: 'stand', limb: 'ankleB', tempo: 1.2, line: true, says: 'a turning back kick: the back turned, the heel driven out behind in a line',
+    // (the hips come over the lead foot and past it as the body turns, by as much as the weight sits off the hips: the turn
+    // carries every offset from the hips over to their other side, so the foot it turns on stays where it stood)
+    load: P(POSES.guard, { torso: 30, head: 14, armF: [40, 150], armB: [30, 160], legB: [44, -88, 40], legF: [4, -6, 90], hip: [240, -20], spin: 150 }),
+    strike: P(POSES.guard, { armF: [70, 150], armB: [30, 150], legB: [-86, -88, 0], legF: [4, -12, 94], hip: [250, 0], spin: 180 }),
+    follow: P(POSES.guard, { torso: 30, head: 14, armF: [40, 150], legB: [30, -96, 40], legF: [4, -8, 92], hip: [230, -10], spin: 200 }),
   },
   knee: {
     stance: 'stand', limb: 'kneeF', tempo: 0.95, says: 'a lead knee: short, quick, close in',

@@ -277,6 +277,21 @@ function weldCorners(n, cols, rows) {
 }
 
 /**
+ * THE AVATAR'S TERMS (VRMC_vrm.meta), written into a humanoid export. What a person makes is theirs and mojulo claims
+ * nothing in it (TERMS.md §5, §6a), so the file is open as its maker shares their work: anyone may use it, change it
+ * and pass it on, commercially too, with no credit asked. The uses only its maker can grant (the excessively sexual, the
+ * political or religious, the antisocial or hateful) are left for them to grant; a fight's violence is not held back.
+ * The format asks for an author: its creator, unnamed. (Before, mojulo named itself and wrote the format's strictest
+ * terms; import-side, inspect.js reads that old stamp as its maker's own work.)
+ */
+export const VRM_META = Object.freeze({
+  version: '1', authors: Object.freeze(['its creator']), licenseUrl: 'https://vrm.dev/licenses/1.0/',
+  avatarPermission: 'everyone', commercialUsage: 'corporation', creditNotation: 'unnecessary',
+  allowRedistribution: true, modification: 'allowModificationRedistribution',
+  allowExcessivelyViolentUsage: true, allowExcessivelySexualUsage: false, allowPoliticalOrReligiousUsage: false, allowAntisocialOrHateUsage: false,
+});
+
+/**
  * Minimal GLB assembler. Accumulates bufferViews/accessors/meshes/nodes into a
  * single binary buffer, then `build()` packs the JSON + BIN chunks into a .glb.
  */
@@ -1178,7 +1193,7 @@ class GlbBuilder {
       this.json.extensionsUsed.push('VRMC_vrm');
       this.json.extensions = { ...(this.json.extensions || {}), VRMC_vrm: {
         specVersion: '1.0',
-        meta: { name, version: '1', authors: ['mojulo'], licenseUrl: 'https://vrm.dev/licenses/1.0/', avatarPermission: 'onlyAuthor', allowExcessivelyViolentUsage: false, allowExcessivelySexualUsage: false, commercialUsage: 'personalNonProfit', allowPoliticalOrReligiousUsage: false, allowAntisocialOrHateUsage: false, creditNotation: 'required', allowRedistribution: false, modification: 'prohibited' },
+        meta: { name, ...VRM_META, authors: [...VRM_META.authors] },
         humanoid: { humanBones },
       } };
       this.vrmDeclared = true;

@@ -44,6 +44,9 @@ import { ARMS_KIT_WORDS, ARMS_MAX } from './arms-kit.js';
 // the carried arms a shooter's player holds (arms-kit.js): aimed with the right mouse, switched on the wheel
 const ARMS_LINE = `  arms: [${ARMS_KIT_WORDS.join(' | ')} | { item, model }] (1..${ARMS_MAX})   the player's own kit: right click aims down the sights (a scope zooms, Shift steadies it), R reloads, wheel or 1-5 switches, a bow draws while held`;
 import { TRADITIONS as FIGHT_TRADITIONS } from '../versus/versus-traditions.js';
+import { ARCHETYPES as FIGHT_STYLES } from '../versus/versus-solver.js';
+import { FIGHT_PLACE_IDS } from '../versus/versus-places.js';
+import { FIGHT_HOUSE_IDS } from './warriors-road.js';
 import { CLASS_SLOTS } from './equipment.js';
 import { SCALE, EPOCH_LEVEL, GAINED, GEAR_STAT, GEAR_BY } from './mechanics.js';
 import { WORLD_STYLE, CIVILIZATION, LINK_KINDS, TOPOLOGIES } from './world.js';
@@ -959,21 +962,21 @@ const QUICK_LEVERS = {
     '  The same street as a brawl; what differs is the hitting: rounds fly and are stepped off or rolled through, a grenade lobs.',
   ],
   fight: () => [
-    '  roster (1..12): every fighter a CHARACTER. A sheet (egocube card) the run',
-    '    makes into one: an archetype word, a brief in words, or { brief?, facets?, seed?, archetype?, role?, build?, age?,',
-    '    name?, color? }; or { hero: { ref } }, one made with create_character. The fight is read off the sheet (role the',
-    '    style, archetype and its shadow the signature, build heavy or light), the entry\'s own words over it: style',
-    '    (grappler | rushdown | zoner | all-rounder), signature, weapon, element (fire | lightning | frost | void, on fists |',
-    '    feet), library, normals, specials, super, tune, moves,',
-    `    tradition (${Object.keys(FIGHT_TRADITIONS).join(' | ')}): how it stands and strikes (alone, a fighter).`,
-    '    Absent: four sheets, one per style. Revise one with update_character; the fight follows',
-    '  register: anime | western (stamped, the setting\'s)   one look: every fighter cel or lit, rolled in it, one light',
-    '  strikes: own (stamped) | tradition   own: a boxer\'s own punches, solved on its rig; tradition:',
-    '    keyed moves for all. Each in its own body',
-    '  arenas: [{ id, name?, kit?, look?, width?, depth?, height?, crowd?, set: ring? }] (1..8) 3D stages, or { id, level:',
-    '    { kind: greybox, preset: training | flat | alley | rooftop | turned } } by its lane. Absent: training (stamped)',
-    '  rounds: n (1..3, 2) to win; timer: s (30..99, 99) a round; rules: { systems?: [parry | burst | spark …] } the sim\'s dials',
-    '  seen from the side: theme and camera beside these',
+    '  roster (1..12): every fighter a CHARACTER. A sheet (egocube card) the run makes into one: an archetype',
+    '    word, a brief, or { brief?, facets?, seed?, archetype?, role?, build?, age?, name?, color? }; or { hero: { ref } },',
+    '    one made with create_character. The fight is read off the sheet (role the style, archetype and its shadow the',
+    '    signature, build heavy or light), the entry\'s words over it: style',
+    `    (${Object.keys(FIGHT_STYLES).join(' | ')}), signature, weapon, element (fire | lightning | frost | void,`,
+    '    on fists | feet), library, normals, specials, super, tune, moves,',
+    `    tradition (${Object.keys(FIGHT_TRADITIONS).join(' | ')}): stance and strikes.`,
+    '    Absent: four sheets. Revise with update_character; the fight follows',
+    '  register: anime | western (the setting\'s)   one look: every fighter cel or lit, rolled in it, one light',
+    '  strikes: own (stamped: its own punches, on its rig) | tradition (keyed moves for all)',
+    '  arenas (1..8): [{ id, name?, kit?, look?, width?, depth?, height?, crowd?, set: ring? }] 3D stages, or { id, level:',
+    `    { kind: greybox, preset: training | flat | alley | rooftop | turned } | { kind: place, place: ${FIGHT_PLACE_IDS.join(' | ')}, light?: advanced | plain } }`,
+    `  house: ${FIGHT_HOUSE_IDS.join(' | ')}   name, look, arenas, bodies, one light`,
+    '  rounds: n (1..3, 2) to win; timer: s (30..99, 99) a round; rules: { systems?: [parry | burst | spark …] } sim dials',
+    '  seen from the side; theme and camera beside',
   ],
   shoot: () => [
     `  foes: n (4), foe: ${HERO_WORDS}   first person by default (or third-person); walls to take cover behind`,

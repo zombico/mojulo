@@ -41,7 +41,9 @@ function pollSeats() {
   const reads = { keyboard: kbRead }, frame = {};
   const wants = (fam, rd) => __VS_CTL.held(__VS_BIND, 'start', fam, rd) || __VS_CTL.held(__VS_BIND, 'light', fam, rd);
   frame.keyboard = { join: wants('keyboard', kbRead) || kbRead('Space') };
-  const ps = navigator.getGamepads ? navigator.getGamepads() : [];
+  // (a frame the policy refuses the gamepad, an arena opened from file:// say, throws here: it plays on the keys)
+  let ps = [];
+  try { ps = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { ps = []; }
   for (let k = 0; k < ps.length; k++) {
     const p = ps[k];
     if (!p || !p.connected) continue;
@@ -399,6 +401,11 @@ function poseOf(p, F, t, rules) {
 
 // ── the overlay ──────────────────────────────────────────────────────────────────────────────────────────────
 
+// the word an arena hosted for a select says once its picks stand in the picture (versus-arena.client.js), so the shell
+// draws its screen over it
+const VERSUS_SELECT_SHOWN = 'versus-select-shown';
+// the word it says with a roster character's portrait (`ref`, `url` a picture), drawn for the select's tiles
+const VERSUS_PORTRAIT = 'versus-portrait';
 const VS_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 /** A fighter's weapon in 2D: the blade (and butt) as an inked stroke, at `sx(x)`, `sy(y)` (rig mm → px). */
 function drawBlade(g, F, J, sx, sy, S) {

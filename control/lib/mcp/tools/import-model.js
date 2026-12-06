@@ -21,7 +21,7 @@ import path from 'node:path';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { readModelPath } from '@/lib/graph/import/read-path.js';
 import { assessModel } from '@/lib/graph/import/assess.js';
-import { UNIT_NAMES, unitMetres, propSizeReading } from '@/lib/graph/import/inspect.js';
+import { UNIT_NAMES, unitMetres, propSizeReading, licenceWarnings } from '@/lib/graph/import/inspect.js';
 
 const r4 = (x) => Math.round(x * 1e4) / 1e4 + 0;
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
@@ -83,7 +83,8 @@ export async function importModel(input, { door }) {
     class: cls,
     ...(a.class.headsTall ? { headsTall: a.class.headsTall } : {}),
     rig: door === 'character' ? a.rig.how : 'none',
-    ...(stated || a.inspect.licence ? { licence: { ...(a.inspect.licence || {}), ...(stated || {}), basis: stated ? 'stated' : a.inspect.licence.basis } } : {}),
+    // (a stated licence is the terms it came under: it replaces what the file says, never merges with it)
+    ...(stated ? { licence: { ...stated, basis: 'stated' } } : a.inspect.licence ? { licence: a.inspect.licence } : {}),
     triangles: a.inspect.triangles,
   };
   const manifest = { kind: 'model', units: 'm', import: decided };
@@ -96,7 +97,7 @@ export async function importModel(input, { door }) {
     worldUrl: `/api/sketches/${encodeURIComponent(sketch.ref)}/world`,
     sceneUrl: `/api/sketches/${encodeURIComponent(sketch.ref)}/scene`,
   };
-  const warnings = [...a.inspect.warnings.filter((w) => !(stated && /names no licence/.test(w))), ...read.ledger.notes, ...(a.rig.fit?.notes || [])];
+  const warnings = [...(stated ? licenceWarnings(stated) : a.inspect.warnings), ...read.ledger.notes, ...(a.rig.fit?.notes || [])];
   if (a.units.ambiguous && units === null) warnings.push(`its units: ${a.units.basis}`);
   if (a.class.basis && /between/.test(a.class.basis)) warnings.push(a.class.basis);
   // an object's size, read when nothing about it was said: advised, never rescaled (a tower or a ring may be meant)

@@ -54,6 +54,9 @@ describe('facesToGlb humanoid', () => {
     const vrm = json.extensions.VRMC_vrm;
     expect(vrm.specVersion).toBe('1.0');
     expect(vrm.meta.licenseUrl).toBe('https://vrm.dev/licenses/1.0/');
+    // (the maker's own, open: mojulo names no author of its own and writes no restriction on sharing or changing it)
+    expect(vrm.meta.authors).not.toContain('mojulo');
+    expect(vrm.meta).toMatchObject({ allowRedistribution: true, modification: 'allowModificationRedistribution', commercialUsage: 'corporation', avatarPermission: 'everyone', creditNotation: 'unnecessary' });
     const bones = vrm.humanoid.humanBones;
     for (const req of VRM_REQUIRED) {
       expect(bones[req], req).toBeDefined();
