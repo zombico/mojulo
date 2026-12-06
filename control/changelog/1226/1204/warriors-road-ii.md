@@ -233,3 +233,7 @@
 - **A tradition that throws no kicks throws no kicking special** (`versus-solver.js`). A kicking special is swapped for
   one with the same rock-paper-scissors role and motion thrown with the hands, and the notes say so: rushdown's
   spinning kick becomes the rush for a boxer. With no such special, the kick is kept and said.
+- **The brawl's default street has margin** (`quick.js` `BRAWL_STREET`). The brawl's fighters run on the versus moves,
+  and the default street was won by one basic player with 2 of 3 falls: turning the guard's rear shin by 10° alone lost
+  it. Its boss now stands at 800 of a fighter's 1000, so the street is won with falls to spare, with the old guard
+  stance or the new one. The hard street (a full-strength boss) is still lost by one player and won by two.
