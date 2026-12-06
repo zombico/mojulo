@@ -386,7 +386,7 @@ describe('the approach', () => {
   }, 120_000);
 });
 
-import { CASVAL, OLRIC, RAMBA, AMARA } from './artesia.js';
+import { CASVAL, OLRIC, AMARA } from './artesia.js';
 describe('Casval in Ceres\'s cast', () => {
   it('the prince is a cast member in the hero door\'s pages, read with the world; his sister\'s skin and the house\'s gold', () => {
     const W = ceresWorld({ id: 'c', seed: 2, characters: { direction: { tradition: 'anime', body: 'game' } } });
