@@ -79,8 +79,9 @@ export function starSaberRule(rule, abilities = []) {
   const C = { timing: SABER_COMBOS.timing, moves: { ...structuredClone(SABER_COMBOS.moves) }, combos: [...structuredClone(SABER_COMBOS.combos)] };
   for (const id of STAR_SABER_ORDER) if (has.has(id) && STAR_SABER[id].moves) { Object.assign(C.moves, structuredClone(STAR_SABER[id].moves)); C.combos.push(...structuredClone(STAR_SABER[id].combos)); }
   R.moveset = lowerCombos(C);
-  // (CRESCENT CUTTER: the double jump, hers only with it)
-  if (has.has('crescent')) { R.airJumps = Math.max(1, R.airJumps ?? 0); R.airJumpMult = R.airJumpMult ?? 0.9; }
+  // (CRESCENT CUTTER: the double jump, hers only with it, ONE an airtime: a wall's cling never gives it back, only the
+  // ground does)
+  if (has.has('crescent')) { R.airJumps = Math.max(1, R.airJumps ?? 0); R.airJumpMult = R.airJumpMult ?? 0.9; R.airJumpsGround = true; }
   // (STARDUST CRUSADE: the saber purple, its light and its cut's)
   if (has.has('stardust') && R.strikeFx) R.strikeFx = { ...R.strikeFx, color: STARDUST };
   const P = STAR_SABER_PLAY;

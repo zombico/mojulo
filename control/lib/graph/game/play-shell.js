@@ -1259,7 +1259,7 @@ export function playShellRuntime(cfg, K) {
     slotFor = { event, more };
     const rows = [];
     for (let n = 1; n <= SLOTS; n++) { const d = slotSays(n); rows.push({ id: String(n), name: 'Slot ' + n, tag: d.tag, about: '', stats: [], mark: n === slot ? 'picked' : '', then: { emit: 'slot:pick', id: String(n) } }); }
-    MANA.pick({ title: M.title, ask: event === 'continue' ? 'Continue which journey?' : 'Begin in which slot?', hint: event === 'play' ? 'a journey kept there is begun anew' : '', step: 1, steps: 0, chosen: [], faces: false, many: false, short: false, shortWhy: '', why: '', rows }, true);
+    MANA.pick({ title: M.title, ask: event === 'continue' ? 'Continue which journey?' : 'Begin in which slot?', hint: event === 'play' ? 'a journey kept there is begun anew' : '', step: 1, steps: 0, chosen: [], faces: false, halves: false, many: false, short: false, shortWhy: '', why: '', popup: '', popupHint: '', under: [], rows }, true);
   }
   function slotPick(id) {
     const n = Number(id), f = slotFor;
@@ -1369,19 +1369,33 @@ export function playShellRuntime(cfg, K) {
   // untap: the pick being asked, drawn by mana-ui (a pick of several is a draft here until it is confirmed)
   function drawPick() {
     const T = turn.T, s = turn.s, p = T.picks[s.at], many = p.max > 1, draft = turn.draft || (turn.draft = []);
-    const short = draft.length < p.min, fresh = turn.shown !== s.at, rows = turnRows(p), arts = !!p.from.options && rows.length > 0 && rows.every((r) => r.art);
-    turn.shown = s.at;
-    // (what was chosen before this pick, by the names the rows had)
-    const chosen = T.picks.slice(0, s.at).filter((q) => s.picks[q.id] !== undefined).map((q) => { const rs = turnRows(q), v = [].concat(s.picks[q.id]); return { label: q.id, value: v.map((id) => (rs.find((r) => r.id === id) || { name: id }).name).join(', ') }; });
-    MANA.pick({
-      title: turn.lv.title, ask: p.ask || p.id, hint: p.hint || (many ? 'up to ' + p.max : ''), step: s.at + 1, steps: T.picks.length > 1 ? T.picks.length : 0, chosen,
+    const short = draft.length < p.min, rows = turnRows(p), arts = !!p.from.options && rows.length > 0 && rows.every((r) => r.art);
+    // A POPUP (a pick's `as: 'popup'`): asked in a modal over the pick before it, that pick drawn behind as it was with
+    // its choice marked; the pick and its popup are one screen, so going between them draws no transition
+    const under = p.as === 'popup' && s.at > 0 && s.picks[T.picks[s.at - 1].id] !== undefined ? T.picks[s.at - 1] : null;
+    const was = turn.shownUnder, fresh = turn.shown !== s.at && !(under && turn.shown === s.at - 1) && !(was && turn.shown === s.at + 1);
+    turn.shown = s.at; turn.shownUnder = !!under;
+    // (what was chosen before this pick, by the names the rows had; a popup's pick is in sight behind it)
+    const chosen = T.picks.slice(0, under ? s.at - 1 : s.at).filter((q) => s.picks[q.id] !== undefined).map((q) => { const rs = turnRows(q), v = [].concat(s.picks[q.id]); return { label: q.id, value: v.map((id) => (rs.find((r) => r.id === id) || { name: id }).name).join(', ') }; });
+    const view = { title: turn.lv.title, ask: p.ask || p.id, hint: p.hint || (many ? 'up to ' + p.max : ''), step: s.at + 1, steps: T.picks.length > 1 ? T.picks.length : 0, chosen,
       // (a roster's faces, or options that each have a picture: side by side, as many columns as there are, to four)
-      faces: arts || (!p.from.options && !!(state[p.from.slice] || {}).roster), columns: arts ? Math.min(4, rows.length) : 3, many, short, shortWhy: short ? 'pick at least ' + p.min : '', why: s.why || '',
-      rows: rows.map((r) => Object.assign({ tag: '', about: '', stats: [], mark: draft.indexOf(r.id) >= 0 ? 'picked' : '', then: { emit: 'turn:pick', id: r.id } }, r)),
-    }, fresh);
+      // (two options with pictures and one to take, a hero and a co-star: the screen halved between them, each side its
+      // picture whole, chosen by its side)
+      faces: arts || (!p.from.options && !!(state[p.from.slice] || {}).roster), halves: arts && rows.length === 2 && !many, columns: arts ? Math.min(4, rows.length) : 3, many, short, shortWhy: short ? 'pick at least ' + p.min : '', why: s.why || '',
+      popup: '', popupHint: '', under: [],
+      rows: rows.map((r) => Object.assign({ tag: '', about: '', stats: [], mark: draft.indexOf(r.id) >= 0 ? 'picked' : '', then: { emit: 'turn:pick', id: r.id } }, r)) };
+    if (under) {
+      const urs = turnRows(under), got = [].concat(s.picks[under.id]);
+      Object.assign(view, { ask: under.ask || under.id, hint: under.hint || '', popup: p.ask || p.id, popupHint: p.hint || '', halves: false, faces: false,
+        under: urs.map((r) => Object.assign({ tag: '', about: '', art: '' }, r, { mark: got.indexOf(r.id) >= 0 ? 'picked' : '' })) });
+    }
+    // (a popup opened puts the cursor on its first row; closed by its back, on the row the pick under it had taken)
+    const had = !under && was ? rows.findIndex((r) => r.id === (turn.had || {})[p.id]) : -1;
+    MANA.pick(view, fresh, !fresh && (under || was) ? Math.max(0, had) : -1);
   }
   function turnPick(id) {
     const p = turn.T.picks[turn.s.at];
+    (turn.had || (turn.had = {}))[p.id] = id;
     if (p.max === 1) return turnStep({ pick: id });
     const d = turn.draft || (turn.draft = []), i = d.indexOf(id);
     if (i >= 0) d.splice(i, 1); else if (d.length < p.max) d.push(id);

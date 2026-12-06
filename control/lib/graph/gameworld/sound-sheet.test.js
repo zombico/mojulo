@@ -373,9 +373,11 @@ describe('a run and gun\'s own voices (its buster, its hero, its robot foes, a r
     const { SIDE_MAP_FOES } = await import('./platformer-game.js');
     const pick = (f) => Object.keys(SIDE_MAP_FOES).find((id) => f(SIDE_MAP_FOES[id]));
     const F = soundSheet({ ...RUN, foes: structuredClone({ ...SIDE_MAP_FOES }) }).run.foes;
-    const robot = pick((e) => [].concat(e.skin.ooze).includes('herobot')), frog = pick((e) => e.skin.species === 'frog');
+    const robot = pick((e) => e.skin.bot !== undefined);
     expect(F[robot].wake).toBe('spark');
-    expect(F[frog]).toMatchObject({ wake: 'frog', hop: 'bounce-pad' });
+    expect(F[pick((e) => e.skin.drone !== undefined)].wake).toBe('spark');
+    // (a creature calls in its own voice: a frog of the beast shelf, the hopper's bounce under it)
+    expect(soundSheet({ ...RUN, foes: { f: { class: 'hopper', skin: { species: 'frog', ooze: 'mascot' } } } }).run.foes.f).toMatchObject({ wake: 'frog', hop: 'bounce-pad' });
     expect(F[pick((e) => e.class === 'charger')]).toMatchObject({ brace: 'motor-rev', stun: 'body-slam' });
     expect(F[pick((e) => e.class === 'turret' && e.rank === 'elite')].shot).toBe('cannon');
     expect(F[pick((e) => e.class === 'turret' && !e.rank)].shot).toBe('shoot');

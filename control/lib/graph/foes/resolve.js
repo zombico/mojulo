@@ -31,13 +31,14 @@
  */
 import { PACES, MOVES, ATTACKS, FOE_RANKS, HERO } from './vocab.js';
 import { foeClass, classStatus } from './index.js';
-import { checkFit, checkFitPeople, checkFitModel, bodyOf } from './fit.js';
+import { checkFit, checkFitPeople, checkFitModel, checkFitBot, bodyOf } from './fit.js';
 import { cardFor, cardAttack, isThrow, alsoFor } from './attacks.js';
 import { OOZES } from '../mutagen/oozes/index.js';
 import { SWING_WORDS } from '../polygonizer/hero-swing.js';
 import { FOOT_WORDS } from '../polygonizer/hero-foot-strike.js';
 import { readPeopleSkin } from './people.js';
 import { readModelSkin, isModelSkin } from './model.js';
+import { readBotSkin, isBotSkin } from './bot.js';
 import { RANKS, SKILLS, sightKnobs } from '../mind/vocab.js';
 import { resolveMind } from '../mind/resolve.js';
 import { RANGED } from '../gameworld/feel/kernel.js';
@@ -94,7 +95,9 @@ export function resolveFoe(spec, { hero = HERO } = {}) {
   if (spec.skin !== undefined && (!spec.skin || typeof spec.skin !== 'object')) throw new Error('foe: .skin is { species?, ooze?, stylism? } (a beast), { people, facets? } (a person or a people) or { meshRef, height? } (a model)');
   // a PEOPLE (./people.js): a person or a non-human people on two legs at its own stature, made by the character loop;
   // a MODEL (./model.js): a rigged humanoid made elsewhere, worn as a people is
-  const model = isModelSkin(spec.skin) ? readModelSkin(spec.skin) : null;
+  // a BOT (./bot.js): one of the run and gun's machines, a humanoid on the hero's body or a drone, worn as a people is
+  const bot = isBotSkin(spec.skin) ? readBotSkin(spec.skin) : null;
+  const model = isModelSkin(spec.skin) ? readModelSkin(spec.skin) : bot;
   const people = model ?? (spec.skin?.people !== undefined ? readPeopleSkin(spec.skin) : null);
   if (spec.skin !== undefined && !people) for (const k of Object.keys(spec.skin)) if (!SKIN_KEYS.includes(k)) throw new Error(`foe: .skin has no key '${k}' (a beast's: ${SKIN_KEYS.join(', ')}; a people's: people, facets; a model's: meshRef, height)`);
   // (a taur's body, its skin's `taur`: a species on four legs with a neck its torso stands in place of)
@@ -103,7 +106,7 @@ export function resolveFoe(spec, { hero = HERO } = {}) {
   const grown = people ? {} : { ...(spec.skin?.ooze !== undefined ? { ooze: spec.skin.ooze } : {}), ...(spec.skin?.stylism !== undefined ? { stylism: spec.skin.stylism } : {}) };
   const errs = people ? [] : mutagenErrors(grown.ooze, undefined, grown.stylism);
   if (errs.length) throw new Error(`foe: .skin: ${errs.join('; ')}`);
-  const { body: measured } = model ? checkFitModel(c.id, model) : people ? checkFitPeople(c.id, people) : checkFit(c.id, species, grown);
+  const { body: measured } = bot ? checkFitBot(c.id, bot) : model ? checkFitModel(c.id, model) : people ? checkFitPeople(c.id, people) : checkFit(c.id, species, grown);
 
   // its ATTACK CARD (./attacks.js), where the entry names one: the class's blow re-skinned, the way its body throws it
   const K = spec.attack !== undefined ? cardFor(spec.attack, c, measured.topology) : null;

@@ -1,3 +1,7 @@
+// Re-pinned 2026-12-05 (a foe gun winds up, its tell rising; a saber's cut in the air carries the drift): every fixture
+// that embeds the controllable runtime. The page runs combat-ranged.js's, tell.js's and rules-platform.js's source, which
+// gained the `windup` branch (a gun without one fires as it did) and the `airCarry` word (a rule without it roots as it
+// did). Checked: with combat-ranged.js and tell.js as they were, every pin held.
 // Re-pinned 2026-12-02 (the outline round a face's marks no more): the two inked fixtures (toon-ink-controllable,
 // toon-ink-fx). A rig part's ink hull takes its outlined faces alone (controllable/index.js __inkRigPart `inkFaces`).
 // Checked: with index.js as it was, every pin held; only those two moved.
@@ -1209,6 +1213,14 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // lands a clanging hero's blow on a foe mid-swing (the spark kept, no lock, no block: the foe is not defending), and a
 // guard raised before its first block comes down when let go (`blockT` unset read as none). A hero without `clang` and a
 // guard that has blocked run as before; every fixture that embeds the controllable runtime re-pinned with it.
+// Re-pinned 2026-12-04 (Galaxy Boy's character select): the game UI runtime's sheet and kernel the page inlines gain the
+// grid's halves, the window's popup and the pick screen's popup (a pick asked over the one before it); every fixture
+// that inlines mana-ui (brawl, mission, briefing, lesson, seat-lobby, holo) re-pinned with it.
+// Re-pinned 2026-12-05 (Astro Girl's one double jump): the platform rule's `airJumpsGround` (a wall's cling never gives
+// the air jumps back, only the ground) in the controllable runtime the page inlines; no fixture's rule says it, so each
+// plays as it did. The eighteen fixtures that embed the controllable runtime re-pinned with it.
+// Re-pinned 2026-12-05 (1129-rc merged into 1204-galaxy-boy-fix): every fixture that embeds the controllable or the
+// mana-ui runtime. Each page carries both sides' changes at once, each said above; neither changes how a fixture plays.
 describe('emitThreeWorld characterization (byte-level pin over the fixture matrix)', () => {
   it.each(EMIT_FIXTURES.map(([name]) => name))('%s emits byte-identically', (name) => {
     const [, opts] = EMIT_FIXTURES.find(([n]) => n === name);

@@ -27,7 +27,8 @@
  */
 import { readGameworld } from './world.js';
 import { fingerprint, checkReviewEntry, stampPart, MODES, FOE_CAST_PART } from './review.js';
-import { bestiaryOf, fieldedIds, modeChain, readLevelFoes, SUMMON, isModel, isPeople, isDressed } from './foes.js';
+import { bestiaryOf, fieldedIds, modeChain, readLevelFoes, SUMMON, isModel, isPeople, isDressed, isBot, isDrone } from './foes.js';
+import { BOTS, DRONES } from './bots.js';
 import { GRUNT_STYLES } from '../cosmos/packs/comic-hero/grunts.js';
 import { packSays, bodySays, packStylesOf } from '../foes/packs.js';
 import { vanishOf, VANISHES } from './vanish.js';
@@ -163,6 +164,9 @@ function skinOf(entry, f) {
     return { kind: 'people', ...(carries.length ? { carries } : {}), ...(pack ? { pack } : {}), ...(body ? { body } : {}),
       says: `${entry.skin.people === 'human' ? 'a person' : `${entry.skin.people} folk`}${entry.skin.facets ? `, ${Object.entries(entry.skin.facets).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}${body ? `, ${body}` : ''}${pack ? `, ${pack}` : entry.skin.adorned ? ', adorned by its own role and standing' : packStylesOf(entry.skin.people).length ? ', wild (bare)' : ''}` };
   }
+  // (a BOT, gameworld/bots.js: a humanoid through the hero door on its body, or a drone drawn from its card)
+  if (isBot(entry)) return { kind: 'bot', bot: entry.skin.bot, says: `a ${(BOTS[entry.skin.bot]?.name ?? words(entry.skin.bot)).toLowerCase()}, a robot on the hero's own body` };
+  if (isDrone(entry)) return { kind: 'drone', drone: entry.skin.drone, says: `a ${(DRONES[entry.skin.drone]?.name ?? words(entry.skin.drone)).toLowerCase()}, a flying robot` };
   // (its oozes, each at its strength, and the stylism it is drawn in: mutagen/compose.js)
   const own = entry.skin?.species !== undefined, oozes = f.skin.ooze !== undefined ? normalizeOozes(f.skin.ooze).filter((o) => o.strength > 0) : [];
   const species = words(f.body.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase());

@@ -101,9 +101,10 @@ export function dressSideMap(layout, map, { seed = 1, cube } = {}) {
     const role = roleOf(Z), list = S.places[role], d = dice(`zone-${i}`);
     // (a down run's places are a cascade's, then a chute's: the drop says which)
     const dealt = role === 'down' ? list[Z.drop === 'chute' ? list.length - 1 : 0] : list[seen[role]++ % list.length];
-    const place = Z.place ?? dealt.name, family = Z.fill ?? M.fill ?? dealt.family, indoor = Z.place ? true : dealt.indoor;
-    // (its vista: the zone's own word, else its place's; a place the map names itself is inside, a wall behind it)
-    const vista = Z.vista ?? (Z.place ? null : dealt.vista ?? null);
+    const place = Z.place ?? dealt.name, family = Z.fill ?? M.fill ?? dealt.family, indoor = Z.open ? false : Z.place ? true : dealt.indoor;
+    // (its vista: the zone's own word, else its place's; a place the map names itself is inside, a wall behind it; an open
+    // zone (`open`) is outdoors whatever its place, the sky behind it)
+    const vista = Z.vista ?? (Z.place || Z.open ? null : dealt.vista ?? null);
     const tn = Z.place ? null : dealt.tone, swing = tn ? Math.max(PLACE_SWING[0], Math.min(PLACE_SWING[1], tn[0])) : null;
     const h = (placeHue + (tn ? swing : SPREAD[i % SPREAD.length]) + (d() - 0.5) * 6 + 360) % 360, sat = tn ? tn[1] : 0.45, light = tn ? tn[2] : 0.58;
     const boss = bossAt < 0 ? 0 : i === bossAt ? 1 : i > bossAt - 3 && i < bossAt ? r3((3 - (bossAt - i)) / 3) : 0;

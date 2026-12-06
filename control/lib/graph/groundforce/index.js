@@ -22,8 +22,9 @@
  *   unitFaces(kind)                 → faces { corners, fill } lit (baked under one key, the lit parts their own colour),
  *                                     drawn GROUNDFORCE_SCALE times life
  *   unitRadius(kind)                → its hit radius as drawn (m)
- *   unitFigure(kind, { form?, setting? }) → the rig figure a level stands it as (vehicle-rig.js packVehicleFigure, one
- *                                     bone); `form`: in the form render, its metal lit by the world, rounded parts round
+ *   unitFigure(kind, { form?, setting?, cel?, span?, palette? }) → the rig figure a level stands it as (vehicle-rig.js packVehicleFigure, one
+ *                                     bone); `form`: in the form render, its metal lit by the world, rounded parts round;
+ *                                     `cel` (+ `span`, `palette`): in a side map's cel, at `span` m across, its sensor the signal
  *   unitFormFaces(kind)             → its faces for the form render: material slots, colours, smoothed corner normals
  *   UNIT_MATERIALS                  the form render's slots: satin painted metal, gunmetal, the lit eye and drive
  *   GROUNDFORCE_PALETTE             the roles' colours
@@ -912,7 +913,14 @@ export function unitFormFaces(kind) {
 
 /** The rig figure a level stands the unit as: one bone, its faces packed (vehicle-rig.js); `form`: in the form render,
  *  its metal lit by the world (UNIT_MATERIALS), its rounded parts shaded round (`setting.sky` the world's sky, its light). */
-export function unitFigure(kind, { form = false, setting = null } = {}) {
+/** THE CEL a side map draws every body in (worlds/world-scene.js celBody's two bakes, workbots/index.js WORKBOT_CEL's
+ * numbers): a face's LIT tone its role's colour, flat, its SHADE a step down toward a cool dark; what is lit (the sensor,
+ * the drive) its own colour in both, the sensor marked the SIGNAL (`sigM`: lit by the body's tell). */
+export const UNIT_CEL = Object.freeze({ shade: 0.6, cool: '#26304a', coolBy: 0.18 });
+const celShade = (hex) => { const C = UNIT_CEL, c = hexRgb(hex), k = hexRgb(C.cool); return rgbHex(c.map((v, i) => v * C.shade * (1 - C.coolBy) + k[i] * C.coolBy)); };
+
+export function unitFigure(kind, { form = false, setting = null, cel = false, span = null, palette = null } = {}) {
+  if (cel) return unitCelFigure(kind, { span, palette });
   const U = GROUND_UNITS[kind], faces = unitFaces(kind);
   // (a card with rotors, `hubs`: a bone each, at its hub, spun flat about the vertical by the figure's `roll` clip, each its
   // `turns` way; the rest the root)
@@ -930,6 +938,28 @@ export function unitFigure(kind, { form = false, setting = null } = {}) {
   }
   const fig = walk(packVehicleFigure(bones, byBone(faces), opts));
   return { ...fig, groundforce: { kind, label: U.label, faces: faces.length } };
+}
+
+// a unit in the CEL (`cel`): its faces at `span` metres across (its own drawn size where none), its colours its livery's
+// with `palette` over them ({ hull?, hull2?, accent?, dark?, sensor?, drive? }), baked lit and shaded, its sensor the signal
+function unitCelFigure(kind, { span = null, palette = null } = {}) {
+  const U = GROUND_UNITS[kind];
+  if (!U) throw new Error(`groundforce: '${kind}' is not a unit (${[...GROUND_UNIT_IDS, ...GROUND_PROP_IDS].join(', ')})`);
+  if (span !== null && !(Number.isFinite(span) && span > 0)) throw new Error('groundforce: a cel unit\'s span is its metres across, over 0');
+  const C = { ...colours(U), ...(palette ?? {}) }, raw = partsOf(U, false).filter((f) => f.role !== 'blur');
+  const xs = raw.flatMap((f) => f.corners.map((c) => c[0])), ys = raw.flatMap((f) => f.corners.map((c) => c[1]));
+  const k = span === null ? GROUNDFORCE_SCALE : span / Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const r4 = (v) => Math.round(v * 1e4) / 1e4 + 0, at = (h) => h.map((v) => r4((v * k) / GROUNDFORCE_SCALE));
+  const hubs = U.hubs ? U.hubs() : [], spun = hubs.map((_, i) => `rotor${i}`), legs = U.legs ? U.legs() : [];
+  const bones = [{ id: 'root', head: [0, 0, 0] }, ...hubs.map((h, i) => ({ id: spun[i], head: at(h) })), ...legs.map((h, i) => ({ id: `leg${i}`, head: at(h) }))];
+  const faces = raw.map((f) => ({ corners: f.corners.map((c) => c.map((v) => r4(v * k))), role: f.role, ...(f.bone ? { bone: f.bone } : {}) }));
+  const opts = hubs.length ? { keys: 12, rolls: spun, axis: 'z', ...(U.turns ? { turns: [...U.turns] } : {}) } : { keys: 2, rolls: [] };
+  const pack = (fill) => packVehicleFigure(bones, new Map(bones.map((b) => [b.id, faces.filter((f) => (f.bone ?? 'root') === b.id).map((f) => ({ ...f, fill: fill(f) }))])), opts);
+  const L = pack((f) => C[f.role]), D = pack((f) => (LIT.has(f.role) ? C[f.role] : celShade(C[f.role]))), M = pack((f) => (f.role === 'sensor' ? '#ff00fe' : C[f.role]));
+  const mask = (a, b) => { const x = Buffer.from(a, 'base64'), y = Buffer.from(b, 'base64'), m = Buffer.alloc(x.length / 3); for (let v = 0; v < m.length; v++) m[v] = x[v * 3] !== y[v * 3] || x[v * 3 + 1] !== y[v * 3 + 1] || x[v * 3 + 2] !== y[v * 3 + 2] ? 255 : 0; return m.some((q) => q) ? m.toString('base64') : null; };
+  const parts = L.parts.map((p, i) => { if (!p) return p; const sig = mask(p.col, M.parts[i].col); return { ...p, colS: D.parts[i].col, ...(sig ? { sigM: sig } : {}) }; });
+  const fig = { ...L, parts, toon: true, groundforce: { kind, label: U.label, faces: faces.length, cel: true, span: r4(k * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))) } };
+  return legs.length ? { ...fig, clips: { ...fig.clips, roll: crawlClip(bones) } } : fig;
 }
 
 // a crawler's stride as the `roll` clip: per key, per bone [qx, qy, qz, qw, hx, hy, hz]; the root still, each leg swung

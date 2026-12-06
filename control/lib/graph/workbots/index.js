@@ -127,7 +127,8 @@ const PART = {
  * THE CARDS. Bulwark, level 0's boss: the plant's ENGINE BOT, an engine block for a body (its cylinder heads on top, two
  * exhausts angled up and back, steaming, a cooling fan on each side), on two TANK TREADS for legs (a track loop round its
  * road wheels), two clamp arms on pistons, and a head rounded by a half sphere each side, a blower's scoop on top, over
- * its screen face (two round orange eyes, a grille mouth) turned partly toward the camera.
+ * its screen face (two round orange eyes, a grille mouth) turned partly toward the camera. The Drake, the opening stage's
+ * boss: a robot dragon standing up, heavy at the bottom (its card below).
  */
 const side = (s, f) => [[1, 'R'], [-1, 'L']].flatMap(([k, n]) => f(k, n));
 export const WORKBOTS = Object.freeze({
@@ -185,6 +186,73 @@ export const WORKBOTS = Object.freeze({
         { bone: `arm${n}`, kind: 'box', at: [k * 1.1, 0.42, 1.0], size: [0.46, 0.5, 0.52], role: 'paint', ch: 0.1 },
         { bone: `arm${n}`, kind: 'box', at: [k * 1.1, 0.58, 0.6], size: [0.16, 0.14, 0.32], role: 'trim' },
         { bone: `arm${n}`, kind: 'box', at: [k * 1.1, 0.26, 0.6], size: [0.16, 0.14, 0.32], role: 'trim' },
+      ]),
+    ]),
+  }),
+  // THE DRAKE, the opening stage's boss: a ROBOT DRAGON standing up, VERTICAL and heavy at the bottom: two big clawed feet
+  // and thick legs under a wide pelvis, its body tapering up to a smaller chest, short arms, a neck and a horned head with
+  // a visor muzzle (its screen face: two lit eyes and a grille), a short tail curling down to the floor behind as a
+  // counterweight, and three FINS down its back in the signal (they glow as it draws its breath)
+  drake: Object.freeze({
+    reads: 'a robot dragon standing upright: big clawed feet and thick legs under a wide pelvis, tapering to a small chest, short arms, a horned head with a visor muzzle, a short tail curling to the floor, lit fins down its back, wing frames folded behind',
+    palette: Object.freeze({ paint: '#a82c3c', trim: '#2c3036', metal: '#8d949c', plate: '#e3d6c4', eye: '#ff8a1a', mouth: '#26292e', accent: '#e8c44a' }),
+    joints: Object.freeze({ neck: Object.freeze([0, 0.12, 3.35]), armR: Object.freeze([0.66, 0.22, 3.0]), armL: Object.freeze([-0.66, 0.22, 3.0]) }), glance: 0.55,
+    parts: Object.freeze([
+      // the FEET: a big block each, three claws ahead, a heel spur behind (the weight all at the bottom)
+      ...side(1, (k) => [
+        { bone: 'root', kind: 'box', at: [k * 0.6, 0.12, 0.17], size: [0.78, 1.2, 0.34], role: 'trim', ch: 0.12 },
+        { bone: 'root', kind: 'box', at: [k * 0.6, 0.05, 0.4], size: [0.66, 0.9, 0.16], role: 'paint', ch: 0.1 },
+        ...[-0.24, 0, 0.24].map((x) => ({ bone: 'root', kind: 'box', at: [k * 0.6 + x, 0.82, 0.12], size: [0.14, 0.26, 0.2], role: 'metal', ch: 0.04 })),
+        { bone: 'root', kind: 'box', at: [k * 0.6, -0.56, 0.12], size: [0.16, 0.2, 0.18], role: 'metal', ch: 0.04 },
+      ]),
+      // the LEGS: a thick shin, a knee ball, a huge thigh, each wider than the body above it
+      ...side(1, (k) => [
+        { bone: 'root', kind: 'box', at: [k * 0.6, 0, 0.85], size: [0.6, 0.62, 0.9], role: 'paint', ch: 0.12 },
+        { bone: 'root', kind: 'box', at: [k * 0.6, 0.22, 0.85], size: [0.42, 0.22, 0.7], role: 'plate', ch: 0.06 },
+        { bone: 'root', kind: 'ball', at: [k * 0.62, 0.05, 1.38], r: 0.3, role: 'metal' },
+        { bone: 'root', kind: 'box', at: [k * 0.64, -0.02, 1.82], size: [0.8, 0.95, 0.8], role: 'paint', ch: 0.18 },
+        { bone: 'root', kind: 'box', at: [k * 0.98, -0.02, 1.82], size: [0.08, 0.6, 0.5], role: 'trim', ch: 0.03 },
+      ]),
+      // the PELVIS, wide and low, a band round it; the BELLY over it, its plates down the front; the CHEST smaller
+      { bone: 'root', kind: 'box', at: [0, -0.02, 2.2], size: [1.5, 1.1, 0.42], role: 'trim', ch: 0.16 },
+      { bone: 'root', kind: 'box', at: [0, 0, 2.62], size: [1.16, 1.0, 0.62], role: 'paint', ch: 0.18 },
+      { bone: 'root', kind: 'box', at: [0, 0.5, 2.6], size: [0.62, 0.06, 0.5], role: 'plate', ch: 0.08 },
+      { bone: 'root', kind: 'box', at: [0, 0.02, 3.08], size: [0.92, 0.82, 0.46], role: 'paint', ch: 0.16 },
+      { bone: 'root', kind: 'box', at: [0, 0.43, 3.08], size: [0.5, 0.06, 0.32], role: 'plate', ch: 0.06 },
+      { bone: 'root', kind: 'box', at: [0, 0.47, 3.08], size: [0.16, 0.04, 0.16], role: 'accent', ch: 0.04 },
+      // the TAIL behind, curling down to the floor: three blocks, smaller as they go, its tip a spike on the ground
+      { bone: 'root', kind: 'box', at: [0, -0.72, 1.95], size: [0.7, 0.62, 0.62], role: 'paint', ch: 0.14 },
+      { bone: 'root', kind: 'box', at: [0, -1.12, 1.25], size: [0.52, 0.6, 0.52], role: 'paint', ch: 0.12 },
+      { bone: 'root', kind: 'box', at: [0, -1.42, 0.55], size: [0.38, 0.56, 0.42], role: 'paint', ch: 0.1 },
+      { bone: 'root', kind: 'box', at: [0, -1.86, 0.18], size: [0.22, 0.5, 0.26], role: 'metal', ch: 0.06 },
+      // its FINS down the back, lit (the signal: they glow as it winds up), the biggest between its shoulders
+      { bone: 'root', kind: 'box', at: [0, -0.52, 3.2], size: [0.1, 0.4, 0.5], role: 'eye', ch: 0.04 },
+      { bone: 'root', kind: 'box', at: [0, -0.6, 2.7], size: [0.1, 0.34, 0.4], role: 'eye', ch: 0.04 },
+      { bone: 'root', kind: 'box', at: [0, -0.86, 2.2], size: [0.08, 0.28, 0.32], role: 'eye', ch: 0.04 },
+      // its WINGS folded behind its shoulders: a frame each, a spar swept up and back and two fingers down off it
+      ...side(1, (k) => [
+        { bone: 'root', kind: 'pipe', from: [k * 0.36, -0.3, 3.2], to: [k * 0.95, -0.85, 4.15], r: 0.07, role: 'metal' },
+        { bone: 'root', kind: 'pipe', from: [k * 0.95, -0.85, 4.15], to: [k * 1.05, -1.05, 2.9], r: 0.05, role: 'metal' },
+        { bone: 'root', kind: 'pipe', from: [k * 0.95, -0.85, 4.15], to: [k * 0.7, -1.0, 2.6], r: 0.05, role: 'metal' },
+        { bone: 'root', kind: 'ball', at: [k * 0.95, -0.85, 4.15], r: 0.1, role: 'accent', n: 6, rings: 3 },
+      ]),
+      // the NECK and the HEAD: a skull box, horns swept back, a brow, a long muzzle its face on its front, a jaw under it
+      { bone: 'head', kind: 'prism', at: [0, 0.12, 0], r: [0.26], z: [3.3, 3.7], role: 'metal' },
+      { bone: 'head', kind: 'box', at: [0, 0.18, 3.92], size: [0.7, 0.66, 0.52], role: 'paint', ch: 0.14 },
+      ...side(1, (k) => [
+        { bone: 'head', kind: 'pipe', from: [k * 0.24, 0.0, 4.12], to: [k * 0.4, -0.42, 4.5], r: 0.07, role: 'metal' },
+        { bone: 'head', kind: 'cap', at: [k * 0.35, 0.2, 3.92], r: 0.16, side: k, role: 'trim', n: 8, rings: 2 },
+      ]),
+      { bone: 'head', kind: 'box', at: [0, 0.5, 4.16], size: [0.62, 0.3, 0.12], role: 'trim', ch: 0.05 },
+      { bone: 'head', kind: 'box', at: [0, 0.74, 3.86], size: [0.54, 0.62, 0.44], role: 'paint', ch: 0.1 },
+      { bone: 'head', kind: 'box', at: [0, 0.72, 3.56], size: [0.46, 0.58, 0.14], role: 'trim', ch: 0.05 },
+      { bone: 'head', kind: 'face', y: 1.05, plate: { w: 0.46, h: 0.36, z: 3.88, ch: 0.07 }, eyes: { apart: 0.24, r: 0.07, z: 3.96 }, mouth: { kind: 'grille', bars: 2, w: 0.3, bar: 0.035, step: 0.07, z: 3.79 } },
+      // the ARMS, short: a shoulder ball, a forearm, a claw of three
+      ...side(1, (k, n) => [
+        { bone: `arm${n}`, kind: 'ball', at: [k * 0.66, 0.22, 3.0], r: 0.2, role: 'trim' },
+        { bone: `arm${n}`, kind: 'prism', at: [k * 0.72, 0.32, 0], r: [0.11], z: [2.55, 2.92], role: 'metal' },
+        { bone: `arm${n}`, kind: 'box', at: [k * 0.74, 0.42, 2.42], size: [0.26, 0.32, 0.26], role: 'paint', ch: 0.07 },
+        ...[-0.08, 0, 0.08].map((x) => ({ bone: `arm${n}`, kind: 'box', at: [k * 0.74 + x, 0.6, 2.28], size: [0.05, 0.1, 0.16], role: 'metal' })),
       ]),
     ]),
   }),

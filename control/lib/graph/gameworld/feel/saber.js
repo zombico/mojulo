@@ -19,7 +19,8 @@
  *   saberRule(blade?) → the platform rule's strike (a steel blade, `blade.steel`: no strand, its slash in steel): { strike: 'melee', strikeContact, strikeDamage, strikeReach, strikeCone,
  *                  strikeFx, moveset, sheathe? }: a light saber's `sheathe`, the saber (its hilt and its light) out only through a
  *                  cut, the hand empty at a run, a jump, a dash or a wall (world-scene.js `heldM`, the page's cel body); a
- *                  steel sword stays in the hand
+ *                  steel sword stays in the hand; `airCarry`, a cut in the air never stalls her (rules-platform.js): the
+ *                  drift she jumped or fell with goes on through it, and the double jump's spin (star-saber.js) carries it
  *
  * Pure.
  */
@@ -53,5 +54,5 @@ export const STEEL_SLASH = 0xc9d3dc;
 export function saberRule(blade = {}) {
   readCombos(SABER_COMBOS);
   const S = SABER_STRIKE, steel = blade && blade.steel === true;
-  return { strike: 'melee', strikeContact: [...S.contact], strikeDamage: S.damage, strikeReach: S.reach, strikeCone: S.cone, strikeFx: steel ? { color: STEEL_SLASH, scale: 1, strand: false } : { color: S.color, scale: 1 }, moveset: lowerCombos(SABER_COMBOS), ...(steel ? {} : { sheathe: true }) };
+  return { strike: 'melee', strikeContact: [...S.contact], strikeDamage: S.damage, strikeReach: S.reach, strikeCone: S.cone, strikeFx: steel ? { color: STEEL_SLASH, scale: 1, strand: false } : { color: S.color, scale: 1 }, moveset: lowerCombos(SABER_COMBOS), airCarry: true, ...(steel ? {} : { sheathe: true }) };
 }

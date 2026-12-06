@@ -411,7 +411,8 @@ export function buildRulesPlatform(E) {
         if (e.drive) { e.drive[0] = e.kick[0]; e.drive[1] = e.kick[1]; }
       }
       // AIR JUMPS (opt-in `airJumps`, a power's double jump): a press in the air, past the coyote grace, launches again at
-      // once (no wind-up) at `airJumpMult` of the jump speed; the count resets on the ground. Absent → nothing here runs.
+      // once (no wind-up) at `airJumpMult` of the jump speed; the count resets on the ground (and on a wall's cling, unless
+      // `airJumpsGround`: then the ground alone). Absent → nothing here runs.
       const airJumps = r.airJumps ?? 0;
       if (airJumps > 0) {
         if (e.grounded) e.airJumpsUsed = 0;
@@ -513,7 +514,9 @@ export function buildRulesPlatform(E) {
     const bn = Math.hypot(bf, bs) || 1;
     // STOP-AND-CHARGE (and the kneel, the melee strike, the dodge) root the
     // entity's normal drive — the dodge substitutes its own committed dash.
-    const halt = charging || kneeling || swinging || dodging || tackling ? 0 : 1;
+    // (AIR CARRY, opt-in `airCarry`: a swing in the air roots nothing: the jump's drift, the air's steer and a dash's line
+    // go on under the cut, so a hero falling to the right still falls to the right through it; on the ground it plants)
+    const halt = charging || kneeling || (swinging && !(r.airCarry && !space && !e.grounded)) || dodging || tackling ? 0 : 1;
     let fwdMove = 0, sideMove = 0;   // the ground planar step this frame (drives the ground locomotion phase)
     if (space) {
       // 6DoF NEWTONIAN drift: accelerate along the full look basis (fwd3 = heading + pitch) + a
@@ -598,12 +601,13 @@ export function buildRulesPlatform(E) {
         // THE WALL SLIDE (opt-in `cling`): falling against a wall with the stick into it (more than `cling.toward` of the
         // push) holds the body to it, sliding down at `cling.slide` (below) and facing out (turned from the wall as it is
         // caught, the stick no longer turning it while it slides); its air jumps and air dashes
-        // come back. Let go of it and the kick's grace (`cling.coyote`) counts down
+        // come back (its air jumps not where `airJumpsGround`: only the ground gives those back). Let go of it and the
+        // kick's grace (`cling.coyote`) counts down
         if (r.cling && !e.grounded && e.vel[2] <= 0 && !(e.kickT > 0)) {
           const ex = t.pos[0] - px, ey = t.pos[1] - py, el = Math.hypot(ex, ey);
           const wx = f[0] * fwdIn + rt[0] * sideIn, wy = f[1] * fwdIn + rt[1] * sideIn, wm = Math.hypot(wx, wy);
           if (el > 1e-9 && wm > 1e-3 && -(wx * ex + wy * ey) / el > r.cling.toward * wm) {
-            e.cling = [ex / el, ey / el]; e.wallN = e.cling; e.wallCoyote = r.cling.coyote; e.airJumpsUsed = 0;
+            e.cling = [ex / el, ey / el]; e.wallN = e.cling; e.wallCoyote = r.cling.coyote; if (!r.airJumpsGround) e.airJumpsUsed = 0;
             // (FACING OUT while it slides: the jump to the wall faced it, the stick pressing into it; caught on it, the body
             // turns its back to the wall, as the run-and-gun's hero does, so a shot or a cut goes out from it)
             // (where the stick moves the body in the world's frame, a lane's or the world's: a stick read off the facing

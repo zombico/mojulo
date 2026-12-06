@@ -61,6 +61,21 @@ describe('a foe\'s own moves', () => {
     for (let i = 0; i < 120 && st.projectiles.includes(thrown); i++) { run(st, 1); best = Math.min(best, Math.hypot(thrown.pos[0] - 9, thrown.pos[1], thrown.pos[2] - 0.6)); }
     expect(best).toBeLessThan(1);
   });
+  it('a FIRE BREATH: the throw\'s wind-up, its tell rising, then a volley of fire rounds from its mouth, apart, each at the hero', () => {
+    const rock = { fire: true, every: 0.5, lift: 0.6, hold: 0.3, angle: 35, g: 12, size: 0.3, damage: 8, count: 3, gap: 0.4, from: 0.8, color: 0xff8a1a };
+    const st = world([pilot([9, 0, 0]), foe('w', PACER, [0, 0, 0], 0, { rule: { collideHeight: 4 }, foe: { stretch: 6, rock } })]);
+    const shots = [];
+    for (let i = 0; i < 150 && shots.length < 3; i++) {
+      run(st, 1);
+      for (const q of st.projectiles || []) if (q.owner === 'w' && !shots.some((x) => x.q === q)) shots.push({ q, t: st.time });
+    }
+    expect(shots).toHaveLength(3);
+    // (fire, not a rock: in its colour, from its mouth, never a rock in its hand)
+    for (const { q } of shots) { expect(q.rock).toBeUndefined(); expect(q.fxColor).toBe(0xff8a1a); }
+    // (a gap between each, to slip through)
+    expect(shots[1].t - shots[0].t).toBeCloseTo(rock.gap, 1);
+    expect(shots[2].t - shots[1].t).toBeCloseTo(rock.gap, 1);
+  });
   it('turns at a ledge before it steps off, and at a wall it cannot pass', () => {
     const ledge = (p) => (p[0] < 1 ? 0 : null);
     const a = world([pilot(FAR), foe('w', PACER, [0, 0, 0], 0, { foe: { stretch: 10 } })]), far = [];

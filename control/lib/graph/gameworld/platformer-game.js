@@ -52,8 +52,9 @@
  *
  * Pure: words in, a recipe out.
  */
+import { BOTS, DRONES } from './bots.js';
 import { firstLevel, firstLevelSegments, FIRST_LEVEL_DIMENSIONS } from './first-level.js';
-import { firstSideMap } from './side-map/first.js';
+import { openingSideMap, OPENING_FOES } from './side-map/opening.js';
 import { POLES, variantsOf } from './feel/cards.js';
 import { feelSuggestion } from './feel/suggest.js';
 import { STEERED } from './cameras.js';
@@ -152,47 +153,42 @@ export function platformerFront(dimension = '2d') {
 export const SIDE_MAP_POLES = Object.freeze(['galaxy-boy']);
 
 /**
- * THE SIDE SCROLLER'S FOES: its bestiary in the hero's own design language. The ROBOTS are animals carried into the toy
- * hero robot (the mutagen's `herobot` ooze: a helmet over a big head, ear domes, a gem, antennae, ball joints, panel
- * seams, LED eyes, moulded plastic), each keeping its own animal's face, never a person's; the CRITTERS are the game's
- * own (the `mascot` ooze: a big round head, big eyes, stumpy limbs, one signature piece). Each a class of the foe shelf,
- * so it moves and hurts as its class does; the level names them in the order it teaches them (side-map/cast.js lays
- * them on its spawners in turn).
+ * THE SIDE SCROLLER'S FOES: its bestiary in one visual language, the BOTS (gameworld/bots.js): humanoid bots on the hero's
+ * own body, their faces shut metal with one lens or two, their suits simplified, in one livery (graphite, a pale trim, a
+ * warm role colour on the chest), each with a gimmick that shows what it does (a beacon, a cannon, horns, antennae), and
+ * the rail shooter's drones brought down to the map; every one in the side map's cel, as the hero is. Each a class of the
+ * foe shelf, so it moves and hurts as its class does; the level names them in the order it teaches them (side-map/cast.js
+ * lays them on its spawners in turn).
  */
-/** A ROBOT's death on a side map: it is DESTROYED, the killing blow choosing how (gameworld/vanish.js): a round or a crush
- * blows it apart at every joint, its pieces flung and falling in the explosion; a saber's cut cleaves it through. A
- * critter is squashed, as a platformer's are. Its pieces go in a puff of smoke. */
+/** A BOT's death on a side map: it is DESTROYED, the killing blow choosing how (gameworld/vanish.js): a round or a crush
+ * blows it apart at every joint, its pieces flung and falling in the explosion; a saber's cut cleaves it through. Its
+ * pieces go in a puff of smoke. */
 export const ROBOT_WRECK = Object.freeze({ is: 'smoke', die: 'destroy', by: Object.freeze({ round: Object.freeze({ die: 'dismantle', sever: 'all' }), burst: Object.freeze({ die: 'dismantle', sever: 'all' }), crush: Object.freeze({ die: 'dismantle', sever: 'all' }) }) });
-// a HEAVY: the class at the elite rank (foes/vocab.js FOE_RANKS: three times the downs, a little taller), its robot
-// plated over (the mutagen's `transmetal` on the herobot: a chrome faceplate, chrome legs and back plate, pistons), so
-// it reads armoured before it is shot and takes a dozen taps to drop
-const heavy = (cls, species) => ({ class: cls, rank: 'elite', skin: { species, ooze: ['herobot', 'transmetal'] }, vanish: ROBOT_WRECK });
-const robot = (cls, species) => ({ class: cls, skin: { species, ooze: 'herobot' }, vanish: ROBOT_WRECK });
+// a bot of the roster in its class (its heavies at the elite rank: three times the downs, a little taller), and a drone
+const bot = (id) => ({ class: BOTS[id].class, ...(BOTS[id].heavy ? { rank: 'elite' } : {}), skin: { bot: id }, vanish: ROBOT_WRECK });
+const drone = (id) => ({ class: DRONES[id].class, skin: { drone: id }, vanish: ROBOT_WRECK });
 export const SIDE_MAP_FOES = Object.freeze({
-  // a hard-hatted runner: walks at the hero, a stomp or a pellet downs it
-  'hardhat': robot('walker', 'guineaPig'),
-  // a hopping critter: met in the air as often as on the floor
-  'hopfrog': { class: 'hopper', skin: { species: 'frog', ooze: 'mascot' } },
-  // a ram: braces, then charges down the lane
-  'ram': robot('charger', 'wildBoar'),
-  // a batwing: weaves overhead and swoops
-  'batwing': robot('swooper', 'fruitBat'),
-  // a shell gun: never moves, turns and fires a slow round (side-map/cast.js FOE_SHOT): jump it
-  'shellgun': robot('turret', 'tortoise'),
-  // a spiky critter: paces its floor
-  'prickle': { class: 'walker', skin: { species: 'hedgehog', ooze: 'mascot' } },
-  // HEAVIES: an armoured rhino that braces and charges, and an armoured bunker gun, a dozen taps (or a full charge and a
-  // few) each
-  'ironhorn': heavy('charger', 'rhino'),
-  'bunker': heavy('turret', 'tortoise'),
+  // the patrol bot: walks at the hero, a stomp or a pellet downs it
+  patrol: bot('patrol'),
+  // the spring bot: met in the air as often as on the floor
+  spring: bot('spring'),
+  // the rammer bot: braces, then charges down the lane
+  rammer: bot('rammer'),
+  // the wasp drone: weaves overhead and dives
+  wasp: drone('wasp'),
+  // the gunner bot: never moves, turns and fires a slow round (side-map/cast.js FOE_SHOT): jump it
+  gunner: bot('gunner'),
+  // the gnat drone: one of a swarm, overhead
+  gnat: drone('gnat'),
+  // HEAVIES: a plated rammer that braces and charges, and a plated gunner, a dozen taps (or a full charge and a few) each
+  bulldozer: bot('bulldozer'),
+  bunker: bot('bunker'),
 });
 /** Level 0's foes, in the order it meets them along its spawners (side-map/cast.js lays them in turn): one walker on its
  * first run, its `meet` zone's three, the dash run's two, then its gauntlet's six with the heavies among them. */
-export const SIDE_MAP_FIRST_FOES = Object.freeze(['hardhat', 'hardhat', 'hopfrog', 'shellgun', 'ram', 'batwing', 'hardhat', 'ironhorn', 'shellgun', 'batwing', 'bunker', 'prickle']);
+export const SIDE_MAP_FIRST_FOES = Object.freeze(['patrol', 'patrol', 'spring', 'gunner', 'rammer', 'wasp', 'patrol', 'bulldozer', 'gunner', 'wasp', 'bunker', 'gnat']);
 
 /** How each way of playing is said on the co-star's pick. */
-/** How each FULL POWER form is said on the pick: every power the game would hand out, from the start. */
-const FULL_ABOUT = 'Every power from the start: Galaxy Boy in all his Galaxy Gear (the air dash, the Galaxy Shot, Galaxy Crush); Astro Girl in her red galaxy with every Star Saber ability.';
 const COSTAR_ABOUT = Object.freeze({ buster: 'The arm cannon: tap to shoot, hold to charge.', saber: 'The saber: press to cut, again for the string.' });
 
 /** The rail's game in a dimension: the words to write on a gameworld (see the header). */
@@ -214,30 +210,33 @@ export function platformerGame({ dimension = '2d', pole = 'jumping-giuseppe', id
     feel: { pole, takes: true, ...(variant && variant !== variantsOf(pole)[0] ? { variant } : {}) },
     camera: camera ?? D.camera,
     mechanics: { lives: 3, coins: true, legend: 'menu' },
-    // (the run and gun's first level is a SIDE MAP, side-map/first.js: its zones, climbs and boss's room seen from the
-    // side; the mascot platformer's the strip of trails it always was)
-    levels: { [level]: sideMap ? { name: name ?? 'Demo Level', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: firstSideMap({ boss: 'bulwark' }), foes: { from: [...SIDE_MAP_FIRST_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
+    // (the run and gun's first level is a SIDE MAP, its OPENING STAGE (side-map/opening.js): over a city by night, its
+    // zones, climbs and boss's room seen from the side, its foes in their order; the mascot platformer's the strip of
+    // trails it always was)
+    levels: { [level]: sideMap ? { name: name ?? 'Demo Level', ...(seed !== undefined ? { seed } : {}), style: { geocube: SIDE_MAP_CUBE }, sidemap: openingSideMap({ boss: 'drake' }), foes: { from: [...OPENING_FOES] } } : { ...firstLevel({ name, seed, kit, boss, dimension }), ...(dimension === '2d' ? { style: { scenery: [...PLATFORMER_SCENERY] } } : {}) } },
     // (a side map's foes: the side scroller's bestiary)
     ...(sideMap ? { foes: structuredClone({ ...SIDE_MAP_FOES }) } : {}),
     // (its SOUND and its MUSIC: the sound sheet solved from what it is, the run and gun's own voices among them, and the
     // cue sheet's score, electronic: a robot side scroller's driving synths; sound-sheet.js, cue-sheet.js)
-    // (its level scored DRIVE, the club's acid techno: a run and gun runs against the clock, never the lo-fi its place
-    // alone would ask for; its fights rave and its boss peak, as the sheet suggests)
-    ...(sideMap ? { sound: {}, music: { direction: { style: 'club' }, cues: { [`level:${level}`]: 'drive' } } } : {}),
+    // (its level scored HEROIC, the club's lo-fi techno: a hero's run, warm and light on the bass, never the acid's chase
+    // nor the lo-fi its place alone would ask for; its fights rave and its boss peak, as the sheet suggests)
+    ...(sideMap ? { sound: {}, music: { direction: { style: 'club' }, cues: { [`level:${level}`]: 'heroic' } } } : {}),
     // (made for a screen on its side: a lane is read across its width, a chase camera needs it; game/screen.js)
     screen: 'screen',
     style: { geocube: PLATFORMER_CUBE },
     // (the frame graded vivid: a mascot platformer is saturated, scene/channels/grade.js)
     grade: 'vivid',
-    ui: { theme: sideMap ? SIDE_MAP_LOOK : PLATFORMER_LOOK },
+    // (a side map's look keeps its own colours, the navy and cyan of a robot hero's visor, over the world's palette)
+    ui: { theme: sideMap ? SIDE_MAP_LOOK : PLATFORMER_LOOK, ...(sideMap ? { colour: 'theme' } : {}) },
     front, flow,
     // (the CHARACTER SELECT: the co-star's pick, asked as a game starts and before each level after: who goes, the hero or
     // the co-star; setup.js, the page's `pilot`)
-    // (each its picture: the hero left, the co-star right, the runner giving `hero` and `costar` the refs they stand as,
-    // setup.js setupArt); then, where either has a FULL POWER form (herobots.js FULL_POWER), the POWER it goes in: as it
-    // starts, or every power the game would hand out (side-map/level.js stands the form: `<pilot>-full`)
-    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', hint: 'Who goes into the level', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name, art: 'hero' }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name, art: 'costar' }] } },
-      ...(FULL_POWER[heroId] || FULL_POWER[costarId] ? [{ id: 'power', ask: 'Choose your power', hint: 'Regular, or every power from the start', from: { options: [{ id: 'regular', name: 'Regular', about: 'As the hero starts: powers are earned.' }, { id: 'full', name: 'Full Power', about: FULL_ABOUT }] } }] : [])] } } : {}),
+    // (each its picture: the hero left, the co-star right, the screen halved between them, the runner giving `hero` and
+    // `costar` the refs they stand as, setup.js setupArt); then, where either has a FULL POWER form (herobots.js
+    // FULL_POWER), the POWER it goes in, asked in a popup over the heroes (`as: 'popup'`), its words alone: Regular, as
+    // it starts, or Fully Powered, every power the game would hand out (side-map/level.js stands the form: `<pilot>-full`)
+    ...(C ? { setup: { picks: [{ id: 'pilot', ask: 'Choose your hero', from: { options: [{ id: 'hero', name: H.name, about: COSTAR_ABOUT[H.variant] ?? H.name, art: 'hero' }, { id: 'costar', name: C.name, about: COSTAR_ABOUT[C.variant] ?? C.name, art: 'costar' }] } },
+      ...(FULL_POWER[heroId] || FULL_POWER[costarId] ? [{ id: 'power', ask: 'Select Mode', as: 'popup', from: { options: [{ id: 'regular', name: 'Regular' }, { id: 'full', name: 'Fully Powered' }] } }] : [])] } } : {}),
   };
   return { dimension, level, words, turn: PLATFORMER_TURN[dimension], says: `${POLES[pole].name} as ${D.after}: ${D.says}${C ? `, ${H.name} and ${C.name} its co-stars` : ''}`,
     ...(C ? { costar: { herobot: costarId, name: C.name, variant: C.variant } } : {}) };
