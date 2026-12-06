@@ -1,3 +1,7 @@
+// Re-pinned 2026-12-05 (a foe gun winds up, its tell rising; a saber's cut in the air carries the drift): every fixture
+// that embeds the controllable runtime. The page runs combat-ranged.js's, tell.js's and rules-platform.js's source, which
+// gained the `windup` branch (a gun without one fires as it did) and the `airCarry` word (a rule without it roots as it
+// did). Checked: with combat-ranged.js and tell.js as they were, every pin held.
 // Re-pinned 2026-12-02 (the outline round a face's marks no more): the two inked fixtures (toon-ink-controllable,
 // toon-ink-fx). A rig part's ink hull takes its outlined faces alone (controllable/index.js __inkRigPart `inkFaces`).
 // Checked: with index.js as it was, every pin held; only those two moved.
@@ -59,6 +63,24 @@
 // beat handed in by a runtime (combat-melee.js `input.beat`, worlds/controllable/saber-arts.js), taken only where a
 // moveset's tree has it (no fixture's does), and the special's keys take K (controls/schemes.js, beside the attack's J for
 // a saber hero's Moondragon). Each moves every such hash on its own; with both as they were, every one is back to its pin.
+// Re-pinned 2026-12-05 (shaders compiled ahead only with the browser's parallel compile): every fixture with a
+// controllable or a game. __mojLoop (scene-three.js) starts the loop as it always did where the browser has no
+// KHR_parallel_shader_compile, and with it holds only the drawing, the world stepping from its first frame; the warm
+// watch (channels/game.js) waits for a drawn frame (window.__mojCompiling). Checked: with scene-three.js and game.js as
+// they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-05 (a level that keeps the page answering): every fixture with a controllable or a game. A game's
+// shaders are compiled before its first frame (scene-three.js __mojLoop, its loop started through it), and its warm
+// watch waits for a land still placing its grass (channels/game.js warmWatch, GAME_WARM.landMost); no fixture here has
+// a form land, so form-land.js and form-grass.js (the field placed in slices) move none. Checked: with scene-three.js,
+// game.js, form-grass.js and form-land.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-05 (a level opened ahead): the game, kitchen-sink and kitchen-sink-capture fixtures, the pages that
+// carry the level's handshake (channels/game.js). Its listener now hears the shell's `game-hold` (level-contract.js
+// MSG_HOLD) and waits for the shell past its fallback; a shell that opens no level ahead never sends it. Checked: with
+// game.js and level-contract.js as they were, every moved hash is back to its pin.
+// Re-pinned 2026-12-04 (a map's route): every fixture that embeds the mana-ui runtime. A map draws a `route` shape kind
+// in the look's accent (kernel.js MAP_KINDS, css.js), and the radar idiom takes a `label` (idioms-hud.js radar-corner),
+// each taken only by a map that draws one (no fixture's does). Checked: with kernel.js, css.js and idioms-hud.js as they
+// were, every moved hash is back to its pin.
 // Re-pinned 2026-12-01 (Galaxy Gear's buster): every fixture that embeds the controllable runtime. A PIERCING round
 // (combat-ranged.js `pierced`) strikes each body once and flies on, and the buster's tap fires `count` rounds a press
 // (buster.js), each taken only by a round or a buster that names it (no fixture's does). Checked: with combat-ranged.js
@@ -1191,6 +1213,14 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // lands a clanging hero's blow on a foe mid-swing (the spark kept, no lock, no block: the foe is not defending), and a
 // guard raised before its first block comes down when let go (`blockT` unset read as none). A hero without `clang` and a
 // guard that has blocked run as before; every fixture that embeds the controllable runtime re-pinned with it.
+// Re-pinned 2026-12-04 (Galaxy Boy's character select): the game UI runtime's sheet and kernel the page inlines gain the
+// grid's halves, the window's popup and the pick screen's popup (a pick asked over the one before it); every fixture
+// that inlines mana-ui (brawl, mission, briefing, lesson, seat-lobby, holo) re-pinned with it.
+// Re-pinned 2026-12-05 (Astro Girl's one double jump): the platform rule's `airJumpsGround` (a wall's cling never gives
+// the air jumps back, only the ground) in the controllable runtime the page inlines; no fixture's rule says it, so each
+// plays as it did. The eighteen fixtures that embed the controllable runtime re-pinned with it.
+// Re-pinned 2026-12-05 (1129-rc merged into 1204-galaxy-boy-fix): every fixture that embeds the controllable or the
+// mana-ui runtime. Each page carries both sides' changes at once, each said above; neither changes how a fixture plays.
 describe('emitThreeWorld characterization (byte-level pin over the fixture matrix)', () => {
   it.each(EMIT_FIXTURES.map(([name]) => name))('%s emits byte-identically', (name) => {
     const [, opts] = EMIT_FIXTURES.find(([n]) => n === name);
@@ -1386,7 +1416,13 @@ describe('emitThreeWorld characterization (byte-level pin over the fixture matri
 // Re-pinned 2026-12-03 (1130-ebon-spirits-rail: the guard held): every fixture that embeds the controllable runtime, its
 // platform rule's opt-in `combat.always` (the knight in combat from the first step). No fixture's rule says it, so each
 // page moves only by the runtime's text; every other page is byte-identical.
+// Re-pinned 2026-12-04 (1204-hijack-city-improvements: a person on foot): every fixture that embeds the controllable
+// runtime, its platform rule's opt-in `turnRun`, `turnAccel` and `sprintClip` (gameworld/foot.js). No fixture's rule
+// says them, so each page moves only by the runtime's text; every other page is byte-identical.
 // Re-pinned 2026-12-05 (1203-artesia-v3: smoke out of the prepass): `creases`, `creases-outline`, `occlusion` and
 // `occlusion-creases`, the fixtures that carry the creases' prepass. Its water test (a translucent sheet drawn so the bed
 // under it is hidden) now asks for the plain material a painted sheet is drawn in, so a particle's shader (a fire's smoke
 // and embers, translucent by their vertex alpha too) is hidden for it instead of standing as rectangles; nothing else moved.
+// Re-pinned 2026-12-06 (1203-artesia-v3 merged with 1129-rc): every fixture that embeds the controllable runtime, its text
+// now both lines' (the candidate's person on foot beside this branch's boss met on the bus and its hero's gait fit), and
+// the creases' fixtures as this branch pinned them. Every other page is the candidate's, byte for byte.

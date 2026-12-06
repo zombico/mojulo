@@ -9,8 +9,8 @@
  * Usage (from control/, repo-dev sets MOJULO_DATA_DIR; an install: npx mojulo script pack-data):
  *   node scripts/pack-data.mjs [--out <file.db.gz>]
  * Prints one JSON line: { file, bytes, rows: { sketches }, storage?, bound?, restore }.
- * Restoring is a drop-in: gunzip it as the data folder's mojulo-lite.db (an install: ~/.mojulo/data; the repo:
- * control/data), the old one moved aside first, with nothing running on it.
+ * Restoring is unpack-data.mjs (`npx mojulo script unpack-data <file>`): it checks the file, moves the database it
+ * replaces aside and puts this one in its place. For the recipes alone, as text, see recipes.mjs.
  */
 import { parseArgs } from 'node:util';
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ const { values } = parseArgs({ options: { out: { type: 'string' } } });
 const { dbPath, storageRoot, outcomesDir } = resolveMojuloPaths();
 if (!fs.existsSync(dbPath)) { process.stderr.write(`pack-data: no database at ${dbPath}\n`); process.exit(1); }
 const Database = createRequire(import.meta.url)('better-sqlite3');
-const out = path.resolve(values.out ?? path.join(outcomesDir, 'mojulo-data.db.gz'));
+const out = values.out ? path.resolve(process.env.MOJULO_INVOKE_CWD || process.cwd(), values.out) : path.join(outcomesDir, 'mojulo-data.db.gz');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const tmp = `${out.replace(/\.gz$/, '')}.tmp`;
 fs.rmSync(tmp, { force: true });
@@ -48,5 +48,5 @@ process.stdout.write(`${JSON.stringify({
   file: out, bytes: fs.statSync(out).size, rows: { sketches },
   ...(stored ? { storage: { dir: storageRoot, files: stored, says: 'copy this folder beside the database too' } } : {}),
   ...(boundRefs.length ? { bound: { dir: outcomesDir, refs: boundRefs, says: 'copy these sketches\' folders (their mesh-<n>.glb and its .json: an imported model\'s file) into the outcomes folder beside the database too' } } : {}),
-  restore: 'gunzip it as the data folder\'s mojulo-lite.db (an install: ~/.mojulo/data; the repo: control/data), the old one moved aside first, nothing running on it',
+  restore: 'on the next machine or box: `npx mojulo script unpack-data <this file>` (in a checkout: node scripts/unpack-data.mjs), with no mojulo server running there; the database it replaces is moved aside',
 })}\n`);

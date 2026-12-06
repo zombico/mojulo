@@ -94,6 +94,27 @@ describe('the side map\'s camera', () => {
     // (a room that holds no boss has no shutter)
     expect(play([{ run: 'across', screens: 1 }, { room: [1, 1] }]).P.camera.zones[1].shut).toBeUndefined();
   });
+  it('a MINI BOSS\'s room: its far gate a wall while the mini boss stands, open for good once it falls, the way on past it', () => {
+    const G = play([{ run: 'across', screens: 1 }, { room: [1, 1], mini: 'bulwark' }, { run: 'across', screens: 1 }]), Z = G.P.camera.zones[1], S = Z.shut, Gt = Z.gate;
+    expect(S).toBeDefined(); expect(Gt).toBeDefined();
+    expect(Gt.s).toBeGreaterThan(S.s);
+    const st = world(G, [0, S.s - 1, S.z0 + 0.05]);
+    const foe = { id: 'mini-x', team: 'foes', rule: { type: 'static' }, body: { type: 'none', hp: 200 }, transform: { pos: [0, Z.rect[1] - 3, S.z0], heading: -Math.PI / 2 } };
+    st.entities.push(foe); st.byId[foe.id] = foe;
+    // (in, shut behind; running at the gate it holds the hero)
+    step(st, { strafe: 1 }, 60 * 6);
+    expect(cam(st)._shut[1]).toBeGreaterThan(0);
+    expect(st.colliders.filter((c) => c.of === 'gate:1')).toHaveLength(1);
+    expect(st.byId.hero.transform.pos[1]).toBeLessThan(Gt.s);
+    // (the mini boss down: the gate opens, and the hero runs on into the next zone)
+    foe.downed = true;
+    step(st, { strafe: 1 }, 60 * 3);
+    expect(cam(st)._open[1]).toBeGreaterThan(0);
+    expect(st.colliders.filter((c) => c.of === 'gate:1')).toHaveLength(0);
+    expect(st.byId.hero.transform.pos[1]).toBeGreaterThan(Gt.s + Gt.w);
+    // (a boss's room, the last, has no gate)
+    expect(play([{ run: 'across', screens: 1 }, { room: [1, 1], teach: 'boss' }]).P.camera.zones[1].gate).toBeUndefined();
+  });
   it('shut, the door is a wall (slid down like the far one); a fall in the room comes back before its door, the room as it was', () => {
     const G = play([{ run: 'across', screens: 1 }, { room: [1, 1], teach: 'boss' }]), Z = G.P.camera.zones[1], S = Z.shut;
     const st = world(G, [0, S.s - 1, S.z0 + 0.05]);

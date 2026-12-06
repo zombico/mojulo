@@ -249,7 +249,65 @@ A cube that names no domains offers one per terrain and one per interior.
   axis, climbing at its grade toward its north or east end on its profile, the land under it lifted with it and eased
   out at its neighbours, its cross streets said where too steep to walk); its `grade` law reads every street by its rank
   (a local street the pattern's `grade`, a main or a major street its gentler `grades`); `style` over the pattern's
-  houses'. The answer's `geotown` carries the ledger (every surface's square metres, the buildings' by use), the
+  houses'. `plan: 'machi'` lays the town from its own principles in place of the block patterns' (geotown/machi/: no
+  front yard, no back yard, no lawn): `geotown: { plan: 'machi', region?: 'japan' | 'taiwan' | 'korea' | 'china' | 'thailand' | 'vietnam' | 'malaysia' | 'philippines' | 'indonesia' | 'india' | 'morocco' | 'egypt', layout?, cell? (64 to 160 m, 80),
+  modern? (0 to 1, 0.25), hills?, roji?, wires?, margin? }`, composed of PIECES as a neighbourhood of its segments, `layout` rows of letters
+  (the first the north row, default `['TTS']`): `T` townhouses (machiya) built to a shared lane both sides (no kerb, no
+  walk, a stone gutter each edge), each deep narrow lot its pocket court, back wing, garden and storehouse behind it,
+  dark timber under grey tile, lattice fronts, a shop's noren, a free-standing house where the street ends, its `modern`
+  share of lots rebuilt as contemporary ones (a shop building of two to four storeys, its glass under a roller shutter
+  and a sign band; a coin car park; `modern: 0` a preserved district); `M` a contemporary street (an asphalt lane, white
+  edge lines, concrete gutters: shop buildings, an apartment block with its open gallery and stair, a mansion block, a
+  coin car park, a convenience store with its car park where the street ends, vending machines); `H` a lane of
+  free-standing houses (asphalt), each garden to its south and its kei car inside its block wall's gate; what fills each
+  piece is the REGION's (a piece a role, a region its vocabulary): `region: 'taiwan'` lays the same layout as a
+  Taiwanese town, its old street arcade shophouses (red brick or washed stucco, white cornices, an ornamented parapet,
+  the covered walk under their fronts), its rebuilt and modern lots narrow tiled houses of three to five storeys over
+  their arcades (iron grilles, great signboards, sheet-metal rooms on their roofs, water tanks), its house lanes villas
+  behind their gates, scooters crowding its arcades, its sacred piece a folk temple on its plaza (orange tile, a ridge
+  sweeping into swallowtails, an incense burner, stone lions, red lanterns, banyans); `region: 'korea'` its old alleys
+  urban hanok round their courtyards (granite bases, white plaster between timber posts, a timber gate, curved roofs of
+  dark tile), its rebuilt and new lots brick villa blocks over their open parking under green-painted roofs (a red
+  cross on a few) and shop buildings signed on every storey, its house lanes walled brick houses, its sacred piece a
+  Buddhist temple (its one-pillar gate, a stone pagoda, a dancheong-painted hall), its land climbing; `region: 'china'`
+  its old lanes hutong of courtyard houses (blank grey-brick walls, red gates between stone drums, four wings round a
+  court, the main hall on its north side), its rebuilt and new lots self-built houses of white tile and blue glass
+  (a wide courtyard lot rebuilt as two or three), their aprons crowded with e-bikes, its house lanes walled rural houses
+  behind grand roofed gates, its sacred piece a temple (a red gate hall, an incense burner, a glazed hall with ridge
+  beasts), poplar windbreaks at its fields' edges; `region: 'thailand'` and `'vietnam'` DEVELOPING towns: patched asphalt
+  and open drains, no lines painted and no curve mirrors, wires in tangled bundles, stalls (a cart, a parasol, plastic
+  stools) and motorbikes on every apron, vacant lots gone to scrub, a share of the concrete houses unfinished (a bare top
+  storey, rebar out of the roof); Thailand's old street teak row shophouses, its new ones concrete shophouses behind
+  folding steel gates and tarp awnings, tuk-tuks, its house lanes houses on stilts, its sacred piece a wat (tiered red
+  and green roofs, gold finials, a golden chedi); Vietnam's old street ochre tube houses under curved terracotta with
+  silk lanterns, its new ones narrow tube houses of four to six storeys (balconies, plants, green shutters, blank
+  side walls), its house lanes garden houses, its sacred piece a pagoda (a three-door gate, a tiered tower);
+  `region: 'malaysia'` its old street pastel Straits shophouses over their five-foot ways (louvred shutters, clay tile),
+  its new ones concrete shoplots under great signboards, its house lanes terrace link houses, deep monsoon drains, its
+  sacred piece a mosque (a green dome, a minaret, a forecourt); `region: 'philippines'` (developing) its old street
+  stone-and-timber houses (capiz windows over the lane), its new ones bright hollow-block row houses (grilles,
+  sari-sari stores, corrugated roofs in red, green or blue), bungalows behind gates, tricycles and jeepneys, its sacred
+  piece a church on the town plaza (a bell tower, a monument); `region: 'indonesia'` (Javanese) its old street
+  painted kampung houses (a teras under genteng, potted plants on a low wall) cut by narrow gangs, its new ones ruko
+  behind folding gates (water tanks on their roofs), walled houses behind steel fences, motorbikes, warung carts and
+  angkot, its sacred piece a mosque under three pyramidal tiers (its serambi and bedug, a brick tower); `region: 'india'`
+  (developing) its old street havelis over their sandstone otlas (chhajjas, a jharokha, merlons) cut by gullies, its new
+  ones dukaans behind rolling shutters, kothis behind boundary walls, autos, scooters and cows in the lanes, its sacred
+  piece a mandir (a curving shikhara, a pillared mandapa, a stepped kund); `region: 'morocco'` (a medina) its old street
+  riads blank to their derbs (one carved door in a horseshoe arch under green tile), souk shops on their sills under
+  reed shades, its new ones blocks of flats crowded with satellite dishes, walled houses under bougainvillea, donkeys in
+  the lanes and petit taxis on its streets, its sacred piece a mosque of the Maghreb (a sahn and fountain, green-tiled
+  naves, a square minaret with its lantern and golden balls); `region: 'egypt'` (the old city of a Cairo and the
+  informal city round it) its old houses with a ground storey of ablaq and mashrabiyas out over the lane, blocks of five
+  to nine storeys of bare red brick in a concrete frame, satellite dishes and dovecotes on their roofs, tuk-tuks, donkeys
+  and white microbuses, its sacred piece a Mamluk mosque (an ablaq front, a carved tomb dome, a minaret of tiers); `S` a shrine (its torii
+  where its lane meets it, its approach, lanterns, hall and grove); `R` a road through the paddies; `F` paddies. Every
+  two neighbouring lane pieces JOIN, a piece's lane its joins' shape (a straight, a bend, a tee, a crossing; a shrine
+  joins one neighbour), its rows of lots turning its corners, narrow roji between them back to the terraced paddies;
+  curve mirrors on a contemporary junction's corners; a lane leaving the layout runs on to the frame's edge, a PORT (`geotown.ports`, as a geotown's perimeter streets);
+  concrete poles and their wires (`wires: false` hides them); its laws its principles' (`open-within`, `sun-side`,
+  `lane-shared`, `no-lawn`, `built-up`, `clear`, `field-edge`, `joined`, `sacred-in-reach`). A geocity lays one in a
+  neighbourhood (`geotowns: { D3: { plan: 'machi', layout? } }`, fitted when no layout is given). The answer's `geotown` carries the ledger (every surface's square metres, the buildings' by use), the
   segments, the ports and the laws;
   `show: 'geocity'` a METRO on the cube's own land, its major streets first (geocity/): a spine through its core's
   seat and arterials stepped out from it, tight at the core and looser outward, carving its neighbourhoods; each in a
@@ -303,6 +361,7 @@ A cube that names no domains offers one per terrain and one per interior.
   (scaffolding, a crane, hoarding, barriers), parked or vacant; `civic` the places it keeps (`{ worship, cemetery: { <ring>: share }, faiths: { church, mosque, temple }, block }`, or `false`: a church, mosque or temple from the city library on a railed forecourt, a cemetery in its rows); its highways laid in corridors clear of every block; `shops` (as a geotown's) its rows of shops along its main streets and its neighbourhoods' edges walked into, each bay a store behind its own door and a stoop up from its walk (a `shop` anchor each; shops of one size share one inside; a shop on a pad high over its walk has its floor sunk under the pad, `store.sink`), a geotown composed in taking it too; `geotowns` the geotown composed in at any grain, anywhere:
   `{ 'D3': true | { neighbourhood: 'annex' } }` a neighbourhood laid by it (fitted by its ring), `{ 'D3.2.1': true |
   { segment: 'main-street' } }` one block laid by its segment, filled and cropped to the block, all on the metro's land;
+  `{ 'D3': { plan: 'machi', layout? } }` a machi in a neighbourhood (the geotown's `plan`), its ports meeting the metro;
   `metro` a card (`lakeshore`, a Toronto by
   its lake; `harbour-island`; `{ from, …changes }`), the rest its settings over it. `evoke` how it is told: `metro`
   (the default, every block to scale), `skyline` (its tall buildings and its water), `neighbourhood` (`at` one, by

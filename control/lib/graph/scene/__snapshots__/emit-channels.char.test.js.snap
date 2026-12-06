@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > action-hero emits byte-identically 1`] = `"56762ef7953a2a5f6484671d116c05c923f81d331b419b6ed594f29f76490997"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > action-hero emits byte-identically 1`] = `"50384904eac8b6ed8e2f2de9401a54ad5a4a04d4a2bba8734b3d7250516992b5"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > ao emits byte-identically 1`] = `"1c598d28f72423821692cf7aa1cfdc4720c29c01a5d223600d14f28e7891faf3"`;
 
@@ -14,9 +14,9 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > board emits byte-identically 1`] = `"fe9d9c89f42f12d56e357d7ecf78bf851170377fd06428bc10c937c24408fbeb"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > brawl emits byte-identically 1`] = `"a5f1e10a8f76a33bd152dba602ebb8d7f2c0cdddbea3e924f16ba836ec2bfbb3"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > brawl emits byte-identically 1`] = `"020fb7eca42fd893520109f062d0802c19dab1e886965bf5c25ed53aa6ac675a"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > briefing emits byte-identically 1`] = `"9d2c23bae734a3e24254c8fa8be426fb76d820c46aec96506e3b1956de3c7f81"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > briefing emits byte-identically 1`] = `"96decb513782654427b9dc4bf3063220dd4cf20a1042ed5f0ec42a351ac144e8"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > broadcasts emits byte-identically 1`] = `"4506d7ce82968e01ba7503ee5ef8509c225f46c3d00fb5b6aa9790c00cad47e3"`;
 
@@ -24,9 +24,9 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > capture-bare emits byte-identically 1`] = `"1e52c7d0685ee571c7601e4c807f2192790ef013936b145bc1e37c5c862c3d48"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > capture-controllable emits byte-identically 1`] = `"1199ba19e35ab778afcb65de1869c37e6a7ced2e3c712255dba475557419f144"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > capture-controllable emits byte-identically 1`] = `"9621df59455b728ea7ce9022a7e70da78628ed29a98080d6e3ca69f116e498d1"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > cast-shadows emits byte-identically 1`] = `"ec85763b28bad91d6efa652f46a7ca21aefc0727ec4f86d6500c6aa33f8c3f53"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > cast-shadows emits byte-identically 1`] = `"d6781d2600b677d73cb91996ec8e2d48689df051aa25196b33708d04e395ce00"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > cdn emits byte-identically 1`] = `"a77299f8a00b909cbd3482977669eb11895c1eb3e6f332b72fdecc2174293899"`;
 
@@ -34,17 +34,17 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > comets emits byte-identically 1`] = `"f5796a38b215c7faa6ec992d150afab2523e43edd7c8977f2cefb3215d2c4fd6"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable emits byte-identically 1`] = `"31746c2294d32f618eee7e0d92fcc6506134bb8e38a883a13e8ef1e0a61684c6"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable emits byte-identically 1`] = `"1ede2ee9950c94874b1929cf7f0aff1ae1fccce0c896368328fdf995534aef98"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-figure emits byte-identically 1`] = `"7d0ffc64927e97de2369e6ec4e1e2ae30d15e0025f8edfc565378e74f6e3fc81"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-figure emits byte-identically 1`] = `"7b669e3fd0e209e374f5c0751f778a82cea54f7d918ca383d87b9a3849854bdf"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-hangar emits byte-identically 1`] = `"c728d1a8ff7a4b1b72f4e28a89578ca0379629eda2e74c46f32e87a72ebec337"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-hangar emits byte-identically 1`] = `"850b77fd966a10527f3b9fb4e72b614e6a1019dd1e25cd2ab619fd539b489b8b"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-lock emits byte-identically 1`] = `"09dbb8926c044deb27dd2826638f0e91c7ed248079396df5628465746b0d07fe"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-lock emits byte-identically 1`] = `"aaab3bc5e0745dbf13a0770d62b14ff9c4b8abd68db219a99714094b9a11800a"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-shadows emits byte-identically 1`] = `"5648c1b8196a09f88698618eefde02b91ff452dc8b61e1bb65dadf74a7f725b3"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-shadows emits byte-identically 1`] = `"3fc1a355757e1f87de7c9b57fd4d3fe564771a33672f8089c702128d3e204a11"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-smoke emits byte-identically 1`] = `"c0298b51e7c9f31083641c9a45c8e26a64c0f28c34dd2caae2e73ec03ed69345"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > controllable-smoke emits byte-identically 1`] = `"fb17f59e3f8c38c734108ab96cdf0b67a7d064ba1c8cee726d59c5c3e4c9567d"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > court emits byte-identically 1`] = `"8026850a42a3b5ed1f7dcd96e2bdc4c48e5c6144e5e89cf02c90c35432027a26"`;
 
@@ -78,29 +78,29 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > fog-effects emits byte-identically 1`] = `"4431a5c0febb3c9bc16a8a57a91300095b7c4c203dd67b9e6fbdd48f53f8c2a4"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > fx emits byte-identically 1`] = `"6284250119d679d33b565b14a61da4f44b9739ab29a5e45650277cda0f3977c9"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > fx emits byte-identically 1`] = `"5ec5bad75d2b2e3137d1e720dd105bee775a80c778ded45499b0a3803b6714c8"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > game emits byte-identically 1`] = `"528c89e1b05deaad5bb27fa0de9eaf34a6866d34d3c288decb6637439a6b620e"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > game emits byte-identically 1`] = `"56dc46413ff39e4d9d4253c9c969ca58f254d92298ae5e9ed0eed4da393559f9"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > groups-cutaway emits byte-identically 1`] = `"8d3f772241102c6adce32c0b315e1655d63c200ca4b771ce702b3a028152a5c9"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > heat-sphere emits byte-identically 1`] = `"e0a861ab63fff7eeaf6e0574fc5b3ebed9588a8ed027c4015e01b908d84e0c9a"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > holo emits byte-identically 1`] = `"dd716c11be5f782cb5fb3823e878428db75e41fc058898bf5a0cd8f1d0bd5f72"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > holo emits byte-identically 1`] = `"0e093bfafb36a092cc00a9496eaee1e833067db3db9a53da8acaca10ed844f8e"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > innings emits byte-identically 1`] = `"52fd4495fba3cd270631cd0b22d9bfbb3478c4e01b33439222608413003de770"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > kitchen-sink emits byte-identically 1`] = `"fed38e69ac4a6b28dd7ee7129d89a7f81b3b192f47397ef222d34071481941a2"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > kitchen-sink emits byte-identically 1`] = `"9e3e7ba7385af1438309bd854ac120e34164a457f5a635ea5029214a257bc721"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > kitchen-sink-capture emits byte-identically 1`] = `"75a02b9ff16904d86bc7591be334a3bfead7c53253fe71677bca749bb83aadaf"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > kitchen-sink-capture emits byte-identically 1`] = `"3aaadb0698726ded4fde2c2f2e68196d08372aa0d11931d41eb2d8b65ae0a4eb"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > lesson emits byte-identically 1`] = `"3ff85108932c5c43bb107b61e158598ff4e462f592b7189378ec10ec01072a93"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > lesson emits byte-identically 1`] = `"8cca05379eeac35f9f14f8be91e3a99d129369b1f11be28a74e4831ce2ea3481"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > liquid-sheet emits byte-identically 1`] = `"90f6d79e56b4224181a8b50a4a6e707cd943377759d6397345c47c0d3994a43f"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > live-shadows-actors emits byte-identically 1`] = `"0dd06222be79a08e3139a4f6c4afdda187f15958cc59433ee842f21823a81cf5"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > live-shadows-actors emits byte-identically 1`] = `"73ab882c4617323b141b9c81e3653a33a3409287d23395db0f1afce9bb5aefc3"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > live-shadows-both emits byte-identically 1`] = `"7e904fba3a38fd51c6782b46b84b6ae8b1d9d23b983ef7684c089d1a26489042"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > live-shadows-both emits byte-identically 1`] = `"60ca30e7136ca61d6e390a9e6cdfac8b25a4f719b4d22fd8a347cf9a62b81446"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > live-shadows-hour emits byte-identically 1`] = `"9a5d6640bb373aa74e67cdc00e0b28d1ee58bc32a171f4fc353dfb942160fbcf"`;
 
@@ -112,7 +112,7 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > metal-damascus emits byte-identically 1`] = `"242c8a8aa8a8b4643f38748c6c88f07b2aaf80911f9d86d541f571b3797abf56"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > mission emits byte-identically 1`] = `"2b4d0fa1769caf9b88de146c14ca9ef64b2bf2780e5dbbcb23b316cf2c236325"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > mission emits byte-identically 1`] = `"44ae51e364bd75e168db87502dfd85d1e4324c976c7205eb216e51d044ffdd12"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > movers emits byte-identically 1`] = `"81724fb085f6305f35aa87891114ec2341bd88c9ab3b8de15f366110c9a98389"`;
 
@@ -132,13 +132,13 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > repeats emits byte-identically 1`] = `"70e7d765a1abd5d23c16eb887fb10b372532b38792410d139c9f48b805d63d53"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > seat-lobby emits byte-identically 1`] = `"29b7c46eda60761b2e1feb2d0e18378a64714b2ab1b06b046420ae91a6ec14d7"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > seat-lobby emits byte-identically 1`] = `"a0cb8db91c3850ec06eb01f01ab54e18ab008e16a116eded5ee5f118c1cb542d"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > shallows emits byte-identically 1`] = `"08c8e5edb54fdcb767e70270999c1e6b4df4004ae58016beed2bb1ba7d39b38d"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > shoot emits byte-identically 1`] = `"0f593d05323c05ddb453fe0ebe617ce07e08908935bb387a9c5a637ee88945c8"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > shoot-live emits byte-identically 1`] = `"487351758c8202a2584d537b20eb450d8d304711d6a3daf8329f88717e78a687"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > shoot-live emits byte-identically 1`] = `"6231eafe407b5da90321625be580652af8b0dab6e57235f043a9c01367622b0b"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > shoot-set emits byte-identically 1`] = `"f339b44504e97c56a5cc254db2ab92023653649fc178bff1eb2c2efcf557ce0a"`;
 
@@ -162,9 +162,9 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > toon-ink emits byte-identically 1`] = `"cc64c40f3ffbec2d5e161acc62d47d9a88395a14411afef7fee78d8afa5cb98b"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > toon-ink-controllable emits byte-identically 1`] = `"bac30bf68d6162c83c4b3f5d456965696c28f5a99ff1b7614d10082b32b25fb8"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > toon-ink-controllable emits byte-identically 1`] = `"f60b956d8699b2996d620a5d18fdd0c3cb192f9e2290c7a872c6ba3779f6ee91"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > toon-ink-fx emits byte-identically 1`] = `"58e1dc0275caed29a52856f7d98080883f795640709b3b1b9f661b0f4929cbc6"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > toon-ink-fx emits byte-identically 1`] = `"5027464224de7009d8e7c54bcf4b31361fd7114f4d49f175e07851ef3d1617b7"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > tracers emits byte-identically 1`] = `"f5a90124e7bba66aa8777498959fdc59d4785ce6869a57b99d0a8a78dad77921"`;
 

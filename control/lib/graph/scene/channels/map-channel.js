@@ -33,7 +33,7 @@ export function mapSpec(M) {
   ] };
   return withIdioms({
     screens: { map: screen },
-    hud: { use: 'hud', children: [...(M.corner ? [{ use: 'radar-corner', props: { shapes: B('shapes'), markers: B('near'), focus: B('you'), heading: B(M.corner === 'follow' ? 'heading' : 'north'), zoom: M.zoom } }] : []),
+    hud: { use: 'hud', children: [...(M.corner ? [{ use: 'radar-corner', props: { shapes: B('shapes'), markers: B('radar'), focus: B('you'), heading: B(M.corner === 'follow' ? 'heading' : 'north'), zoom: M.zoom, label: B('dist') } }] : []),
       // (a planned map's SPOTTING, `names`: the place looked at named under the reticle, its distance, and what P does)
       ...(M.names ? [{ use: 'region', props: { at: 'center', variant: 'bare' }, when: B('spotOn'), children: [{ use: 'stack', props: { align: 'center', gap: 'tight' }, children: [{ use: 'text', props: { value: B('spot'), role: 'label' } }, ...(M.pins ? [{ use: 'text', props: { value: B('spotHint'), role: 'caption' } }] : [])] }] }] : [])] },
   });
@@ -49,7 +49,24 @@ const MAP_CSS = '.moj-map{position:absolute;inset:0;pointer-events:none;z-index:
   // beside it names the rest)
   + '.moj-map .mana-map,.moj-map .mana-map-plane,.moj-map .mana-map-shape[data-kind=land]{background:color-mix(in srgb,var(--mana-panel) 88%,#000)}'
   + '.moj-map .mana-map-shape[data-kind=water]{background:color-mix(in srgb,var(--mana-shield) 42%,var(--mana-panel))}'
-  + '.moj-map .mana-map-mark:not([data-kind=goal]):not([data-you=yes])>.mana-caption{display:none}';
+  + '.moj-map .mana-map-mark:not([data-kind=goal])>.mana-caption{display:none}'
+  // WHERE YOU ARE AND WHERE YOU ARE GOING, found at a glance: you larger, a ring pinging out from you; the goal larger,
+  // its words over it (yours never written: the ring says it), its distance on the radar; north on the radar's rim
+  + '.moj-map .mana-map-mark[data-you=yes]{z-index:4}.moj-map .mana-map-mark[data-you=yes]>.mana-map-glyph{zoom:1.3;filter:drop-shadow(0 0 1px var(--mana-panel)) drop-shadow(0 0 2px var(--mana-panel))}'
+  + '.moj-map .mana-map-mark[data-you=yes]::before{content:"";position:absolute;left:50%;top:50%;width:calc(46 * var(--mana-du));height:calc(46 * var(--mana-du));margin:calc(-23 * var(--mana-du)) 0 0 calc(-23 * var(--mana-du));border-radius:50%;border:2px solid var(--mana-accent);opacity:0;animation:moj-map-ping 1.8s ease-out infinite;pointer-events:none}'
+  + '@keyframes moj-map-ping{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.25);opacity:0}}'
+  + '.moj-map .mana-map-mark[data-kind=goal]{z-index:3;flex-direction:column-reverse}.moj-map .mana-map-mark[data-kind=goal]>.mana-icon{zoom:1.45;filter:drop-shadow(0 0 1px var(--mana-panel)) drop-shadow(0 0 2px var(--mana-panel))}'
+  + '.moj-map .mana-map-mark[data-kind=goal]>.mana-caption{font-weight:700;color:var(--mana-ink)}'
+  + '.moj-map .mana-map-mark[title=N]{color:var(--mana-ink);opacity:.85}.moj-map .mana-map-mark[title=N]>.mana-icon{border:0;background:none;font-weight:800;font-size:calc(15 * var(--mana-du))}'
+  // (the radar a size larger, its distance a pill at its foot, and lifted clear of a health strip under it)
+  + '.moj-map .mana-map[data-size=corner]{width:calc(290 * var(--mana-du))!important;height:calc(290 * var(--mana-du))!important}'
+  + '.moj-map .mana-map[data-size=corner]{clip-path:none!important;overflow:visible!important}.moj-map .mana-map[data-size=corner]>.mana-map-frame{clip-path:circle(50% at 50% 50%)}'
+  + '.moj-map .mana-map[data-size=corner]>.mana-caption{left:50%;bottom:0;transform:translate(-50%,55%);z-index:5;padding:calc(2 * var(--mana-du)) calc(9 * var(--mana-du));border-radius:999px;background:color-mix(in srgb,var(--mana-panel) 88%,transparent);color:var(--mana-accent);font-weight:700;white-space:nowrap}'
+  + 'body:has(.mana-root[data-hud=yes] .mana-place[data-at=bottom-left] .mana-bar) .moj-map .mana-place[data-at=bottom-left]{transform:translateY(calc(-84 * var(--mana-du)))}'
+  // (a mark and the radar's words in the stage's units: the map is a size container, so mana's unit, the container's
+  // height over 1080, measured them by the map and shrank them with it, to specks on the radar)
+  + '.moj-map .mana-map-mark,.moj-map .mana-map>.mana-caption{--mana-du:calc(100vh / 1080 * var(--mana-k))}'
+  + '.moj-map .mana-map[data-size=corner] .mana-map-mark[data-kind=poi]:not([title=N])>.mana-icon{zoom:.8;opacity:.85}';
 
 // (a planned map's places named on the opened map, `names`: its blocks are few and their names are the map)
 const NAMES_CSS = '.moj-map.open .mana-map-mark[data-kind=poi]>.mana-caption{display:block}'
@@ -62,7 +79,7 @@ const ONE_RADAR_CSS = '.moj-hg .mana-place[data-at=bottom-right]{display:none!im
 export function mapPage(M, ui, spec, css) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.className = 'moj-map'; (document.getElementById('wrap') || document.body).appendChild(root);
-  const S = { map: { shapes: M.shapes, all: M.markers, near: [], you: { x: 0.5, y: 0.5 }, focus: { x: 0.5, y: 0.5 }, heading: 0, north: 0, zoom: 1, view: M.views[0], key: M.key } };
+  const S = { map: { shapes: M.shapes.filter((m) => !m.when), all: M.markers.filter((m) => !m.when), near: [], radar: [], dist: '', you: { x: 0.5, y: 0.5 }, focus: { x: 0.5, y: 0.5 }, heading: 0, north: 0, zoom: 1, view: M.views[0], key: M.key } };
   const rt = ui.runtime(spec, { read: (p) => ui.readPath(S, p), act: function () {}, now: () => performance.now() / 1000 });
   // (its legend says the keys that work it)
   rt.glyphs({ keys: { tabNext: 'V', up: '+', down: '−', back: 'M', left: '← ↑', right: '→ ↓', accept: 'P' } }); rt.input('keys');
@@ -94,6 +111,65 @@ export function mapPage(M, ui, spec, css) {
     window.__mojPins = PN.list.map((q) => q.slice()); sig = ''; read();
   }
   const reach = 1 / (2 * M.zoom) * 1.45;   // what the corner can show round the pilot, its corners included
+  const gated = M.markers.some((m) => m.when || m.unless) || M.shapes.some((m) => m.when || m.unless);
+  // THE ROUTE: the way to where the guide points, along the streets (the ground the map's roads and walks lay, less its
+  // blocks, lots, parks, buildings and water: a grid of RN a side), drawn on the radar and the map as `route` shapes. The
+  // ways from every cell to the goal are found once a goal (a breadth-first field); each read walks it down from her,
+  // keeping straight where it can, its turns the route's corners
+  const RN = 256, RT = { walk: null, key: '', field: null, shapes: [], sig: '' };
+  function walkable() {
+    if (RT.walk) return RT.walk;
+    const W8 = new Uint8Array(RN * RN), on = (q) => [q.x, q.y, q.w, q.h].every(isFinite);
+    const fill = (q, v) => { const i0 = Math.max(0, Math.ceil(q.x * RN - 0.5)), i1 = Math.min(RN - 1, Math.floor((q.x + q.w) * RN - 0.5)), j0 = Math.max(0, Math.ceil(q.y * RN - 0.5)), j1 = Math.min(RN - 1, Math.floor((q.y + q.h) * RN - 0.5)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) W8[j * RN + i] = v; };
+    const ways = M.shapes.filter((q) => (q.kind === 'road' || q.kind === 'walk') && on(q));
+    if (ways.length) ways.forEach((q) => fill(q, 1)); else W8.fill(1);
+    M.shapes.forEach((q) => { if (['block', 'building', 'lot', 'park', 'water'].indexOf(q.kind) >= 0 && on(q)) fill(q, 0); });
+    return (RT.walk = W8);
+  }
+  // (the walkable cell nearest a point of the map, within a few cells: a door or a kerb stands at a block's edge)
+  function cellOf(x, y) {
+    const W8 = walkable(), ci = Math.min(RN - 1, Math.max(0, Math.floor(x * RN))), cj = Math.min(RN - 1, Math.max(0, Math.floor(y * RN)));
+    for (let r = 0; r <= 10; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+      const i = ci + di, j = cj + dj;
+      if (i >= 0 && j >= 0 && i < RN && j < RN && W8[j * RN + i]) return j * RN + i;
+    }
+    return -1;
+  }
+  function route(you, goal) {
+    if (!goal) { RT.key = ''; RT.field = null; return []; }
+    const key = goal.x + ',' + goal.y;
+    if (key !== RT.key) {
+      RT.key = key; RT.field = null;
+      const W8 = walkable(), g = cellOf(goal.x, goal.y);
+      if (g >= 0) {
+        const F = new Int32Array(RN * RN).fill(-1), Q = new Int32Array(RN * RN); let h = 0, t = 0;
+        F[g] = 0; Q[t++] = g;
+        while (h < t) { const c = Q[h++], i = c % RN, j = (c - i) / RN, d = F[c] + 1; if (i > 0 && W8[c - 1] && F[c - 1] < 0) { F[c - 1] = d; Q[t++] = c - 1; } if (i < RN - 1 && W8[c + 1] && F[c + 1] < 0) { F[c + 1] = d; Q[t++] = c + 1; } if (j > 0 && W8[c - RN] && F[c - RN] < 0) { F[c - RN] = d; Q[t++] = c - RN; } if (j < RN - 1 && W8[c + RN] && F[c + RN] < 0) { F[c + RN] = d; Q[t++] = c + RN; } }
+        RT.field = F;
+      }
+    }
+    const F = RT.field, s0 = F ? cellOf(you.x, you.y) : -1;
+    // (none where it cannot be reached, nor where she all but stands on it)
+    if (s0 < 0 || F[s0] < 4) return [];
+    const pts = [s0], steps = [1, -1, RN, -RN];
+    let c = s0, dir = 0;
+    for (let n = 0; F[c] > 0 && n < RN * 4; n++) {
+      const i = c % RN, ok = (k) => { const q = c + k; return !((k === 1 && i === RN - 1) || (k === -1 && i === 0) || q < 0 || q >= RN * RN) && F[q] === F[c] - 1; };
+      const k = dir && ok(dir) ? dir : steps.find(ok);
+      if (!k) break;
+      if (k !== dir && c !== s0) pts.push(c);
+      dir = k; c += k;
+    }
+    pts.push(c);
+    const hw = 0.75 / RN, cx = (q) => ((q % RN) + 0.5) / RN, cy = (q) => (Math.floor(q / RN) + 0.5) / RN, out = [];
+    for (let n = 1; n < pts.length; n++) {
+      const ax = cx(pts[n - 1]), ay = cy(pts[n - 1]), bx = cx(pts[n]), by = cy(pts[n]);
+      out.push({ kind: 'route', x: r4(Math.min(ax, bx) - hw), y: r4(Math.min(ay, by) - hw), w: r4(Math.abs(bx - ax) + 2 * hw), h: r4(Math.abs(by - ay) + 2 * hw) });
+    }
+    return out;
+  }
+  const far = (d) => (d < 1000 ? Math.max(5, Math.round(d / (d < 100 ? 5 : 10)) * (d < 100 ? 5 : 10)) + ' m' : (d / 1000).toFixed(1) + ' km');
   function read() {
     const C = window.__mojCtrl, W = C && C.world, me = W && W.pilotId ? W.byId[W.pilotId] : null;
     if (!me) return;
@@ -103,14 +179,24 @@ export function mapPage(M, ui, spec, css) {
     const heading = Math.round(((90 - me.transform.heading * 180 / Math.PI) % 360 + 360) % 360 / 2) * 2;
     const GV = window.__mojGuide && window.__mojGuide.view ? window.__mojGuide.view() : null, goal = GV && GV.goal ? GV.goal : null;
     const moving = [{ x: you.x, y: you.y, you: true, heading, kind: 'self', label: 'You' }];
-    if (goal) moving.push({ x: r4(X(goal.at[0])), y: r4(Y(goal.at[1])), kind: 'goal', icon: M.icons.goal, label: goal.say });
+    const gd = goal ? Math.hypot(goal.at[0] - p[0], goal.at[1] - p[1]) : 0, dist = goal ? far(gd) : '';
+    if (goal) moving.push({ x: r4(X(goal.at[0])), y: r4(Y(goal.at[1])), kind: 'goal', icon: M.icons.goal, label: goal.say + ' · ' + dist });
     // (a planned map's, `foes`: the foes awake about her, as the grammar's scope showed them, gameworld/radar.js; on her
     // horse, her side is her own)
     if (M.foes) { const side = ((me.riderId && W.byId[me.riderId]) || me).team; for (const e of W.entities) { if (!e || e === me || e.id === me.riderId || !e.transform || e.isCamera || e.dormant || e.downed || e.gone || !e.team || e.team === side || !e.body || !e.body.hittable) continue; moving.push({ x: r4(X(e.transform.pos[0])), y: r4(Y(e.transform.pos[1])), kind: 'foe', label: 'A foe', named: false }); } }
-    if (M.cars) for (const e of W.entities) { if (!e.mount || !e.mount.cab || e.gone || e === me || !e.mount.pool) continue; moving.push({ x: r4(X(e.transform.pos[0])), y: r4(Y(e.transform.pos[1])), kind: 'poi', icon: M.icons.car, label: 'A car', named: false }); }
+    // (the cars to be had: the few nearest her, never every one parked in the city, which buries the map)
+    if (M.cars) { const cs = []; for (const e of W.entities) { if (!e.mount || !e.mount.cab || e.gone || e === me || !e.mount.pool) continue; const d = Math.hypot(e.transform.pos[0] - p[0], e.transform.pos[1] - p[1]); if (d <= 160) cs.push([d, e]); } cs.sort((a, b) => a[0] - b[0]); for (const [, e] of cs.slice(0, 6)) moving.push({ x: r4(X(e.transform.pos[0])), y: r4(Y(e.transform.pos[1])), kind: 'poi', icon: M.icons.car, label: 'A car', named: false }); }
     if (M.pins) { PN.list.forEach((q, i) => moving.push({ x: r4(X(q[0])), y: r4(Y(q[1])), kind: 'item', icon: 'pin', label: 'Pin ' + (i + 1) })); if (open && PN.cursor) moving.push({ x: r4(X(PN.cursor[0])), y: r4(Y(PN.cursor[1])), kind: 'goal', icon: 'plus', label: 'P: pin here' }); }
-    const all = M.markers.concat(moving.slice(1), [moving[0]]);
+    // (a level disclosed as it is earned, gameworld/unlocks.js: a mark waits on its bus var, `when`, and goes on another,
+    // `unless`; a map with neither shows all it has, as it always did)
+    const V = window.__mojBus && window.__mojBus.state ? window.__mojBus.state.vars || {} : {}, seen = (m) => (!m.when || Number(V[m.when]) >= 1) && !(m.unless && Number(V[m.unless]) >= 1);
+    const marks = gated ? M.markers.filter(seen) : M.markers, shapes = gated ? M.shapes.filter(seen) : M.shapes, gk = gated ? M.markers.map((m) => (seen(m) ? 1 : 0)).join('') + M.shapes.map((m) => (seen(m) ? 1 : 0)).join('') : '';
+    const all = marks.concat(moving.slice(1), [moving[0]]);
     const near = all.filter((m) => m.you || m.kind === 'goal' || (Math.abs(m.x - you.x) < reach && Math.abs(m.y - you.y) < reach));
+    // (the radar's own marks: the goal past its rim held on the rim, the way it lies; north on the rim too)
+    const rim = 0.42 / M.zoom, onRim = (m) => { const dx = m.x - you.x, dy = m.y - you.y, L = Math.hypot(dx, dy); return L <= rim ? m : { ...m, x: r4(you.x + dx / L * rim), y: r4(you.y + dy / L * rim) }; };
+    const radar = [{ x: you.x, y: r4(you.y - rim), kind: 'poi', icon: 'N', label: 'N', named: false }].concat(near.filter((m) => !m.you).map((m) => (m.kind === 'goal' ? onRim(m) : m)), [moving[0]]);
+    const way = route(you, goal ? { x: r4(X(goal.at[0])), y: r4(Y(goal.at[1])) } : null), wsig = way.length + ':' + (way.length ? way[0].x + ',' + way[0].y + ',' + way[0].w + ',' + way[0].h : '');
     // (what she looks at: the place whose bearing is nearest the camera's line, inside a narrow cone, never one at her feet)
     let spot = '', hint = '';
     PN.spot = null;
@@ -130,11 +216,13 @@ export function mapPage(M, ui, spec, css) {
         hint = PN.list.some((q) => Math.hypot(q[0] - best.q.at[0], q[1] - best.q.at[1]) <= PN.near) ? 'P  lift the pin' : 'P  pin it';
       }
     }
-    const view = M.views[vi], cur = M.pins && open && PN.cursor ? { x: r4(X(PN.cursor[0])), y: r4(Y(PN.cursor[1])) } : null, focus = view === 'follow' || zoom > 1 ? cur || you : { x: 0.5, y: 0.5 };
-    const next = JSON.stringify([you, heading, near.length, all.length, view, zoom, goal && goal.at, cur, M.pins ? PN.list.length : 0, spot, hint, M.foes ? moving.filter((m) => m.kind === 'foe').map((m) => [Math.round(m.x * 400), Math.round(m.y * 400)]) : 0]);
+    // (zoomed in from above, the map follows her but never past its own edge)
+    const view = M.views[vi], cur = M.pins && open && PN.cursor ? { x: r4(X(PN.cursor[0])), y: r4(Y(PN.cursor[1])) } : null, f0 = view === 'follow' || zoom > 1 ? cur || you : { x: 0.5, y: 0.5 };
+    const edge = (v) => Math.min(1 - 0.5 / zoom, Math.max(0.5 / zoom, v)), focus = view === 'plan' && zoom > 1 ? { x: r4(edge(f0.x)), y: r4(edge(f0.y)) } : f0;
+    const next = JSON.stringify([gk, you, heading, near.length, all.length, view, zoom, goal && goal.at, dist, wsig, cur, M.pins ? PN.list.length : 0, spot, hint, M.foes ? moving.filter((m) => m.kind === 'foe').map((m) => [Math.round(m.x * 400), Math.round(m.y * 400)]) : 0]);
     if (next === sig) return;
     sig = next;
-    S.map = { shapes: M.shapes, all, near, you, focus, heading, north: 0, zoom: view === 'follow' ? Math.max(zoom, M.zoom / 2) : zoom, view, key: M.key, ...(M.names ? { spot, spotHint: hint, spotOn: !!spot } : {}) };
+    S.map = { shapes: way.length ? shapes.concat(way) : shapes, all, near, radar, dist, you, focus, heading, north: 0, zoom: view === 'follow' ? Math.max(zoom, M.zoom / 2) : zoom, view, key: M.key, ...(M.names ? { spot, spotHint: hint, spotOn: !!spot } : {}) };
   }
   function show(on) {
     if (on === open) return;

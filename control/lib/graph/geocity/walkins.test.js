@@ -33,6 +33,14 @@ describe('the city\'s walk-ins', () => {
     expect(() => readGeocity({ ...GEOCITY, enter: ['casino'] })).toThrow(/enter is a list/);
   });
 
+  it('a city played wider (`round: 2`): what its own neighbourhood cannot host stands on the played block nearest it; unasked, dropped', () => {
+    const b = (id, rect, kind = 'midrise') => ({ id, rect, kind });
+    const blocks = [b('A', [0, 0, 40, 40]), b('M', [50, 0, 90, 40]), b('R', [200, 0, 240, 40]), b('S', [400, 0, 440, 40]), b('T', [260, 0, 300, 40], 'park')];
+    expect(pickWalkins(blocks, ['A', 'M'], ['arcade', 'library']).map((x) => x.use)).toEqual(['arcade']);
+    const got = pickWalkins(blocks, ['A', 'M'], ['arcade', 'library'], [], ['R', 'S', 'T']);
+    expect(got.map((x) => `${x.use}:${x.block.id}`)).toEqual(['arcade:M', 'library:R']);
+  });
+
   const P = assembleGeocityScene(city({ ...GEOCITY, enter: ['arcade', 'library'] }));
   const A = (P.anchors ?? []).filter((a) => a.kind === 'walkin');
 

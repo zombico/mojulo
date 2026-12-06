@@ -1,0 +1,28 @@
+{
+  "kind": "geocube",
+  "cube": {
+    "from": "island-noon",
+    "palette": {
+      "intent": "stucco, terracotta and a hard sun",
+      "key": "high",
+      "heat": 0.6,
+      "weight": -0.3,
+      "activity": 0.3,
+      "scheme": "complementary",
+      "hues": {
+        "sky": 232,
+        "rock": 72,
+        "soil": 38,
+        "ground": 118,
+        "foliage": 132,
+        "accent": "#3a80d0"
+      },
+      "seed": 1206282997
+    }
+  },
+  "show": "geocity",
+  "hour": "dusk",
+  "geocity": {
+    "metro": "harbour-island"
+  }
+}

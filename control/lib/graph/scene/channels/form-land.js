@@ -84,6 +84,7 @@ export function formLandScript(form0, flora = null, { capture = false, fights = 
   return `
 // --- the form render (gen-7): the land as material, lit by the cube's light (channels/form-land.js) ---
 (async function () {
+  window.__formReady = false;   // (until it has drawn: a level's warm watch waits for its land, channels/game.js warmWatch)
   const D = ${safeJson(form)}, __formMeshes = [];
   // (what was drawn before it keeps its look: the tone curve is the form's)
   const __formBefore = []; scene.traverse((o) => { if (o.material) __formBefore.push(o); });

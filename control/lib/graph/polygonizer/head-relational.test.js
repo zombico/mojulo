@@ -184,3 +184,24 @@ describe('the lateral periorbital fill (realistic laws 16, the `periorbital` rel
     for (const k of ['a', 'c', 'b']) { expect(L[k].x).toBeCloseTo(-R[k].x, 9); expect(L[k].y).toBeCloseTo(R[k].y, 9); expect(L[k].z).toBeCloseTo(R[k].z, 9); }
   });
 });
+
+describe('the flatter midface (realistic laws 22, the `midfaceFlat` relation)', () => {
+  // (the female pole: the procedure is one for either pole)
+  const rel = { ...RELATIONS, ...RELATION_POLES.female }, P = corePoints(rel);
+  const bead = (V, n) => V.find((w) => w.name === n);
+  it('adds nothing absent', () => {
+    expect(coreVajras(P, rel)).toEqual(coreVajras(P, { ...rel, midfaceFlat: 0 }));
+  });
+  it('thins the nasolabial pad and the fold\'s middle and sets them back, mirrored; their ends and every other mass kept', () => {
+    const V0 = coreVajras(P, rel), V1 = coreVajras(P, { ...rel, midfaceFlat: 1 });
+    for (const s of ['L', 'R']) {
+      const n0 = bead(V0, `nasolabial${s}`), n1 = bead(V1, `nasolabial${s}`), f0 = bead(V0, `fold${s}`), f1 = bead(V1, `fold${s}`);
+      n0.r.forEach((r, i) => expect(n1.r[i]).toBeLessThan(r)); expect(n1.c.y).toBeLessThan(n0.c.y); expect(n1.a).toEqual(n0.a); expect(n1.b).toEqual(n0.b);
+      expect(f1.r[1]).toBeLessThan(f0.r[1]); expect(f1.r[0]).toBe(f0.r[0]); expect(f1.r[2]).toBe(f0.r[2]); expect(f1.c.y).toBeLessThan(f0.c.y); expect(f1.b).toEqual(f0.b);
+    }
+    const rest = (V) => V.filter((w) => !/^(nasolabial|fold)[LR]$/.test(w.name));
+    expect(rest(V1)).toEqual(rest(V0));
+    const [L, R] = ['L', 'R'].map((s) => bead(V1, `nasolabial${s}`));
+    for (const k of ['a', 'c', 'b']) { expect(L[k].x).toBeCloseTo(-R[k].x, 9); expect(L[k].y).toBeCloseTo(R[k].y, 9); }
+  });
+});

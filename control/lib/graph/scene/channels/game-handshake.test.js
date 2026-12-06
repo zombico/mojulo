@@ -70,6 +70,17 @@ describe('the grace a level gives its shell', () => {
     expect(st.at).toBeGreaterThanOrEqual(1500);
   });
 
+  it('a level opened ahead behind the title is HELD: it waits for its init however long, never starting on its presets', () => {
+    // (the shell answers its ready with a hold, play-shell.js cfg.preload; the page's grace asks whether it is started or held)
+    const T = thread(), st = { started: null, held: false };
+    T.post(() => { awaitShell({ started: () => !!st.started || st.held, fallback: () => { st.started = 'presets'; }, now: T.now, later: T.later }); T.post(() => { st.held = true; }, T.now() + 1); }, 0);
+    T.run(60000);
+    expect(st.started).toBe(null);
+    const js = gameChannelScript({ levelRef: 'l', produces: { events: [] } });
+    expect(js).toContain("d.moj === 'game-hold') { window.__mojHeld = true; return; }");
+    expect(js).toContain('started: () => st.started || !!window.__mojHeld');
+  });
+
   it('the page runs this very source', () => {
     const js = gameChannelScript({ levelRef: 'l', produces: { events: [] } });
     expect(js).toContain(awaitShell.toString());

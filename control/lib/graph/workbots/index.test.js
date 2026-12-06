@@ -48,6 +48,20 @@ describe('the worker bots', () => {
     expect(F.parts.every(Boolean)).toBe(true);
     expect(F.workbot).toMatchObject({ card: id });
   });
+  it('the Drake stands VERTICAL and heavy at the bottom: taller than it is long, its volume low, its feet wider than its chest', () => {
+    const { buckets, height } = workbotFaces({ card: 'drake' }), all = [...buckets.values()].flat();
+    const xs = all.flatMap((f) => f.corners.map((c) => c[0])), ys = all.flatMap((f) => f.corners.map((c) => c[1]));
+    // (upright: taller than it is long, nose to tail)
+    expect(height).toBeGreaterThan(Math.max(...ys) - Math.min(...ys));
+    // (its weight low: the boxes' volume, centred under the middle of its height)
+    const boxes = WORKBOTS.drake.parts.filter((p) => p.kind === 'box'), vol = (p) => p.size[0] * p.size[1] * p.size[2];
+    const zc = boxes.reduce((a, p) => a + vol(p) * p.at[2], 0) / boxes.reduce((a, p) => a + vol(p), 0);
+    expect(zc).toBeLessThan(height * 0.5);
+    // (wider at its feet than at its chest)
+    const across = (z0, z1) => { const x = all.filter((f) => f.corners.every((c) => c[2] >= z0 && c[2] <= z1) && f.role !== 'metal').flatMap((f) => f.corners.map((c) => c[0])); return Math.max(...x) - Math.min(...x); };
+    expect(across(0, height * 0.12)).toBeGreaterThan(across(height * 0.6, height * 0.72));
+    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(height);
+  });
   it('its words are read and refused', () => {
     expect(readWorkbotSpec({ card: id })).toEqual({ card: id });
     expect(() => readWorkbotSpec({ card: 'nobody' })).toThrow(/card/);

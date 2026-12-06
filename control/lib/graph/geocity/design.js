@@ -38,7 +38,8 @@
  *                 `evokes` law holding it to the metro to scale (designed beside it, the same seed)
  *
  *   designGeocity(spec, { seed, field? }) → { spec, seed, metro, grammar, frame, land, seat, section, lines, crossings,
- *     regions (each its `streets`, `blocks`, `ledger`), graph, heights: { reach, nodes, storeysAt }, ledger, evoked?, laws }
+ *     regions (each its `streets`, `blocks`, `ledger`), graph, heights: { reach, nodes, storeysAt }, ledger, landmarks?, evoked?,
+ *     laws }   (`landmarks`: [{ id, block, scale }], the metro's, each on its core square, `scale` 1 at its real size)
  *     (`field`: (x, y) → metres, the natural ground in place of fall and hills)
  *   geocityLand(read, land, seed, field?) → { N, S, range }
  *
@@ -53,11 +54,12 @@ import { roadKinds, layoutOf } from './roads.js';
 import { townsOf, blockTownsOf } from './towns.js';
 import { isSoft } from './segments.js';
 import { streamOf } from '../city/plan/dice.js';
-import { highwaysOf, highwayLaws, highwayPlan, corridorHalf, rampsOf, RAMP } from './highways.js';
+import { highwaysOf, highwayLaws, highwayPlan, corridorHalf, rampsOf, diamondsOf, rampsLaw, RAMP } from './highways.js';
 import { waterfrontOf, waterfrontLaws } from './waterfront.js';
 import { terrainField } from '../terrain/terrain-field.js';
 import { profileStreets, climbLift } from '../geotown/profile.js';
 import { assignYards } from './fleets.js';
+import { landmarkMass } from '../city/plan/landmarks.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -133,6 +135,15 @@ export function geocityLand(T, land, seed = 1, field = null) {
 }
 
 // ── 2 the arterials ─────────────────────────────────────────────────────────────────────────────────────────
+/** A landmark's site in a neighbourhood: its footprint at its real size, ringed by the forecourt the library seats it in
+ *  (city/plan/landmarks.js), at the neighbourhood's middle, turned to its longer side; clipped to the neighbourhood. */
+function siteOf(id, rect) {
+  const m = landmarkMass(id, { x0: rect[0], y0: rect[1], x1: rect[2], y1: rect[3] });
+  const fw = (m.x1 - m.x0) / m.scale, fd = (m.y1 - m.y0) / m.scale, short = Math.min(fw, fd);
+  const ring = short >= 66 ? 22 : short / 3, cx = (rect[0] + rect[2]) / 2, cy = (rect[1] + rect[3]) / 2, hw = fw / 2 + ring + 0.5, hd = fd / 2 + ring + 0.5;
+  return [Math.max(rect[0], cx - hw), Math.max(rect[1], cy - hd), Math.min(rect[2], cx + hw), Math.min(rect[3], cy + hd)].map(r3);
+}
+
 /** The arterials along one axis: the spine at the seat, then stepped outward each way to the land's edge, each step
  *  rolled inside the rail at its distance from the seat on its own dice (`${axis}:${dir}:${i}`); a step that would leave
  *  a fringe under FRINGE of its rail's least is not taken (the last neighbourhood runs on to the land's edge). → [{ at, spine? }] sorted. */
@@ -197,7 +208,7 @@ export function designGeocity(spec = {}, { seed = 1, field = null } = {}) {
   // so no block is cut under or against the deck; the right-of-way's walks wide under it)
   for (const p of highwayPlan(M, { lines, water, seat, frame: { W, D } })) {
     // (a district with a dock, its highways driven: room each side for a ramp, highways.js RAMP)
-    const l = lines.find((x) => x.id === p.along), c = r3(corridorHalf(M.highways.lanes) + (T.dock ? RAMP.room : 0));
+    const l = lines.find((x) => x.id === p.along), c = r3(corridorHalf(M.highways.lanes) + (T.dock || T.ramps ? RAMP.room : 0));
     if (!l || l.half >= c) continue;
     Object.assign(l, { half: c, rect: l.axis === 'ns' ? [r3(l.at - c), land[1], r3(l.at + c), land[3]] : [land[0], r3(l.at - c), land[2], r3(l.at + c)] });
   }
@@ -280,6 +291,28 @@ export function designGeocity(spec = {}, { seed = 1, field = null } = {}) {
   // each one after the first drawn toward those already given; their blocks the industrial segments, blocks.js)
   for (const id of industryOf(regions, M, seed)) { const r = regions.find((x) => x.id === id); r.industrial = true; delete r.parkRect; }
   const Bs = blocksOf({ seed, metro: M, grammar: G, spec: T, regions, seat, heights: { storeysAt: Hs.storeysAt } });
+  // (its LANDMARKS, the metro's `landmarks`, in the order named: each of the library's on the core square nearest the seat
+  // that seats it largest; one no square holds at its real size given a site of its own in the core neighbourhood nearest
+  // the seat that does, its streets laid round it as round a park; the square kept, its kiosk and planting its landmark's)
+  const landmarks = [];
+  for (const id of M.landmarks ?? []) {
+    const fit = (q) => landmarkMass(id, { x0: q[0], y0: q[1], x1: q[2], y1: q[3] }).scale;
+    const near = (q) => Math.hypot((q[0] + q[2]) / 2 - seat[0], (q[1] + q[3]) / 2 - seat[1]);
+    const core = regions.filter((r) => r.ring === 'core' && !r.park && !r.geotown && !r.industrial);
+    const free = core.flatMap((r) => Bs[r.id].blocks).filter((b) => b.kind === 'square' && !b.landmark);
+    let at = free.sort((p, q) => fit(q.rect) - fit(p.rect) || near(p.rect) - near(q.rect))[0];
+    if (!at || fit(at.rect) < 1) {
+      const r = core.filter((x) => !x.parkRect && !x.landmark).sort((p, q) => fit(q.rect) - fit(p.rect) || near(p.rect) - near(q.rect))[0];
+      if (r && (!at || fit(r.rect) > fit(at.rect))) {
+        r.landmark = { id, rect: siteOf(id, r.rect) };
+        Bs[r.id] = blocksOf({ seed, metro: M, grammar: G, spec: T, regions: [r], seat, heights: { storeysAt: Hs.storeysAt } })[r.id];
+        at = Bs[r.id].blocks.find((b) => b.landmark === id);
+      }
+    }
+    if (!at) continue;
+    at.landmark = id;
+    landmarks.push({ id, block: at.id, scale: fit(at.rect) });
+  }
   // (profiled: inside each neighbourhood its collectors and locals laid the same, its edges kept on its arterials'
   // ground; the metro's streets' ground its neighbourhood's where one is profiled, its arterials' elsewhere)
   const inner = {};
@@ -324,7 +357,7 @@ export function designGeocity(spec = {}, { seed = 1, field = null } = {}) {
   ledger.streets = r3(regions.reduce((s, r) => s + r.ledger.streets, 0));
 
   const d = { spec: T, seed, metro: M, grammar: G, frame: { W, D }, land: { rect: land, ...L, ...(PFA ? { S } : {}) }, water, seat, section, lines, crossings, regions, graph,
-    heights: { reach: Hs.reach, nodes: Hs.nodes, storeysAt: Hs.storeysAt }, ledger, ...(Object.keys(yards).length ? { yards } : {}) };
+    heights: { reach: Hs.reach, nodes: Hs.nodes, storeysAt: Hs.storeysAt }, ledger, ...(Object.keys(yards).length ? { yards } : {}), ...(landmarks.length ? { landmarks } : {}) };
   // (its streets' profiles: the arterials', each neighbourhood's, and the stairs a stretch past walkable wants)
   if (PFA) d.profile = { arterials: PFA.streets, neighbourhoods: Object.fromEntries(Object.entries(inner).map(([id, Pn]) => [id, Pn.streets])) };
   // (its WATERFRONT, waterfront.js: its shores reclaimed, a boulevard along its main one, its segments out past it)
@@ -346,8 +379,10 @@ export function designGeocity(spec = {}, { seed = 1, field = null } = {}) {
       const g = Wm?.segments.find((x) => along >= x.a0 && along <= x.a1) ?? Wm?.segments.reduce((m, x) => (!m || Math.abs((x.a0 + x.a1) / 2 - along) < Math.abs((m.a0 + m.a1) / 2 - along) ? x : m), null);
       if (g) { g.kind = 'port'; delete g.shore; delete g.piers; }
     }
-    if (T.dock && d.highways) d.ramps = rampsOf(d);
-    const told = ['evoke', 'at', 'along', 'play', 'under', 'subway'];
+    // (`ramps: 'diamond'`: each crossing's interchange, its slip roads with it, what would not fit said)
+    if (T.ramps === 'diamond' && d.highways) { const X = diamondsOf(d, { dock: !!T.dock }); d.ramps = X.ramps; d.slips = X.slips; d.laws.push(rampsLaw(d, X)); }
+    else if (T.dock && d.highways) d.ramps = rampsOf(d);
+    const told = ['evoke', 'at', 'along', 'round', 'play', 'under', 'subway'];
     const ref = designGeocity(Object.fromEntries(Object.entries(spec).filter(([k]) => !told.includes(k))), { seed, field });
     d.laws.push(evokesLaw(d, ref));
   }
@@ -367,15 +402,17 @@ export function industryOf(regions, M, seed) {
 }
 
 // a neighbourhood's lived-in fabric, its blocks of homes (an evocation `at` a ring picks the neighbourhood with the most)
-const FABRIC = new Set(['houses', 'apartments', 'lowrise', 'garden', 'midrise', 'slab']);
+const FABRIC = new Set(['houses', 'apartments', 'lowrise', 'garden', 'midrise', 'slab', 'estate', 'village']);
 /** What an evocation centres on, the blocks it draws at a building's detail and the neighbourhoods round them it draws
  *  as massing (the rest of the metro is its skyline). */
 function evokedOf(d, T) {
   const no = (msg) => { throw new Error(`geocity: ${msg}`); };
   const near = (p) => Math.hypot(p[0] - d.seat[0], p[1] - d.seat[1]), mid = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
   const built = d.regions.filter((r) => !r.park), byId = new Map(d.regions.map((r) => [r.id, r]));
-  const round = (rs) => { const keys = new Set(rs.flatMap((r) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => `${r.i + a}:${r.j + b}`)))); return d.regions.filter((r) => keys.has(`${r.i}:${r.j}`)).map((r) => r.id); };
-  const out = { evoke: T.evoke, play: T.play };
+  // (the rings round it played at a block's scale: one, the eight round it; `round: 2` the twenty-four)
+  const K = T.round ?? 1, span = Array.from({ length: 2 * K + 1 }, (_, n) => n - K);
+  const round = (rs) => { const keys = new Set(rs.flatMap((r) => span.flatMap((a) => span.map((b) => `${r.i + a}:${r.j + b}`)))); return d.regions.filter((r) => keys.has(`${r.i}:${r.j}`)).map((r) => r.id); };
+  const out = { evoke: T.evoke, play: T.play, ...(T.round > 1 ? { round: T.round } : {}) };
   if (T.evoke === 'skyline') return { ...out, blocks: [], regions: [] };
   if (T.evoke === 'neighbourhood') {
     // (`at` a neighbourhood's id, or a RING's word: the neighbourhood that builds as it nearest the seat, none industrial;

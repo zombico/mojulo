@@ -38,5 +38,10 @@ export default defineConfig({
       // (each case mints a realistic body)
       'lib/graph/polygonizer/body-relational-tailored.char.test.js',
     ],
+    // (the tier runs alone on the other runtimes' legs, macOS's the slowest: a handler test of 15 to 25 s here runs 30
+    // to 40 s there, and which one crosses the suite's 30 s changes run to run. That leg holds the bytes on the other
+    // CPU, not the time, so the tier's ceiling is three times the suite's, its hooks' with it)
+    testTimeout: 90000,
+    hookTimeout: 90000,
   },
 });

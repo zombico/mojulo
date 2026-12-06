@@ -38,6 +38,7 @@ import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { resolveGame } from '@/lib/graph/game/game-resolve';
 import { MSG_LOADING } from '@/lib/graph/game/level-contract';
 import { emitShellFor } from '@/lib/graph/game/shell-for';
+import { gzipSync } from 'node:zlib';
 import { skinBakes } from '@/lib/graph/gameworld/hero-wardrobe';
 import { resolveWorldScene, WALK_KINDS } from '@/lib/graph/worlds/world-scene';
 import { emitThreeWorld } from '@/lib/graph/scene/scene-three';
@@ -750,8 +751,7 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
       } catch { /* (no Chromium here: the option keeps the server's still) */ }
     }
   }
-  const writeShell = () => write('game.html', emitShellFor(resolved, { manifest: shellManifest, menu: shellMenu, frontArt, ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}) }));
-  if (!frontStage) await writeShell();
+  const writeShell = () => write('game.html', emitShellFor(resolved, { manifest: shellManifest, menu: shellMenu, frontArt, ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}), ...(shellWarm ? { warm: shellWarm, preload: true } : {}) }));
   await writeRecipe('recipe/game.json', norm);
 
   // levels — the ?walk=1&hud=0&download=1 bake, one page per level, figure bank hoisted shared.
@@ -782,21 +782,24 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
     }
   }
 
-  // THE RAMP (front-stage-page.js): a staged game's title warms its first level, the page and the shared files it fetches
-  // (the figure and geometry banks), so play starts from the browser's cache; none past WARM_MAX, which a phone would
-  // pay for before the player asked
-  if (frontStage) {
-    if (firstPage !== null && resolved.levels.length) {
-      const bytesOf = (rel) => files.find((f) => f.file === rel)?.bytes ?? 0;
-      // (every shared file the page names: a bank fetched outright, and the figure bank's map of names to files)
-      const fetched = [...new Set([...firstPage.matchAll(/(["'])\.\.\/(assets\/[^"']+\.json)\1/g)].map((m) => m[2]))];
-      const warm = [LEVEL_SRC(resolved.levels[0].ref), ...fetched];
-      const total = warm.reduce((n, rel) => n + bytesOf(rel), 0);
-      if (total <= WARM_MAX) frontStage = { ...frontStage, warm };
-      else stageSays.push(`front.stage: the first level is ${(total / 1048576).toFixed(1)} MB, past the ${WARM_MAX / 1048576} MB a title warms: it loads when play is pressed`);
-    }
-    await writeShell();
+  // THE RAMP: the title warms the first level, the page and the shared files it fetches (the figure and geometry banks),
+  // so play starts from the browser's cache: a staged game's by its stage (front-stage-page.js), any other play shell's by
+  // its screens (play-shell.js cfg.warm). None past WARM_MAX, which a phone would pay for before the player asked, counted
+  // as the files cross the wire (compressed, as a host sends a page of text and numbers: a raw count overstated one four
+  // times over). A play shell OPENS that level ahead (play-shell.js cfg.preload): built, held and drawn unseen behind its
+  // title, so Start reveals it, the title's music waiting for it
+  let shellWarm = null;
+  if (firstPage !== null && resolved.levels.length) {
+    const wireOf = async (rel) => { try { return gzipSync(await fs.readFile(path.join(dir, rel))).length; } catch { return 0; } };
+    // (every shared file the page names: a bank fetched outright, and the figure bank's map of names to files)
+    const fetched = [...new Set([...firstPage.matchAll(/(["'])\.\.\/(assets\/[^"']+\.json)\1/g)].map((m) => m[2]))];
+    const warm = [LEVEL_SRC(resolved.levels[0].ref), ...fetched];
+    let total = 0;
+    for (const rel of warm) total += await wireOf(rel);
+    if (total <= WARM_MAX) { if (frontStage) frontStage = { ...frontStage, warm }; else shellWarm = warm; }
+    else if (frontStage) stageSays.push(`front.stage: the first level is ${(total / 1048576).toFixed(1)} MB over the wire, past the ${WARM_MAX / 1048576} MB a title warms: it loads when play is pressed`);
   }
+  await writeShell();
 
   // menu worlds (a hangar, a viewer) — resolveGame already verified the refs exist
   for (const en of norm.menu?.entries || []) {

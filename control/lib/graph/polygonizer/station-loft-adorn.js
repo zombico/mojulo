@@ -1017,7 +1017,7 @@ export const SIGNATURES = {
    * over the cranium would copy the face's topology (its ring carries nose and brow slots). Rings from below the jaw to
    * over the crown, a superellipse of exponent `n` (2 round … 4 boxy), `pad` off the head, `drop` below the chin,
    * `flare` at the bottom edge, `muzzle` forward at the mouth, `crown` (0 flat … 1 domed). The face is elements in their
-   * own groups: `visor` 't' (a T of flat bars) | 'lenses' (two discs) | 'slits' (two eye slits) | 'band' (a band across
+   * own groups: `visor` 't' (a T of flat bars) | 'lenses' (two discs) | 'mono' (one disc, centred, on an optional `track`) | 'slits' (two eye slits) | 'band' (a band across
    * the eyes), `grille` (bars at the mouth), each `{ group }`. { pad, drop?, flare?, muzzle?, crown?, n?, visor?,
    * visorGroup?, lens?, grille?, grilleGroup?, eye?, m? } */
   helm: (fig, _g, _b, S) => {
@@ -1079,6 +1079,11 @@ export const SIGNATURES = {
     if (S.visor === 't') { out.push(bar(arc(uE, F - 0.75, F + 0.75), w * 0.1, 0.004, vg), bar(Array.from({ length: 6 }, (_, i) => [uE - i * (uE - 0.12) / 5, F]), w * 0.085, 0.004, vg)); }
     if (S.visor === 'band') out.push(bar(arc(uE, F - 0.9, F + 0.9), w * 0.11, 0.004, vg));
     if (S.visor === 'lenses') for (const sd of [1, -1]) { const th = F - sd * 0.42, c = at(uE, th, 0.002), nrm = unit(sub(at(uE, th, 0.02), c)); out.push({ ...disc(c, unit(add(nrm, [0, 0.35, 0])), S.lens ?? w * 0.075, Math.max(0.003, (S.lens ?? w * 0.075) * 0.35), 16, 0.7), group: vg }); }
+    // 'mono': ONE lens, bigger, centred on the face (a sentry's single eye), on a dark `track` band across the eyes where
+    // one is named ({ group }: the slot it reads as sweeping in)
+    if (S.visor === 'mono') { const r = S.lens ?? w * 0.15;
+      if (S.track) out.push(bar(arc(uE, F - 0.7, F + 0.7), r * 1.5, 0.003, S.track.group ?? S.track));
+      const c = at(uE, F, S.track ? 0.005 : 0.002), nrm = unit(sub(at(uE, F, 0.02), c)); out.push({ ...disc(c, unit(add(nrm, [0, 0.35, 0])), r, Math.max(0.003, r * 0.35), 20, 0.7), group: vg }); }
     if (S.visor === 'slits') for (const sd of [1, -1]) out.push(bar([[uE + 0.03, F - sd * 0.18], [uE + 0.01, F - sd * 0.42], [uE - 0.02, F - sd * 0.6]], w * 0.045, 0.003, vg));
     if (S.faceplate) {   // a proud front patch (a faceplate) in its own group: arcs across the face, closed through the helm
       const secs = Array.from({ length: 8 }, (_, i) => { const u = 0.08 + i * (0.8 - 0.08) / 7, A = Array.from({ length: 9 }, (_, q) => F - 0.95 + 1.9 * q / 8);

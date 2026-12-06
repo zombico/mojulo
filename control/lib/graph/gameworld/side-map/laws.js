@@ -32,8 +32,11 @@
  *     crates              each crate hopped (under the hero's jump), clear of a pit, on a floor, with room to stand on it
  *     doodads             what stands on the icing blocks nothing and hides nothing: none sunk in a closed part or at a
  *                         pit's lip, the lip's low, the foreground's under the feet line (doodads.js)
+ *     backdrop-apart      a painted backdrop (`skyline`) stands apart from the play it is seen behind, by value, and its
+ *                         light is its distance's: duller than the lit play, nearer the horizon's colour the farther a
+ *                         row (matte-paint/skyline.js APART); none painted, nothing to set apart
  *
- *   sideMapLaws(layout, reach, { dress?, paint? }) → [{ id, holds, says, zones? }]  (zones: where a law is lost)
+ *   sideMapLaws(layout, reach, { dress?, paint?, skyline? }) → [{ id, holds, says, zones? }]  (zones: where a law is lost)
  *   SIDE_MAP_LAWS        the ids, in order
  *
  * Pure.
@@ -46,9 +49,10 @@ import { climbTime, RISE_SHARE } from './layout.js';
 import { wallSurfaces } from './paint.js';
 import { doodadsOf, doodadFaults } from './doodads.js';
 import { crateFaults } from './crates.js';
+import { skylineFaults, SKYLINE_APART } from '../../matte-paint/skyline.js';
 
 export const SIDE_MAP_LAWS = Object.freeze(['one-screen', 'both-walls', 'reach', 'rests', 'outclimbs', 'light-at-the-top', 'stakes', 'checkpoints', 'ladders', 'one-new-thing', 'varied', 'swept', 'the-boss-owns-it',
-  'a-place-a-zone', 'solid-over-void', 'lit-tops', 'play-against-place', 'boss-colour', 'rhythm', 'peeks-in', 'threads', 'painted', 'doodads', 'crates']);
+  'a-place-a-zone', 'solid-over-void', 'lit-tops', 'play-against-place', 'boss-colour', 'rhythm', 'peeks-in', 'threads', 'painted', 'doodads', 'crates', 'backdrop-apart']);
 
 const EPS = 1e-3, MARGIN = 0.35, SEEN = 1, OUTCLIMB = 1.25, CELL = 0.5;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -62,7 +66,7 @@ const hue = (h) => {
 const apart = (a, b) => { const d = Math.abs(hue(a) - hue(b)) % 360; return Math.min(d, 360 - d); };
 
 /** The side map's laws over its layout and, given one, its dress. */
-export function sideMapLaws(layout, reach, { dress, paint } = {}) {
+export function sideMapLaws(layout, reach, { dress, paint, skyline = null } = {}) {
   const L = layout, W = L.screen.width, H = L.screen.height, run = reach.moves.run, kick = reach.wall?.climb ?? null;
   const laws = [];
   const law = (id, lost, held, losing) => laws.push(lost.length ? { id, holds: false, says: losing(lost), zones: [...new Set(lost.map((x) => x.zone))] } : { id, holds: true, says: held });
@@ -335,5 +339,8 @@ export function sideMapLaws(layout, reach, { dress, paint } = {}) {
     const C = L.crates ?? [], lost = crateFaults(L, C, { stature: L.stature, jump: reach.moves?.run?.height ?? null });
     law('crates', lost, C.length ? `${C.length} crates on the runs, each under the hero's jump, clear of the pits, with room to stand on it` : 'no crates', (x) => x.map((y) => y.says).join('; '));
   }
+  // the backdrop apart from the play: a step of value off each lane it is seen behind, duller than the lit play, nearer
+  // the horizon the farther (matte-paint/skyline.js APART)
+  law('backdrop-apart', skyline ? skylineFaults(skyline) : [], skyline ? `the skyline apart from the play: each row at least ${SKYLINE_APART.value} of value off the lanes before it (${skyline.lanes.map((l) => l.zone).join(', ')}), duller than the lit play, nearer the horizon the farther` : 'no far backdrop painted: nothing to set apart', (x) => x.map((y) => y.says).join('; '));
   return laws;
 }

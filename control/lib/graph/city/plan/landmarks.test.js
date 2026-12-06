@@ -3,7 +3,7 @@ import { readCityPlan, inferCity } from './card.js';
 import { designCity } from './design.js';
 import { assembleCityScene, cityBoxes } from './scene.js';
 import { withCityRef, withSiteEdifices } from './ref.js';
-import { landmarkSize, LANDMARK_IDS, SACRED } from './landmarks.js';
+import { landmarkSize, LANDMARK_IDS, SACRED, sacredMass } from './landmarks.js';
 import { readCity } from './read.js';
 import { segmentLevel } from './level.js';
 import { CITY_METERS_PER_UNIT as U } from '../fractal-city.js';
@@ -50,6 +50,14 @@ describe('a civic site stands a sacred or civic building', () => {
     const boxes = cityBoxes(d);
     expect(boxes.find((x) => x.site === d.sites[0].id)).toMatchObject({ shape: 'church', class: 'religious', churchVariant: 'basilica', metro: true });
     expect(boxes.find((x) => x.site === d.sites[1].id).mosqueVariant).toBe(d.sites[1].mass.variant);
+  });
+
+  it('a variant the library gained later stands only where it is named: a site naming none keeps the one it had', () => {
+    // (the building whose variants outnumber those it hashes among, found in code)
+    const kind = Object.keys(SACRED).find((k) => SACRED[k].hashed < SACRED[k].variants.length), S = SACRED[kind];
+    const rect = { x0: 0, y0: 0, x1: 60, y1: 40 }, late = S.variants.slice(S.hashed);
+    for (let i = 0; i < 24; i++) expect(late).not.toContain(sacredMass(kind, rect, undefined, `site-${i}`).variant);
+    for (const v of late) expect(sacredMass(kind, rect, v, 'site-0')).toMatchObject({ building: kind, variant: v });
   });
 });
 

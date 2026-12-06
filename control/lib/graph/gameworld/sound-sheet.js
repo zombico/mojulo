@@ -361,7 +361,7 @@ export function runSounds(G, own = readSound(G?.sound)) {
   // (each foe of its bestiary by its class's moves; a robot's wake a spark, a creature's its own call where the shelf has it)
   const foes = {};
   for (const [id, F] of Object.entries(isObj(G?.foes) ? G.foes : {})) {
-    const ooze = [].concat(F?.skin?.ooze ?? []), robot = ooze.includes('herobot'), species = F?.skin?.species;
+    const ooze = [].concat(F?.skin?.ooze ?? []), robot = ooze.includes('herobot') || F?.skin?.bot !== undefined || F?.skin?.drone !== undefined, species = F?.skin?.species;
     const call = !robot && species && resolveSoundId(species) && !sfxSound(species)?.sustain ? resolveSoundId(species) : null;
     // (a beast that braces to charge braces in its own voice, its threat, where the library records its class: a motor's rev is a machine's)
     const beast = !robot && species ? animalSounds(String(species)) : null, braces = beast?.voice && CLASS_MOVES[F?.class]?.brace ? { brace: animalRecorded(beast.voice) ? beast.alert : null } : {};

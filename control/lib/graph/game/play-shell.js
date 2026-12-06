@@ -32,7 +32,7 @@
  */
 
 import { buildGameStoreKernel } from './store-kernel.js';
-import { CONTRACT_VERSION, MSG_READY, MSG_INIT, MSG_OUTCOME, MSG_DOOR, MSG_SAVE, MSG_AUDIO, MSG_PAUSE, MSG_CONTROLS, MSG_MENU, MSG_GAMEPAD, MSG_SEATS, MSG_SHOWN, MSG_CARD_DONE, MSG_SCENE_END, MSG_LOADING } from './level-contract.js';
+import { CONTRACT_VERSION, MSG_READY, MSG_INIT, MSG_OUTCOME, MSG_DOOR, MSG_SAVE, MSG_AUDIO, MSG_PAUSE, MSG_CONTROLS, MSG_MENU, MSG_GAMEPAD, MSG_SEATS, MSG_SHOWN, MSG_CARD_DONE, MSG_SCENE_END, MSG_LOADING, MSG_HOLD } from './level-contract.js';
 import { FONTS, FONT_IDS, STYLE_TOKENS, hexToRgba } from './hud-widgets.js';
 import { THEMES } from '../../mana-ui/theme.js';
 import { buildControlsKernel } from '../controls/controls-kernel.js';
@@ -78,7 +78,7 @@ const safeColor = (v, fallback) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}
  * file), an image's address as it is, else a sketch's still from the server (game-resolve.js's portrait route). */
 export const pickArtSrc = (art, pickArt = null) => (pickArt && typeof pickArt[art] === 'string' ? pickArt[art] : /[/.:]/.test(art) ? art : `/api/sketches/${encodeURIComponent(art)}/png?inline=1`);
 
-export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null } = {}) {
+export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null, warm = null, preload = false } = {}) {
   if (!manifest || manifest.kind !== 'game') throw new Error("emitPlayShell needs a validated game manifest (kind: 'game')");
   const byRef = new Map(levels.map((l) => [l.ref, l]));
   for (const lv of manifest.levels) {
@@ -154,7 +154,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
     ...(stingers && (stingers.victory || stingers.defeat) ? { stingers: { victory: stingers.victory || null, defeat: stingers.defeat || null } } : {}),
     // the screens' score (music.menu, resolved to a src): looped while a screen is up, never under a level
     ...(stingers && stingers.menu ? { screens: stingers.menu } : {}),
-    wire: { version: CONTRACT_VERSION, ready: MSG_READY, init: MSG_INIT, outcome: MSG_OUTCOME, audio: MSG_AUDIO, pause: MSG_PAUSE, controls: MSG_CONTROLS, menu: MSG_MENU, gamepad: MSG_GAMEPAD, seats: MSG_SEATS, shown: MSG_SHOWN, loading: MSG_LOADING, cardDone: MSG_CARD_DONE, sceneEnd: MSG_SCENE_END, ...(levelTable.some((l) => l.contract && l.contract.save) ? { save: MSG_SAVE } : {}), ...(links ? { door: MSG_DOOR } : {}) },
+    wire: { version: CONTRACT_VERSION, ready: MSG_READY, init: MSG_INIT, outcome: MSG_OUTCOME, audio: MSG_AUDIO, pause: MSG_PAUSE, controls: MSG_CONTROLS, menu: MSG_MENU, gamepad: MSG_GAMEPAD, seats: MSG_SEATS, shown: MSG_SHOWN, loading: MSG_LOADING, cardDone: MSG_CARD_DONE, sceneEnd: MSG_SCENE_END, ...(levelTable.some((l) => l.contract && l.contract.save) ? { save: MSG_SAVE } : {}), ...(links ? { door: MSG_DOOR } : {}), ...(preload && Array.isArray(warm) && warm.length && !stageCard ? { hold: MSG_HOLD } : {}) },
     pauseButtons: PAUSE_BUTTONS,
     // THE FRONT (play-front.js): a title over a cover, the start menu, options, credits, the end; absent, no key (a
     // staged front draws no cover: its stage is the title's picture)
@@ -162,6 +162,13 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
     // THE STAGE (front-stage-page.js): the start screen laid out by its card from the plates export_game baked; a
     // front with no stage, or a page no export baked one for, carries no key and none of its sheet or code
     ...(stageCard ? { stage: stageConfig(stageCard, frontStage.plates || [], { title: manifest.title, treatment: manifest.front.stage.treatment || 'cutout', three: frontStage.three || null, warm: frontStage.warm || null, background: frontStage.background || null }) } : {}),
+    // THE RAMP WITHOUT A STAGE (export_game): the first level's page and the files it fetches, brought into the
+    // browser's cache while the screens are up, so play starts from it; a staged front warms them itself; absent, no key
+    ...(Array.isArray(warm) && warm.length && !stageCard ? { warm } : {}),
+    // THE LEVEL OPENED AHEAD (export_game): the first level, the warm list's page, opened in the level's frame behind the
+    // title and held there (MSG_HOLD), its world built and drawn while the screens are up, so play begins as it is pressed;
+    // the screens' music waits for it; absent, no key
+    ...(preload && Array.isArray(warm) && warm.length && !stageCard ? { preload: true } : {}),
     flow,
     ...(hasTurns ? { turns } : {}),
     // (a bare HUD look draws no pause button under a mouse: the media a mana-ui shell asks, said only by such a game)
@@ -217,7 +224,8 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   th{font-weight:500;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
   tr.me td{color:var(--accent)}
   #frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
-  /* THE CROSSING (a way taken aboard, a megaworld's crossings): the trip shown while the next map is built, over the veil */
+${cfg.preload ? `  #preTag{position:fixed;right:22px;bottom:16px;z-index:60;font:600 12px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none;display:none}
+` : ''}  /* THE CROSSING (a way taken aboard, a megaworld's crossings): the trip shown while the next map is built, over the veil */
   #crossing{position:fixed;inset:0;display:none;z-index:9;background:#0b1220;overflow:hidden}
   #crossing svg{position:absolute;inset:0;width:100%;height:100%}
   #crossing .to{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);white-space:nowrap;padding:.25em .9em;border-radius:999px;background:rgba(10,18,32,.38);color:#fff;font-size:clamp(16px,3.2vw,30px);letter-spacing:.06em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
@@ -255,7 +263,7 @@ ${bareHud ? '  @media (hover:hover) and (pointer:fine){#pauseBtn{display:none!im
 <body>
 <main id="app"></main>${front ? `
 <div id="front"></div>` : ''}
-<iframe id="frame" title="level" allow="gamepad; fullscreen; autoplay"></iframe>
+<iframe id="frame" title="level" allow="gamepad; fullscreen; autoplay"></iframe>${cfg.preload ? '\n<div id="preTag"></div>' : ''}
 <div id="veil"><div class="muted" id="veilText">loading</div><div class="bar"><i></i></div></div>
 <div id="crossing"></div>
 <button id="pauseBtn" aria-label="pause">☰</button>
@@ -455,12 +463,15 @@ export function playShellRuntime(cfg, K) {
   function show(s) {
     screen = s;
     const playing = s === 'level';
-    frame.style.display = playing ? 'block' : 'none';
+    // (the level opened ahead, cfg.preload: its frame kept under the screens, drawn but unseen and untouched)
+    const held = !playing && !!pre && !pre.used;
+    frame.style.display = playing || held ? 'block' : 'none';
+    if (cfg.preload) { frame.style.opacity = held ? '0' : ''; frame.style.pointerEvents = held ? 'none' : ''; }
     pauseBtn.style.display = playing ? 'block' : 'none';
     app.style.display = playing ? 'none' : 'flex';
     if (front && s !== 'title') $('front').style.display = 'none';
     // (a screen of the shell's: the keys its own again, the level's frame gone)
-    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; cutLevelSound(); try { window.focus(); } catch (e) { /* none */ } }
+    if (!playing) { setPaused(false); if (!held) frame.removeAttribute('src'); veil.style.display = 'none'; cutLevelSound(); try { window.focus(); } catch (e) { /* none */ } }
     if (STAGE) STAGE.show(!playing);
     renderDebug();
   }
@@ -706,10 +717,51 @@ export function playShellRuntime(cfg, K) {
   }
   // THE SCREENS' SCORE (music.menu): looped while a screen is up (the title, the menus, the results), stopped as a level
   // launches, held under a stinger; a browser lets it start once the player has pressed something, so a press tries again
+  // THE LEVEL OPENED AHEAD (cfg.preload, export_game): the warm list's level opened in the frame as the screens come up,
+  // unseen, and held (MSG_HOLD) once it says it is ready, so its world is fetched, built and its shaders warmed while the
+  // title is up; the title says how far it is (#preTag) and its music begins when it is drawn (MSG_SHOWN). Launched, the
+  // frame is revealed and given its init; another level launched first, it is let go. Never when the browser asks to save
+  // data; a level that never says it is drawn frees the music after PRE_CAP
+  const PRE_CAP = 90000;
+  let pre = (() => {
+    if (!cfg.preload || !cfg.warm) return null;
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return null;
+    const lv = LEVELS.find((l) => l.src === cfg.warm[0]);
+    return lv ? { lv, src: null, ready: false, shown: false, used: false, pc: 0, step: '', controls: null, cap: 0 } : null;
+  })();
+  const preTag = (t) => { const e = $('preTag'); if (e) { e.textContent = t; e.style.display = t ? 'block' : 'none'; } };
+  function preOpen() {
+    if (!pre || pre.used || pre.src || screen === 'level') return;
+    pre.src = WARDROBE ? inSkin(pre.lv.src) : pre.lv.src;
+    frame.style.display = 'block'; frame.style.opacity = '0'; frame.style.pointerEvents = 'none';
+    frame.src = pre.src;
+    preTag('loading the game');
+    pre.cap = setTimeout(() => { if (pre && !pre.used && !pre.shown) { pre.shown = true; preTag(''); screensPlay(); } }, PRE_CAP);
+  }
+  // (what the held level says before it is launched: its ready answered with a hold, its loading said on the title, its
+  // first steady frame the music's cue)
+  function preHeard(d) {
+    if (d.moj === W.ready) { pre.ready = true; post({ moj: W.hold }); return; }
+    if (W.loading && d.moj === W.loading) { if (typeof d.progress === 'number') pre.pc = Math.max(0, Math.min(100, d.progress)); pre.step = typeof d.step === 'string' ? d.step : ''; if (!pre.shown) preTag('loading the game · ' + Math.round(pre.pc) + '%'); return; }
+    if (d.moj === W.controls) { pre.controls = Array.isArray(d.rows) && d.rows.length ? d.rows : null; return; }
+    if (d.moj === W.shown) { pre.shown = true; clearTimeout(pre.cap); preTag('ready'); setTimeout(() => { if (pre && !pre.used) preTag(''); }, 2500); screensPlay(); }
+  }
+  // (launched: the held level revealed, given its init, its veil lifted at once where it was drawn already)
+  function preUse() {
+    pre.used = true; clearTimeout(pre.cap); preTag('');
+    frame.style.opacity = ''; frame.style.pointerEvents = '';
+    if (pre.controls) ctlRows = pre.controls;
+    if (pre.ready) { post({ moj: W.init, contractVersion: W.version, params: session.params, seed: session.seed, theme: cfg.theme }); pushPrefs(); }
+    try { const lw = frame.contentWindow; if (settings.sfxOn && lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* none */ }
+    if (pre.shown) { clearTimeout(veilHint); shownNow(); return; }
+    if (pre.pc) { session.loads = true; clearTimeout(veilHint); if (MANA) MANA.progress(pre.pc, pre.step); }
+  }
   const SCREENS = cfg.screens || null;
   let screensEl = null, onScreens = false, screensSrc = null, screensWant = 0;
   function screensPlay() {
     if (!SCREENS || !onScreens || !settings.sfxOn || stingerOn()) return;
+    if (pre && !pre.used && !pre.shown) return;   // (the level opened ahead not yet ready: the music is its signal)
     const c = audioCtx();
     if (c) {
       if (screensSrc) return;
@@ -777,15 +829,19 @@ export function playShellRuntime(cfg, K) {
     clearTimeout(veilHint);
     veilHint = setTimeout(() => { $('veilText').textContent = lv.title + ' · being built for the first time: a big map can take a few minutes'; if (STAGE) STAGE.slow('being built for the first time: a big map can take a few minutes'); if (MANA) MANA.progress(null, 'opening the level: a big one takes a minute or two'); }, 8000);
     veilCap = setTimeout(() => { veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); }, 600000);
-    frame.src = WARDROBE ? inSkin(lv.src) : lv.src;
+    const src = WARDROBE ? inSkin(lv.src) : lv.src;
+    if (pre && !pre.used && pre.src === src) { preUse(); return; }
+    if (pre && !pre.used) { pre.used = true; clearTimeout(pre.cap); preTag(''); }   // (another level first: the one opened ahead let go)
+    frame.src = src;
   }
+  function shownNow() { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); if (session && !session.t0) session.t0 = performance.now(); turnReady(); signal('shown'); if (!paused) focusLevel(); }
   function post(msg) { try { if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); } catch (e) { /* opaque frame */ } }
   const pushPrefs = () => {
     if (SCREENS) { if (settings.sfxOn) screensPlay(); else screensStop(); }
     post({ moj: W.audio, on: settings.sfxOn, volume: 1 });
     post({ moj: W.gamepad, on: true, deadZone: 0.15, lookScale: 18, invertY: false });
   };
-  frame.addEventListener('load', pushPrefs);
+  frame.addEventListener('load', () => { if (pre && !pre.used) return; pushPrefs(); });
   // (the level's veil lifted: the shell's own, mana-ui's loading screen, a staged game's stage)
   const lift = () => { veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); };
   // (a level that says how its load goes, MSG_LOADING: its veil held while news comes, LOAD_QUIET after the last)
@@ -794,13 +850,14 @@ export function playShellRuntime(cfg, K) {
 
   window.addEventListener('message', (e) => {
     const d = e.data;
+    if (d && pre && !pre.used && pre.src && e.source === frame.contentWindow) { preHeard(d); return; }
     if (!d || !session || e.source !== frame.contentWindow) return;
     if (d.moj === W.seats) { seatList = Array.isArray(d.seats) ? d.seats : []; if (paused) renderPause(); return; }
     if (d.moj === W.controls) { ctlRows = Array.isArray(d.rows) && d.rows.length ? d.rows : null; if (paused && !(MANA && screen === 'level')) renderPause(); return; }
     // the menu asked for from inside the level (Esc there, or the captured mouse let go by it): the pause opens
     if (d.moj === W.menu) { if (!paused && screen === 'level') setPaused(true); return; }
     // the level's first frame drawn: the veil lifts (a level from before game-shown lifts it a moment after it is ready)
-    if (d.moj === W.shown) { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); if (session && !session.t0) session.t0 = performance.now(); turnReady(); signal('shown'); if (!paused) focusLevel(); return; }
+    if (d.moj === W.shown) { shownNow(); return; }
     // the scene the flow staged here has ended (or the level had none, or it never started): the flow goes on, the page
     // kept when the cinematic hands its stage on to the level
     if (d.moj === W.sceneEnd) { if (turn && turn.s.phase === 'main' && turn.s.sub === 'start' && d.scene === turn.s.trigger.scene) { turnSceneEnd(); return; } const cs = FLOW.steps[at.step]; if (cs && (cs.kind === 'cinematic' || cs.kind === 'cutscene') && d.scene === cs.scene) go('next', { keepPage: !!cs.keep }); return; }
@@ -954,10 +1011,10 @@ export function playShellRuntime(cfg, K) {
   // THE LEVEL'S SOUND unlocked inside the player's own gesture: their keys and taps land on this page, not the level's
   // frame, and a host that delegates no autoplay (a claude.ai artifact's frame, a phone's browser) lets the level's
   // audio start only within one; the level's page is this page's own, so its unlock is called here (audio.js
-  // __mojAudioUnlock). Sound off, or no level up, nothing
+  // __mojAudioUnlock). Sound off, or no level up, nothing; a level held behind the title is unlocked by Start (preUse)
   // (and the level given the keys inside that gesture, where a host refuses a focus given outside one: from then on its
   // own key presses, the gesture a level of another origin starts its own sound by, and its controls)
-  const levelSound = () => { if (screen === 'level' && !paused && document.activeElement !== frame) focusLevel(); if (!settings.sfxOn) return; try { const lw = frame.contentWindow; if (lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* another origin's frame: its own presses unlock it */ } };
+  const levelSound = () => { if (pre && !pre.used) return; if (screen === 'level' && !paused && document.activeElement !== frame) focusLevel(); if (!settings.sfxOn) return; try { const lw = frame.contentWindow; if (lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* another origin's frame: its own presses unlock it */ } };
   for (const ev of ['keydown', 'pointerdown', 'touchend']) window.addEventListener(ev, levelSound, true);
   // Esc on the shell's own page (the level's frame not in focus) opens the pause over a level; with the pause up, Esc
   // is the menu's own back (mana-ui's, which resumes), or closes the shell's panel
@@ -1077,6 +1134,17 @@ export function playShellRuntime(cfg, K) {
     app.appendChild(el('div', { cls: 'screen center' }, kids));
   }
 
+  // ---- the ramp (cfg.warm, export_game): once the screens have had their start, the first level's files fetched whole,
+  // a few at a time, into the browser's cache; never when the browser asks to save data. A fetch, not a prefetch link:
+  // every browser keeps a fetched file for the page that asks for it next ----
+  if (pre) preOpen();
+  else if (cfg.warm) setTimeout(() => {
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+    const q = cfg.warm.slice(), one = () => { const u = q.shift(); if (!u) return; fetch(u).then((r) => r.arrayBuffer()).catch(() => {}).then(one); };
+    for (let k = 0; k < 3; k++) one();
+  }, 1500);
+
   // ---- the stage (front-stage-page.js), when the export baked one: behind every screen but a level ----
   const STAGE = cfg.stage && typeof __mojStage === 'function' ? __mojStage(cfg) : null;
   // ---- the front (play-front.js), when the game has one: it reads the shell through this, and only this ----
@@ -1191,7 +1259,7 @@ export function playShellRuntime(cfg, K) {
     slotFor = { event, more };
     const rows = [];
     for (let n = 1; n <= SLOTS; n++) { const d = slotSays(n); rows.push({ id: String(n), name: 'Slot ' + n, tag: d.tag, about: '', stats: [], mark: n === slot ? 'picked' : '', then: { emit: 'slot:pick', id: String(n) } }); }
-    MANA.pick({ title: M.title, ask: event === 'continue' ? 'Continue which journey?' : 'Begin in which slot?', hint: event === 'play' ? 'a journey kept there is begun anew' : '', step: 1, steps: 0, chosen: [], faces: false, many: false, short: false, shortWhy: '', why: '', rows }, true);
+    MANA.pick({ title: M.title, ask: event === 'continue' ? 'Continue which journey?' : 'Begin in which slot?', hint: event === 'play' ? 'a journey kept there is begun anew' : '', step: 1, steps: 0, chosen: [], faces: false, halves: false, many: false, short: false, shortWhy: '', why: '', popup: '', popupHint: '', under: [], rows }, true);
   }
   function slotPick(id) {
     const n = Number(id), f = slotFor;
@@ -1301,19 +1369,33 @@ export function playShellRuntime(cfg, K) {
   // untap: the pick being asked, drawn by mana-ui (a pick of several is a draft here until it is confirmed)
   function drawPick() {
     const T = turn.T, s = turn.s, p = T.picks[s.at], many = p.max > 1, draft = turn.draft || (turn.draft = []);
-    const short = draft.length < p.min, fresh = turn.shown !== s.at, rows = turnRows(p), arts = !!p.from.options && rows.length > 0 && rows.every((r) => r.art);
-    turn.shown = s.at;
-    // (what was chosen before this pick, by the names the rows had)
-    const chosen = T.picks.slice(0, s.at).filter((q) => s.picks[q.id] !== undefined).map((q) => { const rs = turnRows(q), v = [].concat(s.picks[q.id]); return { label: q.id, value: v.map((id) => (rs.find((r) => r.id === id) || { name: id }).name).join(', ') }; });
-    MANA.pick({
-      title: turn.lv.title, ask: p.ask || p.id, hint: p.hint || (many ? 'up to ' + p.max : ''), step: s.at + 1, steps: T.picks.length > 1 ? T.picks.length : 0, chosen,
+    const short = draft.length < p.min, rows = turnRows(p), arts = !!p.from.options && rows.length > 0 && rows.every((r) => r.art);
+    // A POPUP (a pick's `as: 'popup'`): asked in a modal over the pick before it, that pick drawn behind as it was with
+    // its choice marked; the pick and its popup are one screen, so going between them draws no transition
+    const under = p.as === 'popup' && s.at > 0 && s.picks[T.picks[s.at - 1].id] !== undefined ? T.picks[s.at - 1] : null;
+    const was = turn.shownUnder, fresh = turn.shown !== s.at && !(under && turn.shown === s.at - 1) && !(was && turn.shown === s.at + 1);
+    turn.shown = s.at; turn.shownUnder = !!under;
+    // (what was chosen before this pick, by the names the rows had; a popup's pick is in sight behind it)
+    const chosen = T.picks.slice(0, under ? s.at - 1 : s.at).filter((q) => s.picks[q.id] !== undefined).map((q) => { const rs = turnRows(q), v = [].concat(s.picks[q.id]); return { label: q.id, value: v.map((id) => (rs.find((r) => r.id === id) || { name: id }).name).join(', ') }; });
+    const view = { title: turn.lv.title, ask: p.ask || p.id, hint: p.hint || (many ? 'up to ' + p.max : ''), step: s.at + 1, steps: T.picks.length > 1 ? T.picks.length : 0, chosen,
       // (a roster's faces, or options that each have a picture: side by side, as many columns as there are, to four)
-      faces: arts || (!p.from.options && !!(state[p.from.slice] || {}).roster), columns: arts ? Math.min(4, rows.length) : 3, many, short, shortWhy: short ? 'pick at least ' + p.min : '', why: s.why || '',
-      rows: rows.map((r) => Object.assign({ tag: '', about: '', stats: [], mark: draft.indexOf(r.id) >= 0 ? 'picked' : '', then: { emit: 'turn:pick', id: r.id } }, r)),
-    }, fresh);
+      // (two options with pictures and one to take, a hero and a co-star: the screen halved between them, each side its
+      // picture whole, chosen by its side)
+      faces: arts || (!p.from.options && !!(state[p.from.slice] || {}).roster), halves: arts && rows.length === 2 && !many, columns: arts ? Math.min(4, rows.length) : 3, many, short, shortWhy: short ? 'pick at least ' + p.min : '', why: s.why || '',
+      popup: '', popupHint: '', under: [],
+      rows: rows.map((r) => Object.assign({ tag: '', about: '', stats: [], mark: draft.indexOf(r.id) >= 0 ? 'picked' : '', then: { emit: 'turn:pick', id: r.id } }, r)) };
+    if (under) {
+      const urs = turnRows(under), got = [].concat(s.picks[under.id]);
+      Object.assign(view, { ask: under.ask || under.id, hint: under.hint || '', popup: p.ask || p.id, popupHint: p.hint || '', halves: false, faces: false,
+        under: urs.map((r) => Object.assign({ tag: '', about: '', art: '' }, r, { mark: got.indexOf(r.id) >= 0 ? 'picked' : '' })) });
+    }
+    // (a popup opened puts the cursor on its first row; closed by its back, on the row the pick under it had taken)
+    const had = !under && was ? rows.findIndex((r) => r.id === (turn.had || {})[p.id]) : -1;
+    MANA.pick(view, fresh, !fresh && (under || was) ? Math.max(0, had) : -1);
   }
   function turnPick(id) {
     const p = turn.T.picks[turn.s.at];
+    (turn.had || (turn.had = {}))[p.id] = id;
     if (p.max === 1) return turnStep({ pick: id });
     const d = turn.draft || (turn.draft = []), i = d.indexOf(id);
     if (i >= 0) d.splice(i, 1); else if (d.length < p.max) d.push(id);

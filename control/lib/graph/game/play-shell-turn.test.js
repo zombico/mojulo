@@ -106,6 +106,28 @@ describe('the play shell runs a turn', () => {
     expect(validateGameManifest(game({ picks: heroes })).errors).toEqual([]);
   });
 
+  it('two options with pictures halve the screen, each side taken by its side; a popup pick is asked over it, the hero kept behind', async () => {
+    const picks = [{ id: 'pilot', ask: 'Choose your hero', from: { options: [{ id: 'hero', name: 'Galaxy Boy', art: 'gb-hero' }, { id: 'costar', name: 'Astro Girl', art: 'gb-costar' }] } },
+      { id: 'power', ask: 'Choose your power', as: 'popup', from: { options: [{ id: 'regular', name: 'Starting' }, { id: 'full', name: 'Fully Powered' }] } }];
+    expect(validateGameManifest(game({ picks })).errors).toEqual([]);
+    const P = await page({ picks });
+    await P.key('Enter');
+    expect(P.d.querySelector('#mana .mana-grid[data-variant=halves]')).toBeTruthy();
+    await P.key('ArrowRight'); await P.key('Enter');                       // Astro Girl
+    // the popup over the same screen: no other screen opened, the heroes behind it still, none of them moved through
+    expect(P.screen()).toBe('pick');
+    expect(P.d.querySelector('#mana .mana-window[data-variant=popup]').textContent).toMatch(/Choose your power.*Starting.*Fully Powered/);
+    expect(P.d.querySelector('#mana .mana-grid[data-variant=halves]')).toBeFalsy();
+    expect(P.text()).toMatch(/Choose your hero.*Astro Girl.*picked/);
+    // back closes it onto the hero picked, the cursor on her
+    await P.key('Escape');
+    expect(P.d.querySelector('#mana .mana-window[data-variant=popup]')).toBeFalsy();
+    expect(P.d.querySelector('#mana .mana-grid[data-variant=halves] [data-st=focus]').textContent).toContain('Astro Girl');
+    await P.key('Enter'); await P.key('ArrowDown'); await P.key('Enter');   // Astro Girl, Fully Powered
+    expect(P.init().params.__picks).toEqual({ pilot: 'costar', power: 'full' });
+    P.close();
+  });
+
   it('the player\'s own key press on the shell\'s page unlocks the level\'s sound (its frame\'s __mojAudioUnlock), sound on', async () => {
     const P = await page({});
     let n = 0; P.d.getElementById('frame').contentWindow.__mojAudioUnlock = () => { n += 1; };

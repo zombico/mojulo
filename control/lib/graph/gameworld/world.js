@@ -187,6 +187,8 @@ import { INTEREST } from '../playscape/objects/laws.js';
 import { composeLook } from './tunnel-land.js';
 import { readPaletteSpec, solvePalette, scriptShift } from '../color-theorist/solve.js';
 import { paletteLook } from '../color-theorist/look.js';
+import { pixelPalette } from '../color-theorist/adapters.js';
+import { readPixelLook, isPixelLens } from '../scene/pixel-lens.js';
 import { STARTER_BLOCKS } from '../era/tech-blocks.js';
 import { readBlock, FINISHES } from '../era/blocks.js';
 import { readCharacters } from './characters.js';
@@ -202,6 +204,8 @@ import { readFactions } from './factions.js';
 import { readLaw, lawBestiary } from './law.js';
 import { readShops } from './shops.js';
 import { readMunicipal } from './municipal.js';
+import { readUnlocks } from './unlocks.js';
+import { readFoot } from './foot.js';
 import { readHidden } from './hidden-stars.js';
 import { readGauntletGoal } from './gauntlet.js';
 import { readBestiary, readLevelFoes, bestiaryOf } from './foes.js';
@@ -299,7 +303,7 @@ export const WORLD_STYLE = Object.freeze({
   finish: 'its finish: true (tone, sky in glass, bloom)',
   cone: 'its view cone: true or a reach (m)',
   look: 'the look in words ("a grounded frontier of rust plains…", or { intent, seed? }): tunnelled from the kit, the ground drawn in it',
-  pixel: 'the pixel look: true (4) or 2 to 8 screen pixels a drawn one',
+  pixel: 'the pixel look: true (4) or 2 to 8 screen pixels a drawn one; or the lens { lines?, colors?, palette? (\'auto\' | \'world\' | colours), outline?, snap? } ({}: 320×180, 32 colours read from the level, bodies outlined, the camera in whole pixels)',
   horizon: 'a painted backdrop behind every trail (matte-paint/backdrop.js): true or { peaks, snow, trees, mist, landmark (\'ahead\': the place the walk leads to, on its horizon), falls, lake, planet }',
   scenery: 'the land behind a side strip\'s lane: one of era/geocube-side.js SCENERIES, or a list laid segment by segment',
   // (a spec recolours the kit or the look, and skins the game's HUD; false keeps the kit's own: color-theorist/)
@@ -341,7 +345,7 @@ export const NATIVE = 'native';
 
 const ID = /^[a-z][a-z0-9-]{0,47}$/;
 // mode, review and brief are the workflow's (review.js, compose.js): read there, carried here
-const KEYS = ['id', 'name', 'seed', 'mode', 'review', 'brief', 'gameBrief', 'backdrop', 'intake', 'credits', 'rail', 'megaworld', 'made', 'missions', 'quick', 'ride', 'intent', 'feel', 'arsenal', 'juice', 'tempo', 'keying', 'grade', 'camera', 'screen', 'hud', 'topology', 'style', 'civilizations', 'levels', 'links', 'start', 'hub', 'characters', 'equipment', 'mechanics', 'battles', 'minigames', 'mounts', 'roll', 'moves', 'foes', 'story', 'quests', 'front', 'ui', 'flow', 'setup', 'wcd', 'qow', 'book', 'errands', 'factions', 'law', 'shops', 'municipal', 'hidden', 'xr', 'mainQuest', 'loop', 'room', 'sound', 'music', 'fights', 'loadout', 'styleMeter', 'trees', ...RESERVED];
+const KEYS = ['id', 'name', 'seed', 'mode', 'review', 'brief', 'gameBrief', 'backdrop', 'intake', 'credits', 'rail', 'megaworld', 'made', 'missions', 'quick', 'ride', 'intent', 'feel', 'foot', 'arsenal', 'juice', 'tempo', 'keying', 'grade', 'camera', 'screen', 'hud', 'topology', 'style', 'civilizations', 'levels', 'links', 'start', 'hub', 'characters', 'equipment', 'mechanics', 'battles', 'minigames', 'mounts', 'roll', 'moves', 'foes', 'story', 'quests', 'front', 'ui', 'flow', 'setup', 'wcd', 'qow', 'book', 'errands', 'factions', 'law', 'shops', 'municipal', 'hidden', 'unlocks', 'xr', 'mainQuest', 'loop', 'room', 'sound', 'music', 'fights', 'loadout', 'styleMeter', 'trees', ...RESERVED];
 /** The recipe's own keys, read here (the chapter registry, chapters.js, gives each its chapter). */
 export const GAMEWORLD_KEYS = Object.freeze([...KEYS]);
 // THE HUD'S LOOK (`hud`): a mana-ui theme preset its levels' HUD wears (mana-ui/theme.js: a bare HUD's parts on the scene
@@ -427,9 +431,15 @@ function readStyle(s, at) {
     }
     else if (k === 'horizon') { try { readPaintedBackdrop(v, `${at}.horizon`); } catch (e) { throw new Error(`gameworld: ${e.message.replace(/^stage: /, '')}`); } out.horizon = v; }
     else if (k === 'palette') { try { out.palette = readPaletteSpec(v, `${at}.palette`); } catch (e) { throw new Error(`gameworld: ${e.message}`); } }
-    else if (k === 'pixel') { if (!(v === true || (Number.isInteger(v) && v >= 2 && v <= 8))) throw new Error(`gameworld: ${at}.pixel is true or 2 to 8`); out.pixel = v === true ? 4 : v; }
+    else if (k === 'pixel') { try { out.pixel = readPixelLook(v, `${at}.pixel`); } catch (e) { throw new Error(`gameworld: ${e.message}`); } }
     else if (GROUPS[k]) out[k] = group(k, v, `${at}.${k}`);
     else out[k] = v;
+  }
+  // the pixel lens drawn in the world's palette (`palette: 'world'`): the color theorist's ramps at the lens's size,
+  // written here so the recipe holds the colours the page draws in (scene/pixel-lens.js)
+  if (isPixelLens(out.pixel) && out.pixel.palette === 'world') {
+    if (!isObj(out.palette)) throw new Error(`gameworld: ${at}.pixel.palette 'world' draws in the world's palette: give ${at}.palette (pick_palette's spec), or leave it 'auto'`);
+    out.pixel = { ...out.pixel, palette: pixelPalette(solvePalette(out.palette), out.pixel.colors) };
   }
   return out;
 }
@@ -877,6 +887,8 @@ export function readGameworld(W) {
       try { readSideMap(L.sidemap); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^side map:\s*sidemap\.?/, 'sidemap.').replace(/^side map:\s*/, '')}`); }
       // (its boss one of the roster's: gameworld/bosses.js)
       if (L.sidemap.boss !== undefined && !BOSS_IDS.includes(L.sidemap.boss)) throw new Error(`gameworld: ${at}.sidemap.boss is a boss of the roster (${BOSS_IDS.join(', ')})`);
+      // (and each mini boss's: a room's `mini`)
+      L.sidemap.zones.forEach((z, k) => { if (z?.mini !== undefined && !BOSS_IDS.includes(z.mini)) throw new Error(`gameworld: ${at}.sidemap.zones[${k}].mini is a boss of the roster (${BOSS_IDS.join(', ')})`); });
     } else if (L.metroidvania !== undefined) {
       // a METROIDVANIA level (metroidvania/box.js): one box of screens entered from the left, its walk spiralling ring by
       // ring to a core, its gates held until the hero holds what opens them; built as the geocube's `show: 'metroidvania'`
@@ -1187,6 +1199,8 @@ export function readGameworld(W) {
   const factions = readFactions(W.factions);
   for (const F of factions ?? []) if (F.crew && !(foes && Object.hasOwn(foes, F.crew))) throw new Error(`gameworld.factions.${F.id}.crew: '${F.crew}' is not in the world's bestiary (foes: ${foes ? Object.keys(foes).join(', ') : 'none written'})`);
   for (const F of factions ?? []) for (const P of F.board) if ((errands ?? []).some((E) => E.id === P.id)) throw new Error(`gameworld.factions.${F.id}.board: '${P.id}' is an errand's name: a posting has its own`);
+  // the open world's beats (unlocks.js): what an errand paid opens, the phone's apps, its jobs, the shops, the factions
+  const unlocks = readUnlocks(W.unlocks, { errands, factions, shops: W.shops !== undefined ? readShops(W.shops) : null, municipal: W.municipal !== undefined ? readMunicipal(W.municipal) : null, apps: W.ui?.phone?.apps ?? null });
   // the character book, the equipment and the mechanics: read here, so a world says what is wrong with them at once; kept only when present
   const characters = W.characters === undefined || W.characters === null ? null : readCharacters(W.characters);
   const equipment = W.equipment === undefined || W.equipment === null ? null : readEquipment(W.equipment);
@@ -1209,6 +1223,7 @@ export function readGameworld(W) {
   if (W.setup !== undefined) { const e = readSetup(W.setup, 'gameworld: setup'); if (e.length) throw new Error(e.join('\n')); }
   if (W.intent !== undefined) readIntent(W.intent);   // what game it is (intent.js): read here, laid by the levels
   const feel = W.feel === undefined || W.feel === null ? null : readFeel(W.feel);   // how the hero moves (feel/lower.js)
+  const foot = readFoot(W.foot);   // how the hero goes on foot, a person's pace and weight (foot.js)
   // how its effects are drawn and timed (juice.js): 'auto', false, or words over the game's own register and game type
   if (W.juice !== undefined && W.juice !== 'auto' && W.juice !== false) {
     if (!isObj(W.juice)) throw new Error('gameworld: juice is \'auto\' (the game\'s register and game type), false, or { register?, flavor?, …dials } (scene/juice-style.js)');
@@ -1262,7 +1277,7 @@ export function readGameworld(W) {
   // laws advise (design_game's readout), a malformed one is refused here. Its core loop (core-loop.js) is read the same
   const mainQuest = W.mainQuest === undefined || W.mainQuest === null ? null : (() => { try { return readMainQuest(W.mainQuest, mainQuestContext(W)); } catch (e) { throw new Error(`gameworld: ${e.message}`); } })();
   try { readLoop(W.loop); } catch (e) { throw new Error(`gameworld: ${e.message}`); }
-  return { id: W.id, name: W.name ?? W.id, seed, style, civilizations, civIds, levels, ids, links, start, ...(megaworld ? { megaworld } : {}), ...(W.ride !== undefined ? { ride: JSON.parse(JSON.stringify(W.ride)) } : {}), ...(wcd ? { wcd } : {}), ...(qow ? { qow } : {}), ...(mainQuest ? { mainQuest } : {}), ...(errands ? { errands } : {}), ...(factions ? { factions } : {}), ...(law ? { law } : {}), ...(W.shops !== undefined && readShops(W.shops) ? { shops: readShops(W.shops) } : {}), ...(W.municipal !== undefined && readMunicipal(W.municipal) ? { municipal: readMunicipal(W.municipal) } : {}), ...(W.hidden !== undefined && readHidden(W.hidden) ? { hidden: readHidden(W.hidden) } : {}), ...(book ? { book } : {}), ...(characters ? { characters } : {}), ...(equipment ? { equipment } : {}), ...(mechanics ? { mechanics } : {}), ...(feel ? { feel } : {}), ...(W.juice !== undefined ? { juice: W.juice } : {}), ...(W.arsenal !== undefined ? { arsenal: W.arsenal } : {}), ...(W.sound !== undefined ? { sound: W.sound } : {}), ...(W.music !== undefined ? { music: W.music } : {}), ...(W.tempo !== undefined ? { tempo: W.tempo } : {}), ...(W.keying !== undefined ? { keying: W.keying } : {}), ...(W.trees !== undefined ? { trees: W.trees } : {}), ...(W.grade !== undefined ? { grade: W.grade } : {}), ...(W.battles !== undefined ? { battles: readBattles(W.battles, characters, ids) } : {}), ...(minigames ? { minigames } : {}), ...(W.mounts != null && W.mounts !== false ? { mounts: readMounts(W.mounts) } : {}), ...(W.roll != null && W.roll !== false ? { roll: readWorldRoll(W.roll) } : {}), ...(W.moves ? { moves: true } : {}), ...(foes ? { foes } : {}), ...(W.camera ? { camera: W.camera } : {}), ...(screen ? { screen: W.screen } : {}), ...(W.xr ? { xr: W.xr } : {}), ...(W.room !== undefined ? { room: W.room } : {}), ...(W.topology ? { topology: W.topology } : {}), ...(W.hub !== undefined ? { hub: W.hub } : {}), ...(W.quick ? { quick: W.quick } : {}), ...(W.front !== undefined ? { front: W.front } : {}), ...(W.hud !== undefined ? { hud: readHudLook(W.hud) } : {}), ...(W.ui !== undefined ? { ui: W.ui } : {}), ...(W.flow !== undefined ? { flow: W.flow } : {}), ...(W.setup !== undefined ? { setup: W.setup } : {}), ...(W.intent !== undefined ? { intent: W.intent } : {}), ...(typeof W.brief?.prompt === 'string' && characters?.casting ? { prompt: W.brief.prompt } : {}), ...(Object.keys(sceneSets).length ? { scenes: sceneSets } : {}), ...(W.story !== undefined ? { story: readStory(W.story) } : {}), ...(W.quests !== undefined ? { quests: readGameQuests(W.quests, readStory(W.story)) } : {}), ...(W.fights !== undefined ? { fights: W.fights } : {}), ...(W.loadout !== undefined ? { loadout: W.loadout } : {}), ...(W.styleMeter !== undefined ? { styleMeter: W.styleMeter } : {}), [READ]: true };
+  return { id: W.id, name: W.name ?? W.id, seed, style, civilizations, civIds, levels, ids, links, start, ...(megaworld ? { megaworld } : {}), ...(W.ride !== undefined ? { ride: JSON.parse(JSON.stringify(W.ride)) } : {}), ...(wcd ? { wcd } : {}), ...(qow ? { qow } : {}), ...(mainQuest ? { mainQuest } : {}), ...(errands ? { errands } : {}), ...(factions ? { factions } : {}), ...(law ? { law } : {}), ...(W.shops !== undefined && readShops(W.shops) ? { shops: readShops(W.shops) } : {}), ...(W.municipal !== undefined && readMunicipal(W.municipal) ? { municipal: readMunicipal(W.municipal) } : {}), ...(W.hidden !== undefined && readHidden(W.hidden) ? { hidden: readHidden(W.hidden) } : {}), ...(unlocks ? { unlocks } : {}), ...(book ? { book } : {}), ...(characters ? { characters } : {}), ...(equipment ? { equipment } : {}), ...(mechanics ? { mechanics } : {}), ...(feel ? { feel } : {}), ...(foot ? { foot } : {}), ...(W.juice !== undefined ? { juice: W.juice } : {}), ...(W.arsenal !== undefined ? { arsenal: W.arsenal } : {}), ...(W.sound !== undefined ? { sound: W.sound } : {}), ...(W.music !== undefined ? { music: W.music } : {}), ...(W.tempo !== undefined ? { tempo: W.tempo } : {}), ...(W.keying !== undefined ? { keying: W.keying } : {}), ...(W.trees !== undefined ? { trees: W.trees } : {}), ...(W.grade !== undefined ? { grade: W.grade } : {}), ...(W.battles !== undefined ? { battles: readBattles(W.battles, characters, ids) } : {}), ...(minigames ? { minigames } : {}), ...(W.mounts != null && W.mounts !== false ? { mounts: readMounts(W.mounts) } : {}), ...(W.roll != null && W.roll !== false ? { roll: readWorldRoll(W.roll) } : {}), ...(W.moves ? { moves: true } : {}), ...(foes ? { foes } : {}), ...(W.camera ? { camera: W.camera } : {}), ...(screen ? { screen: W.screen } : {}), ...(W.xr ? { xr: W.xr } : {}), ...(W.room !== undefined ? { room: W.room } : {}), ...(W.topology ? { topology: W.topology } : {}), ...(W.hub !== undefined ? { hub: W.hub } : {}), ...(W.quick ? { quick: W.quick } : {}), ...(W.front !== undefined ? { front: W.front } : {}), ...(W.hud !== undefined ? { hud: readHudLook(W.hud) } : {}), ...(W.ui !== undefined ? { ui: W.ui } : {}), ...(W.flow !== undefined ? { flow: W.flow } : {}), ...(W.setup !== undefined ? { setup: W.setup } : {}), ...(W.intent !== undefined ? { intent: W.intent } : {}), ...(typeof W.brief?.prompt === 'string' && characters?.casting ? { prompt: W.brief.prompt } : {}), ...(Object.keys(sceneSets).length ? { scenes: sceneSets } : {}), ...(W.story !== undefined ? { story: readStory(W.story) } : {}), ...(W.quests !== undefined ? { quests: readGameQuests(W.quests, readStory(W.story)) } : {}), ...(W.fights !== undefined ? { fights: W.fights } : {}), ...(W.loadout !== undefined ? { loadout: W.loadout } : {}), ...(W.styleMeter !== undefined ? { styleMeter: W.styleMeter } : {}), [READ]: true };
 }
 
 /**

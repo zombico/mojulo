@@ -109,6 +109,7 @@ import { lowerFaunaUnits } from '@/lib/graph/worlds/fauna-units';
 import { declaredUnits, metersPerUnitFor } from '@/lib/graph/scene/world-units';
 import { optionalPackModule } from '@/lib/graph/content-pack';
 import { wieldsFigure, armHeld, FIST } from '@/lib/graph/worlds/held-strike';
+import { readPixelLook, isPixelLens } from '@/lib/graph/scene/pixel-lens';
 
 // a lifted piece's name, said on the page ("lift the couch"): its kind's word, from its id's last part (`living/+y/sofa-2`)
 const heaveName = (id, a) => String(a?.piece ?? id.split('/').pop() ?? id).replace(/@\d+/g, '').replace(/-\d+$/, '').replace(/-/g, ' ');
@@ -1204,10 +1205,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // (where the form grows its own plants, floraBox: the painted trees and bushes there are not read as land)
     const grown = floraBox(payload.plants);
     // (a winter, snow over the whole land with no line, grows no grass at all; under a snow line the grass stands below it)
+    // (and a city told `grass: false`, geocity/metro.js, none: its parks the land's material alone)
     const S0 = payload.snowMap ? readSnow(cube.snow) : null, winter = !!S0 && (S0.line === undefined || S0.line === null);
     // (a map carries no camera of its own: the land is read framed from the south over its middle, raised, as an island's)
     const mapCam = formMap && !(payload.cameras ?? []).length && payload.map ? (() => { const W = payload.map.cols * payload.map.tile, H = payload.map.rows * payload.map.tile; return [{ name: 'island', worldFraming: { cameraPosition: [W / 2, -H * 1.15, H * 0.55], lookAt: [W / 2, -H / 2, 0], horizontalFov: 60, pictureCenter: [560, 390] } }]; })() : null;
-    const read = landRead(mapCam ? { ...payload, cameras: mapCam } : payload, cube, { ...(town ? { lawn: {} } : {}), ...(M.hour !== undefined ? { hour: readHour(M.hour) } : {}), dress, grass: winter || (F?.marine && !F.grass) ? false : 'map', ...(moss ? { moss } : {}), ...(TG ? (TG.elsewhere === 'meadow' ? { tallGrass: TG, ...(sward !== undefined ? { sward } : {}) } : { sward: { short: 0, medium: 0 }, tallGrass: TG }) : sward !== undefined ? { sward } : {}), ...(M.parallax === false ? { relief: false, stones: LEAN_STONES } : M.parallax === 'cliffs' ? { stones: LEAN_STONES } : {}), ...(drifts.length ? { drifts } : {}), ...(grown ? { grown } : {}), ...(payload.snowMap ? { snow: payload.snowMap } : {}) });
+    const read = landRead(mapCam ? { ...payload, cameras: mapCam } : payload, cube, { ...(town ? { lawn: {} } : {}), ...(M.hour !== undefined ? { hour: readHour(M.hour) } : {}), dress, grass: winter || (F?.marine && !F.grass) || M.geocity?.grass === false ? false : 'map', ...(moss ? { moss } : {}), ...(TG ? (TG.elsewhere === 'meadow' ? { tallGrass: TG, ...(sward !== undefined ? { sward } : {}) } : { sward: { short: 0, medium: 0 }, tallGrass: TG }) : sward !== undefined ? { sward } : {}), ...(M.parallax === false ? { relief: false, stones: LEAN_STONES } : M.parallax === 'cliffs' ? { stones: LEAN_STONES } : {}), ...(drifts.length ? { drifts } : {}), ...(grown ? { grown } : {}), ...(payload.snowMap ? { snow: payload.snowMap } : {}) });
     if (read) payload.form = { ...(payload.form || {}), land: formPayload(read) };
     // (a city at night, geocity/scene.js NIGHT_CITY: its land under the same dimmed moon and sky as its buildings, so its
     // lawns and its parks fall into the dark with them)
@@ -1801,7 +1803,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // (a party battle's fighter holding a weapon, its moves naming the held swings, egocube/moves.js ARMED_ATTACKS: the
           // swings baked on its own rig at a blow's window, no rule armed with them)
           const battleSwings = !(wielder || mover) && rawSpec.moves && typeof rawSpec.moves === 'object' && Object.values(rawSpec.moves).some((c) => typeof c === 'string' && c.startsWith('swing_')) ? { swings: { contact: BATTLE_SWING_CONTACT } } : {};
-          const heroOpts = { swing, ...(piloted ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(cardSlot ? { swings: { contact: cardSlot.strikeContact, word: cardSlot.swing, ...(fireFoot ? { fire: fireFoot } : {}), body: true, ...(cardSlot.art ? { style: cardSlot.art } : {}), ...(cardSlot.words ? { words: cardSlot.words } : {}), ...(cardSlot.aim ? { aim: cardSlot.aim } : {}) } } : {}), ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) };
+          // (a figure whose `arms` is 'swing', a hero that goes on foot as a person, gameworld/foot.js: its run as minted, both
+          // arms swinging with the stride, never the engagement run's carried right arm; absent, the pilot's run as it was)
+          if (rawSpec.arms !== undefined && rawSpec.arms !== 'swing') throw new Error(`figures.${name}.arms is 'swing' (both arms swing with the run), or absent`);
+          const heroOpts = { swing, ...(piloted && rawSpec.arms !== 'swing' ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(cardSlot ? { swings: { contact: cardSlot.strikeContact, word: cardSlot.swing, ...(fireFoot ? { fire: fireFoot } : {}), body: true, ...(cardSlot.art ? { style: cardSlot.art } : {}), ...(cardSlot.words ? { words: cardSlot.words } : {}), ...(cardSlot.aim ? { aim: cardSlot.aim } : {}) } } : {}), ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) };
           const fig0 = await heroFigure(name, rawSpec, heroOpts);
           // A SABER DRAWN ONLY TO CUT (the rule's `sheathe`, feel/saber.js: a light saber's hero): what the hero holds marked
           // corner by corner (`heldM`), the corners the hand's part has past its own with nothing held (the same hero baked
@@ -1993,10 +1998,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // A FOE'S GAIT FITTED TO ITS BODY (`rule.gaitFit`, a routed rail's foes, gameworld/foe-families.js): its run and
           // its walk measured off the clips this figure plays them with (figures/clip-travel.js) at the body's scale, so its
           // feet plant where the clip plants them, walking or running. A HERO'S (`rule.gaitFit: { reach }`, playerWorld's
-          // `fit`): its run, walk and sprint so (playscape/player.js heroGaitFit). None asks ⇒ as it was
+          // `fit`): its run, walk and sprint so (playscape/player.js heroGaitFit). (`'run'`, a hero on foot,
+          // gameworld/levels.js: its run and its sprint measured, the walk the library's own.) None asks ⇒ as it was
           if ((payload.entities || []).some((e) => e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name)) {
             const [{ gaitFit }, { heroGaitFit }] = await Promise.all([import('@/lib/graph/gameworld/foe-families.js'), import('@/lib/graph/playscape/player.js')]), F = payload.figures[name] ?? figure;
-            const fitOf = (e) => (typeof e.rule.gaitFit === 'object' ? heroGaitFit(F, e.body.scale ?? 1, e.rule) : gaitFit(F, e.body.scale ?? 1));
+            const fitOf = (e) => (typeof e.rule.gaitFit === 'object' ? heroGaitFit(F, e.body.scale ?? 1, e.rule) : gaitFit(F, e.body.scale ?? 1, e.rule.gaitFit === 'run' ? { walks: false, sprints: true } : undefined));
             payload.entities = payload.entities.map((e) => (e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, ...fitOf(e) } } : e));
           }
           continue;
@@ -2125,7 +2131,9 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
         // Absent ⇒ none is resolved, byte-identical.
         if (rawSpec.unit && typeof rawSpec.unit === 'object') {
           const { unitFigure } = await import('@/lib/graph/groundforce/index.js');
-          payload.figures[name] = unitFigure(rawSpec.unit.kind, rawSpec.unit.form === true ? { form: true, setting: { sky: payload.sky ?? null } } : {});
+          // (`cel`: in a side map's cel, at its `span`, in its `palette`, a foe's drone, gameworld/bot-spec.js droneUnit)
+          const U = rawSpec.unit;
+          payload.figures[name] = unitFigure(U.kind, U.cel === true ? { cel: true, ...(U.span !== undefined ? { span: U.span } : {}), ...(U.palette ? { palette: U.palette } : {}) } : U.form === true ? { form: true, setting: { sky: payload.sky ?? null } } : {});
           continue;
         }
         // CYCLE bodies (cycle-shelf/: the vehicle registry's realistic build of a machine ridden astride): a figures-map
@@ -2703,11 +2711,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   }
 
   // the PIXEL look (`pixel`: 2 to 8, how many screen pixels a drawn one covers): the page draws small and blows it up
-  // without smoothing. Absent: the page's own resolution, every byte as it was.
+  // without smoothing; or the pixel LENS (`pixel: { lines?, colors?, palette?, outline?, snap? }`, scene/pixel-lens.js):
+  // whole-number scale, one palette, the bodies outlined, the camera in whole pixels. Absent: every byte as it was.
   if (payload && sketch.manifest.pixel !== undefined && sketch.manifest.pixel !== false) {
-    const k = sketch.manifest.pixel === true ? 4 : sketch.manifest.pixel;
-    if (!(Number.isInteger(k) && k >= 2 && k <= 8)) throw new Error(`pixel is true or 2 to 8 (screen pixels a drawn one covers), not ${JSON.stringify(sketch.manifest.pixel)}`);
-    payload.pixel = { scale: k };
+    const k = readPixelLook(sketch.manifest.pixel);
+    payload.pixel = isPixelLens(k) ? { lens: k, scale: 4 } : { scale: k };
   }
 
   // the ENDLESS RUNNER (worlds/controllable/runner.js): the pilot runs on its own down lanes, the rows laid ahead of it

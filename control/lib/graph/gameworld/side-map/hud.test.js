@@ -94,12 +94,14 @@ describe('the side map\'s HUD', () => {
 
   it('a side map level of a game with a look carries it, in the galaxy look, its energy and a continue', () => {
     const W = { id: 'gb', name: 'Galaxy Boy', ...platformerGame({ pole: 'galaxy-boy' }).words }, [stage] = gameStages(W);
-    expect(W.ui).toEqual({ theme: SIDE_MAP_LOOK });
+    expect(W.ui).toEqual({ theme: SIDE_MAP_LOOK, colour: 'theme' });
     expect(THEME_CARDS[SIDE_MAP_LOOK]).toMatchObject({ family: 'machine' });
     expect(themeAdvice(readTheme(cardTheme(SIDE_MAP_LOOK)))).toEqual([]);
     const m = stageLevelOrder(W, stage, { heroRef: 'hero-ref', heroStature: 1.67, ref: 'lvl' }).args.manifest;
     const F = m.manaHud.feed.sidemap;
-    expect(F).toMatchObject({ lives: W.mechanics.lives, energy: SIDE_ENERGY.max, continues: true, intro: { name: 'Bulwark', gives: '' } });
+    expect(F).toMatchObject({ lives: W.mechanics.lives, energy: SIDE_ENERGY.max, continues: true, intro: { name: 'Mission Start' } });
+    // (the opening says only its start: no world, no boss's line or gift, before its mini boss and its boss)
+    expect(F.intro.world).toBeFalsy(); expect(F.intro.gives).toBeFalsy(); expect(F.intro.line).toBeFalsy();
     expect(F.keys.at(-1)).toEqual({ action: MENU_KEY, label: 'menu' });
     expect(m.game.mechanics.find((x) => x.kind === 'lives')).toMatchObject({ energy: { max: SIDE_ENERGY.max, hit: SIDE_ENERGY.hit }, continues: true });
     expect(() => manaUi.readSpec(m.manaHud.spec)).not.toThrow();

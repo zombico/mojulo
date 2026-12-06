@@ -12,8 +12,9 @@
  *     front         how its street front reads (scene.js `civicFront`): `marquee` (a lit sign band over a glass front, a
  *                   box with its name in colour), `portico` (steps, columns, a pediment), each at its hall's size
  *     program       its inside's program (era/programs.js), laid in `kit`, composed to `compose` (era/compose.js axes)
- *   pickWalkins(blocks, shown, uses, taken) → [{ use, block }]: each use the next block of the built fabric, wide enough,
- *                   nearest the evocation's middle after the walk's own and those taken (a museum's)
+ *   pickWalkins(blocks, shown, uses, taken, more?) → [{ use, block }]: each use the next block of the built fabric, wide enough,
+ *                   nearest the evocation's middle after the walk's own and those taken (a museum's); `more` the played
+ *                   blocks round it (`round: 2`), what its own blocks could not host stood on the nearest of them
  *
  * Pure: the blocks in, the blocks out; the scene builds them.
  */
@@ -68,7 +69,7 @@ const mid = (b) => [(b.rect[0] + b.rect[2]) / 2, (b.rect[1] + b.rect[3]) / 2];
 const narrow = (b) => Math.min(b.rect[2] - b.rect[0], b.rect[3] - b.rect[1]);
 
 /** The blocks the walk-ins stand on (see the header): `taken` the blocks already given (a museum's), never reused. */
-export function pickWalkins(blocks, shown, uses, taken = []) {
+export function pickWalkins(blocks, shown, uses, taken = [], more = null) {
   const ids = new Set(shown ?? []), evoked = blocks.filter((b) => ids.has(b.id) && Array.isArray(b.rect));
   if (evoked.length < 2 || !uses?.length) return [];
   const x0 = Math.min(...evoked.map((b) => b.rect[0])), y0 = Math.min(...evoked.map((b) => b.rect[1])), x1 = Math.max(...evoked.map((b) => b.rect[2])), y1 = Math.max(...evoked.map((b) => b.rect[3]));
@@ -82,6 +83,17 @@ export function pickWalkins(blocks, shown, uses, taken = []) {
     if (!b) continue;
     used.add(b.id);
     out.push({ use, block: b });
+  }
+  // (a city played wider than its evocation, `round: 2`: what its neighbourhood could not host, on the played blocks
+  // nearest it)
+  if (more?.length && out.length < uses.length) {
+    const ring = blocks.filter((b) => more.includes(b.id) && !ids.has(b.id) && Array.isArray(b.rect)).sort((a, b) => dist(a) - dist(b) || (a.id < b.id ? -1 : 1));
+    for (const use of uses.filter((u) => !out.some((o) => o.use === u))) {
+      const b = ring.find((x) => !used.has(x.id) && MUSEUM.hosts.includes(x.kind) && narrow(x) >= (WALKINS[use]?.least ?? MUSEUM.least));
+      if (!b) continue;
+      used.add(b.id);
+      out.push({ use, block: b });
+    }
   }
   return out;
 }

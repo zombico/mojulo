@@ -9,6 +9,10 @@ import { compileLayered, auditLayered } from './station-loft.js';
 import { validateRig, bindLayered } from './station-loft-rig.js';
 import { poseLayered } from './hero-gesture.js';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
+import { HEAD_BASE, HEAD_TUNES } from './hero-relational-head.js';
+import { relationalHead, raisedEar, evenFace } from './head-relational.js';
+import { headMeasures } from './head-field-view.js';
+import { POLE_19, POLE_22 } from './face-compose.js';
 
 const refused = (spec) => { try { heroRecord(spec); return null; } catch (e) { return e.message; } };
 
@@ -112,5 +116,26 @@ describe('the relational head on the realistic body', () => {
   it('closes a bag behind the lips under laws 11, as it was minted: no teeth', { timeout: 240000 }, () => {
     const P = expandLayeredManifest({ kind: 'layered', hero: heroRecord({ cast: 'male', form: 'realistic', head: 'relational', physique: { laws: 11 } }) }).recipe.parts;
     expect(P.mouth.closure).toBe('closed'); expect(P.teethUpper).toBeUndefined(); expect(P.tongue).toBeUndefined();
+  });
+});
+
+// THE BASES (realistic laws 22, hero-relational-head.js HEAD_BASE): the heads the operator's eyes chose, each pinned by its
+// calipers. A change to the head that moves them fails here: re-pin only knowing every hero of that sex minted under laws
+// 22 moves (the female base's entry is written from POLE_22 by its solve: relations, tune and calipers together).
+describe('the bases', () => {
+  for (const sex of Object.keys(HEAD_BASE)) it(`${sex}: reads its pinned calipers off the field`, { timeout: 60000 }, () => {
+    const B = HEAD_BASE[sex], m = headMeasures(relationalHead({ sex, relations: B.relations, tune: B.tune }));
+    expect(m.mm).toEqual(B.measures); expect(m.index).toEqual(B.index);
+  });
+  it('their relations are the pole\'s (his as it was, hers POLE_19\'s and POLE_22\'s) with the laws\' laid on', () => {
+    const laid = (rel, sex) => ({ ...evenFace(raisedEar(rel, sex), sex), squeeze: 1, periorbital: 1 });
+    expect(HEAD_BASE.male.relations).toEqual(laid(null, 'male'));
+    expect(HEAD_BASE.female.relations).toEqual(laid({ ...POLE_19.female, ...POLE_22.female }, 'female'));
+  });
+  it('a hero with no face wears it whole under laws 22 (before, the old pole\'s tune over the pole\'s relations)', { timeout: 360000 }, () => {
+    const fit = (cast, laws) => expandLayeredManifest({ kind: 'layered', hero: heroRecord({ cast, form: 'realistic', head: 'relational', physique: { laws } }) }).recipe.headFit;
+    for (const sex of ['male', 'female']) { const f = fit(sex, 22); expect(f.relations).toEqual(HEAD_BASE[sex].relations); expect(f.tune).toEqual(HEAD_BASE[sex].tune); }
+    const old = fit('female', 21);
+    expect(old.tune ?? HEAD_TUNES.female).toEqual(HEAD_TUNES.female); expect(old.relations).toEqual({ ...evenFace(raisedEar(null, 'female'), 'female'), squeeze: 1, periorbital: 1 });
   });
 });

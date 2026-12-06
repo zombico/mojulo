@@ -31,7 +31,7 @@ function __rockFrame() {
   for (const e of __world.entities) {
     const R = e.foeRock, K = e.rule && e.rule.foe && e.rule.foe.rock;
     let m = __rockHeld[e.id];
-    if (!R || R.thrown || !K || e.gone) { if (m) m.visible = false; continue; }
+    if (!R || R.thrown || !K || K.fire || e.gone) { if (m) m.visible = false; continue; }   // (a fire breath holds no rock)
     if (!m) m = __rockHeld[e.id] = __rockMesh(K.size);
     const u = Math.min(1, R.t / R.lift), up = u < 0.35 ? 0 : (u - 0.35) / 0.65, s = up * up * (3 - 2 * up);
     m.visible = true;

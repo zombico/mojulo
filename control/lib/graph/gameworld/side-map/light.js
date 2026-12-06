@@ -54,7 +54,7 @@ export const SIDE_MAP_LIGHT = Object.freeze({
   depth: 0.5, depthH: 2.6, band: 0.1, bandCast: 0.45, foot: 0.12, footFront: 0.35, footCast: 0.4,
 });
 // (the foreground's doodads a silhouette nearer the camera than the lane: the light leaves them their own dark tone)
-const KEEP = new Set(['sidemap:lamp', 'sidemap:emblem', 'sidemap:hills', 'sidemap:range', 'sidemap:doodad-foreground']);
+const KEEP = new Set(['sidemap:lamp', 'sidemap:emblem', 'sidemap:hills', 'sidemap:range', 'sidemap:doodad-foreground', 'sidemap:skyline']);
 const CLOSED = (g) => /^sidemap:(rock|built|machine|padded|paint-)/.test(g);
 const lin = (h) => [1, 3, 5].map((i) => decodeSrgb(parseInt(h.slice(i, i + 2), 16) / 255));
 const hexOf = (c) => `#${c.map((v) => Math.round(encodeSrgb(Math.min(1, Math.max(0, v))) * 255).toString(16).padStart(2, '0')).join('')}`;

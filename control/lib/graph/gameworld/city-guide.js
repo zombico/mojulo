@@ -79,7 +79,7 @@ export function jobsOf(mechanics) {
     // (a one-off is brought home: back to who gave it)
     steps.push({ id: `deliver-${id}`, say: J.home ? `Bring the ${(J.wants ?? []).map((w) => words(w.item)).join(', ') || 'goods'} back to ${contactName(who).toLowerCase()}${J.place ? ` at the ${shop(J.place)}` : ''}` : `Deliver the ${(J.wants ?? []).map((w) => words(w.item)).join(', ') || 'goods'}${J.place ? ` to the ${shop(J.place)}` : ''}`, at: at3(J.at), radius: J.radius ?? 2, ...(paid ? { says: `Paid ${paid}` } : {}), ...(J.flag ? { flag: J.flag } : {}) });
     if (Tk) { const first = steps.find((x) => x.at); steps[0].at = first ? first.at.slice() : at3(J.at); }
-    out.push({ id, name: `${words(id)[0].toUpperCase()}${words(id).slice(1)}`, repeat: J.repeat === true, steps, ...(O ? { starts: O.flag } : Cl ? { starts: Cl.flag, called: true } : Tk ? { starts: Tk.flag, app: Tk.app, ...(Tk.apps ? { apps: Tk.apps } : {}), ...(Tk.tags ? { tags: Tk.tags } : {}) } : {}), ...(who ? { contact: who } : {}) });
+    out.push({ id, name: `${words(id)[0].toUpperCase()}${words(id).slice(1)}`, repeat: J.repeat === true, steps, ...(O ? { starts: O.flag } : Cl ? { starts: Cl.flag, called: true } : Tk ? { starts: Tk.flag, app: Tk.app, ...(Tk.open ? { open: Tk.open } : {}), ...(Tk.apps ? { apps: Tk.apps } : {}), ...(Tk.tags ? { tags: Tk.tags } : {}) } : {}), ...(who ? { contact: who } : {}) });
   }
   // (a DRIVING JOB, lowerShift (jobsified.js), by its mode: taken on its app, then into its vehicle, then its work in
   // it. Each step waits on its own flag (`when`), since being at a place on foot is not doing it, but a standing job's
@@ -142,7 +142,7 @@ export function jobsOf(mechanics) {
       loop = steps.length - 1;
       steps.push(last({ id: `haul-${Sh.id}`, say: `Drive the ${vehicle} to the ${Sh.site.to ?? (Sh.site.place ? shop(Sh.site.place) : 'job')}`, at: at3(Sh.site.at), radius: reach(Sh.site) }));
     }
-    out.push({ id: Sh.id, name: Sh.name ?? cap(words(Sh.id)), repeat: Sh.repeat === true, steps, shift: true, loop, ...(Tk?.needs ? { needs: { ...Tk.needs } } : {}), ...(Hq ? { starts: Hq.flag, ...(Hq.after ? { told: Hq.after } : {}), hq: Hq.hq } : {}), ...(Tk ? { starts: Tk.flag, app: Tk.app, ...(Tk.apps ? { apps: Tk.apps } : {}), ...(Tk.tags ? { tags: Tk.tags } : {}) } : {}) });
+    out.push({ id: Sh.id, name: Sh.name ?? cap(words(Sh.id)), repeat: Sh.repeat === true, steps, shift: true, loop, ...(Tk?.needs ? { needs: { ...Tk.needs } } : {}), ...(Hq ? { starts: Hq.flag, ...(Hq.after ? { told: Hq.after } : {}), hq: Hq.hq } : {}), ...(Tk ? { starts: Tk.flag, app: Tk.app, ...(Tk.open ? { open: Tk.open } : {}), ...(Tk.apps ? { apps: Tk.apps } : {}), ...(Tk.tags ? { tags: Tk.tags } : {}) } : {}) });
   }
   // (a constituent's INFRA REQUEST, lowerRequest (municipal.js): taken on its app; a work order made at City Hall's clerk
   // desk, `hall`; its material had at the works yard; its spots fixed where they are, F held then tapped. Each step on
@@ -153,7 +153,7 @@ export function jobsOf(mechanics) {
     if (Array.isArray(Rq.hall)) steps.push({ id: `order-${Rq.id}`, say: 'Get a work order made at City Hall: the clerk\'s desk inside', at: at3(Rq.hall), radius: 4, when: `held:bag:${order}`, flag: `order-${Rq.id}` });
     steps.push({ id: `pick-${Rq.id}`, say: `Collect the ${Rq.material?.name ?? 'material'} at the works yard`, at: at3(Rq.yard.at), radius: Array.isArray(Rq.yard.half) ? Math.max(...Rq.yard.half) : Rq.yard.radius ?? 9, when: `flag-picked-${Rq.id}`, flag: `picked-${Rq.id}` });
     steps.push({ id: `fix-${Rq.id}`, say: `Fix ${Rq.name ?? 'it'}${Rq.where ? ` at ${Rq.where}` : ''}: hold F, then tap F`, at: at3(Rq.spots[0].at), radius: 0, near: Rq.spots.map((q, k) => ({ at: at3(q.at), v: `flag-fixed-${Rq.id}-${k + 1}` })), when: `flag-done-${Rq.id}`, ...(paid ? { says: `Paid ${paid}` } : {}), flag: `done-${Rq.id}` });
-    out.push({ id: Rq.id, name: `${Rq.title ?? words(Rq.id)}`, repeat: false, steps, shift: true, loop: null, ...(Tk?.needs ? { needs: { ...Tk.needs } } : {}), ...(Tk ? { starts: Tk.flag, app: Tk.app } : {}) });
+    out.push({ id: Rq.id, name: `${Rq.title ?? words(Rq.id)}`, repeat: false, steps, shift: true, loop: null, ...(Tk?.needs ? { needs: { ...Tk.needs } } : {}), ...(Tk ? { starts: Tk.flag, app: Tk.app, ...(Tk.open ? { open: Tk.open } : {}) } : {}) });
   }
   // (a faction's POSTINGS, lowerAct: each one step, an act done somewhere in a zone; taken on the phone, on its board)
   for (const A of M.filter((m) => m && m.kind === 'act' && Array.isArray(m.at))) out.push({ id: A.id, name: A.title ?? `${words(A.id)[0].toUpperCase()}${words(A.id).slice(1)}`, repeat: false, faction: A.faction, starts: A.flag,

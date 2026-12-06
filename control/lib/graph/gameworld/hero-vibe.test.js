@@ -126,6 +126,16 @@ describe('the hero\'s motion, by vibe', () => {
     // (its ends read as opposites)
     expect(resolveMotion({ axes: { reach: -1 } }).motion.jog.strideLength).toBeLessThan(GAIT_BASE.jog.strideLength);
   });
+
+  it('compact carries the arms close: an athlete\'s run keeps its ground and swings its arms short, and the door takes it', () => {
+    const wide = resolveMotion({ vibe: ['bold', 'athletic'] }), R = resolveMotion({ vibe: ['bold', 'athletic', 'compact'] });
+    expect(R.axes.arms).toBe(-0.8);
+    expect(R.errors).toEqual([]);
+    for (const g of ['walk', 'jog', 'sprint']) expect(at(R, g, 'armSwing')).toBeLessThan(at(wide, g, 'armSwing'));
+    // (the legs as they were: the run takes the same ground)
+    for (const g of ['walk', 'jog', 'sprint']) expect(at(R, g, 'strideLength')).toBe(at(wide, g, 'strideLength'));
+    expect(at(R, 'jog', 'armSwing')).toBeLessThan(45);
+  });
 });
 
 import { resolveMotion as resolveScaled } from './hero-vibe.js';

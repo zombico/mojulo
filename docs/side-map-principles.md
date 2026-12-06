@@ -179,8 +179,16 @@ The cake is `control/lib/graph/gameworld/side-map/cake.js` (the materials), `tex
 
 31. **Five layers.** The foreground, below the hero's feet and darkest; the lane; the near place; the far landmark; the
     sky. Each layer back is quieter and nearer the sky's colour, and the lane is the sharpest thing in the frame.
+    The far layer may be a painting (`backdrop: 'skyline'`, matte-paint/skyline.js): a city by night drawn in code,
+    hung far behind the open zones (`open: true`) on cards cut out at the sky.
+    A backdrop stands apart from the play and is lit by its distance (the law `backdrop-apart`): a step of value off
+    the lane it is seen behind, duller than the lit play, nearer the horizon's colour the farther it stands, never lit
+    by the lamps and the key that light the play.
 32. **The lane is a thing.** It has a front face, and the face is designed: a bridge's arches, a gantry's lamps, a
     ledge's strata. A gap is the place's own break: a bridge that fell, a shaft cut through.
+    A map may build its tops as layers that cohere (`ground: 'layered'`): the path on top, the segment it stands for
+    seen from the side (a fascia proud of the face, its nose lit, a shadow line under it), the rest of the platform
+    below, recessed into shade, and a post in the fascia's matter down each wall a hero kicks off.
 33. **Play and place are opposite hues.** What the hero stands on, fights and climbs is on one side of the colour wheel
     and the place on the other. A stage picks which way round.
 34. **Something moves beside the way**, and light comes from sources that are seen: a lamp, a furnace, a window.
@@ -224,6 +232,16 @@ The cake is `control/lib/graph/gameworld/side-map/cake.js` (the materials), `tex
     light and ink as every body on the map. Every bot in this
     world has a face: two eyes and a mouth at least.
 
+    A level can hold a MINI BOSS before its boss: a room's `mini` (a roster id, never the last zone; `side-map/zones.js`).
+    Its room shuts behind the hero as the boss's does, and its far doorway is a GATE that stays a wall while the mini
+    boss stands and opens for good once it falls (a camera zone's `gate`, `side-map/play.js`; the runtime in
+    `worlds/controllable/sidemap.js`). The HUD's boss bar is the mini boss's while the hero faces it; the level's end is
+    still the boss's fall. The opening stage's mini boss is Bulwark; its boss is the Drake, a robot dragon built
+    vertical-heavy (big clawed feet, huge thighs, a wide pelvis, a small chest up top; `workbots/` `drake`). Its harm is a
+    fire breath: three aimed rounds with a gap between each, its back fins glowing as it lifts its head (its `roll.rock`
+    with `fire`, `worlds/controllable/foe.js`). A map's `start` is what its intro card says ('Mission Start') in place of
+    its boss's name and line.
+
     Its path is designed from the top down by `control/lib/graph/gameworld/side-map/path.js`, on the bay grid the back
     wall's pillars and seams stand on: a profile by what the run is and where it leads, a word for each pillar and each
     seam, one step height for the whole run; the `varied` law holds that no run is one smooth floor for more than a
@@ -231,6 +249,13 @@ The cake is `control/lib/graph/gameworld/side-map/cake.js` (the materials), `tex
     `paint.js` SIDE_CAP), never one smooth band of colour; every wall a hero kicks off is the cap on its side (its JAMB,
     SIDE_JAMB): segments on the same module, chunky notches that never pass the kicking plane, a string course every few
     courses, a bracket under each rest.
+
+39. **Everything is dodgeable.** A foe's harm makes its way to the hero and is seen coming. A round travels, never a
+    hitscan line, and slower than the hero runs, so it is jumped, dashed past or outrun; every shot is wound up first,
+    the foe's tell (a bot's lit eyes) rising the while; a volley's rounds come apart, with a gap to slip through; a
+    charge braces before it comes, a dive circles before it falls; and a beam, where one comes, shows its line before it
+    burns. The law is measured: `dodgeFaults` and its `DODGE` numbers (`control/lib/graph/gameworld/side-map/cast.js`),
+    the wind-up a foe gun's `windup` (`worlds/controllable/combat-ranged.js`) and its tell `tell.js`.
 
 The look is dealt over a laid map by `control/lib/graph/gameworld/side-map/dress.js`: the setting a premise names, a
 place a zone, the palette, the bays, the peeks, the threads, the marks, the foreshadowing and the backdrop, as data the

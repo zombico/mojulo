@@ -247,14 +247,25 @@ Pointers only; each target carries its own design notes.
 - Hijack City (the open city's crime game, a starter for a GTA-like: the `hijack-city` rail and its starter,
   [gameworld/hijack-city.js](../control/lib/graph/gameworld/hijack-city.js), the `open-city-crime` genre):
   [docs/hijack-city.md](hijack-city.md).
+- Machi, towns from Asian principles (the geotown's `plan: 'machi'`, not its North American plot of yards and lawns):
+  [docs/machi.md](machi.md), [geotown/machi/](../control/lib/graph/geotown/machi/) (pieces, lots, surfaces and regions
+  as rows, `plan.js`; a layout of pieces whose lanes join their neighbours, rows round the corners, the lots' own plans,
+  the terraced paddies and the ports, `design.js`; its principles as laws, `laws.js`; its buildings in their lots'
+  frames, the townhouse, the storehouse, the free-standing house and the shrine, `build.js`). A geocity lays one in a
+  neighbourhood (`geocity/towns.js`); the Asian metro cards (`geocity/metro.js`, a card a region) give a share of their
+  neighbourhoods to urban machi themselves, with apartment estates beside them (`geocity/estate.js`); a tier-one Chinese
+  card lays urban villages instead (`geocity/village.js`).
 - Quest open worlds: [docs/quest-open-world.md](quest-open-world.md) (the WCD's opposite pole: a geocity's regions
   joined sideways, never gated on the way on; a `design_game` world's `qow`; its principles as laws). The metro it is
   laid on: [geocity/](../control/lib/graph/geocity/) (the geocube's `show: 'geocity'`: major streets first, rings, roads,
-  evocations at game scale, the street's kit near the camera only).
+  evocations at game scale, the street's kit near the camera only; a played suburb's houses in its town's own types,
+  `geocity/suburbs.js`, each design a shared repeat).
 - Foes: [docs/foes.md](foes.md) (layer 0, the skeleton under every foe, and the shelves over it: behaviour, skin,
   modes, states, death; a new thing on a shelf is a row, never a foe special-cased). Their book is the cast sheet
   (`/bible?book=foes`, [gameworld/foe-cast-html.js](../control/lib/graph/gameworld/foe-cast-html.js)), and a world with
-  none is proposed a cast by the casting call ([foe-casting.js](../control/lib/graph/gameworld/foe-casting.js)).
+  none is proposed a cast by the casting call ([foe-casting.js](../control/lib/graph/gameworld/foe-casting.js)). The run
+  and gun's foes are bots ([gameworld/bots.js](../control/lib/graph/gameworld/bots.js), made by `bot-spec.js`, skinned by
+  `foes/bot.js`): humanoid bots on the hero's body and the rail shooter's drones in the side map's cel.
 - Capital ships and stations: [fleet/](../control/lib/graph/fleet/) (the fleet's industrial-realism language, its classes and
   station kinds as rows, a builder laying each as blocks of matter; a ship read as one shape, a wedge, a concept solid
   or blobs on an anchor, `forms.js`, its volume cut into blocks and its surface clipped to them; the structures, a

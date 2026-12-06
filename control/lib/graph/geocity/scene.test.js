@@ -293,6 +293,23 @@ describe('the metro\'s vehicles: in their yards, and its traffic on its arterial
     expect(parked.filter((t) => onKerb(t.pos[0], t.pos[1])).length).toBeLessThan(parked.length * 0.02);
   });
 
+  it('lets the road win at its crossings (`junctions: \'road\'`): no walk over a carriageway, its corners walk, its traffic level', () => {
+    const J = assembleGeocityScene({ ...M, geocity: { ...geocity, junctions: 'road' } });
+    const ns = D.lines.find((l) => l.axis === 'ns'), ew = D.lines.find((l) => l.axis === 'ew' && l.at > D.land.rect[1] + l.half && l.at < D.land.rect[3] - l.half);
+    const inside = (f, x, y) => { const c = f.corners; let w = false; for (let i = 0, j = c.length - 1; i < c.length; j = i++) if ((c[i][1] > y) !== (c[j][1] > y) && x < ((c[j][0] - c[i][0]) * (y - c[i][1])) / (c[j][1] - c[i][1]) + c[i][0]) w = !w; return w; };
+    const walkAt = (Q, x, y) => Q.faces.some((f) => f.group === 'geocity:walk' && inside(f, x, y));
+    // (the east-west street's walk over the north-south carriageway's middle: walk as it was, road now)
+    const over = [ns.at, ew.at + (ew.road / 2 + ew.half) / 2], corner = [ns.at + (ns.road / 2 + ns.half) / 2, over[1]];
+    expect(walkAt(P, ...over)).toBe(true);
+    expect(walkAt(J, ...over)).toBe(false);
+    expect(walkAt(J, ...corner)).toBe(true);
+    // (its north-south lanes no kerb up over the crossing's walk)
+    const lane = J.flow.lanes.find((L) => L.line === ns.id), u = over[1], g = lane.ground;
+    let z = null; for (let i = 2; i < g.length; i += 2) if (g[i] >= u) { z = g[i - 1] + ((g[i + 1] - g[i - 1]) * (u - g[i - 2])) / (g[i] - g[i - 2]); break; }
+    expect(z - D.land.S(lane.cross, u)).toBeCloseTo(0, 1);
+    expect(() => assembleGeocityScene({ ...M, geocity: { ...geocity, junctions: 'walk' } })).toThrow(/junctions is 'road'/);
+  });
+
   it('drives none where its recipe says `flow: false`, and pools nothing', () => {
     const q = assembleGeocityScene({ ...M, flow: false });
     expect(q.flow).toBeUndefined();

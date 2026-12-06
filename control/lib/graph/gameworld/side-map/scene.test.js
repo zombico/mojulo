@@ -2,10 +2,13 @@
 // same recipe makes the same bytes; every closed part has its face in its zone's family and its top a lit edge; an
 // indoor zone has its back wall and an outdoor one the sky; the cube owns the hue (its stone the place's, play opposite);
 // the camera stands where the side map's frame puts it; a word it does not know is refused with teaching; the drawing
-// outlines and numbers every zone, rules the map in screens, and names a lost law.
+// outlines and numbers every zone, rules the map in screens, and names a lost law; a layered ground builds each top as
+// its path, its fascia proud of the face and the face below, and a wall's post; a skyline backdrop hangs painted cards
+// behind the open zones (cut out, their keys in the textures); neither word said, neither adds a byte.
 import { describe, it, expect } from 'vitest';
 import { assembleSideMap, sideMapOf, readSideMapScene } from './scene.js';
 import { drawSideMap } from './drawing.js';
+import { SIDE_GROUND } from './scene.js';
 
 const chain = (premise = 'into the reactor plant') => ({ premise, zones: [{ run: 'across', screens: 2, beat: 'rest' }, { run: 'up', screens: 2, climb: 'chimney' }, { run: 'across', screens: 2, teach: 'basic' }, { room: [1, 1], teach: 'boss' }] });
 const M = (over = {}) => ({ kind: 'geocube', show: 'sidemap', cube: 'city-night', seed: 2, sidemap: chain(), ...over });
@@ -56,5 +59,23 @@ describe('the side map drawn', () => {
     expect(svg.match(/ m · [0-9.]+ s<\/text>/g)).toHaveLength(along);
     expect(svg).toMatch(/all \d+ laws hold/);
     expect(drawSideMap({ ...D, laws: [...D.laws, { id: 'rests', holds: false, says: 'four kicks' }] })).toMatch(/rests: four kicks/);
+  });
+  it('a layered ground: each top its path out to the fascia, the fascia proud of the face, a post down each wall', () => {
+    const plain = assembleSideMap(M({ light: 'flat' })), p = assembleSideMap(M({ light: 'flat', sidemap: { ...chain(), ground: 'layered' } })), xf = 1.5 + SIDE_GROUND.over;
+    const proud = p.faces.filter((f) => f.group === 'sidemap:edge' && f.normal[0] === 1 && f.corners.every((c) => Math.abs(c[0] - xf) < 1e-6));
+    expect(proud.length).toBeGreaterThan(0);
+    expect(p.faces.some((f) => f.normal[2] === -1)).toBe(true);
+    expect(plain.faces.some((f) => f.corners.some((c) => c[0] > 1.6))).toBe(false);
+  });
+  it('a skyline backdrop: painted cards behind the open zones, cut out, their paintings in the textures; unsaid, none', () => {
+    const open = { ...chain(), zones: chain().zones.map((z, i) => (i === 2 ? { ...z, open: true } : z)) };
+    const p = assembleSideMap(M({ sidemap: { ...open, backdrop: 'skyline' } })), q = assembleSideMap(M({ sidemap: open }));
+    const cards = p.faces.filter((f) => f.group === 'sidemap:skyline');
+    expect(cards.length).toBeGreaterThan(0);
+    for (const f of cards) expect(p.textures[f.texture]).toMatch(/^data:image\/png;base64,/);
+    expect(p.cutouts).toEqual([...new Set(cards.map((f) => f.texture))].sort());
+    expect(q.faces.some((f) => f.group === 'sidemap:skyline')).toBe(false);
+    expect(q.cutouts).toBeUndefined();
+    expect(Object.keys(q.textures).some((k) => k.startsWith('skyline:'))).toBe(false);
   });
 });
