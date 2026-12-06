@@ -487,12 +487,21 @@ export const POLES = Object.freeze({
   'fable-of-artesia': { demo: ['move', 'sprint', 'jump', 'glide', 'attack', 'charge', 'dodge', 'guard', 'lock', 'spar'], name: 'Fable of Artesia', after: 'The Legend of Zelda', base: 'action', gear: 'glide', view: { camera: 'third-person', D: 4.5, h: 2.4 }, stage: 'field',
     says: 'the action-adventure\'s sword and shield, between the knight and the stylish game: a ready run, a consequential jump (a metre and a fifth clear, carried from the run: gaps and ledges are play), a three-cut string with a short freeze, the charged spin, a side hop and a backflip on the lock, the shield up and its perfect guard',
     set: {
-      ground: { walk: 1.8, run: 5.5, sprint: 7.5, accel: 30, decel: 40, turn: 1080 },
+      // (`solid`: the hero is stopped against a foe and never walks through it, gameworld/struck.js; her run 5.5 m/s every
+      // way, her sprint 7.5 held on F, on her stamina)
+      ground: { walk: 1.8, run: 5.5, sprint: 7.5, accel: 30, decel: 40, turn: 1080, solid: true },
+      // (her STAMINA, the sprint's and the roll's: five seconds of sprint, a roll a quarter of it (four from full, none
+      // winded), a breath of 0.6 s after a spend before it refills over three; run dry, she is winded until it is back
+      // to 0.3: feel/lower.js STAMINA, rules-platform.js `boostDelay`)
+      stamina: { seconds: 5, refill: 3, winded: 4.5, dodge: 1.25, delay: 0.6, unlock: 0.3 },
       // (a jump that counts in 3D: 1.2 m clear, a third over the first card's and under the stylish game's, its flight 0.6
       // of a second, a softer pull than the action base's so the arc reads without floating; a run's jump crosses 3.25 m of
       // gap: feel/reach.js)
       jump: { commit: 4, height: 1.2, gRise: 22, gFall: 32, hang: 2, cut: 0.6 }, air: null, cling: null, pound: null, dash: null,
-      dodge: { kind: 'roll', frames: 22, speed: 6.5, iframes: [2, 12], back: { speed: 0.7, frames: 0.75 }, cancel: true },
+      // (her roll a dive first, then the tuck and the roll: hero motion `diveRoll`, played through it over 44 frames, half
+      // the pace it was; 4.93 m/s at its middle carries her about 2.3 m, where the first card's 22 frames at 6.5 took her
+      // 1.5; its invincible frames the same share of it)
+      dodge: { kind: 'roll', frames: 44, speed: 4.93, iframes: [4, 24], back: { speed: 0.7, frames: 0.75 }, cancel: true, clip: 'diveRoll' },
       lock: { range: 14, turn: 1080, strafe: 0.75 },
       guard: { move: 0.5, block: { push: 1.5, stun: 12 }, parry: 8, riposte: 40, stamina: null, perfect: { window: 5, witch: 90 } },
       moves: {
@@ -503,7 +512,8 @@ export const POLES = Object.freeze({
         ],
         cancel: 4, buffer: 10, root: 'stop', air: false,
       },
-      hit: { hitstop: { base: 3, perMs: 0.5, max: 10 }, stun: { model: 'rule', base: 0.45, decay: 0.85, min: 0.12 } },
+      // (`struck`: a foe a blow lands on flashes red and is jolted back along the blow, over its reel: gameworld/struck.js)
+      hit: { hitstop: { base: 3, perMs: 0.5, max: 10 }, stun: { model: 'rule', base: 0.45, decay: 0.85, min: 0.12 }, struck: true },
       charge: { kind: 'heavy', levels: [45], show: 30, stance: true, move: 0.35, air: false, at: [
         { take: 'cross', startup: 10, snap: 3, active: 6, recovery: 24, wings: { wind: 1.8, after: 1.6 }, lunge: 0.2, force: { gain: 10, lift: 10 }, tags: ['heavy', 'spin'], armor: { by: ['heavy'] } },
       ] },

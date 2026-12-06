@@ -30,8 +30,9 @@
  *                a scene or a video played as play starts and as it ends; a step that says none plays as it always has
  *     hold       { for?: seconds, until?: '<event>', next }   a beat, or a wait for an event
  *     cinematic  { slides, next, skip? }
- *                a STORY SLIDESHOW over the game, on no level's page: `slides` [{ say, art? }] (FLOW_SLIDES), each a beat of
- *                the story in words over its picture (`art`, an image's address, else the theme's ground), drawn on the
+ *                a STORY SLIDESHOW over the game, on no level's page: `slides` [{ say, art?, plate? }] (FLOW_SLIDES), each a beat of
+ *                the story in words over its picture (`art`, an image's address; else `plate`, a picture painted from
+ *                words, matte-paint/story-plate.js, baked by export_game; else the theme's ground), drawn on the
  *                shell's mana-ui where it has it (play-cine.js); a key or a tap goes on, Esc or its button skips the rest
  *     cutscene   { video?, scene?, stage?, slides?, next, skip? }
  *                THE CUTSCENE AFFORDANCE: an encapsulated sequence the game hands to (its opening), whatever it is made
@@ -63,7 +64,8 @@
  *                                                  the `{ video } | { scene, stage } | { slides }` given it), then straight into
  *                                                  the game (the save's level, else the first), its title only where
  *                                                  quitting goes back to; no prologue: the opening is the one
- *                                                  sequence before play
+ *                                                  sequence before play; `{ title: true }` (title first): the
+ *                                                  title is the start and its play the opening, then a new game
  *   withNaming(flow)                             → that flow ASKING A NAME as a game begins (a game's naming,
  *                                                  game-manifest.js): a `naming` name screen stood before the first level
  *                                                  where the title's play, or a start-in-play opening, would go to it (the
@@ -77,6 +79,7 @@
  *                                                  last played carries through the steps that play none
  *   ctx: { level?, resolve(special, ctx) → level ref | null, guard(name, ctx) → bool }
  */
+import { readPlate } from '../matte-paint/story-plate-words.js';
 import { frontConfig } from './play-front.js';
 import { readTurn, TURN_KEYS } from './turn.js';
 
@@ -116,13 +119,15 @@ const KEYS = {
 export const FLOW_SLIDES = Object.freeze({ most: 24, say: 400, art: 2048 });
 /** A slideshow as written: every fault said. */
 export function readSlides(S, at = 'slides') {
-  if (!Array.isArray(S) || !S.length || S.length > FLOW_SLIDES.most) return [`${at} is a list of 1 to ${FLOW_SLIDES.most} slides, [{ say, art? }]: the story in beats`];
+  if (!Array.isArray(S) || !S.length || S.length > FLOW_SLIDES.most) return [`${at} is a list of 1 to ${FLOW_SLIDES.most} slides, [{ say, art?, plate? }]: the story in beats`];
   const out = [];
   S.forEach((x, i) => {
-    if (!isObj(x)) { out.push(`${at}[${i}] is { say, art? }`); return; }
-    for (const k of Object.keys(x)) if (k !== 'say' && k !== 'art') out.push(`${at}[${i}].${k}: a slide is { say, art? }`);
+    if (!isObj(x)) { out.push(`${at}[${i}] is { say, art?, plate? }`); return; }
+    for (const k of Object.keys(x)) if (k !== 'say' && k !== 'art' && k !== 'plate') out.push(`${at}[${i}].${k}: a slide is { say, art?, plate? }`);
     if (!(isStr(x.say) && x.say.trim() && x.say.length <= FLOW_SLIDES.say)) out.push(`${at}[${i}].say is its words, up to ${FLOW_SLIDES.say} characters`);
     if (x.art !== undefined && !(isStr(x.art) && x.art.length <= FLOW_SLIDES.art)) out.push(`${at}[${i}].art is its picture, an image's address`);
+    // (a picture painted from words, matte-paint/story-plate.js: drawn where the slide has no `art` of its own)
+    if (x.plate !== undefined) out.push(...readPlate(x.plate, `${at}[${i}].plate`).errors);
   });
   return out;
 }
@@ -362,6 +367,8 @@ export function withNaming(flow) {
   // (a game that starts in play: its opening goes on to the save's level, else a new game's first: that is where it asks)
   const O = steps.opening, fresh = (t) => Array.isArray(t) && t.length > 1 && t[0] === '$continue';
   if (isObj(O) && fresh(O.next)) { const was = begins; begins = null; const next = [O.next[0], ...O.next.slice(1).map(swap)]; if (begins) steps.opening = { ...O, next }; begins = begins ?? was; }
+  // (and one whose title plays its opening first: the opening goes on to a new game, and asks there)
+  else if (isObj(O) && typeof O.next === 'string' && BEGINS.includes(O.next)) steps.opening = { ...O, next: swap(O.next) };
   if (!begins) return flow;
   steps[NAMING_STEP] = { kind: 'screen', screen: 'name', on: { done: begins, ...(steps.title ? { back: 'title' } : {}) } };
   return { ...flow, steps };
@@ -373,13 +380,23 @@ export function withNaming(flow) {
  * slot is passed at once), and from it straight into the game: the save's level, else the first. The title and the
  * screens after a level stay as they were, the title only where quitting goes back to. A prologue is taken out (the
  * opening is the one sequence before play), and the attract with the opening it looped: nothing is pressed before play.
+ * TITLE FIRST (`{ title: true }`, a world that names its own front): the title is the start (its attract before it, when
+ * it has one), and its play is the opening, then the game a new game begins (the first level, or a run); its continue
+ * goes on to the save's level without it. Nothing loops back to the opening.
  */
-export function startInPlay(flow, cutscene = {}) {
+export function startInPlay(flow, cutscene = {}, { title = false } = {}) {
   const steps = { ...flow.steps };
   if (steps.prologue) { delete steps.prologue; if (steps.title?.on?.play === 'prologue') steps.title = { ...steps.title, on: { ...steps.title.on, play: '$first' } }; }
+  // (TITLE FIRST: the title, and its attract when it has one, kept as the start; its play is the opening)
+  const T = steps.title, first = title && isObj(T) && T.kind === 'screen' && isObj(T.on) && typeof T.on.play === 'string';
   for (const id of Object.keys(steps)) {
-    if (steps[id].kind === 'screen' && steps[id].screen === 'attract') delete steps[id];
+    if (steps[id].kind === 'screen' && steps[id].screen === 'attract' && !first) delete steps[id];
     else if (steps[id].idle?.go === 'opening') { const { idle: _i, ...rest } = steps[id]; steps[id] = rest; }
+  }
+  if (first) {
+    steps.opening = { kind: 'cutscene', ...cutscene, next: steps.title.on.play };
+    steps.title = { ...steps.title, on: { ...steps.title.on, play: 'opening' } };
+    return { ...flow, start: steps.attract ? 'attract' : 'title', steps };
   }
   // (a run begins a run; any other game the save's level, else its first)
   const run = Object.values(steps).some((s) => s.kind === 'screen' && s.screen === 'run-result');

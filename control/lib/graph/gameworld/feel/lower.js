@@ -183,6 +183,9 @@ export function lowerFeel(card, { gear = null, takes = false, base = null } = {}
       // (its invincible frames a WINDOW where the card says so, `dodge.window`: shares of the roll, maneuvers.js
       // `dodgeIframes`; else invulnerable throughout, as it always was)
       if (C.dodge.window && Array.isArray(C.dodge.iframes)) rule.dodgeIframes = [r4(C.dodge.iframes[0] / C.dodge.frames), r4(C.dodge.iframes[1] / C.dodge.frames)];
+      // (and the roll's own CLIP where the card names one, `dodge.clip`: a hero motion word the hero is minted with and
+      // plays through the roll in place of the page's tumble; rollingHero below wires it where the figure carries it)
+      if (typeof C.dodge.clip === 'string' && C.dodge.clip) rule.rollClip = C.dodge.clip;
       carried.push('dodge');
     }
   }
@@ -394,4 +397,16 @@ export function feelReport(feel) {
     ...(F.toward ? { toward: F.toward, t: F.t } : {}), ...(F.takes ? { takes: true } : {}), view: P.view.camera,
     carried: L.carried, partly: L.partly, lost: L.lost,
   };
+}
+
+/**
+ * THE ROLL'S OWN CLIP on a figure that carries it (a feel's `dodge.clip`, lowered as `rule.rollClip`): the runtime's dodge
+ * played as that clip, its phase the roll's (worlds/controllable/dive.js `clip`), the page's whole-body tumble off
+ * (`dodgeTurns: 0`), and the figure's `dodge_roll` state the clip. `carries`: the figure was minted with the clip (its
+ * motion words); a figure without it keeps the tumble as it was. Pure.
+ *   rollingHero(rule, clips, carries) → { rule, clips }
+ */
+export function rollingHero(rule, clips, carries) {
+  if (!rule || !rule.rollClip || !carries) return { rule, clips };
+  return { rule: { ...rule, dodgeTurns: 0, dive: { ...(rule.dive ?? {}), ...(rule.dive?.boost === undefined ? { boost: true } : {}), clip: true } }, clips: { ...(clips ?? {}), dodge_roll: rule.rollClip } };
 }

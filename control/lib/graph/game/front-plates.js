@@ -15,6 +15,8 @@
  *   plateCacheKey(sketch, card, i, { height })   → the hash a subject's cut-out is kept under
  *   bakePlate(sketch, card, i, { treatment, colours, height }) → Promise<{ png, width, height, frame }>: frame the
  *                                                  capture's camera, its size and the crop's window in it
+ *   subjectCutOut(sketch, slot, size, { key })   → Promise<{ img, frame }>: a subject cut out as a slot frames it, at a
+ *                                                  capture size, cached under `key` (a story plate's cast uses it too)
  *   bakeSubjectGlb(sketch)                       → Promise<{ glb, clip }>: the subject's skinned model, its first clip
  *   LIVE_TREATMENTS · LIVE_GLB_MAX               which pictures a live stage takes over, and how heavy a model may be
  *   bakeFrontStage(stage, { getSketch, colours }) → Promise<{ plates: [{ slot, ref, png, width, height, frame, live? } | null], says }>
@@ -106,7 +108,17 @@ export async function bakePlate(sketch, card, i, { treatment = 'cutout', colours
 // the subject cut out and trimmed, and its frame: read from the cache (the cut-out and a note of its frame beside it),
 // else captured over black and white
 async function cutOut(sketch, card, i, { height }) {
-  const file = path.join(cacheDir(), `${sketch.ref || 'subject'}-${plateCacheKey(sketch, card, i, { height })}.png`), note = file.replace(/\.png$/, '.json');
+  const size = plateSize(card, i, { height });
+  return subjectCutOut(sketch, card.slots[i], size, { key: plateCacheKey(sketch, card, i, { height }), height });
+}
+
+/**
+ * A subject cut out of its own World page, as a slot frames it (`{ view, crop, facing }`) at a capture `size`
+ * ({ width, height }): → Promise<{ img, frame }>, img straight-alpha RGBA trimmed to the subject. Cached under `key`
+ * (the start screen's plateCacheKey; a story plate's its own). Captured over black and over white in headless Chrome.
+ */
+export async function subjectCutOut(sketch, slot, size, { key, height = size.height } = {}) {
+  const file = path.join(cacheDir(), `${sketch.ref || 'subject'}-${key}.png`), note = file.replace(/\.png$/, '.json');
   if (existsSync(file) && existsSync(note)) return { img: await decode(await fs.readFile(file)), frame: JSON.parse(await fs.readFile(note, 'utf8')) };
   // loaded here, not at import: the World assemblers and the browser stay off the graph of anything that only reads
   const { resolveWorldScene } = await import('../worlds/world-scene.js');
@@ -117,8 +129,7 @@ async function cutOut(sketch, card, i, { height }) {
   if (!payload) throw new Error(`'${sketch.ref}' (kind '${sketch.manifest?.kind}') has no World to stand on a start screen`);
   const bounds = subjectBounds(payload);
   if (!bounds) throw new Error(`'${sketch.ref}' has nothing but its studio to show`);
-  const size = plateSize(card, i, { height });
-  const shot = subjectShot(bounds, card.slots[i], { aspect: size.width / size.height });
+  const shot = subjectShot(bounds, slot, { aspect: size.width / size.height });
   const faces = payload.faces.filter((f) => !f.studio);
   const spec = { ...shot, t: POSE_MS };
   const page = (bg) => emitThreeWorld({ ...payload, faces, bg, sky: null, haze: null, inline: true, capture: true, walk: false, decollide: payload.decollide !== false });

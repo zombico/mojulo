@@ -362,8 +362,14 @@ export const HERO_BUILD_NAMES = Object.freeze(Object.keys(HERO_BUILDS));
  * strings, bones after the body's, and each clip's swing is baked into their keys, the skirt pushed out by the legs and
  * the cloak by the arms; laws 1 to 22 rode the cloth on its skin weights. Read where the rig is packed (the World page,
  * the skinned GLB): no plan or recipe moves, and a hero with nothing that flows packs as it did.
+ * Laws 24 DRAWS THE HERO AS ONE SKIN ON THE WORLD PAGE (worlds/world-scene.js `skinParts`, controllable/index.js): each
+ * part a skinned mesh on the one skeleton, every corner carried by the bones it is weighed to, its toon ink's shell
+ * skinned on the same bones, so a cape stays one sheet through an attack and an idle and a seat's panel stays joined over
+ * the legs; laws 1 to 23 drew it as rigid parts, one bone a part, stepped past each other at every joint (the cape's
+ * sawtooth, the panel broken open at the hip). Read where the page is drawn: no record, plan or recipe moves but the
+ * stamp. Not the realistic form (its own physique laws 17).
  */
-export const HERO_LAWS_VERSION = 23;
+export const HERO_LAWS_VERSION = 24;
 /** THE ANIME FRAME (hero laws 22, the anime proportions on the structured core): the body the anime head wears, refined
  * where a fuller body read it thin or as boxes (the muscle shirt, musculature/, worn over it, takes each with it):
  *   wrist   the hand's section at the wrist and its palm's first ring deeper through the hand by this (its second by

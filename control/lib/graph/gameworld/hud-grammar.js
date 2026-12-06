@@ -33,7 +33,7 @@ export function mapPlaces(level, zone = null) {
 }
 
 /** The level's HUD grammar (see the header). */
-export function levelGrammar(G, mechanics = [], { places = null, quick = null, theme = null } = {}) {
+export function levelGrammar(G, mechanics = [], { places = null, quick = null, theme = null, boss = false } = {}) {
   if (genreHero(G)?.hud !== 'grammar') return null;
   const death = mechanics.find((m) => m && m.kind === 'fail-on-death' && Number.isFinite(m.startHp) && Number.isFinite(m.hits));
   if (!death) return null;
@@ -55,5 +55,5 @@ export function levelGrammar(G, mechanics = [], { places = null, quick = null, t
   slots.splice(6);
   const exit = mechanics.find((m) => m && m.kind === 'reach-exit' && Array.isArray(m.at));
   const held = exit?.holds || mechanics.some((m) => m && m.kind === 'defeat-all');
-  return { hearts: { var: 'hp', per, max }, slots, ...(theme ? { theme } : {}), ...(places?.length ? { places } : {}), ...(exit ? { goal: [exit.at[0], exit.at[1]] } : {}), objective: held ? 'Defeat the foes that hold the way' : 'Follow the way on' };
+  return { hearts: { var: 'hp', per, max }, slots, ...(theme ? { theme } : {}), ...(places?.length ? { places } : {}), ...(exit ? { goal: [exit.at[0], exit.at[1]] } : {}), objective: held ? 'Defeat the foes that hold the way' : 'Follow the way on', ...(boss ? { boss: true } : {}) };
 }

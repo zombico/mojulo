@@ -36,7 +36,7 @@ import { FOE_CLASSES } from '../foes/index.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const specOf = ({ vanish, states, summons, pair, becomes, ...spec }) => spec;
+const specOf = ({ vanish, states, summons, pair, becomes, lantern, ...spec }) => spec;
 
 export const FIGHT_HIT = 10;
 const RANK_ORDER = ['minion', 'elite', 'miniboss', 'boss'];

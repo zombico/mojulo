@@ -24,13 +24,15 @@
  * Pure. The page that plays it (practice-room-page.js) measures the foe's health on the resolved bodies and lays the HUD.
  */
 import { POLES, STAGES } from './feel/cards.js';
-import { readFeel, feelRule } from './feel/lower.js';
+import { readFeel, feelRule, rollingHero } from './feel/lower.js';
 import { arsenalOfGame, armLevel, heroStrikes } from './arsenal.js';
 import { variesHits, MOVE_SOUND_WORDS } from './sound-sheet.js';
 import { arsenalFor, BASIC_ARSENAL } from './combos.js';
 import { standFoe, bestiaryOf } from './foes.js';
+import { solidFoe } from './struck.js';
 import { FIGURE_LIBRARY } from './stage-figures.js';
-import { COMBAT, POSE_LAYERS, actionWall } from './levels.js';
+import { COMBAT, POSE_LAYERS, actionWall, combatWays, solidHero } from './levels.js';
+import { rowRun } from './hero-rows.js';
 import { playerWorld, playerStates } from '../playscape/player.js';
 import { sfxSound } from '../sfx-shelf/resolve.js';
 
@@ -124,17 +126,21 @@ export function roomHero(G, { refs = {}, cast = 'male', body = null, pos, headin
   const own = typeof refs.hero === 'string' && heroStrikes(G);
   const standIn = { cast, ...(body ?? {}), gear: { right: { item: blade } } };
   const rule0 = { ...feelRule(G.feel), move: 'camera' };
-  const rule = Array.isArray(rule0.strikeContact) ? rule0 : { ...rule0, strikeContact: [...HELD_CONTACT] };
+  const rule1 = Array.isArray(rule0.strikeContact) ? rule0 : { ...rule0, strikeContact: [...HELD_CONTACT] };
+  // (the game's own hero rolls on its own roll clip where its feel names one, the run minting it with it: feel/lower.js
+  // rollingHero; a stand-in keeps the page's tumble)
+  const roll = rollingHero(rule1, null, own), rule = roll.rule;
   // (the hero's figure as a level's: on the library's clips; a stand-in the hero door's spec in the stored hero's place, as
   // the hero door draws one, its blade in hand, and on its back for the sheathed twin)
-  const P = playerWorld({ heroRef: own ? refs.hero : 'stand-in', id: 'hero', title, controls: ROOM_LEGEND, rule });
-  const fig = 'hero', { heroRef: _r, ...lib } = P.figures[fig], clipped = { ...lib, clips: { ...lib.clips, guard: 'walk' } };
+  // (fitted to its body and on its row's run, as a level plays it: its strides measured on its rig, its feet on the ground)
+  const P = playerWorld({ heroRef: own ? refs.hero : 'stand-in', id: 'hero', title, controls: ROOM_LEGEND, rule, fit: true, ...(rowRun(G) ? { run: rowRun(G) } : {}) });
+  const fig = 'hero', { heroRef: _r, ...lib } = P.figures[fig], clipped = { ...lib, clips: { ...lib.clips, guard: 'walk', ...(roll.clips ?? {}) } };
   const drawnFig = own ? { ...clipped, heroRef: refs.hero } : { ...clipped, hero: standIn };
   const sheathFig = own ? (typeof refs.sheathed === 'string' ? { ...clipped, heroRef: refs.sheathed } : null) : { ...clipped, hero: { cast, ...(body ?? {}), gear: { back: { item: blade } } } };
   const figures = { [fig]: drawnFig, ...(sheathFig ? { [`${fig}-sheathed`]: sheathFig } : {}) };
   const e0 = P.entities[0];
   const heroE = { ...e0, body: { ...e0.body, ...(sheathFig ? { figure: `${fig}-sheathed` } : {}), layers: POSE_LAYERS },
-    rule: { ...e0.rule, ...actionWall(e0.rule), combat: { ...COMBAT, ...(sheathFig ? { drawn: fig, sheathed: `${fig}-sheathed` } : {}) } },
+    rule: { ...e0.rule, ...actionWall(e0.rule), combat: { ...COMBAT, ...(combatWays(G).run ? { run: true } : {}), ...(sheathFig ? { drawn: fig, sheathed: `${fig}-sheathed` } : {}) } },
     transform: { pos, heading } };
   return { P, figures, heroE, own };
 }
@@ -170,6 +176,9 @@ export function practiceRoom(G, { refs = {}, cast = 'male', pack = 1, sound = 'r
     const at = pack === 1 ? [dx, dy, 0] : [r3(dx + 3 * Math.sin(a)), r3(dy + 3 * Math.cos(a)), 0];
     standFoe(G.foes ? G : null, part, { id: `foe-${k + 1}`, eid: made ? eid : undefined, entry, at, heading: r3(heading + Math.PI) }, made ? { ref: refs.foes[eid] } : { figure: dummy });
   }
+  // (the game's own feel on them all the same, gameworld/struck.js: solid where its bodies are, and flashed and jolted
+  // where a blow lands, the stand-in bestiary's too; the hero solid against them)
+  part.entities = part.entities.map((e, i) => (i ? solidFoe(G, e) : e));
 
   const { faces, colliders } = floorOf(S);
   const audio = roomAudio(arsenal, sound, { vary: variesHits(G) });
@@ -178,5 +187,5 @@ export function practiceRoom(G, { refs = {}, cast = 'male', pack = 1, sound = 'r
     kind: 'controllable', title: `Practice room · ${G.name ?? G.id ?? 'game'}`, bg: '#1b1d22', faces, colliders, figures: part.figures, entities: part.entities, camera, lock: true,
     ...(audio ? { audio } : {}), events: { ...(P.events ?? {}) },
   });
-  return { manifest, arsenal, kit, from, stage, hero: own ? 'own' : 'stand-in', foe: { eid, class: entry.class, made } };
+  return { manifest: solidHero(G, manifest), arsenal, kit, from, stage, hero: own ? 'own' : 'stand-in', foe: { eid, class: entry.class, made } };
 }

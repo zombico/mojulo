@@ -175,10 +175,10 @@ function mapPlanSvg(glyphs, width = 300) {
  * the order played, from the world as written: its light (its hour), its land (its cube's flora, its snow), its towns
  * (its blocks a town's look is given), its dragon (its climax's foe, the boss shelf's name), the shard its dragon gives
  * and the key its way in waits on (the chain's gates), its plan (mapPlanSvg); the premise the brief carries over them
- * (`brief.premise`, or a land's own: `brief.ceres.premise`). A world with no chain, none. */
+ * (`brief.premise`, or a land's own: `brief.ceres.premise`). A world with no chain or mandala, none. */
 function regionsHtml(world, G, stamp) {
   const M = world.megaworld;
-  if (!M || M.shape !== 'chain' || !Array.isArray(M.rings)) return '';
+  if (!M || !['chain', 'mandala'].includes(M.shape) || !Array.isArray(M.rings)) return '';
   const ids = M.rings.flat().filter((id) => G.levels[id]), gates = M.gates ?? {};
   if (ids.length < 2) return '';
   const premise = world.brief?.premise ?? Object.values(world.brief ?? {}).find((v) => v && typeof v === 'object' && typeof v.premise === 'string')?.premise ?? null;

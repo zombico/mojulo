@@ -528,6 +528,10 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
       ...(typeof r.pool === 'string' && Array.isArray(r.hubs) && r.hubs.length ? { hubs: r.hubs } : {}),
     };
   });
+  // (what a form land draws in its place, sent not at all: the painted groups below, and the stamped plants among the
+  // repeats here, a trail's trees, whose groups the form hides: the form's own grow there)
+  const formDrops = form && form.land ? new Set([...(form.land.hides || []), ...(form.land.far || [])]) : null;
+  if (formDrops) for (let k = packedRepeats.length - 1; k >= 0; k--) if (formDrops.has(packedRepeats[k].name)) packedRepeats.splice(k, 1);
   const hasRepLit = packedRepeats.some((r) => r.lt);
   // widen the camera-framing bound so a mostly-instanced world still frames fully
   for (const r of packedRepeats) {
@@ -591,11 +595,12 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // dark patches; water needs per-vertex alpha the opaque mesh can't carry).
   const layerOf = new Map();
   for (const f of expanded) { if (f.decal === 'shadow' || f.decal === 'ink' || f.water) continue; const k = renderGroup(f); if (k !== (f.group || 'static') && k !== STATIC_METAL_GROUP && k !== STATIC_ORGANIC_GROUP && k !== STATIC_LAND_GROUP) layerOf.set(k, f.layer); (groupMap.get(k) || groupMap.set(k, []).get(k)).push(f); }
-  // a LEAN form land (form.land.lean, a massif's): the form render draws the land and its meshes are the page's ground, so
-  // the painted groups it hides are not sent at all (a world on the page waits for it: controllable landHold). Absent, as
-  // it was
-  const leanHides = form && form.land && form.land.lean ? new Set(form.land.hides || []) : null;
-  if (leanHides) for (const name of leanHides) groupMap.delete(name);
+  // A FORM LAND ships one map, not two: the form render (gen-7) draws the land and its plants in place of the painted
+  // groups it hides, and its far land in place of the painted far ring, so those are not sent at all (they were drawn
+  // until the form was up, then hidden: a quarter of a page). Its meshes are the page's ground (a world on the page waits
+  // for them: controllable landHold). Dropped here, after the bake, so what stays is lit as it was; the payload keeps
+  // them for what reads faces on the server (the handoff, the seabed, measures). No form land, as it was
+  if (formDrops) for (const name of formDrops) groupMap.delete(name);
   const groups = [...groupMap].map(([name, fs]) => {
     const gm = faceListToMesh(fs, { decollide: false }); // already de-collided globally above
     const nf = fs.find((f) => Array.isArray(f.normal));
@@ -815,7 +820,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
     // opt-in climbable faces (channels/walk.js CLIMB): none → no key, not one byte
     ...(Array.isArray(wk.climbs) && wk.climbs.length ? { climbs: wk.climbs } : {}),
   } : null;
-  const walkBlock = walkCfg ? walkModeScript(walkCfg, mesh.center) : '';
+  const walkBlock = walkCfg ? walkModeScript(walkCfg, mesh.center, form && form.land ? { formLand: true } : {}) : '';
   // a stage's door ends and items ride the walk (channels/doors.js); none, or no walk → no block, not one byte
   const doorList = Array.isArray(doors) ? doors : [], itemList = Array.isArray(items) ? items : [];
   const doorsBlock = walkBlock && (doorList.length || itemList.length) ? doorsChannelScript(doorList, itemList) : '';
@@ -868,6 +873,9 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // (a frame's level, played: its page fills the window, as a mission's does: its HUD over the window, its reticle the
   // window's middle, where a studio's fixed height taller than the window would push the view's middle below it)
   const framePlayed = (Array.isArray(entities) ? entities : []).some((e) => e && e.pilotable && e.rule && e.rule.type === 'frame');
+  // (a level whose HUD is the action-adventure's grammar, channels/hud-grammar.js, lays it over the window as a mission
+  // does: its page fills the window too, so the foot of the HUD, its map and a boss's bar, is never under the fold)
+  const grammarHud = !!(events && events.grammar);
   const formLandBlock = form && form.land ? formLandScript(form.land, form.flora || null, { capture, ...(fightPage ? { fights: true } : {}), ...(stillStones ? { still: true } : {}) }) : '';
   // (a page without the form render: the view cone and its far structures when the world asks, channels/far-structures.js)
   const skyBlock2 = !formLandBlock && formSky ? `\n// --- the gen-7 sky over a page without the form render (channels/form-sky.js) ---\n(function () {\n  const D = ${safeJson(formSkyInput(formSky))};${formSkyScript({ capture, cumulus: !!(formSky.cumulus && formSky.cumulus.n) })}})();\n` : '';
@@ -1355,7 +1363,7 @@ ${spin ? `  /* ?spin=1 is the EMBED read (a preview pane iframes this page): fil
 ` : ''}${hasTour ? `  /* a TOUR (exhibit/tour.js) is an exhibit: it fills the window it is shown in, a phone's or a kiosk's, so its plate is
      always on screen (an authored studio size taller than a phone would put the plate below the fold) */
   html,body{height:100%}#wrap{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto}
-` : ''}${(mission || framePlayed) && !capture && !screen ? `  /* a MISSION (channels/mission.js) is played, and its HUD and screens are laid over the window: the page fills it, as
+` : ''}${(mission || framePlayed || grammarHud) && !capture && !screen ? `  /* a MISSION (channels/mission.js) is played, and its HUD and screens are laid over the window: the page fills it, as
      a toured page does, where its game names no screen of its own (a screen holds its own frame, below) */
   html,body{height:100%;overflow:hidden}#wrap{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto}
 ` : ''}${screen ? `  /* the SCREEN the game is made for (game/screen.js): the page fills its window and #wrap holds the frame inside
@@ -2047,10 +2055,10 @@ if (_capture) {
       __hoverRay.set(new THREE.Vector3(x, y, top), __hoverDown); __hoverRay.far = top + 5000; __hoverRay.camera = camera;   // (a sprite's cast reads the camera)
       scene.updateMatrixWorld();
       // (the world's solids, what a walk collides with, where the page keeps them)
-      for (const h of __hoverRay.intersectObjects(typeof solids !== 'undefined' && solids.length ? solids : scene.children, true)) {
+      for (const h of __hoverRay.intersectObjects(${/* (on a form page its land too, the only ground it sends: 'form:land') */ ''}${form && form.land ? `(typeof solids !== 'undefined' ? solids : []).concat((window.__formMeshes || []).filter((m) => !m.geometry.isInstancedBufferGeometry))` : `typeof solids !== 'undefined' && solids.length ? solids : scene.children`}, true)) {
         let seen = true;
         for (let o = h.object; o; o = o.parent) if (o.visible === false) { seen = false; break; }
-        const g = h.object.userData && h.object.userData.g;
+        const g = ${form && form.land ? `window.__formMeshes && window.__formMeshes.indexOf(h.object) >= 0 ? 'form:land' : ` : ''}h.object.userData && h.object.userData.g;
         if (!seen || typeof g !== 'string') continue;
         const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null;
         return { z: h.point.z, group: g, nz: n ? n.z : null };

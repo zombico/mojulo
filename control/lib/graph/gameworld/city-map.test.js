@@ -189,13 +189,13 @@ describe('a planned map\'s map', () => {
 describe('the player\'s pins', () => {
   const { level: L } = worldMapLevel({ n: 3, town: 'storybook' });
   const level = { grid: { tile: L.glyphs.tile, plan: L.glyphs.plan, ...(L.glyphs.segments ? { segments: L.glyphs.segments } : {}) }, sketch: L.glyphs.sketch };
-  async function stub(carried = null) {
+  async function stub(carried = null, lv = level) {
     const { JSDOM } = await import('jsdom');
     const dom = new JSDOM('<!doctype html><body></body>', { pretendToBeVisual: true, runScripts: 'outside-only' }), w = dom.window;
     const me = { id: 'hero', team: 'hero', transform: { pos: [30, -60, 0], heading: 0 } };
     w.__mojCtrl = { world: { pilotId: 'hero', byId: { hero: me }, entities: [me] } };
     if (carried) w.__mojPinsIn = carried;
-    const M = planMap(level, { pins: 'vale' }), queue = [];
+    const M = planMap(lv, { pins: 'vale' }), queue = [];
     Object.assign(w, { __M: M, __ui: manaUi, __spec: mapSpec(M), __q: queue });
     const page = w.eval(`(function (__inputQueue) { return (${mapPage.toString()})(window.__M, window.__ui, window.__spec, ''); })(window.__q)`);
     const key = (code) => w.dispatchEvent(new w.KeyboardEvent('keydown', { code }));
@@ -242,6 +242,26 @@ describe('the player\'s pins', () => {
     if (own) { await new Promise((r) => w.setTimeout(r, 200)); expect(page.spotted()?.say ?? '').not.toContain(own.label); }
     key('KeyM'); await new Promise((r) => w.setTimeout(r, 200));
     expect(page.spotted()).toBeNull();
+  });
+  it('a place within a block a beat names (`spot`) laid where its tile stands; spotted from 15 m off, in her own block too', async () => {
+    // (the first beat on a tile named, the map's spot at its tile's middle in the world's metres; a level naming none has none)
+    expect(planMap(level).spots).toBeUndefined();
+    const beats = level.sketch.scenario.beats, i = beats.findIndex((b) => b.tile && b.kind !== 'secret'), B = beats[i];
+    const named = { ...level, sketch: { ...level.sketch, scenario: { ...level.sketch.scenario, beats: beats.map((b, j) => (j === i ? { ...b, spot: 'The camp' } : b)) } } };
+    // (its block where the plan's rows stand it, a block `size` tiles a side)
+    const P = L.glyphs.plan, T = L.glyphs.tile, br = P.rows.findIndex((r) => r.split(' ').includes(B.at)), r0 = br * P.size, c0 = P.rows[br].split(' ').indexOf(B.at) * P.size;
+    const at = [(c0 + B.tile[1] + 0.5) * T, -(r0 + B.tile[0] + 0.5) * T];
+    const { w, page, M } = await stub(null, named);
+    expect(M.spots).toEqual([{ label: 'The camp', at }]);
+    // (she stands 25 m short of it in its own block, facing it: named with its distance)
+    const me = w.__mojCtrl.world.byId.hero;
+    me.transform.pos = [at[0] - 25, at[1], 0]; me.transform.heading = 0;
+    await new Promise((r) => w.setTimeout(r, 200));
+    expect(page.spotted()?.say).toBe('The camp · 25 m');
+    // (at its foot, 10 m off: nothing to spot there)
+    me.transform.pos = [at[0] - 10, at[1], 0];
+    await new Promise((r) => w.setTimeout(r, 200));
+    expect(page.spotted()?.say ?? '').not.toContain('The camp');
   });
   it('carried back in: a pin whose latest setting outnumbers its latest lifting stands, another region\'s is not this map\'s', async () => {
     const { page } = await stub(['pin:|vale|10|-20|1', 'unpin:|vale|10|-20|1', 'pin:|vale|10|-20|2', 'pin:|vale|50|-50|1', 'unpin:|vale|50|-50|1', 'pin:|hill|0|0|1']);

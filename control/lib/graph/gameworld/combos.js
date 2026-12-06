@@ -69,7 +69,8 @@ export const KNOCK_WORDS = Object.freeze(['tap', 'light', 'heavy', 'massive']);
 export const STRIKES = Object.freeze(['jab', 'cross', 'hook', 'uppercut']);
 // (bH: back + heavy, the heavy pressed with the stick pulled away from where the hero faces: the launcher's beat; mL, mH,
 // mS: a face pressed with the MODIFIER held (the right trigger, left Ctrl): the specials, mS the MP ability in the
-// sidearm's place); L+: the light HELD and let go, a charge (the saber's, worlds/controllable/saber-arts.js); dS: down-forward
+// sidearm's place); L+: the light HELD and let go, a charge (the saber's, worlds/controllable/saber-arts.js; an arsenal's `charge`,
+// worlds/controllable/held-charge.js); dS: down-forward
 // + special, a rising special's motion; J: the JUMP in the air (the double jump a move); D: the AIR DASH with down held
 // (the four handed to the moveset by a runtime that reads them, saber-arts.js: `input.beat`)
 export const BEATS = Object.freeze(['L', 'H', 'S', 'bH', 'mL', 'mH', 'mS', 'L+', 'dS', 'J', 'D', '.']);
@@ -276,12 +277,13 @@ export const BASIC_ARSENAL = Object.freeze({
  *                      strings, the launcher on back + heavy, the juggle and the air strings ending in a slam; its
  *                      sidearm the two pistols; swung freestyle (the anime sword)
  *   ebon-spirits       the knight (God of War, Dark Souls): EBON_ARSENAL, below
- *   fable-of-artesia   the action-adventure (Zelda): the sword and shield, deliberate (a press remembered longer, a string
+ *   fable-of-artesia   the action-adventure (Zelda): the sword and a magic shield (the ward, a disc of light), deliberate (a press remembered longer, a string
  *                      that must play further before it chains, each cut blended into the next over a sixth of a second, a
  *                      longer rest after the finisher; the cuts' strings forking: L L L the cleave, L L H a lunging thrust,
  *                      L H a rising upcut, L . L L a rising cut from the other side into the cleave), no launcher, no juggle,
- *                      no air strings; back + heavy is the SPIN ATTACK, the blade swept all round the hero, the body turned
- *                      through it, every foe in reach knocked back; swung inspired (real technique, performed)
+ *                      no air strings; the light HELD and let go is the SPIN ATTACK (L+, the arsenal's `charge`), the
+ *                      blade swept all round the hero, the body turned through it, every foe in reach knocked back; swung
+ *                      inspired (real technique, performed)
  * arsenalFor(feel) → { template, arsenal } for a feel (a template's id, or { pole, toward?, t? }: the nearer template that
  * has a kit, else the other), or null.
  */
@@ -292,7 +294,8 @@ export const ARTESIA_ARSENAL = Object.freeze({
   // stylish game's 12, 14, 16 to 50, 4, 30)
   timing: { buffer: 14, late: 18, pause: [18, 54], blend: 9, rest: 36 },
   weapons: [
-    { id: 'sword', name: 'Sword', figure: 'drawn',
+    // (its guard a magic shield, the ward: a disc of lavender light, so no shield is strapped to her arm and animated)
+    { id: 'sword', name: 'Sword', figure: 'drawn', guard: 'ward',
       moves: {
         'cut-1': { swing: 'neutral', role: 'opener', frames: 27, cancel: 18, travel: { kind: 'step', m: 0.25 }, damage: 1 },
         'cut-2': { swing: 'left', role: 'filler', frames: 27, cancel: 18, travel: { kind: 'step', m: 0.25 }, damage: 1 },
@@ -304,8 +307,9 @@ export const ARTESIA_ARSENAL = Object.freeze({
         'lunge-thrust': { swing: 'forward', role: 'finisher', frames: 40, travel: { kind: 'lunge', m: 0.7 }, damage: 2, impact: 2.5 },
         upcut: { swing: 'up', role: 'finisher', frames: 36, contact: [0.34, 0.64], travel: { kind: 'step', m: 0.2 }, damage: 1.5, impact: 3, topple: true },
         'rising-cut': { swing: 'right', role: 'filler', frames: 28, cancel: 19, travel: { kind: 'step', m: 0.2 }, damage: 1 },
-        // the SPIN ATTACK (back + heavy): the blade swept level all round, the body turned once through the blow, every foe
-        // in reach struck once and knocked back (not up: there is no juggle here), a long cooldown
+        // the SPIN ATTACK (the light held and let go, L+: the arsenal's `charge`): the blade swept level all round, the
+        // body turned once through the blow, every foe in reach struck once and knocked back (not up: there is no juggle
+        // here), a long cooldown
         spin: { swing: 'around', role: 'finisher', frames: 44, contact: [0.3, 0.72], arc: 360, spin: 1, damage: 1.5, impact: 3, cooldown: 50 },
         // the SPECIALS (the modifier held, a face pressed): the leaping strike (an overhead carried in on a dash),
         // the rising slash (the upswing knocking the foe down), and the MP ability in the bow's place, the fire burst (a
@@ -320,7 +324,7 @@ export const ARTESIA_ARSENAL = Object.freeze({
         { id: 'upcut', name: 'Cut and upcut', beats: ['L', 'H'], moves: ['cut-1', 'upcut'] },
         { id: 'turning-cuts', name: 'Turning cuts', beats: ['L', '.', 'L', 'L'], moves: ['cut-1', 'rising-cut', 'cleave'] },
         { id: 'thrust', name: 'Thrust', beats: ['H'], moves: ['thrust'] },
-        { id: 'spin', name: 'Spin attack', beats: ['bH'], moves: ['spin'] },
+        { id: 'spin', name: 'Spin attack', beats: ['L+'], moves: ['spin'] },
         { id: 'leap-strike', name: 'Leaping strike', beats: ['mL'], moves: ['leap-strike'] },
         { id: 'rising-slash', name: 'Rising slash', beats: ['mH'], moves: ['rising-slash'] },
         { id: 'fire-burst', name: 'Fire burst', beats: ['mS'], moves: ['fire-burst'] },
@@ -329,6 +333,9 @@ export const ARTESIA_ARSENAL = Object.freeze({
   ranged: BASIC_ARSENAL.ranged,
   // (the magic meter: 100, back at 4 a second, a spell's 50 every dozen seconds or so)
   mp: { max: 100, regen: 4 },
+  // (THE SPIN's CHARGE, the action-adventure's own: the sword held three quarters of a second to be ready (the feel card's
+  // 45 frames), its glow from half a second, stepped at a third of the walk while it is held)
+  charge: { at: 0.75, show: 0.5, move: 0.35 },
 });
 // (the sword's SPECIALS, the modifier held: the stinger (a thrust carried in on a long dash), the drive (an overhead
 // whose blow reaches far ahead), and the MP ability in the guns' place, the devil burst (a whirlwind, two turns, all round,
@@ -479,7 +486,14 @@ export function readPoise(P) {
 }
 export function readArsenal(A) {
   if (!isObj(A)) no('an arsenal is { timing?, weapons: [{ id, name?, figure?, sidearm?, reach?, damage?, moves, combos }], ranged?: [one sidearm] }');
-  for (const k of Object.keys(A)) if (!['timing', 'weapons', 'ranged', 'juggle', 'art', 'mp', 'switch', 'clang', 'stamina', 'poise'].includes(k)) no(`'${k}' is not part of an arsenal (timing, weapons, ranged, juggle, art, mp, switch, clang, stamina, poise)`);
+  for (const k of Object.keys(A)) if (!['timing', 'weapons', 'ranged', 'juggle', 'art', 'mp', 'switch', 'clang', 'stamina', 'poise', 'charge'].includes(k)) no(`'${k}' is not part of an arsenal (timing, weapons, ranged, juggle, art, mp, switch, clang, stamina, poise, charge)`);
+  // (`charge`: the light HELD and let go, L+ (worlds/controllable/held-charge.js): `at` seconds held to be ready, `show`
+  // seconds before it shows, `move` the share of the walk while it is held; a weapon whose combos have no L+ takes none)
+  if (A.charge !== undefined) {
+    const C = A.charge;
+    if (!(isObj(C) && num(C.at, 0.2, 3) && (C.show === undefined || num(C.show, 0, C.at)) && (C.move === undefined || num(C.move, 0, 1)) && Object.keys(C).every((k) => ['at', 'show', 'move'].includes(k)))) no('charge is { at: seconds held to be ready (0.2 to 3), show?: seconds before it shows (0 to at), move?: the walk\'s share while it is held (0 to 1) }');
+    if (!(A.weapons ?? []).some((W) => (W.combos ?? []).some((c) => (c.beats ?? []).includes('L+')))) no('charge is the light held and let go: give a combo the beat L+ to play when it is let go');
+  }
   // (`stamina: true`: its blows spend the hero's one pool, each move's `stamina`, worlds/controllable/combat-melee.js)
   if (A.stamina !== undefined && typeof A.stamina !== 'boolean') no('stamina is true (its blows spend the hero\'s one pool, each move\'s `stamina`) or false');
   // (`poise`: its foes' poise by rank, a blow's poise a threshold, not a guaranteed break; `regen` back a second after
@@ -526,9 +540,11 @@ export function readArsenal(A) {
   return A;
 }
 /** how a weapon guards (hero-swing-body.js AIM_POSES' guards): `shield` the blade's (a shield on the off arm), `cover` the
- * fist's (both fists up), `parry` the shield's pose with no shield (the off forearm braced: a stylish hero carries none);
- * a weapon's own `guard`, else by the figure it shows (drawn: the shield; sheathed: the cover) */
-export const GUARDS = Object.freeze(['shield', 'cover', 'parry']);
+ * fist's (both fists up), `parry` the shield's pose with no shield (the off forearm braced: a stylish hero carries none),
+ * `ward` the shield's pose with a magic shield (a disc of light held before the body, the page's, never strapped to the
+ * arm, so no shield is animated); a weapon's own `guard`, else by the figure it shows (drawn: the shield; sheathed: the
+ * cover) */
+export const GUARDS = Object.freeze(['shield', 'cover', 'parry', 'ward']);
 const guardOf = (W) => (W.guard === false ? null : W.guard ?? ((W.figure ?? 'drawn') === 'sheathed' ? 'cover' : 'shield'));
 /** the aim each kind of sidearm is held in (hero-swing-body.js AIM_POSES) */
 export const AIM_OF = Object.freeze({ draw: 'archer', auto: 'gunslinger' });
@@ -541,10 +557,11 @@ export function lowerArsenal(A0) {
   return A.weapons.map((W) => ({ id: W.id, name: W.name ?? W.id, figure: W.held ? 'sheathed' : W.figure ?? 'drawn', ...(W.held ? { held: true } : {}), ...(W.reach != null ? { reach: W.reach } : {}), ...(W.damage != null ? { damage: W.damage } : {}),
     // (its sidearm on S, lowered to the runtime's ranged weapon, and the aim the hero holds it in: its clip `mv_aim_<id>`,
     // a draw's the archer's, an auto's the gunslinger's, hero-swing-body.js aimClip)
-    // (its GUARD's pose while the guard is up, `mv_guard_<weapon>`: a blade's the shield, the fist's the cover; false none)
-    ...(guardOf(W) ? { guard: { clip: `mv_guard_${W.id}`, pose: guardOf(W) === 'parry' ? 'shield' : guardOf(W), ...(guardOf(W) === 'shield' ? { prop: 'shield' } : {}) } } : {}),
+    // (its GUARD's pose while the guard is up, `mv_guard_<weapon>`: a blade's the shield, the fist's the cover; false none;
+    // the prop the page draws with it, the shield's wood or the ward's light)
+    ...(guardOf(W) ? { guard: { clip: `mv_guard_${W.id}`, pose: ['parry', 'ward'].includes(guardOf(W)) ? 'shield' : guardOf(W), ...(['shield', 'ward'].includes(guardOf(W)) ? { prop: guardOf(W) } : {}) } } : {}),
     ...(sidOf(W) ? { sidearm: sideOf(sidOf(W)) } : {}),
     // (each weapon's clips its own: mv_<weapon>_<move>, its stance mv_<weapon>_ready)
-    moveset: { ...lowerCombos({ ...(A.timing ? { timing: A.timing } : {}), moves: W.moves, combos: W.combos }, { prefix: `${W.id}_` }), ...(A.juggle ? { air: lowerJuggle(A.juggle).air } : {}), ...(A.art && A.art !== 'realistic' ? { art: A.art } : {}), ...(A.mp ? { mp: { max: A.mp.max, regen: A.mp.regen ?? 0, onHit: A.mp.onHit ?? 0 } } : {}), ...(A.switch === 'cancel' ? { swap: true } : {}), ...(A.stamina ? { stamina: true } : {}), ...(A.poise ? { poise: true } : {}), ...(W.offhand ? { offhand: W.offhand } : {}) } }));
+    moveset: { ...lowerCombos({ ...(A.timing ? { timing: A.timing } : {}), moves: W.moves, combos: W.combos }, { prefix: `${W.id}_` }), ...(A.juggle ? { air: lowerJuggle(A.juggle).air } : {}), ...(A.art && A.art !== 'realistic' ? { art: A.art } : {}), ...(A.mp ? { mp: { max: A.mp.max, regen: A.mp.regen ?? 0, onHit: A.mp.onHit ?? 0 } } : {}), ...(A.switch === 'cancel' ? { swap: true } : {}), ...(A.stamina ? { stamina: true } : {}), ...(A.poise ? { poise: true } : {}), ...(W.offhand ? { offhand: W.offhand } : {}), ...(A.charge && W.combos.some((c) => c.beats.includes('L+')) ? { charge: { at: A.charge.at, show: A.charge.show ?? 0, ...(A.charge.move != null ? { move: A.charge.move } : {}) } } : {}) } }));
 }
 export const strikesOf = (A) => [...new Set(readArsenal(A).weapons.flatMap((W) => Object.values(W.moves).filter((m) => m.strike).map((m) => m.strike)))];

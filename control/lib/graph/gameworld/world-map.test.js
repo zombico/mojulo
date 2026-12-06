@@ -12,6 +12,7 @@ import { readGrid } from '../level/grid.js';
 import { readSketch, sketchLaws, levelGrid } from '../level/map-sketch.js';
 import { mapWay, mapItems } from '../level/map-items.js';
 import { walkFrom } from '../level/grid.js';
+import { readPlay } from '../level/play-layer.js';
 import { FOE_CLASSES } from '../foes/index.js';
 import { SIGHTS } from '../mind/vocab.js';
 import { FLOW_IN_PLAY, readFlow, walkFlow } from '../game/flow.js';
@@ -298,6 +299,26 @@ describe('a region\'s plains (`plains`)', () => {
   });
 });
 
+import { DENSE } from './world-map.js';
+describe('a dense map (`dense`)', () => {
+  it('every block more to do than walk: an ambush, a secret, cover round each fight, litter on the way; its laws hold; none asked, as before', () => {
+    expect(worldMapLevel({ n: 3, dense: false }).level).toEqual(worldMapLevel({ n: 3 }).level);
+    const base = worldMapLevel({ n: 3 }).level.glyphs, { level } = worldMapLevel({ n: 3, dense: true }), g = level.glyphs;
+    expect(worldMapLevel({ n: 3, dense: true }).level).toEqual(level);
+    const beats = g.sketch.scenario.beats, route = g.plan.route;
+    expect(beats.length).toBeGreaterThan(base.sketch.scenario.beats.length);
+    expect(beats.some((b) => b.id.endsWith('-ambush') && b.kind === 'fight')).toBe(true);
+    for (const S of route) expect(beats.filter((b) => b.at === S).length, S).toBeGreaterThan(1);
+    expect(beats.filter((b) => b.kind === 'secret').every((b) => DENSE.secrets.includes(b.item))).toBe(true);
+    expect(base.play).toBeUndefined();
+    const pieces = Object.values(g.play).flatMap((p) => p.pieces);
+    const fights = beats.filter((b) => b.kind === 'fight' || b.kind === 'climax');
+    expect(pieces.filter((p) => p.kind === 'cover').length).toBe(fights.length * DENSE.cover.count);
+    expect(pieces.some((p) => p.kind === 'obstacle')).toBe(true);
+    for (const l of lawsOf(level)) expect(l.ok, `${l.law}: ${l.value}`).toBe(true);
+  });
+});
+
 // AN APPROACH (approachLevel): one block crossed west to east, the controls taught, an ambush up the road short of the way
 // on, the road on; ridden onto, getting down taught first (the ridden one: artesia.test.js)
 describe('an approach', () => {
@@ -315,6 +336,20 @@ describe('an approach', () => {
     expect(approachLevel({ name: 'the old road', inSight: true }).tile).toEqual([tile[0], 1]);
     expect(() => readSketch(level.glyphs.sketch, readGrid({ tile: level.glyphs.tile, plan: level.glyphs.plan }).plan)).not.toThrow();
   });
+
+  it('a written one\'s camp: a campfire and crates in the ambush\'s tile, each read by the play layer; none unless asked', () => {
+    const n = WORLD_MAP.size, rows = Array.from({ length: n }, (_, r) => (r === Math.floor(n / 2) ? '#'.repeat(n) : '.'.repeat(n))), height = Array.from({ length: n }, () => '0'.repeat(n));
+    const { level, tile } = approachLevel({ name: 'the old road', layout: { rows, height, camp: true } }), T = WORLD_MAP.tile;
+    const pieces = level.glyphs.play.A.pieces;
+    expect(pieces.map((p) => p.kind)).toContain('marker');
+    expect(pieces.find((p) => p.kind === 'marker')).toMatchObject({ of: 'campfire', beat: APPROACH.ambush });
+    // (every piece in the ambush's tile)
+    for (const p of pieces) { expect(Math.floor(p.at[0] / T)).toBe(tile[1]); expect(Math.floor(-p.at[1] / T)).toBe(tile[0]); }
+    const P = readGrid({ tile: T, plan: level.glyphs.plan, segments: level.glyphs.segments }).plan;
+    expect(readPlay(level.glyphs.play, P).A.pieces).toHaveLength(pieces.length);
+    expect(approachLevel({ name: 'the old road', layout: { rows, height } }).level.glyphs.play).toBeUndefined();
+    expect(() => approachLevel({ layout: { rows, height, camp: 'yes' } })).toThrow(/camp is true/);
+  });
 });
 
 // A TOWN OF TRADES (`town`, a region's look): its village lets beds beside its hall; its town keeps an inn, a temple, a
@@ -324,5 +359,37 @@ describe('a world map\'s towns, with their look', () => {
     const uses = (L) => Object.values(L.glyphs.segments).flatMap((v) => Object.values(v.key).map((k) => k.use)).sort();
     expect(uses(worldMapLevel({ n: 3, town: 'storybook' }).level)).toEqual(['dwelling', 'hall', 'shop', 'tavern', 'tavern', 'temple', 'workshop']);
     expect(uses(worldMapLevel({ n: 3 }).level)).toEqual(['dwelling', 'dwelling', 'hall', 'tavern']);
+  });
+});
+
+// A BLOCK WRITTEN on a world map (`written`), as an approach's layout is: its ways and its heights over the terrace the
+// walk gave it, its gates at that terrace so its neighbours meet them, a vista at its top after its fight; and the band
+// that stands with the first zone's captain (`captain`)
+describe('a block written on the world map', () => {
+  const RUINS = { rows: ['. . . # .', '. . . # .', '# # # # .', '. . # . .', '. . # . .'], height: ['0 0 1 3 2', '0 0 1 2 2', '0 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0'], top: [0, 3], say: 'The top' };
+  it('its rows its ways, its heights over its terrace, its top a vista after its fight; the captain\'s band beside him', () => {
+    const { level } = worldMapLevel({ n: 4, opening: false, written: { C: RUINS }, captain: { grunt: 2 } });
+    const L0 = worldMapLevel({ n: 4, opening: false }).level, g = level.glyphs;
+    expect(g.segments.C.rows).toEqual(RUINS.rows);
+    expect(g.plan.key.C.town).toBeUndefined();
+    const z = (lv) => lv.glyphs.sketch.segments.C.height.map((r) => r.split(' ').map(Number));
+    expect(z(level).map((r, i) => r.map((v, j) => v - z(L0)[i][j]))).toEqual(RUINS.height.map((r) => r.split(' ').map(Number)));
+    const beats = g.sketch.scenario.beats, ids = beats.filter((b) => b.at === 'C').map((b) => b.id);
+    expect(beats.find((b) => b.id === 'c-top')).toMatchObject({ kind: 'vista', tile: [0, 3], say: 'The top' });
+    expect(ids.indexOf('c-top')).toBeGreaterThan(ids.indexOf('gate-fight'));
+    // (the captain a mini-boss with his band, the fight as written: nothing joins it)
+    expect(beats.find((b) => b.id === 'gate-fight')).toMatchObject({ foes: { captain: 1, grunt: 2 }, own: true });
+    // (none written, none asked: the map as it was)
+    expect(L0.glyphs.sketch.scenario.beats.find((b) => b.id === 'gate-fight').foes).toEqual({ elite: 1 });
+    expect(L0.glyphs.sketch.scenario.beats.find((b) => b.id === 'gate-fight').own).toBeUndefined();
+  });
+  it('refuses a gate off the way or off its terrace, a way that climbs two steps, the village, a top off the way', () => {
+    const w = (C, more = {}) => () => worldMapLevel({ n: 4, opening: false, written: { C }, ...more });
+    expect(w({ ...RUINS, rows: ['. . . # .', '. . . # .', '. # # # .', '. . # . .', '. . # . .'] })).toThrow(/its gate on the w side, \[2, 0\], is a way/);
+    expect(w({ ...RUINS, height: ['0 0 1 3 2', '0 0 1 2 2', '1 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0'] })).toThrow(/is a way \('#'\) at height 0/);
+    expect(w({ ...RUINS, height: ['0 0 1 3 2', '0 0 1 3 2', '0 0 0 1 1', '0 0 0 0 0', '0 0 0 0 0'] })).toThrow(/stand 2 steps apart/);
+    expect(w({ ...RUINS, top: [0, 0] })).toThrow(/top \[0,0\] is a way tile/);
+    expect(() => worldMapLevel({ n: 4, opening: false, written: { A: RUINS } })).toThrow(/written\.A is the village/);
+    expect(w(RUINS, { captain: { dragon: 1 } })).toThrow(/captain is the foes who stand with the captain/);
   });
 });

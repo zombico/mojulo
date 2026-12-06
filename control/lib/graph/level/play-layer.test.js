@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readGrid } from './grid.js';
-import { readPlay, playBuild, playLaws, authorityLaws, OBSTACLES } from './play-layer.js';
+import { readPlay, playBuild, playLaws, playFires, authorityLaws, OBSTACLES, FIRE_MARKS } from './play-layer.js';
 import { gridEnds } from './grid-ends.js';
 import { levelHeight } from '../era/out-tile.js';
 import { assembleGridScene } from './grid-scene.js';
@@ -78,6 +78,24 @@ describe('a play layer built', () => {
     expect(F.drift[0].to[2]).toBeCloseTo(play.B.pieces[3].at[2], 1);
     // (outside its block: flagged too)
     expect(playLaws([{ id: 'far', kind: 'marker', at: on(10, -10) }], { ground, box: [72, -72, 144, 0] })[0].value).toMatch(/far \(outside its block/);
+  });
+
+  it('lights a fire marker: no pillar, a fire source settled on the land, handed to the page on its own (no `fire` asked)', async () => {
+    const lit = { B: { pieces: [...play.B.pieces, { id: 'camp', kind: 'marker', of: 'campfire', at: [124, -50, 0], scale: 1.2 }] } };
+    const pieces = readPlay(lit, G.plan).B.pieces;
+    expect(playBuild(pieces).faces.some((f) => f.group === 'play:marker')).toBe(false);
+    expect(playFires(pieces)).toEqual([{ kind: 'campfire', at: [124, -50, 0], ...FIRE_MARKS.campfire, size: 1.2 }]);
+    // (a marker of another word stands as before; none, no fires)
+    expect(playBuild([{ ...pieces[5], of: 'banner' }]).faces.some((f) => f.group === 'play:marker')).toBe(true);
+    expect(playFires(readPlay(play, G.plan).B.pieces)).toEqual([]);
+    const stage = async () => ({ faces: [], walk: { speed: 6, minEye: 1.7 }, sky: { day: 1 } });
+    const level = (pl) => ({ kit: 'isekai-meadow', seed: 5, grid: { tile: g.tile, plan: g.plan, segments: g.segments }, zone: 'B', play: pl });
+    const P = await assembleGridScene({ level: level(lit) }, {}, { buildStage: stage });
+    expect(P.fireLit).toBe(true);
+    expect(P.fireSources).toEqual([{ kind: 'campfire', at: [124, -50, expect.any(Number)], ...FIRE_MARKS.campfire, size: 1.2 }]);
+    expect(P.fireSources[0].at[2]).toBeCloseTo(ground(124, -50), 2);
+    const Q = await assembleGridScene({ level: level(play) }, {}, { buildStage: stage });
+    expect(Q.fireSources).toBeUndefined(); expect(Q.fireLit).toBeUndefined();
   });
 });
 

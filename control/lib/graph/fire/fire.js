@@ -33,6 +33,10 @@ export const FIRE_KINDS = Object.freeze({
   fireball: Object.freeze({ D: 0.36, L: 1.2, n: 3, lam: false, light: 8, embers: 12, smoke: 4, soot: 0.9 }),
 });
 export const FIRE_MAX_SOURCES = 64, FIRE_MAX_SPREAD = 4;
+// A PLUME (a source's `plume`, metres): its smoke a column, as a camp's is seen over the trees from a hill: a puff let go
+// `rate` a second off the flame tops, rising `rise` m/s until it stands `plume` m up, widening by `widen` of the height
+// as it goes and leaning `lean` of it downwind, as thick as `alpha` once formed, thinning out to nothing near the top
+export const FIRE_PLUME = Object.freeze({ min: 4, max: 40, rate: 2.4, rise: 1.5, widen: 0.2, lean: 0.14, alpha: 1, puffs: 70 });
 
 // COLORANTS, as fireworks are coloured: a metal salt in the flame, its atoms (or the molecules they form in the flame)
 // excited by the heat and giving light at their own lines: sodium's 589 nm doublet (yellow, and it drowns the rest),
@@ -71,7 +75,9 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
  * validateFire(fire) → [] when valid, else teaching messages. `fire` is `true` (a world that knows where its fires
  * are: a dungeon's chambers and tunnels) or `{ sources?, embers?, smoke?, light? }` where a source is
  * `{ kind: 'candle'|'torch'|'brazier'|'campfire', at: [x, y] | [x, y, z], size?: 0.25–4, phi?: 0–1, color?, soot?: 0–1,
- * smokeColor?: '#rrggbb', life?: { start?, kindle?, out?, die? }, flares?: { every, strength? }, path? }`; `color` (a
+ * smokeColor?: '#rrggbb', plume?: 4–40, life?: { start?, kindle?, out?, die? }, flares?: { every, strength? }, path? }`;
+ * `plume` (metres): its smoke a column that tall, slow puffs rising and widening over the trees, a camp read from afar
+ * (FIRE_PLUME; the page draws it beside the kernel's own puffs, scene/channels/fire.js); `color` (a
  * colorant, a mix of them, or '#rrggbb') on the fire sets every source's. A fireball takes `path: { from: [x, y, z],
  * to: [x, y, z], speed? (m/s, 14), arc? (m), every? (s), delay? (s) }` in place of `at`.
  */
@@ -134,6 +140,7 @@ export function validateFire(fire) {
         e.push(...colorErrors(s.color, `fire.sources[${i}].color`));
         if (s.soot !== undefined && !(isNum(s.soot) && s.soot >= 0 && s.soot <= 1)) e.push(`fire.sources[${i}].soot must be from 0 (a clean, line-coloured flame) to 1 (all yellow soot)`);
         if (s.smokeColor !== undefined && !(typeof s.smokeColor === 'string' && HEX.test(s.smokeColor))) e.push(`fire.sources[${i}].smokeColor must be '#rrggbb' (a coloured signal smoke)`);
+        if (s.plume !== undefined && !(isNum(s.plume) && s.plume >= FIRE_PLUME.min && s.plume <= FIRE_PLUME.max)) e.push(`fire.sources[${i}].plume must be metres from ${FIRE_PLUME.min} to ${FIRE_PLUME.max} (how tall its column of smoke stands: a camp's seen from afar)`);
       });
     }
   }
@@ -169,7 +176,7 @@ export function resolveFire(fire, placed = [], { explicit: withExplicit = true, 
       // a body's fire burns on the body it lights: a share of a standing fire's light, or its own body whites out
       return { kind: s.kind, at: at.map((v) => +v.toFixed(4)), D: K.D * k, L: K.L * Math.pow(k, 0.8), n: K.n, lam: K.lam, light: typeof s.follow === 'string' ? Math.min(1.6, 0.12 * K.light * Math.pow(k, 1.6)) : K.light * Math.pow(k, 1.6),
         embers: Math.round(K.embers * k), smoke: K.smoke, soot: K.soot * soot, phi: isNum(s.phi) ? s.phi : 1, baked: !!s.baked, seed: (i * 7919 + 17) | 0,
-        ...(col ? { line: col.line, lineK: col.k } : {}), ...(s.smokeColor ? { smokeColor: hexLin(s.smokeColor).map((v) => +v.toFixed(4)) } : {}),
+        ...(col ? { line: col.line, lineK: col.k } : {}), ...(s.smokeColor ? { smokeColor: hexLin(s.smokeColor).map((v) => +v.toFixed(4)) } : {}), ...(isNum(s.plume) ? { plume: s.plume } : {}),
         ...(s.life ? { life: { start: s.life.start || 0, kindle: s.life.kindle || 0, ...(isNum(s.life.out) ? { out: s.life.out, die: isNum(s.life.die) ? s.life.die : 4 } : {}) } } : {}),
         ...(s.flares ? { flares: { every: s.flares.every, strength: isNum(s.flares.strength) ? s.flares.strength : 1 } } : {}),
         ...(isNum(s.pace) ? { pace: s.pace } : {}),

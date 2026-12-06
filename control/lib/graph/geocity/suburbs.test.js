@@ -47,5 +47,6 @@ describe('the geotown adapter: a suburb\'s houses in its town\'s words', () => {
     expect(sub(Q).every((r) => r.near === undefined)).toBe(true);
     expect(Q.colliders.filter((c) => c.of.endsWith(':house')).length).toBeGreaterThanOrEqual(n);
     expect(() => assembleGeocityScene({ ...M, geocity: { ...geocity, suburbs: 'yes' } })).toThrow(/suburbs is 'geotown'/);
-  });
+    // (three city assemblies, some 26-30 s on a CI runner against the 30 s default: given 90 s, as foot.test.js's two stage reads)
+  }, 90_000);
 });

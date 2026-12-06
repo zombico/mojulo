@@ -116,12 +116,14 @@ describe('the board on the World page', () => {
     const start = await page.evaluate(() => { const S = window.__mojBoard.state(); return { hp: S.u.ayla.hpMax, atk: S.u.ayla.atk, bag: S.bag.party }; });
     const S7 = rpgStatsOf(rcfg, L7, 'ayla');
     expect(start).toEqual({ hp: S7.hp, atk: S7.atk, bag: { potion: 3 } });
-    const end = await page.evaluate(() => {
+    const end = { result: await page.evaluate(() => {
       const b = window.__mojBoard;
       for (let k = 0; k < 6000 && !b.result; k++) { if (b.mode === 'deploy') window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })); else if (b.mode === 'menu') b.auto(); b.run(0.1); }
-      // the bus drains on the page's frame: give it a few
-      return new Promise((done) => setTimeout(() => done({ result: b.result, events: window.__mojGame.events, envelope: window.__mojGame.envelope }), 600));
-    });
+      return b.result;
+    }) };
+    // (the bus drains on the page's frames: waited for on the page, never a fixed pause, which a loaded runner outran)
+    await page.waitForFunction(() => !!window.__mojGame.envelope, { polling: 100, timeout: 15000 });
+    Object.assign(end, await page.evaluate(() => ({ events: window.__mojGame.events, envelope: window.__mojGame.envelope })));
     expect(end.result.winner).toBe('party');
     const xp = end.events.find((e) => e.type === 'setStat' && e.id === 'ayla' && e.stat === 'xp');
     expect(xp).toEqual({ type: 'setStat', slice: 'party', id: 'ayla', stat: 'xp', value: 300 + 7 });

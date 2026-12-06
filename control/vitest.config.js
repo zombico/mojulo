@@ -117,6 +117,9 @@ export const E2E = [
   'lib/graph/scene/channels/controllable/ray-budget.chrome.test.js',
   // big grounds: a flight's land and a race's backdrop loaded in headless Chrome, their heap held under a ceiling
   'lib/graph/scene/channels/controllable/big-ground.chrome.test.js',
+  'lib/graph/scene/channels/controllable/foot-plant.chrome.test.js',
+  // a scene's foes held: a hunter stands through the scene in headless Chrome, and comes on once it ends
+  'lib/graph/scene/channels/scene-foes-hold.live.test.js',
   // the firing range heard: its page in headless Chrome, each action's sound counted by the sources it starts
   'lib/graph/gameworld/combat/range-sound.chrome.test.js',
   'lib/graph/gameworld/combat/artillery.chrome.test.js',

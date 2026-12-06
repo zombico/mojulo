@@ -15,7 +15,9 @@
  *                 gauntlet keeps takes it; absent, a hazard takes the body's own hp alone
  *   a boss kept to its ROOM (rule.boss.room, [y0, y1, z0, z1]: a castle's boss on its lane) takes no move while the pilot
  *                 is out of it, its first `first` seconds after the pilot comes in, and stands on its room's floor (the
- *                 height it stood at, `bossS.floor`) unless a flight takes it up
+ *                 height it stood at, `bossS.floor`) unless a flight takes it up; one MET there (rule.boss.meet) is not on
+ *                 the HUD (state.bosses) till the pilot first comes into its room (a lair reached down a cave run), and
+ *                 says so then on the bus, `boss:met:<id>` (its entrance)
  *   a human boss  (rule.boss.kind 'human', its mind a boss's: rank and phases, mind.js) fights as its mind fights between
  *                 its moves; every `tempo` seconds of its phase it takes one of the phase's moves by weight, and while the
  *                 move's tell and hazards run it is planted, facing the aim (its rule held for the step), a charge carried
@@ -579,6 +581,21 @@ export function buildBoss(E) {
     };
   })(E.createWorld);
 
+  // the bus hears a boss MET (`meet`) the first time the pilot comes into its room (castFacts, wrapped): `boss:met:<id>`,
+  // its entrance (a HUD's banner of its name); a boss not met so says nothing
+  const baseFacts = E.castFacts;
+  if (baseFacts) E.castFacts = function castFacts(state, prev) {
+    const out = baseFacts(state, prev);
+    if (!state.bossHazards) return out;
+    for (const e of state.entities) {
+      if (!(e.rule && e.rule.boss && e.rule.boss.meet && e.bossS)) continue;
+      const key = '__met:' + e.id, was = prev ? prev[key] : undefined, cur = !!e.bossS.met;
+      out.prev[key] = cur;
+      if (was === false && cur) out.events.push({ type: 'boss:met:' + e.id, entity: e.id });
+    }
+    return out;
+  };
+
   E.stepWorld = function stepWithBoss(state, input, dt, hooks) {
     if (!state.bossHazards) return step(state, input, dt, hooks);
     const t0 = state.time, held = [], hp0 = new Map();
@@ -708,6 +725,7 @@ export function buildBoss(E) {
       const pp = pilot && pilot.transform.pos, pz = pp && pp[2] - ((pilot.rule && pilot.rule.eye) || 0);
       const inRoom = !B.room || !!(pp && pp[1] >= B.room[0] && pp[1] <= B.room[1] && pz >= B.room[2] - 0.1 && pz <= B.room[3]);
       if (!inRoom && !S.cur) S.next = Math.max(S.next, t + (B.first ?? 2));
+      if (inRoom) S.met = true;
       if (inRoom && !S.cur && !quiet && pilot && alive(pilot) && t >= S.next && !(e.phaseShiftT > 0) && (!onRun || !S.run.strafed)) {
         // (a boss that CLOSES, `closes` (an Ebon Praetor's): its move picked among those whose `reach` covers the pilot
         // where it stands, so a short blow is never swung at the air; none in reach, it walks on in and picks again)
@@ -725,6 +743,7 @@ export function buildBoss(E) {
       }
       // (a boss of an ORDER says the part to strike next, and the last one struck out of it: the HUD's)
       const ordered = B.kind === 'vehicle' && B.parts && Object.keys(B.parts).some((q) => B.parts[q].order != null);
+      if (B.meet && !S.met) { delete state.bosses[e.id]; continue; }
       state.bosses[e.id] = { name: B.name, title: B.title || '', ...(ordered ? { next: nextInOrder(B, S), ...(S.wrong ? { wrong: S.wrong } : {}) } : {}), ...(B.counters ? { counters: Object.fromEntries(B.counters.map((c) => [c.id, { hits: (S.parts || {})[c.id] || 0, of: c.hits, bare: !!(S.bare || {})[c.id], broken: !!S.broken[c.id], ...(c.kind === 'flash' ? { blind: S.blind != null && t < S.blind } : {}) }])), ...(S.said ? { said: S.said } : {}) } : {}), phase: S.phase, phases: (B.phases || []).length, state: S.state, broken: Object.keys(S.broken), open: !!(S.cur && t >= S.cur.openAt && t < S.cur.openEnd), hp: e.body.hp, hpMax: e.hpMax, ...(S.carrier ? { carrier: carrierFacts(S) } : {}), ...(B.states && B.states[S.state] && B.states[S.state].reads ? { reads: B.states[S.state].reads } : {}), ...(S.stateFor ? { left: Math.max(0, S.stateFor - S.stateT) } : {}) };
     }
     // THE HAZARDS LAND: on each body of another team inside one, once a hazard, unless it is through, under or behind cover

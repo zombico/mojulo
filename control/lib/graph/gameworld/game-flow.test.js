@@ -34,12 +34,13 @@ describe('the story\'s cinematics and the flow they make', () => {
     expect(worldFlow(G())).toBeNull();
   });
   it('a world started in play, said in one word: an opening cutscene (the story\'s opening moment where it has one), then the game', () => {
-    const P = worldFlow(G({ flow: FLOW_IN_PLAY }));
+    // (a world with no front of its own: nothing is pressed before play)
+    const P = worldFlow(G({ flow: FLOW_IN_PLAY, front: undefined }));
     expect(P.source).toBe('play');
     expect(P.flow.start).toBe('opening');
     expect(P.flow.steps.opening).toEqual({ kind: 'cutscene', next: ['$continue', '$first'] });
     // the story's opening is what the slot plays; its ending stays where a game plays it, and there is no prologue
-    const S = worldFlow(G({ flow: FLOW_IN_PLAY, story: [moment('dawn', 'gate', 'opening'), moment('setting-out', 'gate', 'prologue')] }));
+    const S = worldFlow(G({ flow: FLOW_IN_PLAY, front: undefined, story: [moment('dawn', 'gate', 'opening'), moment('setting-out', 'gate', 'prologue')] }));
     expect(S.flow.steps.opening).toEqual({ kind: 'cutscene', scene: 'dawn', stage: 'gate', next: ['$continue', '$first'] });
     expect(S.flow.steps.prologue).toBeUndefined();
     // its storyboard says the slot, whose it is, and that an empty one waits on nothing
@@ -50,6 +51,11 @@ describe('the story\'s cinematics and the flow they make', () => {
     const base = { id: 'w', seed: 8, levels: { gate: { walk: { nodes: { path: { trail: true } } } } } };
     expect(readGameworld({ ...base, flow: FLOW_IN_PLAY }).flow).toBe(FLOW_IN_PLAY);
     expect(() => readGameworld({ ...base, flow: 'title' })).toThrow();
+    // a world that names its own front starts at that title: its New Game plays the opening, then the first level
+    const T = worldFlow(G({ flow: FLOW_IN_PLAY, front: { menu: ['continue', 'play', 'levels'] }, story: [moment('dawn', 'gate', 'opening')] }));
+    expect(T.flow.start).toBe('title');
+    expect(T.flow.steps.title.on.play).toBe('opening');
+    expect(T.flow.steps.opening).toEqual({ kind: 'cutscene', scene: 'dawn', stage: 'gate', next: '$first' });
   });
   it('maps onto a game\'s refs, and says which levels it could not find', () => {
     const own = { start: 'intro', steps: { intro: { kind: 'cinematic', scene: 'dawn', stage: 'gate', next: 'any' }, any: { kind: 'level', level: '$any', on: { won: 'cave' } }, cave: { kind: 'level', level: 'cave', on: { won: 'intro' } } } };

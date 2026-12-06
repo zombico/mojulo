@@ -74,7 +74,9 @@ export async function practiceRoomHtml(G, { refs = {}, cast = 'male', pack = 1, 
   const { arsenal } = room;
   const { resolveWorldScene } = await import('../worlds/world-scene.js');
   const { emitThreeWorld } = await import('../scene/scene-three.js');
-  const { payload } = await resolveWorldScene({ ref: `${G.id ?? 'game'}-practice-room`, manifest: room.manifest }, {});
+  // (inked as the game's levels are, characters.js `direction.outline`: the hero is practised as she is played)
+  const { levelInked } = await import('./runner.js');
+  const { payload } = await resolveWorldScene({ ref: `${G.id ?? 'game'}-practice-room`, manifest: levelInked(G, { manifest: room.manifest }).manifest }, {});
   if (!payload) throw new Error('practice room: the room did not resolve');
   const pilot = payload.entities.find((e) => e.pilotable);
   const SD = stringDamage(arsenal, pilot, payload.entities.find((e) => e.team === 'foes')), foeHp = Math.max(1, Math.round(SD.damage * strings * 10) / 10);

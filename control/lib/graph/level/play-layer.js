@@ -17,7 +17,10 @@
  *                that opens in play comes next: until then a solid one would shut the way for good; a page's held ways
  *                hold it meanwhile)
  *     hazard     `of` a word (spikes, fire, drop): a marked danger, not solid
- *     marker     `of` a word: a thing seen from afar the walk steers by (a banner, a cairn), not solid
+ *     marker     `of` a word: a thing seen from afar the walk steers by (a banner, a cairn), not solid; `of` a fire
+ *                that stands on the ground (FIRE_MARKS: campfire, brazier), a real one, its flames and light, its smoke
+ *                a column over the trees (fire/fire.js `plume`), drawn by the page's fire channel in the pillar's place:
+ *                a camp read from afar by its smoke
  *   suggestion   { from, say, authority: must | should | may, about?: { beat?, kind?, of? } }: another department's word to
  *                level design: a must is not overridden; a should is overridden only with a reason (`overrides`); a may
  *                is a hint. With `about`, a suggestion is kept when a piece of the block has every field it names
@@ -25,6 +28,7 @@
  *
  *   readPlay(play, P, at?, { beats? })   → { <segment>: { pieces, suggestions } } (P: readPlan's or readGrid's plan); throws
  *   playBuild(pieces, { rock, wood })    → { faces, colliders }: the solid pieces in the world's colours, flat-shaded
+ *   playFires(pieces)                    → [{ kind, at, plume, smokeColor, size? }]: the fire markers as fire sources (none: [])
  *   playLaws(pieces, { ground, box, colliders }) → [{ law, ok, value, drift? }]: `pieces-fit`
  *   settlePieces(pieces, ground) → the pieces with each z made the land's where it stands (the vertical drag: what a
  *                rebuilt land asks of every piece first)
@@ -44,6 +48,10 @@ export const OBSTACLES = Object.freeze({
   ledge: { size: [3, 2.2, 1.1], mat: 'rock' },
   arch: { size: [4, 0.8, 3.4], mat: 'rock', arch: true },
 });
+// the fires a marker may be: those that stand on the ground on their own bed (a candle or a torch is held or hung), each
+// with how tall its smoke stands (m) and its colour: a dark column over a wood's crowns, seen against the sky from a hill
+export const FIRE_MARKS = Object.freeze({ campfire: Object.freeze({ plume: 18, smokeColor: '#5e5852' }), brazier: Object.freeze({ plume: 12, smokeColor: '#5e5852' }) });
+const fireMark = (p) => p.kind === 'marker' && Object.hasOwn(FIRE_MARKS, p.of);
 const COVER = 0.6;   // cover stands at this share of its shape's height
 const SOLID = new Set(['obstacle', 'cover']);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -119,7 +127,7 @@ const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), ch = [(n >> 16
 export function playBuild(pieces, { rock = '#8e8a80', wood = '#7a5a3a' } = {}) {
   const faces = [], colliders = [];
   for (const p of pieces) {
-    if (!SOLID.has(p.kind) && !['marker', 'hazard', 'gate'].includes(p.kind)) continue;
+    if ((!SOLID.has(p.kind) && !['marker', 'hazard', 'gate'].includes(p.kind)) || fireMark(p)) continue;
     const O = p.kind === 'gate' ? OBSTACLES.barricade : p.kind === 'marker' ? OBSTACLES.pillar : p.kind === 'hazard' ? { size: [2, 2, 0.15], mat: 'rock' } : OBSTACLES[p.of];
     const k = p.scale ?? 1, size = [O.size[0] * k, O.size[1] * k, O.size[2] * k * (p.kind === 'cover' ? COVER : 1)];
     const fill = p.kind === 'hazard' ? '#a8402a' : p.kind === 'marker' ? '#c9a24a' : O.mat === 'wood' ? wood : rock, yaw = (p.yaw * Math.PI) / 180;
@@ -142,6 +150,11 @@ export function playBuild(pieces, { rock = '#8e8a80', wood = '#7a5a3a' } = {}) {
     }
   }
   return { faces, colliders };
+}
+
+/** The fire markers as fire sources (fire/fire.js's `{ kind, at, size? }`), where they stand: a piece's scale its size. */
+export function playFires(pieces) {
+  return pieces.filter(fireMark).map((p) => ({ kind: p.of, at: [...p.at], ...FIRE_MARKS[p.of], ...(p.scale !== undefined ? { size: p.scale } : {}) }));
 }
 
 /** Whether each piece still fits the land under it: on it, in its block, out of anything solid; the nearest spot that

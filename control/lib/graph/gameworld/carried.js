@@ -7,6 +7,9 @@
  *     slots.melee   how many melee weapons are carried at once (LOADOUT_SLOTS.melee, two, unsaid)
  *     start.melee   the ones carried from the start, in the order the cycle steps (the arsenal's first `slots.melee`
  *                   unsaid); start.sidearm: the one on S (the arsenal's own unsaid), or false: none carried
+ *     held.guard    a story flag the GUARD waits on (a fairy who gives the ward): absent the flag, the guard does not
+ *                   go up and its pose and prop are never shown; set or carried in, it is the hero's (levels.js
+ *                   storyPart, the page's `guardHeld`). A loadout of `held` alone changes nothing of what is carried
  *   A world that writes none carries every weapon of its arsenal, as it always did: not a byte changes.
  *
  *   readLoadout(v, arsenal?)  → v, checked (throws, teaching); with the arsenal, its weapons' ids are checked
@@ -19,12 +22,23 @@
  * Pure.
  */
 export const LOADOUT_SLOTS = Object.freeze({ melee: 2 });
+/** The gear a loadout can hold back until a story flag (`held`): the guard, its pose and its prop. */
+export const HELD_GEAR = Object.freeze(['guard']);
+/** The flags a world's gear waits on: { guard?: <flag> }, or null where it holds nothing back. */
+export const heldGear = (G) => (isObj(G?.loadout?.held) ? { ...G.loadout.held } : null);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const no = (m) => { throw new Error(`gameworld: loadout${m}`); };
 
 export function readLoadout(v, arsenal = null) {
-  if (!isObj(v)) no(' is { slots?: { melee }, start?: { melee: [weapon ids], sidearm? } }: what the hero carries of the arsenal');
-  for (const k of Object.keys(v)) if (!['slots', 'start'].includes(k)) no(` has no '${k}' (slots, start)`);
+  if (!isObj(v)) no(' is { slots?: { melee }, start?: { melee: [weapon ids], sidearm? }, held?: { guard } }: what the hero carries of the arsenal');
+  for (const k of Object.keys(v)) if (!['slots', 'start', 'held'].includes(k)) no(` has no '${k}' (slots, start, held)`);
+  if (v.held !== undefined) {
+    if (!isObj(v.held) || !Object.keys(v.held).length) no('.held is { guard: <a story flag> }: what the hero has only once the flag is set');
+    for (const [k, f] of Object.entries(v.held)) {
+      if (!HELD_GEAR.includes(k)) no(`.held has no '${k}' (${HELD_GEAR.join(', ')}): the gear held back until a flag`);
+      if (typeof f !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(f)) no(`.held.${k} is a story flag (a lowercase name, as \`freed-amara\`): the ${k} is the hero's once it is set`);
+    }
+  }
   const n = v.slots?.melee ?? LOADOUT_SLOTS.melee;
   if (v.slots !== undefined && (!isObj(v.slots) || Object.keys(v.slots).some((k) => k !== 'melee') || !(Number.isInteger(n) && n >= 1 && n <= 4))) no('.slots is { melee: 1 to 4 }: how many melee weapons are carried at once');
   const ids = arsenal ? arsenal.weapons.map((W) => W.id) : null, sides = arsenal ? (arsenal.ranged ?? []).map((R) => R.id) : null;
@@ -44,7 +58,8 @@ export function readLoadout(v, arsenal = null) {
 }
 
 export function loadoutOf(G, arsenal) {
-  if (!isObj(G?.loadout) || !arsenal) return null;
+  // (a loadout that only holds gear back carries every weapon, as none written does)
+  if (!isObj(G?.loadout) || !arsenal || (G.loadout.held !== undefined && G.loadout.slots === undefined && G.loadout.start === undefined)) return null;
   const L = G.loadout, n = L.slots?.melee ?? LOADOUT_SLOTS.melee, ids = arsenal.weapons.map((W) => W.id), sides = arsenal.ranged ?? [];
   const melee = (L.start?.melee ?? ids.slice(0, n)).filter((id) => ids.includes(id));
   const sidearm = L.start?.sidearm === false ? null : L.start?.sidearm ?? sides[0]?.id ?? null;
