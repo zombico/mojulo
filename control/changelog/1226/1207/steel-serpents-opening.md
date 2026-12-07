@@ -52,3 +52,7 @@
   of the ship so either quay is a way to the west wall's door, and the head quay no longer a stop on the way. The
   backup comes from the head quay; Chandler's lines point at the door on the west quay.
 - Steel Serpents' cliff yard overcast rather than raining (its ground still wet): a try at the jitter seen there.
+- A played geocube level with a trail no longer has the trail's stand-in walking it (local-meru/dummy.js), as a played
+  town already had not. The dummy's `follow` moved the camera by the dummy's step every frame on top of the level's
+  own camera, so whenever a frame ran long the view jumped for that frame and came back: the shake through the whole
+  of Steel Serpents' cliff yard, in its scenes and in play. The hangar dock, with no trail, never had it.
