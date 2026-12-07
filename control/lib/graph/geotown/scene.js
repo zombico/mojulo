@@ -30,12 +30,19 @@
  *   GEOTOWN_FACES                the face budget a geotown is held to (a law, advice)
  *   assembleGeotownScene(m, ctx) → the payload (ctx.streets: the metro's streets' ground in the town's frame, its own; ctx.field: the natural ground in the town's frame, in place of its hills:
  *                                  a geocity's land under a geotown composed into it): faces, repeats, colliders, anchors, cameras, sky, the walk and a route
- *                                  round the first block (the dummy's), and `geotown`: the ledger, the laws, the counts,
- *                                  the segments, the ports (its perimeter streets: a geocity graph's joins)
+ *                                  round the first block (the dummy's), or with `route: 'main'` down its main street to
+ *                                  its church door, shut in by barricades and the square's railing (route.js), and
+ *                                  `geotown`: the ledger, the laws, the counts, the segments, the ports (its perimeter
+ *                                  streets: a geocity graph's joins)
+ *   NIGHT_LAMP                   a night town's lamps in the form render (ctx.formBuildings at night): each street
+ *                                light's head a warm lamp baked into the walls and setts, the moon on the rest
  *
  * Metres, the design's frame (x east, y north, z up). Pure; seeded dice only.
  */
 import { designGeotown, DRIVE_STAND } from './design.js';
+import { GEOTOWN_ROUTES } from './read.js';
+import { lineOf, mainRoute, mainClosures } from './route.js';
+export { GEOTOWN_ROUTES, mainRoute };
 import { SLOT, slotOf, storeSlot, tenantOf, openingLess, rectLess } from '../retail/store-slot.js';
 import { SURFACES } from './pattern.js';
 import { readGeocube, cubeBuildings, settlementStyle, CUBE_STREET_PAINT, geocubeReadout } from '../era/geocube.js';
@@ -66,12 +73,14 @@ import { WALK } from '../era/out-ikebana.js';
 import { TOWN_GLOSS, glazed } from '../form/town-gloss.js';
 import { sunLitFaces, skyAt } from '../form/sun-light.js';
 import { cubeLight } from '../era/cube-light.js';
-import { makeSunShadow } from '../era/sun.js';
+import { makeSunShadow, makePointShadow } from '../era/sun.js';
+import { falloff, ROOM_LIGHT } from '../form/room-light.js';
+import { decodeSrgb, luminance } from '../color-theorist/light.js';
 import { readHour } from '../era/geocube-hours.js';
 import { unlift } from '../matte-paint/detail.js';
 import { assembleMachiScene } from './machi/scene.js';
 
-export const GEOTOWN_KEYS = Object.freeze(['kind', 'cube', 'show', 'title', 'seed', 'hour', 'clouds', 'style', 'geotown', 'walk', 'shadows', 'occlusion', 'light', 'air', 'sea', 'cone', 'crowns']);
+export const GEOTOWN_KEYS = Object.freeze(['kind', 'cube', 'show', 'title', 'seed', 'hour', 'clouds', 'style', 'geotown', 'walk', 'route', 'shadows', 'occlusion', 'light', 'air', 'sea', 'cone', 'crowns']);
 // the faces a geotown draws at most (its trees are repeats, budgeted apart): a law, advice. The town to scale's is one
 // budget; an evocation spends its own on each segment's buildings, so its budget is a segment's times its segments,
 // or a building's times its buildings where a dense streetscape stands more
@@ -92,6 +101,23 @@ const FINISH_SEEDS = { 'fence-board': 163, 'fence-brick': 165, 'fence-stone': 16
 // a building's kit family: a mansion's its own
 /** The groups the form render's bake leaves as painted: glass (the page's own), a sign and a canvas (their colour their own). */
 const FORM_KEEP = new Set(['geotown:sign', 'geotown:canvas']);
+// THE NIGHT'S LAMPS (a town read by the seventh generation at night: form/sun-light.js `lamps`): each street light's head
+// a warm lamp whose pool reaches `radius` m; a face square to it at ROOM_LIGHT.at takes `gain` × the moon's whole light
+// (its sky and its key), so the lanterns' pools read over the moonlit stone; its glass `glow`, left as painted. The
+// paint at night is its albedo (form/sun-light.js `albedo`): the day's colour under the moon's own light, dark
+export const NIGHT_LAMP = Object.freeze({ color: '#ffb066', radius: 10, gain: 5, glow: '#ffd79a' });
+// a night's square laid in cells this wide (m), so its lamps' pools, baked at corners, show on it
+const NIGHT_CELL = 3;
+// a square's lantern stands as tall as a street's (design.js: a lantern's `h`)
+const SQUARE_LANTERN_H = 4.2;
+// the night's lamps at their heads under a light (linear, the solve's units): each its key and its shadow over `faces`
+const LAMP_OWN = new Set(['geotown:lamp', 'geotown:pole', 'geotown:hydro']);
+function nightLamps(heads, light, faces) {
+  const hue = [1, 3, 5].map((i) => decodeSrgb(parseInt(NIGHT_LAMP.color.slice(i, i + 2), 16) / 255)), y = luminance(hue), moon = luminance(light.ambient.map((v, k) => v + light.sun[k]));
+  const level = (NIGHT_LAMP.gain * moon) / Math.max(1e-9, falloff(ROOM_LIGHT.at, NIGHT_LAMP.radius));
+  const key = hue.map((v) => (v / y) * level), skip = (f) => LAMP_OWN.has(f.group);
+  return heads.map((at) => ({ at, key, radius: NIGHT_LAMP.radius, shadow: makePointShadow(faces, at, { radius: NIGHT_LAMP.radius, skip }) }));
+}
 // (its glass baked as its walls are and drawn as a surface that gives back the sky: form/town-gloss.js)
 const GLAZED = Object.freeze({ 'geotown:glass': TOWN_GLOSS.window });
 /** How far off a wall its sun test starts (m): clear of the courses, surrounds, panels and frames laid over it. */
@@ -239,13 +265,12 @@ export function shopfrontOf(Sf, R, prev = null) {
   return { sign, awning, frame: one(Sf.frames), signHex: one(Sf.signColours), awningHex: one(Sf.awningColours), letterHex: one(Sf.letterColours), kick: Math.round((Sf.kick[0] + (Sf.kick[1] - Sf.kick[0]) * R()) * 100) / 100 };
 }
 
-/** The street a block's row fronts: its line's id and its section. */
-const lineOf = (d, B, side) => (side === 'w' ? { id: `ns-${B.i}`, S: d.sections.x[B.i] } : side === 'e' ? { id: `ns-${B.i1 + 1}`, S: d.sections.x[B.i1 + 1] } : side === 's' ? { id: `ew-${B.j}`, S: d.sections.y[B.j] } : { id: `ew-${B.j1 + 1}`, S: d.sections.y[B.j1 + 1] });
 
 /** The geocube kind's geotown: the town's map stood on the cube's land at its hour. */
 export function assembleGeotownScene(m, ctx = {}) {
   for (const k of Object.keys(m)) if (!GEOTOWN_KEYS.includes(k)) no(`'${k}' is not a setting of the geocube kind's geotown (cube, seed, hour, clouds, style, geotown, air, cone, crowns)`);
   if (m.seed !== undefined && !Number.isInteger(m.seed)) no('seed is an integer');
+  if (m.route !== undefined && !GEOTOWN_ROUTES.includes(m.route)) no(`route is how the town is walked: ${GEOTOWN_ROUTES.map((r) => `'${r}'`).join(', ')} (absent: round its first block)`);
   // (a town laid from its own principles, `plan`: the machi, machi/scene.js; absent, the geotown as it was)
   if (m.geotown?.plan !== undefined) return assembleMachiScene(m, ctx);
   // (`crowns`: how the form render reads its broadleaves, form/flora-read.js readCrowns; a realistic crown flock unless it
@@ -296,8 +321,9 @@ export function assembleGeotownScene(m, ctx = {}) {
   const dress = style ? styleTownDress(style, cube, townDressOf(cube)) : townDressOf(cube);
   // THE FORM RENDER'S BUILDINGS (ctx.formBuildings, a page read in gen-7 by day: form/sun-light.js): a building's faces
   // carry their paint as it shows lit, never darkened by their turn to the sun, and are baked below with their colour and
-  // their light apart, the sun's shadow tested. Absent, and at night: the paint, its light in its value, as it always was
-  const formB = !!ctx.formBuildings && !lit.night;
+  // their light apart, the sun's shadow tested. Absent: the paint, its light in its value, as it always was
+  // (a page read in gen-7 at NIGHT, `formNight`: baked the same under the moon, the street's lamps lighting their pools, NIGHT_LAMP)
+  const formB = !!ctx.formBuildings, formNight = formB && !!lit.night;
   const litV = formB ? () => 1 : (n) => 0.55 + 0.45 * Math.max(0, n[0] * sun[0] + n[1] * sun[1] + n[2] * sun[2]);
   const [sLo, sHi] = P.house.storeys, spoken = new Map();
   // an EVOCATION's buildings each a kit of their row's kind (houses.js), no two neighbours alike; each yard its own
@@ -353,7 +379,8 @@ export function assembleGeotownScene(m, ctx = {}) {
   // THE TOWN'S CARS (cars.js): the registry's family cars, each parked where the town parks one (a kerb's stall, a pad,
   // a drive, a lot, a forecourt), its model by its own dice, its nose along `dir`; drawn as repeats, one a model
   const fleet = townFleet(P.cars ?? TOWN_CARS), carsAt = [];
-  const carAt = (x, y, z, dir, hex, key) => parkCar(carsAt, { x, y, z, heading: Math.atan2(-dir[0], dir[1]), paint: hex, model: pickCar(fleet, streamOf(seed, 'cars', key)) });
+  // (a pattern without cars, `carless`: the gothic town's, no car on a street, a drive or a lot of it)
+  const carAt = (x, y, z, dir, hex, key) => P.carless ? null : parkCar(carsAt, { x, y, z, heading: Math.atan2(-dir[0], dir[1]), paint: hex, model: pickCar(fleet, streamOf(seed, 'cars', key)) });
   // (in a plot's frame: its length along `along`, its nose into the plot or along its frontage)
   const carIn = (pl, u, v, z, along, hex, key) => { const [x, y] = W(pl, u, v, 0); carAt(x, y, z, along === 'u' ? pl.ex : pl.ey, hex, key); };
   const shopPrev = new Map();
@@ -473,7 +500,9 @@ export function assembleGeotownScene(m, ctx = {}) {
     quadAt(sL, F1, w - sR, F3, 'house', col.house);
     // (a mansion's or a mutual drive's apron past the house to its garage, the garage's ground)
     const apron = Mn?.garage ? [Mn.drive[0], F3, Mn.drive[1], Mn.garage[1]] : null, mApron = Mu?.garage ? [Mu.strip[0], F3, Mu.strip[1], Mu.garage[1]] : null;
-    for (const q of lessRects([0, F3, w, dep], [apron, Mn?.garage, mApron, Mu?.garage, Al?.garage, Al?.apron].filter(Boolean))) quadAt(...q, pl.rear, pl.rear === 'back' ? lawn : col.service);
+    // (a pattern of COURTS, `courts`: a house's back yard paved and walled, a court and not a garden: the gothic town's)
+    const court = !!P.courts && pl.rear === 'back';
+    for (const q of lessRects([0, F3, w, dep], [apron, Mn?.garage, mApron, Mu?.garage, Al?.garage, Al?.apron].filter(Boolean))) quadAt(...q, court ? 'service' : pl.rear, pl.rear === 'back' && !court ? lawn : col.service);
     if (apron) { quadAt(...apron, 'drive', col.drive); quadAt(...Mn.garage, 'drive', col.drive); for (const f of garageOf(Mn.garage)) yardFace(pl, f); }
     if (mApron) { quadAt(...mApron, 'drive', col.drive); quadAt(...Mu.garage, 'drive', col.drive); if (pl.built) for (const f of garageOf(Mu.garage)) yardFace(pl, f); }
     if (pl.laneGarage && pl.built) for (const f of garageOf(pl.laneGarage, 'v1')) yardFace(pl, f);
@@ -630,7 +659,8 @@ export function assembleGeotownScene(m, ctx = {}) {
           // (a mutual drive's strip and garage at one side: the yard beside them)
           const [ua0, ub0] = busy ? (Mn.left ? [busy[1], w] : [0, busy[0]]) : [0, w];
           const ua = Mu?.side === 'L' ? Math.max(ua0, (Mu.garage ? Math.max(Mu.strip[1], Mu.garage[2]) : Mu.strip[1]) + 0.3) : ua0, ub = Mu?.side === 'R' ? Math.min(ub0, (Mu.garage ? Math.min(Mu.strip[0], Mu.garage[0]) : Mu.strip[0]) - 0.3) : ub0;
-          const Y = yardOf(want, { w: ub - ua, v0, v1: pl.laneGarage ? pl.laneGarage[1] - 0.6 : Al ? Al.garage[1] - 0.6 : dep, R: Ry }), shedHex = SHEDS[Math.floor(Ry() * SHEDS.length)];
+          // (a court, P.courts: nothing in it, no lawn, no tree, no shed; only its walls)
+          const Y = P.courts ? { faces: [], trees: [], plants: [], plan: { near: 'lawn', mid: 'lawn', back: 'lawn' } } : yardOf(want, { w: ub - ua, v0, v1: pl.laneGarage ? pl.laneGarage[1] - 0.6 : Al ? Al.garage[1] - 0.6 : dep, R: Ry }), shedHex = SHEDS[Math.floor(Ry() * SHEDS.length)];
           // (read by the seventh generation: its beds' and planters' plants the library's, in their painted leaves' place)
           if (form && HP) { const Rp = streamOf(seed, 'houseplants', `yard:${pl.id}`); for (const q of Y.plants) { const [x, y] = W(pl, q.u + ua, q.v, 0); bush(x, y, pad + q.z, Math.max(0.3, q.h + 0.15), pickOf(q.in === 'planter' ? HP.planters : HP.beds, Rp));
             // (a bed's plant its small companions beside it, HP.companions: the bed filled, not a plant a box)
@@ -738,18 +768,20 @@ export function assembleGeotownScene(m, ctx = {}) {
   const fx = (fs) => { for (const f of fs) put(f.corners, `geotown:${f.role}`, col[f.role] ?? col.metal, f.out); };
   // (a local street's lamp on a wooden hydro pole: the pole to its crossarm, the crossarm across the street's line, its
   // lamp's arm out over the road; three wires on from each crossarm to the next pole's along the walk, sagging between)
-  const hydro = new Map();
+  const hydro = new Map(), heads = [];
+  const lantern = (x, y, z, h) => {
+    fx(box(x - 0.16, y - 0.16, x + 0.16, y + 0.16, z, z + 0.45, 'pole'));
+    fx(box(x - 0.06, y - 0.06, x + 0.06, y + 0.06, z + 0.45, z + h - 0.7, 'pole'));
+    fx(box(x - 0.14, y - 0.14, x + 0.14, y + 0.14, z + h - 0.72, z + h - 0.62, 'pole'));
+    fx(box(x - 0.2, y - 0.2, x + 0.2, y + 0.2, z + h - 0.62, z + h - 0.1, 'lamp'));
+    fx(box(x - 0.26, y - 0.26, x + 0.26, y + 0.26, z + h - 0.1, z + h, 'pole'));
+  };
   for (const Lt of d.traffic?.lights ?? []) {
     const [x, y] = Lt.at, z = wk(x, y), [tx, ty] = Lt.toward, ax = x + tx * 1.9, ay = y + ty * 1.9, hl = tx ? [0.4, 0.17] : [0.17, 0.4], wood = Lt.kind === 'hydro';
+    // (where its light comes from: a lantern's glass, or under a lamp's head at its arm's end; a night bake's lamps)
+    if (formNight) heads.push(Lt.kind === 'lantern' ? [x, y, z + Lt.h - 0.36] : [ax, ay, z + Lt.h - 0.4]);
     // (a LANTERN: a cast-iron post on its plinth, a collar, the lantern's glass in its frame and its cap; no arm, no wire)
-    if (Lt.kind === 'lantern') {
-      fx(box(x - 0.16, y - 0.16, x + 0.16, y + 0.16, z, z + 0.45, 'pole'));
-      fx(box(x - 0.06, y - 0.06, x + 0.06, y + 0.06, z + 0.45, z + Lt.h - 0.7, 'pole'));
-      fx(box(x - 0.14, y - 0.14, x + 0.14, y + 0.14, z + Lt.h - 0.72, z + Lt.h - 0.62, 'pole'));
-      fx(box(x - 0.2, y - 0.2, x + 0.2, y + 0.2, z + Lt.h - 0.62, z + Lt.h - 0.1, 'lamp'));
-      fx(box(x - 0.26, y - 0.26, x + 0.26, y + 0.26, z + Lt.h - 0.1, z + Lt.h, 'pole'));
-      continue;
-    }
+    if (Lt.kind === 'lantern') { lantern(x, y, z, Lt.h); continue; }
     const top = wood ? HYDRO.h : Lt.h;
     fx(box(x - (wood ? 0.13 : 0.08), y - (wood ? 0.13 : 0.08), x + (wood ? 0.13 : 0.08), y + (wood ? 0.13 : 0.08), z, z + top, wood ? 'hydro' : 'pole'));
     fx(box(Math.min(x, ax) - 0.05, Math.min(y, ay) - 0.05, Math.max(x, ax) + 0.05, Math.max(y, ay) + 0.05, z + Lt.h - 0.12, z + Lt.h, 'pole'));
@@ -769,6 +801,39 @@ export function assembleGeotownScene(m, ctx = {}) {
         const a = [p.x + p.tx * o, p.y + p.ty * o, p.z], b = [q.x + q.tx * o, q.y + q.ty * o, q.z], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - HYDRO.sag];
         for (const [u, v] of [[a, m], [m, b]]) put([[u[0], u[1], u[2]], [v[0], v[1], v[2]], [v[0], v[1], v[2] + 0.035], [u[0], u[1], u[2] + 0.035]], 'geotown:wire', col.wire, [p.ty ? 1 : 0, p.tx ? 1 : 0, 0]);
       }
+    }
+  }
+  // ── a town walked as a level down its main street (`route: 'main'`, route.js mainClosures): the walk shut in, a
+  // barricade of carts, crates and barrels across every street that leaves it, a railing on its stone kerb round the
+  // square but where it opens to the street; each a collider. Any other town: not a face ──
+  const shut = m.route === 'main' ? mainClosures(d) : null;
+  if (shut) {
+    const Rb = streamOf(seed, 'barricade', 'walk'), WOOD = ['#3b2c20', '#4d3a29', '#2e241c', '#5a4632'];
+    const bf = (fs, hex) => { for (const f of fs) put(f.corners, 'geotown:barricade', hex, f.out); };
+    for (const { a, b } of shut.bars) {
+      const ax = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let s = 0, zLo = Infinity;
+      while (s < L - 0.2) {
+        const w = Math.min(L - s, 0.8 + Rb() * 1.4), h = 0.9 + Rb() * 1.2, dp = 0.7 + Rb() * 0.9, j = (Rb() - 0.5) * 0.6, t = (s + w / 2) / L;
+        const cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t, z = wk(cx, cy), [hw, hd] = ax ? [w / 2, dp / 2] : [dp / 2, w / 2], ox = ax ? 0 : j, oy = ax ? j : 0;
+        zLo = Math.min(zLo, z);
+        bf(box(cx + ox - hw, cy + oy - hd, cx + ox + hw, cy + oy + hd, z, z + h, 'barricade'), WOOD[Math.floor(Rb() * WOOD.length)]);
+        // (a crate or a barrel on some, and a beam leant over the heap)
+        if (Rb() < 0.45) { const c = 0.25 + Rb() * 0.2; bf(box(cx + ox - c, cy + oy - c, cx + ox + c, cy + oy + c, z + h, z + h + 2 * c, 'barricade'), WOOD[Math.floor(Rb() * WOOD.length)]); }
+        s += w;
+      }
+      const t = 0.9;
+      colliders.push({ min: P3([Math.min(a[0], b[0]) - (ax ? 0 : t), Math.min(a[1], b[1]) - (ax ? t : 0), zLo]), max: P3([Math.max(a[0], b[0]) + (ax ? 0 : t), Math.max(a[1], b[1]) + (ax ? t : 0), zLo + 3]), of: 'walk:barricade' });
+    }
+    const Bq = d.blocks.find((B) => B.site?.type === 'square'), zq = Bq?.z ?? 0;
+    for (const { a, b } of shut.rails) {
+      const ax = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 6));
+      for (let k = 0; k < n; k++) {
+        const p = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n], q = [a[0] + ((b[0] - a[0]) * (k + 1)) / n, a[1] + ((b[1] - a[1]) * (k + 1)) / n];
+        fx(box(Math.min(p[0], q[0]) - (ax ? 0 : 0.2), Math.min(p[1], q[1]) - (ax ? 0.2 : 0), Math.max(p[0], q[0]) + (ax ? 0 : 0.2), Math.max(p[1], q[1]) + (ax ? 0.2 : 0), zq, zq + 0.45, 'kerb'));
+        for (const f of fenceOf('iron', p, q, zq + 0.45, '#1e2124')) put(f.corners, 'geotown:iron', f.hex ?? '#1e2124', f.out);
+      }
+      colliders.push({ min: P3([Math.min(a[0], b[0]) - 0.3, Math.min(a[1], b[1]) - 0.3, zq]), max: P3([Math.max(a[0], b[0]) + 0.3, Math.max(a[1], b[1]) + 0.3, zq + 3]), of: 'walk:railing' });
     }
   }
   // ── the street's own furniture: street-name signs, hydrants, a main street's bins, bike rings and post box, a major
@@ -947,11 +1012,19 @@ export function assembleGeotownScene(m, ctx = {}) {
     for (const s of d.surfaces) {
       if (s.block !== B.id || s.plot || s.what === 'track' || s.what === 'field' || s.cls === 'infield' || s.cls === 'house') continue;
       const [x0, y0, x1, y1] = s.rect;
+      // (at night in the form render a square's setts in cells, NIGHT_CELL: its lanterns' pools are baked at corners)
+      if (formNight && s.cls === 'piazza') {
+        const nx = Math.max(1, Math.ceil((x1 - x0) / NIGHT_CELL)), ny = Math.max(1, Math.ceil((y1 - y0) / NIGHT_CELL)), gx = (i) => x0 + ((x1 - x0) * i) / nx, gy = (j) => y0 + ((y1 - y0) * j) / ny;
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) put([[gx(i), gy(j), B.z], [gx(i + 1), gy(j), B.z], [gx(i + 1), gy(j + 1), B.z], [gx(i), gy(j + 1), B.z]], 'geotown:piazza', col.piazza ?? col.lawn);
+        continue;
+      }
       put([[x0, y0, B.z], [x1, y0, B.z], [x1, y1, B.z], [x0, y1, B.z]], `geotown:${s.cls}`, col[s.cls] ?? col.lawn);
     }
     // (a square's: its fountain, its cafe tables under their parasols, each its own canvas)
     if (w.fountain) building([w.fountain[0] - 3, w.fountain[1] - 3, w.fountain[0] + 3, w.fountain[1] + 3], fountainOf(w.fountain[0], w.fountain[1], P.sites.square.fountain.r), 'fountain');
     for (const [u, v] of w.tables ?? []) thing(cafeOf(u, v, P.shopfronts.awningColours[Math.floor(Rs() * P.shopfronts.awningColours.length)]));
+    // (a square's own lanterns, sites.js `lanterns`: a street's lantern on its post, and at night a lamp)
+    for (const [u, v] of w.lanterns ?? []) { const [x, y] = Wl(u, v), z = zOf(u, v); lantern(x, y, z, SQUARE_LANTERN_H); if (formNight) heads.push([x, y, z + SQUARE_LANTERN_H - 0.36]); }
     if (w.pitch) thing(pitchOf(w.pitch, Rs));
     if (w.track) thing(trackOf(w.track, P.sites.school.track.band));
     if (w.diamond) thing(diamondOf(w.diamond, Rs));
@@ -1183,6 +1256,8 @@ export function assembleGeotownScene(m, ctx = {}) {
   for (let k = 0; k < 4; k++) { const p = ring[k], q = ring[(k + 1) % 4], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2)); for (let i = 0; i < n; i++) { const x = p[0] + ((q[0] - p[0]) * i) / n, y = p[1] + ((q[1] - p[1]) * i) / n; route.push(P3([x, y, wk(x, y)])); } }
   route.push(route[0]);
   const half0 = Math.floor(route.length / 2), routeFrom = [...route.slice(half0, -1), ...route.slice(0, half0 + 1)];
+  // (or down its main street, `route: 'main'`: mainRoute)
+  const walked = m.route === 'main' ? mainRoute(d, wk) : null;
   // ── the laws the scene adds: nothing grows on a hard surface (a main street's pits its own); the faces' budget ──
   const budget = evoked ? Math.max(SEGMENT_FACES * d.blocks.length, BUILDING_FACES * built) : GEOTOWN_FACES;
   const hard = Object.entries(growth).filter(([on]) => !(SURFACES[on]?.grows ?? []).some((g) => g === 'tree' || g === 'street-tree')).reduce((a, [, n]) => a + n, 0);
@@ -1216,18 +1291,26 @@ export function assembleGeotownScene(m, ctx = {}) {
   let formTown = null;
   if (formB) {
     const CL = cubeLight(cube, m.hour !== undefined ? { hour: readHour(m.hour) } : {}), light = { sun: CL.sun.linear, ambient: CL.ambient.linear, dir: CL.sun.dir };
-    const built = (f) => typeof f.group === 'string' && (f.group.startsWith('town:') || f.group.startsWith('geotown:')) && !FORM_KEEP.has(f.group) && !f.group.startsWith('geotown:tree');
+    // (at night the lamps' glass is left as painted, their glow, and an awning's canvas is baked with the walls, lit only
+    // where a lamp or the moon reaches it; by day both as they always were)
+    const KEEP = formNight ? new Set([...[...FORM_KEEP].filter((g) => g !== 'geotown:canvas'), 'geotown:lamp']) : FORM_KEEP;
+    if (formNight) for (const f of faces) if (f.group === 'geotown:lamp') { f.fill = NIGHT_LAMP.glow; if (f.cornerFills) f.cornerFills = f.cornerFills.map(() => NIGHT_LAMP.glow); }
+    const built = (f) => typeof f.group === 'string' && (f.group.startsWith('town:') || f.group.startsWith('geotown:')) && !KEEP.has(f.group) && !f.group.startsWith('geotown:tree');
     for (let i = 0; i < faces.length; i++) if (GLAZED[faces[i].group]) faces[i] = glazed(faces[i], GLAZED);
     const idx = faces.map((f, i) => (built(f) ? i : -1)).filter((i) => i >= 0), mine = idx.map((i) => (faces[i].textureLit ? unlifted(faces[i]) : faces[i]));
     // (a building's dress lies in thin layers over its walls: the test starts clear of them, FORM_LIFT)
     // (what the town's ground throws back onto a wall and under an eave: its paving's, the cube's stone as solved)
     const ground = CL.linearBases.stone ?? CL.linearBases.floor ?? null;
     // (a road, a walk, a yard: its base solved on a face turned up, so a low sun leaves it its own paint)
-    const B = sunLitFaces(mine, light, { shadow: makeSunShadow(mine, light.dir), lift: FORM_LIFT, level: true, ...(ground ? { ground } : {}) });
+    // (at night each street light a lamp, its key NIGHT_LAMP's hue at `gain` × the moon's light where its pool is whole,
+    // its shadow tested against the buildings, its own post and lamp left out)
+    const lamps = formNight ? nightLamps(heads, light, mine) : null;
+    const B = sunLitFaces(mine, light, { shadow: makeSunShadow(mine, light.dir), lift: FORM_LIFT, level: true, ...(ground ? { ground } : {}), ...(lamps ? { lamps, albedo: true } : {}) });
     idx.forEach((i, k) => { faces[i] = B.faces[k]; });
     const far = [light.dir[0] * 1e6, light.dir[1] * 1e6, light.dir[2] * 1e6].map(r5);
     const present = new Set(faces.map((f) => f.group)), gloss = Object.fromEntries(Object.entries(GLAZED).filter(([g]) => present.has(g)));
-    formTown = { lights: [{ at: far, key: light.sun, radius: 1e9, live: true }], ambient: light.ambient, fall: 2, sun: { ground: skyAt([0, 0, -1], light, ground).map(r5) }, keep: [...FORM_KEEP], panes: [], ...(B.unreached.length ? { unreached: B.unreached } : {}), ...(Object.keys(gloss).length ? { gloss } : {}) };
+    const lampLights = lamps ? lamps.map((l) => ({ at: l.at.map(r5), key: l.key.map(r5), radius: l.radius, live: true })) : [];
+    formTown = { lights: [{ at: far, key: light.sun, radius: 1e9, live: true }, ...lampLights], ambient: light.ambient, fall: 2, sun: { ground: skyAt([0, 0, -1], light, ground).map(r5) }, keep: [...KEEP], panes: [], ...(B.unreached.length ? { unreached: B.unreached } : {}), ...(Object.keys(gloss).length ? { gloss } : {}) };
   }
   // (the shutters' leaves, marched near the eye: channels/leaf-relief.js; a town with none carries no key)
   const leaves = leafPage(new Set(faces.map((f) => f.texture)));
@@ -1237,7 +1320,7 @@ export function assembleGeotownScene(m, ctx = {}) {
     bg, haze: { color: air.fog.color, density: r5(air.fog.density * TOWN_HAZE) },
     sky: { zenith: air.dome.zenith, horizon: air.dome.horizon, day: night ? 0 : 1, stars: 0, seed: 1, ...(night ? {} : { sun: { dir: P3(sun), size: 1.4, glow: 1.3 } }), ...(spec.air ? hourSky(spec.air) : {}) },
     walk: m.walk === false ? false : { speed: 6, spawn: P3(eye), minEye: 1.7, gravity: 22, radius: 0.4 },
-    route: routeFrom,
+    route: walked ?? routeFrom,
     geocube: { ...geocubeReadout(cube, 'geotown', null, m), ...(style ? { style: styleReadout(style) } : {}) },
     geotown: {
       pattern: d.pattern.id, streetscape: d.pattern.streetscape, evoke: d.spec.evoke, grid: d.spec.grid, frame: d.frame, land: d.land.range, language: L.id ?? anchor,

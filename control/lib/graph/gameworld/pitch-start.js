@@ -9,8 +9,10 @@
  *     null     not a locked pitch with no level (nothing to do: the start readout answers as it always has)
  *     world    the written world with the starter under it: every key the creator wrote wins
  *     by       'platformer' (the platformer's rail: its first level and the flow that plays it, platformer-game.js),
- *              'action' (a stylish rail, style-meter.js STYLISH: the genre's first reading with its level the plan its
- *              pitch's words name (action-levels.js: a cathedral, catacombs, a tower…; else the citadel) fought room by room, action-first-level.js actionStarter, its hero on the realistic body in the duelist's coat, the rail's
+ *              'action' (a stylish rail, style-meter.js STYLISH: the genre's first reading with two levels, the gothic
+ *              town at night walked down its main street to its church (action-first-level.js actionTown) and through
+ *              the church door the plan its pitch's words name (action-levels.js: catacombs, a tower, the citadel…; else
+ *              the cathedral) fought room by room, action-first-level.js actionStarter, its hero on the realistic body in the duelist's coat, the rail's
  *              template kit, `arsenal: { from }`,
  *              and its style meter, `styleMeter: 'auto'`, the orbit camera and the starter's look) or
  *              'hijack-city' (Hijack City's: its district, story, law and shops, hijack-city.js) or
@@ -41,7 +43,7 @@ import { warlordsOfMarsStart } from './warlords-of-mars.js';
 import { ceresIsland, ceresBand } from './artesia.js';
 import { composeGameworld } from './compose.js';
 import { GENRES, readGenre } from './intent.js';
-import { actionStarter } from './action-first-level.js';
+import { actionStarter, actionTown, moodOf } from './action-first-level.js';
 import { vampireSonataStart } from './metroidvania/vampire-sonata.js';
 import { xenoJagerStart } from './metroidvania/xeno-jager.js';
 import { levelPlan, planOfWords } from './action-levels.js';
@@ -138,12 +140,14 @@ export function pitchStart(world, { title } = {}) {
   const C = composeGameworld({ prompt, levels: R.starter?.levels ?? 1, ...(typeof name === 'string' && name.trim() ? { name } : {}), ...(Number.isInteger(world.seed) ? { seed: world.seed } : {}) });
   const starter = Object.fromEntries(Object.entries(C).filter(([k]) => !NOT_THE_STARTERS.includes(k)));
   const intent = world.intent === undefined ? { intent: C.intent ?? { from: S.starts } } : {};
-  // a STYLISH rail: its genre's reading, its level a plan fought room by room, its kit, its meter, its look; the
-  // composed level and what plays it (its links, its flow) left out, the citadel in their place
+  // a STYLISH rail: its genre's reading, its levels the town and a plan fought room by room, its kit, its meter, its
+  // look; the composed level and what plays it (its links, its flow) left out, the town and the plan in their place
   if (STYLISH.includes(R.handles.pole)) {
-    // (its level the plan its pitch's words name, action-levels.js: a cathedral, catacombs, a tower; else the citadel)
     const said = [world.name, title, typeof world.brief === 'string' ? world.brief : JSON.stringify(world.brief ?? ''), JSON.stringify(world.rail?.departs ?? '')].join(' ');
-    const planId = planOfWords(said) ?? 'citadel', A = { ...levelPlan(planId), foes: actionStarter().foes };
+    // (and the TOWN before it, the rail's level 1: a gothic old town at night walked down its main street to the church
+    // on its square, whose door is the way in; the plan its words name, else the cathedral, level 2: action-first-level.js
+    // actionTown)
+    const planId = planOfWords(said) ?? 'cathedral', A = { ...levelPlan(planId), foes: actionStarter().foes }, T = actionTown();
     const { levels: _l, links: _k, flow: _f, ...ground } = starter;
     // (its hero dressed as the character action wardrobe's duelist: the long coat that fights, styles.js ACTION_OUTFITS)
     const H = ground.characters?.hero;
@@ -157,7 +161,10 @@ export function pitchStart(world, { title } = {}) {
       ground.characters = { ...ground.characters, direction: { ...(ground.characters.direction ?? {}), tradition: 'western' },
         hero: { ...H, looks: { ...looks, body: { ...(H.looks.body ?? {}), form: 'realistic' }, hair: { ...(hair ?? {}), hair: { ...kept, style } }, underlayer: { type: 'outfit', style: ACTION_OUTFITS[0] } } } };
     }
-    const W = { ...ground, camera: 'orbit', foes: A.foes, fights: A.fights, levels: { [planId]: A.level }, grade: A.grade, ...(TEMPLATE_ARSENALS[R.handles.pole] ? { arsenal: { from: R.handles.pole } } : {}), styleMeter: 'auto', ...withFeel, ...named, ...intent };
+    // (the world's grade the town's night, tenebrae; the building keeps its plan's own over it, its rooms' light its plot)
+    const B = { ...A.level, building: { ...A.level.building, grade: A.grade } };
+    const W = { ...ground, camera: 'orbit', foes: { ...A.foes, ...T.foes }, fights: { ...T.fights, ...A.fights }, levels: { town: T.level, [planId]: B }, start: 'town',
+      links: [{ from: 'town', to: planId, kind: 'gate' }], grade: moodOf('tenebrae', []).grade, ...(TEMPLATE_ARSENALS[R.handles.pole] ? { arsenal: { from: R.handles.pole } } : {}), styleMeter: 'auto', ...withFeel, ...named, ...intent };
     return { world: W, laid: { by: 'action', from: S.starts, levels: Object.keys(W.levels), says: SAYS } };
   }
   // (a rail with a start of its own, Ebon Spirits' Warrior, its sound and its score: laid where the pitch wrote none)

@@ -660,6 +660,8 @@ export function designGeotown(spec = {}, { seed = 1, field = null, streets: stre
     if (bx && by) control = 'signal';
     else if (bx || by) { if (TF.signals > 0 && (bx ? j : k) % TF.signals === 0) control = 'signal'; else { control = 'stop'; stopped = bx ? ['e', 'w'] : ['n', 's']; } }
     else if (dice < TF.stops) { control = 'stop'; stopped = ['n', 's', 'e', 'w']; }
+    // (a town of no modern furniture, `furniture.modern: false`: no signal and no stop sign at any crossing)
+    if (P.furniture?.modern === false) { control = 'none'; stopped = []; }
     crossings.push({ id: `${k}:${j}`, at: [X[k], Y[j]], control, arms, stopped: stopped.filter((a) => arms.includes(a)) });
   }
   // the street's own FURNITURE (the fractal city's kit at the micro scale): a street-name sign at each crossing's
@@ -667,8 +669,10 @@ export function designGeotown(spec = {}, { seed = 1, field = null, streets: stre
   // its bins and bike rings at their strides and a post box; a bus shelter on each block face of a major street
   const F9 = P.furniture ?? {}, signs = [], hydrants = [], bins = [], rings = [], posts = [], shelters = [];
   const inFrame = ([x, y]) => x > 0.5 && y > 0.5 && x < frame.W - 0.5 && y < frame.D - 0.5;
-  for (const c of crossings) { if (c.arms.length < 2) continue; const k = Number(c.id.split(':')[0]), j = Number(c.id.split(':')[1]), at = [r3(c.at[0] + SX[k].R + 0.7), r3(c.at[1] + SY[j].R + 0.7)]; if (inFrame(at)) signs.push({ at, ns: `ns-${k}`, ew: `ew-${j}` }); }
-  for (const p of pieces) {
+  // (a pattern of no modern furniture, `furniture.modern: false`: no street-name signs, hydrants, bins, bike rings or post
+  // boxes; its lamps alone)
+  if (F9.modern !== false) for (const c of crossings) { if (c.arms.length < 2) continue; const k = Number(c.id.split(':')[0]), j = Number(c.id.split(':')[1]), at = [r3(c.at[0] + SX[k].R + 0.7), r3(c.at[1] + SY[j].R + 0.7)]; if (inFrame(at)) signs.push({ at, ns: `ns-${k}`, ew: `ew-${j}` }); }
+  if (F9.modern !== false) for (const p of pieces) {
     if (!p.street || !facing(p.street, p.side) || (p.cls !== 'walk' && p.cls !== 'furnish')) continue;
     const ns = p.street.startsWith('ns'), k = Number(p.street.slice(3)), S = ns ? SX[k] : SY[k], [x0, y0, x1, y1] = p.rect, [a0, a1] = ns ? [y0, y1] : [x0, x1], sg = p.side === 'e' || p.side === 'n' ? 1 : -1, c0 = ns ? X[k] : Y[k];
     const put = (list, s, off, extra = {}) => { const at = ns ? [r3(c0 + sg * off), r3(s)] : [r3(s), r3(c0 + sg * off)]; if (inFrame(at)) list.push({ at, toward: ns ? [-sg, 0] : [0, -sg], ...extra }); };

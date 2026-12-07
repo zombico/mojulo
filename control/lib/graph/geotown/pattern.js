@@ -383,6 +383,57 @@ const OLD_TOWN = {
   },
 };
 
+// THE GOTHIC TOWN: the old town gone north and dark (Bruges, Rothenburg, Prague's old town), its streets, its setts, its
+// lanterns and its square the old town's; its houses timbered and dark under steep slate (arch-style.js gothic-town), each
+// a type over it, so a night street reads as stone and soot with the lanterns' pools between
+const OLD = OLD_TOWN;
+const GOTHIC_TOWN = {
+  ...OLD,
+  read: 'a northern gothic old town: narrow setts lanes between tall timbered and stone town houses built to the walk under steep slate, shops on the ground floor of its main street, lanterns on posts, its square under the parish church',
+  style: 'gothic-town',
+  // its MAIN STREET a market street (a Marktgasse): wide between its fronts, flags to the kerb, a stall's width of
+  // furnishing each side, 19 m wall to wall: room for a fight's ring and the way round it (gameroom/laws.js fits)
+  main: { lanes: 1, lane: 4.4, park: 0, kerb: 0.1, edge: 'furnish', verge: 2, walk: 5.2 },
+  // its SQUARE open from wall to church: no fountain in its middle (a fight's ring stands there), its tables kept
+  sites: { ...OLD.sites, square: { ...OLD.sites.square, read: 'the town square: open setts from the main street to the church across its far side, cafe tables along its flanks', fountain: null,
+    // (deep enough that the open setts before the church hold a boss's ring and the way round it, gameroom/laws.js fits)
+    lot: { long: 0.42, deep: 0.4 },
+    // (its own lanterns round the piazza and at the church door, so the warden's fight is lit at night: sites.js)
+    lanterns: { stride: 12, edge: 1.5 } } },
+  grow: { ...OLD.grow, back: [0, 0], street: ['beech'], trees: ['oak', 'birch'], parkTrees: ['oak', 'beech'], shade: 'beech' },
+  // TIGHT: its houses deep, their backs paved COURTS behind high walls (scene.js `courts`), no lawn, no garden, no tree;
+  // its walls stone and brick
+  house: { ...OLD.house, depth: [13, 16] },
+  block: { ...OLD.block, depth: [18, 20] },
+  coverage: [0.5, 0.85],
+  back: 3,
+  courts: true,
+  fences: { stone: 3, brick: 1 },
+  // no car on its streets, its drives or its lots (scene.js `carless`), and no modern furniture on its walks: its
+  // lanterns alone (design.js `furniture.modern`)
+  carless: true,
+  furniture: { ...OLD.furniture, modern: false },
+  types: {
+    timbered: { read: 'near-black timbers over smoke-grey render, a dark rubble ground storey', weight: 3, storeys: [3, 4], style: {}, front: {} },
+    soot: { read: 'soot-grey render, oxblood board shutters', weight: 2, storeys: [3, 4], style: { language: { elements: { frame: null, shutters: { share: 0.8, form: 'boards' } } }, palette: { plaster: '#6f6c67', paint: '#5a1e22' } }, front: {} },
+    ochre: { read: 'old ochre render gone brown with the smoke, black timbers', weight: 2, storeys: [4, 5], style: { palette: { plaster: '#8a7452', timber: '#1d1612' } }, front: { balconies: true } },
+    oxblood: { read: 'an oxblood render between its timbers, the gothic town\'s red', weight: 1, storeys: [3, 4], style: { palette: { plaster: '#6a2e2a' } }, front: {} },
+    stone: { read: 'a dark stone house: coursed rubble in every storey, pointed lights, no timbers', weight: 2, storeys: [4, 5],
+      style: { language: { elements: { wall: { storeys: [{ group: 'str:stone', value: 0.4, bond: 'coursed' }, { group: 'str:stone', value: 0.44, bond: 'coursed' }] }, frame: null } } }, front: {} },
+  },
+  rows: {
+    ...OLD.rows,
+    shops: { ...OLD.rows.shops, read: 'shops on the ground floor of tall timbered town houses, built to the walk, flats over them', style: 'gothic-town',
+      palettes: ['#8d8a82', '#6f6c67', '#8a7452', '#6a2e2a', '#7d7f80', '#5e5a55'] },
+  },
+  neighbourhoods: {
+    ...OLD.neighbourhoods,
+    // (a level walked down its main street into its square: a street of shops, then the square and its church; the
+    // terraces behind them. The gothic town's first level, gameworld/action-first-level.js)
+    'street-and-square': { read: 'a main street lined with shops both sides that opens into the square, the church across it, its houses behind them round paved courts', layout: ['MQ', 'MM'], main: ['ew-1'] },
+  },
+};
+
 
 // (a stucco building of the row's: the row's own style's mass and lights, its walls smooth stucco (its stone surface,
 // the one a row's `palettes` recolour), no brick bond and no cornice)
@@ -765,7 +816,7 @@ const NORTHEAST = {
   },
 };
 
-export const PATTERNS = Object.freeze({ 'bay-and-gable': BAY_AND_GABLE, 'old-town': OLD_TOWN, northeast: NORTHEAST, 'west-coast': WEST_COAST, tropical: TROPICAL, 'san-francisco': SAN_FRANCISCO, sunset: SUNSET });
+export const PATTERNS = Object.freeze({ 'bay-and-gable': BAY_AND_GABLE, 'old-town': OLD_TOWN, 'gothic-town': GOTHIC_TOWN, northeast: NORTHEAST, 'west-coast': WEST_COAST, tropical: TROPICAL, 'san-francisco': SAN_FRANCISCO, sunset: SUNSET });
 export const PATTERN_IDS = Object.freeze(Object.keys(PATTERNS));
 export const STREETSCAPE_SETTINGS = Object.freeze(['setback', 'gates', 'parking', 'trees', 'lights', 'signals', 'stops']);
 export const GATE_SHARES = Object.freeze({ none: 0, some: 0.35, most: 0.7, all: 1 });

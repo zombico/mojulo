@@ -20,14 +20,14 @@ import { dryRun } from '../cosmos/cosmos.js';
 import { railCardById } from './gameworld-cards.js';
 import { goalposts, startReadout, producerSteps, producerSays, leadNext, GOALPOSTS } from './goalposts.js';
 import { pitchStart } from './pitch-start.js';
-import { actionStarter } from './action-first-level.js';
+import { actionStarter, actionTown, actionFirstLevel, moodOf } from './action-first-level.js';
 import { levelPlan } from './action-levels.js';
-import { heroOrders } from './index.js';
+import { heroOrders, MEADOWMARK_HERO } from './index.js';
 import { validateHeroSpec } from '../../mcp/tools/layered.js';
 import { applyManifestPatch } from '../../mcp/tools/manifest-patch.js';
 import { STYLISH } from './style-meter.js';
 import { readGameworld } from './world.js';
-import { gameStages, gameStore } from './levels.js';
+import { gameStages, gameStore, stageLevelOrder } from './levels.js';
 import { stampMegaworld } from './megaworld.js';
 import { boxLookOf } from './metroidvania/cube.js';
 import { chaptersOfPath } from './chapters.js';
@@ -467,6 +467,21 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     expect(JSON.stringify(pitchStart({ ...base, rail: { from: composed, locked: true }, intake: 'none' }))).toBe(JSON.stringify(P));
   });
 
+  it('Fallen Angel\'s chase indoors is its chase out of doors: a tall room never lifts it, as it lifts another third-person card\'s', () => {
+    // (the citadel's nave stands over seven metres; the hero armed, on the orbit camera)
+    const A = actionFirstLevel(), H = MEADOWMARK_HERO.characters.hero, { start: _s, links: _l, ...base } = MEADOWMARK_HERO;
+    const chase = (feel) => {
+      const G = readGameworld({ ...base, id: 'chase', feel, camera: 'orbit', foes: A.foes, fights: A.fights, levels: { citadel: A.level }, characters: { ...MEADOWMARK_HERO.characters, hero: { ...H, adornment: { items: [{ id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['strike'] }] } } } });
+      return stageLevelOrder(G, gameStages(G).find((s) => s.level === 'citadel'), { ref: 'lv', heroRef: 'gw-hero' }).args.manifest.camera;
+    };
+    const other = Object.keys(POLES).find((id) => POLES[id].view.camera === 'third-person' && POLES[id].view.tall !== false);
+    expect(POLES['fallen-angel'].view.tall).toBe(false);
+    expect(chase(other).tall).toBe(true);
+    const { tall: _t, ...lifted } = chase(other), kept = chase('fallen-angel');
+    expect(kept.tall).toBeUndefined();
+    expect(kept).toEqual(lifted);
+  });
+
   it('a rail with a start of its own lays it where the pitch wrote none: Ebon Spirits\' Warrior, called so on its screens, its sound and its score', () => {
     const P = pitchStart({ id: 'knight-game', name: 'Knight Game', rail: { from: 'ebon-spirits', locked: true }, intake: 'none' });
     expect(P.world.characters).toEqual(JSON.parse(JSON.stringify(EBON_CHARACTERS)));
@@ -509,23 +524,33 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     expect(() => readGameworld(P.world)).not.toThrow();
   });
 
-  it('a stylish rail lays its genre\'s reading with the citadel fought room by room, its kit, its meter and its look, the creator\'s keys winning', () => {
-    const P = pitchStart({ ...base, rail: { from: stylish, locked: true } }), A = actionStarter();
-    expect(P.laid).toMatchObject({ by: 'action', levels: ['citadel'] });
-    expect(P.world).toMatchObject({ camera: 'orbit', styleMeter: 'auto', arsenal: { from: RAILS[stylish].handles.pole }, feel: RAILS[stylish].handles.pole, fights: A.fights, foes: A.foes, grade: A.grade });
-    expect(P.world.levels.citadel).toEqual(A.level);
+  it('a stylish rail lays two levels, the gothic town and then the cathedral through its church door, its kit, its meter and its look, the creator\'s keys winning', () => {
+    const P = pitchStart({ ...base, rail: { from: stylish, locked: true } }), A = actionStarter(), T = actionTown(), C = levelPlan('cathedral');
+    expect(P.laid).toMatchObject({ by: 'action', levels: ['town', 'cathedral'] });
+    expect(P.world).toMatchObject({ camera: 'orbit', styleMeter: 'auto', arsenal: { from: RAILS[stylish].handles.pole }, feel: RAILS[stylish].handles.pole, grade: moodOf('tenebrae', []).grade });
+    // (the town first, its door the gate to the building; one bestiary and every fight kept, none named twice)
+    expect(P.world).toMatchObject({ start: 'town', links: [{ from: 'town', to: 'cathedral', kind: 'gate' }], foes: { ...A.foes, ...T.foes }, fights: { ...T.fights, ...C.fights } });
+    expect(Object.keys(T.fights).filter((k) => C.fights[k])).toEqual([]);
+    // (the town's infernal kin are beasts of the pit, never people: each an animal burning, the boss grafted the most)
+    const brood = ['fiend', 'hulk', 'warden'].map((id) => P.world.foes[id].skin);
+    for (const s of brood) { expect(s.people).toBeUndefined(); expect(s.species).toEqual(expect.any(String)); expect(s.ooze).toContain('fire'); }
+    const graft = (s) => ({ touched: 0.33, hybrid: 0.66, chimera: 1 })[s.stylism.chimera] ?? s.stylism.chimera;
+    expect(graft(brood[2])).toBeGreaterThan(Math.max(graft(brood[0]), graft(brood[1])));
+    expect(P.world.levels.town).toEqual(T.level);
+    expect(P.world.levels.cathedral).toEqual({ ...C.level, building: { ...C.level.building, grade: C.grade } });
     expect(P.world.characters.hero.looks.underlayer).toEqual({ type: 'outfit', style: 'duelist' });
-    // (its level a plan its pitch's words name: a cathedral said, the cathedral laid; the same plan's fights and its light)
-    const nave = pitchStart({ ...base, name: 'Their Cathedral', rail: { from: stylish, locked: true } }), C = levelPlan('cathedral');
-    expect(Object.keys(nave.world.levels)).toEqual(['cathedral']);
-    expect(nave.world.levels.cathedral).toEqual(C.level); expect(nave.world.fights).toEqual(C.fights);
-    expect(() => readGameworld(nave.world)).not.toThrow();
+    // (level 2 a plan its pitch's words name: a citadel said, the town and then the citadel)
+    const keep = pitchStart({ ...base, name: 'Their Citadel', rail: { from: stylish, locked: true } }), K = levelPlan('citadel');
+    expect(Object.keys(keep.world.levels)).toEqual(['town', 'citadel']);
+    expect(keep.world.links).toEqual([{ from: 'town', to: 'citadel', kind: 'gate' }]);
+    expect(keep.world.levels.citadel.building.rooms).toEqual(K.level.building.rooms);
+    expect(() => readGameworld(keep.world)).not.toThrow();
     expect(P.world.characters.hero.looks.body.form).toBe('realistic');
     // (and the hero its pages compose is one the hero door takes, as design_game asks before it stores the world)
     const O = heroOrders(readGameworld(P.world)), spec = O.motion ? applyManifestPatch({ hero: O.mint.args.spec }, O.motion.args.patch).manifest.hero : O.mint.args.spec;
     expect(validateHeroSpec(spec)).toEqual([]);
-    // (the composed level and what played it gone: no links, no flow naming a level that is not there)
-    for (const k of ['links', 'flow', 'mode', 'review', 'brief', 'made']) expect(P.world[k]).toBeUndefined();
+    // (the composed level and what played it gone: no flow naming a level that is not there)
+    for (const k of ['flow', 'mode', 'review', 'brief', 'made']) expect(P.world[k]).toBeUndefined();
     expect(() => readGameworld(P.world)).not.toThrow();
     // what the creator wrote wins: a kit of their own, no meter, another look on the screen
     const own = pitchStart({ ...base, arsenal: { from: 'fable-of-artesia' }, styleMeter: false, grade: null, rail: { from: stylish, locked: true } }).world;
