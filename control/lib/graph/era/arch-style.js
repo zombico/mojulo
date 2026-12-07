@@ -293,6 +293,24 @@ export const STYLE_STARTERS = Object.freeze({
     palette: { plaster: '#e2cfae', paint: '#2d6e70' },
     city: { grain: 'mediterranean' },
   },
+  // (a geotown's gothic town: geotown/pattern.js gothic-town, the old town gone north and dark, after Bruges, Rothenburg
+  // and Prague's old town; each house a type over it)
+  'gothic-town': {
+    read: 'a northern gothic town house: a dark rubble ground storey, smoke-grey lime render between near-black timbers above, a steep slate roof, small leaded lights in pointed stone heads, a setts lane',
+    class: 'ancient',
+    language: { from: 'timber-hall', read: 'a narrow timbered town house of three to five storeys, built to its walk, under a steep slate roof', elements: {
+      wall: { storeys: [st('str:stone', 0.42, 'coursed'), st('str:plaster', 0.62)] },
+      roof: { pitch: 56, eave: 0.45, group: 'str:slate', value: 0.26 }, frame: { member: 0.24, value: 0.12 },
+      lights: { form: 'arch', w: 0.9, h: 1.8, bay: 2.4, sill: 0.8, frame: 0.1, glazing: 'lattice', trim: 'str:stone', trimValue: 0.5 },
+      door: { form: 'arch', w: 1.2, h: 2.4, leaf: 'boards', surround: 'frame', steps: 1 },
+      socle: { h: 0.6, group: 'str:stone', value: 0.36 }, lintels: { form: 'key', group: 'str:stone', value: 0.5 },
+      shutters: { share: 0.4, form: 'boards' }, sills: null, quoins: null, pickets: null,
+      road: { paving: 'setts' },
+    }, compose: { mass: { w: 7, d: 12 }, annex: null } },
+    materials: { stone: 'rubble', plaster: 'lime-render', timber: 'boards', roof: 'slate', plinth: 'rubble', road: 'setts', walk: 'flags', punched: 'ashlar', pier: 'ashlar', banded: 'lime-render' },
+    palette: { plaster: '#8d8a82', stone: '#5e5a55', timber: '#231b17', paint: '#5a1e22' },
+    city: { grain: 'london' },
+  },
   'gothic-parish': {
     read: 'a Gothic parish: coursed stone under steep slate, tall round-headed lights of stained glass in stone surrounds, keystones, a deep socle',
     class: 'ancient',

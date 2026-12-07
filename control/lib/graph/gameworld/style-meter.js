@@ -4,7 +4,8 @@
  *
  *   gameworld.styleMeter: 'auto' | false | true | { tiers?, step?, gain?, repeat?, memory?, grace?, decay? }
  *     'auto'   on a game whose feel's template is the stylish one (STYLISH: its kit plays strings, a launcher and the air),
- *              the meter as it stands; on any other, none
+ *              the meter as it stands, its Halo Meter the template's own (STYLISH_HALO: longer, faster to fill,
+ *              slower to drain); on any other, none
  *     true     the meter as it stands, whatever the game
  *     { … }    its own numbers and words over the runtime's (style.js)
  *
@@ -50,6 +51,11 @@ export function levelRankOf(G, level) {
 
 /** The feel templates whose game the meter is made for. */
 export const STYLISH = Object.freeze(['fallen-angel']);
+/** The stylish template's Halo Meter, over the runtime's (worlds/controllable/style.js: 3 stocks, 6 a blow, 10 a hit
+ *  taken, 0.4 stocks a second drained): a longer gauge that fills faster and holds the transformation longer. About 30
+ *  blows to transform where the runtime's asks 50; three stocks last 10 s transformed and a full gauge 13 where the
+ *  runtime's lasts 7.5. A world that writes its own meter takes the runtime's, its own numbers over them. */
+export const STYLISH_HALO = Object.freeze({ stocks: 4, hit: 10, hurt: 14, drain: 0.3 });
 const KEYS = ['tiers', 'step', 'gain', 'repeat', 'memory', 'grace', 'decay', 'halo', 'vitals'];
 /** How the HP and the Halo Meter are drawn together (the HUD host's vitals): the forms answer each other by overlap, by
  * contrast, or as an echo of one form. */
@@ -89,7 +95,7 @@ const poleOf = (G) => { try { return G?.feel != null ? readFeel(G.feel).pole : n
 export function styleMeterOfGame(G) {
   const own = G?.styleMeter;
   if (own === undefined || own === null || own === false) return null;
-  if (own === 'auto') { const pole = poleOf(G); return STYLISH.includes(pole) ? { styleMeter: { halo: {} }, from: 'feel', why: `its feel plays ${pole}, the stylish template: how it fights is what it is played for` } : null; }
+  if (own === 'auto') { const pole = poleOf(G); return STYLISH.includes(pole) ? { styleMeter: { halo: { ...STYLISH_HALO } }, from: 'feel', why: `its feel plays ${pole}, the stylish template: how it fights is what it is played for` } : null; }
   readStyleMeter(own);
   return { styleMeter: own === true ? {} : own, from: 'operator', why: 'the meter the world writes' };
 }

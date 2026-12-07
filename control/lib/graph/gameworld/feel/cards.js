@@ -347,15 +347,18 @@ export function fighterCard(K) {
 /**
  * The poles: a game's template, its movement and animation the pole the game is tuned toward. base (a feel), set (the
  * fields it changes, merged over the base: movement, the hit's freeze, the look, the rules it carries), mount (a mech's
- * weight), gear, view { camera, … the camera's own: D (m back), h (m up), off (m right), pitch (rad) }, stage, after (the
- * kind of game it echoes), needs (what it names that the lab has not built).
+ * weight), gear, view { camera, … the camera's own: D (m back), h (m up), off (m right), pitch (rad), tall: false (a game's
+ * chase never lifted by a building's tall room, gameworld/levels.js) }, stage, after (the kind of game it echoes), needs (what
+ * it names that the lab has not built).
  */
 export const POLES = Object.freeze({
-  'fallen-angel': { demo: ['move', 'jump', 'air', 'glide', 'attack', 'charge', 'dodge', 'dash', 'guard', 'lock', 'spar'], name: 'Fallen Angel', after: 'Devil May Cry', base: 'action', gear: 'glide', view: { camera: 'third-person', D: 5, h: 2.6 }, stage: 'courtyard',
+  'fallen-angel': { demo: ['move', 'jump', 'air', 'glide', 'attack', 'charge', 'dodge', 'dash', 'guard', 'lock', 'spar'], name: 'Fallen Angel', after: 'Devil May Cry', base: 'action', gear: 'glide', view: { camera: 'third-person', D: 5, h: 2.6, tall: false }, stage: 'courtyard',
     says: 'offense first: twitchy movement, long strings, a hard freeze on every blow, the launcher, the air; the guard and the parry there, but attack is the answer',
     // (the air is the stylish game's: a double jump, the AIR DASH on F in the air (the ground's F the sprint and the
     // dodge), and the glide held once the air jumps are spent: jump, jump, hold)
-    set: { ground: { walk: 2.2, run: 7, sprint: 9.5, accel: 60, decel: 80, turn: 1800 }, jump: { commit: 2, height: 1.5, hang: 6 }, air: { jumps: 1, mult: 0.85 }, dash: { ground: false }, hit: { hitstop: { base: 5, perMs: 0.7, max: 16 } }, look: { squash: 0.08, smear: 0.12 }, guard: { parry: 10 } },
+    // (the ground at nine tenths of its first reading, walk 2.2, run 7, sprint 9.5: a hero that fights in the street is
+    // read moving, the run's clip played at its own pace a little slower, the strings and the air unchanged)
+    set: { ground: { walk: 1.98, run: 6.3, sprint: 8.55, accel: 60, decel: 80, turn: 1800 }, jump: { commit: 2, height: 1.5, hang: 6 }, air: { jumps: 1, mult: 0.85 }, dash: { ground: false }, hit: { hitstop: { base: 5, perMs: 0.7, max: 16 } }, look: { squash: 0.08, smear: 0.12 }, guard: { parry: 10 } },
     needs: ['melee weapon switching (a moveset a weapon)', 'juggle physics (a floatier air hitstun, combo decay)', 'jump cancel'] },
   // THE KNIGHT (1130, the Ebon Spirits rail): slower and more deliberate than Fallen Angel on every dial, Fable of Artesia
   // between them. Its numbers from the Souls games' frame data, doubled to 60 fps (FromSoft counts at 30): the medium

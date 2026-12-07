@@ -33,6 +33,7 @@ import { roomNeeds } from '../gameroom/needs.js';
 import { fightLaws, fitsLaw } from '../gameroom/laws.js';
 import { PRIMITIVES } from '../gameroom/primitives.js';
 import { withProgram } from '../era/programs.js';
+import { townPlan } from './town-places.js';
 import { readStoreys } from '../era/storeys.js';
 import { feelRule, feelCard } from './feel/lower.js';
 /** a world's feel's card's `hurt` (what a blow does to the hero, feel/cards.js), or null */
@@ -81,7 +82,10 @@ const PRAETOR_HIT_TINT = '#ff7a2a';
 const PIT_STEP = 0.6;
 
 export function layTasks(G, level, stage) {
-  const tasks = G.levels[level]?.goal?.tasks ?? [], plan = withProgram(stage.manifest), needs = roomNeeds(G);
+  // (a TOWN's places in place of a building's rooms, town-places.js: a geotown walked down its main street, its fights
+  // laid along it, each place's ends sealed across the street)
+  const town = stage.manifest?.kind === 'geocube' && stage.manifest.show === 'geotown';
+  const tasks = G.levels[level]?.goal?.tasks ?? [], plan = town ? townPlan(stage.manifest) : withProgram(stage.manifest), needs = roomNeeds(G);
   // (the building's fog gate, `gate`: the colour of every fight's seals across its doorways; unsaid, the gauntlet's own)
   const gate = G.levels[level]?.building?.gate;
   // (each room on its own floor: a room a storey up stands on the floor its storey's rooms are raised to, era/storeys.js;
@@ -89,9 +93,10 @@ export function layTasks(G, level, stage) {
   // is laid at that floor, not under it)
   const storeyed = plan.rooms.some((r) => r.storey > 0) ? plan.rooms.map((r) => ({ ...r, storey: r.storey ?? 0, box: [r.x, r.y, r.x + r.w, r.y + r.d] })) : plan.rooms;
   if (storeyed !== plan.rooms) readStoreys(storeyed);
-  const rooms = new Map(storeyed.map((r) => [r.id, r])), findings = [];
-  // each room's doorways, and the one it is come into by (the link that leads to it from the way in)
-  const doors = new Map(plan.rooms.map((r) => [r.id, []]));
+  const rooms = new Map(storeyed.map((r) => [r.id, r])), findings = [...(plan.findings ?? [])];
+  // each room's doorways, and the one it is come into by (the link that leads to it from the way in); a town's places
+  // carry their own
+  const doors = plan.doors ?? new Map(plan.rooms.map((r) => [r.id, []]));
   for (const L of plan.links) {
     const a = rooms.get(L.from), b = rooms.get(L.to), at = a && b ? doorway(a, b) : null;
     if (!at) continue;
@@ -105,7 +110,7 @@ export function layTasks(G, level, stage) {
     // no fight to go back to: it is left out, said)
     if (T.rest) {
       const R = rooms.get(T.at);
-      if (!R) { findings.push(`task ${k + 1}: the building has no room '${T.at}' (${plan.rooms.map((r) => r.id).join(', ')})`); return; }
+      if (!R) { findings.push(`task ${k + 1}: the ${town ? 'town has no place' : 'building has no room'} '${T.at}' (${plan.rooms.map((r) => r.id).join(', ')})`); return; }
       if (!tasks.slice(k + 1).some((x) => x.fight !== undefined)) { findings.push(`task ${k + 1} (the shrine in the ${T.at}): no fight after it to go back to: left out`); return; }
       const at = [r3(R.x + R.w / 2), r3(R.y + R.d / 2), r3(R.z0 ?? 0)];
       // (a shrine up the stair rests only on its own floor: its zone is not planar there, era/storeys.js)
@@ -116,7 +121,7 @@ export function layTasks(G, level, stage) {
     }
     const F = fightOf(G, T.fight), R = rooms.get(T.at);
     if (!F) { findings.push(`task ${k + 1}: no kept fight '${T.fight}'`); return; }
-    if (!R) { findings.push(`task ${k + 1}: the building has no room '${T.at}' (${plan.rooms.map((r) => r.id).join(', ')})`); return; }
+    if (!R) { findings.push(`task ${k + 1}: the ${town ? 'town has no place' : 'building has no room'} '${T.at}' (${plan.rooms.map((r) => r.id).join(', ')})`); return; }
     // (the room it is come into by: a doorway from the way in's side; the building's first room, by its front, -y)
     const ways = doors.get(R.id), entry = ways.find((w) => w.into)?.id ?? null, from = entry ? null : [R.x + R.w / 2, R.y];
     // (a room made a fighting PIT, its plot's `pit`: the fight laid on the square round its sand, so its ring and its boss
@@ -144,7 +149,8 @@ export function layTasks(G, level, stage) {
     arenas.push({
       waves: placed.map((wave) => ({ foes: wave.map((f) => ({ id: f.id, at: f.at })) })),
       enter: { at: fight.anchors.ring.at.slice(), radius: fight.anchors.ring.r },
-      seals: fight.anchors.ways.map((w) => ({ at: w.at.slice(), radius: 1.4, back: w.back.slice() })),
+      // (a town's place its own lines of seals across its open ends, town-places.js; a room its doorways)
+      seals: R.seals ? R.seals.map((q) => ({ at: q.at.slice(), radius: 1.4, back: q.back.slice() })) : fight.anchors.ways.map((w) => ({ at: w.at.slice(), radius: 1.4, back: w.back.slice() })),
       start: onSand(fight.anchors.spawn),
       ...(gate ? { gate: { color: gate } } : {}),
       // (a summoner's summons, put away with its fight at a death so its duel begins clean: never woken by it, its own call's)
