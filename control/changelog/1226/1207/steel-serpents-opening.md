@@ -41,3 +41,5 @@
   body, never swings beside it, eases onto a line at half the rate and takes another only when much clearer. The
   infiltration yard's camera is the calm one, so a body run along a wall is not swung round.
 - Steel Serpents starts with Coral facing south, down the pen, rather than at the ship's side.
+- The follow camera comes in off a body that stands still (an entity whose rule is `static`: a moored ship, a parked
+  car), as off a wall: it passed through every body, so a hero by a ship's deckhouse had the eye inside it.

@@ -3656,7 +3656,9 @@ function __driveCameraBy(dt${splitOn ? ', c0, cam0' : ''}) {${splitOn ? `
       const ux = dx / full, uy = dy / full, uz = dz / full;
       __camRay.set(new THREE.Vector3(look[0], look[1], look[2]), new THREE.Vector3(ux, uy, uz));
       __camRay.far = full; __camRay.camera = camera;   // sprite-safe traverse (see __ground's E8 note)
-      const own = __bodySet();${carCam ? `
+      // (the bodies the eye passes through: every one but what stands still, a moored ship, a parked car, which is the
+      // world's to the camera, so the eye comes in off a deckhouse behind the body rather than sitting inside it)
+      const own = __camOwn();${carCam ? `
       const __tgD = __world.byId[c.rule.target], __camDrv = !!(__tgD && __tgD.mount && __tgD.mount.cab);` : ''}
       let hitD = full;
       for (const hit of __camRay.intersectObjects(__rayRoots(own), true)) {
@@ -3745,6 +3747,7 @@ const __padAt = ${padAt.toString()};
 const __pad = (p) => __padAt(__surfaceT, p);
 ` : ''}${driveSurface.items ? kartItemsViewScript(driveSurface.items.boxes.length) : ''}` : ''}${groundGridScript()}${groundIndexScript()}// ground hook: nearest scene surface straight below (excluding entity bodies), for walk entities.
 const __bodySet = () => Object.values(__bodies);
+const __camOwn = () => Object.keys(__bodies).filter((id) => { const e = __world.byId[id]; return !(e && e.rule && e.rule.type === 'static'); }).map((id) => __bodies[id]);
 // WHAT A FRAME COSTS, by side (window.__mojCost): the game's logic (the controllable step, every ray it casts with it),
 // the rays alone (the ground probe, the camera's), and the render call's own time on the CPU; each a running mean (ms).
 // \`slow\`: each big mesh a ray has tested triangle by triangle, by name, with its count (a mesh the grids missed)
