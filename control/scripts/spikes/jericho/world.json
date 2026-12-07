@@ -139,6 +139,11 @@
         },
         "tasks": [
           {
+            "act": "call:briefing:end",
+            "text": "Chandler",
+            "where": "On the line"
+          },
+          {
             "reach": [
               0,
               45
@@ -283,7 +288,7 @@
             "id": "go-stair",
             "who": "chandler",
             "on": {
-              "begin": 1
+              "begin": 2
             },
             "after": 1,
             "text": "The cliff stair is at the back of the head quay. Your card opens it."
@@ -292,7 +297,7 @@
             "id": "sight-1",
             "who": "chandler",
             "on": {
-              "begin": 1
+              "begin": 2
             },
             "after": 7,
             "text": "Watch their eyes. A guard sees what's in front of him, not behind. Your radar shows where they look."
@@ -301,7 +306,7 @@
             "id": "sight-2",
             "who": "chandler",
             "on": {
-              "begin": 1
+              "begin": 2
             },
             "after": 14,
             "text": "Keep low behind the crates and they won't see you over them. C to crouch."
@@ -310,7 +315,7 @@
             "id": "dart-1",
             "who": "chandler",
             "on": {
-              "begin": 1
+              "begin": 2
             },
             "after": 24,
             "text": "The sentry by the stair won't move. Put him to sleep with a dart, or come up behind him and take him down: E."
@@ -319,7 +324,7 @@
             "id": "dart-2",
             "who": "chandler",
             "on": {
-              "begin": 1
+              "begin": 2
             },
             "after": 30,
             "text": "The darts are non-lethal. Drag a sleeping guard out of sight: if his friends find him, they'll know."
@@ -355,6 +360,37 @@
               "event": "alarm:clear"
             },
             "text": "They've stood down. Carry on, quieter this time."
+          }
+        ],
+        "calls": [
+          {
+            "id": "briefing",
+            "on": {
+              "event": "scene-end:arrival"
+            },
+            "from": "chandler",
+            "lines": [
+              {
+                "id": "br-1",
+                "who": "coral",
+                "text": "... This is Coral. I'm in."
+              },
+              {
+                "id": "br-2",
+                "who": "chandler",
+                "text": "Good. Get through without being seen, and nobody gets hurt."
+              },
+              {
+                "id": "br-3",
+                "who": "chandler",
+                "text": "I'll be on the radio the whole way."
+              },
+              {
+                "id": "br-4",
+                "who": "coral",
+                "text": "Moving."
+              }
+            ]
           }
         ]
       },
@@ -393,33 +429,6 @@
                 ]
               },
               "for": 2
-            },
-            {
-              "line": {
-                "who": "coral",
-                "say": "... This is Coral. I'm in."
-              }
-            },
-            {
-              "line": {
-                "who": "chandler",
-                "say": "Good. Get through without being seen, and nobody gets hurt. I'll talk you through it."
-              }
-            },
-            {
-              "shot": {
-                "frame": "close",
-                "on": [
-                  "hero"
-                ]
-              },
-              "for": 1
-            },
-            {
-              "line": {
-                "who": "coral",
-                "say": "Moving."
-              }
             }
           ]
         },

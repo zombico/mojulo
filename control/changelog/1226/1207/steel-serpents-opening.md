@@ -8,7 +8,8 @@
   on its first task.
 - The game is called Steel Serpents (its title cards, its shell and its credits; its id, which seeds its levels and its
   score, is kept).
-- The briefing is short (Coral in, Chandler's word: through unseen, nobody hurt), and the rest is said as it is played:
+- The briefing is short, a radio call as the arrival's cinematic ends (the game held, the two on the line: Coral in,
+  Chandler's word, through unseen and nobody hurt), and the rest is said as it is played:
   the hangar dock's radio lines over the play, never holding it (the stair, how a guard sees, the crouch, the dart and
   the takedown, the reflex, the alarm's turns), and the keycard's orders from Krait at the card reader.
 - The score: subtle and military, with little bass. A light cast (viola under it, clarinet and soft horn leading,
