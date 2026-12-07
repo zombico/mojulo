@@ -30,7 +30,8 @@ laboratory room and the saga's map on the World page are still to come; entries 
     lands; the rest of the board holds still.
   - `menu: true` (standalone): a title menu of the three modes, the saga, free play and the Alchemist's Trial as the
     pixel cabinet plays it (against the clock until the fire goes out; the fire burns as a gauge under the goal and, as
-    the cabinet's clock does, is held while the level's banner shows and while a chain plays). Each run a move dissolves
+    the cabinet's clock does, is unlit until the player's first touch and held while a chain plays; its flame burns in the
+    cabinet's three stages, hale above half, waning to a quarter, dying below it). Each run a move dissolves
     feeds the fire, a second for the first and more down a chain, never past the level's cap (a rule the cabinet does
     not have: there only crossing the target relights it). A menu button and Esc return to it. The board's
     data carries every reagent's stone, so a saga level of six reagents after one of five (and free play) draws them all.

@@ -195,7 +195,7 @@ const MODES = [
 let pick = Math.max(0, MODES.findIndex((m) => m.id === M3.mode)), menuHits = [];
 // the trial's fire burns only while a move can be made (the cabinet's clock pauses through a cascade), lit once the
 // opening banner has gone
-let fireWait = 0, fed = null, fireShow = 0;   // the fire held at a level's start; fed by a chain; the gauge as drawn
+let lit = false, fed = null, fireShow = 0;   // the fire unlit until the first touch, as the cabinet's clock; fed by a chain; the gauge as drawn
 let S = null, phase = MENU ? 'menu' : 'wait', waited = 0, lastParams = null, level = M3.level || 1, ended = null;
 const queue = [], seen = [];
 let beat = null, banner = null;
@@ -209,7 +209,7 @@ function begin(params) {
   } else {
     S = M3K.newGame(Number.isInteger(P.seed) ? P.seed : (M3.seed + plays * 7919) >>> 0, MODE === 'trial' ? { mode: 'timed' } : {});
   }
-  plays++; fireWait = 1.4; fed = null; fireShow = 0; ended = null; phase = 'play'; queue.length = 0; beat = null; cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) };
+  plays++; lit = false; fed = null; fireShow = 0; ended = null; phase = 'play'; queue.length = 0; beat = null; cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) };
   gridFrom(S.grid);
   say(SAGA ? `LEVEL ${level}` : MODE === 'trial' ? 'THE TRIAL' : 'TRANSMUTE', '#ffe9a8', 1.4);
 }
@@ -247,6 +247,7 @@ const SLIDE = bezier(0.4, 0, 0.2, 1);
 // an action taken: the state moves at once, the board plays what changed
 function act(a) {
   if (phase !== 'play' || ended || beat || queue.length) return false;
+  lit = true;   // the cabinet's clock starts at the player's first touch
   const P = S, N = stepCore(S, a);
   S = N;
   if (N === P) { if (a.type === 'swap') queue.push({ kind: 'nope', a: a.a, b: a.b, dur: T.nope }); return false; }
@@ -477,11 +478,13 @@ function drawFire() {
   m3g.strokeStyle = '#8a6d2c'; m3g.lineWidth = 1.5; m3g.strokeRect(x - 3, y - 3, w + 6, h + 6);
   if (f > 0) {
     const g = m3g.createLinearGradient(x, 0, x + w * f, 0);
-    g.addColorStop(0, '#7a1406'); g.addColorStop(0.55, low ? '#d8320f' : '#e8641a'); g.addColorStop(1, low ? '#ff7a3a' : '#ffd36a');
+    // the cabinet's stages: hale above half, waning to a quarter, dying below it (its green, yellow and red, as flame)
+    const [c0, c1, c2] = f > 0.5 ? ['#b8460c', '#f0a030', '#fff0a8'] : !low ? ['#9a2c08', '#e8641a', '#ffc24a'] : ['#6a1004', '#d8320f', '#ff7a3a'];
+    g.addColorStop(0, c0); g.addColorStop(0.55, c1); g.addColorStop(1, c2);
     m3g.fillStyle = g; m3g.fillRect(x, y, w * f, h);
   }
   if (fed) { m3g.fillStyle = `rgba(255,236,160,${0.35 * Math.min(1, fed.t / 0.5)})`; m3g.fillRect(x, y, w * f, h); }
-  text(`the fire · ${Math.ceil((S.timeLeft || 0) / 1000)}s`, x + w / 2, y + h / 2 + 1, 12, '#fff', 'center', 800);
+  text(lit ? `the fire · ${Math.ceil((S.timeLeft || 0) / 1000)}s` : `the fire · ${Math.ceil((S.timeLeft || 0) / 1000)}s · lit by your first move`, x + w / 2, y + h / 2 + 1, 12, '#fff', 'center', 800);
   if (fed) text(`+${Math.round(fed.ms / 1000)}s`, nar ? x + w : x + w + 10, nar ? y + h + 14 : y + h / 2 + 1, 14, `rgba(255,220,120,${Math.min(1, fed.t / 0.4)})`, nar ? 'right' : 'left', 800);
 }
 
@@ -513,10 +516,9 @@ function stepMatch3Board(t) {
   else {
     if (!beat && queue.length) { beat = queue.shift(); beat.t = 0; startBeat(beat); }
     if (beat) { beat.t += dt; const u = Math.min(1, beat.t / Math.max(1e-3, beat.dur)); stepBeat(beat, u); if (u >= 1) { const B = beat; beat = null; endBeat(B); } }
-    if (fireWait > 0) fireWait -= dt;
     if (fed && (fed.t -= dt) <= 0) fed = null;
     if (S && S.timeCap) { const want = S.timeLeft / S.timeCap; fireShow = want > fireShow ? fireShow + (want - fireShow) * Math.min(1, dt * 6) : want; }
-    if (MODE === 'trial' && phase === 'play' && !ended && S && fireWait <= 0 && !beat && !queue.length) { const before = S; S = M3K.step(S, { type: 'tick', dt: dt * 1000 }); if (S.over && !before.over && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 }); }
+    if (MODE === 'trial' && phase === 'play' && !ended && S && lit && !beat && !queue.length) { const before = S; S = M3K.step(S, { type: 'tick', dt: dt * 1000 }); if (S.over && !before.over && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 }); }
     if (MODE === 'trial' && phase === 'play' && !ended && S && S.level >= reach && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 });
   }
   if (banner && (banner.left -= dt) <= 0) banner = null;

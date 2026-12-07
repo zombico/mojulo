@@ -99,9 +99,13 @@ describe('the match-3 board on the World page', () => {
     await page.waitForFunction(() => window.__mojMatch3.ready, { timeout: 30000 });
     const T = await page.evaluate(() => ({ mode: window.__mojMatch3.mode, core: window.__mojMatch3.state.mode, left: window.__mojMatch3.state.timeLeft }));
     expect(T).toMatchObject({ mode: 'trial', core: 'timed' });
-    // the fire is held while the level's banner shows and while the board plays a chain, as the cabinet's clock is
+    // the fire is unlit until the player's first touch (the cabinet's clock starts at its splash tap), and held while
+    // the board plays a chain
+    await new Promise((r) => setTimeout(r, 1500));
     expect(await page.evaluate(() => window.__mojMatch3.state.timeLeft)).toBe(T.left);
+    await page.evaluate(() => window.__mojMatch3.select(0, 0));
     await page.waitForFunction((left) => window.__mojMatch3.state.timeLeft < left, { timeout: 15000 }, T.left);
+    await page.evaluate(() => window.__mojMatch3.select(0, 0));   // the pick let go
     // a move's runs feed the fire (a run a second, more down a chain), never past the level's cap
     await page.waitForFunction(() => window.__mojMatch3.state.timeLeft < window.__mojMatch3.state.timeCap - 1500, { timeout: 30000 });
     const before = await page.evaluate(() => window.__mojMatch3.state.timeLeft);
