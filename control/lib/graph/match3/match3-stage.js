@@ -32,6 +32,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { moduleDir } from '../../module-dir.js';
 import { crystalPolytope } from '../polygonizer/crystal-optics.js';
+import * as dmath from '../../util/dmath.js';
 import { shineOptics } from '../polygonizer/crystal-shine.js';
 import { readSaga, sagaLevel } from '../pixelizer/philosophers-stone-saga.js';
 import { DEFAULT_W, DEFAULT_H, DEFAULT_REAGENTS } from '../pixelizer/philosophers-stone-core.js';
@@ -131,7 +132,7 @@ function poseFrame(pose, spin) {
   const c = pose === 'up' ? [0, 0, 1] : [0, -1, 0];
   const x0 = pose === 'up' ? [1, 0, 0] : [1, 0, 0];
   const y0 = [c[1] * x0[2] - c[2] * x0[1], c[2] * x0[0] - c[0] * x0[2], c[0] * x0[1] - c[1] * x0[0]];
-  const a = (spin * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const a = (spin * Math.PI) / 180, ca = dmath.cos(a), sa = dmath.sin(a);   // dmath: the same bits on every CPU
   const x = [0, 1, 2].map((k) => x0[k] * ca + y0[k] * sa), y = [0, 1, 2].map((k) => y0[k] * ca - x0[k] * sa);
   return { x, y, c };
 }

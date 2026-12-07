@@ -49,3 +49,7 @@ laboratory room and the saga's map on the World page are still to come; entries 
   pixel games (`philosophers-stone`, `stone-saga`) from the Puzzle rail, which keeps the boulders and the falling blocks.
   A `match3-board` routing card and a routing fixture row send a lit 3D match-3 ask to the quick goal; `arcade-board`
   and the match-3 hand-off now name it too.
+- **The same stones on every CPU.** A crystal's cut, its colour and a stone's pose take their sines, cosines, arctangents
+  and exponentials from `util/dmath.js` (`polygonizer/crystal-optics.js`, `match3/match3-stage.js`), where V8's Math
+  rounds otherwise on arm64: the board's bytes on macOS are Linux's. On x64 dmath is V8's Math bit for bit, so no pin
+  moved.

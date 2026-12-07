@@ -22,6 +22,7 @@
  */
 
 import { planeNormal, pointGroup } from './rock-minerals.js';
+import * as dmath from '../../util/dmath.js';   // the same bits on every CPU (V8's Math rounds otherwise on arm64)
 
 const DEG = Math.PI / 180;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -81,7 +82,7 @@ export const CRYSTAL_SPECIES = Object.freeze({
 });
 
 // ─── absorption: Gaussian bands in wavenumber, per ray (1/cm). `red` / `blue`: the FWHM on each side (cm⁻¹) ─────
-const band = ({ at, fwhm, red = fwhm, blue = fwhm, peak }) => { const nu0 = 1e7 / at; return (nm) => { const d = 1e7 / nm - nu0; const s = (d < 0 ? red : blue) / 2.3548; return peak * Math.exp(-0.5 * (d / s) ** 2); }; };
+const band = ({ at, fwhm, red = fwhm, blue = fwhm, peak }) => { const nu0 = 1e7 / at; return (nm) => { const d = 1e7 / nm - nu0; const s = (d < 0 ? red : blue) / 2.3548; return peak * dmath.exp(-0.5 * (d / s) ** 2); }; };
 const bands = (list, base = 0) => { const fs = list.map(band); return (nm) => base + fs.reduce((a, f) => a + f(nm), 0); };
 const clear = () => 0;
 
@@ -128,13 +129,13 @@ export function opticalClass(group) {
 /** The colour white (D65) light keeps after `cm` of path in one ray's absorption, linear sRGB relative to white. */
 function pathColour(alpha, cm) {
   const X = [0, 0, 0], W = [0, 0, 0];
-  for (let nm = 380; nm <= 780; nm += 2) { const c = cie(nm), w = d65(nm), t = Math.exp(-alpha(nm) * cm); for (let k = 0; k < 3; k++) { X[k] += w * t * c[k]; W[k] += w * c[k]; } }
+  for (let nm = 380; nm <= 780; nm += 2) { const c = cie(nm), w = d65(nm), t = dmath.exp(-alpha(nm) * cm); for (let k = 0; k < 3; k++) { X[k] += w * t * c[k]; W[k] += w * c[k]; } }
   const a = xyzToLinearSrgb(X), b = xyzToLinearSrgb(W); return a.map((v, k) => Math.max(0, Math.min(1, v / b[k])));
 }
 /** Ruby's glow: the share of white light a 1 cm stone absorbs (what can be re-emitted) and the glow's colour. */
 function glowOf(spec) {
   if (!spec.glow) return null;
-  let abs = 0, tot = 0; for (let nm = 380; nm <= 780; nm += 2) { const w = d65(nm); abs += w * (1 - Math.exp(-(spec.o(nm) + spec.e(nm)) / 2)); tot += w; }
+  let abs = 0, tot = 0; for (let nm = 380; nm <= 780; nm += 2) { const w = d65(nm); abs += w * (1 - dmath.exp(-(spec.o(nm) + spec.e(nm)) / 2)); tot += w; }
   const X = [0, 0, 0]; for (const [nm, share] of spec.glow.lines) { const c = cie(nm); for (let k = 0; k < 3; k++) X[k] += share * c[k]; }
   const rgb = xyzToLinearSrgb(X).map((v) => Math.max(0, v)); const m = Math.max(...rgb);
   return { rgb: rgb.map((v) => v / m), strength: (abs / tot) * spec.glow.qe };
@@ -181,7 +182,7 @@ export function halfspacePolytope(planes) {
     const on = verts.map((v, i) => [v, i]).filter(([v]) => Math.abs(dot(pl.n, v) - pl.d) < 1e-6 * (1 + Math.abs(pl.d)));
     if (on.length < 3) return;
     const c = scale(on.reduce((s, [v]) => add(s, v), [0, 0, 0]), 1 / on.length); const u = unit(sub(on[0][0], c)); const w = cross(pl.n, u);
-    on.sort(([a], [b]) => Math.atan2(dot(sub(a, c), w), dot(sub(a, c), u)) - Math.atan2(dot(sub(b, c), w), dot(sub(b, c), u)));
+    on.sort(([a], [b]) => dmath.atan2(dot(sub(a, c), w), dot(sub(a, c), u)) - dmath.atan2(dot(sub(b, c), w), dot(sub(b, c), u)));
     faces.push(on.map(([, i]) => i)); normals.push(pl.n); kept.push(pl);
   });
   return { vertices: verts, faces, normals, planes: kept };
@@ -189,12 +190,12 @@ export function halfspacePolytope(planes) {
 /** A round brilliant (Tolkowsky: table 53%, crown 34.5°, pavilion 40.75°), diameter 1, girdle at z 0..0.02. */
 function brilliantPlanes({ table = 0.53, crown = 34.5, pavilion = 40.75, girdle = 0.02, star = 16, upper = 42, lower = 42 } = {}) {
   const R = 0.5, gz = girdle, planes = [];
-  const slope = (deg, phi, up, through) => { const s = Math.sin(deg * DEG), c = Math.cos(deg * DEG); const n = [s * Math.cos(phi), s * Math.sin(phi), up ? c : -c]; return { n, d: dot(n, through), form: '' }; };
+  const slope = (deg, phi, up, through) => { const s = dmath.sin(deg * DEG), c = dmath.cos(deg * DEG); const n = [s * dmath.cos(phi), s * dmath.sin(phi), up ? c : -c]; return { n, d: dot(n, through), form: '' }; };
   const zTable = gz + (R - table * R) * Math.tan(crown * DEG);
   planes.push({ n: [0, 0, 1], d: zTable, form: 'table' });
-  for (let i = 0; i < 64; i++) { const p = (i / 64) * 2 * Math.PI; planes.push({ n: [Math.cos(p), Math.sin(p), 0], d: R, form: 'girdle' }); }
+  for (let i = 0; i < 64; i++) { const p = (i / 64) * 2 * Math.PI; planes.push({ n: [dmath.cos(p), dmath.sin(p), 0], d: R, form: 'girdle' }); }
   for (let i = 0; i < 8; i++) {
-    const p = (i / 8) * 2 * Math.PI; const at = (r, ph, z) => [r * Math.cos(ph), r * Math.sin(ph), z];
+    const p = (i / 8) * 2 * Math.PI; const at = (r, ph, z) => [r * dmath.cos(ph), r * dmath.sin(ph), z];
     planes.push({ ...slope(crown, p, true, at(R, p, gz)), form: 'bezel' }, { ...slope(pavilion, p, false, at(R, p, 0)), form: 'pavilion' });
     const ps = p + Math.PI / 8; planes.push({ ...slope(star, ps, true, at(table * R, ps, zTable)), form: 'star' });
     for (const o of [-1, 1]) { const pg = p + Math.PI / 8 + (o * Math.PI) / 16; planes.push({ ...slope(upper, pg, true, at(R, pg, gz)), form: 'upper-girdle' }, { ...slope(lower, pg, false, at(R, pg, 0)), form: 'lower-girdle' }); }
@@ -206,10 +207,10 @@ function cabochonPlanes(radii = [0.5, 0.36, 0.25], rings = 5, perRing = 16) {   
   const [a, b, c] = radii; const planes = [{ n: [0, 0, -1], d: 0, form: 'base' }];
   for (let i = 0; i < rings; i++) {
     const v = ((i + 0.5) / rings) * (Math.PI / 2); const m = i === rings - 1 ? 1 : perRing;
-    for (let j = 0; j < m; j++) { const u = (j / m) * 2 * Math.PI + (i % 2) * (Math.PI / m); const p = [a * Math.cos(v) * Math.cos(u), b * Math.cos(v) * Math.sin(u), c * Math.sin(v)];
+    for (let j = 0; j < m; j++) { const u = (j / m) * 2 * Math.PI + (i % 2) * (Math.PI / m); const p = [a * dmath.cos(v) * dmath.cos(u), b * dmath.cos(v) * dmath.sin(u), c * dmath.sin(v)];
       const n = unit([p[0] / (a * a), p[1] / (b * b), p[2] / (c * c)]); planes.push({ n, d: dot(n, p), form: 'dome' }); }
   }
-  planes.push(...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const u = (k / 8) * 2 * Math.PI; const n = [Math.cos(u) / a, Math.sin(u) / b, 0]; const l = Math.hypot(n[0], n[1]); return { n: [n[0] / l, n[1] / l, 0], d: 1 / l, form: 'girdle' }; }));
+  planes.push(...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const u = (k / 8) * 2 * Math.PI; const n = [dmath.cos(u) / a, dmath.sin(u) / b, 0]; const l = Math.hypot(n[0], n[1]); return { n: [n[0] / l, n[1] / l, 0], d: 1 / l, form: 'girdle' }; }));
   return planes;
 }
 export const CRYSTAL_CUTS = Object.freeze(['natural', 'brilliant', 'cabochon']);
