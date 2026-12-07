@@ -63,6 +63,8 @@ const INDEX = {
     e: sellmeier(1, [[1.5039759, 0.0740288 ** 2], [0.55069141, 0.1216529 ** 2], [6.5927379, 20.072248 ** 2]]) },
   tourmaline: { o: cauchy(1.64, 0.017), e: cauchy(1.62, 0.017) },                                                                                                      // elbaite: nD and B–G
   opal: { o: cauchy(1.44, 0.008) },                                                                                                                                    // hydrated silica
+  beryl: { o: cauchy(1.577, 0.014), e: cauchy(1.571, 0.014) },                                                                                                       // emerald / aquamarine: nD and B–G (uniaxial negative)
+  cinnabar: { o: cauchy(2.905, 0.2), e: cauchy(3.256, 0.25) },                                                                                                       // HgS: adamantine, the strongest birefringence of the stones (0.35)
 };
 
 // ─── the species: lattice (cell, point group, habit forms) and index set ────────────────────────────────────
@@ -74,6 +76,8 @@ export const CRYSTAL_SPECIES = Object.freeze({
   corundum: { group: '-3m', cell: { a: 4.759, c: 12.991, gamma: 120 }, habit: [{ hkl: [1, 1, -2, 0], d: 1 }, { hkl: [0, 0, 0, 1], d: 0.62 }, { hkl: [1, 0, -1, 1], d: 1.02 }] },   // a hexagonal barrel
   tourmaline: { group: '3m', cell: { a: 15.95, c: 7.14, gamma: 120 }, habit: [{ hkl: [1, 0, -1, 0], d: 0.3 }, { hkl: [1, 1, -2, 0], d: 0.33 }, { hkl: [1, 0, -1, 1], d: 1.25 }, { hkl: [0, 0, 0, -1], d: 1 }] },
   opal: { group: 'm-3m', cell: null, habit: null },                                                                                                    // amorphous at the atom: cut as a cabochon
+  beryl: { group: '6/mmm', cell: { a: 9.21, c: 9.19, gamma: 120 }, habit: [{ hkl: [1, 0, -1, 0], d: 1 }, { hkl: [0, 0, 0, 1], d: 1.2 }, { hkl: [1, 1, -2, 1], d: 1.4 }] },   // the hexagonal prism, stubby and capped, its corners bevelled
+  cinnabar: { group: '32', cell: { a: 4.149, c: 9.495, gamma: 120 }, habit: [{ hkl: [1, 0, -1, 1], d: 1 }, { hkl: [0, 0, 0, 1], d: 0.62 }] },                         // a thick tabular rhomb
 });
 
 // ─── absorption: Gaussian bands in wavenumber, per ray (1/cm). `red` / `blue`: the FWHM on each side (cm⁻¹) ─────
@@ -98,6 +102,14 @@ const GEM_SPECS = {
   tourmaline: { species: 'tourmaline', tint: '#3d7a4a',                                                                                   // the o ray is absorbed almost everywhere: a polarizer
     o: bands([{ at: 730, fwhm: 5000, peak: 30 }, { at: 455, fwhm: 6000, peak: 30 }], 22), e: bands([{ at: 730, fwhm: 4500, peak: 16 }, { at: 440, fwhm: 5000, peak: 14 }], 0.5) },
   opal: { species: 'opal', o: clear, e: clear, tint: '#2a2f3a', photonic: { D: [200, 330], fill: 0.74, nS: 1.45, nM: 1.33 } },           // a black opal
+  // (the minerals a match-3's reagents are, match3/sets.js: the stones beside the eight above)
+  citrine: { species: 'quartz', o: bands([{ at: 370, fwhm: 9000, peak: 2.4 }]), e: bands([{ at: 370, fwhm: 9000, peak: 2 }]), tint: '#e2a52c' },                           // Fe³⁺: the violet and blue taken, gold left
+  emerald: { species: 'beryl', tint: '#1f9a5a',                                                                                            // Cr³⁺: the red and the violet taken, the green window between
+    o: bands([{ at: 610, fwhm: 2600, peak: 1.6 }, { at: 430, fwhm: 3400, peak: 2.4 }]), e: bands([{ at: 640, fwhm: 2600, peak: 1.4 }, { at: 420, fwhm: 3400, peak: 2 }]) },
+  aquamarine: { species: 'beryl', tint: '#5fbcc6',                                                                                         // Fe²⁺: the red taken (strongest on e), a faint Fe³⁺ line in the violet
+    o: bands([{ at: 820, fwhm: 6000, peak: 3.2 }, { at: 427, fwhm: 900, peak: 0.4 }]), e: bands([{ at: 820, fwhm: 6000, peak: 5 }, { at: 427, fwhm: 900, peak: 0.3 }]) },
+  cinnabar: { species: 'cinnabar', tint: '#e2452c',                                                                                       // its band edge: everything bluer than orange taken, vermilion left
+    o: bands([{ at: 450, red: 3500, blue: 8000, peak: 60 }]), e: bands([{ at: 455, red: 3400, blue: 8000, peak: 60 }]) },
 };
 export const CRYSTAL_GEMS = Object.freeze(Object.keys(GEM_SPECS));
 export const CRYSTAL_BANDS_NM = Object.freeze([630, 532, 465]);              // the R, G, B a shader refracts

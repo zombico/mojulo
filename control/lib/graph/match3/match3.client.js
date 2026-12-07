@@ -1,0 +1,419 @@
+/**
+ * the match-3 board — Philosopher's Stone on the World page (inlined into the page's match3 block after the core and
+ * the saga, and the crystal patch under the board's own name: scene/channels/match3.js). From the page it uses only what
+ * a channel may: `THREE`, `scene`, `camera`, `controls`, `wrap`, `decodeF32` (through the patch), and `__ctrlOwnsCamera`
+ * (it owns the camera).
+ *
+ * The board: an upright slab at the back of the room, a niche a cell and brass between them, and in each niche a STONE,
+ * the reagent's mineral (match3/sets.js) as an exact polytope shaded live by the crystal response: every stone of one
+ * kind is one instanced mesh, each turning slowly about its own c axis so its facets catch the light. A product of a
+ * bigger run is its reagent's stone glowing (the glow dial), marked: Aqua Vitae with a bar of light along its line, the
+ * Athanor with a ring; the Philosopher's Stone is the set's own stone.
+ *
+ * The game is the core's: the page applies the action, the state is at once what the core says, and the board plays
+ * what changed in BEATS while the state is already ahead, read from the cascade frames the core hands back:
+ *   swap     the two stones change places (a swap that makes no run slides there and back: `nope`)
+ *   charge   the Stone swung onto a reagent: it swells and turns before its colour goes
+ *   pop      a pass's matched stones burst and shrink away; the products it mints grow in their place
+ *   fall     the columns drop under gravity, the refill falling in from above the slab
+ *   shuffle  a board left with no move: every stone out, and back in its new place
+ *   end      the level's result
+ *
+ * The pads: a press on a stone picks it and a press on its neighbour swaps them; a drag from a stone toward a neighbour
+ * swaps at once; the arrows move a cursor and Space or Enter picks under it. Enter after the end plays on (the saga's
+ * next level when won, the same level again when not).
+ *
+ * As a level: hosted in a game's frame it posts READY, plays what INIT brings (`params.match3`: level, seed) over its
+ * own, and posts the OUTCOME: success when the saga's level is won or the trial reaches its level, fail when the moves
+ * or the clock run out; the score, the moves, the stars and the level as stats. On its own it starts at once.
+ */
+/* global M3, M3K, THREE, scene, camera, controls, wrap, __m3Patch */
+
+const MB = M3.board, CELL = MB.cell, O = MB.origin;
+const m3Hosted = window.parent !== window;
+const M3_FONT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
+const cellPos = (x, y) => [O[0] + x * CELL, O[1], O[2] - y * CELL];
+
+// ── the overlay and the camera ─────────────────────────────────────────────────────────────────
+const m3ov = document.createElement('canvas');
+m3ov.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6';
+wrap.appendChild(m3ov);
+const m3g = m3ov.getContext('2d');
+let OW = 0, OH = 0, ODPR = 1;
+function fitOverlay() {
+  ODPR = Math.min(2, window.devicePixelRatio || 1);
+  OW = wrap.clientWidth || window.innerWidth; OH = wrap.clientHeight || window.innerHeight;
+  m3ov.width = Math.round(OW * ODPR); m3ov.height = Math.round(OH * ODPR);
+}
+window.addEventListener('resize', fitOverlay);
+fitOverlay();
+controls.enabled = false;
+__ctrlOwnsCamera = true;   // the page's loop leaves the camera to the board
+
+// ── the slab ──────────────────────────────────────────────────────────────────────────────────
+const slab = new THREE.Group();
+scene.add(slab);
+const W = M3.W, H = M3.H, SW = W * CELL, SH = H * CELL, CX = O[0] + (W - 1) * CELL / 2, CZ = O[2] - (H - 1) * CELL / 2;
+const box = (w, d, h, color) => new THREE.Mesh(new THREE.BoxGeometry(w, d, h), new THREE.MeshBasicMaterial({ color }));
+// the stone the slab is cut from, its frame in brass, a niche a cell (two tones, as a board is), brass between them
+const back = box(SW + 0.7, 0.4, SH + 0.7, 0x14161c); back.position.set(CX, O[1] + 0.34, CZ); slab.add(back);
+for (const [w, h, x, z] of [[SW + 0.7, 0.08, CX, CZ + SH / 2 + 0.31], [SW + 0.7, 0.08, CX, CZ - SH / 2 - 0.31], [0.08, SH + 0.7, CX - SW / 2 - 0.31, CZ], [0.08, SH + 0.7, CX + SW / 2 + 0.31, CZ]]) {
+  const b = box(w, 0.1, h, 0xb08d3a); b.position.set(x, O[1] + 0.12, z); slab.add(b);
+}
+const niches = [];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  const [px, , pz] = cellPos(x, y);
+  const n = new THREE.Mesh(new THREE.PlaneGeometry(CELL * 0.94, CELL * 0.94).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: (x + y) % 2 ? 0x1c2029 : 0x232834 }));
+  n.position.set(px, O[1] + 0.13, pz); slab.add(n); niches.push(n);
+}
+const brass = new THREE.MeshBasicMaterial({ color: 0x8a6d2c });
+for (let x = 0; x <= W; x++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, SH), brass); b.position.set(O[0] + (x - 0.5) * CELL, O[1] + 0.12, CZ); slab.add(b); }
+for (let y = 0; y <= H; y++) { const b = new THREE.Mesh(new THREE.BoxGeometry(SW, 0.02, 0.025), brass); b.position.set(CX, O[1] + 0.12, O[2] - (y - 0.5) * CELL); slab.add(b); }
+
+// ── the stones: one instanced mesh a kind ─────────────────────────────────────────────────────
+const CAP = W * H * 2;
+const meshes = {};
+for (const [k, body] of Object.entries(M3.stones)) {
+  const pos = [];
+  for (const f of body.f) for (let i = 1; i + 1 < f.length; i++) for (const j of [f[0], f[i], f[i + 1]]) pos.push(body.v[j][0], body.v[j][1], body.v[j][2]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  const a = new Float32Array((pos.length / 3) * 8);
+  for (let i = 0; i < pos.length / 3; i++) a.set([0, 0, 0, body.r, body.axis[0], body.axis[1], body.axis[2], 0], i * 8);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff }), CAP);
+  mesh.count = 0; mesh.frustumCulled = false;
+  __m3Patch(mesh, { crystal: { gems: [body.key], a, cmu: M3.cmu } });
+  scene.add(mesh);
+  meshes[k] = { mesh, axis: new THREE.Vector3(body.axis[0], body.axis[1], body.axis[2]) };
+}
+// the products' marks, drawn over their stones: a bar of light along Aqua Vitae's line, a ring round the Athanor
+const additive = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const barMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(CELL * 0.96, CELL * 0.07).rotateX(Math.PI / 2), additive(0x9ff3ff, 0.85), CAP);
+const ringMesh = new THREE.InstancedMesh(new THREE.RingGeometry(CELL * 0.4, CELL * 0.46, 40).rotateX(Math.PI / 2), additive(0xffc060, 0.8), CAP);
+for (const m of [barMesh, ringMesh]) { m.count = 0; m.frustumCulled = false; m.renderOrder = 5; scene.add(m); }
+// the cursor and the pick: a frame on a cell
+const frameGeo = new THREE.RingGeometry(CELL * 0.46, CELL * 0.52, 4).rotateZ(Math.PI / 4).rotateX(Math.PI / 2);
+const cursor = new THREE.Mesh(frameGeo, additive(0xffffff, 0.55)); cursor.visible = false; scene.add(cursor);
+const picked = new THREE.Mesh(frameGeo, additive(0xffd76a, 0.95)); picked.visible = false; scene.add(picked);
+
+// ── the pieces: what is drawn where (the referee's grid as it plays out) ───────────────────────────
+const keyOf = (c) => (!c ? null : c.kind === 'stone' ? 'stone' : c.kind === 'line' || c.kind === 'area' ? `r${c.c}-${c.kind}` : `r${c.c}`);
+let pid = 0;
+const piece = (c, x, y, s = 1) => ({ id: pid++, key: keyOf(c), axis: c && c.axis, x, y, s, spin: 0 });
+let grid = [];        // grid[y][x]: the piece in that niche (as the board stands between beats)
+let loose = [];       // pieces drawn outside the grid: the dying, the falling
+function gridFrom(g) { grid = g.map((row, y) => row.map((c, x) => (c ? piece(c, x, y) : null))); loose = []; }
+// the board set to a grid, keeping every piece already where the grid has its kind (so a stone keeps its turn)
+function settleTo(g) {
+  grid = g.map((row, y) => row.map((c, x) => {
+    const p = grid[y] && grid[y][x];
+    if (!c) return null;
+    if (p && p.key === keyOf(c)) { p.x = x; p.y = y; p.s = 1; p.spin = 0; p.axis = c.axis; return p; }
+    return piece(c, x, y);
+  }));
+  loose = [];
+}
+
+const v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), m4 = new THREE.Matrix4();
+let now = 0;
+function drawPieces() {
+  const all = [];
+  for (const row of grid) for (const p of row) if (p) all.push(p);
+  for (const p of loose) all.push(p);
+  const count = {};
+  for (const k of Object.keys(meshes)) count[k] = 0;
+  let bars = 0, rings = 0;
+  for (const p of all) {
+    if (!p.key || p.s <= 0.001) continue;
+    const M = meshes[p.key]; if (!M) continue;
+    const [px, py, pz] = cellPos(p.x, p.y);
+    // above the slab's top a refill grows in as it enters
+    const s = p.s * Math.max(0, Math.min(1, p.y + 1));
+    if (s <= 0.001) continue;
+    q4.setFromAxisAngle(M.axis, (p.id * 2.399) % (Math.PI * 2) + now * 0.35 + p.spin);
+    m4.compose(v3.set(px, py, pz), q4, s3.set(s, s, s));
+    M.mesh.setMatrixAt(count[p.key]++, m4);
+    if (p.key.endsWith('-line')) {
+      q4.setFromAxisAngle(v3.set(0, 1, 0), p.axis === 'v' ? Math.PI / 2 : 0);
+      m4.compose(v3.set(px, py - CELL * 0.45, pz), q4, s3.set(s, s, s)); barMesh.setMatrixAt(bars++, m4);
+    } else if (p.key.endsWith('-area')) {
+      q4.identity(); m4.compose(v3.set(px, py - CELL * 0.45, pz), q4, s3.set(s, s, s)); ringMesh.setMatrixAt(rings++, m4);
+    }
+  }
+  for (const [k, M] of Object.entries(meshes)) { M.mesh.count = count[k]; M.mesh.instanceMatrix.needsUpdate = true; }
+  barMesh.count = bars; ringMesh.count = rings; barMesh.instanceMatrix.needsUpdate = ringMesh.instanceMatrix.needsUpdate = true;
+  return all.length;
+}
+
+// ── the game ──────────────────────────────────────────────────────────────────────────────────
+const SAGA = M3.mode === 'saga';
+let S = null, phase = 'wait', waited = 0, lastParams = null, level = M3.level || 1, ended = null;
+const queue = [], seen = [];
+let beat = null, banner = null;
+const stepCore = (s, a) => (SAGA ? M3K.sagaStep(s, a) : M3K.step(s, a));
+function begin(params) {
+  lastParams = params || {};
+  const P = lastParams;
+  if (SAGA) {
+    level = Number.isInteger(P.level) ? Math.max(1, Math.min(M3.saga.levels, P.level)) : level;
+    S = M3K.sagaStart(level === M3.level ? M3.spec : M3K.sagaLevel(level, M3.saga.seed));
+  } else {
+    S = M3K.newGame(Number.isInteger(P.seed) ? P.seed : M3.seed, M3.mode === 'trial' ? { mode: 'timed' } : {});
+  }
+  ended = null; phase = 'play'; queue.length = 0; beat = null; cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) };
+  gridFrom(S.grid);
+  say(SAGA ? `LEVEL ${level}` : M3.mode === 'trial' ? 'THE TRIAL' : 'TRANSMUTE', '#ffe9a8', 1.4);
+}
+function say(text, color = '#fff', left = 1.1) { banner = { text, color, left }; }
+
+// an action taken: the state moves at once, the board plays what changed
+function act(a) {
+  if (phase !== 'play' || ended || beat || queue.length) return false;
+  const P = S, N = stepCore(S, a);
+  S = N;
+  if (N === P) { if (a.type === 'swap') queue.push({ kind: 'nope', a: a.a, b: a.b, dur: 0.28 }); return false; }
+  if (N.moves === P.moves) {   // a pick (or a second pick beside the first that makes no run: there and back)
+    if (a.type === 'select' && P.sel && !N.sel && Math.abs(P.sel.x - a.x) + Math.abs(P.sel.y - a.y) === 1) queue.push({ kind: 'nope', a: P.sel, b: { x: a.x, y: a.y }, dur: 0.28 });
+    return true;
+  }
+  const F = N.cascade || [];
+  const stoneSwap = a.type === 'swap' ? [a.a, a.b].some((c) => P.grid[c.y][c.x] && P.grid[c.y][c.x].kind === 'stone')
+    : P.sel ? [P.sel, a].some((c) => P.grid[c.y][c.x] && P.grid[c.y][c.x].kind === 'stone') : false;
+  if (stoneSwap) queue.push({ kind: 'charge', at: [a.a || P.sel, a.b || a].find((c) => P.grid[c.y][c.x].kind === 'stone'), dur: 0.42 });
+  else queue.push({ kind: 'swap', a: a.a || P.sel, b: a.b || { x: a.x, y: a.y }, dur: 0.17 });
+  const passes = Math.floor((F.length - 1) / 2);
+  for (let i = 0; i < passes; i++) {
+    queue.push({ kind: 'pop', from: F[2 * i].grid, to: F[2 * i + 1].grid, chain: i, dur: 0.28 });
+    queue.push({ kind: 'fall', from: F[2 * i + 1].grid, to: F[2 * i + 2].grid, dur: 0 });
+  }
+  if (F.length && (F.length - 1) % 2 === 1) queue.push({ kind: 'shuffle', to: F[F.length - 1].grid, dur: 0.6 });
+  if (outcome()) queue.push({ kind: 'end', dur: 0.01 });
+  return true;
+}
+// the level's result as the state says it, or null while it plays on
+function outcome() {
+  if (SAGA) return S.over && S.result ? { won: S.result === 'won', stars: S.stars } : null;
+  if (M3.mode === 'trial') return S.level >= M3.reach ? { won: true, stars: 0 } : S.over ? { won: false, stars: 0 } : null;
+  return null;
+}
+
+function startBeat(B) {
+  seen.push(B.kind);
+  if (B.kind === 'swap' || B.kind === 'nope') {
+    B.pa = grid[B.a.y][B.a.x]; B.pb = grid[B.b.y][B.b.x];
+  } else if (B.kind === 'charge') {
+    B.p = grid[B.at.y][B.at.x];
+  } else if (B.kind === 'pop') {
+    B.dying = []; B.born = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const a = B.from[y][x], b = B.to[y][x];
+      if (a && (!b || keyOf(b) !== keyOf(a))) { const p = grid[y][x]; if (p) { B.dying.push(p); loose.push(p); } grid[y][x] = null; }
+      if (b && (!a || keyOf(b) !== keyOf(a))) { const p = piece(b, x, y, 0); B.born.push(p); grid[y][x] = p; }
+    }
+    const minted = B.born.map((p) => p.key).filter(Boolean);
+    if (minted.includes('stone')) say('THE PHILOSOPHER\'S STONE', '#fff6c0', 1.6);
+    else if (minted.some((k) => k.endsWith('-area'))) say('THE ATHANOR', '#ffc060', 1.2);
+    else if (minted.some((k) => k.endsWith('-line'))) say('AQUA VITAE', '#9ff3ff', 1.2);
+    else if (B.chain >= 1) say(`CHAIN ×${B.chain + 1}`, '#ffe9a8', 0.9);
+  } else if (B.kind === 'fall') {
+    // each column: what survived drops in order to the bottom; the refill starts above the slab and falls in
+    B.moves = []; let most = 0;
+    const next = Array.from({ length: H }, () => new Array(W).fill(null));
+    for (let x = 0; x < W; x++) {
+      const kept = [];
+      for (let y = H - 1; y >= 0; y--) if (grid[y][x]) kept.push(grid[y][x]);
+      let y1 = H - 1;
+      for (const p of kept) { B.moves.push({ p, y0: p.y, y1 }); most = Math.max(most, y1 - p.y); next[y1][x] = p; y1--; }
+      const n = y1 + 1;
+      for (let y = y1; y >= 0; y--) { const p = piece(B.to[y][x], x, y - n); B.moves.push({ p, y0: y - n, y1: y }); most = Math.max(most, n); next[y][x] = p; }
+    }
+    grid = next;
+    B.dur = 0.12 + 0.075 * most;
+  } else if (B.kind === 'shuffle') {
+    B.old = grid.flat().filter(Boolean); loose.push(...B.old);
+    grid = B.to.map((row, y) => row.map((c, x) => (c ? piece(c, x, y, 0) : null)));
+  }
+}
+const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u));
+function stepBeat(B, u) {
+  if (B.kind === 'swap' || B.kind === 'nope') {
+    const k = B.kind === 'swap' ? ease(u) : 0.45 * Math.sin(Math.PI * u);
+    if (B.pa) { B.pa.x = B.a.x + (B.b.x - B.a.x) * k; B.pa.y = B.a.y + (B.b.y - B.a.y) * k; }
+    if (B.pb) { B.pb.x = B.b.x + (B.a.x - B.b.x) * k; B.pb.y = B.b.y + (B.a.y - B.b.y) * k; }
+  } else if (B.kind === 'charge') {
+    if (B.p) { B.p.s = 1 + 0.35 * Math.sin(Math.PI * u); B.p.spin = 9 * u * u; }
+  } else if (B.kind === 'pop') {
+    for (const p of B.dying) { p.s = Math.max(0, 1 - u * 1.15) * (1 + 0.25 * Math.sin(Math.PI * Math.min(1, u * 2))); p.spin = 6 * u; }
+    for (const p of B.born) p.s = u < 0.6 ? (u / 0.6) * 1.25 : 1.25 - 0.25 * ((u - 0.6) / 0.4);
+  } else if (B.kind === 'fall') {
+    for (const m of B.moves) { const t = Math.min(1, u * (B.dur / Math.max(0.12, 0.12 + 0.075 * (m.y1 - m.y0)))); m.p.y = m.y0 + (m.y1 - m.y0) * t * t; }
+  } else if (B.kind === 'shuffle') {
+    for (const p of B.old) p.s = Math.max(0, 1 - u * 2.2);
+    for (const row of grid) for (const p of row) if (p) p.s = Math.max(0, Math.min(1, (u - 0.45) / 0.55));
+  }
+}
+function endBeat(B) {
+  if (B.kind === 'swap') { stepBeat(B, 1); if (B.pa) { B.pa.x = B.b.x; B.pa.y = B.b.y; } if (B.pb) { B.pb.x = B.a.x; B.pb.y = B.a.y; } grid[B.a.y][B.a.x] = B.pb; grid[B.b.y][B.b.x] = B.pa; }
+  else if (B.kind === 'nope') stepBeat(B, 0);
+  else if (B.kind === 'charge') { if (B.p) { B.p.s = 1; B.p.spin = 0; } }
+  else if (B.kind === 'pop') { loose = loose.filter((p) => !B.dying.includes(p)); for (const p of B.born) p.s = 1; }
+  else if (B.kind === 'fall') stepBeat(B, 1);
+  else if (B.kind === 'shuffle') { loose = loose.filter((p) => !B.old.includes(p)); for (const row of grid) for (const p of row) if (p) p.s = 1; }
+  else if (B.kind === 'end') finish();
+  // between beats the board is the referee's: when the queue is spent, every niche is set from the state
+  if (!queue.length && B.kind !== 'nope') settleTo(S.grid);
+}
+
+function post(msg) { if (m3Hosted) window.parent.postMessage(msg, '*'); }
+function finish() {
+  const o = outcome(); if (!o || ended) return;
+  ended = o; phase = 'over';
+  say(o.won ? (SAGA ? `LEVEL ${level} · ${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}` : 'TRANSMUTED') : SAGA ? 'OUT OF MOVES' : 'THE FIRE IS OUT', o.won ? '#ffe9a8' : '#ff9a8a', 1e9);
+  if (m3Hosted) post({ moj: M3.wire.outcome, envelope: { contractVersion: M3.wire.version, result: o.won ? 'success' : 'fail', events: [], stats: { match3: { mode: M3.mode, score: S.score, moves: S.moves, stars: o.stars, level: SAGA ? level : S.level } } } });
+}
+if (m3Hosted) {
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || typeof d !== 'object' || d.moj !== M3.wire.init || d.contractVersion !== M3.wire.version) return;
+    begin((d.params && d.params.match3) || {});
+  });
+  post({ moj: M3.wire.ready, contractVersion: M3.wire.version, levelRef: 'match3' });
+}
+
+// ── the pads ─────────────────────────────────────────────────────────────────────────────────
+let cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) }, cursorOn = false, press = null;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), aim = new THREE.Vector2();
+const slabPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), O[1]);
+function cellUnder(ev) {
+  const r = wrap.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.ray.intersectPlane(slabPlane, v3);
+  if (!hit) return null;
+  return { fx: (hit.x - O[0]) / CELL, fy: (O[2] - hit.z) / CELL };
+}
+const inBoard = (c) => c.x >= 0 && c.x < W && c.y >= 0 && c.y < H;
+function tap(c) {
+  if (!S || !inBoard(c)) return;
+  if (phase === 'over') { playOn(); return; }
+  act({ type: 'select', x: c.x, y: c.y });
+}
+function playOn() {
+  if (m3Hosted || phase !== 'over') return;
+  if (SAGA && ended && ended.won && level < M3.saga.levels) level++;
+  begin({ ...lastParams, level });
+}
+wrap.addEventListener('pointerdown', (ev) => {
+  const h = cellUnder(ev); if (!h) return;
+  press = { x: Math.round(h.fx), y: Math.round(h.fy), fx: h.fx, fy: h.fy, done: false };
+  cursorOn = false;
+});
+wrap.addEventListener('pointermove', (ev) => {
+  aim.set((ev.clientX / (window.innerWidth || 1)) * 2 - 1, (ev.clientY / (window.innerHeight || 1)) * 2 - 1);
+  if (!press || press.done) return;
+  const h = cellUnder(ev); if (!h) return;
+  const dx = h.fx - press.fx, dy = h.fy - press.fy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 0.45) return;
+  const a = { x: press.x, y: press.y }, b = Math.abs(dx) > Math.abs(dy) ? { x: a.x + Math.sign(dx), y: a.y } : { x: a.x, y: a.y + Math.sign(dy) };
+  press.done = true;
+  if (inBoard(a) && inBoard(b) && S && phase === 'play') { if (S.sel) S = { ...S, sel: null }; act({ type: 'swap', a, b }); }
+});
+wrap.addEventListener('pointerup', () => { if (press && !press.done) tap({ x: press.x, y: press.y }); press = null; });
+window.addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
+  if (d) { cursorOn = true; cur = { x: Math.max(0, Math.min(W - 1, cur.x + d[0])), y: Math.max(0, Math.min(H - 1, cur.y + d[1])) }; e.preventDefault(); return; }
+  if (e.code === 'Space' || e.code === 'Enter') { if (phase === 'over') playOn(); else { cursorOn = true; tap(cur); } e.preventDefault(); }
+});
+
+// ── the frame ────────────────────────────────────────────────────────────────────────────────
+const look = { x: 0, z: 0 };
+function frameCamera(dt) {
+  const aspect = (wrap.clientWidth || 16) / (wrap.clientHeight || 9), fov = 38, t = Math.tan((fov / 2) * Math.PI / 180);
+  const dist = Math.max((SH / 2 + 0.75) / t, (SW / 2 + 0.6) / (t * aspect));
+  look.x += (aim.x * 0.22 - look.x) * Math.min(1, dt * 3); look.z += (-aim.y * 0.14 - look.z) * Math.min(1, dt * 3);
+  camera.position.set(CX + look.x, O[1] - dist, CZ + 0.35 + look.z);
+  camera.lookAt(CX, O[1], CZ);
+  if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+}
+function text(str, x, y, size, color, align = 'center', weight = 800) { m3g.font = `${weight} ${size}px ${M3_FONT}`; m3g.textAlign = align; m3g.textBaseline = 'middle'; m3g.fillStyle = color; m3g.fillText(str, x, y); }
+function outlined(str, x, y, size, color) { m3g.font = `900 ${size}px ${M3_FONT}`; m3g.textAlign = 'center'; m3g.textBaseline = 'middle'; m3g.lineWidth = Math.max(3, size / 9); m3g.strokeStyle = '#000'; m3g.lineJoin = 'round'; m3g.strokeText(str, x, y); m3g.fillStyle = color; m3g.fillText(str, x, y); }
+function goalLine() {
+  if (SAGA) { const g = S.spec.goal; return g.collect ? `dissolve ${Math.min(S.collected[g.collect.c], g.collect.n)} / ${g.collect.n} ${M3.names.reagents[g.collect.c]}` : `reach ${g.score}`; }
+  if (M3.mode === 'trial') return `level ${S.level} of ${M3.reach} · target ${S.target}`;
+  return 'free play';
+}
+function panel(x, align, rows) {
+  const w = 230, left = align === 'left' ? x : x - w, top = 16, h = 30 + rows.length * 28;
+  m3g.fillStyle = 'rgba(8,10,16,0.7)'; m3g.fillRect(left, top, w, h); m3g.fillStyle = '#c9a227'; m3g.fillRect(align === 'left' ? left : left + w - 4, top, 4, h);
+  rows.forEach(([k, v], i) => { text(k, left + 14, top + 22 + i * 28, 13, 'rgba(230,220,190,0.75)', 'left', 600); text(String(v), left + w - 14, top + 22 + i * 28, 20, '#fff', 'right', 800); });
+}
+function draw() {
+  m3g.setTransform(ODPR, 0, 0, ODPR, 0, 0);
+  m3g.clearRect(0, 0, OW, OH);
+  if (!S) { outlined('GET READY', OW / 2, OH / 2, 40, '#fff'); return; }
+  panel(16, 'left', [[SAGA ? `Level ${level}` : M3.mode === 'trial' ? `Trial · level ${S.level}` : 'Free play', ''], ['score', S.score]]);
+  const right = SAGA ? [['moves', S.movesLeft], ['stars', `${S.spec.stars.filter((t) => S.score >= t).length} / 3`]]
+    : M3.mode === 'trial' ? [['time', Math.ceil((S.timeLeft || 0) / 1000)], ['target', S.target]] : [['moves', S.moves], ['chain', S.chain]];
+  panel(OW - 16, 'right', right);
+  text(goalLine(), OW / 2, 30, 15, 'rgba(240,230,200,0.9)', 'center', 700);
+  if (phase === 'over' && !m3Hosted) text(ended && ended.won && SAGA && level < M3.saga.levels ? 'press Enter for the next level' : 'press Enter to play again', OW / 2, OH - 26, 15, '#f4ecd6', 'center', 600);
+  if (banner) outlined(banner.text, OW / 2, OH * 0.2, 42, banner.color);
+}
+
+// the page calls this from its frame step with its clock in seconds
+let lastT = null;
+function stepMatch3Board(t) {
+  if (lastT === null) lastT = t;
+  const dt = Math.min(0.1, Math.max(0, t - lastT));
+  lastT = t; now += dt;
+  if (phase === 'wait') { if (!m3Hosted || (waited += dt) > 1.5) begin({}); }
+  else {
+    if (!beat && queue.length) { beat = queue.shift(); beat.t = 0; startBeat(beat); }
+    if (beat) { beat.t += dt; const u = Math.min(1, beat.t / Math.max(1e-3, beat.dur)); stepBeat(beat, u); if (u >= 1) { const B = beat; beat = null; endBeat(B); } }
+    if (M3.mode === 'trial' && phase === 'play' && !ended && S) { const before = S; S = M3K.step(S, { type: 'tick', dt: dt * 1000 }); if (S.over && !before.over && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 }); }
+    if (M3.mode === 'trial' && phase === 'play' && !ended && S && S.level >= M3.reach && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 });
+  }
+  if (banner && (banner.left -= dt) <= 0) banner = null;
+  frameCamera(dt);
+  drawPieces();
+  const sel = S && S.sel;
+  picked.visible = !!sel && phase === 'play';
+  if (sel) { const [x, y, z] = cellPos(sel.x, sel.y); picked.position.set(x, y - CELL * 0.4, z); picked.material.opacity = 0.7 + 0.3 * Math.sin(now * 8); }
+  cursor.visible = cursorOn && phase === 'play';
+  if (cursor.visible) { const [x, y, z] = cellPos(cur.x, cur.y); cursor.position.set(x, y - CELL * 0.42, z); }
+  draw();
+}
+
+// the drawn board as a signature (each niche its kind's key), to hold against the referee's grid
+const signature = (g) => g.map((row) => row.map((c) => keyOf(c) || '.').join(' ')).join('\n');
+function firstSwap(s) {
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (const [dx, dy] of [[1, 0], [0, 1]]) {
+    const b = { x: x + dx, y: y + dy }; if (!inBoard(b)) continue;
+    if (stepCore(s, { type: 'swap', a: { x, y }, b }) !== s) return { a: { x, y }, b };
+  }
+  return null;
+}
+window.__mojMatch3 = {
+  get state() { return S; }, get phase() { return phase; }, get beat() { return beat ? beat.kind : null; }, get seen() { return seen.slice(); },
+  // whether a press would be taken now: in play, nothing on the board moving or waiting to
+  get ready() { return phase === 'play' && !ended && !beat && !queue.length && !!S; },
+  get ended() { return ended; },
+  swap: (ax, ay, bx, by) => act({ type: 'swap', a: { x: ax, y: ay }, b: { x: bx, y: by } }),
+  select: (x, y) => act({ type: 'select', x, y }),
+  // the first swap that makes a run, as the core finds it (null on a board with none)
+  hint: () => (S ? firstSwap(S) : null),
+  // the referee's grid and the board as drawn, each as rows of its kinds' keys: equal whenever the board is at rest
+  grid: () => (S ? signature(S.grid) : ''),
+  drawn: () => signature(grid.map((row) => row.map((p) => (p && p.s > 0.5 ? (p.key === 'stone' ? { kind: 'stone' } : { c: +p.key.slice(1).split('-')[0], kind: p.key.includes('-') ? p.key.split('-')[1] : 'gem' }) : null)))),
+  stones: () => Object.values(meshes).reduce((n, M) => n + M.mesh.count, 0),
+  // the camera as the board set it, and where the slab's corners fall on the screen (0..1): the framing's check
+  view: () => { const c = (x, y) => { v3.set(...cellPos(x, y)).project(camera); return [+((v3.x + 1) / 2).toFixed(3), +((1 - v3.y) / 2).toFixed(3)]; }; return { fov: camera.fov, aspect: +camera.aspect.toFixed(3), at: camera.position.toArray().map((v) => +v.toFixed(2)), corners: [c(0, 0), c(W - 1, 0), c(0, H - 1), c(W - 1, H - 1)] }; },
+  // a probe's run: so many moves played at once (each the first that makes a run), every stone set where the state says
+  run(n) {
+    if (phase === 'wait') begin({});
+    for (let i = 0; i < n && !outcome(); i++) { const m = firstSwap(S); if (!m) break; S = stepCore(S, { type: 'swap', a: m.a, b: m.b }); }
+    queue.length = 0; beat = null; loose = []; gridFrom(S.grid);
+    if (outcome()) finish();
+    return S;
+  },
+};

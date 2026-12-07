@@ -22,7 +22,7 @@ describe('crystal-optics: indices (literature Sellmeier sets at the D line)', ()
 });
 
 describe("crystal-optics: Neumann's principle — the point group fixes the optical class", () => {
-  it.each([['m-3m', 'isotropic'], ['32', 'uniaxial'], ['-3m', 'uniaxial'], ['3m', 'uniaxial'], ['mmm', 'biaxial'], ['2/m', 'biaxial'], ['-1', 'biaxial']])('%s → %s', (g, cls) => {
+  it.each([['m-3m', 'isotropic'], ['32', 'uniaxial'], ['-3m', 'uniaxial'], ['3m', 'uniaxial'], ['6/mmm', 'uniaxial'], ['mmm', 'biaxial'], ['2/m', 'biaxial'], ['-1', 'biaxial']])('%s → %s', (g, cls) => {
     expect(opticalClass(g)).toBe(cls);
   });
   it('the gems inherit it', () => {
@@ -100,4 +100,30 @@ describe('crystal-optics: glow and structural colour', () => {
     const r = wavelengthRgb(694), g = wavelengthRgb(532); expect(r[0]).toBe(1); expect(r[1]).toBeLessThan(0.05); expect(g[1]).toBe(1);
   });
   it('resolves once and is frozen', () => { expect(crystalOptics('ruby')).toBe(crystalOptics('ruby')); expect(Object.isFrozen(crystalOptics('ruby'))).toBe(true); });
+});
+
+// the reagents' minerals (match3/sets.js): a stone of each new species, its colour the window its bands leave
+describe('crystal-optics: the reagent minerals (beryl, cinnabar, citrine)', () => {
+  const c1 = (g) => crystalOptics(g).colour.o[2];   // the colour white light keeps after 1 cm (o ray)
+  it('beryl is uniaxial negative at its literature indices; cinnabar is adamantine and the most birefringent stone', () => {
+    expect(crystalIndex('emerald', 'o', 589.3)).toBeCloseTo(1.577, 3);
+    expect(crystalIndex('emerald', 'e', 589.3)).toBeLessThan(crystalIndex('emerald', 'o', 589.3));
+    expect(crystalOptics('aquamarine').opticalClass).toBe('uniaxial');
+    expect(crystalIndex('cinnabar', 'o', 589.3)).toBeCloseTo(2.905, 3);
+    expect(crystalIndex('cinnabar', 'e', 589.3) - crystalIndex('cinnabar', 'o', 589.3)).toBeCloseTo(0.351, 2);
+    expect(crystalOptics('cinnabar').nD).toBeGreaterThan(crystalOptics('diamond').nD);
+  });
+  it('each keeps its colour: cinnabar vermilion, citrine gold, emerald green, aquamarine teal', () => {
+    const [cr, cg, cb] = c1('cinnabar'); expect(cr).toBeGreaterThan(0.9); expect(cg).toBeLessThan(0.4); expect(cb).toBeLessThan(0.05);
+    const [yr, yg, yb] = c1('citrine'); expect(yr).toBeGreaterThan(yb + 0.4); expect(yg).toBeGreaterThan(yb + 0.3);
+    const [er, eg, eb] = c1('emerald'); expect(eg).toBeGreaterThan(Math.max(er, eb) + 0.4);
+    const [ar, ag, ab] = c1('aquamarine'); expect(Math.min(ag, ab)).toBeGreaterThan(ar + 0.4);
+  });
+  it('their habits: a capped hexagonal prism for beryl, a tabular rhomb for cinnabar', () => {
+    const b = crystalPolytope('emerald'), k = crystalPolytope('cinnabar');
+    expect(b.forms.filter((f) => f === '10-10')).toHaveLength(6);
+    expect(b.forms.filter((f) => f === '0001')).toHaveLength(2);
+    expect(k.forms.filter((f) => f === '10-11')).toHaveLength(6);
+    expect(k.forms.filter((f) => f === '0001')).toHaveLength(2);
+  });
 });

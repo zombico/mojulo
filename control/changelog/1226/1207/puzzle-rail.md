@@ -1,6 +1,30 @@
 ### Philosopher's Stone HD: a high-fidelity match-3 rail
 
-In progress. The Philosopher's Stone match-3 is lifted from its 32-bit pixel page onto a World page: the same reducer
-is the referee, and each reagent is a faceted mineral under the live crystal shader, on a lit slab, with its promotions
-drawn past white into the bloom. It gets a rail of its own among the game types, at a pixel size and a quick size.
-Entries land here as each part is built.
+The Philosopher's Stone match-3 is lifted from its pixel page onto a World page: the same reducer is the referee, and
+each reagent is a faceted mineral under the live crystal shader, on a lit slab. It has a rail of its own among the game
+types, at a pixel size (the cabinet and its saga) and a quick size (the board in full light). Light past white, juice and
+sound, the laboratory room and the saga's map on the World page are still to come; entries land here as they are built.
+
+- **Four minerals join the crystal library** (`polygonizer/crystal-optics.js`): citrine (quartz, iron-yellow), emerald
+  and aquamarine (beryl, the new hexagonal `6/mmm` point group in `rock-minerals.js`), and cinnabar (trigonal, index
+  near 3). Each has its own dispersion, its absorption bands for o and e, and its natural habit (beryl's six-sided
+  prism, cinnabar's rhomb).
+- **Match-3 sets** (`match3/sets.js`): `alchemy` (the default; the old game's six reagents read as minerals) and
+  `jeweller`, or a set written out stone by stone (`{ gem, cut?, pose?, glow? }`). Each reagent keeps its own habit
+  under `cut: 'natural'`, so shape alone tells the stones apart.
+- **The board on a World page** (`match3/match3-stage.js`, `match3.client.js`, the `match3` scene channel). A stage
+  manifest carries `match3: { mode, level?, saga?, reach?, seed?, set, kit }`.
+  - Modes: a saga level (its goal in its moves, up to three stars), the timed trial to a level, or free play.
+  - Each stone kind is one instanced mesh under the crystal patch, which is now shared (`cryPatchSource` in
+    `scene/channels/crystal.js`; the crystal channel's bytes are unchanged).
+  - Beats are drawn as the core plays them: a swap, its pops, the falls and a reshuffle. Line and area specials glow
+    and carry their marks.
+  - Played by tap and drag, the arrows, Space and Enter, under a score, moves and stars HUD.
+  - Hosted in the play shell like any arena: ready, init, and an outcome envelope that names the contract version.
+- **A quick goal, `match3`** (`design_game({ quick: { goal: 'match3', mode?, level?, saga?, reach?, set?, kit? } })`): one
+  level, the slab as a stage, played in the shell. Its card is `gameworld-quick-match3`. A saga's level is the saga
+  map's own, so it matches the pixel cabinet's.
+- **The Philosopher's Stone rail** (`gameworld/rails.js`) takes the match-3 genre, the `match3` quick goal and the two
+  pixel games (`philosophers-stone`, `stone-saga`) from the Puzzle rail, which keeps the boulders and the falling blocks.
+  A `match3-board` routing card and a routing fixture row send a lit 3D match-3 ask to the quick goal; `arcade-board`
+  and the match-3 hand-off now name it too.

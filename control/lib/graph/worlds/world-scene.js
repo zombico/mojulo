@@ -3002,6 +3002,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     const { holoArenaData } = await import('@/lib/graph/tabletop/holo-arena.js');
     payload.holo = holoArenaData(sketch.manifest.holo);
   }
+  // a match-3 lifted onto a slab of minerals (match3/match3-stage.js): the level, the board on the stage, each stone's
+  // body and its optics, the level wire's names; the page's match3 channel plays it. Absent ⇒ nothing (scene/channels/match3.js).
+  if (payload && sketch.manifest.match3 && typeof sketch.manifest.match3 === 'object') {
+    const { match3Data } = await import('@/lib/graph/match3/match3-stage.js');
+    payload.match3 = match3Data(sketch.manifest.match3);
+  }
   // a board over the world's own ground (board/board-scene.js boardOverWorld: a level played as a tactics battle): its
   // spots a layer over the stage, its battle and the figures of who fights it. Absent ⇒ nothing (scene/channels/board.js).
   // (a city's `board` is its plan's street grid, city/plan: never spots)

@@ -11,7 +11,7 @@
  *   landCrystalFaces(C, sites)                 → the stones' faces
  *
  * A crystals' words (or a gem's name alone: `'amethyst'`):
- *   gem     one of crystal-optics' gems (quartz, amethyst, calcite, diamond, ruby, sapphire, tourmaline, opal)
+ *   gem     one of crystal-optics' gems (CRYSTAL_GEMS: quartz, ruby, emerald, cinnabar …)
  *   where   'crags' (out of the cliff faces, the default) or 'hollows' (in the ground's hollows)
  *   count   clusters, 1 to 24 (8 by default)
  *   size    metres, the longest stone (2.4 by default, 0.2 to 4); the rest run down to half of it

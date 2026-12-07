@@ -96,7 +96,7 @@ give their sizes. The bow and the shield are not hilts and ends: laws 2 draws th
 - **Bow** — `limb`: longbow · recurve · horn · yumi (every bow needs one, from `parts` or its card). `tips`: none · leaf · wing · spike · horn.
 - **Shield** — `outline`: round · heater · kite. `device`: none · chevron · rays · bands · spikes · mon · wings · vine.
 
-Gems: quartz, amethyst, calcite, diamond, ruby, sapphire, tourmaline, opal. A `natural` cut is the raw crystal (a druid's stone); a face-set stone reads best `cabochon` or `brilliant`.
+Gems: quartz, amethyst, calcite, diamond, ruby, sapphire, tourmaline, opal, citrine, emerald, aquamarine, cinnabar. A `natural` cut is the raw crystal (a druid's stone); a face-set stone reads best `cabochon` or `brilliant`.
 
 ## Samples, not a catalogue
 

@@ -1,0 +1,80 @@
+// The match-3 board on the World page (an e2e suite: a real browser, skipped when none is installed): every stone drawn,
+// the board as drawn always the referee's grid at rest, a move played through its beats (the swap, the pop, the fall),
+// and a saga level played to its end. MOJULO_SHOTS=<dir> keeps a frame at rest, mid-pop, mid-fall and at the end.
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { join } from 'node:path';
+import { match3Data } from './match3-stage.js';
+import { emitThreeWorld } from '../scene/scene-three.js';
+import { resolveChromium, launchChromium, CHROMIUM_WEBGL_ARGS } from '../scene/chromium.js';
+
+const FLOOR = { corners: [[-6, 0, 0], [6, 0, 0], [6, 12, 0], [-6, 12, 0]], fill: '#2a2622' };
+const SHOTS = process.env.MOJULO_SHOTS || null;
+let browser = null;
+beforeAll(async () => {
+  let exe;
+  try { exe = await resolveChromium({ allowFetch: false }); } catch { return; }
+  browser = await launchChromium({ executablePath: exe, headless: true, args: CHROMIUM_WEBGL_ARGS });
+}, 60000);
+afterAll(async () => { if (browser) await browser.close().catch(() => {}); });
+
+async function open(spec, name) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1100, height: 620 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setContent(emitThreeWorld({ faces: [FLOOR], match3: match3Data(spec), inline: true, hud: false, viewBox: { width: 1280, height: 720 } }), { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__mojMatch3 && window.__mojMatch3.ready, { timeout: 30000 });
+  await new Promise((r) => setTimeout(r, 600));
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, `match3-${name}-rest.png`) });
+  return { page, errors };
+}
+const probe = (page) => page.evaluate(() => ({ stones: window.__mojMatch3.stones(), grid: window.__mojMatch3.grid(), drawn: window.__mojMatch3.drawn(), ready: window.__mojMatch3.ready }));
+
+describe('the match-3 board on the World page', () => {
+  it('draws a stone in every niche, the board as drawn the referee\'s grid', async () => {
+    if (!browser) return;
+    const { page, errors } = await open({}, 'saga');
+    const P = await probe(page);
+    expect(errors).toEqual([]);
+    expect(P.stones).toBe(64);
+    expect(P.drawn).toBe(P.grid);
+    await page.close();
+  }, 60000);
+
+  it('plays a move through its beats (swap, pop, fall) and comes to rest on the referee\'s grid', async () => {
+    if (!browser) return;
+    const { page, errors } = await open({ mode: 'free', seed: 7 }, 'free');
+    const hint = await page.evaluate(() => window.__mojMatch3.hint());
+    expect(hint).not.toBeNull();
+    expect(await page.evaluate((h) => window.__mojMatch3.swap(h.a.x, h.a.y, h.b.x, h.b.y), hint)).toBe(true);
+    const shot = new Set();
+    for (let i = 0; i < 120; i++) {
+      const b = await page.evaluate(() => window.__mojMatch3.beat);
+      if (SHOTS && (b === 'pop' || b === 'fall') && !shot.has(b)) { shot.add(b); await page.screenshot({ path: join(SHOTS, `match3-free-${b}.png`) }); }
+      if (i > 2 && await page.evaluate(() => window.__mojMatch3.ready)) break;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    const seen = await page.evaluate(() => window.__mojMatch3.seen);
+    expect(seen.slice(0, 3)).toEqual(['swap', 'pop', 'fall']);
+    const P = await probe(page);
+    expect(P.ready).toBe(true);
+    expect(P.drawn).toBe(P.grid);
+    expect(await page.evaluate(() => window.__mojMatch3.state.moves)).toBe(1);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 60000);
+
+  it('a saga level played to its end posts its result on the board', async () => {
+    if (!browser) return;
+    const { page, errors } = await open({ level: 1 }, 'end');
+    const S = await page.evaluate(() => { const s = window.__mojMatch3.run(40); return { over: s.over, result: s.result }; });
+    expect(S.over).toBe(true);
+    await new Promise((r) => setTimeout(r, 300));
+    const end = await page.evaluate(() => ({ phase: window.__mojMatch3.phase, ended: window.__mojMatch3.ended }));
+    expect(end.phase).toBe('over');
+    expect(end.ended.won).toBe(S.result === 'won');
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, 'match3-end.png') });
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 60000);
+});
