@@ -1005,7 +1005,9 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const stairsOn = Array.isArray(stairs) && stairs.length > 0;
   // the follow camera's CLEAR LINE (its rule's `clear: true`): the stair rule's search for a clear line wherever a wall
   // or a ceiling would pull the eye in onto the body, not on a stair alone; absent, not a byte
-  const clearAll = !!(camera && camera.clear === true), clearOn = stairsOn || clearAll;
+  // (`clear: 'rise'`: the calm clear line, a person's stealth game's: it only rises over the body, never swings to its side,
+  // eases onto a line more slowly and takes another only when it is much clearer; the eye stays behind the body)
+  const clearRise = !!(camera && camera.clear === 'rise'), clearAll = !!(camera && (camera.clear === true || clearRise)), clearOn = stairsOn || clearAll;
   // (what the eye's line back from the look point passes through, read by the wall pull-in and the clear line's search alike)
   // (a page with cars to drive, its cabs: while the camera follows a car it pulls in for walls alone, never for the street's
   // kit, its trees or the traffic, every one of them drawn instanced, which crossed the line back from a car every second
@@ -3698,14 +3700,14 @@ ${camSkips}        let o = ho, isOwn = false; while (o) { if (own.includes(o)) {
           // (the line it holds, if it still keeps the eye out, at no premium: another must beat it clearly; the last of the
           // lines looked at all but overhead, the one a body backed into a wall or a corner is seen from)
           if (__clEl || __clYw) { const L = along(Math.min(1.35, el0 + __clEl), yw0 + __clYw), sc = L.f - cost(__clEl, __clYw); if (sc > best && (!q || __clearSees([look[0] + L.d[0] * full * L.f, look[1] + L.d[1] * full * L.f, look[2] + L.d[2] * full * L.f], [q[0], q[1], look[2]], own))) { best = sc; bEl = __clEl; bYw = __clYw; } }
-          for (const dy of [0, -0.45, 0.45, -0.9, 0.9]) for (const de of [0, -0.5 * (el0 - 0.05), 0.05 - el0, 0.35, 0.7, 1.3 - el0]) {
+          for (const dy of ${clearRise ? '[0]' : '[0, -0.45, 0.45, -0.9, 0.9]'}) for (const de of [0, -0.5 * (el0 - 0.05), 0.05 - el0, 0.35, 0.7, 1.3 - el0]) {
             if (!dy && !de) continue;
             const el = Math.min(1.35, el0 + de), L = along(el, yw0 + dy), sc = L.f - cost(el - el0, dy);
-            if (sc > best + 0.08 && (!q || __clearSees([look[0] + L.d[0] * full * L.f, look[1] + L.d[1] * full * L.f, look[2] + L.d[2] * full * L.f], [q[0], q[1], look[2]], own))) { best = sc; bEl = el - el0; bYw = dy; }
+            if (sc > best + ${clearRise ? 0.2 : 0.08} && (!q || __clearSees([look[0] + L.d[0] * full * L.f, look[1] + L.d[1] * full * L.f, look[2] + L.d[2] * full * L.f], [q[0], q[1], look[2]], own))) { best = sc; bEl = el - el0; bYw = dy; }
           }
           __clEl = bEl; __clYw = bYw;
         }
-        const ease = 1 - Math.exp(-5 * (dt || 0));
+        const ease = 1 - Math.exp(-${clearRise ? 2.5 : 5} * (dt || 0));
         __stEl += (__clEl - __stEl) * ease; __stYw += (__clYw - __stYw) * ease;
         if (Math.abs(__stEl) > 1e-3 || Math.abs(__stYw) > 1e-3) { let L = along(Math.min(1.35, el0 + __stEl), yw0 + __stYw);
           // (an eye on its way between two lines can pass behind what neither stands behind: there it cuts to the line)

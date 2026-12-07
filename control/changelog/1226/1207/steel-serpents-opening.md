@@ -37,3 +37,7 @@
 - A mind holds its fire while its gun is in or past the wall it stands at (mind.js): the line from its body to its
   muzzle is the shot's too.
 - Steel Serpents' hangar dock loses the guard at the hallway's door.
+- The calm clear line (a follow camera's `clear: 'rise'`): where a wall would pull the eye in, it only rises over the
+  body, never swings beside it, eases onto a line at half the rate and takes another only when much clearer. The
+  infiltration yard's camera is the calm one, so a body run along a wall is not swung round.
+- Steel Serpents starts with Coral facing south, down the pen, rather than at the ship's side.

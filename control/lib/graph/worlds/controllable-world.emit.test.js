@@ -84,5 +84,14 @@ describe('emitThreeWorld controllable channel', () => {
     expect(html).toContain('on = !!q;');                                    // anywhere, not on a stair alone
     expect(html).not.toContain('__STAIRS');
     expect(html).toContain('function __clearHit(look, d, full, own, c)');
+    expect(html).toContain('for (const dy of [0, -0.45, 0.45, -0.9, 0.9])');   // (over the body or beside it)
+  });
+  it("the calm clear line ('rise') only rises over the body, never swings beside it, and eases more slowly", () => {
+    const ents = [{ id: 'd', rule: { type: 'walk' }, body: { type: 'mesh', shape: 'box' } }];
+    const html = emitThreeWorld({ faces: [floor], entities: ents, camera: { rule: 'follow', target: 'd', clear: 'rise' } });
+    expect(html).toContain('THE CLEAR LINE');
+    expect(html).toContain('on = !!q;');
+    expect(html).toContain('for (const dy of [0]) for (const de of');
+    expect(html).toContain('Math.exp(-2.5 * (dt || 0))');
   });
 });
