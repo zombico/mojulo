@@ -29,3 +29,11 @@
   whole one-two-hook knocks it out (at 30 a point, the default for a jab's 1, the yard's jab of 8 knocked out alone).
 - A sleeper struck or darted again is not hurt (knockout.js): a body asleep is no more than asleep, beaten or not; a
   gun's round still kills it.
+- A level played in its game's shell says its opening is gone once its chapter's card has faded (game-screens.js
+  `__mojChapterCard`, game.js): its radio calls come, as they do played alone. In the shell the opening stayed `null`
+  and every call waited on it, so Steel Serpents' briefing never came and its first task never ended.
+- A line up or down through a floor is cut (core.js `landT`): a storey's, a deck's, a raised block's. A guard below
+  no longer shoots through the floor at a body on it; stood at its edge, it is seen.
+- A mind holds its fire while its gun is in or past the wall it stands at (mind.js): the line from its body to its
+  muzzle is the shot's too.
+- Steel Serpents' hangar dock loses the guard at the hallway's door.

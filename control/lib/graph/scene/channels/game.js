@@ -374,8 +374,9 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
   if (hosted && !capture) {
     // hosted: the level's scenes wait for the shell's params (a scene on the level's start, a stage the shell asks for)
     window.__mojWaitInit = true;${game && game.opening ? `
-    // (its opening is the shell's, its title and its loading; its chapter's card laid over the level as it begins)
-    if (__GAME.opening && __GAME.opening.chapter) st.onStart.push(function () { __mojChapterCard(); });` : ''}
+    // (its opening is the shell's, its title and its loading; its chapter's card laid over the level as it begins, and
+    // the opening gone once it has faded, as a level played alone has it: what waits on the opening, a radio call, comes)
+    if (__GAME.opening) st.onStart.push(function () { __mojChapterCard(); });` : ''}
     window.addEventListener('message', (e) => {
       const d = e.data;
       // (opened ahead behind the shell's title, play-shell.js cfg.preload: held, it waits for its init however long)

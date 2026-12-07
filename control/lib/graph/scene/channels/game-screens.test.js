@@ -2,7 +2,7 @@
 // THE GAME'S SCREENS (game-screens.js): the OPENING holds the level while the world comes up and the shaders are built,
 // then waits for the player; pressed, the chapter's card and the level started under it. The RESULTS say the end as a
 // screen in the level's look: its word, its name, what it kept, Play again standalone.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { openingScript, resultsScript, SCREENS } from './game-screens.js';
 import { gameChannelScript } from './game.js';
 
@@ -32,6 +32,24 @@ describe('a level hosted in its game', () => {
     expect(document.querySelector('.moj-sc .press')).toBeNull();                 // (no title, no loading, no press: the shell's)
     // (and the level, hosted, asks for it as it starts)
     expect(gameChannelScript({ ...GAME, levelRef: 'l', contract: {} }, { hosted: true })).toMatch(/st\.onStart\.push\(function \(\) \{ __mojChapterCard\(\); \}\)/);
+  });
+
+  it('says its opening is gone once the card has faded, as a level played alone does: a radio call waits on it', () => {
+    vi.useFakeTimers();
+    try {
+      const P = page(GAME);
+      window.__mojScreens = { opening: null, progress: 0, results: null };
+      P.api.__mojChapterCard();
+      expect(window.__mojScreens.opening).toBe('card');
+      vi.advanceTimersByTime((SCREENS.card + SCREENS.fade) * 1000 + 50);
+      expect(window.__mojScreens.opening).toBe('gone');
+      expect(document.querySelector('.moj-sc.card')).toBeNull();
+      // (a chapter with no card: gone at once)
+      const Q = page({ ...GAME, opening: { title: 'Warlords of Mars' } });
+      window.__mojScreens = { opening: null, progress: 0, results: null };
+      Q.api.__mojChapterCard();
+      expect(window.__mojScreens.opening).toBe('gone');
+    } finally { vi.useRealTimers(); }
   });
 });
 
