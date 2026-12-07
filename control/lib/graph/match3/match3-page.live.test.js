@@ -17,12 +17,13 @@ beforeAll(async () => {
 }, 60000);
 afterAll(async () => { if (browser) await browser.close().catch(() => {}); });
 
-async function open(spec, name) {
+async function open(spec, name, init = null) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1100, height: 620 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.setContent(emitThreeWorld({ faces: [FLOOR], match3: match3Data(spec), inline: true, hud: false, viewBox: { width: 1280, height: 720 } }), { waitUntil: 'domcontentloaded' });
+  const html = emitThreeWorld({ faces: [FLOOR], match3: match3Data(spec), inline: true, hud: false, viewBox: { width: 1280, height: 720 } });
+  await page.setContent(init ? html.replace('<head>', `<head><script>(${init})();</script>`) : html, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction((menu) => window.__mojMatch3 && (menu ? window.__mojMatch3.phase === 'menu' : window.__mojMatch3.ready), { timeout: 30000 }, !!spec.menu);
   await new Promise((r) => setTimeout(r, 600));
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `match3-${name}-rest.png`) });
@@ -125,4 +126,26 @@ describe('the match-3 board on the World page', () => {
     expect(errors).toEqual([]);
     await page.close();
   }, 60000);
+  it('burns the trial\'s fire on the frame clock in real seconds, whatever the frame rate', async () => {
+    if (!browser) return;
+    // every animation frame stamped 1/60 s after the last, however long the software renderer takes to draw it: the
+    // fire must burn a sixtieth of a second a frame (the page's clock is in milliseconds, not seconds)
+    const sixty = () => {
+      const raf = window.requestAnimationFrame.bind(window); let real = null, n = 0;
+      window.__frames = () => n;
+      window.requestAnimationFrame = (cb) => raf((t) => { if (t !== real) { real = t; n++; } cb((n * 1000) / 60); });
+    };
+    const { page, errors } = await open({ menu: true }, 'clock', sixty);
+    expect(await page.evaluate(() => window.__mojMatch3.start('trial'))).toBe(true);
+    await page.waitForFunction(() => window.__mojMatch3.ready, { timeout: 30000 });
+    await page.evaluate(() => window.__mojMatch3.select(0, 0));   // the first touch lights it
+    const a = await page.evaluate(() => ({ f: window.__frames(), left: window.__mojMatch3.state.timeLeft }));
+    await page.waitForFunction((f) => window.__frames() >= f + 30, { timeout: 30000 }, a.f);
+    const b = await page.evaluate(() => ({ f: window.__frames(), left: window.__mojMatch3.state.timeLeft }));
+    const burnt = a.left - b.left, real = ((b.f - a.f) * 1000) / 60;
+    expect(burnt).toBeGreaterThan(real * 0.8);
+    expect(burnt).toBeLessThan(real * 1.2 + 40);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 90000);
 });

@@ -227,13 +227,10 @@ function toMenu() {
 // (behind the title at first, a board dealt at rest)
 if (MENU) gridFrom(M3K.newGame(M3.seed).grid);
 
-// the beats' times (s): the swap, its reject and the pop are the pixel cabinet's (pixelizer/philosophers-stone-shell.js:
-// SWAP_SLIDE_MS 200 on cubic-bezier(.4,0,.2,1), a 90 ms beat after it, POP_MS 300 ease-in; a reject 200 ms out and 200
-// back). A fall is gravity's: every stone of it starts at rest under one pull, so a drop of d cells lands in
-// DROP_S * sqrt(d), the long drops after the short, and each hops once as it lands
-const T = Object.freeze({ swap: 0.2, after: 0.09, nope: 0.4, charge: 0.24, pop: 0.3, shuffle: 0.6 });
-const DROP_S = 0.5, HOP_S = 0.15, HOP = 0.09;
-const dropTime = (d) => DROP_S * Math.sqrt(Math.max(0, d));
+// the beats' times (s) and curves are the pixel cabinet's (pixelizer/philosophers-stone-shell.js: SWAP_SLIDE_MS 200 on
+// cubic-bezier(.4,0,.2,1), a 90 ms beat after it, POP_MS 300 ease-in, FALL_MS 380 for every fall on
+// cubic-bezier(.34,1.28,.5,1), its landing bounce; a reject 200 ms out and 200 back): the feel is tuned there
+const T = Object.freeze({ swap: 0.2, after: 0.09, nope: 0.4, charge: 0.24, pop: 0.3, fall: 0.38, shuffle: 0.6 });
 // the trial's fire is fed by every run a move dissolves, more the deeper in its chain (a run, a second, a third ...),
 // never past the level's cap; crossing the target relights it whole, as the cabinet's does
 const FUEL_MS = 1000;
@@ -243,7 +240,7 @@ function bezier(x1, y1, x2, y2) {
   const d = (a, b, t) => 3 * a * (1 - t) * (1 - t) + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t * t;
   return (u) => { if (u <= 0) return 0; if (u >= 1) return 1; let t = u; for (let i = 0; i < 8; i++) { const e = c(x1, x2, t) - u, g = d(x1, x2, t); if (Math.abs(e) < 1e-5 || !g) break; t = Math.max(0, Math.min(1, t - e / g)); } return c(y1, y2, t); };
 }
-const SLIDE = bezier(0.4, 0, 0.2, 1);
+const SLIDE = bezier(0.4, 0, 0.2, 1), DROP = bezier(0.34, 1.28, 0.5, 1);
 // an action taken: the state moves at once, the board plays what changed
 function act(a) {
   if (phase !== 'play' || ended || beat || queue.length) return false;
@@ -263,7 +260,7 @@ function act(a) {
   const passes = Math.floor((F.length - 1) / 2);
   for (let i = 0; i < passes; i++) {
     queue.push({ kind: 'pop', from: F[2 * i].grid, to: F[2 * i + 1].grid, chain: i, dur: T.pop, fuel: MODE === 'trial' && N.level === P.level ? FUEL_MS * (i + 1) : 0 });
-    queue.push({ kind: 'fall', from: F[2 * i + 1].grid, to: F[2 * i + 2].grid, dur: 0 });
+    queue.push({ kind: 'fall', from: F[2 * i + 1].grid, to: F[2 * i + 2].grid, dur: T.fall });
   }
   if (F.length && (F.length - 1) % 2 === 1) queue.push({ kind: 'shuffle', to: F[F.length - 1].grid, dur: T.shuffle });
   if (outcome()) queue.push({ kind: 'end', dur: 0.01 });
@@ -310,7 +307,6 @@ function startBeat(B) {
       for (let y = y1; y >= 0; y--) { const p = piece(B.to[y][x], x, y - n); B.moves.push({ p, y0: y - n, y1: y }); next[y][x] = p; }
     }
     grid = next;
-    B.dur = Math.max(0.05, ...B.moves.map((m) => (m.y1 > m.y0 ? dropTime(m.y1 - m.y0) + HOP_S : 0)));
   } else if (B.kind === 'shuffle') {
     B.old = grid.flat().filter(Boolean); loose.push(...B.old);
     grid = B.to.map((row, y) => row.map((c, x) => (c ? piece(c, x, y, 0) : null)));
@@ -331,12 +327,10 @@ function stepBeat(B, u) {
     for (const p of B.dying) p.s = 1 - 0.82 * u * u;   // the cabinet's pop: shrunk ease-in to 0.18, then gone
     for (const p of B.born) p.s = u < 0.6 ? (u / 0.6) * 1.25 : 1.25 - 0.25 * ((u - 0.6) / 0.4);
   } else if (B.kind === 'fall') {
-    const t = u * B.dur;
+    const k = DROP(u);   // every stone of a fall in the same 380 ms, landing with the cabinet's little bounce
     for (const m of B.moves) {
       const d = m.y1 - m.y0; if (d <= 0) continue;
-      const T1 = dropTime(d), f = Math.min(1, t / T1), h = t > T1 ? Math.min(1, (t - T1) / HOP_S) : 0;
-      m.p.y = m.y0 + d * f * f - (h > 0 && h < 1 ? HOP * Math.min(1, d) * Math.sin(Math.PI * h) : 0);
-      m.p.spin = FALL_TURN * d * f; m.p.tilt = TUMBLE * Math.sin(Math.PI * f); m.p.tiltAxis = 'x';
+      m.p.y = m.y0 + d * k; m.p.spin = FALL_TURN * d * Math.min(1, k); m.p.tilt = TUMBLE * Math.sin(Math.PI * u); m.p.tiltAxis = 'x';
     }
   } else if (B.kind === 'shuffle') {
     for (const p of B.old) p.s = Math.max(0, 1 - u * 2.2);
@@ -505,11 +499,12 @@ function drawMenu() {
   });
 }
 
-// the page calls this from its frame step with its clock in seconds
+// the page calls this from its frame step with its clock in milliseconds (the rAF time, as __mojStep has it); a frame's
+// step is held to a tenth of a second, so a stalled tab does not burn the fire in one stride
 let lastT = null;
 function stepMatch3Board(t) {
   if (lastT === null) lastT = t;
-  const dt = Math.min(0.1, Math.max(0, t - lastT));
+  const dt = Math.min(0.1, Math.max(0, (t - lastT) / 1000));
   lastT = t; now += dt;
   if (phase === 'wait') { if (!m3Hosted || (waited += dt) > 1.5) begin({}); }
   else if (phase === 'menu') { /* the title: the board at rest behind it */ }

@@ -23,10 +23,11 @@ laboratory room and the saga's map on the World page are still to come; entries 
   - Hosted in the play shell like any arena: ready, init, and an outcome envelope that names the contract version.
   - A stone rests at its own turn and turns only while it moves (a quarter turn a swap, a little a cell it falls); the
     camera and the pick hold still, so a board at rest draws the same frame after frame.
-  - The swap, its reject and the pop keep the pixel cabinet's tuning (`pixelizer/philosophers-stone-shell.js`): a 200 ms
-    slide and a beat after it, a 300 ms pop. A fall is gravity's: every stone starts at rest under one pull, so a drop
-    of d cells lands in half a second times the root of d, the long drops after the short, each with one small hop.
-    Only a stone that moves turns about its c axis (a half turn a swap) and tumbles across its path, upright again as it
+  - The beats keep the pixel cabinet's tuning (`pixelizer/philosophers-stone-shell.js`): a 200 ms swap slide and a beat
+    after it, a 300 ms pop, and every fall in the same 380 ms on its curve, landing with a little bounce. The board's
+    clock is the page's frame clock read in milliseconds, a frame's step held to a tenth of a second, so a beat and
+    the trial's fire run in real seconds at any frame rate (pinned by a live test that stamps each frame a sixtieth
+    of a second). Only a stone that moves turns about its c axis (a half turn a swap) and tumbles across its path, upright again as it
     lands; the rest of the board holds still.
   - `menu: true` (standalone): a title menu of the three modes, the saga, free play and the Alchemist's Trial as the
     pixel cabinet plays it (against the clock until the fire goes out; the fire burns as a gauge under the goal and, as

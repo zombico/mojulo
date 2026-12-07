@@ -106,7 +106,7 @@ exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > marks emits byte-identically 1`] = `"4616509d408988e9383d0232407fbf01485f7a2edc34b34c1c9cbb76af32ecb4"`;
 
-exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > match3 emits byte-identically 1`] = `"254c828848d4ad34de8827373aeba858f68cb73f0ec9e82e66e40d8b49d7c747"`;
+exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > match3 emits byte-identically 1`] = `"ec841b507c384c65176e0b7ed7a709996f6f38bcd490bef56cb541ccff4a9a45"`;
 
 exports[`emitThreeWorld characterization (byte-level pin over the fixture matrix) > meet emits byte-identically 1`] = `"df665dbdca5fb9e72b0c3e6ce13c478abbc4a6f85d04955c3822f85236ef5a9c"`;
 
