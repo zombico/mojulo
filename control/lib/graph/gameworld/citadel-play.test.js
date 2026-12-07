@@ -25,7 +25,9 @@ describe('the citadel played through', () => {
     // (a stand-in in the stored hero's place, its blade in hand and on its back)
     const figures = Object.fromEntries(Object.entries(m.figures).map(([k, f]) => { if (!f.heroRef) return [k, f]; const { heroRef: _r, ...rest } = f; return [k, { ...rest, hero: { cast: 'male', gear: k.includes('sheath') ? { back: { item: 'sword' } } : { right: { item: 'sword' } } } }]; }));
     const { payload } = await resolveWorldScene({ ref: 'lv', manifest: { ...m, figures } }, {});
-    const basic = playLevel(payload, { player: 'basic', seconds: 400 }), still = playLevel(payload, { player: 'still', seconds: 20 });
+    // (600 s: the kit found above is fallen-angel's, whose ground is at nine tenths, feel/cards.js; the floor player wins
+    // the citadel in about 425 s at that pace)
+    const basic = playLevel(payload, { player: 'basic', seconds: 600 }), still = playLevel(payload, { player: 'still', seconds: 20 });
     expect(basic.won, basic.reason).toBe(true);
     expect(basic.foes.length).toBe(L.laid.flatMap((t) => t.placed.flat()).length);
     expect(basic.foes.every((f) => f.hp === 0)).toBe(true);
