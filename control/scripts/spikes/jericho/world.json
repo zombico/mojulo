@@ -1,6 +1,6 @@
 {
   "id": "hidden-jericho",
-  "name": "Hidden Jericho",
+  "name": "Steel Serpents",
   "ui": {
     "theme": {
       "from": "night-op"
@@ -22,7 +22,7 @@
     "hangar-dock": {
       "name": "The hangar dock",
       "opening": {
-        "title": "Hidden Jericho",
+        "title": "Steel Serpents",
         "kicker": "US Atlantic seaboard · 300 km off the coast of Maine",
         "chapter": {
           "label": "Prologue",
@@ -278,88 +278,83 @@
             "colour": "#d9a441"
           }
         },
-        "calls": [
+        "lines": [
           {
-            "id": "lesson-sight",
+            "id": "go-stair",
+            "who": "chandler",
             "on": {
               "begin": 1
             },
-            "after": 1.5,
-            "from": "chandler",
-            "lines": [
-              {
-                "id": "ls-sight-1",
-                "who": "chandler",
-                "text": "[Chandler: Watch their eyes. A guard sees what's in front of him, not behind. Your radar shows where they look.]"
-              },
-              {
-                "id": "ls-sight-2",
-                "who": "chandler",
-                "text": "[Chandler: Crouch behind the crates and they won't see you over them. C to crouch.]"
-              }
-            ]
+            "after": 1,
+            "text": "The cliff stair is at the back of the head quay. Your card opens it."
           },
           {
-            "id": "lesson-dart",
+            "id": "sight-1",
+            "who": "chandler",
+            "on": {
+              "begin": 1
+            },
+            "after": 7,
+            "text": "Watch their eyes. A guard sees what's in front of him, not behind. Your radar shows where they look."
+          },
+          {
+            "id": "sight-2",
+            "who": "chandler",
+            "on": {
+              "begin": 1
+            },
+            "after": 14,
+            "text": "Keep low behind the crates and they won't see you over them. C to crouch."
+          },
+          {
+            "id": "dart-1",
+            "who": "chandler",
+            "on": {
+              "begin": 1
+            },
+            "after": 24,
+            "text": "The sentry by the stair won't move. Put him to sleep with a dart, or come up behind him and take him down: E."
+          },
+          {
+            "id": "dart-2",
+            "who": "chandler",
             "on": {
               "begin": 1
             },
             "after": 30,
-            "from": "chandler",
-            "lines": [
-              {
-                "id": "ls-dart-1",
-                "who": "chandler",
-                "text": "[Chandler: The sentry by the stair won't move. Put him to sleep with a dart, or come up behind him and take him down: E.]"
-              },
-              {
-                "id": "ls-dart-2",
-                "who": "chandler",
-                "text": "[Chandler: Drag a sleeping guard out of sight. If his friends find him, they'll know.]"
-              }
-            ]
+            "text": "The darts are non-lethal. Drag a sleeping guard out of sight: if his friends find him, they'll know."
+          },
+          {
+            "id": "reflex",
+            "who": "chandler",
+            "on": {
+              "event": "alarm:reflex"
+            },
+            "text": "He sees you. Put him down, now."
           },
           {
             "id": "spotted",
+            "who": "chandler",
             "on": {
               "event": "alarm:spotted"
             },
-            "from": "chandler",
-            "lines": [
-              {
-                "id": "al-1",
-                "who": "chandler",
-                "text": "[Chandler: He saw something. Get out of his sight before he's sure.]"
-              }
-            ]
+            "text": "He saw something. Get out of his sight before he's sure."
           },
           {
             "id": "alert",
+            "who": "chandler",
             "on": {
               "event": "alarm:found"
             },
-            "from": "chandler",
-            "lines": [
-              {
-                "id": "al-2",
-                "who": "chandler",
-                "text": "[Chandler: You've been made. Break their line of sight and hide until they give up.]"
-              }
-            ]
+            "text": "You've been made. Break their line of sight and hide until they give up."
           },
           {
             "id": "stood-down",
+            "who": "chandler",
             "on": {
               "event": "alarm:clear"
             },
-            "from": "chandler",
-            "lines": [
-              {
-                "id": "al-3",
-                "who": "chandler",
-                "text": "[Chandler: They've stood down. Carry on, quieter this time.]"
-              }
-            ]
+            "text": "They've stood down. Carry on, quieter this time."
           }
         ]
       },
@@ -402,64 +397,13 @@
             {
               "line": {
                 "who": "coral",
-                "say": "... This is Coral. The boat's tied up in the sea pen."
+                "say": "... This is Coral. I'm in."
               }
             },
             {
               "line": {
                 "who": "chandler",
-                "say": "Good. One more time, then: you're here to test the base's security. Get in, get through, don't get caught."
-              }
-            },
-            {
-              "line": {
-                "who": "coral",
-                "say": "Non-lethal rounds only."
-              }
-            },
-            {
-              "line": {
-                "who": "chandler",
-                "say": "Darts and your hands. Nobody gets hurt."
-              }
-            },
-            {
-              "line": {
-                "who": "chandler",
-                "say": "There's been a change, from high up. The package they loaded with you: open it."
-              }
-            },
-            {
-              "line": {
-                "who": "coral",
-                "say": "... It's a keycard."
-              }
-            },
-            {
-              "line": {
-                "who": "chandler",
-                "say": "Orders from Commander Krait himself: put that card in each of the three research terminals."
-              }
-            },
-            {
-              "line": {
-                "who": "coral",
-                "say": "And the way in?"
-              }
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "quay-patrol"
-                ]
-              },
-              "for": 3
-            },
-            {
-              "line": {
-                "who": "chandler",
-                "say": "The cliff stair, at the back of the head quay. Your card opens it. Get there unseen."
+                "say": "Good. Get through without being seen, and nobody gets hurt. I'll talk you through it."
               }
             },
             {
@@ -469,7 +413,7 @@
                   "hero"
                 ]
               },
-              "for": 1.5
+              "for": 1
             },
             {
               "line": {
@@ -507,11 +451,23 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: The card reads. The stair is open.]"
+                "say": "The card works."
               }
             },
             {
-              "wait": 1
+              "line": {
+                "who": "chandler",
+                "say": "That card came with orders from Commander Krait himself: put it in each of the three research terminals."
+              }
+            },
+            {
+              "line": {
+                "who": "chandler",
+                "say": "The stair takes you up to the cliff yard. The research wing is past it."
+              }
+            },
+            {
+              "wait": 0.5
             }
           ]
         }
@@ -520,7 +476,7 @@
     "cliff-yard": {
       "name": "The cliff yard",
       "opening": {
-        "title": "Hidden Jericho",
+        "title": "Steel Serpents",
         "chapter": {
           "label": "Prologue",
           "name": "The cliff yard"
@@ -1161,7 +1117,7 @@
     "research-wing": {
       "name": "The research wing",
       "opening": {
-        "title": "Hidden Jericho",
+        "title": "Steel Serpents",
         "chapter": {
           "label": "Prologue",
           "name": "The research wing"
@@ -1486,7 +1442,7 @@
     "prototype-bay-1": {
       "name": "Prototype bay 1",
       "opening": {
-        "title": "Hidden Jericho",
+        "title": "Steel Serpents",
         "chapter": {
           "label": "Prologue",
           "name": "Prototype bay 1"
@@ -1836,7 +1792,7 @@
     "prototype-bay-2": {
       "name": "Prototype bay 2",
       "opening": {
-        "title": "Hidden Jericho",
+        "title": "Steel Serpents",
         "chapter": {
           "label": "Prologue",
           "name": "Prototype bay 2"
@@ -2210,7 +2166,7 @@
     "engineering-lab": {
       "name": "The engineering lab",
       "opening": {
-        "title": "Hidden Jericho",
+        "title": "Steel Serpents",
         "chapter": {
           "label": "Prologue",
           "name": "The engineering lab"
@@ -3520,7 +3476,7 @@
     "aftermath": {
       "name": "The walker bay",
       "opening": {
-        "title": "Hidden Jericho",
+        "title": "Steel Serpents",
         "chapter": {
           "label": "Prologue",
           "name": "The walker bay"
@@ -3541,7 +3497,7 @@
           {
             "act": "scene-end:aftermath",
             "text": "The walker bay",
-            "where": "Hidden Jericho"
+            "where": "Under the fortress"
           }
         ],
         "ground": {
@@ -4369,10 +4325,57 @@
   },
   "music": {
     "direction": {
-      "style": "field"
+      "style": "field",
+      "cast": {
+        "ground": "viola-3",
+        "lead": [
+          "clarinet-3",
+          "french-horn-3"
+        ],
+        "brass": "french-horn-3",
+        "pad": "violin-3",
+        "colour": "viola-3",
+        "motion": "violin-3"
+      }
     },
     "cues": {
-      "level:aftermath": "tension"
+      "menu": {
+        "mood": "tension"
+      },
+      "level:hangar-dock": {
+        "mood": "tension"
+      },
+      "level:cliff-yard": {
+        "mood": "tension"
+      },
+      "level:research-wing": {
+        "mood": "tension"
+      },
+      "level:prototype-bay-1": {
+        "mood": "tension"
+      },
+      "level:prototype-bay-2": {
+        "mood": "tension"
+      },
+      "level:engineering-lab": {
+        "mood": "tension"
+      },
+      "level:aftermath": {
+        "mood": "expedition",
+        "seed": 41,
+        "cast": {
+          "ground": "viola-3",
+          "lead": [
+            "clarinet-3",
+            "french-horn-3"
+          ],
+          "brass": "french-horn-3",
+          "pad": "violin-3",
+          "colour": "viola-3",
+          "motion": "violin-3",
+          "kit": "orchestral-perc"
+        }
+      }
     }
   },
   "credits": {
