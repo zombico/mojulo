@@ -78,6 +78,19 @@ describe('KO and kill', () => {
     expect(w.byId.p.kos).toBe(1);
   });
 
+  it('a sleeper struck or darted again is not hurt; a round still kills it', () => {
+    const w = world();
+    hit(w, { to: 'g', hurt: 30, dealt: 200, head: true, shot: true }); run(w, 40);
+    let g = hit(w, { to: 'g', hurt: 16 });
+    expect(g.ko).toBeTruthy(); expect(g.body.hp).toBe(100);
+    g = hit(w, { to: 'g', hurt: 30, dealt: 100, shot: true });
+    expect(g.body.hp).toBe(100);
+    const w2 = world({ slot: GUN });
+    w2.byId.g.ko = { t0: 0, by: 'p', how: 'blow' }; w2.byId.g.downed = true;
+    g = hit(w2, { to: 'g', hurt: 25, shot: true });
+    expect(g.body.hp).toBe(75);
+  });
+
   it('a stun not enough to knock out is shaken off', () => {
     const w = world(), g = hit(w, { to: 'g', hurt: 1 });
     run(w, 60 * 3);

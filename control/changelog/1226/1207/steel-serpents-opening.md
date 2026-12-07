@@ -25,3 +25,7 @@
 - A score's `loudness` (the LUFS its render is normalized to; a cue's, or the music direction's for every cue): Steel
   Serpents' score at -25, 5 dB under the stock, its chapters and menu on the shocks and phrygian of `betrayal`.
 - Steel Serpents' radio teaches the dart's aim: the right mouse held, then the click.
+- The infiltration yard's fists stun 3 a point they hurt (`knockout: { melee: 3 }`): a jab alone staggers a guard, a
+  whole one-two-hook knocks it out (at 30 a point, the default for a jab's 1, the yard's jab of 8 knocked out alone).
+- A sleeper struck or darted again is not hurt (knockout.js): a body asleep is no more than asleep, beaten or not; a
+  gun's round still kills it.

@@ -140,7 +140,8 @@ export function infiltrationRoom(G, { refs = {}, cast = 'male', vault = null, ro
     takedown: { clip: 'mv_fist_hook_still' },
     // (two ways down, knockout.js: its blows, its takedown and its sleep darts knock out, a guard asleep where it lies until a
     // teammate that sees it wakes it; the action drags a sleeper out of sight; its handgun's rounds kill)
-    knockout: true,
+    // (a blow stuns 3 a point it would have hurt: the jab's 8 stuns 24, so a whole one-two-hook (8, 9.6, 16) knocks out)
+    knockout: { melee: 3 },
     // (the radar reads the yard: 30 m to its rim)
     radarRange: 30,
     freeRun: { on: 'push', ...(vault ? { clipH: VAULT_CLIP_H } : {}) },
