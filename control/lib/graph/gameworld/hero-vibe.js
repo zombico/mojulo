@@ -4,7 +4,7 @@
  *
  *   motion: {
  *     vibe?:  ['cocky', 'light'],                 // words people say about how someone moves (VIBES)
- *     axes?:  { energy, weight, poise, confidence, reach, base },   // the same, as amounts −1 … 1 (0 = neutral); an axis stated here wins
+ *     axes?:  { energy, weight, poise, confidence, reach, base, arms, pitch },   // the same, as amounts −1 … 1 (0 = neutral); an axis stated here wins
  *     from?:  { ref, rev },                       // the base revision this motion branched from (hero-base.js)
  *     clips?: { <name>: { seconds, keys } },      // custom clips, in the hero door's pose words, from the baseline
  *   }
@@ -32,6 +32,7 @@ export const AXES = Object.freeze({
   reach: 'short ↔ long: how far the legs open and how much ground a stride takes, in the run above all; an evocative read (an athlete\'s bound), not a measured one',
   base: 'narrow ↔ broad: how far apart the feet land, the walk\'s and the run\'s (a runner\'s one line, a fighter\'s or an armoured body\'s broad base)',
   arms: 'tight ↔ loose: how far the arms swing, the run\'s above all (a distance runner\'s compact carry, close to the ribs, against a sprinter\'s full pump)',
+  pitch: 'upright ↔ driven: how far the trunk is pitched into the run (a runner\'s upright carriage against a fighter\'s charge, the chest down over the lead foot); the walk is its own',
 });
 
 /** Words for how someone moves, each a vector over the axes. A creator's own word that is not here goes to the brief. */
@@ -68,6 +69,8 @@ export const VIBES = Object.freeze({
   broad:     { base: 1 },
   // (a distance runner's carry: the arms close, swung short, the run's ground taken by the legs)
   compact:   { arms: -0.8 },
+  // (a fighter's charge: the trunk pitched into the run, near thirty degrees, the chest over the lead foot)
+  driven:    { pitch: 1 },
 });
 
 /** The dials' ranges, so no axis pushes one past what the gait can hold: [min, max] (seconds are per gait, below). */
@@ -117,6 +120,12 @@ export const AXIS_SPANS = Object.freeze({
     walk:   { armSwing: 12 },
     jog:    { armSwing: 24 },
     sprint: { armSwing: 34 },
+  },
+  // (the trunk's pitch into the run alone, the `tilt` (heroLocomotion's hinge): at 1 an energetic jog's 14° doubles to 28°,
+  // a stylish fighter's charge (Lucien's run in Fallen Angel's first build), the sprint's 22° to 26°; the walk keeps its own)
+  pitch: {
+    jog:    { tilt: 14 },
+    sprint: { tilt: 4 },
   },
   reach: {
     walk:   { strideLength: 0.08 },
@@ -217,8 +226,9 @@ export function resolveMotion(M, { scale = 1 } = {}) {
   const motion = {};
   if (felt) for (const g of ['walk', 'jog', 'sprint']) {
     const own = {};
-    for (const dial of new Set(Object.keys(AXES).flatMap((k) => Object.keys(AXIS_SPANS[k][g])))) {
-      const delta = Object.keys(AXES).reduce((s, k) => s + axes[k] * (AXIS_SPANS[k][g][dial] ?? 0), 0);
+    // (an axis that leaves a gait alone names none: `pitch` the walk)
+    for (const dial of new Set(Object.keys(AXES).flatMap((k) => Object.keys(AXIS_SPANS[k][g] ?? {})))) {
+      const delta = Object.keys(AXES).reduce((s, k) => s + axes[k] * (AXIS_SPANS[k][g]?.[dial] ?? 0), 0);
       if (!delta) continue;
       const v = r4(clamp(GAIT_BASE[g][dial] + delta, dial === 'seconds' ? SECONDS[g] : RANGE[dial]));
       if (v !== r4(GAIT_BASE[g][dial])) own[dial] = k !== 1 && GAIT_LENGTHS.includes(dial) ? r4(v * k) : v;

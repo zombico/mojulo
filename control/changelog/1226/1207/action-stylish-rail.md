@@ -40,3 +40,10 @@
   a second while transformed (`STYLISH_HALO`, `gameworld/style-meter.js`). The hero transforms after about 30 blows,
   where it took 50, and stays transformed 10 s on three stocks and about 13 s on a full gauge, where it was 7.5 s. A world
   that writes its own meter keeps the runtime's defaults under its own numbers.
+- **A run pitched into the charge (`pitch`, a motion axis; the vibe word `driven`).** A hero's motion takes a new axis,
+  from upright to driven: how far the trunk leans into the run. At 1 an energetic jog's 14° doubles to 28° and the
+  sprint's 22° becomes 26°; the walk is its own (`gameworld/hero-vibe.js`). Lucien's run in Fallen Angel's first build
+  leaned about 28° (its clip measured off that build's page), where a vibe could give at most 14°: his motion now reads
+  `driven` (the worked example, `docs/examples/fallen-angel`). A hero that does not say it is as it was.
+- **Fallen Angel moves at nine tenths.** The feel card's ground is walk 1.98, run 6.3 and sprint 8.55 m/s, where it was
+  2.2, 7 and 9.5 (`gameworld/feel/cards.js`); the strings, the jump and the air are unchanged.

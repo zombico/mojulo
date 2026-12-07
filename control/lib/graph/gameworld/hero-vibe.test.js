@@ -46,6 +46,16 @@ describe('the hero\'s motion, by vibe', () => {
     expect(R.reasons).toContain('confidence: stated -0.5, over the vibe\'s 0.8');
   });
 
+  it('driven pitches the trunk into the run and the sprint, and leaves the walk as it was', () => {
+    const base = resolveMotion({ vibe: ['spirited'] }), driven = resolveMotion({ vibe: ['spirited', 'driven'] });
+    expect(driven.axes.pitch).toBe(1);
+    expect(at(driven, 'jog', 'tilt') - at(base, 'jog', 'tilt')).toBe(AXIS_SPANS.pitch.jog.tilt);
+    expect(at(driven, 'sprint', 'tilt')).toBeGreaterThan(at(base, 'sprint', 'tilt'));
+    expect(driven.motion.walk).toEqual(base.motion.walk);
+    expect(driven.errors).toEqual([]);
+    expect(validateHeroMotion(driven.motion)).toEqual([]);
+  });
+
   it('each axis moves its dials in the documented direction across −1 … 1 (the axis ends read as opposites)', () => {
     for (const k of Object.keys(AXES)) {
       const lo = resolveMotion({ axes: { [k]: -1 } }), hi = resolveMotion({ axes: { [k]: 1 } });
