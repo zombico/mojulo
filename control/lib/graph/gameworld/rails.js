@@ -145,7 +145,7 @@ export const GENERIC_GOALS = Object.freeze(['reach', 'survive', 'avoid']);
 export const RAILS = Object.freeze({
   // ── on foot: the house titles (each a feel template) ──
   'fallen-angel': row({ name: 'Fallen Angel', like: 'stylish action: long sword strings, launchers and air combos, guns between',
-    handles: row({ pole: 'fallen-angel', genres: list(['stylish-action']) }), sizes: list(['designed']), level1: 'a level: a gate court, a great hall, a long gallery, a sanctum and its boss' }),
+    handles: row({ pole: 'fallen-angel', genres: list(['stylish-action']) }), sizes: list(['designed']), level1: 'two levels: a gothic town at night fought down its main street to the warden on its square, then through the church door the cathedral and its knight' }),
   'ebon-spirits': row({ name: 'Ebon Spirits', like: 'deliberate action: committed blows, a roll, the guard, room after room',
     handles: row({ pole: 'ebon-spirits', genres: list(['dungeon-crawler', 'survival-horror']) }), sizes: list(['designed']), level1: 'a level: rooms to the exit, loot and hazards on the way' }),
   // its game is CERES (artesia.js): the world of Ceres a chain of regions, each its own light, each opened by the dragon

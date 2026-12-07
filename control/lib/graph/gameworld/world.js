@@ -264,7 +264,8 @@ import { readMounts } from '../worlds/mount-units.js';
 import { validateAirspace, isSpace } from '../skyscape/airspace.js';
 import { MAP_FORMS } from '../skyscape/map.js';
 import { FRAME_FIELDS } from '../assault-frame/field.js';
-import { readGeotown } from '../geotown/read.js';
+import { readGeotown, GEOTOWN_ROUTES } from '../geotown/read.js';
+import { TOWN_PLACES } from './task-read.js';
 import { readGeocity } from '../geocity/metro.js';
 import { readSideMap } from './side-map/zones.js';
 /** The uses a town level opens at their doors when it names none: a shop, the hall (an old town's church), a dwelling. */
@@ -764,7 +765,9 @@ export function readGameworld(W) {
       const Gl = L.goal, shape = `${at}.goal is { collect?: true | '<pickup word>', boss?: true | { win }, health?: true, guards?: true, escape?: true | 1…4, gauntlet?: { arenas } }, at least one`;
       if (W.quick !== undefined && W.quick !== null) throw new Error(`gameworld: ${at}.goal: a quick game's goal is quick.goal`);
       if (Gl.flight !== undefined) throw new Error(`gameworld: ${at}.goal.flight is an airspace level's goal (levels.<id>.airspace)`);
-      if (L.walk === undefined && (L.building === undefined || L.building?.ref !== undefined)) throw new Error(`gameworld: ${at}.goal is laid on a walk's stages or a building's rooms`);
+      // (a town walked down its main street takes its fights alone, `tasks`, laid at its places: town-places.js)
+      const townTasks = L.geotown !== undefined && Gl?.tasks !== undefined;
+      if (L.walk === undefined && !townTasks && (L.building === undefined || L.building?.ref !== undefined)) throw new Error(`gameworld: ${at}.goal is laid on a walk's stages or a building's rooms${L.geotown !== undefined ? ' (a town walked down its main street takes { tasks })' : ''}`);
       if (!isObj(Gl) || !Object.keys(Gl).length) throw new Error(`gameworld: ${shape}`);
       for (const k of Object.keys(Gl)) if (!LEVEL_GOAL_PARTS.includes(k)) throw new Error(`gameworld: ${at}.goal.${k} is not a level goal (${LEVEL_GOAL_PARTS.join(', ')})`);
       if (Gl.collect !== undefined && Gl.collect !== true && !(typeof Gl.collect === 'string' && /^[a-z][a-z-]{0,23}$/.test(Gl.collect))) throw new Error(`gameworld: ${at}.goal.collect is true (gems) or what lies along the way, one lower-case word (relic, coin, key…)`);
@@ -788,7 +791,11 @@ export function readGameworld(W) {
     // the hero's hp and the last one down ends the level
     if (L.goal?.tasks !== undefined) {
       const Gl = L.goal;
-      if (L.building === undefined || L.building?.ref !== undefined || L.building?.complex !== undefined) throw new Error(`gameworld: ${at}.goal.tasks are laid in a building's rooms (building: { use })`);
+      // (or at a town's places, walked down its main street: town-places.js TOWN_PLACES)
+      if (L.geotown !== undefined) {
+        if (L.geotown.route !== 'main') throw new Error(`gameworld: ${at}.goal.tasks are laid in a town walked down its main street (geotown.route: 'main')`);
+        for (const [k, T] of (Array.isArray(Gl.tasks) ? Gl.tasks : []).entries()) if (isObj(T) && typeof T.at === 'string' && !TOWN_PLACES[T.at]) throw new Error(`gameworld: ${at}.goal.tasks[${k}].at: a town's places are ${Object.keys(TOWN_PLACES).join(', ')} (not '${T.at}')`);
+      } else if (L.building === undefined || L.building?.ref !== undefined || L.building?.complex !== undefined) throw new Error(`gameworld: ${at}.goal.tasks are laid in a building's rooms (building: { use }) or a town's places (geotown, route 'main')`);
       for (const k of ['boss', 'health', 'escape', 'gauntlet']) if (Gl[k] !== undefined) throw new Error(`gameworld: ${at}.goal: its tasks own the hero's hp and end the level when the last is down: no ${k} beside them`);
       try { readTasks(Gl.tasks, { fights: W.fights ?? {}, at: `${at}.goal.tasks` }); } catch (e) { throw new Error(`gameworld: ${e.message}`); }
     }
@@ -959,8 +966,12 @@ export function readGameworld(W) {
       if (!isObj(L.geotown)) throw new Error(`gameworld: ${at}.geotown is { pattern?, streetscape?, segment? | neighbourhood?, evoke?, … } (the geocube kind's geotown)`);
       // (its `enter`: the uses whose doors open on a scene of their own, the nearest the walk of each; the town's own words
       // without it)
-      const { enter: En, ...town } = L.geotown;
+      const { enter: En, route: Ro, ...town } = L.geotown;
       if (En !== undefined && !(Array.isArray(En) && En.length <= 6 && En.every((u) => typeof u === 'string'))) throw new Error(`gameworld: ${at}.geotown.enter is the uses entered at their door (['shop', 'hall', 'dwelling'], the default: the nearest the walk of each), [] for none`);
+      // (its `route`: how it is walked, geotown/scene.js GEOTOWN_ROUTES: 'main', down its main street; absent, round its
+      // first block)
+      if (Ro !== undefined && !GEOTOWN_ROUTES.includes(Ro)) throw new Error(`gameworld: ${at}.geotown.route is how the town is walked: ${GEOTOWN_ROUTES.map((r) => `'${r}'`).join(', ')} (absent: round its first block)`);
+      if (Ro === 'main' && !(readGeotown(town).mains ?? []).length) throw new Error(`gameworld: ${at}.geotown.route 'main' walks the town down its main street: it has none (a neighbourhood that names one, or segment 'main-street')`);
       try { readGeotown(town); } catch (e) { throw new Error(`gameworld: ${at}.geotown: ${e.message.replace(/^geotown:\s*/, '')}`); }
     } else if (L.obstacles !== undefined) {
       // an obstacle course: a lane of slots a seed fills, run at speed (roll-course.js), sized for the world's hero
@@ -1374,8 +1385,8 @@ export function resolveLevel(world, id) {
   // generation unless the cube names its era (a town walked is drawn as form); the style's hour its light
   if (L.geotown) {
     const c0 = cubeInPalette(style.geocube ?? 'valley-morning', style.palette), c1 = typeof c0 === 'string' ? { from: c0 } : c0, cube = c1.era ? c1 : { ...c1, era: 'gen-7' };
-    const { enter = GEOTOWN_ENTER, ...spec } = L.geotown;
-    return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, geotown: { spec, cube, enter, ...skyOfStyle(style) } };
+    const { enter = GEOTOWN_ENTER, route, ...spec } = L.geotown;
+    return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, geotown: { spec, cube, enter, ...(route ? { route } : {}), ...skyOfStyle(style) } };
   }
   // an industrial level: its yard's words and its mission's, its seed the level's unless the mission names one
   if (L.industrial !== undefined) { const spec = readMission(L.mission ?? true, 'mission'); return { id, name: L.name ?? id, seed, style, built: null, ledger, level: null, town: null, industrial: { I: readIndustrial(L.industrial, `levels.${id}.industrial`), spec, seed: spec.seed ?? (seed >>> 0) } }; }

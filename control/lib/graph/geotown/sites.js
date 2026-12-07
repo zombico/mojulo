@@ -105,11 +105,22 @@ export function sitePlan(type, S, { L, D, R }) {
     const side = r3(cl(S.building.side * Lc, 1.5, 5)), plot = { w: Lc, d: Dc, setback: r3(cl(S.setback * Dc, 2, 6)), depth: r3(cl(S.building.deep * Dc, 14, 26)), sides: [side, side], path: 3, kind: 'church', at: [u0, v0] };
     parts.push({ cls: 'piazza', rect: rect(0, 0, L, v0) });
     if (u0 > 0) parts.push({ cls: 'piazza', rect: rect(0, v0, u0, D) }, { cls: 'piazza', rect: rect(u0 + Lc, v0, L, D) });
-    if (v0 >= 14) what.fountain = [r3(L / 2), r3(v0 / 2)];
+    // (a square with no fountain, `fountain: null`, keeps its middle open: the gothic town's)
+    if (v0 >= 14 && S.fountain) what.fountain = [r3(L / 2), r3(v0 / 2)];
     // (the tables: a row along each flank of the square's front, clear of the fountain and the church's path)
     const T = S.tables, tables = [];
     for (const u of [T.edge, L - T.edge]) for (let v = T.edge; v < v0 - T.edge + 1e-6; v += T.stride) if (!what.fountain || Math.hypot(u - what.fountain[0], v - what.fountain[1]) > S.fountain.r + 3) tables.push([r3(u), r3(v)]);
     what.tables = tables;
+    // (a square lit by its own LANTERNS, `lanterns: { stride, edge }`: a row down each flank outside its tables, a row
+    // along the church's side of the piazza, and a pair at the church's path; the gothic town's, whose fights end here)
+    const Ln = S.lanterns;
+    if (Ln) {
+      const at = [], door = L / 2;
+      for (const u of [Ln.edge, L - Ln.edge]) for (let v = Ln.stride / 2; v < v0 - Ln.edge - 1; v += Ln.stride) at.push([r3(u), r3(v)]);
+      for (let u = Ln.stride; u < L - Ln.stride + 1e-6; u += Ln.stride) if (Math.abs(u - door) > 4) at.push([r3(u), r3(v0 - Ln.edge)]);
+      at.push([r3(door - 2.6), r3(v0 - Ln.edge)], [r3(door + 2.6), r3(v0 - Ln.edge)]);
+      what.lanterns = at;
+    }
     return { parts, plot, what };
   }
   // a park: two paths across it, the lawn between them; a playground in one quarter, a pavilion in another
