@@ -291,7 +291,7 @@
               "begin": 2
             },
             "after": 24,
-            "text": "The sentry by the stair won't move. Put him to sleep with a dart, or come up behind him and take him down: E."
+            "text": "The sentry by the stair won't move. Hold the right mouse to aim, click to put him to sleep with a dart. Or come up behind him: E."
           },
           {
             "id": "dart-2",

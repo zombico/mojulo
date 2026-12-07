@@ -24,3 +24,4 @@
   the cliff yard keeps its rain.
 - A score's `loudness` (the LUFS its render is normalized to; a cue's, or the music direction's for every cue): Steel
   Serpents' score at -25, 5 dB under the stock, its chapters and menu on the shocks and phrygian of `betrayal`.
+- Steel Serpents' radio teaches the dart's aim: the right mouse held, then the click.
