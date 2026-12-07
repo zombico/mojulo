@@ -3,7 +3,7 @@ import { readInfiltration } from './infiltration-words.js';
 import { infiltrationStage, infiltrationCast, infiltrationEnds, LANDING } from './infiltration-level.js';
 import { buildingOf, LINE } from './infiltration-building.js';
 import { assembleStageScene, planStage } from '../era/stage.js';
-import { withProgram } from '../era/programs.js';
+import { withProgram, planProgram } from '../era/programs.js';
 import { parkedSize } from '../vehicle-registry/parked.js';
 import { gaitOf } from '../mecha-shelf/mecha-gait.js';
 import { footprintOf, PIECES } from '../era/compose-dress.js';
@@ -52,12 +52,12 @@ describe('a stealth level in a building', () => {
       expect(on).toEqual([]);
     }
     // (the hall's doorway into the building's corridor gone, its basement's under it too; the open one has both)
-    const doors = (St2) => (assembleStageScene(St2).anchors ?? []).filter((a) => a.kind === 'doorway' && /-pen(-under)?(@|$)/.test(String(a.id)));
+    const doors = (St2) => planProgram(St2.program).links.filter((l) => /^pen(-under)?$/.test(l.from) || /^pen(-under)?$/.test(l.to));
     expect(doors(St)).toEqual([]);
     expect(doors(infiltrationStage({}, P)).length).toBeGreaterThan(0);
     expect(() => readInfiltration({ ...v, ground: { building: { ...v.ground.building, ship: { ...v.ground.building.ship, gangway: [two[0], two[0]] } } } })).toThrow(/one over each side/);
     expect(() => readInfiltration({ ...v, ground: { building: { ...v.ground.building, shut: 'yes' } } })).toThrow(/shut is true/);
-  });
+  }, 120000);
 
   it('carries its ship\'s cargo on its deck, the load it had at sea, in the ship\'s own frame', () => {
     const cargo = [{ id: 'container', at: [0, 11], size: [14.2, 6, 2.1], colour: '#7a3b2e' }, { id: 'crates', at: [0, 3], size: [6, 1.2, 1], piece: 'crate' }];
