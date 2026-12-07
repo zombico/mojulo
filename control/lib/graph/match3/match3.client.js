@@ -193,6 +193,9 @@ const MODES = [
   { id: 'trial', name: 'The Alchemist\'s Trial', about: 'against the clock: each target crossed, a shorter fire' },
 ];
 let pick = Math.max(0, MODES.findIndex((m) => m.id === M3.mode)), menuHits = [];
+// the trial's fire burns only while a move can be made (the cabinet's clock pauses through a cascade), lit once the
+// opening banner has gone
+let fireWait = 0;
 let S = null, phase = MENU ? 'menu' : 'wait', waited = 0, lastParams = null, level = M3.level || 1, ended = null;
 const queue = [], seen = [];
 let beat = null, banner = null;
@@ -206,7 +209,7 @@ function begin(params) {
   } else {
     S = M3K.newGame(Number.isInteger(P.seed) ? P.seed : (M3.seed + plays * 7919) >>> 0, MODE === 'trial' ? { mode: 'timed' } : {});
   }
-  plays++; ended = null; phase = 'play'; queue.length = 0; beat = null; cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) };
+  plays++; fireWait = 1.4; ended = null; phase = 'play'; queue.length = 0; beat = null; cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) };
   gridFrom(S.grid);
   say(SAGA ? `LEVEL ${level}` : MODE === 'trial' ? 'THE TRIAL' : 'TRANSMUTE', '#ffe9a8', 1.4);
 }
@@ -224,10 +227,17 @@ function toMenu() {
 // (behind the title at first, a board dealt at rest)
 if (MENU) gridFrom(M3K.newGame(M3.seed).grid);
 
-// the beats' times (s): slow enough that each event of a chain is seen on its own (the swap, the run dissolving, the
-// fall, the board landed), a fall's time growing with the cells it drops as a weight's does
-const T = Object.freeze({ swap: 0.34, nope: 0.4, charge: 0.75, pop: 0.6, hold: 0.26, shuffle: 1.1 });
-const fallTime = (cells) => 0.28 + 0.22 * Math.sqrt(Math.max(0, cells)) + 0.07 * Math.max(0, cells);
+// the beats' times (s) and curves are the pixel cabinet's (pixelizer/philosophers-stone-shell.js: SWAP_SLIDE_MS 200 on
+// cubic-bezier(.4,0,.2,1), a 90 ms beat after it, POP_MS 300 ease-in, FALL_MS 380 for every fall on
+// cubic-bezier(.34,1.28,.5,1), its landing bounce; a reject 200 ms out and 200 back): the feel is tuned there
+const T = Object.freeze({ swap: 0.2, after: 0.09, nope: 0.4, charge: 0.24, pop: 0.3, fall: 0.38, shuffle: 0.6 });
+// a CSS cubic-bezier(x1, y1, x2, y2) as an easing of u in 0..1 (x solved by Newton's steps, then y)
+function bezier(x1, y1, x2, y2) {
+  const c = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+  const d = (a, b, t) => 3 * a * (1 - t) * (1 - t) + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t * t;
+  return (u) => { if (u <= 0) return 0; if (u >= 1) return 1; let t = u; for (let i = 0; i < 8; i++) { const e = c(x1, x2, t) - u, g = d(x1, x2, t); if (Math.abs(e) < 1e-5 || !g) break; t = Math.max(0, Math.min(1, t - e / g)); } return c(y1, y2, t); };
+}
+const SLIDE = bezier(0.4, 0, 0.2, 1), DROP = bezier(0.34, 1.28, 0.5, 1);
 // an action taken: the state moves at once, the board plays what changed
 function act(a) {
   if (phase !== 'play' || ended || beat || queue.length) return false;
@@ -242,12 +252,11 @@ function act(a) {
   const stoneSwap = a.type === 'swap' ? [a.a, a.b].some((c) => P.grid[c.y][c.x] && P.grid[c.y][c.x].kind === 'stone')
     : P.sel ? [P.sel, a].some((c) => P.grid[c.y][c.x] && P.grid[c.y][c.x].kind === 'stone') : false;
   if (stoneSwap) queue.push({ kind: 'charge', at: [a.a || P.sel, a.b || a].find((c) => P.grid[c.y][c.x].kind === 'stone'), dur: T.charge });
-  else queue.push({ kind: 'swap', a: a.a || P.sel, b: a.b || { x: a.x, y: a.y }, dur: T.swap });
+  else { queue.push({ kind: 'swap', a: a.a || P.sel, b: a.b || { x: a.x, y: a.y }, dur: T.swap }); queue.push({ kind: 'hold', dur: T.after }); }
   const passes = Math.floor((F.length - 1) / 2);
   for (let i = 0; i < passes; i++) {
     queue.push({ kind: 'pop', from: F[2 * i].grid, to: F[2 * i + 1].grid, chain: i, dur: T.pop });
-    queue.push({ kind: 'fall', from: F[2 * i + 1].grid, to: F[2 * i + 2].grid, dur: 0 });
-    queue.push({ kind: 'hold', dur: T.hold });   // the board seen landed before the next run dissolves
+    queue.push({ kind: 'fall', from: F[2 * i + 1].grid, to: F[2 * i + 2].grid, dur: T.fall });
   }
   if (F.length && (F.length - 1) % 2 === 1) queue.push({ kind: 'shuffle', to: F[F.length - 1].grid, dur: T.shuffle });
   if (outcome()) queue.push({ kind: 'end', dur: 0.01 });
@@ -282,18 +291,17 @@ function startBeat(B) {
     else if (B.chain >= 1) say(`CHAIN ×${B.chain + 1}`, '#ffe9a8', 0.9);
   } else if (B.kind === 'fall') {
     // each column: what survived drops in order to the bottom; the refill starts above the slab and falls in
-    B.moves = []; let most = 0;
+    B.moves = [];
     const next = Array.from({ length: H }, () => new Array(W).fill(null));
     for (let x = 0; x < W; x++) {
       const kept = [];
       for (let y = H - 1; y >= 0; y--) if (grid[y][x]) kept.push(grid[y][x]);
       let y1 = H - 1;
-      for (const p of kept) { B.moves.push({ p, y0: p.y, y1 }); most = Math.max(most, y1 - p.y); next[y1][x] = p; y1--; }
+      for (const p of kept) { B.moves.push({ p, y0: p.y, y1 }); next[y1][x] = p; y1--; }
       const n = y1 + 1;
-      for (let y = y1; y >= 0; y--) { const p = piece(B.to[y][x], x, y - n); B.moves.push({ p, y0: y - n, y1: y }); most = Math.max(most, n); next[y][x] = p; }
+      for (let y = y1; y >= 0; y--) { const p = piece(B.to[y][x], x, y - n); B.moves.push({ p, y0: y - n, y1: y }); next[y][x] = p; }
     }
     grid = next;
-    B.dur = fallTime(most);
   } else if (B.kind === 'shuffle') {
     B.old = grid.flat().filter(Boolean); loose.push(...B.old);
     grid = B.to.map((row, y) => row.map((c, x) => (c ? piece(c, x, y, 0) : null)));
@@ -302,20 +310,20 @@ function startBeat(B) {
 // a moving stone turns about its c axis (a swap a half turn, a fall a third of a half turn a cell) and tumbles across its
 // path, leaning into the move and back upright as it lands
 const SWAP_TURN = Math.PI, FALL_TURN = Math.PI / 3, TUMBLE = 0.55;
-const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u));
 function stepBeat(B, u) {
   if (B.kind === 'swap' || B.kind === 'nope') {
-    const k = B.kind === 'swap' ? ease(u) : 0.45 * Math.sin(Math.PI * u);
+    const k = B.kind === 'swap' ? SLIDE(u) : SLIDE(u < 0.5 ? 2 * u : 2 - 2 * u);   // a reject: out, and back
     const lean = TUMBLE * Math.sin(Math.PI * u) * (B.kind === 'swap' ? 1 : 0.5), across = B.a.x !== B.b.x ? 'z' : 'x';
     if (B.pa) { B.pa.x = B.a.x + (B.b.x - B.a.x) * k; B.pa.y = B.a.y + (B.b.y - B.a.y) * k; B.pa.spin = SWAP_TURN * k; B.pa.tilt = lean; B.pa.tiltAxis = across; }
     if (B.pb) { B.pb.x = B.b.x + (B.a.x - B.b.x) * k; B.pb.y = B.b.y + (B.a.y - B.b.y) * k; B.pb.spin = -SWAP_TURN * k; B.pb.tilt = -lean; B.pb.tiltAxis = across; }
   } else if (B.kind === 'charge') {
     if (B.p) { B.p.s = 1 + 0.35 * Math.sin(Math.PI * u); B.p.spin = 9 * u * u; }
   } else if (B.kind === 'pop') {
-    for (const p of B.dying) { p.s = Math.max(0, 1 - u * 1.15) * (1 + 0.25 * Math.sin(Math.PI * Math.min(1, u * 2))); p.spin = 6 * u; }
+    for (const p of B.dying) p.s = 1 - 0.82 * u * u;   // the cabinet's pop: shrunk ease-in to 0.18, then gone
     for (const p of B.born) p.s = u < 0.6 ? (u / 0.6) * 1.25 : 1.25 - 0.25 * ((u - 0.6) / 0.4);
   } else if (B.kind === 'fall') {
-    for (const m of B.moves) { const t = Math.min(1, u * (B.dur / fallTime(m.y1 - m.y0))); m.p.y = m.y0 + (m.y1 - m.y0) * t * t; m.p.spin = FALL_TURN * (m.y1 - m.y0) * t; m.p.tilt = TUMBLE * Math.sin(Math.PI * t); m.p.tiltAxis = 'x'; }
+    const k = DROP(u);
+    for (const m of B.moves) { m.p.y = m.y0 + (m.y1 - m.y0) * k; if (m.y1 > m.y0) { m.p.spin = FALL_TURN * (m.y1 - m.y0) * Math.min(1, k); m.p.tilt = TUMBLE * Math.sin(Math.PI * u); m.p.tiltAxis = 'x'; } }
   } else if (B.kind === 'shuffle') {
     for (const p of B.old) p.s = Math.max(0, 1 - u * 2.2);
     for (const row of grid) for (const p of row) if (p) p.s = Math.max(0, Math.min(1, (u - 0.45) / 0.55));
@@ -442,8 +450,24 @@ function draw() {
     : MODE === 'trial' ? [['time', Math.ceil((S.timeLeft || 0) / 1000)], ['target', S.target]] : [['moves', S.moves], ['chain', S.chain]];
   panel(OW - 16, 'right', right);
   text(goalLine(), OW / 2, narrow() ? 132 : 30, 15, 'rgba(240,230,200,0.9)', 'center', 700);
+  if (MODE === 'trial' && S.timeCap) drawFire();
   if (phase === 'over' && !m3Hosted) text((ended && ended.won && SAGA && level < M3.saga.levels ? 'tap or press Enter for the next level' : 'tap or press Enter to play again') + (MENU ? ' · Esc for the menu' : ''), OW / 2, OH - 26, 15, '#f4ecd6', 'center', 600);
   if (banner) outlined(banner.text, OW / 2, OH * 0.2, narrow() ? 28 : 42, banner.color);
+}
+
+// the trial's fire: a gauge of the time left, burning down from the right (ember red low, gold full), its seconds on it
+function drawFire() {
+  const nar = narrow(), pw = Math.min(230, Math.floor((OW - 44) / 2));
+  const w = nar ? OW - 40 : Math.max(180, Math.min(440, OW - 2 * (pw + 40))), h = 18, x = (OW - w) / 2, y = nar ? 150 : 50;
+  const f = Math.max(0, Math.min(1, (S.timeLeft || 0) / S.timeCap)), low = f < 0.25;
+  m3g.fillStyle = 'rgba(8,10,16,0.8)'; m3g.fillRect(x - 3, y - 3, w + 6, h + 6);
+  m3g.strokeStyle = '#8a6d2c'; m3g.lineWidth = 1.5; m3g.strokeRect(x - 3, y - 3, w + 6, h + 6);
+  if (f > 0) {
+    const g = m3g.createLinearGradient(x, 0, x + w * f, 0);
+    g.addColorStop(0, '#7a1406'); g.addColorStop(0.55, low ? '#d8320f' : '#e8641a'); g.addColorStop(1, low ? '#ff7a3a' : '#ffd36a');
+    m3g.fillStyle = g; m3g.fillRect(x, y, w * f, h);
+  }
+  text(`the fire · ${Math.ceil((S.timeLeft || 0) / 1000)}s`, x + w / 2, y + h / 2 + 1, 12, '#fff', 'center', 800);
 }
 
 // the title menu: a veil over the board, the name, a row a mode (tap one, or the arrows and Enter)
@@ -474,7 +498,8 @@ function stepMatch3Board(t) {
   else {
     if (!beat && queue.length) { beat = queue.shift(); beat.t = 0; startBeat(beat); }
     if (beat) { beat.t += dt; const u = Math.min(1, beat.t / Math.max(1e-3, beat.dur)); stepBeat(beat, u); if (u >= 1) { const B = beat; beat = null; endBeat(B); } }
-    if (MODE === 'trial' && phase === 'play' && !ended && S) { const before = S; S = M3K.step(S, { type: 'tick', dt: dt * 1000 }); if (S.over && !before.over && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 }); }
+    if (fireWait > 0) fireWait -= dt;
+    if (MODE === 'trial' && phase === 'play' && !ended && S && fireWait <= 0 && !beat && !queue.length) { const before = S; S = M3K.step(S, { type: 'tick', dt: dt * 1000 }); if (S.over && !before.over && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 }); }
     if (MODE === 'trial' && phase === 'play' && !ended && S && S.level >= reach && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 });
   }
   if (banner && (banner.left -= dt) <= 0) banner = null;

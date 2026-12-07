@@ -23,11 +23,14 @@ laboratory room and the saga's map on the World page are still to come; entries 
   - Hosted in the play shell like any arena: ready, init, and an outcome envelope that names the contract version.
   - A stone rests at its own turn and turns only while it moves (a quarter turn a swap, a little a cell it falls); the
     camera and the pick hold still, so a board at rest draws the same frame after frame.
-  - Each event of a chain is seen on its own: the swap, the run dissolving, the fall (its time growing with the cells it
-    drops, as a weight's does), and the board held landed a moment before the next run dissolves. A moving stone turns
-    about its c axis (a half turn a swap) and tumbles across its path, upright again as it lands.
+  - The beats keep the pixel cabinet's tuning (`pixelizer/philosophers-stone-shell.js`): a 200 ms swap slide and a beat
+    after it, a 300 ms pop, and every fall in the same 380 ms on its curve, landing with a little bounce. Only a stone
+    that moves turns about its c axis (a half turn a swap) and tumbles across its path, upright again as it lands; the
+    rest of the board holds still.
   - `menu: true` (standalone): a title menu of the three modes, the saga, free play and the Alchemist's Trial as the
-    pixel cabinet plays it (against the clock until the fire goes out); a menu button and Esc return to it. The board's
+    pixel cabinet plays it (against the clock until the fire goes out; the fire burns as a gauge under the goal and, as
+    the cabinet's clock does, is held while the level's banner shows and while a chain plays); a menu button and Esc
+    return to it. The board's
     data carries every reagent's stone, so a saga level of six reagents after one of five (and free play) draws them all.
   - The stones are lit as in a jeweller's light box: the crystal patch takes an optional `up` that turns its studio's
     softbox (`cryPatchSource({ up })`, absent not a byte), and the board faces it behind and above the slab, so a stone

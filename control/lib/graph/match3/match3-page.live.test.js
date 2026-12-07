@@ -62,7 +62,7 @@ describe('the match-3 board on the World page', () => {
       await new Promise((r) => setTimeout(r, 50));
     }
     const seen = await page.evaluate(() => window.__mojMatch3.seen);
-    expect(seen.slice(0, 3)).toEqual(['swap', 'pop', 'fall']);
+    expect(seen.filter((k) => k !== 'hold').slice(0, 3)).toEqual(['swap', 'pop', 'fall']);   // the cabinet's beat after a swap aside
     const P = await probe(page);
     expect(P.ready).toBe(true);
     expect(P.drawn).toBe(P.grid);
@@ -99,8 +99,9 @@ describe('the match-3 board on the World page', () => {
     await page.waitForFunction(() => window.__mojMatch3.ready, { timeout: 30000 });
     const T = await page.evaluate(() => ({ mode: window.__mojMatch3.mode, core: window.__mojMatch3.state.mode, left: window.__mojMatch3.state.timeLeft }));
     expect(T).toMatchObject({ mode: 'trial', core: 'timed' });
-    await new Promise((r) => setTimeout(r, 600));
-    expect(await page.evaluate(() => window.__mojMatch3.state.timeLeft)).toBeLessThan(T.left);
+    // the fire is held while the level's banner shows and while the board plays a chain, as the cabinet's clock is
+    expect(await page.evaluate(() => window.__mojMatch3.state.timeLeft)).toBe(T.left);
+    await page.waitForFunction((left) => window.__mojMatch3.state.timeLeft < left, { timeout: 15000 }, T.left);
     // Esc back to the menu, and free play from it: every reagent of the six drawn
     await page.keyboard.press('Escape');
     expect(await page.evaluate(() => window.__mojMatch3.phase)).toBe('menu');
