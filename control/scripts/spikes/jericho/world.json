@@ -677,6 +677,7 @@
                 "h": 1.2
               }
             ],
+            "weather": "overcast",
             "wet": "wet",
             "ground": {
               "cliff": {
