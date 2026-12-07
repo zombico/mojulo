@@ -46,8 +46,10 @@ describe('a ship\'s deck', () => {
     expect(portRail(by - 2)).toBe(true);
     expect(G.colliders.some((c) => c.of === 'ship:rail' && c.min[0] > 0 && c.min[1] < by && c.max[1] > by)).toBe(true);
     expect(G.colliders.filter((c) => c.of === 'ship:gangway')).toHaveLength(2);
-    // (absent, the rail as it was)
-    expect(S.colliders.filter((c) => c.of === 'ship:rail').length).toBeLessThan(G.colliders.filter((c) => c.of === 'ship:rail').length);
+    // (absent, the rail as it was: whole at the brow on the side the gangway would go over; the opening is the gangway's,
+    // and its rails are never climbed nor gone over, climb: false, free-run.js)
+    expect(S.colliders.some((c) => c.of === 'ship:rail' && c.max[0] < 0 && c.min[1] < by && c.max[1] > by)).toBe(true);
+    expect(G.colliders.filter((c) => c.of === 'ship:rail' || c.of === 'ship:gangway').every((c) => c.climb === false && c.hold === false)).toBe(true);
   });
 
   it('lays its sea as a ship making way, the water reflecting the night', () => {

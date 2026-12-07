@@ -15,3 +15,12 @@
 - The score: subtle and military, with little bass. A light cast (viola under it, clarinet and soft horn leading,
   violin pads; no contrabass, harp or celesta), the stealth chapters and the menu on the dark, drumless `tension`, the
   walker bay on a minor march with an orchestral snare.
+- A ship's rails are never climbed nor gone over: a collider may say `climb: false` (the world keeps it, core.js), and
+  the free run never carries a body over it nor up it (free-run.js); a ship's deck rails and its gangway's are marked so.
+- A gangway's foot is kept clear: a built stage's dressing leaves out what stands where a moored ship's gangway comes down
+  onto the quay (infiltration-level.js `LANDING`), and the supply ship's brow is forward of its sea boat and davit, the
+  deck inboard of it open. The hangar dock's deck drops the old boat chapter's pipe run and crate line.
+- A built stage lays no ambience bed (its night or weather is outside): the stealth chapters' crickets and owl are gone,
+  the cliff yard keeps its rain.
+- A score's `loudness` (the LUFS its render is normalized to; a cue's, or the music direction's for every cue): Steel
+  Serpents' score at -25, 5 dB under the stock, its chapters and menu on the shocks and phrygian of `betrayal`.

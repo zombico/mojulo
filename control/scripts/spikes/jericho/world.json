@@ -185,37 +185,10 @@
               ],
               "gangway": {
                 "side": "starboard",
-                "at": -12,
+                "at": -6,
                 "reach": 3.2
               },
               "cargo": [
-                {
-                  "id": "pipe-run",
-                  "at": [
-                    0,
-                    -8
-                  ],
-                  "size": [
-                    14.6,
-                    0.6,
-                    0.35
-                  ],
-                  "z": 0.55,
-                  "colour": "#7b6a4f"
-                },
-                {
-                  "id": "crate-line",
-                  "at": [
-                    0,
-                    3
-                  ],
-                  "size": [
-                    14.4,
-                    1.2,
-                    1
-                  ],
-                  "colour": "#5f6b4a"
-                },
                 {
                   "id": "container",
                   "at": [
@@ -4345,29 +4318,30 @@
         "pad": "violin-3",
         "colour": "viola-3",
         "motion": "violin-3"
-      }
+      },
+      "loudness": -25
     },
     "cues": {
       "menu": {
-        "mood": "tension"
+        "mood": "betrayal"
       },
       "level:hangar-dock": {
-        "mood": "tension"
+        "mood": "betrayal"
       },
       "level:cliff-yard": {
-        "mood": "tension"
+        "mood": "betrayal"
       },
       "level:research-wing": {
-        "mood": "tension"
+        "mood": "betrayal"
       },
       "level:prototype-bay-1": {
-        "mood": "tension"
+        "mood": "betrayal"
       },
       "level:prototype-bay-2": {
-        "mood": "tension"
+        "mood": "betrayal"
       },
       "level:engineering-lab": {
-        "mood": "tension"
+        "mood": "betrayal"
       },
       "level:aftermath": {
         "mood": "expedition",

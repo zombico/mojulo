@@ -146,3 +146,14 @@ describe('suggestFieldScore', () => {
     expect(suggestFieldScore({ base: 'math' })).toBeNull();
   });
 });
+
+describe('a score\'s loudness', () => {
+  it('normalizes its render to the loudness it asks, quieter than the stock; refused out of range; absent, as it was', () => {
+    const spec = { mood: 'betrayal', seed: 7, game: 3 };
+    const stock = fieldCue(parseFieldSpec({ score: spec })), quiet = fieldCue(parseFieldSpec({ score: { ...spec, loudness: -25 } }));
+    expect(quiet.export.normalize.lufs).toBe(-25);
+    expect(stock.export.normalize.lufs).toBe(-20);
+    expect({ ...quiet, export: stock.export }).toEqual(stock);
+    expect(() => parseFieldSpec({ score: { ...spec, loudness: -6 } })).toThrow(/loudness/);
+  });
+});

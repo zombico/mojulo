@@ -83,7 +83,7 @@ export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = n
     for (const sd of [-1, 1]) {
       const xi = sd * w, xo = sd * (w + SHIP_DECK.out), O = G && G.side === sd ? [G.at - G.width / 2, G.at + G.width / 2] : null;
       const runs = O && O[1] > y && O[0] < y1 ? [[y, Math.max(y, O[0])], [Math.min(y1, O[1]), y1]].filter(([a, b]) => b - a > 1e-6) : [[y, y1]];
-      for (const [a, b] of runs) colliders.push({ min: [r2(Math.min(xi, xo)), r2(a), 0], max: [r2(Math.max(xi, xo)), r2(b), SHIP_DECK.rail], hold: false, of: 'ship:rail' });
+      for (const [a, b] of runs) colliders.push({ min: [r2(Math.min(xi, xo)), r2(a), 0], max: [r2(Math.max(xi, xo)), r2(b), SHIP_DECK.rail], hold: false, climb: false, of: 'ship:rail' });
     }
   }
   // THE GANGWAY: a steel brow from inside the rail's line out over the water `reach` metres, level with the deck: its
@@ -99,11 +99,11 @@ export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = n
       for (let i = 0; i < n; i++) { const x = lo + ((hi - lo) * i) / (n - 1); faces.push(...boxFaces([x - 0.025, y - 0.025, 0], [x + 0.025, y + 0.025, SHIP_DECK.rail], K.rail, 'ship:gangway')); }
       for (const z of [SHIP_DECK.rail, SHIP_DECK.rail / 2]) faces.push(...boxFaces([lo, y - 0.02, z - 0.03], [hi, y + 0.02, z + 0.01], K.rail, 'ship:gangway'));
     }
-    for (const [a, b] of [[ya - K.side, ya], [yb, yb + K.side]]) colliders.push({ min: [r2(sd > 0 ? h : lo), r2(a), 0], max: [r2(sd > 0 ? hi : -h), r2(b), SHIP_DECK.rail], hold: false, of: 'ship:gangway' });
+    for (const [a, b] of [[ya - K.side, ya], [yb, yb + K.side]]) colliders.push({ min: [r2(sd > 0 ? h : lo), r2(a), 0], max: [r2(sd > 0 ? hi : -h), r2(b), SHIP_DECK.rail], hold: false, climb: false, of: 'ship:gangway' });
   }
   // (the stern's rail across the transom, and the bow closed where the walk ends)
-  colliders.push({ min: [r2(-half(y0) - SHIP_DECK.out), r2(y0 - SHIP_DECK.out), 0], max: [r2(half(y0) + SHIP_DECK.out), r2(y0 + 0.12), SHIP_DECK.rail], hold: false, of: 'ship:rail' });
-  colliders.push({ min: [r2(-half(yEnd) - SHIP_DECK.out), r2(yEnd - 0.1), 0], max: [r2(half(yEnd) + SHIP_DECK.out), r2(yEnd + SHIP_DECK.out), SHIP_DECK.rail], hold: false, of: 'ship:rail' });
+  colliders.push({ min: [r2(-half(y0) - SHIP_DECK.out), r2(y0 - SHIP_DECK.out), 0], max: [r2(half(y0) + SHIP_DECK.out), r2(y0 + 0.12), SHIP_DECK.rail], hold: false, climb: false, of: 'ship:rail' });
+  colliders.push({ min: [r2(-half(yEnd) - SHIP_DECK.out), r2(yEnd - 0.1), 0], max: [r2(half(yEnd) + SHIP_DECK.out), r2(yEnd + SHIP_DECK.out), SHIP_DECK.rail], hold: false, climb: false, of: 'ship:rail' });
   // THE HOUSE and what stands on the deck: its lowest tier a wall to go round (its bridge's wings over the side decks are
   // walked under); a sea boat and its davit low, cover; a mast or a crane's post, thin, left to walk round by eye
   const sup = A.layout.find((l) => l.id === 'super'), SB = sup && BOAT_ODM[sup.sku]?.build;

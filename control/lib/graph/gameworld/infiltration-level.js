@@ -56,6 +56,7 @@ const MACHINE = Object.freeze({ reach: 12, aim: 0.55, fold: 3 });
 import { cloudBand } from '../matte-paint/sky.js';
 import { pieceFaces } from './stealth-dress.js';
 import { bakeStageLight } from '../era/stage.js';
+import { resolveProps } from '../era/compose-lay.js';
 import { INFILTRATION, readInfiltration } from './infiltration-words.js';
 
 export const INFILTRATION_TASK = 'obj';
@@ -146,6 +147,25 @@ function siteShipOf(P) {
   return { figure: D.figure, at: [at[0], at[1], r2(T.floor + D.at[2])], heading, deck,
     shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), ...(T.wells ? { dry: T.wells[0] } : {}), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
 }
+// A GANGWAY'S FOOT KEPT CLEAR: a built stage's dressing (compose-dress.js, laid once as its `props`: compose-lay.js)
+// leaves out what stands where a moored ship's gangway comes down onto the quay, LANDING metres out from its end and to
+// either side of it, so the way off the ship is a way and not a climb. A stage with props of its own, none, or no
+// gangway, as it was.
+export const LANDING = Object.freeze({ out: 4.5, side: 2.5 });
+function landingClear(recipe, deck) {
+  const G = (deck?.colliders ?? []).filter((c) => c.of === 'ship:gangway');
+  if (!G.length || !recipe || recipe.kind !== 'stage' || recipe.compose === undefined || recipe.props !== undefined) return recipe;
+  const mn = [Math.min(...G.map((c) => c.min[0])), Math.min(...G.map((c) => c.min[1]))], mx = [Math.max(...G.map((c) => c.max[0])), Math.max(...G.map((c) => c.max[1]))];
+  // (its long axis runs out from the ship: the end farther from the deck's rail line is the quay's)
+  const X = mx[0] - mn[0] >= mx[1] - mn[1], ax = X ? 0 : 1, sx = 1 - ax;
+  const rails = deck.colliders.filter((c) => c.of === 'ship:rail'), mid = rails.length ? (Math.min(...rails.map((c) => c.min[ax])) + Math.max(...rails.map((c) => c.max[ax]))) / 2 : (mn[ax] + mx[ax]) / 2;
+  const out = Math.abs(mx[ax] - mid) >= Math.abs(mn[ax] - mid) ? 1 : -1, end = out > 0 ? mx[ax] : mn[ax];
+  const lo = [0, 0], hi = [0, 0];
+  lo[ax] = Math.min(end, end + out * LANDING.out); hi[ax] = Math.max(end, end + out * LANDING.out);
+  lo[sx] = mn[sx] - LANDING.side; hi[sx] = mx[sx] + LANDING.side;
+  const props = (resolveProps(recipe).props ?? []).filter((it) => !(it.at && it.at[0] >= lo[0] && it.at[0] <= hi[0] && it.at[1] >= lo[1] && it.at[1] <= hi[1]));
+  return { ...recipe, props };
+}
 const SITE_SHIPS = new WeakMap();
 const siteShip = (P) => { if (!SITE_SHIPS.has(P)) SITE_SHIPS.set(P, siteShipOf(P)); return SITE_SHIPS.get(P); };
 
@@ -184,7 +204,10 @@ export function infiltrationStage(G, P0) {
   const P = onLand(P0);
   // (A SITE: the geocube's own recipe, built by it; nothing of ours drawn)
   // (a ship seen and never walked, `walked: false`: its sea under it, no deck laid on the stage: a scene takes it away whole)
-  if (P.site || P.building) { const Sh = siteShip(P), seen = (P.site?.ship ?? P.building?.ship)?.walked === false; return { ...P._site.recipe, title: 'infiltration', ...(Sh ? { shipSea: Sh.shipSea, ...(seen ? {} : { moored: Sh.deck }) } : {}) }; }
+  if (P.site || P.building) {
+    const Sh = siteShip(P), seen = (P.site?.ship ?? P.building?.ship)?.walked === false;
+    return { ...landingClear(P._site.recipe, Sh && !seen ? Sh.deck : null), title: 'infiltration', ...(Sh ? { shipSea: Sh.shipSea, ...(seen ? {} : { moored: Sh.deck }) } : {}) };
+  }
   const k = P.night ? NIGHT.dim : 1, faces = [], colliders = [];
   const Pn = P.pen ? penOf(P) : null, Bt = builtOf(P);
   const S = P.ship ? shipOf(P) : null;
