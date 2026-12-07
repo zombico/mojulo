@@ -27,7 +27,7 @@
  * own, and posts the OUTCOME: success when the saga's level is won or the trial reaches its level, fail when the moves
  * or the clock run out; the score, the moves, the stars and the level as stats. On its own it starts at once.
  */
-/* global M3, M3K, THREE, scene, camera, controls, wrap, __m3Patch */
+/* global M3, M3K, M3A, THREE, scene, camera, controls, wrap, __m3Patch */
 
 const MB = M3.board, CELL = MB.cell, O = MB.origin;
 const m3Hosted = window.parent !== window;
@@ -49,6 +49,31 @@ window.addEventListener('resize', fitOverlay);
 fitOverlay();
 controls.enabled = false;
 __ctrlOwnsCamera = true;   // the page's loop leaves the camera to the board
+
+// ── the sound: the cabinet's theme and its foley (M3A, the beats kernel), begun on the first press ─────────────
+// (hosted, the play shell owns a level's sound: the board plays none of its own)
+let m3Audio = null, m3Muted = false;
+function m3Sound() {
+  if (m3Hosted || typeof M3A === 'undefined') return null;
+  if (!m3Audio) {
+    const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
+    const ctx = new Ctx(), eng = M3A.kernel.createEngine(ctx, {});
+    eng.setMuted(m3Muted); eng.startAmbient(M3A.theme, M3A.patches);
+    m3Audio = { ctx, eng };
+  }
+  if (m3Audio.ctx.state === 'suspended') m3Audio.ctx.resume();
+  return m3Audio;
+}
+const heard = [];   // the cues played, in order (for probes)
+function sfx(id) { if (m3Audio && !m3Muted && M3A.sfx.cues[id]) { m3Audio.eng.playCue(M3A.sfx.cues[id]); if (heard.length < 64) heard.push(id); } }
+function setMuted(m) { m3Muted = m; if (m3Audio) m3Audio.eng.setMuted(m); if (muteBtn) { muteBtn.textContent = m ? 'sound off' : 'sound on'; muteBtn.setAttribute('aria-pressed', String(m)); } }
+let muteBtn = null;
+if (!m3Hosted && typeof M3A !== 'undefined') {
+  muteBtn = document.createElement('button');
+  muteBtn.style.cssText = `position:absolute;right:16px;bottom:16px;z-index:7;font:600 13px ${M3_FONT};color:#efe6cc;background:rgba(8,10,16,.7);border:1px solid #c9a227;border-radius:14px;padding:6px 14px;cursor:pointer`;
+  muteBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); m3Sound(); setMuted(!m3Muted); });
+  wrap.appendChild(muteBtn); setMuted(false);
+}
 
 // ── the slab ──────────────────────────────────────────────────────────────────────────────────
 const slab = new THREE.Group();
@@ -99,7 +124,10 @@ const picked = new THREE.Mesh(frameGeo, additive(0xffd76a, 0.95)); picked.visibl
 // ── the pieces: what is drawn where (the referee's grid as it plays out) ───────────────────────────
 const keyOf = (c) => (!c ? null : c.kind === 'stone' ? 'stone' : c.kind === 'line' || c.kind === 'area' ? `r${c.c}-${c.kind}` : `r${c.c}`);
 let pid = 0;
-const piece = (c, x, y, s = 1) => ({ id: pid++, key: keyOf(c), axis: c && c.axis, x, y, s, spin: 0 });
+// a stone rests at its own turn about its c axis and turns only while it moves (a swap, a fall): the move's spin is
+// folded into its rest when the move ends, so it never jumps and never idles
+const piece = (c, x, y, s = 1) => ({ id: pid, key: keyOf(c), axis: c && c.axis, x, y, s, rest: (pid++ * 2.399) % (Math.PI * 2), spin: 0 });
+const fold = (p) => { if (p) { p.rest = (p.rest + p.spin) % (Math.PI * 2); p.spin = 0; } };
 let grid = [];        // grid[y][x]: the piece in that niche (as the board stands between beats)
 let loose = [];       // pieces drawn outside the grid: the dying, the falling
 function gridFrom(g) { grid = g.map((row, y) => row.map((c, x) => (c ? piece(c, x, y) : null))); loose = []; }
@@ -108,7 +136,7 @@ function settleTo(g) {
   grid = g.map((row, y) => row.map((c, x) => {
     const p = grid[y] && grid[y][x];
     if (!c) return null;
-    if (p && p.key === keyOf(c)) { p.x = x; p.y = y; p.s = 1; p.spin = 0; p.axis = c.axis; return p; }
+    if (p && p.key === keyOf(c)) { p.x = x; p.y = y; p.s = 1; fold(p); p.axis = c.axis; return p; }
     return piece(c, x, y);
   }));
   loose = [];
@@ -130,7 +158,7 @@ function drawPieces() {
     // above the slab's top a refill grows in as it enters
     const s = p.s * Math.max(0, Math.min(1, p.y + 1));
     if (s <= 0.001) continue;
-    q4.setFromAxisAngle(M.axis, (p.id * 2.399) % (Math.PI * 2) + now * 0.35 + p.spin);
+    q4.setFromAxisAngle(M.axis, p.rest + p.spin);
     m4.compose(v3.set(px, py, pz), q4, s3.set(s, s, s));
     M.mesh.setMatrixAt(count[p.key]++, m4);
     if (p.key.endsWith('-line')) {
@@ -199,6 +227,7 @@ function outcome() {
 
 function startBeat(B) {
   seen.push(B.kind);
+  if (B.kind === 'swap') sfx('swap'); else if (B.kind === 'nope') sfx('invalid'); else if (B.kind === 'charge') sfx('stone'); else if (B.kind === 'shuffle') sfx('reshuffle');
   if (B.kind === 'swap' || B.kind === 'nope') {
     B.pa = grid[B.a.y][B.a.x]; B.pb = grid[B.b.y][B.b.x];
   } else if (B.kind === 'charge') {
@@ -211,6 +240,7 @@ function startBeat(B) {
       if (b && (!a || keyOf(b) !== keyOf(a))) { const p = piece(b, x, y, 0); B.born.push(p); grid[y][x] = p; }
     }
     const minted = B.born.map((p) => p.key).filter(Boolean);
+    sfx(minted.includes('stone') ? 'stone' : minted.some((k) => k.endsWith('-line') || k.endsWith('-area')) ? 'promote' : B.chain >= 1 ? 'cascade' : 'match');
     if (minted.includes('stone')) say('THE PHILOSOPHER\'S STONE', '#fff6c0', 1.6);
     else if (minted.some((k) => k.endsWith('-area'))) say('THE ATHANOR', '#ffc060', 1.2);
     else if (minted.some((k) => k.endsWith('-line'))) say('AQUA VITAE', '#9ff3ff', 1.2);
@@ -234,30 +264,31 @@ function startBeat(B) {
     grid = B.to.map((row, y) => row.map((c, x) => (c ? piece(c, x, y, 0) : null)));
   }
 }
+const SWAP_TURN = Math.PI / 2, FALL_TURN = Math.PI / 5;   // a swap a quarter turn; a fall a fifth of a half turn a cell
 const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u));
 function stepBeat(B, u) {
   if (B.kind === 'swap' || B.kind === 'nope') {
     const k = B.kind === 'swap' ? ease(u) : 0.45 * Math.sin(Math.PI * u);
-    if (B.pa) { B.pa.x = B.a.x + (B.b.x - B.a.x) * k; B.pa.y = B.a.y + (B.b.y - B.a.y) * k; }
-    if (B.pb) { B.pb.x = B.b.x + (B.a.x - B.b.x) * k; B.pb.y = B.b.y + (B.a.y - B.b.y) * k; }
+    if (B.pa) { B.pa.x = B.a.x + (B.b.x - B.a.x) * k; B.pa.y = B.a.y + (B.b.y - B.a.y) * k; B.pa.spin = SWAP_TURN * k; }
+    if (B.pb) { B.pb.x = B.b.x + (B.a.x - B.b.x) * k; B.pb.y = B.b.y + (B.a.y - B.b.y) * k; B.pb.spin = -SWAP_TURN * k; }
   } else if (B.kind === 'charge') {
     if (B.p) { B.p.s = 1 + 0.35 * Math.sin(Math.PI * u); B.p.spin = 9 * u * u; }
   } else if (B.kind === 'pop') {
     for (const p of B.dying) { p.s = Math.max(0, 1 - u * 1.15) * (1 + 0.25 * Math.sin(Math.PI * Math.min(1, u * 2))); p.spin = 6 * u; }
     for (const p of B.born) p.s = u < 0.6 ? (u / 0.6) * 1.25 : 1.25 - 0.25 * ((u - 0.6) / 0.4);
   } else if (B.kind === 'fall') {
-    for (const m of B.moves) { const t = Math.min(1, u * (B.dur / Math.max(0.12, 0.12 + 0.075 * (m.y1 - m.y0)))); m.p.y = m.y0 + (m.y1 - m.y0) * t * t; }
+    for (const m of B.moves) { const t = Math.min(1, u * (B.dur / Math.max(0.12, 0.12 + 0.075 * (m.y1 - m.y0)))); m.p.y = m.y0 + (m.y1 - m.y0) * t * t; m.p.spin = FALL_TURN * (m.y1 - m.y0) * t; }
   } else if (B.kind === 'shuffle') {
     for (const p of B.old) p.s = Math.max(0, 1 - u * 2.2);
     for (const row of grid) for (const p of row) if (p) p.s = Math.max(0, Math.min(1, (u - 0.45) / 0.55));
   }
 }
 function endBeat(B) {
-  if (B.kind === 'swap') { stepBeat(B, 1); if (B.pa) { B.pa.x = B.b.x; B.pa.y = B.b.y; } if (B.pb) { B.pb.x = B.a.x; B.pb.y = B.a.y; } grid[B.a.y][B.a.x] = B.pb; grid[B.b.y][B.b.x] = B.pa; }
-  else if (B.kind === 'nope') stepBeat(B, 0);
-  else if (B.kind === 'charge') { if (B.p) { B.p.s = 1; B.p.spin = 0; } }
+  if (B.kind === 'swap') { stepBeat(B, 1); fold(B.pa); fold(B.pb); if (B.pa) { B.pa.x = B.b.x; B.pa.y = B.b.y; } if (B.pb) { B.pb.x = B.a.x; B.pb.y = B.a.y; } grid[B.a.y][B.a.x] = B.pb; grid[B.b.y][B.b.x] = B.pa; }
+  else if (B.kind === 'nope') { stepBeat(B, 0); if (B.pa) B.pa.spin = 0; if (B.pb) B.pb.spin = 0; }
+  else if (B.kind === 'charge') { if (B.p) { B.p.s = 1; fold(B.p); } }
   else if (B.kind === 'pop') { loose = loose.filter((p) => !B.dying.includes(p)); for (const p of B.born) p.s = 1; }
-  else if (B.kind === 'fall') stepBeat(B, 1);
+  else if (B.kind === 'fall') { stepBeat(B, 1); for (const m of B.moves) fold(m.p); }
   else if (B.kind === 'shuffle') { loose = loose.filter((p) => !B.old.includes(p)); for (const row of grid) for (const p of row) if (p) p.s = 1; }
   else if (B.kind === 'end') finish();
   // between beats the board is the referee's: when the queue is spent, every niche is set from the state
@@ -268,6 +299,7 @@ function post(msg) { if (m3Hosted) window.parent.postMessage(msg, '*'); }
 function finish() {
   const o = outcome(); if (!o || ended) return;
   ended = o; phase = 'over';
+  sfx(o.won ? 'levelup' : 'timesup');
   say(o.won ? (SAGA ? `LEVEL ${level} · ${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}` : 'TRANSMUTED') : SAGA ? 'OUT OF MOVES' : 'THE FIRE IS OUT', o.won ? '#ffe9a8' : '#ff9a8a', 1e9);
   if (m3Hosted) post({ moj: M3.wire.outcome, envelope: { contractVersion: M3.wire.version, result: o.won ? 'success' : 'fail', events: [], stats: { match3: { mode: M3.mode, score: S.score, moves: S.moves, stars: o.stars, level: SAGA ? level : S.level } } } });
 }
@@ -282,7 +314,7 @@ if (m3Hosted) {
 
 // ── the pads ─────────────────────────────────────────────────────────────────────────────────
 let cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) }, cursorOn = false, press = null;
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), aim = new THREE.Vector2();
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const slabPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), O[1]);
 function cellUnder(ev) {
   const r = wrap.getBoundingClientRect();
@@ -304,12 +336,12 @@ function playOn() {
   begin({ ...lastParams, level });
 }
 wrap.addEventListener('pointerdown', (ev) => {
+  m3Sound();
   const h = cellUnder(ev); if (!h) return;
   press = { x: Math.round(h.fx), y: Math.round(h.fy), fx: h.fx, fy: h.fy, done: false };
   cursorOn = false;
 });
 wrap.addEventListener('pointermove', (ev) => {
-  aim.set((ev.clientX / (window.innerWidth || 1)) * 2 - 1, (ev.clientY / (window.innerHeight || 1)) * 2 - 1);
   if (!press || press.done) return;
   const h = cellUnder(ev); if (!h) return;
   const dx = h.fx - press.fx, dy = h.fy - press.fy;
@@ -320,18 +352,18 @@ wrap.addEventListener('pointermove', (ev) => {
 });
 wrap.addEventListener('pointerup', () => { if (press && !press.done) tap({ x: press.x, y: press.y }); press = null; });
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyM') { m3Sound(); setMuted(!m3Muted); return; }
+  m3Sound();
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
   if (d) { cursorOn = true; cur = { x: Math.max(0, Math.min(W - 1, cur.x + d[0])), y: Math.max(0, Math.min(H - 1, cur.y + d[1])) }; e.preventDefault(); return; }
   if (e.code === 'Space' || e.code === 'Enter') { if (phase === 'over') playOn(); else { cursorOn = true; tap(cur); } e.preventDefault(); }
 });
 
 // ── the frame ────────────────────────────────────────────────────────────────────────────────
-const look = { x: 0, z: 0 };
 function frameCamera(dt) {
   const aspect = (wrap.clientWidth || 16) / (wrap.clientHeight || 9), fov = 38, t = Math.tan((fov / 2) * Math.PI / 180);
   const dist = Math.max((SH / 2 + 0.75) / t, (SW / 2 + 0.6) / (t * aspect));
-  look.x += (aim.x * 0.22 - look.x) * Math.min(1, dt * 3); look.z += (-aim.y * 0.14 - look.z) * Math.min(1, dt * 3);
-  camera.position.set(CX + look.x, O[1] - dist, CZ + 0.35 + look.z);
+  camera.position.set(CX, O[1] - dist, CZ + 0.35);   // still: the board's light holds while nothing moves
   camera.lookAt(CX, O[1], CZ);
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
@@ -380,7 +412,7 @@ function stepMatch3Board(t) {
   drawPieces();
   const sel = S && S.sel;
   picked.visible = !!sel && phase === 'play';
-  if (sel) { const [x, y, z] = cellPos(sel.x, sel.y); picked.position.set(x, y - CELL * 0.4, z); picked.material.opacity = 0.7 + 0.3 * Math.sin(now * 8); }
+  if (sel) { const [x, y, z] = cellPos(sel.x, sel.y); picked.position.set(x, y - CELL * 0.4, z);  }
   cursor.visible = cursorOn && phase === 'play';
   if (cursor.visible) { const [x, y, z] = cellPos(cur.x, cur.y); cursor.position.set(x, y - CELL * 0.42, z); }
   draw();
@@ -400,6 +432,9 @@ window.__mojMatch3 = {
   // whether a press would be taken now: in play, nothing on the board moving or waiting to
   get ready() { return phase === 'play' && !ended && !beat && !queue.length && !!S; },
   get ended() { return ended; },
+  // the sound: none until the first press, then its context's state (or muted)
+  get heard() { return heard.slice(); },
+  get sound() { return m3Audio ? (m3Muted ? 'muted' : m3Audio.ctx.state) : 'none'; },
   swap: (ax, ay, bx, by) => act({ type: 'swap', a: { x: ax, y: ay }, b: { x: bx, y: by } }),
   select: (x, y) => act({ type: 'select', x, y }),
   // the first swap that makes a run, as the core finds it (null on a board with none)
@@ -408,6 +443,8 @@ window.__mojMatch3 = {
   grid: () => (S ? signature(S.grid) : ''),
   drawn: () => signature(grid.map((row) => row.map((p) => (p && p.s > 0.5 ? (p.key === 'stone' ? { kind: 'stone' } : { c: +p.key.slice(1).split('-')[0], kind: p.key.includes('-') ? p.key.split('-')[1] : 'gem' }) : null)))),
   stones: () => Object.values(meshes).reduce((n, M) => n + M.mesh.count, 0),
+  // every drawn stone's matrix, summed with its place in the list: the same at rest, frame after frame, unless one moves
+  pose: () => Object.values(meshes).reduce((t, M) => { const A = M.mesh.instanceMatrix.array; for (let i = 0; i < M.mesh.count * 16; i++) t += A[i] * ((i % 16) + 1); return t; }, 0),
   // the camera as the board set it, and where the slab's corners fall on the screen (0..1): the framing's check
   view: () => { const c = (x, y) => { v3.set(...cellPos(x, y)).project(camera); return [+((v3.x + 1) / 2).toFixed(3), +((1 - v3.y) / 2).toFixed(3)]; }; return { fov: camera.fov, aspect: +camera.aspect.toFixed(3), at: camera.position.toArray().map((v) => +v.toFixed(2)), corners: [c(0, 0), c(W - 1, 0), c(0, H - 1), c(W - 1, H - 1)] }; },
   // a probe's run: so many moves played at once (each the first that makes a run), every stone set where the state says

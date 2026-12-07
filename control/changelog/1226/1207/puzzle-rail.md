@@ -2,8 +2,8 @@
 
 The Philosopher's Stone match-3 is lifted from its pixel page onto a World page: the same reducer is the referee, and
 each reagent is a faceted mineral under the live crystal shader, on a lit slab. It has a rail of its own among the game
-types, at a pixel size (the cabinet and its saga) and a quick size (the board in full light). Light past white, juice and
-sound, the laboratory room and the saga's map on the World page are still to come; entries land here as they are built.
+types, at a pixel size (the cabinet and its saga) and a quick size (the board in full light). Light past white, juice, the
+laboratory room and the saga's map on the World page are still to come; entries land here as they are built.
 
 - **Four minerals join the crystal library** (`polygonizer/crystal-optics.js`): citrine (quartz, iron-yellow), emerald
   and aquamarine (beryl, the new hexagonal `6/mmm` point group in `rock-minerals.js`), and cinnabar (trigonal, index
@@ -21,6 +21,10 @@ sound, the laboratory room and the saga's map on the World page are still to com
     and carry their marks.
   - Played by tap and drag, the arrows, Space and Enter, under a score, moves and stars HUD.
   - Hosted in the play shell like any arena: ready, init, and an outcome envelope that names the contract version.
+  - A stone rests at its own turn and turns only while it moves (a quarter turn a swap, a little a cell it falls); the
+    camera and the pick hold still, so a board at rest draws the same frame after frame.
+  - Standalone, it plays the pixel cabinet's own sound (the theme and the foley, the beats kernel inlined), begun on the
+    first press; a sound button and M mute it. Hosted, the shell owns the sound.
 - **A quick goal, `match3`** (`design_game({ quick: { goal: 'match3', mode?, level?, saga?, reach?, set?, kit? } })`): one
   level, the slab as a stage, played in the shell. Its card is `gameworld-quick-match3`. A saga's level is the saga
   map's own, so it matches the pixel cabinet's.

@@ -1,6 +1,6 @@
 // The match-3 board on the World page (an e2e suite: a real browser, skipped when none is installed): every stone drawn,
 // the board as drawn always the referee's grid at rest, a move played through its beats (the swap, the pop, the fall),
-// and a saga level played to its end. MOJULO_SHOTS=<dir> keeps a frame at rest, mid-pop, mid-fall and at the end.
+// a stone still unless it moves, the move heard, and a saga level played to its end. MOJULO_SHOTS=<dir> keeps a frame at rest, mid-pop, mid-fall and at the end.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { join } from 'node:path';
 import { match3Data } from './match3-stage.js';
@@ -44,6 +44,13 @@ describe('the match-3 board on the World page', () => {
   it('plays a move through its beats (swap, pop, fall) and comes to rest on the referee\'s grid', async () => {
     if (!browser) return;
     const { page, errors } = await open({ mode: 'free', seed: 7 }, 'free');
+    // silent until the first press (off the board here, so it picks nothing); at rest, no stone turns
+    expect(await page.evaluate(() => window.__mojMatch3.sound)).toBe('none');
+    const rest = await page.evaluate(() => window.__mojMatch3.pose());
+    await new Promise((r) => setTimeout(r, 400));
+    expect(await page.evaluate(() => window.__mojMatch3.pose())).toBe(rest);
+    await page.mouse.click(4, 600);
+    expect(await page.evaluate(() => window.__mojMatch3.sound)).not.toBe('none');
     const hint = await page.evaluate(() => window.__mojMatch3.hint());
     expect(hint).not.toBeNull();
     expect(await page.evaluate((h) => window.__mojMatch3.swap(h.a.x, h.a.y, h.b.x, h.b.y), hint)).toBe(true);
@@ -60,6 +67,11 @@ describe('the match-3 board on the World page', () => {
     expect(P.ready).toBe(true);
     expect(P.drawn).toBe(P.grid);
     expect(await page.evaluate(() => window.__mojMatch3.state.moves)).toBe(1);
+    // the move was heard (the cabinet's foley off the board's beats), and the board is still again once it settles
+    expect((await page.evaluate(() => window.__mojMatch3.heard)).slice(0, 2)).toEqual(['swap', 'match']);
+    const settled = await page.evaluate(() => window.__mojMatch3.pose());
+    await new Promise((r) => setTimeout(r, 300));
+    expect(await page.evaluate(() => window.__mojMatch3.pose())).toBe(settled);
     expect(errors).toEqual([]);
     await page.close();
   }, 60000);

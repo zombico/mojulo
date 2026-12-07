@@ -8,12 +8,18 @@
 // page its frame step through `stepMatch3` (a let the page declares when the block is present) and publishes
 // `window.__mojMatch3` for probes. It owns the camera (`__ctrlOwnsCamera`).
 //
+// Its sound is the pixel cabinet's own (pixelizer/philosophers-stone-beats.js): the theme looped and the foley cued off
+// the board's beats, synthesized by the beats kernel inlined here (M3A), started on the first press.
+//
 // cfg: match3Data's (match3/match3-stage.js): { mode, level?, saga?, spec?, W, H, reagents, board, stones, gems, … }
 
 import { safeJson } from '../emit-util.js';
 import { cryPatchSource } from './crystal.js';
 import { inlineSource } from '../../pixelizer/philosophers-stone-shell.js';
 import { match3ClientSource } from '../../match3/match3-stage.js';
+import { emitBeatsKernel } from '../../beats/beats-kernel.js';
+import { beatsFeatures, pagePatches } from '../../beats/beats-features.js';
+import { PS_THEME, PS_SFX } from '../../pixelizer/philosophers-stone-beats.js';
 
 export function match3ChannelScript(cfg) {
   return `
@@ -25,6 +31,7 @@ ${inlineSource('philosophers-stone-core.js')}
 ${inlineSource('philosophers-stone-saga.js')}
 return { newGame, step, sagaLevel, sagaStart, sagaStep, levelTargetFor };
 })();
+const M3A = { kernel: (${emitBeatsKernel([...beatsFeatures(PS_THEME), ...beatsFeatures(PS_SFX)])})(), patches: ${JSON.stringify(pagePatches(PS_THEME))}, theme: ${JSON.stringify(PS_THEME)}, sfx: ${JSON.stringify(PS_SFX)} };
 const __m3Decode = (s) => (typeof s === 'string' ? decodeF32(s) : s);
 ${cryPatchSource({ name: '__m3Patch', cfg: 'M3', decode: '__m3Decode' })}
 ${match3ClientSource()}
