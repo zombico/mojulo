@@ -22,8 +22,11 @@ At the release (CLAUDE.md "Release", plus what 3.3.0 adds):
 4. AWAITING_RELEASE and LISTED_AT_RELEASE: re-check that they are still empty, then `node scripts/plugin-agents.mjs`.
 5. `npm run smoke:tarball`; `npm publish` (core, then the dashboard package); `node scripts/plugin-lock.mjs` and commit
    its two files (the tag's version check refuses a lockfile for another version); tag v3.3.0 and push the tag.
-6. The plugin's CLI shape, first released with 3.3.0 (plugin-cli.mjs refuses any version before it): after
-   `npm publish`, `node control/scripts/plugin-cli.mjs --out <worktree of claude-marketplace>`, commit and push there.
+6. The plugin's CLI shape, first released with 3.3.0 (plugin-cli.mjs refuses any version before it), is what is
+   submitted to Anthropic's plugin directory for review. claude-marketplace holds a tree written for 3.2.1 (6fa9f7cb),
+   whose skills run `npx -y mojulo@3.2.1`, a version that will never be on npm: do not submit it. After `npm publish`,
+   `node control/scripts/plugin-cli.mjs --out <worktree of claude-marketplace>` (3.3.0 by default), commit and push
+   there, check that `npx -y mojulo@3.3.0 call version` answers, then submit the branch.
 7. Measure the published install the way docs/tech-requirements.md measured 3.1.1. 3.2.0 was never measured: its
    "re-measure at its release" paragraph and the plugin README's "about twice that size … measured again when 3.2.0 is
    published" still stand. Replace both with 3.3.0's figures.
@@ -40,7 +43,8 @@ session to the next. The detailed log behind this summary, theme by theme, is
 
 - **No tool was added, retired or renamed**, and no new Node requirement or required dependency.
 - **The Claude plugin in a second shape.** Besides the MCP plugin, a CLI shape (skills that run `npx mojulo call …`,
-  no local code) is published on this repository's `claude-marketplace` branch for the plugin directory's rules.
+  no local code), the one that meets the Claude plugin directory's rules, is published on this repository's
+  `claude-marketplace` branch and submitted to the directory.
 - **Action combat words no longer read:** the counter tackle and the clash are gone (`counterDamage`, `rule.clash`,
   `clashRetreat`); a tackle into a swinger is a plain body-check and two meeting swings each land. A rock's or cliff's
   `hats` word is read and has no effect, and a form land's `lean` is gone.
