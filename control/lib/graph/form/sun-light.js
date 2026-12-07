@@ -29,6 +29,12 @@
  *               straight up or down) has its base solved on a face turned as it is, so under a low sun a road still
  *               shows its own paint and not the blue a sky-lit ground would take, and a soffit its own and not the dark
  *               the ground's bounce alone would leave it; a wall keeps `reference`. Absent, every face is as it was
+ *     lamps     [{ at, key, radius, shadow? }] a night's own lights near (a street's lanterns): each corner takes a lamp's
+ *               key by its falloff (form/room-light.js falloff, a room's) and its cosine where the lamp sees it, its
+ *               `shadow` (p, n) → 0..1 tested where it carries one (era/sun.js makePointShadow); the paint's base stays
+ *               solved under the sky's light, so a lamp's pool shows brighter than the paint. Absent or empty, not a byte
+ *     albedo    true: each paint read as what it shows under a white light of one (a night's: the day's colour, lit by
+ *               a moon far dimmer than the light its paint was chosen under), in the place of solved under `light`
  *     a face may carry `cornerNormals` (one a corner: drawn smooth), each corner lit by its own
  *     → each face its `fill` and `cornerFills` the base, `cornerLight` one linear [r,g,b] a corner, and `sunShare` one
  *       a corner: the share of that light the sun gives (0 in a baked shadow), by which a live shadow darkens it
@@ -37,6 +43,7 @@
  * Pure: no dice, no clock. Nothing reads it yet.
  */
 import { displayToLinear, encodeSrgb, luminance } from '../color-theorist/light.js';
+import { falloff } from './room-light.js';
 
 export const SUN_LIGHT = Object.freeze({ ground: 0.35, lift: 0.05 });
 
@@ -64,12 +71,13 @@ export function baseOf(hex, light, reference = null, ground = null) {
 }
 
 const UP = Object.freeze([0, 0, 1]), DOWN = Object.freeze([0, 0, -1]), LEVEL_Z = 0.9;
-export function sunLitFaces(faces, light, { shadow = null, ground = null, keep = null, lift = SUN_LIGHT.lift, reference = null, level = false } = {}) {
+export function sunLitFaces(faces, light, { shadow = null, ground = null, keep = null, lift = SUN_LIGHT.lift, reference = null, level = false, lamps = null, albedo = false } = {}) {
+  const LM = Array.isArray(lamps) && lamps.length ? lamps : null;
   const bases = new Map(), unreached = new Set();
   const based = (f) => {
     const flat = level && Math.abs(f.normal[2]) > LEVEL_Z ? (f.normal[2] > 0 ? UP : DOWN) : null, key = flat ? `${f.fill}|${flat[2]}` : f.fill;
     if (bases.has(key)) return bases.get(key);
-    const B = baseOf(f.fill, light, flat ?? reference, ground), out = { hex: hexOf(B.base), unreached: B.unreached };
+    const B = albedo ? { base: displayToLinear(f.fill).map((v) => Math.min(1, v)), unreached: false } : baseOf(f.fill, light, flat ?? reference, ground), out = { hex: hexOf(B.base), unreached: B.unreached };
     bases.set(key, out);
     return out;
   };
@@ -83,7 +91,16 @@ export function sunLitFaces(faces, light, { shadow = null, ground = null, keep =
     for (let i = 0; i < f.corners.length; i++) {
       const c = f.corners[i], m = CN ? CN[i] : n, sky = CN ? skyAt(m, light, ground) : sky0, cos = CN ? Math.max(0, dot(m, light.dir)) : cos0;
       const s = cos > 0 ? (shadow ? shadow([c[0] + n[0] * lift, c[1] + n[1] * lift, c[2] + n[2] * lift], n) : 1) : 0;
-      const sun = light.sun.map((v) => v * cos * s), all = sky.map((v, k) => v + sun[k]), y = luminance(all);
+      const sun = light.sun.map((v) => v * cos * s), all = sky.map((v, k) => v + sun[k]);
+      if (LM) for (const l of LM) {
+        const to = [l.at[0] - c[0], l.at[1] - c[1], l.at[2] - c[2]], d = Math.hypot(to[0], to[1], to[2]);
+        if (d >= l.radius) continue;
+        const ndl = d > 1e-6 ? dot(m, to) / d : 1;
+        if (ndl <= 0) continue;
+        const w = falloff(d, l.radius) * ndl * (l.shadow ? l.shadow([c[0] + n[0] * lift, c[1] + n[1] * lift, c[2] + n[2] * lift], n) : 1);
+        if (w > 0) for (let k = 0; k < 3; k++) all[k] += l.key[k] * w;
+      }
+      const y = luminance(all);
       cornerLight.push(all.map(r5));
       sunShare.push(y > 1e-9 ? r3(Math.min(1, luminance(sun) / y)) : 0);
     }

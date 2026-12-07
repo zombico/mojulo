@@ -1,11 +1,17 @@
 /**
  * A LEVEL'S TASKS, READ (tasks.js lays them): kept apart and light, so the world's reader takes no more than it needs.
- *   TASK_KINDS · readTasks(v, { fights, at })   (see tasks.js)
+ *   TASK_KINDS · TOWN_PLACES · readTasks(v, { fights, at })   (see tasks.js, town-places.js)
  * Pure.
  */
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 export const TASK_KINDS = Object.freeze({ fight: 'one of the game\'s kept fights, laid in a room: sealed until its waves are down',
   rest: 'a shrine in a room between fights (the Ebon Spirits rail\'s): rested at, the health full, the flasks refilled, and the place a death goes back to' });
+/** a TOWN's places, where its fights are laid (town-places.js: a geotown walked down its main street), in the order walked */
+export const TOWN_PLACES = Object.freeze({
+  head: 'the head of the main street, a few steps on from where the walk comes in',
+  street: 'the main street past its middle, before it opens into the square',
+  square: 'the square before the church, where the walk ends',
+});
 export function readTasks(v, { fights = null, at = 'goal.tasks' } = {}) {
   const no = (m) => { throw new Error(`${at}${m}`); };
   if (!Array.isArray(v) || !v.length) no(' is the level\'s fights in order: [{ fight: \'<a kept fight>\', at: \'<a room>\' }, …]');

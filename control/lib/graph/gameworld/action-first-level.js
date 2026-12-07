@@ -23,7 +23,22 @@
  *                      ember, gloaming, wight-light, starlit): its rooms' `plot`,
  *                      its cube's `light.shade` and the world's `grade`; moodOf(mood, rooms) → { plot, shade, grade }
  *   actionStarter({ kit?, boss?, mood? ('tenebrae') }) → { foes, fights, level, grade }: the first level dressed in that
- *                      look (pitch-start.js)
+ *                      look
+ *
+ * THE TOWN BEFORE IT (the rail's level 1 since 1207, pitch-start.js): a gothic old town at night walked down its main
+ * street into its square (geotown/ `gothic-town`, `route: 'main'`), three fights at its places (town-places.js), the
+ * church on the square its way into the next level, a building plan (action-levels.js):
+ *
+ *   the head       a duel: one ravager under the first lantern, to learn the string on
+ *   the street     a melee: the town's dead out of its shops, then fiends from its lanes among them, then a hulk
+ *   the square     the boss: the warden at the church door, its guard of fiends and archers first
+ *
+ *   TOWN_CAST          its own bestiary beside UNDEAD_CAST (the zombie and the archer shared): the ravager (an attack
+ *                      skeleton that presses), the fiend (the infernal kin that flanks, the Devil's Neon's own), the hulk
+ *                      (an infernal brute that takes several strings) and the warden (the town's boss)
+ *   TOWN_FIGHTS        its three fights by name (`fights`), TOWN_TASKS where each is laid
+ *   TOWN_LOOK          its town (`geotown`) and its look (`style`: the gothic night read in the seventh generation, at night)
+ *   actionTown()       → { foes, fights, level }: the town level to lay before a building plan
  *
  * Pure: words in, a recipe out.
  */
@@ -135,4 +150,29 @@ export function actionStarter({ kit = 'gothic-ashlar', boss = true, mood = 'tene
   // (the geocube dresses it, its bones the kit: a building takes a kit or a geocube, not both)
   const { kit: _k, ...building } = A.level.building;
   return { ...A, level: { ...A.level, building: { ...building, rooms: pick(CITADEL_LOOK.rooms), plot: M.plot, geocube } }, grade: M.grade };
+}
+
+// THE TOWN (the rail's level 1, 1207): the town's dead and the infernal kin, the zombie and the archer the citadel's own
+export const TOWN_CAST = Object.freeze({
+  ravager: Object.freeze({ class: 'pursuer', skin: Object.freeze({ people: 'ravager' }) }),
+  fiend: Object.freeze({ class: 'stalker', skin: Object.freeze({ people: 'infernal' }) }),
+  hulk: Object.freeze({ class: 'brute', rank: 'elite', skin: Object.freeze({ people: 'infernal', facets: Object.freeze({ build: 'brute' }) }) }),
+  warden: Object.freeze({ class: 'brute', rank: 'boss', skin: Object.freeze({ people: 'infernal', facets: Object.freeze({ build: 'brute' }) }) }),
+});
+export const TOWN_FIGHTS = Object.freeze({
+  lane: Object.freeze({ kind: 'duel', waves: [{ ravager: 1 }] }),
+  market: Object.freeze({ kind: 'melee', waves: [{ zombie: 4 }, { zombie: 2, fiend: 2 }, { fiend: 2, hulk: 1 }] }),
+  warden: Object.freeze({ kind: 'boss', waves: [{ fiend: 2, archer: 2 }, { warden: 1 }] }),
+});
+export const TOWN_TASKS = Object.freeze([['lane', 'head'], ['market', 'street'], ['warden', 'square']]);
+export const TOWN_LOOK = Object.freeze({
+  geotown: Object.freeze({ pattern: 'gothic-town', streetscape: 'old-centre', evoke: 'neighbourhood', neighbourhood: 'street-and-square', route: 'main', enter: Object.freeze([]) }),
+  style: Object.freeze({ geocube: Object.freeze({ from: 'gothic-night', era: 'gen-7' }), hour: 'night' }),
+});
+export function actionTown() {
+  return {
+    foes: Object.fromEntries(['zombie', 'archer'].map((id) => [id, copy(UNDEAD_CAST[id])]).concat(Object.entries(TOWN_CAST).map(([id, e]) => [id, copy(e)]))),
+    fights: Object.fromEntries(Object.entries(TOWN_FIGHTS).map(([id, F]) => [id, copy(F)])),
+    level: { name: 'The old town', style: copy(TOWN_LOOK.style), geotown: copy(TOWN_LOOK.geotown), goal: { tasks: TOWN_TASKS.map(([fight, at]) => ({ fight, at })) } },
+  };
 }
