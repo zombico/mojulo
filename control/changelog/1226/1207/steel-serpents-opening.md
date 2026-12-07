@@ -51,3 +51,4 @@
 - Steel Serpents' hangar dock ends at its door: the pen walled off from the offices behind it, a gangway over each side
   of the ship so either quay is a way to the west wall's door, and the head quay no longer a stop on the way. The
   backup comes from the head quay; Chandler's lines point at the door on the west quay.
+- Steel Serpents' cliff yard without its rain (its ground still wet): a try at the jitter seen there.
