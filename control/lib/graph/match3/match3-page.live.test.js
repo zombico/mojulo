@@ -102,6 +102,14 @@ describe('the match-3 board on the World page', () => {
     // the fire is held while the level's banner shows and while the board plays a chain, as the cabinet's clock is
     expect(await page.evaluate(() => window.__mojMatch3.state.timeLeft)).toBe(T.left);
     await page.waitForFunction((left) => window.__mojMatch3.state.timeLeft < left, { timeout: 15000 }, T.left);
+    // a move's runs feed the fire (a run a second, more down a chain), never past the level's cap
+    await page.waitForFunction(() => window.__mojMatch3.state.timeLeft < window.__mojMatch3.state.timeCap - 1500, { timeout: 30000 });
+    const before = await page.evaluate(() => window.__mojMatch3.state.timeLeft);
+    await page.evaluate(() => { const h = window.__mojMatch3.hint(); window.__mojMatch3.swap(h.a.x, h.a.y, h.b.x, h.b.y); });
+    await page.waitForFunction(() => window.__mojMatch3.ready, { timeout: 30000 });
+    const fed = await page.evaluate(() => window.__mojMatch3.state);
+    expect(fed.timeLeft).toBeGreaterThan(before);
+    expect(fed.timeLeft).toBeLessThanOrEqual(fed.timeCap);
     // Esc back to the menu, and free play from it: every reagent of the six drawn
     await page.keyboard.press('Escape');
     expect(await page.evaluate(() => window.__mojMatch3.phase)).toBe('menu');
