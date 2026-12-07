@@ -194,27 +194,32 @@ function begin(params) {
 }
 function say(text, color = '#fff', left = 1.1) { banner = { text, color, left }; }
 
+// the beats' times (s): slow enough that each event of a chain is seen on its own (the swap, the run dissolving, the
+// fall, the board landed), a fall's time growing with the cells it drops as a weight's does
+const T = Object.freeze({ swap: 0.24, nope: 0.32, charge: 0.55, pop: 0.45, hold: 0.16, shuffle: 0.9 });
+const fallTime = (cells) => 0.2 + 0.16 * Math.sqrt(Math.max(0, cells)) + 0.05 * Math.max(0, cells);
 // an action taken: the state moves at once, the board plays what changed
 function act(a) {
   if (phase !== 'play' || ended || beat || queue.length) return false;
   const P = S, N = stepCore(S, a);
   S = N;
-  if (N === P) { if (a.type === 'swap') queue.push({ kind: 'nope', a: a.a, b: a.b, dur: 0.28 }); return false; }
+  if (N === P) { if (a.type === 'swap') queue.push({ kind: 'nope', a: a.a, b: a.b, dur: T.nope }); return false; }
   if (N.moves === P.moves) {   // a pick (or a second pick beside the first that makes no run: there and back)
-    if (a.type === 'select' && P.sel && !N.sel && Math.abs(P.sel.x - a.x) + Math.abs(P.sel.y - a.y) === 1) queue.push({ kind: 'nope', a: P.sel, b: { x: a.x, y: a.y }, dur: 0.28 });
+    if (a.type === 'select' && P.sel && !N.sel && Math.abs(P.sel.x - a.x) + Math.abs(P.sel.y - a.y) === 1) queue.push({ kind: 'nope', a: P.sel, b: { x: a.x, y: a.y }, dur: T.nope });
     return true;
   }
   const F = N.cascade || [];
   const stoneSwap = a.type === 'swap' ? [a.a, a.b].some((c) => P.grid[c.y][c.x] && P.grid[c.y][c.x].kind === 'stone')
     : P.sel ? [P.sel, a].some((c) => P.grid[c.y][c.x] && P.grid[c.y][c.x].kind === 'stone') : false;
-  if (stoneSwap) queue.push({ kind: 'charge', at: [a.a || P.sel, a.b || a].find((c) => P.grid[c.y][c.x].kind === 'stone'), dur: 0.42 });
-  else queue.push({ kind: 'swap', a: a.a || P.sel, b: a.b || { x: a.x, y: a.y }, dur: 0.17 });
+  if (stoneSwap) queue.push({ kind: 'charge', at: [a.a || P.sel, a.b || a].find((c) => P.grid[c.y][c.x].kind === 'stone'), dur: T.charge });
+  else queue.push({ kind: 'swap', a: a.a || P.sel, b: a.b || { x: a.x, y: a.y }, dur: T.swap });
   const passes = Math.floor((F.length - 1) / 2);
   for (let i = 0; i < passes; i++) {
-    queue.push({ kind: 'pop', from: F[2 * i].grid, to: F[2 * i + 1].grid, chain: i, dur: 0.28 });
+    queue.push({ kind: 'pop', from: F[2 * i].grid, to: F[2 * i + 1].grid, chain: i, dur: T.pop });
     queue.push({ kind: 'fall', from: F[2 * i + 1].grid, to: F[2 * i + 2].grid, dur: 0 });
+    queue.push({ kind: 'hold', dur: T.hold });   // the board seen landed before the next run dissolves
   }
-  if (F.length && (F.length - 1) % 2 === 1) queue.push({ kind: 'shuffle', to: F[F.length - 1].grid, dur: 0.6 });
+  if (F.length && (F.length - 1) % 2 === 1) queue.push({ kind: 'shuffle', to: F[F.length - 1].grid, dur: T.shuffle });
   if (outcome()) queue.push({ kind: 'end', dur: 0.01 });
   return true;
 }
@@ -258,7 +263,7 @@ function startBeat(B) {
       for (let y = y1; y >= 0; y--) { const p = piece(B.to[y][x], x, y - n); B.moves.push({ p, y0: y - n, y1: y }); most = Math.max(most, n); next[y][x] = p; }
     }
     grid = next;
-    B.dur = 0.12 + 0.075 * most;
+    B.dur = fallTime(most);
   } else if (B.kind === 'shuffle') {
     B.old = grid.flat().filter(Boolean); loose.push(...B.old);
     grid = B.to.map((row, y) => row.map((c, x) => (c ? piece(c, x, y, 0) : null)));
@@ -277,7 +282,7 @@ function stepBeat(B, u) {
     for (const p of B.dying) { p.s = Math.max(0, 1 - u * 1.15) * (1 + 0.25 * Math.sin(Math.PI * Math.min(1, u * 2))); p.spin = 6 * u; }
     for (const p of B.born) p.s = u < 0.6 ? (u / 0.6) * 1.25 : 1.25 - 0.25 * ((u - 0.6) / 0.4);
   } else if (B.kind === 'fall') {
-    for (const m of B.moves) { const t = Math.min(1, u * (B.dur / Math.max(0.12, 0.12 + 0.075 * (m.y1 - m.y0)))); m.p.y = m.y0 + (m.y1 - m.y0) * t * t; m.p.spin = FALL_TURN * (m.y1 - m.y0) * t; }
+    for (const m of B.moves) { const t = Math.min(1, u * (B.dur / fallTime(m.y1 - m.y0))); m.p.y = m.y0 + (m.y1 - m.y0) * t * t; m.p.spin = FALL_TURN * (m.y1 - m.y0) * t; }
   } else if (B.kind === 'shuffle') {
     for (const p of B.old) p.s = Math.max(0, 1 - u * 2.2);
     for (const row of grid) for (const p of row) if (p) p.s = Math.max(0, Math.min(1, (u - 0.45) / 0.55));

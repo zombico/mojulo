@@ -33,7 +33,7 @@ return { newGame, step, sagaLevel, sagaStart, sagaStep, levelTargetFor };
 })();
 const M3A = { kernel: (${emitBeatsKernel([...beatsFeatures(PS_THEME), ...beatsFeatures(PS_SFX)])})(), patches: ${JSON.stringify(pagePatches(PS_THEME))}, theme: ${JSON.stringify(PS_THEME)}, sfx: ${JSON.stringify(PS_SFX)} };
 const __m3Decode = (s) => (typeof s === 'string' ? decodeF32(s) : s);
-${cryPatchSource({ name: '__m3Patch', cfg: 'M3', decode: '__m3Decode' })}
+${cryPatchSource({ name: '__m3Patch', cfg: 'M3', decode: '__m3Decode', up: true })}
 ${match3ClientSource()}
 stepMatch3 = stepMatch3Board;
 }`;

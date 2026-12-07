@@ -23,6 +23,11 @@ laboratory room and the saga's map on the World page are still to come; entries 
   - Hosted in the play shell like any arena: ready, init, and an outcome envelope that names the contract version.
   - A stone rests at its own turn and turns only while it moves (a quarter turn a swap, a little a cell it falls); the
     camera and the pick hold still, so a board at rest draws the same frame after frame.
+  - Each event of a chain is seen on its own: the swap, the run dissolving, the fall (its time growing with the cells it
+    drops, as a weight's does), and the board held landed a moment before the next run dissolves.
+  - The stones are lit as in a jeweller's light box: the crystal patch takes an optional `up` that turns its studio's
+    softbox (`cryPatchSource({ up })`, absent not a byte), and the board faces it behind and above the slab, so a stone
+    seen face on looks through itself into the light. Citrine and sapphire carry a little glow in both sets.
   - Standalone, it plays the pixel cabinet's own sound (the theme and the foley, the beats kernel inlined), begun on the
     first press; a sound button and M mute it. Hosted, the shell owns the sound.
 - **A quick goal, `match3`** (`design_game({ quick: { goal: 'match3', mode?, level?, saga?, reach?, set?, kit? } })`): one

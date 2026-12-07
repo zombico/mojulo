@@ -31,14 +31,14 @@ export const MATCH3_SETS = Object.freeze({
   alchemy: Object.freeze({
     name: 'Alchemy',
     about: 'the reagents as their minerals: cinnabar, sulfur (citrine), vitriol (aquamarine), verdigris (emerald), azurite (sapphire), amethyst; the Stone a black opal',
-    stones: Object.freeze([S('cinnabar', 'natural', 'face', 0.3), S('citrine', 'natural', 'up'), S('aquamarine', 'natural', 'face'), S('emerald', 'natural', 'up'), S('sapphire', 'cabochon', 'face'), S('amethyst', 'brilliant', 'face')]),
+    stones: Object.freeze([S('cinnabar', 'natural', 'face', 0.3), S('citrine', 'natural', 'up', 0.45), S('aquamarine', 'natural', 'face'), S('emerald', 'natural', 'up'), S('sapphire', 'cabochon', 'face', 0.15), S('amethyst', 'brilliant', 'face')]),
     stone: S('opal', 'cabochon', 'face'),
   }),
   // a jeweller's tray: the familiar precious stones, the Stone a diamond
   jeweller: Object.freeze({
     name: 'Jeweller',
     about: 'a jeweller\'s tray: ruby, citrine, aquamarine, emerald, sapphire, amethyst; the Stone a diamond',
-    stones: Object.freeze([S('ruby', 'brilliant', 'face'), S('citrine', 'natural', 'up'), S('aquamarine', 'natural', 'face'), S('emerald', 'natural', 'up'), S('sapphire', 'cabochon', 'face'), S('amethyst', 'natural', 'face')]),
+    stones: Object.freeze([S('ruby', 'brilliant', 'face'), S('citrine', 'natural', 'up', 0.45), S('aquamarine', 'natural', 'face'), S('emerald', 'natural', 'up'), S('sapphire', 'cabochon', 'face', 0.15), S('amethyst', 'natural', 'face')]),
     stone: S('diamond', 'brilliant', 'face'),
   }),
 });

@@ -55,6 +55,9 @@ export const M3_PRODUCTS = Object.freeze({
 export const M3_CELL = 0.5, M3_STONE = 0.8, M3_FOOT = 0.9, M3_BACK = 2.5, M3_SIDE = 3, M3_H = 8, M3_STONE_CM = 1.2;
 /** The key light the stones are lit by (toward it): high, from the player's left, a little in front of the slab. */
 export const M3_SUN = Object.freeze([-0.36, -0.58, 0.73]);
+// the stones' studio faces behind and above the slab (a jeweller's light box): seen face on, a stone looks through itself
+// into the bright softbox and shows its colour, and the sun before it sets the glints
+export const M3_UP = Object.freeze([0, 0.7071, 0.7071]);
 const KEYS = ['mode', 'level', 'saga', 'reach', 'seed', 'set', 'kit', 'title'];
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
@@ -155,7 +158,7 @@ export function match3Data(v = {}) {
     W: L.W, H: L.H, reagents: L.reagents, ...(L.spec ? { spec: L.spec } : {}),
     board: { cell: B.cell, origin: B.origin, centre: B.centre, plane: B.plane, room: B.room },
     stones, gems: Object.fromEntries(keys.map((k) => [k, shineOptics(k)])),
-    sun: unit(M3_SUN).map(r5), amb: 0.35, cmu: r3(M3_STONE_CM / size),
+    sun: unit(M3_SUN).map(r5), up: [...M3_UP], amb: 0.35, cmu: r3(M3_STONE_CM / size),
     names: { reagents: MATCH3_REAGENTS.slice(0, L.reagents), stones: set.stones.slice(0, L.reagents).map((s) => s.gem), products: Object.fromEntries(Object.entries(M3_PRODUCTS).map(([k, p]) => [k, p.name])) },
     wire: M3_WIRE,
   };

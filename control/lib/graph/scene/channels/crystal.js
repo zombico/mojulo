@@ -87,12 +87,14 @@ function liveScript(live) {
  * record of { sun, amb, gems: { <key>: shineOptics(key) } }. The crystal channel's own is `__cryPatch` over `CRY`; a
  * channel that shades its own stones (match3/match3-stage.js: a board of them) emits one under its own names.
  */
-export function cryPatchSource({ name = '__cryPatch', cfg = 'CRY', decode = '__cryDecode' } = {}) {
+// `up`: the studio turned so its softbox faces `${cfg}.up` (a unit vector) instead of the world's +z: a board stood on a
+// wall (match3) lights its stones from behind and above, a jeweller's light box. Absent, not a byte of it.
+export function cryPatchSource({ name = '__cryPatch', cfg = 'CRY', decode = '__cryDecode', up = false } = {}) {
   return `const ${name} = (m, grp) => {
   const G = grp.crystal.gems.map((name) => ${cfg}.gems[name]); const S = G.length;
   const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
   const uni = {
-    uCrySun: { value: v3(${cfg}.sun) }, uCryAmb: { value: ${cfg}.amb }, uCryCmu: { value: grp.crystal.cmu },
+    uCrySun: { value: v3(${cfg}.sun) },${up ? ` uCryUp: { value: v3(${cfg}.up) },` : ''} uCryAmb: { value: ${cfg}.amb }, uCryCmu: { value: grp.crystal.cmu },
     uCryNo: { value: G.map((g) => v3(g.n.o)) }, uCryNe: { value: G.map((g) => v3(g.n.e)) },
     uCryColO: { value: G.flatMap((g) => g.colour.o.map(v3)) }, uCryColE: { value: G.flatMap((g) => g.colour.e.map(v3)) },
     uCryGlow: { value: G.map((g) => g.glow ? new THREE.Vector4(g.glow.rgb[0], g.glow.rgb[1], g.glow.rgb[2], g.glow.strength) : new THREE.Vector4(0, 0, 0, 0)) },   // Vector4() is (0,0,0,1): spell the zero
@@ -112,13 +114,13 @@ export function cryPatchSource({ name = '__cryPatch', cfg = 'CRY', decode = '__c
       'vCryWp = (modelMatrix * cryP).xyz; vCry0 = vec4((modelMatrix * cryC).xyz, aCry0.w * cryS * length(modelMatrix[0].xyz));',
       'vCry1 = vec4(normalize(mat3(modelMatrix) * cryA), aCry1.w);'].join('\\n'));
     sh.fragmentShader = [
-      'uniform vec3 uCrySun; uniform float uCryAmb; uniform float uCryCmu;',
+      'uniform vec3 uCrySun;${up ? ' uniform vec3 uCryUp;' : ''} uniform float uCryAmb; uniform float uCryCmu;',
       'uniform vec3 uCryNo[' + S + ']; uniform vec3 uCryNe[' + S + ']; uniform vec3 uCryColO[' + (S * 4) + ']; uniform vec3 uCryColE[' + (S * 4) + '];',
       'uniform vec4 uCryGlow[' + S + ']; uniform vec4 uCryPhot[' + S + ']; uniform float uCryUni[' + S + '];',
       'varying vec4 vCry0; varying vec4 vCry1; varying vec3 vCryWp;',
       // the studio: a softbox overhead fading to the horizon, a floor, the sun a ~1.1° disc with a halo; a lit scene's
       // ambient lifts the horizon and the floor (a stone in daylight sees a bright world, on a turntable a dark room)
-      'vec3 cryStudio(vec3 d) { float h = d.z; float w = pow(max(h, 0.0), 1.6);',
+      'vec3 cryStudio(vec3 d) { float h = ${up ? 'dot(d, uCryUp)' : 'd.z'}; float w = pow(max(h, 0.0), 1.6);',
       '  vec3 hz = vec3(0.025, 0.03, 0.045) + uCryAmb * vec3(0.16, 0.16, 0.17), fl = vec3(0.018, 0.02, 0.026) + uCryAmb * vec3(0.2, 0.19, 0.17);',
       '  vec3 base = h > 0.0 ? mix(hz, vec3(0.42, 0.44, 0.48) + uCryAmb * 0.3, w) : fl;',
       '  float c = dot(d, uCrySun); return base + vec3((c > 0.9998 ? 40.0 : 0.0) + 0.9 * pow(max(c, 0.0), 256.0) + 0.135 * pow(max(c, 0.0), 16.0)); }',
