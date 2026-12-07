@@ -1365,6 +1365,9 @@ ${spin ? `  /* ?spin=1 is the EMBED read (a preview pane iframes this page): fil
 ` : ''}${hasTour ? `  /* a TOUR (exhibit/tour.js) is an exhibit: it fills the window it is shown in, a phone's or a kiosk's, so its plate is
      always on screen (an authored studio size taller than a phone would put the plate below the fold) */
   html,body{height:100%}#wrap{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto}
+` : ''}${match3Block ? `  /* a MATCH-3 board (channels/match3.js) is played: the page fills the window, a phone's too, and the view strip never
+     shows (the board owns the camera; its own panels are the HUD) */
+  html,body{height:100%;overflow:hidden}#wrap{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto}#hud{display:none}
 ` : ''}${(mission || framePlayed || grammarHud) && !capture && !screen ? `  /* a MISSION (channels/mission.js) is played, and its HUD and screens are laid over the window: the page fills it, as
      a toured page does, where its game names no screen of its own (a screen holds its own frame, below) */
   html,body{height:100%;overflow:hidden}#wrap{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto}

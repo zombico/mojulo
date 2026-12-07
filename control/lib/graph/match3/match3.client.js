@@ -342,8 +342,10 @@ function goalLine() {
   if (M3.mode === 'trial') return `level ${S.level} of ${M3.reach} · target ${S.target}`;
   return 'free play';
 }
+// a narrow screen (a phone held upright): the two panels share its width and the goal line drops below them
+const narrow = () => OW < 640;
 function panel(x, align, rows) {
-  const w = 230, left = align === 'left' ? x : x - w, top = 16, h = 30 + rows.length * 28;
+  const w = Math.min(230, Math.floor((OW - 44) / 2)), left = align === 'left' ? x : x - w, top = 16, h = 30 + rows.length * 28;
   m3g.fillStyle = 'rgba(8,10,16,0.7)'; m3g.fillRect(left, top, w, h); m3g.fillStyle = '#c9a227'; m3g.fillRect(align === 'left' ? left : left + w - 4, top, 4, h);
   rows.forEach(([k, v], i) => { text(k, left + 14, top + 22 + i * 28, 13, 'rgba(230,220,190,0.75)', 'left', 600); text(String(v), left + w - 14, top + 22 + i * 28, 20, '#fff', 'right', 800); });
 }
@@ -355,9 +357,9 @@ function draw() {
   const right = SAGA ? [['moves', S.movesLeft], ['stars', `${S.spec.stars.filter((t) => S.score >= t).length} / 3`]]
     : M3.mode === 'trial' ? [['time', Math.ceil((S.timeLeft || 0) / 1000)], ['target', S.target]] : [['moves', S.moves], ['chain', S.chain]];
   panel(OW - 16, 'right', right);
-  text(goalLine(), OW / 2, 30, 15, 'rgba(240,230,200,0.9)', 'center', 700);
-  if (phase === 'over' && !m3Hosted) text(ended && ended.won && SAGA && level < M3.saga.levels ? 'press Enter for the next level' : 'press Enter to play again', OW / 2, OH - 26, 15, '#f4ecd6', 'center', 600);
-  if (banner) outlined(banner.text, OW / 2, OH * 0.2, 42, banner.color);
+  text(goalLine(), OW / 2, narrow() ? 132 : 30, 15, 'rgba(240,230,200,0.9)', 'center', 700);
+  if (phase === 'over' && !m3Hosted) text(ended && ended.won && SAGA && level < M3.saga.levels ? 'tap or press Enter for the next level' : 'tap or press Enter to play again', OW / 2, OH - 26, 15, '#f4ecd6', 'center', 600);
+  if (banner) outlined(banner.text, OW / 2, OH * 0.2, narrow() ? 28 : 42, banner.color);
 }
 
 // the page calls this from its frame step with its clock in seconds
