@@ -34,8 +34,9 @@
  *   the square     the boss: the warden at the church door, its guard of fiends and archers first
  *
  *   TOWN_CAST          its own bestiary beside UNDEAD_CAST (the zombie and the archer shared): the ravager (an attack
- *                      skeleton that presses), the fiend (the infernal kin that flanks, the Devil's Neon's own), the hulk
- *                      (an infernal brute that takes several strings) and the warden (the town's boss)
+ *                      skeleton that presses), and the infernal brood, beasts of the pit: the fiend (a hellhound that
+ *                      flanks), the hulk (a hell-boar that takes several strings) and the warden (the town's boss, a
+ *                      winged bull of the pit that breathes fire)
  *   TOWN_FIGHTS        its three fights by name (`fights`), TOWN_TASKS where each is laid
  *   TOWN_LOOK          its town (`geotown`) and its look (`style`: the gothic night read in the seventh generation, at night)
  *   actionTown()       → { foes, fights, level }: the town level to lay before a building plan
@@ -155,9 +156,12 @@ export function actionStarter({ kit = 'gothic-ashlar', boss = true, mood = 'tene
 // THE TOWN (the rail's level 1, 1207): the town's dead and the infernal kin, the zombie and the archer the citadel's own
 export const TOWN_CAST = Object.freeze({
   ravager: Object.freeze({ class: 'pursuer', skin: Object.freeze({ people: 'ravager' }) }),
-  fiend: Object.freeze({ class: 'stalker', skin: Object.freeze({ people: 'infernal' }) }),
-  hulk: Object.freeze({ class: 'brute', rank: 'elite', skin: Object.freeze({ people: 'infernal', facets: Object.freeze({ build: 'brute' }) }) }),
-  warden: Object.freeze({ class: 'brute', rank: 'boss', skin: Object.freeze({ people: 'infernal', facets: Object.freeze({ build: 'brute' }) }) }),
+  // the infernal kin are beasts of the pit, never people: each an animal grown dire and burning (mutagen/oozes), grafted
+  // (mutagen/chimera.js) more the higher its rank, its ornaments in flame, so the three read as one brood: the hound horned,
+  // the boar horned, plated and tailed on the ground (0.5, short of the wings), the boss all of it, winged and crowned
+  fiend: Object.freeze({ class: 'stalker', skin: Object.freeze({ species: 'wolf', ooze: Object.freeze(['dire', 'fire']), stylism: Object.freeze({ chimera: 'touched', motif: 'flame' }) }) }),
+  hulk: Object.freeze({ class: 'brute', rank: 'elite', skin: Object.freeze({ species: 'wildBoar', ooze: Object.freeze(['dire', 'fire']), stylism: Object.freeze({ chimera: 0.5, motif: 'flame' }) }) }),
+  warden: Object.freeze({ class: 'brute', rank: 'boss', skin: Object.freeze({ species: 'bull', ooze: Object.freeze(['dire', 'shadow', 'fire']), stylism: Object.freeze({ chimera: 'chimera', motif: 'flame' }) }), also: 'breath' }),
 });
 export const TOWN_FIGHTS = Object.freeze({
   lane: Object.freeze({ kind: 'duel', waves: [{ ravager: 1 }] }),

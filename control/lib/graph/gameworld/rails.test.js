@@ -516,6 +516,11 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     // (the town first, its door the gate to the building; one bestiary and every fight kept, none named twice)
     expect(P.world).toMatchObject({ start: 'town', links: [{ from: 'town', to: 'cathedral', kind: 'gate' }], foes: { ...A.foes, ...T.foes }, fights: { ...T.fights, ...C.fights } });
     expect(Object.keys(T.fights).filter((k) => C.fights[k])).toEqual([]);
+    // (the town's infernal kin are beasts of the pit, never people: each an animal burning, the boss grafted the most)
+    const brood = ['fiend', 'hulk', 'warden'].map((id) => P.world.foes[id].skin);
+    for (const s of brood) { expect(s.people).toBeUndefined(); expect(s.species).toEqual(expect.any(String)); expect(s.ooze).toContain('fire'); }
+    const graft = (s) => ({ touched: 0.33, hybrid: 0.66, chimera: 1 })[s.stylism.chimera] ?? s.stylism.chimera;
+    expect(graft(brood[2])).toBeGreaterThan(Math.max(graft(brood[0]), graft(brood[1])));
     expect(P.world.levels.town).toEqual(T.level);
     expect(P.world.levels.cathedral).toEqual({ ...C.level, building: { ...C.level.building, grade: C.grade } });
     expect(P.world.characters.hero.looks.underlayer).toEqual({ type: 'outfit', style: 'duelist' });

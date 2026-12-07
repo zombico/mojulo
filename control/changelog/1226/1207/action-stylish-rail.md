@@ -7,7 +7,9 @@
 - **Level 1 is a full action level fought down the town.** Its cast: a ravager in a duel at the street's head; a
   melee in the market street, in three waves (zombies, then fiends among them, then a hulk with fiends); and the
   warden on the square, a boss behind fiends and archers. It plays as a wave gauntlet whose arenas wake in walk
-  order, and the church door at the walk's end is the gate to the cathedral.
+  order, and the church door at the walk's end is the gate to the cathedral. Its infernal kin are beasts of the pit,
+  not people: the fiend a hellhound (a wolf grown dire and burning, horned), the hulk a hell-boar (horned, plated, a
+  spined tail), the warden a winged bull of the pit, crowned, that breathes fire; one brood, its ornaments in flame.
 - **`gothic-town`, a geotown pattern and an arch style.** A northern gothic old town: timbered and stone town houses
   built to the walk under steep slate, in soot, ochre and oxblood, lanterns on cast-iron posts, setts from wall to
   wall. Its market street is about 19 m wall to wall, wide enough for a melee, and its square has no fountain, so a boss
