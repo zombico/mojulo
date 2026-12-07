@@ -312,9 +312,9 @@ function startBeat(B) {
     grid = B.to.map((row, y) => row.map((c, x) => (c ? piece(c, x, y, 0) : null)));
   }
 }
-// a moving stone turns about its c axis (a swap a half turn, a fall a third of a half turn a cell) and tumbles across its
-// path, leaning into the move and back upright as it lands
-const SWAP_TURN = Math.PI, FALL_TURN = Math.PI / 3, TUMBLE = 0.55;
+// a swapped stone turns about its c axis (a half turn) and tumbles across its path, leaning into the move and back
+// upright as it lands; a falling one drops square and settles on its seat (from SEAT of the fall, rocking ROCK rad)
+const SWAP_TURN = Math.PI, TUMBLE = 0.55, SEAT = 0.4, ROCK = 0.32;
 function stepBeat(B, u) {
   if (B.kind === 'swap' || B.kind === 'nope') {
     const k = B.kind === 'swap' ? SLIDE(u) : SLIDE(u < 0.5 ? 2 * u : 2 - 2 * u);   // a reject: out, and back
@@ -327,10 +327,12 @@ function stepBeat(B, u) {
     for (const p of B.dying) p.s = 1 - 0.82 * u * u;   // the cabinet's pop: shrunk ease-in to 0.18, then gone
     for (const p of B.born) p.s = u < 0.6 ? (u / 0.6) * 1.25 : 1.25 - 0.25 * ((u - 0.6) / 0.4);
   } else if (B.kind === 'fall') {
-    const k = DROP(u);   // every stone of a fall in the same 380 ms, landing with the cabinet's little bounce
+    // every stone of a fall in the same 380 ms, landing with the cabinet's little bounce; it drops square, no turn, and
+    // once down it rocks on its seat, each rock smaller, and settles
+    const k = DROP(u), v = Math.max(0, (u - SEAT) / (1 - SEAT));
     for (const m of B.moves) {
-      const d = m.y1 - m.y0; if (d <= 0) continue;
-      m.p.y = m.y0 + d * k; m.p.spin = FALL_TURN * d * Math.min(1, k); m.p.tilt = TUMBLE * Math.sin(Math.PI * u); m.p.tiltAxis = 'x';
+      if (m.y1 <= m.y0) continue;
+      m.p.y = m.y0 + (m.y1 - m.y0) * k; m.p.tilt = ROCK * Math.sin(2.5 * Math.PI * v) * (1 - v) * (1 - v); m.p.tiltAxis = 'x';
     }
   } else if (B.kind === 'shuffle') {
     for (const p of B.old) p.s = Math.max(0, 1 - u * 2.2);

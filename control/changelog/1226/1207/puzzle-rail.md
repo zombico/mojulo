@@ -27,8 +27,9 @@ laboratory room and the saga's map on the World page are still to come; entries 
     after it, a 300 ms pop, and every fall in the same 380 ms on its curve, landing with a little bounce. The board's
     clock is the page's frame clock read in milliseconds, a frame's step held to a tenth of a second, so a beat and
     the trial's fire run in real seconds at any frame rate (pinned by a live test that stamps each frame a sixtieth
-    of a second). Only a stone that moves turns about its c axis (a half turn a swap) and tumbles across its path, upright again as it
-    lands; the rest of the board holds still.
+    of a second). Only a stone that moves is animated: a swapped one turns about its c axis (a half turn) and tumbles
+    across its path, upright again as it lands; a falling one drops square and, once down, rocks on its seat, each rock
+    smaller, and settles. The rest of the board holds still.
   - `menu: true` (standalone): a title menu of the three modes, the saga, free play and the Alchemist's Trial as the
     pixel cabinet plays it (against the clock until the fire goes out; the fire burns as a gauge under the goal and, as
     the cabinet's clock does, is unlit until the player's first touch and held while a chain plays; its flame burns in the
