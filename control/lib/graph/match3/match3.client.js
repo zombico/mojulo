@@ -67,12 +67,19 @@ function m3Sound() {
 const heard = [];   // the cues played, in order (for probes)
 function sfx(id) { if (m3Audio && !m3Muted && M3A.sfx.cues[id]) { m3Audio.eng.playCue(M3A.sfx.cues[id]); if (heard.length < 64) heard.push(id); } }
 function setMuted(m) { m3Muted = m; if (m3Audio) m3Audio.eng.setMuted(m); if (muteBtn) { muteBtn.textContent = m ? 'sound off' : 'sound on'; muteBtn.setAttribute('aria-pressed', String(m)); } }
-let muteBtn = null;
+let muteBtn = null, menuBtn = null;
+function setMenuBtn() { if (menuBtn) menuBtn.style.display = phase === 'menu' ? 'none' : 'block'; }
 if (!m3Hosted && typeof M3A !== 'undefined') {
   muteBtn = document.createElement('button');
   muteBtn.style.cssText = `position:absolute;right:16px;bottom:16px;z-index:7;font:600 13px ${M3_FONT};color:#efe6cc;background:rgba(8,10,16,.7);border:1px solid #c9a227;border-radius:14px;padding:6px 14px;cursor:pointer`;
   muteBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); m3Sound(); setMuted(!m3Muted); });
   wrap.appendChild(muteBtn); setMuted(false);
+}
+if (M3.menu && !m3Hosted) {
+  menuBtn = document.createElement('button'); menuBtn.textContent = 'menu';
+  menuBtn.style.cssText = `position:absolute;left:16px;bottom:16px;z-index:7;font:600 13px ${M3_FONT};color:#efe6cc;background:rgba(8,10,16,.7);border:1px solid #c9a227;border-radius:14px;padding:6px 14px;cursor:pointer;display:none`;
+  menuBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); m3Sound(); toMenu(); });
+  wrap.appendChild(menuBtn);
 }
 
 // ── the slab ──────────────────────────────────────────────────────────────────────────────────
@@ -127,7 +134,7 @@ let pid = 0;
 // a stone rests at its own turn about its c axis and turns only while it moves (a swap, a fall): the move's spin is
 // folded into its rest when the move ends, so it never jumps and never idles
 const piece = (c, x, y, s = 1) => ({ id: pid, key: keyOf(c), axis: c && c.axis, x, y, s, rest: (pid++ * 2.399) % (Math.PI * 2), spin: 0 });
-const fold = (p) => { if (p) { p.rest = (p.rest + p.spin) % (Math.PI * 2); p.spin = 0; } };
+const fold = (p) => { if (p) { p.rest = (p.rest + p.spin) % (Math.PI * 2); p.spin = 0; p.tilt = 0; } };
 let grid = [];        // grid[y][x]: the piece in that niche (as the board stands between beats)
 let loose = [];       // pieces drawn outside the grid: the dying, the falling
 function gridFrom(g) { grid = g.map((row, y) => row.map((c, x) => (c ? piece(c, x, y) : null))); loose = []; }
@@ -142,6 +149,7 @@ function settleTo(g) {
   loose = [];
 }
 
+const AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1), qt = new THREE.Quaternion();
 const v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), m4 = new THREE.Matrix4();
 let now = 0;
 function drawPieces() {
@@ -159,6 +167,7 @@ function drawPieces() {
     const s = p.s * Math.max(0, Math.min(1, p.y + 1));
     if (s <= 0.001) continue;
     q4.setFromAxisAngle(M.axis, p.rest + p.spin);
+    if (p.tilt) q4.premultiply(qt.setFromAxisAngle(p.tiltAxis === 'z' ? AZ : AX, p.tilt));
     m4.compose(v3.set(px, py, pz), q4, s3.set(s, s, s));
     M.mesh.setMatrixAt(count[p.key]++, m4);
     if (p.key.endsWith('-line')) {
@@ -174,8 +183,17 @@ function drawPieces() {
 }
 
 // ── the game ──────────────────────────────────────────────────────────────────────────────────
-const SAGA = M3.mode === 'saga';
-let S = null, phase = 'wait', waited = 0, lastParams = null, level = M3.level || 1, ended = null;
+// the mode played: the page's own, or one picked on its title menu (standalone with `menu`: the saga, free play, or the
+// Alchemist's Trial as the cabinet plays it, against the clock until the fire goes out)
+let MODE = M3.mode, SAGA = MODE === 'saga', reach = MODE === 'trial' ? M3.reach : Infinity, plays = 0;
+const MENU = !!M3.menu && !m3Hosted;
+const MODES = [
+  { id: 'saga', name: 'The Saga', about: 'level after level: a goal in its moves, up to three stars' },
+  { id: 'free', name: 'Free Play', about: 'no end: transmute for the best score' },
+  { id: 'trial', name: 'The Alchemist\'s Trial', about: 'against the clock: each target crossed, a shorter fire' },
+];
+let pick = Math.max(0, MODES.findIndex((m) => m.id === M3.mode)), menuHits = [];
+let S = null, phase = MENU ? 'menu' : 'wait', waited = 0, lastParams = null, level = M3.level || 1, ended = null;
 const queue = [], seen = [];
 let beat = null, banner = null;
 const stepCore = (s, a) => (SAGA ? M3K.sagaStep(s, a) : M3K.step(s, a));
@@ -186,18 +204,30 @@ function begin(params) {
     level = Number.isInteger(P.level) ? Math.max(1, Math.min(M3.saga.levels, P.level)) : level;
     S = M3K.sagaStart(level === M3.level ? M3.spec : M3K.sagaLevel(level, M3.saga.seed));
   } else {
-    S = M3K.newGame(Number.isInteger(P.seed) ? P.seed : M3.seed, M3.mode === 'trial' ? { mode: 'timed' } : {});
+    S = M3K.newGame(Number.isInteger(P.seed) ? P.seed : (M3.seed + plays * 7919) >>> 0, MODE === 'trial' ? { mode: 'timed' } : {});
   }
-  ended = null; phase = 'play'; queue.length = 0; beat = null; cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) };
+  plays++; ended = null; phase = 'play'; queue.length = 0; beat = null; cur = { x: Math.floor(W / 2), y: Math.floor(H / 2) };
   gridFrom(S.grid);
-  say(SAGA ? `LEVEL ${level}` : M3.mode === 'trial' ? 'THE TRIAL' : 'TRANSMUTE', '#ffe9a8', 1.4);
+  say(SAGA ? `LEVEL ${level}` : MODE === 'trial' ? 'THE TRIAL' : 'TRANSMUTE', '#ffe9a8', 1.4);
 }
 function say(text, color = '#fff', left = 1.1) { banner = { text, color, left }; }
+// a mode picked on the menu: the game begun in it (the trial the cabinet's, with no level that ends it)
+function start(id) {
+  const m = MODES.find((x) => x.id === id); if (!m) return false;
+  MODE = id; SAGA = id === 'saga'; reach = id === 'trial' && M3.mode === 'trial' ? M3.reach : Infinity;
+  begin({ level }); setMenuBtn(); return true;
+}
+function toMenu() {
+  if (!MENU || phase === 'menu') return;
+  phase = 'menu'; ended = null; queue.length = 0; beat = null; loose = []; banner = null; S = null; setMenuBtn();
+}
+// (behind the title at first, a board dealt at rest)
+if (MENU) gridFrom(M3K.newGame(M3.seed).grid);
 
 // the beats' times (s): slow enough that each event of a chain is seen on its own (the swap, the run dissolving, the
 // fall, the board landed), a fall's time growing with the cells it drops as a weight's does
-const T = Object.freeze({ swap: 0.24, nope: 0.32, charge: 0.55, pop: 0.45, hold: 0.16, shuffle: 0.9 });
-const fallTime = (cells) => 0.2 + 0.16 * Math.sqrt(Math.max(0, cells)) + 0.05 * Math.max(0, cells);
+const T = Object.freeze({ swap: 0.34, nope: 0.4, charge: 0.75, pop: 0.6, hold: 0.26, shuffle: 1.1 });
+const fallTime = (cells) => 0.28 + 0.22 * Math.sqrt(Math.max(0, cells)) + 0.07 * Math.max(0, cells);
 // an action taken: the state moves at once, the board plays what changed
 function act(a) {
   if (phase !== 'play' || ended || beat || queue.length) return false;
@@ -226,7 +256,7 @@ function act(a) {
 // the level's result as the state says it, or null while it plays on
 function outcome() {
   if (SAGA) return S.over && S.result ? { won: S.result === 'won', stars: S.stars } : null;
-  if (M3.mode === 'trial') return S.level >= M3.reach ? { won: true, stars: 0 } : S.over ? { won: false, stars: 0 } : null;
+  if (MODE === 'trial') return S.level >= reach ? { won: true, stars: 0 } : S.over ? { won: false, stars: 0 } : null;
   return null;
 }
 
@@ -269,20 +299,23 @@ function startBeat(B) {
     grid = B.to.map((row, y) => row.map((c, x) => (c ? piece(c, x, y, 0) : null)));
   }
 }
-const SWAP_TURN = Math.PI / 2, FALL_TURN = Math.PI / 5;   // a swap a quarter turn; a fall a fifth of a half turn a cell
+// a moving stone turns about its c axis (a swap a half turn, a fall a third of a half turn a cell) and tumbles across its
+// path, leaning into the move and back upright as it lands
+const SWAP_TURN = Math.PI, FALL_TURN = Math.PI / 3, TUMBLE = 0.55;
 const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u));
 function stepBeat(B, u) {
   if (B.kind === 'swap' || B.kind === 'nope') {
     const k = B.kind === 'swap' ? ease(u) : 0.45 * Math.sin(Math.PI * u);
-    if (B.pa) { B.pa.x = B.a.x + (B.b.x - B.a.x) * k; B.pa.y = B.a.y + (B.b.y - B.a.y) * k; B.pa.spin = SWAP_TURN * k; }
-    if (B.pb) { B.pb.x = B.b.x + (B.a.x - B.b.x) * k; B.pb.y = B.b.y + (B.a.y - B.b.y) * k; B.pb.spin = -SWAP_TURN * k; }
+    const lean = TUMBLE * Math.sin(Math.PI * u) * (B.kind === 'swap' ? 1 : 0.5), across = B.a.x !== B.b.x ? 'z' : 'x';
+    if (B.pa) { B.pa.x = B.a.x + (B.b.x - B.a.x) * k; B.pa.y = B.a.y + (B.b.y - B.a.y) * k; B.pa.spin = SWAP_TURN * k; B.pa.tilt = lean; B.pa.tiltAxis = across; }
+    if (B.pb) { B.pb.x = B.b.x + (B.a.x - B.b.x) * k; B.pb.y = B.b.y + (B.a.y - B.b.y) * k; B.pb.spin = -SWAP_TURN * k; B.pb.tilt = -lean; B.pb.tiltAxis = across; }
   } else if (B.kind === 'charge') {
     if (B.p) { B.p.s = 1 + 0.35 * Math.sin(Math.PI * u); B.p.spin = 9 * u * u; }
   } else if (B.kind === 'pop') {
     for (const p of B.dying) { p.s = Math.max(0, 1 - u * 1.15) * (1 + 0.25 * Math.sin(Math.PI * Math.min(1, u * 2))); p.spin = 6 * u; }
     for (const p of B.born) p.s = u < 0.6 ? (u / 0.6) * 1.25 : 1.25 - 0.25 * ((u - 0.6) / 0.4);
   } else if (B.kind === 'fall') {
-    for (const m of B.moves) { const t = Math.min(1, u * (B.dur / fallTime(m.y1 - m.y0))); m.p.y = m.y0 + (m.y1 - m.y0) * t * t; m.p.spin = FALL_TURN * (m.y1 - m.y0) * t; }
+    for (const m of B.moves) { const t = Math.min(1, u * (B.dur / fallTime(m.y1 - m.y0))); m.p.y = m.y0 + (m.y1 - m.y0) * t * t; m.p.spin = FALL_TURN * (m.y1 - m.y0) * t; m.p.tilt = TUMBLE * Math.sin(Math.PI * t); m.p.tiltAxis = 'x'; }
   } else if (B.kind === 'shuffle') {
     for (const p of B.old) p.s = Math.max(0, 1 - u * 2.2);
     for (const row of grid) for (const p of row) if (p) p.s = Math.max(0, Math.min(1, (u - 0.45) / 0.55));
@@ -290,7 +323,7 @@ function stepBeat(B, u) {
 }
 function endBeat(B) {
   if (B.kind === 'swap') { stepBeat(B, 1); fold(B.pa); fold(B.pb); if (B.pa) { B.pa.x = B.b.x; B.pa.y = B.b.y; } if (B.pb) { B.pb.x = B.a.x; B.pb.y = B.a.y; } grid[B.a.y][B.a.x] = B.pb; grid[B.b.y][B.b.x] = B.pa; }
-  else if (B.kind === 'nope') { stepBeat(B, 0); if (B.pa) B.pa.spin = 0; if (B.pb) B.pb.spin = 0; }
+  else if (B.kind === 'nope') { stepBeat(B, 0); for (const q of [B.pa, B.pb]) if (q) { q.spin = 0; q.tilt = 0; } }
   else if (B.kind === 'charge') { if (B.p) { B.p.s = 1; fold(B.p); } }
   else if (B.kind === 'pop') { loose = loose.filter((p) => !B.dying.includes(p)); for (const p of B.born) p.s = 1; }
   else if (B.kind === 'fall') { stepBeat(B, 1); for (const m of B.moves) fold(m.p); }
@@ -305,8 +338,8 @@ function finish() {
   const o = outcome(); if (!o || ended) return;
   ended = o; phase = 'over';
   sfx(o.won ? 'levelup' : 'timesup');
-  say(o.won ? (SAGA ? `LEVEL ${level} · ${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}` : 'TRANSMUTED') : SAGA ? 'OUT OF MOVES' : 'THE FIRE IS OUT', o.won ? '#ffe9a8' : '#ff9a8a', 1e9);
-  if (m3Hosted) post({ moj: M3.wire.outcome, envelope: { contractVersion: M3.wire.version, result: o.won ? 'success' : 'fail', events: [], stats: { match3: { mode: M3.mode, score: S.score, moves: S.moves, stars: o.stars, level: SAGA ? level : S.level } } } });
+  say(o.won ? (SAGA ? `LEVEL ${level} · ${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}` : 'TRANSMUTED') : SAGA ? 'OUT OF MOVES' : `THE FIRE IS OUT · ${S.score}`, o.won ? '#ffe9a8' : '#ff9a8a', 1e9);
+  if (m3Hosted) post({ moj: M3.wire.outcome, envelope: { contractVersion: M3.wire.version, result: o.won ? 'success' : 'fail', events: [], stats: { match3: { mode: MODE, score: S.score, moves: S.moves, stars: o.stars, level: SAGA ? level : S.level } } } });
 }
 if (m3Hosted) {
   window.addEventListener('message', (e) => {
@@ -342,6 +375,12 @@ function playOn() {
 }
 wrap.addEventListener('pointerdown', (ev) => {
   m3Sound();
+  if (phase === 'menu') {
+    const r = wrap.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    const hit = menuHits.find((b) => mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h);
+    if (hit) start(hit.id);
+    return;
+  }
   const h = cellUnder(ev); if (!h) return;
   press = { x: Math.round(h.fx), y: Math.round(h.fy), fx: h.fx, fy: h.fy, done: false };
   cursorOn = false;
@@ -359,6 +398,13 @@ wrap.addEventListener('pointerup', () => { if (press && !press.done) tap({ x: pr
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') { m3Sound(); setMuted(!m3Muted); return; }
   m3Sound();
+  if (phase === 'menu') {
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { pick = (pick + (e.code === 'ArrowUp' ? MODES.length - 1 : 1)) % MODES.length; e.preventDefault(); }
+    else if (e.code === 'Enter' || e.code === 'Space') { start(MODES[pick].id); e.preventDefault(); }
+    else if (/^Digit[1-9]$/.test(e.code) && MODES[+e.code.slice(5) - 1]) start(MODES[+e.code.slice(5) - 1].id);
+    return;
+  }
+  if (e.code === 'Escape') { toMenu(); return; }
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
   if (d) { cursorOn = true; cur = { x: Math.max(0, Math.min(W - 1, cur.x + d[0])), y: Math.max(0, Math.min(H - 1, cur.y + d[1])) }; e.preventDefault(); return; }
   if (e.code === 'Space' || e.code === 'Enter') { if (phase === 'over') playOn(); else { cursorOn = true; tap(cur); } e.preventDefault(); }
@@ -376,7 +422,7 @@ function text(str, x, y, size, color, align = 'center', weight = 800) { m3g.font
 function outlined(str, x, y, size, color) { m3g.font = `900 ${size}px ${M3_FONT}`; m3g.textAlign = 'center'; m3g.textBaseline = 'middle'; m3g.lineWidth = Math.max(3, size / 9); m3g.strokeStyle = '#000'; m3g.lineJoin = 'round'; m3g.strokeText(str, x, y); m3g.fillStyle = color; m3g.fillText(str, x, y); }
 function goalLine() {
   if (SAGA) { const g = S.spec.goal; return g.collect ? `dissolve ${Math.min(S.collected[g.collect.c], g.collect.n)} / ${g.collect.n} ${M3.names.reagents[g.collect.c]}` : `reach ${g.score}`; }
-  if (M3.mode === 'trial') return `level ${S.level} of ${M3.reach} · target ${S.target}`;
+  if (MODE === 'trial') return reach === Infinity ? `level ${S.level} · cross ${S.target} before the fire dies` : `level ${S.level} of ${reach} · target ${S.target}`;
   return 'free play';
 }
 // a narrow screen (a phone held upright): the two panels share its width and the goal line drops below them
@@ -389,14 +435,32 @@ function panel(x, align, rows) {
 function draw() {
   m3g.setTransform(ODPR, 0, 0, ODPR, 0, 0);
   m3g.clearRect(0, 0, OW, OH);
+  if (phase === 'menu') { drawMenu(); return; }
   if (!S) { outlined('GET READY', OW / 2, OH / 2, 40, '#fff'); return; }
-  panel(16, 'left', [[SAGA ? `Level ${level}` : M3.mode === 'trial' ? `Trial · level ${S.level}` : 'Free play', ''], ['score', S.score]]);
+  panel(16, 'left', [[SAGA ? `Level ${level}` : MODE === 'trial' ? `Trial · level ${S.level}` : 'Free play', ''], ['score', S.score]]);
   const right = SAGA ? [['moves', S.movesLeft], ['stars', `${S.spec.stars.filter((t) => S.score >= t).length} / 3`]]
-    : M3.mode === 'trial' ? [['time', Math.ceil((S.timeLeft || 0) / 1000)], ['target', S.target]] : [['moves', S.moves], ['chain', S.chain]];
+    : MODE === 'trial' ? [['time', Math.ceil((S.timeLeft || 0) / 1000)], ['target', S.target]] : [['moves', S.moves], ['chain', S.chain]];
   panel(OW - 16, 'right', right);
   text(goalLine(), OW / 2, narrow() ? 132 : 30, 15, 'rgba(240,230,200,0.9)', 'center', 700);
-  if (phase === 'over' && !m3Hosted) text(ended && ended.won && SAGA && level < M3.saga.levels ? 'tap or press Enter for the next level' : 'tap or press Enter to play again', OW / 2, OH - 26, 15, '#f4ecd6', 'center', 600);
+  if (phase === 'over' && !m3Hosted) text((ended && ended.won && SAGA && level < M3.saga.levels ? 'tap or press Enter for the next level' : 'tap or press Enter to play again') + (MENU ? ' · Esc for the menu' : ''), OW / 2, OH - 26, 15, '#f4ecd6', 'center', 600);
   if (banner) outlined(banner.text, OW / 2, OH * 0.2, narrow() ? 28 : 42, banner.color);
+}
+
+// the title menu: a veil over the board, the name, a row a mode (tap one, or the arrows and Enter)
+function drawMenu() {
+  m3g.fillStyle = 'rgba(6,7,11,0.72)'; m3g.fillRect(0, 0, OW, OH);
+  const nar = narrow(), w = Math.min(460, OW - 40), x = (OW - w) / 2, h = nar ? 70 : 76, gap = 14;
+  const top = OH / 2 - (MODES.length * (h + gap)) / 2 + (nar ? 40 : 30);
+  outlined('PHILOSOPHER\'S STONE', OW / 2, top - (nar ? 78 : 92), nar ? 30 : 46, '#ffe9a8');
+  text('swap two reagents to line up three; transmute the rest', OW / 2, top - (nar ? 44 : 50), nar ? 12 : 15, 'rgba(240,230,200,0.85)', 'center', 600);
+  menuHits = MODES.map((m, i) => {
+    const y = top + i * (h + gap), on = i === pick;
+    m3g.fillStyle = on ? 'rgba(201,162,39,0.22)' : 'rgba(14,16,24,0.88)'; m3g.fillRect(x, y, w, h);
+    m3g.fillStyle = '#c9a227'; m3g.fillRect(x, y, on ? 6 : 3, h);
+    text(m.name, x + 22, y + h * 0.36, nar ? 19 : 22, '#fff', 'left', 800);
+    text(m.about, x + 22, y + h * 0.7, nar ? 12 : 14, 'rgba(240,230,200,0.8)', 'left', 600);
+    return { id: m.id, x, y, w, h };
+  });
 }
 
 // the page calls this from its frame step with its clock in seconds
@@ -406,11 +470,12 @@ function stepMatch3Board(t) {
   const dt = Math.min(0.1, Math.max(0, t - lastT));
   lastT = t; now += dt;
   if (phase === 'wait') { if (!m3Hosted || (waited += dt) > 1.5) begin({}); }
+  else if (phase === 'menu') { /* the title: the board at rest behind it */ }
   else {
     if (!beat && queue.length) { beat = queue.shift(); beat.t = 0; startBeat(beat); }
     if (beat) { beat.t += dt; const u = Math.min(1, beat.t / Math.max(1e-3, beat.dur)); stepBeat(beat, u); if (u >= 1) { const B = beat; beat = null; endBeat(B); } }
-    if (M3.mode === 'trial' && phase === 'play' && !ended && S) { const before = S; S = M3K.step(S, { type: 'tick', dt: dt * 1000 }); if (S.over && !before.over && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 }); }
-    if (M3.mode === 'trial' && phase === 'play' && !ended && S && S.level >= M3.reach && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 });
+    if (MODE === 'trial' && phase === 'play' && !ended && S) { const before = S; S = M3K.step(S, { type: 'tick', dt: dt * 1000 }); if (S.over && !before.over && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 }); }
+    if (MODE === 'trial' && phase === 'play' && !ended && S && S.level >= reach && !beat && !queue.length) queue.push({ kind: 'end', dur: 0.01 });
   }
   if (banner && (banner.left -= dt) <= 0) banner = null;
   frameCamera(dt);
@@ -436,7 +501,9 @@ window.__mojMatch3 = {
   get state() { return S; }, get phase() { return phase; }, get beat() { return beat ? beat.kind : null; }, get seen() { return seen.slice(); },
   // whether a press would be taken now: in play, nothing on the board moving or waiting to
   get ready() { return phase === 'play' && !ended && !beat && !queue.length && !!S; },
-  get ended() { return ended; },
+  get ended() { return ended; }, get mode() { return MODE; },
+  // a mode begun as the menu begins it (saga, free, trial)
+  start: (id) => start(id),
   // the sound: none until the first press, then its context's state (or muted)
   get heard() { return heard.slice(); },
   get sound() { return m3Audio ? (m3Muted ? 'muted' : m3Audio.ctx.state) : 'none'; },
@@ -454,7 +521,7 @@ window.__mojMatch3 = {
   view: () => { const c = (x, y) => { v3.set(...cellPos(x, y)).project(camera); return [+((v3.x + 1) / 2).toFixed(3), +((1 - v3.y) / 2).toFixed(3)]; }; return { fov: camera.fov, aspect: +camera.aspect.toFixed(3), at: camera.position.toArray().map((v) => +v.toFixed(2)), corners: [c(0, 0), c(W - 1, 0), c(0, H - 1), c(W - 1, H - 1)] }; },
   // a probe's run: so many moves played at once (each the first that makes a run), every stone set where the state says
   run(n) {
-    if (phase === 'wait') begin({});
+    if (phase === 'wait' || phase === 'menu') begin({});
     for (let i = 0; i < n && !outcome(); i++) { const m = firstSwap(S); if (!m) break; S = stepCore(S, { type: 'swap', a: m.a, b: m.b }); }
     queue.length = 0; beat = null; loose = []; gridFrom(S.grid);
     if (outcome()) finish();

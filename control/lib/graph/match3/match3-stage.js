@@ -6,7 +6,7 @@
  * response (scene/channels/crystal.js cryPatchSource: the glint, the fire, the colour by path), set in an upright slab
  * the player faces, so a cleared run falls under gravity down the board and the refill drops in from above.
  *
- *   readMatch3(spec) → M          { mode?, level?, saga?, reach?, seed?, set?, kit?, title? } checked:
+ *   readMatch3(spec) → M          { mode?, level?, saga?, reach?, seed?, set?, kit?, title?, menu? } checked:
  *                                 mode    'saga' (the default: a level of the saga, a few moves for its goal, three
  *                                         stars) | 'trial' (the Alchemist's Trial: a score target against a clock that
  *                                         shortens level by level) | 'free' (endless, score only)
@@ -16,6 +16,8 @@
  *                                 seed    the free and trial boards' seed (a saga level has its own)
  *                                 set     the stones (sets.js: 'alchemy' | 'jeweller' | { stones, stone? })
  *                                 kit     the room round the slab (versus-arena.js ARENA_KITS)
+ *                                 menu    true: standalone, a title menu of the three modes (the saga, free play, the
+ *                                         trial as the cabinet plays it, to the clock's end); hosted, the shell's
  *   match3Board(M) → B            the slab: its cell size, where its top-left cell is, the plane it stands in, the room
  *   match3Manifest(spec) → a `kind: 'stage'` recipe: one room open to the camera, the slab at its back, the `match3` key
  *   match3Data(v) → the page's data: the level, the board, each stone's body (its polytope set as it stands, its gem
@@ -58,7 +60,7 @@ export const M3_SUN = Object.freeze([-0.36, -0.58, 0.73]);
 // the stones' studio faces behind and above the slab (a jeweller's light box): seen face on, a stone looks through itself
 // into the bright softbox and shows its colour, and the sun before it sets the glints
 export const M3_UP = Object.freeze([0, 0.7071, 0.7071]);
-const KEYS = ['mode', 'level', 'saga', 'reach', 'seed', 'set', 'kit', 'title'];
+const KEYS = ['mode', 'level', 'saga', 'reach', 'seed', 'set', 'kit', 'title', 'menu'];
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 const even = (v) => 2 * Math.ceil(v / 2);
@@ -73,7 +75,8 @@ export function readMatch3(spec = {}) {
   const M = { ...M3_DEFAULTS, ...spec };
   if (!M3_MODES.includes(M.mode)) fail(`mode is ${M3_MODES.join(' | ')} (a saga level for its goal in its moves, the timed trial, or endless)`);
   const saga = (() => { try { return readSaga(M.saga, 'saga'); } catch (e) { return fail(e.message); } })();
-  if (spec.saga !== undefined && M.mode !== 'saga') fail('saga is the saga mode\'s map');
+  if (M.menu !== undefined && typeof M.menu !== 'boolean') fail('menu is true (a title menu of the three modes, standalone) or false');
+  if (spec.saga !== undefined && M.mode !== 'saga' && !M.menu) fail('saga is the saga mode\'s map (or the menu\'s)');
   if (!(Number.isInteger(M.level) && M.level >= 1 && M.level <= saga.levels)) fail(`level is the saga's level played, 1 to ${saga.levels}`);
   if (spec.level !== undefined && M.mode !== 'saga') fail('level is the saga mode\'s (the trial climbs its own levels)');
   if (!(Number.isInteger(M.reach) && M.reach >= 2 && M.reach <= 20)) fail('reach is the trial\'s level that wins it, 2 to 20');
@@ -84,8 +87,8 @@ export function readMatch3(spec = {}) {
   let set;
   try { set = readMatch3Set(M.set ?? MATCH3_DEFAULT_SET); } catch (e) { fail(e.message.replace(/^match3\./, '')); }
   return {
-    mode: M.mode, ...(M.mode === 'saga' ? { level: M.level, saga } : {}), ...(M.mode === 'trial' ? { reach: M.reach } : {}),
-    ...(M.mode !== 'saga' ? { seed: M.seed } : {}), set: M.set ?? MATCH3_DEFAULT_SET, kit: M.kit, ...(M.title ? { title: M.title } : {}),
+    mode: M.mode, ...(M.mode === 'saga' ? { level: M.level, saga } : M.menu ? { saga } : {}), ...(M.mode === 'trial' ? { reach: M.reach } : {}),
+    ...(M.mode !== 'saga' || M.menu ? { seed: M.seed } : {}), set: M.set ?? MATCH3_DEFAULT_SET, kit: M.kit, ...(M.title ? { title: M.title } : {}), ...(M.menu ? { menu: true } : {}),
   };
 }
 
@@ -146,7 +149,8 @@ export function match3Data(v = {}) {
   const M = readMatch3(v), B = match3Board(M), L = levelOf(M), set = readMatch3Set(M.set);
   const size = r3(M3_CELL * M3_STONE);
   const stones = {};
-  set.stones.slice(0, L.reagents).forEach((s, c) => {
+  // every reagent's stone, whatever the level opens on: a saga's later levels (and the menu's modes) deal all six
+  set.stones.forEach((s, c) => {
     stones[`r${c}`] = stoneBody(s, s.glow ? `${s.gem}~${s.glow}` : s.gem, size);
     stones[`r${c}-line`] = stoneBody(s, `${s.gem}~${M3_PRODUCTS.line.glow}`, size);
     stones[`r${c}-area`] = stoneBody(s, `${s.gem}~${M3_PRODUCTS.area.glow}`, size);

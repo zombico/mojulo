@@ -23,7 +23,7 @@ async function open(spec, name) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setContent(emitThreeWorld({ faces: [FLOOR], match3: match3Data(spec), inline: true, hud: false, viewBox: { width: 1280, height: 720 } }), { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__mojMatch3 && window.__mojMatch3.ready, { timeout: 30000 });
+  await page.waitForFunction((menu) => window.__mojMatch3 && (menu ? window.__mojMatch3.phase === 'menu' : window.__mojMatch3.ready), { timeout: 30000 }, !!spec.menu);
   await new Promise((r) => setTimeout(r, 600));
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `match3-${name}-rest.png`) });
   return { page, errors };
@@ -86,6 +86,29 @@ describe('the match-3 board on the World page', () => {
     expect(end.phase).toBe('over');
     expect(end.ended.won).toBe(S.result === 'won');
     if (SHOTS) await page.screenshot({ path: join(SHOTS, 'match3-end.png') });
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 60000);
+
+  it('with its menu, offers the three modes and plays the one picked, the trial against the clock as the cabinet\'s', async () => {
+    if (!browser) return;
+    const { page, errors } = await open({ menu: true }, 'menu');
+    expect(await page.evaluate(() => window.__mojMatch3.stones())).toBe(64);   // the board at rest behind the title
+    // the trial picked with the arrows and Enter (a tap on its row picks it as well)
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__mojMatch3.ready, { timeout: 30000 });
+    const T = await page.evaluate(() => ({ mode: window.__mojMatch3.mode, core: window.__mojMatch3.state.mode, left: window.__mojMatch3.state.timeLeft }));
+    expect(T).toMatchObject({ mode: 'trial', core: 'timed' });
+    await new Promise((r) => setTimeout(r, 600));
+    expect(await page.evaluate(() => window.__mojMatch3.state.timeLeft)).toBeLessThan(T.left);
+    // Esc back to the menu, and free play from it: every reagent of the six drawn
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => window.__mojMatch3.phase)).toBe('menu');
+    expect(await page.evaluate(() => window.__mojMatch3.start('free'))).toBe(true);
+    const P = await probe(page);
+    expect(P.drawn).toBe(P.grid);
+    expect(new Set(P.grid.split(/\s+/)).size).toBe(6);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, 'match3-free-from-menu.png') });
     expect(errors).toEqual([]);
     await page.close();
   }, 60000);
