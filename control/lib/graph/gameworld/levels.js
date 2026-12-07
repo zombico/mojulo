@@ -170,7 +170,10 @@ export function shoulderOrbit(G) {
   const V = G.feel ? POLES[readFeel(G.feel).pole].view : null;
   return V?.camera === 'shoulder' ? (V.off ? { shoulder: V.off } : {}) : null;
 }
-const orbitChase = (G, cam0, tall) => { const S = shoulderOrbit(G); return { ...cam0, ...(S ?? {}), steer: 'orbit', ...ACTION_ORBIT, ...(tall && !S ? { tall: true } : {}) }; };
+// (a card whose view says `tall: false`, feel/cards.js: its chase is never lifted by a tall room either, the fight
+// framed indoors as it is out of doors: Fallen Angel's town and its cathedral seen alike)
+const keepsChase = (G) => (G.feel ? POLES[readFeel(G.feel).pole].view.tall === false : false);
+const orbitChase = (G, cam0, tall) => { const S = shoulderOrbit(G); return { ...cam0, ...(S ?? {}), steer: 'orbit', ...ACTION_ORBIT, ...(tall && !S && !keepsChase(G) ? { tall: true } : {}) }; };
 // THE BODY'S OWN SHOT (adornment.js BASIC_VERBS 'shoot'): a hero carrying a firearm in its right hand for its shot fires
 // it as the quick shooter's player does (quick.js shootCast): a pistol the handgun's numbers, a long gun the rifle's,
 // fired from the eye; its body hittable; played third person, over the shoulder (its rounds converging on the

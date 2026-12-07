@@ -47,3 +47,7 @@
   `driven` (the worked example, `docs/examples/fallen-angel`). A hero that does not say it is as it was.
 - **Fallen Angel moves at nine tenths.** The feel card's ground is walk 1.98, run 6.3 and sprint 8.55 m/s, where it was
   2.2, 7 and 9.5 (`gameworld/feel/cards.js`); the strings, the jump and the air are unchanged.
+- **Fallen Angel's camera indoors is its camera outdoors.** A card's view can say `tall: false`: its orbit chase is never
+  lifted by a building's tall room (`gameworld/levels.js`, as a shoulder card's already was not), so the cathedral's
+  nave is played from the town's distance and height, not stood back 1.55× and 2.6 m higher. Fallen Angel's says it;
+  every other card's chase is as it was.

@@ -20,14 +20,14 @@ import { dryRun } from '../cosmos/cosmos.js';
 import { railCardById } from './gameworld-cards.js';
 import { goalposts, startReadout, producerSteps, producerSays, leadNext, GOALPOSTS } from './goalposts.js';
 import { pitchStart } from './pitch-start.js';
-import { actionStarter, actionTown, moodOf } from './action-first-level.js';
+import { actionStarter, actionTown, actionFirstLevel, moodOf } from './action-first-level.js';
 import { levelPlan } from './action-levels.js';
-import { heroOrders } from './index.js';
+import { heroOrders, MEADOWMARK_HERO } from './index.js';
 import { validateHeroSpec } from '../../mcp/tools/layered.js';
 import { applyManifestPatch } from '../../mcp/tools/manifest-patch.js';
 import { STYLISH } from './style-meter.js';
 import { readGameworld } from './world.js';
-import { gameStages, gameStore } from './levels.js';
+import { gameStages, gameStore, stageLevelOrder } from './levels.js';
 import { stampMegaworld } from './megaworld.js';
 import { boxLookOf } from './metroidvania/cube.js';
 import { chaptersOfPath } from './chapters.js';
@@ -465,6 +465,21 @@ describe('the pitch kept: a locked pitch with no level is given the rail\'s star
     // what the creator wrote wins, and the same pitch lays the same starter
     expect(pitchStart({ ...base, feel: 'ebon-spirits', intent: { from: S.starts, why: 'theirs' }, rail: { from: composed, locked: true } }).world).toMatchObject({ feel: 'ebon-spirits', intent: { why: 'theirs' } });
     expect(JSON.stringify(pitchStart({ ...base, rail: { from: composed, locked: true }, intake: 'none' }))).toBe(JSON.stringify(P));
+  });
+
+  it('Fallen Angel\'s chase indoors is its chase out of doors: a tall room never lifts it, as it lifts another third-person card\'s', () => {
+    // (the citadel's nave stands over seven metres; the hero armed, on the orbit camera)
+    const A = actionFirstLevel(), H = MEADOWMARK_HERO.characters.hero, { start: _s, links: _l, ...base } = MEADOWMARK_HERO;
+    const chase = (feel) => {
+      const G = readGameworld({ ...base, id: 'chase', feel, camera: 'orbit', foes: A.foes, fights: A.fights, levels: { citadel: A.level }, characters: { ...MEADOWMARK_HERO.characters, hero: { ...H, adornment: { items: [{ id: 'blade', slot: 'right', build: { item: 'sword' }, serves: ['strike'] }] } } } });
+      return stageLevelOrder(G, gameStages(G).find((s) => s.level === 'citadel'), { ref: 'lv', heroRef: 'gw-hero' }).args.manifest.camera;
+    };
+    const other = Object.keys(POLES).find((id) => POLES[id].view.camera === 'third-person' && POLES[id].view.tall !== false);
+    expect(POLES['fallen-angel'].view.tall).toBe(false);
+    expect(chase(other).tall).toBe(true);
+    const { tall: _t, ...lifted } = chase(other), kept = chase('fallen-angel');
+    expect(kept.tall).toBeUndefined();
+    expect(kept).toEqual(lifted);
   });
 
   it('a rail with a start of its own lays it where the pitch wrote none: Ebon Spirits\' Warrior, called so on its screens, its sound and its score', () => {
