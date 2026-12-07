@@ -277,7 +277,7 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
   const use = program.use, P = PROGRAMS[use];
   if (!P) throw new Error(`program: use '${use}' is not one (${PROGRAM_IDS.join(', ')})`);
   // (a building's settings are its plan's: storeys, wings, loading, bays; a house's are its rooms')
-  const settings = P.shape === 'core' ? ['use', 'seed', 'civilization', 'storeys', 'wings', 'loading', 'bays', 'basement', 'fight', 'layouts', 'bare', 'scale', 'vents', 'windows'] : ['use', 'seed', 'rooms', 'add', 'civilization', 'scale', 'fight', 'layouts', 'bare', 'vents', 'windows'];
+  const settings = P.shape === 'core' ? ['use', 'seed', 'civilization', 'storeys', 'wings', 'loading', 'bays', 'basement', 'fight', 'layouts', 'bare', 'scale', 'vents', 'windows', 'shut'] : ['use', 'seed', 'rooms', 'add', 'civilization', 'scale', 'fight', 'layouts', 'bare', 'vents', 'windows'];
   for (const k of Object.keys(program)) if (!settings.includes(k)) throw new Error(`program: '${k}' is not a setting (${settings.join(', ')})`);
   // (designed as a fighting map, opt-in: FIGHT)
   const fight = readFight(program.fight);
@@ -285,6 +285,9 @@ export function planProgram(program, kitId = 'gothic-stone', { civilization = nu
   const layouts = readLayouts(program.layouts);
   // (rooms left bare of their stock, by role, opt-in: a hall cleared for a scene; the room's walls, doors and lights stay)
   const bare = program.bare === undefined ? null : Array.isArray(program.bare) && program.bare.length && program.bare.length <= 8 && program.bare.every((r) => typeof r === 'string' && /^[a-z][a-z-]{0,30}$/.test(r)) ? [...new Set(program.bare)] : (() => { throw new Error("program: bare is the rooms' roles left without their stock, a list of 1 to 8 (a sea pen's hall: ['pen'])"); })();
+  // (the annex shut off from the building, opt-in: no doorway from its corridor, its own ways out its only ones: a hall
+  // played alone, the building behind its wall never entered; program-core.js)
+  if (program.shut !== undefined && !(program.shut === true && P.annex)) throw new Error('program: shut is true, on a use with an annex (its tall room): the annex walled off from the building, no doorway from its corridor');
   // (crawl spaces, opt-in: vents.js; read here so a bad word is refused by name)
   const vents = readVents(program.vents);
   // (glass onto the corridors, opt-in: inner-windows.js)

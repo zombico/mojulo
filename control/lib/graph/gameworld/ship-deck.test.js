@@ -52,6 +52,20 @@ describe('a ship\'s deck', () => {
     expect(G.colliders.filter((c) => c.of === 'ship:rail' || c.of === 'ship:gangway').every((c) => c.climb === false && c.hold === false)).toBe(true);
   });
 
+  it('puts a gangway over each side when asked two: the second the first mirrored, the one alone as it was', () => {
+    const one = { side: 1, at: -6, reach: 3 }, A = shipDeck('supply ship', { speed: 0, gangway: one }), B = shipDeck('supply ship', { speed: 0, gangway: [one] });
+    expect(B.faces).toEqual(A.faces);
+    expect(B.colliders).toEqual(A.colliders);
+    const T = shipDeck('supply ship', { speed: 0, gangway: [one, { ...one, side: -1 }] }), g = (D) => D.colliders.filter((c) => c.of === 'ship:gangway');
+    expect(g(T)).toHaveLength(4);
+    const mirror = (c) => ({ ...c, min: [-c.max[0], c.min[1], c.min[2]], max: [-c.min[0], c.max[1], c.max[2]] });
+    expect(g(T).slice(2)).toEqual(g(T).slice(0, 2).map(mirror));
+    // (each side's rail opened where its gangway goes over, and closed either side of it)
+    const at = g(T)[0].max[1] + 0.5, railAt = (D, sd) => D.colliders.some((c) => c.of === 'ship:rail' && Math.sign(c.min[0] + c.max[0]) === sd && c.min[1] < at && c.max[1] > at);
+    expect([railAt(T, 1), railAt(T, -1)]).toEqual([false, false]);
+    expect(railAt(A, -1)).toBe(true);
+  });
+
   it('lays its sea as a ship making way, the water reflecting the night', () => {
     expect(S.speed).toBeCloseTo(10 * 0.514444, 2);
     expect(S.sea.kind).toBe('ocean');

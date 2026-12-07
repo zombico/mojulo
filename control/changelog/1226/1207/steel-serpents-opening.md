@@ -43,3 +43,11 @@
 - Steel Serpents starts with Coral on the stern facing east, across the pen to the quay the gangway lands on, rather than at the deckhouse wall: facing south (the sea gate) put the camera in the deckhouse behind him and looked straight down.
 - The follow camera comes in off a body that stands still (an entity whose rule is `static`: a moored ship, a parked
   car), as off a wall: it passed through every body, so a hero by a ship's deckhouse had the eye inside it.
+- A building's hall shut off from the building (`ground.building.shut: true`, the program's `shut` on a use with an
+  annex): no doorway from its corridor, its own ways out its only ones, so a level played in the hall never walks into
+  the offices behind its wall. Absent, the plan is as it was.
+- A moored ship's `gangway` takes a list of two, one over each side: each put over at its brow, the rail opened for each,
+  the quay kept clear at each one's foot. One alone is laid as it was.
+- Steel Serpents' hangar dock ends at its door: the pen walled off from the offices behind it, a gangway over each side
+  of the ship so either quay is a way to the west wall's door, and the head quay no longer a stop on the way. The
+  backup comes from the head quay; Chandler's lines point at the door on the west quay.

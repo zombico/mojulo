@@ -16,7 +16,8 @@
  *               the hull), width? } a steel brow out from the deck's edge (its plank treaded, stanchions and two rails
  *               along each side), its rail opened for it: the way off a ship at a quay, level with the deck. Put over at
  *               the hull's own brow nearest `at` when the hull has one (its fittings' `brows`: the drawn rail opened there
- *               too), its width the brow's
+ *               too), its width the brow's; or a list of them (one over each side: the quay either side of the basin
+ *               reached from the deck)
  *     night     the sea's colour at night
  *     sky       the level's sky ({ zenith, horizon }, 0 to 255), the water reflecting it (materials/aqua-look.js)
  *   SHIP_DECK   the numbers: the rail's collider reach outboard, its step along the bow's taper, the walk's sheet under
@@ -68,8 +69,11 @@ export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = n
   // (the gangway put over at the hull's own brow nearest where it is asked, its width the brow's: the drawn rail is
   // opened there; else where it is asked, at its own width)
   const brows = (H.build.fittings?.brows ?? []).map((b) => ({ y: y0 + b.at * length, width: b.width }));
-  const brow = gangway && brows.length ? brows.reduce((m, b) => (Math.abs(b.y - gangway.at) < Math.abs(m.y - gangway.at) ? b : m)) : null;
-  const G = gangway ? { side: gangway.side, reach: gangway.reach, at: r2(brow ? brow.y : gangway.at), width: brow ? brow.width : gangway.width ?? GANGWAY.width } : null;
+  // (or several: each put over as one is, in the order asked)
+  const Gs = (Array.isArray(gangway) ? gangway : gangway ? [gangway] : []).map((g) => {
+    const brow = brows.length ? brows.reduce((m, b) => (Math.abs(b.y - g.at) < Math.abs(m.y - g.at) ? b : m)) : null;
+    return { side: g.side, reach: g.reach, at: r2(brow ? brow.y : g.at), width: brow ? brow.width : g.width ?? GANGWAY.width };
+  });
   // THE WALK: under the ship's own deck, a sheet the page stands a body on, its outline the hull's at each step
   const S = SHIP_DECK.step, faces = [], colliders = [], z = SHIP_DECK.sheet;
   // (the rail's run: where the bow rail ends, the walk ends with it)
@@ -81,15 +85,20 @@ export function shipDeck(word, { speed = SHIP_DECK.speed, night = false, sky = n
     // walked off; its collider deeper than a vault crosses, out over the water)
     // (and where a gangway goes over the side, its rail opened the plank's width: the rail run either side of the gap)
     for (const sd of [-1, 1]) {
-      const xi = sd * w, xo = sd * (w + SHIP_DECK.out), O = G && G.side === sd ? [G.at - G.width / 2, G.at + G.width / 2] : null;
-      const runs = O && O[1] > y && O[0] < y1 ? [[y, Math.max(y, O[0])], [Math.min(y1, O[1]), y1]].filter(([a, b]) => b - a > 1e-6) : [[y, y1]];
+      const xi = sd * w, xo = sd * (w + SHIP_DECK.out);
+      let runs = [[y, y1]];
+      for (const G of Gs) {
+        if (G.side !== sd) continue;
+        const O = [G.at - G.width / 2, G.at + G.width / 2];
+        runs = runs.flatMap(([a, b]) => (O[1] > a && O[0] < b ? [[a, Math.max(a, O[0])], [Math.min(b, O[1]), b]].filter(([c, d]) => d - c > 1e-6) : [[a, b]]));
+      }
       for (const [a, b] of runs) colliders.push({ min: [r2(Math.min(xi, xo)), r2(a), 0], max: [r2(Math.max(xi, xo)), r2(b), SHIP_DECK.rail], hold: false, climb: false, of: 'ship:rail' });
     }
   }
   // THE GANGWAY: a steel brow from inside the rail's line out over the water `reach` metres, level with the deck: its
   // plank treaded across, a stanchion every GANGWAY.post metres along each side, a top rail and a mid rail between them;
   // a rail's collider along each side (it is walked, not run at), its rail opened for it above
-  if (G) {
+  for (const G of Gs) {
     const sd = G.side, gw = G.width, ya = G.at - gw / 2, yb = G.at + gw / 2, h = Math.min(half(ya), half(yb));
     const x0 = sd * (h - 0.6), x1 = sd * (h + G.reach), lo = Math.min(x0, x1), hi = Math.max(x0, x1), K = GANGWAY, z0 = -K.plank;
     faces.push(...boxFaces([lo, ya, z0], [hi, yb, 0], K.fill, 'ship:gangway'));

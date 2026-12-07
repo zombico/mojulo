@@ -119,8 +119,8 @@
         "backup": {
           "count": 2,
           "from": [
-            -24,
-            0
+            -18,
+            48
           ],
           "wears": "rifleman"
         },
@@ -131,18 +131,9 @@
             "where": "On the line"
           },
           {
-            "reach": [
-              0,
-              45
-            ],
-            "radius": 4,
-            "text": "The head quay",
-            "where": "Sea pen, north end"
-          },
-          {
             "act": "scene-end:card-reader",
             "text": "The stair door",
-            "where": "Head quay, card reader"
+            "where": "West quay, card reader"
           }
         ],
         "ground": {
@@ -164,17 +155,25 @@
                 ]
               }
             },
+            "shut": true,
             "ship": {
               "vehicle": "supply ship",
               "at": [
                 0,
                 -5.6
               ],
-              "gangway": {
-                "side": "starboard",
-                "at": -6,
-                "reach": 3.2
-              },
+              "gangway": [
+                {
+                  "side": "starboard",
+                  "at": -6,
+                  "reach": 3.2
+                },
+                {
+                  "side": "port",
+                  "at": -6,
+                  "reach": 3.2
+                }
+              ],
               "cargo": [
                 {
                   "id": "container",
@@ -251,7 +250,7 @@
               "begin": 2
             },
             "after": 1,
-            "text": "The cliff stair is at the back of the head quay. Your card opens it."
+            "text": "The cliff stair's door is in the west wall, halfway down the pen. Your card opens it. Either quay gets you there."
           },
           {
             "id": "sight-1",
@@ -278,7 +277,7 @@
               "begin": 2
             },
             "after": 24,
-            "text": "The sentry by the stair won't move. Hold the right mouse to aim, click to put him to sleep with a dart. Or come up behind him: E."
+            "text": "The sentry on the west quay won't move. Hold the right mouse to aim, click to put him to sleep with a dart. Or come up behind him: E."
           },
           {
             "id": "dart-2",

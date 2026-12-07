@@ -125,7 +125,7 @@ function penOf(P) {
 const MOORED = Object.freeze({ swell: 0.35 });
 function siteShipOf(P) {
   const W = P.site?.ship ?? P.building?.ship; if (!W) return null;
-  const gangway = W.gangway ? { side: W.gangway.side === 'port' ? -1 : 1, at: W.gangway.at, reach: W.gangway.reach } : null;
+  const gw = (g) => ({ side: g.side === 'port' ? -1 : 1, at: g.at, reach: g.reach }), gangway = Array.isArray(W.gangway) ? W.gangway.map(gw) : W.gangway ? gw(W.gangway) : null;
   const T = P._site ?? (P.site ? siteOf(P) : buildingOf(P)), D = shipDeck(W.vehicle, { speed: 0, night: !!P.night, ...(P.night ? { sky: NIGHT.sky } : {}), ...(gangway ? { gangway } : {}), ...(W.wear ? { wear: W.wear } : {}) }), at = T.world(W.at);
   const heading = T.heading(W.heading ?? Math.PI / 2);
   // (its deck walked: the shelf's walk, rails, house and gangway carried from the ship's frame onto the land, a quarter turn
@@ -155,15 +155,23 @@ export const LANDING = Object.freeze({ out: 4.5, side: 2.5 });
 function landingClear(recipe, deck) {
   const G = (deck?.colliders ?? []).filter((c) => c.of === 'ship:gangway');
   if (!G.length || !recipe || recipe.kind !== 'stage' || recipe.compose === undefined || recipe.props !== undefined) return recipe;
-  const mn = [Math.min(...G.map((c) => c.min[0])), Math.min(...G.map((c) => c.min[1]))], mx = [Math.max(...G.map((c) => c.max[0])), Math.max(...G.map((c) => c.max[1]))];
-  // (its long axis runs out from the ship: the end farther from the deck's rail line is the quay's)
-  const X = mx[0] - mn[0] >= mx[1] - mn[1], ax = X ? 0 : 1, sx = 1 - ax;
-  const rails = deck.colliders.filter((c) => c.of === 'ship:rail'), mid = rails.length ? (Math.min(...rails.map((c) => c.min[ax])) + Math.max(...rails.map((c) => c.max[ax]))) / 2 : (mn[ax] + mx[ax]) / 2;
-  const out = Math.abs(mx[ax] - mid) >= Math.abs(mn[ax] - mid) ? 1 : -1, end = out > 0 ? mx[ax] : mn[ax];
-  const lo = [0, 0], hi = [0, 0];
-  lo[ax] = Math.min(end, end + out * LANDING.out); hi[ax] = Math.max(end, end + out * LANDING.out);
-  lo[sx] = mn[sx] - LANDING.side; hi[sx] = mx[sx] + LANDING.side;
-  const props = (resolveProps(recipe).props ?? []).filter((it) => !(it.at && it.at[0] >= lo[0] && it.at[0] <= hi[0] && it.at[1] >= lo[1] && it.at[1] <= hi[1]));
+  const rails = deck.colliders.filter((c) => c.of === 'ship:rail');
+  // (a gangway over each side: each one's foot its own, the two told apart by which side of the ship's middle they stand)
+  const span = (k) => (rails.length ? Math.max(...rails.map((c) => c.max[k])) - Math.min(...rails.map((c) => c.min[k])) : 0), across = span(0) <= span(1) ? 0 : 1;
+  const middle = rails.length ? (Math.min(...rails.map((c) => c.min[across])) + Math.max(...rails.map((c) => c.max[across]))) / 2 : 0;
+  const sides = rails.length ? [G.filter((c) => c.min[across] + c.max[across] < 2 * middle), G.filter((c) => c.min[across] + c.max[across] >= 2 * middle)].filter((g) => g.length) : [G];
+  const feet = sides.map((g) => {
+    const mn = [Math.min(...g.map((c) => c.min[0])), Math.min(...g.map((c) => c.min[1]))], mx = [Math.max(...g.map((c) => c.max[0])), Math.max(...g.map((c) => c.max[1]))];
+    // (its long axis runs out from the ship: the end farther from the deck's rail line is the quay's)
+    const X = mx[0] - mn[0] >= mx[1] - mn[1], ax = X ? 0 : 1, sx = 1 - ax;
+    const mid = rails.length ? (Math.min(...rails.map((c) => c.min[ax])) + Math.max(...rails.map((c) => c.max[ax]))) / 2 : (mn[ax] + mx[ax]) / 2;
+    const out = Math.abs(mx[ax] - mid) >= Math.abs(mn[ax] - mid) ? 1 : -1, end = out > 0 ? mx[ax] : mn[ax];
+    const lo = [0, 0], hi = [0, 0];
+    lo[ax] = Math.min(end, end + out * LANDING.out); hi[ax] = Math.max(end, end + out * LANDING.out);
+    lo[sx] = mn[sx] - LANDING.side; hi[sx] = mx[sx] + LANDING.side;
+    return { lo, hi };
+  });
+  const props = (resolveProps(recipe).props ?? []).filter((it) => !(it.at && feet.some(({ lo, hi }) => it.at[0] >= lo[0] && it.at[0] <= hi[0] && it.at[1] >= lo[1] && it.at[1] <= hi[1])));
   return { ...recipe, props };
 }
 const SITE_SHIPS = new WeakMap();
