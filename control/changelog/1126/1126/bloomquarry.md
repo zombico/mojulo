@@ -1,6 +1,6 @@
 ### Bloomquarry: the dock, the pay and the shop
 
-- Terraformers' third chapter, Bloomquarry (gameworld/terraformers.js): the company's station outside Mars's orbit. No
+- Warlords of Mars's third chapter, Bloomquarry (gameworld/warlords-campaign.js): the company's station outside Mars's orbit. No
   fight: the Iron Rose docks while the yard's mass driver throws a chunk of rock down to Mars, the quartermaster says
   the pay is in and the shelf is open, and the hangar opens with the yard's shop. Sortie ends it. The campaign is now
   the Survey, the Escort and Bloomquarry, linked.

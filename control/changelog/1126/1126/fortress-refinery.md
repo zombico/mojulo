@@ -1,6 +1,6 @@
 ### X2-A78: the mobile refinery and its fortress mode
 
-- Terraformers' fourth chapter, X2-A78 (gameworld/terraformers.js): Rock Hydra's own prospect, the rock the patrol was
+- Warlords of Mars's fourth chapter, X2-A78 (gameworld/warlords-campaign.js): Rock Hydra's own prospect, the rock the patrol was
   running a line to. It opens on a real briefing: the rock, the mobile refinery the scouts saw and the formations they
   reported (a drone picket, a spider-bot screen, a Jackal pack), never its guns. Capture it: clear the picket and the
   escort, close on it, and it goes into fortress mode; knock out its guns, then its power cells, and hold it while the

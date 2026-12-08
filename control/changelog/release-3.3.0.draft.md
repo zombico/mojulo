@@ -68,7 +68,7 @@ session to the next. The detailed log behind this summary, theme by theme, is
   something) and a heroine whose stance breathes and whose strings fork.
 - **New and deepened rails:** Steel Serpents' full stealth rail led by radio and cutscenes (a spotter in bullet
   time), Ebon Spirits' slower, committed knight combat, Warrior's Road II (the fighting rail themed, its arenas real
-  places), Galaxy Boy & Astro Girl (a character select, armor, wall slides, the Star Saber), Terraformers' campaign,
+  places), Galaxy Boy & Astro Girl (a character select, armor, wall slides, the Star Saber), Warlords of Mars's campaign,
   Hijack City bigger and disclosed as it is earned, Bloomquarry's shop and the X2-A78 refinery.
 - **Bosses and foes:** the dragons as a family, the Hydra, a bestiary of foes as bodies with attack cards; a struck
   foe shows the blow, foes hold while a scene plays, and the hero never walks through one.

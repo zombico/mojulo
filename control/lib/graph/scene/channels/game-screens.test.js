@@ -19,8 +19,8 @@ function page(game) {
   const tick = (n = 1) => { for (let i = 0; i < n; i++) { const fs = frames; frames = []; fs.forEach((f) => f()); } };
   return { api, tick, warm };
 }
-const GAME = { title: 'Terraformers: Warlords of Mars', name: 'The Survey', noun: 'Mission', look: { ink: '#e9edee', panel: '#0d1114', line: '#5d6a70', accent: '#9fd2d6', accent2: '#e3c98a', harm: '#e0634f' },
-  opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 1', name: 'The Survey' } } };
+const GAME = { title: 'Warlords of Mars', name: 'The Survey', noun: 'Mission', look: { ink: '#e9edee', panel: '#0d1114', line: '#5d6a70', accent: '#9fd2d6', accent2: '#e3c98a', harm: '#e0634f' },
+  opening: { kicker: 'Prologue', title: 'Warlords of Mars', chapter: { label: 'Chapter 1', name: 'The Survey' } } };
 
 describe('a level hosted in its game', () => {
   it('lays its chapter\'s card over the level as it begins, and lets it fade: its opening the shell\'s own', () => {

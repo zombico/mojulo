@@ -1,14 +1,14 @@
-### Terraformers: Warlords of Mars is the rail's starter: the Survey, then the Escort
+### Warlords of Mars is the rail's starter: the Survey, then the Escort
 
-- The Warlords of Mars rail lays its campaign (`gameworld/terraformers.js` `terraformersCampaign`, offered by
-  `warlords-of-mars.js` `warlordsOfMarsStart`, the producer's pitch and the sentence door alike): Terraformers: Warlords
-  of Mars, Chapter 1 the Survey on a belt asteroid, Chapter 2 the Escort on the crag, the second linked from the first,
+- The Warlords of Mars rail lays its campaign (`gameworld/warlords-campaign.js` `warlordsCampaign`, offered by
+  `warlords-of-mars.js` `warlordsOfMarsStart`, the producer's pitch and the sentence door alike): Warlords of
+  Mars, Chapter 1 the Survey on a belt asteroid, Chapter 2 the Escort on the crag, the second linked from the first,
   in the game's own look (the Field theme). A fresh game minted on the rail had laid the first starter's operations on
   Mars (Landfall at Tharsis and the Hellas road); those are kept, each a field with its garage and rewards, on their own
   starter (`warlordsOperationsStart`).
-- The rail's row says it (`gameworld/rails.js`): its name the game's, its first level the Survey, `terraformers` among its
+- The rail's row says it (`gameworld/rails.js`): its name the game's, its first level the Survey, `warlords of mars` among its
   words.
-- Captain Quattro's portrait travels with the campaign (`gameworld/terraformers-portraits.js`): a still, a few
+- Captain Quattro's portrait travels with the campaign (`gameworld/warlords-portraits.js`): a still, a few
   kilobytes.
 - The Escort shuts its candles down for the fight: as the first wave drops, Captain Quattro has them doused for their
   safety (a plume's `douse:<who>`, `scene/channels/plume.js`: drawn back into its bell, its light and burn going with
@@ -29,7 +29,7 @@
   knows of are the only ones stood on the holo table and in its roster, its objectives in its own words; absent, a
   briefing is as it was. The Escort's is three steps: the candles, the patrol ship on the Iron Rose's six (the rest not
   made out yet), and the post.
-- The full game opens on its front (`terraformers.js` TERRAFORMERS_FRONT, the light shell's title): its title and a
+- The full game opens on its front (`warlords-campaign.js` CAMPAIGN_FRONT, the light shell's title): its title and a
   start menu, nothing of a level loaded until start is picked, then the shell's loading screen and the chapters in
   order; its levels entry plays one alone, as each level's own page does. A level hosted in its game shows its
   chapter's card as it begins (`game-screens.js` `__mojChapterCard`, `game.js`), its opening being the shell's.
