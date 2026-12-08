@@ -80,6 +80,7 @@ export const TOOL_LINES = {
   create_pixelizer_game: L('create', 'A self-contained 2D reducer game for the Arcade: falling blocks, match-3, a match-3 saga with a map of levels.'),
   create_sprite_sheet: L('create', 'A 2D sprite sheet as a director recipe: frames on a grid, each painted through the image-render handoff.'),
   bake_sprite_sheet: L('update', 'Quantize accepted sprite frames into pixel sprites under one palette, written back onto the sheet.'),
+  pixelizer_asset_painter: L('create', 'Pixel assets painted cell by cell, no renders: sprites, tiles and animation frames as paint-by-numbers rows, placed into pixel games.'),
   get_game_vocab: L('orient', 'The GAME drawer: `gameworld-guide` and the page cards first, then store slices, level mechanics, kits, glyphs, sfx, hud. `samples` to browse a page.'),
   get_play_vocab: L('orient', 'The PLAY drawer: make a world interactive (a door, a lever, a HUD, a level) through a `play` block set with `update_sketch`.'),
   export_game: L('maintain', 'A stored game as a self-contained folder (game.html, levels, score, recipes, README) or a desktop app: the game itself.'),

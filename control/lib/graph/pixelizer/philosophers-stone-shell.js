@@ -29,6 +29,7 @@ import { PS_THEME, PS_SFX } from './philosophers-stone-beats.js';
 import { moduleDir } from '../../module-dir.js';
 import { swipeOf } from '../controls/swipe.js';
 import { readSaga } from './philosophers-stone-saga.js';
+import { bankArtScript } from './game-art.js';
 
 const SRC = moduleDir(import.meta.url, 'lib/graph/pixelizer');
 
@@ -459,7 +460,7 @@ render();
 `;
 
 /** The playable cabinet: gem world + real-text HUD, pointer + keyboard, two modes, animated cascades, beats audio. */
-export function emitPhilosophersStoneShell({ title = "Philosopher's Stone", scale = 4, music = true, saga = null } = {}) {
+export function emitPhilosophersStoneShell({ title = "Philosopher's Stone", scale = 4, music = true, saga = null, art } = {}) {
   const TP = 16 * scale;
   // a SAGA (philosophers-stone-saga.js): the map, the level HUD, the result card and the swipe; absent, the cabinet as it was
   const S = saga ? readSaga(saga) : null;
@@ -575,7 +576,7 @@ export function emitPhilosophersStoneShell({ title = "Philosopher's Stone", scal
 <script>
 ${inlineSource('pixelizer.js')}
 ${inlineSource('philosophers-stone-core.js')}
-${inlineSource('philosophers-stone-skin.js')}${S ? `
+${inlineSource('philosophers-stone-skin.js')}${bankArtScript(art)}${S ? `
 ${inlineSource('philosophers-stone-saga.js')}` : ''}
 ${music ? beatsBundle() : ''}
 ${shell({ scale, music, saga: S })}

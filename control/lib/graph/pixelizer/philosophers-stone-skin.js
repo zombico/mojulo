@@ -71,7 +71,7 @@ const withSparkle = () => stamp(GEM, (x, y) => (x >= 6 && x <= 9 && (y === 7 || 
 const raster = (palette, cells) => ({ size: [TILE, TILE], palette, cells });
 
 // Build the tile bank + legend + a (kind,color,axis) → legend-char lookup.
-const BANK = {};
+export const BANK = {};
 const LEGEND = {};
 let nextCh = 0x61; // 'a'
 const CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';

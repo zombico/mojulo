@@ -268,6 +268,19 @@ export default function SketchPageClient({
   return (
     <main className="min-h-screen flex items-center justify-center p-6">
       <div className="w-full max-w-7xl">
+        {/* A pixel asset, or a pixelizer game's tiles, opens in the painter (the person's own paint box). */}
+        {(manifest.kind === 'pixelizer-asset' || (manifest.kind === 'game' && manifest.engine === 'pixelizer')) && (
+          <div className="mb-3 flex justify-end">
+            <Link
+              href={manifest.kind === 'pixelizer-asset'
+                ? `/pixelizer-asset-painter?ref=${encodeURIComponent(ref)}`
+                : `/pixelizer-asset-painter?game=${encodeURIComponent(ref)}`}
+              className="text-xs px-3 py-1.5 rounded border border-[color:var(--border)] hover:bg-[color:var(--surface-hover)]"
+            >
+              {manifest.kind === 'pixelizer-asset' ? t('openInPainter') : t('paintGameTiles')}
+            </Link>
+          </div>
+        )}
         {(canDownloadHtml || displayModes) && (
           <div className="mb-3 flex items-center justify-end gap-3">
             {/* The control leads the row: how you are looking at the artifact comes

@@ -22,6 +22,7 @@ const SHELL_PATHS = new Set([
   '/places',
   '/elements',
   '/render-bay',
+  '/pixelizer-asset-painter',
   '/outputs',
   '/research',
   '/plan',

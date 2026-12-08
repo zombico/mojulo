@@ -8,12 +8,15 @@ import { describe, expect, it } from 'vitest';
 // the pages and components, not app/api.
 //
 // The exceptions are the operator's own chrome, kept on purpose: signing in and out, and
-// Settings (keys and language). /pose-lab is a developer harness reached only by URL.
+// Settings (keys and language). /pose-lab is a developer harness reached only by URL. The pixelizer asset painter
+// is the person's own paint box: painting pixels by hand is the one thing it is for, and every write goes through
+// the same handler and checks as the agent's pixelizer_asset_painter tool (no chat, no form, no clipboard).
 const ROOT = path.resolve(__dirname, '..');
 const EXEMPT = new Set([
   'app/login/page.jsx',
   'app/settings/settings-body.jsx',
   'app/pose-lab/page.jsx',
+  'app/pixelizer-asset-painter/painter-body.jsx',
 ]);
 // Sign-out rides the shell's strip and AuthNav: that one call is allowed anywhere.
 const SIGN_OUT = /fetch\('\/api\/auth\/logout', \{ method: 'POST' \}\)/g;

@@ -253,6 +253,7 @@ export const TOOL_ANNOTATIONS = {
   create_pixelizer_game: ['Create a pixel arcade game', ADDITIVE],
   create_sprite_sheet: ['Create a sprite sheet', ADDITIVE],
   bake_sprite_sheet: ['Bake a sprite sheet', ADDITIVE_IDEMPOTENT],
+  pixelizer_asset_painter: ['Paint a pixel asset', DESTRUCTIVE], // paint and place overwrite in place (each keeps a revision)
   // It rewrites the files of the game's outcome folder in place.
   export_game: ['Export a game', DESTRUCTIVE_IDEMPOTENT],
 

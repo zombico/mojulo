@@ -7,14 +7,14 @@
   "entry": "get_catalyst"
 }
 ---
-→ PREFER the worker over hand-authored cells (a model paint carries line
-fidelity a hand grid rarely matches). PAINT the subject first — native image
+→ No image worker, or a sprite / tile / frames to paint by cell (≤ 64×64):
+`pixelizer_asset_painter`. A likeness of a real subject is the worker's: PAINT
+the subject first — native image
 gen, or `get_catalyst({ id: 'render-image-outcome-locally' })` — then QUANTIZE
 the PNG into the pixel register with `lib/graph/pixelizer/quantize.js`
 (`diffRasters` / `bakeActor` extract blink/mouth sub-cels for animation).
 Mount the raster in a pixelizer recipe (cutscene engine: `cutscene.js`); keep
-the source PNG sha + seed as provenance. Hand-authored cells are the FALLBACK
-— no worker, or a tiny UI glyph. (A pixel-art REDUCER game →
+the source PNG sha + seed as provenance. (A pixel-art REDUCER game →
 `create_pixelizer_game`; a full-res comic or single AI image → the
 `image-render` form.)
 
@@ -22,4 +22,4 @@ For a MULTI-POSE SPRITE SHEET (idle/walk/jump per direction), skip the manual
 plumbing: `create_sprite_sheet` mints a director recipe whose frames become
 per-frame targets on the shared image-render handoff; `bake_sprite_sheet` then
 quantizes the accepted renders under one shared palette back onto the manifest
-as `baked.sprites`.
+as `baked.sprites`; `pixelizer_asset_painter` `from: { sheet }` repairs them.

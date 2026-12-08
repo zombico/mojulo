@@ -27,9 +27,9 @@ const FACINGS = ['W', 'E'];
 const TRACK_PROPS = ['facing', 'sprite', 'cell'];
 // colors + transparent per raster: the era IS the budget (the same table as cutscene.js). 32bit is the practical
 // 8bpp working set: 61 is every char the cell alphabet can name.
-const REGISTERS = { '8bit': 3, '16bit': 15, '32bit': 61 };
+export const REGISTERS = { '8bit': 3, '16bit': 15, '32bit': 61 };
 // the cell alphabet cutscene.js and quantize.js share; its first 15 are the hex digits the 8bit/16bit tiers always read
-const PIXEL_CELLS = '123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+export const PIXEL_CELLS = '123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 const isInt = (n) => Number.isInteger(n);
 const isHexColor = (c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
@@ -44,7 +44,7 @@ const budgetOf = (recipe) => REGISTERS[recipe?.register ?? '8bit'];
 const tileLayers = (tiles) => (Array.isArray(tiles) ? tiles : tiles ? [tiles] : []);
 
 /** Shared raster check for sprites and bank tiles: size, palette budget, cell chars. */
-function validateRaster(label, raster, errors, budget) {
+export function validateRaster(label, raster, errors, budget) {
   const [w, h] = Array.isArray(raster?.size) ? raster.size : [];
   if (!isInt(w) || !isInt(h) || w < 1 || h < 1) {
     errors.push(`${label}: size must be two positive integers`);

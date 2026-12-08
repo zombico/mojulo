@@ -66,6 +66,7 @@ export const TOOL_TIERS = Object.freeze({
   bake_sprite_sheet: 'ride',
   create_pixelizer_game: 'fill',
   create_sprite_sheet: 'judge',
+  pixelizer_asset_painter: 'judge',
   tune_ground: 'judge',
   pick_palette: 'fill',
   create_game: 'design',

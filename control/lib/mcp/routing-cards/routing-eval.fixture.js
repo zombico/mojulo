@@ -121,6 +121,9 @@ export const FIXTURE = [
   ['make a printable tabletop RPG adventure with character sheets', 'create_game', 'table_rpg'],
   // mobile genres: the match-3 saga is a reducer game, not a world game
   ['a candy crush kind of game with a level map and stars', 'create_pixelizer_game'],
+  // pixel assets painted cell by cell (no image model): the painter, not an image worker's sprite sheet
+  ['draw me a 16x16 pixel slime sprite with a two-frame bounce', 'pixelizer_asset_painter'],
+  ['I want to paint the blocks in my falling-blocks game myself', 'pixelizer_asset_painter'],
   // level ground: a gameworld level's land shaped on its grid, apart from its look
   ['put a cliff along the east side of my first level and a gorge across the middle', 'tune_ground'],
   ['the walk in my level is too flat, make the climbs bigger', 'tune_ground'],
