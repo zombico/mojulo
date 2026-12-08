@@ -218,6 +218,16 @@ export function ImagesIcon({ className = 'h-10 w-10' }) {
   );
 }
 
+export function PixelsIcon({ className = 'h-10 w-10' }) {
+  // A pixel heart, its edge stepped cell by cell, and a one-cell glint: art painted by the number.
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M3 6H11V9H13V6H21V13H18V16H15V19H13V21H11V19H9V16H6V13H3Z" />
+      <rect x="6" y="8" width="2" height="2" />
+    </svg>
+  );
+}
+
 export function ElementsIcon({ className = 'h-10 w-10' }) {
   // A swatch card: three colour chips and a dot, the styles a world is drawn in.
   return (
@@ -321,6 +331,7 @@ export const DOOR_ICONS = {
   NotebookIcon,
   ObjectsIcon,
   PlacesIcon,
+  PixelsIcon,
   PlanIcon,
   RenderBayIcon,
   StashIcon,
@@ -366,6 +377,7 @@ export const WORKSHOP_GROUPS = [
       { key: 'beats', href: '/maker/beats', icon: 'BeatsIcon' },
       { key: 'voice', href: '/maker/voice', icon: 'VoiceIcon' },
       { key: 'images', href: '/library?shelf=images', icon: 'ImagesIcon' },
+      { key: 'pixels', href: '/pixelizer-asset-painter', icon: 'PixelsIcon' },
     ],
   },
   {

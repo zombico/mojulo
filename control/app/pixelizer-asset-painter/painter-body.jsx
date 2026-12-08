@@ -175,6 +175,8 @@ function Painter() {
   const [status, setStatus] = useState(null);
   const [slotInfo, setSlotInfo] = useState(null);   // { game, slots } when a game is in view
   const [placeTo, setPlaceTo] = useState({ game: gameParam || '', slot: slotParam || '' });
+  const [placeClip, setPlaceClip] = useState('');   // '' places the frame in view; a clip id places it animated
+  const [placed, setPlaced] = useState([]);         // the game slots this asset was placed in (sync re-copies them)
   const [newSize, setNewSize] = useState([16, 16]);
   const [newRegister, setNewRegister] = useState('16bit');
   const [cursor, setCursor] = useState(null);
@@ -188,7 +190,7 @@ function Painter() {
   useEffect(() => {
     setError(null);
     if (refParam) {
-      read({ ref: refParam }).then((r) => { setAsset(r.manifest); setSaved(r.manifest); setFrameIdx(0); undo.current = []; redo.current = []; }).catch((e) => setError(e.message));
+      read({ ref: refParam }).then((r) => { setAsset(r.manifest); setSaved(r.manifest); setPlaced(r.placed ?? []); setFrameIdx(0); undo.current = []; redo.current = []; }).catch((e) => setError(e.message));
     } else {
       setAsset(null);
       read().then(setRows).catch((e) => setError(e.message));
@@ -342,13 +344,29 @@ function Painter() {
     if (dirty && !(await save())) return;
     try {
       setError(null);
-      await call({ op: 'place', ref: refParam, game: placeTo.game, slot: placeTo.slot, frame: frameId });
+      const pick = placeClip && asset?.clips?.some((c) => c.id === placeClip) ? { clip: placeClip } : { frame: frameId };
+      await call({ op: 'place', ref: refParam, game: placeTo.game, slot: placeTo.slot, ...pick });
       setStatus(t('placed', { slot: placeTo.slot }));
       read({ game: placeTo.game }).then(setSlotInfo).catch(() => {});
+      read({ ref: refParam }).then((r) => setPlaced(r.placed ?? [])).catch(() => {});
     } catch (e) {
       setError(e.message);
     }
-  }, [placeTo, dirty, save, refParam, frameId, t]);
+  }, [placeTo, placeClip, asset, dirty, save, refParam, frameId, t]);
+
+  const syncGames = useCallback(async () => {
+    if (dirty && !(await save())) return;
+    try {
+      setError(null);
+      const res = await call({ op: 'place', ref: refParam, sync: true });
+      const n = res.updated.reduce((k, u) => k + u.slots.length, 0);
+      setStatus(t('synced', { count: n }));
+      if (res.skipped.length) setError(res.skipped.map((x) => `${x.slot}: ${x.reason}`).join('; '));
+      if (placeTo.game) read({ game: placeTo.game }).then(setSlotInfo).catch(() => {});
+    } catch (e) {
+      setError(e.message);
+    }
+  }, [dirty, save, refParam, placeTo.game, t]);
 
   // ── a game slot opened before any asset: start one from the tile it wears ────────────────────────────────────
   if (!refParam && gameParam && slotParam) {
@@ -454,6 +472,8 @@ function Painter() {
           <button type="button" className={BTN} onClick={doUndo} disabled={!undo.current.length}>{t('undo')}</button>
           <button type="button" className={BTN} onClick={doRedo} disabled={!redo.current.length}>{t('redo')}</button>
           <button type="button" className={BTN} onClick={save} disabled={!dirty}>{dirty ? t('save') : t('saved')}</button>
+          <a className="text-xs underline" href={`/api/sketches/${encodeURIComponent(refParam)}/png`} title={t('downloadSheetHint')}>{t('downloadSheet')}</a>
+          <a className="text-xs underline" href={`/api/sketches/${encodeURIComponent(refParam)}/png?layout=1`}>{t('downloadLayout')}</a>
           <Link className="text-xs underline" href={`/sketches/${encodeURIComponent(refParam)}`}>{t('openSketch')}</Link>
         </span>
       </header>
@@ -580,10 +600,24 @@ function Painter() {
               {fittingSlots.map((s) => <option key={s.id} value={s.id}>{s.label}{s.placed ? ` ${t('slotPainted')}` : ''}</option>)}
             </select>
           )}
-          <button type="button" className={BTN} disabled={!placeTo.game || !placeTo.slot} onClick={place}>{t('place', { frame: frameId })}</button>
+          {asset.clips?.length > 0 && (
+            <select aria-label={t('placeWhat')} className={`${INPUT}`} value={placeClip} onChange={(e) => setPlaceClip(e.target.value)}>
+              <option value="">{t('placeFrameOption', { frame: frameId })}</option>
+              {asset.clips.map((c) => <option key={c.id} value={c.id}>{t('placeClipOption', { clip: c.id, count: c.frames.length })}</option>)}
+            </select>
+          )}
+          <button type="button" className={BTN} disabled={!placeTo.game || !placeTo.slot} onClick={place}>
+            {placeClip ? t('placeClip', { clip: placeClip }) : t('place', { frame: frameId })}
+          </button>
           {placeTo.game && <a className="text-xs underline" href={`/api/sketches/${encodeURIComponent(placeTo.game)}/game`} target="_blank" rel="noreferrer">{t('playGame')}</a>}
         </div>
         <p className="mt-1 text-[11px] text-[color:var(--ink-secondary)]">{t('placeNote')}</p>
+        {placed.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span>{t('wornIn', { list: placed.map((p) => `${p.title} · ${p.slot}${p.clip ? ` (${p.clip})` : ''}`).join(', ') })}</span>
+            <button type="button" className={BTN} onClick={syncGames}>{t('sync')}</button>
+          </div>
+        )}
       </div>
     </section>
   );

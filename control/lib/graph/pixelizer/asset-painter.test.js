@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import {
   makePixelAsset, applyPaint, validatePixelAsset, assetFrame, emitLoupeSvg, emitAssetSheetSvg, assetSheetLayout,
-  clipRecipe, paintByNumbersText, assetFromBakedSheet, cellOf, numberOf, PAINT_OPS,
+  clipRecipe, paintByNumbersText, assetFromBakedSheet, cellOf, numberOf, PAINT_OPS, assetClipRaster, assetSheetRgba,
 } from './asset-painter.js';
 import { validatePixelRecipe, resolveFrame } from './pixelizer.js';
 import { artSlots, validateArt, bankArtScript, ART_REDUCERS } from './game-art.js';
@@ -71,6 +71,22 @@ describe('pixelizer asset: the views', () => {
     expect(emitAssetSheetSvg(a, { scale: 1 })).toContain('viewBox="0 0 17 8"');
   });
 
+  it('the PNG sheet is exact pixels on the layout: a cell is a scale block, empty cells and the gap clear', () => {
+    const m = slime();
+    const lay = assetSheetLayout(m);
+    const { rgba, W, H } = assetSheetRgba(m, { scale: 2 });
+    expect([W, H]).toEqual([lay.size[0] * 2, lay.size[1] * 2]);
+    const px = (x, y) => [...rgba.slice((y * W + x) * 4, (y * W + x) * 4 + 4)];
+    const [x, y] = [2, 5];   // painted with 3 in 'base'
+    const c = m.palette[2];
+    const want = [1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16)).concat(255);
+    expect(px(x * 2, y * 2)).toEqual(want);
+    expect(px(x * 2 + 1, y * 2 + 1)).toEqual(want);
+    expect(px(0, 0)).toEqual([0, 0, 0, 0]);
+    expect(px(lay.frames[0].w * 2, 8)).toEqual([0, 0, 0, 0]);   // the gap column
+    expect(assetSheetRgba(m, { scale: 2 }).rgba).toEqual(rgba);
+  });
+
   it('a clip is the pixelizer track grammar: a valid pixel-map whose frames step through the clip', () => {
     const a = slime();
     const { recipe, fps } = clipRecipe(a, 'bounce');
@@ -115,5 +131,42 @@ describe('game art: slots a pixelizer game wears', () => {
     expect(validateArt(reducer, register, { [slot.id]: wrong }).join()).toMatch(/the slot is/);
     expect(validateArt(reducer, register, { nope: blank(slot) }).join()).toContain(slot.id);
     expect(() => buildPixelizerGameManifest({ reducer, art: { nope: blank(slot) } })).toThrow(/not a slot/);
+  });
+
+  it('a still slot emits no clock; an animated one steps BANK through its frames', () => {
+    const still = bankArtScript({ [slot.id]: blank(slot) });
+    expect(still).not.toContain('ART_CLIPS');
+    const b = blank(slot);
+    const other = b.cells.map((r) => '.'.repeat(r.length));
+    const anim = { ...b, frames: [b.cells, other], fps: 4 };
+    expect(validateArt(reducer, register, { [slot.id]: anim })).toEqual([]);
+    const script = bankArtScript({ [slot.id]: anim }, { repaint: 'paint();' });
+    expect(script).toContain('const ART_CLIPS = ');
+    expect(script).toContain('paint();');
+    // the clock is the page's own: run it with a stub BANK and timer, and the slot's cells move to the next frame
+    let tickFn = null; let painted = 0; let now = 0;
+    const BANK = {};
+    new Function('BANK', 'setInterval', 'performance', 'paint', script)(BANK, (fn) => { tickFn = fn; }, { now: () => now }, () => { painted++; });
+    expect(BANK[slot.id].cells).toEqual(b.cells);
+    now = 260; tickFn();
+    expect(BANK[slot.id].cells).toEqual(other);
+    expect(painted).toBe(1);
+    tickFn();
+    expect(painted).toBe(1);
+  });
+
+  it('frames must agree with cells, fit the slot and keep fps in range', () => {
+    const b = blank(slot);
+    expect(validateArt(reducer, register, { [slot.id]: { ...b, fps: 6 } }).join()).toMatch(/fps/);
+    expect(validateArt(reducer, register, { [slot.id]: { ...b, frames: [b.cells, b.cells.slice(1)], fps: 6 } })).not.toEqual([]);
+    expect(validateArt(reducer, register, { [slot.id]: { ...b, frames: [b.cells, b.cells], fps: 99 } }).join()).toMatch(/fps/);
+  });
+
+  it('a clip comes out as an animated raster on the asset palette', () => {
+    const r = assetClipRaster(slime(), 'bounce');
+    expect(r.frames).toHaveLength(3);
+    expect(r.cells).toEqual(r.frames[0]);
+    expect(r.fps).toBe(6);
+    expect(() => assetClipRaster(slime(), 'nope')).toThrow(/bounce/);
   });
 });

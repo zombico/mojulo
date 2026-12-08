@@ -13,7 +13,8 @@
  *   paint    paint ops on an asset (set, fill, line, rect, rows, mirror, shift, swap, palette, frames, clips)
  *   read     the asset as paint-by-numbers text, its frames and clips, and the URLs that draw it
  *   slots    a pixelizer game's slots (the tiles it can wear), with each default as text
- *   place    an asset's frame into a game's slot (copied, with its `from`); `clear` takes it out again
+ *   place    an asset's frame, or a clip (an animated tile), into a game's slot (copied, with its `from`); `clear`
+ *            takes it out again; `sync: true` re-copies the asset into every slot placed from it
  *
  * The dashboard's API route (/api/pixelizer-asset-painter) calls this same handler, so the person and the agent
  * write the same rows through the same checks.
@@ -24,7 +25,7 @@ import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { SketchRevisionRepository } from '@/lib/db/repositories/sketch-revisions';
 import {
   PIXELIZER_ASSET_KIND, ASSET_REGISTERS, PAINT_OPS, MAX_SIDE,
-  makePixelAsset, applyPaint, assetFrame, paintByNumbersText, assetFromBakedSheet, assertPixelAsset, assetSheetLayout,
+  makePixelAsset, applyPaint, assetFrame, assetClipRaster, paintByNumbersText, assetFromBakedSheet, assertPixelAsset, assetSheetLayout,
 } from '@/lib/graph/pixelizer/asset-painter';
 import { artSlots, validateArt, normalizeArt, ART_REDUCERS } from '@/lib/graph/pixelizer/game-art';
 
@@ -71,6 +72,8 @@ function readout(sketch, frameIds) {
     painterUrl: painterUrl({ ref: sketch.ref }),
     sheetUrl: `/api/sketches/${enc(sketch.ref)}/svg?inline=1`,
     loupeUrl: `/api/sketches/${enc(sketch.ref)}/svg?inline=1&loupe=${enc(frames[0])}`,
+    pngUrl: `/api/sketches/${enc(sketch.ref)}/png`,            // the sheet in exact pixels for an engine (?scale=N)
+    layoutUrl: `/api/sketches/${enc(sketch.ref)}/png?layout=1`,
     layout: assetSheetLayout(m),
   };
 }
@@ -138,26 +141,79 @@ async function slots(input) {
     register: game?.register,
     slots: list.map((s) => ({
       id: s.id, label: s.label, size: s.size,
-      worn: game?.art?.[s.id] ? { from: game.art[s.id].from ?? null } : 'default',
+      worn: game?.art?.[s.id] ? { from: game.art[s.id].from ?? null, ...(game.art[s.id].frames ? { frames: game.art[s.id].frames.length, fps: game.art[s.id].fps } : {}) } : 'default',
       cells: paintByNumbersText(game?.art?.[s.id] ?? s.default),
       ...(input.game ? { painterUrl: painterUrl({ game: input.game, slot: s.id }) } : {}),
     })),
   };
 }
 
+/** The raster a placed slot's `from` names, re-read from the asset as it is now (a frame, or a clip). */
+function rasterFrom(asset, from) {
+  if (from.clip) return { ...assetClipRaster(asset.manifest, from.clip), from: { ref: asset.ref, clip: from.clip } };
+  return { ...assetFrame(asset.manifest, from.frame ?? undefined), from: { ref: asset.ref, ...(from.frame ? { frame: from.frame } : {}) } };
+}
+
+/**
+ * Re-copy an asset into every pixelizer game slot placed from it (placing copies, so a repaint reaches a game when
+ * it is synced). A slot whose frame or clip is gone, or that no longer fits, is reported and left as it was.
+ */
+function sync(input) {
+  const asset = loadAsset(input.ref);
+  const updated = [];
+  const skipped = [];
+  for (const g of SketchRepository.listByKinds({ kinds: ['game'], limit: 2000 })) {
+    const gm = g.manifest;
+    if (gm?.engine !== 'pixelizer' || !gm.art) continue;
+    const art = { ...gm.art };
+    const slots = [];
+    for (const [slot, r] of Object.entries(gm.art)) {
+      if (r.from?.ref !== asset.ref) continue;
+      try {
+        const next = rasterFrom(asset, r.from);
+        const errors = validateArt(gm.reducer, gm.register, { [slot]: next });
+        if (errors.length) throw new Error(errors.join('; '));
+        art[slot] = next;
+        slots.push(slot);
+      } catch (err) {
+        skipped.push({ game: g.ref, slot, reason: err.message });
+      }
+    }
+    if (!slots.length) continue;
+    SketchRevisionRepository.append({ ref: g.ref, manifest: gm, note: `art synced from ${asset.ref}: ${slots.join(', ')}`, patch: null });
+    SketchRepository.update({ ref: g.ref, manifest: { ...gm, art: normalizeArt(art) } });
+    updated.push({ game: g.ref, title: g.title, slots });
+  }
+  return { ok: true, op: 'place', sync: true, ref: asset.ref, updated, skipped };
+}
+
+/** Where an asset is worn: every pixelizer game slot placed from it. */
+export function placementsOf(ref) {
+  const out = [];
+  for (const g of SketchRepository.listByKinds({ kinds: ['game'], limit: 2000 })) {
+    if (g.manifest?.engine !== 'pixelizer' || !g.manifest.art) continue;
+    for (const [slot, r] of Object.entries(g.manifest.art)) {
+      if (r.from?.ref === ref) out.push({ game: g.ref, title: g.title, slot, ...(r.from.clip ? { clip: r.from.clip } : { frame: r.from.frame ?? null }) });
+    }
+  }
+  return out;
+}
+
 async function place(input) {
+  if (input.sync) return sync(input);
   const game = loadGame(input.game);
   const gm = game.manifest;
   const art = { ...(gm.art ?? {}) };
-  const plan = input.slots && typeof input.slots === 'object' ? input.slots : input.slot ? { [input.slot]: input.frame ?? null } : null;
-  if (!plan || !Object.keys(plan).length) throw new Error('`slot` (with `frame`) or `slots: { slot: frame }` names where the asset goes');
+  // a slot takes a frame (a still) or a clip (an animated tile): `slot` + `frame` | `clip`, or `slots: { slot: frame | { clip } }`
+  const plan = input.slots && typeof input.slots === 'object' ? input.slots
+    : input.slot ? { [input.slot]: input.clip ? { clip: input.clip } : input.frame ?? null } : null;
+  if (!plan || !Object.keys(plan).length) throw new Error('`slot` (with `frame` or `clip`) or `slots: { slot: frame | { clip } }` names where the asset goes');
   if (input.clear) {
     for (const slot of Object.keys(plan)) delete art[slot];
   } else {
     const asset = loadAsset(input.ref);
-    for (const [slot, frame] of Object.entries(plan)) {
-      const raster = assetFrame(asset.manifest, frame ?? undefined);
-      art[slot] = { ...raster, from: { ref: asset.ref, ...(frame ? { frame } : {}) } };
+    for (const [slot, pick] of Object.entries(plan)) {
+      art[slot] = rasterFrom(asset, pick && typeof pick === 'object' ? pick : { frame: pick ?? null });
     }
   }
   const errors = validateArt(gm.reducer, gm.register, art);
@@ -174,7 +230,7 @@ async function place(input) {
     cleared: input.clear ? Object.keys(plan) : [],
     wearing: Object.keys(next.art ?? {}),
     playUrl: `/api/sketches/${enc(game.ref)}/game`,
-    note: 'Placing copies the frame in: repaint the asset and place it again to update the game. The eyes gate is the person playing it.',
+    note: 'Placing copies the frame in: after a repaint, place with sync: true updates every game wearing it. The eyes gate is the person playing it.',
   };
 }
 
@@ -214,7 +270,7 @@ export async function pixelizerAssetPainterHandler(input) {
   if (op === 'paint') return paint(args);
   if (op === 'slots') return slots(args);
   if (op === 'place') return place(args);
-  return { ok: true, op: 'read', ...readout(loadAsset(args.ref), args.frame) };
+  return { ok: true, op: 'read', ...readout(loadAsset(args.ref), args.frame), placed: placementsOf(args.ref) };
 }
 
 export function registerPixelizerAssetPainterTools() {
@@ -223,26 +279,28 @@ export function registerPixelizerAssetPainterTools() {
     description:
       'Paint PIXEL ASSETS cell by cell, no renders needed: sprites, tiles and their animation frames as '
       + 'paint-by-numbers rows (`.` empty, `1`.. the palette), the same recipe the person paints in the dashboard '
-      + "(painterUrl). op: create · paint (ops) · read · slots (a pixelizer game's tiles) · place (a frame into a "
-      + 'slot). Reach for "draw a 16×16 slime sprite", "repaint the blocks", "a 4-frame pixel walk cycle".',
+      + "(painterUrl). op: create · paint (ops) · read · slots (a pixelizer game's tiles) · place (a frame or clip into "
+      + 'a slot; sync re-copies). Reach for "draw a 16×16 slime sprite", "repaint the blocks", "a 4-frame pixel walk cycle".',
     inputSchema: {
       type: 'object',
       properties: {
         op: { type: 'string', enum: PAINTER_OPS },
-        ref: { type: 'string', description: 'The asset (paint, read, place).' },
+        ref: { type: 'string', description: 'The asset.' },
         title: { type: 'string' },
         register: { type: 'string', enum: ASSET_REGISTERS, description: 'Colours: 8bit 3, 16bit 15 (default), 32bit 61.' },
         size: { type: 'array', items: { type: 'integer' }, description: `create: [w, h] cells, 1-${MAX_SIDE}.` },
         palette: { type: 'array', items: { type: 'string' }, description: "create: '#rrggbb'; cell '1' is the first." },
         frames: { type: 'array', description: 'create: [{ id, cells: [rows] }].' },
         clips: { type: 'array', description: 'create: [{ id, frames: [ids], fps? }].' },
-        from: { type: 'object', description: 'create: { game, slot } | { sheet } (baked) | { asset }.' },
+        from: { type: 'object', description: 'create: { game, slot } | { sheet } | { asset }.' },
         ops: { type: 'array', description: `paint: [{ op, frame?, … }]: ${PAINT_OPS.join(', ')}; n a palette number, 0 empty.` },
         frame: { type: 'string' },
-        game: { type: 'string', description: 'slots / place: the pixelizer game.' },
+        game: { type: 'string', description: 'slots / place.' },
         slot: { type: 'string' },
-        slots: { type: 'object', description: 'place: { slot: frame }.' },
-        clear: { type: 'boolean', description: 'place: give the slot its own tile back.' },
+        clip: { type: 'string', description: 'place: animated tile.' },
+        slots: { type: 'object', description: 'place: { slot: frame | { clip } }.' },
+        clear: { type: 'boolean', description: 'place: the slot\'s own tile back.' },
+        sync: { type: 'boolean', description: 'place: re-copy everywhere placed.' },
         note: { type: 'string' },
       },
     },

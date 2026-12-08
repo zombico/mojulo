@@ -7,8 +7,14 @@
  * the game draws in that slot instead of its own, with `from` naming the pixelizer asset (and frame) it was placed
  * from. Placing copies the raster in, so the game stays one self-contained recipe that plays and exports alone.
  *
- * The shells inline their skin's source; `bankArtScript(art)` is the one line that lays the art over the BANK after
- * it, and it is the empty string when the game has no art, so a game without art emits exactly the bytes it did.
+ * A slot can be ANIMATED: `frames` (each frame's rows, on the slot's one palette; `cells` is the first) and `fps`,
+ * placed from an asset's clip. The shell steps the slot's frame on its own clock and repaints what draws the slot
+ * (brickster redraws its board; the match-3 redraws only the gems that wear an animated tile, so a cascade in flight
+ * keeps moving). Time is the page's presentation, as the pixelizer's track grammar is: the recipe holds the frames.
+ *
+ * The shells inline their skin's source; `bankArtScript(art, { repaint })` is the script that lays the art over the
+ * BANK after it (and runs the clock when a slot is animated), and it is the empty string when the game has no art, so
+ * a game without art emits exactly the bytes it did.
  */
 
 import { REGISTERS, validateRaster } from './pixelizer.js';
@@ -33,6 +39,8 @@ function stoneLabel(id) {
 export const ART_REDUCERS = Object.keys(SKINS);
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export const MAX_SLOT_FRAMES = 32;
+export const MAX_SLOT_FPS = 30;
 
 /** The slots of a reducer's game: id, label, size, the colours its default tile uses, and that default raster. */
 export function artSlots(reducer) {
@@ -68,7 +76,16 @@ export function validateArt(reducer, register, art) {
       continue;
     }
     validateRaster(`art.${slot}`, raster, errors, budget);
-    if (raster.from !== undefined && !(isObj(raster.from) && typeof raster.from.ref === 'string')) errors.push(`art.${slot}.from is { ref, frame? } (the asset it was placed from)`);
+    if (raster.frames !== undefined) {
+      if (!Array.isArray(raster.frames) || raster.frames.length < 2 || raster.frames.length > MAX_SLOT_FRAMES) {
+        errors.push(`art.${slot}.frames is 2-${MAX_SLOT_FRAMES} frames of rows (an animated slot; one frame is just \`cells\`)`);
+      } else {
+        raster.frames.forEach((cells, i) => validateRaster(`art.${slot}.frames[${i}]`, { size: raster.size, palette: raster.palette, cells }, errors, budget));
+        if (JSON.stringify(raster.frames[0]) !== JSON.stringify(raster.cells)) errors.push(`art.${slot}: cells is the animation's first frame (frames[0])`);
+      }
+      if (!(typeof raster.fps === 'number' && raster.fps >= 1 && raster.fps <= MAX_SLOT_FPS)) errors.push(`art.${slot}.fps is 1-${MAX_SLOT_FPS} (an animated slot's frame rate), got ${JSON.stringify(raster.fps)}`);
+    } else if (raster.fps !== undefined) errors.push(`art.${slot}.fps is for an animated slot (one with frames)`);
+    if (raster.from !== undefined && !(isObj(raster.from) && typeof raster.from.ref === 'string')) errors.push(`art.${slot}.from is { ref, frame? | clip? } (the asset it was placed from)`);
   }
   return errors;
 }
@@ -78,21 +95,47 @@ export function normalizeArt(art) {
   const out = {};
   for (const slot of Object.keys(art).sort()) {
     const r = art[slot];
-    out[slot] = { size: [...r.size], palette: r.palette.map((c) => c.toLowerCase()), cells: [...r.cells], ...(r.from ? { from: { ref: r.from.ref, ...(r.from.frame ? { frame: r.from.frame } : {}) } } : {}) };
+    out[slot] = {
+      size: [...r.size],
+      palette: r.palette.map((c) => c.toLowerCase()),
+      cells: [...r.cells],
+      ...(r.frames ? { frames: r.frames.map((f) => [...f]), fps: r.fps } : {}),
+      ...(r.from ? { from: { ref: r.from.ref, ...(r.from.frame ? { frame: r.from.frame } : {}), ...(r.from.clip ? { clip: r.from.clip } : {}) } } : {}),
+    };
   }
   return out;
 }
 
 /**
- * The script line a shell adds after its inlined skin: the art laid over the BANK by slot. The empty string when the
- * game has no art (an absent channel adds zero bytes).
+ * The script a shell adds after its inlined skin: the art laid over the BANK by slot and, when a slot is animated, the
+ * clock that steps its frames and calls `repaint` (the shell's own JS statement for redrawing what wears the art;
+ * the shell's names are in scope by the time the clock first ticks), after `prelude` (the shell's own set-up for it,
+ * run once, before the shell draws). The empty string when the game has no art (an
+ * absent channel adds zero bytes); a game whose art does not move gains only the one assign.
  */
-export function bankArtScript(art) {
+export function bankArtScript(art, { prelude = '', repaint = '' } = {}) {
   if (!isObj(art) || !Object.keys(art).length) return '';
   const bare = {};
+  const clips = {};
   for (const slot of Object.keys(art).sort()) {
     const r = art[slot];
     bare[slot] = { size: r.size, palette: r.palette, cells: r.cells };
+    if (Array.isArray(r.frames) && r.frames.length > 1) clips[slot] = { fps: r.fps, frames: r.frames };
   }
-  return `\nObject.assign(BANK, ${JSON.stringify(bare)});`;
+  const assign = `\nObject.assign(BANK, ${JSON.stringify(bare)});`;
+  if (!Object.keys(clips).length) return assign;
+  const fastest = Math.max(...Object.values(clips).map((c) => c.fps));
+  return `${assign}
+const ART_CLIPS = ${JSON.stringify(clips)};
+const ART_T0 = performance.now();${prelude ? `\n${prelude}` : ''}
+const artRepaint = () => { ${repaint} };
+setInterval(() => {
+  const t = performance.now() - ART_T0;
+  let moved = false;
+  for (const id in ART_CLIPS) {
+    const c = ART_CLIPS[id], k = Math.floor((t * c.fps) / 1000) % c.frames.length;
+    if (BANK[id].cells !== c.frames[k]) { BANK[id] = { ...BANK[id], cells: c.frames[k] }; moved = true; }
+  }
+  if (moved) artRepaint();
+}, ${Math.max(16, Math.round(500 / fastest))});`;
 }

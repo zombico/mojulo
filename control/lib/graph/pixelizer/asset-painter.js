@@ -141,6 +141,18 @@ export function assetFrame(m, frameId) {
   return { size: [...m.size], palette: [...m.palette], cells: [...f.cells] };
 }
 
+/**
+ * A clip as an animated slot raster: { size, palette, cells (its first frame), frames (each step's rows, a held
+ * frame repeated), fps }, the shape a pixelizer game's animated slot takes (game-art.js). A one-step clip is a still.
+ */
+export function assetClipRaster(m, clipId) {
+  const clip = (m.clips ?? []).find((c) => c.id === clipId);
+  if (!clip) throw new Error(`no clip "${clipId}" (clips: ${(m.clips ?? []).map((c) => c.id).join(', ') || 'none: add one with a clip op'})`);
+  const frames = clip.frames.map((id) => [...assetFrame(m, id).cells]);
+  const base = { size: [...m.size], palette: [...m.palette], cells: [...frames[0]] };
+  return frames.length > 1 ? { ...base, frames, fps: clip.fps ?? 8 } : base;
+}
+
 // ── paint ops ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const toGrid = (cells) => cells.map((r) => [...r]);
@@ -431,6 +443,35 @@ export function assetSheetLayout(m, { gap = 1 } = {}) {
     clips: (m.clips ?? []).map((c) => ({ id: c.id, frames: [...c.frames], fps: c.fps ?? 8 })),
     palette: [...m.palette],
   };
+}
+
+/**
+ * The sprite sheet as exact pixels for an engine: RGBA bytes on the layout's strip, each cell a `scale`×`scale` block
+ * (nearest neighbour, never smoothed), empty cells and the gap clear. The asset's preview background is not painted.
+ * Pure (no encoder here, since the painter's client bundle imports this module); /api/sketches/<ref>/png encodes it.
+ */
+export function assetSheetRgba(m, { scale = 1, gap = 1 } = {}) {
+  const k = Math.max(1, Math.min(16, Math.floor(scale)));
+  const lay = assetSheetLayout(m, { gap });
+  const W = lay.size[0] * k;
+  const H = lay.size[1] * k;
+  const rgba = new Uint8Array(W * H * 4);
+  const rgb = m.palette.map((hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)));
+  m.frames.forEach((f, i) => {
+    const x0 = lay.frames[i].x;
+    f.cells.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const n = numberOf(row[x]);
+        if (!n) continue;
+        const [r, g, b] = rgb[n - 1];
+        for (let dy = 0; dy < k; dy++) {
+          let o = (((y * k + dy) * W) + (x0 + x) * k) * 4;
+          for (let dx = 0; dx < k; dx++, o += 4) { rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = 255; }
+        }
+      }
+    });
+  });
+  return { rgba, W, H, scale: k, layout: lay };
 }
 
 export function emitAssetSheetSvg(m, { scale = 8, gap = 1 } = {}) {

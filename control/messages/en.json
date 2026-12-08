@@ -211,6 +211,7 @@
       "places": "Places",
       "characters": "Characters",
       "images": "Images",
+      "pixels": "Pixels",
       "play": "Play",
       "elements": "Elements"
     },
@@ -669,6 +670,9 @@
     "undo": "Undo",
     "redo": "Redo",
     "openSketch": "Open as a sketch",
+    "downloadSheet": "PNG sheet",
+    "downloadSheetHint": "Every frame on one strip in exact pixels, for an engine (saved changes only)",
+    "downloadLayout": "Layout JSON",
     "width": "Width",
     "height": "Height",
     "register": "Colours",
@@ -724,9 +728,16 @@
     "noFittingSlot": "No {w}×{h} tile in this game",
     "slotPainted": "(painted)",
     "place": "Place frame {frame}",
+    "placeWhat": "What to place",
+    "placeFrameOption": "Frame {frame}",
+    "placeClipOption": "Clip {clip} ({count} frames, animated)",
+    "placeClip": "Place clip {clip}",
     "placed": "Placed in {slot}",
     "playGame": "Play the game",
-    "placeNote": "Placing copies this frame into the game. Repaint and place again to update it; play the game to see it."
+    "placeNote": "Placing copies this frame, or a clip as an animated tile, into the game. After a repaint, Sync to games updates every game wearing it; play the game to see it.",
+    "wornIn": "Worn in: {list}",
+    "sync": "Sync to games",
+    "synced": "{count, plural, one {Synced # slot} other {Synced # slots}}"
   },
   "home3d": {
     "openArtifact": "Open artifact →",

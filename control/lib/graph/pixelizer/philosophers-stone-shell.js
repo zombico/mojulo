@@ -459,6 +459,17 @@ fitBoard();
 render();
 `;
 
+// An animated tile (game-art.js): the gems that wear one are marked as they are drawn, and the clock redraws only
+// those, in place, so a cascade in flight keeps moving. Emitted only when the game's art animates.
+const ART_HOOKS = {
+  prelude: `const artCellSvg = renderCellSvg;
+renderCellSvg = (cell, scale) => {
+  const svg = artCellSvg(cell, scale);
+  return cell && ART_CLIPS[tileIdOf(cell)] ? svg.replace('<svg ', "<svg data-art='" + JSON.stringify([cell, scale]).replace(/'/g, '&#39;') + "' ") : svg;
+};`,
+  repaint: "document.querySelectorAll('svg[data-art]').forEach((el) => { const [c, s] = JSON.parse(el.getAttribute('data-art')); el.outerHTML = renderCellSvg(c, s); });",
+};
+
 /** The playable cabinet: gem world + real-text HUD, pointer + keyboard, two modes, animated cascades, beats audio. */
 export function emitPhilosophersStoneShell({ title = "Philosopher's Stone", scale = 4, music = true, saga = null, art } = {}) {
   const TP = 16 * scale;
@@ -576,7 +587,7 @@ export function emitPhilosophersStoneShell({ title = "Philosopher's Stone", scal
 <script>
 ${inlineSource('pixelizer.js')}
 ${inlineSource('philosophers-stone-core.js')}
-${inlineSource('philosophers-stone-skin.js')}${bankArtScript(art)}${S ? `
+${inlineSource('philosophers-stone-skin.js')}${bankArtScript(art, ART_HOOKS)}${S ? `
 ${inlineSource('philosophers-stone-saga.js')}` : ''}
 ${music ? beatsBundle() : ''}
 ${shell({ scale, music, saga: S })}

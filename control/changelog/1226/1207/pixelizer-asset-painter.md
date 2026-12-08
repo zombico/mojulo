@@ -18,15 +18,20 @@ here to be repaired. [docs/pixelizer-asset-painter.md](../../../../docs/pixelize
   blocks, wall and ghost; the match-3's gems, lines, Athanors and the Stone), fixed in size, coloured within the game's
   register. A game's `art` is laid over its tile bank in the served shell and the export; a game without art emits
   exactly the bytes it did.
+- **Animated tiles**: a clip placed in a slot plays in the game. The slot carries its frames and fps, and only then
+  does the shell add a clock that steps the tile and redraws what wears it (brickster's canvas, the match-3's cells);
+  still art adds no clock.
 - **`pixelizer_asset_painter`**, a new listed tool in the game pack: create (blank, from rows, from a game's tile,
   from a baked sprite sheet, a copy), paint (ops), read (the rows with rulers and the URLs that draw them), slots (a
-  game's tiles) and place (a frame into a slot, copied with where it came from; `clear` gives the tile back). Every
+  game's tiles) and place (a frame or a clip into a slot, copied with where it came from; `clear` gives the tile
+  back; `sync: true` re-copies a repainted asset into every slot it was placed in). Every
   paint and place keeps the overwritten recipe as a revision. A routing card (`pixel-asset-painter`), a GAME row in the
   routing index, and the pixel-art and keyframe-animation cards point the no-worker path here. The tools/list payload
   pin and the studio orientation ceiling grow for it.
 - **The painter in the dashboard** (`/pixelizer-asset-painter`): a zoomed box where every cell is a thing to click,
   numbers on the cells, number keys for colours, pencil, eraser, fill and pick, flips and nudges, undo, frames with an
-  onion skin and playback, text mode for the rows (to hand to an agent or take from one), and Place into a game's
-  tile. It opens from a pixel asset's or a pixelizer game's sketch page. It is the one dashboard page beside settings
+  onion skin and playback, text mode for the rows (to hand to an agent or take from one), Place a frame or a clip
+  into a game's tile, Sync to games, and the sheet as an exact-pixel PNG with its layout JSON
+  (`/api/sketches/<ref>/png`, `?layout=1`). The home's Media mode has a Pixels door, and the UI map names the page. It opens from a pixel asset's or a pixelizer game's sketch page. It is the one dashboard page beside settings
   and the pose lab that writes, named in the view-only test's exemptions; it writes through the same handler as the
   tool.

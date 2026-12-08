@@ -22,6 +22,10 @@
  *                 download. Default is attachment.
  *   ?scale=N    — pixel density / supersample factor (default 2; rounded, clamped
  *                 1–4, so the bake cache holds at most four sizes per sketch).
+ *
+ * A pixel asset (pixelizer-asset) is served as its sprite sheet in exact pixels, the
+ * engine's form: one cell is `scale` px (default 1, clamped 1–16, nearest neighbour),
+ * empty cells clear. The frames' rects are the read op's `layout` and ?layout=1 here.
  */
 
 import { NextResponse } from 'next/server';
@@ -33,6 +37,8 @@ import { isBeatsKind } from '@/lib/graph/beats/beats-manifest';
 import { KIND_KEYFRAME_ANIMATION, KIND_SCENE_MOTION, normalizeImageOutcomesManifest } from '@/lib/graph/image-outcomes/manifest';
 import { emitKeyGuide } from '@/lib/graph/image-outcomes/keyframe-emit';
 import { emitStageGuidePng } from '@/lib/graph/image-outcomes/scene-plate';
+import { PIXELIZER_ASSET_KIND, assetSheetRgba } from '@/lib/graph/pixelizer/asset-painter';
+import { encodePngRgba } from '@/lib/graph/landscape/surface-textures';
 
 function safeFilename(title, ref) {
   const base = [title, ref].filter(Boolean).join(' ');
@@ -119,6 +125,21 @@ export async function GET(request, { params }) {
           'Content-Disposition': `${inline}; filename="${safeFilename(`${sketch.title || ''} ${target} stage guide`, sketch.ref || ref)}"`,
           'Cache-Control': 'no-store',
         },
+      });
+    }
+
+    if (sketch.manifest.kind === PIXELIZER_ASSET_KIND) {
+      const sheet = assetSheetRgba(sketch.manifest, { scale: Number.parseInt(url.searchParams.get('scale') ?? '1', 10) || 1 });
+      const name = safeFilename(`${sketch.title || ''} sheet`, sketch.ref || ref);
+      const disposition = url.searchParams.get('inline') === '1' ? 'inline' : 'attachment';
+      if (url.searchParams.get('layout') === '1') {
+        return NextResponse.json({ image: name, scale: sheet.scale, ...sheet.layout }, {
+          headers: { 'Content-Disposition': `${disposition}; filename="${name.replace(/\.png$/, '.json')}"`, 'Cache-Control': 'no-store' },
+        });
+      }
+      return new Response(encodePngRgba(Buffer.from(sheet.rgba), sheet.W, sheet.H), {
+        status: 200,
+        headers: { 'Content-Type': 'image/png', 'Content-Disposition': `${disposition}; filename="${name}"`, 'Cache-Control': 'no-store' },
       });
     }
 

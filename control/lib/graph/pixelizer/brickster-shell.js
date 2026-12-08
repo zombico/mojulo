@@ -437,7 +437,7 @@ ${HUD_CSS}
 <script>
 ${inlineSource('pixelizer.js')}
 ${inlineSource('brickster-core.js')}
-${inlineSource('brickster-skin.js')}${bankArtScript(art)}
+${inlineSource('brickster-skin.js')}${bankArtScript(art, { repaint: 'render();' })}
 ${music ? beatsBundle() : ''}
 ${shell({ padDefault: touchDefault, music })}
 </script>

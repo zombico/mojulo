@@ -4,7 +4,7 @@
  * the same rows through the same checks.
  *
  *   GET                        the pixel assets and the pixelizer games that have slots
- *   GET ?ref=<asset>           one asset's whole manifest
+ *   GET ?ref=<asset>           one asset's whole manifest, and the game slots it is placed in
  *   GET ?game=<ref>            a game's slots (each slot's size, label and the tile it wears)
  *   POST { op: 'save', ref, manifest }   the asset as painted (validated, the old one kept as a revision)
  *   POST { op: 'create' | 'paint' | 'read' | 'slots' | 'place', … }   the tool's ops
@@ -13,7 +13,7 @@
 import { NextResponse } from 'next/server';
 
 import {
-  pixelizerAssetPainterHandler, saveAssetManifest, listPainterRows, getAssetManifest,
+  pixelizerAssetPainterHandler, saveAssetManifest, listPainterRows, getAssetManifest, placementsOf,
 } from '@/lib/mcp/tools/pixelizer-asset-painter';
 import { artSlots } from '@/lib/graph/pixelizer/game-art';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
@@ -25,7 +25,7 @@ export async function GET(request) {
     const url = new URL(request.url);
     const ref = url.searchParams.get('ref');
     const game = url.searchParams.get('game');
-    if (ref) return NextResponse.json(getAssetManifest(ref));
+    if (ref) return NextResponse.json({ ...getAssetManifest(ref), placed: placementsOf(ref) });
     if (game) {
       const g = SketchRepository.getByRef(game);
       if (!g || g.manifest?.engine !== 'pixelizer') return fail(new Error(`'${game}' is not a pixelizer game`), 404);

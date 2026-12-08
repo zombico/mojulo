@@ -51,4 +51,25 @@ describe('pixelizer_asset_painter', () => {
     const slot = (await paint({ op: 'slots', game: game.ref })).slots[0];
     await expect(paint({ op: 'place', ref, game: game.ref, slot: slot.id })).rejects.toThrow(/the slot is/);
   });
+
+  it('places a clip as an animated tile, and sync carries a repaint to every game wearing it', async () => {
+    const game = await createPixelizerGameHandler({ reducer: 'brickster', music: false });
+    const slot = (await paint({ op: 'slots', game: game.ref })).slots[0];
+    const asset = await paint({ op: 'create', from: { game: game.ref, slot: slot.id } });
+    await paint({ ref: asset.ref, ops: [{ op: 'add_frame', id: 'lit', from: 'base' }, { op: 'fill', frame: 'lit', at: [0, 0], n: 1 }, { op: 'clip', id: 'glow', frames: ['base', 'lit'], fps: 4 }] });
+    await paint({ op: 'place', ref: asset.ref, game: game.ref, slot: slot.id, clip: 'glow' });
+    let art = SketchRepository.getByRef(game.ref).manifest.art[slot.id];
+    expect(art.from).toEqual({ ref: asset.ref, clip: 'glow' });
+    expect(art.frames).toHaveLength(2);
+    expect(emitPixelizerGame(SketchRepository.getByRef(game.ref).manifest)).toContain('const ART_CLIPS = ');
+    expect((await paint({ op: 'slots', game: game.ref })).slots[0].worn).toMatchObject({ frames: 2, fps: 4 });
+
+    await paint({ ref: asset.ref, ops: [{ op: 'clip', id: 'glow', frames: ['base', 'lit', 'lit'], fps: 8 }] });
+    const res = await paint({ op: 'place', ref: asset.ref, sync: true });
+    expect(res.updated).toEqual([{ game: game.ref, title: expect.any(String), slots: [slot.id] }]);
+    art = SketchRepository.getByRef(game.ref).manifest.art[slot.id];
+    expect(art.frames).toHaveLength(3);
+    expect(art.fps).toBe(8);
+    expect((await paint({ ref: asset.ref })).placed).toEqual([{ game: game.ref, title: expect.any(String), slot: slot.id, clip: 'glow' }]);
+  });
 });
