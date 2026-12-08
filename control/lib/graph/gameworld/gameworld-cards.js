@@ -66,6 +66,8 @@ import { STAGE_KITS, resolveKitId, GROUND_KITS } from '../era/stage.js';
 import { STRUCTURE_KITS } from '../era/out-structures.js';
 import { ISEKAI_STYLES } from '../era/isekai.js';
 import { SEEDED_STYLES } from '../equipment/styles.js';
+import { M3_MODES } from '../match3/match3-stage.js';
+import { MATCH3_SET_IDS, MATCH3_DEFAULT_SET } from '../match3/sets.js';
 import { QUICK_GOALS, RHYTHM_MOODS, RACE, DEFEND, DEATHMATCH_MODES, HERO_VILLAINS, HERO_TEAM, HERO_ARMY, HERO_CAMPAIGN } from './quick.js';
 import { LOOK_WORDS } from './hero-look.js';
 import { SCORE_MOODS } from '../beats/field-score.js';
@@ -907,6 +909,14 @@ const QUICK_LEVERS = {
     '    is an attack and a piece destroyed, a promotion a pillar of light, CHECK and the end on the banners; the life points fall with',
     '    each piece lost and mate takes them to zero. The kernel is the referee; a euro, tile, card or round game stays on its own page',
     '  venue: <stadium preset> (patron-dome: a dome of glowing ribs) | { … }   a stadium round the duel; absent, the stage',
+  ],
+  match3: () => [
+    `  mode: ${M3_MODES.join(' | ')} (saga)   saga: a map of levels, each a move budget for a goal and its stars; trial: score through`,
+    '    the levels against the clock to reach: n; free: no end, the best kept   level: n (1)   the saga\'s level the game opens on',
+    `  set: ${MATCH3_SET_IDS.join(' | ')} (${MATCH3_DEFAULT_SET}) | { stones: [6 × { gem, cut?, pose?, glow? }], stone? }   the reagents, each a mineral`,
+    '    of the crystal library cut and lit on the slab; the Philosopher\'s Stone its own',
+    '  kit: <a room kit> (gothic-stone)   the room round the slab; seen from its own camera, played by tap and drag, the arrows,',
+    '    Space and Enter. The pixelizer core is the referee: the same moves score the same on the pixel cabinet and here',
   ],
   avoid: () => [],
   race: () => [

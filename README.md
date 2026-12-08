@@ -181,6 +181,13 @@ Each of these is a demo, a first level you can play in the browser, and a templa
 <sub><i>A soulslike, after Dark Souls.</i> Committed blows, the roll and the guard on one stamina bar, bosses read by their wind-ups, one arena and one duel a level.<br><a href="https://zombico.github.io/ebon-spirits-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/ebon-spirits-mojulo-demo">Source</a></sub>
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+<a href="https://zombico.github.io/philosophers-stone/hd/index.html"><img src="docs/images/philosophers-stone-hd.jpg" alt="Philosopher's Stone: an eight by eight board of cut and rough gemstones, emerald, amethyst, sapphire, aquamarine, cinnabar and quartz, in a stone cell lit by a torch" width="260"></a><br>
+<b><a href="https://zombico.github.io/philosophers-stone/hd/index.html">Philosopher's Stone</a></b><br>
+<sub><i>A match-3, after Bejeweled.</i> Real minerals in a jeweller's light box, chains, specials and the Stone itself; a saga of levels, free play, and a trial against the fire.<br><a href="https://zombico.github.io/philosophers-stone/hd/index.html">Play</a> · <a href="https://github.com/zombico/philosophers-stone">Source</a></sub>
+</td>
+</tr>
 </table>
 
 <sub>Each made with mojulo 3.3.0.</sub>

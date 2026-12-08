@@ -170,7 +170,10 @@ export function shoulderOrbit(G) {
   const V = G.feel ? POLES[readFeel(G.feel).pole].view : null;
   return V?.camera === 'shoulder' ? (V.off ? { shoulder: V.off } : {}) : null;
 }
-const orbitChase = (G, cam0, tall) => { const S = shoulderOrbit(G); return { ...cam0, ...(S ?? {}), steer: 'orbit', ...ACTION_ORBIT, ...(tall && !S ? { tall: true } : {}) }; };
+// (a card whose view says `tall: false`, feel/cards.js: its chase is never lifted by a tall room either, the fight
+// framed indoors as it is out of doors: Fallen Angel's town and its cathedral seen alike)
+const keepsChase = (G) => (G.feel ? POLES[readFeel(G.feel).pole].view.tall === false : false);
+const orbitChase = (G, cam0, tall) => { const S = shoulderOrbit(G); return { ...cam0, ...(S ?? {}), steer: 'orbit', ...ACTION_ORBIT, ...(tall && !S && !keepsChase(G) ? { tall: true } : {}) }; };
 // THE BODY'S OWN SHOT (adornment.js BASIC_VERBS 'shoot'): a hero carrying a firearm in its right hand for its shot fires
 // it as the quick shooter's player does (quick.js shootCast): a pistol the handgun's numbers, a long gun the rifle's,
 // fired from the eye; its body hittable; played third person, over the shoulder (its rounds converging on the
@@ -299,7 +302,7 @@ export function gameStages(world) {
     }
     // a geotown level is one stage: the town on its cube (geotown/scene.js), walked from its streets
     if (R.geotown) {
-      out.push({ level, node: 'town', section: 'geotown', index: 0, manifest: { kind: 'geocube', cube: R.geotown.cube, show: 'geotown', seed: R.seed, geotown: R.geotown.spec, ...skyWords(R.geotown), ...(R.geotown.enter?.length ? { enter: [...R.geotown.enter] } : {}) } });
+      out.push({ level, node: 'town', section: 'geotown', index: 0, ...(G.levels[level]?.name ? { label: G.levels[level].name } : {}), manifest: { kind: 'geocube', cube: R.geotown.cube, show: 'geotown', seed: R.seed, geotown: R.geotown.spec, ...skyWords(R.geotown), ...(R.geotown.route ? { route: R.geotown.route } : {}), ...(R.geotown.enter?.length ? { enter: [...R.geotown.enter] } : {}) } });
       // (its houses entered at their doors, each a level of its own after the town, linked by its door)
       const st = out[out.length - 1];
       (stageEnds(st.manifest).doors ?? []).forEach((d, k) => out.push({ level, node: `town-${d.id}`, section: 'interior', index: k + 1, outside: { node: 'town', index: 0, door: d.id }, building: { use: d.inside.use }, manifest: inPalette(interiorStage(d.inside), R.style?.palette ?? G.style?.palette, `${level}/town-${d.id}`) }));
@@ -789,13 +792,16 @@ function geotownEnds(manifest) {
   const route = (P.route ?? []).map((p) => [p[0], p[1], p[2] ?? 0]);
   if (route.length < 2) throw new Error('levels: the town lays no walk round its first block to set the hero down on');
   const ground = groundSampler(P.faces ?? [], TOWN_GROUND), on = (p) => { const z = ground(p[0], p[1]); return [r3(p[0]), r3(p[1]), r3(z ?? p[2])]; };
-  const spawn = on(route[0]), far = route.reduce((m, p, i) => (Math.hypot(p[0] - spawn[0], p[1] - spawn[1]) > Math.hypot(route[m][0] - spawn[0], route[m][1] - spawn[1]) ? i : m), 0);
+  // (a town walked down its main street, `route: 'main'`: its exit the walk's end, the church's door where a square
+  // fronts it, geotown/scene.js mainRoute)
+  const main = manifest.route === 'main';
+  const spawn = on(route[0]), far = main ? route.length - 1 : route.reduce((m, p, i) => (Math.hypot(p[0] - spawn[0], p[1] - spawn[1]) > Math.hypot(route[m][0] - spawn[0], route[m][1] - spawn[1]) ? i : m), 0);
   const exit = on(route[far]), heading = r3(Math.atan2(route[1][1] - route[0][1], route[1][0] - route[0][0]));
   const beats = [];
   let last = route[0];
   for (const p of route.slice(1, far)) if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= 12) { beats.push({ beat: 'along', at: on(p) }); last = p; }
   const doors = geotownDoors(P, manifest.enter ?? [], route, ground, manifest.seed ?? 1);
-  const out = { spawn, heading, exit, exitFrom: 'the far side of the walk round its first block', planar: true, beats, hazards: [], via: route.slice(0, far + 1).map((p) => [r3(p[0]), r3(p[1])]), ...(doors.length ? { doors } : {}) };
+  const out = { spawn, heading, exit, exitFrom: main ? 'the end of the walk down its main street' : 'the far side of the walk round its first block', planar: true, beats, hazards: [], via: route.slice(0, far + 1).map((p) => [r3(p[0]), r3(p[1])]), ...(doors.length ? { doors } : {}) };
   Object.defineProperty(out, 'ground', { value: ground, enumerable: false });
   Object.defineProperty(out, 'surface', { value: ground, enumerable: false });
   Object.defineProperty(out, 'rocks', { value: () => null, enumerable: false });

@@ -22,6 +22,7 @@ import { brawlChannelScript } from './brawl.js';
 import { boardChannelScript } from './board.js';
 import { meetChannelScript, courtChannelScript, turnsChannelScript, pitchChannelScript, inningsChannelScript } from './contest.js';
 import { holoChannelScript } from './holo.js';
+import { match3ChannelScript } from './match3.js';
 import { broadcastScreenScript } from './broadcast-screen.js';
 import { missionChannelScript } from './mission.js';
 import { briefingChannelScript } from './briefing.js';
@@ -292,6 +293,10 @@ export const SETUP_CHANNELS = [
     normalizeIn: 'emitThreeWorld',     // a board game lifted into a hologram arena (lib/graph/tabletop); it owns the camera
     sep: '',                           // appended row: zero bytes when absent (char-net holds)
     provides: ['__mojHolo'] },         // the duel's state, its moves and its phase, for probes
+  { key: 'match3', anchor: 'post-capture', script: match3ChannelScript,
+    normalizeIn: 'emitThreeWorld',     // a match-3 lifted onto a slab of minerals (lib/graph/match3); it owns the camera
+    sep: '',                           // appended row: zero bytes when absent (char-net holds)
+    provides: ['__mojMatch3'] },       // the board's state, its beats and its phase, for probes
   { key: 'innings', anchor: 'post-capture', script: inningsChannelScript,
     normalizeIn: 'emitThreeWorld',     // a bat-and-ball game on a field (lib/graph/contest); it owns the camera
     sep: '',                           // appended row: zero bytes when absent (char-net holds)
@@ -414,6 +419,7 @@ export { brawlChannelScript } from './brawl.js';
 export { boardChannelScript } from './board.js';
 export { meetChannelScript, courtChannelScript, turnsChannelScript, pitchChannelScript, inningsChannelScript } from './contest.js';
 export { holoChannelScript } from './holo.js';
+export { match3ChannelScript } from './match3.js';
 export { broadcastScreenScript } from './broadcast-screen.js';
 export { missionChannelScript } from './mission.js';
 export { briefingChannelScript } from './briefing.js';

@@ -81,7 +81,7 @@ function matchLevel(bots) {
 
 /** The genres that are another door's medium: said, never laid as levels. */
 export const HAND_OFFS = Object.freeze({
-  'match-3-saga': Object.freeze({ door: "create_pixelizer_game({ reducer: 'stone-saga' })", why: 'a match-3 saga is a board of swaps on a map of levels, which the pixelizer plays; it is not a walked world' }),
+  'match-3-saga': Object.freeze({ door: "create_pixelizer_game({ reducer: 'stone-saga' })", why: 'a match-3 saga is a board of swaps on a map of levels, which the pixelizer plays; it is not a walked world. In full light, its gems minerals on a slab, it is one level: design_game({ quick: { goal: \'match3\' } })' }),
 });
 
 /** What a read genre the book cannot lay from a sentence yet waits on: refused, nothing laid in its place, until its

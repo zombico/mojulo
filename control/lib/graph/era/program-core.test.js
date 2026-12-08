@@ -43,6 +43,20 @@ describe('corridor and core', () => {
     expect(P.ways).toEqual([{ room: 'lobby', side: '-y' }, { room: 'shed', side: '+x' }]);
   });
 
+  it('shut: the annex walled off from the building, no doorway from its corridor, its own ways its only ones; refused with no annex', () => {
+    const use = BUILDINGS.find((u) => PROGRAMS[u].annex), role = PROGRAMS[use].annex.role;
+    const open = planProgram({ use, basement: true }), shut = planProgram({ use, basement: true, shut: true });
+    const touches = (P, id) => P.links.filter((l) => l.from === id || l.to === id);
+    expect(touches(open, role).length).toBeGreaterThan(0);
+    expect(touches(shut, role)).toEqual([]);
+    expect(touches(shut, `${role}-under`)).toEqual([]);
+    // (the same rooms where they stood, the annex's ways out its own, and no finding that it is unreached)
+    expect(shut.rooms).toEqual(open.rooms);
+    expect(shut.ways).toEqual(open.ways);
+    expect(shut.findings.filter((f) => f.id === 'unreached')).toEqual([]);
+    expect(() => planProgram({ use: BUILDINGS.find((u) => !PROGRAMS[u].annex), shut: true })).toThrow(/shut is true, on a use with an annex/);
+  });
+
   it('a building takes its plan\'s settings and refuses a house\'s; a house refuses a building\'s', () => {
     expect(() => office({ storeys: 7 })).toThrow(/storeys/);
     expect(() => office({ wings: 'H' })).toThrow(/wings is I, L, T, U/);

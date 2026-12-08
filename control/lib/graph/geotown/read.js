@@ -63,6 +63,8 @@
 import { readEnter } from '../retail/store-enter.js';
 import { PATTERNS, PATTERN_IDS, DEFAULT_PATTERN, SEGMENTS, SEGMENT_IDS, SEGMENT_LETTERS, STREETSCAPE_SETTINGS, GATE_SHARES, PARKING_SIDES, GATE_KINDS } from './pattern.js';
 
+/** how a town is walked as a level (scene.js mainRoute): 'main', down its first main street into its square */
+export const GEOTOWN_ROUTES = Object.freeze(['main']);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const no = (msg) => { throw new Error(`geotown: ${msg}`); };
 /** how a shop row is broken up (pattern.js: the row's table of that name, and its `breaks`) */

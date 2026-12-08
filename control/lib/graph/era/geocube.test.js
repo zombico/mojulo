@@ -73,6 +73,12 @@ describe('geocube: the two specimens share one style', () => {
     expect(trail.figures.dummy.rig).toBe(true);
     expect(trail.route).toBeUndefined();
     expect(land.walkers).toBeUndefined();
+    // played (a level's), no stand-in walks it: the dummy's follow would carry the level's camera with its step
+    const played = await WORLD_KINDS.geocube.resolve({ kind: 'geocube', cube: 'gothic-night', show: 'trail', entities: [] }, {});
+    expect(played.walkers).toBeUndefined();
+    expect(played.figures?.dummy).toBeUndefined();
+    expect(played.route).toBeUndefined();
+    expect(played.faces.length).toBe(trail.faces.length);
     // the ways up: walked faces the land (walk 'base') leaves off
     expect(trail.faces.length).toBeGreaterThan(land.faces.length);
     // the seed lays the island and rolls its way up (local-meru/roll.js): another seed, another island; the same seed,

@@ -43,6 +43,20 @@ describe('the land is cover', () => {
     expect(E.landT([0, 0, 2], [100, 0, 2.6])).toBeGreaterThan(0.39);
   });
 
+  it('a line up or down through a floor is cut: a gun below a deck does not reach a body on it but at its edge', () => {
+    // (a floor at 0, a deck at 3 m over 40 < x < 60; a chest 1.5 m over each)
+    const deck = ([x, , z]) => (Math.abs(x - 50) < 10 && z >= 3 ? 3 : 0);
+    const st = E.createWorld({ entities: [] });
+    E.stepWorld(st, {}, DT, { ground: deck });
+    expect(E.landT([30, 0, 1.5], [55, 0, 4.5])).not.toBeNull();
+    expect(E.landT([55, 0, 4.5], [30, 0, 1.5])).not.toBeNull();
+    expect(E.sightBlocked([30, 0, 1.5], [55, 0, 4.5], null)).toBe(true);
+    // (stood at its edge, seen past it: the line rises through the plane beyond the deck)
+    expect(E.sightBlocked([0, 0, 1.5], [41, 0, 4.5], null)).toBe(false);
+    // (and on the deck, both: nothing between)
+    expect(E.sightBlocked([42, 0, 4.5], [58, 0, 4.5], null)).toBe(false);
+  });
+
   it("a frame's rounds stop on a ridge between it and its mark; with no ridge they reach it", () => {
     const fight = (ground) => {
       const st = E.createWorld({ entities: [frameEntity('vanguard', { id: 'p', at: [0, 0, 0], heading: 0, pilot: true }), frameEntity('citadel', { id: 'f', at: [200, 0, 0], team: 'foes', mind: {} })], pilot: 'p', ai: 'off' });

@@ -28,10 +28,13 @@ export const SCORE_STYLES = ['field', 'club'];
 
 /**
  * Read a field-score request: `'field:<mood>'`, `'club:<mood>'` or `{ score: { mood, style?, seed?, game?, role?,
- * cast? } }` (the bare inner object is accepted too). `style` is 'field' (the orchestra) or 'club' (electronic);
+ * cast?, loudness? } }` (the bare inner object is accepted too). `style` is 'field' (the orchestra) or 'club' (electronic);
  * a club mood implies it. Anything else → null, so callers fall through to their other soundtrack forms.
  * Throws a teaching error when it IS a field request but a field is wrong.
  */
+/** the loudness a score may ask (LUFS): from barely there to the stock's level and a little over */
+export const LOUDNESS = Object.freeze([-36, -14]);
+
 export function parseFieldSpec(spec) {
   let s;
   if (typeof spec === 'string') {
@@ -60,6 +63,11 @@ export function parseFieldSpec(spec) {
   if (s.game !== undefined) out.game = s.game;
   if (s.role !== undefined) out.role = s.role;
   if (s.cast !== undefined) out.cast = readCast(s.cast);
+  // (`loudness`: the LUFS its render is normalized to, quieter under the play than the stock -20; absent, as it was)
+  if (s.loudness !== undefined) {
+    if (!(Number.isFinite(s.loudness) && s.loudness >= LOUDNESS[0] && s.loudness <= LOUDNESS[1])) throw new Error(`field score: loudness is the LUFS it is played at, ${LOUDNESS[0]} to ${LOUDNESS[1]} (the stock is -20; lower is quieter)`);
+    out.loudness = s.loudness;
+  }
   return out;
 }
 
@@ -89,7 +97,8 @@ export function fieldCue(parsed, { fallbackSeed } = {}) {
   const seed = parsed.seed !== undefined ? parsed.seed : fallbackSeed;
   if (!isSeed(seed)) throw new Error(`field score '${parsed.mood}' needs a seed — give score.seed, or let compose_world / create_beats roll one`);
   const opts = { seed, identity: parsed.game, ...(parsed.cast ? { cast: parsed.cast } : {}) };
-  return parsed.style === 'club' ? clubScore(parsed.mood, opts) : fieldScore(parsed.mood, opts);
+  const m = parsed.style === 'club' ? clubScore(parsed.mood, opts) : fieldScore(parsed.mood, opts);
+  return parsed.loudness === undefined ? m : { ...m, export: { ...(m.export ?? {}), normalize: { ...(m.export?.normalize ?? {}), lufs: parsed.loudness } } };
 }
 
 // ── the suggestion: read a world and name the mood that fits it ────────────────

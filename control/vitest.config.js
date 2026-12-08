@@ -80,6 +80,7 @@ export const E2E = [
   'lib/graph/contest/arcade-pitch.live.test.js',
   'lib/graph/contest/innings-page.live.test.js',
   'lib/graph/tabletop/holo-page.live.test.js',
+  'lib/graph/match3/match3-page.live.test.js',
   'lib/graph/book/book-pdf.live.test.js',
   'lib/graph/table-rpg/table-rpg-page.live.test.js',
   'lib/mcp/tools/table-rpg-portraits.live.test.js',

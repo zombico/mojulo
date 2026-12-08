@@ -178,13 +178,15 @@ export function buildKnockout(E) {
 
     // STUN: a blow of the pilot's, or its dart, gives back what it hurt and stuns in its place
     for (const [id, was] of hp0) {
-      const tg = state.byId[id]; if (!tg || tg.ko || !tg.body) continue;
+      const tg = state.byId[id]; if (!tg || !tg.body) continue;
       const lost = was.hp - tg.body.hp;
       if (!(lost > 1e-9) || tg.lastHitBy !== p.id) continue;
       // (a burst's hurt, a grenade's or a launcher's, is a hurt: what goes off kills, combat-ranged.js burstHitAt; a stun
       // grenade knocks out itself)
       if (tg.burstHitAt != null && tg.burstHitAt >= t0) continue;
       const shot = p.lastShot && p.lastShot.t === t0 && p.lastShot.targetId === id;
+      // (a sleeper struck or darted again: no more than asleep, what it hurt given back; a gun's round still kills it)
+      if (tg.ko) { if (!shot || (SW && SW.stun)) tg.body.hp = was.hp; continue; }
       let stun = 0, drowse = 0;
       if (shot) { if (!(SW && SW.stun)) continue; stun = Number.isFinite(tg.lastHitDmg) ? tg.lastHitDmg : lost; drowse = tg.lastHitHead ? K.head : (SW.drowse ?? K.drowse); }
       else { if (K.melee === false) continue; stun = lost * K.melee; }

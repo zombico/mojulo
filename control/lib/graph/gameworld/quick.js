@@ -118,6 +118,9 @@
  *                                           // { ref } } (one made with create_character); the fight read off the sheet,
  *                                           // the entry's style?, signature?, weapon?, library?, normals?, specials?,
  *                                           // super?, tune?, moves? over it; four sheets (one per style) if absent
+ *     mode?, level?, saga?, reach?, set?, kit?, // match3: Philosopher's Stone, its reagents minerals on a slab
+ *                                           // (match3/match3-stage.js): a saga's levels (mode saga, level 1..), a
+ *                                           // trial to a level (reach), or free play; the set the stones, the kit the room
  *     game?, human?, lift?: 'holo',        // tabletop: the board game (chess, checkers, one written out), the player you
  *                                           // are, and its depiction: lifted into a hologram arena (tabletop/holo-arena.js),
  *                                           // players 0..2 and level as a contest's
@@ -216,6 +219,7 @@ import { fighterSpec, defaultFighters } from '../versus/versus-sheet.js';
 import { houseOf, houseQuick, FIGHT_HOUSE_IDS } from './warriors-road.js';
 import { readMeet, meetManifest } from '../contest/meet-arena.js';
 import { readHolo, holoManifest, HOLO_LIFTS } from '../tabletop/holo-arena.js';
+import { readMatch3, match3Manifest } from '../match3/match3-stage.js';
 import { readKit, kitSportOf, SPORT_KITS } from '../sportswear/kits.js';
 import { readVenue } from '../stadium/venue.js';
 import { presetWords } from '../contest/sport-presets.js';
@@ -273,6 +277,7 @@ export const QUICK_GOALS = Object.freeze({
   battle: 'foes stand on the trail; walk up to one and the fight is turn by turn (attack, guard, flee): beat them all, with hp to spare',
   fight: 'a 1v1 fighter from the side, every fighter a character the character loop designs: roster, arenas, rounds, timer, rules',
   meet: 'an athletic meet in an arena (the contest kernel the referee): a sprint, the hurdles or the long jump in lanes, up to four local players on one keyboard, the rest the computer\'s; the gun, a false start, the clock or the measure, the placings',
+  match3: 'Philosopher\'s Stone, a match-3 with its reagents as minerals on a lit slab: swap two neighbours to line three or more, a line of four an Aqua Vitae that clears its row, an L or T the Athanor that clears round it, five the Philosopher\'s Stone that clears its reagent; a saga of levels each a move budget for a goal and its stars, a trial to a level, or free play',
   tabletop: 'a board game lifted into a hologram arena, the tabletop kernel the referee: chess, checkers or a game of moves written out, its pieces summoned as holograms, a capture an attack and a piece destroyed, the life points on the overlay; you against the computer, hot-seat, or an exhibition',
   contest: 'a sport in an arena, the contest kernel the referee: a net game on two pads, a turn sport hot-seat on one, a team goal game on two, a bat-and-ball game on two; the computer takes what nobody holds; an arcade card\'s variant is its modules\' words, a rulebook beyond them written out (the distilled-rulebook catalyst)',
   shoot: 'armed foes hold the trail behind low walls, hunting you by sight and ducking into cover when hurt or reloading; shoot them all (click), with hp to spare: health and rounds lie along the way',
@@ -317,7 +322,7 @@ export const FARM = Object.freeze({ cost: 2, price: 6, gold: 6, rate: 4, start: 
 export const DEFEND = Object.freeze({ cost: 5, gold: 10, bounty: 2, perWave: [3, 5, 7, 9, 11, 13], hp: 3 });
 // the field scores a rhythm game runs to (each a steady tempo, beats-world's audio.beat)
 export const RHYTHM_MOODS = Object.freeze(['wayfarer', 'expedition', 'tavern', 'village', 'plains', 'forest', 'highlands', 'desert']);
-const KEYS = ['to', 'mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes', 'house'];
+const KEYS = ['to', 'mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes', 'house', 'saga', 'reach', 'set', 'kit'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fail = (m) => new Error(`gameworld: quick${m}`);
 
@@ -416,6 +421,8 @@ export function readQuick(Q) {
   if (!QUICK_GOALS[Q.goal]) throw fail(`.goal is one of ${Object.entries(QUICK_GOALS).map(([k, v]) => `${k} (${v})`).join('; ')}`);
   // a brawl is its own simulation (brawl/): its words are its own, read alone
   if (Q.goal === 'brawl' || Q.goal === 'rungun') { readBrawl(Q); return Q; }
+  // a match-3 board is its own simulation too (match3/): its words are its own, read alone
+  if (Q.goal === 'match3') { readQuickMatch3(Q); return Q; }
   // the body the game puts in its people (game-bodies.js): its hero (a door spec), and the foes, guards and towers it rolls
   if (Q.body !== undefined) { try { readBodyWord(Q.body, 'body'); } catch (e) { throw fail(`.${e.message}`); } }
   if (Q.hero !== undefined && Q.hero !== false && !isObj(Q.hero)) throw fail('.hero is a hero-door spec (get_solid_vocab({ id: \'layered\' })), { ref } for a hero or mascot made with create_character, { mascot: true | { brief?, facets?, seed? } } for a mascot on foot, or false for first person');
@@ -823,6 +830,19 @@ export function sportArenas(Q0, { title, seed = 1, athletes = null } = {}) {
   if (sp.shape === 'innings') { const m = inningsManifest({ ...pick(Q, ['sport', 'players', 'register', 'level', 'innings', 'overs', 'broadcast']), seed, ...(title ? { title } : {}), ...own }); return [{ id: 'innings', name: m.title, manifest: { ...m, game: contract('innings', 'the game') } }]; }
   const m = teamManifest({ ...pick(Q, ['sport', 'players', 'register', 'level', 'periods', 'seconds', 'broadcast']), seed, ...(title ? { title } : {}), ...own });
   return [{ id: 'pitch', name: m.title, manifest: { ...m, game: contract('pitch', 'the match') } }];
+}
+
+// what a match-3 board takes (match3/match3-stage.js: the pixelizer core the referee, the slab and its minerals the depiction)
+const MATCH3_KEYS = ['goal', 'mode', 'level', 'saga', 'reach', 'set', 'kit', 'theme', 'screen'];
+function readQuickMatch3(Q) {
+  for (const k of Object.keys(Q)) if (!MATCH3_KEYS.includes(k)) throw fail(`.${k}: a match-3 board takes ${MATCH3_KEYS.join(', ')} (its stones are its set's; it is seen from its own camera)`);
+  try { readMatch3(pick(Q, ['mode', 'level', 'saga', 'reach', 'set', 'kit'])); } catch (e) { throw fail(`: ${e.message.replace(/^match3: /, '')}`); }
+}
+/** A match-3 game's level: the slab as a stage carrying the board and a hosted level's contract. */
+export function match3Arenas(Q, { title, seed = 1 } = {}) {
+  const m = match3Manifest({ ...pick(Q, ['mode', 'level', 'saga', 'reach', 'set', 'kit']), seed, ...(title ? { title } : {}) });
+  const contract = { levelRef: 'match3', consumes: [], produces: { results: ['success', 'fail'], events: [] }, presets: { default: {} }, complete: { text: 'the board' } };
+  return [{ id: 'board', name: m.title, manifest: { ...m, game: contract } }];
 }
 
 // what a board game takes, lifted (tabletop/holo-arena.js: the tabletop kernel the referee, the arena its depiction)

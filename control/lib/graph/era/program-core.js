@@ -14,6 +14,9 @@
  *          by storey and number (`office-203`: storey 2, the third room), corridors `corridor-2a`, cores `core-2`, the
  *          goal its role alone (`boardroom`)
  *
+ * SHUT (`program.shut: true`, opt-in): the annex walled off from the building, no doorway from its corridor; its own
+ * ways out its only ones (a sea pen's gate), so a level played in it never enters the building behind its wall.
+ *
  * A BASEMENT (`program.basement: true`): a storey under the ground one, every storey above it lifted one (storeys stack
  * from 0, era/storeys.js, so the basement is storey 0 and the building stands with storey 1 at its ground). It is the
  * ground plate's twin room for room, so every ground room stands over one: under the lobby a CONCOURSE, under the core
@@ -208,7 +211,8 @@ export function planCore(P, program, kit, rnd) {
     const A = { ...P.annex, w: snap(P.annex.w * S), d: snap(P.annex.d * S), h: tall(P.annex.h) }, W = plate[0], e = W.end, y = W.along === 'x' ? e.y + cw / 2 - A.d / 2 : e.y;
     const box = { id: A.role, x: +(e.side === '+x' ? e.x : e.side === '-x' ? e.x - A.w : Math.round((e.x + cw / 2 - A.w / 2) / g) * g).toFixed(6), y: +(Math.round(y / g) * g).toFixed(6), w: A.w, d: A.d, h: A.h, ...(off ? { storey: off } : {}) };
     if (free(box)) {
-      put(box); links.push({ from: `corridor-1${W.letter}`, to: box.id });
+      // (shut: no doorway from the corridor, the annex walled off from the building, played alone by its own ways out)
+      put(box); if (program.shut !== true) links.push({ from: `corridor-1${W.letter}`, to: box.id });
       for (const side of A.ways ?? []) ways.push({ room: box.id, side });
       // (gallery: its catwalk on the wall the wing meets, at the floor of the storey over the ground, entered from that
       // storey's corridor; a hall no taller than two storeys has no gallery to overlook it from)
@@ -256,7 +260,8 @@ export function planCore(P, program, kit, rnd) {
   for (const l of links) { adj.get(l.from)?.push(l.to); adj.get(l.to)?.push(l.from); }
   const depth = new Map([['lobby', 0]]), q = ['lobby'];
   while (q.length) { const id = q.shift(); for (const o of adj.get(id) ?? []) if (!depth.has(o)) { depth.set(o, depth.get(id) + 1); q.push(o); } }
-  for (const r of rooms) if (!depth.has(r.id)) findings.push({ id: 'unreached', room: r.id, says: `no doorway reaches the ${r.id}` });
+  const walled = (r) => program.shut === true && P.annex && (r.id === P.annex.role || r.id === `${P.annex.role}-under`);
+  for (const r of rooms) if (!depth.has(r.id) && !walled(r)) findings.push({ id: 'unreached', room: r.id, says: `no doorway reaches the ${r.id}` });
   const coreDepth = (r) => depth.get(r.id) - depth.get(`core-${(r.storey ?? 0) - off + 1}`);
   for (const r of rooms) if (depth.has(r.id) && r.id.indexOf('core-') !== 0 && r.id !== 'lobby' && (r.storey ?? 0) >= off && coreDepth(r) > CORE.deep) findings.push({ id: 'deep', room: r.id, says: `the ${r.id} is ${coreDepth(r)} doors from the stair` });
   // (the goal's doorway last: a kit seats its set piece in the walk's last room)

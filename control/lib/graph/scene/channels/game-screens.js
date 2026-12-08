@@ -21,7 +21,8 @@
  *   resultsScript()         → in-page: __mojResults(envelope, { hosted }) draws the results (and the screens' look, which
  *                             the opening shares: it is emitted after this)
  *   openingScript()         → in-page: __mojOpening(start) shows the opening and calls start() once pressed; and
- *                             __mojChapterCard(), the chapter's card alone, for a level hosted in its game's shell
+ *                             __mojChapterCard(), the chapter's card alone, for a level hosted in its game's shell (its
+ *                             opening 'card' while it shows, then 'gone', as the opening's own; with no chapter, 'gone')
  *   window.__mojScreens     { opening: 'loading' | 'ready' | 'card' | 'gone' | null, progress, results: null | { word, rows } }
  *
  * Import-free in the page: the strings below are the page's source.
@@ -129,13 +130,15 @@ export function openingScript() {
   // (a level hosted in its game's shell: the shell's own title and loading came first, so no opening; its chapter's card
   // is laid over the level as it begins, as the opening lays it, and fades off)
   function __mojChapterCard() {
-    const O = __GAME.opening;
-    if (!O || !O.chapter) return;
+    const O = __GAME.opening, S = window.__mojScreens;
+    if (!O) return;
+    if (!O.chapter) { if (S) S.opening = 'gone'; return; }
+    if (S) S.opening = 'card';
     __scCss();
     const el = document.createElement('div'); el.className = 'moj-sc card'; el.style.background = '#000'; __scLook(el);
     el.innerHTML = '<div class="chap">' + (O.chapter.label ? '<div class="kick">' + __scEsc(O.chapter.label) + '</div>' : '') + '<div class="title">' + __scEsc(O.chapter.name || '') + '</div></div>';
     document.body.appendChild(el);
-    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), ${SCREENS.fade * 1000}); }, ${SCREENS.card * 1000});
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => { el.remove(); if (S) S.opening = 'gone'; }, ${SCREENS.fade * 1000}); }, ${SCREENS.card * 1000});
   }`;
 }
 
