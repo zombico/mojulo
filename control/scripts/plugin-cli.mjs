@@ -126,10 +126,17 @@ export function mainSkill(version) {
   ].join('\n');
 }
 
+// The fields the CLI shape's plugin.json keeps from the MCP shape's, all ones Claude Code reads. The directory refuses
+// any field Claude Code does not read (and none of its own extras allow) from an organization that is not Verified,
+// so the shape picks its fields rather than copying the MCP shape's: `network` (which Claude Code ignores) and
+// `mcpServers` stay behind, and so does any field added there later.
+export const PLUGIN_FIELDS = Object.freeze(['name', 'displayName', 'description', 'version', 'author', 'homepage', 'repository', 'license', 'keywords']);
+
 export function pluginJson(version) {
   const mcp = JSON.parse(readFileSync(join(MCP_PLUGIN, '.claude-plugin/plugin.json'), 'utf8'));
-  const { mcpServers, ...rest } = mcp; // eslint-disable-line no-unused-vars
-  return `${JSON.stringify({ ...rest, version, keywords: rest.keywords.filter((k) => k !== 'mcp') }, null, 2)}\n`;
+  const picked = { ...mcp, version, keywords: mcp.keywords.filter((k) => k !== 'mcp') };
+  const plugin = Object.fromEntries(PLUGIN_FIELDS.filter((k) => k in picked).map((k) => [k, picked[k]]));
+  return `${JSON.stringify(plugin, null, 2)}\n`;
 }
 
 export function pluginReadme(version) {

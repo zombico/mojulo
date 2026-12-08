@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cliTree, cmd, MIN_VERSION } from './plugin-cli.mjs';
+import { cliTree, cmd, MIN_VERSION, PLUGIN_FIELDS } from './plugin-cli.mjs';
 import { STARTS, readCard } from './plugin-skills.mjs';
 
 const MCP_JSON = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../plugins/mojulo/.claude-plugin/plugin.json'), 'utf8'));
@@ -18,6 +18,9 @@ describe('the Claude plugin\'s CLI shape', () => {
     const plugin = JSON.parse(tree['plugins/mojulo/.claude-plugin/plugin.json']);
     expect(plugin).not.toHaveProperty('mcpServers');
     expect(plugin).toMatchObject({ name: MCP_JSON.name, version: V, description: MCP_JSON.description });
+    // Only fields Claude Code reads: the directory refuses the rest (`network` among them) from an unverified org.
+    for (const k of Object.keys(plugin)) expect(PLUGIN_FIELDS).toContain(k);
+    expect(plugin).not.toHaveProperty('network');
     expect(tree['plugins/mojulo/.claude-plugin/icon.png'].subarray(1, 4).toString()).toBe('PNG');
   });
 
