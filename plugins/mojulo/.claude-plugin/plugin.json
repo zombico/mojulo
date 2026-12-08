@@ -18,10 +18,5 @@
     "stl",
     "gltf",
     "procedural-generation"
-  ],
-  "network": {
-    "hosts": [
-      "registry.npmjs.org"
-    ]
-  }
+  ]
 }
