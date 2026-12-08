@@ -15,14 +15,9 @@ Start by asking for a character, a game, an object, a 3D exhibit, or a home or a
 
 ## Mojulo as tools
 
-Mojulo's own plugin runs it as a local MCP server instead (no command per step, and a dashboard to see your work):
-
-```
-/plugin marketplace add zombico/mojulo
-/plugin install mojulo@mojulo
-```
-
-Both keep your work in the same place, `~/.mojulo/`.
+Mojulo's other plugin, also named `mojulo`, gives Claude the same studio as tools, with no command per step and a
+dashboard to see your work. The mojulo repository's README says how to add it. Both keep your work in the same
+place, `~/.mojulo/`.
 
 ## More
 

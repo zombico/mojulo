@@ -60,9 +60,9 @@ MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script pack-data --out mojulo-data.d
 MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script unpack-data mojulo-data.db.gz           # and back
 ```
 
-**Mojulo as tools.** For the studio without a shell command per step, and its dashboard, the person can install
-mojulo's own plugin, which runs it as a local MCP server: `/plugin marketplace add zombico/mojulo`, then
-`/plugin install mojulo@mojulo`. Mention it once, when a long session would gain from it; never install it yourself.
+**Mojulo as tools.** The same studio without a shell command per step, with its dashboard, is mojulo's other
+plugin, also named `mojulo`, described in the mojulo repository's README. Name it once, when a long session would
+gain from it; give no install steps and never install it yourself.
 
 **When there is no shell** (a claude.ai chat): say that mojulo runs in Claude Code, or in a Cowork session on their
 computer. Install nothing.
