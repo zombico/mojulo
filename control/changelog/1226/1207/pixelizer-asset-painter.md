@@ -26,7 +26,9 @@ here to be repaired. [docs/pixelizer-asset-painter.md](../../../../docs/pixelize
   game's tiles) and place (a frame or a clip into a slot, copied with where it came from; `clear` gives the tile
   back; `sync: true` re-copies a repainted asset into every slot it was placed in). Every
   paint and place keeps the overwritten recipe as a revision. A routing card (`pixel-asset-painter`), a GAME row in the
-  routing index, and the pixel-art and keyframe-animation cards point the no-worker path here. The tools/list payload
+  routing index, and the pixel-art and keyframe-animation cards point the no-worker path here. The Claude plugin's
+  subagents leave it out until the release that raises the plugin's version (`NEW_SINCE_RELEASE` in
+  `scripts/plugin-agents.mjs`, emptied at that release): the released server they call does not list it yet. The tools/list payload
   pin and the studio orientation ceiling grow for it.
 - **The painter in the dashboard** (`/pixelizer-asset-painter`): a zoomed box where every cell is a thing to click,
   numbers on the cells, number keys for colours, pencil, eraser, fill and pick, flips and nudges, undo, frames with an
