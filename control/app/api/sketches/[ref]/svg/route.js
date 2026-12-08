@@ -7,6 +7,8 @@
  * Query params:
  *   ?inline=1   — serve inline (Content-Disposition: inline) instead of
  *                 forcing a download. Default is attachment.
+ *   ?loupe=<frame> — pixel assets only: that frame as the paint-by-numbers
+ *                 loupe (big cells, numbers, grid, legend), not the sheet.
  */
 
 import { NextResponse } from 'next/server';
@@ -14,6 +16,7 @@ import { NextResponse } from 'next/server';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { renderStoredSketchSvg } from '@/lib/graph/sketch/stored-sketch-svg';
 import { isBeatsKind } from '@/lib/graph/beats/beats-manifest';
+import { PIXELIZER_ASSET_KIND, assetFrame, emitLoupeSvg } from '@/lib/graph/pixelizer/asset-painter';
 
 function safeFilename(title, ref) {
   const base = [title, ref].filter(Boolean).join(' ');
@@ -48,9 +51,15 @@ export async function GET(request, { params }) {
     // ?panel=<id> — sequential-art scaffolds only: serve one panel's crop
     // (the per-panel render payload for the image-render worker).
     const panelId = url.searchParams.get('panel') || undefined;
+    const loupe = url.searchParams.get('loupe');
+    if (loupe && sketch.manifest.kind !== PIXELIZER_ASSET_KIND) {
+      return NextResponse.json({ error: `?loupe applies to pixel assets (kind is '${sketch.manifest.kind}')` }, { status: 400 });
+    }
     // backdrop: this file leaves the dashboard (a download, an <img> on a host page), where a
     // transparent diagram would land on white and its dark-surface ink would wash out.
-    const body = await renderStoredSketchSvg(sketch, panelId ? { panelId, backdrop: true } : { backdrop: true });
+    const body = loupe
+      ? emitLoupeSvg(assetFrame(sketch.manifest, loupe), { cell: Math.max(12, Math.min(40, Math.floor(640 / Math.max(...sketch.manifest.size)))) })
+      : await renderStoredSketchSvg(sketch, panelId ? { panelId, backdrop: true } : { backdrop: true });
 
     const disposition = url.searchParams.get('inline') === '1' ? 'inline' : 'attachment';
     const filename = safeFilename(

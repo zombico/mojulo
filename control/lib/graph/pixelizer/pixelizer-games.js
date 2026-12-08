@@ -15,6 +15,7 @@
 import { emitBricksterShell } from './brickster-shell.js';
 import { emitPhilosophersStoneShell } from './philosophers-stone-shell.js';
 import { readSaga } from './philosophers-stone-saga.js';
+import { validateArt, normalizeArt } from './game-art.js';
 
 // reducer id → { defaults for the cabinet, shell emitter }. `emit(opts)` returns
 // the self-contained playable HTML (opts: { music, title }).
@@ -51,24 +52,29 @@ export const PIXELIZER_REDUCER_IDS = Object.keys(PIXELIZER_REDUCERS);
  * Build a normalized pixelizer game manifest from mint params. Defaults come
  * from the reducer's registry entry; only `reducer` is required.
  */
-export function buildPixelizerGameManifest({ reducer, title, tagline, theme, music, register, saga } = {}) {
+export function buildPixelizerGameManifest({ reducer, title, tagline, theme, music, register, saga, art } = {}) {
   const def = PIXELIZER_REDUCERS[reducer];
   if (!def) {
     throw new Error(`unknown pixelizer reducer '${reducer}'. Known: ${PIXELIZER_REDUCER_IDS.join(', ')}`);
   }
   if (saga !== undefined && !def.saga) throw new Error(`saga is the map of a saga reducer (${PIXELIZER_REDUCER_IDS.filter((id) => PIXELIZER_REDUCERS[id].saga).join(', ')}), not '${reducer}'`);
   const name = title || def.title;
+  const reg = register || def.register;
+  const artErrors = validateArt(reducer, reg, art);
+  if (artErrors.length) throw new Error(`art: ${artErrors.join('; ')}`);
   return {
     kind: 'game',                    // → the `game` bucket → arcade + gallery
     engine: 'pixelizer',             // → the /api/sketches/<ref>/game pixelizer branch
     reducer,                         // which reducer's shell to emit
-    register: register || def.register,
+    register: reg,
     title: name,
     music: music !== false,          // default on; folds in beats soundtrack + SFX
     menu: { tagline: tagline || def.tagline },
     theme: theme || def.theme,
     // a saga's map: its seed (the title's, unless named: two sagas of two names are two maps) and its length
     ...(def.saga ? { saga: readSaga({ seed: titleSeed(name), ...(saga && typeof saga === 'object' ? saga : {}) }) } : {}),
+    // the art painted into its slots (game-art.js; pixelizer_asset_painter places it), absent when it wears its own
+    ...(art && Object.keys(art).length ? { art: normalizeArt(art) } : {}),
   };
 }
 
@@ -85,5 +91,6 @@ export function emitPixelizerGame(manifest, { title } = {}) {
     music: manifest.music !== false,
     title: title || manifest.title || def.title,
     ...(def.saga ? { saga: manifest.saga ?? true } : {}),
+    ...(manifest.art ? { art: manifest.art } : {}),
   });
 }

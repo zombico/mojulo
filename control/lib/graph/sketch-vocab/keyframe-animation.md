@@ -35,8 +35,10 @@ This path needs a worker that can GENERATE IMAGES:
 
 **Before promising an animation, confirm the operator's agent (or a delegated
 worker) can generate images.** If neither is available, this path cannot
-produce cels — do not mint it; for a NON-raster subject fall back to a
-deterministic family (a manji-tree rig, a world, an `image-outcome` still), and
+produce cels — do not mint it; for PIXEL ART (sprites, tiles, a walk cycle a
+game wears) there is no gate at all: `pixelizer_asset_painter` paints the frames
+cell by cell as paint-by-numbers rows and plays them as clips; for a NON-raster
+subject fall back to a deterministic family (a manji-tree rig, a world, an `image-outcome` still), and
 otherwise say plainly that a raster-character animation needs an image worker.
 
 ## The flow

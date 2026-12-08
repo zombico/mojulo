@@ -31,6 +31,7 @@ import { moduleDir } from '../../module-dir.js';
 import { buildControlsKernel } from '../controls/controls-kernel.js';
 import { SCHEMES } from '../controls/schemes.js';
 import { DEVICES } from '../controls/devices.js';
+import { bankArtScript } from './game-art.js';
 
 const SRC = moduleDir(import.meta.url, 'lib/graph/pixelizer');
 
@@ -367,7 +368,7 @@ const SFX = ${JSON.stringify(SFX)};
  * desktop toggle), optional soundtrack. `touchDefault` shows the pad up front
  * (the phone posture); `music` folds in the beats bundle + track/mute controls.
  */
-export function emitBricksterShell({ music = true, touchDefault = false, title = 'brickster' } = {}) {
+export function emitBricksterShell({ music = true, touchDefault = false, title = 'brickster', art } = {}) {
   const audioButtons = music
     ? `
     <button id="track-btn" aria-label="switch soundtrack"></button>
@@ -436,7 +437,7 @@ ${HUD_CSS}
 <script>
 ${inlineSource('pixelizer.js')}
 ${inlineSource('brickster-core.js')}
-${inlineSource('brickster-skin.js')}
+${inlineSource('brickster-skin.js')}${bankArtScript(art, { repaint: 'render();' })}
 ${music ? beatsBundle() : ''}
 ${shell({ padDefault: touchDefault, music })}
 </script>

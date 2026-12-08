@@ -139,6 +139,7 @@ export const PACKS = [
       'create_pixelizer_game',
       'create_sprite_sheet',
       'bake_sprite_sheet',
+      'pixelizer_asset_painter',
       'get_game_vocab',
       'get_play_vocab',
       'export_game',

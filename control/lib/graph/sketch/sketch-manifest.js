@@ -42,6 +42,7 @@ import {
 import { isFiniteNumber, validateDiagramManifest } from '@/lib/diagram-core';
 import { validateDesign } from '@/lib/graph/polygonizer/floorplan-design';
 import { isBookRenderKind } from '@/lib/graph/views/recipe-book/registry';
+import { PIXELIZER_ASSET_KIND, validatePixelAsset } from '@/lib/graph/pixelizer/asset-painter';
 
 export {
   STATION_KINDS,
@@ -124,6 +125,11 @@ export function validateSketchManifest(manifest) {
     if (manifest.storeys !== undefined && !(Number.isInteger(manifest.storeys) && manifest.storeys >= 1)) errors.push('office.storeys: an integer >= 1');
     return { ok: errors.length === 0, errors };
   }
+  // A pixel asset painted cell by cell (pixelizer/asset-painter.js): frames of cells on one palette.
+  if (manifest.kind === PIXELIZER_ASSET_KIND) {
+    const errors = validatePixelAsset(manifest);
+    return { ok: errors.length === 0, errors };
+  }
   // Everything else is a box-and-arrow / chart diagram — the kernel core.
   return validateDiagramManifest(manifest);
 }
@@ -194,6 +200,8 @@ export const ILLUSTRATION_KINDS = [
   // clicked-through), so it lives with the Maker illustrations; its render
   // face is the /play iframe below, not /svg.
   'motion-comic',
+  // A pixel asset painted cell by cell (the pixelizer asset painter): looked at, and worn by pixelizer games.
+  'pixelizer-asset',
 ];
 const ILLUSTRATION_KIND_SET = new Set(ILLUSTRATION_KINDS);
 
@@ -279,7 +287,7 @@ export function bucketDerivationSignature() {
 // (cities, hubs) are navigable in three.js (depth-buffered, frustum-culled — the
 // DOM compositor stalls on the same geometry under a moving camera), while the
 // turntable stays a preset-shot CSS-3D scene.
-export const SVG_RENDER_KINDS = ['manji-tree', 'painted-landscape', 'carved-solid', 'image-outcome', 'sequential-art', 'character-sheet', 'sprite-sheet', 'cover'];
+export const SVG_RENDER_KINDS = ['manji-tree', 'painted-landscape', 'carved-solid', 'image-outcome', 'sequential-art', 'character-sheet', 'sprite-sheet', 'cover', 'pixelizer-asset'];
 // 'planetary' is orbit-only — it has NO CSS-3D /scene fallback (the body in a celestial
 // sphere only reads under a free-orbit camera), so unlike the box-world kinds it does not
 // bake a /scene PNG gallery thumbnail (a documented v1 gap; see planetary.plan.md).

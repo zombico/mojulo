@@ -14,6 +14,7 @@ import { renderFigureToSvg, renderAnimalToSvg } from '@/lib/graph/polygonizer/fi
 import { renderScaffoldSvg } from '@/lib/graph/image-outcomes/scaffold';
 import { isImageOutcomesKind } from '@/lib/graph/image-outcomes/manifest';
 import { renderCoverSvg } from '@/lib/graph/image-outcomes/cover-preview';
+import { PIXELIZER_ASSET_KIND, emitAssetSheetSvg } from '@/lib/graph/pixelizer/asset-painter';
 import { renderFacesScaffoldSvg } from '@/lib/graph/polygonizer/faces-scaffold-svg';
 import { lowerObjectFaces, WORKBENCH_LIGHT } from '@/lib/graph/worlds/workbench';
 import { lowerAssemblerFaces } from '@/lib/graph/worlds/workbench-assembler';
@@ -67,6 +68,8 @@ export async function renderStoredSketchSvg(sketch, { panelId, control, backdrop
   }
   if (manifest.kind === 'painted-landscape') return renderPaintedLandscapeToSvg(manifest);
   if (manifest.kind === 'carved-solid') return renderCarvedSolidToSvg(manifest);
+  // A pixel asset's face is its sprite sheet: every frame on one strip, crisp pixels (the painter has the loupe).
+  if (manifest.kind === PIXELIZER_ASSET_KIND) return emitAssetSheetSvg(manifest, { scale: Math.max(2, Math.min(16, Math.floor(256 / Math.max(...manifest.size)))) });
   // A cover's deterministic SVG face (illustration placeholder + title + subtext
   // + metadata); the raster composite with painted layers is /cover.png.
   if (manifest.kind === 'cover') return renderCoverSvg(manifest);

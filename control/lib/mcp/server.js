@@ -623,6 +623,7 @@ async function registerAllTools() {
   const { registerGameProjectTools } = await import('@/lib/mcp/tools/game-projects');
   const { registerPixelizerGameTools } = await import('@/lib/mcp/tools/pixelizer-game');
   const { registerSpriteSheetTools } = await import('@/lib/mcp/tools/sprite-sheet');
+  const { registerPixelizerAssetPainterTools } = await import('@/lib/mcp/tools/pixelizer-asset-painter');
   const { registerExportGameTools } = await import('@/lib/mcp/tools/export-game');
   // Order matters only for tools/list output (insertion order). Putting
   // forward_context first means clients that surface the tool list to the
@@ -854,6 +855,9 @@ async function registerAllTools() {
   // a `kind:'sprite-sheet'` director recipe whose accepted per-frame renders bake
   // into pixelizer {size,palette,cells} sprites.
   registerSpriteSheetTools();
+  // pixelizer_asset_painter — pixel assets painted cell by cell (no image model): the Claude-native frame path,
+  // the same recipe the dashboard's /pixelizer-asset-painter paints, placed into pixelizer games' slots.
+  registerPixelizerAssetPainterTools();
   // export_game — the self-contained-folder export beside the game mints:
   // the sharing seam for playable artifacts.
   registerExportGameTools();

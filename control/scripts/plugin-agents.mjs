@@ -45,10 +45,15 @@ export const AWAITING_RELEASE = Object.freeze({});
 // keep it for the same reason as above. Emptied at the release that raises the version; then regenerate.
 export const LISTED_AT_RELEASE = Object.freeze({});
 
+// A listed tool new since the plugin's last release. The released server does not list it, so the plugin's agents
+// leave it out (naming it would hand a subagent a tool its server lacks, and would change plugins/mojulo/ under the
+// released version). Emptied at the release that raises the version; then regenerate.
+export const NEW_SINCE_RELEASE = Object.freeze(['pixelizer_asset_painter']);
+
 /** Plugin-visible tools of the given tiers, sorted, each by the name the plugin's released server lists. */
 export function toolsOf(tiers) {
   return Object.entries({ ...TOOL_TIERS, ...LISTED_AT_RELEASE })
-    .filter(([name, tier]) => tiers.includes(tier) && !hiddenInPluginProfile(name, PLUGIN_ENV))
+    .filter(([name, tier]) => tiers.includes(tier) && !hiddenInPluginProfile(name, PLUGIN_ENV) && !NEW_SINCE_RELEASE.includes(name))
     .map(([name]) => AWAITING_RELEASE[name] ?? name)
     .sort();
 }

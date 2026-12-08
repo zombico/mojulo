@@ -485,7 +485,11 @@ const DESCRIPTION_ALLOWLIST = {
 // Raised 2026-11-25 on 1125-upload-helper (181_100 -> 181_600; measured 181,457) for a model made elsewhere: create_character
 // takes `from` (a model file on this machine, rigged onto the vajra) and its words (height, units, up, entry, rig,
 // licence), their prose said once in `from`; mint_solid gains the `model` kind. Both descriptions stayed in budget.
-const PAYLOAD_CEILING = 181_600;
+// Raised 2026-12-07 on 1207-pixel-drawer (181_600 -> 183_600; measured 183,481) for pixelizer_asset_painter, a new
+// listed tool: pixel assets painted cell by cell with no renders (create, paint, read, slots, place), a phrasing no
+// listed door owned (create_sprite_sheet paints through an image worker; create_pixelizer_game mints a game, not its
+// art). Its schema descriptions are kept to a clause each.
+const PAYLOAD_CEILING = 183_600;
 
 async function listedTools() {
   const { ensureToolsRegistered, listTools } = await import('@/lib/mcp/server');
