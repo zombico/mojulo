@@ -7,8 +7,8 @@ description: "Make a 3D exhibit with mojulo: a science, space, earth, life, math
 
 # Make a 3D exhibit
 
-Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 call <tool> --json '<arguments>'`, starting
-with `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 help create_exhibit` for the entry tool's arguments. If this session has mojulo's MCP tools
+Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '<arguments>'`, starting
+with `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help create_exhibit` for the entry tool's arguments. If this session has mojulo's MCP tools
 (`mcp__plugin_mojulo_mojulo__create_exhibit`), call those instead: the same tools with the same results.
 
 1. For their own people and time (a class, a gallery, an open day), call `create_exhibit({ start: {} })` first and produce it: one question a turn, their material read, never asked again.

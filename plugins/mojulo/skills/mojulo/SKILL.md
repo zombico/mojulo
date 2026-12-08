@@ -7,7 +7,7 @@ description: Make things to play, print, read, hear and watch with the mojulo to
 
 # Mojulo
 
-Mojulo runs on the person's machine as a command from npm, pinned to this plugin's version (3.2.1). Every tool
+Mojulo runs on the person's machine as a command from npm, pinned to this plugin's version (3.3.0). Every tool
 mojulo's MCP server lists is a command here, with the same arguments and the same results; the work is kept in
 `~/.mojulo/` on their machine.
 
@@ -16,18 +16,18 @@ mojulo's MCP server lists is a command here, with the same arguments and the sam
 **Otherwise, run it from the shell**, each command in full (shell variables do not carry between commands):
 
 ```bash
-MOJULO_HOST=claude-code npx -y mojulo@3.2.1 orient                         # first: what mojulo is, and how to read it from a shell
-MOJULO_HOST=claude-code npx -y mojulo@3.2.1 help <tool>                    # a tool's description and arguments
-MOJULO_HOST=claude-code npx -y mojulo@3.2.1 call <tool> --json '{"…": …}'  # call it; long arguments: --json @args.json
+MOJULO_HOST=claude-code npx -y mojulo@3.3.0 orient                         # first: what mojulo is, and how to read it from a shell
+MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help <tool>                    # a tool's description and arguments
+MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '{"…": …}'  # call it; long arguments: --json @args.json
 ```
 
-- Say what you are about to run the first time: npm downloads mojulo 3.2.1 once (Node 22 or later), then a call
+- Say what you are about to run the first time: npm downloads mojulo 3.3.0 once (Node 22 or later), then a call
   starts in a second or two.
 - `MOJULO_HOST=claude-code` says who is calling, so results fit Claude Code. In a cloud sandbox (Claude Code on the
   web) add `MOJULO_SURFACE=box`, so exports are handed over as files rather than as pages on their machine.
 - A result's images are written to files, named after its text: read the file to see one.
 - A path such as `/outcomes/…` or `/sketches/…` is the dashboard's. The note under the result says where it is on
-  disk; `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 script view` serves games and levels in a browser (`--out <dir>` writes them as pages, in a sandbox).
+  disk; `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script view` serves games and levels in a browser (`--out <dir>` writes them as pages, in a sandbox).
 
 1. If one of the start skills below covers the ask, use it: it names the entry tool and the steps. Do not read
    `forward_context` first.
@@ -54,10 +54,10 @@ a room.
 write the recipes into the repository and commit them; in the next session, read them back:
 
 ```bash
-MOJULO_HOST=claude-code npx -y mojulo@3.2.1 script recipes --out mojulo-recipes            # every recipe, one JSON file each (--ref <ref> for one and what it made)
-MOJULO_HOST=claude-code npx -y mojulo@3.2.1 script recipes --in mojulo-recipes             # the next session: the same recipes, the same exports
-MOJULO_HOST=claude-code npx -y mojulo@3.2.1 script pack-data --out mojulo-data.db.gz       # everything, uploads and plans too: one file to hand over
-MOJULO_HOST=claude-code npx -y mojulo@3.2.1 script unpack-data mojulo-data.db.gz           # and back
+MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script recipes --out mojulo-recipes            # every recipe, one JSON file each (--ref <ref> for one and what it made)
+MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script recipes --in mojulo-recipes             # the next session: the same recipes, the same exports
+MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script pack-data --out mojulo-data.db.gz       # everything, uploads and plans too: one file to hand over
+MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script unpack-data mojulo-data.db.gz           # and back
 ```
 
 **Mojulo as tools.** For the studio without a shell command per step, and its dashboard, the person can install

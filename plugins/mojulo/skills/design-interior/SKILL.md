@@ -7,8 +7,8 @@ description: "Decorate, furnish or restyle a room with mojulo: the room's jobs s
 
 # Design an interior
 
-Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 call <tool> --json '<arguments>'`, starting
-with `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 help design_interior` for the entry tool's arguments. If this session has mojulo's MCP tools
+Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '<arguments>'`, starting
+with `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help design_interior` for the entry tool's arguments. If this session has mojulo's MCP tools
 (`mcp__plugin_mojulo_mojulo__design_interior`), call those instead: the same tools with the same results.
 
 1. Find the room: a room of a house mojulo already holds (`sk_…` and the room's name), or a room from scratch drafted by its size, windows and doors.

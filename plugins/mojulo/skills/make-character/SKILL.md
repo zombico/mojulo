@@ -7,8 +7,8 @@ description: "Make a character with mojulo: a hero, an invented creature or a re
 
 # Make a character
 
-Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 call <tool> --json '<arguments>'`, starting
-with `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 help create_character` for the entry tool's arguments. If this session has mojulo's MCP tools
+Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '<arguments>'`, starting
+with `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help create_character` for the entry tool's arguments. If this session has mojulo's MCP tools
 (`mcp__plugin_mojulo_mojulo__create_character`), call those instead: the same tools with the same results.
 
 1. Ask what it is (a person, an invented creature or a real animal) and what it is for (a game, a print, a film); a picture they bring is read, never guessed (card `photo-reference`); a model file they bring is imported by its path, `create_character({ from })` (card `import-character`).

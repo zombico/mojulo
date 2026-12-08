@@ -7,8 +7,8 @@ description: "Design a 3D object with mojulo at true size, to look at, 3D print 
 
 # Design an object
 
-Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 call <tool> --json '<arguments>'`, starting
-with `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 help mint_solid` for the entry tool's arguments. If this session has mojulo's MCP tools
+Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '<arguments>'`, starting
+with `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help mint_solid` for the entry tool's arguments. If this session has mojulo's MCP tools
 (`mcp__plugin_mojulo_mojulo__mint_solid`), call those instead: the same tools with the same results.
 
 1. Ask what it is for (to look at, to print, to build) and its sizes in real units. A model file they already have is imported by its path, `mint_solid({ kind: 'model', spec: { from } })` (card `import-model`).

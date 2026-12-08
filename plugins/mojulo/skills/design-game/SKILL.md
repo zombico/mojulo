@@ -7,8 +7,8 @@ description: "Design and build a playable game with mojulo, from an idea, a sket
 
 # Design a game
 
-Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 call <tool> --json '<arguments>'`, starting
-with `MOJULO_HOST=claude-code npx -y mojulo@3.2.1 help design_game` for the entry tool's arguments. If this session has mojulo's MCP tools
+Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '<arguments>'`, starting
+with `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help design_game` for the entry tool's arguments. If this session has mojulo's MCP tools
 (`mcp__plugin_mojulo_mojulo__design_game`), call those instead: the same tools with the same results.
 
 1. Call `design_game({ world: { name } })` first: it builds nothing and answers the one question to ask (`producer.ask`). Ask one question a turn and call again with the answer.
