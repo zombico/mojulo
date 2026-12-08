@@ -1,5 +1,5 @@
 /**
- * The campaign's PORTRAITS (terraformers.js): stills of the speakers heard over the comms, each a small JPEG as a data
+ * The campaign's PORTRAITS (warlords-campaign.js): stills of the speakers heard over the comms, each a small JPEG as a data
  * URI (gameworld/script.js a speaker's `portrait`): Captain Quattro Petersen, a screenshot of his realistic hero (long
  * blonde hair, aviators), 192 px square. A still costs kilobytes where his figure on the page cost megabytes.
  */

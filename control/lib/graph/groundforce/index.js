@@ -659,7 +659,7 @@ export const GROUND_UNITS = Object.freeze({
       ...P.prism([0, 0, 0], 1.7, 1.7, 15.5, 15.55, 'drive', 12),
     ],
   }),
-  // BLOOMQUARRY (the company's station outside Mars's orbit, Terraformers' mission three): props stood by a level's scenes.
+  // BLOOMQUARRY (the company's station outside Mars's orbit, Warlords of Mars's mission three): props stood by a level's scenes.
   // ITS MASS DRIVER: a stationary launcher that throws broken rock down to Mars. A rail some 120 m long (300 as drawn)
   // climbing off a long low capacitor hall at its breech, a tube down its length through coil collars, every third
   // banded with a lit ring, carried on A-frame pylons; a sled at the breech, a muzzle ring at the top lit hot.
@@ -779,7 +779,7 @@ export const GROUND_UNITS = Object.freeze({
       ...shift(turnZ(tiltX(P.box([0, 0, 0], [2.2, 2, 1.8], 'hull2', { ch: 0.4 }), [0, 0, 0], -0.9), [0, 0, 0], 2.2), [1.8, 1.6, 1.4]),
     ],
   }),
-  // THE MOBILE REFINERY (Rock Hydra's, Terraformers' chapter four: gameworld/frame-goal.js `fortress`): a refinery on two
+  // THE MOBILE REFINERY (Rock Hydra's, Warlords of Mars's chapter four: gameworld/frame-goal.js `fortress`): a refinery on two
   // long track units working a rock: a deck over them, a smelter tower amidships banded lit, its stack, ore hoppers, a
   // digging boom out of its front with a cutter head, a control cab over the boom with its windows lit. In FORTRESS
   // MODE its shell rises round it and its guns and power cells come up (fortress-shell, fortress-gun, fortress-cell)

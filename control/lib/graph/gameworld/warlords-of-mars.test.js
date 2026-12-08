@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { warlordsOfMarsStart, warlordsOperationsStart, OPERATIONS, WARLORDS_OF_MARS } from './warlords-of-mars.js';
-import { TERRAFORMERS_LEVELS, TERRAFORMERS_FRONT } from './terraformers.js';
+import { CAMPAIGN_LEVELS, CAMPAIGN_FRONT } from './warlords-campaign.js';
 import { defaultFlow } from '../game/flow.js';
 import { FRAME_TRACKS } from './frame-score.js';
 import { readOperation, operationMechanics, OPERATION } from './frame-goal.js';
@@ -147,12 +147,12 @@ describe('Warlords of Mars', () => {
     expect(C.intent).toEqual({ from: 'mech-action' });
     const L = pitchStart({ id: 'w', rail: { from: 'warlords-of-mars', size: 'designed', locked: true } });
     expect(L.laid.by).toBe('warlords-of-mars');
-    expect(L.laid.levels).toEqual(TERRAFORMERS_LEVELS.map(([id]) => id));
+    expect(L.laid.levels).toEqual(CAMPAIGN_LEVELS.map(([id]) => id));
   });
 
-  it("the rail's starter is its campaign, Terraformers: Warlords of Mars: the Survey, the Escort, Bloomquarry, then X2-A78, linked, in the game's own look", () => {
+  it("the rail's starter is its campaign, Warlords of Mars: the Survey, the Escort, Bloomquarry, then X2-A78, linked, in the game's own look", () => {
     const W = warlordsOfMarsStart({}).world, G = readGameworld({ id: 'wom', ...W });
-    expect(W.name).toBe('Terraformers: Warlords of Mars');
+    expect(W.name).toBe('Warlords of Mars');
     expect(Object.keys(G.levels)).toEqual(['survey', 'escort', 'bloomquarry', 'prospect']);
     expect(W.start).toBe('survey');
     expect(W.links).toEqual([{ from: 'survey', to: 'escort' }, { from: 'escort', to: 'bloomquarry' }, { from: 'bloomquarry', to: 'prospect' }]);
@@ -206,7 +206,7 @@ describe('Warlords of Mars', () => {
 
   it('opens on its front: its title and a start menu, start playing the chapters in order and nothing loaded before it', () => {
     const W = warlordsOfMarsStart({}).world;
-    expect(W.front).toEqual(TERRAFORMERS_FRONT);
+    expect(W.front).toEqual(CAMPAIGN_FRONT);
     // (the shell's flow: the title first, its start the first chapter; a level won goes on to the result and its next)
     const F = defaultFlow({ front: W.front, levels: Object.keys(W.levels), links: W.links });
     expect(F.start ?? Object.keys(F.steps)[0]).toBe('title');

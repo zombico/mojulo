@@ -149,8 +149,8 @@ Each of these is a demo, a first level you can play in the browser, and a templa
 <table>
 <tr>
 <td width="33%" valign="top">
-<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/terraformers-warlords-of-mars.jpg" alt="Terraformers: Warlords of Mars: an assault frame on an asteroid crag" width="260"></a><br>
-<b><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Terraformers: Warlords of Mars</a></b><br>
+<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/warlords-of-mars.jpg" alt="Warlords of Mars: an assault frame on an asteroid crag" width="260"></a><br>
+<b><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Warlords of Mars</a></b><br>
 <sub><i>Mech action, after Armored Core.</i> A frame built from parts, boost and quick boost, a gun in each hand and a weapon on each shoulder, fought in the air as much as on the ground.<br><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a></sub>
 </td>
 <td width="33%" valign="top">

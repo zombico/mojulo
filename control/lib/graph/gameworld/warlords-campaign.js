@@ -1,5 +1,5 @@
 /**
- * TERRAFORMERS: WARLORDS OF MARS — the rail's campaign (warlords-of-mars.js offers it as its starter): the company's frame
+ * WARLORDS OF MARS — the rail's campaign (warlords-of-mars.js offers it as its starter): the company's frame
  * pilots on the rocks of the belt, a rookie and Cole, the Iron Rose overhead and Rock Hydra after the same rocks. Its
  * levels in order, each a frame level (frame-goal.js), the next linked from the last:
  *
@@ -7,31 +7,31 @@
  *            Rock Hydra's drones and its Rhino; the split; the Roman Candles set down and lit
  *   escort   Chapter 2, The Escort: the candles defended on the crag (assets, frame-goal.js GUARD) through drones, spider
  *            bots and the patrol ship (SHIP); then the duo from the survey, Cole calling the focus fire; Captain Quattro on
- *            the comms, his portrait a still (terraformers-portraits.js)
+ *            the comms, his portrait a still (warlords-portraits.js)
  *
- *   TERRAFORMERS_LOOK          the game's interface's theme card (the Field: hairline, square, a cold ink on dark panels)
- *   TERRAFORMERS_FRONT         its front: the title, a start menu (continue, start, levels, options), the prologue's end
- *   TERRAFORMERS_LEVELS        the campaign's levels, in order: [[id, level]]
- *   terraformersCampaign(world, { levels? }) → { world }: the campaign's first `levels` under what the creator wrote
+ *   CAMPAIGN_LOOK              the game's interface's theme card (the Field: hairline, square, a cold ink on dark panels)
+ *   CAMPAIGN_FRONT             its front: the title, a start menu (continue, start, levels, options), the prologue's end
+ *   CAMPAIGN_LEVELS            the campaign's levels, in order: [[id, level]]
+ *   warlordsCampaign(world, { levels? }) → { world }: the campaign's first `levels` under what the creator wrote
  *
  * Pure: the same pitch, the same campaign.
  */
-import { QUATTRO_PORTRAIT } from './terraformers-portraits.js';
+import { QUATTRO_PORTRAIT } from './warlords-portraits.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
-export const TERRAFORMERS_LOOK = Object.freeze({ from: 'modern', name: 'Field', tokens: { ink: '#e9edee', panel: '#0d1114', line: '#5d6a70', accent: '#9fd2d6', accent2: '#e3c98a', harm: '#e0634f' },
+export const CAMPAIGN_LOOK = Object.freeze({ from: 'modern', name: 'Field', tokens: { ink: '#e9edee', panel: '#0d1114', line: '#5d6a70', accent: '#9fd2d6', accent2: '#e3c98a', harm: '#e0634f' },
     frame: 'hairline', corner: 'square', plate: 'flat', focus: 'bar', motion: 'ease', fills: 'solid', scale: 'compact', case: 'none', halo: 'shadow', slant: 'none', transition: 'fade',
     backdrop: 'dim', material: 'none', backing: 'none', crest: 'none', breakout: 'none', overlay: 'none', stage: 'none', ornaments: [], hud: 'panel' });
 
 // the game's front (game/play-front.js): its title, a line under it, and the start menu; the prologue's end
-export const TERRAFORMERS_FRONT = Object.freeze({ tagline: 'The belt\'s rocks, pushed home by the company\'s frames', menu: Object.freeze(['continue', 'play', 'levels', 'options']), end: Object.freeze({ text: 'End of the prologue' }) });
+export const CAMPAIGN_FRONT = Object.freeze({ tagline: 'The belt\'s rocks, pushed home by the company\'s frames', menu: Object.freeze(['continue', 'play', 'levels', 'options']), end: Object.freeze({ text: 'End of the prologue' }) });
 
 // ── CHAPTER 1, THE SURVEY ──
 const SPOTS = [[-0.2, -0.46], [0.66, -0.12], [-0.16, 0.72]];
 const SURVEY = {
   name: 'The Survey',
-  opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 1' } },
+  opening: { title: 'Warlords of Mars', chapter: { label: 'Chapter 1' } },
   airspace: { map: { form: 'asteroid', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space' } },
   goal: { operation: {
     // (the company's pay for the job, into the wallet as it is won: spent at Bloomquarry's yard)
@@ -146,7 +146,7 @@ const C = [-24.8, 25], H = 408, sky = (s) => [Math.round(C[0] + s[0] * H), Math.
 
 const ESCORT = {
   name: 'The Escort',
-  opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 2', name: 'The Escort' } },
+  opening: { title: 'Warlords of Mars', chapter: { label: 'Chapter 2', name: 'The Escort' } },
   airspace: { map: { form: 'crag', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', briefing: true } },
   goal: { operation: {
     pay: 65000,
@@ -283,7 +283,7 @@ const YARD_SHOP = ['sg-scatter', 'gt-gatling', 'lr-lance', 'bl-shear', 'pc-arc',
 
 const BLOOMQUARRY = {
   name: 'Bloomquarry',
-  opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 3', name: 'Bloomquarry' } },
+  opening: { title: 'Warlords of Mars', chapter: { label: 'Chapter 3', name: 'Bloomquarry' } },
   airspace: { map: { form: 'quarry', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', garage: true, shop: YARD_SHOP } },
   goal: { operation: {
     score: { explore: 'basalt' },
@@ -359,7 +359,7 @@ const BLOOMQUARRY = {
 const REFINERY = [0.05, 0.45];
 const X2A78 = {
   name: 'X2-A78',
-  opening: { kicker: 'Terraformers', title: 'Warlords of Mars', chapter: { label: 'Chapter 4', name: 'X2-A78' } },
+  opening: { title: 'Warlords of Mars', chapter: { label: 'Chapter 4', name: 'X2-A78' } },
   airspace: { map: { form: 'prospect', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', briefing: true } },
   goal: { operation: {
     pay: 120000,
@@ -419,17 +419,17 @@ const X2A78 = {
   ],
 };
 
-export const TERRAFORMERS_LEVELS = Object.freeze([['survey', SURVEY], ['escort', ESCORT], ['bloomquarry', BLOOMQUARRY], ['prospect', X2A78]].map((r) => Object.freeze(r)));
+export const CAMPAIGN_LEVELS = Object.freeze([['survey', SURVEY], ['escort', ESCORT], ['bloomquarry', BLOOMQUARRY], ['prospect', X2A78]].map((r) => Object.freeze(r)));
 
 /** The campaign: its first `levels` levels, each linked to the next, under what the creator wrote (every key they wrote wins). */
-export function terraformersCampaign(world, { levels = TERRAFORMERS_LEVELS.length } = {}) {
-  const L = TERRAFORMERS_LEVELS.slice(0, Math.max(1, levels));
+export function warlordsCampaign(world, { levels = CAMPAIGN_LEVELS.length } = {}) {
+  const L = CAMPAIGN_LEVELS.slice(0, Math.max(1, levels));
   return {
     world: {
-      name: 'Terraformers: Warlords of Mars', mode: 'autonomous', intent: { from: 'mech-action' }, ui: { theme: clone(TERRAFORMERS_LOOK) }, start: L[0][0],
+      name: 'Warlords of Mars', mode: 'autonomous', intent: { from: 'mech-action' }, ui: { theme: clone(CAMPAIGN_LOOK) }, start: L[0][0],
       // (its front: the title and a start menu, nothing loaded until start is picked; start plays the chapters in order,
       // each won going on to the next; its levels are there to pick one alone, as each level's own page plays it alone)
-      front: clone(TERRAFORMERS_FRONT),
+      front: clone(CAMPAIGN_FRONT),
       ...(L.length > 1 ? { links: L.slice(1).map(([id], i) => ({ from: L[i][0], to: id })) } : {}),
       ...world, levels: Object.fromEntries(L.map(([id, lv]) => [id, clone(lv)])),
     },

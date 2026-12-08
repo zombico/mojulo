@@ -1,5 +1,5 @@
 /**
- * THE FRAMES' SCORE — the music of a frame's field (Terraformers: Warlords of Mars and every game on the frame rail):
+ * THE FRAMES' SCORE — the music of a frame's field (Warlords of Mars and every game on the frame rail):
  * chunky and gritty, each loop limited a few dB under full scale so it sits under the field. Two loops in D minor with a
  * Phrygian edge: the field's quiet a heavy band in one room (a stadium kit gated, a reese bass kept low, a string machine
  * for the dark, crotales and a tam-tam for the metal of the place), its fight a techno machine (a 909, an acid line, rave
