@@ -102,6 +102,10 @@ Pointers only; each target carries its own design notes.
   live RPG, programs and the epoch map; its game book on the press; minted by `create_game({ table_rpg })`, engine
   `table-rpg`): [docs/table-rpg.md](table-rpg.md); play it with `node scripts/table-rpg.mjs`. "Tabletop" is the
   board-game type.
+- Match-3 board: [match3/](../control/lib/graph/match3/) (Philosopher's Stone in full light: the pixelizer's match-3 core
+  and saga the referee, each reagent a mineral of the crystal library on a lit slab, `sets.js` the stones; a stage
+  manifest's `match3` key, the `match3` scene channel inlining `match3.client.js`, hosted in the play shell like an
+  arena; made by the quick goal `match3`, the `philosophers-stone` rail).
 - Fractal structures: [fractal-structure/](../control/lib/graph/fractal-structure/) (towers from a plan, a rise, a crown and
   an echo, the `structures` world channel any kind takes; manual: the `structures` view-vocab card).
 - Vegetation: [vegetation/](../control/lib/graph/vegetation/) (grown trees, palms, bamboo; pooled like `rock-pool.js`);

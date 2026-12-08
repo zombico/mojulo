@@ -28,6 +28,7 @@ import { turnsArenaData } from '../contest/turn-arena.js';
 import { teamArenaData } from '../contest/team-arena.js';
 import { inningsArenaData } from '../contest/innings-arena.js';
 import { holoArenaData } from '../tabletop/holo-arena.js';
+import { match3Data } from '../match3/match3-stage.js';
 import { readMission } from '../campaign/mission.js';
 import { briefingData } from '../campaign/briefing.js';
 import { lessonBriefData } from '../gameworld/lesson-brief.js';
@@ -328,6 +329,9 @@ export const EMIT_FIXTURES = [
   // holo (a board game lifted into a hologram arena): the kernel and the mind from their closures and the arena's
   // client in one block, its own frame step (`stepHolo`), the camera owned
   ['holo', { faces: [floor()], holo: holoArenaData({ game: 'checkers', players: 1 }) }],
+  // match3 (a match-3 lifted onto a slab of minerals): the core and the saga inlined, the crystal patch under the board's
+  // own names and the board's client in one block, its own frame step (`stepMatch3`), the camera owned
+  ['match3', { faces: [floor()], match3: match3Data({}) }],
   // innings (a bat-and-ball game on a field): the innings block, its own frame step (`stepInnings`), the camera owned
   ['innings', { faces: [floor()], innings: inningsArenaData({ sport: 'baseball', players: 1, innings: 1 }) }],
   // broadcasts (a persona's read on a screen in the world): the screens block, its own frame step (`stepBroadcasts`); the

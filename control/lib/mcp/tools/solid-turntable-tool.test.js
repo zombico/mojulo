@@ -19,7 +19,7 @@ describe('mint the solid turntable', () => {
     expect(r.stats.surface).toBe('crystal'); expect(SketchRepository.getByRef(r.ref).manifest.gem).toBe('ruby');
   });
   it('refuses a gem or cut the crystal does not know, naming the ones it does', () => {
-    expect(() => mintSolidTurntable({ shape: 'crystal', gem: 'emerald' })).toThrow(/gem must be one of .*quartz.*\(got "emerald"\)/);
+    expect(() => mintSolidTurntable({ shape: 'crystal', gem: 'tanzanite' })).toThrow(/gem must be one of .*quartz.*\(got "tanzanite"\)/);
     expect(() => mintSolidTurntable({ shape: 'crystal', gem: 'ruby', cut: 'princess' })).toThrow(/cut must be one of natural, brilliant, cabochon \(got "princess"\)/);
     expect(mintSolidTurntable({ shape: 'crystal', gem: 'diamond', cut: 'brilliant' }).stats).toMatchObject({ gem: 'diamond', cut: 'brilliant' });
   });
