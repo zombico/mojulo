@@ -43,6 +43,16 @@ describe('the Claude plugin\'s CLI shape', () => {
     expect(tree['plugins/mojulo/README.md']).toContain(`npx -y mojulo@${V}`);
   });
 
+  it('asks no one to add a server it does not declare: the MCP plugin is named, never its install steps', () => {
+    // The directory refuses text that has Claude or the person add an undeclared MCP server, and a local one at all
+    // from an organization that is not Verified; naming another plugin of ours, without its address or install, is allowed.
+    for (const [p, text] of Object.entries(tree)) {
+      if (!/\.(md|json)$/.test(p)) continue;
+      expect(text, p).not.toMatch(/\/plugin (marketplace add|install)|claude mcp add|mcpServers|local MCP server/i);
+    }
+    expect(tree['plugins/mojulo/README.md']).toContain("Mojulo's other plugin");
+  });
+
   it('refuses a version whose CLI the skills would overstate, and one that is not a release', () => {
     expect(() => cliTree('3.2.0')).toThrow(new RegExp(`before ${MIN_VERSION}`));
     expect(() => cliTree('3.3.0-rc.1')).toThrow(/not a release/);
