@@ -154,9 +154,9 @@ describe('the recipe surface', () => {
     expect(expandEquipment(build('sword', 'dwarven', { gem: null })).trace.focal).toBeUndefined();
   });
   it('typos name the choices', () => {
-    const errs = validateBuild({ type: 'equipment', item: 'swrod', style: 'elvish', parts: { blade: 'katana', helm: 'x' }, gem: 'emerald', dials: { stylize: 2, focus: 'tip' } });
+    const errs = validateBuild({ type: 'equipment', item: 'swrod', style: 'elvish', parts: { blade: 'katana', helm: 'x' }, gem: 'topaz', dials: { stylize: 2, focus: 'tip' } });
     const text = errs.join('\n');
-    for (const want of ['dagger, sword', 'historical, elven', "'katana' is not one of straight", 'build.parts.helm', "'emerald'", 'stylize: a number 0–1']) expect(text).toContain(want);
+    for (const want of ['dagger, sword', 'historical, elven', "'katana' is not one of straight", 'build.parts.helm', "'topaz'", 'stylize: a number 0–1']) expect(text).toContain(want);
     expect(() => expandEquipment({ type: 'equipment', item: 'staff', style: 'druid', laws: 99 })).toThrow(/laws 99|carries laws/);
   });
   it('a role may be a metal surface; a bad one names the metals', () => {

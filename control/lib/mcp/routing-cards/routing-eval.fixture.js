@@ -124,6 +124,8 @@ export const FIXTURE = [
   // pixel assets painted cell by cell (no image model): the painter, not an image worker's sprite sheet
   ['draw me a 16x16 pixel slime sprite with a two-frame bounce', 'pixelizer_asset_painter'],
   ['I want to paint the blocks in my falling-blocks game myself', 'pixelizer_asset_painter'],
+  // the same match-3 in full light (match3/): the quick rail's match3 goal, its gems minerals on a lit slab
+  ['a gem swapping puzzle in 3D where the stones look like real cut crystals catching the light', 'design_game', 'match3'],
   // level ground: a gameworld level's land shaped on its grid, apart from its look
   ['put a cliff along the east side of my first level and a gorge across the middle', 'tune_ground'],
   ['the walk in my level is too flat, make the climbs bigger', 'tune_ground'],

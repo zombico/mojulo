@@ -35,6 +35,13 @@ describe('getting over things', () => {
     expect(seen.every(([l]) => l === 'vault')).toBe(true);
     expect(seen.every(([, ph], i) => i === 0 || ph >= seen[i - 1][1])).toBe(true);
   });
+  it('a wall marked climb: false (a ship\'s rail) is neither gone over nor climbed: the body only meets it', () => {
+    const low = [{ ...box(4, 4.5, 1), climb: false }], a = world(low); run(a, low, { forward: 1 }, 240);
+    expect(a.byId.p.transform.pos[0]).toBeLessThan(4);
+    const tall = [{ ...box(4, 4.5, 1.9), climb: false }], b = world(tall); run(b, tall, { forward: 1 }, 240); run(b, tall, { forward: 1, jump: 1 }, 2); run(b, tall, {}, 240);
+    expect(b.byId.p.transform.pos[0]).toBeLessThan(4);
+    expect(b.byId.p.transform.pos[2]).toBeLessThan(0.5);
+  });
   it('a wall over the hip is not vaulted; the jump at it climbs onto its top', () => {
     const thin = [box(4, 4.5, 1.9)];
     const a = world(thin); run(a, thin, { forward: 1 }, 240);

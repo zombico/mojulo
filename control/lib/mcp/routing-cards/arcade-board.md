@@ -11,5 +11,5 @@
 → `create_pixelizer_game({ reducer })`: `'stone-saga'` for the saga (its map on the recipe: `saga: { seed?, levels? }`,
 seeded by the title unless named; levels open one at a time, stars kept in the browser, no lives),
 `'philosophers-stone'` for the free or timed match-3, `'brickster'` for falling blocks. The game is one page: no world,
-no level audit. (Contrast: a game whose levels are 3D worlds, with a hero and a store → `design_game`; a pixel-art
+no level audit. (Contrast: the match-3 in full light, its gems minerals on a slab → `design_game({ quick: { goal: 'match3' } })`, the match3-board card; a game whose levels are 3D worlds, with a hero and a store → `design_game`; a pixel-art
 sprite or cutscene → the pixel-art card.) Full family → `get_creative_toolset({ form: 'game' })`.

@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { readInfiltration } from './infiltration-words.js';
-import { infiltrationStage, infiltrationCast, infiltrationEnds } from './infiltration-level.js';
+import { infiltrationStage, infiltrationCast, infiltrationEnds, LANDING } from './infiltration-level.js';
 import { buildingOf, LINE } from './infiltration-building.js';
 import { assembleStageScene, planStage } from '../era/stage.js';
-import { withProgram } from '../era/programs.js';
+import { withProgram, planProgram } from '../era/programs.js';
 import { parkedSize } from '../vehicle-registry/parked.js';
 import { gaitOf } from '../mecha-shelf/mecha-gait.js';
 import { footprintOf, PIECES } from '../era/compose-dress.js';
@@ -38,6 +38,26 @@ describe('a stealth level in a building', () => {
     expect(St.shipSea.z).toBeLessThan(T.floor);
     expect(St.moored.faces.some((f) => f.group === 'ship:gangway')).toBe(true);
   });
+
+  it('moors with a gangway over each side when asked two, the quay at each one\'s foot kept clear; shut, its hall walled off from the building', () => {
+    const two = [{ side: 'starboard', at: -12, reach: 3.2 }, { side: 'port', at: -12, reach: 3.2 }];
+    const Pt = readInfiltration({ ...v, ground: { building: { ...v.ground.building, shut: true, ship: { ...v.ground.building.ship, gangway: two } } } }), St = infiltrationStage({}, Pt);
+    const G = St.moored.colliders.filter((c) => c.of === 'ship:gangway'), mid = (T.hall.min[0] + T.hall.max[0]) / 2;
+    expect(G.filter((c) => c.max[0] < mid)).toHaveLength(2);
+    expect(G.filter((c) => c.min[0] > mid)).toHaveLength(2);
+    // (nothing stands on the quay where either comes down: LANDING out from its end, its own width and a stride either side)
+    for (const g of [G.filter((c) => c.max[0] < mid), G.filter((c) => c.min[0] > mid)]) {
+      const out = g[0].max[0] < mid ? -1 : 1, end = out > 0 ? Math.max(...g.map((c) => c.max[0])) : Math.min(...g.map((c) => c.min[0])), y0 = Math.min(...g.map((c) => c.min[1])), y1 = Math.max(...g.map((c) => c.max[1]));
+      const on = St.props.filter((it) => it.at && (it.at[0] - end) * out >= 0 && (it.at[0] - end) * out <= LANDING.out && it.at[1] >= y0 - LANDING.side && it.at[1] <= y1 + LANDING.side);
+      expect(on).toEqual([]);
+    }
+    // (the hall's doorway into the building's corridor gone, its basement's under it too; the open one has both)
+    const doors = (St2) => planProgram(St2.program).links.filter((l) => /^pen(-under)?$/.test(l.from) || /^pen(-under)?$/.test(l.to));
+    expect(doors(St)).toEqual([]);
+    expect(doors(infiltrationStage({}, P)).length).toBeGreaterThan(0);
+    expect(() => readInfiltration({ ...v, ground: { building: { ...v.ground.building, ship: { ...v.ground.building.ship, gangway: [two[0], two[0]] } } } })).toThrow(/one over each side/);
+    expect(() => readInfiltration({ ...v, ground: { building: { ...v.ground.building, shut: 'yes' } } })).toThrow(/shut is true/);
+  }, 120000);
 
   it('carries its ship\'s cargo on its deck, the load it had at sea, in the ship\'s own frame', () => {
     const cargo = [{ id: 'container', at: [0, 11], size: [14.2, 6, 2.1], colour: '#7a3b2e' }, { id: 'crates', at: [0, 3], size: [6, 1.2, 1], piece: 'crate' }];

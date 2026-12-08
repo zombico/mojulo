@@ -671,9 +671,15 @@ export const WORLD_KINDS = {
       if (m.show === 'geocity') return (m.entities !== undefined || m.game !== undefined ? (p) => attachCityWalkers(p, Object.keys(m.figures ?? {}).filter((k) => /^person-\d+$/.test(k)), (k) => (m.figures?.[k]?.crowd === 'real' ? `${k}:near` : null)).then(attachCityCars).then((q) => { const guide = cityGuide(m); return guide ? { ...q, guide: m.manaHud ? { ...guide, mana: true } : guide } : q; }).then(({ plan, ...q }) => { const map = m.manaHud ? cityMap(plan, m, m.manaHud.map) : null, bag = m.manaHud ? bagUi(m, m.manaHud.inventory) : null, phone = m.manaHud ? phoneUi(m, m.manaHud.phone) : null, stops = jobStopsOf(m), op = operateOf(m), fix = fixSitesOf(m); return { ...q, ...(fix ? { fixSites: fix } : {}), ...(map ? { cityMap: map } : {}), ...(bag ? { bagUi: bag } : {}), ...(phone ? { phoneUi: phone } : {}), ...(stops ? { jobStops: stops } : {}), ...(op ? { operate: op } : {}) }; }) : attachDummy)(assembleGeocityScene(m.entities !== undefined || m.game !== undefined ? Object.fromEntries(Object.entries(m).filter(([k]) => GEOCITY_KEYS.includes(k))) : m, { title: ctx.title, ...(m.entities !== undefined || m.game !== undefined ? { play: true, ...(drivenOf(m).length ? { driven: drivenOf(m), pooled: pooledOf(m), ...(gatedOf(m).length ? { gated: gatedOf(m) } : {}) } : {}), ...(operatedSites(m).length ? { operated: operatedSites(m) } : {}) } : {}), ...(ctx.liveSun ? { liveSun: true } : {}), ...(ctx.live ? { live: true } : {}), ...(ctx.form ? { form: true, ...(ctx.formLit && !ctx.handoff ? { formBuildings: true } : {}) } : {}) }));
       // (a played land, a frame's field: assault-frame/field.js: the level's pilot, camera and game layered over it by the
       // page, the scene reading its own words only)
-      const own = m.show === 'land' && (m.entities !== undefined || m.game !== undefined) ? Object.fromEntries(Object.entries(m).filter(([k]) => GEOCUBE_KEYS.includes(k))) : m;
+      const played = m.entities !== undefined || m.game !== undefined;
+      const own = m.show === 'land' && played ? Object.fromEntries(Object.entries(m).filter(([k]) => GEOCUBE_KEYS.includes(k))) : m;
       const p = assembleGeocubeScene(own, { title: ctx.title, unshaded: ctx.unshaded, ...(ctx.liveSun ? { liveSun: true } : {}), ...(ctx.solid ? { solid: true } : {}), ...(ctx.form ? { form: true } : {}), ...(ctx.formLit ? { formLit: true } : {}), ...(ctx.handoff ? { handoff: true } : {}) }, assembleStageScene);
-      return p.route ? attachDummy(p) : p;
+      // (played, no stand-in walks its trail, as a played town's: the dummy's `follow` carries the camera with it each
+      // frame, on top of the level's own, and the view shakes by the dummy's step whenever a frame runs long)
+      if (!p.route) return p;
+      if (!played) return attachDummy(p);
+      const { route, ...walked } = p;
+      return walked;
     },
   },
   // a sport's venue (stadium/stadium.js): the field, grandstands and their crowd, floodlight masts, a skyline and a sky at

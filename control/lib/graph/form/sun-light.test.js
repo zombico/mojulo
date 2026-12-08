@@ -78,4 +78,29 @@ describe('the sun as a baked light', () => {
     expect(under.fill).toBe(sunLitFaces([flat(3, -1, 'town:soffit')], low, { reference: [0, 0, -1] }).faces[0].fill);
     expect(under.fill).not.toBe(road.fill);
   });
+
+  it('a night\'s lamps (`lamps`) add their pools by falloff and cosine, their shadow tested; none adds not a byte', () => {
+    const wall = wallAt(0), out = [bearing[0] * 3, bearing[1] * 3, 1];
+    const plain = sunLitFaces([wall], light), none = sunLitFaces([wall], light, { lamps: [] });
+    expect(JSON.stringify(none)).toBe(JSON.stringify(plain));
+    const key = [1, 0.6, 0.3], lit = sunLitFaces([wall], light, { lamps: [{ at: out, key, radius: 10 }] }).faces[0];
+    // (each corner brighter by the lamp, the near ones most; the colour the same; the sun's share smaller)
+    lit.cornerLight.forEach((c, i) => expect(lum(c)).toBeGreaterThan(lum(plain.faces[0].cornerLight[i])));
+    expect(lit.fill).toBe(plain.faces[0].fill);
+    expect(lit.sunShare[0]).toBeLessThan(plain.faces[0].sunShare[0]);
+    // (a lamp behind the wall, out of its reach, or shadowed gives nothing)
+    const behind = [-out[0], -out[1], 1], far = [bearing[0] * 30, bearing[1] * 30, 1];
+    for (const l of [{ at: behind, key, radius: 10 }, { at: far, key, radius: 10 }, { at: out, key, radius: 10, shadow: () => 0 }]) {
+      expect(sunLitFaces([wall], light, { lamps: [l] }).faces[0].cornerLight).toEqual(plain.faces[0].cornerLight);
+    }
+  });
+
+  it('a paint read as its albedo (`albedo`): its base the colour under a white light of one, whatever light lights it', () => {
+    const dim = { sun: light.sun.map((v) => v * 0.1), ambient: light.ambient.map((v) => v * 0.1), dir: light.dir };
+    const a = sunLitFaces([wallAt(0)], dim, { albedo: true }).faces[0], b = sunLitFaces([wallAt(0)], light, { albedo: true }).faces[0];
+    expect(a.fill).toBe(b.fill);
+    // (solved under the dim light the base would rise to meet the paint; as albedo it stays the paint's, and shows dark)
+    expect(lum(sunLitFaces([wallAt(0)], dim).faces[0].cornerLight[0])).toBeCloseTo(lum(a.cornerLight[0]), 6);
+    expect(sunLitFaces([wallAt(0)], dim).faces[0].fill).not.toBe(a.fill);
+  });
 });

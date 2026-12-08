@@ -139,6 +139,8 @@ export function cueSheet(world, { game = null } = {}) {
     // (a flow's cue has no world ref to seed it: its own request's; a level's is its level's ref, as it ever was)
     ...(extra.seed !== undefined ? { seed: extra.seed } : R.by === 'levels' || R.by === 'foes' ? {} : { seed: seedOfRef(`${identity ?? 0}:${R.role}:${mood}`) }),
     ...(extra.cast ?? D.cast ? { cast: { ...(D.cast ?? {}), ...(extra.cast ?? {}) } } : {}),
+    // (its loudness, the cue's own or the direction's: the LUFS its render is normalized to)
+    ...((extra.loudness ?? D.loudness) !== undefined ? { loudness: extra.loudness ?? D.loudness } : {}),
   } });
   const rows = requests.map((R) => {
     const mine = own[R.id], base = { id: R.id, by: R.by, for: R.for, role: R.role, loop: R.loop };

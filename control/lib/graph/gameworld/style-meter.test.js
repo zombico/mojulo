@@ -1,6 +1,6 @@
 // A GAME'S STYLE METER (style-meter.js): read on the world, laid on its levels where it is asked for, nothing where not.
 import { describe, it, expect } from 'vitest';
-import { readStyleMeter, styleMeterOfGame, styleMeterSuggestion, levelRankOf, vitalsOf, PAR, STYLISH, VITALS_LOOKS, HALO_FULL } from './style-meter.js';
+import { readStyleMeter, styleMeterOfGame, styleMeterSuggestion, levelRankOf, vitalsOf, PAR, STYLISH, STYLISH_HALO, VITALS_LOOKS, HALO_FULL } from './style-meter.js';
 import { MEADOWMARK_HERO, readGameworld } from './index.js';
 import { gameStages, stageLevelOrder } from './levels.js';
 import { layTasks, tasksCast } from './tasks.js';
@@ -45,7 +45,15 @@ describe('a game\'s style meter', () => {
     expect(levelRankOf(world({}), 'citadel')).toBeNull();
   }, 120000);
   it('the vitals: the stylish template lays a Halo Meter, drawn with the health in a look, at their lengths at the game\'s end', () => {
-    expect(styleMeterOfGame({ feel: STYLISH[0], styleMeter: 'auto' }).styleMeter.halo).toEqual({});
+    expect(styleMeterOfGame({ feel: STYLISH[0], styleMeter: 'auto' }).styleMeter.halo).toEqual(STYLISH_HALO);
+    // (the template's gauge longer than the runtime's, quicker to fill, and holding the transformation longer:
+    // worlds/controllable/style.js haloOf, 3 stocks of 100, 6 a blow, 3 to transform, 0.4 a second drained)
+    const RUNTIME = { stocks: 3, per: 100, hit: 6, at: 3, drain: 0.4 }, H = { ...RUNTIME, ...STYLISH_HALO };
+    expect(H.stocks).toBeGreaterThan(RUNTIME.stocks);
+    expect((H.at * H.per) / H.hit).toBeLessThan((RUNTIME.at * RUNTIME.per) / RUNTIME.hit);
+    expect(H.stocks / H.drain).toBeGreaterThan(RUNTIME.stocks / RUNTIME.drain);
+    expect(H.at / H.drain).toBeGreaterThan(RUNTIME.at / RUNTIME.drain);
+    expect(() => readStyleMeter({ halo: STYLISH_HALO })).not.toThrow();
     expect(vitalsOf({ feel: STYLISH[0], styleMeter: 'auto' })).toEqual({ look: VITALS_LOOKS[0], full: { halo: HALO_FULL } });
     const own = { feel: STYLISH[0], styleMeter: { halo: { stocks: 2 }, vitals: { look: VITALS_LOOKS[1], hp: 300, halo: 8 } } };
     expect(vitalsOf(own)).toEqual({ look: VITALS_LOOKS[1], full: { hp: 300, halo: 8 } });

@@ -54,9 +54,18 @@ describe('a town\'s buildings in the form render', () => {
     expect(room).not.toContain('userData.cast');
   });
 
-  it('at night it stays paint', () => {
-    const night = assembleGeotownScene({ ...TOWN, hour: 'night' }, { form: true, formBuildings: true });
-    expect(night.form).toBeUndefined();
-    expect(night.faces.some((f) => f.cornerLight !== undefined)).toBe(false);
+  it('at night it is baked under the moon and a lamp at every street light, their glass left glowing; not asked for, paint', () => {
+    const night = assembleGeotownScene({ ...TOWN, hour: 'night' }, { form: true, formBuildings: true }), plain = assembleGeotownScene({ ...TOWN, hour: 'night' }, { form: true });
+    expect(plain.form).toBeUndefined();
+    expect(plain.faces.some((f) => f.cornerLight !== undefined)).toBe(false);
+    // (the moon far off along its way first, then one lamp a street light)
+    const L = night.form.town.lights;
+    expect(L[0].radius).toBeGreaterThan(1e8);
+    expect(L.length - 1).toBe(night.geotown.counts.lights);
+    expect(L.slice(1).every((l) => l.live && l.radius < 1e8)).toBe(true);
+    // (the buildings baked; the lamps' glass kept as painted)
+    expect(night.form.town.keep).toContain('geotown:lamp');
+    expect(night.faces.filter((f) => f.group === 'geotown:lamp').every((f) => f.cornerLight === undefined)).toBe(true);
+    expect(night.faces.filter((f) => f.cornerLight !== undefined).every(built)).toBe(true);
   }, 120_000);
 });

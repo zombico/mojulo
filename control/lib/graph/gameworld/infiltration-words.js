@@ -31,10 +31,11 @@ function mooredWords(W, at, from, fail) {
   // (its wear: its paint worked as the shelf's vehicles' is, car-designer/mil-wear.js)
   // (the levels and soils are the wear's own to check, read where the figure is drawn)
   if (W.wear !== undefined && !((typeof W.wear === 'string' && W.wear) || (isObj(W.wear) && typeof W.wear.level === 'string'))) fail(`${at}.wear is a wear level ('pristine' | 'used' | 'battered') or { level, soil? }`);
-  // (its gangway: over its port or starboard side, its middle `at` metres along it from its middle, `reach` metres out)
-  const Gw = W.gangway;
-  if (Gw !== undefined && !(isObj(Gw) && Object.keys(Gw).every((k) => ['side', 'at', 'reach'].includes(k)) && ['port', 'starboard'].includes(Gw.side) && Number.isFinite(Gw.at) && Number.isFinite(Gw.reach) && Gw.reach > 0.5 && Gw.reach <= 12))
-    fail(`${at}.gangway is { side: 'port' | 'starboard', at (metres along the ship from its middle, + to its bow), reach (metres out from its hull to the quay, 0.5 to 12) }`);
+  // (its gangway: over its port or starboard side, its middle `at` metres along it from its middle, `reach` metres out;
+  // or two, one over each side, so the quays either side of it are both reached from its deck)
+  const Gw = W.gangway, one = (g) => isObj(g) && Object.keys(g).every((k) => ['side', 'at', 'reach'].includes(k)) && ['port', 'starboard'].includes(g.side) && Number.isFinite(g.at) && Number.isFinite(g.reach) && g.reach > 0.5 && g.reach <= 12;
+  if (Gw !== undefined && !(one(Gw) || (Array.isArray(Gw) && Gw.length >= 1 && Gw.length <= 2 && Gw.every(one) && new Set(Gw.map((g) => g.side)).size === Gw.length)))
+    fail(`${at}.gangway is { side: 'port' | 'starboard', at (metres along the ship from its middle, + to its bow), reach (metres out from its hull to the quay, 0.5 to 12) }, or a list of two, one over each side`);
 }
 
 export function readInfiltration(v, at = 'infiltration') {
@@ -83,7 +84,7 @@ export function readInfiltration(v, at = 'infiltration') {
   // moored in it; its places said from the middle of its hall on its floor, its cover its rooms' stock)
   let building = null;
   if (v.ground?.building !== undefined) {
-    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'ship', 'parked', 'cage', 'line'];
+    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'shut', 'ship', 'parked', 'cage', 'line'];
     if (!isObj(B) || Object.keys(B).some((k) => !BK.includes(k)) || typeof B.use !== 'string') fail(`.ground.building is { ${BK.join(', ')} }: a building its program builds, played in its hall`);
     if (B.in !== undefined && !['hall', 'building'].includes(B.in)) fail(`.ground.building.in is 'hall' (played in its hall, places from its middle) or 'building' (the whole of it, places from its way in)`);
     if (B.scale !== undefined && !(Number.isFinite(B.scale) && B.scale >= 1 && B.scale <= 2)) fail('.ground.building.scale is 1 to 2 (laid larger for a third-person camera)');
@@ -91,6 +92,7 @@ export function readInfiltration(v, at = 'infiltration') {
     if (B.layouts !== undefined && !isObj(B.layouts)) fail('.ground.building.layouts is the program\'s room layouts (era/room-layouts.js): { <room or role>: <layout> | { layout, …dials } }');
     if (B.cage !== undefined && !(B.cage === true && B.parked !== undefined)) fail('.ground.building.cage is true: its parked vehicles behind a locked mesh cage, a console of screens before it (it needs `parked`)');
     if (B.clear !== undefined && B.clear !== true) fail('.ground.building.clear is true: its hall bare of its stock (a sea pen\'s quays without their freight), its walls, doors and lamps kept');
+    if (B.shut !== undefined && !(B.shut === true && B.in !== 'building')) fail('.ground.building.shut is true: its hall walled off from the building, no doorway into its corridor (a level played in its hall alone)');
     if (B.fight !== undefined && !(B.fight === true || isObj(B.fight))) fail('.ground.building.fight is the program\'s fighting-map dials (era/programs.js FIGHT): true, or { cover?, rings?, … }: its halls broken by their own stock');
     if (B.ship !== undefined) mooredWords(B.ship, '.ground.building.ship', 'from the middle of its hall', fail);
     if (Array.isArray(v.cover) && v.cover.length) fail('.cover is a box of our own; in a building the cover is its rooms\' stock (era/stocking.js)');

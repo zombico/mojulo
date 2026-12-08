@@ -145,7 +145,7 @@ export const GENERIC_GOALS = Object.freeze(['reach', 'survive', 'avoid']);
 export const RAILS = Object.freeze({
   // ── on foot: the house titles (each a feel template) ──
   'fallen-angel': row({ name: 'Fallen Angel', like: 'stylish action: long sword strings, launchers and air combos, guns between',
-    handles: row({ pole: 'fallen-angel', genres: list(['stylish-action']) }), sizes: list(['designed']), level1: 'a level: a gate court, a great hall, a long gallery, a sanctum and its boss' }),
+    handles: row({ pole: 'fallen-angel', genres: list(['stylish-action']) }), sizes: list(['designed']), level1: 'two levels: a gothic town at night fought down its main street to the warden on its square, then through the church door the cathedral and its knight' }),
   'ebon-spirits': row({ name: 'Ebon Spirits', like: 'deliberate action: committed blows, a roll, the guard, room after room',
     handles: row({ pole: 'ebon-spirits', genres: list(['dungeon-crawler', 'survival-horror']) }), sizes: list(['designed']), level1: 'a level: rooms to the exit, loot and hazards on the way' }),
   // its game is CERES (artesia.js): the world of Ceres a chain of regions, each its own light, each opened by the dragon
@@ -299,9 +299,15 @@ export const RAILS = Object.freeze({
     handles: row({ genres: list(['rts', 'tactics']), quick: list(['conquer']) }), sizes: list(['quick']), level1: 'a skirmish: the enemy\'s base taken' }),
   rhythm: row({ name: 'Rhythm', like: 'a run to the music: jump on the beat',
     handles: row({ genres: list(['rhythm']), quick: list(['rhythm']) }), sizes: list(['quick']), level1: 'a song run for its score' }),
-  puzzle: row({ name: 'Puzzle', like: 'a puzzle: boulders pushed onto their plates, blocks cleared, stones matched',
-    handles: row({ genres: list(['block-puzzle', 'pixel-puzzle', 'match-3-saga']), quick: list(['puzzle']), pixel: list(['brickster', 'philosophers-stone', 'stone-saga']) }), sizes: list(['pixel', 'quick']), level1: 'a board solved; a pixelizer game is the game itself',
-    words: list(['breakout', 'brick breaker', 'falling blocks', 'match-3', 'match 3', 'arcade']) }),
+  puzzle: row({ name: 'Puzzle', like: 'a puzzle: boulders pushed onto their plates, blocks cleared',
+    handles: row({ genres: list(['block-puzzle', 'pixel-puzzle']), quick: list(['puzzle']), pixel: list(['brickster']) }), sizes: list(['pixel', 'quick']), level1: 'a board solved; a pixelizer game is the game itself',
+    words: list(['breakout', 'brick breaker', 'falling blocks', 'arcade']) }),
+  // a match-3 on one referee (pixelizer/philosophers-stone-core.js) at two depths: the pixel cabinet and its saga, and the
+  // board in full light, its reagents minerals cut and lit on a slab (match3/match3-stage.js)
+  'philosophers-stone': row({ name: 'Philosopher\'s Stone', like: 'a match-3: swap two neighbours to line up three reagents or more, a line of four an Aqua Vitae, an L or T the Athanor, five the Philosopher\'s Stone; a saga of levels, each a move budget for a goal and its stars. On one page as a pixel cabinet, or in full light with its reagents as minerals on a slab',
+    handles: row({ genres: list(['match-3-saga']), quick: list(['match3']), pixel: list(['philosophers-stone', 'stone-saga']) }), sizes: list(['pixel', 'quick']), level1: 'a saga level: its goal in its moves, up to three stars',
+    seen: list(['fixed']), words: list(['match-3', 'match 3', 'match three', 'swap puzzle', 'gem puzzle', 'gems', 'jewels', 'bejeweled', 'candy crush', 'alchemy', 'philosopher\'s stone', 'philosophers stone']),
+    lacks: list(['the board\'s light past white and its juice and sound are to come; a saga\'s map between levels is the pixel cabinet\'s alone for now']) }),
 });
 export const RAIL_IDS = Object.freeze(Object.keys(RAILS));
 

@@ -1339,9 +1339,12 @@ export function buildMind(E) {
       onAim = (a[0] * (dx / dist3d) + a[1] * (dy / dist3d) + a[2] * (dz / dist3d)) >= Math.cos(fireArc);
     } else onAim = Math.abs(rem) <= fireArc;
     // a gun in hand (`weapon.hand`) fires from its muzzle, at the target's chest: what clears the edge is the gun
+    // (and the gun itself on this side of the wall: a body pressed to one holds its muzzle in it or past it, and a line
+    // from inside a box is not cut by it)
     const tchest = w && w.hand ? [target.transform.pos[0], target.transform.pos[1], target.transform.pos[2] + tcz] : null;
+    const mz = tchest ? muzzleAt(e, w) : null, cs0 = world && world.colliders;
     const engaged = !!w && onAim && rangeD <= (w.range || 400)
-      && !(tchest ? sightBlocked(muzzleAt(e, w), tchest, world && world.colliders) : sightBlocked(origin, target.transform.pos, world && world.colliders))
+      && !(tchest ? sightBlocked(mz, tchest, cs0) || sightBlocked(origin, mz, cs0) : sightBlocked(origin, target.transform.pos, cs0))
       && !(r.clearLine && e.team && allyOnLine(e, origin, target, world))
       && !(r.passes && e.passState === 'extend');   // (a fighter breaking off has done with its run: it fires on the next)
     if (engaged) {
