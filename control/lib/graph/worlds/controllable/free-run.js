@@ -34,6 +34,8 @@
  *   Either is refused, and the body stops or jumps as it would, when another box stands where it would land or over
  *   the top it would cross.
  *
+ * A collider marked `climb: false` (a ship's rail: gameworld/ship-deck.js) is never vaulted nor climbed, whatever its height.
+ *
  * The page plays `e.locomotion`: `vault` over a vault, `mantle` up a climb (a figure without the clip plays its
  * fallback, playscape/player.js TRAVERSAL_FALLBACK), `e.gaitPhase` the share of the move done.
  * Field ownership: e.fr ({ kind, t, dur, from, to, top, over, gun, side }) while a move runs; e.frJump (the press's last
@@ -53,6 +55,8 @@ export function buildFreeRun(E) {
   function ahead(boxes, p, d, rad, reach, feet, tall) {
     const hits = [];
     for (const b of boxes) {
+      // (a collider marked `climb: false`, a ship's rail, is never gone over nor climbed: the body only meets it)
+      if (b.climb === false) continue;
       if (b.max[2] <= feet + STEP || b.min[2] > feet + tall) continue;
       let tin = -Infinity, tout = Infinity, out = false;
       for (let k = 0; k < 2; k++) {

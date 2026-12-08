@@ -105,6 +105,23 @@ describe('cover', () => {
   });
 });
 
+describe('a gun pressed to a wall', () => {
+  it('a mind whose muzzle is in or past the wall it stands at holds its fire; with no wall it fires', () => {
+    // (a wall 0.4 m thick a hand in front of it, its gun's muzzle 0.9 m out: past the wall; its mark 10 m beyond)
+    const fires = (colliders) => {
+      const g = { id: 'g', team: 'foes', rule: { type: 'ai', mind: { motivation: 'hunt', aggressiveness: 'bold' }, standoff: 30, speed: 0, turn: 4, dodge: false, eye: 0, collideRadius: 0.3, collideHeight: 1.7, burst: 1, pause: 0.1 },
+        weapon: { ...rifle, hand: 'right', muzzleOffset: { f: 0.9, r: 0, u: 1.4 }, eye: 1.4 }, body: { type: 'mesh', hittable: true, hp: 99, egg: { ...PERSON } },
+        transform: { pos: [0, 0, 0], heading: Math.PI / 2, pitch: 0 } };
+      const w = E.createWorld({ ...(colliders ? { colliders } : {}), entities: [{ ...person('p', [0, 10, 0], -Math.PI / 2), pilotable: true }, g] });
+      let n = 0;
+      for (let i = 0; i < 90; i++) { step(w); if (w.byId.g.aiFire) n++; }
+      return n;
+    };
+    expect(fires([{ min: [-3, 0.35, 0], max: [3, 0.75, 3] }])).toBe(0);
+    expect(fires(null)).toBeGreaterThan(0);
+  });
+});
+
 describe('the navmesh from a blocked cell', () => {
   it('a walker pressed into a wall is not clear: its path steps out to the open cell first', () => {
     const w = { colliders: [{ min: [-4, 3.5, 0], max: [-0.6, 4, 2] }] };

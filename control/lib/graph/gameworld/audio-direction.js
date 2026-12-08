@@ -5,7 +5,7 @@
  * interface's sound set. The music department owns the soundtrack; play owns the SFX (sound-sheet.js) and reads this,
  * as the interface reads the art direction's register.
  *
- *   gameworld.music: { direction?: { style?, identity?, cast?, sfx?, space?, ui? }, cues?: { … } }
+ *   gameworld.music: { direction?: { style?, identity?, cast?, sfx?, space?, ui?, loudness? }, cues?: { … } }
  *     style      'field' (the orchestra, beats/field-score.js) | 'club' (electronic, beats/club-score.js): the game's
  *                default score style; a cue may still be the other
  *     identity   a non-negative integer: the seed of the game's score identity (its key, hall, motif and palette:
@@ -31,6 +31,7 @@ import { sceneStyle, sceneFlavour } from '../beats/score-suggest.js';
 import { scoreIdentity, SCORE_MOODS } from '../beats/field-score.js';
 import { CLUB_MOODS } from '../beats/club-score.js';
 import { readCast, castAdvice } from '../beats/casting.js';
+import { LOUDNESS } from '../beats/field-cue.js';
 import { UI_SOUND_SET_IDS } from '../beats/ui-sounds.js';
 import { STYLES } from '../sfx-shelf/styles.js';
 
@@ -39,7 +40,9 @@ const fail = (m) => new Error(`gameworld: music${m}`);
 export const SCORE_STYLES = Object.freeze(['field', 'club']);
 // the SFX mixer's spaces (the kernel's SFX_SPACES; beats-sfxmix.test.js holds the two lists together)
 export const MIX_SPACES = Object.freeze(['open', 'interior', 'hangar', 'cavern', 'vacuum']);
-const KEYS = ['direction', 'cues'], DIRECTION_KEYS = ['style', 'identity', 'cast', 'sfx', 'space', 'ui'];
+const KEYS = ['direction', 'cues'], DIRECTION_KEYS = ['style', 'identity', 'cast', 'sfx', 'space', 'ui', 'loudness'];
+// (a score's loudness, the LUFS it is normalized to: beats/field-cue.js LOUDNESS)
+const loudOk = (v) => Number.isFinite(v) && v >= LOUDNESS[0] && v <= LOUDNESS[1];
 const NOTES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 /** A game's own `music`, checked; throws `gameworld: music…`. (Its `cues` are the cue sheet's to read.) */
@@ -57,6 +60,7 @@ export function readMusic(M) {
     if (D.sfx !== undefined && !(D.sfx in STYLES)) throw fail(`.direction.sfx '${D.sfx}' is an SFX shelf style: ${Object.keys(STYLES).join(', ')}`);
     if (D.space !== undefined && !MIX_SPACES.includes(D.space)) throw fail(`.direction.space '${D.space}' is one of ${MIX_SPACES.join(', ')}`);
     if (D.ui !== undefined && !UI_SOUND_SET_IDS.includes(D.ui)) throw fail(`.direction.ui '${D.ui}' is a UI sound set: ${UI_SOUND_SET_IDS.join(', ')}`);
+    if (D.loudness !== undefined && !loudOk(D.loudness)) throw fail(`.direction.loudness is the LUFS every cue is played at, ${LOUDNESS[0]} to ${LOUDNESS[1]} (the stock is -20; lower is quieter)`);
   }
   readCues(M.cues);
   return M;
@@ -64,7 +68,7 @@ export function readMusic(M) {
 
 const failCue = (m) => new Error(`gameworld: music.cues${m}`);
 const isField = (m) => Object.prototype.hasOwnProperty.call(SCORE_MOODS, m), isClub = (m) => Object.prototype.hasOwnProperty.call(CLUB_MOODS, m);
-const CUE_KEYS = ['mood', 'style', 'seed', 'cast'];
+const CUE_KEYS = ['mood', 'style', 'seed', 'cast', 'loudness'];
 
 /** A game's own `music.cues`, checked: each a mood that exists, an answer of its own, or false. */
 export function readCues(cues) {
@@ -76,6 +80,7 @@ export function readCues(cues) {
     if (isObj(c)) for (const k of Object.keys(c)) if (!CUE_KEYS.includes(k)) throw failCue(`.${id}.${k} is not one of ${CUE_KEYS.join(', ')}`);
     if (typeof mood !== 'string' || !(isField(mood) || isClub(mood))) throw failCue(`.${id}: '${mood}' is not a mood: a field score's (${Object.keys(SCORE_MOODS).join(', ')}) or a club's (${Object.keys(CLUB_MOODS).join(', ')}), or false for silence`);
     if (isObj(c) && c.seed !== undefined && !(Number.isInteger(c.seed) && c.seed >= 0)) throw failCue(`.${id}.seed is a non-negative integer`);
+    if (isObj(c) && c.loudness !== undefined && !loudOk(c.loudness)) throw failCue(`.${id}.loudness is the LUFS it is played at, ${LOUDNESS[0]} to ${LOUDNESS[1]}`);
   }
   return cues;
 }
@@ -104,7 +109,7 @@ export function audioDirection(world, { game = null } = {}) {
   const ui = own.ui ?? UI_FOR[style === 'club' ? flavour ?? 'tech' : 'field'];
   why.ui = own.ui ? 'the game says so' : `sits with ${style === 'club' ? 'an electronic score' : 'the orchestra'}`;
   why.space = own.space ? 'the game says so' : 'each level\'s own, from its place';
-  return { style, identity, voice, cast, sfx, space: own.space ?? null, ui, why, own };
+  return { style, identity, voice, cast, sfx, space: own.space ?? null, ui, ...(own.loudness !== undefined ? { loudness: own.loudness } : {}), why, own };
 }
 
 // an SFX style that sits badly under a score style, and why

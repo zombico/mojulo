@@ -175,7 +175,8 @@ export function buildCore(E) {
   // t along a→b where the line goes under it, found every `step` m and closed on by halving, or null. The ground is
   // probed from over the line's higher end; a surface found there over the line is land only when nothing stands under
   // the line at its own height: a heightfield, or the inside of a hill. Where a floor lies under the line and something
-  // over it (a storey, a deck, a bridge, a lintel), the line is in air the colliders keep. A world with no ground has
+  // over it (a storey, a deck, a bridge, a lintel), the line is in air the colliders keep; one that goes up or down
+  // through such a floor (under it at one probe and over it at the next) is cut there. A world with no ground has
   // none. What makes the land cover: a round meets it (combat-ranged.js), a sight line is cut by it (sightBlocked).
   // THE LAND REMEMBERED: a page's ground probe is a raycast, and every mind's sight and every round in flight asks it
   // tens of times a line, every frame. So the land is probed at its grid's points (LAND_GRID m across, LAND_GRID m up:
@@ -207,11 +208,22 @@ export function buildCore(E) {
       const f = landAt(x, y, z, false);   // (what lies under the line here: a floor below the surface over it is air between)
       return !(f != null && f < g - margin && f <= z);
     };
+    // (THROUGH A FLOOR: the line under a floor at one sample and over it at the next, the floor over both: a storey's,
+    // a deck's, a raised block's. The air under a floor is air, but the floor is not)
+    const P = (t) => [a[0] + dx * t, a[1] + dy * t, a[2] + dz * t];
+    const through = (t0, t1) => {
+      const p0 = P(t0), p1 = P(t1), lw = p0[2] <= p1[2] ? p0 : p1, hi = lw === p0 ? p1 : p0;
+      const f = landAt(hi[0], hi[1], hi[2], false);
+      if (f == null || !(f > lw[2]) || f > hi[2]) return false;
+      const c = landAt(lw[0], lw[1], f + 1, true);
+      return c != null && Math.abs(c - f) < 0.5;
+    };
     let lo = 0;
     for (let k = 1; k <= n; k++) {
       const t = k / n;
       if (t * L < ends || (1 - t) * L < ends) { lo = t; continue; }
       if (under(t)) { let a0 = lo, a1 = t; for (let i = 0; i < 8; i++) { const m = (a0 + a1) / 2; if (under(m)) a1 = m; else a0 = m; } return a1; }
+      if (lo * L >= ends && dz !== 0 && through(lo, t)) return (lo + t) / 2;
       lo = t;
     }
     return null;
@@ -234,8 +246,9 @@ export function buildCore(E) {
     const out = [];
     for (const c of list) {
       if (c && Array.isArray(c.min) && Array.isArray(c.max) && c.min.length === 3 && c.max.length === 3) {
-        // `hold: false` (a level's edge): a box a wall's hero does not take hold of (wall.js); absent, the record as it was
-        out.push({ min: [c.min[0], c.min[1], c.min[2]], max: [c.max[0], c.max[1], c.max[2]], ...(c.hold === false ? { hold: false } : {}) });
+        // `hold: false` (a level's edge): a box a wall's hero does not take hold of (wall.js); `climb: false` (a ship's
+        // rail): one the free run never carries a body over nor up (free-run.js); absent, the record as it was
+        out.push({ min: [c.min[0], c.min[1], c.min[2]], max: [c.max[0], c.max[1], c.max[2]], ...(c.hold === false ? { hold: false } : {}), ...(c.climb === false ? { climb: false } : {}) });
       }
     }
     return out.length ? out : null;

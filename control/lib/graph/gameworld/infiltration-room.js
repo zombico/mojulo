@@ -140,7 +140,8 @@ export function infiltrationRoom(G, { refs = {}, cast = 'male', vault = null, ro
     takedown: { clip: 'mv_fist_hook_still' },
     // (two ways down, knockout.js: its blows, its takedown and its sleep darts knock out, a guard asleep where it lies until a
     // teammate that sees it wakes it; the action drags a sleeper out of sight; its handgun's rounds kill)
-    knockout: true,
+    // (a blow stuns 3 a point it would have hurt: the jab's 8 stuns 24, so a whole one-two-hook (8, 9.6, 16) knocks out)
+    knockout: { melee: 3 },
     // (the radar reads the yard: 30 m to its rim)
     radarRange: 30,
     freeRun: { on: 'push', ...(vault ? { clipH: VAULT_CLIP_H } : {}) },
@@ -168,10 +169,11 @@ export function infiltrationRoom(G, { refs = {}, cast = 'male', vault = null, ro
   const manifest = {
     kind: 'controllable', title: `Infiltration yard · ${G?.name ?? G?.id ?? 'game'}`, bg: '#1b1d22', faces, colliders, figures, entities: [heroE, ...targets],
     // (a clear line, `clear`: where a wall, a crate or a ceiling would pull the eye in onto a body crouched against it, the
-    // camera looks for a line over or beside it instead: channels/controllable/index.js THE CLEAR LINE)
+    // camera looks for a line over it instead, the calm one ('rise'): never swung beside the body, eased onto slowly, so
+    // a body running along a wall is not swung round: channels/controllable/index.js THE CLEAR LINE)
     // (and in on the body: four fifths of the feel's distance and height, its angle kept, so the body is more of the frame
     // and less of it is ground to paint)
-    camera: { ...P.camera, ...(Number.isFinite(P.camera?.dist) ? { dist: Math.round(P.camera.dist * 80) / 100 } : {}), ...(Number.isFinite(P.camera?.height) ? { height: Math.round(P.camera.height * 80) / 100 } : {}), steer: 'orbit', mouseLook: true, clear: true }, events: { ...(P.events ?? {}) },
+    camera: { ...P.camera, ...(Number.isFinite(P.camera?.dist) ? { dist: Math.round(P.camera.dist * 80) / 100 } : {}), ...(Number.isFinite(P.camera?.height) ? { height: Math.round(P.camera.height * 80) / 100 } : {}), steer: 'orbit', mouseLook: true, clear: 'rise' }, events: { ...(P.events ?? {}) },
     blocks: BLOCKS.map((b) => ({ ...b, at: b.at.slice() })),
     // (the hero baked as a level bakes it: the play grade, figure-grades.js)
     figureGrade: PLAY_GRADE,

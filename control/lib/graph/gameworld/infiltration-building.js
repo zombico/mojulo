@@ -5,7 +5,7 @@
  * crates and drums), lit by its own lamps. Nothing here draws a face: it writes the stage's recipe and carries the
  * level's places into it.
  *
- *   { use, seed?, look?, scale?, basement?, in?, fight?, layouts?, clear?, parked?, cage?, line? }   the building (a use with a hall of its own, its `annex`: a hangar's, a
+ *   { use, seed?, look?, scale?, basement?, in?, fight?, layouts?, clear?, shut?, parked?, cage?, line? }   the building (a use with a hall of its own, its `annex`: a hangar's, a
  *                                      sea pen's), its program's basement (`{ hall, lift? }`: the undercroft under its
  *                                      hall and the opening through its floor, a sea pen's basin), and the vehicles parked
  *                                      in its hall (vehicle-registry/parked.js: `true`, a truck and a carrier, or a list),
@@ -26,6 +26,8 @@
  * at its far end (its +y or +x end) facing back down it. `layouts` are the program's room layouts (era/room-layouts.js):
  * `{ line: { layout: 'rows', aisle } }` the benches in rows from each wall to the line. `clear: true` leaves the hall bare
  * of its stock (the program's `bare`: a sea pen's quays without their freight), its walls, doors and lamps kept.
+ * `shut: true` walls the hall off from the building (the program's `shut`): no doorway into its corridor, the level
+ * played in the hall alone.
  * `buildingOf(P)` carries them onto the plan.
  *
  *   buildingOf(P)     → { recipe, world([x, y]) → [x, y], floor, heading(rad) → rad, hall: { min, max }, opening?, wells? }
@@ -72,7 +74,7 @@ export function buildingOf(P) {
     if (!role && !whole) throw new Error(`infiltration.ground.building.use: '${B.use}' has no hall of its own to play in (a use with an annex: ${Object.keys(PROGRAMS).filter((u) => PROGRAMS[u].annex).join(', ')})`);
     const m0 = buildingStage({ use: B.use, seed: B.seed ?? 1, ...(B.look ? { look: B.look } : {}), ...(B.scale ? { scale: B.scale } : {}) });
     // (at night its windows dark and no day let in: a bay's night, era/bay.js)
-    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}), ...(B.fight ? { fight: B.fight } : {}), ...(B.layouts ? { layouts: B.layouts } : {}), ...(B.clear ? { bare: [whole ? 'lobby' : role] } : {}) }, ...(P.night ? { time: 'night', shade: HALL_SHADE } : {}) };
+    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}), ...(B.fight ? { fight: B.fight } : {}), ...(B.layouts ? { layouts: B.layouts } : {}), ...(B.clear ? { bare: [whole ? 'lobby' : role] } : {}), ...(B.shut ? { shut: true } : {}) }, ...(P.night ? { time: 'night', shade: HALL_SHADE } : {}) };
     const dry = assembleStageScene(recipe), hall = dry.rooms.find((r) => r.id.replace(/@\d+$/, '') === (whole ? 'lobby' : role));
     if (!hall) throw new Error(`infiltration.ground.building: the ${B.use} laid no ${whole ? 'lobby' : role}`);
     const lift = (dry.anchors ?? []).find((a) => a.kind === 'lift' && String(a.id).endsWith(`-${role}`));

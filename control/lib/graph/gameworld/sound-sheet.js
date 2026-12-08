@@ -465,6 +465,9 @@ export function sheetBed(G, { manifest = null } = {}) {
   const own = G?.sound?.bed;
   if (own === false) return null;
   if (own !== undefined) return resolveBed(own);
+  // (a built stage, a building's rooms by its program: inside, so the night or the weather outside lays nothing; its
+  // own sounds are its machines' and its people's)
+  if (manifest && manifest.kind === 'stage' && manifest.program) return null;
   const P = placeOf(G, manifest);
   const words = [P.weather, P.hour, P.own, P.world && WOODED.test(P.world) ? P.world : null].filter(Boolean).join(' ');
   const hit = words ? ENVIRONMENTS.find((x) => x.test.test(words)) : null;

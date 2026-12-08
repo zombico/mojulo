@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { soundSheet, sheetAudio, readSound } from './sound-sheet.js';
+import { soundSheet, sheetAudio, readSound, sheetBed } from './sound-sheet.js';
 import { resolveWorldAudio } from '../beats/beats-world.js';
 import { audioChannelScript } from '../scene/channels/audio.js';
 import { sfxSound } from '../sfx-shelf/resolve.js';
@@ -411,5 +411,14 @@ describe('a run and gun\'s own voices (its buster, its hero, its robot foes, a r
     expect(audioChannelScript(plain)).not.toContain('__beatsRun');
     expect(() => resolveWorldAudio({ run: { tap: 'pew' } }, { ref: 'lv' })).toThrow(/audio.run.tap/);
     expect(() => resolveWorldAudio({ run: { zap: [] } }, { ref: 'lv' })).toThrow(/run and gun's event/);
+  });
+});
+
+describe('a level\'s bed: inside, none', () => {
+  it('a built stage (a building\'s rooms by its program) lays no bed, whatever its hour; the game\'s own word still wins', () => {
+    const G = { id: 'w', name: 'W', levels: {} };
+    const inside = { kind: 'stage', program: { use: 'sea-pen' }, time: 'night' };
+    expect(sheetBed(G, { manifest: inside })).toBeNull();
+    expect(sheetBed({ ...G, sound: { bed: 'rain' } }, { manifest: inside })).toBe('rain');
   });
 });
