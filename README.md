@@ -6,10 +6,13 @@ games, made by asking and kept on your machine. Play them in the browser or on y
 
 ## How it runs
 
-This plugin is skills only. When you ask for something, Claude runs mojulo 3.3.0 from npm in your terminal
-(`npx -y mojulo@3.3.0 …`), asking you before each command. npm downloads it the first time; your work is kept
-in `~/.mojulo/` on your computer. It needs Claude Code (or a Cowork session) and Node.js 22 or later; a claude.ai
-chat has no terminal, so there Claude will tell you it cannot run.
+When you ask for something, Claude runs mojulo 3.3.0 from npm in your terminal (`npx -y mojulo@3.3.0 …`),
+asking you before each command. npm downloads it the first time; your work is kept in `~/.mojulo/` on your
+computer. It needs Claude Code (or a Cowork session) and Node.js 22 or later; a claude.ai chat has no terminal, so
+there Claude will tell you it cannot run.
+
+The plugin also starts mojulo 3.0.0 as tools, as the version first listed here did, so work begun with it
+carries on; Claude does new work with 3.3.0. Both keep your work in `~/.mojulo/`.
 
 Start by asking for a character, a game, an object, a 3D exhibit, or a home or a room.
 
