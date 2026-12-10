@@ -7,13 +7,10 @@ description: Make things to play, print, read, hear and watch with the mojulo to
 
 # Mojulo
 
-Mojulo runs on the person's machine as a command from npm, pinned to this plugin's version (3.3.0). Every tool
-mojulo's MCP server lists is a command here, with the same arguments and the same results; the work is kept in
-`~/.mojulo/` on their machine.
+Mojulo runs on the person's machine as a command from npm, pinned to this plugin's version (3.3.0). Every
+mojulo tool is a command here; the work is kept in `~/.mojulo/` on their machine.
 
-**If this session has mojulo's MCP tools** (such as `mcp__plugin_mojulo_mojulo__forward_context`), use them and skip the shell.
-
-**Otherwise, run it from the shell**, each command in full (shell variables do not carry between commands):
+**Run it from the shell**, each command in full (shell variables do not carry between commands):
 
 ```bash
 MOJULO_HOST=claude-code npx -y mojulo@3.3.0 orient                         # first: what mojulo is, and how to read it from a shell
