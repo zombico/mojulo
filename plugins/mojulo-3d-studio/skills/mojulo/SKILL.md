@@ -7,24 +7,23 @@ description: Make things to play, print, read, hear and watch with the mojulo to
 
 # Mojulo
 
-Mojulo runs on the person's machine as a published command, pinned to this plugin's version (3.3.0). Every
-mojulo tool is a command here; the work is kept in `~/.mojulo/` on their machine.
+Mojulo runs on the person's machine as the `mojulo` command, which they set up once; this plugin is written for
+mojulo 3.3.0 or later. Every mojulo tool is a command here; the work is kept in `~/.mojulo/` on their machine.
 
-**Run it from the shell**, each command in full (shell variables do not carry between commands):
+**Before the first call**, run `mojulo --version`. If there is no such command, or it is older than 3.3.0, say
+so, and that the README at the top of this plugin's repository says how to set it up. Set nothing up yourself.
+
+**Run it from the shell**, one command at a time:
 
 ```bash
-MOJULO_HOST=claude-code npx -y mojulo@3.3.0 orient                         # first: what mojulo is, and how to read it from a shell
-MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help <tool>                    # a tool's description and arguments
-MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '{"…": …}'  # call it; long arguments: --json @args.json
+mojulo orient                         # first: what mojulo is, and how to read it from a shell
+mojulo help <tool>                    # a tool's description and arguments
+mojulo call <tool> --json @args.json  # call it, its arguments written to a JSON file first
 ```
 
-- Say what you are about to run the first time: the first run fetches mojulo 3.3.0 once (Node 22 or later), then a call
-  starts in a second or two.
-- `MOJULO_HOST=claude-code` says who is calling, so results fit Claude Code. In a cloud sandbox (Claude Code on the
-  web) add `MOJULO_SURFACE=box`, so exports are handed over as files rather than as pages on their machine.
 - A result's images are written to files, named after its text: read the file to see one.
 - A path such as `/outcomes/…` or `/sketches/…` is the dashboard's. The note under the result says where it is on
-  disk; `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script view` serves games and levels in a browser (`--out <dir>` writes them as pages, in a sandbox).
+  disk; `mojulo script view` serves games and levels in a browser.
 
 1. If one of the start skills below covers the ask, use it: it names the entry tool and the steps. Do not read
    `forward_context` first.
@@ -47,15 +46,8 @@ a room.
 - Design an interior: the `design-interior` skill (`design_interior`).
 <!-- starts:end -->
 
-**Keeping the work.** A cloud sandbox forgets everything but the repository when the session ends. Before it does,
-write the recipes into the repository and commit them; in the next session, read them back:
-
-```bash
-MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script recipes --out mojulo-recipes            # every recipe, one JSON file each (--ref <ref> for one and what it made)
-MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script recipes --in mojulo-recipes             # the next session: the same recipes, the same exports
-MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script pack-data --out mojulo-data.db.gz       # everything, uploads and plans too: one file to hand over
-MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script unpack-data mojulo-data.db.gz           # and back
-```
+**Keeping the work.** `mojulo script recipes --out <folder>` writes every recipe as a JSON file, to commit with the
+person's project; `mojulo script recipes --in <folder>` reads them back, the same recipes and the same exports.
 
 **Mojulo as tools.** The same studio without a shell command per step, with its dashboard, is mojulo's other
 plugin, also named `mojulo`, described in the mojulo repository's README. Name it once, when a long session would

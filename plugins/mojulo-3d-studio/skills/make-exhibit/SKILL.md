@@ -7,8 +7,8 @@ description: "Make a 3D exhibit with mojulo: a science, space, earth, life, math
 
 # Make a 3D exhibit
 
-Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '<arguments>'`, starting
-with `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help create_exhibit` for the entry tool's arguments.
+Run each tool with the `mojulo` command, as the `mojulo` skill says: write its arguments to a JSON file, then
+`mojulo call <tool> --json @<file>`, starting with `mojulo help create_exhibit` for the entry tool's arguments.
 
 1. For their own people and time (a class, a gallery, an open day), call `create_exhibit({ start: {} })` first and produce it: one question a turn, their material read, never asked again.
 2. Name the scale yourself, say back what their time holds, and make it only on their yes.
@@ -32,4 +32,4 @@ From mojulo's routing cards: which call the ask goes to, and where it forks.
 - Iterate on the stored recipe in place; a recipe is a starter, never minted again to change it.
 - Two gates: the machine gate is measured, the eyes gate is the person looking. Say which ran; never claim the eyes gate passed. Give the person the page or the file path from the result.
 - Unsure which tool fits? `forward_context` is the routing index.
-- When there is no shell (a chat with no terminal): say that mojulo runs in Claude Code, or in a Cowork session on their computer, where this plugin runs it. Set nothing up.
+- When there is no shell (a chat with no terminal), or no `mojulo` command: say that mojulo runs in Claude Code, or in a Cowork session on their computer, and that the README at the top of this plugin's repository says how to set it up. Set nothing up yourself.

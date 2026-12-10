@@ -7,8 +7,8 @@ description: "Design and build a playable game with mojulo, from an idea, a sket
 
 # Design a game
 
-Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '<arguments>'`, starting
-with `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help design_game` for the entry tool's arguments.
+Run each tool with the `mojulo` command, as the `mojulo` skill says: write its arguments to a JSON file, then
+`mojulo call <tool> --json @<file>`, starting with `mojulo help design_game` for the entry tool's arguments.
 
 1. Call `design_game({ world: { name } })` first: it builds nothing and answers the one question to ask (`producer.ask`). Ask one question a turn and call again with the answer.
 2. Ask for what they already have (drawings, plans, documents) and pass it in; never guess what one would have told you. Each thing brought is recorded as placed or set aside, never dropped.
@@ -29,4 +29,4 @@ From mojulo's routing cards: which call the ask goes to, and where it forks.
 - Iterate on the stored recipe in place; a recipe is a starter, never minted again to change it.
 - Two gates: the machine gate is measured, the eyes gate is the person looking. Say which ran; never claim the eyes gate passed. Give the person the page or the file path from the result.
 - Unsure which tool fits? `forward_context` is the routing index.
-- When there is no shell (a chat with no terminal): say that mojulo runs in Claude Code, or in a Cowork session on their computer, where this plugin runs it. Set nothing up.
+- When there is no shell (a chat with no terminal), or no `mojulo` command: say that mojulo runs in Claude Code, or in a Cowork session on their computer, and that the README at the top of this plugin's repository says how to set it up. Set nothing up yourself.

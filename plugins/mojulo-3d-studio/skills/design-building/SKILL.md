@@ -7,8 +7,8 @@ description: "Design a home or a building with mojulo: someone's own home produc
 
 # Design a home or a building
 
-Run each tool from the shell, as the `mojulo` skill says: `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '<arguments>'`, starting
-with `MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help mint_building` for the entry tool's arguments.
+Run each tool with the `mojulo` command, as the `mojulo` skill says: write its arguments to a JSON file, then
+`mojulo call <tool> --json @<file>`, starting with `mojulo help mint_building` for the entry tool's arguments.
 
 1. For their own home, call `mint_building({ start: {} })` first and produce it: it builds nothing and answers the one question to ask (`producer.ask`). One question a turn; a plan, a photo or measurements they send are read, never asked for.
 2. Say back the rail and what it lacks, and make it only on their yes, by `make.steps`.
@@ -33,4 +33,4 @@ From mojulo's routing cards: which call the ask goes to, and where it forks.
 - Iterate on the stored recipe in place; a recipe is a starter, never minted again to change it.
 - Two gates: the machine gate is measured, the eyes gate is the person looking. Say which ran; never claim the eyes gate passed. Give the person the page or the file path from the result.
 - Unsure which tool fits? `forward_context` is the routing index.
-- When there is no shell (a chat with no terminal): say that mojulo runs in Claude Code, or in a Cowork session on their computer, where this plugin runs it. Set nothing up.
+- When there is no shell (a chat with no terminal), or no `mojulo` command: say that mojulo runs in Claude Code, or in a Cowork session on their computer, and that the README at the top of this plugin's repository says how to set it up. Set nothing up yourself.
