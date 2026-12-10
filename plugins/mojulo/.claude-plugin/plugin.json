@@ -18,17 +18,5 @@
     "stl",
     "gltf",
     "procedural-generation"
-  ],
-  "mcpServers": {
-    "mojulo": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "mojulo@3.0.0"
-      ],
-      "env": {
-        "MOJULO_DISTRIBUTION": "claude-plugin"
-      }
-    }
-  }
+  ]
 }
