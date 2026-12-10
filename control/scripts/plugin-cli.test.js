@@ -24,12 +24,11 @@ describe('the Claude plugin\'s CLI shape', () => {
     expect(tree['plugins/mojulo/.claude-plugin/icon.png'].subarray(1, 4).toString()).toBe('PNG');
   });
 
-  it('runs every start from the shell at its own version, and prefers the MCP tools when the session has them', () => {
+  it('runs every start from the shell at its own version', () => {
     for (const start of STARTS) {
       const skill = tree[`plugins/mojulo/skills/${start.name}/SKILL.md`];
       const { entry } = readCard(start.cards[0]);
       expect(skill).toContain(`${cmd(V)} help ${entry}`);
-      expect(skill).toContain(`mcp__plugin_mojulo_mojulo__${entry}`);
       expect(skill).not.toContain('ToolSearch');
     }
     const main = tree['plugins/mojulo/skills/mojulo/SKILL.md'];
@@ -49,6 +48,9 @@ describe('the Claude plugin\'s CLI shape', () => {
     for (const [p, text] of Object.entries(tree)) {
       if (!/\.(md|json)$/.test(p)) continue;
       expect(text, p).not.toMatch(/\/plugin (marketplace add|install)|claude mcp add|mcpServers|local MCP server/i);
+      // Nor names one: mcp__plugin_mojulo_mojulo__<tool> is a server named mojulo in this very plugin, which declares none.
+      expect(text, p).not.toMatch(/mcp__|MCP (server|tool)s?/i);
+      expect(text, p).not.toMatch(/lib\/mcp\//);
     }
     expect(tree['plugins/mojulo/README.md']).toContain("Mojulo's other plugin");
   });

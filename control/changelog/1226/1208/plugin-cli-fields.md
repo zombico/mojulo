@@ -12,3 +12,8 @@
   anywhere in the tree.
 - `claude-marketplace` is regenerated for 3.3.0 with both, and `claude plugin validate --strict` passes on the
   marketplace and the plugin. The MCP shape's plugin.json is unchanged.
+- **The CLI shape names no MCP server, not even its own tools.** The directory refused a version declaring none for
+  "MCP servers that can't be accepted automatically": its skills told Claude to prefer `mcp__plugin_mojulo_mojulo__<tool>`
+  when present, which is how Claude Code addresses a server named `mojulo` in this very plugin, and the main skill spoke
+  of mojulo's MCP server. The skills now only run mojulo from the shell (someone with the MCP plugin has its own
+  skills), the start skills' generated-by line names `plugin-cli.mjs`, and a test refuses any MCP mention in the tree.
