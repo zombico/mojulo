@@ -7,7 +7,7 @@ description: Make things to play, print, read, hear and watch with the mojulo to
 
 # Mojulo
 
-Mojulo runs on the person's machine as a command from npm, pinned to this plugin's version (3.3.0). Every
+Mojulo runs on the person's machine as a published command, pinned to this plugin's version (3.3.0). Every
 mojulo tool is a command here; the work is kept in `~/.mojulo/` on their machine.
 
 **Run it from the shell**, each command in full (shell variables do not carry between commands):
@@ -18,7 +18,7 @@ MOJULO_HOST=claude-code npx -y mojulo@3.3.0 help <tool>                    # a t
 MOJULO_HOST=claude-code npx -y mojulo@3.3.0 call <tool> --json '{"…": …}'  # call it; long arguments: --json @args.json
 ```
 
-- Say what you are about to run the first time: npm downloads mojulo 3.3.0 once (Node 22 or later), then a call
+- Say what you are about to run the first time: the first run fetches mojulo 3.3.0 once (Node 22 or later), then a call
   starts in a second or two.
 - `MOJULO_HOST=claude-code` says who is calling, so results fit Claude Code. In a cloud sandbox (Claude Code on the
   web) add `MOJULO_SURFACE=box`, so exports are handed over as files rather than as pages on their machine.
@@ -59,7 +59,7 @@ MOJULO_HOST=claude-code npx -y mojulo@3.3.0 script unpack-data mojulo-data.db.gz
 
 **Mojulo as tools.** The same studio without a shell command per step, with its dashboard, is mojulo's other
 plugin, also named `mojulo`, described in the mojulo repository's README. Name it once, when a long session would
-gain from it; give no install steps and never install it yourself.
+gain from it; give no setup steps and never set it up yourself.
 
-**When there is no shell** (a claude.ai chat): say that mojulo runs in Claude Code, or in a Cowork session on their
-computer. Install nothing.
+**When there is no shell** (a chat with no terminal): say that mojulo runs in Claude Code, or in a Cowork session on
+their computer. Set nothing up.

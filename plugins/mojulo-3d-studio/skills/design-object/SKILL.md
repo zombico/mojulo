@@ -33,11 +33,11 @@ From mojulo's routing cards: which call the ask goes to, and where it forks.
 
 **Bring in a 3D object made elsewhere (a prop or scenery, from a file)** (`mint_solid`)
 
-→ `mint_solid({ kind: 'model', spec: { from: '<path>', units?, up?, entry?, licence? } })`: the file made one GLB and kept as a `model` row; place it with `figures: { <n>: { meshRef: '<ref>', transform } }`. `from` is a file or folder ON THIS MACHINE: a URL is refused (download it there first); a file only the chat holds is saved to a folder first. FBX, DAE, USD, .blend and PLY are refused with the line that gets them in (export a GLB). Say its licence. A CHARACTER from a file is card `import-character`. Manual: `get_solid_vocab({ id: 'model' })`. Full family → `get_creative_toolset({ form: 'object' })`.
+→ `mint_solid({ kind: 'model', spec: { from: '<path>', units?, up?, entry?, licence? } })`: the file made one GLB and kept as a `model` row; place it with `figures: { <n>: { meshRef: '<ref>', transform } }`. `from` is a file or folder ON THIS MACHINE: a URL is refused (ask the person to save it there first); a file only the chat holds is saved to a folder first. FBX, DAE, USD, .blend and PLY are refused with the line that gets them in (export a GLB). Say its licence. A CHARACTER from a file is card `import-character`. Manual: `get_solid_vocab({ id: 'model' })`. Full family → `get_creative_toolset({ form: 'object' })`.
 
 ## Always
 
 - Iterate on the stored recipe in place; a recipe is a starter, never minted again to change it.
 - Two gates: the machine gate is measured, the eyes gate is the person looking. Say which ran; never claim the eyes gate passed. Give the person the page or the file path from the result.
 - Unsure which tool fits? `forward_context` is the routing index.
-- When there is no shell (a claude.ai chat): say that mojulo runs in Claude Code, or in a Cowork session on their computer, where this plugin runs it. Install nothing.
+- When there is no shell (a chat with no terminal): say that mojulo runs in Claude Code, or in a Cowork session on their computer, where this plugin runs it. Set nothing up.
