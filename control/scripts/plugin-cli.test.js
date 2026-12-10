@@ -1,22 +1,25 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cliTree, cmd, MIN_VERSION, PLUGIN_FIELDS } from './plugin-cli.mjs';
+import { cliTree, cmd, MIN_VERSION, PLUGIN_FIELDS, LIVE_MCP_SERVERS, LIVE_MCP_VERSION, MAKER_TOOLS } from './plugin-cli.mjs';
 import { STARTS, readCard } from './plugin-skills.mjs';
 
 const MCP_JSON = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../plugins/mojulo/.claude-plugin/plugin.json'), 'utf8'));
 const V = '9.9.9';
 
 // The CLI shape is what the plugin directory takes from an organization that is not Verified: only Markdown, JSON and
-// a PNG, and no server. These hold that line, and that it says the same as the MCP shape it is made from.
+// a PNG, and no server but the live listing's, unchanged. These hold that line, and that it says the same as the MCP
+// shape it is made from.
 describe('the Claude plugin\'s CLI shape', () => {
   const tree = cliTree(V);
 
-  it('holds no server, package, lockfile, hook or script: Markdown, JSON, a license and a PNG icon', () => {
+  it('holds no package, lockfile, hook or script, and no server but the live one: Markdown, JSON, a license, a PNG', () => {
     for (const p of Object.keys(tree)) expect(p).toMatch(/(\.md|\.json|^LICENSE|\/icon\.png)$/);
     expect(Object.keys(tree).some((p) => /package(-lock)?\.json$|hooks|node_modules/.test(p))).toBe(false);
     const plugin = JSON.parse(tree['plugins/mojulo/.claude-plugin/plugin.json']);
-    expect(plugin).not.toHaveProperty('mcpServers');
+    // The live listing's server, byte for byte as mojulo 3.0 declared it: the directory accepts it only unchanged.
+    expect(plugin.mcpServers).toEqual({ mojulo: { command: 'npx', args: ['-y', 'mojulo@3.0.0'], env: { MOJULO_DISTRIBUTION: 'claude-plugin' } } });
+    expect(plugin.mcpServers).toEqual(LIVE_MCP_SERVERS);
     expect(plugin).toMatchObject({ name: MCP_JSON.name, version: V, description: MCP_JSON.description });
     // Only fields Claude Code reads: the directory refuses the rest (`network` among them) from an unverified org.
     for (const k of Object.keys(plugin)) expect(PLUGIN_FIELDS).toContain(k);
@@ -24,12 +27,19 @@ describe('the Claude plugin\'s CLI shape', () => {
     expect(tree['plugins/mojulo/.claude-plugin/icon.png'].subarray(1, 4).toString()).toBe('PNG');
   });
 
-  it('runs every start from the shell at its own version', () => {
+  it('runs every start from the shell at its own version, pre-approves only that command, and leaves the live tools be', () => {
+    const skills = [...STARTS.map((s) => s.name), 'mojulo'].map((n) => tree[`plugins/mojulo/skills/${n}/SKILL.md`]);
     for (const start of STARTS) {
       const skill = tree[`plugins/mojulo/skills/${start.name}/SKILL.md`];
       const { entry } = readCard(start.cards[0]);
       expect(skill).toContain(`${cmd(V)} help ${entry}`);
       expect(skill).not.toContain('ToolSearch');
+    }
+    for (const skill of skills) {
+      const front = skill.split('\n---\n')[0];
+      expect(front.match(/^allowed-tools: .*$/gm)).toEqual([`allowed-tools: Bash(${cmd(V)} *)`]);
+      expect(skill).toContain(`are mojulo ${LIVE_MCP_VERSION}`);
+      expect(skill).toContain(`never search for\nor load the ${LIVE_MCP_VERSION} tools`);
     }
     const main = tree['plugins/mojulo/skills/mojulo/SKILL.md'];
     expect(main).toContain(`${cmd(V)} call <tool>`);
@@ -47,12 +57,19 @@ describe('the Claude plugin\'s CLI shape', () => {
     // from an organization that is not Verified; naming another plugin of ours, without its address or install, is allowed.
     for (const [p, text] of Object.entries(tree)) {
       if (!/\.(md|json)$/.test(p)) continue;
-      expect(text, p).not.toMatch(/\/plugin (marketplace add|install)|claude mcp add|mcpServers|local MCP server/i);
-      // Nor names one: mcp__plugin_mojulo_mojulo__<tool> is a server named mojulo in this very plugin, which declares none.
-      expect(text, p).not.toMatch(/mcp__|MCP (server|tool)s?/i);
+      expect(text, p).not.toMatch(/\/plugin (marketplace add|install)|claude mcp add|local MCP server/i);
       expect(text, p).not.toMatch(/lib\/mcp\//);
+      // The only server named is the declared one, as its own tools.
+      for (const m of text.match(/mcp__[a-z_]+__/g) ?? []) expect(m, p).toBe('mcp__plugin_mojulo_mojulo__');
     }
     expect(tree['plugins/mojulo/README.md']).toContain("Mojulo's other plugin");
+  });
+
+  it('hands delegated work to a maker that reaches only the shell, so it runs on this version', () => {
+    const agent = tree['plugins/mojulo/agents/mojulo-maker.md'];
+    expect(agent.match(/^tools: (.*)$/m)[1].split(', ')).toEqual([...MAKER_TOOLS]);
+    expect(agent.split('\n---\n')[0]).not.toMatch(/mcp__|ToolSearch/);
+    expect(agent).toContain(`${cmd(V)} call <tool>`);
   });
 
   it('refuses a version whose CLI the skills would overstate, and one that is not a release', () => {
