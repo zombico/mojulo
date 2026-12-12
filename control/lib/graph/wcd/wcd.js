@@ -68,7 +68,7 @@ export const WCD_PRINCIPLES = Object.freeze({
   'keys-inside': 'Keys open a door out of an escape room.',
 });
 const KEYS = ['core', 'spaces', 'doors'];
-const SPACE_KEYS = ['kind', 'depth', 'level', 'use', 'facility', 'look', 'tone', 'built'];
+const SPACE_KEYS = ['logicalLevel', 'kind', 'depth', 'level', 'use', 'facility', 'look', 'tone', 'built'];
 const DOOR_KEYS = ['from', 'to', 'via', 'gate', 'oneWay'];
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -117,6 +117,7 @@ export function readWcd(spec, { levels = null, escapes = null } = {}) {
     if (!WCD_KINDS[S.kind]) fail(`${at}.kind is ${Object.keys(WCD_KINDS).join(' or ')}`);
     if (!(Number.isInteger(S.depth) && S.depth >= 0)) fail(`${at}.depth is a whole number, 0 the outermost`);
     if (S.level !== undefined && (typeof S.level !== 'string' || (levels && !levels.includes(S.level)))) fail(`${at}.level '${S.level}' is not a level of the world${levels ? ` (${levels.join(', ')})` : ''}`);
+    if (S.logicalLevel !== undefined && (!S.level || typeof S.logicalLevel !== 'string' || !ID.test(S.logicalLevel))) fail(`${at}.logicalLevel needs a level and a logical level id`);
     if (S.use !== undefined && !PROGRAM_IDS.includes(S.use)) fail(`${at}.use '${S.use}' is not a building use (${PROGRAM_IDS.join(', ')})`);
     // (a facility, era/facilities.js: a building designed to move through, its use, its rooms' layouts and its look, the
     // space's own look winning)
@@ -125,7 +126,7 @@ export function readWcd(spec, { levels = null, escapes = null } = {}) {
     if (Fa && S.use !== undefined && S.use !== Fa.use) fail(`${at}: facility '${S.facility}' is a ${Fa.use}, not a ${S.use}: give one`);
     if (S.built !== undefined && S.built !== false) fail(`${at}.built is false (a space on the path, not made yet), or left out`);
     if (S.tone !== undefined) try { readTone(S.tone); } catch (e) { fail(`${at}.tone: ${e.message.replace(/^stage: tone:? ?/, '')}`); }
-    spaces[id] = { id, kind: S.kind, depth: S.depth, ...(S.level ? { level: S.level } : {}), ...(S.use || Fa ? { use: S.use ?? Fa.use } : {}), ...(Fa ? { facility: S.facility } : {}), look: lookOf(S.look, at) ?? (Fa ? { ...Fa.look } : null), ...(S.tone !== undefined ? { tone: S.tone } : {}), built: S.built !== false };
+    spaces[id] = { id, kind: S.kind, depth: S.depth, ...(S.logicalLevel ? { logicalLevel: S.logicalLevel } : {}), ...(S.level ? { level: S.level } : {}), ...(S.use || Fa ? { use: S.use ?? Fa.use } : {}), ...(Fa ? { facility: S.facility } : {}), look: lookOf(S.look, at) ?? (Fa ? { ...Fa.look } : null), ...(S.tone !== undefined ? { tone: S.tone } : {}), built: S.built !== false };
   }
   if (typeof spec.core !== 'string' || !spaces[spec.core]) fail(`core is one of the spaces (${Object.keys(spaces).join(', ')})`);
   if (spec.doors !== undefined && !Array.isArray(spec.doors)) fail('doors is a list of { from, to, via, gate?, oneWay? }');
@@ -201,7 +202,8 @@ export function wcdLaws(W) {
   }
   out.push(law('distinct', !same.length, same.length ? `${same.join('; ')}: the same construction and palette` : unread.length && unread.length === W.doors.length ? 'no door joins two spaces that both name a look' : `every door joins two looks that differ${unread.length ? ` (${unread.length} unread: a space names no look)` : ''}`));
   // same-level: a lift or a teleporter joins spaces in one level (read where both name theirs)
-  const split = W.doors.filter((d) => (d.via === 'lift' || d.via === 'teleporter') && S[d.from].level && S[d.to].level && S[d.from].level !== S[d.to].level).map((d) => `${d.via} ${d.from} (${S[d.from].level}) → ${d.to} (${S[d.to].level})`);
+  const levelOf = s => s.logicalLevel ?? s.level; // streamed pages can share one physical fortress
+  const split = W.doors.filter((d) => (d.via === 'lift' || d.via === 'teleporter') && S[d.from].level && S[d.to].level && levelOf(S[d.from]) !== levelOf(S[d.to])).map((d) => `${d.via} ${d.from} (${S[d.from].level}) → ${d.to} (${S[d.to].level})`);
   out.push(law('same-level', !split.length, split.length ? `${split.join('; ')}: a lift or a teleporter moves within one level` : 'every lift and teleporter moves within one level'));
   // keys-inside: a door opened by keys leaves a space whose level is an escape room, where they are found (read where
   // the world says which levels are)

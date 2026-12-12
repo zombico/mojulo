@@ -1009,7 +1009,7 @@
               {
                 "id": "yd-1",
                 "who": "chandler",
-                "text": "[Chandler: You're on the clifftop. That's the yard: barracks to the east, the motor shed to the west.]"
+                "text": "[Chandler: You're on the clifftop. That's the yard: motor shed to the west, workshop to the east.]"
               },
               {
                 "id": "yd-2",
@@ -1054,12 +1054,12 @@
               {
                 "id": "lw-2",
                 "who": "chandler",
-                "text": "[Chandler: On the west side the pipe rack runs to the wing. Get down and crawl under it.]"
+                "text": "[Chandler: Look west for the motor shed. You can skirt the yard that way.]"
               },
               {
                 "id": "lw-3",
                 "who": "chandler",
-                "text": "[Chandler: Or go under the edge. There's a shelf below the cliff rail, and gaps in the rail to get down and back up.]"
+                "text": "[Chandler: Or take the workshop side. Both lead to the research wing.]"
               }
             ]
           },
@@ -1182,7 +1182,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Clearance one. The wing's open.]"
+                "say": "Clearance one. The wing's open."
               }
             },
             {
@@ -1392,7 +1392,7 @@
               {
                 "id": "rw-2",
                 "who": "coral",
-                "text": "[Coral: Quieter than the yard. Fewer of them, closer together.]"
+                "text": "[Coral: Quieter than the yard. Every footstep carries.]"
               },
               {
                 "id": "rw-3",
@@ -1470,13 +1470,27 @@
           "beats": [
             {
               "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero",
+                  "lobby-door"
+                ],
+                "move": "pull",
+                "fov": 55
+              },
+              "for": 2.6
+            },
+            {
+              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "side": -1,
+                "far": 1.6,
+                "fov": 45
               },
-              "for": 4
+              "for": 1.4
             }
           ]
         },
@@ -1509,7 +1523,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Lift's coming up. Prototype bay one is below.]"
+                "say": "Lift's coming up. Prototype bay one is below."
               }
             },
             {
@@ -1666,10 +1680,17 @@
             "parked": [
               "all-terrain walker"
             ],
-            "fight": {
-              "cover": true
-            },
-            "cage": true
+            "cage": true,
+            "layouts": {
+              "test-bay": {
+                "layout": "stations",
+                "lane": 4,
+                "margin": 4,
+                "spacing": 8,
+                "per": 3,
+                "fill": 0.55
+              }
+            }
           }
         },
         "marks": {
@@ -1702,7 +1723,7 @@
               {
                 "id": "b1-1",
                 "who": "chandler",
-                "text": "[Chandler: Prototype bay one. The first terminal's the test console, at the cage in the middle of the floor.]"
+                "text": "[Chandler: Prototype bay one. The first terminal's the test console, by the cage on the south wall.]"
               },
               {
                 "id": "b1-2",
@@ -1770,13 +1791,27 @@
           "beats": [
             {
               "shot": {
+                "frame": "over",
+                "on": [
+                  "parked-0",
+                  "hero"
+                ],
+                "move": "push",
+                "fov": 49
+              },
+              "for": 2.6
+            },
+            {
+              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "side": 1,
+                "far": 1.6,
+                "fov": 45
               },
-              "for": 4
+              "for": 1.4
             }
           ]
         },
@@ -1812,7 +1847,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Gait trials. Load on each leg, joint heat, a fault log. It's walking already.]"
+                "say": "Gait trials. Load on each leg, joint heat, a fault log. It's walking already."
               }
             },
             {
@@ -1830,8 +1865,24 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Card's in. The screen says clearance two. That's all it says.]"
+                "say": "Card's in. The screen says clearance two. That's all it says."
               }
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-creak"
+                },
+                {
+                  "shake": {
+                    "k": 0.035,
+                    "for": 0.16
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.42
             },
             {
               "wait": 1
@@ -1867,7 +1918,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Clearance two opens it.]"
+                "say": "Clearance two opens it."
               }
             },
             {
@@ -2037,7 +2088,7 @@
             },
             "layouts": {
               "line": {
-                "layout": "islands",
+                "layout": "stations",
                 "piece": "bench",
                 "end": "instrument-rack",
                 "per": 2,
@@ -2152,13 +2203,27 @@
           "beats": [
             {
               "shot": {
+                "frame": "wide",
+                "on": [
+                  "parked-0",
+                  "parked-3"
+                ],
+                "move": "pull",
+                "fov": 59
+              },
+              "for": 2.6
+            },
+            {
+              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "side": -1,
+                "far": 1.6,
+                "fov": 45
               },
-              "for": 4
+              "for": 1.4
             }
           ]
         },
@@ -2194,7 +2259,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Weapons calibration. Firing tables, a fire-control fault log. These are going to war.]"
+                "say": "Weapons calibration. Firing tables, a fire-control fault log. These are going to war."
               }
             },
             {
@@ -2212,8 +2277,40 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Card's in. Clearance three. Still nothing else.]"
+                "say": "Card's in. Clearance three. Still nothing else."
               }
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-creak"
+                },
+                {
+                  "shake": {
+                    "k": 0.07,
+                    "for": 0.32
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.42
+            },
+            {
+              "do": [
+                {
+                  "sound": "armour-clank"
+                },
+                {
+                  "screen": {
+                    "tint": "#957544",
+                    "for": 0.12
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.3
             },
             {
               "wait": 1
@@ -2249,7 +2346,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Clearance three opens it. A service passage, going back under the yard.]"
+                "say": "Clearance three opens it. A service passage, going back under the yard."
               }
             },
             {
@@ -2390,9 +2487,12 @@
             },
             "layouts": {
               "drawing-floor": {
-                "layout": "islands",
-                "lane": 2.8,
-                "margin": 2.6
+                "layout": "stations",
+                "piece": "desk",
+                "end": "filing",
+                "margin": 4,
+                "lane": 3.6,
+                "spacing": 7
               }
             }
           }
@@ -2539,7 +2639,7 @@
               {
                 "id": "lb-3",
                 "who": "chandler",
-                "text": "[Chandler: The third card, and you're done. Then out by the stair to the dock.]"
+                "text": "[Chandler: One last insert. Take the stair back to the dock. You’ll come out by the west quay reader.]"
               }
             ]
           },
@@ -2597,13 +2697,27 @@
           "beats": [
             {
               "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "boards"
+                ],
+                "move": "push",
+                "fov": 47
+              },
+              "for": 2.6
+            },
+            {
+              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "side": 1,
+                "far": 1.6,
+                "fov": 45
               },
-              "for": 4
+              "for": 1.4
             }
           ]
         },
@@ -2640,7 +2754,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: These aren't the ones on the line. Bigger. Four legs, and a howitzer on its back.]"
+                "say": "These aren't the ones on the line. Bigger. Look at the size of those legs."
               }
             },
             {
@@ -2658,8 +2772,56 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Card's in. Accepted, it says. That's all it says.]"
+                "say": "Card's in. Accepted, it says. That's all it says."
               }
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-creak"
+                },
+                {
+                  "shake": {
+                    "k": 0.10500000000000001,
+                    "for": 0.48
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.42
+            },
+            {
+              "do": [
+                {
+                  "sound": "armour-clank"
+                },
+                {
+                  "screen": {
+                    "tint": "#957544",
+                    "for": 0.12
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-impact"
+                },
+                {
+                  "shake": {
+                    "k": 0.16,
+                    "for": 0.38
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.65
             },
             {
               "shot": {
@@ -2815,7 +2977,7 @@
             {
               "line": {
                 "who": "krait",
-                "say": "[Krait: Freeze. Hand over the key.]"
+                "say": "Freeze. Hand over the key."
               }
             },
             {
@@ -2843,7 +3005,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Commander Krait?]"
+                "say": "Commander Krait?"
               }
             },
             {
@@ -2860,7 +3022,7 @@
             {
               "line": {
                 "who": "krait",
-                "say": "[Krait: Toss me the key, Coral.]"
+                "say": "Toss me the key, Coral."
               }
             },
             {
@@ -2876,7 +3038,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: You sent me through three terminals. Why?]"
+                "say": "You sent me through three terminals. Why?"
               }
             },
             {
@@ -2892,7 +3054,7 @@
             {
               "line": {
                 "who": "krait",
-                "say": "[Krait: The key wipes itself if you take too long. I knew you could make it.]"
+                "say": "The key wipes itself if you take too long. I knew you could make it."
               }
             },
             {
@@ -2908,7 +3070,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: What did I just unlock?]"
+                "say": "What did I just unlock?"
               }
             },
             {
@@ -2925,7 +3087,7 @@
             {
               "line": {
                 "who": "krait",
-                "say": "[Krait: The walker bay. Now slide me the pass.]"
+                "say": "The walker bay. Now slide me the pass."
               }
             },
             {
@@ -4260,5 +4422,16 @@
         ]
       }
     ]
+  },
+  "gameBrief": {
+    "gmn": {
+      "motivations": {
+        "solve-the-mystery": 0.75,
+        "save-the-world": 0.25
+      },
+      "labours": {
+        "storm-the-citadel": 1
+      }
+    }
   }
 }

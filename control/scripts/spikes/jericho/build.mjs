@@ -8,7 +8,7 @@
  *   node scripts/spikes/jericho/build.mjs --out /abs/dir [--hero <ref>] [--garrison name=<ref>,…] [--level <id>] [--world <file>]
  *     [--cast <file> | --no-cast | --inline-cast] [--cdn]   (--cdn: three from its CDN, not inlined: the page an artifact host serves)
  *     [--rehearse] [--review hold-up --level engineering-lab --treatment espionage|suspense|impact --seed 1127]
- *     [--shell [--shell-only] [--levels-at <prefix>]]
+ *     [--check] [--shell [--shell-only] [--levels-at <prefix>]]
  *
  * THE GAME (--shell): the chapters played as one game, in the light shell the runner gives a designed game (runSteps's
  * `game` order, gameworld/runner.js; game/play-shell.js): its title, the chapters in order each opening the next, its
@@ -50,7 +50,9 @@ const { levelSheet } = await import('../../../lib/graph/gameworld/sound-sheet.js
 const { cueSheet, levelScore, onScore } = await import('../../../lib/graph/gameworld/cue-sheet.js');
 const { seedOfRef } = await import('../../../lib/graph/beats/field-cue.js');
 
-const W = JSON.parse(fs.readFileSync(opt('--world') ? path.resolve(opt('--world')) : path.join(here, 'world.json'), 'utf8')), out = path.resolve(opt('--out', 'jericho'));
+const raw = JSON.parse(fs.readFileSync(opt('--world') ? path.resolve(opt('--world')) : path.join(here, 'world.json'), 'utf8')), out = path.resolve(opt('--out', 'jericho'));
+const { compileDungeonPages } = await import('../../../lib/graph/gameworld/dungeon-pages.js');
+const W = raw.id === 'hidden-jericho' ? compileDungeonPages(raw, JSON.parse(fs.readFileSync(path.join(here, 'prologue.json'), 'utf8'))) : raw;
 const rehearsal = argv.includes('--rehearse');
 const only = opt('--level', rehearsal ? 'engineering-lab' : null), review = opt('--review', rehearsal ? 'hold-up' : null);
 if (rehearsal && (!CAST || only !== 'engineering-lab' || review !== 'hold-up' || opt('--hero') || opt('--garrison'))) throw Error('Rehearsal uses the saved cast for the engineering-lab hold-up');
@@ -62,6 +64,10 @@ for (const level of Object.values(W.levels)) for (const scene of level.scenes ??
   if (opt('--seed')) beat.exchange.seed = Number(opt('--seed'));
 }
 const G = readGameworld(W);
+if (argv.includes('--check')) {
+  console.log(JSON.stringify({ path: G.wcd?.path, laws: G.wcd?.laws, brief: W.gameBrief?.resolved }, null, 2));
+  process.exit(0);
+}
 // THE CAST made sure of: each ref the database holds, else the one made for it before here, else made again now from its
 // words (create_character through the bins' door), and remembered
 // Bake the saved cast words straight into the level for portable reviews without a local sketch store.
@@ -127,6 +133,8 @@ for (const st of stages) {
     const hero = m.entities.find(e => e.id === 'hero');
     if (previous?.when.use?.at && hero) hero.transform.pos.splice(0, 2, ...previous.when.use.at.slice(0, 2));
     m.play.scenes = [{ ...scene, when: { start: true } }];
+    // A standalone review starts without campaign objectives.
+    m.play.scenes[0].if = raw.levels[only].scenes.find(s => s.id === review)?.if;
     delete m.game;
     delete m.calls;
   }

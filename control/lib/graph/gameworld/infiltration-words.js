@@ -84,8 +84,9 @@ export function readInfiltration(v, at = 'infiltration') {
   // moored in it; its places said from the middle of its hall on its floor, its cover its rooms' stock)
   let building = null;
   if (v.ground?.building !== undefined) {
-    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'shut', 'ship', 'harbor', 'cargoBay', 'parked', 'cage', 'line'];
+    const B = v.ground.building, BK = ['shade', 'use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'shut', 'ship', 'harbor', 'cargoBay', 'parked', 'cage', 'line'];
     if (!isObj(B) || Object.keys(B).some((k) => !BK.includes(k)) || typeof B.use !== 'string') fail(`.ground.building is { ${BK.join(', ')} }: a building its program builds, played in its hall`);
+    if (B.shade !== undefined && !(Number.isFinite(B.shade) && B.shade >= 0.02 && B.shade <= 0.6)) fail('.ground.building.shade is 0.02 to 0.6');
     if (B.harbor !== undefined && !(B.harbor === true && B.use === 'sea-pen' && B.ship)) fail('.ground.building.harbor needs a sea-pen with a ship');
     if (B.cargoBay !== undefined && !(B.harbor && typeof B.cargoBay === 'string' && Array.isArray(v.machines) &&
         v.machines.some(m => m?.id === B.cargoBay && m.craft === 'attackSub'))) fail('.ground.building.cargoBay needs a harbor and a submarine machine id');

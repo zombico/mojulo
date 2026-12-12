@@ -108,7 +108,7 @@
         "level": "fortress",
         "look": {
           "construction": "bunker",
-          "palette": "utility"
+          "palette": "military"
         }
       }
     },
@@ -182,14 +182,16 @@
       "at": "the test gantry's control desk",
       "gives": {
         "clearance": 2
-      }
+      },
+      "scene": "terminal-1"
     },
     "t2": {
       "in": "prototype-bay-2",
       "at": "the line's diagnostics terminal, prototype bay 2 the deepest point on foot",
       "gives": {
         "clearance": 3
-      }
+      },
+      "scene": "terminal-2"
     },
     "t3": {
       "in": "engineering-lab",
@@ -197,7 +199,9 @@
       "gives": {
         "power": "three-terminals"
       },
-      "then": "the hold-up"
+      "then": "the hold-up",
+      "scene": "terminal-3",
+      "follow": "hold-up"
     }
   },
   "unknown": {
@@ -523,5 +527,37 @@
     "the cargo submarine (no submarine on the craft shelf), its facade blown off it as breakable panels, its bay doors, its dive",
     "a weapon given in a scene (the command pistol into the kit)",
     "a chapter's outfit for the hero (the wardrobe's looks, made for an action game's hero, not only an RPG party's armour)"
-  ]
+  ],
+  "pages": {
+    "walker-bay": "aftermath"
+  },
+  "earlyUse": {
+    "freight-lift": {
+      "names": {
+        "coral": "Coral"
+      },
+      "line": {
+        "who": "coral",
+        "say": "The instrument hall first."
+      }
+    },
+    "bay-door": {
+      "names": {
+        "coral": "Coral"
+      },
+      "line": {
+        "who": "coral",
+        "say": "Still at clearance one. I need the test console."
+      }
+    },
+    "far-door": {
+      "names": {
+        "coral": "Coral"
+      },
+      "line": {
+        "who": "coral",
+        "say": "Clearance three. I need to check the line diagnostics."
+      }
+    }
+  }
 }
