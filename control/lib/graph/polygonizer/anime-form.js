@@ -698,17 +698,26 @@ export function buildAnime(r, options = {}) {
       burns.push({ side, start, count: parts.burn.length - start });
     }
   }
-  function lock(name, root, control, tip, width, normal, taperK = h.taper, thick = 1, cut = false, ringsBase = PLAY ? 7 : 14) {
+  function lock(name, root, control, tip, width, normal, taperK = h.taper, thick = 1, cut = false, ringsBase = PLAY ? 7 : 14, seated = false) {
     if (SH_REPLACED(name)) return;   // the shapes took this clump group over
     const edit = r.locks?.[name]; if (edit) { control = add(control, [edit.cx, edit.cy, edit.cz]); tip = add(tip, [edit.tx, edit.ty, edit.tz]); }
     if (FIT && !cut) tip = FIT.drape(tip, 0.006);
     if (FORMS?.members.has(name)) { FORMS.curves[name] = { root, control, tip, width, normal, taperK }; return; }   // (a member is never a thick clump)   // a section's member: skinned below
     const start = parts.hair.length; const rings = [], N = ringsOf(name, root, ringsBase), S = PLAY && !SEC ? 6 : 8;
-    if (SPINE_LINES) SPINE_LINES.set(name, { line: Array.from({ length: N + 1 }, (_, j) => { const t = j / N; return add(add(mul(root, (1 - t) ** 2), mul(control, 2 * (1 - t) * t)), mul(tip, t * t)); }), depart: 0 });
+    if (SPINE_LINES) SPINE_LINES.set(name, { line: Array.from({ length: N + 1 }, (_, j) => { const t = j / N; return add(add(mul(root, (1 - t) ** 2), mul(control, 2 * (1 - t) * t)), mul(tip, t * t)); }), depart: seated ? 0.55 : 0, seated });
     for (let j = 0; j < N; j++) { const t = j / N; let center = add(add(mul(root, (1 - t) ** 2), mul(control, 2 * (1 - t) * t)), mul(tip, t * t)); const tangent = unit(add(mul(sub(control, root), 1 - t), mul(sub(tip, control), t))), across = unit(cross(tangent, normal)), thickDir = unit(cross(across, tangent)), taper = dmath.pow(Math.max(0.001, 1 - t), 0.60 * taperK) * (1 + 0.25 * dmath.sin(t * Math.PI)), w = width * h.clump * taper, th = (PINCH && !cut ? 0.040 * h.thickness * taper * PINCH(t) : 0.040 * h.thickness * taper) * thick; if (FIT && !cut) center = FIT.drape(center, SINK ? (th + 0.012 + w * w / 1.6) * SINK(t) : th + 0.012 + w * w / 1.6); rings.push(Array.from({ length: S }, (_, i) => { const a = i / S * 2 * Math.PI, q = SEC && !cut ? add(center, add(mul(across, SEC[i][0] * w), mul(thickDir, SEC[i][1] * th))) : add(center, add(mul(across, dmath.cos(a) * w), mul(thickDir, dmath.sin(a) * th))); return FIT && j > 0 && !cut ? FIT.drape(q, 0.004) : q; })); }
-    for (let j = 0; j < N - 1; j++) for (let i = 0; i < S; i++) quad('hair', rings[j][i], rings[j + 1][i], rings[j + 1][(i + 1) % S], rings[j][(i + 1) % S]);
+    // Remember the spine of the outward roof by triangle corner. Its
+    // coordinates may change in the wind pass, but its indices do not.
+    const crest = HF?.fineLocks && softLocks && SEC ? [] : null;
+    for (let j = 0; j < N - 1; j++) for (let i = 0; i < S; i++) {
+      const at = parts.hair.length;
+      quad('hair', rings[j][i], rings[j + 1][i], rings[j + 1][(i + 1) % S], rings[j][(i + 1) % S]);
+      if (crest && i === 2 && parts.hair.length === at + 18) {
+        crest.push([(at - start) / 9, dmath.sin(Math.PI * j / N), dmath.sin(Math.PI * (j + 1) / N)]);
+      }
+    }
     for (let i = 0; i < S; i++) { tri('hair', root, rings[0][(i + 1) % S], rings[0][i]); tri('hair', rings.at(-1)[i], tip, rings.at(-1)[(i + 1) % S]); }
-    guides.push(...root, ...control, ...control, ...tip); locks.push({ name, root, control, tip, width, start, count: parts.hair.length - start });
+    guides.push(...root, ...control, ...control, ...tip); locks.push({ name, root, control, tip, width, start, count: parts.hair.length - start, ...(crest ? { crest } : {}) });
   }
   // Unequal tip heights and part-directed curves are authored, not random noise.
   const fringe = [[-0.64, 0.25, 0.17], [-0.44, 0.30, 0.19], [-0.24, 0.12, 0.19], [-0.04, 0.28, 0.16], [0.18, 0.17, 0.20], [0.39, 0.32, 0.19], [0.62, 0.23, 0.17]];
@@ -792,6 +801,43 @@ export function buildAnime(r, options = {}) {
     if (hime && j === 0) lock(...args, 0.15); else lock(...args); }
   for (let i = 0; i < 11; i++) { let a = Math.PI * 0.58 + i / 10 * Math.PI * 0.84, root = capPoint(a, 0.30), c = capPoint(a, 0.85), rear = [dmath.sin(a) * 0.86 * vx, 0.12, 0.07 - dmath.cos(a) * 0.81 * depth], len = short ? 0.38 : h.style === 'long' || hime ? 1.55 : 1.03, tip = [rear[0] * (short ? 1.12 : 0.93) + h.sweep * 0.18 * dmath.sin(a), rear[1] - len * h.length + (i % 3) * 0.055, rear[2] + (short ? 0.07 : 0.025)]; let control = [c[0] * 1.08, 0.35, c[2] * 1.1]; let width = 0.18; if (ST) [control, tip] = gathered(control, tip, i + 3); else if (FP) [control, tip] = flipped(control, tip); else if (SP) { const A = SP.amount, mid = 1 - Math.abs(i - 5) / 5, out = [dmath.sin(a), 0, -dmath.cos(a)]; tip = mix3(tip, [rear[0] * (0.25 + 0.7 * (1 - mid)), rear[1] - len * h.length - 0.06 - 0.6 * dmath.pow(mid, 1.3), rear[2] - 0.06], A); control = mix3(control, add(add(control, mul(out, 0.3)), [0, -0.3, 0]), A); width *= 1 + 0.7 * A; }   // the back FALLS in one convex curve, its hem drawn to a single point at the nape
     if (SP) lock('back-' + (i + 1), root, control, tip, width, [dmath.sin(a), 0, -dmath.cos(a)], 0.12 + 0.8 * (1 - Math.abs(i - 5) / 5), 1 + 0.9 * SP.amount); else lock('back-' + (i + 1), root, control, tip, width, [dmath.sin(a), 0, -dmath.cos(a)]); }
+  // Smaller locks overlap the cap and the main side sections. Each has
+  // its own closed rings, tapered end and guide for the spine solver.
+  const fine = HF?.fineLocks && softLocks && SEC && FIT && !hime && !SB && !SP && !SS && !ST && !FP;
+  if (fine) for (const side of [-1, 1]) {
+    const sign = side * (h.part < 0 ? -1 : 1);
+    const temple = side < 0 ? 'left-temple-' : 'right-temple-';
+    const long = h.style === 'long', loose = short && HF.crown !== 'none';
+    const fall = short ? 0.29 : long ? 1.31 : 0.81;
+    if (!r.locks?.[temple + 0]) {
+      // A longer point splits from the face frame. Its neighbour
+      // swings out, exposing a wedge of the background at the tips.
+      const y = 0.3 - (fall + 0.3) * h.length;
+      lock(temple + 4, capPoint(side * 0.95, 0.52),
+        [side * 1.02 * vx, 0.27, -0.63 * depth],
+        [side * (short ? 0.86 : 0.70) * vx, y + 0.10 + 0.08 * sign, -0.53 * depth],
+        0.082, [side, 0, -0.65], 1.35, 0.68, false, accentRings);
+      lock(temple + 5, capPoint(side * 1.62, 0.44),
+        [side * 1.025 * vx, 0.16, -0.12 * depth],
+        [side * (loose ? 1.005 : 0.975) * vx, y + (short ? 0.15 : 0.025) - 0.07 * sign, 0.04 * depth],
+        0.092, [side, 0, -0.15], 1.14, 0.72, false, accentRings);
+    }
+    // Stagger the ridges around the part, keeping their roots buried.
+    for (let j = 0; j < 2; j++) {
+      const az = side * (j ? 1.61 : 0.56);
+      const normal = [dmath.sin(az), 0.65, -dmath.cos(az)];
+      const root = add(capPoint(az, 0.07), [h.part * vx * 0.55, -0.12, 0]);
+      const reach = (j ? 0.72 : 0.94) + sign * 0.068;
+      const end = capPoint(az + side * 0.27, reach);
+      const tip = add(end, [side * (loose ? 0.15 : 0.047), loose ? 0.065 : -0.12, j ? 0.12 : -0.14]);
+      // Solve the quadratic's control point from a seat on the dome.
+      // Recess the rear guide to seat its wider edge against the cap.
+      const seat = add(capPoint(az, reach * 0.47), mul(normal, j ? -0.025 : 0.059));
+      const bend = sub(mul(seat, 2), mul(add(root, tip), 0.5));
+      lock('crown-' + side + '-' + (3 + j), root, bend, tip,
+        j ? 0.134 : 0.154, normal, 1.15, 0.71, true, accentRings, true);
+    }
+  }
   // the side tail: one round clump from the tie, forward over the shoulder and down (`length` and `width` ratios)
   if (ST) { const A = ST.amount, L = (ST.length ?? 1) * h.length, W = (ST.width ?? 1) * 0.32;
     lock('tail', add(tie, [-tailS * 0.06, 0.10, -0.04]), add(tie, [tailS * 0.30, -0.55 * L, -0.30 * A]), add(tie, [tailS * 0.16, -1.45 * L, -0.62 * A]), W, [0, 0, -1], h.taper, 5); }
@@ -1055,7 +1101,11 @@ export function buildAnime(r, options = {}) {
     const at = (col, s) => {
       // Recess the valley at the hem, preserving a straight hime cut.
       const split = softLocks && h.style !== 'hime' && g.name.startsWith('formFringe') && HF?.fringeNotch === undefined && col.mid !== undefined ? (accents ? 0.074 * s * s * s : 0.032 * s * s) : 0;
-      const t = s * reach(col.x) * (1 - split);
+      // Break the hem once per section, away from the shared outer edge.
+      const notch = fine && col.mid === (g.name.endsWith('L') ? 1 : 0) &&
+        (g.name.startsWith('formSide') || (g.name.startsWith('formBack') && HF.backNotch === undefined))
+        ? 0.065 * s ** 5 : 0;
+      const t = s * reach(col.x) * (1 - split - notch);
       if (col.m !== undefined) { const c = curveAt(members[col.m], t); return { center: c.center, T: c.thickDir, th: c.th }; }
       if (col.mid !== undefined) { const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2; const c = mul(add(a.center, b.center), 0.5); return { center: FIT ? FIT.drape(c, SINK ? (th + 0.012) * SINK(t) : th + 0.012) : c, T: unit(add(a.thickDir, b.thickDir)), th }; }
       const c = curveAt(members[col.edge], t); return { center: add(c.center, mul(c.across, c.w * col.dir)), T: c.thickDir, th: c.th * 0.6 };
@@ -1067,12 +1117,24 @@ export function buildAnime(r, options = {}) {
     const rise = RG || FL ? (col) => 1 + RG * tent(col.x) + (col.m !== undefined ? FL : col.mid !== undefined ? -FL : 0) : null;
     for (let r = 0; r <= R; r++) { O.push([]); I.push([]); for (const col of cols) { const p = at(col, r / R), th = Math.max(0.004, p.th); O[r].push(rise ? add(p.center, mul(p.T, th * rise(col))) : add(p.center, mul(p.T, th))); I[r].push(sub(p.center, mul(p.T, th))); } }
     const start = parts.hair.length, C = cols.length;
-    for (let r = 0; r < R; r++) for (let c = 0; c < C - 1; c++) { quad('hair', O[r][c], O[r][c + 1], O[r + 1][c + 1], O[r + 1][c]); quad('hair', I[r][c], I[r + 1][c], I[r + 1][c + 1], I[r][c + 1]); }
+    // Each member of a broad section has a crest of its own. Ease
+    // the streak out at both ends and alternate its strength across locks.
+    const crest = fine ? [] : null;
+    for (let r = 0; r < R; r++) for (let c = 0; c < C - 1; c++) {
+      const at = parts.hair.length;
+      quad('hair', O[r][c], O[r][c + 1], O[r + 1][c + 1], O[r + 1][c]);
+      if (crest && cols[c].m !== undefined && parts.hair.length === at + 18) {
+        const k = cols[c].m % 2 ? 0.50 : 0.84;
+        // The next column is the valley, with no added light.
+        crest.push([(at - start) / 9, k * dmath.sin(Math.PI * r / R), 0]);
+      }
+      quad('hair', I[r][c], I[r + 1][c], I[r + 1][c + 1], I[r][c + 1]);
+    }
     for (let r = 0; r < R; r++) { quad('hair', O[r][0], O[r + 1][0], I[r + 1][0], I[r][0]); quad('hair', O[r][C - 1], I[r][C - 1], I[r + 1][C - 1], O[r + 1][C - 1]); }
     for (let c = 0; c < C - 1; c++) { quad('hair', O[0][c], I[0][c], I[0][c + 1], O[0][c + 1]); quad('hair', O[R][c], O[R][c + 1], I[R][c + 1], I[R][c]); }
     const first = members[0];
     if (SPINE_LINES) SPINE_LINES.set(g.name, { line: Array.from({ length: 15 }, (_, j) => { const t = j / 14; return add(add(mul(first.root, (1 - t) ** 2), mul(first.control, 2 * (1 - t) * t)), mul(first.tip, t * t)); }), depart: 0 });
-    locks.push({ name: g.name, root: first.root, control: first.control, tip: first.tip, width: first.width, start, count: parts.hair.length - start, members: g.members });
+    locks.push({ name: g.name, root: first.root, control: first.control, tip: first.tip, width: first.width, start, count: parts.hair.length - start, members: g.members, ...(crest ? { crest } : {}) });
   }
   // the spine law's STILL WIND (`spine.wind` { R, dir }): every lock's free length (past where it leaves the head) bent as
   // the elastica bends under its weight with a drag of R weights beside it (a rotated load, hair-spine.js): the change
@@ -1421,7 +1483,9 @@ function windLocks(hair, locks, lines, spine, FIT) {
       }
       if (s <= sd) continue;
       const u = (s - sd) / Lf * n, j = Math.min(n - 1, Math.floor(u)), f = u - j, dv = mix3(delta[j], delta[j + 1], f);
-      let q = add(p, dv); if (FIT) q = FIT.drape(q, 0.002);
+      // A seated crown guide is already fitted to the dome. Projecting
+      // its underside again can fold the thin tube inside out.
+      let q = add(p, dv); if (FIT && !L0.seated) q = FIT.drape(q, 0.002);
       hair[v] = q[0]; hair[v + 1] = q[1]; hair[v + 2] = q[2];
     }
   }

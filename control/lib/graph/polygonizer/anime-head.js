@@ -399,7 +399,7 @@ export const ANIME_HAIR_MOVES = Object.freeze({
  * shape, its hard limits (a value past them refuses) and, for the numbers, the comfortable range the advice reads. */
 /** the largest lock edit (construction units, either way) the door takes: the sweep fields' own bound */
 export const LOCK_EDIT_MAX = 3;
-export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
+export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'fineLocks', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
 const LIFT_KEYS = Object.freeze(['crown', 'temple', 'fringe', 'nape']);
 const SWEEP_BACK_KEYS = Object.freeze(['amount', 'keep', 'rise', 'riseFall', 'controlX', 'controlZ', 'spread', 'tipY', 'tipZ', 'stagger', 'rootY', 'rootZ']);
 const SWEEP_SIDES_KEYS = Object.freeze(['amount', 'from', 'controlY', 'tipX', 'tipY', 'tipZ']);
@@ -440,6 +440,7 @@ function hairFormErrors(entry, at) {
     const v = entry[k]; if (v === undefined || v === null || v === false) continue;
     if (k === 'lift') { if (!fields(k, v, LIFT_KEYS, (f, x) => num(`lift.${f}`, x, 0, 0.5))) errs.push(`${at}.lift: { ${LIFT_KEYS.join(', ')} } (construction units off the skull, the head ≈ 2.2 tall), or false`); }
     else if (k === 'section') { if (!HAIR_SECTIONS.includes(v)) errs.push(`${at}.section: ${HAIR_SECTIONS.join(' | ')}`); }
+    else if (k === 'fineLocks') { if (v !== true) errs.push(`${at}.fineLocks: true or false`); }
     else if (k === 'ridge') num(k, v, 0, 2);
     else if (k === 'flute') num(k, v, 0, 1);
     else if (k === 'veil') num(k, v, 0, 1);
@@ -544,6 +545,7 @@ export function animeHairForm(H) {
   const out = {};
   if (on('lift')) { const L = H.lift; out.lift = { crown: L.crown ?? 0, temple: L.temple ?? 0, front: L.fringe ?? 0, back: L.nape ?? 0 }; }
   if (on('section')) out.section = H.section;
+  if (on('fineLocks')) out.fineLocks = true;
   if (on('ridge')) out.ridge = H.ridge;
   if (on('flute')) out.flute = H.flute;
   if (on('crownAccents') && H.crownAccents !== 'grow') out.crown = H.crownAccents;
@@ -719,7 +721,7 @@ const trisOf = (flat, start = 0, end = flat.length) => { const out = []; for (le
 /** weld coincident corners (within TOL) and drop triangles that collapse; `labels` ride per triangle. The grid is keyed by
  * integers, one Map per axis (no key string built per probe); the 27 cells are visited in the same order and each keeps
  * its insertion order, so the first match (and the welded mesh) is the same as a string-keyed grid's. */
-function weld(tris, labels) {
+function weld(tris, labels, crest) {
   const points = [], grid = new Map(), faces = [], groups = [];
   const cell = (v) => v.map((x) => Math.round(x / TOL / 10));
   const cellList = (c0, c1, c2, make) => {
@@ -736,6 +738,16 @@ function weld(tris, labels) {
     cellList(c[0], c[1], c[2], true).push(points.length); points.push(p); return points.length - 1;
   };
   tris.forEach((t, n) => { const f = t.map(idOf); if (f[0] !== f[1] && f[1] !== f[2] && f[0] !== f[2]) { faces.push(f); groups.push(labels?.[n]); } });
+  // Resolve the two ends of each highlight segment with the same
+  // weld as the geometry, before face orientation can swap corners.
+  if (crest?.length) {
+    const hairCrest = {};
+    for (const [face, a, b] of crest) {
+      hairCrest['v' + idOf(tris[face][0])] = r6(a);
+      hairCrest['v' + idOf(tris[face][1])] = r6(b);
+    }
+    return { points, faces, groups, hairCrest };
+  }
   return { points, faces, groups };
 }
 /** Zip hairline cracks: boundary corners within `tol` of another boundary corner (that is not its edge neighbour) merge at
@@ -1013,7 +1025,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
   zLo = model.registrationFront ?? zLo;
   const R = REG, S = R.height / (yHi - yLo), TZ = R.menton - S * yLo, TY = R.midY - S * (-zLo + -zHi) / 2;
   const toM = (p) => [p[0] * S, -p[2] * S + TY, p[1] * S + TZ];
-  const meshOf = (tris, labels) => { const m = weld(tris, labels); m.points = m.points.map(toM); return m; };
+  const meshOf = (tris, labels, crest) => { const m = weld(tris, labels, crest); m.points = m.points.map(toM); return m; };
 
   // the parts, each closed and outward, in hero metres (before the head's scale)
   const meshes = {}, H0 = [0, R.midY, R.menton + R.height * 0.55];   // a point inside the skull, for "outward" on open patches
@@ -1095,7 +1107,11 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     const cap = orientConsistently(meshOf(trisOf(model.parts.hair, model.cap.start, model.cap.end), null)); cap.groups = cap.groups.map(() => 'Hair');
     outward(cap, [0, 0, 1]); meshes.hairCap = solidify(cap, 0.03 * S);
     let capCentre = null;   // (the dome's centre, a coated lock's 'toward the head', taken once a lock asks for it)
-    for (const lk of model.locks) { if (!lk.count) continue; const m = outward(orientConsistently(meshOf(trisOf(model.parts.hair, lk.start, lk.start + lk.count), null))); m.groups = m.groups.map(() => 'Hair');
+    for (const lk of model.locks) {
+      if (!lk.count) continue;
+      const tris = trisOf(model.parts.hair, lk.start, lk.start + lk.count);
+      const m = outward(orientConsistently(meshOf(tris, null, lk.crest)));
+      m.groups = m.groups.map(() => 'Hair');
       // a COATED lock (hair-coat.js) keeps each point's place along and round its centre line, its length and its radius
       if (lk.coat && lk.line?.length > 1) { const Fr = lockCoatFrame(m.points, lk.line.map(toM), capCentre ??= centroid(cap)); m.coat = { spec: resolveHairCoat(lk.coat), ...Fr }; }
       meshes[LOCK_PART(lk.name)] = m; }
@@ -1115,6 +1131,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
       offsets: Object.fromEntries(m.points.map((p, i) => [`v${i}`, surfaceLocalOffset(frame, p).map(r6)])),
       faces: Object.fromEntries(m.faces.map((f, i) => [`f${i}`, f.map((v) => `v${v}`)])), ...(groups ? { groups } : {}), ...(SCULPT ? layerFlag(name) : {}), ...(name === 'face' && painted ? { paint: painted } : {}),
       ...(name === 'face' && recipe.sculpt?.softContour ? { softContour: true } : {}),
+      ...(m.hairCrest ? { hairCrest: m.hairCrest } : {}),
       ...(m.coat ? { coat: { spec: m.coat.spec, uv: Object.fromEntries(m.coat.uv.map((q, i) => [`v${i}`, [r6(q[0]), r6(q[1])]])), length: r6(m.coat.length), radius: r6(m.coat.radius), span: r6(m.coat.span) } } : {}) };
   }
   // `only`: just those parts, at the head's scale, and nothing measured (no coverage, no landmarks, no neutral twin) — the

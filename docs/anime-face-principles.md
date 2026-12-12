@@ -129,3 +129,9 @@ The modern style stores a cut layer per archetype. Heroine has a longer continuo
 The cut is applied when the look matches the stored hair family. Naming a replacement family in the hero's hair settings bypasses the cut. Individual hair controls still compose over it. The lead's extra locks use seven rings in close-up and four at play grade. They follow the same wind path as the other locks.
 
 The default modern highlight uses the rest head's height and the key light's azimuth. A soft colour variation under the sharp highlight is interpolated at cel boundaries, keeping the colour attached to the hair in motion. The extra colour uses vertex colours and adds no texture. Renderers reading only flat fills see the cel highlight without the gradient.
+
+### Fine locks
+
+New modern heroine, lead, rival and stoic cuts enable `hair.fineLocks`. Set it to `false` to keep the first cut's silhouette and lighting. Existing styles without this setting retain their previous meshes. Each of the four standard cuts adds two overlapping crown locks and two finer temple locks on each side. They add 896 triangles in close-up or 512 at play grade before lighting splits. Wind uses the same guides as the larger clumps. An edit to the front temple guide suppresses the two extra side locks on that side.
+
+The outer ridge of each lock carries a tapered highlight. Broad sections use alternating strengths on neighbouring ridges. The weld maps these weights to local vertex IDs in `hairCrest`, so they follow the same vertices through posing and wind. The default modern light interpolates the weights when it cuts a cel boundary. This adds vertex data without another texture.

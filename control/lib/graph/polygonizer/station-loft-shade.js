@@ -741,11 +741,13 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
     rule.threshold === preset.threshold && rule.falloff === preset.falloff &&
     rule.band[0] === preset.band[0] && rule.band[1] === preset.band[1] && !rule.parts;
   const satin = softLocks && preset === SATIN_HAIR.Hair;
+
   const lockTones = new Map();
   const lockTone = (part, base) => {
     const key = part + '|' + base;
     if (!lockTones.has(key)) {
-      const depth = /^hair(?:Fringe(?:8|9|10)|Temple[LR]3)$/.test(part) ? 0.86
+      const depth = satin && rest.parts[part]?.hairCrest && /^hair(?:Crown[LR][34]|Temple[LR][45])$/.test(part) ? 0.92
+        : /^hair(?:Fringe(?:8|9|10)|Temple[LR]3)$/.test(part) ? 0.86
         : /^hair(?:Cap|Back|FormBack)/.test(part) ? 0.82
         : /^hair(?:FormSide|Temple|Sideburn)/.test(part) ? 0.91
         : /^hair(?:FormFringe[LR]|Fringe[1357])$/.test(part) ? 0.925 : 1;
@@ -911,7 +913,10 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
       const h = (z - hair.zc) / hair.hw;
       const arc = Math.max(0, 1 - Math.abs(h + 0.32 * dmath.sin(3 * a)) / 3);
       const key = Math.max(0, dmath.cos(a - hair.key));
-      sheen.set(vi, 0.42 * arc * key + 0.36 * arc + 0.18 * dmath.cos(10 * a + h * 0.37) + 0.09 * key - 0.28);
+      const pv = rest.provenance[vi];
+      const ridge = rest.parts[pv.part]?.hairCrest?.[pv.id.slice(pv.id.lastIndexOf('/') + 1)] ?? 0;
+      const streak = ridge * (0.28 + 0.31 * key);
+      sheen.set(vi, Math.min(1, streak + 0.42 * arc * key + 0.36 * arc + 0.18 * dmath.cos(10 * a + h * 0.37) + 0.09 * key - 0.28));
     }
     return sheen.get(vi);
   };

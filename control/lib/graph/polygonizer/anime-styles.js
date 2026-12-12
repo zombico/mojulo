@@ -188,15 +188,15 @@ export function resolveAnimeStyle(word) {
   // Store cut-specific guides alongside the facial profiles. Lock edits
   // are relative to the fitted cap, so the same cut follows head size.
   const cuts = noses && {
-    heroine: { family: 'long', layer: { lift: { fringe: 0.025 }, backNotch: 0.88, ridge: 0.65, flute: 0.28, clump: 1.06, taper: 0.88, part: -0.14,
+    heroine: { family: 'long', layer: { fineLocks: true, lift: { fringe: 0.025 }, backNotch: 0.88, ridge: 0.65, flute: 0.28, clump: 1.06, taper: 0.88, part: -0.14,
       locks: { 'fringe-3': { tx: 0.10, ty: 0.07, tz: 0.10 }, 'fringe-5': { tx: -0.07, ty: 0.07, tz: 0.10 },
         'left-temple-1': { tx: 0.08, tz: -0.13 }, 'right-temple-1': { tx: -0.09, tz: -0.13 } } } },
-    lead: { family: 'short', layer: { lift: { fringe: 0.024 }, crownAccents: 'grow', part: 0.12, sweep: -0.22, clump: 1.09, fringe: 1.06,
+    lead: { family: 'short', layer: { fineLocks: true, lift: { fringe: 0.024 }, crownAccents: 'grow', part: 0.12, sweep: -0.22, clump: 1.09, fringe: 1.06,
       locks: { 'fringe-3': { tx: -0.10, ty: 0.03, tz: 0.13 }, 'fringe-5': { tx: -0.11, tz: 0.12 } } } },
-    rival: { family: 'bob', layer: { lift: { fringe: 0.023 }, backNotch: 0.92, part: 0.18, sweep: -0.28, ridge: 0.31, flute: 0.21, fringeGroups: [[1, 2, 3, 4, 5], [5, 6, 7]], length: 1.06, clump: 1.10,
+    rival: { family: 'bob', layer: { fineLocks: true, lift: { fringe: 0.023 }, backNotch: 0.92, part: 0.18, sweep: -0.28, ridge: 0.31, flute: 0.21, fringeGroups: [[1, 2, 3, 4, 5], [5, 6, 7]], length: 1.06, clump: 1.10,
       locks: { 'fringe-3': { cx: 0.04, cz: 0.08, tx: 0.14, ty: 0.27, tz: 0.09 }, 'fringe-5': { cx: 0.075, tx: 0.08, ty: 0.03, tz: 0.08 },
         'left-temple-1': { tx: 0.19, tz: -0.18 }, 'right-temple-1': { tx: -0.10, tz: -0.12 } } } },
-    stoic: { family: 'short', layer: { lift: { fringe: 0.022 }, part: -0.10, sweep: 0.14, clump: 1.10, taper: 0.89, fringe: 0.88,
+    stoic: { family: 'short', layer: { fineLocks: true, lift: { fringe: 0.022 }, part: -0.10, sweep: 0.14, clump: 1.10, taper: 0.89, fringe: 0.88,
       locks: { 'fringe-3': { tx: 0.07, tz: 0.12 }, 'fringe-5': { tx: -0.06, tz: 0.13 } } } },
   };
   return { word, male: pole(S.male), female: pole(S.female), ...(noses ? { noses, brows, cuts, gaze: true, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };

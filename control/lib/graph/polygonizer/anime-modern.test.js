@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { paintedNose } from './anime-nose.js';
-import { animeHead, animeRecipe } from './anime-head.js';
+import { animeHead, animeRecipe, validateAnimeHair } from './anime-head.js';
 import { animeHeroEffective, heroHeadPole, resolveLook, heroFeatureAdvice } from './anime-looks.js';
 import { resolveAnimeStyle, ANIME_STYLE_DEFAULT } from './anime-styles.js';
 import { validateAnimeSculpt } from './anime-sculpt.js';
@@ -139,13 +139,38 @@ describe('modern-anime', () => {
     const h = character('male', 'modern-anime', 'lead'), eff = animeHeroEffective(h);
     for (const grade of ['play', undefined]) {
       const recipe = animeHead({ ...eff, preset: heroHeadPole(h), grade, hair: { ...eff.hair, spine: { wind: { R: 0.5, dir: 60 } } } });
-      const locks = Object.keys(recipe.parts).filter(p => p.startsWith('hairCrown'));
+      const locks = Object.keys(recipe.parts).filter(p => /^hairCrown[LR][012]$/.test(p));
       expect(locks).toHaveLength(6);
       const audit = auditLayered(compileLayered(recipe));
       for (const key of locks) {
         expect(Object.keys(recipe.parts[key].faces)).toHaveLength(grade ? 64 : 112);
         expect(audit[key].pass).toBe(true);
       }
+    }
+  }, 90000);
+
+  it('keeps fine locks optional, sealed and attached to their wind guides', () => {
+    expect(validateAnimeHair({ fineLocks: true })).toEqual([]);
+    expect(validateAnimeHair({ fineLocks: 'yes' })).toHaveLength(1);
+    for (const [i, look] of ['heroine', 'lead', 'rival', 'stoic'].entries()) {
+      const h = character(i % 2 ? 'male' : 'female', 'modern-anime', look), eff = animeHeroEffective(h);
+      const build = (grade, hair) => animeHead({ ...eff, preset: heroHeadPole(h), grade, hair: { ...eff.hair, ...hair } });
+      const still = build(), play = build('play'), wind = build('play', { spine: { wind: { R: 0.4, dir: 60 } } });
+      const off = build('play', { fineLocks: false });
+      const keys = Object.keys(still.parts).filter(p => /^hair(?:Crown[LR][34]|Temple[LR][45])$/.test(p));
+      expect(keys).toHaveLength(8);
+      const audit = auditLayered(compileLayered(wind));
+      for (const key of keys) {
+        expect(off.parts[key]).toBeUndefined();
+        expect(Math.max(...Object.values(play.parts[key].hairCrest))).toBe(1);
+        expect(wind.parts[key].hairCrest).toEqual(play.parts[key].hairCrest);
+        expect(Object.keys(still.parts[key].faces)).toHaveLength(112);
+        expect(Object.keys(play.parts[key].faces)).toHaveLength(64);
+        expect(wind.parts[key].faces).toEqual(play.parts[key].faces);
+        expect(wind.parts[key].offsets).not.toEqual(play.parts[key].offsets);
+        expect(audit[key].pass).toBe(true);
+      }
+      expect(still.parts.face.offsets).toEqual(build(undefined, { fineLocks: false }).parts.face.offsets);
     }
   }, 90000);
 

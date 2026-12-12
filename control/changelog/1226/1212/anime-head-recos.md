@@ -9,3 +9,5 @@ New modern painted faces carry independent left and right brow and eyelid drawin
 New modern painted rigs follow the performance's gaze during speech. The eyes turn together, blink independently and contract their pupils in shock. Older style records retain the smaller fixed-gaze rig.
 
 Modern anime hairstyles now use cut-specific fringe and crown guides, a softer highlight across the locks, and a continuous back edge on the long and bob cuts. The lead's six additional crown locks use fewer rings at play grade.
+
+Modern cuts add finer crown and temple locks, a split at the side tips and highlights that follow each ridge. Set `hair.fineLocks` to `false` for the previous cut.
