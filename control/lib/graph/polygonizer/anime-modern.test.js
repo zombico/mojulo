@@ -147,6 +147,26 @@ describe('modern-anime', () => {
     expect(Object.values(audit).every((r) => r.pass)).toBe(true);
   }, 30000);
 
+  for (const style of ['z-fighter', 'shonen-high']) it(style + ' uses fitted locks without changing the face', () => {
+    for (const [i, look] of ['heroine', 'lead', 'rival', 'stoic'].entries()) {
+      const hero = character(i % 2 ? 'male' : 'female', style, look);
+      const eff = animeHeroEffective(hero);
+      expect(eff.hair.fineLocks).toBe(true);
+      expect(validateAnimeHair(eff.hair)).toEqual([]);
+      const build = (h) => animeHead({ ...animeHeroEffective(h), preset: heroHeadPole(h), grade: 'play', paint: true });
+      const recipe = build(hero);
+      expect(recipe.parts.face.softContour).toBeUndefined();
+      expect(recipe.parts.hairTempleR4.hairCrest).toBeDefined();
+      expect(resolveCharacterLight({ hero, recipe }).highlight).toEqual(resolveCharacterLight({ hero }).highlight);
+      expect(Object.values(auditLayered(compileLayered(recipe))).every(r => r.pass)).toBe(true);
+      delete hero.animeStyleResolved.cuts;
+      const before = build(hero);
+      expect(before.parts.hairTempleR4).toBeUndefined();
+      expect(recipe.parts.face.offsets).toEqual(before.parts.face.offsets);
+      expect(recipe.parts.face.paint.layers).toEqual(before.parts.face.paint.layers);
+    }
+  }, 90000);
+
   it('keeps cut guides on the matching family and honours replacements', () => {
     const lead = character('male', 'modern-anime', 'lead');
     expect(animeHeroEffective(lead).hair.crownAccents).toBe('grow');

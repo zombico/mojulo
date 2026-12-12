@@ -19,3 +19,5 @@ Anime heads can select a luminous, graphic or longline eye drawing with `sculpt.
 Three more `sculpt.eyeStyle` choices extend the anime eye drawings. Choose `natural` for fine lashes, `ink` for a flat iris without reflections or `shojo` for taller eyes with star highlights.
 
 New adult martial, Shonen High and Modern Anime styles fit named physiques to the style's proportions before applying look and author edits. Jaw and cheek volume respond to the fitted neck. The default martial frame also has shorter arms. Previously stored style records keep their proportions.
+
+New Z-Fighter and Shonen High lead, heroine, rival and stoic looks share the layered hair and ridge highlights of Modern Anime. The martial lead wears a lifted crown and the Shonen High lead a longer swept fringe. Their face geometry stays independent of the hair finish.

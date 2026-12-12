@@ -195,7 +195,7 @@ export function resolveAnimeStyle(word) {
   };
   // Store cut-specific guides alongside the facial profiles. Lock edits
   // are relative to the fitted cap, so the same cut follows head size.
-  const cuts = noses && {
+  const cuts = bodyFit && {
     heroine: { family: 'long', layer: { fineLocks: true, lift: { fringe: 0.025 }, backNotch: 0.88, ridge: 0.65, flute: 0.28, clump: 1.06, taper: 0.88, part: -0.14,
       locks: { 'fringe-3': { tx: 0.10, ty: 0.07, tz: 0.10 }, 'fringe-5': { tx: -0.07, ty: 0.07, tz: 0.10 },
         'left-temple-1': { tx: 0.08, tz: -0.13 }, 'right-temple-1': { tx: -0.09, tz: -0.13 } } } },
@@ -207,7 +207,20 @@ export function resolveAnimeStyle(word) {
     stoic: { family: 'short', layer: { fineLocks: true, lift: { fringe: 0.022 }, part: -0.10, sweep: 0.14, clump: 1.10, taper: 0.89, fringe: 0.88,
       locks: { 'fringe-3': { tx: 0.07, tz: 0.12 }, 'fringe-5': { tx: -0.06, tz: 0.13 } } } },
   };
-  return { word, ...(bodyFit ? { bodyFit } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, brows, cuts, gaze: true, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
+  // The fitted cap and secondary locks are common to all three casts.
+  // Direct the lead's six primary locks with the existing guide offsets.
+  if (cuts && word !== 'modern-anime') {
+    const martial = word === 'z-fighter', lead = cuts.lead.layer;
+    Object.assign(lead, martial
+      ? { part: 0.04, sweep: -0.1, clump: 1.21, fringe: 0.92, ridge: 0.55 }
+      : { part: -0.25, sweep: 0.38, clump: 1.02, fringe: 1.13, ridge: 0.27 });
+    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+      lead.locks['crown-' + side + '-' + i] = martial
+        ? { tx: side * (0.035 - 0.06 * i), ty: 0.06 + 0.095 * i, cy: 0.045 }
+        : { tx: 0.045, ty: -0.075 + 0.04 * side, tz: 0.065, cx: 0.035 };
+    }
+  }
+  return { word, ...(bodyFit ? { bodyFit, cuts } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, brows, gaze: true, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */
 export const animeStyleOf = (hero, pole) => (hero?.animeStyle && hero.animeStyleResolved?.[pole] ? { word: hero.animeStyleResolved.word, ...hero.animeStyleResolved[pole] } : null);

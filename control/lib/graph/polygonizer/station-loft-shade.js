@@ -64,7 +64,8 @@ export const ANIME_CHARACTER_LIGHT = deepFreeze(resolveToonLight(true));
 export const ANIME_HAIR_HIGHLIGHT = deepFreeze({ female: resolveToonLight({ highlight: { Hair: { kind: 'ring' } } }).highlight, male: resolveToonLight({ highlight: { Hair: { kind: 'streak', parts: 'fringe' } } }).highlight });
 /** the default light with the pole's highlight (frozen, shared) */
 const ANIME_LIGHT_OF = deepFreeze({ female: { ...resolveToonLight(true), highlight: ANIME_HAIR_HIGHLIGHT.female }, male: { ...resolveToonLight(true), highlight: ANIME_HAIR_HIGHLIGHT.male } });
-// A broken crescent across the locks, shared by both soft contours.
+// Compiled locks carry their own ridge weights, independent of the face.
+const hasHairCrests = parts => Object.values(parts ?? {}).some(part => part?.hairCrest);
 const SATIN_HAIR = deepFreeze(resolveToonLight({ highlight: { Hair: { kind: 'ring', threshold: 0.34, band: [0.12, 0.248], falloff: 1.4 } } }).highlight);
 const SOFT_HAIR = deepFreeze(resolveToonLight({ highlight: { Hair: { kind: 'ring', threshold: 0.44, band: [0.155, 0.255], falloff: 1.6 } } }).highlight);
 const animePole = (hero) => { const cast = hero.cast && typeof hero.cast === 'object' && !Array.isArray(hero.cast) ? hero.cast.pole ?? 'male' : hero.cast;   // the build form { pole, build } stands on its pole
@@ -130,7 +131,15 @@ export function resolveCharacterLight(manifest, ctx = {}) {
   const hero = manifest?.hero;
   const finish = anime && (hero.sculpt?.finish ?? hero.animeStyleResolved?.[animePole(hero)]?.sculpt?.finish);
   const hairLight = hero?.animeStyleResolved?.cuts ? SATIN_HAIR : SOFT_HAIR;
-  const softHair = anime && (manifest.recipe?.parts?.face ? !!manifest.recipe.parts.face.softContour : hero.sculpt !== false && finish === 'modern-soft');
+  // Before compilation use the same last matching guide as composeAnime.
+  const cuts = hero?.animeStyleResolved?.cuts;
+  const guide = cuts && hero.lookResolved?.words?.map(w => cuts[w]).filter(Boolean).at(-1);
+  const guided = guide && !hero.hair?.style && !hero.lookResolved.hair?.shapes &&
+    guide.family === hero.lookResolved.hair?.style && guide.layer?.fineLocks;
+  const softHair = anime && (manifest.recipe?.parts?.face
+    ? !!manifest.recipe.parts.face.softContour || hasHairCrests(manifest.recipe.parts)
+    : (hero.sculpt !== false && finish === 'modern-soft') ||
+      (hero.hair !== 'none' && !hero.hair?.shapes && (hero.hair?.fineLocks ?? guided)));
   // (and keeps the painted face's brow block, the `Brow` group, unlit as the ink is)
   const brow = (l) => (!painterly || (l.unlit ?? []).includes('Brow') ? l : { ...l, unlit: [...(l.unlit ?? []), 'Brow'] });
   // a BUILT ANIMAL asking for the default light (`toon.light: true`: a game's anime setting, mutagen/setting.js) stands
@@ -737,7 +746,7 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
   // The light can cross a worker boundary, so compare its values rather
   // than relying on the identity of the frozen rule.
   const hair = HI.get('Hair'), rule = hair?.R, preset = rule?.threshold === SATIN_HAIR.Hair.threshold ? SATIN_HAIR.Hair : SOFT_HAIR.Hair;
-  const softLocks = !!rest.parts?.face?.softContour && rule?.kind === preset.kind &&
+  const softLocks = rule?.kind === preset.kind && (rest.parts?.face?.softContour || hasHairCrests(rest.parts)) &&
     rule.threshold === preset.threshold && rule.falloff === preset.falloff &&
     rule.band[0] === preset.band[0] && rule.band[1] === preset.band[1] && !rule.parts;
   const satin = softLocks && preset === SATIN_HAIR.Hair;

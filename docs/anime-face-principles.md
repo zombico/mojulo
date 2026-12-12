@@ -176,3 +176,7 @@ The jaw and cheek volume follow part of the fitted neck's deviation from the ref
 The look and author ratios compose after fitting. Changing only the eye drawing leaves the body alone.
 The literal `animeBody: 'shonen-high'` keeps its existing proportions. Child faces and styles stored without these weights skip the new fit.
 The default martial frame also uses the shorter reach so its home builds remain interchangeable.
+
+### Layered cuts across styles
+
+New `z-fighter`, `shonen-high` and `modern-anime` style records store cut guides for the lead, heroine, rival and stoic looks. The lead's six crown guides follow the fitted skull. The martial cut lifts the crown and groups the bangs. The shōnen cut sweeps a longer fringe to one side. The other three looks share their guide shapes across styles. An explicit replacement family bypasses the matching cut, and `hair: 'none'` still removes it. The fine locks carry their own lighting weights, so using them does not change face shading.

@@ -667,7 +667,7 @@ export function buildAnime(r, options = {}) {
   const vx = h.volume * f.width, vy = h.volume, depth = h.volume, short = h.style === 'short', hime = h.style === 'hime';
   // the HAIR FORM (see the header): a neutral word dropped first, so an absent, empty or all-neutral form runs the studio's
   const HF = hairFormOf(options.hairForm);
-  const softLocks = !!S?.softContour && !HF?.shapes;
+  const softLocks = !!(S?.softContour || HF?.fineLocks) && !HF?.shapes;
   // the spine law (hair-spine.js, `spine`): each lock's centre line kept by name, for the still wind below
   const SPINE = HF?.spine ?? null, SPINE_LINES = SPINE ? new Map() : null;
   // a curled lock is built with rings enough to draw its coil (eight a turn); every other lock keeps its count
