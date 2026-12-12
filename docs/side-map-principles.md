@@ -405,3 +405,31 @@ The level's own page carries a small plan of its zones in their places' keys.
 Things that move beside the way (the benchmark says them missing), the boss's second form, the weapon its fall gives the hero, the boss's fight in
 its room, the hero's climb clip seen from behind. After them: a metroidvania (the zones as rooms on a grid, doors gated by powers, the map
 shown in the game; its box laid in greybox: [metroidvania-map.md](metroidvania-map.md)), and the 3D platformer's courses told the same way.
+
+## Guard stations
+
+An across run can specify one station per spawner. The opening's market uses
+`{ run: 'across', screens: 4, teach: 'advanced', spawners: 2, stations: ['rush', 'swoop'] }`.
+The first guard needs room to charge. The second moves forward to threaten the approach.
+The bestiary list still determines which foe fills each role.
+
+The level keeps its hatches, platform geometry and checkpoints. A guard can move up to
+0.6 screens from its hatch onto a nearby floor with a clear approach. The search splits
+floors at crates and leaves at least 0.55 screens between neighbouring guards when
+repositioning. A missing station or an impossible request keeps the hatch position.
+The side-map encounter table defines the distances in metres.
+
+| Station | Purpose |
+| --- | --- |
+| watch | Give a patroller room to turn. |
+| volley | Keep a clear approach to a stationary sentry. |
+| vault | Give a hopping enemy room on both sides. |
+| rush | Leave eight metres for the first charge. |
+| heavy | Leave ten metres for a heavy charge. |
+| swoop | Move the drone's join point toward the approach. |
+| cover | Move a rear sentry toward the preceding threat. |
+
+In the opening, the two chargers at the market and bridge can now meet a running
+hero on a stretch of level ground. Test the route with both a ranged and a melee
+pilot. A shot can interrupt a charge early, so measure actual travel separately
+from available floor.

@@ -31,7 +31,7 @@
  *                      saying 'Mission Start' as it starts
  *   OPENING_PREMISE
  *   OPENING_FOES       the bots it meets, spawner by spawner (side-map/cast.js lays them in turn; platformer-game.js
- *                      SIDE_MAP_FOES): the rooftops' patrol bot (stomp it or shoot it), the yard's three kinds (a patrol,
+ *                      SIDE_MAP_FOES): the rooftops' patrol bot (jump past it or shoot it), the yard's three kinds (a patrol,
  *                      a gunner whose round is jumped, a spring bot met in the air), the market's rammer across the
  *                      dash's floors and a wasp drone, then the gauntlet's five, the two heavies apart and the bunker last,
  *                      then the sky dock's three past the mini boss
@@ -53,20 +53,20 @@ export function openingSideMap({ premise = OPENING_PREMISE, boss, mini = 'bulwar
     backdrop: 'skyline',
     zones: [
       { run: 'across', screens: 2, beat: 'rest', place: 'the landing roof', open: true },
-      { run: 'across', screens: 4, teach: 'basic', spawners: 1, place: 'the rooftops', open: true },
-      { run: 'across', screens: 3, teach: 'meet', spawners: 3, place: 'the antenna yard', open: true },
+      { run: 'across', screens: 4, teach: 'basic', spawners: 1, stations: ['watch'], place: 'the rooftops', open: true },
+      { run: 'across', screens: 3, teach: 'meet', spawners: 3, stations: ['watch', 'volley', 'vault'], place: 'the antenna yard', open: true },
       { run: 'down', screens: 2, drop: 'cascade', place: 'the fire stairs' },
-      { run: 'across', screens: 4, teach: 'advanced', spawners: 2, place: 'the neon market', vista: 'market' },
+      { run: 'across', screens: 4, teach: 'advanced', spawners: 2, stations: ['rush', 'swoop'], place: 'the neon market', vista: 'market' },
       { run: 'up', screens: 2, climb: 'chimney', rises: true, place: 'the lift shaft' },
       { run: 'across', screens: 2, beat: 'landing', reveal: true, place: 'the high roofs', open: true },
-      { run: 'across', screens: 6, teach: 'gauntlet', spawners: 5, place: 'the sky bridge run', open: true },
+      { run: 'across', screens: 6, teach: 'gauntlet', spawners: 5, stations: ['watch', 'volley', 'heavy', 'swoop', 'cover'], place: 'the sky bridge run', open: true },
       { run: 'up', screens: 2, climb: 'tower', place: 'the tower\'s face', open: true },
       { run: 'down', screens: 1, drop: 'chute', place: 'the far side', open: true },
       ...(mini ? [
         { room: [1, 1], mini, place: 'the tower\'s crown' },
         { run: 'across', screens: 2, beat: 'rest', place: 'the crown\'s terrace', open: true },
         { run: 'up', screens: 2, climb: 'chimney', place: 'the mast' },
-        { run: 'across', screens: 3, spawners: 3, place: 'the sky dock', open: true },
+        { run: 'across', screens: 3, spawners: 3, stations: ['volley', 'swoop', 'rush'], place: 'the sky dock', open: true },
         { room: [1, 1], teach: 'boss', place: 'the summit' },
       ] : [{ room: [1, 1], teach: 'boss', place: 'the tower\'s crown' }]),
     ],
