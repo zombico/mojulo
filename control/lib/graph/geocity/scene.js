@@ -77,6 +77,7 @@ import { flowOf, flowLaws, FLOW_LOD } from './flow.js';
 import { industryTemplates, industrialPlan, INDUSTRY_FAR, PYLON, INDUSTRY_FINISHES, finishOf } from './industry.js';
 import { INDUSTRY_SEGMENTS, CIVIC_SEGMENTS } from './segments.js';
 import { sixesOf, crowdOf, CROWDS, SIX, SIX_WALK } from './crowd.js';
+import { streetArt } from './street-art.js';
 import { SLAB, underDeck, aboveDeck } from './highway-structure.js';
 import { highwayDetail } from './highway-detail.js';
 import { highwayGuides } from './highway-guides.js';
@@ -453,6 +454,7 @@ export function assembleGeocityScene(m, ctx = {}) {
   };
   // the street's kit stamped where it stands: each template's transforms, drawn near the camera only
   const KIT = kitTemplates(LIGHT, { gauge: d.metro.roads.streetcar.gauge }), stamps = new Map();
+  const art = d.spec.streetArt ? streetArt(seed) : null;
   const signRoads = d.spec.streetSigns ? new Map() : null;
   // THE FRONTAGE (frontage.js): each building's walls as the street sees them, recorded as it is laid (its boxes, its
   // storeys, its use, the walls inside it), dressed once the cameras say which are near a person's eye
@@ -1583,7 +1585,12 @@ export function assembleGeocityScene(m, ctx = {}) {
     const zf = typeof z === 'function' ? z : () => z;
     for (const [k, a, c, fixed, ax] of [['s', x0, x1, y0 + 0.4, 'x'], ['n', x0, x1, y1 - 0.4, 'x'], ['w', y0, y1, x0 + 0.4, 'y'], ['e', y0, y1, x1 - 0.4, 'y']]) {
       const kind = street === 'hoarding' && (b.sides[k]?.kind === 'street' || b.sides[k]?.kind === 'arterial') ? 'hoarding' : 'fence', len = kind === 'hoarding' ? 2.4 : 3.5;
-      for (let t = a + len / 2; t <= c - len / 2 + 1e-6; t += len) stamp(kind, ax === 'x' ? [t, fixed, zf(t, fixed)] : [fixed, t, zf(fixed, t)], ax === 'x' ? 0 : Math.PI / 2);
+      let index = 0;
+      for (let t = a + len / 2; t <= c - len / 2 + 1e-6; t += len) {
+        const pos = ax === 'x' ? [t, fixed, zf(t, fixed)] : [fixed, t, zf(fixed, t)];
+        stamp(kind, pos, ax === 'x' ? 0 : Math.PI / 2);
+        if (kind === 'hoarding') art?.panel(b, k, pos, index++);
+      }
     }
   }
   /** A RUN OF RAILING along a block's street sides (the kit's `railing`, its `gate` where `gates` name a place along a
@@ -2245,6 +2252,7 @@ export function assembleGeocityScene(m, ctx = {}) {
         const zt = deckAt(h, pr.u) - D, cw = h.water ? 2.4 : 1.6;
         for (const o of pr.cols) {
           const [x, y] = P(pr.u, o), zb = h.water ? zWater - 3 : S(x, y);
+          if (!h.water && zt - zb > 4.6) art?.pier([x, y, zb], h.axis, o);
           put([[x - cw / 2, y - cw / 2, zb], [x + cw / 2, y - cw / 2, zb], [x + cw / 2, y - cw / 2, zt], [x - cw / 2, y - cw / 2, zt]], 'geocity:highway-side', conc, [0, -1, 0]);
           put([[x + cw / 2, y - cw / 2, zb], [x + cw / 2, y + cw / 2, zb], [x + cw / 2, y + cw / 2, zt], [x + cw / 2, y - cw / 2, zt]], 'geocity:highway-side', conc, [1, 0, 0]);
           put([[x + cw / 2, y + cw / 2, zb], [x - cw / 2, y + cw / 2, zb], [x - cw / 2, y + cw / 2, zt], [x + cw / 2, y + cw / 2, zt]], 'geocity:highway-side', conc, [0, 1, 0]);
@@ -3144,6 +3152,7 @@ export function assembleGeocityScene(m, ctx = {}) {
       ...(key === 'sign' ? named?.named ?? [] : [])];
   });
   if (E?.evoke !== 'skyline') {
+    if (art) repeats.push(...art.repeats(NEAR, kit));
     repeats.push(...underDeck(d, NEAR, kit));
     if (d.spec.ramps === 'diamond') {
       const guides = highwayGuides(d, seed, NEAR, kit);

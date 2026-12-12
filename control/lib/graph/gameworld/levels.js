@@ -2587,7 +2587,8 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
             ...(paperOf(S) && city.shops?.forger ? { needs: { item: paperOf(S).item, name: paperOf(S).name } } : {}),
             ...(subs.length === 1 && subs[0] === on[0] ? { subscribe: true } : subs.length ? { subscribe: subs.map((a) => ({ app: a, name: appTitle(a, fus) })) } : {}) });
         };
-        const base = { kind: 'shift', mode: S.mode, id: L.id, name: L.name ?? S.name, item: L.item, ...(L.reward ? { reward: L.reward } : {}), ...(L.repeat ? { repeat: true } : {}), after: `took-${L.id}`, done: S.done, ...(S.pitch ? { pitch: S.pitch } : {}) };
+        const base = { kind: 'shift', mode: S.mode, id: L.id, name: L.name ?? S.name, item: L.item, ...(L.reward ? { reward: L.reward } : {}), ...(L.repeat ? { repeat: true } : {}), after: `took-${L.id}`, done: S.done, ...(S.pitch ? { pitch: !city.shops?.forger && S.mode === 'desk' ? 'Placeholder Staffing needs cover at Synergetics Tower. Check in at the lobby.' :
+          !city.shops?.forger && S.mode === 'mow' ? 'Parks needs an extra pair of hands. Pick up the mower at the park shed.' : S.pitch } : {}) };
         // A DESK: on foot, clocked in at the office tower's lobby door (geocity `office`, officeDoor), its shift the tower's
         // own page (temp-agency.js deskCast); a row's `door` another's (the movers' house, its truck issued at its yard)
         if (S.mode === 'desk') {

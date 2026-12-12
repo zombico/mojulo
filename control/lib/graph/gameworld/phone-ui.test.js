@@ -169,3 +169,9 @@ describe('the phone', () => {
     expect(phoneScript({ contacts: [], apps: [] })).toBe('');
   });
 });
+
+it('offers a matching vehicle shift first without reordering the app on foot', () => {
+  const app = { sub: 'sub', tasks: ['mail','bus'].map(id => ({ id, name: id, steps: [], cabs: [id+'-1'] })) };
+  expect(phoneTasks(app, { sub: 1 }, PHONE_UI, 'bus-1')[0].name).toBe('bus · this vehicle');
+  expect(phoneTasks(app, { sub: 1 }, PHONE_UI)[0].name).toBe('mail');
+});

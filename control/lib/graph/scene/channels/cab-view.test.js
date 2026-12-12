@@ -82,17 +82,18 @@ it('keeps the rear gap in reverse and progressively opens the view at speed',()=
 });
 
 it('frames cargo in trim even when the traffic paint is only cab-high',()=>{
-  const spare={mount:{spare:true,cab:true,camera:{...CAB.camera}},transform:{pos:[0,0,0]}};
+  const spare={cabRule:{vehicle:'midsize',eye:1.25},mount:{spare:true,cab:true,camera:{...CAB.camera}},transform:{pos:[0,0,0]}};
   const world={pilotId:'p',byId:{p:{transform:{pos:[0,0,0]}}},entities:[spare],
-    trafficHulls:[{id:'moving',model:'box',p:[1,0,0],hull:[1,3],v:0,heading:0}]};
+    trafficHulls:[{id:'moving',model:'loft:straightBox',p:[1,0,0],hull:[1,3],v:0,heading:0}]};
   const geo=z=>({computeBoundingBox(){this.boundingBox={min:{x:-1,y:-3,z:0},max:{x:1,y:3,z}};}});
-  const pools={'box|paint':geo(1.7),'box|trim':geo(4)};
+  const pools={'loft:straightBox|paint':geo(1.7),'loft:straightBox|trim':geo(4)};
   let presses=0;
   const window={__mojCtrl:{world,interacts:()=>presses}};
   const step=new Function('window','__POOLS','THREE','camera','stepControllable',
-    cabPoolScript()+';return stepControllable;')(window,pools,{Matrix4:class {},MeshBasicMaterial:class {}},{position:{}},()=>{});
+    cabPoolScript({kinds:[{model:'loft:straightBox'}]})+';return stepControllable;')(window,pools,{Matrix4:class {},MeshBasicMaterial:class {}},{position:{}},()=>{});
   step(1/60);
   presses++;
   step(1/60);
+  expect(spare.cabRule).toMatchObject({vehicle:'straightBox',eye:1.25});
   expect(spare.mount.camera).toEqual({...CAB.camera,...cabView({length:6,width:2,height:4},CAB.camera)});
 });

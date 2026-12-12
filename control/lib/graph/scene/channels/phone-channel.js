@@ -57,7 +57,14 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
     if (!e || e.emit !== 'pick' || typeof e.row !== 'string' || !window.__mojBus || !window.__mojBus.press) return;
     if (e.row.indexOf('sub:') === 0) window.__mojBus.press('app:sub:' + e.row.slice(4));
     else if (e.row.indexOf('side:') === 0) window.__mojBus.press('app:leave:' + e.row.slice(5));
-    else if (e.row.indexOf('task:') === 0) window.__mojBus.press('app:take:' + e.row.slice(5));
+    else if (e.row.indexOf('task:') === 0) {
+      const id = e.row.slice(5);
+      const task = G.roles && apps.flatMap(a => a.tasks).find(t => t.id === id);
+      const vars = window.__mojBus.state?.vars;
+      if (task && vars?.[task.took] >= 1) {
+        if (task.repeat || !(vars[task.done] >= 1)) window.__mojRoleFocus = id;
+      } else window.__mojBus.press('app:take:' + id);
+    }
   }
   const rt = ui.runtime(spec, { read: (p) => ui.readPath(S, p), act: act, now: () => performance.now() / 1000 });
   rt.glyphs({ keys: { back: 'P', tabPrev: 'Q', tabNext: 'E', accept: 'Enter' } }); rt.input('keys');
@@ -70,11 +77,12 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
       return { id: 'c:' + c.id, icon: 'person', name: c.name, state: job && !(job.done && Number(vars[job.done]) >= 1) ? job.name : '', lines: t.map((m) => ({ who: m.call ? m.who + ' · call' : m.who, text: m.text })) };
     });
     // (an app on the phone once a beat of the open world opens one of its tasks, gameworld/unlocks.js: always, with none)
-    const pages = apps.filter((a) => a.tasks.some((T) => !T.open || Number(vars[T.open]) >= 1)).map((a) => ({ label: a.name, empty: '', rows: tasks(a, vars, W).map((r) => Object.assign({ icon: r.id.indexOf('sub:') === 0 ? 'star' : 'box' }, r)) }));
+    const cab = G.roles && window.__mojCtrl?.world?.pilotId;
+    const pages = apps.filter((a) => a.tasks.some((T) => !T.open || Number(vars[T.open]) >= 1)).map((a) => ({ label: a.name, empty: '', rows: tasks(a, vars, W, cab).map((r) => Object.assign({ icon: r.id.indexOf('sub:') === 0 ? 'star' : 'box' }, r)) }));
     // (the board of the faction the hero is with, after the apps: one at a time)
     (G.factions || []).forEach((f) => { if (Number(vars[f.in]) >= 1) pages.push({ label: f.name, empty: '', rows: board(f, vars, W).map((r) => Object.assign({ icon: r.id.indexOf('side:') === 0 ? 'star' : 'box' }, r)) }); });
     // (the contacts' tab where the level has someone to meet; the apps' after it)
-    if (G.contacts.length) pages.unshift({ label: 'Contacts', empty: 'No one yet. Someone with a job stands where the light is.', rows: met });
+    if (G.contacts.length) pages.unshift({ label: 'Contacts', empty: G.roles ? 'Meet people around the district to add contacts.' : 'No one yet. Someone with a job stands where the light is.', rows: met });
     metN = met.length;
     lines = pages.reduce((n, pg) => n + pg.rows.reduce((k, r) => k + r.lines.length, 0), 0);
     if (open) seen = lines;
@@ -87,7 +95,7 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
     if (on && ((window.__mojScenes && window.__mojScenes.on()) || window.__mojMenuOpen || window.__mojManaOpen)) return;   // not over a scene or another menu
     open = on; root.classList.toggle('open', on);
     // (with no one met yet it opens on its first app: the tab with something to take)
-    if (on) { sig = ''; read(); rt.open('phone'); if (G.contacts.length && apps.length && !metN) rt.press('tabNext'); } else rt.close();
+    if (on) { sig = ''; read(); rt.open('phone'); if (G.contacts.length && apps.length && (G.roles || !metN)) rt.press('tabNext'); } else rt.close();
     window.__mojManaOpen = on ? 'phone' : null; window.__mojMenuOpen = on; window.__mojFreeze = on;
   }
   const MOVE = { ArrowUp: 'up', ArrowDown: 'down', KeyW: 'up', KeyS: 'down', BracketRight: 'tabNext', BracketLeft: 'tabPrev', KeyE: 'tabNext', KeyQ: 'tabPrev', Enter: 'accept', Space: 'accept' };

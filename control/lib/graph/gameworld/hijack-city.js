@@ -1,5 +1,5 @@
 /**
- * HIJACK CITY — the open city's crime game, as a rail (rails.js `hijack-city`) and its starter: a district of a metro
+ * HIJACK CITY — an open city of playable jobs and optional missions, as a rail (rails.js `hijack-city`) and its starter: a district of a metro
  * roamed on foot and in any car taken, its street alive (passers-by who react, traffic, police cars), a contact's jobs
  * told as missions, a wanted level and the law after it, a respray garage and a gun shop, the money in hand, a phone and
  * its fares, a title, a save and a score. Every piece is a word of the gameworld the book already reads; this module is
@@ -16,7 +16,7 @@
  *                          (a Northeast metro's frame: brick walk-ups, low-rises and main streets among its midrises),
  *                          `suburbs` (its outskirts: colonials, garden apartments, walk-ups); each a geocity whose
  *                          evocation stands `at` its ring (geocity/design.js: the ring's most lived-in neighbourhood)
- *   hijackCityWorld({ name?, seed?, locale?, district?, register?, hour?, people?, unlocks?, foot?, crowd?, vince? }) → the starter gameworld (`locale` where it is,
+ *   hijackCityWorld({ name?, seed?, locale?, district?, register?, hour?, people?, opening?: 'roles' | 'vince', unlocks?, foot?, crowd?, vince? }) → the starter gameworld (`locale` where it is,
  *                          gameworld/locales.js: its register, district, light, sky, air and grade, each word named
  *                          over it winning; `district` a HIJACK_DISTRICTS word, downtown by default; `register` its outskirts' pattern, geotown/pattern.js, the district's
  *                          own unless named, a San Francisco one laying it on the hill city in its fog): a hero, the
@@ -29,8 +29,8 @@
  *   hijackCityStart(world) → null | { world, says }: a locked pitch from the rail with no level yet, laid with the
  *                          starter under it; every key the creator wrote wins (gameworld/pitch-start.js)
  *   HIJACK_GROWS           the words the starter is grown by, each a key of the gameworld: what a person changes first
- *   HIJACK_UNLOCKS         the beats the city opens in (gameworld/unlocks.js): its apps, jobs and shops, each opened as
- *                          one of Vince's jobs pays; `hijackCityWorld({ unlocks: false })` has all of it from the start
+ *   HIJACK_UNLOCKS         optional shop pins after a fare and a pickup. Public jobs are open immediately.
+ *   VINCE_UNLOCKS          the original story gates, selected with opening: 'vince'.
  *
  * Pure: no dice; its locales' table (gameworld/locales.js) its one import.
  */
@@ -147,13 +147,22 @@ export const HIJACK_SHIFTS = Object.freeze([
  *  first three jobs paid has him call with more: the plain rounds on Jobsified, the respray and the gun shop; then the
  *  forger, the licensed jobs and the emergency calls; then the staffing app, the city's 311 line and the movers. What a
  *  beat opens is off the phone and the map until it does. */
-export const HIJACK_UNLOCKS = Object.freeze([
+export const VINCE_UNLOCKS = Object.freeze([
   Object.freeze({ after: 'pickup', open: Object.freeze(['jobsified', 'respray', 'guns']), from: 'Vince',
     says: 'Not bad. You want steady money between jobs: Jobsified is on your phone now. And if the law gets on you, the respray garage and the gun shop are on your map.' }),
   Object.freeze({ after: 'hot-goods', open: Object.freeze(['forger', 'heavy-haul', 'dig-and-load', 'groundskeeping', 'ambulance-calls', 'fire-calls']), from: 'Vince',
     says: 'Clean work. The better jobs want papers: I know a forger, he is on your map. Jobsified has heavy work and the emergency calls now.' }),
   Object.freeze({ after: 'rush', open: Object.freeze(['placeholder', 'cityline', 'movers']), from: 'Vince',
     says: 'She got her medicine. I owe you. Lying low between jobs? A temp agency and the city\'s 311 line are on your phone. Nobody checks papers twice.' }),
+]);
+
+// The public job board is open immediately. Only optional map marks
+// wait for a payout, and no shift depends on meeting a story contact.
+export const HIJACK_UNLOCKS = Object.freeze([
+  Object.freeze({ after: 'fare', open: Object.freeze(['respray']), from: 'Dispatch',
+    says: 'First fare paid. The garage is on your map if you want a new colour.' }),
+  Object.freeze({ after: 'pickup', open: Object.freeze(['guns']), from: 'Vince',
+    says: 'Thanks for the delivery. I marked a shop on your map.' }),
 ]);
 
 /** What a person changes first, each a key of the gameworld (the gameworld-hijack-city card says how). */
@@ -163,10 +172,10 @@ export const HIJACK_GROWS = Object.freeze({
   foot: 'how the hero goes on foot (`foot`, gameworld/foot.js): \'person\', or its jog, sprint and walk, how fast it reaches its pace and sheds it, its turn at rest and at a sprint; `hijackCityWorld({ foot: false })` for the arcade run',
   style: 'where it is, by a locale (`hijackCityWorld({ locale })`, gameworld/locales.js: los-angeles, miami, san-francisco, boston, toronto: its suburbs, light, sky, air and grade together), or its own `geocube`, `hour`, `clouds`, `air`',
   levels: 'the district: one of HIJACK_DISTRICTS (downtown, the inner city\'s walk-ups and main streets, the suburbs), its outskirts\' register (`geocity.outskirts`: west-coast, tropical, san-francisco, sunset, northeast, bay-and-gable, old-town), another metro (`geocity.metro.from`: lakeshore, northeast, bayside), where in it (`geocity.at`: a neighbourhood or a ring), its size, its water, another district beside it, its museum (`geocity.museum`, `hijackCityWorld({ museum })`: its name and its three wings\' collections, things minted in mojulo; false for none)',
-  errands: 'the story: the contact, the missions (`mission`: heat, clean, time, final), the side work (TaskFu\'s fares, Jobsified\'s driving jobs: `vehicle`, gameworld/jobsified.js)',
+  errands: 'city shifts, phone fares, service requests and optional story missions',
   factions: 'the crews: their turf, their colours, their boards of work',
   law: 'the police: how many stars, how many per star, cars, when they come armed, the fine',
-  shops: 'the respray garage, the gun shop and the forger (a fake ID: the heavy machinery licence the heavy vehicle call asks for), their prices',
+  shops: 'the garage and other shops, including the forger in the Vince opening',
   ui: 'the look of the menus and the HUD (a theme card)',
   unlocks: 'the order the city opens in (`unlocks`: each beat an errand paid and what it opens, apps, jobs, shops, factions; `hijackCityWorld({ unlocks: false })` for all of it from the start)',
   music: 'the score: walking (shady lo-fi, `music.cues[\'level:district\']`), the screens (its mirror, vibrant), the chase, the tension; the street\'s bed (`sound.bed`: block, boulevard, city)',
@@ -185,9 +194,11 @@ export const HIJACK_ENTER = Object.freeze(['arcade', 'house', 'library', 'aquari
 export const HIJACK_MINIGAMES = Object.freeze([Object.freeze({ game: 'blocks', where: 'inside' }), Object.freeze({ game: 'match', where: 'inside' }),
   // (a line cast off the dock's quay, past the crane: its keeper an old hand at the water's edge)
   Object.freeze({ game: 'fishing', where: 'quay' })]);
-export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, foot = HIJACK_FOOT, crowd = null, vince = 'far', grass = false } = {}) {
+export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, district: named = null, register: own = null, hour: when = null, people = null, museum = null, unlocks = true, opening = 'roles', foot = HIJACK_FOOT, crowd = null, vince = 'far', grass = false } = {}) {
   // (`locale`: where it is, gameworld/locales.js: its suburbs' register, the part of town it stands in, its light, sky,
   // air and grade; every word the person names over it wins. None: the starter as it always was)
+  if (!['roles', 'vince'].includes(opening)) throw new Error('hijack city opening must be roles or vince');
+  const roles = opening === 'roles';
   const L = locale === null ? null : localeOf(locale), word = named ?? L?.district ?? 'downtown', register = own ?? L?.register ?? null;
   if (!HIJACK_DISTRICTS[word]) throw new Error(`hijack city: district is ${Object.keys(HIJACK_DISTRICTS).join(', ')}`);
   // (`register`: its outskirts' pattern, geotown/pattern.js PATTERNS: 'tropical' for a coast, 'bay-and-gable' for a
@@ -199,7 +210,7 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
   // (`hour`: the hour it is played at, its locale's own unless named; past dusk its locale's night, its lamps, its air
   // and its grade: gameworld/locales.js `night`, HIJACK_NIGHT where it says none)
   const hour = when ?? L?.hour ?? null, N = isNight(hour) ? L?.night ?? HIJACK_NIGHT : null;
-  const district = { ...JSON.parse(JSON.stringify(base)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], ...(L?.city ? JSON.parse(JSON.stringify(L.city)) : {}), ...(register ? { outskirts: register } : {}), ...(N ? { lamps: N.lamps } : {}), ...(people ? { people, ...(locale ? { mix: locale } : {}) } : {}), museum: museum === false ? undefined : { ...HIJACK_MUSEUM, ...(museum ?? {}) } };
+  const district = { ...JSON.parse(JSON.stringify(base)), ...(roles ? { streetArt: true } : {}), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], ...(L?.city ? JSON.parse(JSON.stringify(L.city)) : {}), ...(register ? { outskirts: register } : {}), ...(N ? { lamps: N.lamps } : {}), ...(people ? { people, ...(locale ? { mix: locale } : {}) } : {}), museum: museum === false ? undefined : { ...HIJACK_MUSEUM, ...(museum ?? {}) } };
   if (district.museum === undefined) delete district.museum;
   // (its pavements walked by its city's own crowd, geocity/crowd.js crowdOf: busy in the core and the frame, quiet in the
   // outskirts; a crowd word its own, `none` its cast alone)
@@ -244,8 +255,8 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
       ...HIJACK_SHIFTS.map((J) => ({ ...J, giver: 'district', ...(J.reward ? { reward: J.reward.map((r) => ({ ...r })) } : {}) })),
     ],
     // (its map marks what the play has opened: no walk-in shop marked, the jobs as they are taken; unlocks.js)
-    ui: { theme: { from: 'downtown', icons: 'solid' }, colour: 'theme', ...(unlocks ? { map: { shops: false } } : {}) },
-    ...(unlocks ? { unlocks: HIJACK_UNLOCKS.map((B) => ({ ...B, open: [...B.open] })) } : {}),
+    ui: { theme: { from: 'downtown', icons: 'solid' }, colour: 'theme', ...(roles ? { phone: { title: 'City shifts', roles: true } } : {}), ...(unlocks ? { map: { shops: false } } : {}) },
+    ...(unlocks ? { unlocks: (roles ? HIJACK_UNLOCKS : VINCE_UNLOCKS).map((B) => ({ ...B, open: [...B.open] })) } : {}),
     factions: {
       reds: { name: 'The Reds', colour: '#c0392b', turf: 'north', rivals: ['dockers'], says: 'You ride with the Reds now.', board: [
         { id: 'torch', name: 'Send a message', act: { verb: 'torch', target: 'car', on: 'dockers', fight: true }, reward: [{ item: 'coin', n: 50 }], says: 'Docker cars keep parking on our side. Fix that.' },
@@ -261,7 +272,7 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
     // (a car taken from the traffic has its driver, who gets out: hands up at a gun, else fists up; worlds/controllable/drivers.js)
     law: { drivers: true },
     // (a forger too: the papers the heavy vehicle call asks for, HIJACK_SHIFTS)
-    shops: { respray: true, guns: true, forger: true },
+    shops: { respray: true, guns: true, ...(!roles ? { forger: true } : {}) },
     municipal: { requests: HIJACK_REQUESTS.map((R) => ({ ...R })) },
     // (stars tucked round the district, found by looking: parks' corners, lots, under the ramps, the dock; hidden-stars.js)
     hidden: { stars: HIJACK_HIDDEN },
@@ -274,5 +285,5 @@ export function hijackCityStart(world) {
   if (!isObj(world) || world.levels !== undefined) return null;
   const S = hijackCityWorld({ ...(typeof world.name === 'string' && world.name.trim() ? { name: world.name } : {}), ...(Number.isInteger(world.seed) ? { seed: world.seed } : {}) });
   const starter = Object.fromEntries(Object.entries(S).filter(([k]) => !OWN.includes(k)));
-  return { world: { ...starter, ...world }, says: `${HIJACK_CITY}'s starter: a district, a contact's missions, the law, the shops and the street, every one a word of the book: theirs to change` };
+  return { world: { ...starter, ...world }, says: `${HIJACK_CITY}'s starter: a district of roles to step into, service calls, fares and an optional story, every one a word of the book: theirs to change` };
 }

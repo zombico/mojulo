@@ -27,6 +27,7 @@
 // gameworld/cars.js): drawn from its model's body without its tailgate (`|body-paint`, `|body-trim`), the tailgate on its
 // hinge (`|gate-paint`, `|gate-trim`), swung up as a load is emptied from `e.tipAt` (the page's clock in seconds, set by
 // channels/job-stops.js; job-motion.js the timing). Absent, not one byte.
+import { cityDrive, cabMotion } from '../../vehicle-registry/city-drive.js';
 import { JOB_MOTION, jobEnv } from './job-motion.js';
 import { cabView, CAB_VIEW } from '../../vehicle-registry/chase.js';
 export { cabView, CAB_VIEW };
@@ -38,7 +39,9 @@ export function carjackSeen(hulls, entities, at, witness) {
   return (hulls || []).some((h) => h && h.police && near(h.p)) || (entities || []).some((e) => e && !e.gone && !e.dormant && (e.carBody || /^police-/.test(e.id)) && near(e.transform.pos));
 }
 
-export function cabPoolScript({ mayhem = false, patrol = false, coat = false, gate = false, witness = null } = {}) {
+export function cabPoolScript({ kinds, mayhem = false, patrol = false, coat = false, gate = false, witness = null } = {}) {
+  const models = [...new Set((Array.isArray(kinds) ? kinds : []).map(k => k?.model).filter(m => typeof m === 'string'))];
+  const rules = models.map(m => [m, cityDrive(m)]);
   return `
 // --- the city's cars as bodies: drawn from the pooled templates; one taken from the traffic ---
 (function () {
@@ -47,6 +50,8 @@ export function cabPoolScript({ mayhem = false, patrol = false, coat = false, ga
   const TRIM = ${coat ? '__carCoat(' : ''}new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })${coat ? ", 'trim')" : ''}, made = new Map();
   const REACH = 3.6, SLOW = 2, FAR = 120, SEEN = 420, TILT = 90, TILT_EASE = 14;
   ${cabView.toString()}
+  ${cabMotion.toString()}
+  const driveByModel = new Map(${JSON.stringify(rules).replace(/</g, '\\u003c')});
   const CAB_VIEW = ${JSON.stringify(CAB_VIEW)};${gate ? `
   const JM = ${JSON.stringify(JOB_MOTION)};
   ${jobEnv.toString()}` : ''}${mayhem ? `
@@ -127,7 +132,8 @@ ${patrol ? `  // a police car: its model's body in its livery, a light bar over 
       }
       // (its tilt eased to the road's, not snapped: the road's faces step, and a car that took each step at once shook)
       if (b.tp !== undefined && moving) { const k = 1 - Math.exp(-TILT_EASE * Math.max(0, dt || 0)); b.pitch += (b.tp - b.pitch) * k; b.roll += (b.tr - b.roll) * k; }
-      b.g.rotation.set(b.pitch || 0, -(b.roll || 0), e.transform.heading - Math.PI / 2, 'ZXY');${gate ? `
+      if (e.riderId || b.lastSpeed != null) cabMotion(b, e, Math.min(.1, Math.max(0, dt || 0)));
+      b.g.rotation.set((b.pitch || 0) + (b.dive || 0), -(b.roll || 0) + (b.lean || 0), e.transform.heading - Math.PI / 2, 'ZXY');${gate ? `
       // (its tailgate up and down as a load is emptied)
       if (b.gate) { const uT = e.tipAt != null ? (performance.now() / 1000 - e.tipAt) / JM.tip.s : 1; b.gate.rotation.x = b.tip * jobEnv(uT, JM.tip.up, JM.tip.down); }` : ''}
       // (its wheels turned by the ground it covered: each disc by that over its wheel's radius)
@@ -184,6 +190,16 @@ ${patrol ? `    // the law's cars: placed, turned, their lamps flashing turn abo
         spare.mount.base = spare.mount.base || { ...spare.mount.camera };
         spare.mount.camera = { ...spare.mount.base, ...cabView(size, spare.mount.base, CAB_VIEW) };
       }
+      // Parked spares store their real drive rule in cabRule until boarded.
+      // Replace it wholesale so a recycled bus cannot donate its governor.
+      const original = spare.mount.baseRule || (spare.mount.baseRule = spare.cabRule || spare.rule);
+      if (original) {
+        const rule = { ...(driveByModel.get(x.model) || original), eye: original.eye,
+          step: original.step, collideHeight: original.collideHeight, collideRadius: original.collideRadius };
+        if (spare.cabRule) spare.cabRule = rule; else spare.rule = rule;
+      }
+      spare.mount.reach = Math.max(3.2, x.hull[0] + 2);
+      spare.steerAngle = 0; spare.reverseWait = 0; spare.braking = false;
       spare.transform.pos[0] = x.p[0]; spare.transform.pos[1] = x.p[1]; spare.transform.pos[2] = x.p[2]; spare.transform.heading = x.heading;
       spare.speed = 0; spare.gone = false; spare.riderId = null;
       W.mountPress = 1;${mayhem ? (witness ? `

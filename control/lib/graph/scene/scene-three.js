@@ -1203,7 +1203,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // whose finish asks to reflect; any other page draws them as it did)
   const coatEnv = hasPool && (flow || entityList.some((e) => e.mount && e.mount.cab)) && finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null;
   const carPaintBlock = coatEnv ? carPaintScript(coatEnv, PL.toLight) : '', coat = !!carPaintBlock;
-  const cabPoolBlock = hasPool && entityList.some((e) => e.mount && e.mount.cab && (e.mount.pool || e.mount.spare)) ? cabPoolScript({ ...(coat ? { coat } : {}), mayhem: hasEvents && events.reactions.some((r) => r && typeof r.on === 'string' && r.on.startsWith('mayhem:')), patrol: entityList.some((e) => e.carBody), ...(entityList.some((e) => e.mount && e.mount.pool && e.mount.pool.gate) ? { gate: true } : {}), ...(flow && Number.isFinite(flow.witness) ? { witness: flow.witness } : {}) }) : '';
+  const cabPoolBlock = hasPool && entityList.some((e) => e.mount && e.mount.cab && (e.mount.pool || e.mount.spare)) ? cabPoolScript({ kinds: flow?.kinds, ...(coat ? { coat } : {}), mayhem: hasEvents && events.reactions.some((r) => r && typeof r.on === 'string' && r.on.startsWith('mayhem:')), patrol: entityList.some((e) => e.carBody), ...(entityList.some((e) => e.mount && e.mount.pool && e.mount.pool.gate) ? { gate: true } : {}), ...(flow && Number.isFinite(flow.witness) ? { witness: flow.witness } : {}) }) : '';
   // what happens at a played city's jobs' stops (channels/job-stops.js): bins tipped into the truck, a passenger in and
   // out, a parcel handed over; none ⇒ ''
   const jobStopsBlock = jobStops && !capture ? jobStopsScript(jobStops) : '';

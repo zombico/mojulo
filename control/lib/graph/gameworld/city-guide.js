@@ -179,11 +179,17 @@ export function cityGuide(manifest) {
   // each job's steps in the order it is done; the first standing job goes round again from its pick-up
   let loop = null;
   const jobs = jobsOf(M.game?.mechanics), rounds = [];
+  const roles = M.manaHud?.phone?.roles === true && jobs.some(J => J.app && !J.open);
   for (const J of jobs) {
     if (J.faction) continue;   // (a faction's posting is a side taken, never the way on: its board, the journal and the map say it)
     // (a DRIVING JOB, a shift: its own ROUND, guide.js `rounds`. Taken on the phone, the guide goes to its first step
     // after the taking; a standing one goes back to its first stop after its way back)
-    if (J.shift) {
+    if (roles && J.starts && J.steps.length) {
+      const at = steps.length + (J.steps[0]?.take ? 1 : 0);
+      const end = steps.length + J.steps.length;
+      if (at < end) rounds.push({ id: J.id, when: `flag-${J.starts}`, at, end, from: -1 });
+      if (J.told) rounds.push({ when: `flag-${J.told}`, at: steps.length });
+    } else if (J.shift) {
       const at = steps.length + (J.steps[0]?.take ? 1 : 0);
       if (J.starts) rounds.push({ when: `flag-${J.starts}`, at, ...(J.repeat && J.loop != null ? { from: steps.length + J.loop, end: steps.length + J.steps.length } : {}) });
       // (its call come, `told`: the guide to where it is taken, its HQ)
@@ -194,11 +200,13 @@ export function cityGuide(manifest) {
   const job = jobs.some((J) => !J.faction);
   return {
     // (the game's name: a level's title is `<game> · <level> · <stage>`)
-    intro: `${M.title ? `${String(M.title).split(' · ')[0]}. ` : ''}${job ? 'Take any car. A job waits where the light stands.' : 'Take any car. The city is open.'}`,
-    lessons: CITY_GUIDE.lessons.map((l) => ({ ...l })),
+    ...(roles ? { roles: true, vehicles: M.game.mechanics.filter(m => m?.kind === 'shift' && m.cabs?.length &&
+      jobs.some(j => j.id === m.id && j.app && !j.open)).map(m => ({ cabs: m.cabs, name: m.name || words(m.id) })) } : {}),
+    intro: `${M.title ? `${String(M.title).split(' · ')[0]}. ` : ''}${roles ? 'Who are you today? Press P to pick a shift, or explore on foot.' : job ? 'Take any car. A job waits where the light stands.' : 'Take any car. The city is open.'}`,
+    lessons: [...(roles ? [{ keys: 'P  phone · Q / E  apps · Enter  subscribe or take a shift' }] : []), ...CITY_GUIDE.lessons.map((l) => ({ ...l }))],
     steps,
     ...(loop !== null ? { loop } : {}),
     ...(rounds.length ? { rounds } : {}),
-    done: CITY_GUIDE.open,
+    done: roles ? 'P  Choose a role or resume a shift · E  Enter a parked vehicle' : CITY_GUIDE.open,
   };
 }
