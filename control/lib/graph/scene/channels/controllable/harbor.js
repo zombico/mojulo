@@ -140,7 +140,7 @@ export function buildHarbor(THREE, scene, camera, bodies, sea, boat, finish = dr
   }
   const trim = [];
   finish({ trim, THREE, scene, sea, bodies, box, batch, random, layer, colliders });
-  const ramp = buildBay?.(THREE, bodies[sea.harbor.cargoBay], box, batch);
+  const ramp = buildBay?.(THREE, bodies[sea.harbor.cargoBay], box, batch, vertex);
   cube.dispose();
 
   for (const root of [bodies.hero, bodies.ship]) root?.traverse(o => { if (!o.userData.rlTwin) o.layers.enable(layer); });

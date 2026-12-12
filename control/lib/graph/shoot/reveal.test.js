@@ -30,10 +30,16 @@ it('stages a reaction and one replacement, then carries the passenger down with 
   expect(ops.filter(o => o.vanish)).toEqual([{vanish:{who:'ship',with:'smoke'}}]);
   expect(ops.filter(o => o.spawn)).toEqual([{spawn:{who:'sub'}}]);
   expect(ops.filter(o => o.glide?.clip).map(o => o.glide.clip)).toEqual(['lookUp','lookUp','flinch','regret']);
-  const [sub, rider] = beats.find(b => Array.isArray(b.do) && b.do[0].glide?.who === 'sub').do;
+  const [surface, arrival, dive] = beats.filter(b => Array.isArray(b.do) && b.do[0].glide?.who === 'sub');
+  expect(surface.do[0].glide.to.slice(0,2)).toEqual([108,70.6]);
+  const [sub, rider] = dive.do;
+  const berth = arrival.do[0].glide.to;
+  expect(berth[1]+27.3).toBeCloseTo(123.9);
+  const approach = beats.slice(beats.indexOf(arrival),beats.findIndex(b => b.shot?.rampOpen));
+  expect(approach.reduce((t,b) => t+(b.wait || b.for || 0),0)).toBeGreaterThanOrEqual(arrival.do[0].glide.seconds);
   expect(sub.glide.seconds).toBe(rider.glide.seconds);
-  expect(rider.glide.to[1]-sub.glide.to[1]).toBeCloseTo(109.5-70.6);
-  expect(rider.glide.to[2]-sub.glide.to[2]).toBeCloseTo(11.55-1);
+  expect(rider.glide.to[1]-sub.glide.to[1]).toBeCloseTo(109.5-berth[1]);
+  expect(rider.glide.to[2]-sub.glide.to[2]).toBeCloseTo(10.85-berth[2]);
   expect(() => destructionTransition({})).toThrow(/distinct/);
 });
 it('reuses a bounded debris pool and clears it on a skip', () => {

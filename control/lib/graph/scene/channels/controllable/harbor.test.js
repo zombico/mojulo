@@ -83,7 +83,7 @@ it('keeps supply fittings on both sides of the cut and batches stacked cargo by 
 it('carries a folding ramp which reaches the quay, then seals on skip', () => {
   const scene = new THREE.Scene(), sub = new THREE.Group();
   scene.add(sub);
-  sub.position.set(108,70.6,1);
+  sub.position.set(108,96.6,1);
   const tick = buildHarbor(THREE,scene,new THREE.PerspectiveCamera(),{ sub }, {
     at:[108,70.6],heading:Math.PI/2,z:9.33,sea:{waterline:{beam:12}},
     harbor:{seed:1,floor:12.5,opening:[98,11.6,118,129.6],cargo:[],cargoBay:'sub'}
@@ -92,10 +92,18 @@ it('carries a folding ramp which reaches the quay, then seals on skip', () => {
   tick(open,null,.825);
   expect(ramp.rotation.x).toBeGreaterThan(.7);
   tick(open,null,.825);
-  const lip = ramp.localToWorld(new THREE.Vector3(0,8.25,0));
+  const lip = ramp.localToWorld(new THREE.Vector3(0,6.1,0));
   expect(lip.z).toBeCloseTo(12.5);
   expect(lip.y).toBeGreaterThanOrEqual(129.6);
-  expect(sub.scale.x).toBeGreaterThan(1.5);
+  expect(sub.scale.x*10.56).toBeLessThan(15.4);
+  expect(Math.abs(sub.scale.y)*111.4).toBeLessThan(70);
+  expect(ramp.position.z+1).toBeCloseTo(10.85);
+  const shell = new THREE.Box3().setFromObject(sub.getObjectByName('Freight hold'));
+  expect(shell.max.x-shell.min.x).toBeLessThan(14);
+  expect(shell.max.z).toBeLessThan(18);
+  const leaf = new THREE.Box3().setFromObject(ramp);
+  expect(leaf.max.x-leaf.min.x).toBeCloseTo(7.92);
+  expect(leaf.max.y).toBeGreaterThanOrEqual(129.6);
   tick({rule:{type:'follow'}},null,0);
   expect(ramp.rotation.x).toBeCloseTo(Math.PI/2);
   sub.position.z = -18;
