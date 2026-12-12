@@ -19,6 +19,7 @@ import { catmullRom, lerp, lerp3 } from '../../motion/easing.js';
 import { hfovForFocal } from './lens.js';
 import { followPoint } from './subjects.js';
 import { warped, timeline, clocksAt } from './time.js';
+import { directFrames } from './sakuga.js';
 import { cinemaTiming, cinemaCamera } from './cinema.js';
 import { shakeAt } from './shake.js';
 
@@ -211,13 +212,14 @@ export function sampleProgram(plan, { fps = plan.fps, subjects = null } = {}) {
   const program = programOf(plan);
   const compiled = new Map(plan.cameras.map((c) => [c.id, compileCamera(c, { subjects })]));
   const n = Math.max(1, Math.round(program.total * fps) + 1);
-  const frames = [];
+  const frames = [], indices = [];
   for (let j = 0; j < n; j++) {
     const tau = Math.min(program.total, j / fps);
     const at = shotAt(program, tau);
+    if (plan.cinema?.sakuga) indices.push(at.index);
     frames.push({ ...frameOf(cinemaCamera(cameraAt(compiled.get(at.shot.camera), at.camera_t ?? at.t), at.t, plan.cinema)), shot: at.shot.name, camera: at.shot.camera, t: r4(tau), world_t: r4(at.t), ...(at.camera_t !== undefined ? { camera_t: r4(at.camera_t) } : {}) });
   }
-  return frames;
+  return plan.cinema?.sakuga ? directFrames(frames, plan, fps, indices) : frames;
 }
 
 /**

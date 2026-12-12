@@ -929,9 +929,13 @@ export function registerMotionTools() {
               preview: { type: 'boolean', description: 'Write an adaptive flat-colour sheet of the recommended take.' },
               fill: { type: 'string', description: 'Proxy colour #rrggbb for moving subjects.' },
               cinema: { type: 'object', required: ['events'], properties: {
+                sakuga: { anyOf: [{type:'boolean'}, {type:'object', additionalProperties:false, properties:{
+                  intensity:{type:'number',minimum:0,maximum:1}, impactFrames:{type:'boolean'}, smear:{type:'boolean'}, cuts:{type:'boolean'}
+                }}], description:'Variable cadence and event inserts on sampled film. Set impactFrames false to omit ink frames.' },
                 style: { type:'string', enum:['samurai','anime','fantasy','realism','graphic'] },
                 seed: { type:'integer', minimum:0, maximum:4294967295 },
                 events: { type:'array', minItems:1, maxItems:16, items:{type:'object',required:['at','point'],properties:{
+                  sweeps:{type:'array',maxItems:32,items:{type:'array',minItems:4,maxItems:4,items:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}}},
                   trails:{type:'array',maxItems:8,items:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}},
                   at:{type:'number',minimum:0},point:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}
                 }}}

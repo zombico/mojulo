@@ -219,3 +219,19 @@ Recipes: a wormhole = a `pipe` `along` the flying camera; a corridor = `{ kind: 
       { t: 3, pos: { follow: 'car:3', offset: [-3.5, 0, 1.3], frame: 'subject' }, poi: { follow: 'car:3', offset: [4, 0, 0], frame: 'subject' } } ] } ],
   shots: [ { name: 'Establishing', camera: 'crane', span: [0, 4] }, { name: 'Pick up the car', camera: 'chase', span: [0, 6] } ] }
 ```
+
+### Sakuga timing and impact inserts
+
+Add this cinema object to a world shoot plan or scout. Choose an event time in world seconds and the point of emphasis in world coordinates.
+
+```json
+{"cinema":{"seed":42,"style":"anime","sakuga":{"intensity":0.85,"impactFrames":true,"smear":true,"cuts":true},"events":[{"at":1.25,"point":[0.27,0.15,1.51]}]}}
+```
+
+At 24 fps the sampled film uses threes in anticipation, twos building toward the event, ones in the rush and a seeded hold. The camera clock runs continuously. Other rates scale the intervals. The original shot duration stays fixed. Explicit time and grain take precedence. With cuts enabled, short lens inserts reframe the event from the same camera position. The source plan stays editable.
+
+Set impactFrames to false to suppress the single high-contrast ink frame. Ordinary cinema sparks and exposure remain. Preview the edit at playback speed before publishing. Use cuts and smear independently. Intensity controls hold duration and insert strength. Zero bypasses the extra edit.
+
+For a skeletal smear, pass two world-space pose dictionaries and chains of joint names to skeletalSmear in shoot/sakuga.js. Use the returned faces directly in a depth renderer or pass their corners as event.sweeps (up to 32 quads) for projected ink ribbons. The latter are overlays without depth testing. The compiler cannot infer joints from arbitrary world pixels. The static scout sheet does not play the edit. Live game playback is unchanged.
+
+Run `node scripts/sakuga-study.mjs /tmp/study 42 anime` from control to render the two-performer rehearsal as numbered PNGs and a sampled camera log. Try 93 graphic for the second treatment.

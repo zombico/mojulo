@@ -13,3 +13,6 @@ Opt into a pre-rendered 3D pendulum cutscene with explain.cutscene. Return to th
 Gameworld story moments and studio order events accept cinematic for seeded boss entrances, discoveries, transformations and victories. Live scenes use camera beats on the level. Film orders build a silent scene with keyed coverage. Pendulum films share the seeded cut timing.
 Enable cinematic.blocking to stage a seeded NPC approach in a game or generate editable studio marks, a crossing and a turn. Cameras follow movement keys and silent actors update their gaze.
 Use cinematic.performance for seeded, restrained or expressive silent takes in games and studio orders. Choose gestures and reactions by event and vary entrance pacing independently of the shot plan.
+
+### Sakuga for sampled world shoots
+Opt into cinema.sakuga for seeded lens inserts, variable cadence, contact holds, optional ink frames and projected skeletal sweeps. Compare the same blocking with scripts/sakuga-study.mjs.

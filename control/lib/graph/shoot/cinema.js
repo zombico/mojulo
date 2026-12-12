@@ -1,4 +1,5 @@
 // Pure shoot-plan vocabulary. Timing and framing are independent of the raster backend.
+import { readSakuga } from './sakuga.js';
 import { streamOf } from '../city/plan/dice.js';
 
 export const treatments = {
@@ -9,14 +10,16 @@ export const treatments = {
   graphic: { speed: 0.21, kick: 0.045, count: 30, light: '#fff7c5', ink: '#ff4263', grade: 'print', arc: 1 },
 };
 
-export function cinemaPlan({ seed = 0, style, events }) {
+export function cinemaPlan({ seed = 0, style, events, sakuga }) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw new Error('cinema.seed needs a uint32');
   const names = Object.keys(treatments);
+  if (sakuga) style ??= 'anime';
   style ??= names[Math.floor(streamOf(seed, 'cinema-style')() * names.length)];
   if (!Object.hasOwn(treatments, style)) throw new Error('unknown cinema style');
   if (!Array.isArray(events) || !events.length || events.length > 16) throw new Error('cinema needs 1–16 events');
   return {
     seed,
+    ...(sakuga !== undefined && sakuga !== false ? { sakuga: readSakuga(sakuga) } : {}),
     style,
     events: events
       .map((e) => {
@@ -35,7 +38,24 @@ export function cinemaPlan({ seed = 0, style, events }) {
             e.trails.some((p) => !Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)))
         )
           throw new Error('cinema trails need up to eight world points');
-        return { at: e.at, point: [...e.point], ...(e.trails?.length ? { trails: e.trails.map((p) => p.slice()) } : {}) };
+        if (
+          e.sweeps !== undefined &&
+          (!Array.isArray(e.sweeps) ||
+            e.sweeps.length > 32 ||
+            e.sweeps.some(
+              (q) =>
+                !Array.isArray(q) ||
+                q.length !== 4 ||
+                q.some((p) => !Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)),
+            ))
+        )
+          throw Error('cinema sweeps take up to 32 world-space quads');
+        return {
+          ...(e.sweeps?.length ? { sweeps: e.sweeps.map((q) => q.map((p) => p.slice())) } : {}),
+          at: e.at,
+          point: [...e.point],
+          ...(e.trails?.length ? { trails: e.trails.map((p) => p.slice()) } : {}),
+        };
       })
       .sort((a, b) => a.at - b.at),
   };
@@ -44,7 +64,7 @@ export function cinemaPlan({ seed = 0, style, events }) {
 // Derive ramps at playback so editing the event never leaves stale timing on disk.
 // An authored time map always wins. Trim neighbouring windows at their midpoint.
 export function cinemaTiming(shot, cinema) {
-  if (!cinema || shot.time) return shot;
+  if (!cinema || shot.time || cinema.sakuga) return shot;
   const [lo, hi] = shot.span;
   const events = cinema.events.filter((e) => e.at >= lo && e.at < hi);
   const time = [];

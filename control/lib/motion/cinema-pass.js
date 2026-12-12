@@ -6,7 +6,7 @@ import { projectPoint } from '../graph/shoot/frame.js';
 import { treatments } from '../graph/shoot/cinema.js';
 
 const gradeStrength = (grade) => (grade === 'film' || grade === 'mono' ? 0.13 : 0.48);
-export function cinemaOverlay(cinema, cam, t, width, height) {
+export function cinemaOverlay(cinema, cam, t, width, height, beat) {
   const card = treatments[cinema.style],
     parts = [];
   const size = Math.min(width, height);
@@ -15,6 +15,15 @@ export function cinemaOverlay(cinema, cam, t, width, height) {
     if (dt < -0.13 || dt > 0.72) continue;
     const p = projectPoint(cam, e.point, { aspect: width / height });
     if (!p || p.u < 0 || p.u > 1 || p.v < 0 || p.v > 1) continue;
+    if (beat?.smear && beat.event === i) {
+      for (const q of e.sweeps ?? []) {
+        const projected = q.map((v) => projectPoint(cam, v, { aspect: width / height }));
+        if (projected.every(Boolean))
+          parts.push(
+            `<polygon points="${projected.map((v) => [v.u * width, v.v * height].join(',')).join(' ')}" fill="${card.ink}" stroke="${card.light}" stroke-width="${size * 0.005}" opacity=".75"/>`,
+          );
+      }
+    }
     const rng = streamOf(cinema.seed, 'cinema-sparks', i);
     const pulse = Math.exp(-Math.abs(dt) * (dt < 0 ? 42 : 16));
     const opacity = Math.max(0, 1 - Math.max(0, dt) / 0.72);
@@ -69,7 +78,7 @@ export function cinemaOverlay(cinema, cam, t, width, height) {
 }
 
 const byte = (x) => Math.min(255, Math.max(0, Math.round(x)));
-export async function cinemaPNG(png, cinema, cam, t) {
+export async function cinemaPNG(png, cinema, cam, t, beat) {
   if (!cinema) return png;
   const {
     data,
@@ -139,14 +148,23 @@ export async function cinemaPNG(png, cinema, cam, t) {
           B += lift * (grade === 'night' ? 1.6 : 0.65);
         }
       }
+      if (beat?.ink && lights.length) {
+        const bright = (l > 122 && Math.max(r, g, b) - Math.min(r, g, b) < 90) !== (beat.ink === 'reverse');
+        const ink = bright ? [255, 240, 203] : [18, 13, 32];
+        data[k] = ink[0];
+        data[k + 1] = ink[1];
+        data[k + 2] = ink[2];
+        continue;
+      }
       const gain = v * (1 + 0.18 * exposure);
       data[k] = byte(R * gain);
       data[k + 1] = byte(G * gain);
       data[k + 2] = byte(B * gain);
     }
-  const overlay = cinemaOverlay(cinema, cam, t, width, height);
+  const overlay = cinemaOverlay(cinema, cam, t, width, height, beat);
   const image = sharp(data, { raw: { width, height, channels: 3 } });
-  return (overlay ? image.composite([{ input: overlay }]) : image).png().toBuffer();
+  const graded = overlay ? image.composite([{ input: overlay }]) : image;
+  return (cinema.sakuga ? graded.ensureAlpha() : graded).png().toBuffer();
 }
 
 export async function finishCinema(pngs, frames, cinema) {
@@ -158,6 +176,7 @@ export async function finishCinema(pngs, frames, cinema) {
       cinema,
       { pos: w.cameraPosition, look: w.lookAt, hfov: w.horizontalFov, roll: f.roll },
       f.world_t,
+      f.sakuga,
     );
   }
   return pngs;
