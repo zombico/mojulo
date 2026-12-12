@@ -21,7 +21,7 @@
  *
  * Pure and deterministic: no clock, no dice, no IO.
  */
-import { programOf, shotAt } from '../shoot/sample.js';
+import { programOf, shotAt, sampleProgram } from '../shoot/sample.js';
 import { coverageCameraAt } from '../actor/scene-film.js';
 import { placeOn } from '../actor/scene.js';
 
@@ -34,17 +34,18 @@ const flat = () => 0;
 export function nativeShots(S, coverage, { fps = NATIVE.fps, aspect = NATIVE.width / NATIVE.height, units = 1, floor = 0, lift = flat, clock = 0 } = {}) {
   const program = programOf({ ...coverage, fps }), frames = Math.max(1, Math.round(program.total * fps));
   const up = (p) => [r4(p[0] / units), r4(p[1] / units), r4((p[2] + lift(p[0], p[1]) + floor) / units)];
+  const editorial = coverage.cinema?.sakuga ? sampleProgram({ ...coverage, fps }).slice(0, frames) : null;
   const specs = [], cuts = [], times = [];
   for (let f = 0; f < frames; f++) {
-    const at = shotAt(program, f / fps), t = Math.min(S.seconds - 1e-6, at.t), s = coverage.shots[at.index];
-    const F = coverageCameraAt(coverage, Math.min(S.seconds - 1e-6, at.camera_t ?? at.t), s).framing;
+    const at = shotAt(program, f / fps), t = Math.min(S.seconds - 1e-6, editorial?.[f].world_t ?? at.t), s = coverage.shots[at.index];
+    const F = editorial?.[f].worldFraming ?? coverageCameraAt(coverage, Math.min(S.seconds - 1e-6, at.camera_t ?? at.t), s).framing;
     if (!cuts.length || cuts.at(-1).index !== at.index) cuts.push({ shot: s.name, index: at.index, from: f, frames: 0 });
     cuts.at(-1).frames++;
     const h = (F.horizontalFov * Math.PI) / 180;
     specs.push({ pos: up(F.cameraPosition), target: up(F.lookAt), vfov: r4((2 * Math.atan(Math.tan(h / 2) / aspect) * 180) / Math.PI), t: Math.round((clock + t) * 1e6) / 1e3 });
     times.push(r4(t));
   }
-  return { frames, seconds: r4(frames / fps), specs, cuts: cuts.map(({ index, ...c }) => c), times };
+  return { ...(editorial ? { editorial } : {}), frames, seconds: r4(frames / fps), specs, cuts: cuts.map(({ index, ...c }) => c), times };
 }
 
 /** An actor's place over the scene, as the rig preview's `travel` carries a figure (see the header): yaw 0 faces +y and

@@ -15,6 +15,7 @@
  *
  * Pure.
  */
+import { composeDrama, followsPlan } from './dramaturgy.js';
 import { DEPARTMENTS, ADVICE_HOME, departmentWaves, departmentStates } from './departments.js';
 import { sceneOrder, sceneStamp } from './film.js';
 import { orderReadout, isDraft } from './order.js';
@@ -68,10 +69,22 @@ export function filmReadout(F, played, { approvals = {}, made = {}, ref = null, 
     if (C.persona === undefined && C.hero === undefined) advice.push({ id: 'no-body', part: w, says: `${w} has no persona or hero: the default realistic hero plays the part`, try: `cast it: cast.${w}.persona (create_character as 'persona') or cast.${w}.hero` });
     if (!F.scenes.some((S) => Object.hasOwn(S.cast, w))) advice.push({ id: 'idle-part', part: w, says: `${w} is in no scene`, try: 'give the part a scene, or take it out of the cast' });
   }
+  const drama = F.order?.dramaturgy && composeDrama(F.order.dramaturgy, F.order.events);
+  if (drama) {
+    advice.push(...drama.advice);
+    if (order.join('/') !== drama.beats.map(b => b.id).join('/')) advice.push({ id: 'edit-order', says: 'The edit differs from the planned event order.', try: 'Review the setup and payoff in playback order.' });
+    for (const beat of drama.beats) {
+      const row = scenes.find(s => s.id === beat.id);
+      if (!row) continue;
+      beat.authored = !followsPlan(F.scenes.find(s => s.id === beat.id), F.order.events.find(e => e.id === beat.id), beat);
+      row.drama = beat;
+      if (Math.abs(row.seconds - beat.seconds) > 0.05) advice.push({ id: 'pace-drift', scene: beat.id, says: 'Planned ' + beat.seconds + 's, plays ' + row.seconds + 's.', try: 'Check authored timing before changing the script.' });
+    }
+  }
   const approved = scenes.length > 0 && scenes.every((s) => s.board === 'approved');
   const states = departmentStates(F, advice, { approved });
-  const departments = DEPARTMENTS.map((D) => ({ id: D.id, name: D.name, owner: D.owner, state: states[D.id], does: D.does, advice: advice.filter((a) => ADVICE_HOME[a.id] === D.id).length }));
-  const waves = departmentWaves();
+  const departments = DEPARTMENTS.filter(d => drama || d.id !== 'dramaturgy').map((D) => ({ id: D.id, name: D.name, owner: D.owner, state: states[D.id], does: D.does, advice: advice.filter((a) => ADVICE_HOME[a.id] === D.id).length }));
+  const waves = departmentWaves().map(w => w.filter(id => drama || id !== 'dramaturgy'));
   // (what to do next: the advised departments in wave order, then the runs a film goes through)
   const next = [];
   for (const wave of waves) for (const id of wave) {
@@ -92,7 +105,7 @@ export function filmReadout(F, played, { approvals = {}, made = {}, ref = null, 
   const brief = orderReadout(F, scenes, { made, progress });
   if (brief?.ready && made.delivered?.stamp !== orderStamp(F)) next.push({ department: 'render', says: `the order is ready to hand back${brief.from ? ` to ${brief.from}` : ''}`, try: 'film: { ref, deliver: true }' });
   return {
-    ...(ref ? { ref } : {}), title: F.title ?? null, ...(sets?.length ? { sets } : {}), ...(brief ? { order: { ...brief, ...(made.delivered ? { delivered: { at: made.delivered.at, current: made.delivered.stamp === orderStamp(F) } } : {}) } } : {}), scenes, departments, waves, advice: advice.map((a) => ({ ...a, department: ADVICE_HOME[a.id] ?? 'script' })),
+    ...(drama ? { dramaturgy: drama } : {}), ...(ref ? { ref } : {}), title: F.title ?? null, ...(sets?.length ? { sets } : {}), ...(brief ? { order: { ...brief, ...(made.delivered ? { delivered: { at: made.delivered.at, current: made.delivered.stamp === orderStamp(F) } } : {}) } } : {}), scenes, departments, waves, advice: advice.map((a) => ({ ...a, department: ADVICE_HOME[a.id] ?? 'script' })),
     next, approved, ...(ref ? { book: `/api/sketches/${encodeURIComponent(ref)}/bible?book=film` } : {}),
   };
 }

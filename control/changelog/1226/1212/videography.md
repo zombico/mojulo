@@ -16,3 +16,6 @@ Use cinematic.performance for seeded, restrained or expressive silent takes in g
 
 ### Sakuga for sampled world shoots
 Opt into cinema.sakuga for seeded lens inserts, variable cadence, contact holds, optional ink frames and projected skeletal sweeps. Compare the same blocking with scripts/sakuga-study.mjs.
+
+### Film Studio dramaturgy
+Opt into order.dramaturgy to plan a sequence of decisive moments, track setups and payoffs, vary coverage by seed and budget emphasis and time across the cut. Review cue times and overrides in the film book. Order patches reflow generated scenes and preserve authored takes. Native sakuga peaks use the existing sampled shoot and PNG pass. Compare five edits with scripts/drama-preview.mjs.

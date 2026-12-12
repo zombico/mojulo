@@ -14,25 +14,33 @@ export function cutTimes(sequence, duration, seed, key) {
   const [a, b] = sequences[sequence][0];
   return [0, a + (dice() - 0.5) * 0.08, b + (dice() - 0.5) * 0.08, 1].map((t) => Math.round(t * duration * 1000));
 }
+const rhythms = { delay: [0.53, 0.82], rush: [0.2, 0.59], linger: [0.18, 0.43], withhold: [0.45, 0.83] };
 export function direct(intent, cast) {
   if (
     !intent ||
     typeof intent !== 'object' ||
     Array.isArray(intent) ||
-    Object.keys(intent).some((k) => !['event', 'duration', 'seed', 'treatment', 'blocking', 'performance'].includes(k))
+    Object.keys(intent).some(
+      (k) => !['event', 'duration', 'seed', 'treatment', 'blocking', 'performance', 'rhythm', 'accent'].includes(k),
+    )
   )
-    throw Error('cinematic takes event, duration, seed, treatment, blocking and performance');
+    throw Error('cinematic takes event, duration, seed, treatment, blocking, performance, rhythm and accent');
   const { event, duration = 8, seed = 0, treatment = 'classic' } = intent;
+  const { rhythm = 'classic', accent } = intent;
+  if (rhythm !== 'classic' && (typeof rhythm !== 'string' || !Object.hasOwn(rhythms, rhythm)))
+    throw Error('unknown cinematic rhythm');
+  if (accent !== undefined && !['ink', 'hold'].includes(accent)) throw Error('cinematic accent takes ink or hold');
+  const minimum = intent.rhythm && !intent.blocking ? 2 : 4;
   if (typeof event !== 'string' || !Object.hasOwn(events, event))
     throw Error('cinematic event must be ' + Object.keys(events).join(', '));
   if (
     !['classic', 'intimidation', 'wonder'].includes(treatment) ||
     !Number.isInteger(seed) ||
     !Number.isFinite(duration) ||
-    duration < 4 ||
+    duration < minimum ||
     duration > 60
   )
-    throw Error('cinematic needs 4–60 seconds, integer seed and classic, intimidation or wonder');
+    throw Error('cinematic needs ' + minimum + '–60 seconds, integer seed and classic, intimidation or wonder');
   if (!cast.length || new Set(cast).size !== cast.length || (event === 'boss-entrance' && cast.length < 2))
     throw Error('cinematic needs distinct cast members and a second character for boss-entrance');
   if (intent.blocking !== undefined && (typeof intent.blocking !== 'boolean' || (intent.blocking && cast.length < 2)))
@@ -44,15 +52,35 @@ export function direct(intent, cast) {
   const dice = streamOf(seed, 'director', event);
   const side = dice() < 0.5 ? -1 : 1;
   const times = cutTimes(sequence, duration, seed, event);
+  if (rhythm !== 'classic') {
+    const jitter = streamOf(seed, 'rhythm', event);
+    rhythms[rhythm].forEach((fraction, i) => {
+      times[i + 1] = Math.round((fraction + (jitter() - 0.5) * 0.05) * duration * 1000);
+    });
+  }
   const reveal = treatment === 'intimidation' ? 'low' : treatment === 'wonder' ? 'profile' : feature;
-  const frames = [dice() < 0.5 ? 'wide' : 'corner', reveal === 'over' && target === pov ? 'close' : reveal, resolve];
+  const frames =
+    rhythm === 'withhold'
+      ? ['profile', 'close', 'low']
+      : [dice() < 0.5 ? 'wide' : 'corner', reveal === 'over' && target === pov ? 'close' : reveal, resolve];
+  // A shared action needs both silhouettes. A single low angle can hide the partner behind the lead.
+  const paired =
+    intent.rhythm && rhythm !== 'withhold' && cast.length > 1 && ['boss-entrance', 'transformation'].includes(event);
+  if (paired) {
+    frames[1] = treatment === 'wonder' ? 'two' : 'low';
+    frames[2] = treatment === 'classic' ? 'close' : 'profile';
+  }
   return frames.map((frame, i) => {
     const on =
-      i === 0 || frame === 'wide'
-        ? cast.slice()
-        : frame === 'over'
-          ? [target, pov]
-          : [i === 1 || event === 'transformation' ? target : pov];
+      rhythm === 'withhold'
+        ? [pov]
+        : paired && i === 1
+          ? [pov, target]
+          : i === 0 || frame === 'wide'
+            ? cast.slice()
+            : frame === 'over'
+              ? [target, pov]
+              : [i === 1 || event === 'transformation' ? target : pov];
     const fov = Math.round((frame === 'close' ? 39 : frame === 'wide' ? 58 : 49) + dice() * 8);
     return {
       shot: {

@@ -207,3 +207,33 @@ In a film order the first actor watches the second walk to a mark and turn towar
 Add `"performance": true` to the cinematic object for a seeded delivery, or choose `"restrained"` or `"expressive"` explicitly. With the same seed, changing delivery keeps the framing choices and cut times. A victory can be a bow answered with a nod or a cheer answered with applause. The transformation keeps focus on the changing character. Supply the transformation effect separately.
 
 In the studio, performance adds face beats and rig gestures to silent scenes. Combined with blocking, it trades part of the final hold for a pause before moving. Spoken scripts retain their own performances. In a live game, figures with compatible clips follow the scene clock without dialogue. Walking takes priority, and skipping clears the take. A shared figure uses the first cast member's take. Faces require a figure with face tracks.
+
+### Direct a sequence with dramaturgy
+
+Use the existing `forge_motion` film order. Add `dramaturgy` to turn notes-only events into timed silent scenes with editable coverage. Omit it to keep the ordinary unwritten drafts. For example, try this order with the same cast and different arcs.
+
+```json
+{
+  "film": {
+    "order": {
+      "cast": { "ana": {}, "ben": {} },
+      "dramaturgy": { "arc": "suspense", "duration": 15, "seed": 22 },
+      "events": [
+        { "id": "intent", "notes": "Ana waits.", "moment": { "opens": "visitor" } },
+        { "id": "anticipation", "notes": "Stay with Ana.", "moment": { "delays": "visitor", "withhold": true } },
+        { "id": "reveal", "notes": "Ben appears.", "moment": { "resolves": "visitor", "importance": 1 } },
+        { "id": "reaction", "notes": "Ana reacts." }
+      ]
+    }
+  }
+}
+```
+
+- Choose `escalation` (default), `explosive`, `suspense`, `heroic`, `comedy` or `sakuga`. Supply an integer seed for reproducible alternatives. The default is 0. An agent can pick a fresh seed per order and keep it for revisions.
+- Use 1–128 events. Total planned seconds default to six per event. Allow 2–60 per event, or 4–60 when requesting `blocking: true` for staged approaches. Performance defaults to automatic intensity. Choose false, "restrained" or "expressive" to override.
+- An event's `moment.type` may be intent, anticipation, commitment, release, transit, interruption, contact, reveal, reversal, reaction, consequence or resolution. An exact event ID supplies the type. Otherwise the planner uses position. Notes describe the desired action for collaborators. Supply actual choreography separately.
+- Name one question or a list in `opens`, `delays` and `resolves`. A question must already be open before a delay or resolution. Unresolved endings get advice. Use `withhold` to frame the first performer throughout a scene. Check the background for spoilers. Set `importance` from 0 to 1 to influence emphasis.
+- Inspect `dramaturgy.beats` and the film book. Each beat has an onset `at`, planned film time `cue` at the feature shot's centre, `seconds`, pending questions, a share of 100 emphasis points, and a proposed cinematic direction. The sakuga peak adds native inserts and a hold. Set `impactFrames: false` to omit the ink frame. Check native film or contact frames for these effects.
+- Revise through the film's existing patch operation, for example set `/order/dramaturgy/arc` or `/order/events/1/moment/withhold`. An event supplied with a script or cinematic keeps it. Editing the generated script, marks or cinematic by hand also protects that scene from reflow. Authored timing and changes in edit order can shift playback away from planned cues. Check the studio advice and review changed boards.
+
+Run `node scripts/drama-preview.mjs study --still` from control for a contact comparison. Omit `--still` for 360 numbered frames at 24 fps plus data.json. The study uses the native camera plans with the same hand-keyed dummy poses across five edits.

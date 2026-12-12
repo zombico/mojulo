@@ -109,3 +109,18 @@ describe("forge_motion's film", () => {
     await expect(film({ ref: out.ref, run: 'cinema' })).rejects.toThrow(/storyboard \| animatic \| film \| blender/);
   });
 });
+
+it('directs and revises moments through the existing film order and book', async () => {
+  const order = { cast: { ana: {}, ben: {} }, events: [
+    { id: 'intent', notes: 'Ana waits.', moment: { opens: 'visitor' } },
+    { id: 'reveal', notes: 'Ben appears.', moment: { resolves: 'visitor' } },
+  ], dramaturgy: { arc: 'sakuga', duration: 6, seed: 55 } };
+  const a = await film({ order });
+  expect(a.departments.some(d => d.id === 'dramaturgy')).toBe(true);
+  expect(a.scenes.map(s => s.shots)).toEqual([3, 3]);
+  expect(String(await filmBook(SketchRepository.getByRef(a.ref)))).toContain('pending visitor');
+  const b = await film({ ref: a.ref, patch: [{ op: 'set', path: '/order/events/0/moment/withhold', value: true }] });
+  expect(b.scenes[0].stamp).not.toEqual(a.scenes[0].stamp);
+  expect(b.scenes[1].stamp).toEqual(a.scenes[1].stamp);
+  expect(b.dramaturgy.beats[0].cinematic.rhythm).toEqual('withhold');
+});

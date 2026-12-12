@@ -395,3 +395,23 @@ export function dummyFaces(points, state, height, fill = '#ff9741') {
   }
   return faces;
 }
+
+// Interpolate torso and arms with planted feet, retaining the source bone lengths.
+export function tweenUpperBody(a, b, u) {
+  const mix = (p, q) => p.map((x, i) => x * (1 - u) + q[i] * u);
+  const out = { ...a };
+  const sub = (p, q) => p.map((x, i) => x - q[i]);
+  for (const chain of [chains[0], ...chains.filter((c) => c[0].endsWith('Arm')).map((c) => ['chest', ...c])]) {
+    for (let i = 1; i < chain.length; i++) {
+      const p = chain[i - 1],
+        q = chain[i],
+        v = sub(a[q], a[p]),
+        w = sub(b[q], b[p]);
+      const d = mix(v, w),
+        length = Math.hypot(...d),
+        scale = length > 1e-8 ? Math.hypot(...v) / length : 0;
+      out[q] = out[p].map((x, i) => x + (scale ? d[i] * scale : v[i]));
+    }
+  }
+  return out;
+}

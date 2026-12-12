@@ -21,6 +21,7 @@ export function filmBookHtml({ film, readout, boards = {} }) {
     const S = film.scenes.find((x) => x.id === s.id), B = boards[s.id];
     const parts = Object.keys(S.cast).map((w) => w.toUpperCase()).join(', ');
     return `<section class="scene" id="scene-${esc(s.id)}">
+${s.drama ? `<p class="meta">${esc(R.dramaturgy.arc)} · ${esc(s.drama.type)} · ${s.drama.emphasis}% emphasis${s.drama.major ? ' · peak' : ''} · planned ${s.drama.seconds}s · cue at ${s.drama.cue}s · ${s.drama.authored ? 'authored override' : esc(s.drama.cinematic.rhythm + ' · ' + s.drama.cinematic.treatment)}${s.drama.pending.length ? ' · pending ' + esc(s.drama.pending.join(', ')) : ''}</p>` : ''}
 <h3>${esc(s.id)} <span class="badge ${esc(s.board)}">${s.board === 'approved' ? 'board approved' : s.board === 'stale' ? 'changed since approved' : 'board not approved'}</span></h3>
 <p class="meta">${s.unwritten ? 'not written yet' : s.error ? 'does not play' : `${s.seconds.toFixed(1)} s · ${s.shots} shot${s.shots === 1 ? '' : 's'} · ${s.lines} line${s.lines === 1 ? '' : 's'}${s.recorded ? ` (${s.recorded} recorded)` : ''}${s.dubs ? ` · dubbed: ${s.dubs.join(', ')}` : ''}`} · ${esc(parts)}${s.place ? ` · on ${esc(s.place.title ?? s.place.world)}` : S.set ? ` · set ${esc(S.set)}` : ''}</p>
 ${s.render ? `<p class="meta">Blender (${esc(s.render.preset)}): ${s.render.done} of ${s.render.frames} frames${s.render.encoded ? ` · encoded ${esc(s.render.encoded)}` : ''}</p>` : ''}

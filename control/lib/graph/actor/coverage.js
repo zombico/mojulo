@@ -23,6 +23,7 @@
  * Pure and deterministic.
  */
 
+import { cinemaPlan } from '../shoot/cinema.js';
 import { direct } from '../shoot/director.js';
 import { cameraStyleOf, cameraStyleErrors } from './camera-styles.js';
 import { solveFraming } from '../shoot/framing.js';
@@ -220,6 +221,13 @@ export function coverScene(S, opts = {}) {
       cameras.push({ id, name: shot.frame, type: 'two_node', film_mm: FILM, path: 'linear', keys });
       shots.push({ name: shot.frame + ' on ' + shot.on.join(', '), camera: id, span: [t, end], ...(opts.grain > 1 ? { grain: opts.grain } : {}) });
       t = end;
+    }
+    const { accent, seed = 0 } = opts.cinematic;
+    if (accent) {
+      const [start, end] = shots[1].span;
+      const cinema = cinemaPlan({ seed: seed >>> 0, style: 'graphic', sakuga: { impactFrames: accent === 'ink' },
+        events: [{ at: (start + end) / 2, point: cameras[1].keys[0].poi }] });
+      return { fps: 24, cameras, shots, cinema };
     }
     return { fps: 24, cameras, shots };
   }

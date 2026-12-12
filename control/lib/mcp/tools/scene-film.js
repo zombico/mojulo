@@ -832,6 +832,12 @@ export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 
   if (Array.isArray(world.walkers) && world.walkers.some((w) => w?.follow)) world.walkers = world.walkers.filter((w) => !w?.follow);
   const html = emitThreeWorld({ ...world, figures, inline: true, capture: true, walk: false });
   const shot = nativeShots(S, coverage, { fps, aspect: width / height, units, floor, lift, clock });
+  const finish = async (png, index) => {
+    if (!shot.editorial) return png;
+    const { worldFraming: w, roll, world_t, sakuga } = shot.editorial[index];
+    const { cinemaPNG } = await import('@/lib/motion/cinema-pass.js');
+    return cinemaPNG(png, coverage.cinema, { pos: w.cameraPosition, look: w.lookAt, hfov: w.horizontalFov, roll }, world_t, sakuga);
+  };
   // (the CONTACT SHEET instead of the film: each cut's start, middle and end shot on the same page, laid a row a shot
   //  with the frame read under it, motion/contact-sheet.js; seconds where the take is minutes)
   if (contact) {
@@ -847,6 +853,8 @@ export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 
     const pageFile = path.join(dir, 'contact-page.html');
     try {
       const { pngs } = await renderWorldFrames(html, specs, { width, height, timeoutMs: 1_800_000, file: pageFile });
+      const indices = rows.flatMap(r => r.frames.map(x => x.f));
+      if (shot.editorial) for (const [i, f] of indices.entries()) pngs[i] = await finish(pngs[i], f);
       writeFileSync(path.join(dir, 'contact.png'), await composeContactSheet(rows, pngs, { width, height }));
     } finally { rmSync(pageFile, { force: true }); }
     clockOf(`contact (${specs.length} frames)`, t0);
@@ -861,7 +869,7 @@ export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 
   else { rmSync(frames, { recursive: true, force: true }); mkdirSync(frames, { recursive: true }); writeFileSync(takeFile, JSON.stringify({ take })); }
   const had = done;
   try {
-    if (done < shot.frames) done += (await renderWorldFrames(html, shot.specs.slice(done), { width, height, timeoutMs: 1_800_000, file: pageFile, ...(Number.isFinite(budgetMs) ? { budgetMs: Math.max(0, budgetMs) } : {}), sink: (png, i) => writeFileSync(path.join(frames, `f_${pad(had + i)}.png`), png) })).frames;
+    if (done < shot.frames) done += (await renderWorldFrames(html, shot.specs.slice(done), { width, height, timeoutMs: 1_800_000, file: pageFile, ...(Number.isFinite(budgetMs) ? { budgetMs: Math.max(0, budgetMs) } : {}), sink: async (png, i) => writeFileSync(path.join(frames, `f_${pad(had + i)}.png`), await finish(png, had + i)) })).frames;
     clockOf(`frames (${done - had}${had ? ` after ${had} kept` : ''}, a page of ${(html.length / 1e6).toFixed(0)} MB)`, t0);
     if (done < shot.frames) { rmSync(pageFile, { force: true }); return { pending: { frames: done, of: shot.frames }, cast, advice, took }; }
     t0 = Date.now();

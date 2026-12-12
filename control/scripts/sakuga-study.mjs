@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { scoutShots } from '../lib/graph/shoot/scout.js';
 import { pairAt } from '../lib/graph/shoot/fight.js';
-import { chains, dummyFaces, placed } from '../lib/graph/shoot/action-pose.js';
+import { chains, dummyFaces, placed, tweenUpperBody as tween } from '../lib/graph/shoot/action-pose.js';
 import { boardFrame } from '../lib/graph/shoot/scout-board.js';
 import { normalizeShoot } from '../lib/graph/shoot/plan.js';
 import { sampleProgram } from '../lib/graph/shoot/sample.js';
@@ -20,25 +20,6 @@ const subjects = new Map(
 const ctx = { subjects, faces: [], aspect: 16 / 9 };
 const opts = { preset: 'fight', on: 'A', against: 'B' };
 const cast = [0, 1, 2].map((i) => pairAt(opts, ctx, i, 0).actors);
-// Rotate segment directions between staging marks and preserve lengths.
-// The two performers change pose at offset times. Feet remain planted.
-function tween(a, b, u) {
-  const mix = (p, q) => p.map((x, i) => x * (1 - u) + q[i] * u);
-  const out = { ...a };
-  const sub = (p, q) => p.map((x, i) => x - q[i]);
-  for (const chain of [chains[0], ...chains.filter((c) => c[0].endsWith('Arm')).map((c) => ['chest', ...c])]) {
-    for (let i = 1; i < chain.length; i++) {
-      const p = chain[i - 1],
-        q = chain[i],
-        v = sub(a[q], a[p]),
-        w = sub(b[q], b[p]);
-      const d = mix(v, w),
-        scale = Math.hypot(...v) / Math.hypot(...d);
-      out[q] = out[p].map((x, i) => x + d[i] * scale);
-    }
-  }
-  return out;
-}
 const smooth = (u) => {
   u = Math.min(1, Math.max(0, u));
   return u * u * (3 - 2 * u);
