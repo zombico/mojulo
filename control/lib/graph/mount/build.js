@@ -4,6 +4,7 @@
  * coupling's constant, the standing loads and pastern slopes), and the share of the weight each pair carries from where
  * the hooves stand about the centre of mass. Pure and deterministic; the same card and register give the same build.
  */
+import { breedOf } from './breeds.js';
 import { MOUNTS, REGISTERS } from './cards.js';
 import { MECHANICS, REFERENCE_HORSE } from './reference.js';
 import { solveFore, solveHind, hoofOnGround, swingAngle, dir, sub, mul, add } from './limb.js';
@@ -39,15 +40,23 @@ export function standOn(B, pair, g, F, eta, solveTo, cannon0 = -Math.PI / 2) {
   return { distal: d, solve: solveTo(d.F) };
 }
 
-export function resolveMount(word = 'horse', { register = 'realistic' } = {}) {
+export function resolveMount(word = 'horse', { register = 'realistic', breed } = {}) {
   const card = MOUNTS[word];
   if (!card) throw new Error(`mount: '${word}' is not one of ${Object.keys(MOUNTS).join(', ')}`);
-  const R = REGISTERS[register];
+  const profile = breedOf(breed), baseRegister = REGISTERS[register];
+  const R = profile && baseRegister ? {
+    ...Object.fromEntries(['leg', 'neck', 'head', 'ear', 'hoof'].map((key) => [key, baseRegister[key] * profile[key]])),
+    motion: { ...baseRegister.motion, lift: baseRegister.motion.lift * profile.lift },
+  } : baseRegister;
   if (!R) throw new Error(`mount: register '${register}' is not one of ${Object.keys(REGISTERS).join(', ')}`);
   const lg = R.leg, dz = (lg - 1) * card.trunk.hip[1];
   const T = Object.fromEntries(Object.entries(card.trunk).filter(([k]) => k !== 'neck').map(([k, p]) => [k, [p[0], p[1] + dz]]));
   const base = [card.trunk.neck[0][0], card.trunk.neck[0][1] + dz];
   T.neck = card.trunk.neck.map((p) => add(base, mul(sub([p[0], p[1] + dz], base), R.neck)));
+  if (profile) T.neck = T.neck.map(([y, z], i) => {
+    const rise = profile.rise * i / (T.neck.length - 1);
+    return [y - rise * .65, z + rise];
+  });
   const fore = { ...card.fore, humerus: card.fore.humerus * lg, radius: card.fore.radius * lg, cannon: card.fore.cannon * lg, pastern: card.fore.pastern * lg };
   const hind = { ...card.hind, femur: card.hind.femur * lg, tibia: card.hind.tibia * lg, cannon: card.hind.cannon * lg, pastern: card.hind.pastern * lg };
   const hs = lg * R.hoof;
@@ -58,7 +67,7 @@ export function resolveMount(word = 'horse', { register = 'realistic' } = {}) {
   const share = { fore: -hind.hoofY / (fore.hoofY - hind.hoofY) };
   share.hind = 1 - share.fore;
 
-  const B = { word, register, card, motion: R.motion, trunk: T, fore, hind, hoof, scapula: scap, head, tail: card.tail, sockets: card.sockets, share };
+  const B = { ...(profile ? { breed, profile } : {}), word, register, card, motion: R.motion, trunk: T, fore, hind, hoof, scapula: scap, head, tail: card.tail, sockets: profile ? { ...card.sockets, saddle: add(card.sockets.saddle, [0, dz]) } : card.sockets, share };
   B.hip = T.hip[1];                                              // the leg of dynamic similarity
   B.scale = B.hip / REFERENCE_HORSE.hip;
   B.foreL = { b: scap.length * (1 - scap.pivot), top: scap.length * scap.pivot, humerus: fore.humerus, radius: fore.radius, cannon: fore.cannon };

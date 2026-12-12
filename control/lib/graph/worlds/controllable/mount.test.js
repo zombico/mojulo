@@ -226,3 +226,12 @@ describe('a horse ridden from the start', () => {
     expect(st.byId.grey.calledBy).toBe('hero');
   });
 });
+
+it('plays the selected build’s rider track at the horse’s phase in a mixed stable', () => {
+  const st = world(), h = st.byId.bay;
+  h.mount.riderPrefix = 'thoroughbred_';
+  getOn(st);
+  run(st, 3, { forward: 1 });
+  expect(st.byId.hero.locomotion).toBe('thoroughbred_' + h.locomotion);
+  expect(st.byId.hero.gaitPhase).toBe(h.gaitPhase);
+});

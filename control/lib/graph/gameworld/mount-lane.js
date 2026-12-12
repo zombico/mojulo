@@ -14,6 +14,7 @@
  *
  * Pure. Its page (practice-room-page.js mountLaneHtml) sets each gait's speed and the jump's clearance beside the live ones.
  */
+import { breedOf } from '../mount/breeds.js';
 import { feelRule } from './feel/lower.js';
 import { playerWorld } from '../playscape/player.js';
 import { sfxSound } from '../sfx-shelf/resolve.js';
@@ -48,7 +49,8 @@ function laneGround() {
 export function mountLane(G, { refs = {}, cast = 'male', coat = null, sound = 'realistic' } = {}) {
   const own = typeof refs.hero === 'string';
   // (the game's horse: its first mount's coat, else a bay)
-  const coatOf = coat ?? (Array.isArray(G.mounts) ? G.mounts[0]?.coat : null) ?? 'bay';
+  const breed = Array.isArray(G.mounts) ? G.mounts[0]?.breed : undefined;
+  const coatOf = coat ?? (Array.isArray(G.mounts) ? G.mounts[0]?.coat : null) ?? breedOf(breed)?.coat ?? 'bay';
   const P = playerWorld({ heroRef: own ? refs.hero : 'stand-in', id: 'hero', title: 'mount lane', controls: LANE_LEGEND, ...(G.feel != null ? { rule: feelRule(G.feel) } : {}) });
   const { heroRef: _r, ...lib } = P.figures.hero;
   const figures = { hero: own ? { ...lib, heroRef: refs.hero } : { ...lib, hero: { cast } } };
@@ -64,7 +66,7 @@ export function mountLane(G, { refs = {}, cast = 'male', coat = null, sound = 'r
   const manifest = {
     kind: 'controllable', title: `Mount lane · ${G.name ?? G.id ?? 'game'}`, bg: '#a9c0cf', faces, colliders, figures,
     entities: [{ ...e0, transform: { pos: LANE_START.hero.slice(), heading: Math.PI / 2 } }], camera: P.camera,
-    mounts: [{ at: LANE_START.horse.slice(0, 2), heading: Math.PI / 2, coat: coatOf }], ...(audio ? { audio } : {}), events: { ...(P.events ?? {}) },
+    mounts: [{ at: LANE_START.horse.slice(0, 2), heading: Math.PI / 2, ...(breed ? { breed } : {}), coat: coatOf }], ...(audio ? { audio } : {}), events: { ...(P.events ?? {}) },
   };
   return { manifest, coat: coatOf, fences: FENCES.map((f) => f.slice()), start: { hero: LANE_START.hero.slice(), horse: LANE_START.horse.slice() } };
 }

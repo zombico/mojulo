@@ -62,12 +62,12 @@ export function hairGuides(B) {
   const S = standPose(B), bn = S.bones, k = B.scale, out = [];
   const { crestAt, crestUp, neckBone } = neckCrest(B, S);
   // THE MANE: along the crest, falling to the off side and down, longest at mid-neck
-  const NM = 16;
+  const NM = 16, [start, end] = B.profile?.maneRange ?? [.04, .98];
   for (let i = 0; i < NM; i++) {
-    const t = 0.04 + 0.94 * i / (NM - 1), tan = unit(sub(crestAt(Math.min(1, t + 0.01)), crestAt(Math.max(0, t - 0.01))));
+    const t = start + (end - start) * i / (NM - 1), tan = unit(sub(crestAt(Math.min(1, t + 0.01)), crestAt(Math.max(0, t - 0.01))));
     // (rooted just to the off side of the crest's ridge, falling down the neck's side: a mane lies, it does not stand)
     out.push({ id: `mane${i}`, kind: 'mane', bone: neckBone(t), root: add(crestAt(t), [0.02 * k, 0, 0]), outward: unit(add(crestUp, [0.35, 0, 0])), dir: unit([0.42, 0, -0.91]),
-      side: tan, len: (0.16 + 0.11 * Math.sin(Math.PI * t)) * k, width: 0.045 * k, cards: [], flow: MANE_FLOWS.findIndex(([a, b]) => i >= a && i <= b) });
+      side: tan, len: (0.16 + 0.11 * Math.sin(Math.PI * t)) * k * (B.profile?.mane ?? 1), width: 0.045 * k, cards: [], flow: MANE_FLOWS.findIndex(([a, b]) => i >= a && i <= b) });
   }
   // THE FORELOCK: between the ears, over the forehead
   const hd = bn.head, hdir = unit(sub(hd.tail, hd.head)), face = unit(cross([1, 0, 0], hdir)), hh = len(sub(hd.tail, hd.head)) / 0.6;

@@ -309,7 +309,7 @@ export function buildMount(E) {
       const M = h.mount;
       if (p.mountPhase === 'mount') {
         p.mountT += dt; const u = p.mountT / M.mount.s;
-        h.mountU = Math.min(1, u); carry(p, h); if (M.mount.clip) p.locomotion = M.mount.clip; p.gaitPhase = Math.min(0.999, u);
+        h.mountU = Math.min(1, u); carry(p, h); if (M.mount.clip) p.locomotion = (M.riderPrefix || '') + M.mount.clip; p.gaitPhase = Math.min(0.999, u);
         if (u >= 1) {
           // on: the horse is the pilot now
           p.mountPhase = 'ride'; h.mountClip = null; h.mountU = 0; h.gaitIx = 0; h.speed = 0;
@@ -317,10 +317,10 @@ export function buildMount(E) {
           event(state, { type: 'mounted', rider: p.id, mount: h.id });
         }
       } else if (p.mountPhase === 'ride') {
-        carry(p, h); p.locomotion = h.locomotion; p.gaitPhase = h.gaitPhase;
+        carry(p, h); p.locomotion = (M.riderPrefix || '') + h.locomotion; p.gaitPhase = h.gaitPhase;
       } else if (p.mountPhase === 'dismount') {
         p.mountT += dt; const u = p.mountT / M.dismount.s;
-        h.mountU = Math.min(1, u); carry(p, h); if (M.dismount.clip) p.locomotion = M.dismount.clip; p.gaitPhase = Math.min(0.999, u);
+        h.mountU = Math.min(1, u); carry(p, h); if (M.dismount.clip) p.locomotion = (M.riderPrefix || '') + M.dismount.clip; p.gaitPhase = Math.min(0.999, u);
         if (u >= 1) {
           // off: set down where the clip leaves the rider, its own rule back, the pilot again
           const at = local(h, M.dismount.stand || M.stand);

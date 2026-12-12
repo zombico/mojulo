@@ -5,7 +5,7 @@
  * the character's own rig to this horse's saddle, irons and bit, rider.js), each clip of the same name on both, played
  * together at the same phase by the runtime.
  *
- *   mountRide({ R, dz }, { register, coats, cells, fps }) → { figure, figures, clips, rule, mount }
+ *   mountRide({ R, dz }, { register, breed, coats, cells, fps }) → { figure, figures, clips, rule, mount }
  *     figure  the horse's page figure (`figures`: one a coat, the same body and clips in each coat's colours) (a skinned rig: `skin`, the page binds one mesh to its bones), its clips the
  *             runtime's names: loose `idle` (no carriage, the reins on the neck) and ridden ride_idle, ride_walk,
  *             ride_trot, ride_canter, ride_gallop, ride_back, ride_jump, mount, dismount (the ridden head carriage, the
@@ -21,6 +21,7 @@
  * The jump in a game is the jump's own take-off to its landing (the approach and the canter away are the runtime's: it
  * is asked for at a trot or faster and carried at the canter's speed). Everything in place: the runtime moves the body.
  */
+import { breedOf } from './breeds.js';
 import { resolveMount } from './build.js';
 import { bodyMesh } from './body.js';
 import { mountClips, mountPack } from './export.js';
@@ -38,6 +39,11 @@ export const LOOSE_CLIPS = Object.freeze({ idle: 'idle-breathe' });
 export const RIDE_GAITS = Object.freeze(['walk', 'trot', 'canter', 'gallop']);
 /** the page's keys a second, and the jump's window about its flight (seconds before take-off, after landing) */
 export const MOUNT_PAGE = Object.freeze({ fps: 15, cells: 52, stylizedCells: 58, jumpBefore: 0.45, jumpAfter: 0.5, light: [0.35, -0.55, 0.75], ambient: 0.55 });
+
+export function pageCells(B) {
+  const stylized = B.register === 'stylized';
+  return B.profile?.cells?.[stylized ? 1 : 0] ?? (stylized ? MOUNT_PAGE.stylizedCells : MOUNT_PAGE.cells);
+}
 
 const DEFAULT_CAL = Object.freeze({ leather: 0.35, out: 0.1, splay: 40 });
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
@@ -60,9 +66,9 @@ export function lowered(pose, dz) {
   return out;
 }
 
-export function mountRide(rider = null, { register = 'realistic', coat = 'bay', coats = [coat], cells = register === 'stylized' ? MOUNT_PAGE.stylizedCells : MOUNT_PAGE.cells, fps = MOUNT_PAGE.fps, seed = 3, markings = {} } = {}) {
-  const B = resolveMount('horse', { register });
-  const mesh = bodyMesh(B, { cells, gameDetail: true });
+export function mountRide(rider = null, { register = 'realistic', breed, coat = breedOf(breed)?.coat ?? 'bay', coats = [coat], cells, fps = MOUNT_PAGE.fps, seed = 3, markings = {} } = {}) {
+  const B = resolveMount('horse', { register, breed });
+  const mesh = bodyMesh(B, { cells: cells ?? pageCells(B), gameDetail: true });
   const stand = standPose(B), rest = boneFrames(B, stand), anchors = tackPieces(B, { reins: false }).anchors;
   // the clips: the ridden set (its jump the flight's window), the loose
   const ridden0 = rider ? mountClips(B, { names: [...new Set(Object.values(RIDDEN_CLIPS))], ridden: true, seed }) : {};
@@ -100,7 +106,7 @@ export function mountRide(rider = null, { register = 'realistic', coat = 'bay', 
       return reins.along(Object.fromEntries(['R', 'L'].map((S) => [S, neckHalves[S].map(({ p, bone }) => carryPoint(rest, f, bone, p))])));
     },
   } : null;
-  const packOf = (c, withClips) => ({ ...mountPack(B, { mesh, clips: withClips ? clips : {}, coat: c, markings, fps, tack: { reins: reins ? false : 'neck', stirrups: { length: cal.leather, out: cal.out } }, extra, shade: { dir: MOUNT_PAGE.light, ambient: MOUNT_PAGE.ambient } }), skin: true });
+  const packOf = (c, withClips) => ({ ...mountPack(B, { mesh, clips: withClips ? clips : {}, coat: c, markings: { ...B.profile?.markings, ...markings }, fps, tack: { reins: reins ? false : 'neck', stirrups: { length: cal.leather, out: cal.out } }, extra, shade: { dir: MOUNT_PAGE.light, ambient: MOUNT_PAGE.ambient } }), skin: true });
   // (each further coat the same body and clips in its own colours: its parts, the first's clips)
   const figure = packOf(coats[0], true), figures = { [coats[0]]: figure };
   for (const c of coats.slice(1)) figures[c] = { ...packOf(c, false), clips: figure.clips };

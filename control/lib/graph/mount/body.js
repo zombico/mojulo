@@ -114,18 +114,18 @@ export function bodyPrims(B, { hair = true } = {}) {
   const trunk = (bone, group = 'body') => ({ bone, group, set: 'trunk' });
 
   // THE TRUNK
-  const cz = T.com[1];
-  put(egg(W([-0.05, cz + 0.06 * k]), Y, X, [0.58 * k, 0.27 * k, 0.29 * k], trunk('spine2')));                // the barrel
-  put(egg(W([0.36, cz + 0.01 * k]), Y, X, [0.22 * k, 0.23 * k, 0.28 * k], trunk('spine3')));                 // the girth's depth
-  put(egg(W([0.60, cz - 0.02 * k]), Y, X, [0.14 * k, 0.18 * k, 0.17 * k], trunk('spine3')));                 // the breast
+  const cz = T.com[1], girth = B.profile?.girth ?? 1;
+  put(egg(W([-0.05, cz + 0.06 * k]), Y, X, [0.58 * k, 0.27 * k * girth, 0.29 * k], trunk('spine2')));                // the barrel
+  put(egg(W([0.36, cz + 0.01 * k]), Y, X, [0.22 * k, 0.23 * k * girth, 0.28 * k], trunk('spine3')));                 // the girth's depth
+  put(egg(W([0.60, cz - 0.02 * k]), Y, X, [0.14 * k, 0.18 * k * girth, 0.17 * k], trunk('spine3')));                 // the breast
   put(egg(W([T.withers[0] - 0.06, T.withers[1] - 0.13 * k]), Y, X, [0.27 * k, 0.11 * k, 0.13 * k], trunk('spine3')));   // the withers
   put(egg(W([-0.24, T.loin[1] - 0.14 * k]), Y, X, [0.34 * k, 0.24 * k, 0.14 * k], trunk('spine1')));         // the back and loin
   put(egg(W([T.croup[0] - 0.02, T.croup[1] - 0.18 * k]), Y, X, [0.29 * k, 0.25 * k, 0.18 * k], trunk('spine0')));       // the croup
-  put(egg(W([-0.02, cz - 0.10 * k]), Y, X, [0.40 * k, 0.24 * k, 0.15 * k], trunk('spine2')));                // the belly
+  put(egg(W([-0.02, cz - 0.10 * k]), Y, X, [0.40 * k, 0.24 * k * girth, 0.15 * k * girth], trunk('spine2')));                // the belly
   for (const s of [1, -1]) {
     const side = s > 0 ? 'R' : 'L';
     put(egg(W([T.lumbosacral[0] - 0.06, T.lumbosacral[1] - 0.03 * k], s * 0.22 * k), Y, X, [0.08 * k, 0.07 * k, 0.07 * k], trunk('spine0')));   // the point of the hip
-    put(egg(W([T.hip[0] - 0.05, T.hip[1] - 0.10 * k], s * 0.14 * k), Y, X, [0.27 * k, 0.12 * k, 0.28 * k], trunk('spine0')));   // the quarters
+    put(egg(W([T.hip[0] - 0.05, T.hip[1] - 0.10 * k], s * 0.14 * k), Y, X, [0.27 * k, 0.12 * k * girth, 0.28 * k], trunk('spine0')));   // the quarters
     put(eggAlong(W(T.buttock, s * 0.10 * k), W([T.buttock[0] + 0.14 * k, T.buttock[1] - 0.40 * k], s * 0.12 * k), 0, 1, 0.10 * k, 0.12 * k, X, { ...trunk(`femur${side}`), span: ['spine0', `tibia${side}`] }));   // the buttock: the hamstrings, the pelvis to the gaskin
     // THE FOREHAND: the scapula's muscles over the blade, the triceps in the angle behind the shoulder, the elbow's point
     const sc = bn[`scapula${side}`], hu = bn[`humerus${side}`];
@@ -147,7 +147,7 @@ export function bodyPrims(B, { hair = true } = {}) {
   const NS = 7, neckBone = (t) => `neck${Math.min(4, Math.floor(t * 5))}`, poleBone = (t) => (t < 0 ? 'spine3' : t > 1 ? 'head' : neckBone(t));
   const ctr = (t) => mul(add(crestAt(t), lerp3(under0, under1, t)), 0.5);
   const depth = (t) => len(sub(crestAt(t), lerp3(under0, under1, t))) / 2;
-  const width = (t) => (NECK_SHAPE.base + (NECK_SHAPE.throat - NECK_SHAPE.base) * t) * k;
+  const width = (t) => (NECK_SHAPE.base + (NECK_SHAPE.throat - NECK_SHAPE.base) * t) * k * (B.profile?.crest ?? 1);
   for (let i = 0; i < NS; i++) {
     const t0 = i / NS, t1 = (i + 1) / NS, tm = (t0 + t1) / 2;
     // (each a span between the bones at its two ends, the base's from the withers: the neck bends along its masses and
@@ -213,6 +213,10 @@ export function bodyPrims(B, { hair = true } = {}) {
       put(eggAlong(can.head, can.tail, 0, 1, 0.034 * k, 0.042 * k, X, L(cb, 'points'), [0, -0.008 * k, 0], 1.08));   // the cannon
       put(egg(add(can.tail, [0, -0.01 * k, 0]), Z, X, [0.05 * k, 0.046 * k, 0.05 * k], L(cb, 'points')));             // the fetlock
       put(cone(pas.head, pas.tail, 0.036 * k, 0.034 * k, L(pb, 'points')));                                          // the pastern
+      if (B.profile?.feather) {
+        const r = B.profile.feather;
+        put(cone(can.tail, pas.tail, .05 * k, (.045 + .037 * r) * k, L(pb, 'points')));
+      }
       // the hoof: a cone flared from the coronet to the sole, along the pastern's line, cut flat at the ground
       const hs = B.hoof.toe - B.hoof.heel, axis = unit(sub(pas.tail, pas.head)), top = add(pas.tail, mul(axis, -0.03 * k));   // the coronet
       const bottom = add(top, mul(axis, (top[2] - 0.004) / Math.max(0.3, -axis[2])));

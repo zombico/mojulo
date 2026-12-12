@@ -40,7 +40,7 @@ const MIRROR = { LF: 'RF', RF: 'LF', LH: 'RH', RH: 'LH' };
 export function strideOf(B, gait, speed) {
   const spec = GAITS[gait];
   if (!spec) throw new Error(`mount: gait '${gait}' is not one of ${Object.keys(GAITS).join(', ')}`);
-  const v = speed ?? spec.preferred * Math.sqrt(B.scale);
+  const v = speed ?? spec.preferred * Math.sqrt(B.scale) * (gait === 'gallop' ? B.profile?.pace ?? 1 : 1);
   const vRef = v / Math.sqrt(B.scale);
   const f = (spec.f[0] + spec.f[1] * Math.abs(vRef)) / Math.sqrt(B.scale);
   const duty = spec.duty[0] + spec.duty[1] * Math.abs(vRef);

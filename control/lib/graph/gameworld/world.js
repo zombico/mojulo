@@ -112,7 +112,7 @@
  *                                         // laid on every level as `grade`
  *     battles?: { party?, packs?, per?, boss?, foe?, … },   // party battles on the trails, the party carried (battles.js)
  *     minigames?: true | false | [{ game, … }],   // the games inside the game, kept on the trails (minigames.js)
- *     mounts?: 2 | [{ coat?, at?, heading? }],     // horses on each walking level, beside the spawn (or `at`): the hero gets on
+ *     mounts?: 2 | [{ breed?, coat?, at?, heading? }],     // horses on each walking level, beside the spawn (or `at`): the hero gets on
  *                                                  // with interact, rides them (W/S, A/D, Space jumps) and gets off
  *                                                  // (worlds/mount-units.js; the runtime's worlds/controllable/mount.js)
  *     roll?: true | { cover?, items? },    // its levels roll: a seed picks what is on them each time (game/roll.js). Each
