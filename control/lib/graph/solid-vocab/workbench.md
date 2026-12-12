@@ -18,13 +18,14 @@ Mint a measured OBJECT study — the object-scale sibling of the traversable cit
 - `fields` — CUTS, pockets, bores, blended masses and organic detail, composed in FIELD SPACE (add / subtract / intersect / stroke / displace) and polygonized once: a flange with a bolt circle bored through it, a socket, a pebble. The one monomer that can take material AWAY.
 - `drapes` — a hanging cloth SHEET with real folds and sag (cape, robe, banner) — a two-sided open sheet, not a thin flat extrude.
 - `reliefs` — a 2D outline (an SVG path or font text) RAISED off a base into bevelled geometry (additive emboss, never a cut): nameplates, wordmarks, a seal struck onto a lathe disc.
+- `signboards` — physical signs, billboards, shop fascias and wayfinding panels with editable lettering and mounts.
 - `shells` — parametric POLYHEDRA (the five platonics, the truncated icosahedron, geodesics), optionally with per-face OPERATIONS: a geodesic dome, a d20, a soccer-ball shell, a faceted housing with inset panels and ports. The one monomer whose identity is its face LAYOUT rather than a swept profile.
 
 The substrate stores ONLY the monomer recipe (`manifest.kind === 'workbench'`, no geometry) and regenerates the object deterministically on render: a traversable three.js World at `/api/sketches/<ref>/world` (free orbit) plus preset CSS-3D shots at `/scene`. A recipe with no monomers at all is refused at mint; an unknown material name is refused; an object floating off the measured grid is flagged in `stats.warnings` (advisory, never gated).
 
 ## Spec shape
 
-`title`, `ref`, `folder_ref` are top-level mint params. Everything below lives in `spec`. Provide at least one monomer (any of `lathes` / `extrudes` / `sweeps` / `lofts` / `fields` / `drapes` / `reliefs` / `shells` / `frames` / `assembly`).
+`title`, `ref`, `folder_ref` are top-level mint params. Everything below lives in `spec`. Provide at least one monomer (any of `lathes` / `extrudes` / `sweeps` / `lofts` / `fields` / `drapes` / `reliefs` / `shells` / `frames` / `signboards` / `assembly`).
 
 **Size the ask** with `ask` in `spec`: `look` (it reads right), `fit` (true size and the print check, `measure_solid`), `function` (standard parts, strength, a bill of materials) or `engineered` (printed walls, coupons). The mint and `update_sketch` return `next`, the open steps capped at that rung; patch `/ask` to climb. Without `ask`, `next` appears once the recipe is meant to be made: frames, a fabricate plan, a strength spec, or mm units off a `build`.
 
@@ -42,6 +43,7 @@ The substrate stores ONLY the monomer recipe (`manifest.kind === 'workbench'`, n
   reliefs?:  [ { shape, size?, anchor, normal?, up?, style?, tint?, material? } ],
   shells?:   [ { solid, radius, center?, orient?, frequency?, tint?, material?,
                  group?, open?, ops? } ],
+  signboards?: [ { id?, use?, text?, detail?, style?, width?, height?, mount?, rise?, at?, yaw?, both?, layers? } ],
   frames?:   [ { members[], joints?, unit?, species?, finish?, tint?, cut?, figure?, seed?,
                  load?, explode?, teardown? } ],
   assembly?: { parts: [ { kind, height, profile | stations | terms, id?, on?, gap?, offset?,
@@ -76,6 +78,27 @@ That is a solid mug (a lathe is a body of revolution); a cup that holds coffee i
 shell with `wallThickness` (see Extrudes) or a lathe with a `fields` subtract for the bore.
 Both point spellings are accepted everywhere (`{x,y,z}` or `[x,y,z]`); the canonical form above
 is what the recipe stores.
+
+## Signboards
+
+Use `mint_solid` with `kind: "workbench"` and the following `spec` for two physical signs that share a design.
+
+```json
+{
+  "units": "cm",
+  "signboards": [
+    {"id":"west","style":"guide","text":"Central","detail":"Line 4","arrow":"left","width":240,"height":85,"mount":"pair","rise":170,"at":[-160,0,0]},
+    {"id":"east","use":"west","text":"Harbour","arrow":"right","at":[160,0,0]}
+  ]
+}
+```
+
+- An `id` lets a later board `use` its design and mount. Each board supplies its own position and rotation. Overrides replace whole fields, including `layers`. A patch such as `{"op":"set","id":"west","background":"#194282"}` updates all boards that inherit that colour.
+- Choose `style` from `plain` (default), `shop`, `warning`, `guide` and `poster`. Supply `text` and optional `detail`, each up to 48 Latin letters A–Z, digits and spaces. Lowercase becomes uppercase. Guides put detail above the destination and default to an upward arrow. Choose `arrow` from `up`, `up-right`, `right`, `down-right`, `down`, `down-left`, `left`, `up-left`. Posters take a `symbol` of `peak`, `citrus` or `wave`. Use six-digit hex for `background`, `ink` and `accent`.
+- `width` and `height` size the panel in host units (default 3 by 1). `mount` is `wall`, `post`, `pair` or `hanging`. `rise` is the support length below the panel, or above it for hanging. Wall panels have zero rise. Position `at:[x,y,z]` at bottom centre of the entire object. The face looks along −Y at `yaw:0`, +X at 90 degrees. Set `both:true` for readable lettering on the back.
+- To design artwork from scratch, omit text on a plain board and supply `layers`. Each has a `kind` of `rect`, `ellipse`, `text` or `arrow`, optional hex `fill` and `box:[left,bottom,width,height]` in fractions of the board. Later layers draw on top. For example, `{"kind":"text","text":"08","box":[0.1,0.2,0.8,0.6]}`. Limit each board to 16 layers and a recipe to 64 boards.
+
+For mesh worlds, put `signboards` on the host manifest in world coordinates. This adds static geometry without collision or automatic clearance checks. Screen overlays keep their separate `signage` channel. Use colour GLB for lettering. Print projects need solid reliefs. See `control/lib/graph/signboards/gallery.json` for six editable examples.
 
 ## Lathes — surfaces of revolution
 

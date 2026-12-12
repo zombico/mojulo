@@ -51,7 +51,7 @@ function checkedEvents(ev) {
   return ev;
 }
 
-export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef } = {}) {
+export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef } = {}) {
   // Relative composition: an `assembly` declares parts by size + how they connect; lower it to
   // absolute monomers and merge with any explicit arrays (e.g. an assembled body + a hand-placed sweep).
   let baseLathes = Array.isArray(lathes) ? lathes : [];
@@ -73,11 +73,13 @@ export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, 
   const hasDrapes = Array.isArray(drapes) && drapes.length > 0;
   const hasReliefs = Array.isArray(reliefs) && reliefs.length > 0;
   const hasShells = Array.isArray(shells) && shells.length > 0;
+  if (signboards !== undefined && !Array.isArray(signboards)) throw new Error('signboards must be an array');
+  const hasSigns = signboards?.length > 0;
   const hasFrames = Array.isArray(frames) && frames.length > 0;
   const hasProgram = program && typeof program === 'object';
   const hasBuild = build && typeof build === 'object' && !Array.isArray(build);
-  if (!hasLathes && !hasExtrudes && !hasSweeps && !hasLofts && !hasFields && !hasDrapes && !hasReliefs && !hasShells && !hasFrames && !hasProgram && !hasBuild) {
-    throw new Error('Provide at least one monomer — a non-empty `lathes`, `extrudes`, `sweeps`, `lofts`, `fields`, `drapes`, `reliefs`, `shells`, `frames`, or `assembly` (the polygomer) — or a `program` (the code kind) or an equipment or furniture `build`.');
+  if (!hasLathes && !hasExtrudes && !hasSweeps && !hasLofts && !hasFields && !hasDrapes && !hasReliefs && !hasShells && !hasFrames && !hasSigns && !hasProgram && !hasBuild) {
+    throw new Error('Provide at least one monomer — a non-empty `lathes`, `extrudes`, `sweeps`, `lofts`, `fields`, `drapes`, `reliefs`, `shells`, `frames`, `signboards`, or `assembly` (the polygomer) — or a `program` (the code kind) or an equipment or furniture `build`.');
   }
   const manifest = {
     kind: 'workbench',
@@ -98,6 +100,7 @@ export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, 
     ...(hasDrapes ? { drapes } : {}),
     ...(hasReliefs ? { reliefs } : {}),
     ...(hasShells ? { shells } : {}),
+    ...(hasSigns ? { signboards } : {}),
     ...(hasFrames ? { frames } : {}),
     // parts-booleans B1: the cut is stored AS a cut (the monomers stay in their arrays); the
     // rewrite to a field happens on every render, so an edit to a bore re-cuts
@@ -192,7 +195,7 @@ export async function createWorkbenchHandler(input) {
   if (!input || typeof input !== 'object') {
     throw new Error('mint_solid kind "workbench" requires a spec with a `lathes` array');
   }
-  const { title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folder_ref: folderRef } = input;
+  const { title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folder_ref: folderRef } = input;
   await ensureExactKernel(); // an `exact: true` field or cut, or a frame's joints, need Manifold loaded before the sync lowering
-  return mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef });
+  return mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef });
 }

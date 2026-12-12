@@ -1,16 +1,12 @@
 // Local +Y is travel and +X the driver's right. Letters share the street
 // blades' outlines and names, including numeric grids.
 import { streetBevel } from '../city/street-finish.js';
-import { streetGridNames, signInk } from '../city/street-signs.js';
+import { guideArt } from '../signboards/art.js';
+import { streetGridNames } from '../city/street-signs.js';
 import { deckAt, highwayDirection, returnsAt, RAMP } from './highways.js';
 
 function board(header, label, arrow, post, warning, turnBack) {
-  const faces = [], white = '#fffced', green = '#08604d', yellow = '#ffcc45', steel = '#889498';
-  const face = (points, fill, depth) => faces.push({ corners: points.map(([x, z]) => [x, depth, z]), fill });
-  const rect = (x, z, w, h, fill, depth) => face([[x,z], [x+w,z], [x+w,z+h], [x,z+h]], fill, depth);
-  const ink = (s, width, z, cap, x, color) => {
-    for (const tri of signInk(s, width, cap, z, cap)) face(tri.map(([u,v]) => [u+x,v]), color, -0.06);
-  };
+  const faces = [], steel = '#889498';
   // A cantilever with a bolted foot and rails on the back of the panel.
   const member = (center, size, fill = steel) => faces.push(...streetBevel(center, size, .025, fill, { segments: 1 }));
   member([post,.31,3.52], [.24,.27,7.04]);
@@ -18,21 +14,7 @@ function board(header, label, arrow, post, warning, turnBack) {
   member([0,.085,6.225], [6.8,.15,2.45], '#58676c');
   for (const z of [5.52,6.94]) member([Math.sign(post)*.3,.24,z], [6.84,.14,.16]);
   if (turnBack) member([-1.075,.085,7.84], [4.65,.15,.9], '#58676c');
-  rect(-3.4, 5, 6.8, 2.45, white, 0);
-  rect(-3.33, 5.07, 6.66, 2.31, green, -0.025);
-  rect(-3.17, 6.48, 4.92, 0.76, warning ? yellow : green, -0.04);
-  ink(header, 4.8, 6.62, 0.48, -0.71, warning ? '#192021' : white);
-  ink(label, 5, 5.48, 0.68, -0.71, white);
-  if (turnBack) {
-    rect(-3.4, 7.45, 4.65, 0.84, yellow, 0);
-    ink('VIA U TURN', 4.55, 7.63, 0.48, -1.075, '#192021');
-  }
-  for (const direction of Array.isArray(arrow) ? arrow : [arrow]) {
-    const a = direction * Math.PI / 4;
-    for (const shape of [[[-.12,-.7],[.12,-.7],[.12,.23],[-.12,.23]], [[-.48,.19],[.48,.19],[0,.82]]])
-      face(shape.map(([x,y]) => [2.53+x*Math.cos(a)+y*Math.sin(a), 6.2+y*Math.cos(a)-x*Math.sin(a)]), white, -0.06);
-  }
-  return faces;
+  return faces.concat(guideArt({ header, label, arrow, warning, turnBack }));
 }
 
 export function highwayGuides(d, seed, near, kit) {

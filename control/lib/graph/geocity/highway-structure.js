@@ -1,7 +1,7 @@
 // Highway furniture uses instanced templates. Girders run in local X.
 // Signs face a driver moving along local +Y.
 import { HIGHWAY, RAMP, deckAt, highwayDirection } from './highways.js';
-import { signInk } from '../city/street-signs.js';
+import { posterArt } from '../signboards/art.js';
 
 export const SLAB = .54;
 const steel = '#56636c', edge = '#87939a', dark = '#35404b', light = '#fff2ca';
@@ -98,30 +98,8 @@ function billboard(index, hand) {
     box(out,x+dx,-.78,10.6,.095,1.5,.09,steel);
     box(out,x+dx,-1.43,10.53,.96,.34,.22,dark,light);
   }
-  const art = (pts,color,depth) => panel(out,pts.map(([u,v]) => [x+u,8.4+v]),depth,color);
-  art([[-5.91,-2.2],[5.91,-2.2],[5.91,2.2],[-5.91,2.2]],bg,-.18);
-  const disc = (cx,cz,r,color,depth) => art(Array.from({length:32},(_,i) =>
-    [cx+r*Math.cos(i*Math.PI/16),cz+r*Math.sin(i*Math.PI/16)]),color,depth);
-  disc(-3.54,0,1.82,accent,-.2);
-  if (index === 0) {
-    art([[-5.9,-2.19],[-1.23,-2.19],[-3.73,1.21]],ink,-.22);
-    art([[-4.65,-2.19],[-.99,-2.19],[-2.74,.38]],'#216579',-.24);
-    art([[-4.26,.38],[-3.11,.38],[-3.73,1.21]],light,-.26);
-  } else if (index === 1) {
-    disc(-3.54,0,1.6,ink,-.22);
-    for (let i = 0; i < 8; i++) {
-      const polar = (a,r) => [-3.54+r*Math.cos(a),r*Math.sin(a)];
-      const a = i*Math.PI/4;
-      art([polar(a+.39,.17),polar(a+.055,1.45),polar(a+.39,1.45),polar(a+.73,1.45)],'#f47625',-.24);
-    }
-  } else {
-    for (let i = -5; i <= 5; i++) {
-      const u = -3.54+i*.31, v = [.63,1.42,.43,1.05,.57,.28][Math.abs(i)];
-      art([[u-.09,-v],[u+.09,-v],[u+.09,v],[u-.09,v]],ink,-.22);
-    }
-  }
-  for (const [text,base,cap,color] of [[name,-.23,1.54,light],[line,-1.44,.63,ink]])
-    for (const tri of signInk(text,6.73,cap,base,cap)) art(tri.map(([u,v]) => [u+2.01,v]),color,-.24);
+  for (const f of posterArt({ name, line, bg, accent, ink, symbol: ['peak','citrus','wave'][index] }))
+    out.push({ ...f, corners: f.corners.map(([u,y,v]) => [x+u,y-.17,8.4+v]) });
   return out;
 }
 
