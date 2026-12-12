@@ -1,6 +1,6 @@
 // Serialized alongside buildHarbor. Reuse the baked room and form materials,
 // modifying radiance before the page's grade. No new shadow or reflection pass.
-export function dressPort({ THREE, scene, sea, bodies, box, batch, random, layer, colliders }) {
+export function dressPort({ trim, THREE, scene, sea, bodies, box, batch, random, layer, colliders }) {
   const { vessel, floor, opening, cargo } = sea.harbor;
   const painted = new Set(), supply = vessel === 'supply ship';
   const quay = opening && new THREE.Vector4(...opening);
@@ -176,6 +176,7 @@ float portJoint(float t) {
         m.position.set(...sea.at,sea.z);
         m.rotation.z = sea.heading-Math.PI/2;
         m.layers.enable(layer);
+        trim.push(m);
       }
       m.name = name;
       m.raycast = () => {};
@@ -281,4 +282,5 @@ float portJoint(float t) {
   }
   const fittings = batch('Supply ship fittings', true);
   fittings.layers.enable(0);
+  trim.push(fittings);
 }

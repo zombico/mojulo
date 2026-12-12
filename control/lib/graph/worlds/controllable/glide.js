@@ -49,6 +49,7 @@ export function buildGlide(E) {
     const G = e.glide, t = e.transform;
     G.u += dt;
     if (G.clip) G.phase = Math.min(0.999, G.phase + dt / G.duration);
+    if (G.turnFrom != null && G.face != null) t.heading = turn(G.turnFrom, G.face, Math.min(1, G.phase * 2.4));
     while (G.u >= G.legs[G.i]) {
       const p = G.points[G.i];
       G.u -= G.legs[G.i]; t.pos[0] = p[0]; t.pos[1] = p[1]; t.pos[2] = p[2];
@@ -93,7 +94,11 @@ export function buildGlide(E) {
       return;
     }
     for (const o of ops || []) {
-      if (o && o.op === 'finish') for (const w of state.entities) if (w.glide) { const G = w.glide; G.i = G.points.length - 1; G.u = G.legs[G.i]; step(w, 0); }
+      if (o && o.op === 'finish') for (const w of state.entities) if (w.glide) {
+        const G = w.glide;
+        if (w.forms && E.finishGlideForm) E.finishGlideForm(w, state);
+        G.i = G.points.length - 1; G.u = G.legs[G.i]; step(w, 0);
+      }
       if (o && (o.op === 'stop' || o.op === 'walk') && state.byId[o.who]) state.byId[o.who].glide = null;
     }
     castOps(state, (ops || []).filter((o) => !(o && o.op === 'glide')));
@@ -106,11 +111,11 @@ export function buildGlide(E) {
       if (!points.length) continue;
       const lens = points.map((p, i) => { const q = i ? points[i - 1] : from; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); });
       const sum = lens.reduce((a, b) => a + b, 0);
-      const speed = Number.isFinite(o.seconds) && o.seconds > 0 ? Math.max(1e-6, sum) / o.seconds : Number.isFinite(o.speed) && o.speed > 0 ? o.speed : SPEED;
+      const speed = Number.isFinite(o.seconds) && o.seconds > 0 ? (sum || 1e-6) / o.seconds : Number.isFinite(o.speed) && o.speed > 0 ? o.speed : SPEED;
       if (e.pin) e.pin = null;
       e.route = null; e.held = false; e.pose = null;
       const paced = o.walk === 'paced' ? pace(from, points[0], sum / speed, e.transform.heading || 0) : null;
-      e.glide = { ...(paced ? { pace: paced } : {}), ...(o.clip ? { clip: o.clip, phase: 0, duration: o.seconds } : {}), points, names: points.map((_, i) => (Array.isArray(o.names) && typeof o.names[i] === 'string' ? o.names[i] : String(i))), legs: lens.map((l) => sum === 0 && o.clip ? o.seconds / lens.length : l / speed), i: 0, u: 0, from, face: Number.isFinite(o.face) ? o.face * DEG : null, ...(o.walk ? { walk: true, stride: (e.body && e.body.stride > 0 ? e.body.stride : e.rule && e.rule.stride > 0 ? e.rule.stride : 2.4) } : {}) };
+      e.glide = { ...(['lookUp','flinch','regret'].includes(o.clip) ? { turnFrom: e.transform.heading || 0 } : {}), ...(paced ? { pace: paced } : {}), ...(o.clip ? { clip: o.clip, phase: 0, duration: o.seconds } : {}), points, names: points.map((_, i) => (Array.isArray(o.names) && typeof o.names[i] === 'string' ? o.names[i] : String(i))), legs: lens.map((l) => sum === 0 && o.clip ? o.seconds / lens.length : l / speed), i: 0, u: 0, from, face: Number.isFinite(o.face) ? o.face * DEG : null, ...(o.walk ? { walk: true, stride: (e.body && e.body.stride > 0 ? e.body.stride : e.rule && e.rule.stride > 0 ? e.rule.stride : 2.4) } : {}) };
     }
   };
   registerBodyOwner('glide', (e, input, dt) => {

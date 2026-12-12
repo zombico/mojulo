@@ -138,7 +138,8 @@ export function buildHarbor(THREE, scene, camera, bodies, sea, boat, finish = dr
     }
     batch('Sodium pools', false, true);
   }
-  finish({ THREE, scene, sea, bodies, box, batch, random, layer, colliders });
+  const trim = [];
+  finish({ trim, THREE, scene, sea, bodies, box, batch, random, layer, colliders });
   cube.dispose();
 
   for (const root of [bodies.hero, bodies.ship]) root?.traverse(o => { if (!o.userData.rlTwin) o.layers.enable(layer); });
@@ -146,8 +147,19 @@ export function buildHarbor(THREE, scene, camera, bodies, sea, boat, finish = dr
   const haze = new THREE.FogExp2(0x273850, 0.004);
   portal.visible = glow.visible = false;
   load.visible = false;
-  let saved;
-  return function update(cam) {
+  let saved, keel;
+  const berth = new THREE.Vector3(...sea.at, sea.z);
+  return function update(cam, ship) {
+    // Live trim follows a moving or sinking hull. Quay fixtures stay behind.
+    if (ship) {
+      keel ??= ship.transform.pos[2];
+      const p = ship.transform.pos;
+      for (const m of trim) {
+        m.visible = !ship.gone && !ship.dormant;
+        m.position.set(p[0],p[1],berth.z + p[2] - keel);
+        m.rotation.z = ship.transform.heading - Math.PI / 2;
+      }
+    }
     const r = cam?.rule, active = !!r?.passage;
     portal.visible = glow.visible = active;
     load.visible = active;

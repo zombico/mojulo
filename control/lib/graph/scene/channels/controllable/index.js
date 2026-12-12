@@ -6908,7 +6908,7 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     }
     e.transform.pos = p.toArray();
   }
-` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its

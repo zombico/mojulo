@@ -1,3 +1,4 @@
+import { directReveals } from './reveal.js';
 // The same plan supplies picture cues for Studio and ordinary game scene beats.
 // Coordinates are local to the handoff. Along points towards the giver, across keeps the camera on one side.
 import { composeDrama } from '../film/dramaturgy.js';
@@ -254,7 +255,8 @@ export function planExchange(spec, worldSeed = 0) {
   return { beats, cues, seconds: clock, treatment, seed, arc };
 }
 
-export function directLevelScene(scene, seed) {
+export function directLevelScene(scene, seed, levels) {
+  scene = directReveals(scene, seed, levels);
   if (!Array.isArray(scene.beats) || !scene.beats.some((b) => b?.exchange !== undefined)) return scene;
   return {
     ...scene,

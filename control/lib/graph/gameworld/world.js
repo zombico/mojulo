@@ -1158,7 +1158,7 @@ export function readGameworld(W) {
       if (!Array.isArray(sc)) throw new Error(`gameworld: ${at}.scenes is a list of scenes (get_play_vocab({ id: 'ui-scenes' })), each with stage?: '<node>'`);
       // (a level with no walk, an airspace's or a frame's, plays its scenes in its one stage)
       const nodes = Object.keys(L.walk?.nodes || {});
-      const directed = sc.map(s => isObj(s) ? directLevelScene(s, L.seed ?? W.seed) : s);
+      const directed = sc.map(s => isObj(s) ? directLevelScene(s, L.seed ?? W.seed, W.levels) : s);
       const bare = directed.map((s, i) => {
         if (!isObj(s)) throw new Error(`gameworld: ${at}.scenes[${i}] is a scene { id, when, beats, if?, sets?, stage? }`);
         if (s.stage !== undefined && !nodes.includes(s.stage)) throw new Error(`gameworld: ${at}.scenes[${i}].stage names one of the level's stages (${nodes.join(', ')})`);

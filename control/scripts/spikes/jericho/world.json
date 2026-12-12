@@ -3091,6 +3091,7 @@
         "ground": {
           "building": {
             "use": "sea-pen",
+            "harbor": true,
             "seed": 1,
             "scale": 1.5,
             "look": {
@@ -3189,69 +3190,51 @@
             {
               "do": [
                 {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
+                  "sound": "alarm"
                 },
                 {
-                  "sound": "alarm"
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.45
+                  }
                 }
               ]
             },
             {
-              "shot": {
-                "frame": "close",
-                "on": [
-                  "hero"
+              "reactionChain": {
+                "who": "hero",
+                "at": [
+                  80,
+                  142,
+                  12.47
                 ],
-                "fov": 42,
-                "move": "push",
-                "far": 1.45
-              },
-              "for": 1.5
-            },
-            {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
-                }
+                "face": 25,
+                "clip": "lookUp",
+                "seconds": 1.7,
+                "from": [
+                  81.68,
+                  142.08,
+                  14.02
+                ],
+                "lookH": 1.45,
+                "fov": 38
               }
-            },
-            {
-              "wait": 1.4
-            },
-            {
-              "do": [
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "alarm"
-                }
-              ]
-            },
-            {
-              "wait": 1.4
             },
             {
               "shot": {
                 "frame": "wide",
                 "on": [
-                  "siege"
+                  "platform"
                 ],
                 "from": [
-                  96,
-                  166,
-                  24
+                  98,
+                  164,
+                  18
                 ],
-                "fov": 61
+                "lookH": 1,
+                "fov": 56
               },
-              "for": 0.5
+              "for": 0.6
             },
             {
               "do": [
@@ -3263,7 +3246,7 @@
                       156,
                       12.2
                     ],
-                    "seconds": 7
+                    "seconds": 5.8
                   }
                 },
                 {
@@ -3274,7 +3257,7 @@
                       156,
                       12.5
                     ],
-                    "seconds": 7
+                    "seconds": 5.8
                   }
                 },
                 {
@@ -3282,81 +3265,8 @@
                 },
                 {
                   "sound": "falling-debris"
-                },
-                {
-                  "music": "battle"
                 }
               ]
-            },
-            {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
-                }
-              }
-            },
-            {
-              "wait": 1.2
-            },
-            {
-              "do": [
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "alarm"
-                }
-              ]
-            },
-            {
-              "wait": 1.2
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "siege"
-                ],
-                "from": [
-                  98,
-                  142,
-                  13.6
-                ],
-                "lookH": 4.5,
-                "fov": 47
-              },
-              "for": 0.5
-            },
-            {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
-                }
-              }
-            },
-            {
-              "wait": 1.2
-            },
-            {
-              "do": [
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "alarm"
-                }
-              ]
-            },
-            {
-              "wait": 1.2
             },
             {
               "wait": 1.8
@@ -3368,14 +3278,64 @@
                   "siege"
                 ],
                 "from": [
-                  80,
-                  121,
-                  16
+                  102,
+                  147,
+                  13.1
                 ],
-                "lookH": 4,
-                "fov": 56
+                "lookH": 5.6,
+                "fov": 41
               },
-              "for": 0.5
+              "for": 2.2
+            },
+            {
+              "scaleReveal": {
+                "subject": "siege",
+                "observer": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "target": [
+                  108,
+                  156,
+                  12.5
+                ],
+                "height": 9,
+                "seconds": 1.8,
+                "side": 1
+              }
+            },
+            {
+              "do": [
+                {
+                  "sound": "mech-land-heavy"
+                },
+                {
+                  "shake": {
+                    "k": 0.44,
+                    "for": 0.35
+                  }
+                },
+                {
+                  "music": "battle"
+                }
+              ]
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  104,
+                  145,
+                  13.2
+                ],
+                "lookH": 2,
+                "fov": 55
+              },
+              "for": 1.1
             },
             {
               "do": [
@@ -3394,299 +3354,12 @@
                         12.5
                       ]
                     ],
-                    "speed": 3.4,
-                    "face": -77,
-                    "walk": true
+                    "seconds": 6.5,
+                    "walk": true,
+                    "face": -77
                   }
-                },
-                {
-                  "sound": "mech-land-heavy"
                 }
               ]
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "wait": 1.6
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "ship"
-                ],
-                "from": [
-                  91,
-                  148,
-                  24
-                ],
-                "fov": 59
-              },
-              "for": 1.2
-            },
-            {
-              "do": [
-                {
-                  "puff": {
-                    "at": [
-                      95.4,
-                      133.4,
-                      20.1
-                    ],
-                    "is": "flash"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.6,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "sound": "cannon"
-                }
-              ]
-            },
-            {
-              "wait": 0.25
-            },
-            {
-              "do": [
-                {
-                  "explode": {
-                    "at": [
-                      108,
-                      58,
-                      18.5
-                    ],
-                    "is": "blast",
-                    "scale": 3
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 1,
-                    "for": 0.9
-                  }
-                },
-                {
-                  "sound": "huge-explosion"
-                }
-              ]
-            },
-            {
-              "wait": 0.35
-            },
-            {
-              "do": [
-                {
-                  "explode": {
-                    "at": [
-                      108,
-                      76,
-                      17.5
-                    ],
-                    "is": "blast",
-                    "scale": 2.5
-                  }
-                },
-                {
-                  "explode": {
-                    "at": [
-                      108,
-                      94,
-                      16.5
-                    ],
-                    "is": "blast",
-                    "scale": 2
-                  }
-                },
-                {
-                  "sound": "big-explosion"
-                }
-              ]
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "vanish": {
-                    "who": "ship",
-                    "with": "smoke"
-                  }
-                },
-                {
-                  "spawn": {
-                    "who": "sub"
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      108,
-                      71,
-                      15.5
-                    ],
-                    "is": "smoke"
-                  }
-                },
-                {
-                  "sound": "falling-debris"
-                },
-                {
-                  "sound": "metal-tear"
-                }
-              ]
-            },
-            {
-              "wait": 1.5
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "sub"
-                ],
-                "from": [
-                  114,
-                  134,
-                  16
-                ],
-                "fov": 52
-              },
-              "for": 3
             },
             {
               "shot": {
@@ -3695,14 +3368,358 @@
                   "siege"
                 ],
                 "from": [
-                  78,
-                  150,
-                  16
+                  92,
+                  139,
+                  13.5
                 ],
-                "lookH": 4,
-                "fov": 39
+                "lookH": 3.65,
+                "fov": 52
+              }
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.14,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.18000000000000002,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  86,
+                  147,
+                  13.2
+                ],
+                "lookH": 3.75,
+                "fov": 49
+              }
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.22000000000000003,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.26,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "scaleReveal": {
+                "subject": "siege",
+                "observer": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "target": [
+                  94,
+                  136,
+                  12.5
+                ],
+                "height": 9,
+                "seconds": 0.5,
+                "side": 1
+              }
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.30000000000000004,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.4
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.34,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.38,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "reactionChain": {
+                "who": "hero",
+                "at": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "face": -22,
+                "clip": "lookUp",
+                "seconds": 1.1,
+                "from": [
+                  81.15,
+                  141.2,
+                  14.02
+                ],
+                "lookH": 1.49,
+                "fov": 36
+              }
+            },
+            {
+              "visualCallback": {
+                "level": "hangar-dock",
+                "scene": "arrival",
+                "index": 0,
+                "origin": [
+                  72,
+                  50.4,
+                  -0.47
+                ],
+                "target": [
+                  108,
+                  70.6,
+                  2.53
+                ],
+                "scale": 0.56,
+                "seconds": 1.9
+              }
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "ship"
+                ],
+                "from": [
+                  87,
+                  142,
+                  17.9
+                ],
+                "lookH": 12,
+                "fov": 40
               },
-              "for": 0.5
+              "for": 1.1
+            },
+            {
+              "do": [
+                {
+                  "sound": "cannon"
+                },
+                {
+                  "screen": {
+                    "tint": "#ffd59c",
+                    "for": 0.12
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.4,
+                    "for": 0.23
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.23
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero"
+                ],
+                "from": [
+                  81.8,
+                  141.42,
+                  13.72
+                ],
+                "lookH": 1.22,
+                "fov": 43
+              }
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "hero",
+                    "to": [
+                      79.78,
+                      142.07,
+                      12.47
+                    ],
+                    "seconds": 1.12,
+                    "clip": "flinch",
+                    "face": -58
+                  }
+                },
+                {
+                  "sound": "huge-explosion"
+                },
+                {
+                  "shake": {
+                    "k": 0.74,
+                    "for": 0.39
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#ffb068",
+                    "for": 0.28
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.65
+            },
+            {
+              "destructionTransition": {
+                "from": [
+                  126,
+                  104,
+                  19
+                ],
+                "lookH": 14,
+                "fov": 62,
+                "subject": "ship",
+                "successor": "sub",
+                "sinkTo": [
+                  108,
+                  70.6,
+                  -6.5
+                ],
+                "seconds": 1.95,
+                "impacts": [
+                  [
+                    108,
+                    56,
+                    18
+                  ],
+                  [
+                    109,
+                    69,
+                    16
+                  ],
+                  [
+                    108,
+                    90,
+                    15
+                  ]
+                ],
+                "revealAt": [
+                  108,
+                  70,
+                  12
+                ]
+              }
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "sub"
+                ],
+                "from": [
+                  115,
+                  120,
+                  17
+                ],
+                "lookH": 10.8,
+                "fov": 46
+              },
+              "for": 2.25
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  86,
+                  144,
+                  14.4
+                ],
+                "lookH": 4.5,
+                "fov": 52
+              },
+              "for": 0.45
             },
             {
               "do": [
@@ -3718,31 +3735,7 @@
               ]
             },
             {
-              "wait": 0.8
-            },
-            {
-              "do": {
-                "sound": "armour-clank"
-              }
-            },
-            {
-              "wait": 0.8
-            },
-            {
-              "do": {
-                "sound": "metal-impact"
-              }
-            },
-            {
-              "wait": 0.8
-            },
-            {
-              "do": {
-                "sound": "armour-clank"
-              }
-            },
-            {
-              "wait": 1.2
+              "wait": 1.25
             },
             {
               "shot": {
@@ -3751,13 +3744,39 @@
                   "siege"
                 ],
                 "from": [
-                  86,
-                  119,
-                  17
+                  87,
+                  131,
+                  13.6
                 ],
-                "fov": 66
+                "lookH": 2.4,
+                "fov": 52
               },
-              "for": 0.5
+              "for": 0.6
+            },
+            {
+              "do": [
+                {
+                  "sound": "armour-clank"
+                }
+              ]
+            },
+            {
+              "wait": 1.65
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  83,
+                  121,
+                  17.7
+                ],
+                "lookH": 2,
+                "fov": 55
+              }
             },
             {
               "do": [
@@ -3772,26 +3791,59 @@
                       ],
                       [
                         108,
-                        116,
-                        11.3
+                        124,
+                        12.5
                       ]
                     ],
-                    "speed": 4,
-                    "walk": true
+                    "seconds": 3.8,
+                    "walk": true,
+                    "face": -90
                   }
                 },
                 {
-                  "sound": "armour-clank"
+                  "sound": "metal-creak"
                 }
               ]
             },
             {
-              "wait": 5.5
+              "wait": 3.8
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  121,
+                  112,
+                  14.4
+                ],
+                "lookH": 1.65,
+                "fov": 55
+              }
             },
             {
               "do": [
                 {
-                  "vanish": "siege"
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      [
+                        108,
+                        116,
+                        11.12
+                      ],
+                      [
+                        108,
+                        103,
+                        11.36
+                      ]
+                    ],
+                    "seconds": 4.1,
+                    "walk": true,
+                    "face": -90
+                  }
                 },
                 {
                   "sound": "water-impact"
@@ -3799,23 +3851,39 @@
               ]
             },
             {
-              "wait": 0.8
+              "wait": 4.1
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-impact"
+                },
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.25
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.65
             },
             {
               "shot": {
                 "frame": "wide",
                 "on": [
-                  "sub"
+                  "siege"
                 ],
                 "from": [
-                  115,
-                  135,
-                  17
+                  125,
+                  101,
+                  16.5
                 ],
-                "lookH": 10,
-                "fov": 50
+                "lookH": 1.55,
+                "fov": 54
               },
-              "for": 0.5
+              "for": 0.55
             },
             {
               "do": [
@@ -3824,10 +3892,22 @@
                     "who": "sub",
                     "to": [
                       108,
-                      44,
-                      -6
+                      46,
+                      -18
                     ],
-                    "seconds": 10
+                    "seconds": 8
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      108,
+                      78.4,
+                      -7.64
+                    ],
+                    "seconds": 8,
+                    "face": -90
                   }
                 },
                 {
@@ -3839,19 +3919,43 @@
               ]
             },
             {
-              "wait": 6
+              "wait": 2.6
             },
             {
               "shot": {
-                "frame": "close",
+                "frame": "wide",
                 "on": [
-                  "hero"
+                  "sub"
                 ],
-                "fov": 41,
-                "move": "pull",
-                "far": 1.4
+                "from": [
+                  113.5,
+                  102,
+                  12.95
+                ],
+                "lookH": 15,
+                "fov": 53
               },
-              "for": 1
+              "for": 5.5
+            },
+            {
+              "reactionChain": {
+                "who": "hero",
+                "at": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "face": -67,
+                "clip": "regret",
+                "seconds": 2.3,
+                "from": [
+                  81.32,
+                  140.68,
+                  14
+                ],
+                "lookH": 1.42,
+                "fov": 34
+              }
             },
             {
               "line": {
@@ -3863,6 +3967,21 @@
               "line": {
                 "who": "chandler",
                 "say": "I saw it. I'm still not sure I believe it."
+              }
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero"
+                ],
+                "from": [
+                  81.17,
+                  141.48,
+                  13.95
+                ],
+                "lookH": 1.51,
+                "fov": 38
               }
             },
             {
@@ -3878,6 +3997,21 @@
               }
             },
             {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "sub"
+                ],
+                "from": [
+                  101,
+                  119,
+                  17.8
+                ],
+                "lookH": 27.7,
+                "fov": 51
+              }
+            },
+            {
               "line": {
                 "who": "coral",
                 "say": "I was right there. I could have done something."
@@ -3887,6 +4021,21 @@
               "line": {
                 "who": "chandler",
                 "say": "Alone, against that? No. You did your job."
+              }
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero"
+                ],
+                "from": [
+                  80.33,
+                  140.27,
+                  13.88
+                ],
+                "lookH": 1.4,
+                "fov": 42
               }
             },
             {
@@ -3908,11 +4057,13 @@
               }
             },
             {
-              "do": {
-                "screen": {
-                  "fade": "out"
+              "do": [
+                {
+                  "screen": {
+                    "fade": "out"
+                  }
                 }
-              }
+              ]
             },
             {
               "wait": 1.5

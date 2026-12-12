@@ -21,6 +21,7 @@
  * has had a press, so the audio is decoded on the first one, and a line already under way is taken up where its take
  * has got to. `window.__mojVoice` ({ playing(), context() }) for a headless driver.
  */
+import { breakupEffects } from './breakup.js';
 import { buildSceneRunner } from '../../playscape/ui/scene-runner.js';
 import { MSG_SCENE_END } from '../../game/level-contract.js';
 
@@ -47,11 +48,12 @@ export const sceneVoicesOn = (events) => !!(events && events.voices && Object.ke
 /** Whether a page's scene program has tempo beats (the world clock's: scenes.js), which the scene channel hands the clock. */
 export const sceneTempoOn = (program) => (program || []).some((sc) => (sc.beats || []).some((b) => b && b.kind === 'tempo'));
 
-export function sceneScript({ takes = false, tempo = false, voices = false } = {}) {
+export function sceneScript({ breakup = false, takes = false, tempo = false, voices = false } = {}) {
   return `
 // SCENES: the runner (playscape/ui/scene-runner.js), the bars, the box, the keys
 const __SCN = (${buildSceneRunner.toString()})();
-const __scn = __SCN.create(EVENTS.scenes);
+const __scn = __SCN.create(EVENTS.scenes);${breakup ? `
+const __breakup = (${breakupEffects.toString()})(THREE, scene);` : ''}
 // (a line's speaker called by the name the player gave them, where the page was told one: window.__mojNames)
 const __scnView = () => { const v = __SCN.view(__scn), N = window.__mojNames; if (v.line && N && typeof N[v.line.who] === 'string') v.line = Object.assign({}, v.line, { name: N[v.line.who] }); return v; };
 const __scnSt = document.createElement('style'); __scnSt.textContent = ${JSON.stringify(SCENE_CSS)}; document.head.appendChild(__scnSt);
@@ -136,7 +138,8 @@ function __stepScenes(dtSec) {
   // the world clock (worlds/controllable/world-clock.js): a scene's moments fired, or ended early (a page without a clock
   // has none to fire)
   if (o.tempo.length && window.__mojTempo) for (const x of o.tempo) { if (x.end) window.__mojTempo.end(x.on); else window.__mojTempo.fire(x.on); }` : ''}
-  const v = __scnView(), bar = (v.bars * 11).toFixed(2) + 'vh';${voices ? `
+  const v = __scnView(), bar = (v.bars * 11).toFixed(2) + 'vh';${breakup ? `
+  __breakup(v.on, dtSec, o.ops.find(op => op.shot?.breakup)?.shot.breakup);` : ''}${voices ? `
   __voxStep(v);` : ''}${takes ? `
   // THE TAKES (scene-takes.js): while a script's line plays, its cast plays the script's clip at the line's phase; held
   // (played out, waiting on the press) or between lines, each goes back to its own clips, the idle's breath and blink

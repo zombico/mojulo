@@ -78,3 +78,25 @@ describe('paced arrivals', () => {
     expect(cue(true).walk).toBe(true);
   });
 });
+
+it('skips a moving transformation onto the final mark without carrying momentum', () => {
+  const w = E.createWorld({ entities: [{ id: 'pod', forms: {
+    walker: { rule: { type: 'static' } }, folded: { rule: { type: 'static' } }
+  }, transform: { pos: [0, 0, 60], heading: 0 } }] });
+  const e = w.byId.pod;
+  E.castOps(w, [{ op: 'glide', who: 'pod', points: [[10, 0, 60]], seconds: 3 }]);
+  run(w, 1);
+  expect(e.formVel[0]).toBeGreaterThan(0);
+  E.castOps(w, [{ op: 'form', who: 'pod', to: 'folded' },
+    { op: 'glide', who: 'pod', points: [[10, 20, -8]], seconds: 3 }, { op: 'finish' }]);
+  run(w, 2);
+  expect(e.form).toBe('folded');
+  expect(e.transform.pos).toEqual([10, 20, -8]);
+});
+
+it('keeps the performance duration for nearly coincident marks', () => {
+  const w = world();
+  E.castOps(w, [{ op: 'glide', who: 'pod', points: [[0, 0, 60.0000001]], seconds: 2, clip: 'lookUp' }]);
+  run(w, 1);
+  expect(w.byId.pod.glide.phase).toBeCloseTo(.5);
+});

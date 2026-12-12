@@ -67,5 +67,14 @@ it('keeps supply fittings on both sides of the cut and batches stacked cargo by 
   expect(fittings.layers.isEnabled(27)).toBe(true);
   tick({ rule: { type: 'follow' } });
   expect(fittings.layers.isEnabled(0)).toBe(true);
+  const actor = { transform: { pos: [11,43,-2], heading: Math.PI / 2 } };
+  tick(null, actor);
+  actor.transform.pos = [12,45,-5];
+  tick(null, actor);
+  expect(fittings.position.toArray()).toEqual([12,45,-2]);
+  actor.gone = true;
+  tick(null, actor);
+  expect(fittings.visible).toBe(false);
+  expect(scene.getObjectByName('Quay markings').visible).toBe(true);
   expect(scene.children).toHaveLength(count);
 });

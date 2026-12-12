@@ -268,3 +268,16 @@ Choose `suspense` for a longer hesitation, `impact` for a sharper collision, or 
 For an editable starting point, `planExchange(spec, seed)` in `shoot/exchange.js` returns ordinary shot, do and wait beats with cue times in seconds. It uses Film Studio's drama planner to choose camera treatments. Game playback runs on the native scene clock. The shorthand belongs to the gameworld reader. For direct play scenes, use the expanded beats.
 
 From control, run `node scripts/spikes/jericho/build.mjs --rehearse --treatment impact --seed 789 --out /tmp/steel` for the lightweight wardrobe and blocking pass. Open engineering-lab.html and advance dialogue to play it. Use `--inline-cast --level engineering-lab --review hold-up` in place of `--rehearse` to build the actual room and detailed cast. Both review modes bypass progression. Omit the review flags for normal play.
+
+### Reveals and reactions
+
+A gameworld scene can use four more standalone beats. For direct play, expand them with
+`directLevelScene(scene, seed, world.levels)` from `shoot/exchange.js` before reading the play.
+The individual planners live in `shoot/reveal.js`. Use world coordinates in metres and time in seconds.
+
+- `scaleReveal` frames a subject past a foreground observer. Supply `subject`, `observer` and `target` foot positions, subject `height` and `seconds`. The seed varies the shoulder offset on the selected `side` (1 or −1). Check clearance at the actual marks.
+- `reactionChain` holds for an optional `delay`, then plays a timed `clip` on `who` while cutting to `from`. Give the actor's destination `at`, `face` in degrees and `seconds`. The layered cast supports `lookUp`, `flinch` and `regret`. Use `lookH` and `fov` to refine the close-up.
+- `visualCallback` recalls a fixed shot by `level`, `scene` and zero-based beat `index`. Give the original and new subject positions as `origin` and `target`, plus `seconds`. Optional `scale` changes the camera distance. The same subject id must exist in both scenes. The camera keeps its lens and bearing without replaying the opening passage.
+- `destructionTransition` moves `subject` to `sinkTo` over `seconds` under a fixed camera at `from`. Give one to twelve `impacts` in order. The final smoke cue hides the original and spawns the dormant `successor` with smoke at `revealAt`. Follow this beat with a camera on the successor. Debris is visual and has no gameplay collisions.
+
+See the `aftermath` level of `scripts/spikes/jericho/world.json` for the complete sequence.

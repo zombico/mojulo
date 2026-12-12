@@ -101,6 +101,20 @@ export function buildForms(E) {
     e.invincible = false;
   }
 
+  // A skipped glide owns its final position, including height. Complete
+  // the form now so its approach to the ground cannot displace that mark.
+  E.finishGlideForm = (e, state) => {
+    e.formPrev = e.formVel = null;
+    if (e.wantTransform) {
+      beginTransform(e, e.wantTransform);
+      e.wantTransform = null;
+    }
+    if (e.transformT == null) return;
+    e.transformVel = [0, 0, 0];
+    e.transformStart = false;
+    finishTransform(e, state);
+  };
+
   // the pilot's B press, or any body's own ask
   registerPreStep('transform', (state, input) => {
     if (input.transform && state.pilotId) { const p = state.byId[state.pilotId]; if (p) beginTransform(p); }

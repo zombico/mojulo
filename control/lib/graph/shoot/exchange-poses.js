@@ -14,6 +14,9 @@ const grab = { ...fold(1, 72, 64, 21, 8, 56), head: { pitch: 10 }, stagger: 0.56
 const land = { ...fold(0.94, 62, 29, 72, 45, 12), stagger: -0.64, stance: 1.6, heelL: -30 };
 const brace = { ...fold(0.78, 43, 58, 54, 68, 63), stance: 1.6 };
 const poses = {
+  lookUp: [{}, { head: { yaw: 18, pitch: 7 } }, { head: { yaw: 24, pitch: 20 }, hinge: -4 }, { head: { pitch: 14 } }, {}],
+  flinch: [{}, { ...fold(.42, 28, 76, 34, 104, 62), head: { pitch: -19, yaw: -24 } }, { ...fold(.39, 23, 68, 31, 96, 56), head: { pitch: -9 } }, { ...fold(.18, 12, 32, 20, 62, 42) }, {}],
+  regret: [{}, { head: { pitch: -9 }, hinge: 5 }, { head: { pitch: -21 }, hinge: 9 }, { head: { pitch: -16 }, hinge: 6 }, {}],
   offer: [{}, fold(0.6, 38, 15, 40, 60, 40), fold(0.93, 55, 12, 72, 32, 12), {}],
   gather: [
     {},
