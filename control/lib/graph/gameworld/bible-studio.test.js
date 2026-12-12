@@ -34,6 +34,17 @@ describe('Game Bible Studio', () => {
     expect(bibleIndex(opts, esc)).not.toContain('?book=');
   });
 
+  it('offers Script for the Script Book’s level sources, not narrative beats or offline copies', () => {
+    const speech = { lines: [{ id: 'welcome', who: 'host', on: 'start', text: 'Welcome in.' }] };
+    const index = (world, live = true) => bibleIndex({ sections: [], levels: [], world, live }, esc);
+    const direct = { levels: { intro: { script: speech } } };
+    const mission = { levels: { intro: { goal: { operation: { script: speech } } } } };
+    expect(index(direct)).toContain('href="?book=script"');
+    expect(index(mission)).toContain('href="?book=script"');
+    expect(index({ story: [{ id: 'intro' }], levels: { intro: {} } })).not.toContain('?book=script');
+    expect(index(direct, false)).not.toContain('?book=script');
+  });
+
   it('keeps the classic document and plates, and renders both themes with valid contents', () => {
     const world = { ...MEADOWMARK, sound: {} };
     const legacy = gameworldBibleHtml(world);

@@ -1,5 +1,6 @@
 // The Studio layout is a view on existing review/production data, not another game manifest.
 import { chapterBook, chapterById, DEPARTMENTS } from './chapters.js';
+import { hasGameScript } from './script-book.js';
 
 const STATE = { settled: 'Settled', advised: 'Needs attention', open: 'Open', written: 'Written' };
 
@@ -32,7 +33,7 @@ export function bibleIndex({ sections, levels, live, world }, esc) {
   const companion = live ? [
     ['atlas', 'Atlas', true],
     ['characters', 'Character book', !!world.characters],
-    ['script', 'Script book', !!world.story?.length],
+    ['script', 'Script book', hasGameScript(world)],
     ['sound', 'Sound book', world.sound != null && world.sound !== false],
     ['score', 'Score book', world.music != null && world.music !== false],
   ].filter(([, , shown]) => shown) : [];
