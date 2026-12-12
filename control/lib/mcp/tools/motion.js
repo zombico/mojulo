@@ -920,10 +920,17 @@ export function registerMotionTools() {
           type: 'object',
           description: "WORLD: subject.world_ref's shoot plan, cameras as visible objects (get_motion_vocab({ id: 'shoot' })). { plan } writes, { ops } edits, {} lists what a key can follow; with shot.motion 'plan' it renders too.",
           properties: {
-            scout: { type: 'object', required: ['on'], properties: {
+            scout: { type: 'object', properties: {
+              preset: { type: 'string', enum: ['classic','pursuit','discovery','architecture','product','confrontation'] },
+              group: { type: 'string', description: 'Static face group instead of on.' },
+              heading: { type: 'number', description: 'Front of a static group in degrees from +x.' },
+              gestures: { type: 'array', items: { type: 'number' }, maxItems: 64 },
+              motion: { type: 'boolean', description: 'Align cuts to turns and speed changes (default true).' },
+              preview: { type: 'boolean', description: 'Write an adaptive flat-colour sheet of the recommended take.' },
+              fill: { type: 'string', description: 'Proxy colour #rrggbb for moving subjects.' },
               on: { type: 'string' }, start: { type: 'number', minimum: 0 }, seconds: { type: 'number', minimum: 1, maximum: 60 },
               side: { type: 'string', enum: ['left', 'right'] },
-            }, description: 'Preview three cuts on a subject, comparing sides without writing. Pass returned plan and size to shoot.' },
+            }, description: 'Preview three cuts on a subject, comparing sides without changing the plan. Pass returned plan and size to shoot.' },
             size: { type: 'object', required: ['width', 'height'], properties: { width: { type: 'integer', minimum: 1 }, height: { type: 'integer', minimum: 1 } }, description: 'Framing and sheet dimensions. Match shot.params width and height for film.' },
             plan: { type: 'object', additionalProperties: true, description: "{ fps?, cameras: [{ id?, type?: 'two-node'|'one-node', lens?: '35mm', keys: [{ t, pos, poi?, ease? }] }], shots? }; replaces the plan" },
             ops: { type: 'array', items: { type: 'object', additionalProperties: true }, description: "{ op: 'set_key', camera, t, … }, in order" },

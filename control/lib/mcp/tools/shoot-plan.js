@@ -78,7 +78,16 @@ async function commit({ ref, raw, world, aspect, note, notes = [] }) {
 export async function createShootPlanHandler(input = {}) {
   const { ref, plan, note, subjects_at: subjectsAt } = input;
   const world = await readWorld(ref);
-  if (plan === undefined) return { ok: true, ref, subjects: subjectsSays(world.subjects, subjectsAt ?? 0), note: 'no plan given: these are the things a key can follow' };
+  if (plan === undefined) {
+    const groups = new Set();
+    for (const face of world.payload.faces) {
+      if (typeof face.group === 'string' && face.group) groups.add(face.group);
+      if (groups.size >= SUBJECT_LIST_MAX) break;
+    }
+    return { ok: true, ref, subjects: subjectsSays(world.subjects, subjectsAt ?? 0),
+      ...(groups.size ? { groups: [...groups] } : {}),
+      note: 'Use scout.on for a subject or scout.group for a static face group with height.' };
+  }
   if (!plan || typeof plan !== 'object') throw new Error('`plan` is { fps?, cameras: [{ id?, type?, lens?, keys: [{ t, pos, poi?, ease? }] }], shots? }');
   const had = world.sketch.manifest?.shoot ? 'replaced the plan that was there' : null;
   const out = await commit({ ref, raw: plan, world, aspect: input.aspect, note, notes: had ? [had] : [] });
@@ -155,9 +164,26 @@ export async function shootPlanHandler(input = {}) {
     if (plan !== undefined || ops !== undefined || contact !== undefined || !rest.scout)
       throw new Error('shoot.scout takes { on, start?, seconds?, side? } alone with optional size');
     const world = await readWorld(rest.ref);
-    const { scoutShots } = await import('@/lib/graph/shoot/scout');
-    const result = scoutShots(rest.scout, { subjects: world.subjects, faces: world.payload.faces,
-      metersPerUnit: world.payload.metersPerUnit ?? 1, aspect: rest.aspect });
+    const { scoutShots, scoutPreview } = await import('@/lib/graph/shoot/scout');
+    const ctx = { subjects: world.subjects, faces: world.payload.faces,
+      metersPerUnit: world.payload.metersPerUnit ?? 1, aspect: rest.aspect };
+    const result = scoutShots(rest.scout, ctx);
+    if (rest.scout.preview === true) {
+      const { png, ...sheet } = await scoutPreview(result, rest.scout, ctx);
+      if (png) {
+        const { createHash } = await import('node:crypto');
+        const { mkdir, writeFile } = await import('node:fs/promises');
+        const { join } = await import('node:path');
+        const { outcomeDirFor, outcomeUrlFor } = await import('@/lib/outcomes-paths');
+        const file = 'scout-' + createHash('sha256').update(png).digest('hex').slice(0,16) + '.png';
+        const dir = outcomeDirFor(rest.ref);
+        await mkdir(dir, { recursive:true });
+        sheet.path = join(dir,file);
+        sheet.url = outcomeUrlFor(rest.ref) + file;
+        await writeFile(sheet.path,png);
+      }
+      result.preview = sheet;
+    }
     return { ok: true, ref: rest.ref, saved: false, size, ...result };
   }
   if (plan !== undefined && ops !== undefined) throw new Error('shoot: `plan` writes a whole plan, `ops` edits the one there; pass one');

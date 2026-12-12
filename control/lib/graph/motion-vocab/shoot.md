@@ -13,17 +13,30 @@ A shoot plan lives on a world's recipe (`manifest.shoot`). `forge_motion { subje
 
 ## Scout a sequence before writing
 
-For a first cut, ask `shoot: {}` for IDs. Then call:
+Ask `shoot: {}` for subject IDs and up to 80 named face groups. For example:
 
 ```json
-{"subject":{"world_ref":"sk_example"},"shoot":{"scout":{"on":"walker:0","seconds":6},"size":{"width":1280,"height":720}}}
+{"subject":{"world_ref":"sk_example"},"shoot":{"scout":{"on":"walker:0","preset":"pursuit","seconds":6,"gestures":[4.3],"preview":true},"size":{"width":1280,"height":720}}}
 ```
 
-This reads the world once and renders zero frames. It proposes a high wide view for geography, a side view for motion and a tighter finish for expression. The beats use 30%, 40% and 30% of the span. Both candidates stay on one side relative to the subject's heading. Five rays per beat test static faces toward the upper face or object centre, ignoring the last 10% near the subject. Fewer blocked samples wins, then fewer composition notes, with left breaking ties. Check both counts. Even the winner can be obstructed. Live actors are estimated at spawn and a turn can reverse screen direction.
+Use `on` for one moving subject or `group` for a static face group with height. Set its front with `heading` in degrees from +x. For instance, `scout: {group:'terminal',heading:90,preset:'architecture',preview:true}`. Whole-object views fit the bounding corners and return editable position and aim keys. Other shots return framing words. Moving subjects use height, so check wide vehicles.
 
-- For a quick result, send back `shoot: { plan: result.plan, size: result.size, contact: 3 }` to **replace** the stored plan and inspect nine frames. The scout alone never writes. Render with `shot: { motion: 'plan', params: result.size }` after review.
-- For direction, set `start` in world seconds, `seconds` from 1 to 60, or lock `side` to left or right. Change the returned framing words, swap a beat for a move or shift a cut to land on a gesture. Keep the same size when editing. Combined calls use shot dimensions over shoot.size. Stored camera positions stay fixed when exporting at another aspect.
-- Inspect silhouettes, competing background contrast, edge tangencies and the timing of reactions. A clear ray cannot judge those. For vehicles check the full width in particular. The solver measures height.
+| preset | three consecutive beats |
+|---|---|
+| classic (default) | establish / track / resolve |
+| pursuit | chase / pace / intercept |
+| discovery | approach / notice / reveal |
+| architecture | site / facade / corner |
+| product | hero / detail / signature |
+| confrontation | tension / challenge / reaction on one subject |
+
+- Set `start` in world seconds and `seconds` from 1 to 60. The scout samples scheduled movement up to 12 Hz (240 intervals maximum). A turn or speed change within 11% of the total span either side of a planned cut can shift it. Explicit `gestures` are world times and take priority. Read `decisions` for the timing and reason. Set `motion:false` to disable inference.
+- Both candidates stay on one side relative to the heading. Lock `side` to left or right when needed. Five rays per beat test static faces up to 90% of the distance to the subject. Fewer blocked samples wins, then fewer composition notes, then higher visual score. Left breaks ties.
+- The score uses one 96px depth raster per shot. It weights the share of distinct silhouette edges (45%), mean outline contrast (30%), quiet background (20%) and a little near geometry along the sides (5%). Inspect the individual readings. This heuristic can favour a bright edge over meaningful action. It cannot see texture, shadows or acting.
+- `preview:true` writes only the selected take's flat-colour PNG at `preview.path`. Static groups and live actors at spawn use one frame per shot. Scheduled movement gets two, plus a middle frame for risk or a nearby action cut. Moving subjects use a blocking dummy (approximate colour with `fill:'#ff9045'`). Above 30,000 faces or outside 1:4 to 4:1 the visual pass is skipped and the geometric checks remain.
+- The scout leaves the stored plan untouched. Edit the returned keys and spans as needed. Send `shoot: {plan:result.plan,size:result.size,contact:3}` to **replace** the stored plan and inspect actual rendered frames. Render with `shot:{motion:'plan',params:result.size}` after review. Keep the same size when editing. Combined calls use shot dimensions over shoot.size. Stored positions stay fixed when exporting at another aspect.
+
+From control, run `node scripts/scout-examples.mjs` for the pier examples. The adaptive sheet uses a proxy. The movement strip places the sample mesh at each shot's midpoint using the same cameras.
 
 ## After Effects → plan
 
