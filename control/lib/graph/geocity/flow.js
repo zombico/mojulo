@@ -31,7 +31,7 @@ import { TRAFFIC, buildSignals, pairLanes, laneCapacity, deriveClearance } from 
 import { streamOf } from '../city/plan/dice.js';
 import { carModel } from '../geotown/cars.js';
 import { civilianFleet, fleetOf, pickOf } from './fleets.js';
-import { HIGHWAY } from './highways.js';
+import { HIGHWAY, highwayDirection } from './highways.js';
 import { STREETCAR, STREETCAR_MODEL, STREETCAR_WIDTH } from './streetcar.js';
 
 export const FLOW_LOD = Object.freeze({ full: 110, bins: 5, glass: 0.4 });
@@ -152,7 +152,7 @@ export function flowOf(d, { seed = 1, near = 320, kerb = 0.15 } = {}) {
   // nothing crossing them; their vehicles chosen with the rest (the longest of all sizes the boxes)
   const hand = d.grammar?.traffic === 'left' ? -1 : 1, hw = [], own = new Map();
   for (const h of d.highways ?? []) for (const dir of [1, -1]) for (let k = 0; k < h.lanes; k++) {
-    const sg = (h.axis === 'x' ? -dir : dir) * hand, off = sg * (HIGHWAY.median / 2 + HIGHWAY.shoulder + HIGHWAY.lane * (k + 0.5));
+    const sg = highwayDirection(h.axis, dir, d.grammar?.traffic), off = sg * (HIGHWAY.median / 2 + HIGHWAY.shoulder + HIGHWAY.lane * (k + 0.5));
     const L = { axis: h.axis, cross: r4(h.at + off), lo: h.lo, hi: h.hi, dir, total: r2(h.hi - h.lo), speed: FLOW.highway.speed, crossings: [], line: h.id, ground: h.stations };
     const R = streamOf(seed, 'flow', `${h.id}:${dir}:${k}`), want = Math.max(1, Math.round(L.total / (FLOW.highway.spacing * (FLOW.spread[0] + (FLOW.spread[1] - FLOW.spread[0]) * R())))), list = [];
     for (let j = 0; j < want * 2 && list.length < want; j++) { const p = pick(R, FLOW.highwayMix, 'highway'); if (p) list.push(p); }

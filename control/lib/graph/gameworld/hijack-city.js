@@ -40,6 +40,8 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 export const HIJACK_CITY = 'Hijack City';
 
+const streetSigns = Object.freeze({ at: Object.freeze([540, 450]), radius: 5000, limit: 12 });
+
 /** The district a Hijack City is played in: a lakeshore metro's downtown, its core (its most lived-in neighbourhood),
  *  water on its south, its outskirts a West Coast tract. */
 export const HIJACK_DISTRICT = Object.freeze({
@@ -53,7 +55,7 @@ export const HIJACK_DISTRICT = Object.freeze({
   evoke: 'neighbourhood', at: 'B2', round: 2, shops: true,
   // (its roads before its walks at every crossing, and its highways' ramps laid as interchanges onto slip roads:
   // geocity/metro.js `junctions`, `ramps`)
-  junctions: 'road', ramps: 'diamond',
+  junctions: 'road', ramps: 'diamond', streetSigns,
   // (its suburbs' houses in its outskirts pattern's own types, geocity/suburbs.js: each its porch, its roof, its colour)
   suburbs: 'geotown',
   // (one line of streetcar track through it, its streetcars running on it: geocity/roads.js `most`, geocity/flow.js)
@@ -67,7 +69,7 @@ export const HIJACK_DISTRICT = Object.freeze({
 export const HIJACK_HILL_DISTRICT = Object.freeze({
   metro: Object.freeze({ from: 'bayside', rings: Object.freeze({ core: 350, frame: 700 }) }),
   extent: Object.freeze([2200, 1800]), water: Object.freeze({ sides: Object.freeze(['n', 'e']), depth: 220 }), core: Object.freeze([0.8, 0.8]),
-  evoke: 'neighbourhood', at: 'B3', round: 2, shops: true, outskirts: 'san-francisco', junctions: 'road', ramps: 'diamond', suburbs: 'geotown',
+  evoke: 'neighbourhood', at: 'B3', round: 2, shops: true, outskirts: 'san-francisco', junctions: 'road', ramps: 'diamond', streetSigns, suburbs: 'geotown',
 });
 /** The registers that lay the hill city's district, and the air each is seen through (the fog off the ocean). */
 export const HIJACK_HILL_REGISTERS = Object.freeze(['san-francisco', 'sunset']);
@@ -76,7 +78,7 @@ const HILL_AIR = Object.freeze({ kind: 'mist' });
 // (a Northeast metro cut small for a district: its harbour east, its core by it, its frame and outskirts inland; it
 // holds every law of the metro's at its game scale, evoked at either ring)
 const NORTHEAST_CUT = Object.freeze({ metro: Object.freeze({ from: 'northeast', rings: Object.freeze({ core: 350, frame: 900 }) }), extent: Object.freeze([3000, 2400]),
-  water: Object.freeze({ sides: Object.freeze(['e']), depth: 200 }), core: Object.freeze([0.85, 0.5]), evoke: 'neighbourhood', round: 2, shops: true, junctions: 'road', ramps: 'diamond', suburbs: 'geotown',
+  water: Object.freeze({ sides: Object.freeze(['e']), depth: 200 }), core: Object.freeze([0.85, 0.5]), evoke: 'neighbourhood', round: 2, shops: true, junctions: 'road', ramps: 'diamond', streetSigns, suburbs: 'geotown',
   roads: Object.freeze({ streetcar: Object.freeze({ most: 1 }) }) });
 /** The districts a Hijack City may stand in, by a word: its streets, its buildings and its traffic each its ring's. */
 export const HIJACK_DISTRICTS = Object.freeze({

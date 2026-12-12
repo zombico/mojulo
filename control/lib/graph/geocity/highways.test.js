@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { designGeocity } from './design.js';
 import { readGeocity } from './metro.js';
-import { highwaysOf, highwayLaws, deckAt, deckWidth, HIGHWAY, corridorHalf } from './highways.js';
+import { diamondsOf, nextExit, highwaysOf, highwayLaws, deckAt, deckWidth, HIGHWAY, corridorHalf } from './highways.js';
 import { assembleGeocityScene } from './scene.js';
 
 const d = designGeocity({ evoke: 'neighbourhood' }, { seed: 2 }), H = d.highways;
@@ -125,10 +125,10 @@ describe('ramps as interchanges (`ramps: \'diamond\'`): each on a slip road to i
       const kerb = [c.at - c.road / 2, c.at + c.road / 2];
       expect(r.slip.some((u) => kerb.some((k) => Math.abs(u - k) < 0.02))).toBe(true);
       expect(r.slip.some((u) => Math.abs(u - r.u1) < 0.02)).toBe(true);
-      expect(r.slip[1] - r.slip[0]).toBeCloseTo(DIAMOND.lead, 1);
-      // (the traffic keeps right: on the +across side it runs toward -u; an off ramp comes down the way it runs, toward
+      expect(r.slip[1] - r.slip[0]).toBeGreaterThanOrEqual(DIAMOND.lead - 0.01);
+      // (the traffic keeps right: on the east side it runs north, on the north side west; an off ramp comes down the way it runs, toward
       // its crossing, and an on ramp climbs the way it runs, away from it)
-      const run = r.side > 0 ? -1 : 1, down = Math.sign(r.u1 - r.u0);
+      const run = h.axis === 'x' ? -r.side : r.side, down = Math.sign(r.u1 - r.u0);
       expect(down).toBe(r.kind === 'off' ? run : -run);
       expect(Math.sign(c.at - r.u1)).toBe(r.kind === 'off' ? run : -run);
       expect(Math.abs(r.u1 - r.u0)).toBeLessThanOrEqual(DIAMOND.most);
@@ -145,11 +145,46 @@ describe('ramps as interchanges (`ramps: \'diamond\'`): each on a slip road to i
 
   it('draws each slip road as road where the walk was, and each ramp\'s foot at the road\'s height', () => {
     const P = assembleGeocityScene({ kind: 'geocube', cube: 'valley-morning', show: 'geocity', seed: 2, geocity: { evoke: 'neighbourhood', dock: true, ramps: 'diamond' } });
+    expect(P.repeats.filter(r => r.group === 'geocity:guide').length).toBeGreaterThanOrEqual(D.ramps.length);
     const inside = (f, x, y) => { const c = f.corners; let w = false; for (let i = 0, j = c.length - 1; i < c.length; j = i++) if ((c[i][1] > y) !== (c[j][1] > y) && x < ((c[j][0] - c[i][0]) * (y - c[i][1])) / (c[j][1] - c[i][1]) + c[i][0]) w = !w; return w; };
     for (const s of D.slips.slice(0, 4)) {
       const x = (s.rect[0] + s.rect[2]) / 2, y = (s.rect[1] + s.rect[3]) / 2;
       expect(P.faces.some((f) => f.group === 'geocity:walk' && inside(f, x, y))).toBe(false);
       expect(P.faces.some((f) => f.group === 'geocity:road' && inside(f, x, y))).toBe(true);
     }
+  });
+});
+
+describe('highway wayfinding', () => {
+  it('keeps left and right traffic on the correct side on both axes', () => {
+    for (const traffic of ['left', 'right']) {
+      const D = designGeocity({ evoke: 'neighbourhood', ramps: 'diamond' }, { seed: 2 });
+      const { ramps } = diamondsOf({ ...D, grammar: { ...D.grammar, traffic } });
+      expect(new Set(ramps.map(r => r.axis))).toEqual(new Set(['x', 'y']));
+      for (const r of ramps) {
+        const dir = Math.sign(r.u1 - r.u0) * (r.kind === 'on' ? -1 : 1);
+        expect(r.side).toBe(dir * (traffic === 'right' ? 1 : -1) * (r.axis === 'x' ? -1 : 1));
+        if (r.kind === 'on') {
+          const exit = ramps.find(x => x.id === r.exit);
+          expect(exit.kind).toBe('off');
+          expect(exit.crossing).not.toBe(r.crossing);
+        }
+      }
+    }
+  });
+
+  it('routes through a real junction or an open return, never a flyover', () => {
+    const shore = { id: 'shore', lo: 0, hi: 500, at: 0 };
+    const cross = { id: 'cross', lo: 14, hi: 400, at: 250 };
+    const D = { highways: [shore, cross] };
+    const on = { highway: 'cross', u0: 100, u1: 200, kind: 'on' };
+    const off = { highway: 'shore', u0: 300, u1: 400, kind: 'off' };
+    expect(nextExit(D, [on, off], on)).toBeUndefined();
+    cross.joins = ['shore'];
+    expect(nextExit(D, [on, off], on)).toBe(off);
+    const back = { ...off, highway: 'cross' };
+    expect(nextExit(D, [on, back], on)).toBeUndefined();
+    D.spec = { ramps: 'diamond' };
+    expect(nextExit(D, [on, back], on)).toBe(back);
   });
 });

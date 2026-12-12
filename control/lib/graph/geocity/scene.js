@@ -77,7 +77,8 @@ import { flowOf, flowLaws, FLOW_LOD } from './flow.js';
 import { industryTemplates, industrialPlan, INDUSTRY_FAR, PYLON, INDUSTRY_FINISHES, finishOf } from './industry.js';
 import { INDUSTRY_SEGMENTS, CIVIC_SEGMENTS } from './segments.js';
 import { sixesOf, crowdOf, CROWDS, SIX, SIX_WALK } from './crowd.js';
-import { HIGHWAY, deckAt, RAMP } from './highways.js';
+import { highwayGuides } from './highway-guides.js';
+import { HIGHWAY, deckAt, RAMP, returnsAt } from './highways.js';
 import { WATERFRONT, WATERFRONT_PAINT, frameOf, waterfrontTemplates, shoreAt } from './waterfront.js';
 import { rooftopTemplates, rooftopPlan, lotRoofPlan, beaconsOf, BEACON, ROOFTOP } from './rooftop.js';
 import { assembleGeotownScene, coloursOf as townColoursOf } from '../geotown/scene.js';
@@ -780,7 +781,15 @@ export function assembleGeocityScene(m, ctx = {}) {
   // street's kerbs, the carriageway between them laid as road, its corners still walk)
   const JUNCT = d.spec.junctions === 'road', kerbsNS = NS.map((l) => [l.at - l.road / 2, l.at + l.road / 2]);
   // (`ramps: 'diamond'`, highways.js diamondsOf: each ramp's SLIP ROAD cut out of the walks it runs over and laid as road)
-  const SLIPS = (d.slips ?? []).map((x) => x.rect), unslip = (q) => { let out = [q]; for (const h of SLIPS) out = out.flatMap((r) => (h[0] >= r[2] || h[2] <= r[0] || h[1] >= r[3] || h[3] <= r[1] ? [r] : [[r[0], r[1], h[0], r[3]], [h[2], r[1], r[2], r[3]], [Math.max(r[0], h[0]), r[1], Math.min(r[2], h[2]), h[1]], [Math.max(r[0], h[0]), h[3], Math.min(r[2], h[2]), r[3]]].filter((c) => c[2] - c[0] > 0.05 && c[3] - c[1] > 0.05))); return out; };
+  // Continue asphalt beneath the first ramp panel. A raised walk ending
+  // exactly at the foot otherwise protrudes through the incline on hills.
+  const SLIPS = (d.slips ?? []).map(slip => {
+    const r = d.ramps.find(x => x.id === slip.id), q = [...slip.rect];
+    const dir = Math.sign(r.u0 - r.u1);
+    q[(r.axis === 'x' ? 0 : 1) + (dir > 0 ? 2 : 0)] += dir * 12;
+    return q;
+  });
+  const unslip = (q) => { let out = [q]; for (const h of SLIPS) out = out.flatMap((r) => (h[0] >= r[2] || h[2] <= r[0] || h[1] >= r[3] || h[3] <= r[1] ? [r] : [[r[0], r[1], h[0], r[3]], [h[2], r[1], r[2], r[3]], [Math.max(r[0], h[0]), r[1], Math.min(r[2], h[2]), h[1]], [Math.max(r[0], h[0]), h[3], Math.min(r[2], h[2]), r[3]]].filter((c) => c[2] - c[0] > 0.05 && c[3] - c[1] > 0.05))); return out; };
   const laid = SLIPS.length ? (q, ...rest) => { for (const c of unslip(q)) drape(c, ...rest); } : drape;
   for (const l of d.lines) {
     const R2 = l.road / 2, M = MOUTHS.get(l.id) ?? [], X = JUNCT && l.axis === 'ew' ? kerbsNS : [];
@@ -2181,6 +2190,24 @@ export function assembleGeocityScene(m, ctx = {}) {
         put([[a[0], a[1], z0], [b[0], b[1], z1], [b[0], b[1], z1 + dz], [a[0], a[1], z0 + dz]], group, hex, neg);
         put([[e[0], e[1], z0], [c[0], c[1], z1], [c[0], c[1], z1 + dz], [e[0], e[1], z0 + dz]], group, hex, across);
       };
+      // Keep the far railing at a T junction. Open the near side and median
+      // across exactly the joining deck, even between grade stations.
+      const turns = returnsAt(d, h);
+      const mouths = hws.filter(j => j.joins?.includes(h.id)).map(j => ({
+        side: Math.sign((j.hi + j.lo) / 2 - h.at), lo: j.at - j.w / 2, hi: j.at + j.w / 2,
+      }));
+      const clear = [...mouths];
+      for (const dir of turns) {
+        const u = dir > 0 ? h.hi : h.lo;
+        clear.push({ side: 0, lo: Math.min(u, u - dir * 26), hi: Math.max(u, u - dir * 26) });
+        const a = P(u, -half), b = P(u, half), z = deckAt(h, u);
+        put([[...a, z], [...b, z], [...b, z + 1], [...a, z + 1]], 'geocity:barrier', barrier);
+      }
+      const merges = rampsOn.filter(r => r.highway === h.id).map(r => {
+        const tip = r.u0 + Math.sign(r.u0 - r.u1) * RAMP.open;
+        return { tip, side: r.side, lo: Math.min(tip, r.u0), hi: Math.max(tip, r.u0), outer: Math.abs(r.at - h.at) + r.w / 2 };
+      });
+      const cuts = [...clear, ...merges].sort((a, b) => a.lo - b.lo);
       for (let i = 0; i + 2 < g.length; i += 2) {
         const u0 = g[i], u1 = g[i + 2], z0 = g[i + 1], z1 = g[i + 3], [a, b, c, e] = [P(u0, -half), P(u1, -half), P(u1, half), P(u0, half)];
         put([[a[0], a[1], z0], [b[0], b[1], z1], [c[0], c[1], z1], [e[0], e[1], z0]], 'geocity:highway', col.road);
@@ -2190,8 +2217,24 @@ export function assembleGeocityScene(m, ctx = {}) {
         // (its barriers; an edge's left open where a ramp meets the deck, `dock`'s ramps)
         for (const [o0, o1] of [[-half, -half + 0.45], [half - 0.45, half], [-HIGHWAY.median / 2 + 0.2, HIGHWAY.median / 2 - 0.2]]) {
           const sg = o0 < -half + 1 ? -1 : o1 > half - 1 ? 1 : 0;
-          if (sg && rampsOn.some((r) => r.highway === h.id && r.side === sg && u1 > Math.min(r.u0, r.u0 + Math.sign(r.u1 - r.u0) * RAMP.open) && u0 < Math.max(r.u0, r.u0 + Math.sign(r.u1 - r.u0) * RAMP.open))) continue;
-          strip(u0, u1, o0, o1, 0.85, 'geocity:barrier', barrier);
+          let start = u0;
+          for (const cut of cuts) {
+            if (cut.hi <= start || cut.lo >= u1 || (sg ? sg !== cut.side : cut.outer)) continue;
+            if (cut.lo > start) strip(start, cut.lo, o0, o1, 0.85, 'geocity:barrier', barrier);
+            start = Math.max(start, cut.hi);
+          }
+          if (start < u1) strip(start, u1, o0, o1, 0.85, 'geocity:barrier', barrier);
+        }
+        for (const { tip, side, lo, hi, outer } of merges) {
+          const a = Math.max(lo, u0), b = Math.min(hi, u1);
+          if (b <= a) continue;
+          // The apron flares out of the shoulder and follows the deck grade.
+          const point = (u, offset, dz = 0) => [...P(u, side * offset), deckAt(h, u) + dz];
+          const edge = u => half + (outer - half) * Math.abs(u - tip) / RAMP.open;
+          const panel = (corners, group, color) => put((ax ? side : -side) > 0 ? corners : corners.reverse(), group, color);
+          panel([point(a, half - 0.4), point(b, half - 0.4), point(b, edge(b)), point(a, edge(a))], 'geocity:ramp', col.road);
+          panel([point(a, edge(a) - 0.4, 0.85), point(b, edge(b) - 0.4, 0.85), point(b, edge(b), 0.85), point(a, edge(a), 0.85)], 'geocity:barrier', barrier);
+          put([point(a, edge(a), -0.9), point(b, edge(b), -0.9), point(b, edge(b), 0.85), point(a, edge(a), 0.85)], 'geocity:barrier', barrier, side > 0 ? across : neg);
         }
       }
       // its piers: columns up to its underside, a cap beam across under it
@@ -2217,11 +2260,15 @@ export function assembleGeocityScene(m, ctx = {}) {
       if (E?.evoke !== 'skyline') {
         const lane = HIGHWAY.lane, inner = HIGHWAY.median / 2 + HIGHWAY.shoulder, rot = ax ? 0 : Math.PI / 2;
         for (let u = h.lo + 2; u + 10 <= h.hi; u += 12) for (const sg of [-1, 1]) {
+          if (clear.some(c => u + 10 > c.lo && u < c.hi)) continue;
           const zz = Math.max(deckAt(h, u), deckAt(h, u + 10)) + 0.04;
           for (let k = 1; k < h.lanes; k++) { const [x, y] = P(u, sg * (inner + k * lane)); stamp('dash', [x, y, zz], rot); }
-          for (const o of [inner - 0.15, inner + h.lanes * lane + 0.15]) { const [x, y] = P(u, sg * o); stamp('line', [x, y, zz], rot); }
+          for (const o of [inner - 0.15, inner + h.lanes * lane + 0.15]) {
+            if (o > inner && merges.some(m => m.side === sg && u + 10 > m.lo && u < m.hi)) continue;
+            const [x, y] = P(u, sg * o); stamp('line', [x, y, zz], rot);
+          }
         }
-        for (let u = h.lo + 20; u <= h.hi - 10; u += 48) { const [x, y] = P(u, 0); for (const f of ax ? ['n', 's'] : ['e', 'w']) stamp(`lamp:${f}`, [x, y, deckAt(h, u) + 0.85], 0); }
+        for (let u = h.lo + 20; u <= h.hi - 10; u += 48) { if (clear.some(c => u >= c.lo && u <= c.hi)) continue; const [x, y] = P(u, 0); for (const f of ax ? ['n', 's'] : ['e', 'w']) stamp(`lamp:${f}`, [x, y, deckAt(h, u) + 0.85], 0); }
       }
       // ITS RAMPS (`dock`, highways.js rampsOf): each a strip beside the deck from its top down to the street (the
       // port's down into the port), a fascia under its edges, a barrier along its outer one, columns where it stands
@@ -3070,6 +3117,7 @@ export function assembleGeocityScene(m, ctx = {}) {
       ...(key === 'sign' ? named?.named ?? [] : [])];
   });
   if (E?.evoke !== 'skyline') {
+    if (d.spec.ramps === 'diamond') repeats.push(...highwayGuides(d, seed, NEAR, kit));
     // (the shops' insides, each a template stamped at its doors, within its own ring)
     for (const [key, { template, transforms }] of [...cityStores].sort(([a], [b]) => a.localeCompare(b))) repeats.push({ group: `geocity:store-${key}`, template, transforms, near: ENTER.near, occlude: false, compact: true });
     // (its vehicles: each model's paint and trim and its roof's extras, cars.js; its machines the shelf's assembly)
