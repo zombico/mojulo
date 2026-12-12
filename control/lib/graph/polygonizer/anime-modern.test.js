@@ -38,6 +38,33 @@ describe('modern-anime', () => {
     expect(textures.size).toBe(6);
   }, 60000);
 
+  for (const style of ['z-fighter', 'shonen-high']) it(style + ' lights the painted face independently of the skull and cut', () => {
+    const h = character('male', style, 'lead');
+    const draw = (expression, sculpt) => {
+      const eff = animeHeroEffective({ ...h, sculpt });
+      return animeHead({ ...eff, preset: heroHeadPole(h), expression, hair: 'none', grade: 'play', paint: true }).parts.face;
+    };
+    const next = draw('neutral'), classic = draw('neutral', { finish: 'classic' });
+    expect(next.paint.cel).toBe(true);
+    expect(next.softContour).toBeUndefined();
+    expect(next.offsets).toEqual(classic.offsets);
+    expect(next.paint.layers.find(l => l.kind === 'iris').modern).toBe(true);
+    expect(next.paint.layers.find(l => l.kind === 'noseUnder').profile).toBe('wedge');
+    expect(next.paint.layers.find(l => l.kind === 'mouth').mouthShape).toBe('confident');
+    const shut = draw('blink').paint;
+    expect(shut.cel).toBe(true);
+    expect(shut.layers.some(l => ['sclera', 'iris', 'pupil', 'catch'].includes(l.kind))).toBe(false);
+    delete h.animeStyleResolved.male.sculpt.finish;
+    delete h.animeStyleResolved.noses;
+    delete h.animeStyleResolved.mouths;
+    const old = draw('neutral').paint;
+    expect(old.cel).toBeUndefined();
+    for (const kind of ['sclera', 'iris', 'lid', 'brow']) {
+      const tris = paint => paint.layers.find(l => l.kind === kind).tris;
+      expect(tris(next.paint)).toEqual(tris(old));
+    }
+  }, 30000);
+
   it('keeps brow profiles in the style stamp and respects an explicit sculpt', () => {
     const h = character('female', 'modern-anime', 'heroine');
     expect(animeHeroEffective(h).sculpt.browShape).toBe('taper');
@@ -142,7 +169,7 @@ describe('modern-anime', () => {
     const h = character('female', style, 'heroine');
     const a = animeHead({ ...animeHeroEffective(h), preset: heroHeadPole(h), grade: 'play', register: 'lowpoly' });
     const audit = auditLayered(compileLayered(a));
-    expect(!!a.parts.hairFringe9).toBe(style === 'modern-anime');
+    expect(a.parts.hairFringe9).toBeDefined();
     expect(audit.hairCap.nonManifold).toBe(0);
     expect(Object.values(audit).every((r) => r.pass)).toBe(true);
   }, 30000);

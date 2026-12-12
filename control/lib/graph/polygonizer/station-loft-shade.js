@@ -435,7 +435,7 @@ function clothFaces(mesh, recipe) {
  * axis (NECK_WEIGHT), so its prism facets shade as one round column. A degenerate face takes its weld's unfiltered sum
  * (or +z when that is zero too), so every entry is unit length.
  */
-export function layeredShadingNormals(mesh, recipe = {}, { crease = 35, quantum = 1e-4, proxy = wearsAnimeFace(recipe, mesh), rest = mesh, rigid = null, ellipsoid = 0, face = mesh.parts?.face?.softContour ? 0.83 : 0.5 } = {}) {   // `ellipsoid`: a weight, or { w, nose } (headEllipsoidNormals); `face`: the anime face's floor toward its capsule (regionWeight)
+export function layeredShadingNormals(mesh, recipe = {}, { crease = 35, quantum = 1e-4, proxy = wearsAnimeFace(recipe, mesh), rest = mesh, rigid = null, ellipsoid = 0, face = mesh.parts?.face?.softContour || mesh.parts?.face?.paint?.cel ? 0.83 : 0.5 } = {}) {   // `ellipsoid`: a weight, or { w, nose } (headEllipsoidNormals); `face`: the anime face's floor toward its capsule (regionWeight)
   if (rigid && rigid.size && rest !== mesh) {
     const own = layeredShadingNormals(mesh, recipe, { crease, quantum, proxy, rest, ellipsoid, face }), still = layeredShadingNormals(rest, recipe, { crease, quantum, proxy, ellipsoid, face });
     return own.map((f, fi) => (rigid.has(partOf(mesh, fi)) ? still[fi] : f));
@@ -623,6 +623,7 @@ function paintedFaceLight(rest, key) {
   const frame = bandFrame(rest, 'Skin');
   if (!frame || key[1] <= 0) return null;
   const { H, axis, top } = frame;
+  const cel = rest.parts.face.paint.cel;
   const lateral = clamp01(Math.abs(key[0]) * 2), overhead = clamp01(key[2] * 2);
   const side = key[0] < 0 ? -1 : 1;
   // Project just the lower silhouette of the front locks. A bounded
@@ -661,7 +662,7 @@ function paintedFaceLight(rest, key) {
     // Keep the temple step outside the painted eye, then bend inward
     // below the socket. Let the key-facing jaw keep its base tone.
     const socket = clamp01((z - 0.335) / 0.066);
-    const cheek = 0.36 - 0.145 * lateral + x + 1.45 * (z - 0.325) ** 2
+    const cheek = (cel ? 0.392 : 0.36) - 0.145 * lateral + x + 1.45 * (z - 0.325) ** 2
       + 0.065 * socket * socket * (3 - 2 * socket);
     const jaw = z - (0.025 + 2.45 * x * x - 0.25 * x * lateral) * overhead + 0.02 * (1 - overhead);
     const dy = z - tipZ + 0.015;
@@ -682,7 +683,9 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
   // width in N·L about its threshold instead of on one line: the band's two edges are cut as the highlight's line is
   // (conforming), and its pieces carry their corners' colours graded from the shade to the base by N·L (`soft`)
   const SOFT = Number.isFinite(light.soft) && light.soft > 0 ? light.soft : 0;
-  const faceLight = rest.parts?.face?.softContour && rest.parts.face.paint && SOFT && !unlit.has('Skin')
+  const facePaint = rest.parts?.face?.paint;
+  const faceLight = facePaint && SOFT && !unlit.has('Skin') &&
+    (rest.parts.face.softContour || facePaint.cel)
     ? paintedFaceLight(rest, Lv) : null;
   const neckInShade = !!neckShade, top = hairTop ? HAIR_TOP_PLANES : 0;   // THE NECK OCCLUSION RULE, THE HAIR'S TOP PLANES (see above)
   // the jaw line on the structured core's neck (rest positions): the neck's axis, the chin (the face shell's lowest
@@ -851,7 +854,7 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
     // the structured neck: in the jaw's shadow above its line, by N·L under it
     const St = ST.get(g), soft = SOFT && !HI.has(g) && !St && !jawNeck ? SOFT : 0;
     if (faceLight && g === 'Skin' && partName === 'face') {
-      for (let j = 0; j < 3; j++) d0[j] = Math.min(d0[j], t + 22 * faceLight(tri[j]));
+      for (let j = 0; j < 3; j++) d0[j] = Math.min(d0[j], t + (facePaint.cel ? 13 : 22) * faceLight(tri[j]));
     }
     const d = jawNeck ? d0.map((x, j) => Math.min(x, t + NECK_JAW_SHADOW.k * jaw(tri[j]))) : d0; const lit = d.map((x) => x > t - soft / 2);
     // the soft band's upper edge rides the highlight's machinery as a `gloss` line at the band's top: below it the band, above it the base

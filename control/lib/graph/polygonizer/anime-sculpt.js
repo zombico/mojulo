@@ -130,7 +130,7 @@ const EYE_STYLES = Object.freeze({
   longline: { height: 0.71, oval: 1.1, pupil: 0.84, light: 0.93, weight: 1.04, tail: 1.38, rim: 1.45 },
 });
 
-export const SCULPT_SHAPE_KEYS = Object.freeze({ eyeStyle: Object.freeze(['baseline', ...Object.keys(EYE_STYLES)]), fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, mouthShape: Object.freeze(['classic', 'petal', 'confident', 'knowing', 'firm']), finish: Object.freeze(['classic', 'modern', 'modern-soft']) });
+export const SCULPT_SHAPE_KEYS = Object.freeze({ eyeStyle: Object.freeze(['baseline', ...Object.keys(EYE_STYLES)]), fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, mouthShape: Object.freeze(['classic', 'petal', 'confident', 'knowing', 'firm']), finish: Object.freeze(['classic', 'modern', 'modern-soft', 'cel']) });
 
 /** Error strings (empty = valid): `false` (the studio's face), `true` (the graphic base), a move, an object of words and
  * shape words, or a list of moves and objects. */
@@ -179,6 +179,9 @@ export function sculptBuild(pole, resolved) {
   if (resolved === false) return null;
   const R = { ...ANIME_SCULPT.DEFAULT, ...(resolved || {}) }, B = structuredClone(GRAPHIC_BASE[pole].sculpt), h = (x) => x * H_STUDIO;
   const out = { ...B };
+  // Cel borrows the illustrated paint and light without the modern
+  // skull contour, iris scale or lash geometry.
+  if (R.finish === 'cel') out.cel = true;
   if (R.finish === 'modern' || R.finish === 'modern-soft') {
     if (R.finish === 'modern-soft') out.softContour = true;
     out.modern = true;

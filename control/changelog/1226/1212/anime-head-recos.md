@@ -21,3 +21,5 @@ Three more `sculpt.eyeStyle` choices extend the anime eye drawings. Choose `natu
 New adult martial, Shonen High and Modern Anime styles fit named physiques to the style's proportions before applying look and author edits. Jaw and cheek volume respond to the fitted neck. The default martial frame also has shorter arms. Previously stored style records keep their proportions.
 
 New Z-Fighter and Shonen High lead, heroine, rival and stoic looks share the layered hair and ridge highlights of Modern Anime. The martial lead wears a lifted crown and the Shonen High lead a longer swept fringe. Their face geometry stays independent of the hair finish.
+
+The painted Z-Fighter and Shonen High heads now use cel lighting across the cheek, jaw and fringe, with a lash shadow and a lower iris reflection. Their original face contours and eye openings remain in place. The four named adult looks also carry nose and mouth profiles.

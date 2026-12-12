@@ -172,10 +172,11 @@ export function validateAnimeStyle(spec, label = 'animeStyle') {
 export function resolveAnimeStyle(word) {
   const S = ANIME_STYLES[word]; if (!S) throw new Error(validateAnimeStyle(word)[0]);
   // (an entry that wears another's head, `head`: that entry's face and sculpt under its own, and its bands under its own)
+  const cel = word === 'z-fighter' || word === 'shonen-high';
   const pole = (P) => {
     const H = P.head ? S[P.head] : null;
     const { from: _f, ...face } = resolveAnimeFace([H?.face, P.face].filter(Boolean)); const { from: _t, ...tune } = resolveTune([P.tune]);
-    return { ...(P.head ? { head: P.head } : {}), ...(P.smooth ? { smooth: P.smooth } : {}), ...(P.chest ? { chest: structuredClone(P.chest) } : {}), ...(P.coreBands ? { coreBands: structuredClone(P.coreBands) } : {}), face, sculpt: resolveAnimeSculpt([H?.sculpt, P.sculpt].filter(Boolean)), tune, bands: structuredClone({ ...(H?.bands ?? {}), ...P.bands }) };
+    return { ...(P.head ? { head: P.head } : {}), ...(P.smooth ? { smooth: P.smooth } : {}), ...(P.chest ? { chest: structuredClone(P.chest) } : {}), ...(P.coreBands ? { coreBands: structuredClone(P.coreBands) } : {}), face, sculpt: resolveAnimeSculpt([cel && { finish: 'cel' }, H?.sculpt, P.sculpt].filter(Boolean)), tune, bands: structuredClone({ ...(H?.bands ?? {}), ...P.bands }) };
   };
   // Named physiques keep their build. Borrow only part of the style's
   // limb proportions, and let the jaw follow the neck around its home size.
@@ -186,8 +187,8 @@ export function resolveAnimeStyle(word) {
     'modern-anime': { length: 0.35, bulk: 0.21, shoulders: 0.28, reach: 0.9, head: 1.12, jaw: 0.38 },
   }[word];
   // Keep the mapping on the stored style so earlier drawings retain their nose.
-  const noses = word === 'modern-anime' ? { heroine: 'button', lead: 'wedge', rival: 'blade', stoic: 'roman' } : null;
-  const brows = noses && {
+  const noses = cel || word === 'modern-anime' ? { heroine: 'button', lead: 'wedge', rival: 'blade', stoic: 'roman' } : null;
+  const brows = word === 'modern-anime' && {
     heroine: { browShape: 'taper', browArch: 0.012, browAngle: -9 },
     lead: { browAngle: 3, browArch: -0.005 },
     rival: { browShape: 'taper', browArch: 0.005, browAngle: 4 },
@@ -220,7 +221,7 @@ export function resolveAnimeStyle(word) {
         : { tx: 0.045, ty: -0.075 + 0.04 * side, tz: 0.065, cx: 0.035 };
     }
   }
-  return { word, ...(bodyFit ? { bodyFit, cuts } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, brows, gaze: true, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
+  return { word, ...(bodyFit ? { bodyFit, cuts } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, ...(brows ? { brows, gaze: true } : {}), mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */
 export const animeStyleOf = (hero, pole) => (hero?.animeStyle && hero.animeStyleResolved?.[pole] ? { word: hero.animeStyleResolved.word, ...hero.animeStyleResolved[pole] } : null);

@@ -366,7 +366,7 @@ export function buildAnime(r, options = {}) {
 
   // A small plane of warm shade on the painted pyramid's underside.
   // The separate nose dial supplies its own underside when present.
-  if (!ND && options.paint && S?.modern && S.nose?.shape === 'pyramid') {
+  if (!ND && options.paint && (S?.modern || S?.cel) && S.nose?.shape === 'pyramid') {
     const y = S.nose.pronasale, w = 0.048 * f.nose;
     // Nose-local triangles for the tip accent or shaded bridge. Keep the
     // entire mark in one paint layer for both static and animated faces.

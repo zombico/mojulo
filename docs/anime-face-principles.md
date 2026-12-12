@@ -180,3 +180,9 @@ The default martial frame also uses the shorter reach so its home builds remain 
 ### Layered cuts across styles
 
 New `z-fighter`, `shonen-high` and `modern-anime` style records store cut guides for the lead, heroine, rival and stoic looks. The lead's six crown guides follow the fitted skull. The martial cut lifts the crown and groups the bangs. The shōnen cut sweeps a longer fringe to one side. The other three looks share their guide shapes across styles. An explicit replacement family bypasses the matching cut, and `hair: 'none'` still removes it. The fine locks carry their own lighting weights, so using them does not change face shading.
+
+### Cel portraits
+
+New `z-fighter` and `shonen-high` styles select `sculpt.finish: 'cel'`. Use `painterly: true` for the painted eye and character lighting. The finish uses the existing skull, iris scale, eyelid curves and brow placement. The fringe and cheek shadows follow the light. Their wider cheek boundary and softer edge accommodate the angular jaw. The shadow remains active through a blink.
+
+The heroine, lead, rival and stoic inherit the same named nose and mouth profiles as Modern Anime. Select `sculpt: { finish: 'classic', noseShape: 'pyramid', mouthShape: 'classic' }` for the earlier treatment on a newly resolved adult look. Explicit nose dials retain their own geometry. Previously stored styles keep their saved choices.
