@@ -7,3 +7,5 @@ A stage can carry transparent title artwork per language. The live title remains
 Mana can use localized artwork during loading, behind screens, and in previews, portraits and icons. A level can reuse its loading painting in the level picker. Labels, progress and actions stay live.
 
 A named level preview can also illustrate the selection row. The picker accepts localized notes while keeping lock and completion text. Custom exports can share a responsive illustrated menu layout and style same-origin level HUDs from the shell.
+
+Hero and mode selection now release the staged title layout. Returning to the title restores its composition.

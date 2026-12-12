@@ -304,7 +304,11 @@ export function playShellManaRuntime(cfg, api) {
     // untap: one pick of the turn, as the shell stands (what the pick-screen idiom reads)
     // (`fresh`: another pick than the one up, so the cursor starts at its first row)
     // (`focus`: the row to put the cursor on where the pick is drawn in place, a popup opened over the pick or closed)
-    pick(what, fresh, focus) { UI.ui.pick = what; api.app.textContent = ''; api.show('title'); if (up === 'pick' && !fresh) { if (focus >= 0) rt.focusAt(focus); view.paint(); } else { open('pick'); rt.focusAt(focus >= 0 ? focus : 0); view.paint(); } },
+    pick(what, fresh, focus) {
+      // Picks bypass drawScreen. Release the staged title's layout until
+      // drawScreen restores it on return, including when choosing a slot.
+      if (cfg.stage) document.body.dataset.screen = 'pick';
+      UI.ui.pick = what; api.app.textContent = ''; api.show('title'); if (up === 'pick' && !fresh) { if (focus >= 0) rt.focusAt(focus); view.paint(); } else { open('pick'); rt.focusAt(focus >= 0 ? focus : 0); view.paint(); } },
     // the pause over a held level, and off again; a moment over the play (a run's map cleared)
     pause() { fillPause(); open('pause'); },
     unpause() { if (up === 'pause' || up === 'controls') { hush(() => rt.close()); up = null; view.paint(); } },
